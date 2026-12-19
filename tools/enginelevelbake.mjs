@@ -22,7 +22,8 @@ const FAMILY_NUDGE_DB = { v8: 0.5, diesel: 0.5, twin: -0.5, three: -0.5, ev: -0.
  */
 async function readData() {
   const mod = await import(DATA.href + '?t=' + Date.now());
-  return { phase: mod.LEVEL_PHASE, curve: mod.LEVEL_CURVE, trim: mod.CAR_TRIM };
+  return { phase: mod.LEVEL_PHASE, curve: mod.LEVEL_CURVE, trim: mod.CAR_TRIM,
+    idleTrim: mod.CAR_IDLE_TRIM };
 }
 
 /**
@@ -47,6 +48,8 @@ function writeData(data) {
   arrays('LEVEL_CURVE', data.curve);
   lines.push('export const CAR_TRIM: Record<string, number> = {');
   for (const [id, db] of Object.entries(data.trim)) lines.push(`  '${id}': ${db},`);
+  lines.push('};', 'export const CAR_IDLE_TRIM: Record<string, number> = {');
+  for (const [id, db] of Object.entries(data.idleTrim)) lines.push(`  '${id}': ${db},`);
   lines.push('};', '');
   writeFileSync(DATA, lines.join('\n'));
 }
@@ -77,14 +80,15 @@ async function stageCurve(data) {
 }
 
 /**
- * The trim stage: each car (trim 0) is measured at idle, mid and high revs; its trim is the one
- * number that centres its three levels (the middle of their misses against the non-EV medians, so
- * the worst of the three is as small as one number can make it: the bass shelf lifts the idle
- * more than the top, and a trim cannot undo that), plus the character offset.
+ * The trim stage: each car (trims 0) is measured at idle, mid and high revs; a line through the
+ * three misses against the non-EV medians (least squares, over how far from the redline each
+ * sits) gives its trim (the miss at the redline) and its idle trim (the extra at idle: the bass
+ * shelf lifts a big engine's idle more than its top), plus the character offset on the trim.
  * @param {object} data the tables (changed)
  */
 async function stageTrim(data) {
   data.trim = {};
+  data.idleTrim = {};
   writeData(data);
   const rows = await runRender({ kind: 'cars' }, true);
   const keys = ['idleDb', 'midDb', 'hiDb'], median = {};
@@ -94,9 +98,17 @@ async function stageTrim(data) {
     median[key] = sorted[Math.floor(sorted.length / 2)];
   }
   for (const row of rows) {
-    const misses = keys.map((key) => row[key] - median[key]);
-    const centre = (Math.max(...misses) + Math.min(...misses)) / 2;
-    data.trim[row.id] = +(-centre + characterDb(row)).toFixed(2);
+    // how far from the redline (0 at it, 1 at idle) each measure sits: idle, 0.45 of the way up,
+    // 0.92 of the redline
+    const far = [1, 0.55, 1 - (0.92 * row.red - row.idle) / (row.red - row.idle)];
+    const wants = keys.map((key) => median[key] - row[key]);
+    const meanFar = far.reduce((sum, x) => sum + x, 0) / 3;
+    const meanWant = wants.reduce((sum, y) => sum + y, 0) / 3;
+    let cross = 0, spread = 0;
+    far.forEach((x, i) => { cross += (x - meanFar) * (wants[i] - meanWant); spread += (x - meanFar) ** 2; });
+    const slope = spread > 1e-6 ? cross / spread : 0;
+    data.idleTrim[row.id] = +slope.toFixed(2);
+    data.trim[row.id] = +(meanWant - slope * meanFar + characterDb(row)).toFixed(2);
   }
   console.log('medians idle / mid / high', keys.map((key) => median[key].toFixed(2)).join(' / '));
 }

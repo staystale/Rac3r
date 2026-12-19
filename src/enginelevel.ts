@@ -6,7 +6,8 @@
 // CURVE per family variant and load (the loops' loudness over the rpm, taken out), and a TRIM per
 // car (its mean level over its own sweep brought to one target, plus a small character offset).
 import { FIX } from './core/fixes.ts';
-import { CAR_TRIM, CURVE_NODES, LEVEL_CURVE, LEVEL_PHASE } from './enginelevel-data.ts';
+import { CAR_IDLE_TRIM, CAR_TRIM, CURVE_NODES, LEVEL_CURVE, LEVEL_PHASE }
+  from './enginelevel-data.ts';
 
 /** One family variant's level data. */
 export interface BankLevel {
@@ -71,14 +72,25 @@ export function trimOfCar(carId: string): number {
 }
 
 /**
+ * A car's extra trim at idle, dB (0 for a car with none): the bass shelf lifts a big engine's idle
+ * more than its top, so the trim fades from this at idle to nothing at the redline.
+ * @param carId the roster id (an AI's "id#n" too)
+ * @returns dB
+ */
+export function idleTrimOfCar(carId: string): number {
+  return FIX.enginelevel ? CAR_IDLE_TRIM[String(carId).split('#')[0]] ?? 0 : 0;
+}
+
+/**
  * The voice's gain by the revs over the car's own idle..redline.
  * @param rpm engine rpm
  * @param span the car's idle and redline rpm
- * @returns 0.8..1
+ * @param idleTrimDb the car's extra trim at idle, dB
+ * @returns the gain, about 0.8..1 times the idle trim
  */
-export function revLevel(rpm: number, span: [number, number]): number {
-  const revs = (rpm - span[0]) / Math.max(1, span[1] - span[0]);
-  return REV_LEVEL_LOW + (1 - REV_LEVEL_LOW) * Math.max(0, Math.min(1, revs));
+export function revLevel(rpm: number, span: [number, number], idleTrimDb = 0): number {
+  const revs = Math.max(0, Math.min(1, (rpm - span[0]) / Math.max(1, span[1] - span[0])));
+  return (REV_LEVEL_LOW + (1 - REV_LEVEL_LOW) * revs) * 10 ** (idleTrimDb * (1 - revs) / 20);
 }
 
 /**

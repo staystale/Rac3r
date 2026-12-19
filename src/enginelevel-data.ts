@@ -571,3 +571,4 @@ export const CAR_TRIM: Record<string, number> = {
   'honder-s800': 1.11,
   'renolt-twingo': 0.54,
 };
+export const CAR_IDLE_TRIM: Record<string, number> = {};

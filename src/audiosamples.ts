@@ -8,8 +8,8 @@
 // works on any BaseAudioContext, so the listening demos (tools/soundemo.mjs) render through
 // this same code offline.
 import { audioRandom } from './audiorandom.ts';
-import { bankLevelOf, curveDbAt, engineLevelOn, loopStartS, revLevel, stepCrank, trimOfCar }
-  from './enginelevel.ts';
+import { bankLevelOf, curveDbAt, engineLevelOn, idleTrimOfCar, loopStartS, revLevel, stepCrank,
+  trimOfCar } from './enginelevel.ts';
 import type { BankLevel, Crank } from './enginelevel.ts';
 
 /** What assets/sound/manifest.json says (tools/soundbake.mjs writes it). */
@@ -60,7 +60,7 @@ export interface VoiceInput {
 export interface CarTone {
   rate: number; shelfDb: number;
   /** ?enginelevel: dB off the whole voice (level and character), and the car's idle and redline */
-  trimDb?: number; span?: [number, number];
+  trimDb?: number; idleTrimDb?: number; span?: [number, number];
 }
 /** One looping source of the voice. */
 interface Slot { source: AudioBufferSourceNode; gain: GainNode; point: number }
@@ -248,6 +248,7 @@ export function toneOfCar(carId: string, litres: number, span?: [number, number]
     shelfDb: Math.max(-4, Math.min(6, shelf)) };
   if (engineLevelOn()) {
     tone.trimDb = trimOfCar(carId);
+    tone.idleTrimDb = idleTrimOfCar(carId);
     tone.span = span;
   }
   return tone;
@@ -363,7 +364,7 @@ function ensure(core: Core, load: Load, point: number, now: number): Slot {
  */
 function rpmLevel(core: Core, rpm: number): number {
   const points = core.bank.points, span = core.tone.span;
-  if (core.bank.level && span) return revLevel(rpm, span);
+  if (core.bank.level && span) return revLevel(rpm, span, core.tone.idleTrimDb);
   const revs = (rpm - points[0]) / (points[points.length - 1] - points[0]);
   return 0.8 + 0.2 * Math.max(0, Math.min(1, revs));
 }
