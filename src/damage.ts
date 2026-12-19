@@ -1,4 +1,5 @@
 import { hitIsMetal, takeHitFactor } from './physics/punctures.ts';
+import { punctureScale } from './physics/tyrelaw2.ts';
 import { noteCrash, noteLayer, noteScrape } from './crashqueue.ts';
 import { LAYER_TO } from './crashmaterials.ts';
 
@@ -380,7 +381,7 @@ export function hit(
   const give = railGive(car._hitKind);
   // (what it hit, for the crash sound: takeHitFactor clears it)
   const hitKind = car._hitKind ?? null;
-  const punctureK = takeHitFactor(car);
+  const punctureK = takeHitFactor(car) * punctureScale(car);
   // a street light's post or a tree's trunk (physics/posthit.ts): by the closing speed, in the
   // spot it struck
   const post = takePost(car), wheelHit = takeWheelHit(car);

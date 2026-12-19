@@ -30,6 +30,8 @@ Math.random = () => {
 const [level, carId, tyreArg, lapsArg = '3', group = 'tarmac'] = process.argv.slice(2);
 const LAPS = Number(lapsArg), DIFF = Number(process.env.DIFF || 4);
 const WET = Number(process.env.WET || 0);
+// LIMIT=150 stops a run at 150 s and reports the metres made good (ground nothing finishes)
+const LIMIT_S = Number(process.env.LIMIT || 900);
 const SEEDS = (process.env.SEEDS || '12345').split(',').map(Number);
 for (const tweak of (process.env.TWEAK || '').split(';').filter(Boolean)) {
   const [tweakId, sets] = tweak.split(':');
@@ -60,7 +62,7 @@ function run(tyreId, seedNow) {
   const driver = createAIDriver(L.LEVEL, aiTraits(DIFF, 0, 1, 3));
   let time = 0, progress = 0, last = null, laps = 0, offSeconds = 0;
   const marks = [];
-  while (time < 900 && laps < LAPS) {
+  while (time < LIMIT_S && laps < LAPS) {
     L.barrierClamp(car); L.solidClamp(car); L.applyGround(car, DT);
     step(car, driver.drive(car, DT, { cars: [], lap: 2, laps: 9 }), DT);
     time += DT;
@@ -82,6 +84,6 @@ function run(tyreId, seedNow) {
     lap: lap === undefined ? null : +lap.toFixed(2), off: +offSeconds.toFixed(1),
     wearMax: +(Math.max(...wear) / Math.max(1, done)).toFixed(4),
     wearMean: +(wear.reduce((sum, one) => sum + one, 0) / 4 / Math.max(1, done)).toFixed(4),
-    laps: done };
+    laps: done, metres: Math.round(progress) };
 }
 for (const tyreId of list) for (const one of SEEDS) console.log(JSON.stringify(run(tyreId, one)));

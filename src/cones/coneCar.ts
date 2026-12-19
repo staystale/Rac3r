@@ -3,6 +3,7 @@
 // break, burst, tip, pop). Every function takes the one cones context made in cones.ts.
 import { STONE_KINDS, hitStone } from './stones.ts';
 import { debrisPunctures } from '../physics/tyrewear.ts';
+import { punctureScale } from '../physics/tyrelaw2.ts';
 import { noteHit, PRICKLY } from '../physics/punctures.ts';
 import { noteTyreHit, notePart, noteObjectHit, noteWorldHit } from '../crashqueue.ts';
 import { PART_KINDS } from '../crashtable.ts';
@@ -225,7 +226,10 @@ function drivenOver(ctx: ConesCtx, obj: Loose, car: ConeCar, relX: number, relY:
     && ctx.clock - (obj._nailT ?? -9) > 1) {
     obj._nailT = ctx.clock;
     // nails and debris let a tyre down slowly (damage.ts applyBurst)
-    if (debrisPunctures(obj.kind, 0, false)) { car.burstTyre = 0; car.burstSlow = true; }
+    if (debrisPunctures(obj.kind, 0, false, punctureScale(car))) {
+      car.burstTyre = 0;
+      car.burstSlow = true;
+    }
   }
   if (obj.kind === 'straw' || BROKEN.has(obj.kind)) return true;
   // a car tumbling fast goes over a light one (physics/tumble.ts)
@@ -487,7 +491,8 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   // hitting debris hard may puncture the front tyre on that side (a stone: once a distinct hit,
   // cones/stones.ts)
   const tyre = -Math.sin(car.heading) * relX + Math.cos(car.heading) * relY > 0 ? 0 : 1;
-  if (!STONE_KINDS[obj.kind] && debrisPunctures(obj.kind, rel, !!DEBRIS[obj.kind])) {
+  if (!STONE_KINDS[obj.kind] && debrisPunctures(obj.kind, rel, !!DEBRIS[obj.kind],
+      punctureScale(car))) {
     car.burstTyre = tyre;
     car.burstSlow = true;
   }

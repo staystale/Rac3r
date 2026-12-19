@@ -1,5 +1,6 @@
 import { wearColour, setHealth } from '../physics/tyrewear.ts';
 import { paintLockReason } from './paintlock.ts';
+import { reliabilityRow } from '../tyres2.ts';
 import { COL } from '../world/colours.ts';
 import {
   ROSTER, CLASSES, classOf, PALETTE, TYRES, TYRE_BRANDS, TYRE_SURFS, tyreOf, tyreFits,
@@ -478,7 +479,8 @@ function showSetWear(menu: Menu, carId: string, fitted: boolean, info: HTMLEleme
   fitButton.innerHTML = !fitted ? 'TRY ✓' : worn > 0.02 ? 'NEW SET ✓' : 'ON THE CAR ✓';
   if (!fitted) return;
   // what the wear costs (physics/tyrewear.ts setHealth): grip lost, the puncture chance
-  const health = setHealth((menu.profile.tyreWear || {})[carId] || [0, 0, 0, 0]);
+  const health = setHealth((menu.profile.tyreWear || {})[carId] || [0, 0, 0, 0],
+    fittedTyre(ROSTER.find((row) => row.id === carId)!, (menu.profile.tyres || {})[carId]).punct);
   const pct = (share: number) =>
     (share < 0.0005 ? '0' : (share * 100).toFixed(share < 0.1 ? 1 : 0));
   info.innerHTML += `<div class="stats"><span>THIS SET</span>`
@@ -500,7 +502,7 @@ function showSetWear(menu: Menu, carId: string, fitted: boolean, info: HTMLEleme
 function wearRow(tyre: Tyre): string {
   const rate = tyre.wearK ?? 1;
   const word = rate < 0.9 ? 'SLOW' : rate > 1.1 ? 'FAST' : 'NORMAL';
-  return `<span>WEARS</span><b>${word} (x${rate})</b>`;
+  return `<span>WEARS</span><b>${word} (x${rate})</b>${reliabilityRow(tyre)}`;
 }
 
 /**

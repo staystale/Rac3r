@@ -101,6 +101,13 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?tyres2=1 (owner 12-19, TYRES ROUND 2): ten more tyres (premium and cheap mud, sand paddles,
+  // studded, all-terrain, rally; seven new brands) and RELIABILITY, a per-tyre multiplier on every
+  // puncture chance (heat, wear, debris, stones, bushes, glass, crashes), shown in the tyre shop
+  // and the stats; damp or wet loose ground (grass, dirt, gravel, mud, sand) reads the tyre's own
+  // number with its distance from Pre-Spun widened by the wetness; a sand paddle cuts the sand's
+  // plough only (tyres2.ts, physics/tyrelaw2.ts); off, everything as before
+  tyres2: atLoad('tyres2'),
   // ?linevary=1 (owner 12-17, DAKAR LINE VARIETY): each AI driver has its own smooth line choice
   // off the racing line, seeded per driver (ai/linechoice.ts): sized by the room the ground gives
   // there (the road's width, the surface: loose ground metres, tarmac a little), fading into a

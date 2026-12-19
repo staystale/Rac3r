@@ -15,8 +15,10 @@ import { F1_AERO } from './carreal.ts';
 import type { Mark, Spray } from './world/types.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
+import { FIX } from './core/fixes.ts';
 import { carsOnTyre } from './racegrip.ts';
 import { applyTyreRange } from './tyrerange.ts';
+import { addTyres2, factorySetsAreReference } from './tyres2.ts';
 import { DRIFT_S13 } from './newcars23.ts';
 import { roadOr } from './roadrows.ts';
 export const GRAVITY = 9.81;
@@ -51,6 +53,8 @@ export interface Tyre {
   opt?: [number, number]; peak?: number; cold?: number; slide?: number; heatHard?: number;
   note?: string;
   ploughK?: number;   // x the ground's plough (a self-cleaning mud tread cuts through)
+  ploughBy?: Record<string, number>;   // ?tyres2: x one ground's plough only (sand paddles)
+  punct?: number;   // ?tyres2: x every puncture chance (reliability, lower = tougher)
   wearK?: number;   // x the wear rate (?tyrerange: better tyres last longer; 1 = the one rate)
   cars?: string[];   // road versions that fit it whatever their class (?racegrip: race tyres)
   rims?: [number, number];   // the rim sizes it is made in, inches
@@ -350,6 +354,8 @@ export const TYRES = [
       note: 'lugged tractor tyre: walks through mud, slow on tarmac' }),
 ];
 applyTyreRange(TYRES, TYRE_BRANDS, makeTyre);
+// (?tyres2: ten more tyres and the reliability of every tyre - tyres2.ts)
+if (FIX.tyres2) addTyres2(TYRES, TYRE_BRANDS, makeTyre);
 for (const tyre of TYRES) {
   tyre.bySurf = {};
   for (const [sid, group] of Object.entries(SURF_GROUP)) tyre.bySurf[sid] = tyre.grip[group];
@@ -760,6 +766,8 @@ export const ROSTER: RosterRow[] = [
   },
   ...NEW_CARS,
 ];
+// (?tyres2: a car's own factory set is the reliability reference, x1 - tyres2.ts)
+if (FIX.tyres2) factorySetsAreReference(TYRES, ROSTER);
 
 // What spec(id) returns: SHARED + the row + L and Izz (+ what applyTyre / applyLivery set).
 export type Spec = typeof SHARED & RosterRow

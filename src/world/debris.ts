@@ -21,6 +21,7 @@ import { notePart, noteLayer } from '../crashqueue.ts';
 import { deckShiftOf } from "./deckwear.ts";
 import type { WearCell } from "./types.ts";
 import { halfTrackAt } from './wheels.ts';
+import { punctureScale } from '../physics/tyrelaw2.ts';
 
 // a corner's hit of PART_HIT+ knocks its part off PART_P_MIN of the time, surely at
 // PART_HIT + PART_SPAN; an end-on hit (endW over END_ON) is a bumper, side-on (under SIDE_ON) a
@@ -657,7 +658,8 @@ export function passGlassCell(cell: WearCell): void {
   cell.current = cell.base;
   wearDirty.push(cell);
   const car = PASS.car;
-  if (car && PASS.tyre >= 0 && !((car.burstTyre ?? -1) >= 0) && Math.random() < GLASS_PUNCTURE) {
+  const chance = GLASS_PUNCTURE * punctureScale(car);
+  if (car && PASS.tyre >= 0 && !((car.burstTyre ?? -1) >= 0) && Math.random() < chance) {
     car.burstTyre = PASS.tyre;
     car.burstSlow = Math.random() >= GLASS_POP;
   }
