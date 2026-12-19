@@ -241,18 +241,17 @@ const alongBay = (box: MissionBox, side: number): MissionBox =>
 // (?tcexaminer) what the examiner says: a line is up while the step in hand is from the 3rd number
 // up to the 4th (not including), near its junction (m, or 5 s of driving when further; leadS 0:
 // the metres only), until the junction's own gate has been crossed. Each names the one junction
-// that is the next of its kind at the moment it shows: the T's line waits until car park A's
-// entrance (a left, 40 m before the T) is behind, the office line until it is behind on the
-// right. Steps: 0 the forecourt and the service road, 1 the T, 2 the zebra, 3 and 4 the centre
-// roundabout, 5 the hill, 6 and 7 the east roundabout, 8 Park Street's corner, 9 the park, 10 and
-// 11 the spine, 12 and 13 the centre roundabout again, 14 the zebra, 15 the service road, 16 the
-// office
+// that is the next of its kind at the moment it shows ("the end of the road" is the T, not car
+// park A's entrance 40 m before it). Steps: 0 the forecourt and the service road, 1 the T, 2 the
+// zebra, 3 and 4 the centre roundabout, 5 the hill, 6 and 7 the east roundabout, 8 Park
+// Street's corner, 9 the park, 10 and 11 the spine, 12 and 13 the centre roundabout again, 14 the
+// zebra, 15 the service road, 16 the office
 const EXAMINER_LINES: ExaminerLine[] = [
   { say: 'FOLLOW THE ROAD AHEAD AND KEEP LEFT, UNLESS I TELL YOU OTHERWISE.', fromStep: 0,
     toStep: 1, untilS: 5 },
   { say: 'TAKE THE FIRST ROAD ON THE RIGHT.', fromStep: 0, toStep: 1, at: [-150, -90],
     leadM: 32, leadS: 0 },
-  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 30,
+  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 44,
     leadS: 0 },
   { say: 'AT THE ROUNDABOUT, TAKE THE SECOND EXIT.', fromStep: 2, toStep: 5, at: [-23, 0],
     leadM: 60 },
@@ -268,7 +267,7 @@ const EXAMINER_LINES: ExaminerLine[] = [
     leadM: 40 },
   { say: 'TAKE THE NEXT RIGHT.', fromStep: 14, toStep: 16, at: [-150, 0], leadM: 50 },
   { say: 'AT THE END OF THE ROAD, TURN RIGHT AND PULL UP IN THE PAINTED BOX AT THE OFFICE.',
-    fromStep: 16, toStep: 17, at: [-150, -92], leadM: 36, leadS: 0 },
+    fromStep: 16, toStep: 17, at: [-150, -92], leadM: 44, leadS: 0 },
 ];
 
 // the way the examiner has in mind, a line for each step: where the car should be while that step

@@ -14,7 +14,7 @@ import type { SignalCar, SignalState } from './signals.ts';
 import type { ExaminerLine, ExaminerRoute } from './types.ts';
 
 // s: a line is due this long from when it first shows; a reminder is shown this long
-const DUE_S = 3, REMIND_S = 4;
+const DUE_S = 2, REMIND_S = 4;
 // m: back within this share of offM, a lost car is on the way again
 const BACK_SHARE = 0.6;
 const SIGNAL_SAY = 'REMEMBER TO SIGNAL.';
@@ -72,10 +72,13 @@ function updateLost(state: ExaminerState, route: ExaminerRoute, car: SignalCar, 
 
 /** @returns the reminder that is wanted now (not yet given), or null */
 function wantedReminder(state: ExaminerState, route: ExaminerRoute, signals: SignalState,
-  car: SignalCar, spellOver: boolean): { text: string; spotId: string } | null {
-  if (spellOver && !state.speedWarned) return { text: SPEED_SAY, spotId: 'speed' };
+  car: SignalCar, spell: { over: boolean; isTold: boolean }):
+  { text: string; spotId: string } | null {
+  if (spell.over && !state.speedWarned) return { text: SPEED_SAY, spotId: 'speed' };
   const spot = remindSpot(signals, route.spots, car);
-  return spot && !state.reminded.has(spot.id) ? { text: SIGNAL_SAY, spotId: spot.id } : null;
+  // (a turn is reminded only once he has said where it is)
+  if (!spot || state.reminded.has(spot.id) || (spot.how === 'near' && !spell.isTold)) return null;
+  return { text: SIGNAL_SAY, spotId: spot.id };
 }
 
 /**
@@ -118,8 +121,8 @@ export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route:
     state.say = route.lost;
     return;
   }
-  updateReminder(state, wantedReminder(state, route, signals, car, spell.over), !isDue, car,
-    spell.over);
+  updateReminder(state, wantedReminder(state, route, signals, car,
+    { over: spell.over, isTold: pick >= 0 && !!lines[pick].at }), !isDue, car, spell.over);
   if (isDue) state.say = lines[pick].say;
   else state.say = state.reminder ? state.reminder.text : pick >= 0 ? lines[pick].say : null;
 }
