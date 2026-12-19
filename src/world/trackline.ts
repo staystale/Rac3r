@@ -30,6 +30,8 @@ export interface TrackChunk {
   car: number;   // the car's mark id
   wheel: number;   // 0..3, the carWheels order
   live: boolean;   // laid by a live car (its wear was applied as it drove)
+  open: boolean;   // its pass is still writing it (the sweep leaves it: a standing wheel's pen-up
+  // chunk has goneAt 0 until its first mark and was freed under the pass, the held-throttle freeze)
   replayed: boolean;   // its wear is applied (live: always)
   n: number;   // points
   data: Float32Array;   // x, y, time, alpha per point
@@ -182,6 +184,7 @@ function pushPoint(store: TrackStore, chunk: TrackChunk, x: number, y: number, t
  * @param chunk the chunk
  */
 function closeChunk(store: TrackStore, chunk: TrackChunk): void {
+  chunk.open = false;
   const used = chunk.n * STRIDE;
   if (used >= chunk.data.length) return;
   store.bytes -= (chunk.data.length - used) * 4;
@@ -197,7 +200,8 @@ function closeChunk(store: TrackStore, chunk: TrackChunk): void {
  */
 function openChunk(store: TrackStore, pass: TrackPass, key: number): TrackChunk {
   const chunk: TrackChunk = { key, car: pass.car, wheel: pass.wheel, live: pass.live,
-    replayed: pass.live, n: 0, data: new Float32Array(8 * STRIDE), firstT: 0, goneAt: 0 };
+    replayed: pass.live, open: true, n: 0, data: new Float32Array(8 * STRIDE), firstT: 0,
+    goneAt: 0 };
   let tile = store.byTile.get(key);
   if (!tile) store.byTile.set(key, tile = { chunks: [], goneAt: -Infinity });
   tile.chunks.push(chunk);
@@ -307,7 +311,7 @@ export function sweepTrackStore(store: TrackStore, clock: number): void {
     }
     const tile = store.byTile.get(next.value)!;
     const kept = tile.chunks.filter((chunk) => {
-      const gone = clock >= chunk.goneAt && (chunk.replayed || over);
+      const gone = !chunk.open && clock >= chunk.goneAt && (chunk.replayed || over);
       if (gone) forget(store, chunk);
       return !gone;
     });
