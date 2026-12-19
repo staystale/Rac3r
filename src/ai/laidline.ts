@@ -11,6 +11,36 @@ import type { Level } from '../world/types.ts';
 import type { AiCar, RacingLine, Traits } from './types.ts';
 
 /**
+ * A stream of numbers in 0..1 from a seed and a salt (a mix, not the seed's low bits), and a normal
+ * draw from two of them.
+ * @param seed the driver's seed
+ * @param salt tells one use of the seed from another
+ * @returns the uniform and the normal draws
+ */
+function streamOf(seed: number, salt: number) {
+  let state = (Math.imul(seed | 0, salt) ^ 0x2545f491) >>> 0;
+  const uniform = () => {
+    state = (Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x297a2d39) >>> 0;
+    state = Math.imul(state ^ (state >>> 12), 0x297a2d39) >>> 0;
+    return (((state ^ (state >>> 15)) >>> 0) + 0.5) / 4294967296;
+  };
+  return { uniform, normal: () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI
+    * uniform()) };
+}
+
+// the pace the live field's difficulty runs at (ai/traits.ts: 0.80 .. 0.985), by which the two
+// fitted numbers here are blended
+const PACE_RANGE = [0.8, 0.985];
+const paceShare = (pace: number) => Math.max(0, Math.min(1, (pace - PACE_RANGE[0])
+  / (PACE_RANGE[1] - PACE_RANGE[0])));
+// m: the spread of the exact line each driver of a field holds across the road (its own, steady, a
+// hair either side of the same line), the live field's across-car spread per 20 m bin: MEASURED
+// median 0.14 m at difficulty 0 (dakar-1; 0.17 dakar-6, 0.10 ouninpohja), 0.29 at difficulty 4
+// (0.17 ouninpohja; dakar-6's salt flat 0.80): the corner habits and band lines below give
+// 0.08 and 0.03, this the rest - 0.10 at pace 0.80, 0.25 at 0.985, kept within two sigma
+const HOLD_M = [0.1, 0.25];
+
+/**
  * A driver's own line off the racing line along a stage, from what its live driver does.
  * @param level the level
  * @param plain the racing line the tracks are walked along (racingLine(level))
@@ -24,8 +54,10 @@ export function laidLeanOf(level: Level, plain: RacingLine, traits: Traits,
   const band = looseBandOf(level, traits.skill), line = band == null ? plain
     : racingLine(level, band);
   const nudge = habitNudge(line, traits, car), share = 1 - traits.lineQ;
+  const sigma = HOLD_M[0] + (HOLD_M[1] - HOLD_M[0]) * paceShare(traits.pace);
+  const hold = Math.max(-2, Math.min(2, streamOf(traits.seed, 2246822519).normal())) * sigma;
   return (index) => line.pts[index].off - plain.pts[index].off - line.pts[index].off * share
-    + nudge(index);
+    + nudge(index) + hold;
 }
 
 // THE INCIDENTS of the laid tracks (owner 12-19: real runs have incidents, so a few earlier cars'
@@ -37,7 +69,7 @@ export function laidLeanOf(level: Level, plain: RacingLine, traits: Traits,
 // live AI's own across-car spread per 20 m bin of the stage: 90th percentile of the bins' std 0.6 m
 // at difficulty 0 (dakar-1 0.87, dakar-6 0.35, ouninpohja 0.52), 1.6 m at difficulty 4 (1.2, 2.55,
 // 1.14) - 0.08 and 0.15 excursions a car-km (tools/scratch/es-laid.mjs), by the driver's pace.
-const INCIDENT_PER_KM = [0.08, 0.15], PACE_RANGE = [0.8, 0.985];
+const INCIDENT_PER_KM = [0.08, 0.15];
 const INCIDENT_MIN_M = 3.5, INCIDENT_PEAK_M = 2, INCIDENT_PEAK_K = 1.22;
 const INCIDENT_LEN_M = 50, INCIDENT_LEN_K = 1.1, INCIDENT_LEN_RANGE = [25, 250];
 // m of run per metre of peak at the least (a car goes out and comes back over a run, never an arch:
@@ -52,16 +84,8 @@ const INCIDENT_RUN_PER_M = 20;
  * @returns m off the line at a stage distance
  */
 export function incidentsOf(traits: Traits, stageM: number): (dist: number) => number {
-  let state = (Math.imul(traits.seed | 0, 1597334677) ^ 0x2545f491) >>> 0;
-  const draw = () => {
-    state = (Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x297a2d39) >>> 0;
-    state = Math.imul(state ^ (state >>> 12), 0x297a2d39) >>> 0;
-    return (((state ^ (state >>> 15)) >>> 0) + 0.5) / 4294967296;
-  };
-  // (a normal draw from two uniforms)
-  const normal = () => Math.sqrt(-2 * Math.log(draw())) * Math.cos(2 * Math.PI * draw());
-  const share = Math.max(0, Math.min(1, (traits.pace - PACE_RANGE[0])
-    / (PACE_RANGE[1] - PACE_RANGE[0])));
+  const { uniform: draw, normal } = streamOf(traits.seed, 1597334677);
+  const share = paceShare(traits.pace);
   const gapM = 1000 / (INCIDENT_PER_KM[0] + (INCIDENT_PER_KM[1] - INCIDENT_PER_KM[0]) * share);
   const events: { from: number; length: number; peak: number }[] = [];
   for (let spot = -Math.log(draw()) * gapM; spot < stageM; spot += -Math.log(draw()) * gapM) {
