@@ -324,6 +324,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   The green step is driven by every car with its own controls (no pace hold, no tap brake).
 
 ## Decisions (owner)
+- 12-19 LINEVARY SCOPE: no new live-AI line rule (the AI already varies its line by its own system: traits, racecraft, mistakes). The PRE-DRAWN marks must follow where THAT existing system takes cars in a normal race (same per-driver habits; spread matched to a live run), drawn during the loading screen.
 - 12-19 PRE-LAID TYRE MARKS: only events with cars that ran before you (stages: rally on any ground incl. tarmac, hill climbs, Dakar). Circuits do NOT pre-rubber at the start (the "circuits rubbering in" idea is off unless the owner asks again). Laid marks must be in place when the level appears (no pop-in in the fly-in).
 - 12-19 LINEVARY (phone, Dakar salt lake): NOT the short waves - they laid sharp chicane-like arches ("random sporadic turning"). WANTED: each driver holds ONE steady line, so the field lays a few distinct parallel tracks (and the player a third by their own line); changes only eased over long distances; incidents only as smooth real offs. ES reworking.
 - 12-19 HUD COLOURS: option A, LIGHTNING LEADS (artifact TcxVQ7ZQKKsmV8g2VsvgnJ): the old green goes; lightning blue for live values, orange labels, white values, greyscale rest; tyre temps grey/blue/orange/red. Build behind ?hudcolours.
