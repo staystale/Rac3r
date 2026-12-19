@@ -407,26 +407,32 @@ export function eventKind() {
   if (shared.aiCount) return 'race';
   return null;
 }
+/** The pause menu closes (resume, restart, a guide, leaving): the game runs and sounds again. */
+function closePause() {
+  shared.paused = false;
+  shared.audio.setPaused(false);
+}
 export function openPause() {
   // (the pause button's tap; its RESUME and the other buttons sound as menu buttons)
   sfx('menu-tap');
   saveRecords();
   shared.paused = true;
+  shared.audio.setPaused(true);   // every game sound goes quiet (the menu's own still play)
   const kind = eventKind();
   shared.menu!.pause({   // (the pause button is the menu's)
     resume: () => {
-      shared.paused = false;
+      closePause();
     },
     restart: () => {
-      shared.paused = false;
+      closePause();
       doRestart();
     },
     guide: () => {
-      shared.paused = false;
+      closePause();
       shared.guide.open();
     },
     rules: kind ? () => {
-      shared.paused = false;
+      closePause();
       shared.guide.openRules(kind);
     } : null,
     // the TESTING list (src/testlist.ts) in the pause menu: test mode on a test link (?report=1)
@@ -434,7 +440,7 @@ export function openPause() {
     tests: game.testMode && shared.settings.report,
     hud: hudActions(),   // the HUD list (each piece on / off for this difficulty mode)
     exit: () => {
-      shared.paused = false;
+      closePause();
       enterMenu();
     },
   });
@@ -562,7 +568,12 @@ function stepMissionSheet() {
  */
 function stepDriftBoard() {
   stepDriftQual({ restart: () => doRestart(), tracks: () => enterMenu(),
-    menu: () => enterMenu() });
+    menu: () => enterMenu(),
+    // (the final sheet: the place jingle of the race results, once)
+    tableShown: (place, count) => {
+      const jingle = finishJingleOf(place, count);
+      return jingle ? playClearJingle(jingle) : null;
+    } });
 }
 
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)

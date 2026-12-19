@@ -271,7 +271,7 @@ function highwayVerdict(flow: ResultsFlow, racers: ResultRow[]): string {
 function addResultsNotes(panel: HTMLElement, flow: ResultsFlow, racers: ResultRow[]) {
   if (racers.some((racer) => racer.est)) addElement(panel, 'div', flow.stage
     ? '~ estimated: still on the stage when you finished'
-    : '~ estimated: still running when the top 3 were home', 'sub');
+    : '~ estimated: still running when you finished', 'sub');
   if (racers.some((racer) => racer.penalty)) addElement(panel, 'div',
     'PEN = time penalties (joker rule, track cuts) · PLACE AND GAP = TIME + PEN', 'sub');
 }
