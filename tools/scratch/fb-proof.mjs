@@ -461,7 +461,7 @@ const tc5 = () => page.evaluate(async () => (await import('/src/missions/testcen
 const SPOTS = [
   ['forecourt', -150, -98, 30, 1], ['tee', -150, -4, 28, -1], ['round2', 17, -3, 30, -1],
   ['hillstop', 57.5, -2, 30, -1], ['hillgo', 57.5, -2, 6, 1, 'stopped'],
-  ['round3', 203, 14, 30, -1], ['park', 201, 62, 30, 1], ['baystop', 128.9, 66.4, 30, -1],
+  ['round3', 203, 14, 20, -1], ['park', 201, 62, 30, 1], ['baystop', 128.9, 66.4, 30, -1],
   ['baygo', 128.9, 66.4, 12, 1, 'stopped', 10], ['spine', 0, 62, 30, 1],
   ['round1', -17, 2, 30, -1], ['service', -150, 0, 30, 1], ['office', -150, -92, 30, 1]];
 async function armSignaller(spots, flip) {
@@ -535,6 +535,11 @@ async function runVariant(name, t0) {
     for (let k = 0; k < 6; k++) { await say('hold ' + k); await idle(700); }
     await drive(P([[-122, -100, 3], [-135, -105, 3], [-148, -102, 3], [-154, -96, 3],
       ...tail.map((pt) => [pt[0], pt[1], pt[2]])], { reach: 3, look: 5 }), 60);
+  } else if (name === 'speed') {
+    await place(-140, -2, 0);
+    await page.evaluate(() => { window.__game.car.vx = 12; });
+    await drive(P([[-140, -2, 14.5], [-112, -2, 14.5], [-104, -2, 7], [-90, -2, 7], [-82, -2, 14.5],
+      [-62, -2, 14.5]], { reach: 3, look: 6 }), 40);
   } else if (name === 'stub') {
     await drive(P([...legOut.slice(0, 7), [-149.5, -25, 5], [-149.5, -18, 3.5], [-152, -13.5, 3],
       [-160, -12.5, 3.5], [-170, -12.5, 3]], { reach: 3, look: 5 }), 60);
