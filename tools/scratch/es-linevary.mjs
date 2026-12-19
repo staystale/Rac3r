@@ -69,6 +69,16 @@ try {
           const clock = time;
           if (rec.start != null) { rec.t.push(clock); rec.d.push(rec.cum); }
           if (Math.abs(lat + p.off) > state.half) rec.off += chunk / 60;
+          // EXCURSIONS off the line: |lat| over 2 / 3.5 m, and past the road's edge (the 'edge' kind): one event from the first sample over to the first back under
+          rec.ex = rec.ex || [{}, {}, {}];
+          const tests = [Math.abs(lat) > 2, Math.abs(lat) > 3.5, Math.abs(lat + p.off) > state.half];
+          for (let kind = 0; kind < 3; kind++) {
+            const cur = rec.ex[kind];
+            if (tests[kind] && rec.start != null) {
+              if (!cur.on) { cur.on = true; cur.peak = 0; cur.from = rec.cum; }
+              cur.peak = Math.max(cur.peak, Math.abs(lat)); cur.to = rec.cum;
+            } else if (cur.on) { cur.on = false; (state.events ||= []).push([kind, +cur.peak.toFixed(1), Math.round(cur.to - cur.from), Math.round(cur.from)]); }
+          }
           rec.n++;
           if (speed > 2 && rec.start != null && Math.abs(lat) < 12) {
             const bin = Math.floor(rec.cum / 20), slot = rec.bins.get(bin) || { s: 0, n: 0 };
@@ -117,7 +127,9 @@ try {
       }
       const q = (arr, f) => { const s = [...arr].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(f * s.length))].toFixed(2) : null; };
       const meanOf = (arr) => arr.length ? +(arr.reduce((s, v) => s + v, 0) / arr.length).toFixed(2) : null;
-      return { maxCum: recs.map((rec) => Math.round(rec.cum)), need: Math.round(need), cars: recs.length, finished: times.length, meanTimeS: meanOf(times), medTimeS: q(times, 0.5),
+      const ev = state.events || [], km = Math.max(0.1, recs.reduce((sum, rec) => sum + Math.max(0, Math.min(rec.cum, need) - (state.stage ? 300 : 0)), 0) / 1000);
+      const exc = [0, 1, 2].map((kind) => { const list = ev.filter((item) => item[0] === kind); const lens = list.map((item) => item[2]), peaks = list.map((item) => item[1]); return { perKm: +(list.length / km).toFixed(2), peakMed: q(peaks, 0.5), peakP90: q(peaks, 0.9), lenMed: q(lens, 0.5), lenP90: q(lens, 0.9) }; });
+      return { exc, km: +km.toFixed(1), maxCum: recs.map((rec) => Math.round(rec.cum)), need: Math.round(need), cars: recs.length, finished: times.length, meanTimeS: meanOf(times), medTimeS: q(times, 0.5),
         binsUsed: stds.length, avgCarsPerBin: meanOf(counts), stdMed: q(stds, 0.5), stdP90: q(stds, 0.9), gapMed: q(gaps, 0.5), gapP90: q(gaps, 0.9),
         offCarS: +offS.toFixed(1), putBacks: backs, touches: state.touches, times: times.map((v) => +v.toFixed(1)) };
     }, LAPS);
