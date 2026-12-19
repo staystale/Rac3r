@@ -5,7 +5,6 @@
 // starts where the crank is plus its own offset, chosen so the blend keeps its level), a LEVEL
 // CURVE per family variant and load (the loops' loudness over the rpm, taken out), and a TRIM per
 // car (its mean level over its own sweep brought to one target, plus a small character offset).
-import { FIX } from './core/fixes.ts';
 import { CAR_IDLE_TRIM, CAR_TRIM, CURVE_NODES, LEVEL_CURVE, LEVEL_PHASE }
   from './enginelevel-data.ts';
 
@@ -25,13 +24,7 @@ export interface Crank { phase: number; effRpm: number; at: number }
 const REV_LEVEL_LOW = 0.8;
 
 /**
- * Whether the level rules are on.
- * @returns true with ?enginelevel=1
- */
-export const engineLevelOn = (): boolean => FIX.enginelevel;
-
-/**
- * A family variant's level data (when ?enginelevel is on and the tables hold it).
+ * A family variant's level data (when the tables hold it).
  * @param famId the family
  * @param varId the variant
  * @param points the family's rpm points
@@ -40,7 +33,7 @@ export const engineLevelOn = (): boolean => FIX.enginelevel;
 export function bankLevelOf(famId: string, varId: string, points: number[]): BankLevel | undefined {
   const key = famId + varId;
   const phaseOn = LEVEL_PHASE[key + '.on'];
-  if (!FIX.enginelevel || !phaseOn) return undefined;
+  if (!phaseOn) return undefined;
   const flat = new Array<number>(CURVE_NODES).fill(0);
   return { phase: { on: phaseOn, off: LEVEL_PHASE[key + '.off'] ?? phaseOn },
     curve: { on: LEVEL_CURVE[key + '.on'] ?? flat, off: LEVEL_CURVE[key + '.off'] ?? flat },
@@ -68,7 +61,7 @@ export function curveDbAt(level: BankLevel, load: 'on' | 'off', rpm: number): nu
  * @returns dB
  */
 export function trimOfCar(carId: string): number {
-  return FIX.enginelevel ? CAR_TRIM[String(carId).split('#')[0]] ?? 0 : 0;
+  return CAR_TRIM[String(carId).split('#')[0]] ?? 0;
 }
 
 /**
@@ -78,7 +71,7 @@ export function trimOfCar(carId: string): number {
  * @returns dB
  */
 export function idleTrimOfCar(carId: string): number {
-  return FIX.enginelevel ? CAR_IDLE_TRIM[String(carId).split('#')[0]] ?? 0 : 0;
+  return CAR_IDLE_TRIM[String(carId).split('#')[0]] ?? 0;
 }
 
 /**

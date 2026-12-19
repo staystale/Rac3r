@@ -83,7 +83,8 @@
 // conekerb, ghostdodge, tcminimap, tyrerange, hwtracks, crestsign and mugello passed 12-16; then
 // tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
-// fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16.)
+// fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
+// buildlist, racegrip, axlegrip and enginelevel passed 12-19.)
 import { envValue } from './debug.ts';
 
 /**
@@ -100,19 +101,6 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?axlegrip=1 (owner 12-19, the SMALL option): each axle's grip, plough, wet and brush drag come
-  // from ITS OWN two wheels' ground (the mean of the two wheels' surface numbers x the tyre's
-  // number for each), not the rear axle's one sample for the whole car (a front-wheel-drive car's
-  // front tyres used the ground under the REAR); each tyre's heat, cooling and wear read that
-  // tyre's own wheel ground; the AI's grip reads use the mean of the two axles (physics/
-  // axlegrip.ts, world/wear.ts); off, everything as before
-  axlegrip: atLoad('axlegrip'),
-  // ?enginelevel=1 (owner 12-19, ENGINE LOUDNESS): the baked engine voice is levelled - the
-  // two-loop crossfade keeps its level (each loop starts at the crank plus a measured phase), the
-  // loops' loudness over the rpm is taken out, the rpm level runs over the car's own idle..redline,
-  // and every car gets a trim to one target plus a small character offset (enginelevel.ts, the
-  // tables in enginelevel-data.ts from tools/enginelevelbake.mjs); off, the voice as before
-  enginelevel: atLoad('enginelevel'),
   // ?linevary=1 (owner 12-17, DAKAR LINE VARIETY): each AI driver has its own smooth line choice
   // off the racing line, seeded per driver (ai/linechoice.ts): sized by the room the ground gives
   // there (the road's width, the surface: loose ground metres, tarmac a little), fading into a
@@ -152,19 +140,4 @@ export const FIX = {
   // over 1 s is a minor, the wrong side for 3 s or the wrong way round a roundabout a fail)
   // (missions/examiner.ts, missions/keepleft.ts); off, everything as before
   tcexaminer: atLoad('tcexaminer'),
-  // ?buildlist=1 (owner 12-14): a car's class never changes; the race SERIES pages and pickers of
-  // the Test-mode garage (BTCC, GT3, Group B ...) also list the road cars eligible for them (the
-  // class's builds, carclass.ts) at race spec under their race names, each car once in a list;
-  // picking one drives it at its race levels, picking it from its road class at stock. The
-  // Test-mode garage's UPGRADES are never locked (owner 12-16; a build upgraded further stays
-  // its build). The AI field
-  // of a series draws from the same list at race spec
-  buildlist: atLoad('buildlist'),
-  // ?racegrip=1 (owner 12-14): a road version at its race levels gets its series' race tyre through
-  // the tyre system (racegrip.ts: GT3 / BTCC slicks, gravel, RX tyres; the player fits it in the
-  // tyre shop, nothing fits it for them; the AI builds carry it) and its race row's downforce with
-  // its BODY level (rallyBuildSpec); the
-  // AI plans its speed for the grip it has. Road cars at road levels and every car below its race
-  // levels are unchanged
-  racegrip: atLoad('racegrip'),
 };

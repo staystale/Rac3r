@@ -8,7 +8,7 @@
 // works on any BaseAudioContext, so the listening demos (tools/soundemo.mjs) render through
 // this same code offline.
 import { audioRandom } from './audiorandom.ts';
-import { bankLevelOf, curveDbAt, engineLevelOn, idleTrimOfCar, loopStartS, revLevel, stepCrank,
+import { bankLevelOf, curveDbAt, idleTrimOfCar, loopStartS, revLevel, stepCrank,
   trimOfCar } from './enginelevel.ts';
 import type { BankLevel, Crank } from './enginelevel.ts';
 
@@ -246,11 +246,9 @@ export function toneOfCar(carId: string, litres: number, span?: [number, number]
   const shelf = litres > 0 ? 1.6 * (litres - 2) : 0;
   const tone: CarTone = { rate: 1 + 0.03 * (unit * 2 - 1),
     shelfDb: Math.max(-4, Math.min(6, shelf)) };
-  if (engineLevelOn()) {
-    tone.trimDb = trimOfCar(carId);
-    tone.idleTrimDb = idleTrimOfCar(carId);
-    tone.span = span;
-  }
+  tone.trimDb = trimOfCar(carId);
+  tone.idleTrimDb = idleTrimOfCar(carId);
+  tone.span = span;
   return tone;
 }
 

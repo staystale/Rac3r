@@ -5,13 +5,11 @@
 // try: TRY keeps the level on the car (profile.levels, carried into the launch); FIT and the price
 // come with Story. A stat not built yet shows greyed, COMING; a purpose-built car is fixed spec.
 import { ROSTER } from '../cars.ts';
-import { carNameAt } from '../carclass.ts';
 import { CAR_STATS } from '../carstats.ts';
 import { levelsOf, stockLevels, LEVEL_MIN, LEVEL_MAX, type CarLevels, type StatName } from
   '../carlevels.ts';
 import { saveProfile } from './profile.ts';
 import { pickedName } from './buildpick.ts';
-import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
 import { addActionPair, isCompactMenu } from './panelrow.ts';
 import {
@@ -155,8 +153,7 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
     + `height="${TITLE_ICON_PX}" style="vertical-align:middle;margin-right:8px">` : '';
   const title = addElement(panel, 'h2', icon + info.title);
   title.style.fontSize = (compact ? COMPACT_TITLE_PX : TITLE_PX) + 'px';
-  addElement(panel, 'div', (FIX.buildlist ? pickedName(menu.profile, car)
-    : carNameAt(car, levelsOf(carId, (menu.profile.levels || {})[carId])))
+  addElement(panel, 'div', pickedName(menu.profile, car)
     + ' · ' + info.what, 'sub');
   const saved = (menu.profile.levels || {})[carId], stock = stockLevels(carId);
   const now = levelsOf(carId, saved);

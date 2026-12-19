@@ -1,11 +1,12 @@
-// ?axlegrip=1 (owner 12-19): each AXLE's grip, plough, wet and brush come from ITS OWN two wheels'
+// GRIP PER AXLE (default since 12-19, was ?axlegrip): each AXLE's grip, plough, wet and brush
+// come from ITS OWN two wheels'
 // ground, not from the rear axle's one sample for the whole car (world/wear.ts used to set
 // car.surface = the rear axle centre's surface, so a front-wheel-drive car's front tyres gripped,
 // ploughed and wore by the ground under the REAR). The ground under each wheel is car.wheelSurf
 // (world/wear.ts, one wheelSurfaceAt per wheel per step: nothing new is sampled while the car
-// moves). Off, car.axleG is never set and every reader reads car.surface as before.
+// moves). A car stepped without world/wear.ts applyGround (the headless tools, carmeasure.ts)
+// has no car.axleG, and every reader falls back to car.surface.
 import type { Tyre } from '../cars.ts';
-import { FIX } from '../core/fixes.ts';
 import { tyreGripOn } from './tyres.ts';
 
 /** The numbers of a ground this reads (a world/types.ts Surface has them all). */
@@ -62,7 +63,7 @@ const blank = (): AxleGround => ({ surfMu: 1, tyreMu: 1, plough: 0, brush: 0, lo
   peakK: 1, wetK: 0, hardK: 1, looseK: 0 });
 
 /**
- * Under ?axlegrip, fills car.axleG after the step's wear pass: the wheels' surfaces stepWear just
+ * Fills car.axleG after the step's wear pass: the wheels' surfaces stepWear just
  * read, or - when it did not (a car under 0.6 m/s) - read here.
  * @param car the car
  * @param shiftX a crossing's own ground shift, m
@@ -73,7 +74,6 @@ const blank = (): AxleGround => ({ surfMu: 1, tyreMu: 1, plough: 0, brush: 0, lo
 export function axleGroundStep(car: GripCar, shiftX: number, clock: number,
     sample: (x: number, y: number) => GroundNums,
     wheelsOf: (car: never) => { x: number; y: number }[]) {
-  if (!FIX.axlegrip) return;
   let wheels = car.wheelSurf as GroundNums[];
   if (car.wheelSurfClock !== clock || !wheels) {
     const spots = wheelsOf(car as never), own = (car.axleOwn || (car.axleOwn = [])) as GroundNums[];
@@ -88,8 +88,8 @@ export function axleGroundStep(car: GripCar, shiftX: number, clock: number,
 }
 
 /**
- * The car's own surface mu for planning (the AI's grip read): the mean of its two axles' under
- * ?axlegrip, car.surface.mu otherwise.
+ * The car's own surface mu for planning (the AI's grip read): the mean of its two axles' when
+ * car.axleG is set, car.surface.mu otherwise.
  * @param car the car
  * @returns the surface mu
  */

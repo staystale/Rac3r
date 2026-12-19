@@ -7,7 +7,6 @@
 // wear, price, the garage TYRES screen); a road version's SERIES names the type its race build
 // runs. DOWNFORCE is the BODY side: from its race BODY level the build has its race car's aero
 // (rallyBuildSpec). One car, one row: nothing here is a second car.
-import { FIX } from './core/fixes.ts';
 
 /** A series' race tyre type and the aero its builds carry where the race row has none. */
 interface Series { tyre: string | null; aero?: [number, number, number] }
@@ -57,10 +56,9 @@ const SERIES_OF: Record<string, string> = {
 /**
  * The race tyre a road version's series runs.
  * @param carId the roster id (an AI's "id#n" too)
- * @returns the tyre id, or null (switch off, not a road version, or a series without one)
+ * @returns the tyre id, or null (not a road version, or a series without one)
  */
 export function raceTyreOf(carId: string): string | null {
-  if (!FIX.racegrip) return null;
   return SERIES[SERIES_OF[String(carId).split('#')[0]]]?.tyre ?? null;
 }
 
@@ -84,7 +82,6 @@ export interface RaceAero { aeroK: number; downforceF: number; downforceR: numbe
  */
 export function raceAeroOf(carId: string,
   race: { aeroK?: number; downforceF?: number; downforceR?: number }): RaceAero | null {
-  if (!FIX.racegrip) return null;
   if (race.aeroK !== undefined) {
     return { aeroK: race.aeroK, downforceF: race.downforceF ?? 0,
       downforceR: race.downforceR ?? 0 };

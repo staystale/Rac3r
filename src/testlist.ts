@@ -13,35 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'axlegrip',
-    added: '2026-12-19',
-    name: 'Grip per axle: each axle grips by the ground under its OWN two wheels (a front-wheel-'
-      + 'drive car\'s front used the rear\'s ground)',
-    where: 'Test link + &axlegrip=1: the Surface Sandbox or a rally stage, with a front-drive car '
-      + '(hatch, mini) and a rear-wheel-drive one',
-    try: 'Drive from tarmac onto gravel, ice or snow and back, straight and in a bend; put one '
-      + 'side on the grass at speed. A front-drive car now loses its pull the moment its FRONT '
-      + 'wheels reach the loose ground (before, only when its rear did), a rear-drive one when its '
-      + 'rear does; the front washes out first on the way in in a bend. Plough drag on gravel '
-      + 'starts at the front wheels.',
-    wrong: 'Anything that looks like the car grips by the wrong end, a lurch or a twitch at the '
-      + 'edge of a surface, one side of an axle behaving as if both were on the same ground, '
-      + 'tyres wearing or heating oddly, or anything different with the switch off.',
-  },
-  {
-    id: 'enginelevel',
-    added: '2026-12-19',
-    name: 'Engine loudness: every engine about as loud as the rest, no dip in the rev range',
-    where: 'Test link + &enginelevel=1: any race; try the Nova (fyat-500f), a hatch, a diesel, '
-      + 'a V8 and the five (Volvoh C30)',
-    try: 'Rev each car up through its whole range at full throttle, then lift off, then idle. '
-      + 'Compare cars: the Nova is no longer far under the others; a bigger engine is a little '
-      + 'deeper and a touch louder, a twin or a three a touch quieter.',
-    wrong: 'A moment in the rev range where the engine suddenly drops in volume and comes '
-      + 'back (the old dip around 4500-5400 rpm on a four), a car clearly quieter or louder '
-      + 'than the rest, a click or warble at the crossfade, the idle drowned out or too loud.',
-  },
-  {
     id: 'linevary',
     added: '2026-12-17',
     name: 'Dakar line variety: each AI driver picks its own line within the open ground',
@@ -73,24 +44,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'that never fade or pile up grey, a worn line only '
       + 'where cars are now, a stutter as you near the cars, a rut that behaves '
       + 'differently from your own, or anything different with the switch off.',
-  },
-  {
-    id: 'racegrip',
-    added: '2026-12-14',
-    name: 'Race tyres and downforce for race builds: a road car at its race levels runs its '
-      + 'series tyre and has its race car\'s aero',
-    where: 'Test link + &racegrip=1&buildlist=1: pick a build from its series page (GT3, BTCC, '
-      + 'Group B, Kit car, '
-      + 'Super 1600, RX Supercar ...), open TYRES (the series tyre is offered there: GT3 Slick, '
-      + 'BTCC Slick, Gravel, RX Mixed; picking the build fits nothing, you fit it), race its '
-      + 'class',
-    try: 'Build against the purpose-built cars of its series on a circuit (GT3, BTCC), a gravel '
-      + 'stage (rally cars) or an RX track; change tyres in TYRES as always; the same build at '
-      + 'road levels.',
-    wrong: 'A build clearly slower or faster than its series (more than a few %), a road car or a '
-      + 'car below its race levels any different, the series tyre missing from TYRES, the fitted '
-      + 'tyre changing by itself (pick, upgrade, '
-      + 'race), a purpose-built racer changed, anything different with the switch off.',
   },
   {
     id: 'tcmissions2',
@@ -130,29 +83,5 @@ export const TEST_LIST: TestEntry[] = [
       + 'staying up after it, a keep-left minor you did not earn (turning at a junction, '
       + 'overtaking a parked car), paint that is heavy or in the wrong place, the bollard on the '
       + 'road you drive, or anything different with the switch off.',
-  },
-  {
-    id: 'buildlist',
-    added: '2026-12-14',
-    name: 'Race series list their eligible road cars; the Test garage upgrades like any',
-    where: 'Test link + &buildlist=1: TEST MODE > GARAGE, the CLASS and '
-      + 'TYPE arrows (TOURING > BTCC, GT > GT3, RALLY > GROUP B)',
-    try: 'A race series page lists its own cars and the road cars eligible for it at race spec '
-      + 'under their race names (Vaxhaul Ashtray BTCC beside the Civvic and Corolla). Picking one '
-      + 'shows its race look and levels; the same car is still in its road class (Hatch '
-      + '1.5-1.6 L) at stock. ALL still counts 198. The UPGRADE buttons open; '
-      + 'upgrade a build further, it stays its build; upgrade a ROAD car to the max on every '
-      + 'stat, it stays its road car (road name, its road class, not listed in the series) - the '
-      + 'version is the one you picked, never worked out from the levels. Picking the other '
-      + 'version '
-      + 'sets its levels (build: race levels; road: stock), never its tyres. Paint, rims and '
-      + 'tyres work. Race '
-      + 'with a series car: the AI field has the builds '
-      + 'too.',
-    wrong: 'A car twice in one list, ALL not 198, a build with its road name or look, an '
-      + 'upgrade button greyed or hidden, paint locked, a road car left at race spec in its road '
-      + 'class, a maxed road car turning into the build (or the reverse), or anything different '
-      + 'with '
-      + 'the switch off.',
   },
 ];

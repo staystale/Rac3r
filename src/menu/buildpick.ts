@@ -7,7 +7,6 @@ import { buildNameOf } from '../carclass.ts';
 import { saveProfile } from './profile.ts';
 import type { Profile } from './profile.ts';
 import type { RosterRow } from '../cars.ts';
-import { FIX } from '../core/fixes.ts';
 
 /**
  * Whether a road version's saved levels are its race levels or better: the old rule that said
@@ -63,7 +62,7 @@ export const pickedName = (profile: Profile, row: RosterRow): string =>
  * The launch option that carries the pick to the race (its field is dealt by it, not by levels).
  * @param profile the profile
  * @param carId the car
- * @returns the option, none with the switch off
+ * @returns the option
  */
 export const pickOpts = (profile: Profile, carId: string): { asBuild?: boolean } =>
-  FIX.buildlist ? { asBuild: isBuildPicked(profile, carId) } : {};
+  ({ asBuild: isBuildPicked(profile, carId) });

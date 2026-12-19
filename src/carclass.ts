@@ -14,7 +14,6 @@
 import { classOf, type RosterRow } from './cars.ts';
 import { rallyRowOf, type CarLevels } from './carlevels.ts';
 import { isRoadVersion } from './roadversions.ts';
-import { FIX } from './core/fixes.ts';
 import { SERIES_TYPES } from './seriestypes.ts';
 import { bandOf, canReachBand, fitsBand, type SeriesBand } from './seriesspec.ts';
 
@@ -279,8 +278,7 @@ export function classMates(carId: string, levels?: CarLevels | null,
   const build = levels ? buildClassAt(base, levels) : null;
   if (build) return [...build.cars, ...(build.builds || [])];
   const carClass = carClassOf(base);
-  if (carClass && FIX.buildlist) return [...carClass.cars, ...(carClass.builds || [])];
-  return carClass ? carClass.cars.slice() : [base];
+  return carClass ? [...carClass.cars, ...(carClass.builds || [])] : [base];
 }
 
 // each series' band by spec, built once
@@ -391,9 +389,9 @@ export function pickerType(row: RosterRow): string {
  * @returns the names
  */
 export function familyTypes(family: string): string[] {
-  // (a class of builds alone lists no car at stock, but with ?buildlist its builds)
+  // (a class of builds alone lists no car at stock, but its builds)
   return CAR_CLASSES.filter((carClass) => carClass.family === family
-    && (carClass.cars.length > 0 || (FIX.buildlist && !!carClass.builds?.length)))
+    && (carClass.cars.length > 0 || !!carClass.builds?.length))
     .map(classLabel);
 }
 
@@ -425,10 +423,9 @@ export const classLine = (row: RosterRow): string =>
  * it - BTCC for the Ashtray, GT3 for the GT-Arr. Story will read eligibility from a car's own
  * levels here (buildClassAt); the Test-mode pickers list every build at its race spec.
  * @param carId the roster id
- * @returns the class, or undefined (none, or without ?buildlist)
+ * @returns the class, or undefined (none)
  */
 export function seriesOf(carId: string): CarClass | undefined {
-  if (!FIX.buildlist) return undefined;
   const base = String(carId).split('#')[0];
   return CAR_CLASSES.find((each) => (each.builds || []).includes(base));
 }
@@ -465,4 +462,4 @@ export const buildNameOf = (carId: string): string | null => rallyRowOf(carId)?.
  * @returns true when its class has builds
  */
 export const fieldHasBuilds = (carId: string): boolean =>
-  FIX.buildlist && !!carClassOf(carId)?.builds?.length;
+  !!carClassOf(carId)?.builds?.length;
