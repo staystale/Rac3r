@@ -77,21 +77,28 @@ async function stageCurve(data) {
 }
 
 /**
- * The trim stage: each car's mean level over its own idle..redline sweep (throttle 0.3 and 1,
- * trim 0) brought to the median of the non-EV cars, plus the character offset.
+ * The trim stage: each car (trim 0) is measured at idle, mid and high revs; its trim is the one
+ * number that centres its three levels (the middle of their misses against the non-EV medians, so
+ * the worst of the three is as small as one number can make it: the bass shelf lifts the idle
+ * more than the top, and a trim cannot undo that), plus the character offset.
  * @param {object} data the tables (changed)
  */
 async function stageTrim(data) {
   data.trim = {};
   writeData(data);
   const rows = await runRender({ kind: 'cars' }, true);
-  const means = rows.map((row) => row.sweep.reduce((sum, db) => sum + db, 0) / row.sweep.length);
-  const sorted = means.filter((mean, i) => rows[i].fam !== 'ev').sort((a, b) => a - b);
-  const target = sorted[Math.floor(sorted.length / 2)];
-  rows.forEach((row, i) => {
-    data.trim[row.id] = +(target - means[i] + characterDb(row)).toFixed(2);
-  });
-  console.log('target mean level', target.toFixed(2), 'dB over', rows.length, 'cars');
+  const keys = ['idleDb', 'midDb', 'hiDb'], median = {};
+  for (const key of keys) {
+    const sorted = rows.filter((row) => row.fam !== 'ev').map((row) => row[key])
+      .sort((a, b) => a - b);
+    median[key] = sorted[Math.floor(sorted.length / 2)];
+  }
+  for (const row of rows) {
+    const misses = keys.map((key) => row[key] - median[key]);
+    const centre = (Math.max(...misses) + Math.min(...misses)) / 2;
+    data.trim[row.id] = +(-centre + characterDb(row)).toFixed(2);
+  }
+  console.log('medians idle / mid / high', keys.map((key) => median[key].toFixed(2)).join(' / '));
 }
 
 if (import.meta.url === new URL(process.argv[1], 'file:///').href
