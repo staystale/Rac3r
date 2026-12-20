@@ -430,3 +430,41 @@ Exists: traits (skill, pace, aggression, risk -> kBrake; aiTraits), mistakes ('l
 2. MID-CORNER SAVE: when the front slip ratio (car.t.slipF / aPeakF) is 1.0-1.3 and the speed is over the plan, a proportional brake 0.1-0.25 (instead of the lift / 0.35 floor) and a throttle cut; start with tarmac only, a test of 20 s of grid starts and the patch runs above, keep only if offs fall.
 3. FEATHERED HOLD: extend driverSlide's hold to tarmac for skill >= 0.8 only, hold at 0.8 x the rear peak, the throttle feathered from the slip error (driftControl's aimAngle / sustainShare reused for the target), counter-steer from the rear slip angle; the 3x offs on wet tarmac are the thing to beat: gate by a dry road and measure wet separately; drop where offs rise.
 Each step behind its own switch, one measure per step (aidrivecheck laps, the field suite, the patch runs, the Sillystone start), kept only if laps are quicker without more offs.
+
+### Round 2: ablation, WHERE, one fix (worker FD)
+CORRECTION: in the first round the field-suite "variants" (margin, gain) did not reach the race processes (aifieldsuite's children did not get the debug-value preload), so those rows are repeats of the default at different commits, not variants: the d2 spread 34-48 incidents is the run-to-run spread of one config across commits. The lap batches were true variants. Now: tools/scratch/fd-fieldsuite.mjs / fd-fieldcheck.mjs pass the dials (FDX_WNOLINE, FDX_WNOBRAKE, FDX_WIDE_MARGIN, FDX_AI_K) and log every spin and well-off (WHERE_OUT).
+The brake change is now off the highway: path.brakeK only on closed paths, the skill gain as traits.brakeGain applied by planBrakeOf only on a closed path.
+
+Ablation, same 24 races a row, hatch-rwd (incidents off/spin/hit/reset; off-road car-s; contact s; passes):
+```
+d2   base 43 (16/17/7/3)  196  175  181     | line only 49 (19/17/6/7) 226 155 168
+     brake only 34 (11/14/5/4) 159 197 169 | both 25 (11/8/2/4) 199 169 157
+d4   base 52 (9/17/11/15) 157  169  144     | line only 61 (16/30/7/8) 222 169 204
+     brake only 50 (18/17/12/3) 205 174 156 | both 67 (27/28/8/4) 298 165 232
+```
+Line only brings the extra SPINS at d4 (17 -> 30); brake only brings the extra well-off (9 -> 18); both add (27 well-off, 28 spins, off-road 157 -> 298). At d2 brake only is the best single part and line only the worst.
+
+WHERE (d4; tools/scratch/fd-where-sum.mjs; the state 1 s before each spin / well-off):
+- Most incidents are NOT in a corner's entry / apex / exit: spin 11-20 and off 7-20 "on a straight", at 0.25-0.65 of the plan speed, 1-8 m off the line = cars recovering from contact or a spin that started earlier. Only 10-17 of 41-55 are in corners.
+- 30 of 41 (wall row, d4) are in the first 30 s: the start and the first corners (castle-cum c0 x12-19 against 5 on the base, thruston c0 x7-9 against 4, naffcar x7-9 against ~0).
+- Corner entry spins: line only 8 against 3 on the base, at 0.99 of the plan speed, line R 52, edge margin 3.5 m, tracking error 1.8 m (base 1.2 m), front slip 0.18 (apex spins 1.21 x plan, front slip 0.46): not the 1.2 m margin (3.5 m of room), not a failure to follow (0.6 m worse): the PLAN's corner speed at the entry is too high for the front tyres at the new, higher speeds, in a pack.
+
+Fix tried (only what the data pointed at): the barriers' room (ai/lineLimits.ts wallLimits) was taken from the reach, which the 1.2 m margin enlarged: it now comes from the plain margin (wallReach). Results (both parts on, 24 races; base d2 43 / 196 car-s, d4 52 / 157):
+```
+variant          d2 incidents (off/spin/hit/reset) off-road   d4 incidents                  off-road   laps real sillystone / thruston / castle-cum / moanaco
+base             43 (16/17/7/3)  196                          52 (9/17/11/15)               157        111.9 / 64.2 / 55.6 / 80.9
+wall (default)   23 (10/10/0/3)  184                          47 (24/17/4/2)                225        110.6 / 63.1 / 55.3 / 79.4
+wall, margin 1.6 51 (15/19/4/13) 224                          56 (23/22/9/2)                220        111.0 / 63.3 / 55.1 / 80.0
+wall, K_CORNER x0.94 20 (9/8/1/2) 136                         52 (17/15/12/8)               201        111.1 / 63.9 / 55.6 / 79.6
+line only + wall 31 (16/10/3/2)  209                          65 (21/31/4/9)                281        111.1 / 63.4 / 55.6 / 80.0
+```
+d2 is now better than the base on incidents, contact and off-road (23 against 43; 184 against 196), with 1-2 % quicker laps. d4: fewer incidents (47 against 52: hits 4 against 11, resets 2 against 15) but more well-off (24 against 9) and 43 % more off-road car-s (225 against 157). Neither the 1.6 m margin nor a 6 % lower corner speed (which gives back most of the lap gain: 0 to 1.5 %) brings d4 off-road to the base's. The target "no worse than base at d2 and d4" is met at d2 and not at d4 (off-road).
+
+The owner's brake at the Sillystone bend (pole car, 3 seeds, first brake: peak decel g / speed after km/h; brake point m before the apex about the same, 2-5 m later):
+```
+base        0.66 / 75   0.87 / 84   0.65 / 58
+line only   0.78 / 82   1.10 / 98   0.72 / 64
+brake only  0.88 / 82   1.14 / 94   0.72 / 64
+both        0.88 / 82   1.14 / 94   0.72 / 64
+```
+Both parts make the peak harder; the brake change more. Neither makes it lighter. The line alone sheds less speed (82, 98, 64 against 75, 84, 58) with a firm, short brake. The owner's ask is not met by any row.
