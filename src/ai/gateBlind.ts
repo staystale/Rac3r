@@ -16,6 +16,7 @@
 import { FIX } from '../core/fixes.ts';
 import { dealt } from './cornerLine.ts';
 import { groundAt } from '../world/wear.ts';
+import { slopeAt } from '../world/terrain.ts';
 import type { Level } from '../world/types.ts';
 import type { AiCar, RacingLine, Traits } from './types.ts';
 
@@ -44,7 +45,10 @@ const KINK_SMOOTH_M = 30;
 const PICK_SALT = 1000, NOTICE_SALT = 3000;
 // the ground a driver goes round if it can: a surface that ploughs at least this (sand 1.9, snow 1,
 // bush 0.8, deep mud), read every SOFT_STEP_M along the line it means to drive
-const SOFT_PLOUGH = 0.6, SOFT_STEP_M = 10;
+const SOFT_PLOUGH = 0.6, SOFT_STEP_M = 6;
+// a slope steeper than this (rise over run, ~14 deg) is a hill or a pit wall, and costs this many
+// soft places (it is worse to meet)
+const STEEP_SLOPE = 0.25, STEEP_COST = 3;
 // the points across the gate it weighs, a share of the gate's room apart, and the share of the
 // ground a driver of skill 0 fails to notice (cornerLine.ts NOTICE_WEAK)
 const ALTERNATIVES = 8, ALTERNATIVE_STEP = 0.25, NOTICE_WEAK = 0.5;
@@ -86,10 +90,11 @@ function targetsOf(level: Level, line: RacingLine): Target[] {
 }
 
 /**
- * How many places along a straight run are soft ground (sand, deep mud, snow).
+ * What a straight run costs in bad ground: a place of soft ground (sand, deep mud, snow) counts
+ * one, a place on a steep slope more.
  * @param start where the run starts
  * @param end where it ends
- * @returns the count of samples that are soft
+ * @returns the cost
  */
 function softAlong(start: { x: number; y: number }, end: { x: number; y: number }): number {
   const length = Math.hypot(end.x - start.x, end.y - start.y);
@@ -99,6 +104,8 @@ function softAlong(start: { x: number; y: number }, end: { x: number; y: number 
     const share = step / steps, ground = groundAt(start.x + (end.x - start.x) * share,
       start.y + (end.y - start.y) * share);
     if ((ground.surface.plough || 0) >= SOFT_PLOUGH) soft++;
+    const slope = slopeAt(start.x + (end.x - start.x) * share, start.y + (end.y - start.y) * share);
+    if (Math.hypot(slope.gx, slope.gy) >= STEEP_SLOPE) soft += STEEP_COST;
   }
   return soft;
 }
