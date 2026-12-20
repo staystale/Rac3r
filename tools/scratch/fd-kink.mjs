@@ -10,13 +10,14 @@ const openPage = async (...args) => { for (let tryN = 0; ; tryN++) { try { retur
 const LEVEL = process.env.LEVEL || 'sillystone', CARS = (process.env.CARS || 'hatch-rwd,f2-rwd,lambo-awd,track-rwd').split(',');
 const SEEDS = (process.env.SEEDS || '1,2,3').split(',').map(Number);
 const srv = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const dials = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith('FDX_')).map(([key, value]) => [key.slice(4), +value]));
 const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 for (const car of CARS) {
   const rows = [];
   for (const seed of SEEDS) {
     const errors = [];
+    // (a fresh browser for each run: a second page after the long run of the first would not load on the shared PC)
+    const browser = await launchBrowser({ args: ['--disable-gpu'] });
     const page = await openPage(browser, srv.url, LEVEL, errors, '&noaudio=1&autopilot=1' + extraQuery());
     await page.evaluate(([s, extra]) => { for (const [name, value] of Object.entries(extra)) window['__' + name] = value; dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(s); window.__rt.step(10); }, [seed, dials]);
     await page.evaluate(([lv, carId]) => window.__game.launch(lv, carId, { ai: 20, laps: 3 }), [LEVEL, car]);
@@ -52,9 +53,10 @@ for (const car of CARS) {
     });
     rows.push(...out);
     if (errors.length) console.log('  ERR', errors[0]);
-    await page.context().close();
+    await browser.close();
   }
+  console.log('KINKROWS ' + car + ' ' + SEEDS.join(',') + ' ' + JSON.stringify(rows.map((r) => [r.v, r.g, +r.off, +r.spin])));
   const v = rows.map((r) => r.v), g = rows.map((r) => r.g);
   console.log(`KINK ${car}${process.env.RAC3R_QUERY || ''}: ${rows.length} cars | entry km/h min ${Math.min(...v)} / med ${med(v)} / max ${Math.max(...v)} | peak g med ${med(g).toFixed(2)} max ${Math.max(...g).toFixed(2)} | offs ${rows.filter((r) => r.off).length} spins ${rows.filter((r) => r.spin).length}`);
 }
-await browser.close(); srv.stop(); process.exit(0);
+srv.stop(); process.exit(0);
