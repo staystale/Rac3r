@@ -7,7 +7,8 @@ const [file, out, width = 844, height = 390, which = 0] = process.argv.slice(2);
 const lines = fs.readFileSync(file, 'utf8').split('\n').filter((text) => text.startsWith('FJTRAIL '));
 const data = JSON.parse(lines[+which].slice(8));
 const W = +width, H = +height, pix = Buffer.alloc(W * H * 3, 236);
-const pts = data.trails.flatMap((trail) => { const list = []; for (let i = 0; i < trail.length; i += 2) list.push([trail[i], trail[i + 1]]); return list; });
+const frame = process.env.FRAME_FROM ? JSON.parse(fs.readFileSync(process.env.FRAME_FROM, "utf8").split("\n").filter((text) => text.startsWith("FJTRAIL "))[+(process.env.FRAME_INDEX || 0)].slice(8)) : data;
+const pts = frame.trails.flatMap((trail) => { const list = []; for (let i = 0; i < trail.length; i += 2) list.push([trail[i], trail[i + 1]]); return list; });
 // rotate by the mean direction of the first gate heading so the route runs along x
 const mx = pts.reduce((sum, p) => sum + p[0], 0) / pts.length, my = pts.reduce((sum, p) => sum + p[1], 0) / pts.length;
 let sxx = 0, syy = 0, sxy = 0;
@@ -41,7 +42,7 @@ for (const [x, y, heading, half] of data.gateXY) {
 for (const [bx, by, br, bk, bh] of data.bumps || []) { const [cx, cy] = mapPt([bx, by]); const col = bk === 1 ? [40, 40, 200] : bk === 2 ? [200, 40, 40] : [200, 0, 200]; if (bh < 0.6) continue; for (let a = 0; a < 40; a++) put(cx + Math.cos(a / 40 * 6.283) * br * scale, cy + Math.sin(a / 40 * 6.283) * br * scale, col); }
 for (const [mx, my] of data.marks || []) { const [cx, cy] = mapPt([mx, my]); for (let d = -3; d <= 3; d++) { put(cx + d, cy + d, [0, 0, 0]); put(cx + d, cy - d, [0, 0, 0]); } }
 const palette = [[200, 30, 30], [30, 90, 200], [20, 140, 60], [150, 40, 170], [0, 150, 160], [200, 120, 0], [90, 90, 90], [220, 40, 120], [60, 60, 200], [120, 160, 0], [0, 0, 0], [160, 80, 40], [0, 110, 110], [200, 60, 200], [100, 100, 255]];
-data.trails.forEach((trail, car) => { for (let i = 2; i < trail.length; i += 2) line(mapPt([trail[i - 2], trail[i - 1]]), mapPt([trail[i], trail[i + 1]]), palette[car % palette.length]); });
+data.trails.forEach((trail, car) => { for (let i = 2; i < trail.length; i += 2) if (Math.hypot(trail[i] - trail[i - 2], trail[i + 1] - trail[i - 1]) < 25) line(mapPt([trail[i - 2], trail[i - 1]]), mapPt([trail[i], trail[i + 1]]), palette[car % palette.length]); });
 const raw = Buffer.alloc((W * 3 + 1) * H);
 for (let y = 0; y < H; y++) { raw[y * (W * 3 + 1)] = 0; pix.copy(raw, y * (W * 3 + 1) + 1, y * W * 3, (y + 1) * W * 3); }
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });

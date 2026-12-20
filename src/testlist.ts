@@ -75,7 +75,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'point of its own in the next gate (some by the door, some out toward the end flags) and '
       + 'turns toward the following one only after it passes the gate, so the field spreads '
       + 'across the open ground and bends at the gates. The marks on the ground match. You, the '
-      + 'compass, the gates and the map are as without the switch.',
+      + 'compass, the gates and the map are as without the switch. MEASURED: the field is far '
+      + 'slower (the salt lake +160 %, the others hardly finish) with many put-backs.',
     wrong: 'A car circling or stopped at a gate, a car missing a gate, cars all still on one '
       + 'line, a field that crashes much more or is far slower, marks that do not match where '
       + 'the cars drive, anything different for you.',
