@@ -2,7 +2,7 @@
 // (cone, tyre, lamp post; on open ground a rock or a hill, read in its own frame - gateBlind.ts).
 import { OBST_CLEAR } from "./line.ts";
 import { OBJECT_MORE } from "./dodge.ts";
-import { ownHit, ownStep } from "./gateBlind.ts";
+import { ownHit } from "./gateBlind.ts";
 import type { ObstacleHit } from "./gateBlind.ts";
 import type { AiCar, DriveCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -37,6 +37,28 @@ function aroundTarget(best: ObstacleHit, how: { myLat: number; latLim: number;
 }
 
 /**
+ * The path point nearest an obstacle, looked for from the car's place to a little past it.
+ * @param path the path
+ * @param nearIdx the car's place on it
+ * @param fwd m the obstacle is ahead of the car
+ * @param obstacle the obstacle (x, y)
+ * @returns the path index
+ */
+function closestAhead(path: AiPath, nearIdx: number, fwd: number,
+  obstacle: { x: number; y: number }): number {
+  const pts = path.pts, last = Math.min(path.n - 1, nearIdx + Math.ceil(fwd / path.sp) + 4);
+  let best = nearIdx, bestD2 = Infinity;
+  for (let pos = nearIdx; pos <= last; pos++) {
+    const dist2 = (pts[pos].x - obstacle.x) ** 2 + (pts[pos].y - obstacle.y) ** 2;
+    if (dist2 < bestD2) {
+      bestD2 = dist2;
+      best = pos;
+    }
+  }
+  return best;
+}
+
+/**
  * The nearest obstacle in a car's way, in the road's frame (a car on its line) or in its own (a
  * driver running its own line to a gate).
  * @param drv the driver
@@ -63,7 +85,11 @@ function nearestInWay(drv: Drv, car: AiCar, read: { list: NonNullable<DriveCtx['
     const lat = -relX * sinH + relY * cosH;
     if (Math.abs(lat) > 8) continue;
     if (state.ownShape) {
-      best = ownHit(best, { f: fwd, oc: 0, lat, r: obstacle.r }, car.spec.wid / 2 + OBST_CLEAR);
+      const pos = closestAhead(path, read.nearIdx, fwd, obstacle);
+      const across = (obstacle.x - pts[pos].x) * -Math.sin(pts[pos].h)
+        + (obstacle.y - pts[pos].y) * Math.cos(pts[pos].h);
+      best = ownHit(best, { f: fwd, oc: across, lat, r: obstacle.r, pos },
+        car.spec.wid / 2 + OBST_CLEAR);
       continue;
     }
     const pathPt = pts[read.idx(read.nearIdx + Math.round(fwd / path.sp))];
@@ -94,10 +120,12 @@ export function obstacleStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, 
   const best = nearestInWay(drv, car, { list: ctx.obstacles, path, nearIdx, idx, reach, onLine,
     myLat });
   if (!best) return null;
-  // (a driver running its own line to a gate goes round in its own frame: ai/gateBlind.ts)
-  const target = state.ownShape ? state.dodge + ownStep(best, car.spec.wid / 2 + OBST_CLEAR) + latT
-    : aroundTarget(best, { myLat, latLim, onLine });
+  // (a driver running its own line to a gate: its line will be elsewhere at the obstacle than
+  // where it aims now - ai/gateBlind.ts)
+  const own = state.ownShape, shift = own && best.pos !== undefined
+    ? own.nudgeAt(best.pos) - own.here : 0;
+  const target = aroundTarget(best, { myLat: myLat + shift, latLim, onLine });
   if (target === null) return null;
   state.obst = (state.obst || 0) + dt;
-  return target - latT;
+  return target - latT - shift;
 }

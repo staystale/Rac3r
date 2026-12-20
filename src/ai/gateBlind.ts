@@ -50,8 +50,6 @@ const TURN_SKILLED_RAD = 0.8, TURN_WEAK_RAD = 1.2;
 // speed it can stop from inside what it sees - SIGHT_M ahead - after its reaction time (the sight
 // rule's REACT_TOP / REACT_WEAK s: ai/sight.ts), and a bit past the edge counts as the road
 const SIGHT_M = 40, REACT_TOP_S = 0.25, REACT_WEAK_S = 0.6, ROAD_MARGIN_M = 2;
-// m more than the room an obstacle needs, kept to pass it
-const OWN_CLEAR_M = 0.2;
 // the salt that tells the gate picks from the corner habits, and the one for whether it notices
 // the ground
 const PICK_SALT = 1000, NOTICE_SALT = 3000;
@@ -361,7 +359,7 @@ export function gateSpeedCap(shape: GateShape | null | undefined, targetSpeed: n
 
 /** An obstacle in the way: how far ahead (m), its place across the road there and across the
  * car's heading (m, + left), its radius (m). */
-export interface ObstacleHit { f: number; oc: number; lat: number; r: number }
+export interface ObstacleHit { f: number; oc: number; lat: number; r: number; pos?: number }
 
 /**
  * The nearer of the obstacle in the way so far and this one, when this one is in the way: the car's
@@ -375,16 +373,4 @@ export function ownHit(best: ObstacleHit | null, hit: ObstacleHit, clear: number
   ObstacleHit | null {
   const isInWay = Math.abs(hit.lat) < hit.r + clear;
   return isInWay && (!best || hit.f < best.f) ? hit : best;
-}
-
-/**
- * How far across to go to pass an obstacle in the way: on the side it is least on, by its radius
- * and the room kept.
- * @param hit the obstacle
- * @param clear m the car's half width and its room, kept clear
- * @returns m to go across the car's heading (+ left)
- */
-export function ownStep(hit: ObstacleHit, clear: number): number {
-  const room = hit.r + clear + OWN_CLEAR_M;
-  return hit.lat > 0 ? hit.lat - room : hit.lat + room;
 }
