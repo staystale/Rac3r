@@ -24,6 +24,8 @@ async function openGame(ctx, url) {
   await page.goto(url);
   await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 180000 });
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
+  // (the page's own first level is loaded and free before anything is measured)
+  await waitFree(page).catch(() => undefined);
   return page;
 }
 
@@ -33,7 +35,8 @@ const optsFor = (level) => ({ ai: level === 'highway' ? 0 : 8, diff: 2,
 /** Waits until the race is free and the screen gone. */
 async function waitFree(page) {
   await page.waitForFunction(() => window.__game.car && !window.__game.raceHeld
-    && document.getElementById('loadscreen').className === 'gone', null, { timeout: 400000 });
+    && (document.getElementById('loadscreen') || { className: 'gone' }).className === 'gone', null,
+    { timeout: 400000 });
 }
 
 /** Decodes the frames' JPEGs in a clean page: the fill's width as a share of the well. */
@@ -187,7 +190,7 @@ for (const spec of CASES) {
       const fill = root && root.querySelector('.fill');
       if (!fill) return requestAnimationFrame(watch);
       new MutationObserver(() => {
-        if (!log.geo && root.className === '') {
+        if (root.className === '') {
           const well = root.querySelector('.well').getBoundingClientRect();
           if (well.width > 0) log.geo = { x: well.left + 2, y: well.top + well.height / 2,
             w: well.width - 4, vw: document.documentElement.clientWidth };

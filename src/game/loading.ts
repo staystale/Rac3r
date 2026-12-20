@@ -12,7 +12,7 @@ import { warmReachField } from '../world/reachfield.ts';
 import { createLoadScreen } from '../menu/loadscreen.ts';
 import { PRESS_BLINK_MS } from '../menu/pixelstyle.ts';
 import { lastTipReadMs } from '../menu/loadtips.ts';
-import { createBarPace } from './loadbar.ts';
+import { createBarPace, STAGE_SLACK_MS, STAGE_SLACK_SHARE } from './loadbar.ts';
 import type { BarPace } from './loadbar.ts';
 import { shared, game } from './state.ts';
 import { prerollFraction, prerollLeft, prerollSlice } from './rollpreroll.ts';
@@ -254,8 +254,8 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   const shares = stages.map((stage) => (FIX.loadall ? stageEstimate(stage) : stage.weight));
   const total = shares.reduce((sum, share) => sum + share, 0) || 1;
   // ?loadall: the bar's pace, over the work's estimate or the tip's reading time, if longer
-  const spanMs = Math.max(total, MIN_SCREEN_MS, lastTipReadMs());
-  const pace = FIX.loadall ? createBarPace(spanMs, total, FILL_LAST_MS,
+  const floorMs = Math.max(MIN_SCREEN_MS, lastTipReadMs());
+  const pace = FIX.loadall ? createBarPace(state.shownAt, total, floorMs, FILL_LAST_MS,
     (target, overMs, curve) => screen!.progress(target, overMs, curve)) : null;
   let index = 0, done = 0, stageStart = 0;
   const current = () => generation === state.generation;
@@ -299,8 +299,9 @@ export function runLoading(name: string, stages: LoadStage[]): void {
         // (the tools read each stage's start)
         performance.mark('load:' + stage.key);
       }
-      pace!.update(performance.now(), workShare(stage, performance.now()),
-        (done + shares[index]) / total);
+      const now = performance.now();
+      pace!.update(now, workShare(stage, now), stageStart
+        + stageEstimate(stage) * (1 + STAGE_SLACK_SHARE) + STAGE_SLACK_MS);
     } else if (!stageStart) {
       stageStart = performance.now();
       screen!.progress((done + stage.weight * CREEP_SHARE) / total,
