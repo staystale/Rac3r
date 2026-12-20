@@ -62,7 +62,7 @@ try {
           const p = pts[best], lat = (car.x - p.x) * p.nx + (car.y - p.y) * p.ny;
           let step = p.dist - rec.lastDist;
           if (step < -state.total / 2) step += state.total; else if (step > state.total / 2) step -= state.total;
-          const racing = rec.cum < state.finish - 60;
+          const racing = rec.cum < state.finish - 60 && rec.cum > 150;
           if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) rec.backs++;
           const px = rec.px ?? car.x, py = rec.py ?? car.y;
           rec.px = car.x; rec.py = car.y;
@@ -72,7 +72,7 @@ try {
           if (rec.start != null) {
             if (racing && Math.abs(lat + p.off) > state.half) rec.off += chunk / 60;
             // stuck: under 1.5 m/s for 3 s once running, one event until it moves again
-            if (!racing) { rec.stillT = 0; } else if (speed < 1.5) { rec.stillT += chunk / 60; if (rec.stillT > 3 && !rec.stuckOn) { rec.stuckOn = true; rec.stuck++; (state.stuckAt ||= []).push(stuckNote(car, speed)); } } else { rec.stillT = 0; rec.stuckOn = false; }
+            if (!racing) { rec.stillT = 0; } else if (speed < 1.5) { rec.stillT += chunk / 60; if (rec.stillT > 3 && !rec.stuckOn) { rec.stuckOn = true; rec.stuck++; (state.stuckAt ||= []).push({ ...stuckNote(car, speed), cum: Math.round(rec.cum), next: rec.next, lat: Math.round(lat + p.off) }); } } else { rec.stillT = 0; rec.stuckOn = false; }
             // circling: more than a full turn of heading between two gates
             let dh = car.heading - rec.lastH; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); rec.turn += dh; rec.lastH = car.heading;
             if (!racing) rec.turn = 0;
@@ -132,7 +132,7 @@ try {
         offRouteCarS: +recs.reduce((s, rec) => s + rec.off, 0).toFixed(1), putBacks: recs.reduce((s, rec) => s + rec.backs, 0), touches: state.touches,
         stuck: recs.reduce((s, rec) => s + rec.stuck, 0), circles: recs.reduce((s, rec) => s + rec.circles, 0), notDone: recs.filter((rec) => rec.cum < need).length, frames: state.frames };
       const tally = {}; for (const note of state.stuckAt || []) { const key = note.surf + "/" + (note.solidD < 6 ? note.solid : "-"); tally[key] = (tally[key] || 0) + 1; }
-      out.stuckTally = tally; out.stuckFirst = (state.stuckAt || []).slice(0, 6);
+      out.stuckTally = tally; out.stuckFirst = (state.stuckAt || []).slice(0, 14);
       out.trails = state.trail ? recs.map((rec) => rec.trail) : null;
       out.gateXY = state.trail ? gates.map((gate) => [gate.x, gate.y, gate.heading, gate.half]) : null;
       return out;
