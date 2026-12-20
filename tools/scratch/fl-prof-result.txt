@@ -1,0 +1,413 @@
+PC repo2 at 62c7d1f0ab5294f4936c5fa641dc473abe6a3783 
+
+===== dieatona-road 844x390 (profile exit 0) =====
+profile prof-dieatona-road-844x390.json: 17870 ms sampled, idle 517 ms, busy 17353 ms (97 % of the wall time)
+AREA (self time, % of busy):
+   51.7 %    8975 ms  program
+   15.6 %    2703 ms  native
+   10.3 %    1795 ms  world
+   10.0 %    1734 ms  render
+    3.7 %     650 ms  ai
+    2.2 %     379 ms  game
+    2.1 %     362 ms  sim
+    1.9 %     326 ms  hud
+    1.2 %     202 ms  audio
+    0.3 %      46 ms  src-other:src/markwheels.ts
+    0.2 %      35 ms  src-other:src/marks.ts
+    0.2 %      35 ms  src-other:src/roadversions.ts
+    0.2 %      29 ms  src-other:src/core
+    0.1 %      19 ms  src-other:src/carlevels.ts
+    0.1 %      17 ms  gc
+    0.1 %       9 ms  src-other:src/carreal.ts
+    0.0 %       6 ms  src-other:src/marktiles.ts
+    0.0 %       5 ms  src-other:src/roadrows.ts
+    0.0 %       5 ms  src-other:src/crashqueue.ts
+    0.0 %       4 ms  src-other:src/enginefamily.ts
+    0.0 %       4 ms  src-other:src/enginelevel.ts
+    0.0 %       3 ms  src-other:src/wettrail.ts
+    0.0 %       2 ms  src-other:src/raceflow.ts
+    0.0 %       2 ms  src-other:src/main.ts
+    0.0 %       1 ms  src-other:src/upgradelooks.ts
+    0.0 %       1 ms  src-other:src/traffic.ts
+    0.0 %       1 ms  src-other:src/liquidqueue.ts
+    0.0 %       1 ms  src-other:src/guide.ts
+    0.0 %       1 ms  src-other:src/missions
+    0.0 %       1 ms  src-other:src/menu
+    0.0 %       1 ms  src-other:src/input.ts
+TOP SELF (% of busy):
+   51.7 %  (program) :0
+    9.0 %  drawImage :0
+    3.1 %  querySubtrackInto src/world/tyrewall.ts:180
+    0.7 %  fillRect :0
+    0.6 %  naturalHeightAt src/world/terrain.ts:271
+    0.6 %  queryNearHint src/world/tyrewall.ts:120
+    0.6 %  fillText :0
+    0.6 %  groundSurfaceAt src/world/wear.ts:133
+    0.5 %  drawHudLabel src/hud/widgets.ts:75
+    0.5 %  setTransform :0
+    0.5 %  texImage2D :0
+    0.5 %  lineTo :0
+    0.4 %  save :0
+    0.4 %  drawGrandstand src/render/props/buildings.ts:84
+    0.4 %  drawRibbonSpan src/render/road.ts:124
+    0.4 %  depthAt src/world/wear.ts:284
+TOP INCLUSIVE, src functions (% of busy):
+   46.4 %  loop src/game/loop.ts:242
+   30.8 %  renderFrame src/game/loop.ts:208
+   28.0 %  frame src/render.ts:525
+   27.9 %  drawFrame src/render.ts:153
+   20.4 %  guardStages src/render/framesafe.ts:40
+   12.2 %  runSimSteps src/game/loop.ts:128
+   12.0 %  stepWorld src/game/loop.ts:88
+   11.8 %  (anon) src/render.ts:167
+   11.8 %  drawSharpCarLayers src/render/screen.ts:39
+    8.2 %  stepAI src/game/ai.ts:272
+    8.1 %  stepAICar src/game/ai.ts:249
+    8.0 %  forEachDrawnCar src/render/screen.ts:10
+    8.0 %  (anon) src/render/screen.ts:50
+    8.0 %  drawSharpCar src/render/screen.ts:111
+    7.3 %  (anon) src/render.ts:165
+    7.3 %  drawWorldLayers src/render.ts:80
+
+
+===== crossovercross 844x390 (profile exit 0) =====
+profile prof-crossovercross-844x390.json: 17768 ms sampled, idle 42 ms, busy 17725 ms (100 % of the wall time)
+AREA (self time, % of busy):
+   53.1 %    9404 ms  program
+   15.0 %    2666 ms  native
+    9.1 %    1618 ms  world
+    7.5 %    1329 ms  render
+    4.5 %     803 ms  sim
+    3.9 %     695 ms  ai
+    2.1 %     373 ms  game
+    1.9 %     329 ms  hud
+    1.3 %     233 ms  audio
+    0.3 %      54 ms  src-other:src/marks.ts
+    0.3 %      53 ms  src-other:src/markwheels.ts
+    0.2 %      37 ms  src-other:src/core
+    0.2 %      33 ms  gc
+    0.1 %      23 ms  src-other:src/carlevels.ts
+    0.1 %      19 ms  src-other:src/roadversions.ts
+    0.1 %      16 ms  src-other:src/roadrows.ts
+    0.0 %       9 ms  src-other:src/carreal.ts
+    0.0 %       8 ms  src-other:src/enginefamily.ts
+    0.0 %       5 ms  src-other:src/enginelevel.ts
+    0.0 %       4 ms  src-other:src/main.ts
+    0.0 %       3 ms  src-other:src/raceflow.ts
+    0.0 %       3 ms  src-other:src/crashqueue.ts
+    0.0 %       3 ms  src-other:src/wettrail.ts
+    0.0 %       1 ms  src-other:src/liquidqueue.ts
+    0.0 %       1 ms  src-other:src/upgradelooks.ts
+    0.0 %       1 ms  src-other:src/input.ts
+    0.0 %       1 ms  src-other:src/guide.ts
+    0.0 %       1 ms  src-other:src/traffic.ts
+TOP SELF (% of busy):
+   53.1 %  (program) :0
+   10.2 %  drawImage :0
+    4.8 %  querySubtrackInto src/world/tyrewall.ts:180
+    0.6 %  save :0
+    0.6 %  fillText :0
+    0.5 %  drawHudLabel src/hud/widgets.ts:75
+    0.5 %  fillRect :0
+    0.5 %  step src/vehicle.ts:424
+    0.5 %  setTargetAtTime :0
+    0.5 %  edgeOf src/render/glfield.ts:412
+    0.4 %  natCell src/world/terrain.ts:258
+    0.3 %  drawConeList src/render/objects.ts:530
+    0.3 %  nearestAroundHint src/world/tyrewall.ts:99
+    0.3 %  restore :0
+    0.2 %  rutAt src/world/wear.ts:288
+    0.2 %  drive src/ai/driverDrive.ts:174
+TOP INCLUSIVE, src functions (% of busy):
+   46.5 %  loop src/game/loop.ts:242
+   29.3 %  renderFrame src/game/loop.ts:208
+   26.3 %  frame src/render.ts:525
+   26.3 %  drawFrame src/render.ts:153
+   19.2 %  guardStages src/render/framesafe.ts:40
+   13.8 %  runSimSteps src/game/loop.ts:128
+   13.6 %  stepWorld src/game/loop.ts:88
+   11.4 %  (anon) src/render.ts:167
+   11.4 %  drawSharpCarLayers src/render/screen.ts:39
+    9.5 %  stepAI src/game/ai.ts:272
+    9.4 %  stepAICar src/game/ai.ts:249
+    6.7 %  beginGpuGround src/render.ts:172
+    6.7 %  (anon) src/render.ts:165
+    6.7 %  drawWorldLayers src/render.ts:80
+    6.5 %  paintGpuGround src/render.ts:190
+    6.3 %  updateGpuShade src/render.ts:219
+
+
+===== highway 844x390 (profile exit 0) =====
+profile prof-highway-844x390.json: 20198 ms sampled, idle 1047 ms, busy 19151 ms (95 % of the wall time)
+AREA (self time, % of busy):
+   40.8 %    7813 ms  program
+   15.2 %    2912 ms  native
+   12.8 %    2448 ms  world
+    9.8 %    1873 ms  render
+    8.1 %    1553 ms  ai
+    4.1 %     778 ms  sim
+    3.2 %     610 ms  game
+    1.5 %     282 ms  audio
+    1.4 %     276 ms  hud
+    1.3 %     255 ms  highway
+    0.4 %      80 ms  src-other:src/markwheels.ts
+    0.4 %      72 ms  src-other:src/core
+    0.3 %      67 ms  src-other:src/marks.ts
+    0.2 %      30 ms  gc
+    0.1 %      27 ms  src-other:src/roadversions.ts
+    0.1 %      19 ms  src-other:src/carlevels.ts
+    0.1 %      14 ms  src-other:src/enginefamily.ts
+    0.0 %       8 ms  src-other:src/crashqueue.ts
+    0.0 %       6 ms  src-other:src/input.ts
+    0.0 %       4 ms  src-other:src/carreal.ts
+    0.0 %       3 ms  src-other:src/traffic.ts
+    0.0 %       3 ms  src-other:src/enginelevel.ts
+    0.0 %       3 ms  src-other:src/wettrail.ts
+    0.0 %       2 ms  src-other:src/upgradelooks.ts
+    0.0 %       2 ms  src-other:src/menu
+    0.0 %       2 ms  src-other:src/main.ts
+    0.0 %       2 ms  src-other:src/upgradevariety.ts
+    0.0 %       2 ms  src-other:src/guide.ts
+    0.0 %       1 ms  src-other:src/levelspec.ts
+    0.0 %       1 ms  src-other:src/missions
+    0.0 %       1 ms  src-other:src/carchassis.ts
+    0.0 %       1 ms  src-other:src/liquidqueue.ts
+    0.0 %       1 ms  src-other:src/roadrows.ts
+TOP SELF (% of busy):
+   40.8 %  (program) :0
+    6.4 %  drawImage :0
+    1.9 %  texImage2D :0
+    1.8 %  zoneSurfaceAt src/world/zones.ts:128
+    1.8 %  querySubtrackInto src/world/tyrewall.ts:180
+    1.5 %  fillRect :0
+    1.1 %  drawBushTufts src/render/bushtufts.ts:32
+    0.9 %  bumpAt src/world/terrain.ts:129
+    0.8 %  queryNearHint src/world/tyrewall.ts:120
+    0.7 %  fillText :0
+    0.7 %  groundSurfaceAt src/world/wear.ts:133
+    0.7 %  naturalHeightAt src/world/terrain.ts:271
+    0.6 %  inWake src/physics/wake.ts:218
+    0.6 %  alongside src/physics/wake.ts:236
+    0.5 %  setTargetAtTime :0
+    0.5 %  bodyInBush src/render/leafpop.ts:26
+TOP INCLUSIVE, src functions (% of busy):
+   39.2 %  loop src/game/loop.ts:242
+   27.1 %  renderFrame src/game/loop.ts:208
+   24.8 %  frame src/render.ts:525
+   24.8 %  drawFrame src/render.ts:153
+   22.7 %  stepWorld src/game/loop.ts:88
+   19.6 %  step src/game/loading.ts:169
+   17.4 %  guardStages src/render/framesafe.ts:40
+   15.5 %  work src/game/loading.ts:92
+   15.5 %  prerollSlice src/game/rollpreroll.ts:30
+   13.7 %  stepAI src/game/ai.ts:272
+   13.6 %  stepAICar src/game/ai.ts:249
+   11.3 %  (anon) src/render.ts:167
+   11.3 %  drawSharpCarLayers src/render/screen.ts:39
+    7.6 %  runSimSteps src/game/loop.ts:128
+    7.2 %  drive src/ai/reaction.ts:13
+    7.2 %  beginGpuGround src/render.ts:172
+
+
+===== suzuka 844x390 (profile exit 0) =====
+profile prof-suzuka-844x390.json: 19218 ms sampled, idle 125 ms, busy 19094 ms (99 % of the wall time)
+AREA (self time, % of busy):
+   49.2 %    9388 ms  program
+   14.1 %    2695 ms  world
+   13.8 %    2631 ms  native
+    7.6 %    1459 ms  render
+    5.0 %     948 ms  sim
+    3.9 %     742 ms  ai
+    2.1 %     402 ms  game
+    1.8 %     336 ms  hud
+    1.2 %     227 ms  audio
+    0.3 %      57 ms  src-other:src/core
+    0.3 %      56 ms  src-other:src/markwheels.ts
+    0.2 %      39 ms  src-other:src/marks.ts
+    0.1 %      19 ms  gc
+    0.1 %      19 ms  src-other:src/roadversions.ts
+    0.1 %      17 ms  src-other:src/roadrows.ts
+    0.1 %      14 ms  src-other:src/carlevels.ts
+    0.1 %      10 ms  src-other:src/carreal.ts
+    0.0 %       9 ms  src-other:src/enginelevel.ts
+    0.0 %       9 ms  src-other:src/enginefamily.ts
+    0.0 %       3 ms  src-other:src/marktiles.ts
+    0.0 %       3 ms  src-other:src/crashqueue.ts
+    0.0 %       2 ms  src-other:src/wettrail.ts
+    0.0 %       2 ms  src-other:src/liquidqueue.ts
+    0.0 %       1 ms  src-other:src/input.ts
+    0.0 %       1 ms  src-other:src/missions
+    0.0 %       1 ms  src-other:src/main.ts
+    0.0 %       1 ms  src-other:src/upgradelooks.ts
+    0.0 %       1 ms  src-other:src/guide.ts
+    0.0 %       1 ms  src-other:src/traffic.ts
+TOP SELF (% of busy):
+   49.2 %  (program) :0
+    9.3 %  drawImage :0
+    2.9 %  (anon) src/world/reachfield.ts:49
+    1.9 %  scanSegments src/world/tyrewall.ts:141
+    1.1 %  stamp src/world/reachfield.ts:30
+    0.6 %  fillRect :0
+    0.6 %  drawHudLabel src/hud/widgets.ts:75
+    0.5 %  wheelBox src/physics/openwheel.ts:17
+    0.5 %  drawConeList src/render/objects.ts:530
+    0.5 %  save :0
+    0.4 %  setTargetAtTime :0
+    0.4 %  fillText :0
+    0.4 %  (anon) src/world/reachfield.ts:62
+    0.4 %  step src/vehicle.ts:424
+    0.4 %  zoneAt src/world/zones.ts:162
+    0.3 %  zoneSurfaceAt src/world/zones.ts:128
+TOP INCLUSIVE, src functions (% of busy):
+   50.2 %  loop src/game/loop.ts:242
+   27.1 %  renderFrame src/game/loop.ts:208
+   24.2 %  frame src/render.ts:525
+   24.1 %  drawFrame src/render.ts:153
+   19.9 %  runSimSteps src/game/loop.ts:128
+   19.7 %  stepWorld src/game/loop.ts:88
+   18.6 %  guardStages src/render/framesafe.ts:40
+   11.8 %  (anon) src/render.ts:167
+   11.7 %  drawSharpCarLayers src/render/screen.ts:39
+   10.7 %  stepAI src/game/ai.ts:272
+   10.6 %  stepAICar src/game/ai.ts:249
+    7.1 %  forEachDrawnCar src/render/screen.ts:10
+    7.1 %  clampWorld src/world/crossings.ts:23
+    7.0 %  (anon) src/render/screen.ts:50
+    7.0 %  drawSharpCar src/render/screen.ts:111
+    6.9 %  stepCarPhysics src/game/sim.ts:200
+
+
+===== dieatona-road 390x844 (profile exit 0) =====
+profile prof-dieatona-road-390x844.json: 22535 ms sampled, idle 441 ms, busy 22095 ms (98 % of the wall time)
+AREA (self time, % of busy):
+   40.6 %    8966 ms  program
+   28.8 %    6355 ms  native
+   11.0 %    2436 ms  world
+   10.6 %    2343 ms  render
+    2.9 %     632 ms  ai
+    1.5 %     334 ms  hud
+    1.5 %     330 ms  game
+    1.3 %     285 ms  sim
+    0.8 %     167 ms  audio
+    0.3 %      62 ms  src-other:src/core
+    0.2 %      38 ms  src-other:src/roadversions.ts
+    0.2 %      36 ms  src-other:src/markwheels.ts
+    0.1 %      33 ms  src-other:src/marks.ts
+    0.1 %      22 ms  gc
+    0.1 %      17 ms  src-other:src/carlevels.ts
+    0.0 %      10 ms  src-other:src/carreal.ts
+    0.0 %       7 ms  src-other:src/enginefamily.ts
+    0.0 %       5 ms  src-other:src/roadrows.ts
+    0.0 %       4 ms  src-other:src/crashqueue.ts
+    0.0 %       2 ms  src-other:src/input.ts
+    0.0 %       2 ms  src-other:src/traffic.ts
+    0.0 %       2 ms  src-other:src/enginelevel.ts
+    0.0 %       2 ms  src-other:src/wettrail.ts
+    0.0 %       1 ms  src-other:src/menu
+    0.0 %       1 ms  src-other:src/upgradelooks.ts
+    0.0 %       1 ms  src-other:src/missions
+    0.0 %       1 ms  src-other:src/main.ts
+    0.0 %       1 ms  src-other:src/marktiles.ts
+    0.0 %       1 ms  src-other:src/guide.ts
+TOP SELF (% of busy):
+   40.6 %  (program) :0
+   12.9 %  texImage2D :0
+    7.6 %  drawImage :0
+    2.2 %  querySubtrackInto src/world/tyrewall.ts:180
+    2.0 %  staticCoverHere src/world/coverlookup.ts:9
+    2.0 %  createImageBitmap :0
+    1.0 %  groundSurfaceAt src/world/wear.ts:133
+    0.9 %  fillRect :0
+    0.6 %  fillText :0
+    0.5 %  save :0
+    0.5 %  lineTo :0
+    0.5 %  rect :0
+    0.4 %  buildMergedCovers src/render/ground/covers.ts:143
+    0.4 %  naturalHeightAt src/world/terrain.ts:271
+    0.4 %  drawHudLabel src/hud/widgets.ts:75
+    0.4 %  queryNearHint src/world/tyrewall.ts:120
+TOP INCLUSIVE, src functions (% of busy):
+   35.3 %  loop src/game/loop.ts:242
+   24.2 %  renderFrame src/game/loop.ts:208
+   24.0 %  step src/game/loading.ts:169
+   22.4 %  readyFlyIn src/render.ts:430
+   22.4 %  work src/game/loading.ts:95
+   21.9 %  frame src/render.ts:525
+   21.8 %  drawFrame src/render.ts:153
+   16.0 %  guardStages src/render/framesafe.ts:40
+   13.0 %  textureOf src/render/glground.ts:85
+   12.7 %  preload src/render/glground.ts:155
+    9.3 %  (anon) src/render.ts:167
+    9.3 %  drawSharpCarLayers src/render/screen.ts:39
+    8.6 %  runSimSteps src/game/loop.ts:128
+    8.5 %  stepWorld src/game/loop.ts:88
+    6.4 %  startFlyIn src/render/camera.ts:143
+    6.4 %  flyIn src/render/camera.ts:309
+
+
+===== thruston 844x390 (profile exit 0) =====
+profile prof-thruston-844x390.json: 18187 ms sampled, idle 33 ms, busy 18154 ms (100 % of the wall time)
+AREA (self time, % of busy):
+   56.2 %   10202 ms  program
+   12.7 %    2300 ms  native
+    8.3 %    1512 ms  world
+    6.8 %    1243 ms  render
+    4.9 %     891 ms  sim
+    4.2 %     755 ms  ai
+    2.1 %     386 ms  game
+    1.9 %     338 ms  hud
+    1.2 %     224 ms  audio
+    0.4 %      66 ms  src-other:src/markwheels.ts
+    0.3 %      60 ms  src-other:src/marks.ts
+    0.2 %      45 ms  src-other:src/core
+    0.1 %      23 ms  src-other:src/carlevels.ts
+    0.1 %      20 ms  src-other:src/carreal.ts
+    0.1 %      16 ms  gc
+    0.1 %      13 ms  src-other:src/enginefamily.ts
+    0.1 %      12 ms  src-other:src/roadversions.ts
+    0.1 %      11 ms  src-other:src/roadrows.ts
+    0.1 %       9 ms  src-other:src/marktiles.ts
+    0.0 %       6 ms  src-other:src/enginelevel.ts
+    0.0 %       4 ms  src-other:src/main.ts
+    0.0 %       4 ms  src-other:src/raceflow.ts
+    0.0 %       4 ms  src-other:src/crashqueue.ts
+    0.0 %       4 ms  src-other:src/input.ts
+    0.0 %       3 ms  src-other:src/wettrail.ts
+    0.0 %       2 ms  src-other:src/traffic.ts
+    0.0 %       1 ms  src-other:src/upgradelooks.ts
+    0.0 %       1 ms  src-other:src/guide.ts
+TOP SELF (% of busy):
+   56.2 %  (program) :0
+    8.0 %  drawImage :0
+    1.2 %  scanSegments src/world/tyrewall.ts:141
+    0.9 %  zoneAt src/world/zones.ts:162
+    0.6 %  fillText :0
+    0.6 %  step src/vehicle.ts:424
+    0.6 %  save :0
+    0.6 %  drawHudLabel src/hud/widgets.ts:75
+    0.4 %  fillRect :0
+    0.4 %  edgeOf src/render/glfield.ts:412
+    0.4 %  zoneSurfaceAt src/world/zones.ts:128
+    0.4 %  setTargetAtTime :0
+    0.4 %  querySubtrackInto src/world/tyrewall.ts:180
+    0.4 %  naturalHeightAt src/world/terrain.ts:271
+    0.3 %  rutAt src/world/wear.ts:288
+    0.3 %  nearestAroundHint src/world/tyrewall.ts:99
+TOP INCLUSIVE, src functions (% of busy):
+   43.7 %  loop src/game/loop.ts:242
+   25.6 %  renderFrame src/game/loop.ts:208
+   22.6 %  frame src/render.ts:525
+   22.5 %  drawFrame src/render.ts:153
+   16.3 %  guardStages src/render/framesafe.ts:40
+   14.5 %  runSimSteps src/game/loop.ts:128
+   14.4 %  stepWorld src/game/loop.ts:88
+   10.3 %  (anon) src/render.ts:167
+   10.2 %  drawSharpCarLayers src/render/screen.ts:39
+   10.1 %  stepAI src/game/ai.ts:272
+   10.1 %  stepAICar src/game/ai.ts:249
+    6.6 %  forEachDrawnCar src/render/screen.ts:10
+    6.5 %  (anon) src/render/screen.ts:50
+    6.5 %  drawSharpCar src/render/screen.ts:111
+    6.0 %  beginGpuGround src/render.ts:172
+    5.8 %  paintGpuGround src/render.ts:190
+

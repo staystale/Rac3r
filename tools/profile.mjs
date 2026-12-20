@@ -7,13 +7,20 @@ const srv = await startServer();
 let b;
 try {
 b = await launchBrowser();
-const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+const ctx = await b.newContext({ viewport: { width: Number((process.env.VIEW || '844x390').split('x')[0]), height: Number((process.env.VIEW || '844x390').split('x')[1]) }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 const extra = process.argv[3] || '';
 await p.goto(srv.url + '/?touch=1&guide=0&menu=0&level=' + lv + '&car=track-rwd' + extra); await p.touchscreen.tap(400, 200); await p.waitForTimeout(4000);
+// RACE=1: the race is started by a key and the start lights wait out, as tools/framecheck.mjs does (the tap alone leaves the grid frozen)
+if (process.env.RACE) { await p.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }))); await p.waitForTimeout(6000); }
 await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
-await p.evaluate(() => new Promise(async (res) => { const g = window.__game; const A = await import('/src/ai/autodrive.ts'); const drv = A.createAutoDriver(g.level.subtrack);
-  g.input.update = () => ({ ...drv.drive(g.car), reverse: 0, shiftUp: false, shiftDown: false }); setTimeout(res, 10000); }));
+await p.evaluate(([ms, hwDrive, level]) => new Promise(async (res) => { const g = window.__game; const A = await import('/src/ai/autodrive.ts');
+  if (hwDrive && level === 'highway') { const H = await import('/src/highwayrace.ts'); const C = { ...await import('/src/ai/circuit.ts'), ...await import('/src/ai/traits.ts') };
+    g.launch('highway', 'saloon-rwd', { ai: 5, diff: 2, traffic: +new URLSearchParams(location.search).get('traffic') }); await new Promise((wait) => setTimeout(wait, 2500));
+    const hw = C.createAIDriver(g.level, C.aiTraits(4, 0, 1));
+    g.input.update = () => { const others = [...g.ai.map((a) => a.car), ...g.traffic.cars]; H.hwFrames(g.level, [g.car, ...others]); return { ...hw.drive(g.car, 1 / 60, { cars: others }), reverse: 0, shiftUp: false, shiftDown: false }; };
+  } else { const drv = A.createAutoDriver(g.level.subtrack); g.input.update = () => ({ ...drv.drive(g.car), reverse: 0, shiftUp: false, shiftDown: false }); }
+  setTimeout(res, ms); }), [Number(process.env.SECONDS || 10) * 1000, !!process.env.HW_DRIVE, lv]);
 const { profile } = await cdp.send('Profiler.stop');
 // PROFILE_OUT=<file>: the whole profile kept, for totals by caller (tools/cpuprof.mjs)
 if (process.env.PROFILE_OUT) (await import('node:fs')).writeFileSync(process.env.PROFILE_OUT, JSON.stringify(profile));

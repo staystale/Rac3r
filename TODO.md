@@ -38,7 +38,7 @@ D4. HUD / DASHBOARD COLOURS: OWNER PICKED "A - LIGHTNING LEADS" 12-19 (mockup ht
 D5. DRIFT AI IN RANDOM (non-drift) EVENTS does not drift - hard to drift next to a car that grips. Plan first.
 D6. LAID TYRE MARKS VARIETY: more like real runs (accidents, offs, cut corners) - resume ES ?linevary and add incidents to the laid passes. MERGED 12-19 behind ?linevary (b3bf2c37); open: dakar-1 d4 +4.2 % (ES).
 D7. OBJECTS REACT TO SURFACE: loose objects use the ground's grip as cars do (sand holds unless on a slope, ice slides a lot, water/puddles drag) - reuse the car's surface data. BUILT 12-20 (worker FH, branch worker/loosesurf) behind ?loosesurf, on test: ice slides far, sand / grass / gravel stop sooner, a puddle drags, slopes pull; see ENGINE.md LOOSE OBJECTS ON THE GROUND. Open: the owner's phone test, and the question of objects that stand at load on ground steeper than their friction (226, left still).
-D8. HEAVY LEVELS: certain levels drop the frame rate - profile them (finishing-pass performance).
+D8. HEAVY LEVELS: certain levels drop the frame rate - profile them (finishing-pass performance). MEASURED 12-20 (worker FL, docs/specs/heavy-levels.md): no outlier level; owner decides which costs to fix (car drawing, AI step, tyrewall querySubtrackInto); nothing built.
 NEXT, in order:
 P0. DONE 12-19: ?buildlist + ?racegrip passed, now the default (switches, testlist entries and old paths deleted).
 0a. DAKAR MUD PATCHES POPPING (owner 12-17): the speckled mud patches pop in and out on a ZOOM CHANGE - they do not follow the normal terrain zoom-change fix; make them use it (one system with the terrain's). Check every patch / speckle layer for the same. (12-20 worker FF: NOT REPRODUCED, see NOTES.md; waiting for the owner's moment)
