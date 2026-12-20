@@ -102,7 +102,7 @@ export function endBootBar(hasMenu: boolean): void {
     shared.tapGate = true;
     shared.tapWarmFrames = WARM_FRAMES;
   }
-  // (?picload: the hand-made pictures are read before the bar ends - menu/artcache.ts)
+  // (the hand-made pictures are read before the bar ends - menu/artcache.ts)
   const menuAndArt = Promise.all([hasMenu ? menuReady() : Promise.resolve(), artReady()]);
   Promise.race([menuAndArt, cap]).then(() => warmed(cap))
     .then(() => {

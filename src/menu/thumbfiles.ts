@@ -87,7 +87,7 @@ async function readThumbs(into: Record<string, HTMLCanvasElement>, base: URL,
  * @returns level id -> its picture's id
  */
 async function readArtIndex(base: URL): Promise<Record<string, string>> {
-  // (?picload: read once at load)
+  // (read once at load: menu/artcache.ts)
   const cached = cachedArtIndex();
   if (cached) return cached;
   try {
@@ -112,7 +112,7 @@ export async function paintSceneryPicture(sceneryKey: string, card: HTMLCanvasEl
     if (!pictureId) return;
     const ctx = card.getContext('2d')!;
     ctx.imageSmoothingEnabled = false;
-    // (?picload: the picture was read at load and kept decoded)
+    // (the picture was read at load and kept decoded: menu/artcache.ts)
     const kept = cachedArtBitmap(pictureId);
     if (kept) {
       ctx.drawImage(kept, 0, 0, card.width, card.height);

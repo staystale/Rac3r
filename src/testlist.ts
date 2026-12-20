@@ -29,30 +29,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'longer than without &loadall=1.',
   },
   {
-    id: 'hwsolofix',
-    added: '2026-12-20',
-    name: 'Highway runs with a finish: one start line, one finish line, solo too',
-    where: 'Test mode > an endless road, AI 0 (and again with AI), FINISH 5 KM or 3 MIN',
-    try: 'Solo 5 KM: wait behind the lights through the rolling start. TO GO must stay at 5.00 '
-      + 'KM until the green, then count down from there. At 5 km the chequered line comes and '
-      + 'the RESULTS show your time. Solo 3 MIN: TIME LEFT starts at the green, the results '
-      + 'show at 0 with the distance. With AI: the same line for everyone.',
-    wrong: 'The counter moving before the green, the finish never firing solo, no results '
-      + 'screen, the chequered line not where the counter reaches 0, an endless solo run '
-      + 'getting lights or a finish.',
-  },
-  {
-    id: 'picload',
-    added: '2026-12-20',
-    name: 'Pictures at load: the hand-made pictures are read during the opening loading screen',
-    where: 'Test link + &picload=1, ideally on a slow connection: TEST MODE > ENDLESS ROADS',
-    try: 'Open the game cold (clear the site data) and watch the loading bar, then TEST MODE > '
-      + 'ENDLESS ROADS: the scenery cards must show their pictures from the first frame, never '
-      + 'the painted card first. Also look at the track list.',
-    wrong: 'A scenery card that shows the code-painted picture for a moment, a loading screen '
-      + 'that takes much longer, a picture missing, anything different with the switch off.',
-  },
-  {
     id: 'gateblind',
     added: '2026-12-20',
     name: 'Gate by gate: the AI knows only the next gate, so they no longer all drive one line',

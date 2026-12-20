@@ -85,7 +85,7 @@
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
 // buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries
-// (8 % of the vehicles you see) and loosesurf passed 12-20.)
+// (8 % of the vehicles you see), loosesurf and picload passed 12-20.)
 import { envValue } from './debug.ts';
 
 /**
@@ -115,11 +115,6 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?picload=1 (owner 12-19, PICTURES AT LOAD): every hand-made picture (art/index.json) is read
-  // once during the opening loading screen and kept (menu/artcache.ts), so the endless roads'
-  // cards draw their picture on the first frame, not painted in code first and fetched again
-  // on every paint; off, as before
-  picload: atLoad('picload'),
   // ?loadall=1 (owner 12-20, LOADING ALL): everything that can loads behind the loading screen,
   // the earlier cars' marks ready for the whole fly-in, the bar following the true progress
   // (counted units, smooth, never back), and the screen up long enough to read its tip (240 ms a

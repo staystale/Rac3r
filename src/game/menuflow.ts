@@ -499,7 +499,7 @@ export function paintThumbsNow(ids: string[]): Record<string, HTMLCanvasElement>
  * they arrive shows what has; one that will not come is painted when a list asks).
  */
 export function prepareThumbs() {
-  // (?picload: the hand-made pictures, read now, before the bar ends)
+  // (the hand-made pictures, read now, before the bar ends)
   void startArtLoad(new URL('assets/thumbs/', document.baseURI));
   loadShippedThumbs(thumbs, categoryThumbIds()).then((ids) => { shipped = ids; })
     .catch(() => { shipped = new Set(); });

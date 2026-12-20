@@ -1,10 +1,9 @@
-// menu/artcache.ts - ?picload: THE HAND-MADE PICTURES READ ONCE, DURING THE OPENING LOADING
+// menu/artcache.ts - THE HAND-MADE PICTURES READ ONCE, DURING THE OPENING LOADING
 // SCREEN. Every picture in art/index.json (about 100 KB in all) is fetched once at load and kept
 // as a blob; the endless roads' scenery pictures are also decoded and kept, so a card draws them
 // on its first frame instead of painting in code and waiting for a fetch on a slow connection
 // (the card's picture used to be fetched again every time it was painted). The boot bar waits for
-// this (game/bootbar.ts), no longer than its own cap. Off: nothing here runs.
-import { FIX } from '../core/fixes.ts';
+// this (game/bootbar.ts), no longer than its own cap.
 
 // the scenery pictures' ids start with this in art/index.json
 const SCENERY_PREFIX = 'hw-';
@@ -17,12 +16,6 @@ interface ArtState {
 }
 
 const art: ArtState = { index: {}, blobs: new Map(), bitmaps: new Map(), loading: null };
-
-/**
- * Whether the picture cache is on.
- * @returns true with ?picload=1
- */
-export const isArtCached = (): boolean => FIX.picload;
 
 /**
  * Fetches one picture's blob into the cache (one that fails is left out: fetched when asked for).
@@ -62,10 +55,9 @@ async function loadAll(base: URL): Promise<void> {
 /**
  * Starts reading every hand-made picture (once; later calls give the same promise).
  * @param base the thumbnails' folder
- * @returns resolves when all are read (never rejects); at once when ?picload is off
+ * @returns resolves when all are read (never rejects)
  */
 export function startArtLoad(base: URL): Promise<void> {
-  if (!FIX.picload) return Promise.resolve();
   art.loading ??= loadAll(base);
   return art.loading;
 }
