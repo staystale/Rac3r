@@ -24,28 +24,25 @@ const out = await page.evaluate(async () => {
   const log = [];
   log.push('mode ' + S.shared.mode + ' mission ' + (E.chosenMission() && E.chosenMission().id) + ' progress ' + JSON.stringify(E.missionProgress()));
   const car = game.car;
+  // the car is put in the bay once (a pose held every frame breaks the stillness count) and left;
+  // the examiner's words are read as well
   async function hold(dx, dy, degOff, kmh, ms) {
     await begin();
-    const t0 = performance.now();
-    return await new Promise((resolve) => {
-      const tick = () => {
-        const h = BAY.h + degOff * Math.PI / 180;
-        car.x = BAY.x + dx; car.y = BAY.y + dy; car.heading = h;
-        car.vx = Math.cos(h) * kmh / 3.6; car.vy = Math.sin(h) * kmh / 3.6; car.yawRate = 0;
-        if (performance.now() - t0 > ms) { const p = E.missionProgress(); resolve(p ? { step: p.step, share: +p.share.toFixed(2), ang: +p.angleDeg.toFixed(1) } : null); return; }
-        requestAnimationFrame(tick);
-      };
-      tick();
-    });
+    const h = BAY.h + degOff * Math.PI / 180;
+    car.x = BAY.x + dx; car.y = BAY.y + dy; car.heading = h;
+    car.vx = Math.cos(h) * kmh / 3.6; car.vy = Math.sin(h) * kmh / 3.6; car.yawRate = 0;
+    await wait(ms);
+    const p = E.missionProgress();
+    return p ? { step: p.step, share: +p.share.toFixed(2), ang: +p.angleDeg.toFixed(1), say: E.examinerLine() } : null;
   }
   const rows = [];
-  for (const dx of [0, 0.3, 0.6]) for (const deg of [0, 5, 9]) for (const dy of [0, 0.8]) {
-    const r = await hold(dx, dy, deg, 0, 1700);
-    rows.push(`lat ${dx} ang ${deg} long ${dy} -> step ${r && r.step} share ${r && r.share} ang ${r && r.ang}`);
+  for (const dx of [0, 0.3, 0.6, 0.9]) for (const deg of [0, 5, 9, 12]) for (const dy of [0]) {
+    const r = await hold(dx, dy, deg, 0, 2200);
+    rows.push(`lat ${dx} ang ${deg} -> step ${r && r.step} share ${r && r.share} ang ${r && r.ang} says ${r && r.say}`);
   }
   for (const kmh of [0.5, 1.5, 3]) {
-    const r = await hold(0, 0, 0, kmh, 1700);
-    rows.push(`held ${kmh} km/h centred -> step ${r && r.step}`);
+    const r = await hold(0, 0, 0, kmh, 2200);
+    rows.push(`set rolling at ${kmh} km/h centred, let go -> step ${r && r.step}, ${Math.hypot(car.vx, car.vy) * 3.6} km/h after`);
   }
   // rolling free in the bay: the car's own creep, handbrake off and on
   for (const hb of [0, 1]) {
