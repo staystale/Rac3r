@@ -2,7 +2,7 @@
 // (see fd-batch.mjs): VARIANTS='[...]' LEVELS=a,b FIELD=2 node tools/scratch/fd-proof.mjs
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-const variants = JSON.parse(process.env.VARIANTS || readFileSync(process.env.VARFILE, 'utf8')), diffs = (process.env.FIELD || '2').split(',');
+const variants = JSON.parse(process.env.VARIANTS || readFileSync(process.env.VARFILE, 'utf8')).filter((variant) => !process.env.VARNAMES || process.env.VARNAMES.split(',').includes(variant.name)), diffs = (process.env.FIELD || '2').split(',');
 const run = (args, env = {}) => execFileSync('node', args, { env: { ...process.env, ...env }, maxBuffer: 1e8 }).toString().split('\n').filter((l) => !/^venue/.test(l)).join('\n');
 if (process.env.LAPS !== '0') console.log(run(['tools/scratch/fd-batch.mjs', process.env.LEVELS || ''].filter(Boolean), { PAR: '3' }));
 for (const diff of diffs) {
