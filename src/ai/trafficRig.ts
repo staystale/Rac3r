@@ -8,17 +8,15 @@
 // is only made where 45 m ahead and 50 m behind are clear in its lane. The trailer is in
 // ctx.cars (ai/trafficSpawn.ts rebuildCars), so it is drawn, collided and damaged like any body.
 import { makeCar, reset } from '../vehicle.ts';
-import { FIX } from '../core/fixes.ts';
 import { roadPose } from '../highway.ts';
 import { attachTrailer, lineUpTrailer, type Tractor } from '../physics/trailer.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { dirOf, gearFor, lanesOf, roomAt, setSpeed } from './trafficSpawn.ts';
 import type { TrafficCar, TrafficVehicle } from './types.ts';
 
-// the share of the new vehicles that are rigs: the motorway, the interstate and the dual
-// carriageway (UK motorways run 10-12 % HGVs: about half), a walled road, a single lane
-// (twisty, canyon)
-const SHARE_OPEN = 0.05, SHARE_WALLED = 0.03, SHARE_LANE = 0.01;
+// the share of the vehicles you SEE that are rigs, on every highway road type (the owner's pick
+// on the phone: 8 %; UK motorways run 10-12 % HGVs)
+const SEEN_RIG_SHARE = 0.08;
 // the UK limiter, m/s
 export const RIG_SPEED = 90 / 3.6;
 // m clear ahead and behind its lane a rig needs where it is put
@@ -75,17 +73,13 @@ function movingCount(ctx: TrafficCtx): { live: number; rigs: number } {
 export function rigShare(ctx: TrafficCtx): number {
   const cfg = ctx.level?._cfg;
   if (!cfg) return 0;
-  // (?hwlorries: the chance of a rig is what brings the MOVING traffic's rig count to the ask's
+  // (the chance of a rig is what brings the MOVING traffic's rig count to the ask's
   // share of it (steerRigAsk steers the ask by what is on screen), counting the vehicle being
   // dealt: with an ask of 3 %, 0 rigs of 24 is a 75 % chance, 1 of 24 none - no rig clump blocks
   // the next, and no step of 1/24 overshoots)
-  if (FIX.hwlorries !== null) {
-    const { live, rigs } = movingCount(ctx);
-    const ask = ctx.rigAsk ??= FIX.hwlorries / 100 * START_ASK_PER_SCREEN;
-    return Math.max(0, Math.min(1, ask * (live + 1) - rigs));
-  }
-  if (cfg.theme === 'canyon' || cfg.oncoming === 'lane' || cfg.lanes <= 1) return SHARE_LANE;
-  return cfg.walls ? SHARE_WALLED : SHARE_OPEN;
+  const { live, rigs } = movingCount(ctx);
+  const ask = ctx.rigAsk ??= SEEN_RIG_SHARE * START_ASK_PER_SCREEN;
+  return Math.max(0, Math.min(1, ask * (live + 1) - rigs));
 }
 
 /**
@@ -178,14 +172,13 @@ export function stepRigs(ctx: TrafficCtx, dt: number,
 }
 
 /**
- * ?hwlorries: reads the on-screen share of rigs and steers the dealing's ask towards the dial.
+ * Reads the on-screen share of rigs and steers the dealing's ask towards SEEN_RIG_SHARE.
  * @param ctx the traffic
  * @param dt the step, s
  * @param vis the screen test (x, y, road distance)
  */
 export function steerRigAsk(ctx: TrafficCtx, dt: number,
   vis: (x: number, y: number, dist: number) => boolean): void {
-  if (FIX.hwlorries === null || FIX.hwlorries <= 0) return;
   let screen = 0, rigs = 0;
   for (const slot of ctx.list) {
     if (slot.parked || Math.hypot(slot.car.vx, slot.car.vy) < MOVING_MS) continue;
@@ -199,7 +192,7 @@ export function steerRigAsk(ctx: TrafficCtx, dt: number,
   ctx.rigScreenS = (ctx.rigScreenS ?? 0) * keep + screen * dt;
   ctx.rigSeenS = (ctx.rigSeenS ?? 0) * keep + rigs * dt;
   if (ctx.rigScreenS < TRUST_VEHICLE_S) return;
-  const target = FIX.hwlorries / 100, share = ctx.rigSeenS / ctx.rigScreenS;
+  const target = SEEN_RIG_SHARE, share = ctx.rigSeenS / ctx.rigScreenS;
   const ask = ctx.rigAsk ?? target * START_ASK_PER_SCREEN;
   ctx.rigAsk = Math.max(ASK_MIN, Math.min(ASK_MAX,
     ask * (1 + dt / ASK_TAU_S * Math.max(-1, Math.min(1, (target - share) / target)))));

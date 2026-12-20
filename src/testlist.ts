@@ -39,18 +39,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'getting lights or a finish.',
   },
   {
-    id: 'hwlorries',
-    added: '2026-12-20',
-    name: 'Highway lorries: a dial, ?hwlorries=3 or 5 is that per cent of the vehicles you see',
-    where: 'Test link + &hwlorries=5 (or 3): any endless road, any scenery, traffic 100 %',
-    try: 'Drive each road type (motorway, interstate, dual, walled, single lane) for a few '
-      + 'minutes and count: about one vehicle in twenty ahead of, behind and beside you should '
-      + 'be a rig. Traffic should still flow.',
-    wrong: 'Far more or fewer lorries than the dial, a lorry on top of a car, a queue that '
-      + 'never clears, a lorry stuck in a lane, the frame rate down, anything different with '
-      + 'the switch off.',
-  },
-  {
     id: 'picload',
     added: '2026-12-20',
     name: 'Pictures at load: the hand-made pictures are read during the opening loading screen',

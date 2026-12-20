@@ -84,7 +84,8 @@
 // tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours passed 12-20.)
+// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours and hwlorries
+// (8 % of the vehicles you see) passed 12-20.)
 import { envValue } from './debug.ts';
 
 /**
@@ -121,11 +122,6 @@ export const FIX = {
   // comes to rest on a slope steeper than its ground's friction keeps sliding); off, the one
   // friction on every ground and none on a slope
   loosesurf: atLoad('loosesurf'),
-  // ?hwlorries=N (owner 12-19, MORE LORRIES): N per cent of the traffic vehicles you SEE on the
-  // highway are lorries, on every road type (the share of new vehicles, the room rule and the
-  // spawn spots follow the dial; ai/trafficRig.ts); absent: the old 5 / 3 / 1 per cent of
-  // new vehicles
-  hwlorries: atLoadNumber('hwlorries'),
   // ?picload=1 (owner 12-19, PICTURES AT LOAD): every hand-made picture (art/index.json) is read
   // once during the opening loading screen and kept (menu/artcache.ts), so the endless roads'
   // cards draw their picture on the first frame, not painted in code first and fetched again
