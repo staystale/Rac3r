@@ -84,7 +84,7 @@
 // tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19.)
+// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours passed 12-20.)
 import { envValue } from './debug.ts';
 
 /**
@@ -121,11 +121,6 @@ export const FIX = {
   // comes to rest on a slope steeper than its ground's friction keeps sliding); off, the one
   // friction on every ground and none on a slope
   loosesurf: atLoad('loosesurf'),
-  // ?hudcolours=1 (owner 12-18/19, option A LIGHTNING LEADS): the in-race HUD in the menu's
-  // scheme - lightning blue for live and good, orange labels, white values, grey for the rest,
-  // the menu's near-black pixel-bevelled panels (hud/hudpalette.ts); colours only, no layout; off,
-  // the HUD as before
-  hudcolours: atLoad('hudcolours'),
   // ?hwlorries=N (owner 12-19, MORE LORRIES): N per cent of the traffic vehicles you SEE on the
   // highway are lorries, on every road type (the share of new vehicles, the room rule and the
   // spawn spots follow the dial; ai/trafficRig.ts); absent: the old 5 / 3 / 1 per cent of

@@ -1,17 +1,12 @@
-// hud/hudpalette.ts - THE HUD'S COLOUR TABLE, one place for every colour the in-race HUD draws
-// with (CLAUDE.md §5: colours carry meaning from one small table). Two tables share the keys:
-// CLASSIC (the HUD as it always was) and LIGHTNING (?hudcolours, option A "LIGHTNING LEADS": the
+// hud/hudpalette.ts - THE HUD'S COLOUR TABLE, one place for every colour the in-race HUD draws with
+// (CLAUDE.md §5: colours carry meaning from one small table): option A "LIGHTNING LEADS", the
 // menu's scheme - lightning blue for what is live and good, orange for labels, white for values,
-// greys for the rest, the menu's near-black panels with their pixel bevel). HUDCOL is the table in
+// greys for the rest, the menu's near-black panels with their pixel bevel. HUDCOL is the table in
 // use; it is read at draw time, so a tool may set a key on it. The world's own colours
 // (world/colours.ts COL) are never changed: only the HUD's reading of them.
-import { COL } from '../world/colours.ts';
-import { FIX } from '../core/fixes.ts';
 
 /** Every colour the HUD draws with. */
 export interface HudPalette {
-  // the panels: a pixel bevel (black edge, an inset line, a hard drop shadow) or the soft panel
-  bevel: boolean;
   panelFill: string; stripFill: string; buttonFill: string; pedalFill: string;
   cardFill: string; cardFillDeep: string; devFill: string; panelEdge: string; cardEdge: string;
   // the bars' empty wells: the rev bar's, the gauge strips'
@@ -45,37 +40,7 @@ export interface HudPalette {
   compassHint: string;
 }
 
-export const CLASSIC: HudPalette = {
-  bevel: false,
-  panelFill: 'rgba(27,29,34,0.88)', stripFill: 'rgba(14,15,18,0.82)',
-  buttonFill: 'rgba(27,29,34,0.80)', pedalFill: 'rgba(27,29,34,0.80)',
-  cardFill: 'rgba(14,15,18,0.92)', cardFillDeep: 'rgba(14,15,18,0.94)',
-  devFill: 'rgba(10,11,14,0.82)', panelEdge: 'rgba(255,255,255,0.14)',
-  cardEdge: 'rgba(255,255,255,0.18)',
-  revWell: 'rgba(255,255,255,0.12)', gaugeWell: 'rgba(255,255,255,0.14)',
-  text: COL.hudText, value: COL.hudText, label: COL.live, dim: COL.inkSoft,
-  live: COL.live, warn: COL.warn, danger: COL.danger, cold: COL.cold, cool: COL.cool,
-  mute: COL.danger, gold: '#f2c21b',
-  rev: COL.live, revMark: 'rgba(216,69,60,0.55)', onLive: '#0d1a16', onWarn: '#2a1405',
-  onLit: '#1b1d22',
-  flashRgb: '232,161,58', damageRgb: '216,69,60', aidOn: 'rgba(76,194,160,0.90)',
-  pedalGas: 'rgba(76,194,160,0.92)', pedalBrake: 'rgba(216,69,60,0.92)',
-  pedalHand: 'rgba(232,161,58,0.92)', indicatorLit: 'rgba(232,161,58,0.92)',
-  lightsLit: 'rgba(242,230,170,0.92)', coneFill: 'rgba(242,106,27,0.92)',
-  devText: '#b9f0dd', fpsOk: COL.live, fpsMid: '#e8a13a', fpsLow: '#ff6a5c',
-  goLight: '#3ddc84', goGlow: 'rgba(61,220,132,0.35)', noticeGood: '#4cc2a0',
-  noticeBad: '#ff6a5c', noticeBadEdge: 'rgba(216,69,60,0.9)', fine: '#ff6a5c',
-  cameraEdge: 'rgba(234,179,8,0.95)', cameraTitle: '#eab308', heatOn: COL.heat,
-  heatOff: 'rgba(27,29,34,0.75)', heatRim: 'rgba(234,179,8,0.55)', heatOnEdge: COL.hud,
-  flagText: '#e8a13a',
-  lowShade: '#2a8a6e', lowRefused: '#6b4a12',
-  mapArrow: '#f26b3a', mapProgress: '#f26b3a', mapPump: COL.mapFuel,
-  compassInk: '#2a2118', compassPaper: 'rgba(232,214,170,0.9)', compassNeedle: '#c8302c',
-  compassTail: '#f2ead8', compassHint: '#e0a010',
-};
-
 export const LIGHTNING: HudPalette = {
-  bevel: true,
   panelFill: '#120e12', stripFill: '#120e12', buttonFill: '#120e12',
   pedalFill: 'rgba(18,14,18,0.82)', cardFill: '#120e12', cardFillDeep: '#120e12',
   devFill: '#120e12', panelEdge: '#2c2128', cardEdge: '#2c2128',
@@ -101,7 +66,7 @@ export const LIGHTNING: HudPalette = {
 };
 
 // the table in use (a copy: a tool may set a key on it)
-export const HUDCOL: HudPalette = { ...(FIX.hudcolours ? LIGHTNING : CLASSIC) };
+export const HUDCOL: HudPalette = { ...LIGHTNING };
 
 /** The tyre wear colours of the diagram, in the table in use (physics/tyrewear.ts wearColour). */
 export const wearColours = () => ({ live: HUDCOL.live, warn: HUDCOL.warn, danger: HUDCOL.danger });

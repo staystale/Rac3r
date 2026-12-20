@@ -26,18 +26,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'rate down in a cone lane, anything different with the switch off.',
   },
   {
-    id: 'hudcolours',
-    added: '2026-12-20',
-    name: 'HUD in the game\'s colours: lightning blue, orange labels, white values',
-    where: 'Test link + &hudcolours=1: a race, a stage, the highway, the Test Centre, night',
-    try: 'Look at the whole HUD: speed, rev bar, gear, tyre diagram and temps, lap or stage box, '
-      + 'position, buttons, pedals, ABS / TCS, LIGHTS, minimap, heat stars. Labels orange, '
-      + 'values white, what is live and good lightning blue, warnings orange, danger red. The '
-      + 'start lights go red then BLUE for GO. Panels look like the menu\'s, pixel edge.',
-    wrong: 'Any green left, any text hard to read on its panel, anything moved or resized, '
-      + 'tyre temperatures that look alike, anything different with the switch off.',
-  },
-  {
     id: 'hwsolofix',
     added: '2026-12-20',
     name: 'Highway runs with a finish: one start line, one finish line, solo too',
@@ -49,17 +37,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The counter moving before the green, the finish never firing solo, no results '
       + 'screen, the chequered line not where the counter reaches 0, an endless solo run '
       + 'getting lights or a finish.',
-  },
-  {
-    id: 'cardlen',
-    added: '2026-12-20',
-    name: 'Every track card shows its length (a fix, no switch)',
-    where: 'Test link: TEST MODE > RALLY STAGES, HILL CLIMBS, CIRCUITS',
-    try: 'Every card has a length line under its name: STAGE for a stage (the eight new set '
-      + 'stages and the stage generator now too), COURSE for the three hill '
-      + 'climbs, LAP or LAPS for a circuit. The endless roads and the test grounds show none.',
-    wrong: 'A stage, hill climb or circuit card with no length line, a length that is not the '
-      + 'stage or lap you drive, a card text that no longer fits.',
   },
   {
     id: 'hwlorries',

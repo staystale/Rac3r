@@ -30,13 +30,13 @@ export function fmtTime(seconds: number): string {
   return `${minutes}:${String(sec).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
 }
 
-// px: the pixel bevel's black edge, and the inset line inside it (?hudcolours)
+// px: the pixel bevel's black edge, and the inset line inside it
 const BEVEL_EDGE_PX = 2, BEVEL_LINE_PX = 2;
 // css px: the bevel's hard drop shadow's offset, and its colour
 const BEVEL_SHADOW_PX = 3, BEVEL_SHADOW = 'rgba(0,0,0,0.45)';
 
 /**
- * Draws the menu's pixel panel (?hudcolours): a hard drop shadow, a black 2 px edge, an inset 2 px
+ * Draws the menu's pixel panel: a hard drop shadow, a black 2 px edge, an inset 2 px
  * line, the fill (hud/hudpalette.ts). A panel with no outline (stroke null) is a plain square.
  * @param ctx the HUD context
  * @param rect where
@@ -65,8 +65,7 @@ function drawBevelPanel(ctx: CanvasRenderingContext2D, rect: HudRect, fill: stri
 }
 
 /**
- * Draws a round pedal's body (?hudcolours: the bevel's black edge and inset ring; else the soft
- * outline).
+ * Draws a round pedal's body: the bevel's black edge and inset ring.
  * @param ctx the HUD context
  * @param centre the pedal's middle, css px
  * @param centre.x px
@@ -80,12 +79,6 @@ export function drawHudRound(ctx: CanvasRenderingContext2D,
   ctx.arc(centre.x, centre.y, radius, 0, Math.PI * 2);
   ctx.fillStyle = fill;
   ctx.fill();
-  if (!HUDCOL.bevel) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    return;
-  }
   ctx.lineWidth = BEVEL_EDGE_PX;
   ctx.strokeStyle = '#000000';
   ctx.beginPath();
@@ -99,16 +92,16 @@ export function drawHudRound(ctx: CanvasRenderingContext2D,
 }
 
 /**
- * Draw a rounded HUD panel (?hudcolours: the menu's pixel panel).
+ * Draw a HUD panel: the menu's pixel panel.
  * @param ctx the HUD context
  * @param rect where
- * @param style its fill and outline (null: none); plain keeps the soft rounded shape under
- *   ?hudcolours too (a drawing, not a panel: the diagram's car, the siren's lit half)
+ * @param style its fill and outline (null: none); plain keeps a soft rounded shape (a drawing,
+ *   not a panel: the diagram's car, the siren's lit half)
  */
 export function drawHudPanel(ctx: CanvasRenderingContext2D, rect: HudRect,
   { fill = HUDCOL.panelFill, stroke = HUDCOL.panelEdge, plain = false }:
   { fill?: string; stroke?: string | null; plain?: boolean } = {}): void {
-  if (HUDCOL.bevel && !plain) {
+  if (!plain) {
     drawBevelPanel(ctx, rect, fill, stroke);
     return;
   }

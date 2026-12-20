@@ -108,6 +108,8 @@ export function lapOf(level: Level): number {
   if (level.endless || catOf(level) === 'test') return 0;
   if (level._lap) return level._lap();
   if (level.gen?.km) return level.gen.km * 1000;
+  // a stage with a set finish shows the stage you drive, not its road's run-out
+  if (level.stage?.finish) return level.stage.finish;
   if (level.subtrack) return level.subtrack.totalDist || 0;
   return builtLapOf(level);
 }
