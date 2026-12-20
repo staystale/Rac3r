@@ -1,7 +1,8 @@
 // fd-proof.mjs - the PC proof run: lap times (levels, d0 + d4) and the field suite for each VARIANT
 // (see fd-batch.mjs): VARIANTS='[...]' LEVELS=a,b FIELD=2 node tools/scratch/fd-proof.mjs
 import { execFileSync } from 'node:child_process';
-const variants = JSON.parse(process.env.VARIANTS), diffs = (process.env.FIELD || '2').split(',');
+import { readFileSync } from 'node:fs';
+const variants = JSON.parse(process.env.VARIANTS || readFileSync(process.env.VARFILE, 'utf8')), diffs = (process.env.FIELD || '2').split(',');
 const run = (args, env = {}) => execFileSync('node', args, { env: { ...process.env, ...env }, maxBuffer: 1e8 }).toString().split('\n').filter((l) => !/^venue/.test(l)).join('\n');
 if (process.env.LAPS !== '0') console.log(run(['tools/scratch/fd-batch.mjs', process.env.LEVELS || ''].filter(Boolean), { PAR: '3' }));
 for (const diff of diffs) {
