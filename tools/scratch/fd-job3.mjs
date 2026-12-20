@@ -17,6 +17,8 @@ console.log('== reference at 831e2fe0\n' + lastLines(run('node', ['tools/worldha
 checkout(mine);
 console.log('== this commit ' + mine + ' (?wideline off)\n' + lastLines(run('node', ['tools/worldhash.mjs']), 2)
   + '\n' + lastLines(run('node', ['tools/simhash.mjs']), 3));
+console.log('== simhash with ?wideline=1 (the AI runs differ; highway and crash runs should be SAME)\n'
+  + run('node', ['tools/simhash.mjs'], { RAC3R_QUERY: '&wideline=1' }).split('\n').filter((l) => /SAME|DIFF|simhash|highway|crash|stage|knobhill-rx|error|Error/i.test(l)).join('\n'));
 console.log('== verify\n' + lastLines(run('npm', ['run', '-s', 'verify']), 4));
 console.log(run('node', ['tools/scratch/fd-final.mjs']));
 console.log(run('node', ['tools/scratch/fd-proof.mjs'], { LAPS: '0', FIELD: '4', VARFILE: 'tools/scratch/fd-variants3.json' }));
