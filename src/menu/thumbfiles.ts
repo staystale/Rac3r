@@ -100,7 +100,8 @@ async function readArtIndex(base: URL): Promise<Record<string, string>> {
 
 /**
  * Lays an endless road scenery's (or a road layout's) hand-made picture (art/index.json: 'hw-' +
- * the scenery's key, or + the scenery's key, '-' and the road's) over a card canvas painted in code; the painting stays if there is no picture.
+ * the scenery's key, or + the scenery's key, '-' and the road's) over a card canvas
+ * painted in code; the painting stays if there is no picture.
  * @param sceneryKey the scenery (highway/presets.ts HW_SCENERY key), or 'scenery-road' (HW_ROADS)
  * @param card the card's canvas (the picture is stretched over all of it)
  */
