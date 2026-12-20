@@ -22,6 +22,9 @@ export interface LineCtx {
   count: number;
   halfWidth: number;
   reach: number;
+  // m: the reach the barriers' room is taken from (the plain margin: ?wideline's smaller edge
+  // margin does not bring the line closer to a wall)
+  wallReach: number;
   // m kept from the edge on loose ground (the band's), 0 for none
   looseMargin: number;
 }
@@ -194,8 +197,8 @@ function radiusAt(centre: LineCtx["centre"], i: number): number {
  * @param high the upper limits, per point (changed)
  */
 export function wallLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) {
-  const { level, sub, centre, count, halfWidth, reach } = ctx, stepM = centreStep(sub, count),
-    span = Math.ceil(WALL_SAMPLE / stepM), limit = Math.max(0.5, reach - WALL_ROOM);
+  const { level, sub, centre, count, halfWidth, wallReach } = ctx, stepM = centreStep(sub, count),
+    span = Math.ceil(WALL_SAMPLE / stepM), limit = Math.max(0.5, wallReach - WALL_ROOM);
   for (const barrier of level.barriers || []) {
     if (!BARRIER_HALF[barrier.kind]) continue;
     for (let seg = 0; seg < barrier.pts.length - 1; seg++) {

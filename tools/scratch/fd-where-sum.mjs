@@ -6,6 +6,9 @@ for (const file of process.argv.slice(2)) {
   const rows = readFileSync(file, 'utf8').split('\n').filter(Boolean).map(JSON.parse);
   const by = (key) => { const m = new Map(); for (const r of rows) { const k = key(r); (m.get(k) ?? m.set(k, []).get(k)).push(r); } return m; };
   console.log(`== ${file}: ${rows.length} (${rows.filter((r) => r.kind === 'spin').length} spins, ${rows.filter((r) => r.kind === 'off').length} well-off)`);
+  const early = rows.filter((r) => r.t < 30).length;
+  const perLevel = {}; for (const r of rows) perLevel[r.lv] = (perLevel[r.lv] || 0) + 1;
+  console.log(`  first 30 s: ${early}; by level ${JSON.stringify(perLevel)}; corner-phase (entry/apex/exit): ${rows.filter((r) => /entry|apex|exit/.test(r.before ? r.before.where : '')).length}`);
   const phase = (r) => r.before ? r.before.where.replace(/->.*/, '') : '?';
   for (const [kind, list] of by((r) => r.kind + ' ' + phase(r))) {
     const b = list.map((r) => r.before).filter(Boolean);

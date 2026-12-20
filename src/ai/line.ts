@@ -271,7 +271,8 @@ function buildLine(level: Level, looseMargin: number) {
     halfWidth = sub.width / 2,
     reach = Math.max(0.5, halfWidth - (FIX.wideline && !debugValue("WNOLINE")
       ? (debugValue("WIDE_MARGIN") as number || WIDE_MARGIN) : LINE_MARGIN));
-  const ctx: LineCtx = { level, sub, centre, count, halfWidth, reach, looseMargin };
+  const wallReach = Math.max(0.5, halfWidth - LINE_MARGIN);
+  const ctx: LineCtx = { level, sub, centre, count, halfWidth, reach, wallReach, looseMargin };
   const map = gripMap(ctx);
   const { low, high } = hairpinLimits(ctx);
   coneLimits(ctx, low, high);

@@ -1,0 +1,4 @@
+[{"name":"wall","env":{"WIDELINE":"1"}},
+ {"name":"wall-m16","env":{"WIDELINE":"1","FDX_WIDE_MARGIN":"1.6"}},
+ {"name":"wall-k94","env":{"WIDELINE":"1","FDX_AI_K":"0.827"}},
+ {"name":"line-wall","env":{"WIDELINE":"1","FDX_WNOBRAKE":"1"}}]
