@@ -23,7 +23,7 @@ export const ANNOT = {
     { col: CYAN, text: '3  TWO BIG ROUNDABOUTS AT THE ENDS OF A DUAL CARRIAGEWAY that joins the\n   site by one feeder road only: nothing else comes to them' },
     { col: RED, text: '4  OAK CLOSE: one way in and out (the mini roundabout); a loop and a\n   cul-de-sac with a third little loop' },
     { col: '#ffffff', text: '5  DEAD ENDS INTO OPEN TARMAC: the skid pan road, Park Street\'s side\n   street, the forecourt\'s two exits (north to the ring, south to the T):\n   from the forecourt "the first road on the right" had two answers' },
-    { col: '#ffffff', text: '6  FOUR ROUNDABOUTS ON THE RING + THE CENTRE + 3 MORE = 8, plus the\n   7 loops: 15 round things in 600 x 450 m; a real test centre has 2 to 4' },
+    { col: '#ffffff', text: '6  FOUR ROUNDABOUTS ON THE RING + THE CENTRE + 3 MORE = 8, plus the\n   7 loops: 15 round things in 600 x 450 m, far more than a learner needs to meet' },
   ],
   labels: [
     { x: -237, y: -5, size: 30, col: RED, text: '1' },
