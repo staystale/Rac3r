@@ -7,6 +7,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
+- FI worker/tc3: TEST CENTRE ROUND 3 built behind ?tcmissions2 / ?tcexaminer (no hidden zebra / roundabout speed, 30 signs + examiner says the limit, silent instruction cards, new mission starts); OPEN: the owner's OK on the road-layout plan (west knot, seven turning-head loops, Oak Close, dual-carriageway end roundabouts: picture tools/scratch/fi-layout.mjs), whether the zebra should get walkers, mission 3's start (cone apron, not a road), repeat 30 signs on the ring for mission 2.
 - FH worker/loosesurf: D7 loose objects read the ground (grip, water) and slopes behind ?loosesurf; resting objects decided once at rest, no polling.
 MERGED 12-20 NIGHT: worker/hudcol 0612c2c8 - HUD colours option A (Lightning leads), PASSED 12-20 and the default: one HUD colour table (hud/hudpalette.ts), the menu's pixel bevel on panels; greens that meant something are blue (GO lights, GAS, tyre in range, NEW BEST...); best lap / P1 kept GOLD (owner to confirm gold vs blue - the worker's pick, picture best-gold vs best-blue); police blue, gate tick unchanged.
 - FG worker/loadall: L1 LOADING behind ?loadall: measure what still loads / pops in after the screen fades (earlier cars' marks in the fly-in), move it up front, the bar from true counted progress; tip reading time reported, any minimum only as a dial.

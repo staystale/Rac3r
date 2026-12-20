@@ -101,18 +101,27 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Test Centre: the missions get harder, and the full TEST (mission 5)',
     where: 'Test link + &tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
     try: 'The list is now 1 pull away, 2 the lap, 3 the cone slalom, 4 parking, 5 THE TEST. '
-      + 'Mission 3: only cones, no painted line: weave one side, then the other, then drive '
-      + 'forward and stop in the painted box (no reversing). Mission 5: follow the blue signs '
-      + 'at every turn (right out of the forecourt, left at the T, over the zebra slowly, the '
-      + '2nd exit at the roundabout, stop in the hill box and pull away, the 3rd exit at the next '
-      + 'roundabout, right into Park Street, reverse into the marked bay, back by the spine '
-      + 'and the 1st exit, right to the office, stop in its box). A hit, RESET, a knocked cone, '
-      + 'over 35 mph for a second or off the road fails at once; five minor faults (over 30 mph, '
-      + 'a roundabout or the zebra taken fast, rolling back on the hill, a brushed cone, a '
-      + 'crooked park) fail it. Fail 5 and you resit 5 only. Do the signs tell you where to go?',
+      + 'Each starts where a lesson would: 1 parked in a forecourt bay (pull out, turn right, '
+      + 'stop in the box), 2 on the ring road, 3 on the cone course, 4 on car park A\'s entrance '
+      + 'road by the service road, 5 at the kerb of the service road facing the T. Mission 3: '
+      + 'only cones, no painted line: weave one side, then the other, then drive forward and '
+      + 'stop in the painted box (no reversing). Mission 5 (with the blue signs, without the '
+      + 'examiner): left at the T, over the zebra, the 2nd exit at the roundabout, stop in the '
+      + 'hill box and pull away, the 3rd exit at the next roundabout, right into Park Street, '
+      + 'reverse into the marked bay, back by the spine and the 1st exit, right to the office, '
+      + 'stop in its box. The ONLY speed limit is 30 mph, on white 30 signs beside the road: no '
+      + 'speed is set at the zebra or the roundabouts (take them slowly enough to give way: '
+      + 'there are no walkers at the zebra yet). A hit, RESET, a knocked cone, over 35 mph for a '
+      + 'second or off the road fails at once; five minor faults (over 30 mph, rolling back on '
+      + 'the hill, a brushed cone, a crooked park) fail it. Fail 5 and you resit 5 only. When a '
+      + 'card stops the game (the first rules, the hill start) the sounds go quiet too and come '
+      + 'back when you close it.',
     wrong: 'Not knowing where to turn, a sign in the road, a minor listed that you did not '
-      + 'commit, a fail with the wrong reason on the sheet, the sheet text overlapping or cut '
-      + 'off, or anything different with the switch off.',
+      + 'commit (above all a speed one on a slow zebra or roundabout), a speed fault where no '
+      + '30 sign or word of the examiner told you the limit, engine or tyre sound while a card '
+      + 'is up, a start that is not on a road, at a junction or in a bay, a fail with the wrong '
+      + 'reason on the sheet, the sheet text overlapping or cut off, or anything different with '
+      + 'the switch off.',
   },
   {
     id: 'tcexaminer',
@@ -120,12 +129,12 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Test Centre: the examiner speaks, UK road paint, and keeping left is tested',
     where: 'Test link + &tcmissions2=1&tcexaminer=1: TEST GROUNDS, '
       + 'TEST CENTRE, MISSIONS, 5 (THE TEST)',
-    try: 'Mission 5: no blue boards now. A box (the walkthrough\'s own look, titled EXAMINER) says '
-      + 'FOLLOW THE ROAD AHEAD AND KEEP LEFT at the start, then TAKE THE FIRST ROAD ON THE RIGHT '
-      + '(the road out of the forecourt, past the turning circle: go round the circle or straight '
-      + 'across, both count), then AT THE END OF THE ROAD, TURN LEFT, AT THE ROUNDABOUT TAKE THE '
-      + 'SECOND EXIT and so on, and goes when the junction is done. TRY A WRONG TURN (miss the '
-      + 'first road, or take the little side road on the right before the T): after a few '
+    try: 'Mission 5: no blue boards now (the white 30 signs stay). You start at the kerb of the '
+      + 'service road, facing the one road with the T ahead. A box (the walkthrough\'s own look, '
+      + 'titled EXAMINER) says WHEN IT IS SAFE, PULL AWAY AND KEEP LEFT. THE LIMIT HERE IS 30 MPH '
+      + '(48 KM/H), then AT THE END OF THE ROAD, TURN LEFT, AT THE ROUNDABOUT TAKE THE SECOND '
+      + 'EXIT and so on, and goes when the junction is done. TRY A WRONG TURN (right at the T '
+      + 'instead of left, or the little side road on the right before it): after a few '
       + 'seconds he says THAT IS NOT THE WAY I ASKED, TURN ROUND AND GO BACK TO THE JUNCTION, and '
       + 'the test carries on when you are back on the way. SIGNALLING: use the arrow buttons (or '
       + 'Q / E) before each turn, before leaving a roundabout, before pulling up and before '
