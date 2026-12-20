@@ -19,11 +19,15 @@ const LEAD_S = 5;
  * @returns the line's number in `lines`, or -1
  */
 export function examinerPick(lines: ExaminerLine[], stepIndex: number, runS: number,
-  car: { x: number; y: number; speedMps: number }): number {
+  car: { x: number; y: number; speedMps: number; hillPhase?: number; hillX?: number;
+    hillY?: number }): number {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (stepIndex < line.fromStep || stepIndex >= line.toStep) continue;
     if (line.untilS !== undefined && runS >= line.untilS) continue;
+    if (line.phase !== undefined && (car.hillPhase ?? 0) !== line.phase) continue;
+    if (line.movedM !== undefined && Math.hypot(car.x - (car.hillX ?? 0),
+      car.y - (car.hillY ?? 0)) >= line.movedM) continue;
     if (line.at) {
       const reach = Math.max(line.leadM ?? 0, (line.leadS ?? LEAD_S) * car.speedMps);
       if (Math.hypot(car.x - line.at[0], car.y - line.at[1]) > reach) continue;

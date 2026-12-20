@@ -36,8 +36,11 @@ export interface StepState {
   done: string[];   // each finished step's result, for the sheet
   advice: Map<string, string>;   // the advisories so far (a key keeps one line of each kind)
   lastSide: number;   // the side the last cone of a weave was passed on: -1, 1, 0 for none yet
-  hillPhase: number;   // a hill step: 0 waiting for the stop, 1 pulling away
+  // a hill step (or a park with holdS): 0 waiting for the stop, 2 holding after it, 1 pulling away
+  hillPhase: number;
   hillX: number; hillY: number;   // where the car stood still on the hill
+  hillHead: number;   // the way the car faced there, rad (rolling back is against it)
+  holdT: number;   // s held still so far
   rolledM: number;   // the most the car rolled back while pulling away, m
 }
 
@@ -49,7 +52,7 @@ export interface StepState {
  */
 export const newStepState = (x: number, y: number): StepState => ({ index: 0, still: 0,
   share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [],
-  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, rolledM: 0 });
+  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, hillHead: 0, holdT: 0, rolledM: 0 });
 
 /** @returns a mission box as the pit-box shape shareInBox reads */
 export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
@@ -185,6 +188,11 @@ function isBotched(step: MissionStep & { kind: 'park' }, state: StepState): bool
  */
 function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: number):
   MissionWhy | null {
+  if (state.hillPhase !== 0) {
+    if (judgeMoveOff({ holdS: step.holdS ?? 0, thenM: step.thenM ?? 0, rollM: step.rollM ?? 0,
+      maxKmh: step.maxKmh, label: step.label }, state, dt)) nextStep(state);
+    return null;
+  }
   const car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
   state.share = shareInBox(car, grown(step.box, step.tolM), ALONG, ACROSS);
   state.angleDeg = angleOff(car.heading, step.box.heading, !!step.fold);
@@ -198,7 +206,8 @@ function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: n
     adviseSettled(step, state);
     state.done.push(Math.round(state.share * 100) + '% \u00b7 ' + Math.round(state.angleDeg)
       + '\u00b0');
-    nextStep(state);
+    if (step.holdS !== undefined) beginHold(state, car.heading);
+    else nextStep(state);
     return null;
   }
   return isBotched(step, state) ? 'botched' : null;
@@ -212,12 +221,63 @@ function nextStep(state: StepState): void {
   state.angleDeg = 0;
   state.backed = false;
   state.hillPhase = 0;
+  state.holdT = 0;
   state.rolledM = 0;
 }
 
 /**
- * A hill start's step: stand still in the box on the slope, then pull away; rolling back more
- * than the step's rollM on the way is a minor fault.
+ * The car has stopped where the examiner asked (a hill start's box, a bay): it holds there until
+ * asked to move off (?tcexaminer).
+ * @param state the state (changed)
+ * @param head the way the car faces, rad
+ */
+function beginHold(state: StepState, head: number): void {
+  const car = game.car;
+  state.hillPhase = 2;
+  state.hillX = car.x;
+  state.hillY = car.y;
+  state.hillHead = head;
+  state.holdT = 0;
+  state.still = 0;
+}
+
+// m: a car that has crept this far from where it stopped has moved off (early: no fault)
+const EARLY_MOVE_M = 0.5;
+
+/**
+ * After a stop: the HOLD ("stay there a moment": the car is still for holdS s), then MOVING OFF
+ * ("move off when you're ready"): once the car is thenM m on from where it stood the move is
+ * done; rolling back more than rollM m on the way is a minor fault. Moving off before he asks is
+ * no fault.
+ * @param step the hold, the distance to move on, the roll limit, the speed that counts as still
+ * and the step's label
+ * @param state the state (changed)
+ * @param dt the step, s
+ * @returns true when the car has moved off
+ */
+function judgeMoveOff(step: { holdS: number; thenM: number; rollM: number; maxKmh: number;
+  label: string }, state: StepState, dt: number): boolean {
+  const car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
+  if (state.hillPhase === 2) {
+    if (kmh < step.maxKmh) state.holdT += dt;
+    const gone = Math.hypot(car.x - state.hillX, car.y - state.hillY);
+    if (state.holdT >= step.holdS || gone > EARLY_MOVE_M) state.hillPhase = 1;
+    return false;
+  }
+  const along = (car.x - state.hillX) * Math.cos(state.hillHead)
+    + (car.y - state.hillY) * Math.sin(state.hillHead);
+  state.rolledM = Math.max(state.rolledM, -along);
+  if (along < step.thenM) return false;
+  if (state.rolledM > step.rollM) {
+    state.advice.set(step.label + 'R', step.label + ': ROLLED BACK ' + state.rolledM.toFixed(1)
+      + ' M');
+  }
+  return true;
+}
+
+/**
+ * A hill start's step: stand still in the box on the slope, (?tcexaminer: hold there a moment,)
+ * then pull away; rolling back more than the step's rollM on the way is a minor fault.
  * @param step the hill step
  * @param state the state
  * @param dt the step, s
@@ -228,20 +288,14 @@ function judgeHill(step: MissionStep & { kind: 'hill' }, state: StepState, dt: n
     state.share = shareInBox(car, pitBoxOf(step.box), ALONG, ACROSS);
     state.still = kmh < step.maxKmh && state.share >= step.minShare ? state.still + dt : 0;
     if (state.still >= step.stillS) {
-      state.hillPhase = 1;
-      state.hillX = car.x;
-      state.hillY = car.y;
+      beginHold(state, step.box.heading);
+      if (step.holdS === undefined) state.hillPhase = 1;
     }
     return;
   }
-  const along = (car.x - state.hillX) * Math.cos(step.box.heading)
-    + (car.y - state.hillY) * Math.sin(step.box.heading);
-  state.rolledM = Math.max(state.rolledM, -along);
-  if (along < step.thenM) return;
-  if (state.rolledM > step.rollM) {
-    state.advice.set(step.label + 'R', step.label + ': ROLLED BACK ' + state.rolledM.toFixed(1)
-      + ' M');
-  }
+  const moved = judgeMoveOff({ holdS: step.holdS ?? 0, thenM: step.thenM, rollM: step.rollM,
+    maxKmh: step.maxKmh, label: step.label }, state, dt);
+  if (!moved) return;
   state.done.push('DONE');
   nextStep(state);
 }

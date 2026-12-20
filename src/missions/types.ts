@@ -30,7 +30,11 @@ export type MissionStep = MissionStepBase & (
   | { kind: 'park'; box: MissionBox; minShare: number; maxAngleDeg: number; stillS: number;
     maxKmh: number; tolM: number; fold?: boolean; backIn?: boolean; keepOut?: MissionBox[];
     crossShare?: number; adviseDeg?: number; adviseShare?: number; botchStillS?: number;
-    botchDeg?: number }
+    botchDeg?: number;
+    // ?tcexaminer: after the park is accepted the car HOLDS holdS s ("stay there a moment"), then
+    // moves off ("move off when you're ready"): thenM m on, rolling back more than rollM m is a
+    // minor fault; only then is the step done
+    holdS?: number; thenM?: number; rollM?: number }
   // reach: the car mostly in the box, under maxKmh (for stillS s, when given)
   | { kind: 'reach'; box: MissionBox; minShare: number; maxKmh: number; stillS?: number }
   // weave: a cone of a slalom, the line through x, y (the cone) square to heading: the car's
@@ -40,7 +44,9 @@ export type MissionStep = MissionStepBase & (
   // hill: stop with the car mostly in the box (a hill start's), still for stillS, then pull away
   // and drive on thenM m: rolling back more than rollM m while pulling away is a minor fault
   | { kind: 'hill'; box: MissionBox; minShare: number; stillS: number; maxKmh: number;
-    thenM: number; rollM: number }
+    thenM: number; rollM: number;
+    // ?tcexaminer: the car HOLDS this many s before it is asked to move off
+    holdS?: number }
   // gate: the car's middle crosses the line through x, y (square to heading) between its posts,
   // wid m apart, going the way heading points; the line is watched catchM m past each post.
   // soft: a checkpoint of a route (crossing it out of order, or wide of it, is no miss: the
@@ -84,6 +90,9 @@ export interface ExaminerLine {
   // seconds of driving that also count as the lead (default 5; 0: the metres only, so a line
   // does not show before an earlier junction of the same side is behind the car)
   leadS?: number;
+  // ?tcexaminer: shown only in this phase of a hill or park step (0 waiting for the stop, 2 the
+  // hold after it, 1 moving off), and, in phase 1, only until the car has moved movedM m
+  phase?: number; movedM?: number;
 }
 
 /**

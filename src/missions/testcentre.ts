@@ -253,7 +253,18 @@ const alongBay = (box: MissionBox, side: number): MissionBox =>
 // zebra, 3 and 4 the centre roundabout, 5 the hill, 6 and 7 the east roundabout, 8 Park
 // Street's corner, 9 the park, 10 and 11 the spine, 12 and 13 the centre roundabout again, 14 the
 // zebra, 15 the service road, 16 the office
+// s: the hold after a stop, then "move off when you're ready" (the owner 12-20: "stay still for a
+// moment and pull out again"; "about 2-3 s": 2.5 s is mine), m: how far the car is to move on from
+// the bay (the bay is 6.2 m long), and how far it may roll back (as the hill start's)
+const HOLD_S = 2.5, BAY_MOVE_ON_M = 8, MOVE_OFF_ROLL_M = 1;
+const STAY_SAY = 'STAY THERE A MOMENT.', MOVE_OFF_SAY = 'MOVE OFF WHEN YOU ARE READY.';
+// the lines of the hold and the move-off for the step that is the stop (shown in place of its own
+// line, in the box, from the stop until the car is 4 m on)
+const afterStop = (step: number): ExaminerLine[] => [
+  { say: STAY_SAY, fromStep: step, toStep: step + 1, phase: 2 },
+  { say: MOVE_OFF_SAY, fromStep: step, toStep: step + 1, phase: 1, movedM: 4 }];
 const EXAMINER_LINES: ExaminerLine[] = [
+  ...afterStop(5), ...afterStop(9),
   { say: 'WHEN IT IS SAFE, PULL AWAY AND KEEP LEFT. THE LIMIT HERE IS 30 MPH (48 KM/H).',
     fromStep: 0, toStep: 1, untilS: 6 },
   { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 0, toStep: 2, at: [-150, -4], leadM: 44,
@@ -261,12 +272,12 @@ const EXAMINER_LINES: ExaminerLine[] = [
   { say: 'AT THE ROUNDABOUT, TAKE THE SECOND EXIT.', fromStep: 2, toStep: 5, at: [-23, 0],
     leadM: 60 },
   { say: 'PULL UP ON THE LEFT, IN THE PAINTED BOX, WHEN IT IS SAFE.', fromStep: 5, toStep: 6,
-    at: [57.5, -2], leadM: 45 },
+    at: [57.5, -2], leadM: 45, phase: 0 },
   { say: 'AT THE ROUNDABOUT, TAKE THE THIRD EXIT.', fromStep: 6, toStep: 8, at: [186, 0],
     leadM: 55 },
   { say: 'TAKE THE NEXT RIGHT.', fromStep: 8, toStep: 9, at: [200, 62], leadM: 45 },
   { say: 'PARK IN THE MARKED BAY ON THE LEFT.', fromStep: 9, toStep: 10, at: [128.9, 66.4],
-    leadM: 45 },
+    leadM: 45, phase: 0 },
   { say: 'TAKE THE NEXT RIGHT.', fromStep: 10, toStep: 12, at: [0, 62], leadM: 45 },
   { say: 'AT THE ROUNDABOUT, TAKE THE FIRST EXIT.', fromStep: 12, toStep: 14, at: [0, 17],
     leadM: 40 },
@@ -316,7 +327,7 @@ const SIGNAL_SPOTS: SignalSpot[] = [
   turn('round3', 7, [203, 14], -1, 'LEAVING THE ROUNDABOUT (3RD EXIT)'),
   turn('park', 8, [201, 62], 1, 'TURNING RIGHT INTO PARK STREET'),
   turn('baystop', 9, [128.9, 66.4], -1, 'PULLING UP AT THE BAY'),
-  { id: 'baygo', step: 9, at: [128.9, 66.4], side: 1, how: 'step',
+  { id: 'baygo', step: 9, at: [128.9, 66.4], side: 1, how: 'hill',
     what: 'MOVING OFF FROM THE BAY' },
   turn('spine', 11, [0, 62], 1, 'TURNING RIGHT AT THE SPINE'),
   turn('round1', 13, [-17, 2], -1, 'LEAVING THE ROUNDABOUT (1ST EXIT)'),
@@ -337,13 +348,14 @@ const THE_TEST: Mission = {
     route(-150, GATE_ROAD_Y, SOUTH), route(-120, 0, EAST),
     route(-60, 0, EAST), route(-23, 0, EAST), route(23, 0, EAST),
     { kind: 'hill', label: 'HILL START', box: HILL_BOX, minShare: BAY_SHARE, stillS: 1,
-      maxKmh: 1, thenM: 12, rollM: 1 },
+      maxKmh: 1, thenM: 12, rollM: 1, ...(FIX.tcexaminer ? { holdS: HOLD_S } : {}) },
     route(180, 0, EAST), route(204, 30, SOUTH, 10), route(188, 62, WEST),
     { kind: 'park', label: 'PARALLEL PARK', box: PARALLEL_BAY, minShare: BAY_SHARE,
       maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true,
       backIn: true, keepOut: [alongBay(PARALLEL_BAY, -1), alongBay(PARALLEL_BAY, 1)],
       adviseDeg: ADVISE_DEG, adviseShare: ADVISE_SHARE, botchStillS: BOTCH_STILL_S,
-      botchDeg: BOTCH_DEG },
+      botchDeg: BOTCH_DEG,
+      ...(FIX.tcexaminer ? { holdS: HOLD_S, thenM: BAY_MOVE_ON_M, rollM: MOVE_OFF_ROLL_M } : {}) },
     route(60, 62, WEST), route(0, 45, NORTH),
     route(0, 23, NORTH), route(-23, 0, WEST), route(-60, 0, WEST), route(-150, -20, NORTH),
     { kind: 'reach', label: 'THE OFFICE', box: STOP_BOX, minShare: STOP_SHARE, maxKmh: 1,
