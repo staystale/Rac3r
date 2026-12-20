@@ -376,7 +376,37 @@ margin 1.2, 0.16   42 (16/20/2/4)                   160     161 / 2068          
 margin 1.6, gain 0 48 (21/15/7/5)                   195     194 / 1833          5       299
 margin 1.6, 0.08   47 (22/16/4/5)                   181     167 / 1634          5       320
 ```
-Every variant has MORE off-road car-seconds and resets than the base (+30-67 %), whatever the margin: the quicker corner speeds run wider. Incidents and contact fall with margin 1.2. Read as: faster laps, fewer hits and spins, more time off the edge; not a clean win.
+Difficulty 4 (24 races):
+```
+variant            incidents (off/spin/hit/reset)   passes  contact s / events  resets  off-road car-s
+base               48 (10/21/8/9)                   133     170 / 1844          9       154
+margin 1.2, 0.08   66 (20/28/10/8)                  217     174 / 1855          8       270   <- default
+margin 1.2, gain 0 66 (21/29/11/5)                  224     180 / 2038          5       304
+margin 1.6, gain 0 68 (24/28/9/7)                   227     194 / 2270          7       316
+```
+Every variant has MORE off-road car-seconds and resets than the base (+30-67 %), whatever the margin: the quicker corner speeds run wider. Incidents and contact fall with margin 1.2. Read as: faster laps; at d2 fewer hits and spins, at d4 more of everything; more time off the edge at both. NOT a win: it stays behind the switch.
+
+### The Sillystone pole car (tools/scratch/fd-polebrake.mjs, from the green, 3 seeds, PC; off -> on)
+```
+seed  first brake at (x,y)            speed km/h   peak decel g     held s     speed after km/h
+1     (-128,52) -> (-125,48)          103 -> 104   0.66 -> 0.88     1.6 -> 1.5   75 -> 82
+2     (-121,43) -> (-117,39)          108 -> 108   0.87 -> 1.13     1.3 -> 1.0   84 -> 94
+3     (-124,55) -> (-122,53)          102 -> 103   0.65 -> 0.72     3.1 -> 2.7   58 -> 64
+```
+With no brake gain: peak 0.76 / 1.11 / 0.71 g. Later by 2-5 m, shorter, harder, sheds less: the owner's "not that aggressively" is not met. Cause: the plan's fall is the corner-speed envelope (R 238 -> 48 m over 45 m) and the brake pedal is the steady pedal's feed of that fall plus a trim on any speed over it; a higher plan decel leaves the car less slack, so it brakes later and firmer. A lighter brake needs the corner to ask for less (a real fit-the-width radius) or the plan to start its fall earlier and shallower, neither of which the solver's time objective chooses.
+
+### Per-corner table totals, hatch-rwd d4, off -> on (fd-corners.mjs)
+```
+level        corners  width %    minR m   brake peak g   brake s a lap   lap s (table run)
+sillystone   13       60 -> 61   52 -> 54  0.77 -> 0.86   27.3 -> 26.5    111.7 -> 110.2
+thruston      7       43 -> 44   53 -> 58  0.67 -> 0.76   12.9 -> 10.0     63.9 -> 62.7
+brands        11      52 -> 53   47 -> 51  0.71 -> 0.79   21.3 -> 18.0     78.3 -> 75.8
+castle-cum     6      54 -> 56   39 -> 45  0.77 -> 0.86   12.6 -> 10.3     54.9 -> 54.6
+moanaco        5      56 -> 58   19 -> 21  0.80 -> 0.89   10.0 -> 9.9      80.4 -> 79.4
+shelsley       5      56 -> 65   52 -> 55  (line only: the table's lap is capped at 396 s)
+corsica       11      49 -> 60   19 -> 18  (line only)
+ouninpohja    20      49 -> 58   56 -> 59  (line only)
+```
 
 ### Part C measurement (no change): the AI at a patch's edges (Thruston, hatch-rwd d2, a 60 m patch laid on the line; tools/scratch/fd-patch.mjs, second lap, +-30 m of each edge, seed 3)
 ```
