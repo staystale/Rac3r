@@ -11,6 +11,7 @@ import { coolStep, COOL_LOOK } from './driverCool.ts';
 import {
   advance, placeAtStart, mistakeStep, laneStep, battleStep, racecraftStep,
 } from "./driverLane.ts";
+import { isGateBlind } from "./gateBlind.ts";
 import type { AiCar, CarsAcc, DriveCtx } from "./types.ts";
 import { clearHeldPlan } from "./startFan.ts";
 import { offTrackTime, carBeside, EDGE_NEAR_M } from "./edgeReturn.ts";
@@ -88,6 +89,16 @@ function plannedLat(planned: number, keepMax: number, lineOff: number, hand = 1)
  * @returns soft
  */
 const softBack = (actual: number, latT: number) => Math.abs(latT) < Math.abs(actual);
+
+/**
+ * Whether the line is run on purpose - the pit lane, gate by gate - and steered to at once, not
+ * eased back to.
+ * @param drv the driver
+ * @param path its path
+ * @returns true when firm
+ */
+const isFirm = (drv: Drv, path: AiPath) => path.latRoom != null
+  || isGateBlind(drv.level, path === drv.main);
 
 /**
  * The cap on the steering's error: the soft rejoin's (cross), or none while making a move - but
@@ -336,7 +347,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   state.offT = offTrackTime(state, path === main, reach, drv.line.hw,
     moving || (reach > drv.line.hw - EDGE_NEAR_M && carBeside(car, others)), dt);
   const cross = rejoinCross(drv.traits.skill, actual - latT, speed, state.offT);
-  const crossMax = crossCap(moving, actual, latT, cross, path.latRoom != null);
+  const crossMax = crossCap(moving, actual, latT, cross, isFirm(drv, path));
   const aim = rejoinAim(car, path, nearIdx, mistakes.latT, cross, lane.shape);
   const slide = steerSlideStep(drv, car, path, nearIdx, idx, speed, lineOff, latT, crossMax);
   state.steerHold = { path, nearIdx, latT, lineOff, crossMax };

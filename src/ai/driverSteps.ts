@@ -1,6 +1,7 @@
 // ai/driverSteps.ts: the circuit driver's steering, speed, handbrake and slide steps.
 // Closures over one driver's state, racing line, traits and random stream (circuit.ts).
 import { carSurfMu } from '../physics/axlegrip.ts';
+import { gateSpeedCap } from "./gateBlind.ts";
 import { debugValue } from "../core/debug.ts";
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip } from "./line.ts";
@@ -108,6 +109,8 @@ if (path === line && (shape || Math.max(Math.abs(target), aim ? Math.abs(aim.act
   const brakeDecel = (debugValue("AI_KB") as number || K_BRAKE) * pts[nearIdx].mu * carGrip(
       spec).brakeG * GRAVITY, far = Math.round(
       (speed * speed / (2 * brakeDecel) + 15) / path.sp);
+  // (?gateblind: the speed it crosses the gate ahead at, braked to by the same rule as a bend)
+  targetSpeed = gateSpeedCap(shape, targetSpeed, brakeDecel);
   for (let offset = 0; offset <= far; offset += 2) {
     const pos = idx(nearIdx + offset), bend = pts[pos];
     const own = shape ? shape.nudgeAt(pos) - shape.here : 0;   // its own line there

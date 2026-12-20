@@ -28,6 +28,8 @@ import { brakeReach } from "./planBrake.ts";
 import { airFlags } from "./airSpan.ts";
 import { LEVEL } from "../world/state.ts";
 import { flowBranch } from "./branchline.ts";
+import { openHalfWidth } from "./gateBlind.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Level, Lane } from "../world/types.ts";
 import type {
   AiCar, PlanFactors, Branches, CarStat, Corner, LinePoint, Path, PathPoint, RacingLine,
@@ -35,7 +37,7 @@ import type {
 } from "./types.ts";
 const LINE_MARGIN = 1.6;     // m kept from the road edge (car half width ~0.9 + room)
 // fraction of the measured cornering grip a PRO uses (calibrated: tools/aidrivecheck.mjs, 0.88)
-const K_CORNER = 0.88;
+export const K_CORNER = 0.88;
 // fraction of grip planned for braking (0.80 arrived 4 m/s hot into Sweaty Lamb's S on gravel,
 // MEASURED; the AI tune's 0.85 and 0.78, 11-21/22, raised the big crashes in packs on the tight and
 // loose tracks - tools/scratch/_aibase.mjs, 4 seeds: Moanaco, Croughed RX)
@@ -87,7 +89,6 @@ function lineMu(x: number, y: number): number {
 }
 // m: line radius under which a stretch counts as a corner (mistakes are drawn per corner)
 const CORNER_R = 70;
-
 // ---------------------------------------------------------------- paths
 // headings, radius over ~8 m, surface mu at every point
 export function finishPath<P extends PathPoint>(pts: P[], closed: boolean, total: number,
@@ -114,7 +115,6 @@ export function finishPath<P extends PathPoint>(pts: P[], closed: boolean, total
   for (const point of pts) point.mu = lineMu(point.x, point.y) * (point.edge ?? 1);
   return { pts, n: count, closed, total, sp: step, prof: {}, wetEpoch: groundEpoch() };
 }
-
 /** What racingLine reads about the level's road, made once and passed to its steps. */
 interface LineCtx {
   level: Level;
@@ -126,7 +126,6 @@ interface LineCtx {
   // m kept from the edge on loose ground (the band's), 0 for none
   looseMargin: number;
 }
-
 /** Grip across the road at every point, smoothed along the track, and the best of each row. */
 function gripMap(ctx: LineCtx) {
   const { sub, centre, count, reach } = ctx;
@@ -487,7 +486,8 @@ function buildLine(level: Level, looseMargin: number) {
   const path = finishPath(pts, true, sub.totalDist, centreStep(sub, count));
   const { cid, corners } = findCorners(pts, count);
   const line: RacingLine = Object.assign(path, {
-    hw: halfWidth, lat: map.lat, mu: map.grip, best: map.best, cid, corners,
+    hw: FIX.gateblind ? openHalfWidth(level, halfWidth) : halfWidth,
+    lat: map.lat, mu: map.grip, best: map.best, cid, corners,
   });
   return { line, branches: branches(level, line) };
 }

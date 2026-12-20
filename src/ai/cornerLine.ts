@@ -155,7 +155,7 @@ function carLean(car: AiCar): number {
  * @param corner the corner
  * @returns -1..1, about evenly
  */
-function dealt(seed: number, corner: number): number {
+export function dealt(seed: number, corner: number): number {
   const mixed = Math.sin(seed * 12.9898 + corner * 78.233) * 43758.5453;
   return (mixed - Math.floor(mixed)) * 2 - 1;
 }
