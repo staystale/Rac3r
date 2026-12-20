@@ -6,7 +6,7 @@
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage as openOnce } from '../lib/determinism.mjs';
 // (the PC is shared: a page that is slow to load is tried again)
-const openPage = async (...args) => { for (let tryN = 0; ; tryN++) { try { return await openOnce(...args); } catch (error) { if (tryN >= 3) throw error; await new Promise((done) => setTimeout(done, 10000)); } } };
+const openPage = async (...args) => { for (let tryN = 0; ; tryN++) { try { return await openOnce(...args); } catch (error) { if (tryN >= 8) throw error; await new Promise((done) => setTimeout(done, 10000)); } } };
 const LEVEL = process.env.LEVEL || 'sillystone', CARS = (process.env.CARS || 'hatch-rwd,f2-rwd,lambo-awd,track-rwd').split(',');
 const SEEDS = (process.env.SEEDS || '1,2,3').split(',').map(Number);
 const srv = await startServer();
