@@ -34,6 +34,7 @@ try {
     await page.evaluate(async (trail) => {
       const { racingLine } = await import('/src/ai/line.ts');
       window.__ground = (await import('/src/world/wear.ts')).groundAt;
+      window.__height = (await import('/src/world/terrain.ts')).heightAt;
       const game = window.__game, line = racingLine(game.level), finish = game.level.stage.finish;
       let last = line.n - 1;
       while (last > 0 && line.pts[last].dist > finish + 30) last--;
@@ -64,7 +65,8 @@ try {
           let step = p.dist - rec.lastDist;
           if (step < -state.total / 2) step += state.total; else if (step > state.total / 2) step -= state.total;
           const racing = rec.cum < state.finish - 60 && rec.cum > 150;
-          if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) { rec.backs++; (state.backAt ||= []).push({ ...stuckNote(car, speed0(car)), cum: Math.round(rec.cum), next: rec.next, from: [Math.round(rec.px), Math.round(rec.py)] }); }
+          if (state.frames % 30 === 0) { rec.ring ||= []; rec.ring.push([Math.round(time), Math.round(car.x), Math.round(car.y), +Math.hypot(car.vx, car.vy).toFixed(1), Math.round(car.heading * 57.3), +(car.delta || 0).toFixed(2), (window.__ground(car.x, car.y).surface || {}).id, +window.__height(car.x, car.y).toFixed(1)]); if (rec.ring.length > 40) rec.ring.shift(); }
+          if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) { rec.backs++; if ((state.backAt || []).length < 3) (state.rings ||= []).push(rec.ring.slice(-30)); (state.backAt ||= []).push({ ...stuckNote(car, speed0(car)), cum: Math.round(rec.cum), next: rec.next, from: [Math.round(rec.px), Math.round(rec.py)] }); }
           const px = rec.px ?? car.x, py = rec.py ?? car.y;
           rec.px = car.x; rec.py = car.y;
           if (rec.idx < 0) rec.cum = p.dist; else rec.cum += step; rec.lastDist = p.dist; rec.idx = best;
@@ -133,7 +135,7 @@ try {
         offRouteCarS: +recs.reduce((s, rec) => s + rec.off, 0).toFixed(1), putBacks: recs.reduce((s, rec) => s + rec.backs, 0), touches: state.touches,
         stuck: recs.reduce((s, rec) => s + rec.stuck, 0), circles: recs.reduce((s, rec) => s + rec.circles, 0), notDone: recs.filter((rec) => rec.cum < need).length, frames: state.frames };
       const tally = {}; for (const note of state.stuckAt || []) { const key = note.surf + "/" + (note.solidD < 6 ? note.solid : "-"); tally[key] = (tally[key] || 0) + 1; }
-      out.stuckTally = tally; out.backFirst = (state.backAt || []).slice(0, 12); out.circleFirst = (state.circleAt || []).slice(0, 12); out.stuckFirst = (state.stuckAt || []).slice(0, 14);
+      out.stuckTally = tally; out.rings = state.rings || []; out.backFirst = (state.backAt || []).slice(0, 12); out.circleFirst = (state.circleAt || []).slice(0, 12); out.stuckFirst = (state.stuckAt || []).slice(0, 14);
       if (state.trail) { const xs = [], ys = []; for (const rec of recs) for (let i = 0; i < rec.trail.length; i += 2) { xs.push(rec.trail[i]); ys.push(rec.trail[i + 1]); } const x0 = Math.min(...xs) - 60, y0 = Math.min(...ys) - 60, x1 = Math.max(...xs) + 60, y1 = Math.max(...ys) + 60, step = Math.max(8, Math.ceil(Math.max(x1 - x0, y1 - y0) / 220)); const code = { sand: "s", mud: "m", dirt: "d", gravel: "g", salt: "w", grass: "r", bush: "b" }; const rows = []; for (let y = y0; y < y1; y += step) { let row = ""; for (let x = x0; x < x1; x += step) row += code[(window.__ground(x, y).surface || {}).id] || "."; rows.push(row); } out.ground = { x0, y0, step, rows }; out.marks = (state.backAt || []).map((note) => note.from).concat((state.stuckAt || []).map((note) => [note.x, note.y])); out.bumps = (game0.level.bumps || []).filter((bump) => bump.x > x0 && bump.x < x1 && bump.y > y0 && bump.y < y1).map((bump) => [Math.round(bump.x), Math.round(bump.y), Math.round(bump.r || bump.R || 1), bump.kind === "dip" ? 1 : bump.kind === "hump" ? 2 : 3, bump.h || bump.d || 0]); out.solids = (game0.level.solids || []).filter((solid) => solid.x > x0 && solid.x < x1 && solid.y > y0 && solid.y < y1).map((solid) => [Math.round(solid.x), Math.round(solid.y), Math.round(solid.r || 1)]); }
       out.trails = state.trail ? recs.map((rec) => rec.trail) : null;
       out.gateXY = state.trail ? gates.map((gate) => [gate.x, gate.y, gate.heading, gate.half]) : null;
