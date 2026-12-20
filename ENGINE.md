@@ -135,17 +135,44 @@ inside spawnAI from a random seed), the testcentre's roaming traffic's first pla
 tiles the prefetch paints a frame at a time. THE BAR: shares are ms (`STAGE_MS_GUESS`, or what that
 stage took the last time that TRACK loaded, kept in localStorage 'rac3r.loadms'); a stage with a
 count (preroll: start clock; laid: rows and boxes; ground: tiles unpainted of the plan,
-`renderer.plannedLeft`; upload: tiles not on the GPU) moves the bar on every slice, easing over the
-time since the last mark, never back, never above 98.5 % until the work is done; a stage without
-one (build, field, picture) eases over its estimate. The first load of a long level on a device
-still sits while one task runs (field of the hill climb ~20 s at x4, Dakar's picture ~35-65 s);
-from the second load of that track the estimate is its own. MEASURED (PC, CPU x4, 844x390, 3
+`renderer.plannedLeft`; upload: tiles not on the GPU) says how far the work is; a stage without one
+(build, field, picture) is taken as on time. The first load of a long level on a device still
+sits in one task (field of the hill climb ~20 s at x4, Dakar's picture ~35-65 s); from the second
+load of that track the estimate is its own. THE BAR'S PACE (`game/loadbar.ts createBarPace`):
+the bar runs in straight lines (CSS transform transitions, `linear`, on the compositor), at the
+speed that spans the bar over the EXPECTED WHOLE TIME = the work's estimate or the tip's reading
+time (`lastTipReadMs`, the screen's hold), whichever is longer, stretched when the counted work
+is late (elapsed / counted, at most x4, believed after 400 ms of counted work). A new line starts
+(from where the bar is, set by `loadscreen.progress(.., from)`: the page's own read of a running
+transition was behind after a long task and the bar stepped back) only when a stage changes or the
+wanted speed differs by a fifth; a line is two slopes (the speed up to where the current stage
+should end +25 % +100 ms, then a crawl at a fifth of it), so a task longer than its estimate never
+leaves the bar still, and it is one timing curve (`linear(0, k t%, 1)`, plain `linear` where
+the browser has no linear()), so a line set before a long task keeps moving through it. The end:
+the rest is filled over what is left of the hold, at the pace of the whole load at most, or at up
+to 3 x it over at most 600 ms when the hold is gone (min FILL_LAST_MS 120): the load can run up to
+~0.5 s longer than before when the work ends early on a first load with no kept times (the
+guesses are long), never when the hold is longer. Before (ease-out restarted on every count, the
+estimate eased to 90 % of a share) the bar surged and slowed on each update, sat still through a
+long stage and leapt to the top. MEASURED, the FG load (PC, CPU x4, 844x390, 3
 pairs, medians; tools/scratch/fg-load.mjs, fg-sweep.mjs): biggest jump of the bar 0.36 -> 0.24 of
 the bar everywhere; second load (stage times kept) longest still time of the bar Sillystone 4.9 ->
 1.2 s, hill climb 40 -> 8.6 s. COST: the load is longer by what was moved (warm + firstframe +
 laid boxes, ~0.4-0.8 s on a light level, 1-3 s on Spa at x4); machine noise between pairs was
 2x, so load times are read per pair, not as one number. ?tipms=N: the screen stays up N ms at
-the least (tip reading); absent, MIN_SCREEN_MS only.
+the least (tip reading); absent, MIN_SCREEN_MS only. MEASURED, the bar's pace (worker FP; PC, CPU x4,
+844x390, a CDP screencast read for the fill's width, `tools/scratch/fp-bar.mjs`; one run per case,
+the PC shared with other jobs so work times differ 2x between runs; before -> after): longest
+stretch with no movement (ms) rally first load 4600 -> 117, rally second load 885 -> 189, RESTART
+773 -> 67, circuit first 2595 -> 136, circuit second 3943 -> 621, highway first 140 -> 49,
+second 331 -> 86; biggest one-frame move of the bar 0.19 -> 0.028, 0.03 -> 0.015, 0.047 ->
+0.025, 0.033 -> 0.035, 0.052 -> 0.008, 0.41 -> 0.04, 0.073 -> 0.018; step back of the bar
+(summed) 0 -> 0.01-0.012 (one small step at the end of the work, the model's start of the last line
+being a few ms ahead of the compositor's). Where the bar stood when the work ended (same
+case order): 0.965 -> 0.91, 0.985 -> 0.925, 0.985 -> 0.84, 0.96 -> 0.87, 0.985 -> 0.985, 0.985 ->
+0.253 (highway first load: the guessed times are 4x the work), 0.973 -> 0.407; the last fill
+runs at 3 x the pace at most. The bar's speed is not one number on a load whose estimates are off: it
+is steady only while the work goes to plan.
 
 THE WALKTHROUGH CARDS' LOOK (passed 12-14, the default; `guidestyle.ts`, called from `guide.ts`): every how-to-play and rules card is painted in the
 menu's look - the loading screen's pane (black edge, burnt-brown inner line, hard shadow), the title in

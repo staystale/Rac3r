@@ -19,14 +19,16 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &loadall=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): '
       + 'start a rally stage (Sweaty Lamb, Dakar 1), a circuit, a hill climb, the highway; '
       + 'also RESTART',
-    try: 'Watch the bar: it should move all the way with the work, never go back, never sit full '
-      + 'before the screen goes. Then the fly-in: the earlier cars\' tyre marks on a stage should '
+    try: 'Watch the bar: it should move at a steady speed (a straight, even run, not surges), all '
+      + 'the way, never go back, never jump at the end, never sit full for seconds before the '
+      + 'screen goes (it should end near the end of the tip\'s time). Then the fly-in: the '
+      + 'earlier cars\' tyre marks on a stage should '
       + 'already be on the ground from the first picture, nothing popping in; the first seconds '
       + 'of the race should not hitch. The screen now stays up long enough to read its tip '
       + '(240 ms a word, about 3 s).',
-    wrong: 'A bar that stalls for seconds, jumps, or goes back; marks appearing during the '
-      + 'fly-in; a hitch in the first seconds of the race; a loading screen that is clearly '
-      + 'longer than without &loadall=1.',
+    wrong: 'A bar that stalls for seconds, surges and slows, jumps (at the end too), or goes '
+      + 'back; marks appearing during the fly-in; a hitch in the first seconds of the race; a '
+      + 'loading screen that is clearly longer than without &loadall=1.',
   },
   {
     id: 'gateblind',

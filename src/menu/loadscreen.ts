@@ -52,7 +52,7 @@ ${PRESS_BLINK_CSS}
 /** The loading screen's controls. */
 export interface LoadScreen {
   show: (name: string) => void;
-  progress: (share: number, overMs: number) => void;
+  progress: (share: number, overMs: number, curve?: string, from?: number) => void;
   flash: () => void;
   hide: () => void;
 }
@@ -110,9 +110,19 @@ function controlScreen(root: HTMLElement): LoadScreen {
       void fill.offsetWidth;
     },
     // the bar eases to share (0..1) over overMs on the compositor, so it moves while a long
-    // piece of work holds the page
-    progress(share: number, overMs: number) {
-      fill.style.transition = `transform ${Math.max(0, Math.round(overMs))}ms ease-out`;
+    // piece of work holds the page (?loadall: straight lines, a timing curve of its own)
+    progress(share: number, overMs: number, curve = 'ease-out', from?: number) {
+      if (from !== undefined) {
+        // (the line's start set here, not read from a transition still running: after a long task
+        // the page's own value of it was behind the screen's, and the bar stepped back)
+        fill.style.transition = 'none';
+        fill.style.transform = `scaleX(${Math.max(0, Math.min(1, from))})`;
+        void fill.offsetWidth;
+      }
+      // (a piecewise linear() curve needs a newer browser: a plain straight line without it)
+      const usable = !curve.startsWith('linear(')
+        || CSS.supports('transition-timing-function', curve) ? curve : 'linear';
+      fill.style.transition = `transform ${Math.max(0, Math.round(overMs))}ms ${usable}`;
       fill.style.transform = `scaleX(${Math.max(0, Math.min(1, share))})`;
     },
     // the bar full and done: the press's blue and its two blinks (PRESS_BLINK_MS)
