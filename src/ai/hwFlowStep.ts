@@ -66,6 +66,8 @@ export function stepFlow(ctx: HwCtx, dt: number) {
   if (flow.state === 'done') return;
   flow.t += dt;
   noteRoadPositions(entries);
+  const you = entries.find((entry) => entry.player);
+  if (you) flow.runM = Math.max(0, sOf(you) - ctx.sRef);
   // (over the line, or the clock out - solo too)
   if (atFinish(ctx)) return;
   const myEntry = entries.find((entry) => entry.player),

@@ -12,6 +12,17 @@ import type { HudRects } from './layout.ts';
 import type { HudRect } from './widgets.ts';
 
 /**
+ * How far a highway run has got, m: past the green line when a race flow is running (the one
+ * start for every racer), else from the spawn.
+ * @param game the game
+ * @returns m
+ */
+function runDistance(game: HudGame): number {
+  const flow = game.flow;
+  return flow && flow.highway && flow.runM != null ? flow.runM : game.hwDist || 0;
+}
+
+/**
  * HIGHWAY TO HULL lap panel: how far you have got, and your best.
  * @param ctx
  * @param game the game
@@ -20,7 +31,7 @@ import type { HudRect } from './widgets.ts';
  */
 export function drawHudLapEndless(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudRect) {
   const top = finishLine(game) || { label: 'DISTANCE',
-    value: ((game.hwDist || 0) / 1000).toFixed(2) + ' KM' };
+    value: (runDistance(game) / 1000).toFixed(2) + ' KM' };
   drawHudLabel(ctx, top.label, lapRect.x + 8, lapRect.y + 13,
     { size: 11, weight: 700, col: COL.live });
   drawHudLabel(ctx, top.value, lapRect.x + lapRect.w - 8,
@@ -54,7 +65,7 @@ function soloFinishLine(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: H
   const flow = game.flow;
   if (!flow || !flow.highway || !flow.finish || (game.ai && game.ai.length)) return false;
   drawHudLabel(ctx, flow.finish.m ? 'TIME ' + fmtTime(flow.t)
-    : ((game.hwDist || 0) / 1000).toFixed(2) + ' KM', lapRect.x + 8, lapRect.y + 26,
+    : (runDistance(game) / 1000).toFixed(2) + ' KM', lapRect.x + 8, lapRect.y + 26,
   { size: 9, weight: 700, col: COL.live });
   return true;
 }
@@ -68,7 +79,7 @@ function soloFinishLine(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: H
 function finishLine(game: HudGame): { label: string; value: string } | null {
   const flow = game.flow, finish = flow && flow.highway ? flow.finish : null;
   if (!flow || !finish) return null;
-  if (finish.m) return { label: 'TO GO', value: (Math.max(0, finish.m - (game.hwDist || 0))
+  if (finish.m) return { label: 'TO GO', value: (Math.max(0, finish.m - runDistance(game))
     / 1000).toFixed(2) + ' KM' };
   const left = Math.max(0, Math.ceil((finish.t || 0) - flow.t));
   return { label: 'TIME LEFT', value: Math.floor(left / 60) + ':' + String(left % 60).padStart(2,

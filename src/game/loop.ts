@@ -146,6 +146,8 @@ export function stepWorld(inp: CarInput) {
   // the order and the countdowns
   if (LEVEL.endless && (game.ai.length || shared.settings.autopilot)) hwFrames(hwLevel(),
     [game.car, ...game.ai.map((entry) => entry.car), ...game.traffic.cars]);
+  // (a solo run with a finish: only yours - the flow reads it to find the line)
+  else if (LEVEL.endless && game.flow) hwFrames(hwLevel(), [game.car]);
   stepAI(PHYSICS_STEP_SECONDS);
   stepRaceFlow();
   stepMission(PHYSICS_STEP_SECONDS);

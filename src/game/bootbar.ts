@@ -12,6 +12,7 @@
 // the menu later - tools/scratch/_bootbar.mjs, TODO.md). The menu race behind it runs as it would
 // without it. Both stages' times are kept for the next load's pacing.
 import { takeBootScreen } from '../menu/loadscreen.ts';
+import { artReady } from '../menu/artcache.ts';
 import { CREEP_SHARE, flashThenHide } from './loading.ts';
 import { shared } from './state.ts';
 import { askForTap } from './tapstart.ts';
@@ -101,7 +102,9 @@ export function endBootBar(hasMenu: boolean): void {
     shared.tapGate = true;
     shared.tapWarmFrames = WARM_FRAMES;
   }
-  Promise.race([hasMenu ? menuReady() : Promise.resolve(), cap]).then(() => warmed(cap))
+  // (?picload: the hand-made pictures are read before the bar ends - menu/artcache.ts)
+  const menuAndArt = Promise.all([hasMenu ? menuReady() : Promise.resolve(), artReady()]);
+  Promise.race([menuAndArt, cap]).then(() => warmed(cap))
     .then(() => {
       if (hasMenu) keepTimes(codeMs, performance.now() - codeMs);
       // (with the gate the page itself asks for the tap: the menu's button in the bar's place,

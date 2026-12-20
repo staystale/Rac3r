@@ -66,6 +66,15 @@ export const HW_SLOT_STEP_M = GRID_STAG;
 export function hwPoleS(level: HighwayLevel) {
   return roadFrame(level, level.spawn.x, level.spawn.y, null)!.s - GRID_BACK;
 }
+/**
+ * The GREEN LINE's road distance: where the pole reaches the line HW_LINE_M up the road as the
+ * lights go green. The one start line and, a distance on, the one finish line for everyone.
+ * @param level the highway
+ * @returns road m
+ */
+export function hwGreenS(level: HighwayLevel) {
+  return hwPoleS(level) + HW_LINE_M;
+}
 export function hwGrid(level: HighwayLevel, slot: number, lengthBackM?: number) {
   const place = hwSlot(level, slot, lengthBackM);
   const pose = roadPose(level, hwPoleS(level) - place.backM, place.columnM);
@@ -120,10 +129,11 @@ export function hwPutBack(level: HighwayLevel, dist: number, cars: AiCar[]) {
 // menu.ts can show them; flow.highway marks the distance table.
 export function createHwFlow(
   { lv, cars, visible, count = HW_COUNT, catchT = HW_CATCH, finish = null, offRoad }: HwFlowArgs) {
-  const sRef = roadFrame(lv, lv.spawn.x, lv.spawn.y, null)!.s;   // ! : null before the road exists
+  // (the green line, the one start for every racer: a finish and the distances count from it)
+  const sRef = hwGreenS(lv);
   const entries = cars.map(({ car, player }) => ({ car, player: !!player }));
   const flow: HwFlow = { highway: true, state: 'racing', t: 0, laps: 0, entries: entries, flags: [],
-    results: null, cd: null, cdKind: null, cdHold: false, myPlace: null,
+    results: null, cd: null, cdKind: null, cdHold: false, myPlace: null, runM: 0,
     finish: finish ? { ...finish, ...(finish.m ? { s: sRef + finish.m } : {}) } : null };
   const ctx: HwCtx = { flow, entries, visible, count, catchT, sRef, gapPrev: null, gapRate: 0,
     offRoad };
