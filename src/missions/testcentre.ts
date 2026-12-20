@@ -18,6 +18,10 @@ const STOP_SHARE = 0.8;
 // the stop box: 6 m long (the school car is 3.6 m), 3.4 m wide (the car 1.6 m)
 const STOP_BOX: MissionBox = { x: START_X_M + RUN_M, y: FORECOURT_Y_M, heading: 0, len: 6,
   wid: 3.4 };
+// (?tcmissions2) mission 1 starts parked in the forecourt's first painted bay (world/levels/
+// tcareas.ts: five by two and a half metres, a car's length), nose north, and pulls out to the
+// box: 51 m east and 12 m north of it
+const BAY_START = { x: -176, y: -88, heading: -Math.PI / 2 };
 // the school car: the Kiya Pickanto, with its L plates (?tclicence)
 const SCHOOL_CAR = 'kiya-pickanto';
 // the ring's own start (world/levels/testcentre.ts SPAWN): the top straight, the left lane
@@ -205,31 +209,34 @@ const SLALOM: Mission = {
 };
 
 // ---- (?tcmissions2) mission 5, THE TEST: the examiner's route over the whole map, about 1.5 km.
-// Out of the forecourt (right) and down the service road, left at the T, along the cross road over
-// the ZEBRA, the centre ROUNDABOUT (2nd exit), the HILL START on the east leg, the ring's east
+// From the kerb of the service road (the first thing the player sees is the one road ahead and
+// the T at its end: nothing to mistake), left at the T, along the cross road over the ZEBRA,
+// the centre ROUNDABOUT (2nd exit), the HILL START on the east leg, the ring's east
 // ROUNDABOUT (3rd exit), south to Park Street (right), the PARALLEL PARK in the marked bay on its
 // south kerb, west to the spine (right), the centre roundabout again (1st exit), back over the
 // zebra, right up the service road and into the forecourt's stop box at the OFFICE.
 // Majors (a hit, RESET, a cone, 35 mph for over 1 s, off the road for over 2 s, a botched or
-// crossing park) fail at once; five minors fail it. The way is shown by blue direction boards at
-// every turn (missionProps) and the painted boxes of the hill and the bay.
+// crossing park) fail at once; five minors fail it. The only speed limit is the site's 30 mph, on
+// signs along the route (missionProps) and said by the examiner first. The way is shown by blue
+// direction boards at every turn (missionProps) and the painted boxes of the hill and the bay.
 const EAST = 0, SOUTH = Math.PI / 2, WEST = Math.PI, NORTH = -Math.PI / 2;
-// the five-minor limit; km/h: the zebra and roundabout entry limits (docs/specs test-centre.md 3.5)
-const MINORS_FAIL = 5, ZEBRA_KMH = 20, ROUNDABOUT_KMH = 30;
+// the five-minor limit (no speed is set at a zebra or a roundabout: the only limit of the test is
+// the site's 30 mph, which is signed and said by the examiner)
+const MINORS_FAIL = 5;
 // s: a wheel off the tarmac this long in a row is a major in the test (the lap's is 1 s)
 const TEST_ROAD_GRACE_S = 2;
 // s: a wheel off the tarmac this long in a row is a minor fault (clipping a corner for less is not)
 const TEST_ROAD_MINOR_S = 0.5;
 
 /** @returns a checkpoint of the route: its line across the road (wid m, 8 unless given) at x, y */
-const route = (x: number, y: number, heading: number, slowKmh?: number, slowText?: string,
-  wid = 8): MissionStep => ({ kind: 'gate', label: 'ROUTE', x, y, heading, wid, catchM: 0,
-  soft: true, ...(slowKmh === undefined ? {} : { slowKmh, slowText }) });
+const route = (x: number, y: number, heading: number, wid = 8): MissionStep =>
+  ({ kind: 'gate', label: 'ROUTE', x, y, heading, wid, catchM: 0, soft: true });
 
-// the first gate stands on the service road itself (a 6 m road: every way into it crosses it),
-// south of the forecourt's turning circle (centre -150, -87, radius 7): a gate across the circle
-// was missed by a car that went round it
-const GATE_ROAD_Y = -60;
+// the start: parked at the kerb of the service road (a 6 m road, driven south; its left kerb is the
+// east one), south of car park A's entrance, with the T and its painted arrows ahead; the first
+// gate stands across the road 16 m on, before the T's arrows
+const TEST_START = { x: -148.3, y: -34, heading: SOUTH };
+const GATE_ROAD_Y = -18;
 // the hill start's box: the east leg's eastbound (left) lane, where the 8 % is steepest
 const HILL_BOX: MissionBox = { x: 57.5, y: -2, heading: EAST, len: 8, wid: 3.4 };
 // the parallel bay: Park Street's south kerb (west-facing cars), the 5th bay of its middle run; a
@@ -242,16 +249,14 @@ const alongBay = (box: MissionBox, side: number): MissionBox =>
 // up to the 4th (not including), near its junction (m, or 5 s of driving when further; leadS 0:
 // the metres only), until the junction's own gate has been crossed. Each names the one junction
 // that is the next of its kind at the moment it shows ("the end of the road" is the T, not car
-// park A's entrance 40 m before it). Steps: 0 the forecourt and the service road, 1 the T, 2 the
+// park A's entrance, which the car starts beyond). Steps: 0 the service road, 1 the T, 2 the
 // zebra, 3 and 4 the centre roundabout, 5 the hill, 6 and 7 the east roundabout, 8 Park
 // Street's corner, 9 the park, 10 and 11 the spine, 12 and 13 the centre roundabout again, 14 the
 // zebra, 15 the service road, 16 the office
 const EXAMINER_LINES: ExaminerLine[] = [
-  { say: 'FOLLOW THE ROAD AHEAD AND KEEP LEFT, UNLESS I TELL YOU OTHERWISE.', fromStep: 0,
-    toStep: 1, untilS: 5 },
-  { say: 'TAKE THE FIRST ROAD ON THE RIGHT.', fromStep: 0, toStep: 1, at: [-150, -90],
-    leadM: 32, leadS: 0 },
-  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 44,
+  { say: 'WHEN IT IS SAFE, PULL AWAY AND KEEP LEFT. THE LIMIT HERE IS 30 MPH (48 KM/H).',
+    fromStep: 0, toStep: 1, untilS: 6 },
+  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 0, toStep: 2, at: [-150, -4], leadM: 44,
     leadS: 0 },
   { say: 'AT THE ROUNDABOUT, TAKE THE SECOND EXIT.', fromStep: 2, toStep: 5, at: [-23, 0],
     leadM: 60 },
@@ -275,8 +280,8 @@ const EXAMINER_LINES: ExaminerLine[] = [
 const circle = (centre: Point, radiusM: number, fromDeg: number, toDeg: number): Point[] =>
   arcPoints(centre, radiusM, fromDeg, toDeg, 20);
 const EXAMINER_LEGS: Point[][] = [
-  [[-185, -100], [-152, -98], [-150, -80], [-150, -60]],
-  [[-150, -60], [-150, -6], [-146, -2], [-120, 0]],
+  [[-148.3, -34], [-150, -18]],
+  [[-150, -18], [-150, -6], [-146, -2], [-120, 0]],
   [[-120, 0], [-60, 0]],
   [[-60, 0], [-23, 0]],
   [[-23, 0], [-17, 0], ...circle([0, 0], 17, 180, 360), [23, 0]],
@@ -304,7 +309,6 @@ const LOST_SAY = 'THAT IS NOT THE WAY I ASKED. WHEN IT IS SAFE, TURN ROUND AND G
 const turn = (spotId: string, step: number, place: [number, number], side: number,
   what: string): SignalSpot => ({ id: spotId, step, at: place, side, how: 'near', what });
 const SIGNAL_SPOTS: SignalSpot[] = [
-  turn('forecourt', 0, [-150, -98], 1, 'TURNING RIGHT OUT OF THE FORECOURT'),
   turn('tee', 1, [-150, -4], -1, 'TURNING LEFT AT THE T'),
   turn('round2', 4, [17, -3], -1, 'LEAVING THE ROUNDABOUT (2ND EXIT)'),
   turn('hillstop', 5, [57.5, -2], -1, 'PULLING UP AT THE HILL'),
@@ -328,23 +332,20 @@ const KEEP_LEFT = { minorS: 1, failS: 3, wrongWayS: 1.5 };
 const THE_TEST: Mission = {
   id: 'tc5', levelId: 'testcentre', title: 'THE TEST',
   blurb: 'The examiner\'s route: five minor faults fail it', car: SCHOOL_CAR,
-  start: { x: START_X_M, y: FORECOURT_Y_M, heading: EAST },
+  start: TEST_START,
   goal: { kind: 'steps', steps: [
     route(-150, GATE_ROAD_Y, SOUTH), route(-120, 0, EAST),
-    route(-60, 0, EAST, ZEBRA_KMH, 'THE ZEBRA TAKEN TOO FAST'),
-    route(-23, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(23, 0, EAST),
+    route(-60, 0, EAST), route(-23, 0, EAST), route(23, 0, EAST),
     { kind: 'hill', label: 'HILL START', box: HILL_BOX, minShare: BAY_SHARE, stillS: 1,
       maxKmh: 1, thenM: 12, rollM: 1 },
-    route(180, 0, EAST, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'),
-    route(204, 30, SOUTH, undefined, undefined, 10), route(188, 62, WEST),
+    route(180, 0, EAST), route(204, 30, SOUTH, 10), route(188, 62, WEST),
     { kind: 'park', label: 'PARALLEL PARK', box: PARALLEL_BAY, minShare: BAY_SHARE,
       maxAngleDeg: BAY_ANGLE_DEG, stillS: 1, maxKmh: 1, tolM: LINE_TOL_M, fold: true,
       backIn: true, keepOut: [alongBay(PARALLEL_BAY, -1), alongBay(PARALLEL_BAY, 1)],
       adviseDeg: ADVISE_DEG, adviseShare: ADVISE_SHARE, botchStillS: BOTCH_STILL_S,
       botchDeg: BOTCH_DEG },
     route(60, 62, WEST), route(0, 45, NORTH),
-    route(0, 23, NORTH, ROUNDABOUT_KMH, 'ROUNDABOUT ENTERED TOO FAST'), route(-23, 0, WEST),
-    route(-60, 0, WEST, ZEBRA_KMH, 'THE ZEBRA TAKEN TOO FAST'), route(-150, -20, NORTH),
+    route(0, 23, NORTH), route(-23, 0, WEST), route(-60, 0, WEST), route(-150, -20, NORTH),
     { kind: 'reach', label: 'THE OFFICE', box: STOP_BOX, minShare: STOP_SHARE, maxKmh: 1,
       stillS: 1 }] },
   rules: { contact: true, cones: true, reset: true, minors: MINORS_FAIL,
@@ -360,22 +361,38 @@ const THE_TEST: Mission = {
 // width m. Each stands within about 8 m of the lane (a phone held upright shows 10 m each side),
 // ahead of the turn it names
 const DIRECTION_SIGNS: [number, number, string, number][] = [
-  [-170, -109, 'FOLLOW THE BLUE SIGNS', 13], [-158, -92, 'TURN RIGHT', 7],
   [-141, -22, 'TURN LEFT', 7], [-41, -10, '2ND EXIT', 6], [166, -9.5, '3RD EXIT', 6],
   [209, 48, 'TURN RIGHT', 7], [-9, 62, 'TURN RIGHT', 7], [6.8, 38, '1ST EXIT', 5],
   [-157, 9, 'TURN RIGHT: OFFICE', 8],
 ];
 
-/** @returns the test's direction boards (only with ?tcmissions2, and not with ?tcexaminer) */
-export const missionProps = (): Prop[] => (FIX.tcmissions2 && !FIX.tcexaminer
-  ? DIRECTION_SIGNS.map(
-  ([x, y, label, signW]): Prop => ({ kind: 'board', x, y, label, signW, blue: true })) : []);
+// the site's 30 mph signs along the test's route (the limit the examiner names first): x, y, each
+// 3 m or more off the road's edge and in the driver's sight from the road: on the service road at
+// the start, on the cross road after the T, on Park Street and the spine, and on the service road
+// on the way back
+const LIMIT_SIGNS: [number, number][] = [[-154.5, -39], [-122, -8], [176, 72], [-7.5, 50],
+  [-156.5, -60]];
+
+/**
+ * The test's boards (only with ?tcmissions2): the 30 mph signs, and the blue direction boards
+ * (not with ?tcexaminer: he says them).
+ * @returns the props
+ */
+export const missionProps = (): Prop[] => {
+  if (!FIX.tcmissions2) return [];
+  const limits = LIMIT_SIGNS.map(([x, y]): Prop =>
+    ({ kind: 'board', x, y, label: '30', signW: 2 }));
+  if (FIX.tcexaminer) return limits;
+  return [...limits, ...DIRECTION_SIGNS.map(
+    ([x, y, label, signW]): Prop => ({ kind: 'board', x, y, label, signW, blue: true }))];
+};
 
 const MISSIONS_1234: Mission[] = [
   {
     id: 'tc1', levelId: 'testcentre', title: 'PULL AWAY AND STOP',
-    blurb: 'Pull away, drive 60 m, stop in the box', car: SCHOOL_CAR,
-    start: { x: START_X_M, y: FORECOURT_Y_M, heading: 0 },
+    blurb: FIX.tcmissions2 ? 'Pull out of the bay, drive on, stop in the box'
+      : 'Pull away, drive 60 m, stop in the box', car: SCHOOL_CAR,
+    start: FIX.tcmissions2 ? BAY_START : { x: START_X_M, y: FORECOURT_Y_M, heading: 0 },
     goal: { kind: 'stop', box: STOP_BOX, minShare: STOP_SHARE, stillS: 1, maxKmh: 1 },
     rules: { contact: true, cones: true, reset: true },
     hints: [{ rules: 'tc1brake', toGoalM: 24 }],

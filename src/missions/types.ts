@@ -44,9 +44,9 @@ export type MissionStep = MissionStepBase & (
   // gate: the car's middle crosses the line through x, y (square to heading) between its posts,
   // wid m apart, going the way heading points; the line is watched catchM m past each post.
   // soft: a checkpoint of a route (crossing it out of order, or wide of it, is no miss: the
-  // route simply waits); slowKmh: crossing it faster than that is a minor fault, worded slowText
+  // route simply waits)
   | { kind: 'gate'; x: number; y: number; heading: number; wid: number; catchM: number;
-    soft?: boolean; slowKmh?: number; slowText?: string });
+    soft?: boolean });
 
 /** What fails a mission: every field is optional, an absent one is not checked. */
 export interface MissionRules {
