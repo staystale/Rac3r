@@ -45,7 +45,14 @@ for (const [tag, query] of TAGS) {
       // (LEGS="900,900": frames of the demo driver before each shot; the owner's salt-lake spot is ~3 min in)
       const legs = (process.env.LEGS || '900,900').split(',').map(Number);
       for (let leg = 1; leg <= legs.length; leg++) {
-        await page.evaluate((count) => window.__rt.step(count), legs[leg - 1]);
+        // (nothing drawn while the frames are stepped - the layers skipped - then one real frame for the shot)
+        await page.evaluate(async (count) => {
+          const { shared } = await import('/src/game/state.ts');
+          const layers = ['world', 'ground', 'car', 'props', 'fx', 'hud', 'barriers'];
+          for (const layer of layers) shared.settings.skipLayers.add(layer);
+          window.__rt.step(count);
+          for (const layer of layers) shared.settings.skipLayers.delete(layer);
+        }, legs[leg - 1]);
         await page.evaluate(() => window.__rt.step(3));
         await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 900000 });
       }
