@@ -256,7 +256,7 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   // ?loadall: the bar's pace, over the work's estimate or the tip's reading time, if longer
   const spanMs = Math.max(total, MIN_SCREEN_MS, lastTipReadMs());
   const pace = FIX.loadall ? createBarPace(spanMs, total, FILL_LAST_MS,
-    (target, overMs) => screen!.progress(target, overMs, true)) : null;
+    (target, overMs, curve) => screen!.progress(target, overMs, curve)) : null;
   let index = 0, done = 0, stageStart = 0;
   const current = () => generation === state.generation;
   const step = () => {
@@ -299,7 +299,8 @@ export function runLoading(name: string, stages: LoadStage[]): void {
         // (the tools read each stage's start)
         performance.mark('load:' + stage.key);
       }
-      pace!.update(performance.now(), workShare(stage, performance.now()));
+      pace!.update(performance.now(), workShare(stage, performance.now()),
+        (done + shares[index]) / total);
     } else if (!stageStart) {
       stageStart = performance.now();
       screen!.progress((done + stage.weight * CREEP_SHARE) / total,

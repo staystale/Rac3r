@@ -54,15 +54,16 @@ async function readBars(frames, geo) {
         const rowY = Math.round(spec.y * scale), x0 = Math.round(spec.x * scale);
         const width = Math.round(spec.w * scale);
         const row = g2.getImageData(x0, rowY, width, 1).data;
-        let run = 0;
+        let run = 0, blueRun = 0;
         for (let px = 0; px < width; px++) {
           const red = row[px * 4], green = row[px * 4 + 1], blue = row[px * 4 + 2];
           const orange = red > 190 && green > 70 && green < 170 && blue < 100;
           const cyan = blue > 190 && green > 150 && red < 130;
+          if (cyan) blueRun = px + 1;
           if (orange || cyan) run = px + 1;
           else if (px > run + 3) break;
         }
-        result.push(run / width);
+        result.push([run / width, blueRun > width * 0.5 ? 1 : 0]);
       }
       return result;
     }, [batch, geo]));
@@ -219,21 +220,34 @@ for (const spec of CASES) {
   const epoch = await page.evaluate(() => performance.timeOrigin);
   const bars = await readBars(frames, geo);
   const began0 = log.began;
-  const series = frames.map((frame, i) => [frame.ts - epoch - began0, bars[i]]);
+  const flashWrite = log.writes.find((write) => /done/.test(write[3]));
+  const flashT = flashWrite ? flashWrite[0] - began0 : null;
+  const rawT = frames.map((frame) => frame.ts - epoch - began0);
+  const blueIdx = bars.findIndex((bar) => bar[1] === 1);
+  // (the frames reach this script a little after the page painted them: the first blue frame
+  // against the page's own flash write gives that delay)
+  const lag = flashT != null && blueIdx >= 0 ? Math.max(0, Math.min(800, rawT[blueIdx] - flashT)) : 0;
+  const series = frames.map((frame, i) => [rawT[i] - lag, bars[i][0]]);
   // the page's last write to scaleX(1) is the end of the work (the fill's final target)
   const toRel = (time) => time - began0;
   const endWrite = [...log.writes].reverse().find((write) => /scaleX\(1\)/.test(write[1]) && !/none/.test(write[2]));
   const endAt = endWrite ? toRel(endWrite[0]) : null;
   const hideAt = log.hideAt == null ? null : toRel(log.hideAt);
-  const shown = series.filter(([at]) => at >= -50 && at <= (hideAt ?? 1e9) + 250);
+  const showWrite = [...log.writes].reverse().find((write) => /scaleX\(0\)/.test(write[1]) && /none/.test(write[2]));
+  const showAt = showWrite ? showWrite[0] - began0 : 0;
+  let shown = series.filter(([at]) => at >= showAt);
+  // (the fade after the flash empties the picture: cut there)
+  const fadeCut = shown.findIndex(([, val], i) => i > 0 && val < 0.5 && shown[i - 1][1] > 0.9);
+  if (fadeCut > 0) shown = shown.slice(0, fadeCut);
   const stats = analyse(shown, endAt);
   const tag = `${TAG}-${level}-${mode}-${which}`;
-  const summary = { case: spec, cpu: RATE, query: QUERY, endOfWorkMs: endAt == null ? null : Math.round(endAt),
+  const summary = { lagMs: Math.round(lag), case: spec, cpu: RATE, query: QUERY, endOfWorkMs: endAt == null ? null : Math.round(endAt),
     screenUpMs: hideAt == null ? null : Math.round(hideAt), frames: frames.length,
     endJump: null, ...stats,
     fullToHideMs: stats.fullAtMs == null || hideAt == null ? null : Math.round(hideAt - stats.fullAtMs),
     writes: log.writes.length };
-  summary.endJump = endAt == null ? null : +(1 - (series.filter(([at]) => at <= endAt + 5).at(-1)?.[1] ?? 0)).toFixed(3);
+  summary.endJump = endAt == null ? null : +(1 - (shown.filter(([at]) => at <= endAt + 5).at(-1)?.[1] ?? 0)).toFixed(3);
+  summary.endFillMs = endAt == null || stats.fullAtMs == null ? null : Math.round(stats.fullAtMs - endAt);
   console.log('RESULT ' + JSON.stringify(summary));
   writeFileSync(`${OUT}/${tag}.json`, JSON.stringify({ summary, series, writes: log.writes.map((w) => [toRel(w[0]), w[1], w[2]]),
     longTasks: log.longTasks.map(([at, dur]) => [toRel(at), dur]), stages: log.marks.map(([n, t]) => [toRel(t), n]) }));
