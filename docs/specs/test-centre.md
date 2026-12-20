@@ -791,3 +791,66 @@ THE ROUTE, SIGNALS AND REMINDERS (?tcexaminer; missions/signals.ts, examinerwatc
   hand, no indicator is on, and he has already said where the turn is (moving off: when the car stands ready); "WATCH YOUR SPEED."
   once per spell over the limit (when the minor is counted). 4 s each, gone when a signal goes on. DIRECTIONS KEEP PRIORITY: a line
   is due for 2 s after it first shows and nothing takes the box then; after that a reminder may, and the line returns after it.
+
+### Build log: round 4 (worker FQ, branch worker/tcround4): the pull-away, the ring, the west knot, UK paint, mission 4's cues
+
+New switch ?tclayout4 (with ?tcmap, best with ?tcmissions2&tcexaminer); the pull-away and the cues sit behind ?tcexaminer, the restart
+cards behind ?tcmissions2. With every switch off nothing changes (worldhash 2f814c13..., simhash TOTAL 0bac57ad... unchanged).
+
+**1. Pull away after every stop (?tcexaminer).** After the hill start's stop and after the parallel park (mission 5), the car HOLDS
+still, the examiner says "STAY THERE A MOMENT." (2.5 s, my number, the owner said 2-3 s), then "MOVE OFF WHEN YOU ARE READY." until the
+car is 4 m on. The step is done once the car is 12 m (hill) / 8 m (bay, my number) on from where it stood; rolling back more than 1 m
+is a minor (the hill's own limit, now also the bay's: "PARALLEL PARK: ROLLED BACK n M"). Moving off before he asks is no fault. The
+moving-off signal is judged as before (`baygo` is now a `hill`-kind spot: judged when the car has moved 2 m). Code: `missions/steps.ts`
+(`beginHold`, `judgeMoveOff`; hillPhase 2 = holding, 1 = moving off), `ExaminerLine.phase / movedM` (missions/examiner.ts),
+`Mission step` fields `holdS`, `thenM`, `rollM`. No new banner. Measured in the game (tools/scratch/_tc4mission.mjs): hill box still 1.3 s ->
+"STAY THERE A MOMENT."; 2.8 s -> "MOVE OFF WHEN YOU ARE READY."; moved 16 m -> step done.
+
+**2. The ring's roundabouts (?tclayout4).** `tcroads.ts detourAround`: the ring now runs straight at each of its four roundabouts along
+the line through the island's middle (radial), turns left onto the roundabout's own circle through a short flare (starts 9 m short of the
+circle, meets it 22 degrees round, my numbers) and leaves the same way; the arc is the loop lane's own circle. MEASURED
+(tools/scratch/_tc4ring.mjs): how far the ring's centre line strays outside "the straight arm plus the roundabout's road": 2.94 m before ->
+0.00 m after at every roundabout; tightest bend of the centre line near each: 14.0 m radius before -> 6.4 m after (the corner onto the
+roundabout; the 8 m road is wide enough for it). The ring's entries also get a give-way triangle (with ?tcexaminer).
+
+**3. Layout (?tclayout4).** (a) No mini roundabout: the feeder, the west road, Oak Close and Elm Road meet in one crossroads at (-255, 0)
+(Oak/Elm the main road; the feeder and the west road give way: double dashed line + triangle). (b) The four turning heads in open tarmac
+(forecourt north road end, service road north end, skid pan road, Park Street's side street) and the three others are gone; the stub's
+T-head and Oak Close's cul-de-sac already were T-bars (20 m and 14 m) and stay as the hammerheads, and the west road end gets a 18 m bar.
+(c)(d) the dual carriageway and Oak Close are as they were.
+LEARNER TRAFFIC CANNOT REVERSE OUT OF A HAMMERHEAD: `ai/roadGraph.ts cutSpurs` drops dead-end spurs from the learners' graph and there is
+no turning manoeuvre in the roaming code (only the 2.5 s back-off of two cars face to face, `roamBusy.ts`). Nothing was built to fake it.
+MEASURED (tools/scratch/_tc4roam.mjs, 2 seeds x 600 s of site time, node passes = a car's visits to a node of that road; before -> after):
+forecourt north road 26 -> 0; service road (the mission-5 start road) 221 -> 7; skid pan road 22 -> 0; Park Street's side street 20 -> 0;
+west road 18 -> 0 (+ its bar 0); Oak Close's cul-de-sac 11 + 3 -> 0 + 0; the stub 35 -> 36 and its T-bar 15 -> 15 (a rump of them stays in
+the graph, learners go in and come out: 10 visits in 1200 s, the longest 15 s inside, no car stood still there longer than 2 s: no stuck
+learner); the west feeder 63 -> 113, Oak Close 147 -> 99, Elm Road 200 -> 208, the ring 1995 -> 1902, the centre arms and Park Street
+the same within the run-to-run spread. The keep-left judge reads the same graph, so with ?tclayout4 `roadside.ts` reads a graph WITH the
+spurs (`roadGraphOf(level, true)`), so the service road and the hammerheads are still judged. Worst a car stood still on any road: 12-15 s
+before, 18 s after (Park Street).
+
+**4. UK markings (?tclayout4).** The Y arrow was `tcukpaint.ts laneArrow(.., [-1, 1])` drawn by `approachPaint` 13 m before every side-road
+junction (the UK has no arrow at a plain side road): gone. The two grey squares in the owner's shot are NOT paint: they are the car's
+EXHAUST puffs (render/enginesmoke.ts, drawn as grey pixel squares at the tail; marks layer 0 stamps; nothing in the level there): left
+alone, the foreman asks the owner. Also: the zebra's two solid STOP lines became single broken give-way lines (the UK's zebra approach);
+the mini roundabout's white disc is gone with the roundabout; STOP lines remain only at the six junctions that have a STOP board.
+The remaining non-UK lines are the mission boxes (a rectangle with crossed diagonals: the goals) and the ring's lap line (a solid line
+across the carriageway: the lap's start/finish): kept, they are the game's own goals; ask the owner. There is no painted STOP word
+(the paint has no text); noted, not drawn.
+
+**5. Mission 4 (parking): the cues (?tcexaminer) and the start cards on every restart (?tcmissions2).** FOUND (tools/scratch/_tc4park.mjs,
+the game's own judge, the car set in the forward bay and left): a park counts only when the car is under 8 degrees off the bay, 90 % inside
+the lines (0.15 m slack), under 1 km/h for 1 s (and, for the reverse bay, having reversed in). Measured: square, 0-0.6 m off centre, up
+to 5 degrees: counted; 9 or 12 degrees at any offset: not; 0.9 m off centre: share 0.80-0.82, not. A car released at 0.5 km/h stops and
+counts; released at 1.5 km/h it was still at 0.93 km/h after 2.2 s and had not counted; at 3 km/h it was at 2.4 km/h after 2.2 s: the car
+does not creep but it coasts for many seconds when the brake is not held, and the step waits for it. Handbrake on or off: no difference
+at rest. WHAT WENT WRONG for the owner: a park that counted changed nothing on the screen (no cue), and one that did not count said
+nothing about why. Now the examiner says "WELL PARKED." for 4 s when a park counts, then the next instruction; while the car is nearly in
+a bay (30 % of it in) the box names the first thing missing: "THIS BAY IS TO BE REVERSED INTO...", "STRAIGHTEN UP: THE CAR MUST SIT
+STRAIGHT IN THE BAY.", "MOVE INTO THE BAY, INSIDE THE LINES.", "COME TO A STOP. THE CAR MUST BE STILL.", "STAY STILL FOR A MOMENT."; and
+a line at each place of the route to car park B (leave A, left at the service road, left at the T, follow the road, 3rd exit, follow the
+spine, right into B, back into the marked bay, then forward to the box). The cards for steps 1-3 say where each bay is. Tolerances are
+UNCHANGED; suggestions (mine, the owner decides): the stillness limit 1 km/h -> 2 km/h, the angle 8 -> 10 degrees. A restart (pause menu
+RESTART, the end sheet's retry) puts the mission's start cards up again (`engine.ts startMission`: `shared.rulesPending = mission.id` when a
+run already existed; not with ?rules=0 or automation unless ?rules=1), for every mission; measured: restart -> guide.active, deck tc6.
+Tools: _tc4near, _tc4shots, _tc4svg, _tc4sheet (pictures), _tc4ring, _tc4graph, _tc4roam, _tc4park, _tc4mission.
