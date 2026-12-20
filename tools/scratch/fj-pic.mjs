@@ -35,6 +35,8 @@ for (const [x, y, heading, half] of data.gateXY) {
   if (Math.min(a[0], b[0]) < -5 || Math.max(a[0], b[0]) > W + 5) continue;
   line(a, b, [224, 112, 28]);
 }
+for (const [bx, by, br, bk, bh] of data.bumps || []) { const [cx, cy] = mapPt([bx, by]); const col = bk === 1 ? [40, 40, 200] : bk === 2 ? [200, 40, 40] : [200, 0, 200]; if (bh < 0.6) continue; for (let a = 0; a < 40; a++) put(cx + Math.cos(a / 40 * 6.283) * br * scale, cy + Math.sin(a / 40 * 6.283) * br * scale, col); }
+for (const [mx, my] of data.marks || []) { const [cx, cy] = mapPt([mx, my]); for (let d = -3; d <= 3; d++) { put(cx + d, cy + d, [0, 0, 0]); put(cx + d, cy - d, [0, 0, 0]); } }
 const palette = [[200, 30, 30], [30, 90, 200], [20, 140, 60], [150, 40, 170], [0, 150, 160], [200, 120, 0], [90, 90, 90], [220, 40, 120], [60, 60, 200], [120, 160, 0], [0, 0, 0], [160, 80, 40], [0, 110, 110], [200, 60, 200], [100, 100, 255]];
 data.trails.forEach((trail, car) => { for (let i = 2; i < trail.length; i += 2) line(mapPt([trail[i - 2], trail[i - 1]]), mapPt([trail[i], trail[i + 1]]), palette[car % palette.length]); });
 const raw = Buffer.alloc((W * 3 + 1) * H);
