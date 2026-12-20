@@ -114,6 +114,13 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?loosesurf=1 (owner 12-19, OBJECTS ON SURFACES): loose objects read the ground the cars read
+  // (cones/coneGround.ts): the flat slide's friction scales by the surface under them (ice slides
+  // far, wet ground a little farther, sand, gravel, grass, snow and mud stop sooner, a puddle
+  // drags) and by the slope (a moving object gains or loses speed by gravity along it; one that
+  // comes to rest on a slope steeper than its ground's friction keeps sliding); off, the one
+  // friction on every ground and none on a slope
+  loosesurf: atLoad('loosesurf'),
   // ?hudcolours=1 (owner 12-18/19, option A LIGHTNING LEADS): the in-race HUD in the menu's
   // scheme - lightning blue for live and good, orange labels, white values, grey for the rest,
   // the menu's near-black pixel-bevelled panels (hud/hudpalette.ts); colours only, no layout; off,

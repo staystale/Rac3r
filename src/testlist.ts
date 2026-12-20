@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'loosesurf',
+    added: '2026-12-20',
+    name: 'Loose objects feel the ground: ice slides far, sand stops, puddles drag, hills pull',
+    where: 'Test link + &loosesurf=1: the Lab ice and sand, a wet race, a snow stage, a hill climb',
+    try: 'Hit cones, tyres and bales and watch how far they slide: on tarmac as before, much '
+      + 'farther on ice, short on sand, grass, gravel and snow, a little short in a puddle, a '
+      + 'little farther on wet tarmac. On a hill a knocked cone keeps going downhill and '
+      + 'slows going up; cones standing on a hill stay put.',
+    wrong: 'Cones sliding on their own, anything that moves without being hit, a cone that '
+      + 'never stops on ice or hangs on a steep hill, tarmac that feels different, the frame '
+      + 'rate down in a cone lane, anything different with the switch off.',
+  },
+  {
     id: 'hudcolours',
     added: '2026-12-20',
     name: 'HUD in the game\'s colours: lightning blue, orange labels, white values',
