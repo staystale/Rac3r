@@ -5,8 +5,8 @@ import { SPRITE_GUARD } from '../render/spriteguard.ts';
 import { isFpsShown } from './fpstoggle.ts';
 import { loadLine, type CargoLoad } from '../physics/cargoloose.ts';
 import { engineDeathText } from '../physics/enginedeath.ts';
-import { COL } from '../world/colours.ts';
-import { MARGIN, drawHudPanel, drawHudLabel } from './widgets.ts';
+import { HUDCOL } from './hudpalette.ts';
+import { MARGIN, drawHudPanel, drawHudLabel, drawHudRound } from './widgets.ts';
 import type { HudState, HudCar, HudGame } from './hudtypes.ts';
 import type { HudRects } from './layout.ts';
 import { HEAT_ROW_H } from './layout.ts';
@@ -26,21 +26,14 @@ export function drawHudPedals(ctx: CanvasRenderingContext2D, game: HudGame, widt
   if (game.input.isTouch()) {
     for (const pedal of game.input.pedalHits(width, height)) {
       const pressed = !!game.input.pedals[pedal.name];
-      ctx.beginPath();
-      ctx.arc(pedal.x, pedal.y, pedal.r, 0, Math.PI * 2);
-      ctx.fillStyle = pressed
-        ? (pedal.name === 'throttle' ? 'rgba(76,194,160,0.92)' : pedal.name === 'brake'
-          ? 'rgba(216,69,60,0.92)' : 'rgba(232,161,58,0.92)')
-        : 'rgba(27,29,34,0.80)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.20)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      drawHudRound(ctx, pedal, pedal.r, pressed
+        ? (pedal.name === 'throttle' ? HUDCOL.pedalGas : pedal.name === 'brake' ? HUDCOL.pedalBrake
+          : HUDCOL.pedalHand) : HUDCOL.pedalFill);
       const txt = pedal.name === 'throttle' ? 'GAS' : pedal.name === 'brake' ? 'BRAKE'
         : pedal.name === 'reverse' ? 'R' : 'HAND';
       drawHudLabel(ctx, txt, pedal.x, pedal.y,
-        { size: pedal.name === 'reverse' ? 13 : 10.5, align: 'center', col: pressed ? '#0d1a16'
-        : COL.hudText });
+        { size: pedal.name === 'reverse' ? 13 : 10.5, align: 'center', col: pressed ? HUDCOL.onLive
+        : HUDCOL.text });
     }
     // ---- bottom-left: the thumb stick, drawn where the thumb actually landed
     const stick = game.input.stick;
@@ -129,10 +122,10 @@ export function drawHudDevReadout(ctx: CanvasRenderingContext2D, state: HudState
     if (loadText) lines.push(loadText);
     const readoutH = lines.length * 11 + 12;
     const readoutRect = { x: MARGIN, y: height - MARGIN - readoutH - 22, w: 232, h: readoutH };
-    drawHudPanel(ctx, readoutRect, { fill: 'rgba(10,11,14,0.82)' });
+    drawHudPanel(ctx, readoutRect, { fill: HUDCOL.devFill });
     lines.forEach((textLine, i) =>
       drawHudLabel(ctx, textLine, readoutRect.x + 8, readoutRect.y + 12 + i * 11,
-        { size: 8.5, weight: 500, col: '#b9f0dd' }));
+        { size: 8.5, weight: 500, col: HUDCOL.devText }));
   }
 }
 
@@ -148,8 +141,9 @@ export function drawHudFps(ctx: CanvasRenderingContext2D, game: HudGame, rects: 
   // (a landscape column too short drops FPS - its rect has no height: hud/hudfit.ts)
   if (isFpsShown(game.testMode) && game.fps && rects.fps.h) {
     const fpsRect = rects.fps, fpsLow = game.fpsLow || game.fps,
-      col = (value: number) => (value < 30 ? '#ff6a5c' : value < 50 ? '#e8a13a' : COL.live);
-    drawHudPanel(ctx, fpsRect, { fill: 'rgba(14,15,18,0.82)' });
+      col = (value: number) => (value < 30 ? HUDCOL.fpsLow : value < 50 ? HUDCOL.fpsMid
+        : HUDCOL.fpsOk);
+    drawHudPanel(ctx, fpsRect, { fill: HUDCOL.stripFill });
     drawHudLabel(ctx, Math.round(game.fps) + ' FPS', fpsRect.x + 8, fpsRect.y + fpsRect.h / 2,
       { size: 10, weight: 800, col: col(game.fps) });
     drawHudLabel(ctx, 'LOW ' + Math.round(fpsLow), fpsRect.x + fpsRect.w - 8,

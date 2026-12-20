@@ -4,6 +4,7 @@
 // light bar does - the siren's twin (the siren's sound: audiosiren.ts). And the BUSTED
 // card, as the speed camera's (hud/overlays.ts drawHudCamera), with its fine.
 import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import { bluesSide } from '../render/lightbar.ts';
 import { BTN_H, MARGIN, drawHudLabel, drawHudPanel } from './widgets.ts';
 import type { HudGame } from './hudtypes.ts';
@@ -47,14 +48,14 @@ export function drawHudHeat(ctx: CanvasRenderingContext2D, game: HudGame, rect: 
     // (the lit half: left or right of the stars, in turn)
     const side = bluesSide();
     drawHudPanel(ctx, { x: side < 0 ? left - 6 : left + rowW / 2, y: rect.y, w: rowW / 2 + 6,
-      h: rect.h }, { fill: COL.blues });
+      h: rect.h }, { fill: COL.blues, plain: true });
   }
   for (let i = 0; i < 3; i++) {
     traceStar(ctx, left + STAR_R + i * (STAR_R * 2 + STAR_GAP), midY, STAR_R);
-    ctx.fillStyle = i < heat.stars ? COL.heat : 'rgba(27,29,34,0.75)';
+    ctx.fillStyle = i < heat.stars ? HUDCOL.heatOn : HUDCOL.heatOff;
     ctx.fill();
     ctx.lineWidth = 1;
-    ctx.strokeStyle = i < heat.stars ? COL.hud : 'rgba(234,179,8,0.55)';
+    ctx.strokeStyle = i < heat.stars ? HUDCOL.heatOnEdge : HUDCOL.heatRim;
     ctx.stroke();
   }
 }
@@ -87,15 +88,15 @@ export function drawHudBusted(ctx: CanvasRenderingContext2D, game: HudGame, widt
   const x = land ? Math.round(width / 2 - boxWidth / 2) : width - boxWidth - 12;
   const y = land ? BTN_H + 2 * MARGIN : Math.round(columnBottom + MARGIN / 2);
   drawHudPanel(ctx, { x, y, w: boxWidth, h: boxHeight },
-    { fill: 'rgba(14,15,18,0.94)', stroke: COL.blues });
+    { fill: HUDCOL.cardFillDeep, stroke: COL.blues });
   drawHudLabel(ctx, 'BUSTED', x + boxWidth / 2, y + fontSize * 0.95,
     { size: fontSize, weight: 800, align: 'center', col: COL.blues });
   drawHudLabel(ctx, `PULLED OVER AT ${busted.stars} STAR${busted.stars > 1 ? 'S' : ''}`,
     x + boxWidth / 2, y + fontSize * 2.05,
-    { size: Math.round(fontSize * 0.85), weight: 700, align: 'center', col: COL.hudText,
+    { size: Math.round(fontSize * 0.85), weight: 700, align: 'center', col: HUDCOL.value,
       maxW: boxWidth - 10 });
   drawHudLabel(ctx, `FINE -$${busted.fine}` + (busted.charged ? '' : '  ·  TEST MODE: NOT'
     + ' CHARGED'), x + boxWidth / 2, y + fontSize * 3.0,
-    { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: COL.danger,
+    { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: HUDCOL.danger,
       maxW: boxWidth - 10 });
 }

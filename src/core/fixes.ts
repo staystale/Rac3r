@@ -114,6 +114,11 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?hudcolours=1 (owner 12-18/19, option A LIGHTNING LEADS): the in-race HUD in the menu's
+  // scheme - lightning blue for live and good, orange labels, white values, grey for the rest,
+  // the menu's near-black pixel-bevelled panels (hud/hudpalette.ts); colours only, no layout; off,
+  // the HUD as before
+  hudcolours: atLoad('hudcolours'),
   // ?hwlorries=N (owner 12-19, MORE LORRIES): N per cent of the traffic vehicles you SEE on the
   // highway are lorries, on every road type (the share of new vehicles, the room rule and the
   // spawn spots follow the dial; ai/trafficRig.ts); absent: the old 5 / 3 / 1 per cent of

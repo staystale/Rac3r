@@ -21,6 +21,7 @@ import { COMPASS_PX, drawCompass } from './compass.ts';
 import { nextGateHeading } from '../game/gates.ts';
 import { jokerLane } from '../world/joker.ts';
 import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import type { PitLevel } from '../world/pitlane.ts';
 import { inTrackUnderpass } from '../world/trackunder.ts';
 import { drawHighwayMarks, drawHighwaySideRoads, SIDE_STROKES } from './minimapHighway.ts';
@@ -324,7 +325,7 @@ function drawCarMark(ctx: CanvasRenderingContext2D, carX: number, carY: number, 
   ctx.lineTo(0, 1.2);
   ctx.lineTo(-5, 4);
   ctx.closePath();
-  ctx.fillStyle = '#f26b3a';
+  ctx.fillStyle = HUDCOL.mapArrow;
   ctx.fill();
   ctx.lineWidth = 1.4;
   ctx.strokeStyle = '#ffffff';
@@ -350,7 +351,7 @@ function drawProgress(ctx: CanvasRenderingContext2D, x: number, y: number, dist:
   ctx.globalAlpha = OPACITY;
   ctx.fillStyle = 'rgba(20,20,22,0.55)';
   ctx.fillRect(x, y, SIZE, 4);
-  ctx.fillStyle = '#f26b3a';
+  ctx.fillStyle = HUDCOL.mapProgress;
   ctx.fillRect(x, y, Math.max(2, SIZE * share), 4);
   ctx.restore();
 }

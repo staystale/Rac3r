@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hudcolours',
+    added: '2026-12-20',
+    name: 'HUD in the game\'s colours: lightning blue, orange labels, white values',
+    where: 'Test link + &hudcolours=1: a race, a stage, the highway, the Test Centre, night',
+    try: 'Look at the whole HUD: speed, rev bar, gear, tyre diagram and temps, lap or stage box, '
+      + 'position, buttons, pedals, ABS / TCS, LIGHTS, minimap, heat stars. Labels orange, '
+      + 'values white, what is live and good lightning blue, warnings orange, danger red. The '
+      + 'start lights go red then BLUE for GO. Panels look like the menu\'s, pixel edge.',
+    wrong: 'Any green left, any text hard to read on its panel, anything moved or resized, '
+      + 'tyre temperatures that look alike, anything different with the switch off.',
+  },
+  {
     id: 'hwsolofix',
     added: '2026-12-20',
     name: 'Highway runs with a finish: one start line, one finish line, solo too',
