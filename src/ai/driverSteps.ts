@@ -1,6 +1,5 @@
 // ai/driverSteps.ts: the circuit driver's steering, speed, handbrake and slide steps.
 // Closures over one driver's state, racing line, traits and random stream (circuit.ts).
-import { carSurfMu } from '../physics/axlegrip.ts';
 import { debugValue } from "../core/debug.ts";
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip } from "./line.ts";
@@ -81,7 +80,7 @@ export function steerAim(car: AiCar, path: AiPath, nearIdx: number,
       + (frontY - frontPt.y) * Math.cos(frontPt.h) - off.lat));
   // (the one steering law, every driver's: ai/steerLaw.ts)
   const deltaS = steerDemand(psi, cross, speed, car.yawRate, car.delta, spec.L);
-  const muHere = carSurfMu(car) * spec.mu;
+  const muHere = car.surface.mu * spec.mu;
   // cap: the kinematic angle for the grip-limited turn + a front slip allowance (the bench cap
   // pinned at ~0.1 at 35 m/s: ran wide)
   const LOCK = spec.steerMax || 0.56;
@@ -96,13 +95,11 @@ export function steerAim(car: AiCar, path: AiPath, nearIdx: number,
  */
 export function profileSpeed(line: RacingLine, car: AiCar, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, prof: ReturnType<typeof profileOf>,
-    latT: number, lineOff: number, aim: RejoinAim | null = null,
-    choice: ((index: number) => number) | null = null) {
+    latT: number, lineOff: number, aim: RejoinAim | null = null) {
   const pts = path.pts, spec = car.spec;
 let targetSpeed = Infinity; const span = Math.round((3 + speed * 0.25) / path.sp);
 for (let offset = 0; offset <= span; offset++) targetSpeed = Math.min(
     targetSpeed, prof[idx(nearIdx + offset)]);
-const choiceShift = (pos: number) => (choice ? choice(pos) - choice(nearIdx) : 0);
 const target = aim ? latT - aim.mistLat : latT;
 const latAt = (dist: number) => (aim ? lateralAhead(aim, target, dist, speed) : latT);
 const shape = aim && aim.shape;
@@ -112,8 +109,7 @@ if (path === line && (shape || Math.max(Math.abs(target), aim ? Math.abs(aim.act
       (speed * speed / (2 * brakeDecel) + 15) / path.sp);
   for (let offset = 0; offset <= far; offset += 2) {
     const pos = idx(nearIdx + offset), bend = pts[pos];
-    // (?linevary: its own line choice AT the bend, not the one it has now: ai/linechoice.ts)
-    const own = (shape ? shape.nudgeAt(pos) - shape.here : 0) + choiceShift(pos);
+    const own = shape ? shape.nudgeAt(pos) - shape.here : 0;   // its own line there
     const x = (lineOff + latAt(offset * path.sp) + own - bend.off!) * bend.turn;
     if (x > 0.3 && bend.R < 400) {
       const bendSpeed = prof[pos] * Math.sqrt(Math.max(0.4, (bend.R - x) / bend.R));
@@ -242,7 +238,7 @@ export function createSlideStep(
   function slideStep(car: AiCar, path: AiPath, nearIdx: number, speed: number,
       lineOff: number, aim: { deltaS: number, LOCK: number, cap: number }) {
     const { deltaS, LOCK, cap } = aim;
-    const loose = Math.max(0, Math.min(1, (1 - carSurfMu(car)) / 0.5));
+    const loose = Math.max(0, Math.min(1, (1 - car.surface.mu) / 0.5));
     const slipFront = Math.abs(car.t.slipF || 0), slipRear = Math.abs(car.t.slipR || 0);
     const underBefore = 0.14 + 0.06 * loose, slide = slideFeel(car, underBefore);
     const held = driftHold(car, path, nearIdx, speed, lineOff, loose, slipRear, slide);

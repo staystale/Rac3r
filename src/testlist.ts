@@ -15,16 +15,17 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'linevary',
     added: '2026-12-17',
-    name: 'Dakar line variety: each AI driver picks its own line within the open ground',
-    where: 'Test link + &linevary=1 (with &tracks=1 for the laid tracks): a Dakar stage, an '
-      + 'Ouninpohja-style gravel stage, then a tarmac circuit, with a full field',
-    try: 'Watch the field on a straight or in open desert: the cars spread over a few close '
-      + 'lines (a metre or two), mostly overlapping, and draw together into the corners. With '
-      + '&tracks=1 the tracks of the cars ahead run in several close lines and match how the '
-      + 'cars drive. Then a circuit: nothing should look different.',
-    wrong: 'Every car still on one line on Dakar, cars strung wide across a narrow road, a '
-      + 'driver slower or off more often than before, a circuit that drives differently, laid '
-      + 'tracks that do not match the cars, anything different with the switch off.',
+    name: 'Laid tracks follow where the AI really drives: a few close lines and the odd off, and '
+      + 'they are in place before the fly-in',
+    where: 'Test link + &tracks=1&linevary=1: a Dakar stage (the salt lake, Dakar 6), Ouninpohja, '
+      + 'with a full field and you near the back',
+    try: 'On the loading screen the bar now also covers the tracks. Watch the fly-in: the earlier '
+      + 'cars\' tracks are already on the ground, nothing pops in. On the stage: the tracks run '
+      + 'in a few close, steady lines like the real field, here and there one car\'s track '
+      + 'swings out wide and back smoothly (an off). Live driving is as without the switch.',
+    wrong: 'Tracks arching or swerving like chicanes, loops, every track exactly the same, '
+      + 'marks appearing late as you arrive, a clearly longer loading screen, anything different '
+      + 'in how the cars drive, tracks on a circuit.',
   },
   {
     id: 'tracks',

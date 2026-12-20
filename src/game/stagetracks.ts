@@ -16,7 +16,7 @@ import { START_STEP } from './order.ts';
 import { beginPass, addPoint, endPass, type TrackPass } from '../world/trackline.ts';
 import type { MarkTracks } from '../marktrack.ts';
 import { LEVEL } from '../world/state.ts';
-import { incidentsOf, lineChoiceOf } from '../ai/linechoice.ts';
+import { incidentsOf, laidLeanOf } from '../ai/laidline.ts';
 import { game } from './state.ts';
 import type { GameCar } from './state.ts';
 
@@ -56,8 +56,8 @@ function wanderOf(seed: number): (dist: number) => number {
 }
 
 /**
- * ?linevary: a car's own line off the racing line and its incidents (ai/linechoice.ts), the AI
- * driver's own seed and skill - so its tracks are where it drives.
+ * ?linevary: a car's own line off the racing line and its incidents (ai/laidline.ts): by its
+ * live driver's own numbers (traits, band line, corner habit), so its tracks are where it drives.
  * @param car the car
  * @param line the racing line
  * @returns its lean between two points of the line and its incidents by stage distance, or null
@@ -65,11 +65,11 @@ function wanderOf(seed: number): (dist: number) => number {
 function ownLine(car: GameCar, line: ReturnType<typeof racingLine>) {
   const traits = car._traits;
   if (!FIX.linevary || !traits) return null;
-  const choice = lineChoiceOf(LEVEL, line, traits.seed, traits.skill);
+  const choice = laidLeanOf(LEVEL, line, traits, car);
   return {
     lean: (prior: number, next: number, share: number) => choice(prior) * (1 - share)
       + choice(next) * share,
-    incident: incidentsOf(traits.seed, LEVEL.stage?.finish ?? 0),
+    incident: incidentsOf(traits, LEVEL.stage?.finish ?? 0),
   };
 }
 
