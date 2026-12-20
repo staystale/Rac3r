@@ -64,13 +64,13 @@ const lines = await page.evaluate(async () => {
   put(57.5, -2, 0, 0); await wait(1300); log.push(`hill box, still 1.3 s              ${say()}`);
   await wait(1500); log.push(`  ... 2.8 s                        ${say()}`);
   await wait(1500); log.push(`  ... 4.3 s (hold over?)           ${say()}`);
-  put(66, -2, 0, 8); await wait(300); put(74, -2, 0, 8); await wait(500); log.push(`moved off 16 m                     ${say()}`);
+  put(66, -2, 0, 3); await wait(300); put(74, -2, 0, 3); await wait(500); log.push(`moved off 16 m                     ${say()}`);
   for (const [x, y, h] of [[180, 0, 0], [204, 30, S0], [188, 62, Math.PI]]) await gate(x, y, h);
   put(135, 66.4, Math.PI, 0); await wait(300);
   put(128.9, 66.4, Math.PI, -1.5); await wait(500); put(128.9, 66.4, Math.PI, 0); await wait(1500);
   log.push(`parallel bay, still 1.5 s          ${say()}`);
   await wait(2800); log.push(`  ... 4.3 s                        ${say()}`);
-  put(124, 64, Math.PI, 5); await wait(300); put(118, 63.5, Math.PI, 5); await wait(500);
+  put(124, 64, Math.PI, 3); await wait(300); put(118, 63.5, Math.PI, 3); await wait(500);
   log.push(`moved off 11 m                     ${say()}`);
   return log;
 });
