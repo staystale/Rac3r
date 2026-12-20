@@ -468,3 +468,36 @@ brake only  0.88 / 82   1.14 / 94   0.72 / 64
 both        0.88 / 82   1.14 / 94   0.72 / 64
 ```
 Both parts make the peak harder; the brake change more. Neither makes it lighter. The line alone sheds less speed (82, 98, 64 against 75, 84, 58) with a firm, short brake. The owner's ask is not met by any row.
+
+### Round 3: a lighter pedal, the entry circle, the first 30 s (worker FD; commit f49eb071 for the runs)
+Dials (tools only, off by default; ?wideline on a closed path): WLIGHT = the braking grip the plan counts as this share of the car's real braking on the ground (x 0.9 + 0.1 x the skill share; the plain plan is 0.70, about 0.75 of real); WEASE = the trim on speed over the plan eased (0.35 x, at most +0.25 of the pedal above the pedal that holds the plan's fall); WCIRCLE = (removed again) the entry speed cut so lateral and braking demand share one grip, sqrt(lat^2 + brake^2) <= the plan's lateral allowance. Rows: r0 = the round-2 default; p1-45 / 55 / 65 = WLIGHT 0.45 / 0.55 / 0.65 with WEASE; p2 = WCIRCLE alone; both-N = both. Field: d2 24 races, d4 48 races (12 seeds a circuit).
+```
+d4 (48)   incidents (off/spin/hit/reset)  off-road car-s  contact s  passes
+base      81 (21/35/13/12)  322  286  290
+r0        106 (35/43/20/8)  401  327  372
+p1-45     90 (34/41/13/2)   617  415  382
+p1-55     65 (31/24/5/5)    427  320  298
+p1-65     63 (22/30/8/3)    306  374  330
+p2        129 (45/46/25/13) 571  309  347
+both-45   90 (32/40/8/10)   514  416  352
+both-55   81 (24/35/10/12)  462  349  323
+both-65   74 (17/37/9/11)   363  312  333
+d2 (24)   base 41 (14/16/8/3) 192 | r0 27 (13/11/1/2) 202 | p1-45 45 192 | p1-55 34 214 | p1-65 37 149 | p2 22 140 | both-45 41 311 | both-55 31 182 | both-65 31 238
+laps real d4 (sillystone / thruston / castle-cum / moanaco; base 111.9 / 64.2 / 55.6 / 80.9; r0 110.6 / 63.1 / 55.3 / 79.4)
+  p1-45 113.4 / 64.8 / 56.8 / 82.2 | p1-55 112.2 / 64.3 / 56.3 / 81.2 | p1-65 111.2 / 63.9 / 55.8 / 80.4 | p2 110.6 / 63.3 / 55.4 / 79.5
+```
+The Sillystone pole car (first brake: point / peak g / speed after km/h, seeds 1-3; the pedal feed ff holds 0.25-0.34 on all rows, the difference is the decel it makes):
+```
+base     (-128,52) 0.66 / 75    (-121,43) 0.87 / 84    (-124,55) 0.65 / 58
+r0       (-125,48) 0.88 / 82    (-117,39) 1.14 / 94    (-122,53) 0.72 / 64
+p1-45    (-134,59) 0.52 / 84    (-136,61) 0.16 / 102   (-131,64) 0.53 / 97
+p1-55    (-132,56) 0.60 / 84    (-121,43) 0.69 / 97    (-128,60) 0.50 / 84
+p1-65    (-130,54) 0.76 / 84    (-119,41) 0.85 / 96    (-126,58) 0.58 / 83
+p2       as r0 (0.86 / 1.18 / 0.72 g)
+```
+Seed 2's hard events on base and r0 follow a scripted 'late' mistake (severity 0.31) of that car: the plan's lighter level removes the surprise.
+READ:
+- PART 1 works as asked on the owner's corner at 0.45 and 0.55 (peak 0.16-0.60 g against base 0.65-0.87, the brake starts 4-10 m earlier, the car sheds less speed because the wide line's apex is faster); 0.65 is mixed (0.76 on seed 1 against 0.66). It costs laps: 0.45 is 1-1.5 s a lap SLOWER than base, 0.55 0.1-0.6 s slower, 0.65 about base (-0.6 to +0.2 s), not the 1-2 % quicker of r0, and at d4 0.45 / 0.55 have 91 % / 33 % MORE off-road car-s than base (617 / 427 against 322). 0.65 has fewer incidents than base (63 against 81) and off-road no worse (306 against 322).
+- PART 2 (the circle) is NOT shown to help: alone it has the worst d4 (129 incidents, 571 off-road) and with the pedal it is worse than the pedal alone at every level (90 / 81 / 74 against 90 / 65 / 63). Removed.
+- PART 3, the first 30 s (spins plus well-offs, d4, 48 races): base 34 of its 56 (61 %); r0 56 of 78 (+22); p1-45 / 55 / 65 34 / 28 / 32 (back to base); p2 61; both 33 / 33 / 32. So the pack effect is there on base; r0 ADDS to it (+65 %), the lighter pedal takes the added ones away again. d2: base 12, r0 8, the rest 4-13: no effect.
+- Against the rule "a lighter Sillystone brake AND d4 off-road no worse than base": no row gives both. The rows with a lighter brake (0.45, 0.55) have more d4 off-road; the row with no worse off-road (0.65) is not consistently lighter and its laps are base's, not quicker.

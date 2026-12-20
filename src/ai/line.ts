@@ -27,7 +27,7 @@ import { hairpinLimits, coneLimits, wallLimits, looseLimits, isLoose } from "./l
 import type { LineCtx } from "./lineLimits.ts";
 import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
-import { brakeReach, circleCap } from "./planBrake.ts";
+import { brakeReach } from "./planBrake.ts";
 import { airFlags } from "./airSpan.ts";
 import { LEVEL } from "../world/state.ts";
 import { flowBranch } from "./branchline.ts";
@@ -604,11 +604,8 @@ export function profileOf(
  */
 function brakePass(path: Path, speed: Float64Array, plans: PlanFactors, grips: Float64Array | null,
   air: ReturnType<typeof airFlags>) {
-  const { kCorner, kBrake, gripG, brakeG } = plans;
+  const { kBrake, gripG, brakeG } = plans;
   const count = path.n, spacing = path.sp, pts = path.pts;
-  // (?wideline: the entry speed allows for braking and turning on the same tyres)
-  const circle = FIX.wideline && path.closed && !!debugValue("WCIRCLE");
-  const corner = circle ? speed.slice() : speed;
   for (let pass = 0; pass < (path.closed ? 2 : 1); pass++)
     for (let i = (path.closed ? count - 1 : count - 2); i >= 0; i--) {
       const nx = speed[(i + 1) % count], grip = grips ? grips[i] : pts[i].mu,
@@ -616,11 +613,6 @@ function brakePass(path: Path, speed: Float64Array, plans: PlanFactors, grips: F
       // (the braking left once the bend here takes its share of the grip)
       speed[i] = Math.min(speed[i], air && air[i] ? nx
         : brakeReach(nx, decel, speed[i], pts[i].R, grip * gripG * GRAVITY, spacing));
-      if (circle && speed[i] > nx) {
-        const braking = (speed[i] * speed[i] - nx * nx) / (2 * spacing);
-        speed[i] = Math.max(nx, Math.min(speed[i],
-          circleCap(corner[i], braking, kCorner * grip * gripG * GRAVITY)));
-      }
     }
 }
 

@@ -21,9 +21,9 @@ export const TEST_LIST: TestEntry[] = [
       + 'with a full field',
     try: 'Watch the cars through the tight and medium corners: they should use more of the '
       + 'road (out, in at the apex, out), carry a little more speed through the bend, and '
-      + 'brake later and for less distance. On the Sillystone start straight the pole car '
-      + 'should not brake hard three quarters of the way down for the left bend: at most a '
-      + 'short, firm brake or a lift. Laps should be a little quicker (about 1 to 2 %).',
+      + 'brake later and for less distance. The Sillystone start straight: the pole car still '
+      + 'brakes for the left bend, a little later and not lighter (a lighter brake is not '
+      + 'built: see docs/specs/ai-tuning.md step 8). Laps are about 1 to 2 % quicker.',
     wrong: 'Cars running wide off the road edge more than before, cars spinning at corner '
       + 'exit, late braking that locks up or overshoots a corner, more contact in packs '
       + 'through a bend, the highway lanes or a drift event looking different, anything '
