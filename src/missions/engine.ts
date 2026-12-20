@@ -101,6 +101,8 @@ export function sheetShown(): void {
  * time the event starts, so a retry leaves nothing of the last run behind.
  */
 export function startMission(): void {
+  // (a mission started again: its start cards come up again, ?tcmissions2)
+  const again = run !== null;
   run = null;
   const mission = chosen;
   if (!mission || shared.mode !== 'session' || LEVEL.id !== mission.levelId) return;
@@ -114,6 +116,10 @@ export function startMission(): void {
     sheet: null,
     doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState(),
     signals: newSignalState(), exam: newExaminerState() };
+  const setting = shared.settings.rules;
+  if (FIX.tcmissions2 && again && (setting === '1' || (setting !== '0' && !navigator.webdriver))) {
+    shared.rulesPending = mission.id;
+  }
 }
 
 /** @returns the cones that have been touched (moved, however little) */

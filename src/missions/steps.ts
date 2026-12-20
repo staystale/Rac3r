@@ -54,7 +54,8 @@ export interface StepState {
  */
 export const newStepState = (x: number, y: number): StepState => ({ index: 0, still: 0,
   share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [],
-  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, hillHead: 0, holdT: 0, help: null, rolledM: 0 });
+  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, hillHead: 0, holdT: 0,
+  help: null, rolledM: 0 });
 
 /** @returns a mission box as the pit-box shape shareInBox reads */
 export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
@@ -187,8 +188,12 @@ const HELP_SHARE = 0.3;
 function parkHelp(step: MissionStep & { kind: 'park' }, state: StepState, kmh: number):
   string | null {
   if (state.share < HELP_SHARE) return null;
-  if (step.backIn && !state.backed) return 'THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.';
-  if (state.angleDeg > step.maxAngleDeg) return 'STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.';
+  if (step.backIn && !state.backed) {
+    return 'THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.';
+  }
+  if (state.angleDeg > step.maxAngleDeg) {
+    return 'STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.';
+  }
   if (state.share < step.minShare) return 'MOVE INTO THE BAY, INSIDE THE LINES.';
   if (kmh >= step.maxKmh) return 'COME TO A STOP. THE CAR MUST BE STILL.';
   return 'STAY STILL FOR A MOMENT.';
@@ -201,6 +206,13 @@ function isBotched(step: MissionStep & { kind: 'park' }, state: StepState): bool
   return state.share >= IN_BAY_SHARE && state.angleDeg > (step.botchDeg ?? Infinity);
 }
 
+/** After a park is accepted (a hold set): the hold, then the move off; done when it has moved. */
+function parkMoveOff(step: MissionStep & { kind: 'park' }, state: StepState, dt: number): null {
+  if (judgeMoveOff({ holdS: step.holdS ?? 0, thenM: step.thenM ?? 0, rollM: step.rollM ?? 0,
+    maxKmh: step.maxKmh, label: step.label }, state, dt)) nextStep(state);
+  return null;
+}
+
 /**
  * A bay's step this tick: the car's share, its heading, whether it stands still and has reversed;
  * done when all is as the step wants.
@@ -211,11 +223,7 @@ function isBotched(step: MissionStep & { kind: 'park' }, state: StepState): bool
  */
 function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: number):
   MissionWhy | null {
-  if (state.hillPhase !== 0) {
-    if (judgeMoveOff({ holdS: step.holdS ?? 0, thenM: step.thenM ?? 0, rollM: step.rollM ?? 0,
-      maxKmh: step.maxKmh, label: step.label }, state, dt)) nextStep(state);
-    return null;
-  }
+  if (state.hillPhase !== 0) return parkMoveOff(step, state, dt);
   const car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
   state.share = shareInBox(car, grown(step.box, step.tolM), ALONG, ACROSS);
   state.angleDeg = angleOff(car.heading, step.box.heading, !!step.fold);

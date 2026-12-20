@@ -6,7 +6,8 @@
 // marks end there.
 import { circleLoop, dashesAlong } from './tcgeo.ts';
 import { armMarks, giveWayAcross, markLine, ringMarks } from './tcarms.ts';
-import { approachPaint, entryPaint, giveWayTriangle, ISLAND_LEN_M, ISLAND_START_M } from './tcukpaint.ts';
+import { approachPaint, entryPaint, giveWayTriangle, ISLAND_LEN_M, ISLAND_START_M }
+  from './tcukpaint.ts';
 import { FIX } from '../../core/fixes.ts';
 import type { Entry, Marks } from './tcarms.ts';
 import { CENTRE_ROUND, MINI, RING_BOTTOM, RING_EAST, RING_TOP, RING_WEST } from './tcroads.ts';
@@ -125,7 +126,8 @@ export function roadMarkings(ring: Subtrack): Marks & { cones: Cone[] } {
   const paint: Paint[] = [markLine([[-68, -169.2], [-68, -160.8]], STOP_LINE_M)];
   const entries: Entry[] = [];
   const parts = [ringMarks(ring, ring.width / 2),
-    ...(FIX.tclayout4 ? ARM_ROADS_4 : ARM_ROADS).map(([from, end, laneM, roadM]) => armMarks(from, end, laneM, roadM, ISLAND_M))];
+    ...(FIX.tclayout4 ? ARM_ROADS_4 : ARM_ROADS).map(([from, end, laneM, roadM]) =>
+      armMarks(from, end, laneM, roadM, ISLAND_M))];
   for (const part of parts) {
     paint.push(...part.paint);
     entries.push(...part.entries);

@@ -138,7 +138,7 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'tclayout4',
     added: '2026-12-20',
-    name: 'Test Centre round 4: ring roundabouts head-on, plain west crossroads, hammerheads, UK paint',
+    name: 'Test Centre round 4: ring roundabouts head-on, west crossroads, hammerheads, UK paint',
     where: 'Test link + &tcmissions2=1&tcexaminer=1&tclayout4=1: TEST GROUNDS, TEST CENTRE',
     try: 'DRIVE THE RING: each of its four roundabouts (west, north, east, south) is now a normal '
       + 'roundabout on a straight road: the road comes straight at it with a give-way line and '

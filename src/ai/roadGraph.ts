@@ -58,7 +58,7 @@ export interface RoadGraph {
 interface Centre { pts: Point[]; info: RoadInfo }
 
 const GRAPHS = new WeakMap<Level, RoadGraph>();
-// the same, with the dead-end spurs kept (for reading which side of a road a car is on: roadside.ts)
+// the same, with the dead-end spurs kept (to read which side of a road a car is on: roadside.ts)
 const WHOLE_GRAPHS = new WeakMap<Level, RoadGraph>();
 
 /**

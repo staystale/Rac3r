@@ -79,6 +79,33 @@ const bayStep = (label: string, box: MissionBox, backIn: boolean): MissionStep =
   adviseDeg: ADVISE_DEG, adviseShare: ADVISE_SHARE, botchStillS: BOTCH_STILL_S,
   botchDeg: BOTCH_DEG });
 
+// (?tcexaminer) what the examiner says in mission 4, step by step: 0 the forward bay in car park A,
+// 1 the reverse bay in car park B (by the service road, the T, the centre roundabout's 3rd exit
+// and the right into B's entrance), 2 the box on B's entrance road. A "WELL PARKED" shows for the
+// first seconds of the next step (a cue that the park counted); the later lines come first
+// because they are the more particular (each is shown near its own place only)
+const PARKING_LINES: ExaminerLine[] = [
+  { say: 'WELL PARKED.', fromStep: 1, toStep: 2, forS: 4 },
+  { say: 'WELL PARKED.', fromStep: 2, toStep: 3, forS: 4 },
+  { say: 'PARK IN THE MARKED BAY ON YOUR LEFT, BACKING IN. STOP INSIDE THE LINES AND STAY STILL.',
+    fromStep: 1, toStep: 2, at: [50.8, -139.55], leadM: 40, leadS: 0 },
+  { say: 'TAKE THE NEXT RIGHT, INTO CAR PARK B.', fromStep: 1, toStep: 2, at: [0, -133.5],
+    leadM: 55, leadS: 0 },
+  { say: 'AT THE ROUNDABOUT, TAKE THE THIRD EXIT.', fromStep: 1, toStep: 2, at: [-23, 0],
+    leadM: 60, leadS: 0 },
+  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 30,
+    leadS: 0 },
+  { say: 'REVERSE OUT, THEN LEAVE CAR PARK A THE WAY YOU CAME IN. AT THE SERVICE ROAD, TURN LEFT.',
+    fromStep: 1, toStep: 2, at: [-135, -40.55], leadM: 30, leadS: 0 },
+  { say: 'NOW DRIVE FORWARD OUT OF THE BAY AND STOP IN THE PAINTED BOX ON THE ENTRANCE ROAD.',
+    fromStep: 2, toStep: 3, at: [24, -133.5], leadM: 60, leadS: 0 },
+  { say: 'DRIVE INTO CAR PARK A. PARK NOSE FIRST IN THE MARKED BAY ON YOUR LEFT. STOP INSIDE THE '
+    + 'LINES AND STAY STILL.', fromStep: 0, toStep: 1, at: [-112.2, -46.95], leadM: 45,
+    leadS: 0 },
+];
+// no way to keep, no signals judged: the examiner only speaks
+const PARKING_WATCH: ExaminerRoute = { legs: [], offM: 1e9, offS: 1e9, lost: '', spots: [] };
+
 const PARKING: Mission = {
   id: 'tc3', levelId: 'testcentre', title: 'PARKING',
   blurb: 'A bay, a reverse bay, then pull out', car: SCHOOL_CAR,
@@ -89,6 +116,7 @@ const PARKING: Mission = {
   rules: { contact: true, cones: true, reset: true },
   hints: [{ rules: 'tc3fwd', toGoalM: 24, step: 0 }, { rules: 'tc3rev', toGoalM: 24, step: 1 },
     { rules: 'tc3out', toGoalM: 60, step: 2 }],
+  ...(FIX.tcexaminer ? { examiner: PARKING_LINES, watch: PARKING_WATCH } : {}),
   next: 'tc4', paint: [...markedBoxPaint(FWD_BAY, false), ...markedBoxPaint(REV_BAY, false),
     ...markedBoxPaint(FINISH_BOX, true)],
 };

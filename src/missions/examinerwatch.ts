@@ -33,7 +33,8 @@ export interface ExaminerState {
 
 /** @returns a fresh state */
 export const newExaminerState = (): ExaminerState => ({ say: null, shownAt: new Map(), offS: 0,
-  isLost: false, lastIndex: 0, stepAt: 0, reminded: new Set(), reminder: null, speedWarned: false });
+  isLost: false, lastIndex: 0, stepAt: 0, reminded: new Set(), reminder: null,
+  speedWarned: false });
 
 /** @returns the distance from a place to a polyline, m */
 export function distToPath(path: [number, number][], x: number, y: number): number {

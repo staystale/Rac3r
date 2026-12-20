@@ -94,17 +94,31 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'Look round the car: the camera shows what you cannot.',
       target: onCar },
     { title: 'STEP 1: THE MARKED BAY',
-      text: () => 'In this car park, the bay with the cross painted in it is yours, between two '
+      text: () => (FIX.tcexaminer ? 'You start at the entrance of car park A. The bay with the '
+        + 'cross painted in it is ahead on your LEFT, between two parked cars. Drive in nose '
+        + 'first and stop with the whole car inside the lines, straight (within 8 degrees), '
+        + 'and stay still for a second. The examiner says WELL PARKED when it counts, and '
+        + 'tells you what is missing if it does not.'
+        : 'In this car park, the bay with the cross painted in it is yours, between two '
         + 'parked cars. Drive in nose first and stop with the whole car inside the lines, '
-        + 'straight (within 8 degrees). Stand still for one second.',
+        + 'straight (within 8 degrees). Stand still for one second.'),
       target: onCar },
     { title: 'STEP 2: THE REVERSE BAY',
-      text: () => 'The next marked bay is in the car park across the grounds. Drive past it, stop, '
-        + 'then hold R to reverse and back in. Straighten up and stop inside the lines.',
+      text: () => (FIX.tcexaminer ? 'Reverse out, then drive to car park B on the far side of '
+        + 'the grounds: left out of car park A, left at the T, the 3RD EXIT at the roundabout, '
+        + 'then right into car park B. The examiner tells you each turn. Drive past the marked '
+        + 'bay, stop, then hold R to reverse and back in. Straighten up, stop inside the lines '
+        + 'and stay still.'
+        : 'The next marked bay is in the car park across the grounds. Drive past it, stop, '
+        + 'then hold R to reverse and back in. Straighten up and stop inside the lines.'),
       target: onPedals(['reverse']) },
     { title: 'STEP 3: PULL OUT',
-      text: () => 'Drive forward out of the bay and out of the car park to the marked box on its '
-        + 'entrance road.',
+      text: () => (FIX.tcexaminer ? 'Drive forward out of the bay and out of the car park, and '
+        + 'stop '
+        + 'in the painted box on its entrance road. It is done when the whole car is in the '
+        + 'box and still.'
+        : 'Drive forward out of the bay and out of the car park to the marked box on its '
+        + 'entrance road.'),
       target: onCar },
     { title: FAILS,
       text: () => 'Hitting anything (a parked car too), knocking a cone, using RESET, parking '
