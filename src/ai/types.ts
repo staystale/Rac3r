@@ -67,7 +67,7 @@ export interface RoadFrame {
 // optional here because the AI is also driven by tools with plain objects.
 export type AiSpec = Pick<Spec, 'id' | 'lf' | 'L' | 'mu' | 'paint' | 'wid' | 'len'>
   // (drive: circuit.ts drifts only below 0.5; planGrip: ?racegrip, ai/line.ts carGrip)
-  & Partial<Pick<Spec, 'steerMax' | 'aiK' | 'planGrip' | 'drive'>>;
+  & Partial<Pick<Spec, 'steerMax' | 'aiK' | 'planGrip' | 'drive' | 'tyre'>>;
 
 // A car (vehicle.ts Car), the narrow view of the fields the AI reads.
 export interface AiCar {

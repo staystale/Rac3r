@@ -18,6 +18,7 @@ import { openCorners } from "./wideLine.ts";
 import { boostHairpins } from "./hairpinTurn.ts";
 import { centreStep } from "./centreStep.ts";
 import { groundAt } from "../world/wear.ts";
+import { tyreGripOn } from "../physics/tyres.ts";
 import { dampSurface, surfaceById } from "../world/wet.ts";
 import { WEATHER } from "../world/weather.ts";
 import { coverEpoch } from "../world/coverfield.ts";
@@ -583,17 +584,37 @@ export function planGrips(spec: AiCar["spec"], kBo: number | undefined, paceK: n
     kBrake: (kBo || debugValue("AI_KB") as number || K_BRAKE) * aiK * paceK };
 }
 
+/**
+ * The planned grip per point for a car on a tyre (?wideline): the path's planned grip times what
+ * the fitted tyre gives on the ground at that point (physics/tyres.ts tyreGripOn: its own number
+ * for the surface, the wet number as the ground is wet). The measured stock grip (carstats) is of
+ * the stock tyre, which counts 1 everywhere, so the ratio is the tyre's own factor.
+ * @param path the path (muPlan made)
+ * @param tyre the fitted tyre
+ * @returns the grip per point
+ */
+function tyreGrips(path: Path, tyre: Parameters<typeof tyreGripOn>[0]): Float64Array {
+  const grips = new Float64Array(path.n);
+  for (let i = 0; i < path.n; i++) {
+    const point = path.pts[i], surface = groundAt(point.x, point.y).surface;
+    grips[i] = path.muPlan![i] * (surface ? tyreGripOn(tyre, surface) : 1);
+  }
+  return grips;
+}
+
 export function profileOf(
   path: Path, spec: AiCar["spec"], main?: Path, kBo?: number, paceK = 1,
 ): SpeedProfile {
   const { id: carId, gripG, brakeG } = carGrip(spec);
-  const { kCorner, kBrake } = planGrips(spec, kBo, paceK),
-    key = carId + ':' + kCorner + ':' + kBrake;
+  const { kCorner, kBrake } = planGrips(spec, kBo, paceK);
+  // (?wideline: the plan reads whatever tyre is fitted, per surface - tyreGrips)
+  const tyre = FIX.wideline && path.closed ? spec.tyre : null,
+    key = carId + ':' + kCorner + ':' + kBrake + (tyre ? ':' + tyre.id + ':' + gripG : '');
   if (path.wetEpoch !== groundEpoch() || !path.muPlan) regripPath(path);
   if (path.prof[key]) return path.prof[key];
   // (the patches planned by their share - ai/patchPlan.ts)
   return path.prof[key] = planSpeeds(path, spec, main, paceK,
-    { kCorner, kBrake, gripG, brakeG }, path.muPlan!);
+    { kCorner, kBrake, gripG, brakeG }, tyre ? tyreGrips(path, tyre) : path.muPlan!);
 }
 
 /**
