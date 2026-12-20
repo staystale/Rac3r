@@ -14,7 +14,7 @@ function installFastClock() {
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
-  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  const ctx = await browser.newContext({ viewport: process.env.PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
@@ -25,14 +25,16 @@ try {
   await page.evaluate((road) => window.__game.launch('highway', 'hatch-rwd', { ai: 0, traffic: 1, road }), process.env.ROAD || 'motorway');
   await page.waitForTimeout(300);
   let shot = false;
-  for (let i = 0; i < 400 && !shot; i++) {
+  for (let i = 0; i < 800 && !shot; i++) {
+    // (a lorry, either way, near you: 8 m behind to 22 m ahead, within 9 m across)
     const near = await page.evaluate(() => {
       window.__rt.step(3);
       const game = window.__game, you = game.car;
       return game.traffic.list.some((slot) => {
-        if (slot.parked || !slot.rig || (slot.dir ?? 1) < 0) return false;
-        const ahead = (slot.car.x - you.x) * Math.cos(you.heading) + (slot.car.y - you.y) * Math.sin(you.heading);
-        return ahead > 8 && ahead < 24 && Math.abs((slot.car.x - you.x) * -Math.sin(you.heading) + (slot.car.y - you.y) * Math.cos(you.heading)) < 7;
+        if (slot.parked || !slot.rig) return false;
+        const dx = slot.car.x - you.x, dy = slot.car.y - you.y;
+        const ahead = dx * Math.cos(you.heading) + dy * Math.sin(you.heading);
+        return ahead > -8 && ahead < 22 && Math.abs(-dx * Math.sin(you.heading) + dy * Math.cos(you.heading)) < 9;
       });
     });
     if (near) {

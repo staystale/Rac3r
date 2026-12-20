@@ -63,12 +63,21 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   const errors = [];
-  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
-  const page = await ctx.newPage();
-  page.on('pageerror', (err) => errors.push(String(err)));
-  await page.addInitScript(installFastClock);
-  await gotoGame(page, `${server.url}/?touch=1&guide=0&rules=0&loadscreen=0&tapgate=0&level=highway&noaudio=1`
-    + `&skip=world,ground,car&autopilot=100${process.env.Q || ''}`, 'window.__rt');
+  let page = null;
+  // (a loaded machine can miss the page's 30 s ready limit: up to 4 tries)
+  for (let attempt = 0; attempt < 4 && !page; attempt++) {
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+    const tryPage = await ctx.newPage();
+    tryPage.on('pageerror', (err) => errors.push(String(err)));
+    await tryPage.addInitScript(installFastClock);
+    try {
+      await gotoGame(tryPage, `${server.url}/?touch=1&guide=0&rules=0&loadscreen=0&tapgate=0&level=highway&noaudio=1`
+        + `&skip=world,ground,car&autopilot=100${process.env.Q || ''}`, 'window.__rt');
+      page = tryPage;
+    } catch {
+      await ctx.close();
+    }
+  }
   await page.waitForTimeout(300);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(5); });
   await page.evaluate(([road, traffic]) => window.__game.launch('highway', 'hatch-rwd', { ai: 0, traffic, road }), [ROAD, TRAFFIC]);
