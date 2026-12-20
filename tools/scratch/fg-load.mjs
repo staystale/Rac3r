@@ -1,0 +1,170 @@
+// fg-load.mjs - WHAT LOADS WHEN, AND HOW TRUE THE BAR IS (worker FG, ?loadall). One launch per page
+// (a new level, as the menu's start), CPU throttled, from the call to a few seconds after the race is
+// free. Prints one JSON line: the screen's time, the moments (fade, free, first sim step), the long
+// tasks (>50 ms) after the fade with the top functions inside each, the frames' worst gaps, the marks
+// and ground tiles made after the fade, the bar's trace against the elapsed share, the tip's length.
+// LEVEL= W= H= CPU=4 AI=8 QUERY="tracks=1,linevary=1" AFTER=3 SHOT=dir  node tools/scratch/fg-load.mjs
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const env = process.env;
+const LEVEL = env.LEVEL || 'sweaty-lamb', RATE = +(env.CPU || 4), AI = +(env.AI || 8);
+const WIDTH = +(env.W || 844), HEIGHT = +(env.H || 390), AFTER = +(env.AFTER || 3);
+const QUERY = env.QUERY ? '&' + env.QUERY.replace(/,/g, '&') : '';
+const SHOT = env.SHOT || '', SCALE = +(env.DSF || 3);
+const road = LEVEL === 'highway' ? { road: 'motorway' } : {};
+const opts = { ai: LEVEL === 'highway' || LEVEL === 'testcentre' ? 0 : AI, diff: 2, ...road };
+const server = await startServer();
+let browser;
+try {
+  browser = await launchBrowser();
+  const ctx = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
+    deviceScaleFactor: SCALE, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(String(err.stack || err).split('\n').slice(0, 3).join(' / ')));
+  const cdp = await ctx.newCDPSession(page);
+  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0${QUERY}`);
+  await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 180000 });
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
+  await cdp.send('Profiler.enable');
+  await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
+  await cdp.send('Profiler.start');
+  const ref = await page.evaluate(() => performance.now());
+  const run = page.evaluate(([level, opts, after]) => new Promise((done) => {
+    const game = window.__game, frames = [], longTasks = [], targets = [];
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) longTasks.push([entry.startTime, entry.duration]);
+    });
+    observer.observe({ type: 'longtask', buffered: true });
+    const root = () => document.getElementById('loadscreen');
+    const fill = () => root() && root().querySelector('.fill');
+    let lastTarget = '';
+    const began = performance.now();
+    window.__fgBegan = began;
+    game.launch(level, 'hatch-rwd', opts);
+    const callMs = performance.now() - began;
+    let freeAt = 0;
+    const tick = (now) => {
+      const el = root(), bar = fill();
+      const cls = el ? el.className : '';
+      let value = -1;
+      if (bar) {
+        const matrix = getComputedStyle(bar).transform;
+        value = matrix && matrix !== 'none' ? +matrix.split('(')[1].split(',')[0] : 1;
+        const target = bar.style.transform + '|' + bar.style.transition;
+        if (target !== lastTarget) { lastTarget = target; targets.push([now, target]); }
+      }
+      const tiles = game.marks && game.marks.tiles ? game.marks.tiles.byKey.size : 0;
+      frames.push([now, cls, value, game.raceHeld ? 1 : 0, game.renderer.groundRenders || 0,
+        tiles, game.stepsLastFrame || 0, game.renderer.flying ? 1 : 0, game.renderer.tileMs || 0]);
+      if (game.car && !game.raceHeld && !freeAt) freeAt = now;
+      if (freeAt && now - freeAt > after * 1000) {
+        observer.disconnect();
+        const tip = root() && root().querySelector('.tip');
+        done({ frames, longTasks, targets, began, callMs, freeAt,
+          tip: tip ? tip.textContent : '', errors: [] });
+      } else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }), [LEVEL, opts, AFTER]);
+  const result = await run;
+  const { profile } = await cdp.send('Profiler.stop');
+  const rel = (time) => time - result.began;
+  const frames = result.frames.map((row) => ({ t: rel(row[0]), cls: row[1], bar: row[2], held: row[3],
+    ground: row[4], tiles: row[5], steps: row[6], flying: row[7], tileMs: row[8] }));
+  const shown = frames.find((row) => row.cls === '' && row.bar >= 0);
+  const fade = frames.find((row) => row.cls === 'fading' || row.cls === 'gone' && row.t > 100);
+  const fadeAt = fade ? fade.t : null;
+  const free = rel(result.freeAt);
+  const firstStep = frames.find((row) => row.steps > 0 && !row.held && row.t >= free - 1);
+  const atFade = frames[Math.max(0, frames.indexOf(fade))];
+  const atFree = frames.find((row) => row.t >= free) || frames.at(-1);
+  const longBefore = result.longTasks.filter(([start]) => rel(start) < (fadeAt ?? 0) - 50).length;
+  // the profile's samples placed on the page's clock
+  const times = [];
+  let clock = profile.startTime / 1000;
+  for (const delta of profile.timeDeltas) { clock += delta / 1000; times.push(clock); }
+  const offset = ref - profile.startTime / 1000;
+  const byNode = new Map(profile.nodes.map((node) => [node.id, node]));
+  const nameOf = (id) => {
+    const frame = byNode.get(id).callFrame;
+    return `${frame.functionName || '(anon)'} ${(frame.url || '').split('/src/')[1] || ''}:${frame.lineNumber + 1}`;
+  };
+  const selfIn = (from, to) => {
+    const map = new Map();
+    profile.samples.forEach((id, i) => {
+      const time = times[i] + offset;
+      if (time >= from && time <= to) {
+        map.set(nameOf(id), (map.get(nameOf(id)) || 0) + (profile.timeDeltas[i] || 0) / 1000);
+      }
+    });
+    return [...map].sort((a, b) => b[1] - a[1]).slice(0, 4)
+      .map(([key, ms]) => `${Math.round(ms)}ms ${key}`);
+  };
+  // inclusive ms by function over the window after the fade (each function once a sample)
+  const parent = new Map();
+  for (const node of profile.nodes) for (const child of node.children || []) parent.set(child, node.id);
+  const inclusive = new Map();
+  const windowFrom = result.began + (fadeAt ?? 0), windowTo = result.began + free + AFTER * 1000;
+  profile.samples.forEach((id, i) => {
+    const time = times[i] + offset;
+    if (time < windowFrom || time > windowTo) return;
+    const seen = new Set();
+    for (let at = id; at != null; at = parent.get(at)) {
+      const key = nameOf(at);
+      if (!seen.has(key)) {
+        seen.add(key);
+        inclusive.set(key, (inclusive.get(key) || 0) + (profile.timeDeltas[i] || 0) / 1000);
+      }
+    }
+  });
+  const top = [...inclusive].filter(([key]) => !/^\((root|program|idle)/.test(key)).sort((a, b) => b[1] - a[1])
+    .slice(0, +(env.TOP || 40)).map(([key, ms]) => Math.round(ms) + 'ms ' + key);
+  const tasks = result.longTasks.filter(([start]) => rel(start) >= (fadeAt ?? 0) - 50
+    && rel(start) <= free + AFTER * 1000).map(([start, dur]) => ({ at: Math.round(rel(start)),
+    ms: Math.round(dur), top: selfIn(start, start + dur) }));
+  // the frames after the fade
+  const post = frames.filter((row) => row.t >= (fadeAt ?? 0));
+  const gaps = post.map((row, i) => (i ? row.t - post[i - 1].t : 0));
+  // the bar against the share of the time to the fade (the screen's time as the whole)
+  const bars = frames.filter((row) => row.bar >= 0 && row.cls !== 'gone' && row.t < (fadeAt ?? 1e9));
+  const total = fadeAt ?? bars.at(-1)?.t ?? 1;
+  let back = 0, jump = 0, stall = 0, stallFrom = 0, worstOff = 0, flat = bars[0]?.t || 0;
+  bars.forEach((row, i) => {
+    if (!i) return;
+    const diff = row.bar - bars[i - 1].bar;
+    if (diff < -0.001) back += -diff;
+    jump = Math.max(jump, diff);
+    if (Math.abs(diff) > 0.002) flat = row.t;
+    if (row.t - flat > stall) { stall = row.t - flat; stallFrom = flat; }
+    worstOff = Math.max(worstOff, Math.abs(row.bar - Math.min(1, row.t / total)));
+  });
+  const trace = [0.1, 0.25, 0.5, 0.75, 0.9].map((share) => {
+    const row = bars.find((item) => item.t >= share * total) || bars.at(-1);
+    return `${Math.round(share * 100)}%t->${row ? row.bar.toFixed(2) : '-'}`;
+  });
+  const summary = {
+    level: LEVEL, size: `${WIDTH}x${HEIGHT}`, cpu: RATE, query: QUERY, ai: opts.ai,
+    callMs: Math.round(result.callMs), screenUpMs: Math.round(fadeAt ?? -1),
+    freeMs: Math.round(free), firstStepMs: firstStep ? Math.round(firstStep.t) : null,
+    tipChars: result.tip.length, tip: result.tip.slice(0, 40),
+    longTasksBeforeFade: longBefore, longTasksAfterFade: tasks.length,
+    longMsAfterFade: tasks.reduce((sum, task) => sum + task.ms, 0), tasks: tasks.slice(0, 12),
+    postGapsOver50: gaps.filter((gap) => gap > 50).length, postWorstGap: Math.round(Math.max(0, ...gaps)),
+    marksTilesAtFade: atFade.tiles, marksTilesAtFree: atFree.tiles, marksTilesEnd: frames.at(-1).tiles,
+    groundPaintsAtFade: atFade.ground, groundPaintsAtFree: atFree.ground,
+    groundPaintsEnd: frames.at(-1).ground,
+    bar: { backSum: +back.toFixed(3), maxJump: +jump.toFixed(3), longestFlatMs: Math.round(stall),
+      flatFromMs: Math.round(stallFrom), worstOffTimeShare: +worstOff.toFixed(2), trace },
+    targets: result.targets.map(([time, target]) => `${Math.round(rel(time))}:${target.replace('scaleX', 'x')}`)
+      .slice(0, 16),
+    top,
+    errors,
+  };
+  console.log(JSON.stringify(summary));
+} finally {
+  await browser?.close();
+  server.stop();
+}
+process.exit(0);
