@@ -26,6 +26,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'rate down in a cone lane, anything different with the switch off.',
   },
   {
+    id: 'loadall',
+    added: '2026-12-20',
+    name: 'Loading screen: everything loads behind it, the bar tells the truth',
+    where: 'Test link + &loadall=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): '
+      + 'start a rally stage (Sweaty Lamb, Dakar 1), a circuit, a hill climb, the highway; '
+      + 'also RESTART',
+    try: 'Watch the bar: it should move all the way with the work, never go back, never sit full '
+      + 'before the screen goes. Then the fly-in: the earlier cars\' tyre marks on a stage should '
+      + 'already be on the ground from the first picture, nothing popping in; the first seconds '
+      + 'of the race should not hitch. Optional &tipms=N keeps the screen up N ms at the least '
+      + '(to read the tip): tell me what N reads well.',
+    wrong: 'A bar that stalls for seconds, jumps, or goes back; marks appearing during the '
+      + 'fly-in; a hitch in the first seconds of the race; a loading screen that is clearly '
+      + 'longer than without &loadall=1.',
+  },
+  {
     id: 'hwsolofix',
     added: '2026-12-20',
     name: 'Highway runs with a finish: one start line, one finish line, solo too',

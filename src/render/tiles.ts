@@ -21,7 +21,7 @@ import { ZOOM_MIN } from "../render.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { stepForZoom } from "./tilesSteps.ts";
 import {
-  drawDensity, keepPlan, paintPlan, planFly, tileLimit, uploadPlan,
+  drawDensity, keepPlan, paintPlan, planFly, planLeft, tileLimit, uploadPlan,
 } from "./tilesDensity.ts";
 import type { DensityOps } from "./tilesDensity.ts";
 
@@ -541,5 +541,6 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
       const sink = helpers.groundSink();
       return sink ? uploadPlan(tcx, sink, most) : false;
     },
+    planLeft: () => planLeft(tcx, helpers.groundSink()),
   };
 }

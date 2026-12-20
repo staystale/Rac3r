@@ -119,6 +119,33 @@ restart in the menu, as before. No fly-in follows it (`holdRace` ends at once: t
 `pickLoadTip`: random, never the same twice running; `loadscreen.ts` .tip, the menu's small face
 and plain-text colour); the stages and the 300 ms minimum are as without it. A tip about a
 control or rule the game does not have is left out of the list, not reworded.
+LOADING ALL (?loadall, under test 12-20, worker FG; `game/loading.ts readyStagesAll`): off, everything above as is. On: the
+ending stages are field (waiting for the lined-up field), preroll (counted by the start clock),
+picture, laid, warm, ground, upload, firstframe. MOVED behind the screen: (1) the earlier cars'
+marks tiles for every view of the fly-in's path, not only 400 m round the grid (`laidready.ts`
+boxes from `renderer.flyBoxes`, `tilesDensity.ts flyPathViews` at zoom 0): tile makes and draws
+in the fly-in 26 / 379 ms at CPU x4 (Sweaty Lamb / Dakar 1 phone size) -> 0; (2) the walls' reach
+field (`reachfield.ts warmReachField`, what the first sim step built: 0.3-2.4 s at x4, Spa the
+most; the worst frame after the fade Spa 2233 -> 333 ms); (3) one frame drawn behind the screen
+(`registerWarmFrame`, wallDt 0: the first-use builds of a frame - patterns, palette, sprites,
+HUD text): the first task over 100 ms after the fade 250 -> 120 ms (Spa), 632 -> 137 (hill
+climb), 423 -> 180 (highway). NOT moved: sound parsing (a stage was built and dropped: nothing of
+it left after the fade on the PC), the AI lines' first profile (needs the drivers' traits, drawn
+inside spawnAI from a random seed), the testcentre's roaming traffic's first plan, the ground
+tiles the prefetch paints a frame at a time. THE BAR: shares are ms (`STAGE_MS_GUESS`, or what that
+stage took the last time that TRACK loaded, kept in localStorage 'rac3r.loadms'); a stage with a
+count (preroll: start clock; laid: rows and boxes; ground: tiles unpainted of the plan,
+`renderer.plannedLeft`; upload: tiles not on the GPU) moves the bar on every slice, easing over the
+time since the last mark, never back, never above 98.5 % until the work is done; a stage without
+one (build, field, picture) eases over its estimate. The first load of a long level on a device
+still sits while one task runs (field of the hill climb ~20 s at x4, Dakar's picture ~35-65 s);
+from the second load of that track the estimate is its own. MEASURED (PC, CPU x4, 844x390, 3
+pairs, medians; tools/scratch/fg-load.mjs, fg-sweep.mjs): biggest jump of the bar 0.36 -> 0.24 of
+the bar everywhere; second load (stage times kept) longest still time of the bar Sillystone 4.9 ->
+1.2 s, hill climb 40 -> 8.6 s. COST: the load is longer by what was moved (warm + firstframe +
+laid boxes, ~0.4-0.8 s on a light level, 1-3 s on Spa at x4); machine noise between pairs was
+2x, so load times are read per pair, not as one number. ?tipms=N: the screen stays up N ms at
+the least (tip reading); absent, MIN_SCREEN_MS only.
 
 THE WALKTHROUGH CARDS' LOOK (passed 12-14, the default; `guidestyle.ts`, called from `guide.ts`): every how-to-play and rules card is painted in the
 menu's look - the loading screen's pane (black edge, burnt-brown inner line, hard shadow), the title in

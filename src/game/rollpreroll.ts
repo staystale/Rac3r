@@ -66,6 +66,15 @@ export function prerollLeft(): boolean {
 }
 
 /**
+ * The share of the pre-roll run, for the loading bar (?loadall).
+ * @returns 0..1 (1 when there is none to run)
+ */
+export function prerollFraction(): number {
+  const target = prerollTarget();
+  return target > 0 ? Math.max(0, Math.min(1, game.start.t / target)) : 1;
+}
+
+/**
  * One slice of the pre-roll: sim steps until SLICE_MS has gone or the target is reached; the
  * start marks itself pre-rolled at the end (the fly-in then lets the sim run - game/loop.ts).
  */
