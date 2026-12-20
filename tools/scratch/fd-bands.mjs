@@ -38,3 +38,20 @@ for (const n of names) {
   const seen = new Set(), stuck = resets.filter((r) => !all.some((x) => x.kind !== 'reset' && x.kind !== 'car' && x.lv === r.lv && x.seed === r.seed && x.car === r.car && r.t >= x.t && r.t - x.t <= 15));
   console.log(`${n.padEnd(7)} spins ${cell(sp)} | well-off ${cell(off)} | hits ${hits.length} (closing 6-10 ${hits.length - hardHit.length}, 10+ ${hardHit.length}; the hit car put back ${hits.filter(put).length}) | put-backs ${resets.length} (${stuck.length} with no incident before = stuck)`);
 }
+console.log('SPREAD by seed (all circuits of one seed summed): incidents off+spin+hit+reset, off-road car-s; min / median / max, then the per-seed list');
+const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+for (const n of names) {
+  const bySeed = {}, offBy = {};
+  for (const r of rows[n]) {
+    if (r.kind === 'car') offBy[r.seed] = (offBy[r.seed] || 0) + r.off;
+    else if (['off', 'spin', 'hit', 'reset'].includes(r.kind)) bySeed[r.seed] = (bySeed[r.seed] || 0) + 1;
+  }
+  const seeds = Object.keys(offBy), inc = seeds.map((s) => bySeed[s] || 0), off = seeds.map((s) => Math.round(offBy[s]));
+  console.log(`${n.padEnd(7)} inc ${Math.min(...inc)} / ${med(inc)} / ${Math.max(...inc)} [${inc.join(' ')}] | off-road ${Math.min(...off)} / ${med(off)} / ${Math.max(...off)} [${off.join(' ')}]`);
+}
+console.log('LAPS per circuit (mean lap after the first, all cars, s; and the fastest car-lap):');
+for (const n of names) {
+  const per = {};
+  for (const r of rows[n].filter((x) => x.kind === 'car')) { const m = meanLap(r); if (m) (per[r.lv] ||= []).push([m, Math.min(...r.laps.slice(1).concat(r.laps.length < 2 ? r.laps : []))]); }
+  console.log(`${n.padEnd(7)} ` + Object.entries(per).map(([lv, l]) => `${lv} ${(l.reduce((a, c) => a + c[0], 0) / l.length).toFixed(1)} (best ${Math.min(...l.map((c) => c[1])).toFixed(1)})`).join(' | '));
+}
