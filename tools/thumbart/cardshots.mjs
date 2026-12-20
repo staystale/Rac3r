@@ -24,6 +24,9 @@ const SAMPLES = [
   { id: 'spikes-peak', category: 'HILL CLIMBS', card: 'Spikes' },
   { id: 'testcentre', category: 'TEST GROUNDS', card: 'TEST CENTRE', query: '&tcmap=1' },
   { id: 'hw-canyon', category: 'ENDLESS ROADS', card: 'DEAF VALLEY' },
+  // a road layout: the scenery's card first, then the road's
+  { id: 'hw-countryside-twisty', category: 'ENDLESS ROADS', via: 'COUNTRYSIDE',
+    card: 'SINGLE LANE' },
 ]
   .filter((sample) => !process.env.ONLY || process.env.ONLY.split(',').includes(sample.id));
 const SIZES = [[844, 390], [390, 844]];
@@ -47,6 +50,9 @@ for (const [width, height] of SIZES) {
     await page.locator('button', { hasText: 'TEST MODE' }).first().click({ force: true });
     await page.locator('button.cat', { hasText: sample.category }).first()
       .click({ force: true });
+    if (sample.via) {
+      await page.locator('button.card', { hasText: sample.via }).first().click({ force: true });
+    }
     const card = page.locator('button.card', { hasText: sample.card }).first();
     await card.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);

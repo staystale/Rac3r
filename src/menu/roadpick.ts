@@ -155,7 +155,10 @@ export function showRoadList(menu: Menu, scenery: string) {
       saveProfile(profile);
       if (level) showSetup(menu, level, { road: key, scenery });
     }, 'card' + (key === (profile.hwRoad || 'motorway') ? ' on' : ''));
-    button.appendChild(paintCard(scenery, key));
+    const card = paintCard(scenery, key);
+    button.appendChild(card);
+    // (a layout with a hand-made picture, art/index.json 'hw-<scenery>-<road>', shows it)
+    void paintSceneryPicture(scenery + '-' + key, card);
     addElement(button, 'span', entry.name, 'nm');
     addElement(button, 'span', entry.line, 'k');
   }
