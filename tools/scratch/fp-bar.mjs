@@ -78,7 +78,7 @@ async function plot(series, extra, file, title) {
   await page.evaluate(([data, info, label]) => {
     const canvas = document.getElementById('c'), g2 = canvas.getContext('2d');
     const left = 60, top = 40, plotW = 1010, plotH = 420;
-    const tMax = Math.max(info.endAt, ...data.map((row) => row[0])) / 1000 + 0.3;
+    const tMax = Math.max(info.endAt, info.hideAt || 0) / 1000 + 0.5;
     const px = (sec) => left + (sec / tMax) * plotW, py = (v) => top + plotH * (1 - v);
     g2.fillStyle = '#fff'; g2.fillRect(0, 0, 1100, 520);
     g2.font = '12px sans-serif'; g2.fillStyle = '#000';
@@ -172,7 +172,7 @@ for (const spec of CASES) {
   const cdp = await ctx.newCDPSession(page);
   const frames = [];
   cdp.on('Page.screencastFrame', (frame) => {
-    frames.push({ ts: frame.metadata.timestamp * 1000, data: frame.data });
+    frames.push({ ts: Date.now(), data: frame.data });
     cdp.send('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch(() => undefined);
   });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
@@ -186,6 +186,11 @@ for (const spec of CASES) {
       const fill = root && root.querySelector('.fill');
       if (!fill) return requestAnimationFrame(watch);
       new MutationObserver(() => {
+        if (!log.geo && root.className === '') {
+          const well = root.querySelector('.well').getBoundingClientRect();
+          if (well.width > 0) log.geo = { x: well.left + 2, y: well.top + well.height / 2,
+            w: well.width - 4, vw: document.documentElement.clientWidth };
+        }
         log.writes.push([performance.now(), fill.style.transform, fill.style.transition,
           fill.className]);
       }).observe(fill, { attributes: true, attributeFilter: ['style', 'class'] });
@@ -210,11 +215,7 @@ for (const spec of CASES) {
   const log = await page.evaluate(() => ({ ...window.__fp,
     marks: performance.getEntriesByType('mark').filter((mark) => mark.name.startsWith('load:') && mark.startTime >= window.__fp.began)
       .map((mark) => [mark.name.slice(5), mark.startTime]) }));
-  const geo = await page.evaluate(() => {
-    const well = document.querySelector('#loadscreen .well').getBoundingClientRect();
-    return { x: well.left + 2, y: well.top + well.height / 2, w: well.width - 4,
-      vw: document.documentElement.clientWidth };
-  });
+  const geo = log.geo;
   const epoch = await page.evaluate(() => performance.timeOrigin);
   const bars = await readBars(frames, geo);
   const began0 = log.began;
