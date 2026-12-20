@@ -4,11 +4,12 @@ import { carSurfMu } from '../physics/axlegrip.ts';
 import { debugValue } from "../core/debug.ts";
 import { racedPast, racingNot } from "./ghostWay.ts";
 import { GRAVITY } from "../cars.ts";
-import { OBST_CLEAR, carGrip, profileOf } from "./line.ts";
+import { carGrip, profileOf } from "./line.ts";
+import { obstacleStep } from "./driverObstacle.ts";
 import type { AiCar, CarsAcc, CarsEnv, DriveCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import {
-  OBJECT_MORE, clearOf, matchSpeed, reachOf, readBraking, readGain, swerveCap,
+  clearOf, matchSpeed, reachOf, readBraking, readGain, swerveCap,
 } from "./dodge.ts";
 import { blockOn, boxedLane, gapLine, seeCar } from "./gapPick.ts";
 import {
@@ -32,65 +33,6 @@ const WIDE = +(debugValue("WIDE") ?? 0.8), WIDE_SLOW = 2.5;
 const START_GAP = 1.3;
 // m/s under the leading car's speed a car giving way to it drops to (alongsideCar)
 const YIELD_V = 0.5;
-
-/**
- * An obstacle off the road is not in the way - unless it is a standing post (a car off
- * the road steers round a lamp post too).
- * @param obstacle the obstacle
- * @param offCentre its m off the road's middle
- * @param edge m from the middle the road runs to
- * @returns true to pass it by
- */
-const offRoadSkip = (obstacle: { fixed?: boolean }, offCentre: number, edge: number) =>
-  !obstacle.fixed && Math.abs(offCentre) > edge;
-
-/** Steps round a loose obstacle (cone, tyre) in the way; the dodge target, or null. */
-export function obstacleStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx: number,
-    idx: (pos: number) => number, speed: number, prec: number, lineOff: number,
-    myLat: number, latLim: number, latT: number, dt: number) {
-  const { line, main, state } = drv;
-  const pts = path.pts, cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  let dodge: number | null = null;
-  const onLine = path === main ? lineOff : 0;
-  // (running its own line to a gate: where it will be at a point ahead, ai/gateBlind.ts)
-  const own = state.ownShape;
-  const shift = (pos: number) => (own ? own.nudgeAt(pos) - own.here : 0);
-  // ---- OBSTACLES (requirement: AI need to see tyres and cones as obstacles — although optional
-  // ones haha — but try and avoid them on rally stages / tracks): ctx.obstacles = loose objects
-  // near this car ({ x, y, r }, main.ts). One in my path ahead, on the road ->
-  // step round it on the side with room; no room -> drive through (optional). Cars come first:
-  // only when no car is in the way. A more
-  // precise driver sees it further ahead.
-  if (ctx.obstacles) {
-    const reach = 6 + speed * (0.6 + 0.6 * prec + OBJECT_MORE); let best = null;
-    for (const obstacle of ctx.obstacles) {
-      const relX = obstacle.x - car.x, relY = obstacle.y - car.y,
-          fwd = relX * cosH + relY * sinH;
-      if (fwd < 2 || fwd > reach) continue;
-      const lat = -relX * sinH + relY * cosH; if (Math.abs(lat) > 8) continue;
-      const pos = idx(nearIdx + Math.round(fwd / path.sp)), pathPt = pts[pos], obstLat = (
-          obstacle.x - pathPt.x) * -Math.sin(pathPt.h) + (obstacle.y - pathPt.y) * Math.cos(
-          pathPt.h);
-      // off the road: not in the way (a standing post is, to a car off the road too)
-      if (offRoadSkip(obstacle, onLine + obstLat, path === main ? line.hw + 0.5 : 6)) continue;
-      if (Math.abs(obstLat - myLat - shift(pos)) < obstacle.r + OBST_CLEAR && (
-          !best || fwd < best.f)) best = {
-        f: fwd, oc: obstLat, r: obstacle.r, sh: shift(pos)
-      };
-    }
-    if (best) {
-      const clearance = best.r + OBST_CLEAR + 0.2;
-      const cands = [best.oc + clearance, best.oc - clearance].filter(
-          (cand) => Math.abs(onLine + cand) <= latLim).sort(
-          (first, second) => Math.abs(first - myLat) - Math.abs(second - myLat));
-      if (cands.length) {
-        dodge = cands[0] - latT - best.sh;
-        state.obst = (state.obst || 0) + dt;
-      }
-    }
-  }
-  return dodge;
-}
 
 /** The path index nearest to a car, searched from 16 m behind to just past it. */
 export function closestPathIdx(drv: Drv, env: CarsEnv, other: AiCar, fwd: number) {
