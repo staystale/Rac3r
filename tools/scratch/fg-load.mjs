@@ -23,7 +23,20 @@ try {
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err.stack || err).split('\n').slice(0, 3).join(' / ')));
   const cdp = await ctx.newCDPSession(page);
-  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0${QUERY}`);
+  const url = `${server.url}/?touch=1&guide=0&menu=0&rules=0${QUERY}`;
+  if (env.TWICE) {
+    // (a first load of the same start in this browser, its stage times kept for the second)
+    const first = await ctx.newPage();
+    await first.goto(url);
+    await first.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 180000 });
+    await first.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
+    await first.evaluate(([level, launchOpts]) => window.__game.launch(level, 'hatch-rwd', launchOpts),
+      [LEVEL, opts]);
+    await first.waitForFunction(() => window.__game.car && !window.__game.raceHeld
+      && document.getElementById('loadscreen').className === 'gone', null, { timeout: 400000 });
+    await first.close();
+  }
+  await page.goto(url);
   await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 180000 });
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: RATE });
@@ -170,23 +183,45 @@ try {
   // the frames after the fade
   const post = frames.filter((row) => row.t >= (fadeAt ?? 0) && row.t <= free + 3000);
   const gaps = post.map((row, i) => (i ? row.t - post[i - 1].t : 0));
-  // the bar against the share of the time to the fade (the screen's time as the whole)
-  const bars = frames.filter((row) => row.bar >= 0 && row.cls !== 'gone' && row.t < (fadeAt ?? 1e9));
-  const total = fadeAt ?? bars.at(-1)?.t ?? 1;
-  let back = 0, jump = 0, stall = 0, stallFrom = 0, worstOff = 0, flat = bars[0]?.t || 0;
-  bars.forEach((row, i) => {
-    if (!i) return;
-    const diff = row.bar - bars[i - 1].bar;
-    if (diff < -0.001) back += -diff;
-    jump = Math.max(jump, diff);
-    if (Math.abs(diff) > 0.002) flat = row.t;
-    if (row.t - flat > stall) { stall = row.t - flat; stallFrom = flat; }
-    worstOff = Math.max(worstOff, Math.abs(row.bar - Math.min(1, row.t / total)));
+  // the bar from the marks the loader set (a target and an ease each; the page is blocked in
+  // between, so frame samples cannot see it): the bar's curve, its plateaus (no move for 500 ms
+  // or more) and its distance from the share of the time gone to the fade
+  const total = fadeAt ?? 1;
+  const marks = result.targets.map(([time, text]) => {
+    const [value, ease] = [+text.match(/scaleX\(([\d.]+)\)/)?.[1] ?? NaN,
+      +text.match(/transform (\d+)ms/)?.[1] ?? 0];
+    return { t: rel(time), value, ease };
+  }).filter((mark) => Number.isFinite(mark.value) && mark.t >= -500);
+  const curve = (time) => {
+    let level = 0, from = 0;
+    for (const mark of marks) {
+      if (mark.t > time) break;
+      const done = mark.ease ? Math.min(1, (time - mark.t) / mark.ease) : 1;
+      level = from + (mark.value - from) * done;
+      if (done >= 1) from = mark.value;
+      else { from = level; break; }
+    }
+    return level;
+  };
+  const plateaus = [];
+  let back = 0, jump = 0;
+  marks.forEach((mark, i) => {
+    const prior = i ? marks[i - 1].value : 0, next = marks[i + 1]?.t ?? total;
+    if (mark.value < prior - 0.001) back += prior - mark.value;
+    if (mark.value > prior) {
+      jump = Math.max(jump, mark.value - prior);
+      const still = next - (mark.t + mark.ease);
+      if (still >= 500) plateaus.push([Math.round(mark.t + mark.ease), Math.round(still)]);
+    }
   });
-  const trace = [0.1, 0.25, 0.5, 0.75, 0.9].map((share) => {
-    const row = bars.find((item) => item.t >= share * total) || bars.at(-1);
-    return `${Math.round(share * 100)}%t->${row ? row.bar.toFixed(2) : '-'}`;
-  });
+  let worstOff = 0, sumSquares = 0, samples = 0;
+  for (let time = 0; time <= total; time += 50) {
+    const off = Math.abs(curve(time) - Math.min(1, time / total));
+    worstOff = Math.max(worstOff, off);
+    sumSquares += off * off;
+    samples++;
+  }
+  const trace = [0.1, 0.25, 0.5, 0.75, 0.9].map((share) => `${Math.round(share * 100)}%t->${curve(share * total).toFixed(2)}`);
   const summary = {
     level: LEVEL, size: `${WIDTH}x${HEIGHT}`, cpu: RATE, query: QUERY, ai: opts.ai,
     callMs: Math.round(result.callMs), screenUpMs: Math.round(fadeAt ?? -1),
@@ -198,11 +233,15 @@ try {
     marksTilesAtFade: atFade.tiles, marksTilesAtFree: atFree.tiles, marksTilesEnd: frames.at(-1).tiles,
     groundPaintsAtFade: atFade.ground, groundPaintsAtFree: atFree.ground,
     groundPaintsEnd: frames.at(-1).ground,
-    bar: { backSum: +back.toFixed(3), maxJump: +jump.toFixed(3), longestFlatMs: Math.round(stall),
-      flatFromMs: Math.round(stallFrom), worstOffTimeShare: +worstOff.toFixed(2), trace },
+    bar: { backSum: +back.toFixed(3), maxJump: +jump.toFixed(3), plateauCount: plateaus.length,
+      plateauMs: plateaus.reduce((sum, item) => sum + item[1], 0),
+      longestPlateauMs: Math.max(0, ...plateaus.map((item) => item[1])), plateaus: plateaus.slice(0, 6),
+      worstOffTimeShare: +worstOff.toFixed(2), rmsOff: +Math.sqrt(sumSquares / samples).toFixed(3),
+      trace },
     stages: result.marks.map(([name, time]) => `${name}@${Math.round(rel(time))}`),
+    bigTasks: tasks.filter((task) => task.ms >= 100).map((task) => task.ms),
     targets: result.targets.map(([time, target]) => `${Math.round(rel(time))}:${target.replace('scaleX', 'x')}`)
-      .slice(0, 16),
+      .slice(0, 12),
     top, nativeTop, excess, marksMs, loadMs,
     errors,
   };

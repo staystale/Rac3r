@@ -8,7 +8,6 @@
 // in. Race time, the AI and the sim are held while the screen or the fly-in is up (loop.ts). The
 // race behind the menu never shows it. Switch off: nothing here runs.
 import { FIX } from '../core/fixes.ts';
-import { parseBacklog } from '../audiodecode.ts';
 import { warmReachField } from '../world/reachfield.ts';
 import { createLoadScreen } from '../menu/loadscreen.ts';
 import { PRESS_BLINK_MS } from '../menu/pixelstyle.ts';
@@ -56,7 +55,7 @@ const stageMs = new Map<string, number>();
 // been timed): MEASURED, see ENGINE.md LOADING ALL
 const STAGE_MS_GUESS: Record<string, number> = {
   leave: 50, build: 1100, settle: 50, launch: 70, restart: 300, field: 1250, preroll: 400,
-  picture: 800, laid: 40, warm: 150, ground: 520, upload: 70, sounds: 150, firstframe: 300,
+  picture: 800, laid: 40, warm: 150, ground: 520, upload: 70, firstframe: 300,
 };
 // ?loadall: ms each stage took the last times a track was loaded (kept in the browser, so the first
 // load of a session knows too); "track|stage" -> ms
@@ -191,12 +190,11 @@ export function readyStages(): LoadStage[] {
 /**
  * ?loadall: the stages every load ends with, the field and the pre-roll apart (the bar counts the
  * pre-roll), the laid tracks ready for the whole fly-in, what the race's first step builds built
- * (the walls' reach field), the ground counted tile by tile, the sounds' parsing done, and one
+ * (the walls' reach field), the ground counted tile by tile, and one
  * frame drawn behind the screen (what the first frame builds on first use).
  * @returns the stages
  */
 function readyStagesAll(): LoadStage[] {
-  let soundPeak = 0;
   const left = () => shared.renderer.plannedLeft();
   return [
     { key: 'field', weight: 0.1, work: () => undefined, more: () => state.fieldsQueued > 0 },
@@ -225,12 +223,6 @@ function readyStagesAll(): LoadStage[] {
       const plan = left();
       return state.planned && plan.total ? 1 - plan.unuploaded / plan.total : 0;
     } },
-    // (the files being parsed are the CPU work of sounds fetched already; the net is not waited on)
-    { key: 'sounds', weight: 0.02, work: () => undefined, more: () => parseBacklog() > 0,
-      fraction: () => {
-        soundPeak = Math.max(soundPeak, parseBacklog());
-        return soundPeak ? 1 - parseBacklog() / soundPeak : 0;
-      } },
     { key: 'firstframe', weight: 0.03, work: () => warmFrame?.() },
   ];
 }

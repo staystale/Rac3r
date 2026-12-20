@@ -46,15 +46,6 @@ function takeTurn(priority: number): Promise<void> {
   });
 }
 
-/**
- * How many files are being parsed or wait their turn (the loading screen's sounds stage: the CPU
- * work left, not the network's).
- * @returns the count
- */
-export function parseBacklog(): number {
-  return WAITING.length + (isBusy ? 1 : 0);
-}
-
 /** Passes the decoder to the next file waiting. */
 function giveTurn(): void {
   if (!WAITING.length) {

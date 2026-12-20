@@ -16,8 +16,9 @@ export const TEST_LIST: TestEntry[] = [
     id: 'loadall',
     added: '2026-12-20',
     name: 'Loading screen: everything loads behind it, the bar tells the truth',
-    where: 'Test link + &loadall=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): start a '
-      + 'rally stage (Sweaty Lamb, Dakar 1), a circuit, a hill climb, the highway; also RESTART',
+    where: 'Test link + &loadall=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): '
+      + 'start a rally stage (Sweaty Lamb, Dakar 1), a circuit, a hill climb, the highway; '
+      + 'also RESTART',
     try: 'Watch the bar: it should move all the way with the work, never go back, never sit full '
       + 'before the screen goes. Then the fly-in: the earlier cars\' tyre marks on a stage should '
       + 'already be on the ground from the first picture, nothing popping in; the first seconds '
