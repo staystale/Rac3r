@@ -77,7 +77,7 @@ export function rigShare(ctx: TrafficCtx): number {
   if (!cfg) return 0;
   // (?hwlorries: the chance of a rig is what brings the MOVING traffic's rig count to the ask's
   // share of it (steerRigAsk steers the ask by what is on screen), counting the vehicle being
-  // dealt: with an ask of 3 %, 0 rigs of 24 is a 78 % chance, 1 of 24 none - no rig clump blocks
+  // dealt: with an ask of 3 %, 0 rigs of 24 is a 75 % chance, 1 of 24 none - no rig clump blocks
   // the next, and no step of 1/24 overshoots)
   if (FIX.hwlorries !== null) {
     const { live, rigs } = movingCount(ctx);
