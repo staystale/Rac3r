@@ -26,6 +26,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'getting lights or a finish.',
   },
   {
+    id: 'cardlen',
+    added: '2026-12-20',
+    name: 'Every track card shows its length (a fix, no switch)',
+    where: 'Test link: TEST MODE > RALLY STAGES, HILL CLIMBS, CIRCUITS',
+    try: 'Every card has a length line under its name: STAGE for a stage (the eight new set '
+      + 'stages and the stage generator now too), COURSE for the three hill '
+      + 'climbs, LAP or LAPS for a circuit. The endless roads and the test grounds show none.',
+    wrong: 'A stage, hill climb or circuit card with no length line, a length that is not the '
+      + 'stage or lap you drive, a card text that no longer fits.',
+  },
+  {
     id: 'hwlorries',
     added: '2026-12-20',
     name: 'Highway lorries: a dial, ?hwlorries=3 or 5 is that per cent of the vehicles you see',

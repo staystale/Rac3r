@@ -1855,6 +1855,12 @@ LAP LENGTHS AS DATA (the default since 11-14): the menu's track cards show each 
 `lapOf`, which traces a venue's whole road; without it a list's open traced every venue in it
 (MEASURED, CPU x4: 2-3.4 s on the first list opened; with it no task over 50 ms). Run the tool when
 a level is added or its road changes; `--check` (in `runall`, so CI) fails naming a stale length.
+EVERY CARD HAS ITS LENGTH (12-20, a fix, no switch): the 8 set rally stages (`stage-*`), the 3 hill
+climbs and the generator's default stage had none - they carry no `subtrack` or `gen.km` until built, so
+`lapOf` returned 0. It now builds a level that has neither (`builtLapOf`: its `gen.km`, else its
+`stage.finish`, one build, only in the tool's measuring) and the table holds them. A hill climb's card
+reads COURSE, a stage STAGE, a circuit LAP; the generator card shows its stage's km. The endless
+roads show nothing (their finish is chosen in the setup, default endless); the test grounds none.
 
 THE RALLY STAGES' THUMBNAILS SHIPPED (the default since 11-14): `tools/thumbs.mjs` and
 `tools/thumbcheck.mjs` now take the rally stages too (`addStageLevels`, as `main.ts`), so their
