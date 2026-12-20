@@ -15,6 +15,7 @@
 // random draw) through gateLean, so the marks match where the cars drive.
 import { FIX } from '../core/fixes.ts';
 import { dealt } from './cornerLine.ts';
+import { groundAt } from '../world/wear.ts';
 import type { Level } from '../world/types.ts';
 import type { AiCar, RacingLine, Traits } from './types.ts';
 
@@ -35,8 +36,15 @@ const MIN_CROSS = 0.25;
 // m a laid track's kink at a gate is smoothed over (the turn the car makes through it: about 1.5 s
 // at 20 m/s)
 const KINK_SMOOTH_M = 30;
-// the salt that tells the gate picks from the corner habits
-const PICK_SALT = 1000;
+// the salt that tells the gate picks from the corner habits, and the one for whether it notices
+// the ground
+const PICK_SALT = 1000, NOTICE_SALT = 3000;
+// the ground a driver goes round if it can: a surface that ploughs at least this (sand 1.9, snow 1,
+// bush 0.8, deep mud), read every SOFT_STEP_M along the line it means to drive
+const SOFT_PLOUGH = 0.6, SOFT_STEP_M = 10;
+// the points across the gate it weighs, a share of the gate's room apart, and the share of the
+// ground a driver of skill 0 fails to notice (cornerLine.ts NOTICE_WEAK)
+const ALTERNATIVES = 8, ALTERNATIVE_STEP = 0.25, NOTICE_WEAK = 0.5;
 
 /** A gate (or the finish) the line runs on to: where, its normal, its room, and its line index. */
 interface Target { x: number; y: number; nx: number; ny: number; room: number; dist: number;
@@ -75,17 +83,52 @@ function targetsOf(level: Level, line: RacingLine): Target[] {
 }
 
 /**
- * The point a driver picks inside a gate, m off its middle: the same for the same driver and gate
- * (the live driver and the laid track read the same).
+ * How many places along a straight run are soft ground (sand, deep mud, snow).
+ * @param start where the run starts
+ * @param end where it ends
+ * @returns the count of samples that are soft
+ */
+function softAlong(start: { x: number; y: number }, end: { x: number; y: number }): number {
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  const steps = Math.max(1, Math.round(length / SOFT_STEP_M));
+  let soft = 0;
+  for (let step = 1; step <= steps; step++) {
+    const share = step / steps, ground = groundAt(start.x + (end.x - start.x) * share,
+      start.y + (end.y - start.y) * share);
+    if ((ground.surface.plough || 0) >= SOFT_PLOUGH) soft++;
+  }
+  return soft;
+}
+
+/**
+ * The point a driver picks inside a gate, m off its middle: its own by its seed and skill (the
+ * same for the same driver and gate), moved to the nearest point whose run from where it is
+ * crosses no soft ground when it sees the ground (a good driver always does).
  * @param traits the driver's traits (seed, skill)
  * @param target the gate
  * @param gate the gate's number
+ * @param start where the run to it starts
  * @returns m along the gate's normal
  */
-function pickOf(traits: Traits, target: Target, gate: number): number {
+function pickOf(traits: Traits, target: Target, gate: number,
+  start: { x: number; y: number }): number {
   const skill = Math.max(0, Math.min(1, traits.skill));
   const share = AIM_SKILLED + (AIM_WEAK - AIM_SKILLED) * (1 - skill);
-  return target.room * share * dealt(traits.seed, PICK_SALT + gate);
+  const own = target.room * share * dealt(traits.seed, PICK_SALT + gate);
+  const sees = (dealt(traits.seed, NOTICE_SALT + gate) + 1) / 2 < 1 - NOTICE_WEAK * (1 - skill);
+  if (!sees || target.room <= 0) return own;
+  let best = own, bestSoft = Infinity;
+  for (let alt = 0; alt <= ALTERNATIVES; alt++) {
+    const side = alt % 2 ? 1 : -1, shift = Math.ceil(alt / 2) * ALTERNATIVE_STEP * target.room;
+    const lat = Math.max(-target.room, Math.min(target.room, own + side * shift));
+    const soft = softAlong(start, { x: target.x + target.nx * lat, y: target.y + target.ny * lat });
+    if (soft < bestSoft) {
+      bestSoft = soft;
+      best = lat;
+    }
+    if (soft === 0) break;
+  }
+  return best;
 }
 
 /**
@@ -152,7 +195,7 @@ export function gateBlindShape(drv: { level: Level; main: RacingLine; traits: Tr
   let aim = state.gate;
   if (!aim || aim.next !== next) {
     // (it has just passed a gate, or is placed back: it learns this one and picks its point)
-    const target = targets[next], lat = pickOf(traits, target, next);
+    const target = targets[next], lat = pickOf(traits, target, next, car);
     aim = state.gate = { next, start: { x: car.x, y: car.y },
       end: { x: target.x + target.nx * lat, y: target.y + target.ny * lat } };
   }
@@ -182,7 +225,7 @@ export function gateLeanOf(level: Level, line: RacingLine,
   let start = { x: pts[0].x - pts[0].nx * pts[0].off, y: pts[0].y - pts[0].ny * pts[0].off };
   let startIdx = 0;
   targets.forEach((target, gate) => {
-    const lat = pickOf(traits, target, gate);
+    const lat = pickOf(traits, target, gate, start);
     const end = { x: target.x + target.nx * lat, y: target.y + target.ny * lat };
     for (let idx = startIdx; idx <= target.idx; idx++) lean[idx] = chordAt(start, end, pts[idx], 0);
     start = end;
