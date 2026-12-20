@@ -5,7 +5,9 @@
 // MODES='[{"name":"..","level":"sillystone","car":"hatch-rwd","ai":15,"diff":4,"q":"&rain=1","frames":7200}]'
 // SEEDS=1,2  ONLY=name,name  WL=0,1  node tools/scratch/fd-modes.mjs   (prints FDMODE <json> lines)
 import { startServer, launchBrowser } from '../lib/browser.mjs';
-import { openPage, installDriver } from '../lib/determinism.mjs';
+import { openPage as openOnce, installDriver } from '../lib/determinism.mjs';
+// (the PC is shared: a page that is slow to load is tried again)
+const openPage = async (...args) => { for (let tryN = 0; ; tryN++) { try { return await openOnce(...args); } catch (error) { if (tryN >= 3) throw error; await new Promise((done) => setTimeout(done, 10000)); } } };
 
 const MODES = JSON.parse(process.env.MODES || JSON.stringify([
   { name: 'circuit-dry-grid', level: 'sillystone', ai: 15, diff: 4, frames: 7200 },

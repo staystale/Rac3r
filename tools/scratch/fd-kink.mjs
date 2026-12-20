@@ -4,7 +4,9 @@
 // after, on the first pass. Per class: n cars, entry speed (min / median / max km/h), peak g (median / max), offs, spins.
 // CARS=hatch-rwd,f2-rwd,lambo-awd SEEDS=1,2,3 RAC3R_QUERY="&wideline=1" FDX_NAME=value (dials) node tools/scratch/fd-kink.mjs
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
-import { openPage } from '../lib/determinism.mjs';
+import { openPage as openOnce } from '../lib/determinism.mjs';
+// (the PC is shared: a page that is slow to load is tried again)
+const openPage = async (...args) => { for (let tryN = 0; ; tryN++) { try { return await openOnce(...args); } catch (error) { if (tryN >= 3) throw error; await new Promise((done) => setTimeout(done, 10000)); } } };
 const LEVEL = process.env.LEVEL || 'sillystone', CARS = (process.env.CARS || 'hatch-rwd,f2-rwd,lambo-awd,track-rwd').split(',');
 const SEEDS = (process.env.SEEDS || '1,2,3').split(',').map(Number);
 const srv = await startServer();
