@@ -6,6 +6,7 @@
 // the laptop's menu 37 s, 49 s with the 11-10 venues). A level without one (added since the tool
 // last ran: tools/thumbcheck.mjs fails on it) is painted when a list needs it.
 import { trackCanvas } from '../core/memorybudget.ts';
+import { cachedArtBitmap, cachedArtBlob, cachedArtIndex } from './artcache.ts';
 
 
 // the folder, beside the page (dist/assets the same: tools/build.mjs)
@@ -86,6 +87,9 @@ async function readThumbs(into: Record<string, HTMLCanvasElement>, base: URL,
  * @returns level id -> its picture's id
  */
 async function readArtIndex(base: URL): Promise<Record<string, string>> {
+  // (?picload: read once at load)
+  const cached = cachedArtIndex();
+  if (cached) return cached;
   try {
     const reply = await fetch(new URL(ART_DIR + 'index.json', base));
     return reply.ok ? (await reply.json() as { of: Record<string, string> }).of : {};
@@ -105,11 +109,17 @@ export async function paintSceneryPicture(sceneryKey: string, card: HTMLCanvasEl
     const base = new URL(DIR, document.baseURI);
     const pictureId = (await readArtIndex(base))['hw-' + sceneryKey];
     if (!pictureId) return;
+    const ctx = card.getContext('2d')!;
+    ctx.imageSmoothingEnabled = false;
+    // (?picload: the picture was read at load and kept decoded)
+    const kept = cachedArtBitmap(pictureId);
+    if (kept) {
+      ctx.drawImage(kept, 0, 0, card.width, card.height);
+      return;
+    }
     const file = await fetch(new URL(ART_DIR + pictureId + '.png', base));
     if (!file.ok) return;
     const bitmap = await createImageBitmap(await file.blob(), { colorSpaceConversion: 'none' });
-    const ctx = card.getContext('2d')!;
-    ctx.imageSmoothingEnabled = false;
     ctx.drawImage(bitmap, 0, 0, card.width, card.height);
     bitmap.close();
   } catch {
@@ -128,10 +138,11 @@ export async function paintSceneryPicture(sceneryKey: string, card: HTMLCanvasEl
 async function readThumb(into: Record<string, HTMLCanvasElement>, base: URL, done: Set<string>,
   levelId: string, art: Record<string, string>) {
   try {
-    const file = await fetch(new URL(art[levelId] ? ART_DIR + art[levelId] + '.png'
+    const kept = art[levelId] ? cachedArtBlob(art[levelId]) : undefined;
+    const file = kept ? null : await fetch(new URL(art[levelId] ? ART_DIR + art[levelId] + '.png'
       : levelId + EXT, base));
-    if (!file.ok) return;
-    const bitmap = trackCanvas(await createImageBitmap(await file.blob(),
+    if (file && !file.ok) return;
+    const bitmap = trackCanvas(await createImageBitmap(kept ?? await file!.blob(),
     { colorSpaceConversion: 'none' }));
     const canvas = trackCanvas(document.createElement('canvas'));
     canvas.width = bitmap.width;

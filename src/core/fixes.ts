@@ -101,6 +101,11 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?picload=1 (owner 12-19, PICTURES AT LOAD): every hand-made picture (art/index.json) is read
+  // once during the opening loading screen and kept (menu/artcache.ts), so the endless roads'
+  // cards draw their picture on the first frame, not painted in code first and fetched again
+  // on every paint; off, as before
+  picload: atLoad('picload'),
   // ?tyres2=1 (owner 12-19, TYRES ROUND 2): ten more tyres (premium and cheap mud, sand paddles,
   // studded, all-terrain, rally; seven new brands) and RELIABILITY, a per-tyre multiplier on every
   // puncture chance (heat, wear, debris, stones, bushes, glass, crashes), shown in the tyre shop

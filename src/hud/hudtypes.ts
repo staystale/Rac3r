@@ -49,6 +49,7 @@ export interface HudFlow {
   entries: HudFlowEntry[]; flags: unknown[];   // the order; one flag per finisher so far
   highway?: boolean; stage?: boolean;   // the kind of event
   laps: number; myPlace?: number; t: number;
+  runM?: number;   // the highway's m run past the green line
   // the highway's finish (m / t; s its road distance), how the race ended
   finish?: { m?: number; t?: number; s?: number } | null; endWhy?: string;
 }

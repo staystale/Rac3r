@@ -36,6 +36,8 @@ export interface HwFlow {
   // the finish (s: its road distance), and how the race ended ('finish' over the
   // line, 'time' the clock ran out, 'away' the getaway)
   finish?: (HwFinish & { s?: number }) | null; endWhy?: string;
+  // m you have run past the green line (0 before it): the HUD's distance and TO GO
+  runM?: number;
 }
 /** The flow with what its steps share: the entries, the screen test and the gap tracking. */
 export interface HwCtx {
@@ -44,7 +46,7 @@ export interface HwCtx {
   visible: (car: AiCar) => boolean;
   count: number;
   catchT: number;
-  sRef: number;
+  sRef: number;   // the green line's road distance, m
   gapPrev: number | null;
   gapRate: number;
   offRoad?: () => boolean;   // your car off the road now (the game always gives it)
