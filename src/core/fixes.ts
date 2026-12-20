@@ -101,9 +101,10 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?wideline=1 (owner 12-19, WIDE LINES): the AI racing line is solved to a converged minimum
-  // curvature across the road (ai/wideLine.ts), out-in-out to a smaller edge margin, and the speed
-  // plan brakes later and lighter (ai/line.ts planSpeeds); off, as before
+  // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
+  // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,
+  // ai/wideSolve.ts; was 1.6 m); the plan brakes by the ground's own braking grip (surface longK)
+  // and a skilled driver plans up to 0.08 more of it (ai/line.ts, ai/traits.ts); off, as before
   wideline: atLoad('wideline'),
   // ?linevary=1 (owner 12-17, DAKAR LINE VARIETY): each AI driver has its own smooth line choice
   // off the racing line, seeded per driver (ai/linechoice.ts): sized by the room the ground gives

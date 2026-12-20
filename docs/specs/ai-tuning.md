@@ -342,3 +342,61 @@ an R < 25 m corner, turn > 1.4 rad, one 0.25 s pull, 50-100 % of the time by ski
 Pictures taken at 6bdf2ed0; checks at f2a897cf (src unchanged since). Checks (switch off): tsc 0, lint 0, verify OK; worldhash 12fe7d37... SAME, simhash d91abcde... SAME (reference
  fdcd0674 on the PC first); _fmload "" "&aihandbrake=1": 0 page errors at both sizes.
 Pictures: 3 frames of an AI handbrake turn on a Col de Turnip 2 hairpin (tools/scratch/do-hairpinshot.mjs).
+
+## Step 8 (worker FD, ?wideline): WIDE LINES AND LATER BRAKING (owner 12-19)
+Tools: tools/scratch/fd-corners.mjs (the per-corner table: width use, line R, the plan's drop and braking, the driven lap's brake start and peak, the car's full-brake decel), fd-pdiff.mjs / fd-cmp.mjs (where the plan time differs, off vs on), fd-braketest.mjs (real braking by ground), fd-minimax.mjs (the best peak radius a window allows), fd-polebrake.mjs, fd-patch.mjs (Part C), fd-batch / fd-proof / fd-job3 (the PC runs), fd-shot.mjs / fd-dump.mjs (the line on a corner, off and on).
+
+### Why the line does not use the width
+- It does (Sillystone d4, hatch-rwd, 13 corners): the line swings 60 % of the road width on average, inside clearance at the apex 0.6-1.6 m (the limit is 1.6 m); the tight corner at the start straight's end sits at off 4.5-5.0 m of the 4.9 m it may use. What is short is the RADIUS: the line's R there 48 m, the road's own 54 m. The old descent is a fixed 6 x 300 steps of 0.05; the energy's slow modes (a corner's whole out-in-out shape) have eigenvalues ~1e-4 of the fast ones, so they move ~1 %.
+- NOT better: the converged minimum of the squared curvature (conjugate gradients, exact) - plan lap 93.0 -> 99.0 s on Sillystone, sum of 5 circuits 326 -> 349-370 s - it spreads curvature; the smallest PEAK curvature alone - better on the circuits (-0.7 to -1.5 %), worse on stages (it raises the approach's curvature); a descent on the plan time alone - only -0.1 to -0.4 %. Kept: peak solve as the start (only where the plan times it quicker), then the plan-time descent.
+- The foreman's R 110-130 m is the isolated out-in-out radius (tangent to the outer edges 60 m before the vertex). Through Sillystone's window (a right-hander 40 m on) the best peak R is ~73 m (numeric minimax), base 37-48 m, wide 61 m. Plan apex speed 81 -> 92 km/h.
+- Kerbs: 0.6 m as before; the tarmac margin 1.2 m (car half width 0.9 + 0.3), was 1.6 m.
+
+### Braking
+- The car's real full-brake decel by ground (fd-braketest, hatch-rwd, 100 -> 78 km/h): race tarmac 10.3 m/s2, worn tarmac 9.1-9.7, gravel 8.35 (mu 0.62); coasting (no pedal) only 0.85-1.4 m/s2 - a lift sheds ~0.1 g, so lift-only is for tiny drops. The plan's decel (kBrake 0.70 x mu x brakeG) was 7.7 m/s2 on tarmac (0.75 of real) and 4.5 on gravel (0.54 of real). The real decel is lab decel x mu x the surface's longK (gravel 1.30): the plan now uses it (path.brakeK), and a skilled driver's kBrake is up to 0.08 higher (traits.ts WIDE_BRAKE_GAIN, skill share 0..1 over 0.3..1.0).
+- Not built (not proven): lift / dab rules on the steady pedal. The steady pedal already holds the plan's fall; the plan's fall at the owner's corner is the corner-speed envelope tightening (R 238 -> 48 m over 45 m), not the braking pass, so a lighter pedal there only comes from a higher apex speed.
+
+### Lap times (aidrivecheck, hatch-rwd, bench / d0 mobile / d4 real, s; PC)
+```
+level            off d0   on d0   off d4   on d4   (on = margin 1.2, brake gain 0.08)
+sillystone       130.2    128.7   111.9    110.6
+thruston          75.0     74.0    64.2     63.1
+castle-cum        64.0     62.8    55.6     55.3 (off 0.5 s)
+moanaco           91.5     89.3    80.9     79.5
+ouninpohja       196.2    192.5   171.2    169.0 (off 7.3 -> 6.4 s)
+(job 1, gain 0.16: brands-snatch 89.0/78.6 -> 87.4/76.9, shelsley-squalls 37.1/32.4 -> 36.9/32.0, corsica 177.1/157.9 -> 174.4/157.4)
+```
+### Field suite (aifieldsuite d2, hatch-rwd, 4 circuits x 6 seeds = 24 races, PC; chaotic: one changed step reshuffles the field)
+```
+variant            incidents (off/spin/hit/reset)   passes  contact s / events  resets  off-road car-s
+base               46 (18/15/11/2)                  165     205 / 2207          2       191
+margin 1.2, gain 0 34 (16/13/1/4)                   155     139 / 1558          4       249
+margin 1.2, 0.08   37 (19/13/2/3)                   165     156 / 1562          3       247   <- default
+margin 1.2, 0.16   42 (16/20/2/4)                   160     161 / 2068          4       290
+margin 1.6, gain 0 48 (21/15/7/5)                   195     194 / 1833          5       299
+margin 1.6, 0.08   47 (22/16/4/5)                   181     167 / 1634          5       320
+```
+Every variant has MORE off-road car-seconds and resets than the base (+30-67 %), whatever the margin: the quicker corner speeds run wider. Incidents and contact fall with margin 1.2. Read as: faster laps, fewer hits and spins, more time off the edge; not a clean win.
+
+### Part C measurement (no change): the AI at a patch's edges (Thruston, hatch-rwd d2, a 60 m patch laid on the line; tools/scratch/fd-patch.mjs, second lap, +-30 m of each edge, seed 3)
+```
+patch  place     edge   brake s  peak pedal  peak decel m/s2  peak lat jerk m/s3  by source (s of braking, peak decel)
+snow   straight  entry  0.75     0.97        6.4              29.5                plan 0.57 s / 6.4, patchPlan 0.18 s / 4.9
+snow   straight  exit   0.17     0.54        5.3              31.7                patchPlan 0.12 s / 5.3, plan 0.06 s / 5.2
+snow   brake     entry  1.02     1.00        6.2              21.3                patchPlan 0.27 s / 5.9, plan 0.75 s / 6.2
+snow   brake     exit   1.00     0.95        7.7              75.5                plan 1.00 s / 7.7
+snow   corner    entry  0.60     0.27        5.5              52.6                patchPlan 0.60 s / 5.5 ; steering 58 /s: catch 13, line 55 steps
+snow   corner    exit   0.04     0.08        2.9              17.5                plan; steering catch 15, line 14
+wet    straight  both   0                    0.3-1.4          10-13               -
+wet    brake     both   0                    0-1.1            8-12                -
+wet    corner    entry  0.67     0.46        8.1              62.3                plan 0.67 s / 8.1 ; steering catch 19, line 44
+wet    corner    exit   0        0.04        3.0              31.2                steering catch 28, line 23
+```
+felt grip (driverFelt) and the understeer floor (UNDER_BRAKE 0.35 exactly) never were the reason for a brake in these runs (0 s); the plan (the corner / brake plan: after the patch's own share, patchPlan, is taken out) and patchPlan itself are. The hardest events are snow at the exit of a brake-zone patch (0.95 pedal, 7.7 m/s2, jerk 75) and snow / wet at a corner's entry (steering 58 /s, 40-100 steps over 1.5 /s, mostly the line's own bend; the slide catch 8-28). A seed 7 repeat: snow straight entry 0.52 s / 0.96 pedal / 7.2 m/s2.
+
+### Part B plan (no code): push, save, hold
+Exists: traits (skill, pace, aggression, risk -> kBrake; aiTraits), mistakes ('late', 'throttle': driverLane / driverSlide MIST_*, only the weak err), driverSlide.ts hold / catch on SLIPPERY ground only (mu < 0.7; on wet tarmac the hold sent the cars off 3x as long, MEASURED, so it was dropped), UNDER_BRAKE 0.35 when the front slides over the plan, driftControl.ts for drift events only.
+1. PUSH MOMENTS: a per-driver per-corner "push" draw (like cornerLine's habit b and the mistakes' draw; chance from skill x aggression), the corner's plan factor x (1.03-1.06) for that corner only; never with felt grip < 0.95, wet or a car within 25 m ahead. Measure offs per lap and incidents against the plain run, skill by skill.
+2. MID-CORNER SAVE: when the front slip ratio (car.t.slipF / aPeakF) is 1.0-1.3 and the speed is over the plan, a proportional brake 0.1-0.25 (instead of the lift / 0.35 floor) and a throttle cut; start with tarmac only, a test of 20 s of grid starts and the patch runs above, keep only if offs fall.
+3. FEATHERED HOLD: extend driverSlide's hold to tarmac for skill >= 0.8 only, hold at 0.8 x the rear peak, the throttle feathered from the slip error (driftControl's aimAngle / sustainShare reused for the target), counter-steer from the rear slip angle; the 3x offs on wet tarmac are the thing to beat: gate by a dry road and measure wet separately; drop where offs rise.
+Each step behind its own switch, one measure per step (aidrivecheck laps, the field suite, the patch runs, the Sillystone start), kept only if laps are quicker without more offs.

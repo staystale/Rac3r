@@ -83,7 +83,7 @@ const WEAK_POWER = 0.95;
 
 // (?wideline) the braking grip the plan adds for a unit of skill share (0 at the field's weakest, 1
 // at the best): the best drivers brake nearest what the car can do
-const WIDE_BRAKE_GAIN = 0.16;
+const WIDE_BRAKE_GAIN = 0.08;
 
 /**
  * The extra braking grip the plan counts for a driver of this skill (?wideline).

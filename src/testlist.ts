@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'wideline',
+    added: '2026-12-20',
+    name: 'Wide lines and later, lighter braking for the AI (circuits and stages)',
+    where: 'Test link + &wideline=1: Sillystone from the grid (the pole car down the start '
+      + 'straight into the left bend at its end), then Thruston, Moanaco and a tarmac stage, '
+      + 'with a full field',
+    try: 'Watch the cars through the tight and medium corners: they should use more of the '
+      + 'road (out, in at the apex, out), carry a little more speed through the bend, and '
+      + 'brake later and for less distance. On the Sillystone start straight the pole car '
+      + 'should not brake hard three quarters of the way down for the left bend: at most a '
+      + 'short, firm brake or a lift. Laps should be a little quicker (about 1 to 2 %).',
+    wrong: 'Cars running wide off the road edge more than before, cars spinning at corner '
+      + 'exit, late braking that locks up or overshoots a corner, more contact in packs '
+      + 'through a bend, the highway lanes or a drift event looking different, anything '
+      + 'different with the switch off.',
+  },
+  {
     id: 'linevary',
     added: '2026-12-17',
     name: 'Dakar line variety: each AI driver picks its own line within the open ground',
