@@ -12,7 +12,7 @@ for (const seed of SEEDS) {
   const page = await openPage(browser, srv.url, LEVEL, errors, '&noaudio=1&autopilot=1' + extraQuery());
   const dials = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith('FDX_')).map(([key, value]) => [key.slice(4), +value]));
   await page.evaluate(([s, extra]) => { for (const [name, value] of Object.entries(extra)) window['__' + name] = value; dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(s); window.__rt.step(10); }, [seed, dials]);
-  await page.evaluate((lv) => window.__game.launch(lv, 'hatch-rwd', { ai: 20, laps: 3 }), LEVEL);
+  await page.evaluate(([lv, carId]) => window.__game.launch(lv, carId, { ai: 20, laps: 3 }), [LEVEL, process.env.CAR || 'hatch-rwd']);
   await page.waitForTimeout(800);
   const log = await page.evaluate(() => {
     const g = window.__game, out = [];
