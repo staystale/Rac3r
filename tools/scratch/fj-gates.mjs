@@ -131,7 +131,7 @@ try {
       // stage time: from gate 0's crossing to the last gate's, per car that has both; plus the finish
       const last = gates.length - 1, gt = recs.filter((rec) => rec.gateT[0] != null && rec.gateT[last] != null).map((rec) => rec.gateT[last] - rec.gateT[0]);
       const missed = recs.reduce((sum, rec) => sum + rec.missed, 0), cross = recs.reduce((sum, rec) => sum + rec.gate.filter((v) => v != null).length, 0);
-      const out = { cars: recs.length, gates: gates.length, crossings: cross, missed, finished: gt.length, gateTimeMean: meanOf(gt), gateTimeMed: q(gt, 0.5), gateTimeMax: q(gt, 1),
+      const out = { cumMean: meanOf(recs.map((rec) => rec.cum)), cumMin: q(recs.map((rec) => rec.cum), 0), stuckNow: 0, cars: recs.length, gates: gates.length, crossings: cross, missed, finished: gt.length, gateTimeMean: meanOf(gt), gateTimeMed: q(gt, 0.5), gateTimeMax: q(gt, 1),
         binStdMed: q(stds, 0.5), binStdP90: q(stds, 0.9), binGapMed: q(gaps, 0.5), binGapP90: q(gaps, 0.9),
         gateStdMed: q(gStd, 0.5), gateStdP90: q(gStd, 0.9), gateGapMed: q(gGap, 0.5), gateGapP90: q(gGap, 0.9), gateMeanAbsOfMean: meanOf(gMean.map(Math.abs)), gateAbsMed: q(gAbs, 0.5), gateAbsP90: q(gAbs, 0.9),
         offRouteCarS: +recs.reduce((s, rec) => s + rec.off, 0).toFixed(1), putBacks: recs.reduce((s, rec) => s + rec.backs, 0), touches: state.touches,
