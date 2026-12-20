@@ -6,6 +6,7 @@
 // rest of the level (tcarms.ts markLine), real sizes, nothing across the lane's own width.
 import { markLine } from './tcarms.ts';
 import type { Entry } from './tcarms.ts';
+import { FIX } from '../../core/fixes.ts';
 import type { Cone, Paint, Point } from '../types.ts';
 
 // m: the paint's widths: an arrow's stem, a triangle's and an island's outline
@@ -98,7 +99,9 @@ export function approachPaint(approaches: Approach[]): Paint[] {
   return approaches.flatMap((one) => {
     const laneOff = Math.min(LANE_OFF_M, one.laneM / 2 + 0.2);
     const tail = pointAt(one.at, one.headingRad, -ARROW_BACK_M, laneOff);
-    const out = laneArrow(tail, one.headingRad, [-1, 1]);
+    // (?tclayout4: the UK has no arrow at a plain side road's junction: arrows only where the
+    // lanes split, and there is none here)
+    const out = FIX.tclayout4 ? [] : laneArrow(tail, one.headingRad, [-1, 1]);
     if (!one.stop) out.push(giveWayTriangle(one.at, one.headingRad, laneOff));
     return out;
   });

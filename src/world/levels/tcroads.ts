@@ -2,6 +2,7 @@
 // subtrack, driven clockwise: keep left, the island on the right) and every other road as a lane
 // of tarmac, with the roundabouts as closed loops. Drive on the left. Everything is a number here.
 import { SURFACES } from '../surfaces.ts';
+import { FIX } from '../../core/fixes.ts';
 import { arcPoints, circleLoop, hermiteCurve, lineSteps } from './tcgeo.ts';
 import type { Lane, Point } from '../types.ts';
 
@@ -22,8 +23,9 @@ export const DUAL_NORTH: Roundabout = { name: 'dual north', at: [252, -175], rad
 export const DUAL_SOUTH: Roundabout = { name: 'dual south', at: [252, 175], radiusM: 19 };
 // the mini roundabout where Oak Close, Elm Road and the feeder road meet
 export const MINI: Roundabout = { name: 'mini', at: [-255, 0], radiusM: 5.5 };
+// (?tclayout4: no mini roundabout: its four roads meet in a plain crossroads)
 export const ROUNDABOUTS: Roundabout[] = [RING_TOP, RING_BOTTOM, CENTRE_ROUND, RING_EAST,
-  RING_WEST, DUAL_NORTH, DUAL_SOUTH, MINI];
+  RING_WEST, DUAL_NORTH, DUAL_SOUTH, ...(FIX.tclayout4 ? [] : [MINI])];
 /** The seven big roundabouts (each has a raised island). */
 export const BIG_ROUNDABOUTS = ROUNDABOUTS.filter((round) => round !== MINI);
 /** The four the ring runs through. */
@@ -37,6 +39,11 @@ const LEAD_M = 110, FLARE_START_M = 60, ENTRY_DEG = 70, EXIT_DEG = 110, ARC_STEP
 // m: the gap between the ring's points; the flares' tangents as a share of their chord (measured
 // with the racing AI: the ring's flares stay on the road at 1.7, not at 1)
 const RING_STEP_M = 1.5, FLARE_GAIN = 1.7;
+// (?tclayout4) the ring comes straight at each roundabout (radial: along the line through its
+// middle), turns left onto it in a short flare that starts FLARE_ON_M m short of the circle and
+// meets the circle at ARRIVE_DEG degrees round from the arm (0 = the arm's own point), and
+// leaves the same way: m, degrees (mine, measured on the road: tools/scratch/_tc4ring.mjs)
+const FLARE_ON_M = 9, ARRIVE_DEG = 22, ARRIVE_GAIN = 1;
 
 /**
  * The ring's points round one roundabout it passes through (one way on, over the island's far
@@ -58,15 +65,19 @@ function detourAround(round: Roundabout, headingDeg: number): Point[] {
   // the way round the circle at an angle: clockwise on the screen
   const tangent = (deg: number): Point => dir(Math.sin((deg * Math.PI) / 180),
     Math.cos((deg * Math.PI) / 180));
-  const arc = arcAlong(round, ENTRY_DEG, EXIT_DEG, onCircle);
+  const head = FIX.tclayout4;
+  const enter = head ? ARRIVE_DEG : ENTRY_DEG, leave = head ? 180 - ARRIVE_DEG : EXIT_DEG;
+  const flare = head ? round.radiusM + FLARE_ON_M : FLARE_START_M;
+  const gain = head ? ARRIVE_GAIN : FLARE_GAIN;
+  const arc = arcAlong(round, enter, leave, onCircle);
   return [
-    ...lineSteps(frame(-LEAD_M, 0), frame(-FLARE_START_M, 0), RING_STEP_M).slice(0, -1),
-    ...hermiteCurve(frame(-FLARE_START_M, 0), dir(1, 0), onCircle(ENTRY_DEG), tangent(ENTRY_DEG),
-      RING_STEP_M, FLARE_GAIN).slice(0, -1),
+    ...lineSteps(frame(-LEAD_M, 0), frame(-flare, 0), RING_STEP_M).slice(0, -1),
+    ...hermiteCurve(frame(-flare, 0), dir(1, 0), onCircle(enter), tangent(enter),
+      RING_STEP_M, gain).slice(0, -1),
     ...arc.slice(0, -1),
-    ...hermiteCurve(onCircle(EXIT_DEG), tangent(EXIT_DEG), frame(FLARE_START_M, 0), dir(1, 0),
-      RING_STEP_M, FLARE_GAIN).slice(0, -1),
-    ...lineSteps(frame(FLARE_START_M, 0), frame(LEAD_M, 0), RING_STEP_M).slice(0, -1),
+    ...hermiteCurve(onCircle(leave), tangent(leave), frame(flare, 0), dir(1, 0),
+      RING_STEP_M, gain).slice(0, -1),
+    ...lineSteps(frame(flare, 0), frame(LEAD_M, 0), RING_STEP_M).slice(0, -1),
   ];
 }
 
@@ -152,6 +163,7 @@ function innerRoads(): Lane[] {
 
 /** The roads outside the ring: the feeder to the houses, Oak Close, Elm Road. */
 function westRoads(): Lane[] {
+  if (FIX.tclayout4) return westRoads4();
   const loop: Point[] = [[-268, -180], [-244, -180], [-232, -168], [-232, -78], [-244, -66],
     [-268, -66], [-280, -78], [-280, -168], [-268, -180]];
   return [
@@ -161,6 +173,26 @@ function westRoads(): Lane[] {
     road([[-232, -120], [-216, -120]], SERVICE_M), road([[-216, -127], [-216, -113]], SERVICE_M),
     // Elm Road: 6.4 m of carriageway and two 2.2 m bays, to its turning circle
     road([[-255, 6], [-255, 168]], 10.8), road(circleLoop([-255, 175], 9, 30), SERVICE_M),
+  ];
+}
+
+// (?tclayout4) the west knot without its mini roundabout: the feeder (from the east), the west road
+// and Oak Close / Elm Road (north and south) meet at one point, x -255, y 0: a plain crossroads
+const CROSS_X_M = -255;
+
+/** The west roads with a plain crossroads in place of the mini roundabout. */
+function westRoads4(): Lane[] {
+  const loop: Point[] = [[-268, -180], [-244, -180], [-232, -168], [-232, -78], [-244, -66],
+    [-268, -66], [-280, -78], [-280, -168], [-268, -180]];
+  return [
+    road([[-212, 0], [CROSS_X_M, 0]], 7), road([[CROSS_X_M, 0], [-285, 0]], SERVICE_M),
+    // the west road's end: a hammerhead (a bar across its end, to back into and turn)
+    road([[-285, -9], [-285, 9]], SERVICE_M),
+    // Oak Close up to its loop (a T), the loop, and the cul-de-sac off the loop (a hammerhead)
+    road([[CROSS_X_M, 0], [CROSS_X_M, -66]], SERVICE_M), road(loop, SERVICE_M),
+    road([[-232, -120], [-216, -120]], SERVICE_M), road([[-216, -127], [-216, -113]], SERVICE_M),
+    // Elm Road: 6.4 m of carriageway and two 2.2 m bays, to its turning circle
+    road([[CROSS_X_M, 0], [CROSS_X_M, 168]], 10.8), road(circleLoop([-255, 175], 9, 30), SERVICE_M),
   ];
 }
 
@@ -197,6 +229,9 @@ const HEAD_ENDS: [Point, Point][] = [
 
 /** The turning heads: a closed loop one radius beyond each dead end (a one-way roundabout). */
 function turningHeads(): Lane[] {
+  // (?tclayout4: none: cars turn in the open tarmac, and the three dead ends that need one are
+  // hammerheads, in westRoads4 and innerRoads)
+  if (FIX.tclayout4) return [];
   return HEAD_ENDS.map(([end, way]) => road(circleLoop([end[0] + way[0] * HEAD_RADIUS_M,
     end[1] + way[1] * HEAD_RADIUS_M], HEAD_RADIUS_M, HEAD_STEP_DEG), SERVICE_M));
 }
@@ -208,7 +243,7 @@ function turningHeads(): Lane[] {
 export function allLanes(): Lane[] {
   return [
     ...BIG_ROUNDABOUTS.map((round) => loopOf(round)),
-    loopOf(MINI, 7),
+    ...(FIX.tclayout4 ? [] : [loopOf(MINI, 7)]),
     ...innerRoads(), ...westRoads(), ...dualCarriageway(), ...turningHeads(),
   ];
 }
