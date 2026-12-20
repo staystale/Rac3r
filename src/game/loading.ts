@@ -12,6 +12,8 @@ import { warmReachField } from '../world/reachfield.ts';
 import { createLoadScreen } from '../menu/loadscreen.ts';
 import { PRESS_BLINK_MS } from '../menu/pixelstyle.ts';
 import { lastTipReadMs } from '../menu/loadtips.ts';
+import { createBarPace } from './loadbar.ts';
+import type { BarPace } from './loadbar.ts';
 import { shared, game } from './state.ts';
 import { prerollFraction, prerollLeft, prerollSlice } from './rollpreroll.ts';
 import { laidReadyFraction, laidReadyOn, laidReadySlice, resetLaidReady } from './laidready.ts';
@@ -69,10 +71,6 @@ let timingsRead = false;
 let loadName = '';
 // a frame drawn behind the screen (loop.ts hands it over; ?loadall)
 let warmFrame: (() => void) | null = null;
-// the bar's top while work remains (?loadall)
-const BAR_CAP = 0.985;
-// ms the bar eases over between two counted updates, at the least and the most
-const EASE_MIN_MS = 60, EASE_MAX_MS = 700;
 
 /**
  * Hands over the frame draw (game/loop.ts registers it at load: this file does not import it).
@@ -255,7 +253,11 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   // each stage's share of the bar: its weight (?loadall: the ms it is thought to take)
   const shares = stages.map((stage) => (FIX.loadall ? stageEstimate(stage) : stage.weight));
   const total = shares.reduce((sum, share) => sum + share, 0) || 1;
-  let index = 0, done = 0, stageStart = 0, shown = 0, lastMark = performance.now();
+  // ?loadall: the bar's pace, over the work's estimate or the tip's reading time, if longer
+  const spanMs = Math.max(total, MIN_SCREEN_MS, lastTipReadMs());
+  const pace = FIX.loadall ? createBarPace(spanMs, total, FILL_LAST_MS,
+    (target, overMs) => screen!.progress(target, overMs, true)) : null;
+  let index = 0, done = 0, stageStart = 0;
   const current = () => generation === state.generation;
   const step = () => {
     if (!current()) return;
@@ -277,36 +279,27 @@ export function runLoading(name: string, stages: LoadStage[]): void {
     if (index < stages.length) nextFrame();
     else {
       if (FIX.loadall) keepTimings();
-      finishLoading(generation);
+      finishLoading(generation, pace);
     }
   };
-  // ?loadall: the bar set from the work counted so far (never back, never to the top while
-  // work remains), easing over the time since the last mark; a stage with no count eases over its
-  // estimate from its start
-  const markCounted = (stage: LoadStage, isStart: boolean) => {
-    const now = performance.now();
-    if (stage.fraction) {
-      const part = Math.max(0, Math.min(0.999, stage.fraction()));
-      shown = Math.max(shown, Math.min(BAR_CAP, (done + shares[index] * part) / total));
-      screen!.progress(shown, Math.max(EASE_MIN_MS, Math.min(EASE_MAX_MS, now - lastMark)));
-    } else if (isStart) {
-      shown = Math.max(shown, Math.min(BAR_CAP, (done + shares[index] * CREEP_SHARE) / total));
-      screen!.progress(shown, stageEstimate(stage));
-    }
-    lastMark = now;
+  // ?loadall: where the work is, 0..1 of its estimate (counted; a stage with no count: the time
+  // gone of its estimate, to CREEP_SHARE)
+  const workShare = (stage: LoadStage, now: number) => {
+    const part = stage.fraction ? Math.max(0, Math.min(0.999, stage.fraction()))
+      : Math.min(CREEP_SHARE, (now - stageStart) / Math.max(1, stageEstimate(stage)));
+    return (done + shares[index] * part) / total;
   };
   // the bar's next mark set before the frame paints; the work after it has
   const nextFrame = () => requestAnimationFrame(() => {
     if (!current()) return;
     const stage = stages[index];
     if (FIX.loadall) {
-      const isStart = !stageStart;
-      if (isStart) {
+      if (!stageStart) {
         stageStart = performance.now();
         // (the tools read each stage's start)
         performance.mark('load:' + stage.key);
       }
-      markCounted(stage, isStart);
+      pace!.update(performance.now(), workShare(stage, performance.now()));
     } else if (!stageStart) {
       stageStart = performance.now();
       screen!.progress((done + stage.weight * CREEP_SHARE) / total,
@@ -321,15 +314,17 @@ export function runLoading(name: string, stages: LoadStage[]): void {
  * The work done: the bar full, the screen held to its least time, then flashed and hidden
  * (flashThenHide); the race stays held until the fly-in is over (holdRace).
  * @param generation the load this is
+ * @param pace ?loadall: the bar's pace (it fills the rest itself, at its speed)
  */
-function finishLoading(generation: number): void {
+function finishLoading(generation: number, pace: BarPace | null): void {
   if (generation !== state.generation) return;
   // (?loadall: up long enough to read the tip)
   const leastMs = FIX.loadall ? Math.max(MIN_SCREEN_MS, lastTipReadMs()) : MIN_SCREEN_MS;
   const holdMs = leastMs - (performance.now() - state.shownAt);
+  const fillMs = pace ? pace.finish(performance.now(), holdMs) : undefined;
   flashThenHide(screen!, holdMs, () => generation === state.generation, () => {
     state.phase = 'fly';
-  });
+  }, fillMs);
 }
 
 /**
@@ -340,10 +335,12 @@ function finishLoading(generation: number): void {
  * @param holdMs ms the full bar holds before its flash, FILL_LAST_MS at the least
  * @param isCurrent false once another load has replaced this one (nothing more is done)
  * @param onHide run as the screen starts to fade
+ * @param fillMs ?loadall: the bar is already filling over this many ms (a straight line): it is
+ *   not set again, and the hold is that long at the least
  */
 export function flashThenHide(target: LoadScreen, holdMs: number, isCurrent: () => boolean,
-  onHide: () => void): void {
-  target.progress(1, FILL_LAST_MS);
+  onHide: () => void, fillMs?: number): void {
+  if (fillMs === undefined) target.progress(1, FILL_LAST_MS);
   setTimeout(() => {
     if (!isCurrent()) return;
     target.flash();
@@ -352,5 +349,5 @@ export function flashThenHide(target: LoadScreen, holdMs: number, isCurrent: () 
       onHide();
       target.hide();
     }, PRESS_BLINK_MS);
-  }, Math.max(FILL_LAST_MS, holdMs));
+  }, Math.max(fillMs ?? FILL_LAST_MS, holdMs));
 }
