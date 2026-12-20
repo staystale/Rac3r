@@ -8,7 +8,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const env = process.env;
 const LEVEL = env.LEVEL || 'sweaty-lamb', RATE = +(env.CPU || 4), AI = +(env.AI || 8);
-const WIDTH = +(env.W || 844), HEIGHT = +(env.H || 390), AFTER = +(env.AFTER || 3);
+const WIDTH = +(env.W || 844), HEIGHT = +(env.H || 390), AFTER = +(env.AFTER || 9);
 const QUERY = env.QUERY ? '&' + env.QUERY.replace(/,/g, '&') : '';
 const SHOT = env.SHOT || '', SCALE = +(env.DSF || 3);
 const road = LEVEL === 'highway' ? { road: 'motorway' } : {};
@@ -109,28 +109,51 @@ try {
   // inclusive ms by function over the window after the fade (each function once a sample)
   const parent = new Map();
   for (const node of profile.nodes) for (const child of node.children || []) parent.set(child, node.id);
-  const inclusive = new Map();
+  const inclusiveOf = (from, to) => {
+    const map = new Map();
+    profile.samples.forEach((id, i) => {
+      const time = times[i] + offset - result.began;
+      if (time < from || time > to) return;
+      const seen = new Set();
+      for (let at = id; at != null; at = parent.get(at)) {
+        const key = nameOf(at);
+        if (!seen.has(key)) {
+          seen.add(key);
+          map.set(key, (map.get(key) || 0) + (profile.timeDeltas[i] || 0) / 1000);
+        }
+      }
+    });
+    return map;
+  };
   const windowFrom = result.began + (fadeAt ?? 0), windowTo = result.began + free + AFTER * 1000;
+  const inclusive = inclusiveOf(fadeAt ?? 0, free + 3000);
+  // first 3 s of the race against a later 3 s (the steady cost): what is first-use work
+  const early = inclusiveOf(free, free + 3000), later = inclusiveOf(free + 6000, free + 9000);
+  const generic = /loop|renderFrame|drawFrame|frame render|guardStages|^\((root|program|idle)|runSimSteps|stepWorld|tick /;
+  const excess = [...early].filter(([key]) => !generic.test(key))
+    .map(([key, ms]) => [key, ms, later.get(key) || 0]).filter(([, ms, steady]) => ms - steady > 15)
+    .sort((one, two) => (two[1] - two[2]) - (one[1] - one[2])).slice(0, 25)
+    .map(([key, ms, steady]) => Math.round(ms) + '-' + Math.round(steady) + 'ms ' + key);
+  // native self time (getImageData, fillText, texImage2D...) by the first source function above it
+  const native = new Map();
   profile.samples.forEach((id, i) => {
     const time = times[i] + offset;
-    if (time < windowFrom || time > windowTo) return;
-    const seen = new Set();
-    for (let at = id; at != null; at = parent.get(at)) {
-      const key = nameOf(at);
-      if (!seen.has(key)) {
-        seen.add(key);
-        inclusive.set(key, (inclusive.get(key) || 0) + (profile.timeDeltas[i] || 0) / 1000);
-      }
-    }
+    if (time < windowFrom || time > windowTo || byNode.get(id).callFrame.url) return;
+    let at = id;
+    while (at != null && !byNode.get(at).callFrame.url) at = parent.get(at);
+    const key = byNode.get(id).callFrame.functionName + ' <- ' + (at == null ? '?' : nameOf(at));
+    native.set(key, (native.get(key) || 0) + (profile.timeDeltas[i] || 0) / 1000);
   });
+  const nativeTop = [...native].sort((a, b) => b[1] - a[1]).slice(0, 14)
+    .map(([key, ms]) => Math.round(ms) + 'ms ' + key);
   const top = [...inclusive].filter(([key]) => !/^\((root|program|idle)/.test(key)).sort((a, b) => b[1] - a[1])
     .slice(0, +(env.TOP || 40)).map(([key, ms]) => Math.round(ms) + 'ms ' + key);
   if (env.RANGES) { const ranges = {}; profile.samples.forEach((id, i) => { const key = nameOf(id).split(' ')[0]; const time = times[i] + offset - result.began; const r = ranges[key] ||= [1e9, -1e9, 0]; r[0] = Math.min(r[0], time); r[1] = Math.max(r[1], time); r[2]++; }); console.log('RANGES', JSON.stringify(Object.entries(ranges).filter(([k]) => /^(step|readyFlyIn|paintTile|laidSlice|loop|stepWorld|grabSound)$/.test(k)).map(([k, r]) => [k, Math.round(r[0]), Math.round(r[1]), r[2]]))); }
   const tasks = result.longTasks.filter(([start]) => rel(start) >= (fadeAt ?? 0) - 50
-    && rel(start) <= free + AFTER * 1000).map(([start, dur]) => ({ at: Math.round(rel(start)),
+    && rel(start) <= free + 3000).map(([start, dur]) => ({ at: Math.round(rel(start)),
     ms: Math.round(dur), top: selfIn(start, start + dur) }));
   // the frames after the fade
-  const post = frames.filter((row) => row.t >= (fadeAt ?? 0));
+  const post = frames.filter((row) => row.t >= (fadeAt ?? 0) && row.t <= free + 3000);
   const gaps = post.map((row, i) => (i ? row.t - post[i - 1].t : 0));
   // the bar against the share of the time to the fade (the screen's time as the whole)
   const bars = frames.filter((row) => row.bar >= 0 && row.cls !== 'gone' && row.t < (fadeAt ?? 1e9));
@@ -164,7 +187,7 @@ try {
       flatFromMs: Math.round(stallFrom), worstOffTimeShare: +worstOff.toFixed(2), trace },
     targets: result.targets.map(([time, target]) => `${Math.round(rel(time))}:${target.replace('scaleX', 'x')}`)
       .slice(0, 16),
-    top,
+    top, nativeTop, excess,
     errors,
   };
   console.log(JSON.stringify(summary));
