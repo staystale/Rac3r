@@ -210,7 +210,8 @@ const SLALOM: Mission = {
 
 // ---- (?tcmissions2) mission 5, THE TEST: the examiner's route over the whole map, about 1.5 km.
 // From the kerb of the service road (the first thing the player sees is the one road ahead and
-// the T at its end: nothing to mistake), left at the T, along the cross road over the ZEBRA, the centre ROUNDABOUT (2nd exit), the HILL START on the east leg, the ring's east
+// the T at its end: nothing to mistake), left at the T, along the cross road over the ZEBRA,
+// the centre ROUNDABOUT (2nd exit), the HILL START on the east leg, the ring's east
 // ROUNDABOUT (3rd exit), south to Park Street (right), the PARALLEL PARK in the marked bay on its
 // south kerb, west to the spine (right), the centre roundabout again (1st exit), back over the
 // zebra, right up the service road and into the forecourt's stop box at the OFFICE.
@@ -379,7 +380,8 @@ const LIMIT_SIGNS: [number, number][] = [[-156.5, -30], [-122, -8], [176, 72], [
  */
 export const missionProps = (): Prop[] => {
   if (!FIX.tcmissions2) return [];
-  const limits = LIMIT_SIGNS.map(([x, y]): Prop => ({ kind: 'board', x, y, label: '30', signW: 2 }));
+  const limits = LIMIT_SIGNS.map(([x, y]): Prop =>
+    ({ kind: 'board', x, y, label: '30', signW: 2 }));
   if (FIX.tcexaminer) return limits;
   return [...limits, ...DIRECTION_SIGNS.map(
     ([x, y, label, signW]): Prop => ({ kind: 'board', x, y, label, signW, blue: true }))];
