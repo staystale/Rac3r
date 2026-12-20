@@ -66,6 +66,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'that takes much longer, a picture missing, anything different with the switch off.',
   },
   {
+    id: 'gateblind',
+    added: '2026-12-20',
+    name: 'Gate by gate: the AI knows only the next gate, so they no longer all drive one line',
+    where: 'Test link + &gateblind=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): '
+      + 'any Dakar stage, a full field, you started near the back',
+    try: 'Watch the cars ahead and their tracks between two gates: each car drives straight at a '
+      + 'point of its own in the next gate (some by the door, some out toward the end flags) and '
+      + 'turns toward the following one only after it passes the gate, so the field spreads '
+      + 'across the open ground and bends at the gates. The marks on the ground match. You, the '
+      + 'compass, the gates and the map are as without the switch.',
+    wrong: 'A car circling or stopped at a gate, a car missing a gate, cars all still on one '
+      + 'line, a field that crashes much more or is far slower, marks that do not match where '
+      + 'the cars drive, anything different for you.',
+  },
+  {
     id: 'linevary',
     added: '2026-12-17',
     name: 'Laid tracks follow where the AI really drives: a few close lines and the odd off, and '

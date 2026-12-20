@@ -59,18 +59,20 @@ try {
           const p = pts[best], lat = (car.x - p.x) * p.nx + (car.y - p.y) * p.ny;
           let step = p.dist - rec.lastDist;
           if (step < -state.total / 2) step += state.total; else if (step > state.total / 2) step -= state.total;
-          if (rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) rec.backs++;
+          const racing = rec.cum < state.finish - 60;
+          if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) rec.backs++;
           const px = rec.px ?? car.x, py = rec.py ?? car.y;
           rec.px = car.x; rec.py = car.y;
           if (rec.idx < 0) rec.cum = p.dist; else rec.cum += step; rec.lastDist = p.dist; rec.idx = best;
           const speed = Math.hypot(car.vx, car.vy);
           if (rec.start == null && speed > 2) rec.start = time;
           if (rec.start != null) {
-            if (Math.abs(lat + p.off) > state.half) rec.off += chunk / 60;
+            if (racing && Math.abs(lat + p.off) > state.half) rec.off += chunk / 60;
             // stuck: under 1.5 m/s for 3 s once running, one event until it moves again
-            if (speed < 1.5) { rec.stillT += chunk / 60; if (rec.stillT > 3 && !rec.stuckOn) { rec.stuckOn = true; rec.stuck++; } } else { rec.stillT = 0; rec.stuckOn = false; }
+            if (!racing) { rec.stillT = 0; } else if (speed < 1.5) { rec.stillT += chunk / 60; if (rec.stillT > 3 && !rec.stuckOn) { rec.stuckOn = true; rec.stuck++; } } else { rec.stillT = 0; rec.stuckOn = false; }
             // circling: more than a full turn of heading between two gates
             let dh = car.heading - rec.lastH; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); rec.turn += dh; rec.lastH = car.heading;
+            if (!racing) rec.turn = 0;
             if (Math.abs(rec.turn) > Math.PI * 2) { rec.circles++; rec.turn = 0; }
             // gates: the segment from the last sample to now across the next three owed gates
             for (let g = rec.next; g < Math.min(gates.length, rec.next + 3); g++) {
