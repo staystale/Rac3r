@@ -269,7 +269,7 @@ function buildLine(level: Level, looseMargin: number) {
     centre = sub.pts,
     count = centre.length,
     halfWidth = sub.width / 2,
-    reach = Math.max(0.5, halfWidth - (FIX.wideline
+    reach = Math.max(0.5, halfWidth - (FIX.wideline && !debugValue("WNOLINE")
       ? (debugValue("WIDE_MARGIN") as number || WIDE_MARGIN) : LINE_MARGIN));
   const ctx: LineCtx = { level, sub, centre, count, halfWidth, reach, looseMargin };
   const map = gripMap(ctx);
@@ -278,7 +278,8 @@ function buildLine(level: Level, looseMargin: number) {
   wallLimits(ctx, low, high);
   looseLimits(ctx, low, high);
   const base = smoothLine(ctx, map, low, high);
-  const off = FIX.wideline ? openCorners(ctx, map, low, high, base) : base;
+  const wide = FIX.wideline && !debugValue("WNOLINE");
+  const off = wide ? openCorners(ctx, map, low, high, base) : base;
   // (cast: finishPath, just below, sets h, R, turn and mu on these points)
   const pts = centre.map((point, i) => ({
     x: point.x + point.nx * off[i], y: point.y + point.ny * off[i],
@@ -525,7 +526,7 @@ function regripPath(path: Path) {
   path.wetEpoch = groundEpoch();
   path.muPlan ??= new Float64Array(path.n);
   planPatches(path.pts, path.closed, path.sp, path.muPlan);
-  if (FIX.wideline) path.brakeK = brakeKOf(path);
+  if (FIX.wideline && path.closed && !debugValue("WNOBRAKE")) path.brakeK = brakeKOf(path);
 }
 
 /**
@@ -542,6 +543,18 @@ function brakeKOf(path: Path): Float64Array {
     out[i] = groundAt(path.pts[i].x, path.pts[i].y).surface?.longK || 1;
   }
   return out;
+}
+
+/**
+ * The braking grip a driver plans on a path (?wideline: a skilled driver on a circuit or stage line
+ * plans a little more; the highway's open lanes keep the plain one).
+ * @param path the path
+ * @param traits the driver's traits
+ * @returns the kBrake for profileOf
+ */
+export function planBrakeOf(path: Path, traits: { kBrake?: number; brakeGain?: number }) {
+  const gain = FIX.wideline && path.closed ? traits.brakeGain ?? 0 : 0;
+  return traits.kBrake === undefined ? undefined : Math.round((traits.kBrake + gain) * 100) / 100;
 }
 
 /**

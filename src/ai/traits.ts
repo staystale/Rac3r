@@ -92,7 +92,7 @@ const WIDE_BRAKE_GAIN = 0.08;
  */
 function wideBrakeGain(skill: number): number {
   const gain = (debugValue("WBRAKE") as number) ?? WIDE_BRAKE_GAIN;
-  return gain * Math.max(0, Math.min(1, (skill - 0.3) / 0.7));
+  return debugValue("WNOBRAKE") ? 0 : gain * Math.max(0, Math.min(1, (skill - 0.3) / 0.7));
 }
 
 const unit = (value: number) => Math.max(0, Math.min(1, value));
@@ -135,8 +135,8 @@ function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): 
     // PRECISION (requirement: tighter, faster driving at harder difficulty; "crashing should
     // reduce with higher difficulty") is above: 0 Mobile .. 1 Real, nudged by skill
     // (rounded so the drivers share speed profiles: line.ts caches one per braking grip)
-    kBrake: Math.round((K_BRAKE + (FIX.wideline ? wideBrakeGain(skill) : 0)
-      + RISK_BRAKE * (risk - 0.5)) * 100) / 100,
+    kBrake: Math.round((K_BRAKE + RISK_BRAKE * (risk - 0.5)) * 100) / 100,
+    brakeGain: FIX.wideline ? wideBrakeGain(skill) : 0,
     power: skill < 0.5 ? 1 - (1 - WEAK_POWER) * (0.5 - skill) / 0.5 : 1,
     // (the PACE dial, the whole field's speed plan - ai/tune.ts)
     paceK: paceOf(tune.pace ?? 0.5),

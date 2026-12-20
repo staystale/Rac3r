@@ -9,7 +9,7 @@ import { addStageLevels } from '../../src/stagegen.ts';
 addStageLevels();
 const { createAIDriver } = await import('../../src/ai/circuit.ts');
 const { aiTraits } = await import('../../src/ai/traits.ts');
-const { racingLine, profileOf, finishPath } = await import('../../src/ai/line.ts');
+const { racingLine, profileOf, finishPath, planBrakeOf } = await import('../../src/ai/line.ts');
 const levels = (process.argv[2] || 'sillystone').split(',');
 const carId = process.argv[3] || 'hatch-rwd';
 const diff = +(process.argv[4] ?? 2);
@@ -107,7 +107,7 @@ for (const lv of levels) {
   const sub = L.LEVEL.subtrack, hw = sub.width / 2;
   const line = racingLine(L.LEVEL);
   const traits = aiTraits(diff, 0, 1);
-  const prof = profileOf(line, { ...makeCar(carId).spec }, line, traits.kBrake, traits.paceK);
+  const prof = profileOf(line, { ...makeCar(carId).spec }, line, planBrakeOf(line, traits), traits.paceK);
   const { wins } = cornerWindows(line, sub);
   
   const bt = brakeTest(line, sub);
