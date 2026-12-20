@@ -14,7 +14,7 @@ export const BAR_CAP = 0.985;
 const MIN_SPEED = 0.3, MAX_SPEED = 3;
 // the crawl after the place the stage should have ended at, as a multiple of that speed (slow,
 // not still)
-const CRAWL_SPEED = 0.1;
+const CRAWL_SPEED = 0.2;
 // the slack added to a stage's estimate before the bar slows to the crawl: share of it, and ms
 export const STAGE_SLACK_SHARE = 0.25, STAGE_SLACK_MS = 100;
 // ms of work counted before its pace is believed to say the work is late, and the most the
