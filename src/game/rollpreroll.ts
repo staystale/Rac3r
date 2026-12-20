@@ -66,7 +66,7 @@ export function prerollLeft(): boolean {
 }
 
 /**
- * The share of the pre-roll run, for the loading bar (?loadall).
+ * The share of the pre-roll run, for the loading bar.
  * @returns 0..1 (1 when there is none to run)
  */
 export function prerollFraction(): number {

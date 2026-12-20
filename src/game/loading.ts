@@ -7,7 +7,6 @@
 // plays in full, and only when it is over does the sim step: the countdown starts with the player
 // in. Race time, the AI and the sim are held while the screen or the fly-in is up (loop.ts). The
 // race behind the menu never shows it. Switch off: nothing here runs.
-import { FIX } from '../core/fixes.ts';
 import { warmReachField } from '../world/reachfield.ts';
 import { createLoadScreen } from '../menu/loadscreen.ts';
 import { PRESS_BLINK_MS } from '../menu/pixelstyle.ts';
@@ -26,7 +25,7 @@ export interface LoadStage {
   weight: number;   // its share of the bar
   work: () => void;
   more?: () => boolean;   // true: run it again (a slice at a time) before the next stage
-  // ?loadall: the share of the stage's own work done, 0..1, counted (not timed); a stage with
+  // the share of the stage's own work done, 0..1, counted (not timed); a stage with
   // none is eased through over the ms it took last time
   fraction?: () => number;
 }
@@ -52,15 +51,13 @@ type Phase = 'screen' | 'fly' | null;
 // uploadLeft: some still to upload)
 const state = { phase: null as Phase, generation: 0, shownAt: 0, fieldsQueued: 0,
   groundLeft: false, flyReady: false, planned: false, uploadLeft: false, laidLeft: true };
-// ms each kind of stage took the last time (a session's restarts pace the bar by the first)
-const stageMs = new Map<string, number>();
-// ?loadall: ms a stage is thought to take the first time (the bar's shares and ease before it has
+// ms a stage is thought to take the first time (the bar's shares and ease before it has
 // been timed): MEASURED, see ENGINE.md LOADING ALL
 const STAGE_MS_GUESS: Record<string, number> = {
   leave: 50, build: 1100, settle: 50, launch: 70, restart: 300, field: 1250, preroll: 400,
   picture: 800, laid: 40, warm: 150, ground: 520, upload: 70, firstframe: 300,
 };
-// ?loadall: ms each stage took the last times a track was loaded (kept in the browser, so the first
+// ms each stage took the last times a track was loaded (kept in the browser, so the first
 // load of a session knows too); "track|stage" -> ms
 const TIMES_KEY = 'rac3r.loadms';
 // ms above which a kept time is not believed (no stage takes a minute)
@@ -69,7 +66,7 @@ const timings = new Map<string, number>();
 let timingsRead = false;
 // the track being loaded (its name keys the timings)
 let loadName = '';
-// a frame drawn behind the screen (loop.ts hands it over; ?loadall)
+// a frame drawn behind the screen (loop.ts hands it over)
 let warmFrame: (() => void) | null = null;
 
 /**
@@ -82,8 +79,7 @@ export function registerWarmFrame(draw: () => void): void {
 let screen: LoadScreen | null = null;
 
 /**
- * ms a stage is thought to take: what it took last time, else the measured first-time guess
- * (?loadall).
+ * ms a stage is thought to take: what it took last time, else the measured first-time guess.
  * @param stage the stage
  * @returns ms
  */
@@ -92,7 +88,7 @@ function stageEstimate(stage: LoadStage): number {
     ?? FIRST_GUESS_MS * stage.weight;
 }
 
-/** ?loadall: reads the kept timings once. */
+/** Reads the kept timings once. */
 function readTimings(): void {
   if (timingsRead) return;
   timingsRead = true;
@@ -106,7 +102,7 @@ function readTimings(): void {
   }
 }
 
-/** ?loadall: keeps the timings (the newest 300). */
+/** Keeps the timings (the newest 300). */
 function keepTimings(): void {
   try {
     const entries = [...timings].slice(-300);
@@ -154,50 +150,13 @@ export function noteFieldDone(): void {
 }
 
 /**
- * The stages every load ends with: the fly-in started once the field is lined up (its path ends
- * on the car) - its whole-level picture painted and uploaded - then every tile it will show -
- * planned on its path at the real screen, each at its zoom's density - painted, then uploaded, a
- * slice a task; so the bar ends with all of it on the GPU (painting only the hand-over view round
- * the car left a PC 562 tiles and 305 uploads in the first frame after the bar, then 4 a frame for
- * 1.2 s).
- * @returns the stages
- */
-export function readyStages(): LoadStage[] {
-  if (FIX.loadall) return readyStagesAll();
-  return [
-    // (a rolling start's formation run ahead under the cover - game/rollpreroll.ts)
-    { key: 'preroll', weight: 0.2, work: () => {
-      if (state.fieldsQueued === 0) prerollSlice();
-    }, more: () => state.fieldsQueued > 0 || prerollLeft() },
-    { key: 'picture', weight: 0.08, work: () => {
-      if (state.fieldsQueued > 0 || state.flyReady) return;
-      shared.renderer.readyFlyIn(game as unknown as RenderGame);
-      state.flyReady = true;
-    }, more: () => !state.flyReady },
-    // (?tracks on a stage: the laid tracks' tiles made and their ruts worn in - game/laidready.ts)
-    // (decided as it runs: the level is the new one only by then)
-    { key: 'laid', weight: 0.12, work: () => {
-      state.laidLeft = laidReadyOn() && laidReadySlice();
-    }, more: () => state.laidLeft },
-    { key: 'ground', weight: 0.2, work: () => {
-      if (!state.planned) shared.renderer.planStartGround(game.car);
-      state.planned = true;
-      state.groundLeft = shared.renderer.paintPlanned(TILES_A_SLICE);
-    }, more: () => state.groundLeft },
-    { key: 'upload', weight: 0.06, work: () => {
-      state.uploadLeft = shared.renderer.uploadPlanned(UPLOADS_A_SLICE);
-    }, more: () => state.uploadLeft },
-  ];
-}
-
-/**
- * ?loadall: the stages every load ends with, the field and the pre-roll apart (the bar counts the
+ * The stages every load ends with, the field and the pre-roll apart (the bar counts the
  * pre-roll), the laid tracks ready for the whole fly-in, what the race's first step builds built
  * (the walls' reach field), the ground counted tile by tile, and one
  * frame drawn behind the screen (what the first frame builds on first use).
  * @returns the stages
  */
-function readyStagesAll(): LoadStage[] {
+export function readyStages(): LoadStage[] {
   const left = () => shared.renderer.plannedLeft();
   return [
     { key: 'field', weight: 0.1, work: () => undefined, more: () => state.fieldsQueued > 0 },
@@ -249,14 +208,14 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   // a pedal or the stick held into the screen is let go
   shared.input.releaseAll();
   loadName = name;
-  if (FIX.loadall) readTimings();
-  // each stage's share of the bar: its weight (?loadall: the ms it is thought to take)
-  const shares = stages.map((stage) => (FIX.loadall ? stageEstimate(stage) : stage.weight));
+  readTimings();
+  // each stage's share of the bar: the ms it is thought to take
+  const shares = stages.map((stage) => stageEstimate(stage));
   const total = shares.reduce((sum, share) => sum + share, 0) || 1;
-  // ?loadall: the bar's pace, over the work's estimate or the tip's reading time, if longer
+  // the bar's pace, over the work's estimate or the tip's reading time, if longer
   const floorMs = Math.max(MIN_SCREEN_MS, lastTipReadMs());
-  const pace = FIX.loadall ? createBarPace(state.shownAt, total, floorMs, FILL_LAST_MS,
-    (target, overMs, curve, from) => screen!.progress(target, overMs, curve, from)) : null;
+  const pace = createBarPace(state.shownAt, total, floorMs, FILL_LAST_MS,
+    (target, overMs, curve, from) => screen!.progress(target, overMs, curve, from));
   let index = 0, done = 0, stageStart = 0;
   const current = () => generation === state.generation;
   const step = () => {
@@ -267,22 +226,19 @@ export function runLoading(name: string, stages: LoadStage[]): void {
       nextFrame();
       return;
     }
-    stageMs.set(stage.key, performance.now() - stageStart);
-    if (FIX.loadall) {
-      // (re-set, so the newest are last)
-      timings.delete(name + '|' + stage.key);
-      timings.set(name + '|' + stage.key, Math.round(performance.now() - stageStart));
-    }
+    // (re-set, so the newest are last)
+    timings.delete(name + '|' + stage.key);
+    timings.set(name + '|' + stage.key, Math.round(performance.now() - stageStart));
     done += shares[index];
     index++;
     stageStart = 0;
     if (index < stages.length) nextFrame();
     else {
-      if (FIX.loadall) keepTimings();
+      keepTimings();
       finishLoading(generation, pace);
     }
   };
-  // ?loadall: where the work is, 0..1 of its estimate (counted; a stage with no count: the time
+  // where the work is, 0..1 of its estimate (counted; a stage with no count: the time
   // gone of its estimate, to CREEP_SHARE)
   const workShare = (stage: LoadStage, now: number) => {
     const part = stage.fraction ? Math.max(0, Math.min(0.999, stage.fraction()))
@@ -293,20 +249,14 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   const nextFrame = () => requestAnimationFrame(() => {
     if (!current()) return;
     const stage = stages[index];
-    if (FIX.loadall) {
-      if (!stageStart) {
-        stageStart = performance.now();
-        // (the tools read each stage's start)
-        performance.mark('load:' + stage.key);
-      }
-      const now = performance.now();
-      pace!.update(now, workShare(stage, now), stageStart
-        + stageEstimate(stage) * (1 + STAGE_SLACK_SHARE) + STAGE_SLACK_MS);
-    } else if (!stageStart) {
+    if (!stageStart) {
       stageStart = performance.now();
-      screen!.progress((done + stage.weight * CREEP_SHARE) / total,
-        stageMs.get(stage.key) ?? FIRST_GUESS_MS * stage.weight);
+      // (the tools read each stage's start)
+      performance.mark('load:' + stage.key);
     }
+    const now = performance.now();
+    pace.update(now, workShare(stage, now), stageStart
+      + stageEstimate(stage) * (1 + STAGE_SLACK_SHARE) + STAGE_SLACK_MS);
     setTimeout(step, 0);
   });
   nextFrame();
@@ -316,14 +266,14 @@ export function runLoading(name: string, stages: LoadStage[]): void {
  * The work done: the bar full, the screen held to its least time, then flashed and hidden
  * (flashThenHide); the race stays held until the fly-in is over (holdRace).
  * @param generation the load this is
- * @param pace ?loadall: the bar's pace (it fills the rest itself, at its speed)
+ * @param pace the bar's pace (it fills the rest itself, at its speed)
  */
-function finishLoading(generation: number, pace: BarPace | null): void {
+function finishLoading(generation: number, pace: BarPace): void {
   if (generation !== state.generation) return;
-  // (?loadall: up long enough to read the tip)
-  const leastMs = FIX.loadall ? Math.max(MIN_SCREEN_MS, lastTipReadMs()) : MIN_SCREEN_MS;
+  // (up long enough to read the tip)
+  const leastMs = Math.max(MIN_SCREEN_MS, lastTipReadMs());
   const holdMs = leastMs - (performance.now() - state.shownAt);
-  const fillMs = pace ? pace.finish(performance.now(), holdMs) : undefined;
+  const fillMs = pace.finish(performance.now(), holdMs);
   flashThenHide(screen!, holdMs, () => generation === state.generation, () => {
     state.phase = 'fly';
   }, fillMs);
@@ -337,7 +287,7 @@ function finishLoading(generation: number, pace: BarPace | null): void {
  * @param holdMs ms the full bar holds before its flash, FILL_LAST_MS at the least
  * @param isCurrent false once another load has replaced this one (nothing more is done)
  * @param onHide run as the screen starts to fade
- * @param fillMs ?loadall: the bar is already filling over this many ms (a straight line): it is
+ * @param fillMs the bar is already filling over this many ms (a straight line): it is
  *   not set again, and the hold is that long at the least
  */
 export function flashThenHide(target: LoadScreen, holdMs: number, isCurrent: () => boolean,

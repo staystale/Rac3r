@@ -146,7 +146,7 @@ function fieldNow(mayBuild: boolean): Field | null {
 }
 
 /**
- * Builds the field now (behind the loading screen, ?loadall): the barriers' segments as the first
+ * Builds the field now (behind the loading screen): the barriers' segments as the first
  * clamp would make them, then the field. What the first step of the race would have built, early.
  */
 export function warmReachField(): void {

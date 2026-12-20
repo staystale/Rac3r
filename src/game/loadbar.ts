@@ -1,4 +1,4 @@
-// game/loadbar.ts - THE LOADING BAR'S PACE (?loadall; the flow is game/loading.ts). The bar runs
+// game/loadbar.ts - THE LOADING BAR'S PACE (the flow is game/loading.ts). The bar runs
 // in straight lines (the screen's transform transitions, on the compositor) and mostly in ONE: the
 // bar's whole length over the time the load is expected to take - the work's estimate, or the
 // tip's reading time if longer, or what the counted work says it will really take if later - so

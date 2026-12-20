@@ -377,6 +377,6 @@ export function loop(now: number) {
 
 // (game/rollpreroll.ts steps the world with it under the loading cover)
 registerWorldStep(stepWorld, hitchPlayerTrailer);
-// (?loadall: one frame drawn behind the loading screen, no time passing: game/loading.ts)
+// (one frame drawn behind the loading screen, no time passing: game/loading.ts)
 registerWarmFrame(() => renderFrame({ now: performance.now(), wallDt: 0, frameMs: 0,
   meterSim: 0 }));

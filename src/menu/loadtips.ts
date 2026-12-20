@@ -37,8 +37,7 @@ let lastIndex = -1;
 const TIP_READ_MS_PER_WORD = 240;
 
 /**
- * ms the tip given last needs to be read (with ?loadall the loading screen stays up this long at
- * the least).
+ * ms the tip given last needs to be read (the loading screen stays up this long at the least).
  * @returns ms; 0 before any tip was given
  */
 export function lastTipReadMs(): number {

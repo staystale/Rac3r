@@ -85,7 +85,7 @@
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
 // buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries
-// (8 % of the vehicles you see), loosesurf and picload passed 12-20.)
+// (8 % of the vehicles you see), loosesurf, picload and loadall passed 12-20.)
 import { envValue } from './debug.ts';
 
 /**
@@ -115,11 +115,6 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?loadall=1 (owner 12-20, LOADING ALL): everything that can loads behind the loading screen,
-  // the earlier cars' marks ready for the whole fly-in, the bar following the true progress
-  // (counted units, smooth, never back), and the screen up long enough to read its tip (240 ms a
-  // word); off, the loading screen as before (game/loading.ts)
-  loadall: atLoad('loadall'),
   // ?linevary=1 (owner 12-17 / 12-19): the laid tracks of the cars already through a stage (with
   // ?tracks) are laid by each driver's own live numbers - its skill's band line, its share of the
   // line's width, its corner habit (ai/laidline.ts) - with the incidents a live run has (an off, a

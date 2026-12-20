@@ -17,7 +17,7 @@ const READY_RADIUS_M = 400;
 // ms a slice may take
 const SLICE_MS = 12;
 
-// (?loadall: the world boxes the fly-in's whole path shows, m, and how many are made)
+// (the world boxes the fly-in's whole path shows, m, and how many are made)
 const state = { row: 0, rows: 0, replaying: false, boxes: [] as number[][], box: 0 };
 /** What the work took (the tools read it): ms and slices over the load, tiles made. */
 export const laidReadyStats = { ms: 0, slices: 0, tiles: 0 };
@@ -64,8 +64,8 @@ function laidSlice(): boolean {
     // (this makes the marks layer a tiled one, as its first step in the world would)
     game.marks.follow(car.x, car.y);
     state.rows = Math.ceil(2 * READY_RADIUS_M * MARK_PPM / game.marks.tilePx) + 1;
-    // (?loadall: the tiles the wide views of the fly-in show too, made now, not as it flies)
-    if (FIX.loadall) state.boxes = shared.renderer.flyBoxes(car);
+    // (the tiles the wide views of the fly-in show too, made now, not as it flies)
+    state.boxes = shared.renderer.flyBoxes(car);
   }
   const until = performance.now() + SLICE_MS;
   const lowX = (car.x - READY_RADIUS_M + MARK_EXTENT) * MARK_PPM;
@@ -90,7 +90,7 @@ function laidSlice(): boolean {
 }
 
 /**
- * The share of the work done, for the loading bar (?loadall): tile rows and fly-in boxes made of
+ * The share of the work done, for the loading bar: tile rows and fly-in boxes made of
  * those planned; the wear replay, whose size is not known, counts as the last 3 %.
  * @returns 0..1
  */

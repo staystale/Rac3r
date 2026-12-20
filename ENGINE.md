@@ -119,7 +119,7 @@ restart in the menu, as before. No fly-in follows it (`holdRace` ends at once: t
 `pickLoadTip`: random, never the same twice running; `loadscreen.ts` .tip, the menu's small face
 and plain-text colour); the stages and the 300 ms minimum are as without it. A tip about a
 control or rule the game does not have is left out of the list, not reworded.
-LOADING ALL (?loadall, under test 12-20, worker FG; `game/loading.ts readyStagesAll`): off, everything above as is. On: the
+LOADING ALL (PASSED 12-20, the default, the ?loadall switch and the old path gone; worker FG, the bar FP; `game/loading.ts readyStages`): the
 ending stages are field (waiting for the lined-up field), preroll (counted by the start clock),
 picture, laid, warm, ground, upload, firstframe. MOVED behind the screen: (1) the earlier cars'
 marks tiles for every view of the fly-in's path, not only 400 m round the grid (`laidready.ts`

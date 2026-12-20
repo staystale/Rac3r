@@ -110,7 +110,7 @@ function controlScreen(root: HTMLElement): LoadScreen {
       void fill.offsetWidth;
     },
     // the bar eases to share (0..1) over overMs on the compositor, so it moves while a long
-    // piece of work holds the page (?loadall: straight lines, a timing curve of its own)
+    // piece of work holds the page (straight lines, a timing curve of its own)
     progress(share: number, overMs: number, curve = 'ease-out', from?: number) {
       if (from !== undefined) {
         // (the line's start set here, not read from a transition still running: after a long task
