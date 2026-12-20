@@ -20,6 +20,9 @@ try {
       try { await gotoGame(page, `${server.url}/?pc=1&guide=0&rules=0&noaudio=1${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}${QUERY}`); break; } catch { if (tryN === 3) throw new Error('page did not load'); }
     }
     await page.waitForTimeout(1500);
+    // (the boot tap: the page starts, so a launch goes behind the loading screen)
+    await page.mouse.click(Math.round(width / 2), Math.round(height / 2));
+    await page.waitForTimeout(2500);
     // (BACK=1: the player drawn into the last grid slot - drawGridSlot's own Math.random returns ~1 - so every AI car is ahead and its pass is laid)
     if (process.env.BACK) await page.evaluate(() => {
       const draw = Math.random;
