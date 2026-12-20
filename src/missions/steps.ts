@@ -254,6 +254,7 @@ function nextStep(state: StepState): void {
   state.backed = false;
   state.hillPhase = 0;
   state.holdT = 0;
+  state.help = null;
   state.rolledM = 0;
 }
 

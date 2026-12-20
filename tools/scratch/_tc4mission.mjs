@@ -21,7 +21,7 @@ const lines = await page.evaluate(async () => {
   const inp = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false };
   game.input.update = () => ({ ...inp });
   const put = (x, y, h, kmh = 0) => { car.x = x; car.y = y; car.heading = h; car.vx = Math.cos(h) * kmh / 3.6; car.vy = Math.sin(h) * kmh / 3.6; car.yawRate = 0; };
-  const say = () => { const p = E.missionProgress(); return `step ${p && p.step} | ${E.examinerLine()}`; };
+  const say = () => { const p = E.missionProgress(); return `step ${p && p.step} ${E.missionRunning() ? '' : '(ENDED) '}| ${E.examinerLine()}`; };
   const closeCards = async () => { for (let i = 0; i < 12 && S.shared.guide.active; i++) { S.shared.guide.close ? S.shared.guide.close() : S.shared.guide.next && S.shared.guide.next(); await wait(200); } };
   // (1) restart cards
   S.shared.settings.rules = '1';
