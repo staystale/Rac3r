@@ -33,6 +33,7 @@ try {
     await page.evaluate(installDriver);
     await page.evaluate(async (trail) => {
       const { racingLine } = await import('/src/ai/line.ts');
+      window.__ground = (await import('/src/world/wear.ts')).groundAt;
       const game = window.__game, line = racingLine(game.level), finish = game.level.stage.finish;
       let last = line.n - 1;
       while (last > 0 && line.pts[last].dist > finish + 30) last--;
@@ -47,6 +48,7 @@ try {
         const state = window.__fj, game = window.__game, line = state.line, pts = line.pts, count = line.n, gates = state.gates;
         state.frames += chunk; const time = state.frames / 60;
         const seen = [];
+        const stuckNote = (car, speed) => { let best = null, bestD = 1e9; for (const solid of game.level.solids || []) { const d = Math.hypot(solid.x - car.x, solid.y - car.y) - (solid.r || 0); if (d < bestD) { bestD = d; best = solid; } } return { x: Math.round(car.x), y: Math.round(car.y), surf: (window.__ground(car.x, car.y).surface || {}).id, solid: best && best.kind, solidD: Math.round(bestD), v: Math.round(speed) }; };
         for (const entry of game.ai) {
           const car = entry.car;
           let rec = state.cars.get(car);
@@ -70,7 +72,7 @@ try {
           if (rec.start != null) {
             if (racing && Math.abs(lat + p.off) > state.half) rec.off += chunk / 60;
             // stuck: under 1.5 m/s for 3 s once running, one event until it moves again
-            if (!racing) { rec.stillT = 0; } else if (speed < 1.5) { rec.stillT += chunk / 60; if (rec.stillT > 3 && !rec.stuckOn) { rec.stuckOn = true; rec.stuck++; } } else { rec.stillT = 0; rec.stuckOn = false; }
+            if (!racing) { rec.stillT = 0; } else if (speed < 1.5) { rec.stillT += chunk / 60; if (rec.stillT > 3 && !rec.stuckOn) { rec.stuckOn = true; rec.stuck++; (state.stuckAt ||= []).push(stuckNote(car, speed)); } } else { rec.stillT = 0; rec.stuckOn = false; }
             // circling: more than a full turn of heading between two gates
             let dh = car.heading - rec.lastH; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); rec.turn += dh; rec.lastH = car.heading;
             if (!racing) rec.turn = 0;
@@ -129,6 +131,8 @@ try {
         gateStdMed: q(gStd, 0.5), gateStdP90: q(gStd, 0.9), gateGapMed: q(gGap, 0.5), gateGapP90: q(gGap, 0.9), gateMeanAbsOfMean: meanOf(gMean.map(Math.abs)), gateAbsMed: q(gAbs, 0.5), gateAbsP90: q(gAbs, 0.9),
         offRouteCarS: +recs.reduce((s, rec) => s + rec.off, 0).toFixed(1), putBacks: recs.reduce((s, rec) => s + rec.backs, 0), touches: state.touches,
         stuck: recs.reduce((s, rec) => s + rec.stuck, 0), circles: recs.reduce((s, rec) => s + rec.circles, 0), notDone: recs.filter((rec) => rec.cum < need).length, frames: state.frames };
+      const tally = {}; for (const note of state.stuckAt || []) { const key = note.surf + "/" + (note.solidD < 6 ? note.solid : "-"); tally[key] = (tally[key] || 0) + 1; }
+      out.stuckTally = tally; out.stuckFirst = (state.stuckAt || []).slice(0, 6);
       out.trails = state.trail ? recs.map((rec) => rec.trail) : null;
       out.gateXY = state.trail ? gates.map((gate) => [gate.x, gate.y, gate.heading, gate.half]) : null;
       return out;
