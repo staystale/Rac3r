@@ -548,8 +548,8 @@ function brakeKOf(path: Path): Float64Array {
 
 // (?wideline) the braking grip the plan counts (a share of the car's real braking on the ground):
 // the field's weakest keeps LIGHT_WEAK, the best driver plans up to LIGHT_TOP, the others between
-// by their skill share (traits.brakeShare); 0.585 / 0.65 was round 3's whole spread
-const LIGHT_WEAK = 0.585, LIGHT_TOP = 0.70;
+// by their skill share (traits.brakeShare); round 4 measured tops 0.65 .. 0.80 (ai-tuning.md)
+const LIGHT_WEAK = 0.585, LIGHT_TOP = 0.65;
 
 /**
  * The braking grip a driver plans on a path (?wideline: on a circuit or stage line the plan counts
