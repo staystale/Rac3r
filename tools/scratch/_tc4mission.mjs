@@ -24,11 +24,13 @@ const lines = await page.evaluate(async () => {
   const say = () => { const p = E.missionProgress(); return `step ${p && p.step} | ${E.examinerLine()}`; };
   const closeCards = async () => { for (let i = 0; i < 12 && S.shared.guide.active; i++) { S.shared.guide.close ? S.shared.guide.close() : S.shared.guide.next && S.shared.guide.next(); await wait(200); } };
   // (1) restart cards
+  S.shared.settings.rules = '1';
   E.setMission('tc6'); game.restart(); await wait(2500);
   log.push(`first start: rulesPending ${S.shared.rulesPending} guide.active ${S.shared.guide.active}`);
   game.restart(); await wait(2500);
   log.push(`restart: rulesPending ${S.shared.rulesPending} guide.active ${S.shared.guide.active} deck ${S.shared.guide.kind}`);
   await closeCards();
+  S.shared.settings.rules = '0';   // (the hint cards would stop the game under the walk)
   // (2) mission 4
   E.setMission('tc3'); game.restart(); await wait(2500); await closeCards();
   const at = async (label, x, y, h, ms = 700) => { put(x, y, h); await wait(ms); log.push(`${label.padEnd(34)} ${say()}`); };
