@@ -193,6 +193,8 @@ export interface Path<P extends PathPoint = PathPoint> {
   wetEpoch?: number;   // the weather's wetness step the grip (pts mu) was read at (profileOf)
   // the grip the speed plan counts per point (ai/patchPlan.ts)
   muPlan?: Float64Array;
+  // (?wideline) the ground's braking grip over its cornering grip per point (surface longK)
+  brakeK?: Float64Array;
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
   // branch: m its lateral target may go off it (the pit lane: to a box; else 2)

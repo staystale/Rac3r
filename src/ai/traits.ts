@@ -1,6 +1,8 @@
 // ai/traits.js — the 5 difficulties, the personalities and aiTraits (from aidriver.js).
 import type { Difficulty, Traits } from "./types.ts";
 import { K_BRAKE } from "./line.ts";
+import { FIX } from "../core/fixes.ts";
+import { debugValue } from "../core/debug.ts";
 import { SKILL_CENTRE, tuneOf, paceOf } from "./tune.ts";
 import type { AiTune } from "./tune.ts";
 
@@ -79,6 +81,20 @@ const SKILL_RISK = 0.3;
 // engine power at skill 0 (the top speed a weak driver gives away; owner: "not that extreme")
 const WEAK_POWER = 0.95;
 
+// (?wideline) the braking grip the plan adds for a unit of skill share (0 at the field's weakest, 1
+// at the best): the best drivers brake nearest what the car can do
+const WIDE_BRAKE_GAIN = 0.16;
+
+/**
+ * The extra braking grip the plan counts for a driver of this skill (?wideline).
+ * @param skill the driver's skill, 0..1
+ * @returns the added share of the braking grip
+ */
+function wideBrakeGain(skill: number): number {
+  const gain = (debugValue("WBRAKE") as number) ?? WIDE_BRAKE_GAIN;
+  return gain * Math.max(0, Math.min(1, (skill - 0.3) / 0.7));
+}
+
 const unit = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
@@ -119,7 +135,8 @@ function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): 
     // PRECISION (requirement: tighter, faster driving at harder difficulty; "crashing should
     // reduce with higher difficulty") is above: 0 Mobile .. 1 Real, nudged by skill
     // (rounded so the drivers share speed profiles: line.ts caches one per braking grip)
-    kBrake: Math.round((K_BRAKE + RISK_BRAKE * (risk - 0.5)) * 100) / 100,
+    kBrake: Math.round((K_BRAKE + (FIX.wideline ? wideBrakeGain(skill) : 0)
+      + RISK_BRAKE * (risk - 0.5)) * 100) / 100,
     power: skill < 0.5 ? 1 - (1 - WEAK_POWER) * (0.5 - skill) / 0.5 : 1,
     // (the PACE dial, the whole field's speed plan - ai/tune.ts)
     paceK: paceOf(tune.pace ?? 0.5),

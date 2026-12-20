@@ -101,6 +101,10 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?wideline=1 (owner 12-19, WIDE LINES): the AI racing line is solved to a converged minimum
+  // curvature across the road (ai/wideLine.ts), out-in-out to a smaller edge margin, and the speed
+  // plan brakes later and lighter (ai/line.ts planSpeeds); off, as before
+  wideline: atLoad('wideline'),
   // ?linevary=1 (owner 12-17, DAKAR LINE VARIETY): each AI driver has its own smooth line choice
   // off the racing line, seeded per driver (ai/linechoice.ts): sized by the room the ground gives
   // there (the road's width, the surface: loose ground metres, tarmac a little), fading into a
