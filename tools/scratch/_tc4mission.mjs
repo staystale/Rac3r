@@ -27,7 +27,7 @@ const lines = await page.evaluate(async () => {
   E.setMission('tc6'); game.restart(); await wait(2500);
   log.push(`first start: rulesPending ${S.shared.rulesPending} guide.active ${S.shared.guide.active}`);
   game.restart(); await wait(2500);
-  log.push(`restart: rulesPending ${S.shared.rulesPending} guide.active ${S.shared.guide.active} deck ${S.shared.guide.deckKind}`);
+  log.push(`restart: rulesPending ${S.shared.rulesPending} guide.active ${S.shared.guide.active} deck ${S.shared.guide.kind}`);
   await closeCards();
   // (2) mission 4
   E.setMission('tc3'); game.restart(); await wait(2500); await closeCards();
