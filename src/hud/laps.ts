@@ -2,7 +2,7 @@
 // Pure moves out of hud.ts.
 
 import { LEVEL } from '../world/state.ts';
-import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { driftHud } from '../game/driftqual.ts';
 import { fmtTime, drawHudPanel, drawHudLabel, LAP_ROW_H } from './widgets.ts';
@@ -33,9 +33,9 @@ export function drawHudLapEndless(ctx: CanvasRenderingContext2D, game: HudGame, 
   const top = finishLine(game) || { label: 'DISTANCE',
     value: (runDistance(game) / 1000).toFixed(2) + ' KM' };
   drawHudLabel(ctx, top.label, lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: COL.live });
+    { size: 11, weight: 700, col: HUDCOL.label });
   drawHudLabel(ctx, top.value, lapRect.x + lapRect.w - 8,
-    lapRect.y + 13, { size: 11, weight: 700, align: 'right', col: COL.hudText });
+    lapRect.y + 13, { size: 11, weight: 700, align: 'right', col: HUDCOL.value });
   // in a VS AI race the second line is the gap to the car ahead (or your lead over the one
   // behind) instead of your best; a solo run with a finish its time (a distance) or
   // how far it has got (a time)
@@ -48,9 +48,9 @@ export function drawHudLapEndless(ctx: CanvasRenderingContext2D, game: HudGame, 
     const txt = ahead.length ? 'AHEAD +' + Math.round(Math.min(...ahead)) + ' M'
       : behind.length ? 'LEAD ' + Math.round(-Math.max(...behind)) + ' M' : '';
     drawHudLabel(ctx, txt, lapRect.x + 8, lapRect.y + 26,
-      { size: 9, weight: 700, col: ahead.length ? COL.inkSoft : COL.live });
+      { size: 9, weight: 700, col: ahead.length ? HUDCOL.dim : HUDCOL.live });
   } else drawHudLabel(ctx, 'BEST ' + ((game.hwBest || 0) / 1000).toFixed(2) + ' KM', lapRect.x + 8,
-    lapRect.y + 26, { size: 9, weight: 600, col: COL.inkSoft });
+    lapRect.y + 26, { size: 9, weight: 600, col: HUDCOL.dim });
 }
 
 /**
@@ -66,7 +66,7 @@ function soloFinishLine(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: H
   if (!flow || !flow.highway || !flow.finish || (game.ai && game.ai.length)) return false;
   drawHudLabel(ctx, flow.finish.m ? 'TIME ' + fmtTime(flow.t)
     : (runDistance(game) / 1000).toFixed(2) + ' KM', lapRect.x + 8, lapRect.y + 26,
-  { size: 9, weight: 700, col: COL.live });
+  { size: 9, weight: 700, col: HUDCOL.live });
   return true;
 }
 
@@ -100,7 +100,7 @@ function bestBlink(flashedAtMs?: number): string | null {
   if (flashedAtMs === undefined) return null;
   const since = performance.now() - flashedAtMs;
   if (since < 0 || since > BEST_BLINK_MS) return null;
-  return Math.floor(since / BEST_BLINK_STEP_MS) % 2 ? '#ffffff' : '#f2c21b';
+  return Math.floor(since / BEST_BLINK_STEP_MS) % 2 ? '#ffffff' : HUDCOL.gold;
 }
 
 /**
@@ -114,14 +114,14 @@ export function drawHudLapStage(ctx: CanvasRenderingContext2D, stage: HudStage, 
   bestFlashAt?: number) {
   const run = stage.state === 'running', done = stage.state === 'done';
   drawHudLabel(ctx, done ? 'FINISH' : 'STAGE', lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: COL.live });
+    { size: 11, weight: 700, col: HUDCOL.label });
   drawHudLabel(ctx, fmtTime(done ? stage.last : run ? stage.t : 0), lapRect.x + lapRect.w - 8,
-    lapRect.y + 13, { size: 11, weight: done ? 700 : 600, align: 'right', col: COL.hudText });
+    lapRect.y + 13, { size: 11, weight: done ? 700 : 600, align: 'right', col: HUDCOL.value });
   const newBest = done && stage.best === stage.last;
   drawHudLabel(ctx, newBest ? 'NEW BEST' : stage.best != null ? `BEST ${fmtTime(stage.best)}`
     : stage.state === 'ready' ? 'CROSS THE LINE' : 'BEST --:--.--', lapRect.x + 8, lapRect.y
     + 26, { size: 9, weight: newBest ? 700 : 600,
-    col: bestBlink(bestFlashAt) ?? (newBest ? COL.live : COL.inkSoft) });
+    col: bestBlink(bestFlashAt) ?? (newBest ? HUDCOL.live : HUDCOL.dim) });
 }
 
 /**
@@ -175,13 +175,13 @@ function jokerLineAt(game: HudGame, lapRect: HudRect) {
 function drawHudLapJokerDone(ctx: CanvasRenderingContext2D, game: HudGame, race: HudRace,
   lapRect: HudRect) {
   drawHudLabel(ctx, 'FINISH', lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: COL.live });
+    { size: 11, weight: 700, col: HUDCOL.label });
   drawHudLabel(ctx, fmtTime(race.total), lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 700, align: 'right', col: COL.hudText });
+    { size: 11, weight: 700, align: 'right', col: HUDCOL.value });
   const line = jokerLineAt(game, lapRect);
   drawHudLabel(ctx, !race.penalty ? 'JOKER DONE' : race.jokers === 0
     ? `+${race.penalty} s NO JOKER` : `+${race.penalty} s EXTRA JOKER`, lapRect.x + 8, line.y,
-  { size: 9, weight: 700, col: race.penalty ? COL.danger : COL.live, maxW: line.maxW });
+  { size: 9, weight: 700, col: race.penalty ? HUDCOL.danger : HUDCOL.live, maxW: line.maxW });
 }
 
 /** The joker line's states (truthy / falsy, as the lap panel works them out). */
@@ -235,8 +235,8 @@ function cueLine(cue: LaneCue, flags: JokerFlags) {
   const jTxt = cue.extraS > 0 ? `${name} x${cue.times}: +${cue.extraS} s`
     : fresh ? `${name} TAKEN ✓` : cue.done ? `${name} DONE ✓` : inLane ? `IN ${name} ›`
     : near ? `${name}  ›››` : `${name} TO DO`;
-  const jCol = cue.extraS > 0 ? COL.danger : fresh ? (blink ? '#ffffff' : COL.live)
-    : cue.done || inLane ? COL.live : flash ? '#ffffff' : COL.warn || '#e8a13a';
+  const jCol = cue.extraS > 0 ? HUDCOL.danger : fresh ? (blink ? '#ffffff' : HUDCOL.live)
+    : cue.done || inLane ? HUDCOL.live : flash ? '#ffffff' : HUDCOL.warn;
   return [jTxt, jCol];
 }
 
@@ -276,9 +276,9 @@ function drawCueLine(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudR
 function drawHudLapJokerLive(ctx: CanvasRenderingContext2D, game: HudGame, race: HudRace,
   lapRect: HudRect, lapNum: number) {
   drawHudLabel(ctx, `LAP ${Math.min(lapNum, race.laps)}/${race.laps}`, lapRect.x + 8, lapRect.y
-    + 13, { size: 11, weight: 700, col: COL.live });
+    + 13, { size: 11, weight: 700, col: HUDCOL.label });
   drawHudLabel(ctx, fmtTime(race.t), lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 600, align: 'right', col: COL.hudText });
+    { size: 11, weight: 600, align: 'right', col: HUDCOL.value });
   // approaching the joker turn-off without it done: the line FLASHES "JOKER >" (the
   // approach arrow's distance, lab.ts jokerApproach)
   const cue = { name: 'JOKER', done: !!race.joker, times: race.jokers,
@@ -301,14 +301,14 @@ export function drawHudLapRace(ctx: CanvasRenderingContext2D, game: HudGame, lap
   drawHudLabel(ctx, player
     ? (player.finish != null ? 'FINISH'
     : `LAP ${Math.min(flow.laps, player.lapDone! + 1)}/${flow.laps}`) : `LAP ${lapNum}`,
-    lapRect.x + 8, lapRect.y + 13, { size: 11, weight: 700, col: COL.live });
+    lapRect.x + 8, lapRect.y + 13, { size: 11, weight: 700, col: HUDCOL.label });
   drawHudLabel(ctx,
     fmtTime(player ? (player.finish != null ? player.finish : flow.t) : game.lap.lapTime),
     lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 600, align: 'right', col: COL.hudText });
+    { size: 11, weight: 600, align: 'right', col: HUDCOL.value });
   const bestTxt = game.lap.bestTime ? `BEST ${fmtTime(game.lap.bestTime)}` : 'BEST --:--.--';
   drawHudLabel(ctx, bestTxt, lapRect.x + 8, lapRect.y + 26,
-    { size: 9, weight: 600, col: bestBlink(game.bestFlashAt) ?? COL.inkSoft });
+    { size: 9, weight: 600, col: bestBlink(game.bestFlashAt) ?? HUDCOL.dim });
   // (?pitstops: the compulsory stop's line - the joker's, PIT for JOKER)
   if (game.pitCue) drawPitCue(ctx, game, lapRect, !!player && player.finish != null);
 }
@@ -327,7 +327,7 @@ function drawPitCue(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudRe
   if (home) {
     const line = jokerLineAt(game, lapRect);
     drawHudLabel(ctx, pit.done ? 'PIT DONE' : '+30 s NO PIT', lapRect.x + 8, line.y,
-      { size: 9, weight: 700, col: pit.done ? COL.live : COL.danger, maxW: line.maxW });
+      { size: 9, weight: 700, col: pit.done ? HUDCOL.live : HUDCOL.danger, maxW: line.maxW });
     return;
   }
   const total = LEVEL.subtrack ? LEVEL.subtrack.totalDist : 0, here = game.trackD;
@@ -359,13 +359,14 @@ function fieldSize(game: HudGame): number {
 function drawHudLapDrift(ctx: CanvasRenderingContext2D, drift: DriftHud, lapRect: HudRect) {
   // (a tandem battle: LEAD or CHASE, and the battle and its run under)
   const head = drift.battle ? drift.battle.role : `RUN ${drift.run}/${drift.runs}`;
-  drawHudLabel(ctx, head, lapRect.x + 8, lapRect.y + 13, { size: 11, weight: 700, col: COL.live });
+  drawHudLabel(ctx, head, lapRect.x + 8, lapRect.y + 13,
+    { size: 11, weight: 700, col: HUDCOL.label });
   drawHudLabel(ctx, `${drift.score} PTS`, lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 800, align: 'right', col: COL.hudText });
+    { size: 11, weight: 800, align: 'right', col: HUDCOL.value });
   const under = drift.battle ? `BATTLE ${drift.battle.n} · RUN ${drift.run}/${drift.runs}`
     : drift.best === null ? 'BEST --' : `BEST ${drift.best} PTS`;
   drawHudLabel(ctx, under, lapRect.x + 8, lapRect.y + 26, { size: 9, weight: 600,
-    col: COL.inkSoft });
+    col: HUDCOL.dim });
 }
 
 /**
@@ -388,7 +389,8 @@ export function drawHudLapTimer(ctx: CanvasRenderingContext2D, game: HudGame, re
     const field = fieldSize(game);
     if (field > 1 && game.position) drawHudLabel(ctx, `P${game.position}/${field}`, lapRect.x
       + lapRect.w - 8, lapRect.y + 26,
-      { size: 11, weight: 800, align: 'right', col: game.position === 1 ? '#f2c21b' : COL.live });
+      { size: 11, weight: 800, align: 'right',
+        col: game.position === 1 ? HUDCOL.gold : HUDCOL.live });
     const lapNum = Math.max(1, game.lap.lap || 1);
     const race = game.race, stage = game.stage;
     if (LEVEL.endless) drawHudLapEndless(ctx, game, lapRect);

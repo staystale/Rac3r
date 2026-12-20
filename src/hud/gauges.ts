@@ -2,7 +2,7 @@
 // Pure moves out of hud.ts.
 
 import { LEVEL } from '../world/state.ts';
-import { COL } from '../world/colours.ts';
+import { HUDCOL, wearColours } from './hudpalette.ts';
 import { wearColour } from '../physics/tyrewear.ts';
 import { tempInUnits } from './tracktemp.ts';
 import { drawEngineLights } from './enginelights.ts';
@@ -41,13 +41,14 @@ export function drawHudAids(ctx: CanvasRenderingContext2D, state: HudState, rect
       state.aidFlash[key] = working && active ? 1 : Math.max(0, state.aidFlash[key] - wallDt * 5);
       const flash = state.aidFlash[key] * (0.6 + 0.4 * Math.sin(performance.now() / 45));
       drawHudPanel(ctx, chip,
-        { fill: flash > 0.05 ? 'rgba(232,161,58,' + (0.55 + 0.4 * flash).toFixed(2) + ')' : active
-        ? 'rgba(76,194,160,0.90)' : 'rgba(27,29,34,0.80)' });
+        { fill: flash > 0.05 ? 'rgba(' + HUDCOL.flashRgb + ','
+        + (0.55 + 0.4 * flash).toFixed(2) + ')'
+        : active ? HUDCOL.aidOn : HUDCOL.buttonFill });
       drawHudLabel(ctx, key.toUpperCase(), chip.x + chip.w / 2,
         chip.y + chip.h / 2 - (active ? 0 : 5),
-        { size: 11.5, weight: 700, align: 'center', col: active ? '#0d1a16' : COL.inkSoft });
+        { size: 11.5, weight: 700, align: 'center', col: active ? HUDCOL.onLive : HUDCOL.dim });
       if (!active) drawHudLabel(ctx, 'OFF', chip.x + chip.w / 2, chip.y + chip.h / 2 + 7,
-        { size: 8.5, weight: 700, align: 'center', col: COL.danger });
+        { size: 8.5, weight: 700, align: 'center', col: HUDCOL.danger });
     }
   }
 }
@@ -66,11 +67,11 @@ export function drawHudIndicators(ctx: CanvasRenderingContext2D, rects: HudRects
     [rects.lights, 'LIGHTS', !!car.lightsOn],
     [rects.indR, '►', car.indicator === 1 && blink]] as [HudRect, string, boolean][]) {
     drawHudPanel(ctx, button,
-      { fill: lit ? (txt === 'LIGHTS' ? 'rgba(242,230,170,0.92)' : 'rgba(232,161,58,0.92)')
-      : 'rgba(27,29,34,0.80)' });
+      { fill: lit ? (txt === 'LIGHTS' ? HUDCOL.lightsLit : HUDCOL.indicatorLit)
+      : HUDCOL.buttonFill });
     drawHudLabel(ctx, txt, button.x + button.w / 2, button.y + button.h / 2,
-      { size: txt === 'LIGHTS' ? 10.5 : 14, weight: 800, align: 'center', col: lit ? '#1b1d22'
-      : COL.hudText });
+      { size: txt === 'LIGHTS' ? 10.5 : 14, weight: 800, align: 'center', col: lit ? HUDCOL.onLit
+      : HUDCOL.text });
   }
 }
 
@@ -111,10 +112,10 @@ export function drawHudConeTally(ctx: CanvasRenderingContext2D, state: HudState,
   // only relevant when asked for, not on most race tracks)
   if (LEVEL.coneCount && knocked > 0) {
     const tallyRect = rects.tally;
-    drawHudPanel(ctx, tallyRect, { fill: 'rgba(242,106,27,0.92)', stroke: null });
+    drawHudPanel(ctx, tallyRect, { fill: HUDCOL.coneFill, stroke: null });
     drawHudLabel(ctx, knocked + ' / ' + game.cones.total + ' CONES', tallyRect.x + tallyRect.w / 2,
       tallyRect.y + tallyRect.h / 2,
-      { size: 11, align: 'center', col: '#2a1405', weight: 700 });
+      { size: 11, align: 'center', col: HUDCOL.onWarn, weight: 700 });
   }
 }
 
@@ -138,7 +139,7 @@ export function drawHudSpeedo(ctx: CanvasRenderingContext2D, state: HudState, re
     speedRect.y + 19,
     { size: 22, weight: 700 });
   drawHudLabel(ctx, state.mph ? 'mph' : 'km/h', speedRect.x + 62, speedRect.y + 24,
-    { size: 9.5, col: COL.inkSoft });
+    { size: 9.5, col: HUDCOL.dim });
   // the temperature and oil lights over the units (hud/enginelights.ts)
   drawEngineLights(ctx, speedRect, car);
   // GEAR CHANGE, made obvious. The automatic box already cuts the torque for a quarter of a
@@ -154,15 +155,15 @@ export function drawHudSpeedo(ctx: CanvasRenderingContext2D, state: HudState, re
   const gearPop = state.gearFlash * state.gearFlash;
   if (gearPop > 0.02) {
     ctx.globalAlpha = gearPop * 0.85;
-    ctx.fillStyle = COL.warn;
+    ctx.fillStyle = HUDCOL.warn;
     ctx.beginPath();
     ctx.arc(speedRect.x + speedWidth - 22, speedRect.y + 19, 17 + gearPop * 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }
   drawHudLabel(ctx, gearTxt, speedRect.x + speedWidth - 12, speedRect.y + 19,
-    { size: 20 + gearPop * 8, weight: 700, align: 'right', col: gearPop > 0.15 ? '#2a1405'
-      : COL.live });
+    { size: 20 + gearPop * 8, weight: 700, align: 'right', col: gearPop > 0.15 ? HUDCOL.onWarn
+      : HUDCOL.live });
 
   // tacho bar
   const barX = speedRect.x + 10, barY = speedRect.y + 38, barW = speedWidth - 20, barH = 7;
@@ -174,19 +175,19 @@ export function drawHudSpeedo(ctx: CanvasRenderingContext2D, state: HudState, re
   const oneGear = spec.gears.length === 1;
   const redFrac = oneGear ? ONE_GEAR_RED : (spec.upshiftRpm - spec.idleRpm)
     / (spec.redline - spec.idleRpm);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillStyle = HUDCOL.revWell;
   ctx.fillRect(barX, barY, barW, barH);
-  ctx.fillStyle = frac > redFrac ? COL.danger : frac > redFrac * 0.82 ? COL.warn : COL.live;
+  ctx.fillStyle = frac > redFrac ? HUDCOL.danger : frac > redFrac * 0.82 ? HUDCOL.warn : HUDCOL.rev;
   ctx.fillRect(barX, barY, barW * frac, barH);
   // redline zone marker
-  ctx.fillStyle = 'rgba(216,69,60,0.55)';
+  ctx.fillStyle = HUDCOL.revMark;
   ctx.fillRect(barX + barW * redFrac, barY - 2, 1.5, barH + 4);
   // shift light: flashes on the WALL CLOCK (rule 5), not per physics step
   if (frac > redFrac && !oneGear) state.shiftFlash = Math.min(1, state.shiftFlash + wallDt * 8);
   else state.shiftFlash = Math.max(0, state.shiftFlash - wallDt * 6);
   if (state.shiftFlash > 0.02) {
     ctx.globalAlpha = state.shiftFlash * (0.55 + 0.45 * Math.sin(performance.now() / 60));
-    ctx.fillStyle = COL.danger;
+    ctx.fillStyle = HUDCOL.danger;
     ctx.fillRect(barX, barY - 5, barW, 2.5);
     ctx.globalAlpha = 1;
   }
@@ -202,7 +203,7 @@ export function drawHudSpeedo(ctx: CanvasRenderingContext2D, state: HudState, re
 function pressureRing(car: HudCar, corner: number) {
   if (car.onRim && car.onRim[corner]) return '#c9c9d2';
   const pressure = car.tyreP![corner];
-  return pressure >= 0.9 ? null : pressure > 0.2 ? COL.warn : COL.danger;
+  return pressure >= 0.9 ? null : pressure > 0.2 ? HUDCOL.warn : HUDCOL.danger;
 }
 
 /**
@@ -234,7 +235,7 @@ export function drawHudWheelFault(ctx: CanvasRenderingContext2D, car: HudCar, co
       + (corner >= 2 ? bodyH - 14 : 4);
     ctx.fillStyle = '#1b1c21';
     ctx.fillRect(wheelX, wheelY, 7, 11);
-    ctx.strokeStyle = COL.danger;
+    ctx.strokeStyle = HUDCOL.danger;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(wheelX, wheelY);
@@ -261,7 +262,7 @@ function drawDiagramWheel(ctx: CanvasRenderingContext2D, car: HudCar, tyreIdx: n
   heatCol: string, wheelX: number, wheelY: number, fahrenheit: boolean) {
   // plain rectangles: panel's 8 px corner radius is larger than a 7 px wheel and drew mangled
   // slants
-  ctx.fillStyle = car.tyreWear ? wearColour(car.tyreWear[tyreIdx], COL) : heatCol;
+  ctx.fillStyle = car.tyreWear ? wearColour(car.tyreWear[tyreIdx], wearColours()) : heatCol;
   ctx.fillRect(wheelX, wheelY, 7, 11);
   ctx.strokeStyle = 'rgba(0,0,0,0.55)';
   ctx.lineWidth = 1;
@@ -278,9 +279,9 @@ function drawDiagramWheel(ctx: CanvasRenderingContext2D, car: HudCar, tyreIdx: n
  * @returns a CSS colour
  */
 function tyreTempColour(temp: number, [optLow, optHigh]: number[]) {
-  if (temp < optLow) return temp < optLow - 15 ? COL.cold : COL.cool;
-  if (temp <= optHigh) return COL.live;
-  return temp <= optHigh + 25 ? COL.warn : COL.danger;
+  if (temp < optLow) return temp < optLow - 15 ? HUDCOL.cold : HUDCOL.cool;
+  if (temp <= optHigh) return HUDCOL.live;
+  return temp <= optHigh + 25 ? HUDCOL.warn : HUDCOL.danger;
 }
 
 // ?soundtwins: how long a wheel the pit stop's wheel gun fired at flashes, ms, and each step of it
@@ -301,7 +302,7 @@ function drawWheelGunFlashes(ctx: CanvasRenderingContext2D,
   bodyW: number, bodyH: number): void {
   const since = fired ? performance.now() - fired.at : -1;
   if (!fired || since < 0 || since > WHEEL_FLASH_MS) return;
-  ctx.strokeStyle = Math.floor(since / WHEEL_FLASH_STEP_MS) % 2 ? '#ffffff' : COL.live;
+  ctx.strokeStyle = Math.floor(since / WHEEL_FLASH_STEP_MS) % 2 ? '#ffffff' : HUDCOL.live;
   ctx.lineWidth = 2;
   // [tyre index, left?, rear?] as the diagram draws them
   for (const [tyreIdx, isLeft, isRear] of [[1, 1, 0], [0, 0, 0], [3, 1, 1], [2, 0, 1]]) {
@@ -340,15 +341,16 @@ export function drawHudTyreDiagram(ctx: CanvasRenderingContext2D, state: HudStat
     }
     drawWheelGunFlashes(ctx, pitWheels, bodyX, bodyY, bodyW, bodyH);
     drawHudPanel(ctx, { x: bodyX, y: bodyY, w: bodyW, h: bodyH },
-      { fill: 'rgba(205,210,220,0.92)', stroke: 'rgba(0,0,0,0.35)' });
+      { fill: 'rgba(205,210,220,0.92)', stroke: 'rgba(0,0,0,0.35)', plain: true });
     // DAMAGE (damage.ts corners: 0 front -y, 1 front +y, 2 rear -y, 3 rear +y; +y = RIGHT): each
     // body quarter amber / red with the damage there, a white-ringed wheel = a puncture
     if (car.dmg) for (let corner = 0; corner < 4; corner++) {
       const damage = car.dmg[corner], quarterX = corner % 2 ? bodyX + bodyW / 2 : bodyX + 1,
         quarterY = corner < 2 ? bodyY + 1 : bodyY + bodyH / 2;
       if (damage >= 0.05) {
-        ctx.fillStyle = damage < 0.5 ? 'rgba(232,161,58,' + (0.45 + 0.5 * damage).toFixed(2) + ')'
-          : 'rgba(216,69,60,' + (0.6 + 0.4 * damage).toFixed(2) + ')';
+        ctx.fillStyle = damage < 0.5 ? 'rgba(' + HUDCOL.flashRgb + ','
+          + (0.45 + 0.5 * damage).toFixed(2) + ')' : 'rgba(' + HUDCOL.damageRgb + ','
+          + (0.6 + 0.4 * damage).toFixed(2) + ')';
         ctx.fillRect(quarterX, quarterY, bodyW / 2 - 1, bodyH / 2 - 1);
       }
       drawHudWheelFault(ctx, car, corner, bodyX, bodyY, bodyW, bodyH);
@@ -357,6 +359,6 @@ export function drawHudTyreDiagram(ctx: CanvasRenderingContext2D, state: HudStat
     ctx.fillRect(bodyX + 3, bodyY + 9, bodyW - 6, 6); // windscreen near the top = the front
     ctx.fillRect(bodyX + 4, bodyY + bodyH - 9, bodyW - 8, 4);              // rear window
     drawHudLabel(ctx, 'FRONT', centreX, bodyY - 1,
-      { size: 6.5, weight: 700, align: 'center', col: COL.inkSoft });
+      { size: 6.5, weight: 700, align: 'center', col: HUDCOL.dim });
   }
 }

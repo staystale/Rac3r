@@ -8,6 +8,7 @@
 // police do has no lights: not shown).
 import { LEVEL } from '../world/state.ts';
 import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import { SURFACES } from '../world/surfaces.ts';
 import type { HudGame } from './hudtypes.ts';
 import type { Lane, Point, Prop } from '../world/types.ts';
@@ -140,7 +141,7 @@ function drawPump(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.fillStyle = COL.hud;
   ctx.fillRect(left - 1, top - 1, PUMP_W + 2, PUMP_H + 2);
   ctx.fillRect(left + PUMP_W + 1, top + 1, 2, PUMP_H - 1);
-  ctx.fillStyle = COL.mapFuel;
+  ctx.fillStyle = HUDCOL.mapPump;
   ctx.fillRect(left, top, PUMP_W, PUMP_H);
   ctx.fillRect(left + PUMP_W + 1, top + 2, 1, PUMP_H - 3);
   ctx.fillStyle = COL.hudText;

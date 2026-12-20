@@ -4,6 +4,7 @@
 // and the bearing under it (degrees and the eight winds) say which way you are heading. It stands
 // where the minimap does (hud/minimap.ts: a Dakar stage has no minimap - it would give the route
 // away), so the corner keeps its one owner.
+import { HUDCOL } from './hudpalette.ts';
 
 /** css px: the compass's box, square. */
 export const COMPASS_PX = 84;
@@ -11,8 +12,6 @@ export const COMPASS_PX = 84;
 const CELL = 4;
 // cells: the ring's radius (the box is 21 cells)
 const RING_R = 9.4;
-const INK = '#2a2118', PAPER = 'rgba(232,214,170,0.9)', NEEDLE = '#c8302c', TAIL = '#f2ead8';
-const HINT = '#e0a010';
 const WINDS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 /**
@@ -61,34 +60,34 @@ export function drawCompass(ctx: CanvasRenderingContext2D, x: number, y: number,
   const mid = 10;
   for (let row = 0; row < 21; row++) for (let col = 0; col < 21; col++) {
     const dist = Math.hypot(col - mid, row - mid);
-    if (dist <= RING_R - 1) cell(ctx, x, y, col, row, PAPER);
-    if (dist > RING_R - 1 && dist <= RING_R) cell(ctx, x, y, col, row, INK);
+    if (dist <= RING_R - 1) cell(ctx, x, y, col, row, HUDCOL.compassPaper);
+    if (dist > RING_R - 1 && dist <= RING_R) cell(ctx, x, y, col, row, HUDCOL.compassInk);
   }
   // the four winds' ticks, and N marked fatter
   for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
-    cell(ctx, x, y, mid + dx * 7, mid + dy * 7, INK);
-    cell(ctx, x, y, mid + dx * 6, mid + dy * 6, INK);
+    cell(ctx, x, y, mid + dx * 7, mid + dy * 7, HUDCOL.compassInk);
+    cell(ctx, x, y, mid + dx * 6, mid + dy * 6, HUDCOL.compassInk);
   }
-  cell(ctx, x, y, mid - 1, mid - 6, INK);
-  cell(ctx, x, y, mid + 1, mid - 6, INK);
+  cell(ctx, x, y, mid - 1, mid - 6, HUDCOL.compassInk);
+  cell(ctx, x, y, mid + 1, mid - 6, HUDCOL.compassInk);
   // the needle: the head red, the tail pale, drawn in cells along the heading
   const dirX = Math.cos(heading), dirY = Math.sin(heading);
   for (let step = -4; step <= 6; step++) {
     cell(ctx, x, y, Math.round(mid + dirX * step), Math.round(mid + dirY * step),
-      step >= 0 ? NEEDLE : TAIL);
+      step >= 0 ? HUDCOL.compassNeedle : HUDCOL.compassTail);
   }
-  cell(ctx, x, y, mid, mid, INK);
+  cell(ctx, x, y, mid, mid, HUDCOL.compassInk);
   // (a gold tick on the ring toward the next gate)
   if (hint != null) {
     for (const radius of [7.5, 8.5]) {
       cell(ctx, x, y, Math.round(mid + Math.cos(hint) * radius),
-        Math.round(mid + Math.sin(hint) * radius), HINT);
+        Math.round(mid + Math.sin(hint) * radius), HUDCOL.compassHint);
     }
   }
   const bearing = bearingOf(heading);
   ctx.font = 'bold 11px monospace';
   ctx.textAlign = 'center';
-  ctx.fillStyle = INK;
+  ctx.fillStyle = HUDCOL.compassInk;
   ctx.fillText(`${windOf(bearing)} ${String(bearing).padStart(3, '0')}`, x + COMPASS_PX / 2,
     y + COMPASS_PX + 11);
   ctx.textAlign = 'start';

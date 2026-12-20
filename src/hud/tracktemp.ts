@@ -4,7 +4,7 @@
 // on toggles in the menu). A slim strip in the top-right column under the lap timer: "TRACK 12°C"
 // and a bar in the temperature's colour (freezing, cool, normal, warm, hot). Shown only while an
 // event's weather runs (a test floor with no weather has no temperature to show).
-import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import { WEATHER, weatherRuns } from '../world/weather.ts';
 import { drawHudLabel, drawHudPanel, type HudRect } from './widgets.ts';
 import { modeSetting, setModeSetting } from './minimap.ts';
@@ -73,10 +73,10 @@ export function formatTemp(celsius: number, fahrenheit: boolean): string {
  * @returns the colour
  */
 function trackTempColour(celsius: number): string {
-  if (celsius < FREEZE_C) return COL.cold;
-  if (celsius < COOL_C) return COL.cool;
-  if (celsius <= WARM_C) return COL.live;
-  return celsius <= HOT_C ? COL.warn : COL.danger;
+  if (celsius < FREEZE_C) return HUDCOL.cold;
+  if (celsius < COOL_C) return HUDCOL.cool;
+  if (celsius <= WARM_C) return HUDCOL.live;
+  return celsius <= HOT_C ? HUDCOL.warn : HUDCOL.danger;
 }
 
 /**
@@ -90,7 +90,7 @@ export function drawHudTrackTemp(ctx: CanvasRenderingContext2D, state: { tempF: 
   const rect = rects.trackTemp;
   if (!rect || !rect.h) return;
   const celsius = WEATHER.trackC, colour = trackTempColour(celsius);
-  drawHudPanel(ctx, rect, { fill: 'rgba(14,15,18,0.82)' });
+  drawHudPanel(ctx, rect, { fill: HUDCOL.stripFill });
   // (landscape, hud/hudfit.ts: a compact chip - the temperature alone, no TRACK, no bar)
   const compact = rect.w <= COMPACT_TEMP_W;
   drawHudLabel(ctx, (compact ? '' : 'TRACK ') + formatTemp(celsius, state.tempF), rect.x + 8,
@@ -98,7 +98,7 @@ export function drawHudTrackTemp(ctx: CanvasRenderingContext2D, state: { tempF: 
   if (compact) return;
   const barX = rect.x + 76, barW = rect.w - 84, barY = rect.y + rect.h / 2 - 2;
   const share = Math.max(0, Math.min(1, (celsius - BAR_LOW_C) / (BAR_HIGH_C - BAR_LOW_C)));
-  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.fillStyle = HUDCOL.gaugeWell;
   ctx.fillRect(barX, barY, barW, 4);
   ctx.fillStyle = colour;
   ctx.fillRect(barX, barY, Math.max(2, barW * share), 4);
