@@ -19,7 +19,7 @@ import { stepAI } from './ai.ts';
 import { updateRecoveryTracking } from './session.ts';
 import { stepGhost } from './ghostrun.ts';
 import { stepResults } from './menuflow.ts';
-import { holdRace, loadingNow } from './loading.ts';
+import { holdRace, loadingNow, registerWarmFrame } from './loading.ts';
 import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
 import { aiTrailers } from './rigstep.ts';
 import { takeMenuTaps } from '../menu/widgets.ts';
@@ -374,3 +374,6 @@ export function loop(now: number) {
 
 // (game/rollpreroll.ts steps the world with it under the loading cover)
 registerWorldStep(stepWorld, hitchPlayerTrailer);
+// (?loadall: one frame drawn behind the loading screen, no time passing: game/loading.ts)
+registerWarmFrame(() => renderFrame({ now: performance.now(), wallDt: 0, frameMs: 0,
+  meterSim: 0 }));

@@ -124,6 +124,13 @@ export const FIX = {
   // cards draw their picture on the first frame, not painted in code first and fetched again
   // on every paint; off, as before
   picload: atLoad('picload'),
+  // ?loadall=1 (owner 12-20, LOADING ALL): everything that can loads behind the loading screen,
+  // the earlier cars' marks ready for the whole fly-in, the bar following the true progress
+  // (counted units, smooth, never back); off, the loading screen as before (game/loading.ts)
+  loadall: atLoad('loadall'),
+  // ?tipms=N (with the loading screen, owner's dial): the screen stays up N ms at the least, so a
+  // tip can be read; absent, the screen's least time is as before
+  tipms: atLoadNumber('tipms'),
   // ?linevary=1 (owner 12-17 / 12-19): the laid tracks of the cars already through a stage (with
   // ?tracks) are laid by each driver's own live numbers - its skill's band line, its share of the
   // line's width, its corner habit (ai/laidline.ts) - with the incidents a live run has (an off, a

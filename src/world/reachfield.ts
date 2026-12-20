@@ -11,7 +11,7 @@
 // again) is stamped in again, each cell keeping the nearer distance. Not on the endless road (its
 // walls stream in and out) and not while any barrier has no segments yet.
 import { LEVEL } from "./state.ts";
-import { BARRIER_HALF } from "./barriers.ts";
+import { BARRIER_HALF, prepBarriersOf } from "./barriers.ts";
 import { solidBox } from "./treetrunks.ts";
 import { activeLamps } from "./lamps.ts";
 import { onBarrierRefiled } from "./barriergrid.ts";
@@ -143,6 +143,16 @@ function fieldNow(mayBuild: boolean): Field | null {
   field = span ? buildField(level, span) : { level, x0: 0, y0: 0, cols: 0, rows: 0, store: null,
     barriers: barriers.length, solids: solids.length };
   return field;
+}
+
+/**
+ * Builds the field now (behind the loading screen, ?loadall): the barriers' segments as the first
+ * clamp would make them, then the field. What the first step of the race would have built, early.
+ */
+export function warmReachField(): void {
+  if (!LEVEL || LEVEL.endless) return;
+  prepBarriersOf(LEVEL);
+  fieldNow(true);
 }
 
 /**

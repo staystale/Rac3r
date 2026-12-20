@@ -67,7 +67,9 @@ try {
         observer.disconnect();
         const tip = root() && root().querySelector('.tip');
         done({ frames, longTasks, targets, began, callMs, freeAt,
-          tip: tip ? tip.textContent : '', errors: [] });
+          tip: tip ? tip.textContent : '', errors: [],
+          marks: performance.getEntriesByType('mark').filter((mark) => mark.name.startsWith('load:'))
+            .map((mark) => [mark.name.slice(5), mark.startTime]) });
       } else requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -129,6 +131,13 @@ try {
   const inclusive = inclusiveOf(fadeAt ?? 0, free + 3000);
   // first 3 s of the race against a later 3 s (the steady cost): what is first-use work
   const early = inclusiveOf(free, free + 3000), later = inclusiveOf(free + 6000, free + 9000);
+  // the marks work, ms inclusive by window: the load, the fly-in, the first 3 s, a later 3 s
+  const marksNames = ['drawStored', 'drawChunk', 'makeTile', 'noteStoredCells', 'laidSlice',
+    'replayNear', 'drawTiledMarks', 'fadeTiles', 'stepTrackWear'];
+  const sumOf = (map) => Object.fromEntries(marksNames.map((name) => [name, Math.round(
+    [...map].filter(([key]) => key.startsWith(name + ' ')).reduce((sum, [, ms]) => sum + ms, 0))]));
+  const marksMs = { load: sumOf(inclusiveOf(0, fadeAt ?? 0)), fly: sumOf(inclusiveOf(fadeAt ?? 0, free)),
+    early: sumOf(early), later: sumOf(later) };
   const generic = /loop|renderFrame|drawFrame|frame render|guardStages|^\((root|program|idle)|runSimSteps|stepWorld|tick /;
   const excess = [...early].filter(([key]) => !generic.test(key))
     .map(([key, ms]) => [key, ms, later.get(key) || 0]).filter(([, ms, steady]) => ms - steady > 15)
@@ -185,9 +194,10 @@ try {
     groundPaintsEnd: frames.at(-1).ground,
     bar: { backSum: +back.toFixed(3), maxJump: +jump.toFixed(3), longestFlatMs: Math.round(stall),
       flatFromMs: Math.round(stallFrom), worstOffTimeShare: +worstOff.toFixed(2), trace },
+    stages: result.marks.map(([name, time]) => `${name}@${Math.round(rel(time))}`),
     targets: result.targets.map(([time, target]) => `${Math.round(rel(time))}:${target.replace('scaleX', 'x')}`)
       .slice(0, 16),
-    top, nativeTop, excess,
+    top, nativeTop, excess, marksMs,
     errors,
   };
   console.log(JSON.stringify(summary));
