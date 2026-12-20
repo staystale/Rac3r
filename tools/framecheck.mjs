@@ -50,8 +50,12 @@ const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive]) => {
     g.input.update = () => { const others = [...g.ai.map((a) => a.car), ...g.traffic.cars]; H.hwFrames(g.level, [g.car, ...others]);
       return { ...hw.drive(g.car, 1 / 60, { cars: others }), reverse: 0, shiftUp: false, shiftDown: false }; };
   } else {
-    const drv = A.createAutoDriver(g.level.subtrack);
-    g.input.update = () => ({ ...drv.drive(g.car), reverse: 0, shiftUp: false, shiftDown: false });
+    // a level with no racing line (a test ground) has nothing to drive by: with SPAN_S the player then stands still
+    // (reported as drove:false) instead of the run failing; without SPAN_S the error stands as before
+    try {
+      const drv = A.createAutoDriver(g.level.subtrack);
+      g.input.update = () => ({ ...drv.drive(g.car), reverse: 0, shiftUp: false, shiftDown: false });
+    } catch (err) { if (!spanMs) throw err; window.__noDrive = String(err.message).slice(0, 80); }
   }
   // (the start lights: the field goes on the green, ~4 s after the start)
   await new Promise((wait) => setTimeout(wait, 6000));
@@ -59,7 +63,7 @@ const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive]) => {
   const panelsOff = () => { for (const car of [g.car, ...(g.ai || []).map((entry) => entry.car)]) { car.partLost = 'bonnet:0,bumper:0,wing:0,wing:1,wing:2,wing:3,boot:2,bumper:2,panel:1'; if (crush) Object.assign(car, { dmg: [0.5, 0.45, 0.45, 0.5], crushL: [0.5, 0.4, 0.4, 0.3], crushS: [0.1, 0.3, 0.1, 0.3] }); } };
   return new Promise((res) => {
     const tStart = performance.now();
-    function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; n++; if (spanMs ? now - tStart < spanMs : n < 600) window.__raf(f); else res({ work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy) }); }
+    function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; n++; if (spanMs ? now - tStart < spanMs : n < 600) window.__raf(f); else res({ work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, noDrive: window.__noDrive || '', steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy) }); }
     window.__raf(f);
   });
 }, [lv, damageAt, !!process.env.DAMAGE_CRUSH, spanMs, !!process.env.HW_DRIVE]);
@@ -77,7 +81,7 @@ if (process.env.FLJSON) {
   const q = (arr, f) => +arr[Math.floor(f * (arr.length - 1))].toFixed(2);
   const share = (arr, lim) => +(100 * arr.filter((x) => x > lim).length / arr.length).toFixed(2);
   console.log('FLJSON ' + JSON.stringify({ lv, view: process.env.VIEW || '844x390', cpu: rate, frames: t.length, gapMed: q(t, 0.5), gapP95: q(t, 0.95), gapP99: q(t, 0.99), gapMax: q(t, 1), gapOver20: share(t, 20), gapOver33: share(t, 33), longFrames33: t.filter((x) => x > 33).length,
-    workMed: q(wk, 0.5), workP95: q(wk, 0.95), workP99: q(wk, 0.99), workMax: q(wk, 1), workOver16: share(wk, 16.7), workOver33: share(wk, 33), ai: r.ai, moving: r.moving, steps: r.steps, kmh: Math.round(r.speed * 3.6), tiles: r.tiles, tileMs: +(r.tileMs / (r.tiles || 1)).toFixed(2) }));
+    workMed: q(wk, 0.5), workP95: q(wk, 0.95), workP99: q(wk, 0.99), workMax: q(wk, 1), workOver16: share(wk, 16.7), workOver33: share(wk, 33), ai: r.ai, moving: r.moving, noDrive: r.noDrive, steps: r.steps, kmh: Math.round(r.speed * 3.6), tiles: r.tiles, tileMs: +(r.tileMs / (r.tiles || 1)).toFixed(2) }));
 }
 console.log(`${lv} live: sim steps last frame ${r.steps} | AI moving ${r.moving} of ${r.ai} | car ${(r.speed * 3.6).toFixed(0)} km/h`);
 if (!r.steps) {
