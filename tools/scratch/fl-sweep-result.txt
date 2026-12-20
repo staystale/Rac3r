@@ -1,0 +1,31 @@
+PC repo2 at 56134694e3b6dd95b19d04f1c4449d7bae32ad0e 
+lab ok
+bowling-alley ok
+crossovercross ok
+spikes-peak ok
+castle-cum ok
+suzuka ok
+thruston ok
+dieatona-road ok
+dakar-4 ok
+dakar-6 ok
+turini-1 ok
+whaanga ok
+testcentre ok
+estonia ok
+highway ok
+{"lv":"lab","view":"844x390","cpu":4,"frames":583,"gapMed":49.9,"gapP95":50.1,"gapP99":50.1,"gapMax":50.1,"gapOver20":93.65,"gapOver33":93.65,"longFrames33":546,"workMed":10,"workP95":13.4,"workP99":14.4,"workMax":17.1,"workOver16":0.17,"workOver33":0,"ai":0,"moving":0,"noDrive":"Cannot read properties of undefined (reading 'pts')","steps":4,"kmh":0,"tiles":100,"tileMs":1.94}
+{"lv":"bowling-alley","view":"844x390","cpu":4,"frames":643,"gapMed":33.4,"gapP95":50,"gapP99":50.1,"gapMax":50.1,"gapOver20":94.87,"gapOver33":94.87,"longFrames33":610,"workMed":9.3,"workP95":12.6,"workP99":14.3,"workMax":16.8,"workOver16":0.16,"workOver33":0,"ai":0,"moving":0,"noDrive":"Cannot read properties of undefined (reading 'pts')","steps":4,"kmh":0,"tiles":86,"tileMs":1.54}
+{"lv":"crossovercross","view":"844x390","cpu":4,"frames":274,"gapMed":83.3,"gapP95":100,"gapP99":116.6,"gapMax":116.7,"gapOver20":100,"gapOver33":100,"longFrames33":274,"workMed":43.7,"workP95":58.9,"workP99":63.9,"workMax":73,"workOver16":100,"workOver33":93.07,"ai":5,"moving":5,"noDrive":"","steps":2,"kmh":94,"tiles":157,"tileMs":4.36}
+{"lv":"spikes-peak","view":"844x390","cpu":4,"frames":339,"gapMed":66.7,"gapP95":83.4,"gapP99":100,"gapMax":116.6,"gapOver20":100,"gapOver33":100,"longFrames33":339,"workMed":32.4,"workP95":47.7,"workP99":55.6,"workMax":77.1,"workOver16":100,"workOver33":45.13,"ai":5,"moving":5,"noDrive":"","steps":2,"kmh":77,"tiles":133,"tileMs":9.74}
+{"lv":"castle-cum","view":"844x390","cpu":4,"frames":278,"gapMed":83.3,"gapP95":100,"gapP99":100.1,"gapMax":116.7,"gapOver20":100,"gapOver33":100,"longFrames33":278,"workMed":39.2,"workP95":50.7,"workP99":58.7,"workMax":92,"workOver16":100,"workOver33":89.93,"ai":5,"moving":5,"noDrive":"","steps":2,"kmh":73,"tiles":113,"tileMs":4.47}
+{"lv":"suzuka","view":"844x390","cpu":4,"frames":278,"gapMed":83.3,"gapP95":100,"gapP99":100.1,"gapMax":116.7,"gapOver20":100,"gapOver33":100,"longFrames33":278,"workMed":40.1,"workP95":54,"workP99":59,"workMax":85.2,"workOver16":100,"workOver33":93.53,"ai":5,"moving":5,"noDrive":"","steps":2,"kmh":63,"tiles":108,"tileMs":8.98}
+{"lv":"thruston","view":"844x390","cpu":4,"frames":288,"gapMed":83.3,"gapP95":100,"gapP99":100.1,"gapMax":116.6,"gapOver20":100,"gapOver33":100,"longFrames33":288,"workMed":38.3,"workP95":52.5,"workP99":60.4,"workMax":71.3,"workOver16":100,"workOver33":86.11,"ai":5,"moving":5,"noDrive":"","steps":2,"kmh":85,"tiles":125,"tileMs":4.63}
+{"lv":"dieatona-road","view":"844x390","cpu":4,"frames":270,"gapMed":83.4,"gapP95":100.1,"gapP99":133.3,"gapMax":300,"gapOver20":100,"gapOver33":100,"longFrames33":270,"workMed":44.3,"workP95":60.3,"workP99":92.3,"workMax":257.8,"workOver16":97.14,"workOver33":96.43,"ai":5,"moving":5,"noDrive":"","steps":2,"kmh":101,"tiles":181,"tileMs":6.66}
+{"lv":"dakar-4","view":"844x390","cpu":4,"frames":322,"gapMed":66.7,"gapP95":83.4,"gapP99":100.1,"gapMax":133.3,"gapOver20":100,"gapOver33":100,"longFrames33":322,"workMed":32.7,"workP95":54,"workP99":67.6,"workMax":95.4,"workOver16":100,"workOver33":47.2,"ai":5,"moving":4,"noDrive":"","steps":3,"kmh":76,"tiles":245,"tileMs":4.88}
+{"lv":"dakar-6","view":"844x390","cpu":4,"frames":307,"gapMed":66.7,"gapP95":83.4,"gapP99":100,"gapMax":166.7,"gapOver20":100,"gapOver33":100,"longFrames33":307,"workMed":35.9,"workP95":50.1,"workP99":57.9,"workMax":115.4,"workOver16":100,"workOver33":67.43,"ai":5,"moving":1,"noDrive":"","steps":3,"kmh":49,"tiles":226,"tileMs":3.46}
+{"lv":"turini-1","view":"844x390","cpu":4,"frames":298,"gapMed":83.2,"gapP95":83.4,"gapP99":100,"gapMax":100.1,"gapOver20":100,"gapOver33":100,"longFrames33":298,"workMed":39,"workP95":50.8,"workP99":56.4,"workMax":60.3,"workOver16":100,"workOver33":83.22,"ai":5,"moving":5,"noDrive":"","steps":2,"kmh":44,"tiles":128,"tileMs":6.32}
+{"lv":"whaanga","view":"844x390","cpu":4,"frames":288,"gapMed":83.3,"gapP95":100.1,"gapP99":116.7,"gapMax":133.3,"gapOver20":100,"gapOver33":100,"longFrames33":288,"workMed":39.7,"workP95":61.4,"workP99":72.8,"workMax":83.3,"workOver16":100,"workOver33":85.07,"ai":5,"moving":0,"noDrive":"","steps":2,"kmh":76,"tiles":248,"tileMs":7.41}
+{"lv":"testcentre","view":"844x390","cpu":4,"frames":312,"gapMed":66.7,"gapP95":100,"gapP99":100.1,"gapMax":116.6,"gapOver20":100,"gapOver33":100,"longFrames33":312,"workMed":33.9,"workP95":50.2,"workP99":60.9,"workMax":76.2,"workOver16":99.68,"workOver33":55.77,"ai":0,"moving":0,"noDrive":"","steps":2,"kmh":106,"tiles":314,"tileMs":3.18}
+{"lv":"estonia","view":"844x390","cpu":4,"frames":293,"gapMed":83.3,"gapP95":100.1,"gapP99":116.7,"gapMax":133.3,"gapOver20":100,"gapOver33":100,"longFrames33":293,"workMed":39.4,"workP95":69.6,"workP99":77.9,"workMax":92.6,"workOver16":100,"workOver33":75.43,"ai":3,"moving":3,"noDrive":"","steps":3,"kmh":51,"tiles":418,"tileMs":5.09}
+{"lv":"highway","view":"844x390","cpu":4,"frames":282,"gapMed":83.3,"gapP95":100,"gapP99":100.1,"gapMax":116.6,"gapOver20":100,"gapOver33":100,"longFrames33":282,"workMed":40.2,"workP95":48.9,"workP99":54,"workMax":91,"workOver16":99.65,"workOver33":89.72,"ai":5,"moving":5,"noDrive":"","steps":3,"kmh":110,"tiles":321,"tileMs":2.99}
