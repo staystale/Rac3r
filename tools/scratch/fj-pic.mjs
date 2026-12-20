@@ -9,7 +9,10 @@ const data = JSON.parse(lines[+which].slice(8));
 const W = +width, H = +height, pix = Buffer.alloc(W * H * 3, 236);
 const pts = data.trails.flatMap((trail) => { const list = []; for (let i = 0; i < trail.length; i += 2) list.push([trail[i], trail[i + 1]]); return list; });
 // rotate by the mean direction of the first gate heading so the route runs along x
-const head = data.gateXY[Math.min(data.gateXY.length - 1, 3)][2], cos = Math.cos(-head), sin = Math.sin(-head);
+const mx = pts.reduce((sum, p) => sum + p[0], 0) / pts.length, my = pts.reduce((sum, p) => sum + p[1], 0) / pts.length;
+let sxx = 0, syy = 0, sxy = 0;
+for (const p of pts) { sxx += (p[0] - mx) ** 2; syy += (p[1] - my) ** 2; sxy += (p[0] - mx) * (p[1] - my); }
+const head = 0.5 * Math.atan2(2 * sxy, sxx - syy), cos = Math.cos(-head), sin = Math.sin(-head);
 const rot = ([x, y]) => [x * cos - y * sin, x * sin + y * cos];
 const all = pts.map(rot);
 const minX = Math.min(...all.map((p) => p[0])), maxX = Math.max(...all.map((p) => p[0]));
