@@ -59,3 +59,18 @@ export function brakeReach(nextSpeed: number, decel: number, ownSpeed: number, r
   const left = brakeLeft(decel, Math.min(ownSpeed, plain), radius, cornerGrip);
   return Math.sqrt(nextSpeed * nextSpeed + 2 * left * spacing);
 }
+
+/**
+ * (?wideline) The corner speed that leaves the front tyres the braking the plan still asks there:
+ * the lateral demand v2 / R and the braking demand share one grip, sqrt(lateral^2 + braking^2) <=
+ * what the plan allows across. With no braking it is the corner speed itself.
+ * @param cornerSpeed m/s the corner alone allows here
+ * @param braking m/s/s the plan decelerates by here (to the next point)
+ * @param across m/s/s the plan's lateral allowance here (K_CORNER x grip x the car's cornering g)
+ * @returns m/s
+ */
+export function circleCap(cornerSpeed: number, braking: number, across: number): number {
+  if (!(braking > 0) || !(across > 0)) return cornerSpeed;
+  const used = Math.min(0.9, braking / across);
+  return cornerSpeed * (1 - used * used) ** 0.25;
+}

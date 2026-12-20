@@ -137,6 +137,7 @@ function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): 
     // (rounded so the drivers share speed profiles: line.ts caches one per braking grip)
     kBrake: Math.round((K_BRAKE + RISK_BRAKE * (risk - 0.5)) * 100) / 100,
     brakeGain: FIX.wideline ? wideBrakeGain(skill) : 0,
+    brakeShare: Math.max(0, Math.min(1, (skill - 0.3) / 0.7)),
     power: skill < 0.5 ? 1 - (1 - WEAK_POWER) * (0.5 - skill) / 0.5 : 1,
     // (the PACE dial, the whole field's speed plan - ai/tune.ts)
     paceK: paceOf(tune.pace ?? 0.5),

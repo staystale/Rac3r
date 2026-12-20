@@ -27,7 +27,7 @@ import { hairpinLimits, coneLimits, wallLimits, looseLimits, isLoose } from "./l
 import type { LineCtx } from "./lineLimits.ts";
 import { GRAVITY } from "../cars.ts";
 import { CAR_STATS } from "../carstats.ts";
-import { brakeReach } from "./planBrake.ts";
+import { brakeReach, circleCap } from "./planBrake.ts";
 import { airFlags } from "./airSpan.ts";
 import { LEVEL } from "../world/state.ts";
 import { flowBranch } from "./branchline.ts";
@@ -554,6 +554,12 @@ function brakeKOf(path: Path): Float64Array {
  * @returns the kBrake for profileOf
  */
 export function planBrakeOf(path: Path, traits: { kBrake?: number; brakeGain?: number }) {
+  // (?wideline, tools' dial WLIGHT: the braking grip planned as this share of the car's real
+  // braking on the ground, a skilled driver nearer it)
+  const light = FIX.wideline && path.closed ? debugValue("WLIGHT") as number : 0;
+  if (light && traits.kBrake !== undefined) {
+    return Math.round(light * (0.9 + 0.1 * (traits.brakeShare ?? 0)) * 100) / 100;
+  }
   const gain = FIX.wideline && path.closed ? traits.brakeGain ?? 0 : 0;
   return traits.kBrake === undefined ? undefined : Math.round((traits.kBrake + gain) * 100) / 100;
 }
@@ -589,14 +595,44 @@ export function profileOf(
 }
 
 /**
+ * The backward braking pass over a speed plan (twice round a closed path so it wraps).
+ * @param path the path
+ * @param speed the corner speeds, m/s (changed to the plan)
+ * @param plans the plan's factors
+ * @param grips the planned grip per point (null: the points' own mu)
+ * @param air which points are in flight (no braking credited there), or null
+ */
+function brakePass(path: Path, speed: Float64Array, plans: PlanFactors, grips: Float64Array | null,
+  air: ReturnType<typeof airFlags>) {
+  const { kCorner, kBrake, gripG, brakeG } = plans;
+  const count = path.n, spacing = path.sp, pts = path.pts;
+  // (?wideline: the entry speed allows for braking and turning on the same tyres)
+  const circle = FIX.wideline && path.closed && !!debugValue("WCIRCLE");
+  const corner = circle ? speed.slice() : speed;
+  for (let pass = 0; pass < (path.closed ? 2 : 1); pass++)
+    for (let i = (path.closed ? count - 1 : count - 2); i >= 0; i--) {
+      const nx = speed[(i + 1) % count], grip = grips ? grips[i] : pts[i].mu,
+        decel = kBrake * grip * (path.brakeK ? path.brakeK[i] : 1) * brakeG * GRAVITY;
+      // (the braking left once the bend here takes its share of the grip)
+      speed[i] = Math.min(speed[i], air && air[i] ? nx
+        : brakeReach(nx, decel, speed[i], pts[i].R, grip * gripG * GRAVITY, spacing));
+      if (circle && speed[i] > nx) {
+        const braking = (speed[i] * speed[i] - nx * nx) / (2 * spacing);
+        speed[i] = Math.max(nx, Math.min(speed[i],
+          circleCap(corner[i], braking, kCorner * grip * gripG * GRAVITY)));
+      }
+    }
+}
+
+/**
  * A path's speed plan: corner speeds, then the backward braking pass, by the grips given (null:
  * the points' own mu); main is a branch's main line, paceK the PACE dial's multiplier.
  * @returns m/s per point
  */
 function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, paceK: number,
   plans: PlanFactors, grips: Float64Array | null): SpeedProfile {
-  const { kCorner, kBrake, gripG, brakeG } = plans;
-  const count = path.n, speed = new Float64Array(count), spacing = path.sp, pts = path.pts;
+  const { kCorner, gripG } = plans;
+  const count = path.n, speed = new Float64Array(count), pts = path.pts;
   for (let i = 0; i < count; i++) {
     const radius = pts[i].R, grip = grips ? grips[i] : pts[i].mu;
     // (committed off tarmac - COMMIT_K)
@@ -611,14 +647,6 @@ function planSpeeds(path: Path, spec: AiCar["spec"], main: Path | undefined, pac
       profileOf(main, spec, undefined, undefined, paceK)[path.rejoin!]);
   // (over a kicker's flight the brakes do nothing - no braking credited there)
   const air = airFlags(pts, LEVEL.bumps);
-  // backward braking pass (twice round a closed path so it wraps)
-  for (let pass = 0; pass < (path.closed ? 2 : 1); pass++)
-    for (let i = (path.closed ? count - 1 : count - 2); i >= 0; i--) {
-      const nx = speed[(i + 1) % count], grip = grips ? grips[i] : pts[i].mu,
-        decel = kBrake * grip * (path.brakeK ? path.brakeK[i] : 1) * brakeG * GRAVITY;
-      // (the braking left once the bend here takes its share of the grip)
-      speed[i] = Math.min(speed[i], air && air[i] ? nx
-        : brakeReach(nx, decel, speed[i], pts[i].R, grip * gripG * GRAVITY, spacing));
-    }
+  brakePass(path, speed, plans, grips, air);
   return speed;
 }

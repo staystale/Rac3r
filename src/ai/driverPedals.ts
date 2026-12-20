@@ -6,6 +6,8 @@ import { steerAim, profileSpeed } from "./driverSteps.ts";
 import { choiceAhead } from "./linechoice.ts";
 import type { AiCar } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
+import { FIX } from "../core/fixes.ts";
+import { debugValue } from "../core/debug.ts";
 import { footThrottle } from "./driverFoot.ts";
 import { feltSpeedFactor } from "./driverFelt.ts";
 import { exitThrottle } from "./exitthrottle.ts";
@@ -74,6 +76,8 @@ const ZONE_DECEL = 2, ZONE_SMOOTH = 0.08, BRAKE_BAND = 0.3;
 // the trim on the speed over the plan in a zone, pedal per m/s (1.5 swung the pedal
 // 0 .. 0.8 on the plan's steps, one a path point; 0.7 held it 0.3 .. 0.5 - Thruston's 1600 m)
 const ZONE_TRIM = 0.7;
+// (?wideline) the eased trim: its share of the plain trim, and the most it adds (pedal)
+const WEASE_GAIN = 0.35, WEASE_CAP = 0.25;
 
 /**
  * Each step: the plan's fall (m/s2, smoothed over the path points' steps) and the brake
@@ -106,7 +110,12 @@ function zoneStep(drv: Drv, car: AiCar, dt: number) {
 function pedalZone(drv: Drv, speed: number, targetSpeed: number, forCar: boolean): number | null {
   const feed = drv.state.zoneFF ?? 0;
   if (forCar || !(feed > 0)) return null;
-  return Math.max(0, Math.min(1, feed + (speed - targetSpeed) * ZONE_TRIM));
+  const over = (speed - targetSpeed) * ZONE_TRIM;
+  // (?wideline, dial WEASE: the trim on speed over the plan eases in, never more than WEASE_CAP of
+  // the pedal above the pedal that holds the plan's fall)
+  const eased = FIX.wideline && drv.state.path?.closed && debugValue("WEASE")
+    ? Math.max(-feed, Math.min(WEASE_CAP, over * WEASE_GAIN)) : over;
+  return Math.max(0, Math.min(1, feed + eased));
 }
 
 /**

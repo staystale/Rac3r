@@ -41,6 +41,8 @@ export interface Traits {
   kBrake?: number;   // the braking grip it plans (line.ts K_BRAKE by default)
   // (?wideline) the extra braking grip a skilled driver plans on a circuit or stage line
   brakeGain?: number;
+  // (?wideline) the skill share 0..1 (0 at skill 0.3, 1 at 1.0)
+  brakeShare?: number;
   paceK?: number;    // its speed plan's corner and braking grip x this (ai/tune.ts PACE)
   power?: number;    // its engine power share (a weak driver gives a little away)
 }

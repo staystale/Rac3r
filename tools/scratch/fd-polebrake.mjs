@@ -26,7 +26,7 @@ for (const seed of SEEDS) {
       if (f % 6 === 0) {
         out.push({ t: +(f / 60).toFixed(1), v: +v.toFixed(1), a: +((v - prev) * 10).toFixed(1),
           cap: st.follow ? +(st.followCap ?? 0).toFixed(1) : null, why: st.followWhy || '', conf: !!st.conflict,
-          slot: c._slot, x: Math.round(c.x), y: Math.round(c.y), vT: +(st.vT ?? 0).toFixed(1), vPlan: +(st.vPlan ?? 0).toFixed(1), brk: !!st.onBrake, mist: st.mist ? JSON.stringify(st.mist).slice(0, 80) : null, ...(() => { const p = st.path, i = st.i; if (!p || i == null) return {}; let rMin = 1e9, at = 0; for (let k = 0; k < 60; k++) { const q = p.pts[(i + k) % p.n]; if (q.R < rMin) { rMin = q.R; at = k; } } return { R: Math.round(p.pts[i].R), rMinAhead: Math.round(rMin), rMinAtM: Math.round(at * (p.sp || 1)) }; })() });
+          slot: c._slot, x: Math.round(c.x), y: Math.round(c.y), vT: +(st.vT ?? 0).toFixed(1), vPlan: +(st.vPlan ?? 0).toFixed(1), brk: !!st.onBrake, ff: +(st.zoneFF ?? 0).toFixed(2), mist: st.mist ? JSON.stringify(st.mist).slice(0, 80) : null, ...(() => { const p = st.path, i = st.i; if (!p || i == null) return {}; let rMin = 1e9, at = 0; for (let k = 0; k < 60; k++) { const q = p.pts[(i + k) % p.n]; if (q.R < rMin) { rMin = q.R; at = k; } } return { R: Math.round(p.pts[i].R), rMinAhead: Math.round(rMin), rMinAtM: Math.round(at * (p.sp || 1)) }; })() });
         prev = v;
       }
     }
