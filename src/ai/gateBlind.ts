@@ -46,6 +46,10 @@ const KINK_SMOOTH_M = 30;
 // gate beyond, so it crosses at a speed from which a turn this big still fits in the gate's room
 // (the radius that turns this much inside the room is room / (1 - cos turn))
 const TURN_SKILLED_RAD = 0.8, TURN_WEAK_RAD = 1.2;
+// OPEN GROUND is anything past the route's own width (the cleared dirt): there a driver drives at a
+// speed it can stop from inside what it sees - SIGHT_M ahead - after its reaction time (the sight
+// rule's REACT_TOP / REACT_WEAK s: ai/sight.ts), and a bit past the edge counts as the road
+const SIGHT_M = 40, REACT_TOP_S = 0.25, REACT_WEAK_S = 0.6, ROAD_MARGIN_M = 2;
 // the salt that tells the gate picks from the corner habits, and the one for whether it notices
 // the ground
 const PICK_SALT = 1000, NOTICE_SALT = 3000;
@@ -171,7 +175,7 @@ export interface GateAim { next: number; last: { x: number; y: number };
 
 /** The driver's own line the steps read: m off the line here and at a line point. */
 export interface GateShape { here: number; nudgeAt: (pos: number) => number;
-  gate?: { dist: number; speed: number } }
+  gate?: { dist: number; speed: number }; reactionS?: number }
 
 /**
  * The first gate (or the finish) still ahead of a line point.
@@ -183,6 +187,31 @@ function firstAhead(targets: Target[], dist: number): number {
   let gate = 0;
   while (gate < targets.length && targets[gate].dist <= dist) gate++;
   return gate;
+}
+
+/**
+ * The s a driver takes to react to what it sees, by skill.
+ * @param traits the driver's traits (skill)
+ * @returns s
+ */
+function reactionOf(traits: Traits): number {
+  const skill = Math.max(0, Math.min(1, traits.skill));
+  return REACT_TOP_S + (REACT_WEAK_S - REACT_TOP_S) * (1 - skill);
+}
+
+/**
+ * Whether a driver is on, or aims for, ground past the route's own width.
+ * @param level the level (its route's width)
+ * @param point the line point it is at (its x, y, h, off)
+ * @param car the car
+ * @param aimed m off the line it aims for
+ * @returns true on open ground
+ */
+function isOpenGround(level: Level, point: { x: number; y: number; h: number; off: number },
+  car: AiCar, aimed: number): boolean {
+  const road = (level.subtrack ? level.subtrack.width / 2 : 0) + ROAD_MARGIN_M;
+  const here = (car.x - point.x) * -Math.sin(point.h) + (car.y - point.y) * Math.cos(point.h);
+  return Math.max(Math.abs(point.off + aimed), Math.abs(point.off + here)) > road;
 }
 
 /**
@@ -245,7 +274,8 @@ export function gateBlindShape(drv: { level: Level; main: RacingLine; traits: Tr
   return { here: here + (base ? base.here : 0),
     nudgeAt: (pos) => chordLat(pos) + (base ? base.nudgeAt(pos) : 0),
     gate: { dist: Math.max(0, pts[last].dist - pts[nearIdx].dist),
-      speed: gateSpeed(car, traits, target.room, pts[nearIdx].mu) } };
+      speed: gateSpeed(car, traits, target.room, pts[nearIdx].mu) },
+    reactionS: isOpenGround(level, pts[nearIdx], car, here) ? reactionOf(traits) : undefined };
 }
 
 /**
@@ -317,6 +347,12 @@ export function isGateBlind(level: Level, onMain: boolean): boolean {
 export function gateSpeedCap(shape: GateShape | null | undefined, targetSpeed: number,
   brakeDecel: number): number {
   const gate = shape && shape.gate;
-  if (!gate) return targetSpeed;
-  return Math.min(targetSpeed, Math.sqrt(gate.speed * gate.speed + 2 * brakeDecel * gate.dist));
+  if (!shape || !gate) return targetSpeed;
+  const gated = Math.min(targetSpeed, Math.sqrt(gate.speed * gate.speed
+    + 2 * brakeDecel * gate.dist));
+  if (shape.reactionS === undefined) return gated;
+  // (the speed it can stop from inside its sight: v^2 / 2a + v t = SIGHT)
+  const react = shape.reactionS;
+  const sighted = brakeDecel * (Math.sqrt(react * react + 2 * SIGHT_M / brakeDecel) - react);
+  return Math.min(gated, sighted);
 }

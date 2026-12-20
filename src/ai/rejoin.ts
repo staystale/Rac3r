@@ -46,7 +46,7 @@ export interface RejoinAim {
   rate: number;      // m/s it closes on its target
   // its own line through the corner - the nudge here and at a point (ai/cornerLine.ts)
   shape?: { here: number; nudgeAt: (pos: number) => number;
-    gate?: { dist: number; speed: number } } | null;
+    gate?: { dist: number; speed: number }; reactionS?: number } | null;
 }
 
 /**
