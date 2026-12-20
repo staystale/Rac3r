@@ -24,15 +24,15 @@ for (const [tag, query] of TAGS) {
       if (!page) throw new Error('page did not load');
       await page.setViewportSize({ width, height });
       await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, 3);
-      let behind = 0;
-      for (let seed = 3; seed < 40; seed++) {
-        await page.evaluate((value) => window.__rt.seed(value), seed);
-        await page.evaluate(([id, ai]) => window.__game.launch(id, 'rally-4x4', { ai, diff: 2 }), [LEVEL, AI]);
-        await page.waitForTimeout(300);
-        await page.evaluate(() => window.__rt.step(30));
-        behind = await page.evaluate(() => window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length);
-        if (behind >= AI - 1) break;
-      }
+      // (you in the LAST grid slot - drawGridSlot's own Math.random returns ~1 - so every AI car started before you and has laid its pass)
+      await page.evaluate(() => {
+        const draw = Math.random;
+        Math.random = () => ((new Error().stack || '').includes('drawGridSlot') ? 0.9999 : draw());
+      });
+      await page.evaluate(([id, ai]) => window.__game.launch(id, 'rally-4x4', { ai, diff: 2 }), [LEVEL, AI]);
+      await page.waitForTimeout(300);
+      await page.evaluate(() => window.__rt.step(30));
+      const behind = await page.evaluate(() => window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length);
       if (process.env.GLOBALS && process.env.GLOBALS !== '-') await page.evaluate((json) => Object.assign(window, Object.fromEntries(json.split(',').filter(Boolean).map((pair) => ['__' + pair.split('=')[0], +pair.split('=')[1]]))), process.env.GLOBALS);
       await page.evaluate(() => window.__rt.step(240));
       await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-start.png`, timeout: 900000 });
