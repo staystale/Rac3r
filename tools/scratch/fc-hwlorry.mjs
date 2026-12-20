@@ -34,8 +34,19 @@ function sample(args) {
   const frame = window.__roadFrame(game.level, you.x, you.y, log.hint);
   if (!frame) return;
   log.hint = frame.s;
+  const bodies = game.traffic.cars;
   for (const slot of game.traffic.list) {
     if (slot.parked) continue;
+    if (slot.rig) {
+      // (a rig's cab or trailer within 3.2 m of another vehicle's middle: overlapping)
+      const trailer = slot.car.trailer;
+      for (const other of bodies) {
+        if (other === slot.car || other === trailer) continue;
+        const near = Math.hypot(other.x - slot.car.x, other.y - slot.car.y) < 3.2
+          || (trailer && Math.hypot(other.x - trailer.x, other.y - trailer.y) < 3.2);
+        if (near) log.overlaps++;
+      }
+    }
     const car = slot.car, speed = Math.hypot(car.vx, car.vy);
     if (speed < 3) { log.still.set(car, (log.still.get(car) || 0) + 0.5); log.maxStill = Math.max(log.maxStill, log.still.get(car)); continue; }
     log.still.set(car, 0);
@@ -88,7 +99,7 @@ try {
   const out = await page.evaluate((before) => {
     const log = window.__log, stats = window.__game.traffic.stats();
     return { seen: log.seen, seenRigs: log.seenRigs, road: log.road, roadRigs: log.roadRigs, samples: log.samples,
-      distinctRigs: log.rigIds.size, maxStill: log.maxStill,
+      distinctRigs: log.rigIds.size, overlaps: log.overlaps, maxStill: log.maxStill,
       made: stats.rigsMade - before.rigsMade, refused: stats.rigsRefused - before.rigsRefused,
       joins: stats.placed + stats.recycled - before.placed - before.recycled, wall: window.__real() - before.t };
   }, before);
@@ -97,7 +108,7 @@ try {
     seenShare: pct(out.seenRigs, out.seen), roadShare: pct(out.roadRigs, out.road),
     meanSeen: +(out.seen / out.samples).toFixed(1), meanRoad: +(out.road / out.samples).toFixed(1),
     rigsMade: out.made, rigsRefused: out.refused, joins: out.joins, madeShareOfJoins: pct(out.made, out.joins),
-    distinctRigsSeen: out.distinctRigs, longestStillS: out.maxStill, wallMsPerSimSecond: +(out.wall / SECONDS).toFixed(1) }));
+    distinctRigsSeen: out.distinctRigs, rigOverlapSamples: out.overlaps, longestStillS: out.maxStill, wallMsPerSimSecond: +(out.wall / SECONDS).toFixed(1) }));
   console.log('errors ' + (errors.slice(0, 2).join(' | ') || 'none'));
 } finally {
   await browser.close();

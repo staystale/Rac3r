@@ -99,8 +99,26 @@ export function atLoad(name: string): boolean {
     || envValue(name.toUpperCase()) === '1';
 }
 
+/**
+ * A numeric switch read as this module loads: the page's ?name=N, or NAME=N for the node tools.
+ * @param name the switch
+ * @returns the number, or null when absent or not a number
+ */
+export function atLoadNumber(name: string): number | null {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const raw = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  if (raw === null || raw === undefined || raw === '') return null;
+  return Number.isFinite(+raw) ? +raw : null;
+}
+
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?hwlorries=N (owner 12-19, MORE LORRIES): N per cent of the traffic vehicles you SEE on the
+  // highway are lorries, on every road type (the share of new vehicles, the room rule and the
+  // spawn spots follow the dial; ai/trafficRig.ts); absent: the old 5 / 3 / 1 per cent of
+  // new vehicles
+  hwlorries: atLoadNumber('hwlorries'),
   // ?picload=1 (owner 12-19, PICTURES AT LOAD): every hand-made picture (art/index.json) is read
   // once during the opening loading screen and kept (menu/artcache.ts), so the endless roads'
   // cards draw their picture on the first frame, not painted in code first and fetched again

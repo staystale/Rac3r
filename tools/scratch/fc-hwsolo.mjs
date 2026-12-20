@@ -61,20 +61,23 @@ try {
       const g = window.__game, f = g.flow;
       return { t: +(g.start?.t ?? 0).toFixed(1), green: !!g.start?.green, tGreen: +(g.start?.tGreen ?? 0).toFixed(1),
         hwDist: Math.round(g.hwDist ?? -1), off: g.car._hwf ? +g.car._hwf.off.toFixed(1) : null, flowT: f ? +f.t.toFixed(1) : null, fin: f?.finish ? Math.round(f.finish.m ?? f.finish.t) : null,
-        fs: f?.finish?.s != null ? Math.round(f.finish.s) : null, ps: f ? Math.round(f.entries.find((e) => e.player).car._hwf?.s ?? -1) : null, state: f ? f.state : null, why: f?.endWhy ?? null, shown: !!g.flowShown,
+        runM: f ? Math.round(f.runM ?? -1) : null, fs: f?.finish?.s != null ? Math.round(f.finish.s) : null, ps: f ? Math.round(f.entries.find((e) => e.player).car._hwf?.s ?? -1) : null, state: f ? f.state : null, why: f?.endWhy ?? null, shown: !!g.flowShown,
          kmh: Math.round(Math.hypot(g.car.vx, g.car.vy) * 3.6) };
     });
     console.log('==', name, JSON.stringify(await snap()));
+    let greenShot = false;
+    const shotBase = process.env.FC_SHOT || `${process.env.TEMP}/fc`;
     for (let i = 0; i < 80; i++) {
       await page.evaluate(() => window.__rt.step(50));
       const s = await snap();
+      if (s.green && !greenShot) { greenShot = true; await page.screenshot({ path: `${shotBase}-${key}-green.png` }); }
       if (i % (+process.env.FC_EVERY || 3) === 0 || s.state === 'done') console.log(JSON.stringify(s));
       if (s.state === 'done') { await page.evaluate(() => window.__rt.step(40)); break; }
     }
     await page.waitForTimeout(200);
     console.log('dbg', JSON.stringify(await page.evaluate(() => ({ doneAt: window.__game.flowDoneAt, now: performance.now(), shown: window.__game.flowShown, mode: window.__game.mode, menuEl: !!document.querySelector('#menu, .pane') }))));
     console.log('results text:', JSON.stringify(await page.evaluate(() => document.querySelector('.res')?.innerText ?? document.body.innerText.slice(0, 200))));
-    await page.screenshot({ path: process.env.FC_SHOT ? `${process.env.FC_SHOT}-${key}.png` : `${process.env.TEMP}/fc-${key}.png` });
+    await page.screenshot({ path: `${shotBase}-${key}-end.png` });
     console.log(errors.length ? 'ERR ' + errors[0] : 'no page errors');
     await page.context().close();
   }

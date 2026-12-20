@@ -8,6 +8,7 @@
 // is only made where 45 m ahead and 50 m behind are clear in its lane. The trailer is in
 // ctx.cars (ai/trafficSpawn.ts rebuildCars), so it is drawn, collided and damaged like any body.
 import { makeCar, reset } from '../vehicle.ts';
+import { FIX } from '../core/fixes.ts';
 import { roadPose } from '../highway.ts';
 import { attachTrailer, lineUpTrailer, type Tractor } from '../physics/trailer.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
@@ -40,6 +41,21 @@ const MIX: [string, number][] = TRAILER_MIX.flatMap((row) =>
     : row[0] === 'tanker-milk' ? [] : [row]);
 
 /**
+ * The share of the traffic on the road now that are rigs (a rig counts once, trailer and all).
+ * @param ctx the traffic
+ * @returns 0..1
+ */
+function liveRigShare(ctx: TrafficCtx): number {
+  let live = 0, rigs = 0;
+  for (const slot of ctx.list) {
+    if (slot.parked) continue;
+    live++;
+    if (slot.rig) rigs++;
+  }
+  return live ? rigs / live : 0;
+}
+
+/**
  * The share of new vehicles on this road that are rigs.
  * @param ctx the traffic
  * @returns 0..1
@@ -47,6 +63,7 @@ const MIX: [string, number][] = TRAILER_MIX.flatMap((row) =>
 export function rigShare(ctx: TrafficCtx): number {
   const cfg = ctx.level?._cfg;
   if (!cfg) return 0;
+  if (FIX.hwlorries !== null) return liveRigShare(ctx) < FIX.hwlorries / 100 ? 1 : 0;
   if (cfg.theme === 'canyon' || cfg.oncoming === 'lane' || cfg.lanes <= 1) return SHARE_LANE;
   return cfg.walls ? SHARE_WALLED : SHARE_OPEN;
 }
