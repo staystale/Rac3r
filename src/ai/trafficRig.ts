@@ -40,15 +40,19 @@ const MIX: [string, number][] = TRAILER_MIX.flatMap((row) =>
   row[0] === 'tanker-fuel' ? OIL_TANKER_MIX as [string, number][]
     : row[0] === 'tanker-milk' ? [] : [row]);
 
+// m/s under which a vehicle is standing (a breakdown, a queue), not counted in the dial's share
+const MOVING_MS = 3;
+
 /**
- * The share of the traffic on the road now that are rigs (a rig counts once, trailer and all).
+ * The share of the MOVING traffic on the road now that are rigs (a rig counts once, trailer and
+ * all): the dial is the share of the vehicles you see, and a stopped one is not seen going.
  * @param ctx the traffic
  * @returns 0..1
  */
 function liveRigShare(ctx: TrafficCtx): number {
   let live = 0, rigs = 0;
   for (const slot of ctx.list) {
-    if (slot.parked) continue;
+    if (slot.parked || Math.hypot(slot.car.vx, slot.car.vy) < MOVING_MS) continue;
     live++;
     if (slot.rig) rigs++;
   }

@@ -121,6 +121,19 @@
     fill.style.transform = 'scaleX(' + share * 0.9 + ')';
   })();
 </script>
+<script>
+  // ?picload=1: the hand-made pictures (art/index.json, about 100 KB) start downloading now, beside
+  // the code, so the HTTP cache has them (or the request is under way) when the code asks for
+  // them (menu/artcache.ts) in the loading screen; nothing is kept here
+  (() => {
+    if (!/[?&]picload=1(&|$)/.test(location.search)) return;
+    const folder = 'assets/thumbs/art/';
+    fetch(folder + 'index.json').then((reply) => reply.json()).then((index) => {
+      for (const id of new Set(Object.values(index.of)))
+        fetch(folder + id + '.png').then((reply) => reply.blob()).catch(() => undefined);
+    }).catch(() => undefined);
+  })();
+</script>
 <div id="boot"><h1>RAC3R</h1><p>loading…</p></div>
 <script type="module">
   // the game as ONE file the test server builds (serve.mjs /__bundle.js) instead of ~160 modules
