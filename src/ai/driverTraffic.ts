@@ -52,6 +52,9 @@ export function obstacleStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, 
   const pts = path.pts, cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   let dodge: number | null = null;
   const onLine = path === main ? lineOff : 0;
+  // (running its own line to a gate: where it will be at a point ahead, ai/gateBlind.ts)
+  const own = state.ownShape;
+  const shift = (pos: number) => (own ? own.nudgeAt(pos) - own.here : 0);
   // ---- OBSTACLES (requirement: AI need to see tyres and cones as obstacles — although optional
   // ones haha — but try and avoid them on rally stages / tracks): ctx.obstacles = loose objects
   // near this car ({ x, y, r }, main.ts). One in my path ahead, on the road ->
@@ -70,9 +73,9 @@ export function obstacleStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, 
           pathPt.h);
       // off the road: not in the way (a standing post is, to a car off the road too)
       if (offRoadSkip(obstacle, onLine + obstLat, path === main ? line.hw + 0.5 : 6)) continue;
-      if (Math.abs(obstLat - myLat) < obstacle.r + OBST_CLEAR && (
+      if (Math.abs(obstLat - myLat - shift(pos)) < obstacle.r + OBST_CLEAR && (
           !best || fwd < best.f)) best = {
-        f: fwd, oc: obstLat, r: obstacle.r
+        f: fwd, oc: obstLat, r: obstacle.r, sh: shift(pos)
       };
     }
     if (best) {
@@ -81,7 +84,7 @@ export function obstacleStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, 
           (cand) => Math.abs(onLine + cand) <= latLim).sort(
           (first, second) => Math.abs(first - myLat) - Math.abs(second - myLat));
       if (cands.length) {
-        dodge = cands[0] - latT;
+        dodge = cands[0] - latT - best.sh;
         state.obst = (state.obst || 0) + dt;
       }
     }
