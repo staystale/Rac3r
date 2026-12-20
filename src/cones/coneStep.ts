@@ -8,6 +8,8 @@ import { hitWalls } from "./coneWalls.ts";
 import { carReachM, hitByCar } from "./coneCar.ts";
 import { isLongBox } from './coneLong.ts';
 import { stepTape } from "./coneTape.ts";
+import { FIX } from '../core/fixes.ts';
+import { keepsSliding, slideOnGround } from './coneGround.ts';
 import { notePartSlide, setSoundClock } from '../crashqueue.ts';
 import { OBJ_CELL, cellKey, collideObjects } from "./coneGrid.ts";
 import { joinAwake, sleepRested, stillAtRest, wakeIfStirred } from "./coneSleep.ts";
@@ -90,6 +92,8 @@ function dragOf(obj: Loose): number {
  */
 function moveFlat(obj: Loose, dt: number) {
   const dragVal = dragOf(obj);
+  // (?loosesurf: the ground under it and its slope: cones/coneGround.ts)
+  if (FIX.loosesurf) { slideOnGround(obj, dt, dragVal); return; }
   // (a loose thing sliding on the ground slows at a constant friction, not by a share of its
   // speed)
   if (dragVal === DRAG) {
@@ -153,7 +157,9 @@ function integrate(ctx: ConesCtx, obj: Loose, dt: number, speed: number) {
 
   // (a tyre sliding flat stops sooner, at SLEEP_V)
   const restAt = obj.kind === 'tyre' && obj.mode === 'flat' ? SLEEP_V : REST_V;
-  if (speed < restAt) { obj.vx = 0; obj.vy = 0; obj.over = false; obj.overTried = false; }
+  // (?loosesurf: a thing at rest on a slope steeper than its ground's friction keeps sliding)
+  const rests = speed < restAt && !(FIX.loosesurf && keepsSliding(obj, restAt));
+  if (rests) { obj.vx = 0; obj.vy = 0; obj.over = false; obj.overTried = false; }
   else hitWalls(obj);
 }
 

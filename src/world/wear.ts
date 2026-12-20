@@ -658,7 +658,7 @@ export function applyGround(car: CarBody, dt: number): void {
 // switch each wheel's slope is a forward difference from its own height plus one step along x and
 // one along y (3 heights), the bump steer reuses the two front wheels' heights, and the front
 // axle's slope is the mean of its two wheels' slopes: 12 heights a step (same plane, 0.15 m off).
-const LOOKUP_STEP = 0.3;   // m, slopeAt's step
+export const LOOKUP_STEP = 0.3;   // m, slopeAt's step
 const wheelGround = { h: 0, gx: 0, gy: 0 };   // one wheel's height and slope, reused
 // the front wheels' bank-free heights and the front axle's slope, kept for the bump steer
 const frontWheels = { right: 0, left: 0, gx: 0, gy: 0 };
