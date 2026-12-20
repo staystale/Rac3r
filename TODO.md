@@ -7,6 +7,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
+- FG worker/loadall: L1 LOADING ALL behind ?loadall (+ ?tipms dial): built and measured (ENGINE.md LOADING ALL), awaiting the owner's phone test; questions in the hand-back.
 - FE worker/hudcol: HUD COLOURS option A behind ?hudcolours (contact sheets for the owner).
 - FF worker/cardfix: C1 track length on every card + C2 Dakar mud pop on zoom (?mudzoom).
 - FD worker/wideline: ROUND 1 REPORTED (not merged): laps 1.0-2.4 % quicker, but the field suite worse at d4 (incidents 48 -> 66, off-road +30-100 %) and the Sillystone brake 2-5 m later but HARDER (0.66 -> 0.88 g); the line DOES use the width (60 %) - the short radius is the smoothing (R 48 vs best peak ~73 m with the next corner); real full-brake 10.3 m/s2 tarmac vs the plan 7.7. ROUND 2 running: ablation line-only / brake-only / both, where the d4 incidents happen and why, fix within the one rule; Part C measured (harsh brakes at patches = the plan + patchPlan, not felt grip); Part B plan written (in its report).
