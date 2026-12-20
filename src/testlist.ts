@@ -31,8 +31,8 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Every track card shows its length (a fix, no switch)',
     where: 'Test link: TEST MODE > RALLY STAGES, HILL CLIMBS, CIRCUITS',
     try: 'Every card has a length line under its name: STAGE for a stage (the eight new set '
-      + 'stages and the stage generator now too), COURSE for the three hill climbs, LAP or LAPS for a '
-      + 'circuit. The endless roads and the test grounds show none.',
+      + 'stages and the stage generator now too), COURSE for the three hill '
+      + 'climbs, LAP or LAPS for a circuit. The endless roads and the test grounds show none.',
     wrong: 'A stage, hill climb or circuit card with no length line, a length that is not the '
       + 'stage or lap you drive, a card text that no longer fits.',
   },
