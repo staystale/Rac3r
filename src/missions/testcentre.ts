@@ -370,7 +370,7 @@ const DIRECTION_SIGNS: [number, number, string, number][] = [
 // 3 m or more off the road's edge and in the driver's sight from the road: on the service road at
 // the start, on the cross road after the T, on Park Street and the spine, and on the service road
 // on the way back
-const LIMIT_SIGNS: [number, number][] = [[-156.5, -30], [-122, -8], [176, 72], [-7.5, 50],
+const LIMIT_SIGNS: [number, number][] = [[-154.5, -39], [-122, -8], [176, 72], [-7.5, 50],
   [-156.5, -60]];
 
 /**
