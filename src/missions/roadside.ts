@@ -5,6 +5,7 @@
 // or a roundabout and whether the way of travel is against it, and whether a junction is near.
 // Read-only; the graph is made once per level and kept (a grid of its nodes is kept beside it).
 import { roadGraphOf } from '../ai/roadGraph.ts';
+import { FIX } from '../core/fixes.ts';
 import type { RoadGraph, RoadInfo } from '../ai/roadGraph.ts';
 import type { Level } from '../world/types.ts';
 
@@ -156,7 +157,8 @@ function pickEdge(roads: RoadInfo[], bests: { along: Best | null; any: Best | nu
  */
 export function roadSideAt(level: Level, x: number, y: number, dirX: number,
   dirY: number): RoadSide | null {
-  const graph = roadGraphOf(level);
+  // (?tclayout4: the spurs too: the start road and the hammerheads have no turning loop now)
+  const graph = roadGraphOf(level, FIX.tclayout4);
   if (!graph.nodes.length) return null;
   const grid = gridOf(graph), place = { x, y, dirX, dirY };
   const bests: { along: Best | null; any: Best | null; round: Best | null } = { along: null,

@@ -373,7 +373,7 @@ function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
   stepSignals(active.signals, watch.spots, signalCar);
   const lines = active.mission.examiner;
   if (lines) stepExaminer(active.exam, lines, watch, active.signals, signalCar,
-    { over: active.spell >= ADVISE_SPEED_S, dt });
+    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help });
 }
 
 /**

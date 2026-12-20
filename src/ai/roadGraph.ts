@@ -58,6 +58,8 @@ export interface RoadGraph {
 interface Centre { pts: Point[]; info: RoadInfo }
 
 const GRAPHS = new WeakMap<Level, RoadGraph>();
+// the same, with the dead-end spurs kept (for reading which side of a road a car is on: roadside.ts)
+const WHOLE_GRAPHS = new WeakMap<Level, RoadGraph>();
 
 /**
  * A polyline made even: points closer than half NODE_M to the last kept one are dropped (the
@@ -270,21 +272,42 @@ function cutSpurs(nodes: RoadNode[], keep: boolean[]): RoadNode[] {
 }
 
 /**
+ * Takes the nodes kept and renumbers them, spurs and all.
+ * @param nodes the nodes
+ * @param keep which nodes stay
+ * @returns the nodes that are left, numbered again
+ */
+function keepOnly(nodes: RoadNode[], keep: boolean[]): RoadNode[] {
+  const renumber = new Int32Array(nodes.length).fill(-1);
+  const kept: RoadNode[] = [];
+  nodes.forEach((node, i) => { if (keep[i]) { renumber[i] = kept.length; kept.push(node); } });
+  for (const node of kept) {
+    node.out = node.out.filter((edge) => renumber[edge.to] >= 0)
+      .map((edge) => ({ ...edge, to: renumber[edge.to] }));
+  }
+  return kept;
+}
+
+/**
  * The road graph of a level (made on first use, kept; empty for a level with no roads).
  * @param level the level (its lanes and its ring)
+ * @param whole keep the dead-end spurs too (the learners never drive them: they cannot turn
+ * round; a judge of the side of the road still wants them)
  * @returns the graph
  */
-export function roadGraphOf(level: Level): RoadGraph {
-  let graph = GRAPHS.get(level);
+export function roadGraphOf(level: Level, whole = false): RoadGraph {
+  const cache = whole ? WHOLE_GRAPHS : GRAPHS;
+  let graph = cache.get(level);
   if (graph) return graph;
   const centres = centresOf(level), nodes: RoadNode[] = [];
   const spans = centres.map((centre, road) => addRoad(nodes, centre, road));
   joinRoads(nodes, spans, centres.map((centre) => centre.info.isLoop));
-  const kept = cutSpurs(nodes, largestLoopPart(nodes));
+  const kept = whole ? keepOnly(nodes, largestLoopPart(nodes))
+    : cutSpurs(nodes, largestLoopPart(nodes));
   let totalM = 0;
   for (const node of kept) for (const edge of node.out) if (!edge.link) totalM += edge.len / 2;
   graph = { nodes: kept, roads: centres.map((centre) => centre.info), totalM };
-  GRAPHS.set(level, graph);
+  cache.set(level, graph);
   return graph;
 }
 

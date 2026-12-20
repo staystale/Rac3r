@@ -26,13 +26,14 @@ export interface ExaminerState {
   shownAt: Map<number, number>;   // when each direction line first showed, run s
   offS: number; isLost: boolean; lastIndex: number;
   reminded: Set<string>;
+  stepAt: number;   // run s the step in hand came in hand
   reminder: { text: string; until: number; spotId: string } | null;
   speedWarned: boolean;
 }
 
 /** @returns a fresh state */
 export const newExaminerState = (): ExaminerState => ({ say: null, shownAt: new Map(), offS: 0,
-  isLost: false, lastIndex: 0, reminded: new Set(), reminder: null, speedWarned: false });
+  isLost: false, lastIndex: 0, stepAt: 0, reminded: new Set(), reminder: null, speedWarned: false });
 
 /** @returns the distance from a place to a polyline, m */
 export function distToPath(path: [number, number][], x: number, y: number): number {
@@ -58,6 +59,7 @@ export function distToPath(path: [number, number][], x: number, y: number): numb
 function updateLost(state: ExaminerState, route: ExaminerRoute, car: SignalCar, dt: number): void {
   if (car.stepIndex !== state.lastIndex) {
     state.lastIndex = car.stepIndex;
+    state.stepAt = car.t;
     state.offS = 0;
     state.isLost = false;
   }
@@ -108,12 +110,14 @@ function updateReminder(state: ExaminerState, want: { text: string; spotId: stri
  * @param route the mission's way and signal spots
  * @param signals the signal judge's state
  * @param car the car
- * @param spell { over: in a spell over the limit, dt: the step, s }
+ * @param spell { over: in a spell over the limit, dt: the step, s, help: what the step in hand
+ * still wants of the car, when it is nearly done (steps.ts) }
  */
 export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route: ExaminerRoute,
-  signals: SignalState, car: SignalCar, spell: { over: boolean; dt: number }): void {
+  signals: SignalState, car: SignalCar, spell: { over: boolean; dt: number; help?: string | null }):
+  void {
   updateLost(state, route, car, spell.dt);
-  const pick = examinerPick(lines, car.stepIndex, car.t, car);
+  const pick = examinerPick(lines, car.stepIndex, car.t, car, car.t - state.stepAt);
   if (pick >= 0 && !state.shownAt.has(pick)) state.shownAt.set(pick, car.t);
   const isDue = pick >= 0 && car.t - (state.shownAt.get(pick) as number) < DUE_S;
   if (state.isLost) {
@@ -124,5 +128,7 @@ export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route:
   updateReminder(state, wantedReminder(state, route, signals, car,
     { over: spell.over, isTold: pick >= 0 && !!lines[pick].at }), !isDue, car, spell.over);
   if (isDue) state.say = lines[pick].say;
+  // (a bay nearly parked: which of its conditions is not met yet)
+  else if (spell.help) state.say = spell.help;
   else state.say = state.reminder ? state.reminder.text : pick >= 0 ? lines[pick].say : null;
 }

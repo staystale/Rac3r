@@ -93,6 +93,9 @@ export interface ExaminerLine {
   // ?tcexaminer: shown only in this phase of a hill or park step (0 waiting for the stop, 2 the
   // hold after it, 1 moving off), and, in phase 1, only until the car has moved movedM m
   phase?: number; movedM?: number;
+  // ?tcexaminer: shown only for the first forS seconds after the step came in hand (a cue that
+  // the last step counted: "WELL PARKED")
+  forS?: number;
 }
 
 /**

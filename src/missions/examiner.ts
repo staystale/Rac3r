@@ -16,15 +16,17 @@ const LEAD_S = 5;
  * @param stepIndex the step in hand
  * @param runS seconds into the run
  * @param car the car's place (m) and speed (m/s)
+ * @param stepS seconds since the step in hand came in hand (for a line with forS)
  * @returns the line's number in `lines`, or -1
  */
 export function examinerPick(lines: ExaminerLine[], stepIndex: number, runS: number,
   car: { x: number; y: number; speedMps: number; hillPhase?: number; hillX?: number;
-    hillY?: number }): number {
+    hillY?: number }, stepS = Infinity): number {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (stepIndex < line.fromStep || stepIndex >= line.toStep) continue;
     if (line.untilS !== undefined && runS >= line.untilS) continue;
+    if (line.forS !== undefined && stepS >= line.forS) continue;
     if (line.phase !== undefined && (car.hillPhase ?? 0) !== line.phase) continue;
     if (line.movedM !== undefined && Math.hypot(car.x - (car.hillX ?? 0),
       car.y - (car.hillY ?? 0)) >= line.movedM) continue;

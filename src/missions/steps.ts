@@ -41,6 +41,8 @@ export interface StepState {
   hillX: number; hillY: number;   // where the car stood still on the hill
   hillHead: number;   // the way the car faced there, rad (rolling back is against it)
   holdT: number;   // s held still so far
+  // ?tcexaminer: what a bay the car is nearly in still wants of it (the examiner says it), or null
+  help: string | null;
   rolledM: number;   // the most the car rolled back while pulling away, m
 }
 
@@ -52,7 +54,7 @@ export interface StepState {
  */
 export const newStepState = (x: number, y: number): StepState => ({ index: 0, still: 0,
   share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [],
-  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, hillHead: 0, holdT: 0, rolledM: 0 });
+  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, hillHead: 0, holdT: 0, help: null, rolledM: 0 });
 
 /** @returns a mission box as the pit-box shape shareInBox reads */
 export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
@@ -171,6 +173,27 @@ function adviseSettled(step: MissionStep & { kind: 'park' }, state: StepState): 
   }
 }
 
+// the share of the car in the bay from which the examiner tells what is still wanted
+const HELP_SHARE = 0.3;
+
+/**
+ * What a bay the car is nearly in still wants of it, in the examiner's words (the first thing not
+ * yet met: the car's heading, its place in the lines, reversing in, a stop, standing still).
+ * @param step the park step
+ * @param state the state
+ * @param kmh the car's speed, km/h
+ * @returns the words, or null when the car is not near the bay or all is met
+ */
+function parkHelp(step: MissionStep & { kind: 'park' }, state: StepState, kmh: number):
+  string | null {
+  if (state.share < HELP_SHARE) return null;
+  if (step.backIn && !state.backed) return 'THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.';
+  if (state.angleDeg > step.maxAngleDeg) return 'STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.';
+  if (state.share < step.minShare) return 'MOVE INTO THE BAY, INSIDE THE LINES.';
+  if (kmh >= step.maxKmh) return 'COME TO A STOP. THE CAR MUST BE STILL.';
+  return 'STAY STILL FOR A MOMENT.';
+}
+
 /** @returns the car has stood still long enough, part-way in or crooked, to call it botched */
 function isBotched(step: MissionStep & { kind: 'park' }, state: StepState): boolean {
   if (step.botchStillS === undefined || state.still < step.botchStillS) return false;
@@ -199,6 +222,7 @@ function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: n
   const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
   if (state.share > 0 && along < -REVERSING_MPS) state.backed = true;
   state.still = kmh < step.maxKmh ? state.still + dt : 0;
+  state.help = parkHelp(step, state, kmh);
   const across = state.share >= IN_BAY_SHARE ? neighbourShare(step) : 0;
   if (across > (step.crossShare ?? CROSS_FAIL_SHARE)) return 'lines';
   if (state.still >= step.stillS && state.share >= step.minShare
