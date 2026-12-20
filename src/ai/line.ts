@@ -538,7 +538,9 @@ function regripPath(path: Path) {
  */
 function brakeKOf(path: Path): Float64Array {
   const out = new Float64Array(path.n);
-  for (let i = 0; i < path.n; i++) out[i] = groundAt(path.pts[i].x, path.pts[i].y).surface?.longK || 1;
+  for (let i = 0; i < path.n; i++) {
+    out[i] = groundAt(path.pts[i].x, path.pts[i].y).surface?.longK || 1;
+  }
   return out;
 }
 

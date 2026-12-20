@@ -16,7 +16,7 @@ await page.evaluate(([a, b]) => {
   const poly = (p, col, w) => { ctx.beginPath(); p.forEach((q, i) => { const [x, y] = T(q); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); };
   ctx.fillStyle = '#444'; ctx.beginPath(); a.left.forEach((q, i) => { const [x, y] = T(q); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); [...a.right].reverse().forEach((q) => { const [x, y] = T(q); ctx.lineTo(x, y); }); ctx.fill();
   poly(a.left, '#ddd', 2); poly(a.right, '#ddd', 2); poly(a.centre, '#777', 1);
-  poly(a.line, '#f55', 3); poly(b.line, '#5f5', 3);
+  poly(a.line, '#f55', 6); poly(b.line, '#4f4', 2.5);
   ctx.fillStyle = '#f55'; ctx.font = '14px sans-serif'; ctx.fillText('?wideline off', 12, 20); ctx.fillStyle = '#5f5'; ctx.fillText('?wideline on', 12, 38);
 }, [off, on]);
 await page.screenshot({ path: out });

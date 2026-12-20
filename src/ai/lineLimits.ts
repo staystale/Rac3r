@@ -223,4 +223,5 @@ export function wallLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) 
  * @param surfaceId the surface's id
  * @returns true when loose
  */
-export const isLoose = (surfaceId?: string) => !!surfaceId && !/tarmac|broken|grass/.test(surfaceId);
+export const isLoose = (surfaceId?: string) => (
+  !!surfaceId && !/tarmac|broken|grass/.test(surfaceId));
