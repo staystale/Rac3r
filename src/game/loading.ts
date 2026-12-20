@@ -11,6 +11,7 @@ import { FIX } from '../core/fixes.ts';
 import { warmReachField } from '../world/reachfield.ts';
 import { createLoadScreen } from '../menu/loadscreen.ts';
 import { PRESS_BLINK_MS } from '../menu/pixelstyle.ts';
+import { lastTipReadMs } from '../menu/loadtips.ts';
 import { shared, game } from './state.ts';
 import { prerollFraction, prerollLeft, prerollSlice } from './rollpreroll.ts';
 import { laidReadyFraction, laidReadyOn, laidReadySlice, resetLaidReady } from './laidready.ts';
@@ -60,6 +61,8 @@ const STAGE_MS_GUESS: Record<string, number> = {
 // ?loadall: ms each stage took the last times a track was loaded (kept in the browser, so the first
 // load of a session knows too); "track|stage" -> ms
 const TIMES_KEY = 'rac3r.loadms';
+// ms above which a kept time is not believed (no stage takes a minute)
+const MAX_KEPT_MS = 60000;
 const timings = new Map<string, number>();
 let timingsRead = false;
 // the track being loaded (its name keys the timings)
@@ -97,7 +100,9 @@ function readTimings(): void {
   timingsRead = true;
   try {
     const kept = JSON.parse(localStorage.getItem(TIMES_KEY) || '{}') as Record<string, number>;
-    for (const [key, took] of Object.entries(kept)) if (took > 0) timings.set(key, took);
+    // (only plain numbers in a sane range: the browser's storage can hold anything)
+    for (const [key, took] of Object.entries(kept))
+      if (typeof took === 'number' && took > 0 && took < MAX_KEPT_MS) timings.set(key, took);
   } catch {
     // (no storage or a bad entry: the first-time guesses)
   }
@@ -319,7 +324,9 @@ export function runLoading(name: string, stages: LoadStage[]): void {
  */
 function finishLoading(generation: number): void {
   if (generation !== state.generation) return;
-  const holdMs = Math.max(MIN_SCREEN_MS, FIX.tipms ?? 0) - (performance.now() - state.shownAt);
+  // (?loadall: up long enough to read the tip)
+  const leastMs = FIX.loadall ? Math.max(MIN_SCREEN_MS, lastTipReadMs()) : MIN_SCREEN_MS;
+  const holdMs = leastMs - (performance.now() - state.shownAt);
   flashThenHide(screen!, holdMs, () => generation === state.generation, () => {
     state.phase = 'fly';
   });

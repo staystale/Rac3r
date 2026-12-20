@@ -50,7 +50,7 @@ export interface Loose {
   carSpec?: object; cutKind?: string; cutCorner?: number;
   // the size of the tearing hit that threw it (a suspension piece: drawn kinked by it)
   tear?: number;
-  _g?: GroundRead;   // the ground it last read (cones/coneGround.ts, ?loosesurf)
+  _g?: GroundRead;   // the ground it last read (cones/coneGround.ts)
 }
 
 /** A loose object as the level gives it (world/types.ts Cone, maybe streamed or in a field). */

@@ -1,4 +1,4 @@
-// cones/coneGround.ts: THE GROUND UNDER A LOOSE OBJECT (?loosesurf). A moving object reads the
+// cones/coneGround.ts: THE GROUND UNDER A LOOSE OBJECT. A moving object reads the
 // same surface the cars' wheels read (world/wear.ts wheelSurfaceAt: worn cell, cover, puddle,
 // rain) and the same height field (world/terrain.ts, as applyGround's slope: three heights), at
 // most once per RESAMPLE_M of travel and never for a sleeping object, and

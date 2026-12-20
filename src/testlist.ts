@@ -13,19 +13,6 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
-    id: 'loosesurf',
-    added: '2026-12-20',
-    name: 'Loose objects feel the ground: ice slides far, sand stops, puddles drag, hills pull',
-    where: 'Test link + &loosesurf=1: the Lab ice and sand, a wet race, a snow stage, a hill climb',
-    try: 'Hit cones, tyres and bales and watch how far they slide: on tarmac as before, much '
-      + 'farther on ice, short on sand, grass, gravel and snow, a little short in a puddle, a '
-      + 'little farther on wet tarmac. On a hill a knocked cone keeps going downhill and '
-      + 'slows going up; cones standing on a hill stay put.',
-    wrong: 'Cones sliding on their own, anything that moves without being hit, a cone that '
-      + 'never stops on ice or hangs on a steep hill, tarmac that feels different, the frame '
-      + 'rate down in a cone lane, anything different with the switch off.',
-  },
-  {
     id: 'loadall',
     added: '2026-12-20',
     name: 'Loading screen: everything loads behind it, the bar tells the truth',
@@ -35,8 +22,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Watch the bar: it should move all the way with the work, never go back, never sit full '
       + 'before the screen goes. Then the fly-in: the earlier cars\' tyre marks on a stage should '
       + 'already be on the ground from the first picture, nothing popping in; the first seconds '
-      + 'of the race should not hitch. Optional &tipms=N keeps the screen up N ms at the least '
-      + '(to read the tip): tell me what N reads well.',
+      + 'of the race should not hitch. The screen now stays up long enough to read its tip '
+      + '(240 ms a word, about 3 s).',
     wrong: 'A bar that stalls for seconds, jumps, or goes back; marks appearing during the '
       + 'fly-in; a hitch in the first seconds of the race; a loading screen that is clearly '
       + 'longer than without &loadall=1.',

@@ -84,8 +84,8 @@
 // tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours and hwlorries
-// (8 % of the vehicles you see) passed 12-20.)
+// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries
+// (8 % of the vehicles you see) and loosesurf passed 12-20.)
 import { envValue } from './debug.ts';
 
 /**
@@ -115,13 +115,6 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
-  // ?loosesurf=1 (owner 12-19, OBJECTS ON SURFACES): loose objects read the ground the cars read
-  // (cones/coneGround.ts): the flat slide's friction scales by the surface under them (ice slides
-  // far, wet ground a little farther, sand, gravel, grass, snow and mud stop sooner, a puddle
-  // drags) and by the slope (a moving object gains or loses speed by gravity along it; one that
-  // comes to rest on a slope steeper than its ground's friction keeps sliding); off, the one
-  // friction on every ground and none on a slope
-  loosesurf: atLoad('loosesurf'),
   // ?picload=1 (owner 12-19, PICTURES AT LOAD): every hand-made picture (art/index.json) is read
   // once during the opening loading screen and kept (menu/artcache.ts), so the endless roads'
   // cards draw their picture on the first frame, not painted in code first and fetched again
@@ -129,11 +122,9 @@ export const FIX = {
   picload: atLoad('picload'),
   // ?loadall=1 (owner 12-20, LOADING ALL): everything that can loads behind the loading screen,
   // the earlier cars' marks ready for the whole fly-in, the bar following the true progress
-  // (counted units, smooth, never back); off, the loading screen as before (game/loading.ts)
+  // (counted units, smooth, never back), and the screen up long enough to read its tip (240 ms a
+  // word); off, the loading screen as before (game/loading.ts)
   loadall: atLoad('loadall'),
-  // ?tipms=N (with the loading screen, owner's dial): the screen stays up N ms at the least, so a
-  // tip can be read; absent, the screen's least time is as before
-  tipms: atLoadNumber('tipms'),
   // ?linevary=1 (owner 12-17 / 12-19): the laid tracks of the cars already through a stage (with
   // ?tracks) are laid by each driver's own live numbers - its skill's band line, its share of the
   // line's width, its corner habit (ai/laidline.ts) - with the incidents a live run has (an off, a
