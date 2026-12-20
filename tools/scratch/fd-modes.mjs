@@ -7,7 +7,7 @@
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage as openOnce, installDriver } from '../lib/determinism.mjs';
 // (the PC is shared: a page that is slow to load is tried again)
-const openPage = async (...args) => { for (let tryN = 0; ; tryN++) { try { return await openOnce(...args); } catch (error) { if (tryN >= 8) throw error; await new Promise((done) => setTimeout(done, 10000)); } } };
+const openPage = async (...args) => { for (let tryN = 0; ; tryN++) { try { return await openOnce(...args); } catch (error) { console.log('LOADFAIL', tryN, String(error).slice(0, 80)); if (tryN >= 5) throw error; await new Promise((done) => setTimeout(done, 10000)); } } };
 
 const MODES = JSON.parse(process.env.MODES || JSON.stringify([
   { name: 'circuit-dry-grid', level: 'sillystone', ai: 15, diff: 4, frames: 7200 },
