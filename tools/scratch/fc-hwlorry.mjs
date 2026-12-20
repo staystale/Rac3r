@@ -51,6 +51,12 @@ function sample(args) {
     if (speed < 3) { log.still.set(car, (log.still.get(car) || 0) + 0.5); log.maxStill = Math.max(log.maxStill, log.still.get(car)); continue; }
     log.still.set(car, 0);
     const dist = Math.hypot(car.x - you.x, car.y - you.y);
+    // (the game's own screen test: the cab, or the trailer's middle)
+    const trailer = slot.rig ? slot.car.trailer : null;
+    if (window.__onScreen(car.x, car.y) || (trailer && window.__onScreen(trailer.x, trailer.y))) {
+      log.screen++;
+      if (slot.rig) log.screenRigs++;
+    }
     if (dist < roadM) { log.road++; if (slot.rig) log.roadRigs++; }
     if (dist < view) {
       log.seen++;
@@ -86,7 +92,8 @@ try {
     const hw = await import('/src/highway.ts'), contact = await import('/src/contact.ts');
     window.__roadFrame = hw.roadFrame;
     window.__contact = contact;
-    window.__log = { hint: null, seen: 0, seenRigs: 0, road: 0, roadRigs: 0, rigIds: new Set(), still: new Map(), maxStill: 0, samples: 0, overlaps: 0, rigMs: 0 };
+    window.__onScreen = (await import('/src/game/session.ts')).onScreen;
+    window.__log = { hint: null, seen: 0, seenRigs: 0, screen: 0, screenRigs: 0, road: 0, roadRigs: 0, rigIds: new Set(), still: new Map(), maxStill: 0, samples: 0, overlaps: 0, rigMs: 0 };
   });
   // (the first 10 s the grid settles: not counted)
   await page.evaluate(() => window.__rt.step(100));
@@ -107,14 +114,14 @@ try {
   }
   const out = await page.evaluate((before) => {
     const log = window.__log, stats = window.__game.traffic.stats();
-    return { seen: log.seen, seenRigs: log.seenRigs, road: log.road, roadRigs: log.roadRigs, samples: log.samples,
+    return { screen: log.screen, screenRigs: log.screenRigs, seen: log.seen, seenRigs: log.seenRigs, road: log.road, roadRigs: log.roadRigs, samples: log.samples,
       distinctRigs: log.rigIds.size, overlaps: log.overlaps, maxStill: log.maxStill,
       made: stats.rigsMade - before.rigsMade, refused: stats.rigsRefused - before.rigsRefused,
       joins: stats.placed + stats.recycled - before.placed - before.recycled, wall: window.__real() - before.t };
   }, before);
   const pct = (part, whole) => (whole ? +(100 * part / whole).toFixed(2) : 0);
   console.log(JSON.stringify({ road: ROAD, traffic: TRAFFIC, q: process.env.Q || '', seconds: SECONDS,
-    seenShare: pct(out.seenRigs, out.seen), roadShare: pct(out.roadRigs, out.road),
+    onScreenShare: pct(out.screenRigs, out.screen), meanOnScreen: +(out.screen / out.samples).toFixed(1), seenShare: pct(out.seenRigs, out.seen), roadShare: pct(out.roadRigs, out.road),
     meanSeen: +(out.seen / out.samples).toFixed(1), meanRoad: +(out.road / out.samples).toFixed(1),
     rigsMade: out.made, rigsRefused: out.refused, joins: out.joins, madeShareOfJoins: pct(out.made, out.joins),
     distinctRigsSeen: out.distinctRigs, rigOverlapSamples: out.overlaps, longestStillS: out.maxStill, wallMsPerSimSecond: +(out.wall / SECONDS).toFixed(1) }));

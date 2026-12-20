@@ -5,7 +5,7 @@ import { stepBridgeCars } from "./trafficBridge.ts";
 import { rolling } from "../roll.ts";
 import { tooInjured } from "../damage.ts";
 import type { Tractor } from "../physics/trailer.ts";
-import { stepRigs, trailerHurt } from "./trafficRig.ts";
+import { stepRigs, steerRigAsk, trailerHurt } from "./trafficRig.ts";
 import type { AiCar, TrafficCar, TrafficEnt, TrafficVehicle } from "./types.ts";
 import {
   HARD_BEHIND, PHYS_NEAR, RECYCLE_AHEAD, RECYCLE_BEHIND, geo,
@@ -431,6 +431,7 @@ export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   if (parkBrokenCars(ctx)) rebuildCars(ctx);
   const playerS = level._hw.q.s;
   const vis = args.visible || ((x, y, dist) => dist - playerS > -90 && dist - playerS < 270);
+  steerRigAsk(ctx, dt, vis);
   const ents = collectEnts(ctx, args);
   noteStuckCars(ctx, ents, dt);
   if (recycle(ctx, ents, playerS, vis, args.held, speedOf(ents, args.player))) {
