@@ -48,6 +48,7 @@ try {
         const state = window.__fj, game = window.__game, line = state.line, pts = line.pts, count = line.n, gates = state.gates;
         state.frames += chunk; const time = state.frames / 60;
         const seen = [];
+        const speed0 = (car) => Math.hypot(car.vx, car.vy);
         const stuckNote = (car, speed) => { let best = null, bestD = 1e9; for (const solid of game.level.solids || []) { const d = Math.hypot(solid.x - car.x, solid.y - car.y) - (solid.r || 0); if (d < bestD) { bestD = d; best = solid; } } return { x: Math.round(car.x), y: Math.round(car.y), surf: (window.__ground(car.x, car.y).surface || {}).id, solid: best && best.kind, solidD: Math.round(bestD), v: Math.round(speed) }; };
         for (const entry of game.ai) {
           const car = entry.car;
@@ -63,7 +64,7 @@ try {
           let step = p.dist - rec.lastDist;
           if (step < -state.total / 2) step += state.total; else if (step > state.total / 2) step -= state.total;
           const racing = rec.cum < state.finish - 60 && rec.cum > 150;
-          if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) rec.backs++;
+          if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) { rec.backs++; (state.backAt ||= []).push({ ...stuckNote(car, speed0(car)), cum: Math.round(rec.cum), next: rec.next, from: [Math.round(rec.px), Math.round(rec.py)] }); }
           const px = rec.px ?? car.x, py = rec.py ?? car.y;
           rec.px = car.x; rec.py = car.y;
           if (rec.idx < 0) rec.cum = p.dist; else rec.cum += step; rec.lastDist = p.dist; rec.idx = best;
@@ -76,7 +77,7 @@ try {
             // circling: more than a full turn of heading between two gates
             let dh = car.heading - rec.lastH; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); rec.turn += dh; rec.lastH = car.heading;
             if (!racing) rec.turn = 0;
-            if (Math.abs(rec.turn) > Math.PI * 2) { rec.circles++; rec.turn = 0; }
+            if (Math.abs(rec.turn) > Math.PI * 2) { rec.circles++; rec.turn = 0; (state.circleAt ||= []).push({ ...stuckNote(car, speed), cum: Math.round(rec.cum), next: rec.next, lat: Math.round(lat + p.off) }); }
             // gates: the segment from the last sample to now across the next three owed gates
             for (let g = rec.next; g < Math.min(gates.length, rec.next + 3); g++) {
               const gate = gates[g], gnx = -Math.sin(gate.heading), gny = Math.cos(gate.heading);
@@ -132,7 +133,7 @@ try {
         offRouteCarS: +recs.reduce((s, rec) => s + rec.off, 0).toFixed(1), putBacks: recs.reduce((s, rec) => s + rec.backs, 0), touches: state.touches,
         stuck: recs.reduce((s, rec) => s + rec.stuck, 0), circles: recs.reduce((s, rec) => s + rec.circles, 0), notDone: recs.filter((rec) => rec.cum < need).length, frames: state.frames };
       const tally = {}; for (const note of state.stuckAt || []) { const key = note.surf + "/" + (note.solidD < 6 ? note.solid : "-"); tally[key] = (tally[key] || 0) + 1; }
-      out.stuckTally = tally; out.stuckFirst = (state.stuckAt || []).slice(0, 14);
+      out.stuckTally = tally; out.backFirst = (state.backAt || []).slice(0, 12); out.circleFirst = (state.circleAt || []).slice(0, 12); out.stuckFirst = (state.stuckAt || []).slice(0, 14);
       out.trails = state.trail ? recs.map((rec) => rec.trail) : null;
       out.gateXY = state.trail ? gates.map((gate) => [gate.x, gate.y, gate.heading, gate.half]) : null;
       return out;
