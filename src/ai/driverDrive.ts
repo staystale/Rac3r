@@ -2,6 +2,7 @@
 // racecraft, then steering and pedals. Takes the driver context.
 import { carsOnPitLane, pitStep } from "./driverPits.ts";
 import { profileOf, planBrakeOf } from "./line.ts";
+import { pushMomentStep } from "./pushMoment.ts";
 import { driveOut } from "./driveOut.ts";
 import { jokerStep } from "./driverJoker.ts";
 import { carsStep, obstacleAvoid } from "./driverTraffic.ts";
@@ -315,7 +316,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- MISTAKES (requirement: genuine subtle driving errors that lead to crashes and / or slower
   // lap times), drawn per corner ~45 m out
   const mistakes = mistakeStep(drv, path, nearIdx);
-  let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill);
+  let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill)
   const thrForce = mistakes.thrForce;
 
   // ---- the line and the start lane
@@ -325,7 +326,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- hot tyres: a skilled driver may ease off / find water or grass (ai/driverCool.ts)
   const cool = coolStep(drv, car, path, idx(nearIdx + Math.round(COOL_LOOK / path.sp)),
     path === main ? drv.line.hw - 1 : 1);
-  vMul *= cool.vMul;
+  vMul *= cool.vMul * pushMomentStep(drv, car, path, nearIdx, ctx);
   latT += cool.lat + pitWant.lat;
 
   const traffic = trafficStep(drv, car, ctx, path, nearIdx, idx, speed, dt, lineOff, startK,

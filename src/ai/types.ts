@@ -351,6 +351,8 @@ export interface CircuitState extends DriveOutState {
   jForget: boolean;
   mist: Mistake | null;
   mistCorner: number;
+  // the push moment of the corner ahead: corner, speed gain, in it (ai/pushMoment.ts)
+  pushCorner?: number; pushGain?: number; pushInside?: boolean;
   dodge: number;
   follow: boolean;
   cap: number;
