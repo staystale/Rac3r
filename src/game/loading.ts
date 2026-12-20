@@ -256,7 +256,7 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   // ?loadall: the bar's pace, over the work's estimate or the tip's reading time, if longer
   const floorMs = Math.max(MIN_SCREEN_MS, lastTipReadMs());
   const pace = FIX.loadall ? createBarPace(state.shownAt, total, floorMs, FILL_LAST_MS,
-    (target, overMs, curve) => screen!.progress(target, overMs, curve)) : null;
+    (target, overMs, curve, from) => screen!.progress(target, overMs, curve, from)) : null;
   let index = 0, done = 0, stageStart = 0;
   const current = () => generation === state.generation;
   const step = () => {

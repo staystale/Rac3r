@@ -25,9 +25,6 @@ const RETARGET_SHARE = 0.2;
 // the end: how much faster than the speed the bar may fill what is left, and the most ms that
 // takes
 const FILL_SPEEDUP = 3, FILL_MAX_MS = 600;
-// a transition to the same place as the running one is no new transition (the browser keeps the
-// old one, its duration and all): each line ends this much (of the bar) off the last
-const LINE_STEP = 0.00005;
 
 /** The bar's pace. */
 export interface BarPace {
@@ -62,16 +59,16 @@ function linePosition(line: Line, nowMs: number): number {
  * @param workMs the work's estimate in ms
  * @param floorMs the least ms the whole load is to take (the screen's hold)
  * @param minFillMs the least ms the last fill takes
- * @param apply starts a transition to a place over ms with a timing curve (the screen's
- *   progress)
+ * @param apply starts a transition from a place to a place over ms with a timing curve (the
+ *   screen's progress)
  * @returns the pace
  */
 export function createBarPace(startAtMs: number, workMs: number, floorMs: number,
-  minFillMs: number, apply: (target: number, overMs: number, curve: string) => void): BarPace {
+  minFillMs: number,
+  apply: (target: number, overMs: number, curve: string, from: number) => void): BarPace {
   const totalMs = Math.max(workMs, floorMs);
   const steady = 1 / totalMs;
   let line: Line | null = null;
-  let lines = 0;
   const position = (nowMs: number) => (line ? linePosition(line, nowMs) : 0);
   const speedNow = (nowMs: number) => (!line ? 0 : nowMs <= line.kneeAt ? line.speed : line.crawl);
   // the speed that has the bar at the cap when the load is expected to end
@@ -84,7 +81,7 @@ export function createBarPace(startAtMs: number, workMs: number, floorMs: number
       (BAR_CAP - here) / Math.max(200, endsAt - elapsed)));
   };
   const start = (nowMs: number, from: number, speed: number, stageEndAt: number) => {
-    const endPos = BAR_CAP - (lines++ % 100) * LINE_STEP;
+    const endPos = BAR_CAP;
     const crawl = CRAWL_SPEED * steady;
     const kneeAt = Math.max(nowMs, stageEndAt);
     const reach = from + speed * (kneeAt - nowMs);
@@ -97,8 +94,9 @@ export function createBarPace(startAtMs: number, workMs: number, floorMs: number
     const kneeShare = across > 0 ? (kneePos - from) / across : 1;
     const timeShare = steadyMs / Math.max(1, steadyMs + crawlMs);
     // (the two slopes as one timing curve: the share of the way done at the share of the time)
-    apply(endPos, steadyMs + crawlMs, kneeShare >= 1 || timeShare <= 0 ? 'linear'
-      : `linear(0, ${kneeShare.toFixed(4)} ${(timeShare * 100).toFixed(2)}%, 1)`);
+    const curve = kneeShare >= 1 || timeShare <= 0 ? 'linear'
+      : `linear(0, ${kneeShare.toFixed(4)} ${(timeShare * 100).toFixed(2)}%, 1)`;
+    apply(endPos, steadyMs + crawlMs, curve, from);
   };
   return {
     position,
@@ -118,7 +116,7 @@ export function createBarPace(startAtMs: number, workMs: number, floorMs: number
       const atSteady = (1 - here) * totalMs;
       const fillMs = Math.max(minFillMs, Math.min(holdLeftMs, atSteady),
         Math.min(FILL_MAX_MS, atSteady / FILL_SPEEDUP));
-      apply(1, fillMs, 'linear');
+      apply(1, fillMs, 'linear', here);
       return fillMs;
     },
   };
