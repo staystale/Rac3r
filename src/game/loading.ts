@@ -55,8 +55,8 @@ const stageMs = new Map<string, number>();
 // ?loadall: ms a stage is thought to take the first time (the bar's shares and ease before it has
 // been timed): MEASURED, see ENGINE.md LOADING ALL
 const STAGE_MS_GUESS: Record<string, number> = {
-  leave: 50, build: 600, settle: 100, launch: 150, restart: 300, field: 700, preroll: 400,
-  picture: 300, laid: 150, warm: 150, ground: 400, upload: 100, sounds: 100, firstframe: 150,
+  leave: 50, build: 1100, settle: 50, launch: 70, restart: 300, field: 1250, preroll: 400,
+  picture: 800, laid: 40, warm: 150, ground: 520, upload: 70, sounds: 150, firstframe: 300,
 };
 // ?loadall: ms each stage took the last times a track was loaded (kept in the browser, so the first
 // load of a session knows too); "track|stage" -> ms

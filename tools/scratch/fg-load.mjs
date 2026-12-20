@@ -136,6 +136,12 @@ try {
     'replayNear', 'drawTiledMarks', 'fadeTiles', 'stepTrackWear'];
   const sumOf = (map) => Object.fromEntries(marksNames.map((name) => [name, Math.round(
     [...map].filter(([key]) => key.startsWith(name + ' ')).reduce((sum, [, ms]) => sum + ms, 0))]));
+  const loadNames = ['spawnAI', 'startField', 'buildLine', 'smoothLine', 'racingLine', 'bandLine',
+    'layStageTracks', 'laySpawnTracks', 'enterLevel', 'settleLevel', 'launchSession', 'selectCar',
+    'prerollSlice', 'readyFlyIn', 'paintOverview', 'warmReachField', 'renderFrame', 'startMission'];
+  const loadMs = Object.fromEntries(loadNames.map((name) => [name, Math.round(
+    [...inclusiveOf(0, fadeAt ?? 0)].filter(([key]) => key.startsWith(name + ' '))
+      .reduce((sum, [, ms]) => sum + ms, 0))]));
   const marksMs = { load: sumOf(inclusiveOf(0, fadeAt ?? 0)), fly: sumOf(inclusiveOf(fadeAt ?? 0, free)),
     early: sumOf(early), later: sumOf(later) };
   const generic = /loop|renderFrame|drawFrame|frame render|guardStages|^\((root|program|idle)|runSimSteps|stepWorld|tick /;
@@ -197,7 +203,7 @@ try {
     stages: result.marks.map(([name, time]) => `${name}@${Math.round(rel(time))}`),
     targets: result.targets.map(([time, target]) => `${Math.round(rel(time))}:${target.replace('scaleX', 'x')}`)
       .slice(0, 16),
-    top, nativeTop, excess, marksMs,
+    top, nativeTop, excess, marksMs, loadMs,
     errors,
   };
   console.log(JSON.stringify(summary));
