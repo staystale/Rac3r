@@ -7,7 +7,7 @@ not repeated here), then `TODO.md`, then this page. The 11-07 version of this pa
 ## Where we are (12-19, owner awake)
 
 - READ HEY-CLAUDE.md FIRST, then TODO.md section 0 (the order of work) and NOTES Decisions (the 12-16/12-17 lines).
-- SERVED: foreman/round300 head (the served clone, detached). DEFAULT HASHES: worldhash 2f814c13..., simhash a09ac159da7d50e0e9fdb067d1efc2f0a34870994e22063d7fde2632c748af9b (lorries 8 % default, 12-20)... (12-19, axlegrip default; was 5543fbb6).
+- SERVED: foreman/round300 head (the served clone, detached). DEFAULT HASHES: worldhash 2f814c13..., simhash 0bac57ad687ebd25859eebcb637001526f04f281902e2024d8f1897e9d8629c9 (lorries 8 % default, 12-20)... (12-19, axlegrip default; was 5543fbb6).
 - DONE 12-16/17: thumbnails for every level + track line (passed); the Test Centre on the menu, traffic slider, minimap, busy traffic, rules of the road, frame-rate fixes (all passed); 22-switch pass; tyre range (passed); garage keeps the picked version, tyres only via the shop; ?tcfault DROPPED (any car contact is your fault); THE GLOBAL TYRE-TRACK STORE (?tracks, on test: tracks of the cars ahead kept as world lines, drawn in view, aged per pass, lazy wear replay; marks last longer: rubber x3, loose ruts x8).
 - ON TEST (owner link + switches): tcmissions2 + tcexaminer (the examiner speaks in mission 5), buildlist, racegrip, tracks.
 - STOPPED by the weekly limit: ES worker/linevary (AI line variety on open ground, ?linevary) - resume it with SendMessage or a fresh worker from its branch.
