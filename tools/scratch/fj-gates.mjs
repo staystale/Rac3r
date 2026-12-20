@@ -40,6 +40,7 @@ try {
         gates: game.level.dakar.gates, trail, trails: [] };
     }, TRAIL);
     let frames = 0, done = false;
+    const startedAt = Date.now();
     while (frames < FRAMES && !done) {
       done = await page.evaluate((chunk) => {
         window.__rt.step(chunk);
@@ -101,6 +102,7 @@ try {
         return recs.length > 0 && recs.filter((rec) => rec.cum >= need).length >= recs.length - 1 && time > 30;
       }, CHUNK);
       frames += CHUNK;
+      if (process.env.PROGRESS && frames % 1200 === 0) console.log('PROGRESS', frames, Date.now() - startedAt, await page.evaluate(() => [...window.__fj.cars.values()].map((rec) => Math.round(rec.cum)).join(',')));
     }
     const result = await page.evaluate(() => {
       const state = window.__fj, recs = [...state.cars.values()], gates = state.gates, need = Math.min(state.finish - 20, 5000);
