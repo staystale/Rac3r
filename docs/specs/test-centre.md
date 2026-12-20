@@ -821,12 +821,14 @@ T-head and Oak Close's cul-de-sac already were T-bars (20 m and 14 m) and stay a
 LEARNER TRAFFIC CANNOT REVERSE OUT OF A HAMMERHEAD: `ai/roadGraph.ts cutSpurs` drops dead-end spurs from the learners' graph and there is
 no turning manoeuvre in the roaming code (only the 2.5 s back-off of two cars face to face, `roamBusy.ts`). Nothing was built to fake it.
 MEASURED (tools/scratch/_tc4roam.mjs, 2 seeds x 600 s of site time, node passes = a car's visits to a node of that road; before -> after):
-forecourt north road 26 -> 0; service road (the mission-5 start road) 221 -> 7; skid pan road 22 -> 0; Park Street's side street 20 -> 0;
-west road 18 -> 0 (+ its bar 0); Oak Close's cul-de-sac 11 + 3 -> 0 + 0; the stub 35 -> 36 and its T-bar 15 -> 15 (a rump of them stays in
-the graph, learners go in and come out: 10 visits in 1200 s, the longest 15 s inside, no car stood still there longer than 2 s: no stuck
-learner); the west feeder 63 -> 113, Oak Close 147 -> 99, Elm Road 200 -> 208, the ring 1995 -> 1902, the centre arms and Park Street
-the same within the run-to-run spread. The keep-left judge reads the same graph, so with ?tclayout4 `roadside.ts` reads a graph WITH the
-spurs (`roadGraphOf(level, true)`), so the service road and the hammerheads are still judged. Worst a car stood still on any road: 12-15 s
+forecourt north road 26 -> 0; service road (the mission-5 start road) 158 -> 7; skid pan road 22 -> 0; Park Street's side street 20 -> 0;
+west road 12 -> 0 (+ its new bar 0); Oak Close's cul-de-sac 9 + 2 -> 0 + 0; the stub 40 -> 36 and its T-bar 17 -> 15 (a rump of them stays in
+the graph: learners go in and come out, 10 visits in 1200 s, the longest 15 s inside, no car stood still there longer than 2 s: no stuck
+learner); the west feeder 70 -> 113, Oak Close 102 -> 99, Elm Road 120 -> 208, the ring 1843 -> 1905, the centre arms the same within the
+run-to-run spread (the runs are not seeded alike: two pairs of runs differed by up to 30 % on a road), but Park Street itself fell 300 -> 172
+in both pairs (301 -> 172 in the first): fewer places for a learner to go from there. The keep-left judge reads the same graph, so with
+?tclayout4 `roadside.ts` reads a graph WITH the spurs (`roadGraphOf(level, true)`), so the service road and the hammerheads are still judged.
+Worst a car stood still on any road: 12-15 s
 before, 18 s after (Park Street).
 
 **4. UK markings (?tclayout4).** The Y arrow was `tcukpaint.ts laneArrow(.., [-1, 1])` drawn by `approachPaint` 13 m before every side-road
