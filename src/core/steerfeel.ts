@@ -19,8 +19,9 @@ const CURVE_POW_MAX = 2.6;
 const THROW_GROW = 1.0, THROW_V = 33;   // x2 the reach at 120 km/h with THROW at 1
 const SIZE_GROW = 1.0;   // (?sticksize=1) x2 the stick at SIZE 1
 
-/** The settings, 0..1 each. */
-export const STEER_FEEL = { curve: 0, throw: 0, size: 0 };
+/** The settings, 0..1 each. The preset is the owner's own phone setting (12-20: "make this
+ * standard ... they can be adjusted still but this is the preset"); a saved one overrides it. */
+export const STEER_FEEL = { curve: 0.7, throw: 0.3, size: 0.6 };
 
 /** Read the saved settings (private windows: the defaults). */
 function load(): void {
