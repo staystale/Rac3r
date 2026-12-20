@@ -553,7 +553,8 @@ function brakeKOf(path: Path): Float64Array {
  * @param traits the driver's traits
  * @returns the kBrake for profileOf
  */
-export function planBrakeOf(path: Path, traits: { kBrake?: number; brakeGain?: number }) {
+export function planBrakeOf(path: Path,
+  traits: { kBrake?: number; brakeGain?: number; brakeShare?: number }) {
   // (?wideline, tools' dial WLIGHT: the braking grip planned as this share of the car's real
   // braking on the ground, a skilled driver nearer it)
   const light = FIX.wideline && path.closed ? debugValue("WLIGHT") as number : 0;
