@@ -15,6 +15,8 @@
 // random draw) through gateLean, so the marks match where the cars drive.
 import { FIX } from '../core/fixes.ts';
 import { dealt } from './cornerLine.ts';
+import { K_CORNER, carGrip } from './line.ts';
+import { GRAVITY } from '../cars.ts';
 import { groundAt } from '../world/wear.ts';
 import { slopeAt } from '../world/terrain.ts';
 import type { Level } from '../world/types.ts';
@@ -40,6 +42,10 @@ const JUMP_M = 20;
 // m a laid track's kink at a gate is smoothed over (the turn the car makes through it: about 1.5 s
 // at 20 m/s)
 const KINK_SMOOTH_M = 30;
+// the turn a driver of skill 1 / skill 0 is ready for at the next gate, rad: it does not know the
+// gate beyond, so it crosses at a speed from which a turn this big still fits in the gate's room
+// (the radius that turns this much inside the room is room / (1 - cos turn))
+const TURN_SKILLED_RAD = 0.5, TURN_WEAK_RAD = 1;
 // the salt that tells the gate picks from the corner habits, and the one for whether it notices
 // the ground
 const PICK_SALT = 1000, NOTICE_SALT = 3000;
@@ -164,7 +170,8 @@ export interface GateAim { next: number; last: { x: number; y: number };
   start: { x: number; y: number }; end: { x: number; y: number } }
 
 /** The driver's own line the steps read: m off the line here and at a line point. */
-export interface GateShape { here: number; nudgeAt: (pos: number) => number }
+export interface GateShape { here: number; nudgeAt: (pos: number) => number;
+  gate?: { dist: number; speed: number } }
 
 /**
  * The first gate (or the finish) still ahead of a line point.
@@ -176,6 +183,22 @@ function firstAhead(targets: Target[], dist: number): number {
   let gate = 0;
   while (gate < targets.length && targets[gate].dist <= dist) gate++;
   return gate;
+}
+
+/**
+ * The speed a driver crosses a gate at: the most from which the turn it is ready for fits in the
+ * gate's room, at the grip it has there.
+ * @param car the car
+ * @param traits the driver's traits (skill)
+ * @param room m, the gate's room either side of the line
+ * @param grip the ground's grip at the line
+ * @returns m/s
+ */
+function gateSpeed(car: AiCar, traits: Traits, room: number, grip: number): number {
+  const skill = Math.max(0, Math.min(1, traits.skill));
+  const turn = TURN_SKILLED_RAD + (TURN_WEAK_RAD - TURN_SKILLED_RAD) * (1 - skill);
+  const radius = Math.max(1, room) / (1 - Math.cos(turn));
+  return Math.sqrt(K_CORNER * grip * carGrip(car.spec).gripG * GRAVITY * radius);
 }
 
 /**
@@ -220,7 +243,9 @@ export function gateBlindShape(drv: { level: Level; main: RacingLine; traits: Tr
     Math.min(last, count - 1))], 0);
   const here = chordLat(lookIdx);
   return { here: here + (base ? base.here : 0),
-    nudgeAt: (pos) => chordLat(pos) + (base ? base.nudgeAt(pos) : 0) };
+    nudgeAt: (pos) => chordLat(pos) + (base ? base.nudgeAt(pos) : 0),
+    gate: { dist: Math.max(0, pts[last].dist - pts[nearIdx].dist),
+      speed: gateSpeed(car, traits, target.room, pts[nearIdx].mu) } };
 }
 
 /**
@@ -280,4 +305,18 @@ export function openHalfWidth(level: Level, halfWidth: number): number {
  */
 export function isGateBlind(level: Level, onMain: boolean): boolean {
   return FIX.gateblind && onMain && !!level.dakar;
+}
+
+/**
+ * The target speed held down to what the gate ahead can be crossed at, braked to as for a bend.
+ * @param shape the driver's own line (its gate, when gate-blind)
+ * @param targetSpeed the speed asked for so far, m/s
+ * @param brakeDecel the braking the driver plans on, m/s2
+ * @returns m/s
+ */
+export function gateSpeedCap(shape: GateShape | null | undefined, targetSpeed: number,
+  brakeDecel: number): number {
+  const gate = shape && shape.gate;
+  if (!gate) return targetSpeed;
+  return Math.min(targetSpeed, Math.sqrt(gate.speed * gate.speed + 2 * brakeDecel * gate.dist));
 }

@@ -37,7 +37,7 @@ import type {
 } from "./types.ts";
 const LINE_MARGIN = 1.6;     // m kept from the road edge (car half width ~0.9 + room)
 // fraction of the measured cornering grip a PRO uses (calibrated: tools/aidrivecheck.mjs, 0.88)
-const K_CORNER = 0.88;
+export const K_CORNER = 0.88;
 // fraction of grip planned for braking (0.80 arrived 4 m/s hot into Sweaty Lamb's S on gravel,
 // MEASURED; the AI tune's 0.85 and 0.78, 11-21/22, raised the big crashes in packs on the tight and
 // loose tracks - tools/scratch/_aibase.mjs, 4 seeds: Moanaco, Croughed RX)
