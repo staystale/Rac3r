@@ -225,17 +225,19 @@ for (const spec of CASES) {
   const endWrite = [...log.writes].reverse().find((write) => /scaleX\(1\)/.test(write[1]) && !/none/.test(write[2]));
   const endAt = endWrite ? toRel(endWrite[0]) : null;
   const hideAt = log.hideAt == null ? null : toRel(log.hideAt);
-  const stats = analyse(series.filter(([at]) => at >= -50), endAt);
+  const shown = series.filter(([at]) => at >= -50 && at <= (hideAt ?? 1e9) + 250);
+  const stats = analyse(shown, endAt);
   const tag = `${TAG}-${level}-${mode}-${which}`;
   const summary = { case: spec, cpu: RATE, query: QUERY, endOfWorkMs: endAt == null ? null : Math.round(endAt),
     screenUpMs: hideAt == null ? null : Math.round(hideAt), frames: frames.length,
     endJump: null, ...stats,
+    fullToHideMs: stats.fullAtMs == null || hideAt == null ? null : Math.round(hideAt - stats.fullAtMs),
     writes: log.writes.length };
   summary.endJump = endAt == null ? null : +(1 - (series.filter(([at]) => at <= endAt + 5).at(-1)?.[1] ?? 0)).toFixed(3);
   console.log('RESULT ' + JSON.stringify(summary));
   writeFileSync(`${OUT}/${tag}.json`, JSON.stringify({ summary, series, writes: log.writes.map((w) => [toRel(w[0]), w[1], w[2]]),
     longTasks: log.longTasks.map(([at, dur]) => [toRel(at), dur]), stages: log.marks.map(([n, t]) => [toRel(t), n]) }));
-  await plot(series.filter(([at]) => at >= -50), { endAt: endAt ?? hideAt ?? 1000, hideAt,
+  await plot(shown, { endAt: endAt ?? hideAt ?? 1000, hideAt,
     longTasks: log.longTasks.map(([at, dur]) => [toRel(at), dur]).filter(([at]) => at > -50 && at < (hideAt ?? 1e9)),
     stages: log.marks.map(([n, t]) => [toRel(t), n]).map(([at, n]) => [at, n]) },
   `${OUT}/${tag}.png`, `${tag}: bar share (blue) against ms since the call; grey = long tasks; green = stage starts; ${stats.longestStallMs} ms longest stall, jump ${stats.biggestJump}`);
