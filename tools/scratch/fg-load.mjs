@@ -30,7 +30,11 @@ try {
   await cdp.send('Profiler.enable');
   await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
   await cdp.send('Profiler.start');
-  const ref = await page.evaluate(() => performance.now());
+  await cdp.send('Performance.enable');
+  // the profiler's clock and the page's: read together (the profile is placed on the page's clock)
+  const [metrics, ref] = await Promise.all([cdp.send('Performance.getMetrics'),
+    page.evaluate(() => performance.now())]);
+  const clockMs = metrics.metrics.find((item) => item.name === 'Timestamp').value * 1000;
   const run = page.evaluate(([level, opts, after]) => new Promise((done) => {
     const game = window.__game, frames = [], longTasks = [], targets = [];
     const observer = new PerformanceObserver((list) => {
@@ -85,7 +89,7 @@ try {
   const times = [];
   let clock = profile.startTime / 1000;
   for (const delta of profile.timeDeltas) { clock += delta / 1000; times.push(clock); }
-  const offset = ref - profile.startTime / 1000;
+  const offset = ref - clockMs;
   const byNode = new Map(profile.nodes.map((node) => [node.id, node]));
   const nameOf = (id) => {
     const frame = byNode.get(id).callFrame;
@@ -121,6 +125,7 @@ try {
   });
   const top = [...inclusive].filter(([key]) => !/^\((root|program|idle)/.test(key)).sort((a, b) => b[1] - a[1])
     .slice(0, +(env.TOP || 40)).map(([key, ms]) => Math.round(ms) + 'ms ' + key);
+  if (env.RANGES) { const ranges = {}; profile.samples.forEach((id, i) => { const key = nameOf(id).split(' ')[0]; const time = times[i] + offset - result.began; const r = ranges[key] ||= [1e9, -1e9, 0]; r[0] = Math.min(r[0], time); r[1] = Math.max(r[1], time); r[2]++; }); console.log('RANGES', JSON.stringify(Object.entries(ranges).filter(([k]) => /^(step|readyFlyIn|paintTile|laidSlice|loop|stepWorld|grabSound)$/.test(k)).map(([k, r]) => [k, Math.round(r[0]), Math.round(r[1]), r[2]]))); }
   const tasks = result.longTasks.filter(([start]) => rel(start) >= (fadeAt ?? 0) - 50
     && rel(start) <= free + AFTER * 1000).map(([start, dur]) => ({ at: Math.round(rel(start)),
     ms: Math.round(dur), top: selfIn(start, start + dur) }));
