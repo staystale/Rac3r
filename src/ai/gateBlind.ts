@@ -33,6 +33,9 @@ const LOOK_BASE_M = 6, LOOK_S = 0.5;
 // the chord is read no steeper than this against the line's normal (a chord along the normal
 // would never cross it)
 const MIN_CROSS = 0.25;
+// m a car moves between two thinks only when it has been put back: it learns where it is and picks
+// again
+const JUMP_M = 20;
 // m a laid track's kink at a gate is smoothed over (the turn the car makes through it: about 1.5 s
 // at 20 m/s)
 const KINK_SMOOTH_M = 30;
@@ -150,8 +153,8 @@ function chordAt(start: { x: number; y: number }, end: { x: number; y: number },
 }
 
 /** What a driver holds between two gates: the gate it heads for, and its line to it. */
-export interface GateAim { next: number; start: { x: number; y: number };
-  end: { x: number; y: number } }
+export interface GateAim { next: number; last: { x: number; y: number };
+  start: { x: number; y: number }; end: { x: number; y: number } }
 
 /** The driver's own line the steps read: m off the line here and at a line point. */
 export interface GateShape { here: number; nudgeAt: (pos: number) => number }
@@ -193,12 +196,15 @@ export function gateBlindShape(drv: { level: Level; main: RacingLine; traits: Tr
     return base;
   }
   let aim = state.gate;
-  if (!aim || aim.next !== next) {
+  const jumped = !!aim && Math.hypot(car.x - aim.last.x, car.y - aim.last.y) > JUMP_M;
+  if (!aim || aim.next !== next || jumped) {
     // (it has just passed a gate, or is placed back: it learns this one and picks its point)
     const target = targets[next], lat = pickOf(traits, target, next, car);
-    aim = state.gate = { next, start: { x: car.x, y: car.y },
+    aim = state.gate = { next, last: { x: car.x, y: car.y }, start: { x: car.x, y: car.y },
       end: { x: target.x + target.nx * lat, y: target.y + target.ny * lat } };
   }
+  aim.last.x = car.x;
+  aim.last.y = car.y;
   const target = targets[next], count = line.n, last = target.idx;
   const lookIdx = Math.max(nearIdx, Math.min(last, nearIdx + Math.round((LOOK_BASE_M
     + LOOK_S * speed) / line.sp)));

@@ -108,7 +108,7 @@ try {
       if (process.env.PROGRESS && frames % 1200 === 0) console.log('PROGRESS', frames, Date.now() - startedAt, await page.evaluate(() => [...window.__fj.cars.values()].map((rec) => Math.round(rec.cum)).join(',')));
     }
     const result = await page.evaluate(() => {
-      const state = window.__fj, recs = [...state.cars.values()], gates = state.gates, need = Math.min(state.finish - 20, 5000);
+      const game0 = window.__game, state = window.__fj, recs = [...state.cars.values()], gates = state.gates, need = Math.min(state.finish - 20, 5000);
       const q = (arr, f) => { const s = [...arr].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(f * s.length))].toFixed(2) : null; };
       const meanOf = (arr) => arr.length ? +(arr.reduce((s, v) => s + v, 0) / arr.length).toFixed(2) : null;
       const spread = (lats) => { const mean = lats.reduce((s, v) => s + v, 0) / lats.length; let sum = 0, pairs = 0; for (let a = 0; a < lats.length; a++) for (let b = a + 1; b < lats.length; b++) { sum += Math.abs(lats[a] - lats[b]); pairs++; } return { std: Math.sqrt(lats.reduce((s, v) => s + (v - mean) ** 2, 0) / lats.length), gap: sum / pairs }; };
@@ -134,15 +134,16 @@ try {
         stuck: recs.reduce((s, rec) => s + rec.stuck, 0), circles: recs.reduce((s, rec) => s + rec.circles, 0), notDone: recs.filter((rec) => rec.cum < need).length, frames: state.frames };
       const tally = {}; for (const note of state.stuckAt || []) { const key = note.surf + "/" + (note.solidD < 6 ? note.solid : "-"); tally[key] = (tally[key] || 0) + 1; }
       out.stuckTally = tally; out.backFirst = (state.backAt || []).slice(0, 12); out.circleFirst = (state.circleAt || []).slice(0, 12); out.stuckFirst = (state.stuckAt || []).slice(0, 14);
+      if (state.trail) { const xs = [], ys = []; for (const rec of recs) for (let i = 0; i < rec.trail.length; i += 2) { xs.push(rec.trail[i]); ys.push(rec.trail[i + 1]); } const x0 = Math.min(...xs) - 60, y0 = Math.min(...ys) - 60, x1 = Math.max(...xs) + 60, y1 = Math.max(...ys) + 60, step = Math.max(8, Math.ceil(Math.max(x1 - x0, y1 - y0) / 220)); const code = { sand: "s", mud: "m", dirt: "d", gravel: "g", salt: "w", grass: "r", bush: "b" }; const rows = []; for (let y = y0; y < y1; y += step) { let row = ""; for (let x = x0; x < x1; x += step) row += code[(window.__ground(x, y).surface || {}).id] || "."; rows.push(row); } out.ground = { x0, y0, step, rows }; out.solids = (game0.level.solids || []).filter((solid) => solid.x > x0 && solid.x < x1 && solid.y > y0 && solid.y < y1).map((solid) => [Math.round(solid.x), Math.round(solid.y), Math.round(solid.r || 1)]); }
       out.trails = state.trail ? recs.map((rec) => rec.trail) : null;
       out.gateXY = state.trail ? gates.map((gate) => [gate.x, gate.y, gate.heading, gate.half]) : null;
       return out;
     });
-    const trails = result.trails, gateXY = result.gateXY; delete result.trails; delete result.gateXY;
+    const trails = result.trails, gateXY = result.gateXY, ground = result.ground, solids = result.solids; delete result.trails; delete result.gateXY; delete result.ground; delete result.solids;
     Object.assign(result, { level: LEVEL, diff: DIFF, query: QUERY, seed, errors: errors.slice(0, 3) });
     if (errors.length) code = 1;
     console.log('FJRESULT ' + JSON.stringify(result));
-    if (trails) console.log('FJTRAIL ' + JSON.stringify({ level: LEVEL, diff: DIFF, query: QUERY, seed, trails, gateXY }));
+    if (trails) console.log('FJTRAIL ' + JSON.stringify({ level: LEVEL, diff: DIFF, query: QUERY, seed, trails, gateXY, ground, solids }));
     await page.context().close();
   }
 } finally { await browser.close(); server.stop(); }

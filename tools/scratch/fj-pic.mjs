@@ -18,6 +18,17 @@ const scale = Math.min((W - 20) / (maxX - minX || 1), (H - 20) / (maxY - minY ||
 const mapPt = (point) => { const [x, y] = rot(point); return [10 + (x - minX) * scale, 10 + (y - minY) * scale]; };
 const put = (x, y, rgb) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const at = (y * W + x) * 3; pix[at] = rgb[0]; pix[at + 1] = rgb[1]; pix[at + 2] = rgb[2]; };
 const line = (a, b, rgb) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])) + 1; for (let i = 0; i <= n; i++) put(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, rgb); };
+const tint = { s: [238, 214, 150], m: [150, 120, 90], g: [200, 196, 190], w: [250, 250, 250], r: [190, 215, 170], b: [170, 190, 140], d: [226, 220, 210] };
+if (data.ground) {
+  const { x0, y0, step, rows } = data.ground;
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const rx = (px - 10) / scale + minX, ry = (py - 10) / scale + minY;
+    const wx = rx * cos + ry * sin, wy = -rx * sin + ry * cos;
+    const row = rows[Math.floor((wy - y0) / step)], code = row && row[Math.floor((wx - x0) / step)];
+    if (tint[code]) put(px, py, tint[code]);
+  }
+  for (const [sx, sy, sr] of data.solids || []) { const [cx, cy] = mapPt([sx, sy]); for (let a = 0; a < 16; a++) put(cx + Math.cos(a / 16 * 6.283) * Math.max(1, sr * scale), cy + Math.sin(a / 16 * 6.283) * Math.max(1, sr * scale), [90, 90, 90]); }
+}
 for (const [x, y, heading, half] of data.gateXY) {
   const nx = -Math.sin(heading) * half, ny = Math.cos(heading) * half;
   const a = mapPt([x - nx, y - ny]), b = mapPt([x + nx, y + ny]);
