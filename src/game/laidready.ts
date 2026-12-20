@@ -18,12 +18,15 @@ const READY_RADIUS_M = 400;
 const SLICE_MS = 12;
 
 const state = { row: 0, rows: 0, replaying: false };
+/** What the work took (the tools read it): ms and slices over the load, tiles made. */
+export const laidReadyStats = { ms: 0, slices: 0, tiles: 0 };
 
 /** Starts the work again (a new load). */
 export function resetLaidReady(): void {
   state.row = 0;
   state.rows = 0;
   state.replaying = false;
+  laidReadyStats.ms = laidReadyStats.slices = laidReadyStats.tiles = 0;
 }
 
 /**
@@ -40,6 +43,17 @@ export const laidReadyOn = (): boolean => !!(FIX.tracks && LEVEL.stage && game.m
  * @returns true while more is left
  */
 export function laidReadySlice(): boolean {
+  const began = performance.now(), more = laidSlice();
+  laidReadyStats.ms += performance.now() - began;
+  laidReadyStats.slices++;
+  return more;
+}
+
+/**
+ * The slice itself.
+ * @returns true while more is left
+ */
+function laidSlice(): boolean {
   const tracks = game.marks.tracks;
   if (!tracks) return false;
   const car = game.car;
@@ -54,7 +68,8 @@ export function laidReadySlice(): boolean {
   const lowY = (car.y - READY_RADIUS_M + MARK_EXTENT) * MARK_PPM;
   while (state.row < state.rows && performance.now() < until) {
     const top = lowY + state.row * game.marks.tilePx;
-    game.marks.forEachTile([lowX, top, highX, top + game.marks.tilePx - 1], () => undefined);
+    game.marks.forEachTile([lowX, top, highX, top + game.marks.tilePx - 1],
+      () => laidReadyStats.tiles++);
     state.row++;
   }
   if (state.row < state.rows) return true;

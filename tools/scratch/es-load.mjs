@@ -23,6 +23,7 @@ try {
     if (process.env.NOLAID) await page.evaluate(() => { window.__NOLAID = 1; });
     const timing = await page.evaluate(async ([id, ai]) => {
       const { loadingNow, holdRace } = await import('/src/game/loading.ts');
+      const { laidReadyStats } = await import('/src/game/laidready.ts');
       const began = performance.now();
       window.__game.launch(id, 'rally-4x4', { ai, diff: 2, weather: { mode: 'dry', season: 2, seed: 4 } });
       return await new Promise((resolve) => {
@@ -30,7 +31,7 @@ try {
         const tick = () => {
           const now = performance.now() - began;
           if (screenMs == null && !loadingNow()) screenMs = now;
-          if (screenMs != null && !holdRace()) { resolve({ screenMs: Math.round(screenMs), flyEndMs: Math.round(now) }); return; }
+          if (screenMs != null && !holdRace()) { resolve({ screenMs: Math.round(screenMs), flyEndMs: Math.round(now), laid: { ms: Math.round(laidReadyStats.ms), slices: laidReadyStats.slices, tiles: laidReadyStats.tiles }, behind: window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length }); return; }
           if (now > 120000) { resolve({ screenMs, flyEndMs: null }); return; }
           setTimeout(tick, 20);
         };
@@ -38,7 +39,7 @@ try {
       });
     }, [LEVEL, AI]);
     if (OUT && run === 1) await page.screenshot({ path: `${OUT}/es-load${NAME}-${LEVEL}-${width}x${height}-flyend.png`, timeout: 120000 });
-    console.log('ESLOAD ' + JSON.stringify({ level: LEVEL, query: QUERY, size: `${width}x${height}`, run, ...timing, errors: errors.slice(0, 2) }));
+    console.log('ESLOAD ' + JSON.stringify({ name: NAME, level: LEVEL, query: QUERY, size: `${width}x${height}`, run, ...timing, errors: errors.slice(0, 2) }));
     await context.close();
   }
 } finally { await browser.close(); server.stop(); }
