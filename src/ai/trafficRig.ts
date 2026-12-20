@@ -40,25 +40,6 @@ const MIX: [string, number][] = TRAILER_MIX.flatMap((row) =>
   row[0] === 'tanker-fuel' ? OIL_TANKER_MIX as [string, number][]
     : row[0] === 'tanker-milk' ? [] : [row]);
 
-// m/s under which a vehicle is standing (a breakdown, a queue), not counted in the dial's share
-const MOVING_MS = 3;
-
-/**
- * The share of the MOVING traffic on the road now that are rigs (a rig counts once, trailer and
- * all): the dial is the share of the vehicles you see, and a stopped one is not seen going.
- * @param ctx the traffic
- * @returns 0..1
- */
-function liveRigShare(ctx: TrafficCtx): number {
-  let live = 0, rigs = 0;
-  for (const slot of ctx.list) {
-    if (slot.parked || Math.hypot(slot.car.vx, slot.car.vy) < MOVING_MS) continue;
-    live++;
-    if (slot.rig) rigs++;
-  }
-  return live ? rigs / live : 0;
-}
-
 /**
  * The share of new vehicles on this road that are rigs.
  * @param ctx the traffic
@@ -67,7 +48,15 @@ function liveRigShare(ctx: TrafficCtx): number {
 export function rigShare(ctx: TrafficCtx): number {
   const cfg = ctx.level?._cfg;
   if (!cfg) return 0;
-  if (FIX.hwlorries !== null) return liveRigShare(ctx) < FIX.hwlorries / 100 ? 1 : 0;
+  // (?hwlorries: every deal adds the dial's share to a credit, a rig is dealt each time it
+  // reaches 1 - the share of new vehicles is the dial exactly, with no rig clump blocking the next
+  // one; a rig the room refused gives its credit back, so it is tried again at the next deal)
+  if (FIX.hwlorries !== null) {
+    ctx.rigCredit = (ctx.rigCredit ?? 0) + FIX.hwlorries / 100;
+    if (ctx.rigCredit < 1) return 0;
+    ctx.rigCredit -= 1;
+    return 1;
+  }
   if (cfg.theme === 'canyon' || cfg.oncoming === 'lane' || cfg.lanes <= 1) return SHARE_LANE;
   return cfg.walls ? SHARE_WALLED : SHARE_OPEN;
 }
@@ -108,6 +97,7 @@ export function makeRig(ctx: TrafficCtx, slot: TrafficCar): boolean {
   if (!ctx.level) return false;
   if (!hasRoom(ctx, slot)) {
     ctx.rigsRefused = (ctx.rigsRefused ?? 0) + 1;
+    if (FIX.hwlorries !== null) ctx.rigCredit = (ctx.rigCredit ?? 0) + 1;
     return false;
   }
   ctx.rigsMade = (ctx.rigsMade ?? 0) + 1;

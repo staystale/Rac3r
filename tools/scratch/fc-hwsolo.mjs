@@ -40,23 +40,24 @@ try {
     
     await page.evaluate((o) => window.__game.launch('highway', 'hatch-rwd', o), opts);
     await page.waitForTimeout(500);
-    await page.evaluate(async (sign) => {
+    if (!process.env.FC_AUTO) await page.evaluate(async (sign) => {
       const game = window.__game, hw = await import('/src/highway.ts');
       let hint = null;
       game.input.update = () => {
         const car = game.car, fr = hw.roadFrame(game.level, car.x, car.y, hint);
         if (!fr) return { steer: 0, throttle: 1, brake: 0, handbrake: false, reverse: 0 };
         hint = fr.s;
-        const speed = Math.hypot(car.vx, car.vy);
+        const speed = Math.hypot(car.vx, car.vy), top = Number(window.__top || 27);
         let err = Math.atan2(fr.dy, fr.dx) - car.heading;
         err = Math.atan2(Math.sin(err), Math.cos(err));
         const geo = game.level._hw.geo, lane = geo.centres[geo.centres.length - 1];
         const steer = Math.max(-1, Math.min(1, sign * (1.2 * err - 0.06 * (fr.off - lane))));
         // (about 100 km/h)
-        return { steer, throttle: speed < 27 ? 1 : 0.15, brake: speed > 31 ? 0.3 : 0, handbrake: false,
+        return { steer, throttle: speed < top ? 1 : 0.15, brake: speed > top + 4 ? 0.3 : 0, handbrake: false,
           reverse: 0 };
       };
     }, Number(process.env.FC_SIGN || 1));
+    await page.evaluate((top) => { window.__top = top; }, Number(process.env.FC_MS || 27));
     const snap = () => page.evaluate(() => {
       const g = window.__game, f = g.flow;
       return { t: +(g.start?.t ?? 0).toFixed(1), green: !!g.start?.green, tGreen: +(g.start?.tGreen ?? 0).toFixed(1),
