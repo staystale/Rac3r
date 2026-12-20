@@ -7,7 +7,7 @@ const run = (args, env = {}) => execFileSync('node', args, { env: { ...process.e
 if (process.env.LAPS !== '0') console.log(run(['tools/scratch/fd-batch.mjs', process.env.LEVELS || ''].filter(Boolean), { PAR: '3' }));
 for (const diff of diffs) {
   for (const variant of variants) {
-    const out = run(['--import', './tools/scratch/fd-preload.mjs', 'tools/scratch/fd-fieldsuite.mjs', diff], { ...variant.env, ...(process.env['SEEDS_' + diff] ? { SEEDS: process.env['SEEDS_' + diff] } : {}), ...(process.env.WHERE_DIR ? { WHERE_OUT: `${process.env.WHERE_DIR}/fd-where-${variant.name}-d${diff}.jsonl` } : {}) });
+    const out = run(['--import', './tools/scratch/fd-preload.mjs', 'tools/scratch/fd-fieldsuite.mjs', diff], { ...variant.env, ...(process.env['SEEDS_' + diff] ? { SEEDS: process.env['SEEDS_' + diff] } : {}), ...(process.env.WHERE_DIR ? { WHERE_OUT: `${process.env.WHERE_DIR}/fd-where-${variant.name}-d${diff}.jsonl`, INC_OUT: `${process.env.INC_DIR}/fd-inc-${variant.name}-d${diff}.jsonl` } : {}) });
     console.log(`== field suite d${diff} ${variant.name}\n` + out.split('\n').filter((l) => /INCIDENTS diff|TOTAL/.test(l)).join('\n'));
   }
 }

@@ -1,0 +1,6 @@
+[{"name":"base","env":{"WIDELINE":"0"}},
+ {"name":"r0","env":{"WIDELINE":"1","FDX_WR0":"1"}},
+ {"name":"t65","env":{"WIDELINE":"1","FDX_WTOP":"0.65"}},
+ {"name":"t70","env":{"WIDELINE":"1","FDX_WTOP":"0.70"}},
+ {"name":"t75","env":{"WIDELINE":"1","FDX_WTOP":"0.75"}},
+ {"name":"t80","env":{"WIDELINE":"1","FDX_WTOP":"0.80"}}]

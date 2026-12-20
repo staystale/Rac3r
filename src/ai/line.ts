@@ -545,23 +545,25 @@ function brakeKOf(path: Path): Float64Array {
   return out;
 }
 
+// (?wideline) the braking grip the plan counts (a share of the car's real braking on the ground):
+// the field's weakest keeps LIGHT_WEAK, the best driver plans up to LIGHT_TOP, the others between
+// by their skill share (traits.brakeShare); 0.585 / 0.65 was round 3's whole spread
+const LIGHT_WEAK = 0.585, LIGHT_TOP = 0.70;
+
 /**
- * The braking grip a driver plans on a path (?wideline: a skilled driver on a circuit or stage line
- * plans a little more; the highway's open lanes keep the plain one).
+ * The braking grip a driver plans on a path (?wideline: on a circuit or stage line the plan counts
+ * a share of the car's real braking, a skilled driver's later; the highway's open lanes keep the
+ * plain one; tools' dials: WTOP = the best driver's share, WR0 = the round-2 plain wide line).
  * @param path the path
  * @param traits the driver's traits
  * @returns the kBrake for profileOf
  */
 export function planBrakeOf(path: Path,
   traits: { kBrake?: number; brakeGain?: number; brakeShare?: number }) {
-  // (?wideline, tools' dial WLIGHT: the braking grip planned as this share of the car's real
-  // braking on the ground, a skilled driver nearer it)
-  const light = FIX.wideline && path.closed ? debugValue("WLIGHT") as number : 0;
-  if (light && traits.kBrake !== undefined) {
-    return Math.round(light * (0.9 + 0.1 * (traits.brakeShare ?? 0)) * 100) / 100;
-  }
-  const gain = FIX.wideline && path.closed ? traits.brakeGain ?? 0 : 0;
-  return traits.kBrake === undefined ? undefined : Math.round((traits.kBrake + gain) * 100) / 100;
+  if (!FIX.wideline || !path.closed || traits.kBrake === undefined) return traits.kBrake;
+  if (debugValue("WR0")) return Math.round((traits.kBrake + (traits.brakeGain ?? 0)) * 100) / 100;
+  const top = (debugValue("WTOP") as number | undefined) ?? LIGHT_TOP;
+  return Math.round((LIGHT_WEAK + (top - LIGHT_WEAK) * (traits.brakeShare ?? 0)) * 100) / 100;
 }
 
 /**

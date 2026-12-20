@@ -95,6 +95,19 @@ function wideBrakeGain(skill: number): number {
   return debugValue("WNOBRAKE") ? 0 : gain * Math.max(0, Math.min(1, (skill - 0.3) / 0.7));
 }
 
+/**
+ * How far up the braking grip's spread a driver plans (?wideline, ai/line.ts planBrakeOf): the
+ * skill share 0..1 (0 at skill 0.3, 1 at 1.0); tools' dial WAGG leans it on aggression.
+ * @param skill the driver's skill, 0..1
+ * @param aggression the driver's aggression, 0..1
+ * @returns the share 0..1
+ */
+function wideBrakeShare(skill: number, aggression: number): number {
+  const share = Math.max(0, Math.min(1, (skill - 0.3) / 0.7));
+  return Math.max(0, Math.min(1, share * (1 + ((debugValue("WAGG") as number) ?? 0)
+    * (aggression - 0.5))));
+}
+
 const unit = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
@@ -121,6 +134,8 @@ function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): 
   const errors = tune.mistakes * 2 * (1 + RISK_ERR * (risk - 0.5) * (1 - skill));
   const pace = difficulty.pace * (1 + persona.pace * wide + (rnd() - 0.5) * 0.01)
     * (1 + SKILL_PACE * (skill - SKILL_CENTRE[diff])) * (1 + RISK_PACE * (risk - 0.5));
+  const aggression = unit(persona.aggression + (tune.aggression - 0.5) + SKILL_AGG * (skill - 0.5)
+    + (rnd() - 0.5) * 0.2);
   return {
     diff: difficulty.id, persona: persona.id, skill, risk,
     prec: unit(diff / 4 + (skill - 0.5) * 0.2),
@@ -129,15 +144,14 @@ function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): 
     wander: difficulty.wander * loose,
     mistake: Math.max(0, difficulty.mistake * loose * errors),
     slip: difficulty.slip * loose,
-    aggression: unit(persona.aggression + (tune.aggression - 0.5) + SKILL_AGG * (skill - 0.5)
-      + (rnd() - 0.5) * 0.2),
+    aggression,
     defence: unit(persona.defence + (tune.defence - 0.5) + (rnd() - 0.5) * 0.2),
     // PRECISION (requirement: tighter, faster driving at harder difficulty; "crashing should
     // reduce with higher difficulty") is above: 0 Mobile .. 1 Real, nudged by skill
     // (rounded so the drivers share speed profiles: line.ts caches one per braking grip)
     kBrake: Math.round((K_BRAKE + RISK_BRAKE * (risk - 0.5)) * 100) / 100,
     brakeGain: FIX.wideline ? wideBrakeGain(skill) : 0,
-    brakeShare: Math.max(0, Math.min(1, (skill - 0.3) / 0.7)),
+    brakeShare: wideBrakeShare(skill, aggression),
     power: skill < 0.5 ? 1 - (1 - WEAK_POWER) * (0.5 - skill) / 0.5 : 1,
     // (the PACE dial, the whole field's speed plan - ai/tune.ts)
     paceK: paceOf(tune.pace ?? 0.5),

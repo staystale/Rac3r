@@ -110,9 +110,9 @@ function pedalZone(drv: Drv, speed: number, targetSpeed: number, forCar: boolean
   const feed = drv.state.zoneFF ?? 0;
   if (forCar || !(feed > 0)) return null;
   const over = (speed - targetSpeed) * ZONE_TRIM;
-  // (?wideline, dial WEASE: the trim on speed over the plan eases in, never more than WEASE_CAP of
-  // the pedal above the pedal that holds the plan's fall)
-  const eased = FIX.wideline && drv.state.path?.closed && debugValue("WEASE")
+  // (?wideline: the trim on speed over the plan eases in, never more than WEASE_CAP of the pedal
+  // above the pedal that holds the plan's fall; tools' dial WR0 puts the plain trim back)
+  const eased = FIX.wideline && drv.state.path?.closed && !debugValue("WR0")
     ? Math.max(-feed, Math.min(WEASE_CAP, over * WEASE_GAIN)) : over;
   return Math.max(0, Math.min(1, feed + eased));
 }
