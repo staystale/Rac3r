@@ -31,6 +31,7 @@ try {
     await page.evaluate(([id, ai, diff]) => window.__game.launch(id, 'rally-4x4', { ai, diff }), [LEVEL, AI, DIFF]);
     await page.waitForTimeout(400);
     await page.evaluate(installDriver);
+    if (process.env.WATCH) await page.evaluate((spot) => { window.__watch = spot; }, process.env.WATCH.split(",").map(Number));
     await page.evaluate(async (trail) => {
       const { racingLine } = await import('/src/ai/line.ts');
       window.__ground = (await import('/src/world/wear.ts')).groundAt;
@@ -53,6 +54,7 @@ try {
         const stuckNote = (car, speed) => { let best = null, bestD = 1e9; for (const solid of game.level.solids || []) { const d = Math.hypot(solid.x - car.x, solid.y - car.y) - (solid.r || 0); if (d < bestD) { bestD = d; best = solid; } } return { x: Math.round(car.x), y: Math.round(car.y), surf: (window.__ground(car.x, car.y).surface || {}).id, solid: best && best.kind, solidD: Math.round(bestD), v: Math.round(speed) }; };
         for (const entry of game.ai) {
           const car = entry.car;
+          if (window.__watch && Math.hypot(car.x - window.__watch[0], car.y - window.__watch[1]) < 45 && (state.watchRows ||= []).length < 120) { const st = entry.drv.state; state.watchRows.push([Math.round(state.frames / 6) / 10, Math.round(car.x), Math.round(car.y), +Math.hypot(car.vx, car.vy).toFixed(1), Math.round(car.heading * 57.3), +(car.delta || 0).toFixed(2), (entry.obs || []).length, (entry.obs || []).some((ob) => Math.hypot(ob.x - window.__watch[0], ob.y - window.__watch[1]) < 3), +(st.dodge || 0).toFixed(2), st.ownShape ? +st.ownShape.here.toFixed(1) : null, st.follow ? 1 : 0]); }
           let rec = state.cars.get(car);
           if (!rec) { rec = { idx: -1, cum: 0, lastDist: 0, bins: new Map(), backs: 0, off: 0, start: null, next: 0, gate: [], gateT: [], missed: 0, stillT: 0, stuck: 0, stuckOn: false, turn: 0, lastH: car.heading, circles: 0, trail: [] }; state.cars.set(car, rec); }
           const lo = rec.idx < 0 ? 0 : rec.idx - 60, hi = rec.idx < 0 ? state.last : rec.idx + 60;
@@ -135,7 +137,7 @@ try {
         offRouteCarS: +recs.reduce((s, rec) => s + rec.off, 0).toFixed(1), putBacks: recs.reduce((s, rec) => s + rec.backs, 0), touches: state.touches,
         stuck: recs.reduce((s, rec) => s + rec.stuck, 0), circles: recs.reduce((s, rec) => s + rec.circles, 0), notDone: recs.filter((rec) => rec.cum < need).length, frames: state.frames };
       const tally = {}; for (const note of state.stuckAt || []) { const key = note.surf + "/" + (note.solidD < 6 ? note.solid : "-"); tally[key] = (tally[key] || 0) + 1; }
-      out.stuckTally = tally; out.rings = state.rings || []; out.around = state.around || []; out.backFirst = (state.backAt || []).slice(0, 12); out.circleFirst = (state.circleAt || []).slice(0, 12); out.stuckFirst = (state.stuckAt || []).slice(0, 14);
+      out.stuckTally = tally; out.watchRows = state.watchRows || []; out.rings = state.rings || []; out.around = state.around || []; out.backFirst = (state.backAt || []).slice(0, 12); out.circleFirst = (state.circleAt || []).slice(0, 12); out.stuckFirst = (state.stuckAt || []).slice(0, 14);
       if (state.trail) { const xs = [], ys = []; for (const rec of recs) for (let i = 0; i < rec.trail.length; i += 2) { xs.push(rec.trail[i]); ys.push(rec.trail[i + 1]); } const x0 = Math.min(...xs) - 60, y0 = Math.min(...ys) - 60, x1 = Math.max(...xs) + 60, y1 = Math.max(...ys) + 60, step = Math.max(8, Math.ceil(Math.max(x1 - x0, y1 - y0) / 220)); const code = { sand: "s", mud: "m", dirt: "d", gravel: "g", salt: "w", grass: "r", bush: "b" }; const rows = []; for (let y = y0; y < y1; y += step) { let row = ""; for (let x = x0; x < x1; x += step) row += code[(window.__ground(x, y).surface || {}).id] || "."; rows.push(row); } out.ground = { x0, y0, step, rows }; out.marks = (state.backAt || []).map((note) => note.from).concat((state.stuckAt || []).map((note) => [note.x, note.y])); out.bumps = (game0.level.bumps || []).filter((bump) => bump.x > x0 && bump.x < x1 && bump.y > y0 && bump.y < y1).map((bump) => [Math.round(bump.x), Math.round(bump.y), Math.round(bump.r || bump.R || 1), bump.kind === "dip" ? 1 : bump.kind === "hump" ? 2 : 3, bump.h || bump.d || 0]); out.solids = (game0.level.solids || []).filter((solid) => solid.x > x0 && solid.x < x1 && solid.y > y0 && solid.y < y1).map((solid) => [Math.round(solid.x), Math.round(solid.y), Math.round(solid.r || 1)]); }
       out.trails = state.trail ? recs.map((rec) => rec.trail) : null;
       out.gateXY = state.trail ? gates.map((gate) => [gate.x, gate.y, gate.heading, gate.half]) : null;
