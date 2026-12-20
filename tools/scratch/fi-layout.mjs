@@ -18,13 +18,13 @@ const data = {
   annot: ANNOT,
 };
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
-const page = await (await browser.newContext({ viewport: { width: 1900, height: 1500 } })).newPage();
-await page.setContent('<body style="margin:0;background:#1d2a1d"><canvas id=c width=1900 height=1500></canvas></body>');
+const page = await (await browser.newContext({ viewport: { width: 1900, height: 2050 } })).newPage();
+await page.setContent('<body style="margin:0;background:#1d2a1d"><canvas id=c width=1900 height=2050></canvas></body>');
 await page.evaluate((map) => {
   const ctx = document.getElementById('c').getContext('2d');
   const S = 3, OX = 950, OY = 750 + 20;
   const px = (x) => OX + x * S, py = (y) => OY + y * S;
-  ctx.fillStyle = '#243a24'; ctx.fillRect(0, 0, 1900, 1500);
+  ctx.fillStyle = '#243a24'; ctx.fillRect(0, 0, 1900, 2050);
   ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
   const stroke = (pts, w, col) => {
     ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(px(p[0]), py(p[1])) : ctx.moveTo(px(p[0]), py(p[1]))));
@@ -56,6 +56,14 @@ await page.evaluate((map) => {
   for (const item of A.arrows || []) { ctx.beginPath(); ctx.moveTo(px(item.x0), py(item.y0)); ctx.lineTo(px(item.x1), py(item.y1)); ctx.lineWidth = 3; ctx.strokeStyle = item.col || '#ffd400'; ctx.stroke(); }
   ctx.fillStyle = '#fff'; ctx.font = 'bold 30px sans-serif';
   ctx.fillText(A.title || 'TEST CENTRE', 20, 30);
+  // the legend under the map
+  let legendY = 1480;
+  ctx.font = '26px sans-serif';
+  for (const item of A.legend || []) {
+    ctx.fillStyle = item.col;
+    for (const line of item.text.split('\n')) { ctx.fillText(line, 30, legendY); legendY += 32; }
+    legendY += 14;
+  }
 }, data);
 const png = await page.screenshot();
 const name = process.env.NAME || 'tc-layout-problems.png';

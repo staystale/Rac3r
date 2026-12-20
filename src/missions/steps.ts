@@ -96,21 +96,6 @@ function gateCrossing(step: { x: number; y: number; heading: number }, state: St
   return -hitX * sin + hitY * cos;
 }
 
-// km/h in a mile an hour
-const KMH_PER_MPH = 1.609344;
-
-/**
- * A checkpoint gate's speed: crossing it faster than its slowKmh is a minor fault.
- * @param step the gate
- * @param state the state (its advice is added to)
- */
-function noteGateSpeed(step: MissionStep & { kind: 'gate' }, state: StepState): void {
-  const kmh = Math.hypot(game.car.vx, game.car.vy) * KMH;
-  if (step.slowKmh === undefined || kmh <= step.slowKmh) return;
-  state.advice.set('g' + state.index, (step.slowText ?? 'TOO FAST HERE') + ': '
-    + Math.round(kmh / KMH_PER_MPH) + ' MPH');
-}
-
 /**
  * A weave cone's crossing: it must be passed near it and on the other side to the last cone.
  * @param across the car's offset from the cone when it crossed the cone's line, m
@@ -146,7 +131,6 @@ function watchGates(steps: MissionStep[], state: StepState): MissionWhy | null {
       if (i !== state.index || !weaveOk(across, step, state)) return 'weave';
     } else if (step.soft) {
       if (i !== state.index || Math.abs(across) > step.wid / 2) continue;
-      noteGateSpeed(step, state);
     } else {
       if (Math.abs(across) > step.wid / 2 + step.catchM) continue;
       if (i !== state.index || Math.abs(across) > step.wid / 2) return 'gate';
