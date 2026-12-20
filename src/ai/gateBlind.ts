@@ -45,7 +45,7 @@ const KINK_SMOOTH_M = 30;
 // the turn a driver of skill 1 / skill 0 is ready for at the next gate, rad: it does not know the
 // gate beyond, so it crosses at a speed from which a turn this big still fits in the gate's room
 // (the radius that turns this much inside the room is room / (1 - cos turn))
-const TURN_SKILLED_RAD = 0.5, TURN_WEAK_RAD = 1;
+const TURN_SKILLED_RAD = 0.8, TURN_WEAK_RAD = 1.2;
 // the salt that tells the gate picks from the corner habits, and the one for whether it notices
 // the ground
 const PICK_SALT = 1000, NOTICE_SALT = 3000;
