@@ -362,6 +362,9 @@ export interface CircuitState extends DriveOutState {
   thrUntil: number;
   // the corner it is on and its line there (ai/cornerLine.ts)
   clCorner?: number; clB?: number;
+  // the gate it heads for and its line to it (ai/gateBlind.ts, ?gateblind)
+  gate?: import("./gateBlind.ts").GateAim | null;
+  ownShape?: import("./gateBlind.ts").GateShape | null;
   gapBase?: number | null;   // the line through the cars chosen last (ai/gapPick.ts)
   edgeReturn?: boolean;   // the edge return is steering me now (ai/edgeReturn.ts)
   offT?: number;   // s its centre has been past the track's edge, -1 on it (ai/rejoin.ts)

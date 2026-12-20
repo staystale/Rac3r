@@ -10,32 +10,51 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 let code = 0;
 try {
-  for (const [tag, query] of [['off', ''], ['on', '&linevary=1']]) {
-    for (const [width, height] of [[844, 390], [390, 844]]) {
+  const TAGS = process.env.ONLY === 'on' ? [['on', '&linevary=1']] : [['off', ''], ['on', '&linevary=1']];
+const SIZES = (process.env.SIZES || '844x390,390x844').split(',').map((text) => text.split('x').map(Number));
+const NAME = process.env.NAME || '';
+for (const [tag, query] of TAGS) {
+    for (const [width, height] of SIZES) {
       const errors = [];
-      const page = await openPage(browser, server.url, LEVEL, errors, `&dakar=1&tracks=1&noaudio=1${query}`);
+      let page = null;
+      for (let tryN = 0; tryN < 4 && !page; tryN++) {
+        // (the PC is shared: a page that did not load in time is opened again)
+        try { page = await openPage(browser, server.url, LEVEL, errors, `&dakar=1&tracks=1&noaudio=1${query}`); } catch { await new Promise((done) => setTimeout(done, 15000)); }
+      }
+      if (!page) throw new Error('page did not load');
       await page.setViewportSize({ width, height });
       await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, 3);
-      let behind = 0;
-      for (let seed = 3; seed < 40; seed++) {
-        await page.evaluate((value) => window.__rt.seed(value), seed);
-        await page.evaluate(([id, ai]) => window.__game.launch(id, 'rally-4x4', { ai, diff: 2 }), [LEVEL, AI]);
-        await page.waitForTimeout(300);
-        await page.evaluate(() => window.__rt.step(30));
-        behind = await page.evaluate(() => window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length);
-        if (behind >= AI - 1) break;
-      }
+      // (you in the LAST grid slot - drawGridSlot's own Math.random returns ~1 - so every AI car started before you and has laid its pass)
+      await page.evaluate(() => {
+        const draw = Math.random;
+        Math.random = () => ((new Error().stack || '').includes('drawGridSlot') ? 0.9999 : draw());
+      });
+      await page.evaluate(([id, ai]) => window.__game.launch(id, 'rally-4x4', { ai, diff: 2 }), [LEVEL, AI]);
+      await page.waitForTimeout(300);
+      await page.evaluate(() => window.__rt.step(30));
+      const behind = await page.evaluate(() => window.__game.aiDone.length + window.__game.ai.filter((entry) => (entry.car._slot ?? 0) < 0).length);
+      if (process.env.GLOBALS && process.env.GLOBALS !== '-') await page.evaluate((json) => Object.assign(window, Object.fromEntries(json.split(',').filter(Boolean).map((pair) => ['__' + pair.split('=')[0], +pair.split('=')[1]]))), process.env.GLOBALS);
       await page.evaluate(() => window.__rt.step(240));
-      await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-start.png`, timeout: 180000 });
+      await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-start.png`, timeout: 900000 });
       // drive the player on a little: the demo driver
       await page.evaluate(async () => {
         const game = window.__game, auto = await import('/src/ai/autodrive.ts');
         const driver = auto.createAutoDriver(game.level.subtrack);
         game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false, shiftDown: false });
       });
-      for (let leg = 1; leg <= 2; leg++) {
-        await page.evaluate(() => window.__rt.step(900));
-        await page.screenshot({ path: `${OUT}/es-${LEVEL}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 180000 });
+      // (LEGS="900,900": frames of the demo driver before each shot; the owner's salt-lake spot is ~3 min in)
+      const legs = (process.env.LEGS || '900,900').split(',').map(Number);
+      for (let leg = 1; leg <= legs.length; leg++) {
+        // (nothing drawn while the frames are stepped - the layers skipped - then one real frame for the shot)
+        await page.evaluate(async (count) => {
+          const { shared } = await import('/src/game/state.ts');
+          const layers = ['world', 'ground', 'car', 'props', 'fx', 'hud', 'barriers'];
+          for (const layer of layers) shared.settings.skipLayers.add(layer);
+          window.__rt.step(count);
+          for (const layer of layers) shared.settings.skipLayers.delete(layer);
+        }, legs[leg - 1]);
+        await page.evaluate(() => window.__rt.step(3));
+        await page.screenshot({ path: `${OUT}/es-${LEVEL}${NAME}-${tag}-${width}x${height}-leg${leg}.png`, timeout: 900000 });
       }
       console.log(tag, width, height, 'behind', behind, 'errors', errors.length, errors.slice(0, 2).join('|'));
       if (errors.length) code = 1;

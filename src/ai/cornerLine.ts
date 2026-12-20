@@ -155,7 +155,7 @@ function carLean(car: AiCar): number {
  * @param corner the corner
  * @returns -1..1, about evenly
  */
-function dealt(seed: number, corner: number): number {
+export function dealt(seed: number, corner: number): number {
   const mixed = Math.sin(seed * 12.9898 + corner * 78.233) * 43758.5453;
   return (mixed - Math.floor(mixed)) * 2 - 1;
 }
@@ -191,4 +191,33 @@ export function cornerNudge(drv: Drv, car: AiCar, nearIdx: number) {
     return pts[from].off! - pts[pos].off!;
   };
   return { here: nudgeAt(nearIdx), nudgeAt };
+}
+
+/**
+ * A driver's HABIT through each corner as a line (the laid tracks of the cars already through,
+ * game/stagetracks.ts): the nudge cornerNudge gives it at the corner's apex b of habit and car's
+ * lean, without the fresh draw (zero on average) or the clearing of fresh oil and glass.
+ * @param line the driver's racing line
+ * @param traits its traits (skill, seed)
+ * @param car its car (the lean for its power over its grip)
+ * @returns the nudge at a line point, m (+ left)
+ */
+export function habitNudge(line: RacingLine, traits: { skill: number; seed: number },
+  car: AiCar): (pos: number) => number {
+  const windows = windowsOf(line), count = line.n, pts = line.pts;
+  const weak = 1 - Math.max(0, Math.min(1, traits.skill)), lean = carLean(car) * (1 - weak);
+  const habits = new Map<number, number>();
+  return (pos) => {
+    const cornerId = windows.cid[pos];
+    if (cornerId < 0) return 0;
+    let apexB = habits.get(cornerId);
+    if (apexB === undefined) {
+      apexB = Math.max(-B_MAX, Math.min(B_MAX, dealt(traits.seed, cornerId)
+        * (HABIT_TOP + HABIT_WEAK * weak) + lean));
+      habits.set(cornerId, apexB);
+    }
+    const taper = 0.5 * (1 + Math.cos(Math.PI * windows.place[pos]));
+    const from = (pos - Math.round(apexB * SHIFT_M * taper / line.sp) + count) % count;
+    return pts[from].off! - pts[pos].off!;
+  };
 }

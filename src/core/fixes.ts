@@ -84,7 +84,8 @@
 // tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19.)
+// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries
+// (8 % of the vehicles you see) and loosesurf passed 12-20.)
 import { envValue } from './debug.ts';
 
 /**
@@ -99,6 +100,19 @@ export function atLoad(name: string): boolean {
     || envValue(name.toUpperCase()) === '1';
 }
 
+/**
+ * A numeric switch read as this module loads: the page's ?name=N, or NAME=N for the node tools.
+ * @param name the switch
+ * @returns the number, or null when absent or not a number
+ */
+export function atLoadNumber(name: string): number | null {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const raw = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  if (raw === null || raw === undefined || raw === '') return null;
+  return Number.isFinite(+raw) ? +raw : null;
+}
+
 /** The switches under test, all off on the plain link. */
 export const FIX = {
   // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
@@ -106,12 +120,28 @@ export const FIX = {
   // ai/wideSolve.ts; was 1.6 m); the plan brakes by the ground's own braking grip (surface longK)
   // and a skilled driver plans up to 0.08 more of it (ai/line.ts, ai/traits.ts); off, as before
   wideline: atLoad('wideline'),
-  // ?linevary=1 (owner 12-17, DAKAR LINE VARIETY): each AI driver has its own smooth line choice
-  // off the racing line, seeded per driver (ai/linechoice.ts): sized by the room the ground gives
-  // there (the road's width, the surface: loose ground metres, tarmac a little), fading into a
-  // corner (the faster driver converging more); the laid tracks of the cars already through a
-  // stage (game/stagetracks.ts) follow the same choice; off, every driver on the one line
+  // ?picload=1 (owner 12-19, PICTURES AT LOAD): every hand-made picture (art/index.json) is read
+  // once during the opening loading screen and kept (menu/artcache.ts), so the endless roads'
+  // cards draw their picture on the first frame, not painted in code first and fetched again
+  // on every paint; off, as before
+  picload: atLoad('picload'),
+  // ?loadall=1 (owner 12-20, LOADING ALL): everything that can loads behind the loading screen,
+  // the earlier cars' marks ready for the whole fly-in, the bar following the true progress
+  // (counted units, smooth, never back), and the screen up long enough to read its tip (240 ms a
+  // word); off, the loading screen as before (game/loading.ts)
+  loadall: atLoad('loadall'),
+  // ?linevary=1 (owner 12-17 / 12-19): the laid tracks of the cars already through a stage (with
+  // ?tracks) are laid by each driver's own live numbers - its skill's band line, its share of the
+  // line's width, its corner habit (ai/laidline.ts) - with the incidents a live run has (an off, a
+  // wide moment; smooth out and back); live driving is not changed; off, the old per-car wander
   linevary: atLoad('linevary'),
+  // ?gateblind=1 (owner 12-20, GATE BY GATE): on a stage steered by open-ground gates (Dakar) a
+  // driver knows only the gate in front of it: it picks a point in it (its own seed and skill) and
+  // drives straight at it from where it is, learning the next gate only on passing this one
+  // (ai/gateBlind.ts); the open ground to the gate's width is its room; the laid tracks take the
+  // same picks (with ?tracks); the player and the HUD are not changed; off, the line through the
+  // gates' middles as before
+  gateblind: atLoad('gateblind'),
   // ?tracks=1 (owner 12-16, TYRE TRACKS AS ONE GLOBAL SYSTEM): every car's tyre tracks are kept
   // as lines in one store (world/trackline.ts) - the cars already through a stage are laid at load
   // with their real pass times, the cars on track write theirs live; a tile of the marks layer

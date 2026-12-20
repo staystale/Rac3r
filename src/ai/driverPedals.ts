@@ -3,7 +3,6 @@
 import { carSurfMu } from '../physics/axlegrip.ts';
 import { profileOf } from "./line.ts";
 import { steerAim, profileSpeed } from "./driverSteps.ts";
-import { choiceAhead } from "./linechoice.ts";
 import type { AiCar } from "./types.ts";
 import type { RejoinAim } from "./rejoin.ts";
 import { FIX } from "../core/fixes.ts";
@@ -197,7 +196,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   // ---- SPEED: the profile (it already brakes for what is ahead) x pace x mistakes, capped by
   // the joker approach and traffic
   let targetSpeed = profileSpeed(main, car, path, nearIdx, idx, speed, prof, latT, lineOff,
-    scale.aim, choiceAhead(drv, path === main));
+    scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
   state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap);

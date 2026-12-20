@@ -2,12 +2,13 @@
 // wobble, flat slide), spin, the floor, the cars' hits, then the object-object collisions.
 import { STONE_KINDS } from './stones.ts';
 import { FX0, FX1, FY0, FY1, RUNOFF_W } from "../world/bounds.ts";
-import { BROKEN, DRAG, REST_V, SLIDE_DECEL_MPS2, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M,
+import { BROKEN, DRAG, REST_V, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M,
   TUMBLE_EASE, TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
 import { carReachM, hitByCar } from "./coneCar.ts";
 import { isLongBox } from './coneLong.ts';
 import { stepTape } from "./coneTape.ts";
+import { keepsSliding, slideOnGround } from './coneGround.ts';
 import { notePartSlide, setSoundClock } from '../crashqueue.ts';
 import { OBJ_CELL, cellKey, collideObjects } from "./coneGrid.ts";
 import { joinAwake, sleepRested, stillAtRest, wakeIfStirred } from "./coneSleep.ts";
@@ -84,24 +85,13 @@ function dragOf(obj: Loose): number {
 }
 
 /**
- * Flat sliding (tyre, cone, banger, caravan): drag by kind.
+ * Flat sliding (tyre, cone, banger, caravan): drag by kind, the ground under it and its slope
+ * (cones/coneGround.ts).
  * @param obj the object
  * @param dt step seconds
  */
 function moveFlat(obj: Loose, dt: number) {
-  const dragVal = dragOf(obj);
-  // (a loose thing sliding on the ground slows at a constant friction, not by a share of its
-  // speed)
-  if (dragVal === DRAG) {
-    const speed = Math.hypot(obj.vx, obj.vy);
-    if (speed > 0) {
-      const keep = Math.max(0, speed - SLIDE_DECEL_MPS2 * dt) / speed;
-      obj.vx *= keep; obj.vy *= keep;
-    }
-    return;
-  }
-  const decay = Math.exp(-dragVal * dt);
-  obj.vx *= decay; obj.vy *= decay;
+  slideOnGround(obj, dt, dragOf(obj));
 }
 
 /**
@@ -153,7 +143,9 @@ function integrate(ctx: ConesCtx, obj: Loose, dt: number, speed: number) {
 
   // (a tyre sliding flat stops sooner, at SLEEP_V)
   const restAt = obj.kind === 'tyre' && obj.mode === 'flat' ? SLEEP_V : REST_V;
-  if (speed < restAt) { obj.vx = 0; obj.vy = 0; obj.over = false; obj.overTried = false; }
+  // (a thing at rest on a slope steeper than its ground's friction keeps sliding)
+  const rests = speed < restAt && !keepsSliding(obj, restAt);
+  if (rests) { obj.vx = 0; obj.vy = 0; obj.over = false; obj.overTried = false; }
   else hitWalls(obj);
 }
 

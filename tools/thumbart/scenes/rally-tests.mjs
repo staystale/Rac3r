@@ -7,6 +7,7 @@ import * as three from '../scenes3.mjs';
 import * as four from '../scenes4.mjs';
 import * as five from '../scenes5.mjs';
 import * as six from '../scenes6.mjs';
+import * as seven from '../scenes7.mjs';
 
 export const PICTURES = {
   'stage-llanfairsheepdip': one.drawForestStage,
@@ -47,6 +48,8 @@ export const PICTURES = {
   'hw-countryside': five.drawCountryside,
   'hw-canyon': five.drawDeafValley,
   'hw-stockholm': five.drawStockholm,
+  // the endless roads' road-layout cards (a road in a scenery: menu/roadpick.ts)
+  'hw-countryside-twisty': seven.drawCountrysideSingleLane,
   highway: five.drawEndlessHighway,
 };
 

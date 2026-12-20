@@ -19,7 +19,7 @@ import { stepAI } from './ai.ts';
 import { updateRecoveryTracking } from './session.ts';
 import { stepGhost } from './ghostrun.ts';
 import { stepResults } from './menuflow.ts';
-import { holdRace, loadingNow } from './loading.ts';
+import { holdRace, loadingNow, registerWarmFrame } from './loading.ts';
 import { registerWorldStep, rollsOnThroughFlyIn } from './rollpreroll.ts';
 import { aiTrailers } from './rigstep.ts';
 import { takeMenuTaps } from '../menu/widgets.ts';
@@ -33,6 +33,7 @@ import {
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
 import { examinerLine, stepMission } from '../missions/engine.ts';
+import { syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
 import { stepDriftRun } from './driftqual.ts';
 import { shared, game } from './state.ts';
@@ -146,6 +147,8 @@ export function stepWorld(inp: CarInput) {
   // the order and the countdowns
   if (LEVEL.endless && (game.ai.length || shared.settings.autopilot)) hwFrames(hwLevel(),
     [game.car, ...game.ai.map((entry) => entry.car), ...game.traffic.cars]);
+  // (a solo run with a finish: only yours - the flow reads it to find the line)
+  else if (LEVEL.endless && game.flow) hwFrames(hwLevel(), [game.car]);
   stepAI(PHYSICS_STEP_SECONDS);
   stepRaceFlow();
   stepMission(PHYSICS_STEP_SECONDS);
@@ -195,6 +198,8 @@ export function runSimSteps(inp: CarInput, wallDt: number) {
   game.raceHeld = held;
   if (!held) openGuideOnLanding();
   const stopped = shared.guide.active || shared.paused || (held && !rollsOnThroughFlyIn());
+  // (a mission's instruction cards stand the game still, and silent: ?tcmissions2)
+  syncInstructionSilence();
   if (stopped) shared.acc = 0;
   if (shared.started && !stopped) {
     shared.acc += wallDt;
@@ -372,3 +377,6 @@ export function loop(now: number) {
 
 // (game/rollpreroll.ts steps the world with it under the loading cover)
 registerWorldStep(stepWorld, hitchPlayerTrailer);
+// (?loadall: one frame drawn behind the loading screen, no time passing: game/loading.ts)
+registerWarmFrame(() => renderFrame({ now: performance.now(), wallDt: 0, frameMs: 0,
+  meterSim: 0 }));

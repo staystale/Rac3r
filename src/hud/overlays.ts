@@ -2,7 +2,7 @@
 // Pure moves out of hud.ts.
 
 import { drawHudPanel, drawHudLabel } from './widgets.ts';
-import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import type { HudState, HudFlow, HudStart, HudGame } from './hudtypes.ts';
 
 /**
@@ -26,9 +26,9 @@ function drawHudLightSquares(ctx: CanvasRenderingContext2D,
   const { x: boxX, y: boxY, gap, size: lightSize } = box;
   for (let i = 0; i < 3; i++) {
     const x = boxX + gap + i * (lightSize + gap), y = boxY + gap, lit = green || i < litCount;
-    const col = green ? '#3ddc84' : lit ? '#ff3b2f' : '#3a1414';
+    const col = green ? HUDCOL.goLight : lit ? '#ff3b2f' : '#3a1414';
     if (lit) {
-      ctx.fillStyle = green ? 'rgba(61,220,132,0.35)' : 'rgba(255,59,47,0.35)';
+      ctx.fillStyle = green ? HUDCOL.goGlow : 'rgba(255,59,47,0.35)';
       ctx.fillRect(x - 4, y - 4, lightSize + 8, lightSize + 8);
     }
     ctx.fillStyle = '#0b0c0f';
@@ -83,12 +83,12 @@ export function drawHudLights(ctx: CanvasRenderingContext2D, game: HudGame, widt
     boxHeight = lightSize + 2 * gap;
   const boxX = Math.round(width / 2 - boxWidth / 2), boxY = Math.round(height * 0.2);
   drawHudPanel(ctx, { x: boxX, y: boxY, w: boxWidth, h: boxHeight },
-    { fill: 'rgba(14,15,18,0.92)', stroke: 'rgba(255,255,255,0.18)' });
+    { fill: HUDCOL.cardFill, stroke: HUDCOL.cardEdge });
   drawHudLightSquares(ctx, { x: boxX, y: boxY, gap, size: lightSize }, green, litCount);
   const txt = startLightsText(start, green, litCount);
   if (txt) drawHudLabel(ctx, txt, width / 2, boxY + boxHeight + Math.round(lightSize * 0.55),
     { size: green || litCount > 0 ? Math.round(lightSize * 0.8)
-    : Math.round(lightSize * 0.35), weight: 800, align: 'center', col: green ? '#3ddc84'
+    : Math.round(lightSize * 0.35), weight: 800, align: 'center', col: green ? HUDCOL.goLight
     : '#ffffff' });
 }
 
@@ -118,10 +118,10 @@ export function drawHudNotice(ctx: CanvasRenderingContext2D, game: HudGame, widt
   drawHudPanel(ctx,
     { x: Math.round(width / 2 - boxWidth / 2), y: y - fontSize, w: Math.round(boxWidth),
     h: Math.round(fontSize * 2) },
-    { fill: 'rgba(14,15,18,0.92)', stroke: notice.good ? 'rgba(76,194,160,0.9)'
-    : 'rgba(216,69,60,0.9)' });
+    { fill: HUDCOL.cardFill, stroke: notice.good ? HUDCOL.noticeGood : HUDCOL.noticeBadEdge });
   drawHudLabel(ctx, notice.text, width / 2, y,
-    { size: fontSize, weight: 800, align: 'center', col: notice.good ? '#4cc2a0' : '#ff6a5c' });
+    { size: fontSize, weight: 800, align: 'center',
+    col: notice.good ? HUDCOL.noticeGood : HUDCOL.fine });
 }
 
 /**
@@ -153,16 +153,16 @@ export function drawHudCamera(ctx: CanvasRenderingContext2D, game: HudGame, widt
   const x = land ? 24 : width - boxWidth - 12, y = land ? 104
     : Math.round(Math.min(height * 0.32, 150));
   drawHudPanel(ctx, { x, y, w: boxWidth, h: boxHeight },
-    { fill: 'rgba(14,15,18,0.94)', stroke: 'rgba(234,179,8,0.95)' });
+    { fill: HUDCOL.cardFillDeep, stroke: HUDCOL.cameraEdge });
   drawHudLabel(ctx, 'YOU GOT CAUGHT', x + boxWidth / 2, y + fontSize * 0.95,
-    { size: fontSize, weight: 800, align: 'center', col: '#eab308' });
+    { size: fontSize, weight: 800, align: 'center', col: HUDCOL.cameraTitle });
   drawHudLabel(ctx, `${caught.kmh} km/h  (${caught.mph} mph)`, x + boxWidth / 2,
     y + fontSize * 2.05,
     { size: Math.round(fontSize * 0.85), weight: 700, align: 'center', col: '#ffffff' });
   drawHudLabel(ctx, `FINE -$${caught.fine}`
     + ((game.camCount || 0) > 1 ? `  \u00b7  ${game.camCount} CAUGHT, -$${game.camFines}` : ''), x
     + boxWidth / 2, y + fontSize * 3.0,
-    { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: '#ff6a5c',
+    { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: HUDCOL.fine,
     maxW: boxWidth - 10 });
 }
 
@@ -291,18 +291,18 @@ export function drawHudFlag(state: HudState, ctx: CanvasRenderingContext2D, game
   ctx.fillStyle = '#9aa0aa';
   ctx.fillRect(poleX - poleWidth * 0.7, top - flagHeight * 0.08, poleWidth * 0.3,
     flagHeight * 1.55);
-  ctx.fillStyle = '#e8a13a';
+  ctx.fillStyle = HUDCOL.flagText;
   ctx.fillRect(poleX - poleWidth * 1.4, top - flagHeight * 0.16, poleWidth * 1.8,
     poleWidth * 1.8);
   drawHudLabel(ctx, state.flagTxt, poleX + flagWidth * 0.5, top + flagHeight
     + Math.min(width, height) * 0.09, { size: Math.round(Math.min(width, height) * 0.085),
-    weight: 800, align: 'center', col: '#e8a13a' });
+    weight: 800, align: 'center', col: HUDCOL.flagText });
 }
 
 // ?pitstops: the pit limiter's light - an amber lamp and PIT LIMITER under the start lights' place
 // while the car is on the pit lane (owner 11-22: "shown by the limiter light only"), in the colour
 // table's warning amber
-const LIMITER_COL = COL.warn;
+const limiterColour = () => HUDCOL.warn;
 
 /**
  * Draws the pit limiter's light (game/pitstop.ts sets game.pitLimiter on the pit lane).
@@ -326,8 +326,8 @@ export function drawPitLimiter(ctx: CanvasRenderingContext2D, width: number, hei
   const groupW = lampToText + Math.min(ctx.measureText('PIT LIMITER').width, maxW);
   const lampX = Math.round(Math.max(room.left, Math.min(width / 2 - groupW / 2,
     room.right - groupW)));
-  ctx.fillStyle = LIMITER_COL;
+  ctx.fillStyle = limiterColour();
   ctx.fillRect(lampX, y - size / 2, size, size);
   drawHudLabel(ctx, 'PIT LIMITER', Math.round(lampX + lampToText), y + size / 2,
-    { size: textPx, weight: 800, align: 'left', col: LIMITER_COL, maxW });
+    { size: textPx, weight: 800, align: 'left', col: limiterColour(), maxW });
 }

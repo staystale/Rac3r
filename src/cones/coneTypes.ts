@@ -50,6 +50,7 @@ export interface Loose {
   carSpec?: object; cutKind?: string; cutCorner?: number;
   // the size of the tearing hit that threw it (a suspension piece: drawn kinked by it)
   tear?: number;
+  _g?: GroundRead;   // the ground it last read (cones/coneGround.ts)
 }
 
 /** A loose object as the level gives it (world/types.ts Cone, maybe streamed or in a field). */
@@ -94,4 +95,12 @@ export interface ConesCtx {
   movers: Loose[]; prevMovers: Loose[];
   awake: Loose[];   // the objects a step walks, in list order (cones/coneSleep.ts)
   burst: Loose[];   // reused every step
+}
+
+/** What a moving loose object last read of the ground under it (cones/coneGround.ts). */
+export interface GroundRead {
+  x: number; y: number;   // where it was read, m
+  decel: number;   // the slide's friction there, m/s2 (4.5 on tarmac)
+  scale: number;   // decel / 4.5, scaling an exponential drag
+  gx: number; gy: number;   // gravity along the slope, m/s2 (downhill)
 }

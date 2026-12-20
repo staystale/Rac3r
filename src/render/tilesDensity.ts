@@ -267,6 +267,22 @@ export function uploadPlan(tcx: DensityTiles, sink: GroundSink, most: number) {
 }
 
 /**
+ * How much of the plan is still to do (the loading bar's counted units).
+ * @param tcx the tiles
+ * @param sink the GPU ground
+ * @returns the plan's size, the tiles not painted, the painted ones not on the GPU
+ */
+export function planLeft(tcx: DensityTiles, sink: GroundSink | null) {
+  let unpainted = 0, unuploaded = 0;
+  for (const key of density.plan) {
+    const tile = tcx.tiles.get(key);
+    if (!tile) unpainted++;
+    else if (sink && !sink.has(tile.c)) unuploaded++;
+  }
+  return { total: density.plan.length, unpainted, unuploaded };
+}
+
+/**
  * While the fly-in runs, its planned tiles are kept in the cache and on the GPU; once it has
  * landed the plan is let go.
  * @param tcx the tiles
@@ -322,12 +338,23 @@ export function tileLimit(tcx: DensityTiles, least: number, zoomMin: number) {
  * @returns planStartGround (the plan's size; 0 with no fly-in), paintPlanned, uploadPlanned
  */
 export function densityLoading(ctx: { camState: { fly: Fly | null }; FLY_HANDOVER: number;
+  view: { W: number; H: number; PPM: number };
   planFly: (views: { x: number; y: number; zoom: number }[]) => number;
-  paintPlan: (most: number) => boolean; uploadPlan: (most: number) => boolean }) {
+  paintPlan: (most: number) => boolean; uploadPlan: (most: number) => boolean;
+  planLeft: () => { total: number; unpainted: number; unuploaded: number } }) {
   return {
     planStartGround: (car: CamCar) => (ctx.camState.fly
       ? ctx.planFly(flyPathViews(ctx.camState.fly, car, ctx.FLY_HANDOVER)) : 0),
     paintPlanned: (most: number) => ctx.paintPlan(most),
     uploadPlanned: (most: number) => ctx.uploadPlan(most),
+    plannedLeft: () => ctx.planLeft(),
+    // the world boxes the fly-in's whole path shows (the wide views too), m: low x, low y, high
+    // x, high y; none without a fly-in
+    flyBoxes: (car: CamCar) => (ctx.camState.fly
+      ? flyPathViews(ctx.camState.fly, car, 0).map((place) => {
+        const halfW = ctx.view.W / 2 / (ctx.view.PPM * place.zoom);
+        const halfH = ctx.view.H / 2 / (ctx.view.PPM * place.zoom);
+        return [place.x - halfW, place.y - halfH, place.x + halfW, place.y + halfH];
+      }) : []),
   };
 }

@@ -14,10 +14,9 @@ import type { TrafficCtx } from './trafficCtx.ts';
 import { dirOf, gearFor, lanesOf, roomAt, setSpeed } from './trafficSpawn.ts';
 import type { TrafficCar, TrafficVehicle } from './types.ts';
 
-// the share of the new vehicles that are rigs: the motorway, the interstate and the dual
-// carriageway (UK motorways run 10-12 % HGVs: about half), a walled road, a single lane
-// (twisty, canyon)
-const SHARE_OPEN = 0.05, SHARE_WALLED = 0.03, SHARE_LANE = 0.01;
+// the share of the vehicles you SEE that are rigs, on every highway road type (the owner's pick
+// on the phone: 8 %; UK motorways run 10-12 % HGVs)
+const SEEN_RIG_SHARE = 0.08;
 // the UK limiter, m/s
 export const RIG_SPEED = 90 / 3.6;
 // m clear ahead and behind its lane a rig needs where it is put
@@ -39,6 +38,33 @@ const MIX: [string, number][] = TRAILER_MIX.flatMap((row) =>
   row[0] === 'tanker-fuel' ? OIL_TANKER_MIX as [string, number][]
     : row[0] === 'tanker-milk' ? [] : [row]);
 
+// the dial is a share of the vehicles ON SCREEN, but a rig (90 km/h, under the cruising traffic) is
+// on screen about 1.6 times as often as its share of the road, more on a single lane, and a few
+// vehicles in view make any one reading jump. So the ask (the share the dealing aims at, of the
+// moving vehicles on the road) is steered by what is MEASURED on screen: the on-screen vehicle
+// seconds and the rig seconds among them, smoothed over SHARE_TAU_S, and the ask moved
+// towards the dial over ASK_TAU_S. It starts at the measured ratio (a 5 % dial asked 3 %).
+const START_ASK_PER_SCREEN = 0.6, SHARE_TAU_S = 120, ASK_TAU_S = 90;
+// the ask's bounds, and the vehicle-seconds on screen read before the share is trusted
+const ASK_MIN = 0.002, ASK_MAX = 0.3, TRUST_VEHICLE_S = 60;
+// m/s under which a vehicle is standing (a breakdown, a queue): not one you see going by
+const MOVING_MS = 3;
+
+/**
+ * The moving traffic now: how many vehicles, and how many of them rigs (a rig counts once).
+ * @param ctx the traffic
+ * @returns the counts
+ */
+function movingCount(ctx: TrafficCtx): { live: number; rigs: number } {
+  let live = 0, rigs = 0;
+  for (const slot of ctx.list) {
+    if (slot.parked || Math.hypot(slot.car.vx, slot.car.vy) < MOVING_MS) continue;
+    live++;
+    if (slot.rig) rigs++;
+  }
+  return { live, rigs };
+}
+
 /**
  * The share of new vehicles on this road that are rigs.
  * @param ctx the traffic
@@ -47,8 +73,13 @@ const MIX: [string, number][] = TRAILER_MIX.flatMap((row) =>
 export function rigShare(ctx: TrafficCtx): number {
   const cfg = ctx.level?._cfg;
   if (!cfg) return 0;
-  if (cfg.theme === 'canyon' || cfg.oncoming === 'lane' || cfg.lanes <= 1) return SHARE_LANE;
-  return cfg.walls ? SHARE_WALLED : SHARE_OPEN;
+  // (the chance of a rig is what brings the MOVING traffic's rig count to the ask's
+  // share of it (steerRigAsk steers the ask by what is on screen), counting the vehicle being
+  // dealt: with an ask of 3 %, 0 rigs of 24 is a 75 % chance, 1 of 24 none - no rig clump blocks
+  // the next, and no step of 1/24 overshoots)
+  const { live, rigs } = movingCount(ctx);
+  const ask = ctx.rigAsk ??= SEEN_RIG_SHARE * START_ASK_PER_SCREEN;
+  return Math.max(0, Math.min(1, ask * (live + 1) - rigs));
 }
 
 /**
@@ -138,4 +169,31 @@ export function stepRigs(ctx: TrafficCtx, dt: number,
     if (slot.phys && stepRig) stepRig(tractor, slot.car.brakeLight || 0, dt);
     else lineUpTrailer(tractor, trailer);
   }
+}
+
+/**
+ * Reads the on-screen share of rigs and steers the dealing's ask towards SEEN_RIG_SHARE.
+ * @param ctx the traffic
+ * @param dt the step, s
+ * @param vis the screen test (x, y, road distance)
+ */
+export function steerRigAsk(ctx: TrafficCtx, dt: number,
+  vis: (x: number, y: number, dist: number) => boolean): void {
+  let screen = 0, rigs = 0;
+  for (const slot of ctx.list) {
+    if (slot.parked || Math.hypot(slot.car.vx, slot.car.vy) < MOVING_MS) continue;
+    const trailer = slot.rig ? (slot.car as unknown as Tractor).trailer : null;
+    if (!vis(slot.car.x, slot.car.y, slot.s) && !(trailer && vis(trailer.x, trailer.y, slot.s)))
+      continue;
+    screen++;
+    if (slot.rig) rigs++;
+  }
+  const keep = Math.exp(-dt / SHARE_TAU_S);
+  ctx.rigScreenS = (ctx.rigScreenS ?? 0) * keep + screen * dt;
+  ctx.rigSeenS = (ctx.rigSeenS ?? 0) * keep + rigs * dt;
+  if (ctx.rigScreenS < TRUST_VEHICLE_S) return;
+  const target = SEEN_RIG_SHARE, share = ctx.rigSeenS / ctx.rigScreenS;
+  const ask = ctx.rigAsk ?? target * START_ASK_PER_SCREEN;
+  ctx.rigAsk = Math.max(ASK_MIN, Math.min(ASK_MAX,
+    ask * (1 + dt / ASK_TAU_S * Math.max(-1, Math.min(1, (target - share) / target)))));
 }

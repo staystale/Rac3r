@@ -4,7 +4,7 @@
 // track temperature's strip (hud/tracktemp.ts): "FUEL 64%" and a bar, in the colour of its
 // state - enough to the end (COL.live), a stop due before the end (COL.warn), under a lap left
 // (COL.danger).
-import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import { drawHudLabel, drawHudPanel } from './widgets.ts';
 import { minimapBox } from './minimap.ts';
 import type { HudGame } from './hudtypes.ts';
@@ -43,12 +43,12 @@ export function drawHudFuel(ctx: CanvasRenderingContext2D, game: HudGame, rects:
   const gauge = game.fuelGauge;
   if (!gauge) return;
   const rect = fuelGaugeRect(rects, width);
-  const colour = gauge.lapsLeft < 1 ? COL.danger : gauge.reachesEnd ? COL.live : COL.warn;
-  drawHudPanel(ctx, rect, { fill: 'rgba(14,15,18,0.82)' });
+  const colour = gauge.lapsLeft < 1 ? HUDCOL.danger : gauge.reachesEnd ? HUDCOL.live : HUDCOL.warn;
+  drawHudPanel(ctx, rect, { fill: HUDCOL.stripFill });
   drawHudLabel(ctx, 'FUEL ' + Math.round(gauge.share * 100) + '%', rect.x + 8,
     rect.y + rect.h / 2, { size: 10, weight: 800, col: colour });
   const barX = rect.x + BAR_X, barW = rect.w - BAR_X - BAR_PAD, barY = rect.y + rect.h / 2 - 2;
-  ctx.fillStyle = 'rgba(255,255,255,0.14)';
+  ctx.fillStyle = HUDCOL.gaugeWell;
   ctx.fillRect(barX, barY, barW, 4);
   ctx.fillStyle = colour;
   ctx.fillRect(barX, barY, Math.max(2, barW * Math.max(0, Math.min(1, gauge.share))), 4);

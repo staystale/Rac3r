@@ -33,6 +33,18 @@ export const LOAD_TIPS: readonly string[] = [
 ];
 
 let lastIndex = -1;
+// ms a reader needs per word of a tip (owner 12-20: about 240 ms a word, a slow reading pace)
+const TIP_READ_MS_PER_WORD = 240;
+
+/**
+ * ms the tip given last needs to be read (with ?loadall the loading screen stays up this long at
+ * the least).
+ * @returns ms; 0 before any tip was given
+ */
+export function lastTipReadMs(): number {
+  if (lastIndex < 0) return 0;
+  return LOAD_TIPS[lastIndex].split(/\s+/).length * TIP_READ_MS_PER_WORD;
+}
 
 /**
  * A random tip, never the one given last.

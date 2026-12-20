@@ -8,7 +8,7 @@ import { inTrackUnderpass, underSpan } from "../world/trackunder.ts";
 import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
 import { cornerNudge } from "./cornerLine.ts";
-import { choiceStep } from "./linechoice.ts";
+import { gateBlindShape, isGateBlind } from "./gateBlind.ts";
 import { MIST_GROW, SPIN_THROTTLE_S, spinChance } from "./driverSlide.ts";
 
 // extra braking grip planned while ATTACKING (late braking into the corner)
@@ -169,6 +169,17 @@ export function mistakeStep(drv: Drv, path: AiPath, nearIdx: number) {
   return { latT, vMul, thrForce: state.t < state.thrUntil };
 }
 
+/**
+ * The grid lane's offset while the car eases onto the line from the start.
+ * @param state the driver's state (gridLat: its offset when it set off)
+ * @param applies true on the racing line with a grid lane to keep
+ * @param startK 1 at the start .. 0 once it is on the line
+ * @returns m off the line
+ */
+function gridOffset(state: Drv["state"], applies: boolean, startK: number): number {
+  return applies && startK > 0 && state.gridLat != null ? state.gridLat * startK : 0;
+}
+
 /** Shapes the lateral target: racing-line share and the grid lane at the start. */
 export function laneStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number, speed: number,
     latIn: number) {
@@ -200,6 +211,7 @@ export function laneStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number, sp
   // weavecheck 0 -> 4 hits), and once the move is over it takes the lane it is nearest, the move
   // folded into it so the target does not jump; the place across where the move ended is kept,
   // anywhere between the outer lanes' middles, easing to a lane's middle: laneHeld)
+  const blind = isGateBlind(drv.level, path === main);
   const lanes = path === main ? drv.line.lanes : undefined;
   if (lanes) {
     if (state.laneLat == null) {
@@ -210,12 +222,13 @@ export function laneStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number, sp
       state.laneLat = lane;
     }
     latT += state.laneLat;
-  } else if (startK > 0 && path === main && state.gridLat != null) latT += state.gridLat * startK;
+  } else latT += gridOffset(state, path === main && !blind, startK);
   // its own line through this corner (ai/cornerLine.ts)
-  const shape = path === main ? cornerNudge(drv, car, nearIdx) : null;
+  const corner = path === main ? cornerNudge(drv, car, nearIdx) : null;
+  // (?gateblind: and the straight run at the gate it knows: ai/gateBlind.ts)
+  const shape = blind ? gateBlindShape(drv, car, nearIdx, speed, corner) : corner;
+  if (blind) state.ownShape = shape;
   if (shape) latT += shape.here;
-  // ?linevary: its own line choice, off the grid lane's hold (ai/linechoice.ts)
-  latT += choiceStep(drv, path === main, nearIdx, startK);
   return { latT, lineOff, startK, shape };
 }
 

@@ -18,7 +18,12 @@ let code = 0;
 try {
   for (let seed = 1; seed <= SEEDS; seed++) {
     const errors = [];
-    const page = await openPage(browser, server.url, LEVEL, errors, `${QUERY}&noaudio=1&skip=world,ground,car`);
+    let page = null;
+      for (let tryN = 0; tryN < 4 && !page; tryN++) {
+        // (the PC is shared: a page that did not load in time is opened again)
+        try { page = await openPage(browser, server.url, LEVEL, errors, `${QUERY}&noaudio=1&skip=world,ground,car`); } catch { await new Promise((done) => setTimeout(done, 15000)); }
+      }
+      if (!page) throw new Error('page did not load');
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);
     // (a stage: the player drawn into the FIRST grid slot - drawGridSlot's own Math.random returns 0 - so every AI car starts at the line behind and is simulated the whole stage)
     await page.evaluate(() => {

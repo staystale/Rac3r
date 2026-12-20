@@ -108,7 +108,24 @@ export function lapOf(level: Level): number {
   if (level.endless || catOf(level) === 'test') return 0;
   if (level._lap) return level._lap();
   if (level.gen?.km) return level.gen.km * 1000;
-  return level.subtrack?.totalDist || 0;
+  // a stage with a set finish shows the stage you drive, not its road's run-out
+  if (level.stage?.finish) return level.stage.finish;
+  if (level.subtrack) return level.subtrack.totalDist || 0;
+  return builtLapOf(level);
+}
+
+/**
+ * The lap of a level the game builds on first use and carries no length before (a set rally
+ * stage, a hill climb; owner 12-17: "some track cards show no length"): its stage finish from one
+ * build, a generated stage's rounded as its own km is. Only the table's measuring
+ * (tools/laplengths.mjs) and a level not in the table come here.
+ * @param level the level
+ * @returns metres (0: none to show)
+ */
+function builtLapOf(level: Level): number {
+  const built = level._build?.();
+  if (built?.gen?.km) return built.gen.km * 1000;
+  return built?.stage?.finish || 0;
 }
 
 /**

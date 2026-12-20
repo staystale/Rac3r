@@ -1,6 +1,7 @@
 // ai/driverSteps.ts: the circuit driver's steering, speed, handbrake and slide steps.
 // Closures over one driver's state, racing line, traits and random stream (circuit.ts).
 import { carSurfMu } from '../physics/axlegrip.ts';
+import { gateSpeedCap } from "./gateBlind.ts";
 import { debugValue } from "../core/debug.ts";
 import { GRAVITY } from "../cars.ts";
 import { K_BRAKE, carGrip } from "./line.ts";
@@ -96,13 +97,11 @@ export function steerAim(car: AiCar, path: AiPath, nearIdx: number,
  */
 export function profileSpeed(line: RacingLine, car: AiCar, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, prof: ReturnType<typeof profileOf>,
-    latT: number, lineOff: number, aim: RejoinAim | null = null,
-    choice: ((index: number) => number) | null = null) {
+    latT: number, lineOff: number, aim: RejoinAim | null = null) {
   const pts = path.pts, spec = car.spec;
 let targetSpeed = Infinity; const span = Math.round((3 + speed * 0.25) / path.sp);
 for (let offset = 0; offset <= span; offset++) targetSpeed = Math.min(
     targetSpeed, prof[idx(nearIdx + offset)]);
-const choiceShift = (pos: number) => (choice ? choice(pos) - choice(nearIdx) : 0);
 const target = aim ? latT - aim.mistLat : latT;
 const latAt = (dist: number) => (aim ? lateralAhead(aim, target, dist, speed) : latT);
 const shape = aim && aim.shape;
@@ -110,10 +109,11 @@ if (path === line && (shape || Math.max(Math.abs(target), aim ? Math.abs(aim.act
   const brakeDecel = (debugValue("AI_KB") as number || K_BRAKE) * pts[nearIdx].mu * carGrip(
       spec).brakeG * GRAVITY, far = Math.round(
       (speed * speed / (2 * brakeDecel) + 15) / path.sp);
+  // (?gateblind: the speed it crosses the gate ahead at, braked to by the same rule as a bend)
+  targetSpeed = gateSpeedCap(shape, targetSpeed, brakeDecel);
   for (let offset = 0; offset <= far; offset += 2) {
     const pos = idx(nearIdx + offset), bend = pts[pos];
-    // (?linevary: its own line choice AT the bend, not the one it has now: ai/linechoice.ts)
-    const own = (shape ? shape.nudgeAt(pos) - shape.here : 0) + choiceShift(pos);
+    const own = shape ? shape.nudgeAt(pos) - shape.here : 0;   // its own line there
     const x = (lineOff + latAt(offset * path.sp) + own - bend.off!) * bend.turn;
     if (x > 0.3 && bend.R < 400) {
       const bendSpeed = prof[pos] * Math.sqrt(Math.max(0.4, (bend.R - x) / bend.R));

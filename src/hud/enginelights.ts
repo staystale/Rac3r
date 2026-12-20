@@ -3,7 +3,7 @@
 // banner). Dim when all is well, amber when warm (105 C), flashing red when hot (115 C), low on
 // oil, or seized (the oil can is amber from the first drop leaked). Every car has
 // both. The states come from physics/engineheat.ts engineLights.
-import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 import { engineLights, type EngineCar } from '../physics/engineheat.ts';
 
 // a dim light: there, but off
@@ -18,8 +18,8 @@ const FLASH_MS = 260;
  * @returns a colour
  */
 function lightColour(state: number, nowMs: number): string {
-  if (state === 1) return COL.warn;
-  if (state === 2) return Math.floor(nowMs / FLASH_MS) % 2 ? DIM : COL.danger;
+  if (state === 1) return HUDCOL.warn;
+  if (state === 2) return Math.floor(nowMs / FLASH_MS) % 2 ? DIM : HUDCOL.danger;
   return DIM;
 }
 

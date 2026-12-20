@@ -38,9 +38,12 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'much: this car is small and quick to wake.',
       target: onPedals(['throttle']) },
     { title: 'STEP 2: THE BOX',
-      text: () => 'The white STOP BOX is painted on the road 60 m straight ahead: it comes into '
+      text: () => (FIX.tcmissions2 ? 'Pull out of the bay, turn RIGHT and head east. The white '
+        + 'STOP BOX is painted on the road about 50 m ahead of you: it comes into view as you '
+        + 'drive. Steer with small moves.'
+        : 'The white STOP BOX is painted on the road 60 m straight ahead: it comes into '
         + 'view as you drive. Keep the car straight and drive towards it. Steer with small '
-        + 'moves.',
+        + 'moves.'),
       target: onCar },
     { title: 'STEP 3: BRAKE',
       text: () => 'Lift off the gas early, then press BRAKE gently so the whole car stops inside '
@@ -189,7 +192,8 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'you resit this test only.',
       target: onCar },
     { title: 'THE ROUTE',
-      text: () => 'Out of the forecourt turn RIGHT, then LEFT at the T. Over the zebra, take the '
+      text: () => 'You start at the kerb of the service road, facing the T: turn LEFT at the end. '
+        + 'Over the zebra, take the '
         + '2ND EXIT at the roundabout. Stop in the HILL BOX and pull away. 3RD EXIT at the next '
         + 'roundabout, RIGHT into Park Street, reverse into the marked bay. Then west, RIGHT '
         + 'up the spine, 1ST EXIT, over the zebra, RIGHT and back to the office box.',
@@ -206,15 +210,16 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'no painted line to follow: read the signs.'),
       target: onCar },
     { title: 'SLOW DOWN',
-      text: () => 'Keep to 30 mph (48 km/h). Over it is a minor fault; over 35 mph (56 km/h) '
-        + 'for more than a second fails. Take roundabouts under 19 mph and the zebra under 12 '
-        + 'mph, or each is a minor fault.',
+      text: () => 'The limit on the site is 30 mph (48 km/h), on the signs along the route. Over '
+        + 'it is a minor fault; over 35 mph (56 km/h) for more than a second fails. There is '
+        + 'no other speed to keep: slow down for roundabouts and the zebra as you would in '
+        + 'real life, to give way to anyone.',
       target: (scene: GuideScene) => scene.L.speed },
     { title: 'BIG AND SMALL MISTAKES',
       text: () => 'FAIL AT ONCE: hitting anything, a cone knocked, RESET, off the road for '
         + 'over 2 seconds, over 35 mph, or giving up half-parked. FIVE MINORS FAIL: a light '
-        + 'touch, a cone brushed, over 30 mph, a fast roundabout or zebra, rolling back on '
-        + 'the hill, a crooked park'
+        + 'touch, a cone brushed, over 30 mph, rolling back on the hill, a crooked '
+        + 'park'
         + (FIX.tcexaminer ? ', over the centre line for a second. SIGNALLING IS JUDGED: use '
           + 'the indicator (the arrow buttons, or Q and E) in good time before every turn, '
           + 'before you leave a roundabout, before you pull up and before you move off. '

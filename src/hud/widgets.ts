@@ -1,7 +1,7 @@
 // hud/widgets.ts — shared HUD drawing primitives: margins, time format, panel, label, button.
 // Pure moves out of hud.ts.
 
-import { COL } from '../world/colours.ts';
+import { HUDCOL } from './hudpalette.ts';
 
 export const MARGIN = 12;              // minimum margin
 export const BTN_H = 34;          // >= 30px touch target; the repeated ones (pedals) are 72px
@@ -30,15 +30,81 @@ export function fmtTime(seconds: number): string {
   return `${minutes}:${String(sec).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
 }
 
+// px: the pixel bevel's black edge, and the inset line inside it
+const BEVEL_EDGE_PX = 2, BEVEL_LINE_PX = 2;
+// css px: the bevel's hard drop shadow's offset, and its colour
+const BEVEL_SHADOW_PX = 3, BEVEL_SHADOW = 'rgba(0,0,0,0.45)';
+
 /**
- * Draw a rounded HUD panel.
+ * Draws the menu's pixel panel: a hard drop shadow, a black 2 px edge, an inset 2 px
+ * line, the fill (hud/hudpalette.ts). A panel with no outline (stroke null) is a plain square.
  * @param ctx the HUD context
  * @param rect where
- * @param style its fill and outline (null: none)
+ * @param fill the fill
+ * @param stroke the inset line's colour (null: a plain square, no bevel)
+ */
+function drawBevelPanel(ctx: CanvasRenderingContext2D, rect: HudRect, fill: string,
+  stroke: string | null): void {
+  if (stroke === null) {
+    ctx.fillStyle = fill;
+    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    return;
+  }
+  ctx.fillStyle = BEVEL_SHADOW;
+  ctx.fillRect(rect.x + BEVEL_SHADOW_PX, rect.y + BEVEL_SHADOW_PX, rect.w, rect.h);
+  ctx.fillStyle = fill;
+  ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+  ctx.lineWidth = BEVEL_EDGE_PX;
+  ctx.strokeStyle = '#000000';
+  ctx.strokeRect(rect.x + BEVEL_EDGE_PX / 2, rect.y + BEVEL_EDGE_PX / 2, rect.w - BEVEL_EDGE_PX,
+    rect.h - BEVEL_EDGE_PX);
+  const inset = BEVEL_EDGE_PX + BEVEL_LINE_PX / 2;
+  ctx.lineWidth = BEVEL_LINE_PX;
+  ctx.strokeStyle = stroke;
+  ctx.strokeRect(rect.x + inset, rect.y + inset, rect.w - 2 * inset, rect.h - 2 * inset);
+}
+
+/**
+ * Draws a round pedal's body: the bevel's black edge and inset ring.
+ * @param ctx the HUD context
+ * @param centre the pedal's middle, css px
+ * @param centre.x px
+ * @param centre.y px
+ * @param radius the pedal's radius, css px
+ * @param fill the fill
+ */
+export function drawHudRound(ctx: CanvasRenderingContext2D,
+  centre: { x: number; y: number }, radius: number, fill: string): void {
+  ctx.beginPath();
+  ctx.arc(centre.x, centre.y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = BEVEL_EDGE_PX;
+  ctx.strokeStyle = '#000000';
+  ctx.beginPath();
+  ctx.arc(centre.x, centre.y, radius - BEVEL_EDGE_PX / 2, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = BEVEL_LINE_PX;
+  ctx.strokeStyle = HUDCOL.panelEdge;
+  ctx.beginPath();
+  ctx.arc(centre.x, centre.y, radius - BEVEL_EDGE_PX - BEVEL_LINE_PX / 2, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+/**
+ * Draw a HUD panel: the menu's pixel panel.
+ * @param ctx the HUD context
+ * @param rect where
+ * @param style its fill and outline (null: none); plain keeps a soft rounded shape (a drawing,
+ *   not a panel: the diagram's car, the siren's lit half)
  */
 export function drawHudPanel(ctx: CanvasRenderingContext2D, rect: HudRect,
-  { fill = 'rgba(27,29,34,0.88)', stroke = 'rgba(255,255,255,0.14)' }:
-  { fill?: string; stroke?: string | null } = {}): void {
+  { fill = HUDCOL.panelFill, stroke = HUDCOL.panelEdge, plain = false }:
+  { fill?: string; stroke?: string | null; plain?: boolean } = {}): void {
+  if (!plain) {
+    drawBevelPanel(ctx, rect, fill, stroke);
+    return;
+  }
   ctx.fillStyle = fill;
   ctx.beginPath();
   const rad = 8;
@@ -67,7 +133,8 @@ export function drawHudPanel(ctx: CanvasRenderingContext2D, rect: HudRect,
 // maxW: shrink the font until the text fits (long car names: "Lamburghini Hurrikan" ran into TUNE
 // and the drive tag)
 export function drawHudLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
-  { size = 12, col = COL.hudText, align = 'left', weight = 600, maxW = 0 }: LabelStyle = {}): void {
+  { size = 12, col = HUDCOL.value, align = 'left', weight = 600, maxW = 0 }: LabelStyle =
+  {}): void {
   ctx.fillStyle = col;
   ctx.font = `${weight} ${size}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
   if (maxW) while (size > 7 && ctx.measureText(text).width > maxW) {
@@ -94,6 +161,6 @@ export function drawHudButton(ctx: CanvasRenderingContext2D,
   drawHudLabel(ctx, button.label || '', button.x + button.w / 2, button.y + button.h / 2, {
     size: button === rects.help ? 14 : 10.5, align: 'center', weight: button === rects.help
       ? 700 : 600,
-    col: isMuted ? COL.danger : COL.hudText,
+    col: isMuted ? HUDCOL.mute : HUDCOL.text,
   });
 }

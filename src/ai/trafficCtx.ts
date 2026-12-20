@@ -293,6 +293,9 @@ export interface TrafficCtx {
   stuckOut?: number; stuckSeen?: number;
   // rigs put on the road, and those a spot's room refused (ai/trafficRig.ts)
   rigsMade?: number; rigsRefused?: number;
+  // the rigs: the ask the dealing aims at, and the on-screen vehicle-seconds and rig-seconds it
+  // is steered by (ai/trafficRig.ts steerRigAsk)
+  rigAsk?: number; rigScreenS?: number; rigSeenS?: number;
   visHits: number;
   // the LIVE cars (drawn + collided); a parked slot (waiting for a free off-screen spot)
   // is not in it

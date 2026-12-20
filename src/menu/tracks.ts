@@ -324,6 +324,7 @@ function addTrackCard(menu: Menu, grid: HTMLElement, level: Level) {
     button.appendChild(canvas);
     addElement(button, 'span', 'STAGE GENERATOR', 'nm');
     addElement(button, 'span', 'RALLY STAGE · NEW EVERY TIME', 'k');
+    addLength(button, [level]);
     return;
   }
   addThumb(button, menu.thumbs!, level.id);
@@ -346,7 +347,8 @@ function addLength(button: HTMLElement, levels: Level[]) {
   if (!laps.length) return;
   const inKm = (metres: number) => (metres / 1000).toFixed(2);
   const low = Math.min(...laps), high = Math.max(...laps);
-  const word = levels.every((level) => catOf(level) === 'rally') ? 'STAGE' : 'LAP';
+  const word = levels.every((level) => menuCatOf(level) === 'hillclimb') ? 'COURSE'
+    : levels.every((level) => catOf(level) === 'rally') ? 'STAGE' : 'LAP';
   addElement(button, 'span', laps.length > 1
     ? `${word}S ${inKm(low)}-${inKm(high)} KM` : `${word} ${inKm(low)} KM`, 'k');
 }

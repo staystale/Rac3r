@@ -30,18 +30,75 @@ export const TEST_LIST: TestEntry[] = [
       + 'different with the switch off.',
   },
   {
+    id: 'loadall',
+    added: '2026-12-20',
+    name: 'Loading screen: everything loads behind it, the bar tells the truth',
+    where: 'Test link + &loadall=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): '
+      + 'start a rally stage (Sweaty Lamb, Dakar 1), a circuit, a hill climb, the highway; '
+      + 'also RESTART',
+    try: 'Watch the bar: it should move all the way with the work, never go back, never sit full '
+      + 'before the screen goes. Then the fly-in: the earlier cars\' tyre marks on a stage should '
+      + 'already be on the ground from the first picture, nothing popping in; the first seconds '
+      + 'of the race should not hitch. The screen now stays up long enough to read its tip '
+      + '(240 ms a word, about 3 s).',
+    wrong: 'A bar that stalls for seconds, jumps, or goes back; marks appearing during the '
+      + 'fly-in; a hitch in the first seconds of the race; a loading screen that is clearly '
+      + 'longer than without &loadall=1.',
+  },
+  {
+    id: 'hwsolofix',
+    added: '2026-12-20',
+    name: 'Highway runs with a finish: one start line, one finish line, solo too',
+    where: 'Test mode > an endless road, AI 0 (and again with AI), FINISH 5 KM or 3 MIN',
+    try: 'Solo 5 KM: wait behind the lights through the rolling start. TO GO must stay at 5.00 '
+      + 'KM until the green, then count down from there. At 5 km the chequered line comes and '
+      + 'the RESULTS show your time. Solo 3 MIN: TIME LEFT starts at the green, the results '
+      + 'show at 0 with the distance. With AI: the same line for everyone.',
+    wrong: 'The counter moving before the green, the finish never firing solo, no results '
+      + 'screen, the chequered line not where the counter reaches 0, an endless solo run '
+      + 'getting lights or a finish.',
+  },
+  {
+    id: 'picload',
+    added: '2026-12-20',
+    name: 'Pictures at load: the hand-made pictures are read during the opening loading screen',
+    where: 'Test link + &picload=1, ideally on a slow connection: TEST MODE > ENDLESS ROADS',
+    try: 'Open the game cold (clear the site data) and watch the loading bar, then TEST MODE > '
+      + 'ENDLESS ROADS: the scenery cards must show their pictures from the first frame, never '
+      + 'the painted card first. Also look at the track list.',
+    wrong: 'A scenery card that shows the code-painted picture for a moment, a loading screen '
+      + 'that takes much longer, a picture missing, anything different with the switch off.',
+  },
+  {
+    id: 'gateblind',
+    added: '2026-12-20',
+    name: 'Gate by gate: the AI knows only the next gate, so they no longer all drive one line',
+    where: 'Test link + &gateblind=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): '
+      + 'any Dakar stage, a full field, you started near the back',
+    try: 'Watch the cars ahead and their tracks between two gates: each car drives straight at a '
+      + 'point of its own in the next gate (some by the door, some out toward the end flags) and '
+      + 'turns toward the following one only after it passes the gate, so the field spreads '
+      + 'across the open ground and bends at the gates. The marks on the ground match. You, the '
+      + 'compass, the gates and the map are as without the switch. MEASURED: the field is far '
+      + 'slower (the salt lake +160 %, the others hardly finish) with many put-backs.',
+    wrong: 'A car circling or stopped at a gate, a car missing a gate, cars all still on one '
+      + 'line, a field that crashes much more or is far slower, marks that do not match where '
+      + 'the cars drive, anything different for you.',
+  },
+  {
     id: 'linevary',
     added: '2026-12-17',
-    name: 'Dakar line variety: each AI driver picks its own line within the open ground',
-    where: 'Test link + &linevary=1 (with &tracks=1 for the laid tracks): a Dakar stage, an '
-      + 'Ouninpohja-style gravel stage, then a tarmac circuit, with a full field',
-    try: 'Watch the field on a straight or in open desert: the cars spread over a few close '
-      + 'lines (a metre or two), mostly overlapping, and draw together into the corners. With '
-      + '&tracks=1 the tracks of the cars ahead run in several close lines and match how the '
-      + 'cars drive. Then a circuit: nothing should look different.',
-    wrong: 'Every car still on one line on Dakar, cars strung wide across a narrow road, a '
-      + 'driver slower or off more often than before, a circuit that drives differently, laid '
-      + 'tracks that do not match the cars, anything different with the switch off.',
+    name: 'Laid tracks follow where the AI really drives: a few close lines and the odd off, and '
+      + 'they are in place before the fly-in',
+    where: 'Test link + &tracks=1&linevary=1: a Dakar stage (the salt lake, Dakar 6), Ouninpohja, '
+      + 'with a full field and you near the back',
+    try: 'On the loading screen the bar now also covers the tracks. Watch the fly-in: the earlier '
+      + 'cars\' tracks are already on the ground, nothing pops in. On the stage: the tracks run '
+      + 'in a few close, steady lines like the real field, here and there one car\'s track '
+      + 'swings out wide and back smoothly (an off). Live driving is as without the switch.',
+    wrong: 'Tracks arching or swerving like chicanes, loops, every track exactly the same, '
+      + 'marks appearing late as you arrive, a clearly longer loading screen, anything different '
+      + 'in how the cars drive, tracks on a circuit.',
   },
   {
     id: 'tracks',
@@ -68,18 +125,27 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Test Centre: the missions get harder, and the full TEST (mission 5)',
     where: 'Test link + &tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
     try: 'The list is now 1 pull away, 2 the lap, 3 the cone slalom, 4 parking, 5 THE TEST. '
-      + 'Mission 3: only cones, no painted line: weave one side, then the other, then drive '
-      + 'forward and stop in the painted box (no reversing). Mission 5: follow the blue signs '
-      + 'at every turn (right out of the forecourt, left at the T, over the zebra slowly, the '
-      + '2nd exit at the roundabout, stop in the hill box and pull away, the 3rd exit at the next '
-      + 'roundabout, right into Park Street, reverse into the marked bay, back by the spine '
-      + 'and the 1st exit, right to the office, stop in its box). A hit, RESET, a knocked cone, '
-      + 'over 35 mph for a second or off the road fails at once; five minor faults (over 30 mph, '
-      + 'a roundabout or the zebra taken fast, rolling back on the hill, a brushed cone, a '
-      + 'crooked park) fail it. Fail 5 and you resit 5 only. Do the signs tell you where to go?',
+      + 'Each starts where a lesson would: 1 parked in a forecourt bay (pull out, turn right, '
+      + 'stop in the box), 2 on the ring road, 3 on the cone course, 4 on car park A\'s entrance '
+      + 'road by the service road, 5 at the kerb of the service road facing the T. Mission 3: '
+      + 'only cones, no painted line: weave one side, then the other, then drive forward and '
+      + 'stop in the painted box (no reversing). Mission 5 (with the blue signs, without the '
+      + 'examiner): left at the T, over the zebra, the 2nd exit at the roundabout, stop in the '
+      + 'hill box and pull away, the 3rd exit at the next roundabout, right into Park Street, '
+      + 'reverse into the marked bay, back by the spine and the 1st exit, right to the office, '
+      + 'stop in its box. The ONLY speed limit is 30 mph, on white 30 signs beside the road: no '
+      + 'speed is set at the zebra or the roundabouts (take them slowly enough to give way: '
+      + 'there are no walkers at the zebra yet). A hit, RESET, a knocked cone, over 35 mph for a '
+      + 'second or off the road fails at once; five minor faults (over 30 mph, rolling back on '
+      + 'the hill, a brushed cone, a crooked park) fail it. Fail 5 and you resit 5 only. When a '
+      + 'card stops the game (the first rules, the hill start) the sounds go quiet too and come '
+      + 'back when you close it.',
     wrong: 'Not knowing where to turn, a sign in the road, a minor listed that you did not '
-      + 'commit, a fail with the wrong reason on the sheet, the sheet text overlapping or cut '
-      + 'off, or anything different with the switch off.',
+      + 'commit (above all a speed one on a slow zebra or roundabout), a speed fault where no '
+      + '30 sign or word of the examiner told you the limit, engine or tyre sound while a card '
+      + 'is up, a start that is not on a road, at a junction or in a bay, a fail with the wrong '
+      + 'reason on the sheet, the sheet text overlapping or cut off, or anything different with '
+      + 'the switch off.',
   },
   {
     id: 'tcexaminer',
@@ -87,12 +153,12 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Test Centre: the examiner speaks, UK road paint, and keeping left is tested',
     where: 'Test link + &tcmissions2=1&tcexaminer=1: TEST GROUNDS, '
       + 'TEST CENTRE, MISSIONS, 5 (THE TEST)',
-    try: 'Mission 5: no blue boards now. A box (the walkthrough\'s own look, titled EXAMINER) says '
-      + 'FOLLOW THE ROAD AHEAD AND KEEP LEFT at the start, then TAKE THE FIRST ROAD ON THE RIGHT '
-      + '(the road out of the forecourt, past the turning circle: go round the circle or straight '
-      + 'across, both count), then AT THE END OF THE ROAD, TURN LEFT, AT THE ROUNDABOUT TAKE THE '
-      + 'SECOND EXIT and so on, and goes when the junction is done. TRY A WRONG TURN (miss the '
-      + 'first road, or take the little side road on the right before the T): after a few '
+    try: 'Mission 5: no blue boards now (the white 30 signs stay). You start at the kerb of the '
+      + 'service road, facing the one road with the T ahead. A box (the walkthrough\'s own look, '
+      + 'titled EXAMINER) says WHEN IT IS SAFE, PULL AWAY AND KEEP LEFT. THE LIMIT HERE IS 30 MPH '
+      + '(48 KM/H), then AT THE END OF THE ROAD, TURN LEFT, AT THE ROUNDABOUT TAKE THE SECOND '
+      + 'EXIT and so on, and goes when the junction is done. TRY A WRONG TURN (right at the T '
+      + 'instead of left, or the little side road on the right before it): after a few '
       + 'seconds he says THAT IS NOT THE WAY I ASKED, TURN ROUND AND GO BACK TO THE JUNCTION, and '
       + 'the test carries on when you are back on the way. SIGNALLING: use the arrow buttons (or '
       + 'Q / E) before each turn, before leaving a roundabout, before pulling up and before '
