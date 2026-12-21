@@ -61,12 +61,13 @@ try {
     await tap('BACK'); await tap('STORY'); await tap('DRIVING TEST'); await shot('10-missions');
     await page.locator('#menu button.cat').first().click(); await page.waitForTimeout(3000);
     say(tag + ' driving test sets tried', (await store()).save.tried === true);
-    // a fresh browser takes the code
+    // a fresh browser takes the code (the race page is let go first: the PC is small)
+    await page.goto('about:blank');
     const ctx2 = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
     const page2 = await ctx2.newPage(); const errs2 = [];
     page2.on('pageerror', (err) => errs2.push(String(err)));
     await page2.goto(srv.url + '/?touch=1&menu=1&guide=0&story=1');
-    await page2.waitForSelector('#menu button'); await page2.waitForTimeout(1200);
+    await page2.waitForSelector('#menu button', { timeout: 90000 }); await page2.waitForTimeout(1200);
     const tap2 = async (text) => { await page2.waitForTimeout(650);
       await page2.locator('#menu button', { hasText: text }).first().click(); await page2.waitForTimeout(450); };
     await tap2('STORY'); await tap2('PASTE A SAVE CODE');
