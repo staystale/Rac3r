@@ -12,39 +12,42 @@ export interface SponsorBrand {
   id: string;
   name: string;
   tier: SponsorTier;
+  // the owner has approved this brand's art (its batch sheet); only approved art goes on the
+  // trackside boards (?sponsorboards)
+  approved: boolean;
 }
 
 export const SPONSOR_BRANDS: SponsorBrand[] = [
-  { id: 'castrait', name: 'CASTRAIT', tier: 'big' },
-  { id: 'moanster', name: 'MOANSTER', tier: 'big' },
-  { id: 'spum', name: 'SPUM', tier: 'national' },
-  { id: 'ron', name: "HONEST RON'S CAR SALES", tier: 'local' },
+  { id: 'castrait', name: 'CASTRAIT', tier: 'big', approved: true },
+  { id: 'moanster', name: 'MOANSTER', tier: 'big', approved: true },
+  { id: 'spum', name: 'SPUM', tier: 'national', approved: true },
+  { id: 'ron', name: "HONEST RON'S CAR SALES", tier: 'local', approved: true },
   // the car makers (a works bonus when you race their make: NOTES, owner 12-21)
-  { id: 'fjord', name: 'FJORD', tier: 'maker' },
-  { id: 'nissun', name: 'NISSUN', tier: 'maker' },
-  { id: 'lamburghini', name: 'LAMBURGHINI', tier: 'maker' },
-  { id: 'jcbee', name: 'JCBEE', tier: 'maker' },
-  { id: 'dodgydave', name: "DODGY DAVE'S DISCOUNT MOTORS", tier: 'local' },
-  { id: 'cash4clunkers', name: 'CASH 4 CLUNKERS', tier: 'local' },
-  { id: 'arthurdally', name: 'ARTHUR DALLY MOTORS', tier: 'local' },
-  { id: 'slippypistons', name: 'SLIPPY PISTONS', tier: 'local' },
-  { id: 'muddybank', name: 'MUDDY BANK', tier: 'local' },
-  { id: 'creemoil', name: 'CREEM OIL', tier: 'national' },
-  { id: 'halfwords', name: 'HALFWORDS', tier: 'national' },
-  { id: 'kwikfib', name: 'KWIK FIB', tier: 'national' },
-  { id: 'autograss', name: 'AUTOGRASS', tier: 'national' },
-  { id: 'gocompared', name: 'GO COMPARED', tier: 'national' },
-  { id: 'rockscar', name: 'ROCKSCAR', tier: 'big' },
-  { id: 'shelled', name: 'SHELLED', tier: 'big' },
-  { id: 'totalled', name: 'TOTALLED', tier: 'big' },
-  { id: 'essno', name: 'ESSNO', tier: 'big' },
-  { id: 'botch', name: 'BOTCH', tier: 'big' },
-  { id: 'brembro', name: 'BREMBRO', tier: 'big' },
-  { id: 'wreckaro', name: 'WRECKARO', tier: 'big' },
-  { id: 'osrum', name: 'OSRUM', tier: 'big' },
-  { id: 'redbullock', name: 'RED BULLOCK', tier: 'top' },
-  { id: 'gulp', name: 'GULP', tier: 'top' },
-  { id: 'marteeny', name: 'MARTEENY', tier: 'top' },
+  { id: 'fjord', name: 'FJORD', tier: 'maker', approved: true },
+  { id: 'nissun', name: 'NISSUN', tier: 'maker', approved: true },
+  { id: 'lamburghini', name: 'LAMBURGHINI', tier: 'maker', approved: true },
+  { id: 'jcbee', name: 'JCBEE', tier: 'maker', approved: true },
+  { id: 'dodgydave', name: "DODGY DAVE'S DISCOUNT MOTORS", tier: 'local', approved: true },
+  { id: 'cash4clunkers', name: 'CASH 4 CLUNKERS', tier: 'local', approved: true },
+  { id: 'arthurdally', name: 'ARTHUR DALLY MOTORS', tier: 'local', approved: true },
+  { id: 'slippypistons', name: 'SLIPPY PISTONS', tier: 'local', approved: true },
+  { id: 'muddybank', name: 'MUDDY BANK', tier: 'local', approved: true },
+  { id: 'creemoil', name: 'CREEM OIL', tier: 'national', approved: true },
+  { id: 'halfwords', name: 'HALFWORDS', tier: 'national', approved: true },
+  { id: 'kwikfib', name: 'KWIK FIB', tier: 'national', approved: true },
+  { id: 'autograss', name: 'AUTOGRASS', tier: 'national', approved: true },
+  { id: 'gocompared', name: 'GO COMPARED', tier: 'national', approved: true },
+  { id: 'rockscar', name: 'ROCKSCAR', tier: 'big', approved: true },
+  { id: 'shelled', name: 'SHELLED', tier: 'big', approved: true },
+  { id: 'totalled', name: 'TOTALLED', tier: 'big', approved: true },
+  { id: 'essno', name: 'ESSNO', tier: 'big', approved: true },
+  { id: 'botch', name: 'BOTCH', tier: 'big', approved: true },
+  { id: 'brembro', name: 'BREMBRO', tier: 'big', approved: true },
+  { id: 'wreckaro', name: 'WRECKARO', tier: 'big', approved: true },
+  { id: 'osrum', name: 'OSRUM', tier: 'big', approved: true },
+  { id: 'redbullock', name: 'RED BULLOCK', tier: 'top', approved: true },
+  { id: 'gulp', name: 'GULP', tier: 'top', approved: true },
+  { id: 'marteeny', name: 'MARTEENY', tier: 'top', approved: true },
 ];
 
 // A sticker's size, art px: SPRITE_PPM 17.3 px a metre makes it 1.04 x 0.58 m, the size of a
@@ -62,13 +65,17 @@ export type SponsorArtKind = 'sticker' | 'board';
 const IMAGES = new Map<string, HTMLImageElement>();
 
 /**
- * Loads every brand's pictures (call once before the first frame that draws one).
+ * Loads the brands' pictures (call once before the first frame that draws one).
+ * @param options stickers: the car stickers too; onlyApproved: leave out brands not yet approved
  * @returns resolves when all are decoded; a missing picture is left out
  */
-export async function loadSponsorArt(): Promise<void> {
+export async function loadSponsorArt(
+  options: { stickers: boolean; onlyApproved: boolean }): Promise<void> {
   const loads: Promise<void>[] = [];
+  const kinds: SponsorArtKind[] = options.stickers ? ['sticker', 'board'] : ['board'];
   for (const brand of SPONSOR_BRANDS) {
-    for (const kind of ['sticker', 'board'] as const) {
+    if (options.onlyApproved && !brand.approved) continue;
+    for (const kind of kinds) {
       const image = new Image();
       image.src = ART_DIR + brand.id + '-' + kind + '.png';
       loads.push(image.decode().then(() => { IMAGES.set(brand.id + kind, image); },

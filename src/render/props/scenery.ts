@@ -7,6 +7,8 @@ import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 import { FIX } from '../../core/fixes.ts';
 import { SPONSOR_BRANDS, sponsorImage } from '../../sponsors.ts';
+import { sponsorOfBoard } from '../../sponsorboards.ts';
+import { LEVEL } from '../../world/state.ts';
 import { PLANE_SPAN_M, SCULPTURE_M } from '../../world/barriers.ts';
 
 /**
@@ -522,18 +524,24 @@ const ADVERT_MIN_M = 10;
 const TURNED_MIN = 0.02;
 
 /**
- * The sponsor picture a board shows under ?stickersample, in place of its label and frame.
+ * The sponsor picture a board shows in place of its label and frame: under ?stickersample the
+ * brands in turn, under ?sponsorboards the board's own sponsor (sponsorboards.ts).
  * @param prop the board
- * @returns the picture, or null (not under the sample, a sign, or not loaded)
+ * @returns the picture, or null (a sign, an exit panel, not an advert, or not loaded)
  */
-function sampleBoardPicture(prop: Prop): HTMLImageElement | null {
-  if (!FIX.stickersample || prop.blue || (prop.signW ?? BOARD_W_M) < ADVERT_MIN_M) return null;
-  let brandAt = SAMPLE_BOARD_BRAND.get(prop);
-  if (brandAt === undefined) {
-    brandAt = boardsDealt++ % SPONSOR_BRANDS.length;
-    SAMPLE_BOARD_BRAND.set(prop, brandAt);
+function sponsorPicture(prop: Prop): HTMLImageElement | null {
+  if (prop.blue || (prop.signW ?? BOARD_W_M) < ADVERT_MIN_M) return null;
+  if (FIX.stickersample) {
+    let brandAt = SAMPLE_BOARD_BRAND.get(prop);
+    if (brandAt === undefined) {
+      brandAt = boardsDealt++ % SPONSOR_BRANDS.length;
+      SAMPLE_BOARD_BRAND.set(prop, brandAt);
+    }
+    return sponsorImage(SPONSOR_BRANDS[brandAt].id, 'board');
   }
-  return sponsorImage(SPONSOR_BRANDS[brandAt].id, 'board');
+  if (!FIX.sponsorboards) return null;
+  const brand = sponsorOfBoard(prop, LEVEL.id);
+  return brand ? sponsorImage(brand.id, 'board') : null;
 }
 
 /**
@@ -553,7 +561,7 @@ export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   view.ctx.fillStyle = '#3a2d21';
   view.ctx.fillRect(-boardW / 2 + 1 * ppm, -boardH / 2, 0.4 * ppm, boardH + 2);
   view.ctx.fillRect(boardW / 2 - 1.4 * ppm, -boardH / 2, 0.4 * ppm, boardH + 2);
-  const picture = sampleBoardPicture(prop);
+  const picture = sponsorPicture(prop);
   if (picture) {
     // a board turned off the grid is drawn smoothed: nearest-neighbour drops and doubles pixels
     // along the turn (measured, tools/sponsorart/rotatecheck.mjs: RMS error 15.5 -> 2.6, pixels
