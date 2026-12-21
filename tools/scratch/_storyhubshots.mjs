@@ -94,7 +94,7 @@ async function strip(page, lengthMs) {
     const [zoom, cover] = await page.evaluate(() => {
       const root = document.querySelector('body > div[style*="z-index: 15"]');
       const matrix = root ? new DOMMatrix(getComputedStyle(root.firstChild).transform) : null;
-      return [window.__game.renderer.drawnZoom, !root || root.style.visibility !== 'visible' ? ''
+      return [window.__game.renderer.drawnZoom, !root ? ''
         : '  c ' + Math.round(matrix.m41)];
     });
     shots.push([at + '  z ' + (zoom === undefined ? '?' : zoom.toFixed(2)) + cover,
@@ -249,7 +249,7 @@ if (want('motion')) {
         const layer = document.querySelector('body > div[style*="z-index: 15"]');
         const piece = layer && layer.querySelector('canvas');
         const anim = piece ? piece.getAnimations()[0] : null;
-        window.__mo.push([performance.timeOrigin + now, layer ? layer.style.visibility : '-',
+        window.__mo.push([performance.timeOrigin + now, layer ? 'visible' : '-',
           anim ? Math.round(anim.currentTime) : -1]);
         requestAnimationFrame(loop);
       };
@@ -297,8 +297,7 @@ if (want('cover')) {
   const { page, context } = await open(844, 390, base + '&night=0&hubcar=hatch-rwd&flyslow=3');
   const covered = () => page.waitForFunction(() => {
     const root = document.querySelector('body > div[style*="z-index: 15"]');
-    return root && root.style.visibility === 'visible'
-      && new DOMMatrix(getComputedStyle(root.firstChild).transform).m41 === 0;
+    return root && new DOMMatrix(getComputedStyle(root.firstChild).transform).m41 === 0;
   }, null, { timeout: 120000, polling: 50 });
   const look = async (name) => {
     await covered();
