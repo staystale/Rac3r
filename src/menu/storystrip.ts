@@ -10,6 +10,7 @@ const pounds = (amount: number): string => '£' + amount.toLocaleString('en-GB')
 // the hub's layout (the colours are the pixel menu's: menu/palette.ts, pixelstyle.ts)
 export const HUB_CSS = `
 #menu.hub { padding-top: 54px; box-sizing: border-box; }
+#menu.hub .pane > button { flex: none; }
 #menu .hstrip { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 6px; \
 padding: 6px; box-sizing: border-box; z-index: 2; pointer-events: none; }
 #menu .hcell { flex: 1; min-width: 0; padding: 4px 8px 5px; background: #2c2128; \

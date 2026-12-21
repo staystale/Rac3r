@@ -89,6 +89,18 @@ if (want('fly')) {
   await context.close();
 }
 
+if (want('dbg')) {
+  for (const query of ['&veilms=2400', '']) {
+    const { page, context } = await open(390, 844, base + '&night=0&hubcar=hatch-rwd' + query);
+    await tapStory(page);
+    await atHome(page);
+    await page.waitForTimeout(3500);
+    console.log(query || 'default', JSON.stringify(await page.evaluate(() => { const r = window.__game.renderer; return { zoom: r.zoom ?? null, PPM: r.PPM, W: r.W, H: r.H, car: [window.__game.car.x, window.__game.car.y], canvas: document.getElementById('c').style.cssText }; })));
+    await page.screenshot({ path: `${OUT}dbg${query ? '-slow' : ''}.png` });
+    await context.close();
+  }
+}
+
 if (want('taps')) {
   // the taps on the scene: the joker arrow opens EVENTS, the vehicle opens the garage
   const { page, context } = await open(390, 844, base + '&night=0&hubcar=hatch-rwd');
@@ -175,8 +187,9 @@ if (want('overlap')) {
           t: (el.textContent || '').trim().slice(0, 24) })).filter((e) => e.r.width > 0 && e.t);
         const out = [];
         for (const e of rects) {
-          if (e.r.left < -1 || e.r.top < -1 || e.r.right > innerWidth + 1
-            || e.r.bottom > innerHeight + 1) out.push(`off-screen: ${e.t}`);
+          const scrolls = !!e.el.closest('.pane');   // (a pane scrolls down: only sideways counts)
+          if (e.r.left < -1 || e.r.right > innerWidth + 1 || (!scrolls && (e.r.top < -1
+            || e.r.bottom > innerHeight + 1))) out.push(`off-screen: ${e.t}`);
         }
         for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
           const a = rects[i], b = rects[j];
