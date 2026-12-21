@@ -1,4 +1,4 @@
-// ft-climb.mjs - round 5: the hill climb's AI car(s) every 2 s: line index, speed, plan target, off the road. One seed per process.
+// ft-climb.mjs - round 5: the hill climb's AI car(s) every 10 frames until it is gone: line index, speed, plan target, off the road. One seed per process.
 // SEED=1 RAC3R_QUERY="&wideline=1" FDX_WR0=1 node tools/scratch/ft-climb.mjs
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { openPage, installDriver } from '../lib/determinism.mjs';
@@ -11,9 +11,10 @@ await page.evaluate(([id, carId]) => window.__game.launch(id, carId, { ai: 8, di
 await page.waitForTimeout(400);
 await page.evaluate(installDriver);
 const rows = [];
-for (let t = 0; t < 70; t++) {
-  const r = await page.evaluate(() => { window.__rt.step(120); const g = window.__game; return g.ai.map((e) => ({ x: +e.car.x.toFixed(0), y: +e.car.y.toFixed(0), v: +Math.hypot(e.car.vx, e.car.vy).toFixed(1), vT: +((e.drv.state.vT) || 0).toFixed(1), i: e.drv.state.i, lap: e.drv.state.lap, fin: !!(e.finished || e.done) })); });
+for (let t = 0; t < 160; t++) {
+  const r = await page.evaluate(() => { window.__rt.step(10); const g = window.__game; return g.ai.map((e) => ({ x: +e.car.x.toFixed(0), y: +e.car.y.toFixed(0), v: +Math.hypot(e.car.vx, e.car.vy).toFixed(1), vT: +((e.drv.state.vT) || 0).toFixed(1), i: e.drv.state.i, lap: e.drv.state.lap, fin: !!(e.finished || e.done) })); });
   rows.push(r);
+  if (!r.length) break;
 }
 console.log('CLIMB ' + JSON.stringify({ q: process.env.RAC3R_QUERY || '', dials, seed, rows }));
 if (errors.length) console.log('ERR', errors[0]);
