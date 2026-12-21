@@ -20,7 +20,9 @@ try {
     page.on('pageerror', (err) => errors.push(String(err)));
     const url = `${srv.url}/?touch=1&guide=0&menu=1&level=lab&codriver=1`;
     await page.goto(url);
-    await page.waitForTimeout(2500);
+    await page.waitForFunction('window.__game', null, { timeout: 120000 });
+    await page.waitForSelector('#menu button', { timeout: 120000 });
+    await page.waitForTimeout(1500);
     // the main menu's SETTINGS, then CO-DRIVER
     console.log(tag, 'main SETTINGS', await press(page, '^SETTINGS'));
     await page.waitForTimeout(900);
@@ -29,7 +31,9 @@ try {
     await page.screenshot({ path: `shots/look/codriver-settings-${tag}.png` });
     // the pause menu on Sweaty Lamb
     await page.goto(url);
-    await page.waitForTimeout(2500);
+    await page.waitForFunction('window.__game', null, { timeout: 120000 });
+    await page.waitForSelector('#menu button', { timeout: 120000 });
+    await page.waitForTimeout(1500);
     await page.evaluate(() => window.__game.launch('sweaty-lamb', 'rally-4x4', {}));
     await page.waitForTimeout(2500);
     await page.keyboard.press('Escape');
