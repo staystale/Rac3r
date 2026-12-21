@@ -190,6 +190,9 @@ async function levelColumn(browser, server, levelId, errors) {
     + `&level=${levelId}&car=hatch-rwd`, 'window.__game.level');
   await page.mouse.click(SHOT_PX / 2, SHOT_PX / 2);
   await page.waitForTimeout(2500);
+  // (the race start's fly-in holds the camera until it lands: on a big level it runs on a while)
+  await page.waitForFunction(() => !window.__game.renderer.flying, null, { timeout: 30000 })
+    .catch(() => console.log(`  ${levelId}: the fly-in did not end`));
   await page.addStyleTag({ content: 'body *:not(canvas){visibility:hidden !important}'
     + ' canvas{visibility:visible !important}' });
   const area = await columnOf(page);
