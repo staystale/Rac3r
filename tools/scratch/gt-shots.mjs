@@ -51,4 +51,6 @@ try {
     console.log(`${W}x${H} page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
     await ctx.close();
   }
-} finally { await browser.close(); await server.close?.(); }
+} finally { await browser.close(); }
+// the server keeps the process alive: leave explicitly so the PC slot is freed at once
+process.exit(0);
