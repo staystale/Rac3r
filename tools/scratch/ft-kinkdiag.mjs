@@ -9,7 +9,7 @@ const srv = await startServer(), errors = [];
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const page = await openPage(browser, srv.url, LEVEL, errors, '&noaudio=1&autopilot=1' + extraQuery());
 await page.evaluate((s) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(s); window.__rt.step(10); }, seed);
-await page.evaluate(([lv, carId]) => window.__game.launch(lv, carId, { ai: +(process.env.NAI || 20), laps: 3 }), [LEVEL, car]);
+await page.evaluate(([lv, carId, nai]) => window.__game.launch(lv, carId, { ai: nai, laps: 3 }), [LEVEL, car, +(process.env.NAI || 20)]);
 await page.waitForTimeout(800);
 const out = await page.evaluate(async () => {
   const g = window.__game, { racingLine } = await import('/src/ai/line.ts'), { querySubtrack } = await import('/src/world/tyrewall.ts');
