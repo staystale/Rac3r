@@ -53,8 +53,9 @@ export function launchBrowser(options = {}) {
 // animation-frame poll: the determinism script replaces requestAnimationFrame, and Edge 155
 // never runs the default poll under it (measured: 8 s timeout vs ready in under 1 s).
 const READY_POLL_MS = 50;
-// ms to wait for the game before failing (a cold start under automation takes 1-3 s)
-const READY_TIMEOUT_MS = 30000;
+// ms to wait for the game before a retry (a cold start under automation takes 1-3 s; on the shared
+// PC with the other slot busy a load took 30-190 s on 12-20, so 30 s failed whole check runs)
+const READY_TIMEOUT_MS = 120000;
 
 /**
  * Open the game and wait until it is running. index.html starts the game with a dynamic
@@ -66,9 +67,16 @@ const READY_TIMEOUT_MS = 30000;
  * @returns {Promise<void>}
  */
 export async function gotoGame(page, url, ready = "true") {
-  await page.goto(url);
-  await page.waitForFunction(`window.__game && (${ready})`, null, {
+  const waitReady = () => page.waitForFunction(`window.__game && (${ready})`, null, {
     polling: READY_POLL_MS,
     timeout: READY_TIMEOUT_MS,
   });
+  await page.goto(url);
+  try {
+    await waitReady();
+  } catch {
+    // (one reload: a load starved by a busy machine usually comes up the second time)
+    await page.reload();
+    await waitReady();
+  }
 }

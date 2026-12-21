@@ -12,7 +12,7 @@ for (const query of queries.length ? queries : ['']) for (const [W, H] of [[844,
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1${query}`);
-  await page.waitForFunction('window.__game', null, { timeout: 30000 }).catch(() => errors.push('no __game'));
+  await page.waitForFunction('window.__game', null, { timeout: 120000 }).catch(() => errors.push('no __game'));
   await page.waitForTimeout(4000);
   console.log(`${W}x${H} [${query}] page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
   bad += errors.length;
