@@ -15,19 +15,23 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'wideline',
     added: '2026-12-20',
-    name: 'Wide lines and later, lighter braking for the AI (circuits and stages)',
+    name: 'AI that pushes: wide lines, later braking by skill, push moments (circuits and stages)',
     where: 'Test link + &wideline=1: Sillystone from the grid (the pole car down the start '
-      + 'straight into the left bend at its end), then Thruston, Moanaco and a tarmac stage, '
-      + 'with a full field',
-    try: 'Watch the cars through the tight and medium corners: they should use more of the '
-      + 'road (out, in at the apex, out), carry a little more speed through the bend, and '
-      + 'brake later and for less distance. The Sillystone start straight: the pole car still '
-      + 'brakes for the left bend, a little later and not lighter (a lighter brake is not '
-      + 'built: see docs/specs/ai-tuning.md step 8). Laps are about 1 to 2 % quicker.',
-    wrong: 'Cars running wide off the road edge more than before, cars spinning at corner '
-      + 'exit, late braking that locks up or overshoots a corner, more contact in packs '
-      + 'through a bend, the highway lanes or a drift event looking different, anything '
-      + 'different with the switch off.',
+      + 'straight into the left bend at its end), then Thruston, Moanaco, a tarmac stage and an '
+      + 'oval (rolling start), with a full field; also once in the wet (&rain=1)',
+    try: 'Watch the front cars: they should use more of the road through the tight and medium '
+      + 'corners, carry a little more speed and be a little quicker round (about half to one '
+      + 'percent a lap in the numbers). The better drivers brake a little later than the weaker '
+      + 'ones, and now and then a car pushes harder through one corner (a late brake, a faster '
+      + 'bend) and then settles; never in the wet or with a car right in front. The Sillystone '
+      + 'kink after the start straight: the pole car brakes for it no harder than the plain '
+      + 'game (not a much lighter brake: the first brake is about the same, 0.6 to 1.0 g). '
+      + 'Watch the single-seaters at that kink: they run at the limit there.',
+    wrong: 'More cars off the road or spinning at the kink or at corner exits than the plain '
+      + 'game (single-seaters most of all), a car braking so late it overshoots a bend, a '
+      + 'push that ends in a spin, more contact in packs through a bend, the wet looking '
+      + 'different from the dry (no pushes in the wet), the highway lanes or a drift event '
+      + 'looking different, anything different with the switch off.',
   },
   {
     id: 'loadall',

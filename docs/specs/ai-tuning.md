@@ -501,3 +501,91 @@ READ:
 - PART 2 (the circle) is NOT shown to help: alone it has the worst d4 (129 incidents, 571 off-road) and with the pedal it is worse than the pedal alone at every level (90 / 81 / 74 against 90 / 65 / 63). Removed.
 - PART 3, the first 30 s (spins plus well-offs, d4, 48 races): base 34 of its 56 (61 %); r0 56 of 78 (+22); p1-45 / 55 / 65 34 / 28 / 32 (back to base); p2 61; both 33 / 33 / 32. So the pack effect is there on base; r0 ADDS to it (+65 %), the lighter pedal takes the added ones away again. d2: base 12, r0 8, the rest 4-13: no effect.
 - Against the rule "a lighter Sillystone brake AND d4 off-road no worse than base": no row gives both. The rows with a lighter brake (0.45, 0.55) have more d4 off-road; the row with no worse off-road (0.65) is not consistently lighter and its laps are base's, not quicker.
+
+### Round 4: the pick, the braking spread by skill, push moments, every mode (worker FN; code at the commit named in ENGINE.md)
+BUILT (all behind ?wideline; dials only for tools, none for the player): the round 3 pedal is the behaviour (the plan's braking grip planned as a share of the car's real braking, the trim on speed over the plan eased: ai/line.ts planBrakeOf, ai/driverPedals.ts pedalZone); the share rises with the driver's skill share (ai/traits.ts brakeShare) from LIGHT_WEAK 0.585 (the field's weakest, round 3's own weakest) to LIGHT_TOP (the best); PUSH MOMENTS (ai/pushMoment.ts: once a corner, ~45 m out, a draw from skill share x aggression, chance 0.5 at 1 x 1; the corner's plan speed x 1.025-1.05 through that corner; never wet / snow, felt grip under 0.95, a mistake running, a car within 25 m ahead); the speed plan reads whatever tyre is fitted, per surface (planGripOf is the suspension alone; profileOf multiplies the path's grip by tyreGripOn at each point), so the plan is right once the AI choose tyres (the stock tyre counts 1, so today's field is unchanged by this).
+Tools (tools/scratch): fd-job9.mjs + fd-variants9.json (laps, pole car, field suite d2 24 races / d4 48 races, per-band tables), fd-job10.mjs + fd-variants10.json (field slices), fd-bands.mjs (per skill band lap and incidents, what the incidents are, per-seed spread, laps per circuit), fd-kink.mjs (the whole field at the Sillystone kink by car class), fd-modes.mjs (every start / road / mode type, off and on), fd-stale.mjs (carstats table against measured), fd-cars.mjs / fd-pole10.mjs (pole brake). Dials: WTOP (the best driver's share), WR0 (round 2's plain wide line), WPUSH (push chance; 0 off), WPUSHK (push gain), WAGG (lean the skill share on aggression).
+NOISE: the base is the same code as the plain game, and its d4 incident count was 81 in round 3 and 74 here (48 races each; the foreman's merge changed nothing for it). Per seed (the 4 circuits of one seed summed) base d4 spans 1 to 13 incidents and 4 to 48 off-road car-s; d2 2 to 12 and 20 to 50. Differences of a few incidents or 10 % off-road between rows are inside that.
+
+Rows (hatch-rwd, same set as round 3): base = ?wideline off; r0 = round 2's plain wide line; t65 / t70 / t75 / t80 = the pedal with the best driver's share 0.65 / 0.70 / 0.75 / 0.80 (the weakest 0.585 in all), push moments off; push65 = t65 with push moments; push70 = t70 with push; pushK8 = t65 with push moments of up to 8 % (not 5 %).
+```
+d4 (48 races)   incidents (off/spin/hit/reset)  off-road car-s  contact s  passes
+base      74 (18/33/13/10)   264  287  279
+r0        111 (42/43/18/8)   431  290  370
+t65       60 (21/30/6/3)     301  376  330
+t70       83 (35/32/8/8)     456  324  332
+t75       98 (36/38/7/17)    550  298  361
+t80       107 (39/46/11/11)  532  306  342
+push65    61 (21/26/10/4)    334  313  300
+push70    82 (30/32/5/15)    435  317  314
+pushK8    83 (25/39/10/9)    360  332  303
+d2 (24)         base 48 (17/18/8/5) 185 | r0 27 (13/9/1/4) 216 | t65 36 (14/14/1/7) 188 | t70 29 144 | t75 27 134 | t80 38 91 | push65 30 (11/11/3/5) 137
+per seed d4 (12 seeds): incidents min / median / max, off-road car-s min / median / max
+base 1 / 6 / 13, 4 / 23 / 48 | r0 1 / 9 / 19, 18 / 39 / 56 | t65 1 / 5 / 15, 6 / 22 / 50 | push65 1 / 5 / 14, 8 / 26 / 60 | push70 2 / 8 / 10, 14 / 36 / 69 | pushK8 1 / 7 / 15, 6 / 31 / 84 | t70 2 / 8 / 12, 18 / 34 / 68 | t75 3 / 8 / 15, 22 / 32 / 98 | t80 4 / 10 / 13, 10 / 48 / 95
+per seed d2 (6 seeds): base 2 / 9 / 12, 20 / 31 / 50 | r0 2 / 5 / 7, 13 / 33 / 71 | t65 2 / 5 / 16, 18 / 31 / 50 | push65 2 / 5 / 8, 19 / 23 / 30 | t70 2 / 6 / 9, 12 / 27 / 34 | t75 1 / 4 / 10, 10 / 24 / 33 | t80 2 / 7 / 10, 6 / 15 / 27
+laps (mean lap after the first, all cars, d4, s: thruston / castle-cum / brands-snatch / naffcar)
+base 64.0 / 56.0 / 78.2 / 31.4 | r0 63.4 / 55.4 / 76.7 / 31.8 | t65 63.5 / 55.7 / 77.2 / 31.4 | push65 63.6 / 55.5 / 77.4 / 31.4 | push70 63.3 / 56.2 / 76.9 / 31.8 | pushK8 63.7 / 55.9 / 77.2 / 31.4
+solo lap bench real (s: sillystone / thruston / castle-cum / moanaco): base 111.9 / 64.2 / 55.6 / 80.9 | r0 110.6 / 63.1 / 55.3 / 79.4 | t65 111.2 / 63.9 / 55.8 / 80.4 | t70 110.9 / 63.7 / 55.7 / 80.1 | t75 110.9 / 63.5 / 55.5 / 79.6 | t80 110.7 / 63.3 / 55.4 / 79.5 | push65 111.1 / 63.9 / 55.7 / 80.2
+```
+BY SKILL BAND (d4, terciles of the cars' skill, 96 cars a band; lap time as % of the circuit's base mean lap, change from base in brackets; incidents per car per race):
+```
+        low (skill < 0.76)           mid                          high (>= 0.90)
+base    100.15 (0)     0.27          99.94 (0)     0.40           99.91 (0)     0.24
+r0      98.97 (-1.19)  0.40          99.86 (-0.08) 0.50           99.19 (-0.72) 0.45
+t65     99.52 (-0.63)  0.17          99.21 (-0.72) 0.32           99.26 (-0.65) 0.20
+t70     99.60 (-0.56)  0.17          99.44 (-0.49) 0.41           99.86 (-0.05) 0.38
+t75     99.62 (-0.53)  0.16          99.93 (-0.01) 0.59           99.05 (-0.86) 0.34
+t80     100.20 (+0.04) 0.47          99.37 (-0.57) 0.46           99.28 (-0.63) 0.30
+push65  99.44 (-0.71)  0.16          99.49 (-0.45) 0.32           99.32 (-0.59) 0.26
+push70  99.58 (-0.58)  0.29          99.81 (-0.13) 0.33           99.82 (-0.09) 0.28
+```
+d2 bands (skill < 0.55 / 0.68): laps base 100.56 / 100.24 / 99.46; r0 -1.02 / -0.72 / -0.57; t65 +0.19 / -0.65 / -0.56; push65 -1.04 / -1.13 / -0.54 (change from base, %); incidents per car 0.40 / 0.53 / 0.31 base, push65 0.33 / 0.25 / 0.14.
+WHAT THE INCIDENTS ARE (d4, 48 races; spin = slide over 70 deg, counted once a 3 s; "put back" = that car was put back on the road within 15 s):
+```
+base    spins 33 (3 put back) | well-off 18 (1) | hits 13 (all 6-10 m/s closing) | put-backs 10 (7 with no incident before: stuck)
+r0      spins 43 (3) | well-off 42 (3) | hits 18 | put-backs 8
+t65     spins 30 (1) | well-off 21 (1) | hits 6 | put-backs 3
+push65  spins 26 (0) | well-off 21 (0) | hits 10 | put-backs 4
+t75     spins 38 (6) | well-off 36 (4) | hits 7 | put-backs 17
+t80     spins 46 (3) | well-off 39 (5) | hits 11 (4 over 10 m/s) | put-backs 11
+```
+Nearly every spin and well-off recovers on its own (the put-backs are 0 to 6 of 30 to 46); the hits are all moderate closing speeds (6-10 m/s) except 4 over 10 m/s in t80.
+THE FIRST 30 s and the pole car at the Sillystone kink (hatch-rwd, first brake: point / peak g / speed after km/h; seeds 1-3):
+```
+base    (-128,52) 0.66 / 75    (-121,43) 0.87 / 84    (-124,55) 0.65 / 58
+r0      (-125,48) 0.88 / 82    (-117,39) 1.14 / 94    (-122,53) 0.72 / 64
+t65     (-130,54) 0.76 / 84    (-119,41) 0.85 / 96    (-126,58) 0.58 / 83     push65 the same as t65 (no push in the first corner)
+t70     (-127,50) 0.82 / 85    (-119,41) 0.98 / 96    (-126,58) 0.58 / 83
+t75     (-127,50) 0.86 / 85    (-119,41) 1.00 / 96    (-122,53) 0.61 / 83
+t80     (-127,50) 0.89 / 85    (-119,41) 1.01 / 96    (-122,53) 0.56 / 82
+```
+The owner's phone test (12-20, plain game) found the kink brake "fine"; so this is a no-worse check: the pick (t65) brakes within the plain game's range (0.58-0.85 g against 0.65-0.87), a little earlier (2-5 m) on two seeds, and sheds far less speed (83-96 against 58-84 km/h after).
+First 30 s (spins plus well-offs of the d4 races; of all spins and well-offs): base 32 of 51, r0 56 of 85, t65 33 of 51, t70 36 of 67, t75 47 of 74, t80 48 of 85, push65 28 of 47. (d2: 13 of 35 base, 8-10 of 20-28 for every other row.)
+
+THE KINK BY CAR CLASS (tools/scratch/fd-kink.mjs, Sillystone, the whole field of 20 on the grid, 2 seeds a car = 40 cars; entry speed 40 m before the apex, km/h min / median / max; offs = centre over 1 m past the edge from 80 m before to 60 m after, spins = slide over 70 deg; base = ?wideline off, pick = ?wideline as built (t65 + push moments)):
+```
+class (car)        base: entry          offs spins     pick: entry          offs spins
+hatch-rwd          87 / 97 / 107        0    4         71 / 97 / 107        1    0
+lambo-awd (GT)     86 / 99 / 110        0    0         79 / 103 / 111       1    1
+f2-rwd (F2)        103 / 116 / 125      2    1         112 / 122 / 131      8    3
+track-rwd (F1)     96 / 117 / 136       16   4         101 / 123 / 132      12   6
+```
+So the plain game already has the single-seaters over the limit at that kink (the Formula Won: 16 of 40 cars off the road there), the hatch and the GT car well inside it. The pick leaves the road cars alone and moves the single-seaters faster still (median +6 km/h) with more offs for the F2 (2 -> 8) and not fewer for the F1 (16 -> 12, spins 4 -> 6). Why the single-seaters run over it was NOT found here (a hypothesis only: their downforce is not in the plan's grip, line.ts R_TIGHT note: counting it dropped the F1 at Thruston to 61 put-backs).
+
+IS src/carstats.ts STALE? (the lead of 12-20; tools/scratch/fd-stale.mjs: tools/carstats.mjs run for every car, printed only, against the stored gripG and brake100). NO: of the 208 cars, gripG and brake100 are the same to the printed digit for 197; the other 11 differ by 0.5 to 2.2 % in gripG (track-rwd 1.83 -> 1.87, effing-tt 1.00 -> 0.99, cinq-gtturbo 0.97 -> 0.98, the f1t-* cars +0.5 to +1.1 %) and by under 2.3 % in brake100, but f1t-indya 32.0 -> 27.9 m (-12.8 %); top speeds differ for hatch-rwd (269 -> 249), em3-e46 (274 -> 250), focust-st (257 -> 249), estate-4x4 (253 -> 249), which the plan does not read. The header's date is old but the table was refreshed since: the AI's plan has the right measured grip per car. Key cars: hatch-rwd 1.19 g / 37.1 m, lambo-awd 1.33 / 33.3, f2-rwd 1.78 / 25.0, track-rwd 1.83 (1.87 now) / 25.0, rally-4x4 1.33 / 33.5, muscle-rwd 1.04 / 42.6. Nothing written to src/carstats.ts.
+THE TYRE (owner 12-20: the plan should be based on the tyres the AI use): FOUND: the plan's per-point grip is the ground's surface mu only (ai/line.ts lineMu, groundAt(x, y).surface.mu), never the tyre's own number for that surface. The car's stock grip (carstats gripG) is of the stock tyre (Pre-Spun, 1 everywhere), so a stock-tyre car is right. A fitted tyre was in the plan only for ?racegrip's race builds, as ONE number (planGripOf: the better of the tyre's tarmac and gravel, x the suspension), the same on every surface, and wet or gravel were not read. NOW (?wideline): planGripOf returns the suspension grip alone, and ai/line.ts profileOf multiplies the path's planned grip at every point by tyreGripOn(the fitted tyre, that point's ground) (physics/tyres.ts: the tyre's number for the surface, its wet number as the ground is wet, the wet loose rule), for ANY fitted tyre (spec.tyre), with the profile cached per tyre and grip. No double count: the carSurfMu reads in the drivers' live code (axlegrip) are the surface alone, tyreMu is separate. Checked: Sillystone, a hatch on the All-Season tyre (1.05 on tarmac): the plan's speeds are 1.024 x the stock tyre's (= sqrt 1.05) with ?wideline, 1.000 without. Today's AI field runs stock tyres, so this changes nothing for it; it is for the AI tyre choice job. Not measured in a race (no AI fits a tyre yet).
+
+EVERY START / ROAD / MODE TYPE (tools/scratch/fd-modes.mjs; the game's own launch with the demo driver as the player, 15 AI at difficulty 4 unless said, 7200 frames = 120 s, seeds 1 and 2, ?wideline off -> on; speed = the AI cars' mean m/s over the run from the green including the standing start; backs = put-back jumps; spins; hits = new touches over 6 m/s; off = car-s off the road width; the cars counted are those in the run, stages start one car at a time). Two seeds only: a difference smaller than the round's run-to-run spread is not a result.
+```
+mode                  speed m/s (off -> on, seed 1 / 2)   spins off -> on   hits   off-road car-s (seed 1 / 2)
+circuit dry grid      21.50 -> 21.56 / 22.07 -> 22.48      0/0 -> 3/1        0/1 -> 1/0   67 / 31 -> 21 / 42
+circuit WET grid      21.23 -> 20.85 / 20.67 -> 21.03      1/3 -> 5/2        0/1 -> 2/0   28 / 42 -> 41 / 77
+circuit rolling start 26.70 -> 26.12 / 25.11 -> 27.92      2/10 -> 10/2      0/1 -> 5/1   42 / 68 -> 34 / 13
+stage (sweaty-lamb)   8.12 -> 7.92 / 8.12 -> 8.63 (3 cars) 0/1 -> 0/2        0/0 -> 0/0   12 / 19 -> 2 / 37
+hill climb (shelsley) 3.08 -> 2.97 / 3.07 -> 2.97 (1 car)  0/0 -> 0/0        0     0 -> 0
+Dakar                 17.87 -> 18.16 (seed 1, 8 cars)      2 -> 0            0     21 -> 11
+Dakar + ?gateblind    10.31 -> 9.93 (seed 1, 8 cars)       5 -> 12           0     785 -> 715
+highway (5 AI)        51.98 / 50.74 both off and on: IDENTICAL (put-backs, off-road, every number)
+highway + traffic     48.58 / 49.98 both off and on: IDENTICAL
+```
+READ: the highway is untouched. Dry circuits: about as quick or a little quicker (+0.3 to +1.9 %), a few more spins in the first run (3 against 0), the second seed 1 against 0. WORSE: the WET circuit (off-road 70 -> 118 car-s over the two seeds, spins 4 -> 7: the plan's wet grip is read from the ground, the pedal and wide line were tuned dry) and the HILL CLIMB (the AI mean speed 3.3 and 3.6 % lower in the two seeds, not explained here: it is one car, so no spread; ?wideline's line / plan on that stage is not better). Not clear from two seeds: the rolling start (spins 12 -> 12 in total, one seed worse, one better), the rally stage, Dakar (the field is quicker and cleaner on seed 1) and Dakar with ?gateblind (about the same; gateblind itself is the open item of its own round).
