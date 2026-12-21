@@ -11,6 +11,7 @@ import { footThrottle } from "./driverFoot.ts";
 import { feltSpeedFactor } from "./driverFelt.ts";
 import { exitThrottle } from "./exitthrottle.ts";
 import { oneFoot } from "./onefoot.ts";
+import { lawPedalG, pedalScale } from "./brakeScale.ts";
 import { lockRelease } from "./lockFeel.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
@@ -73,31 +74,11 @@ export function throttleFor(drv: Drv, speed: number, targetSpeed: number, slide:
 // step (~0.1 s at 120 steps a second: the plan falls in steps, one a path point), and the brake's
 // dead band outside a zone (m/s over the plan)
 const ZONE_DECEL = 2, ZONE_SMOOTH = 0.08, BRAKE_BAND = 0.3;
-// (?wideline) s: the window the plan's fall is read over. The plan falls a path point at a time
-// (1.5 m, 5-6 steps apart at 30 m/s), so one step's fall is 0 or a spike of ~46 m/s2 that the 30
-// m/s2 cap cut: the smoothed fall read a third of the plan's real one at speed (MEASURED,
-// tools/scratch/ft-kinkdiag.mjs, the Formula Won at 30 m/s: a plan falling 8 m/s2 read 2.5), the
-// pedal that holds the plan was 0.14 not 0.44, and the trim took the pedal to full instead. Over
-// ZONE_WINDOW_S (~9 m, six points at 30 m/s) the fall is the plan's own, to a point in six.
-const ZONE_WINDOW_S = 0.3;
 // the trim on the speed over the plan in a zone, pedal per m/s (1.5 swung the pedal
 // 0 .. 0.8 on the plan's steps, one a path point; 0.7 held it 0.3 .. 0.5 - Thruston's 1600 m)
 const ZONE_TRIM = 0.7;
 // (?wideline) the eased trim: its share of the plain trim, and the most it adds (pedal)
 const WEASE_GAIN = 0.35, WEASE_CAP = 0.25;
-
-/**
- * The plan's fall over the last ZONE_WINDOW_S (?wideline).
- * @param state the driver's state (vTHist: time and target speed samples)
- * @returns m/s2, 0 or more
- */
-function windowedFall(state: Drv["state"]): number {
-  const hist = state.vTHist ??= [];
-  hist.push([state.t, state.vT]);
-  while (hist.length > 2 && state.t - hist[1][0] >= ZONE_WINDOW_S) hist.shift();
-  const [first, fromSpeed] = hist[0], span = state.t - first;
-  return span > 0.05 ? Math.max(0, (fromSpeed - state.vT) / span) : 0;
-}
 
 /**
  * Each step: the plan's fall (m/s2, smoothed over the path points' steps) and the brake
@@ -109,13 +90,10 @@ function windowedFall(state: Drv["state"]): number {
  */
 function zoneStep(drv: Drv, car: AiCar, dt: number) {
   const { state } = drv;
-  const fall = FIX.wideline && !debugValue("WNOCLIP") ? windowedFall(state)
-    : Math.max(0, ((state.vTPrev ?? state.vT) - state.vT) / dt);
+  const fall = Math.max(0, ((state.vTPrev ?? state.vT) - state.vT) / dt);
   state.zoneDecel = (state.zoneDecel ?? 0) + (Math.min(fall, 30) - (state.zoneDecel ?? 0))
     * ZONE_SMOOTH;
-  const spec = car.spec as { brakeMaxDecel?: number };
-  const torque = (car as { mods?: { brakeTorque?: number } }).mods?.brakeTorque ?? 1;
-  const fullDecel = (spec.brakeMaxDecel ?? 1.8) * 9.81 * torque;
+  const fullDecel = lawPedalG(car) * 9.81;
   state.zoneFF = state.zoneDecel > ZONE_DECEL ? Math.min(1, state.zoneDecel / fullDecel) : 0;
 }
 
@@ -250,7 +228,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   }
   let { throttle, brake } = pedals(drv, speed, targetSpeed, thrForce, slide, looseUnder,
     followCap <= targetSpeed + 0.01);
-  brake = liftedBrake(drv, speed, brake, thrForce, slide, looseUnder);
+  brake = liftedBrake(drv, speed, brake, thrForce, slide, looseUnder) * pedalScale(car);
   // (?wideline: a locked wheel eases the pedal - ai/lockFeel.ts)
   brake = lockRelease(state, car, traits.skill, brake, speed, dt);
   // (one foot - the brake wins, the throttle waits - ai/onefoot.ts)
