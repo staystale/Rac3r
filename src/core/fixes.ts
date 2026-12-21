@@ -186,4 +186,7 @@ export const FIX = {
   // stalk: only when the wheel UNWINDS after a real turn (about 30 degrees) the signalled way,
   // never while still turning that way (game/indicator.ts); off, as it was
   indcancel: atLoad('indcancel'),
+  // ?compassfinish=1 (owner 12-21): on a Dakar stage, once every gate is passed the compass points
+  // to the finish line, as if it were the last gate (game/gates.ts nextGateHeading)
+  compassfinish: atLoad('compassfinish'),
 };

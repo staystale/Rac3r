@@ -5,6 +5,8 @@
 // track cut adds), told on the notice card as a cut is. Only your car is judged: the AI follow the
 // route's line, which runs through the middle of every gate. Read the gates, never changes them.
 import { sfx } from '../audiosfx.ts';
+import { FIX } from '../core/fixes.ts';
+import { trackPointNear } from '../world/subtrack.ts';
 import { LEVEL } from '../world/state.ts';
 import { game } from './state.ts';
 
@@ -137,9 +139,25 @@ export function stepGates(): void {
  * @returns rad in the compass's convention (0 east, y down), or null when none is owed
  */
 export function nextGateHeading(): number | null {
-  const data = LEVEL.dakar, gate = data && data.gates[BOOK.next];
-  if (!gate || BOOK.level !== LEVEL) return null;
+  const data = LEVEL.dakar;
+  if (!data || BOOK.level !== LEVEL) return null;
+  const gate = data.gates[BOOK.next] ?? (FIX.compassfinish ? finishSpot() : null);
+  if (!gate || game.stage.state === 'done') return null;
   return Math.atan2(gate.y - game.car.y, gate.x - game.car.x);
+}
+
+// the stage's finish line spot, found once per level (?compassfinish: the compass's last "gate")
+const FINISH = { level: null as unknown, x: 0, y: 0 };
+
+/** @returns the finish line's middle on the route, or null on a level without a stage finish */
+function finishSpot(): { x: number; y: number } | null {
+  const stageDef = LEVEL.stage, sub = LEVEL.subtrack;
+  if (!stageDef || !sub || !sub.pts.length) return null;
+  if (FINISH.level !== LEVEL) {
+    const point = trackPointNear(sub, stageDef.finish);
+    Object.assign(FINISH, { level: LEVEL, x: point.x, y: point.y });
+  }
+  return FINISH;
 }
 
 /**

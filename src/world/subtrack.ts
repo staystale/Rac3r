@@ -463,3 +463,18 @@ export function ghostSegment(sub: Subtrack, i: number): Subtrack {
   };
   return sub;
 }
+
+/**
+ * The sample point of a track nearest a distance along it (a stage's finish, for the menu map and
+ * the compass).
+ * @param sub the track (its pts carry their distance)
+ * @param dist m along the track
+ * @returns the nearest track point
+ */
+export function trackPointNear(sub: Subtrack, dist: number): TrackPoint {
+  let best = sub.pts[0];
+  for (const point of sub.pts) {
+    if (Math.abs(point.dist - dist) < Math.abs(best.dist - dist)) best = point;
+  }
+  return best;
+}

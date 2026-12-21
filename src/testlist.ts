@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'compassfinish',
+    added: '2026-12-21',
+    name: 'Dakar compass: after the last gate it points to the finish line',
+    where: 'Test link + &compassfinish=1: any Dakar stage',
+    try: 'Drive through every gate; once the last one is passed, the compass needle turns to '
+      + 'the finish line and follows it until you cross. Before that it points to the next '
+      + 'gate as now.',
+    wrong: 'The needle gone or frozen after the last gate, pointing somewhere other than the '
+      + 'finish, still showing after the finish, or a gate skipped by the needle.',
+  },
+  {
     id: 'hwcards',
     added: '2026-12-20',
     name: 'Endless roads: all 15 road cards are hand-made pictures, no painted fallback',

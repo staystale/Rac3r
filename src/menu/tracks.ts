@@ -1,6 +1,7 @@
 import { LEVELS } from '../world/levels/index.ts';
 import { catOf, menuCatOf, menuLapOf } from '../world/levels/category.ts';
 import { buildLevel } from '../world/load.ts';
+import { trackPointNear } from '../world/subtrack.ts';
 import { CAR_CLASSES, carClassOf } from '../carclass.ts';
 import { ROSTER } from '../cars.ts';
 import { THEMES, LENGTHS } from '../stagegen.ts';
@@ -88,20 +89,6 @@ const CATS = [
 ];
 
 /**
- * Finds the sample point of a generated stage's track nearest a distance along it.
- * @param level a generated level (level.subtrack.pts)
- * @param dist distance along the track
- * @returns the nearest track point
- */
-function findTrackPoint(level: Level, dist: number) {
-  const points = level.subtrack!.pts;
-  let best = points[0];
-  for (const point of points) if (Math.abs(point.dist - dist)
-    < Math.abs(best.dist - dist)) best = point;
-  return best;
-}
-
-/**
  * Draws a generated stage's ROAD MAP: the theme's ground, the road (not the ghost return), START
  * green, FINISH chequered.
  * @param canvas canvas to draw into
@@ -150,7 +137,7 @@ function drawRoadMap(canvas: HTMLCanvasElement, level: Level) {
     ctx.lineTo(mapX(points[0].x), mapY(points[0].y));
     ctx.stroke();
   }
-  const finish = findTrackPoint(level, level.stage!.finish);
+  const finish = trackPointNear(level.subtrack!, level.stage!.finish);
   ctx.fillStyle = MENU_COL.good;
   ctx.beginPath();
   ctx.arc(mapX(points[0].x), mapY(points[0].y), 5, 0, 7);
