@@ -1,16 +1,16 @@
 # PACE NOTES - Sweaty Lamb (sweaty-lamb), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 10 calls, 20 corners, 3 point notes over 1821 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"3":3,"4":2,"5":1,"square":11,"hairpin":3}; apex-speed bands 1:13 2:1 3:4 4:1 5:1 6:0
+# A number at the end of a call is the distance to the next call. 10 calls, 20 corners, 4 point notes over 1821 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"3":4,"4":3,"5":1,"square":11,"hairpin":1}; apex-speed bands 1:13 2:1 3:4 4:1 5:1 6:0
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0054 m  SQUARE LEFT INTO SQUARE RIGHT DON'T CUT AND SQUARE LEFT KEEP IN
-0198 m  SQUARE RIGHT DON'T CUT INTO SQUARE LEFT INTO SQUARE RIGHT
+0198 m  SQUARE RIGHT INTO SQUARE LEFT INTO SQUARE RIGHT
 0310 m  LEFT 3 INTO RIGHT 5 CAUTION WATER 50
-0422 m  LEFT 4 VERY LONG TIGHTENS DON'T CUT AND CAUTION CHICANE AND SQUARE LEFT 100
-0750 m  HAIRPIN RIGHT LONG DON'T CUT CAUTION 80
-0924 m  HAIRPIN LEFT VERY LONG DON'T CUT CAUTION 120
-1181 m  JUMP AND LEFT 3 KEEP IN INTO SQUARE RIGHT CAUTION 70
-1344 m  LEFT 3 DON'T CUT AND SQUARE RIGHT KEEP IN 60
-1494 m  HAIRPIN LEFT LONG DON'T CUT 150
-1710 m  SQUARE RIGHT CAUTION INTO SQUARE LEFT INTO RIGHT 4
+0422 m  LEFT 4 VERY LONG TIGHTENS DON'T CUT CAUTION AND CAUTION CHICANE AND SQUARE LEFT 100
+0750 m  LONG RIGHT 4 TIGHTENS TO 1 80
+0924 m  VERY LONG LEFT 3 TIGHTENS TO 1 DON'T CUT 120
+1181 m  JUMP AND LEFT 3 KEEP IN CAUTION INTO SQUARE RIGHT 70
+1344 m  LEFT 3 DON'T CUT CAUTION AND SQUARE RIGHT KEEP IN 60
+1494 m  HAIRPIN LEFT DON'T CUT 150
+1710 m  SQUARE RIGHT INTO SQUARE LEFT INTO RIGHT 4 TO FINISH

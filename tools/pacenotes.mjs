@@ -32,7 +32,7 @@ const carId = opt('car', 'rally-4x4');
 // are printed on every run.
 export const GRADE_BANDS = [[115, 6], [95, 5], [75, 4], [58, 3], [44, 2], [0, 1]];
 // a HAIRPIN: turns this much (deg) and is slower than this (km/h)
-const HAIRPIN_DEG = 125, HAIRPIN_KMH = 45;
+const HAIRPIN_DEG = 125, HAIRPIN_KMH = 45, HAIRPIN_LEN_M = 80;   // a longer U at that speed is LONG LEFT/RIGHT <grade>
 // a SQUARE: 75-115 deg that is over inside this many metres of road, and not faster than grade 3
 const SQUARE_MIN_DEG = 70, SQUARE_MAX_DEG = 115, SQUARE_LEN_M = 36, SQUARE_MAX_KMH = 75;
 // corners: the road is a bend where its radius is below this (m); a run under MIN_DEG is not called,
@@ -48,13 +48,14 @@ const INTO_M = 15, AND_M = 40, CHAIN_MAX = 3;
 // real distance calls
 const CALLS = [30, 40, 50, 60, 70, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000];
 // DON'T CUT: a solid this near the INSIDE edge (m of clear ground, by kind), or a drop of DROP_M
-const CLEAR_M = { tree: 5, block: 5, truck: 4, stonebig: 2, stonemid: 1.2 };
+// (only what a car cutting the corner would really hit)
+const CLEAR_M = { tree: 2, block: 2, truck: 2, stonebig: 1, stonemid: 1 };
 const ROCK_R = { stonebig: 1.2, stonemid: 0.6 };
 const DROP_M = 2, DROP_OFF_M = 3;
 // KEEP IN: the same on the OUTSIDE edge, tighter (the car is not cutting there)
 const KEEP_IN_M = 1;
-// CAUTION: a grade 1-2 corner after road driven this fast (km/h within 80 m before it)
-const CAUTION_FROM_KMH = 100;
+// CAUTION: the plan falls by more than this share of its speed within this many metres before a grade 3+ corner
+const CAUTION_DROP = 0.4, CAUTION_M = 60;
 // a crest that keeps the car up this long (s at the boards' speed) is a JUMP, shorter an OVER CREST
 const JUMP_AIR_S = 0.4;
 // the road sampled this often (m); a point item lying this far inside a corner is part of it
@@ -192,7 +193,7 @@ for (const n of notes) {
   const side = n.dir > 0 ? 'RIGHT' : 'LEFT';
   const mods = [];
   let head;
-  const hair = n.angle >= HAIRPIN_DEG && n.vApex < HAIRPIN_KMH;
+  const bigU = n.angle >= HAIRPIN_DEG && n.vApex < HAIRPIN_KMH, hair = bigU && n.lenM < HAIRPIN_LEN_M, longU = bigU && !hair;
   const square = !hair && n.angle >= SQUARE_MIN_DEG && n.angle <= SQUARE_MAX_DEG && n.lenM <= SQUARE_LEN_M && n.vApex < SQUARE_MAX_KMH;
   n.type = hair ? 'hairpin' : square ? 'square' : 'grade';
   // TIGHTENS / OPENS: the speed the near and far third allow (v goes as the root of the radius)
@@ -203,15 +204,16 @@ for (const n of notes) {
     else if (n.rIn < TIGHT_RATIO * n.rOut && gradeOf(vOut) > n.grade) mods.push('OPENS');
   }
   n.shown = shown;
-  head = hair ? `HAIRPIN ${side}` : square ? `SQUARE ${side}` : shown >= 6 ? `FLAT ${side}` : `${side} ${shown}`;
+  head = longU ? `${n.lenM >= VERY_LONG_M ? 'VERY LONG' : 'LONG'} ${side} ${shown}` : hair ? `HAIRPIN ${side}` : square ? `SQUARE ${side}` : shown >= 6 ? `FLAT ${side}` : `${side} ${shown}`;
   if (n.tight && n.tight !== shown && shown - n.tight >= 2 && !hair) mods[mods.indexOf('TIGHTENS')] = `TIGHTENS TO ${n.tight}`;
-  if (n.lenM >= VERY_LONG_M) mods.unshift('VERY LONG'); else if (n.lenM >= LONG_M) mods.unshift('LONG');
+  if (!longU && !hair) { if (n.lenM >= VERY_LONG_M) mods.unshift('VERY LONG'); else if (n.lenM >= LONG_M) mods.unshift('LONG'); }
   // DON'T CUT: the inside; KEEP IN: the outside
   const inside = hazardOn(n.dir, n.s0, n.s1), outside = hazardOn(-n.dir, n.s0, n.s1, KEEP_IN_M);
   if (inside) { mods.push("DON'T CUT"); n.why = `inside ${inside.kind} ${inside.gap.toFixed(1)} m`; }
   else if (outside && outside.kind !== 'tree') { mods.push('KEEP IN'); n.why = `outside ${outside.kind} ${outside.gap.toFixed(1)} m`; }
-  // CAUTION: a slow corner after fast road
-  if (gradeOf(n.vApex) <= 2 && planMax(n.s0 - 80, n.s0) >= CAUTION_FROM_KMH) mods.push('CAUTION');
+  // CAUTION: a corner graded 3 or faster that the plan brakes hard for (a drop of CAUTION_DROP of the speed within CAUTION_M)
+  const before = planMax(n.s0 - CAUTION_M, n.s0);
+  if (gradeOf(n.vApex) >= 3 && n.vApex < (1 - CAUTION_DROP) * before) { mods.push('CAUTION'); n.why = (n.why ? n.why + '; ' : '') + `plan ${before.toFixed(0)} -> ${n.vApex.toFixed(0)} km/h`; }
   n.head = head; n.mods = mods;
 }
 
@@ -244,6 +246,11 @@ for (const spot of severeSpots(heights, SIGN_SPEED_MPS, false)) {
     if (secs[k].startDist >= end || secs[k].surface.id === secs[k - 1].surface.id) continue;
     points.push({ kind: 'point', s0: secs[k].startDist, s1: secs[k].startDist, text: `CAUTION ${secs[k].surface.hard ? 'TARMAC' : secs[k].surface.id.toUpperCase()}`, why: 'surface sector change' });
   }
+}
+// the FINISH: said at the end of the last stretch; FLAT when the plan is fast through it
+{
+  const fast = planMin(end - 25, end) >= GRADE_BANDS.find(([, g]) => g === 5)[0];
+  points.push({ kind: 'point', s0: end - 20, s1: end - 20, text: fast ? 'FLAT OVER FINISH' : 'TO FINISH', why: `plan ${planMin(end - 25, end).toFixed(0)} km/h to the line` });
 }
 // where a point item lies INSIDE a corner it is that corner's modifier
 const items = [];

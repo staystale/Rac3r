@@ -2,7 +2,8 @@
 Piper voice, fast and clipped, through a light helmet-intercom (band-pass, compressor, soft clip),
 mixed into one WAV (and an mp3) with gaps between the calls, as heard in the car.
 
-Run with the Piper environment's python:  python -I tools/pacevoice-render.py <voice base> <out dir> [speaker]
+Run with the Piper environment's python:  python -I tools/pacevoice-render.py <voice base> <out dir> [speaker] [file name]
+  (out dir '-' and speaker = a count or a comma list of ids: print each speaker's pitch instead)
   <voice base> = tools/pacevoice/en_GB-cori-high (the .onnx and .onnx.json beside it)
 Needs piper, numpy, scipy and av (PyAV, for the mp3). Prints each file's length and levels.
 """
@@ -95,8 +96,14 @@ def db(value):
 
 def main():
     base, out_dir = sys.argv[1], Path(sys.argv[2])
-    speaker = int(sys.argv[3]) if len(sys.argv) > 3 else None
-    name = Path(base).name
+    speaker = int(sys.argv[3]) if len(sys.argv) > 3 and ',' not in sys.argv[3] and out_dir.name != '-' else None
+    name = sys.argv[4] if len(sys.argv) > 4 else Path(base).name
+    if out_dir.name == "-":
+        # pitch scan: every speaker says one call; prints its median pitch
+        for spk in ([int(v) for v in sys.argv[3].split(',')] if ',' in sys.argv[3] else range(int(sys.argv[3]))):
+            sig, rate = render(base, spoken("HAIRPIN RIGHT LONG DON'T CUT CAUTION 80"), spk)
+            print(f"speaker {spk}: {pitch_hz(sig, rate):.0f} Hz")
+        return
     lines = {row[:4]: row[8:].strip() for row in NOTES.read_text().splitlines()
              if re.match(r"\d{4} m", row)}
     parts, rate = [], 22050
