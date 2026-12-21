@@ -41,10 +41,15 @@ async function open(width, height, levelId, on) {
   return { page, context };
 }
 
-/** The adverts of the level (not blue, 10 m or wider), as the picture code sees them. */
-const findBoards = (page) => page.evaluate(() => window.__game.level.props
-  .filter((prop) => prop.kind === 'board' && !prop.blue && (prop.signW ?? 18) >= 10)
-  .map((prop) => ({ x: prop.x, y: prop.y, rot: prop.rot, label: prop.label })));
+/** The adverts of the level: the boards the game gives a sponsor picture (sponsorboards.ts). */
+const findBoards = (page) => page.evaluate(async () => {
+  const { sponsorOfBoard } = await import('/src/sponsorboards.ts');
+  const level = window.__game.level;
+  return level.props.filter((prop) => prop.kind === 'board' && !prop.blue && (prop.signW ?? 18) >= 10)
+    .map((prop) => ({ x: prop.x, y: prop.y, rot: prop.rot, label: prop.label,
+      sponsor: (sponsorOfBoard(prop, level.id) || {}).id || null }))
+    .filter((board) => board.sponsor);
+});
 
 /** Stands the car 13 m off the board, facing it, at rest. */
 const standBy = (page, board) => page.evaluate((spot) => {
@@ -62,7 +67,7 @@ for (const levelId of ONLY_FPS ? [] : LEVELS) {
     const boards = await findBoards(page);
     const picks = [boards[0], boards[Math.floor(boards.length / 2)]].filter(Boolean);
     console.log(levelId, width, height, 'adverts:', boards.length,
-      JSON.stringify(boards.slice(0, 4).map((board) => board.label)));
+      JSON.stringify(boards.slice(0, 4).map((board) => board.label + ' > ' + board.sponsor)));
     for (const [index, board] of picks.entries()) {
       await standBy(page, board);
       await page.waitForTimeout(2500);
