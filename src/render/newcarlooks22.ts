@@ -1,0 +1,156 @@
+// render/newcarlooks22.ts - CAR BATCH 18's bodies from above (newcars26.ts, roadrows18.ts), in the
+// house style: the six road twins of the WRC cars, each its own painter from the earlier batches'
+// helpers (render/newcarlooks.ts planBody, rxcarlooks.ts hatchCabin, newcarlooks6.ts rallyCabin,
+// beginnerlooks.ts roundPlan), with the race kit (newcarlooks18.ts raceKit: flares, wing, scoop
+// and flaps) over each by the car's levels (a road version shows its race parts only when its
+// levels bring them: roadversions.ts).
+import { CHR, HEAD, TAIL, type SpriteCtx } from './carsprite.ts';
+import { INK, MESH, planBody } from './newcarlooks.ts';
+import { SHADE_SOFT, SHINE } from './newcarlooks2.ts';
+import { hatchCabin } from './rxcarlooks.ts';
+import { roundPlan } from './beginnerlooks.ts';
+import { rallyCabin } from './newcarlooks6.ts';
+import { raceKit } from './newcarlooks18.ts';
+
+type Look = [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }];
+
+/**
+ * CITRONE SEE4 VTS (Citroen C4 Coupe): the low, rounded coupe - one long glasshouse sloping to the
+ * short tail, the roof's small spoiler, the double chevron on the grille between the narrow
+ * lamps, the wide tail lamps; the WRC kit over it by level.
+ * @param spr the painting context
+ */
+function paintSee4(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.1, 0.13));
+  hatchCabin(spr, { rear: 0.04, roofFrom: 0.14, roofTo: 0.52, screenTo: 0.7, half: 0.64 },
+    spr.roofShade);
+  block(along(0.1), mid - 5, 1, 11, INK);
+  for (const y of [2, wid - 4]) block(len - 6, y, 5, 2, HEAD);
+  block(len - 3, mid - 4, 3, 9, INK);
+  block(len - 3, mid - 3, 2, 3, CHR);
+  block(len - 3, mid + 1, 2, 3, CHR);
+  block(len - 1, 3, 1, wid - 6, third);
+  for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
+  raceKit(spr, false);
+}
+
+/**
+ * MITSUBUSHY LANCED EVO IX (Mitsubishi Lancer Evolution IX): the boxy four-door - the glasshouse
+ * and its short roof, the big fixed wing on the boot lid (the road car's own), the two vents in
+ * the aluminium bonnet, the wide lower intake and the slim lamps; the WRC kit's flares by level.
+ * @param spr the painting context
+ */
+function paintEvo9(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.05, 0.07));
+  rallyCabin(spr, { rear: 0.12, roof: 0.22, roofEnd: 0.54, screen: 0.68, half: 0.66,
+    roofTrim: false });
+  block(along(0.03), 2, 3, wid - 4, third);
+  block(along(0.03), 2, 3, 1, SHINE);
+  block(along(0.03), wid - 3, 3, 1, SHADE_SOFT);
+  for (const y of [1, wid - 2]) block(along(0.03), y, 3, 1, INK);
+  for (const y of [mid - 7, mid + 5]) block(along(0.8), y, 4, 3, MESH);
+  for (const y of [2, wid - 6]) block(len - 5, y, 4, 4, HEAD);
+  block(len - 3, 4, 3, wid - 8, INK);
+  block(len - 3, 4, 3, 1, third);
+  block(len - 1, 2, 1, wid - 4, MESH);
+  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
+  raceKit(spr, false);
+}
+
+/**
+ * SKODE FLABIA vRS (Skoda Fabia I vRS): the small, upright hatch - the tall tail with the black
+ * roof spoiler, the big wraparound tail lamps, the grille's thin red line between the round lamps
+ * and the two small intakes; the WRC kit over it by level.
+ * @param spr the painting context
+ */
+function paintFlabia1(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.06, 0.1, 0.14));
+  hatchCabin(spr, { rear: 0.04, roofFrom: 0.13, roofTo: 0.54, screenTo: 0.7, half: 0.7 },
+    spr.roofShade);
+  block(along(0.12), mid - 6, 1, 13, INK);
+  for (const y of [2, wid - 5]) block(len - 5, y, 4, 3, HEAD);
+  block(len - 3, mid - 4, 3, 9, INK);
+  block(len - 2, mid - 3, 1, 7, '#c8102e');
+  for (const y of [mid - 7, mid + 6]) block(len - 2, y, 2, 2, MESH);
+  for (const y of [0, wid - 6]) block(0, y, 2, 6, TAIL);
+  block(0, mid - 3, 1, 7, INK);
+  raceKit(spr, false);
+}
+
+/**
+ * FJORD FOCUST RS (Ford Focus RS Mk2): the wide, low hatch - the flared arches, the big honeycomb
+ * intake taking the whole lower bumper, the roof's spoiler, the single centre exhaust and the
+ * slim lamps; the WRC kit over it by level.
+ * @param spr the painting context
+ */
+function paintFocusRs(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.07, 0.1));
+  hatchCabin(spr, { rear: 0.03, roofFrom: 0.12, roofTo: 0.5, screenTo: 0.67, half: 0.66 },
+    spr.roofShade);
+  block(along(0.08), 3, 1, wid - 6, INK);
+  block(along(0.08), 3, 1, 1, SHINE);
+  for (const y of [1, wid - 6]) block(len - 7, y, 6, 4, HEAD);
+  block(len - 4, 3, 4, wid - 6, MESH);
+  block(len - 4, 3, 4, 1, third);
+  block(len - 1, 2, 1, wid - 4, INK);
+  for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
+  block(0, mid - 1, 1, 3, CHR);
+  raceKit(spr, false);
+}
+
+/**
+ * TOYOTER GR YAWRIS (Toyota GR Yaris): the short three-door with the narrow, bulged roof - two
+ * ridges down the roof, the wide-set arches, the tall mesh grille and the intakes at the corners,
+ * the roof spoiler and the three-lamp tail; the WRC kit over it by level.
+ * @param spr the painting context
+ */
+function paintGrYaris(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.09, 0.12));
+  hatchCabin(spr, { rear: 0.03, roofFrom: 0.14, roofTo: 0.5, screenTo: 0.68, half: 0.6 },
+    spr.roofShade);
+  for (const y of [mid - 3, mid + 2]) block(along(0.16), y, along(0.32), 1, SHINE);
+  block(along(0.08), mid - 5, 1, 11, INK);
+  for (const y of [1, wid - 5]) block(len - 6, y, 5, 3, HEAD);
+  block(len - 4, mid - 5, 3, 11, MESH);
+  block(len - 4, mid - 5, 3, 1, third);
+  for (const y of [3, wid - 7]) block(len - 3, y, 2, 3, INK);
+  block(len - 1, 3, 1, wid - 6, INK);
+  for (const y of [0, wid - 4]) block(0, y, 2, 4, TAIL);
+  raceKit(spr, false);
+}
+
+/**
+ * HIYUNDAI i20 COUPAY (Hyundai i20 Coupe): the small three-door - the black C-pillar band
+ * along the roof's tail, the wide cascade grille between the sweeping lamps, the black lower
+ * intake and the tall tail lamps; the WRC kit over it by level.
+ * @param spr the painting context
+ */
+function paintI20c(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.08, 0.12));
+  hatchCabin(spr, { rear: 0.04, roofFrom: 0.12, roofTo: 0.53, screenTo: 0.7, half: 0.7 },
+    spr.roofShade);
+  block(along(0.1), 1, 2, wid - 2, INK);
+  block(along(0.1), 1, along(0.4), 1, third);
+  for (const y of [2, wid - 6]) block(len - 6, y, 5, 2, HEAD);
+  block(len - 4, mid - 5, 3, 11, INK);
+  block(len - 4, mid - 5, 3, 1, CHR);
+  block(len - 1, 2, 1, wid - 4, INK);
+  for (const y of [0, wid - 4]) block(0, y, 2, 4, TAIL);
+  raceKit(spr, false);
+}
+
+/** Batch 18's bodies by id (render/carlooks.ts LOOKS takes them). */
+export const BATCH18_LOOKS: Look[] = [
+  ['citrone-see4', { paint: paintSee4, bare: true }] as Look,
+  ['lanced-evo9', { paint: paintEvo9, bare: true }] as Look,
+  ['flabia-vrs', { paint: paintFlabia1, bare: true }] as Look,
+  ['focust-rs', { paint: paintFocusRs, bare: true }] as Look,
+  ['yawris-gr', { paint: paintGrYaris, bare: true }] as Look,
+  ['hiyundai-i20c', { paint: paintI20c, bare: true }] as Look,
+];

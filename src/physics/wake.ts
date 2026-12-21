@@ -28,6 +28,7 @@
 // streaks - since removed).
 
 import { BATCH17_WAKE } from '../cars17tables.ts';
+import { BATCH18_WAKE } from '../cars18tables.ts';
 
 const DRAFT_V = 12, DRAFT_MAX = 0.45, NOSE_GAP = 3;
 const WAKE_LEN = 28, WAKE_V = 30, WAKE_WID_REF = 1.8;
@@ -168,7 +169,7 @@ const SIDE_AIR: Record<string, number> = {
   'pugoat-206': 0.55,
   'sylvya-s15': 0.55, 'madza-rx7': 0.5, 'toyoter-chasah': 0.7, 'nissun-skylane': 0.6,
   'honder-ess2000': 0.4, 'smurt-roadstar': 0.4,
-  ...BATCH17_WAKE,
+  ...BATCH17_WAKE, ...BATCH18_WAKE,
 };
 
 interface WakeCar {

@@ -1,0 +1,46 @@
+// render/cars18profiles.ts - CAR BATCH 18's SIDE PROFILES and CREST LINES (carprofile2.ts and
+// carshade.ts spread them in): the six road twins of the WRC cars. The profiles are EST from
+// photographs, the nearest batch car's line scaled to the body.
+import type { CarProfile } from './carprofile.ts';
+import { crestsOf } from './cars17profiles.ts';
+
+type Line = [number, number, number, 'shine' | 'soft' | 'shade'];
+
+/** The extra profiles by roster id (render/carprofile2.ts). */
+export const BATCH18_PROFILES: Record<string, CarProfile> = {
+  'citrone-see4': { len: 4.274, waist: 0.95, glass: [0.1, 0.7],
+    roof: [[0, 0.8], [0.02, 1.05], [0.1, 1.3], [0.2, 1.44], [0.5, 1.45], [0.7, 1.1],
+      [0.95, 0.85], [1, 0.65]] },
+  'lanced-evo9': { len: 4.49, waist: 0.95, glass: [0.2, 0.7],
+    roof: [[0, 0.9], [0.02, 1.1], [0.1, 1.2], [0.24, 1.45], [0.55, 1.46], [0.7, 1.05],
+      [0.95, 0.85], [1, 0.65]] },
+  'flabia-vrs': { len: 3.992, waist: 0.9, glass: [0.06, 0.7],
+    roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.35], [0.18, 1.46], [0.55, 1.47], [0.7, 1.05],
+      [0.95, 0.8], [1, 0.6]] },
+  'focust-rs': { len: 4.358, waist: 0.95, glass: [0.05, 0.7],
+    roof: [[0, 0.7], [0.02, 1.05], [0.1, 1.3], [0.2, 1.45], [0.52, 1.48], [0.68, 1.08],
+      [0.95, 0.82], [1, 0.6]] },
+  'yawris-gr': { len: 3.995, waist: 0.92, glass: [0.08, 0.66],
+    roof: [[0, 0.65], [0.02, 1.0], [0.1, 1.3], [0.2, 1.45], [0.5, 1.46], [0.68, 1.05],
+      [0.95, 0.8], [1, 0.6]] },
+  'hiyundai-i20c': { len: 3.995, waist: 0.92, glass: [0.06, 0.7],
+    roof: [[0, 0.6], [0.02, 1.05], [0.1, 1.33], [0.18, 1.46], [0.55, 1.47], [0.7, 1.05],
+      [0.95, 0.82], [1, 0.6]] },
+};
+
+/** The crest lines by roster id (render/carshade.ts CAR_SHADE). */
+export const BATCH18_SHADE: Record<string, Line[] | null> = {
+  'citrone-see4': crestsOf([0.16, 0.54], [0.72, 0.95]),
+  'lanced-evo9': crestsOf([0.24, 0.56], [0.72, 0.95]),
+  'flabia-vrs': crestsOf([0.14, 0.56], [0.7, 0.95]),
+  'focust-rs': crestsOf([0.14, 0.52], [0.7, 0.95]),
+  'yawris-gr': crestsOf([0.16, 0.52], [0.7, 0.95]),
+  'hiyundai-i20c': crestsOf([0.14, 0.55], [0.72, 0.95]),
+};
+
+/** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
+ * count; carsprite.ts paintRaceNumber). */
+export const BATCH18_SPOTS: Record<string, number[]> = {
+  see4: [0.38, 2], evo9: [0.4, 2], flabia1: [0.38, 2], focusrs: [0.38, 2], gryaris: [0.38, 2],
+  i20c: [0.38, 2],
+};

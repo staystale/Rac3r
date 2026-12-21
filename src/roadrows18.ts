@@ -1,0 +1,156 @@
+// roadrows18.ts - CAR BATCH 18's ROAD VERSIONS' ROWS (roadversions.ts PAIRS, roadrows.ts takes
+// them): the six road twins of the WRC cars (the race rows are in newcars26.ts) - the Citrone See4
+// VTS, Mitsubushy Lanced Evo IX, Skode Flabia vRS, Fjord Focust RS, Toyoter GR Yawris and Hiyundai
+// i20 Coupay: the same id and body (its painter), its road figures, a road livery (its stock
+// paint; no number, no stripes). The figures are RECALL (no page was opened) and EST where a
+// comment says so: the power, torque, mass and size are the cars' published ones as remembered,
+// the ratios and final drives are guesses set for each car's published top speed at its limiter.
+import type { RosterRow } from './cars.ts';
+import { dragOf, realCurve, tyreR } from './realcars.ts';
+
+// Citroen C4 Coupe VTS (2004-10, the 2.0 16V EW10J4S, five-speed manual, FWD): the 1,997 cc four
+// across the nose, 132 kW (180 PS) at 7,000 and 202 Nm at 4,750; 1,290 kg; 4,274 x 1,770 mm,
+// wheelbase 2,608; 215/45 R17; ~225 km/h, 0-100 ~8 s. EST: the ratios (3.46 / 1.87 / 1.28 / 0.97
+// / 0.76) and the 4.88 final drive, the 7,300 limit, track 1,520, Cd 0.31 x 2.1 m^2, 60 / 40.
+const SEE4_ROAD: RosterRow = {
+  id: 'citrone-see4', name: 'Citrone See4 VTS', kind: 'see4', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.53, rideH: 0.13, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1290, lf: 1.0432, lr: 1.5648, len: 4.274, wid: 1.77, trackWidth: 1.52,
+  tyreWidth: 0.215, wheelR: tyreR(215, 45, 17),
+  drive: 1, brakeBiasF: 0.67, caF: 88000, caR: 76000, mu: 1.1,
+  curve: realCurve({ idle: 850, low: 0.6, nm: 202, nmFrom: 4000, nmTo: 5500,
+    kw: 132, kwAt: 7000, redline: 7300 }),
+  redline: 7300, upshiftRpm: 7000, downshiftRpm: 3200, idleRpm: 850,
+  gears: [3.46, 1.87, 1.28, 0.97, 0.76], finalDrive: 4.884,
+  dragC: dragOf(0.31, 2.1),
+  susF: 1.5, susZ: 0.38,
+  paint: '#a8aeb8', trim: '#a8aeb8', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Mitsubishi Lancer Evolution IX (2005-07, the 4G63 2.0 turbo, five-speed manual, four-wheel
+// drive; the Evo VI's sibling): the 1,997 cc turbo four, 206 kW (280 PS) at 6,500 and 392 Nm at
+// 3,000-4,500; 1,400 kg; 4,490 x 1,770 mm, wheelbase 2,625, track 1,520; 235/45 R17; ~250 km/h
+// (limited), 0-100 ~5.5 s. EST: the ratios (the Evo VI's 2.785 / 1.95 / 1.407 / 1.031 / 0.742)
+// and its 4.529 final drive, the 7,000 limit, the 50 / 50 centre diff, Cd 0.35 x 2.1 m^2, 58 / 42.
+const EVO9_ROAD: RosterRow = {
+  id: 'lanced-evo9', name: 'Mitsubushy Lanced Evo IX', kind: 'evo9', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.53, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1400, lf: 1.1025, lr: 1.5225, len: 4.49, wid: 1.77, trackWidth: 1.52,
+  tyreWidth: 0.235, wheelR: tyreR(235, 45, 17),
+  drive: 0.5, brakeBiasF: 0.65, caF: 108000, caR: 112000, mu: 1.28,
+  curve: realCurve({ idle: 850, low: 0.5, nm: 392, nmFrom: 3000, nmTo: 4500,
+    kw: 206, kwAt: 6500, redline: 7000 }),
+  redline: 7000, upshiftRpm: 6700, downshiftRpm: 2900, idleRpm: 850,
+  gears: [2.785, 1.95, 1.407, 1.031, 0.742], finalDrive: 4.533,
+  dragC: dragOf(0.35, 2.1),
+  susF: 1.4, susZ: 0.38,
+  paint: '#c8102e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Skoda Fabia vRS (6Y, 2003-07, the 1.9 TDI PD 130, six-speed manual, FWD): the 1,896 cc
+// turbodiesel four across the nose, 96 kW (130 PS) at 4,000 and 310 Nm at 1,900-2,400; 1,215 kg;
+// 3,992 x 1,646 mm, wheelbase 2,462; 205/45 R16; ~205 km/h, 0-100 ~9.6 s. EST: the ratios (3.78 /
+// 2.12 / 1.36 / 0.97 / 0.76 / 0.62) and the 3.91 final drive, the 4,600 limit, track 1,430, Cd
+// 0.33 x 1.95 m^2, 61 / 39.
+const FLABIA_VRS_ROAD: RosterRow = {
+  id: 'flabia-vrs', name: 'Skode Flabia vRS', kind: 'flabia1', cls: 'road',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.53, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1215, lf: 0.9602, lr: 1.5018, len: 3.992, wid: 1.646, trackWidth: 1.43,
+  tyreWidth: 0.205, wheelR: tyreR(205, 45, 16),
+  drive: 1, brakeBiasF: 0.68, caF: 80000, caR: 70000, mu: 1.05,
+  curve: realCurve({ idle: 850, low: 0.7, nm: 310, nmFrom: 1900, nmTo: 2400,
+    kw: 96, kwAt: 4000, redline: 4600 }),
+  redline: 4600, upshiftRpm: 4300, downshiftRpm: 1800, idleRpm: 850,
+  gears: [3.78, 2.12, 1.36, 0.97, 0.76, 0.62], finalDrive: 3.913,
+  dragC: dragOf(0.33, 1.95),
+  susF: 1.5, susZ: 0.4,
+  paint: '#d8d8d4', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Ford Focus RS (Mk2, 2009-10, the 2.5 Duratec five-cylinder turbo, six-speed manual, FWD): the
+// 2,522 cc turbo five across the nose, 224 kW (305 PS) at 6,500 and 440 Nm at 2,300-4,500;
+// 1,467 kg; 4,358 x 1,823 mm, wheelbase 2,640, track 1,560; 235/35 R19; 263 km/h, 0-100 5.9 s.
+// EST: the ratios (3.58 / 2.04 / 1.35 / 1.03 / 0.81 / 0.69) and the 4.44 final drive, the 6,800
+// limit, Cd 0.35 x 2.2 m^2, 62 / 38.
+const FOCUST_RS_ROAD: RosterRow = {
+  id: 'focust-rs', name: 'Fjord Focust RS', kind: 'focusrs', cls: 'road',
+  rimIn: 19,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.12, cyl: 5,
+  aids: { abs: true, tcs: true },
+  mass: 1467, lf: 1.0032, lr: 1.6368, len: 4.358, wid: 1.823, trackWidth: 1.56,
+  tyreWidth: 0.235, wheelR: tyreR(235, 35, 19),
+  drive: 1, brakeBiasF: 0.66, caF: 112000, caR: 92000, mu: 1.3,
+  curve: realCurve({ idle: 850, low: 0.6, nm: 440, nmFrom: 2300, nmTo: 4500,
+    kw: 224, kwAt: 6500, redline: 6800 }),
+  redline: 6800, upshiftRpm: 6500, downshiftRpm: 2800, idleRpm: 850,
+  gears: [3.58, 2.04, 1.35, 1.03, 0.81, 0.69], finalDrive: 4.437,
+  dragC: dragOf(0.35, 2.2),
+  susF: 1.5, susZ: 0.36,
+  paint: '#2b6cb8', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Toyota GR Yaris (2020-, the G16E-GTS 1.6 three-cylinder turbo, six-speed manual, GR-Four
+// four-wheel drive): the 1,618 cc turbo three, 200 kW (272 PS) at 6,500 and 370 Nm at 3,000-4,600;
+// 1,280 kg; 3,995 x 1,805 mm, wheelbase 2,558, track 1,540; 225/40 R18; 230 km/h (limited), 0-100
+// 5.5 s. EST: the ratios (3.70 / 2.10 / 1.45 / 1.10 / 0.88 / 0.73) and the 4.72 final drive, the
+// 6,800 limit, the 60 / 40 front / rear split, Cd 0.35 x 2.0 m^2, 58 / 42.
+const YAWRIS_GR_ROAD: RosterRow = {
+  id: 'yawris-gr', name: 'Toyoter GR Yawris', kind: 'gryaris', cls: 'road',
+  rimIn: 18,   // its real rim, inches (what tyres fit)
+  cg: 0.52, rideH: 0.13, cyl: 3,
+  aids: { abs: true, tcs: true },
+  mass: 1280, lf: 1.0744, lr: 1.4836, len: 3.995, wid: 1.805, trackWidth: 1.54,
+  tyreWidth: 0.225, wheelR: tyreR(225, 40, 18),
+  drive: 0.6, brakeBiasF: 0.65, caF: 96000, caR: 84000, mu: 1.28,
+  curve: realCurve({ idle: 900, low: 0.6, nm: 370, nmFrom: 3000, nmTo: 4600,
+    kw: 200, kwAt: 6500, redline: 6800 }),
+  redline: 6800, upshiftRpm: 6500, downshiftRpm: 2900, idleRpm: 900,
+  gears: [3.7, 2.1, 1.45, 1.1, 0.88, 0.73], finalDrive: 4.723,
+  dragC: dragOf(0.35, 2),
+  susF: 1.5, susZ: 0.36,
+  paint: '#f0f0ea', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Hyundai i20 Coupe (PB, 2015-18, the 1.0 T-GDI, five-speed manual, FWD): the 998 cc turbo three
+// across the nose, 74 kW (100 PS) at 4,500-6,000 (4,500 taken) and 172 Nm at 1,500-4,000; 1,100
+// kg; 3,995 x 1,734 mm, wheelbase 2,570; 195/55 R16; ~188 km/h, 0-100 ~11 s. EST: the ratios
+// (3.62 / 1.96 / 1.29 / 0.95 / 0.78) and the 4.65 final drive, the 6,000 limit, track 1,510, Cd
+// 0.33 x 2.05 m^2, 61 / 39.
+const I20C_ROAD: RosterRow = {
+  id: 'hiyundai-i20c', name: 'Hiyundai i20 Coupay', kind: 'i20c', cls: 'road',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.14, cyl: 3,
+  aids: { abs: true, tcs: true },
+  mass: 1100, lf: 1.0023, lr: 1.5677, len: 3.995, wid: 1.734, trackWidth: 1.51,
+  tyreWidth: 0.195, wheelR: tyreR(195, 55, 16),
+  drive: 1, brakeBiasF: 0.67, caF: 80000, caR: 68000, mu: 1.02,
+  curve: realCurve({ idle: 800, low: 0.5, nm: 172, nmFrom: 1500, nmTo: 4000,
+    kw: 74, kwAt: 4500, redline: 6000 }),
+  redline: 6000, upshiftRpm: 5700, downshiftRpm: 2500, idleRpm: 800,
+  gears: [3.62, 1.96, 1.29, 0.95, 0.78], finalDrive: 4.65,
+  dragC: dragOf(0.33, 2.05),
+  susF: 1.5, susZ: 0.4,
+  paint: '#c8102e', trim: '#c8102e', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+/** Batch 18's road rows. */
+export const BATCH18_ROAD_ROWS: RosterRow[] = [SEE4_ROAD, EVO9_ROAD, FLABIA_VRS_ROAD,
+  FOCUST_RS_ROAD, YAWRIS_GR_ROAD, I20C_ROAD];
+
+type Tyre = { wF: number; wR: number; dia: number; rim: number };
+
+/** Each road version's tyres as drawn (m: front and rear widths, the diameter, the rim). */
+export const BATCH18_ROAD_TYRE: Record<string, Tyre> = {
+  'citrone-see4': { wF: 0.215, wR: 0.215, dia: 0.6252, rim: 0.432 },
+  'lanced-evo9': { wF: 0.235, wR: 0.235, dia: 0.6432, rim: 0.432 },
+  'flabia-vrs': { wF: 0.205, wR: 0.205, dia: 0.5908, rim: 0.406 },
+  'focust-rs': { wF: 0.235, wR: 0.235, dia: 0.647, rim: 0.483 },
+  'yawris-gr': { wF: 0.225, wR: 0.225, dia: 0.6372, rim: 0.457 },
+  'hiyundai-i20c': { wF: 0.195, wR: 0.195, dia: 0.621, rim: 0.406 },
+};

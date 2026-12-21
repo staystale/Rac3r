@@ -69,14 +69,15 @@ const assign = (code: string, ids: string): Record<string, string> =>
 /** Each car's archetype code. */
 export const ASSIGNED: Record<string, string> = {
   ...assign('ICON', `wrz-awd lanced-evo6 nissun-gtarr toyoter-soopra hatch-rwd silica-st205
-    delta-integrale ordi-arrs4avant ordi-arrs2avant hatch-fwd civvic-fk8`),
+    lanced-evo9 delta-integrale ordi-arrs4avant ordi-arrs2avant hatch-fwd civvic-fk8`),
   ...assign('HOTT', `ordi-kwattro fjord-rs200 sierrah-cossie nissun-pulsah volvoh-850t5r
     estate-4x4 minnie-countryman emgee-metro cinq-gtturbo sharade-gtti renolt-cinqt2 focust-st
-    seat-leeon hiyundai-i30n ordi-aye3 hiyundai-i20n lunchia-037 ordi-s1rx citrone-ds3rx
-    volvoh-c30rx pugoat-208r4 tesla-m3 sylvya-s15 toyoter-chasah nissun-skylane`),
+    focust-rs yawris-gr seat-leeon hiyundai-i30n ordi-aye3 hiyundai-i20n lunchia-037 ordi-s1rx
+    citrone-ds3rx volvoh-c30rx pugoat-208r4 tesla-m3 sylvya-s15 toyoter-chasah nissun-skylane`),
   ...assign('HOTN', `pugoat-205 gulf-mk2 truenoh-ae86 honder-crex mini-fwd escourt-rs2000
     bmv-em3e30 saxo-vtr cleo-rs200 swiff-s1600 pumah-s1600 citrone-c2s16 fyat-puntos16
-    pugoat-206 citrone-see3 citrone-xsarah pugoat-106 honder-s800 renolt-twingo`),
+    pugoat-206 citrone-see3 citrone-xsarah pugoat-106 honder-s800 renolt-twingo
+    citrone-see4 flabia-vrs hiyundai-i20c`),
   ...assign('LITE', 'seven-420r aerial-atomm bak-monno lotuss-eleven mxfiver-na honder-ess2000'),
   ...assign('SPORT', `em3-e46 bmv-em5 nissun-350zed mershady-190e toyoter-emarrtoo
     smurt-roadstar vaxhaul-cavaleer novice-gte pugoat-405mi16 alpha-155ts nissun-primerah

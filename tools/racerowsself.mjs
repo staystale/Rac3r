@@ -28,7 +28,8 @@ function coverage() {
     const road = versions.roadIdOf(key), version = versions.RACE_VERSIONS[key];
     const holders = carclass.CAR_CLASSES.filter((each) => (each.builds || []).includes(key));
     const problems = [
-      !roadversions.isRoadVersion(road) && 'not a road version',
+      // (a road version, or a plain roster car whose stock levels are its road levels)
+      !roadversions.isRoadVersion(road) && !carlevels.stockLevels(road) && 'no road stock',
       !ROSTER.some((row) => row.id === road) && 'no roster car',
       carclass.carClassOf(road)?.family !== 'road' && 'road car not in a road class',
       !carlevels.rallyRowOf(key) && 'no race row',
