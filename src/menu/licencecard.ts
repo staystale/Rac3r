@@ -77,17 +77,19 @@ function recolour(data: Uint8ClampedArray, helmet: string, visor: string): void 
 }
 
 /**
- * Writes one line of text into a field, shrunk to fit its width.
+ * Writes one line of text into a field, shrunk to fit its width. The digits are the Silkscreen
+ * face, drawn crisp only at sizes of 8 px and its multiples, so the size steps down by 8.
  * @param ctx the card's canvas context
  * @param text the words
  * @param field where: left, top and width in card pixels (the height is the card's text size)
+ * @param step how much smaller each try is, canvas px
  */
 function writeField(ctx: CanvasRenderingContext2D, text: string,
-  field: { x: number; y: number; w: number }): void {
-  let size = 9 * ZOOM;
+  field: { x: number; y: number; w: number }, step: number): void {
+  let size = 8 * ZOOM;
   ctx.font = size + 'px R3Small, monospace';
   while (size > 4 * ZOOM && ctx.measureText(text).width > field.w * ZOOM) {
-    size--;
+    size -= step;
     ctx.font = size + 'px R3Small, monospace';
   }
   ctx.fillStyle = INK;
@@ -123,9 +125,9 @@ export function drawCard(canvas: HTMLCanvasElement, card: LicenceCard, name: str
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(small, 0, 0, canvas.width, canvas.height);
   if (name) {
-    writeField(ctx, name.toUpperCase(), { x: NAME_BOX.x + 2, y: NAME_BOX.y, w: NAME_BOX.w - 4 });
+    writeField(ctx, name.toUpperCase(), { x: NAME_BOX.x + 2, y: NAME_BOX.y, w: NAME_BOX.w - 4 }, 1);
   }
-  writeField(ctx, licenceNumber(raceNum, card.day), NUMBER_AT);
+  writeField(ctx, licenceNumber(raceNum, card.day), NUMBER_AT, 8);
 }
 
 /**
@@ -171,7 +173,7 @@ function addSwatches(menu: Menu, parent: HTMLElement, title: string, first: numb
   const heading = addElement(parent, 'div', title, 'sub') as HTMLElement;
   heading.style.cssText = 'opacity:1;color:' + MENU_COL.accent;
   const row = addElement(parent, 'div', '') as HTMLElement;
-  row.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0';
+  row.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:4px 0';
   const buttons: HTMLButtonElement[] = [];
   const mark = (pick: number) => buttons.forEach((button, index) => {
     button.style.boxShadow = index === pick
@@ -184,7 +186,7 @@ function addSwatches(menu: Menu, parent: HTMLElement, title: string, first: numb
       onPick(pick);
     });
     button.setAttribute('aria-label', title + ' ' + (pick + 1));
-    button.style.cssText = 'width:34px;height:34px;min-width:34px;padding:0;background:'
+    button.style.cssText = 'width:30px;height:30px;min-width:30px;padding:0;background:'
       + colourOf(pick);
     buttons.push(button);
   }
