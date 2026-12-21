@@ -15,9 +15,13 @@ const press = (page, pattern) => page.evaluate((source) => {
 }, pattern);
 try {
   for (const [width, height, tag] of [[844, 390, 'land'], [390, 844, 'port']]) {
-    const page = await (await browser.newContext({ viewport: { width, height }, isMobile: true,
-      hasTouch: true })).newPage();
-    page.on('pageerror', (err) => errors.push(String(err)));
+    const open = async () => {
+      const made = await (await browser.newContext({ viewport: { width, height }, isMobile: true,
+        hasTouch: true })).newPage();
+      made.on('pageerror', (err) => errors.push(String(err)));
+      return made;
+    };
+    let page = await open();
     const url = `${srv.url}/?touch=1&guide=0&menu=1&level=lab&codriver=1&loadscreen=0`;
     await page.goto(url);
     await page.waitForFunction('window.__game', null, { timeout: 120000 });
@@ -29,7 +33,9 @@ try {
     console.log(tag, 'CO-DRIVER (settings)', await press(page, '^CO-DRIVER'));
     await page.waitForTimeout(900);
     await page.screenshot({ path: `shots/look/codriver-settings-${tag}.png` });
-    // the pause menu on Sweaty Lamb
+    // the pause menu on Sweaty Lamb (a fresh page: the first one's game is spent)
+    await page.context().close();
+    page = await open();
     await page.goto(url);
     await page.waitForFunction('window.__game', null, { timeout: 120000 });
     await page.waitForSelector('#menu button', { timeout: 120000 });
@@ -48,6 +54,7 @@ try {
     await page.screenshot({ path: `shots/look/codriver-screen-set-${tag}.png` });
     const kept = await page.evaluate(() => localStorage.getItem('rac3r.codriver'));
     console.log(tag, 'remembered:', kept);
+    await page.context().close();
   }
   console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
 } finally {
