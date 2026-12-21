@@ -1,14 +1,16 @@
 // tools/sponsorart/boardlevels.mjs - ?sponsorboards on the real game: pictures of the adverts on
 // several levels at both phone sizes (the car stands 13 m off a board, facing it), and the frame
 // time of the game's own frame callback with the boards on and off, beside the first board.
-//   node tools/sponsorart/boardlevels.mjs [levelId ...]     -> tools/scratch/sponsor-levels/
+//   node tools/sponsorart/boardlevels.mjs [--nofps | --fpsonly] [levelId ...]
+//   -> tools/scratch/sponsor-levels/
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = 'tools/scratch/sponsor-levels/';
 mkdirSync(OUT, { recursive: true });
-const LEVELS = process.argv.length > 2 ? process.argv.slice(2)
-  : ['albertpark', 'killder', 'highway', 'ouninpohja'];
+const ARGS = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+const SKIP_FPS = process.argv.includes('--nofps'), ONLY_FPS = process.argv.includes('--fpsonly');
+const LEVELS = ARGS.length ? ARGS : ['albertpark', 'killder', 'highway', 'ouninpohja'];
 const SIZES = [[844, 390], [390, 844]];
 const FRAME_SECONDS = 6;
 const server = await startServer();
@@ -54,7 +56,7 @@ const standBy = (page, board) => page.evaluate((spot) => {
   car.vy = 0;
 }, board);
 
-for (const levelId of LEVELS) {
+for (const levelId of ONLY_FPS ? [] : LEVELS) {
   for (const [width, height] of SIZES) {
     const { page, context } = await open(width, height, levelId, true);
     const boards = await findBoards(page);
@@ -72,7 +74,7 @@ for (const levelId of LEVELS) {
 
 // the frame time beside the first board of the busiest level asked for, on and off
 const timed = LEVELS[0];
-for (const on of [false, true, false, true]) {
+for (const on of SKIP_FPS ? [] : [false, true, false, true]) {
   const { page, context } = await open(844, 390, timed, on);
   const boards = await findBoards(page);
   if (boards[0]) await standBy(page, boards[0]);
