@@ -202,6 +202,9 @@ async function buyMoment(width, height, out) {
       for (let i = 3; i < px.length; i += 4) alpha += px[i] ? 1 : 0; } catch (err) { alpha = String(err); }
     return { w: cnv.width, h: cnv.height, cls: cnv.className, rect: [box.x, box.y, box.width, box.height]
       .map(Math.round), alpha, tf: getComputedStyle(cnv).transform }; }))));
+  console.log('animations', JSON.stringify(await slow.page.evaluate(() => document.getAnimations().map(
+    (anim) => ({ tag: anim.effect?.target?.tagName, state: anim.playState,
+      frames: JSON.stringify(anim.effect?.getKeyframes()).slice(0, 420) })))));
   for (let i = 0; i < 44; i++) frames.push(await slow.page.screenshot({ type: 'jpeg', quality: 70 }));
   await contactSheet(frames, out('40-buy-sheet'), width * 2.5 | 0);
   await slow.page.screenshot({ path: out('41-after-buy') });
@@ -228,20 +231,34 @@ async function buyMoment(width, height, out) {
   await real.context.close();
 }
 
+/** Opens Test mode's garage (TEST MODE, a category, a track, GARAGE) for a picture; logs a miss. */
+async function testGarage(page, shotPath, label) {
+  try {
+    await tap(page, /^TEST MODE/);
+    await page.locator('#menu button.cat').first().click({ timeout: 8000 });
+    await page.waitForTimeout(900);
+    await page.locator('#menu button.cat').first().click({ timeout: 8000 });
+    await page.waitForTimeout(900);
+    await tap(page, /^GARAGE/);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: shotPath });
+    console.log(label, await page.evaluate(() => document.querySelector('#menu .pane')
+      ?.innerText.replace(/\s+/g, ' ').slice(0, 120)));
+  } catch (err) {
+    console.log(label, 'navigation failed', String(err).slice(0, 80));
+  }
+  await page.reload();
+  await page.waitForFunction("window.__game && window.__game.menu", null, { timeout: 120000 });
+  await page.waitForTimeout(2500);
+}
+
 /** The Story garage lists only your cars; Test mode's pick is untouched. */
 async function storyGarage(width, height, out) {
   const { context, page } = await openHome(width, height, 50000, { licences: ['driving'] }, 1, true);
-  await tap(page, /^GARAGE/);
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: out('49-test-garage-before') });
-  console.log('test garage before', await page.evaluate(() => document.querySelector('#menu .pane')
-    ?.innerText.replace(/\s+/g, ' ').slice(0, 120)));
-  await tap(page, /BACK/);
-  await page.waitForTimeout(1000);
+  const active = () => page.evaluate(() => window.__game.menu.profile.active);
+  console.log('test pick before', width + 'x' + height, await active());
+  await testGarage(page, out('49-test-garage-before'), 'test garage before');
   await enterStory(page);
-  const testPick = () => page.evaluate(() => JSON.parse(localStorage.getItem('rac3r.profile.v1')
-    || localStorage.getItem('carsim.profile') || '{}').active ?? window.__game.menu.profile.active);
-  console.log('test pick before', width + 'x' + height, await testPick());
   await tap(page, /^BUY & SELL/);
   await tap(page, /^BUY £/);
   await tap(page, /^BUY FOR/);
@@ -251,19 +268,12 @@ async function storyGarage(width, height, out) {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: out('50-story-garage-new-car') });
   console.log('story garage', await page.evaluate(() => document.querySelector('#menu .pane')
-    ?.innerText.replace(/\s+/g, ' ').slice(0, 200)),
-  'profile.active', await page.evaluate(() => window.__game.menu.profile.active));
-  await tap(page, /BACK/);
+    ?.innerText.replace(/\s+/g, ' ').slice(0, 200)), 'profile.active', await active());
+  await page.reload();
+  await page.waitForFunction("window.__game && window.__game.menu", null, { timeout: 120000 });
   await page.waitForTimeout(2500);
-  await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
-  await page.waitForFunction("document.querySelector('#menu .mainmenu')", null, { timeout: 120000 });
-  await page.waitForTimeout(2500);
-  await tap(page, /^GARAGE/);
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: out('51-test-garage-after') });
-  console.log('test garage after', await page.evaluate(() => document.querySelector('#menu .pane')
-    ?.innerText.replace(/\s+/g, ' ').slice(0, 120)), 'profile.active',
-  await page.evaluate(() => window.__game.menu.profile.active));
+  await testGarage(page, out('51-test-garage-after'), 'test garage after');
+  console.log('test pick after', await active());
   await context.close();
 }
 
