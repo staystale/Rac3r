@@ -14,7 +14,7 @@ import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
   CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER,
-  CRASH_FADE_S, CRASH_BITS } from './crashtable.ts';
+  CRASH_FADE_S } from './crashtable.ts';
 import { CRASH_LOOSE_KINDS, LAYER_FADE_S, LAYER_FROM, LAYER_TO, LAYER_TRIM, MATERIAL_LAYER,
   materialOf } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
@@ -50,8 +50,6 @@ export interface CrashEvent { size: number; kind: string | null; isWheelHit: boo
   // where it happened, m, and the cars it belongs to (its voices stop when all are
   // gone from the race); a part or a loose object's hit has no cars
   x?: number; y?: number; cars?: readonly object[];
-  // a crash that threw parts has no bits falling (their own sounds carry it)
-  noBits?: boolean;
   // a LAYER ALONE (no car crash): the glass of a window, the roll's crunch, a loose
   // object's hit, a broken fence; `size` is its size in m/s (crashmaterials.ts)
   layer?: MaterialId;
@@ -74,8 +72,6 @@ export interface CrashLogEntry extends CrashPick { size: number; kind: string | 
   isOwn: boolean; level: number }
 
 const BANK: Record<string, AudioBuffer> = {};
-// the bits-falling candidates: the recording and its grains
-const BITS_BANK: Record<string, { buffer: AudioBuffer; grains: number[][] }> = {};
 // the layers' recordings, by their key in the manifest's `layers`
 const LAYER_BANK: Record<string, AudioBuffer> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
@@ -85,9 +81,6 @@ interface Follow { gain: GainNode; x: number; y: number; size: number; isOwn: bo
 interface CrashVoice { source: AudioBufferSourceNode; gain: GainNode; isPart: boolean;
   follow: Follow | null }
 const VOICES: CrashVoice[] = [];
-// the bits' grains (they start up to a second after the crash); they follow too, none is capped
-const GRAINS: CrashVoice[] = [];
-const GRAINS_MAX = 32;
 // RESETs of the player's car so far (an own crash voice fades out after one)
 let resetCount = 0;
 // s a voice whose cars are gone fades over; the time constant of a level that follows, s
@@ -107,9 +100,6 @@ export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
     const files = man.crash as Record<string, string>;
     await Promise.all(Object.entries(files).map(async ([key, rel]) => {
       BANK[key] = await grabSound(ctx, SOUND_BASE, rel);
-    }));
-    await Promise.all(Object.entries(man.bits ?? {}).map(async ([key, bits]) => {
-      BITS_BANK[key] = { buffer: await grabSound(ctx, SOUND_BASE, bits.file), grains: bits.grains };
     }));
     // (the layers: the recordings the material table names; the others are never fetched)
     // (a material's companions and its rare extra too: a tree's leaves, a bush's plywood)
@@ -133,7 +123,7 @@ export async function loadLayerKeys(ctx: BaseAudioContext, keys: string[]): Prom
     .map(async (key) => { LAYER_BANK[key] = await grabSound(ctx, SOUND_BASE, files[key]); }));
 }
 
-// (the layers' random picks and the bits': audiorandom.ts, never the sim's Math.random)
+// (the layers' random picks: audiorandom.ts, never the sim's Math.random)
 const layerRandom = audioRandom;
 
 /**
@@ -293,27 +283,22 @@ function followList(list: CrashVoice[], youX: number, youY: number,
 }
 
 /**
- * One frame of the crash voices that follow their place: the crashes' and the
- * bits' voices. No allocation.
+ * One frame of the crash voices that follow their place. No allocation.
  * @param youX the player's x, m
  * @param youY the player's y, m
  * @param live the cars in the race now (the player's, its trailer, the field, the traffic's)
  */
 export function followCrashes(youX: number, youY: number, live: ReadonlySet<object>): void {
   followList(VOICES, youX, youY, live);
-  followList(GRAINS, youX, youY, live);
 }
 
 /**
- * Fades out and stops every crash, bits and scrape voice (a RESTART), the grains not yet
- * started too.
+ * Fades out and stops every crash and scrape voice (a RESTART).
  * @param fadeS the fade's length, s
  */
 export function flushCrashVoices(fadeS: number): void {
-  for (const list of [VOICES, GRAINS]) {
-    for (const voice of list.splice(0, list.length)) {
-      fadeAndStop(voice.source, voice.gain, voice.source.context.currentTime, fadeS);
-    }
+  for (const voice of VOICES.splice(0, VOICES.length)) {
+    fadeAndStop(voice.source, voice.gain, voice.source.context.currentTime, fadeS);
   }
   for (const voice of SCRAPE_VOICES.values()) {
     fadeAndStop(voice.source, voice.gain, voice.source.context.currentTime, fadeS);
@@ -408,7 +393,7 @@ export function reportEvent(event: CrashEvent, size: number, why: string, tier =
 
 /**
  * Plays one event: a layer alone, or a crash (the car's own sound by its size, the object's layer
- * with it, the bits falling after a big one).
+ * with it).
  * @param ctx the audio context
  * @param out the node it plays into
  * @param event the event
@@ -433,9 +418,6 @@ function playEvent(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent): vo
   reportEvent(event, event.size, playOne(ctx, out, pick, level, !!event.part, CRASH_FADE_S, event),
     pick.tier);
   playHitLayer(ctx, out, event);
-  if (!event.part && !event.noBits && event.size >= CRASH_BITS.from) {
-    scatterBits(ctx, out, level, CRASH_BITS.key, event);
-  }
   CRASH_LOG.push({ ...pick, size: event.size, kind: event.kind, isOwn: event.isOwn,
     level: pick.gain * level * CRASH_MASTER });
   if (CRASH_LOG.length > 64) CRASH_LOG.shift();
@@ -646,61 +628,10 @@ export function updateScrapes(ctx: BaseAudioContext, own: AudioNode, world: Audi
   }
 }
 
-const bitsRandom = audioRandom;
-const between = (range: [number, number]): number =>
-  range[0] + (range[1] - range[0]) * bitsRandom();
-
-/**
- * Scatters a few grains of small metal bits falling after a big crash (crashtable.ts CRASH_BITS):
- * random grains, delays, pitches and levels, each with a quick fade in and out.
- * @param ctx the audio context
- * @param out the node they play into
- * @param level 0..1 on top of the grain's gain (the crash's distance)
- * @param key the recording (the manifest's bits key)
- * @param event the crash they fall after (they follow its place)
- */
-export function scatterBits(ctx: BaseAudioContext, out: AudioNode, level: number,
-  key: string, event?: CrashEvent): void {
-  const bits = BITS_BANK[key];
-  if (!bits || !bits.grains.length) return;
-  const count = Math.round(between(CRASH_BITS.count));
-  for (let grain = 0; grain < count; grain++) {
-    const [start, length] = bits.grains[Math.floor(bitsRandom() * bits.grains.length)];
-    const rate = between(CRASH_BITS.rate), source = ctx.createBufferSource();
-    const gain = ctx.createGain(), follow = event ? followOf(ctx, gain, out, event, level) : null;
-    const heard = between(CRASH_BITS.gain) * (follow ? 1 : level) * CRASH_MASTER;
-    const when = ctx.currentTime + between(CRASH_BITS.delayS), fade = CRASH_BITS.fadeS;
-    const lasts = length / rate;
-    source.buffer = bits.buffer;
-    source.playbackRate.value = rate;
-    gain.gain.setValueAtTime(0, when);
-    gain.gain.linearRampToValueAtTime(heard, when + 0.004);
-    gain.gain.setValueAtTime(heard, when + Math.max(0.004, lasts - fade));
-    gain.gain.linearRampToValueAtTime(0, when + lasts);
-    source.connect(gain);
-    if (!follow) gain.connect(out);
-    const voice = { source, gain, isPart: true, follow };
-    if (follow) {
-      GRAINS.push(voice);
-      if (GRAINS.length > GRAINS_MAX) GRAINS.shift();
-    }
-    source.addEventListener('ended', () => {
-      const slot = GRAINS.indexOf(voice);
-      if (slot >= 0) GRAINS.splice(slot, 1);
-      source.disconnect();
-      gain.disconnect();
-      follow?.gain.disconnect();
-    });
-    source.start(when, start, length);
-  }
-}
-
 onAudioReset(() => {
   VOICES.length = 0;
-  GRAINS.length = 0;
   SCRAPE_VOICES.clear();
   for (const key of Object.keys(BANK)) delete BANK[key];
-  for (const key of Object.keys(BITS_BANK)) delete BITS_BANK[key];
   for (const key of Object.keys(LAYER_BANK)) delete LAYER_BANK[key];
   bankState = 'idle';
 });

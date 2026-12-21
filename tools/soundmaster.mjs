@@ -1,5 +1,5 @@
 // soundmaster.mjs - THE CLIPPING CHECK (final sound pass): renders the worst moments (a heavy own
-// crash with the glass, parts and bits at full throttle in heavy rain with thunder; a 20-car grid
+// crash with the glass and parts at full throttle in heavy rain with thunder; a 20-car grid
 // start with the countdown; the finish; a police chase; a pit stop) through the game's own mix path
 // (src/audioworst.ts) at the default master volume (0.5) and the loudest (1.0), without and with the
 // master limiter (?limiter=1), and prints each one's peak, TRUE peak (4 x oversampled) and how
