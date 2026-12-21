@@ -1,0 +1,36 @@
+# PACE NOTES - Safari Sapphire (safari), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 30 calls, 42 corners, 4 point notes over 3896 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":5,"2":1,"3":6,"4":8,"5":8,"6":9,"square":5}; apex-speed bands 1:8 2:2 3:7 4:8 5:9 6:8
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0306 m  LEFT 5 KEEP IN INTO LEFT 4 70
+0422 m  RIGHT 5 60
+0496 m  RIGHT 5 120
+0630 m  FLAT RIGHT DON'T CUT 70
+0712 m  RIGHT 5 AND LEFT 5 40
+0806 m  RIGHT 4 AND LEFT 4 DON'T CUT 60
+0932 m  RIGHT 5 INTO LEFT 4 80
+1066 m  LEFT 3 CAUTION 200
+1292 m  CAUTION WATER 150
+1454 m  FLAT LEFT AND FLAT RIGHT
+1538 m  FLAT LEFT 150
+1696 m  FLAT LEFT 150
+1860 m  FLAT RIGHT AND FLAT RIGHT
+1938 m  FLAT LEFT KEEP IN 40
+2010 m  FLAT LEFT TIGHTENS 40
+2094 m  SQUARE RIGHT CAUTION AND LEFT 3 30
+2196 m  LEFT 5 AND LEFT 4
+2270 m  RIGHT 3 AND LEFT 1 60
+2396 m  RIGHT 1 KEEP IN INTO LEFT 4 CAUTION WATER
+2478 m  RIGHT 4 OPENS KEEP IN 50
+2554 m  RIGHT 1 OPENS DON'T CUT INTO LEFT 4 150
+2760 m  SQUARE LEFT 60
+2836 m  RIGHT 3 50
+2906 m  LEFT 3 INTO SQUARE RIGHT DON'T CUT
+2976 m  LEFT 1 AND LEFT 5 80
+3138 m  SQUARE LEFT INTO LEFT 1 KEEP IN
+3194 m  LEFT 2 80
+3306 m  RIGHT 3 KEEP IN AND SQUARE LEFT 80
+3448 m  CAUTION CHICANE 400
+3876 m  TO FINISH

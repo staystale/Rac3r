@@ -1,0 +1,34 @@
+# PACE NOTES - Col de Turnip 1: Moo-linet (turini-1), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 28 calls, 40 corners, 2 point notes over 2997 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":10,"3":13,"4":5,"6":5,"square":4,"hairpin":1}; apex-speed bands 1:2 2:15 3:14 4:4 5:1 6:4
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0026 m  RIGHT 4 DON'T CUT 40
+0098 m  LEFT 2 INTO RIGHT 2 40
+0186 m  LEFT 3 DON'T CUT 60
+0264 m  RIGHT 2 40
+0330 m  LEFT 2 KEEP IN AND RIGHT 3 60
+0468 m  RIGHT 3 60
+0552 m  FLAT LEFT TIGHTENS DON'T CUT 50
+0646 m  SQUARE RIGHT DON'T CUT AND RIGHT 3 TIGHTENS DON'T CUT 60
+0800 m  LEFT 3 AND RIGHT 3 DON'T CUT 70
+0930 m  RIGHT 3 DON'T CUT CAUTION 50
+1008 m  HAIRPIN LEFT DON'T CUT 50
+1118 m  RIGHT 2 KEEP IN AND LEFT 2 DON'T CUT 50
+1282 m  RIGHT 2 INTO SQUARE LEFT KEEP IN 30
+1366 m  RIGHT 1 DON'T CUT INTO RIGHT 3
+1458 m  LEFT 2 DON'T CUT 60
+1558 m  SQUARE RIGHT 50
+1624 m  LEFT 4 DON'T CUT AND LEFT 3 KEEP IN 30
+1700 m  RIGHT 3 DON'T CUT AND LEFT 2 30
+1798 m  LEFT 1 INTO FLAT RIGHT 40
+1900 m  FLAT RIGHT DON'T CUT 80
+2016 m  RIGHT 2 DON'T CUT 120
+2150 m  SQUARE LEFT KEEP IN CAUTION 70
+2244 m  FLAT RIGHT DON'T CUT INTO LEFT 4
+2298 m  RIGHT 3 TIGHTENS AND FLAT RIGHT DON'T CUT
+2382 m  LEFT 4 KEEP IN INTO RIGHT 3 DON'T CUT CAUTION 100
+2542 m  RIGHT 4 TIGHTENS KEEP IN CAUTION 60
+2628 m  RIGHT 3 CAUTION CHICANE 300
+2977 m  TO FINISH

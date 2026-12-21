@@ -7,25 +7,34 @@
 import fs from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { openPage, installDriver } from './lib/determinism.mjs';
+import { CODRIVER_STAGES } from '../src/core/codriver.ts';
 
 const STAGE = process.env.STAGE || 'sweaty-lamb', TIMING = process.env.TIMING || 'NORMAL';
 const FRAMES = Number(process.env.FRAMES || 9000), CHUNK = 30;
+// one list: the stages the game gives a co-driver are the stages that have notes
+const onDisk = fs.readdirSync('assets/codriver').filter((dir) => fs.existsSync(`assets/codriver/${dir}/notes.json`)).sort();
+if (onDisk.join() !== [...CODRIVER_STAGES].sort().join()) {
+  console.log(`CODRIVER_STAGES and assets/codriver differ: ${onDisk.filter((id) => !CODRIVER_STAGES.has(id))} / ${[...CODRIVER_STAGES].filter((id) => !onDisk.includes(id))}`);
+  process.exit(1);
+}
 const notes = JSON.parse(fs.readFileSync(`assets/codriver/${STAGE}/notes.json`, 'utf8')).notes;
 const srv = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });
 let bad = 0;
 try {
   const errors = [];
-  const page = await openPage(browser, srv.url, STAGE, errors, '&codriver=1');
+  const page = await openPage(browser, srv.url, STAGE, errors, '&skip=world,ground,car', 1);   // the calls need the sim, not the picture (as simhash.mjs): much faster
   await page.evaluate(async (timing) => (await import('/src/core/codriver.ts')).setCoDriverTiming(timing), TIMING);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((id) => window.__game.launch(id, 'rally-4x4', { ai: 0 }), STAGE);
   await page.waitForTimeout(4000);   // the clips come in on real timers
   await page.evaluate(installDriver);
   let state = '';
+  const started = Date.now();
   for (let frame = 0; frame < FRAMES && state !== 'done'; frame += CHUNK) {
     state = await page.evaluate((chunk) => { window.__rt.step(chunk); return window.__game.stage.state; }, CHUNK);
     await page.waitForTimeout(2);
+    if (frame % 900 === 0) console.error(`  frame ${frame}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
   }
   const log = await page.evaluate(async () => (await import('/src/game/codriver.ts')).CODRIVER_LOG);
   console.log(`stage ${STAGE}, timing ${TIMING}, state ${state}, ${log.length} entries, errors: ${errors.length ? errors.join(' | ') : 'none'}`);

@@ -1,0 +1,41 @@
+# PACE NOTES - Sardinia Sardine (sardinia), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 35 calls, 52 corners, 2 point notes over 4096 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"2":8,"3":10,"4":20,"5":6,"6":7,"square":1}; apex-speed bands 1:0 2:9 3:10 4:20 5:6 6:7
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0026 m  RIGHT 4 80
+0118 m  LEFT 3 CAUTION AND LEFT 4
+0208 m  SQUARE RIGHT DON'T CUT 60
+0282 m  LEFT 4 AND RIGHT 3 80
+0440 m  FLAT LEFT 120
+0580 m  FLAT RIGHT DON'T CUT AND LEFT 5 300
+0922 m  FLAT LEFT AND FLAT RIGHT 60
+1048 m  LEFT 4 AND LEFT 3 KEEP IN CAUTION 40
+1134 m  LEFT 3 KEEP IN AND RIGHT 5 DON'T CUT 100
+1300 m  RIGHT 4 80
+1392 m  FLAT RIGHT 40
+1456 m  LEFT 4 AND RIGHT 3
+1530 m  LEFT 4 120
+1666 m  LEFT 2 AND RIGHT 2 50
+1768 m  LEFT 4 100
+1876 m  LEFT 5 70
+1962 m  LEFT 5 KEEP IN 80
+2072 m  LEFT 5 KEEP IN INTO RIGHT 4
+2144 m  RIGHT 4 80
+2244 m  FLAT LEFT AND FLAT RIGHT 40
+2334 m  LEFT 4 KEEP IN 80
+2428 m  RIGHT 4 AND RIGHT 3 DON'T CUT
+2500 m  LEFT 5 60
+2574 m  RIGHT 3 INTO LEFT 2 KEEP IN
+2632 m  RIGHT 4 AND LEFT 4 KEEP IN
+2704 m  RIGHT 4 100
+2820 m  LEFT 4 DON'T CUT INTO LEFT 2 DON'T CUT 40
+2906 m  RIGHT 2 OPENS KEEP IN AND LEFT 2 40
+3028 m  RIGHT 4 AND LEFT 2
+3110 m  RIGHT 3 100
+3218 m  LEFT 2 AND RIGHT 4 120
+3394 m  RIGHT 3 KEEP IN AND LEFT 4 DON'T CUT 50
+3528 m  LEFT 3 70
+3618 m  RIGHT 4 CAUTION CHICANE 400
+4076 m  TO FINISH

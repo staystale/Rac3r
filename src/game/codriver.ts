@@ -79,7 +79,7 @@ function ensureLoaded(levelId: string, nowS: number): void {
   const base = `${CLIPS_BASE}${levelId}/`;
   fetch(base + 'notes.json').then((reply) => reply.json()).then((data: { notes: Call[] }) => {
     const files: Record<string, string> = {};
-    for (const note of data.notes) files[eventOf(levelId, note.clip)] = note.clip + '.wav';
+    for (const note of data.notes) files[eventOf(levelId, note.clip)] = note.clip + '.mp3';
     const loading = loadSfxClips(base, files, 0);
     if (!loading) return;
     loadedFor = levelId;

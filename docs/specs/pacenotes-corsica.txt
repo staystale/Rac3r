@@ -1,0 +1,31 @@
+# PACE NOTES - Corsican Corkscrew (corsica), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 25 calls, 42 corners, 1 point notes over 2508 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":7,"3":8,"4":12,"5":1,"6":5,"square":6,"hairpin":1}; apex-speed bands 1:6 2:8 3:11 4:12 5:0 6:5
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0030 m  RIGHT 3 INTO RIGHT 2 30
+0106 m  RIGHT 3 INTO RIGHT 4 70
+0228 m  FLAT RIGHT AND RIGHT 4 KEEP IN 50
+0330 m  LEFT 4 50
+0404 m  RIGHT 4 AND LEFT 3 CAUTION
+0526 m  LEFT 3 DON'T CUT AND SQUARE LEFT 60
+0662 m  SQUARE RIGHT INTO SQUARE LEFT KEEP IN
+0724 m  LEFT 3 DON'T CUT 70
+0808 m  RIGHT 2 AND FLAT LEFT 40
+0926 m  LEFT 4 CAUTION AND RIGHT 3
+0994 m  SQUARE RIGHT AND LEFT 2 60
+1134 m  LEFT 1 50
+1198 m  FLAT RIGHT INTO FLAT LEFT
+1260 m  RIGHT 4 AND RIGHT 4 CAUTION
+1330 m  LEFT 4 DON'T CUT AND RIGHT 5 TIGHTENS TO 3 DON'T CUT
+1424 m  LEFT 4 60
+1500 m  RIGHT 2 OPENS INTO SQUARE LEFT 30
+1580 m  RIGHT 2 KEEP IN AND SQUARE LEFT 40
+1690 m  LEFT 4 AND RIGHT 1 50
+1816 m  LEFT 2 40
+1864 m  LEFT 2 AND LEFT 4
+1946 m  RIGHT 3 CAUTION AND LEFT 3 40
+2042 m  FLAT RIGHT DON'T CUT INTO LEFT 4 DON'T CUT CAUTION 100
+2232 m  HAIRPIN RIGHT 250
+2488 m  FLAT OVER FINISH

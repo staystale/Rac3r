@@ -67,11 +67,12 @@ export function onlyList() {
  * @param {string} id level id
  * @param {string[]} errors collects page errors
  * @param {string} [extra] extra query string such as "&skip=world", default none
+ * @param {number} [scale] the device pixel ratio, default 3 (a phone)
  * @returns {Promise<import('playwright').Page>} the page
  */
-export async function openPage(browser, base, id, errors, extra = '') {
+export async function openPage(browser, base, id, errors, extra = '', scale = 3) {
   const ctx = await browser.newContext({
-    viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
+    viewport: { width: 844, height: 390 }, deviceScaleFactor: scale, isMobile: true, hasTouch: true,
   });
   const page = await ctx.newPage();
   page.on('pageerror', (err) => errors.push(String(err)));

@@ -1,0 +1,72 @@
+{
+ "level": "killder",
+ "voice": "en_GB-vctk-medium",
+ "notes": [
+  {
+   "s": 198,
+   "clip": "n00",
+   "durS": 2.27,
+   "text": "LEFT 4 LONG OPENS DON'T CUT 80"
+  },
+  {
+   "s": 367,
+   "clip": "n01",
+   "durS": 2.01,
+   "text": "JUMP AND LONG RIGHT 1 DON'T CUT 80"
+  },
+  {
+   "s": 570,
+   "clip": "n02",
+   "durS": 4.33,
+   "text": "LEFT 4 LONG DON'T CUT AND LEFT 3 LONG OPENS KEEP IN 60"
+  },
+  {
+   "s": 841,
+   "clip": "n03",
+   "durS": 2.88,
+   "text": "JUMP AND LEFT 4 VERY LONG DON'T CUT 50"
+  },
+  {
+   "s": 1024,
+   "clip": "n04",
+   "durS": 1.36,
+   "text": "SQUARE RIGHT 50"
+  },
+  {
+   "s": 1104,
+   "clip": "n05",
+   "durS": 5.03,
+   "text": "RIGHT 5 VERY LONG TIGHTENS TO 3 KEEP IN AND HAIRPIN LEFT KEEP IN 120"
+  },
+  {
+   "s": 1436,
+   "clip": "n06",
+   "durS": 1.69,
+   "text": "JUMP INTO RIGHT 5 80"
+  },
+  {
+   "s": 1558,
+   "clip": "n07",
+   "durS": 0.88,
+   "text": "JUMP 70"
+  },
+  {
+   "s": 1632,
+   "clip": "n08",
+   "durS": 4.15,
+   "text": "LEFT 5 VERY LONG TIGHTENS TO 3 KEEP IN CAUTION INTO RIGHT 2"
+  },
+  {
+   "s": 1820,
+   "clip": "n09",
+   "durS": 1.82,
+   "text": "SQUARE LEFT AND RIGHT 2 KEEP IN"
+  },
+  {
+   "s": 1912,
+   "clip": "n10",
+   "durS": 1.32,
+   "text": "LEFT 4 TO FINISH"
+  }
+ ]
+}

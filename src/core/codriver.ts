@@ -5,8 +5,19 @@
 
 const KEY = 'rac3r.codriver';
 
-/** The stages that have pace notes (assets/codriver/<id>/, made by tools/pacenotes.mjs). */
-export const CODRIVER_STAGES: ReadonlySet<string> = new Set(['sweaty-lamb']);
+/**
+ * The stages that have pace notes (assets/codriver/<id>/, made by tools/pacenotes.mjs and
+ * tools/pacevoice-render.py): every rally stage but Dakar. tools/codrivercheck.mjs fails when this
+ * list and the folders differ. A generated stage is listed only at its default seed (the same road
+ * every time); another seed has no notes.
+ */
+export const CODRIVER_STAGES: ReadonlySet<string> = new Set([
+  'sweaty-lamb', 'killder', 'stage-llanfairsheepdip', 'stage-pen-y-cowpatt',
+  'stage-col-de-fromage', 'stage-mont-brakefade', 'stage-ikeaflatpack', 'stage-brrrmeatballen',
+  'stage-sahara-sandpants', 'stage-wadi-dusty-bin', 'turini-1', 'turini-2', 'ouninpohja',
+  'sardinia', 'safari', 'acropolis', 'fafe', 'panzer', 'condor', 'whaanga', 'corsica', 'mexico',
+  'japan', 'croatia', 'estonia', 'gen-forest-medium-mixed-1001',
+]);
 
 /** When a call is read: how many seconds before its corner the voice starts. */
 export const CALL_TIMINGS = ['EARLY', 'NORMAL', 'LATE'] as const;

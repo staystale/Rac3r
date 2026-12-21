@@ -1,0 +1,24 @@
+# PACE NOTES - Sahara Sandpants (stage-sahara-sandpants), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 18 calls, 28 corners, 4 point notes over 2033 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":3,"2":4,"3":6,"square":9,"hairpin":6}; apex-speed bands 1:14 2:8 3:6 4:0 5:0 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0020 m  SQUARE RIGHT INTO JUMP 40
+0096 m  SQUARE RIGHT AND HAIRPIN LEFT
+0216 m  RIGHT 3 JUMP AND SQUARE LEFT
+0318 m  HAIRPIN RIGHT 50
+0396 m  HAIRPIN LEFT KEEP IN 100
+0532 m  JUMP 100
+0630 m  SQUARE LEFT KEEP IN AND RIGHT 3 CAUTION 30
+0764 m  RIGHT 1 OPENS DON'T CUT 150
+0986 m  RIGHT 3 DON'T CUT INTO LEFT 2 DON'T CUT
+1092 m  SQUARE LEFT AND HAIRPIN RIGHT 40
+1226 m  SQUARE LEFT INTO RIGHT 2 LONG
+1346 m  LEFT 3 INTO RIGHT 2 LONG DON'T CUT
+1464 m  HAIRPIN LEFT DON'T CUT INTO RIGHT 2 KEEP IN
+1592 m  SQUARE RIGHT KEEP IN AND RIGHT 1
+1682 m  SQUARE RIGHT 120
+1824 m  RIGHT 3 KEEP IN INTO LEFT 3
+1896 m  RIGHT 1 KEEP IN INTO SQUARE RIGHT
+1992 m  HAIRPIN LEFT TO FINISH

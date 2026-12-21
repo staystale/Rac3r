@@ -1,0 +1,23 @@
+# PACE NOTES - Mont Brakefade (stage-mont-brakefade), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 17 calls, 31 corners, 2 point notes over 2005 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"3":8,"4":1,"square":9,"hairpin":13}; apex-speed bands 1:13 2:9 3:8 4:1 5:0 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0068 m  SQUARE RIGHT AND HAIRPIN LEFT 40
+0194 m  HAIRPIN RIGHT 120
+0358 m  LEFT 3 DON'T CUT CAUTION AND SQUARE RIGHT
+0474 m  HAIRPIN LEFT KEEP IN AND RIGHT 3 DON'T CUT
+0588 m  HAIRPIN LEFT 40
+0666 m  SQUARE RIGHT AND SQUARE LEFT
+0762 m  HAIRPIN RIGHT AND RIGHT 3
+0858 m  HAIRPIN LEFT DON'T CUT AND SQUARE RIGHT DON'T CUT
+0970 m  LEFT 3 DON'T CUT AND SQUARE RIGHT
+1072 m  HAIRPIN LEFT AND RIGHT 3
+1192 m  HAIRPIN LEFT KEEP IN AND SQUARE RIGHT
+1308 m  SQUARE RIGHT DON'T CUT AND HAIRPIN LEFT
+1416 m  LEFT 4 INTO RIGHT 3
+1530 m  HAIRPIN LEFT AND HAIRPIN RIGHT KEEP IN
+1664 m  RIGHT 3 KEEP IN AND SQUARE RIGHT 50
+1794 m  RIGHT 3 LONG AND HAIRPIN LEFT KEEP IN 40
+1954 m  HAIRPIN RIGHT DIP TO FINISH

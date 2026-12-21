@@ -1,0 +1,32 @@
+# PACE NOTES - Ouninpoohja (ouninpohja), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 26 calls, 39 corners, 4 point notes over 4002 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"2":3,"3":11,"4":9,"5":3,"6":13}; apex-speed bands 1:0 2:5 3:9 4:10 5:4 6:11
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0000 m  RIGHT 3 50
+0076 m  LEFT 4 AND LEFT 2
+0154 m  RIGHT 3 TIGHTENS AND RIGHT 4 70
+0320 m  FLAT RIGHT TIGHTENS DON'T CUT INTO FLAT LEFT TIGHTENS TO 4
+0406 m  LEFT 3 KEEP IN CAUTION 150
+0602 m  RIGHT 5 OPENS DON'T CUT AND RIGHT 3 CAUTION 30
+0698 m  RIGHT 2 120
+0832 m  FLAT LEFT KEEP IN 70
+0928 m  RIGHT 4 200
+1158 m  FLAT LEFT 120
+1300 m  FLAT RIGHT 400
+1676 m  FLAT LEFT 200
+1884 m  FLAT LEFT AND FLAT LEFT 50
+2046 m  RIGHT 4 LONG KEEP IN CAUTION JUMP AND LEFT 3 100
+2270 m  RIGHT 3 TIGHTENS AND LEFT 3 KEEP IN
+2366 m  LEFT 3 DON'T CUT AND RIGHT 4 OPENS DON'T CUT 30
+2516 m  LEFT 5 OPENS KEEP IN AND RIGHT 3 OPENS DON'T CUT CAUTION
+2616 m  LEFT 2 AND LEFT 3 250
+2908 m  LEFT 4 DON'T CUT AND LEFT 4 OPENS 30
+3018 m  FLAT LEFT INTO FLAT LEFT
+3090 m  FLAT RIGHT LONG DON'T CUT AND FLAT LEFT KEEP IN INTO JUMP 60
+3262 m  FLAT RIGHT INTO LEFT 5 30
+3334 m  RIGHT 4 100
+3452 m  RIGHT 4 DON'T CUT 70
+3542 m  RIGHT 3 CAUTION CHICANE 400
+3982 m  TO FINISH

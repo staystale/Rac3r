@@ -1,0 +1,33 @@
+# PACE NOTES - Guanajuato Guacamole (mexico), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 27 calls, 40 corners, 2 point notes over 2530 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":9,"2":10,"3":4,"4":3,"6":1,"square":8,"hairpin":5}; apex-speed bands 1:20 2:12 3:4 4:3 5:0 6:1
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0068 m  SQUARE LEFT DON'T CUT 100
+0184 m  LEFT 2 LONG OPENS DON'T CUT 50
+0292 m  RIGHT 4 KEEP IN AND RIGHT 3 KEEP IN
+0356 m  LEFT 2 INTO RIGHT 2 40
+0438 m  SQUARE LEFT INTO SQUARE LEFT 30
+0510 m  LEFT 1 AND RIGHT 1 KEEP IN 70
+0634 m  RIGHT 4 DON'T CUT 150
+0792 m  FLAT RIGHT AND LEFT 4 DON'T CUT CAUTION
+0904 m  LEFT 2 AND RIGHT 2
+0992 m  LEFT 2 50
+1058 m  LEFT 2 40
+1120 m  RIGHT 2 60
+1192 m  SQUARE LEFT DON'T CUT AND HAIRPIN LEFT
+1282 m  RIGHT 1 KEEP IN 50
+1346 m  HAIRPIN RIGHT 40
+1408 m  HAIRPIN RIGHT INTO LEFT 1 KEEP IN
+1474 m  SQUARE RIGHT KEEP IN AND LEFT 1
+1570 m  SQUARE RIGHT 50
+1642 m  LEFT 1 AND SQUARE LEFT
+1720 m  SQUARE RIGHT DON'T CUT INTO LEFT 2
+1794 m  LEFT 1 50
+1888 m  RIGHT 3 AND HAIRPIN RIGHT
+1974 m  RIGHT 2 KEEP IN 50
+2040 m  RIGHT 3 AND RIGHT 3 50
+2136 m  RIGHT 1 AND LEFT 1 30
+2234 m  HAIRPIN LEFT CAUTION CHICANE 250
+2510 m  TO FINISH

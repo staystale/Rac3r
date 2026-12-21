@@ -1,0 +1,22 @@
+# PACE NOTES - Glen Bogwobble (gen-forest-medium-mixed-1001), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 16 calls, 17 corners, 7 point notes over 2018 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"2":2,"3":2,"4":2,"5":2,"6":2,"square":4,"hairpin":3}; apex-speed bands 1:4 2:5 3:2 4:2 5:2 6:2
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0040 m  RIGHT 3 KEEP IN 80
+0166 m  OVER CREST AND CAUTION WATER 60
+0252 m  LEFT 4 LONG DON'T CUT INTO RIGHT 2 LONG JUMP
+0398 m  SQUARE LEFT 70
+0487 m  JUMP 80
+0576 m  SQUARE LEFT KEEP IN 80
+0679 m  JUMP 120
+0796 m  HAIRPIN LEFT AND HAIRPIN RIGHT KEEP IN 50
+0948 m  SQUARE LEFT DON'T CUT AND HAIRPIN RIGHT DON'T CUT
+1070 m  FLAT RIGHT DON'T CUT 120
+1240 m  RIGHT 4 KEEP IN 80
+1353 m  JUMP 150
+1496 m  LEFT 5 DON'T CUT INTO RIGHT 5 DON'T CUT 80
+1648 m  RIGHT 3 KEEP IN AND RIGHT 2
+1784 m  SQUARE LEFT AND FLAT RIGHT DON'T CUT 150
+1998 m  TO FINISH

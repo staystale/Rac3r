@@ -1,0 +1,96 @@
+{
+ "level": "stage-brrrmeatballen",
+ "voice": "en_GB-vctk-medium",
+ "notes": [
+  {
+   "s": 4,
+   "clip": "n00",
+   "durS": 1.59,
+   "text": "LEFT 2 INTO SQUARE LEFT"
+  },
+  {
+   "s": 124,
+   "clip": "n01",
+   "durS": 2.35,
+   "text": "RIGHT 3 DON'T CUT AND SQUARE RIGHT 150"
+  },
+  {
+   "s": 346,
+   "clip": "n02",
+   "durS": 3.19,
+   "text": "RIGHT 3 DON'T CUT CAUTION INTO LEFT 3 DON'T CUT 50"
+  },
+  {
+   "s": 494,
+   "clip": "n03",
+   "durS": 1.53,
+   "text": "JUMP AND SQUARE RIGHT 50"
+  },
+  {
+   "s": 603,
+   "clip": "n04",
+   "durS": 2.21,
+   "text": "JUMP AND RIGHT 3 CAUTION AND SQUARE RIGHT"
+  },
+  {
+   "s": 758,
+   "clip": "n05",
+   "durS": 1.64,
+   "text": "SQUARE LEFT AND SQUARE LEFT"
+  },
+  {
+   "s": 854,
+   "clip": "n06",
+   "durS": 2.2,
+   "text": "HAIRPIN RIGHT KEEP IN 100"
+  },
+  {
+   "s": 988,
+   "clip": "n07",
+   "durS": 2.95,
+   "text": "LEFT 1 OPENS DON'T CUT AND RIGHT 3 KEEP IN"
+  },
+  {
+   "s": 1114,
+   "clip": "n08",
+   "durS": 2.37,
+   "text": "SQUARE LEFT INTO RIGHT 2 LONG DON'T CUT"
+  },
+  {
+   "s": 1230,
+   "clip": "n09",
+   "durS": 2.48,
+   "text": "HAIRPIN LEFT KEEP IN AND SQUARE RIGHT KEEP IN"
+  },
+  {
+   "s": 1346,
+   "clip": "n10",
+   "durS": 2.48,
+   "text": "SQUARE LEFT DON'T CUT INTO SQUARE LEFT 60"
+  },
+  {
+   "s": 1466,
+   "clip": "n11",
+   "durS": 2.61,
+   "text": "HAIRPIN RIGHT AND RIGHT 4 LONG DON'T CUT JUMP"
+  },
+  {
+   "s": 1614,
+   "clip": "n12",
+   "durS": 3.96,
+   "text": "LEFT 2 LONG OPENS DON'T CUT AND RIGHT 2 LONG KEEP IN 50"
+  },
+  {
+   "s": 1868,
+   "clip": "n13",
+   "durS": 1.82,
+   "text": "RIGHT 5 INTO LEFT 4 KEEP IN"
+  },
+  {
+   "s": 1948,
+   "clip": "n14",
+   "durS": 1.89,
+   "text": "RIGHT 3 LONG CAUTION TO FINISH"
+  }
+ ]
+}

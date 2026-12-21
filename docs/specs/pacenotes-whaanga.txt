@@ -1,0 +1,29 @@
+# PACE NOTES - Whaanga Wipeout (whaanga), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 23 calls, 39 corners, 1 point notes over 2499 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":7,"2":8,"3":4,"4":5,"5":6,"square":6,"hairpin":3}; apex-speed bands 1:13 2:10 3:5 4:5 5:6 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0070 m  LEFT 5 AND RIGHT 4 30
+0166 m  LEFT 5 AND RIGHT 5
+0242 m  RIGHT 5 INTO RIGHT 4 70
+0364 m  LEFT 3 INTO SQUARE RIGHT DON'T CUT
+0450 m  SQUARE RIGHT INTO LEFT 1 DON'T CUT
+0520 m  SQUARE LEFT 60
+0600 m  LEFT 1 AND LEFT 2 DON'T CUT 70
+0728 m  LEFT 1 AND RIGHT 4 DON'T CUT
+0832 m  RIGHT 3 CAUTION AND HAIRPIN LEFT KEEP IN
+0944 m  RIGHT 3 60
+1014 m  LEFT 1 AND RIGHT 2 50
+1138 m  LEFT 4 AND SQUARE RIGHT 80
+1298 m  RIGHT 1 AND HAIRPIN LEFT
+1410 m  RIGHT 5 AND LEFT 4
+1492 m  LEFT 3 OPENS KEEP IN CAUTION INTO RIGHT 2 30
+1582 m  LEFT 1 AND HAIRPIN RIGHT
+1666 m  LEFT 2 LONG KEEP IN 100
+1828 m  RIGHT 2 AND LEFT 1 DON'T CUT 30
+1936 m  SQUARE RIGHT KEEP IN 40
+2016 m  LEFT 5 50
+2086 m  LEFT 2 AND SQUARE RIGHT
+2168 m  LEFT 2 AND RIGHT 2 250
+2479 m  TO FINISH
