@@ -89,6 +89,8 @@ const PARKING_LINES: ExaminerLine[] = [
   { say: 'GOOD. WELL PARKED. NOW REVERSE OUT AND LEAVE CAR PARK A.', fromStep: 1, toStep: 2,
     forS: 4 },
   { say: 'GOOD. WELL PARKED. NOW DRIVE FORWARD OUT OF THE BAY.', fromStep: 2, toStep: 3, forS: 4 },
+  { say: 'REVERSE STRAIGHT OUT OF THE BAY. THEN TURN TO FACE WEST AND LEAVE THE CAR PARK.',
+    fromStep: 1, toStep: 2, at: [-112.2, -46.95], leadM: 9, leadS: 0 },
   { say: 'DRIVE PAST THE BAY AND STOP. THEN HOLD R TO REVERSE IN. GO GENTLY AND STAY STILL.',
     fromStep: 1, toStep: 2, at: [50.8, -139.55], leadM: 14, leadS: 0 },
   { say: 'PARK IN THE MARKED BAY ON YOUR LEFT, BACKING IN. STOP INSIDE THE LINES AND STAY STILL.',
@@ -99,12 +101,14 @@ const PARKING_LINES: ExaminerLine[] = [
     toStep: 2, at: [-23, 0], leadM: 60, leadS: 0 },
   { say: 'AT THE END OF THE ROAD, TURN LEFT. SIGNAL IN GOOD TIME.', fromStep: 1, toStep: 2,
     at: [-150, -4], leadM: 30, leadS: 0 },
+  { say: 'LEAVE CAR PARK A THE WAY YOU CAME IN. AT THE SERVICE ROAD, TURN LEFT. SIGNAL IN GOOD '
+    + 'TIME.', fromStep: 1, toStep: 2, at: [-135, -40.55], leadM: 30, leadS: 0 },
   { say: 'FOLLOW THE ROAD EAST TO THE ROUNDABOUT. KEEP LEFT.', fromStep: 1, toStep: 2,
     at: [-100, 0], leadM: 42, leadS: 0 },
   { say: 'FOLLOW THE ROAD NORTH TO CAR PARK B. KEEP LEFT.', fromStep: 1, toStep: 2, at: [0, -75],
     leadM: 45, leadS: 0 },
-  { say: 'REVERSE OUT, THEN LEAVE CAR PARK A THE WAY YOU CAME IN. AT THE SERVICE ROAD, TURN LEFT. '
-    + 'SIGNAL IN GOOD TIME.', fromStep: 1, toStep: 2, at: [-135, -40.55], leadM: 30, leadS: 0 },
+  { say: 'KEEP LEFT AND FOLLOW THE ROAD ROUND TO CAR PARK B. I WILL TELL YOU EACH TURN.',
+    fromStep: 1, toStep: 2 },
   { say: 'SLOW DOWN. THE WHOLE CAR GOES INSIDE THE PAINTED BOX. THEN YOU ARE DONE.', fromStep: 2,
     toStep: 3, at: [24, -133.5], leadM: 14, leadS: 0 },
   { say: 'NOW DRIVE FORWARD OUT OF THE BAY AND STOP IN THE PAINTED BOX ON THE ENTRANCE ROAD.',
@@ -472,16 +476,17 @@ const PULL_AWAY_LINES: ExaminerLine[] = [
     : 'GOOD. KEEP STRAIGHT AND DRIVE EAST. THE PAINTED BOX IS AHEAD.', fromStep: 0, toStep: 1 },
 ];
 // (?tcexaminer) mission 2: the start, each roundabout of the ring (all four, clockwise from the
-// top), the way between, the line (fromS: not at the start line, which is the same place)
+// top), the way between, and the lap line (the ring's first point, 129 m from the start)
 const RING_ROUNDS: [number, number][] = [[0, -165], [200, 0], [0, 165], [-200, 0]];
+const LAP_LINE: [number, number] = [-200, -120];
 const LAP_LINES: ExaminerLine[] = [
   { say: 'DRIVE ROUND THE RING ROAD ONCE. KEEP LEFT. GIVE WAY AT ROUNDABOUTS.', fromStep: 0,
     toStep: 1, untilS: 7 },
-  { say: 'CROSS THE START LINE TO FINISH THE LAP.', fromStep: 0, toStep: 1,
-    at: [RING_START.x, RING_START.y], leadM: 60, leadS: 0, fromS: 60 },
   ...RING_ROUNDS.map(([x, y]): ExaminerLine => ({ say: 'ROUNDABOUT AHEAD. GIVE WAY TO THE RIGHT. '
     + 'SIGNAL LEFT BEFORE YOU LEAVE IT.', fromStep: 0, toStep: 1, at: [x, y], leadM: 40,
   leadS: 0 })),
+  { say: 'NEARLY ROUND. CROSS THE START LINE TO FINISH THE LAP.', fromStep: 0, toStep: 1,
+    at: LAP_LINE, leadM: 70, leadS: 0 },
   { say: 'GOOD. KEEP LEFT, KEEP TO 30 MPH AND STAY ON THE ROAD.', fromStep: 0, toStep: 1 },
 ];
 

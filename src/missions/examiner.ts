@@ -44,7 +44,6 @@ export function examinerPick(lines: ExaminerLine[], stepIndex: number, runS: num
     if (stepIndex < line.fromStep || stepIndex >= line.toStep) continue;
     if (line.untilS !== undefined && runS >= line.untilS) continue;
     if (line.forS !== undefined && stepS >= line.forS) continue;
-    if (line.fromS !== undefined && runS < line.fromS) continue;
     if (phaseAllows(line, car) && placeAllows(line, car)) return i;
   }
   return -1;

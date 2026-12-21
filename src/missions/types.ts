@@ -96,9 +96,6 @@ export interface ExaminerLine {
   // ?tcexaminer: shown only for the first forS seconds after the step came in hand (a cue that
   // the last step counted: "WELL PARKED")
   forS?: number;
-  // ?tcexaminer: shown only from this many seconds into the run (a line for the end of a lap, not
-  // for the start line the lap begins at)
-  fromS?: number;
 }
 
 /**

@@ -492,7 +492,9 @@ await lesson('m3', 'tc6', async () => {
 // ---- lesson 4: parking
 await lesson('m4', 'tc3', async () => {
   await start(3000);
-  await runLegs([...legsA, ...legsRoad, ...legsB]);
+  // (the service road runs south from car park A's exit to the T: legsRoad's downX is the old way)
+  const south = [['south', P(withV([[-148.5, -30], [-148.4, -12]], 7), { reach: 3, look: 5 }), 40]];
+  await runLegs([...legsA, legsRoad[0], ...south, legsRoad[2], ...legsB]);
   await idle(1500);
 }, 30);
 // ---- the test: the first lines only (the title)
