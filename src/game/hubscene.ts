@@ -15,8 +15,8 @@ interface Scene { x: number; y: number; zoom: number }
 
 // m: how much of the park the view wants to show across and down at least (the pitch and some
 // neighbours); the zoom the garage eases in to; s the ease takes
-// m: the view sits this far east of the pitch, so the site road's corner and the exit show too
-const LOOK_EAST_M = 5;
+// m: the view sits this far east of the pitch (west: your neighbour's static shows beside yours)
+const LOOK_EAST_M = -4;
 const WANT_M = { w: 56, h: 40 }, GARAGE_ZOOM = 1.15, EASE_S = 0.7;
 // where a hub with no vehicle keeps the (hidden) player car: on the public road, out of view
 const HIDDEN = { x: 190, y: 70 };
