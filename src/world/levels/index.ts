@@ -43,6 +43,7 @@ import { SUZUKA_LEVELS } from "./suzuka-venue.ts";
 import { YASMARINA_LEVELS } from "./yasmarina-venue.ts";
 import { HOCKENHEIM_LEVELS } from "./hockenheim-venue.ts";
 import { MUGELLO_LEVELS } from "./mugello-venue.ts";
+import { ALBERTPARK_LEVELS } from "./albertpark-venue.ts";
 import { BATHURST_LEVELS } from "./bathurst-venue.ts";
 import { MOANACO_LEVELS } from "./moanaco-venue.ts";
 import { WOBBLY_LEVELS } from "./wobbly-venue.ts";
@@ -90,6 +91,7 @@ import { buildOuninpohja, OUNIN_KM_M, OUNIN_NAME } from "./ouninpohja.ts";
 import { buildSardinia, SARDINIA_KM_M, SARDINIA_NAME } from "./sardinia.ts";
 import { buildSafari, SAFARI_KM_M, SAFARI_NAME } from "./safari.ts";
 import { buildAcropolis, ACROPOLIS_KM_M, ACROPOLIS_NAME } from "./acropolis.ts";
+import { FIX } from "../../core/fixes.ts";
 // =============================================================================================
 // THE LEVELS. `base` is what you are on where no zone covers you; `zones` are first-hit-wins.
 
@@ -300,6 +302,8 @@ export const LEVELS: Level[] = [
   ...HOCKENHEIM_LEVELS,
   // Mugellow, the Mugello circuit GP layout (mugello-venue.ts; passed 12-16)
   ...MUGELLO_LEVELS,
+  // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (albertpark-venue.ts)
+  ...(FIX.albertpark ? ALBERTPARK_LEVELS : []),
   // Bathworst, the Mount Panorama Circuit (bathurst-venue.ts; passed 11-11)
   ...BATHURST_LEVELS,
   // Moanaco, the Circuit de Monaco and its tunnel (moanaco-venue.ts; passed 11-11)

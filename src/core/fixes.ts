@@ -115,6 +115,11 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (Melbourne, Australia) at 1/2
+  // of real length - the street circuit round the lake (5.278 km): the pit straight on Aughtie
+  // Drive, the lake's north hairpin, Lakeside Drive; listed with the F1 circuits
+  // (world/levels/albertpark-venue.ts)
+  albertpark: atLoad('albertpark'),
   // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
   // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before

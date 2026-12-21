@@ -3,6 +3,7 @@
 // reads this instead of tracing a venue). GENERATED: run node tools/laplengths.mjs, do not edit.
 export const LAP_METRES: Record<string, number> = {
   'acropolis': 2300.0,
+  'albertpark': 2636.4,
   'anglesleazy': 1688.7,
   'anglesleazy-club': 655.1,
   'anglesleazy-coastal': 1265.6,
