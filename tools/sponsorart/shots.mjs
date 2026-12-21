@@ -34,7 +34,11 @@ async function open(width, height, query, story) {
   await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0${query}`);
   await page.waitForFunction('window.__game', null, { timeout: 120000 });
   // (without the menu the page waits for a tap to start the race)
-  if (!/menu=1/.test(query)) await page.touchscreen.tap(width / 2, height / 2);
+  // (after a pause: the boot screen's tap listener is added a moment after window.__game)
+  if (!/menu=1/.test(query)) {
+    await page.waitForTimeout(2000);
+    await page.touchscreen.tap(width / 2, height / 2);
+  }
   return { page, context };
 }
 
