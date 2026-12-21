@@ -86,12 +86,14 @@ const frameStats = (page, from, until) => page.evaluate(([t0, t1]) => {
     over50: rows.filter((gap) => gap > 50).length, over33: rows.filter((gap) => gap > 33).length };
 }, [from, until]);
 
-/** Takes screenshots back to back for a length of time; returns [ms since start, png]. */
+/** Takes screenshots back to back for a length of time; returns [label (ms, zoom), picture]. */
 async function strip(page, lengthMs) {
   const shots = [], began = Date.now();
   while (Date.now() - began < lengthMs) {
     const at = Date.now() - began;
-    shots.push([at, await page.screenshot({ type: 'jpeg', quality: 70 })]);
+    const zoom = await page.evaluate(() => window.__game.renderer.drawnZoom);
+    shots.push([at + '  z ' + (zoom === undefined ? '?' : zoom.toFixed(2)),
+      await page.screenshot({ type: 'jpeg', quality: 70 })]);
   }
   return shots;
 }
@@ -124,7 +126,7 @@ async function sheet(shots, path, label) {
       const top = head + pad + Math.floor(index / across) * (high + pad + 14);
       c2d.drawImage(img, left, top, wide, high);
       c2d.fillStyle = '#fc0';
-      c2d.fillText(list[index][0] + ' ms', left, top + high + 12);
+      c2d.fillText(list[index][0], left, top + high + 12);
     });
     return canvas.toDataURL('image/png');
   }, [urls, label]);
