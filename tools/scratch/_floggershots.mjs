@@ -278,6 +278,7 @@ async function storyGarage(width, height, out) {
 }
 
 for (const [width, height] of [[844, 390], [390, 844]]) {
+  if (process.env.ONLY_SIZE && process.env.ONLY_SIZE !== width + 'x' + height) continue;
   const tag = `${width}x${height}`;
   // (ONLY_GF2=1: just the step-2 pictures; the step-1 ones are in the earlier runs)
   if (process.env.ONLY_GF2) {
