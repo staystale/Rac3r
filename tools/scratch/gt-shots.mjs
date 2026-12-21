@@ -17,6 +17,8 @@ const SPOTS = {
     ['snow', 290, 745, 0], ['washboard', -190, 575, 0], ['salt', -215, 770, 0],
   ],
 };
+// a hung page must fail fast, not hold a PC slot: the whole run ends after 11 minutes
+setTimeout(() => { console.log('WATCHDOG: run took over 11 minutes'); process.exit(2); }, 11 * 60 * 1000);
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const emit = (name, buffer) => console.log(`PNG ${name} ${buffer.toString('base64')}`);
 try {
@@ -24,6 +26,7 @@ try {
   for (const [W, H] of [[844, 390], [390, 844]].filter(([wide]) => !process.env.SIZE || +process.env.SIZE === wide)) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
+    page.setDefaultTimeout(60000);
     const errors = [];
     page.on('pageerror', (error) => { errors.push(error.message); console.log('ERR', error.message); });
     await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1${extra}`);
