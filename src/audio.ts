@@ -38,6 +38,8 @@ interface AudioState {
   groups: GroupNodes | null; groupSets: GroupSettings;
   // the race bus under the master (CAR and WORLD play into it) and whether the menu race plays
   raceBus: GainNode | null; menuRace: boolean; isPaused: boolean;
+  // a loading screen is up (?loadquiet): the game is as silent as in the pause menu
+  isLoading: boolean;
   volume: number; muted: boolean;   // remembered between sessions
   // the police sirens (audiosiren.ts), built on the first chase heard
   sirens: SirenVoice[] | null;
@@ -236,7 +238,7 @@ function buildAudio(state: AudioState): void {
     // bus (the menu race plays quieter: setMenuRace), the groups, the duck gains the beds play
     // through under the crash impacts
     const mix = buildMixPath(ctx, state.groupSets, state.muted ? 0 : state.volume,
-      state.isPaused ? 0 : state.menuRace ? MENU_RACE_LEVEL : 1);
+      raceBusLevel(state));
     state.masterGain = mix.master;
     state.raceBus = mix.raceBus;
     state.groups = mix.groups;
@@ -402,8 +404,28 @@ function setMenuRace(state: AudioState, behindMenu: boolean): void {
  */
 function glideRaceBus(state: AudioState, glideS: number): void {
   if (!state.raceBus || !state.ctx) return;
-  const level = state.isPaused ? 0 : state.menuRace ? MENU_RACE_LEVEL : 1;
-  state.raceBus.gain.setTargetAtTime(level, state.ctx.currentTime, glideS);
+  state.raceBus.gain.setTargetAtTime(raceBusLevel(state), state.ctx.currentTime, glideS);
+}
+
+/**
+ * The race bus's level: silent in the pause menu and under a loading screen, the menu race's
+ * level behind the menu, else full.
+ * @param state the audio state
+ * @returns the gain, 0..1
+ */
+function raceBusLevel(state: AudioState): number {
+  if (state.isPaused || state.isLoading) return 0;
+  return state.menuRace ? MENU_RACE_LEVEL : 1;
+}
+
+/**
+ * A loading screen comes up or goes: the game falls silent under it and comes back as it fades.
+ * @param state the audio state
+ * @param isLoading true while the screen is up
+ */
+function setLoadingQuiet(state: AudioState, isLoading: boolean): void {
+  state.isLoading = isLoading;
+  glideRaceBus(state, PAUSE_GLIDE_S);
 }
 
 /**
@@ -535,6 +557,7 @@ function silentAudio() {
     get rebuilds() { return 0; },
     setMenuRace: () => {},
     setPaused: () => {},
+    setLoadingQuiet: () => {},
     update: () => {},
     sirens: () => {},
     aiEngines: () => {},
@@ -573,8 +596,7 @@ export function createAudio(enabled: boolean = true) {
     masterGain: null,
     groups: null,
     raceBus: null,
-    menuRace: false,
-    isPaused: false,
+    menuRace: false, isPaused: false, isLoading: false,
     groupSets: loadGroupSettings(),
     // remembered between sessions (the pause menu's SOUND slider / MUTE)
     volume: Math.max(0, Math.min(1, +load('rac3r.vol', 0.5) || 0)),
@@ -591,9 +613,10 @@ export function createAudio(enabled: boolean = true) {
     get rebuilds() { return state.rebuilds; },
     // the race behind the menu plays at MENU_RACE_LEVEL (a short glide: no click in or out)
     setMenuRace: (behindMenu: boolean) => setMenuRace(state, behindMenu),
-    // the pause menu: the whole game goes quiet (the menu's own sounds still play)
+    // the pause menu, a loading screen (?loadquiet): the game goes quiet, not the menu's sounds
     setPaused: (isPaused: boolean) => setPaused(state, isPaused),
     get isPaused() { return state.isPaused; },
+    setLoadingQuiet: (isLoading: boolean) => setLoadingQuiet(state, isLoading),
     update: (car: AudioCar) => updateAudio(state, car),
     sirens: (spots: SirenSpot[]) => updateSirens(state, spots),
     // the other cars' engines (game/aiengines.ts), and what they are doing (tools)
