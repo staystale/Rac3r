@@ -21,6 +21,10 @@ const SPOTS = {
 setTimeout(() => { console.log('WATCHDOG: run took over 11 minutes'); process.exit(2); }, 11 * 60 * 1000);
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const emit = (name, buffer) => console.log(`PNG ${name} ${buffer.toString('base64')}`);
+// every page call fails fast with its name instead of waiting for ever
+const within = (promise, what, ms = 60000) => Promise.race([promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error('timed out: ' + what)), ms))]);
+const progress = (text) => console.log('PROGRESS ' + new Date().toISOString().slice(11, 19) + ' ' + text);
 try {
   // SIZE=844 or 390 runs one phone size only (a PC run stays under 15 minutes)
   for (const [W, H] of [[844, 390], [390, 844]].filter(([wide]) => !process.env.SIZE || +process.env.SIZE === wide)) {
@@ -29,10 +33,12 @@ try {
     page.setDefaultTimeout(60000);
     const errors = [];
     page.on('pageerror', (error) => { errors.push(error.message); console.log('ERR', error.message); });
-    await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1${extra}`);
+    progress(`${levelId} ${W}x${H}: loading`);
+    await within(page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1${extra}`), 'goto');
     await page.waitForFunction(() => window.__game, null, { timeout: 170000 });
     console.log('game keys', await page.evaluate(() => Object.keys(window.__game).join(',')));
-    await page.evaluate(([lv]) => window.__game.launch(lv, 'rally-4x4', { ai: 0, laps: 1 }), [levelId]);
+    await within(page.evaluate(([lv]) => window.__game.launch(lv, 'rally-4x4', { ai: 0, laps: 1 }), [levelId]), 'launch');
+    progress('launched');
     await page.waitForTimeout(2000);
     await page.mouse.click(W / 2, H / 2);
     await page.waitForTimeout(500);
@@ -43,14 +49,19 @@ try {
     await page.evaluate(() => { window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 0,
       handbrake: 1, reverse: 0, shiftUp: false, shiftDown: false }); });
     for (const [name, x, y, heading] of SPOTS[levelId]) {
-      await page.evaluate(([px, py, hd]) => Object.assign(window.__game.car, { x: px, y: py, heading: hd,
-        vx: 0, vy: 0, yawRate: 0 }), [x, y, heading]);
+      await within(page.evaluate(([px, py, hd]) => Object.assign(window.__game.car, { x: px, y: py,
+        heading: hd, vx: 0, vy: 0, yawRate: 0 }), [x, y, heading]), 'teleport ' + name);
       await page.waitForTimeout(2500);
-      emit(`${levelId}-${name}-${W}x${H}.jpg`, await page.screenshot({ type: 'jpeg', quality: 85 }));
+      emit(`${levelId}-${name}-${W}x${H}.jpg`,
+        await within(page.screenshot({ type: 'jpeg', quality: 85 }), 'screenshot ' + name));
+      progress('shot ' + name);
     }
     console.log(`${W}x${H} page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
     await ctx.close();
   }
-} finally { await browser.close(); }
+} catch (error) {
+  console.log('FAILED ' + error.message);
+  process.exitCode = 1;
+} finally { await within(browser.close(), 'browser close', 15000).catch(() => {}); }
 // the server keeps the process alive: leave explicitly so the PC slot is freed at once
 process.exit(0);
