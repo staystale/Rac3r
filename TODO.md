@@ -7,7 +7,10 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
-- GB worker/storybank (from ed770382): THE STORY BANK behind ?storybank - BARCLUNKS main = your payments, a LOANS button (3 terms stated up front, limit by rep), the loan in the save and the strip; numbers in one table (story/bank.ts) as proposals for the owner. Repay-from-prize written, not wired (no Story prizes yet).
+- GF worker/flogger (from ad24f7a3): BUY & SELL step 1 behind ?flogger - FLOGGER swipe adverts (random spec per site, shelf life, limited listings), BUY to the pitch, one money function in bank.ts writing every BARCLUNKS line.
+- GS worker/stickers (from b75b0507): SPONSOR STICKER SAMPLES (CASTRAIT, MOANSTER, SPUM, HONEST RON'S) as sticker + board, behind ?stickersample, for the owner's style OK.
+- GR MERGED ad24f7a3 (worker/nobits 1ade7a5c): the bits-falling sound REMOVED (owner 12-21). SERVED ad24f7a3 (with the bank).
+- GB MERGED fa9db5dd (worker/storybank b1761dcc), ON TEST behind ?storybank (bank numbers OK for now): THE STORY BANK behind ?storybank - BARCLUNKS main = your payments, a LOANS button (3 terms stated up front, limit by rep), the loan in the save and the strip; numbers in one table (story/bank.ts) as proposals for the owner. Repay-from-prize written, not wired (no Story prizes yet).
 - DONE ed770382 (foreman): ?loadquiet - a loading screen is silent (owner 12-21: "loading screens sometimes play the sounds of the event"); IDEA (owner, later): calm lift-music for loading screens.
 - SERVED 266dc637: licacc + teacher lessons + Story pause ways (fmli19 worldhash/simhash/page errors pass; fmpw20 page errors none).
 - FY2 worker/storyfly (from e860960b): THE STORY FLY REDONE (owner 12-21 phone: the 500 ms veil "is not convincing ... too short, you can see the transition"): menus fall away, the real camera zooms out from the menu race, flies and blurs, the hub swaps in behind the blur, the camera flies in on the home, the menus rock back in; the same reversed for MAIN MENU.
