@@ -1,0 +1,83 @@
+// tools/sponsorart/build.mjs - writes every sponsor brand's two pictures to assets/sponsors/
+// (<id>-sticker.png, <id>-board.png) and the preview sheet for the owner: each sticker at 1x and
+// 6x and each board at 1x and 3x, the name under it.
+//   node tools/sponsorart/build.mjs [preview-folder]
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Pix, rgbOf } from '../thumbart/pixels.mjs';
+import { encodePng } from '../lib/png.mjs';
+import { SPONSOR_BRANDS, STICKER_PX, BOARD_PX } from '../../src/sponsors.ts';
+import { DESIGNS, STICKER_SIZE, BOARD_SIZE } from './designs.mjs';
+import { FACES, writeText } from './font.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT = path.join(ROOT, 'assets', 'sponsors');
+const PREVIEW = process.argv[2] || path.join(ROOT, 'tools', 'scratch', 'sponsor-preview');
+const SHEET_BACK = '#3b4350', SHEET_INK = '#f2f2ee', GAP = 12;
+
+if (STICKER_SIZE.width !== STICKER_PX.width || BOARD_SIZE.height !== BOARD_PX.height
+  || STICKER_SIZE.height !== STICKER_PX.height || BOARD_SIZE.width !== BOARD_PX.width) {
+  throw new Error('designs.mjs sizes differ from src/sponsors.ts');
+}
+
+/**
+ * A picture as RGBA bytes (nothing set = see-through).
+ * @param pic the Pix
+ * @returns the bytes
+ */
+function rgbaOf(pic) {
+  const rgba = Buffer.alloc(pic.width * pic.height * 4);
+  pic.cells.forEach((colour, index) => {
+    if (!colour) return;
+    const [red, green, blue] = rgbOf(colour);
+    rgba.set([red, green, blue, 255], index * 4);
+  });
+  return rgba;
+}
+
+/**
+ * Lays a picture on the sheet, each pixel scale x scale.
+ * @param sheet the sheet's Pix
+ * @param pic the picture
+ * @param left px
+ * @param top px
+ * @param scale whole-number zoom
+ */
+function stamp(sheet, pic, left, top, scale) {
+  pic.cells.forEach((colour, index) => {
+    if (!colour) return;
+    sheet.rect(left + (index % pic.width) * scale, top + Math.floor(index / pic.width) * scale,
+      scale, scale, colour);
+  });
+}
+
+fs.mkdirSync(OUT, { recursive: true });
+fs.mkdirSync(PREVIEW, { recursive: true });
+const BOARD_BIG = 3, STICKER_BIG = 6, NAME_ROW = 20;
+const blockHeight = NAME_ROW + STICKER_SIZE.height * STICKER_BIG + GAP
+  + BOARD_SIZE.height * BOARD_BIG + GAP * 2;
+const sheet = new Pix(BOARD_SIZE.width * BOARD_BIG + GAP * 2,
+  SPONSOR_BRANDS.length * blockHeight + GAP);
+sheet.rect(0, 0, sheet.width, sheet.height, SHEET_BACK);
+let top = GAP;
+for (const brand of SPONSOR_BRANDS) {
+  const sticker = DESIGNS[brand.id].sticker(), board = DESIGNS[brand.id].board();
+  for (const [kind, pic] of [['sticker', sticker], ['board', board]]) {
+    fs.writeFileSync(path.join(OUT, `${brand.id}-${kind}.png`),
+      encodePng(pic.width, pic.height, rgbaOf(pic)));
+  }
+  const rowTop = top + NAME_ROW;
+  stamp(sheet, sticker, GAP, rowTop, 1);
+  stamp(sheet, sticker, GAP + STICKER_SIZE.width + GAP, rowTop, STICKER_BIG);
+  const boardLeft = GAP + (STICKER_SIZE.width + GAP) * 2 + STICKER_SIZE.width * STICKER_BIG;
+  stamp(sheet, board, boardLeft, rowTop, 1);
+  stamp(sheet, board, GAP, rowTop + STICKER_SIZE.height * STICKER_BIG + GAP, BOARD_BIG);
+  writeText(sheet, FACES.big, brand.name + '  (' + brand.tier + ')', GAP,
+    rowTop + STICKER_SIZE.height * STICKER_BIG + GAP + BOARD_SIZE.height * BOARD_BIG + 4,
+    SHEET_INK, 1);
+  top += blockHeight;
+}
+fs.writeFileSync(path.join(PREVIEW, 'sheet.png'),
+  encodePng(sheet.width, sheet.height, rgbaOf(sheet)));
+console.log('wrote', SPONSOR_BRANDS.length * 2, 'pictures to', OUT, 'and', PREVIEW);

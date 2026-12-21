@@ -1,0 +1,100 @@
+// tools/sponsorart/shots.mjs - real-game pictures of the sponsor style sample (?stickersample=N):
+// the sticker on the player's bonnet at race zoom (a race on Killder), the four boards beside the
+// road, and the Story home's garage zoom (?story&storyhub&hubcar). Both phone sizes.
+// CHECK_PORT=8196 node tools/sponsorart/shots.mjs [race|boards|garage]  -> tools/scratch/sponsor-shots/
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const OUT = 'tools/scratch/sponsor-shots/';
+mkdirSync(OUT, { recursive: true });
+const part = process.argv[2] || 'all';
+const want = (name) => part === 'all' || part === name;
+const SIZES = [[844, 390], [390, 844]];
+const BRANDS = ['castrait', 'moanster', 'spum', 'ron'];
+// the Story save of a test player (name G)
+const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4,
+  licences: ['driving'], owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
+// boards on Killder to stand in front of: x, y metres, the heading that faces them
+const BOARD_SPOTS = [[9, 3, -1.54], [16, 150, -1.26], [83, 118, 1.01], [153, 137, 0.15]];
+
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+const errors = [];
+
+/** Opens the game at a size with a query; returns the page and its context. */
+async function open(width, height, query, story) {
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
+    hasTouch: true });
+  if (story) {
+    await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
+      JSON.stringify(store)), STORE);
+  }
+  const page = await context.newPage();
+  page.on('pageerror', (err) => errors.push(`${width}x${height} ${query}: ${err}`));
+  await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0${query}`);
+  await page.waitForFunction('window.__game', null, { timeout: 120000 });
+  return { page, context };
+}
+
+if (want('race')) {
+  for (const [width, height] of SIZES) {
+    for (const [index, brand] of BRANDS.entries()) {
+      const { page, context } = await open(width, height,
+        `&level=killder&car=hatch-rwd&stickersample=${index + 1}`);
+      await page.waitForFunction('window.__game.car && window.__game.level', null,
+        { timeout: 120000 });
+      await page.waitForTimeout(3500);
+      await page.screenshot({ path: `${OUT}race-${brand}-${width}x${height}.png` });
+      console.log('race', brand, width, height);
+      await context.close();
+    }
+  }
+}
+
+if (want('boards')) {
+  for (const [width, height] of SIZES) {
+    const { page, context } = await open(width, height,
+      '&level=killder&car=hatch-rwd&stickersample=1');
+    await page.waitForFunction('window.__game.car && window.__game.level', null,
+      { timeout: 120000 });
+    await page.waitForTimeout(2500);
+    for (const [index, spot] of BOARD_SPOTS.entries()) {
+      await page.evaluate(([x, y, heading]) => {
+        const car = window.__game.car;
+        // 14 m back from the board along the heading, at rest
+        car.x = x - Math.cos(heading) * 14;
+        car.y = y - Math.sin(heading) * 14;
+        car.heading = heading;
+        car.vx = 0;
+        car.vy = 0;
+      }, spot);
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: `${OUT}board-${index + 1}-${width}x${height}.png` });
+      console.log('board', index + 1, width, height);
+    }
+    await context.close();
+  }
+}
+
+if (want('garage')) {
+  for (const [width, height] of SIZES) {
+    for (const [index, brand] of BRANDS.entries()) {
+      const { page, context } = await open(width, height,
+        `&menu=1&story=1&storyhub=1&hubcar=hatch-rwd&night=0&stickersample=${index + 1}`, true);
+      await page.waitForTimeout(2500);
+      await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+      await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub'"
+        + " && document.querySelector('.hmenu')", null, { timeout: 120000 });
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: `${OUT}home-${brand}-${width}x${height}.png` });
+      await page.locator('#menu button', { hasText: /GARAGE/ }).first().click();
+      await page.waitForTimeout(3500);
+      await page.screenshot({ path: `${OUT}garage-${brand}-${width}x${height}.png` });
+      console.log('garage', brand, width, height);
+      await context.close();
+    }
+  }
+}
+console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
+await browser.close();
+process.exit(errors.length ? 1 : 0);

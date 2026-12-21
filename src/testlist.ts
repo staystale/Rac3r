@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'stickersample',
+    added: '2026-12-21',
+    name: 'Sponsor artwork style sample: four parody brands as car stickers and trackside boards',
+    where: 'Any link + &stickersample=1 (CASTRAIT), 2 (MOANSTER), 3 (SPUM) or 4 (HONEST RON\'S): '
+      + 'pick a track with boards',
+    try: 'Your car wears the sticker on its bonnet (zoom in the garage too). The sponsor boards '
+      + 'show the four brand pictures. Say yes or no to the style.',
+    wrong: 'A sticker you cannot read at the real size, a board blurrier than the old one, '
+      + 'anything different without the switch.',
+  },
+  {
     id: 'storyhub',
     added: '2026-12-21',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, with the money strip and the menu',

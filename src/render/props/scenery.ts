@@ -5,6 +5,8 @@ import { isHutWrecked } from '../../world/marshalbox.ts';
 import { drawSeasonTree } from '../trees.ts';
 import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
+import { FIX } from '../../core/fixes.ts';
+import { SPONSOR_BRANDS, sponsorImage } from '../../sponsors.ts';
 import { PLANE_SPAN_M, SCULPTURE_M } from '../../world/barriers.ts';
 
 /**
@@ -510,6 +512,28 @@ export function boardAccent(prop: Prop): string {
   return label.includes('SPUM') ? '#eab308' : label.includes('CREEM') ? '#38bdf8' : '#f97316';
 }
 
+// the brand each board shows under ?stickersample: dealt out in the order the boards are first
+// drawn, so the four brands show on the boards nearest the player
+const SAMPLE_BOARD_BRAND = new WeakMap<Prop, number>();
+let boardsDealt = 0;
+// a board narrower than this is a small sign (a speed sign, an exit panel), not an advert
+const ADVERT_MIN_M = 10;
+
+/**
+ * The sponsor picture a board shows under ?stickersample, in place of its label and frame.
+ * @param prop the board
+ * @returns the picture, or null (not under the sample, a sign, or not loaded)
+ */
+function sampleBoardPicture(prop: Prop): HTMLImageElement | null {
+  if (!FIX.stickersample || prop.blue || (prop.signW ?? BOARD_W_M) < ADVERT_MIN_M) return null;
+  let brandAt = SAMPLE_BOARD_BRAND.get(prop);
+  if (brandAt === undefined) {
+    brandAt = boardsDealt++ % SPONSOR_BRANDS.length;
+    SAMPLE_BOARD_BRAND.set(prop, brandAt);
+  }
+  return sponsorImage(SPONSOR_BRANDS[brandAt].id, 'board');
+}
+
 /**
  * Draws the board prop (board).
  * @param propCtx the view and painter helpers
@@ -527,6 +551,11 @@ export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   view.ctx.fillStyle = '#3a2d21';
   view.ctx.fillRect(-boardW / 2 + 1 * ppm, -boardH / 2, 0.4 * ppm, boardH + 2);
   view.ctx.fillRect(boardW / 2 - 1.4 * ppm, -boardH / 2, 0.4 * ppm, boardH + 2);
+  const picture = sampleBoardPicture(prop);
+  if (picture) {
+    view.ctx.drawImage(picture, -boardW / 2, -boardH / 2, boardW, boardH);
+    return;
+  }
   // Signboard body with colored accent border
   // blue = a motorway EXIT sign (highway.ts slip roads)
   view.ctx.fillStyle = prop.blue ? '#1f4fa8' : '#14161c';
