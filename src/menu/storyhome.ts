@@ -5,6 +5,7 @@
 // an empty pitch and a hint to buy one.
 import { addElement, addButton } from './widgets.ts';
 import { showGarage } from './garage.ts';
+import { fallAway, rockIn, ROCK_AT } from './fly.ts';
 import { addStrip, ensureHubStyle } from './storystrip.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
@@ -72,12 +73,15 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     menu.homeBack = null;
     menu.storyOut = null;
     shown = undefined;
-    // (the picture zooms out and blurs, the menu race comes back, the picture settles)
-    menu.api.hub?.veilOut(() => {
-      menu.api.hub?.leave();
+    // (the pieces fall away as the camera lifts off and blurs; behind the blur the menu race
+    // comes back; the camera lands on it and the main menu rocks in)
+    const hub = menu.api.hub!;
+    fallAway(menu.root, hub.flySlow);
+    hub.flyOut(-1, () => {
+      hub.leave();
       markBackedOut();
       out();
-      menu.api.hub?.veilIn();
+      rockIn(menu.root, hub.flyIn(-1) * ROCK_AT, hub.flySlow);
     });
   } };
   menu.storyOut = held.out;
@@ -91,23 +95,28 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
  * @param menu the menu context
  * @param then shows the screen
  */
-function comeHome(menu: Menu, then: () => void, veil = true): void {
+function comeHome(menu: Menu, then: () => void, flies = true): void {
   const hub = menu.api.hub!, car = currentCar(menu);
   menu.storyOwned = ownedCars();
   if (hub.up() && shown === car) {
     then();
     return;
   }
-  menu.root.innerHTML = '';
   // (the fly is only main menu <-> home: coming back from a race or a lesson goes straight in)
-  const fromOutside = !hub.up() && veil;
-  const enter = () => hub.enter(car, car ? (menu.profile.livery || {})[car] ?? null : null, () => {
-    shown = car;
-    menu.root.className = '';
-    then();
-    if (fromOutside) hub.veilIn();
-  });
-  if (fromOutside) hub.veilOut(enter); else enter();
+  const fromOutside = !hub.up() && flies;
+  const enter = () => {
+    menu.root.innerHTML = '';
+    hub.enter(car, car ? (menu.profile.livery || {})[car] ?? null : null, () => {
+      shown = car;
+      menu.root.className = '';
+      then();
+      if (fromOutside) rockIn(menu.root, hub.flyIn(1) * ROCK_AT, hub.flySlow);
+    });
+  };
+  if (fromOutside) {
+    fallAway(menu.root, hub.flySlow);
+    hub.flyOut(1, enter);
+  } else enter();
 }
 
 /** The caption under the scene: the home, and the NEXT HOME bar toward the rep it needs. */

@@ -170,10 +170,11 @@ function menuLevel(): string {
 /**
  * Back to the menu: the race behind it (a new one, on another level mostly). The
  * switch to another level goes behind the loading screen, titled MENU.
+ * @param quiet no loading screen: the switch is hidden by something else (the Story fly)
  */
-export function enterMenu() {
+export function enterMenu(quiet = false) {
   // (the level is picked first, to know whether the switch builds one)
-  const picked = loadScreenOn() ? menuLevel() : null;
+  const picked = !quiet && loadScreenOn() ? menuLevel() : null;
   if (picked !== null && picked !== LEVEL.id) {
     runLoading('MENU', [
       { key: 'leave', weight: 0.1, work: leaveRace },

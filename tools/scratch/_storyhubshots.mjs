@@ -1,7 +1,8 @@
 // _storyhubshots.mjs - ?story&storyhub: real-game pictures of YOUR HOME (day, night, rain, a car, an
-// empty pitch), the fly transitions (3+ frames each way), the hub's load time (x4 CPU) and the text
+// empty pitch), the fly between the main menu and the home (a frame strip and contact sheet each way, the frame
+// times), the hub's load time (x4 CPU) and the text
 // overlap check on every hub screen at several sizes. node tools/scratch/_storyhubshots.mjs [part]
-// part: shots | fly | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
+// part: shots | strip | frames | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -63,40 +64,114 @@ if (want('shots')) {
   }
 }
 
-if (want('fly')) {
-  const { page, context } = await open(390, 844, base + '&night=0&hubcar=hatch-rwd&veilms=2400');
-  await page.screenshot({ path: `${OUT}fly-in-0.png` });
-  await tapStory(page);
-  const marks = [300, 900, 1500, 2200, 3200, 4200];
-  let last = 0;
-  for (const [index, ms] of marks.entries()) {
-    await page.waitForTimeout(ms - last);
-    last = ms;
-    await page.screenshot({ path: `${OUT}fly-in-${index + 1}.png` });
+/** Starts logging every animation frame's time in the page (read back with frameStats). */
+const logFrames = (page) => page.evaluate(() => {
+  window.__ft = [];
+  window.__ftOn = true;
+  let last = performance.now();
+  const loop = (now) => {
+    window.__ft.push([now, now - last]);
+    last = now;
+    if (window.__ftOn) requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+});
+
+/** Stops the log; the longest frame and the frames over 50 ms from t0 on (ms of the move). */
+const frameStats = (page, from, until) => page.evaluate(([t0, t1]) => {
+  window.__ftOn = false;
+  const rows = window.__ft.filter(([now]) => now >= t0 && now <= t1).map(([, gap]) => gap);
+  return { frames: rows.length, longest: Math.round(Math.max(...rows)),
+    over50: rows.filter((gap) => gap > 50).length, over33: rows.filter((gap) => gap > 33).length };
+}, [from, until]);
+
+/** Takes screenshots back to back for a length of time; returns [ms since start, png]. */
+async function strip(page, lengthMs) {
+  const shots = [], began = Date.now();
+  while (Date.now() - began < lengthMs) {
+    const at = Date.now() - began;
+    shots.push([at, await page.screenshot({ type: 'jpeg', quality: 70 })]);
   }
-  await atHome(page);
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${OUT}fly-in-end.png` });
-  await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
-  last = 0;
-  for (const [index, ms] of marks.entries()) {
-    await page.waitForTimeout(ms - last);
-    last = ms;
-    await page.screenshot({ path: `${OUT}fly-out-${index + 1}.png` });
-  }
-  await page.waitForTimeout(2000);
-  await page.screenshot({ path: `${OUT}fly-out-end.png` });
+  return shots;
+}
+
+/** Lays the frames out in a contact sheet (one picture, 6 across) made in a page of the browser. */
+async function sheet(shots, path, label) {
+  const context = await browser.newContext({ viewport: { width: 400, height: 300 } });
+  const page = await context.newPage();
+  const urls = shots.map(([at, png]) => [at, 'data:image/jpeg;base64,' + png.toString('base64')]);
+  const data = await page.evaluate(async ([list, title]) => {
+    const images = await Promise.all(list.map(([, url]) => new Promise((done) => {
+      const img = new Image();
+      img.onload = () => done(img);
+      img.src = url;
+    })));
+    const across = 6, cell = 0.5, pad = 6, head = 22;
+    const wide = Math.round(images[0].width * cell), high = Math.round(images[0].height * cell);
+    const rows = Math.ceil(images.length / across);
+    const canvas = document.createElement('canvas');
+    canvas.width = across * (wide + pad) + pad;
+    canvas.height = rows * (high + pad + 14) + pad + head;
+    const c2d = canvas.getContext('2d');
+    c2d.fillStyle = '#222';
+    c2d.fillRect(0, 0, canvas.width, canvas.height);
+    c2d.fillStyle = '#fff';
+    c2d.font = '14px monospace';
+    c2d.fillText(title, pad, 16);
+    images.forEach((img, index) => {
+      const left = pad + (index % across) * (wide + pad);
+      const top = head + pad + Math.floor(index / across) * (high + pad + 14);
+      c2d.drawImage(img, left, top, wide, high);
+      c2d.fillStyle = '#fc0';
+      c2d.fillText(list[index][0] + ' ms', left, top + high + 12);
+    });
+    return canvas.toDataURL('image/png');
+  }, [urls, label]);
+  const { writeFileSync } = await import('node:fs');
+  writeFileSync(path, Buffer.from(data.split(',')[1], 'base64'));
   await context.close();
 }
 
-if (want('dbg')) {
-  for (const query of ['&veilms=2400', '']) {
-    const { page, context } = await open(390, 844, base + '&night=0&hubcar=hatch-rwd' + query);
+if (want('strip')) {
+  // the fly each way at real speed (and 4x slower: ?flyslow=4), a screenshot after screenshot
+  for (const slow of [1, 4]) for (const [width, height] of SIZES) {
+    const query = base + '&night=0&hubcar=hatch-rwd' + (slow > 1 ? '&flyslow=' + slow : '');
+    const { page, context } = await open(width, height, query);
     await tapStory(page);
+    const inShots = await strip(page, 2600 * slow);
     await atHome(page);
-    await page.waitForTimeout(3500);
-    console.log(query || 'default', JSON.stringify(await page.evaluate(() => { const r = window.__game.renderer; return { zoom: r.zoom ?? null, PPM: r.PPM, W: r.W, H: r.H, car: [window.__game.car.x, window.__game.car.y], canvas: document.getElementById('c').style.cssText }; })));
-    await page.screenshot({ path: `${OUT}dbg${query ? '-slow' : ''}.png` });
+    await page.waitForTimeout(1500 * slow);
+    await page.evaluate(() => { window.__t0 = performance.now(); });
+    await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
+    const backShots = await strip(page, 2600 * slow);
+    await page.waitForTimeout(1500 * slow);
+    const tag = `${slow > 1 ? 'slow' : 'real'}-${width}x${height}`;
+    await sheet(inShots, `${OUT}sheet-story-${tag}.png`, `STORY -> home ${tag}`);
+    await sheet(backShots, `${OUT}sheet-back-${tag}.png`, `MAIN MENU -> menu race ${tag}`);
+    console.log('strip', tag, inShots.length, 'frames in,', backShots.length, 'back');
+    await context.close();
+  }
+}
+
+if (want('frames')) {
+  // frame times through the fly, no screenshots (they slow the page); real speed
+  for (const rate of [1, 4]) for (const [width, height] of SIZES) {
+    const { page, context } = await open(width, height, base + '&night=0&hubcar=hatch-rwd', rate);
+    await logFrames(page);
+    const goIn = await page.evaluate(() => performance.now());
+    await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+    await atHome(page);
+    await page.waitForTimeout(2600);
+    const inStats = await frameStats(page, goIn, goIn + 3500);
+    await logFrames(page);
+    const goBack = await page.evaluate(() => performance.now());
+    await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
+    await page.waitForFunction("document.querySelector('#menu .mainmenu')", null,
+      { timeout: 120000 });
+    await page.waitForTimeout(2600);
+    const backStats = await frameStats(page, goBack, goBack + 3500);
+    console.log(`frames x${rate} CPU ${width}x${height}: STORY ${JSON.stringify(inStats)}`
+      + ` MAIN MENU ${JSON.stringify(backStats)}`);
     await context.close();
   }
 }
@@ -159,7 +234,7 @@ if (want('time')) {
     await atHome(page);
     const again = await page.evaluate(() => performance.now() - window.__t0);
     console.log(`hub load x${rate} CPU: first ${Math.round(first)} ms, again ${Math.round(again)} ms`
-      + ' (incl. the 500 ms veil)');
+      + ' (incl. the fly out)');
     await context.close();
   }
 }

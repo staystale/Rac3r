@@ -182,6 +182,7 @@ function roundRect(
 function applyViewLock(ctx: RenderCtx, wallDt: number): ViewLock {
   const { view, cam, state, camState, tileState, FLY_HANDOVER, TILE_PX } = ctx;
   const keepZoom = view.zoom;
+  ctx.applyLift();
   let subX = 0, subY = 0, camTrue: { x: number; y: number } | null = null;
   if (!camState.fly || view.zoom >= FLY_HANDOVER) {
     // art px a tile is drawn at (tools/hwwobble.mjs)
@@ -743,11 +744,10 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
   return {
     // the HUD draws on the full-resolution screen, even in pixel mode
     get ctx() { return mainCtx; },
-    get W() { return view.W; },
-    get H() { return view.H; },
-    get dpr() { return view.dpr; },
+    get W() { return view.W; }, get H() { return view.H; }, get dpr() { return view.dpr; },
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
     resize: () => resizeRenderer(ctx), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
+    setLift: ctx.setLift,
     frame: (game: RenderGame, wallDt: number, wallT: number) =>
       drawFrame(ctx, game, wallDt, wallT),
     snap(car: CamCar) {
