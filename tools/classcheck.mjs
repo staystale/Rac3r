@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 const { ROSTER, CLASSES } = await import('../src/cars.ts');
 const { CAR_CLASSES, classLabel, carClassOf } = await import('../src/carclass.ts');
 const { CAR_STATS } = await import('../src/carstats.ts');
+const { roadIdOf } = await import('../src/raceversions.ts');
 
 // a class under this many cars is reported as thin (the owner's padding plan fills it)
 const THIN_BELOW = 4;
@@ -91,8 +92,8 @@ function describeClass(carClass, stats) {
   const lines = [`${carClass.family} / ${classLabel(carClass)}: ${count} car${count === 1 ? '' : 's'}`
     + `${tag}   kW/t ${kwts}   0-100 ${zeroSpread}`];
   // (?roadversions: the road versions that join at their rally levels - _roadgaps.mjs measures them)
-  const builds = (carClass.builds || []).map((carId) => ROSTER.find((row) => row.id === carId)?.name
-    ?? carId);
+  const builds = (carClass.builds || []).map((key) => ROSTER.find((row) => row.id
+    === roadIdOf(key))?.name ?? key);
   if (builds.length) lines.push(`    + at their rally levels: ${builds.join(', ')}`);
   for (const car of cars) {
     lines.push(`    ${car.name.padEnd(30)} ${String(Math.round(car.kwt)).padStart(4)} kW/t  `
