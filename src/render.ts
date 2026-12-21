@@ -182,6 +182,7 @@ function roundRect(
 function applyViewLock(ctx: RenderCtx, wallDt: number): ViewLock {
   const { view, cam, state, camState, tileState, FLY_HANDOVER, TILE_PX } = ctx;
   const keepZoom = view.zoom;
+  ctx.applyLift();
   let subX = 0, subY = 0, camTrue: { x: number; y: number } | null = null;
   if (!camState.fly || view.zoom >= FLY_HANDOVER) {
     // art px a tile is drawn at (tools/hwwobble.mjs)
@@ -437,7 +438,8 @@ function warmGpuShade(ctx: RenderCtx, car: CamCar) {
  * @returns true to shade
  */
 function isGpuShadeOn(ctx: RenderCtx) {
-  return !ctx.noShade && !(ctx.camState.fly && ctx.view.zoom < ctx.FLY_HANDOVER);
+  const { fly, lift } = ctx.camState;
+  return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER);
 }
 
 /**
@@ -622,6 +624,7 @@ function buildModules(view: View, cam: Cam, settings: Settings,
     drawCurvedKerbs: road.drawCurvedKerbs, SURFACE_ART: ground.SURFACE_ART,
     PUDDLE_TINT: ground.PUDDLE_TINT,
     getFly: () => camera.camState.fly, FLY_HANDOVER: camera.FLY_HANDOVER,
+    getOverview: () => camera.camState.fly?.ov ?? camera.camState.lift?.ov ?? null,
     FLY_PREFETCH: camera.FLY_PREFETCH, artBase: ground.artBase, groundSink, heightsChanged,
   });
   return { ground, road, particles, pixelCar, cars, props, objects, camera, tiles };
@@ -743,11 +746,10 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
   return {
     // the HUD draws on the full-resolution screen, even in pixel mode
     get ctx() { return mainCtx; },
-    get W() { return view.W; },
-    get H() { return view.H; },
-    get dpr() { return view.dpr; },
+    get W() { return view.W; }, get H() { return view.H; }, get dpr() { return view.dpr; },
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
     resize: () => resizeRenderer(ctx), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
+    setLift: ctx.setLift,
     frame: (game: RenderGame, wallDt: number, wallT: number) =>
       drawFrame(ctx, game, wallDt, wallT),
     snap(car: CamCar) {
@@ -759,12 +761,11 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
       cam.initialised = true;
     },
     get flying() { return !!camState.fly; }, get flyStats() { return { ...FLY_STATS }; },
-    get PPM() { return view.PPM * view.zoom; },
+    get PPM() { return view.PPM * view.zoom; }, get drawnZoom() { return camState.shownZoom; },
     get groundRenders() { return tileState.tilesPainted; },
     get tileMs() { return tileState.tileMs; },
     warmNextTexture: ctx.warmNextTexture, warmBladeTextures: ctx.warmBladeTextures,
-    get gpuCounts() { return gpu.counts; },
-    get shadeStats() { return gpu.shadeStats(); },
+    get gpuCounts() { return gpu.counts; }, get shadeStats() { return gpu.shadeStats(); },
     get staleRepaints() { return tileState.staleRepaints; },
     get tileStats() { return { ...tileState, perStep: { ...tileState.perStep } }; },
     get drawnN() { return tileState.drawnN; },
@@ -782,8 +783,7 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get standInFrame() { return tileState.standIn; },
     pixelCar,                           // for tools/spritesheet.mjs
     pixelCarWithWheels: ctx.pixelCarWithWheels,   // for the garage
-    get tileCount() { return ctx.tiles.size; },
-    ...makeDebugTools(ctx), ...loadingHelpers(ctx),
+    get tileCount() { return ctx.tiles.size; }, ...makeDebugTools(ctx), ...loadingHelpers(ctx),
   };
 }
 

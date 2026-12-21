@@ -78,9 +78,14 @@ export function holdPitch(area: Free): void {
  * measures): the park in the part of the screen the menu will leave.
  */
 export function holdGuess(): void {
+  holdPitch(guessArea());
+}
+
+/** @returns the part of the screen the home's menu will leave free, before it is measured */
+function guessArea(): Free {
   const size = { w: shared.renderer.W, h: shared.renderer.H }, wide = size.w > size.h;
-  holdPitch(wide ? { x: size.w * 0.36, y: 54, w: size.w * 0.64, h: size.h - 112 }
-    : { x: 0, y: 54, w: size.w, h: size.h * 0.5 });
+  return wide ? { x: size.w * 0.36, y: 54, w: size.w * 0.64, h: size.h - 112 }
+    : { x: 0, y: 54, w: size.w, h: size.h * 0.5 };
 }
 
 /**
@@ -108,28 +113,43 @@ export function pitchOnScreen(): { x: number; y: number } {
 }
 
 /**
- * Eases the view from one to another on the wall clock (a requestAnimationFrame loop that ends
- * with the move).
+ * Runs a move on the wall clock (requestAnimationFrame). The clock starts at the first frame, so
+ * work that blocks before it does not eat the move's time.
+ * @param length the move's length, ms
+ * @param step called each frame with the share done, 0..1
+ * @param done called when the move is over (or when alive turns false)
+ * @param alive false stops the move early
+ */
+function runClock(length: number, step: (share: number) => void, done: () => void,
+  alive: () => boolean = () => true): void {
+  let began = 0;
+  const tick = (now: number) => {
+    began = began || now;
+    const share = Math.min(1, (now - began) / length);
+    step(share);
+    if (share < 1 && alive()) requestAnimationFrame(tick);
+    else done();
+  };
+  requestAnimationFrame(tick);
+}
+
+/**
+ * Eases the view from one to another on the wall clock.
  * @param from the view now
  * @param goal the view to reach
  * @param done called when it arrives
  */
 function ease(from: Scene, goal: Scene, done: () => void): void {
-  const began = performance.now();
   easing++;
-  const tick = (now: number) => {
-    const share = Math.min(1, (now - began) / (EASE_S * 1000));
+  runClock(EASE_S * 1000, (share) => {
     const eased = share < 0.5 ? 2 * share * share : 1 - Math.pow(-2 * share + 2, 2) / 2;
     put({ x: from.x + (goal.x - from.x) * eased,
       y: from.y + (goal.y - from.y) * eased,
       zoom: Math.exp(Math.log(from.zoom) + (Math.log(goal.zoom) - Math.log(from.zoom)) * eased) });
-    if (share < 1 && shared.hub) requestAnimationFrame(tick);
-    else {
-      easing--;
-      done();
-    }
-  };
-  requestAnimationFrame(tick);
+  }, () => {
+    easing--;
+    done();
+  }, () => !!shared.hub);
 }
 
 /**
@@ -180,39 +200,91 @@ export function standVehicle(shown: boolean,
   } else reset(HIDDEN.x, HIDDEN.y, Math.PI / 2);
 }
 
-// THE VEIL (owner 12-21: "a camera fly from the menu race to your house"): the hub is another map,
-// so the game's picture is zoomed out and blurred on the wall clock (CSS, not the sim) before the
-// level changes and settled back after it: held blurred while the hub loads, never a frozen sharp
-// frame. Quick and subtle, no banner. The same, reversed, going back to the menu race.
-// (?veilms=N slows it for the photo tool)
-const VEIL_MS = Number(new URLSearchParams(location.search).get('veilms')) || 500;
-const VEIL_OUT = 'scale(0.86)', VEIL_FILTER = 'blur(7px) brightness(0.75)';
+
+// THE FLY between the menu race and your home: the hub is another map, so the REAL game camera
+// lifts off its view - zooms far out and slides one way, the picture blurring more as it flies on -
+// and at the peak (fully blurred) the level is swapped; the camera then comes down on the new
+// level's held view from the same way, the blur clearing as it lands. One move, in the camera's
+// own lift (render/camera.ts), the sim running under it; never a loading screen or a frozen frame.
+// The far-out frames are drawn on the fly-in's cheap path (the level's flat overview picture in
+// place of the tiles, under the tiles' hand-over zoom). ?flyslow=N makes it N times slower.
+const params = new URLSearchParams(location.search);
+export const FLY_SLOW = Number(params.get('flyslow')) || 1;
+// ms a side takes (without the hidden load): the lift-off, and the landing
+const OUT_MS = 1000, IN_MS = 1100;
+// the peak: the zoom is this share of the smaller of the two views' zooms (the home's is already
+// the camera's widest, so its peak is well under ZOOM_MIN: 0.3 x 0.38 = 0.114), never under
+// FLOOR_ZOOM (the props are drawn live: MEASURED 9-15 ms at 0.10-0.11 on Spa, 25 at 0.07); the
+// slide is this share of the screen's long side at the peak, along DIRECTION (screen px, unit);
+// the picture is blurred by BLUR_PX and dimmed to DIM
+const PEAK_SHARE = 0.38, FLOOR_ZOOM = 0.1, SLIDE_SCREENS = 0.4;
+const DIRECTION = { x: 0.6, y: -0.8 }, BLUR_PX = 10, DIM = 0.82;
+
+/** The lift on the camera now (one object, changed in place each frame). */
+const lift = { x: 0, y: 0, zoom: 1 };
+// the zoom at the swap (set by flyOut, the landing starts from it: no jump between the two)
+let peakZoom = FLOOR_ZOOM;
+
+/** @returns the zoom the camera has now (the lift taken off), from the renderer's px a metre */
+const zoomNow = (): number => shared.renderer.PPM / basePpm();
+
+const smooth = (share: number): number => share * share * (3 - 2 * share);
+
+/** The slide at the peak, m: SLIDE_SCREENS of the screen's long side at the peak zoom. */
+const slideMetres = (): number => SLIDE_SCREENS
+  * Math.max(shared.renderer.W, shared.renderer.H) / (basePpm() * peakZoom);
 
 /**
- * Zooms the picture out and blurs it, then calls on (the picture stays that way).
- * @param arrived called when the picture is fully veiled
+ * Puts the lift on the camera: slid along the direction (a share of the peak's slide), the zoom
+ * a share of the way from the view's own to the peak, the picture blurred.
+ * @param move way (+1 / -1), slide and zoomShare 0..1 along the move, blur 0..1
  */
-export function veilOut(arrived: () => void): void {
+function setLift(move: { way: number; slide: number; zoomShare: number; blur: number }): void {
+  const base = zoomNow(), metres = slideMetres() * move.way * move.slide;
+  lift.x = DIRECTION.x * metres;
+  lift.y = DIRECTION.y * metres;
+  lift.zoom = Math.exp(Math.log(base) + (Math.log(peakZoom) - Math.log(base)) * move.zoomShare);
+  shared.renderer.setLift(lift);
   const style = shared.canvas.style;
-  style.transition = 'transform ' + VEIL_MS + 'ms ease-in, filter ' + VEIL_MS + 'ms ease-in';
-  style.transform = VEIL_OUT;
-  style.filter = VEIL_FILTER;
-  setTimeout(arrived, VEIL_MS);
+  style.filter = move.blur > 0 ? 'blur(' + (Math.round(move.blur * BLUR_PX * 4) / 4) + 'px) '
+    + 'brightness(' + (1 - (1 - DIM) * move.blur).toFixed(3) + ')' : '';
 }
 
-/** Settles the picture back: from slightly zoomed in and blurred to sharp, in VEIL_MS. */
-export function veilIn(): void {
-  const style = shared.canvas.style;
-  style.transition = 'none';
-  style.transform = 'scale(1.1)';
-  style.filter = VEIL_FILTER;
-  // (a frame later, so the start is painted before the move)
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    style.transition = 'transform ' + VEIL_MS + 'ms ease-out, filter ' + VEIL_MS + 'ms ease-out';
-    style.transform = '';
-    style.filter = '';
-    setTimeout(() => {
-      style.transition = '';
-    }, VEIL_MS);
-  }));
+/** Takes the lift and the blur off. */
+function clearLift(): void {
+  shared.renderer.setLift(null);
+  shared.canvas.style.filter = '';
+}
+
+/**
+ * The camera lifts off the view it has (the menu race, or your home) and flies away blurring,
+ * then calls on (it stays at the peak, fully blurred, until flyIn: the level swap goes between).
+ * @param way +1 flying to the home, -1 flying back to the menu race (the other way along)
+ * @param arrived called at the peak
+ */
+export function flyOut(way: number, arrived: () => void): void {
+  // (the home's own zoom is known before it is built: the guess area's)
+  const landing = way > 0 ? fitZoom(guessArea()) : Infinity;
+  peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(zoomNow(), landing));
+  const out = (share: number) => setLift({ way, zoomShare: smooth(share),
+    slide: Math.pow(share, 2.2), blur: smooth((share - 0.25) / 0.75) });
+  // (the level's overview picture is painted now, with the first lift, not mid-move)
+  out(0);
+  runClock(OUT_MS * FLY_SLOW, out, arrived);
+}
+
+/**
+ * The camera comes down on the new level's held view from high up, the way the move was going,
+ * the blur clearing as it lands.
+ * @param way the same way flyOut was given
+ * @returns the ms the landing takes
+ */
+export function flyIn(way: number): number {
+  const place = (share: number) => setLift({ way: -way, zoomShare: smooth(1 - share),
+    slide: Math.pow(1 - share, 2.2), blur: 1 - smooth((share - 0.05) / 0.75) });
+  // (the first frame is placed now, before the new level is drawn once; its overview is painted
+  // here, under the blur)
+  place(0);
+  runClock(IN_MS * FLY_SLOW, place, clearLift);
+  return IN_MS * FLY_SLOW;
 }

@@ -472,6 +472,26 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
       camState.scene = scene;
       if (scene) view.zoom = scene.zoom;
     },
+    // the fly's lift on this frame's view only (blitWorld puts the zoom back, the follow sets the
+    // camera again)
+    applyLift: () => {
+      const lift = camState.lift;
+      camState.shownZoom = lift ? lift.zoom : view.zoom;
+      if (!lift) return;
+      view.zoom = lift.zoom;
+      cam.x += lift.x;
+      cam.y += lift.y;
+    },
+    // (?storyhub) the fly's lift on the view of the frame (null: none)
+    // (the level's overview is painted at the first call, kept per level: camera.ts)
+    setLift: (lift: { x: number; y: number; zoom: number } | null) => {
+      if (!lift) {
+        camState.lift = null;
+        return;
+      }
+      const kept = camState.lift ??= { x: 0, y: 0, zoom: 1, ov: null };
+      Object.assign(kept, lift, { ov: getLevelOverview(ctx) });
+    },
     flyIn: () => startFlyIn(ctx),
     thumbnail: (size = 320) => paintThumbnail(ctx, size),
     levelOverview: () => getLevelOverview(ctx),

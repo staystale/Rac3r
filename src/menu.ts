@@ -49,8 +49,11 @@ export interface HubApi {
   hold: (area: { x: number; y: number; w: number; h: number }) => void;
   zoomIn: (done: () => void) => void;
   zoomOut: () => void;
-  veilOut: (arrived: () => void) => void;   // the picture zooms out and blurs (game/hubscene.ts)
-  veilIn: () => void;   // and settles back
+  // the camera lifts off its view and flies away blurring (way +1 to the home, -1 back), then
+  // calls arrived; flyIn lands it on the new view (returns the ms it takes): game/hubscene.ts
+  flyOut: (way: number, arrived: () => void) => void;
+  flyIn: (way: number) => number;
+  flySlow: number;   // the fly's slow-down for the photo tool (1: real speed)
   up: () => boolean;   // the hub scene is up now
   leave: () => void;   // the hub ends and the main menu's race comes back
   vehicleAt: () => { x: number; y: number };   // where your vehicle is on screen
