@@ -182,12 +182,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'signal is on the box says REMEMBER TO SIGNAL, once per turn; over 30 mph it says WATCH '
       + 'YOUR SPEED, once per spell. Keep left: over the centre line for over a second is a '
       + 'minor; the whole car on the wrong side for 3 seconds, or the wrong way round a '
-      + 'roundabout for 1.5 seconds, fails. Mission 2 teaches keeping left first.',
+      + 'roundabout for 1.5 seconds, fails. Mission 2 teaches keeping left first. LESSONS 1 TO 4 '
+      + '(owner 12-21): the same box, titled TEACHER, guides you all the way: a line for every '
+      + 'step (where to go, what to do, what is coming), warmer than the examiner (GOOD. NOW ...); '
+      + 'it judges nothing new. Mission 1 says SIGNAL RIGHT, THEN PULL OUT, then STOP IN THE '
+      + 'PAINTED BOX and BRAKE GENTLY, STOP BEFORE THE THICK LINE; mission 2 the ring, each '
+      + 'roundabout and the finish line; mission 3 a line for each cone (the other side each '
+      + 'time) and the box; mission 4 the bays and turns (SIGNAL IN GOOD TIME). Only mission 5 '
+      + 'says EXAMINER. The first cards also say: tap the right arrow (or E) before pulling out, '
+      + 'signal left before leaving a roundabout, LEFT RIGHT LEFT, signal every turn, and mission '
+      + '4 has a last card, WHAT THE TEST ADDS.',
     wrong: 'A line that names two possible junctions at once, a turn you took as told that never '
       + 'counts (the test stuck), silence after a wrong turn, a signal minor when you did signal '
       + 'the right way in good time, a reminder that shows again and again, the box covering the '
-      + 'road ahead or a control, a keep-left minor you did not earn, or anything different with '
-      + 'the switch off.',
+      + 'road ahead or a control, a keep-left minor you did not earn, a teacher line that is wrong '
+      + 'for where you are (a turn that is not the next one, text cut off or over a control), a '
+      + 'lesson that fails you for something new, or anything different with the switch off.',
   },
   {
     id: 'tclayout4',
