@@ -225,7 +225,7 @@ export function laneStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number, sp
   } else latT += gridOffset(state, path === main && !blind, startK);
   // its own line through this corner (ai/cornerLine.ts)
   const corner = path === main ? cornerNudge(drv, car, nearIdx) : null;
-  // (?gateblind: and the straight run at the gate it knows: ai/gateBlind.ts)
+  // (Dakar: and the straight run at the gate it knows: ai/gateBlind.ts)
   const shape = blind ? gateBlindShape(drv, car, nearIdx, speed, corner) : corner;
   if (blind) state.ownShape = shape;
   if (shape) latT += shape.here;

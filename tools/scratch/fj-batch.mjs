@@ -1,5 +1,5 @@
 // fj-batch.mjs - runs fj-gates.mjs for a list of levels and difficulties, one process each, and prints
-// the FJRESULT / FJTRAIL lines.   LEVELS=dakar-1,dakar-4 DIFFS=0,4 SEEDS=1,2 QUERY="&gateblind=1" node tools/scratch/fj-batch.mjs
+// the FJRESULT / FJTRAIL lines.   LEVELS=dakar-1,dakar-4 DIFFS=0,4 SEEDS=1,2 node tools/scratch/fj-batch.mjs
 import { spawnSync } from 'node:child_process';
 const levels = (process.env.LEVELS || 'dakar-1,dakar-4,dakar-6').split(','), diffs = (process.env.DIFFS || '0,4').split(',');
 for (const level of levels) for (const diff of diffs) {

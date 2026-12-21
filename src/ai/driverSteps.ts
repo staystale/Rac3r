@@ -109,7 +109,7 @@ if (path === line && (shape || Math.max(Math.abs(target), aim ? Math.abs(aim.act
   const brakeDecel = (debugValue("AI_KB") as number || K_BRAKE) * pts[nearIdx].mu * carGrip(
       spec).brakeG * GRAVITY, far = Math.round(
       (speed * speed / (2 * brakeDecel) + 15) / path.sp);
-  // (?gateblind: the speed it crosses the gate ahead at, braked to by the same rule as a bend)
+  // (Dakar: the speed it crosses the gate ahead at, braked to by the same rule as a bend)
   targetSpeed = gateSpeedCap(shape, targetSpeed, brakeDecel);
   for (let offset = 0; offset <= far; offset += 2) {
     const pos = idx(nearIdx + offset), bend = pts[pos];

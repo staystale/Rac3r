@@ -1,4 +1,4 @@
-// game/aisolids.ts - THE STANDING SOLIDS A GATE-BLIND DRIVER SEES AHEAD (?gateblind): rocks,
+// game/aisolids.ts - THE STANDING SOLIDS A GATE-BLIND DRIVER SEES AHEAD: rocks,
 // cactus, huts and formations stand outside the route's cleared corridor, and a driver running
 // straight at a gate over open ground steps round what is in its way as it does round a cone
 // (ai/driverTraffic.ts obstacleStep reads ctx.obstacles; a fixed one is a standing thing, reckoned

@@ -59,7 +59,7 @@ function wanderOf(seed: number): (dist: number) => number {
 /**
  * ?linevary: a car's own line off the racing line and its incidents (ai/laidline.ts): by its
  * live driver's own numbers (traits, band line, corner habit), so its tracks are where it drives;
- * ?gateblind adds its runs from gate to gate.
+ * a Dakar stage adds its runs from gate to gate.
  * @param car the car
  * @param line the racing line
  * @returns its lean between two points of the line and its incidents by stage distance, or null
@@ -67,8 +67,8 @@ function wanderOf(seed: number): (dist: number) => number {
 function ownLine(car: GameCar, line: ReturnType<typeof racingLine>) {
   const traits = car._traits;
   if (!traits) return null;
-  // (?gateblind: the straight runs from gate to gate its live driver makes, ai/gateBlind.ts)
-  const gates = FIX.gateblind && LEVEL.dakar ? gateLeanOf(LEVEL, line, traits) : null;
+  // (Dakar: the straight runs from gate to gate its live driver makes, ai/gateBlind.ts)
+  const gates = LEVEL.dakar ? gateLeanOf(LEVEL, line, traits) : null;
   if (!FIX.linevary && !gates) return null;
   const choice = FIX.linevary ? laidLeanOf(LEVEL, line, traits, car) : () => 0;
   return {
