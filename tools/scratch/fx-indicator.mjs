@@ -17,6 +17,12 @@ page.on('pageerror', (err) => errors.push(String(err).slice(0, 200)));
 const query = `?pc=1&guide=0&rules=0&menu=1&tcmap=1&tcmissions=1&tcmissions2=1&tclicence=1&tcpark=1&parkedsys=1&tcfault=1&tcexaminer=${process.env.EG_EXAMINER === '0' ? 0 : 1}`
   + (TRAFFIC ? '&tctraffic=1' : '') + (process.env.FX_QUERY || '') + '&level=testcentre';
 await page.goto(srv.url + '/' + query);
+if (process.env.FX_SEED) {
+  await page.evaluate(() => localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: false,
+    save: { v: 1, diff: 'game', money: 2200, rep: 0, licences: [], owned: [], done: ['tc1', 'tc2'],
+      tried: true, started: true } })));
+  await page.goto(srv.url + '/' + query);
+}
 await page.waitForFunction('window.__game', null, { timeout: 40000 });
 await page.mouse.click(400, 200);
 await page.waitForTimeout(1500);
@@ -508,6 +514,12 @@ await attempt('drive', async () => { if (!(mode === 'drive' || mode === 'all')) 
   for (const row of await recorded()) console.log('  say', JSON.stringify(row));
   for (const row of await spells()) console.log('  centre-line', JSON.stringify(row));
   await shot('drive-sheet');
+  if (process.env.FX_SEED) {
+    console.log('STORE', await page.evaluate(() => localStorage.getItem('carsim.story.v1')));
+    await page.locator('#menu button', { hasText: 'MISSIONS' }).first().click();
+    await page.waitForTimeout(800);
+    await shot('missionlist-after-pass');
+  }
 });
 await attempt('pics', async () => { if (!(mode === 'pics' || mode === 'all')) return;
   const H = Math.PI / 2;
