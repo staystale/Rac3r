@@ -9,6 +9,24 @@ import type { ExaminerLine } from './types.ts';
 // further than the line's own distance
 const LEAD_S = 5;
 
+/** What examinerPick reads of the car. */
+interface PickCar { x: number; y: number; speedMps: number; hillPhase?: number; hillX?: number;
+  hillY?: number }
+
+/** @returns the line's phase, and the car's distance from where it stood, allow it now */
+function phaseAllows(line: ExaminerLine, car: PickCar): boolean {
+  if (line.phase !== undefined && (car.hillPhase ?? 0) !== line.phase) return false;
+  return line.movedM === undefined || Math.hypot(car.x - (car.hillX ?? 0),
+    car.y - (car.hillY ?? 0)) < line.movedM;
+}
+
+/** @returns the line's place allows it now (the car is near enough to it) */
+function placeAllows(line: ExaminerLine, car: PickCar): boolean {
+  if (!line.at) return true;
+  const reach = Math.max(line.leadM ?? 0, (line.leadS ?? LEAD_S) * car.speedMps);
+  return Math.hypot(car.x - line.at[0], car.y - line.at[1]) <= reach;
+}
+
 /**
  * The line to say now: the first whose step is in hand, whose time is not over and whose junction
  * is near enough.
@@ -16,19 +34,17 @@ const LEAD_S = 5;
  * @param stepIndex the step in hand
  * @param runS seconds into the run
  * @param car the car's place (m) and speed (m/s)
+ * @param stepS seconds since the step in hand came in hand (for a line with forS)
  * @returns the line's number in `lines`, or -1
  */
 export function examinerPick(lines: ExaminerLine[], stepIndex: number, runS: number,
-  car: { x: number; y: number; speedMps: number }): number {
+  car: PickCar, stepS = Infinity): number {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (stepIndex < line.fromStep || stepIndex >= line.toStep) continue;
     if (line.untilS !== undefined && runS >= line.untilS) continue;
-    if (line.at) {
-      const reach = Math.max(line.leadM ?? 0, (line.leadS ?? LEAD_S) * car.speedMps);
-      if (Math.hypot(car.x - line.at[0], car.y - line.at[1]) > reach) continue;
-    }
-    return i;
+    if (line.forS !== undefined && stepS >= line.forS) continue;
+    if (phaseAllows(line, car) && placeAllows(line, car)) return i;
   }
   return -1;
 }

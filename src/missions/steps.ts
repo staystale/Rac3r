@@ -36,8 +36,13 @@ export interface StepState {
   done: string[];   // each finished step's result, for the sheet
   advice: Map<string, string>;   // the advisories so far (a key keeps one line of each kind)
   lastSide: number;   // the side the last cone of a weave was passed on: -1, 1, 0 for none yet
-  hillPhase: number;   // a hill step: 0 waiting for the stop, 1 pulling away
+  // a hill step (or a park with holdS): 0 waiting for the stop, 2 holding after it, 1 pulling away
+  hillPhase: number;
   hillX: number; hillY: number;   // where the car stood still on the hill
+  hillHead: number;   // the way the car faced there, rad (rolling back is against it)
+  holdT: number;   // s held still so far
+  // ?tcexaminer: what a bay the car is nearly in still wants of it (the examiner says it), or null
+  help: string | null;
   rolledM: number;   // the most the car rolled back while pulling away, m
 }
 
@@ -49,7 +54,8 @@ export interface StepState {
  */
 export const newStepState = (x: number, y: number): StepState => ({ index: 0, still: 0,
   share: 0, angleDeg: 0, backed: false, prevX: x, prevY: y, done: [],
-  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, rolledM: 0 });
+  advice: new Map(), lastSide: 0, hillPhase: 0, hillX: 0, hillY: 0, hillHead: 0, holdT: 0,
+  help: null, rolledM: 0 });
 
 /** @returns a mission box as the pit-box shape shareInBox reads */
 export const pitBoxOf = (box: MissionBox): PitBox => ({ x: box.x, y: box.y,
@@ -168,11 +174,43 @@ function adviseSettled(step: MissionStep & { kind: 'park' }, state: StepState): 
   }
 }
 
+// the share of the car in the bay from which the examiner tells what is still wanted
+const HELP_SHARE = 0.3;
+
+/**
+ * What a bay the car is nearly in still wants of it, in the examiner's words (the first thing not
+ * yet met: the car's heading, its place in the lines, reversing in, a stop, standing still).
+ * @param step the park step
+ * @param state the state
+ * @param kmh the car's speed, km/h
+ * @returns the words, or null when the car is not near the bay or all is met
+ */
+function parkHelp(step: MissionStep & { kind: 'park' }, state: StepState, kmh: number):
+  string | null {
+  if (state.share < HELP_SHARE) return null;
+  if (step.backIn && !state.backed) {
+    return 'THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.';
+  }
+  if (state.angleDeg > step.maxAngleDeg) {
+    return 'STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.';
+  }
+  if (state.share < step.minShare) return 'MOVE INTO THE BAY, INSIDE THE LINES.';
+  if (kmh >= step.maxKmh) return 'COME TO A STOP. THE CAR MUST BE STILL.';
+  return 'STAY STILL FOR A MOMENT.';
+}
+
 /** @returns the car has stood still long enough, part-way in or crooked, to call it botched */
 function isBotched(step: MissionStep & { kind: 'park' }, state: StepState): boolean {
   if (step.botchStillS === undefined || state.still < step.botchStillS) return false;
   if (state.share >= ATTEMPT_SHARE && state.share < IN_BAY_SHARE) return true;
   return state.share >= IN_BAY_SHARE && state.angleDeg > (step.botchDeg ?? Infinity);
+}
+
+/** After a park is accepted (a hold set): the hold, then the move off; done when it has moved. */
+function parkMoveOff(step: MissionStep & { kind: 'park' }, state: StepState, dt: number): null {
+  if (judgeMoveOff({ holdS: step.holdS ?? 0, thenM: step.thenM ?? 0, rollM: step.rollM ?? 0,
+    maxKmh: step.maxKmh, label: step.label }, state, dt)) nextStep(state);
+  return null;
 }
 
 /**
@@ -185,12 +223,14 @@ function isBotched(step: MissionStep & { kind: 'park' }, state: StepState): bool
  */
 function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: number):
   MissionWhy | null {
+  if (state.hillPhase !== 0) return parkMoveOff(step, state, dt);
   const car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
   state.share = shareInBox(car, grown(step.box, step.tolM), ALONG, ACROSS);
   state.angleDeg = angleOff(car.heading, step.box.heading, !!step.fold);
   const along = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
   if (state.share > 0 && along < -REVERSING_MPS) state.backed = true;
   state.still = kmh < step.maxKmh ? state.still + dt : 0;
+  state.help = parkHelp(step, state, kmh);
   const across = state.share >= IN_BAY_SHARE ? neighbourShare(step) : 0;
   if (across > (step.crossShare ?? CROSS_FAIL_SHARE)) return 'lines';
   if (state.still >= step.stillS && state.share >= step.minShare
@@ -198,7 +238,8 @@ function judgePark(step: MissionStep & { kind: 'park' }, state: StepState, dt: n
     adviseSettled(step, state);
     state.done.push(Math.round(state.share * 100) + '% \u00b7 ' + Math.round(state.angleDeg)
       + '\u00b0');
-    nextStep(state);
+    if (step.holdS !== undefined) beginHold(state, car.heading);
+    else nextStep(state);
     return null;
   }
   return isBotched(step, state) ? 'botched' : null;
@@ -212,12 +253,64 @@ function nextStep(state: StepState): void {
   state.angleDeg = 0;
   state.backed = false;
   state.hillPhase = 0;
+  state.holdT = 0;
+  state.help = null;
   state.rolledM = 0;
 }
 
 /**
- * A hill start's step: stand still in the box on the slope, then pull away; rolling back more
- * than the step's rollM on the way is a minor fault.
+ * The car has stopped where the examiner asked (a hill start's box, a bay): it holds there until
+ * asked to move off (?tcexaminer).
+ * @param state the state (changed)
+ * @param head the way the car faces, rad
+ */
+function beginHold(state: StepState, head: number): void {
+  const car = game.car;
+  state.hillPhase = 2;
+  state.hillX = car.x;
+  state.hillY = car.y;
+  state.hillHead = head;
+  state.holdT = 0;
+  state.still = 0;
+}
+
+// m: a car that has crept this far from where it stopped has moved off (early: no fault)
+const EARLY_MOVE_M = 0.5;
+
+/**
+ * After a stop: the HOLD ("stay there a moment": the car is still for holdS s), then MOVING OFF
+ * ("move off when you're ready"): once the car is thenM m on from where it stood the move is
+ * done; rolling back more than rollM m on the way is a minor fault. Moving off before he asks is
+ * no fault.
+ * @param step the hold, the distance to move on, the roll limit, the speed that counts as still
+ * and the step's label
+ * @param state the state (changed)
+ * @param dt the step, s
+ * @returns true when the car has moved off
+ */
+function judgeMoveOff(step: { holdS: number; thenM: number; rollM: number; maxKmh: number;
+  label: string }, state: StepState, dt: number): boolean {
+  const car = game.car, kmh = Math.hypot(car.vx, car.vy) * KMH;
+  if (state.hillPhase === 2) {
+    if (kmh < step.maxKmh) state.holdT += dt;
+    const gone = Math.hypot(car.x - state.hillX, car.y - state.hillY);
+    if (state.holdT >= step.holdS || gone > EARLY_MOVE_M) state.hillPhase = 1;
+    return false;
+  }
+  const along = (car.x - state.hillX) * Math.cos(state.hillHead)
+    + (car.y - state.hillY) * Math.sin(state.hillHead);
+  state.rolledM = Math.max(state.rolledM, -along);
+  if (along < step.thenM) return false;
+  if (state.rolledM > step.rollM) {
+    state.advice.set(step.label + 'R', step.label + ': ROLLED BACK ' + state.rolledM.toFixed(1)
+      + ' M');
+  }
+  return true;
+}
+
+/**
+ * A hill start's step: stand still in the box on the slope, (?tcexaminer: hold there a moment,)
+ * then pull away; rolling back more than the step's rollM on the way is a minor fault.
  * @param step the hill step
  * @param state the state
  * @param dt the step, s
@@ -228,20 +321,14 @@ function judgeHill(step: MissionStep & { kind: 'hill' }, state: StepState, dt: n
     state.share = shareInBox(car, pitBoxOf(step.box), ALONG, ACROSS);
     state.still = kmh < step.maxKmh && state.share >= step.minShare ? state.still + dt : 0;
     if (state.still >= step.stillS) {
-      state.hillPhase = 1;
-      state.hillX = car.x;
-      state.hillY = car.y;
+      beginHold(state, step.box.heading);
+      if (step.holdS === undefined) state.hillPhase = 1;
     }
     return;
   }
-  const along = (car.x - state.hillX) * Math.cos(step.box.heading)
-    + (car.y - state.hillY) * Math.sin(step.box.heading);
-  state.rolledM = Math.max(state.rolledM, -along);
-  if (along < step.thenM) return;
-  if (state.rolledM > step.rollM) {
-    state.advice.set(step.label + 'R', step.label + ': ROLLED BACK ' + state.rolledM.toFixed(1)
-      + ' M');
-  }
+  const moved = judgeMoveOff({ holdS: step.holdS ?? 0, thenM: step.thenM, rollM: step.rollM,
+    maxKmh: step.maxKmh, label: step.label }, state, dt);
+  if (!moved) return;
   state.done.push('DONE');
   nextStep(state);
 }

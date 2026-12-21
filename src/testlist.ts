@@ -117,4 +117,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'road ahead or a control, a keep-left minor you did not earn, or anything different with '
       + 'the switch off.',
   },
+  {
+    id: 'tclayout4',
+    added: '2026-12-20',
+    name: 'Test Centre round 4: ring roundabouts head-on, west crossroads, hammerheads, UK paint',
+    where: 'Test link + &tcmissions2=1&tcexaminer=1&tclayout4=1: TEST GROUNDS, TEST CENTRE',
+    try: 'DRIVE THE RING: each of its four roundabouts (west, north, east, south) is now a normal '
+      + 'roundabout on a straight road: the road comes straight at it with a give-way line and '
+      + 'turns left onto it, no weaving off to the side. WEST: the little roundabout is gone; the '
+      + 'feeder, Oak Close, Elm Road and the west road meet in a plain crossroads. The four little '
+      + 'round turning loops in open tarmac are gone; the stub off the cross road, the west road '
+      + 'end and Oak Close\'s cul-de-sac end in a hammerhead (a T to reverse into). MARKINGS: look '
+      + 'at every junction by day and at night: no Y-shaped arrow, no grey squares; give-way is '
+      + 'two dashed lines and a triangle, a STOP line and the word only at a STOP sign. '
+      + 'MISSIONS (with the examiner): after the hill start stop and the parallel park he says '
+      + 'STAY THERE A MOMENT (2.5 s), then MOVE OFF WHEN YOU ARE READY.',
+    wrong: 'A roundabout you cannot join or leave smoothly, a road edge that steps or bulges at a '
+      + 'junction, a learner car stuck or going the wrong way at the west crossroads or a '
+      + 'hammerhead, a marking that is not what the UK uses, a mission route that no longer '
+      + 'works, or anything different with the switch off.',
+  },
 ];

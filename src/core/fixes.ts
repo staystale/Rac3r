@@ -160,4 +160,11 @@ export const FIX = {
   // over 1 s is a minor, the wrong side for 3 s or the wrong way round a roundabout a fail)
   // (missions/examiner.ts, missions/keepleft.ts); off, everything as before
   tcexaminer: atLoad('tcexaminer'),
+  // ?tclayout4=1 (with ?tcmap=1; owner 12-20, Test Centre round 4): the ring meets its four
+  // roundabouts head-on (no weaving round them), the west mini roundabout is a plain give-way
+  // crossroads, the turning heads in open tarmac are gone and the stub, the west road end and Oak
+  // Close's cul-de-sac are hammerheads, and every marking follows the UK's diagrams (no split
+  // arrows, no stray blocks; STOP line and word only with a STOP sign) (world/levels/tcroads.ts,
+  // tcmarks.ts); off, the level as it was
+  tclayout4: atLoad('tclayout4'),
 };
