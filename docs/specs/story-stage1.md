@@ -25,9 +25,10 @@ StorySave {
 }
 ```
 
-Name and race number are NOT in the save: they stay `profile.name` / `profile.raceNum`
-(`carsim.profile.v1`), the Settings ones, so there is one place for them. (Decision to confirm:
-a save code pasted on a new device therefore carries no name; the player sets it in Settings.)
+Name and race number are NOT in the save: they stay `profile.name` / `profile.raceNum` (the
+Settings ones). The SAVE CODE carries a copy of both (foreman 12-21): on paste they are written into
+the profile, the name run through `checkName` again (a hand-edited code cannot bring a blocked name
+in; a refused name is simply not applied), the number kept only as a whole 1-99.
 
 Start money by difficulty (owner 11-22): mobile 3000, game 2200, realish 1600, rich 1200, real 900.
 
@@ -39,8 +40,8 @@ store is left untouched until the player starts again.
 ### Save code
 
 `R3S1-<payload>-<check>`
-- payload: base64url (A-Z a-z 0-9 - _) of the UTF-8 of the compact JSON of the save, with the
-  version inside (`v`).
+- payload: base64url (A-Z a-z 0-9 - _) of the UTF-8 of the compact JSON of the save plus `name` and `num` (the identity
+  copy), with the version inside (`v`).
 - check: 8 hex digits, FNV-1a 32 of the payload text. Catches a cut or mistyped paste.
 - Safe to paste: whitespace and line breaks stripped first; length cap 2000 chars checked BEFORE
   any decoding; only `[A-Za-z0-9_-]` allowed, a fixed prefix; decode in try/catch; the result is
