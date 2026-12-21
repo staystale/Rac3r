@@ -918,8 +918,7 @@ turbo or pops for them. Tools: `tools/aiengcheck.mjs` (the law, Doppler, the cos
 
 ### Sounds that belong to a place or a car (owner 12-12)
 
-(A) a crash voice (`audiocrash.ts`: the crash, its layers, its
-bits grains) and a placed sfx (a train at its bridge, an animal where it stands or was hit) keep
+(A) a crash voice (`audiocrash.ts`: the crash and its layers) and a placed sfx (a train at its bridge, an animal where it stands or was hit) keep
 playing after the player's RESET and ride a second gain that follows the distance from the
 player's car (`crashNearness` / the sfx's reach law), `setTargetAtTime` 0.05 s. Another car's
 voices follow every frame; the player's own keep their level until a `doReset` since the crash
@@ -927,7 +926,7 @@ voices follow every frame; the player's own keep their level until a `doReset` s
 and `game/moresounds.ts stepMoreSounds` (`followSfx`); `CrashEvent` carries `x`, `y`, `cars`.
 (B) RESTART (`session.ts restartNow`, which a race launched from the menu goes through too)
 calls `crashsounds.ts flushRaceSounds`: `stopSfx` of every sfx but the `menu-` clicks, then
-`audio.flushRace` (crash, bits, scrape, leak and liquid voices, the other cars' engines and squeals,
+`audio.flushRace` (crash, scrape, leak and liquid voices, the other cars' engines and squeals,
 the sirens), all through `audiofade.ts fadeAndStop` over 0.04 s. Your engine and the beds stay.
 (C) a crash voice whose `cars` are all absent from this frame's live set (the player, its trailer,
 `game.ai`, traffic slots not parked) fades over 0.03 s; the cars of a crash are the struck or

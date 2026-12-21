@@ -8,10 +8,9 @@
 import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import { buildSirens, updateSirenVoices } from './audiosiren.ts';
-import { loadCrashBank, loadLayerKeys, playCrashes, scatterBits, updateScrapes }
+import { loadCrashBank, loadLayerKeys, playCrashes, updateScrapes }
   from './audiocrash.ts';
 import type { MaterialId } from './crashmaterials.ts';
-import { CRASH_BITS } from './crashtable.ts';
 import type { CrashEvent, PartCause, ScrapeEvent } from './audiocrash.ts';
 import type { SampleBank, SampleVoice, SoundManifest } from './audiosamples.ts';
 import { SOUND_BASE } from './audionew.ts';
@@ -281,33 +280,6 @@ async function renderPartsDemo(): Promise<number[]> {
   return renderScripted(PARTS_SCRIPT, PARTS_SLIDES, 13);
 }
 
-// the bits demo: a heavy crash with each candidate's bits falling after it (a, b, c), then each
-// candidate's bits on their own [s, candidate, with a crash?]
-const BITS_SCRIPT: [number, string, boolean][] = [[1, 'a', true], [5, 'b', true], [9, 'c', true],
-  [13.5, 'a', false], [16.5, 'b', false], [19.5, 'c', false]];
-
-/**
- * Renders the bits-falling candidates (audiocrash.ts scatterBits) as the game plays them.
- * @returns the mono samples at 22050 Hz, 23 s
- */
-async function renderBitsDemo(): Promise<number[]> {
-  const manifest = await fetchManifest(SOUND_BASE), rate = manifest.sampleRate, seconds = 23;
-  const ctx = new OfflineAudioContext(1, Math.round(seconds * rate), rate);
-  await loadCrashBank(ctx);
-  for (const [when, key, withCrash] of BITS_SCRIPT) {
-    ctx.suspend(when).then(() => {
-      CRASH_BITS.key = key;
-      if (withCrash) {
-        playCrashes(ctx, ctx.destination, ctx.destination, [{ size: 14, kind: 'wall',
-          isWheelHit: false, isOwn: true, distanceM: 0 }]);
-      } else scatterBits(ctx, ctx.destination, 1, key);
-      return ctx.resume();
-    }).catch(() => {});
-  }
-  const done = await ctx.startRendering();
-  return Array.from(done.getChannelData(0));
-}
-
 /**
  * Renders the tyre thuds (audiocrash.ts) as the game plays them (see TYRE_SCRIPT).
  * @returns the mono samples at 22050 Hz, 13 s
@@ -547,7 +519,6 @@ export function mountSoundTest(): void {
   (window as unknown as { __layersDemo: typeof renderLayersDemo }).__layersDemo = renderLayersDemo;
   (window as unknown as { __tyreDemo: typeof renderTyreDemo }).__tyreDemo = renderTyreDemo;
   (window as unknown as { __partsDemo: typeof renderPartsDemo }).__partsDemo = renderPartsDemo;
-  (window as unknown as { __bitsDemo: typeof renderBitsDemo }).__bitsDemo = renderBitsDemo;
   (window as unknown as { __rimDemo: typeof renderRimDemo }).__rimDemo = renderRimDemo;
   (window as unknown as { __rimList: typeof rimDemoList }).__rimList = rimDemoList;
   installLevels();

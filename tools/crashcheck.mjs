@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { BIG_HIT_CHANCE } from '../src/physics/punctures.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_SCRAPE, SCRAPE_HARD_KINDS, SCRAPE_SOFT_KINDS, PART_KINDS,
-  PART_TIERS, NON_PART_KINDS, CRASH_BITS } from '../src/crashtable.ts';
+  PART_TIERS, NON_PART_KINDS } from '../src/crashtable.ts';
 import { DEBRIS, OBJ_REST } from '../src/cones/coneConsts.ts';
 import { CRASH_MATERIAL, CRASH_LOOSE_KINDS, CRASH_SMASH_AT, MATERIAL_LAYER, LAYER_TRIM }
   from '../src/crashmaterials.ts';
@@ -50,7 +50,6 @@ for (const [name, tier] of Object.entries(PART_TIERS)) {
   if (!manifest.crash?.[tier.key]) fail('part tier ' + name + ' has no baked file ' + tier.key);
   if (Math.max(...tier.gain) > mediumLow) fail('part tier ' + name + ' is louder than the medium tier');
 }
-if (!manifest.bits?.[CRASH_BITS.key]?.grains?.length) fail('no baked bits grains for key ' + CRASH_BITS.key);
 // THE OBJECT'S LAYER (?crashlayers, crashmaterials.ts): every kind has a material or 'none', every material a layer,
 // every layer key a baked file, and every kind of a hard / soft scrape class
 for (const kind of universe) {

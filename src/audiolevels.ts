@@ -9,10 +9,9 @@ import { createSampleVoice, fetchManifest, grabSound, loadBank, toneOfCar }
   from './audiosamples.ts';
 import type { ShotKind } from './audiosamples.ts';
 import { buildSirens, updateSirenVoices } from './audiosiren.ts';
-import { crashNearness, loadCrashBank, playCrashes, scatterBits } from './audiocrash.ts';
+import { crashNearness, loadCrashBank, playCrashes } from './audiocrash.ts';
 import { buildDuck, buildGroups, duckBeds } from './audiogroups.ts';
 import type { CrashEvent } from './audiocrash.ts';
-import { CRASH_BITS } from './crashtable.ts';
 import { updateRoadSounds, updateRainSound, surfaceVoiceCount } from './audioroad.ts';
 import type { RoadCar } from './audioroad.ts';
 import { setCrowdScene, updateCrowdWind } from './audiocrowdwind.ts';
@@ -242,15 +241,6 @@ const LAYER_MATERIAL: Record<string, string> = { 'glass-2': 'glass', 'roll-1': '
   leaves: 'fence', plywood: 'fence' };
 const PART = (kind: string, why: 'off' | 'hit' | 'over', closing = 0) => ({ kind, why, closing });
 
-/** The bits falling (scatterBits), alone. */
-function bitsCase(): LevelCase {
-  return { name: 'bits falling (default pick)', group: 'bits', isLoop: false, run: () =>
-    render(5, async (ctx) => {
-      await loadCrashBank(ctx);
-      scatterBits(ctx, ctx.destination, 1, CRASH_BITS.key);
-    }) };
-}
-
 /** A tyre or liquid one-shot. */
 function liquidCase(kind: 'blowout' | 'puncture' | 'slowpunct' | 'oilspill' | 'burst'):
 LevelCase {
@@ -378,7 +368,7 @@ export function levelCases(): LevelCase[] {
     windCrowdCase('wind (full, 250 km/h)', 70, 0, Infinity),
     windCrowdCase('crowd stadium start', 0, 1, Infinity),
     windCrowdCase('crowd pass-by (5 m)', 0, 0, 5), sirenCase());
-  cases.push(...crashCases(), leakCase(true), leakCase(false), bitsCase());
+  cases.push(...crashCases(), leakCase(true), leakCase(false));
   for (const kind of ['blowout', 'puncture', 'slowpunct', 'oilspill', 'burst'] as const) {
     cases.push(liquidCase(kind));
   }

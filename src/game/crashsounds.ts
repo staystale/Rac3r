@@ -158,8 +158,6 @@ export function stepCrashSounds(): void {
   // (the object's own sounds: glass, the roll's crunch, a loose object's hit, a fence
   // broken, a hut smashed)
   const layerNotes = takeLayerNotes();
-  // (a crash that threw parts has no bits falling: the parts' sounds carry it)
-  const threwParts = partNotes.some((note) => note.why === 'off');
   const nowMs = performance.now(), frameS = Math.min(0.1, (nowMs - lastMs) / 1000);
   lastMs = nowMs;
   EVENTS.length = 0;
@@ -183,7 +181,7 @@ export function stepCrashSounds(): void {
         continue;
       }
       EVENTS.push({ size: heft(note.car, note.size), kind: note.kind, isWheelHit: note.isWheelHit,
-        isKnock: !!note.isKnock, noBits: threwParts, trimDb: note.trimDb,
+        isKnock: !!note.isKnock, trimDb: note.trimDb,
         isOwn: isMine(note.striker ?? note.car),
         distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y),
         x: note.car.x, y: note.car.y,
