@@ -3,6 +3,8 @@
 import { OBST_CLEAR } from "./line.ts";
 import { OBJECT_MORE } from "./dodge.ts";
 import { ownHit } from "./gateBlind.ts";
+import { rockSpeed } from "./ownRead.ts";
+import { carSurfMu } from "../physics/axlegrip.ts";
 import type { ObstacleHit } from "./gateBlind.ts";
 import type { AiCar, DriveCtx } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -88,7 +90,8 @@ function nearestInWay(drv: Drv, car: AiCar, read: { list: NonNullable<DriveCtx['
       const pos = closestAhead(path, read.nearIdx, fwd, obstacle);
       const across = (obstacle.x - pts[pos].x) * -Math.sin(pts[pos].h)
         + (obstacle.y - pts[pos].y) * Math.cos(pts[pos].h);
-      best = ownHit(best, { f: fwd, oc: across, lat, r: obstacle.r, pos },
+      best = ownHit(best, { f: fwd, oc: across, lat, r: obstacle.r, pos,
+        ground: (obstacle as { ground?: boolean }).ground },
         car.spec.wid / 2 + OBST_CLEAR);
       continue;
     }
@@ -125,6 +128,12 @@ export function obstacleStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, 
   const own = state.ownShape, shift = own && best.pos !== undefined
     ? own.nudgeAt(best.pos) - own.here : 0;
   const target = aroundTarget(best, { myLat: myLat + shift, latLim, onLine });
+  // (and it holds to the speed it can swerve or stop from, after its reaction: ai/ownRead.ts)
+  if (own && !best.ground) {
+    const aside = target === null ? null : Math.abs(target - (myLat + shift));
+    const rock = rockSpeed(best, aside, { car, traits: drv.traits, grip: carSurfMu(car) });
+    own.readCap = Math.min(own.readCap ?? Infinity, rock);
+  }
   if (target === null) return null;
   state.obst = (state.obst || 0) + dt;
   return target - latT - shift;

@@ -8,6 +8,7 @@
 //   LEVEL=dakar-1 AI=15 DIFF=0 SEEDS=1,2 QUERY="&gateblind=1" node tools/scratch/fj-gates.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, installDriver } from '../lib/determinism.mjs';
+import { installTap, tapSummary } from './fj-tap.mjs';
 
 const LEVEL = process.env.LEVEL || 'dakar-1', AI = +(process.env.AI || 15), DIFF = +(process.env.DIFF || 0);
 const SEEDS = (process.env.SEEDS || '1').split(',').map(Number), FRAMES = +(process.env.FRAMES || 40000);
@@ -42,16 +43,18 @@ try {
       window.__fj = { last, line, finish, half: game.level.subtrack.width / 2, total: line.total, cars: new Map(), touches: 0, near: new Set(), frames: 0,
         gates: game.level.dakar.gates, trail, trails: [] };
     }, TRAIL);
+    await page.evaluate(installTap);
     let frames = 0, done = false;
     const startedAt = Date.now();
     while (frames < FRAMES && !done) {
       done = await page.evaluate((chunk) => {
         window.__rt.step(chunk);
+        window.__tapStep(chunk);
         const state = window.__fj, game = window.__game, line = state.line, pts = line.pts, count = line.n, gates = state.gates;
         state.frames += chunk; const time = state.frames / 60;
         const seen = [];
         const speed0 = (car) => Math.hypot(car.vx, car.vy);
-        const stuckNote = (car, speed) => { let best = null, bestD = 1e9; for (const solid of game.level.solids || []) { const d = Math.hypot(solid.x - car.x, solid.y - car.y) - (solid.r || 0); if (d < bestD) { bestD = d; best = solid; } } return { x: Math.round(car.x), y: Math.round(car.y), surf: (window.__ground(car.x, car.y).surface || {}).id, solid: best && best.kind, solidD: Math.round(bestD), v: Math.round(speed) }; };
+        const stuckNote = (car, speed) => { let best = null, bestD = 1e9; for (const solid of game.level.solids || []) { const d = Math.hypot(solid.x - car.x, solid.y - car.y) - (solid.r || 0); if (d < bestD) { bestD = d; best = solid; } } return { ...window.__tapInfo(car), x: Math.round(car.x), y: Math.round(car.y), surf: (window.__ground(car.x, car.y).surface || {}).id, solid: best && best.kind, solidD: Math.round(bestD), v: Math.round(speed) }; };
         for (const entry of game.ai) {
           const car = entry.car;
           if (window.__watch && Math.hypot(car.x - window.__watch[0], car.y - window.__watch[1]) < 45 && (state.watchRows ||= []).length < 120) { const st = entry.drv.state; state.watchRows.push([Math.round(state.frames / 6) / 10, Math.round(car.x), Math.round(car.y), +Math.hypot(car.vx, car.vy).toFixed(1), Math.round(car.heading * 57.3), +(car.delta || 0).toFixed(2), (entry.obs || []).length, (entry.obs || []).some((ob) => Math.hypot(ob.x - window.__watch[0], ob.y - window.__watch[1]) < 3), +(st.dodge || 0).toFixed(2), st.ownShape ? +st.ownShape.here.toFixed(1) : null, st.follow ? 1 : 0]); }
@@ -68,7 +71,7 @@ try {
           if (step < -state.total / 2) step += state.total; else if (step > state.total / 2) step -= state.total;
           const racing = rec.cum < state.finish - 60 && rec.cum > 150;
           if (state.frames % 30 === 0) { rec.ring ||= []; rec.ring.push([Math.round(time), Math.round(car.x), Math.round(car.y), +Math.hypot(car.vx, car.vy).toFixed(1), Math.round(car.heading * 57.3), +(car.delta || 0).toFixed(2), (window.__ground(car.x, car.y).surface || {}).id, +window.__height(car.x, car.y).toFixed(1)]); if (rec.ring.length > 40) rec.ring.shift(); }
-          if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) { rec.backs++; if ((state.backAt || []).length < 3) { (state.rings ||= []).push(rec.ring.slice(-30)); const px0 = rec.px, py0 = rec.py, near = (item) => Math.hypot(item.x - px0, item.y - py0) < 30; (state.around ||= []).push({ at: [Math.round(px0), Math.round(py0)], props: (game.level.props || []).filter(near).map((item) => [item.kind, Math.round(item.x), Math.round(item.y), item.s]), solids: (game.level.solids || []).filter(near).map((item) => [item.kind, Math.round(item.x), Math.round(item.y), item.w, item.h]), bumps: (game.level.bumps || []).filter(near).map((item) => [item.kind, Math.round(item.x), Math.round(item.y), item.r, item.h, item.d]), barriers: (game.level.barriers || []).filter((barrier) => (barrier.pts || []).some((pt) => Math.hypot(pt[0] - px0, pt[1] - py0) < 60)).map((barrier) => barrier.kind) }); } (state.backAt ||= []).push({ ...stuckNote(car, speed0(car)), cum: Math.round(rec.cum), next: rec.next, from: [Math.round(rec.px), Math.round(rec.py)] }); }
+          if (racing && rec.px != null && Math.hypot(car.x - rec.px, car.y - rec.py) > 12) { rec.backs++; window.__tapBack(car); if ((state.backAt || []).length < 3) { (state.rings ||= []).push(rec.ring.slice(-30)); const px0 = rec.px, py0 = rec.py, near = (item) => Math.hypot(item.x - px0, item.y - py0) < 30; (state.around ||= []).push({ at: [Math.round(px0), Math.round(py0)], props: (game.level.props || []).filter(near).map((item) => [item.kind, Math.round(item.x), Math.round(item.y), item.s]), solids: (game.level.solids || []).filter(near).map((item) => [item.kind, Math.round(item.x), Math.round(item.y), item.w, item.h]), bumps: (game.level.bumps || []).filter(near).map((item) => [item.kind, Math.round(item.x), Math.round(item.y), item.r, item.h, item.d]), barriers: (game.level.barriers || []).filter((barrier) => (barrier.pts || []).some((pt) => Math.hypot(pt[0] - px0, pt[1] - py0) < 60)).map((barrier) => barrier.kind) }); } (state.backAt ||= []).push({ ...stuckNote(car, speed0(car)), cum: Math.round(rec.cum), next: rec.next, from: [Math.round(rec.px), Math.round(rec.py)] }); }
           const px = rec.px ?? car.x, py = rec.py ?? car.y;
           rec.px = car.x; rec.py = car.y;
           if (rec.idx < 0) rec.cum = p.dist; else rec.cum += step; rec.lastDist = p.dist; rec.idx = best;
@@ -111,6 +114,7 @@ try {
       frames += CHUNK;
       if (process.env.PROGRESS && frames % 1200 === 0) console.log('PROGRESS', frames, Date.now() - startedAt, await page.evaluate(() => [...window.__fj.cars.values()].map((rec) => Math.round(rec.cum)).join(',')));
     }
+    const tapOut = await page.evaluate(tapSummary);
     const result = await page.evaluate(() => {
       const game0 = window.__game, state = window.__fj, recs = [...state.cars.values()], gates = state.gates, need = Math.min(state.finish - 20, 5000);
       const q = (arr, f) => { const s = [...arr].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(f * s.length))].toFixed(2) : null; };
@@ -144,6 +148,7 @@ try {
       return out;
     });
     const trails = result.trails, gateXY = result.gateXY, ground = result.ground, solids = result.solids, marks = result.marks, bumps = result.bumps; delete result.marks; delete result.bumps; delete result.trails; delete result.gateXY; delete result.ground; delete result.solids;
+    result.tap = tapOut;
     Object.assign(result, { level: LEVEL, diff: DIFF, query: QUERY, seed, errors: errors.slice(0, 3) });
     if (errors.length) code = 1;
     console.log('FJRESULT ' + JSON.stringify(result));

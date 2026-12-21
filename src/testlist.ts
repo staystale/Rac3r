@@ -66,15 +66,19 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'gateblind',
     added: '2026-12-20',
-    name: 'Gate by gate: the AI knows only the next gate, so they no longer all drive one line',
+    name: 'Gate by gate: the AI knows only the next gate and drives a smooth line of its own to it',
     where: 'Test link + &gateblind=1 (add &tracks=1&linevary=1 for the earlier cars\' marks): '
       + 'any Dakar stage, a full field, you started near the back',
-    try: 'Watch the cars ahead and their tracks between two gates: each car drives straight at a '
-      + 'point of its own in the next gate (some by the door, some out toward the end flags) and '
-      + 'turns toward the following one only after it passes the gate, so the field spreads '
-      + 'across the open ground and bends at the gates. The marks on the ground match. You, the '
-      + 'compass, the gates and the map are as without the switch. MEASURED: the field is far '
-      + 'slower (the salt lake +160 %, the others hardly finish) with many put-backs.',
+    try: 'Watch the cars ahead and their tracks between two gates: each car eases off the line it '
+      + 'was on toward a point of its own in the next gate (some by the door, some out toward '
+      + 'the end flags) on a smooth curve with a slow wander of its own, never a straight spoke '
+      + 'or a kink at a gate, and eases toward the following point only after it passes the '
+      + 'gate. They slow for a rock or an arch in their way and steer round it when there is '
+      + 'time; a late one is hit (a bump, a put-back a few seconds on). The marks on the ground '
+      + 'match. You, the compass, the gates and the map are as without the switch. MEASURED (two '
+      + 'seeds, three stages): far fewer hits and put-backs than the straight-chord version and '
+      + 'more of the field finishes (3-11 of 15), but the stage is still 2-3 times slower than '
+      + 'without the switch.',
     wrong: 'A car circling or stopped at a gate, a car missing a gate, cars all still on one '
       + 'line, a field that crashes much more or is far slower, marks that do not match where '
       + 'the cars drive, anything different for you.',

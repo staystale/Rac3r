@@ -14,7 +14,7 @@ const LOOK_STEPS_M = [0, 16, 32, 48];
 const DEFAULT_R_M = 1;
 
 /** An obstacle as the driver reads it. */
-interface Obstacle { x: number; y: number; r: number; fixed?: boolean }
+interface Obstacle { x: number; y: number; r: number; fixed?: boolean; ground?: boolean }
 
 /**
  * Adds the solids on the line ahead of a car to a list of obstacles.
@@ -69,6 +69,6 @@ export function addFeaturesNear(car: { x: number; y: number }, list: Obstacle[])
     const isNear = Math.abs(bump.x - car.x) <= FEATURE_REACH_M
       && Math.abs(bump.y - car.y) <= FEATURE_REACH_M;
     const radius = isNear ? featureRadius(bump) : 0;
-    if (radius > 0) list.push({ x: bump.x, y: bump.y, r: radius, fixed: true });
+    if (radius > 0) list.push({ x: bump.x, y: bump.y, r: radius, fixed: true, ground: true });
   }
 }

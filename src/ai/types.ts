@@ -136,6 +136,7 @@ export interface LooseObstacle {
   y: number;
   r: number;
   fixed?: boolean;   // a standing post (a lamp): seen off the road too
+  ground?: boolean;   // a hill or a pit (game/aisolids.ts): gone round, not stopped for
 }
 
 // What decideJoker is told: the driver's ctx plus its own car.
