@@ -73,6 +73,13 @@ export function throttleFor(drv: Drv, speed: number, targetSpeed: number, slide:
 // step (~0.1 s at 120 steps a second: the plan falls in steps, one a path point), and the brake's
 // dead band outside a zone (m/s over the plan)
 const ZONE_DECEL = 2, ZONE_SMOOTH = 0.08, BRAKE_BAND = 0.3;
+// m/s2: the most a step's fall counts as. The plan falls a path point at a time (1.5 m, 5-6
+// steps apart at 30 m/s), so a step's fall is a spike of (the plan's fall x the steps between);
+// clipped at ZONE_CLIP the smoothed fall read a third of the plan's real one at speed (MEASURED,
+// tools/scratch/ft-kinkdiag.mjs, the Formula Won at 30 m/s: a plan falling 8 m/s2 read 2.5), and
+// the pedal that holds the plan was 0.14 not 0.44, so the trim took the pedal to full instead.
+// ?wideline lets the spike through (its mean is then the plan's fall)
+const ZONE_CLIP = 30, ZONE_CLIP_WIDE = 200;
 // the trim on the speed over the plan in a zone, pedal per m/s (1.5 swung the pedal
 // 0 .. 0.8 on the plan's steps, one a path point; 0.7 held it 0.3 .. 0.5 - Thruston's 1600 m)
 const ZONE_TRIM = 0.7;
@@ -90,7 +97,8 @@ const WEASE_GAIN = 0.35, WEASE_CAP = 0.25;
 function zoneStep(drv: Drv, car: AiCar, dt: number) {
   const { state } = drv;
   const fall = Math.max(0, ((state.vTPrev ?? state.vT) - state.vT) / dt);
-  state.zoneDecel = (state.zoneDecel ?? 0) + (Math.min(fall, 30) - (state.zoneDecel ?? 0))
+  const clip = FIX.wideline && !debugValue("WNOCLIP") ? ZONE_CLIP_WIDE : ZONE_CLIP;
+  state.zoneDecel = (state.zoneDecel ?? 0) + (Math.min(fall, clip) - (state.zoneDecel ?? 0))
     * ZONE_SMOOTH;
   const spec = car.spec as { brakeMaxDecel?: number };
   const torque = (car as { mods?: { brakeTorque?: number } }).mods?.brakeTorque ?? 1;
