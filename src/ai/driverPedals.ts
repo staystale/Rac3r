@@ -11,6 +11,7 @@ import { footThrottle } from "./driverFoot.ts";
 import { feltSpeedFactor } from "./driverFelt.ts";
 import { exitThrottle } from "./exitthrottle.ts";
 import { oneFoot } from "./onefoot.ts";
+import { lockRelease } from "./lockFeel.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
 import { liftOnly } from "./liftFirst.ts";
@@ -229,6 +230,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   let { throttle, brake } = pedals(drv, speed, targetSpeed, thrForce, slide, looseUnder,
     followCap <= targetSpeed + 0.01);
   brake = liftedBrake(drv, speed, brake, thrForce, slide, looseUnder);
+  // (?wideline: a locked wheel eases the pedal - ai/lockFeel.ts)
+  if (FIX.wideline && !debugValue("WNOLOCK")) brake = lockRelease(state, car, traits.skill, brake, speed, dt);
   // (one foot - the brake wins, the throttle waits - ai/onefoot.ts)
   ({ throttle, brake } = oneFoot(state, { throttle, brake }, speed, targetSpeed));
   // the foot feathers the wheelspin (by skill; held near the peak on grippy ground)

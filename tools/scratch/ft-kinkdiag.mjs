@@ -8,7 +8,8 @@ const LEVEL = process.env.LEVEL || 'sillystone', car = process.env.CAR || 'track
 const srv = await startServer(), errors = [];
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const page = await openPage(browser, srv.url, LEVEL, errors, '&noaudio=1&autopilot=1' + extraQuery());
-await page.evaluate((s) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(s); window.__rt.step(10); }, seed);
+const dials = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.startsWith('FDX_')).map(([key, value]) => [key.slice(4), +value]));
+await page.evaluate(([s, extra]) => { for (const [name, v] of Object.entries(extra)) window['__' + name] = v; dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(s); window.__rt.step(10); }, [seed, dials]);
 await page.evaluate(([lv, carId, nai]) => window.__game.launch(lv, carId, { ai: nai, laps: 3 }), [LEVEL, car, +(process.env.NAI || 20)]);
 await page.waitForTimeout(800);
 const out = await page.evaluate(async () => {
@@ -44,6 +45,6 @@ const out = await page.evaluate(async () => {
   }
   return { info, cars: recs.map((r) => ({ id: r.id, off: r.off, offAt: r.offAt, spin: r.spin, rows: r.rows, skill: r.entry.drv.traits?.skill })) };
 });
-console.log('KDIAG ' + JSON.stringify({ car, seed, q: process.env.RAC3R_QUERY || '', ...out }));
+console.log('KDIAG ' + JSON.stringify({ car, seed, dials, q: process.env.RAC3R_QUERY || '', ...out }));
 if (errors.length) console.log('ERR', errors[0]);
 await browser.close(); srv.stop(); process.exit(0);
