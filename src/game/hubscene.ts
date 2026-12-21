@@ -15,6 +15,8 @@ interface Scene { x: number; y: number; zoom: number }
 
 // m: how much of the park the view wants to show across and down at least (the pitch and some
 // neighbours); the zoom the garage eases in to; s the ease takes
+// m: the view sits this far east of the pitch, so the site road's corner and the exit show too
+const LOOK_EAST_M = 5;
 const WANT_M = { w: 56, h: 40 }, GARAGE_ZOOM = 1.15, EASE_S = 0.7;
 // where a hub with no vehicle keeps the (hidden) player car: on the public road, out of view
 const HIDDEN = { x: 190, y: 70 };
@@ -23,7 +25,7 @@ let free: Free | null = null;
 let easing = 0;
 
 /** @returns the pitch's middle, m: the point the view centres on */
-const pitchMiddle = () => ({ x: myPitch().pad.x, y: myPitch().pad.y });
+const pitchMiddle = () => ({ x: myPitch().pad.x + LOOK_EAST_M, y: myPitch().pad.y });
 
 /**
  * The view that puts a world point in the middle of a free rectangle at a zoom.
@@ -57,6 +59,16 @@ export function holdPitch(area: Free): void {
   free = area;
   if (easing) return;
   shared.renderer.setScene(viewAt(pitchMiddle(), fitZoom(area), area));
+}
+
+/**
+ * A first view for the moment the hub is up and its menu is not laid out yet (then holdPitch
+ * measures): the park in the part of the screen the menu will leave.
+ */
+export function holdGuess(): void {
+  const size = { w: shared.renderer.W, h: shared.renderer.H }, wide = size.w > size.h;
+  holdPitch(wide ? { x: size.w * 0.36, y: 54, w: size.w * 0.64, h: size.h - 112 }
+    : { x: 0, y: 54, w: size.w, h: size.h * 0.5 });
 }
 
 /**
@@ -145,7 +157,8 @@ export function standVehicle(shown: boolean,
 // so the game's picture is zoomed out and blurred on the wall clock (CSS, not the sim) before the
 // level changes and settled back after it: held blurred while the hub loads, never a frozen sharp
 // frame. Quick and subtle, no banner. The same, reversed, going back to the menu race.
-const VEIL_MS = 500;
+// (?veilms=N slows it for the photo tool)
+const VEIL_MS = Number(new URLSearchParams(location.search).get('veilms')) || 500;
 const VEIL_OUT = 'scale(0.86)', VEIL_FILTER = 'blur(7px) brightness(0.75)';
 
 /**

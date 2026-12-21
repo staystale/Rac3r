@@ -64,10 +64,10 @@ if (want('shots')) {
 }
 
 if (want('fly')) {
-  const { page, context } = await open(390, 844, base + '&night=0');
+  const { page, context } = await open(390, 844, base + '&night=0&hubcar=hatch-rwd&veilms=2400');
   await page.screenshot({ path: `${OUT}fly-in-0.png` });
   await tapStory(page);
-  const marks = [120, 300, 520, 800, 1200];
+  const marks = [300, 900, 1500, 2200, 3200, 4200];
   let last = 0;
   for (const [index, ms] of marks.entries()) {
     await page.waitForTimeout(ms - last);

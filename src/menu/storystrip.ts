@@ -23,7 +23,8 @@ justify-content: center; background: #2c2128; border: 2px solid #000; font-size:
 color: #ff7a2a; }
 #menu .hmenu { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px; \
 box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; \
-background: rgba(20,22,27,.94); border-top: 2px solid #3a2a2c; z-index: 2; }
+background: rgba(20,22,27,.94); border-top: 2px solid #3a2a2c; z-index: 2; \
+pointer-events: auto; }
 #menu .hmenu .big { grid-column: 1 / -1; }
 #menu .hmenu button { min-height: 54px; margin: 0; }
 #menu .hcap { position: absolute; z-index: 2; pointer-events: none; padding: 5px 8px; \

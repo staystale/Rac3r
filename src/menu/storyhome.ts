@@ -151,7 +151,7 @@ function renderHome(menu: Menu): void {
     comeHome(menu, () => renderHome(menu));
   }));
   rowButton(menu, menuBox, 'EVENTS', eventsNext(), () => showEvents(menu, way), 'cat go big');
-  rowButton(menu, menuBox, 'GARAGE', car ? 'UPGRADES' : 'BUY A CAR FIRST', garage, 'cat', car ? ''
+  rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   rowButton(menu, menuBox, 'BUY & SELL', 'FLOGGER', () => showNext(menu, 'BUY & SELL',
     'FLOGGER AND THE DEALERS', way));

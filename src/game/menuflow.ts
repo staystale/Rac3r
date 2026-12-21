@@ -24,7 +24,7 @@ import { loadScreenOn, readyStages, runLoading } from './loading.ts';
 import { shared, game } from './state.ts';
 import { resultsInfo } from '../ui/reportrun.ts';
 import { wornNumber } from './racenumber.ts';
-import { endHub, standVehicle } from './hubscene.ts';
+import { endHub, standVehicle, holdGuess } from './hubscene.ts';
 import { parkCar } from '../ai/standing.ts';
 import { reset } from '../vehicle.ts';
 import {
@@ -243,6 +243,7 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
       parkCar(game.car, { request: true }, 'hub');
       shared.demo = null;
       shared.hub = true;
+      holdGuess();
       done();
     }, 0);
   };
