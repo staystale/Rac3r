@@ -30,9 +30,11 @@ try {
   await page.waitForTimeout(4000);   // the clips come in on real timers
   await page.evaluate(installDriver);
   let state = '';
+  const started = Date.now();
   for (let frame = 0; frame < FRAMES && state !== 'done'; frame += CHUNK) {
     state = await page.evaluate((chunk) => { window.__rt.step(chunk); return window.__game.stage.state; }, CHUNK);
     await page.waitForTimeout(2);
+    if (frame % 900 === 0) console.error(`  frame ${frame}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
   }
   const log = await page.evaluate(async () => (await import('/src/game/codriver.ts')).CODRIVER_LOG);
   console.log(`stage ${STAGE}, timing ${TIMING}, state ${state}, ${log.length} entries, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
