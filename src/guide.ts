@@ -755,8 +755,9 @@ export function createGuide() {
       viewH: number, wallDt: number, renderer: GuideView) =>
       drawGuide(state, ctx, game, layout, viewW, viewH, wallDt, renderer),
     // the examiner's words in the same box (?tcexaminer): never while a card is open
-    say: (ctx: CanvasRenderingContext2D, text: string | null, pieces: Rect[], viewW: number,
-      viewH: number) => drawExaminer(ctx, state.idx >= 0 ? null : text, pieces, viewW, viewH),
+    say: (ctx: CanvasRenderingContext2D, text: string | null, title: string, pieces: Rect[],
+      viewW: number, viewH: number) =>
+      drawExaminer(ctx, state.idx >= 0 ? null : text, title, pieces, viewW, viewH),
     hit: (point: { x: number; y: number }) => hitGuide(state, point),
     key: (name: string) => keyGuide(state, name),
     close: () => closeGuide(state),

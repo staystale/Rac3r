@@ -96,6 +96,9 @@ export interface ExaminerLine {
   // ?tcexaminer: shown only for the first forS seconds after the step came in hand (a cue that
   // the last step counted: "WELL PARKED")
   forS?: number;
+  // ?tcexaminer: shown only from this many seconds into the run (a line for the end of a lap, not
+  // for the start line the lap begins at)
+  fromS?: number;
 }
 
 /**
@@ -140,6 +143,9 @@ export interface Mission {
   examiner?: ExaminerLine[];
   // the way and the signals the examiner watches (?tcexaminer)
   watch?: ExaminerRoute;
+  // ?tcexaminer: the words are a TEACHER's (lessons 1 to 4: they guide and judge nothing new), not
+  // the EXAMINER's (the test)
+  teacher?: boolean;
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }

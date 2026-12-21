@@ -33,7 +33,7 @@ import {
   stepEndlessHighway, updateAudio, dropBreadcrumb, stepRaceFlow, stepTrafficContacts,
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
-import { examinerLine, stepMission } from '../missions/engine.ts';
+import { examinerLine, examinerTitle, stepMission } from '../missions/engine.ts';
 import { syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
 import { stepDriftRun } from './driftqual.ts';
@@ -400,8 +400,8 @@ export function loop(now: number) {
   shared.guide.draw(view.ctx, game, shared.hud.layout(view.W, view.H), view.W, view.H, wallDt,
     view);
   if (FIX.tcexaminer) {
-    shared.guide.say(view.ctx, examinerLine(), shared.hud.keepout(game as unknown as HudGame,
-      view.W, view.H), view.W, view.H);
+    shared.guide.say(view.ctx, examinerLine(), examinerTitle(),
+      shared.hud.keepout(game as unknown as HudGame, view.W, view.H), view.W, view.H);
   }
   // one car sprite built since read back now, not in the frames of the crash that dents it
   // (render/spritepixels.ts); counted with the texture warm-up in the phone report

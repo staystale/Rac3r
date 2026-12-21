@@ -83,32 +83,40 @@ const bayStep = (label: string, box: MissionBox, backIn: boolean): MissionStep =
 // 1 the reverse bay in car park B (by the service road, the T, the centre roundabout's 3rd exit
 // and the right into B's entrance), 2 the box on B's entrance road. A "WELL PARKED" shows for the
 // first seconds of the next step (a cue that the park counted); the later lines come first
-// because they are the more particular (each is shown near its own place only)
+// because they are the more particular (each is shown near its own place only). Lessons 1 to 4 are
+// the TEACHER's: a line for every step, warmer than the examiner's, judging nothing new
 const PARKING_LINES: ExaminerLine[] = [
-  { say: 'WELL PARKED.', fromStep: 1, toStep: 2, forS: 4 },
-  { say: 'WELL PARKED.', fromStep: 2, toStep: 3, forS: 4 },
+  { say: 'GOOD. WELL PARKED. NOW REVERSE OUT AND LEAVE CAR PARK A.', fromStep: 1, toStep: 2,
+    forS: 4 },
+  { say: 'GOOD. WELL PARKED. NOW DRIVE FORWARD OUT OF THE BAY.', fromStep: 2, toStep: 3, forS: 4 },
+  { say: 'DRIVE PAST THE BAY AND STOP. THEN HOLD R TO REVERSE IN. GO GENTLY AND STAY STILL.',
+    fromStep: 1, toStep: 2, at: [50.8, -139.55], leadM: 14, leadS: 0 },
   { say: 'PARK IN THE MARKED BAY ON YOUR LEFT, BACKING IN. STOP INSIDE THE LINES AND STAY STILL.',
     fromStep: 1, toStep: 2, at: [50.8, -139.55], leadM: 40, leadS: 0 },
-  { say: 'TAKE THE NEXT RIGHT, INTO CAR PARK B.', fromStep: 1, toStep: 2, at: [0, -133.5],
-    leadM: 55, leadS: 0 },
-  { say: 'AT THE ROUNDABOUT, TAKE THE THIRD EXIT.', fromStep: 1, toStep: 2, at: [-23, 0],
-    leadM: 60, leadS: 0 },
-  { say: 'AT THE END OF THE ROAD, TURN LEFT.', fromStep: 1, toStep: 2, at: [-150, -4], leadM: 30,
-    leadS: 0 },
-  { say: 'FOLLOW THE ROAD EAST TO THE ROUNDABOUT.', fromStep: 1, toStep: 2, at: [-100, 0],
-    leadM: 42, leadS: 0 },
-  { say: 'FOLLOW THE ROAD NORTH TO CAR PARK B.', fromStep: 1, toStep: 2, at: [0, -75], leadM: 45,
-    leadS: 0 },
-  { say: 'REVERSE OUT, THEN LEAVE CAR PARK A THE WAY YOU CAME IN. AT THE SERVICE ROAD, TURN LEFT.',
-    fromStep: 1, toStep: 2, at: [-135, -40.55], leadM: 30, leadS: 0 },
+  { say: 'TAKE THE NEXT RIGHT, INTO CAR PARK B. SIGNAL IN GOOD TIME.', fromStep: 1, toStep: 2,
+    at: [0, -133.5], leadM: 55, leadS: 0 },
+  { say: 'AT THE ROUNDABOUT, TAKE THE THIRD EXIT. SIGNAL LEFT BEFORE YOU LEAVE.', fromStep: 1,
+    toStep: 2, at: [-23, 0], leadM: 60, leadS: 0 },
+  { say: 'AT THE END OF THE ROAD, TURN LEFT. SIGNAL IN GOOD TIME.', fromStep: 1, toStep: 2,
+    at: [-150, -4], leadM: 30, leadS: 0 },
+  { say: 'FOLLOW THE ROAD EAST TO THE ROUNDABOUT. KEEP LEFT.', fromStep: 1, toStep: 2,
+    at: [-100, 0], leadM: 42, leadS: 0 },
+  { say: 'FOLLOW THE ROAD NORTH TO CAR PARK B. KEEP LEFT.', fromStep: 1, toStep: 2, at: [0, -75],
+    leadM: 45, leadS: 0 },
+  { say: 'REVERSE OUT, THEN LEAVE CAR PARK A THE WAY YOU CAME IN. AT THE SERVICE ROAD, TURN LEFT. '
+    + 'SIGNAL IN GOOD TIME.', fromStep: 1, toStep: 2, at: [-135, -40.55], leadM: 30, leadS: 0 },
+  { say: 'SLOW DOWN. THE WHOLE CAR GOES INSIDE THE PAINTED BOX. THEN YOU ARE DONE.', fromStep: 2,
+    toStep: 3, at: [24, -133.5], leadM: 14, leadS: 0 },
   { say: 'NOW DRIVE FORWARD OUT OF THE BAY AND STOP IN THE PAINTED BOX ON THE ENTRANCE ROAD.',
     fromStep: 2, toStep: 3, at: [24, -133.5], leadM: 60, leadS: 0 },
+  { say: 'SLOW DOWN. SWING WIDE, THEN TURN IN. KEEP THE WHOLE CAR INSIDE THE LINES.', fromStep: 0,
+    toStep: 1, at: [-112.2, -46.95], leadM: 14, leadS: 0 },
   { say: 'DRIVE INTO CAR PARK A. PARK NOSE FIRST IN THE MARKED BAY ON YOUR LEFT. STOP INSIDE THE '
     + 'LINES AND STAY STILL.', fromStep: 0, toStep: 1, at: [-112.2, -46.95], leadM: 45,
     leadS: 0 },
 ];
-// no way to keep, no signals judged: the examiner only speaks
-const PARKING_WATCH: ExaminerRoute = { legs: [], offM: 1e9, offS: 1e9, lost: '', spots: [] };
+// no way to keep, no signals judged: the teacher only speaks
+const NO_WATCH: ExaminerRoute = { legs: [], offM: 1e9, offS: 1e9, lost: '', spots: [] };
 
 const PARKING: Mission = {
   id: 'tc3', levelId: 'testcentre', title: 'PARKING',
@@ -120,7 +128,7 @@ const PARKING: Mission = {
   rules: { contact: true, cones: true, reset: true },
   hints: [{ rules: 'tc3fwd', toGoalM: 24, step: 0 }, { rules: 'tc3rev', toGoalM: 24, step: 1 },
     { rules: 'tc3out', toGoalM: 60, step: 2 }],
-  ...(FIX.tcexaminer ? { examiner: PARKING_LINES, watch: PARKING_WATCH } : {}),
+  ...(FIX.tcexaminer ? { examiner: PARKING_LINES, watch: NO_WATCH, teacher: true } : {}),
   next: 'tc4', paint: [...markedBoxPaint(FWD_BAY, false), ...markedBoxPaint(REV_BAY, false),
     ...markedBoxPaint(FINISH_BOX, true)],
 };
@@ -223,6 +231,25 @@ const WEAVE_SPAN_M = 6, WEAVE_CATCH_M = 12;
 const slalomCones = (): Cone[] => Array.from({ length: SLALOM_COUNT }, (unused, i): Cone =>
   ({ x: coneX(i), y: LINE_Y, kind: 'cone' }));
 
+// (?tcexaminer) the teacher's lines: 0 to 4 a cone each, 5 the box. The first cone is passed on
+// either side, each next one on the other
+const coneLine = (index: number, say: string): ExaminerLine =>
+  ({ say, fromStep: index, toStep: index + 1 });
+const SLALOM_LINES: ExaminerLine[] = [
+  { say: 'GOOD. STAY STILL FOR A SECOND.', fromStep: SLALOM_COUNT, toStep: SLALOM_COUNT + 1,
+    at: [SLALOM_BOX.x, LINE_Y], leadM: 2.5, leadS: 0 },
+  { say: 'BRAKE GENTLY. STOP BEFORE THE THICK LINE, WITH THE WHOLE CAR IN THE BOX.',
+    fromStep: SLALOM_COUNT, toStep: SLALOM_COUNT + 1, at: [SLALOM_BOX.x, LINE_Y], leadM: 14,
+    leadS: 2.5 },
+  { say: 'WELL DONE. NOW DRIVE ON AND STOP IN THE PAINTED BOX. NO REVERSING.',
+    fromStep: SLALOM_COUNT, toStep: SLALOM_COUNT + 1 },
+  coneLine(0, 'DRIVE EAST TO THE FIRST CONE. PASS IT ON EITHER SIDE. GO SLOWLY AND SMOOTHLY.'),
+  coneLine(1, 'GOOD. CONE 2: PASS IT ON THE OTHER SIDE. DO NOT TOUCH IT.'),
+  coneLine(2, 'GOOD. CONE 3: THE OTHER SIDE AGAIN. LOOK AT THE NEXT CONE.'),
+  coneLine(3, 'KEEP WEAVING. CONE 4: THE OTHER SIDE AGAIN.'),
+  coneLine(4, 'LAST CONE. THE OTHER SIDE AGAIN, THEN ON TO THE BOX.'),
+];
+
 const SLALOM: Mission = {
   id: 'tc6', levelId: 'testcentre', title: 'THE CONE SLALOM',
   blurb: 'Weave the cones, then stop in the box', car: SCHOOL_CAR,
@@ -235,6 +262,7 @@ const SLALOM: Mission = {
       maxKmh: 1, stillS: 1 }] },
   rules: { contact: true, cones: true, reset: true },
   hints: [{ rules: 'tc6box', toGoalM: 30, step: SLALOM_COUNT }],
+  ...(FIX.tcexaminer ? { examiner: SLALOM_LINES, watch: NO_WATCH, teacher: true } : {}),
   next: 'tc3',
   paint: [...slalomCones().map((cone): Paint => ({ kind: 'ring', x: cone.x, y: cone.y,
     r: POST_RING_R_M, lw: POST_RING_LW_M, tone: 0.9 })), ...markedBoxPaint(SLALOM_BOX, true)],
@@ -431,6 +459,32 @@ export const missionProps = (): Prop[] => {
     ([x, y, label, signW]): Prop => ({ kind: 'board', x, y, label, signW, blue: true }))];
 };
 
+// (?tcexaminer) the teacher's lines for mission 1: the pull out, the way east, the box, the stop
+const PULL_AWAY_LINES: ExaminerLine[] = [
+  { say: 'GOOD. STAY STILL FOR A SECOND.', fromStep: 0, toStep: 1, at: [STOP_BOX.x, STOP_BOX.y],
+    leadM: 2.5, leadS: 0 },
+  { say: 'BRAKE GENTLY. STOP BEFORE THE THICK LINE, WITH THE WHOLE CAR IN THE BOX.', fromStep: 0,
+    toStep: 1, at: [STOP_BOX.x, STOP_BOX.y], leadM: 14, leadS: 2.5 },
+  { say: 'STOP IN THE PAINTED BOX AHEAD.', fromStep: 0, toStep: 1, at: [STOP_BOX.x, STOP_BOX.y],
+    leadM: 45, leadS: 0 },
+  { say: 'SIGNAL RIGHT, THEN PULL OUT WHEN IT IS SAFE.', fromStep: 0, toStep: 1, untilS: 7 },
+  { say: FIX.tcmissions2 ? 'GOOD. NOW TURN RIGHT AND HEAD EAST. THE PAINTED BOX IS AHEAD.'
+    : 'GOOD. KEEP STRAIGHT AND DRIVE EAST. THE PAINTED BOX IS AHEAD.', fromStep: 0, toStep: 1 },
+];
+// (?tcexaminer) mission 2: the start, each roundabout of the ring (all four, clockwise from the
+// top), the way between, the line (fromS: not at the start line, which is the same place)
+const RING_ROUNDS: [number, number][] = [[0, -165], [200, 0], [0, 165], [-200, 0]];
+const LAP_LINES: ExaminerLine[] = [
+  { say: 'DRIVE ROUND THE RING ROAD ONCE. KEEP LEFT. GIVE WAY AT ROUNDABOUTS.', fromStep: 0,
+    toStep: 1, untilS: 7 },
+  { say: 'CROSS THE START LINE TO FINISH THE LAP.', fromStep: 0, toStep: 1,
+    at: [RING_START.x, RING_START.y], leadM: 60, leadS: 0, fromS: 60 },
+  ...RING_ROUNDS.map(([x, y]): ExaminerLine => ({ say: 'ROUNDABOUT AHEAD. GIVE WAY TO THE RIGHT. '
+    + 'SIGNAL LEFT BEFORE YOU LEAVE IT.', fromStep: 0, toStep: 1, at: [x, y], leadM: 40,
+  leadS: 0 })),
+  { say: 'GOOD. KEEP LEFT, KEEP TO 30 MPH AND STAY ON THE ROAD.', fromStep: 0, toStep: 1 },
+];
+
 const MISSIONS_1234: Mission[] = [
   {
     id: 'tc1', levelId: 'testcentre', title: 'PULL AWAY AND STOP',
@@ -440,6 +494,7 @@ const MISSIONS_1234: Mission[] = [
     goal: { kind: 'stop', box: STOP_BOX, minShare: STOP_SHARE, stillS: 1, maxKmh: 1 },
     rules: { contact: true, cones: true, reset: true },
     hints: [{ rules: 'tc1brake', toGoalM: 24 }],
+    ...(FIX.tcexaminer ? { examiner: PULL_AWAY_LINES, watch: NO_WATCH, teacher: true } : {}),
     next: 'tc2', paint: markedBoxPaint(STOP_BOX, true),
   },
   {
@@ -450,6 +505,7 @@ const MISSIONS_1234: Mission[] = [
       speed: { adviseKmh: LIMIT_KMH, failKmh: FAIL_KMH, graceS: 1 },
       road: { surfaces: ['tarmac'], graceS: 1 } },
     next: 'tc3', hints: [], paint: [],
+    ...(FIX.tcexaminer ? { examiner: LAP_LINES, watch: NO_WATCH, teacher: true } : {}),
   },
   PARKING,
   CONED_COURSE,
