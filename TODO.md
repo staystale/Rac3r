@@ -11,6 +11,7 @@ RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 - GE worker/racerows (from 4ea9560c): BATCH 18 CHUNK 0 - several race versions per road car, the WRC class, SERIES_TYPES, pit/fuel by race row; then chunks 1-4 (WRC, Rally2, BTCC, GT3+RX), 42 race cars + 29 road twins approved 12-21.
 - FY3 worker/storyfly3: the fly with a CSS countryside transit scene (owner 12-21).
 - GF MERGED b70bcbec (worker/flogger 80032c13), ON TEST behind ?flogger: FLOGGER step 1. NEXT (queued): Flogger step 2 - owned car INSTANCES (duplicates allowed, no car limit at any home), SELL, TEST DRIVE; the strip money cell clips £50,000 at 390 px (fix).
+- QUEUED (owner 12-21): PIT STOPS WORK FOR EVERY CAR - a check job: every class with PIT STOPS switched on pits, refuels and changes tyres correctly (road, rally, RX, touring, off-road, trucks); fix what fails; NO default/rule change (suggest pit rules per event and ask).
 - QUEUED (owner 12-21, design agreed, NOTES INSURANCE): STORY INSURANCE - after the REPAIR BILL (rows 92-93) is built; BANK splits into BANK + INSURANCE; quotes via GO COMPARED.
 - QUEUED (owner 12-21): DAKAR CO-DRIVER - general phrases, not pace notes ("you're going off course, mind that"), same voice; after GD.
 - GF worker/flogger (from ad24f7a3): BUY & SELL step 1 behind ?flogger - FLOGGER swipe adverts (random spec per site, shelf life, limited listings), BUY to the pitch, one money function in bank.ts writing every BARCLUNKS line.
