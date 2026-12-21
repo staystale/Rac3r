@@ -209,7 +209,8 @@ export function showGarage(menu: Menu, back?: () => void) {
   const session = menu.garage;
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'GARAGE');
-  addElement(panel, 'div', 'TEST GARAGE · free to try', 'sub');
+  addElement(panel, 'div', menu.storyCar ? 'YOUR CARS · TRYING A PART IS FREE'
+    : 'TEST GARAGE · free to try', 'sub');
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)
   // (landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)

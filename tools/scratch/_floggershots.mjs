@@ -195,6 +195,13 @@ async function buyMoment(width, height, out) {
   await tap(slow.page, /^BUY £/);
   const frames = [];
   await slow.page.locator('#menu button', { hasText: /^BUY FOR/ }).first().click();
+  await slow.page.waitForTimeout(5000);
+  console.log('overlay car', JSON.stringify(await slow.page.evaluate(() => [...document.querySelectorAll(
+    '.buyfx canvas')].map((cnv) => { const box = cnv.getBoundingClientRect(); const ctx = cnv.getContext('2d');
+    let alpha = 0; try { const px = ctx.getImageData(0, 0, cnv.width, cnv.height).data;
+      for (let i = 3; i < px.length; i += 4) alpha += px[i] ? 1 : 0; } catch (err) { alpha = String(err); }
+    return { w: cnv.width, h: cnv.height, cls: cnv.className, rect: [box.x, box.y, box.width, box.height]
+      .map(Math.round), alpha, tf: getComputedStyle(cnv).transform }; }))));
   for (let i = 0; i < 44; i++) frames.push(await slow.page.screenshot({ type: 'jpeg', quality: 70 }));
   await contactSheet(frames, out('40-buy-sheet'), width * 2.5 | 0);
   await slow.page.screenshot({ path: out('41-after-buy') });
@@ -208,6 +215,10 @@ async function buyMoment(width, height, out) {
     const tick = (now) => { window.__deltas.push(now - last); last = now; requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   });
+  await real.page.waitForTimeout(3000);
+  console.log('idle frames before the buy', width + 'x' + height, JSON.stringify(await real.page.evaluate(
+    () => ({ frames: window.__deltas.length, longestMs: Math.round(Math.max(...window.__deltas)) }))));
+  await real.page.evaluate(() => { window.__deltas = []; });
   await real.page.locator('#menu button', { hasText: /^BUY FOR/ }).first().click();
   await real.page.waitForTimeout(6000);
   console.log('real-speed frames', width + 'x' + height, JSON.stringify(await real.page.evaluate(() => ({
@@ -219,7 +230,7 @@ async function buyMoment(width, height, out) {
 
 /** The Story garage lists only your cars; Test mode's pick is untouched. */
 async function storyGarage(width, height, out) {
-  const { context, page } = await openHome(width, height, 50000, {}, 1, true);
+  const { context, page } = await openHome(width, height, 50000, { licences: ['driving'] }, 1, true);
   await tap(page, /^GARAGE/);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: out('49-test-garage-before') });
