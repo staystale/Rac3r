@@ -5,6 +5,10 @@ import { isHutWrecked } from '../../world/marshalbox.ts';
 import { drawSeasonTree } from '../trees.ts';
 import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
+import { FIX } from '../../core/fixes.ts';
+import { SPONSOR_BRANDS, sponsorImage } from '../../sponsors.ts';
+import { sponsorOfBoard } from '../../sponsorboards.ts';
+import { LEVEL } from '../../world/state.ts';
 import { PLANE_SPAN_M, SCULPTURE_M } from '../../world/barriers.ts';
 
 /**
@@ -510,6 +514,36 @@ export function boardAccent(prop: Prop): string {
   return label.includes('SPUM') ? '#eab308' : label.includes('CREEM') ? '#38bdf8' : '#f97316';
 }
 
+// the brand each board shows under ?stickersample: dealt out in the order the boards are first
+// drawn, so the four brands show on the boards nearest the player
+const SAMPLE_BOARD_BRAND = new WeakMap<Prop, number>();
+let boardsDealt = 0;
+// a board narrower than this is a small sign (a speed sign, an exit panel), not an advert
+const ADVERT_MIN_M = 10;
+// sin(2 x rotation) above this (about 0.6 degrees off a quarter turn) counts as turned
+const TURNED_MIN = 0.02;
+
+/**
+ * The sponsor picture a board shows in place of its label and frame: under ?stickersample the
+ * brands in turn, under ?sponsorboards the board's own sponsor (sponsorboards.ts).
+ * @param prop the board
+ * @returns the picture, or null (a sign, an exit panel, not an advert, or not loaded)
+ */
+function sponsorPicture(prop: Prop): HTMLImageElement | null {
+  if (prop.blue || (prop.signW ?? BOARD_W_M) < ADVERT_MIN_M) return null;
+  if (FIX.stickersample) {
+    let brandAt = SAMPLE_BOARD_BRAND.get(prop);
+    if (brandAt === undefined) {
+      brandAt = boardsDealt++ % SPONSOR_BRANDS.length;
+      SAMPLE_BOARD_BRAND.set(prop, brandAt);
+    }
+    return sponsorImage(SPONSOR_BRANDS[brandAt].id, 'board');
+  }
+  if (!FIX.sponsorboards) return null;
+  const brand = sponsorOfBoard(prop, LEVEL.id);
+  return brand ? sponsorImage(brand.id, 'board') : null;
+}
+
 /**
  * Draws the board prop (board).
  * @param propCtx the view and painter helpers
@@ -527,6 +561,17 @@ export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   view.ctx.fillStyle = '#3a2d21';
   view.ctx.fillRect(-boardW / 2 + 1 * ppm, -boardH / 2, 0.4 * ppm, boardH + 2);
   view.ctx.fillRect(boardW / 2 - 1.4 * ppm, -boardH / 2, 0.4 * ppm, boardH + 2);
+  const picture = sponsorPicture(prop);
+  if (picture) {
+    // a board turned off the grid is drawn smoothed: nearest-neighbour drops and doubles pixels
+    // along the turn (measured, tools/sponsorart/rotatecheck.mjs: RMS error 15.5 -> 2.6, pixels
+    // far off 3.5 % -> 0 %); one on the grid keeps its hard pixels
+    const isTurned = !FIX.stickerrough && Math.abs(Math.sin(2 * (prop.rot || 0))) > TURNED_MIN;
+    view.ctx.imageSmoothingEnabled = isTurned;
+    view.ctx.drawImage(picture, -boardW / 2, -boardH / 2, boardW, boardH);
+    view.ctx.imageSmoothingEnabled = false;
+    return;
+  }
   // Signboard body with colored accent border
   // blue = a motorway EXIT sign (highway.ts slip roads)
   view.ctx.fillStyle = prop.blue ? '#1f4fa8' : '#14161c';

@@ -74,6 +74,29 @@ export const TEST_LIST: TestEntry[] = [
       + 'without the switch.',
   },
   {
+    id: 'sponsorboards',
+    added: '2026-12-21',
+    name: 'Sponsor boards: the trackside adverts show the approved sponsors\' board art',
+    where: 'Any link + &sponsorboards=1: a rally stage, a circuit with a venue, the endless road',
+    try: 'Drive past the boards (tyre brands, fuel stations, sponsors). Each shows a sponsor\'s '
+      + 'picture, the same one every visit. FINISH, STOP, exit signs and place names stay as '
+      + 'they are. Look at a board on a bend: it should be smooth, not speckled.',
+    wrong: 'A board blank or the plain label where an advert should be, a sponsor name that '
+      + 'changes between visits, speckle on a slanted board, a slower frame rate, anything '
+      + 'different without the switch.',
+  },
+  {
+    id: 'stickersample',
+    added: '2026-12-21',
+    name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',
+    where: 'Any link + &stickersample=1 to 8 (CASTRAIT, MOANSTER, SPUM, HONEST RON\'S, FJORD, '
+      + 'NISSUN, LAMBURGHINI, JCBEE): pick a track with boards',
+    try: 'Your car wears the sticker on its bonnet (zoom in the garage too). The sponsor boards '
+      + 'show the four brand pictures. Say yes or no to the style.',
+    wrong: 'A sticker you cannot read at the real size, a board blurrier than the old one, '
+      + 'anything different without the switch.',
+  },
+  {
     id: 'storybank',
     added: '2026-12-21',
     name: 'Story bank: BARCLUNKS, your payments and loans',

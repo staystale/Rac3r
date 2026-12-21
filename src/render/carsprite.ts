@@ -14,6 +14,7 @@ import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { paintColourParts } from './colourparts.ts';
 import { paintLPlates } from './lplates.ts';
+import { paintBonnetSticker } from './stickers.ts';
 
 // A sprite per car, GENERATED on an integer grid in the reference style
 // (art/reference/car-ref-*.jpg):
@@ -753,6 +754,7 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
   paintColourParts(spr);
   if (!look?.bare) shadeSprite(spr);
   paintUpgradeParts(spr);
+  paintBonnetSticker(spr);
   paintRaceNumber(spr);
   paintPolice(spr);
   if (hasLook(spr.spec, ',learner,')) paintLPlates(spr, hasLook(spr.spec, ',learnersign,'));

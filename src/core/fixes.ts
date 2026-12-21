@@ -185,6 +185,21 @@ export const FIX = {
   // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
   // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
   storyhub: atLoad('storyhub') && atLoad('story'),
+  // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
+  // JCBEE; sponsors.ts): the STYLE
+  // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and
+  // the trackside boards show the four brands' board pictures instead of their labels
+  // (render/stickers.ts, render/props/scenery.ts); off, the cars and boards as they were
+  stickersample: atLoadNumber('stickersample'),
+  // ?sponsorboards=1 (owner 12-21, batches 1-2 approved): the trackside and roadside adverts - the
+  // boards named for a tyre brand, a sponsor or a fuel station - show an approved sponsor's board
+  // picture (sponsors.ts approved, sponsorboards.ts picks it from the level and the board's
+  // place); a board naming a sponsor with approved art keeps it; exit signs, FINISH, STOP and the
+  // like keep their labels (render/props/scenery.ts); off, the boards as they were
+  sponsorboards: atLoad('sponsorboards'),
+  // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
+  // pixels as before the smoothing, for the before / after pictures
+  stickerrough: atLoad('stickerrough'),
   // ?storybank=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 5): the home's BANK
   // opens BARCLUNKS, a parody bank in blues and greys: your payments, the loan you hold (PAY OFF
   // EARLY) and LOANS (the limit set by rep, three terms stated up front) (story/bank.ts,

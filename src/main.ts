@@ -27,6 +27,8 @@ import { createChurn } from './core/churn.ts';
 import { createCones } from './cones.ts';
 import { createAudio } from './audio.ts';
 import { FIX } from './core/fixes.ts';
+import { loadSponsorArt } from './sponsors.ts';
+import { withSampleSticker } from './render/stickers.ts';
 import { mountSoundTest } from './audiosoundtest.ts';
 import { createGuide } from './guide.ts';
 import { createMenu } from './menu.ts';
@@ -224,6 +226,10 @@ shared.audio = createAudio(shared.settings.audio);   // ?noaudio=1: no Web Audio
 game.audio = shared.audio;
 // ?soundtest=1: the listening page over the menu (audiosoundtest.ts)
 if (FIX.soundtest) mountSoundTest();
+// ?stickersample=N / ?sponsorboards: the sponsor pictures are decoded before the first frame
+if (FIX.stickersample || FIX.sponsorboards) {
+  await loadSponsorArt({ stickers: !!FIX.stickersample, onlyApproved: !FIX.stickersample });
+}
 shared.input = createInput(shared.canvas, {
   mode: shared.settings.inputMode,
   // Asked BEFORE the steering stick or the pedals get a chance to claim the pointer, so a control
@@ -286,8 +292,8 @@ addEventListener('keydown', start);
  */
 function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
   const spec = applyLivery(makeCar(carId).spec, livery);
-  spec.looks = looksOf(carId, levelsOf(carId, shared.menu
-    ? (levelsStoreOf(shared.menu.profile) || {})[carId] : undefined));
+  spec.looks = withSampleSticker(looksOf(carId, levelsOf(carId, shared.menu
+    ? (levelsStoreOf(shared.menu.profile) || {})[carId] : undefined)));
   return spec;
 }
 shared.menu = shared.MENU
