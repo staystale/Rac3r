@@ -1,0 +1,170 @@
+// menu/storyscreens.ts - THE STORY HOME'S SCREENS (?storyhub; docs/specs/story-hub.md): EVENTS,
+// LICENCES (the Test Centre missions inside), the "next" screens (BUY & SELL, BANK), MORE (SAVE
+// CODE, RESTART STORY, HOMES). Each is the menu's own pane, with the home strip over it; every BACK
+// goes home. Words and order are the agreed mockup's ("RAC3R Story Hub").
+import { addPane, addButton, addElement } from './widgets.ts';
+import { showMissionList } from './missionsheet.ts';
+import { missionsOf } from '../missions/engine.ts';
+import { hideMenu } from '../menu.ts';
+import { markTried, storyStore } from '../story/store.ts';
+import { HOMES } from '../story/homes.ts';
+import { addStrip } from './storystrip.ts';
+import type { Menu } from '../menu.ts';
+import type { Mission } from '../missions/types.ts';
+
+const TEST_CENTRE = 'testcentre';
+
+/** What the screens need of the home: where BACK goes and the MORE items. */
+export interface HomeWays {
+  home: () => void;
+  code: () => void;
+  restart: () => void;
+}
+
+/** A pane with the strip over it and the hub's own layout class. */
+function pane(menu: Menu): HTMLElement {
+  const panel = addPane(menu, false);
+  menu.root.classList.add('hub');
+  addStrip(menu);
+  return panel;
+}
+
+/**
+ * A button that is a row of two lines: a name and its small words.
+ * @param menu the menu context
+ * @param parent the pane
+ * @param name the big words
+ * @param note the small words
+ * @param onClick what a tap does
+ * @param cls extra classes
+ * @param locked greyed, with a reason as its tag
+ * @returns the button
+ */
+export function rowButton(menu: Menu, parent: HTMLElement, name: string, note: string,
+  onClick: () => void, cls = 'cat', locked = ''): HTMLButtonElement {
+  const button = addButton(menu, parent, '', onClick, cls, !!locked, locked);
+  const text = document.createElement('div');
+  text.className = 'tx';
+  addElement(text, 'span', name, 'nm');
+  addElement(text, 'span', note, 'k');
+  button.insertBefore(text, button.firstChild);
+  return button;
+}
+
+/** How many of the driving licence's missions are passed, and how many there are. */
+function licenceCount(): { done: number; of: number } {
+  const save = storyStore().save, all = missionsOf(TEST_CENTRE);
+  const done = save ? all.filter((mission) => save.done.includes(mission.id)
+    || (save.licences.includes('driving') && mission.id === 'tc5')).length : 0;
+  return { done, of: all.length };
+}
+
+/** What EVENTS says it leads to next. */
+export function eventsNext(): string {
+  const save = storyStore().save;
+  return save && save.licences.includes('driving') ? 'LICENCES · MORE COMING'
+    : 'NEXT: YOUR DRIVING LICENCE';
+}
+
+// the other groups, locked: name, what it is, and what opens it (mockup order)
+const GROUPS: [string, string, string][] = [
+  ['HIGHWAY RUNS', 'SOLO, 5-10 KM · ALWAYS PAYS', 'DRIVING'],
+  ['STREET RACES', 'ENTRY FEE · POT TO THE TOP', 'DRIVING'],
+  ['HILL CLIMBS', 'SMALL ENGLISH HILLS · ROAD CARS', 'DRIVING'],
+  ['GRASS TRACK', 'CHEAP CARS · MUD', 'DRIVING'],
+  ['PARKING · DRIFT', 'SKILL EVENTS', 'DRIVING'],
+  ['CIRCUIT RACING', 'ROAD-CAR CHAMPIONSHIPS', 'ARDS RACE LICENCE'],
+  ['UP THE LADDER', 'NATIONAL RALLY · BTCC · GT · WRC · DAKAR · F1', 'REP + CAR SPEC'],
+];
+
+/**
+ * EVENTS: LICENCES first, then the other groups, locked with what opens them.
+ * @param menu the menu context
+ * @param ways where BACK and the other screens go
+ */
+export function showEvents(menu: Menu, ways: HomeWays): void {
+  const panel = pane(menu);
+  addElement(panel, 'h2', 'EVENTS');
+  addElement(panel, 'div', 'WHAT YOU CAN ENTER. LOCKED ROWS SAY WHAT OPENS THEM.', 'sub');
+  const count = licenceCount();
+  rowButton(menu, panel, 'LICENCES', 'DRIVING LICENCE · ' + count.done + ' OF ' + count.of
+    + ' DONE', () => showLicences(menu, ways), 'cat go');
+  const held = !!storyStore().save?.licences.includes('driving');
+  for (const [name, note, needs] of GROUPS) {
+    const reason = needs === 'DRIVING' ? (held ? 'COMING NEXT' : 'NEEDS LICENCE') : 'NEEDS '
+      + needs.replace('REP + CAR SPEC', 'REP + CAR SPEC');
+    rowButton(menu, panel, name, note, () => undefined, 'cat', reason);
+  }
+  addButton(menu, panel, '◀ BACK TO THE GARAGE', ways.home);
+}
+
+/**
+ * LICENCES: the driving licence with the Test Centre missions inside (ticks, LICENCE HELD), then
+ * the licences that come after it, locked.
+ * @param menu the menu context
+ * @param ways where BACK goes
+ */
+export function showLicences(menu: Menu, ways: HomeWays): void {
+  const start = (mission: Mission) => {
+    markTried();
+    hideMenu(menu);
+    menu.api.launch(mission.levelId, mission.car, { mission: mission.id });
+  };
+  showMissionList(menu, TEST_CENTRE, start, () => showEvents(menu, ways), {
+    title: 'LICENCES',
+    sub: 'IN THE SCHOOL CAR AT THE TEST CENTRE. RESTARTS ARE FREE.',
+    extra: (panelEl) => {
+      rowButton(menu, panelEl, 'ADVANCED LICENCE', 'NIGHT · WET · HANDBRAKE · OPTIONAL',
+        () => undefined, 'cat', 'AFTER THE DRIVING LICENCE');
+      rowButton(menu, panelEl, 'ARDS RACE LICENCE', 'ONE CLEAN LAP UNDER TIME · FEE',
+        () => undefined, 'cat', 'AFTER THE DRIVING LICENCE');
+    },
+  });
+  menu.root.classList.add('hub');
+  addStrip(menu);
+}
+
+/**
+ * A "next" screen: the screen is built in a later step; it says so and goes home.
+ * @param menu the menu context
+ * @param title the screen's name
+ * @param note what it will hold
+ * @param ways where BACK goes
+ */
+export function showNext(menu: Menu, title: string, note: string, ways: HomeWays): void {
+  const panel = pane(menu);
+  addElement(panel, 'h2', title);
+  addElement(panel, 'div', note, 'sub');
+  addElement(panel, 'div', 'THIS COMES NEXT', 'sub');
+  addButton(menu, panel, '◀ BACK', ways.home);
+}
+
+/**
+ * MORE: the save code, restart story, the homes.
+ * @param menu the menu context
+ * @param ways where the items go
+ */
+export function showMore(menu: Menu, ways: HomeWays): void {
+  const panel = pane(menu);
+  addElement(panel, 'h2', 'MORE');
+  rowButton(menu, panel, 'HOMES', 'YOUR HOME GROWS WITH YOUR REP', () => showHomes(menu, ways));
+  rowButton(menu, panel, 'SAVE CODE', 'COPY OR PASTE YOUR SAVE', ways.code);
+  rowButton(menu, panel, 'RESTART STORY', 'ONLY THE LICENCES STAY', ways.restart);
+  addButton(menu, panel, '◀ BACK', ways.home);
+}
+
+/** HOMES: each home, the rep it opens at and the cars it holds (story/homes.ts). */
+function showHomes(menu: Menu, ways: HomeWays): void {
+  const panel = pane(menu);
+  addElement(panel, 'h2', 'HOMES');
+  addElement(panel, 'div', 'YOUR HOME GROWS WITH YOUR REP. EACH ONE IS A NEW HUB SCENE, WITH ROOM '
+    + 'FOR MORE CARS.', 'sub');
+  const rep = storyStore().save?.rep ?? 0;
+  HOMES.forEach((home, index) => rowButton(menu, panel, home.name + (index === 0 ? ' ✓' : ''),
+    (index === 0 ? 'START · ' : 'REP ' + home.rep + ' · ') + home.cars
+      + (home.cars === 1 ? ' CAR' : ' CARS'), () => undefined,
+    'cat' + (index === 0 ? ' passed' : ''), index > 0 && rep < home.rep ? 'LOCKED' : ''));
+  addElement(panel, 'div', 'REP NUMBERS AND CAR SPACES ARE EXAMPLES. MOVING IS YOUR CHOICE: A '
+    + 'NEW HOME COSTS MONEY.', 'sub');
+  addButton(menu, panel, '◀ BACK', () => showMore(menu, ways));
+}

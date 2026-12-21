@@ -1,0 +1,59 @@
+// world/levels/storyhubmap.ts - THE HOLIDAY PARK'S LAYOUT (storyhub.ts; docs/specs/story-hub.md):
+// every number is a place, in metres, y down. The site road is a rounded rectangle (the level's
+// subtrack, keep left, clockwise); a short exit road leaves its south-east corner for the public
+// road. Rows of pitches lie north and south of it and on its island; YOUR pitch is the south
+// row's east end, sized from the longest vehicle you can buy (story/homes.ts).
+import { pitchRoomM } from '../../story/homes.ts';
+import { arcPoints, lineSteps } from './tcgeo.ts';
+import type { Point } from '../types.ts';
+
+// the site road: the centre line's rectangle (m), its corner radius and width, the point gap
+export const SITE = { x0: -70, x1: 76, y0: -34, y1: 34, cornerM: 9, widthM: 5.5, stepM: 1.5 };
+// the exit road (from the site road's south side to the public road) and the public road (x, its
+// half length)
+export const EXIT = { fromX: 66, toX: 190, y: 34, widthM: 5.5 };
+export const PUBLIC = { x: 190, halfM: 90, widthM: 7 };
+
+// m: a pitch's rows. A front strip (the vehicle's) lies next to the road, the caravan behind it
+export const FRONT_OFF_M = 7;   // the front strip's middle, off the road's centre line
+export const CARAVAN_OFF_M = 13.5;   // the caravan's middle, off the road's centre line
+export const PITCH_GAP_M = 12;   // the neighbours' pitch spacing along a row
+
+/** The site road's centre line, clockwise, a point every SITE.stepM (not closed: its last point
+ * is not its first). */
+export function siteRoad(): Point[] {
+  const { x0, x1, y0, y1, cornerM: rad, stepM } = SITE;
+  const side = (from: Point, end: Point) => lineSteps(from, end, stepM).slice(0, -1);
+  const corner = (centre: Point, fromDeg: number) =>
+    arcPoints(centre, rad, fromDeg, fromDeg + 90, 6).slice(0, -1);
+  return [
+    ...side([x0 + rad, y0], [x1 - rad, y0]), ...corner([x1 - rad, y0 + rad], 270),
+    ...side([x1, y0 + rad], [x1, y1 - rad]), ...corner([x1 - rad, y1 - rad], 0),
+    ...side([x1 - rad, y1], [x0 + rad, y1]), ...corner([x0 + rad, y1 - rad], 90),
+    ...side([x0, y1 - rad], [x0, y0 + rad]), ...corner([x0 + rad, y0 + rad], 180),
+  ];
+}
+
+/** The vehicle's pitch: where the caravan stands, the hardstanding box and the car's spawn. */
+export function myPitch() {
+  const room = pitchRoomM();
+  const caravanX = 30, startX = caravanX + 9;
+  const endX = startX + room;
+  return { caravan: { x: caravanX, y: SITE.y1 + CARAVAN_OFF_M }, startX, endX, room,
+    // the vehicle's nose end: its front stops END_ROOM short of the pitch's end; the car's own
+    // middle is placed by the hub (a rig's trailer lies west of it)
+    noseX: endX - 2, y: SITE.y1 + FRONT_OFF_M,
+    // the hardstanding (x, y, w, h)
+    pad: { x: (caravanX - 4 + endX) / 2, y: SITE.y1 + 10.5, w: endX - caravanX + 4, h: 14 } };
+}
+
+/** The neighbours' pitches of the south row: their middles' x (west of yours). */
+export const southRowX = (): number[] => Array.from({ length: 7 }, (unused, i) =>
+  28 - PITCH_GAP_M * (i + 1));
+/** The neighbours' pitches of the north row, x. */
+export const northRowX = (): number[] => Array.from({ length: 11 }, (unused, i) =>
+  -58 + PITCH_GAP_M * i);
+/** The island's rows (y of the caravans), their x. */
+export const ISLAND_Y = { north: -SITE.y1 + CARAVAN_OFF_M, south: SITE.y1 - CARAVAN_OFF_M };
+export const islandRowX = (): number[] => Array.from({ length: 11 }, (unused, i) =>
+  -58 + PITCH_GAP_M * i);

@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'storyhub',
+    added: '2026-12-21',
+    name: 'Story hub: YOUR HOME, a caravan on a holiday park, with the money strip and the menu',
+    where: 'Test link + &story=1&storyhub=1: STORY (start a new one, then it lands at home)',
+    try: 'The picture blurs and zooms to your pitch. Look at the park, the rows of caravans, '
+      + 'the lamps at night. EVENTS > LICENCES holds the Test Centre missions; GARAGE zooms in '
+      + '(add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say they come next; '
+      + 'MORE has the save code, restart and homes; MAIN MENU flies back to the menu race.',
+    wrong: 'A frozen sharp frame during a change, text overlapping or off the screen, the car '
+      + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
+  },
+  {
     id: 'compassfinish',
     added: '2026-12-21',
     name: 'Dakar compass: after the last gate it points to the finish line',

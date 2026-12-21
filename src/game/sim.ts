@@ -194,6 +194,9 @@ export function readFrameInput(wallDt: number): CarInput {
   // MENU: the demo car drives itself (src/ai/autodrive.ts — the same driver as the lap bench and
   // the AI seed). If it ever stops (stuck off the road), put it back on the track.
   if (shared.mode === 'menu' && shared.demo) inp = demoInput(wallDt);
+  // ?storyhub: at home the vehicle stands, held (no one drives behind the menu)
+  if (shared.mode === 'menu' && shared.hub) inp = { ...inp, steer: 0, throttle: 0, brake: 0,
+    handbrake: 1, reverse: 0 };
   return inp;
 }
 

@@ -44,7 +44,9 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   naffcar: 'ovals', oldwobbly: 'ovals',
   ebisoo: 'drift',
   lab: 'test', sandbox: 'test', 'bowling-alley': 'test', 'rough-patch': 'test',
-  'crash-bench': 'test', testcentre: 'test' };
+  'crash-bench': 'test', testcentre: 'test',
+  // ?storyhub: your home (lit and kept as a test ground; never listed: menu/tracks.ts)
+  storyhub: 'test' };
 
 /**
  * A level's category.

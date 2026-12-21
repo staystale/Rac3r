@@ -101,11 +101,20 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   }, next ? '' : 'go');
   const row = addElement(right, 'div', '', 'row');
   addButton(menu, row, 'MISSIONS', () => {
+    // (?storyhub: the licences, at home)
+    if (menu.homeBack) {
+      menu.homeBack('licences');
+      return;
+    }
     act.missions();
     showMenu(menu);
     showMissionList(menu, act.levelId, act.launch, () => showTrackSelect(menu));
   });
-  addButton(menu, row, 'MAIN MENU', () => {
+  addButton(menu, row, menu.homeBack ? 'HOME' : 'MAIN MENU', () => {
+    if (menu.homeBack) {
+      menu.homeBack('home');
+      return;
+    }
     act.menu();
     showMenu(menu);
   });
@@ -120,12 +129,15 @@ const shortTitle = (mission: Mission): string => 'MISSION ' + missionNumber(miss
  * @param levelId the level
  * @param launch starts a mission
  * @param back what BACK does
+ * @param words ?storyhub: its own heading, line and rows before BACK (the LICENCES screen)
  */
 export function showMissionList(menu: Menu, levelId: string, launch: (mission: Mission) => void,
-  back: () => void): void {
+  back: () => void, words?: { title: string; sub: string; extra?: (panel: HTMLElement) => void }):
+  void {
   const panel = addPane(menu, false);
-  addElement(panel, 'h2', 'MISSIONS');
-  addElement(panel, 'div', 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
+  addElement(panel, 'h2', words ? words.title : 'MISSIONS');
+  addElement(panel, 'div', words ? words.sub
+    : 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
   // (?story with a save: a passed mission is ticked and blue; it can still be played again)
   const progress = missionProgress();
   for (const mission of missionsOf(levelId)) {
@@ -141,5 +153,6 @@ export function showMissionList(menu: Menu, levelId: string, launch: (mission: M
     const status = isHeld ? 'LICENCE HELD \u2713 · ' : isPassed ? 'PASSED \u2713 · ' : '';
     addElement(text, 'span', status + mission.blurb, 'k');
   }
+  words?.extra?.(panel);
   addButton(menu, panel, '◀ BACK', back);
 }
