@@ -293,3 +293,19 @@ How to read it:
 16. "Bike speakers/spawners only in certain seasons" (12-07, garbled): what was meant?
 17. Does a Story-bought car show up in Test mode's "own vehicles" filter before the licence?
 18. The Story plan page answers (artifact 3kcpcQke6JeUk4JBDR5P54) live in the artifact database; only the summary in TODO was read here.
+
+## 19. Story plan page answers (owner 12-08, read from the plan page's saved answers)
+
+- HUB: garage as the hub plus a menu-style event selector; pixel-art scenes in the game's own style; your car parked outside, in the house's garage or next to your trailer; the road / drive EXIT marked by a JOKER ARROW that opens the events. Menu on the side (left). Tapping the car zooms in and opens the garage around it (owned vehicles only); BACK zooms out to the scene and the arrow. Status: BUILDING (arrow and car tap added to the hub job 12-21).
+- DRIVE-OUT: tapping the arrow, the car drives out, down single-lane country roads onto a highway, endlessly, until you pick the event; then the next exit, single track, winding roads, the event gates. Later in Story, a lorry carries your race car and the lorry is driven. All driven by the AI, following the player's taps. Status: NOT BUILT (hub step 2).
+- REP: "only coming last can put your rep down, and by 100 rep points"; the house improves with rep. (Owner's words: the 1-108 "foreman suggestion" flag on this is wrong.) Status: NOT BUILT.
+- TYRES: tyre wear carries over; "it can be fixed in the Story garage via a button, for a fee". Status: NOT BUILT.
+- CHAMPIONSHIPS: 3-5 rounds. Status: NOT BUILT.
+- CLOCK: "time should be constant". Status: BUILT (the UK game clock).
+- DEBT: a loan with interest based on rep, better rep a bigger loan; fall short of paying back in time and you sell cars to cover it, or they take random cars as collateral; nothing left = forced restart with an explanation; rep lost if your cars are taken. (12-20/21 added: the term agreed up front, the bank in the hub.) Status: NOT BUILT.
+- TOP SEATS (F1 etc.): "whatever comes first, rep or money". Status: NOT BUILT.
+- HIGHER LICENCES for international events: only if needed in real life and fun; if not, don't; discuss. Status: open (see question 1).
+- SEASONAL: majors seasonal, others any time. Status: NOT BUILT.
+- TRAVEL: no travel fee; only the entry fee, paid once the first time, unless you restart Story. Status: NOT BUILT.
+- SAVE: a copy/paste code is fine. Status: BUILT.
+- STORY OR CAREER: "discuss, make suggestions, feel the vibe, ask questions". Status: ongoing.
