@@ -7,6 +7,8 @@ Figure status marks: READ = taken from a page opened for this job (named); ROW =
 already holds it; RECALL = from general knowledge, NOT checked against a page, the build step must check it;
 EST = my estimate; NOT FOUND = no source opened had it.
 
+ROUND 2 (12-21, after the owner rulings) is sections 10-14 at the end and SUPERSEDES sections 2-4 and 7 (kept as the round-1 record).
+
 ## 0. The short version (read this first)
 
 1. COUNT TODAY (cars + builds, i.e. what an AI field could be dealt, carclass.ts after `moveRoadVersions`):
@@ -252,3 +254,167 @@ Ferrari_488, Honda_NSX, Chevrolet_Corvette_(C8), FIA_World_Rallycross_Championsh
 Supercar cars: autocar.co.uk 2017 BTCC entry list, touringcartimes, supercars.net, carscoops). This repo: NOTES.md (ONE CAR MANY SPECS l.162, register
 l.168-262, STORY SPREAD l.331), docs/specs/batch13-plan.md, src/carclass.ts, carlevels.ts, roadversions.ts, racegrip.ts, seriestypes.ts, cars.ts,
 game/fuel.ts, menu/pitrow.ts, newcars*.ts row comments; tools/scratch/_spread.mjs.
+
+## 10. ROUND 2: the owner's rulings (12-21) and what they change
+
+(1) Another generation of a roster model IS a different car (allowed). (2) One road car MAY have several race versions (allowed; a code
+change first, section 13). (3) WRC is its OWN class above Rally2 / Group A (sponsors and rep sway which WRC seat is offered: a Story rule, not
+a car). (4) All round-1 new names are approved (Bentlee; Legassy, Galont, Cordobah, Avensiss, Levvorg, Crooze, Continentle GT, Corvett,
+Sonnick, Dartt, Velostar, Em-Gee Six, Aye-Class, See4; reserves Prowton, Lexus, Maserarti). So the clash levels A and B of section 2 are gone; level C
+(same generation, another variant) is no longer a question either. Figures: the round-1 marks still apply (READ / ROW / RECALL / EST / NOT FOUND);
+for the cars new in round 2 I opened no new page, so every figure for them is RECALL or EST and the build step reads them.
+
+NEW names in round 2 (not on the owner's approved list; for approval): Ordi Aye1 (Audi A1; Aye3 is the register's), Fjord Fiester R5 /
+RS WRC (reuse), Toyoter GR Yawris (Yawris is the register's), Hiyundai i20 Coupay (Coupay is the register's), Pollo GTEye (Gulf GTEye is the
+register's), Pugoat 208 GTi, Folksvagon Pollo GTEye, Subaroo WRX STI, Subaroo Impreza Turbo 2000, Fjord Escourt RS Cosworth, Renolt Meggarn Arr-Ess (Megane RS),
+Doge Dartt and the rest as in round 1. Everything else reuses the register.
+How to read the "Road version" column: IN ROSTER (id) = the race version is a build of that roster road car, nothing to add; ADD = a new road
+car (its road row, painter body, levels, car-values); SHARED = the road car is added once for two or more race versions.
+
+## 11. FINAL LIST: 12 per class (at least 10; 2-3 reserves each)
+
+Totals: 4WD turbo 4 -> 12 (+8), WRC 0 -> 12 (+12), BTCC 4 -> 12 (+8), GT3 5 -> 12 (+7), RX Supercar 5 -> 12 (+7): 42 new race cars,
+of which 14 are builds of 13 road cars already in the roster and 28 need a road car added (26 new road cars, 2 shared, plus 3 twins for existing pure rows = 29 road cars). Why 12: it reaches 10 with
+two cars of slack if one is cut, and a 12-car class deals a 20-car grid with fewer doubles.
+
+### 11.1 RALLY 4WD turbo (Rally2 / R5 / Group A): 4 + 8 = 12
+| # | Real car | Proposed name | Road version | Landing |
+|---|---|---|---|---|
+| 1 | Mitsubishi Lancer Evo VI Group A (1999-2001) | Mitsubushy Lanced Evo VI Group A | IN ROSTER `lanced-evo6` | rally / 4WD turbo |
+| 2 | Toyota Celica GT-Four ST205 Group A (1994-95) | Toyoter Silica GT-Fore Group A | IN ROSTER `silica-st205` | same |
+| 3 | Subaru Impreza 555 Group A (GC8, 1993-96) | Subaroo Impreza Turbo 2000 Group A (NEW) | ADD Impreza Turbo / WRX GC8 | same |
+| 4 | Ford Escort RS Cosworth Group A (1993-96) | Fjord Escourt RS Cosworth Group A (NEW) | ADD Escort RS Cosworth | same |
+| 5 | Ford Fiesta R5 (2013-19, on the Mk7) | Fjord Fiester R5 | IN ROSTER `fiester-mk7` (second race version) | same |
+| 6 | VW Polo GTI R5 (2014-; Polo 6C) | Folksvagon Pollo GTEye R5 (NEW) | ADD Polo GTI 6C | same |
+| 7 | Toyota GR Yaris Rally2 (2021-) | Toyoter GR Yawris Rally2 | ADD GR Yaris (SHARED with the WRC Rally1 car) | same |
+| 8 | Hyundai i20 R5 (2016-) | Hiyundai i20 Coupay R5 | ADD i20 II 3-door (SHARED with the i20 Coupe WRC) | same |
+Reserves: Nissan Pulsar GTI-R Group A (Nissun Pulsah GTi-Arr Group A; IN ROSTER `nissun-pulsah`); Citroen DS3 R5 (Citrone DeeEss3 R5; IN ROSTER
+`citrone-ds3rx`, third race version); Peugeot 208 T16 R5 (Pugoat 208 GTi R5; ADD 208 I GTi, SHARED with the 208 WRX).
+Also still approved from round 1 (reserves 4-5): Subaroo Legassy RS, Mitsubushy Galont VR-4 (ADD).
+Why: Evo, Celica, Escort Cosworth, Impreza 555 are the Group A UK/WRC stars; Fiesta, Polo, Yaris, i20 are the real R5/Rally2 entry lists.
+
+### 11.2 RALLY WRC (own class above Rally2 / Group A): 0 + 12 = 12
+2.0 turbo, 34 mm restrictor, ~235 kW (READ en.wikipedia Citroen_C4_WRC: 315 bhp), 1,230 kg minimum, 4WD, 5/6-speed sequential (the 1997-2010
+cars); the 2011-16 WRC (1.6) and 2017-21 WRC cars are ~280-300 kW (RECALL), the 2022 Rally1 hybrid ~500 hp total (RECALL).
+| # | Real car | Proposed name | Road version | Landing |
+|---|---|---|---|---|
+| 1 | Subaru Impreza WRC (S11/S12, 2005-06) | Subaroo Impreza WRC | IN ROSTER `wrz-awd` | rally / WRC |
+| 2 | Ford Focus RS WRC (1999-2010) | Fjord Focust RS WRC | ADD Focus RS (Mk1 2002 or Mk2 2009) | same |
+| 3 | Ford Fiesta RS WRC (2011-16, Mk7) | Fjord Fiester RS WRC | IN ROSTER `fiester-mk7` (third race version) | same |
+| 4 | Citroen Xsara WRC (2001-06) | Citrone Xsarah WRC | IN ROSTER `citrone-xsarah` (second) | same |
+| 5 | Citroen C4 WRC (2007-10) | Citrone See4 WRC | ADD C4 VTS | same |
+| 6 | Citroen DS3 WRC (2011-16) | Citrone DeeEss3 WRC | IN ROSTER `citrone-ds3rx` (second) | same |
+| 7 | VW Polo R WRC (2013-16; Polo 6R) | Folksvagon Pollo R WRC | IN ROSTER `pollo-6r` (second) | same |
+| 8 | Hyundai i20 Coupe WRC (2017-19) | Hiyundai i20 Coupay WRC | ADD i20 II 3-door (SHARED with 11.1 #8) | same |
+| 9 | Toyota GR Yaris Rally1 (2022-) | Toyoter GR Yawris Rally1 | ADD GR Yaris (SHARED with 11.1 #7) | same |
+| 10 | Mitsubishi Lancer WRC05 (2005) | Mitsubushy Lanced WRC | ADD Lancer Evo IX (2005) | same |
+| 11 | Skoda Fabia WRC (2003-05; Fabia I) | Skode Flabia WRC | ADD Fabia I vRS | same |
+| 12 | Mini John Cooper Works WRC (2011-12; Countryman R60; READ en.wikipedia Mini_John_Cooper_Works_WRC) | Minnie Countryman WRC | IN ROSTER `minnie-countryman` | same |
+Reserves: Peugeot 206 WRC (Pugoat 206 WRC; IN ROSTER `pugoat-206`, second), Peugeot 307 WRC (Pugoat 307 WRC; ADD), Hyundai Accent WRC (Hiyundai
+Accent WRC; ADD); also Cordoba WRC, Octavia WRC, Corolla WRC (names approved/reused), M-Sport Puma Rally1 (name clash with the Pumah: Fjord Pumah ST, ADD Puma 2019).
+Sponsor/rep seats: Story (not this plan). The WRC class also needs a TYPE entry (13.3).
+
+### 11.3 TOURING (BTCC): 4 + 8 = 12
+NGTC rules (ROW batch13-plan 1.4): 350 bhp = 261 kW, 1,270 kg FWD / 1,300 kg RWD, 6-speed sequential, >= 4.4 m, 1.875 m wide.
+| # | Real car | Proposed name | Road version | Landing |
+|---|---|---|---|---|
+| 1 | SEAT Leon Cupra NGTC (Team HARD, 2021-25) | Seat Leeon BTCC | IN ROSTER `seat-leeon` | touring / BTCC |
+| 2 | BMW 125i M Sport NGTC (WSR, 2013-15) | BMV 125Aye M Sport BTCC | IN ROSTER `hatch-rwd` (M135i F20) | same |
+| 3 | BMW 330i M Sport G20 NGTC (WSR, 2019-) | BMV 3 Serious M Sport (G20) BTCC | ADD 330i G20 (a second 3 Serious: the roster one is the E46) | same |
+| 4 | Honda Civic Tourer / Type R FK2 NGTC (Team Dynamics / Eurotech, 2013-15) | Honder Civvic Tourer BTCC | ADD Civic Tourer 1.6 / FK2 | same |
+| 5 | Subaru Levorg GT NGTC (Team BMR, 2016-) | Subaroo Levvorg GT BTCC | ADD Levorg (an ESTATE) | same |
+| 6 | Toyota Avensis NGTC (Speedworks / Handy, 2011-17) | Toyoter Avensiss BTCC | ADD Avensis T27 | same |
+| 7 | MG6 GT NGTC (Triple Eight, 2012-) | Em-Gee Six GT BTCC | ADD MG6 | same |
+| 8 | Mercedes-Benz A-Class NGTC (Ciceley, 2014-18) | Mershady Aye-Class BTCC | ADD A250 / A45 AMG | same |
+Reserves: Chevrolet Cruze (Chevvy Crooze BTCC, ADD), Vauxhall Astra K (Vaxhaul Ashtray K BTCC, ADD), Ford Focus ST Mk3 NGTC (Fjord Focust ST BTCC, ADD).
+Also: ADD the Toyota Corolla GR Sport road car as the road twin of the EXISTING pure Corolla BTCC row (no new race car).
+OPTIONAL "Super Touring" type (builds of roster saloons, no new road car; section 3.3 of round 1) stays an owner call.
+
+### 11.4 GT3: 5 + 7 = 12
+| # | Real car | Proposed name | Road version | Landing |
+|---|---|---|---|---|
+| 1 | Mercedes-AMG GT3 (2016-) | Mershady-AMG GT3 | IN ROSTER `mershady-amggt` | gt / GT3 |
+| 2 | McLaren 720S GT3 (2019-) | MacLaren 720S GT3 | IN ROSTER `maclaren-720s` | same |
+| 3 | Audi R8 LMS (2009-15) | Ordi Arr8 LMS | IN ROSTER `ordi-arr8` | same |
+| 4 | Bentley Continental GT3 (2018-) | Bentlee Continentle GT3 | ADD Continental GT | same |
+| 5 | Ferrari 488 GT3 (2016-) | Freeari 488 GT3 | ADD 488 GTB | same |
+| 6 | Honda NSX GT3 (2017-) | Honder NSX GT3 | ADD NSX | same |
+| 7 | Chevrolet Corvette Z06 GT3.R (2024-) | Chevvy Corvett Z06 GT3 Arr | ADD Z06 C8 | same |
+Reserves: BMW M6 GT3 (BMV Em6 GT3, ADD M6), Aston V12 Vantage GT3 (Aston Martyr V12 Vantage GT3, ADD V12 Vantage S; another generation now allowed),
+Ford Mustang GT3 (Fjord Mustung GT3, ADD Mustang GT 2024). Porsche 911 GT3 R 991 (Porch 911 GT3 Arr (991)) is now allowed too but looks like the 992; skipped.
+Road twins to ADD for the two EXISTING pure rows: Porch 911 GT3 (992) and BMV M4 Competition (G82).
+
+### 11.5 RALLYCROSS Supercar (RX1): 5 + 7 = 12
+~430-450 kW, ~1,300 kg with driver, 4WD, 45 mm restrictor (READ en.wikipedia FIA_World_Rallycross_Championship).
+| # | Real car | Proposed name | Road version | Landing |
+|---|---|---|---|---|
+| 1 | Peugeot 208 WRX (Team Peugeot-Hansen, 2014-) | Pugoat 208 WRX | ADD 208 I GTi (the roster 208 is the 208 II; another generation now allowed) | rx / Supercar |
+| 2 | Ford Focus RS RX (Hoonigan, 2016-18) | Fjord Focust RS RX | ADD Focus RS Mk3 | same |
+| 3 | Hyundai Veloster Turbo (Rhys Millen Racing, GRC 2012-14; READ search) | Hiyundai Velostar RX | ADD Veloster Turbo | same |
+| 4 | Dodge Dart (GRC 2013-14; READ search) | Doge Dartt RX | ADD Dart GT | same |
+| 5 | Subaru WRX STI (GRC, 2012-17) | Subaroo WRX STI RX | ADD WRX STI VA | same |
+| 6 | Renault Megane RS RX (GCK, 2018-19; RECALL) | Renolt Meggarn Arr-Ess RX (NEW) | ADD Megane IV RS | same |
+| 7 | Audi A1 quattro EKS RX (2013-14; RECALL) | Ordi Aye1 RX (NEW) | ADD A1 | same |
+Reserves (RECALL, unverified as Supercar entries): Chevrolet Sonic (Chevvy Sonnick RX, ADD), Hyundai i20 (Hiyundai i20 Coupay RX, SHARED road car), Renault Clio RS
+(Renolt Cleo Arr-Ess RX, ADD Clio IV RS). The Mini Countryman RX is not verified: dropped.
+
+## 12. THE ROAD VERSIONS TO ADD (together; the owner wants a road twin wherever a real one exists)
+
+29 road cars (class by pace is the build step's measure):
+- Rally / WRC: Impreza Turbo 2000 GC8; Escort RS Cosworth; Polo GTI (6C); GR Yaris (shared: Rally2 and Rally1); i20 II 3-door (shared: R5 and Coupe WRC);
+  Focus RS (Mk1 or Mk2); Citroen C4 VTS; Lancer Evo IX; Fabia I vRS (9 cars).
+- BTCC: BMW 330i G20; Civic Tourer / FK2; Levorg; Avensis; MG6; A-Class; Corolla GR Sport (the twin of the existing Corolla BTCC row) (7).
+- GT3: Continental GT; 488 GTB; NSX; Corvette Z06; plus the twins of the two existing pure rows: 911 GT3 (992), M4 Competition (6).
+- RX: 208 I GTi; Focus RS Mk3; Veloster Turbo; Dart GT; WRX STI VA; Megane IV RS; Audi A1 (7).
+(The two shared road cars are counted once: 9 + 7 + 6 + 7 = 29 road cars; 3 of them (Corolla GR Sport, 911 GT3 992, M4 Competition) are twins of existing pure rows, 26 serve the 28 new race cars.) Already in the roster as the road car of a build: wrz-awd, fiester-mk7, citrone-xsarah, citrone-ds3rx, pollo-6r,
+minnie-countryman, lanced-evo6, silica-st205, seat-leeon, hatch-rwd, mershady-amggt, maclaren-720s, ordi-arr8 (13 ids; 14 builds).
+Existing race rows with no road twin that this list would also fix: Corolla BTCC, Porch 911 GT3 Arr, BMV M4 GT3.
+
+## 13. THE CODE CHANGE NEEDED FIRST (described from the code at 36c8e23e; not built)
+
+13.1 SEVERAL RACE VERSIONS PER ROAD ID. Today ONE id is both the road car and its one race version:
+- roadversions.ts: `PAIRS` (stock levels of the road row, keyed by id); `isRoadVersion(id)` = `id in PAIRS` (26 uses in 9 files).
+- carlevels.ts: `STOCK_LEVELS[id]` is the race build's levels (`rallyLevels(id)`, 26 uses in 13 files); `rallyRowOf(id)` finds the race row by
+  `row.id === id` in the BATCH3..17 lists (11 uses in 5 files); `ENGINE_SPECS[id]`, `RALLY_4WD_CONVERSIONS` (a Set of ids), `rallyBuildSpec`, `rallyAnchor`.
+- carclass.ts: `CarClass.builds` is a list of road ids; `seriesOf(id)` returns the one class holding the id (listingsOf, buildpick, garage); `buildClassAt(id, levels)`;
+  `SPEC_TAG[id]`; `ROAD_CLASS_OF[id]`.
+- racegrip.ts: `SERIES_OF[id]` -> tyre and aero (one series per id).
+- menu/garage.ts, menu/buildpick.ts, game/grid.ts, upgradevariety.ts, seriesspec.ts, levelspec.ts: read those by the road id; the saved profile keys levels by car id
+  (profile.levels[carId]) and the build pick is a flag (`asBuild`), not a series.
+CHANGE (design for the owner's yes; a smaller one may exist): introduce a BUILD KEY (road id + series, e.g. `citrone-xsarah:wrc`) for the race side. The race row,
+STOCK_LEVELS race entry, ENGINE_SPECS, SPEC_TAG, SERIES_OF and the class `builds` entries are keyed by the build key; PAIRS stays keyed by road id (the road stock);
+`seriesOf`, `rallyRowOf`, `rallyLevels`, `rallyBuildSpec`, `buildClassAt` take the build key (the road-id signatures stay for the single-version cars, resolving to
+their only key); the garage and buildpick list one entry per key; the profile stores the picked key next to the levels; the AI deal (`classMates`, grid.ts
+`spawnAI`) puts an AI road version on the key of the class it is dealt from. EST size: about 14 files (the 13 above plus profile.ts), 250-350 lines changed,
+no new system; risk: the ids reach the painters, saves and hashes (a `#n` AI id and a `:series` key must not collide) - a hash / proof pass and the old-save
+test are needed. This is the L part.
+13.2 SERIES_TYPES (seriestypes.ts, 27 lines; read by carclass.ts bandOfClass line 298): add the body types the list needs: 4WD turbo Saloon / Sports / Hatch (Evo VI
+Saloon, Celica Sports, Escort Cosworth Hatch/Saloon, Impreza Saloon/Hatch); WRC the same plus SUV (the Countryman is road type SUV); BTCC Estate (Levorg, Civic Tourer);
+RX Supercar Saloon / Sports / SUV where the list has them (Dart saloon). EST: 1 file, about 10-14 lines, no logic.
+13.3 THE WRC CLASS/TYPE: carclass.ts `ALL_CLASSES` gets `{ family: 'rally', type: 'WRC', band: '', cars: [...] }` between 4WD turbo and Group B (about 8 lines + the
+build ids), `ROAD_CLASS_OF` entries for each new build (about 12 lines), `SPEC_TAG` 'WRC' (about 12 lines), racegrip.ts a `wrc` series (gravel tyre, aero [1.4, 0.2, 0.5] EST,
+about 6 lines + SERIES_OF), the typetext / pickerType label if the garage lists by type (menu/garage.ts, a few lines); seriesspec needs no change (the band comes from the
+members). The 4WD-turbo field is unaffected (WRC cars race ~190 kW/t, the R5 ~175: classcheck will say whether it needs a split by pace). EST: 3-4 files, 40-60 lines.
+13.4 PIT / FUEL BY ROW.CLS for GT3 / BTCC BUILDS: game/fuel.ts `RATES[row.cls]` (line 76) and menu/pitrow.ts `PIT_CLASSES` (line 13) read the ROAD ROW's cls, so a GT3 or
+BTCC build fuels as a road car (60 L, 0.12 L/km; no pit stop offered). The pure GT3 rows ('gt') use 120 L / 1.0 L/km. CHANGE: read the cls of the race row of the BUILD
+KEY the car is running (rallyRowOf(key).cls) where the car is a road version at its race levels (buildClassAt non-null), else the row's own. EST: 2-3 files
+(fuel.ts, pitstop.ts / pitrow.ts, carlevels or carclass for one helper), 15-25 lines. BTCC and rally builds need nothing (their classes have no pit rule: PIT_CLASSES
+is single / gt / proto), so the gap bites GT3 builds only (the 3 existing GT3 builds and the 7 new).
+TOTAL: about 17 files, 320-450 lines, one worker job (chunk 0), plus a proof (classcheck --grid, carstats on the 15 existing pairs, a save-load test). Chunk 0 must
+land before any chunk below that has a second race version (the Fiesta, Xsara, DS3, Polo, GR Yaris, i20 cars).
+
+## 14. SUGGESTED BUILD ORDER (chunks of 10-12 cars; each chunk one worker job; most needed first)
+
+- CHUNK 0 (code, section 13): build keys, SERIES_TYPES, the WRC class, pit/fuel by build.
+- CHUNK 1, WRC (empty class, most needed): 12 cars: Impreza WRC, Mini WRC (the two single-version roster builds), Fiester RS WRC, Xsarah WRC, DeeEss3 WRC, Pollo R WRC
+  (roster, second versions), See4 WRC, Lanced WRC, Flabia WRC, Focust RS WRC (4 road cars to add), GR Yawris Rally1 and i20 Coupay WRC (the two shared road cars,
+  added here, reused in chunk 2). Road cars to add in this chunk: C4, Evo IX, Fabia I, Focus RS, GR Yaris, i20 II (6).
+- CHUNK 2, 4WD turbo (4 -> 12): 8 cars: Evo VI GpA, ST205 GpA, Fiester R5 (roster builds), Impreza 555, Escort Cosworth, Pollo GTEye R5 (3 road cars), GR Yawris Rally2 and
+  i20 Coupay R5 (race versions on chunk 1's road cars); plus the BTCC roster builds Leeon and 125Aye (10 cars).
+- CHUNK 3, BTCC and GT3 builds: BTCC 6 (330 Serious G20, Civvic Tourer, Levvorg, Avensiss, Em-Gee Six, Aye-Class) + the three GT3 roster builds (AMG GT3, 720S GT3, Arr8 LMS) +
+  the Corolla road twin (10 cars; 7 road cars).
+- CHUNK 4, GT3 new + RX (11 cars): GT3 4 (Continentle, 488, NSX, Corvett Z06) + RX 7 (208 WRX, Focust RS RX, Velostar, Dartt, WRX STI RX, Meggarn RS RX, Aye1 RX) = 11 cars,
+  11 road cars; the twins Porch 911 GT3 (992) and BMV M4 Competition can ride in chunk 4 or a later small job.
+Fields after each chunk: after 1 WRC 12 (Story: the top rally seats can open); after 2 4WD turbo 12; after 3 BTCC 12 and GT3 8; after 4 GT3 12, RX 12. Story's rally
+(32 stages) and touring/GT (27 circuits) fields fill earliest from chunks 1-3; rallycross (12 tracks) last because it needs the most new road cars. A worker job per chunk is
+the foreman's call; if one worker per chunk is too heavy, split chunk 1 into 1a (the 6 roster builds, no road car) and 1b (6 with road cars).
