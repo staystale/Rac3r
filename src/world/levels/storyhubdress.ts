@@ -3,27 +3,32 @@
 // lines on the green, the lamp posts, the signs at the gate, the trees and the hedge round the
 // park. Seeded, so a level is data. Existing props, plus props/parkbits.ts.
 import { lineSteps, seeded } from './tcgeo.ts';
-import { ISLAND_Y, FRONT_OFF_M, SITE, EXIT, myPitch, southRowX, northRowX, islandRowX }
+import { ISLAND_Y, FRONT_OFF_M, SITE, EXIT, STATIC, myPitch, southRowX, northRowX, islandRowX }
   from './storyhubmap.ts';
 import type { Bay } from '../bays.ts';
-import type { Cone, Point, Prop } from '../types.ts';
+import type { Point, Prop } from '../types.ts';
 
-/** A caravan at a place (its hitch east, a little turned by the seed). */
-const caravan = (x: number, y: number, seed: number, faceWest = false): Cone => ({ x, y,
-  kind: 'caravan', rot: (faceWest ? Math.PI : 0) + (seeded(seed * 3.1) - 0.5) * 0.08 });
+// the roofs of the neighbours' statics (pale, a few tints)
+const ROOFS = ['#e8e2d2', '#dfe6dc', '#d8dde6', '#eadfcf', '#e2e2dc'];
+
+/** A static caravan at a place: 11 x 3.8 m, its door side toward the road (rot 0: +y). */
+const stat = (x: number, y: number, seed: number, doorSouth: boolean, deck = false): Prop => ({
+  kind: 'static', x, y, w: STATIC.long, h: STATIC.wide, rot: doorSouth ? 0 : Math.PI,
+  col: ROOFS[Math.floor(seeded(seed * 3.1) * ROOFS.length)], ...(deck ? { deck: true } : {}) });
 
 /**
- * The caravans: the north row, the south row (west of yours), the island's two rows and yours.
- * @returns the caravans
+ * The statics: yours (with decking), the rest of the south row, the north row and the island's
+ * two rows. Solid props, not knockable.
+ * @returns the props
  */
-export function caravans(): Cone[] {
+export function statics(): Prop[] {
   const mine = myPitch();
   return [
-    caravan(mine.caravan.x, mine.caravan.y, 1),
-    ...southRowX().map((x, i) => caravan(x, SITE.y1 + (mine.caravan.y - SITE.y1), 10 + i, true)),
-    ...northRowX().map((x, i) => caravan(x, SITE.y0 - (mine.caravan.y - SITE.y1), 30 + i)),
-    ...islandRowX().map((x, i) => caravan(x, ISLAND_Y.north, 50 + i, true)),
-    ...islandRowX().map((x, i) => caravan(x, ISLAND_Y.south, 70 + i)),
+    stat(mine.caravan.x, mine.caravan.y, 1, false, true),
+    ...southRowX().map((x, i) => stat(x, mine.caravan.y, 10 + i, false)),
+    ...northRowX().map((x, i) => stat(x, SITE.y0 - (mine.caravan.y - SITE.y1), 30 + i, true)),
+    ...islandRowX().map((x, i) => stat(x, ISLAND_Y.north, 50 + i, false)),
+    ...islandRowX().map((x, i) => stat(x, ISLAND_Y.south, 70 + i, true)),
   ];
 }
 
@@ -76,18 +81,18 @@ function yardBits(): Prop[] {
   const out: Prop[] = [];
   const beside = (cols: number[], y: number, sign: number) => cols.forEach((x, i) => {
     if (seeded(i * 5.1 + y) > 0.7) return;
-    out.push({ kind: 'bin', x: x + 3.2, y: y + sign * 2.2, rot: 0,
-      col: i % 2 ? '#2f5d3a' : '#3a4a8c' }, { kind: 'gas', x: x - 3.2, y: y + sign * 1.6, rot: 0 });
+    out.push({ kind: 'bin', x: x + 6.6, y: y + sign * 1.2, rot: 0,
+      col: i % 2 ? '#2f5d3a' : '#3a4a8c' }, { kind: 'gas', x: x - 6.6, y: y + sign * 0.8, rot: 0 });
   });
   beside(southRowX(), SITE.y1 + 13.5, 1);
   beside(northRowX(), SITE.y0 - 13.5, -1);
   beside(islandRowX(), ISLAND_Y.north, -1);
   beside(islandRowX(), ISLAND_Y.south, 1);
   const mine = myPitch();
-  out.push({ kind: 'bin', x: mine.caravan.x + 3.4, y: mine.caravan.y + 2.4, rot: 0,
+  out.push({ kind: 'bin', x: mine.caravan.x + 6.8, y: mine.caravan.y + 1.2, rot: 0,
     col: '#2f5d3a' },
-    { kind: 'gas', x: mine.caravan.x - 3.2, y: mine.caravan.y + 1.8, rot: 0 },
-    { kind: 'bench', x: mine.caravan.x + 8, y: mine.caravan.y + 2, rot: 0.08 });
+    { kind: 'gas', x: mine.caravan.x - 6.6, y: mine.caravan.y + 0.8, rot: 0 },
+    { kind: 'bench', x: mine.caravan.x - 2, y: mine.caravan.y + 5.4, rot: 0.08 });
   // the green: picnic tables and washing lines between the island's rows
   [-50, -22, 8, 36, 60].forEach((x, i) => out.push({ kind: 'bench', x, y: -3 + (i % 2) * 6,
     rot: (i - 2) * 0.12 }));
@@ -141,7 +146,7 @@ export function parkTrees(): Prop[] {
  * @returns the props
  */
 export function parkProps(): Prop[] {
-  return [...yardBits(), ...drawnCars(), ...signs(), ...parkTrees()];
+  return [...statics(), ...yardBits(), ...drawnCars(), ...signs(), ...parkTrees()];
 }
 
 // the hedge round the park: a rectangle just inside the tree line, broken where the exit road

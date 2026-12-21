@@ -9,17 +9,19 @@ import { createSubtrack } from '../subtrack.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { prepBumps } from '../terrain.ts';
 import { lineSteps } from './tcgeo.ts';
-import { caravans, hedgeBeds, neighbourBays, parkLamps, parkProps } from './storyhubdress.ts';
+import { hedgeBeds, neighbourBays, parkLamps, parkProps } from './storyhubdress.ts';
 import { EXIT, EXIT_ARROW, PUBLIC, SITE, ISLAND_Y, myPitch, siteRoad, southRowX, northRowX,
   islandRowX } from './storyhubmap.ts';
-import type { Level, Lane, Paint, Zone, Cover } from '../types.ts';
+import type { Level, Lane, Paint, Zone, Cover, Barrier } from '../types.ts';
 
 /** The level's name. */
 export const STORY_HUB_NAME = 'HOME';
 
-// a pitch's hardstanding: the grey gravel pad under a neighbour's caravan (w x h m)
-const PAD = { w: 10, h: 6.5 };
+// a pitch's hardstanding: the concrete pad under a neighbour's static (w x h m)
+const PAD = { w: 14, h: 7.5 };
 // the floor: its half sizes (the public road runs along its east end)
+// the kerb lines' colour (a pale pavement grey, as the Test Centre's)
+const KERB_COLOUR = '#c4c7cc';
 const FLOOR_HALF_X_M = 230, FLOOR_HALF_Y_M = 110;
 
 /** A painted box (centre and size, m): a pitch's marked edge. */
@@ -40,13 +42,24 @@ function lanes(): Lane[] {
 function zones(): Zone[] {
   const mine = myPitch();
   const pad = (x: number, y: number): Zone => ({ x, y, w: PAD.w, h: PAD.h,
-    surface: SURFACES.gravel });
+    surface: SURFACES.concrete });
   return [
     ...southRowX().map((x) => pad(x, mine.caravan.y)),
     ...northRowX().map((x) => pad(x, SITE.y0 - (mine.caravan.y - SITE.y1))),
     ...islandRowX().flatMap((x) => [pad(x, ISLAND_Y.north), pad(x, ISLAND_Y.south)]),
     { x: mine.pad.x, y: mine.pad.y, w: mine.pad.w, h: mine.pad.h, surface: SURFACES.concrete },
   ];
+}
+
+/** The kerbs: a pale kerb line round every pitch's hardstanding and yours. */
+function kerbs(): Barrier[] {
+  const mine = myPitch();
+  const rect = (x: number, y: number, wide: number, high: number): Barrier => ({ kind: 'line',
+    col: KERB_COLOUR, pts: [[x - wide / 2, y - high / 2], [x + wide / 2, y - high / 2],
+      [x + wide / 2, y + high / 2], [x - wide / 2, y + high / 2], [x - wide / 2, y - high / 2]] });
+  return [rect(mine.pad.x, mine.pad.y, mine.pad.w, mine.pad.h),
+    ...zones().filter((zone) => zone.w === PAD.w)
+      .map((zone) => rect(zone.x, zone.y, zone.w, zone.h))];
 }
 
 /** The paint: your pitch's boundary and the speed hump's chevrons. */
@@ -75,8 +88,10 @@ export function buildStoryHub(): Level {
     id: 'storyhub', name: STORY_HUB_NAME, base: SURFACES.grassShort, subtrack: road,
     lanes: lanes(), zones: zones(), bumps: prepBumps([{ kind: 'table', x: -20, y: SITE.y1,
       rot: 0, len: 3, wid: SITE.widthM, h: 0.1 }]),
-    paint: paint(), boards: [], seams: false, cones: caravans(), props, covers: COVERS,
-    solids: solidsFromProps(props), barriers: [], lamps: parkLamps(), bays: neighbourBays(),
+    paint: paint(), boards: [], seams: false, cones: [], props, covers: COVERS,
+    // (a static is a solid block: crashes, the AI and the walls read it so)
+    solids: solidsFromProps(props.map((prop) => (prop.kind === 'static' ? { ...prop, kind: 'block' }
+      : prop))), barriers: kerbs(), lamps: parkLamps(), bays: neighbourBays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0, beds: hedgeBeds() },
     // (the joker arrow of the rallycross lane, pulsing on the way out: render/road.ts drawArrows)
     joker: { gate: { x: EXIT_ARROW.x, y: EXIT_ARROW.y, r: 3 }, penalty: 0, laps: 0,

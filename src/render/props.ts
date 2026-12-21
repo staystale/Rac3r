@@ -38,7 +38,7 @@ import {
   drawBoard,
 } from './props/scenery.ts';
 import { drawParkedCar, drawTunnel, drawVenueBridge } from './props/venueprops.ts';
-import { drawBin, drawGas, drawBench, drawWashLine } from './props/parkbits.ts';
+import { drawBin, drawGas, drawBench, drawWashLine, drawStatic } from './props/parkbits.ts';
 import { drawButte, drawHoodoo, drawArch } from './props/formations.ts';
 import {
   drawWreck, drawGasStation, drawCanopy, drawServices, drawShack,
@@ -95,6 +95,7 @@ const PROP_DRAWERS: Record<string, PropDrawer> = {
   gas: drawGas,
   bench: drawBench,
   washline: drawWashLine,
+  static: drawStatic,
 };
 
 // OVERHEAD props span the track ABOVE the cars and are drawn AFTER them. MEASURED BUG (user,
