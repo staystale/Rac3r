@@ -2,7 +2,7 @@
 // empty pitch), the fly between the main menu and the home (a frame strip and contact sheet each way, the frame
 // times), the hub's load time (x4 CPU) and the text
 // overlap check on every hub screen at several sizes. node tools/scratch/_storyhubshots.mjs [part]
-// part: shots | strip | frames | zoom | motion | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
+// part: shots | strip | frames | zoom | motion | cover | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -289,6 +289,46 @@ if (want('motion')) {
     await client.send('Page.stopScreencast');
     await context.close();
   }
+}
+
+if (want('cover')) {
+  // the countryside covering the screen at its resting place, three moves in a row (STORY, MAIN
+  // MENU, STORY again): what is on top of the screen's middle, and a picture of it
+  const { page, context } = await open(844, 390, base + '&night=0&hubcar=hatch-rwd&flyslow=3');
+  const covered = () => page.waitForFunction(() => {
+    const root = document.querySelector('body > div[style*="z-index: 15"]');
+    return root && root.style.visibility === 'visible'
+      && new DOMMatrix(getComputedStyle(root.firstChild).transform).m41 === 0;
+  }, null, { timeout: 120000, polling: 50 });
+  const look = async (name) => {
+    await covered();
+    await page.waitForTimeout(300);
+    const top = await page.evaluate(() => {
+      const spot = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      const root = document.querySelector('body > div[style*="z-index: 15"]');
+      const canvases = [...root.querySelectorAll('canvas')].map((one) => {
+        const c2d = one.getContext('2d');
+        const data = c2d.getImageData(0, 0, one.width, one.height).data;
+        let lit = 0;
+        for (let index = 3; index < data.length; index += 4 * 97) if (data[index]) lit++;
+        return one.width + 'x' + one.height + ' lit ' + lit;
+      });
+      return `${spot.tagName} ${spot.id || spot.className} | ${canvases.join(' ; ')}`;
+    });
+    console.log('cover', name, top);
+    await page.screenshot({ path: `${OUT}cover-${name}.png` });
+  };
+  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await look('1-story');
+  await atHome(page);
+  await page.waitForTimeout(8000);
+  await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
+  await look('2-back');
+  await page.waitForFunction("document.querySelector('#menu .mainmenu')", null, { timeout: 120000 });
+  await page.waitForTimeout(8000);
+  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await look('3-story-again');
+  await context.close();
 }
 
 if (want('taps')) {
