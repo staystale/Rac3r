@@ -198,7 +198,4 @@ export const FIX = {
   // ?compassfinish=1 (owner 12-21): on a Dakar stage, once every gate is passed the compass points
   // to the finish line, as if it were the last gate (game/gates.ts nextGateHeading)
   compassfinish: atLoad('compassfinish'),
-  // ?loadquiet=1 (owner 12-21): a loading screen is silent - the event's sounds (engines, crowd,
-  // weather) wait under it and come in as it fades (audio.ts raceBusLevel); off, they play early
-  loadquiet: atLoad('loadquiet'),
 };

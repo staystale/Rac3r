@@ -14,7 +14,6 @@ import { lastTipReadMs } from '../menu/loadtips.ts';
 import { createBarPace, STAGE_SLACK_MS, STAGE_SLACK_SHARE } from './loadbar.ts';
 import type { BarPace } from './loadbar.ts';
 import { shared, game } from './state.ts';
-import { FIX } from '../core/fixes.ts';
 import { prerollFraction, prerollLeft, prerollSlice } from './rollpreroll.ts';
 import { laidReadyFraction, laidReadyOn, laidReadySlice, resetLaidReady } from './laidready.ts';
 import type { LoadScreen } from '../menu/loadscreen.ts';
@@ -206,8 +205,8 @@ export function runLoading(name: string, stages: LoadStage[]): void {
   resetLaidReady();
   screen ??= createLoadScreen();
   screen.show(name);
-  // (?loadquiet) the event's sounds wait for its picture: silent until the screen fades
-  if (FIX.loadquiet) shared.audio.setLoadingQuiet(true);
+  // the event's sounds wait for its picture: silent until the screen fades
+  shared.audio.setLoadingQuiet(true);
   // a pedal or the stick held into the screen is let go
   shared.input.releaseAll();
   loadName = name;
@@ -279,7 +278,7 @@ function finishLoading(generation: number, pace: BarPace): void {
   const fillMs = pace.finish(performance.now(), holdMs);
   flashThenHide(screen!, holdMs, () => generation === state.generation, () => {
     state.phase = 'fly';
-    if (FIX.loadquiet) shared.audio.setLoadingQuiet(false);
+    shared.audio.setLoadingQuiet(false);
   }, fillMs);
 }
 

@@ -25,17 +25,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
   {
-    id: 'loadquiet',
-    added: '2026-12-21',
-    name: 'Loading screens are quiet',
-    where: 'Test link + &loadquiet=1: any event that shows a loading screen (and Story HOME)',
-    try: 'Start a few events (a race, a rally stage, the highway). While the loading bar fills '
-      + 'there is no engine, crowd or weather sound; the event\'s sounds come in as the screen '
-      + 'fades. The menu\'s own tap sounds still work.',
-    wrong: 'Any game sound while the loading screen is up, the event staying silent after the '
-      + 'screen has gone, or the pause menu\'s quiet broken.',
-  },
-  {
     id: 'compassfinish',
     added: '2026-12-21',
     name: 'Dakar compass: after the last gate it points to the finish line',

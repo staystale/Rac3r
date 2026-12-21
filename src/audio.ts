@@ -38,7 +38,7 @@ interface AudioState {
   groups: GroupNodes | null; groupSets: GroupSettings;
   // the race bus under the master (CAR and WORLD play into it) and whether the menu race plays
   raceBus: GainNode | null; menuRace: boolean; isPaused: boolean;
-  // a loading screen is up (?loadquiet): the game is as silent as in the pause menu
+  // a loading screen is up: the game is as silent as in the pause menu
   isLoading: boolean;
   volume: number; muted: boolean;   // remembered between sessions
   // the police sirens (audiosiren.ts), built on the first chase heard
@@ -613,7 +613,7 @@ export function createAudio(enabled: boolean = true) {
     get rebuilds() { return state.rebuilds; },
     // the race behind the menu plays at MENU_RACE_LEVEL (a short glide: no click in or out)
     setMenuRace: (behindMenu: boolean) => setMenuRace(state, behindMenu),
-    // the pause menu, a loading screen (?loadquiet): the game goes quiet, not the menu's sounds
+    // the pause menu, a loading screen: the game goes quiet, not the menu's sounds
     setPaused: (isPaused: boolean) => setPaused(state, isPaused),
     get isPaused() { return state.isPaused; },
     setLoadingQuiet: (isLoading: boolean) => setLoadingQuiet(state, isLoading),
