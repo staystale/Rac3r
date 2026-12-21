@@ -130,10 +130,11 @@ function stitch(page, scene) {
       copy.height = canvas.height;
       const c2d = copy.getContext('2d');
       c2d.drawImage(canvas, 0, 0);
+      // (destination-out only touches where it draws: destination-in would clear the rest)
       const ramp = c2d.createLinearGradient(0, 0, 0, blend);
-      ramp.addColorStop(0, 'rgba(0,0,0,0)');
-      ramp.addColorStop(1, 'rgba(0,0,0,1)');
-      c2d.globalCompositeOperation = 'destination-in';
+      ramp.addColorStop(0, 'rgba(0,0,0,1)');
+      ramp.addColorStop(1, 'rgba(0,0,0,0)');
+      c2d.globalCompositeOperation = 'destination-out';
       c2d.fillStyle = ramp;
       c2d.fillRect(0, 0, copy.width, blend);
       return copy;
