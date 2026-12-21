@@ -18,7 +18,9 @@ portrait and on the left in landscape: EVENTS (big), GARAGE, BUY & SELL, BANK, M
   longest buyable vehicle (tractor + trailer - kingpin overlap: Scanyah 6.0 + 13.6 trailer - 1 = 18.6
   m, + 2 m each end = 23 m: tools/scratch/_hubdata.mjs).
 - game/hubscene.ts: the held camera view (CamState.scene via renderer.setScene), the garage zoom,
-  the veil (blur + zoom, CSS on the wall clock), endHub. game/menuflow.ts enterHub: leaveRace, the
+  the fly between the main menu and the home (flyOut / flyIn: the real camera lifts off, zooms out
+  and slides one way while the canvas blurs; the level swaps at the peak; the camera lands on the
+  held view, blur clearing; 1.0 s out, 1.1 s in; menu/fly.ts moves the menu pieces), endHub. game/menuflow.ts enterHub: leaveRace, the
   level behind the loading screen, selectCar, the vehicle reset onto the pitch and parked
   (ai/standing.ts parkCar), shared.hub. game/sim.ts: while shared.hub the input is held still.
 - menu/storyhome.ts (the home), storyscreens.ts (EVENTS, LICENCES, next screens, MORE, HOMES),
