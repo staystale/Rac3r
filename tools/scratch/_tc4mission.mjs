@@ -56,14 +56,17 @@ const lines = await page.evaluate(async () => {
   await at('leaving the bay, on the road', 24, -133.5, Math.PI, 300);
   await wait(1200); log.push(`in the finish box, still           ${say()} mission ${E.missionRunning() ? 'running' : 'ended'}`);
   // (3) mission 5: hold and move off
+  E.missionById('tc5').rules.minors = 99;   // (the walk teleports: no signals, so the minors must not end it)
   E.setMission('tc5'); game.restart(); await wait(2500); await closeCards();
   const gate = async (x, y, h) => { put(x - Math.cos(h) * 2.5, y - Math.sin(h) * 2.5, h, 5); await wait(120); put(x + Math.cos(h) * 2.5, y + Math.sin(h) * 2.5, h, 5); await wait(150); };
   const S0 = Math.PI / 2;
   for (const [x, y, h] of [[-150, -18, S0], [-120, 0, 0], [-60, 0, 0], [-23, 0, 0], [23, 0, 0]]) await gate(x, y, h);
   log.push(`at the hill, before the box        ${say()}`);
+  inp.handbrake = 1;   // (on the 8 % slope a car left alone rolls back)
   put(57.5, -2, 0, 0); await wait(1300); log.push(`hill box, still 1.3 s              ${say()}`);
   await wait(1500); log.push(`  ... 2.8 s                        ${say()}`);
   await wait(1500); log.push(`  ... 4.3 s (hold over?)           ${say()}`);
+  inp.handbrake = 0;
   put(66, -2, 0, 3); await wait(300); put(74, -2, 0, 3); await wait(500); log.push(`moved off 16 m                     ${say()}`);
   await wait(1200); { const sh = E.dueSheet(); log.push('   sheet: ' + (sh ? sh.headline + ' | ' + sh.lines.filter((l) => !l.ok || l.advisory).map((l) => l.label + ': ' + l.value).join('; ') : 'none yet')); }
   for (const [x, y, h] of [[180, 0, 0], [204, 30, S0], [188, 62, Math.PI]]) await gate(x, y, h);
