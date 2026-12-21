@@ -12,6 +12,7 @@ import { FIX } from '../core/fixes.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
+import { recordPass } from '../story/store.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
@@ -182,7 +183,9 @@ function nosePast(mission: Mission): number {
  */
 function finish(why: MissionWhy): void {
   if (!run) return;
-  run.sheet = makeSheet(run, why);
+  // (?story: a pass is written into the Story save; the driving test earns the licence)
+  const isLicence = why === 'done' && recordPass(run.mission.id);
+  run.sheet = makeSheet(run, why, isLicence);
   run.doneAt = performance.now();
 }
 
@@ -551,10 +554,12 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
  * The end sheet of a run.
  * @param active the run
  * @param why why it ended
+ * @param isLicence the driving licence was earned by this pass
  * @returns the sheet
  */
-function makeSheet(active: Run, why: MissionWhy): MissionSheet {
+function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionSheet {
   const mission = active.mission, lines = linesOf(active, why);
+  if (isLicence) lines.unshift({ label: 'DRIVING LICENCE', value: 'EARNED', ok: true });
   const advice = lines.filter((line) => line.advisory).length;
   const [one, many] = mission.rules.minors !== undefined
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];

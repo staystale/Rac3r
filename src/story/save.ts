@@ -24,7 +24,7 @@ export interface StorySave {
   rep: number;
   licences: string[];
   owned: string[];   // car ids; empty until stage 5
-  done: string[];   // event ids done
+  done: string[];   // ids done: events (stage 2+) and Test Centre missions ('tc1' .. 'tc6')
   tried: boolean;   // started the Test Centre missions in Story
   started: boolean;   // the start (difficulty, name, number) was finished
 }
@@ -91,6 +91,24 @@ export function sanitise(raw: unknown): StorySave | null {
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
     licences: toIds(data.licences, LICENCES), owned: toIds(data.owned), done: toIds(data.done),
     tried: data.tried === true, started: data.started === true };
+}
+
+/** The mission whose pass earns the driving licence: the driving test. */
+export const DRIVING_TEST_ID = 'tc5';
+
+/**
+ * Records a passed mission in the save; the driving test also earns the driving licence. A
+ * licence and a done mission are never taken back (a later failure never reaches here).
+ * @param save the save, changed in place
+ * @param missionId the mission passed
+ * @returns the licence was earned just now
+ */
+export function recordMissionPass(save: StorySave, missionId: string): boolean {
+  if (!ID_SHAPE.test(missionId)) return false;
+  if (!save.done.includes(missionId) && save.done.length < MAX_LIST) save.done.push(missionId);
+  const isEarned = missionId === DRIVING_TEST_ID && !save.licences.includes('driving');
+  if (isEarned) save.licences.push('driving');
+  return isEarned;
 }
 
 /** Older save shapes upgraded one version at a time (none yet: version 1 is the first). */

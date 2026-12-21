@@ -103,6 +103,16 @@ A restart keeps `tried`, and the licences, so the gate never closes again. Test 
 Centre-only filter lives in `levelsOfCat` (menu/tracks.ts); direct links (`?level=...`, tools) are not
 gated, only the menu.
 
+## 3b. The licence and the missions done
+
+Passing Mission 5 (id `tc5`, the driving test) with a Story save adds `'driving'` to `licences`
+(`story/save.ts recordMissionPass`, written at once); the gate opens. `done` holds the Test Centre
+mission ids passed (`tc1`..`tc6`) as well as event ids later (same id shape, sanitised the same).
+The sheet's first row says DRIVING LICENCE EARNED. A licence is never removed by a later fail. The
+mission list (Story save present only) shows a passed mission blue with a tick and PASSED, the test
+LICENCE HELD; every mission can still be played again. RESTART STORY empties `done`, keeps the
+licences.
+
 ## 4. Reused
 
 `Profile.name` / `raceNum`, `addNameField`, `addRaceNumberRow`, `checkName`; `addPane`,

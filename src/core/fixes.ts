@@ -182,4 +182,8 @@ export const FIX = {
   // Story backed out of; then the Test Centre only until the licence) (story/save.ts,
   // menu/story.ts); off, the menu as it was
   story: atLoad('story'),
+  // ?indcancel=1 (owner 12-21: "it comes off mid-roundabout"): the indicator cancels like a real
+  // stalk: only when the wheel UNWINDS after a real turn (about 30 degrees) the signalled way,
+  // never while still turning that way (game/indicator.ts); off, as it was
+  indcancel: atLoad('indcancel'),
 };

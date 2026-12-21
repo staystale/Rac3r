@@ -9,6 +9,8 @@ import { hideMenu, showMenu } from '../menu.ts';
 import { showTrackSelect } from './tracks.ts';
 import { missionById, missionsOf } from '../missions/engine.ts';
 import { missionNumber } from '../missions/testcentre.ts';
+import { missionProgress } from '../story/store.ts';
+import { DRIVING_TEST_ID } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission, MissionSheet } from '../missions/types.ts';
 
@@ -124,14 +126,20 @@ export function showMissionList(menu: Menu, levelId: string, launch: (mission: M
   const panel = addPane(menu, false);
   addElement(panel, 'h2', 'MISSIONS');
   addElement(panel, 'div', 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
+  // (?story with a save: a passed mission is ticked and blue; it can still be played again)
+  const progress = missionProgress();
   for (const mission of missionsOf(levelId)) {
+    const isHeld = !!progress && progress.hasLicence && mission.id === DRIVING_TEST_ID;
+    const isPassed = isHeld || (!!progress && progress.done.includes(mission.id));
     const button = addButton(menu, panel, '', () => {
       hideMenu(menu);
       launch(mission);
-    }, 'cat');
+    }, isPassed ? 'cat passed' : 'cat');
     const text = addElement(button, 'div', '', 'tx');   // (as the track types' rows)
-    addElement(text, 'span', missionNumber(mission.id) + ' · ' + mission.title, 'nm');
-    addElement(text, 'span', mission.blurb, 'k');
+    addElement(text, 'span', missionNumber(mission.id) + ' · ' + mission.title
+      + (isPassed ? ' \u2713' : ''), 'nm');
+    const status = isHeld ? 'LICENCE HELD \u2713 · ' : isPassed ? 'PASSED \u2713 · ' : '';
+    addElement(text, 'span', status + mission.blurb, 'k');
   }
   addButton(menu, panel, '◀ BACK', back);
 }

@@ -58,8 +58,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'before replacing). RESTART STORY: it asks, keeps only licences, lets you change the '
       + 'difficulty. BACK to the main menu: TEST MODE opens but shows only the Test Centre. '
       + 'DRIVING TEST starts a mission and does the same. Settings, Accolades, Credits always '
-      + 'open. Without &story=1 the menu is as before.',
-    wrong: 'TEST MODE open before you tried Story, other tracks listed before the licence, the '
+      + 'open. Pass Mission 5 (the driving test): the sheet says DRIVING LICENCE EARNED, TEST MODE '
+      + 'opens fully and STORY shows LICENCES: DRIVING. Open the mission list: each mission you '
+      + 'passed is blue with a tick and PASSED, the test says LICENCE HELD; they can still be '
+      + 'played again. Add &indcancel=1: an indicator goes off only after a real turn and '
+      + 'the wheel coming back, never while you are still turning that way. Without '
+      + '&story=1 the menu is as before.',
+    wrong: 'a passed test with no licence, a passed mission not ticked (or ticked in orange), the '
+      + 'licence lost after failing the test again, the indicator going off mid-turn or '
+      + 'staying on for ever after a turn, TEST MODE open before you tried Story, other tracks '
+      + 'listed before the licence, the '
       + 'difficulty changeable without a restart, a code that breaks the game when pasted wrong '
       + '(it should only say why), your name or number lost, Test mode records mixed with Story.',
   },

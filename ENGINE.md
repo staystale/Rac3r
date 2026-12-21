@@ -2289,3 +2289,17 @@ placeholder, SAVE CODE, RESTART STORY. `menu/tracks.ts`: STORY opens, TEST MODE 
 driving test is tried or Story backed out of; then only the Test Centre until the `driving` licence
 (nothing writes that yet: stage 2). With `?story` off the menu is as before. Checks:
 `node tools/storysavecheck.mjs`, pictures `tools/scratch/_story1shots.mjs`.
+
+LICENCE AND TICKS (12-21): `missions/engine.ts finish()` calls `story/store.ts recordPass(id)` on a
+pass (?story with a save): `recordMissionPass` (save.ts) writes the mission id into `save.done`
+(ids `tc1`..`tc6`, sanitised like the rest) and, for the driving test `tc5`, `'driving'` into
+`save.licences` (never removed; a failed run never reaches it); the sheet gets a first row
+DRIVING LICENCE: EARNED. `menu/missionsheet.ts showMissionList` reads `missionProgress()`: a passed
+mission is class `cat passed` (blue `#4fd8ff` as the sheet's PASSED, CSS in pixelstyle.ts), a tick
+and `PASSED \u2713` in its blurb; the test with the licence says `LICENCE HELD`. Story only (no save,
+no ticks; Test mode has no mission record). A restart empties `done` (licences stay).
+
+`?indcancel` (game/indicator.ts): the player's indicator cancels only after a turn of 0.52 rad (30
+degrees) its way, with the wheel under 0.08 and the car no longer turning (under 0.1 rad/s) its
+way (and the 8 s timer as before). Off: the earlier rule (wheel past 0.35 then under 0.08, or 8 s). Proof
+`tools/scratch/fx-indicator.mjs`.
