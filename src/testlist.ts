@@ -28,8 +28,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'game (not a much lighter brake: the first brake is about the same, 0.6 to 1.0 g). '
       + 'Watch the single-seaters at that kink: they now brake without locking their wheels (no '
       + 'smoke or straight-on slide under braking) and run at the limit there; the lap times are '
-      + 'the same or quicker. On the hill climb the car crosses the finish line at nearly the plain '
-      + 'game\'s speed (a little lifted for the run-out).',
+      + 'the same or quicker. On the hill climb the car crosses the finish line at nearly the '
+      + 'plain game\'s speed (a little lifted for the run-out).',
     wrong: 'More cars off the road or spinning at the kink or at corner exits than the plain '
       + 'game (single-seaters most of all), a car braking so late it overshoots a bend, a '
       + 'push that ends in a spin, more contact in packs through a bend, the wet looking '
