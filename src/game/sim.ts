@@ -46,6 +46,10 @@ import { stepMoreSounds } from './moresounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { aiTrailers, stepRigTrailer } from './rigstep.ts';
 import { addSimMs, simNow } from '../ui/simclock.ts';
+import { FIX } from '../core/fixes.ts';
+import {
+  looseFieldKept, noteStartVelocities, startVelocityX, startVelocityY,
+} from './loosefield.ts';
 import { towedBodies } from '../physics/trailer.ts';
 
 export function recoverCar(why: unknown) {
@@ -604,12 +608,16 @@ export function stepLooseCones(tcars: TrafficVehicle[]) {
   // within 60 m of you knocks the litter too — a knocked tyre on the road is something they
   // then have to hit)
   {
-    const field = looseField(tcars), startVel = field.map((racer) => [racer.vx, racer.vy]);
+    const kept = FIX.coneskip;
+    const field = kept ? looseFieldKept(tcars) : looseField(tcars);
+    const startVel = kept ? null : field.map((racer) => [racer.vx, racer.vy]);
+    if (kept) noteStartVelocities(field);
     // planks a smashed marshal hut threw out join the loose objects (world/marshalbox.ts)
     const planks = takeThrownPlanks();
     if (planks.length) game.cones.spawn(planks);
     game.cones.step(field.length === 1 ? field[0] : field, PHYSICS_STEP_SECONDS);
-    field.forEach((racer, i) => hit(racer, startVel[i][0], startVel[i][1]));
+    field.forEach((racer, i) => (startVel ? hit(racer, startVel[i][0], startVel[i][1])
+      : hit(racer, startVelocityX(i), startVelocityY(i))));
     // DAMAGE: a torn-off wheel becomes a loose tyre, thrown from its corner with the car's
     // speed and outward
     for (const racer of field) while (racer.wheelSpawn && racer.wheelSpawn.length) {

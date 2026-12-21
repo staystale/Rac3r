@@ -115,6 +115,10 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?coneskip=1 (frame drops Fix 4, the SAME game): the loose-cone step keeps and reuses its list
+  // of cars and their start velocities (game/loosefield.ts) instead of making four new arrays a
+  // sim step; the cars, their order and every call are as before; off, as before
+  coneskip: atLoad('coneskip'),
   // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
   // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
