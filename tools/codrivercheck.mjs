@@ -23,7 +23,7 @@ const browser = await launchBrowser({ args: ['--disable-gpu', '--autoplay-policy
 let bad = 0;
 try {
   const errors = [];
-  const page = await openPage(browser, srv.url, STAGE, errors, '&codriver=1');
+  const page = await openPage(browser, srv.url, STAGE, errors, '&skip=world');   // the sim and the voice do not need the world drawn: several times faster
   await page.evaluate(async (timing) => (await import('/src/core/codriver.ts')).setCoDriverTiming(timing), TIMING);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((id) => window.__game.launch(id, 'rally-4x4', { ai: 0 }), STAGE);
