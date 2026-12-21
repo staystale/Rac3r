@@ -34,17 +34,17 @@ try {
   const status = () => page.evaluate(() => {
     const game = window.__game;
     const entries = game.flow ? game.flow.entries.filter((entry) => !entry.player) : [];
-    return { done: entries.filter((entry) => entry.finish != null).length,
+    return { done: entries.filter((entry) => entry.finish != null).length, all: entries.length,
       state: game.flow ? game.flow.state : 'no flow', raceT: Math.round(game.race.t) };
   });
   let frames = 0, now = await status();
-  while (frames < CAP && now.done < field.length) {
+  while (frames < CAP && now.done < now.all) {
     await page.evaluate((count) => window.__rt.step(count), STEP);
     frames += STEP;
     now = await status();
   }
   console.log(`after ${frames} frames (race time ${now.raceT} s, flow ${now.state}): `
-    + `${now.done} of ${field.length} AI home`);
+    + `${now.done} of ${now.all} AI home (${field.length} from the start line)`);
   const times = await page.evaluate(() => window.__game.flow.entries.filter((entry) =>
     !entry.player).map((entry) => `${entry.car.spec.id} ${entry.time == null ? 'not home'
     : entry.time.toFixed(1) + ' s'}`));
