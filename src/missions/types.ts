@@ -155,4 +155,5 @@ export interface SheetLine { label: string; value: string; ok: boolean; advisory
 export interface MissionSheet {
   id: string; title: string; pass: boolean; why: MissionWhy; headline: string;
   lines: SheetLine[]; timeS: number; next: string | null;
+  licence?: boolean;   // the driving licence was earned by this pass (?story)
 }

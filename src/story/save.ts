@@ -16,6 +16,12 @@ export const START_MONEY: Record<StoryDiff, number> = {
 /** The licences a save may hold. */
 export const LICENCES = ['driving', 'advanced', 'ards'] as const;
 
+/** How many colours the licence's helmet and visor can be (menu/licencecard.ts holds the table). */
+export const LICENCE_COLOURS = 8;
+
+/** The driving licence's card (?licacc): the helmet and visor colour picks and the game day. */
+export interface LicenceCard { helmet: number; visor: number; day: number }
+
 /** The Story save. Name and race number stay in the profile (Settings). */
 export interface StorySave {
   v: number;
@@ -27,6 +33,7 @@ export interface StorySave {
   done: string[];   // ids done: events (stage 2+) and Test Centre missions ('tc1' .. 'tc6')
   tried: boolean;   // started the Test Centre missions in Story
   started: boolean;   // the start (difficulty, name, number) was finished
+  card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -65,6 +72,7 @@ export function restartSave(save: StorySave, diff: StoryDiff): StorySave {
   const fresh = newSave(diff, save.licences);
   fresh.tried = save.tried;
   fresh.started = true;
+  if (save.card) fresh.card = { ...save.card };
   return fresh;
 }
 
@@ -79,6 +87,21 @@ const toIds = (value: unknown, allowed?: readonly string[]): string[] => {
 };
 
 /**
+ * A licence card from anything: both picks a whole index of the colour table, the day a whole
+ * number of game days.
+ * @param value the parsed value
+ * @returns the card, or undefined when it is not one
+ */
+function toCard(value: unknown): LicenceCard | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const isPick = (pick: unknown): pick is number => typeof pick === 'number'
+    && Number.isInteger(pick) && pick >= 0 && pick < LICENCE_COLOURS;
+  if (!isPick(data.helmet) || !isPick(data.visor)) return undefined;
+  return { helmet: data.helmet, visor: data.visor, day: toCount(data.day) };
+}
+
+/**
  * Rebuilds a save from anything: every field is checked and clamped, unknown keys dropped.
  * @param raw the parsed value
  * @returns the clean save, or null when it is not a save at all (no valid difficulty)
@@ -88,9 +111,10 @@ export function sanitise(raw: unknown): StorySave | null {
   const data = raw as Record<string, unknown>;
   const diff = STORY_DIFFS.find((entry) => entry === data.diff);
   if (!diff) return null;
+  const card = toCard(data.card);
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
     licences: toIds(data.licences, LICENCES), owned: toIds(data.owned), done: toIds(data.done),
-    tried: data.tried === true, started: data.started === true };
+    tried: data.tried === true, started: data.started === true, ...(card ? { card } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */
@@ -101,13 +125,16 @@ export const DRIVING_TEST_ID = 'tc5';
  * licence and a done mission are never taken back (a later failure never reaches here).
  * @param save the save, changed in place
  * @param missionId the mission passed
+ * @param cardDay ?licacc: the game day to write on the licence card (null: no card is made)
  * @returns the licence was earned just now
  */
-export function recordMissionPass(save: StorySave, missionId: string): boolean {
+export function recordMissionPass(save: StorySave, missionId: string,
+  cardDay: number | null = null): boolean {
   if (!ID_SHAPE.test(missionId)) return false;
   if (!save.done.includes(missionId) && save.done.length < MAX_LIST) save.done.push(missionId);
   const isEarned = missionId === DRIVING_TEST_ID && !save.licences.includes('driving');
   if (isEarned) save.licences.push('driving');
+  if (isEarned && cardDay !== null) save.card = { helmet: 0, visor: 0, day: toCount(cardDay) };
   return isEarned;
 }
 

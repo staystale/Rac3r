@@ -577,7 +577,8 @@ function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionShe
   const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)
     : HEADLINE[why];
   return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
-    timeS: active.t, next: why === 'done' ? mission.next ?? null : null };
+    timeS: active.t, next: why === 'done' ? mission.next ?? null : null,
+    ...(isLicence ? { licence: true } : {}) };
 }
 
 /**

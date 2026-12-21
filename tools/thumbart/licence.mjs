@@ -1,7 +1,9 @@
 // tools/thumbart/licence.mjs - the parody photocard DRIVING LICENCE for ACCOLADES, drawn by script
 // into assets/accolades/licence-driving.png (128 x 80, hard pixels, the 1 px dark rim of the
-// owner's painted icons). The NAME field is left empty: the game writes the Story name into it
-// at runtime (NAME_BOX below is where). No real logo, flag or crest: a generic helmet head.
+// owner's painted icons). The NAME and the NUMBER are left empty: the game writes the Story name
+// and the licence number at runtime (NAME_BOX, NUMBER_AT below). The helmet is drawn in two
+// marker colours (HELMET, VISOR) that the game swaps for the player's picks (menu/licencecard.ts
+// keeps the same two values). No real logo, flag or crest: a generic helmet head.
 //   node tools/thumbart/licence.mjs [zoomed-preview-dir]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,8 +14,12 @@ import { encodePng } from '../lib/png.mjs';
 const WIDTH = 128, HEIGHT = 80;
 // where the game draws the Story name: left px, top px, width px, height px
 export const NAME_BOX = { x: 46, y: 25, w: 76, h: 11 };
+// where the licence number goes: left px, top px, width px
+export const NUMBER_AT = { x: 54, y: 40, w: 70 };
+// the recolourable helmet and visor: the game swaps exactly these two pixel colours
+export const HELMET = '#5a3e68', VISOR = '#fcf2fc';
 const INK = '#2a1a2e', RIM = '#3a2018', BODY = '#e6c4ee', BAND = '#f08cb8', BAND_LOW = '#c8648e';
-const PALE = '#f8e6f8', WELL = '#fdf4fd', SHADE = '#c9a2d6', HEAD = '#7a5a88', HEAD_LOW = '#5a3e68';
+const PALE = '#f8e6f8', WELL = '#fdf4fd', SHADE = '#c9a2d6', HEAD = '#7a5a88', HEAD_LOW = HELMET;
 const HOLO = ['#7fe8ff', '#b890ff', '#ffe27a', '#8cffb0'];
 const DIGITS = {
   0: '###|#.#|#.#|#.#|###', 1: '.#.|##.|.#.|.#.|###', 2: '##.|..#|.#.|#..|###',
@@ -74,7 +80,7 @@ function portrait(pic) {
   pic.ellipse(24, 62, 15, 11, HEAD);
   pic.ellipse(24, 38, 9, 11, HEAD);
   pic.ellipse(24, 33, 10, 10, HEAD_LOW);
-  pic.rect(15, 35, 19, 5, WELL);
+  pic.rect(15, 35, 19, 5, VISOR);
   pic.rect(15, 41, 19, 1, HEAD_LOW);
   pic.rect(9, 52, 30, 5, SHADE);
   pic.rect(5, 58, 38, 21, BODY);
@@ -111,7 +117,6 @@ export function drawLicence() {
   pic.rect(NAME_BOX.x - 1, NAME_BOX.y - 1, NAME_BOX.w + 2, NAME_BOX.h + 2, SHADE);
   pic.rect(NAME_BOX.x, NAME_BOX.y, NAME_BOX.w, NAME_BOX.h, WELL);
   write(pic, '4.', 44, 41, INK);
-  write(pic, 'RAC3R-27-1221', 54, 41, INK);
   write(pic, '9.', 44, 52, INK);
   bigB(pic, 54, 54);
   write(pic, 'CAT', 64, 59, INK);

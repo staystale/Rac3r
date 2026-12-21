@@ -5,6 +5,9 @@
 // its direction), each car by its proper name with its time.
 import { addPane, addButton, addElement } from './widgets.ts';
 import { loadProfile } from './profile.ts';
+import { FIX } from '../core/fixes.ts';
+import { addCard, fillLicencePicker } from './licencecard.ts';
+import { licenceCard } from '../story/store.ts';
 import { listGhosts } from '../game/ghostcar.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { carNameOf } from './ghostrow.ts';
@@ -59,6 +62,29 @@ function byTrack(entries: GhostEntry[]): [string, GhostEntry[]][] {
 }
 
 /**
+ * The DRIVING LICENCE box (?licacc): the card once the Story save holds the licence, else a
+ * locked line. CHANGE HELMET opens the colour picker over the card.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param reopen shows ACCOLADES again
+ */
+function addLicenceBox(menu: Menu, panel: HTMLElement, reopen: () => void): void {
+  const box = addBox(panel, 'DRIVING LICENCE');
+  const card = licenceCard();
+  if (!card) {
+    addElement(box, 'div', 'LOCKED · PASS THE DRIVING TEST', 'sub');
+    return;
+  }
+  const profile = loadProfile();
+  addCard(box, card, profile.name ?? '', profile.raceNum, '100%');
+  addButton(menu, box, 'CHANGE HELMET ›', () => {
+    const next = addPane(menu, false) as HTMLElement;
+    addElement(next, 'h2', 'DRIVING LICENCE');
+    fillLicencePicker(menu, next, profile.name ?? '', profile.raceNum, 'DONE ▶', reopen);
+  });
+}
+
+/**
  * ACCOLADES: the Story's trophies, then the test mode's fastest laps.
  * @param menu the menu context
  * @param back reopens SETTINGS
@@ -67,6 +93,8 @@ function byTrack(entries: GhostEntry[]): [string, GhostEntry[]][] {
 export function showAccolades(menu: Menu, back: () => void, resume?: () => void): void {
   const panel = addPane(menu, false) as HTMLElement;
   addElement(panel, 'h2', 'ACCOLADES');
+  const reopen = () => showAccolades(menu, back, resume);
+  if (FIX.licacc) addLicenceBox(menu, panel, reopen);
   const trophies = loadProfile().trophies || [];
   const trophyBox = addBox(panel, 'TROPHIES');
   if (!trophies.length) {

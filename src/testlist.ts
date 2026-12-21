@@ -73,6 +73,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'looking different, anything different with the switch off.',
   },
   {
+    id: 'licacc',
+    added: '2026-12-21',
+    name: 'The driving licence card in ACCOLADES, with helmet colours',
+    where: 'Test link + &story=1&licacc=1: STORY, DRIVING TEST, then SETTINGS > ACCOLADES',
+    try: 'Before the licence, ACCOLADES shows DRIVING LICENCE: LOCKED, PASS THE DRIVING TEST. Pass '
+      + 'Mission 5: the sheet has COLLECT YOUR LICENCE. It shows the pink card with your Story '
+      + 'name, a number RAC3R-race number-the game day, and two rows of colours: pick the helmet '
+      + 'and the visor, DONE. In ACCOLADES the card sits at the top; CHANGE HELMET picks again. '
+      + 'The picks stay after a reload and in a SAVE CODE. Without &licacc=1 nothing is added.',
+    wrong: 'no card after the licence, a wrong or empty name, a blurry card, colours that do not '
+      + 'stay, text outside the card, anything shown without &licacc=1.',
+  },
+  {
     id: 'story',
     added: '2026-12-21',
     name: 'Story, stage 1: its own save, the start, the save code and the Test mode gate',
