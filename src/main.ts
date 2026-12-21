@@ -58,7 +58,7 @@ import {
 } from './game/menuflow.ts';
 import { holdPitch, zoomOnVehicle, zoomBack, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt }
   from './game/hubscene.ts';
-import { warmCountryside } from './game/countryside.ts';
+import { warmTransit } from './game/transit.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
 import { endBootBar } from './game/bootbar.ts';
@@ -311,7 +311,7 @@ if (shared.MENU) {
   // the track thumbnails, read in the background (shipped: menu/thumbfiles.ts)
   prepareThumbs();
   // (?storyhub: the fly's countryside painted once, in a quiet moment of the menu)
-  if (FIX.storyhub) setTimeout(warmCountryside, 6000);
+  if (FIX.storyhub) setTimeout(warmTransit, 6000);
   enterMenu();
   shared.menu!.show();
   // the sounds of the race behind the menu start coming in now, before any tap (audioprefetch.ts)
