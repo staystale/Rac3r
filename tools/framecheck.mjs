@@ -21,7 +21,7 @@ const cdp = await ctx.newCDPSession(p); const rate = Number(process.env.CPU || 4
 await p.addInitScript(() => {
   const raf = window.requestAnimationFrame.bind(window); window.__raf = raf; window.__work = [];
   window.requestAnimationFrame = (cb) => raf((t) => {
-    const t0 = performance.now(); try { cb(t); } finally { window.__work.push(performance.now() - t0); }
+    const t0 = performance.now(); try { cb(t); } finally { window.__work.push(performance.now() - t0); if (window.__simGet) window.__simRows.push(window.__simGet()); }
   });
 });
 const extra = process.argv[3] || '';
@@ -35,10 +35,12 @@ const lv = process.argv[2] || 'test-track';
 // launch a session, then let the demo driver drive it (the same driver as the menu demo lap)
 const damageAt = process.env.DAMAGE_AT ? Number(process.env.DAMAGE_AT) : -1;
 const spanMs = process.env.SPAN_S ? Number(process.env.SPAN_S) * 1000 : 0;
-const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive]) => {
+const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive, simClock]) => {
   // (an async function, not a promise with an async executor: an error in it rejects the evaluate)
   const g = window.__game;
   const A = await import('/src/ai/autodrive.ts');
+  // SIMCLOCK=1 (with &report=1): each frame's sim clock (ui/simclock.ts), printed below
+  if (simClock) { window.__simRows = []; window.__simGet = (await import('/src/ui/simclock.ts')).takeSimStats; }
   if (hwDrive && lv === 'highway') {
     // HW_DRIVE=1: the endless road is launched as the setup does (5 AI, default traffic) and driven
     // by the highway AI driver, as tools/hwprofile.mjs does (the autodriver leaves the car parked)
@@ -63,10 +65,10 @@ const r = await p.evaluate(async ([lv, damageAt, crush, spanMs, hwDrive]) => {
   const panelsOff = () => { for (const car of [g.car, ...(g.ai || []).map((entry) => entry.car)]) { car.partLost = 'bonnet:0,bumper:0,wing:0,wing:1,wing:2,wing:3,boot:2,bumper:2,panel:1'; if (crush) Object.assign(car, { dmg: [0.5, 0.45, 0.45, 0.5], crushL: [0.5, 0.4, 0.4, 0.3], crushS: [0.1, 0.3, 0.1, 0.3] }); } };
   return new Promise((res) => {
     const tStart = performance.now();
-    function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; n++; if (spanMs ? now - tStart < spanMs : n < 600) window.__raf(f); else res({ work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, noDrive: window.__noDrive || '', steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy) }); }
+    function f(now) { if (n === damageAt) panelsOff(); times.push(now - last); last = now; n++; if (spanMs ? now - tStart < spanMs : n < 600) window.__raf(f); else res({ work: window.__work.slice(w0), times, tiles: g.renderer.groundRenders, tileMs: g.renderer.tileMs, noDrive: window.__noDrive || '', steps: g.stepsLastFrame || 0, moving: (g.ai || []).filter((entry) => Math.hypot(entry.car.vx, entry.car.vy) > 2).length, ai: (g.ai || []).length, speed: Math.hypot(g.car.vx, g.car.vy), simRows: window.__simRows || [] }); }
     window.__raf(f);
   });
-}, [lv, damageAt, !!process.env.DAMAGE_CRUSH, spanMs, !!process.env.HW_DRIVE]);
+}, [lv, damageAt, !!process.env.DAMAGE_CRUSH, spanMs, !!process.env.HW_DRIVE, !!process.env.SIMCLOCK]);
 const t = r.times.slice(30).sort((a, b) => a - b);
 const pct = (q) => t[Math.floor(q * (t.length - 1))].toFixed(1);
 console.log(`${lv} (CPU x${rate}, autodrive lap): frame ms median ${pct(0.5)} | p95 ${pct(0.95)} | worst ${t[t.length - 1].toFixed(1)} | frames over 33 ms: ${t.filter((x) => x > 33).length} of ${t.length} | tiles painted ${r.tiles}, ${(r.tileMs / r.tiles).toFixed(1)} ms each`);
@@ -76,6 +78,18 @@ console.log(`${lv} work ms median ${wp(0.5)} | p95 ${wp(0.95)} | worst ${wk[wk.l
   `| over 8 ms: ${wk.filter((x) => x > 8).length} ` +
   `| over 14 ms: ${wk.filter((x) => x > 14).length} ` +
   `| over 16.7 ms: ${wk.filter((x) => x > 16.7).length} | over 33 ms: ${wk.filter((x) => x > 33).length} of ${wk.length} frames`);
+if (process.env.SIMCLOCK) {
+  // the sim's clock per frame (SIM_FIELDS order): mean ms over all frames, and over the frames whose
+  // steps took over 6 ms together (the phone report's "sim over 6 ms"), with the slowest step
+  const names = ['phys', 'ai', 'aiPhys', 'aiThink', 'aiRest', 'clamp', 'ground', 'traffic', 'contacts', 'cones', 'marks', 'lamps', 'world', 'flow', 'steps', 'maxStep'];
+  const rows = r.simRows.slice(30);
+  const mean = (list) => names.map((name, i) => name + ' ' + (list.reduce((sum, row) => sum + row[i], 0) / (list.length || 1)).toFixed(2)).join(' | ');
+  const heavy = rows.filter((row) => row[14] > 6);
+  console.log(lv + ' SIMCLOCK all ' + rows.length + ' frames: ' + mean(rows));
+  console.log(lv + ' SIMCLOCK sim>6ms ' + heavy.length + ' frames: ' + mean(heavy));
+  const worst = rows.map((row) => row[15]).sort((a, b) => a - b);
+  console.log(lv + ' SIMCLOCK slowest single step: median ' + worst[worst.length >> 1].toFixed(2) + ' | p99 ' + worst[Math.floor(worst.length * 0.99)].toFixed(2) + ' | max ' + worst[worst.length - 1].toFixed(2) + ' ms');
+}
 if (process.env.FLJSON) {
   // FLJSON=1: one JSON line for tools/scratch/fl-sweep.mjs (frame gap and our work per frame; a gap over 20 ms is a missed 60 Hz refresh)
   const q = (arr, f) => +arr[Math.floor(f * (arr.length - 1))].toFixed(2);

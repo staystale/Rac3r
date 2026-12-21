@@ -13,9 +13,11 @@
 //   our work took (sim, draw, HUD): the gap between frames left over is the browser's own;
 // - each draw layer's time (render/layerclock.ts; the cars and the art buffer's blits, render/
 //   screen.ts) and the HUD's, and the props drawn / walked.
+// - the sim's own clock after them (ui/simclock.ts: physics, AI, traffic, world, flow, per step);
 // Each post also carries the device's hints: the timer's name or none, visibility / focus changes,
 // the battery, the CPU pressure (Compute Pressure, where there is one), long tasks, the GPU's name.
 import { atLoad } from '../core/fixes.ts';
+import { SIM_FIELDS, resetSimClock, takeSimStats } from './simclock.ts';
 
 // on with the phone report (?report=1; REPORT=1 for the node tools), read as this module loads:
 // the renderer's layer painters are wrapped as it is made, before the reporter is
@@ -93,6 +95,7 @@ export function statFrameStart(rafNow: number) {
   frame.late = frame.start - rafNow;
   frame.no++;
   layerMs.fill(0);
+  resetSimClock();
   counts.drawn = counts.trees = counts.walked = 0;
 }
 
@@ -214,7 +217,7 @@ export function takeFrameStats(screen: HTMLCanvasElement) {
   return [round(timer.lastMs), round(glMs), round(glIdleMs), round(canvasMs), round(canvasIdleMs),
     round(frame.late),
     round(performance.now() - frame.start), ...Array.from(layerMs, round), counts.drawn,
-    counts.trees, counts.walked];
+    counts.trees, counts.walked, ...takeSimStats()];
 }
 
 /** Starts listening for the device's hints (once, with the report). */
@@ -260,7 +263,7 @@ export function takePostStats() {
   readBattery();
   const nav = navigator as Navigator & { deviceMemory?: number };
   const post = {
-    fields: STAT_FIELDS, fenceEvery: FENCE_EVERY,
+    fields: [...STAT_FIELDS, ...SIM_FIELDS], fenceEvery: FENCE_EVERY,
     timer: timer.ext ? 'EXT_disjoint_timer_query_webgl2' : timer.ext === null ? 'none'
       : 'not looked for',
     longTask: !!PerformanceObserver.supportedEntryTypes?.includes('longtask'),
