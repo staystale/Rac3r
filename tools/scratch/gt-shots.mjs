@@ -23,9 +23,10 @@ try {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => { errors.push(error.message); console.log('ERR', error.message); });
     await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1${extra}`);
-    await page.waitForFunction(() => window.__game && window.__game.launch, null, { timeout: 90000 });
+    await page.waitForFunction(() => window.__game, null, { timeout: 170000 });
+    console.log('game keys', await page.evaluate(() => Object.keys(window.__game).join(',')));
     await page.evaluate(([lv]) => window.__game.launch(lv, 'rally-4x4', { ai: 0, laps: 1 }), [levelId]);
     await page.waitForTimeout(2000);
     await page.mouse.click(W / 2, H / 2);
