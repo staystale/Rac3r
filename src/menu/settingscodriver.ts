@@ -18,6 +18,8 @@ interface Menu { root: HTMLElement; openedAt: number }
  * @param isChosen true when it is the setting now
  */
 function markChoice(button: HTMLElement, isChosen: boolean): void {
+  // (small buttons that share the row: the screen must fit a landscape phone with its BACK)
+  button.style.cssText = 'flex:1;min-width:0;min-height:44px;padding:0 4px;font-size:11px;';
   button.style.opacity = isChosen ? '1' : '0.55';
   button.style.color = isChosen ? MENU_COL.accent : '';
 }
@@ -31,7 +33,6 @@ function markChoice(button: HTMLElement, isChosen: boolean): void {
 export function showCoDriver(menu: Menu, back: () => void, resume?: () => void): void {
   const panel = addPane(menu, false) as HTMLElement;
   addElement(panel, 'h2', 'CO-DRIVER');
-  addElement(panel, 'div', 'pace notes on rally stages: a voice reads each corner', 'sub');
   const voiceRow = addElement(panel, 'div', '', 'row') as HTMLElement;
   const choices: [string, boolean][] = [['VOICE ON', false], ['MUTED', true]];
   const voiceButtons = choices.map(([label, muted]) => addButton(menu, voiceRow, label, () => {
@@ -39,7 +40,8 @@ export function showCoDriver(menu: Menu, back: () => void, resume?: () => void):
     voiceButtons.forEach((button, i) => markChoice(button, choices[i][1] === CODRIVER.muted));
   }));
   voiceButtons.forEach((button, i) => markChoice(button, choices[i][1] === CODRIVER.muted));
-  addElement(panel, 'div', 'CALL TIMING', 'sub');
+  addElement(panel, 'div', `CALL TIMING: ${LEAD_S.EARLY} / ${LEAD_S.NORMAL} / ${LEAD_S.LATE} s `
+    + 'before the corner', 'sub');
   const timingRow = addElement(panel, 'div', '', 'row') as HTMLElement;
   const timingButtons = CALL_TIMINGS.map((timing: CallTiming) => addButton(menu, timingRow,
     timing, () => {
@@ -49,7 +51,5 @@ export function showCoDriver(menu: Menu, back: () => void, resume?: () => void):
   const showTiming = () => timingButtons.forEach((button, i) => markChoice(button,
     CALL_TIMINGS[i] === CODRIVER.timing));
   showTiming();
-  addElement(panel, 'div', `EARLY reads ${LEAD_S.EARLY} s before the corner, NORMAL `
-    + `${LEAD_S.NORMAL} s, LATE ${LEAD_S.LATE} s (at your speed).`, 'sub');
   addFootRow(menu, panel, back, resume);
 }

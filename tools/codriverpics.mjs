@@ -18,7 +18,7 @@ try {
     const page = await (await browser.newContext({ viewport: { width, height }, isMobile: true,
       hasTouch: true })).newPage();
     page.on('pageerror', (err) => errors.push(String(err)));
-    const url = `${srv.url}/?touch=1&guide=0&menu=1&level=lab&codriver=1`;
+    const url = `${srv.url}/?touch=1&guide=0&menu=1&level=lab&codriver=1&loadscreen=0`;
     await page.goto(url);
     await page.waitForFunction('window.__game', null, { timeout: 120000 });
     await page.waitForSelector('#menu button', { timeout: 120000 });
@@ -35,7 +35,7 @@ try {
     await page.waitForSelector('#menu button', { timeout: 120000 });
     await page.waitForTimeout(1500);
     await page.evaluate(() => window.__game.launch('sweaty-lamb', 'rally-4x4', {}));
-    await page.waitForTimeout(2500);
+    await page.waitForTimeout(4000);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(900);
     await page.screenshot({ path: `shots/look/codriver-pause-${tag}.png` });
