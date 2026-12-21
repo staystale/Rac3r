@@ -2,6 +2,7 @@
 // codes, an old and a newer version, a hand-edited blocked name, the gate table, a restart, a
 // broken store. node tools/storysavecheck.mjs
 import * as S from '../src/story/save.ts';
+import * as B from '../src/story/bank.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
 
 let bad = 0;
@@ -129,6 +130,53 @@ check('card clamped, unknown keys dropped', JSON.stringify(oddCard.save.card)
   === JSON.stringify({ helmet: 2, visor: 3, day: 0 }));
 check('restart keeps the card', JSON.stringify(S.restartSave(carded, 'real').card)
   === JSON.stringify(carded.card));
+
+// the bank (?storybank): the limit curve, the terms, a loan through the save code, the prize share
+check('limit curve', B.limitOf(0) === 2000 && B.limitOf(15) === 4200 && B.limitOf(55) === 31600
+  && B.limitOf(100) === 100000 && B.limitOf(500) === 100000 && B.limitOf(-3) === 2000);
+const offers = B.offersAt(0).map((o) => [o.term.id, o.borrowed, o.total].join(':')).join(' ');
+check('terms at rep 0 (the mockup)', offers === 'short:2200:2420 medium:2000:2300 long:1600:1920');
+const bank = S.newSave('game');
+bank.rep = 0; bank.money = 100;
+check('payments start with the story start', B.paymentsOf(bank).length === 1
+  && B.paymentsOf(bank)[0].amount === 2200);
+check('no loan: nothing to pay off, prize kept whole', !B.canPayOff(bank) && !B.payOffEarly(bank)
+  && B.payFromPrize(bank, 500) === 500);
+check('bad term refused', B.takeLoan(bank, 'huge') === null && bank.money === 100);
+const taken = B.takeLoan(bank, 'medium');
+check('take a loan: money at once, terms kept', taken && bank.money === 2100
+  && bank.loan.owed === 2300 && bank.loan.share === 25 && bank.loan.left === 6
+  && bank.payments[0].amount === 2000);
+check('one loan at a time', B.takeLoan(bank, 'short') === null && bank.money === 2100);
+const bankBack = S.decodeSave(S.encodeSave(bank, { name: 'PLAYER', raceNum: 7 }));
+check('a loan and payments round trip through the code', 'save' in bankBack
+  && JSON.stringify(bankBack.save) === JSON.stringify(bank) && bankBack.save.loan.owed === 2300);
+check('old save without a loan loads', !('loan' in S.decodeSave(forge({ v: 1, diff: 'game',
+  money: 5 })).save) && !('payments' in S.decodeSave(forge({ v: 1, diff: 'game' })).save));
+check('pay off early refused when short', !B.canPayOff(bank) && !B.payOffEarly(bank) && !!bank.loan);
+const kept = B.payFromPrize(bank, 1000);
+check('prize share: 25% to the loan, the rest kept', kept === 750 && bank.loan.owed === 2050
+  && bank.loan.left === 5 && bank.payments[0].amount === -250);
+check('prize share never beyond what is owed', (() => {
+  const near = S.newSave('game'); B.takeLoan(near, 'short'); near.loan.owed = 100;
+  const keep = B.payFromPrize(near, 10000);
+  return keep === 9900 && !near.loan;
+})());
+bank.money = 2050;
+check('pay off early: money out, loan gone', B.canPayOff(bank) && B.payOffEarly(bank)
+  && bank.money === 0 && !bank.loan && bank.payments[0].amount === -2050);
+for (let i = 0; i < 50; i++) B.addPayment(bank, 'x', 1);
+check('payments capped at ' + S.MAX_PAYMENTS, bank.payments.length === S.MAX_PAYMENTS);
+const wildBank = S.decodeSave(forge({ v: 1, diff: 'game', loan: { term: 'evil', owed: 5, share: 5 } }));
+check('loan with an unknown term dropped', wildBank.save.loan === undefined);
+const wildLoan = S.decodeSave(forge({ v: 1, diff: 'game', loan: { term: 'long', borrowed: -5,
+  owed: 1e99, share: 500, left: 7 }, payments: [{ what: '<b>Hi</b>', amount: 12.7 }, { what: 'x',
+  amount: 0 }, 'junk', { what: 'ok', amount: 'a' }] }));
+check('loan share out of range dropped; payment words cleaned, whole pounds, junk dropped',
+  wildLoan.save.loan === undefined && wildLoan.save.payments.length === 1
+  && wildLoan.save.payments[0].what === 'bHib' && wildLoan.save.payments[0].amount === 12);
+check('restart clears the loan and payments', !S.restartSave(bank, 'real').loan
+  && !S.restartSave(taken && bank, 'real').payments);
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

@@ -185,6 +185,11 @@ export const FIX = {
   // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
   // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
   storyhub: atLoad('storyhub') && atLoad('story'),
+  // ?storybank=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 5): the home's BANK
+  // opens BARCLUNKS, a parody bank in blues and greys: your payments, the loan you hold (PAY OFF
+  // EARLY) and LOANS (the limit set by rep, three terms stated up front) (story/bank.ts,
+  // menu/storybank.ts); the strip's LOAN figure shows what is owed; off, the "comes next" screen
+  storybank: atLoad('storybank') && atLoad('storyhub') && atLoad('story'),
   // ?licacc=1 (needs ?story=1; owner 12-13 / 12-21): the driving licence is kept in ACCOLADES as a
   // pixel-art photocard with the Story name, a number from the race number and the game day it
   // was earned, and a helmet the player colours (picked when the licence is handed over after the

@@ -1,0 +1,129 @@
+// story/bank.ts - THE STORY BANK (?storybank; docs/specs/story-requirements.md section 5): the
+// ONE table of loan numbers (the limit by rep, the three terms), and the pure moves on a save: take
+// a loan, pay it off early, take the share of a prize, write a payment down. No DOM, so node can
+// test it (tools/storysavecheck.mjs). Every number here is a PROPOSAL for the owner to change.
+import type { StorySave, StoryLoan, TermId } from './save.ts';
+import { MAX_PAYMENTS, START_MONEY } from './save.ts';
+
+// pounds: the most a loan limit is (at the top rep), and the limit at rep 0
+export const LIMIT_TOP = 100000, LIMIT_START = 2000;
+// the rep that earns the top limit (the mansion's, story/homes.ts: 95, plus a little)
+export const LIMIT_REP = 100;
+// pounds: limits are rounded to this
+const LIMIT_ROUND = 100;
+
+/** One loan term: its length in events, the share of each prize, the sums as multiples. */
+export interface Term {
+  id: TermId;
+  name: string;
+  events: number;   // the term: events to repay it in
+  share: number;   // percent of each prize that goes to the loan
+  borrow: number;   // the amount borrowed, as a multiple of the limit
+  repay: number;   // the total repaid, as a multiple of the amount borrowed
+}
+
+// a SHORTER term lends slightly more; a LONGER one less (owner 12-20)
+export const TERMS: Term[] = [
+  { id: 'short', name: 'SHORT', events: 3, share: 40, borrow: 1.1, repay: 1.1 },
+  { id: 'medium', name: 'MEDIUM', events: 6, share: 25, borrow: 1.0, repay: 1.15 },
+  { id: 'long', name: 'LONG', events: 10, share: 15, borrow: 0.8, repay: 1.2 },
+];
+
+/**
+ * The loan limit rep earns: £2,000 at rep 0, rising on a curve (slow at first, faster later) to
+ * £100,000 at rep 100.
+ * @param rep the player's rep
+ * @returns pounds
+ */
+export function limitOf(rep: number): number {
+  const part = Math.min(1, Math.max(0, rep) / LIMIT_REP);
+  const raw = LIMIT_START + (LIMIT_TOP - LIMIT_START) * part * part;
+  return Math.round(raw / LIMIT_ROUND) * LIMIT_ROUND;
+}
+
+/** What a term offers at a rep: the sums stated up front. */
+export interface Offer { term: Term; borrowed: number; total: number }
+
+/**
+ * The three offers at a rep, shortest term first.
+ * @param rep the player's rep
+ * @returns the offers
+ */
+export function offersAt(rep: number): Offer[] {
+  const limit = limitOf(rep);
+  return TERMS.map((term) => {
+    const borrowed = Math.round(limit * term.borrow);
+    return { term, borrowed, total: Math.round(borrowed * term.repay) };
+  });
+}
+
+/**
+ * Writes a payment down (newest first, the list capped).
+ * @param save the save, changed in place
+ * @param what the words ("Loan taken")
+ * @param amount pounds in (plus) or out (minus)
+ */
+export function addPayment(save: StorySave, what: string, amount: number): void {
+  save.payments = [{ what, amount }, ...(save.payments ?? [])].slice(0, MAX_PAYMENTS);
+}
+
+/**
+ * The payments to show, newest first, ending with the Story start money (which is the start
+ * difficulty's and is not stored).
+ * @param save the save
+ * @returns the payments
+ */
+export function paymentsOf(save: StorySave): { what: string; amount: number }[] {
+  return [...(save.payments ?? []), { what: 'Story start', amount: START_MONEY[save.diff] }];
+}
+
+/**
+ * Takes a loan: the money arrives at once. One loan at a time.
+ * @param save the save, changed in place
+ * @param termId the term picked
+ * @returns the loan, or null (a loan is held, or no such term)
+ */
+export function takeLoan(save: StorySave, termId: TermId): StoryLoan | null {
+  const offer = offersAt(save.rep).find((entry) => entry.term.id === termId);
+  if (save.loan || !offer) return null;
+  save.money += offer.borrowed;
+  save.loan = { term: termId, borrowed: offer.borrowed, owed: offer.total, share: offer.term.share,
+    left: offer.term.events };
+  addPayment(save, 'Loan taken', offer.borrowed);
+  return save.loan;
+}
+
+/** @returns the loan can be paid off now (one is held and the money covers it) */
+export const canPayOff = (save: StorySave): boolean => !!save.loan && save.money >= save.loan.owed;
+
+/**
+ * Pays the loan off early, in full.
+ * @param save the save, changed in place
+ * @returns it was paid
+ */
+export function payOffEarly(save: StorySave): boolean {
+  if (!save.loan || !canPayOff(save)) return false;
+  save.money -= save.loan.owed;
+  addPayment(save, 'Loan paid off', -save.loan.owed);
+  delete save.loan;
+  return true;
+}
+
+/**
+ * Takes the loan's share from a prize (one call per event paid). Not wired into results yet:
+ * Story events pay no prizes. The share is never more than what is owed; one event of the term is
+ * used up; a loan paid in full goes away. Past the term (left 0) the share still comes.
+ * @param save the save, changed in place (the money is NOT added: the caller adds what is kept)
+ * @param prize pounds won
+ * @returns what the player keeps of it
+ */
+export function payFromPrize(save: StorySave, prize: number): number {
+  const loan = save.loan;
+  if (!loan || !(prize > 0)) return Math.max(0, prize || 0);
+  const paid = Math.min(loan.owed, Math.floor(prize * loan.share / 100));
+  loan.owed -= paid;
+  loan.left = Math.max(0, loan.left - 1);
+  if (paid > 0) addPayment(save, 'Loan share of prize', -paid);
+  if (loan.owed <= 0) delete save.loan;
+  return prize - paid;
+}

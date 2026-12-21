@@ -22,6 +22,19 @@ export const LICENCE_COLOURS = 8;
 /** The driving licence's card (?licacc): the helmet and visor colour picks and the game day. */
 export interface LicenceCard { helmet: number; visor: number; day: number }
 
+/** The loan terms' ids (story/bank.ts holds the table), shortest first. */
+export const TERM_IDS = ['short', 'medium', 'long'] as const;
+/** A loan term's id. */
+export type TermId = typeof TERM_IDS[number];
+
+/** The loan held (?storybank): what is still owed, the share of each prize, events left. */
+export interface StoryLoan {
+  term: TermId; borrowed: number; owed: number; share: number; left: number;
+}
+
+/** One line of the bank's payments list: words and pounds (minus is money out). */
+export interface Payment { what: string; amount: number }
+
 /** The Story save. Name and race number stay in the profile (Settings). */
 export interface StorySave {
   v: number;
@@ -34,6 +47,8 @@ export interface StorySave {
   tried: boolean;   // started the Test Centre missions in Story
   started: boolean;   // the start (difficulty, name, number) was finished
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
+  loan?: StoryLoan;   // ?storybank: the one loan held, if any
+  payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -79,6 +94,46 @@ export function restartSave(save: StorySave, diff: StoryDiff): StorySave {
 const toCount = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value)
   ? Math.max(0, Math.min(MAX_FIGURE, Math.floor(value))) : 0);
 
+// the most payments kept, the longest a payment's words may be
+export const MAX_PAYMENTS = 30;
+const MAX_WORDS = 32;
+// the characters payment words may hold (they are written into the menu, so no markup)
+const WORDS_SHAPE = /[^A-Za-z0-9 .,'+-]/g;
+
+/**
+ * The loan from anything: a known term, whole numbers, a share of 1-100; nothing owed is no loan.
+ * @param value the parsed value
+ * @returns the loan, or undefined when it is not one
+ */
+function toLoan(value: unknown): StoryLoan | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const term = TERM_IDS.find((entry) => entry === data.term);
+  const owed = toCount(data.owed), share = toCount(data.share);
+  if (!term || owed < 1 || share < 1 || share > 100) return undefined;
+  return { term, borrowed: toCount(data.borrowed), owed, share,
+    left: Math.min(99, toCount(data.left)) };
+}
+
+/**
+ * The payments list from anything: newest first, capped, words cleaned, amounts whole pounds.
+ * @param value the parsed value
+ * @returns the payments (empty when it is not a list)
+ */
+function toPayments(value: unknown): Payment[] {
+  if (!Array.isArray(value)) return [];
+  const kept: Payment[] = [];
+  for (const entry of value.slice(0, MAX_PAYMENTS)) {
+    const data = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+    const what = typeof data.what === 'string'
+      ? data.what.replace(WORDS_SHAPE, '').trim().slice(0, MAX_WORDS) : '';
+    const amount = typeof data.amount === 'number' && Number.isFinite(data.amount)
+      ? Math.max(-MAX_FIGURE, Math.min(MAX_FIGURE, Math.trunc(data.amount))) : 0;
+    if (what && amount) kept.push({ what, amount });
+  }
+  return kept;
+}
+
 const toIds = (value: unknown, allowed?: readonly string[]): string[] => {
   if (!Array.isArray(value)) return [];
   const kept = value.filter((entry): entry is string => typeof entry === 'string'
@@ -111,10 +166,12 @@ export function sanitise(raw: unknown): StorySave | null {
   const data = raw as Record<string, unknown>;
   const diff = STORY_DIFFS.find((entry) => entry === data.diff);
   if (!diff) return null;
-  const card = toCard(data.card);
+  const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
     licences: toIds(data.licences, LICENCES), owned: toIds(data.owned), done: toIds(data.done),
-    tried: data.tried === true, started: data.started === true, ...(card ? { card } : {}) };
+    tried: data.tried === true, started: data.started === true,
+    ...(card ? { card } : {}), ...(loan ? { loan } : {}),
+    ...(payments.length ? { payments } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */
