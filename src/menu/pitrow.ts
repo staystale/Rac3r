@@ -2,8 +2,8 @@
 // on/off option"), on a level with a pit lane: ON by the rules - an F1 / GT / endurance-type race
 // (a single-seater, a GT or a prototype) of more than 3 laps on a circuit over ~2 km - else OFF,
 // until the player picks.
-import { ROSTER } from '../cars.ts';
 import { addButton, addElement } from './widgets.ts';
+import { pickedCls } from './buildpick.ts';
 import type { Menu } from '../menu.ts';
 import type { Level } from '../world/types.ts';
 import type { PitLevel } from '../world/pitlane.ts';
@@ -16,13 +16,12 @@ const PIT_CLASSES = ['single', 'gt', 'proto'], SPRINT_LAPS = 3, SHORT_LAP_M = 20
  * Whether the race has pit stops: the player's pick, else the rules.
  * @param state the setup state
  * @param level the level
- * @param carId the player's car
+ * @param cls the roster class the player's car runs as (buildpick.ts pickedCls)
  * @returns on
  */
-export function pitsOnOf(state: SetupState, level: Level, carId: string): boolean {
+export function pitsOnOf(state: SetupState, level: Level, cls: string): boolean {
   if (!(level as PitLevel).pits) return false;
   if (state.pits !== undefined) return state.pits;
-  const cls = ROSTER.find((row) => row.id === carId)?.cls || '';
   return PIT_CLASSES.includes(cls) && state.opponents > 0 && state.laps > SPRINT_LAPS
     && (level.subtrack?.totalDist || 0) > SHORT_LAP_M && !level.stage && !level.joker;
 }
@@ -38,15 +37,17 @@ export function pitsOnOf(state: SetupState, level: Level, carId: string): boolea
 export function addPitRow(menu: Menu, panel: HTMLElement, level: Level, state: SetupState) {
   if (!(level as PitLevel).pits) return;
   const row = addElement(panel, 'div', '', 'row');
+  // (the class the picked version runs as: a GT3 build pits as a GT car)
+  const runningCls = () => pickedCls(menu.profile, menu.profile.active);
   const button = addButton(menu, row, 'PIT STOPS', () => {
-    state.pits = !pitsOnOf(state, level, menu.profile.active);
+    state.pits = !pitsOnOf(state, level, runningCls());
     state.paint();
   });
   button.style.flex = '1';
   const paintBefore = state.paint;
   state.paint = () => {
     paintBefore();
-    const isOn = pitsOnOf(state, level, menu.profile.active);
+    const isOn = pitsOnOf(state, level, runningCls());
     button.textContent = isOn ? 'PIT STOPS: ON' : 'PIT STOPS: OFF';
     button.classList.toggle('on', isOn);
   };

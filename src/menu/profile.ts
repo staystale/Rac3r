@@ -25,9 +25,10 @@ export interface Profile {
   // the TEST garage's upgrade levels per car (carlevels.ts; none = the car's stock;
   // Story keeps its own)
   levels?: Record<string, Partial<CarLevels>>;
-  // ?buildlist: per car, true = picked as its race series build, false = as its road car (set by
-  // the Test garage's picker, menu/buildpick.ts; upgrading never changes it)
-  build?: Record<string, boolean>;
+  // ?buildlist: per car, the race version picked (a build key, raceversions.ts) or false = its road
+  // car (set by the Test garage's picker, menu/buildpick.ts; upgrading never changes it); true =
+  // its first race version (a save from when a car had one)
+  build?: Record<string, boolean | string>;
   aiCars?: string;   // setup: AI cars of the same model or the class
   traffic?: number;   // setup: endless traffic density
   tcTraffic?: number;   // setup: the Test Centre's learner traffic, 0..1

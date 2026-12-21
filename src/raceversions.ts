@@ -1,0 +1,115 @@
+// raceversions.ts - THE RACE VERSIONS of the road versions (roadversions.ts). A road car may have
+// several race versions (a Fiester as a Rally4, a Rally2 and a WRC car): each is a BUILD with its
+// own KEY, "<road id>:<series>" ('citrone-xsarah:wrc'), the series being a racegrip.ts series.
+// Everything the road car does not say about a race version is keyed here or by the key: its
+// race levels, its spec tag, its series (tyre and aero), its class (carclass.ts builds), its race
+// row (carlevels.ts rallyRowOf). The road id stays the car's id everywhere else (the roster, the
+// painters, the saved levels, the AI's "id#n"). A bare road id stands for the car's FIRST version,
+// so a car with one version is named the same either way.
+
+/** A race version: its spec tag, its race levels [E, B, S, D, Q] and whether it takes its race
+ * row's drive where the road car's differs (a road car converted at the race DRIVETRAIN level). */
+export interface RaceVersion { tag: string; levels: number[]; takesRaceDrive?: boolean }
+
+// the key's separator; no road id or AI "id#n" holds it
+const SEPARATOR = ':';
+
+// the race levels are the old stock row of each purpose-built car (docs/specs/upgrades.md); the
+// road car's own stock is in roadversions.ts
+export const RACE_VERSIONS: Record<string, RaceVersion> = {
+  'lambo-awd:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'drift-s13:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'fiester-mk7:rally': { tag: 'RALLY4', levels: [6, 6, 7, 6, 8] },
+  'coarsa-c:s1600': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'pollo-6r:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'ashtray-j:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8] },
+  'em3-e46:drift': { tag: 'DRIFT', levels: [7, 6, 7, 7, 8] },
+  'sixcento-kit:rally': { tag: 'KIT CAR', levels: [5, 5, 6, 6, 8] },
+  'sharade-gtti:rally': { tag: 'GROUP A', levels: [5, 5, 6, 6, 8] },
+  'adumb-r2:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  'pugoat-208r4:rally': { tag: 'RALLY4', levels: [6, 6, 7, 6, 8] },
+  'swiff-s1600:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'pumah-s1600:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'meggarn-maxi:kit': { tag: 'MAXI', levels: [7, 7, 8, 7, 8] },
+  'coupay-kit:kit': { tag: 'KIT CAR', levels: [7, 7, 8, 7, 8] },
+  'flabia-r5:r5': { tag: 'R5', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'delta-integrale:r5': { tag: 'GROUP A', levels: [7, 7, 8, 8, 8] },
+  'lunchia-037:groupb': { tag: 'GROUP B', levels: [7, 8, 8, 8, 8] },
+  'ordi-s1rx:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8] },
+  'citrone-ds3rx:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'volvoh-c30rx:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'citrone-c2s16:s1600': { tag: 'S1600', levels: [7, 7, 7, 7, 8] },
+  'larder-kalina:s1600': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'fyat-puntos16:s1600': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'volvoh-240folk:folk': { tag: 'FOLKRACE', levels: [4, 5, 4, 3, 7] },
+  'sarb-900folk:folk': { tag: 'FOLKRACE', levels: [4, 5, 4, 3, 7] },
+  'volvoh-740folk:folk': { tag: 'FOLKRACE', levels: [4, 5, 4, 3, 7] },
+  'nissun-350zed:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'toyoter-soopra:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'nissun-gtarr:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'fjord-rs200:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
+  'citrone-xsarah:kit': { tag: 'KIT CAR', levels: [7, 7, 8, 7, 8] },
+  'folks-passatt20:folk': { tag: 'FOLKRACE', levels: [4, 5, 4, 4, 8] },
+  'hiyundai-i30n:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8] },
+  'aston-vantage:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8] },
+  'renolt-cinqt2:groupb': { tag: 'GROUP B', levels: [7, 8, 8, 8, 8] },
+  'hiyundai-i20n:r5': { tag: 'RALLY2', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'citrone-see3:r5': { tag: 'RALLY2', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'vaxhaul-manta400:groupb': { tag: 'GROUP B', levels: [7, 8, 8, 8, 8] },
+  'pugoat-206:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'sylvya-s15:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'madza-rx7:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'toyoter-chasah:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'nissun-skylane:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'renolt-twingo:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+};
+
+/**
+ * The road car behind a car id, an AI's "id#n" or a build key.
+ * @param ref a roster id, "id#n" or a build key
+ * @returns the road id
+ */
+export const roadIdOf = (ref: string): string => String(ref).split('#')[0].split(SEPARATOR)[0];
+
+/**
+ * A build key's series.
+ * @param key a build key
+ * @returns the racegrip.ts series id
+ */
+export const seriesIdOf = (key: string): string => key.slice(key.indexOf(SEPARATOR) + 1);
+
+/**
+ * A road car's race versions' keys, in the table's order.
+ * @param roadId the road id
+ * @returns the keys (none: no race version)
+ */
+export const buildKeysOf = (roadId: string): string[] =>
+  Object.keys(RACE_VERSIONS).filter((key) => roadIdOf(key) === roadIdOf(roadId));
+
+/**
+ * A road car's first race version.
+ * @param roadId the road id
+ * @returns its key, or null for a car with none
+ */
+export const defaultBuildOf = (roadId: string): string | null => buildKeysOf(roadId)[0] ?? null;
+
+/**
+ * The race version a reference names: a key as it is, a bare road id (or an AI's "id#n") as its
+ * car's first version.
+ * @param ref a build key, a roster id or "id#n"
+ * @returns the key, or null when there is no such version
+ */
+export function resolveBuild(ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  return ref in RACE_VERSIONS ? ref : defaultBuildOf(ref);
+}
+
+/**
+ * A race version's table entry.
+ * @param ref a build key, a roster id or "id#n"
+ * @returns the entry, or null
+ */
+export function raceVersionOf(ref: string | null | undefined): RaceVersion | null {
+  const key = resolveBuild(ref);
+  return key ? RACE_VERSIONS[key] : null;
+}

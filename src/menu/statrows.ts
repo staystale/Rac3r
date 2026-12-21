@@ -13,6 +13,7 @@ import {
 } from '../carlevels.ts';
 import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
 import { isRoadVersion } from '../roadversions.ts';
+import { pickedRef } from './buildpick.ts';
 import type { Menu } from '../menu.ts';
 
 /** One stat as the screens show it: its icon's file (null: none yet - an empty slot). */
@@ -65,7 +66,8 @@ const MPH_PER_KPH = 0.621371;
 type Figures = { topKph?: number | null; zeroTo100?: number | null; zeroTo60?: number | null };
 
 /** What a row needs: the car, its levels, its measured figures there, the units. */
-interface RowCtx { carId: string; levels: CarLevels | null; figures: Figures; isMph: boolean }
+interface RowCtx { carId: string; ref: string; levels: CarLevels | null; figures: Figures;
+  isMph: boolean }
 
 /**
  * The speed row in the game's units.
@@ -88,7 +90,7 @@ function speedRow(kph: number | null | undefined, isMph: boolean): StatRow {
  */
 function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
   const spec = makeCar(ctx.carId).spec, stock = CAR_STATS[ctx.carId] || {};
-  const mods = levelMods(ctx.carId, ctx.levels);
+  const mods = levelMods(ctx.ref, ctx.levels);
   const zeroTo100 = launchRow(ctx.figures);
   if (stat === 'engine') {
     return [{ name: 'POWER', value: peakPowerKw(spec.curve) * mods.power, unit: 'KW', decimals: 0 },
@@ -119,8 +121,8 @@ function rowsFor(ctx: RowCtx, stat: StatName, gripShare: number): StatRow[] {
 function buildRows(ctx: RowCtx): StatRow[] {
   const spec = makeCar(ctx.carId).spec;
   const build = { gears: spec.gears, drive: spec.drive,
-    ...(ctx.levels ? rallyBuildSpec(ctx.carId, ctx.levels) : null) };
-  const isSequential = !!ctx.levels && hasRallyBox(ctx.carId, ctx.levels.drivetrain);
+    ...(ctx.levels ? rallyBuildSpec(ctx.ref, ctx.levels) : null) };
+  const isSequential = !!ctx.levels && hasRallyBox(ctx.ref, ctx.levels.drivetrain);
   const isAwd = build.drive > 0.01 && build.drive < 0.99;
   const drive = isAwd ? '4WD' : build.drive >= 0.99 ? 'FWD' : 'RWD';
   // (short words: the upgrade screen's three columns are narrow on a phone held upright)
@@ -154,7 +156,7 @@ function launchRow(figures: RowCtx['figures']): StatRow {
  */
 function suspensionRows(ctx: RowCtx, gripShare: number): StatRow[] {
   const spec = makeCar(ctx.carId).spec, stock = CAR_STATS[ctx.carId] || {};
-  const mods = levelMods(ctx.carId, ctx.levels);
+  const mods = levelMods(ctx.ref, ctx.levels);
   const grip = stock.gripG == null ? null : stock.gripG * gripShare * mods.gripLat;
   return [{ name: 'GRIP', value: grip, unit: 'G', decimals: 2, also: 'TYRES' },
   { name: 'DAMPING', value: (spec.susZ ?? 0) * mods.damping, unit: '', decimals: 2 },
@@ -169,7 +171,7 @@ function suspensionRows(ctx: RowCtx, gripShare: number): StatRow[] {
  * @returns the rows
  */
 function bodyRows(ctx: RowCtx): StatRow[] {
-  const stock = CAR_STATS[ctx.carId] || {}, mods = levelMods(ctx.carId, ctx.levels);
+  const stock = CAR_STATS[ctx.carId] || {}, mods = levelMods(ctx.ref, ctx.levels);
   const toughness = TOUGHNESS_AT_ONE / mods.damageTaken;
   // (one decimal: every BODY level's change shows - owner: no dead steps)
   return [{ name: 'TOUGHNESS', value: toughness, unit: '', decimals: 1, isScore: true },
@@ -192,7 +194,8 @@ export function statRows(menu: Menu, carId: string, stat: StatName, levels: CarL
   const gripShare = fittedTyre(car, (menu.profile.tyres || {})[carId]).grip.tarmac
     / fittedTyre(car).grip.tarmac;
   const isMph = !!menu.api.units && menu.api.units.mph();
-  return rowsFor({ carId, levels, figures, isMph }, stat, gripShare);
+  const ref = pickedRef(menu.profile, carId);
+  return rowsFor({ carId, ref, levels, figures, isMph }, stat, gripShare);
 }
 
 /**
@@ -247,22 +250,23 @@ function runSliced(run: Generator<void, LaunchFigures>, done: (figures: LaunchFi
  * @param saved the profile's saved levels
  * @param carId the car
  * @param onReady called once its figures are measured
+ * @param ref its race version's key (none: its first)
  * @returns the figures, or nothing to change
  */
 export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefined, carId: string,
-  onReady: () => void): Partial<LaunchFigures> {
+  onReady: () => void, ref: string = carId): Partial<LaunchFigures> {
   const stock = stockLevels(carId), levels = levelsOf(carId, (saved || {})[carId]);
   if (!stock || !levels) return {};
   // (at stock the saved table stands - but a car that never reaches 100 km/h is measured for its
   // 0-60, which the table lacks)
   const isStock = STAT_NAMES.every((stat) => levels[stat] === stock[stat]);
   if (isStock && CAR_STATS[carId]?.zeroTo100 != null) return {};
-  const key = carId + ':' + STAT_NAMES.map((stat) => levels[stat]).join(',');
+  const key = ref + ',' + STAT_NAMES.map((stat) => levels[stat]).join(',');
   const known = FIGURES.get(key);
   if (known && known !== 'pending') return known;
   if (!known) {
     FIGURES.set(key, 'pending');
-    runSliced(measureLaunch(carId, levelMods(carId, levels), rallyBuildSpec(carId, levels)),
+    runSliced(measureLaunch(carId, levelMods(ref, levels), rallyBuildSpec(ref, levels)),
       (figures) => {
       FIGURES.set(key, figures);
       onReady();

@@ -9,6 +9,7 @@ import {
   LEVEL_MAX, STAT_NAMES, levelMods, peakPowerKw, rallyBuildSpec, rallyLevels, rallyRowOf,
   stockLevels, type CarLevels,
 } from './carlevels.ts';
+import { roadIdOf } from './raceversions.ts';
 
 /** A way of driving the wheels. */
 export type DriveKind = 'fwd' | 'rwd' | 'awd';
@@ -43,7 +44,7 @@ const kwPerTonneOf = (curve: Curve, massKg: number): number =>
  * A series' band from its own cars: the natives at their roster rows, the road versions at their
  * race rows.
  * @param natives the series' own car ids
- * @param builds the road versions that join it
+ * @param builds the race versions (build keys) that join it
  * @returns the band
  */
 export function bandOf(natives: string[], builds: string[]): SeriesBand {
@@ -58,16 +59,15 @@ export function bandOf(natives: string[], builds: string[]): SeriesBand {
 /**
  * A car's spec at its levels: its power to weight with the levels' power and weight, and its drive
  * (a road version's rally conversion at its race DRIVETRAIN level).
- * @param carId the roster id
+ * @param carId the roster id, or a build key (the race version it is fitted as)
  * @param levels its levels
  * @returns the spec, or null for a car not in the roster
  */
 export function specAt(carId: string, levels: CarLevels): SeriesSpec | null {
-  const base = String(carId).split('#')[0];
-  const row = ROSTER.find((each) => each.id === base);
+  const row = ROSTER.find((each) => each.id === roadIdOf(carId));
   if (!row) return null;
-  const mods = levelMods(base, levels);
-  const build = rallyBuildSpec(base, levels);
+  const mods = levelMods(carId, levels);
+  const build = rallyBuildSpec(carId, levels);
   return { kwPerTonne: kwPerTonneOf(row.curve, row.mass * mods.mass) * mods.power,
     drive: driveKindOf(build ? build.drive : row.drive) };
 }
@@ -78,7 +78,7 @@ export function specAt(carId: string, levels: CarLevels): SeriesSpec | null {
  * is the band's bottom or more - or its levels reach its own race build's ENGINE and BODY (a road
  * version is in its series at its race levels by definition: the folkrace cars hardly differ from
  * their road cars in power to weight) - and its drive is one the series has.
- * @param carId the roster id
+ * @param carId the roster id, or a build key (the race version the series would run)
  * @param levels its levels
  * @param band the series' band
  * @param carType the car's own type (its road class's)

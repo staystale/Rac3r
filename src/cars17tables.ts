@@ -68,9 +68,6 @@ export const BATCH17_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
 
 /** Upgrade levels [E, B, S, D, Q] (carlevels.ts STOCK_LEVELS; a race build's: its race levels). */
 export const BATCH17_LEVELS = byId<number[]>([
-  ['renolt-twingo', [6, 6, 7, 6, 8]],
-  ['fiester-mk7', [6, 6, 7, 6, 8]],
-  ['folks-passatt20', [4, 5, 4, 4, 8]],
   ['porch-962c', [9, 9, 9, 9, 8]],
   ['madza-787b', [9, 9, 9, 9, 8]],
   ['ordi-r10', [9, 9, 9, 9, 8]],

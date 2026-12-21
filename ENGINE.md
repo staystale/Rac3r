@@ -1070,8 +1070,8 @@ at 1), 3 spots and a dent, 4 faded (`fadedSpec`: the trim and third too). The pa
 (`menu/paintlock.ts` `paintLockReason`, `PAINT_MIN_QUALITY` / `PAINT_MIN_BODY`): the garage's
 PAINT button (garage.ts `addPaintButton`) greyed with what it needs, from the car's current levels.
 The road versions (default 12-02; `roadversions.ts`, `roadrows.ts`): `roadOr` swaps a batch 3 / 4 row (newcars4.ts /
-newcars5.ts) for its road row; `stockLevels` gives the road row's levels, `rallyLevels` the old
-stock row; `engineClimb` anchors on the rally row's peak power at its ENGINE level
+newcars5.ts) for its road row; `stockLevels` gives the road row's levels, `rallyLevels` the race version's (the old
+stock row, `raceversions.ts`); `engineClimb` anchors on the rally row's peak power at its ENGINE level
 (`rallyAnchor`); at the rally DRIVETRAIN level `rallyBuildSpec` sets the rally gearbox (the final drive
 scaled by the two engines' limits) and, for three, the rally 4WD on the spec (the launch, the garage's
 measure, carstats), and at the rally BODY level `levelMods` floors the mass at the rally car's. The painters gate their race parts by the looks (`showsRacePart`; newcarlooks6.ts,
@@ -1085,7 +1085,22 @@ The road versions' classes (carclass.ts): `moveRoadVersions` files each road ver
 (`ROAD_CLASS_OF`) and as a build of its rally / RX class; `buildClassAt` (BODY and ENGINE within the
 class's range) and `classMates(carId, levels)` give the class your launched levels (`game.car.levels`)
 put you in; grid.ts `setAiMods` / `buildAiCar` run the road versions there at their rally builds;
-`carNameAt` adds the spec tag. tools/classcheck.mjs lists the builds. The garage's DRIVETRAIN rows for a road version
+`carNameAt` adds the spec tag. tools/classcheck.mjs lists the builds.
+RACE VERSIONS (`raceversions.ts`, 12-21): a road car may have several race versions. Each is a BUILD with a key
+`<road id>:<series>` (`citrone-xsarah:wrc`; the series is a racegrip.ts series) and one `RACE_VERSIONS` entry:
+spec tag, race levels, and `takesRaceDrive` (the race row's drive over the road car's). The key is also the
+series (tyre, aero: `racegrip.ts`), the class's `builds` entry (`carclass.ts`) and, for a second version of a
+car, its race row's id (rows in a `BATCH*_RALLY` list, never in a roster list). The road id stays the car's id in
+the roster, painters, saved levels and the AI's `id#n`; PAIRS and `ROAD_CLASS_OF` stay keyed by it. A bare road id
+stands for its FIRST version (`resolveBuild`), so `rallyLevels`, `rallyRowOf`, `rallyBuildSpec`, `levelMods`,
+`seriesOf`, `raceTyreOf` take either; callers that know the version pass its key (grid.ts deals build keys
+from the class and runs each AI through its key, `car.build`; `launchSession` the picked key). `buildAt` is the
+first version a car's levels fit; `buildClassAt` its class. The garage picker lists one entry per version
+(`listingsOf`), and `profile.build[carId]` is the picked key (false: the road car; true, from a save before
+several versions: the first). Pit and fuel read the class the version runs as (`runningClsOf`: its race row's,
+so a GT3 build fuels and pits as a GT car). `WRC` is a rally class above 4WD turbo (empty until its cars come).
+tools/racerowscheck.mjs: the table before/after (`--write`, `--diff`) and the self checks (coverage, old saves,
+a second version added in memory). The garage's DRIVETRAIN rows for a road version
 read it at its levels (menu/statrows.ts `buildRows`: DRIVE and GEARBOX, worded rows with a `rank`
 so FWD -> 4WD and a sequential box count as gains).
 ?testreset (`resetTried`): a test launch is noted; leaving that race or test drive (`enterMenu`,

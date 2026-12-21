@@ -12,6 +12,7 @@
 import { ROSTER, type Mods, type Curve, type RosterRow } from './cars.ts';
 import { chassisMods, type ChassisMods } from './carchassis.ts';
 import { roadStockRow } from './roadversions.ts';
+import { raceVersionOf, resolveBuild, roadIdOf } from './raceversions.ts';
 import { BATCH3_RALLY } from './newcars4.ts';
 import { BATCH4_RALLY } from './newcars5.ts';
 import { BATCH13_RALLY } from './newcars19.ts';
@@ -38,7 +39,8 @@ export const LEVEL_MIN = 1, LEVEL_MAX = 10;
 
 // THE STOCK LEVELS, [engine, body, suspension, drivetrain, quality] (docs/specs/upgrades.md):
 // ENGINE by power to weight, BODY by weight for size (road) or the shell (race builds),
-// SUSPENSION / DRIVETRAIN by the car's chassis and box, QUALITY by age. The purpose-built cars
+// SUSPENSION / DRIVETRAIN by the car's chassis and box, QUALITY by age. A road version's race
+// levels are its race versions' (raceversions.ts). The purpose-built cars
 // (owner 11-30: every car has stats) mostly 8-10, with headroom where it fits, QUALITY 8 (as the
 // race builds; their fault rate as before). A car not here (none in the roster) is fixed spec.
 const STOCK_LEVELS: Record<string, number[]> = {
@@ -46,7 +48,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'wrz-awd': [6, 3, 4, 4, 8], 'estate-4x4': [6, 3, 4, 4, 8], 'muscle-rwd': [6, 3, 3, 3, 7],
   'rally-4x4': [8, 8, 8, 8, 8], 'tractor': [3, 3, 3, 3, 8], 'mini-fwd': [4, 3, 4, 4, 7],
   'mikra-r1': [5, 5, 6, 6, 8], 'kit-2l': [7, 7, 8, 7, 8],
-  'rx-super': [8, 8, 8, 8, 8], 'drift-s13': [8, 6, 7, 7, 8], 'porch-gt3r': [8, 8, 8, 8, 8],
+  'rx-super': [8, 8, 8, 8, 8], 'porch-gt3r': [8, 8, 8, 8, 8],
   'seven-420r': [7, 4, 5, 5, 8], 'transfit-van': [3, 3, 3, 3, 8], 'civvic-btcc': [7, 8, 8, 8, 8],
   'defunder-110': [3, 2, 3, 3, 8], 'focust-st': [6, 3, 4, 4, 8], 'cleo-cup': [6, 6, 7, 7, 8],
   'cleo-rs200': [5, 3, 4, 4, 8], 'transfit-lwb': [3, 3, 3, 3, 8], 'transfit-swb': [3, 3, 3, 3, 8],
@@ -54,7 +56,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'saxo-vtr': [4, 3, 4, 4, 8], 'tesla-m3': [7, 3, 3, 3, 8], 'bmv-m4gt3': [8, 8, 8, 8, 8],
   'toyoter-corolla': [7, 8, 8, 8, 8], 'seat-ibiza': [3, 3, 3, 3, 8], 'ordi-a4': [3, 3, 3, 3, 8],
   'transfit-custom': [3, 3, 3, 3, 8], 'skool-bus': [3, 3, 3, 3, 8],
-  'scanyah-r450': [3, 3, 3, 3, 8], 'fiester-mk7': [3, 3, 3, 3, 8], 
+  'scanyah-r450': [3, 3, 3, 3, 8],
   'cashcow-j11': [3, 3, 3, 3, 8],
   'yawris-xp90': [3, 3, 3, 3, 8], 'pugoat-106': [3, 4, 3, 3, 7], 'sportsage-ql': [4, 3, 3, 3, 8],
   'octayevia-mk3': [4, 4, 3, 3, 8], 'sprintah-w906': [3, 3, 3, 3, 8],
@@ -62,15 +64,8 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'civvic-fk8': [7, 3, 4, 4, 8], 'truenoh-ae86': [5, 4, 4, 4, 7], 'novice-gte': [4, 4, 4, 4, 7],
   'gulf-mk2': [4, 4, 4, 4, 7], 'escourt-rs2000': [4, 4, 4, 4, 7], 'silica-st205': [6, 3, 4, 4, 7],
   'sierrah-cossie': [5, 3, 4, 4, 7], 'pugoat-205': [5, 4, 4, 4, 7],
-  'cinq-gtturbo': [5, 4, 4, 4, 7], 'sixcento-kit': [5, 5, 6, 6, 8],
-  'sharade-gtti': [5, 5, 6, 6, 8], 'adumb-r2': [6, 6, 7, 6, 8], 'pugoat-208r4': [6, 6, 7, 6, 8],
-  'swiff-s1600': [6, 7, 7, 7, 8], 'pumah-s1600': [6, 7, 7, 7, 8], 'meggarn-maxi': [7, 7, 8, 7, 8],
-  'coupay-kit': [7, 7, 8, 7, 8], 'flabia-r5': [7, 7, 8, 8, 8], 'delta-integrale': [7, 7, 8, 8, 8],
-  'lunchia-037': [7, 8, 8, 8, 8], 'ordi-s1rx': [8, 8, 8, 8, 8], 'citrone-ds3rx': [8, 8, 8, 8, 8],
-  'volvoh-c30rx': [8, 8, 8, 8, 8], 'citrone-c2s16': [7, 7, 7, 7, 8],
-  'larder-kalina': [6, 7, 7, 7, 8], 'fyat-puntos16': [6, 7, 7, 7, 8],
-  'volvoh-240folk': [4, 5, 4, 3, 7], 'sarb-900folk': [4, 5, 4, 3, 7],
-  'volvoh-740folk': [4, 5, 4, 3, 7], 'citrone-2cv': [3, 3, 3, 3, 7], 'fyat-126': [3, 3, 3, 3, 7],
+  'cinq-gtturbo': [5, 4, 4, 4, 7],
+  'citrone-2cv': [3, 3, 3, 3, 7], 'fyat-126': [3, 3, 3, 3, 7],
   'trabunt-601': [3, 3, 3, 3, 7], 'fjord-kar': [3, 3, 3, 3, 7], 'honder-jass': [3, 3, 3, 3, 8],
   'darcia-sandyro': [3, 4, 3, 3, 8], 'kiya-seed': [4, 3, 3, 3, 8], 'madza-free': [3, 3, 3, 3, 8],
   'suzooki-jimminy': [3, 3, 3, 3, 8],
@@ -108,7 +103,6 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'nissun-pulsah': [6, 5, 4, 4, 8],
   // CAR BATCH 11 (newcars14.ts; ENGINE by power to weight)
   'pugoat-306est': [2, 3, 3, 3, 8],
-  'folks-passatt20': [3, 3, 3, 4, 8],
   'fjord-mondayoest': [3, 3, 3, 4, 8],
   'ordi-arrs4avant': [7, 6, 6, 5, 8],
   'lotuss-eleven': [7, 4, 6, 5, 8],
@@ -150,16 +144,10 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'mershady-amggt': [7, 4, 5, 5, 8],
   'maclaren-720s': [9, 6, 6, 6, 8],
   'mershady-190e': [5, 4, 5, 4, 7],
-  // CAR BATCH 13 (newcars18.ts / newcars19.ts)
-  'hiyundai-i20n': [7, 7, 8, 8, 8],
-  'citrone-see3': [7, 7, 8, 8, 8],
-  // CAR BATCH 14 (newcars20.ts / newcars21.ts)
   'kiya-pickanto': [2, 3, 3, 3, 8],
   'fyat-tiposw': [3, 3, 3, 3, 8],
   'ordi-aye3': [4, 3, 4, 4, 7],
   'ordi-arrs2avant': [6, 5, 5, 5, 8],
-  'vaxhaul-manta400': [7, 8, 8, 8, 8],
-  'pugoat-206': [6, 7, 7, 7, 8],
   'smurt-roadstar': [3, 3, 4, 4, 7],
   // the purpose-built cars (EST, the ladder: ENGINE by power to weight - 370+ kW/t 9; BODY by the
   // shell - a carbon tub 9, a steel chassis or spaceframe 7-8; SUSPENSION and DRIVETRAIN by the
@@ -192,29 +180,7 @@ const STOCK_LEVELS: Record<string, number[]> = {
   'adl-enviro400': [3, 3, 3, 3, 8],
   // the F1 teams' own levels (owner 12-08), over the rows above (newcars16.ts)
   ...F1_SPREAD_LEVELS,
-  // car batch 14: the roster cars that gain a race build
-  'citrone-xsarah': [7, 7, 8, 7, 8],
-  'pollo-6r': [8, 8, 8, 8, 8],
-  // car batch 15: the roster cars that gain a race build, at their race levels (their road
-  // stock is roadversions.ts)
-  'nissun-gtarr': [8, 8, 8, 8, 8],
-  'lambo-awd': [8, 8, 8, 8, 8],
-  'aston-vantage': [8, 8, 8, 8, 8],
-  'ashtray-j': [7, 8, 8, 8, 8],
-  'hiyundai-i30n': [7, 8, 8, 8, 8],
-  'fjord-rs200': [8, 8, 8, 8, 8],
-  'renolt-cinqt2': [7, 8, 8, 8, 8],
-  'coarsa-c': [6, 7, 7, 7, 8],
-  // car batch 16: the drift builds' race levels (the S13's is its row above), 365-250 kW/t = 8
-  // (the Em3's 215 kW/t = 7), BODY 6, SUSPENSION and DRIVETRAIN 7 (the S13's), QUALITY 8
-  'sylvya-s15': [8, 6, 7, 7, 8],
-  'madza-rx7': [8, 6, 7, 7, 8],
-  'toyoter-chasah': [8, 6, 7, 7, 8],
-  'nissun-skylane': [8, 6, 7, 7, 8],
-  'toyoter-soopra': [8, 6, 7, 7, 8],
-  'nissun-350zed': [8, 6, 7, 7, 8],
-  'em3-e46': [7, 6, 7, 7, 8],
-  // car batch 17: the new cars' stock levels, the race builds' race levels
+  // car batch 17: the new cars' stock levels
   ...BATCH17_LEVELS,
 };
 
@@ -459,42 +425,38 @@ export const engineLitresOf = (carId: string): number => ENGINE_SPECS[carId]?.[0
  */
 export function stockLevels(carId: string): CarLevels | null {
   // (a road version's own row; its rally build's is rallyLevels)
-  const row = roadStockRow(carId) ?? STOCK_LEVELS[String(carId).split('#')[0]];
+  const row = roadStockRow(carId) ?? STOCK_LEVELS[roadIdOf(carId)];
   if (!row) return null;
   return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
 }
 
 /**
- * A road version's rally / RX build levels (the car's old stock row: the AI's in
- * its rally class, the class's gate), or null when the car is not a road version.
- * @param carId the roster id (an AI's "id#n" too)
+ * A race version's levels (the car's old stock row: the AI's in its rally class, the class's
+ * gate), or null when the car is not a road version.
+ * @param ref a build key, a roster id or "id#n" (a road id: its first race version)
  * @returns the levels, or null
  */
-export function rallyLevels(carId: string): CarLevels | null {
-  if (!roadStockRow(carId)) return null;
-  const row = STOCK_LEVELS[String(carId).split('#')[0]];
-  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, row[i]])) as CarLevels;
+export function rallyLevels(ref: string): CarLevels | null {
+  const version = raceVersionOf(ref);
+  if (!version) return null;
+  return Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, version.levels[i]])) as CarLevels;
 }
 
+// every race row (a race version's: its own row, newcars4.ts ... newcars25.ts)
+const raceRows = (): RosterRow[] => [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY,
+  ...BATCH14_RALLY, ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY];
+
 /**
- * A road version's rally / RX row (newcars4.ts / newcars5.ts), or null.
- * @param carId the roster id (an AI's "id#n" too)
+ * A race version's row: the row whose id is its key, or (a car's first version) its road id.
+ * @param ref a build key, a roster id or "id#n" (a road id: its first race version)
  * @returns the row, or null
  */
-export const rallyRowOf = (carId: string): RosterRow | null => {
-  const base = String(carId).split('#')[0];
-  if (!rallyLevels(base)) return null;
-  return [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY, ...BATCH14_RALLY,
-    ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY]
-    .find((row) => row.id === base) ?? null;
+export const rallyRowOf = (ref: string): RosterRow | null => {
+  const key = resolveBuild(ref);
+  if (!key) return null;
+  const isFirst = key === resolveBuild(roadIdOf(key));
+  return raceRows().find((row) => row.id === key || (isFirst && row.id === roadIdOf(key))) ?? null;
 };
-
-// (owner 12-02): The road versions whose rally / RX car is 4WD and the road car not -
-// at the rally DRIVETRAIN level they take its 4WD too (a conversion)
-const RALLY_4WD_CONVERSIONS = new Set(['flabia-r5', 'citrone-ds3rx', 'volvoh-c30rx',
-  ...BATCH13_RALLY.map((row) => row.id), 'pollo-6r',
-  // (the two GT3 cars are rear-driven where their road cars are four-wheel drive)
-  'nissun-gtarr', 'lambo-awd']);
 
 /**
  * Whether a road version at a DRIVETRAIN level has its rally box - at the rally
@@ -514,27 +476,27 @@ export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>
   & Partial<Pick<RosterRow, 'aeroK' | 'downforceF' | 'downforceR'>> & DriftSpec;
 
 /**
- * (owner 12-02): A road version's gearbox at its levels - from its rally build's
- * DRIVETRAIN level the rally car's ratios and final drive (its sequential box; the final drive
- * scaled to the road engine's lower limit, so each gear tops out where the rally car's does),
- * the rally car's 4WD for the three conversions; below it the road car's own. Null when not a road
+ * (owner 12-02): A road version's gearbox at its levels - from its race version's
+ * DRIVETRAIN level the race car's ratios and final drive (its sequential box; the final drive
+ * scaled to the road engine's lower limit, so each gear tops out where the race car's does),
+ * the race car's drive for the conversions; below it the road car's own. Null when not a road
  * version.
- * @param carId the roster id (an AI's "id#n" too)
+ * @param ref a build key, a roster id or "id#n" (a road id: its first race version)
  * @param levels its levels (none: its stock)
  * @returns the spec fields to set, or null
  */
-export function rallyBuildSpec(carId: string, levels: CarLevels | null): RallyBuildSpec | null {
-  const rally = rallyLevels(carId), rallyRow = rallyRowOf(carId);
-  const base = String(carId).split('#')[0], road = ROSTER.find((row) => row.id === base);
+export function rallyBuildSpec(ref: string, levels: CarLevels | null): RallyBuildSpec | null {
+  const rally = rallyLevels(ref), rallyRow = rallyRowOf(ref);
+  const base = roadIdOf(ref), road = ROSTER.find((row) => row.id === base);
   if (!rally || !rallyRow || !road) return null;
-  const isRallyBox = !!levels && hasRallyBox(carId, levels.drivetrain);
+  const isRallyBox = !!levels && hasRallyBox(ref, levels.drivetrain);
   const box = isRallyBox ? rallyRow : road;
-  const drive = isRallyBox && RALLY_4WD_CONVERSIONS.has(base) ? rallyRow.drive : road.drive;
+  const drive = isRallyBox && raceVersionOf(ref)?.takesRaceDrive ? rallyRow.drive : road.drive;
   // (the rally box geared for this engine's rev range: the rally car's speed at the limiter in each
   // gear - its race engine revs higher than the road one)
   const revs = isRallyBox ? (road.redline || 1) / (rallyRow.redline || road.redline || 1) : 1;
   // (?racegrip: from its race BODY level the race row's own aero - racegrip.ts)
-  const aero = levels && levels.body >= rally.body ? raceAeroOf(base, rallyRow) : null;
+  const aero = levels && levels.body >= rally.body ? raceAeroOf(ref, rallyRow) : null;
   // (a drift build's lock, rear axle, aids and yaw inertia - driftspec.ts)
   const drift = driftSpecOf(road, rallyRow, rally, levels);
   return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, ...aero, ...drift };
@@ -550,7 +512,7 @@ export function rallyBuildSpec(carId: string, levels: CarLevels | null): RallyBu
  */
 function rallyMassFloor(carId: string, levels: CarLevels): number | null {
   const rally = rallyLevels(carId), rallyRow = rallyRowOf(carId);
-  const road = ROSTER.find((row) => row.id === String(carId).split('#')[0]);
+  const road = ROSTER.find((row) => row.id === roadIdOf(carId));
   if (!rally || !rallyRow || !road || levels.body < rally.body) return null;
   return rallyRow.mass / road.mass;
 }
@@ -564,7 +526,7 @@ function rallyMassFloor(carId: string, levels: CarLevels): number | null {
 function rallyAnchor(carId: string): EngineAnchor | null {
   const rally = rallyLevels(carId);
   const rallyRow = rallyRowOf(carId);
-  const roadCurve = ROSTER.find((row) => row.id === carId)?.curve;
+  const roadCurve = ROSTER.find((row) => row.id === roadIdOf(carId))?.curve;
   if (!rally || !rallyRow || !roadCurve) return null;
   return { level: rally.engine, ratio: peakPowerKw(rallyRow.curve) / peakPowerKw(roadCurve) };
 }
@@ -694,24 +656,24 @@ function buildSwapOf(carId: string, own: number): number | null {
  * turbo in the 1.25 Fiester) is an engine swap: its power at level 9, a gentle step more at 10.
  * One with the car's own engine as strong as its own peak or stronger is that peak (the Saxo
  * Max's 157 kW at 8); one below it is passed on the way, at its level.
- * @param carId the roster id
+ * @param carId the roster id, or a build key (the race version whose power it climbs through)
  * @param stock its stock ENGINE level
  * @returns the climb
  */
 export function engineClimb(carId: string, stock: number): EngineClimb {
-  const own = ownPeak(carId, stock), rally = rallyAnchor(carId);
+  const road = roadIdOf(carId), own = ownPeak(road, stock), rally = rallyAnchor(carId);
   // (the road version reaches its rally build's power at its level - the same
   // engine row, so no swap - and climbs on past it to 8)
-  const swap = rally ? buildSwapOf(carId, own) : null;
+  const swap = rally ? buildSwapOf(road, own) : null;
   if (rally && rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap };
   if (rally) {
     const past = rally.ratio * (1 + MIN_STEP) ** (PEAK_LEVEL - rally.level);
     return { anchor: rally.level > stock ? rally : null, peak: Math.max(own, past), swap };
   }
-  const build = engineAnchor(carId);
-  const buildId = RACE_BUILDS[carId];
+  const build = engineAnchor(road);
+  const buildId = RACE_BUILDS[road];
   if (!build || !buildId) return { anchor: null, peak: own, swap: null };
-  const swapPower = buildSwapOf(carId, own);
+  const swapPower = buildSwapOf(road, own);
   if (swapPower !== null) return { anchor: null, peak: own, swap: swapPower };
   if (build.ratio >= own) return { anchor: null, peak: build.ratio, swap: null };
   const onTheWay = build.level > stock && build.level < PEAK_LEVEL && build.ratio > 1;
@@ -750,20 +712,20 @@ function engineAnchor(carId: string): EngineAnchor | null {
  * stock: an upgrade takes the maker's limiter off), the gear change and the inertia - SUSPENSION
  * and BODY in carchassis.ts. A fixed-spec car, or one at stock, gets 1 (as built) on each, but its
  * own toughness.
- * @param carId the roster id
+ * @param carId the roster id, or a build key (the race version it runs)
  * @param levels its levels (null: fixed spec)
  * @returns the mods
  */
 export function levelModsToday(carId: string, levels: CarLevels | null): LevelMods {
-  const base = String(carId).split('#')[0], stock = stockLevels(base);
+  const base = roadIdOf(carId), stock = stockLevels(base);
   if (!levels || !stock) {
     return { power: 1, topLimit: 1, shiftTime: 1, inertia: 1, finalDrive: 1,
       ...chassisMods(base, null, null) };
   }
-  const power = enginePowerAt(stock.engine, levels.engine, engineClimb(base, stock.engine));
+  const power = enginePowerAt(stock.engine, levels.engine, engineClimb(carId, stock.engine));
   // (the rally box is geared for the rally power already; the rally mass a floor)
-  const isRallyBox = hasRallyBox(base, levels.drivetrain);
-  const chassis = chassisMods(base, levels, stock), floor = rallyMassFloor(base, levels);
+  const isRallyBox = hasRallyBox(carId, levels.drivetrain);
+  const chassis = chassisMods(base, levels, stock), floor = rallyMassFloor(carId, levels);
   return {
     power,
     topLimit: levels.engine > stock.engine ? Infinity : 1,
