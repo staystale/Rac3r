@@ -43,10 +43,18 @@ const add = (source, tags, pts) => extra.push({ source, tags, pts });
 const PIT_FROM_M = 300;
 const PIT_TO_M = 900;
 const PIT_OFFSET_M = 18;
+// the lane starts and ends ON the lap's centre line (as Mugello's mapped lane does) and moves out
+// to PIT_OFFSET_M over PIT_RAMP_M, so each end joins the track
+const PIT_RAMP_M = 90;
+const pitFirst = metresToIndex(PIT_FROM_M);
+const pitLast = metresToIndex(PIT_TO_M);
 const pitPoints = [];
-for (let i = metresToIndex(PIT_FROM_M); i <= metresToIndex(PIT_TO_M); i += 2) {
-  pitPoints.push(beside(i, 1, PIT_OFFSET_M));
+for (let i = pitFirst; i <= pitLast; i += 2) {
+  const edge = Math.min(i - pitFirst, pitLast - i) * STEP_M / PIT_RAMP_M;
+  const eased = edge >= 1 ? 1 : edge * edge * (3 - 2 * edge);
+  pitPoints.push(beside(i, 1, PIT_OFFSET_M * eased));
 }
+pitPoints.push(beside(pitLast, 1, 0));
 add('laid beside the pit straight (the map carries no pit lane)',
   { highway: 'raceway', name: 'Pit Lane', sport: 'motor' }, pitPoints.map(toLatLon));
 add('the pit building (laid: the circuit builds its garages along the pit straight each year)',

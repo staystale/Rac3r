@@ -14,7 +14,7 @@ const SWITCH = process.env.SWITCH === undefined ? '&albertpark=1' : process.env.
 // game m along the lap from the start line: the pit lane's entry and exit (laid 160 real m before
 // and 440 real m after the line)
 const PIT_SPOTS = [['pitentry', -80], ['pitexit', 220]];
-const AT_SECONDS = Number(process.env.AT_SECONDS || 28);
+const AT_SECONDS = Number(process.env.AT_SECONDS || 24);
 const FPS = 60;
 const VIEWS = [[844, 390], [390, 844]];
 mkdirSync(OUT, { recursive: true });
@@ -115,8 +115,11 @@ for (const [width, height] of VIEWS) {
   }
   await page.evaluate(launchLevel, [LEVEL, { car: 'hatch-rwd', ai: 5 }]);
   await page.waitForTimeout(SETTLE_MS);
-  await page.evaluate((frames) => window.__rt.step(frames), AT_SECONDS * FPS);
-  await page.screenshot({ path: `${OUT}/${LEVEL}-speed-${width}x${height}.png` });
+  for (let done = 0; done < AT_SECONDS * FPS; done += FPS) {
+    await page.evaluate((frames) => window.__rt.step(frames), FPS);
+    await page.waitForTimeout(20);
+  }
+  await page.screenshot({ path: `${OUT}/${LEVEL}-speed-${width}x${height}.png`, timeout: 120000 });
   console.log(width, height, 'at speed', JSON.stringify(await page.evaluate(() => {
     const car = window.__game.car;
     return { kph: Math.round(Math.hypot(car.vx, car.vy) * 3.6), x: Math.round(car.x), y: Math.round(car.y) };
