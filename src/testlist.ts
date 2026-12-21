@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'flogger2',
+    added: '2026-12-21',
+    name: 'Flogger step 2: own several cars, SELL, TEST DRIVE, the purchase moment',
+    where: 'Test link + &story=1&storyhub=1&storybank=1&flogger=1: STORY, BUY & SELL',
+    try: 'Buy a car: SOLD TO your name, the car lifts out and grows, confetti, the money counts '
+      + 'down, home with the camera close, the car glides onto your pitch, the camera eases out '
+      + '(tap to skip). Buy the same model again: allowed, two cars. GARAGE lists only your Story '
+      + 'cars (never Test mode\'s pick) and the car shows the levels it was advertised with. '
+      + 'SELL lists your cars with a buyer\'s offer (60-80% of the worth by condition); confirm '
+      + 'once: BANK has a "Flogger sale" line and the car goes. TEST DRIVE on an advert: the '
+      + 'endless highway in that car, wreck it, HOME comes back to the advert, nothing kept. '
+      + 'The strip shows £50,000 and £123K without clipping.',
+    wrong: 'Test mode\'s car in the Story garage, a car that does not land on the pitch car, a '
+      + 'jump at the hand-over, money not matching, a sold car still at home, a test drive that '
+      + 'costs money, wears tyres or changes your car, a clipped strip.',
+  },
+  {
     id: 'flogger',
     added: '2026-12-21',
     name: 'Story FLOGGER: buy a used car from the swiped adverts',

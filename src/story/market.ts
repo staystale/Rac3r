@@ -15,6 +15,7 @@ import { isRoadVersion } from '../roadversions.ts';
 import { LEVEL_MAX, LEVEL_MIN, STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { moveMoney } from './bank.ts';
 import type { CarLevels } from '../carlevels.ts';
+import { addOwnedCar } from './save.ts';
 import type { ConditionId, MarketState, StorySave } from './save.ts';
 
 /** How a condition prices and wears a car, in the words the advert shows. */
@@ -162,6 +163,18 @@ function levelsFor(site: Site, carId: string, condition: ConditionId, roll: () =
 }
 
 /**
+ * What a car of this condition and levels is worth on the site (a middle-of-the-range advert).
+ * @param carId the car
+ * @param condition its condition
+ * @param levels its levels
+ * @returns pounds, or 0 when the car has no value on file
+ */
+export function valueOfCar(carId: string, condition: ConditionId, levels: CarLevels): number {
+  return CAR_VALUES[carId] && stockLevels(carId) ? priceFor(SITES.flogger, carId, condition,
+    levels, 0.5) : 0;
+}
+
+/**
  * The price: the car's USED price scaled by the condition's range, plus a share of USED for each
  * level fitted above stock, rounded to a price a seller would ask.
  * @param site the site
@@ -292,7 +305,7 @@ export function timeLeftText(listing: Listing, nowS: number): string {
 }
 
 /** Why a purchase did not go through. */
-export type BuyWhy = 'money' | 'gone' | 'owned';
+export type BuyWhy = 'money' | 'gone';
 
 /**
  * Buys an advert: the money goes (with its BARCLUNKS line), the car joins the save with its
@@ -306,15 +319,12 @@ export type BuyWhy = 'money' | 'gone' | 'owned';
 export function buyListing(save: StorySave, listing: Listing, nowS: number,
   carName: string): BuyWhy | null {
   if (nowS >= listing.endS || !save.market) return 'gone';
-  if (save.owned.includes(listing.carId)) return 'owned';
   if (save.money < listing.price) return 'money';
   // (the make and model only: the line is cut at 32 characters and sits beside the amount)
   const shortName = carName.split(' ').slice(0, 2).join(' ');
   const site = SITES[listing.site].name;
   moveMoney(save, site[0] + site.slice(1).toLowerCase() + ' - ' + shortName, -listing.price);
-  save.owned.push(listing.carId);
-  save.fleet = { ...(save.fleet ?? {}),
-    [listing.carId]: { condition: listing.condition, levels: { ...listing.levels } } };
+  addOwnedCar(save, listing.carId, listing.condition, listing.levels);
   save.market.bought = [listing.key + '@' + Math.floor(nowS), ...save.market.bought].slice(0, 60);
   save.market.saved = save.market.saved.filter((key) => key !== listing.key);
   return null;

@@ -436,7 +436,7 @@ export function loadTyreWear(car: GameCar) {
 export function saveRecords() {
   saveGhostBest();
   try {
-    if ((game.hwBest | 0) > (shared.savedHwBest | 0)) {
+    if (!shared.testDrive && (game.hwBest | 0) > (shared.savedHwBest | 0)) {
       localStorage.setItem('rac3r.hwbest', String(game.hwBest | 0));
       shared.savedHwBest = game.hwBest;
     }

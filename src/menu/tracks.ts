@@ -18,6 +18,7 @@ import { showCredits } from './credits.ts';
 import { FIX } from '../core/fixes.ts';
 import { showStory } from './story.ts';
 import { testGate } from '../story/store.ts';
+import { unbindStoryCars } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
@@ -154,7 +155,7 @@ function drawRoadMap(canvas: HTMLCanvasElement, level: Level) {
  */
 export function showMainMenu(menu: Menu) {
   // (?storyhub: the Story home is left: its owned-cars garage and its way back go)
-  menu.storyOwned = null;
+  unbindStoryCars(menu);
   menu.homeBack = null;
   menu.storyOut = null;
   const panel = addPane(menu, false);

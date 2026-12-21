@@ -56,14 +56,15 @@ import { hudDown, onKey, selectLevel, selectCar } from './game/controls.ts';
 import {
   start, enterMenu, enterHub, launch, paintThumbs, paintThumbsNow, prepareThumbs, refreshMinimap,
 } from './game/menuflow.ts';
-import { holdPitch, zoomOnVehicle, zoomBack, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt }
-  from './game/hubscene.ts';
+import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, vehicleLengthPx, flyOut, flyIn,
+  FLY_SLOW, vehicleAt, screenAt } from './game/hubscene.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
 import { endBootBar } from './game/bootbar.ts';
 import { MAX_AI } from './core/settings.ts';
 import { levelsOf } from './carlevels.ts';
 import { looksOf } from './upgradelooks.ts';
+import { levelsStoreOf } from './menu/storycars.ts';
 // build the world, in this order: the hand-made levels (load.ts), then the levels added after them
 initWorld();
 addStageLevels();
@@ -284,7 +285,8 @@ addEventListener('keydown', start);
  */
 function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
   const spec = applyLivery(makeCar(carId).spec, livery);
-  spec.looks = looksOf(carId, levelsOf(carId, (shared.menu?.profile.levels || {})[carId]));
+  spec.looks = looksOf(carId, levelsOf(carId, shared.menu
+    ? (levelsStoreOf(shared.menu.profile) || {})[carId] : undefined));
   return spec;
 }
 shared.menu = shared.MENU
@@ -295,7 +297,7 @@ shared.menu = shared.MENU
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
     hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,
       zoomOut: zoomBack, leave: () => enterMenu(true), flyOut, flyIn, flySlow: FLY_SLOW,
-      vehicleAt, screenAt,
+      vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle,
       up: () => !!shared.hub && LEVEL.id === 'storyhub',
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
       carSprite: (x, livery, wheels) => (typeof x === 'string'

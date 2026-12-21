@@ -8,6 +8,32 @@ import type { Menu } from '../menu.ts';
 
 export const pounds = (amount: number): string => '£' + amount.toLocaleString('en-GB');
 
+// a strip cell holds this many characters at the big size (measured: £50,000 clipped at 390 px);
+// longer figures take the small size, and money over £99,999 is shortened to thousands (£123K)
+const STRIP_BIG_CHARS = 6, MAX_FULL = 99999, MILLION = 1000000;
+
+/**
+ * A pounds figure for a strip cell: whole pounds up to £99,999, then thousands (£123K), then
+ * millions (£1.2M).
+ * @param amount pounds
+ * @returns the words
+ */
+export function poundsShort(amount: number): string {
+  if (amount <= MAX_FULL) return pounds(amount);
+  if (amount < MILLION) return '£' + Math.floor(amount / 1000) + 'K';
+  return '£' + (Math.floor(amount / (MILLION / 10)) / 10) + 'M';
+}
+
+/**
+ * Puts a figure in a strip cell, at the small size when it is long.
+ * @param cell the cell's value element
+ * @param text the words
+ */
+export function setStripValue(cell: HTMLElement, text: string): void {
+  cell.textContent = text;
+  cell.classList.toggle('sm', text.length > STRIP_BIG_CHARS);
+}
+
 // the hub's layout (the colours are the pixel menu's: menu/palette.ts, pixelstyle.ts)
 export const HUB_CSS = `
 #menu.hub { padding-top: 54px; box-sizing: border-box; }
@@ -20,6 +46,7 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 #menu .hcell .hk { font-size: 10px; color: #b3a39b; letter-spacing: .12em; }
 #menu .hcell .hv { font-size: 17px; color: #f6eee6; letter-spacing: .06em; }
 #menu .hcell .hv.pos { color: #ffd23a; }
+#menu .hcell .hv.sm { font-size: 13px; padding-top: 4px; }
 #menu .havatar { flex: none; width: 40px; display: flex; align-items: center; \
 justify-content: center; background: #2c2128; border: 2px solid #000; font-size: 18px; \
 color: #ff7a2a; }
@@ -70,12 +97,13 @@ export function addStrip(menu: Menu): HTMLElement {
   const cell = (key: string, value: string, cls = '') => {
     const box = addElement(strip, 'div', '', 'hcell');
     addElement(box, 'span', key, 'hk');
-    addElement(box, 'span', value, 'hv' + (cls ? ' ' + cls : ''));
+    const shown = addElement(box, 'span', '', 'hv' + (cls ? ' ' + cls : ''));
+    setStripValue(shown, value);
   };
-  cell('MONEY', save ? pounds(save.money) : '£0');
+  cell('MONEY', save ? poundsShort(save.money) : '£0');
   cell('REP', String(save ? save.rep : 0));
   // (?storybank: what is owed; the loan itself lives in the bank)
-  cell('LOAN', FIX.storybank && save?.loan ? pounds(save.loan.owed) : 'NONE');
+  cell('LOAN', FIX.storybank && save?.loan ? poundsShort(save.loan.owed) : 'NONE');
   const initial = (menu.profile.name || '').trim().charAt(0).toUpperCase();
   if (initial) addElement(strip, 'div', initial, 'havatar');
   return strip;

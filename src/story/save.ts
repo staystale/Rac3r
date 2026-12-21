@@ -3,7 +3,7 @@
 // test it (tools/storysavecheck.mjs). The storage key is its own, apart from the Test mode profile.
 // docs/specs/story-stage1.md.
 import { checkName } from '../namefilter.ts';
-import { STAT_NAMES } from '../carlevels.ts';
+import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
@@ -42,8 +42,11 @@ export const CONDITION_IDS = ['tired', 'fair', 'good', 'tidy'] as const;
 /** A condition's id. */
 export type ConditionId = typeof CONDITION_IDS[number];
 
-/** What a bought car carries with it: its condition and its upgrade levels (1-10 each). */
-export interface OwnedCar { condition: ConditionId; levels: CarLevels }
+/**
+ * One car you own (an instance: two of one model are two cars): its own id, its model, its
+ * condition and its upgrade levels (1-10 each).
+ */
+export interface OwnedCar { id: string; carId: string; condition: ConditionId; levels: CarLevels }
 
 /**
  * The selling sites' market (?flogger): the seed the adverts are drawn from, the adverts bought
@@ -58,14 +61,14 @@ export interface StorySave {
   money: number;
   rep: number;
   licences: string[];
-  owned: string[];   // car ids; empty until stage 5
+  owned: OwnedCar[];   // the cars you own: any number, a model any number of times
   done: string[];   // ids done: events (stage 2+) and Test Centre missions ('tc1' .. 'tc6')
   tried: boolean;   // started the Test Centre missions in Story
   started: boolean;   // the start (difficulty, name, number) was finished
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
-  fleet?: Record<string, OwnedCar>;   // ?flogger: each bought car's condition and levels
+  pick?: string;   // ?storyhub: the model the Story garage stands at home (Test mode's is apart)
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
 }
 
@@ -80,7 +83,7 @@ const MAX_FIGURE = 99999999;
 const MAX_LIST = 200;
 const ID_SHAPE = /^[a-z0-9-]{1,40}$/;
 // characters: the longest code taken (checked before any decoding)
-export const CODE_MAX = 2000;
+export const CODE_MAX = 120000;
 const PREFIX = 'R3S' + SAVE_VERSION + '-';
 
 /**
@@ -178,32 +181,89 @@ function toMarket(value: unknown): MarketState | undefined {
     saved: keep(data.saved, SAVED_SHAPE, MAX_SAVED) };
 }
 
+/** One level of a car from anything: a whole 1-10, else 0 (not a level). */
+const toLevel = (level: unknown): number => (typeof level === 'number' && Number.isFinite(level)
+  ? Math.min(10, Math.max(1, Math.round(level))) : 0);
+
 /**
- * The bought cars' conditions and levels from anything: only for cars the save owns, a known
- * condition, every level a whole 1-10.
- * @param value the parsed value
- * @param owned the car ids owned
- * @returns the fleet, or undefined when none is valid
+ * One car's condition and levels from anything: a known condition and every level a whole 1-10;
+ * what is missing is the car's stock, in good condition (a save from before the Flogger).
+ * @param carId the car's model
+ * @param value the parsed value (may be anything)
+ * @returns the condition and levels
  */
-function toFleet(value: unknown, owned: string[]): Record<string, OwnedCar> | undefined {
-  if (!value || typeof value !== 'object') return undefined;
-  const fleet: Record<string, OwnedCar> = {};
-  for (const carId of owned) {
-    const entry = (value as Record<string, unknown>)[carId];
+function toCondition(carId: string, value: unknown): Pick<OwnedCar, 'condition' | 'levels'> {
+  const data = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const raw = (data.levels && typeof data.levels === 'object' ? data.levels : {}) as
+    Record<string, unknown>;
+  const stock = stockLevels(carId);
+  const levels = {} as CarLevels;
+  for (const stat of STAT_NAMES) levels[stat] = toLevel(raw[stat]) || stock?.[stat] || 5;
+  return { condition: CONDITION_IDS.find((each) => each === data.condition) ?? 'good', levels };
+}
+
+// the most cars a save holds: a guard so a pasted code cannot be made huge, not a play limit
+const MAX_OWNED = 500;
+
+/** @returns a car id not in the set ('c1', 'c2' ...) */
+function freshCarId(used: Set<string>): string {
+  let number = used.size + 1;
+  while (used.has('c' + number)) number++;
+  return 'c' + number;
+}
+
+/**
+ * The cars owned from anything. A save from before instances listed model ids with a fleet of
+ * conditions and levels beside it: each id becomes one car, its fleet entry carried over.
+ * @param value the parsed owned list
+ * @param fleet the parsed old fleet (model id -> condition and levels), if any
+ * @returns the cars, each with an id of its own
+ */
+function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
+  if (!Array.isArray(value)) return [];
+  const oldFleet = (fleet && typeof fleet === 'object' ? fleet : {}) as Record<string, unknown>;
+  const cars: OwnedCar[] = [], used = new Set<string>();
+  for (const entry of value.slice(0, MAX_OWNED)) {
+    const isOld = typeof entry === 'string';
     const data = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
-    const condition = CONDITION_IDS.find((each) => each === data.condition);
-    const raw = (data.levels && typeof data.levels === 'object' ? data.levels : {}) as
-      Record<string, unknown>;
-    const levels = {} as CarLevels;
-    for (const stat of STAT_NAMES) {
-      const level = raw[stat];
-      levels[stat] = typeof level === 'number' && Number.isFinite(level)
-        ? Math.min(10, Math.max(1, Math.round(level))) : 0;
-    }
-    const isWhole = STAT_NAMES.every((stat) => levels[stat] > 0);
-    if (condition && isWhole) fleet[carId] = { condition, levels };
+    const carId = isOld ? entry : data.carId;
+    if (typeof carId !== 'string' || !ID_SHAPE.test(carId)) continue;
+    let carUid = typeof data.id === 'string' && ID_SHAPE.test(data.id) ? data.id : '';
+    if (!carUid || used.has(carUid)) carUid = freshCarId(used);
+    used.add(carUid);
+    cars.push({ id: carUid, carId, ...toCondition(carId, isOld ? oldFleet[carId] : data) });
   }
-  return Object.keys(fleet).length ? fleet : undefined;
+  return cars;
+}
+
+/**
+ * Adds a car to the save: a car of its own, whatever else of the model is owned.
+ * @param save the save, changed in place
+ * @param carId the model
+ * @param condition its condition
+ * @param levels its levels (copied)
+ * @returns the car
+ */
+export function addOwnedCar(save: StorySave, carId: string, condition: ConditionId,
+  levels: CarLevels): OwnedCar {
+  const car = { id: freshCarId(new Set(save.owned.map((each) => each.id))), carId, condition,
+    levels: { ...levels } };
+  save.owned.push(car);
+  return car;
+}
+
+/** @returns the models you own, each once, in the order bought */
+export const ownedModels = (save: StorySave): string[] => [...new Set(save.owned.map(
+  (car) => car.carId))];
+
+/**
+ * The model the Story garage stands at home: the pick when still owned, else the first owned.
+ * @param save the save
+ * @returns the model id, or null (no car)
+ */
+export function homeModel(save: StorySave): string | null {
+  const models = ownedModels(save);
+  return save.pick && models.includes(save.pick) ? save.pick : models[0] ?? null;
 }
 
 const toIds = (value: unknown, allowed?: readonly string[]): string[] => {
@@ -239,13 +299,14 @@ export function sanitise(raw: unknown): StorySave | null {
   const diff = STORY_DIFFS.find((entry) => entry === data.diff);
   if (!diff) return null;
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
-  const owned = toIds(data.owned), fleet = toFleet(data.fleet, owned);
-  const market = toMarket(data.market);
+  const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
+  const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
+    ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
     licences: toIds(data.licences, LICENCES), owned, done: toIds(data.done),
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
-    ...(payments.length ? { payments } : {}), ...(fleet ? { fleet } : {}),
+    ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}) };
 }
 

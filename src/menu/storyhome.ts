@@ -10,6 +10,7 @@ import { showBank } from './storybank.ts';
 import { fallAway, rockIn, ROCK_AT } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { addStrip, ensureHubStyle } from './storystrip.ts';
+import { bindStoryCars, homeCar } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { nextHome, startHome } from '../story/homes.ts';
@@ -37,27 +38,6 @@ function placeTap(zone: HTMLElement, spot: { x: number; y: number },
 let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 // the vehicle the scene shows now (undefined: the scene is not up)
 let shown: string | null | undefined;
-
-/** The id of a vehicle shown for testing before BUY & SELL exists: ?hubcar=ID (documented). */
-const testCar = (): string | null => new URLSearchParams(location.search).get('hubcar');
-
-/** @returns the vehicles the Story save owns (the test one when none) */
-export function ownedCars(): string[] {
-  const save = storyStore().save;
-  if (save && save.owned.length) return save.owned;
-  const test = testCar();
-  return test ? [test] : [];
-}
-
-/**
- * The vehicle that stands at home: the garage's pick when owned, else the first owned.
- * @param menu the menu context
- * @returns its id, or null (an empty pitch)
- */
-function currentCar(menu: Menu): string | null {
-  const owned = ownedCars();
-  return owned.includes(menu.profile.active) ? menu.profile.active : owned[0] ?? null;
-}
 
 /** Where each screen's BACK goes. */
 function ways(menu: Menu): HomeWays {
@@ -88,8 +68,13 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     });
   } };
   menu.storyOut = held.out;
-  menu.homeBack = (dest) => comeHome(menu, () => (dest === 'licences'
-    ? showLicences(menu, ways(menu)) : renderHome(menu)), false);
+  menu.homeBack = (dest) => {
+    // (a test drive's way out is its advert, not the home)
+    const advert = menu.testDriveBack;
+    menu.testDriveBack = null;
+    comeHome(menu, advert ?? (() => (dest === 'licences'
+      ? showLicences(menu, ways(menu)) : renderHome(menu))), false);
+  };
   comeHome(menu, () => renderHome(menu));
 }
 
@@ -99,8 +84,8 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
  * @param then shows the screen
  */
 function comeHome(menu: Menu, then: () => void, flies = true): void {
-  const hub = menu.api.hub!, car = currentCar(menu);
-  menu.storyOwned = ownedCars();
+  const hub = menu.api.hub!, car = homeCar();
+  bindStoryCars(menu);
   if (hub.up() && shown === car) {
     then();
     return;

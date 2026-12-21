@@ -17,6 +17,7 @@ import {
   STATS, SCORE_OUT_OF, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
+import { levelsStoreOf } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 
 // a fitted pip's colour by its level, orange to gold (the pit mockup's bar)
@@ -90,7 +91,7 @@ interface SectionCtx { menu: Menu; carId: string; open: (stat: StatName) => void
  */
 function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
   const { menu, carId } = ctx;
-  const saved = (menu.profile.levels || {})[carId];
+  const saved = (levelsStoreOf(menu.profile) || {})[carId];
   const levels = levelsOf(carId, saved), stock = stockLevels(carId);
   const level = levels ? levels[info.stat] : 0, stockLevel = stock ? stock[info.stat] : 0;
   const note = !levels ? 'FIXED SPEC' : info.isBuilt ? `LV ${level}/${LEVEL_MAX}` : 'COMING';
@@ -99,7 +100,7 @@ function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
   if (!info.isBuilt || !levels) box.style.opacity = '0.6';
   if (levels) paintPipBar(addElement(text, 'div', ''), statPips(level, stockLevel, info.isBuilt));
   const now = statRows(menu, carId, info.stat, levels,
-    { ...CAR_STATS[carId], ...levelFigures(menu.profile.levels, carId, ctx.onReady) });
+    { ...CAR_STATS[carId], ...levelFigures(levelsStoreOf(menu.profile), carId, ctx.onReady) });
   const ref = statRows(menu, carId, info.stat, stock, CAR_STATS[carId] || {});
   now.forEach((row, i) => {
     const line = addElement(text, 'div', rowMarkup(row, ref[i]), 'sub');

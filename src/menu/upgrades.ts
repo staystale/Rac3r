@@ -18,6 +18,7 @@ import {
 import { MENU_COL } from './palette.ts';
 import { upgradePrice } from '../upgradeprice.ts';
 import { sfx } from '../audiosfx.ts';
+import { levelsStoreOf, setLevelsOf } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the title's size (the pit menu's PIT STOP), and on a short screen; the icon beside it
@@ -155,7 +156,7 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   title.style.fontSize = (compact ? COMPACT_TITLE_PX : TITLE_PX) + 'px';
   addElement(panel, 'div', pickedName(menu.profile, car)
     + ' · ' + info.what, 'sub');
-  const saved = (menu.profile.levels || {})[carId], stock = stockLevels(carId);
+  const saved = (levelsStoreOf(menu.profile) || {})[carId], stock = stockLevels(carId);
   const now = levelsOf(carId, saved);
   if (!now || !stock) {
     addNoteOnly(menu, panel, 'FIXED SPEC: a purpose-built car, raced as it was built.', back);
@@ -172,8 +173,7 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
     + (compact ? 'minmax(0,1.4fr) repeat(3,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))');
   const levelLine = addElement(panel, 'div', '', 'sub');
   const { goButton } = addActionPair(menu, panel, '', () => {
-    menu.profile.levels = menu.profile.levels || {};
-    menu.profile.levels[carId] = { ...(menu.profile.levels[carId] || {}), [stat]: chosen };
+    setLevelsOf(menu, carId, { ...(levelsStoreOf(menu.profile)?.[carId] || {}), [stat]: chosen });
     saveProfile(menu.profile);
     // (the wheel gun, then the success beeps)
     sfx('upgrade');
