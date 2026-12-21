@@ -1,0 +1,88 @@
+// fw-appics.mjs - Albert Spark's pictures: the whole-map overview (the menu thumbnail painter) and
+// real-game shots at 844x390 and 390x844 at the start and at the CORNERS sharpest corners.
+//   OUT=<folder> CORNERS=2 node tools/scratch/fw-appics.mjs      (a PC job: it opens a browser)
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
+import { installDeterminism, launchLevel, SETTLE_MS } from '../lib/determinism.mjs';
+
+const OUT = process.env.OUT || 'shots/albertpark';
+const CORNERS = Number(process.env.CORNERS || 2);
+const LEVEL = process.env.LEVEL || 'albertpark';
+const SWITCH = process.env.SWITCH === undefined ? '&albertpark=1' : process.env.SWITCH;
+const VIEWS = [[844, 390], [390, 844]];
+mkdirSync(OUT, { recursive: true });
+
+/** Page side: the sharpest corners (heading change over 30 m each side), 300 m apart. */
+function findCorners(count) {
+  const track = window.__game.level.subtrack;
+  const points = track.pts;
+  const stride = Math.max(1, Math.round(points.length / (track.totalDist / 5)));
+  const span = Math.round(30 / (track.totalDist / points.length));
+  const scores = [];
+  for (let i = 0; i < points.length; i += stride) {
+    const before = points[(i - span + points.length) % points.length].heading;
+    const after = points[(i + span) % points.length].heading;
+    let delta = after - before;
+    while (delta > Math.PI) delta -= 2 * Math.PI;
+    while (delta < -Math.PI) delta += 2 * Math.PI;
+    scores.push({ i, delta: Math.abs(delta), dist: points[i].dist });
+  }
+  scores.sort((a, b) => b.delta - a.delta);
+  const chosen = [];
+  for (const score of scores) {
+    if (chosen.every((c) => Math.abs(c.dist - score.dist) > 300)) chosen.push(score);
+    if (chosen.length === count) break;
+  }
+  return chosen.map((c) => ({ index: c.i, dist: Math.round(c.dist), degrees: Math.round(c.delta * 57.3) }));
+}
+
+/** Page side: the car on the track at a point index, facing along it, still. */
+function placeAt(index) {
+  const game = window.__game;
+  const point = game.level.subtrack.pts[index];
+  const car = game.car;
+  car.x = point.x; car.y = point.y; car.heading = point.heading;
+  car.vx = 0; car.vy = 0;
+  game.renderer.snap(car);
+}
+
+const srv = await startServer();
+process.on('exit', srv.stop);
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+let bad = 0;
+for (const [width, height] of VIEWS) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+  await page.addInitScript(installDeterminism);
+  await gotoGame(page, `${srv.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1&level=${LEVEL}${SWITCH}`,
+    'window.__rt');
+  await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
+  await page.evaluate(launchLevel, [LEVEL, { car: 'hatch-rwd', ai: 5 }]);
+  await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate(() => window.__rt.step(30));
+  await page.screenshot({ path: `${OUT}/${LEVEL}-start-${width}x${height}.png` });
+  if (width === 844) {
+    const url = await page.evaluate(() => {
+      window.__game.selectLevel(window.__game.level.id);
+      return window.__game.renderer.thumbnail(1400).toDataURL();
+    });
+    writeFileSync(`${OUT}/${LEVEL}-overview.png`, Buffer.from(url.split(',')[1], 'base64'));
+  }
+  const corners = await page.evaluate(findCorners, CORNERS);
+  console.log(width, height, JSON.stringify(corners));
+  for (const [k, corner] of corners.entries()) {
+    await page.evaluate(placeAt, corner.index);
+    await page.evaluate(() => window.__rt.step(40));
+    await page.screenshot({ path: `${OUT}/${LEVEL}-corner${k + 1}-${width}x${height}.png` });
+  }
+  console.log(`${width}x${height} page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
+  bad += errors.length;
+  await context.close();
+}
+await browser.close();
+srv.stop();
+process.exit(bad ? 1 : 0);
