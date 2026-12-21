@@ -71,6 +71,8 @@ export interface Menu {
   storyOwned?: string[] | null;
   // ?storyhub: the way back to the Story home (the mission sheet's buttons)
   homeBack?: ((to: 'home' | 'licences') => void) | null;
+  // ?storyhub: leaves Story for the main menu (the menu race), from an event's pause menu too
+  storyOut?: (() => void) | null;
 }
 
 /**

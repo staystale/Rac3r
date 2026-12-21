@@ -156,6 +156,7 @@ export function showMainMenu(menu: Menu) {
   // (?storyhub: the Story home is left: its owned-cars garage and its way back go)
   menu.storyOwned = null;
   menu.homeBack = null;
+  menu.storyOut = null;
   const panel = addPane(menu, false);
   // the owner's logo up top, the buttons at the bottom, the demo race between
   // (owner: the pane hid the car being watched) - menu/pixelstyle.ts .mainmenu

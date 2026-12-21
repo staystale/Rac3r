@@ -69,6 +69,10 @@ export function showPause(menu: Menu, act: PauseActions) {
     hideMenu(menu);
   act.rules!();
   });   // the walkthrough for THIS event (guide.ts RULES)
+  if (menu.homeBack) {
+    addStoryWays(menu, panel, act);
+    return;
+  }
   addButton(menu, panel, 'TRACK SELECT', () => {
     act.exit();
   showMenu(menu);
@@ -77,6 +81,24 @@ export function showPause(menu: Menu, act: PauseActions) {
   addButton(menu, panel, 'MAIN MENU', () => {
     act.exit();
   showMenu(menu);
+  });
+}
+
+/**
+ * ?storyhub: an event's ways out are HOME (the Story hub) and MAIN MENU (the menu race); TRACK
+ * SELECT is Test mode's only.
+ * @param menu the menu context
+ * @param panel the pause panel
+ * @param act the session actions (close)
+ */
+function addStoryWays(menu: Menu, panel: HTMLElement, act: PauseActions) {
+  addButton(menu, panel, 'HOME', () => {
+    act.close();
+    menu.homeBack!('home');
+  });
+  addButton(menu, panel, 'MAIN MENU', () => {
+    act.close();
+    menu.storyOut!();
   });
 }
 

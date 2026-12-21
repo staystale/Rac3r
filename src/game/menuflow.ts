@@ -497,6 +497,7 @@ export function openPause() {
       closePause();
       enterMenu();
     },
+    close: closePause,
   });
 }
 // TRACK THUMBNAILS (the menu's track lists): SHIPPED as images (menu/thumbfiles.ts; owner 11-10),

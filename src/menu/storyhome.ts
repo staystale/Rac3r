@@ -70,6 +70,7 @@ function ways(menu: Menu): HomeWays {
 export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
   held = { menu, more, out: () => {
     menu.homeBack = null;
+    menu.storyOut = null;
     shown = undefined;
     // (the picture zooms out and blurs, the menu race comes back, the picture settles)
     menu.api.hub?.veilOut(() => {
@@ -79,6 +80,7 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
       menu.api.hub?.veilIn();
     });
   } };
+  menu.storyOut = held.out;
   menu.homeBack = (dest) => comeHome(menu, () => (dest === 'licences'
     ? showLicences(menu, ways(menu)) : renderHome(menu)), false);
   comeHome(menu, () => renderHome(menu));
