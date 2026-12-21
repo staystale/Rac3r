@@ -49,7 +49,7 @@ export const PICTURES = {
   'hw-canyon': five.drawDeafValley,
   'hw-stockholm': five.drawStockholm,
   // the endless roads' road-layout cards (a road in a scenery: menu/roadpick.ts)
-  'hw-countryside-twisty': seven.drawCountrysideSingleLane,
+  ...seven.ROAD_CARDS,
   highway: five.drawEndlessHighway,
 };
 

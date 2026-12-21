@@ -115,6 +115,10 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
+  // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
+  // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
+  hwcards: atLoad('hwcards'),
   // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
   // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,
   // ai/wideSolve.ts; was 1.6 m); the plan brakes by the ground's own braking grip (surface longK)

@@ -72,11 +72,10 @@ export function drawCountryside() {
 }
 
 /**
- * Deaf Valley: a road through a red-rock canyon with dunes in the floor and a hard blue strip of sky.
- * @returns the picture
+ * Deaf Valley's setting, no road: red canyon walls, a strip of sky, the floor and dunes.
+ * @param pic the picture
  */
-export function drawDeafValley() {
-  const pic = newPicture();
+export function canyonBackdrop(pic) {
   skyBands(pic, ['#3a84d0', '#5aa0dc', '#8cc0e8'], [8, 14, 22]);
   sun(pic, 48, 10, 3, '#fff6d0', null);
   // the canyon walls: lit left, shaded right, layered ledges
@@ -91,6 +90,15 @@ export function drawDeafValley() {
     '#e8c27c');
   hill(pic, [[0, 44], [24, 40], [50, 44], [78, 40], [96, 44]], '#d8a85e', '#f0d498', 60);
   pic.poly([[0, 52], [30, 49], [60, 53], [96, 49], [96, 60], [0, 60]], '#c08e48');
+}
+
+/**
+ * Deaf Valley: a road through a red-rock canyon with dunes in the floor and a hard blue strip of sky.
+ * @returns the picture
+ */
+export function drawDeafValley() {
+  const pic = newPicture();
+  canyonBackdrop(pic);
   // the road runs straight into the gorge: tarmac, white edges, dashes, sand drifting on it
   straightRoad(pic, 48, 27, 6, 92, '#3b3e44', '#f4f0e0');
   for (let y = 29; y < 60; y += 4 + Math.floor((y - 27) / 6)) {
@@ -107,11 +115,10 @@ export function drawDeafValley() {
 }
 
 /**
- * Getaway Stockholm: a motorway into a city of flat roofs, a long noise wall and dark pines.
- * @returns the picture
+ * Getaway Stockholm's setting, no road: sky, the town's roofs and blocks, ground, noise walls.
+ * @param pic the picture
  */
-export function drawStockholm() {
-  const pic = newPicture();
+export function stockholmBackdrop(pic) {
   skyBands(pic, ['#90a4bc', '#aab8cc', '#c8d2de'], [9, 18, 28]);
   cloud(pic, 60, 8, 18, '#dde2ea', '#b8c4d4');
   // the old town's red roofs and the grey blocks behind
@@ -132,6 +139,15 @@ export function drawStockholm() {
   pic.poly([[96, 32], [52, 32], [78, 60], [96, 60]], '#5a6a7a');
   pic.rect(0, 32, 44, 1, '#aabbc8');
   pic.rect(52, 32, 44, 1, '#90a2b4');
+}
+
+/**
+ * Getaway Stockholm: a motorway into a city of flat roofs, a long noise wall and dark pines.
+ * @returns the picture
+ */
+export function drawStockholm() {
+  const pic = newPicture();
+  stockholmBackdrop(pic);
   motorway(pic, 48, 32, 14, 82);
   const fir = { body: '#16382c', dark: '#0f2a22', lit: '#2c6450', tip: null };
   for (const [x, y, size] of [[4, 34, 1], [90, 34, 1], [8, 60, 2], [88, 60, 2], [16, 34, 1]]) {
