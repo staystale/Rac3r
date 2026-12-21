@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'coneskip',
+    added: '2026-12-21',
+    name: 'Loose-cone step without per-step lists (the game must not change)',
+    where: 'Test link + &coneskip=1: any race with cones or tyres on the road (a rally stage, '
+      + 'Thruston); knock some cones and tyres about, then drive on',
+    try: 'Nothing should look or play differently: cones and tyres fly, roll and stop as on the '
+      + 'plain link, a torn-off wheel or panel is thrown the same way, and no new hitch.',
+    wrong: 'Any difference in how cones, tyres or parts are knocked or thrown, a missing or '
+      + 'doubled loose object, damage that differs from the plain link.',
+  },
+  {
     id: 'hwcards',
     added: '2026-12-20',
     name: 'Endless roads: all 15 road cards are hand-made pictures, no painted fallback',

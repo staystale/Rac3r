@@ -604,7 +604,7 @@ after a post 1.0-1.5 % slow against 0.33 %): not in the game without ?report=1.
   job did not finish).
 - The effect of anything: all gains here are bounds from the tables, nothing was built or A/B timed.
 
-## 7. Results, 12-21 (worker FV: sim clock, Fix 3 data, Fix 4 memo)
+## 7. Results, 12-21 (worker FV: sim clock, Fix 3 data)
 
 ### 7.1 The sim clock (report only)
 
@@ -654,32 +654,7 @@ ground 1.21 -> 1.59 ms (88 slow start frames against 557). The levels differ bet
 runs are a few levels), so these are indications from a small sample: 96 slow frames. The owner's morning
 `?report=1` runs on the default will be the first of the new loading; rerun the same two commands on them.
 
-### 7.3 Fix 4, ?subtrackmemo
-
-Built: `world/subtrackmemo.ts segmentsForTile` cuts the grid's segment list once per ground tile (the snow
-edge band's 8 m chunk in `render/glfield.ts fillEdgeBand`, the shade tile in `render/roadheight.ts`) and
-`tyrewall.ts querySubtrackAmong` scans only those. The sim's own calls (zones, terrain, AI) are not touched.
-Same by construction (see ENGINE.md); proved by `tools/subtrackmemocheck.mjs`: 101 levels, 4,790,880 probes
-at all three query levels, 0 different (and 3,232 different of 44,280 when a segment is dropped on purpose:
-the check does fire).
-
-Timing, PC, node, `tools/subtrackmemotime.mjs` (400 chunks of 8 m along and beside the road, the median of 7
-passes after a JIT pass), five back-to-back pairs per level, off then on, order swapped each pair:
-
-| level | edge band off (ms per 400 chunks) | edge band on | road height off | road height on |
-|---|---|---|---|---|
-| crossovercross | 760 / 736 / 743 / 737 / 735 | 629 / 649 / 645 / 711 / 696 | 35.9 / 36.8 / 37.4 / 35.6 / 35.5 | 45.5 / 44.6 / 46.6 / 47.9 / 45.5 |
-| whaanga | 988 / 994 / 979 / 1005 / 986 | 985 / 958 / 954 / 947 / 950 | 58.3 / 59.9 / 61.2 / 63.7 / 62.7 | 77.1 / 76.7 / 74.4 / 74.0 / 75.2 |
-
-Edge band: crossovercross median 737 -> 649 ms (-12 %, 0.22 ms a chunk), whaanga 988 -> 954 ms (-3.5 %,
-0.09 ms a chunk). Road height: slower, crossovercross 35.9 -> 45.5 ms (+27 %), whaanga 61.2 -> 75.2 (+23 %),
-because `roadheight.ts` already keeps each 2 m square's height (KEPT), so its queries are few and the cut
-costs more than it saves. Why the edge band gains so little: a road's padded boxes overlap, so the tile's list
-is about the cell's list (crossovercross 72 segments in a tile on the road against 62 for a grid cell on average;
-whaanga 151 against 27, the cells beside the road being larger than that mean). A node CPU profile of the edge band puts 46 % of its time in querySubtrackInto itself.
-(Laptop numbers, one pair: edge 512 -> 490 ms, road height 29.7 -> 42.7 ms.)
-
-### 7.4 Candidates the clock names (not built)
+### 7.3 Candidates the clock names (not built)
 
 - applyGround is about a quarter of the AI part and 2.2-2.4 ms of a heavy step on the AI levels; the ground
   lookups under it (zones, surface by the subtrack) are the sim's own calls: a per-car cache needs simhash
@@ -689,6 +664,46 @@ whaanga 151 against 27, the cells beside the road being larger than that mean). 
   is possible; simhash decides.
 - `aiWant` (about a third of the AI time) is the AI's decision: out of scope (the AI is not to run at a lower
   rate).
-- The edge band is 1.8-2.5 ms a chunk at x1 on the PC and is made once per chunk as the car drives: its
-  queries are mostly the 8 probes round each road square; an exact early-out ("some segment within half
-  the width" instead of "the nearest segment") gives the same yes/no and could stop at the first hit.
+
+### 7.4 ?coneskip and applyGround (12-21, after the first report)
+
+?coneskip (`game/loosefield.ts`, off by default): the loose-cone step keeps its list of cars and their start
+velocities between steps instead of making four arrays a step. Same cars, same order, same calls (the cones'
+own step, hit() for every car, the torn-off wheels and parts are untouched), so the result is the same by
+construction. I did NOT skip the cone step itself in a step "with nothing near": stepCones already sleeps
+resting objects (coneSleep.ts), and hit() has side effects (it clears what the car struck) that must still run.
+Proof: simhash TOTAL 0bac57ad687ebd25859eebcb637001526f04f281902e2024d8f1897e9d8629c9 with &coneskip=1 (per
+run hashes equal to the off run, e.g. thruston 8f6082817f4a3b2c); renderhash SAME with it on, crossovercross
+340dc91c5fa86727 and whaanga 6eaef312eddf87ef (the same as off).
+Sim clock A/B, PC, CPU x4, 5 AI, 30 s, three back-to-back pairs (order swapped), mean ms a frame, all frames:
+
+| level | simCones off | simCones on | simStepMs off | simStepMs on |
+|---|---|---|---|---|
+| whaanga | 1.64 / 1.15 / 1.22 | 1.19 / 0.86 / 1.06 | 15.30 / 13.20 / 12.62 | 13.31 / 12.69 / 11.22 |
+| mexico | 2.05 / 1.80 / 2.70 | 1.68 / 2.17 / 2.21 | 15.04 / 18.16 / 17.60 | 14.65 / 15.59 / 16.39 |
+
+whaanga: cones lower in all three pairs (-0.45, -0.29, -0.16 ms; -27, -25, -13 %); the whole step differs by
+-1.99, -0.51, -1.40 ms but the AI part moved by about as much in the same runs (ai 10.06 against 8.56 in
+pair 1), so the step's total is noise-bound; the cones figure is the one this change touches. mexico: cones
+lower in two pairs (-0.37, -0.49 ms), higher in one (+0.37, the pair run second-to-first), the PC was busier
+there: not a clear result. Per step it is 0.1-0.4 ms a frame at x4, under the 1 ms noise line the project
+uses: reported, the keep or drop is the owner's.
+
+applyGround (wear.ts) - REPORT ONLY. CPU profile, PC, whaanga, 5 AI, 20 s, x4 (tools/profile.mjs, cpuprof.mjs):
+the loop is 11,041 ms, stepWorld 3,916 (35 %), stepAI 2,556, applyGround 625 ms (16 % of stepWorld, 5.7 %
+of the loop). scanSegments is the biggest single function of the whole profile (1,114 ms self, 10 % of the
+loop), reached from querySubtrackInto (1,283 ms total) by bumpAt (1,010 total, the sim's and the draw's),
+zoneAt (674), the snow edge band's edgeOf (646: what ?subtrackmemo narrows) and applyGround's own lookup.
+Per car and step applyGround makes: one querySubtrack (a fresh hit object each time), 2 groundAt, 12 bumpAt
+(3 per wheel: the height and two forward differences), 4 bankHeightAt, 4 wheelSurfaceAt in stepWear, bellyDepth.
+Identical-result savings, by size:
+- the fresh hit object of querySubtrack per car and step becomes a reused one: identical by construction,
+  tiny (a garbage object a car a step).
+- a car that has not moved (held on the grid before the green, or stopped): its heights and slopes are the
+  same, but wear (ruts, water, ice) can change under it, so it needs a wear-version check: identical if the
+  check is right; saves only in those moments.
+- the three bumpAt samples of a wheel (0.3 m apart) each search the road again; using the first sample's
+  segment as the start of the next two (as the near-hint search already does for the car) would cut most of
+  that scanning, but the answer is the same by test (simhash), not by construction. A rough bound: if the
+  lookups are two thirds of applyGround, two thirds of those save, about 0.4 of 625 ms, i.e. 2-3 % of the loop.
+Nothing built.
