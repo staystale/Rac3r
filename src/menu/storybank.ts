@@ -172,6 +172,6 @@ function showConfirm(menu: Menu, offer: Offer, ways: HomeWays): void {
   addButton(menu, box, 'TAKE THIS LOAN', () => {
     if (takeLoan(saveOf(), term.id)) autoSave();
     showBank(menu, ways);
-  }, 'bk-btn go');
+  }, 'bk-btn go o2');
   addButton(menu, panel, '◀ BACK', () => showLoans(menu, ways));
 }
