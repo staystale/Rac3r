@@ -1,5 +1,5 @@
 // tools/sponsorart/boardlevels.mjs - ?sponsorboards on the real game: pictures of the adverts on
-// several levels at both phone sizes (the car stands 13 m off a board, facing it), and the frame
+// several levels at both phone sizes (the car stands 14 m short of a board, facing it), and the frame
 // time of the game's own frame callback with the boards on and off, beside the first board.
 //   node tools/sponsorart/boardlevels.mjs [--nofps | --fpsonly] [levelId ...]
 //   -> tools/scratch/sponsor-levels/
@@ -51,12 +51,13 @@ const findBoards = (page) => page.evaluate(async () => {
     .filter((board) => board.sponsor);
 });
 
-/** Stands the car 13 m off the board, facing it, at rest. */
+/** Stands the car 14 m short of the board's middle along its length, facing it, at rest (the
+ * camera leads ahead, so the board is in view). */
 const standBy = (page, board) => page.evaluate((spot) => {
   const car = window.__game.car;
-  car.x = spot.x - Math.sin(spot.rot) * 13;
-  car.y = spot.y + Math.cos(spot.rot) * 13;
-  car.heading = Math.atan2(spot.y - car.y, spot.x - car.x);
+  car.x = spot.x - Math.cos(spot.rot) * 14;
+  car.y = spot.y - Math.sin(spot.rot) * 14;
+  car.heading = spot.rot;
   car.vx = 0;
   car.vy = 0;
 }, board);
