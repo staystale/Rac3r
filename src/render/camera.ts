@@ -476,6 +476,7 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
     // camera again)
     applyLift: () => {
       const lift = camState.lift;
+      camState.shownZoom = lift ? lift.zoom : view.zoom;
       if (!lift) return;
       view.zoom = lift.zoom;
       cam.x += lift.x;

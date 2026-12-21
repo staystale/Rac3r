@@ -526,6 +526,7 @@ function makeDebugTools(ctx: RenderCtx) {
     // (not a debug tool - the menu flow sets it) the menu race on (true) or a session (false): the
     // camera's framing (CamState.menuView)
     setMenuView(menu: boolean) { camState.menuView = menu; },
+    get drawnZoom() { return camState.shownZoom; },
     // for the photo tools (tools/_sceneryshots.mjs): pin the camera zoom (null = back to
     // speed-driven)
     debugZoom(zoom: number | null) {
@@ -763,8 +764,7 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get groundRenders() { return tileState.tilesPainted; },
     get tileMs() { return tileState.tileMs; },
     warmNextTexture: ctx.warmNextTexture, warmBladeTextures: ctx.warmBladeTextures,
-    get gpuCounts() { return gpu.counts; },
-    get shadeStats() { return gpu.shadeStats(); },
+    get gpuCounts() { return gpu.counts; }, get shadeStats() { return gpu.shadeStats(); },
     get staleRepaints() { return tileState.staleRepaints; },
     get tileStats() { return { ...tileState, perStep: { ...tileState.perStep } }; },
     get drawnN() { return tileState.drawnN; },

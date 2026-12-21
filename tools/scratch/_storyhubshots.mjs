@@ -2,7 +2,7 @@
 // empty pitch), the fly between the main menu and the home (a frame strip and contact sheet each way, the frame
 // times), the hub's load time (x4 CPU) and the text
 // overlap check on every hub screen at several sizes. node tools/scratch/_storyhubshots.mjs [part]
-// part: shots | strip | frames | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
+// part: shots | strip | frames | zoom | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -177,6 +177,49 @@ if (want('frames')) {
     const backStats = await frameStats(page, goBack, goBack + 3500);
     console.log(`frames x${rate} CPU ${width}x${height}: IDLE ${JSON.stringify(idle)}\n  STORY`
       + ` ${JSON.stringify(inStats)}\n  MAIN MENU ${JSON.stringify(backStats)}`);
+    await context.close();
+  }
+}
+
+if (want('zoom')) {
+  // the zoom the frames are DRAWN at through the move, each way and size: start, peak (the
+  // smallest, furthest out) and landed, with px per metre (view.PPM x zoom)
+  for (const [width, height] of SIZES) {
+    const { page, context } = await open(width, height, base + '&night=0&hubcar=hatch-rwd');
+    await page.evaluate(() => {
+      window.__zl = [];
+      const loop = (now) => {
+        const game = window.__game.renderer;
+        const ppm = Math.max(18, Math.min(26, Math.min(game.W, game.H) / 17));
+        window.__zl.push([Math.round(now), game.drawnZoom, ppm * game.drawnZoom, window.__game.level.id]);
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+    const summary = async (label) => {
+      const rows = await page.evaluate(() => window.__zl.splice(0));
+      const live = rows.filter((row) => row[1] !== undefined);
+      const zooms = live.map((row) => row[1]);
+      const low = Math.min(...zooms), at = live.find((row) => row[1] === low);
+      console.log(`zoom ${width}x${height} ${label}: start ${zooms[0].toFixed(3)} `
+        + `(${live[0][2].toFixed(2)} px/m) peak ${low.toFixed(3)} (${at[2].toFixed(2)} px/m, `
+        + `${at[3]}, frame ${live.indexOf(at)} of ${live.length}) landed `
+        + `${zooms[zooms.length - 1].toFixed(3)} (${live[live.length - 1][2].toFixed(2)} px/m)`);
+      console.log('  trace ' + live.map((row) => row[1].toFixed(2)).join(' '));
+    };
+    await page.evaluate(() => window.__zl.splice(0));
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.__zl.splice(0));
+    await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+    await atHome(page);
+    await page.waitForTimeout(2500);
+    await summary('STORY');
+    await page.evaluate(() => window.__zl.splice(0));
+    await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
+    await page.waitForFunction("document.querySelector('#menu .mainmenu')", null,
+      { timeout: 120000 });
+    await page.waitForTimeout(2500);
+    await summary('MAIN MENU');
     await context.close();
   }
 }

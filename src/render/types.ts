@@ -68,6 +68,8 @@ export interface CamState {
   // ?storyhub: the fly between the menu race and the hub - the camera is lifted off the view it
   // has: moved by x, y (m) and zoomed to this zoom, for the frame only (game/hubscene.ts)
   lift?: { x: number; y: number; zoom: number } | null;
+  // the zoom the last frame was drawn at, the lift in (for the tools)
+  shownZoom?: number;
   // zoom hold: the spring move under way (its speed in halvings per s, its way: +1 in / -1 out,
   // caught: near enough, now easing to a stop; the zoom it set last), or null while it holds
   zoomSpring: { rate: number; way: number; caught: boolean; last: number } | null;
