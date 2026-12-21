@@ -1,0 +1,267 @@
+// story/save.ts - THE STORY SAVE (?story, stage 1): its shape, the start money, the SAVE CODE (copy
+// out, paste back) and the main-menu GATE. Pure: no DOM, nothing read from the page, so node can
+// test it (tools/storysavecheck.mjs). The storage key is its own, apart from the Test mode profile.
+// docs/specs/story-stage1.md.
+import { checkName } from '../namefilter.ts';
+
+/** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
+export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
+/** A Story difficulty id. */
+export type StoryDiff = typeof STORY_DIFFS[number];
+
+// pounds: the start money by difficulty (owner 11-22)
+export const START_MONEY: Record<StoryDiff, number> = {
+  mobile: 3000, game: 2200, realish: 1600, rich: 1200, real: 900 };
+
+/** The licences a save may hold. */
+export const LICENCES = ['driving', 'advanced', 'ards'] as const;
+
+/** The Story save. Name and race number stay in the profile (Settings). */
+export interface StorySave {
+  v: number;
+  diff: StoryDiff;
+  money: number;
+  rep: number;
+  licences: string[];
+  owned: string[];   // car ids; empty until stage 5
+  done: string[];   // event ids done
+  tried: boolean;   // started the Test Centre missions in Story
+  started: boolean;   // the start (difficulty, name, number) was finished
+}
+
+/** What is kept on the device: the save and the device's own "backed out of Story" flag. */
+export interface StoryStore { v: number; save: StorySave | null; backedOut: boolean }
+
+export const SAVE_VERSION = 1;
+export const STORE_KEY = 'carsim.story.v1';
+// the most any money or rep figure may be (pounds / points): a pasted code cannot hold more
+const MAX_FIGURE = 99999999;
+// the most ids a list may hold, and an id's shape
+const MAX_LIST = 200;
+const ID_SHAPE = /^[a-z0-9-]{1,40}$/;
+// characters: the longest code taken (checked before any decoding)
+export const CODE_MAX = 2000;
+const PREFIX = 'R3S' + SAVE_VERSION + '-';
+
+/**
+ * A fresh save at the start of Story.
+ * @param diff the difficulty, locked for the save
+ * @param licences licences carried over (a restart keeps them)
+ * @returns the save
+ */
+export function newSave(diff: StoryDiff, licences: string[] = []): StorySave {
+  return { v: SAVE_VERSION, diff, money: START_MONEY[diff], rep: 0, licences: [...licences],
+    owned: [], done: [], tried: false, started: false };
+}
+
+/**
+ * A restart: only the licences stay (and "tried", so the gate never closes again); the difficulty
+ * may change and the start money follows it.
+ * @param save the save before
+ * @param diff the difficulty now
+ * @returns the new save
+ */
+export function restartSave(save: StorySave, diff: StoryDiff): StorySave {
+  const fresh = newSave(diff, save.licences);
+  fresh.tried = save.tried;
+  fresh.started = true;
+  return fresh;
+}
+
+const toCount = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value)
+  ? Math.max(0, Math.min(MAX_FIGURE, Math.floor(value))) : 0);
+
+const toIds = (value: unknown, allowed?: readonly string[]): string[] => {
+  if (!Array.isArray(value)) return [];
+  const kept = value.filter((entry): entry is string => typeof entry === 'string'
+    && (allowed ? allowed.includes(entry) : ID_SHAPE.test(entry)));
+  return [...new Set(kept)].slice(0, MAX_LIST);
+};
+
+/**
+ * Rebuilds a save from anything: every field is checked and clamped, unknown keys dropped.
+ * @param raw the parsed value
+ * @returns the clean save, or null when it is not a save at all (no valid difficulty)
+ */
+export function sanitise(raw: unknown): StorySave | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const data = raw as Record<string, unknown>;
+  const diff = STORY_DIFFS.find((entry) => entry === data.diff);
+  if (!diff) return null;
+  return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
+    licences: toIds(data.licences, LICENCES), owned: toIds(data.owned), done: toIds(data.done),
+    tried: data.tried === true, started: data.started === true };
+}
+
+/** Older save shapes upgraded one version at a time (none yet: version 1 is the first). */
+const MIGRATIONS: Record<number, (old: Record<string, unknown>) => Record<string, unknown>> = {};
+
+/**
+ * Brings a parsed save up to this version.
+ * @param raw the parsed value
+ * @returns the save, or why not
+ */
+export function migrate(raw: unknown): { save: StorySave } | { why: 'shape' | 'old' | 'newer' } {
+  if (!raw || typeof raw !== 'object') return { why: 'shape' };
+  let data = raw as Record<string, unknown>;
+  let version = typeof data.v === 'number' ? Math.floor(data.v) : 0;
+  if (version < 1) return { why: 'old' };
+  if (version > SAVE_VERSION) return { why: 'newer' };
+  while (version < SAVE_VERSION) {
+    const step = MIGRATIONS[version];
+    if (!step) return { why: 'old' };
+    data = step(data);
+    version++;
+  }
+  const save = sanitise(data);
+  return save ? { save } : { why: 'shape' };
+}
+
+/**
+ * FNV-1a, 32 bits, as 8 hex digits: catches a cut or mistyped paste (not a secret).
+ * @param text the text
+ * @returns the check
+ */
+export function checkOf(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+const toBase64Url = (text: string): string => {
+  let binary = '';
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+const fromBase64Url = (text: string): string => {
+  const padded = text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+};
+
+/** The player's identity a code carries a copy of (the profile keeps the real ones). */
+export interface Identity { name?: string; raceNum?: number }
+
+/**
+ * The identity in a parsed code: the name through the name filter again (a code can be edited by
+ * hand, so a refused name never gets in), the number a whole 1-99.
+ * @param raw the parsed code
+ * @returns the identity
+ */
+function identityOf(raw: unknown): Identity {
+  const data = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const verdict = typeof data.name === 'string' ? checkName(data.name) : null;
+  const num = typeof data.num === 'number' ? Math.floor(data.num) : 0;
+  return { name: verdict && verdict.ok ? verdict.name : undefined,
+    raceNum: num >= 1 && num <= 99 ? num : undefined };
+}
+
+/**
+ * The save code of a save.
+ * @param save the save
+ * @param identity the player's name and race number (a copy goes in the code)
+ * @returns the code: R3S1-payload-check
+ */
+export function encodeSave(save: StorySave, identity: Identity = {}): string {
+  const body = { ...(sanitise(save) ?? save), name: identity.name, num: identity.raceNum };
+  const payload = toBase64Url(JSON.stringify(body));
+  return PREFIX + payload + '-' + checkOf(payload);
+}
+
+/** Why a code was turned down. */
+export type CodeWhy = 'empty' | 'long' | 'prefix' | 'chars' | 'check' | 'json' | 'shape'
+  | 'old' | 'newer';
+/** What the menu says for each reason. */
+export const CODE_WHY_TEXT: Record<CodeWhy, string> = {
+  empty: 'PASTE A CODE FIRST',
+  long: 'THAT CODE IS TOO LONG',
+  prefix: 'NOT A RAC3R SAVE CODE',
+  chars: 'THE CODE HAS WRONG CHARACTERS',
+  check: 'THE CODE IS CUT OR MISTYPED',
+  json: 'THE CODE CANNOT BE READ',
+  shape: 'THE CODE IS NOT A SAVE',
+  old: 'THAT CODE IS TOO OLD TO READ',
+  newer: 'THAT CODE IS FROM A NEWER GAME',
+};
+
+/**
+ * Reads a pasted code. Never throws; the text is never trusted past sanitise().
+ * @param text what was pasted
+ * @returns the save, or why not
+ */
+export function decodeSave(text: string):
+  { save: StorySave; identity: Identity } | { why: CodeWhy } {
+  const code = String(text ?? '').replace(/\s+/g, '');
+  if (!code) return { why: 'empty' };
+  if (code.length > CODE_MAX) return { why: 'long' };
+  if (!code.startsWith('R3S')) return { why: 'prefix' };
+  if (!/^[A-Za-z0-9_-]+$/.test(code)) return { why: 'chars' };
+  const parts = code.split('-');
+  // (a base64url payload can hold '-', so the check is the last part and the head the first)
+  const head = parts[0], check = parts[parts.length - 1];
+  const payload = parts.slice(1, -1).join('-');
+  if (!/^R3S\d{1,3}$/.test(head)) return { why: 'prefix' };
+  if (parts.length < 3) return { why: 'check' };
+  if (checkOf(payload) !== check) return { why: 'check' };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(fromBase64Url(payload));
+  } catch {
+    return { why: 'json' };
+  }
+  const found = migrate(parsed);
+  return 'save' in found ? { save: found.save, identity: identityOf(parsed) } : found;
+}
+
+/** @returns an empty store (no save) */
+export const emptyStore = (): StoryStore => ({ v: 1, save: null, backedOut: false });
+
+/**
+ * Reads the store, tolerant of anything: bad JSON, the wrong shape, no storage = no save.
+ * @param storage localStorage, or anything with getItem (null: none)
+ * @returns the store
+ */
+export function readStore(storage: { getItem: (key: string) => string | null } | null): StoryStore {
+  try {
+    const raw = JSON.parse(storage?.getItem(STORE_KEY) || 'null') as Record<string, unknown>;
+    if (!raw || typeof raw !== 'object') return emptyStore();
+    const found = raw.save ? migrate(raw.save) : null;
+    return { v: 1, save: found && 'save' in found ? found.save : null,
+      backedOut: raw.backedOut === true };
+  } catch {
+    return emptyStore();
+  }
+}
+
+/**
+ * Writes the store (quietly nothing when storage is missing or full).
+ * @param storage localStorage, or anything with setItem (null: none)
+ * @param store the store
+ */
+export function writeStore(storage: { setItem: (key: string, value: string) => void } | null,
+  store: StoryStore): void {
+  try {
+    storage?.setItem(STORE_KEY, JSON.stringify(store));
+  } catch { /* private window or full: the in-memory store carries on */ }
+}
+
+/** What the main menu does with TEST MODE. */
+export type Gate = 'open' | 'tc-only' | 'locked';
+
+/**
+ * The TEST MODE gate (owner 12-14): locked until Story's driving test is tried or Story backed out
+ * of; then the Test Centre only until the licence; after it everything.
+ * @param storyOn the ?story switch
+ * @param store the story store
+ * @returns the gate
+ */
+export function gateOf(storyOn: boolean, store: StoryStore): Gate {
+  if (!storyOn) return 'open';
+  if (store.save?.licences.includes('driving')) return 'open';
+  if (store.save?.tried || store.backedOut) return 'tc-only';
+  return 'locked';
+}

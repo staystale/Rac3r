@@ -14,6 +14,9 @@ import { cardTextParent } from './trackshape.ts';
 import { showSetup } from './setup.ts';
 import { showSettings } from './settings.ts';
 import { showCredits } from './credits.ts';
+import { FIX } from '../core/fixes.ts';
+import { showStory } from './story.ts';
+import { testGate } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
@@ -174,8 +177,12 @@ export function showMainMenu(menu: Menu) {
   logo.alt = 'RAC3R - a driving sandbox';
   const buttons = addElement(panel, 'div', '', 'btns');
   // STORY on top, locked for now; the garage lives in test (and story), not here (owner 11-03)
-  addButton(menu, buttons, 'STORY', () => {}, '', true, 'LOCKED');
-  addButton(menu, buttons, 'TEST MODE', () => showTrackSelect(menu), 'go');
+  // (?story: Story opens, and TEST MODE follows its gate - story/save.ts gateOf)
+  if (FIX.story) addButton(menu, buttons, 'STORY', () => showStory(menu, () => showMainMenu(menu)),
+    'go');
+  else addButton(menu, buttons, 'STORY', () => {}, '', true, 'LOCKED');
+  addButton(menu, buttons, 'TEST MODE', () => showTrackSelect(menu), 'go', testGate() === 'locked',
+    testGate() === 'locked' ? 'LOCKED' : '');
   addButton(menu, buttons, 'SETTINGS', () => showSettings(menu, () => showMainMenu(menu)));
   addButton(menu, buttons, 'CREDITS', () => showCredits(menu, () => showMainMenu(menu)));
 }
@@ -190,8 +197,11 @@ const CAT_THUMBS = 3;
  * @param catId the category
  * @returns it is
  */
-const inCat = (level: Level, catId: string) => (catId === 'all' ? menuCatOf(level) !== 'hillclimb'
-  : menuCatOf(level) === catId);
+// (?story: until the licence the Test mode holds the Test Centre only)
+const inCat = (level: Level, catId: string) => {
+  if (testGate() === 'tc-only' && level.id !== 'testcentre') return false;
+  return catId === 'all' ? menuCatOf(level) !== 'hillclimb' : menuCatOf(level) === catId;
+};
 
 /**
  * A TEST MODE category's levels, in the menu's order.
@@ -266,7 +276,7 @@ export function showTrackSelect(menu: Menu) {
   const list = addElement(panel, 'div', '', 'cats');
   for (const category of CATS) {
     const lvs = levelsOfCat(category.id);
-    if (!lvs.length) continue;
+    if (!lvs.length || (category.id === 'all' && testGate() === 'tc-only')) continue;
     const button = addButton(menu, list, '', () => {
       profile.lastCat = category.id;
       saveProfile(profile);
