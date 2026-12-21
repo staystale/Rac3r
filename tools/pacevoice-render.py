@@ -1,0 +1,130 @@
+"""pacevoice-render.py - the co-driver voice samples: six notes of a pace-note list, spoken by one
+Piper voice, fast and clipped, through a light helmet-intercom (band-pass, compressor, soft clip),
+mixed into one WAV (and an mp3) with gaps between the calls, as heard in the car.
+
+Run with the Piper environment's python:  python -I tools/pacevoice-render.py <voice base> <out dir> [speaker]
+  <voice base> = tools/pacevoice/en_GB-cori-high (the .onnx and .onnx.json beside it)
+Needs piper, numpy, scipy and av (PyAV, for the mp3). Prints each file's length and levels.
+"""
+import re, subprocess, sys, wave
+from pathlib import Path
+import numpy as np
+from scipy.signal import butter, sosfilt
+
+REPO = Path(__file__).resolve().parent.parent
+NOTES = REPO / "docs" / "specs" / "pacenotes-sweaty-lamb.txt"
+PIPER = Path(sys.executable).parent / "piper.exe"
+# the six calls (by their distance in the list): a hairpin, a fast "into", a jump, a don't cut, a
+# distance call, a long call
+PICK = ["0750", "0310", "1181", "1344", "1494", "0422"]
+LENGTH_SCALE = 0.85           # clipped, quick (1.0 = the voice's own pace)
+BAND_HZ = (300, 3400)         # the helmet intercom's band
+GAP_S = 1.6                   # silence between two calls
+PEAK_DB = -3.0                # the mix's loudest sample (no clipping)
+ONES = "zero one two three four five six".split()
+TENS = {30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty",
+        100: "one hundred", 120: "one twenty", 150: "one fifty", 200: "two hundred",
+        250: "two fifty", 300: "three hundred", 400: "four hundred", 500: "five hundred"}
+
+
+def spoken(call):
+    """A pace-note line's text as a co-driver says it: numbers as words, commas for the breath."""
+    words = call.lower().replace("don't cut", "don't cut,").replace("caution", "caution,")
+    words = re.sub(r"\b(very long|long|tightens|opens|keep in|over crest|jump)\b", r",\1,", words)
+    words = re.sub(r"\b([1-6])\b", lambda m: ONES[int(m.group(1))], words)
+    words = re.sub(r"\b(\d{2,4})\b", lambda m: TENS.get(int(m.group(1)), m.group(1)), words)
+    words = re.sub(r"\s+", " ", re.sub(r"\s*,\s*", ", ", words)).strip(" ,")
+    return words.replace(", ,", ",") + "."
+
+
+def render(base, text, speaker):
+    """One call through Piper: a float array at the voice's rate."""
+    out = REPO / "tools" / "pacevoice" / "_one.wav"
+    cmd = [str(PIPER), "-m", f"{base}.onnx", "-f", str(out), "--length-scale", str(LENGTH_SCALE),
+           "--sentence-silence", "0.08"]
+    if speaker is not None:
+        cmd += ["-s", str(speaker)]
+    subprocess.run(cmd, input=text.encode(), check=True, capture_output=True)
+    with wave.open(str(out), "rb") as wav:
+        rate = wav.getframerate()
+        data = np.frombuffer(wav.readframes(wav.getnframes()), dtype=np.int16).astype(np.float64)
+    out.unlink()
+    return data / 32768.0, rate
+
+
+def compress(sig, rate, threshold_db=-20.0, ratio=4.0, attack_s=0.004, release_s=0.08):
+    """A simple feed-forward peak compressor with make-up gain."""
+    env = np.zeros_like(sig)
+    atk, rel = np.exp(-1 / (attack_s * rate)), np.exp(-1 / (release_s * rate))
+    level = 0.0
+    for i, v in enumerate(np.abs(sig)):
+        coef = atk if v > level else rel
+        level = coef * level + (1 - coef) * v
+        env[i] = level
+    db = 20 * np.log10(np.maximum(env, 1e-6))
+    gain_db = np.where(db > threshold_db, (threshold_db - db) * (1 - 1 / ratio), 0.0)
+    return sig * 10 ** ((gain_db + 6.0) / 20)
+
+
+def intercom(sig, rate):
+    """Band-pass 300-3400 Hz, compression, a touch of soft clipping."""
+    sos = butter(4, BAND_HZ, btype="band", fs=rate, output="sos")
+    sig = compress(sosfilt(sos, sig), rate)
+    return np.tanh(1.4 * sig) / np.tanh(1.4)
+
+
+def pitch_hz(sig, rate):
+    """The median pitch of the voiced frames (autocorrelation), Hz: tells a man from a woman."""
+    found = []
+    size = int(0.04 * rate)
+    for start in range(0, len(sig) - size, size // 2):
+        frame = sig[start:start + size] - np.mean(sig[start:start + size])
+        if np.sqrt(np.mean(frame ** 2)) < 0.03:
+            continue
+        corr = np.correlate(frame, frame, "full")[size - 1:]
+        lo, hi = int(rate / 400), int(rate / 70)
+        lag = lo + int(np.argmax(corr[lo:hi]))
+        if corr[lag] > 0.5 * corr[0]:
+            found.append(rate / lag)
+    return float(np.median(found)) if found else 0.0
+
+
+def db(value):
+    return 20 * np.log10(max(value, 1e-9))
+
+
+def main():
+    base, out_dir = sys.argv[1], Path(sys.argv[2])
+    speaker = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    name = Path(base).name
+    lines = {row[:4]: row[8:].strip() for row in NOTES.read_text().splitlines()
+             if re.match(r"\d{4} m", row)}
+    parts, rate = [], 22050
+    for key in PICK:
+        sig, rate = render(base, spoken(lines[key]), speaker)
+        print(f"  {key}: '{spoken(lines[key])}' {len(sig) / rate:.2f} s")
+        parts += [intercom(sig, rate), np.zeros(int(GAP_S * rate))]
+    mix = np.concatenate([np.zeros(int(0.3 * rate))] + parts)
+    mix *= 10 ** (PEAK_DB / 20) / np.max(np.abs(mix))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    wav_path = out_dir / f"{name}.wav"
+    pcm = np.round(mix * 32767).astype(np.int16)
+    with wave.open(str(wav_path), "wb") as wav:
+        wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(rate); wav.writeframes(pcm.tobytes())
+    import av
+    with av.open(str(out_dir / f"{name}.mp3"), "w") as container:
+        stream = container.add_stream("mp3", rate=rate)
+        stream.layout = "mono"
+        frame = av.AudioFrame.from_ndarray(pcm.reshape(1, -1), format="s16", layout="mono")
+        frame.sample_rate = rate
+        for packet in stream.encode(frame):
+            container.mux(packet)
+        for packet in stream.encode(None):
+            container.mux(packet)
+    voiced = mix[np.abs(mix) > 0.01]
+    print(f"{name}: {len(mix) / rate:.1f} s, peak {db(np.max(np.abs(mix))):.1f} dBFS, "
+          f"speech RMS {db(np.sqrt(np.mean(voiced ** 2))):.1f} dBFS, pitch {pitch_hz(mix, rate):.0f} Hz, clipped samples "
+          f"{int(np.sum(np.abs(pcm) >= 32767))}")
+
+
+main()
