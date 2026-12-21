@@ -115,6 +115,10 @@ async function contactSheet(frames, path, width) {
 async function gf2Phase(width, height) {
   const tag = `${width}x${height}`;
   const out = (name) => `${OUT}${name}-${tag}.png`;
+  if (process.env.ONLY_PHASE === 'garage') {
+    await storyGarage(width, height, out);
+    return;
+  }
   // the strip with five and six digits
   for (const money of [50000, 123456]) {
     const { context, page } = await openHome(width, height, money);
