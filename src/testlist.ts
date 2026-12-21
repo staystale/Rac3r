@@ -34,6 +34,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'looking different, anything different with the switch off.',
   },
   {
+    id: 'story',
+    added: '2026-12-21',
+    name: 'Story, stage 1: its own save, the start, the save code and the Test mode gate',
+    where: 'Test link + &story=1: the main menu',
+    try: 'TEST MODE is greyed. Tap STORY: pick a difficulty (each shows its start money), CONFIRM '
+      + '(locked after). Type a name, pick a number, START. You land on a plain STORY screen '
+      + '(money, rep, licences). SAVE CODE: COPY it, then paste it into the box and LOAD (it asks '
+      + 'before replacing). RESTART STORY: it asks, keeps only licences, lets you change the '
+      + 'difficulty. BACK to the main menu: TEST MODE opens but shows only the Test Centre. '
+      + 'DRIVING TEST starts a mission and does the same. Settings, Accolades, Credits always '
+      + 'open. Without &story=1 the menu is as before.',
+    wrong: 'TEST MODE open before you tried Story, other tracks listed before the licence, the '
+      + 'difficulty changeable without a restart, a code that breaks the game when pasted wrong '
+      + '(it should only say why), your name or number lost, Test mode records mixed with Story.',
+  },
+  {
     id: 'gateblind',
     added: '2026-12-20',
     name: 'Gate by gate: the AI knows only the next gate, so they no longer all drive one line',

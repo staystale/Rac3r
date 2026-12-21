@@ -172,4 +172,10 @@ export const FIX = {
   // arrows, no stray blocks; STOP line and word only with a STOP sign) (world/levels/tcroads.ts,
   // tcmarks.ts); off, the level as it was
   tclayout4: atLoad('tclayout4'),
+  // ?story=1 (Story stage 1; docs/specs/story-stage1.md): STORY opens in the main menu with its own
+  // save (apart from Test mode), the start (difficulty picked once, then name and race number),
+  // the save code, RESTART STORY, and TEST MODE gated (greyed until the driving test is tried or
+  // Story backed out of; then the Test Centre only until the licence) (story/save.ts,
+  // menu/story.ts); off, the menu as it was
+  story: atLoad('story'),
 };
