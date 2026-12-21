@@ -90,22 +90,31 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const wideNotes = FIX.tcmissions2 && isWide && noteCount > MAX_GRID_NOTES;
   fillGrid(grid, sheet.lines, wideNotes);
   if (wideNotes) addWideNotes(panel, sheet.lines);
-  const next = sheet.next ? missionById(sheet.next) : null;
+  addSheetButtons(menu, right, sheet, act);
+}
+
+/**
+ * The end sheet's buttons: NEXT, RETRY, MISSIONS and MAIN MENU - in ?storyhub only RETRY and HOME.
+ * @param menu the menu context
+ * @param right the column they go in
+ * @param sheet the sheet
+ * @param act what the buttons do
+ */
+function addSheetButtons(menu: Menu, right: HTMLElement, sheet: MissionSheet,
+  act: MissionActions): void {
+  // (?storyhub: two ways out - RETRY and HOME)
+  const inStory = !!menu.homeBack;
+  const next = sheet.next && !inStory ? missionById(sheet.next) : null;
   if (next) addButton(menu, right, 'NEXT: ' + shortTitle(next) + ' ▶', () => {
     hideMenu(menu);
     act.next(next.id);
   }, 'go');
-  addButton(menu, right, sheet.pass ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
+  addButton(menu, right, sheet.pass && !inStory ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
     hideMenu(menu);
     act.retry();
   }, next ? '' : 'go');
   const row = addElement(right, 'div', '', 'row');
-  addButton(menu, row, 'MISSIONS', () => {
-    // (?storyhub: the licences, at home)
-    if (menu.homeBack) {
-      menu.homeBack('licences');
-      return;
-    }
+  if (!inStory) addButton(menu, row, 'MISSIONS', () => {
     act.missions();
     showMenu(menu);
     showMissionList(menu, act.levelId, act.launch, () => showTrackSelect(menu));

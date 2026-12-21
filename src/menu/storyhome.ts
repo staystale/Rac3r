@@ -69,7 +69,7 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     });
   } };
   menu.homeBack = (dest) => comeHome(menu, () => (dest === 'licences'
-    ? showLicences(menu, ways(menu)) : renderHome(menu)));
+    ? showLicences(menu, ways(menu)) : renderHome(menu)), false);
   comeHome(menu, () => renderHome(menu));
 }
 
@@ -78,7 +78,7 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
  * @param menu the menu context
  * @param then shows the screen
  */
-function comeHome(menu: Menu, then: () => void): void {
+function comeHome(menu: Menu, then: () => void, veil = true): void {
   const hub = menu.api.hub!, car = currentCar(menu);
   menu.storyOwned = ownedCars();
   if (hub.up() && shown === car) {
@@ -86,7 +86,8 @@ function comeHome(menu: Menu, then: () => void): void {
     return;
   }
   menu.root.innerHTML = '';
-  const fromOutside = !hub.up();
+  // (the fly is only main menu <-> home: coming back from a race or a lesson goes straight in)
+  const fromOutside = !hub.up() && veil;
   const enter = () => hub.enter(car, car ? (menu.profile.livery || {})[car] ?? null : null, () => {
     shown = car;
     menu.root.className = '';

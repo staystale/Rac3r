@@ -168,11 +168,20 @@ function formatKm(metres: number) {
  * @param act the results actions ({ restart, tracks, menu })
  */
 export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsActions) {
-  addButton(menu, panel, 'RESTART ▶', () => {
+  // (?storyhub: two ways out - RETRY and HOME)
+  const inStory = !!menu.homeBack;
+  addButton(menu, panel, inStory ? 'RETRY ▶' : 'RESTART ▶', () => {
     stopResultsPulse();
     hideMenu(menu);
     act.restart();
   }, 'go');
+  if (menu.homeBack) {
+    addButton(menu, panel, 'HOME', () => {
+      stopResultsPulse();
+      menu.homeBack!('home');
+    });
+    return;
+  }
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, 'TRACK SELECT', () => {
     stopResultsPulse();
