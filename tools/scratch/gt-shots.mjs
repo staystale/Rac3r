@@ -12,9 +12,9 @@ const SPOTS = {
     ['yard-big-c', 70, 700, 0], ['yard-walls-a', -190, 752, 0], ['yard-walls-b', 0, 752, 0],
   ],
   'rough-patch': [
-    ['spawn', -340, 560, 0], ['crests', 100, 585, 0], ['bigcrest', 130, 580, 0],
-    ['pit', -120, 735, 0], ['hill', 110, 700, 0], ['sand', 270, 665, 0],
-    ['snow', 290, 745, 0], ['washboard', -190, 575, 0], ['salt', -215, 770, 0],
+    ['road-crest', 60, 600, 0], ['ramp', 200, 600, 0], ['dip', -150, 682, 0],
+    ['steep', -200, 636, 0], ['ice', 300, 790, 0], ['washboard', -190, 558, 0],
+    ['pit-rim', -120, 725, 0], ['sand-kicker', 270, 690, 0],
   ],
 };
 // a hung page must fail fast, not hold a PC slot: the whole run ends after 11 minutes
