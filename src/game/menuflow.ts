@@ -24,6 +24,9 @@ import { loadScreenOn, readyStages, runLoading } from './loading.ts';
 import { shared, game } from './state.ts';
 import { resultsInfo } from '../ui/reportrun.ts';
 import { wornNumber } from './racenumber.ts';
+import { endHub, standVehicle, holdGuess } from './hubscene.ts';
+import { parkCar } from '../ai/standing.ts';
+import { reset } from '../vehicle.ts';
 import {
   minimapSetting, setMinimapSetting, progressSetting, setProgressSetting,
 } from '../hud/minimap.ts';
@@ -190,6 +193,7 @@ export function enterMenu() {
 
 /** The race is over: records and wear saved, the menu's field, weather and clock set. */
 function leaveRace() {
+  endHub();   // (?storyhub: the hub scene ends)
   resetTried();   // (a test drive or race is over)
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
@@ -215,6 +219,54 @@ function leaveRace() {
   shared.weatherPlan = CLOCK.isOn ? { mode: 'season', season: calendarAt(CLOCK.globalS).season,
     seed: Math.floor(Math.random() * 2147483646) + 1 } : null;
   startEventClock(null);
+}
+
+/**
+ * ?storyhub: YOUR HOME. The hub level behind the loading screen (a level is built on first use),
+ * the weather and clock of the day, your vehicle standing on the pitch (engine off, held), no
+ * driver and no field. Back from here to the main menu is enterMenu as ever.
+ * @param carId the vehicle that stands at home (null: an empty pitch)
+ * @param livery its paint (the garage's)
+ * @param done called when the scene is up
+ */
+export function enterHub(carId: string | null, livery: Parameters<typeof applyLivery>[1],
+  done: () => void) {
+  const place = () => {
+    if (carId && game.car.spec.id !== carId) selectCar(carId);
+    if (carId) applyLivery(game.car.spec, livery);
+    // (after the restart's own field set-up, queued before this)
+    setTimeout(() => {
+      standVehicle(!!carId, (x, y, heading) => {
+        reset(game.car, x, y, heading);
+        shared.renderer.snap?.(game.car);
+      });
+      parkCar(game.car, { request: true }, 'hub');
+      shared.demo = null;
+      shared.hub = true;
+      holdGuess();
+      done();
+    }, 0);
+  };
+  const begin = () => {
+    leaveRace();
+    shared.aiCount = 0;
+    shared.demo = null;
+    shared.hub = true;
+  };
+  if (loadScreenOn() && LEVEL.id !== 'storyhub') {
+    runLoading('HOME', [
+      { key: 'leave', weight: 0.1, work: begin },
+      { key: 'build', weight: 0.7, work: () => enterLevel('storyhub') },
+      { key: 'settle', weight: 0.2, work: () => {
+        settleLevel();
+        place();
+      } },
+    ]);
+    return;
+  }
+  begin();
+  if (LEVEL.id !== 'storyhub') selectLevel('storyhub'); else doRestart();
+  place();
 }
 
 /** The menu race's camera car (your car from the garage, in its paint) and its driver. */
@@ -292,6 +344,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
  * @param opts the launch options (ai, diff, rx, laps, road, traffic, litter, ...)
  */
 export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
+  endHub();   // (?storyhub: leaving home)
   shared.mode = 'session';
   shared.renderer.setMenuView(false);
   shared.demo = null;

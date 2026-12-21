@@ -197,6 +197,9 @@ export function readFrameInput(wallDt: number): CarInput {
   // MENU: the demo car drives itself (src/ai/autodrive.ts — the same driver as the lap bench and
   // the AI seed). If it ever stops (stuck off the road), put it back on the track.
   if (shared.mode === 'menu' && shared.demo) inp = demoInput(wallDt);
+  // ?storyhub: at home the vehicle stands, held (no one drives behind the menu)
+  if (shared.mode === 'menu' && shared.hub) inp = { ...inp, steer: 0, throttle: 0, brake: 0,
+    handbrake: 1, reverse: 0 };
   return inp;
 }
 
@@ -229,7 +232,7 @@ function updateFieldHeadlights() {
   }
   for (const car of game.traffic.cars) car.lightsOn = fieldLights && !car.engineOff;
   // the car the menu's demo drives runs its lights as the field does (no one to press LIGHTS)
-  if (shared.mode === 'menu') game.car.lightsOn = fieldLights;
+  if (shared.mode === 'menu') game.car.lightsOn = fieldLights && !game.car.engineOff;
   // RAIN LIGHTS: every racer's rear rain light is on while it rains (road traffic has none)
   const raining = WEATHER.rain > 0;
   game.car.rainLight = raining;

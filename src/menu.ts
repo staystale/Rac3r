@@ -39,6 +39,23 @@ export interface MenuApi {
     wheels?: boolean) => { c: HTMLCanvasElement };
   // the game-wide speed units (the HUD's: the speedo tap, the pause list) - the garage's chip
   units?: { mph: () => boolean; setMph: (mph: boolean) => void };
+  // ?storyhub: the hub scene the Story home screens drive (game/hubscene.ts, menuflow.ts)
+  hub?: HubApi;
+}
+
+/** What the Story home screens ask of the game: the scene up, its view held, the garage zoom. */
+export interface HubApi {
+  enter: (carId: string | null, livery: Livery | null, done: () => void) => void;
+  hold: (area: { x: number; y: number; w: number; h: number }) => void;
+  zoomIn: (done: () => void) => void;
+  zoomOut: () => void;
+  veilOut: (arrived: () => void) => void;   // the picture zooms out and blurs (game/hubscene.ts)
+  veilIn: () => void;   // and settles back
+  up: () => boolean;   // the hub scene is up now
+  leave: () => void;   // the hub ends and the main menu's race comes back
+  vehicleAt: () => { x: number; y: number };   // where your vehicle is on screen
+  screenAt: (worldX: number, worldY: number) => { x: number; y: number };
+  size: () => { w: number; h: number };   // the screen, css px
 }
 
 /** The menu context every screen shares. */
@@ -50,6 +67,10 @@ export interface Menu {
   openedAt: number;   // when the current screen opened (ghost-click guard)
   // the car the garage is showing, and where its BACK / SELECT go
   garage?: { viewing: string; back: () => void } | null;
+  // ?storyhub: the cars a Story save owns, the garage lists only these (unset: Test mode's)
+  storyOwned?: string[] | null;
+  // ?storyhub: the way back to the Story home (the mission sheet's buttons)
+  homeBack?: ((to: 'home' | 'licences') => void) | null;
 }
 
 /**

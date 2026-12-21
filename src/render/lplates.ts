@@ -6,6 +6,8 @@
 import { COL } from '../world/colours.ts';
 import type { SpriteCtx } from './carsprite.ts';
 import { LEVEL } from '../world/state.ts';
+import { FIX } from '../core/fixes.ts';
+import { storyStore } from '../story/store.ts';
 
 // sprite px a plate's white face is square (SPRITE_PPM 17.3: 5 px = 0.29 m, a real plate is
 // 0.18 m: the L has to read from above at phone size); the dark rim round it adds 1 px a side
@@ -96,4 +98,20 @@ export function learnerLooks(spec: { looks?: string }, isYou: boolean): string {
     DRAWN_LOOKS.set(spec, kept);
   }
   return kept.looks;
+}
+
+/**
+ * ?storyhub (with ?story), the owner's 12-14 rule: YOUR car wears L plates until the Story save
+ * holds the driving licence, then none, everywhere - the hub, any event. In a Test Centre lesson
+ * it is the school car, which keeps its roof sign. The learners of the Test Centre keep theirs
+ * (the rule above).
+ * @param spec the player's car's spec
+ * @param spec.looks its own looks
+ * @returns the looks to draw it with, or null (Test mode: the rule above)
+ */
+export function storyPlayerLooks(spec: { looks?: string }): string | null {
+  if (!FIX.storyhub) return null;
+  if (wearsLPlates()) return learnerLooks(spec, false);
+  const save = storyStore().save;
+  return save && save.licences.includes('driving') ? spec.looks || '' : learnerLooks(spec, true);
 }

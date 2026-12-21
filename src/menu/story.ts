@@ -7,6 +7,8 @@ import { addNameField } from './namefield.ts';
 import { addRaceNumberRow } from './racenumrow.ts';
 import { saveProfile } from './profile.ts';
 import { showMissionList } from './missionsheet.ts';
+import { showHome } from './storyhome.ts';
+import { FIX } from '../core/fixes.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { DIFFICULTIES } from '../ai/traits.ts';
 import { MENU_COL } from './palette.ts';
@@ -129,6 +131,12 @@ function showHub(menu: Menu, out: () => void): void {
   const save = storyStore().save;
   if (!save) {
     showStart(menu, out);
+    return;
+  }
+  // (?storyhub: YOUR HOME, no placeholder in between)
+  if (FIX.storyhub) {
+    showHome(menu, out, { code: () => showCode(menu, out, () => showHub(menu, out)),
+      restart: () => showRestart(menu, out) });
     return;
   }
   const panel = addPane(menu, false);

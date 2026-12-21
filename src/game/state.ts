@@ -246,6 +246,7 @@ export interface Shared {
   // middle)
   learnerShare?: number;
   demo: AiDriver | null; demoStill: number;
+  hub?: boolean;   // ?storyhub: the Story hub scene is up, your vehicle parked (story/hubscene.ts)
   demoHurt?: HurtEntry;   // the menu demo car, hurt (game/ai.ts stepAIInjury)
   autoDrv: AiDriver | null; autoStill: number;
   DEMO_LEVEL: string; DEMO_CAR: string; DEMO_AI: number; DEMO_DIFF: number;

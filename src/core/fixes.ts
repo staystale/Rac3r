@@ -180,6 +180,11 @@ export const FIX = {
   // Story backed out of; then the Test Centre only until the licence) (story/save.ts,
   // menu/story.ts); off, the menu as it was
   story: atLoad('story'),
+  // ?storyhub=1 (needs ?story=1; docs/specs/story-hub.md): STORY opens on YOUR HOME, a real little
+  // level drawn by the game from above (a holiday park, your caravan and pitch), with the MONEY /
+  // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
+  // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
+  storyhub: atLoad('storyhub') && atLoad('story'),
   // ?indcancel=1 (owner 12-21: "it comes off mid-roundabout"): the indicator cancels like a real
   // stalk: only when the wheel UNWINDS after a real turn (about 30 degrees) the signalled way,
   // never while still turning that way (game/indicator.ts); off, as it was

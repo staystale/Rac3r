@@ -90,22 +90,40 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const wideNotes = FIX.tcmissions2 && isWide && noteCount > MAX_GRID_NOTES;
   fillGrid(grid, sheet.lines, wideNotes);
   if (wideNotes) addWideNotes(panel, sheet.lines);
-  const next = sheet.next ? missionById(sheet.next) : null;
+  addSheetButtons(menu, right, sheet, act);
+}
+
+/**
+ * The end sheet's buttons: NEXT, RETRY, MISSIONS and MAIN MENU - in ?storyhub only RETRY and HOME.
+ * @param menu the menu context
+ * @param right the column they go in
+ * @param sheet the sheet
+ * @param act what the buttons do
+ */
+function addSheetButtons(menu: Menu, right: HTMLElement, sheet: MissionSheet,
+  act: MissionActions): void {
+  // (?storyhub: two ways out - RETRY and HOME)
+  const inStory = !!menu.homeBack;
+  const next = sheet.next && !inStory ? missionById(sheet.next) : null;
   if (next) addButton(menu, right, 'NEXT: ' + shortTitle(next) + ' ▶', () => {
     hideMenu(menu);
     act.next(next.id);
   }, 'go');
-  addButton(menu, right, sheet.pass ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
+  addButton(menu, right, sheet.pass && !inStory ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
     hideMenu(menu);
     act.retry();
   }, next ? '' : 'go');
   const row = addElement(right, 'div', '', 'row');
-  addButton(menu, row, 'MISSIONS', () => {
+  if (!inStory) addButton(menu, row, 'MISSIONS', () => {
     act.missions();
     showMenu(menu);
     showMissionList(menu, act.levelId, act.launch, () => showTrackSelect(menu));
   });
-  addButton(menu, row, 'MAIN MENU', () => {
+  addButton(menu, row, menu.homeBack ? 'HOME' : 'MAIN MENU', () => {
+    if (menu.homeBack) {
+      menu.homeBack('home');
+      return;
+    }
     act.menu();
     showMenu(menu);
   });
@@ -120,12 +138,15 @@ const shortTitle = (mission: Mission): string => 'MISSION ' + missionNumber(miss
  * @param levelId the level
  * @param launch starts a mission
  * @param back what BACK does
+ * @param words ?storyhub: its own heading, line and rows before BACK (the LICENCES screen)
  */
 export function showMissionList(menu: Menu, levelId: string, launch: (mission: Mission) => void,
-  back: () => void): void {
+  back: () => void, words?: { title: string; sub: string; extra?: (panel: HTMLElement) => void }):
+  void {
   const panel = addPane(menu, false);
-  addElement(panel, 'h2', 'MISSIONS');
-  addElement(panel, 'div', 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
+  addElement(panel, 'h2', words ? words.title : 'MISSIONS');
+  addElement(panel, 'div', words ? words.sub
+    : 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
   // (?story with a save: a passed mission is ticked and blue; it can still be played again)
   const progress = missionProgress();
   for (const mission of missionsOf(levelId)) {
@@ -141,5 +162,6 @@ export function showMissionList(menu: Menu, levelId: string, launch: (mission: M
     const status = isHeld ? 'LICENCE HELD \u2713 · ' : isPassed ? 'PASSED \u2713 · ' : '';
     addElement(text, 'span', status + mission.blurb, 'k');
   }
+  words?.extra?.(panel);
   addButton(menu, panel, '◀ BACK', back);
 }

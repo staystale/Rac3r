@@ -23,7 +23,7 @@ import { SUBFRAME_M } from "../world/debris.ts";
 import { drawHangingExhaust } from "./hanging.ts";
 import { isSpriteLost } from './spriteguard.ts';
 import { isPlayersCar, notePlayerDraw } from './cardrawstat.ts';
-import { learnerLooks, wearsLPlates } from './lplates.ts';
+import { learnerLooks, storyPlayerLooks, wearsLPlates } from './lplates.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { halfTrackAt } from '../world/wheels.ts';
@@ -94,7 +94,10 @@ export function drawnSpec<T extends RenderCarSpec>(spec: T): T {
  */
 function drawnCarSpec(car: RenderCar): RenderCarSpec {
   const shown = drawnSpec(car.spec);
-  if (wearsLPlates()) shown.looks = learnerLooks(car.spec, isPlayersCar(car));
+  // (?storyhub: your car's plates follow the licence)
+  const story = isPlayersCar(car) ? storyPlayerLooks(car.spec) : null;
+  if (story !== null) shown.looks = story;
+  else if (wearsLPlates()) shown.looks = learnerLooks(car.spec, isPlayersCar(car));
   return shown;
 }
 
