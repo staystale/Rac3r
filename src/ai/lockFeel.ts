@@ -8,8 +8,9 @@
 // fell 0.6 g where the plan wanted 1.0 g. A driver feels a locked wheel (it stops turning) and
 // comes off the pedal after the time he takes to feel it (driverFelt's, by skill: 0.08 s the best
 // to 0.48 s the weakest, so a weak driver locks longer and runs wide more): the pedal's cap drops
-// to a share of the pedal that locked it and climbs back as the wheels turn. A car with ABS never
-// reads locked, so nothing changes for it.
+// to a share of the pedal that locked it and climbs back as the wheels turn. A car with ABS
+// (car.absOn) is left alone: MEASURED, hatch-rwd in the dry-grid mode run went 21.56 -> 22.32 m/s
+// with the release on, so its wheels do read locked in a race and the release moved its braking.
 import type { AiCar, CircuitState } from "./types.ts";
 import { reactSeconds } from "./driverFelt.ts";
 import { debugValue } from "../core/debug.ts";
@@ -34,7 +35,8 @@ const RECOVER_PER_S = 1.5;
  */
 export function lockRelease(state: CircuitState, car: AiCar, skill: number, brake: number,
   speed: number, dt: number): number {
-  if (!FIX.wideline || debugValue("WNOLOCK")) return brake;
+  // (a car with ABS lets go of a locking wheel itself: its pedal is the plan's, as before)
+  if (!FIX.wideline || debugValue("WNOLOCK") || car.absOn) return brake;
   const cut = (debugValue("WLOCK_CUT") as number | undefined) ?? CUT,
     recover = (debugValue("WLOCK_REC") as number | undefined) ?? RECOVER_PER_S;
   let cap = state.lockCap ?? 1;

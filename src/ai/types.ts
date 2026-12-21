@@ -93,6 +93,7 @@ export interface AiCar {
    // (the hint for its next road frame)
   _jokers?: number;   // main.ts: jokers taken (the joker tactics read it)
   dragMul?: number;   // physics/wake.ts: the tow (1 = no tow)
+  absOn?: boolean;   // vehicle.ts: the car's ABS works (a lock is its own business)
 }
 
 // One point of the highway's road centre line (highway.js): distance along it, curvature.
