@@ -53,6 +53,8 @@ export type GameCar = Car & DamageCar & DamageState & {
   _stageTime?: number;   // a stage car home before your green: its stage time (s)
   indicator?: number; lightsOn?: boolean;
   indT?: number; indTurned?: boolean;   // the indicator's blink clock; cancelled by the turn
+  // ?indcancel: the turn made since the lamp went on (rad) and the heading last frame
+  indRad?: number; indHead?: number;
   hazardUntil?: number;   // a reset's hazard lights, until (wall-clock ms; game/resethazard.ts)
   brakeLight?: number; handbrakeOn?: number; rainLight?: boolean;   // the lamps
   pitLift?: number;   // ?soundtwins: the jack's lift 0..1 (the shadow slides)

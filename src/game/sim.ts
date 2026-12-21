@@ -25,6 +25,7 @@ import { trackSpotOf } from "../world/trackunder.ts";
 import { resetCar, startHeld, stepOrder } from './order.ts';
 import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
+import { stepIndicatorCancel } from './indicator.ts';
 import { shared, game } from './state.ts';
 import { setCrowdScene } from '../audiocrowdwind.ts';
 import { crowdSceneNow } from './crowdscene.ts';
@@ -201,19 +202,8 @@ export function readFrameInput(wallDt: number): CarInput {
  * @param wallDt the clamped wall-clock frame time, in seconds
  */
 export function stepCarSignals(inp: CarInput, wallDt: number) {
-  // INDICATORS cancel like a real stalk: after the wheel has been turned that way and come back, or
-  // after 8 s (wall clock)
-  {
-    const player = game.car;
-    if (player.indicator) {
-      player.indT = (player.indT || 0) + wallDt;
-      const steer = inp.steer || 0;
-      if (Math.sign(steer) === player.indicator
-        && Math.abs(steer) > 0.35) player.indTurned = true; else if (player.indTurned
-        && Math.abs(steer) < 0.08) player.indicator = 0;
-      if (player.indT > 8) player.indicator = 0;
-    }
-  }
+  // INDICATORS cancel like a real stalk (game/indicator.ts)
+  if (game.car.indicator) stepIndicatorCancel(game.car, inp.steer || 0, wallDt);
   updateFieldHeadlights();
   // (the tractor's trailer hitched, and in line after a reset - before the race too)
   hitchPlayerTrailer();

@@ -105,6 +105,7 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 #menu .res .pen { color: #ff3a2a; }
 #menu .res .adv { color: #ffc23a; }
 #menu .podium .step { background: ${DULL}; color: #ff7a2a; font-family: R3Head, monospace; }
+#menu .cat.passed .nm, #menu .cat.passed .k { color: #4fd8ff; }
 #menu .test .nm { color: #4fd8ff; } #menu .test .ln b { color: #ff7a2a; font-size: 15px; }
 #menu .lift { background: #17141b; }
 #menu .logo { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto;

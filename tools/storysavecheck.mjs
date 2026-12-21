@@ -95,5 +95,19 @@ check('store: good', S.readStore(mem(JSON.stringify(store(save, true)))).save?.m
 let threw = false; try { S.writeStore(mem(null), store(null)); } catch { threw = true; }
 check('store: full storage does not throw', !threw);
 
+// missions passed and the driving licence
+const run = S.newSave('game');
+check('pass tc1: done, no licence', !S.recordMissionPass(run, 'tc1') && run.done.join() === 'tc1'
+  && run.licences.length === 0);
+check('pass tc1 twice: listed once', !S.recordMissionPass(run, 'tc1') && run.done.length === 1);
+check('pass the test: licence earned once', S.recordMissionPass(run, S.DRIVING_TEST_ID)
+  && run.licences.join() === 'driving' && !S.recordMissionPass(run, S.DRIVING_TEST_ID)
+  && run.licences.length === 1);
+check('licence opens the gate', S.gateOf(true, { v: 1, save: run, backedOut: false }) === 'open');
+check('bad id refused', !S.recordMissionPass(run, 'TC 5<') && !run.done.includes('TC 5<'));
+const runBack = S.decodeSave(S.encodeSave(run));
+check('done + licence round trip', 'save' in runBack
+  && JSON.stringify(runBack.save) === JSON.stringify(run));
+
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

@@ -57,6 +57,8 @@ export function toggleIndicator(side: number) {
   game.car.indicator = game.car.indicator === side ? 0 : side;
   game.car.indT = 0;
   game.car.indTurned = false;
+  game.car.indRad = 0;
+  game.car.indHead = undefined;
 }
 
 /**
