@@ -209,4 +209,12 @@ export const FIX = {
   // ?compassfinish=1 (owner 12-21): on a Dakar stage, once every gate is passed the compass points
   // to the finish line, as if it were the last gate (game/gates.ts nextGateHeading)
   compassfinish: atLoad('compassfinish'),
+  // ?testgrounds2=1 (owner 12-21): the two test grounds grow. THE SURFACE BOWLING ALLEY gets a lane
+  // for EVERY surface and every object, prop and barrier kind a car can hit, each labelled; THE
+  // ROUGH PATCH is over twice the area with steeper hills, deep hollows and a pit, crests to jump,
+  // washboards, side slopes, every grass, mud, sand, gravel, dirt, salt and snow, and a sign at
+  // each
+  // hill and dip with its height read from the ground (world/levels/testgrounds*.ts); off, both
+  // levels as they were
+  testgrounds2: atLoad('testgrounds2'),
 };
