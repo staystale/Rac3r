@@ -1,7 +1,8 @@
 // menu/fly.ts - THE MENU PIECES OF THE FLY between the main menu and your home (?storyhub): the
 // pieces on the screen fall away (slide off the edge they are nearest, one after another, no
 // fade) while the camera lifts off, and the next screen's pieces rock back in (a small overshoot)
-// as the camera comes down. CSS transforms on the pieces the screens already have.
+// as the camera comes down. The CSS `translate` of the pieces the screens already have (it
+// composes with their own transform: the hint is centred by one).
 
 // the pieces of the main menu and of the home: the logo, the buttons' box, the strip, the menu,
 // the caption, the hint (a box goes whole: its own panel is drawn behind the buttons)
@@ -31,9 +32,8 @@ function wayOf(piece: HTMLElement): Way {
   return { x: 0, y: top < innerHeight / 2 ? -1 : 1 };
 }
 
-/** The transform that puts a piece a whole screen away along its way. */
-const offscreen = (way: Way): string => 'translate(' + way.x * innerWidth + 'px,'
-  + way.y * innerHeight + 'px)';
+/** The offset that puts a piece a whole screen away along its way. */
+const offscreen = (way: Way): string => way.x * innerWidth + 'px ' + way.y * innerHeight + 'px';
 
 /**
  * The screen's pieces slide off, staggered, and the screen takes no taps meanwhile.
@@ -43,7 +43,7 @@ const offscreen = (way: Way): string => 'translate(' + way.x * innerWidth + 'px,
 export function fallAway(root: HTMLElement, slow: number): void {
   root.style.pointerEvents = 'none';
   root.querySelectorAll<HTMLElement>(PIECES).forEach((piece, index) => {
-    piece.animate([{ transform: 'none' }, { transform: offscreen(wayOf(piece)) }],
+    piece.animate([{ translate: 'none' }, { translate: offscreen(wayOf(piece)) }],
       { duration: FALL_MS * slow, delay: index * STAGGER_MS * slow, fill: 'forwards',
         easing: 'cubic-bezier(.5,0,.9,.4)' });
   });
@@ -60,11 +60,11 @@ export function rockIn(root: HTMLElement, delayMs: number, slow: number): void {
   root.style.pointerEvents = '';
   root.querySelectorAll<HTMLElement>(PIECES).forEach((piece, index) => {
     const way = wayOf(piece);
-    const past = 'translate(' + way.x * -OVERSHOOT_PX + 'px,' + way.y * -OVERSHOOT_PX + 'px)';
+    const past = way.x * -OVERSHOOT_PX + 'px ' + way.y * -OVERSHOOT_PX + 'px';
     piece.animate([
-      { transform: offscreen(way), easing: 'cubic-bezier(.15,.6,.3,1)' },
-      { transform: past, offset: 0.78, easing: 'ease-in-out' },
-      { transform: 'none' }],
+      { translate: offscreen(way), easing: 'cubic-bezier(.15,.6,.3,1)' },
+      { translate: past, offset: 0.78, easing: 'ease-in-out' },
+      { translate: 'none' }],
     { duration: ROCK_MS * slow, delay: delayMs + index * STAGGER_MS * slow, fill: 'backwards' });
   });
 }
