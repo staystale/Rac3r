@@ -17,6 +17,7 @@ const { YARD_KINDS, YARD_EXEMPT } = await import('../src/world/levels/testground
 const { ROUGH_SIGNED_BUMPS, signText, northReachM } =
   await import('../src/world/levels/testgrounds-rough.ts');
 const L = await import('../src/lab.ts');
+const { solidsFromProps } = await import('../src/world/barriers.ts');
 const { layersAt } = await import('../src/world/wear.ts');
 // the ground a tyre starts on: a snow, packed snow or ice area is a cover over tarmac
 const groundIdAt = (x, y) => layersAt(x, y).area || L.groundAt(x, y).surface.id;
@@ -62,7 +63,7 @@ if (!missing.length) {
 
 // ---- the built alley holds what the tables say
 L.setLevel('bowling-alley');
-const level = L.LEVEL;
+const level = L.LEVEL, alleySolids = solidsFromProps(level.props || []);
 const have = new Set([...(level.cones || []).map((obj) => obj.kind || 'cone'),
   ...(level.props || []).map((prop) => prop.kind), ...(level.lamps || []).map((lamp) => lamp.kind),
   ...(level.barriers || []).map((barrier) => barrier.kind)]);
@@ -81,6 +82,18 @@ for (const lane of ALLEY_LANES) {
   }
   if (wrong) fail(`lane ${lane.id}: ${wrong} samples of another surface`);
 }
+
+// no solid, lamp or barrier point stands in a lane (the lanes' band, with the lane's half width)
+const laneTop = Math.min(...ALLEY_LANES.map((lane) => lane.y)) - 5.5;
+const laneBottom = Math.max(...ALLEY_LANES.map((lane) => lane.y)) + 5.5;
+const inLanes = (x, y, reach) => y + reach > laneTop && y - reach < laneBottom && x > -250 && x < 250;
+let inside = 0;
+for (const solid of alleySolids) if (inLanes(solid.x, solid.y, solid.r || 0)) inside++;
+for (const lamp of level.lamps || []) if (inLanes(lamp.x, lamp.y, 1)) inside++;
+for (const barrier of level.barriers || [])
+  for (const [x, y] of barrier.pts) if (inLanes(x, y, 0)) inside++;
+if (inside) fail(`${inside} solids, lamps or barrier points stand in a lane`);
+else note(`${alleySolids.length} solids, ${level.lamps.length} lamps and every barrier point are clear of the lanes`);
 
 // ---- the rough patch
 L.setLevel('rough-patch');
@@ -128,6 +141,17 @@ for (const bump of ROUGH_SIGNED_BUMPS) {
   }
   if (sign.label !== signText(Number(quoted))) fail('sign text not canonical: ' + sign.label);
 }
+// the signs (solid boards) stand off the dirt roads and off every other hill's footprint
+const roads = rough.zones.filter((zone) => zone.surface.id === 'dirt');
+let badSigns = 0;
+for (const solid of solidsFromProps(rough.props || [])) {
+  const onRoad = roads.some((zone) => Math.abs(solid.x - zone.x) < zone.w / 2 + solid.r
+    && Math.abs(solid.y - zone.y) < zone.h / 2 + solid.r);
+  const onBump = rough.bumps.some((bump) => bump.kind !== 'washboard' && bump.x !== solid.x
+    && Math.hypot(solid.x - bump.x, solid.y - bump.y) < Math.sqrt(bump.reach2) - 2);
+  if (onRoad || onBump) { badSigns++; console.log('     sign at', solid.x, solid.y, onRoad ? 'on a road' : 'on a hill'); }
+}
+if (badSigns) fail(`${badSigns} signs stand on a road or a hill`);
 note(`${signs} of ${ROUGH_SIGNED_BUMPS.length} signed hills, dips and jumps have a sign that `
   + `matches the ground within ${TOL_M} m`);
 console.log(bad ? `testgroundscheck: ${bad} FAIL` : 'testgroundscheck: OK');

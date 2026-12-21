@@ -9,9 +9,10 @@ import type { Bump, BushPlan, Level, Paint, Prop, Rect, Zone } from "../types.ts
 // hollows (to 5 m) and a 7 m PIT with a thick mud floor, a mud bog and two mud hills, short grass,
 // long grass, bush beds, rolling grass, sand dunes with a kicker, gravel with a washboard, a salt
 // flat with a table and a hollow, and a snow field with packed snow, an ice pond and a snow hill.
-// Grass, dirt, mud, sand, gravel and snow carry the natural terrain (terrain.ts NAT_SURF); all
-// of it wears. A board stands beside each hill, hollow and jump with its height or depth, read from the
-// bump's own profile (terrain.ts bumpPeakM). Intended failure: none - a test ground.
+// Grass, dirt, mud, sand and gravel carry the natural terrain (terrain.ts NAT_SURF); snow, packed
+// snow and ice are areas over tarmac, as the lab's; all of it wears. A board stands beside each
+// hill, hollow and jump with its height or depth, read from the bump's own profile (terrain.ts
+// bumpPeakM). Intended failure: none - a test ground.
 // =============================================================================================
 const BOUNDS: Rect = { x0: -380, x1: 380, y0: 530, y1: 850 };
 // m: the centre line of the patch, and the dirt loop's lines
@@ -20,6 +21,8 @@ const CENTRE_Y = 695, LOOP_NORTH_Y = 558, LOOP_SOUTH_Y = 832, LOOP_WEST_X = -368
 // at the board's lettering, render/props/scenery.ts)
 const SIGN_GAP_M = 3.5, SIGN_WIDE_M = 6;
 const CREST_Y = 600;
+// m: extra a jump's sign stands off, to be clear of the road the jump is on
+const JUMP_SIGN_CLEAR_M = 3;
 
 const DIRT_ROADS: Zone[] = [
   { x: 0, y: LOOP_NORTH_Y, w: 744, h: 8, surface: SURFACES.dirt },
@@ -59,7 +62,7 @@ const BUSHES: BushPlan = { every: 0, band: [0, 0], clear: 0, treeShare: 0,
   beds: [[-325, 750], [-300, 800], [-345, 785], [-330, 610], [-250, 625], [-90, 640],
     [-20, 625], [190, 775], [-150, 812], [200, 640], [20, 800]] };
 
-// hills, hollows and jumps that get a sign: [bump, note]
+// hills, hollows and jumps that get a sign
 export const ROUGH_SIGNED_BUMPS: Bump[] = [
   { kind: 'ramp', x: -160, y: CREST_Y, rot: 0, len: 18, wid: 8, h: 2.4 },
   { kind: 'table', x: -90, y: CREST_Y, rot: 0, len: 30, wid: 9, h: 1.6 },
@@ -110,7 +113,8 @@ export function signText(peak: number): string {
 export function northReachM(bump: Bump): number {
   if (bump.kind === 'bowl') return bump.R!;
   if (bump.r !== undefined) return bump.r;
-  return bump.wid! / 2;
+  // a jump sits on a road the width of its ramp: its sign stands clear of the road's edge
+  return bump.wid! / 2 + JUMP_SIGN_CLEAR_M;
 }
 
 /**
