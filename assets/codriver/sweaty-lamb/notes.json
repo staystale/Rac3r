@@ -5,62 +5,80 @@
   {
    "s": 54,
    "clip": "n00",
-   "durS": 3.37,
-   "text": "SQUARE LEFT INTO SQUARE RIGHT DON'T CUT AND SQUARE LEFT KEEP IN"
+   "durS": 2.35,
+   "text": "SQUARE LEFT INTO SQUARE RIGHT DON'T CUT 40"
   },
   {
-   "s": 198,
+   "s": 162,
    "clip": "n01",
-   "durS": 2.47,
-   "text": "SQUARE RIGHT INTO SQUARE LEFT INTO SQUARE RIGHT"
+   "durS": 2.07,
+   "text": "SQUARE LEFT KEEP IN INTO SQUARE RIGHT"
+  },
+  {
+   "s": 236,
+   "clip": "n02",
+   "durS": 1.65,
+   "text": "SQUARE LEFT INTO SQUARE RIGHT"
   },
   {
    "s": 310,
-   "clip": "n02",
-   "durS": 2.84,
+   "clip": "n03",
+   "durS": 2.6,
    "text": "LEFT 3 INTO RIGHT 5 CAUTION WATER 50"
   },
   {
    "s": 422,
-   "clip": "n03",
-   "durS": 5.44,
-   "text": "LEFT 4 VERY LONG TIGHTENS DON'T CUT CAUTION AND CAUTION CHICANE AND SQUARE LEFT 100"
+   "clip": "n04",
+   "durS": 3.46,
+   "text": "LEFT 4 VERY LONG TIGHTENS DON'T CUT AND CAUTION CHICANE"
+  },
+  {
+   "s": 616,
+   "clip": "n05",
+   "durS": 1.27,
+   "text": "SQUARE LEFT 100"
   },
   {
    "s": 750,
-   "clip": "n04",
-   "durS": 1.85,
+   "clip": "n06",
+   "durS": 2.04,
    "text": "LONG RIGHT 4 TIGHTENS TO 1 80"
   },
   {
    "s": 924,
-   "clip": "n05",
-   "durS": 3.23,
+   "clip": "n07",
+   "durS": 3.55,
    "text": "VERY LONG LEFT 3 TIGHTENS TO 1 DON'T CUT 120"
   },
   {
    "s": 1181,
-   "clip": "n06",
-   "durS": 3.44,
+   "clip": "n08",
+   "durS": 3.53,
    "text": "JUMP AND LEFT 3 KEEP IN CAUTION INTO SQUARE RIGHT 70"
   },
   {
    "s": 1344,
-   "clip": "n07",
-   "durS": 3.29,
+   "clip": "n09",
+   "durS": 3.18,
    "text": "LEFT 3 DON'T CUT CAUTION AND SQUARE RIGHT KEEP IN 60"
   },
   {
    "s": 1494,
-   "clip": "n08",
-   "durS": 1.88,
+   "clip": "n10",
+   "durS": 1.98,
    "text": "HAIRPIN LEFT DON'T CUT 150"
   },
   {
    "s": 1710,
-   "clip": "n09",
-   "durS": 2.8,
-   "text": "SQUARE RIGHT INTO SQUARE LEFT INTO RIGHT 4 TO FINISH"
+   "clip": "n11",
+   "durS": 1.83,
+   "text": "SQUARE RIGHT INTO SQUARE LEFT"
+  },
+  {
+   "s": 1780,
+   "clip": "n12",
+   "durS": 1.17,
+   "text": "RIGHT 4 TO FINISH"
   }
  ]
 }

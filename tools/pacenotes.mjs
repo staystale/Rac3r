@@ -44,7 +44,10 @@ const LONG_M = 55, VERY_LONG_M = 100;
 // TIGHTENS / OPENS: the far third's radius against the near third's, and the grades it must cost
 const TIGHT_RATIO = 0.65;
 // LINKS (m of straight between the end of one call and the start of the next)
-const INTO_M = 15, AND_M = 40, CHAIN_MAX = 3;
+const INTO_M = 15, AND_M = 40;
+// a call holds at most this many corners or obstacles (a crest, jump or dip warning rides free with
+// the corner after it): a third starts a new call, read as the car reaches the second
+const CHAIN_MAX = 2;
 // real distance calls
 const CALLS = [30, 40, 50, 60, 70, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000];
 // DON'T CUT: a solid this near the INSIDE edge (m of clear ground, by kind), or a drop of DROP_M
@@ -263,24 +266,53 @@ items.sort((a, b) => a.s0 - b.s0);
 
 // ---------------------------------------------------------------- CALLS: link, round, order
 const callOf = (m) => CALLS.reduce((best, c) => (Math.abs(c - m) < Math.abs(best - m) ? c : best), CALLS[0]);
-const textOf = (it) => it.kind === 'corner' ? [it.head, ...it.mods].join(' ') : it.text;
+const wordsOf = (it) => it.kind === 'corner' ? [it.head, ...it.mods] : [it.text];
+// a crest, jump or dip is a warning for what follows, not a part of the chain's length
+const costOf = (it) => (it.kind === 'point' && /^(JUMP|OVER CREST|DIP)$/.test(it.text) ? 0 : 1);
+/**
+ * One CAUTION a call at most: the first one said keeps its word; a plain CAUTION is left out where
+ * a call names its own (CAUTION WATER, CAUTION CHICANE), and a second named one loses its CAUTION.
+ * @param lists the words of each part of a call (changed)
+ */
+function oneCaution(lists) {
+  const named = lists.flat().some((word) => word.startsWith('CAUTION '));
+  let said = false;
+  for (const list of lists) {
+    for (let k = list.length - 1; k >= 0; k--) {
+      const word = list[k];
+      if (word === 'CAUTION' && (said || named)) list.splice(k, 1);
+    }
+  }
+  for (const list of lists) {
+    for (let k = 0; k < list.length; k++) {
+      if (!list[k].startsWith('CAUTION')) continue;
+      if (said) list[k] = list[k].replace(/^CAUTION ?/, '') || list.splice(k--, 1);
+      said = true;
+    }
+  }
+}
 const calls = [];
 let cur = null;
 for (let k = 0; k < items.length; k++) {
   const it = items[k], prev = items[k - 1];
   const gap = prev ? it.s0 - (prev.kind === 'corner' ? prev.s1 : prev.s1) : Infinity;
-  if (cur && gap <= AND_M && cur.parts.length < CHAIN_MAX) {
+  if (cur && gap <= AND_M && cur.cost + costOf(it) <= CHAIN_MAX) {
     cur.parts.push({ link: gap <= INTO_M ? 'INTO' : 'AND', it });
+    cur.cost += costOf(it);
   } else {
     if (cur) { cur.next = it.s0 - cur.endS; calls.push(cur); }
-    cur = { s: it.s0, parts: [{ link: null, it }] };
+    cur = { s: it.s0, parts: [{ link: null, it }], cost: costOf(it) };
   }
   cur.endS = it.s1;
 }
 if (cur) calls.push(cur);
 for (const call of calls) {
-  call.text = call.parts.map((p) => (p.link ? p.link + ' ' : '') + textOf(p.it)).join(' ');
-  if (call.next != null && call.next >= 30) call.text += ' ' + callOf(call.next);
+  const lists = call.parts.map((p) => wordsOf(p.it).slice());
+  oneCaution(lists);
+  const last = call.parts.length - 1;
+  call.partTexts = call.parts.map((p, k) => (p.link ? p.link + ' ' : '') + lists[k].join(' ')
+    + (k === last && call.next != null && call.next >= 30 ? ' ' + callOf(call.next) : ''));
+  call.text = call.partTexts.join(' ');
   const first = call.parts[0].it, c = centre(first.kind === 'corner' ? first.sApex : first.s0);
   call.x = c.x; call.y = c.y;
 }
@@ -309,7 +341,7 @@ const json = opt('json', '');
 if (json) {
   const poly = S.map((s, i) => [C[i].x, C[i].y]);
   fs.writeFileSync(json, JSON.stringify({ id: levelId, name: lv.name, hw: C[0].hw, poly, end,
-    calls: calls.map((c) => ({ s: c.s, x: c.x, y: c.y, text: c.text, parts: c.parts.map((p, k) => { const at3 = centre(p.it.kind === 'corner' ? p.it.sApex : p.it.s0); return { s: p.it.s0, x: at3.x, y: at3.y, text: (p.link ? p.link + ' ' : '') + textOf(p.it) + (k === c.parts.length - 1 && c.next != null && c.next >= 30 ? ' ' + callOf(c.next) : '') }; }) })),
+    calls: calls.map((c) => ({ s: c.s, x: c.x, y: c.y, text: c.text, parts: c.parts.map((p, k) => { const at3 = centre(p.it.kind === 'corner' ? p.it.sApex : p.it.s0); return { s: p.it.s0, x: at3.x, y: at3.y, text: c.partTexts[k] }; }) })),
     corners: notes.map((n) => ({ s0: n.s0, s1: n.s1, x: centre(n.sApex).x, y: centre(n.sApex).y, grade: n.shown, type: n.type, dir: n.dir })),
     solids: objects.map((o) => ({ kind: o.kind })), }));
 }
