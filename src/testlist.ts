@@ -24,6 +24,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'finish, still showing after the finish, or a gate skipped by the needle.',
   },
   {
+    id: 'albertpark',
+    added: '2026-12-21',
+    name: 'Albert Spark: the Albert Park street circuit round the lake at 1/2 (2.6 km), walls '
+      + 'close to the road, gravel at the slow corners',
+    where: 'Test link + &albertpark=1: TRACK SELECT, F1 CIRCUITS, Albert Spark',
+    try: 'A lap: the pit straight and the pits on the lake side, the first right-left, the long '
+      + 'run up the west of the lake, the hairpin at the north end, down Lakeside Drive, the '
+      + 'three corners back onto the straight; then a race with the AI. Look at the lake, the '
+      + 'park trees and the stands.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
+      + 'lap, trees or stands on the road, the lake across the road, the pit lane not joining '
+      + 'the track, anything different with the switch off.',
+  },
+  {
     id: 'hwcards',
     added: '2026-12-20',
     name: 'Endless roads: all 15 road cards are hand-made pictures, no painted fallback',
