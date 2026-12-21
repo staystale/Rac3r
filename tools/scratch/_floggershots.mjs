@@ -237,7 +237,7 @@ async function testGarage(page, shotPath, label) {
     await tap(page, /^TEST MODE/);
     await page.locator('#menu button.cat').first().click({ timeout: 8000 });
     await page.waitForTimeout(900);
-    await page.locator('#menu button.cat').first().click({ timeout: 8000 });
+    await page.locator('#menu .card').first().click({ timeout: 8000 });
     await page.waitForTimeout(900);
     await tap(page, /^GARAGE/);
     await page.waitForTimeout(1500);

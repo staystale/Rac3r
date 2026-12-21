@@ -28,14 +28,14 @@ const FLOG = MENU_COL.flogger;
 const STAMP_MS = 300, LIFT_MS = 600, POOF_MS = 800, DROP_MS = 350, LAND_MS = 650;
 // the confetti: how many pieces (fixed: nothing is made per frame), how long they fly, ms
 const PIECES = 70, CONFETTI_MS = 1500;
-// posX: the strip's height, kept clear of the backdrop so MONEY stays in view
+// px: the strip's height, kept clear of the backdrop so MONEY stays in view
 const STRIP_PX = 54;
 // how big the car is in the middle: the most of the screen's width and height it takes
 const BIG_WIDTH = 0.7, BIG_HEIGHT = 0.3;
 
 const CSS = `
 .buyfx { position: fixed; inset: 0; z-index: 60; touch-action: none; }
-.buyfx .back { position: absolute; left: 0; right: 0; bottom: 0; top: ${STRIP_PX}posX; \
+.buyfx .back { position: absolute; left: 0; right: 0; bottom: 0; top: ${STRIP_PX}px; \
 background: #17141b; opacity: 0; }
 .buyfx canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; \
 transform-origin: 50% 50%; }
@@ -76,7 +76,7 @@ class Run {
     return anim.finished.then(() => undefined, () => undefined);
   }
 
-  /** Waits durationMs (at once when skipped). */
+  /** Waits that many ms (at once when skipped). */
   wait(durationMs: number): Promise<void> {
     if (this.skipped) return Promise.resolve();
     return new Promise((resolve) => {
@@ -173,8 +173,8 @@ interface Stage { layer: HTMLElement; back: HTMLElement; car: HTMLCanvasElement;
 
 /** The car's transform: its middle at a spot, a scale and a turn (degrees). */
 const placeCar = (car: HTMLCanvasElement, spot: { x: number; y: number }, scale: number,
-  turn: number): string => 'translate(' + (spot.x - car.width / 2) + 'posX,'
-  + (spot.y - car.height / 2) + 'posX) rotate(' + turn + 'deg) scale(' + scale + ')';
+  turn: number): string => 'translate(' + (spot.x - car.width / 2) + 'px,'
+  + (spot.y - car.height / 2) + 'px) rotate(' + turn + 'deg) scale(' + scale + ')';
 
 /** SOLD TO <name> thumps onto the card. */
 async function stampSold(run: Run, layer: HTMLElement, buy: Purchase): Promise<void> {
@@ -183,8 +183,8 @@ async function stampSold(run: Run, layer: HTMLElement, buy: Purchase): Promise<v
   stamp.className = 'buystamp';
   stamp.textContent = 'SOLD TO ' + buy.buyerName;
   layer.appendChild(stamp);
-  stamp.style.marginLeft = '-' + Math.round(stamp.offsetWidth / 2) + 'posX';
-  stamp.style.top = Math.round(box.top + box.height * 0.4) + 'posX';
+  stamp.style.marginLeft = '-' + Math.round(stamp.offsetWidth / 2) + 'px';
+  stamp.style.top = Math.round(box.top + box.height * 0.4) + 'px';
   await run.play(stamp, [{ transform: 'scale(2.4) rotate(-14deg)', opacity: 0 },
     { transform: 'scale(1) rotate(-8deg)', opacity: 1 }], STAMP_MS, 'cubic-bezier(.2,.9,.3,1.2)');
   stamp.remove();
@@ -205,7 +205,7 @@ async function liftCar(menu: Menu, run: Run, layer: HTMLElement, buy: Purchase):
   const from = { x: box.left + box.width / 2, y: box.top + Math.min(box.height / 3, 80) };
   const mid = { x: innerWidth / 2, y: innerHeight * 0.45 };
   const big = Math.min(innerWidth * BIG_WIDTH / car.width, innerHeight * BIG_HEIGHT / car.height);
-  buy.card.style.transition = 'opacity ' + LIFT_MS * run.slow + 'durationMs';
+  buy.card.style.transition = 'opacity ' + LIFT_MS * run.slow + 'ms';
   buy.card.style.opacity = '0';
   await Promise.all([run.play(back, [{ opacity: 0 }, { opacity: 1 }], LIFT_MS),
     run.play(car, [{ transform: placeCar(car, from, 1, -40) },
