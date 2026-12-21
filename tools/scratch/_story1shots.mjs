@@ -84,9 +84,9 @@ try {
     await open();
     await tap('TEST MODE'); const open_ = await page.locator('#menu button.cat').count();
     say(tag + ' licensed: all types', open_ > 3, String(open_)); await shot('11-test-open');
-    await tap('BACK'); await tap('STORY'); await tap('RESTART'); await tap('REAL BUT'); await tap('CONFIRM'); await tap('RESTART');
+    await tap('BACK'); await tap('STORY'); await tap('RESTART'); await tap('MOBILE GAME'); await tap('RESTART ▶');
     const re = (await store()).save;
-    say(tag + ' restart keeps licence, new money', re.licences.join() === 'driving' && re.money === 900 + 0 || re.money === 1200, JSON.stringify(re));
+    say(tag + ' restart keeps licence, new money', re.licences.join() === 'driving' && re.money === 3000 && re.diff === 'mobile', JSON.stringify(re));
     // a broken store never breaks the game
     await page.evaluate(() => localStorage.setItem('carsim.story.v1', '{{{'));
     await open(); await tap('STORY'); await shot('12-broken-store-start');
