@@ -148,7 +148,7 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, held: boolea
  * @param menu the menu context
  * @param ways where BACK goes
  */
-function showLoans(menu: Menu, ways: HomeWays): void {
+export function showLoans(menu: Menu, ways: HomeWays): void {
   const save = saveOf(), { panel, cols } = bankPane(menu, 'LOANS');
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
   card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(limitOf(save.rep)),
