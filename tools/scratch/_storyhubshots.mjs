@@ -91,8 +91,13 @@ async function strip(page, lengthMs) {
   const shots = [], began = Date.now();
   while (Date.now() - began < lengthMs) {
     const at = Date.now() - began;
-    const zoom = await page.evaluate(() => window.__game.renderer.drawnZoom);
-    shots.push([at + '  z ' + (zoom === undefined ? '?' : zoom.toFixed(2)),
+    const [zoom, cover] = await page.evaluate(() => {
+      const root = document.querySelector('body > div[style*="z-index: 15"]');
+      const matrix = root ? new DOMMatrix(getComputedStyle(root.firstChild).transform) : null;
+      return [window.__game.renderer.drawnZoom, !root || root.style.visibility !== 'visible' ? ''
+        : '  c ' + Math.round(matrix.m41)];
+    });
+    shots.push([at + '  z ' + (zoom === undefined ? '?' : zoom.toFixed(2)) + cover,
       await page.screenshot({ type: 'jpeg', quality: 70 })]);
   }
   return shots;
