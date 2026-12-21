@@ -8,9 +8,9 @@
 export interface Brand { name: string; band: string; pump: string; front: string }
 
 export const BRANDS: Brand[] = [
-  { name: 'SHALL', band: '#f5c400', pump: '#dd1d21', front: '#dd1d21' },
+  { name: 'SHELLED', band: '#f5c400', pump: '#dd1d21', front: '#dd1d21' },
   { name: 'SMELL', band: '#2f8f3a', pump: '#f5c400', front: '#2f8f3a' },
-  { name: 'ESS-NO', band: '#e2231a', pump: '#1d3f8f', front: '#1d3f8f' },
+  { name: 'ESSNO', band: '#e2231a', pump: '#1d3f8f', front: '#1d3f8f' },
   { name: 'GULP', band: '#f58025', pump: '#0a2d63', front: '#0a2d63' },
   { name: 'TAXACO', band: '#e1251b', pump: '#1b1b1b', front: '#e1251b' },
 ];

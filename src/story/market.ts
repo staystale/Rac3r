@@ -11,7 +11,6 @@ import { lcg, hash2d } from '../core/random.ts';
 import { CAR_CLASSES } from '../carclass.ts';
 import { CAR_VALUES } from '../carvalues.ts';
 import { ROSTER } from '../cars.ts';
-import { isRoadVersion } from '../roadversions.ts';
 import { LEVEL_MAX, LEVEL_MIN, STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { moveMoney } from './bank.ts';
 import type { CarLevels } from '../carlevels.ts';
@@ -108,8 +107,9 @@ interface Pools { road: string[]; race: string[] }
 
 /** The cars a site may sell: road cars under its price cap, and its odd race cars. */
 function poolsFor(site: Site): Pools {
-  const sold = (carId: string, limit: number): boolean => !isRoadVersion(carId)
-    && !!stockLevels(carId) && (CAR_VALUES[carId]?.used ?? Infinity) <= limit
+  // (every road car is sold, a race car's road twin too - owner 12-22: each on the site it fits)
+  const sold = (carId: string, limit: number): boolean => !!stockLevels(carId)
+    && (CAR_VALUES[carId]?.used ?? Infinity) <= limit
     && ROSTER.some((row) => row.id === carId);
   const road: string[] = [], race: string[] = [];
   for (const carClass of CAR_CLASSES) {

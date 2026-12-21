@@ -136,7 +136,9 @@ function playNext(progress: number, speed: number, nowS: number, levelId: string
   while (queue.length && nowS >= freeAtS) {
     const index = queue.shift()!, call = calls[index];
     const left = (call.s - progress) / Math.max(speed, MIN_SPEED_MS);
-    if (left < MIN_USEFUL_S) {
+    // (the stage's first call is read as you cross the start line however close its corner is:
+    // owner 12-22; only a passed corner drops it)
+    if (left < 0 || (left < MIN_USEFUL_S && index > 0)) {
       logCall(index, 'drop', progress, speed, left < 0 ? 'passed' : 'too late');
       continue;
     }
