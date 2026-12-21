@@ -278,7 +278,7 @@ How to read it:
 ## OPEN QUESTIONS / GAPS
 
 1. Advanced driving licence: 12-08 "keep only driving + ARDS" replaced it, but 11-30 made it optional. Is it dropped for good?
-2. Rallycross rep locks: which events are cheap/shared (not locked) and which are locked? Foreman to propose.
+2. Rallycross rep locks: ANSWERED 12-21 - the bigger rallycross championships are rep-locked; small events open.
 3. Home ladder: the rep steps and car spaces for caravan, flat, terraced, semi, detached, mansion are examples only. The owner has to pick them.
 4. Rep gain/loss numbers: per place, damage, last place (100?), highway run, being caught. Not set by the owner. 12-21: no hard top, about 1,000 is the end game (benefits max out there, rep can pass it); gains slightly faster than 60-80 races to the top; numbers to propose on that scale. Entry fee: low (about a fifth of the win or less), once per event.
 5. Loan numbers: rep-to-limit curve, interest, term range, collateral rules, how many cars may be taken. Not set.
@@ -288,9 +288,9 @@ How to read it:
 9. Is the ARDS circuit set (about 5 UK circuits) and the "fair time" (AI average x ~1.15) confirmed? Time multiplier is the foreman's.
 10. L plates in Test mode until licence: wire now or with the hub?
 11. Test Centre words for missions 1-4 await the owner's OK; the owner also said levels 1-4 need clearer instruction.
-12. FQ questions pending: learner turn-round, park tolerances, mission boxes as game goals, Mission 4 words.
+12. FQ questions: CLOSED 12-21 - the Test Centre is done as it is.
 13. Grey squares in the 12-19 night shot are exhaust puffs: keep, or soften?
-14. Seasonal events: which events are "majors" (seasonal) and which are any time? The list is not set.
+14. Seasonal events: ANSWERED 12-21 - not tied to the real month (too restrictive); the big events are rep-locked or invite-only instead.
 15. ROOKIE SEASON (the older idea of grass track / time trials) vs the 11-22 ladder and 11-30 branch: still wanted as a named stage?
 16. "Bike speakers/spawners only in certain seasons" (12-07, garbled): what was meant?
 17. Does a Story-bought car show up in Test mode's "own vehicles" filter before the licence? ANSWERED 12-21: Story and Test stay apart; Story gets a TRACK DAY instead (any owned car, any track, no pressure; wear and damage count; sponsor interest and a small rep boost for many tracks).
