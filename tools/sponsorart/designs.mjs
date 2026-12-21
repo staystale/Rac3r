@@ -139,18 +139,21 @@ function castraitBoard() {
 // ---- MOANSTER (energy drink): black and neon green, claws, and a monster that cannot be bothered ----
 
 /**
- * Three claw slashes, slanting.
+ * Three claw slashes, leaning right: one row at a time, so every slash is a clean parallelogram.
  * @param pic the Pix
- * @param left px
+ * @param left px (the foot of the first slash)
  * @param top px
  * @param height px
  * @param thick stroke px
- * @param gap px between slashes
+ * @param gap px between the slashes' feet
+ * @param lean px the head leans over the foot
  */
-function claws(pic, left, top, height, thick, gap) {
+function claws(pic, left, top, height, thick, gap, lean) {
   for (let slash = 0; slash < 3; slash++) {
-    const x = left + slash * gap;
-    pic.line(x + Math.round(height / 4), top, x, top + height - 1, INK.moanster.neon, thick);
+    for (let row = 0; row < height; row++) {
+      const shift = Math.round((height - 1 - row) * lean / (height - 1));
+      pic.rect(left + slash * gap + shift, top + row, thick, 1, INK.moanster.neon);
+    }
   }
 }
 
@@ -174,15 +177,14 @@ function yawn(pic, centreX, centreY, radius) {
   pic.ellipse(centreX, centreY + at(8), at(4), at(3), '#d6403a');
 }
 
-/** @returns the MOANSTER sticker: three claws and one bored eye */
+/** @returns the MOANSTER sticker: three claws and the M */
 function moansterSticker() {
   const ink = INK.moanster, pic = new Pix(18, 10);
   pic.rect(0, 0, 18, 10, ink.rim);
   pic.rect(1, 1, 16, 8, ink.field);
-  claws(pic, 2, 1, 8, 2, 3);
-  pic.rect(12, 3, 4, 4, ink.white);
-  pic.rect(12, 3, 4, 2, ink.neon);
-  pic.rect(13, 5, 2, 2, ink.field);
+  claws(pic, 1, 1, 8, 2, 3, 2);
+  writeText(pic, FACES.small, 'M', 12, 2, ink.neon, 1);
+  pic.rect(12, 8, 4, 1, ink.dim);
   return pic;
 }
 
@@ -192,9 +194,9 @@ function moansterBoard() {
   pic.rect(0, 0, 312, 42, ink.rim);
   pic.rect(2, 2, 308, 38, ink.field);
   pic.rect(2, 2, 308, 2, ink.deep);
-  claws(pic, 10, 5, 32, 5, 11);
+  claws(pic, 10, 5, 32, 5, 12, 10);
   writeShadowed(pic, FACES.big, 'MOANSTER', 58, 8, { ink: ink.neon, shadow: ink.dim }, 3);
-  for (const drip of [[64, 8], [98, 5], [136, 10], [172, 4]]) {
+  for (const drip of [[64, 8], [98, 5], [136, 10]]) {
     pic.rect(58 + drip[0] - 6, 27, 3, drip[1] + 2, ink.neon);
   }
   writeShadowed(pic, FACES.big, 'ENERGY', 206, 8, { ink: ink.white, shadow: ink.dim }, 2);
@@ -228,7 +230,7 @@ function spumSticker() {
   pic.rect(1, 1, 16, 8, ink.field);
   pic.rect(1, 1, 16, 2, ink.yellow);
   for (const bubble of [[3, 1], [7, 2], [11, 1], [15, 2]]) pic.set(bubble[0], bubble[1], ink.white);
-  writeText(pic, FACES.small, 'SPUM', 2, 3, ink.ink, 1);
+  writeText(pic, FACES.small, 'SPUM', 1, 3, ink.ink, 1);
   pic.rect(1, 8, 16, 1, ink.yellow);
   return pic;
 }
@@ -290,7 +292,11 @@ function ronSticker() {
   pic.rect(1, 1, 16, 8, ink.field);
   writeText(pic, FACES.small, 'RON', 2, 2, ink.red, 1);
   pic.rect(2, 8, 14, 1, ink.red);
-  ronFace(pic, 13, 2, 1);
+  pic.rect(14, 2, 3, 4, ink.skin);
+  pic.rect(14, 2, 3, 1, ink.hair);
+  pic.set(14, 3, ink.ink);
+  pic.set(16, 3, ink.ink);
+  pic.rect(14, 5, 3, 1, ink.hair);
   return pic;
 }
 
