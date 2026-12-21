@@ -21,9 +21,9 @@ export interface HomeWays {
   restart: () => void;
 }
 
-/** A pane with the strip over it and the hub's own layout class. */
-function pane(menu: Menu): HTMLElement {
-  const panel = addPane(menu, false);
+/** A pane (wide: the 720 px one) with the strip over it and the hub's own layout class. */
+export function pane(menu: Menu, wide = false): HTMLElement {
+  const panel = addPane(menu, wide);
   menu.root.classList.add('hub');
   addStrip(menu);
   return panel;

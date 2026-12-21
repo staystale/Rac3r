@@ -3,9 +3,10 @@
 // entered at the Story start, nothing else) sits at its end. Plus the hub layout's own style.
 import { addElement } from './widgets.ts';
 import { storyStore } from '../story/store.ts';
+import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 
-const pounds = (amount: number): string => '£' + amount.toLocaleString('en-GB');
+export const pounds = (amount: number): string => '£' + amount.toLocaleString('en-GB');
 
 // the hub's layout (the colours are the pixel menu's: menu/palette.ts, pixelstyle.ts)
 export const HUB_CSS = `
@@ -73,7 +74,8 @@ export function addStrip(menu: Menu): HTMLElement {
   };
   cell('MONEY', save ? pounds(save.money) : '£0');
   cell('REP', String(save ? save.rep : 0));
-  cell('LOAN', 'NONE');
+  // (?storybank: what is owed; the loan itself lives in the bank)
+  cell('LOAN', FIX.storybank && save?.loan ? pounds(save.loan.owed) : 'NONE');
   const initial = (menu.profile.name || '').trim().charAt(0).toUpperCase();
   if (initial) addElement(strip, 'div', initial, 'havatar');
   return strip;

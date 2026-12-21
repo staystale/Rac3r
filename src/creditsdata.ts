@@ -288,17 +288,6 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         licence: 'Mixkit Sound Effects Free License',
         link: 'https://assets.mixkit.co/active_storage/sfx/809/809-preview.mp3',
         licenceUrl: 'https://mixkit.co/license/#sfxFree' },
-      { what: 'Crashes: "Metal Debris Falling" (small bits of metal falling after a big crash)',
-        who: 'Mike Koenig - SoundBible.com', licence: 'CC BY 3.0',
-        link: 'https://soundbible.com/mp3/Metal%20Debris%20Falling-SoundBible.com-238218965.mp3',
-        licenceUrl: 'https://creativecommons.org/licenses/by/3.0/' },
-      { what: 'Crashes: "Coin Drop" (small bits of metal falling after a big crash)',
-        who: 'Willem Hunt - SoundBible.com', licence: 'Public Domain (as SoundBible declares it)',
-        link: 'https://soundbible.com/mp3/Coin_Drop-Willem_Hunt-569197907.mp3' },
-      { what: 'Crashes: "Metal tool falling" (Mixkit sound effect 820)', who: 'Mixkit',
-        licence: 'Mixkit Sound Effects Free License',
-        link: 'https://assets.mixkit.co/active_storage/sfx/820/820-preview.mp3',
-        licenceUrl: 'https://mixkit.co/license/#sfxFree' },
       { what: 'Tyre puncture blast and short hiss: "Tire Bead Seater Air Blast"',
         who: 'j_soundeffects (freesound.org)',
         licence: 'CC BY 4.0',
@@ -461,6 +450,13 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Juhani Junkala (OpenGameArt)', licence: 'CC0 1.0',
         link: 'https://opengameart.org/content/512-sound-effects-8-bit-style',
         licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Co-driver voice (the pace notes): synthesised with the Piper voice '
+        + '"en_GB-vctk-medium" (speaker p243), trained on the CSTR VCTK Corpus; the speech is '
+        + 'generated and filtered like a helmet intercom',
+        who: 'CSTR VCTK Corpus, University of Edinburgh (Yamagishi, Veaux, MacDonald); voice model '
+          + 'by the Piper project (rhasspy, piper-voices)', licence: 'CC BY 4.0',
+        link: 'https://datashare.ed.ac.uk/handle/10283/3443',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
     ],
   },
 ];

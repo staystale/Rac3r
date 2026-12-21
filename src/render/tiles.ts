@@ -42,6 +42,9 @@ interface TilesHelpers {
   SURFACE_ART: Record<string, SurfaceArt | null>;
   PUDDLE_TINT: Record<string, string>;
   getFly: () => Fly | null;
+  // the picture drawn in place of the tiles under the hand-over zoom: the fly-in's, or the
+  // Story fly's lift
+  getOverview: () => Overview | null;
   FLY_HANDOVER: number;
   FLY_PREFETCH: number;
   artBase: (id: string, fallback: string) => string;
@@ -460,8 +463,9 @@ function drawGround(tcx: TilesCtx, wallDt = 0, car: CamCar | null = null) {
   const fly = tcx.helpers.getFly();
   // the fly-in's planned tiles kept until it lands
   keepPlan(tcx, sink, fly);
-  if (fly && fly.ov && view.zoom < tcx.helpers.FLY_HANDOVER) {
-    drawFlyOverview(tcx, sink, fly.ov, car);
+  const overview = tcx.helpers.getOverview();
+  if (overview && view.zoom < tcx.helpers.FLY_HANDOVER) {
+    drawFlyOverview(tcx, sink, overview, car);
     return;
   }
   drawDensity(tcx, tcx.ops, sink, tileBudget(), fly, ZOOM_MIN);

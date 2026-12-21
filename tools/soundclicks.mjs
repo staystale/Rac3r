@@ -24,7 +24,7 @@ const START_QUIET_DB = -45;
 // the files that are loops (a name, or a directory's file ending); every other file is a one-shot
 const LOOP = /(-loop\.wav|^engine\/|^roadfx[/][a-z]+-var-|^rec-(siren|turbo|rim-|crash-scrape)|^crowdwind\/|^tyreliquid\/(slowleak|trickle|steam|spillglug))/;
 // one-shots that are not impacts: they fade in (a start that is hard is a click)
-const SOFT_START = /^(tyreliquid\/(slowstart|splash)|rec-bits)/;
+const SOFT_START = /^(tyreliquid\/(slowstart|splash))/;
 
 /**
  * Every WAV under a folder.

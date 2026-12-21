@@ -190,6 +190,8 @@ export interface SfxPlayer {
   stop(isMatch: (event: string) => boolean, fadeSeconds: number): void;
   /** sets the level of the started one-shots that follow a place */
   follow(youX: number, youY: number): void;
+  /** loads more files into the bank (a stage's clips), each by its id; resolves when all are in */
+  load(base: string, files: Record<string, string>): Promise<void>;
 }
 
 let player: SfxPlayer | null = null;
@@ -248,6 +250,23 @@ const REPORT_SFX: { event: string; at: number; heard: boolean }[] = [];
  */
 export function takeReportSfx(): { event: string; at: number; heard: boolean }[] {
   return REPORT_SFX.splice(0, REPORT_SFX.length);
+}
+
+/**
+ * Adds clips to the sounds (a stage's co-driver calls, game/codriver.ts): each gets its own event
+ * row, in the CAR group (your car's in-race sounds), and its file is loaded into the bank.
+ * @param base where the files are (a url prefix)
+ * @param files the files by event id (each id is the event to sfx())
+ * @param gainDb the clips' gain, dB
+ * @returns when they are loaded, or null before the audio runs (ask again later)
+ */
+export function loadSfxClips(base: string, files: Record<string, string>, gainDb: number):
+  Promise<void> | null {
+  if (!player) return null;
+  for (const name of Object.keys(files)) {
+    SFX_DEFS[name] = { files: [name], mode: 'one', gainDb, group: 'car' };
+  }
+  return player.load(base, files);
 }
 
 /**
@@ -541,6 +560,13 @@ SfxPlayer {
     },
     stop: stopStarted,
     follow: followStarted,
+    async load(base, files) {
+      await Promise.all(Object.entries(files).map(async ([name, rel]) => {
+        try {
+          bank.set(name, await grabSound(ctx, base, rel, DECODE_PRIORITY.rest));
+        } catch { /* this one stays silent */ }
+      }));
+    },
   };
   return live;
 }

@@ -93,13 +93,13 @@ How to read it:
 
 ## 5. The bank, loans and debt
 
-69. A BANK item in the hub menu (parody name, e.g. BARCLUNKS); the last money moves; loan requests live there. 12-20, agreed. NOT BUILT (mock-up only).
-70. BARCLUNKS looks like a fake Barclays app in blues and greys, no real bank logo. 12-21. NOT BUILT.
-71. The bank's main screen is about your PAYMENTS, with a button to the LOAN options: "scary real". 12-21. NOT BUILT.
-72. Debt is never accidental: when you cannot pay (a repair bill etc.) you must CHOOSE: take a loan or force-restart (and sell cars/parts, or leave the damage unrepaired). 12-20. NOT BUILT.
-73. The loan's amount and terms are stated up front; the LIMIT is set by rep: early a couple of grand, late 100,000 or more. 12-20. NOT BUILT.
-74. LOANS like a real loan: the term (a number of events) is agreed when you take it out; a LONGER term gives a smaller amount, a SHORTER term lets you borrow slightly more; all proportional to rep. 12-20. NOT BUILT.
-75. A loan is repaid from a share of each prize, and can be paid off early at the bank. 12-20 (foreman wording, owner agreed). NOT BUILT.
+69. A BANK item in the hub menu (parody name, e.g. BARCLUNKS); the last money moves; loan requests live there. 12-20, agreed. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+70. BARCLUNKS looks like a fake Barclays app in blues and greys, no real bank logo. 12-21. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+71. The bank's main screen is about your PAYMENTS, with a button to the LOAN options: "scary real". 12-21. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+72. Debt is never accidental: when you cannot pay (a repair bill etc.) you must CHOOSE: take a loan or force-restart (and sell cars/parts, or leave the damage unrepaired). 12-20. NOT BUILT. (?storybank: the loans screen exists; the "cannot pay" prompt is NOT BUILT.)
+73. The loan's amount and terms are stated up front; the LIMIT is set by rep: early a couple of grand, late 100,000 or more. 12-20. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+74. LOANS like a real loan: the term (a number of events) is agreed when you take it out; a LONGER term gives a smaller amount, a SHORTER term lets you borrow slightly more; all proportional to rep. 12-20. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+75. A loan is repaid from a share of each prize, and can be paid off early at the bank. 12-20 (foreman wording, owner agreed). BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals; the prize share, payFromPrize, is written and tested but not wired: events pay no prizes yet).
 76. Past the term: a warning, then a car taken as collateral plus rep loss; no cars left = forced restart with an explanation. 12-08. NOT BUILT.
 77. (replaced 12-20) "Pay the repair bill or be in debt" (11-16 post-race pop-up). Replaced by 72.
 78. The foreman should say where money lives and how debt is controlled. 12-20: "Ideas welcome." Done in the 12-20 plan.
@@ -115,7 +115,7 @@ How to read it:
 84a. PRIZE SIZE: first wins about £250-£500; then by event: difficulty (NIGHT pays slightly more, e.g. a night highway run), type (a hill climb pays less than a rally win), a slow creep up through Story and the higher echelons, up to real F1-like money; some events slightly randomly priced. An EVENT bonus for a win and a CHAMPIONSHIP bonus on top. 12-21. NOT BUILT.
 84b. Prizes scale with the Story difficulty: easier pays slightly more, harder slightly less. 12-21. NOT BUILT.
 85. You earn a little money (sponsorship) even without winning: "you can still earn a little bit of money without winning". 11-30. NOT BUILT.
-86. SPONSORS from the in-game brands (SPUM, KUM, GOOD YEAH, CREEM...) pay by event and placing; one may pay more where it has more advertising. 11-30. 12-21: you pick deals, one at a time, stacking up to 3; a sponsor offers itself only at enough rep; higher rep = better sponsors paying more; they pay better the better you place. Hub place: proposal pending. NOT BUILT.
+86. SPONSORS from the in-game brands (SPUM, KUM, GOOD YEAH, CREEM...) pay by event and placing; one may pay more where it has more advertising. 11-30. 12-21: you pick deals, one at a time, stacking up to 3; a sponsor offers itself only at enough rep; higher rep = better sponsors paying more; they pay better the better you place. Hub place: SPONSORS inside MORE with a "1 OFFER" tag (proposed). Stickers on the car, spot picked in the paint shop (bonnet, roof, boot/wing, windscreen strip, doors). CAR MAKERS sponsor too: drive a make often and it offers sooner; race/win in its car = a WORKS BONUS; regular work = dealership DISCOUNTS. 12-21 also: SPUM a starter sponsor offering early; sponsor payouts raise rep, letting sponsors down consistently lowers it a little; one tyre + one fuel brand at a time but rival offers keep coming, and signing a rival in a filled slot cancels the old deal; deals last N events with renewals; conditional deals (tyres, insurance clean-finish, energy-drink show bonus, glass/exhaust repair discounts, dodgy dealers for street races, fuel/oil/parts discounts, DUNFLOP rally, GULP/MARTEENY classics, OSRUM night/wet, RED BULLOCK drops you after bad runs, a police bust loses big sponsors and rep) - NOTES OWNER 12-21 SPONSORS. NOT BUILT.
 87. ENTRY FEE: paid the first time you enter an event; replays do not charge again; no travel fee; a Story restart makes it payable again. 11-22, 11-30, 12-08. NOT BUILT.
 88. The driving test and the ARDS test cost a fee only the first time; a crash or reset fails and restarts free. 11-22. NOT BUILT (the restart is free in the Test Centre today).
 89. REPLAYS pay HALF the first win, but never less than enough to cover basic damage plus a little bonus; street races and highway runs pay as normal. 11-22. NOT BUILT.
@@ -280,7 +280,7 @@ How to read it:
 1. Advanced driving licence: 12-08 "keep only driving + ARDS" replaced it, but 11-30 made it optional. Is it dropped for good?
 2. Rallycross rep locks: which events are cheap/shared (not locked) and which are locked? Foreman to propose.
 3. Home ladder: the rep steps and car spaces for caravan, flat, terraced, semi, detached, mansion are examples only. The owner has to pick them.
-4. Rep gain/loss numbers: per place, damage, last place (100?), highway run, being caught. Not set by the owner.
+4. Rep gain/loss numbers: per place, damage, last place (100?), highway run, being caught. Not set by the owner. 12-21: no hard top, about 1,000 is the end game (benefits max out there, rep can pass it); gains slightly faster than 60-80 races to the top; numbers to propose on that scale. Entry fee: low (about a fifth of the win or less), once per event.
 5. Loan numbers: rep-to-limit curve, interest, term range, collateral rules, how many cars may be taken. Not set.
 6. Entry fee amounts by event class: not set. Prize amounts: shape set 12-21 (84, 84a, 84b), exact table to propose. Sponsor amounts: not set (rules set 12-21, row 86).
 7. Do street-race police fines scale in Story money? Amounts and the impound fee not set.
@@ -293,7 +293,7 @@ How to read it:
 14. Seasonal events: which events are "majors" (seasonal) and which are any time? The list is not set.
 15. ROOKIE SEASON (the older idea of grass track / time trials) vs the 11-22 ladder and 11-30 branch: still wanted as a named stage?
 16. "Bike speakers/spawners only in certain seasons" (12-07, garbled): what was meant?
-17. Does a Story-bought car show up in Test mode's "own vehicles" filter before the licence?
+17. Does a Story-bought car show up in Test mode's "own vehicles" filter before the licence? ANSWERED 12-21: Story and Test stay apart; Story gets a TRACK DAY instead (any owned car, any track, no pressure; wear and damage count; sponsor interest and a small rep boost for many tracks).
 18. The Story plan page answers (artifact 3kcpcQke6JeUk4JBDR5P54) live in the artifact database; only the summary in TODO was read here.
 
 ## 19. Story plan page answers (owner 12-08, read from the plan page's saved answers)

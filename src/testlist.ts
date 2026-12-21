@@ -24,15 +24,34 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different without the switch.',
   },
   {
+    id: 'storybank',
+    added: '2026-12-21',
+    name: 'Story bank: BARCLUNKS, your payments and loans',
+    where: 'Test link + &story=1&storyhub=1&storybank=1: STORY, then BANK on the home',
+    try: 'BANK opens BARCLUNKS: your balance, your payments (the Story start money first), a '
+      + 'LOANS button. LOANS shows the limit your rep sets and three terms with the amount, the '
+      + 'share of each prize and the total to repay; tap one, read the question, TAKE THIS LOAN. '
+      + 'The money arrives at once, the strip shows the LOAN, the payments list has it. PAY OFF '
+      + 'EARLY greys out until you can afford it. Prizes do not repay it yet (no prizes yet).',
+    wrong: 'Text cut off or overlapping on a phone either way up, a button under 44 px, the '
+      + 'loan figure in the strip not matching, two loans at once, anything that looks like a '
+      + 'real bank, anything different without the switch.',
+  },
+  {
     id: 'storyhub',
     added: '2026-12-21',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, with the money strip and the menu',
     where: 'Test link + &story=1&storyhub=1: STORY (start a new one, then it lands at home)',
-    try: 'The picture blurs and zooms to your pitch. Look at the park, the rows of caravans, '
-      + 'the lamps at night. EVENTS > LICENCES holds the Test Centre missions; GARAGE zooms in '
-      + '(add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say they come next; '
-      + 'MORE has the save code, restart and homes; MAIN MENU flies back to the menu race.',
-    wrong: 'A frozen sharp frame during a change, text overlapping or off the screen, the car '
+    try: 'STORY: the menu pieces slide off the screen one after another while the menu race '
+      + 'zooms out and slides away, blurring more; then the camera comes down on your home from '
+      + 'the same way, the blur clearing, and the home menu rocks in. Look at the park, the rows '
+      + 'of caravans, the lamps at night. EVENTS > LICENCES holds the Test Centre missions; '
+      + 'GARAGE zooms in (add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say '
+      + 'they come next; MORE has the save code, restart and homes; MAIN MENU (in the home, or '
+      + 'in an event pause menu) does the same move back to the menu race.',
+    wrong: 'A loading screen, a frozen sharp frame or a jump when the level changes, a stutter, '
+      + 'the menu pieces fading instead of sliding, the move too short to follow, '
+      + 'text overlapping or off the screen, the car '
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
   {
