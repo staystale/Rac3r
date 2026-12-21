@@ -29,7 +29,6 @@ import { shared, game } from './state.ts';
 import { tandemAskFor } from './tandem.ts';
 import { activeLamps } from '../world/lamps.ts';
 import { addFeaturesNear, addSolidsAhead } from './aisolids.ts';
-import { FIX } from '../core/fixes.ts';
 import {
   behindRecord, freeLapSpot, freeShoulderSpot, stuckWatchFires, lostTrailerTooLong,
 } from './aistuck.ts';
@@ -162,8 +161,8 @@ export function refreshAIObstacles(entry: AiEntry, dt: number) {
       if (lamp.down || (lamp.x - car.x) ** 2 + (lamp.y - car.y) ** 2 >= near2) continue;
       entry.obs.push({ x: lamp.x, y: lamp.y, r: lamp.solid.r ?? 0.3, fixed: true });
     }
-    // (?gateblind: and the standing solids of the open ground ahead)
-    if (FIX.gateblind && LEVEL.dakar) {
+    // (Dakar: and the standing solids of the open ground ahead)
+    if (LEVEL.dakar) {
       addSolidsAhead(car, entry.obs);
       addFeaturesNear(car, entry.obs);
     }

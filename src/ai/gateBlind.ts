@@ -1,4 +1,4 @@
-// ai/gateBlind.ts - A DRIVER KNOWS ONLY THE GATE IN FRONT OF IT (?gateblind; owner 12-20: "the AI
+// ai/gateBlind.ts - A DRIVER KNOWS ONLY THE GATE IN FRONT OF IT (owner 12-20: "the AI
 // does not know which direction the next gate is until they pass the current one. This alone should
 // create enough variation"). One rule for every event steered by open-ground gates (Level.dakar):
 // - a driver knows the gate ahead and no other. It picks a point inside that gate (its own: the
@@ -14,7 +14,6 @@
 // the route's bends between the gates are never read for the line. The laid tracks
 // (game/stagetracks.ts) take the same picks (a pick is the driver's seed and the gate, not a
 // random draw) through gateLean, so the marks match where the cars drive.
-import { FIX } from '../core/fixes.ts';
 import { dealt } from './cornerLine.ts';
 import { K_CORNER, carGrip } from './line.ts';
 import { reactionBy, readReach } from './ownRead.ts';
@@ -397,13 +396,13 @@ export function openHalfWidth(level: Level, halfWidth: number): number {
 }
 
 /**
- * Whether a driver runs the gate-blind rule: the switch, on the racing line, on a stage with gates.
+ * Whether a driver runs the gate-blind rule: on the racing line, on a stage with gates.
  * @param level the level
  * @param onMain true on the racing line's path
  * @returns true when it applies
  */
 export function isGateBlind(level: Level, onMain: boolean): boolean {
-  return FIX.gateblind && onMain && !!level.dakar;
+  return onMain && !!level.dakar;
 }
 
 /**

@@ -2,8 +2,9 @@
 // across the route, a flag at each end; your car must cross it, in order. Crossing one that is
 // ahead of the next owed gate means the gates between were missed; a gate still owed at the
 // finish was missed too. Each miss is a time penalty on the stage (game.stage.pen, the same sum a
-// track cut adds), told on the notice card as a cut is. Only your car is judged: the AI follow the
-// route's line, which runs through the middle of every gate. Read the gates, never changes them.
+// track cut adds), told on the notice card as a cut is. Only your car is judged: the AI drive gate
+// by gate (ai/gateBlind.ts): each knows only the gate in front of it and picks its own point in it.
+// Read the gates, never changes them.
 import { sfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
 import { trackPointNear } from '../world/subtrack.ts';

@@ -17,7 +17,7 @@ const MODES = JSON.parse(process.env.MODES || JSON.stringify([
   { name: 'stage-rally-sahara', level: 'stage-sahara-sandpants', car: 'rally-4x4', ai: 8, diff: 4, frames: 7200 },
   { name: 'hill-climb', level: 'shelsley-squalls', car: 'rally-4x4', ai: 8, diff: 4, frames: 7200 },
   { name: 'dakar', level: 'dakar-1', car: 'rally-4x4', ai: 15, diff: 4, q: '&dakar=1', frames: 9000 },
-  { name: 'dakar-gateblind', level: 'dakar-1', car: 'rally-4x4', ai: 15, diff: 4, q: '&dakar=1&gateblind=1', frames: 9000 },
+  { name: 'dakar-gate', level: 'dakar-1', car: 'rally-4x4', ai: 15, diff: 4, q: '&dakar=1', frames: 9000 },
   { name: 'highway', level: 'highway', ai: 5, traffic: 0, frames: 7200 },
   { name: 'highway-traffic', level: 'highway', ai: 3, traffic: 1, litter: 1.5, frames: 7200 },
 ]));

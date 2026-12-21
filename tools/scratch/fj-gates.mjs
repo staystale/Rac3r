@@ -1,11 +1,11 @@
-// fj-gates.mjs - GATE-BLIND MEASURED (?gateblind, worker FJ): a Dakar stage with N AI at a difficulty, the
+// fj-gates.mjs - GATE-BLIND MEASURED (gate by gate, now the default; worker FJ): a Dakar stage with N AI at a difficulty, the
 // player on the demo driver in the first slot, the field sampled every 6 frames. Per car: m off the plain
 // racing line per 20 m bin (the across-car std and mean pair gap, median / p90: es-linevary.mjs's measure),
 // where it crossed each gate (m along the gate's line from its middle; across-car std / gap per gate),
 // the time to each gate, gates missed, put-backs (a jump over 12 m), touches (two cars under 2 m), seconds
 // off the route's width, stuck spells (under 1.5 m/s for 3 s while running) and circling (more than a
 // full turn between two gates). Prints 'FJRESULT <json>' (and 'FJTRAIL <json>' with TRAIL=g0,g1).
-//   LEVEL=dakar-1 AI=15 DIFF=0 SEEDS=1,2 QUERY="&gateblind=1" node tools/scratch/fj-gates.mjs
+//   LEVEL=dakar-1 AI=15 DIFF=0 SEEDS=1,2 node tools/scratch/fj-gates.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, installDriver } from '../lib/determinism.mjs';
 import { installTap, tapSummary } from './fj-tap.mjs';

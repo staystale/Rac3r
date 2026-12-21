@@ -1,5 +1,5 @@
-// ai/ownRead.ts - WHAT A GATE-BLIND DRIVER SEES AHEAD AND HOW FAST IT MAY GO FOR IT (?gateblind;
-// owner 12-20: "some things they should be able to crash into in the desert by mistake or just
+// ai/ownRead.ts - WHAT A GATE-BLIND DRIVER SEES AHEAD AND HOW FAST IT MAY GO FOR IT
+// (owner 12-20: "some things they should be able to crash into in the desert by mistake or just
 // can't avoid in time ... they should just react the best they can ... it's got to be reactive
 // rather than planned"). Off the route's cleared corridor the ground is not the route's, and the
 // speed plan (ai/line.ts, patchPlan.ts, airSpan.ts) reads the route line only. So, every think,

@@ -134,13 +134,6 @@ export const FIX = {
   // line's width, its corner habit (ai/laidline.ts) - with the incidents a live run has (an off, a
   // wide moment; smooth out and back); live driving is not changed; off, the old per-car wander
   linevary: atLoad('linevary'),
-  // ?gateblind=1 (owner 12-20, GATE BY GATE): on a stage steered by open-ground gates (Dakar) a
-  // driver knows only the gate in front of it: it picks a point in it (its own seed and skill) and
-  // drives straight at it from where it is, learning the next gate only on passing this one
-  // (ai/gateBlind.ts); the open ground to the gate's width is its room; the laid tracks take the
-  // same picks (with ?tracks); the player and the HUD are not changed; off, the line through the
-  // gates' middles as before
-  gateblind: atLoad('gateblind'),
   // ?tracks=1 (owner 12-16, TYRE TRACKS AS ONE GLOBAL SYSTEM): every car's tyre tracks are kept
   // as lines in one store (world/trackline.ts) - the cars already through a stage are laid at load
   // with their real pass times, the cars on track write theirs live; a tile of the marks layer

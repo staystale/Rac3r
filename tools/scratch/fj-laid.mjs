@@ -1,4 +1,4 @@
-// fj-laid.mjs - THE LAID PASSES' SPREAD WITH ?gateblind (worker FJ; from es-laid.mjs: the same measure, the laid lean now the
+// fj-laid.mjs - THE LAID PASSES' SPREAD WITH GATE BY GATE (worker FJ; from es-laid.mjs: the same measure, the laid lean now the
 // driver's linevary lean plus its run from gate to gate, ai/gateBlind.ts gateLeanOf, as game/stagetracks.ts lays it)
 // (es-laid.mjs, ?linevary, worker ES): the field of a stage at a difficulty, each car's laid line
 // (ai/laidline.ts laidLeanOf + incidentsOf, as game/stagetracks.ts lays it), per 20 m bin of the racing line: the across-car
@@ -17,7 +17,7 @@ try {
     let page = null;
     for (let tryN = 0; tryN < 4 && !page; tryN++) {
       // (the PC is shared: a page that did not load in time is opened again)
-      try { page = await openPage(browser, server.url, LEVEL, errors, `${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}&tracks=1&linevary=1&gateblind=1&noaudio=1&skip=world,ground,car`); } catch { await new Promise((done) => setTimeout(done, 15000)); }
+      try { page = await openPage(browser, server.url, LEVEL, errors, `${LEVEL.startsWith('dakar') ? '&dakar=1' : ''}&tracks=1&linevary=1&noaudio=1&skip=world,ground,car`); } catch { await new Promise((done) => setTimeout(done, 15000)); }
     }
     if (!page) throw new Error('page did not load');
     await page.evaluate((value) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(value); window.__rt.step(10); }, seed);

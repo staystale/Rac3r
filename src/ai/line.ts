@@ -288,7 +288,7 @@ function buildLine(level: Level, looseMargin: number) {
   const path = finishPath(pts, true, sub.totalDist, centreStep(sub, count));
   const { cid, corners } = findCorners(pts, count);
   const line: RacingLine = Object.assign(path, {
-    hw: FIX.gateblind ? openHalfWidth(level, halfWidth) : halfWidth,
+    hw: openHalfWidth(level, halfWidth),
     lat: map.lat, mu: map.grip, best: map.best, cid, corners,
   });
   return { line, branches: branches(level, line) };

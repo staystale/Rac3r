@@ -1,6 +1,6 @@
-// fj-shots.mjs - GATE-BLIND PICTURES (?gateblind, worker FJ; from es-shots.mjs): a Dakar stage with ?tracks=1 and the
+// fj-shots.mjs - GATE-BLIND PICTURES (gate by gate, now the default; worker FJ; from es-shots.mjs): a Dakar stage with ?tracks=1 and the
 // player at the back of a big field, so the cars already through have laid their tracks along the
-// road ahead; shot off and on at 844x390 and 390x844, at the start and a few hundred m on.
+// road ahead; shot at 844x390 and 390x844, at the start and a few hundred m on.
 //   LEVEL=dakar-1 AI=19 OUT=dir node tools/scratch/es-shots.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ const browser = await launchBrowser({ args: ['--disable-gpu'] });
 let code = 0;
 try {
   const EXTRA = process.env.EXTRA || '';
-  const TAGS = (process.env.TAGS || 'off,on').split(',').map((tag) => [tag, tag === 'on' ? `&linevary=1&gateblind=1${EXTRA}` : `&linevary=1${EXTRA}`]);
+  const TAGS = (process.env.TAGS || 'on').split(',').map((tag) => [tag, `&linevary=1${EXTRA}`]);
 const SIZES = (process.env.SIZES || '844x390,390x844').split(',').map((text) => text.split('x').map(Number));
 const NAME = process.env.NAME || '';
 for (const [tag, query] of TAGS) {
