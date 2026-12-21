@@ -15,7 +15,7 @@ export const GAME_PER_REAL = 24;
 export const DAYS_PER_SEASON = 7, SEASONS_PER_YEAR = 4;
 // the moon's cycle, game days (not a multiple of a season: full moons drift through the year)
 const MOON_DAYS = 8;
-const DAY_S = 24 * 3600, YEAR_DAYS = DAYS_PER_SEASON * SEASONS_PER_YEAR;
+export const DAY_S = 24 * 3600, YEAR_DAYS = DAYS_PER_SEASON * SEASONS_PER_YEAR;
 // daylight hours: 12 +- this through the year (UK ~52 N: ~7.75 h midwinter, ~16.25 h midsummer)
 const DAYLIGHT_SWING_H = 4.25;
 // twilight, hours: the golden hour before sunset (after sunrise) and the fall to full night after

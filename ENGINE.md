@@ -2314,3 +2314,14 @@ way (and the 8 s timer as before). Off: the earlier rule (wheel past 0.35 then u
 `tools/scratch/fx-indicator.mjs`.
 
 SOFT SIGNALS (?tcexaminer, worker FY; owner 12-21 "still wanted, but softer"): `missions/signals.ts` judges a turn / exit / pull-up as signalled when its side was on at ANY time from the car first within APPROACH_M (60 m) of the place (`SignalState.entered`) until the manoeuvre is done (its step passed, or the car within REACHED_M 6 m of the place); right at once when seen. Moving off still judges at 2 m moved, looking back 8 s. NO SIGNAL stays a minor (`state.faults`); the other side only is ADVICE (`state.advice`, sheet rows labelled ADVICE, an advisory line that is not counted in "PASSED, N MINOR FAULTS" and not in the minor count); a right signal on the way to a roundabout is never wrong, so right-only on an exit is advice too. `engine.ts brokenLaterRule`: the 5-minor fail needs minors >= 5 AND more minors than the signal faults. Orientation of the 12 SIGNAL_SPOTS checked on ?tclayout4 by `tools/scratch/_fysignal.mjs` (node only: the examiner's legs, the heading change through each manoeuvre against the side, the place's distance to the route's corner or roundabout exit, the ring road's exit): all sides match, all places within 3.6 m; HUD arrows and Q / E map left -1, right 1 (hud/layout.ts, game/controls.ts), as the spots do. `tools/scratch/_fysignaljudge.mjs`: the judge on scripted drives.
+
+THE LICENCE CARD (`?licacc`, needs `?story`, worker FL): `assets/accolades/licence-driving.png`
+(128 x 80, made by `tools/thumbart/licence.mjs`; the name box and the number place are empty, the
+helmet and visor are two marker colours). `menu/licencecard.ts` draws it at 4x with smoothing off,
+swaps the two markers for the picked colours (`CARD_COLOURS`, 8 entries of `MENU_COL`: indices are
+what the save keeps), writes the profile name and the number `RAC3R-<race number>-Y<year>S<season>D<day>`
+in R3Small. The save's optional `card` = `{ helmet, visor, day }` (day = whole game days of
+`CLOCK.globalS`), made when the driving test is passed with `?licacc` on, sanitised, kept on a restart
+and carried by the save code. The sheet after the test has COLLECT YOUR LICENCE (picker, DONE back to
+the sheet); ACCOLADES has a DRIVING LICENCE box (locked line before, card and CHANGE HELMET after).
+A licence held from before the switch gets a card dated today on first view. Off: nothing differs.

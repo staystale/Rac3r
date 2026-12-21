@@ -10,6 +10,8 @@ import { showTrackSelect } from './tracks.ts';
 import { missionById, missionsOf } from '../missions/engine.ts';
 import { missionNumber } from '../missions/testcentre.ts';
 import { missionProgress } from '../story/store.ts';
+import { fillLicencePicker } from './licencecard.ts';
+import { loadProfile } from './profile.ts';
 import { DRIVING_TEST_ID } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission, MissionSheet } from '../missions/types.ts';
@@ -63,6 +65,36 @@ function addWideNotes(panel: HTMLElement, lines: MissionSheet['lines']): void {
 }
 
 /**
+ * The licence handed over (?licacc): the card with the player's name, the helmet and visor to
+ * colour; DONE goes back to the sheet.
+ * @param menu the menu context
+ * @param sheet the sheet it came from
+ * @param act the sheet's actions
+ */
+function showLicenceIssue(menu: Menu, sheet: MissionSheet, act: MissionActions): void {
+  const isWide = innerWidth > innerHeight;
+  const panel = addPane(menu, isWide);
+  addElement(panel, 'h2', 'YOUR DRIVING LICENCE');
+  const profile = loadProfile();
+  fillLicencePicker(menu, panel, profile.name ?? '', profile.raceNum, 'DONE ▶',
+    () => showMissionSheet(menu, sheet, act));
+}
+
+/**
+ * The COLLECT YOUR LICENCE button (?licacc, on the sheet of the pass that earned it).
+ * @param menu the menu context
+ * @param parent where the button goes
+ * @param sheet the sheet
+ * @param act the sheet's actions
+ */
+function addLicenceButton(menu: Menu, parent: HTMLElement, sheet: MissionSheet,
+  act: MissionActions): void {
+  if (!FIX.licacc || !sheet.licence) return;
+  addButton(menu, parent, 'COLLECT YOUR LICENCE ▶', () => showLicenceIssue(menu, sheet, act),
+    'go');
+}
+
+/**
  * Shows the end sheet of a mission.
  * @param menu the menu context
  * @param sheet the sheet
@@ -90,6 +122,7 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const wideNotes = FIX.tcmissions2 && isWide && noteCount > MAX_GRID_NOTES;
   fillGrid(grid, sheet.lines, wideNotes);
   if (wideNotes) addWideNotes(panel, sheet.lines);
+  addLicenceButton(menu, right, sheet, act);
   addSheetButtons(menu, right, sheet, act);
 }
 

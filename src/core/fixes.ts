@@ -185,6 +185,12 @@ export const FIX = {
   // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
   // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
   storyhub: atLoad('storyhub') && atLoad('story'),
+  // ?licacc=1 (needs ?story=1; owner 12-13 / 12-21): the driving licence is kept in ACCOLADES as a
+  // pixel-art photocard with the Story name, a number from the race number and the game day it
+  // was earned, and a helmet the player colours (picked when the licence is handed over after the
+  // driving test, changed later in ACCOLADES) (menu/licencecard.ts, story/save.ts card); off, as
+  // it was
+  licacc: atLoad('licacc') && atLoad('story'),
   // ?indcancel=1 (owner 12-21: "it comes off mid-roundabout"): the indicator cancels like a real
   // stalk: only when the wheel UNWINDS after a real turn (about 30 degrees) the signalled way,
   // never while still turning that way (game/indicator.ts); off, as it was

@@ -109,5 +109,26 @@ const runBack = S.decodeSave(S.encodeSave(run));
 check('done + licence round trip', 'save' in runBack
   && JSON.stringify(runBack.save) === JSON.stringify(run));
 
+// the licence card (?licacc): made only when asked, kept, sanitised, carried by the code
+const noCard = S.newSave('game');
+S.recordMissionPass(noCard, S.DRIVING_TEST_ID);
+check('no card without ?licacc', noCard.card === undefined && !('card' in noCard));
+const carded = S.newSave('game');
+S.recordMissionPass(carded, S.DRIVING_TEST_ID, 41);
+check('card made with the day', carded.card?.day === 41 && carded.card.helmet === 0
+  && carded.card.visor === 0);
+carded.card.helmet = 5; carded.card.visor = 7;
+const cardBack = S.decodeSave(S.encodeSave(carded, { name: 'PLAYER', raceNum: 7 }));
+check('card round trip', 'save' in cardBack
+  && JSON.stringify(cardBack.save) === JSON.stringify(carded));
+const wildCard = S.decodeSave(forge({ v: 1, diff: 'game', card: { helmet: 99, visor: 1, day: 3 } }));
+check('card with a bad pick dropped', wildCard.save.card === undefined);
+const oddCard = S.decodeSave(forge({ v: 1, diff: 'game',
+  card: { helmet: 2, visor: 3, day: -4, x: 1 } }));
+check('card clamped, unknown keys dropped', JSON.stringify(oddCard.save.card)
+  === JSON.stringify({ helmet: 2, visor: 3, day: 0 }));
+check('restart keeps the card', JSON.stringify(S.restartSave(carded, 'real').card)
+  === JSON.stringify(carded.card));
+
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);
