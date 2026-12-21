@@ -213,7 +213,10 @@ function brokenRule(active: Run): MissionWhy | null {
 function brokenLaterRule(active: Run): MissionWhy | null {
   const { rules } = active.mission;
   if (rules.keepLeft && keepFailed(active.keep, rules.keepLeft)) return 'wrongside';
-  if (rules.minors !== undefined && minorTexts(active).length >= rules.minors) return 'minors';
+  // (signal faults never fail a test alone, ?tcexaminer: one minor of another kind is needed)
+  const minors = minorTexts(active).length;
+  if (rules.minors !== undefined && minors >= rules.minors
+    && minors > active.signals.faults.length) return 'minors';
   return overran(active) ? 'overrun' : null;
 }
 
@@ -547,6 +550,9 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
     value: minorTexts(active).length + ' (FAIL AT ' + rules.minors + ')' });
   if (why === 'done' || rules.minors !== undefined) out.push(...advisoriesOf(active));
+  // (gentle advice on signalling: shown, never counted)
+  out.push(...active.signals.advice.map((text) => ({ label: 'ADVICE', value: text, ok: true,
+    advisory: true })));
   return out;
 }
 
@@ -560,7 +566,7 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
 function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionSheet {
   const mission = active.mission, lines = linesOf(active, why);
   if (isLicence) lines.unshift({ label: 'DRIVING LICENCE', value: 'EARNED', ok: true });
-  const advice = lines.filter((line) => line.advisory).length;
+  const advice = lines.filter((line) => line.advisory && line.label !== 'ADVICE').length;
   const [one, many] = mission.rules.minors !== undefined
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
   const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)
