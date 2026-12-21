@@ -570,6 +570,12 @@ export const CAR_TRIM: Record<string, number> = {
   'folks-idr': 3.6,
   'honder-s800': 0.69,
   'renolt-twingo': 0.25,
+  'focust-rs': -3.65,
+  'citrone-see4': 0.03,
+  'hiyundai-i20c': 0.61,
+  'yawris-gr': -0.84,
+  'lanced-evo9': -1.24,
+  'flabia-vrs': 1.12,
 };
 export const CAR_IDLE_TRIM: Record<string, number> = {
   'hatch-fwd': 0.09,
@@ -783,4 +789,10 @@ export const CAR_IDLE_TRIM: Record<string, number> = {
   'folks-idr': 4.67,
   'honder-s800': 0.6,
   'renolt-twingo': 0.17,
+  'focust-rs': -1.13,
+  'citrone-see4': 0.11,
+  'hiyundai-i20c': -0.16,
+  'yawris-gr': -0.16,
+  'lanced-evo9': 0.73,
+  'flabia-vrs': -0.28,
 };
