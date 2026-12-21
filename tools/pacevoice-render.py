@@ -96,7 +96,8 @@ def db(value):
     return 20 * np.log10(max(value, 1e-9))
 
 
-CLIP_RATE = 11025              # the game's clips: the intercom band needs no more (half the size)
+CLIP_RATE = 16000             # the game's clips: 16 kHz is a standard mp3 rate (MPEG-2) every browser decodes
+CLIP_KBPS = 24                # mp3 bit rate: ~1.9 KB per second of speech (a WAV is 22 KB/s at 11 kHz)
 CLIP_RMS_DB = -17.0           # every clip's speech level
 CLIP_PEAK_DB = -3.0
 
@@ -107,8 +108,43 @@ def trim(sig, rate):
     return sig[max(0, live[0] - int(0.03 * rate)):live[-1] + int(0.06 * rate)]
 
 
+def render_all(base, texts, speaker, work):
+    """Every text through ONE Piper process (the model loads once), same voice settings as render():
+    a float array and the rate per text. Piper names each file after its text."""
+    work.mkdir(parents=True, exist_ok=True)
+    cmd = [str(PIPER), "-m", f"{base}.onnx", "-d", str(work), "--output-dir-naming", "text",
+           "--length-scale", str(LENGTH_SCALE), "--sentence-silence", "0.08", "-s", str(speaker)]
+    subprocess.run(cmd, input="\n".join(texts).encode(), check=True, capture_output=True)
+    found = {}
+    for text in texts:
+        path = work / f"{text.rstrip('.')}.wav"   # Piper leaves the final full stop off the name
+        with wave.open(str(path), "rb") as wav:
+            rate = wav.getframerate()
+            data = np.frombuffer(wav.readframes(wav.getnframes()), dtype=np.int16).astype(np.float64)
+        path.unlink()
+        found[text] = (data / 32768.0, rate)
+    return found
+
+
+def encode_mp3(pcm):
+    """16-bit mono samples at CLIP_RATE as mp3 bytes."""
+    import av, io
+    buf = io.BytesIO()
+    with av.open(buf, "w", format="mp3") as container:
+        stream = container.add_stream("mp3", rate=CLIP_RATE)
+        stream.layout = "mono"
+        stream.bit_rate = CLIP_KBPS * 1000
+        frame = av.AudioFrame.from_ndarray(pcm.reshape(1, -1), format="s16", layout="mono")
+        frame.sample_rate = CLIP_RATE
+        for packet in stream.encode(frame):
+            container.mux(packet)
+        for packet in stream.encode(None):
+            container.mux(packet)
+    return buf.getvalue()
+
+
 def clips(base, speaker, level_id, out_dir):
-    """One WAV per call of a stage's pace-note list, plus notes.json (where each call starts and how
+    """One mp3 per call of a stage's pace-note list, plus notes.json (where each call starts and how
     long it runs) - what the game's co-driver plays (src/game/codriver.ts)."""
     import json
     from scipy.signal import resample_poly
@@ -116,9 +152,14 @@ def clips(base, speaker, level_id, out_dir):
     rows = [(int(row[:4]), row[8:].strip()) for row in source.read_text().splitlines()
             if re.match(r"\d{4} m", row)]
     out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("n*.*"):
+        old.unlink()
+    spoken_rows = [spoken(call) for _, call in rows]
+    made = render_all(base, sorted(set(spoken_rows)), speaker, out_dir / "_piper")
+    (out_dir / "_piper").rmdir()
     notes, total = [], 0
-    for index, (dist, call) in enumerate(rows):
-        sig, rate = render(base, spoken(call), speaker)
+    for index, ((dist, call), text) in enumerate(zip(rows, spoken_rows)):
+        sig, rate = made[text]
         sig = trim(intercom(sig, rate), rate)
         voiced = sig[np.abs(sig) > 0.01]
         sig *= 10 ** (CLIP_RMS_DB / 20) / np.sqrt(np.mean(voiced ** 2))
@@ -126,15 +167,13 @@ def clips(base, speaker, level_id, out_dir):
         sig = resample_poly(sig, CLIP_RATE, rate)
         name = f"n{index:02d}"
         pcm = np.round(np.clip(sig, -1, 1) * 32767).astype(np.int16)
-        with wave.open(str(out_dir / f"{name}.wav"), "wb") as wav:
-            wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(CLIP_RATE)
-            wav.writeframes(pcm.tobytes())
+        data = encode_mp3(pcm)
+        (out_dir / f"{name}.mp3").write_bytes(data)
         notes.append({"s": dist, "clip": name, "durS": round(len(pcm) / CLIP_RATE, 2), "text": call})
-        total += (out_dir / f"{name}.wav").stat().st_size
-        print(f"  {name} {dist:4d} m {len(pcm) / CLIP_RATE:.2f} s  {call}")
+        total += len(data)
     (out_dir / "notes.json").write_text(json.dumps({"level": level_id, "voice": Path(base).name,
-        "notes": notes}, indent=1) + "\n")
-    print(f"{len(notes)} clips, {total / 1024:.0f} KB")
+        "notes": notes}, indent=1) + "\n", newline="\n")
+    print(f"{level_id}: {len(notes)} clips, {total / 1024:.0f} KB")
 
 
 def main():

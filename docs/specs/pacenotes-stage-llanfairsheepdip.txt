@@ -1,0 +1,25 @@
+# PACE NOTES - Llanfairsheepdip (stage-llanfairsheepdip), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 19 calls, 28 corners, 7 point notes over 2018 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":1,"2":2,"3":3,"4":6,"5":1,"square":12,"hairpin":3}; apex-speed bands 1:8 2:9 3:4 4:6 5:1 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0024 m  SQUARE LEFT KEEP IN INTO SQUARE RIGHT DON'T CUT AND JUMP
+0150 m  LEFT 3 DON'T CUT INTO SQUARE LEFT DON'T CUT
+0244 m  SQUARE RIGHT CAUTION WATER INTO SQUARE RIGHT KEEP IN
+0330 m  HAIRPIN LEFT 40
+0416 m  SQUARE RIGHT AND SQUARE RIGHT
+0500 m  HAIRPIN LEFT DON'T CUT AND SQUARE RIGHT
+0606 m  SQUARE LEFT KEEP IN AND HAIRPIN RIGHT 70
+0746 m  SQUARE RIGHT OVER CREST 50
+0828 m  RIGHT 3 KEEP IN 200
+1048 m  JUMP 80
+1128 m  SQUARE RIGHT KEEP IN 60
+1210 m  LEFT 2 INTO RIGHT 3 KEEP IN
+1294 m  LEFT 4 INTO SQUARE LEFT 60
+1436 m  LEFT 2 INTO RIGHT 5
+1524 m  LEFT 4 70
+1622 m  LEFT 4 LONG OPENS DON'T CUT JUMP 60
+1768 m  RIGHT 4 50
+1850 m  RIGHT 1 KEEP IN AND RIGHT 4
+1948 m  RIGHT 4 DON'T CUT CAUTION CHICANE TO FINISH

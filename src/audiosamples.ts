@@ -170,7 +170,8 @@ function parsedOf(url: string, priority: number, ahead = false): Promise<ParsedS
 export const prefetchedByteCount = (): number => prefetchedBytes;
 
 /**
- * Fetches and decodes one baked sound file.
+ * Fetches and decodes one baked sound file (a .mp3 by the browser's own decoder: the co-driver's
+ * short speech clips, a fraction of a WAV's size; every other sound is a WAV).
  * @param ctx the context
  * @param base where assets/sound/ is (a url prefix)
  * @param rel the file under base
@@ -179,6 +180,11 @@ export const prefetchedByteCount = (): number => prefetchedBytes;
  */
 export async function grabSound(ctx: BaseAudioContext, base: string, rel: string,
   priority: number = DECODE_PRIORITY.rest): Promise<AudioBuffer> {
+  if (rel.endsWith('.mp3')) {
+    const bytes = await fetchBytes(base + rel);
+    BYTES.delete(base + rel);
+    return ctx.decodeAudioData(bytes);
+  }
   return bufferOfParsed(ctx, await parsedOf(base + rel, priority));
 }
 

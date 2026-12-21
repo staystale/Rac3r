@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import * as L from '../src/lab.ts';
 import { racingLine, profileOf } from '../src/ai/line.ts';
 import { makeCar } from '../src/vehicle.ts';
+import { addStageLevels } from '../src/stagegen.ts';
 import { courseEndOf, roadHeights, severeSpots, SIGN_SPEED_MPS } from '../src/world/crestsigns.ts';
 
 const args = process.argv.slice(2);
@@ -61,10 +62,16 @@ const KEEP_IN_M = 1;
 const CAUTION_DROP = 0.4, CAUTION_M = 60;
 // a crest that keeps the car up this long (s at the boards' speed) is a JUMP, shorter an OVER CREST
 const JUMP_AIR_S = 0.4;
+// a surface sector starting this near the start line is the stage's own surface, not a change; a
+// generated stage's tyre walls across the road at its start, run-up and finish are not a chicane
+const SURFACE_MIN_M = 10;
+// the FINISH is called this far (m) before the line
+const FINISH_M = 20;
 // the road sampled this often (m); a point item lying this far inside a corner is part of it
 const STEP = 2;
 
 // ---------------------------------------------------------------- read the level
+addStageLevels();   // the set stages and the generator's stage are built on first use
 L.setLevel(levelId);
 const lv = L.LEVEL, sub = lv.subtrack;
 if (!sub || lv._hw) throw new Error(`${levelId}: no authored road to read`);
@@ -241,19 +248,21 @@ for (const spot of severeSpots(heights, SIGN_SPEED_MPS, false)) {
     if (last && s - last.s1 < 40) last.s1 = s; else points.push({ kind: 'point', s0: s - 4, s1: s + 4, text: 'CAUTION WATER', why: 'water cover on the road' });
   }
   // tyre stacks on the road
-  const stacks = (lv.cones || []).filter((cone) => cone.kind === 'tyrestack').map((cone) => locate(cone.x, cone.y)).filter((o) => Math.abs(o.lat) < o.hw).sort((a, b) => a.s - b.s);
+  const stacks = (lv.cones || []).filter((cone) => cone.kind === 'tyrestack').map((cone) => locate(cone.x, cone.y)).filter((o) => Math.abs(o.lat) < o.hw && o.s >= SURFACE_MIN_M && o.s <= end - FINISH_M).sort((a, b) => a.s - b.s);
   if (stacks.length) points.push({ kind: 'point', s0: stacks[0].s, s1: stacks[stacks.length - 1].s, text: 'CAUTION CHICANE', why: `${stacks.length} tyre stacks on the road` });
   // a change of surface inside the stage
   const secs = sub.sectors;
   for (let k = 1; k < secs.length; k++) {
-    if (secs[k].startDist >= end || secs[k].surface.id === secs[k - 1].surface.id) continue;
+    if (secs[k].startDist < SURFACE_MIN_M || secs[k].startDist >= end || secs[k].surface.id === secs[k - 1].surface.id) continue;
     points.push({ kind: 'point', s0: secs[k].startDist, s1: secs[k].startDist, text: `CAUTION ${secs[k].surface.hard ? 'TARMAC' : secs[k].surface.id.toUpperCase()}`, why: 'surface sector change' });
   }
 }
-// the FINISH: said at the end of the last stretch; FLAT when the plan is fast through it
+// the FINISH: said at the end of the last stretch; FLAT when the plan is fast through it; a point
+// item that starts inside that last stretch (tyre stacks at the line) is not called after it
 {
+  for (let k = points.length - 1; k >= 0; k--) if (points[k].s0 > end - FINISH_M) points.splice(k, 1);
   const fast = planMin(end - 25, end) >= GRADE_BANDS.find(([, g]) => g === 5)[0];
-  points.push({ kind: 'point', s0: end - 20, s1: end - 20, text: fast ? 'FLAT OVER FINISH' : 'TO FINISH', why: `plan ${planMin(end - 25, end).toFixed(0)} km/h to the line` });
+  points.push({ kind: 'point', s0: end - FINISH_M, s1: end - FINISH_M, text: fast ? 'FLAT OVER FINISH' : 'TO FINISH', why: `plan ${planMin(end - 25, end).toFixed(0)} km/h to the line` });
 }
 // where a point item lies INSIDE a corner it is that corner's modifier
 const items = [];
@@ -286,7 +295,10 @@ function oneCaution(lists) {
   for (const list of lists) {
     for (let k = 0; k < list.length; k++) {
       if (!list[k].startsWith('CAUTION')) continue;
-      if (said) list[k] = list[k].replace(/^CAUTION ?/, '') || list.splice(k--, 1);
+      if (said) {
+        const rest = list[k].replace(/^CAUTION ?/, '');
+        if (rest) list[k] = rest; else list.splice(k--, 1);
+      }
       said = true;
     }
   }
@@ -310,7 +322,7 @@ for (const call of calls) {
   const lists = call.parts.map((p) => wordsOf(p.it).slice());
   oneCaution(lists);
   const last = call.parts.length - 1;
-  call.partTexts = call.parts.map((p, k) => (p.link ? p.link + ' ' : '') + lists[k].join(' ')
+  call.partTexts = call.parts.map((p, k) => (p.link && !/FINISH$/.test(p.it.text ?? '') ? p.link + ' ' : '') + lists[k].join(' ')
     + (k === last && call.next != null && call.next >= 30 ? ' ' + callOf(call.next) : ''));
   call.text = call.partTexts.join(' ');
   const first = call.parts[0].it, c = centre(first.kind === 'corner' ? first.sApex : first.s0);

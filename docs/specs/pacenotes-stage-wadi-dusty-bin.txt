@@ -1,0 +1,20 @@
+# PACE NOTES - Wadi Dusty Bin (stage-wadi-dusty-bin), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 14 calls, 20 corners, 5 point notes over 1957 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":1,"2":5,"3":3,"4":2,"5":1,"square":5,"hairpin":3}; apex-speed bands 1:5 2:9 3:3 4:2 5:1 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0024 m  SQUARE RIGHT AND SQUARE RIGHT DON'T CUT
+0134 m  HAIRPIN LEFT KEEP IN AND RIGHT 3
+0236 m  LEFT 3 LONG KEEP IN 200
+0498 m  LEFT 4 AND RIGHT 1 DON'T CUT
+0600 m  HAIRPIN LEFT KEEP IN 100
+0764 m  RIGHT 3 VERY LONG DON'T CUT CAUTION JUMP INTO LEFT 2 VERY LONG OPENS DON'T CUT 80
+1101 m  JUMP 50
+1152 m  LEFT 2 AND SQUARE LEFT 50
+1276 m  JUMP 70
+1350 m  LEFT 4 KEEP IN 120
+1516 m  RIGHT 2 KEEP IN AND HAIRPIN RIGHT KEEP IN
+1614 m  LEFT 5 DON'T CUT INTO RIGHT 2 LONG DON'T CUT
+1734 m  SQUARE RIGHT 80
+1844 m  OVER CREST AND LEFT 2 AND SQUARE RIGHT TO FINISH

@@ -1,0 +1,28 @@
+# PACE NOTES - Cedar Sayonara (japan), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 22 calls, 33 corners, 1 point notes over 2501 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":3,"2":4,"3":5,"4":7,"5":6,"6":8}; apex-speed bands 1:3 2:4 3:5 4:8 5:6 6:7
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0084 m  LEFT 4 DON'T CUT CAUTION AND RIGHT 3 30
+0214 m  RIGHT 5 60
+0292 m  FLAT LEFT AND RIGHT 5
+0380 m  LEFT 4 AND LEFT 4
+0458 m  RIGHT 3 DON'T CUT INTO RIGHT 3
+0518 m  LEFT 2 60
+0600 m  LEFT 2 60
+0680 m  FLAT RIGHT AND LEFT 4 CAUTION 200
+0966 m  FLAT RIGHT DON'T CUT INTO FLAT LEFT 40
+1056 m  LEFT 4 INTO RIGHT 3 CAUTION 80
+1228 m  LEFT 1 KEEP IN 40
+1280 m  LEFT 1 INTO RIGHT 2
+1356 m  FLAT LEFT 50
+1440 m  LEFT 5 50
+1510 m  RIGHT 4 AND LEFT 2 50
+1628 m  LEFT 4 KEEP IN 120
+1776 m  RIGHT 3 50
+1838 m  RIGHT 1 AND LEFT 5 DON'T CUT 50
+1958 m  FLAT RIGHT AND RIGHT 5 60
+2080 m  RIGHT 5 50
+2152 m  FLAT LEFT AND FLAT RIGHT TIGHTENS TO 4 250
+2481 m  TO FINISH

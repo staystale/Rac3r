@@ -1,0 +1,24 @@
+# PACE NOTES - Pen-y-cowpatt (stage-pen-y-cowpatt), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 18 calls, 26 corners, 8 point notes over 1947 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":3,"3":5,"4":7,"5":1,"square":6,"hairpin":2}; apex-speed bands 1:6 2:6 3:6 4:7 5:1 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0012 m  SQUARE LEFT JUMP INTO CAUTION WATER
+0058 m  SQUARE RIGHT DON'T CUT AND RIGHT 3 VERY LONG KEEP IN JUMP
+0258 m  SQUARE RIGHT INTO LEFT 2 LONG
+0366 m  LEFT 1 LONG OPENS KEEP IN 40
+0469 m  JUMP AND RIGHT 3 DON'T CUT INTO HAIRPIN RIGHT KEEP IN 50
+0658 m  LEFT 4 INTO RIGHT 3 KEEP IN
+0738 m  RIGHT 3 KEEP IN AND LEFT 4
+0824 m  RIGHT 4 KEEP IN INTO LEFT 4
+0916 m  RIGHT 3 DON'T CUT AND RIGHT 2
+1028 m  LEFT 1 KEEP IN AND SQUARE RIGHT KEEP IN
+1126 m  SQUARE LEFT 100
+1264 m  LEFT 2 LONG OPENS JUMP 80
+1410 m  RIGHT 4 KEEP IN JUMP AND SQUARE LEFT KEEP IN
+1502 m  HAIRPIN RIGHT KEEP IN 100
+1644 m  RIGHT 5 LONG KEEP IN 80
+1784 m  LEFT 4 AND RIGHT 4
+1872 m  CAUTION CHICANE 40
+1927 m  TO FINISH

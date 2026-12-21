@@ -1,0 +1,15 @@
+# PACE NOTES - Panzer Pancake (panzer), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 9 calls, 11 corners, 2 point notes over 2570 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"4":5,"5":2,"6":4}; apex-speed bands 1:0 2:0 3:0 4:5 5:2 6:4
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0098 m  RIGHT 5 DON'T CUT INTO RIGHT 4 KEEP IN 100
+0252 m  RIGHT 4 KEEP IN CAUTION 150
+0460 m  FLAT RIGHT 70
+0546 m  FLAT LEFT DON'T CUT AND RIGHT 5 KEEP IN
+0646 m  LEFT 4 KEEP IN INTO RIGHT 4 KEEP IN
+0768 m  LEFT 4 LONG DON'T CUT 400
+1258 m  FLAT LEFT LONG KEEP IN AND FLAT RIGHT KEEP IN 1000
+2292 m  CAUTION CHICANE 250
+2550 m  FLAT OVER FINISH

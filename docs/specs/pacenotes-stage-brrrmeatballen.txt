@@ -1,0 +1,21 @@
+# PACE NOTES - Brrrmeatballen (stage-brrrmeatballen), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 15 calls, 27 corners, 4 point notes over 2016 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":1,"2":4,"3":6,"4":2,"5":1,"square":10,"hairpin":3}; apex-speed bands 1:7 2:11 3:6 4:2 5:1 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0004 m  LEFT 2 INTO SQUARE LEFT
+0124 m  RIGHT 3 DON'T CUT AND SQUARE RIGHT 150
+0346 m  RIGHT 3 DON'T CUT CAUTION INTO LEFT 3 DON'T CUT 50
+0494 m  JUMP AND SQUARE RIGHT 50
+0603 m  JUMP AND RIGHT 3 CAUTION AND SQUARE RIGHT
+0758 m  SQUARE LEFT AND SQUARE LEFT
+0854 m  HAIRPIN RIGHT KEEP IN 100
+0988 m  LEFT 1 OPENS DON'T CUT AND RIGHT 3 KEEP IN
+1114 m  SQUARE LEFT INTO RIGHT 2 LONG DON'T CUT
+1230 m  HAIRPIN LEFT KEEP IN AND SQUARE RIGHT KEEP IN
+1346 m  SQUARE LEFT DON'T CUT INTO SQUARE LEFT 60
+1466 m  HAIRPIN RIGHT AND RIGHT 4 LONG DON'T CUT JUMP
+1614 m  LEFT 2 LONG OPENS DON'T CUT AND RIGHT 2 LONG KEEP IN 50
+1868 m  RIGHT 5 INTO LEFT 4 KEEP IN
+1948 m  RIGHT 3 LONG CAUTION TO FINISH

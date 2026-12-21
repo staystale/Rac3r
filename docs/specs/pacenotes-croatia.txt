@@ -1,0 +1,30 @@
+# PACE NOTES - Croatian Crumble (croatia), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 24 calls, 26 corners, 12 point notes over 2499 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"3":2,"4":5,"5":5,"6":14}; apex-speed bands 1:0 2:0 3:2 4:5 5:5 6:14
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0000 m  LEFT 4 INTO RIGHT 4
+0062 m  FLAT LEFT KEEP IN 120
+0230 m  CAUTION TARMAC INTO TARMAC 80
+0330 m  CAUTION TARMAC INTO TARMAC 70
+0406 m  FLAT RIGHT KEEP IN AND FLAT LEFT 150
+0606 m  FLAT RIGHT AND CAUTION TARMAC
+0650 m  FLAT LEFT KEEP IN CAUTION TARMAC AND RIGHT 5 KEEP IN
+0766 m  RIGHT 4 40
+0826 m  LEFT 3 200
+1034 m  FLAT RIGHT 40
+1090 m  CAUTION TARMAC INTO TARMAC 40
+1142 m  FLAT RIGHT AND CAUTION TARMAC
+1190 m  CAUTION TARMAC AND FLAT LEFT
+1284 m  FLAT RIGHT 100
+1414 m  LEFT 4 40
+1474 m  FLAT RIGHT 150
+1648 m  FLAT RIGHT DON'T CUT AND FLAT LEFT DON'T CUT
+1734 m  FLAT RIGHT AND FLAT RIGHT
+1834 m  LEFT 5 DON'T CUT 40
+1890 m  RIGHT 4 KEEP IN AND LEFT 3
+1974 m  LEFT 5 50
+2038 m  RIGHT 5 200
+2232 m  LEFT 5 DON'T CUT CAUTION CHICANE 250
+2479 m  FLAT OVER FINISH

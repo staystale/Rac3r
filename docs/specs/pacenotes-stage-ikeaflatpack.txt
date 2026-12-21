@@ -1,0 +1,23 @@
+# PACE NOTES - Ikeaflatpack (stage-ikeaflatpack), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 17 calls, 27 corners, 7 point notes over 2030 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":5,"3":1,"4":1,"hairpin":7,"square":11}; apex-speed bands 1:15 2:10 3:1 4:1 5:0 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0034 m  JUMP AND RIGHT 2 KEEP IN AND HAIRPIN LEFT 40
+0172 m  HAIRPIN RIGHT 60
+0269 m  JUMP 50
+0320 m  SQUARE RIGHT DON'T CUT AND SQUARE LEFT 50
+0442 m  LEFT 4 DON'T CUT AND RIGHT 2
+0530 m  HAIRPIN LEFT KEEP IN AND SQUARE RIGHT DON'T CUT
+0646 m  SQUARE LEFT KEEP IN AND SQUARE LEFT
+0750 m  SQUARE RIGHT DON'T CUT AND SQUARE RIGHT 80
+0918 m  RIGHT 3 AND HAIRPIN RIGHT
+1060 m  HAIRPIN LEFT 80
+1170 m  SQUARE LEFT AND LEFT 2 LONG
+1298 m  SQUARE RIGHT AND HAIRPIN LEFT KEEP IN
+1416 m  RIGHT 2 LONG DON'T CUT JUMP AND RIGHT 1 KEEP IN 50
+1592 m  OVER CREST 70
+1658 m  SQUARE RIGHT AND JUMP AND HAIRPIN LEFT AND OVER CREST 30
+1844 m  LEFT 2 LONG KEEP IN AND SQUARE RIGHT
+2006 m  LEFT 1 DON'T CUT TO FINISH

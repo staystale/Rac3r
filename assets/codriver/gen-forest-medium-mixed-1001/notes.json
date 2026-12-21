@@ -1,0 +1,102 @@
+{
+ "level": "gen-forest-medium-mixed-1001",
+ "voice": "en_GB-vctk-medium",
+ "notes": [
+  {
+   "s": 40,
+   "clip": "n00",
+   "durS": 1.42,
+   "text": "RIGHT 3 KEEP IN 80"
+  },
+  {
+   "s": 166,
+   "clip": "n01",
+   "durS": 2.33,
+   "text": "OVER CREST AND CAUTION WATER 60"
+  },
+  {
+   "s": 252,
+   "clip": "n02",
+   "durS": 3.1,
+   "text": "LEFT 4 LONG DON'T CUT INTO RIGHT 2 LONG JUMP"
+  },
+  {
+   "s": 398,
+   "clip": "n03",
+   "durS": 1.26,
+   "text": "SQUARE LEFT 70"
+  },
+  {
+   "s": 487,
+   "clip": "n04",
+   "durS": 1.01,
+   "text": "JUMP 80"
+  },
+  {
+   "s": 576,
+   "clip": "n05",
+   "durS": 1.54,
+   "text": "SQUARE LEFT KEEP IN 80"
+  },
+  {
+   "s": 679,
+   "clip": "n06",
+   "durS": 1.01,
+   "text": "JUMP 120"
+  },
+  {
+   "s": 796,
+   "clip": "n07",
+   "durS": 2.59,
+   "text": "HAIRPIN LEFT AND HAIRPIN RIGHT KEEP IN 50"
+  },
+  {
+   "s": 948,
+   "clip": "n08",
+   "durS": 2.28,
+   "text": "SQUARE LEFT DON'T CUT AND HAIRPIN RIGHT DON'T CUT"
+  },
+  {
+   "s": 1070,
+   "clip": "n09",
+   "durS": 1.6,
+   "text": "FLAT RIGHT DON'T CUT 120"
+  },
+  {
+   "s": 1240,
+   "clip": "n10",
+   "durS": 1.48,
+   "text": "RIGHT 4 KEEP IN 80"
+  },
+  {
+   "s": 1353,
+   "clip": "n11",
+   "durS": 1.21,
+   "text": "JUMP 150"
+  },
+  {
+   "s": 1496,
+   "clip": "n12",
+   "durS": 2.88,
+   "text": "LEFT 5 DON'T CUT INTO RIGHT 5 DON'T CUT 80"
+  },
+  {
+   "s": 1648,
+   "clip": "n13",
+   "durS": 1.95,
+   "text": "RIGHT 3 KEEP IN AND RIGHT 2"
+  },
+  {
+   "s": 1784,
+   "clip": "n14",
+   "durS": 2.66,
+   "text": "SQUARE LEFT AND FLAT RIGHT DON'T CUT 150"
+  },
+  {
+   "s": 1998,
+   "clip": "n15",
+   "durS": 0.78,
+   "text": "TO FINISH"
+  }
+ ]
+}

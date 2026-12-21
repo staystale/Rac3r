@@ -7,9 +7,16 @@
 import fs from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { openPage, installDriver } from './lib/determinism.mjs';
+import { CODRIVER_STAGES } from '../src/core/codriver.ts';
 
 const STAGE = process.env.STAGE || 'sweaty-lamb', TIMING = process.env.TIMING || 'NORMAL';
 const FRAMES = Number(process.env.FRAMES || 9000), CHUNK = 30;
+// one list: the stages the game gives a co-driver are the stages that have notes
+const onDisk = fs.readdirSync('assets/codriver').filter((dir) => fs.existsSync(`assets/codriver/${dir}/notes.json`)).sort();
+if (onDisk.join() !== [...CODRIVER_STAGES].sort().join()) {
+  console.log(`CODRIVER_STAGES and assets/codriver differ: ${onDisk.filter((id) => !CODRIVER_STAGES.has(id))} / ${[...CODRIVER_STAGES].filter((id) => !onDisk.includes(id))}`);
+  process.exit(1);
+}
 const notes = JSON.parse(fs.readFileSync(`assets/codriver/${STAGE}/notes.json`, 'utf8')).notes;
 const srv = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });

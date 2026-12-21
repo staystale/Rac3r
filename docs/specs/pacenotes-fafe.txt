@@ -1,0 +1,27 @@
+# PACE NOTES - Fafe Flyover (fafe), made by tools/pacenotes.mjs, one rule for every stage.
+# Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
+# A number at the end of a call is the distance to the next call. 21 calls, 36 corners, 2 point notes over 2197 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":6,"2":7,"3":8,"4":12,"square":3}; apex-speed bands 1:9 2:7 3:9 4:11 5:0 6:0
+# Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
+
+0022 m  LEFT 2 AND LEFT 1 100
+0174 m  LEFT 4 AND RIGHT 2
+0238 m  LEFT 1 120
+0370 m  JUMP AND LEFT 4 50
+0452 m  SQUARE RIGHT KEEP IN 60
+0536 m  LEFT 2 TIGHTENS AND LEFT 3
+0602 m  RIGHT 2 AND LEFT 4 30
+0712 m  LEFT 4 AND LEFT 1
+0788 m  LEFT 4 AND LEFT 4 80
+0914 m  LEFT 3 KEEP IN 80
+1006 m  LEFT 4 AND RIGHT 3 OPENS
+1108 m  LEFT 3 AND SQUARE LEFT
+1180 m  RIGHT 2 AND LEFT 1 40
+1300 m  LEFT 1 OPENS DON'T CUT AND RIGHT 2
+1406 m  RIGHT 3 AND SQUARE LEFT 40
+1508 m  RIGHT 4 AND RIGHT 4 50
+1624 m  LEFT 1 INTO RIGHT 2 TIGHTENS
+1724 m  RIGHT 3 INTO RIGHT 4 TIGHTENS TO 2 DON'T CUT 50
+1838 m  LEFT 3 INTO RIGHT 3
+1918 m  LEFT 4 AND RIGHT 4 200
+2177 m  TO FINISH

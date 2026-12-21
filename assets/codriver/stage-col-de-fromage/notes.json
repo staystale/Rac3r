@@ -1,0 +1,96 @@
+{
+ "level": "stage-col-de-fromage",
+ "voice": "en_GB-vctk-medium",
+ "notes": [
+  {
+   "s": 14,
+   "clip": "n00",
+   "durS": 1.22,
+   "text": "SQUARE RIGHT 200"
+  },
+  {
+   "s": 220,
+   "clip": "n01",
+   "durS": 2.08,
+   "text": "SQUARE RIGHT AND HAIRPIN LEFT DON'T CUT"
+  },
+  {
+   "s": 316,
+   "clip": "n02",
+   "durS": 1.59,
+   "text": "RIGHT 3 DON'T CUT AND SQUARE RIGHT"
+  },
+  {
+   "s": 400,
+   "clip": "n03",
+   "durS": 1.8,
+   "text": "HAIRPIN LEFT AND LEFT 4 LONG"
+  },
+  {
+   "s": 528,
+   "clip": "n04",
+   "durS": 1.84,
+   "text": "RIGHT 4 DON'T CUT 150"
+  },
+  {
+   "s": 696,
+   "clip": "n05",
+   "durS": 2.76,
+   "text": "SQUARE LEFT INTO RIGHT 3 LONG DON'T CUT 80"
+  },
+  {
+   "s": 878,
+   "clip": "n06",
+   "durS": 2.49,
+   "text": "SQUARE LEFT KEEP IN OVER CREST 40"
+  },
+  {
+   "s": 948,
+   "clip": "n07",
+   "durS": 1.86,
+   "text": "HAIRPIN RIGHT DON'T CUT 100"
+  },
+  {
+   "s": 1086,
+   "clip": "n08",
+   "durS": 1.85,
+   "text": "SQUARE RIGHT INTO SQUARE LEFT"
+  },
+  {
+   "s": 1178,
+   "clip": "n09",
+   "durS": 2.18,
+   "text": "HAIRPIN RIGHT DON'T CUT INTO LEFT 2 LONG"
+  },
+  {
+   "s": 1318,
+   "clip": "n10",
+   "durS": 3.03,
+   "text": "HAIRPIN RIGHT KEEP IN AND HAIRPIN LEFT 120"
+  },
+  {
+   "s": 1550,
+   "clip": "n11",
+   "durS": 2.47,
+   "text": "SQUARE RIGHT DON'T CUT AND LEFT 2 KEEP IN 30"
+  },
+  {
+   "s": 1666,
+   "clip": "n12",
+   "durS": 1.38,
+   "text": "LEFT 5 LONG 60"
+  },
+  {
+   "s": 1792,
+   "clip": "n13",
+   "durS": 2.0,
+   "text": "LEFT 1 AND RIGHT 2 DON'T CUT 70"
+  },
+  {
+   "s": 1954,
+   "clip": "n14",
+   "durS": 2.11,
+   "text": "RIGHT 3 LONG KEEP IN TO FINISH"
+  }
+ ]
+}

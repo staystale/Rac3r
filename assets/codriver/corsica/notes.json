@@ -1,0 +1,156 @@
+{
+ "level": "corsica",
+ "voice": "en_GB-vctk-medium",
+ "notes": [
+  {
+   "s": 30,
+   "clip": "n00",
+   "durS": 1.49,
+   "text": "RIGHT 3 INTO RIGHT 2 30"
+  },
+  {
+   "s": 106,
+   "clip": "n01",
+   "durS": 1.86,
+   "text": "RIGHT 3 INTO RIGHT 4 70"
+  },
+  {
+   "s": 228,
+   "clip": "n02",
+   "durS": 2.26,
+   "text": "FLAT RIGHT AND RIGHT 4 KEEP IN 50"
+  },
+  {
+   "s": 330,
+   "clip": "n03",
+   "durS": 1.31,
+   "text": "LEFT 4 50"
+  },
+  {
+   "s": 404,
+   "clip": "n04",
+   "durS": 1.75,
+   "text": "RIGHT 4 AND LEFT 3 CAUTION"
+  },
+  {
+   "s": 526,
+   "clip": "n05",
+   "durS": 2.34,
+   "text": "LEFT 3 DON'T CUT AND SQUARE LEFT 60"
+  },
+  {
+   "s": 662,
+   "clip": "n06",
+   "durS": 1.85,
+   "text": "SQUARE RIGHT INTO SQUARE LEFT KEEP IN"
+  },
+  {
+   "s": 724,
+   "clip": "n07",
+   "durS": 1.62,
+   "text": "LEFT 3 DON'T CUT 70"
+  },
+  {
+   "s": 808,
+   "clip": "n08",
+   "durS": 1.68,
+   "text": "RIGHT 2 AND FLAT LEFT 40"
+  },
+  {
+   "s": 926,
+   "clip": "n09",
+   "durS": 1.74,
+   "text": "LEFT 4 CAUTION AND RIGHT 3"
+  },
+  {
+   "s": 994,
+   "clip": "n10",
+   "durS": 1.66,
+   "text": "SQUARE RIGHT AND LEFT 2 60"
+  },
+  {
+   "s": 1134,
+   "clip": "n11",
+   "durS": 1.26,
+   "text": "LEFT 1 50"
+  },
+  {
+   "s": 1198,
+   "clip": "n12",
+   "durS": 1.64,
+   "text": "FLAT RIGHT INTO FLAT LEFT"
+  },
+  {
+   "s": 1260,
+   "clip": "n13",
+   "durS": 1.75,
+   "text": "RIGHT 4 AND RIGHT 4 CAUTION"
+  },
+  {
+   "s": 1330,
+   "clip": "n14",
+   "durS": 3.05,
+   "text": "LEFT 4 DON'T CUT AND RIGHT 5 TIGHTENS TO 3 DON'T CUT"
+  },
+  {
+   "s": 1424,
+   "clip": "n15",
+   "durS": 1.29,
+   "text": "LEFT 4 60"
+  },
+  {
+   "s": 1500,
+   "clip": "n16",
+   "durS": 2.2,
+   "text": "RIGHT 2 OPENS INTO SQUARE LEFT 30"
+  },
+  {
+   "s": 1580,
+   "clip": "n17",
+   "durS": 2.22,
+   "text": "RIGHT 2 KEEP IN AND SQUARE LEFT 40"
+  },
+  {
+   "s": 1690,
+   "clip": "n18",
+   "durS": 1.85,
+   "text": "LEFT 4 AND RIGHT 1 50"
+  },
+  {
+   "s": 1816,
+   "clip": "n19",
+   "durS": 1.19,
+   "text": "LEFT 2 40"
+  },
+  {
+   "s": 1864,
+   "clip": "n20",
+   "durS": 1.38,
+   "text": "LEFT 2 AND LEFT 4"
+  },
+  {
+   "s": 1946,
+   "clip": "n21",
+   "durS": 1.92,
+   "text": "RIGHT 3 CAUTION AND LEFT 3 40"
+  },
+  {
+   "s": 2042,
+   "clip": "n22",
+   "durS": 3.46,
+   "text": "FLAT RIGHT DON'T CUT INTO LEFT 4 DON'T CUT CAUTION 100"
+  },
+  {
+   "s": 2232,
+   "clip": "n23",
+   "durS": 1.55,
+   "text": "HAIRPIN RIGHT 250"
+  },
+  {
+   "s": 2488,
+   "clip": "n24",
+   "durS": 1.17,
+   "text": "FLAT OVER FINISH"
+  }
+ ]
+}
