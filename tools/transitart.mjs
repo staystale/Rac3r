@@ -32,8 +32,9 @@ const STRIP_PPM = 1, COLUMN_M = 360, MAX_HEIGHT_M = 800, FLOOR_MARGIN_M = 15, BA
 // css px a side of one shot (its tiles fit the renderer's tile cache: 200), the zoom the shots
 // are taken at (over the tiles' hand-over 0.28: full ground detail), m a crossfade runs over
 const SHOT_PX = 1600, SHOT_ZOOM = 0.3, BLEND_M = 70, QUALITY = 0.82;
-// ms the tiles are given at the most, and checked every
-const TILE_WAIT_MS = 30000, TILE_POLL_MS = 250;
+// ms the tiles are given at the most, and checked every (a 1600 px view paints well inside the
+// most; renderer.standInFrame does not always settle at this size, so the most is the wait)
+const TILE_WAIT_MS = 6000, TILE_POLL_MS = 250;
 
 /**
  * Waits until every tile in view is painted (three checks in a row), or the wait runs out.
@@ -75,8 +76,20 @@ function columnOf(page) {
     const centre = Math.max(x0 + column / 2, Math.min(x1 - column / 2, midX));
     const top = Math.max(y0, Math.min(y1 - height - blend, midY - height / 2));
     game.renderer.setScene({ x: centre, y: top, zoom });
-    return { left: centre - column / 2, top, height, ppm: game.renderer.PPM };
+    return { left: centre - column / 2, top, height };
   }, [SHOT_ZOOM, COLUMN_M, MAX_HEIGHT_M, FLOOR_MARGIN_M, BASE_FLOOR, BLEND_M]);
+}
+
+/**
+ * The renderer's css px a metre once a frame has been drawn at the shot zoom (read straight after
+ * setScene it is still the old zoom's).
+ * @param page the game page
+ * @returns px a metre
+ */
+async function settledPpm(page) {
+  await page.waitForTimeout(800);
+  return page.evaluate(() => new Promise((done) => requestAnimationFrame(() =>
+    requestAnimationFrame(() => done(window.__game.renderer.PPM)))));
 }
 
 /**
@@ -91,7 +104,7 @@ async function shootColumn(page, area) {
     for (let x = area.left; x < area.left + COLUMN_M; x += shotM) {
       await page.evaluate(([cx, cy, zoom]) => window.__game.renderer.setScene({ x: cx, y: cy,
         zoom }), [x + shotM / 2, y + shotM / 2, SHOT_ZOOM]);
-      if (!await waitForTiles(page)) console.log('  tiles did not finish at', x | 0, y | 0);
+      await waitForTiles(page);
       shots.push({ x, y, png: (await page.screenshot()).toString('base64') });
     }
   }
@@ -182,10 +195,11 @@ async function levelColumn(browser, server, levelId, errors) {
   const area = await columnOf(page);
   let column = null;
   if (area) {
+    area.ppm = await settledPpm(page);
     area.shotM = SHOT_PX / area.ppm;
     column = { area, shots: await shootColumn(page, area) };
     console.log(`  ${levelId}: column at x ${Math.round(area.left)}, y ${Math.round(area.top)},`
-      + ` ${Math.round(area.height)} m`);
+      + ` ${Math.round(area.height)} m, ${area.ppm.toFixed(2)} px/m`);
   } else console.log(`  ${levelId}: floor narrower than a column - left out`);
   await context.close();
   return column;
