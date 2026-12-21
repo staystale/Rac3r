@@ -111,9 +111,11 @@ How to read it:
 81. (replaced 11-22) "start with about 1,000" (first idea, same evening).
 82. The money floor: solo HIGHWAY RUNS (pick 5-10 km and the traffic density, survive) always pay something, more the quicker. Always available. 11-22. NOT BUILT.
 83. First highway run just after the first driving test: "you just have to survive 5 kilometres"; you can reset but it costs. 11-22. NOT BUILT.
-84. Prize money PAYS DOWN THE PLACES: the top half gets paid (top 10 of 20, top 5 of 10), most to 1st, falling steadily. 11-30. NOT BUILT.
+84. Prize money PAYS DOWN THE PLACES: the top half gets paid (top 10 of 20, top 5 of 10), most to 1st, falling steadily. 11-30; 12-21 confirmed a STEADY FALL (not steep): "at the beginning you won't be winning, but you need to be earning some money still", and money for finishing is the reason not to restart mid-event. NOT BUILT.
+84a. PRIZE SIZE: first wins about £250-£500; then by event: difficulty (NIGHT pays slightly more, e.g. a night highway run), type (a hill climb pays less than a rally win), a slow creep up through Story and the higher echelons, up to real F1-like money; some events slightly randomly priced. An EVENT bonus for a win and a CHAMPIONSHIP bonus on top. 12-21. NOT BUILT.
+84b. Prizes scale with the Story difficulty: easier pays slightly more, harder slightly less. 12-21. NOT BUILT.
 85. You earn a little money (sponsorship) even without winning: "you can still earn a little bit of money without winning". 11-30. NOT BUILT.
-86. SPONSORS from the in-game brands (SPUM, KUM, GOOD YEAH, CREEM...) pay by event and placing; one may pay more where it has more advertising. 11-30. NOT BUILT.
+86. SPONSORS from the in-game brands (SPUM, KUM, GOOD YEAH, CREEM...) pay by event and placing; one may pay more where it has more advertising. 11-30. 12-21: you pick deals, one at a time, stacking up to 3; a sponsor offers itself only at enough rep; higher rep = better sponsors paying more; they pay better the better you place. Hub place: proposal pending. NOT BUILT.
 87. ENTRY FEE: paid the first time you enter an event; replays do not charge again; no travel fee; a Story restart makes it payable again. 11-22, 11-30, 12-08. NOT BUILT.
 88. The driving test and the ARDS test cost a fee only the first time; a crash or reset fails and restarts free. 11-22. NOT BUILT (the restart is free in the Test Centre today).
 89. REPLAYS pay HALF the first win, but never less than enough to cover basic damage plus a little bonus; street races and highway runs pay as normal. 11-22. NOT BUILT.
@@ -280,7 +282,7 @@ How to read it:
 3. Home ladder: the rep steps and car spaces for caravan, flat, terraced, semi, detached, mansion are examples only. The owner has to pick them.
 4. Rep gain/loss numbers: per place, damage, last place (100?), highway run, being caught. Not set by the owner.
 5. Loan numbers: rep-to-limit curve, interest, term range, collateral rules, how many cars may be taken. Not set.
-6. Entry fee and prize amounts by event class: not set. Sponsor amounts: not set.
+6. Entry fee amounts by event class: not set. Prize amounts: shape set 12-21 (84, 84a, 84b), exact table to propose. Sponsor amounts: not set (rules set 12-21, row 86).
 7. Do street-race police fines scale in Story money? Amounts and the impound fee not set.
 8. Does losing cargo (transporter) cost money in Story? 12-08 "not sure yet".
 9. Is the ARDS circuit set (about 5 UK circuits) and the "fair time" (AI average x ~1.15) confirmed? Time multiplier is the foreman's.
