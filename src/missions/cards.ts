@@ -31,7 +31,10 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
     { title: 'PULL AWAY',
       text: () => lesson('tc1') + 'Hold the pedal gently, steer to the box, then brake. '
         + 'Smooth stops are what an examiner wants. The first lesson: the car does what '
-        + 'your feet and hands tell it.',
+        + 'your feet and hands tell it.'
+        + (FIX.tcexaminer ? ' Before you pull out, tap the RIGHT arrow (or press E). The test '
+          + 'marks you on the indicator. Your TEACHER talks you through it, in a box on the '
+          + 'screen.' : ''),
       target: onCar },
     { title: 'STEP 1: GAS',
       text: () => 'Ease the GAS down. A light press and the car rolls away. You do not need '
@@ -70,7 +73,8 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
     { title: 'KEEP LEFT',
       text: () => (FIX.tcexaminer ? 'In the UK you drive on the LEFT. At roundabouts, give way '
         + 'to traffic from your RIGHT and go round clockwise. Drive round the ring road once, '
-        + 'clockwise, in the left lane. The test marks you on it.'
+        + 'clockwise, in the left lane. Signal LEFT before you leave a roundabout. The test '
+        + 'marks you on it.'
         : 'Drive round the ring road once, clockwise. Keep to the left lane, and slow '
         + 'down for the roundabouts: give way to anything already on them.'),
       target: onCar },
@@ -97,7 +101,7 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
       text: () => (FIX.tcexaminer ? 'You start at the entrance of car park A. The bay with the '
         + 'cross painted in it is ahead on your LEFT, between two parked cars. Drive in nose '
         + 'first and stop with the whole car inside the lines, straight (within 8 degrees), '
-        + 'and stay still for a second. The examiner says WELL PARKED when it counts, and '
+        + 'and stay still for a second. Your teacher says WELL PARKED when it counts, and '
         + 'tells you what is missing if it does not.'
         : 'In this car park, the bay with the cross painted in it is yours, between two '
         + 'parked cars. Drive in nose first and stop with the whole car inside the lines, '
@@ -106,7 +110,8 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
     { title: 'STEP 2: THE REVERSE BAY',
       text: () => (FIX.tcexaminer ? 'Reverse out, then drive to car park B on the far side of '
         + 'the grounds: left out of car park A, left at the T, the 3RD EXIT at the roundabout, '
-        + 'then right into car park B. The examiner tells you each turn. Drive past the marked '
+        + 'then right into car park B. Your teacher tells you each turn. Signal every turn and '
+        + 'before you leave the roundabout: the test checks it. Drive past the marked '
         + 'bay, stop, then hold R to reverse and back in. Straighten up, stop inside the lines '
         + 'and stay still.'
         : 'The next marked bay is in the car park across the grounds. Drive past it, stop, '
@@ -126,6 +131,10 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'touch, a wheel on the line or a slightly crooked park is only an advisory. '
         + 'RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
+    ...(FIX.tcexaminer ? [{ title: 'WHAT THE TEST ADDS',
+      text: () => 'The test also has a hill start, a parallel park, signalling and more '
+        + 'roundabout exits. The last mission is the test: an examiner, not a teacher.',
+      target: onCar }] : []),
   ],
   tc3fwd: [
     { title: 'THE MARKED BAY',
@@ -174,9 +183,11 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
   ],
   tc6: [
     { title: 'THE CONE SLALOM',
-      text: () => lesson('tc6') + 'Weave through the five cones, then drive '
-        + 'forward and stop in the painted box. No reversing. Look at the next cone, not the one '
-        + 'you are passing.',
+      text: () => lesson('tc6') + 'Weave through the five cones'
+        + (FIX.tcexaminer ? ': LEFT, RIGHT, LEFT, and so on (or RIGHT first, whichever you '
+          + 'like), then drive' : ', then drive')
+        + ' forward and stop in the painted box. No reversing. Look at the next cone, not the '
+        + 'one you are passing.',
       target: onCar },
     { title: 'STEP 1: WEAVE',
       text: () => 'Drive east along the row of cones. Pass the first cone on either side, the '

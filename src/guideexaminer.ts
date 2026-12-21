@@ -11,7 +11,6 @@ interface Rect { x: number; y: number; w: number; h: number }
 // px: the box's widest, its padding, the gap kept to every HUD piece and to the screen's edge,
 // and the step the free place is looked for in
 const BOX_W = 280, PAD = 10, GAP = 8, EDGE = 12, SEARCH_STEP = 12;
-const TITLE = 'EXAMINER';
 
 // the box drawn last frame (the camera keeps clear of it; null: none)
 let lastBox: Rect | null = null;
@@ -70,11 +69,12 @@ function freePlace(size: { w: number; h: number }, pieces: Rect[], viewW: number
  * Draws what the examiner says (or nothing) and remembers where.
  * @param ctx canvas context
  * @param text the words, or null for none
+ * @param title the box's title (TEACHER or EXAMINER)
  * @param pieces the HUD pieces the box keeps clear of (hud.keepout; the last box is left out)
  * @param viewW the screen's width, css px
  * @param viewH the screen's height, css px
  */
-export function drawExaminer(ctx: CanvasRenderingContext2D, text: string | null,
+export function drawExaminer(ctx: CanvasRenderingContext2D, text: string | null, title: string,
   pieces: Rect[], viewW: number, viewH: number): void {
   if (!text) {
     lastBox = null;
@@ -87,6 +87,6 @@ export function drawExaminer(ctx: CanvasRenderingContext2D, text: string | null,
   const height = PAD + STYLED_TITLE_PX + 6 + lines.length * STYLED_LINE_PX + PAD;
   const others = pieces.filter((piece) => piece !== lastBox && piece.w > 0 && piece.h > 0);
   lastBox = freePlace({ w: width, h: height }, others, viewW, viewH);
-  bodyStyled(ctx, TITLE, lastBox, lines, PAD);
+  bodyStyled(ctx, title, lastBox, lines, PAD);
   ctx.restore();
 }
