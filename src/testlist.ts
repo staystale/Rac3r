@@ -13,6 +13,24 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'flogger',
+    added: '2026-12-21',
+    name: 'Story FLOGGER: buy a used car from the swiped adverts',
+    where: 'Test link + &story=1&storyhub=1&storybank=1&flogger=1: STORY, then BUY & SELL '
+      + 'on the home (or tap the empty pitch)',
+    try: 'One advert at a time: the car, price, condition, time left, its figures and the five '
+      + 'levels with what is fitted or worn. Swipe left or press PASS to skip, swipe '
+      + 'right or press SAVE to keep it (SAVED lists them). BUY shows the sums; with too '
+      + 'little money it says so and points at BARCLUNKS LOANS. Confirm: the car stands on your '
+      + 'pitch and BANK has a '
+      + '"Flogger - car" line. Come back later: the adverts stay the same until they end '
+      + '(SOLD or TAKEN DOWN) and new ones replace them. The save code keeps your car.',
+    wrong: 'A swipe that jams the page scroll or fires by accident, text cut off or overlapping on '
+      + 'a phone either way up, a button under 44 px, money not matching the sums, no BANK line, '
+      + 'the car missing from the pitch, the adverts changing on every visit, anything different '
+      + 'without the switch.',
+  },
+  {
     id: 'storybank',
     added: '2026-12-21',
     name: 'Story bank: BARCLUNKS, your payments and loans',

@@ -190,6 +190,12 @@ export const FIX = {
   // EARLY) and LOANS (the limit set by rep, three terms stated up front) (story/bank.ts,
   // menu/storybank.ts); the strip's LOAN figure shows what is owed; off, the "comes next" screen
   storybank: atLoad('storybank') && atLoad('storyhub') && atLoad('story'),
+  // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
+  // SELL opens FLOGGER, a parody used-car site: a swiped stack of adverts (a random car, condition,
+  // spec and price, each with a shelf life: it ends and a new one replaces it), a SAVED list, and a
+  // BUY page that takes the money, puts the car on your pitch and writes the BARCLUNKS line
+  // (story/market.ts, menu/storyflogger.ts); off, the "comes next" screen
+  flogger: atLoad('flogger') && atLoad('storyhub') && atLoad('story'),
   // ?licacc=1 (needs ?story=1; owner 12-13 / 12-21): the driving licence is kept in ACCOLADES as a
   // pixel-art photocard with the Story name, a number from the race number and the game day it
   // was earned, and a helmet the player colours (picked when the licence is handed over after the

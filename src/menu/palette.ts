@@ -30,5 +30,9 @@ export const MENU_COL = {
   // BARCLUNKS, the Story bank (menu/storybank.ts): a parody bank in blues and greys
   bank: { bar: '#0a2f5c', card: '#142a44', line: '#2b4a6b', text: '#dce8f5', mute: '#8fa6bf',
     blue: '#4f9be0', out: '#e0907e', button: '#1d4d86', buttonEdge: '#0a2f5c' },
+  // FLOGGER, the used-car adverts (menu/storyadvert.ts): a warm, loud classifieds look, yellow bar
+  flogger: { bar: '#e8b923', barText: '#1a1204', card: '#2b2219', line: '#5c4a30', text: '#f6eee6',
+    mute: '#b3a39b', pass: '#b8473a', save: '#3f9d63', fitted: '#4fd8ff', worn: '#e0907e',
+    tired: '#ff7a5a', fair: '#ffb070', good: '#9fdc8a', tidy: '#4fd8ff' },
   lift: { floor: '#17141b', panel: '#211a20', stripe: '#ff4a1a', arm: '#6e3a1c', post: '#3a2018' },
 };

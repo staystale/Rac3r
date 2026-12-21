@@ -3,6 +3,8 @@
 // broken store. node tools/storysavecheck.mjs
 import * as S from '../src/story/save.ts';
 import * as B from '../src/story/bank.ts';
+import * as M from '../src/story/market.ts';
+import { CAR_VALUES } from '../src/carvalues.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
 
 let bad = 0;
@@ -177,6 +179,110 @@ check('loan share out of range dropped; payment words cleaned, whole pounds, jun
   && wildLoan.save.payments[0].what === 'bHib' && wildLoan.save.payments[0].amount === 12);
 check('restart clears the loan and payments', !S.restartSave(bank, 'real').loan
   && !S.restartSave(taken && bank, 'real').payments);
+
+// every money move writes its line (moveMoney); takeLoan and payOffEarly use it
+const mover = S.newSave('game');
+B.moveMoney(mover, 'Flogger <b>x</b>', -500);
+check('moveMoney: money and line together, words cleaned', mover.money === 1700
+  && mover.payments[0].what === 'Flogger bxb' && mover.payments[0].amount === -500);
+
+// FLOGGER (?flogger): the market is the seed and the clock, nothing else
+const NOW = 1790000000;
+const marketSave = S.newSave('real');
+const market = M.marketOf(marketSave, 4242);
+const first = M.listingsAt('flogger', market, NOW);
+const again = M.listingsAt('flogger', { ...market, bought: [], saved: [] }, NOW);
+check('market: the site count is up, keys unique', first.length === M.SITES.flogger.count
+  && new Set(first.map((l) => l.key)).size === first.length);
+check('market: same seed and time, same adverts', JSON.stringify(first) === JSON.stringify(again));
+check('market: another seed, other adverts', JSON.stringify(M.listingsAt('flogger',
+  { seed: 99, bought: [], saved: [] }, NOW).map((l) => l.carId)) !== JSON.stringify(first.map((l) => l.carId)));
+const soon = M.listingsAt('flogger', market, NOW + 60);
+check('market: a minute later it is the same stack (bar an advert ending)', first.filter((l, i) =>
+  soon[i].key === l.key).length >= first.length - 1);
+let rangeOk = true, countOk = true, lifeOk = true, levelOk = true, seen = new Set();
+const life = M.SITES.flogger.lifeHours;
+for (let step = 0; step < 400; step++) {
+  const at = NOW + step * 3600 * 1.7;
+  const list = M.listingsAt('flogger', market, at);
+  if (list.length !== M.SITES.flogger.count) countOk = false;
+  for (const l of list) {
+    seen.add(l.carId + ':' + l.condition);
+    if (!(l.startS <= at && at < l.endS)) rangeOk = false;
+    const hours = (l.endS - l.startS) / 3600;
+    if (hours < 0 || hours > life[1] + 0.001) lifeOk = false;
+    const used = CAR_VALUES[l.carId].used, spec = M.CONDITION_SPEC[l.condition];
+    if (l.price < used * spec.price[0] - 100 || l.price > used * (spec.price[1] + 0.3) + 100) {
+      levelOk = false;
+    }
+    for (const v of Object.values(l.levels)) if (!(Number.isInteger(v) && v >= 1 && v <= 10)) levelOk = false;
+  }
+}
+check('market: always the site count, each live now (400 steps)', countOk && rangeOk);
+check('market: shelf life within the site range, price and levels sane', lifeOk && levelOk);
+check('market: a spread of cars and conditions (' + seen.size + ')', seen.size > 60);
+const slotKeys = (t) => M.listingsAt('flogger', market, t).map((l) => l.key);
+const ender = first.reduce((a, b) => (a.endS < b.endS ? a : b));
+check('market: an ended advert is replaced', slotKeys(ender.endS + 1).indexOf(ender.key) === -1
+  && M.listingsAt('flogger', market, ender.endS + 1).length === first.length);
+check('market: listingByKey finds the same advert', JSON.stringify(M.listingByKey('flogger', market,
+  first[3].key)) === JSON.stringify(first[3]) && M.listingByKey('flogger', market, '99.1') === null);
+const odd = [];
+for (let seed = 1; seed < 40; seed++) for (const l of M.listingsAt('flogger', { seed, bought: [],
+  saved: [] }, NOW)) if (l.condition === 'tired' && CAR_VALUES[l.carId].used > 12000) odd.push(l.carId);
+check('market: the odd tired race car turns up (' + [...new Set(odd)].join(' ') + ')', odd.length > 0
+  && odd.every((id) => CAR_VALUES[id].used <= 20000));
+
+// buying
+const buyer = S.newSave('real');
+const buyMarket = M.marketOf(buyer, 4242);
+const stack = M.listingsAt('flogger', buyMarket, NOW);
+const cheap = stack.reduce((a, b) => (a.price < b.price ? a : b));
+const dear = stack.reduce((a, b) => (a.price > b.price ? a : b));
+buyer.money = cheap.price - 1;
+check('buy: refused when short, nothing moves', M.buyListing(buyer, cheap, NOW, 'Car') === 'money'
+  && buyer.money === cheap.price - 1 && buyer.owned.length === 0 && !buyer.payments);
+buyer.money = cheap.price + 500;
+check('buy: refused once ended', M.buyListing(buyer, cheap, cheap.endS, 'Car') === 'gone'
+  && buyer.owned.length === 0);
+const before = buyer.money;
+check('buy: bought', M.buyListing(buyer, cheap, NOW, 'Vaxhaul Coarsa') === null
+  && buyer.money === before - cheap.price && buyer.owned.join() === cheap.carId);
+check('buy: the BARCLUNKS line', buyer.payments[0].what === 'Flogger - Vaxhaul Coarsa'
+  && buyer.payments[0].amount === -cheap.price);
+check('buy: condition and levels kept', buyer.fleet[cheap.carId].condition === cheap.condition
+  && JSON.stringify(buyer.fleet[cheap.carId].levels) === JSON.stringify(cheap.levels));
+const after = M.listingsAt('flogger', buyMarket, NOW + 1);
+check('buy: the advert is gone, its slot has a new one', after.length === stack.length
+  && !after.some((l) => l.key === cheap.key) && after[Number(cheap.key.split('.')[0])].key !== cheap.key);
+check('buy: the same car twice refused', M.buyListing(buyer, { ...dear, carId: cheap.carId },
+  NOW + 1, 'x') === 'owned');
+buyMarket.saved = [dear.key];
+buyer.money = 999999;
+M.buyListing(buyer, dear, NOW + 1, 'Another');
+check('buy: leaves the saved list', !buyMarket.saved.includes(dear.key));
+const buyBack = S.decodeSave(S.encodeSave(buyer, { name: 'PLAYER', raceNum: 7 }));
+check('buy: car, condition, market and line round trip through the code', 'save' in buyBack
+  && JSON.stringify(buyBack.save) === JSON.stringify(S.sanitise(buyer)) && buyBack.save.fleet[cheap.carId]
+  && buyBack.save.market.seed === 4242);
+check('buy: the code is still short', S.encodeSave(buyer).length < S.CODE_MAX);
+check('buy: the market survives a reload (same adverts after the code)', JSON.stringify(
+  M.listingsAt('flogger', buyBack.save.market, NOW + 1)) === JSON.stringify(
+  M.listingsAt('flogger', buyer.market, NOW + 1)));
+check('old save without a fleet or market loads', !('fleet' in S.decodeSave(forge({ v: 1,
+  diff: 'game', owned: ['a'] })).save) && !('market' in S.decodeSave(forge({ v: 1,
+  diff: 'game' })).save));
+const wildMarket = S.decodeSave(forge({ v: 1, diff: 'game', owned: ['hatch-fwd', 'x-y'],
+  fleet: { 'hatch-fwd': { condition: 'tidy', levels: { engine: 99, body: 0, suspension: 2.4,
+    drivetrain: 3, quality: 'a' } }, 'x-y': { condition: 'tidy', levels: { engine: 1, body: 1,
+    suspension: 1, drivetrain: 1, quality: 1 } }, 'not-owned': { condition: 'good', levels: {} } },
+  market: { seed: -5, bought: ['1.2@3', '<x>', 7], saved: ['0.1', 'zz'] } }));
+check('wild fleet and market cleaned', wildMarket.save.fleet['hatch-fwd'] === undefined
+  && wildMarket.save.fleet['x-y'].condition === 'tidy' && !wildMarket.save.fleet['not-owned']
+  && wildMarket.save.market.seed === 0 && wildMarket.save.market.bought.join() === '1.2@3'
+  && wildMarket.save.market.saved.join() === '0.1');
+check('restart clears the market and the fleet', !('market' in S.restartSave(buyer, 'real'))
+  && !('fleet' in S.restartSave(buyer, 'real')));
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

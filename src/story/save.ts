@@ -3,6 +3,8 @@
 // test it (tools/storysavecheck.mjs). The storage key is its own, apart from the Test mode profile.
 // docs/specs/story-stage1.md.
 import { checkName } from '../namefilter.ts';
+import { STAT_NAMES } from '../carlevels.ts';
+import type { CarLevels } from '../carlevels.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -35,6 +37,20 @@ export interface StoryLoan {
 /** One line of the bank's payments list: words and pounds (minus is money out). */
 export interface Payment { what: string; amount: number }
 
+/** A used car's condition on a selling site (story/market.ts holds the prices and the looks). */
+export const CONDITION_IDS = ['tired', 'fair', 'good', 'tidy'] as const;
+/** A condition's id. */
+export type ConditionId = typeof CONDITION_IDS[number];
+
+/** What a bought car carries with it: its condition and its upgrade levels (1-10 each). */
+export interface OwnedCar { condition: ConditionId; levels: CarLevels }
+
+/**
+ * The selling sites' market (?flogger): the seed the adverts are drawn from, the adverts bought
+ * ('slot.number@second' of the sale) and the adverts saved ('slot.number').
+ */
+export interface MarketState { seed: number; bought: string[]; saved: string[] }
+
 /** The Story save. Name and race number stay in the profile (Settings). */
 export interface StorySave {
   v: number;
@@ -49,6 +65,8 @@ export interface StorySave {
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
+  fleet?: Record<string, OwnedCar>;   // ?flogger: each bought car's condition and levels
+  market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -101,6 +119,14 @@ const MAX_WORDS = 32;
 const WORDS_SHAPE = /[^A-Za-z0-9 .,'+-]/g;
 
 /**
+ * Payment words as the list keeps them: only the allowed characters, trimmed, at most 32.
+ * @param words any text
+ * @returns the clean words
+ */
+export const cleanWords = (words: string): string =>
+  words.replace(WORDS_SHAPE, '').trim().slice(0, MAX_WORDS);
+
+/**
  * The loan from anything: a known term, whole numbers, a share of 1-100; nothing owed is no loan.
  * @param value the parsed value
  * @returns the loan, or undefined when it is not one
@@ -125,13 +151,59 @@ function toPayments(value: unknown): Payment[] {
   const kept: Payment[] = [];
   for (const entry of value.slice(0, MAX_PAYMENTS)) {
     const data = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
-    const what = typeof data.what === 'string'
-      ? data.what.replace(WORDS_SHAPE, '').trim().slice(0, MAX_WORDS) : '';
+    const what = typeof data.what === 'string' ? cleanWords(data.what) : '';
     const amount = typeof data.amount === 'number' && Number.isFinite(data.amount)
       ? Math.max(-MAX_FIGURE, Math.min(MAX_FIGURE, Math.trunc(data.amount))) : 0;
     if (what && amount) kept.push({ what, amount });
   }
   return kept;
+}
+
+// the most adverts kept as bought or saved, and an advert's key shapes ('slot.number[@second]')
+const MAX_BOUGHT = 60, MAX_SAVED = 16;
+const SAVED_SHAPE = /^\d{1,2}\.\d{1,6}$/, BOUGHT_SHAPE = /^\d{1,2}\.\d{1,6}@\d{1,11}$/;
+
+/**
+ * The market state from anything: a whole seed, adverts keyed in the shapes above.
+ * @param value the parsed value
+ * @returns the market, or undefined when it is not one
+ */
+function toMarket(value: unknown): MarketState | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const keep = (list: unknown, shape: RegExp, most: number): string[] => (Array.isArray(list)
+    ? [...new Set(list.filter((item): item is string => typeof item === 'string'
+      && shape.test(item)))].slice(0, most) : []);
+  return { seed: toCount(data.seed), bought: keep(data.bought, BOUGHT_SHAPE, MAX_BOUGHT),
+    saved: keep(data.saved, SAVED_SHAPE, MAX_SAVED) };
+}
+
+/**
+ * The bought cars' conditions and levels from anything: only for cars the save owns, a known
+ * condition, every level a whole 1-10.
+ * @param value the parsed value
+ * @param owned the car ids owned
+ * @returns the fleet, or undefined when none is valid
+ */
+function toFleet(value: unknown, owned: string[]): Record<string, OwnedCar> | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const fleet: Record<string, OwnedCar> = {};
+  for (const carId of owned) {
+    const entry = (value as Record<string, unknown>)[carId];
+    const data = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>;
+    const condition = CONDITION_IDS.find((each) => each === data.condition);
+    const raw = (data.levels && typeof data.levels === 'object' ? data.levels : {}) as
+      Record<string, unknown>;
+    const levels = {} as CarLevels;
+    for (const stat of STAT_NAMES) {
+      const level = raw[stat];
+      levels[stat] = typeof level === 'number' && Number.isFinite(level)
+        ? Math.min(10, Math.max(1, Math.round(level))) : 0;
+    }
+    const isWhole = STAT_NAMES.every((stat) => levels[stat] > 0);
+    if (condition && isWhole) fleet[carId] = { condition, levels };
+  }
+  return Object.keys(fleet).length ? fleet : undefined;
 }
 
 const toIds = (value: unknown, allowed?: readonly string[]): string[] => {
@@ -167,11 +239,14 @@ export function sanitise(raw: unknown): StorySave | null {
   const diff = STORY_DIFFS.find((entry) => entry === data.diff);
   if (!diff) return null;
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
+  const owned = toIds(data.owned), fleet = toFleet(data.fleet, owned);
+  const market = toMarket(data.market);
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
-    licences: toIds(data.licences, LICENCES), owned: toIds(data.owned), done: toIds(data.done),
+    licences: toIds(data.licences, LICENCES), owned, done: toIds(data.done),
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
-    ...(payments.length ? { payments } : {}) };
+    ...(payments.length ? { payments } : {}), ...(fleet ? { fleet } : {}),
+    ...(market ? { market } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

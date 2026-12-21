@@ -69,14 +69,14 @@ How to read it:
 
 ## 4. Buying and selling
 
-48. First car bought from FLOGGER, before or after the driving test; Flogger is open from the start. 12-20. NOT BUILT.
+48. First car bought from FLOGGER, before or after the driving test; Flogger is open from the start. 12-20. BUILDING behind ?flogger (the first car can be bought there).
 49. Your first car is a low-statted banger. 11-22. NOT BUILT.
 50. The DRIVING TEST is always taken in the school (test) car, even if you bought one from Flogger first. 12-20. BUILT (Test Centre test car).
 51. The start money buys a few cars, more on easier difficulties. 11-22. NOT BUILT.
-52. FLOGGER: a fake marketplace of used-car adverts, randomised cars, each priced at random inside its range by CONDITION; each advert in our menu style (car image, stats and upgrades listed below). 11-22. NOT BUILT.
-53. Flogger name chosen 11-30: "Let's go with Flogger." The flow is SWIPED like a dating app, eBay-like, with a BUY page, upgraded versions of the portal as you progress. 11-30. NOT BUILT.
+52. FLOGGER: a fake marketplace of used-car adverts, randomised cars, each priced at random inside its range by CONDITION; each advert in our menu style (car image, stats and upgrades listed below). 11-22. BUILDING behind ?flogger (story/market.ts, menu/storyflogger.ts).
+53. Flogger name chosen 11-30: "Let's go with Flogger." The flow is SWIPED like a dating app, eBay-like, with a BUY page, upgraded versions of the portal as you progress. 11-30. BUILDING behind ?flogger (swipe stack, SAVED, BUY page; the later upgraded portals NOT BUILT).
 54. TEST DRIVE button on an advert opens a solo endless-highway run; you may wreck it freely, nothing carries over ("genuinely feel the car a bit"). 11-22, 12-20. NOT BUILT.
-55. NEW OR USED: both ways to buy: new from a dealer at the new price, or used from Flogger with a random condition and spec in a range. 12-01. NOT BUILT (prices recorded in car-values.md).
+55. NEW OR USED: both ways to buy: new from a dealer at the new price, or used from Flogger with a random condition and spec in a range. 12-01. BUILDING behind ?flogger (the used side from Flogger; new from a dealer NOT BUILT) (prices recorded in car-values.md).
 56. NEW costs more than used; a car is sold new only if still manufactured; out-of-production cars are used-only; classics carry their real appreciated value. 12-02. NOT BUILT.
 57. SEVERAL PLACES to buy, in parody names: dealerships, Flogger, a motorsport-classifieds forum, maybe an auction. 12-01. NOT BUILT.
 58. The agreed place names (brand dealers FJORD MAIN STEALER, VAXHAUL CENTRE, PUGOAT SHOWROOM, CITRONE STEALERSHIP; groups ARNOLD CLUNK, EVENS HALFSHORE, MOTOR POINTLESS, SCAR GIANT; marketplaces FLOGGER, PISSTONHEADS, PINKCAR, RACECARS INDIRECT, CAR & CLAPPED, AUTO TRAITOR, FACEPLANT MARKETPLACE, SCUMTREE; cheaper dealers ARTHUR DALLY MOTORS, HONEST RON'S CAR SALES, DODGY DAVE'S DISCOUNT MOTORS, CASH 4 CLUNKERS, PINCH; resale COPOUT, BODGE CAR AUCTIONS, WE BUY ANY BANGER). 12-02. NOT BUILT.

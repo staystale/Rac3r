@@ -8,6 +8,7 @@ import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
 import { fallAway, rockIn, ROCK_AT } from './fly.ts';
+import { showFlogger } from './storyflogger.ts';
 import { addStrip, ensureHubStyle } from './storystrip.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
@@ -182,8 +183,9 @@ function renderHome(menu: Menu): void {
   rowButton(menu, menuBox, 'EVENTS', eventsNext(), () => showEvents(menu, way), 'cat go big');
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
-  rowButton(menu, menuBox, 'BUY & SELL', 'FLOGGER', () => showNext(menu, 'BUY & SELL',
+  const shop = () => (FIX.flogger ? showFlogger(menu, way) : showNext(menu, 'BUY & SELL',
     'FLOGGER AND THE DEALERS', way));
+  rowButton(menu, menuBox, 'BUY & SELL', 'FLOGGER', shop);
   rowButton(menu, menuBox, 'BANK', 'LOANS', () => (FIX.storybank ? showBank(menu, way)
     : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
   rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
@@ -191,8 +193,7 @@ function renderHome(menu: Menu): void {
   const cap = addCaption(menu);
   const hint = addElement(menu.root, 'div', car ? 'TAP YOUR CAR: GARAGE'
     : 'EMPTY PITCH · BUY A CAR: BUY & SELL', 'hhint');
-  const tap = addButton(menu, menu.root, '', car ? garage : () => showNext(menu, 'BUY & SELL',
-    'FLOGGER AND THE DEALERS', way), 'htap');
+  const tap = addButton(menu, menu.root, '', car ? garage : shop, 'htap');
   // (the joker arrow on the way out: tap it for EVENTS, as the button)
   const arrow = addButton(menu, menu.root, '', () => showEvents(menu, way), 'htap');
   const pieces = { menuBox, cap, hint, tap, arrow };

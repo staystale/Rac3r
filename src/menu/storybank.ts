@@ -34,6 +34,7 @@ border: 2px solid ${BANK.line}; }
 #menu .bk .bpay { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; \
 font-size: 14px; color: ${BANK.text}; border-bottom: 1px solid ${BANK.line}; }
 #menu .bk .bpay:last-child { border-bottom: 0; }
+#menu .bk .bpay span:last-child { flex: none; white-space: nowrap; }
 #menu .bk .bpay .in { color: ${BANK.blue}; }
 #menu .bk .bpay .out { color: ${BANK.out}; }
 #menu .bk .cols { display: flex; flex-direction: column; gap: 10px; }
@@ -148,7 +149,7 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, held: boolea
  * @param menu the menu context
  * @param ways where BACK goes
  */
-function showLoans(menu: Menu, ways: HomeWays): void {
+export function showLoans(menu: Menu, ways: HomeWays): void {
   const save = saveOf(), { panel, cols } = bankPane(menu, 'LOANS');
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
   card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(limitOf(save.rep)),

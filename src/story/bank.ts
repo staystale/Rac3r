@@ -1,9 +1,9 @@
 // story/bank.ts - THE STORY BANK (?storybank; docs/specs/story-requirements.md section 5): the
 // ONE table of loan numbers (the limit by rep, the three terms), and the pure moves on a save: take
-// a loan, pay it off early, take the share of a prize, write a payment down. No DOM, so node can
-// test it (tools/storysavecheck.mjs). Every number here is a PROPOSAL for the owner to change.
+// a loan, pay it off early, take the share of a prize, move money (with its payment line). No DOM,
+// so node can test it (tools/storysavecheck.mjs). Every number here is a PROPOSAL for the owner.
 import type { StorySave, StoryLoan, TermId } from './save.ts';
-import { MAX_PAYMENTS, START_MONEY } from './save.ts';
+import { MAX_PAYMENTS, START_MONEY, cleanWords } from './save.ts';
 
 // pounds: the most a loan limit is (at the top rep), and the limit at rep 0
 export const LIMIT_TOP = 100000, LIMIT_START = 2000;
@@ -68,6 +68,18 @@ export function addPayment(save: StorySave, what: string, amount: number): void 
 }
 
 /**
+ * THE ONE WAY MONEY MOVES: changes the save's money and writes the payment line in the same
+ * step, so BARCLUNKS always shows where the money went. Callers check the player can afford it.
+ * @param save the save, changed in place
+ * @param what the words (cleaned to what a payment line may hold)
+ * @param amount pounds in (plus) or out (minus)
+ */
+export function moveMoney(save: StorySave, what: string, amount: number): void {
+  save.money += amount;
+  addPayment(save, cleanWords(what), amount);
+}
+
+/**
  * The payments to show, newest first, ending with the Story start money (which is the start
  * difficulty's and is not stored).
  * @param save the save
@@ -86,10 +98,9 @@ export function paymentsOf(save: StorySave): { what: string; amount: number }[] 
 export function takeLoan(save: StorySave, termId: TermId): StoryLoan | null {
   const offer = offersAt(save.rep).find((entry) => entry.term.id === termId);
   if (save.loan || !offer) return null;
-  save.money += offer.borrowed;
   save.loan = { term: termId, borrowed: offer.borrowed, owed: offer.total, share: offer.term.share,
     left: offer.term.events };
-  addPayment(save, 'Loan taken', offer.borrowed);
+  moveMoney(save, 'Loan taken', offer.borrowed);
   return save.loan;
 }
 
@@ -103,8 +114,7 @@ export const canPayOff = (save: StorySave): boolean => !!save.loan && save.money
  */
 export function payOffEarly(save: StorySave): boolean {
   if (!save.loan || !canPayOff(save)) return false;
-  save.money -= save.loan.owed;
-  addPayment(save, 'Loan paid off', -save.loan.owed);
+  moveMoney(save, 'Loan paid off', -save.loan.owed);
   delete save.loan;
   return true;
 }
