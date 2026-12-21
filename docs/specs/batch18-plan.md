@@ -274,7 +274,7 @@ car (its road row, painter body, levels, car-values); SHARED = the road car is a
 ## 11. FINAL LIST: 12 per class (at least 10; 2-3 reserves each)
 
 Totals: 4WD turbo 4 -> 12 (+8), WRC 0 -> 12 (+12), BTCC 4 -> 12 (+8), GT3 5 -> 12 (+7), RX Supercar 5 -> 12 (+7): 42 new race cars,
-of which 15 are builds of road cars already in the roster and 27 need a road car added (29 road cars, 2 are shared). Why 12: it reaches 10 with
+of which 14 are builds of 13 road cars already in the roster and 28 need a road car added (26 new road cars, 2 shared, plus 3 twins for existing pure rows = 29 road cars). Why 12: it reaches 10 with
 two cars of slack if one is cut, and a 12-car class deals a 20-car grid with fewer doubles.
 
 ### 11.1 RALLY 4WD turbo (Rally2 / R5 / Group A): 4 + 8 = 12
@@ -362,13 +362,12 @@ Reserves (RECALL, unverified as Supercar entries): Chevrolet Sonic (Chevvy Sonni
 
 29 road cars (class by pace is the build step's measure):
 - Rally / WRC: Impreza Turbo 2000 GC8; Escort RS Cosworth; Polo GTI (6C); GR Yaris (shared: Rally2 and Rally1); i20 II 3-door (shared: R5 and Coupe WRC);
-  Focus RS (Mk1 or Mk2); Citroen C4 VTS; Lancer Evo IX; Fabia I vRS (11 cars).
+  Focus RS (Mk1 or Mk2); Citroen C4 VTS; Lancer Evo IX; Fabia I vRS (9 cars).
 - BTCC: BMW 330i G20; Civic Tourer / FK2; Levorg; Avensis; MG6; A-Class; Corolla GR Sport (the twin of the existing Corolla BTCC row) (7).
 - GT3: Continental GT; 488 GTB; NSX; Corvette Z06; plus the twins of the two existing pure rows: 911 GT3 (992), M4 Competition (6).
 - RX: 208 I GTi; Focus RS Mk3; Veloster Turbo; Dart GT; WRX STI VA; Megane IV RS; Audi A1 (7).
-(The two shared road cars are counted once: 11 + 7 + 6 + 7 = 31 listed, 29 distinct after the Focus RS Mk3 / Mk1-2 and the 208 / shared overlaps are kept apart;
-recount when the owner picks.) Already in the roster as the road car of a build: wrz-awd, fiester-mk7, citrone-xsarah, citrone-ds3rx, pollo-6r,
-minnie-countryman, lanced-evo6, silica-st205, seat-leeon, hatch-rwd, mershady-amggt, maclaren-720s, ordi-arr8 (13 ids; 15 builds).
+(The two shared road cars are counted once: 9 + 7 + 6 + 7 = 29 road cars; 3 of them (Corolla GR Sport, 911 GT3 992, M4 Competition) are twins of existing pure rows, 26 serve the 28 new race cars.) Already in the roster as the road car of a build: wrz-awd, fiester-mk7, citrone-xsarah, citrone-ds3rx, pollo-6r,
+minnie-countryman, lanced-evo6, silica-st205, seat-leeon, hatch-rwd, mershady-amggt, maclaren-720s, ordi-arr8 (13 ids; 14 builds).
 Existing race rows with no road twin that this list would also fix: Corolla BTCC, Porch 911 GT3 Arr, BMV M4 GT3.
 
 ## 13. THE CODE CHANGE NEEDED FIRST (described from the code at 36c8e23e; not built)
@@ -414,7 +413,7 @@ land before any chunk below that has a second race version (the Fiesta, Xsara, D
   i20 Coupay R5 (race versions on chunk 1's road cars); plus the BTCC roster builds Leeon and 125Aye (10 cars).
 - CHUNK 3, BTCC and GT3 builds: BTCC 6 (330 Serious G20, Civvic Tourer, Levvorg, Avensiss, Em-Gee Six, Aye-Class) + the three GT3 roster builds (AMG GT3, 720S GT3, Arr8 LMS) +
   the Corolla road twin (10 cars; 7 road cars).
-- CHUNK 4, GT3 new + RX (12 -> 11 cars): GT3 4 (Continentle, 488, NSX, Corvett Z06) + RX 7 (208 WRX, Focust RS RX, Velostar, Dartt, WRX STI RX, Meggarn RS RX, Aye1 RX) = 11 cars,
+- CHUNK 4, GT3 new + RX (11 cars): GT3 4 (Continentle, 488, NSX, Corvett Z06) + RX 7 (208 WRX, Focust RS RX, Velostar, Dartt, WRX STI RX, Meggarn RS RX, Aye1 RX) = 11 cars,
   11 road cars; the twins Porch 911 GT3 (992) and BMV M4 Competition can ride in chunk 4 or a later small job.
 Fields after each chunk: after 1 WRC 12 (Story: the top rally seats can open); after 2 4WD turbo 12; after 3 BTCC 12 and GT3 8; after 4 GT3 12, RX 12. Story's rally
 (32 stages) and touring/GT (27 circuits) fields fill earliest from chunks 1-3; rallycross (12 tracks) last because it needs the most new road cars. A worker job per chunk is
