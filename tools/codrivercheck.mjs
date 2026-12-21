@@ -19,7 +19,7 @@ try {
   const page = await openPage(browser, srv.url, STAGE, errors, '&codriver=1');
   await page.evaluate((timing) => localStorage.setItem('rac3r.codriver', JSON.stringify({ muted: false, timing })), TIMING);
   await page.reload();
-  await page.waitForFunction('window.__rt', null, { timeout: 120000 });
+  await page.waitForFunction('window.__rt && window.__game', null, { timeout: 120000 });
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   await page.evaluate((id) => window.__game.launch(id, 'rally-4x4', { ai: 0 }), STAGE);
   await page.waitForTimeout(4000);   // the clips come in on real timers
