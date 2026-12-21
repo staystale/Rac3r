@@ -11,6 +11,8 @@ import { footThrottle } from "./driverFoot.ts";
 import { feltSpeedFactor } from "./driverFelt.ts";
 import { exitThrottle } from "./exitthrottle.ts";
 import { oneFoot } from "./onefoot.ts";
+import { lawPedalG, pedalScale } from "./brakeScale.ts";
+import { lockRelease } from "./lockFeel.ts";
 import { spinSteer } from "./driverSlide.ts";
 import { stepWalled } from "./wallMoves.ts";
 import { liftOnly } from "./liftFirst.ts";
@@ -91,9 +93,7 @@ function zoneStep(drv: Drv, car: AiCar, dt: number) {
   const fall = Math.max(0, ((state.vTPrev ?? state.vT) - state.vT) / dt);
   state.zoneDecel = (state.zoneDecel ?? 0) + (Math.min(fall, 30) - (state.zoneDecel ?? 0))
     * ZONE_SMOOTH;
-  const spec = car.spec as { brakeMaxDecel?: number };
-  const torque = (car as { mods?: { brakeTorque?: number } }).mods?.brakeTorque ?? 1;
-  const fullDecel = (spec.brakeMaxDecel ?? 1.8) * 9.81 * torque;
+  const fullDecel = lawPedalG(car) * 9.81;
   state.zoneFF = state.zoneDecel > ZONE_DECEL ? Math.min(1, state.zoneDecel / fullDecel) : 0;
 }
 
@@ -228,7 +228,9 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
   }
   let { throttle, brake } = pedals(drv, speed, targetSpeed, thrForce, slide, looseUnder,
     followCap <= targetSpeed + 0.01);
-  brake = liftedBrake(drv, speed, brake, thrForce, slide, looseUnder);
+  brake = liftedBrake(drv, speed, brake, thrForce, slide, looseUnder) * pedalScale(car);
+  // (?wideline: a locked wheel eases the pedal - ai/lockFeel.ts)
+  brake = lockRelease(state, car, traits.skill, brake, speed, dt);
   // (one foot - the brake wins, the throttle waits - ai/onefoot.ts)
   ({ throttle, brake } = oneFoot(state, { throttle, brake }, speed, targetSpeed));
   // the foot feathers the wheelspin (by skill; held near the peak on grippy ground)

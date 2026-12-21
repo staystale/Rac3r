@@ -83,7 +83,8 @@ export interface AiCar {
   dmgBill?: number;
   spec: AiSpec;
   surface: Pick<Surface, 'mu'>;
-  t: Pick<CarTelemetry, 'slipR'> & Partial<Pick<CarTelemetry, 'slipF' | 'spinR' | 'spinF'>>
+  t: Pick<CarTelemetry, 'slipR'>
+    & Partial<Pick<CarTelemetry, 'slipF' | 'spinR' | 'spinF' | 'lockedF' | 'lockedR'>>
     & AxlePeaks;
   _hwf?: RoadFrame | null;
   _trOff?: number | null;   // traffic.ts: the lane offset a lane-changing car is heading for
@@ -92,6 +93,7 @@ export interface AiCar {
    // (the hint for its next road frame)
   _jokers?: number;   // main.ts: jokers taken (the joker tactics read it)
   dragMul?: number;   // physics/wake.ts: the tow (1 = no tow)
+  absOn?: boolean;   // vehicle.ts: the car's ABS works (a lock is its own business)
 }
 
 // One point of the highway's road centre line (highway.js): distance along it, curvature.
@@ -330,6 +332,7 @@ export interface CircuitState extends DriveOutState {
   vTPrev?: number;   // the last step's target speed (a falling plan - ai/driverPedals.ts)
   // the plan's fall, m/s2 (smoothed), and the brake pedal that holds it (the steady pedal)
   zoneDecel?: number; zoneFF?: number;
+  lockCap?: number; lockT?: number;   // the brake pedal's cap after a locked wheel (ai/lockFeel.ts)
   // each other car's sight line as last tested (ai/sight.ts)
   sights?: WeakMap<object, { at: number; clear: boolean; since: number }>;
   onBrake?: boolean;   // the foot is on the brake (ai/onefoot.ts)
