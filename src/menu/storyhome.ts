@@ -9,6 +9,7 @@ import { addStrip, ensureHubStyle } from './storystrip.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { nextHome, startHome } from '../story/homes.ts';
+import { EXIT_ARROW } from '../world/levels/storyhubmap.ts';
 import { storyStore, markBackedOut } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
@@ -18,6 +19,16 @@ export interface HomeMore { code: () => void; restart: () => void }
 
 // px: the caption's height (it sits under the scene's free area), the strip's
 const CAPTION_PX = 58, STRIP_PX = 54;
+
+// px: the taps laid over the scene - the vehicle's and the arrow's (the arrow is at least 44 px)
+const TAP_CAR = { w: 130, h: 80 }, TAP_ARROW = { w: 76, h: 52 };
+
+/** Puts a tap zone on a screen point. */
+function placeTap(zone: HTMLElement, spot: { x: number; y: number },
+  size: { w: number; h: number }): void {
+  Object.assign(zone.style, { left: spot.x - size.w / 2 + 'px', top: spot.y - size.h / 2 + 'px',
+    width: size.w + 'px', height: size.h + 'px' });
+}
 
 let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 // the vehicle the scene shows now (undefined: the scene is not up)
@@ -119,7 +130,7 @@ function addCaption(menu: Menu): HTMLElement {
  * @param pieces the menu, the caption and the hint
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement; hint: HTMLElement;
-  tap: HTMLElement }): void {
+  tap: HTMLElement; arrow: HTMLElement }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h;
   const box = pieces.menuBox.getBoundingClientRect();
   const free = landscape
@@ -133,8 +144,10 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement; hint:
   const middle = { x: free.x + free.w / 2, y: free.y + free.h / 2 };
   pieces.hint.style.left = middle.x + 'px';
   pieces.hint.style.top = (middle.y + Math.min(60, free.h / 4)) + 'px';
-  Object.assign(pieces.tap.style, { left: middle.x - 120 + 'px', top: middle.y - 50 + 'px',
-    width: '240px', height: '100px' });
+  // the taps on the scene: your vehicle (the empty pitch: the shop), and the joker arrow (EVENTS)
+  const hub = menu.api.hub!, spot = shown ? hub.vehicleAt() : middle;
+  placeTap(pieces.tap, spot, TAP_CAR);
+  placeTap(pieces.arrow, hub.screenAt(EXIT_ARROW.x, EXIT_ARROW.y), TAP_ARROW);
 }
 
 /** Renders the home's screen. */
@@ -165,7 +178,9 @@ function renderHome(menu: Menu): void {
     : 'EMPTY PITCH · BUY A CAR: BUY & SELL', 'hhint');
   const tap = addButton(menu, menu.root, '', car ? garage : () => showNext(menu, 'BUY & SELL',
     'FLOGGER AND THE DEALERS', way), 'htap');
-  const pieces = { menuBox, cap, hint, tap };
+  // (the joker arrow on the way out: tap it for EVENTS, as the button)
+  const arrow = addButton(menu, menu.root, '', () => showEvents(menu, way), 'htap');
+  const pieces = { menuBox, cap, hint, tap, arrow };
   // (after the layout: the boxes are measured, and again when the screen turns)
   requestAnimationFrame(() => fit(menu, pieces));
   const refit = () => {

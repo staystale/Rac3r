@@ -89,6 +89,31 @@ if (want('fly')) {
   await context.close();
 }
 
+if (want('taps')) {
+  // the taps on the scene: the joker arrow opens EVENTS, the vehicle opens the garage
+  const { page, context } = await open(390, 844, base + '&night=0&hubcar=hatch-rwd');
+  await tapStory(page);
+  await atHome(page);
+  await page.waitForTimeout(1500);
+  const zones = await page.evaluate(() => [...document.querySelectorAll('#menu .htap')].map((el) => {
+    const rect = el.getBoundingClientRect();
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2, w: rect.width, h: rect.height };
+  }));
+  console.log('tap zones (car, arrow):', JSON.stringify(zones.map((z) => [Math.round(z.x), Math.round(z.y), z.w, z.h])));
+  await page.screenshot({ path: `${OUT}taps-home.png` });
+  await page.touchscreen.tap(zones[1].x, zones[1].y);
+  await page.waitForTimeout(600);
+  console.log('arrow tap opens:', await page.evaluate(() => document.querySelector('#menu h2')?.textContent));
+  await page.screenshot({ path: `${OUT}taps-arrow.png` });
+  await page.locator('#menu button', { hasText: /BACK/ }).last().click();
+  await page.waitForTimeout(800);
+  await page.touchscreen.tap(zones[0].x, zones[0].y);
+  await page.waitForTimeout(1500);
+  console.log('car tap opens the garage:', await page.evaluate(() => !!document.querySelector('#menu canvas')), await page.evaluate(() => document.querySelector('#menu h2')?.textContent));
+  await page.screenshot({ path: `${OUT}taps-car.png` });
+  await context.close();
+}
+
 if (want('sheet')) {
   // a lesson's end sheet in Story: RETRY and HOME only; HOME goes straight back (no fly)
   const { page, context } = await open(390, 844, base + '&night=0&tcmissions=1&tcmap=1');

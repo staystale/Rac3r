@@ -56,7 +56,8 @@ import { hudDown, onKey, selectLevel, selectCar } from './game/controls.ts';
 import {
   start, enterMenu, enterHub, launch, paintThumbs, paintThumbsNow, prepareThumbs, refreshMinimap,
 } from './game/menuflow.ts';
-import { holdPitch, zoomOnVehicle, zoomBack, veilOut, veilIn } from './game/hubscene.ts';
+import { holdPitch, zoomOnVehicle, zoomBack, veilOut, veilIn, vehicleAt, screenAt }
+  from './game/hubscene.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
 import { endBootBar } from './game/bootbar.ts';
@@ -293,7 +294,7 @@ shared.menu = shared.MENU
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
     hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,
-      zoomOut: zoomBack, leave: enterMenu, veilOut, veilIn,
+      zoomOut: zoomBack, leave: enterMenu, veilOut, veilIn, vehicleAt, screenAt,
       up: () => !!shared.hub && LEVEL.id === 'storyhub',
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
       carSprite: (x, livery, wheels) => (typeof x === 'string'

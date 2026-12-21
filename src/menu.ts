@@ -53,6 +53,8 @@ export interface HubApi {
   veilIn: () => void;   // and settles back
   up: () => boolean;   // the hub scene is up now
   leave: () => void;   // the hub ends and the main menu's race comes back
+  vehicleAt: () => { x: number; y: number };   // where your vehicle is on screen
+  screenAt: (worldX: number, worldY: number) => { x: number; y: number };
   size: () => { w: number; h: number };   // the screen, css px
 }
 

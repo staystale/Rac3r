@@ -22,6 +22,14 @@ const WANT_M = { w: 56, h: 40 }, GARAGE_ZOOM = 1.15, EASE_S = 0.7;
 const HIDDEN = { x: 190, y: 70 };
 
 let free: Free | null = null;
+// the view held now (to find where a world point is on screen)
+let current: Scene | null = null;
+
+/** Holds a view (and remembers it). */
+function put(scene: Scene | null): void {
+  current = scene;
+  shared.renderer.setScene(scene);
+}
 let easing = 0;
 
 /** @returns the pitch's middle, m: the point the view centres on */
@@ -58,7 +66,7 @@ function fitZoom(area: Free): number {
 export function holdPitch(area: Free): void {
   free = area;
   if (easing) return;
-  shared.renderer.setScene(viewAt(pitchMiddle(), fitZoom(area), area));
+  put(viewAt(pitchMiddle(), fitZoom(area), area));
 }
 
 /**
@@ -70,6 +78,21 @@ export function holdGuess(): void {
   holdPitch(wide ? { x: size.w * 0.36, y: 54, w: size.w * 0.64, h: size.h - 112 }
     : { x: 0, y: 54, w: size.w, h: size.h * 0.5 });
 }
+
+/**
+ * Where a world point is on the screen now (css px), for the taps laid over the scene.
+ * @param worldX x, m
+ * @param worldY y, m
+ * @returns the screen point
+ */
+export function screenAt(worldX: number, worldY: number): { x: number; y: number } {
+  const view = current ?? { x: worldX, y: worldY, zoom: 1 }, ppm = shared.renderer.PPM * view.zoom;
+  return { x: shared.renderer.W / 2 + (worldX - view.x) * ppm,
+    y: shared.renderer.H / 2 + (worldY - view.y) * ppm };
+}
+
+/** @returns where your vehicle is on the screen now (css px) */
+export const vehicleAt = (): { x: number; y: number } => screenAt(game.car.x, game.car.y);
 
 /**
  * Where the pitch's middle is on screen now (the hint and the tap zone sit there).
@@ -93,7 +116,7 @@ function ease(from: Scene, goal: Scene, done: () => void): void {
   const tick = (now: number) => {
     const share = Math.min(1, (now - began) / (EASE_S * 1000));
     const eased = share < 0.5 ? 2 * share * share : 1 - Math.pow(-2 * share + 2, 2) / 2;
-    shared.renderer.setScene({ x: from.x + (goal.x - from.x) * eased,
+    put({ x: from.x + (goal.x - from.x) * eased,
       y: from.y + (goal.y - from.y) * eased,
       zoom: Math.exp(Math.log(from.zoom) + (Math.log(goal.zoom) - Math.log(from.zoom)) * eased) });
     if (share < 1 && shared.hub) requestAnimationFrame(tick);
@@ -135,7 +158,7 @@ export function endHub(): void {
   if (!shared.hub) return;
   shared.hub = false;
   free = null;
-  shared.renderer.setScene(null);
+  put(null);
   releaseCar(game.car);
 }
 
