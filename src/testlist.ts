@@ -32,13 +32,17 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, with the money strip and the menu',
     where: 'Test link + &story=1&storyhub=1: STORY (start a new one, then it lands at home)',
     try: 'STORY: the menu pieces slide off the screen one after another while the menu race '
-      + 'zooms out and slides away, blurring more; then the camera comes down on your home from '
-      + 'the same way, the blur clearing, and the home menu rocks in. Look at the park, the rows '
+      + 'zooms out and slides sideways, blurring more; a patch of countryside (fields, hedges, '
+      + 'lanes, a village) swipes across and covers the screen while the home loads, then swipes '
+      + 'out the same way; the camera comes down on your home, the blur clearing, and the home '
+      + 'menu rocks in. Look at the park, the rows '
       + 'of caravans, the lamps at night. EVENTS > LICENCES holds the Test Centre missions; '
       + 'GARAGE zooms in (add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say '
       + 'they come next; MORE has the save code, restart and homes; MAIN MENU (in the home, or '
       + 'in an event pause menu) does the same move back to the menu race.',
-    wrong: 'A loading screen, a frozen sharp frame or a jump when the level changes, a stutter, '
+    wrong: 'A loading screen, the old level and the new one showing one after the other, the '
+      + 'countryside freezing or stuttering while the level loads, it not covering the whole '
+      + 'screen, a stutter, '
       + 'the menu pieces fading instead of sliding, the move too short to follow, '
       + 'text overlapping or off the screen, the car '
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',

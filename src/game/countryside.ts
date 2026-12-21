@@ -240,9 +240,20 @@ interface Layer { root: HTMLElement; panel: HTMLElement; field: HTMLElement; clo
   period: number; bytes: number }
 let layer: Layer | null = null;
 
+// the move now (a slide out puts the layer away only if no newer move has begun)
+let moves = 0;
+
+/** Takes the layer out of the page and stops its animations. */
+function putAway(): void {
+  const { root, panel, field, clouds } = layer!;
+  for (const piece of [panel, field, clouds]) piece.getAnimations().forEach((one) => one.cancel());
+  root.remove();
+}
+
 /**
- * Makes the layer once (hidden), at the size the screen's long side needs: the pictures are
- * painted here, so call it early and off the move (a menu idle moment), or the move does it.
+ * Makes the layer once (in memory, not in the page), at the size the screen's long side needs:
+ * the pictures are painted here, so call it early and off the move (a menu idle moment), or the
+ * move does it.
  * @returns the megabytes the two pictures hold (canvas bytes)
  */
 export function warmCountryside(): number {
@@ -252,13 +263,12 @@ export function warmCountryside(): number {
   const field = paintCountryside(period / FIELD_PX), clouds = paintClouds(period / CLOUD_PX);
   const root = document.createElement('div'), panel = document.createElement('div');
   Object.assign(root.style, { position: 'fixed', inset: '0', overflow: 'hidden',
-    pointerEvents: 'none', zIndex: '15', visibility: 'hidden' });
+    pointerEvents: 'none', zIndex: '15' });
   Object.assign(panel.style, { position: 'absolute', inset: '0', willChange: 'transform',
     background: COL.grass });
   const fieldCanvas = loopCanvas(field, FIELD_PX), cloudCanvas = loopCanvas(clouds, CLOUD_PX);
   panel.append(fieldCanvas, cloudCanvas);
   root.append(panel);
-  document.body.append(root);
   const bytes = (field.size * field.size + clouds.size * clouds.size) * 2 * 4;
   layer = { root, panel, field: fieldCanvas, clouds: cloudCanvas, period, bytes };
   return bytes / 1048576;
@@ -289,7 +299,12 @@ function scroll(piece: HTMLElement, way: number, speed: number, slow: number): v
 export function coverIn(way: number, length: number, slow: number): Animation {
   warmCountryside();
   const { root, panel, field, clouds } = layer!;
-  root.style.visibility = 'visible';
+  // (a fresh layer each time: put in the page now, out of it after - a layer kept hidden between
+  // moves was drawn blank on a second use in a software-composited browser)
+  putAway();
+  moves++;
+  document.body.append(root);
+  void root.offsetWidth;
   scroll(field, way, FIELD_SPEED, slow);
   scroll(clouds, way, CLOUD_SPEED, slow);
   return panel.animate([{ transform: 'translateX(' + way * innerWidth + 'px)' },
@@ -303,14 +318,12 @@ export function coverIn(way: number, length: number, slow: number): Animation {
  * @param length the slide out's length, ms
  */
 export function coverOut(way: number, length: number): void {
-  const { root, panel, field, clouds } = layer!;
+  const { panel } = layer!, move = moves;
   const gone = panel.animate([{ transform: 'translateX(0)' },
     { transform: 'translateX(' + -way * innerWidth + 'px)' }],
   { duration: length, easing: 'cubic-bezier(.3,0,.6,1)', fill: 'forwards' });
+  // (not if a newer move has begun: it has put the layer away itself)
   gone.finished.then(() => {
-    root.style.visibility = 'hidden';
-    for (const piece of [panel, field, clouds]) {
-      piece.getAnimations().forEach((one) => one.cancel());
-    }
+    if (move === moves) putAway();
   });
 }
