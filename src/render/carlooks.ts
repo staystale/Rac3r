@@ -31,6 +31,7 @@ import { BATCH14_LOOKS } from "./newcarlooks18.ts";
 import { BATCH15_LOOKS } from "./newcarlooks19.ts";
 import { BATCH16_LOOKS } from "./newcarlooks20.ts";
 import { BATCH17_LOOKS } from "./newcarlooks21.ts";
+import { BATCH18_LOOKS } from "./newcarlooks22.ts";
 
 const INK = '#16181d', STEEL = '#2a2d34', MESH = '#3a3d45';
 
@@ -290,5 +291,5 @@ export const LOOKS = new Map<string, { paint: (spr: SpriteCtx) => void; bare?: b
   ...RX_LOOKS, ...BEGINNER_LOOKS, ...BATCH6B_LOOKS, ...BATCH7_LOOKS, ...BATCH9_LOOKS,
   ...SST_LOOKS, ...BATCH8_LOOKS, ...BATCH10_LOOKS, ...BATCH11_LOOKS, ...NEXTGEN_LOOKS,
   ...BATCH12_LOOKS, ...BATCH13_LOOKS, ...BATCH14_LOOKS, ...BATCH15_LOOKS,
-  ...BATCH16_LOOKS, ...BATCH17_LOOKS,
+  ...BATCH16_LOOKS, ...BATCH17_LOOKS, ...BATCH18_LOOKS,
 ]);

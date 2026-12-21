@@ -235,6 +235,20 @@ are road cars plus levels"), priced by the road car's value; off, by its rally /
 | mershady-190e | Mercedes 190 E 2.5-16 Evolution II (1990) | £120,000 [E] | 1990 £40,000 [E] → £116,000 | 502 built; parts dear |
 | renolt-cinqt2 | Renault 5 Turbo 2 (1983-86) | £90,000 [E] | 1984 £11,000 [E] → £45,100 | 3,167 built; parts dear |
 
+### Car batch 18: the WRC class's road twins (12-21; every figure [E], no page opened)
+
+| id | Car (as a road car) | Used | Its WRC car | Used (a running example) |
+|---|---|---|---|---|
+| citrone-see4 | Citroen C4 Coupe VTS 2.0 (2004-10) | £2,500 | Citroen C4 WRC | £220,000 |
+| lanced-evo9 | Mitsubishi Lancer Evolution IX (2005-07) | £30,000 (parts dear) | Lancer WRC05 | £200,000 |
+| flabia-vrs | Skoda Fabia vRS 1.9 TDI (2003-07) | £1,800 (parts cheap) | Fabia WRC | £180,000 |
+| focust-rs | Ford Focus RS Mk2 (2009-10) | £17,000 | Focus RS WRC | £250,000 |
+| yawris-gr | Toyota GR Yaris (2020-) | £30,000 (parts dear) | GR Yaris Rally1 | £600,000 |
+| hiyundai-i20c | Hyundai i20 Coupe 1.0 T-GDI (2015-18) | £5,500 | i20 Coupe WRC | £400,000 |
+
+The six WRC cars of roster road cars (Impreza, Fiester, Xsarah, DeeEss3, Pollo R, Countryman)
+keep their roster values.
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.

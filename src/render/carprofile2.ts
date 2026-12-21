@@ -3,6 +3,7 @@
 // its line cap).
 import type { CarProfile } from "./carprofile.ts";
 import { BATCH17_PROFILES } from "./cars17profiles.ts";
+import { BATCH18_PROFILES } from "./cars18profiles.ts";
 
 /** The extra cars' profiles by roster id. */
 export const EXTRA_PROFILES: Record<string, CarProfile> = {
@@ -225,5 +226,5 @@ export const EXTRA_PROFILES: Record<string, CarProfile> = {
   'nissun-skylane': { len: 4.6, waist: 0.94, glass: [0.08, 0.7],
     roof: [[0, 0.7], [0.03, 0.95], [0.14, 1.2], [0.28, 1.33], [0.52, 1.34],
       [0.68, 1.0], [0.95, 0.75], [1, 0.55]] },
-  ...BATCH17_PROFILES,
+  ...BATCH17_PROFILES, ...BATCH18_PROFILES,
 };

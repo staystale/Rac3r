@@ -44,7 +44,7 @@ export const BATCH17_PROFILES: Record<string, CarProfile> = {
  * @param bonnet [from, until] the bonnet
  * @returns the lines
  */
-const crestsOf = (roof: [number, number], bonnet: [number, number]): Line[] => [
+export const crestsOf = (roof: [number, number], bonnet: [number, number]): Line[] => [
   [roof[0], roof[1], 0.3, 'shine'], [roof[0], roof[1], 0.7, 'soft'],
   [bonnet[0], bonnet[1], 0.3, 'shine'], [bonnet[0], bonnet[1], 0.7, 'soft'],
   [0.04, 0.96, 0.12, 'shine'], [0.04, 0.96, 0.88, 'shade'],

@@ -62,6 +62,18 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'toyoter-chasah:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
   'nissun-skylane:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
   'renolt-twingo:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  'wrz-awd:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'focust-rs:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'fiester-mk7:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'citrone-xsarah:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'citrone-see4:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'citrone-ds3rx:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'pollo-6r:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'hiyundai-i20c:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'yawris-gr:wrc': { tag: 'RALLY1', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'lanced-evo9:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'flabia-vrs:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'minnie-countryman:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
 };
 
 /**

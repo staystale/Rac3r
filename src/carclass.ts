@@ -131,7 +131,10 @@ const ALL_CLASSES: CarClass[] = [
       'citrone-see3:r5'] },
   // the WRC cars (2.0 turbo, 34 mm restrictor and the later Rally1): their own class above Rally2
   // and Group A; its race versions come with the cars (raceversions.ts, series 'wrc')
-  { family: 'rally', type: 'WRC', band: '', cars: [] },
+  { family: 'rally', type: 'WRC', band: '',
+    cars: ['wrz-awd:wrc', 'focust-rs:wrc', 'fiester-mk7:wrc', 'citrone-xsarah:wrc',
+      'citrone-see4:wrc', 'citrone-ds3rx:wrc', 'pollo-6r:wrc', 'hiyundai-i20c:wrc',
+      'yawris-gr:wrc', 'lanced-evo9:wrc', 'flabia-vrs:wrc', 'minnie-countryman:wrc'] },
   { family: 'rally', type: 'Group B', band: '',
     cars: ['rally-4x4', 'lunchia-037:groupb', 'vaxhaul-manta400:groupb',
       'fjord-rs200:groupb', 'renolt-cinqt2:groupb'] },
@@ -220,6 +223,12 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'toyoter-soopra': ['Sports', OVER_20], 'nissun-350zed': ['Sports', OVER_20],
   'em3-e46': ['Sports', OVER_20], 'renolt-twingo': ['Hatch', B15_16 + SPORT],
   'fiester-mk7': ['Hatch', UP_TO_12], 'folks-passatt20': ['Estate', B20],
+  // car batch 18: the WRC cars' road cars (the Impreza and the Countryman are in their road
+  // classes already)
+  'citrone-see4': ['Hatch', B20], 'lanced-evo9': ['Saloon', OVER_20 + SPORT],
+  'flabia-vrs': ['Hatch', B17_19], 'focust-rs': ['Hatch', OVER_20],
+  'yawris-gr': ['Hatch', OVER_20], 'hiyundai-i20c': ['Hatch', UP_TO_12],
+  'wrz-awd': ['Saloon', OVER_20 + SPORT], 'minnie-countryman': ['SUV', B15_16],
 };
 
 /**
@@ -336,14 +345,20 @@ function classOfBuildAt(key: string, levels: CarLevels): CarClass | null {
 }
 
 /**
- * The race version a road car is in at its levels: the first of its versions whose class it fits
- * (classOfBuildAt).
+ * The race version a road car is in at its levels: of the versions whose class it fits
+ * (classOfBuildAt), the most demanding - the one with the highest race levels in all (a car with
+ * a Kit car and a WRC version, at WRC levels, is in the WRC class); of equals, the first.
  * @param carId the roster id (an AI's "id#n" too)
  * @param levels its levels
  * @returns the build key, or null (its road class)
  */
-export const buildAt = (carId: string, levels: CarLevels): string | null =>
-  buildKeysOf(carId).find((key) => !!classOfBuildAt(key, levels)) ?? null;
+export function buildAt(carId: string, levels: CarLevels): string | null {
+  const fitting = buildKeysOf(carId).filter((key) => !!classOfBuildAt(key, levels));
+  const total = (key: string): number => (raceVersionOf(key)?.levels ?? [])
+    .reduce((sum, level) => sum + level, 0);
+  return fitting.reduce<string | null>((best, key) =>
+    best === null || total(key) > total(best) ? key : best, null);
+}
 
 /**
  * The race class a road version is in at its levels (see classOfBuildAt), or null.

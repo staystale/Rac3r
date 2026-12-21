@@ -60,6 +60,13 @@ const PAIRS: Record<string, number[]> = {
   'renolt-twingo': [4, 3, 4, 4, 8],
   'fiester-mk7': [3, 3, 3, 3, 8],
   'folks-passatt20': [3, 3, 3, 4, 8],
+  // car batch 18: the six new road twins of the WRC cars (their road rows: roadrows18.ts)
+  'citrone-see4': [5, 3, 4, 4, 8],
+  'lanced-evo9': [6, 3, 4, 4, 8],
+  'flabia-vrs': [3, 3, 3, 3, 8],
+  'focust-rs': [6, 3, 4, 4, 8],
+  'yawris-gr': [6, 3, 4, 4, 8],
+  'hiyundai-i20c': [3, 3, 3, 3, 8],
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
 const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk',

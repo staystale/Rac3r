@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'wrcclass',
+    added: '2026-12-21',
+    name: 'The WRC class: twelve WRC cars (batch 18 chunk 1), six with new road twins',
+    where: 'Test mode: GARAGE, CLASS RALLY, TYPE WRC (twelve cars), or the six road twins in '
+      + 'CLASS ROAD (Citrone See4 VTS, Mitsubushy Lanced Evo IX, Skode Flabia vRS, Fjord Focust '
+      + 'RS, Toyoter GR Yawris, Hiyundai i20 Coupay)',
+    try: 'Step the CAR arrow through TYPE WRC: each car shows its WRC name and sprite, with its '
+      + 'WRC kit (flares, wing, flaps). Race a rally stage in a WRC car with VS AI (AI CARS: '
+      + 'CLASS): the field is all WRC cars. Pick the Fiester, Xsarah, DeeEss3 or Pollo: they now '
+      + 'list in more than one class (the WRC beside their old one). Each road twin races as a '
+      + 'road car and, picked in the WRC list, as its WRC car.',
+    wrong: 'A WRC car that looks like another car or a sprite out of the game\'s pixel style, a '
+      + 'class with other cars in it, a car listed twice in one class, a field of mixed classes, '
+      + 'a WRC car that is slower than a Rally2 car, a pick that jumps to another version of the '
+      + 'car, a pit or fuel change, or any older car that drives or looks different.',
+  },
+  {
     id: 'flogger',
     added: '2026-12-21',
     name: 'Story FLOGGER: buy a used car from the swiped adverts',

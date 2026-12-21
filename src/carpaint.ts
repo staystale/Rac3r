@@ -2,6 +2,7 @@
 // the rims' finishes (cars.ts applyLivery / stockPaint, render/carsprite.ts).
 import { isRoadVersion } from './roadversions.ts';
 import { BATCH17_PAINT, BATCH17_TYRES } from './cars17tables.ts';
+import { BATCH18_TYRES } from './cars18tables.ts';
 // CHROME and GOLD: two finishes beside the palette, for every part (owner 11-07: "add gold and
 // chrome too"; "can chrome and gold be for every colour body second n 3rd too")
 export const RIM_FINISH: Record<string, string> = { chrome: '#d6d9df', gold: '#c9a227' };
@@ -434,5 +435,5 @@ export const TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; ri
   'em3-e46': DRIFT_TYRES,
   'coarsa-c': S1600_TYRES,
   // car batch 17: the Twingo's and the Fiester's race (gravel) set, the new cars' own
-  ...BATCH17_TYRES,
+  ...BATCH17_TYRES, ...BATCH18_TYRES,
 };

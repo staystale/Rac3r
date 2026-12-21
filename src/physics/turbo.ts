@@ -16,6 +16,7 @@
 
 /** One turbo engine's lag: s to build its boost, its torque's share without boost, anti-lag. */
 import { BATCH17_TURBO } from '../cars17tables.ts';
+import { BATCH18_TURBO } from '../cars18tables.ts';
 
 export interface TurboSpec { spoolS: number; naShare: number; antiLag?: boolean }
 
@@ -116,7 +117,7 @@ export const TURBO: Record<string, TurboSpec> = {
   'toyoter-chasah': { spoolS: 0.6, naShare: 0.5 },
   'nissun-skylane': { spoolS: 0.6, naShare: 0.5 },
   'smurt-roadstar': { spoolS: 0.5, naShare: 0.6 },
-  ...BATCH17_TURBO,
+  ...BATCH17_TURBO, ...BATCH18_TURBO,
 };
 
 /** A car as the turbo reads it: its spec's id, its boost level (written). */

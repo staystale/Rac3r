@@ -4,7 +4,8 @@
 // field it is dealt, so the table can be taken at one commit and compared with another:
 //   node tools/racerowscheck.mjs --write FILE   write the table (JSON) for this commit
 //   node tools/racerowscheck.mjs --diff FILE    compare this commit with a table written by
-//                                               another one; exit 1 on any difference
+//                                               another one; exit 1 on any difference (with
+//                                               --additions: new cars and versions are fine)
 //   node tools/racerowscheck.mjs                the self checks: old saves load the same, every
 //                                               version resolves, coverage of the tables
 // The table is written with road ids only (a race version's key is cut to its road id), so a
@@ -26,6 +27,10 @@ const racegrip = await import('../src/racegrip.ts');
 const roadversions = await import('../src/roadversions.ts');
 const buildpick = await import('../src/menu/buildpick.ts');
 const versions = await import('../src/raceversions.ts').catch(() => null);
+const { makeCar } = await import('../src/vehicle.ts');
+const { TYRE_LOOK, paintStockOf } = await import('../src/carpaint.ts');
+const { roadTyreLook } = await import('../src/roadrows.ts');
+const { looksOf } = await import('../src/upgradelooks.ts');
 
 const IS_NEW = !!versions;
 const { CAR_CLASSES, carClassOf, classLabel, classMates, seriesOf, buildClassAt, carNameAt,
@@ -50,6 +55,9 @@ function roadAnswers(id) {
   const stock = stockLevels(id);
   return {
     cls: label(carClassOf(id)), isRoad: isRoadVersion(id), stock,
+    spec: roundAll(makeCar(id).spec), tyreLook: TYRE_LOOK[id] ?? null, roadTyre: roadTyreLook(id),
+    paint: paintStockOf(id), looksAtRace: versions && versions.defaultBuildOf(id) ? looksOf(id,
+      carlevels.rallyLevels(id)) : null,
     mates: [...new Set(classMates(id, null).map(roadOf))].sort(),
     matesAtStock: [...new Set(classMates(id, stock).map(roadOf))].sort(),
   };
@@ -142,8 +150,12 @@ function table() {
  * @returns {string[]} lines
  */
 function differences(before, after) {
-  const lines = [];
+  const lines = [], isAdditionOk = process.argv.includes('--additions');
   const walk = (path, left, right) => {
+    if (isAdditionOk && (left === undefined || left === null)) return;
+    // (a list of names may only grow: the class lists)
+    if (isAdditionOk && Array.isArray(left) && left.every((entry) => typeof entry === 'string')
+      && Array.isArray(right) && left.every((entry) => right.includes(entry))) return;
     if (left && right && typeof left === 'object' && typeof right === 'object') {
       for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
         walk(path + '.' + key, left[key], right[key]);

@@ -6,6 +6,7 @@
 // roof and shoulders are). Painted once per livery and cached with the sprite: no cost a frame.
 import type { SpriteCtx } from './carsprite.ts';
 import { BATCH17_SHADE } from './cars17profiles.ts';
+import { BATCH18_SHADE } from './cars18profiles.ts';
 
 /** A tone: its colour and how much of it goes over the pixel. */
 type Tone = 'shine' | 'shade' | 'soft';
@@ -218,7 +219,7 @@ export const CAR_SHADE: Record<string, Line[] | null> = {
   'pugoat-206': null,
   'sylvya-s15': null, 'madza-rx7': null, 'toyoter-chasah': null, 'nissun-skylane': null,
   'honder-ess2000': null, 'smurt-roadstar': null,
-  ...BATCH17_SHADE,
+  ...BATCH17_SHADE, ...BATCH18_SHADE,
 };
 
 /** The sprite's pixels and what the step reads of them. */
