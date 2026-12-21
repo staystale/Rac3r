@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hwnonum',
+    added: '2026-12-21',
+    name: 'Highway AI wear no race numbers',
+    where: 'Test link + &hwnonum=1: a HIGHWAY race with AI',
+    try: 'Race on the highway: the AI cars have no race number on them, the same as your car. On '
+      + 'a circuit or stage the AI still wear their numbers.',
+    wrong: 'A number on an AI car on the highway, or numbers missing in an organised race.',
+  },
+  {
     id: 'flogger',
     added: '2026-12-21',
     name: 'Story FLOGGER: buy a used car from the swiped adverts',

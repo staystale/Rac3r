@@ -209,4 +209,7 @@ export const FIX = {
   // ?compassfinish=1 (owner 12-21): on a Dakar stage, once every gate is passed the compass points
   // to the finish line, as if it were the last gate (game/gates.ts nextGateHeading)
   compassfinish: atLoad('compassfinish'),
+  // ?hwnonum=1 (owner 12-21): the AI wear no race number off an organised event (the highway), as
+  // the player already does (game/racenumber.ts wornNumber); off, they keep theirs
+  hwnonum: atLoad('hwnonum'),
 };

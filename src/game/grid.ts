@@ -7,6 +7,8 @@ import { GRAVITY, ROSTER, PALETTE, applyTyre, tyreOf } from '../cars.ts';
 import { rimColour } from '../carpaint.ts';
 import { SPOKES } from '../render/wheelface.ts';
 import { HW_SLOT_STEP_M, hwGrid } from '../highwayrace.ts';
+import { isOrganised } from '../world/levels/category.ts';
+import { FIX } from '../core/fixes.ts';
 import { createAIDriver } from '../ai/circuit.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { tuneOf } from '../ai/tune.ts';
@@ -510,7 +512,8 @@ export function spawnAI(count: number = racerCount()) {
     // own sprite (cached by id), same physics
     car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim, ...aiPaintParts(i) };
     car.num = nums[i];
-    car.spec.num = nums[i];
+    // (?hwnonum: off an organised event - the highway - no race number is worn, as the player's)
+    car.spec.num = FIX.hwnonum && !isOrganised(LEVEL) ? 0 : nums[i];
     giveDriverName(car, driverNames[i]);
     // the field from the AI DRIVERS dials (the difficulty's preset unless moved)
     const tune = shared.aiTune || tuneOf(shared.aiDiff);
