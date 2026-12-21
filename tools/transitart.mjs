@@ -1,9 +1,10 @@
 // transitart.mjs - THE FLY'S TRANSIT SCENERY (src/game/transit.ts): long strips of real game
 // scenery seen from high up, PHOTOGRAPHED BY THE GAME ITSELF (as tools/thumbs.mjs makes the shipped
-// track thumbnails): each scene's level is loaded, the camera held over it (renderer.setScene) at a
-// zoom with full ground detail, every tile left to paint (renderer.standInFrame), the HUD
-// skipped; the shots are scaled down to the strip's scale and stitched into columns of the level,
-// the columns stacked into one strip whose joins (and its loop, end to start) are crossfaded.
+// track thumbnails): a scene is a few real levels of one kind; each gives a COLUMN of its own
+// ground (inside its floor, centred on its track as far as the floor allows): the level is loaded,
+// the camera held over it (renderer.setScene) at a zoom with full ground detail, every tile left to
+// paint (renderer.standInFrame), the HUD skipped; the shots are scaled down to the strip's scale,
+// and the columns stacked into one strip whose joins (and its loop, end to start) are crossfaded.
 // Written to assets/transit/<scene>.webp and assets/transit/index.json (game/transit.ts reads it),
 // with a JPEG preview in tools/scratch/transit/. Run it on the PC (a browser): when a scene's level
 // changes its look, or to add a scene.
@@ -16,18 +17,18 @@ import { startServer, launchBrowser, gotoGame } from './lib/browser.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'assets', 'transit');
 const PREVIEW = path.join(ROOT, 'tools', 'scratch', 'transit');
-// the scenes: a name and the real level each is cut from
+// the scenes: a name and the real levels its columns are cut from (a level whose floor is narrower
+// than a column is left out, and said)
 const SCENES = [
-  { id: 'city', level: 'moanaco' },
-  { id: 'motorsport', level: 'sillystone' },
-  { id: 'desert', level: 'dakar-1' },
-  { id: 'town', level: 'testcentre' },
-  { id: 'country', level: 'sweaty-lamb' },
+  { id: 'motorsport', levels: ['sillystone', 'brands-snatch', 'spa', 'monza'] },
+  { id: 'desert', levels: ['dakar-1', 'dakar-2', 'dakar-3'] },
+  { id: 'town', levels: ['testcentre', 'moanaco'] },
+  { id: 'country', levels: ['sweaty-lamb', 'killder', 'stage-llanfairsheepdip', 'ouninpohja'] },
 ];
 // image px a metre of a strip (the game scales it to the fly's peak, ~2.6 css px a metre; it is
-// blurred there); a column's width (it covers a landscape phone at the peak), the most columns and
-// the tallest column, m; the margin kept round the track, m
-const STRIP_PPM = 1, COLUMN_M = 360, MAX_COLUMNS = 4, MAX_HEIGHT_M = 900, MARGIN_M = 80;
+// blurred there); a column's width (it covers a landscape phone at the peak) and its most height,
+// m; the margin kept inside a level's floor, m; the floor's half-side without one (world/bounds.ts)
+const STRIP_PPM = 1, COLUMN_M = 360, MAX_HEIGHT_M = 800, FLOOR_MARGIN_M = 15, BASE_FLOOR = 260;
 // css px a side of one shot (its tiles fit the renderer's tile cache: 200), the zoom the shots
 // are taken at (over the tiles' hand-over 0.28: full ground detail), m a crossfade runs over
 const SHOT_PX = 1600, SHOT_ZOOM = 0.3, BLEND_M = 70, QUALITY = 0.82;
@@ -51,38 +52,43 @@ async function waitForTiles(page) {
 }
 
 /**
- * The part of a level a scene covers: its track's box with a margin, cut to the strip's limits.
+ * The column a level gives: inside its floor (level.bounds, or the square of level.floor), centred
+ * on its track as far as the floor allows, as tall as the floor allows up to MAX_HEIGHT_M.
  * @param page the game page (the level loaded)
- * @returns { left, top, columns, height } in m, and the renderer's px a metre at the shot zoom
+ * @returns { left, top, height } in m and the renderer's px a metre at the shot zoom, or null when
+ *   the floor is narrower than a column
  */
-async function areaOf(page) {
-  return page.evaluate(([zoom, column, most, tallest, margin]) => {
-    const game = window.__game, pts = game.level.subtrack ? game.level.subtrack.pts : [];
-    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+function columnOf(page) {
+  return page.evaluate(([zoom, column, tallest, margin, base, blend]) => {
+    const game = window.__game, level = game.level, pts = level.subtrack ? level.subtrack.pts : [];
+    const half = level.floor || base;
+    const floor = level.bounds || { x0: -half, x1: half, y0: -half, y1: half };
+    let midX = 0, midY = 0;
     for (const point of pts) {
-      left = Math.min(left, point.x); right = Math.max(right, point.x);
-      top = Math.min(top, point.y); bottom = Math.max(bottom, point.y);
+      midX += point.x / pts.length;
+      midY += point.y / pts.length;
     }
-    const midX = (left + right) / 2, midY = (top + bottom) / 2;
-    const columns = Math.max(1, Math.min(most, Math.ceil((right - left + 2 * margin) / column)));
-    const height = Math.min(tallest, bottom - top + 2 * margin);
-    game.renderer.setScene({ x: midX, y: midY, zoom });
-    return { left: midX - columns * column / 2, top: midY - height / 2, columns, height,
-      ppm: game.renderer.PPM };
-  }, [SHOT_ZOOM, COLUMN_M, MAX_COLUMNS, MAX_HEIGHT_M, MARGIN_M]);
+    const x0 = floor.x0 + margin, x1 = floor.x1 - margin, y0 = floor.y0 + margin;
+    const y1 = floor.y1 - margin;
+    if (x1 - x0 < column) return null;
+    const height = Math.min(tallest, y1 - y0 - blend);
+    const centre = Math.max(x0 + column / 2, Math.min(x1 - column / 2, midX));
+    const top = Math.max(y0, Math.min(y1 - height - blend, midY - height / 2));
+    game.renderer.setScene({ x: centre, y: top, zoom });
+    return { left: centre - column / 2, top, height, ppm: game.renderer.PPM };
+  }, [SHOT_ZOOM, COLUMN_M, MAX_HEIGHT_M, FLOOR_MARGIN_M, BASE_FLOOR, BLEND_M]);
 }
 
 /**
  * Photographs a column (and BLEND_M more below it), shot by shot.
  * @param page the game page
- * @param area the scene's area
- * @param column which column
+ * @param area the column
  * @returns the shots: { x, y } world top-left in m, and the PNG as base64
  */
-async function shootColumn(page, area, column) {
-  const shotM = SHOT_PX / area.ppm, left = area.left + column * COLUMN_M, shots = [];
+async function shootColumn(page, area) {
+  const shotM = SHOT_PX / area.ppm, shots = [];
   for (let y = area.top; y < area.top + area.height + BLEND_M; y += shotM) {
-    for (let x = left; x < left + COLUMN_M; x += shotM) {
+    for (let x = area.left; x < area.left + COLUMN_M; x += shotM) {
       await page.evaluate(([cx, cy, zoom]) => window.__game.renderer.setScene({ x: cx, y: cy,
         zoom }), [x + shotM / 2, y + shotM / 2, SHOT_ZOOM]);
       if (!await waitForTiles(page)) console.log('  tiles did not finish at', x | 0, y | 0);
@@ -100,26 +106,24 @@ async function shootColumn(page, area, column) {
  * @returns { webp, jpeg } as data URLs, and the strip's size
  */
 function stitch(page, scene) {
-  return page.evaluate(async ({ columns, area, shotM, scale, columnM, blendM, quality }) => {
+  return page.evaluate(async ({ columns, scale, columnM, blendM, quality }) => {
     const load = (png) => new Promise((done) => {
       const image = new Image();
       image.onload = () => done(image);
       image.src = 'data:image/png;base64,' + png;
     });
-    const wide = Math.round(columnM * scale), high = Math.round(area.height * scale);
-    const blend = Math.round(blendM * scale), shotPx = shotM * scale;
+    const wide = Math.round(columnM * scale), blend = Math.round(blendM * scale);
     // each column on its own canvas, BLEND below it too
     const canvases = [];
-    for (let index = 0; index < columns.length; index++) {
-      const canvas = document.createElement('canvas');
+    for (const { area, shots } of columns) {
+      const canvas = document.createElement('canvas'), shotPx = area.shotM * scale;
       canvas.width = wide;
-      canvas.height = high + blend;
+      canvas.height = Math.round(area.height * scale) + blend;
       const c2d = canvas.getContext('2d');
       c2d.imageSmoothingQuality = 'high';
-      const left = area.left + index * columnM;
-      for (const shot of columns[index]) {
-        c2d.drawImage(await load(shot.png), (shot.x - left) * scale, (shot.y - area.top) * scale,
-          shotPx, shotPx);
+      for (const shot of shots) {
+        c2d.drawImage(await load(shot.png), (shot.x - area.left) * scale,
+          (shot.y - area.top) * scale, shotPx, shotPx);
       }
       canvases.push(canvas);
     }
@@ -141,15 +145,50 @@ function stitch(page, scene) {
     };
     const strip = document.createElement('canvas');
     strip.width = wide;
-    strip.height = high * canvases.length;
+    strip.height = canvases.reduce((sum, canvas) => sum + canvas.height - blend, 0);
     const s2d = strip.getContext('2d');
     // the loop: the last column's tail goes on top of the strip first, the first column fades in
     const last = canvases[canvases.length - 1];
-    s2d.drawImage(last, 0, high, wide, blend, 0, 0, wide, blend);
-    canvases.forEach((canvas, index) => s2d.drawImage(fadedTop(canvas), 0, index * high));
+    s2d.drawImage(last, 0, last.height - blend, wide, blend, 0, 0, wide, blend);
+    let down = 0;
+    for (const canvas of canvases) {
+      s2d.drawImage(fadedTop(canvas), 0, down);
+      down += canvas.height - blend;
+    }
     return { webp: strip.toDataURL('image/webp', quality),
       jpeg: strip.toDataURL('image/jpeg', 0.85), width: strip.width, height: strip.height };
   }, scene);
+}
+
+/**
+ * Loads a level and photographs its column.
+ * @param browser the browser
+ * @param server the game's server
+ * @param levelId the level
+ * @param errors the page errors so far (added to)
+ * @returns { area, shots } or null when the level's floor is too narrow
+ */
+async function levelColumn(browser, server, levelId, errors) {
+  const context = await browser.newContext({ viewport: { width: SHOT_PX, height: SHOT_PX },
+    deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.on('pageerror', (err) => errors.push(levelId + ': ' + err.message));
+  await gotoGame(page, `${server.url}/index.html?touch=1&guide=0&menu=0&night=0&skip=hud`
+    + `&level=${levelId}&car=hatch-rwd`, 'window.__game.level');
+  await page.mouse.click(SHOT_PX / 2, SHOT_PX / 2);
+  await page.waitForTimeout(2500);
+  await page.addStyleTag({ content: 'body *:not(canvas){visibility:hidden !important}'
+    + ' canvas{visibility:visible !important}' });
+  const area = await columnOf(page);
+  let column = null;
+  if (area) {
+    area.shotM = SHOT_PX / area.ppm;
+    column = { area, shots: await shootColumn(page, area) };
+    console.log(`  ${levelId}: column at x ${Math.round(area.left)}, y ${Math.round(area.top)},`
+      + ` ${Math.round(area.height)} m`);
+  } else console.log(`  ${levelId}: floor narrower than a column - left out`);
+  await context.close();
+  return column;
 }
 
 const only = process.argv[2] ? new Set(process.argv[2].split(',')) : null;
@@ -161,30 +200,23 @@ const errors = [];
 const made = [];
 try {
   for (const scene of SCENES.filter((one) => !only || only.has(one.id))) {
-    const context = await browser.newContext({ viewport: { width: SHOT_PX, height: SHOT_PX },
-      deviceScaleFactor: 1 });
-    const page = await context.newPage();
-    page.on('pageerror', (err) => errors.push(scene.id + ': ' + err.message));
-    await gotoGame(page, `${server.url}/index.html?touch=1&guide=0&menu=0&night=0&skip=hud`
-      + `&level=${scene.level}&car=hatch-rwd`, 'window.__game.level');
-    await page.mouse.click(SHOT_PX / 2, SHOT_PX / 2);
-    await page.waitForTimeout(2500);
-    await page.addStyleTag({ content: 'body *:not(canvas){visibility:hidden !important}'
-      + ' canvas{visibility:visible !important}' });
-    const area = await areaOf(page), columns = [];
-    for (let column = 0; column < area.columns; column++) {
-      columns.push(await shootColumn(page, area, column));
+    const columns = [];
+    for (const levelId of scene.levels) {
+      const column = await levelColumn(browser, server, levelId, errors);
+      if (column) columns.push(column);
     }
-    const result = await stitch(page, { columns, area, shotM: SHOT_PX / area.ppm,
-      scale: STRIP_PPM, columnM: COLUMN_M, blendM: BLEND_M, quality: QUALITY });
+    if (!columns.length) continue;
+    const context = await browser.newContext();
+    const result = await stitch(await context.newPage(), { columns, scale: STRIP_PPM,
+      columnM: COLUMN_M, blendM: BLEND_M, quality: QUALITY });
+    await context.close();
     const webp = Buffer.from(result.webp.split(',')[1], 'base64');
     fs.writeFileSync(path.join(OUT, scene.id + '.webp'), webp);
     fs.writeFileSync(path.join(PREVIEW, 'strip-' + scene.id + '.jpg'),
       Buffer.from(result.jpeg.split(',')[1], 'base64'));
     made.push({ id: scene.id, file: scene.id + '.webp', ppm: STRIP_PPM });
-    console.log(`${scene.id}: ${scene.level}, ${area.columns} columns x ${Math.round(area.height)}`
-      + ` m, ${result.width}x${result.height} px, ${(webp.length / 1024).toFixed(0)} KB`);
-    await context.close();
+    console.log(`${scene.id}: ${columns.length} columns, ${result.width}x${result.height} px, `
+      + `${(webp.length / 1024).toFixed(0)} KB`);
   }
   // (the list keeps the scenes not made this run)
   const listFile = path.join(OUT, 'index.json');
