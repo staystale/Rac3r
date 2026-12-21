@@ -37,6 +37,7 @@ import type { AiEntry, HurtEntry } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
 import type { RaceFlow } from '../raceflow.ts';
 import { stepAIRange } from '../physics/lowrange.ts';
+import { addSimMs, simNow } from '../ui/simclock.ts';
 import { aiPitPutBack, pitRule, pitsOn } from './pitstop.ts';
 import { hitchTrailer, towedBodies, type Tractor } from '../physics/trailer.ts';
 import { aiTrailers, mendAiRig, stepRigTrailer } from './rigstep.ts';
@@ -382,21 +383,33 @@ export function stepAICar(entry: AiEntry, dt: number) {
   car.tcsOn = !!game.car.tcsOn && !!(car.spec.aids && car.spec.aids.tcs);
   try {
     const v0x = car.vx, v0y = car.vy;
+    const clampT0 = simNow();
     clampWorld(car, dt);
     hit(car, v0x, v0y);
+    addSimMs('simClamp', clampT0);
+    const injuryT0 = simNow();
     if (!entry.held) stepAIInjury(entry, dt);
+    addSimMs('simAiRest', injuryT0);
+    const groundT0 = simNow();
     applyGround(car, dt);
+    addSimMs('simGround', groundT0);
     // (a finished car at a cruise - game/cooldown.ts)
+    const thinkT0 = simNow();
     const want = entry.held || aiWant(entry, dt);
+    addSimMs('simAiThink', thinkT0);
     // the AI's brake lights show its brakes
     car.brakeLight = game.start.placed ? 0 : want.brake;
     car.handbrakeOn = want.handbrake && !game.start.placed ? 1 : 0;
+    const physicsT0 = simNow();
     stepAIPhysics(entry, want, dt);
+    addSimMs('simAiPhysics', physicsT0);
     assertFinite(car);
     if (entry.held) return;
+    const restT0 = simNow();
     // the JOKER gate, counted for every AI exactly as for the player (stepJoker)
     stepAIJoker(entry);
     stepAIStuck(entry, dt);
+    addSimMs('simAiRest', restT0);
   // an AI car that breaks is put back on the road, never allowed to stop the game
   } catch {
     recoverAI(entry);

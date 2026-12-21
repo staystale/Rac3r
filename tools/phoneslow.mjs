@@ -1,7 +1,7 @@
 // phoneslow.mjs - what is in the owner's phone's DROPPED frames (TODO: frame drops, 12-20).
 // Reads the phone report (?report=1, src/ui/report.ts) as a STREAM, line by line, so a 300 MB log
 // never sits in memory, and prints aggregated tables only: no raw rows, no queries, no URLs.
-//   node tools/phoneslow.mjs <report.jsonl> [--json out.json] [--start-s N] [--since ISO]
+//   node tools/phoneslow.mjs <report.jsonl> [--json out.json] [--start-s N] [--since ISO] [--until ISO]
 // A frame is SLOW above 25 ms (a missed 60 Hz refresh). Each race frame (menu flag 0) gets ONE
 // class, the first that fits in this order (a frame's gap is paid for by the work BEFORE it, so
 // the class looks at this frame and the one before):
@@ -19,6 +19,8 @@
 // This frame's own work is a result of the gap (the sim runs catch-up steps for a long gap).
 // Rows are the ReportFrame fields (13), then the GPU stats' 22 (35 in all, since 11-28); older
 // rows are shorter (6, 9, 12, 13): the missing flags are left off, never guessed.
+// Rows since the sim clock (ui/simclock.ts, 12-21) carry SIM_PARTS more numbers on the END: the
+// sim's ms by section; printSimClock tabulates them. Shorter rows have none.
 // Times in the log are UTC. Runs whose median frame is 30 ms or more (iOS Low Power Mode, a hot
 // phone) are left out of every table and counted on their own line.
 import { createReadStream } from 'node:fs';
@@ -36,6 +38,10 @@ const MIN_LEVEL_FRAMES = 1500;   // levels with fewer race frames are not listed
 const FULL_ROW = 35;        // first row with the GPU stats
 const LAYERS = ['ground', 'shade', 'deck', 'still', 'props', 'overhead', 'fx', 'rain', 'night',
   'blit', 'cars', 'hud'];
+const SIM_AT = 35;          // the first sim-clock field in a row with it (the end of a full row)
+const SIM_PARTS = ['physics', 'ai', 'aiPhysics', 'aiThink', 'aiRest', 'clamp', 'ground', 'traffic', 'contacts', 'cones', 'marks',
+  'lamps', 'world', 'flow', 'stepsTotal', 'slowestStep'];
+const SIM_HEAVY_MS = 6;     // a sim over this is a heavy one (the report's "sim over 6 ms")
 const LAYER_AT = 20;        // the first layer's index in a full row
 const CLASSES = ['stall', 'fence', 'start', 'post', 'warm', 'upload', 'js', 'chain', 'late', 'low'];
 // what the frame BEFORE did, each tested for the slow rate it brings (printFactors)
@@ -72,6 +78,7 @@ const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : '
 const FILE = args[0];
 const START_S = Number(option('--start-s') || 6);
 const SINCE = option('--since');
+const UNTIL = option('--until');
 const JSON_OUT = option('--json');
 
 /**
@@ -94,6 +101,8 @@ function newTally() {
     // the layers' ms summed over the frame before: normal frames, and each slow class
     layerNormal: zeros(LAYERS.length), normalCount: 0,
     layerByClass: CLASSES.map(() => zeros(LAYERS.length)),
+    // the sim clock: frames, and the sections' ms summed, for all frames and for sim over 6 ms
+    simFrames: zeros(2), simSums: [zeros(SIM_PARTS.length), zeros(SIM_PARTS.length)],
     // the gap of slow frames: 26-40, 41-70, 71-150, 151-249 ms
     gaps: zeros(4),
     // the frame before's flags over all frames (for the lift)
@@ -138,6 +147,8 @@ function frameOf(row) {
     fence: full && (row[14] >= 0 || row[16] >= 0), late: full ? row[18] : 0,
     js: row[1] + row[2], pos: -1,
     layers: full ? row.slice(LAYER_AT, LAYER_AT + LAYERS.length) : null,
+    simParts: row.length >= SIM_AT + SIM_PARTS.length
+      ? row.slice(SIM_AT, SIM_AT + SIM_PARTS.length) : null,
   };
 }
 
@@ -208,6 +219,20 @@ function addHeavy(tally, heavy) {
 }
 
 /**
+ * Adds a frame's sim clock (if the row has it) to the tally: all frames, and heavy-sim frames.
+ * @param {object} tally the run's tally
+ * @param {object} cur the frame
+ */
+function addSimParts(tally, cur) {
+  if (!cur.simParts) return;
+  const buckets = cur.simParts[SIM_PARTS.indexOf('stepsTotal')] > SIM_HEAVY_MS ? [0, 1] : [0];
+  for (const bucket of buckets) {
+    tally.simFrames[bucket]++;
+    cur.simParts.forEach((millis, index) => { tally.simSums[bucket][index] += millis; });
+  }
+}
+
+/**
  * Adds any frame to the tally's base rates.
  * @param {object} tally the run's tally
  * @param {object} cur the frame
@@ -216,6 +241,7 @@ function addHeavy(tally, heavy) {
  */
 function addAny(tally, cur, prev, seconds) {
   tally.frames++;
+  addSimParts(tally, cur);
   if (cur.full) {
     tally.workSum += cur.work;
     tally.workFrames++;
@@ -348,7 +374,8 @@ async function readRuns() {
     if (!line) continue;
     let post;
     try { post = JSON.parse(line); } catch { continue; }
-    if (!post.frames || !post.frames.length || (SINCE && post.at < SINCE)) continue;
+    if (!post.frames || !post.frames.length || (SINCE && post.at < SINCE)
+      || (UNTIL && post.at >= UNTIL)) continue;
     const key = post.session + '|' + post.level;
     if (!runs.has(key)) runs.set(key, makeRun(post));
     const run = runs.get(key);
@@ -579,6 +606,30 @@ function printLayers(title, tally) {
 }
 
 /**
+ * Prints the sim clock: the sections' mean ms over all frames and over frames whose steps took
+ * over SIM_HEAVY_MS together (rows with the clock only).
+ * @param {string} title the title
+ * @param {object} tally the tally
+ */
+function printSimClock(title, tally) {
+  console.log(`\n${title}`);
+  if (!tally.simFrames[0]) {
+    console.log('(no rows with the sim clock)');
+    return;
+  }
+  console.log(`| frames | n | ${SIM_PARTS.join(' | ')} |`);
+  console.log(`|---|---|${SIM_PARTS.map(() => '---').join('|')}|`);
+  ['all frames', `sim steps over ${SIM_HEAVY_MS} ms`].forEach((name, bucket) => {
+    const mean = tally.simSums[bucket].map((sum) => (sum / (tally.simFrames[bucket] || 1))
+      .toFixed(2));
+    console.log(`| ${name} | ${tally.simFrames[bucket]} | ${mean.join(' | ')} |`);
+  });
+  console.log('(ai holds aiPhysics, aiThink, aiRest (injury, joker, stuck); ground = applyGround, in physics and ai; clamp (cars against the fence, barriers, solids) '
+    + 'sits in physics and ai; lamps = police, lamps, flashes, roof flaps; what no other '
+    + 'section holds is stepsTotal less them; slowestStep is the frame\'s slowest single step)');
+}
+
+/**
  * Splits the runs: capped ones are counted and left out.
  * @param {Map<string, object>} runs the runs
  * @returns {{kept: object[], capped: object[]}} the runs kept and the capped ones
@@ -621,6 +672,7 @@ async function main() {
     printJsBuckets(`SLOW by the frame before's JS, ${name}`, tally);
     printShapes(`SHAPES, ${name}`, tally);
     printLayers(`LAYERS, ${name}`, tally);
+    printSimClock(`SIM CLOCK, ${name}`, tally);
   }
   if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ groups }, null, 1));
 }

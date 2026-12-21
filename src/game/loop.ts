@@ -25,6 +25,7 @@ import { aiTrailers } from './rigstep.ts';
 import { takeMenuTaps } from '../menu/widgets.ts';
 import { readNextSprite } from '../render/spritepixels.ts';
 import { newBodyFrame } from '../render/rollbody.ts';
+import { addSimMs, noteSimStep, simNow } from '../ui/simclock.ts';
 import { addLayerMs, statFrameStart, statNow, takeFrameStats } from '../ui/gpustat.ts';
 import {
   updateFpsMeter, readFrameInput, stepCarSignals, openGuideOnLanding, stepCarPhysics,
@@ -118,6 +119,22 @@ export function interpolateAiCars() {
  * @returns false when the step must end the frame's stepping (the car was recovered)
  */
 export function stepWorld(inp: CarInput) {
+  const stepT0 = simNow();
+  if (!stepPlayerPart(inp)) return false;
+  const aiT0 = simNow();
+  stepAI(PHYSICS_STEP_SECONDS);
+  addSimMs('simAi', aiT0);
+  stepRestOfWorld(inp);
+  noteSimStep(stepT0);
+  return true;
+}
+
+/**
+ * The first part of a sim step: the player car, the rules, the highway, up to the AI.
+ * @param inp this frame's input
+ * @returns false when the step must end the frame's stepping (the car was recovered)
+ */
+function stepPlayerPart(inp: CarInput) {
   // The lab says what the ground under the car is doing; the car's own suspension answers.
   // Before step, so the load is right for the forces computed this step rather than one step
   // stale. remember the pose BEFORE this step, for the render interpolation below
@@ -126,7 +143,11 @@ export function stepWorld(inp: CarInput) {
   placeField(PHYSICS_STEP_SECONDS);
   // ?pitstops: the limiter, the box, the hold for the work (game/pitstop.ts)
   // (its use and weight, the engine fading dry - game/fuel.ts)
-  if (!stepCarPhysics(fuelStep(game.car, pitInput(inp), PHYSICS_STEP_SECONDS))) return false;
+  const physicsT0 = simNow();
+  const driven = stepCarPhysics(fuelStep(game.car, pitInput(inp), PHYSICS_STEP_SECONDS));
+  addSimMs('simPhysics', physicsT0);
+  if (!driven) return false;
+  const flowT0 = simNow();
   showFuelGauge();
   shared.lastGood.x = game.car.x;
   shared.lastGood.y = game.car.y;
@@ -149,10 +170,21 @@ export function stepWorld(inp: CarInput) {
     [game.car, ...game.ai.map((entry) => entry.car), ...game.traffic.cars]);
   // (a solo run with a finish: only yours - the flow reads it to find the line)
   else if (LEVEL.endless && game.flow) hwFrames(hwLevel(), [game.car]);
-  stepAI(PHYSICS_STEP_SECONDS);
+  addSimMs('simFlow', flowT0);
+  return true;
+}
+
+/**
+ * The last part of a sim step: the race flow, the world's weather and clock, the traffic.
+ * @param inp this frame's input
+ */
+function stepRestOfWorld(inp: CarInput) {
+  const flowT0 = simNow();
   stepRaceFlow();
   stepMission(PHYSICS_STEP_SECONDS);
   stepDriftRun(PHYSICS_STEP_SECONDS, inp);   // (your run's judge)
+  addSimMs('simFlow', flowT0);
+  const worldT0 = simNow();
   // the weather (weather.ts): a change of sky is news on the HUD (on the MOBILE difficulty only)
   const news = stepWeather(PHYSICS_STEP_SECONDS);
   if (news && shared.aiDiff === MOBILE_MODE)
@@ -163,11 +195,15 @@ export function stepWorld(inp: CarInput) {
   stepCoverField(PHYSICS_STEP_SECONDS);
   // oil next to water runs into it (world/oil.ts)
   stepOil(PHYSICS_STEP_SECONDS);
+  addSimMs('simWorld', worldT0);
   const tcars = game.traffic.cars;
   stepTrafficContacts(tcars);
+  const conesT0 = simNow();
   stepLooseCones(tcars);
+  addSimMs('simCones', conesT0);
+  const marksT0 = simNow();
   stepTyreMarks(tcars);
-  return true;
+  addSimMs('simMarks', marksT0);
 }
 
 /**

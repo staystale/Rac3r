@@ -603,3 +603,92 @@ after a post 1.0-1.5 % slow against 0.33 %): not in the game without ?report=1.
 - Whether the late-race upload burst is wear repaints, and turini / croatia on tilecost (section 4: the
   job did not finish).
 - The effect of anything: all gains here are bounds from the tables, nothing was built or A/B timed.
+
+## 7. Results, 12-21 (worker FV: sim clock, Fix 3 data, Fix 4 memo)
+
+### 7.1 The sim clock (report only)
+
+`ui/simclock.ts`: 16 numbers at the END of each `?report=1` row (after the 35; names in each post's
+`stat.fields`; older rows are shorter and still read). Sections of one sim step, summed over the frame's
+steps: `simPhysics` (the player car), `simAi` (all of stepAI; holds `simAiPhysics`, `simAiThink`,
+`simAiRest`), `simClamp` and `simGround` (nested in physics and ai: clampWorld, applyGround), `simTraffic`,
+`simContacts`, `simCones`, `simMarks`, `simLamps`, `simWorld`, `simFlow`, then `simStepMs` (all steps) and
+`simStepMax` (the slowest single step). `tools/phoneslow.mjs` prints a SIM CLOCK table (all frames / steps over
+6 ms); `SIMCLOCK=1 node tools/framecheck.mjs <level> "&report=1&ai=5"` prints it for a PC run.
+Without `?report=1` there is no clock read and no allocation (one `if` per section).
+
+PC, CPU x4, 844x390, autodrive, `&ai=5`, 45 s after the green (framecheck SPAN_S=45), mean ms per frame
+(the sum of that frame's steps), over the frames whose steps took over 6 ms together (the last PC job
+of three; whaanga and mexico read alike in the one before, the highway differs most):
+
+| level | frames with steps > 6 ms | steps | ai | of it think / physics / rest | ground | clamp | player phys | cones | flow | marks | contacts |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| whaanga | 723 of 775 | 13.30 | 8.16 | 2.76 / 1.84 / 0.52 | 2.35 | 1.14 | 1.34 | 1.49 | 0.92 | 0.70 | 0.37 |
+| mexico | 629 of 689 | 13.53 | 8.18 | 3.09 / 2.11 / 0.34 | 2.34 | 0.75 | 1.40 | 1.73 | 0.83 | 0.72 | 0.32 |
+| highway | 577 of 1340 | 12.29 | 8.21 | 3.03 / 1.55 / 0.38 | 2.28 | 1.52 | 1.32 | 0.25 | 0.74 | 0.51 | 0.59 |
+| turini (solo stage, no AI moving) | 99 of 1350 | 7.94 | 0.05 | - | - | 0.43 | 4.89 | 0.65 | 0.34 | 0.70 | 0 |
+
+(ground and clamp are inside physics and ai, not extra. The highway's earlier run had steps 17.2 in its
+heavy frames and 9.5 over all frames, this one 12.3 and 5.3: the PC was busier. Read the shares, not the ms.)
+
+What a sim step over 6 ms spends its time on: the AI cars, 61-67 % of the step on the three AI levels, and
+inside the AI the driver's decision (`aiWant`, about a third), `applyGround` (about a quarter; it is also the
+player's ground), the AI cars' own physics step (about a fifth) and clampWorld (about a tenth); then the loose
+cones step (1.5-1.7 ms, 11-13 % on whaanga and mexico), the player's physics 1.3-1.4 ms and the race flow
+0.7-0.9 ms. Traffic and its contacts are small except on the highway (contacts 0.59). The step is heavy in
+every step, not one spike in a frame: the frame's slowest step has a median of 6.2 ms on whaanga and 6.5 on
+mexico (p99 12-14 ms); so "one expensive step" is the normal AI step on these levels at x4, not a rare event.
+Rare long steps exist too (max single step 300 ms whaanga, 270 ms mexico, 50-230 ms highway: loading or a
+GC, not named). turini has no AI moving here: its 99 heavy frames are the player's physics (4.9 ms).
+
+### 7.2 Fix 3, the start window: the phone log
+
+Copied the log first (read only). It ends 12-20 22:xx UTC; loading-all became the default at 23:01, so it holds
+NO run made with the default. It does hold 12-20 17:00-22:00 runs with `?loadall=1`: 23 runs, 267,830 race
+frames (8,199 in the first 6 s), against 12-12..12-16 runs without it: 137 runs, 1,052,263 frames (50,089 in
+the first 6 s). `node tools/phoneslow.mjs <copy> --since 2026-12-20` against `--since 2026-12-12 --until
+2026-12-17` (new `--until`), first 6 s: slow frames 0-3 s 1.64 % -> 1.23 %, 3-6 s 0.57 % -> 1.08 %,
+0-6 s together 590 of 50,089 (1.18 %) -> 96 of 8,199 (1.17 %). The 'start' class share of all slow frames
+12.4 % -> 7.2 %. The frame before a slow 'start' frame: HUD layer 4.69 -> 1.90 ms, cars 4.05 -> 2.80 ms,
+ground 1.21 -> 1.59 ms (88 slow start frames against 557). The levels differ between the two sets (the 12-20
+runs are a few levels), so these are indications from a small sample: 96 slow frames. The owner's morning
+`?report=1` runs on the default will be the first of the new loading; rerun the same two commands on them.
+
+### 7.3 Fix 4, ?subtrackmemo
+
+Built: `world/subtrackmemo.ts segmentsForTile` cuts the grid's segment list once per ground tile (the snow
+edge band's 8 m chunk in `render/glfield.ts fillEdgeBand`, the shade tile in `render/roadheight.ts`) and
+`tyrewall.ts querySubtrackAmong` scans only those. The sim's own calls (zones, terrain, AI) are not touched.
+Same by construction (see ENGINE.md); proved by `tools/subtrackmemocheck.mjs`: 101 levels, 4,790,880 probes
+at all three query levels, 0 different (and 3,232 different of 44,280 when a segment is dropped on purpose:
+the check does fire).
+
+Timing, PC, node, `tools/subtrackmemotime.mjs` (400 chunks of 8 m along and beside the road, the median of 7
+passes after a JIT pass), five back-to-back pairs per level, off then on, order swapped each pair:
+
+| level | edge band off (ms per 400 chunks) | edge band on | road height off | road height on |
+|---|---|---|---|---|
+| crossovercross | 760 / 736 / 743 / 737 / 735 | 629 / 649 / 645 / 711 / 696 | 35.9 / 36.8 / 37.4 / 35.6 / 35.5 | 45.5 / 44.6 / 46.6 / 47.9 / 45.5 |
+| whaanga | 988 / 994 / 979 / 1005 / 986 | 985 / 958 / 954 / 947 / 950 | 58.3 / 59.9 / 61.2 / 63.7 / 62.7 | 77.1 / 76.7 / 74.4 / 74.0 / 75.2 |
+
+Edge band: crossovercross median 737 -> 649 ms (-12 %, 0.22 ms a chunk), whaanga 988 -> 954 ms (-3.5 %,
+0.09 ms a chunk). Road height: slower, crossovercross 35.9 -> 45.5 ms (+27 %), whaanga 61.2 -> 75.2 (+23 %),
+because `roadheight.ts` already keeps each 2 m square's height (KEPT), so its queries are few and the cut
+costs more than it saves. Why the edge band gains so little: a road's padded boxes overlap, so the tile's list
+is about the cell's list (crossovercross 72 segments in a tile on the road against 62 for a grid cell on average;
+whaanga 151 against 27, the cells beside the road being larger than that mean). A node CPU profile of the edge band puts 46 % of its time in querySubtrackInto itself.
+(Laptop numbers, one pair: edge 512 -> 490 ms, road height 29.7 -> 42.7 ms.)
+
+### 7.4 Candidates the clock names (not built)
+
+- applyGround is about a quarter of the AI part and 2.2-2.4 ms of a heavy step on the AI levels; the ground
+  lookups under it (zones, surface by the subtrack) are the sim's own calls: a per-car cache needs simhash
+  TOTAL identical to be allowed.
+- The loose-cone step (`stepLooseCones`, 1.5-1.7 ms on whaanga / mexico) builds `looseField`, `startVel` and
+  closures every step even when nothing is loose near a car: an identical-result skip when no cone is awake
+  is possible; simhash decides.
+- `aiWant` (about a third of the AI time) is the AI's decision: out of scope (the AI is not to run at a lower
+  rate).
+- The edge band is 1.8-2.5 ms a chunk at x1 on the PC and is made once per chunk as the car drives: its
+  queries are mostly the 8 probes round each road square; an exact early-out ("some segment within half
+  the width" instead of "the nearest segment") gives the same yes/no and could stop at the first hit.

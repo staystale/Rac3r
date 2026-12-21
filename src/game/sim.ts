@@ -46,6 +46,7 @@ import { stepLiquidSounds } from './liquidsounds.ts';
 import { stepMoreSounds } from './moresounds.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { aiTrailers, stepRigTrailer } from './rigstep.ts';
+import { addSimMs, simNow } from '../ui/simclock.ts';
 import { towedBodies } from '../physics/trailer.ts';
 
 export function recoverCar(why: unknown) {
@@ -277,9 +278,13 @@ export function stepCarPhysics(inp: CarInput) {
     // the fence, buildings, barriers, trees ... or a bridge's or tunnel's walls
     // (the world's movers - a rail bridge's train - on the sim clock)
     advanceWorldClock(PHYSICS_STEP_SECONDS);
+    const clampT0 = simNow();
     clampWorld(game.car, PHYSICS_STEP_SECONDS);
     hit(game.car, pv0x, pv0y);
+    addSimMs('simClamp', clampT0);
+    const groundT0 = simNow();
     applyGround(game.car, PHYSICS_STEP_SECONDS);
+    addSimMs('simGround', groundT0);
     // (?rollgrid: carried on its slot - placed this step, not driven: game/rollgrid.ts)
     const carried = !!game.start.placed;
     // ROLLOVER (roll.ts): a rolling / overturned car has no tyres to drive on — the body
@@ -510,10 +515,12 @@ function stepTrafficRig(car: Tractor, brake: number, dt: number) {
 export function stepTrafficContacts(tcars: TrafficVehicle[]) {
   // TRAFFIC: driven after the AI (it reads where everyone is), then in the SAME contact pass as
   // you and the AI — full contact, damage
+  const trafficT0 = simNow();
   if (tcars.length || game.traffic.want || game.traffic.parked.length) game.traffic.step(
     PHYSICS_STEP_SECONDS,
     { player: game.car, others: realCars(), visible: onScreen,
       held: startHeld(), stepRig: stepTrafficRig });
+  addSimMs('simTraffic', trafficT0);
   // the wake (physics/wake.ts) on the racers on the ground; a car in the air, or alone, has none
   for (const racer of [game.car, ...game.ai.map((entry) => entry.car)])
     racer.dragMul = racer.wakeDown = 1;
@@ -524,13 +531,16 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
       ...(aiTrailers() as unknown as typeof game.car[])],
       all = tcars.length ? [...racers, ...tcars] : racers,
       startVel = all.map((racer) => [racer.vx, racer.vy]);
+    const contactsT0 = simNow();
     carContacts(all);
     // (the drivers running into a car - their speed changed by it - a police car may
     // see)
     noteTouches(all, startVel);
     all.forEach((racer, i) => hit(racer, startVel[i][0], startVel[i][1]));
     if (game.ai.length) wakeStep(racers.filter(onGround));
+    addSimMs('simContacts', contactsT0);
   }
+  const lampsT0 = simNow();
   stepPoliceGame();
   // (every car's lamps on the sim clock - game/flashes.ts)
   stepAllLamps();
@@ -539,6 +549,7 @@ export function stepTrafficContacts(tcars: TrafficVehicle[]) {
   // a stock car's roof flaps (physics/roofflaps.ts)
   for (const racer of [game.car, ...game.ai.map((entry) => entry.car)])
     roofFlapStep(racer, PHYSICS_STEP_SECONDS);
+  addSimMs('simLamps', lampsT0);
 }
 
 /**
