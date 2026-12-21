@@ -29,12 +29,13 @@ const SCENES = [
 // blurred there); a column's width (it covers a landscape phone at the peak) and its most height,
 // m; the margin kept inside a level's floor, m; the floor's half-side without one (world/bounds.ts)
 const STRIP_PPM = 1, COLUMN_M = 360, MAX_HEIGHT_M = 800, FLOOR_MARGIN_M = 15, BASE_FLOOR = 260;
-// css px a side of one shot (its tiles fit the renderer's tile cache: 200), the zoom the shots
+// css px a side of one shot (about 16 tiles: the renderer paints 1-4 a frame, so a bigger shot
+// never finishes on the PC's software renderer), the zoom the shots
 // are taken at (over the tiles' hand-over 0.28: full ground detail), m a crossfade runs over
-const SHOT_PX = 1600, SHOT_ZOOM = 0.3, BLEND_M = 70, QUALITY = 0.82;
-// ms the tiles are given at the most, and checked every (a 1600 px view paints well inside the
-// most; renderer.standInFrame does not always settle at this size, so the most is the wait)
-const TILE_WAIT_MS = 6000, TILE_POLL_MS = 250;
+const SHOT_PX = 800, SHOT_ZOOM = 0.3, BLEND_M = 70, QUALITY = 0.82;
+// ms the tiles are given at the most (renderer.standInFrame says when they are all painted), and
+// checked every
+const TILE_WAIT_MS = 20000, TILE_POLL_MS = 250;
 
 /**
  * Waits until every tile in view is painted (three checks in a row), or the wait runs out.
@@ -104,7 +105,7 @@ async function shootColumn(page, area) {
     for (let x = area.left; x < area.left + COLUMN_M; x += shotM) {
       await page.evaluate(([cx, cy, zoom]) => window.__game.renderer.setScene({ x: cx, y: cy,
         zoom }), [x + shotM / 2, y + shotM / 2, SHOT_ZOOM]);
-      await waitForTiles(page);
+      if (!await waitForTiles(page)) console.log(`  tiles not all painted at ${x | 0}, ${y | 0}`);
       shots.push({ x, y, png: (await page.screenshot()).toString('base64') });
     }
   }
