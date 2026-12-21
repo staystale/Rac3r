@@ -5,7 +5,7 @@
 // runs unless the hub is up (shared.hub).
 import { releaseCar } from '../ai/standing.ts';
 import { myPitch } from '../world/levels/storyhubmap.ts';
-import { ZOOM_MIN } from '../render.ts';
+import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
 
 /** A rectangle of the screen, css px. */
@@ -25,6 +25,10 @@ let free: Free | null = null;
 // the view held now (to find where a world point is on screen)
 let current: Scene | null = null;
 
+/** @returns css px a metre is at zoom 1 (render.ts resize: renderer.PPM already has the zoom in) */
+const basePpm = (): number => Math.max(PPM_MIN, Math.min(PPM_MAX,
+  Math.min(shared.renderer.W, shared.renderer.H) / PPM_DIV));
+
 /** Holds a view (and remembers it). */
 function put(scene: Scene | null): void {
   current = scene;
@@ -43,7 +47,7 @@ const pitchMiddle = () => ({ x: myPitch().pad.x + LOOK_EAST_M, y: myPitch().pad.
  * @returns the held view
  */
 function viewAt(spot: { x: number; y: number }, zoom: number, area: Free): Scene {
-  const ppm = shared.renderer.PPM * zoom;
+  const ppm = basePpm() * zoom;
   return { x: spot.x + (shared.renderer.W / 2 - (area.x + area.w / 2)) / ppm,
     y: spot.y + (shared.renderer.H / 2 - (area.y + area.h / 2)) / ppm, zoom };
 }
@@ -54,7 +58,7 @@ function viewAt(spot: { x: number; y: number }, zoom: number, area: Free): Scene
  * @returns the zoom
  */
 function fitZoom(area: Free): number {
-  const ppm = shared.renderer.PPM;
+  const ppm = basePpm();
   return Math.max(ZOOM_MIN, Math.min(1, area.w / (ppm * WANT_M.w), area.h / (ppm * WANT_M.h)));
 }
 
@@ -86,7 +90,7 @@ export function holdGuess(): void {
  * @returns the screen point
  */
 export function screenAt(worldX: number, worldY: number): { x: number; y: number } {
-  const view = current ?? { x: worldX, y: worldY, zoom: 1 }, ppm = shared.renderer.PPM * view.zoom;
+  const view = current ?? { x: worldX, y: worldY, zoom: 1 }, ppm = basePpm() * view.zoom;
   return { x: shared.renderer.W / 2 + (worldX - view.x) * ppm,
     y: shared.renderer.H / 2 + (worldY - view.y) * ppm };
 }
