@@ -22,7 +22,7 @@ for (const [id, race, isBuild] of CASES) {
     const page = await context.newPage();
     page.on('pageerror', (err) => errors.push(String(err)));
     await page.goto(`${server.url}/?touch=1&menu=1&guide=0&rules=0`);
-    await page.waitForSelector('#menu button', { timeout: 30000 });
+    await page.waitForSelector('#menu button', { timeout: 180000 });
     await page.waitForTimeout(1200);
     const tap = async (text) => {
       await page.locator('#menu button', { hasText: text }).first().click();
