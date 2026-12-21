@@ -280,7 +280,7 @@ How to read it:
 1. Advanced driving licence: 12-08 "keep only driving + ARDS" replaced it, but 11-30 made it optional. Is it dropped for good?
 2. Rallycross rep locks: which events are cheap/shared (not locked) and which are locked? Foreman to propose.
 3. Home ladder: the rep steps and car spaces for caravan, flat, terraced, semi, detached, mansion are examples only. The owner has to pick them.
-4. Rep gain/loss numbers: per place, damage, last place (100?), highway run, being caught. Not set by the owner.
+4. Rep gain/loss numbers: per place, damage, last place (100?), highway run, being caught. Not set by the owner. 12-21: no hard top, about 1,000 is the end game (benefits max out there, rep can pass it); gains slightly faster than 60-80 races to the top; numbers to propose on that scale. Entry fee: low (about a fifth of the win or less), once per event.
 5. Loan numbers: rep-to-limit curve, interest, term range, collateral rules, how many cars may be taken. Not set.
 6. Entry fee amounts by event class: not set. Prize amounts: shape set 12-21 (84, 84a, 84b), exact table to propose. Sponsor amounts: not set (rules set 12-21, row 86).
 7. Do street-race police fines scale in Story money? Amounts and the impound fee not set.
@@ -293,7 +293,7 @@ How to read it:
 14. Seasonal events: which events are "majors" (seasonal) and which are any time? The list is not set.
 15. ROOKIE SEASON (the older idea of grass track / time trials) vs the 11-22 ladder and 11-30 branch: still wanted as a named stage?
 16. "Bike speakers/spawners only in certain seasons" (12-07, garbled): what was meant?
-17. Does a Story-bought car show up in Test mode's "own vehicles" filter before the licence?
+17. Does a Story-bought car show up in Test mode's "own vehicles" filter before the licence? ANSWERED 12-21: Story and Test stay apart; Story gets a TRACK DAY instead (any owned car, any track, no pressure; wear and damage count; sponsor interest and a small rep boost for many tracks).
 18. The Story plan page answers (artifact 3kcpcQke6JeUk4JBDR5P54) live in the artifact database; only the summary in TODO was read here.
 
 ## 19. Story plan page answers (owner 12-08, read from the plan page's saved answers)
