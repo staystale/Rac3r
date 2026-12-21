@@ -15,8 +15,8 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'albertpark',
     added: '2026-12-21',
-    name: 'Albert Spark: the Albert Park street circuit round the lake at 1/2 (2.6 km), walls close '
-      + 'to the road, gravel at the slow corners',
+    name: 'Albert Spark: the Albert Park street circuit round the lake at 1/2 (2.6 km), walls '
+      + 'close to the road, gravel at the slow corners',
     where: 'Test link + &albertpark=1: TRACK SELECT, F1 CIRCUITS, Albert Spark',
     try: 'A lap: the pit straight and the pits on the lake side, the first right-left, the long '
       + 'run up the west of the lake, the hairpin at the north end, down Lakeside Drive, the '

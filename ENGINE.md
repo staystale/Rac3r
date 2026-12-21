@@ -1932,6 +1932,8 @@ HOCKENHEEM (`levels/hockenheim-venue.ts`, behind `?hockenheim=1`, listed with th
 
 MUGELLOW (`levels/mugello-venue.ts`, listed with the F1 circuits): the Mugello GP circuit built as Hockenheem is (data `venues/mugello.ts` from `tools/venues/mugello.json`; the map has no rails, so the spec follows rails laid along the lap by `tools/scratch/cq-mugrails.mjs`, minR 10, 12 EU-DEM hills, 1800 trees).
 
+ALBERT SPARK (`levels/albertpark-venue.ts`, behind `?albertpark=1`, listed with the F1 circuits): the Albert Park street circuit built like Moanaco (data `venues/albertpark.ts` from `tools/venues/albertpark.json`; the lap is park roads raced as `roadRace`, the pit lane, stands, gravel traps and walls laid by `tools/scratch/fw-apextras.mjs`, runoffM 3, minR 10, flat, 1500 trees).
+
 A circuit is its real venue (`world/venue.ts` and `venue*.ts`, from OpenStreetMap; `levels/brands-venue.ts`
 is the spec of one, `levels/castle-cum-venue.ts` another): `venuescenery.ts` the
 scenery, `venueedge.ts` the barriers (traps, real tyre walls, a venue's real rails where it follows them,
