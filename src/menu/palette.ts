@@ -27,5 +27,8 @@ export const MENU_COL = {
     hot: { shades: ['#ffb070', '#ff5a1a', '#c8141c', '#7a0d16'], ink: '#1a0604' },
     dull: { shades: ['#3a2a2c', '#2c2128', '#1a1418', '#120e12'], ink: '#f6eee6' },
   },
+  // BARCLUNKS, the Story bank (menu/storybank.ts): a parody bank in blues and greys
+  bank: { bar: '#0a2f5c', card: '#142a44', line: '#2b4a6b', text: '#dce8f5', mute: '#8fa6bf',
+    blue: '#4f9be0', out: '#e0907e', button: '#1d4d86', buttonEdge: '#0a2f5c' },
   lift: { floor: '#17141b', panel: '#211a20', stripe: '#ff4a1a', arm: '#6e3a1c', post: '#3a2018' },
 };

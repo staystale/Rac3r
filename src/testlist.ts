@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'storybank',
+    added: '2026-12-21',
+    name: 'Story bank: BARCLUNKS, your payments and loans',
+    where: 'Test link + &story=1&storyhub=1&storybank=1: STORY, then BANK on the home',
+    try: 'BANK opens BARCLUNKS: your balance, your payments (the Story start money first), a '
+      + 'LOANS button. LOANS shows the limit your rep sets and three terms with the amount, the '
+      + 'share of each prize and the total to repay; tap one, read the question, TAKE THIS LOAN. '
+      + 'The money arrives at once, the strip shows the LOAN, the payments list has it. PAY OFF '
+      + 'EARLY greys out until you can afford it. Prizes do not repay it yet (no prizes yet).',
+    wrong: 'Text cut off or overlapping on a phone either way up, a button under 44 px, the '
+      + 'loan figure in the strip not matching, two loans at once, anything that looks like a '
+      + 'real bank, anything different without the switch.',
+  },
+  {
     id: 'storyhub',
     added: '2026-12-21',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, with the money strip and the menu',

@@ -93,13 +93,13 @@ How to read it:
 
 ## 5. The bank, loans and debt
 
-69. A BANK item in the hub menu (parody name, e.g. BARCLUNKS); the last money moves; loan requests live there. 12-20, agreed. NOT BUILT (mock-up only).
-70. BARCLUNKS looks like a fake Barclays app in blues and greys, no real bank logo. 12-21. NOT BUILT.
-71. The bank's main screen is about your PAYMENTS, with a button to the LOAN options: "scary real". 12-21. NOT BUILT.
-72. Debt is never accidental: when you cannot pay (a repair bill etc.) you must CHOOSE: take a loan or force-restart (and sell cars/parts, or leave the damage unrepaired). 12-20. NOT BUILT.
-73. The loan's amount and terms are stated up front; the LIMIT is set by rep: early a couple of grand, late 100,000 or more. 12-20. NOT BUILT.
-74. LOANS like a real loan: the term (a number of events) is agreed when you take it out; a LONGER term gives a smaller amount, a SHORTER term lets you borrow slightly more; all proportional to rep. 12-20. NOT BUILT.
-75. A loan is repaid from a share of each prize, and can be paid off early at the bank. 12-20 (foreman wording, owner agreed). NOT BUILT.
+69. A BANK item in the hub menu (parody name, e.g. BARCLUNKS); the last money moves; loan requests live there. 12-20, agreed. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+70. BARCLUNKS looks like a fake Barclays app in blues and greys, no real bank logo. 12-21. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+71. The bank's main screen is about your PAYMENTS, with a button to the LOAN options: "scary real". 12-21. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+72. Debt is never accidental: when you cannot pay (a repair bill etc.) you must CHOOSE: take a loan or force-restart (and sell cars/parts, or leave the damage unrepaired). 12-20. NOT BUILT. (?storybank: the loans screen exists; the "cannot pay" prompt is NOT BUILT.)
+73. The loan's amount and terms are stated up front; the LIMIT is set by rep: early a couple of grand, late 100,000 or more. 12-20. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+74. LOANS like a real loan: the term (a number of events) is agreed when you take it out; a LONGER term gives a smaller amount, a SHORTER term lets you borrow slightly more; all proportional to rep. 12-20. BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals).
+75. A loan is repaid from a share of each prize, and can be paid off early at the bank. 12-20 (foreman wording, owner agreed). BUILDING behind ?storybank (BARCLUNKS main, LOANS, confirm; numbers in story/bank.ts are proposals; the prize share, payFromPrize, is written and tested but not wired: events pay no prizes yet).
 76. Past the term: a warning, then a car taken as collateral plus rep loss; no cars left = forced restart with an explanation. 12-08. NOT BUILT.
 77. (replaced 12-20) "Pay the repair bill or be in debt" (11-16 post-race pop-up). Replaced by 72.
 78. The foreman should say where money lives and how debt is controlled. 12-20: "Ideas welcome." Done in the 12-20 plan.

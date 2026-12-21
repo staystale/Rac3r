@@ -5,6 +5,8 @@
 // an empty pitch and a hint to buy one.
 import { addElement, addButton } from './widgets.ts';
 import { showGarage } from './garage.ts';
+import { FIX } from '../core/fixes.ts';
+import { showBank } from './storybank.ts';
 import { addStrip, ensureHubStyle } from './storystrip.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
@@ -171,8 +173,8 @@ function renderHome(menu: Menu): void {
     : 'NO CAR');
   rowButton(menu, menuBox, 'BUY & SELL', 'FLOGGER', () => showNext(menu, 'BUY & SELL',
     'FLOGGER AND THE DEALERS', way));
-  rowButton(menu, menuBox, 'BANK', 'LOANS', () => showNext(menu, 'BANK',
-    'YOUR PAYMENTS AND LOANS', way));
+  rowButton(menu, menuBox, 'BANK', 'LOANS', () => (FIX.storybank ? showBank(menu, way)
+    : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
   rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
   addButton(menu, menuBox, '◀ MAIN MENU', mine.out, 'big');
   const cap = addCaption(menu);
