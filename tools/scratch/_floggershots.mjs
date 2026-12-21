@@ -26,7 +26,7 @@ const errors = [];
 
 /** Taps the button with these words and lets the screen settle. */
 async function tap(page, words) {
-  await page.locator('#menu button', { hasText: words }).first().click({ timeout: 15000 });
+  await page.locator('#menu button', { hasText: words }).first().click({ timeout: 60000, noWaitAfter: true });
   await page.waitForTimeout(900);
 }
 
@@ -279,6 +279,11 @@ async function storyGarage(width, height, out) {
 
 for (const [width, height] of [[844, 390], [390, 844]]) {
   const tag = `${width}x${height}`;
+  // (ONLY_GF2=1: just the step-2 pictures; the step-1 ones are in the earlier runs)
+  if (process.env.ONLY_GF2) {
+    await gf2Phase(width, height);
+    continue;
+  }
   const { context, page } = await openHome(width, height, 50000);
   const shot = async (name) => {
     await page.screenshot({ path: `${OUT}${name}-${tag}.png` });
