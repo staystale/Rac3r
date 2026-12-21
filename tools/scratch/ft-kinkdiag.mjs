@@ -13,7 +13,7 @@ await page.evaluate(([s, extra]) => { for (const [name, v] of Object.entries(ext
 await page.evaluate(([lv, carId, nai]) => window.__game.launch(lv, carId, { ai: nai, laps: 3 }), [LEVEL, car, +(process.env.NAI || 20)]);
 await page.waitForTimeout(800);
 const out = await page.evaluate(async () => {
-  const g = window.__game, { racingLine } = await import('/src/ai/line.ts'), { querySubtrack } = await import('/src/world/tyrewall.ts');
+  const g = window.__game, { racingLine, profileOf, planBrakeOf } = await import('/src/ai/line.ts'), { querySubtrack } = await import('/src/world/tyrewall.ts');
   const line = racingLine(g.level), sub = g.level.subtrack;
   for (let i = 0; i < 60 * 40 && !(g.start && g.start.green); i++) window.__rt.step(1);
   const pole = g.ai.slice().sort((a, b) => (a.car._slot ?? 99) - (b.car._slot ?? 99))[0];
@@ -24,6 +24,7 @@ const out = await page.evaluate(async () => {
   for (let k = -60; k <= 60; k += 5) { const p = line.pts[(apex + Math.round(k / line.sp) + line.n) % line.n]; cs.push([k, +p.R.toFixed(0), +p.off.toFixed(1)]); }
   const info = { apex, R: line.pts[apex].R, off: line.pts[apex].off, turn: corner.turn, start: corner.start, sp: line.sp, hw: sub.width / 2, rprof: cs, spec: { mass: pole.car.spec.mass, dfF: pole.car.spec.downforceF, dfR: pole.car.spec.downforceR, mu: pole.car.spec.mu, tyre: pole.car.spec.tyre && pole.car.spec.tyre.id } };
   for (const e of g.ai) { const orig = e.drv.drive; e.drv.drive = function (...a) { const w = orig.apply(this, a); e.lastWant = w; return w; }; }
+  const profs = g.ai.map((e) => profileOf(line, e.car.spec, line, planBrakeOf(line, e.drv.traits), e.drv.traits.paceK));
   const recs = g.ai.map((entry, id) => ({ entry, id, prev: null, rows: [], off: false, spin: false, offAt: null, started: false }));
   for (let f = 0; f < 60 * 45; f++) {
     window.__rt.step(1);
@@ -38,7 +39,7 @@ const out = await page.evaluate(async () => {
         let dv = vang - rec.prev.vang; dv = Math.atan2(Math.sin(dv), Math.cos(dv));
         const latG = Math.abs(v * dv * 60) / 9.81, decG = (rec.prev.v - v) * 60 / 9.81;
         if (f % 4 === 0) { const t = c.t || {}, W = (c.spec.mass || 1000) * 9.81; let gap = 99; for (const o of g.ai) if (o !== rec.entry) { const dx = o.car.x - c.x, dy = o.car.y - c.y, ahead = dx * Math.cos(c.heading) + dy * Math.sin(c.heading), side = Math.abs(-dx * Math.sin(c.heading) + dy * Math.cos(c.heading)); if (ahead > 0 && side < 3 && ahead < gap) gap = ahead; }
-          rec.rows.push([+m.toFixed(0), +(v * 3.6).toFixed(0), +((st.vT ?? 0) * 3.6).toFixed(0), +((t.ay || 0) / 9.81).toFixed(2), +((t.ax || 0) / 9.81).toFixed(2), +(t.slipF || 0).toFixed(2), +(t.slipR || 0).toFixed(2), +(Number.isFinite(q.dist) ? q.dist : 0).toFixed(1), +(c.wakeDown ?? 1).toFixed(2), +((t.FyF || 0) / Math.max(1, t.FyMaxF || 1)).toFixed(2), +((t.FyR || 0) / Math.max(1, t.FyMaxR || 1)).toFixed(2), +(((t.FzF || 0) + (t.FzR || 0)) / W).toFixed(2), (t.slidingF ? 1 : 0) + (t.slidingR ? 2 : 0) + (t.lockedF ? 4 : 0) + (t.lockedR ? 8 : 0) + (t.absWorking ? 16 : 0), +(st.zoneFF || 0).toFixed(2), +gap.toFixed(0), +((rec.entry.lastWant && rec.entry.lastWant.brake) || 0).toFixed(2), +((rec.entry.lastWant && rec.entry.lastWant.throttle) || 0).toFixed(2), +(t.gripTF || 0).toFixed(2), +(t.gripTR || 0).toFixed(2), +(((c.tyreT && c.tyreT[0]) || 0)).toFixed(0)]); }
+          rec.rows.push([+m.toFixed(0), +(v * 3.6).toFixed(0), +((st.vT ?? 0) * 3.6).toFixed(0), +((t.ay || 0) / 9.81).toFixed(2), +((t.ax || 0) / 9.81).toFixed(2), +(t.slipF || 0).toFixed(2), +(t.slipR || 0).toFixed(2), +(Number.isFinite(q.dist) ? q.dist : 0).toFixed(1), +(c.wakeDown ?? 1).toFixed(2), +((t.FyF || 0) / Math.max(1, t.FyMaxF || 1)).toFixed(2), +((t.FyR || 0) / Math.max(1, t.FyMaxR || 1)).toFixed(2), +(((t.FzF || 0) + (t.FzR || 0)) / W).toFixed(2), (t.slidingF ? 1 : 0) + (t.slidingR ? 2 : 0) + (t.lockedF ? 4 : 0) + (t.lockedR ? 8 : 0) + (t.absWorking ? 16 : 0), +(st.zoneFF || 0).toFixed(2), +gap.toFixed(0), +((rec.entry.lastWant && rec.entry.lastWant.brake) || 0).toFixed(2), +((rec.entry.lastWant && rec.entry.lastWant.throttle) || 0).toFixed(2), +(t.gripTF || 0).toFixed(2), +(t.gripTR || 0).toFixed(2), +(((c.tyreT && c.tyreT[0]) || 0)).toFixed(0), +(profs[rec.id][i] * 3.6).toFixed(0), +(((st.vPlan) || 0) * 3.6).toFixed(0), +(rec.entry.drv.traits.pace).toFixed(3), +((st.dodge || 0)).toFixed(1)]); }
       }
       rec.prev = { v, vang };
     }
