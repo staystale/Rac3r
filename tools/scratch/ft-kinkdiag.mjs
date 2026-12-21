@@ -9,7 +9,7 @@ const srv = await startServer(), errors = [];
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const page = await openPage(browser, srv.url, LEVEL, errors, '&noaudio=1&autopilot=1' + extraQuery());
 await page.evaluate((s) => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.seed(s); window.__rt.step(10); }, seed);
-await page.evaluate(([lv, carId]) => window.__game.launch(lv, carId, { ai: 20, laps: 3 }), [LEVEL, car]);
+await page.evaluate(([lv, carId]) => window.__game.launch(lv, carId, { ai: +(process.env.NAI || 20), laps: 3 }), [LEVEL, car]);
 await page.waitForTimeout(800);
 const out = await page.evaluate(async () => {
   const g = window.__game, { racingLine } = await import('/src/ai/line.ts'), { querySubtrack } = await import('/src/world/tyrewall.ts');
@@ -35,7 +35,8 @@ const out = await page.evaluate(async () => {
       if (rec.prev) {
         let dv = vang - rec.prev.vang; dv = Math.atan2(Math.sin(dv), Math.cos(dv));
         const latG = Math.abs(v * dv * 60) / 9.81, decG = (rec.prev.v - v) * 60 / 9.81;
-        if (f % 4 === 0) rec.rows.push([+m.toFixed(0), +(v * 3.6).toFixed(0), +((st.vT ?? 0) * 3.6).toFixed(0), +latG.toFixed(2), +decG.toFixed(2), +slide.toFixed(2), +(Number.isFinite(q.dist) ? q.dist : 0).toFixed(1), +(c.brake ?? c.input?.brake ?? 0).toFixed?.(2) ?? 0]);
+        if (f % 4 === 0) { const t = c.t || {}, W = (c.spec.mass || 1000) * 9.81; let gap = 99; for (const o of g.ai) if (o !== rec.entry) { const dx = o.car.x - c.x, dy = o.car.y - c.y, ahead = dx * Math.cos(c.heading) + dy * Math.sin(c.heading), side = Math.abs(-dx * Math.sin(c.heading) + dy * Math.cos(c.heading)); if (ahead > 0 && side < 3 && ahead < gap) gap = ahead; }
+          rec.rows.push([+m.toFixed(0), +(v * 3.6).toFixed(0), +((st.vT ?? 0) * 3.6).toFixed(0), +((t.ay || 0) / 9.81).toFixed(2), +((t.ax || 0) / 9.81).toFixed(2), +(t.slipF || 0).toFixed(2), +(t.slipR || 0).toFixed(2), +(Number.isFinite(q.dist) ? q.dist : 0).toFixed(1), +(c.wakeDown ?? 1).toFixed(2), +((t.FyF || 0) / Math.max(1, t.FyMaxF || 1)).toFixed(2), +((t.FyR || 0) / Math.max(1, t.FyMaxR || 1)).toFixed(2), +(((t.FzF || 0) + (t.FzR || 0)) / W).toFixed(2), (t.slidingF ? 1 : 0) + (t.slidingR ? 2 : 0) + (t.lockedF ? 4 : 0) + (t.lockedR ? 8 : 0) + (t.absWorking ? 16 : 0), +(st.zoneFF || 0).toFixed(2), +gap.toFixed(0)]); }
       }
       rec.prev = { v, vang };
     }
