@@ -143,7 +143,9 @@ function addCaption(menu: Menu): HTMLElement {
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement; hint: HTMLElement;
   tap: HTMLElement; arrow: HTMLElement }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h;
-  const box = pieces.menuBox.getBoundingClientRect();
+  // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
+  const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
+    top: pieces.menuBox.offsetTop };
   const free = landscape
     ? { x: box.right, y: STRIP_PX, w: size.w - box.right, h: size.h - STRIP_PX - CAPTION_PX }
     : { x: 0, y: STRIP_PX, w: size.w, h: box.top - STRIP_PX - CAPTION_PX };
