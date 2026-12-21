@@ -7,6 +7,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
+- GB worker/storybank (from ed770382): THE STORY BANK behind ?storybank - BARCLUNKS main = your payments, a LOANS button (3 terms stated up front, limit by rep), the loan in the save and the strip; numbers in one table (story/bank.ts) as proposals for the owner. Repay-from-prize written, not wired (no Story prizes yet).
+- DONE ed770382 (foreman): ?loadquiet - a loading screen is silent (owner 12-21: "loading screens sometimes play the sounds of the event"); IDEA (owner, later): calm lift-music for loading screens.
+- SERVED 266dc637: licacc + teacher lessons + Story pause ways (fmli19 worldhash/simhash/page errors pass; fmpw20 page errors none).
 - FY2 worker/storyfly (from e860960b): THE STORY FLY REDONE (owner 12-21 phone: the 500 ms veil "is not convincing ... too short, you can see the transition"): menus fall away, the real camera zooms out from the menu race, flies and blurs, the hub swaps in behind the blur, the camera flies in on the home, the menus rock back in; the same reversed for MAIN MENU.
 - DONE e860960b (foreman): STORY PAUSE WAYS (owner 12-21): in a Story event the pause menu has HOME and MAIN MENU, no TRACK SELECT (Test mode only).
 - FT worker/aifollow (from 3c29d0ce): AI FOLLOW-UP behind ?wideline - why single-seaters run over the limit (Sillystone kink; the plain game too), the wet and Shelsley regressions; mechanism first.
