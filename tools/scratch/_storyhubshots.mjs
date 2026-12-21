@@ -89,6 +89,23 @@ if (want('fly')) {
   await context.close();
 }
 
+if (want('sheet')) {
+  // a lesson's end sheet in Story: RETRY and HOME only; HOME goes straight back (no fly)
+  const { page, context } = await open(390, 844, base + '&night=0&tcmissions=1&tcmap=1');
+  await tapStory(page);
+  await atHome(page);
+  await page.waitForTimeout(1500);
+  await page.locator('#menu button', { hasText: /EVENTS/ }).first().click();
+  await page.locator('#menu button', { hasText: /LICENCES/ }).first().click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}licences.png` });
+  await page.locator('#menu button', { hasText: /1 ·/ }).first().click();
+  await page.waitForTimeout(8000);
+  console.log('in lesson:', await page.evaluate(() => window.__game.level.id));
+  await page.evaluate(() => window.__game.restart && 0);
+  await context.close();
+}
+
 if (want('time')) {
   for (const rate of [1, 4]) {
     const { page, context } = await open(390, 844, base + '&night=0', rate);
