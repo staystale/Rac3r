@@ -49,8 +49,9 @@ export interface HubApi {
   hold: (area: { x: number; y: number; w: number; h: number }) => void;
   zoomIn: (done: () => void) => void;
   zoomOut: () => void;
-  // the camera lifts off its view and flies away blurring (way +1 to the home, -1 back), then
-  // calls arrived; flyIn lands it on the new view (returns the ms it takes): game/hubscene.ts
+  // the camera lifts off its view and flies away blurring (way +1 to the home, -1 back), the
+  // countryside covering the screen, then calls arrived; flyIn, with the new level ready, uncovers
+  // it and lands the camera (returns the ms from now the pieces rock in at): game/hubscene.ts
   flyOut: (way: number, arrived: () => void) => void;
   flyIn: (way: number) => number;
   flySlow: number;   // the fly's slow-down for the photo tool (1: real speed)
