@@ -44,9 +44,15 @@ background-image: none; }
 #menu .bk button.bk-btn.is-locked { opacity: .5; }
 #menu .bk .tx .nm { display: block; font-size: 15px; }
 #menu .bk .tx .k { display: block; font-size: 13px; color: ${BANK.mute}; margin-top: 2px; }
+@media (orientation: portrait) {
+  #menu .bk .col { display: contents; }
+  #menu .bk .o1 { order: 1; } #menu .bk .o2 { order: 2; } #menu .bk .o3 { order: 3; }
+  #menu .bk .o4 { order: 4; } #menu .bk .o5 { order: 5; } #menu .bk .o6 { order: 6; }
+}
 @media (orientation: landscape) {
-  #menu .bk .cols { flex-direction: row; align-items: flex-start; }
-  #menu .bk .col { flex: 1; }
+  #menu .bk { padding: 8px; gap: 6px; }
+  #menu .bk .cols { flex-direction: row; align-items: flex-start; gap: 8px; }
+  #menu .bk .col { flex: 1; gap: 6px; }
 }
 `;
 
@@ -76,8 +82,9 @@ function bankPane(menu: Menu, extra = ''): { panel: HTMLElement; cols: HTMLEleme
 }
 
 /** A card with small words over a figure and more small lines. */
-function card(parent: HTMLElement, key: string, big: string, lines: string[] = []): HTMLElement {
-  const box = addElement(parent, 'div', '', 'bcard');
+function card(parent: HTMLElement, key: string, big: string, lines: string[] = [],
+  order = 1): HTMLElement {
+  const box = addElement(parent, 'div', '', 'bcard o' + order);
   addElement(box, 'span', key, 'bk-k');
   addElement(box, 'span', big, 'bk-big');
   for (const line of lines) addElement(box, 'span', line, 'bk-line');
@@ -91,16 +98,16 @@ const signed = (amount: number): string => (amount < 0 ? '−' : '+') + pounds(M
 function loanCard(menu: Menu, parent: HTMLElement, ways: HomeWays): void {
   const save = saveOf(), loan = save.loan;
   if (!loan) {
-    card(parent, 'YOUR LOAN', 'NONE', ['YOU OWE THE BANK NOTHING.']);
+    card(parent, 'YOUR LOAN', 'NONE', ['YOU OWE THE BANK NOTHING.'], 2);
     return;
   }
   card(parent, 'YOUR LOAN · YOU OWE', pounds(loan.owed), [loan.share + '% OF EACH PRIZE GOES TO IT',
-    loan.left + (loan.left === 1 ? ' EVENT' : ' EVENTS') + ' LEFT OF ITS TERM']);
+    loan.left + (loan.left === 1 ? ' EVENT' : ' EVENTS') + ' LEFT OF ITS TERM'], 2);
   const affordable = canPayOff(save);
   const button = addButton(menu, parent, 'PAY OFF EARLY · ' + pounds(loan.owed), () => {
     if (payOffEarly(save)) autoSave();
     showBank(menu, ways);
-  }, 'bk-btn', !affordable, affordable ? '' : 'NEED ' + pounds(loan.owed - save.money));
+  }, 'bk-btn o3', !affordable, affordable ? '' : 'NEED ' + pounds(loan.owed - save.money));
   button.style.flex = 'none';
 }
 
@@ -110,28 +117,29 @@ function loanCard(menu: Menu, parent: HTMLElement, ways: HomeWays): void {
  * @param ways where BACK goes
  */
 export function showBank(menu: Menu, ways: HomeWays): void {
-  const save = saveOf(), { panel, cols } = bankPane(menu);
+  const save = saveOf(), { cols } = bankPane(menu);
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
-  card(left, 'RACING CURRENT ACCOUNT · ' + SORT_CODE + ' · ' + ACCOUNT_NO, pounds(save.money),
-    ['AVAILABLE TO SPEND']);
-  loanCard(menu, left, ways);
-  addButton(menu, left, 'LOANS ▶', () => showLoans(menu, ways), 'bk-btn go');
-  addElement(right, 'div', 'YOUR PAYMENTS', 'sub');
-  const list = addElement(right, 'div', '', 'blist');
+  card(left, 'RACING CURRENT ACCOUNT', pounds(save.money),
+    ['AVAILABLE TO SPEND', 'SORT ' + SORT_CODE + ' · ACC ' + ACCOUNT_NO]);
+  loanCard(menu, right, ways);
+  addButton(menu, left, 'LOANS ▶', () => showLoans(menu, ways), 'bk-btn o4');
+  addElement(right, 'div', 'YOUR PAYMENTS', 'sub o5');
+  const list = addElement(right, 'div', '', 'blist o5');
   for (const payment of paymentsOf(save)) {
     const row = addElement(list, 'div', '', 'bpay');
     addElement(row, 'span', payment.what);
     addElement(row, 'span', signed(payment.amount), payment.amount < 0 ? 'out' : 'in');
   }
-  addButton(menu, panel, '◀ HOME', ways.home);
+  // (landscape: HOME under LOANS, so both stay on the screen; portrait: last)
+  addButton(menu, left, '◀ HOME', ways.home, 'o6');
 }
 
 /** One term's button: its length and amount, then the share and the total, all stated up front. */
 function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, held: boolean,
   ways: HomeWays): void {
-  const { term } = offer, events = term.events + ' EVENTS';
-  rowButton(menu, parent, term.name + ' · ' + events + ' · BORROW ' + pounds(offer.borrowed),
-    term.share + '% OF EACH PRIZE · YOU REPAY ' + pounds(offer.total),
+  const { term } = offer;
+  rowButton(menu, parent, term.name + ' · ' + term.events + ' EVENTS · ' + pounds(offer.borrowed),
+    'REPAY ' + pounds(offer.total) + ' · ' + term.share + '% OF EACH PRIZE',
     () => showConfirm(menu, offer, ways), 'cat bk-btn', held ? 'ONE LOAN AT A TIME' : '');
 }
 
@@ -143,9 +151,8 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, held: boolea
 function showLoans(menu: Menu, ways: HomeWays): void {
   const save = saveOf(), { panel, cols } = bankPane(menu, 'LOANS');
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
-  card(left, 'YOUR LIMIT · SET BY YOUR REP (' + save.rep + ')', pounds(limitOf(save.rep)),
-    ['A SHORTER TERM LENDS A LITTLE MORE.', 'A LONGER TERM LENDS LESS.',
-      'PAY OFF EARLY AT ANY TIME.']);
+  card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(limitOf(save.rep)),
+    ['SHORTER TERM: A LITTLE MORE.', 'LONGER TERM: LESS.', 'PAY OFF EARLY ANY TIME.']);
   for (const offer of offersAt(save.rep)) offerButton(menu, right, offer, !!save.loan, ways);
   addButton(menu, panel, '◀ BACK', () => showBank(menu, ways));
 }
