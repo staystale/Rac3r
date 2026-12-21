@@ -308,8 +308,10 @@ export function buyListing(save: StorySave, listing: Listing, nowS: number,
   if (nowS >= listing.endS || !save.market) return 'gone';
   if (save.owned.includes(listing.carId)) return 'owned';
   if (save.money < listing.price) return 'money';
-  moveMoney(save, SITES[listing.site].name[0] + SITES[listing.site].name.slice(1).toLowerCase()
-    + ' - ' + carName, -listing.price);
+  // (the make and model only: the line is cut at 32 characters and sits beside the amount)
+  const shortName = carName.split(' ').slice(0, 2).join(' ');
+  const site = SITES[listing.site].name;
+  moveMoney(save, site[0] + site.slice(1).toLowerCase() + ' - ' + shortName, -listing.price);
   save.owned.push(listing.carId);
   save.fleet = { ...(save.fleet ?? {}),
     [listing.carId]: { condition: listing.condition, levels: { ...listing.levels } } };

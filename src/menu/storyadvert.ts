@@ -36,7 +36,7 @@ border: 2px solid #000; }
 #menu .fl .fcard .fseller { font-size: 12px; color: ${FLOG.mute}; }
 #menu .fl .fcard .ffig { font-size: 13px; color: ${FLOG.text}; }
 #menu .fl .fcard .frow { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-#menu .fl .fcard .frow .fk { width: 92px; flex: none; color: ${FLOG.mute}; }
+#menu .fl .fcard .frow .fk { width: 108px; flex: none; color: ${FLOG.mute}; }
 #menu .fl .fcard .frow .fpips { display: flex; gap: 2px; flex: 1; }
 #menu .fl .fcard .frow .fpips i { flex: 1; height: 9px; background: ${MENU_COL.well}; \
 border: 1px solid #000; }
@@ -68,18 +68,23 @@ background: ${FLOG.card}; border: 2px solid ${FLOG.line}; line-height: 1.4; }
 padding: 3px 0; color: ${FLOG.text}; }
 #menu .fl .fsum.big { font-size: 18px; color: ${MENU_COL.gold}; }
 @media (orientation: landscape) {
-  #menu .fl { padding: 8px; gap: 6px; }
+  #menu .fl { padding: 6px 8px; gap: 5px; }
+  #menu .fl .fbar { padding: 4px 10px; }
+  #menu .fl .fcard .ftop { flex-direction: row; align-items: baseline; justify-content: \
+space-between; gap: 10px; }
+  #menu .fl .fcard .fname { font-size: 15px; }
+  #menu .fl .fcard .fprice b { font-size: 22px; }
   #menu .fl .fcard .fbody { flex-direction: row; align-items: flex-start; gap: 12px; }
   #menu .fl .fcard .fbody > * { flex: 1; min-width: 0; display: flex; flex-direction: column; \
-gap: 5px; }
-  #menu .fl .fcard canvas { max-height: 110px; }
+gap: 3px; }
+  #menu .fl .fcard canvas { max-height: 96px; }
   #menu .fl .fbtns { flex-wrap: nowrap; }
   #menu .fl .fbtns button { flex: 1 1 0; }
   #menu .fl .fbtns .fb-buy { flex-basis: 0; }
   #menu .fl .fbtns .fb-home { order: 1; } #menu .fl .fbtns .fb-saved { order: 2; }
   #menu .fl .fbtns .fb-pass { order: 3; } #menu .fl .fbtns .fb-save { order: 4; }
   #menu .fl .fbtns .fb-buy { order: 5; }
-  #menu .fl .fcard { padding: 8px 10px; gap: 5px; }
+  #menu .fl .fcard { padding: 6px 10px; gap: 4px; }
 }
 `;
 
@@ -137,7 +142,6 @@ function figuresLine(menu: Menu, carId: string): string {
   const parts = [];
   if (stat.zeroTo100) parts.push((isMph ? '0-62 ' : '0-100 ') + stat.zeroTo100.toFixed(1) + ' S');
   if (top) parts.push('TOP ' + top + (isMph ? ' MPH' : ' KM/H'));
-  if (stat.massKg) parts.push(Math.round(stat.massKg) + ' KG');
   return parts.join(' · ');
 }
 
