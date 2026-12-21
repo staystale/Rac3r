@@ -15,8 +15,8 @@ portrait and on the left in landscape: EVENTS (big), GARAGE, BUY & SELL, BANK, M
   cars, yard things, lamps, signs, trees, hedge), storyhub.ts (the Level). Category 'test' (kept lit
   as a test ground), never listed: menu/tracks.ts inCat skips it; not in MENU_CATS.
 - story/homes.ts: the HOMES table (name, caption, rep, cars; examples) and the pitch size from the
-  longest buyable vehicle (tractor + trailer - kingpin overlap; Kamass 7.9 + 13.6 trailer - 1 = 20.5
-  m, + 2 m each end = 25 m).
+  longest buyable vehicle (tractor + trailer - kingpin overlap: Scanyah 6.0 + 13.6 trailer - 1 = 18.6
+  m, + 2 m each end = 23 m: tools/scratch/_hubdata.mjs).
 - game/hubscene.ts: the held camera view (CamState.scene via renderer.setScene), the garage zoom,
   the veil (blur + zoom, CSS on the wall clock), endHub. game/menuflow.ts enterHub: leaveRace, the
   level behind the loading screen, selectCar, the vehicle reset onto the pitch and parked
@@ -29,7 +29,7 @@ portrait and on the left in landscape: EVENTS (big), GARAGE, BUY & SELL, BANK, M
 Site road: a rounded rectangle x -70..76, y -34..34, 5.5 wide, the level's subtrack (clockwise).
 Exit road from (66, 34) east to the public road (x 190, N-S, 7 wide). North row (11 pitches),
 south row (7, west of yours), the island's two rows (11 each), caravans 12 m apart. YOUR PITCH: the
-south row's east end: caravan at x 30, the vehicle's strip from x 39 for 25 m, hardstanding
+south row's east end: caravan at x 30, the vehicle's strip from x 39 for 23 m, hardstanding
 concrete; the vehicle's nose 2 m short of the end. A speed hump (3 m table, 0.1 high) and two
 puddles on the south road. Lamps along the roads (lit at night). Gate signs. Hedge (bushes) and
 trees round it. Neighbours' cars: 5 real parked cars (Level.bays, asleep, ai/trafficParked.ts)

@@ -2,6 +2,8 @@
 // needs and the cars it holds, in one small table the hub's caption and its NEXT HOME bar read. The
 // numbers are examples (owner 12-21): change them here and the hub follows. Pure data.
 import { ROSTER } from '../cars.ts';
+import { SCANYAH_TRAILER } from '../newcars.ts';
+import { TRACTOR_IDS } from '../physics/trailer.ts';
 
 /** One home: its words, the plot caption, the rep it opens at and the cars it holds. */
 export interface Home {
@@ -43,18 +45,15 @@ const END_ROOM_M = 2, KINGPIN_OVERLAP_M = 1;
 
 /**
  * The longest vehicle you can buy, as parked: the longest single vehicle or the longest tractor
- * with the longest trailer (the kingpin sits over the tractor's rear), m. The pitch is sized
- * from it, so any vehicle fits.
+ * with the trailer (the kingpin sits over the tractor's rear; the only trailer is the Scanyah's),
+ * m. The pitch is sized from it, so any vehicle fits.
  * @returns metres
  */
 export function longestVehicleM(): number {
-  const trailers = ROSTER.filter((row) => row.kind === 'trailer');
-  const trailerM = trailers.reduce((most, row) => Math.max(most, row.len), 0);
-  const tractorM = ROSTER.filter((row) => row.kind === 'scanyah' || row.kind === 'fh460'
-    || row.kind === 'kamass').reduce((most, row) => Math.max(most, row.len), 0);
-  const single = ROSTER.filter((row) => row.kind !== 'trailer')
-    .reduce((most, row) => Math.max(most, row.len), 0);
-  return Math.max(single, tractorM + trailerM - KINGPIN_OVERLAP_M);
+  const tractors = ROSTER.filter((row) => TRACTOR_IDS.includes(row.id));
+  const tractorM = tractors.reduce((most, row) => Math.max(most, row.len), 0);
+  const single = ROSTER.reduce((most, row) => Math.max(most, row.len), 0);
+  return Math.max(single, tractorM + SCANYAH_TRAILER.len - KINGPIN_OVERLAP_M);
 }
 
 /** The vehicle's room on the pitch: the longest vehicle and the room at its ends, m. */
