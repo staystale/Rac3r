@@ -13,6 +13,7 @@ import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
 import { recordPass } from '../story/store.ts';
+import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
@@ -183,8 +184,12 @@ function nosePast(mission: Mission): number {
  */
 function finish(why: MissionWhy): void {
   if (!run) return;
-  // (?story: a pass is written into the Story save; the driving test earns the licence)
+  // (?story: a pass is written into the Story save; the driving test earns the licence, and
+  // as the lessons before it are optional, passing it ticks them all)
   const isLicence = why === 'done' && recordPass(run.mission.id);
+  if (why === 'done' && run.mission.id === DRIVING_TEST_ID) {
+    for (const lesson of missionsOf(run.mission.levelId)) recordPass(lesson.id);
+  }
   run.sheet = makeSheet(run, why, isLicence);
   run.doneAt = performance.now();
 }
