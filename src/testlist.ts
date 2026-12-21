@@ -56,6 +56,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'car, a pit or fuel change, or any older car that drives or looks different.',
   },
   {
+    id: 'testgrounds2',
+    added: '2026-12-21',
+    name: 'Bigger test grounds: every surface and object in the Bowling Alley, a huge Rough Patch',
+    where: 'Test link + &testgrounds2=1: TEST MODE > TEST GROUNDS > SURFACE BOWLING ALLEY and '
+      + 'THE ROUGH PATCH',
+    try: 'Alley: one lane per surface, a labelled row of objects, props and barriers to drive '
+      + 'into at the end. Rough Patch: hills, hollows, a pit, jumps, washboards and every '
+      + 'grass, mud, sand, gravel, dirt, salt and snow; a sign at each hill and dip shows its '
+      + 'height in metres.',
+    wrong: 'A surface or kind with no lane, a label on the wrong thing, a sign that does not '
+      + 'match the hill, a solid in the way of a lane, the level slow or stuttering.',
+  },
+  {
     id: 'flogger',
     added: '2026-12-21',
     name: 'Story FLOGGER: buy a used car from the swiped adverts',

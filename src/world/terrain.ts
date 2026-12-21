@@ -501,4 +501,21 @@ export function prepBumps(list: Bump[]): Bump[] {
   return list;
 }
 
+/**
+ * The height a bump's own profile reaches at its highest (+) or its deepest (-) point, read from
+ * the same shape the ground uses, so a sign that quotes it cannot drift from the hill.
+ * @param bump the bump (prepBumps has run on it)
+ * @returns m, signed; 0 for a bump that has no height
+ */
+export function bumpPeakM(bump: Bump): number {
+  const reach = Math.sqrt(bump.reach2 ?? 0), shape = bumpKind[bump.kind];
+  let peak = 0;
+  for (let along = -reach; along <= reach; along += 1)
+    for (let lateral = -reach; lateral <= reach; lateral += 1) {
+      const height = shape(bump, along, lateral);
+      if (Math.abs(height) > Math.abs(peak)) peak = height;
+    }
+  return peak;
+}
+
 export function resetNatLevel(): void { natLevel = null; }
