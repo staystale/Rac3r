@@ -2,7 +2,7 @@
 // (the trim per m/s over the plan, the dead floors, the understeer brake) was tuned on road cars,
 // where full pedal asks 1.8 g (cars.ts brakeMaxDecel). The single-seaters ask 5-6 g at full pedal
 // (carreal.ts: the Formula Won 6.0, the Formula Too 5.0, the feeder cars 5.5), so the same law is
-// 3 x as hard on them: a pedal of 0.3 is already their tyres' limit (1.6-1.8 g), and the trim's 0.25
+// 3 x as hard on them: a pedal of 0.3 is already their tyres' limit (1.6-1.8 g), and the 0.25 trim
 // cap (1.5 g) or a 0.6 held through the turn-in locked both axles. MEASURED (tools/scratch/
 // ft-kinkdiag.mjs, Sillystone's kink, the Formula Won, 2 seeds of 20): every car that left the
 // road there had locked wheels (16 of 16), none of 5 that did not lock did; hatch-rwd (1.8, ABS)
