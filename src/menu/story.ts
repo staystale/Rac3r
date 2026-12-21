@@ -191,7 +191,7 @@ function showCode(menu: Menu, out: () => void, back: () => void): void {
     box.spellcheck = false;
     box.setAttribute('autocomplete', 'off');
     box.setAttribute('autocapitalize', 'off');
-    box.style.cssText = 'height:auto;padding:8px 10px;resize:none;word-break:break-all';
+    box.style.cssText = 'height:78px;padding:8px 10px;resize:none;word-break:break-all';
     panel.appendChild(box);
     return box;
   };
