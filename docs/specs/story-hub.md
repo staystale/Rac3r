@@ -19,7 +19,7 @@ portrait and on the left in landscape: EVENTS (big), GARAGE, BUY & SELL, BANK, M
   m, + 2 m each end = 23 m: tools/scratch/_hubdata.mjs).
 - game/hubscene.ts: the held camera view (CamState.scene via renderer.setScene), the garage zoom,
   the fly between the main menu and the home (flyOut / flyIn: the real camera lifts off, zooms out
-  and slides one way while the canvas blurs; the level swaps at the peak; the camera lands on the
+  to 0.114 and slides one way while the canvas blurs; the level swaps at the peak; the camera lands on the
   held view, blur clearing; 1.0 s out, 1.1 s in; menu/fly.ts moves the menu pieces), endHub. game/menuflow.ts enterHub: leaveRace, the
   level behind the loading screen, selectCar, the vehicle reset onto the pitch and parked
   (ai/standing.ts parkCar), shared.hub. game/sim.ts: while shared.hub the input is held still.
