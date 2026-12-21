@@ -82,7 +82,7 @@ for (const brand of SPONSOR_BRANDS) {
   const boardLeft = GAP + (STICKER_SIZE.width + GAP) * 2 + STICKER_SIZE.width * STICKER_BIG;
   stamp(sheet, board, boardLeft, rowTop, 1);
   stamp(sheet, board, GAP, rowTop + STICKER_SIZE.height * STICKER_BIG + GAP, BOARD_BIG);
-  writeText(sheet, FACES.big, brand.name + '  (' + brand.tier + ')', GAP,
+  writeText(sheet, FACES.big, brand.name + '  (' + brand.tier.toUpperCase() + ')', GAP,
     rowTop + STICKER_SIZE.height * STICKER_BIG + GAP + BOARD_SIZE.height * BOARD_BIG + 4,
     SHEET_INK, 1);
   top += blockHeight;

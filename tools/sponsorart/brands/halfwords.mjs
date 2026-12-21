@@ -22,7 +22,7 @@ export function board() {
   const { pic } = boardPlate('#f47b20', rimStops(BLACK));
   bevelText(pic, textMask(FACES.big, 'HALF', SIZE, 12, 6, 3), BLACK, 2);
   const words = textMask(FACES.big, 'WORDS', SIZE, 94, 6, 3);
-  const box = words.box(), cut = box.top + Math.round((box.bottom - box.top) / 2);
+  const box = words.box(), cut = box.top + Math.round((box.bottom - box.top) * 0.68);
   bevelText(pic, words.minus(new Mask(312, 42, (x, y) => y > cut)), WHITE, 1);
   bevelText(pic, textMask(FACES.big, 'WE HAVE HALF OF WHAT YOU NEED.', SIZE, 12, 29, 1), BLACK, 1);
   return pic;
