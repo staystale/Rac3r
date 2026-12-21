@@ -6,10 +6,12 @@ const [levelId, extra = ''] = process.argv.slice(2);
 // spots (x, y, heading rad) at which the car is parked for a play-zoom picture
 const SPOTS = {
   'bowling-alley': [
-    ['kerb-end', 190, 366, 0], ['shortgrass-end', 190, 450, 0], ['gravel-end', 190, 422, 0],
-    ['yard-small-a', -215, 628, 0], ['yard-small-b', -75, 628, 0], ['yard-small-c', 60, 628, 0],
-    ['yard-lamps', -200, 640, 0], ['yard-big-a', -190, 700, 0], ['yard-big-b', -60, 700, 0],
-    ['yard-big-c', 70, 700, 0], ['yard-walls-a', -190, 752, 0], ['yard-walls-b', 0, 752, 0],
+    ['yard-small-a', -222, 620, 0], ['yard-small-b', -120, 620, 0], ['yard-small-c', -20, 620, 0],
+    ['yard-small-d', 80, 620, 0], ['yard-small-e', 180, 620, 0], ['yard-lamps', -225, 642, 0],
+    ['yard-big-a', -209, 666, 0], ['yard-big-b', -85, 666, 0], ['yard-big-c', 39, 666, 0],
+    ['yard-big-d', 163, 666, 0], ['yard-big-e', 250, 666, 0],
+    ['yard-walls-a', -200, 740, 0], ['yard-walls-b', -100, 740, 0], ['yard-walls-c', 0, 740, 0],
+    ['yard-walls-d', 100, 740, 0], ['yard-walls-e', 200, 740, 0],
   ],
   'rough-patch': [
     ['road-crest', 60, 600, 0], ['ramp', 200, 600, 0], ['dip', -150, 682, 0],
@@ -48,7 +50,9 @@ try {
     }
     await page.evaluate(() => { window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 0,
       handbrake: 1, reverse: 0, shiftUp: false, shiftDown: false }); });
-    for (const [name, x, y, heading] of SPOTS[levelId]) {
+    // ONLY=name,name keeps just those spots
+    const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
+    for (const [name, x, y, heading] of SPOTS[levelId].filter(([spot]) => !only || only.includes(spot))) {
       await within(page.evaluate(([px, py, hd]) => Object.assign(window.__game.car, { x: px, y: py,
         heading: hd, vx: 0, vy: 0, yawRate: 0 }), [x, y, heading]), 'teleport ' + name);
       await page.waitForTimeout(2500);
