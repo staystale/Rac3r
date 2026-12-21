@@ -55,7 +55,7 @@ try {
     for (const [name, x, y, heading] of SPOTS[levelId].filter(([spot]) => !only || only.includes(spot))) {
       await within(page.evaluate(([px, py, hd]) => Object.assign(window.__game.car, { x: px, y: py,
         heading: hd, vx: 0, vy: 0, yawRate: 0 }), [x, y, heading]), 'teleport ' + name);
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(6000);
       emit(`${levelId}-${name}-${W}x${H}.jpg`,
         await within(page.screenshot({ type: 'jpeg', quality: 85 }), 'screenshot ' + name));
       progress('shot ' + name);
