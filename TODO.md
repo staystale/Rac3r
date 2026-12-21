@@ -7,6 +7,10 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
+- GD worker/codriverall (from c613ce29): CO-DRIVER ON EVERY RALLY STAGE except Dakar (co-driver passed 12-21, now default).
+- GE worker/racerows (from 4ea9560c): BATCH 18 CHUNK 0 - several race versions per road car, the WRC class, SERIES_TYPES, pit/fuel by race row; then chunks 1-4 (WRC, Rally2, BTCC, GT3+RX), 42 race cars + 29 road twins approved 12-21.
+- FY3 worker/storyfly3: the fly with a CSS countryside transit scene (owner 12-21).
+- QUEUED (owner 12-21): DAKAR CO-DRIVER - general phrases, not pace notes ("you're going off course, mind that"), same voice; after GD.
 - GF worker/flogger (from ad24f7a3): BUY & SELL step 1 behind ?flogger - FLOGGER swipe adverts (random spec per site, shelf life, limited listings), BUY to the pitch, one money function in bank.ts writing every BARCLUNKS line.
 - GS worker/stickers (from b75b0507): SPONSOR STICKER SAMPLES (CASTRAIT, MOANSTER, SPUM, HONEST RON'S) as sticker + board, behind ?stickersample, for the owner's style OK.
 - GR MERGED ad24f7a3 (worker/nobits 1ade7a5c): the bits-falling sound REMOVED (owner 12-21). SERVED ad24f7a3 (with the bank).
