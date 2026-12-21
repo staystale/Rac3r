@@ -1,7 +1,8 @@
 // tools/sponsorart/build.mjs - writes every sponsor brand's two pictures to assets/sponsors/
 // (<id>-sticker.png, <id>-board.png) and the preview sheet for the owner: each sticker at 1x and
 // 6x and each board at 1x and 3x, the name under it.
-//   node tools/sponsorart/build.mjs [preview-folder]
+//   node tools/sponsorart/build.mjs [preview-folder] [--batch=id,id,...]
+// (every picture is always written; --batch limits the preview sheet to those brands)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,10 @@ import { FACES, writeText } from './font.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = path.join(ROOT, 'assets', 'sponsors');
-const PREVIEW = process.argv[2] || path.join(ROOT, 'tools', 'scratch', 'sponsor-preview');
+const args = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+const batchArg = process.argv.find((arg) => arg.startsWith('--batch='));
+const BATCH = batchArg ? batchArg.slice(8).split(',') : null;
+const PREVIEW = args[0] || path.join(ROOT, 'tools', 'scratch', 'sponsor-preview');
 const SHEET_BACK = '#3b4350', SHEET_INK = '#f2f2ee', GAP = 12;
 
 const STICKER_SIZE = STICKER_PX, BOARD_SIZE = BOARD_PX;
@@ -61,8 +65,8 @@ fs.mkdirSync(PREVIEW, { recursive: true });
 const BOARD_BIG = 3, STICKER_BIG = 6, NAME_ROW = 20;
 const blockHeight = NAME_ROW + STICKER_SIZE.height * STICKER_BIG + GAP
   + BOARD_SIZE.height * BOARD_BIG + GAP * 2;
-const sheet = new Pix(BOARD_SIZE.width * BOARD_BIG + GAP * 2,
-  SPONSOR_BRANDS.length * blockHeight + GAP);
+const shown = SPONSOR_BRANDS.filter((brand) => !BATCH || BATCH.includes(brand.id));
+const sheet = new Pix(BOARD_SIZE.width * BOARD_BIG + GAP * 2, shown.length * blockHeight + GAP);
 sheet.rect(0, 0, sheet.width, sheet.height, SHEET_BACK);
 let top = GAP;
 for (const brand of SPONSOR_BRANDS) {
@@ -71,6 +75,7 @@ for (const brand of SPONSOR_BRANDS) {
     fs.writeFileSync(path.join(OUT, `${brand.id}-${kind}.png`),
       encodePng(pic.width, pic.height, rgbaOf(pic)));
   }
+  if (!shown.includes(brand)) continue;
   const rowTop = top + NAME_ROW;
   stamp(sheet, sticker, GAP, rowTop, 1);
   stamp(sheet, sticker, GAP + STICKER_SIZE.width + GAP, rowTop, STICKER_BIG);

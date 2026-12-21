@@ -24,6 +24,16 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'nissun', name: 'NISSUN', tier: 'maker' },
   { id: 'lamburghini', name: 'LAMBURGHINI', tier: 'maker' },
   { id: 'jcbee', name: 'JCBEE', tier: 'maker' },
+  { id: 'dodgydave', name: "DODGY DAVE'S DISCOUNT MOTORS", tier: 'local' },
+  { id: 'cash4clunkers', name: 'CASH 4 CLUNKERS', tier: 'local' },
+  { id: 'arthurdally', name: 'ARTHUR DALLY MOTORS', tier: 'local' },
+  { id: 'slippypistons', name: 'SLIPPY PISTONS', tier: 'local' },
+  { id: 'muddybank', name: 'MUDDY BANK', tier: 'local' },
+  { id: 'creemoil', name: 'CREEM OIL', tier: 'national' },
+  { id: 'halfwords', name: 'HALFWORDS', tier: 'national' },
+  { id: 'kwikfib', name: 'KWIK FIB', tier: 'national' },
+  { id: 'autograss', name: 'AUTOGRASS', tier: 'national' },
+  { id: 'gocompared', name: 'GO COMPARED', tier: 'national' },
 ];
 
 // A sticker's size, art px: SPRITE_PPM 17.3 px a metre makes it 1.04 x 0.58 m, the size of a

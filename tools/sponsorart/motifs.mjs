@@ -1,0 +1,58 @@
+// tools/sponsorart/motifs.mjs - small drawings several brands share (a car from the side, a sun
+// with rays), drawn the house way (style.mjs) at any size.
+import { TONES, rampOf, ovalMask, polyMask, boxMask, plate, outline, fillMask, Mask } from './style.mjs';
+
+/**
+ * A car from the side: a body, a cabin with glass, two wheels, a bevelled paint ramp.
+ * @param pic the Pix
+ * @param left px
+ * @param top px (the roof)
+ * @param width px (the car is about 0.42 of it tall)
+ * @param base the paint colour (TONES)
+ */
+export function carSide(pic, left, top, width, base) {
+  const w = pic.width, h = pic.height, tall = Math.max(5, Math.round(width * 0.42));
+  const x = (share) => left + width * share, y = (share) => top + tall * share;
+  const body = polyMask(w, h, [[x(0), y(0.55)], [x(0.04), y(0.4)], [x(0.28), y(0.38)],
+    [x(0.38), y(0)], [x(0.7), y(0)], [x(0.84), y(0.38)], [x(0.98), y(0.45)], [x(1), y(0.7)],
+    [x(0.98), y(0.82)], [x(0), y(0.82)]]);
+  plate(pic, body, 0, rampOf(base));
+  const glass = polyMask(w, h, [[x(0.31), y(0.38)], [x(0.4), y(0.1)], [x(0.68), y(0.1)],
+    [x(0.78), y(0.38)]]);
+  fillMask(pic, glass.minus(new Mask(w, h, (px) => px > x(0.54) && px < x(0.56))), '#b9dcf2');
+  const radius = Math.max(1.5, width * 0.12);
+  for (const share of [0.22, 0.78]) {
+    const wheel = ovalMask(w, h, x(share), y(0.82), radius, radius);
+    outline(pic, wheel, '#0b0d12');
+    fillMask(pic, wheel, '#2a2d34');
+    fillMask(pic, ovalMask(w, h, x(share), y(0.82), radius * 0.45, radius * 0.45), '#aab0ba');
+  }
+}
+
+/**
+ * A sun: a bevelled disc and spiked rays round it.
+ * @param pic the Pix
+ * @param cx px
+ * @param cy px
+ * @param radius px of the disc
+ * @param rays how many rays
+ * @param reach px the rays reach beyond the disc
+ * @param keep a Mask of the pixels the sun may paint on (null = anywhere)
+ */
+export function sun(pic, cx, cy, radius, rays, reach, keep = null) {
+  const w = pic.width, h = pic.height, ramp = rampOf(TONES.orange);
+  const allowed = (px, py) => !keep || keep.has(px, py);
+  for (let ray = 0; ray < rays; ray++) {
+    const angle = (Math.PI * 2 * ray) / rays, half = Math.PI / rays * 0.45;
+    const near = radius + 0.5, far = radius + reach;
+    const spike = polyMask(w, h, [[cx + Math.cos(angle - half) * near, cy + Math.sin(angle - half) * near],
+      [cx + Math.cos(angle) * far, cy + Math.sin(angle) * far],
+      [cx + Math.cos(angle + half) * near, cy + Math.sin(angle + half) * near]]);
+    fillMask(pic, spike.minus(new Mask(w, h, (px, py) => !allowed(px, py))), ramp.light);
+  }
+  const disc = ovalMask(w, h, cx, cy, radius, radius);
+  plate(pic, disc.minus(new Mask(w, h, (px, py) => !allowed(px, py))), 0, ramp);
+}
+
+/** @returns a box mask helper re-exported for the brand files */
+export { boxMask };

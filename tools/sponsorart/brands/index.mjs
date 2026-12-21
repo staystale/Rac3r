@@ -9,4 +9,17 @@ import * as nissun from './nissun.mjs';
 import * as lamburghini from './lamburghini.mjs';
 import * as jcbee from './jcbee.mjs';
 
-export const DESIGNS = { castrait, moanster, spum, ron, fjord, nissun, lamburghini, jcbee };
+import * as dodgydave from './dodgydave.mjs';
+import * as cash4clunkers from './cash4clunkers.mjs';
+import * as arthurdally from './arthurdally.mjs';
+import * as slippypistons from './slippypistons.mjs';
+import * as muddybank from './muddybank.mjs';
+import * as creemoil from './creemoil.mjs';
+import * as halfwords from './halfwords.mjs';
+import * as kwikfib from './kwikfib.mjs';
+import * as autograss from './autograss.mjs';
+import * as gocompared from './gocompared.mjs';
+
+export const DESIGNS = { castrait, moanster, spum, ron, fjord, nissun, lamburghini, jcbee,
+  dodgydave, cash4clunkers, arthurdally, slippypistons, muddybank, creemoil, halfwords, kwikfib,
+  autograss, gocompared };
