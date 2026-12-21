@@ -1,11 +1,11 @@
 // sponsors.ts - THE SPONSOR BRANDS and their artwork. Each brand is one design drawn twice by
 // tools/sponsorart/build.mjs into assets/sponsors/<id>-sticker.png (the sticker on a car) and
 // <id>-board.png (the trackside board and roadside advert). A new brand is a row here, a design
-// in tools/sponsorart/designs.mjs, and a run of the tool. The names are the NOTES register's
+// in tools/sponsorart/brands/, and a run of the tool. The names are the NOTES register's
 // parodies (ONE PARODY PER REAL NAME).
 
 /** The sponsor tiers by rep (NOTES: OWNER 12-21 SPONSORS). */
-export type SponsorTier = 'local' | 'national' | 'big' | 'top';
+export type SponsorTier = 'local' | 'national' | 'big' | 'top' | 'maker';
 
 /** One sponsor brand. */
 export interface SponsorBrand {
@@ -19,6 +19,11 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'moanster', name: 'MOANSTER', tier: 'big' },
   { id: 'spum', name: 'SPUM', tier: 'national' },
   { id: 'ron', name: "HONEST RON'S CAR SALES", tier: 'local' },
+  // the car makers (a works bonus when you race their make: NOTES, owner 12-21)
+  { id: 'fjord', name: 'FJORD', tier: 'maker' },
+  { id: 'nissun', name: 'NISSUN', tier: 'maker' },
+  { id: 'lamburghini', name: 'LAMBURGHINI', tier: 'maker' },
+  { id: 'jcbee', name: 'JCBEE', tier: 'maker' },
 ];
 
 // A sticker's size, art px: SPRITE_PPM 17.3 px a metre makes it 1.04 x 0.58 m, the size of a

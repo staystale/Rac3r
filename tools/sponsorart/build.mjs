@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { Pix, rgbOf } from '../thumbart/pixels.mjs';
 import { encodePng } from '../lib/png.mjs';
 import { SPONSOR_BRANDS, STICKER_PX, BOARD_PX } from '../../src/sponsors.ts';
-import { DESIGNS, STICKER_SIZE, BOARD_SIZE } from './designs.mjs';
+import { DESIGNS } from './brands/index.mjs';
 import { FACES, writeText } from './font.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -16,11 +16,15 @@ const OUT = path.join(ROOT, 'assets', 'sponsors');
 const PREVIEW = process.argv[2] || path.join(ROOT, 'tools', 'scratch', 'sponsor-preview');
 const SHEET_BACK = '#3b4350', SHEET_INK = '#f2f2ee', GAP = 12;
 
-if (STICKER_SIZE.width !== STICKER_PX.width || BOARD_SIZE.height !== BOARD_PX.height
-  || STICKER_SIZE.height !== STICKER_PX.height || BOARD_SIZE.width !== BOARD_PX.width) {
-  throw new Error('designs.mjs sizes differ from src/sponsors.ts');
+const STICKER_SIZE = STICKER_PX, BOARD_SIZE = BOARD_PX;
+// (the designs are checked against the sizes the game draws them at)
+for (const brand of SPONSOR_BRANDS) {
+  const made = [DESIGNS[brand.id].sticker(), DESIGNS[brand.id].board()];
+  if (made[0].width !== STICKER_PX.width || made[0].height !== STICKER_PX.height
+    || made[1].width !== BOARD_PX.width || made[1].height !== BOARD_PX.height) {
+    throw new Error(brand.id + ': a picture is not the size in src/sponsors.ts');
+  }
 }
-
 /**
  * A picture as RGBA bytes (nothing set = see-through).
  * @param pic the Pix

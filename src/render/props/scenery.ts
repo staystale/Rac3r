@@ -518,6 +518,8 @@ const SAMPLE_BOARD_BRAND = new WeakMap<Prop, number>();
 let boardsDealt = 0;
 // a board narrower than this is a small sign (a speed sign, an exit panel), not an advert
 const ADVERT_MIN_M = 10;
+// sin(2 x rotation) above this (about 0.6 degrees off a quarter turn) counts as turned
+const TURNED_MIN = 0.02;
 
 /**
  * The sponsor picture a board shows under ?stickersample, in place of its label and frame.
@@ -553,7 +555,13 @@ export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   view.ctx.fillRect(boardW / 2 - 1.4 * ppm, -boardH / 2, 0.4 * ppm, boardH + 2);
   const picture = sampleBoardPicture(prop);
   if (picture) {
+    // a board turned off the grid is drawn smoothed: nearest-neighbour drops and doubles pixels
+    // along the turn (measured, tools/sponsorart/rotatecheck.mjs: RMS error 15.5 -> 2.6, pixels
+    // far off 3.5 % -> 0 %); one on the grid keeps its hard pixels
+    const isTurned = !FIX.stickerrough && Math.abs(Math.sin(2 * (prop.rot || 0))) > TURNED_MIN;
+    view.ctx.imageSmoothingEnabled = isTurned;
     view.ctx.drawImage(picture, -boardW / 2, -boardH / 2, boardW, boardH);
+    view.ctx.imageSmoothingEnabled = false;
     return;
   }
   // Signboard body with colored accent border

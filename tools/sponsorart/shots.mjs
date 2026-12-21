@@ -1,7 +1,7 @@
 // tools/sponsorart/shots.mjs - real-game pictures of the sponsor style sample (?stickersample=N):
 // the sticker on the player's bonnet at race zoom (a race on Killder), the four boards beside the
 // road, and the Story home's garage zoom (?story&storyhub&hubcar). Both phone sizes.
-// CHECK_PORT=8196 node tools/sponsorart/shots.mjs [race|boards|garage]  -> tools/scratch/sponsor-shots/
+// node tools/sponsorart/shots.mjs [race|boards|garage]  -> tools/scratch/sponsor-shots/
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
 const want = (name) => part === 'all' || part === name;
 const SIZES = [[844, 390], [390, 844]];
-const BRANDS = ['castrait', 'moanster', 'spum', 'ron'];
+const BRANDS = ['castrait', 'moanster', 'spum', 'ron', 'fjord', 'nissun', 'lamburghini', 'jcbee'];
 // the Story save of a test player (name G)
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4,
   licences: ['driving'], owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
@@ -58,27 +58,30 @@ if (want('race')) {
 }
 
 if (want('boards')) {
+  // each spot twice: smoothed when turned (the sample) and with hard pixels (&stickerrough=1)
   for (const [width, height] of SIZES) {
-    const { page, context } = await open(width, height,
-      '&level=killder&car=hatch-rwd&stickersample=1');
-    await page.waitForFunction('window.__game.car && window.__game.level', null,
-      { timeout: 120000 });
-    await page.waitForTimeout(2500);
-    for (const [index, spot] of BOARD_SPOTS.entries()) {
-      await page.evaluate(([x, y, heading]) => {
-        const car = window.__game.car;
-        // 14 m back from the board along the heading, at rest
-        car.x = x - Math.cos(heading) * 14;
-        car.y = y - Math.sin(heading) * 14;
-        car.heading = heading;
-        car.vx = 0;
-        car.vy = 0;
-      }, spot);
+    for (const [tag, extra] of [['board', ''], ['boardrough', '&stickerrough=1']]) {
+      const { page, context } = await open(width, height,
+        '&level=killder&car=hatch-rwd&stickersample=1' + extra);
+      await page.waitForFunction('window.__game.car && window.__game.level', null,
+        { timeout: 120000 });
       await page.waitForTimeout(2500);
-      await page.screenshot({ path: `${OUT}board-${index + 1}-${width}x${height}.png` });
-      console.log('board', index + 1, width, height);
+      for (const [index, spot] of BOARD_SPOTS.entries()) {
+        await page.evaluate(([x, y, heading]) => {
+          const car = window.__game.car;
+          // 14 m back from the board along the heading, at rest
+          car.x = x - Math.cos(heading) * 14;
+          car.y = y - Math.sin(heading) * 14;
+          car.heading = heading;
+          car.vx = 0;
+          car.vy = 0;
+        }, spot);
+        await page.waitForTimeout(2500);
+        await page.screenshot({ path: `${OUT}${tag}-${index + 1}-${width}x${height}.png` });
+        console.log(tag, index + 1, width, height);
+      }
+      await context.close();
     }
-    await context.close();
   }
 }
 
