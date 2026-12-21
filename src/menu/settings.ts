@@ -10,7 +10,6 @@ import { showAccolades } from './accolades.ts';
 import { showSound } from './settingssound.ts';
 import { showCredits } from './credits.ts';
 import { showCoDriver } from './settingscodriver.ts';
-import { FIX } from '../core/fixes.ts';
 import { getSoundApi } from '../audiogroups.ts';
 import { addNameField } from './namefield.ts';
 import { addRaceNumberRow } from './racenumrow.ts';
@@ -166,11 +165,9 @@ export function showSettings(menu: Menu, back: () => void, resume?: () => void):
     addButton(menu, panel, 'SOUND ›',
       () => showSound(menu, () => showSettings(menu, back, resume), resume));
   }
-  // (?codriver=1: the pace notes' voice - mute and call timing)
-  if (FIX.codriver) {
-    addButton(menu, panel, 'CO-DRIVER ›',
-      () => showCoDriver(menu, () => showSettings(menu, back, resume), resume));
-  }
+  // (the pace notes' voice - mute and call timing)
+  addButton(menu, panel, 'CO-DRIVER ›',
+    () => showCoDriver(menu, () => showSettings(menu, back, resume), resume));
   // (the Story's trophies and the test mode's fastest laps - menu/accolades.ts)
   addButton(menu, panel, 'ACCOLADES ›',
     () => showAccolades(menu, () => showSettings(menu, back, resume), resume));

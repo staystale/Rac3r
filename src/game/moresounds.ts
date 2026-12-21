@@ -21,7 +21,6 @@ import { startLightning } from '../world/daylight.ts';
 import { stepLorrySounds } from './lorrysounds.ts';
 import { registerStartSounds } from './startsounds.ts';
 import { stepCoDriver, quietCoDriver } from './codriver.ts';
-import { FIX } from '../core/fixes.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -301,10 +300,10 @@ export function stepMoreSounds(): void {
   const hits = takeWorldHits();
   if (isSirenQuiet() || shared.mode === 'menu') {
     resetEdges();
-    if (FIX.codriver) quietCoDriver();
+    quietCoDriver();
     return;
   }
-  if (FIX.codriver) stepCoDriver();
+  stepCoDriver();
   const nowS = performance.now() / 1000;
   followSfx(game.car.x, game.car.y);
   stepHandbrake();

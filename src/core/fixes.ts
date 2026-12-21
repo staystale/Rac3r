@@ -203,9 +203,4 @@ export const FIX = {
   // ?compassfinish=1 (owner 12-21): on a Dakar stage, once every gate is passed the compass points
   // to the finish line, as if it were the last gate (game/gates.ts nextGateHeading)
   compassfinish: atLoad('compassfinish'),
-  // ?codriver=1 (owner 12-21): on a rally stage with pace notes (Sweaty Lamb first) a co-driver
-  // voice reads each corner before it - voice only, nothing on screen; MUTE and EARLY / NORMAL /
-  // LATE call timing on the CO-DRIVER screen in SETTINGS and the pause menu (game/codriver.ts,
-  // core/codriver.ts, menu/settingscodriver.ts, clips assets/codriver/); off, as it was
-  codriver: atLoad('codriver'),
 };
