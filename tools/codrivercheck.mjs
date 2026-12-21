@@ -1,0 +1,53 @@
+// codrivercheck.mjs - THE CO-DRIVER ON A STAGE, DRIVEN (?codriver=1): the game's demo driver takes
+// rally-4x4 along the stage on the fake clock (tools/lib/determinism.mjs: 60 frames = 1 s), and every
+// call the co-driver makes is listed: when it played, which note, how far the car was from its corner
+// and at what speed, how long its clip runs, and every note dropped or silenced. Checks that no two
+// calls overlap and that none played under the least useful time before its corner.
+//   TIMING=NORMAL|EARLY|LATE STAGE=sweaty-lamb FRAMES=9000 node tools/codrivercheck.mjs
+import fs from 'node:fs';
+import { startServer, launchBrowser } from './lib/browser.mjs';
+import { openPage, installDriver } from './lib/determinism.mjs';
+
+const STAGE = process.env.STAGE || 'sweaty-lamb', TIMING = process.env.TIMING || 'NORMAL';
+const FRAMES = Number(process.env.FRAMES || 9000), CHUNK = 30;
+const notes = JSON.parse(fs.readFileSync(`assets/codriver/${STAGE}/notes.json`, 'utf8')).notes;
+const srv = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });
+let bad = 0;
+try {
+  const errors = [];
+  const page = await openPage(browser, srv.url, STAGE, errors, '&codriver=1');
+  await page.evaluate((timing) => localStorage.setItem('rac3r.codriver', JSON.stringify({ muted: false, timing })), TIMING);
+  await page.reload();
+  await page.waitForFunction('window.__rt', null, { timeout: 120000 });
+  await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
+  await page.evaluate((id) => window.__game.launch(id, 'rally-4x4', { ai: 0 }), STAGE);
+  await page.waitForTimeout(4000);   // the clips come in on real timers
+  await page.evaluate(installDriver);
+  let state = '';
+  for (let frame = 0; frame < FRAMES && state !== 'done'; frame += CHUNK) {
+    state = await page.evaluate((chunk) => { window.__rt.step(chunk); return window.__game.stage.state; }, CHUNK);
+    await page.waitForTimeout(2);
+  }
+  const log = await page.evaluate(async () => (await import('/src/game/codriver.ts')).CODRIVER_LOG);
+  console.log(`stage ${STAGE}, timing ${TIMING}, state ${state}, ${log.length} entries, errors: ${errors.length ? errors.join(' | ') : 'none'}`);
+  console.log('   t s   call  what   ahead m  km/h  to corner s  clip s  text');
+  let lastEnd = -Infinity;
+  for (const row of log) {
+    const note = notes[row.call], left = row.aheadM / Math.max(row.speedMs, 15);
+    let flag = '';
+    if (row.what === 'play') {
+      if (row.atS < lastEnd - 0.01) { flag = ' OVERLAP'; bad++; }
+      if (left < 0.8) { flag += ' TOO CLOSE'; bad++; }
+      lastEnd = row.atS + note.durS;
+    }
+    console.log(`${row.atS.toFixed(1).padStart(7)}  n${String(row.call).padStart(2, '0')}  ${row.what.padEnd(5)} ${row.aheadM.toFixed(0).padStart(7)}  ${(row.speedMs * 3.6).toFixed(0).padStart(4)}  ${left.toFixed(1).padStart(10)}  ${note.durS.toFixed(1).padStart(6)}  ${row.text}${row.why ? ' [' + row.why + ']' : ''}${flag}`);
+  }
+  const played = new Set(log.filter((row) => row.what === 'play').map((row) => row.call));
+  console.log(`played ${played.size} of ${notes.length}; dropped ${log.filter((row) => row.what === 'drop').length}; problems ${bad}`);
+  if (errors.length) bad += errors.length;
+} finally {
+  await browser.close();
+  srv.stop();
+}
+process.exit(bad ? 1 : 0);

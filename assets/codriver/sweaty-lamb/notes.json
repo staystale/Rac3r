@@ -1,0 +1,66 @@
+{
+ "level": "sweaty-lamb",
+ "voice": "en_GB-vctk-medium",
+ "notes": [
+  {
+   "s": 54,
+   "clip": "n00",
+   "durS": 3.37,
+   "text": "SQUARE LEFT INTO SQUARE RIGHT DON'T CUT AND SQUARE LEFT KEEP IN"
+  },
+  {
+   "s": 198,
+   "clip": "n01",
+   "durS": 2.47,
+   "text": "SQUARE RIGHT INTO SQUARE LEFT INTO SQUARE RIGHT"
+  },
+  {
+   "s": 310,
+   "clip": "n02",
+   "durS": 2.84,
+   "text": "LEFT 3 INTO RIGHT 5 CAUTION WATER 50"
+  },
+  {
+   "s": 422,
+   "clip": "n03",
+   "durS": 5.44,
+   "text": "LEFT 4 VERY LONG TIGHTENS DON'T CUT CAUTION AND CAUTION CHICANE AND SQUARE LEFT 100"
+  },
+  {
+   "s": 750,
+   "clip": "n04",
+   "durS": 1.85,
+   "text": "LONG RIGHT 4 TIGHTENS TO 1 80"
+  },
+  {
+   "s": 924,
+   "clip": "n05",
+   "durS": 3.23,
+   "text": "VERY LONG LEFT 3 TIGHTENS TO 1 DON'T CUT 120"
+  },
+  {
+   "s": 1181,
+   "clip": "n06",
+   "durS": 3.44,
+   "text": "JUMP AND LEFT 3 KEEP IN CAUTION INTO SQUARE RIGHT 70"
+  },
+  {
+   "s": 1344,
+   "clip": "n07",
+   "durS": 3.29,
+   "text": "LEFT 3 DON'T CUT CAUTION AND SQUARE RIGHT KEEP IN 60"
+  },
+  {
+   "s": 1494,
+   "clip": "n08",
+   "durS": 1.88,
+   "text": "HAIRPIN LEFT DON'T CUT 150"
+  },
+  {
+   "s": 1710,
+   "clip": "n09",
+   "durS": 2.8,
+   "text": "SQUARE RIGHT INTO SQUARE LEFT INTO RIGHT 4 TO FINISH"
+  }
+ ]
+}

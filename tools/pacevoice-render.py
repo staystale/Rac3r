@@ -6,6 +6,8 @@ Run with the Piper environment's python:  python -I tools/pacevoice-render.py <v
   (out dir '-' and speaker = a count or a comma list of ids: print each speaker's pitch instead)
   <voice base> = tools/pacevoice/en_GB-cori-high (the .onnx and .onnx.json beside it)
 Needs piper, numpy, scipy and av (PyAV, for the mp3). Prints each file's length and levels.
+
+Clips for the game:  python -I tools/pacevoice-render.py --clips <voice base> <speaker> <level id> <out dir>
 """
 import re, subprocess, sys, wave
 from pathlib import Path
@@ -94,7 +96,51 @@ def db(value):
     return 20 * np.log10(max(value, 1e-9))
 
 
+CLIP_RATE = 11025              # the game's clips: the intercom band needs no more (half the size)
+CLIP_RMS_DB = -17.0           # every clip's speech level
+CLIP_PEAK_DB = -3.0
+
+
+def trim(sig, rate):
+    """Cuts the silence off both ends (keeps 30 ms in front and 60 ms behind)."""
+    live = np.nonzero(np.abs(sig) > 0.01)[0]
+    return sig[max(0, live[0] - int(0.03 * rate)):live[-1] + int(0.06 * rate)]
+
+
+def clips(base, speaker, level_id, out_dir):
+    """One WAV per call of a stage's pace-note list, plus notes.json (where each call starts and how
+    long it runs) - what the game's co-driver plays (src/game/codriver.ts)."""
+    import json
+    from scipy.signal import resample_poly
+    source = REPO / "docs" / "specs" / f"pacenotes-{level_id}.txt"
+    rows = [(int(row[:4]), row[8:].strip()) for row in source.read_text().splitlines()
+            if re.match(r"\d{4} m", row)]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    notes, total = [], 0
+    for index, (dist, call) in enumerate(rows):
+        sig, rate = render(base, spoken(call), speaker)
+        sig = trim(intercom(sig, rate), rate)
+        voiced = sig[np.abs(sig) > 0.01]
+        sig *= 10 ** (CLIP_RMS_DB / 20) / np.sqrt(np.mean(voiced ** 2))
+        sig *= min(1.0, 10 ** (CLIP_PEAK_DB / 20) / np.max(np.abs(sig)))
+        sig = resample_poly(sig, CLIP_RATE, rate)
+        name = f"n{index:02d}"
+        pcm = np.round(np.clip(sig, -1, 1) * 32767).astype(np.int16)
+        with wave.open(str(out_dir / f"{name}.wav"), "wb") as wav:
+            wav.setnchannels(1); wav.setsampwidth(2); wav.setframerate(CLIP_RATE)
+            wav.writeframes(pcm.tobytes())
+        notes.append({"s": dist, "clip": name, "durS": round(len(pcm) / CLIP_RATE, 2), "text": call})
+        total += (out_dir / f"{name}.wav").stat().st_size
+        print(f"  {name} {dist:4d} m {len(pcm) / CLIP_RATE:.2f} s  {call}")
+    (out_dir / "notes.json").write_text(json.dumps({"level": level_id, "voice": Path(base).name,
+        "notes": notes}, indent=1) + "\n")
+    print(f"{len(notes)} clips, {total / 1024:.0f} KB")
+
+
 def main():
+    if sys.argv[1] == "--clips":
+        clips(sys.argv[2], int(sys.argv[3]), sys.argv[4], Path(sys.argv[5]))
+        return
     base, out_dir = sys.argv[1], Path(sys.argv[2])
     speaker = int(sys.argv[3]) if len(sys.argv) > 3 and ',' not in sys.argv[3] and out_dir.name != '-' else None
     name = sys.argv[4] if len(sys.argv) > 4 else Path(base).name

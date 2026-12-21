@@ -461,6 +461,13 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
         who: 'Juhani Junkala (OpenGameArt)', licence: 'CC0 1.0',
         link: 'https://opengameart.org/content/512-sound-effects-8-bit-style',
         licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' },
+      { what: 'Co-driver voice (the pace notes): synthesised with the Piper voice '
+        + '"en_GB-vctk-medium" (speaker p243), trained on the CSTR VCTK Corpus; the speech is '
+        + 'generated and filtered like a helmet intercom',
+        who: 'CSTR VCTK Corpus, University of Edinburgh (Yamagishi, Veaux, MacDonald); voice model '
+          + 'by the Piper project (rhasspy, piper-voices)', licence: 'CC BY 4.0',
+        link: 'https://datashare.ed.ac.uk/handle/10283/3443',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
     ],
   },
 ];

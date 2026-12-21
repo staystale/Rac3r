@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'codriver',
+    added: '2026-12-21',
+    name: 'Co-driver: a voice reads the pace notes before each corner (Sweaty Lamb)',
+    where: 'Test link + &codriver=1: TEST MODE > Sweaty Lamb (a rally stage, any car). SETTINGS or '
+      + 'the pause menu > CO-DRIVER',
+    try: 'Drive the stage with the sound on. Each call comes before its corner ("square left into '
+      + 'right 1", "hairpin left, don\'t cut, 150", "jump and left 3"): grade 1 is the slowest, 6 '
+      + 'nearly flat. In CO-DRIVER try EARLY / NORMAL / LATE and MUTED; they are kept for next '
+      + 'time. Restart the stage: it starts again from the first call.',
+    wrong: 'A call that comes after its corner or too late to use, two voices at once, a call '
+      + 'about a different corner, the voice talking while paused, anything drawn on screen, the '
+      + 'voice on a stage that is not Sweaty Lamb, anything different without the switch.',
+  },
+  {
     id: 'storyhub',
     added: '2026-12-21',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, with the money strip and the menu',
