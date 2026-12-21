@@ -65,6 +65,7 @@ const lines = await page.evaluate(async () => {
   await wait(1500); log.push(`  ... 2.8 s                        ${say()}`);
   await wait(1500); log.push(`  ... 4.3 s (hold over?)           ${say()}`);
   put(66, -2, 0, 3); await wait(300); put(74, -2, 0, 3); await wait(500); log.push(`moved off 16 m                     ${say()}`);
+  await wait(1200); { const sh = E.dueSheet(); log.push('   sheet: ' + (sh ? sh.headline + ' | ' + sh.lines.filter((l) => !l.ok || l.advisory).map((l) => l.label + ': ' + l.value).join('; ') : 'none yet')); }
   for (const [x, y, h] of [[180, 0, 0], [204, 30, S0], [188, 62, Math.PI]]) await gate(x, y, h);
   put(135, 66.4, Math.PI, 0); await wait(300);
   put(128.9, 66.4, Math.PI, -1.5); await wait(500); put(128.9, 66.4, Math.PI, 0); await wait(1500);
