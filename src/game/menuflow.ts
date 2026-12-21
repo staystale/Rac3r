@@ -198,6 +198,7 @@ function leaveRace() {
   resetTried();   // (a test drive or race is over)
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
+  shared.testDrive = false;
   shared.mode = 'menu';
   // the race behind the menu has sound too, quieter (audio.ts MENU_RACE_LEVEL), from the first tap
   shared.audio.setMenuRace(true);
@@ -423,8 +424,15 @@ function launchSession(carId: string, opts: LaunchOpts) {
   // (the levels shown on the car)
   game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
   // (a test run is on TRY's levels; they go back to stock when it ends)
-  isTestRun = !!game.testMode;
+  isTestRun = !!game.testMode && !opts.testDrive;
   loadTyreWear(game.car);   // this car's set, as worn as it was
+  shared.testDrive = !!opts.testDrive;
+  if (opts.testDrive) {
+    // (a test drive is on a fresh set that is never saved back: the car is not yours)
+    game.car.tyreWear = [0, 0, 0, 0];
+    game.car.tyreWearStart = [0, 0, 0, 0];
+    game.car.tyreWearOwned = false;
+  }
   doRestart();
   const guideSetting = shared.settings.guide;
   shared.guidePending = guideSetting === '1'

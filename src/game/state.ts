@@ -94,6 +94,7 @@ export interface LaunchOpts {
   pits?: boolean;   // ?pitstops: the setup's PIT STOPS
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
+  testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
 }
 
 /** A racing AI's stuck watch (game/aistuck.ts): its spot, m; s held there; m/s then; reversed. */
@@ -263,6 +264,7 @@ export interface Shared {
   weatherPlan: WeatherPlan | null;
   pitsOn?: boolean;   // ?pitstops: the setup's PIT STOPS (game/pitstop.ts)
   ghostOn?: boolean;   // the setup's GHOST (game/ghostrun.ts)
+  testDrive?: boolean;   // ?flogger: a test drive is on: no tyre wear or highway best is kept
   meterTiles: number; meterTouches: number; meterUploads: number; meterMipmaps: number;
   warmMs: number; loadMs?: number; nanReports: number;
 }

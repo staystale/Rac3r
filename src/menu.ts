@@ -58,6 +58,8 @@ export interface HubApi {
   up: () => boolean;   // the hub scene is up now
   leave: () => void;   // the hub ends and the main menu's race comes back
   vehicleAt: () => { x: number; y: number };   // where your vehicle is on screen
+  vehicleLengthPx: () => number;   // how long it is on screen
+  snapClose: () => boolean;   // the view jumps close in on it (zoomOut eases it back)
   screenAt: (worldX: number, worldY: number) => { x: number; y: number };
   size: () => { w: number; h: number };   // the screen, css px
 }
@@ -73,8 +75,12 @@ export interface Menu {
   garage?: { viewing: string; back: () => void } | null;
   // ?storyhub: the cars a Story save owns, the garage lists only these (unset: Test mode's)
   storyOwned?: string[] | null;
+  // ?storyhub: the car at home and its pick (Story's own: Test mode's profile.active is never used)
+  storyCar?: { get: () => string | null; set: (carId: string) => void } | null;
   // ?storyhub: the way back to the Story home (the mission sheet's buttons)
   homeBack?: ((to: 'home' | 'licences') => void) | null;
+  // ?flogger: where HOME goes from a used car's test drive (back to its advert); one use
+  testDriveBack?: (() => void) | null;
   // ?storyhub: leaves Story for the main menu (the menu race), from an event's pause menu too
   storyOut?: (() => void) | null;
 }

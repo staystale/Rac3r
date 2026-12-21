@@ -212,4 +212,8 @@ export const FIX = {
   // ?hwnonum=1 (owner 12-21): the AI wear no race number off an organised event (the highway), as
   // the player already does (game/racenumber.ts wornNumber); off, they keep theirs
   hwnonum: atLoad('hwnonum'),
+  // ?buyparty=1 (owner 12-21): buying a car on FLOGGER plays the purchase moment (menu/
+  // buycelebration.ts: the car lifts, confetti, the money rolls, it parks on your pitch); off, the
+  // purchase goes straight home. Held back until it is polished.
+  buyparty: atLoad('buyparty'),
 };

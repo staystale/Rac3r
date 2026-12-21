@@ -10,6 +10,7 @@ RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
 - GD worker/codriverall (from c613ce29): CO-DRIVER ON EVERY RALLY STAGE except Dakar (co-driver passed 12-21, now default).
 - GE worker/racerows (from 4ea9560c): BATCH 18 CHUNK 0 - several race versions per road car, the WRC class, SERIES_TYPES, pit/fuel by race row; then chunks 1-4 (WRC, Rally2, BTCC, GT3+RX), 42 race cars + 29 road twins approved 12-21.
 - FY3 worker/storyfly3: the fly with a CSS countryside transit scene (owner 12-21).
+- GF2 worker/flogger2 (from 05b9fc4c): Flogger step 2 behind ?flogger - car instances (duplicates, no limit), SELL, TEST DRIVE, strip fix, purchase moment, Story garage own cars + own levels.
 - GF MERGED b70bcbec (worker/flogger 80032c13), ON TEST behind ?flogger: FLOGGER step 1. NEXT (queued): Flogger step 2 - owned car INSTANCES (duplicates allowed, no car limit at any home), SELL, TEST DRIVE; the strip money cell clips £50,000 at 390 px (fix).
 - NEXT FREE SLOT (owner 12-21): TEST CENTRE FIXES for FE (worker/teacher): lesson 2 indicate at the first roundabout; boxes auto-hide after reading time; lesson 4 stays in car park A (nose in, pull out, reverse in; no drive to car park B); LIGHTS ON instruction at night.
 - QUEUED LATER (owner 12-21, with Story sponsors): SPONSOR LIVERIES - full schemes in each sponsor's colours, offered by a signed sponsor, a pay bonus for running it, unlocked in Test mode too.

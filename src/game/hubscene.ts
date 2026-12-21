@@ -36,6 +36,8 @@ function put(scene: Scene | null): void {
   shared.renderer.setScene(scene);
 }
 let easing = 0;
+// the view is held close in on the vehicle (the purchase's landing): holdPitch leaves it be
+let isCloseUp = false;
 
 /** @returns the pitch's middle, m: the point the view centres on */
 const pitchMiddle = () => ({ x: myPitch().pad.x + LOOK_EAST_M, y: myPitch().pad.y });
@@ -70,7 +72,7 @@ function fitZoom(area: Free): number {
  */
 export function holdPitch(area: Free): void {
   free = area;
-  if (easing) return;
+  if (easing || isCloseUp) return;
   put(viewAt(pitchMiddle(), fitZoom(area), area));
 }
 
@@ -166,8 +168,23 @@ export function zoomOnVehicle(arrived: () => void): void {
   ease(viewAt(pitchMiddle(), fitZoom(free), free), viewAt(car, GARAGE_ZOOM, screen), arrived);
 }
 
+/**
+ * The view jumps close in on your vehicle and stays there (the purchase's landing) until zoomBack.
+ * @returns true when it did (the hub is up)
+ */
+export function snapOnVehicle(): boolean {
+  if (!free) return false;
+  isCloseUp = true;
+  put(viewAt(game.car, GARAGE_ZOOM, { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H }));
+  return true;
+}
+
+/** @returns how long your vehicle is on the screen now (css px) */
+export const vehicleLengthPx = (): number => game.car.spec.len * basePpm() * (current?.zoom ?? 1);
+
 /** Eases the view back out to the pitch (the garage was left). */
 export function zoomBack(): void {
+  isCloseUp = false;
   if (!free) return;
   const area = free, car = game.car, screen = { x: 0, y: 0, w: shared.renderer.W,
     h: shared.renderer.H };
@@ -182,6 +199,7 @@ export function zoomBack(): void {
 export function endHub(): void {
   if (!shared.hub) return;
   shared.hub = false;
+  isCloseUp = false;
   free = null;
   put(null);
   releaseCar(game.car);

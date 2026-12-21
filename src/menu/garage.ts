@@ -19,6 +19,7 @@ import type { RosterRow, Tyre } from '../cars.ts';
 import { saveProfile } from './profile.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
+import { activeCarOf, levelsStoreOf } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
@@ -161,7 +162,7 @@ function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () 
   const button = addButton(menu, buttonRow, label, () => showPaintShop(menu, isRims));
   return () => {
     const carId = garageCarId(menu);
-    const reason = paintLockReason(carId, (menu.profile.levels || {})[carId], isRims);
+    const reason = paintLockReason(carId, (levelsStoreOf(menu.profile) || {})[carId], isRims);
     lockButton(button, !!reason);
     button.innerHTML = label + (reason ? `<span class="tag">${reason}</span>` : '');
   };
@@ -196,7 +197,7 @@ interface CarSlot { get: () => string; set: (carId: string) => void }
  * @param menu the menu context
  * @returns the car id
  */
-const garageCarId = (menu: Menu) => (menu.garage ? menu.garage.viewing : menu.profile.active);
+const garageCarId = (menu: Menu) => (menu.garage ? menu.garage.viewing : activeCarOf(menu));
 
 /**
  * GARAGE (spec §3; user chose: the TOP-DOWN car on a workshop LIFT). Browse owned cars, measured
@@ -206,12 +207,13 @@ const garageCarId = (menu: Menu) => (menu.garage ? menu.garage.viewing : menu.pr
 export function showGarage(menu: Menu, back?: () => void) {
   // THE TEST GARAGE (passed 11-03): opened from test setup it shows your car, and goes back there
   if (back || !menu.garage) {
-    menu.garage = { viewing: menu.profile.active, back: back || (() => showMainMenu(menu)) };
+    menu.garage = { viewing: activeCarOf(menu), back: back || (() => showMainMenu(menu)) };
   }
   const session = menu.garage;
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'GARAGE');
-  addElement(panel, 'div', 'TEST GARAGE · free to try', 'sub');
+  addElement(panel, 'div', menu.storyCar ? 'YOUR CARS · TRYING A PART IS FREE'
+    : 'TEST GARAGE · free to try', 'sub');
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)
   // (landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)
@@ -242,13 +244,16 @@ export function showGarage(menu: Menu, back?: () => void) {
   const row = addElement(panel, 'div', '', 'row');
   const select = addButton(menu, row, 'SELECT ✓', () => {
     // (SELECTED on your own car confirms it and goes back too - not a dead end)
-    menu.profile.active = session.viewing;
-    saveProfile(menu.profile);
+    if (menu.storyCar) menu.storyCar.set(session.viewing);
+    else {
+      menu.profile.active = session.viewing;
+      saveProfile(menu.profile);
+    }
     session.back();
   });
   addButton(menu, row, '◀ BACK', () => session.back());
   const showSelect = () => {
-    const yours = session.viewing === menu.profile.active;
+    const yours = session.viewing === activeCarOf(menu);
     select.textContent = yours ? 'SELECTED ✓' : 'SELECT ✓';
     select.className = yours ? 'on' : 'go';
   };

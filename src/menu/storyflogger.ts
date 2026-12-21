@@ -2,24 +2,30 @@
 // SELL. A stack of adverts, one card at a time (swipe or press: left PASS, right SAVE), a SAVED
 // list, and the BUY page with the sums and one confirm. Each screen is the hub's own pane with the
 // home strip over it; every BACK goes to the screen before it, HOME to the hub. A purchase takes
-// the money (a BARCLUNKS line), puts the car on your pitch and goes home. No test drive, selling
-// or haggling yet.
+// the money (a BARCLUNKS line), puts the car on your pitch and plays the purchase moment
+// (menu/buycelebration.ts). SELL lists your cars and a buyer's offer; TEST DRIVE runs the advert's
+// car on the endless highway, nothing kept. No haggling yet.
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { attachSwipe, carNameOf, drawAdvert, ensureFloggerStyle } from './storyadvert.ts';
 import { showLoans } from './storybank.ts';
+import { celebratePurchase } from './buycelebration.ts';
+import { hideMenu } from '../menu.ts';
 import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, listingByKey, listingsAt, marketOf, timeLeftText }
   from '../story/market.ts';
 import { ROSTER } from '../cars.ts';
+import { offerFor, sellCar } from '../story/sell.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 import type { Listing } from '../story/market.ts';
-import type { MarketState, StorySave } from '../story/save.ts';
+import type { MarketState, OwnedCar, StorySave } from '../story/save.ts';
 
 const SITE = SITES.flogger;
+// the test drive: the game's endless highway level and its road type
+const TEST_DRIVE_LEVEL = 'highway', TEST_DRIVE_ROAD = 'motorway';
 // ms: how often the time left is refreshed, and how long an ended advert stays up before it goes
 const TICK_MS = 15000, ENDED_MS = 2500;
 
@@ -68,6 +74,7 @@ export function showFlogger(menu: Menu, ways: HomeWays): void {
   const again = () => showFlogger(menu, ways);
   addButton(menu, buttons, '◀ HOME', ways.home, 'fb-home');
   addButton(menu, buttons, 'SAVED ' + market.saved.length, () => showSaved(menu, ways), 'fb-saved');
+  addButton(menu, buttons, 'SELL ' + saveOf().owned.length, () => showSell(menu, ways), 'fb-saved');
   if (!fresh.length) {
     const note = addElement(panel, 'div', 'YOU HAVE SEEN THEM ALL. NEW ADVERTS COME UP AS THESE '
       + 'ONES ARE SOLD OR TAKEN DOWN.', 'fnote');
@@ -93,6 +100,7 @@ export function showFlogger(menu: Menu, ways: HomeWays): void {
   attachSwipe(card, pass, save);
   addButton(menu, buttons, 'PASS', pass, 'fpass fb-pass');
   addButton(menu, buttons, 'SAVE', save, 'fsave fb-save');
+  addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing, again), 'fb-saved');
   addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, ways, listing,
     again), 'go fb-buy');
   keepFresh(card, left, listing, again);
@@ -159,6 +167,8 @@ function showSavedAdvert(menu: Menu, ways: HomeWays, listing: Listing): void {
   }, 'fpass fb-pass');
   addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, ways, listing,
     () => showSavedAdvert(menu, ways, listing)), 'go fb-buy');
+  addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing,
+    () => showSavedAdvert(menu, ways, listing)), 'fb-saved');
 }
 
 /** One line of the BUY page's sums: words left, pounds right. */
@@ -170,7 +180,7 @@ function sumLine(parent: HTMLElement, words: string, amount: string, cls = ''): 
 
 /**
  * The BUY page: the car, the sums said plainly, one confirm. Not enough money says so and points
- * at BARCLUNKS; an advert that has ended, or a car you already hold, cannot be bought.
+ * at BARCLUNKS; an advert that has ended cannot be bought (a model you hold is no bar).
  * @param menu the menu context
  * @param ways where HOME goes
  * @param listing the advert
@@ -185,10 +195,9 @@ function showBuy(menu: Menu, ways: HomeWays, listing: Listing, back: () => void)
     'fslogan');
   sumLine(box, 'PRICE', pounds(listing.price));
   sumLine(box, 'YOU HAVE', pounds(save.money));
-  const isGone = nowS >= listing.endS, isOwned = save.owned.includes(listing.carId);
+  const isGone = nowS >= listing.endS;
   const shortBy = listing.price - save.money;
   if (isGone) addElement(panel, 'div', 'THIS ADVERT HAS ENDED: ' + listing.fate + '.', 'fnote');
-  else if (isOwned) addElement(panel, 'div', 'YOU ALREADY HAVE ONE OF THESE.', 'fnote');
   else if (shortBy > 0) {
     addElement(panel, 'div', 'YOU NEED ' + pounds(shortBy) + ' MORE. '
       + (FIX.storybank ? 'BARCLUNKS LOANS CAN LEND IT.' : 'COME BACK WITH MORE MONEY.'), 'fnote');
@@ -196,23 +205,97 @@ function showBuy(menu: Menu, ways: HomeWays, listing: Listing, back: () => void)
     + ' LEFT', 'big');
   const buttons = addElement(panel, 'div', '', 'fbtns');
   addButton(menu, buttons, '◀ BACK', back, 'fb-home');
-  if (shortBy > 0 && !isGone && !isOwned && FIX.storybank) {
+  if (shortBy > 0 && !isGone && FIX.storybank) {
     addButton(menu, buttons, 'BARCLUNKS LOANS ▶', () => showLoans(menu, ways), 'fb-saved');
   }
-  const canBuy = !isGone && !isOwned && shortBy <= 0;
+  const canBuy = !isGone && shortBy <= 0;
   addButton(menu, buttons, 'BUY FOR ' + pounds(listing.price), () => confirmBuy(menu, ways,
     listing), 'go fb-buy', !canBuy);
 }
 
-/** Buys it (once): the money goes, the car is yours, and the home shows it on your pitch. */
+/** Buys it (once): the money goes, the car is yours and the purchase moment takes you home. */
 function confirmBuy(menu: Menu, ways: HomeWays, listing: Listing): void {
-  const why = buyListing(saveOf(), listing, nowSeconds(), roadName(listing.carId));
+  const save = saveOf(), oldMoney = save.money;
+  const why = buyListing(save, listing, nowSeconds(), roadName(listing.carId));
   if (why) {
     showBuy(menu, ways, listing, () => showFlogger(menu, ways));
     return;
   }
+  // (the newest car stands at home)
+  save.pick = listing.carId;
   autoSave();
   passed.clear();
+  const goHome = () => (menu.homeBack ? menu.homeBack('home') : ways.home());
+  const card = menu.root.querySelector<HTMLElement>('.fcard');
+  // (?buyparty: the purchase moment; off, straight home - it is polished before it is shown)
+  if (!FIX.buyparty || !menu.api.hub || !card) {
+    goHome();
+    return;
+  }
+  void celebratePurchase(menu, { carId: listing.carId, card, oldMoney, newMoney: save.money,
+    buyerName: (menu.profile.name || 'YOU').toUpperCase(), goHome,
+    paint: ROSTER.find((row) => row.id === listing.carId)?.paint ?? '#e8b923' });
+}
+
+/**
+ * Starts a test drive: the advert's car, its own levels, alone on the endless highway. Nothing it
+ * does is kept; HOME (pause or results) comes back to the advert.
+ * @param menu the menu context
+ * @param listing the advert
+ * @param back shows the advert again
+ */
+function startTestDrive(menu: Menu, listing: Listing, back: () => void): void {
+  menu.testDriveBack = back;
+  hideMenu(menu);
+  menu.api.launch(TEST_DRIVE_LEVEL, listing.carId, { road: TEST_DRIVE_ROAD, ai: 0,
+    levels: listing.levels, testDrive: true });
+}
+
+/** A car's name for a row, with its condition and what a buyer offers. */
+const sellNote = (car: OwnedCar): string => CONDITION_SPEC[car.condition].name + ' · OFFER '
+  + pounds(offerFor(car));
+
+/**
+ * SELL: your cars, each a row with a buyer's offer; a tap opens the offer.
+ * @param menu the menu context
+ * @param ways where HOME goes
+ */
+function showSell(menu: Menu, ways: HomeWays): void {
+  const panel = floggerPane(menu, 'SELL A CAR');
+  const cars = saveOf().owned;
+  if (!cars.length) addElement(panel, 'div', 'YOU HAVE NO CARS TO SELL.', 'fnote');
+  else addElement(panel, 'div', 'BUYERS PAY LESS THAN AN ADVERT ASKS: THE WORSE THE CAR, THE '
+    + 'LESS.', 'fnote');
+  for (const car of cars) {
+    rowButton(menu, panel, carNameOf(car.carId), sellNote(car), () => showOffer(menu, ways, car),
+      'cat');
+  }
+  addButton(menu, panel, '◀ BACK TO THE ADVERTS', () => showFlogger(menu, ways));
+}
+
+/** One offer in full: the sums said plainly and one confirm. */
+function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar): void {
+  const panel = floggerPane(menu, 'SELL');
+  const box = addElement(panel, 'div', '', 'fcard');
+  addElement(box, 'span', carNameOf(car.carId), 'fname');
+  addElement(box, 'span', CONDITION_SPEC[car.condition].name, 'fslogan');
+  const offer = offerFor(car), money = saveOf().money;
+  sumLine(box, 'OFFER', pounds(offer));
+  sumLine(box, 'YOU HAVE', pounds(money));
+  sumLine(box, 'YOU SELL FOR ' + pounds(offer) + ', YOU HAVE', pounds(money + offer), 'big');
+  const buttons = addElement(panel, 'div', '', 'fbtns');
+  addButton(menu, buttons, '◀ BACK', () => showSell(menu, ways), 'fb-home');
+  addButton(menu, buttons, 'SELL FOR ' + pounds(offer), () => confirmSell(menu, ways, car),
+    'go fb-buy', offer <= 0);
+}
+
+/** Sells it (once): the money arrives through the bank, the car leaves, the home shows the rest. */
+function confirmSell(menu: Menu, ways: HomeWays, car: OwnedCar): void {
+  if (sellCar(saveOf(), car.id, roadName(car.carId)) === null) {
+    showSell(menu, ways);
+    return;
+  }
+  autoSave();
   if (menu.homeBack) menu.homeBack('home');
   else ways.home();
 }

@@ -4,6 +4,7 @@
 import * as S from '../src/story/save.ts';
 import * as B from '../src/story/bank.ts';
 import * as M from '../src/story/market.ts';
+import * as V from '../src/story/sell.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
 
@@ -53,7 +54,8 @@ const wild = S.decodeSave(forge({ v: 1, diff: 'real', money: -5, rep: 1e99, lice
   'hacker', 7], owned: ['<img src=x>', 'ok-car', 'ok-car'], done: 'nope', tried: 'yes',
   started: true, extra: { evil: 1 }, name: 'Bob', num: 150 }));
 check('clamps and filters', wild.save.money === 0 && wild.save.rep === 99999999
-  && wild.save.licences.join() === 'driving' && wild.save.owned.join() === 'ok-car'
+  && wild.save.licences.join() === 'driving' && wild.save.owned.map((car) => car.carId).join() === 'ok-car,ok-car'
+  && new Set(wild.save.owned.map((car) => car.id)).size === 2
   && wild.save.done.length === 0 && wild.save.tried === false && !('extra' in wild.save));
 check('race number out of range dropped', wild.identity.raceNum === undefined
   && wild.identity.name === 'Bob');
@@ -247,42 +249,98 @@ check('buy: refused once ended', M.buyListing(buyer, cheap, cheap.endS, 'Car') =
   && buyer.owned.length === 0);
 const before = buyer.money;
 check('buy: bought', M.buyListing(buyer, cheap, NOW, 'Vaxhaul Coarsa') === null
-  && buyer.money === before - cheap.price && buyer.owned.join() === cheap.carId);
+  && buyer.money === before - cheap.price && buyer.owned.map((car) => car.carId).join() === cheap.carId);
 check('buy: the BARCLUNKS line', buyer.payments[0].what === 'Flogger - Vaxhaul Coarsa'
   && buyer.payments[0].amount === -cheap.price);
-check('buy: condition and levels kept', buyer.fleet[cheap.carId].condition === cheap.condition
-  && JSON.stringify(buyer.fleet[cheap.carId].levels) === JSON.stringify(cheap.levels));
+check('buy: condition and levels kept on the car instance', buyer.owned[0].condition ===
+  cheap.condition && JSON.stringify(buyer.owned[0].levels) === JSON.stringify(cheap.levels)
+  && typeof buyer.owned[0].id === 'string' && !('fleet' in buyer));
 const after = M.listingsAt('flogger', buyMarket, NOW + 1);
 check('buy: the advert is gone, its slot has a new one', after.length === stack.length
   && !after.some((l) => l.key === cheap.key) && after[Number(cheap.key.split('.')[0])].key !== cheap.key);
-check('buy: the same car twice refused', M.buyListing(buyer, { ...dear, carId: cheap.carId },
-  NOW + 1, 'x') === 'owned');
+buyer.money = 999999;
+const twin = { ...dear, carId: cheap.carId, condition: 'tidy',
+  levels: { ...cheap.levels, body: 9 } };
+check('buy: the same model twice is allowed, two cars, own levels', M.buyListing(buyer, twin,
+  NOW + 1, 'x') === null && buyer.owned.length === 2 && buyer.owned[0].carId === buyer.owned[1].carId
+  && buyer.owned[0].id !== buyer.owned[1].id && buyer.owned[1].levels.body === 9
+  && buyer.owned[0].levels.body === cheap.levels.body);
 buyMarket.saved = [dear.key];
 buyer.money = 999999;
 M.buyListing(buyer, dear, NOW + 1, 'Another');
 check('buy: leaves the saved list', !buyMarket.saved.includes(dear.key));
 const buyBack = S.decodeSave(S.encodeSave(buyer, { name: 'PLAYER', raceNum: 7 }));
 check('buy: car, condition, market and line round trip through the code', 'save' in buyBack
-  && JSON.stringify(buyBack.save) === JSON.stringify(S.sanitise(buyer)) && buyBack.save.fleet[cheap.carId]
-  && buyBack.save.market.seed === 4242);
-check('buy: the code is still short', S.encodeSave(buyer).length < S.CODE_MAX);
+  && JSON.stringify(buyBack.save) === JSON.stringify(S.sanitise(buyer)) && buyBack.save.owned.length === 3
+  && buyBack.save.owned[1].levels.body === 9 && buyBack.save.market.seed === 4242);
+check('buy: the code is short (' + S.encodeSave(buyer).length + ' for three cars)',
+  S.encodeSave(buyer).length < 1500);
+const many = S.newSave('game');
+for (let n = 0; n < 60; n++) S.addOwnedCar(many, 'hatch-fwd', 'good', cheap.levels);
+const manyBack = S.decodeSave(S.encodeSave(many));
+check('no car limit in play: 60 cars (even of one model) round trip, ids unique ('
+  + S.encodeSave(many).length + ' chars)', 'save' in manyBack && manyBack.save.owned.length === 60
+  && new Set(manyBack.save.owned.map((car) => car.id)).size === 60);
 check('buy: the market survives a reload (same adverts after the code)', JSON.stringify(
   M.listingsAt('flogger', buyBack.save.market, NOW + 1)) === JSON.stringify(
   M.listingsAt('flogger', buyer.market, NOW + 1)));
-check('old save without a fleet or market loads', !('fleet' in S.decodeSave(forge({ v: 1,
-  diff: 'game', owned: ['a'] })).save) && !('market' in S.decodeSave(forge({ v: 1,
+check('old save without a market loads', !('market' in S.decodeSave(forge({ v: 1,
   diff: 'game' })).save));
+const oldSave = S.decodeSave(forge({ v: 1, diff: 'game', owned: ['hatch-fwd', 'a-b'],
+  fleet: { 'hatch-fwd': { condition: 'tired', levels: { engine: 2, body: 3, suspension: 4,
+    drivetrain: 5, quality: 6 } } } })).save;
+check('old save migrates: one instance per id, fleet data carried, others get stock and GOOD',
+  oldSave.owned.length === 2 && oldSave.owned[0].carId === 'hatch-fwd'
+  && oldSave.owned[0].condition === 'tired' && oldSave.owned[0].levels.quality === 6
+  && oldSave.owned[1].condition === 'good' && oldSave.owned[1].id !== oldSave.owned[0].id
+  && !('fleet' in oldSave));
+check('old save: the code round trips', JSON.stringify(S.decodeSave(S.encodeSave(oldSave)).save)
+  === JSON.stringify(oldSave));
 const wildMarket = S.decodeSave(forge({ v: 1, diff: 'game', owned: ['hatch-fwd', 'x-y'],
   fleet: { 'hatch-fwd': { condition: 'tidy', levels: { engine: 99, body: 0, suspension: 2.4,
     drivetrain: 3, quality: 'a' } }, 'x-y': { condition: 'tidy', levels: { engine: 1, body: 1,
     suspension: 1, drivetrain: 1, quality: 1 } }, 'not-owned': { condition: 'good', levels: {} } },
   market: { seed: -5, bought: ['1.2@3', '<x>', 7], saved: ['0.1', 'zz'] } }));
-check('wild fleet and market cleaned', wildMarket.save.fleet['hatch-fwd'] === undefined
-  && wildMarket.save.fleet['x-y'].condition === 'tidy' && !wildMarket.save.fleet['not-owned']
-  && wildMarket.save.market.seed === 0 && wildMarket.save.market.bought.join() === '1.2@3'
+check('wild fleet and market cleaned', wildMarket.save.owned[0].levels.engine === 10
+  && wildMarket.save.owned[0].levels.suspension === 2 && wildMarket.save.owned[0].levels.body >= 1
+  && wildMarket.save.owned.length === 2 && wildMarket.save.owned[1].condition === 'tidy' && wildMarket.save.market.seed === 0 && wildMarket.save.market.bought.join() === '1.2@3'
   && wildMarket.save.market.saved.join() === '0.1');
-check('restart clears the market and the fleet', !('market' in S.restartSave(buyer, 'real'))
-  && !('fleet' in S.restartSave(buyer, 'real')));
+check('restart clears the market and the cars', !('market' in S.restartSave(buyer, 'real'))
+  && S.restartSave(buyer, 'real').owned.length === 0);
+
+// selling
+const seller = S.newSave('game');
+const sellMarket = M.marketOf(seller, 77);
+seller.money = 100000;
+const forSale = M.listingsAt('flogger', sellMarket, NOW)[0];
+M.buyListing(seller, forSale, NOW, 'Fjord Fiestah');
+M.buyListing(seller, M.listingsAt('flogger', sellMarket, NOW + 1)[0], NOW + 1, 'Other Car');
+const [firstCar, secondCar] = seller.owned;
+const offer = V.offerFor(firstCar);
+check('sell: the offer is below the advert price, above nothing (' + offer + ' for '
+  + forSale.price + ')', offer > 0 && offer < forSale.price);
+for (const car of [firstCar, secondCar]) {
+  const worth = M.valueOfCar(car.carId, car.condition, car.levels);
+  check('sell: ' + car.condition + ' pays ' + V.SELL_SHARE[car.condition] + ' of its worth',
+    Math.abs(V.offerFor(car) - worth * V.SELL_SHARE[car.condition]) <= 100);
+}
+const moneyBefore = seller.money;
+check('sell: paid through the bank, the car leaves, the other stays', V.sellCar(seller,
+  firstCar.id, 'Fjord Fiestah') === offer && seller.money === moneyBefore + offer
+  && seller.payments[0].what === 'Flogger sale - Fjord Fiestah' && seller.payments[0].amount
+  === offer && seller.owned.length === 1 && seller.owned[0].id === secondCar.id);
+check('sell: the same car twice, or one never owned, pays nothing', V.sellCar(seller, firstCar.id,
+  'x') === null && V.sellCar(seller, 'nope', 'x') === null && seller.money === moneyBefore + offer);
+V.sellCar(seller, secondCar.id, 'Other Car');
+check('sell: the last car can go (an empty pitch), the code round trips', seller.owned.length === 0
+  && 'save' in S.decodeSave(S.encodeSave(seller)));
+const homePick = S.newSave('game');
+S.addOwnedCar(homePick, 'a-b', 'good', cheap.levels);
+S.addOwnedCar(homePick, 'c-d', 'good', cheap.levels);
+homePick.pick = 'c-d';
+check('home car: the pick when owned, else the first', S.homeModel(homePick) === 'c-d'
+  && S.homeModel({ ...homePick, pick: 'zz' }) === 'a-b' && S.homeModel(S.newSave('game')) === null
+  && S.decodeSave(S.encodeSave(homePick)).save.pick === 'c-d');
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

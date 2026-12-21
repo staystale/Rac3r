@@ -1,0 +1,80 @@
+// menu/storycars.ts - YOUR CARS IN STORY (?storyhub): which cars the Story garage lists, which one
+// stands at home, and the levels they carry. Story keeps its own, apart from Test mode's profile
+// (profile.active, profile.levels), which Story never reads or changes. The levels come from the
+// cars you own (each bought car's own levels, as advertised) and go through the SAME path as Test
+// mode's: the garage, the car's looks and a launch read one store, this module says which.
+import { autoSave, storyStore } from '../story/store.ts';
+import { homeModel, ownedModels } from '../story/save.ts';
+import type { Menu } from '../menu.ts';
+import type { CarLevels } from '../carlevels.ts';
+import type { Profile } from './profile.ts';
+
+// the levels the cars you own carry while Story is up, by model (null: Test mode's profile's)
+let levelsHeld: Record<string, Partial<CarLevels>> | null = null;
+
+/** The models of the cars you own, each once (the ?hubcar test car when none is owned). */
+export function ownedCars(): string[] {
+  const save = storyStore().save;
+  if (save && save.owned.length) return ownedModels(save);
+  const test = new URLSearchParams(location.search).get('hubcar');
+  return test ? [test] : [];
+}
+
+/** @returns the model that stands at home, or null (an empty pitch) */
+export function homeCar(): string | null {
+  const save = storyStore().save, owned = ownedCars();
+  const pick = save ? homeModel(save) : null;
+  return pick && owned.includes(pick) ? pick : owned[0] ?? null;
+}
+
+/**
+ * Binds the menu to Story's cars: the garage's list, the car at home, and the levels (the first
+ * car of each model you own, as it is now; a TRY in the garage lasts until you are home again).
+ * @param menu the menu context
+ */
+export function bindStoryCars(menu: Menu): void {
+  menu.storyOwned = ownedCars();
+  menu.storyCar = { get: homeCar, set: (carId) => {
+    const save = storyStore().save;
+    if (!save) return;
+    save.pick = carId;
+    autoSave();
+  } };
+  levelsHeld = {};
+  for (const car of storyStore().save?.owned ?? []) levelsHeld[car.carId] ??= { ...car.levels };
+}
+
+/** Lets go of Story's cars (Story is left: Test mode's own car and levels are back in use). */
+export function unbindStoryCars(menu: Menu): void {
+  if (menu.storyOwned) menu.garage = undefined;
+  menu.storyOwned = null;
+  menu.storyCar = null;
+  levelsHeld = null;
+  menu.testDriveBack = null;
+}
+
+/**
+ * The levels the garage and the car's looks read: Story's while Story is up, else the profile's.
+ * @param profile the profile (Test mode's levels)
+ * @returns car id -> saved levels (none: stock)
+ */
+export const levelsStoreOf = (profile: Profile): Record<string, Partial<CarLevels>> | undefined =>
+  levelsHeld ?? profile.levels;
+
+/**
+ * Puts a car's levels into the store in use (the garage's FIT).
+ * @param menu the menu context
+ * @param carId the car
+ * @param levels the levels to keep for it
+ */
+export function setLevelsOf(menu: Menu, carId: string, levels: Partial<CarLevels>): void {
+  if (levelsHeld) {
+    levelsHeld[carId] = levels;
+    return;
+  }
+  menu.profile.levels = menu.profile.levels || {};
+  menu.profile.levels[carId] = levels;
+}
+
+/** @returns the car the garage opens on: the one at home in Story, else Test mode's pick */
+export const activeCarOf = (menu: Menu): string => (menu.storyCar?.get() ?? menu.profile.active);
