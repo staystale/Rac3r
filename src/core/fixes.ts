@@ -184,7 +184,6 @@ export const FIX = {
   story: atLoad('story'),
   // ?indcancel=1 (owner 12-21: "it comes off mid-roundabout"): the indicator cancels like a real
   // stalk: only when the wheel UNWINDS after a real turn (about 30 degrees) the signalled way,
-  // never while still turning that way, and never on a roundabout (it stays on until the car
-  // leaves the ring or the driver switches it off) (game/indicator.ts); off, as it was
+  // never while still turning that way (game/indicator.ts); off, as it was
   indcancel: atLoad('indcancel'),
 };
