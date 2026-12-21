@@ -98,12 +98,12 @@ if (want('garage')) {
       const { page, context } = await open(width, height,
         `&menu=1&story=1&storyhub=1&hubcar=hatch-rwd&night=0&stickersample=${numberOf(brand)}`, true);
       await page.waitForTimeout(2500);
-      await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+      await page.locator('#menu button', { hasText: /^STORY$/ }).first().click({ timeout: 180000 });
       await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub'"
         + " && document.querySelector('.hmenu')", null, { timeout: 120000 });
       await page.waitForTimeout(2500);
       await page.screenshot({ path: `${OUT}home-${brand}-${width}x${height}.png` });
-      await page.locator('#menu button', { hasText: /GARAGE/ }).first().click();
+      await page.locator('#menu button', { hasText: /GARAGE/ }).first().click({ timeout: 180000 });
       await page.waitForTimeout(3500);
       await page.screenshot({ path: `${OUT}garage-${brand}-${width}x${height}.png` });
       console.log('garage', brand, width, height);

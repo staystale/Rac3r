@@ -30,8 +30,10 @@ import * as osrum from './osrum.mjs';
 import * as redbullock from './redbullock.mjs';
 import * as gulp from './gulp.mjs';
 import * as marteeny from './marteeny.mjs';
+import { TYRE_DESIGNS } from './tyres.mjs';
 
 export const DESIGNS = { castrait, moanster, spum, ron, fjord, nissun, lamburghini, jcbee,
   dodgydave, cash4clunkers, arthurdally, slippypistons, muddybank, creemoil, halfwords, kwikfib,
   autograss, gocompared,
-  rockscar, shelled, totalled, essno, botch, brembro, wreckaro, osrum, redbullock, gulp, marteeny };
+  rockscar, shelled, totalled, essno, botch, brembro, wreckaro, osrum, redbullock, gulp, marteeny,
+  ...TYRE_DESIGNS };

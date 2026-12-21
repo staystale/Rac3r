@@ -5,7 +5,7 @@
 // parodies (ONE PARODY PER REAL NAME).
 
 /** The sponsor tiers by rep (NOTES: OWNER 12-21 SPONSORS). */
-export type SponsorTier = 'local' | 'national' | 'big' | 'top' | 'maker';
+export type SponsorTier = 'local' | 'national' | 'big' | 'top' | 'maker' | 'tyre';
 
 /** One sponsor brand. */
 export interface SponsorBrand {
@@ -48,6 +48,20 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'redbullock', name: 'RED BULLOCK', tier: 'top', approved: true },
   { id: 'gulp', name: 'GULP', tier: 'top', approved: true },
   { id: 'marteeny', name: 'MARTEENY', tier: 'top', approved: true },
+  // the tyre brands (src/cars.ts TYRE_BRANDS and the tyre range): batch 3, not yet approved
+  { id: 'kum', name: 'KUM', tier: 'tyre', approved: false },
+  { id: 'dunflop', name: 'DUNFLOP', tier: 'tyre', approved: false },
+  { id: 'pirrelly', name: 'PIRRELLY', tier: 'tyre', approved: false },
+  { id: 'goodyeah', name: 'GOOD YEAH', tier: 'tyre', approved: false },
+  { id: 'mickytomson', name: 'MICKY TOMSON', tier: 'tyre', approved: false },
+  { id: 'goodwrench', name: 'BF GOODWRENCH', tier: 'tyre', approved: false },
+  { id: 'firestoned', name: 'FIRESTONED', tier: 'tyre', approved: false },
+  { id: 'mishlin', name: 'MISHLIN', tier: 'tyre', approved: false },
+  { id: 'yokohammer', name: 'YOKOHAMMER', tier: 'tyre', approved: false },
+  { id: 'hankuk', name: 'HANKUK', tier: 'tyre', approved: false },
+  { id: 'coopa', name: 'COOPA', tier: 'tyre', approved: false },
+  { id: 'wanlee', name: 'WANLEE', tier: 'tyre', approved: false },
+  { id: 'avan', name: 'AVAN', tier: 'tyre', approved: false },
 ];
 
 // A sticker's size, art px: SPRITE_PPM 17.3 px a metre makes it 1.04 x 0.58 m, the size of a
