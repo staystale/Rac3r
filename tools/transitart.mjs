@@ -1,7 +1,7 @@
 // transitart.mjs - THE FLY'S TRANSIT SCENERY (src/game/transit.ts): long strips of real game
 // scenery seen from high up, PHOTOGRAPHED BY THE GAME ITSELF (as tools/thumbs.mjs makes the shipped
 // track thumbnails): each scene's level is loaded, the camera held over it (renderer.setScene) at a
-// zoom with full ground detail, every tile left to paint (renderer.tileState.standIn), the HUD
+// zoom with full ground detail, every tile left to paint (renderer.standInFrame), the HUD
 // skipped; the shots are scaled down to the strip's scale and stitched into columns of the level,
 // the columns stacked into one strip whose joins (and its loop, end to start) are crossfaded.
 // Written to assets/transit/<scene>.webp and assets/transit/index.json (game/transit.ts reads it),
@@ -43,7 +43,7 @@ async function waitForTiles(page) {
   let calm = 0;
   for (let waited = 0; waited < TILE_WAIT_MS; waited += TILE_POLL_MS) {
     await page.waitForTimeout(TILE_POLL_MS);
-    const busy = await page.evaluate(() => !!window.__game.renderer.tileState.standIn);
+    const busy = await page.evaluate(() => !!window.__game.renderer.standInFrame);
     calm = busy ? 0 : calm + 1;
     if (calm >= 3) return true;
   }
