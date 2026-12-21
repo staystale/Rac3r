@@ -34,6 +34,17 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'kwikfib', name: 'KWIK FIB', tier: 'national' },
   { id: 'autograss', name: 'AUTOGRASS', tier: 'national' },
   { id: 'gocompared', name: 'GO COMPARED', tier: 'national' },
+  { id: 'rockscar', name: 'ROCKSCAR', tier: 'big' },
+  { id: 'shelled', name: 'SHELLED', tier: 'big' },
+  { id: 'totalled', name: 'TOTALLED', tier: 'big' },
+  { id: 'essno', name: 'ESSNO', tier: 'big' },
+  { id: 'botch', name: 'BOTCH', tier: 'big' },
+  { id: 'brembro', name: 'BREMBRO', tier: 'big' },
+  { id: 'wreckaro', name: 'WRECKARO', tier: 'big' },
+  { id: 'osrum', name: 'OSRUM', tier: 'big' },
+  { id: 'redbullock', name: 'RED BULLOCK', tier: 'top' },
+  { id: 'gulp', name: 'GULP', tier: 'top' },
+  { id: 'marteeny', name: 'MARTEENY', tier: 'top' },
 ];
 
 // A sticker's size, art px: SPRITE_PPM 17.3 px a metre makes it 1.04 x 0.58 m, the size of a

@@ -1,6 +1,8 @@
 // tools/sponsorart/motifs.mjs - small drawings several brands share (a car from the side, a sun
 // with rays), drawn the house way (style.mjs) at any size.
-import { TONES, rampOf, ovalMask, polyMask, boxMask, plate, outline, fillMask, Mask } from './style.mjs';
+import { TONES, rampOf, ovalMask, polyMask, boxMask, plate, outline, fillMask, Mask, boardPlate,
+  bevelText, textMask } from './style.mjs';
+import { FACES, textWidth } from './font.mjs';
 
 /**
  * A car from the side: a body, a cabin with glass, two wheels, a bevelled paint ramp.
@@ -56,3 +58,27 @@ export function sun(pic, cx, cy, radius, rays, reach, keep = null) {
 
 /** @returns a box mask helper re-exported for the brand files */
 export { boxMask };
+
+// the standard board layout: an icon on the left, the name big, a slogan under it
+const BOARD_SIZE = { width: 312, height: 42 };
+const ICON_AT = { left: 8, top: 4, width: 56, height: 34 };
+
+/**
+ * A board in the standard layout (house style): plate, icon, name, slogan.
+ * @param spec { base, rim, icon(pic, area), name, nameRamp, slogan, sloganRamp, sloganScale }
+ * @returns the Pix
+ */
+export function layoutBoard(spec) {
+  const { pic } = boardPlate(spec.base, spec.rim);
+  spec.icon(pic, ICON_AT);
+  const left = ICON_AT.left + ICON_AT.width + 8, room = 312 - left - 10;
+  const scale = textWidth(FACES.big, spec.name, 3) <= room ? 3 : 2;
+  // (a two-high slogan does not fit under a three-high name)
+  const sloganScale = scale === 3 ? 1 : spec.sloganScale || 1;
+  const nameTop = scale === 3 ? 6 : 8;
+  bevelText(pic, textMask(FACES.big, spec.name, BOARD_SIZE, left, nameTop, scale), spec.nameRamp, scale - 1);
+  const sloganTop = nameTop + 7 * scale + 3;
+  bevelText(pic, textMask(FACES.big, spec.slogan, BOARD_SIZE, left, sloganTop, sloganScale),
+    spec.sloganRamp, 1);
+  return pic;
+}

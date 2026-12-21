@@ -19,7 +19,19 @@ import * as halfwords from './halfwords.mjs';
 import * as kwikfib from './kwikfib.mjs';
 import * as autograss from './autograss.mjs';
 import * as gocompared from './gocompared.mjs';
+import * as rockscar from './rockscar.mjs';
+import * as shelled from './shelled.mjs';
+import * as totalled from './totalled.mjs';
+import * as essno from './essno.mjs';
+import * as botch from './botch.mjs';
+import * as brembro from './brembro.mjs';
+import * as wreckaro from './wreckaro.mjs';
+import * as osrum from './osrum.mjs';
+import * as redbullock from './redbullock.mjs';
+import * as gulp from './gulp.mjs';
+import * as marteeny from './marteeny.mjs';
 
 export const DESIGNS = { castrait, moanster, spum, ron, fjord, nissun, lamburghini, jcbee,
   dodgydave, cash4clunkers, arthurdally, slippypistons, muddybank, creemoil, halfwords, kwikfib,
-  autograss, gocompared };
+  autograss, gocompared,
+  rockscar, shelled, totalled, essno, botch, brembro, wreckaro, osrum, redbullock, gulp, marteeny };
