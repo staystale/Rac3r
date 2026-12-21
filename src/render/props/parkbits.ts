@@ -88,3 +88,38 @@ export function drawWashLine(propCtx: PropCtx, prop: Prop, ppm: number): void {
   }
   for (const end of [-half, half]) paint(end - 0.1, -0.1, 0.2, 0.2, '#4a4f58');
 }
+
+/**
+ * Draws a STATIC CARAVAN seen from above (about 11 x 3.8 m): a pale roof with a ridge, panel
+ * lines, eaves, a roof vent, a gas cage at one end, the door on its +y side; yours has decking
+ * with steps on the door side. Solid (world/barriers.ts), not knockable.
+ * @param propCtx the view and painter helpers
+ * @param prop the prop (w, h its size; col its roof; deck: the decking and steps)
+ * @param ppm pixels per metre
+ */
+export function drawStatic(propCtx: PropCtx, prop: Prop, ppm: number): void {
+  const paint = painterOf(propCtx, ppm);
+  const long = prop.w ?? 11, wide = prop.h ?? 3.8, halfL = long / 2, halfW = wide / 2;
+  paint(-halfL + 0.5, -halfW + 0.7, long, wide, SHADOW);
+  if (prop.deck) {
+    // decking on the door side: boards, a rail along its far edge, the steps down
+    paint(-2.4, halfW, 4.8, 2.4, '#9a7a52');
+    for (let i = 1; i < 6; i++) paint(-2.4 + i * 0.8, halfW, 0.06, 2.4, '#7c5c38');
+    paint(-2.4, halfW + 2.3, 4.8, 0.14, '#5a4630');
+    paint(-0.7, halfW + 2.4, 1.4, 0.7, '#7c5c38');
+  }
+  paint(-halfL, -halfW, long, wide, '#5a5f66');
+  paint(-halfL + 0.15, -halfW + 0.15, long - 0.3, wide - 0.3, '#b9b2a0');
+  paint(-halfL + 0.15, -halfW + 0.5, long - 0.3, wide - 1.0, prop.col || '#e8e2d2');
+  paint(-halfL + 0.15, -0.1, long - 0.3, 0.2, '#c9c2ae');
+  for (let lineX = -halfL + 2.2; lineX < halfL - 1; lineX += 2.2) {
+    paint(lineX, -halfW + 0.5, 0.07, wide - 1.0, 'rgba(60,60,70,0.2)');
+  }
+  paint(1.8, -0.7, 0.9, 0.9, '#9aa0a8');
+  paint(1.95, -0.55, 0.6, 0.6, '#7c828a');
+  // the door and its two windows on the +y eave, the gas cage at the -x end
+  paint(-0.5, halfW - 0.5, 1.0, 0.4, '#7a5a3a');
+  paint(-halfL + 1.0, halfW - 0.45, 1.6, 0.3, '#2a3340');
+  paint(halfL - 2.6, halfW - 0.45, 1.6, 0.3, '#2a3340');
+  paint(-halfL - 0.5, -0.5, 0.5, 1.0, '#5a6270');
+}

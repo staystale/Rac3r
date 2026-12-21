@@ -17,7 +17,7 @@ export const PUBLIC = { x: 190, halfM: 90, widthM: 7 };
 // m: a pitch's rows. A front strip (the vehicle's) lies next to the road, the caravan behind it
 export const FRONT_OFF_M = 7;   // the front strip's middle, off the road's centre line
 export const CARAVAN_OFF_M = 13.5;   // the caravan's middle, off the road's centre line
-export const PITCH_GAP_M = 12;   // the neighbours' pitch spacing along a row
+export const PITCH_GAP_M = 18;   // the neighbours' pitch spacing along a row (11 m + 7 m)
 
 /** The site road's centre line, clockwise, a point every SITE.stepM (not closed: its last point
  * is not its first). */
@@ -34,7 +34,7 @@ export function siteRoad(): Point[] {
   ];
 }
 
-/** The vehicle's pitch: where the caravan stands, the hardstanding box and the car's spawn. */
+/** The vehicle's pitch: where the static stands, the hardstanding box and the car's spawn. */
 export function myPitch() {
   const room = pitchRoomM();
   const caravanX = 30, startX = caravanX + 9;
@@ -43,20 +43,23 @@ export function myPitch() {
     // the vehicle's nose end: its front stops END_ROOM short of the pitch's end; the car's own
     // middle is placed by the hub (a rig's trailer lies west of it)
     noseX: endX - 2, y: SITE.y1 + FRONT_OFF_M,
-    // the hardstanding (x, y, w, h)
-    pad: { x: (caravanX - 4 + endX) / 2, y: SITE.y1 + 10.5, w: endX - caravanX + 4, h: 14 } };
+    // the hardstanding (x, y, w, h): the static's end to the vehicle's end
+    pad: { x: (caravanX - 7 + endX) / 2, y: SITE.y1 + 10.5, w: endX - caravanX + 7, h: 14 } };
 }
 
-/** The neighbours' pitches of the south row: their middles' x (west of yours). */
-export const southRowX = (): number[] => Array.from({ length: 7 }, (unused, i) =>
-  28 - PITCH_GAP_M * (i + 1));
+// a static caravan: its length and width, m; the gap between two units along a row is 7 m
+export const STATIC = { long: 11, wide: 3.8 };
+
+/** The neighbours' pitches of the south row: east of yours, then west (x). */
+export const southRowX = (): number[] => [75, ...Array.from({ length: 5 }, (unused, i) =>
+  30 - PITCH_GAP_M * (i + 1))];
 /** The neighbours' pitches of the north row, x. */
-export const northRowX = (): number[] => Array.from({ length: 11 }, (unused, i) =>
-  -58 + PITCH_GAP_M * i);
-/** The island's rows (y of the caravans), their x. */
+export const northRowX = (): number[] => Array.from({ length: 8 }, (unused, i) =>
+  -60 + PITCH_GAP_M * i);
+/** The island's rows (y of the statics), their x. */
 export const ISLAND_Y = { north: -SITE.y1 + CARAVAN_OFF_M, south: SITE.y1 - CARAVAN_OFF_M };
-export const islandRowX = (): number[] => Array.from({ length: 11 }, (unused, i) =>
-  -58 + PITCH_GAP_M * i);
+export const islandRowX = (): number[] => Array.from({ length: 7 }, (unused, i) =>
+  -56 + PITCH_GAP_M * i);
 
 // the JOKER ARROW on the site road in front of your pitch, pointing the way out (tap: EVENTS)
 export const EXIT_ARROW = { x: 44, y: SITE.y1, rot: 0, len: 10 };
