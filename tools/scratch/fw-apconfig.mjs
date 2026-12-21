@@ -28,6 +28,9 @@ const LAP = [
   [987030985, 'Ross Gregory Drive'], [987030974, 'Final chicane'], [987030973, 'Final chicane 2'],
 ];
 const LINK = 'Aughtie link';
+// roads left out: a service road that dead-ends on the pit straight's north end (a loose spur
+// beside the pit lane) and Albert Road Drive South (a stub at the map's north-west edge)
+const SKIP = [26831103, 616254549, 616254550, 616254551, 1021617964, 1324887393];
 const highways = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const features = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 const lapIds = new Set(LAP.map(([id]) => id));
@@ -78,7 +81,7 @@ const previous = fs.existsSync('tools/venues/albertpark.json')
   ? JSON.parse(fs.readFileSync('tools/venues/albertpark.json', 'utf8')) : {};
 const config = { osm: 'albertpark.osm.json', out: 'src/world/levels/venues/albertpark.ts',
   exportName: 'ALBERTPARK_VENUE', origin: ORIGIN, turnDeg: 0, clip: CLIP, reachM: REACH_M,
-  roadRace: LAP.map(([id]) => id), skip: [], rails: [], traps: [], names, parks: true,
+  roadRace: LAP.map(([id]) => id), skip: SKIP, rails: [], traps: [], names, parks: true,
   treeNodes: true, leaveOut: ['tunnels', 'homes'], extra: previous.extra || [],
   layouts: { gp: { through, avoid: [] } } };
 fs.writeFileSync('tools/venues/albertpark.json', JSON.stringify(config, null, 2) + '\n');

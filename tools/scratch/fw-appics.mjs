@@ -1,5 +1,7 @@
 // fw-appics.mjs - Albert Spark's pictures: the whole-map overview (the menu thumbnail painter) and
 // real-game shots at 844x390 and 390x844 at the start and at the CORNERS sharpest corners.
+// the pit lane's two ends (PIT_ENTRY_M / PIT_EXIT_M game m from the start line) and one shot AT
+// SPEED: the autopilot, AT_SECONDS after the launch.
 //   OUT=<folder> CORNERS=2 node tools/scratch/fw-appics.mjs      (a PC job: it opens a browser)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
@@ -9,6 +11,11 @@ const OUT = process.env.OUT || 'shots/albertpark';
 const CORNERS = Number(process.env.CORNERS || 2);
 const LEVEL = process.env.LEVEL || 'albertpark';
 const SWITCH = process.env.SWITCH === undefined ? '&albertpark=1' : process.env.SWITCH;
+// game m along the lap from the start line: the pit lane's entry and exit (laid 160 real m before
+// and 440 real m after the line)
+const PIT_SPOTS = [['pitentry', -80], ['pitexit', 220]];
+const AT_SECONDS = Number(process.env.AT_SECONDS || 28);
+const FPS = 60;
 const VIEWS = [[844, 390], [390, 844]];
 mkdirSync(OUT, { recursive: true });
 
@@ -36,6 +43,27 @@ function findCorners(count) {
   return chosen.map((c) => ({ index: c.i, dist: Math.round(c.dist), degrees: Math.round(c.delta * 57.3) }));
 }
 
+/** Page side: the point index `metres` along the lap from the start line. */
+function indexAlong(metres) {
+  const game = window.__game;
+  const track = game.level.subtrack;
+  const spawn = game.level.spawn;
+  let near = 0;
+  let best = Infinity;
+  track.pts.forEach((point, i) => {
+    const gap = Math.hypot(point.x - spawn.x, point.y - spawn.y);
+    if (gap < best) { best = gap; near = i; }
+  });
+  const target = (track.pts[near].dist + metres + track.totalDist) % track.totalDist;
+  let pick = 0;
+  let pickGap = Infinity;
+  track.pts.forEach((point, i) => {
+    const gap = Math.abs(point.dist - target);
+    if (gap < pickGap) { pickGap = gap; pick = i; }
+  });
+  return pick;
+}
+
 /** Page side: the car on the track at a point index, facing along it, still. */
 function placeAt(index) {
   const game = window.__game;
@@ -57,7 +85,7 @@ for (const [width, height] of VIEWS) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.addInitScript(installDeterminism);
-  await gotoGame(page, `${srv.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1&level=${LEVEL}${SWITCH}`,
+  await gotoGame(page, `${srv.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1&level=${LEVEL}&autopilot=1${SWITCH}`,
     'window.__rt');
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
@@ -79,6 +107,20 @@ for (const [width, height] of VIEWS) {
     await page.evaluate(() => window.__rt.step(40));
     await page.screenshot({ path: `${OUT}/${LEVEL}-corner${k + 1}-${width}x${height}.png` });
   }
+  for (const [name, metres] of PIT_SPOTS) {
+    const index = await page.evaluate(indexAlong, metres);
+    await page.evaluate(placeAt, index);
+    await page.evaluate(() => window.__rt.step(40));
+    await page.screenshot({ path: `${OUT}/${LEVEL}-${name}-${width}x${height}.png` });
+  }
+  await page.evaluate(launchLevel, [LEVEL, { car: 'hatch-rwd', ai: 5 }]);
+  await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate((frames) => window.__rt.step(frames), AT_SECONDS * FPS);
+  await page.screenshot({ path: `${OUT}/${LEVEL}-speed-${width}x${height}.png` });
+  console.log(width, height, 'at speed', JSON.stringify(await page.evaluate(() => {
+    const car = window.__game.car;
+    return { kph: Math.round(Math.hypot(car.vx, car.vy) * 3.6), x: Math.round(car.x), y: Math.round(car.y) };
+  })));
   console.log(`${width}x${height} page errors: ${errors.length ? errors.join(' | ') : 'none'}`);
   bad += errors.length;
   await context.close();
