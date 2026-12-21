@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'hwcards',
+    added: '2026-12-20',
+    name: 'Endless roads: all 15 road cards are hand-made pictures, no painted fallback',
+    where: 'Test link + &hwcards=1: TEST MODE > ENDLESS ROADS, open each of the 3 sceneries; also '
+      + 'once with the phone offline after the first load if you can',
+    try: 'Each scenery card and its 5 road cards (motorway, interstate, dual c/way, walled, '
+      + 'single lane) is a small pixel picture of that road in that scenery: the lane count, '
+      + 'the barrier or open strip in the middle, the walls on WALLED, the winding single lane. '
+      + 'No car in any picture. The picture is there on the first frame.',
+    wrong: 'A card that shows the wrong road (lanes, walls, median), a plain dark card with only '
+      + 'its name (picture failed), a flash of a painted road before the picture, a different '
+      + 'card size or shifted text, anything different with the switch off.',
+  },
+  {
     id: 'wideline',
     added: '2026-12-20',
     name: 'AI that pushes: wide lines, later braking by skill, push moments (circuits and stages)',

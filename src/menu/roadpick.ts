@@ -12,6 +12,7 @@ import { showTrackSelect } from './tracks.ts';
 import type { Menu } from '../menu.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { paintSceneryPicture } from './thumbfiles.ts';
+import { FIX } from '../core/fixes.ts';
 
 // a card's painting, px (the card canvas's 16:10), and each scenery's colours
 const CARD_W = 320, CARD_H = 200;
@@ -100,6 +101,27 @@ function paintCard(scenery: string, road: string | null): HTMLCanvasElement {
   return canvas;
 }
 
+// the plain card under a picture (the menu panel's colour, menu/pixelstyle.ts)
+const PLAIN_CARD = '#120e12';
+
+/**
+ * A card's canvas: the hand-made picture goes over it. With ?hwcards it is a plain card in the
+ * menu's colour (what stays if the picture is missing); off, the road painted in code.
+ * @param scenery the scenery
+ * @param road the road type, or null
+ * @returns the canvas
+ */
+function cardCanvas(scenery: string, road: string | null): HTMLCanvasElement {
+  if (!FIX.hwcards) return paintCard(scenery, road);
+  const canvas = trackCanvas(document.createElement('canvas'));
+  canvas.width = CARD_W;
+  canvas.height = CARD_H;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = PLAIN_CARD;
+  ctx.fillRect(0, 0, CARD_W, CARD_H);
+  return canvas;
+}
+
 /**
  * How many tracks the highway is (owner 12-16: "the highway levels are classed as one
  * track, and really there are at least 3 if not more"): every scenery's every road type.
@@ -126,7 +148,7 @@ export function showSceneryList(menu: Menu) {
       saveProfile(profile);
       showRoadList(menu, key);
     }, 'card' + (key === (profile.hwScenery || 'countryside') ? ' on' : ''));
-    const card = paintCard(key, null);
+    const card = cardCanvas(key, null);
     button.appendChild(card);
     void paintSceneryPicture(key, card);
     addElement(button, 'span', entry.name, 'nm');
@@ -155,7 +177,7 @@ export function showRoadList(menu: Menu, scenery: string) {
       saveProfile(profile);
       if (level) showSetup(menu, level, { road: key, scenery });
     }, 'card' + (key === (profile.hwRoad || 'motorway') ? ' on' : ''));
-    const card = paintCard(scenery, key);
+    const card = cardCanvas(scenery, key);
     button.appendChild(card);
     // (a layout with a hand-made picture, art/index.json 'hw-<scenery>-<road>', shows it)
     void paintSceneryPicture(scenery + '-' + key, card);
