@@ -330,6 +330,7 @@ export interface CircuitState extends DriveOutState {
   vTPrev?: number;   // the last step's target speed (a falling plan - ai/driverPedals.ts)
   // the plan's fall, m/s2 (smoothed), and the brake pedal that holds it (the steady pedal)
   zoneDecel?: number; zoneFF?: number;
+  vTHist?: [number, number][];   // (?wideline) time and target speed, the last 0.3 s
   lockCap?: number; lockT?: number;   // the brake pedal's cap after a locked wheel (ai/lockFeel.ts)
   // each other car's sight line as last tested (ai/sight.ts)
   sights?: WeakMap<object, { at: number; clear: boolean; since: number }>;
