@@ -32,6 +32,7 @@ import { levelsOf, faultMods, levelMods, rallyLevels } from '../carlevels.ts';
 import { levelSpecOf } from '../levelspec.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { raceTyreOf, planGripOf } from '../racegrip.ts';
+import { resolveBuild, roadIdOf } from '../raceversions.ts';
 
 import { stockToughness } from '../carchassis.ts';
 import { aiBuildFor } from './aiupgrades.ts';
@@ -228,7 +229,7 @@ export function aiCarIds(count: number, seed: number) {
   if (shared.aiCarMode !== 'class' || !myCar || !myCar.cls) return Array(count).fill(base);
   // your class only (carclass.ts), never borrowed from another; a one-car class is a one-make
   // field (the class your levels put your car in)
-  const pool = classMates(base, game.car.levels, game.car.asBuild);
+  const pool = classMates(base, game.car.levels, game.car.build);
   const rnd = lcg(seed >>> 0);
   const out = [];
   while (out.length < count) {
@@ -358,12 +359,12 @@ function stockBuild(car: GameCar, carId: string, levels: CarLevels | null) {
  * ?racegrip: an AI build at its race levels runs its series' race tyre (racegrip.ts), and plans its
  * speed for the grip it has - the suspension's and the tyre's over its road car's measured one.
  * @param car the AI car
- * @param carId its roster id
+ * @param entry its dealt entry (a build key, or its roster id: the car's first version)
  * @param levels the levels it races at
  * @param build its race build's levels
  */
-function fitRaceTyre(car: GameCar, carId: string, levels: CarLevels, build: CarLevels) {
-  const tyreId = raceTyreOf(carId);
+function fitRaceTyre(car: GameCar, entry: string, levels: CarLevels, build: CarLevels) {
+  const tyreId = raceTyreOf(entry);
   if (!tyreId || levels.suspension < build.suspension) return;
   applyTyre(car.spec, tyreId);
   car.spec.planGrip = planGripOf(car.mods.gripLat || 1, tyreOf(tyreId));
@@ -376,24 +377,26 @@ function fitRaceTyre(car: GameCar, carId: string, levels: CarLevels, build: CarL
  * its fuel is filled (BODY's weight is the fuel's base).
  * @param car the AI car
  * @param carId its roster id
+ * @param entry its dealt entry: a build key (the race version it runs), or its roster id
  * @param isRallyField whether this field is a rally class you race in at your rally levels
  * @param raced its race levels, or null
  * @returns the levels it races at (null: its stock)
  */
-function rallyBuild(car: GameCar, carId: string, isRallyField: boolean,
+function rallyBuild(car: GameCar, carId: string, entry: string, isRallyField: boolean,
   raced: CarLevels | null): CarLevels | null {
-  const build = isRallyField ? rallyLevels(carId) : null;
+  const build = isRallyField ? rallyLevels(entry) : null;
   if (!build) return raced;
   const levels = raced ?? build;
   if (!raced) {
-    Object.assign(car.mods, levelMods(carId, levels));
+    Object.assign(car.mods, levelMods(entry, levels));
     Object.assign(car.mods, faultMods(levels));
   }
-  Object.assign(car.spec, levelSpecOf(carId, levels));
-  fitRaceTyre(car, carId, levels, build);
+  Object.assign(car.spec, levelSpecOf(entry, levels));
+  fitRaceTyre(car, entry, levels, build);
   car.spec.looks = looksOf(carId, levels);
+  car.build = resolveBuild(entry);
   const row = ROSTER.find((each) => each.id === carId);
-  if (row) car.spec.name = carNameAt(row, levels);
+  if (row) car.spec.name = carNameAt(row, levels, car.build ?? undefined);
   return levels;
 }
 
@@ -464,7 +467,8 @@ function fieldAtBuilds(): boolean {
   const yours = game.car.levels;
   // (?buildlist: the version picked decides, not the levels)
   const byLevels = !!yours && !!buildClassAt(game.car.spec.id, yours);
-  return (game.car.asBuild ?? byLevels) || fieldHasBuilds(game.car.spec.id) || driftDealOn();
+  const isPicked = game.car.build === undefined ? byLevels : !!game.car.build;
+  return isPicked || fieldHasBuilds(game.car.spec.id) || driftDealOn();
 }
 
 /** Your series car, left at its stock levels, is fitted at its drift build. */
@@ -489,8 +493,10 @@ export function spawnAI(count: number = racerCount()) {
   }
   shared.gridSlot = drawGridSlot(count);
   fitPlayerDrift();
-  const seed = 1 + Math.floor(Math.random() * 1e6), ids = dealtIds(count, seed),
-    nums = aiNumbers(count, seed), driverNames = dealDriverNames(count, seed);
+  // (the field's entries are roster ids and build keys: the cars are their road ids)
+  const seed = 1 + Math.floor(Math.random() * 1e6), dealt = dealtIds(count, seed),
+    ids = dealt.map(roadIdOf), nums = aiNumbers(count, seed),
+    driverNames = dealDriverNames(count, seed);
   // (your levels put your road version in its rally class; ?buildlist: or your class has builds)
   const rallyField = fieldAtBuilds();
   // (a towing rig at the back, each slot as long as its car - game/gridlen.ts)
@@ -512,7 +518,7 @@ export function spawnAI(count: number = racerCount()) {
       slot = i < shared.gridSlot ? i : i + 1;
     // (its own levels when the race's event has a spec, before its fuel -
     // game/aiupgrades.ts; a road version in a rally class at its rally build)
-    const levels = rallyBuild(car, ids[i], rallyField, aiBuildFor(car, ids[i], seed, i));
+    const levels = rallyBuild(car, ids[i], dealt[i], rallyField, aiBuildFor(car, ids[i], seed, i));
     // (filled for the race - game/fuel.ts)
     // (the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
     fillForRace(car, startFuelLap(drv));

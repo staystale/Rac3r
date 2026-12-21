@@ -17,6 +17,7 @@ import {
   STATS, SCORE_OUT_OF, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
+import { pickedRef } from './buildpick.ts';
 import type { Menu } from '../menu.ts';
 
 // a fitted pip's colour by its level, orange to gold (the pit mockup's bar)
@@ -99,7 +100,8 @@ function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
   if (!info.isBuilt || !levels) box.style.opacity = '0.6';
   if (levels) paintPipBar(addElement(text, 'div', ''), statPips(level, stockLevel, info.isBuilt));
   const now = statRows(menu, carId, info.stat, levels,
-    { ...CAR_STATS[carId], ...levelFigures(menu.profile.levels, carId, ctx.onReady) });
+    { ...CAR_STATS[carId], ...levelFigures(menu.profile.levels, carId, ctx.onReady,
+      pickedRef(menu.profile, carId)) });
   const ref = statRows(menu, carId, info.stat, stock, CAR_STATS[carId] || {});
   now.forEach((row, i) => {
     const line = addElement(text, 'div', rowMarkup(row, ref[i]), 'sub');

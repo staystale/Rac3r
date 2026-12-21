@@ -9,13 +9,14 @@ import { lcg } from "../core/random.ts";
 import { CAR_CLASSES } from "../carclass.ts";
 import { faultMods, levelMods, levelsOf, rallyLevels, stockLevels } from "../carlevels.ts";
 import { levelSpecOf } from "../levelspec.ts";
+import { roadIdOf } from "../raceversions.ts";
 import { GAINS } from "../ai/driftControl.ts";
 import type { CarLevels } from "../carlevels.ts";
 
 /**
  * The Drift Pro series' cars (carclass.ts: family drift, type Pro): its own cars and, with the road
  * versions moved out, its builds.
- * @returns roster ids
+ * @returns roster ids and build keys
  */
 function seriesCars(): string[] {
   const series = CAR_CLASSES.find((each) => each.family === 'drift' && each.type === 'Pro');
@@ -30,7 +31,7 @@ export const driftDealOn = (): boolean => !!LEVEL.drift;
  * deck (as the class deal), by the race's seed.
  * @param count how many AI
  * @param seed the spawn's seed
- * @returns roster ids
+ * @returns roster ids and build keys
  */
 export function driftFieldIds(count: number, seed: number): string[] {
   const pool = seriesCars(), rnd = lcg(seed >>> 0), out: string[] = [];
@@ -58,7 +59,7 @@ interface BuildCar { mods: Record<string, number>; spec: Record<string, unknown>
  */
 export function wantsDriftBuild(carId: string, levels: CarLevels | null | undefined): boolean {
   const race = rallyLevels(carId), stock = stockLevels(carId);
-  if (!race || !stock || !seriesCars().includes(String(carId).split('#')[0])) {
+  if (!race || !stock || !seriesCars().map(roadIdOf).includes(roadIdOf(carId))) {
     return false;
   }
   const now = levels ?? stock;

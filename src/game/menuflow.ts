@@ -407,17 +407,19 @@ function launchSession(carId: string, opts: LaunchOpts) {
   applyTyre(game.car.spec, opts.tyre ?? '');   // (none: the stock set)
   // (a tractor's trailer, the garage's TRAILER row)
   chooseTrailer(game.car as Tractor, opts.trailer);
-  // the garage's levels on the car's mods (carlevels.ts; none saved: its stock)
-  Object.assign(game.car.mods, levelMods(carId, levelsOf(carId, opts.levels)));
+  // the garage's levels on the car's mods (carlevels.ts; none saved: its stock), through the race
+  // version picked (none: the car's first)
+  const version = opts.build ?? carId;
+  Object.assign(game.car.mods, levelMods(version, levelsOf(carId, opts.levels)));
   // (BODY's weight is the fuel's base too: game/fuel.ts weighs the load over it)
   (game.car as { _massMod0?: number })._massMod0 = game.car.mods.mass;
   // QUALITY's random faults at the car's level (physics/faults.ts)
   Object.assign(game.car.mods, faultMods(levelsOf(carId, opts.levels)));
   // (the gearbox and drive its levels give - the rally box at the rally level;
   // the levels kept for its class, which the AI's grid deals from)
-  Object.assign(game.car.spec, levelSpecOf(carId, levelsOf(carId, opts.levels)));
+  Object.assign(game.car.spec, levelSpecOf(version, levelsOf(carId, opts.levels)));
   game.car.levels = levelsOf(carId, opts.levels);
-  game.car.asBuild = opts.asBuild;
+  game.car.build = opts.build;
   // (the levels shown on the car)
   game.car.spec.looks = looksOf(carId, levelsOf(carId, opts.levels));
   // (a test run is on TRY's levels; they go back to stock when it ends)

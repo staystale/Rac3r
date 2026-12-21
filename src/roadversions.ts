@@ -3,11 +3,11 @@
 // road car - ONE car per pair, its id kept - in a road livery at road-spec stock levels, its rally
 // or RX spec reached by levels (the AI in a rally class run it at those). Its painted-in race parts
 // show by its levels (render/upgradeparts.ts showsRacePart). The Olsbugs RX Lite, a purpose-built
-// spaceframe, has none.
-
+// spaceframe, has none. A road car may have several race versions (raceversions.ts).
+import { roadIdOf } from './raceversions.ts';
 
 // the road versions' stock levels by id, [E, B, S, D, Q] (docs/specs/upgrades.md, the stock-level
-// table's road twins); the rally / RX build's levels are the car's old stock row (carlevels.ts)
+// table's road twins); the race versions' levels are raceversions.ts
 const PAIRS: Record<string, number[]> = {
   'sixcento-kit': [3, 3, 3, 3, 7],
   'sharade-gtti': [4, 4, 4, 4, 7],
@@ -67,11 +67,10 @@ const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk',
 
 /**
  * Whether a car is drawn and run as its road version (the car one of the pairs).
- * @param carId the roster id (an AI's "id#n" too)
+ * @param carId the roster id (an AI's "id#n" or a build key too)
  * @returns true for a road version
  */
-export const isRoadVersion = (carId: string): boolean =>
-  String(carId).split('#')[0] in PAIRS;
+export const isRoadVersion = (carId: string): boolean => roadIdOf(carId) in PAIRS;
 
 /**
  * A road version's stock levels row ([E, B, S, D, Q]), or null when the car is not one.
@@ -79,7 +78,7 @@ export const isRoadVersion = (carId: string): boolean =>
  * @returns the row, or null
  */
 export const roadStockRow = (carId: string): number[] | null =>
-  (isRoadVersion(carId) ? PAIRS[String(carId).split('#')[0]] : null);
+  (isRoadVersion(carId) ? PAIRS[roadIdOf(carId)] : null);
 
 /**
  * The looks a road version's own painter draws (its race parts by level), so the generic painter
@@ -90,7 +89,7 @@ export const roadStockRow = (carId: string): number[] | null =>
  */
 export function ownRaceLooks(carId: string): string {
   if (!isRoadVersion(carId)) return '';
-  const folk = FOLK_IDS.has(String(carId).split('#')[0]) ? 'cage,' : '';
+  const folk = FOLK_IDS.has(roadIdOf(carId)) ? 'cage,' : '';
   return ',flares,lip,wing,scoop,vents,flaps,' + folk;
 }
 

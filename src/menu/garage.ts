@@ -30,12 +30,13 @@ import {
   classLabel as seriesLabel,
 } from '../carclass.ts';
 import { rallyLevels } from '../carlevels.ts';
-import { atRaceLevels, isBuildPicked, setBuildPicked, pickedName } from './buildpick.ts';
+import { atRaceLevels, pickedBuild, setBuildPicked, pickedName } from './buildpick.ts';
+import { buildKeysOf } from '../raceversions.ts';
 import { sfx } from '../audiosfx.ts';
 
 
-/** A picker entry: a car, and whether it is listed as its race build (?buildlist). */
-interface PickEntry { car: RosterRow; build: boolean }
+/** A picker entry: a car, and the race version it is listed as (?buildlist; null: the car). */
+interface PickEntry { car: RosterRow; build: string | null }
 
 /**
  * ?buildlist: the Test-mode garage fixes a car's spec by the version picked - a road version as a
@@ -44,17 +45,19 @@ interface PickEntry { car: RosterRow; build: boolean }
  * changes its version.
  * @param profile the profile (its test-garage levels)
  * @param carId the road version
- * @param asBuild whether it is picked as its race build
+ * @param build the race version it is picked as (a build key), or null for the road car
  * @param switched whether the pick is a change of version
  */
-function setSpec(profile: Menu['profile'], carId: string, asBuild: boolean,
+function setSpec(profile: Menu['profile'], carId: string, build: string | null,
   switched: boolean): void {
-  const race = rallyLevels(carId);
+  const race = rallyLevels(build ?? carId);
   if (!race) return;
   // (the fitted tyre is never touched here: tyres change only in the tyre shop)
-  if ((!switched && !asBuild) || atRaceLevels(profile, carId) === asBuild) return;
+  const isAtRace = (build ? [build] : buildKeysOf(carId)).some((key) =>
+    atRaceLevels(profile, key));
+  if ((!switched && !build) || isAtRace === !!build) return;
   const levels = { ...(profile.levels || {}) };
-  if (asBuild) levels[carId] = { ...race };
+  if (build) levels[carId] = { ...race };
   else delete levels[carId];
   profile.levels = levels;
   saveProfile(profile);
@@ -74,17 +77,17 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   const owned = () => ROSTER.filter((car) => (menu.storyOwned ?? menu.profile.unlocked)
     .includes(car.id));
   const cur = () => ROSTER.find((car) => car.id === pickCar.get())!;
-  // (?buildlist: an entry is a car, or a road version as its race build in its series' list)
-  let asBuild = isBuildPicked(menu.profile, pickCar.get());
-  const startSeries = asBuild ? seriesOf(pickCar.get()) : undefined;
+  // (?buildlist: an entry is a car, or a road version as a race version in its series' list)
+  let picked = pickedBuild(menu.profile, pickCar.get());
+  const startSeries = picked ? seriesOf(picked) : undefined;
   let filterClass = startSeries ? startSeries.family : pickerFamily(cur()),
     filterSub = startSeries ? seriesLabel(startSeries) : 'ALL';
   const entries = () => owned().flatMap((car) => listingsOf(car, filterClass, filterSub)
     .map((build) => ({ car, build })));
-  const here = (entry: PickEntry) => entry.car.id === pickCar.get() && entry.build === asBuild;
+  const here = (entry: PickEntry) => entry.car.id === pickCar.get() && entry.build === picked;
   const choose = (entry: PickEntry) => {
     pickCar.set(entry.car.id);
-    asBuild = entry.build;
+    picked = entry.build;
   };
   const clsList = () => ['ALL', ...CLASSES.filter((cls) => owned().some((car) =>
     listingsOf(car, cls.id, 'ALL').length)).map((cls) => cls.id)];
@@ -135,9 +138,9 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     subLabel.textContent = filterSub === 'ALL' ? 'ALL' : typeText(filterSub);
     // (a road version in its rally class shows its spec tag; a build shows its
     // race name at its race levels, any other entry of a road version at its stock)
-    const switched = isBuildPicked(menu.profile, car.id) !== asBuild;
-    setSpec(menu.profile, car.id, asBuild, switched);
-    setBuildPicked(menu.profile, car.id, asBuild);
+    const switched = pickedBuild(menu.profile, car.id) !== picked;
+    setSpec(menu.profile, car.id, picked, switched);
+    setBuildPicked(menu.profile, car.id, picked);
     const name = pickedName(menu.profile, car);
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
     onPick(car);

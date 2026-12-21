@@ -5,7 +5,8 @@
 // fuel gauge, the AI's fuel stops). Real rates, so only long races or long laps need a stop (owner:
 // "real-number rates"). Running dry, the engine fades over the last litres and dies; a reset then
 // gives a splash and a time penalty (owner: "a reset gives a splash plus a time penalty").
-import { ROSTER } from '../cars.ts';
+import { runningBuild, runningClsOf } from '../carclass.ts';
+import type { CarLevels } from '../carlevels.ts';
 import { LEVEL } from '../world/state.ts';
 import { game, shared } from './state.ts';
 import type { CarInput } from '../vehicle.ts';
@@ -44,6 +45,8 @@ export interface FuelCar {
   mods: { mass: number };
   vx: number; vy: number;
   fuelL?: number; _fuelPen?: number; _prog?: number; _massMod0?: number;
+  // the levels it runs at and the race version picked or dealt (game/state.ts GameCar)
+  levels?: CarLevels | null; build?: string | null;
 }
 
 /** A level as fuel reads it: the share of real length it is built at (venues: 0.5). */
@@ -67,13 +70,14 @@ const SHORT_RACE_LAPS = 3;
 const halfStart = (): boolean => (shared.raceLaps || 0) > SHORT_RACE_LAPS;
 
 /**
- * A car's tank and use, by its roster class.
+ * A car's tank and use, by the roster class it runs as: a race version's (a GT3 build is a GT
+ * car), else its roster row's.
  * @param car the car
  * @returns the rate
  */
 export function rateOf(car: FuelCar): FuelRate {
-  const row = ROSTER.find((one) => one.id === String(car.spec.id).split('#')[0]);
-  return (row && RATES[row.cls]) || OTHER_RATE;
+  const build = runningBuild(String(car.spec.id).split('#')[0], car.levels, car.build);
+  return RATES[runningClsOf(String(car.spec.id), build)] || OTHER_RATE;
 }
 
 /**
