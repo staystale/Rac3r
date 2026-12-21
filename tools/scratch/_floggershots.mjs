@@ -18,7 +18,7 @@ const errors = [];
 
 /** Taps the button with these words and lets the screen settle. */
 async function tap(page, words) {
-  await page.locator('#menu button', { hasText: words }).first().click();
+  await page.locator('#menu button', { hasText: words }).first().click({ timeout: 15000 });
   await page.waitForTimeout(900);
 }
 
@@ -54,7 +54,10 @@ async function openHome(width, height, money) {
     }
   }, saveWith(money));
   const page = await context.newPage();
-  page.on('pageerror', (err) => errors.push(`${width}x${height}: ${err}`));
+  page.on('pageerror', (err) => {
+    errors.push(`${width}x${height}: ${err}`);
+    console.log('PAGE ERROR', String(err));
+  });
   await page.goto(`${server.url}/?touch=1${base}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2500);
@@ -84,6 +87,14 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
     await audit(page, name + ' ' + tag);
   };
   await shot('1-home-empty-pitch');
+  // (timing of the market on this machine, in the page's own module)
+  console.log('market timing', JSON.stringify(await page.evaluate(async () => {
+    const market = await import('/src/story/market.ts');
+    const started = performance.now();
+    const list = market.listingsAt('flogger', { seed: 4242, bought: [], saved: [] }, Date.now() / 1000);
+    return { now: Date.now(), ms: Math.round(performance.now() - started), count: list.length,
+      first: list[0]?.carId };
+  })));
   await tap(page, /^BUY & SELL/);
   await shot('2-stack');
   // a half swipe to the right shows the SAVE stamp, then let go past the line
