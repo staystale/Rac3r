@@ -67,21 +67,22 @@ if (want('shots')) {
 /** Starts logging every animation frame's time in the page (read back with frameStats). */
 const logFrames = (page) => page.evaluate(() => {
   window.__ft = [];
+  if (window.__ftOn) return;
   window.__ftOn = true;
   let last = performance.now();
   const loop = (now) => {
     window.__ft.push([now, now - last]);
     last = now;
-    if (window.__ftOn) requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 });
 
-/** Stops the log; the longest frame and the frames over 50 ms from t0 on (ms of the move). */
+/** The frames logged between two page times: how many, the longest, the counts over 33 / 50 ms. */
 const frameStats = (page, from, until) => page.evaluate(([t0, t1]) => {
-  window.__ftOn = false;
   const rows = window.__ft.filter(([now]) => now >= t0 && now <= t1).map(([, gap]) => gap);
-  return { frames: rows.length, longest: Math.round(Math.max(...rows)),
+  return { frames: rows.length, median: Math.round([...rows].sort((a, b) => a - b)[rows.length >> 1]),
+    longest3: [...rows].sort((a, b) => b - a).slice(0, 3).map(Math.round),
     over50: rows.filter((gap) => gap > 50).length, over33: rows.filter((gap) => gap > 33).length };
 }, [from, until]);
 
@@ -133,8 +134,8 @@ async function sheet(shots, path, label) {
 }
 
 if (want('strip')) {
-  // the fly each way at real speed (and 4x slower: ?flyslow=4), a screenshot after screenshot
-  for (const slow of [1, 4]) for (const [width, height] of SIZES) {
+  // the fly each way, 10x slower (?flyslow=10: a screenshot takes ~1 s here), screenshot after screenshot
+  for (const slow of [10]) for (const [width, height] of SIZES) {
     const query = base + '&night=0&hubcar=hatch-rwd' + (slow > 1 ? '&flyslow=' + slow : '');
     const { page, context } = await open(width, height, query);
     await tapStory(page);
@@ -145,7 +146,7 @@ if (want('strip')) {
     await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
     const backShots = await strip(page, 2600 * slow);
     await page.waitForTimeout(1500 * slow);
-    const tag = `${slow > 1 ? 'slow' : 'real'}-${width}x${height}`;
+    const tag = `${'slow'}-${width}x${height}`;
     await sheet(inShots, `${OUT}sheet-story-${tag}.png`, `STORY -> home ${tag}`);
     await sheet(backShots, `${OUT}sheet-back-${tag}.png`, `MAIN MENU -> menu race ${tag}`);
     console.log('strip', tag, inShots.length, 'frames in,', backShots.length, 'back');
@@ -158,6 +159,10 @@ if (want('frames')) {
   for (const rate of [1, 4]) for (const [width, height] of SIZES) {
     const { page, context } = await open(width, height, base + '&night=0&hubcar=hatch-rwd', rate);
     await logFrames(page);
+    // (the same page idle first: what a frame costs here with nothing moving)
+    await page.waitForTimeout(3000);
+    const idleEnd = await page.evaluate(() => performance.now());
+    const idle = await frameStats(page, idleEnd - 3000, idleEnd);
     const goIn = await page.evaluate(() => performance.now());
     await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
     await atHome(page);
@@ -170,8 +175,8 @@ if (want('frames')) {
       { timeout: 120000 });
     await page.waitForTimeout(2600);
     const backStats = await frameStats(page, goBack, goBack + 3500);
-    console.log(`frames x${rate} CPU ${width}x${height}: STORY ${JSON.stringify(inStats)}`
-      + ` MAIN MENU ${JSON.stringify(backStats)}`);
+    console.log(`frames x${rate} CPU ${width}x${height}: IDLE ${JSON.stringify(idle)}\n  STORY`
+      + ` ${JSON.stringify(inStats)}\n  MAIN MENU ${JSON.stringify(backStats)}`);
     await context.close();
   }
 }

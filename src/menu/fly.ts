@@ -3,9 +3,9 @@
 // fade) while the camera lifts off, and the next screen's pieces rock back in (a small overshoot)
 // as the camera comes down. CSS transforms on the pieces the screens already have.
 
-// the pieces of the main menu and of the home: the logo, the buttons, the strip, the menu, the
-// caption, the hint
-const PIECES = '.logobox, .btns button, .hstrip, .hmenu, .hcap, .hhint';
+// the pieces of the main menu and of the home: the logo, the buttons' box, the strip, the menu,
+// the caption, the hint (a box goes whole: its own panel is drawn behind the buttons)
+const PIECES = '.logobox, .btns, .hstrip, .hmenu, .hcap, .hhint';
 // ms: a piece's slide off, its slide on, the gap between one piece's start and the next
 const FALL_MS = 340, ROCK_MS = 520, STAGGER_MS = 45;
 // px a piece goes past its place before it settles back
