@@ -17,9 +17,9 @@ import { trackCanvas } from '../core/memorybudget.ts';
 const FIELD_PX = 2, CLOUD_PX = 4;
 // px / s the fields and the cloud shadows move at while the countryside swipes
 const FIELD_SPEED = 900, CLOUD_SPEED = 1500;
-const SEED = 20261221, FIELD_COUNT = 34, TREE_CHANCE = 0.05;
+const SEED = 20261221, FIELD_COUNT = 34, TREE_CHANCE = 0.09;
 // the light of a step of shading on a colour (x per step), for the hills and the mowing stripes
-const HILL_STEP = 0.07, STRIPE_STEP = 0.05;
+const HILL_STEP = 0.1, STRIPE_STEP = 0.05;
 
 type Rgb = [number, number, number];
 const rgbOf = (hex: string): Rgb => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16),
@@ -95,7 +95,7 @@ function paintFields(sheet: Sheet, owner: Uint8Array): void {
       const field = fields[best], along = field.along === 0 ? y : field.along === 1 ? x : x + y;
       const stripe = Math.floor(along / field.stripe) % 2 ? 1 : -1;
       // the slope toward the light, in three steps: the rolling hills
-      const lean = Math.round((height(x, y) - height(x + 2, y + 2)) * 7);
+      const lean = Math.round((height(x, y) - height(x + 2, y + 2)) * 12);
       const slope = Math.max(-1, Math.min(1, lean));
       owner[y * size + x] = best;
       sheet.pixels[y * size + x] = packed(field.tone,
@@ -132,11 +132,12 @@ function paintHedges(sheet: Sheet, owner: Uint8Array): void {
         && here === owner[wrap(y + 1, size) * size + x]) continue;
       put(sheet, x, y, packed(HEDGE, (x + y) % 2 ? 1 : 0.85));
       put(sheet, x + 1, y, packed(HEDGE, 0.85));
+      put(sheet, x, y + 1, packed(HEDGE, 0.75));
       if (random() < TREE_CHANCE) trees.push(x, y);
     }
   }
   for (let index = 0; index < trees.length; index += 2) {
-    paintTree(sheet, trees[index], trees[index + 1], 2 + Math.floor(random() * 2));
+    paintTree(sheet, trees[index], trees[index + 1], 2 + Math.floor(random() * 3));
   }
 }
 
@@ -170,9 +171,9 @@ function paintLanes(sheet: Sheet): void {
 function paintVillage(sheet: Sheet): void {
   const { size } = sheet, random = lcg(SEED + 4), start = size * 0.12;
   for (let house = 0; house < 7; house++) {
-    const wide = 6 + Math.floor(random() * 4), high = 5 + Math.floor(random() * 3);
-    const x = Math.round(start + house * 11 + random() * 3);
-    const y = Math.round(size * 0.3 + (house % 2 ? 9 : -9 - high) + random() * 2);
+    const wide = 9 + Math.floor(random() * 5), high = 7 + Math.floor(random() * 4);
+    const x = Math.round(start + house * 15 + random() * 3);
+    const y = Math.round(size * 0.3 + (house % 2 ? 11 : -11 - high) + random() * 2);
     const roof = ROOFS[house % ROOFS.length];
     for (let dy = 0; dy < high; dy++) {
       for (let dx = 0; dx < wide; dx++) {
@@ -189,7 +190,7 @@ function paintVillage(sheet: Sheet): void {
 }
 
 /** @returns the fields picture: size art pixels square, wrapping on both axes */
-function paintCountryside(size: number): Sheet {
+export function paintCountryside(size: number): Sheet {
   const sheet = { size, pixels: new Uint32Array(size * size) }, owner = new Uint8Array(size * size);
   paintFields(sheet, owner);
   paintHedges(sheet, owner);
@@ -199,7 +200,7 @@ function paintCountryside(size: number): Sheet {
 }
 
 /** @returns the shadows of clouds: soft-edged dark patches in two steps, on clear pixels */
-function paintClouds(size: number): Sheet {
+export function paintClouds(size: number): Sheet {
   const sheet = { size, pixels: new Uint32Array(size * size) }, noise = noiseOf(SEED + 5, 4);
   const detail = noiseOf(SEED + 6, 9);
   for (let y = 0; y < size; y++) {
