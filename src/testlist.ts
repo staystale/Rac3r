@@ -13,6 +13,27 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'wideline',
+    added: '2026-12-20',
+    name: 'AI that pushes: wide lines, later braking by skill, push moments (circuits and stages)',
+    where: 'Test link + &wideline=1: Sillystone from the grid (the pole car down the start '
+      + 'straight into the left bend at its end), then Thruston, Moanaco, a tarmac stage and an '
+      + 'oval (rolling start), with a full field; also once in the wet (&rain=1)',
+    try: 'Watch the front cars: they should use more of the road through the tight and medium '
+      + 'corners, carry a little more speed and be a little quicker round (about half to one '
+      + 'percent a lap in the numbers). The better drivers brake a little later than the weaker '
+      + 'ones, and now and then a car pushes harder through one corner (a late brake, a faster '
+      + 'bend) and then settles; never in the wet or with a car right in front. The Sillystone '
+      + 'kink after the start straight: the pole car brakes for it no harder than the plain '
+      + 'game (not a much lighter brake: the first brake is about the same, 0.6 to 1.0 g). '
+      + 'Watch the single-seaters at that kink: they run at the limit there.',
+    wrong: 'More cars off the road or spinning at the kink or at corner exits than the plain '
+      + 'game (single-seaters most of all), a car braking so late it overshoots a bend, a '
+      + 'push that ends in a spin, more contact in packs through a bend, the wet looking '
+      + 'different from the dry (no pushes in the wet), the highway lanes or a drift event '
+      + 'looking different, anything different with the switch off.',
+  },
+  {
     id: 'gateblind',
     added: '2026-12-20',
     name: 'Gate by gate: the AI knows only the next gate, so they no longer all drive one line',

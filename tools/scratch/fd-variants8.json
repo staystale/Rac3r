@@ -1,0 +1,9 @@
+[{"name":"base","env":{"WIDELINE":"0"}},
+ {"name":"r0","env":{"WIDELINE":"1"}},
+ {"name":"p1-45","env":{"WIDELINE":"1","FDX_WLIGHT":"0.45","FDX_WEASE":"1"}},
+ {"name":"p1-55","env":{"WIDELINE":"1","FDX_WLIGHT":"0.55","FDX_WEASE":"1"}},
+ {"name":"p1-65","env":{"WIDELINE":"1","FDX_WLIGHT":"0.65","FDX_WEASE":"1"}},
+ {"name":"p2","env":{"WIDELINE":"1","FDX_WCIRCLE":"1"}},
+ {"name":"both-45","env":{"WIDELINE":"1","FDX_WLIGHT":"0.45","FDX_WEASE":"1","FDX_WCIRCLE":"1"}},
+ {"name":"both-55","env":{"WIDELINE":"1","FDX_WLIGHT":"0.55","FDX_WEASE":"1","FDX_WCIRCLE":"1"}},
+ {"name":"both-65","env":{"WIDELINE":"1","FDX_WLIGHT":"0.65","FDX_WEASE":"1","FDX_WCIRCLE":"1"}}]

@@ -115,6 +115,11 @@ export function atLoadNumber(name: string): number | null {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
+  // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,
+  // ai/wideSolve.ts; was 1.6 m); the plan brakes by the ground's own braking grip (surface longK)
+  // and a skilled driver plans up to 0.08 more of it (ai/line.ts, ai/traits.ts); off, as before
+  wideline: atLoad('wideline'),
   // ?linevary=1 (owner 12-17 / 12-19): the laid tracks of the cars already through a stage (with
   // ?tracks) are laid by each driver's own live numbers - its skill's band line, its share of the
   // line's width, its corner habit (ai/laidline.ts) - with the incidents a live run has (an off, a

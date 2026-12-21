@@ -3,7 +3,7 @@
 // driver context.
 import { lateralOf } from './rejoin.ts';
 import { querySubtrack } from "../world/tyrewall.ts";
-import { K_BRAKE, nearestIdx, profileOf } from "./line.ts";
+import { K_BRAKE, nearestIdx, planBrakeOf, profileOf } from "./line.ts";
 import { inTrackUnderpass, underSpan } from "../world/trackunder.ts";
 import type { AiCar, CarsAcc, CircuitState, LinePoint, PathPoint } from "./types.ts";
 import type { Drv, AiPath } from "./driverCtx.ts";
@@ -310,7 +310,7 @@ export function racecraftStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: numbe
   if (state.atk) {
     conflict = true;
     dodgeT = attackAim(state.atk.side, latLim, lineOff, cars.atkLat) - lineOff - latT;
-    prof = profileOf(path, spec, main, (drv.traits.kBrake ?? K_BRAKE) + ATK_KB,
+    prof = profileOf(path, spec, main, (planBrakeOf(path, drv.traits) ?? K_BRAKE) + ATK_KB,
       drv.traits.paceK);
   }
   else if (state.cover) {

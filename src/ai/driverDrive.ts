@@ -1,7 +1,8 @@
 // ai/driverDrive.ts: one tick of the circuit driver: place, joker, mistakes, lane, traffic,
 // racecraft, then steering and pedals. Takes the driver context.
 import { carsOnPitLane, pitStep } from "./driverPits.ts";
-import { profileOf } from "./line.ts";
+import { profileOf, planBrakeOf } from "./line.ts";
+import { pushMomentStep } from "./pushMoment.ts";
 import { driveOut } from "./driveOut.ts";
 import { jokerStep } from "./driverJoker.ts";
 import { carsStep, obstacleAvoid } from "./driverTraffic.ts";
@@ -271,7 +272,7 @@ function afterSwitch(drv: Drv, spec: AiCar["spec"], held: { path: AiPath; nearId
   const { state, main, traits } = drv;
   if (state.path === held.path) return held;
   return { path: state.path, nearIdx: state.i!,
-    prof: profileOf(state.path, spec, main, traits.kBrake, traits.paceK) };
+    prof: profileOf(state.path, spec, main, planBrakeOf(state.path, traits), traits.paceK) };
 }
 
 /** One drive tick: the controls for this car from the driver context, or a drive-out move. */
@@ -301,7 +302,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   let path = state.path, nearIdx = state.i!;
   const idx = (pos: number) => (path.closed ? ((pos % path.n) + path.n) % path.n
     : Math.max(0, Math.min(path.n - 1, pos)));
-  let prof = profileOf(path, spec, main, drv.traits.kBrake, drv.traits.paceK);
+  let prof = profileOf(path, spec, main, planBrakeOf(path, drv.traits), drv.traits.paceK);
   const others = ctx.cars || [];
   const push = battleStep(drv, car, others);
   // ---- JOKER: decide once per lap ~220 m before the branch; take it at the switch point (and a
@@ -315,7 +316,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- MISTAKES (requirement: genuine subtle driving errors that lead to crashes and / or slower
   // lap times), drawn per corner ~45 m out
   const mistakes = mistakeStep(drv, path, nearIdx);
-  let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill);
+  let vMul = mistakes.vMul * driftScale(ctx, drv.traits.skill)
   const thrForce = mistakes.thrForce;
 
   // ---- the line and the start lane
@@ -325,7 +326,7 @@ export function drive(drv: Drv, car: AiCar, dt = 1 / 120, ctx: DriveCtx = {}) {
   // ---- hot tyres: a skilled driver may ease off / find water or grass (ai/driverCool.ts)
   const cool = coolStep(drv, car, path, idx(nearIdx + Math.round(COOL_LOOK / path.sp)),
     path === main ? drv.line.hw - 1 : 1);
-  vMul *= cool.vMul;
+  vMul *= cool.vMul * pushMomentStep(drv, car, path, nearIdx, ctx);
   latT += cool.lat + pitWant.lat;
 
   const traffic = trafficStep(drv, car, ctx, path, nearIdx, idx, speed, dt, lineOff, startK,

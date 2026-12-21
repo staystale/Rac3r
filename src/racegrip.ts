@@ -8,6 +8,8 @@
 // runs. DOWNFORCE is the BODY side: from its race BODY level the build has its race car's aero
 // (rallyBuildSpec). One car, one row: nothing here is a second car.
 
+import { FIX } from "./core/fixes.ts";
+
 /** A series' race tyre type and the aero its builds carry where the race row has none. */
 interface Series { tyre: string | null; aero?: [number, number, number] }
 
@@ -99,4 +101,5 @@ export function raceAeroOf(carId: string,
  * @returns x the road car's measured grip
  */
 export const planGripOf = (gripLat: number, tyre: { grip: Record<string, number> }): number =>
-  gripLat * Math.max(tyre.grip.tarmac, tyre.grip.gravel);
+  // (?wideline: the plan reads the fitted tyre per surface itself - ai/line.ts profileOf)
+  FIX.wideline ? gripLat : gripLat * Math.max(tyre.grip.tarmac, tyre.grip.gravel);

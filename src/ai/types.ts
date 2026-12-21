@@ -39,6 +39,10 @@ export interface Traits {
   seed: number;
   risk?: number;     // 0..1, later braking / faster entries
   kBrake?: number;   // the braking grip it plans (line.ts K_BRAKE by default)
+  // (?wideline) the extra braking grip a skilled driver plans on a circuit or stage line
+  brakeGain?: number;
+  // (?wideline) the skill share 0..1 (0 at skill 0.3, 1 at 1.0)
+  brakeShare?: number;
   paceK?: number;    // its speed plan's corner and braking grip x this (ai/tune.ts PACE)
   power?: number;    // its engine power share (a weak driver gives a little away)
 }
@@ -63,7 +67,7 @@ export interface RoadFrame {
 // optional here because the AI is also driven by tools with plain objects.
 export type AiSpec = Pick<Spec, 'id' | 'lf' | 'L' | 'mu' | 'paint' | 'wid' | 'len'>
   // (drive: circuit.ts drifts only below 0.5; planGrip: ?racegrip, ai/line.ts carGrip)
-  & Partial<Pick<Spec, 'steerMax' | 'aiK' | 'planGrip' | 'drive'>>;
+  & Partial<Pick<Spec, 'steerMax' | 'aiK' | 'planGrip' | 'drive' | 'tyre'>>;
 
 // A car (vehicle.ts Car), the narrow view of the fields the AI reads.
 export interface AiCar {
@@ -193,6 +197,8 @@ export interface Path<P extends PathPoint = PathPoint> {
   wetEpoch?: number;   // the weather's wetness step the grip (pts mu) was read at (profileOf)
   // the grip the speed plan counts per point (ai/patchPlan.ts)
   muPlan?: Float64Array;
+  // (?wideline) the ground's braking grip over its cornering grip per point (surface longK)
+  brakeK?: Float64Array;
   switchI?: number;   // branch: the main-line index where it leaves
   rejoin?: number;   // branch: the main-line index where it merges back
   // branch: m its lateral target may go off it (the pit lane: to a box; else 2)
@@ -345,6 +351,8 @@ export interface CircuitState extends DriveOutState {
   jForget: boolean;
   mist: Mistake | null;
   mistCorner: number;
+  // the push moment of the corner ahead: corner, speed gain, in it (ai/pushMoment.ts)
+  pushCorner?: number; pushGain?: number; pushInside?: boolean;
   dodge: number;
   follow: boolean;
   cap: number;
