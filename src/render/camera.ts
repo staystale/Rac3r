@@ -483,8 +483,14 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
       cam.y += lift.y;
     },
     // (?storyhub) the fly's lift on the view of the frame (null: none)
-    setLift: (lift: CamState['lift']) => {
-      camState.lift = lift;
+    // (the level's overview is painted at the first call, kept per level: camera.ts)
+    setLift: (lift: { x: number; y: number; zoom: number } | null) => {
+      if (!lift) {
+        camState.lift = null;
+        return;
+      }
+      const kept = camState.lift ??= { x: 0, y: 0, zoom: 1, ov: null };
+      Object.assign(kept, lift, { ov: getLevelOverview(ctx) });
     },
     flyIn: () => startFlyIn(ctx),
     thumbnail: (size = 320) => paintThumbnail(ctx, size),

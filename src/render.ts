@@ -438,7 +438,8 @@ function warmGpuShade(ctx: RenderCtx, car: CamCar) {
  * @returns true to shade
  */
 function isGpuShadeOn(ctx: RenderCtx) {
-  return !ctx.noShade && !(ctx.camState.fly && ctx.view.zoom < ctx.FLY_HANDOVER);
+  const { fly, lift } = ctx.camState;
+  return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER);
 }
 
 /**
@@ -623,6 +624,7 @@ function buildModules(view: View, cam: Cam, settings: Settings,
     drawCurvedKerbs: road.drawCurvedKerbs, SURFACE_ART: ground.SURFACE_ART,
     PUDDLE_TINT: ground.PUDDLE_TINT,
     getFly: () => camera.camState.fly, FLY_HANDOVER: camera.FLY_HANDOVER,
+    getOverview: () => camera.camState.fly?.ov ?? camera.camState.lift?.ov ?? null,
     FLY_PREFETCH: camera.FLY_PREFETCH, artBase: ground.artBase, groundSink, heightsChanged,
   });
   return { ground, road, particles, pixelCar, cars, props, objects, camera, tiles };
@@ -781,8 +783,7 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get standInFrame() { return tileState.standIn; },
     pixelCar,                           // for tools/spritesheet.mjs
     pixelCarWithWheels: ctx.pixelCarWithWheels,   // for the garage
-    get tileCount() { return ctx.tiles.size; },
-    ...makeDebugTools(ctx), ...loadingHelpers(ctx),
+    get tileCount() { return ctx.tiles.size; }, ...makeDebugTools(ctx), ...loadingHelpers(ctx),
   };
 }
 

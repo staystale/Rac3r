@@ -78,9 +78,14 @@ export function holdPitch(area: Free): void {
  * measures): the park in the part of the screen the menu will leave.
  */
 export function holdGuess(): void {
+  holdPitch(guessArea());
+}
+
+/** @returns the part of the screen the home's menu will leave free, before it is measured */
+function guessArea(): Free {
   const size = { w: shared.renderer.W, h: shared.renderer.H }, wide = size.w > size.h;
-  holdPitch(wide ? { x: size.w * 0.36, y: 54, w: size.w * 0.64, h: size.h - 112 }
-    : { x: 0, y: 54, w: size.w, h: size.h * 0.5 });
+  return wide ? { x: size.w * 0.36, y: 54, w: size.w * 0.64, h: size.h - 112 }
+    : { x: 0, y: 54, w: size.w, h: size.h * 0.5 };
 }
 
 /**
@@ -197,43 +202,48 @@ export function standVehicle(shown: boolean,
 
 
 // THE FLY between the menu race and your home: the hub is another map, so the REAL game camera
-// lifts off its view - zooms out and slides one way, the picture blurring more as it flies on -
-// and at the peak (fully blurred) the level is swapped; the camera then comes in on the new
+// lifts off its view - zooms far out and slides one way, the picture blurring more as it flies on -
+// and at the peak (fully blurred) the level is swapped; the camera then comes down on the new
 // level's held view from the same way, the blur clearing as it lands. One move, in the camera's
 // own lift (render/camera.ts), the sim running under it; never a loading screen or a frozen frame.
-// ?flyslow=N makes it N times slower (the photo tool).
+// The far-out frames are drawn on the fly-in's cheap path (the level's flat overview picture in
+// place of the tiles, under the tiles' hand-over zoom). ?flyslow=N makes it N times slower.
 const params = new URLSearchParams(location.search);
 export const FLY_SLOW = Number(params.get('flyslow')) || 1;
 // ms a side takes (without the hidden load): the lift-off, and the landing
 const OUT_MS = 1000, IN_MS = 1100;
-// the peak: the zoom is this share of the view's own (never past a share of ZOOM_MIN: tiles
-// painted further out cost too much), the slide is this share of the screen's long side, along
-// DIRECTION (screen px, unit), the picture blurred by BLUR_PX and dimmed to DIM
-const PEAK_ZOOM = 0.5, FLOOR_ZOOM = ZOOM_MIN * 0.7, SLIDE_SCREENS = 0.6;
+// the peak: the zoom is this share of the smaller of the two views' zooms (the home's is already
+// the camera's widest, so its peak is well under ZOOM_MIN: 0.3 x 0.38 = 0.114), never under
+// FLOOR_ZOOM (the props are drawn live: MEASURED 9-15 ms at 0.10-0.11 on Spa, 25 at 0.07); the
+// slide is this share of the screen's long side at the peak, along DIRECTION (screen px, unit);
+// the picture is blurred by BLUR_PX and dimmed to DIM
+const PEAK_SHARE = 0.38, FLOOR_ZOOM = 0.1, SLIDE_SCREENS = 0.4;
 const DIRECTION = { x: 0.6, y: -0.8 }, BLUR_PX = 10, DIM = 0.82;
 
 /** The lift on the camera now (one object, changed in place each frame). */
 const lift = { x: 0, y: 0, zoom: 1 };
+// the zoom at the swap (set by flyOut, the landing starts from it: no jump between the two)
+let peakZoom = FLOOR_ZOOM;
 
 /** @returns the zoom the camera has now (the lift taken off), from the renderer's px a metre */
 const zoomNow = (): number => shared.renderer.PPM / basePpm();
 
 const smooth = (share: number): number => share * share * (3 - 2 * share);
 
-/** The peak's zoom for a view's own zoom. */
-const peakZoom = (base: number): number => Math.max(FLOOR_ZOOM, base * PEAK_ZOOM);
+/** The slide at the peak, m: SLIDE_SCREENS of the screen's long side at the peak zoom. */
+const slideMetres = (): number => SLIDE_SCREENS
+  * Math.max(shared.renderer.W, shared.renderer.H) / (basePpm() * peakZoom);
 
 /**
  * Puts the lift on the camera: slid along the direction (a share of the peak's slide), the zoom
  * a share of the way from the view's own to the peak, the picture blurred.
- * @param move the lift's parts: way (+1 / -1), slide and zoomShare 0..1, blur 0..1, peak zoom
+ * @param move way (+1 / -1), slide and zoomShare 0..1 along the move, blur 0..1
  */
-function setLift(move: { way: number; slide: number; zoomShare: number; blur: number;
-  peak: number; metres: number }): void {
-  const base = zoomNow();
-  lift.x = DIRECTION.x * move.way * move.slide * move.metres;
-  lift.y = DIRECTION.y * move.way * move.slide * move.metres;
-  lift.zoom = Math.exp(Math.log(base) + (Math.log(move.peak) - Math.log(base)) * move.zoomShare);
+function setLift(move: { way: number; slide: number; zoomShare: number; blur: number }): void {
+  const base = zoomNow(), metres = slideMetres() * move.way * move.slide;
+  lift.x = DIRECTION.x * metres;
+  lift.y = DIRECTION.y * metres;
+  lift.zoom = Math.exp(Math.log(base) + (Math.log(peakZoom) - Math.log(base)) * move.zoomShare);
   shared.renderer.setLift(lift);
   const style = shared.canvas.style;
   style.filter = move.blur > 0 ? 'blur(' + (Math.round(move.blur * BLUR_PX * 4) / 4) + 'px) '
@@ -246,10 +256,6 @@ function clearLift(): void {
   shared.canvas.style.filter = '';
 }
 
-/** The slide at the peak, m: SLIDE_SCREENS of the screen's long side at the peak zoom. */
-const slideMetres = (peak: number): number => SLIDE_SCREENS
-  * Math.max(shared.renderer.W, shared.renderer.H) / (basePpm() * peak);
-
 /**
  * The camera lifts off the view it has (the menu race, or your home) and flies away blurring,
  * then calls on (it stays at the peak, fully blurred, until flyIn: the level swap goes between).
@@ -257,10 +263,14 @@ const slideMetres = (peak: number): number => SLIDE_SCREENS
  * @param arrived called at the peak
  */
 export function flyOut(way: number, arrived: () => void): void {
-  const peak = peakZoom(zoomNow()), metres = slideMetres(peak);
-  runClock(OUT_MS * FLY_SLOW, (share) => setLift({ way, peak, metres,
-    zoomShare: smooth(share), slide: Math.pow(share, 2.2), blur: smooth((share - 0.25) / 0.75) }),
-  arrived);
+  // (the home's own zoom is known before it is built: the guess area's)
+  const landing = way > 0 ? fitZoom(guessArea()) : Infinity;
+  peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(zoomNow(), landing));
+  const out = (share: number) => setLift({ way, zoomShare: smooth(share),
+    slide: Math.pow(share, 2.2), blur: smooth((share - 0.25) / 0.75) });
+  // (the level's overview picture is painted now, with the first lift, not mid-move)
+  out(0);
+  runClock(OUT_MS * FLY_SLOW, out, arrived);
 }
 
 /**
@@ -270,10 +280,10 @@ export function flyOut(way: number, arrived: () => void): void {
  * @returns the ms the landing takes
  */
 export function flyIn(way: number): number {
-  const peak = peakZoom(current ? current.zoom : zoomNow()), metres = slideMetres(peak);
-  const place = (share: number) => setLift({ way: -way, peak, metres, zoomShare: smooth(1 - share),
+  const place = (share: number) => setLift({ way: -way, zoomShare: smooth(1 - share),
     slide: Math.pow(1 - share, 2.2), blur: 1 - smooth((share - 0.05) / 0.75) });
-  // (the first frame is placed now, before the new level is drawn once)
+  // (the first frame is placed now, before the new level is drawn once; its overview is painted
+  // here, under the blur)
   place(0);
   runClock(IN_MS * FLY_SLOW, place, clearLift);
   return IN_MS * FLY_SLOW;
