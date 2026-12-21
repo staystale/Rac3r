@@ -2,7 +2,7 @@
 // empty pitch), the fly between the main menu and the home (a frame strip and contact sheet each way, the frame
 // times), the hub's load time (x4 CPU) and the text
 // overlap check on every hub screen at several sizes. node tools/scratch/_storyhubshots.mjs [part]
-// part: shots | strip | frames | zoom | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
+// part: shots | strip | frames | zoom | motion | cover | time | overlap (default: all). Pictures go to tools/scratch/storyhub-shots/.
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -91,8 +91,13 @@ async function strip(page, lengthMs) {
   const shots = [], began = Date.now();
   while (Date.now() - began < lengthMs) {
     const at = Date.now() - began;
-    const zoom = await page.evaluate(() => window.__game.renderer.drawnZoom);
-    shots.push([at + '  z ' + (zoom === undefined ? '?' : zoom.toFixed(2)),
+    const [zoom, cover] = await page.evaluate(() => {
+      const root = document.querySelector('body > div[style*="z-index: 15"]');
+      const matrix = root ? new DOMMatrix(getComputedStyle(root.firstChild).transform) : null;
+      return [window.__game.renderer.drawnZoom, !root ? ''
+        : '  c ' + Math.round(matrix.m41)];
+    });
+    shots.push([at + '  z ' + (zoom === undefined ? '?' : zoom.toFixed(2)) + cover,
       await page.screenshot({ type: 'jpeg', quality: 70 })]);
   }
   return shots;
@@ -224,6 +229,105 @@ if (want('zoom')) {
     await summary('MAIN MENU');
     await context.close();
   }
+}
+
+if (want('motion')) {
+  // the countryside's motion through the level swap, at real speed: the animation clock of its
+  // layer and the screen's own frames (a CDP screencast: a frame whenever the compositor
+  // changed the picture) against the main thread's frames (requestAnimationFrame)
+  for (const [width, height] of SIZES) {
+    const { page, context } = await open(width, height, base + '&night=0&hubcar=hatch-rwd');
+    const client = await context.newCDPSession(page);
+    const screen = [];
+    client.on('Page.screencastFrame', (event) => {
+      screen.push(Date.now());
+      client.send('Page.screencastFrameAck', { sessionId: event.sessionId }).catch(() => {});
+    });
+    await page.evaluate(() => {
+      window.__mo = [];
+      const loop = (now) => {
+        const layer = document.querySelector('body > div[style*="z-index: 15"]');
+        const piece = layer && layer.querySelector('canvas');
+        const anim = piece ? piece.getAnimations()[0] : null;
+        window.__mo.push([performance.timeOrigin + now, layer ? 'visible' : '-',
+          anim ? Math.round(anim.currentTime) : -1]);
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+    const report = async (label) => {
+      const rows = await page.evaluate(() => window.__mo.splice(0));
+      const covered = rows.filter((row) => row[1] === 'visible');
+      const frames = rows.map((row) => row[0]);
+      const gaps = (list) => list.slice(1).map((time, index) => time - list[index]);
+      const worst = (list) => Math.round(Math.max(...gaps(list)));
+      const from = covered.length ? covered[0][0] : 0, until = covered.length
+        ? covered[covered.length - 1][0] : 0;
+      const inside = (list) => list.filter((time) => time >= from && time <= until);
+      const clock = covered.filter((row) => row[2] >= 0);
+      const gapAt = gaps(frames).indexOf(Math.max(...gaps(frames.filter((time) => time >= from))));
+      console.log(`motion ${width}x${height} ${label}: countryside up ${Math.round(until - from)} ms;`
+        + ` longest main-thread frame ${worst(inside(frames))} ms (${gaps(inside(frames))
+          .filter((gap) => gap > 50).length} over 50);`
+        + ` longest gap between screen frames ${worst(inside(screen))} ms over`
+        + ` ${inside(screen).length} screen frames; layer clock first ${clock[0]?.[2]}`
+        + ` last ${clock[clock.length - 1]?.[2]} ms (${gapAt >= 0 ? 'ok' : ''})`);
+    };
+    await client.send('Page.startScreencast', { format: 'jpeg', quality: 20, everyNthFrame: 1 });
+    await page.evaluate(() => window.__mo.splice(0));
+    screen.length = 0;
+    await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+    await atHome(page);
+    await page.waitForTimeout(3500);
+    await report('STORY');
+    screen.length = 0;
+    await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
+    await page.waitForFunction("document.querySelector('#menu .mainmenu')", null,
+      { timeout: 120000 });
+    await page.waitForTimeout(3500);
+    await report('MAIN MENU');
+    await client.send('Page.stopScreencast');
+    await context.close();
+  }
+}
+
+if (want('cover')) {
+  // the countryside covering the screen at its resting place, three moves in a row (STORY, MAIN
+  // MENU, STORY again): what is on top of the screen's middle, and a picture of it
+  const { page, context } = await open(844, 390, base + '&night=0&hubcar=hatch-rwd&flyslow=3');
+  const covered = () => page.waitForFunction(() => {
+    const root = document.querySelector('body > div[style*="z-index: 15"]');
+    return root && new DOMMatrix(getComputedStyle(root.firstChild).transform).m41 === 0;
+  }, null, { timeout: 120000, polling: 50 });
+  const look = async (name) => {
+    await covered();
+    await page.waitForTimeout(300);
+    const top = await page.evaluate(() => {
+      const spot = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+      const root = document.querySelector('body > div[style*="z-index: 15"]');
+      const canvases = [...root.querySelectorAll('canvas')].map((one) => {
+        const c2d = one.getContext('2d');
+        const data = c2d.getImageData(0, 0, one.width, one.height).data;
+        let lit = 0;
+        for (let index = 3; index < data.length; index += 4 * 97) if (data[index]) lit++;
+        return one.width + 'x' + one.height + ' lit ' + lit;
+      });
+      return `${spot.tagName} ${spot.id || spot.className} | ${canvases.join(' ; ')}`;
+    });
+    console.log('cover', name, top);
+    await page.screenshot({ path: `${OUT}cover-${name}.png` });
+  };
+  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await look('1-story');
+  await atHome(page);
+  await page.waitForTimeout(8000);
+  await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
+  await look('2-back');
+  await page.waitForFunction("document.querySelector('#menu .mainmenu')", null, { timeout: 120000 });
+  await page.waitForTimeout(8000);
+  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await look('3-story-again');
+  await context.close();
 }
 
 if (want('taps')) {

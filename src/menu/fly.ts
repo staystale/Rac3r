@@ -11,8 +11,6 @@ const PIECES = '.logobox, .btns, .hstrip, .hmenu, .hcap, .hhint';
 const FALL_MS = 340, ROCK_MS = 520, STAGGER_MS = 45;
 // px a piece goes past its place before it settles back
 const OVERSHOOT_PX = 9;
-// the camera is this far down its landing when the pieces start to come in
-export const ROCK_AT = 0.4;
 
 type Way = { x: number; y: number };
 

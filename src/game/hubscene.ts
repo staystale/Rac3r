@@ -7,6 +7,7 @@ import { releaseCar } from '../ai/standing.ts';
 import { myPitch } from '../world/levels/storyhubmap.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
+import { warmCountryside, coverIn, coverOut } from './countryside.ts';
 
 /** A rectangle of the screen, css px. */
 export interface Free { x: number; y: number; w: number; h: number }
@@ -207,23 +208,33 @@ export function standVehicle(shown: boolean,
 // level's held view from the same way, the blur clearing as it lands. One move, in the camera's
 // own lift (render/camera.ts), the sim running under it; never a loading screen or a frozen frame.
 // The far-out frames are drawn on the fly-in's cheap path (the level's flat overview picture in
-// place of the tiles, under the tiles' hand-over zoom). ?flyslow=N makes it N times slower.
+// place of the tiles, under the tiles' hand-over zoom). Near the peak a generic countryside
+// (game/countryside.ts) slides in over the picture and swipes on while the level is swapped and
+// built; when the new level is ready (and the countryside has been up a least time, so it reads
+// as travel) it slides out the same way and the camera comes down. The two levels never meet on
+// the screen. ?flyslow=N makes it N times slower.
 const params = new URLSearchParams(location.search);
 export const FLY_SLOW = Number(params.get('flyslow')) || 1;
 // ms a side takes (without the hidden load): the lift-off, and the landing
 const OUT_MS = 1000, IN_MS = 1100;
+// the countryside: it starts to slide in this share of the way through the lift-off (and is across
+// as the lift-off ends), stays up at least MIN_COVER_MS, slides out in EXIT_MS; the home's pieces
+// start to rock in this share of the landing in
+const COVER_FROM = 0.5, MIN_COVER_MS = 450, EXIT_MS = 500, ROCK_AT = 0.4;
 // the peak: the zoom is this share of the smaller of the two views' zooms (the home's is already
 // the camera's widest, so its peak is well under ZOOM_MIN: 0.3 x 0.38 = 0.114), never under
 // FLOOR_ZOOM (the props are drawn live: MEASURED 9-15 ms at 0.10-0.11 on Spa, 25 at 0.07); the
 // slide is this share of the screen's long side at the peak, along DIRECTION (screen px, unit);
 // the picture is blurred by BLUR_PX and dimmed to DIM
 const PEAK_SHARE = 0.38, FLOOR_ZOOM = 0.1, SLIDE_SCREENS = 0.4;
-const DIRECTION = { x: 0.6, y: -0.8 }, BLUR_PX = 10, DIM = 0.82;
+const DIRECTION = { x: 1, y: 0 }, BLUR_PX = 10, DIM = 0.82;
 
 /** The lift on the camera now (one object, changed in place each frame). */
 const lift = { x: 0, y: 0, zoom: 1 };
 // the zoom at the swap (set by flyOut, the landing starts from it: no jump between the two)
 let peakZoom = FLOOR_ZOOM;
+// when the countryside was across the screen (the level swap follows)
+let coveredAt = 0;
 
 /** @returns the zoom the camera has now (the lift taken off), from the renderer's px a metre */
 const zoomNow = (): number => shared.renderer.PPM / basePpm();
@@ -258,9 +269,10 @@ function clearLift(): void {
 
 /**
  * The camera lifts off the view it has (the menu race, or your home) and flies away blurring,
- * then calls on (it stays at the peak, fully blurred, until flyIn: the level swap goes between).
+ * with the countryside sliding in near the end, then calls on (the screen is covered; the camera
+ * stays at the peak until flyIn: the level swap goes between).
  * @param way +1 flying to the home, -1 flying back to the menu race (the other way along)
- * @param arrived called at the peak
+ * @param arrived called when the countryside is across the screen
  */
 export function flyOut(way: number, arrived: () => void): void {
   // (the home's own zoom is known before it is built: the guess area's)
@@ -268,23 +280,37 @@ export function flyOut(way: number, arrived: () => void): void {
   peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(zoomNow(), landing));
   const out = (share: number) => setLift({ way, zoomShare: smooth(share),
     slide: Math.pow(share, 2.2), blur: smooth((share - 0.25) / 0.75) });
-  // (the level's overview picture is painted now, with the first lift, not mid-move)
+  // (the level's overview picture and the countryside are painted now, not mid-move)
+  warmCountryside();
   out(0);
-  runClock(OUT_MS * FLY_SLOW, out, arrived);
+  let sliding: Animation | null = null;
+  runClock(OUT_MS * FLY_SLOW, (share) => {
+    out(share);
+    if (!sliding && share >= COVER_FROM) sliding = coverIn(way, OUT_MS * (1 - COVER_FROM)
+      * FLY_SLOW, FLY_SLOW);
+  }, () => sliding!.finished.then(() => {
+    coveredAt = performance.now();
+    arrived();
+  }));
 }
 
 /**
- * The camera comes down on the new level's held view from high up, the way the move was going,
- * the blur clearing as it lands.
+ * The new level is ready: the countryside slides out (after its least time) and the camera comes
+ * down on the new level's held view from high up, the way the move was going, the blur clearing
+ * as it lands.
  * @param way the same way flyOut was given
- * @returns the ms the landing takes
+ * @returns the ms from now at which the landing is a good way down (the menu pieces rock in)
  */
 export function flyIn(way: number): number {
   const place = (share: number) => setLift({ way: -way, zoomShare: smooth(1 - share),
     slide: Math.pow(1 - share, 2.2), blur: 1 - smooth((share - 0.05) / 0.75) });
   // (the first frame is placed now, before the new level is drawn once; its overview is painted
-  // here, under the blur)
+  // here, under the countryside)
   place(0);
-  runClock(IN_MS * FLY_SLOW, place, clearLift);
-  return IN_MS * FLY_SLOW;
+  const wait = Math.max(0, MIN_COVER_MS * FLY_SLOW - (performance.now() - coveredAt));
+  setTimeout(() => {
+    coverOut(way, EXIT_MS * FLY_SLOW);
+    runClock(IN_MS * FLY_SLOW, place, clearLift);
+  }, wait);
+  return wait + ROCK_AT * IN_MS * FLY_SLOW;
 }
