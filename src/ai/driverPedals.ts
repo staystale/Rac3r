@@ -231,7 +231,7 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     followCap <= targetSpeed + 0.01);
   brake = liftedBrake(drv, speed, brake, thrForce, slide, looseUnder);
   // (?wideline: a locked wheel eases the pedal - ai/lockFeel.ts)
-  if (FIX.wideline && !debugValue("WNOLOCK")) brake = lockRelease(state, car, traits.skill, brake, speed, dt);
+  brake = lockRelease(state, car, traits.skill, brake, speed, dt);
   // (one foot - the brake wins, the throttle waits - ai/onefoot.ts)
   ({ throttle, brake } = oneFoot(state, { throttle, brake }, speed, targetSpeed));
   // the foot feathers the wheelspin (by skill; held near the peak on grippy ground)

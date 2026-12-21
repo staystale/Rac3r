@@ -6,12 +6,14 @@
 // left the road there had its wheels locked while braking (16 of 16), 0 of 5 that did not lock
 // did; the locked front's force was a fifth of its peak, nothing left to steer with, and the speed
 // fell 0.6 g where the plan wanted 1.0 g. A driver feels a locked wheel (it stops turning) and
-// comes off the pedal after the time the driver takes to feel it (driverFelt's, by skill: 0.08 s
-// the best to 0.48 s the weakest, so a weak driver locks longer and runs wide more): here the pedal's cap drops to a share of the pedal that locked it, and
-// climbs back as the wheels turn. A car with ABS never reads locked, so nothing changes for it.
+// comes off the pedal after the time he takes to feel it (driverFelt's, by skill: 0.08 s the best
+// to 0.48 s the weakest, so a weak driver locks longer and runs wide more): the pedal's cap drops
+// to a share of the pedal that locked it and climbs back as the wheels turn. A car with ABS never
+// reads locked, so nothing changes for it.
 import type { AiCar, CircuitState } from "./types.ts";
 import { reactSeconds } from "./driverFelt.ts";
 import { debugValue } from "../core/debug.ts";
+import { FIX } from "../core/fixes.ts";
 
 // m/s under which the wheels' speed is not read
 const LOCK_FROM = 6;
@@ -32,12 +34,15 @@ const RECOVER_PER_S = 1.5;
  */
 export function lockRelease(state: CircuitState, car: AiCar, skill: number, brake: number,
   speed: number, dt: number): number {
+  if (!FIX.wideline || debugValue("WNOLOCK")) return brake;
   const cut = (debugValue("WLOCK_CUT") as number | undefined) ?? CUT,
     recover = (debugValue("WLOCK_REC") as number | undefined) ?? RECOVER_PER_S;
   let cap = state.lockCap ?? 1;
   const locked = (car.t.lockedF || car.t.lockedR) && speed > LOCK_FROM && brake > 0.05;
   state.lockT = locked ? (state.lockT ?? 0) + dt : 0;
-  if (locked && state.lockT >= reactSeconds(skill)) cap = Math.max(FLOOR, Math.min(cap, brake) * cut);
+  if (locked && state.lockT >= reactSeconds(skill)) {
+    cap = Math.max(FLOOR, Math.min(cap, brake) * cut);
+  }
   else if (!locked) cap = Math.min(1, cap + recover * dt);
   state.lockCap = cap;
   return Math.min(brake, cap);

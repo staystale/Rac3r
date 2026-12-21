@@ -83,7 +83,8 @@ export interface AiCar {
   dmgBill?: number;
   spec: AiSpec;
   surface: Pick<Surface, 'mu'>;
-  t: Pick<CarTelemetry, 'slipR'> & Partial<Pick<CarTelemetry, 'slipF' | 'spinR' | 'spinF' | 'lockedF' | 'lockedR'>>
+  t: Pick<CarTelemetry, 'slipR'>
+    & Partial<Pick<CarTelemetry, 'slipF' | 'spinR' | 'spinF' | 'lockedF' | 'lockedR'>>
     & AxlePeaks;
   _hwf?: RoadFrame | null;
   _trOff?: number | null;   // traffic.ts: the lane offset a lane-changing car is heading for
