@@ -81,6 +81,7 @@ import { buildFafe, FAFE_KM_M, FAFE_NAME } from "./fafe.ts";
 import { buildPanzer, PANZER_KM_M, PANZER_NAME } from "./panzer.ts";
 import { buildCondor, CONDOR_KM_M, CONDOR_NAME } from "./condor.ts";
 import { buildTestCentre, TEST_CENTRE_NAME } from "./testcentre.ts";
+import { buildStoryHub, STORY_HUB_NAME } from "./storyhub.ts";
 import { buildWhaanga, WHAANGA_KM_M, WHAANGA_NAME } from "./whaanga.ts";
 import { buildCorsica, CORSICA_KM_M, CORSICA_NAME } from "./corsica.ts";
 import { buildMexico, MEXICO_KM_M, MEXICO_NAME } from "./mexico.ts";
@@ -473,6 +474,10 @@ LEVELS.push({ id: 'whaanga', name: WHAANGA_NAME, _lap: () => WHAANGA_KM_M,
 
 // THE TEST CENTRE (testcentre.ts): the learner-driver training ground
 LEVELS.push({ id: 'testcentre', name: TEST_CENTRE_NAME, _build: buildTestCentre } as Level);
+// ?storyhub (with ?story): YOUR HOME, the Story hub scene (storyhub.ts); never in a track list
+if (FIX.storyhub) {
+  LEVELS.push({ id: 'storyhub', name: STORY_HUB_NAME, _build: buildStoryHub } as Level);
+}
 // CORSICA, MEXICO, JAPAN and CROATIA (corsica.ts, mexico.ts, japan.ts, croatia.ts): the tenth to
 // thirteenth traced WRC stages; ESTONIA (estonia.ts), the fourteenth (passed 12-16)
 LEVELS.push({ id: 'corsica', name: CORSICA_NAME, _lap: () => CORSICA_KM_M,

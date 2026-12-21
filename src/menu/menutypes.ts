@@ -10,6 +10,7 @@ export interface HudItem { id: string; label: string; on: boolean; locked: boole
 /** The session's actions for the pause menu (game/menuflow.ts openPause). */
 export interface PauseActions {
   resume: () => void; restart: () => void; guide: () => void; exit: () => void;
+  close: () => void;   // the pause ends, the session is not left (the Story ways out leave it)
   rules: (() => void) | null;   // this event's walkthrough, when it has one
   tests?: boolean;   // the TESTING list (test mode only)
   hud?: { items: () => HudItem[]; set: (pieceId: string, shown: boolean) => void };

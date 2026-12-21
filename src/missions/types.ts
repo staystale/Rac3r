@@ -140,6 +140,9 @@ export interface Mission {
   examiner?: ExaminerLine[];
   // the way and the signals the examiner watches (?tcexaminer)
   watch?: ExaminerRoute;
+  // ?tcexaminer: the words are a TEACHER's (lessons 1 to 4: they guide and judge nothing new), not
+  // the EXAMINER's (the test)
+  teacher?: boolean;
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }
@@ -155,4 +158,5 @@ export interface SheetLine { label: string; value: string; ok: boolean; advisory
 export interface MissionSheet {
   id: string; title: string; pass: boolean; why: MissionWhy; headline: string;
   lines: SheetLine[]; timeS: number; next: string | null;
+  licence?: boolean;   // the driving licence was earned by this pass (?story)
 }

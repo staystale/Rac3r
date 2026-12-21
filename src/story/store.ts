@@ -1,8 +1,9 @@
 // story/store.ts - THE STORY STORE ON THE DEVICE (?story): one in-memory copy of the store, read
 // from localStorage on first use and written at once on every change (the auto-save).
 import { FIX } from '../core/fixes.ts';
+import { CLOCK, DAY_S } from '../world/clock.ts';
 import { emptyStore, gateOf, readStore, recordMissionPass, writeStore } from './save.ts';
-import type { Gate, StorySave, StoryStore } from './save.ts';
+import type { Gate, LicenceCard, StorySave, StoryStore } from './save.ts';
 
 let held: StoryStore | null = null;
 
@@ -51,6 +52,11 @@ export function markTried(): void {
   autoSave();
 }
 
+/** @returns the game day now (whole days of the global clock; 0 while the clock is off) */
+function gameDay(): number {
+  return Math.floor(CLOCK.globalS / DAY_S);
+}
+
 /**
  * A mission was passed (?story, with a Story save): it is written down, and the driving test
  * earns the driving licence.
@@ -60,7 +66,7 @@ export function markTried(): void {
 export function recordPass(missionId: string): boolean {
   const save = FIX.story ? storyStore().save : null;
   if (!save) return false;
-  const isEarned = recordMissionPass(save, missionId);
+  const isEarned = recordMissionPass(save, missionId, FIX.licacc ? gameDay() : null);
   autoSave();
   return isEarned;
 }
@@ -82,4 +88,32 @@ export function testGate(): Gate {
 /** Forgets the in-memory copy (tests). */
 export function dropHeld(): void {
   held = emptyStore();
+}
+
+/**
+ * The driving licence's card (?licacc): the save's, or (a licence held from before the switch) a
+ * fresh one dated today and kept.
+ * @returns the card, or null (?licacc off, no save, or no driving licence)
+ */
+export function licenceCard(): LicenceCard | null {
+  const save = FIX.licacc ? storyStore().save : null;
+  if (!save || !save.licences.includes('driving')) return null;
+  if (!save.card) {
+    save.card = { helmet: 0, visor: 0, day: gameDay() };
+    autoSave();
+  }
+  return save.card;
+}
+
+/**
+ * Keeps the helmet and visor picks on the licence card.
+ * @param helmet index into the colour table
+ * @param visor index into the colour table
+ */
+export function setCardColours(helmet: number, visor: number): void {
+  const card = licenceCard();
+  if (!card) return;
+  card.helmet = helmet;
+  card.visor = visor;
+  autoSave();
 }

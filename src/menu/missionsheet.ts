@@ -10,6 +10,8 @@ import { showTrackSelect } from './tracks.ts';
 import { missionById, missionsOf } from '../missions/engine.ts';
 import { missionNumber } from '../missions/testcentre.ts';
 import { missionProgress } from '../story/store.ts';
+import { fillLicencePicker } from './licencecard.ts';
+import { loadProfile } from './profile.ts';
 import { DRIVING_TEST_ID } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission, MissionSheet } from '../missions/types.ts';
@@ -63,6 +65,36 @@ function addWideNotes(panel: HTMLElement, lines: MissionSheet['lines']): void {
 }
 
 /**
+ * The licence handed over (?licacc): the card with the player's name, the helmet and visor to
+ * colour; DONE goes back to the sheet.
+ * @param menu the menu context
+ * @param sheet the sheet it came from
+ * @param act the sheet's actions
+ */
+function showLicenceIssue(menu: Menu, sheet: MissionSheet, act: MissionActions): void {
+  const isWide = innerWidth > innerHeight;
+  const panel = addPane(menu, isWide);
+  addElement(panel, 'h2', 'YOUR DRIVING LICENCE');
+  const profile = loadProfile();
+  fillLicencePicker(menu, panel, profile.name ?? '', profile.raceNum, 'DONE ▶',
+    () => showMissionSheet(menu, sheet, act));
+}
+
+/**
+ * The COLLECT YOUR LICENCE button (?licacc, on the sheet of the pass that earned it).
+ * @param menu the menu context
+ * @param parent where the button goes
+ * @param sheet the sheet
+ * @param act the sheet's actions
+ */
+function addLicenceButton(menu: Menu, parent: HTMLElement, sheet: MissionSheet,
+  act: MissionActions): void {
+  if (!FIX.licacc || !sheet.licence) return;
+  addButton(menu, parent, 'COLLECT YOUR LICENCE ▶', () => showLicenceIssue(menu, sheet, act),
+    'go');
+}
+
+/**
  * Shows the end sheet of a mission.
  * @param menu the menu context
  * @param sheet the sheet
@@ -90,22 +122,41 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const wideNotes = FIX.tcmissions2 && isWide && noteCount > MAX_GRID_NOTES;
   fillGrid(grid, sheet.lines, wideNotes);
   if (wideNotes) addWideNotes(panel, sheet.lines);
-  const next = sheet.next ? missionById(sheet.next) : null;
+  addLicenceButton(menu, right, sheet, act);
+  addSheetButtons(menu, right, sheet, act);
+}
+
+/**
+ * The end sheet's buttons: NEXT, RETRY, MISSIONS and MAIN MENU - in ?storyhub only RETRY and HOME.
+ * @param menu the menu context
+ * @param right the column they go in
+ * @param sheet the sheet
+ * @param act what the buttons do
+ */
+function addSheetButtons(menu: Menu, right: HTMLElement, sheet: MissionSheet,
+  act: MissionActions): void {
+  // (?storyhub: two ways out - RETRY and HOME)
+  const inStory = !!menu.homeBack;
+  const next = sheet.next && !inStory ? missionById(sheet.next) : null;
   if (next) addButton(menu, right, 'NEXT: ' + shortTitle(next) + ' ▶', () => {
     hideMenu(menu);
     act.next(next.id);
   }, 'go');
-  addButton(menu, right, sheet.pass ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
+  addButton(menu, right, sheet.pass && !inStory ? 'DO IT AGAIN ▶' : 'RETRY ▶', () => {
     hideMenu(menu);
     act.retry();
   }, next ? '' : 'go');
   const row = addElement(right, 'div', '', 'row');
-  addButton(menu, row, 'MISSIONS', () => {
+  if (!inStory) addButton(menu, row, 'MISSIONS', () => {
     act.missions();
     showMenu(menu);
     showMissionList(menu, act.levelId, act.launch, () => showTrackSelect(menu));
   });
-  addButton(menu, row, 'MAIN MENU', () => {
+  addButton(menu, row, menu.homeBack ? 'HOME' : 'MAIN MENU', () => {
+    if (menu.homeBack) {
+      menu.homeBack('home');
+      return;
+    }
     act.menu();
     showMenu(menu);
   });
@@ -120,12 +171,15 @@ const shortTitle = (mission: Mission): string => 'MISSION ' + missionNumber(miss
  * @param levelId the level
  * @param launch starts a mission
  * @param back what BACK does
+ * @param words ?storyhub: its own heading, line and rows before BACK (the LICENCES screen)
  */
 export function showMissionList(menu: Menu, levelId: string, launch: (mission: Mission) => void,
-  back: () => void): void {
+  back: () => void, words?: { title: string; sub: string; extra?: (panel: HTMLElement) => void }):
+  void {
   const panel = addPane(menu, false);
-  addElement(panel, 'h2', 'MISSIONS');
-  addElement(panel, 'div', 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
+  addElement(panel, 'h2', words ? words.title : 'MISSIONS');
+  addElement(panel, 'div', words ? words.sub
+    : 'DRIVING LESSONS · THE SCHOOL CAR · RESTART IS FREE', 'sub');
   // (?story with a save: a passed mission is ticked and blue; it can still be played again)
   const progress = missionProgress();
   for (const mission of missionsOf(levelId)) {
@@ -141,5 +195,6 @@ export function showMissionList(menu: Menu, levelId: string, launch: (mission: M
     const status = isHeld ? 'LICENCE HELD \u2713 · ' : isPassed ? 'PASSED \u2713 · ' : '';
     addElement(text, 'span', status + mission.blurb, 'k');
   }
+  words?.extra?.(panel);
   addButton(menu, panel, '◀ BACK', back);
 }

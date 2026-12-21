@@ -1,0 +1,4 @@
+[{"name":"base","env":{"WIDELINE":"0"}},
+ {"name":"r4","env":{"WIDELINE":"1","FDX_WNOLOCK":"1","FDX_WNOPEDALK":"1"}},
+ {"name":"pk","env":{"WIDELINE":"1","FDX_WNOLOCK":"1"}},
+ {"name":"now","env":{"WIDELINE":"1"}}]

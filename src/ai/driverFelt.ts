@@ -18,6 +18,15 @@ const RECOVER_PER_S = 0.25;
 const FELT_FROM = 6;
 
 /**
+ * The s a driver takes to feel a change and react (the felt grip's, ai/lockFeel.ts's).
+ * @param skill the driver's skill, 0..1
+ * @returns s
+ */
+export function reactSeconds(skill: number): number {
+  return REACT_S + REACT_WEAK_S * (1 - Math.max(0, Math.min(1, skill)));
+}
+
+/**
  * Steps the driver's felt grip and returns the factor its target speed is scaled by.
  * @param state the driver's state (feltGrip)
  * @param traits the driver's traits (skill 0..1)
@@ -37,7 +46,7 @@ export function feltSpeedFactor(state: CircuitState, traits: Traits, car: AiCar,
   const target = speed > FELT_FROM && !isFree && ratio > FELT_OVER
     ? Math.max(FELT_MIN, FELT_OVER / ratio) : 1;
   if (target < felt) {
-    const react = REACT_S + REACT_WEAK_S * (1 - Math.max(0, Math.min(1, traits.skill)));
+    const react = reactSeconds(traits.skill);
     felt += (target - felt) * Math.min(1, dt / react);
   } else if (target >= 1 || ratio <= FELT_OVER) {
     felt = Math.min(1, felt + RECOVER_PER_S * dt);

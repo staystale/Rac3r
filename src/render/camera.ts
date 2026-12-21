@@ -100,6 +100,11 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
   // Lead scaled by the zoom: at 50 m/s a flat 0.35 s lead is 18 m, which on a zoomed-in view
   // shoves the car to the edge of the screen. Zoomed out there is room for it, zoomed in there
   // is not.
+  // (?storyhub: the hub scene holds its own view)
+  if (camState.scene) {
+    cam.x = camState.scene.x; cam.y = camState.scene.y; cam.lx = cam.ly = 0; cam.initialised = true;
+    return;
+  }
   const lead = 0.35 * view.zoom;
   // LOCKED TO THE CAR, ONLY THE LEAD IS SMOOTHED. The camera used to chase car + lead with an
   // exponential lerp. MEASURED: with uneven frame times the lerp's lag changes by ~v*dt/2 - half
@@ -318,6 +323,7 @@ function stepFly(ctx: CameraCtx, car: CamCar, wallDt: number) {
  */
 function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   const { view, camState } = ctx;
+  if (camState.scene) { view.zoom = camState.scene.zoom; return; }
   if (camState.pinZoom) { view.zoom = camState.pinZoom; return; }
   // PROPORTIONAL TO SPEED, properly: hold the TIME-to-horizon constant rather than easing along
   // an arbitrary curve. You always see LOOKAHEAD seconds of road, so the distance visible scales
@@ -411,7 +417,7 @@ function springZoom(ctx: CameraCtx, target: number, wallDt: number) {
  */
 function clearHud(ctx: CameraCtx, car: ClearCar, wallDt: number) {
   const { view, cam, camState, clear } = ctx;
-  if (!ctx.keepout || camState.fly || camState.menuView) return;
+  if (!ctx.keepout || camState.fly || camState.menuView || camState.scene) return;
   const rects = ctx.keepout(view.W, view.H);
   const ppm = ctx.PPMz(), cos = Math.abs(Math.cos(car.heading)),
     sin = Math.abs(Math.sin(car.heading)), halfLen = car.spec.len / 2 * ppm,
@@ -460,6 +466,11 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
     clearHud: (car: ClearCar, wallDt: number) => clearHud(ctx, car, wallDt),
     setHudKeepout: (source: (width: number, height: number) => ClearRect[]) => {
       ctx.keepout = source;
+    },
+    // (?storyhub) the hub scene holds this view (null: follow the car)
+    setScene: (scene: CamState['scene']) => {
+      camState.scene = scene;
+      if (scene) view.zoom = scene.zoom;
     },
     flyIn: () => startFlyIn(ctx),
     thumbnail: (size = 320) => paintThumbnail(ctx, size),

@@ -71,7 +71,8 @@ function setSpec(profile: Menu['profile'], carId: string, asBuild: boolean,
  */
 export function showCarPicker(menu: Menu, panel: HTMLElement,
   onPick: (car: RosterRow) => void, pickCar: CarSlot) {
-  const owned = () => ROSTER.filter((car) => menu.profile.unlocked.includes(car.id));
+  const owned = () => ROSTER.filter((car) => (menu.storyOwned ?? menu.profile.unlocked)
+    .includes(car.id));
   const cur = () => ROSTER.find((car) => car.id === pickCar.get())!;
   // (?buildlist: an entry is a car, or a road version as its race build in its series' list)
   let asBuild = isBuildPicked(menu.profile, pickCar.get());

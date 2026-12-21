@@ -1,0 +1,162 @@
+// world/levels/storyhubdress.ts - THE HOLIDAY PARK'S DRESSING (storyhub.ts): the rows of
+// caravans (your neighbours'), their old cars, the bins, gas bottles, picnic tables and washing
+// lines on the green, the lamp posts, the signs at the gate, the trees and the hedge round the
+// park. Seeded, so a level is data. Existing props, plus props/parkbits.ts.
+import { lineSteps, seeded } from './tcgeo.ts';
+import { ISLAND_Y, FRONT_OFF_M, SITE, EXIT, STATIC, myPitch, southRowX, northRowX, islandRowX }
+  from './storyhubmap.ts';
+import type { Bay } from '../bays.ts';
+import type { Point, Prop } from '../types.ts';
+
+// the roofs of the neighbours' statics (pale, a few tints)
+const ROOFS = ['#e8e2d2', '#dfe6dc', '#d8dde6', '#eadfcf', '#e2e2dc'];
+
+/** A static caravan at a place: 11 x 3.8 m, its door side toward the road (rot 0: +y). */
+const stat = (x: number, y: number, seed: number, doorSouth: boolean, deck = false): Prop => ({
+  kind: 'static', x, y, w: STATIC.long, h: STATIC.wide, rot: doorSouth ? 0 : Math.PI,
+  col: ROOFS[Math.floor(seeded(seed * 3.1) * ROOFS.length)], ...(deck ? { deck: true } : {}) });
+
+/**
+ * The statics: yours (with decking), the rest of the south row, the north row and the island's
+ * two rows. Solid props, not knockable.
+ * @returns the props
+ */
+export function statics(): Prop[] {
+  const mine = myPitch();
+  return [
+    stat(mine.caravan.x, mine.caravan.y, 1, false, true),
+    ...southRowX().map((x, i) => stat(x, mine.caravan.y, 10 + i, false)),
+    ...northRowX().map((x, i) => stat(x, SITE.y0 - (mine.caravan.y - SITE.y1), 30 + i, true)),
+    ...islandRowX().map((x, i) => stat(x, ISLAND_Y.north, 50 + i, false)),
+    ...islandRowX().map((x, i) => stat(x, ISLAND_Y.south, 70 + i, true)),
+  ];
+}
+
+// the old cars on some pitches: [x, y, heading, car, the pitch's seed] - the front strips of the
+// pitches near yours are REAL parked cars (asleep: ai/trafficParked.ts), the rest are drawn ones
+const NEAR_CARS: [number, number, number, string][] = [
+  [74, SITE.y1 + FRONT_OFF_M, Math.PI, 'seat-ibiza'],
+  [14, SITE.y1 + FRONT_OFF_M, 0, 'toyoter-corolla'],
+  [50, ISLAND_Y.south + 6.5, Math.PI, 'ordi-a4'],
+  [26, ISLAND_Y.south + 6.5, 0, 'saxo-vtr'],
+  [-6, SITE.y1 + FRONT_OFF_M, Math.PI, 'seat-ibiza'],
+];
+// the paints of the drawn cars (tired, cheap colours)
+const OLD_PAINTS = ['#8f949c', '#b8b09a', '#6a7a8c', '#a45a4a', '#5d7a62', '#c4c0b4'];
+
+/**
+ * The parked cars that are real cars (Level.bays with a car).
+ * @returns the bays
+ */
+export function neighbourBays(): Bay[] {
+  return NEAR_CARS.map(([x, y, heading, carId]) => ({ x, y, heading, len: 5, wid: 2.4,
+    kind: 'forward' as const, lot: 'park', carId }));
+}
+
+/**
+ * The drawn old cars on the front strips of the farther pitches, one pitch in three.
+ * @returns the props
+ */
+function drawnCars(): Prop[] {
+  const out: Prop[] = [];
+  const rows: [number[], number][] = [[southRowX(), SITE.y1 + FRONT_OFF_M],
+    [northRowX(), SITE.y0 - FRONT_OFF_M], [islandRowX(), ISLAND_Y.north - 6.5],
+    [islandRowX(), ISLAND_Y.south + 6.5]];
+  rows.forEach(([cols, y], row) => cols.forEach((x, i) => {
+    const near = NEAR_CARS.some(([carX, carY]) => Math.hypot(carX - x, carY - y) < 5);
+    if (near || seeded(row * 9.7 + i * 3.3) > 0.4) return;
+    out.push({ kind: 'parkedcar', x: x + (seeded(i + row) - 0.5) * 3, y,
+      rot: seeded(row + i * 2) > 0.5 ? 0 : Math.PI,
+      col: OLD_PAINTS[Math.floor(seeded(i * 7 + row) * OLD_PAINTS.length)] });
+  }));
+  return out;
+}
+
+/**
+ * The yard things beside each pitch: a bin and a gas bottle pair beside the caravan, a picnic
+ * table or a washing line on the green between the island's rows.
+ * @returns the props
+ */
+function yardBits(): Prop[] {
+  const out: Prop[] = [];
+  const beside = (cols: number[], y: number, sign: number) => cols.forEach((x, i) => {
+    if (seeded(i * 5.1 + y) > 0.7) return;
+    out.push({ kind: 'bin', x: x + 6.6, y: y + sign * 1.2, rot: 0,
+      col: i % 2 ? '#2f5d3a' : '#3a4a8c' }, { kind: 'gas', x: x - 6.6, y: y + sign * 0.8, rot: 0 });
+  });
+  beside(southRowX(), SITE.y1 + 13.5, 1);
+  beside(northRowX(), SITE.y0 - 13.5, -1);
+  beside(islandRowX(), ISLAND_Y.north, -1);
+  beside(islandRowX(), ISLAND_Y.south, 1);
+  const mine = myPitch();
+  out.push({ kind: 'bin', x: mine.caravan.x + 6.8, y: mine.caravan.y + 1.2, rot: 0,
+    col: '#2f5d3a' },
+    { kind: 'gas', x: mine.caravan.x - 6.6, y: mine.caravan.y + 0.8, rot: 0 },
+    { kind: 'bench', x: mine.caravan.x - 2, y: mine.caravan.y + 5.4, rot: 0.08 });
+  // the green: picnic tables and washing lines between the island's rows
+  [-50, -22, 8, 36, 60].forEach((x, i) => out.push({ kind: 'bench', x, y: -3 + (i % 2) * 6,
+    rot: (i - 2) * 0.12 }));
+  [-58, -34, -10, 20, 48].forEach((x, i) => out.push({ kind: 'washline', x, y: 6 - (i % 2) * 12,
+    w: 5 + (i % 3), rot: 0, seed: i }));
+  return out;
+}
+
+/** The signs at the gate and the one on the road in. */
+function signs(): Prop[] {
+  return [
+    { kind: 'board', x: EXIT.fromX + 22, y: EXIT.y - 6.5, label: 'SUNNYVALE HOLIDAY PARK',
+      signW: 12, blue: true },
+    { kind: 'board', x: EXIT.fromX + 14, y: EXIT.y + 5, label: '5', signW: 2 },
+    { kind: 'board', x: SITE.x0 + 18, y: SITE.y1 - 5, label: 'SLOW', signW: 3 },
+  ];
+}
+
+/**
+ * The street lamps: along the site road's inside, by the gate and along the exit road.
+ * @returns the lamps
+ */
+export function parkLamps(): Prop[] {
+  const lamp = (x: number, y: number, toward: Point): Prop =>
+    ({ kind: 'streetlight', x, y, rot: Math.atan2(toward[1] - y, toward[0] - x) });
+  const out: Prop[] = [];
+  for (let x = -54; x <= 66; x += 24) {
+    out.push(lamp(x, SITE.y1 - 4, [x, SITE.y1]), lamp(x + 12, SITE.y0 + 4, [x + 12, SITE.y0]));
+  }
+  for (let x = 100; x <= 180; x += 28) out.push(lamp(x, EXIT.y - 5, [x, EXIT.y]));
+  // beside your pitch, at the south row's end, and one over your caravan
+  out.push(lamp(66, SITE.y1 + 18, [66, SITE.y1 + 10]), lamp(14, SITE.y1 + 18, [14, SITE.y1 + 10]));
+  return out;
+}
+
+/**
+ * The trees: beyond the hedge on every side, a few between the rows.
+ * @returns the trees
+ */
+export function parkTrees(): Prop[] {
+  const spots: Point[] = [
+    ...lineSteps([-96, -80], [100, -80], 14), ...lineSteps([-96, 80], [100, 80], 14),
+    ...lineSteps([-96, -70], [-96, 70], 14), ...lineSteps([110, -70], [110, 20], 14),
+    ...lineSteps([110, 52], [110, 72], 14), [-30, 0], [40, -2]];
+  return spots.map(([x, y], i) => ({ kind: 'tree', x: x + (seeded(i * 2.1) - 0.5) * 6,
+    y: y + (seeded(i * 4.7) - 0.5) * 6, s: 6 + seeded(i * 6.3) * 3, seed: i + 11 }));
+}
+
+/**
+ * The park's dressing: the yard things, the drawn old cars, the signs and the trees.
+ * @returns the props
+ */
+export function parkProps(): Prop[] {
+  return [...statics(), ...yardBits(), ...drawnCars(), ...signs(), ...parkTrees()];
+}
+
+// the hedge round the park: a rectangle just inside the tree line, broken where the exit road
+// leaves it
+const HEDGE = { x0: -88, x1: 98, y0: -64, y1: 66, gapM: 3.2 };
+/** The bush spots of the hedge. */
+export function hedgeBeds(): Point[] {
+  const { x0, x1, y0, y1, gapM } = HEDGE;
+  const sides: [Point, Point][] = [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]],
+    [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]];
+  return sides.flatMap(([from, end]) => lineSteps(from, end, gapM))
+    .filter(([x, y]) => !(x === x1 && Math.abs(y - EXIT.y) < 5));
+}

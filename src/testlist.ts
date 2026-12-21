@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'storyhub',
+    added: '2026-12-21',
+    name: 'Story hub: YOUR HOME, a caravan on a holiday park, with the money strip and the menu',
+    where: 'Test link + &story=1&storyhub=1: STORY (start a new one, then it lands at home)',
+    try: 'The picture blurs and zooms to your pitch. Look at the park, the rows of caravans, '
+      + 'the lamps at night. EVENTS > LICENCES holds the Test Centre missions; GARAGE zooms in '
+      + '(add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say they come next; '
+      + 'MORE has the save code, restart and homes; MAIN MENU flies back to the menu race.',
+    wrong: 'A frozen sharp frame during a change, text overlapping or off the screen, the car '
+      + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
+  },
+  {
     id: 'compassfinish',
     added: '2026-12-21',
     name: 'Dakar compass: after the last gate it points to the finish line',
@@ -65,12 +77,28 @@ export const TEST_LIST: TestEntry[] = [
       + 'bend) and then settles; never in the wet or with a car right in front. The Sillystone '
       + 'kink after the start straight: the pole car brakes for it no harder than the plain '
       + 'game (not a much lighter brake: the first brake is about the same, 0.6 to 1.0 g). '
-      + 'Watch the single-seaters at that kink: they run at the limit there.',
+      + 'Watch the single-seaters at that kink: they now brake without locking their wheels (no '
+      + 'smoke or straight-on slide under braking) and run at the limit there; the lap times are '
+      + 'the same or quicker. On the hill climb the car crosses the finish line at nearly the '
+      + 'plain game\'s speed (a little lifted for the run-out).',
     wrong: 'More cars off the road or spinning at the kink or at corner exits than the plain '
       + 'game (single-seaters most of all), a car braking so late it overshoots a bend, a '
       + 'push that ends in a spin, more contact in packs through a bend, the wet looking '
       + 'different from the dry (no pushes in the wet), the highway lanes or a drift event '
       + 'looking different, anything different with the switch off.',
+  },
+  {
+    id: 'licacc',
+    added: '2026-12-21',
+    name: 'The driving licence card in ACCOLADES, with helmet colours',
+    where: 'Test link + &story=1&licacc=1: STORY, DRIVING TEST, then SETTINGS > ACCOLADES',
+    try: 'Before the licence, ACCOLADES shows DRIVING LICENCE: LOCKED, PASS THE DRIVING TEST. Pass '
+      + 'Mission 5: the sheet has COLLECT YOUR LICENCE. It shows the pink card with your Story '
+      + 'name, a number RAC3R-race number-the game day, and two rows of colours: pick the helmet '
+      + 'and the visor, DONE. In ACCOLADES the card sits at the top; CHANGE HELMET picks again. '
+      + 'The picks stay after a reload and in a SAVE CODE. Without &licacc=1 nothing is added.',
+    wrong: 'no card after the licence, a wrong or empty name, a blurry card, colours that do not '
+      + 'stay, text outside the card, anything shown without &licacc=1.',
   },
   {
     id: 'story',
@@ -182,12 +210,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'signal is on the box says REMEMBER TO SIGNAL, once per turn; over 30 mph it says WATCH '
       + 'YOUR SPEED, once per spell. Keep left: over the centre line for over a second is a '
       + 'minor; the whole car on the wrong side for 3 seconds, or the wrong way round a '
-      + 'roundabout for 1.5 seconds, fails. Mission 2 teaches keeping left first.',
+      + 'roundabout for 1.5 seconds, fails. Mission 2 teaches keeping left first. LESSONS 1 TO 4 '
+      + '(owner 12-21): the same box, titled TEACHER, guides you all the way: a line for every '
+      + 'step (where to go, what to do, what is coming), warmer than the examiner (GOOD. NOW ...); '
+      + 'it judges nothing new. Mission 1 says SIGNAL RIGHT, THEN PULL OUT, then STOP IN THE '
+      + 'PAINTED BOX and BRAKE GENTLY, STOP BEFORE THE THICK LINE; mission 2 the ring, each '
+      + 'roundabout and the finish line; mission 3 a line for each cone (the other side each '
+      + 'time) and the box; mission 4 the bays and turns (SIGNAL IN GOOD TIME). Only mission 5 '
+      + 'says EXAMINER. The first cards also say: tap the right arrow (or E) before pulling out, '
+      + 'signal left before leaving a roundabout, LEFT RIGHT LEFT, signal every turn, and mission '
+      + '4 has a last card, WHAT THE TEST ADDS.',
     wrong: 'A line that names two possible junctions at once, a turn you took as told that never '
       + 'counts (the test stuck), silence after a wrong turn, a signal minor when you did signal '
       + 'the right way in good time, a reminder that shows again and again, the box covering the '
-      + 'road ahead or a control, a keep-left minor you did not earn, or anything different with '
-      + 'the switch off.',
+      + 'road ahead or a control, a keep-left minor you did not earn, a teacher line that is wrong '
+      + 'for where you are (a turn that is not the next one, text cut off or over a control), a '
+      + 'lesson that fails you for something new, or anything different with the switch off.',
   },
   {
     id: 'tclayout4',

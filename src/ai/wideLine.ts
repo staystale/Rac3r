@@ -11,6 +11,20 @@ import { centreStep } from "./centreStep.ts";
 import { solveWindow } from "./wideSolve.ts";
 import type { Window } from "./wideSolve.ts";
 
+/**
+ * Whether a centreline distance is in a stage's run-out: past the finish line, before the return
+ * leg. The line there only has to stop the car, so the wide solve leaves the base line (a real
+ * driver is flat through the finish, and a plan braking for a tighter bend there lifted the AI
+ * before the line: MEASURED, Shelsley, 2.5-3.6 m/s slower over the line).
+ * @param ctx the line context
+ * @param dist the centreline distance, m
+ * @returns true in the run-out
+ */
+function pastFinish(ctx: LineCtx, dist: number): boolean {
+  const finish = ctx.level.stage?.finish, ghost = ctx.sub.ghost;
+  return finish !== undefined && !!ghost && dist > finish && dist <= ghost.d0;
+}
+
 /** The grip across the road (line.ts gripMap): 1 m lateral columns from -reach. */
 export interface GripMap {
   lat: number[];
@@ -146,7 +160,8 @@ function windowOf(source: WindowSource, span: Span) {
   // (the points near each end are held: the plan's radius there reads points past the window)
   const held = 2 * readSpan + 2, offsets = new Float64Array(size);
   for (let i = 0; i < size; i++) {
-    const lap = lapIndex(i), point = centre[lap], isHeld = i < held || i >= size - held;
+    const lap = lapIndex(i), point = centre[lap],
+      isHeld = i < held || i >= size - held || pastFinish(ctx, point.dist);
     win.normalX[i] = point.nx;
     win.normalY[i] = point.ny;
     win.centreX[i] = point.x;

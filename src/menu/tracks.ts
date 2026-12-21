@@ -153,6 +153,10 @@ function drawRoadMap(canvas: HTMLCanvasElement, level: Level) {
  * @param menu the menu context
  */
 export function showMainMenu(menu: Menu) {
+  // (?storyhub: the Story home is left: its owned-cars garage and its way back go)
+  menu.storyOwned = null;
+  menu.homeBack = null;
+  menu.storyOut = null;
   const panel = addPane(menu, false);
   // the owner's logo up top, the buttons at the bottom, the demo race between
   // (owner: the pane hid the car being watched) - menu/pixelstyle.ts .mainmenu
@@ -186,6 +190,7 @@ const CAT_THUMBS = 3;
  */
 // (?story: until the licence the Test mode holds the Test Centre only)
 const inCat = (level: Level, catId: string) => {
+  if (level.id === 'storyhub') return false;   // (?storyhub: your home is never a track)
   if (testGate() === 'tc-only' && level.id !== 'testcentre') return false;
   return catId === 'all' ? menuCatOf(level) !== 'hillclimb' : menuCatOf(level) === catId;
 };
