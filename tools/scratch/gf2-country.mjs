@@ -15,7 +15,7 @@ const SIDES = (process.env.SIDE || 'east').split(',');
 const MODES = (process.env.MODES || 'ov').split(',');
 const ZOOM = Number(process.env.ZOOM) || 0.1;
 const WEATHER = process.env.WEATHER || '';
-const base = '&story=1&storyhub=1&flylive=1&loadscreen=0';
+const base = '&story=1&storyhub=1&flylive=1&menu=0&loadscreen=0';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 
@@ -34,9 +34,10 @@ async function open(level, width, height, night) {
   page.on('pageerror', (err) => errors.push(`${level} ${width}x${height}: ${err}`));
   await gotoGame(page, `http://localhost:${process.env.CHECK_PORT || '8090'}/?touch=1&level=${level}`
     + `${base}&night=${night}${WEATHER}`);
-  await page.waitForTimeout(3000);
+  await page.touchscreen.tap(width / 2, height / 2);
+  await page.waitForTimeout(4000);
   // (the menu and the HUD are taken off the picture)
-  await page.addStyleTag({ content: '#menu, .hmenu, #hud, [class*="menu"] { display: none !important }' });
+  await page.addStyleTag({ content: '#boot, #menu, .hmenu, #hud, [class*="menu"] { display: none !important }' });
   const floor = await page.evaluate(async () => {
     const bounds = await import('/src/world/bounds.ts');
     return { x0: bounds.FX0, x1: bounds.FX1, y0: bounds.FY0, y1: bounds.FY1 };
