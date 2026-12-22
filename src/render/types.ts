@@ -3,6 +3,7 @@ import type { PitBox } from '../world/pitlane.ts';
 import type { Level, Spray } from "../world/types.ts";
 import type { Spec } from "../cars.ts";
 import type { Car } from "../vehicle.ts";
+import type { OverviewJob } from './overviewjob.ts';
 
 // The shared view object render.ts creates.
 export interface View {
@@ -60,6 +61,8 @@ export interface OvCache {
 export interface CamState {
   fly: Fly | null;
   ovCache: OvCache | null;
+  // (?flylive) the overview being painted a band at a time (render/overviewjob.ts)
+  ovJob?: OverviewJob | null;
   vZoom: number | null;
   pinZoom: number | null;
   // the menu race: the car framed as on a circuit - no road-ahead lead on the highway (owner 11-07:

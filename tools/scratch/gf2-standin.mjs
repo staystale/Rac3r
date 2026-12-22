@@ -1,18 +1,23 @@
 // gf2-standin.mjs - STAND-IN FRAMES in the Story fly (?flylive): home <-> a menu race on one
 // track, day and night, CPU x1 and x4. Every animation frame logs renderer.standInFrame (a frame
 // that still shows the renderer's coarse stand-in tiles) and the zoom it was drawn at. A frame
-// drawn from the flat overview (zoom under 0.28) does not set the flag, so it is counted apart.
-// node tools/scratch/gf2-standin.mjs   env: TRACK=monza  NIGHTS=0,0.9  RATES=1,4  SIZE=440x746
+// drawn from the flat overview (zoom under 0.28) does not set the flag (it keeps the last one's),
+// so the flagged frames under 0.28 are counted apart.
+// node tools/scratch/gf2-standin.mjs   env: TRACK=monza  NIGHTS=0,0.9  RATES=1,4  REPEATS=1  SIZE=440x746
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
 const TRACK = process.env.TRACK || 'monza';
 const NIGHTS = (process.env.NIGHTS || '0,0.9').split(',');
 const RATES = (process.env.RATES || '1,4').split(',').map(Number);
+const REPEATS = Number(process.env.REPEATS) || 1;
 const [WIDTH, HEIGHT] = (process.env.SIZE || '440x746').split('x').map(Number);
 const FLY_MS = 3500, HANDOVER_ZOOM = 0.28;
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
-const base = '&story=1&storyhub=1&flylive=1&menu=1&hubcar=hatch-rwd';
+// FLYSLOW=N: the fly N times slower (?flyslow=), its readying cap longer: a test that the landing
+// reaches no stand-in frames when it has the time
+const base = '&story=1&storyhub=1&flylive=1&menu=1&hubcar=hatch-rwd'
+  + (process.env.FLYSLOW ? '&flyslow=' + process.env.FLYSLOW : '');
 
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
@@ -40,11 +45,14 @@ async function open(night, rate) {
     const cats = new Set(['circuits', 'ovals', 'rx']);
     const pool = levels.LEVELS.filter((one) => cats.has(category.catOf(one))
       && one.id !== state.LEVEL.id);
+    if (state.LEVEL.id === track) return true;
     const index = pool.findIndex((one) => one.id === track);
     if (index < 0) return false;
-    // (the menu's pick: first the highway's dice, then the track's)
-    const dice = [0.9, (index + 0.5) / pool.length], real = Math.random;
-    Math.random = () => (dice.length ? dice.shift() : real());
+    // (the menu's pick reads the dice twice: the highway's chance (it needs 0.2 or more), then the
+    // track; one value serves both, and the field size and weather seed the menu draws first)
+    const dice = (index + 0.5) / pool.length, real = Math.random;
+    if (dice < 0.2) return false;
+    Math.random = () => dice;
     const flow = await import('/src/game/menuflow.ts');
     flow.enterMenu(false);
     Math.random = real;
@@ -73,17 +81,20 @@ const logFrames = (page) => page.evaluate(() => {
 
 /** The frames between two page times: counts of stand-in frames and of the rest. */
 const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
+  const slow = window.__sf.filter(([now, gap]) => now >= t0 && now <= t1 && gap > 150)
+    .map(([now, gap, , zoom]) => [Math.round(now - t0), Math.round(gap), +zoom.toFixed(2)]);
   const rows = window.__sf.filter(([now]) => now >= t0 && now <= t1);
-  const standIn = rows.filter((row) => row[2] && row[3] >= handover);
+  const standIn = rows.filter((row) => row[2]);
   const overview = rows.filter((row) => row[3] >= 0 && row[3] < handover);
   const gaps = rows.map((row) => row[1]).sort((one, two) => two - one);
   return { frames: rows.length, standInFrames: standIn.length,
-    standInZooms: standIn.slice(0, 6).map((row) => +row[3].toFixed(2)),
+    standInUnder28: standIn.filter((row) => row[3] < handover).length,
+    standInAt: standIn.slice(0, 6).map((row) => [Math.round(row[0] - t0), +row[3].toFixed(2)]),
     overviewFrames: overview.length, worst: Math.round(gaps[0] || 0),
-    over50: gaps.filter((gap) => gap > 50).length };
+    over50: gaps.filter((gap) => gap > 50).length, slowAt: slow.slice(0, 8) };
 }, [from, until, HANDOVER_ZOOM]);
 
-for (const night of NIGHTS) for (const rate of RATES) {
+for (const night of NIGHTS) for (const rate of RATES) for (let repeat = 1; repeat <= REPEATS; repeat++) {
   const { page, context } = await open(night, rate);
   await logFrames(page);
   const toHome = await page.evaluate(() => performance.now());
@@ -98,7 +109,8 @@ for (const night of NIGHTS) for (const rate of RATES) {
     null, { timeout: 120000 });
   await page.waitForTimeout(FLY_MS);
   const back = await stats(page, toMenu, toMenu + FLY_MS * 2);
-  console.log(`night ${night} CPU x${rate} ${WIDTH}x${HEIGHT}\n  ${TRACK} -> home ${JSON.stringify(home)}`
+  const prep = await page.evaluate(async () => ({ ...(await import('/src/render/landing.ts')).FLY_PREP_STATS }));
+  console.log(`night ${night} CPU x${rate} run ${repeat} ${WIDTH}x${HEIGHT} prep ${JSON.stringify(prep)}\n  ${TRACK} -> home ${JSON.stringify(home)}`
     + `\n  home -> ${TRACK} ${JSON.stringify(back)}`);
   await context.close();
 }

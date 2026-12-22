@@ -327,12 +327,14 @@ const zoomTo = (base: number, share: number): number =>
  * @param offsetM the camera's offset north (-) or south (+) of its view, m
  * @param zoom the zoom
  * @param blur the blur share 0..1
+ * @param isLazy the landing on a new level: the level's overview is taken if it is painted, not
+ *   painted here (its bands are painted while the old picture still covers it)
  */
-function setLift(offsetM: number, zoom: number, blur: number): void {
+function setLift(offsetM: number, zoom: number, blur: number, isLazy = false): void {
   lift.x = 0;
   lift.y = offsetM;
   lift.zoom = zoom;
-  shared.renderer.setLift(lift);
+  shared.renderer.setLift(lift, isLazy);
   shared.canvas.style.filter = filterAt(blur);
 }
 
@@ -588,10 +590,43 @@ function flyOutLive(way: number, arrived: () => void): void {
   }, () => !isAtEdge);
 }
 
+// THE LIVE FLY's landing is readied before it starts (the level's overview painted, the tiles of
+// its views painted and uploaded) while the hand-over's picture still glides over it: ms of work
+// in a frame, and the longest the picture is held for it past its glide (the fly's own length is
+// the glide's: handover.ts GLIDE_MS)
+const PREP_SLICE_MS = 14, PREP_SLICE_MAX_MS = 120, PREP_CAP_MS = 1100, PREP_ESTIMATE_MS = 600;
+// the views of the landing planned for its tiles: samples along the way down, and the seconds
+// ahead the moving camera car may be by then (the prep's wait, then the landing)
+const LAND_SAMPLES = 12, CAR_AHEAD_S = [0.4, 1.0, 1.8];
+// s of the camera's look ahead of a moving car (render/camera.ts followCar: 0.35 s x the zoom)
+const LEAD_S = 0.35;
+
+/**
+ * The views the landing passes at the tiles' zooms, for planning their tiles: over the held view
+ * of the home, or round where the menu race's car will be.
+ * @param place the landing's camera at each share of the way (centre offset north, zoom)
+ * @returns the views (centre, m; zoom)
+ */
+function landingViews(place: (share: number) => { offset: number; zoom: number }) {
+  const views: { x: number; y: number; zoom: number }[] = [];
+  const car = game.car, held = current;
+  for (let sample = 0; sample <= LAND_SAMPLES; sample++) {
+    const { offset, zoom } = place(sample / LAND_SAMPLES);
+    const ahead = held ? [0] : CAR_AHEAD_S;
+    for (const seconds of ahead) {
+      views.push(held ? { x: held.x, y: held.y + offset, zoom }
+        : { x: car.x + car.vx * (seconds + LEAD_S * zoom), y: car.y + car.vy * (seconds
+          + LEAD_S * zoom) + offset, zoom });
+    }
+  }
+  return views;
+}
+
 /**
  * THE LIVE FLY's landing: the camera is put at the peak over the new level, moving at the cruise;
- * once the new level has drawn two frames the hand-over's picture fades into it, and the camera
- * slows and comes down on the new level's held view.
+ * the new level's overview and the tiles of the landing's views are painted while the hand-over's
+ * picture still glides over it; then the picture fades into the new level and the camera slows
+ * and comes down on its held view.
  * @param way the same way flyOut was given
  * @returns the ms from now at which the landing is a good way down (the menu pieces rock in)
  */
@@ -600,15 +635,42 @@ function flyInLive(way: number): number {
   // (the zoom comes down to the camera's OWN zoom as it is each frame - read between frames,
   // without the lift - so the landing meets a live camera that is still moving, e.g. the menu
   // race's car pulling away from the grid, with no jump when the lift lets go)
+  const pathAt = (share: number) => ({
+    offset: way * (total - table[Math.min(TRAVEL_STEPS, Math.round(share * TRAVEL_STEPS))]),
+    zoom: zoomTo(zoomNow(), 1 - smooth(share)) });
   const place = (share: number) => {
-    const done = table[Math.min(TRAVEL_STEPS, Math.round(share * TRAVEL_STEPS))];
-    setLift(way * (total - done), zoomTo(zoomNow(), 1 - smooth(share)), 0);
+    const { offset, zoom } = pathAt(share);
+    setLift(offset, zoom, 0, true);
   };
   place(0);
-  // (two frames of the new level drawn under the picture, then it fades and the landing runs)
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  const land = () => {
     fadeHandOver(FLY_SLOW);
-    runClock(LAND_MS * FLY_SLOW, place, clearLift);
+    runClock(LAND_MS * FLY_SLOW, place, () => {
+      shared.renderer.landing.end();
+      clearLift();
+    });
+  };
+  // (two frames of the new level drawn under the picture, then its landing readied a slice a
+  // frame, then the picture fades and the landing runs)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const began = performance.now();
+    shared.renderer.landing.begin(landingViews(pathAt));
+    let before = began;
+    const ready = () => {
+      place(0);
+      // (a slow frame gives the readying a bigger slice: half of it)
+      const now = performance.now();
+      const isLeft = shared.renderer.landing.step(Math.min(PREP_SLICE_MAX_MS,
+        Math.max(PREP_SLICE_MS, (now - before) / 2)));
+      before = now;
+      const isInTime = performance.now() - began < PREP_CAP_MS * FLY_SLOW;
+      if (isLeft && isInTime) requestAnimationFrame(ready);
+      else {
+        shared.renderer.landing.finish(performance.now() - began, isLeft);
+        land();
+      }
+    };
+    ready();
   }));
-  return (ROCK_AT * LAND_MS + 50) * FLY_SLOW;
+  return (PREP_ESTIMATE_MS + ROCK_AT * LAND_MS + 50) * FLY_SLOW;
 }

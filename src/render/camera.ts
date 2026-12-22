@@ -11,6 +11,9 @@ import { followPush, hudClearPush } from './hudclear.ts';
 import { isReversing, leadForRig, longRig, pushLimits, rigZoom } from './longcam.ts';
 import type { ClearRect, PushAxis } from './hudclear.ts';
 import { countryRing } from '../world/countryside.ts';
+import { FIX } from '../core/fixes.ts';
+import { FLY_PREP_STATS } from './landing.ts';
+import { overviewPixels, startOverviewJob, paintNextBand, overviewOf } from './overviewjob.ts';
 
 // what createCamera destructures from the renderer
 interface CameraHelpers {
@@ -189,12 +192,7 @@ function paintOverview(
   const { view, cam } = ctx;
   const { drawFloor, drawZones, drawLanes, drawTrackRibbon, drawPatches, drawCovers,
     drawCurvedKerbs } = ctx;
-  const tallness = (bottom - top) / (right - left);
-  let width = size, height = Math.max(1, Math.round(size * tallness));
-  if (height > OVERVIEW_MAX_PX) {
-    height = OVERVIEW_MAX_PX;
-    width = Math.max(1, Math.round(OVERVIEW_MAX_PX / tallness));
-  }
+  const [width, height] = overviewPixels([left, top, right, bottom], size, OVERVIEW_MAX_PX);
   const canvas = trackCanvas(document.createElement('canvas'));
   canvas.width = width; canvas.height = height;
   const c2d = canvas.getContext('2d')!;   // a fresh canvas always gives a 2d context
@@ -214,26 +212,62 @@ function paintOverview(
 const RING_PX = 1024;
 
 /**
- * The whole level painted flat once, cached per level (repainted when the endless road moved on).
+ * The overview kept for the level now, when it is still good (the layout is the one painted, the
+ * endless road has not moved on).
+ * @param ctx camera context
+ * @returns the overview, or null
+ */
+function keptOverview(ctx: CameraCtx): Overview | null {
+  const cache = ctx.camState.ovCache;
+  const layout = LEVEL.subtrack ? LEVEL.subtrack.layoutId || 0 : 0;
+  const isGood = cache && cache.level === LEVEL && cache.layout === layout
+    && (!LEVEL.endless || Math.abs(roadS0() - cache.s0) < OV_REPAINT);
+  return isGood ? cache.ov : null;
+}
+
+/**
+ * Paints bands of the level's overview (and, ?flylive, the countryside's picture under it): the
+ * job is started if there is none, and the overview kept when its last band is down.
+ * @param ctx camera context
+ * @param bands how many bands to paint now
+ * @returns true when the overview is kept (nothing to paint)
+ */
+function warmOverview(ctx: CameraCtx, bands: number): boolean {
+  const { view, camState } = ctx;
+  if (keptOverview(ctx)) return true;
+  if (!(view.W > 0)) return false;
+  const layout = LEVEL.subtrack ? LEVEL.subtrack.layoutId || 0 : 0;
+  let job = camState.ovJob;
+  if (!job || job.level !== LEVEL || job.layout !== layout) {
+    meterEvent('overview');
+    const ring = LEVEL.endless ? null : countryRing();
+    const [left, top, right, bottom] = levelBounds();
+    const rects: { rect: [number, number, number, number]; size: number }[] = [
+      { rect: [left, top, right, bottom], size: LEVEL.endless ? 512 : 1024 }];
+    // (?flylive: the floor and the countryside round it, coarse, under the sharp picture)
+    if (ring) rects.push({ rect: [ring.x0, ring.y0, ring.x1, ring.y1], size: RING_PX });
+    job = camState.ovJob = startOverviewJob({ level: LEVEL, layout, s0: roadS0() }, rects,
+      OVERVIEW_MAX_PX);
+  }
+  const paint = (left: number, top: number, right: number, bottom: number, width: number) =>
+    paintOverview(ctx, left, top, right, bottom, width);
+  for (let band = 0; band < bands && !job.isDone; band++) paintNextBand(job, paint);
+  if (!job.isDone) return false;
+  camState.ovCache = { level: LEVEL, layout, s0: job.s0, ov: overviewOf(job) };
+  camState.ovJob = null;
+  return true;
+}
+
+/**
+ * The whole level painted flat, cached per level (repainted when the endless road moved on): the
+ * rest of its bands painted now if a lift asks before the idle frames finished it.
  * @param ctx camera context
  * @returns the overview picture, or null while the screen is unmeasured
  */
 function getLevelOverview(ctx: CameraCtx) {
-  const { view, camState } = ctx;
-  const layout = LEVEL.subtrack ? LEVEL.subtrack.layoutId || 0 : 0;
-  if (camState.ovCache && camState.ovCache.level === LEVEL && camState.ovCache.layout === layout
-    && (!LEVEL.endless
-      || Math.abs(roadS0() - camState.ovCache.s0) < OV_REPAINT)) return camState.ovCache.ov;
-  if (!(view.W > 0)) return null;
-  const [left, top, right, bottom] = levelBounds();
-  meterEvent('overview');
-  const size = LEVEL.endless ? 512 : 1024;
-  const overview: Overview = paintOverview(ctx, left, top, right, bottom, size);
-  // (?flylive: the floor and the countryside round it, coarse, under the sharp picture)
-  const ring = countryRing();
-  if (ring) overview.under = paintOverview(ctx, ring.x0, ring.y0, ring.x1, ring.y1, RING_PX);
-  camState.ovCache = { level: LEVEL, layout, s0: roadS0(), ov: overview };
-  return camState.ovCache.ov;
+  if (!keptOverview(ctx) && ctx.view.W > 0) FLY_PREP_STATS.lateLifts++;
+  warmOverview(ctx, Infinity);
+  return keptOverview(ctx);
 }
 
 /**
@@ -468,7 +502,14 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
   };
   return {
     camState,
-    follow: (car: CamCar, wallDt: number) => followCar(ctx, car, wallDt),
+    follow: (car: CamCar, wallDt: number) => {
+      followCar(ctx, car, wallDt);
+      // (?flylive: while the menu race or the home sits idle, the lift's overview is painted a
+      // band a frame, so the climb finds it done)
+      if (FIX.flylive && !camState.lift && (camState.menuView || camState.scene)) {
+        warmOverview(ctx, 1);
+      }
+    },
     updateFly: (car: CamCar, wallDt: number) => stepFly(ctx, car, wallDt),
     updateZoom: (car: CamCar, wallDt: number) => stepZoom(ctx, car, wallDt),
     clearHud: (car: ClearCar, wallDt: number) => clearHud(ctx, car, wallDt),
@@ -492,17 +533,20 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
     },
     // (?storyhub) the fly's lift on the view of the frame (null: none)
     // (the level's overview is painted at the first call, kept per level: camera.ts)
-    setLift: (lift: { x: number; y: number; zoom: number } | null) => {
+    setLift: (lift: { x: number; y: number; zoom: number } | null, isLazy = false) => {
       if (!lift) {
         camState.lift = null;
         return;
       }
       const kept = camState.lift ??= { x: 0, y: 0, zoom: 1, ov: null };
-      Object.assign(kept, lift, { ov: getLevelOverview(ctx) });
+      // (a lazy lift takes the overview if it is kept and paints none: the landing on a new level,
+      // whose bands are painted while the old picture still covers it)
+      Object.assign(kept, lift, { ov: isLazy ? keptOverview(ctx) : getLevelOverview(ctx) });
     },
     flyIn: () => startFlyIn(ctx),
     thumbnail: (size = 320) => paintThumbnail(ctx, size),
     levelOverview: () => getLevelOverview(ctx),
+    warmOverview: (bands: number) => warmOverview(ctx, bands),
     FLY_HANDOVER, FLY_PREFETCH,
   };
 }

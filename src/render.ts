@@ -16,6 +16,7 @@
 // contrast.
 import { guardStages } from './render/framesafe.ts';
 import type { Settings } from "./core/settings.ts";
+import { landingHelpers } from "./render/landing.ts";
 import { COL } from "./world/colours.ts";
 import { createCarSprite } from "./render/carsprite.ts";
 import { createCarDamage } from "./render/cardamage.ts";
@@ -620,9 +621,8 @@ function buildModules(view: View, cam: Cam, settings: Settings,
     PPMz, toScreenX, toScreenY, drawFloor: ground.drawFloor, drawZones: ground.drawZones,
     drawLanes: road.drawLanes, drawTrackRibbon: road.drawTrackRibbon,
     drawLaneDashes: road.drawLaneDashes, drawPatches: ground.drawPatches,
-    drawCovers: ground.drawCovers, drawWear: ground.drawWear,
-    drawCurvedKerbs: road.drawCurvedKerbs, SURFACE_ART: ground.SURFACE_ART,
-    PUDDLE_TINT: ground.PUDDLE_TINT,
+    drawCovers: ground.drawCovers, drawWear: ground.drawWear, SURFACE_ART: ground.SURFACE_ART,
+    drawCurvedKerbs: road.drawCurvedKerbs, PUDDLE_TINT: ground.PUDDLE_TINT,
     getFly: () => camera.camState.fly, FLY_HANDOVER: camera.FLY_HANDOVER,
     getOverview: () => camera.camState.fly?.ov ?? camera.camState.lift?.ov ?? null,
     FLY_PREFETCH: camera.FLY_PREFETCH, artBase: ground.artBase, groundSink, heightsChanged,
@@ -749,7 +749,7 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get W() { return view.W; }, get H() { return view.H; }, get dpr() { return view.dpr; },
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
     resize: () => resizeRenderer(ctx), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
-    setLift: ctx.setLift,
+    setLift: ctx.setLift, landing: landingHelpers(ctx),
     frame: (game: RenderGame, wallDt: number, wallT: number) =>
       drawFrame(ctx, game, wallDt, wallT),
     snap(car: CamCar) {

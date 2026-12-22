@@ -52,10 +52,11 @@ function fieldPoint(plot: FieldPlot, along: number, across: number): [number, nu
  * @param plot the field
  * @param trunks the hedgerow trees' places, m
  * @param scale the squares' size and spacing, 1 as the highway's
+ * @param thickness the squares' size alone, 1 as the highway's (a thicker hedge, the same spacing)
  * @returns the hedge's bushes
  */
 export function hedgeSquares(plot: FieldPlot, trunks: { x: number; y: number }[],
-  scale = 1): Patch[] {
+  scale = 1, thickness = 1): Patch[] {
   const rnd = seededRng('hedge' + plot.fieldId);
   const halfL = plot.fieldLen / 2 + BAND_M / 2, halfD = plot.depth / 2 + BAND_M / 2;
   const gateAt = (rnd() - 0.5) * (plot.fieldLen - 2 * GATE_M);
@@ -75,11 +76,12 @@ export function hedgeSquares(plot: FieldPlot, trunks: { x: number; y: number }[]
       const [x, y] = fieldPoint(plot, along, across);
       if (trunks.some((tree) => Math.hypot(tree.x - x, tree.y - y) < TRUNK_CLEAR_M)) continue;
       const art = rnd() < MIXED_CHANCE ? BUSH_LOOKS[Math.floor(rnd() * BUSH_LOOKS.length)] : own;
-      addHedgeSquare(added, plot, x, y, (SIDE_MIN_M + rnd() * SIDE_SPREAD_M) * scale, art);
+      const side = (SIDE_MIN_M + rnd() * SIDE_SPREAD_M) * scale * thickness;
+      addHedgeSquare(added, plot, x, y, side, art);
       if (rnd() < BULGE_CHANCE) {
         const out = (rnd() - 0.5) * 1.4 * scale;
         addHedgeSquare(added, plot, x + plot.nx * plot.side * out, y + plot.ny * plot.side * out,
-          SIDE_MIN_M * (0.5 + rnd() * 0.2) * scale, art);
+          SIDE_MIN_M * (0.5 + rnd() * 0.2) * scale * thickness, art);
       }
     }
   }
