@@ -82,3 +82,54 @@ export function layoutBoard(spec) {
     spec.sloganRamp, 1);
   return pic;
 }
+
+// ---- the car makers: one emblem function each, drawn at any radius, used for sticker and board ----
+
+/** A bevelled ellipse with the house outline. */
+export function blob(pic, cx, cy, rx, ry, base) {
+  plate(pic, ovalMask(pic.width, pic.height, cx, cy, rx, ry), 0, rampOf(base));
+}
+
+/** A bevelled box (corners cut by cut px) with the house outline. */
+export function slab(pic, x, y, width, height, base, cut = 0) {
+  plate(pic, boxMask(pic.width, pic.height, Math.round(x), Math.round(y), Math.max(1, Math.round(width)),
+    Math.max(1, Math.round(height)), cut), 0, rampOf(base));
+}
+
+/** A bevelled polygon with the house outline. */
+export function facet(pic, points, base) {
+  plate(pic, polyMask(pic.width, pic.height, points), 0, rampOf(base));
+}
+
+/** A line of the given colour and thickness (at least 1 px). */
+export function stroke(pic, x0, y0, x1, y1, colour, thick = 1) {
+  pic.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), colour, Math.max(1, Math.round(thick)));
+}
+
+/** One pixel-ish dot (a square of the given size). */
+export function dot(pic, x, y, size, colour) {
+  const side = Math.max(1, Math.round(size));
+  pic.rect(Math.round(x - side / 2), Math.round(y - side / 2), side, side, colour);
+}
+
+/**
+ * A car maker's whole design from one emblem: a die-cut 20 x 14 sticker with the emblem at radius
+ * 6.5, and a board with the emblem at radius 16 beside the name and a slogan.
+ * @param spec { emblem(pic, cx, cy, radius), base, rim, name, nameRamp, slogan, sloganRamp }
+ * @returns { SHAPED, STICKER_SIZE, sticker, board }
+ */
+export function makerDesign(spec) {
+  return {
+    SHAPED: true,
+    STICKER_SIZE: { width: 20, height: 14 },
+    sticker(pic) {
+      spec.emblem(pic, 10, 7, 6.5);
+      return pic;
+    },
+    board() {
+      return layoutBoard({ base: spec.base, rim: spec.rim, icon: (pic, a) =>
+        spec.emblem(pic, a.left + a.width / 2, a.top + a.height / 2, 16),
+      name: spec.name, nameRamp: spec.nameRamp, slogan: spec.slogan, sloganRamp: spec.sloganRamp });
+    },
+  };
+}

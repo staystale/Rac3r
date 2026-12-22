@@ -2,7 +2,7 @@
 // (<id>-sticker.png, <id>-board.png) and the preview sheet for the owner: each sticker at 1x and
 // 6x and each board at 1x and 3x, the name under it.
 //   node tools/sponsorart/build.mjs [preview-folder] [--batch=id,id,...]
-// (every picture is always written; --batch limits the preview sheet to those brands)
+// (without --batch every picture is written; with it only those brands' pictures, and the sheet)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +40,7 @@ function stickerOf(id) {
 
 // (the designs are checked against the sizes the game draws them at)
 for (const brand of SPONSOR_BRANDS) {
+  if (BATCH && !BATCH.includes(brand.id)) continue;
   const made = [stickerOf(brand.id), DESIGNS[brand.id].board()];
   if (made[0].width > STICKER_PX.width || made[0].height > STICKER_PX.height
     || made[1].width !== BOARD_PX.width || made[1].height !== BOARD_PX.height) {
@@ -87,12 +88,12 @@ const sheet = new Pix(BOARD_SIZE.width * BOARD_BIG + GAP * 2, shown.length * blo
 sheet.rect(0, 0, sheet.width, sheet.height, SHEET_BACK);
 let top = GAP;
 for (const brand of SPONSOR_BRANDS) {
+  if (!shown.includes(brand)) continue;
   const sticker = stickerOf(brand.id), board = DESIGNS[brand.id].board();
   for (const [kind, pic] of [['sticker', sticker], ['board', board]]) {
     fs.writeFileSync(path.join(OUT, `${brand.id}-${kind}.png`),
       encodePng(pic.width, pic.height, rgbaOf(pic)));
   }
-  if (!shown.includes(brand)) continue;
   const rowTop = top + NAME_ROW;
   stamp(sheet, sticker, GAP, rowTop, 1);
   stamp(sheet, sticker, GAP + STICKER_SIZE.width + GAP, rowTop, STICKER_BIG);
@@ -106,4 +107,4 @@ for (const brand of SPONSOR_BRANDS) {
 }
 fs.writeFileSync(path.join(PREVIEW, 'sheet.png'),
   encodePng(sheet.width, sheet.height, rgbaOf(sheet)));
-console.log('wrote', SPONSOR_BRANDS.length * 2, 'pictures to', OUT, 'and', PREVIEW);
+console.log('wrote', shown.length * 2, 'pictures to', OUT, 'and', PREVIEW);
