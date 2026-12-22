@@ -12,6 +12,7 @@ import { FIX } from '../core/fixes.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
+import { headlightsWanted } from '../world/daylight.ts';
 import { recordPass } from '../story/store.ts';
 import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
@@ -386,7 +387,8 @@ function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
   const car = game.car, { steps } = active;
   const signalCar = { t: active.t, indicator: car.indicator || 0, x: car.x, y: car.y,
     speedMps: Math.hypot(car.vx, car.vy), stepIndex: steps.index, hillPhase: steps.hillPhase,
-    hillX: steps.hillX, hillY: steps.hillY };
+    hillX: steps.hillX, hillY: steps.hillY,
+    needsLights: headlightsWanted() && !car.lightsOn };
   stepSignals(active.signals, watch.spots, signalCar);
   const lines = active.mission.examiner;
   if (lines) stepExaminer(active.exam, lines, watch, active.signals, signalCar,
