@@ -367,10 +367,13 @@ const sold = U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine', chosen: stoc
 check('parts: a sell-back pays less than it cost', sold?.kind === 'sell' && sold.pounds > 0
   && sold.pounds < bought.pounds && parts.owned[0].levels.engine === stockHatch.engine
   && parts.payments[0].amount === sold.pounds);
-check('parts: below stock sells nothing, the same level does nothing', U.fitPart(parts, {
-  carId: 'hatch-fwd', stat: 'engine', chosen: 1, carName: 'x' }) === null
-  && U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine', chosen: stockHatch.engine,
-    carName: 'x' }) === null);
+check('parts: the same level does nothing', U.fitPart(parts, { carId: 'hatch-fwd',
+  stat: 'engine', chosen: stockHatch.engine, carName: 'x' }) === null);
+const downTo = U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine', chosen: 1, carName: 'x' });
+check('parts: taking off below stock sells the levels the car came with too',
+  downTo?.kind === 'sell' && downTo.pounds > 0 && parts.owned[0].levels.engine === 1
+  && parts.payments[0].amount === downTo.pounds);
+U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine', chosen: stockHatch.engine, carName: 'x' });
 parts.money = bought.pounds - 5;
 check('parts: too dear is refused, no debt', U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine',
   chosen: buyTo, carName: 'x' }) === null && parts.money === bought.pounds - 5

@@ -79,9 +79,9 @@ function buyWords(quote: PartQuote, level: { chosen: number; fitted: number },
   money: number): string {
   const chosen = level.chosen;
   if (quote.kind === 'none') {
-    return chosen === level.fitted ? `LEVEL ${chosen} FITTED ✓` : 'BELOW STOCK · NOT SOLD';
+    return `LEVEL ${chosen} FITTED ✓`;
   }
-  if (quote.kind === 'sell') return `SELL BACK +${pounds(quote.pounds)} ▶`;
+  if (quote.kind === 'sell') return `SELL DOWN TO ${chosen} · +${pounds(quote.pounds)} ▶`;
   return quote.pounds > money ? `${pounds(quote.pounds)} · TOO DEAR`
     : `BUY LEVEL ${chosen} · ${pounds(quote.pounds)} ▶`;
 }
@@ -216,7 +216,16 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   const levelLine = addElement(panel, 'div', '', 'sub');
   // (?storymoney in a Story garage: the part is bought or sold on the owned car)
   const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
+  // (a sale asks twice: the first tap warns what goes and what it pays, the second sells)
+  let isArmed = false;
   const { goButton } = addActionPair(menu, panel, '', () => {
+    const quote = save ? partQuote(carId, stat, now[stat], chosen) : null;
+    if (quote?.kind === 'sell' && !isArmed) {
+      isArmed = true;
+      goButton.textContent = `TAP AGAIN · SELL ${now[stat]}-${chosen} · +${pounds(quote.pounds)}`
+        + ' · SLOWER CAR';
+      return;
+    }
     if (save && !fitPart(save, { carId, stat, chosen, carName: car.name })) return;
     if (save) autoSave();
     setLevelsOf(menu, carId, { ...(levelsStoreOf(menu.profile)?.[carId] || {}), [stat]: chosen });
@@ -229,6 +238,7 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
     pips.innerHTML = '';
     addBigPips(menu, pips, { fitted: now[stat], stock: stock[stat], chosen }, (level) => {
       chosen = level;
+      isArmed = false;
       paint();
     }, true);
     table.innerHTML = tableMarkup(menu, carId, info, { now, chosen: { ...now, [stat]: chosen } },
