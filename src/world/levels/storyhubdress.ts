@@ -160,3 +160,33 @@ export function hedgeBeds(): Point[] {
   return sides.flatMap(([from, end]) => lineSteps(from, end, gapM))
     .filter(([x, y]) => !(x === x1 && Math.abs(y - EXIT.y) < 5));
 }
+
+// THE FIELDS round the park (the floor runs 700 m north and south so the Story fly lands over
+// farmland): hedgerows, m - the east-west lines' y, the north-south lines' x, how far west and east
+// they run (the public road is at x 190), the gap between their bushes (sparser than the park's:
+// they are seen from high up), and a tree along them every so many metres
+const FIELDS = { rowsY: [-640, -520, -390, -250, -130, 130, 250, 390, 520, 640],
+  colsX: [-170, -40, 120], west: -225, east: 180, gapM: 5, treeEveryM: 28 };
+
+/** @returns the hedgerows' lines (from, to) outside the park's tree line */
+function fieldLines(): [Point, Point][] {
+  const { rowsY, colsX, west, east } = FIELDS;
+  const rows = rowsY.map((y): [Point, Point] => [[west, y], [east, y]]);
+  // (the north-south hedges run between the outer rows and the rows nearest the park)
+  const cols = colsX.flatMap((x): [Point, Point][] =>
+    [[[x, -660], [x, -130]], [[x, 130], [x, 660]]]);
+  return [...rows, ...cols];
+}
+
+/** @returns the bush spots of the fields' hedgerows */
+export function fieldHedgeBeds(): Point[] {
+  return fieldLines().flatMap(([from, end]) => lineSteps(from, end, FIELDS.gapM));
+}
+
+/** @returns the trees standing in the hedgerows, seeded, every so often */
+export function fieldTrees(): Prop[] {
+  return fieldLines().flatMap(([from, end]) => lineSteps(from, end, FIELDS.treeEveryM))
+    .filter((_spot, i) => seeded(i * 3.3) > 0.35)
+    .map(([x, y], i) => ({ kind: 'tree', x: x + (seeded(i * 1.7) - 0.5) * 8,
+      y: y + (seeded(i * 5.9) - 0.5) * 4, s: 6 + seeded(i * 8.1) * 4, seed: i + 400 }));
+}

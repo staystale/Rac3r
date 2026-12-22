@@ -9,7 +9,8 @@ import { createSubtrack } from '../subtrack.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { prepBumps } from '../terrain.ts';
 import { lineSteps } from './tcgeo.ts';
-import { hedgeBeds, neighbourBays, parkLamps, parkProps } from './storyhubdress.ts';
+import { fieldHedgeBeds, fieldTrees, hedgeBeds, neighbourBays, parkLamps, parkProps }
+  from './storyhubdress.ts';
 import { EXIT, EXIT_ARROW, PUBLIC, SITE, ISLAND_Y, myPitch, siteRoad, southRowX, northRowX,
   islandRowX } from './storyhubmap.ts';
 import type { Level, Lane, Paint, Zone, Cover, Barrier } from '../types.ts';
@@ -85,7 +86,7 @@ export function buildStoryHub(): Level {
   const road = createSubtrack(siteRoad(), SITE.widthM, [], [], true);
   road.noLines = true;
   const mine = myPitch();
-  const props = parkProps();
+  const props = [...parkProps(), ...fieldTrees()];
   return {
     id: 'storyhub', name: STORY_HUB_NAME, base: SURFACES.grassShort, subtrack: road,
     lanes: lanes(), zones: zones(), bumps: prepBumps([{ kind: 'table', x: -20, y: SITE.y1,
@@ -94,7 +95,8 @@ export function buildStoryHub(): Level {
     // (a static is a solid block: crashes, the AI and the walls read it so)
     solids: solidsFromProps(props.map((prop) => (prop.kind === 'static' ? { ...prop, kind: 'block' }
       : prop))), barriers: kerbs(), lamps: parkLamps(), bays: neighbourBays(),
-    bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0, beds: hedgeBeds() },
+    bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
+      beds: [...hedgeBeds(), ...fieldHedgeBeds()] },
     // (the joker arrow of the rallycross lane, pulsing on the way out: render/road.ts drawArrows)
     joker: { gate: { x: EXIT_ARROW.x, y: EXIT_ARROW.y, r: 3 }, penalty: 0, laps: 0,
       arrows: [EXIT_ARROW] },
