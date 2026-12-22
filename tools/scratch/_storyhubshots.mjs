@@ -16,7 +16,9 @@ const EXTRA = process.env.EXTRA || '', FLY_MS = Number(process.env.FLYMS) || 260
 const want = (name) => part === 'all' || part === name;
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
-const SIZES = [[390, 844], [844, 390]];
+// SIZES=WxH,WxH: the screen sizes (default a portrait and a landscape phone)
+const SIZES = process.env.SIZES ? process.env.SIZES.split(',').map((one) => one.split('x').map(Number))
+  : [[390, 844], [844, 390]];
 const base = '&story=1&storyhub=1&menu=1&loadscreen=0';
 
 const server = await startServer();
