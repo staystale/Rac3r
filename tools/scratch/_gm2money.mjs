@@ -133,7 +133,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   await poor.page.waitForTimeout(600);
   const stay = await saved(poor.page);
   check(`${tag} too dear: greyed (${text}), no purchase, no debt`, locked === 1
-    && /TOO DEAR/.test(text) && stay.money === 100 && stay.owned[0].levels.engine === 5);
+    && /TOO DEAR/.test(text) && text.length < 20 && stay.money === 100 && stay.owned[0].levels.engine === 5);
   await poor.context.close();
 }
 check('no page errors', errors.length === 0, ' ' + errors.join(' | '));

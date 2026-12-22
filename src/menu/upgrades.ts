@@ -82,7 +82,7 @@ function buyWords(quote: PartQuote, level: { chosen: number; fitted: number },
     return chosen === level.fitted ? `LEVEL ${chosen} FITTED ✓` : 'BELOW STOCK · NOT SOLD';
   }
   if (quote.kind === 'sell') return `SELL BACK +${pounds(quote.pounds)} ▶`;
-  return quote.pounds > money ? `LEVEL ${chosen} · ${pounds(quote.pounds)} · TOO DEAR`
+  return quote.pounds > money ? `${pounds(quote.pounds)} · TOO DEAR`
     : `BUY LEVEL ${chosen} · ${pounds(quote.pounds)} ▶`;
 }
 
