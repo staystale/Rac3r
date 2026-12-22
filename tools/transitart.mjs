@@ -8,6 +8,8 @@
 // Written to assets/transit/<scene>.webp and assets/transit/index.json (game/transit.ts reads it),
 // with a JPEG preview in tools/scratch/transit/. Run it on the PC (a browser): when a scene's level
 // changes its look, or to add a scene.
+// TRANSIT_PPM=3 makes the SHARP set for the cloud fly (?flyclouds): <scene>-3x.webp, listed under
+// "sharp" in index.json with the places of its joins (m from the top) for the cloud banks.
 // node tools/transitart.mjs [scene,scene...]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,13 +27,15 @@ const SCENES = [
   { id: 'town', levels: ['testcentre', 'moanaco'] },
   { id: 'country', levels: ['sweaty-lamb', 'killder', 'stage-llanfairsheepdip'] },
 ];
-// image px a metre of a strip (the game scales it to the fly's peak, ~2.6 css px a metre; it is
-// blurred there); a column's width (it covers a landscape phone at the peak) and its most height,
+// image px a metre of a strip (the game scales it to the fly's peak, ~2.6 css px a metre; the
+// plain fly blurs it there: 1; the cloud fly shows it sharp: 3, TRANSIT_PPM); a column's width (it covers a landscape phone at the peak) and its most height,
 // m; the margin kept inside a level's floor, m; the floor's half-side without one (world/bounds.ts)
-const STRIP_PPM = 1, COLUMN_M = 360, MAX_HEIGHT_M = 800, FLOOR_MARGIN_M = 15, BASE_FLOOR = 260;
+const STRIP_PPM = Number(process.env.TRANSIT_PPM) || 1, COLUMN_M = 360, MAX_HEIGHT_M = 800, FLOOR_MARGIN_M = 15, BASE_FLOOR = 260;
 // css px a side of one shot (about 16 tiles: the renderer paints 1-4 a frame, so a bigger shot
 // never finishes on the PC's software renderer), the zoom the shots
 // are taken at (over the tiles' hand-over 0.28: full ground detail), m a crossfade runs over
+// the sharp set (the cloud fly's) is written beside the plain one, never over it
+const IS_SHARP = STRIP_PPM !== 1;
 const SHOT_PX = 800, SHOT_ZOOM = 0.3, BLEND_M = 70, QUALITY = 0.82;
 // ms the tiles are given at the most (renderer.standInFrame says when they are all painted), and
 // checked every
@@ -158,7 +162,7 @@ async function shrinkColumn(browser, column) {
  * in a blank page.
  * @param page any page (its canvas does the work)
  * @param scene the scene's columns as PNGs at the strip's scale, the blend in m, the quality
- * @returns { webp, jpeg } as data URLs, and the strip's size
+ * @returns { webp, jpeg } as data URLs, the strip's size and its joins (px from the top)
  */
 function stitch(page, scene) {
   return page.evaluate(async ({ columns, scale, blendM, quality }) => {
@@ -201,11 +205,14 @@ function stitch(page, scene) {
     const last = canvases[canvases.length - 1];
     s2d.drawImage(last, 0, last.height - blend, wide, blend, 0, 0, wide, blend);
     let down = 0;
+    // (each join's middle, px from the top: the loop's first)
+    const joins = [];
     for (const canvas of canvases) {
       s2d.drawImage(fadedTop(canvas), 0, down);
+      joins.push(down + blend / 2);
       down += canvas.height - blend;
     }
-    return { webp: strip.toDataURL('image/webp', quality),
+    return { joins, webp: strip.toDataURL('image/webp', quality),
       jpeg: strip.toDataURL('image/jpeg', 0.85), width: strip.width, height: strip.height };
   }, scene);
 }
@@ -265,18 +272,22 @@ try {
       blendM: BLEND_M, quality: QUALITY });
     await context.close();
     const webp = Buffer.from(result.webp.split(',')[1], 'base64');
-    fs.writeFileSync(path.join(OUT, scene.id + '.webp'), webp);
-    fs.writeFileSync(path.join(PREVIEW, 'strip-' + scene.id + '.jpg'),
+    const name = scene.id + (IS_SHARP ? `-${STRIP_PPM}x` : '');
+    fs.writeFileSync(path.join(OUT, name + '.webp'), webp);
+    fs.writeFileSync(path.join(PREVIEW, 'strip-' + name + '.jpg'),
       Buffer.from(result.jpeg.split(',')[1], 'base64'));
-    made.push({ id: scene.id, file: scene.id + '.webp', ppm: STRIP_PPM });
+    const joinsM = result.joins.map((px) => Math.round(px / STRIP_PPM));
+    made.push({ id: scene.id, file: name + '.webp', ppm: STRIP_PPM,
+      ...(IS_SHARP ? { joinsM } : {}) });
     console.log(`${scene.id}: ${columns.length} columns, ${result.width}x${result.height} px, `
       + `${(webp.length / 1024).toFixed(0)} KB`);
   }
   // (the list keeps the scenes not made this run)
   const listFile = path.join(OUT, 'index.json');
-  const before = fs.existsSync(listFile) ? JSON.parse(fs.readFileSync(listFile, 'utf8')).strips : [];
-  const strips = [...before.filter((old) => !made.some((one) => one.id === old.id)), ...made];
-  fs.writeFileSync(listFile, JSON.stringify({ strips }, null, 1) + '\n');
+  const list = fs.existsSync(listFile) ? JSON.parse(fs.readFileSync(listFile, 'utf8')) : {};
+  const key = IS_SHARP ? 'sharp' : 'strips', before = list[key] ?? [];
+  list[key] = [...before.filter((old) => !made.some((one) => one.id === old.id)), ...made];
+  fs.writeFileSync(listFile, JSON.stringify(list, null, 1) + '\n');
 } finally {
   await browser.close();
   server.stop();

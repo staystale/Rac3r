@@ -69,4 +69,9 @@ export const COL = {
   // the game's theme (the logo's): its ember orange and electric blue - the menu's accent and its
   // "better" (menu/palette.ts); your pit box (render/pitbox.ts): orange, flashing blue once parked
   theme: '#ff7a2a', themeBlue: '#4fd8ff',
+  // the Story fly's clouds (game/transitclouds.ts), lit from the top left in stepped bands: the
+  // sunlit top, the body, the rim and the shaded underside; their shadow on the ground (rgba) and
+  // the haze the ground is seen through from that high (rgba)
+  cloudLit: '#ffffff', cloud: '#eef2f7', cloudRim: '#d5dde8', cloudShade: '#b9c4d3',
+  cloudShadow: 'rgba(28,38,52,0.24)', cloudHaze: 'rgba(214,228,240,0.22)',
 };
