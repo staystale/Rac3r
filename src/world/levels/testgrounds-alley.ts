@@ -5,6 +5,7 @@ import type { KindBlocks } from "./lab-lanes.ts";
 import type { LiquidArea, LiquidLevel } from "../levelliquids.ts";
 import { prepBumps } from "../terrain.ts";
 import type { Board, Bump, Cone, Cover, Paint, Rect, Surface, Zone } from "../types.ts";
+import type { Bay } from "../bays.ts";
 import { ROSTER } from "../../cars.ts";
 import { FIX } from "../../core/fixes.ts";
 
@@ -44,8 +45,9 @@ export const ALLEY_SPECS: AlleySpec[] = [
   spec('tarmac', ['banger', 'bonnet', 'boot']), spec('concrete', ['caravan', 'wishbone']),
   spec('broken', ['podium', 'strut', 'shaft']),
   spec('kerb', ['rod', 'engine', 'container'], { kerb: true }),
-  spec('wet', ['tyre', 'pipe']),
-  spec('water', ['cone'], { water: true }, 'tarmac'),
+  // ONE water (owner 12-22): water lies on top of a ground, so wet tarmac is the WATER lane's
+  // tarmac under its standing water - no WET TARMAC ground lane of its own
+  spec('water', ['cone', 'tyre', 'pipe'], { water: true }, 'tarmac'),
   spec('oil', ['cone'], { liquid: 'oil' }, 'tarmac'),
   spec('fuel', ['cone'], { liquid: 'fuel' }, 'tarmac'),
   spec('milk', ['cone'], { liquid: 'milk' }, 'tarmac'),
@@ -120,8 +122,16 @@ function withCars(objects: Cone[]): Cone[] {
     ? { ...object, carId: ROAD_CARS[(next++ * CAR_STEP) % ROAD_CARS.length] } : object));
 }
 
-const LANE_OBJECTS: Cone[] = withCars(ALLEY_LANES.flatMap((lane, i) =>
+const LAID_OBJECTS: Cone[] = withCars(ALLEY_LANES.flatMap((lane, i) =>
   laneObjects(lane.kinds, lane.y, i, { startXs: startsOf(lane.kinds), blocks: BLOCKS })));
+// BILL'S SCRAP: real roster cars parked where the bangers were laid - each a real car of the
+// traffic (ai/trafficParked.ts: its own weight, tyres, handbrake and damage), not a loose object.
+// m: a parked car's bay
+const SCRAP_BAY_LEN_M = 5, SCRAP_BAY_WID_M = 2.4;
+const SCRAP_BAYS: Bay[] = LAID_OBJECTS.filter((object) => object.kind === 'banger')
+  .map((object) => ({ x: object.x, y: object.y, heading: object.rot || 0, len: SCRAP_BAY_LEN_M,
+    wid: SCRAP_BAY_WID_M, kind: 'forward' as const, lot: 'scrap', carId: object.carId }));
+const LANE_OBJECTS: Cone[] = LAID_OBJECTS.filter((object) => object.kind !== 'banger');
 const PAINT: Paint[] = [{
   kind: 'box', x: (LANE_X0 + LANE_X1) / 2,
   y: (ALLEY_LANES[0].y + ALLEY_LANES[ALLEY_LANES.length - 1].y) / 2,
@@ -189,6 +199,7 @@ export function buildAlley2(): LiquidLevel {
     props: [],
     seams: true,
     cones: LANE_OBJECTS,
+    bays: SCRAP_BAYS,
     spawn: { x: LANE_X0 + 6, y: ALLEY_LANES[0].y, heading: 0 },
   };
 }

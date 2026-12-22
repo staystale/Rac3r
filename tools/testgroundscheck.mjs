@@ -28,7 +28,8 @@ const note = (what) => console.log('ok  ', what);
 // (a lane named for a ground counts for it: the SALT LAKE lane is the salt lake's, its ground the
 // crust's until ?saltsplit)
 const laneSurfaces = ALLEY_LANES.flatMap((lane) => [lane.surface, lane.id]);
-const noLane = Object.keys(SURFACES).filter((id) => !laneSurfaces.includes(id));
+// (one water: WET TARMAC is the WATER lane's tarmac under its water, not a lane of its own)
+const noLane = Object.keys(SURFACES).filter((id) => !laneSurfaces.includes(id) && id !== 'wet');
 for (const id of noLane) fail('surface with no lane: ' + id);
 if (!noLane.length) note(`every one of the ${Object.keys(SURFACES).length} surfaces has a lane`);
 const LIQUIDS = ['oil', 'fuel', 'milk'];
@@ -56,6 +57,10 @@ if (!missing.length) note(`${loose.size} collidable kinds, all at a lane end (${
 L.setLevel('bowling-alley');
 const level = L.LEVEL;
 const have = new Set((level.cones || []).map((obj) => obj.kind || 'cone'));
+// (BILL'S SCRAP's bangers stand as real parked roster cars: the level's bays that name a car)
+const scrapCars = (level.bays || []).filter((bay) => bay.carId).length;
+if (scrapCars) have.add('banger');
+note(`${scrapCars} scrap cars parked as real roster cars`);
 for (const kind of laneKinds) if (!have.has(kind)) fail('kind in the lanes but not in the level: ' + kind);
 if ((level.props || []).length || (level.barriers || []).length || (level.lamps || []).length) {
   fail('the alley holds props, lamps or barriers: only collidable loose things belong');
