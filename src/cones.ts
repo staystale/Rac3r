@@ -13,6 +13,7 @@ import { joinAwake, wakeAll } from "./cones/coneSleep.ts";
 import { CONE_R, DEBRIS, TOPPLES, heightenStack } from "./cones/coneConsts.ts";
 import { stoneOverChance } from './cones/stones.ts';
 import type { ConesCtx, Loose, LevelObj, ConeCar, TapeSection } from './cones/coneTypes.ts';
+import { spec } from "./cars.ts";
 
 export { DEBRIS };
 
@@ -76,6 +77,9 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     col: levelObj.col, tape: levelObj.tape, idx: levelObj.idx, field: levelObj.field,
     paint: levelObj.paint, bare: levelObj.bare, face: levelObj.face,
     num: levelObj.num,
+    // (a placed part or scrap car looks like its car: render/cars.ts carPart, objectsProps.ts)
+    ...(levelObj.carId ? { carSpec: spec(levelObj.carId), cutKind: levelObj.kind, cutCorner: 0 }
+      : {}),
     // (a stone's chance of being driven over: cones/stones.ts)
     overChance: stoneOverChance(levelObj.kind || ''),
     wind: levelObj.wind, lead: levelObj.lead,

@@ -76,7 +76,7 @@ export interface Cone {
   field?: number;   // highway/fields.ts: a field's animals go when the field is cleared
   wind?: [number, number];   // a tumbleweed's breeze, m/s (highway/canyon.ts)
   bare?: boolean;   // a tyre with no wheel in it, Deaf Valley's (litter.ts)
-  lead?: number;   // and the s that breeze takes it to the road's middle
+  lead?: number; carId?: string;   // lead: the s to the road's middle; carId: a part's car
 }
 
 export interface Spawn {

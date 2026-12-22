@@ -26,6 +26,8 @@ interface ObjectsHelpers {
   MAX_CHIPS: number;
   // a thrown car part's own picture (render/carparts.ts via render/cars.ts)
   carPart?: (cone: RenderCone) => HTMLCanvasElement | null;
+  // a whole car's sprite with its wheels (a scrap car drawn as a real car: objectsProps.ts)
+  carSprite?: (spec: NonNullable<RenderCone['carSpec']>) => { c: HTMLCanvasElement } | undefined;
 }
 
 // what the objects layer keeps between frames

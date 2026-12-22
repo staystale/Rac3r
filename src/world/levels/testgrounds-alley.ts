@@ -5,6 +5,7 @@ import type { KindBlocks } from "./lab-lanes.ts";
 import type { LiquidArea, LiquidLevel } from "../levelliquids.ts";
 import { prepBumps } from "../terrain.ts";
 import type { Board, Bump, Cone, Cover, Paint, Rect, Surface, Zone } from "../types.ts";
+import { ROSTER } from "../../cars.ts";
 
 // =============================================================================================
 // THE SURFACE BOWLING ALLEY, GROWN (?testgrounds2): 25 lanes on the original spacing, driven WEST
@@ -99,8 +100,27 @@ const LANE_ZONES: Zone[] = ALLEY_LANES.map((lane) => ({
   x: (LANE_X0 + LANE_X1) / 2, y: lane.y, w: LANE_X1 - LANE_X0, h: LANE_H_M,
   surface: groundOf(lane), boxed: true, ext: true, lane: lane.id, art: LANE_ART[lane.id],
 }));
-const LANE_OBJECTS: Cone[] = ALLEY_LANES.flatMap((lane, i) =>
-  laneObjects(lane.kinds, lane.y, i, { startXs: startsOf(lane.kinds), blocks: BLOCKS }));
+// the kinds that are a car's part (cut from a car's own sprite) and the scrap cars (drawn as a
+// whole car): each takes a real road car, picked in turn from the road roster (the same each visit)
+const CAR_KINDS = new Set(['bonnet', 'boot', 'spoiler', 'mirror', 'wishbone', 'strut', 'shaft',
+  'rod', 'engine', 'exhaust', 'bumper', 'wing', 'panel', 'banger']);
+// how far apart in the road roster the cars picked in turn are (a prime: they spread over it)
+const CAR_STEP = 7;
+const ROAD_CARS = ROSTER.filter((row) => row.cls === 'road').map((row) => row.id);
+
+/**
+ * Gives every car part and scrap car of the alley a real road car to look like.
+ * @param objects the lane objects
+ * @returns them, the car kinds with their car's id
+ */
+function withCars(objects: Cone[]): Cone[] {
+  let next = 0;
+  return objects.map((object) => (CAR_KINDS.has(object.kind || '') && ROAD_CARS.length
+    ? { ...object, carId: ROAD_CARS[(next++ * CAR_STEP) % ROAD_CARS.length] } : object));
+}
+
+const LANE_OBJECTS: Cone[] = withCars(ALLEY_LANES.flatMap((lane, i) =>
+  laneObjects(lane.kinds, lane.y, i, { startXs: startsOf(lane.kinds), blocks: BLOCKS })));
 const PAINT: Paint[] = [{
   kind: 'box', x: (LANE_X0 + LANE_X1) / 2,
   y: (ALLEY_LANES[0].y + ALLEY_LANES[ALLEY_LANES.length - 1].y) / 2,
