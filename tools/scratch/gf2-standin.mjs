@@ -42,9 +42,11 @@ async function open(night, rate) {
       && one.id !== state.LEVEL.id);
     const index = pool.findIndex((one) => one.id === track);
     if (index < 0) return false;
-    // (the menu's pick: first the highway's dice, then the track's)
-    const dice = [0.9, (index + 0.5) / pool.length], real = Math.random;
-    Math.random = () => (dice.length ? dice.shift() : real());
+    // (the menu's pick reads the dice twice: the highway's chance (it needs 0.2 or more), then the
+    // track; one value serves both, and the field size and weather seed the menu draws first)
+    const dice = (index + 0.5) / pool.length, real = Math.random;
+    if (dice < 0.2) return false;
+    Math.random = () => dice;
     const flow = await import('/src/game/menuflow.ts');
     flow.enterMenu(false);
     Math.random = real;
