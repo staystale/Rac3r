@@ -41,6 +41,7 @@ async function open(night, rate) {
     const cats = new Set(['circuits', 'ovals', 'rx']);
     const pool = levels.LEVELS.filter((one) => cats.has(category.catOf(one))
       && one.id !== state.LEVEL.id);
+    if (state.LEVEL.id === track) return true;
     const index = pool.findIndex((one) => one.id === track);
     if (index < 0) return false;
     // (the menu's pick reads the dice twice: the highway's chance (it needs 0.2 or more), then the
@@ -76,6 +77,8 @@ const logFrames = (page) => page.evaluate(() => {
 
 /** The frames between two page times: counts of stand-in frames and of the rest. */
 const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
+  const slow = window.__sf.filter(([now, gap]) => now >= t0 && now <= t1 && gap > 150)
+    .map(([now, gap, , zoom]) => [Math.round(now - t0), Math.round(gap), +zoom.toFixed(2)]);
   const rows = window.__sf.filter(([now]) => now >= t0 && now <= t1);
   const standIn = rows.filter((row) => row[2] && row[3] >= handover);
   const overview = rows.filter((row) => row[3] >= 0 && row[3] < handover);
@@ -83,7 +86,7 @@ const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
   return { frames: rows.length, standInFrames: standIn.length,
     standInZooms: standIn.slice(0, 6).map((row) => +row[3].toFixed(2)),
     overviewFrames: overview.length, worst: Math.round(gaps[0] || 0),
-    over50: gaps.filter((gap) => gap > 50).length };
+    over50: gaps.filter((gap) => gap > 50).length, slowAt: slow.slice(0, 8) };
 }, [from, until, HANDOVER_ZOOM]);
 
 for (const night of NIGHTS) for (const rate of RATES) for (let repeat = 1; repeat <= REPEATS; repeat++) {
