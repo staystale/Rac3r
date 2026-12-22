@@ -15,7 +15,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', (error) => console.log('PAGE ERROR', error.message));
   await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&loadscreen=0`
-    + '&testgrounds2=1&night=0', { timeout: 120000 });
+    + '&testgrounds2=1&night=0' + (process.env.EXTRA || ''), { timeout: 120000 });
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
   await page.evaluate(() => window.__game.launch('bowling-alley', 'hatch-fwd', { ai: 0, laps: 1 }));
   await page.waitForTimeout(6000);
@@ -35,7 +35,7 @@ try {
       continue;
     }
     await page.waitForTimeout(2500);
-    const name = `alley-${id}-${WIDTH}x${HEIGHT}.png`;
+    const name = `alley-${id}${process.env.EXTRA ? '-x' : ''}-${WIDTH}x${HEIGHT}.png`;
     fs.writeFileSync(`${out}/${name}`, await page.screenshot());
     console.log(`saved ${name}: ${where.kinds}`);
   }
