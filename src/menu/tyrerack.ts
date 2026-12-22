@@ -30,6 +30,10 @@ export function buyState(save: StorySave, car: OwnedCar, tyreId: string):
   return { words: `${isSame ? 'NEW SET' : 'BUY'} ${pounds(price)} ▶`, locked: false };
 }
 
+/** @returns the rack's heading: how many sets it holds of the home's size */
+const rackHeading = (sets: number): string =>
+  `YOUR TYRE RACK · ${sets} OF ${startHome().rack} SETS`;
+
 /** The TYRE RACK's selection: the rack place selected (none: null) and what a tap on a row does. */
 export interface RackPick { selected: number | null; onPick: (index: number) => void }
 
@@ -93,8 +97,11 @@ export function paintRack(menu: Menu, host: HTMLElement,
   shop: { save: StorySave; carId: string }, repaint: () => void, pick?: RackPick): void {
   host.innerHTML = '';
   const rack = shop.save.rack ?? [];
-  addElement(host, 'div', `YOUR TYRE RACK · ${rack.length} OF ${startHome().rack} SETS`, 'sub')
-    .style.cssText += ';margin-top:8px;opacity:1';
+  // (the TYRE RACK screen keeps this heading fixed above the list: it is not drawn here)
+  if (!pick) {
+    addElement(host, 'div', rackHeading(rack.length), 'sub').style.cssText
+      += ';margin-top:8px;opacity:1';
+  }
   if (!rack.length) addElement(host, 'div', 'EMPTY: A SET YOU REPLACE LANDS HERE', 'sub');
   // (newest first: the oldest, last in the list, is the first to be sold when it is full)
   for (let index = rack.length - 1; index >= 0; index--) {
@@ -113,7 +120,11 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   const save = storyStore().save, panel = addPane(menu, true);
   const car = ROSTER.find((row) => row.id === carId)!;
   addElement(panel, 'h2', 'TYRE RACK · ' + car.name);
-  const onCar = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
+  const onCar = addElement(panel, 'div', '', 'sub');
+  // (a gap under the header block, then the rack's heading kept fixed above the scrolling list)
+  onCar.style.marginBottom = '14px';
+  const heading = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
+  heading.style.cssText += ';opacity:1;letter-spacing:.1em;margin-bottom:6px';
   const hub = menu.api.hub;
   // the rack place selected (none: the view is on the vehicle and the set fitted)
   let selected: number | null = null;
@@ -153,6 +164,7 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
       selected = index;
       repaint();
     } };
+    heading.textContent = rackHeading(save.rack?.length ?? 0);
     paintRack(menu, rackHost, { save, carId }, changed, pick);
     frame();
   };
