@@ -91,15 +91,15 @@ if (want('shots')) {
 }
 
 if (part === 'rack') {
-  // GARAGE > TYRE RACK on a phone held upright: the view frames the car and the stacks
-  for (const count of COUNTS) {
-    const { page, context } = await openHome(390, 844, count, '&night=0');
+  // GARAGE > TYRE RACK on a phone, both ways up: the view frames the car and the stacks
+  for (const [width, height] of SIZES) for (const count of COUNTS) {
+    const { page, context } = await openHome(width, height, count, '&night=0');
     await page.locator('.hmenu button', { hasText: /GARAGE/ }).first().click();
     await page.waitForTimeout(2500);
     await page.locator('button', { hasText: /^TYRE RACK$/ }).first().click();
     await page.waitForTimeout(2500);
     const found = await stacksAt(page);
-    await page.screenshot({ path: `${OUT}rack${count}-390x844.png` });
+    await page.screenshot({ path: `${OUT}rack${count}-${width}x${height}.png` });
     console.log('rack panel', count, JSON.stringify(found));
     await context.close();
   }

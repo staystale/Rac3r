@@ -101,6 +101,19 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   const car = ROSTER.find((row) => row.id === carId)!;
   addElement(panel, 'h2', 'TYRE RACK · ' + car.name);
   const onCar = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
+  const hub = menu.api.hub;
+  // (the scene behind frames the vehicle and the stacks in the part of the screen the panel
+  // leaves free; the list of sets scrolls inside a panel kept to PANEL_SHARE of the screen, so
+  // the view keeps the rest at any rack size)
+  const frame = () => {
+    if (!hub || !save) return;
+    const screen = hub.size();
+    rackHost.style.maxHeight = '';
+    rackHost.style.overflowY = 'auto';
+    const fixedPx = panel.offsetHeight - rackHost.offsetHeight;
+    rackHost.style.maxHeight = Math.max(MIN_LIST_PX, screen.h * PANEL_SHARE - fixedPx) + 'px';
+    hub.frameRack(freeBeside(panel.getBoundingClientRect(), screen), save.rack?.length ?? 0);
+  };
   const repaint = () => {
     const owned = save ? ownedOfModel(save, carId) : undefined;
     if (!save || !owned) {
@@ -111,18 +124,18 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
     onCar.textContent = 'ON THE CAR: ' + tyreOf(set.tyre).name.toUpperCase() + ' · '
       + Math.round(meanWear(set) * 100) + '% WORN';
     paintRack(menu, rackHost, { save, carId }, repaint);
+    frame();
   };
-  repaint();
-  const hub = menu.api.hub;
-  // (the scene behind frames the stacks in the part of the screen the panel leaves free)
-  if (hub && save) {
-    hub.frameRack(freeBeside(panel.getBoundingClientRect(), hub.size()), save.rack?.length ?? 0);
-  }
   addButton(menu, panel, '◀ GARAGE', () => {
     hub?.frameCar();
     back();
   });
+  repaint();
 }
+
+// the share of the screen's height the TYRE RACK panel may take, and the least its list is given
+// (px)
+const PANEL_SHARE = 0.6, MIN_LIST_PX = 90;
 
 /**
  * The biggest part of the screen a panel leaves free (above, below, left or right of it).
