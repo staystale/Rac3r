@@ -5,8 +5,8 @@
 // its idea's cooldown.
 //   STAGE=dakar-1 TIMING=NORMAL FRAMES=30000 node tools/dakarvoicecheck.mjs
 // SCENE=1 also stages what the demo driver does not do: at 50 s the car is put 120 m off the route,
-// at 65 s back where it was (off course, then the praise), at 100 s just past the next gate but one
-// (the next two gates are missed).
+// at 65 s back where it was (off course, then the praise), at 100 s the car is put across the gate
+// after the next owed one in one step (that gate is missed).
 import fs from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { openPage, installDriver } from './lib/determinism.mjs';
@@ -18,14 +18,15 @@ const COOL = { gate: 40, offleft: 20, offright: 20, offcourse: 20, missed: 15, d
   damage: 60, praise: 120 };
 const phrases = JSON.parse(fs.readFileSync('assets/codriver/dakar-voice/phrases.json', 'utf8')).phrases;
 /**
- * Page side: the staged moments of SCENE=1.
- * @param {number} frame 3000: 120 m off the route; 3900: back; 6000: past the next gate but one
- * @returns {void}
+ * Page side: the staged moments of SCENE=1 (the car is stopped at each, so the driver starts clean).
+ * @param {number} frame 3000: 120 m off the route; 3900: back; 6000 and 6030: before and after
+ * the gate after the next one owed (one step across it: the next one is missed)
+ * @returns {Promise<void>} when done
  */
-function staged(frame) {
+async function staged(frame) {
   const game = window.__game, car = game.car, gates = game.level.dakar.gates;
+  if (frame === 3000) window.__home = { x: car.x, y: car.y };
   if (frame === 3000) {
-    window.__home = { x: car.x, y: car.y };
     car.x += -Math.sin(car.heading) * 120;
     car.y += Math.cos(car.heading) * 120;
     return;
@@ -33,13 +34,16 @@ function staged(frame) {
   if (frame === 3900) {
     car.x = window.__home.x;
     car.y = window.__home.y;
-    return;
+  } else {
+    const book = (await import('/src/game/gates.ts')).gateBook();
+    const gate = gates[book.passed + book.missed + 1];
+    const along = frame === 6000 ? -12 : 12;
+    car.x = gate.x + Math.cos(gate.heading) * along;
+    car.y = gate.y + Math.sin(gate.heading) * along;
+    car.heading = gate.heading;
   }
-  const next = gates.findIndex((gate) => Math.hypot(gate.x - car.x, gate.y - car.y) < 1e9
-    && (gate.x - car.x) * Math.cos(car.heading) + (gate.y - car.y) * Math.sin(car.heading) > 0);
-  const gate = gates[Math.min(gates.length - 2, next + 1)];
-  car.x = gate.x + Math.cos(gate.heading) * 20;
-  car.y = gate.y + Math.sin(gate.heading) * 20;
+  car.vx = 0;
+  car.vy = 0;
 }
 const srv = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--autoplay-policy=no-user-gesture-required'] });
@@ -54,7 +58,7 @@ try {
   await page.evaluate(installDriver);
   let state = '';
   for (let frame = 0; frame < FRAMES && state !== 'done'; frame += CHUNK) {
-    if (SCENE && (frame === 3000 || frame === 3900 || frame === 6000)) await page.evaluate(staged, frame);
+    if (SCENE && [3000, 3900, 6000, 6030].includes(frame)) await page.evaluate(staged, frame);
     state = await page.evaluate((chunk) => { window.__rt.step(chunk); return window.__game.stage.state; }, CHUNK);
     await page.waitForTimeout(2);
   }
