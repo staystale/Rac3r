@@ -81,7 +81,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   });
   check(`${tag} BUY button fully visible on first open (bottom ${geometry.bottom} of ${
     geometry.height}, pane overflow ${geometry.scrollable}px)`,
-  geometry.bottom <= geometry.height && geometry.top >= 0);
+  geometry.bottom <= geometry.height && geometry.top >= 0 && geometry.scrollable === 0);
   const overlaps = await overlapFound(page);
   check(`text overlap ${tag} upgrade screen`, overlaps.length === 0, ' ' + overlaps.join(' | '));
   const before = (await saved(page)).money;
@@ -136,7 +136,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   const bankText = await page.locator('#menu').innerText();
   check(`${tag} bank lists both buys and the sale`, /ENGINE LEVEL 6/i.test(bankText)
     && /ENGINE LEVEL 7/i.test(bankText) && /SOLD ENGINE 7/i.test(bankText));
-  const listed = [...bankText.matchAll(/([+-])£([\d,]+)/g)].map((m) => Number(m[1] + m[2].replace(/,/g, '')));
+  const listed = [...bankText.matchAll(/([+\-\u2212\u2013])£([\d,]+)/g)].map((m) => Number((m[1] === '+' ? '' : '-') + m[2].replace(/,/g, '')));
   const listedSum = listed.slice(0, 3).reduce((sum, amount) => sum + amount, 0);
   const final = await saved(page);
   check(`${tag} bank list (${listed.slice(0, 3).join(' ')}) sums to ${listedSum}; balance ${

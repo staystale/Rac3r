@@ -188,6 +188,8 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   stat: StatName = 'engine') {
   // (the wide pane in both orientations: the table's three numbers need the room)
   const compact = isCompactMenu(), panel = addPane(menu, true);
+  // (a short screen: the pit menu's tighter spacing keeps the buttons in view)
+  if (compact) panel.style.cssText += ';gap:6px;padding:10px';
   const info = STATS.find((entry) => entry.stat === stat)!;
   const car = ROSTER.find((row) => row.id === carId)!;
   const icon = info.icon ? `<img src="${info.icon}" width="${TITLE_ICON_PX}" `
