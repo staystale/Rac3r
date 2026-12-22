@@ -14,6 +14,7 @@ process.env.ALBERTPARK = '1';
 process.env.REDBULLRING = '1';
 process.env.INTERLAGOS = '1';
 process.env.IMOLA = '1';
+process.env.ZANDVOORT = '1';
 const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');

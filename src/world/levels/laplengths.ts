@@ -104,4 +104,5 @@ export const LAP_METRES: Record<string, number> = {
   'wobbly': 778.8,
   'xgayms': 922.7,
   'yasmarina': 2631.8,
+  'zandvoort': 2130.2,
 };

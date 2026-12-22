@@ -490,4 +490,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, trees or stands on the road, the pit lane not joining the track, a hill that '
       + 'throws the car or the camera, anything different with the switch off.',
   },
+  {
+    id: 'zandvoort',
+    added: '2026-12-22',
+    name: 'Zandvroom: the Circuit Zandvoort GP circuit (the Netherlands) at 1/2 (2.1 km), in the '
+      + 'dunes, with the two banked corners',
+    where: 'Test link + &zandvoort=1: TRACK SELECT, F1 CIRCUITS, Zandvroom',
+    try: 'A lap: the start straight and the pits, the Tarzan hairpin, the banked Hugenholtz '
+      + 'corner, the Hunserug, the long right at Slotemaker, Scheivlak, the Masters bends, the '
+      + 'back straight, the Hans Ernst chicane and the banked last corner onto the straight; '
+      + 'then a race with the AI. Look at the sand, the gravel beds, the stands and the dunes.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
+      + 'lap, trees or stands on the road, the pit lane not joining the track, a banked corner '
+      + 'that throws the car or the camera, anything different with the switch off.',
+  },
 ];

@@ -130,6 +130,11 @@ export const FIX = {
   // the Acque Minerali, the Variante Alta and the drop through Rivazza, hilly, the river Santerno
   // and the park beside it; listed with the F1 circuits (world/levels/imola-venue.ts)
   imola: atLoad('imola'),
+  // ?zandvoort=1: Zandvroom, the Circuit Zandvoort Grand Prix circuit (the Netherlands) at 1/2 of
+  // real length (4.259 km): Tarzanbocht at the end of the start straight, the banked
+  // Hugenholtzbocht and Arie Luyendykbocht, in the dunes; listed with the F1 circuits
+  // (world/levels/zandvoort-venue.ts)
+  zandvoort: atLoad('zandvoort'),
   // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
   // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
