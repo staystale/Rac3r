@@ -4,12 +4,13 @@ import { LEVEL } from "../world/state.ts";
 import { meterEvent } from "../ui/meter.ts";
 // LOOKAHEAD, ZOOM_MIN: read only inside functions (draw time), so the import cycle is harmless
 import { LOOKAHEAD, ZOOM_MIN } from "../render.ts";
-import type { Cam, CamCar, CamState, Fly, TileBudget, View } from "./types.ts";
+import type { Cam, CamCar, CamState, Fly, Overview, TileBudget, View } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { keptFlyPicture } from './flypicture.ts';
 import { followPush, hudClearPush } from './hudclear.ts';
 import { isReversing, leadForRig, longRig, pushLimits, rigZoom } from './longcam.ts';
 import type { ClearRect, PushAxis } from './hudclear.ts';
+import { countryRing } from '../world/countryside.ts';
 
 // what createCamera destructures from the renderer
 interface CameraHelpers {
@@ -209,6 +210,9 @@ function paintOverview(
   return { c: canvas, x0: left, y0: top, x1: right, y1: bottom };
 }
 
+// px across the countryside's picture under the lift's overview (?flylive): its fields are coarse
+const RING_PX = 1024;
+
 /**
  * The whole level painted flat once, cached per level (repainted when the endless road moved on).
  * @param ctx camera context
@@ -223,8 +227,12 @@ function getLevelOverview(ctx: CameraCtx) {
   if (!(view.W > 0)) return null;
   const [left, top, right, bottom] = levelBounds();
   meterEvent('overview');
-  camState.ovCache = { level: LEVEL, layout, s0: roadS0(),
-    ov: paintOverview(ctx, left, top, right, bottom, LEVEL.endless ? 512 : 1024) };
+  const size = LEVEL.endless ? 512 : 1024;
+  const overview: Overview = paintOverview(ctx, left, top, right, bottom, size);
+  // (?flylive: the floor and the countryside round it, coarse, under the sharp picture)
+  const ring = countryRing();
+  if (ring) overview.under = paintOverview(ctx, ring.x0, ring.y0, ring.x1, ring.y1, RING_PX);
+  camState.ovCache = { level: LEVEL, layout, s0: roadS0(), ov: overview };
   return camState.ovCache.ov;
 }
 

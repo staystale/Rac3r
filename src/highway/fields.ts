@@ -4,9 +4,10 @@ import { SURFACES } from "../world/surfaces.ts";
 import { STEP } from "./presets.ts";
 import { keepOut } from "./cuts.ts";
 import { addFieldHedges, dropFieldHedges } from "./hedges.ts";
+import { FIELD_T, FIELD_SURF, HEDGE_W, pickW } from "./fieldkinds.ts";
 import type { LevelObj } from '../cones/coneTypes.ts';
 import type { HwPose, KeepRect, HwState, HwLevel } from './hwtypes.ts';
-import type { FieldPlot } from './hedges.ts';
+import type { FieldPlot } from './hedgesquares.ts';
 import type { Point, Surface } from '../world/types.ts';
 // ---- SCENERY v2 (requirement: i thought we were going to vary sceneary along side the road more
 // like farms or long grass hedges and small towns); "yeah scenery too please"). In the FARM
@@ -26,27 +27,6 @@ type Plot = FieldPlot & { heading: number; type: string };
 /** A strip of fields beside the road: its side, road index / distance and size. */
 interface FieldStrip { side: number; i: number; dist: number; fieldLen: number; count: number }
 
-const FIELD_T: [string, number][] = [
-  ["wheat", 0.24],
-  ["plough", 0.18],
-  ["rapeseed", 0.12],
-  ["meadow", 0.2],
-  ["pasture", 0.18],
-  ["yard", 0.08],
-];
-// [physics surface, look]. Looks REUSE the grass / long grass / mud textures, recoloured
-// (requirement: jsut reuse mud and grass or long grass textures for field, and maybe colour them;
-// render.ts
-// SURFACE_ART wheat / rapeseed / pastureG / plough). Ploughed = MUD: look = grip.
-const FIELD_SURF: Record<string, [string, string | null]> = {
-  wheat: ["grassLong", "wheat"],
-  rapeseed: ["grassLong", "rapeseed"],
-  meadow: ["grassLong", null],
-  plough: ["mud", "plough"],
-  pasture: ["grass", "pastureG"],
-  yard: ["gravel", null],
-};
-const HEDGE_W = 2.5;
 const ROOFS = ['#8a3a2e', '#9a4a36', '#6e6a5e', '#5b626b', '#7a5a48', '#8a3a2e'];
 // SAT overlap of two keep rects { x, y, ax, ay (unit axis), hu, hv }
 function overlap(rectA: KeepRect, rectB: KeepRect) {
@@ -93,11 +73,6 @@ export function clearFields(level: HwLevel, rect: KeepRect) {
   const gone = (level._hw.goneFields ||= new Set());
   for (const fieldId of ids) gone.add(fieldId);
 }
-const pickW = (rand: () => number, table: [string, number][]) => {
-  let roll = rand() * table.reduce((sum, entry) => sum + entry[1], 0);
-  for (const [kind, weight] of table) if ((roll -= weight) <= 0) return kind;
-  return table[0][0];
-};
 // is rect k clear of the road (r m past its edge, the side road too) and of every keep rect?
 export function roomFor(state: HwState, rect: KeepRect, clear: (x: number, y: number,
   radius: number) => boolean, margin: number) {
