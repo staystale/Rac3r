@@ -1,14 +1,15 @@
 // world/levels/interlagos-venue.ts - the INTERLAGOS circuit, a NEW venue (world/venue.ts; the world
 // championship circuits): the Autodromo Jose Carlos Pace (Sao Paulo, Brazil), the Grand Prix
-// circuit (4.309 km, anticlockwise), from OpenStreetMap (venues/interlagos.ts) at 1/2 of real length
-// with the 14 m road: the pit straight downhill to the Senna S, the Curva do Sol, the Reta Oposta
-// up the far side, the Descida do Lago, the Ferradura and Laranjinha, the Pinheirinho hairpin, the
-// Bico de Pato, the Mergulho, the Juncao and the Subida dos Boxes back up to the line. Checked
-// against Wikipedia (4.309 km, 15 corners; the OSM loop reads 4313 m). OSM maps every piece with
-// its corner number, the circuit's catch fences and walls, the pavilion along the pits and the
-// map's stands and woods; the pit lane (the map's own way runs on over half the lap), the extra
-// grandstands and the gravel traps are laid (tools/scratch/gi-ilextras.mjs). The bowl is hilly:
-// SRTM 30 m heights fitted as 12 hills (43 m from the Descida do Lago to the pits). North up.
+// circuit (4.309 km, anticlockwise), from OpenStreetMap (venues/interlagos.ts) at 1/2 of real
+// length with the 14 m road: the pit straight downhill to the Senna S, the Curva do Sol, the Reta
+// Oposta up the far side, the Descida do Lago, the Ferradura and Laranjinha, the Pinheirinho
+// hairpin, the Bico de Pato, the Mergulho, the Juncao and the Subida dos Boxes back up to the
+// line. Checked against Wikipedia (4.309 km, 15 corners; the OSM loop reads 4313 m). OSM maps
+// every piece with its corner number, the circuit's catch fences and walls, the pavilion along
+// the pits and the map's stands and woods; the pit lane (the map's own way runs on over half the
+// lap), the extra grandstands and the gravel traps are laid (tools/scratch/gi-ilextras.mjs). The
+// bowl is hilly: SRTM 30 m heights fitted as 12 hills (43 m from the Descida do Lago to the
+// pits). North up.
 import { INTERLAGOS_VENUE } from "./venues/interlagos.ts";
 import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
