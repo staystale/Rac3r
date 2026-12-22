@@ -1973,6 +1973,8 @@ ALBERT SPARK (`levels/albertpark-venue.ts`, behind `?albertpark=1`, listed with 
 RED BULLOCK RING (`levels/redbullring-venue.ts`, behind `?redbullring=1`, listed with the F1 circuits): the Red Bull Ring GP circuit built like Hockenheem (data `venues/redbullring.ts` from `tools/venues/redbullring.json`; mapped raceways, pit lane with `pitCuts`, stands, woods and rails from OSM, gravel traps laid by `tools/scratch/gj-traps.mjs`, 12 fitted hills for the 69 m climb, `finish.drop` for the paddock service roads, minR 10, 2500 trees).
 INTERLAGOON (`levels/interlagos-venue.ts`, behind `?interlagos=1`, listed with the F1 circuits): the Interlagos GP circuit built as Mugellow is (data `venues/interlagos.ts` from `tools/venues/interlagos.json`; 25 OSM raceway ways, the OSM fences within 40 m as rails, the pit lane, 4 stands and 11 gravel traps laid by `tools/scratch/gi-ilextras.mjs`, 12 fitted hills over 43 m, 900 trees).
 
+IMOLASSES (`levels/imola-venue.ts`, behind `?imola=1`, listed with the F1 circuits): the Imola GP circuit built as Interlagoon is (data `venues/imola.ts` from `tools/venues/imola.json`; 32 OSM raceway ways chained, the map's own Pit Lane, 112 OSM fences and walls within 40 m as rails, 37 stands, the river Santerno and 50 parks from the map, 14 gravel traps laid by `tools/scratch/gm-imextras.mjs`, 12 fitted hills over 36 m, 900 trees, every non-raceway road left out).
+
 A circuit is its real venue (`world/venue.ts` and `venue*.ts`, from OpenStreetMap; `levels/brands-venue.ts`
 is the spec of one, `levels/castle-cum-venue.ts` another): `venuescenery.ts` the
 scenery, `venueedge.ts` the barriers (traps, real tyre walls, a venue's real rails where it follows them,
