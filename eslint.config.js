@@ -31,9 +31,10 @@ export default [
     rules: { "no-unused-vars": "off", "@typescript-eslint/no-unused-vars": "error" },
   },
   // a venue's map data is written by tools/osmvenue.mjs from OpenStreetMap, not by hand: as long as
-  // the real place needs (Silverstone's roads and buildings ran past 800 lines)
+  // the real place needs (Silverstone's roads and buildings ran past 800 lines); the engine level
+  // tables are written by tools/enginelevelbake.mjs, two lines for every car
   {
-    files: ["src/world/levels/venues/*.ts"],
+    files: ["src/world/levels/venues/*.ts", "src/enginelevel-data.ts"],
     rules: { "max-lines": "off" },
   },
 ];
