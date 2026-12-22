@@ -6,7 +6,7 @@
 // from this one small table (length, traffic, litter, night, difficulty, rep). The first run after
 // the driving test is the fixed "just survive 5 km". Every number and name here is a PROPOSAL for
 // the owner. No DOM: node tests it (tools/storysavecheck.mjs).
-import { moveMoney } from './bank.ts';
+import { addPayment, payFromPrize } from './bank.ts';
 import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
 import type { StoryDiff, StorySave } from './save.ts';
@@ -125,6 +125,7 @@ const NIGHT_HOURS = [22, 23, 0, 1, 2], DAY_HOURS = [9, 10, 11, 12, 13, 14, 15, 1
 /** One highway run on offer. */
 export interface HighwayVersion {
   isFirst: boolean;   // the fixed first run after the driving test
+  day: number;   // the Story day it is offered on (a finished version is replaced by the next)
   name: string; mood: string;
   finishCode: string; km: number;   // the highway's finish code (highway/finish.ts), and its km
   road: string; scenery: string;   // the road type and its scenery (highway/presets.ts)
@@ -186,8 +187,11 @@ const between = (random: () => number, band: [number, number]): number =>
  * @returns the version
  */
 export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
-  const random = seededRandom(today.seed);
-  const mood = MOODS[((today.day % MOODS.length) + MOODS.length) % MOODS.length];
+  const finished = save.hw && save.hw.day === today.day ? save.hw.done : 0;
+  // (each version finished today is gone: the next in line takes its place, from the day's seed)
+  const random = seededRandom((today.seed ^ Math.imul(finished, 0x9e3779b1)) >>> 0);
+  const turn = today.day + finished;
+  const mood = MOODS[((turn % MOODS.length) + MOODS.length) % MOODS.length];
   let pick = random() * LENGTHS.reduce((sum, length) => sum + length.weight, 0);
   const length = LENGTHS.find((each) => (pick -= each.weight) < 0) ?? LENGTHS[0];
   const hours = mood.isNight ? NIGHT_HOURS : DAY_HOURS;
@@ -198,7 +202,8 @@ export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
   const road = ROADS[Math.floor(random() * ROADS.length)];
   const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
   const scenery = open[Math.floor(random() * open.length)][0];
-  return { isFirst: false, name: mood.name, mood: mood.mood, finishCode: length.code,
+  return { isFirst: false, day: today.day, name: mood.name, mood: mood.mood,
+    finishCode: length.code,
     km: length.km, road, scenery, traffic: spec.traffic, litter: spec.litter,
     isNight: mood.isNight, hour, pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
 }
@@ -216,26 +221,35 @@ export function offerNow(today: StoryDay, save: StorySave): HighwayVersion {
   }
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };
-  return { isFirst: true, ...FIRST_RUN, pay: payOf(spec, save.diff, save.rep),
+  return { isFirst: true, day: today.day, ...FIRST_RUN, pay: payOf(spec, save.diff, save.rep),
     rep: repOf(spec) };
 }
 
 /** What a finished run gave: the money paid and the rep gained. */
-export interface RunPay { paid: number; rep: number }
+export interface RunPay { paid: number; loanShare: number; rep: number }
 
 /**
- * Pays a finished run: the pay as a BARCLUNKS line "Highway run - NAME", the rep onto the save;
- * the first run is marked done. Resets are free. A run not finished pays nothing and costs
+ * Pays a finished run: the pay as a BARCLUNKS line "Highway run - NAME" less the loan's share of
+ * it while a loan is held (story/bank.ts payFromPrize: one system with every other prize), the
+ * rep onto the save; the version is used up (the next is offered at once), the first run marked
+ * done. Resets are free. A run not finished pays nothing and costs
  * nothing: this is never called for it.
  * @param save the save, changed in place
  * @param version the run
  * @returns what was paid and gained
  */
 export function payRun(save: StorySave, version: HighwayVersion): RunPay {
-  if (version.pay > 0) moveMoney(save, `Highway run - ${version.name}`, version.pay);
+  const kept = payFromPrize(save, version.pay);
+  if (version.pay > 0) addPayment(save, `Highway run - ${version.name}`, version.pay);
+  save.money += kept;
   save.rep += version.rep;
-  if (version.isFirst && !save.done.includes(FIRST_RUN_ID)) save.done.push(FIRST_RUN_ID);
-  return { paid: version.pay, rep: version.rep };
+  if (version.isFirst) {
+    if (!save.done.includes(FIRST_RUN_ID)) save.done.push(FIRST_RUN_ID);
+  } else {
+    save.hw = { day: version.day, done: (save.hw && save.hw.day === version.day ? save.hw.done : 0)
+      + 1 };
+  }
+  return { paid: kept, loanShare: version.pay - kept, rep: version.rep };
 }
 
 const TRAFFIC_WORDS = [[0.35, 'LIGHT'], [0.8, 'MEDIUM'], [1.15, 'HEAVY'], [9, 'PACKED']] as const;

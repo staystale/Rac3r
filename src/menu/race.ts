@@ -239,6 +239,7 @@ export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsAc
 function addPayLines(panel: HTMLElement, story: NonNullable<ResultsActions['story']>) {
   const pay = story.pay, money = (amount: number) => '£' + amount.toLocaleString('en-GB');
   addElement(panel, 'div', 'HIGHWAY RUN · ' + story.name + ' · PAID ' + money(pay.paid), 'sub');
+  if (pay.loanShare) addElement(panel, 'div', 'THE LOAN TOOK ' + money(pay.loanShare), 'sub');
   addElement(panel, 'div', 'REP +' + pay.rep, 'sub');
 }
 

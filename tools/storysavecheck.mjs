@@ -556,7 +556,8 @@ check('highway: easier difficulties pay slightly more, rep raises it slowly', ['
 const firstRun = H.offerNow(dayA, runner);
 check('highway: the first run after the driving test is the fixed 5 km, none before the licence',
   firstRun.isFirst && firstRun.km === 5 && firstRun.finishCode === 'km5'
-  && JSON.stringify(firstRun) === JSON.stringify(H.offerNow(dayB, runner))
+  && JSON.stringify({ ...firstRun, day: 0 }) === JSON.stringify({ ...H.offerNow(dayB, runner),
+    day: 0 })
   && !H.offerNow(dayA, S.newSave('game')).isFirst);
 const runMoneyBefore = runner.money, repBefore = runner.rep;
 const paidRun = H.payRun(runner, firstRun);
@@ -589,6 +590,37 @@ check('highway: scenery is locked by rep (countryside only at rep 0, all three a
   + 'every road is used, every key is one the highway has', sceneryLow.size === 1
   && sceneryLow.has('countryside') && sceneryHigh.size === 3 && roadsSeen.size === H.ROADS.length
   && H.ROADS.every((road) => road in HW_ROADS) && H.SCENERY_REP.every(([key]) => key in HW_SCENERY));
+
+// a finished version is gone and the next is on offer at once; a crash-out uses nothing up
+const finisher = S.newSave('game');
+finisher.licences = ['driving'];
+finisher.done = [H.FIRST_RUN_ID];
+const todayOne = H.offerNow(dayA, finisher);
+const sameAgain = H.offerNow(dayA, finisher);
+H.payRun(finisher, todayOne);
+const todayTwo = H.offerNow(dayA, finisher);
+H.payRun(finisher, todayTwo);
+const todayThree = H.offerNow(dayA, finisher);
+check('highway: a finished version is replaced at once by the next in line (a different name), '
+  + 'a version not finished stays; the count is for that Story day only',
+JSON.stringify(todayOne) === JSON.stringify(sameAgain) && todayTwo.name !== todayOne.name
+  && todayThree.name !== todayTwo.name && finisher.hw.done === 2 && finisher.hw.day === dayA.day
+  && H.offerNow(dayB, finisher).name === H.versionOf(dayB, S.newSave('game')).name
+  && S.decodeSave(S.encodeSave(finisher)).save.hw.done === 2);
+// the loan takes its share of a highway run's pay, in one system with every other prize
+const owing = S.newSave('game');
+owing.licences = ['driving'];
+owing.done = [H.FIRST_RUN_ID];
+B.takeLoan(owing, 'short');
+const owingMoney = owing.money, owedBefore = owing.loan.owed, runDue = H.offerNow(dayA, owing);
+const loanRun = H.payRun(owing, runDue);
+check('highway: with a loan held, its share comes off the pay (' + loanRun.loanShare + ' of '
+  + runDue.pay + '), the loan owes that much less, the bank lines add up to the money',
+loanRun.loanShare === Math.floor(runDue.pay * 40 / 100) && loanRun.paid === runDue.pay
+  - loanRun.loanShare && owing.money === owingMoney + loanRun.paid
+  && owing.loan.owed === owedBefore - loanRun.loanShare
+  && owing.payments[0].amount + owing.payments[1].amount === loanRun.paid
+  && owing.payments[0].what.startsWith('Highway run'));
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);
