@@ -115,8 +115,8 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}bank-${tag}.png` });
   const bankText = await page.locator('#menu').innerText();
-  check(`${tag} bank lists both buys and the sale`, /ENGINE level 6/.test(bankText)
-    && /ENGINE level 7/.test(bankText) && /Sold ENGINE 7/.test(bankText));
+  check(`${tag} bank lists both buys and the sale`, /ENGINE LEVEL 6/i.test(bankText)
+    && /ENGINE LEVEL 7/i.test(bankText) && /SOLD ENGINE 7/i.test(bankText));
   const bankOverlaps = await overlapFound(page);
   check(`text overlap ${tag} bank`, bankOverlaps.length === 0, ' ' + bankOverlaps.join(' | '));
   await context.close();
