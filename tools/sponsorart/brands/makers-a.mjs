@@ -3,7 +3,7 @@
 // make is a badge with a comic twist on its name (never a copy of the real logo): its emblem is one
 // function of (pic, cx, cy, radius) used for the die-cut sticker (radius 6.5) and the board (16).
 import { rampOf, rimStops, ovalMask, polyMask, lineMask, fillMask, outline, Mask, CHROME, GOLD } from '../style.mjs';
-import { makerDesign, blob, slab, facet, stroke, dot, inked } from '../motifs.mjs';
+import { makerDesign, figure, blob, slab, facet, stroke, dot, inked } from '../motifs.mjs';
 
 const WHITE = rampOf('#fbfcfe', 0.4), INK = '#0b0d12';
 const ramp = (base) => rimStops(rampOf(base));
@@ -33,19 +33,25 @@ function goat(pic, cx, cy, r) {
   dot(pic, cx + r * 1.1, cy + r * 0.4, r / 4, INK);
 }
 
-// SUBAROO (Subaru): a big leaping kangaroo, tail out behind
+// SUBAROO (Subaru): a boxing kangaroo, upright, tall ears, big tail and foot, a red glove out front
 function subaroo(pic, cx, cy, r) {
-  const roo = '#f0b060';
-  stroke(pic, cx - r * 0.3, cy + r * 0.4, cx - r * 0.95, cy + r * 0.55, roo, r / 3);
-  stroke(pic, cx - r * 0.95, cy + r * 0.55, cx - r * 1.35, cy + r * 0.15, roo, r / 3.4);
-  facet(pic, [[cx - r * 0.45, cy + r * 0.5], [cx - r * 0.25, cy - r * 0.35], [cx + r * 0.3, cy - r * 0.55], [cx + r * 0.55, cy - r * 0.05],
-    [cx + r * 0.3, cy + r * 0.45]], roo);
-  facet(pic, [[cx - r * 0.35, cy + r * 0.2], [cx + r * 0.3, cy + r * 0.4], [cx + r * 1.15, cy + r * 0.85], [cx + r * 0.75, cy + r * 1.0], [cx - r * 0.1, cy + r * 0.8]], roo);
-  blob(pic, cx + r * 0.55, cy - r * 0.7, r * 0.3, r * 0.24, roo);
-  stroke(pic, cx + r * 0.45, cy - r * 0.85, cx + r * 0.4, cy - r * 1.15, roo, r / 6);
-  stroke(pic, cx + r * 0.65, cy - r * 0.88, cx + r * 0.72, cy - r * 1.15, roo, r / 6);
-  stroke(pic, cx + r * 0.45, cy - r * 0.3, cx + r * 0.85, cy - r * 0.35, roo, r / 5);
-  dot(pic, cx + r * 0.68, cy - r * 0.72, r / 7, INK);
+  const roo = '#e8a85a', belly = '#f8dcae', dark = '#b0702e';
+  figure(pic, cx, cy, r, [
+    { colour: dark, poly: [[7, 9], [7, 11.2], [2.5, 12.8], [1, 13], [1, 11.6], [4.5, 10]] },
+    { colour: roo, poly: [[7.6, 10.5], [7.8, 7], [9.6, 5.2], [11.4, 5.4], [11.6, 8.4], [10.6, 11]] },
+    { colour: belly, oval: [10.5, 8.2, 0.9, 1.7] },
+    { colour: dark, oval: [8.6, 10.4, 2.1, 2] },
+    { colour: dark, poly: [[8.6, 11.6], [14.8, 11.8], [15.2, 13], [8.6, 13]] },
+    { colour: roo, line: [10, 6, 11.6, 4.3, 2] },
+    { colour: roo, oval: [11.8, 4, 1.5, 1.3] },
+    { colour: roo, poly: [[12, 3.2], [15.6, 4.6], [15.6, 5.6], [12, 5.4]] },
+    { colour: roo, line: [10.9, 3, 10, 0.9, 1.3] },
+    { colour: roo, line: [12.6, 2.8, 13.2, 0.9, 1.3] },
+    { colour: roo, line: [11, 7, 13.6, 7.2, 1.3] },
+    { colour: '#d8262d', oval: [15.2, 7.2, 1.7, 1.7] },
+    { colour: INK, oval: [12.8, 3.8, 0.45, 0.45] },
+    { colour: INK, oval: [15.4, 4.7, 0.45, 0.45] },
+  ]);
 }
 
 // TOYOTER (Toyota): a big wind-up key: two loops, a shaft, a ridged end - a toy
@@ -113,33 +119,32 @@ function bmv(pic, cx, cy, r) {
   stroke(pic, cx + r * 0.14, cy - r * 0.12, cx, cy + r * 0.12, '#fbfcfe', r / 6);
 }
 
-// ORDI (Audi): two big linked rings with an oar rowing through them
+// ORDI (Audi): four linked rings in a row with an oar rowing through them
 function ordi(pic, cx, cy, r) {
-  stroke(pic, cx - r * 1.1, cy + r * 0.85, cx + r * 1.0, cy - r * 0.7, '#9a6a30', r / 2.6);
-  facet(pic, [[cx + r * 0.75, cy - r * 0.95], [cx + r * 1.4, cy - r * 0.6], [cx + r * 1.1, cy - r * 0.15], [cx + r * 0.6, cy - r * 0.6]], '#d8262d');
-  for (const dx of [-0.45, 0.45]) {
-    const ring = ovalMask(pic.width, pic.height, cx + r * dx, cy, r * 0.68, r * 0.68);
-    outline(pic, ring, INK);
-    fillMask(pic, ring, '#e0e6ee');
-    outline(pic, ovalMask(pic.width, pic.height, cx + r * dx, cy, r * 0.38, r * 0.38), INK);
-    fillMask(pic, ovalMask(pic.width, pic.height, cx + r * dx, cy, r * 0.38, r * 0.38), '#7a828f');
-  }
+  const rings = [4.4, 8.1, 11.8, 15.5].map((x, index) => [
+    { colour: index % 2 ? '#f2f5fa' : '#b8c2d0', oval: [x, 8, 3.3, 3.3] },
+    { colour: '#1d2028', oval: [x, 8, 1.7, 1.7] }]);
+  figure(pic, cx, cy, r, [...rings.flat(),
+    { colour: '#e0a850', line: [1.5, 12.6, 15.5, 2.6, 1.1] },
+    { colour: '#d8262d', poly: [[13.6, 3.2], [16, 0.8], [18.8, 2], [16.2, 4.6]] },
+  ]);
 }
 
-// VOLVOH (Volvo): a big astonished face in a chrome ring, with the arrow off its shoulder: OH!
+// VOLVOH (Volvo): a big astonished face in a chrome ring, with a red arrow off its shoulder: OH!
 function volvoh(pic, cx, cy, r) {
-  blob(pic, cx - r * 0.1, cy + r * 0.05, r * 0.95, r * 0.95, '#c8d0dc');
-  blob(pic, cx - r * 0.1, cy + r * 0.05, r * 0.7, r * 0.7, '#1b2a4a');
-  for (const side of [-1, 1]) {
-    const eye = ovalMask(pic.width, pic.height, cx - r * 0.1 + side * r * 0.3, cy - r * 0.18, r * 0.2, r * 0.27);
-    fillMask(pic, eye, '#fbfcfe');
-    dot(pic, cx - r * 0.1 + side * r * 0.3, cy - r * 0.14, r / 4.5, INK);
-  }
-  const mouth = ovalMask(pic.width, pic.height, cx - r * 0.1, cy + r * 0.38, r * 0.3, r * 0.34);
-  fillMask(pic, mouth, '#fbfcfe');
-  fillMask(pic, ovalMask(pic.width, pic.height, cx - r * 0.1, cy + r * 0.38, r * 0.14, r * 0.18), '#1b2a4a');
-  inked(pic, cx + r * 0.6, cy - r * 0.6, cx + r * 1.2, cy - r * 0.98, '#c8d0dc', r / 3);
-  facet(pic, [[cx + r * 1.45, cy - r * 1.1], [cx + r * 0.95, cy - r * 1.05], [cx + r * 1.3, cy - r * 0.6]], '#c8d0dc');
+  const steel = '#dfe5ee', navy = '#1b2a4a', white = '#fbfcfe', red = '#d8262d';
+  figure(pic, cx, cy, r, [
+    { colour: red, line: [11.6, 5, 16, 2, 1.6] },
+    { colour: red, poly: [[18.6, 0.4], [14.2, 0.8], [18.2, 4.8]] },
+    { colour: steel, oval: [8, 8.2, 5.4, 5.4] },
+    { colour: navy, oval: [8, 8.2, 3.9, 3.9] },
+    { colour: white, oval: [6.2, 6.4, 1.1, 1.4] },
+    { colour: white, oval: [9.8, 6.4, 1.1, 1.4] },
+    { colour: INK, oval: [6.4, 6.7, 0.5, 0.6] },
+    { colour: INK, oval: [9.6, 6.7, 0.5, 0.6] },
+    { colour: white, oval: [8, 10.2, 1.7, 1.8] },
+    { colour: navy, oval: [8, 10.2, 0.6, 0.7] },
+  ]);
 }
 
 // CHEVVY (Chevrolet): a gold bow tie with a curly moustache - dressed to drive
@@ -184,19 +189,23 @@ function dyehatsu(pic, cx, cy, r) {
   slab(pic, cx - r * 1.35, cy + r * 0.42, r * 2.7, r * 0.34, '#2a2d34', 1);
 }
 
-// SUZOOKI (Suzuki): a zebra's head side-on, big, facing right - a zoo
+// SUZOOKI (Suzuki): a big grey elephant, trunk curled up - a zoo
 function suzooki(pic, cx, cy, r) {
-  const w = pic.width, h = pic.height;
-  const head = polyMask(w, h, [[cx - r * 0.8, cy - r * 0.5], [cx + r * 0.5, cy - r * 0.6], [cx + r * 1.4, cy + r * 0.2], [cx + r * 1.3, cy + r * 0.7],
-    [cx + r * 0.4, cy + r * 0.75], [cx - r * 0.5, cy + r * 0.95], [cx - r * 0.9, cy + r * 0.3]]);
-  facet(pic, [[cx - r * 0.5, cy - r * 0.5], [cx - r * 0.3, cy - r * 1.1], [cx + r * 0.1, cy - r * 0.55]], '#fbfcfe');
-  outline(pic, head, INK);
-  fillMask(pic, head, '#fbfcfe');
-  const stripes = lineMask(w, h, [[cx - r * 0.7, cy - r * 0.4, cx - r * 0.35, cy + r * 0.8, r / 2.6], [cx - r * 0.1, cy - r * 0.6, cx + r * 0.25, cy + r * 0.8, r / 2.6],
-    [cx + r * 0.5, cy - r * 0.5, cx + r * 0.8, cy + r * 0.2, r / 2.8]]);
-  fillMask(pic, new Mask(w, h, (x, y) => head.has(x, y) && stripes.has(x, y)), INK);
-  fillMask(pic, ovalMask(w, h, cx + r * 1.1, cy + r * 0.45, r * 0.3, r * 0.3), '#3a3d46');
-  dot(pic, cx + r * 0.7, cy - r * 0.15, r / 4, '#f7c81e');
+  const grey = '#a9b2c0', dark = '#7a8394';
+  figure(pic, cx, cy, r, [
+    { colour: grey, line: [2.5, 5, 1.5, 8, 1.2] },
+    { colour: grey, oval: [8, 6.3, 5.5, 3.8] },
+    { colour: dark, poly: [[3.5, 8], [6.5, 8], [6.5, 12.5], [3.5, 12.5]] },
+    { colour: grey, poly: [[4, 8], [7, 8], [7, 12.5], [4, 12.5]] },
+    { colour: dark, poly: [[8.5, 8], [11, 8], [11, 12.5], [8.5, 12.5]] },
+    { colour: grey, poly: [[9, 8], [12, 8], [12, 12.5], [9, 12.5]] },
+    { colour: grey, oval: [13, 5, 3, 3] },
+    { colour: grey, line: [15.5, 6, 16.5, 10, 2] },
+    { colour: grey, line: [16.5, 10, 18, 8.5, 1.8] },
+    { colour: '#d9a8b8', oval: [10.8, 5.5, 2, 2.6] },
+    { colour: '#fbfcfe', poly: [[15, 7], [17.5, 7.6], [15.2, 8.2]] },
+    { colour: INK, oval: [14.2, 4.2, 0.5, 0.5] },
+  ]);
 }
 
 // HIYUNDAI (Hyundai): a blue oval with a slanted H and a waving hand: hi there, bye then

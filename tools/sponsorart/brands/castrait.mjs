@@ -1,6 +1,7 @@
 // brands/castrait.mjs - CASTRAIT (oil; the Castrol parody, the name sounds like "castrate"): green
 // and red with white letters; the comic touch is a wincing oil drop and scissors closing in.
 import { Pix } from '../../thumbart/pixels.mjs';
+import { figure } from '../motifs.mjs';
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, ovalMask, polyMask, lineMask, badgePart, boardPlate, bevelText, textMask, bevelFill, outline, fillMask, newPic, boxMask, Mask, fieldPlate, fieldRim } from '../style.mjs';
 
@@ -64,21 +65,28 @@ function scissors(pic, left, top, length, thick) {
 const STICKER_DROP = ['...a...', '..aaa..', '..aaa..', '.aaaaaa'.slice(0, 7), 'aaaaaaa', 'aaaaaaa', 'aaaaaaa',
   '.aaaaa.'];
 
-/** @returns the CASTRAIT sticker: big scissors, tips open, red rings, die-cut */
+/** @returns the CASTRAIT sticker: the wincing oil drop with scissors closing in on it, die-cut */
 export const SHAPED = true;
 export const STICKER_SIZE = { width: 20, height: 14 };
 
 export function sticker(pic = newPic(20, 14)) {
-  const blades = lineMask(20, 14, [[1, 4, 15, 10, 2], [1, 10, 15, 4, 2]]);
-  outline(pic, blades, '#0b0d12');
-  bevelFill(pic, blades, rampOf('#d4dae4'));
-  for (const y of [3.5, 10.5]) {
-    const ring = ovalMask(20, 14, 16, y, 3, 3);
-    outline(pic, ring, '#0b0d12');
-    fillMask(pic, ring, RED.mid);
-    fillMask(pic, ovalMask(20, 14, 16, y, 1.1, 1.1), '#0b0d12');
-  }
-  pic.rect(8, 6, 2, 2, '#14161a');
+  const steel = '#d4dae4';
+  figure(pic, 10, 7, 7, [
+    { colour: steel, line: [17, 3.4, 9.2, 11, 1] },
+    { colour: steel, line: [17, 10.6, 9.2, 3, 1] },
+    { colour: '#d8262d', oval: [17.4, 3.2, 1.9, 1.9] },
+    { colour: '#d8262d', oval: [17.4, 10.8, 1.9, 1.9] },
+    { colour: INK, oval: [17.4, 3.2, 0.7, 0.7] },
+    { colour: INK, oval: [17.4, 10.8, 0.7, 0.7] },
+    { colour: '#f0a820', poly: [[5, 0.8], [8.6, 7.6], [1.4, 7.6]] },
+    { colour: '#f0a820', oval: [5, 9, 4, 3.8] },
+    { colour: '#ffd870', oval: [3.4, 8.2, 0.8, 1.2] },
+    { colour: INK, line: [3.2, 7.8, 4.2, 8.6, 0.6] },
+    { colour: INK, line: [4.2, 8.6, 3.2, 9.4, 0.6] },
+    { colour: INK, line: [6.8, 7.8, 5.8, 8.6, 0.6] },
+    { colour: INK, line: [5.8, 8.6, 6.8, 9.4, 0.6] },
+    { colour: INK, line: [4, 11.2, 6, 11.2, 0.6] },
+  ]);
   return pic;
 }
 

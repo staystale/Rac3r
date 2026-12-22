@@ -2,7 +2,7 @@
 // Aerial, MacLaren, Freeari, Aston Martyr, Lend Rover, Darcia, Mitsubushy, Madza, Seat, Em-Gee, Doge.
 // One emblem function each (pic, cx, cy, radius), a comic twist on the name, never a real logo.
 import { rampOf, rimStops, ovalMask, fillMask, outline, CHROME, GOLD } from '../style.mjs';
-import { makerDesign, blob, slab, facet, stroke, dot, inked } from '../motifs.mjs';
+import { makerDesign, figure, blob, slab, facet, stroke, dot, inked } from '../motifs.mjs';
 
 const INK = '#0b0d12';
 const ramp = (base) => rimStops(rampOf(base));
@@ -28,15 +28,25 @@ function citrone(pic, cx, cy, r) {
   facet(pic, [[cx + r * 0.1, cy - r * 0.8], [cx + r * 0.85, cy - r * 1.1], [cx + r * 0.45, cy - r * 0.6]], '#3aa04a');
 }
 
-// MERSHADY (Mercedes): a big three-pointed star, sunglasses across it
+// MERSHADY (Mercedes): a big three-pointed star in a dark disc, in sunglasses
 function mershady(pic, cx, cy, r) {
-  for (const a of [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]) {
-    const px = Math.cos(a + Math.PI / 2) * r * 0.3, py = Math.sin(a + Math.PI / 2) * r * 0.3;
-    facet(pic, [[cx + px, cy + py], [cx + Math.cos(a) * r * 1.1, cy + Math.sin(a) * r * 1.1], [cx - px, cy - py], [cx, cy]], '#e8ecf4');
-  }
-  slab(pic, cx - r * 0.95, cy - r * 0.2, r * 1.9, r * 0.45, '#0b0d12', 2);
-  dot(pic, cx - r * 0.55, cy - r * 0.08, r / 4, '#8cc8ff');
-  dot(pic, cx + r * 0.45, cy - r * 0.08, r / 4, '#8cc8ff');
+  const star = '#f2f5fa', hub = [10, 8], reach = 6.2;
+  const arms = [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6].map((angle) => {
+    const side = [Math.cos(angle + Math.PI / 2) * 2.2, Math.sin(angle + Math.PI / 2) * 2.2];
+    return { colour: star, poly: [[hub[0] + side[0], hub[1] + side[1]],
+      [hub[0] + Math.cos(angle) * reach, hub[1] + Math.sin(angle) * reach],
+      [hub[0] - side[0], hub[1] - side[1]], hub] };
+  });
+  figure(pic, cx, cy, r, [
+    { colour: '#aab3c4', oval: [10, 7, 6.6, 6.6] },
+    { colour: '#2a2d34', oval: [10, 7, 5.7, 5.7] },
+    ...arms,
+    { colour: INK, poly: [[6.4, 4.8], [9.6, 4.8], [9.2, 6.8], [7, 6.8]] },
+    { colour: INK, poly: [[10.4, 4.8], [13.6, 4.8], [13, 6.8], [10.8, 6.8]] },
+    { colour: INK, line: [9.4, 5.2, 10.6, 5.2, 1] },
+    { colour: '#8cc8ff', line: [7.2, 5.6, 8.4, 5.6, 0.9] },
+    { colour: '#8cc8ff', line: [11.6, 5.6, 12.8, 5.6, 0.9] },
+  ]);
 }
 
 // KIYA (Kia): a red oval and a chrome key - the key to it
@@ -100,19 +110,21 @@ function maclaren(pic, cx, cy, r) {
   for (const [dx, dy] of [[-0.9, -0.8], [0.8, -0.7], [-0.95, 0.1], [0.95, 0.3]]) stroke(pic, cx + r * dx, cy + r * dy, cx + r * (dx - 0.1), cy + r * (dy + 0.3), '#7fd8ff', r / 8);
 }
 
-// FREEARI (Ferrari): a big prancing donkey in black silhouette, long ears up
+// FREEARI (Ferrari): a donkey rearing up, head high, very long ears, pale muzzle
 function freeari(pic, cx, cy, r) {
-  const body = '#23262e';
-  blob(pic, cx - r * 0.2, cy + r * 0.1, r * 0.72, r * 0.42, body);
-  facet(pic, [[cx + r * 0.2, cy - r * 0.2], [cx + r * 0.55, cy - r * 0.85], [cx + r * 0.95, cy - r * 0.7], [cx + r * 0.7, cy + r * 0.15]], body);
-  blob(pic, cx + r * 1.0, cy - r * 0.55, r * 0.42, r * 0.3, body);
-  for (const dx of [0.72, 0.98]) stroke(pic, cx + r * dx, cy - r * 0.75, cx + r * (dx - 0.1), cy - r * 1.45, body, r / 3.5);
-  stroke(pic, cx + r * 0.35, cy + r * 0.1, cx + r * 0.95, cy - r * 0.05, body, r / 2.8);
-  stroke(pic, cx + r * 0.95, cy - r * 0.05, cx + r * 1.2, cy + r * 0.4, body, r / 2.8);
-  stroke(pic, cx - r * 0.55, cy + r * 0.4, cx - r * 0.7, cy + r * 1.0, body, r / 2.8);
-  stroke(pic, cx - r * 0.05, cy + r * 0.45, cx + r * 0.05, cy + r * 1.0, body, r / 2.8);
-  stroke(pic, cx - r * 0.85, cy - r * 0.05, cx - r * 1.2, cy + r * 0.45, body, r / 3.5);
-  dot(pic, cx + r * 1.12, cy - r * 0.62, r / 5, '#f7c81e');
+  const fur = '#9098a4', pale = '#f0ece4', dark = '#4a505c';
+  figure(pic, cx, cy, r, [
+    { colour: fur, poly: [[2, 13], [3.5, 7], [8, 3.8], [11, 8], [10, 13]] },
+    { colour: dark, line: [4.2, 7, 8.2, 4.4, 0.9] },
+    { colour: fur, poly: [[8, 3.6], [14, 4], [17.4, 6.4], [17.4, 9.4], [13, 9.6], [9.5, 8.2]] },
+    { colour: pale, oval: [16, 8, 2.3, 1.7] },
+    { colour: fur, line: [8.6, 3.6, 6.8, 0.8, 1.6] },
+    { colour: fur, line: [10.6, 3.6, 12, 0.6, 1.6] },
+    { colour: '#e8a8b0', line: [6.9, 1.6, 7.4, 2.4, 0.6] },
+    { colour: '#e8a8b0', line: [11.9, 1.4, 11.5, 2.4, 0.6] },
+    { colour: INK, oval: [12.6, 5.8, 0.6, 0.6] },
+    { colour: INK, oval: [17, 7.2, 0.5, 0.5] },
+  ]);
 }
 
 // ASTON MARTYR (Aston Martin): big wings and a halo, nothing else

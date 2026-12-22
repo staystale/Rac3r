@@ -1,7 +1,9 @@
 // brands/botch.mjs - BOTCH (the Bosch parody): a red disc, and wound round it a roll of silver
 // duct tape: everything is held together with it.
 import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, polyMask, Mask, fieldPlate, fieldRim } from '../style.mjs';
-import { layoutBoard } from '../motifs.mjs';
+import { layoutBoard, figure } from '../motifs.mjs';
+
+const INK = '#0b0d12';
 
 const RED = rampOf(TONES.red), TAPE = rampOf('#aeb4bd'), WHITE = rampOf('#fbfcfe', 0.4);
 
@@ -27,19 +29,21 @@ function tapeRoll(pic, cx, cy, radius) {
   fillMask(pic, hole, '#0b0d12');
 }
 
-/** @returns the BOTCH sticker: a fat silver roll of tape with a torn tab, die-cut */
+/** @returns the BOTCH sticker: a silver roll of duct tape on its cardboard core, a torn strip peeling off, die-cut */
 export const SHAPED = true;
 export const STICKER_SIZE = { width: 20, height: 14 };
 
 export function sticker(pic = newPic(20, 14)) {
-  const ring = ovalMask(20, 14, 9.5, 6.8, 6.6, 6.2);
-  const hole = ovalMask(20, 14, 9.5, 6.8, 2.7, 2.5);
-  const tab = polyMask(20, 14, [[12, 11], [18, 9], [19, 13], [14, 13]]);
-  outline(pic, ring.plus(tab), '#0b0d12');
-  fillMask(pic, tab, TAPE.light);
-  bevelFill(pic, ring.minus(hole), TAPE);
-  outline(pic, ovalMask(20, 14, 9.5, 6.8, 4.6, 4.2), TAPE.dark);
-  fillMask(pic, hole, '#0b0d12');
+  const silver = '#c8ced8', dark = '#7a828f';
+  figure(pic, 10, 7, 7, [
+    { colour: silver, poly: [[9, 10.6], [19, 9.4], [18.2, 11.2], [19, 12.4], [18, 13], [9, 13]] },
+    { colour: '#f2f5fa', line: [10, 11, 17.4, 10.4, 0.8] },
+    { colour: silver, oval: [8, 7, 6.6, 6.2] },
+    { colour: dark, oval: [8, 7, 4.2, 4] },
+    { colour: '#b88c52', oval: [8, 7, 3.4, 3.2] },
+    { colour: INK, oval: [8, 7, 1.9, 1.8] },
+    { colour: '#f2f5fa', line: [4, 3.6, 6, 2.4, 0.9] },
+  ]);
   return pic;
 }
 
