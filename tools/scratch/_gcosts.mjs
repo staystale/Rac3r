@@ -15,8 +15,8 @@ mkdirSync(OUT, { recursive: true });
 const MODE = process.env.GC_MODE || 'accept';
 const [WIDTH, HEIGHT] = (process.env.GC_SIZE || '390x844').split('x').map(Number);
 const TAG = `${MODE}-${WIDTH}x${HEIGHT}`;
-const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&police=1&menu=1'
-  + '&loadscreen=0&night=0&noaudio=1';
+const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&menu=1'
+  + '&loadscreen=0&night=0&noaudio=1' + (MODE === 'busted' ? '&police=1' : '');
 const LEVELS = { engine: 6, body: 4, suspension: 4, drivetrain: 4, quality: 8 };
 const MONEY = MODE === 'cantpay' || MODE === 'loan' ? 40 : 6000;
 const REP = 20;
@@ -31,7 +31,7 @@ const check = (name, ok, extra = '') => {
 const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: MONEY, rep: REP,
   licences: ['driving'], owned: [{ id: 'c1', carId: 'hatch-fwd', condition: 'good',
     levels: LEVELS }, { id: 'c2', carId: 'hatch-rwd', condition: 'good',
-    levels: { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 3 } }], done: ['tc5', H.FIRST_RUN_ID], tried: true, started: true } };
+    levels: { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 3 } }], done: ['tc5'], tried: true, started: true } };
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
   .save);
 const press = (page, text) => page.locator('#menu button', { hasText: text }).first().click();
@@ -135,6 +135,7 @@ async function driveHome(page) {
       marked = true;
       await hurtNow(page, HURT_B);
     }
+    if (Math.round((Date.now() - started) / 2000) % 15 === 0) console.log(`${TAG} t+${Math.round((Date.now() - started) / 1000)}s km ${km.toFixed(2)}`);
     if (await page.evaluate(() => window.__game.flow.state) === 'done') return true;
   }
   return false;
