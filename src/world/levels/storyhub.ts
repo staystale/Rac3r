@@ -11,8 +11,8 @@ import { prepBumps } from '../terrain.ts';
 import { lineSteps } from './tcgeo.ts';
 import { fieldHedgeBeds, fieldTrees, fieldZones, hedgeBeds, neighbourBays, parkLamps, parkProps }
   from './storyhubdress.ts';
-import { EXIT, EXIT_ARROW, PUBLIC, SITE, ISLAND_Y, myPitch, siteRoad, southRowX, northRowX,
-  islandRowX } from './storyhubmap.ts';
+import { FLOOR_HALF_X_M, FLOOR_HALF_Y_M, EXIT, EXIT_ARROW, PUBLIC, SITE, ISLAND_Y, myPitch,
+  siteRoad, southRowX, northRowX, islandRowX } from './storyhubmap.ts';
 import type { Level, Lane, Paint, Zone, Cover, Barrier } from '../types.ts';
 
 /** The level's name. */
@@ -20,12 +20,8 @@ export const STORY_HUB_NAME = 'HOME';
 
 // a pitch's hardstanding: the concrete pad under a neighbour's static (w x h m)
 const PAD = { w: 14, h: 7.5 };
-// the floor: its half sizes (the public road runs along its east end)
 // the kerb lines' colour (a pale pavement grey, as the Test Centre's)
 const KERB_COLOUR = '#c4c7cc';
-// (north-south it runs on well past the park: the fly comes down from the south over fields,
-// and the camera starts its landing several hundred metres short of the home)
-const FLOOR_HALF_X_M = 230, FLOOR_HALF_Y_M = 700;
 
 /** A painted box (centre and size, m): a pitch's marked edge. */
 const box = (x: number, y: number, width: number, height: number): Paint =>

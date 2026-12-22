@@ -3,8 +3,8 @@
 // lines on the green, the lamp posts, the signs at the gate, the trees and the hedge round the
 // park. Seeded, so a level is data. Existing props, plus props/parkbits.ts.
 import { lineSteps, seeded } from './tcgeo.ts';
-import { ISLAND_Y, FRONT_OFF_M, SITE, EXIT, STATIC, myPitch, southRowX, northRowX, islandRowX }
-  from './storyhubmap.ts';
+import { FLOOR_HALF_X_M, FLOOR_HALF_Y_M, ISLAND_Y, FRONT_OFF_M, SITE, EXIT, STATIC, myPitch,
+  southRowX, northRowX, islandRowX } from './storyhubmap.ts';
 import type { Bay } from '../bays.ts';
 import type { Point, Prop, Zone } from '../types.ts';
 import { SURFACES } from '../surfaces.ts';
@@ -166,7 +166,7 @@ export function hedgeBeds(): Point[] {
 // farmland): hedgerows, m - the east-west lines' y, the north-south lines' x, how far west and east
 // they run (the public road is at x 190), the gap between their bushes (sparser than the park's:
 // they are seen from high up), and a tree along them every so many metres
-const FIELDS = { rowsY: [-640, -520, -390, -250, -130, 130, 250, 390, 520, 640],
+const FIELDS = { rowsY: [-640, -520, -390, -250, -95, 95, 250, 390, 520, 640],
   colsX: [-170, -40, 120], west: -225, east: 180, gapM: 5, treeEveryM: 28 };
 
 /** @returns the hedgerows' lines (from, to) outside the park's tree line */
@@ -175,7 +175,7 @@ function fieldLines(): [Point, Point][] {
   const rows = rowsY.map((y): [Point, Point] => [[west, y], [east, y]]);
   // (the north-south hedges run between the outer rows and the rows nearest the park)
   const cols = colsX.flatMap((x): [Point, Point][] =>
-    [[[x, -660], [x, -130]], [[x, 130], [x, 660]]]);
+    [[[x, -660], [x, -95]], [[x, 95], [x, 660]]]);
   return [...rows, ...cols];
 }
 
@@ -198,12 +198,13 @@ export function fieldTrees(): Prop[] {
  * @returns the fields as zones
  */
 export function fieldZones(): Zone[] {
-  const { rowsY, colsX, west, east } = FIELDS;
-  const northEdges = [-700, ...rowsY.filter((y) => y < 0)];
-  const southEdges = [...rowsY.filter((y) => y > 0), 700];
+  const { rowsY, colsX, east } = FIELDS;
+  const northEdges = [-FLOOR_HALF_Y_M, ...rowsY.filter((y) => y < 0)];
+  const southEdges = [...rowsY.filter((y) => y > 0), FLOOR_HALF_Y_M];
   const bands = [...northEdges.slice(1).map((y, i): Point => [northEdges[i], y]),
     ...southEdges.slice(1).map((y, i): Point => [southEdges[i], y])];
-  const edgesX = [west, ...colsX, east];
+  // (the fields run out to the floor's sides: east of the public road too, under it)
+  const edgesX = [-FLOOR_HALF_X_M, ...colsX, east, FLOOR_HALF_X_M];
   return bands.flatMap(([top, bottom], band) => edgesX.slice(1).map((right, col): Zone => {
     const left = edgesX[col], surface = seeded(band * 7.3 + col * 2.9) > 0.45
       ? SURFACES.grass : SURFACES.grassLong;
