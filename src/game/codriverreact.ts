@@ -10,12 +10,13 @@
 // idea; the clips play through the game's one sound path (audiosfx.ts, the CAR group), so the
 // master volume and the CO-DRIVER mute apply.
 //
-// PRIORITY: a reaction wins over a routine call (the routine's clip is cut off and its next call
-// waits: reactionHolds), and a bigger reaction cuts a smaller one off (WRECKED over ROLL over HIT
-// over TIP); never two at once. A complaint is the lowest: only in a quiet spell, never close to
-// a crash. An event waits HOLD_S for the voice and is dropped, never said late. A reaction
-// that has been said takes the smaller ones of the same crash with it (a wreck is not also a
-// hit), and a wreck is said after a roll, not over it. A cooldown per idea keeps it from nagging.
+// PRIORITY: a reaction wins over a routine call (the routine's clip is cut off and its next
+// call waits: reactionHolds). A TIP is cut off by any bigger reaction; the others wait their
+// turn (a wreck does not talk over a roll); never two at once. A complaint is the lowest: only
+// in a quiet spell, never close to a crash. An event waits HOLD_S for the voice and is dropped,
+// never said late. A reaction that has been said takes the smaller ones of the same crash with
+// it (a wreck is not also a hit), and a wreck is said after a roll, not over it. A cooldown per
+// idea keeps it from nagging.
 import { LEVEL } from '../world/state.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { tooInjured } from '../damage.ts';
@@ -248,7 +249,8 @@ function pick(nowS: number, kind: 'dakar' | 'rally'): void {
       continue;
     }
     if (idea === 'wrecked' && RUN.wasRolling) continue;
-    const busy = nowS < RUN.endS && PRIORITY.indexOf(RUN.playing) <= PRIORITY.indexOf(idea);
+    // (only a tip is cut off: a bigger crash does not talk over a roll or a hit)
+    const busy = nowS < RUN.endS && RUN.playing !== 'tip';
     if (busy || nowS - (RUN.lastSaid[idea] ?? -1e9) < COOLDOWN_S[idea]) continue;
     say(idea, idea, nowS);
     return;
