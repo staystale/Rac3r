@@ -23,7 +23,10 @@ async function shoot(size, variantQuery, set, spot) {
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
   await page.evaluate(([level, weather, hour]) => window.__game.launch(level, 'rally-4x4',
     { ai: 0, laps: 1, weather, time: hour }), [levelId, set[1], set[2]]);
-  await page.waitForTimeout(1500);
+  // (the loading card is over when the level is shown)
+  await page.waitForFunction(async () => !(await import('/src/game/loading.ts')).loadingNow(),
+    null, { timeout: 120000, polling: 500 });
+  await page.waitForTimeout(1000);
   await page.mouse.click(width / 2, height / 2);
   const found = await page.evaluate(async ([label, advert]) => {
     const game = window.__game, tw = await import('/src/world/tyrewall.ts');
