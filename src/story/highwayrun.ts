@@ -13,12 +13,14 @@ import type { StoryDiff, StorySave } from './save.ts';
 
 /** The id kept in the save's done list once the first run is finished. */
 export const FIRST_RUN_ID = 'hw-first';
-// pounds a reset costs: it mends the car and puts it back on the road, so it comes off the pay
-export const RESET_COST = 25;
 // pounds: pay rounds to this
 const PAY_ROUND = 5;
 // the rep that adds one whole base pay to every run (pay grows slowly through Story)
 const REP_PER_BASE = 500;
+// rep: a finished run's base gain, and how many times that a hardest run gives (x1 .. x3)
+const REP_BASE = 2, REP_HARDEST = 3;
+// how much of the hardness (0 easiest .. 1 hardest) each part makes up: they add to 1
+const HARD_TRAFFIC = 0.5, HARD_LITTER = 0.25, HARD_NIGHT = 0.25;
 // the longest a version's name may be: the bank line "Highway run - NAME" is 32 characters at most
 export const NAME_MAX = 18;
 
@@ -75,7 +77,47 @@ export const MOODS: Mood[] = [
     traffic: [0.8, 1.2], litter: [1, 2] },
   { name: 'HOLIDAY EXODUS', mood: 'THE WHOLE COUNTRY, GOING SOUTH', isNight: false,
     traffic: [1.0, 1.4], litter: [0.5, 1.5] },
+  { name: 'POST-PUB DRIVERS', mood: 'CLOSING TIME, EVERY LANE AT ONCE', isNight: true,
+    traffic: [0.5, 0.9], litter: [1, 2] },
+  { name: 'MARKET DAY', mood: 'TRACTORS, VANS AND A GOAT', isNight: false,
+    traffic: [0.7, 1.1], litter: [1, 2] },
+  { name: 'WEDDING CONVOY', mood: 'RIBBONS ON THE BONNET, RAGE IN THE MIRROR', isNight: false,
+    traffic: [0.8, 1.1], litter: [0.5, 1] },
+  { name: 'TRUCKERS TUESDAY', mood: 'ARTICULATED ARGUMENTS', isNight: false,
+    traffic: [1.0, 1.4], litter: [1, 2] },
+  { name: 'FOOTBALL FANS', mood: 'COACHES, SCARVES AND CHANTING', isNight: false,
+    traffic: [1.1, 1.5], litter: [1, 2] },
+  { name: 'GRAVEYARD SHIFT', mood: 'TIRED NURSES AND TIRED VANS', isNight: true,
+    traffic: [0.2, 0.5], litter: [0.5, 1] },
+  { name: 'SEASIDE RUSH', mood: 'THE SUN IS OUT, SENSE IS NOT', isNight: false,
+    traffic: [1.0, 1.4], litter: [0.5, 1.5] },
+  { name: 'FESTIVAL TRAFFIC', mood: 'TENTS ON EVERY ROOF', isNight: false,
+    traffic: [0.9, 1.3], litter: [1.5, 2.5] },
+  { name: 'RUSH HOUR PANIC', mood: 'ONE GAP, TWENTY DRIVERS', isNight: false,
+    traffic: [1.3, 1.5], litter: [0.5, 1] },
+  { name: 'LEARNER DRIVERS', mood: 'L PLATES AS FAR AS YOU CAN SEE', isNight: false,
+    traffic: [0.6, 1.0], litter: [0, 0.5] },
+  { name: 'MIDNIGHT MOVERS', mood: 'A SOFA ON EVERY SECOND VAN', isNight: true,
+    traffic: [0.5, 0.9], litter: [2, 3] },
+  { name: 'SKIP LORRY ALLEY', mood: 'THINGS FALL OFF THINGS', isNight: false,
+    traffic: [0.5, 0.9], litter: [2.5, 3] },
+  { name: 'MOTORHOME MARCH', mood: 'SLOW, WIDE AND CHEERFUL', isNight: false,
+    traffic: [0.8, 1.2], litter: [0.5, 1] },
+  { name: 'LITTER LOUTS', mood: 'THE ROAD IS THE BIN', isNight: false,
+    traffic: [0.4, 0.8], litter: [2.5, 3] },
+  { name: 'NIGHT OWLS', mood: 'FULL BEAM, NO APOLOGIES', isNight: true,
+    traffic: [0.4, 0.8], litter: [0.5, 1.5] },
+  { name: 'BOY RACER NIGHT', mood: 'BIG EXHAUSTS, SMALL ENGINES', isNight: true,
+    traffic: [0.7, 1.1], litter: [1, 2] },
+  { name: 'THE LONG WAY ROUND', mood: 'NOBODY KNOWS THE WAY', isNight: false,
+    traffic: [0.4, 0.7], litter: [0, 1] },
 ];
+
+// the roads a version may be on (highway/presets.ts HW_ROADS), all open from the start
+export const ROADS = ['motorway', 'interstate', 'dual', 'walled', 'twisty'];
+// the sceneries (highway/presets.ts HW_SCENERY) and the rep that opens each: a PROPOSAL
+export const SCENERY_REP: [string, number][] = [['countryside', 0], ['stockholm', 30],
+  ['canyon', 80]];
 
 // the start hours (0-23) a night run and a day run begin at
 const NIGHT_HOURS = [22, 23, 0, 1, 2], DAY_HOURS = [9, 10, 11, 12, 13, 14, 15, 16];
@@ -85,14 +127,17 @@ export interface HighwayVersion {
   isFirst: boolean;   // the fixed first run after the driving test
   name: string; mood: string;
   finishCode: string; km: number;   // the highway's finish code (highway/finish.ts), and its km
+  road: string; scenery: string;   // the road type and its scenery (highway/presets.ts)
   traffic: number; litter: number;   // the highway's sliders (traffic 0-1.5, litter 0-3)
   isNight: boolean; hour: number;   // the start hour the event's clock begins at
-  pay: number;   // pounds for finishing, before any resets are taken off
+  pay: number;   // pounds for finishing
+  rep: number;   // the rep a finish gives
 }
 
 /** The fixed first run: just survive 5 km, light traffic, by day. */
 const FIRST_RUN = { name: 'FIRST RUN', mood: 'JUST SURVIVE 5 KILOMETRES', finishCode: 'km5',
-  km: 5, traffic: 0.4, litter: 0.5, isNight: false, hour: 11 };
+  road: 'motorway', scenery: 'countryside', km: 5, traffic: 0.4, litter: 0.5, isNight: false,
+  hour: 11 };
 
 /**
  * What a run pays: the length's base, more for heavier traffic, more litter and night, then the
@@ -115,7 +160,22 @@ export function payOf(spec: { code: string; traffic: number; litter: number; isN
   return Math.round(raw / PAY_ROUND) * PAY_ROUND;
 }
 
-/** A number from a band, to a tenth; a whole pick from a list. */
+/**
+ * The rep a finished run gives: REP_BASE, times 1 (the easiest) up to REP_HARDEST (the hardest) by
+ * how hard it is - the traffic and litter against the sliders' tops, and night - rounded.
+ * @param spec the run's traffic, litter and whether it is at night
+ * @param spec.traffic the traffic slider
+ * @param spec.litter the litter slider
+ * @param spec.isNight a night run
+ * @returns rep points
+ */
+export function repOf(spec: { traffic: number; litter: number; isNight: boolean }): number {
+  const hardness = Math.min(1, spec.traffic / TRAFFIC_TOP) * HARD_TRAFFIC
+    + Math.min(1, spec.litter / LITTER_TOP) * HARD_LITTER + (spec.isNight ? HARD_NIGHT : 0);
+  return Math.round(REP_BASE * (1 + (REP_HARDEST - 1) * Math.min(1, hardness)));
+}
+
+/** A number from a band, to a tenth. */
 const between = (random: () => number, band: [number, number]): number =>
   Math.round((band[0] + random() * (band[1] - band[0])) * 10) / 10;
 
@@ -133,9 +193,14 @@ export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
   const hours = mood.isNight ? NIGHT_HOURS : DAY_HOURS;
   const spec = { code: length.code, traffic: between(random, mood.traffic),
     litter: between(random, mood.litter), isNight: mood.isNight };
+  const hour = hours[Math.floor(random() * hours.length)];
+  // (the road and its scenery after the rest: the scenery from those open at this rep)
+  const road = ROADS[Math.floor(random() * ROADS.length)];
+  const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
+  const scenery = open[Math.floor(random() * open.length)][0];
   return { isFirst: false, name: mood.name, mood: mood.mood, finishCode: length.code,
-    km: length.km, traffic: spec.traffic, litter: spec.litter, isNight: mood.isNight,
-    hour: hours[Math.floor(random() * hours.length)], pay: payOf(spec, save.diff, save.rep) };
+    km: length.km, road, scenery, traffic: spec.traffic, litter: spec.litter,
+    isNight: mood.isNight, hour, pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
 }
 
 /**
@@ -151,27 +216,26 @@ export function offerNow(today: StoryDay, save: StorySave): HighwayVersion {
   }
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };
-  return { isFirst: true, ...FIRST_RUN, pay: payOf(spec, save.diff, save.rep) };
+  return { isFirst: true, ...FIRST_RUN, pay: payOf(spec, save.diff, save.rep),
+    rep: repOf(spec) };
 }
 
-/** What a finished run paid: the pay, the resets taken off it and what the player got. */
-export interface RunPay { gross: number; resets: number; taken: number; paid: number }
+/** What a finished run gave: the money paid and the rep gained. */
+export interface RunPay { paid: number; rep: number }
 
 /**
- * Pays a finished run: the pay less the resets (never below nothing), as a BARCLUNKS line
- * "Highway run - NAME"; the first run is marked done. A run not finished pays nothing: this is
- * never called for it.
+ * Pays a finished run: the pay as a BARCLUNKS line "Highway run - NAME", the rep onto the save;
+ * the first run is marked done. Resets are free. A run not finished pays nothing and costs
+ * nothing: this is never called for it.
  * @param save the save, changed in place
  * @param version the run
- * @param resets how many times RESET was used in the run
- * @returns what was paid
+ * @returns what was paid and gained
  */
-export function payRun(save: StorySave, version: HighwayVersion, resets: number): RunPay {
-  const taken = Math.min(version.pay, resets * RESET_COST);
-  const paid = version.pay - taken;
-  if (paid > 0) moveMoney(save, `Highway run - ${version.name}`, paid);
+export function payRun(save: StorySave, version: HighwayVersion): RunPay {
+  if (version.pay > 0) moveMoney(save, `Highway run - ${version.name}`, version.pay);
+  save.rep += version.rep;
   if (version.isFirst && !save.done.includes(FIRST_RUN_ID)) save.done.push(FIRST_RUN_ID);
-  return { gross: version.pay, resets, taken, paid };
+  return { paid: version.pay, rep: version.rep };
 }
 
 const TRAFFIC_WORDS = [[0.35, 'LIGHT'], [0.8, 'MEDIUM'], [1.15, 'HEAVY'], [9, 'PACKED']] as const;

@@ -12,6 +12,7 @@ import { HOMES } from '../src/story/homes.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';
 import * as H from '../src/story/highwayrun.ts';
+import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
@@ -517,10 +518,10 @@ const versionA = H.versionOf(dayA, runner);
 check('highway: the same day gives the same version, another day another name',
   JSON.stringify(versionA) === JSON.stringify(H.versionOf(dayA, runner))
   && H.versionOf(dayB, runner).name !== versionA.name);
-check('highway: every name is short enough for its bank line and unique, 13 of them',
+check('highway: every name is short enough for its bank line and unique, 30 of them',
   H.MOODS.every((mood) => mood.name.length <= H.NAME_MAX
     && S.cleanWords('Highway run - ' + mood.name) === 'Highway run - ' + mood.name)
-  && new Set(H.MOODS.map((mood) => mood.name)).size === H.MOODS.length);
+  && new Set(H.MOODS.map((mood) => mood.name)).size === H.MOODS.length && H.MOODS.length === 30);
 const seenNames = new Set(), pays = [], lengthCount = { km5: 0, km10: 0, km20: 0 };
 let nightPay = 0, nightN = 0, dayPay = 0, dayN = 0, inBand = true;
 for (let day = 0; day < 600; day++) {
@@ -557,18 +558,37 @@ check('highway: the first run after the driving test is the fixed 5 km, none bef
   firstRun.isFirst && firstRun.km === 5 && firstRun.finishCode === 'km5'
   && JSON.stringify(firstRun) === JSON.stringify(H.offerNow(dayB, runner))
   && !H.offerNow(dayA, S.newSave('game')).isFirst);
-const runMoneyBefore = runner.money;
-const paidRun = H.payRun(runner, firstRun, 2);
-check('highway: a finished run pays less the resets, writes the bank line, marks the firstRun run '
-  + 'done, then today\'s version is on offer', paidRun.paid === firstRun.pay - 2 * H.RESET_COST
-  && runner.money === runMoneyBefore + paidRun.paid
+const runMoneyBefore = runner.money, repBefore = runner.rep;
+const paidRun = H.payRun(runner, firstRun);
+check('highway: a finished run pays the full pay (resets are free), writes the bank line, adds '
+  + 'its rep, marks the first run done, then today\'s version is on offer',
+paidRun.paid === firstRun.pay && runner.money === runMoneyBefore + firstRun.pay
   && runner.payments[0].what === 'Highway run - FIRST RUN'
-  && runner.payments[0].amount === paidRun.paid && runner.done.includes(H.FIRST_RUN_ID)
+  && runner.payments[0].amount === firstRun.pay && runner.rep === repBefore + firstRun.rep
+  && paidRun.rep === firstRun.rep && runner.done.includes(H.FIRST_RUN_ID)
   && !H.offerNow(dayA, runner).isFirst);
-const brokeSave = S.newSave('game');
-const noPay = H.payRun(brokeSave, versionA, 99);
-check('highway: resets never take more than the pay; no pay, no bank line', noPay.paid === 0
-  && brokeSave.money === S.START_MONEY.game && !brokeSave.payments);
+const repSeen = new Set(), sceneryLow = new Set(), sceneryHigh = new Set(), roadsSeen = new Set();
+const highRep = S.newSave('game');
+highRep.rep = 100;
+for (let day = 0; day < 600; day++) {
+  const today = storyDay(noon + day * 86400000), low = H.versionOf(today, runner);
+  const high = H.versionOf(today, highRep);
+  repSeen.add(high.rep);
+  sceneryLow.add(H.versionOf(today, S.newSave('game')).scenery);
+  sceneryHigh.add(high.scenery);
+  roadsSeen.add(low.road);
+}
+console.log('highway: rep values seen ' + [...repSeen].sort().join(',') + '; scenery at rep 0: '
+  + [...sceneryLow].join(',') + '; at rep 100: ' + [...sceneryHigh].sort().join(',') + '; roads '
+  + [...roadsSeen].sort().join(','));
+check('highway: rep for a finish runs 2 to 6, harder runs give more',
+  Math.min(...repSeen) >= 2 && Math.max(...repSeen) <= 6 && Math.max(...repSeen) >= 5
+  && H.repOf({ traffic: 0.2, litter: 0, isNight: false }) === 2
+  && H.repOf({ traffic: 1.5, litter: 3, isNight: true }) === 6);
+check('highway: scenery is locked by rep (countryside only at rep 0, all three at rep 100), '
+  + 'every road is used, every key is one the highway has', sceneryLow.size === 1
+  && sceneryLow.has('countryside') && sceneryHigh.size === 3 && roadsSeen.size === H.ROADS.length
+  && H.ROADS.every((road) => road in HW_ROADS) && H.SCENERY_REP.every(([key]) => key in HW_SCENERY));
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

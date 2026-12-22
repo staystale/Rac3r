@@ -181,6 +181,7 @@ async function runMode() {
     };
     window.__gm3 = state;
     game.input.update = () => {
+      if (state.off) return { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0 };
       const car = game.car, frame = road.roadFrame(game.level, car.x, car.y, state.lastS);
       const speed = Math.hypot(car.vx, car.vy), now = performance.now();
       if (!frame) return { steer: 0, throttle: 0.5, brake: 0, handbrake: 0, reverse: 0 };
@@ -229,11 +230,11 @@ async function runMode() {
   const text = (await page.locator('#menu').innerText()).replace(/\s+/g, ' ');
   console.log(`${TAG} results: ${text}`);
   const after = await saved(page);
-  const resetsUsed = (usedReset ? 1 : 0) + stalls, paid = Math.max(0, offer.pay - H.RESET_COST * resetsUsed);
-  check(`${TAG} results say PAID £${paid} and the reset`, text.includes('PAID £' + paid)
-    && new RegExp(`${resetsUsed} RESETS? TOOK £${H.RESET_COST * resetsUsed} OFF £`).test(text));
-  check(`${TAG} money ${before.money} -> ${after.money} (+${paid}) and the bank line`,
-    after.money === before.money + paid
+  const resetsUsed = (usedReset ? 1 : 0) + stalls, paid = offer.pay;
+  check(`${TAG} results say PAID £${paid} and REP +${offer.rep} (${resetsUsed} resets, free)`,
+    text.includes('PAID £' + paid) && text.includes('REP +' + offer.rep) && !/TOOK/.test(text));
+  check(`${TAG} money ${before.money} -> ${after.money} (+${paid}), rep ${before.rep} -> ${after.rep}, the bank line`,
+    after.money === before.money + paid && after.rep === before.rep + offer.rep
     && after.payments[0].what === 'Highway run - FIRST RUN' && after.payments[0].amount === paid);
   check(`${TAG} paid once and the first run is marked done`, after.payments.filter((pay) =>
     pay.what.startsWith('Highway run')).length === 1 && after.done.includes(H.FIRST_RUN_ID));
@@ -249,6 +250,7 @@ async function runMode() {
   check(`${TAG} the Test profile's own wear was not touched`, !profile || !profile['hatch-fwd']);
   const overlap = await overlapFound(page);
   check(`text overlap ${TAG} results`, overlap.length === 0, ' ' + overlap.join(' | '));
+  await page.evaluate(() => { window.__gm3.off = true; });
   await press(page, /HOME/);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(1500);

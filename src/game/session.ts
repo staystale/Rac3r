@@ -44,7 +44,7 @@ import { shared, game } from './state.ts';
 import { noteMissionReset, startMission } from '../missions/engine.ts';
 import { noteDriftReset, startDriftQual } from './driftqual.ts';
 import { noteCarReset } from '../audiocrash.ts';
-import { keepStoryTyreWear, noteStoryReset, noteStoryRestart, storyRunNow, storyTyreWear }
+import { keepStoryTyreWear, noteStoryRestart, storyRunNow, storyTyreWear }
   from '../story/storyrun.ts';
 import { flushRaceSounds } from './crashsounds.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
@@ -311,7 +311,6 @@ function freeCrumb(): number {
 export function doReset() {
   noteCarReset();
   noteMissionReset();   // (a mission counts it)
-  noteStoryReset();   // (a Story highway run's pay is cut for it)
   noteDriftReset();   // (RESET ends your run)
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;

@@ -11,16 +11,17 @@ import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
 import { storyDay } from '../story/storyday.ts';
-import { RESET_COST, litterWords, offerNow, trafficWords } from '../story/highwayrun.ts';
+import { litterWords, offerNow, trafficWords } from '../story/highwayrun.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { ROSTER } from '../cars.ts';
+import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import type { Menu } from '../menu.ts';
 import type { HighwayVersion } from '../story/highwayrun.ts';
 import type { OwnedCar } from '../story/save.ts';
 
-// the endless highway's level id, and the road it is run on (the Test mode's default road)
-const HIGHWAY_LEVEL = 'highway', HIGHWAY_ROAD = 'motorway';
+// the endless highway's level id
+const HIGHWAY_LEVEL = 'highway';
 
 const clock = (hour: number): string => String(hour).padStart(2, '0') + ':00';
 
@@ -72,7 +73,7 @@ function addFact(box: HTMLElement, name: string, value: string): void {
  */
 function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
   hideMenu(menu);
-  menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: HIGHWAY_ROAD, ai: 0,
+  menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery, ai: 0,
     traffic: version.traffic, litter: version.litter, finish: version.finishCode,
     time: version.hour, levels: car.levels, tyre: setOnCar(car).tyre,
     livery: (menu.profile.livery || {})[car.carId],
@@ -97,13 +98,16 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   const row = ROSTER.find((each) => each.id === car.carId);
   addFact(box, 'CAR', row ? row.name : car.carId);
   addFact(box, 'LENGTH', version.km + ' KM');
+  addFact(box, 'ROAD', (HW_ROADS[version.road]?.name ?? version.road) + ' · '
+    + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
   addFact(box, 'TRAFFIC', trafficWords(version.traffic));
   addFact(box, 'LITTER', litterWords(version.litter));
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + clock(version.hour));
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
-  addFact(box, 'EACH RESET COSTS', pounds(RESET_COST));
+  addFact(box, 'REP FOR A FINISH', '+' + version.rep);
   addElement(panel, 'div', 'NO ENTRY FEE. ' + (version.isFirst ? 'JUST SURVIVE. ' : '')
-    + 'CRASH OUT OR GIVE UP AND IT PAYS NOTHING. YOUR TYRES KEEP THEIR WEAR.', 'sub');
+    + 'RESETS ARE FREE. CRASH OUT OR GIVE UP: NO PAY, NO COST. YOUR TYRES KEEP THEIR WEAR.',
+  'sub');
   addButton(menu, panel, 'START RUN ▶', () => startRun(menu, version, car), 'go');
   addButton(menu, panel, '◀ BACK', back);
 }

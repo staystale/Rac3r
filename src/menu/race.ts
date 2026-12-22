@@ -230,7 +230,7 @@ export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsAc
 }
 
 /**
- * A Story highway run's pay under the results: what it paid, and the resets taken off it.
+ * A Story highway run's pay under the results: what it paid and the rep it gave.
  * @param panel the results pane
  * @param story the run's name and pay
  * @param story.name the version's name
@@ -239,8 +239,7 @@ export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsAc
 function addPayLines(panel: HTMLElement, story: NonNullable<ResultsActions['story']>) {
   const pay = story.pay, money = (amount: number) => '£' + amount.toLocaleString('en-GB');
   addElement(panel, 'div', 'HIGHWAY RUN · ' + story.name + ' · PAID ' + money(pay.paid), 'sub');
-  if (pay.resets) addElement(panel, 'div', pay.resets + (pay.resets === 1 ? ' RESET' : ' RESETS')
-    + ' TOOK ' + money(pay.taken) + ' OFF ' + money(pay.gross), 'sub');
+  addElement(panel, 'div', 'REP +' + pay.rep, 'sub');
 }
 
 /**

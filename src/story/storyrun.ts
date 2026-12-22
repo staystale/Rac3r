@@ -1,5 +1,5 @@
 // story/storyrun.ts - THE STORY EVENT BEING RUN (?storymoney): which owned car is out, which
-// highway run version it is, how many resets were used. The game's session reads it for the car's
+// highway run version it is. The game's session reads it for the car's
 // tyre set (its wear comes from the owned car and goes back onto it: wear carries over between
 // events, fuel does not), and the results settle the pay. Nothing here for an event that is not a
 // Story one. No DOM: node tests it (tools/storysavecheck.mjs).
@@ -9,9 +9,9 @@ import { setOnCar } from './tyrebuy.ts';
 import type { HighwayVersion, RunPay } from './highwayrun.ts';
 import type { OwnedCar } from './save.ts';
 
-/** A Story event under way: the owned car, the version, and the resets used so far. */
+/** A Story event under way: the owned car and the version. */
 export interface StoryRun {
-  carUid: string; version: HighwayVersion; resets: number;
+  carUid: string; version: HighwayVersion;
   paid: RunPay | null;   // what this run paid, once it was finished
 }
 
@@ -25,7 +25,7 @@ let current: StoryRun | null = null;
  * @param launch the event, or null
  */
 export function beginStoryRun(launch: StoryLaunch | null): void {
-  current = launch ? { ...launch, resets: 0, paid: null } : null;
+  current = launch ? { ...launch, paid: null } : null;
 }
 
 /** The event is over (the player left it): nothing is out any more. */
@@ -36,16 +36,9 @@ export function endStoryRun(): void {
 /** @returns the Story event under way, or null */
 export const storyRunNow = (): StoryRun | null => current;
 
-/** RESET was used in the event. */
-export function noteStoryReset(): void {
-  if (current) current.resets++;
-}
-
-/** The event starts over (RESTART): it is a fresh run, so its resets start again. */
+/** The event starts over (RESTART): it is a fresh run, to be paid again on its finish. */
 export function noteStoryRestart(): void {
-  if (!current) return;
-  current.resets = 0;
-  current.paid = null;
+  if (current) current.paid = null;
 }
 
 /** @returns the owned car out in the event, or undefined */
@@ -85,7 +78,7 @@ export function settleStoryRun(): RunPay | null {
   const save = storyStore().save;
   if (!current || !save) return null;
   if (current.paid) return current.paid;
-  current.paid = payRun(save, current.version, current.resets);
+  current.paid = payRun(save, current.version);
   autoSave();
   return current.paid;
 }
