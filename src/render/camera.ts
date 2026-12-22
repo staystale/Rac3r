@@ -10,6 +10,7 @@ import { keptFlyPicture } from './flypicture.ts';
 import { followPush, hudClearPush } from './hudclear.ts';
 import { isReversing, leadForRig, longRig, pushLimits, rigZoom } from './longcam.ts';
 import type { ClearRect, PushAxis } from './hudclear.ts';
+import { countryRing } from '../world/countryside.ts';
 
 // what createCamera destructures from the renderer
 interface CameraHelpers {
@@ -149,7 +150,10 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
  * the menu thumbnails).
  * @returns [left, top, right, bottom] in world metres
  */
-function levelBounds() {
+function levelBounds(withCountry = false) {
+  // (?flylive: the lift's picture shows the countryside round the floor too)
+  const ring = withCountry ? countryRing() : null;
+  if (ring) return [ring.x0, ring.y0, ring.x1, ring.y1];
   // the floor rectangle (S-B: the lab is 520 x 1000)
   let left = FX0, right = FX1, top = FY0, bottom = FY1;
   if (LEVEL.subtrack) {
@@ -209,6 +213,10 @@ function paintOverview(
   return { c: canvas, x0: left, y0: top, x1: right, y1: bottom };
 }
 
+// px across the lift's overview: the endless road's, the level's, or (with the countryside round
+// it, ~2 km) as wide as the fly-in's picture
+const overviewPx = () => (LEVEL.endless ? 512 : countryRing() ? OVERVIEW_PX : 1024);
+
 /**
  * The whole level painted flat once, cached per level (repainted when the endless road moved on).
  * @param ctx camera context
@@ -221,10 +229,10 @@ function getLevelOverview(ctx: CameraCtx) {
     && (!LEVEL.endless
       || Math.abs(roadS0() - camState.ovCache.s0) < OV_REPAINT)) return camState.ovCache.ov;
   if (!(view.W > 0)) return null;
-  const [left, top, right, bottom] = levelBounds();
+  const [left, top, right, bottom] = levelBounds(true);
   meterEvent('overview');
   camState.ovCache = { level: LEVEL, layout, s0: roadS0(),
-    ov: paintOverview(ctx, left, top, right, bottom, LEVEL.endless ? 512 : 1024) };
+    ov: paintOverview(ctx, left, top, right, bottom, overviewPx()) };
   return camState.ovCache.ov;
 }
 

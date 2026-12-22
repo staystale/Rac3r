@@ -44,6 +44,7 @@ import {
   drawWreck, drawGasStation, drawCanopy, drawServices, drawShack,
 } from './props/desertjunk.ts';
 import { propsNear, screenBox } from './propgrid.ts';
+import { eachCountryCell, isCountryOn } from '../world/countryside.ts';
 import { notePropDrawn, notePropsWalked } from '../ui/gpustat.ts';
 
 /** the drawer of each prop kind (a kind with no entry is only positioned) */
@@ -146,6 +147,13 @@ function drawPropList(propCtx: PropCtx, overhead = false) {
   drawLeaves(propCtx, ppm, overhead);
   // the street lights: standing heads hang above the cars, fallen posts lie under them
   drawStreetLights(propCtx, ppm, overhead);
+  // (?flylive: the trees of the countryside beyond the floor)
+  if (isCountryOn()) {
+    const box = screenBox(propCtx.view, propCtx.toScreenX, propCtx.toScreenY, SCREEN_PAD_PX);
+    eachCountryCell({ x0: box.left, y0: box.top, x1: box.right, y1: box.bottom }, (cell) => {
+      for (const tree of cell.trees) drawListedProp(propCtx, tree, ppm, overhead);
+    });
+  }
   if (!PROPS || !PROPS.length) return;
   // the endless road changes its props as it goes (highway/*.ts): it walks the whole list
   const near = LEVEL.endless ? null : propsNear(PROPS, screenBox(propCtx.view,

@@ -8,50 +8,13 @@
 // road), and indexed in the patch grid (world/load.ts reindexBushes), so the ground lookup stays
 // a grid query however many are loaded. Own random stream per field: nothing else moves.
 
-import { seededRng } from '../world/blend.ts';
-import { SURFACES } from '../world/surfaces.ts';
 import { indexNewBushes, reindexBushes } from '../world/load.ts';
 import type { Level, Patch } from '../world/types.ts';
+import { hedgeSquares } from './hedgesquares.ts';
+import type { FieldPlot, HedgeBush } from './hedgesquares.ts';
 
-/** A field plot as highway/fields.ts lays it (the parts a hedge reads). */
-export interface FieldPlot {
-  centre: { x: number; y: number };
-  axisX: number; axisY: number; nx: number; ny: number; side: number;
-  fieldLen: number; depth: number; fieldId: number; dist: number;
-}
-/** A hedge bush: a bush patch that knows its field and its road distance. */
-type HedgeBush = Patch & { field: number; _s: number };
 /** The highway level as the hedges read it. */
 type HedgeLevel = Level & { _bushes?: Patch[] | null };
-
-// m: the border the hedge stands in (highway/fields.ts HEDGE_W)
-const BAND_M = 2.5;
-// m between the hedge's squares along an edge (under a square's side: no holes, even where the
-// field's edge runs diagonally to the squares)
-const STEP_M = 2;
-// m: the gateway left in the road-side hedge
-const GATE_M = 8;
-// m: a hedge square's side; now and then a smaller one bulging out of the line
-const SIDE_MIN_M = 2.3, SIDE_SPREAD_M = 0.5, BULGE_CHANCE = 0.2;
-// the chance one square is another kind of bush than the hedge's own
-const MIXED_CHANCE = 0.1;
-// m a bush's centre keeps from a hedgerow tree's trunk
-const TRUNK_CLEAR_M = 1.6;
-// the kinds of bush (render/ground/art.ts addBushLooks)
-const BUSH_LOOKS = ['bush', 'bushOlive', 'bushTeal'];
-
-
-/**
- * A point of a field by its own axes (along the road, across away from it), m.
- * @param plot the field
- * @param along m along the road from the centre
- * @param across m away from the road from the centre
- * @returns world x, y
- */
-function fieldPoint(plot: FieldPlot, along: number, across: number): [number, number] {
-  return [plot.centre.x + plot.axisX * along + plot.nx * across * plot.side,
-    plot.centre.y + plot.axisY * along + plot.ny * across * plot.side];
-}
 
 /**
  * Lays the hedge round one field (after its trees: highway/fields.ts).
@@ -59,54 +22,12 @@ function fieldPoint(plot: FieldPlot, along: number, across: number): [number, nu
  * @param plot the field
  */
 export function addFieldHedges(level: HedgeLevel, plot: FieldPlot): void {
-  const rnd = seededRng('hedge' + plot.fieldId);
   const list = level._bushes || (level._bushes = []);
-  const halfL = plot.fieldLen / 2 + BAND_M / 2, halfD = plot.depth / 2 + BAND_M / 2;
   const trunks = (level.props || []).filter((prop) => prop.kind === 'tree'
     && (prop as { field?: number }).field === plot.fieldId);
-  const gateAt = (rnd() - 0.5) * (plot.fieldLen - 2 * GATE_M);
-  // the four sides: [from (along, across), to (along, across), the road side?]
-  const sides: [number, number, number, number, boolean][] = [
-    [-halfL, -halfD, halfL, -halfD, true], [-halfL, halfD, halfL, halfD, false],
-    [-halfL, -halfD, -halfL, halfD, false], [halfL, -halfD, halfL, halfD, false],
-  ];
-  const added: Patch[] = [];
-  const own = BUSH_LOOKS[Math.floor(rnd() * BUSH_LOOKS.length)];
-  for (const [fromU, fromV, toU, toV, roadSide] of sides) {
-    const length = Math.hypot(toU - fromU, toV - fromV);
-    for (let run = 0; run <= length; run += STEP_M) {
-      const along = fromU + (toU - fromU) * run / length;
-      const across = fromV + (toV - fromV) * run / length;
-      if (roadSide && Math.abs(along - gateAt) < GATE_M / 2) continue;
-      const [x, y] = fieldPoint(plot, along, across);
-      if (trunks.some((tree) => Math.hypot(tree.x - x, tree.y - y) < TRUNK_CLEAR_M)) continue;
-      const art = rnd() < MIXED_CHANCE ? BUSH_LOOKS[Math.floor(rnd() * BUSH_LOOKS.length)] : own;
-      addHedgeSquare(added, plot, x, y, SIDE_MIN_M + rnd() * SIDE_SPREAD_M, art);
-      if (rnd() < BULGE_CHANCE) {
-        const out = (rnd() - 0.5) * 1.4;
-        addHedgeSquare(added, plot, x + plot.nx * plot.side * out, y + plot.ny * plot.side * out,
-          SIDE_MIN_M * (0.5 + rnd() * 0.2), art);
-      }
-    }
-  }
+  const added = hedgeSquares(plot, trunks);
   list.push(...added);
   indexNewBushes(level, added);
-}
-
-/**
- * One square of the hedge.
- * @param added the field's new bushes (added to)
- * @param plot the field
- * @param x world x, m
- * @param y world y, m
- * @param side the square's side, m
- * @param art its kind of bush
- */
-function addHedgeSquare(added: Patch[], plot: FieldPlot, x: number, y: number, side: number,
-  art: string) {
-  const bush: HedgeBush = { x, y, w: side, h: side, sq: true, surface: SURFACES.bush, bush: true,
-    art, field: plot.fieldId, _s: plot.dist };
-  added.push(bush);
 }
 
 /**
