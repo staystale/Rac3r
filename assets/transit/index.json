@@ -41,6 +41,26 @@
     35,
     385
    ]
+  },
+  {
+   "id": "desert",
+   "file": "desert-3x.webp",
+   "ppm": 3,
+   "joinsM": [
+    35,
+    835,
+    1635
+   ]
+  },
+  {
+   "id": "country",
+   "file": "country-3x.webp",
+   "ppm": 3,
+   "joinsM": [
+    35,
+    455,
+    875
+   ]
   }
  ]
 }
