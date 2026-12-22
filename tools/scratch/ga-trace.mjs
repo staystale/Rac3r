@@ -54,7 +54,7 @@ try {
           const ahead = [2, 6].map((m) => terrain.heightAt(c.x + Math.cos(c.heading) * m, c.y + Math.sin(c.heading) * m));
           const here = terrain.heightAt(c.x, c.y);
           const near = [];
-          for (const o of [...(g.level.solids || []), ...(g.cones || [])]) {
+          for (const o of [...(g.level.solids || []), ...(g.level.cones || [])]) {
             const d = Math.hypot(o.x - c.x, o.y - c.y);
             if (d < 4) near.push(`${o.kind}@${d.toFixed(1)}`);
           }
