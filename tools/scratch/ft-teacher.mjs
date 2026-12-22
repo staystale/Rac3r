@@ -517,15 +517,26 @@ if (mode === 'hide') {
   await idle(1000);
   const early = await page.evaluate(() => window.__ftBox());
   await shotN('hide-before');
-  await idle(8000);
-  const late = await page.evaluate(() => window.__ftBox());
+  // (until the line changes: SIGNAL RIGHT is up to 7 s of the run, then the next line)
+  const first = await page.evaluate(() => window.__ft.last);
+  let hiddenAfterS = -1;
+  for (let tick = 0; tick < 60; tick++) {
+    await idle(100);
+    const now = await page.evaluate(() => ({ box: window.__ftBox(), line: window.__ft.last }));
+    if (now.line !== first) break;
+    if (!now.box) { hiddenAfterS = +(1 + (tick + 1) * 0.1).toFixed(1); break; }
+  }
+  await idle(300);
+  const late = await page.evaluate(() => ({ box: window.__ftBox(), line: window.__ft.last }));
   await shotN('hide-after');
-  console.log('HIDE box 1.2 s after the line:', JSON.stringify(early), ' 9.2 s after:', JSON.stringify(late));
+  console.log('HIDE line:', JSON.stringify(first), 'box 1 s after it showed:', JSON.stringify(early),
+    'gone after about', hiddenAfterS, 's; now', JSON.stringify(late));
 }
 // ---- the night: lesson 1 and the test, lights off, then on
 if (mode === 'night') {
   for (const [tag, mission] of [['m1', 'tc1'], ['m5', 'tc5']]) {
     await launch(mission);
+    await page.evaluate(() => { window.__game.car.lightsOn = false; });
     await startRecorder();
     await start(3500);
     await idle(500);
