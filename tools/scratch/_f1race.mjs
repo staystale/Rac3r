@@ -1,0 +1,37 @@
+// _f1race.mjs - an F1 team car in the race view, driven and steered: crops of the car at speed.
+// node tools/scratch/_f1race.mjs [car id] [out dir]
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const CAR = process.argv[2] || 'f1t-honder';
+const OUT = process.argv[3] || new URL('./f1race/', import.meta.url).pathname
+  .replace(/^\/([A-Za-z]:)/, '$1');
+mkdirSync(OUT, { recursive: true });
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+const context = await browser.newContext({ viewport: { width: 844, height: 390 },
+  deviceScaleFactor: 2 });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', (err) => errors.push(String(err)));
+await page.goto(`${server.url}/?guide=0&menu=0&level=knobhill&car=${CAR}&noaudio=1`);
+await page.waitForFunction('window.__game', null, { timeout: 120000 });
+await page.waitForTimeout(3000);
+await page.keyboard.down('ArrowUp');
+for (let shot = 0; shot < 8; shot++) {
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}${CAR}-${shot}.png`,
+    clip: { x: 322, y: 95, width: 200, height: 200 } });
+  const state = await page.evaluate(() => {
+    const car = window.__game.car;
+    return [car.heading.toFixed(2), Math.hypot(car.vx, car.vy).toFixed(1), car.delta.toFixed(2)];
+  });
+  console.log(CAR, shot, 'heading/speed/steer', state.join(' '));
+  await page.keyboard.up('ArrowLeft');
+  await page.waitForTimeout(250);
+}
+console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
+await browser.close();
+server.stop?.();
+process.exit(0);
