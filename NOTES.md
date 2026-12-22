@@ -1342,6 +1342,13 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   x4 25.9. So the PC's x4 stands for the laptop's x4 (the slow-phone throttle): the PC does 1.07x
   (full grid) to 1.28x (no AI) the laptop's work there; its x1 (20 AI: 16.7-17.8 ms) is no phone.
   Compare timings only between runs on one machine.
+- PC RESULTS ARE VALID ONLY UNDER THEIR "PC repoN at <sha>" LINE (12-22): pc-run.sh tags and
+  bundles the sha in the shared repo while other jobs do the same; a bundle could miss its tag, the
+  PC's fetch failed ("couldn't find remote ref pcjob-..."), and because cmd's & outranks && the
+  command still ran on whatever the slot had checked out (a fly timing ran an older build with the
+  wrong sizes). pc-run.sh now retries the tag and bundle, refuses a bundle without its tag, and
+  groups the command ( ... ) so a failed fetch stops it. A result without that line, or with that
+  fatal, is from another build: run it again.
 
 ## Tools worth knowing
 
