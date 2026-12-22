@@ -15,6 +15,7 @@ import { ROSTER, classOf, type RosterRow } from './cars.ts';
 import { rallyLevels, rallyRowOf, type CarLevels } from './carlevels.ts';
 import { RACE_VERSIONS, buildKeysOf, raceVersionOf, resolveBuild, roadIdOf }
   from './raceversions.ts';
+import { FIX } from './core/fixes.ts';
 import { SERIES_TYPES } from './seriestypes.ts';
 import { bandOf, canReachBand, fitsBand, type SeriesBand } from './seriesspec.ts';
 
@@ -320,7 +321,8 @@ export const classLabel = (carClass: CarClass): string =>
 export function classMates(carId: string, levels?: CarLevels | null,
   pick?: string | null): string[] {
   const base = roadIdOf(carId);
-  const picked = pick === undefined ? undefined : pick ? seriesOf(pick) : carClassOf(base);
+  const picked = pick === undefined ? undefined
+    : pick ? pickedClassAt(pick, levels) : carClassOf(base);
   if (picked) return [...picked.cars, ...(picked.builds || [])];
   // (a road version at its race levels races its race class, builds and all)
   const build = levels ? buildClassAt(base, levels) : null;
@@ -376,6 +378,49 @@ function classOfBuildAt(key: string, levels: CarLevels): CarClass | null {
 }
 
 /**
+ * Whether levels reach a race version's own ENGINE and BODY levels (the build's spec).
+ * @param key the build key
+ * @param levels the levels
+ * @returns true when neither is under the race version's
+ */
+function reachesBuild(key: string, levels: CarLevels): boolean {
+  const race = rallyLevels(key);
+  return !!race && levels.engine >= race.engine && levels.body >= race.body;
+}
+
+/**
+ * ?raceownstats: the class a part-built race version counts in - the series of its own family
+ * (rally, rx ...) below its own whose band the car's spec at these levels fits (the highest
+ * such), else none (its road class).
+ * @param key the build key
+ * @param levels the levels
+ * @returns the class, or null
+ */
+function classBelowAt(key: string, levels: CarLevels): CarClass | null {
+  const own = seriesOf(key), carType = carClassOf(key)?.type ?? '';
+  if (!own) return null;
+  const below = CAR_CLASSES.filter((each) => each.family === own.family && !!each.builds?.length
+    && bandOfClass(each).high < bandOfClass(own).high
+    && fitsBand(key, levels, bandOfClass(each), carType));
+  return below.reduce<CarClass | null>((best, each) =>
+    best && bandOfClass(best).high >= bandOfClass(each).high ? best : each, null);
+}
+
+/**
+ * The class a picked race version races in at its levels: its series; with ?raceownstats, only
+ * from its race ENGINE and BODY levels up - with parts taken off, the class below (classBelowAt),
+ * else its road class - until it is upgraded back.
+ * @param key the build key
+ * @param levels the levels (none: the series)
+ * @returns the class, or undefined for a key in no series
+ */
+export function pickedClassAt(key: string, levels?: CarLevels | null): CarClass | undefined {
+  const own = seriesOf(key);
+  if (!FIX.raceownstats || !own || !levels || reachesBuild(key, levels)) return own;
+  return classBelowAt(key, levels) ?? carClassOf(key);
+}
+
+/**
  * The race version a road car is in at its levels: of the versions whose class it fits
  * (classOfBuildAt), the ones whose ENGINE and BODY levels it has reached (a build at its own
  * levels), else all that fit - then the most demanding, the one with the highest race levels in
@@ -388,11 +433,7 @@ function classOfBuildAt(key: string, levels: CarLevels): CarClass | null {
  */
 export function buildAt(carId: string, levels: CarLevels): string | null {
   const fitting = buildKeysOf(carId).filter((key) => !!classOfBuildAt(key, levels));
-  const hasReached = (key: string): boolean => {
-    const race = rallyLevels(key);
-    return !!race && levels.engine >= race.engine && levels.body >= race.body;
-  };
-  const reached = fitting.filter(hasReached);
+  const reached = fitting.filter((key) => reachesBuild(key, levels));
   const total = (key: string): number => (raceVersionOf(key)?.levels ?? [])
     .reduce((sum, level) => sum + level, 0);
   return (reached.length ? reached : fitting).reduce<string | null>((best, key) =>
@@ -445,7 +486,11 @@ export const runningClsOf = (carId: string, build: string | null): string =>
  */
 export function carNameAt(row: RosterRow, levels: CarLevels | null, build?: string): string {
   const key = build ?? (levels ? buildAt(row.id, levels) : null);
-  const tag = key && levels && classOfBuildAt(key, levels) ? raceVersionOf(key)?.tag : undefined;
+  // (?raceownstats: a picked version is its version's SPEC only from its race levels up)
+  const isBuilt = !key || !levels || build === undefined || !FIX.raceownstats
+    || reachesBuild(key, levels);
+  const tag = key && levels && isBuilt && classOfBuildAt(key, levels)
+    ? raceVersionOf(key)?.tag : undefined;
   return tag ? `${row.name} · ${tag} SPEC` : row.name;
 }
 

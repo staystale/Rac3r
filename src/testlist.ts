@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'raceownstats',
+    added: '2026-12-22',
+    name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',
+    where: 'Test mode: open the link with ?raceownstats=1 on the end; GARAGE, the MacLaren 720S '
+      + 'GT3, then UPGRADES, ENGINE',
+    try: 'The 720S GT3 shows about 410 kW (the road 720S is 530 kW); the Em3 D, Leon BTCC and '
+      + 'Hatch RWD BTCC show their race car\'s power, not the road car\'s. Pick the Impreza WRC (a '
+      + 'WRC car from the start), take ENGINE down a level, then race VS AI: the field is 4WD '
+      + 'turbo cars, back to WRC when ENGINE goes up again.',
+    wrong: 'Any race version showing the road car\'s power instead of its own, a power that drops '
+      + 'when ENGINE goes up, a WRC car left in WRC with '
+      + 'ENGINE or BODY under its spec, or any other car that reads differently from the plain '
+      + 'link.',
+  },
+  {
     id: 'gt3class',
     added: '2026-12-22',
     name: 'GT3 cars: seven more in the gt / GT3 class (batch 18 chunk 4a), twelve in all',

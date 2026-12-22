@@ -235,8 +235,8 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Mikra (the Nissun Mikra 1.3), Ford Fiesta = Fiestah (the Fjord Fiestah 1.25 Zetec), Ford Focus =
   Fokuss (the Fjord Fokuss 1.6 Zetec), Honda CRX = CRX (the Honder CRX 1.6 VTi), Nissan Pulsar =
   Pulsah (the Nissun Pulsah GTi-Arr).
-  BATCH 8 PART A (12-08, owner-approved "pass it for now"): VW Transporter = Volkswagon Transporta (the
-  Volkswagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
+  BATCH 8 PART A (12-08, owner-approved "pass it for now"): VW Transporter = Folksvagon Transporta (the
+  Folksvagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
   Vauxhall Vivaro = Vivarro (the Vaxhaul Vivarro 2.0 CDTi), Transit Connect = Connectt (the Fjord
   Transfit Connectt 1.8 TDCi), Grave Digger = Gravedigga (the Gravedigga Monsta Truck).
   STADIUM SUPER TRUCKS (12-07, owner-approved 12-08 "we can pass them"): Stadium Super Truck = Stadyum Supa Truck
@@ -255,7 +255,7 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   owner 12-07 "I don't want to repeat" the Range Rover.)
   IN THE ROSTER, RECORDED AS THEY ARE (no renames): Citroen = Citrone (the Citrone Saxo VTR, the
   Citrone Saxo Max), Tesla = Teslur (the Teslur Model Why), Seat = Seat (the Seat Ibeefa), Range
-  Rover = Strange Rover, AEC Routemaster = AEC Routemonster, Scania = Scanyah (the Scanyah R-Series,
+  Rover = Strange Rover, AEC Routemaster = ACE Routemonster, Scania = Scanyah (the Scanyah R-Series,
   its trailer), Rebellion = Rebelion (the Rebelion R13), the IC school bus = Skool Bus, the Toyoter
   TS010, the Toyoter Corolla BTCC, Audi A4 Avant = the Ordi A4 Avant, Quattro = Kwattro (the Ordi
   Sport Kwattro S1), WRX = WRZ (the Subaroo WRZ), M135i = Em135Aye (the BMV Em135Aye), the BMV E36
@@ -1395,3 +1395,6 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 - HUD COLOURS (12-20, worker FE, ?hudcolours; owner 12-18/19: the HUD in the game's colour scheme, no old green; chose option A, LIGHTNING LEADS): `hud/hudpalette.ts` is the one table (CLASSIC = as before, LIGHTNING = lightning blue #4fd8ff for live / good / in range, rev bar #35c4ff with an orange-red #ff4a1a redline mark, orange #ff7a2a labels (STAGE, LAP, TRACK), white values, greys #9aa0aa / #d8dbe0 for the rest, tyre temps cold grey / cool grey / blue / orange / red that differ in lightness, panels the menu's #120e12 with its pixel bevel). Greens that MEANT something went blue: the aid toggles' ON, the start lights' GO, the notice card's good news, the pedal GAS press, the lever's LOW knob, the NEW BEST / joker DONE / PIT DONE / position text, the fuel gauge's enough-fuel colour. Colours only: no layout, no new element or banner; the world's `COL` and every render colour are unchanged (renderhash covers the HUD: off SAME). Off, as before.
 - OBJECTS ON SURFACES (12-20, worker FH, ?loosesurf, TODO D7, owner pick 12-19 "yes, both parts"): loose objects slide by the ground under them (the cars' wheel surface: ice far, wet a little farther, sand / gravel / grass / snow sooner, a puddle drags) and by gravity along the slope; one at rest stays asleep (decided when it comes to rest, never polled). Numbers in ENGINE.md LOOSE OBJECTS ON THE GROUND. Off, everything as before.
 - CAR BATCH 18 CHUNK 4b BUILT (12-22, worker GR, worker/rxcars): seven `:rxsuper` versions in rx / Supercar (src/newcars30.ts; every road twin new: src/rxroadrows18.ts, painters src/render/rxcarlooks18.ts): 208 WRX, Focust RS RX, Velostar RX, Dartt RX, WRX STI RX, Meggarn Arr-Ess RX, Aye1 RX; RX class 12. Rows on the DS3 RX / Pollo R curve (stated kW at 5,500, 6,250 limit), NOT the Rally2 kwAt 5000 / 7,000 curve (that one peaks ~20 % over the stated power: 551 kW for a 447 kW car).
+- RACE VERSIONS' OWN STATS (?raceownstats, owner 12-22): a race version's ENGINE power comes from its OWN race level and race row, not from its road car's stock level (carlevels.ts ownRacePower, used where the race ENGINE level is no more than the road car's stock). Changes (kW): MacLaren 720S GT3 517 -> 410, Em3 D 252 -> 290, Leon BTCC 213 -> 261, Hatch RWD BTCC 249 -> 261, Sarb 900 Folkrace 93 -> 94; weights unchanged; the 720S GT3 now fits its GT3 class at its race levels. Off, as it was.
+- VERIFY CHECKS THE ROAD CLASSES (12-22): `npm run verify` runs `node tools/classcheck.mjs --road`: each road car (a roster row of cls road) is in exactly one class's cars; race versions are classes of their own and not counted. It fires on a road car left out of its class (the Corolla GR Sport once).
+- PART-BUILT RACE VERSIONS (?raceownstats, owner 12-22): a race version is in its own class from its race ENGINE and BODY levels up; with either under, it counts in the highest class of its own family below it whose band its spec fits (the Impreza, Focust RS and Evo IX WRC at ENGINE or BODY one under: 4WD turbo), else in its road class, until upgraded back (carclass.ts pickedClassAt, used by classMates for a picked version and the SPEC tag). One rule for every race version. Its power is its own at each level (ownRacePower). Off, as it was.

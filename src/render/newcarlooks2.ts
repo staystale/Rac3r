@@ -361,7 +361,7 @@ function routemonsterPlan(share: number): number {
 }
 
 /**
- * AEC ROUTEMONSTER (AEC Routemaster, RM): the upper deck's roof from above - the London red
+ * ACE ROUTEMONSTER (AEC Routemaster, RM): the upper deck's roof from above - the London red
  * body, the roof panel (the second colour) domed at both ends with its seams, the two roof
  * vents, the cream relief band (the third colour) along both sides, the lamps at the front
  * corners, the rear platform's corner and its lamps.

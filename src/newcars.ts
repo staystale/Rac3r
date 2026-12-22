@@ -355,7 +355,7 @@ const TS010: RosterRow = {
 // tyres' outer edges ~1.16 m out, under the 1.22 m body, as on an 8 ft bus), the 10.00-20 tyres,
 // Cd 0.8 x 9 m^2, the CG (1.4 m), the bus tyres' grip and stiffness, the springs.
 const ROUTEMONSTER: RosterRow = {
-  id: 'routemonster', name: 'AEC Routemonster', kind: 'bus', cls: 'road',
+  id: 'routemonster', name: 'ACE Routemonster', kind: 'bus', cls: 'road',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 1.4, rideH: 0.25, cyl: 6,
   aids: { abs: false, tcs: false },

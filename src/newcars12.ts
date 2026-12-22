@@ -23,7 +23,7 @@ const VAN_SHARE = 0.14 / 267000;
 // ~170 km/h), 205/65 R16 tyres, the 1.62 track, Cd 0.36 x 3.2 m^2, 58 / 42, the CG, springs;
 // ABS, no traction control.
 const TRANSPORTA: RosterRow = {
-  id: 'vee-dub-transporta', name: 'Volkswagon Transporta T5 2.5 TDI', kind: 'van', cls: 'road',
+  id: 'vee-dub-transporta', name: 'Folksvagon Transporta T5 2.5 TDI', kind: 'van', cls: 'road',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.8, rideH: 0.18, cyl: 5,
   aids: { abs: true, tcs: false },

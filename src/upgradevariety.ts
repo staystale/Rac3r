@@ -13,7 +13,8 @@ import {
   levelModsToday, rallyLevels, rallyRowOf, stockLevels, hasRallyBox, RACE_BUILDS,
   LEVEL_MAX, type CarLevels, type LevelMods, type StatName,
 } from './carlevels.ts';
-import { roadIdOf } from './raceversions.ts';
+import { RACE_VERSIONS, roadIdOf } from './raceversions.ts';
+import { FIX } from './core/fixes.ts';
 import { LOCK_STOCK, lockLimitOf, profileOf, type UpgradeProfile } from './upgradeprofiles.ts';
 
 // the least a level adds to the power over the one before: as the game's ladder (carlevels.ts
@@ -40,6 +41,8 @@ export function spreadStartOf(ref: string, stock: CarLevels): CarLevels {
   for (const stat of Object.keys(start) as StatName[]) {
     start[stat] = Math.max(stock[stat], Math.min(LEVEL_MAX, race[stat]));
   }
+  // (?raceownstats: a race version's ENGINE spread starts at its own race level)
+  if (FIX.raceownstats && ref in RACE_VERSIONS) start.engine = Math.min(LEVEL_MAX, race.engine);
   return start;
 }
 

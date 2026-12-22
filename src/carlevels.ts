@@ -12,7 +12,8 @@
 import { ROSTER, type Mods, type Curve, type RosterRow } from './cars.ts';
 import { chassisMods, type ChassisMods } from './carchassis.ts';
 import { roadStockRow } from './roadversions.ts';
-import { raceVersionOf, resolveBuild, roadIdOf } from './raceversions.ts';
+import { RACE_VERSIONS, raceVersionOf, resolveBuild, roadIdOf } from './raceversions.ts';
+import { FIX } from './core/fixes.ts';
 import { BATCH3_RALLY } from './newcars4.ts';
 import { BATCH4_RALLY } from './newcars5.ts';
 import { BATCH13_RALLY } from './newcars19.ts';
@@ -690,6 +691,22 @@ export function engineClimb(carId: string, stock: number): EngineClimb {
 }
 
 /**
+ * ?raceownstats: a race version's ENGINE power from its OWN race level - the race row's power at
+ * its race ENGINE level, worn below it, climbing from it - where that level is no more than the
+ * road car's stock (the road path would stand it at the road car's own power, or wear it below).
+ * @param ref the roster id, or a build key
+ * @param stockEngine the road car's stock ENGINE level
+ * @param level the ENGINE level
+ * @returns the multiplier over the road car, or null (the road path stands)
+ */
+function ownRacePower(ref: string, stockEngine: number, level: number): number | null {
+  const anchor = FIX.raceownstats && ref in RACE_VERSIONS ? rallyAnchor(ref) : null;
+  if (!anchor || anchor.level > stockEngine) return null;
+  const peak = (1 + MIN_STEP) ** Math.max(0, PEAK_LEVEL - anchor.level);
+  return anchor.ratio * enginePowerAt(anchor.level, level, { anchor: null, peak, swap: null });
+}
+
+/**
  * DRIVETRAIN: a multiplier of a ladder at a level against the car's stock (worn below stock).
  * @param ladder the values by level, 1-10
  * @param stock the stock level
@@ -731,7 +748,8 @@ export function levelModsToday(carId: string, levels: CarLevels | null): LevelMo
     return { power: 1, topLimit: 1, shiftTime: 1, inertia: 1, finalDrive: 1,
       ...chassisMods(base, null, null) };
   }
-  const power = enginePowerAt(stock.engine, levels.engine, engineClimb(carId, stock.engine));
+  const power = ownRacePower(carId, stock.engine, levels.engine)
+    ?? enginePowerAt(stock.engine, levels.engine, engineClimb(carId, stock.engine));
   // (the rally box is geared for the rally power already; the rally mass a floor)
   const isRallyBox = hasRallyBox(carId, levels.drivetrain);
   const chassis = chassisMods(base, levels, stock), floor = rallyMassFloor(carId, levels);
