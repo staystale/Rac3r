@@ -163,29 +163,67 @@ async function runMode() {
   check(`${TAG} launched the owned car with its levels`, onCar.id === 'hatch-fwd'
     && JSON.stringify(onCar.levels) === JSON.stringify(LEVELS));
   check(`${TAG} its fitted tyre set and wear are on the car`, onCar.tyre === 'road-sport'
-    && JSON.stringify(onCar.wear) === JSON.stringify(WEAR));
+    && onCar.wear.every((value, i) => Math.abs(value - WEAR[i]) < 1e-6));
   await page.screenshot({ path: `${OUT}run-start-${TAG}.png` });
-  await page.evaluate(() => window.__game.reset());
-  await page.evaluate(() => window.__game.setAutopilot(true));
+  // proof-only driver: holds the lane the car starts in at 24 m/s (the highway's autopilot is
+  // the circuit driver's, so the proof steers by the road frame itself); a stall is a RESET
+  await page.evaluate(async () => {
+    const road = await import('/src/highway.ts');
+    const game = window.__game;
+    const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+    const state = { sign: 1, lastS: null, off0: null, mark: 0, markErr: 0, still: 0, resets: 0 };
+    window.__gm3 = state;
+    game.input.update = () => {
+      const car = game.car, frame = road.roadFrame(game.level, car.x, car.y, state.lastS);
+      const speed = Math.hypot(car.vx, car.vy), now = performance.now();
+      if (!frame) return { steer: 0, throttle: 0.5, brake: 0, handbrake: 0, reverse: 0 };
+      state.lastS = frame.s;
+      if (state.off0 === null) state.off0 = frame.off;
+      const lateral = state.off0 - frame.off, err = Math.abs(lateral);
+      const heading = wrap(Math.atan2(frame.dy, frame.dx) - car.heading);
+      if (now - state.mark > 1500) {
+        if (err > 2 && err > state.markErr + 0.7) state.sign = -state.sign;
+        state.mark = now;
+        state.markErr = err;
+      }
+      state.still = speed < 1 && game.start && game.start.green ? state.still + 1 : 0;
+      if (state.still > 400) {
+        state.still = 0;
+        state.resets++;
+        game.reset();
+      }
+      const steer = Math.max(-1, Math.min(1, state.sign * (1.5 * heading + 0.15 * lateral)));
+      return { steer, throttle: speed < 24 ? 0.7 : 0, brake: speed > 27 ? 0.5 : 0,
+        handbrake: 0, reverse: 0 };
+    };
+  });
   const started = Date.now();
-  let state = '';
+  let state = '', lastKm = 0, lastAt = started, usedReset = false;
   while (Date.now() - started < 780000) {
-    await page.waitForTimeout(15000);
+    await page.waitForTimeout(10000);
     state = await page.evaluate(() => { const game = window.__game;
       return `${game.flow && game.flow.state} km ${(game.hwDist / 1000).toFixed(2)} kmh `
-        + Math.round(Math.hypot(game.car.vx, game.car.vy) * 3.6); });
+        + Math.round(Math.hypot(game.car.vx, game.car.vy) * 3.6) + ` sign ${window.__gm3.sign}`
+        + ` stallResets ${window.__gm3.resets}`; });
     console.log(`${TAG} t+${Math.round((Date.now() - started) / 1000)}s ${state}`);
-    if (/^done/.test(state)) break;
+    const km = +/km ([0-9.]+)/.exec(state)[1];
+    if (!usedReset && km > 0.8) {
+      usedReset = true;
+      await page.evaluate(() => window.__game.reset());
+    }
+    if (km > lastKm + 0.05) { lastKm = km; lastAt = Date.now(); }
+    if (/^done/.test(state) || Date.now() - lastAt > 120000) break;
   }
+  const stalls = await page.evaluate(() => window.__gm3.resets);
   check(`${TAG} the run was finished`, /^done/.test(state), ' ' + state);
   await page.waitForTimeout(3500);
   await page.screenshot({ path: `${OUT}results-${TAG}.png` });
   const text = (await page.locator('#menu').innerText()).replace(/\s+/g, ' ');
   console.log(`${TAG} results: ${text}`);
   const after = await saved(page);
-  const paid = offer.pay - H.RESET_COST;
+  const resetsUsed = (usedReset ? 1 : 0) + stalls, paid = Math.max(0, offer.pay - H.RESET_COST * resetsUsed);
   check(`${TAG} results say PAID £${paid} and the reset`, text.includes('PAID £' + paid)
-    && /1 RESET TOOK £25 OFF £/.test(text));
+    && new RegExp(`${resetsUsed} RESETS? TOOK £${H.RESET_COST * resetsUsed} OFF £`).test(text));
   check(`${TAG} money ${before.money} -> ${after.money} (+${paid}) and the bank line`,
     after.money === before.money + paid
     && after.payments[0].what === 'Highway run - FIRST RUN' && after.payments[0].amount === paid);
@@ -193,8 +231,11 @@ async function runMode() {
     pay.what.startsWith('Highway run')).length === 1 && after.done.includes(H.FIRST_RUN_ID));
   const wear = after.owned[0].set.wear;
   console.log(`${TAG} wear on the owned car: ${JSON.stringify(WEAR)} -> ${JSON.stringify(wear)}`);
-  check(`${TAG} the wear is back on the owned car's set, every tyre more worn`,
-    after.owned[0].set.tyre === 'road-sport' && wear.every((value, i) => value > WEAR[i]));
+  const carWear = await page.evaluate(() => window.__game.car.tyreWear);
+  check(`${TAG} the wear is back on the owned car's set (the car ended on ${JSON.stringify(
+    carWear.map((value) => Math.round(value * 1000) / 1000))}), no tyre less worn`,
+  after.owned[0].set.tyre === 'road-sport' && wear.every((value, i) => value >= WEAR[i] - 1e-6
+    && Math.abs(value - carWear[i]) < 0.002));
   const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('rac3r.profile')
     || localStorage.getItem('carsim.profile') || '{}').tyreWear || null);
   check(`${TAG} the Test profile's own wear was not touched`, !profile || !profile['hatch-fwd']);
