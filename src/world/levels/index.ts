@@ -48,6 +48,7 @@ import { REDBULLRING_LEVELS } from "./redbullring-venue.ts";
 import { INTERLAGOS_LEVELS } from "./interlagos-venue.ts";
 import { IMOLA_LEVELS } from "./imola-venue.ts";
 import { ZANDVOORT_LEVELS } from "./zandvoort-venue.ts";
+import { MONTREAL_LEVELS } from "./montreal-venue.ts";
 import { BATHURST_LEVELS } from "./bathurst-venue.ts";
 import { MOANACO_LEVELS } from "./moanaco-venue.ts";
 import { WOBBLY_LEVELS } from "./wobbly-venue.ts";
@@ -317,6 +318,8 @@ export const LEVELS: Level[] = [
   ...(FIX.imola ? IMOLA_LEVELS : []),
   // ?zandvoort=1: Zandvroom, the Circuit Zandvoort GP circuit (zandvoort-venue.ts)
   ...(FIX.zandvoort ? ZANDVOORT_LEVELS : []),
+  // ?montreal=1: Notre-Dam, the Circuit Gilles Villeneuve GP circuit (montreal-venue.ts)
+  ...(FIX.montreal ? MONTREAL_LEVELS : []),
   // Bathworst, the Mount Panorama Circuit (bathurst-venue.ts; passed 11-11)
   ...BATHURST_LEVELS,
   // Moanaco, the Circuit de Monaco and its tunnel (moanaco-venue.ts; passed 11-11)

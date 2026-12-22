@@ -135,6 +135,11 @@ export const FIX = {
   // Hugenholtzbocht and Arie Luyendykbocht, in the dunes; listed with the F1 circuits
   // (world/levels/zandvoort-venue.ts)
   zandvoort: atLoad('zandvoort'),
+  // ?montreal=1: Notre-Dam, the Circuit Gilles Villeneuve Grand Prix circuit (Ile Notre-Dame,
+  // Montreal) at 1/2 of real length (4.361 km): the Senna S, the L'Epingle hairpin, the long back
+  // straight beside the rowing basin and the final chicane with the Wall of Champions; listed with
+  // the F1 circuits (world/levels/montreal-venue.ts)
+  montreal: atLoad('montreal'),
   // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
   // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
