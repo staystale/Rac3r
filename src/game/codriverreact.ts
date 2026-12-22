@@ -13,8 +13,9 @@
 // PRIORITY: a reaction wins over a routine call (the routine's clip is cut off and its next call
 // waits: reactionHolds), and a bigger reaction cuts a smaller one off (WRECKED over ROLL over HIT
 // over TIP); never two at once. A complaint is the lowest: only in a quiet spell, never close to
-// a crash. An event waits HOLD_S for the voice and is dropped, never said late. A cooldown per
-// idea keeps it from nagging.
+// a crash. An event waits HOLD_S for the voice and is dropped, never said late. A reaction
+// that has been said takes the smaller ones of the same crash with it (a wreck is not also a
+// hit), and a wreck is said after a roll, not over it. A cooldown per idea keeps it from nagging.
 import { LEVEL } from '../world/state.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { tooInjured } from '../damage.ts';
@@ -39,14 +40,14 @@ const CLIPS_BASE = 'assets/codriver/reactions/';
 const RETRY_S = 1;
 // the ideas, biggest first: the one that wins when several are due, and cuts a smaller one off
 const PRIORITY = ['wrecked', 'roll', 'hit', 'tip', 'complaint'];
-// how long a due event waits for the voice before it is dropped (s)
-const HOLD_S = 2.5;
+// how long a due event waits for the voice before it is dropped (s); a wreck waits out a roll
+const HOLD_S: Record<string, number> = { wrecked: 8, roll: 2.5, hit: 2.5, tip: 2.5 };
 // s before an idea may be said again
 const COOLDOWN_S: Record<string, number> = { wrecked: 20, roll: 12, hit: 10, tip: 12 };
 // a tip must last this long to be one (s): a lean that rights itself at once is not called
 const TIP_MIN_S = 0.1;
-// the repair bill one impact must add to be a big hit (GBP)
-const HIT_BILL = 150;
+// the repair bill one impact must add to be a big hit (GBP): a head-on impact of about 30 km/h
+const HIT_BILL = 300;
 // s after a roll in which its impacts are not called as hits
 const ROLL_QUIET_S = 6;
 // the complaint: the first after this many s of racing, then every COMPLAIN_EVERY_S, at most
@@ -207,7 +208,7 @@ function say(idea: string, group: string, nowS: number): void {
   const phrase = variants[turn % variants.length];
   const speed = Math.hypot(game.car.vx, game.car.vy);
   RUN.lastSaid[idea] = nowS;
-  delete RUN.due[idea];
+  for (const smaller of PRIORITY.slice(PRIORITY.indexOf(idea))) delete RUN.due[smaller];
   if (idea === 'complaint') RUN.complained++;
   else RUN.lastCrashS = nowS;
   if (CODRIVER.muted) {
@@ -236,11 +237,12 @@ function pick(nowS: number, kind: 'dakar' | 'rally'): void {
   for (const idea of ['wrecked', 'roll', 'hit', 'tip']) {
     const dueAtS = RUN.due[idea];
     if (dueAtS === undefined) continue;
-    if (nowS > dueAtS + HOLD_S) {
+    if (nowS > dueAtS + HOLD_S[idea]) {
       delete RUN.due[idea];
       note(idea, null, 'drop', 'stale', 0);
       continue;
     }
+    if (idea === 'wrecked' && RUN.wasRolling) continue;
     const busy = nowS < RUN.endS && PRIORITY.indexOf(RUN.playing) <= PRIORITY.indexOf(idea);
     if (busy || nowS - (RUN.lastSaid[idea] ?? -1e9) < COOLDOWN_S[idea]) continue;
     say(idea, idea, nowS);

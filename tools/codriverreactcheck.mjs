@@ -86,7 +86,12 @@ async function playScene({ scene, speeds, seeds, frames }) {
   const rows = [{ what: `stage state ${game.stage.state}` }];
   if (scene === 'normal') {
     for (let done = 0; done < frames && game.stage.state !== 'done'; done += 60) rt.step(60);
-    rows.push({ what: `normal run ${game.stage.state}`, said: said(from) });
+    // the routine co-driver's calls over the run: what it played, dropped, muted
+    const pace = (await import('/src/game/codriver.ts')).CODRIVER_LOG;
+    const dakar = (await import('/src/game/dakarvoice.ts')).DAKARVOICE_LOG;
+    const count = (list) => list.reduce((sum, row) => ({ ...sum, [row.what]: (sum[row.what] || 0) + 1 }), {});
+    rows.push({ what: `normal run ${game.stage.state}; pace calls ${JSON.stringify(count(pace))}; `
+      + `dakar phrases ${JSON.stringify(count(dakar))}`, said: said(from) });
   } else if (scene === 'tip' || scene === 'roll') {
     for (const speed of speeds) for (let seed = 1; seed <= seeds; seed++) {
       rt.step(1800);
