@@ -111,7 +111,7 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'fent', name: 'FENT', tier: 'maker', approved: true },
   { id: 'massie', name: 'MASSIE', tier: 'maker', approved: true },
   { id: 'ace', name: 'ACE', tier: 'maker', approved: true },
-  { id: 'alpharomero', name: 'ALPHA ROMERO', tier: 'maker', approved: true },
+  { id: 'alpharomero', name: 'ALPHA ROMEO', tier: 'maker', approved: true },
   { id: 'olsbugs', name: 'OLSBUGS', tier: 'maker', approved: true },
   { id: 'larder', name: 'LARDER', tier: 'maker', approved: true },
   { id: 'alexandar', name: 'ALEXANDAR', tier: 'maker', approved: true },

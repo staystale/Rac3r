@@ -203,21 +203,19 @@ function ace(pic, cx, cy, r) {
   ]);
 }
 
-// ALPHA ROMERO (Alfa Romeo): a green snake with a red rose in its mouth - mind the bite
+// ALPHA ROMEO (Alfa Romeo): a red rose on its stem - Romeo's rose, wherefore art thou, gearbox?
 function alpharomero(pic, cx, cy, r) {
-  const green = '#2f9a3a', belly = '#8fe08a';
+  const stem = '#2a7a3a', leaf = '#3fae4a', dark = '#8e141c', red = '#d8262d', light = '#f25a5f';
   figure(pic, cx, cy, r, [
-    { colour: green, line: [1.6, 11.8, 5.6, 12.4, 2.2] },
-    { colour: green, line: [5.6, 12.4, 10.8, 10.4, 2.2] },
-    { colour: green, line: [10.8, 10.4, 8, 7.4, 2.2] },
-    { colour: green, line: [8, 7.4, 12, 5.4, 2.2] },
-    { colour: green, line: [12, 5.4, 14.6, 3.6, 2.2] },
-    { colour: belly, line: [6.2, 11.4, 10, 9.9, 0.8] },
-    { colour: green, oval: [15.2, 3, 2.2, 1.7] },
-    { colour: '#d8262d', oval: [18, 2.4, 1.5, 1.5] },
-    { colour: '#9a1820', oval: [18, 2.4, 0.6, 0.6] },
-    { colour: '#2a7a3a', line: [16.8, 3.6, 18.6, 5.4, 0.9] },
-    { colour: '#f7c81e', oval: [15, 2.6, 0.5, 0.5] },
+    { colour: stem, line: [9.4, 13.4, 10.2, 7.2, 1.1] },
+    { colour: leaf, poly: [[9.6, 11.2], [6.2, 9.6], [5.4, 11.4], [8.2, 12]] },
+    { colour: leaf, poly: [[10, 9.6], [13.4, 8.4], [14, 10.2], [11, 10.6]] },
+    { colour: dark, oval: [10.2, 4.8, 4.6, 3.6] },
+    { colour: red, oval: [10.2, 4.4, 3.8, 3] },
+    { colour: dark, oval: [9.2, 3.8, 1.9, 1.5] },
+    { colour: light, oval: [11.2, 3.4, 1.7, 1.3] },
+    { colour: dark, line: [9.4, 5.6, 12, 4.8, 0.6] },
+    { colour: light, oval: [8.4, 5.6, 1.2, 0.9] },
   ]);
 }
 
@@ -498,7 +496,7 @@ const SPEC = [
   ['fent', fent, '#1f6a3a', 'FENT', '#ff5a4a', 'A FIELD DAY, EVERY DAY.'],
   ['massie', massie, '#c8202c', 'MASSIE', '#dfe4ec', 'MESSY, BUT IT WORKS.'],
   ['ace', ace, '#c8202c', 'ACE', '#f4efe0', 'TOP DECK. TOP TRUMPS.'],
-  ['alpharomero', alpharomero, '#c8202c', 'ALPHA ROMERO', '#a8f0b0', 'MIND THE BITE.'],
+  ['alpharomero', alpharomero, '#1f5a2e', 'ALPHA ROMEO', '#ff8a90', 'WHEREFORE ART THOU, GEARBOX?'],
   ['olsbugs', olsbugs, '#1d2028', 'OLSBUGS', '#d8262d', 'BLAST OFF, LITTLE BUG.'],
   ['larder', larder, '#e8e4f0', 'LARDER', '#2a56c8', 'SPREADS EASILY.'],
   ['alexandar', alexandar, '#1d3f9a', 'ALEXANDAR', '#fbfcfe', 'DING DING. HOLD ON.'],

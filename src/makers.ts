@@ -68,7 +68,7 @@ export const MAKERS = [
   { id: 'fent', emblem: 'fent', colours: ['#1f6a3a', '#ff5a4a'] },
   { id: 'massie', emblem: 'massie', colours: ['#c8202c', '#dfe4ec'] },
   { id: 'ace', emblem: 'ace', colours: ['#c8202c', '#f4efe0'] },
-  { id: 'alpharomero', emblem: 'alpharomero', colours: ['#c8202c', '#a8f0b0'] },
+  { id: 'alpharomero', emblem: 'alpharomero', colours: ['#1f5a2e', '#ff8a90'] },
   { id: 'olsbugs', emblem: 'olsbugs', colours: ['#1d2028', '#d8262d'] },
   { id: 'larder', emblem: 'larder', colours: ['#e8e4f0', '#2a56c8'] },
   { id: 'alexandar', emblem: 'alexandar', colours: ['#1d3f9a', '#fbfcfe'] },
