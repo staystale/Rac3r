@@ -51,13 +51,18 @@ try {
   const stalls = {};
   const last = {};
   const sample = () => page.evaluate(() => window.__game.ai.map((entry) => [entry.car.spec.id,
-    Math.round(entry.car._prog || 0)]));
+    Math.round(entry.car._prog || 0), Math.round(Math.hypot(entry.car.vx, entry.car.vy)),
+    entry.drv.state.follow ? 1 : 0, Math.round(entry.drv.state.vT || 0)]));
+  // every 20 s: each car's [race time, progress m, speed m/s, queueing behind a car, target m/s]
+  const timeline = {};
   let frames = 0, now = await status();
   while (frames < CAP && now.done < now.all) {
     await page.evaluate((count) => window.__rt.step(count), STEP);
     frames += STEP;
     now = await status();
-    for (const [id, prog] of await sample()) {
+    for (const [id, prog, speed, follow, target] of await sample()) {
+      if (frames % 1200 === 0) (timeline[id] = timeline[id] || []).push([frames / 60, prog, speed,
+        follow, target]);
       if (prog > 0 && id in last && prog - last[id] < 5) {
         stalls[id] = stalls[id] || { seconds: 0, at: prog };
         stalls[id].seconds += STEP / 60;
@@ -71,6 +76,9 @@ try {
     !entry.player).map((entry) => `${entry.car.spec.id} ${entry.time == null ? 'not home'
     : entry.time.toFixed(1) + ' s'}`));
   console.log('stage times:', times.join(', '));
+  const slow = times.filter((line) => /not home|(\d+\.\d) s/.test(line) && (/not home/.test(line)
+    || parseFloat(line.split(' ').slice(-2)[0]) > 140)).map((line) => line.split(' ')[0]);
+  for (const id of slow) console.log('timeline', id, JSON.stringify(timeline[id]));
   console.log('stalled (s, at m):', Object.entries(stalls).map(([id, stall]) =>
     `${id} ${stall.seconds} s at ${stall.at}`).join(', ') || 'none');
 } finally {
