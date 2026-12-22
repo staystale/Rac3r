@@ -263,8 +263,9 @@ export const FIX = {
   // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop
   // BUYS too (no TRY): a set costs its price, the set it replaces goes on ONE rack all your cars
   // share (its size is the home's), a rack set fits free or sells, a full rack sells its oldest
-  // (story/tyrebuy.ts, menu/tyrerack.ts); the Test garage stays free to try; off, the Story
-  // garage tries parts and tyres for free as it was
+  // (story/tyrebuy.ts, menu/tyrerack.ts); the rack STANDS AT HOME: one stack of 4 tyres outside
+  // your home for every set on it, following the rack as it changes (game/hubrack.ts); the Test
+  // garage stays free to try; off, the Story garage tries parts and tyres for free as it was
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
