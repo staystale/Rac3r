@@ -753,7 +753,10 @@
     "roadfx/ice-h1-B.wav",
     "roadfx/ice-h2-B.wav"
    ],
-   "mudBed": [],
+   "mudBed": [
+    "roadfx/mud-B.wav",
+    "roadfx/mud-C.wav"
+   ],
    "roll": [
     "roadfx/roll-B.wav",
     "roadfx/roll-C.wav"

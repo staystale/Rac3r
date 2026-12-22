@@ -46,11 +46,11 @@ const CRASHES = [...['light', 'medium', 'heavy'].flatMap((tier) => ['B', 'C'].ma
   [`${tier}-${letter}`, listen('batch1', `crash-${tier}-${letter}`), `rec-crash-${tier}.wav`])),
 ['tyre-B', listen('batch2', 'tyre-B'), 'rec-crash-tyre.wav'],
 ['tyre-C', listen('batch2', 'tyre-C'), 'rec-crash-tyre.wav']];
-// the road loops: [file name, source, the loop it sits beside], by use. The mud beds wait for the
-// owner's verdict (the tarmac rolls and the ice bands are passed)
+// the road loops: [file name, source, the loop it sits beside], by use
 const ROAD = { ice: [['ice-h1-B', listen('batch2', 'ice-h1-B'), 'roadfx/ice-h1-loop.wav'],
   ['ice-h2-B', listen('batch2', 'ice-h2-B'), 'roadfx/ice-h2-loop.wav']],
-  mudBed: [],
+  mudBed: [['mud-B', redo('mud-B'), 'roadfx/grass-1-loop.wav'],
+    ['mud-C', redo('mud-C'), 'roadfx/grass-1-loop.wav']],
   roll: [['roll-B', redo('tarmacroll-B'), 'roadfx/roll-1-loop.wav'],
     ['roll-C', redo('tarmacroll-C'), 'roadfx/roll-1-loop.wav']] };
 
