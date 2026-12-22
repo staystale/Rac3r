@@ -107,7 +107,7 @@ function paintEm3e30(spr: SpriteCtx): void {
 }
 
 /**
- * ALPHA ROMERO 155 TWIN SPARK (Alfa Romeo 155): the wedge saloon with its high tail and lip
+ * ALPHA ROMEO 155 TWIN SPARK (Alfa Romeo 155): the wedge saloon with its high tail and lip
  * spoiler, the V-shaped shield grille between the slim lamps, the bonnet's two creases.
  * @param spr the painting context
  */

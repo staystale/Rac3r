@@ -27,7 +27,7 @@ const PROBE_M = 0.5, PROBE_OUT_M = 9;
 const CLEAR_M = 1.1;
 // the ground a car runs on: hard (the shoulder, a slip) and the verge's
 const HARD = new Set(['tarmac', 'racetarmac', 'kerb', 'lab', 'broken', 'concrete', 'wet']);
-const SOFT = new Set(['grass', 'grassShort', 'grassLong', 'dirt', 'salt', 'gravel']);
+const SOFT = new Set(['grass', 'grassShort', 'grassLong', 'dirt', 'salt', 'saltlake', 'gravel']);
 
 /** A point's near-side room, m past the lanes' near edge: the tarmac's, and all the ground's. */
 export interface Strip { tar: number; clear: number }

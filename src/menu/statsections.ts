@@ -145,11 +145,10 @@ function addUnitsChip(menu: Menu, parent: HTMLElement, repaint: () => void) {
  * @param taps what the taps open: a stat's upgrade screen, the tyre shop, and a repaint (a
  * measurement done, the units flipped)
  * @param taps.open a stat's upgrade screen
- * @param taps.openTyres the tyre shop
  * @param taps.repaint redraws the sections
  */
 export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
-  taps: { open: (stat: StatName) => void; openTyres: () => void; repaint: () => void }) {
+  taps: { open: (stat: StatName) => void; repaint: () => void }) {
   parent.innerHTML = '';
   parent.className = 'statgrid';
   addUnitsChip(menu, parent, taps.repaint);
@@ -159,7 +158,6 @@ export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
   const tyre = fittedTyre(car, tyreSetOf(menu, carId).tyre),
     brand = TYRE_BRANDS.find((entry) => entry.id === tyre.brand)!;
   const tyres = addIconRow(parent, 'assets/pit/tyre.png', 'TYRES', false), text = tyres.text;
-  const control = tyres.control;
   addElement(text, 'div', `<span style="color:${MENU_COL.dim}">FITTED</span> `
     + `<b style="color:${brand.col};font-weight:400">${brand.name} · `
     + `${tyre.name.toUpperCase()}</b>`,
@@ -169,5 +167,4 @@ export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
     addElement(text, 'div', `<span style="color:${MENU_COL.dim}">RELIABILITY</span> `
       + `<b style="font-weight:400">${reliabilityWord(tyre.punct)} (x${tyre.punct})</b>`, 'sub');
   }
-  addButton(menu, control, 'SHOP ▸', taps.openTyres, 'go');
 }

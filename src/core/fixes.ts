@@ -146,7 +146,10 @@ export const FIX = {
   hwcards: atLoad('hwcards'),
   // ?pitsall=1 (owner 12-21, EVERY CAR PITS): a car the pit box cannot hold whole (a bus longer
   // than it, a monster truck wider) opens the PIT STOP menu at 30 % of what the box can hold
-  // (game/pitstop.ts inYourBox, as the AI's near-enough stop); off, as before
+  // (game/pitstop.ts inYourBox, as the AI's near-enough stop); a car longer than its box (a bus,
+  // a rig with its trailer) is given a box only where the boxes it lies across are free, and none
+  // of them goes to another car (world/pitpick.ts boxSpan); the PIT STOP menu fits a portrait
+  // phone (menu/pitmenu.ts); off, as before
   pitsall: atLoad('pitsall'),
   // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
   // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,
@@ -235,11 +238,16 @@ export const FIX = {
   sponsorboards: atLoad('sponsorboards'),
   // ?stagesigns=1 (owner 12-22: stage signs upside down, in odd places, in an old style): every
   // sign board reads the right way up (turned half a circle when the road runs west, as a
-  // footbridge's label), and the long text banners (STOP, FINISH, JUMP, CREST, a place or an
-  // advert with no sponsor picture; sponsorboards.ts isOldBanner) are not drawn, lit or solid on
-  // any level - the yellow crest and dip signs (world/crestsigns.ts) warn of jumps; off, the
-  // boards as they were
+  // footbridge's label), and the road warning boards (STOP, CREST, JUMP, DIP; sponsorboards.ts
+  // isRoadWarning) are not drawn, lit or solid on any level - the yellow crest and dip signs
+  // (world/crestsigns.ts) warn of jumps; every other board stays; off, the boards as they were
   stagesigns: atLoad('stagesigns'),
+  // ?trackdressing=1 (owner 12-22: sponsor dressing like a real track has): approved sponsor
+  // boards on the barrier lines of circuits and rallycross tracks, a sponsor banner on every
+  // start and finish gantry, banners at a stage's hairpins and crowd spots, boards on a joker
+  // lane (world/trackdressing.ts); a board lying on the road is moved off it; never on a road,
+  // never on a built jump; off, the tracks as they were
+  trackdressing: atLoad('trackdressing'),
   // ?dakarvoice=1 (owner 12-21: a Dakar co-driver of general phrases, not pace notes): on a Dakar
   // stage the co-driver voice says a few phrases - gate ahead, off course (bear left / right),
   // dunes or rocks ahead, a missed gate, a big hit, the last gate, the finish - from clips in
@@ -260,8 +268,12 @@ export const FIX = {
   // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop
   // BUYS too (no TRY): a set costs its price, the set it replaces goes on ONE rack all your cars
   // share (its size is the home's), a rack set fits free or sells, a full rack sells its oldest
-  // (story/tyrebuy.ts, menu/tyrerack.ts); the Test garage stays free to try; off, the Story
-  // garage tries parts and tyres for free as it was
+  // (story/tyrebuy.ts, menu/tyrerack.ts); the rack STANDS AT HOME: one stack of 4 tyres outside
+  // your home for every set on it, following the rack as it changes (game/hubrack.ts); the Test
+  // garage stays free to try; the EVENTS card HIGHWAY RUN offers today's version
+  // (story/highwayrun.ts, menu/storyhwrun.ts) and runs it in the owned car, its tyre wear carried
+  // back onto it (story/storyrun.ts), paid on the finish; off, the Story garage tries parts and
+  // tyres for free as it was and EVENTS shows the locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
@@ -297,6 +309,17 @@ export const FIX = {
   // each hill and dip with its height read from the ground (world/levels/testgrounds*.ts); off,
   // both levels as they were
   testgrounds2: atLoad('testgrounds2'),
+  // ?fluidcool=1 (owner 12-22: "oil, fuel and milk should all cool tyres like water does at their
+  // own rate"): a tyre on a liquid cools toward the air - milk 0.17, fuel 0.10, oil 0.08 1/s, as
+  // wet ground's 0.18 (world/wet.ts liquidSurface); off, liquids only cost grip, as before
+  fluidcool: atLoad('fluidcool'),
+  // ?saltsplit=1 (owner 12-22: "only ever different surfaces if they look and behave different"):
+  // SALT CRUST whiter and saltier, a pass harder to break, mostly to dirt; SALT LAKE the cracked
+  // playa look, a touch less grip, mostly to mud (sometimes dirt or gravel) - the alley's lane and
+  // Dakar's dried salt flats are salt lake, and the small salt pans on every Dakar stage salt crust
+  // (dakarfield.ts; owner 12-22) (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
+  // render/ground/art.ts); off, both as the salt crust was
+  saltsplit: atLoad('saltsplit'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
@@ -307,4 +330,9 @@ export const FIX = {
   // taken off (ENGINE or BODY under its race level) counts in the class below until upgraded back
   // (carclass.ts buildAt); off, as it was
   raceownstats: atLoad('raceownstats'),
+  // ?tyrebrand=1 (owner 12-22: "tyres should carry subtle branding"; SAMPLES ONLY, not for races
+  // yet): a tyre lying on its side shows its brand's colour as a sidewall arc: a tyre stack, a
+  // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
+  // as it was
+  tyrebrand: atLoad('tyrebrand'),
 };

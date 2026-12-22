@@ -2,7 +2,6 @@
 // upgrades.md "Prices"): a part costs the agreed upgrade price from your money, is written to the
 // owned car's levels and into the BARCLUNKS list; taking one off sells it back for a share of
 // what it cost. No DOM: node tests it (tools/storysavecheck.mjs). The share is a PROPOSAL.
-import { stockLevels } from '../carlevels.ts';
 import type { StatName } from '../carlevels.ts';
 import { stepPrice, upgradePrice } from '../upgradeprice.ts';
 import { moveMoney } from './bank.ts';
@@ -32,14 +31,15 @@ export function partQuote(carId: string, stat: StatName, fitted: number,
   chosen: number): PartQuote {
   const price = upgradePrice(carId, stat, fitted, chosen);
   if (price !== null) return { kind: 'buy', pounds: price };
-  const stock = stockLevels(carId)?.[stat] ?? fitted;
+  if (chosen >= fitted) return { kind: 'none', pounds: 0 };
   let pounds = 0;
-  // (each level taken off pays its own share of what that step cost)
-  for (let level = Math.max(chosen, stock) + 1; level <= fitted; level++) {
+  // (every level taken off is sold - the ones the car came with too, they are yours - each for its
+  // share of what that step costs; owner 12-22)
+  for (let level = chosen + 1; level <= fitted; level++) {
     if (level < FIRST_STEP_LEVEL) continue;
     pounds += Math.round(stepPrice(carId, stat, level) * SELL_BACK_SHARE / SELL_ROUND) * SELL_ROUND;
   }
-  return pounds > 0 ? { kind: 'sell', pounds } : { kind: 'none', pounds: 0 };
+  return { kind: 'sell', pounds };
 }
 
 /**
@@ -71,7 +71,7 @@ export function fitPart(save: StorySave,
   const name = change.carName.split(' ').slice(0, 2).join(' ');
   const part = change.stat.toUpperCase();
   moveMoney(save, quote.kind === 'buy' ? `${part} level ${change.chosen} - ${name}`
-    : `Sold ${part} ${car.levels[change.stat]} - ${name}`,
+    : `Sold ${part} ${car.levels[change.stat]}-${change.chosen} - ${name}`,
   quote.kind === 'buy' ? -quote.pounds : quote.pounds);
   car.levels[change.stat] = change.chosen;
   return quote;

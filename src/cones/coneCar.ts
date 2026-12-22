@@ -118,20 +118,34 @@ function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
 
 /**
  * A car against a loose box (a container): the circles along its length, each pushing
- * the box out; the sharpest contact is the hit.
+ * the box out. The hit is ONE contact at the closing-speed-weighted middle of every circle that
+ * touches: a car square into the box's flat side touches several across its nose, and taking only
+ * the sharpest (always off to one side) kicked the car round - 3-5 rad/s, 49 degrees at 50 km/h
+ * (tools/scratch/_containerhit.mjs); a corner hit still touches one circle and still turns it.
  * @param obj the container
  * @param car the car
- * @returns the contact with the largest closing speed, or null
+ * @returns the combined contact, or null
  */
 function longContact(obj: Loose, car: ConeCar): Contact | null {
-  let best: Contact | null = null;
+  let count = 0, weight = 0, best: Contact | null = null;
+  let sumNx = 0, sumNy = 0, sumX = 0, sumY = 0, sumVx = 0, sumVy = 0;
   for (let circle = 0; circle < LONG_CIRCLES; circle++) {
     const along = LONG_FIRST_M + circle * LONG_PITCH_M;
     const contact = bodyContact(obj, car, obj.x + Math.cos(obj.ang) * along - car.x,
       obj.y + Math.sin(obj.ang) * along - car.y);
-    if (contact && (!best || contact.rel > best.rel)) best = contact;
+    if (!contact) continue;
+    count++;
+    weight += contact.rel;
+    sumNx += contact.wnx * contact.rel; sumNy += contact.wny * contact.rel;
+    sumX += contact.nearX * contact.rel; sumY += contact.nearY * contact.rel;
+    sumVx += contact.pvx * contact.rel; sumVy += contact.pvy * contact.rel;
+    if (!best || contact.rel > best.rel) best = contact;
   }
-  return best;
+  if (!best || count === 1 || weight <= 0) return best;
+  const normal = Math.hypot(sumNx, sumNy);
+  if (normal < 1e-6) return best;
+  return { wnx: sumNx / normal, wny: sumNy / normal, nearX: sumX / weight, nearY: sumY / weight,
+    pvx: sumVx / weight, pvy: sumVy / weight, rel: best.rel };
 }
 
 const wheelOfCar: CarBox = { fore: 0, lateral: 0, hl: 0, hw: 0 };

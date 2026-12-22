@@ -230,7 +230,8 @@ export const TYRE_SURFS = [['tarmac', 'TARMAC'], ['wet', 'WET'], ['gravel', 'GRA
   'DIRT'], ['grass', 'GRASS'], ['mud', 'MUD'], ['sand', 'SAND'], ['snow', 'SNOW'], ['ice', 'ICE']];
 export const SURF_GROUP = { lab: 'tarmac', racetarmac: 'tarmac', tarmac: 'tarmac', kerb: 'tarmac',
   broken: 'tarmac', concrete: 'tarmac', wet: 'wet',
-  gravel: 'gravel', dirt: 'dirt', salt: 'dirt', grass: 'grass', grassShort: 'grass',
+  gravel: 'gravel', dirt: 'dirt', salt: 'dirt',
+  saltlake: 'dirt', grass: 'grass', grassShort: 'grass',
   grassLong: 'grass',
     bush: 'grass', mud: 'mud', thickMud: 'mud', sand: 'sand', snow: 'snow', packedSnow: 'snow',
     ice: 'ice' };

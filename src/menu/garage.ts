@@ -21,7 +21,7 @@ import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import { activeCarOf, levelsStoreOf, tyreSetOf } from './storycars.ts';
-import { buyState, paintRack } from './tyrerack.ts';
+import { buyState, showTyreRack } from './tyrerack.ts';
 import { showPartWorn } from './spumshop.ts';
 import { buySet, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
@@ -177,16 +177,6 @@ function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () 
 }
 
 /**
- * The garage's UPGRADES button: the car's levels, stat by stat (menu/upgrades.ts).
- * @param menu the menu context
- * @param buttonRow the garage's row of buttons
- */
-function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
-  addButton(menu, buttonRow, 'UPGRADES',
-    () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)));
-}
-
-/**
  * The agreed garage's stat sections (menu/statsections.ts).
  * @param menu the menu context
  * @param parent the stats' place
@@ -195,7 +185,7 @@ function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
  */
 function addGarageSections(menu: Menu, parent: HTMLElement, carId: string, repaint: () => void) {
   addStatSections(menu, parent, carId, { open: (stat) => showUpgrades(menu, carId,
-    () => showGarage(menu), stat), openTyres: () => showTyreShop(menu), repaint });
+    () => showGarage(menu), stat), repaint });
 }
 
 /** Which car a picker moves: get the id, set a new one. */
@@ -242,12 +232,16 @@ export function showGarage(menu: Menu, back?: () => void) {
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
+  // (the looks together - PAINT then RIMS - then the tyres together; owner 12-22)
   const showPaintLock = addPaintButton(menu, buttonRow);
-  addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
-  // (the rims beside the tyres - owner 11-07: "rims should be a choice next to tyres")
   const showRimsLock = addPaintButton(menu, buttonRow, true);
-  addButton(menu, buttonRow, 'BUY CARS', () => {}, '', true, 'SOON');
-  addUpgradesButton(menu, buttonRow);
+  // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
+  // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
+  if (FIX.storymoney && menu.storyCar) {
+    addButton(menu, buttonRow, 'TYRE RACK', () => showTyreRack(menu, garageCarId(menu),
+      () => showGarage(menu)));
+    addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
+  } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   const showTrailer = addTrailerRow(menu, panel);
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing
   const row = addElement(panel, 'div', '', 'row');
@@ -625,8 +619,7 @@ function showTyreShop(menu: Menu) {
   // (?storymoney in Story: the shop BUYS, no trying; the rack holds the sets used before)
   const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
   const ownedCar = save ? ownedOfModel(save, carId) : undefined;
-  const rackHost = document.createElement('div');
-  addElement(panel, 'h2', 'TYRES · ' + car.name);
+  addElement(panel, 'h2', (save ? 'BUY TYRES · ' : 'TYRES · ') + car.name);
   const box = addElement(panel, 'div', '', 'garage'), left = addElement(box, 'div', ''),
     right = addElement(box, 'div', '');
   const btns: Record<string, HTMLButtonElement> = {};
@@ -650,7 +643,6 @@ solid ' + brand.col;
     }
   }
   const info = addElement(right, 'div', '');
-  right.appendChild(rackHost);
   const fitR = addElement(panel, 'div', '', 'row');
   const fitB = addFitButtons(menu, fitR, { carId, save, pick: () => sel });
   // (Story: BUY and BACK stay in view at the foot of the scrolling pane)
@@ -684,7 +676,6 @@ ${priceRows(tyre, save)}</b></div>`;
       const state = buyState(save, ownedCar, tyre.id);
       fitB.innerHTML = state.words;
       lockButton(fitB, state.locked);
-      paintRack(menu, rackHost, { save, carId }, showTyre);
     }
   };
   showTyre();

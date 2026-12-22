@@ -226,8 +226,9 @@ shared.audio = createAudio(shared.settings.audio);   // ?noaudio=1: no Web Audio
 game.audio = shared.audio;
 // ?soundtest=1: the listening page over the menu (audiosoundtest.ts)
 if (FIX.soundtest) mountSoundTest();
-// ?stickersample=N / ?sponsorboards: the sponsor pictures are decoded before the first frame
-if (FIX.stickersample || FIX.sponsorboards) {
+// ?stickersample=N / ?sponsorboards / ?trackdressing: the sponsor pictures are decoded before the
+// first frame
+if (FIX.stickersample || FIX.sponsorboards || FIX.trackdressing) {
   await loadSponsorArt({ stickers: !!FIX.stickersample, onlyApproved: !FIX.stickersample });
 }
 shared.input = createInput(shared.canvas, {

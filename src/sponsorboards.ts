@@ -38,7 +38,7 @@ function hasName(label: string, name: string): boolean {
  * @param text the text
  * @returns an unsigned 32-bit number
  */
-function hashText(text: string): number {
+export function hashText(text: string): number {
   let hash = 2166136261;
   for (let index = 0; index < text.length; index++) {
     hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
@@ -58,18 +58,21 @@ function isAdvertLabel(label: string): boolean {
 // m: a board narrower than this is a small sign (a speed sign, an exit panel), not a banner
 export const ADVERT_MIN_M = 10;
 
+// the words of a road warning board: it lies by the road and warns of what is on it
+const WARNING_WORDS = new Set(['STOP', 'CREST', 'JUMP', 'DIP']);
+
 /**
- * Whether a board is an OLD-STYLE BANNER (?stagesigns): a long board that shows only its label (a
- * place, STOP, FINISH, JUMP, an advert with no sponsor picture). The game has no such signs; an
- * advert showing a sponsor's picture (?sponsorboards) and the small signs are not banners.
+ * Whether a board is a ROAD WARNING (?stagesigns): a long board whose label is only a warning
+ * (STOP, CREST, JUMP, DIP). The yellow crest signs (world/crestsigns.ts) and the road itself
+ * warn instead; every other board (a place, an event, FINISH, an advert) stays.
  * @param board the board prop (kind, label, width, blue)
  * @returns true when it is not to be drawn, lit or made solid
  */
-export function isOldBanner(
+export function isRoadWarning(
   board: { kind: string; label?: string; signW?: number; blue?: boolean }): boolean {
   if (!FIX.stagesigns || board.kind !== 'board' || board.blue) return false;
   if ((board.signW ?? ADVERT_MIN_M) < ADVERT_MIN_M || FIX.stickersample) return false;
-  return !(FIX.sponsorboards && isAdvertLabel((board.label || '').toUpperCase()));
+  return WARNING_WORDS.has((board.label || '').trim().toUpperCase());
 }
 
 /**

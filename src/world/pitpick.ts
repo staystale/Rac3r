@@ -7,12 +7,26 @@
 // in behind a car about to pull out of one (MEASURED, tools/scratch/_pitaicheck.mjs MISSTRACE, 20
 // AI: 5 of the 9 missed stops in 80 were that). The footprint share in a box (the player's stop
 // rule, and the AI's near-enough stop - ai/driverPits.ts) lives here too.
+//
+// A car longer than its box (a bus, a rig with its trailer) lies across the boxes beside its own:
+// ?pitsall reserves those too (boxSpan) - none is given to another car, and a long car is given a
+// box only where the boxes it will lie across are free.
+import { FIX } from '../core/fixes.ts';
+import { rigExtents, towedBodies } from '../physics/trailer.ts';
+import type { Tractor } from '../physics/trailer.ts';
 import type { PitBox, Pits } from './pitlane.ts';
 
-/** A car as the pick reads it: its place and size, and the box it holds (-1 / none: none). */
+/**
+ * A car as the pick reads it: its place and size, the box it holds (-1 / none: none), and the
+ * trailer it tows.
+ */
 export interface BoxCar {
   x: number; y: number; heading: number; spec: { len: number; wid: number }; _pitPick?: number;
+  trailer?: object | null;
 }
+
+/** The boxes a car lies across when stopped in one: how many behind it and ahead of it. */
+interface BoxSpan { behind: number; ahead: number }
 
 /**
  * The share of a car's footprint inside a box, sampled `along` x `across` points.
@@ -50,7 +64,64 @@ export function shareInBox(car: BoxCar, box: PitBox, along = 5, across = 3): num
  */
 function boxFree(box: PitBox, index: number, asker: BoxCar, cars: BoxCar[]): boolean {
   return !cars.some((other) => other !== asker && (other._pitPick === index
-    || shareInBox(other, box) > 0));
+    || shareInBox(other, box) > 0
+    || (FIX.pitsall && towedBodies(other).some((body) => shareInBox(body, box) > 0))));
+}
+
+/**
+ * How many boxes a car lies across each side of the one it stands in (its middle on the box's):
+ * its whole length, trailer included (the front its half length, the rear to its trailer's tail:
+ * physics/trailer.ts rigExtents), against the boxes' pitch. A car that fits its box lies across
+ * none.
+ * @param car the car
+ * @param boxes the lane's boxes (lane order)
+ * @returns the span
+ */
+export function boxSpan(car: BoxCar, boxes: PitBox[]): BoxSpan {
+  if (boxes.length < 2) return { behind: 0, ahead: 0 };
+  const pitch = Math.hypot(boxes[1].x - boxes[0].x, boxes[1].y - boxes[0].y);
+  const { front, rear } = rigExtents(car as unknown as Tractor, Boolean(car.trailer));
+  const across = (reach: number) => Math.max(0, Math.ceil((reach + boxes[0].len / 2) / pitch) - 1);
+  return { behind: across(rear), ahead: across(front) };
+}
+
+/**
+ * The boxes no other car may be given: the ones held or stood in (boxFree) and, with ?pitsall,
+ * the ones a car holding a box lies across.
+ * @param boxes the lane's boxes
+ * @param asker the car asking
+ * @param cars the other cars
+ * @returns taken, by box
+ */
+function takenBoxes(boxes: PitBox[], asker: BoxCar, cars: BoxCar[]): boolean[] {
+  const taken = boxes.map((box, index) => !boxFree(box, index, asker, cars));
+  if (!FIX.pitsall) return taken;
+  for (const other of cars) {
+    const held = other._pitPick ?? -1;
+    if (other === asker || held < 0) continue;
+    const { behind, ahead } = boxSpan(other, boxes);
+    for (let index = Math.max(0, held - behind); index <= held + ahead && index < boxes.length;
+      index++) taken[index] = true;
+  }
+  return taken;
+}
+
+/**
+ * The boxes a car may be given: free, and (?pitsall) with every box it would lie across free too
+ * (a box past the lane's end counts as free).
+ * @param boxes the lane's boxes
+ * @param asker the car asking
+ * @param cars the other cars
+ * @returns free, by box
+ */
+function freeBoxes(boxes: PitBox[], asker: BoxCar, cars: BoxCar[]): boolean[] {
+  const taken = takenBoxes(boxes, asker, cars);
+  if (!FIX.pitsall) return taken.map((isTaken) => !isTaken);
+  const { behind, ahead } = boxSpan(asker, boxes);
+  return boxes.map((box, index) => {
+    for (let near = index - behind; near <= index + ahead; near++) if (taken[near]) return false;
+    return true;
+  });
 }
 
 /**
@@ -64,7 +135,7 @@ function boxFree(box: PitBox, index: number, asker: BoxCar, cars: BoxCar[]): boo
  * @returns the box's index, -1 when none is free
  */
 export function pickBox(pits: Pits, asker: BoxCar, cars: BoxCar[], from = 0): number {
-  const boxes = pits.boxes, free = boxes.map((box, index) => boxFree(box, index, asker, cars));
+  const boxes = pits.boxes, free = freeBoxes(boxes, asker, cars);
   if (from > 0) return free.findIndex((isFree, index) => isFree && index >= from);
   const freeAt = (index: number) => index < 0 || index >= boxes.length || free[index];
   let best = -1, bestRoom = -1;

@@ -18,6 +18,7 @@ import { CLOCK, calendarAt, startEventClock } from "../world/clock.ts";
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
+import { beginStoryRun, endStoryRun, settleStoryRun, storyRunNow } from '../story/storyrun.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
@@ -25,6 +26,7 @@ import { shared, game } from './state.ts';
 import { resultsInfo } from '../ui/reportrun.ts';
 import { wornNumber } from './racenumber.ts';
 import { endHub, standVehicle, holdGuess } from './hubscene.ts';
+import { watchHomeRack } from './hubrack.ts';
 import { FIX } from '../core/fixes.ts';
 import { parkCar } from '../ai/standing.ts';
 import { reset } from '../vehicle.ts';
@@ -38,7 +40,7 @@ import { categoryThumbIds } from '../menu/tracks.ts';
 import { loadProfile, saveProfile } from '../menu/profile.ts';
 import type { Level } from '../world/types.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
-import type { ResultsFlow } from '../menu/menutypes.ts';
+import type { ResultsActions, ResultsFlow } from '../menu/menutypes.ts';
 import { driftQualOn, stepDriftQual } from './driftqual.ts';
 import { tandemLive } from './tandem.ts';
 import type { PlayedJingle } from '../menu/resultspulse.ts';
@@ -204,6 +206,7 @@ function leaveRace() {
   resetTried();   // (a test drive or race is over)
   saveRecords();
   saveTyreWear();   // the event is over: the set as worn as it is now
+  endStoryRun();
   shared.testDrive = false;
   shared.mode = 'menu';
   // the race behind the menu has sound too, quieter (audio.ts MENU_RACE_LEVEL), from the first tap
@@ -251,6 +254,7 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
       parkCar(game.car, { request: true }, 'hub');
       shared.demo = null;
       shared.hub = true;
+      watchHomeRack();
       holdGuess();
       done();
     }, 0);
@@ -354,6 +358,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
  */
 export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   endHub();   // (?storyhub: leaving home)
+  beginStoryRun(opts.story ?? null);
   shared.mode = 'session';
   shared.renderer.setMenuView(false);
   shared.demo = null;
@@ -651,6 +656,19 @@ function stepDriftBoard() {
     } });
 }
 
+/** @returns a highway run ended with you over its finish line */
+const endedOnLine = (flow: object): boolean => (flow as { endWhy?: string }).endWhy === 'finish';
+
+/**
+ * A Story highway run's pay for the results screen.
+ * @param flow the finished flow
+ * @returns the results action's story part (nothing when no Story run was paid)
+ */
+function storyResultOf(flow: object): { story?: ResultsActions['story'] } {
+  const run = storyRunNow(), pay = run && endedOnLine(flow) ? settleStoryRun() : null;
+  return run && pay ? { story: { name: run.version.name, pay } } : {};
+}
+
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)
 export function stepResults() {
   stepMissionSheet();
@@ -671,8 +689,10 @@ export function stepResults() {
   // (the jingle of the player's place, once, with the results)
   // (it plays when the results table opens, with the cheer stopped)
   const jingle = finishJingleOf(flow.myPlace, flow.entries ? flow.entries.length : 0);
+  // (a Story highway run over the line: paid now, once, and the results say so)
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
       menu: () => enterMenu(),
+      ...storyResultOf(flow),
       tableShown: jingle ? onceOf(jingle) : undefined });
 }
