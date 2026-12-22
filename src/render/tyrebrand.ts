@@ -1,16 +1,16 @@
-// render/tyrebrand.ts - ?tyrebrand: a tyre carries its BRAND, subtly. From above a mounted wheel
-// shows only its tread, so there its tread highlight takes the brand's colour; a tyre lying or
-// stacked shows its sidewall, so a short arc of the brand's colour runs along it. Every place
-// that draws a tyre asks here, and gets nothing (the old picture) with the switch off.
+// render/tyrebrand.ts - ?tyrebrand: a tyre carries its BRAND on its SIDEWALL, so it shows only on a
+// tyre lying on its side (a stack, a loose tyre, a thrown wheel lying flat): a short arc of the
+// brand's colour runs along it. A mounted wheel seen from above stays plain. Every place that
+// draws a lying tyre asks here, and gets nothing (the old picture) with the switch off.
 import { FIX } from '../core/fixes.ts';
 import { TYRE_BRANDS } from '../cars.ts';
 
 // the brand of a car whose tyre is the stock Pre-Spun set (a car with no tyre fitted)
 const STOCK_BRAND = 'spum';
-// the share of the brand's colour in a mark (the rest is the rubber's own grey: subtle)
-const BRAND_SHARE = 0.6;
+// the share of the brand's colour in a sidewall mark (the rest is the rubber's own grey)
+const BRAND_SHARE = 0.85;
 // the sidewall arc's start and end, radians (clockwise from east: the upper right)
-const ARC_FROM = -1.25, ARC_TO = -0.1, ARC_STEP = 0.1;
+const ARC_FROM = -1.6, ARC_TO = 0.2, ARC_STEP = 0.1;
 
 const BRAND_COLOUR = new Map(TYRE_BRANDS.map((brand) => [brand.id, brand.col]));
 // the mixes made, by brand colour then base colour (nothing is built per frame once made)

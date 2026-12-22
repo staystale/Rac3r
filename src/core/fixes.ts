@@ -331,7 +331,8 @@ export const FIX = {
   // (carclass.ts buildAt); off, as it was
   raceownstats: atLoad('raceownstats'),
   // ?tyrebrand=1 (owner 12-22: "tyres should carry subtle branding"; SAMPLES ONLY, not for races
-  // yet): a tyre shows its brand's colour - the tread highlight of a car's wheels, a sidewall arc
-  // on a tyre stack, a wheel lying loose and a rolling tyre (render/tyrebrand.ts); off, as it was
+  // yet): a tyre lying on its side shows its brand's colour as a sidewall arc: a tyre stack, a
+  // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
+  // as it was
   tyrebrand: atLoad('tyrebrand'),
 };

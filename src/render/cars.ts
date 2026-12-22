@@ -28,7 +28,6 @@ import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { withSampleSticker } from './stickers.ts';
 import { halfTrackAt } from '../world/wheels.ts';
-import { brandColourOf, toneBrand } from './tyrebrand.ts';
 import { wheelRows } from './axlerows.ts';
 import type {
   Cam, CarSprite, RenderCar, RenderCarSpec, RenderCone, SilCanvas, View,
@@ -174,19 +173,6 @@ function carPart(carsCtx: CarsContext, cone: RenderCone): HTMLCanvasElement | nu
   return canvas;
 }
 
-// the tread highlight's colour on the rubber
-const TREAD_LINE = '#3a3d47';
-
-/**
- * The colour of a car's tread highlight: the rubber's, or with ?tyrebrand the brand's mix with it.
- * @param spec the car spec
- * @returns '#rrggbb'
- */
-function treadHighlight(spec: RenderCarSpec): string {
-  const brand = brandColourOf(spec.tyre);
-  return brand ? toneBrand(brand, TREAD_LINE) : TREAD_LINE;
-}
-
 /**
  * Draw one wheel of a car in the car's frame: the tyre, its tread line and the rim.
  * @param carsCtx the shared view and helpers
@@ -217,7 +203,7 @@ function drawCarWheel(
   }
   view.ctx.fillStyle = '#16171c';
   view.ctx.fillRect(-tyreLen / 2, -tyreWid / 2, tyreLen, tyreWid);
-  view.ctx.fillStyle = treadHighlight(spec);
+  view.ctx.fillStyle = '#3a3d47';
   view.ctx.fillRect(-tyreLen / 2 + 2, -tyreWid / 2, tyreLen - 4, 1);
   view.ctx.restore();
 }
@@ -627,7 +613,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
 function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   const { pixelCar, faceCache } = carsCtx;
   const key = 'wheels:' + spec.id + spec.paint + spec.trim + (spec.third || '') + (spec.rim || '')
-    + (spec.num || 0) + (spec.looks || '') + treadHighlight(spec);
+    + (spec.num || 0) + (spec.looks || '');
   if (faceCache.has(key)) return faceCache.get(key);
   const carSpec = drawnSpec(spec), sprite = pixelCar(carSpec);
   const halfWidth = wheelMetrics(carSpec, sprite).halfWidth;
@@ -650,7 +636,7 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
     }
     gctx.fillStyle = '#16171c';
     gctx.fillRect(x - tyreLen / 2, y - tyreWid / 2, tyreLen, tyreWid);
-    gctx.fillStyle = treadHighlight(carSpec);
+    gctx.fillStyle = '#3a3d47';
     gctx.fillRect(x - tyreLen / 2 + 2, y - tyreWid / 2, tyreLen - 4, 1);
   }
   gctx.drawImage(

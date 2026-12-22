@@ -61,34 +61,72 @@ const wearLevel = (wear: number | undefined): number =>
   wear === undefined ? 0 : WORN_FROM.filter((from) => wear >= from).length;
 
 /**
- * The colour of a rolling tyre's tread marks: the rubber's grey, or the brand's mix with it.
- * @param cone the tyre
- * @returns '#rrggbb'
- */
-const treadColour = (cone?: RenderCone): string =>
-  cone?.brand ? toneBrand(cone.brand, '#3a3d47') : '#3a3d47';
-
-/**
  * The sprite of a tyre on its tread (a car's wheel at its real diameter and width).
  * @param make the sprite cache
  * @param cone the tyre
  * @returns the sprite
  */
 function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
-  const tread = treadColour(cone);
+  const tread = '#3a3d47';
   if (cone?.wheelD && cone.tyreW) {
     const long = Math.round(cone.wheelD * SPRITE_PPM), wide = Math.max(2, Math.round(cone.tyreW
       * SPRITE_PPM)), side = long + 2;
-    return make('tyre-side|' + long + '|' + wide + '|' + tread, side, (ctx) => {
+    return make('tyre-side|' + long + '|' + wide, side, (ctx) => {
       const top = Math.round((side - wide) / 2);
       ctx.fillStyle = '#16171c'; ctx.fillRect(1, top, long, wide);
       ctx.fillStyle = tread; for (let x = 2; x < long; x += 3) ctx.fillRect(x, top, 1, wide);
     });
   }
-  return make('tyre-side|' + tread, 15, (ctx) => {
+  return make('tyre-side', 15, (ctx) => {
     ctx.fillStyle = '#16171c'; ctx.fillRect(0, 5, 15, 5);
     ctx.fillStyle = tread; for (let x = 1; x < 15; x += 3) ctx.fillRect(x, 5, 1, 5);
     ctx.fillStyle = '#6b6f7a'; ctx.fillRect(4, 6, 7, 1);
+  });
+}
+
+/**
+ * A tyre stack drawn round at its exact size on screen (a home's rack stack): the same rings as
+ * the stack sprite - dark tread rim, sidewall, lighter hub, the hole - painted with arcs at the
+ * device pixels it will cover, so no resampling makes one stack differ from another.
+ * @param make the sprite cache
+ * @param cone the stack (its wear and brand)
+ * @param pxPerSpritePx device px one pixel of the 17 px stack sprite covers on screen
+ * @returns the sprite, a whole number of device px across
+ */
+export function roundStackSprite(make: MakeSprite, cone: RenderCone,
+  pxPerSpritePx: number): ObjSprite {
+  const worn = wearLevel(cone.wear), brand = cone.brand;
+  const half = Math.max(2, Math.round(8.5 * pxPerSpritePx));
+  const key = 'rack-stack|' + half + '|' + worn + (brand ? '|' + brand : '');
+  return make(key, half * 2, (ctx) => {
+    const scale = pxPerSpritePx, rubber = WORN_RUBBER[worn];
+    const disc = (radius: number, col: string) => {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(half, half, radius * scale, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    const arc = (radius: number, from: number, end: number, col: string, wide = 1) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(1, scale * wide);
+      ctx.beginPath();
+      ctx.arc(half, half, radius * scale, from, end);
+      ctx.stroke();
+    };
+    disc(8.2, rubber[0]);
+    disc(7.2, rubber[1]);
+    disc(5.0, '#6b6f7a');
+    disc(3.6, '#1d1f25');
+    // the top tyre's tread rim catching the light, then the brand's arc or the sponsor fleck
+    arc(6.1, -2.7, -0.45, '#4a4e58');
+    if (brand) arc(6.1, -1.6, 0.2, toneBrand(brand, '#2a2c33'), 1.7);
+    else {
+      ctx.fillStyle = '#f2c94c';
+      ctx.fillRect(half + 3.6 * scale, half - 2.4 * scale, Math.max(1, scale), 2 * scale);
+    }
+    ctx.globalCompositeOperation = 'destination-out';
+    disc(1.5, '#000');
+    ctx.globalCompositeOperation = 'source-over';
   });
 }
 
