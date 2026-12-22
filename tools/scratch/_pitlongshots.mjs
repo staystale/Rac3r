@@ -2,8 +2,8 @@
 // venue with PIT STOPS on, your car and 5 AI of the same model (a bus, a rig with its trailer),
 // each given its box by the game's own pick (world/pitpick.ts pickBox, one after the other) and
 // stood in it with its trailer lined up; the boxes given, the boxes each lies across, and the
-// boxes left free printed; one picture a size, then your PIT STOP menu as the game opens it
-// (the car still in its box).
+// boxes left free printed; one picture a size.
+// (the 1500x520 picture is zoomed out to take in the lane)
 //   CHECK_PORT=<port> RAC3R_QUERY="&pitsall=1" node tools/scratch/_pitlongshots.mjs <outdir> <tag> [car,car]
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
@@ -20,7 +20,9 @@ async function stage() {
   const game = window.__game, pits = game.level.pits;
   const { pickBox, boxSpan } = await import('/src/world/pitpick.ts');
   const { lineUpTrailer } = await import('/src/physics/trailer.ts');
-  const cars = [game.car, ...game.ai.map((entry) => entry.car)];
+  const others = game.ai.map((entry) => entry.car), mid = others.length >> 1;
+  // (you in the middle of the field, the camera's centre)
+  const cars = [...others.slice(0, mid), game.car, ...others.slice(mid)];
   const rows = [];
   for (const car of cars) {
     const index = pickBox(pits, car, cars);
@@ -47,7 +49,7 @@ async function stage() {
 
 try {
   for (const id of CARS.split(',')) {
-    for (const [width, height] of [[844, 390], [390, 844]]) {
+    for (const [width, height] of [[844, 390], [390, 844], [1500, 520]]) {
       const errors = [];
       const page = await openPage(browser, server.url, LEVEL_ID, errors, '&pitstops=1' + extraQuery(), 2);
       await page.setViewportSize({ width, height });
@@ -55,13 +57,11 @@ try {
       await page.evaluate(launchLevel, [LEVEL_ID, { car: id, ai: 5, laps: 5, pits: true, aiCars: 'same' }]);
       await page.evaluate(() => window.__rt.step(60 * 6));
       const staged = await page.evaluate(stage);
+      if (width > 1000) await page.evaluate(() => window.__game.renderer.debugZoom(0.3));
       await page.evaluate(() => window.__rt.step(3));
       await page.screenshot({ path: `${OUT}/pitlong-${TAG}-${id}-${width}x${height}.png` });
-      await page.evaluate(() => window.__rt.step(150));
-      const menu = await page.evaluate(() => Boolean(document.querySelector('#menu .pane')));
-      if (menu) await page.screenshot({ path: `${OUT}/pitlong-${TAG}-${id}-menu-${width}x${height}.png` });
       console.log(`${id} ${width}x${height}: boxes ${staged.rows.join(' ')}; boxes left free ${staged.free}; `
-        + `menu opened ${menu}; page errors ${errors.slice(0, 2).join(' | ') || 'none'}`);
+        + `page errors ${errors.slice(0, 2).join(' | ') || 'none'}`);
       await page.close();
     }
   }

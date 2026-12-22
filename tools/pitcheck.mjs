@@ -206,6 +206,9 @@ function aiStop(key) {
 // the field: a long bus, a longer one, a rig, a double decker and short cars
 const FIELD = ['hatch-rwd', 'skool-bus', 'saloon-rwd', 'mershady-citarro', 'scanyah-r450',
   'estate-4x4', 'routemonster', 'fyat-500f'];
+// the same with seven more short cars: 11 cars for 21 boxes (the long ones lie across 3 each)
+const CROWD = [...FIELD, 'mini-fwd', 'seven-420r', 'muscle-rwd', 'lambo-awd', 'hatch-fwd',
+  'porch-gt3r', 'track-rwd'];
 
 /** A car's footprints stood in a box: its body, and its trailer lined up behind it. */
 function printsAt(car, box) {
@@ -261,19 +264,19 @@ function fieldRun(order) {
 }
 
 /** The field in its order, reversed, and shuffled (seeded) orders. */
-function fieldCheck() {
-  console.log(`FIELD ${FIELD.length} cars, ${pits.boxes.length} boxes, PITSALL ${process.env.PITSALL ? 'on' : 'off'}`);
-  const orders = [FIELD, FIELD.slice().reverse()];
-  for (let run = 0; run < 30; run++) orders.push(FIELD.slice().sort(() => Math.random() - 0.5));
+function fieldCheck(field) {
+  console.log(`FIELD ${field.length} cars, ${pits.boxes.length} boxes, PITSALL ${process.env.PITSALL ? 'on' : 'off'}`);
+  const orders = [field, field.slice().reverse()];
+  for (let run = 0; run < 30; run++) orders.push(field.slice().sort(() => Math.random() - 0.5));
   let clashed = 0, unplaced = 0;
   orders.forEach((order, at) => {
     const { clashes, spans, missing } = fieldRun(order);
     clashed += clashes.length ? 1 : 0; unplaced += missing;
-    if (at < 6 || clashes.length) console.log(`order ${at}: ${spans.join(' ')}${clashes.length ? ' CLASH ' + clashes.join(', ') : ''}`);
+    if (at < 3 || clashes.length) console.log(`order ${at}: ${spans.join(' ')}${clashes.length ? ' CLASH ' + clashes.join(', ') : ''}`);
   });
   console.log(`FIELD RESULT: ${orders.length} orders, ${clashed} with overlapping cars, ${unplaced} cars given no box`);
 }
-if (idsArg === 'field') { fieldCheck(); process.exit(0); }
+if (idsArg === 'field') { fieldCheck(FIELD); fieldCheck(CROWD); process.exit(0); }
 
 const yn = (flag) => (flag ? 'ok' : 'FAIL');
 console.log(`${levelArg}: lane ${laneLen.toFixed(0)} m x ${pits.width} m, ${pits.boxes.length} boxes of ${pits.boxes[0].len} x ${pits.boxes[0].wid} m; PITSALL ${process.env.PITSALL ? 'on' : 'off'}`);
