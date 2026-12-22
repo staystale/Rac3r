@@ -72,8 +72,10 @@ try {
     }, [roadY]);
     await page.waitForTimeout(1600);
     await save(`spill-${kind}-driven-through`);
-    await put(60 + 0, roadY - 4.6);
-    await page.evaluate(() => window.__game.reset?.());
+    await page.evaluate(async () => {
+      const { clearWear } = await import('/src/world/wear.ts');
+      clearWear();
+    });
   }
   await context.close();
 } finally {
