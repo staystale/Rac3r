@@ -15,32 +15,25 @@ import { SURFACES } from './surfaces.ts';
 import { seededRng } from './blend.ts';
 import { seeded } from './levels/tcgeo.ts';
 import { FIX } from '../core/fixes.ts';
-import { FIELD_T, FIELD_SURF, HEDGE_W, pickW } from '../highway/fieldkinds.ts';
-import { hedgeSquares } from '../highway/hedgesquares.ts';
-import type { Patch, Prop, Surface, Zone } from './types.ts';
+import { layPiece, outsidePiece, zoneOf } from './countryfields.ts';
+import type { Box, CountryCell } from './countryfields.ts';
+import type { Zone } from './types.ts';
 
-/** A rectangle, m. */
-export interface Box { x0: number; y0: number; x1: number; y1: number }
-/** One cell of the countryside: its zones (painted in this order), hedge squares and trees. */
-export interface CountryCell { zones: Zone[]; bushes: Patch[]; trees: Prop[] }
+export type { Box, CountryCell };
 
 // m the countryside reaches past the floor (the Story fly's peak view is ~170 x 290 m and it
 // crosses the countryside for a few seconds)
 export const COUNTRY_MARGIN_M = 700;
 // m between the field lines on average; each line moves up to a quarter of it either way
-const PITCH_M = 150, JITTER = 0.5;
+const PITCH_M = 150, JITTER = 0.8;
 // m the first fields keep from the floor's edge: the run-off, its fence and a gap
 const KEEP_OFF_M = RUNOFF_W + 10;
 // m of ground between two fields (their hedges stand in it), and past a lane's edge
 const GAP_M = 8, LANE_GAP_M = 14;
 // m a lane is wide; the share of the lattice lines that are lanes
 const LANE_M = 6, LANE_SHARE = 0.22;
-// m the least a field or a lane keeps after it is cut back
-const MIN_FIELD_M = 24, MIN_LANE_M = 12;
-// the hedge's squares are this much bigger and further apart than the highway's: seen from high up
-const HEDGE_SCALE = 1.8;
-// the trees in a hedge: the least and the most to a field
-const TREES_MIN = 2, TREES_MORE = 4;
+// m the least a lane keeps after it is cut back (a field: countryfields.ts MIN_FIELD_M)
+const MIN_LANE_M = 12;
 // the cells kept (a view takes a few; the overview lays every cell once)
 const CACHE_CELLS = 240;
 
@@ -108,83 +101,6 @@ const isLane = (code: number, index: number): boolean =>
   seeded(code + index * 9.13 + 400) < LANE_SHARE;
 
 /**
- * The largest piece of a box outside another (the box itself when they are apart).
- * @param box the box
- * @param keep the box to stay out of
- * @param least m the piece's sides keep at least
- * @returns the piece, or null when none is big enough
- */
-function outsidePiece(box: Box, keep: Box, least: number): Box | null {
-  const isApart = box.x1 <= keep.x0 || box.x0 >= keep.x1 || box.y1 <= keep.y0
-    || box.y0 >= keep.y1;
-  if (isApart) return box;
-  const pieces: Box[] = [
-    { ...box, x1: Math.min(box.x1, keep.x0) }, { ...box, x0: Math.max(box.x0, keep.x1) },
-    { ...box, y1: Math.min(box.y1, keep.y0) }, { ...box, y0: Math.max(box.y0, keep.y1) }];
-  let best: Box | null = null, bestArea = 0;
-  for (const piece of pieces) {
-    const wide = piece.x1 - piece.x0, high = piece.y1 - piece.y0;
-    if (wide >= least && high >= least && wide * high > bestArea) {
-      best = piece;
-      bestArea = wide * high;
-    }
-  }
-  return best;
-}
-
-/**
- * A box as a zone.
- * @param box the box
- * @param surface its surface
- * @param art its look (null: the surface's own)
- * @returns the zone
- */
-const zoneOf = (box: Box, surface: Surface, art: string | null): Zone => ({
-  x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, w: box.x1 - box.x0, h: box.y1 - box.y0,
-  surface, art });
-
-/**
- * The trees standing in a field's hedge, at random places along its four sides.
- * @param field the field's box
- * @param rnd the cell's random stream
- * @returns the trees
- */
-function hedgeTrees(field: Box, rnd: () => number): Prop[] {
-  const trees: Prop[] = [];
-  const wide = field.x1 - field.x0, high = field.y1 - field.y0;
-  for (let count = TREES_MIN + Math.floor(rnd() * TREES_MORE); count > 0; count--) {
-    const along = rnd(), edge = Math.floor(rnd() * 4), edgeAt = HEDGE_W / 2;
-    const isSide = edge < 2;
-    const sideX = field.x0 + along * wide, sideY = field.y0 + along * high;
-    const x = isSide ? sideX : (edge === 2 ? field.x0 - edgeAt : field.x1 + edgeAt);
-    const y = isSide ? (edge === 0 ? field.y0 - edgeAt : field.y1 + edgeAt) : sideY;
-    trees.push({ kind: 'tree', x, y, s: 6 + rnd() * 3, seed: Math.floor(rnd() * 1000) });
-  }
-  return trees;
-}
-
-/**
- * The field of a cell: its border and its crop as zones, its hedge and its trees.
- * @param field the field's box
- * @param rnd the cell's random stream
- * @param cell the cell (added to)
- */
-function layField(field: Box, rnd: () => number, cell: CountryCell): void {
-  const kinds = FIELD_T.filter(([kind]) => kind !== 'yard');
-  const [physics, art] = FIELD_SURF[pickW(rnd, kinds)];
-  const surface = (SURFACES as Record<string, Surface>)[physics];
-  const grown = { x0: field.x0 - HEDGE_W, y0: field.y0 - HEDGE_W, x1: field.x1 + HEDGE_W,
-    y1: field.y1 + HEDGE_W };
-  // (the border first: the crop is painted over it)
-  cell.zones.push(zoneOf(grown, SURFACES.grassLong, 'hedgerow'), zoneOf(field, surface, art));
-  cell.trees.push(...hedgeTrees(field, rnd));
-  const plot = { centre: { x: (field.x0 + field.x1) / 2, y: (field.y0 + field.y1) / 2 },
-    axisX: 1, axisY: 0, nx: 0, ny: 1, side: 1, fieldLen: field.x1 - field.x0,
-    depth: field.y1 - field.y0, fieldId: Math.floor(rnd() * 1e9), dist: 0 };
-  cell.bushes.push(...hedgeSquares(plot, cell.trees, HEDGE_SCALE));
-}
-
-/**
  * Lays one cell of the lattice: its field (inset from the lines, more where a lane runs along
  * its side) and the lanes along its south and east lines, all cut back from the floor.
  * @param ground the countryside
@@ -201,11 +117,10 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   const laneRows = [isLane(codeY, row), isLane(codeY, row + 1)];
   const laneCols = [isLane(codeX, col), isLane(codeX, col + 1)];
   const result: CountryCell = { zones: [], bushes: [], trees: [] };
-  const inner = outsidePiece({ x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
+  layPiece({ x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
     y0: Math.max(cell.y0 + inset(laneRows[0]), ring.y0),
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
-    y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) }, keep, MIN_FIELD_M);
-  if (inner) layField(inner, rnd, result);
+    y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) }, keep, rnd, result);
   const lanes: Box[] = [];
   if (laneRows[1]) lanes.push({ x0: cell.x0, x1: cell.x1, y0: cell.y1 - LANE_M / 2,
     y1: cell.y1 + LANE_M / 2 });
