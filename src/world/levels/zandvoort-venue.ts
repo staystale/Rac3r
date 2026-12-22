@@ -76,8 +76,17 @@ export const ZANDVOORT_SPEC: VenueSpec = {
     { at: [-70, 420], label: 'DUNFLOP' },
     { at: [2, -30], label: 'ZANDVROOM' },
   ],
-  // the first Dutch Grand Prix here was in 1952
-  seed: 1952,
+  // the dune sand the map carries north of the circuit (tools/scratch/gk-sand.mjs: each mapped
+  // natural=sand within 260 m of the lap, as its turned rectangle; real m)
+  pads: [
+    { at: [157, -463], w: 109, h: 29, rot: 2.72, surface: 'sand' },
+    { at: [85, -535], w: 49, h: 22, rot: 0.08, surface: 'sand' },
+    { at: [139, -557], w: 79, h: 48, rot: 3.03, surface: 'sand' },
+    { at: [-1, -498], w: 66, h: 120, rot: -0.96, surface: 'sand' },
+    { at: [72, -411], w: 64, h: 68, rot: 2.28, surface: 'sand' },
+  ],
+  // the circuit opened in 1948
+  seed: 1948,
   followRails: true,
   mixFences: true,
   trees: 1200,
