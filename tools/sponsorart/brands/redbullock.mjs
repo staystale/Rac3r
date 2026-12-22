@@ -1,6 +1,6 @@
 // brands/redbullock.mjs - RED BULLOCK (top tier, the Red Bull parody): a yellow sun, and two red
 // bullocks - the ones with the quiet life - politely facing each other. "Gives you moos."
-import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay, layScaled, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf('#d8262d'), YELLOW = rampOf(TONES.yellow), WHITE = rampOf('#fbfcfe', 0.4);
@@ -46,6 +46,9 @@ function twoBullocks(pic, cx, cy, radius) {
   bullock(pic, cx + radius * 0.5, cy + radius * 0.12, radius * 0.72, -1);
 }
 
+// the bullock's head, front on, white horns (9 x 7 cells)
+const BULLOCK_HEAD = ['w.......w', 'ww.rrr.ww', '.wrrrrrw.', '..rkrkr..', '..rrrrr..', '...rnr...', '...rrr...'];
+
 /** @returns the RED BULLOCK sticker (18 x 10): a bullock's head with white horns on the yellow sun */
 export const SHAPED = true;
 
@@ -54,14 +57,18 @@ export function sticker(pic = newPic(18, 10)) {
   const sunDisc = ovalMask(18, 10, 9, 5, 5.4, 4.4);
   outline(pic, sunDisc, '#0b0d12');
   bevelFill(pic, sunDisc, YELLOW);
-  lay(pic, ['w.......w', 'ww.rrr.ww', '.wrrrrrw.', '..rkrkr..', '..rrrrr..', '...rnr...', '...rrr...'],
+  lay(pic, BULLOCK_HEAD,
     4.5, 2, { w: '#fbfcfe', r: RED.mid, k: '#0b0d12', n: RED.deep });
   return pic;
 }
 
 /** @returns the RED BULLOCK board (312 x 42) */
 export function board() {
-  return layoutBoard({ base: '#1d2a5c', rim: rimStops(RED), icon: (pic, a) =>
-    twoBullocks(pic, a.left + a.width / 2, a.top + a.height / 2, 17),
+  return layoutBoard({ base: '#1d2a5c', rim: rimStops(RED), icon: (pic, a) => {
+    const sun = ovalMask(pic.width, pic.height, a.left + a.width / 2, a.top + a.height / 2, 17, 17);
+    outline(pic, sun, '#0b0d12');
+    bevelFill(pic, sun, YELLOW);
+    layScaled(pic, BULLOCK_HEAD, a.left + 14, a.top + 7, 3, { w: '#fbfcfe', r: RED.mid, k: '#0b0d12', n: RED.deep });
+  },
   name: 'RED BULLOCK', nameRamp: RED, slogan: 'GIVES YOU MOOS.', sloganRamp: WHITE, sloganScale: 2 });
 }

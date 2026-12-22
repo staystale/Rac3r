@@ -374,6 +374,22 @@ export function lay(pic, rows, left, top, key) {
   }));
 }
 
+/**
+ * Lays a small picture given as rows of letters, every cell a scale x scale block (a hand-laid
+ * sticker enlarged for a board).
+ * @param pic the Pix
+ * @param rows the picture
+ * @param left px
+ * @param top px
+ * @param scale whole-number zoom
+ * @param key letter -> colour
+ */
+export function layScaled(pic, rows, left, top, scale, key) {
+  rows.forEach((row, rowAt) => [...row].forEach((cell, cellAt) => {
+    if (key[cell]) pic.rect(left + cellAt * scale, top + rowAt * scale, scale, scale, key[cell]);
+  }));
+}
+
 /** @returns a new picture of the sticker size */
 export function newPic(width, height) {
   return new Pix(width, height);

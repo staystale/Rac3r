@@ -16,11 +16,11 @@ function tapeRoll(pic, cx, cy, radius) {
   const w = pic.width, h = pic.height;
   const ring = ovalMask(w, h, cx, cy, radius, radius);
   const hole = ovalMask(w, h, cx, cy, radius * 0.45, radius * 0.45);
-  const strip = polyMask(w, h, [[cx - radius * 0.9, cy + radius * 0.7], [cx - radius * 0.3, cy + radius * 0.95],
-    [cx - radius * 0.9, cy + radius * 1.35], [cx - radius * 1.4, cy + radius * 1.2]]);
+  const strip = polyMask(w, h, [[cx + radius * 0.1, cy + radius * 0.85], [cx + radius * 0.95, cy + radius * 0.6], [cx + radius * 1.05, cy + radius * 1.25], [cx + radius * 0.2, cy + radius * 1.3]]);
   outline(pic, ring.plus(strip), '#0b0d12');
   bevelFill(pic, ring.minus(hole), TAPE);
   fillMask(pic, strip, TAPE.light);
+  outline(pic, ovalMask(w, h, cx, cy, radius * 0.72, radius * 0.72), TAPE.dark);
   fillMask(pic, hole, '#0b0d12');
 }
 

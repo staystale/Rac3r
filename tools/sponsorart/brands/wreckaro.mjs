@@ -1,6 +1,6 @@
 // brands/wreckaro.mjs - WRECKARO (the Recaro parody): a red bucket seat, battered: a crack down
 // the back and a spring poking out of the top.
-import { TONES, rampOf, rimStops, polyMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay, layScaled, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf(TONES.red), WHITE = rampOf('#fbfcfe', 0.4), STEEL = '#c4cad4';
@@ -28,19 +28,25 @@ function batteredSeat(pic, left, top, width, height) {
   pic.path([[x(0.62), y(0)], [x(0.7), y(-0.08)], [x(0.6), y(-0.14)], [x(0.7), y(-0.22)]], STEEL, thick);
 }
 
+// the bucket seat from the front (12 x 8 cells): headrest, bolsters, a crack
+const SEAT = ['....kkkk....', '....krrk....', '..kkkrrkkk..', '.krrrrkrrrrk', '.krrrrrkrrrk', '.krdrrrkrrdk',
+  '.krrrrrrkrrk', '.kkkkkkkkkkk'];
+const SEAT_KEY = { k: '#14161a', r: RED.mid, d: RED.dark };
+
 /** @returns the WRECKARO sticker: a red bucket seat with a crack and a spring, die-cut */
 export const SHAPED = true;
 
 export function sticker(pic = newPic(18, 10)) {
-  lay(pic, ['....kkkk....', '....krrk....', '..kkkrrkkk..', '.krrrrkrrrrk', '.krrrrrkrrrk', '.krdrrrkrrdk',
-    '.krrrrrrkrrk', '.kkkkkkkkkkk'], 3, 1, { k: '#14161a', r: RED.mid, d: RED.dark });
+  lay(pic, SEAT, 3, 1, SEAT_KEY);
   lay(pic, ['.h', 'h.', '.h'], 14, 0, { h: '#c4cad4' });
   return pic;
 }
 
 /** @returns the WRECKARO board (312 x 42) */
 export function board() {
-  return layoutBoard({ base: '#1d2028', rim: rimStops(RED), icon: (pic, a) =>
-    batteredSeat(pic, a.left + 8, a.top + 6, 38, 28),
+  return layoutBoard({ base: '#1d2028', rim: rimStops(RED), icon: (pic, a) => {
+    layScaled(pic, SEAT, a.left + 8, a.top + 5, 3, SEAT_KEY);
+    layScaled(pic, ['.h', 'h.', '.h'], a.left + 44, a.top + 1, 3, { h: '#c4cad4' });
+  },
   name: 'WRECKARO', nameRamp: RED, slogan: 'SEATS FOR THE BRAVE. SPRINGS INCLUDED.', sloganRamp: WHITE });
 }
