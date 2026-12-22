@@ -5,12 +5,13 @@
 // and flaps) over each by the car's levels (a road version shows its race parts only when its
 // levels bring them: roadversions.ts).
 import { CHR, HEAD, TAIL, type SpriteCtx } from './carsprite.ts';
-import { INK, MESH, planBody } from './newcarlooks.ts';
+import { GLASS_HI, INK, MESH, inside, planBody } from './newcarlooks.ts';
 import { SHADE_SOFT, SHINE } from './newcarlooks2.ts';
 import { hatchCabin } from './rxcarlooks.ts';
 import { roundPlan } from './beginnerlooks.ts';
 import { rallyCabin } from './newcarlooks6.ts';
 import { raceKit } from './newcarlooks18.ts';
+import { trackKit } from './newcarlooks19.ts';
 
 type Look = [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }];
 
@@ -355,6 +356,143 @@ function paintCorollaRoad(spr: SpriteCtx): void {
   for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
 }
 
+/**
+ * A supercar's plan: the narrow nose, the wide haunches and the tapered tail.
+ * @param share the share of the length (0 tail, 1 nose)
+ * @param haunchFrom where the haunches start
+ * @param haunchTo where they end
+ * @returns the half width as a share of the widest
+ */
+const supercarPlan = (share: number, haunchFrom: number, haunchTo: number): number => {
+  const haunch = inside(share, haunchFrom, haunchTo, 0.12);
+  const nose = share > 0.72 ? 1 - 0.3 * ((share - 0.72) / 0.28) ** 1.3 : 1;
+  const tail = share < 0.06 ? 0.82 + 0.18 * Math.sqrt(share / 0.06) : 1;
+  return (0.82 + 0.18 * haunch) * nose * tail;
+};
+
+/**
+ * BENTLEE CONTINENTLE GT (Bentley Continental GT and its GT3 car): the long, wide grand tourer -
+ * the big oval grille with its chrome surround between the round lamps, the long bonnet, the
+ * cabin set back, the full-width tail lamps; the GT3 kit's flares and wing over it by level.
+ * @param spr the painting context
+ */
+function paintContiGt(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * (0.9 + 0.1 * inside(x / (len - 1), 0.15, 0.8, 0.12)));
+  hatchCabin(spr, { rear: 0.16, roofFrom: 0.26, roofTo: 0.5, screenTo: 0.62, half: 0.58 },
+    spr.roofShade);
+  block(len - 4, mid - 8, 4, 17, INK);
+  block(len - 4, mid - 8, 4, 1, CHR);
+  block(len - 4, mid + 8, 4, 1, CHR);
+  for (const y of [1, wid - 5]) block(len - 7, y, 3, 4, HEAD);
+  block(along(0.7), mid - 6, along(0.12), 1, CHR);
+  block(along(0.7), mid + 6, along(0.12), 1, CHR);
+  block(0, 1, 2, wid - 2, INK);
+  block(0, 2, 1, wid - 4, TAIL);
+  trackKit(spr);
+}
+
+/**
+ * FREEARI 488 GTB (Ferrari 488 GTB and its GT3 car): the mid-engined wedge - the narrow nose with
+ * its two slim lamps, the deep intakes in the flanks, the engine glass with its slats, the round
+ * tail lamps and the diffuser; the GT3 kit's flares and wing over it by level.
+ * @param spr the painting context
+ */
+function paint488(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * supercarPlan(x / (len - 1), 0.05, 0.42));
+  hatchCabin(spr, { rear: 0.34, roofFrom: 0.42, roofTo: 0.52, screenTo: 0.66, half: 0.46 },
+    spr.roofShade);
+  block(along(0.1), mid - 5, along(0.22), 11, GLASS_HI);
+  for (let x = along(0.12); x < along(0.3); x += 2) block(x, mid - 5, 1, 11, INK);
+  for (const y of [2, wid - 6]) block(along(0.36), y, along(0.13), 4, INK);
+  for (const y of [2, wid - 5]) block(len - 6, y, 4, 1, HEAD);
+  block(len - 2, mid - 6, 2, 13, MESH);
+  for (const y of [3, wid - 5]) block(0, y, 2, 2, TAIL);
+  block(0, mid - 4, 1, 9, INK);
+  trackKit(spr);
+}
+
+/**
+ * HONDER NSX (Honda NSX and its GT3 car): the sharp mid-engined coupe - the slim lamps under the
+ * tall nose's dark grille, the roof line to the engine cover's slats, the side intakes and the
+ * narrow tail with its single lamp bar; the GT3 kit's flares and wing over it by level.
+ * @param spr the painting context
+ */
+function paintNsx(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * supercarPlan(x / (len - 1), 0.06, 0.45));
+  hatchCabin(spr, { rear: 0.32, roofFrom: 0.4, roofTo: 0.52, screenTo: 0.66, half: 0.46 },
+    spr.roofShade);
+  for (let x = along(0.08); x < along(0.28); x += 2) block(x, mid - 4, 1, 9, INK);
+  for (const y of [2, wid - 6]) block(along(0.38), y, along(0.12), 4, MESH);
+  for (const y of [1, wid - 5]) block(len - 6, y, 5, 3, HEAD);
+  block(len - 3, mid - 6, 3, 13, INK);
+  block(0, 2, 1, wid - 4, TAIL);
+  trackKit(spr);
+}
+
+/**
+ * CHEVVY CORVETT Z06 (Chevrolet Corvette Z06 C8 and its GT3 car): the wide mid-engined wedge - the
+ * low nose with its slim lamps, the long cabin, the engine bay's glass cover with vents either
+ * side, the wide haunches and the four tail lamps; the GT3 kit's flares and wing over it by
+ * level.
+ * @param spr the painting context
+ */
+function paintZ06(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * supercarPlan(x / (len - 1), 0.04, 0.5));
+  hatchCabin(spr, { rear: 0.34, roofFrom: 0.42, roofTo: 0.54, screenTo: 0.68, half: 0.48 },
+    spr.roofShade);
+  block(along(0.08), mid - 5, along(0.24), 11, GLASS_HI);
+  for (const y of [mid - 7, mid + 6]) block(along(0.1), y, along(0.2), 1, third);
+  for (const y of [2, wid - 6]) block(along(0.4), y, along(0.1), 4, INK);
+  for (const y of [1, wid - 5]) block(len - 6, y, 5, 2, HEAD);
+  block(len - 3, mid - 7, 3, 15, MESH);
+  for (const y of [2, wid - 4]) {
+    block(0, y, 1, 2, TAIL);
+    block(0, y + (y < mid ? 3 : -3), 1, 2, TAIL);
+  }
+  trackKit(spr);
+}
+
+/**
+ * PORCH 911 GT3 (992): the rounded rear-engined coupe - the two round lamps either side of the
+ * low grille, the sloping roof to the engine lid with its slats, the full-width lamp bar and the
+ * fixed wing; no race kit (the track car is its own row).
+ * @param spr the painting context
+ */
+function paintPorch992(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * supercarPlan(x / (len - 1), 0.04, 0.4));
+  hatchCabin(spr, { rear: 0.2, roofFrom: 0.3, roofTo: 0.5, screenTo: 0.64, half: 0.56 },
+    spr.roofShade);
+  for (let x = along(0.06); x < along(0.18); x += 2) block(x, mid - 4, 1, 9, INK);
+  block(along(0.02), 3, 3, wid - 6, third);
+  for (const y of [1, wid - 5]) block(len - 5, y, 4, 4, HEAD);
+  block(len - 2, mid - 4, 2, 9, INK);
+  block(0, 1, 1, wid - 2, TAIL);
+}
+
+/**
+ * BMV M4 COMPETITION (BMW M4 Competition, G82): the wide coupe - the two big kidney grilles under
+ * the slim lamps, the bonnet's power dome, the long roof to the short boot with its lip, the
+ * four tail pipes; no race kit (the track car is its own row).
+ * @param spr the painting context
+ */
+function paintM4Comp(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.05, 0.07));
+  rallyCabin(spr, { rear: 0.13, roof: 0.24, roofEnd: 0.52, screen: 0.66, half: 0.62,
+    roofTrim: false });
+  block(along(0.04), 4, 2, wid - 8, third);
+  block(along(0.74), mid - 3, along(0.12), 7, MESH);
+  for (const y of [mid - 6, mid + 2]) block(len - 3, y, 3, 5, INK);
+  for (const y of [1, wid - 5]) block(len - 6, y, 5, 3, HEAD);
+  for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
+  for (const y of [mid - 5, mid - 2, mid + 2, mid + 5]) block(0, y, 1, 1, CHR);
+}
+
 /** Batch 18's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH18_LOOKS: Look[] = [
   ['citrone-see4', { paint: paintSee4, bare: true }] as Look,
@@ -373,4 +511,10 @@ export const BATCH18_LOOKS: Look[] = [
   ['emgee-six', { paint: paintMg6, bare: true }] as Look,
   ['mershady-aye', { paint: paintAyeClass, bare: true }] as Look,
   ['corolla-gr', { paint: paintCorollaRoad, bare: true }] as Look,
+  ['bentlee-contigt', { paint: paintContiGt, bare: true }] as Look,
+  ['freeari-488', { paint: paint488, bare: true }] as Look,
+  ['honder-nsx', { paint: paintNsx, bare: true }] as Look,
+  ['chevvy-z06', { paint: paintZ06, bare: true }] as Look,
+  ['porch-911-992', { paint: paintPorch992, bare: true }] as Look,
+  ['bmv-m4-comp', { paint: paintM4Comp, bare: true }] as Look,
 ];

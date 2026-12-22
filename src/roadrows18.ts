@@ -343,10 +343,103 @@ const AYE_ROAD: RosterRow = {
   paint: '#a8aeb8', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Bentley Continental GT (2018-, the 4.0 V8 twin-turbo, eight-speed dual-clutch, four-wheel drive
+// with a rear bias): 404 kW (550 PS) at 6,000 and 770 Nm at 2,000-4,500; 2,244 kg; 4,850 x 1,954
+// mm, wheelbase 2,851, track 1,660; 275/35 R21; 318 km/h, 0-100 4.0 s. EST: the ratios (4.71 /
+// 3.14 / 2.11 / 1.67 / 1.29 / 1.0 / 0.84 / 0.67), the final drive, the 6,500 limit, the 38 / 62
+// drive split, Cd 0.30 x 2.4 m^2, 53 / 47, ESP fitted.
+const CONTI_ROAD: RosterRow = {
+  id: 'bentlee-contigt', name: 'Bentlee Continentle GT', kind: 'contigt', cls: 'road',
+  rimIn: 21,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.12, cyl: 8,
+  aids: { abs: true, tcs: true },
+  mass: 2244, lf: 1.34, lr: 1.511, len: 4.85, wid: 1.954,
+  trackWidth: 1.66,
+  tyreWidth: 0.275, wheelR: tyreR(275, 35, 21),
+  drive: 0.38, brakeBiasF: 0.62, caF: 130000, caR: 150000, mu: 1.3,
+  curve: realCurve({ idle: 850, low: 0.6, nm: 770, nmFrom: 2000, nmTo: 4500,
+    kw: 404, kwAt: 6000, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2600, idleRpm: 850,
+  gears: [4.714, 3.143, 2.106, 1.667, 1.285, 1, 0.839, 0.667], finalDrive: 2.8,
+  dragC: dragOf(0.3, 2.4),
+  susF: 1.6, susZ: 0.32,
+  paint: '#1f4e8c', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Ferrari 488 GTB (2015-19, the 3.9 V8 twin-turbo amidships, seven-speed dual-clutch, rear-wheel
+// drive): 492 kW (670 PS) at 8,000 and 760 Nm at 3,000; 1,475 kg; 4,568 x 1,952 mm, wheelbase
+// 2,650, track 1,690; 305/30 R20 (rear); 330 km/h, 0-100 3.0 s. EST: the ratios (3.08 / 2.19 /
+// 1.63 / 1.29 / 1.03 / 0.84 / 0.69) and the final drive, the 8,200 limit, Cd 0.33 x 2.0 m^2, 42 /
+// 58, ESP fitted.
+const F488_ROAD: RosterRow = {
+  id: 'freeari-488', name: 'Freeari 488 GTB', kind: 'f488', cls: 'road',
+  rimIn: 20,   // its real rim, inches (what tyres fit)
+  cg: 0.46, rideH: 0.1, cyl: 8,
+  aids: { abs: true, tcs: true },
+  mass: 1475, lf: 1.5105, lr: 1.1395, len: 4.568, wid: 1.952,
+  trackWidth: 1.69,
+  tyreWidth: 0.305, wheelR: tyreR(305, 30, 20),
+  drive: 0, brakeBiasF: 0.6, caF: 118000, caR: 165000, mu: 1.4,
+  curve: realCurve({ idle: 850, low: 0.6, nm: 760, nmFrom: 3000, nmTo: 5500,
+    kw: 492, kwAt: 8000, redline: 8200 }),
+  redline: 8200, upshiftRpm: 7900, downshiftRpm: 3300, idleRpm: 850,
+  gears: [3.08, 2.19, 1.63, 1.29, 1.03, 0.84, 0.69], finalDrive: 4.45,
+  dragC: dragOf(0.33, 2),
+  susF: 1.6, susZ: 0.3,
+  paint: '#c8102e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Honda NSX (2016-, the 3.5 V6 twin-turbo and three electric motors amidships, nine-speed
+// dual-clutch, four-wheel drive; the hybrid system's figures stand in for the engine's): 427 kW
+// (581 PS) system at 6,500 and 646 Nm; 1,725 kg; 4,490 x 1,940 mm, wheelbase 2,630, track 1,640;
+// 305/30 R20 (rear); 307 km/h, 0-100 2.9 s. EST: six steps stand in for the nine (3.6 / 2.4 /
+// 1.75 / 1.35 / 1.1 / 0.9) and the final drive, the 7,500 limit, Cd 0.33 x 2.0 m^2, 42 / 58.
+const NSX_ROAD: RosterRow = {
+  id: 'honder-nsx', name: 'Honder NSX', kind: 'nsx', cls: 'road',
+  rimIn: 20,   // its real rim, inches (what tyres fit)
+  cg: 0.47, rideH: 0.11, cyl: 6,
+  aids: { abs: true, tcs: true },
+  mass: 1725, lf: 1.4728, lr: 1.1572, len: 4.49, wid: 1.94,
+  trackWidth: 1.64,
+  tyreWidth: 0.305, wheelR: tyreR(305, 30, 20),
+  drive: 0.4, brakeBiasF: 0.62, caF: 125000, caR: 160000, mu: 1.35,
+  curve: realCurve({ idle: 850, low: 0.6, nm: 646, nmFrom: 2000, nmTo: 5500,
+    kw: 427, kwAt: 6500, redline: 7500 }),
+  redline: 7500, upshiftRpm: 7200, downshiftRpm: 3000, idleRpm: 850,
+  gears: [3.6, 2.4, 1.75, 1.35, 1.1, 0.9], finalDrive: 3.6,
+  dragC: dragOf(0.33, 2),
+  susF: 1.6, susZ: 0.3,
+  paint: '#f0f0ea', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Chevrolet Corvette Z06 (C8, 2023-, the 5.5 flat-plane V8 amidships, eight-speed dual-clutch,
+// rear-wheel drive): 480 kW (670 PS) at 8,400 and 623 Nm at 6,300; 1,560 kg; 4,685 x 1,970 mm,
+// wheelbase 2,722, track 1,670; 345/25 R21 (rear); 315 km/h, 0-100 2.6 s. EST: the ratios (3.62 /
+// 2.4 / 1.75 / 1.35 / 1.08 / 0.89 / 0.75 / 0.64) and the final drive, the 8,600 limit, Cd 0.34 x
+// 2.1 m^2, 40 / 60, ESP fitted.
+const Z06_ROAD: RosterRow = {
+  id: 'chevvy-z06', name: 'Chevvy Corvett Z06', kind: 'z06', cls: 'road',
+  rimIn: 21,   // its real rim, inches (what tyres fit)
+  cg: 0.47, rideH: 0.11, cyl: 8,
+  aids: { abs: true, tcs: true },
+  mass: 1560, lf: 1.6332, lr: 1.0888, len: 4.685, wid: 1.97,
+  trackWidth: 1.67,
+  tyreWidth: 0.345, wheelR: tyreR(345, 25, 21),
+  drive: 0, brakeBiasF: 0.6, caF: 120000, caR: 165000, mu: 1.4,
+  curve: realCurve({ idle: 850, low: 0.6, nm: 600, nmFrom: 4500, nmTo: 6300,
+    kw: 480, kwAt: 8400, redline: 8600 }),
+  redline: 8600, upshiftRpm: 8300, downshiftRpm: 3400, idleRpm: 850,
+  gears: [3.62, 2.4, 1.75, 1.35, 1.08, 0.89, 0.75, 0.64], finalDrive: 4.5,
+  dragC: dragOf(0.34, 2.1),
+  susF: 1.6, susZ: 0.3,
+  paint: '#f2c200', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 18's road rows. */
 export const BATCH18_ROAD_ROWS: RosterRow[] = [SEE4_ROAD, EVO9_ROAD, FLABIA_VRS_ROAD,
   FOCUST_RS_ROAD, YAWRIS_GR_ROAD, I20C_ROAD, GC8_ROAD, COSWORTH_ROAD, POLO_GTI_ROAD, G20_ROAD,
-  TOURER_ROAD, LEVORG_ROAD, AVENSIS_ROAD, MG6_ROAD, AYE_ROAD];
+  TOURER_ROAD, LEVORG_ROAD, AVENSIS_ROAD, MG6_ROAD, AYE_ROAD, CONTI_ROAD, F488_ROAD, NSX_ROAD,
+  Z06_ROAD];
 
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 
@@ -366,5 +459,9 @@ export const BATCH18_ROAD_TYRE: Record<string, Tyre> = {
   'levvorg-gt': { wF: 0.225, wR: 0.225, dia: 0.6343, rim: 0.432 },
   'avensiss-t27': { wF: 0.215, wR: 0.215, dia: 0.6683, rim: 0.432 },
   'emgee-six': { wF: 0.215, wR: 0.215, dia: 0.6468, rim: 0.432 },
+  'bentlee-contigt': { wF: 0.275, wR: 0.275, dia: 0.7259, rim: 0.533 },
+  'freeari-488': { wF: 0.305, wR: 0.305, dia: 0.691, rim: 0.508 },
+  'honder-nsx': { wF: 0.305, wR: 0.305, dia: 0.691, rim: 0.508 },
+  'chevvy-z06': { wF: 0.345, wR: 0.345, dia: 0.7059, rim: 0.533 },
   'mershady-aye': { wF: 0.225, wR: 0.225, dia: 0.6343, rim: 0.432 },
 };

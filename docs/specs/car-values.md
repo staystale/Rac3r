@@ -272,6 +272,17 @@ Chunk 3 (the BTCC cars' road twins, same notes, every figure [E]; the price is t
 | mershady-aye | Mercedes-Benz A 250 (W176, 2013-18) | £13,000 |
 | corolla-gr | Toyota Corolla GR Sport 2.0 Hybrid (2019-) | £24,000 |
 
+Chunk 4a (the GT3 cars' road twins, same notes, every figure [E]; the price is the game's):
+
+| id | Car (as a road car) | Used |
+|---|---|---|
+| bentlee-contigt | Bentley Continental GT V8 (2018-) | £95,000 (parts dear) |
+| freeari-488 | Ferrari 488 GTB (2015-19) | £170,000 (parts dear) |
+| honder-nsx | Honda NSX (2016-) | £90,000 (parts dear) |
+| chevvy-z06 | Chevrolet Corvette Z06 C8 (2023-) | £120,000 (parts dear) |
+| porch-911-992 | Porsche 911 GT3 (992, 2021-) | £180,000 (parts dear) |
+| bmv-m4-comp | BMW M4 Competition (G82, 2021-) | £55,000 |
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.

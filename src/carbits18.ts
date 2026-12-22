@@ -26,7 +26,18 @@ export const BATCH18_DOORS: Record<string, CarDoors> = {
   'emgee-six': { doors: FOUR, mirrors: PAINT },
   'mershady-aye': { doors: FOUR, mirrors: PAINT },
   'corolla-gr': { doors: FOUR, mirrors: PAINT },
+  'bentlee-contigt': { doors: TWO, mirrors: PAINT },
+  'freeari-488': { doors: TWO, mirrors: PAINT },
+  'honder-nsx': { doors: TWO, mirrors: PAINT },
+  'chevvy-z06': { doors: TWO, mirrors: PAINT },
+  'porch-911-992': { doors: TWO, mirrors: PAINT },
+  'bmv-m4-comp': { doors: TWO, mirrors: PAINT },
 };
+
+// a mid-engined supercar: the pipes under the tail, the engine behind the seats, the radiators in
+// the sides
+const MID = { pipes: 2, pipesAt: 'centre', front: 'bonnet', rear: 'none', engine: 'mid',
+  layout: 'v', mount: 'long', radiator: 'sides' } as const;
 
 // the common front-engined body: bonnet, boot or tailgate, a pipe on the right
 const FRONT = { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
@@ -50,10 +61,18 @@ export const BATCH18_BITS: Record<string, CarBits> = {
   'emgee-six': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'mershady-aye': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'corolla-gr': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'bentlee-contigt': { ...FRONT, pipes: 2, pipesAt: 'centre', cyl: 8, layout: 'v', mount: 'long' },
+  'freeari-488': { ...MID, cyl: 8 },
+  'honder-nsx': { ...MID, cyl: 6 },
+  'chevvy-z06': { ...MID, cyl: 8 },
+  'porch-911-992': { ...MID, pipes: 2, cyl: 6, layout: 'flat' },
+  'bmv-m4-comp': { ...FRONT, pipes: 2, pipesAt: 'centre', cyl: 6, layout: 'inline',
+    mount: 'long' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */
 export const BATCH18_BOLTED: string[] = [
   'citrone-see4', 'lanced-evo9', 'flabia-vrs', 'focust-rs', 'yawris-gr', 'hiyundai-i20c',
   'imprezah-gc8', 'escourt-cossie', 'pollo-gti6c', 'bmv-g20', 'civvic-tourer', 'levvorg-gt',
-  'avensiss-t27', 'emgee-six', 'mershady-aye'];
+  'avensiss-t27', 'emgee-six', 'mershady-aye', 'bentlee-contigt', 'freeari-488', 'honder-nsx',
+  'chevvy-z06'];

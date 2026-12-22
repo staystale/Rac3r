@@ -17,7 +17,7 @@ import { SPRITE_PPM } from './shared.ts';
  * the big wing on the tail, each by the car's levels (no mud flaps).
  * @param spr the painting context
  */
-function trackKit(spr: SpriteCtx): void {
+export function trackKit(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, block, along } = spr;
   if (showsRacePart(spr.spec, ',flares,')) {
     const rearAxle = Math.round(len / 2 - spr.spec.lr * SPRITE_PPM);

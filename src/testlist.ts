@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'gt3class',
+    added: '2026-12-22',
+    name: 'GT3 cars: seven more in the gt / GT3 class (batch 18 chunk 4a), twelve in all',
+    where: 'Test mode: GARAGE, CLASS GT, TYPE GT3 (twelve cars); the four new road twins and the '
+      + '911 GT3 / M4 Competition in CLASS ROAD',
+    try: 'Step the CAR arrow through GT3: the AMG GT3, 720S GT3, R8 LMS, Continentle GT3, 488 '
+      + 'GT3, NSX GT3 and Corvett Z06 GT3 with their GT kit (flares, wing). Race a circuit in one '
+      + 'with VS AI, AI CARS: CLASS: the field is GT3 cars. The 720S GT3 is quicker than the '
+      + 'others (its road car is stronger than its GT3 version): say if it reads wrong.',
+    wrong: 'A car out of the pixel style, a class with a non-GT3 car in it, a field of mixed '
+      + 'classes, a car far off the others in pace, or any older car that drives or looks '
+      + 'different.',
+  },
+  {
     id: 'btccclass',
     added: '2026-12-22',
     name: 'BTCC cars: eight more in touring / BTCC (batch 18 chunk 3); the WRC cars quicker',

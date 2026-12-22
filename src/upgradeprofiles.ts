@@ -68,8 +68,9 @@ const assign = (code: string, ids: string): Record<string, string> =>
 
 /** Each car's archetype code. */
 export const ASSIGNED: Record<string, string> = {
-  ...assign('ICON', `bmv-g20 wrz-awd lanced-evo6 nissun-gtarr toyoter-soopra hatch-rwd silica-st205
-    lanced-evo9 imprezah-gc8 delta-integrale ordi-arrs4avant ordi-arrs2avant hatch-fwd civvic-fk8`),
+  ...assign('ICON', `bmv-m4-comp bmv-g20 wrz-awd lanced-evo6 nissun-gtarr toyoter-soopra
+    hatch-rwd silica-st205 lanced-evo9 imprezah-gc8 delta-integrale ordi-arrs4avant
+    ordi-arrs2avant hatch-fwd civvic-fk8`),
   ...assign('HOTT', `ordi-kwattro fjord-rs200 sierrah-cossie nissun-pulsah volvoh-850t5r
     estate-4x4 minnie-countryman emgee-metro cinq-gtturbo sharade-gtti renolt-cinqt2 focust-st
     focust-rs yawris-gr seat-leeon hiyundai-i30n ordi-aye3 hiyundai-i20n lunchia-037 ordi-s1rx
@@ -86,7 +87,8 @@ export const ASSIGNED: Record<string, string> = {
   ...assign('SALN', `fjord-mondayo honder-accord vaxhaul-vectrah renolt-lagoona folks-passatt20
     fjord-mondayoest volvoh-240folk volvoh-740folk sarb-900folk`),
   ...assign('SUPER', `lambo-awd lamburghini-diabolo ordi-arr8 freeari-f355 mershady-amggt
-    aston-vantage maclaren-720s`),
+    aston-vantage maclaren-720s bentlee-contigt freeari-488 honder-nsx chevvy-z06
+    porch-911-992`),
   ...assign('MUSCLE', 'muscle-rwd fjord-mustung doge-chargah doge-challenga383'),
   ...assign('EVERY', `seat-ibiza coarsa-c yawris-xp90 honder-jass darcia-sandyro kiya-seed
     madza-free fjord-fiestah fjord-fokuss nissun-mikra13 ashtray-j fjord-kar renolt-cleo12

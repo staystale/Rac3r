@@ -1109,7 +1109,12 @@ Evo VI and ST205 Group A cars (plain roster cars), the Fiester R5, GR Yawris Ral
 Impreza Turbo 2000, Escort RS Cosworth and Polo GTI (new road twins, pairs). Chunk 3 (`newcars28.ts`) adds the `:btcc` versions to touring / BTCC: the Leon and 125i
 (plain roster cars) and six new road twins (330i G20, Civic Tourer, Levorg, Avensis, MG6, A-Class: pairs, `roadrows18.ts`),
 on the Ashtray / i30 N chassis (261 kW, the NGTC rules; those rows' curve already reads the stated power). The Corolla GR
-Sport is a plain roster road car linked to the pure Corolla BTCC row by `RACE_BUILDS`. The twelve WRC rows (chunk 1) take
+Sport is a plain roster road car linked to the pure Corolla BTCC row by `RACE_BUILDS`. Chunk 4a (`newcars29.ts`) adds the `:gt3` versions to gt / GT3: the AMG GT, 720S and R8 (plain roster cars) and four new road
+twins (Continental GT, 488 GTB, NSX, Corvette Z06: pairs, ENGINE stock level 7 so the race ENGINE 8 anchors to the ~410 kW row);
+the 911 GT3 (992) and M4 Competition are plain roster road cars linked to the pure GT3 rows by `RACE_BUILDS`. The 720S, whose
+stock ENGINE is 9, cannot be anchored below its road power: its GT3 version reads the road car's power and lands in no class by
+levels (the pick and the class deal still take it).
+The twelve WRC rows (chunk 1) take
 the Rally2 rows' torque-curve convention, so the WRC class reads above the 4WD turbo class.
 tools/racerowscheck.mjs: the table before/after (`--write`, `--diff`) and the self checks (coverage, old saves,
 a second version added in memory). The garage's DRIVETRAIN rows for a road version

@@ -81,6 +81,17 @@ try {
     !entry.player).map((entry) => `${entry.car.spec.id} ${entry.time == null ? 'not home'
     : entry.time.toFixed(1) + ' s'}`));
   console.log('stage times:', times.join(', '));
+  // (a lap race: each car's lap times, s, and the field's mean best lap)
+  const laps = await page.evaluate(() => window.__game.flow.entries.filter((entry) =>
+    !entry.player).map((entry) => ({ id: entry.car.spec.id, best: entry.best,
+    laps: entry.laps.map((lap) => Math.round(lap * 10) / 10) })));
+  const bests = laps.map((lap) => lap.best).filter((best) => best != null);
+  if (bests.length) {
+    console.log('laps:', laps.map((lap) => `${lap.id} best ${lap.best == null ? '-'
+      : lap.best.toFixed(1)} [${lap.laps.join(' ')}]`).join(' | '));
+    console.log(`mean best lap ${(bests.reduce((sum, best) => sum + best, 0) / bests.length)
+      .toFixed(2)} s, spread ${(Math.max(...bests) - Math.min(...bests)).toFixed(2)} s`);
+  }
   const slow = times.filter((line) => /not home|(\d+\.\d) s/.test(line) && (/not home/.test(line)
     || parseFloat(line.split(' ').slice(-2)[0]) > 140)).map((line) => line.split(' ')[0]);
   for (const id of slow) console.log('timeline', id, JSON.stringify(timeline[id]));

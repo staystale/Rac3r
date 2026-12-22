@@ -57,7 +57,7 @@ const ALL_CLASSES: CarClass[] = [
       'renolt-lagoona'] },
   { family: 'road', type: 'Hatch', band: OVER_20,
     cars: ['focust-st', 'hatch-rwd', 'civvic-fk8', 'nissun-pulsah',
-      'seat-leeon'] },
+      'seat-leeon', 'corolla-gr'] },
   { family: 'road', type: 'Saloon', band: B20,
     cars: ['escourt-rs2000', 'vaxhaul-cavaleer',
       'fjord-mondayo', 'pugoat-405mi16',
@@ -86,14 +86,14 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Sports', band: B20,
     cars: ['silica-st205', 'honder-ess2000'] },
   { family: 'road', type: 'Sports', band: OVER_20,
-    cars: ['ordi-kwattro'] },
+    cars: ['ordi-kwattro', 'bmv-m4-comp'] },
   { family: 'road', type: 'Lightweight', band: '',
     cars: ['seven-420r', 'aerial-atomm', 'lotuss-eleven',
       'bak-monno'] },
   { family: 'road', type: 'Supercar', band: '',
     cars: ['ordi-arr8', 'lamburghini-diabolo',
       'freeari-f355', 'mershady-amggt',
-      'maclaren-720s'] },
+      'maclaren-720s', 'porch-911-992'] },
   { family: 'road', type: 'Muscle', band: '',
     cars: ['muscle-rwd', 'fjord-mustung',
       'doge-chargah', 'doge-challenga383'] },
@@ -188,7 +188,8 @@ const ALL_CLASSES: CarClass[] = [
       'nissun-patroll'] },
   { family: 'gt', type: 'GT3', band: '', cars: ['porch-gt3r', 'bmv-m4gt3',
     'nissun-gtarr:gt3', 'lambo-awd:gt3',
-    'aston-vantage:gt3'] },
+    'aston-vantage:gt3', 'mershady-amggt:gt3', 'maclaren-720s:gt3', 'ordi-arr8:gt3',
+    'bentlee-contigt:gt3', 'freeari-488:gt3', 'honder-nsx:gt3', 'chevvy-z06:gt3'] },
   { family: 'touring', type: 'BTCC', band: '', cars: ['civvic-btcc', 'toyoter-corolla',
     'ashtray-j:btcc', 'hiyundai-i30n:btcc', 'seat-leeon:btcc', 'hatch-rwd:btcc',
     'bmv-g20:btcc', 'civvic-tourer:btcc', 'levvorg-gt:btcc', 'avensiss-t27:btcc',
@@ -246,6 +247,12 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'levvorg-gt': ['Estate', B15_16], 'avensiss-t27': ['Saloon', B20],
   'emgee-six': ['Hatch', B17_19], 'mershady-aye': ['Hatch', OVER_20],
   'seat-leeon': ['Hatch', OVER_20], 'hatch-rwd': ['Hatch', OVER_20],
+  // the GT3 cars' road twins (the AMG GT, 720S and R8 are in their road class already; the 911
+  // GT3 and the M4 Competition are plain road cars linked to the pure GT3 rows)
+  'bentlee-contigt': ['Supercar', ''], 'freeari-488': ['Supercar', ''],
+  'honder-nsx': ['Supercar', ''], 'chevvy-z06': ['Supercar', ''],
+  'mershady-amggt': ['Supercar', ''], 'maclaren-720s': ['Supercar', ''],
+  'ordi-arr8': ['Supercar', ''],
 };
 
 /**
