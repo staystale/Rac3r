@@ -20,9 +20,9 @@ const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
 const crops = [];
 
-/** Opens a page at a size; scale 1 is the game's own pixels. */
+/** Opens a page at a size, at the phone's pixel density (3). */
 async function open(query, width, height) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3,
     isMobile: true, hasTouch: true });
   await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
     JSON.stringify(store)), STORE);
@@ -44,7 +44,11 @@ async function crop(page, label, box) {
 for (const mode of ['off', 'on']) {
   const { page, context } = await open(`&guide=0&level=test-track&car=${CAR}&tyrebrand=${mode === 'on' ? 1 : 0}`
     + '&night=0', 844, 390);
-  await page.waitForTimeout(9000);
+  // (the race is started by a key, as tools/framecheck.mjs does)
+  await page.touchscreen.tap(400, 200);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
+  await page.waitForTimeout(8000);
   for (const tyre of mode === 'off' ? ['pre-spun'] : TYRES) {
     await page.evaluate(async (tyreId) => {
       const cars = await import('/src/cars.ts');
@@ -73,7 +77,13 @@ for (const mode of ['off', 'on']) {
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 240000 });
   await page.waitForTimeout(3000);
-  await crop(page, 'home stacks on', { x: 422 - 150, y: 40, width: 300, height: 200 });
+  // (the pad's east part, where the rack stands: from the scene's own world-to-screen)
+  const box = await page.evaluate(() => {
+    const hub = window.__game.menu.api.hub, from = hub.screenAt(36, 42), to = hub.screenAt(64, 53);
+    return { x: Math.max(0, from.x), y: Math.max(0, from.y), width: to.x - from.x,
+      height: to.y - from.y };
+  });
+  await crop(page, 'home stacks on', box);
   await context.close();
 }
 
