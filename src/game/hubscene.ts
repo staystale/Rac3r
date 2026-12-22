@@ -9,7 +9,7 @@ import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER, IS_CLOUD_FLY, bankSpan,
   placeBank, moveBank, removeBank, startCloudTransit } from './transit.ts';
-import { FY0, FY1 } from '../world/bounds.ts';
+import { FX0, FX1, FY0, FY1 } from '../world/bounds.ts';
 import { FIX } from '../core/fixes.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
 
@@ -519,8 +519,17 @@ function flyInClouds(way: number): number {
 // THE LIVE FLY (?flylive; game/handover.ts): the cruise at the peak, screen heights a second (the
 // speed the hand-over's picture glides on at)
 const LIVE_CRUISE = 0.9;
-// css px the level's world edge may come onto the screen before the hand-over is made early
-const LIVE_EDGE_PX = 0;
+/**
+ * Whether any side of the level's world edge is on the screen (the live fly hands over before it).
+ * @param centre the view's centre, world m
+ * @param ppm css px a metre now
+ * @returns true when an edge shows
+ */
+function isWorldEdgeShown(centre: { x: number; y: number }, ppm: number): boolean {
+  const halfW = shared.renderer.W / 2 / ppm, halfH = shared.renderer.H / 2 / ppm;
+  return centre.x - halfW < FX0 || centre.x + halfW > FX1 || centre.y - halfH < FY0
+    || centre.y + halfH > FY1;
+}
 
 /**
  * THE LIVE FLY's lift-off: the camera climbs and speeds up over the live level (no blur, no
@@ -542,7 +551,8 @@ function flyOutLive(way: number, arrived: () => void): void {
     offset -= way * speed * ((time - before) / 1000) / (basePpm() * zoom);
     before = time;
     setLift(offset, zoom, 0);
-    isAtEdge = worldEdgePx(way, startY + offset, basePpm() * zoom) > LIVE_EDGE_PX;
+    isAtEdge = isWorldEdgeShown({ x: shared.renderer.cam.x, y: startY + offset },
+      basePpm() * zoom);
   }, () => {
     startHandOver(shared.canvas, { way, speed }, FLY_SLOW);
     arrived();
@@ -558,9 +568,12 @@ function flyOutLive(way: number, arrived: () => void): void {
  */
 function flyInLive(way: number): number {
   const base = zoomNow(), table = travelTable(base, 0), total = table[TRAVEL_STEPS];
+  // (the zoom comes down to the camera's OWN zoom as it is each frame - read between frames,
+  // without the lift - so the landing meets a live camera that is still moving, e.g. the menu
+  // race's car pulling away from the grid, with no jump when the lift lets go)
   const place = (share: number) => {
     const done = table[Math.min(TRAVEL_STEPS, Math.round(share * TRAVEL_STEPS))];
-    setLift(way * (total - done), zoomTo(base, 1 - smooth(share)), 0);
+    setLift(way * (total - done), zoomTo(zoomNow(), 1 - smooth(share)), 0);
   };
   place(0);
   // (two frames of the new level drawn under the picture, then it fades and the landing runs)
