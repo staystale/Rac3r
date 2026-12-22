@@ -33,8 +33,8 @@ function addOffer(menu: Menu, host: HTMLElement, offer: PartWorn,
   const { save, carId, today } = shop, tyre = tyreOf(offer.set.tyre);
   const brand = TYRE_BRANDS.find((entry) => entry.id === tyre.brand);
   const card = addElement(host, 'div', '');
-  card.style.cssText = `border:2px solid #000;background:${MENU_COL.well};padding:6px 8px;`
-    + 'display:flex;flex-direction:column;gap:4px;min-width:0';
+  card.style.cssText = `border:2px solid #000;background:${MENU_COL.well};padding:4px 8px;`
+    + 'display:flex;flex-direction:column;gap:3px;min-width:0';
   const title = addElement(card, 'div', `${brand?.name ?? ''} · ${tyre.name.toUpperCase()}`);
   title.style.cssText = `font-size:12px;color:${brand?.col ?? MENU_COL.fg}`;
   const tread = Math.round((1 - meanWear(offer.set)) * 100);
@@ -68,12 +68,14 @@ export function showPartWorn(menu: Menu, carId: string, back: () => void,
   done: () => void): void {
   const save = storyStore().save;
   if (!save) return;
-  const panel = addPane(menu, true), today = storyDay();
+  const compact = isCompactMenu(), panel = addPane(menu, true), today = storyDay();
+  // (a short screen: the pit menu's tighter spacing keeps every button in view)
+  if (compact) panel.style.cssText += ';gap:6px;padding:10px';
   addElement(panel, 'h2', 'SPUM PART-WORN · TODAY\'S CHOICE');
-  addElement(panel, 'div', `MONEY ${pounds(save.money)} · NEW STOCK AT YOUR MIDNIGHT · BUYING `
-    + 'FITS IT, THE SET IT REPLACES GOES ON YOUR RACK', 'sub');
+  addElement(panel, 'div', `MONEY ${pounds(save.money)} · NEW STOCK AT YOUR MIDNIGHT`
+    + (compact ? '' : ' · BUYING FITS IT, THE SET IT REPLACES GOES ON YOUR RACK'), 'sub');
   const grid = addElement(panel, 'div', '');
-  const columns = isCompactMenu() ? 2 : 1;
+  const columns = compact ? 2 : 1;
   grid.style.cssText = `display:grid;gap:6px;`
     + `grid-template-columns:repeat(${columns},minmax(0,1fr))`;
   for (const offer of todaysStock(today.seed)) {

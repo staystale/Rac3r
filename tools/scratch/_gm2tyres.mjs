@@ -127,8 +127,9 @@ async function spumScenario(width, height, tag) {
     .querySelectorAll('#menu button')].map((button) => button.getBoundingClientRect().bottom))),
   height: innerHeight, overflow: document.querySelector('#menu .pane').scrollHeight
     - document.querySelector('#menu .pane').clientHeight }));
-  console.log(`info ${tag} SPUM window: lowest button bottom ${geometry.bottom} of ${
-    geometry.height}, pane overflow ${geometry.overflow}px`);
+  check(`${tag} SPUM window: every button in view (lowest bottom ${geometry.bottom} of ${
+    geometry.height}, overflow ${geometry.overflow}px)`, geometry.bottom <= geometry.height
+    && geometry.overflow === 0);
   const overlap = await overlapFound(page);
   check(`text overlap ${tag} SPUM window`, overlap.length === 0, ' ' + overlap.join(' | '));
   // reload: the same stock
@@ -204,8 +205,9 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
     return { bottom: Math.round(button.bottom), height: innerHeight,
       overflow: pane.scrollHeight - pane.clientHeight };
   });
-  console.log(`info ${tag} tyre shop: buy button bottom ${geometry.bottom} of ${geometry.height},`
-    + ` pane overflow ${geometry.overflow}px`);
+  check(`${tag} tyre shop: the BUY button is in view on first open (bottom ${geometry.bottom} of `
+    + `${geometry.height}; the pane scrolls ${geometry.overflow}px)`, geometry.bottom
+    <= geometry.height);
   await pickTyre(page, /^All-Season/);
   check(`${tag} the button BUYS: "${await goText(page)}" (no TRY)`,
     (await goText(page)) === `BUY £${Y.setPrice('all-season')} ▶`);
@@ -251,7 +253,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   const gain = sold.money - fitted.money;
   check(`${tag} SELL pays "${sellText.trim()}": +${gain}, rack ${sold.rack.length}`,
     gain > 0 && sold.rack.length === 1 && sold.payments[0].amount === gain
-    && sold.payments[0].what.startsWith('Sold tyres') && sellText.includes(String(gain)),
+    && sold.payments[0].what.startsWith('Sold to SPUM') && sellText.includes(String(gain)),
   ' ' + sold.payments[0].what);
   // reload: the same money, set and rack
   await toGarage(page, MONEY_QUERY);
