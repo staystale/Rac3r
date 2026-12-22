@@ -1,5 +1,5 @@
-// dressshots.mjs - a level's sponsor dressing before (&sponsorboards=1&stagesigns=1) and after
-// (&trackdressing=1 too), side by side, at both phone sizes, day (dry) and night (dry). The car is
+// dressshots.mjs - a level's sponsor dressing before (&sponsorboards=1: the game as it was) and
+// after (&sponsorboards=1&stagesigns=1&trackdressing=1), side by side, at both phone sizes, day (dry) and night (dry). The car is
 // put on each spot, the camera zoom pinned to a moving car's. Spots: <name>=<roadDistM> (the
 // car on the road there, facing along it) or <name>=x,y,headingRad.
 // OUT=<folder> node tools/dressshots.mjs <levelId> <tag> <spot ...>
@@ -12,8 +12,10 @@ fs.mkdirSync(out, { recursive: true });
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const SETS = [['day', 13], ['night', 23]];
 const BASE = '&sponsorboards=1&stagesigns=1&loadscreen=0';
-const VARIANTS = process.env.AFTER_ONLY ? [BASE + '&trackdressing=1']
-  : [BASE, BASE + '&trackdressing=1'];
+const AFTER = BASE + '&trackdressing=1';
+const VARIANTS = process.env.AFTER_ONLY ? [AFTER] : ['&sponsorboards=1&loadscreen=0', AFTER];
+// SIZES=390x844 limits the pictures to one phone size
+const SIZES = (process.env.SIZES || '844x390,390x844').split(',').map((one) => one.split('x').map(Number));
 // ms: the level build, the loading card and the fly-in, all done behind this wait; and the
 // settle after the car is put on its spot
 const LOAD_WAIT_MS = 5000, SETTLE_MS = 1500, SHOT_TIMEOUT_MS = 120000;
@@ -61,7 +63,7 @@ async function shootAll(size, variantQuery, hour) {
 }
 
 try {
-  for (const size of [[844, 390], [390, 844]]) for (const [dayName, hour] of SETS) {
+  for (const size of SIZES) for (const [dayName, hour] of SETS) {
     const runs = [];
     for (const query of VARIANTS) runs.push(await shootAll(size, query, hour));
     for (const [index, spot] of spots.entries()) {

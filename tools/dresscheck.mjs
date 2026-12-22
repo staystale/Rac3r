@@ -5,6 +5,7 @@
 import * as L from '../src/lab.ts';
 import { addStageLevels } from '../src/stagegen.ts';
 import { querySubtrack } from '../src/world/tyrewall.ts';
+import { catOf } from '../src/world/levels/category.ts';
 
 addStageLevels();
 const only = process.argv.slice(2);
@@ -33,6 +34,7 @@ function roadGap(level, board) {
 }
 
 let onRoad = 0, laidTotal = 0;
+const replacedBy = {};
 for (const entry of L.LEVELS) {
   if (only.length ? !only.includes(entry.id) : false) continue;
   L.setLevel(entry.id);
@@ -46,6 +48,8 @@ for (const entry of L.LEVELS) {
   const brands = {};
   for (const board of laid) brands[board.label] = (brands[board.label] || 0) + 1;
   const gantries = (level.props || []).filter((prop) => prop.kind === 'gantry' && prop.sponsor).length;
+  const replaced = (level.props || []).filter((prop) => prop.repl);
+  replacedBy[catOf(level)] = (replacedBy[catOf(level)] || 0) + replaced.length;
   onRoad += bad;
   laidTotal += laid.length;
   if (only.length || bad || laid.length) {
@@ -54,5 +58,6 @@ for (const entry of L.LEVELS) {
     if (only.length) console.log('  brands', JSON.stringify(brands));
   }
 }
+console.log('boards that replaced an old label board, by kind of level', JSON.stringify(replacedBy));
 console.log(`TOTAL laid ${laidTotal}, long boards on a road ${onRoad}`);
 process.exit(0);

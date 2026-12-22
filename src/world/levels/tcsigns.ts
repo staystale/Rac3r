@@ -1,6 +1,7 @@
 // world/levels/tcsigns.ts - THE TEST CENTRE'S SIGNS AND STREET LIGHTS (testcentre.ts): the board
 // props (a name, a speed, STOP, GIVE WAY, a car park's P), the street lights along the roads, and
 // the chevrons on the roundabouts' islands. Each is a place and a word.
+import { keepBoard } from '../../sponsorboards.ts';
 import type { Entry } from './tcarms.ts';
 import { CENTRE_ROUND, RING_EAST, RING_BOTTOM, RING_TOP, RING_WEST, RING_ROUNDABOUTS, ROAD_M }
   from './tcroads.ts';
@@ -31,8 +32,11 @@ const GIVE_WAY_BACK_M = 6, GIVE_WAY_BOARD_M = 5.2, GIVE_WAY_OFF_M = 3.2;
  * @returns the boards
  */
 export function signProps(entries: Entry[]): Prop[] {
-  const out: Prop[] = SIGNS.map(([x, y, label, signW, blue]) =>
-    ({ kind: 'board', x, y, label, signW, ...(blue ? { blue: true } : {}) }));
+  const out: Prop[] = SIGNS.map(([x, y, label, signW, blue]) => {
+    const board: Prop = { kind: 'board', x, y, label, signW, ...(blue ? { blue: true } : {}) };
+    // (a long instruction board is the test centre's own, kept under ?stagesigns)
+    return signW >= 10 && !blue ? keepBoard(board) : board;
+  });
   for (const entry of entries) {
     const awayX = entry.at[0] - entry.centre[0], awayY = entry.at[1] - entry.centre[1];
     const span = Math.hypot(awayX, awayY) || 1;
