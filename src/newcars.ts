@@ -32,7 +32,7 @@ import { BATCH17_PAIR_CARS } from './newcars25.ts';
 import { BATCH18_PAIR_CARS } from './newcars26.ts';
 import { BATCH18_RALLY2_PAIR_CARS } from './newcars27.ts';
 import { BATCH18_BTCC_CARS, BATCH18_BTCC_PAIR_CARS } from './newcars28.ts';
-import { BATCH18_RX_PAIR_CARS } from './newcars29.ts';
+import { BATCH18_RX_PAIR_CARS } from './newcars30.ts';
 
 
 // GT: the GT3 racers (TODO CHAMPIONSHIPS: GT), a class of their own on race tyres

@@ -1,4 +1,4 @@
-// render/rxcarlooks18.ts - CAR BATCH 18's RX SUPERCARS' bodies from above (newcars29.ts,
+// render/rxcarlooks18.ts - CAR BATCH 18's RX SUPERCARS' bodies from above (newcars30.ts,
 // rxroadrows18.ts): the seven road twins, each its own painter from the RX cars' helpers
 // (rxcarlooks.ts rxPlan, flareOf, hatchCabin, rxFlares, roofScoop, rxWing; newcarlooks6.ts
 // rallyCabin for the saloons), shaded the planBody way. The RX kit (flares, scoop, wing) shows by

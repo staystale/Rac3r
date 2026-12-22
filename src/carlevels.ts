@@ -23,7 +23,7 @@ import { BATCH17_RALLY } from './newcars25.ts';
 import { BATCH18_RALLY } from './newcars26.ts';
 import { BATCH18_RALLY2 } from './newcars27.ts';
 import { BATCH18_BTCC } from './newcars28.ts';
-import { BATCH18_RX } from './newcars29.ts';
+import { BATCH18_RX } from './newcars30.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
 import { BATCH18_ENGINES, BATCH18_LEVELS } from './cars18tables.ts';
 import { driftSpecOf, type DriftSpec } from './driftspec.ts';

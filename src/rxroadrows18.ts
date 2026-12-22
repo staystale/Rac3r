@@ -1,5 +1,5 @@
 // rxroadrows18.ts - CAR BATCH 18's RX SUPERCARS' ROAD TWINS (roadversions.ts PAIRS, roadrows.ts
-// takes them): the seven road cars of the rallycross cars in newcars29.ts - the Pugoat 208 GTi
+// takes them): the seven road cars of the rallycross cars in newcars30.ts - the Pugoat 208 GTi
 // (the 208 I; the roster's 208 is the 208 II), the Fjord Focust RS Mk3, the Hiyundai Velostar
 // Turbo, the Doge Dartt GT, the Subaroo WRX STI (VA), the Renolt Meggarn Arr-Ess (the IV) and the
 // Ordi Aye1: the same id and body (its painter), its road figures, a road livery (its stock

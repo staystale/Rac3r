@@ -1,4 +1,4 @@
-// newcars29.ts - CAR BATCH 18's RALLYCROSS SUPERCAR ROWS (docs/specs/batch18-plan.md 11.5): seven
+// newcars30.ts - CAR BATCH 18's RALLYCROSS SUPERCAR ROWS (docs/specs/batch18-plan.md 11.5): seven
 // cars of the rx / Supercar class, each a race version of a road car (raceversions.ts key
 // '<road id>:rxsuper'), every road twin added here (rxroadrows18.ts: the 208 GTi, the Focus RS
 // Mk3, the Veloster Turbo, the Dart GT, the WRX STI, the Megane IV RS and the A1). One car, one
