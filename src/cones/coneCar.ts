@@ -31,6 +31,9 @@ interface CarBox { fore: number; lateral: number; hl: number; hw: number }
 interface Contact {
   wnx: number; wny: number; nearX: number; nearY: number; pvx: number; pvy: number; rel: number;
 }
+/** Where an object overlaps a car's box: a Contact before its closing speed, and how far out of
+ * the box the object is pushed (m, along the normal). */
+type Touch = Omit<Contact, 'rel'> & { push: number };
 /**
  * Drag a tarp along a little; a tarp never collides.
  * @param obj the tarp
@@ -67,17 +70,17 @@ function insideNormal(halfLen: number, halfWid: number, localX: number, localY: 
 }
 
 /**
- * Collide the object with the car's body: push it out and find the closing speed.
+ * Where the object overlaps the car's body (nothing moves).
  * @param obj the object
  * @param car the car
  * @param relX object x relative to the car
  * @param relY object y relative to the car
  * @param box a box of the car's other than its body - an open wheel (fore, lateral: its
  *   centre in the car's frame; hl, hw: its half sizes; physics/openwheel.ts)
- * @returns the contact, or null when the object is clear or moving away
+ * @returns the touch, or null when the object is clear
  */
-function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
-  box: CarBox | null = null): Contact | null {
+function bodyTouch(obj: Loose, car: ConeCar, relX: number, relY: number,
+  box: CarBox | null = null): Touch | null {
   const spec = car.spec, halfLen = box ? box.hl : spec.len / 2,
       cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   // (a rolled trailer: the footprint it is drawn as, off its middle)
@@ -104,46 +107,66 @@ function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
   }
   const wnx = nx * cosH - ny * sinH, wny = nx * sinH + ny * cosH;
 
-  const push = reach - dist + 0.01;
-  obj.x += wnx * push; obj.y += wny * push;
-
   // the touching point in the car's frame (a wheel's box sits off the centre)
   const pointX = nearX + offX, pointY = nearY + offY;
   const pvx = car.vx - car.yawRate * (pointX * sinH + pointY * cosH);
   const pvy = car.vy + car.yawRate * (pointX * cosH - pointY * sinH);
-  const rel = (pvx - obj.vx) * wnx + (pvy - obj.vy) * wny;
-  if (rel <= 0) return null;
-  return { wnx, wny, nearX: pointX, nearY: pointY, pvx, pvy, rel };
+  return { wnx, wny, nearX: pointX, nearY: pointY, pvx, pvy, push: reach - dist + 0.01 };
 }
 
 /**
- * A car against a loose box (a container): the circles along its length, each pushing
- * the box out. The hit is ONE contact at the closing-speed-weighted middle of every circle that
- * touches: a car square into the box's flat side touches several across its nose, and taking only
- * the sharpest (always off to one side) kicked the car round - 3-5 rad/s, 49 degrees at 50 km/h
- * (tools/scratch/_containerhit.mjs); a corner hit still touches one circle and still turns it.
+ * Collide the object with the car's body: push it out and find the closing speed.
+ * @param obj the object
+ * @param car the car
+ * @param relX object x relative to the car
+ * @param relY object y relative to the car
+ * @param box a box of the car's other than its body (see bodyTouch)
+ * @returns the contact, or null when the object is clear or moving away
+ */
+function bodyContact(obj: Loose, car: ConeCar, relX: number, relY: number,
+  box: CarBox | null = null): Contact | null {
+  const touch = bodyTouch(obj, car, relX, relY, box);
+  if (!touch) return null;
+  obj.x += touch.wnx * touch.push; obj.y += touch.wny * touch.push;
+  const rel = (touch.pvx - obj.vx) * touch.wnx + (touch.pvy - obj.vy) * touch.wny;
+  return rel <= 0 ? null : { ...touch, rel };
+}
+
+/**
+ * A car against a loose box (a container): the circles along its length. The hit is ONE contact
+ * at the closing-speed-weighted middle of every circle that touches, and the box is pushed out
+ * ONCE by the deepest circle. Every circle is tested before any push: a push by the first circle
+ * moves the box off the rest, so the hit landed on that one circle, always off to one side, and
+ * a car square into the flat side kicked round - 3-5 rad/s, 49 degrees at 50 km/h
+ * (tools/scratch/_containerhit.mjs). A corner hit still touches one circle and still turns it.
  * @param obj the container
  * @param car the car
  * @returns the combined contact, or null
  */
 function longContact(obj: Loose, car: ConeCar): Contact | null {
-  let count = 0, weight = 0, best: Contact | null = null;
-  let sumNx = 0, sumNy = 0, sumX = 0, sumY = 0, sumVx = 0, sumVy = 0;
+  const touches: Touch[] = [];
   for (let circle = 0; circle < LONG_CIRCLES; circle++) {
     const along = LONG_FIRST_M + circle * LONG_PITCH_M;
-    const contact = bodyContact(obj, car, obj.x + Math.cos(obj.ang) * along - car.x,
+    const touch = bodyTouch(obj, car, obj.x + Math.cos(obj.ang) * along - car.x,
       obj.y + Math.sin(obj.ang) * along - car.y);
-    if (!contact) continue;
-    count++;
-    weight += contact.rel;
-    sumNx += contact.wnx * contact.rel; sumNy += contact.wny * contact.rel;
-    sumX += contact.nearX * contact.rel; sumY += contact.nearY * contact.rel;
-    sumVx += contact.pvx * contact.rel; sumVy += contact.pvy * contact.rel;
-    if (!best || contact.rel > best.rel) best = contact;
+    if (touch) touches.push(touch);
   }
-  if (!best || count === 1 || weight <= 0) return best;
+  if (!touches.length) return null;
+  const deepest = touches.reduce((most, one) => (one.push > most.push ? one : most));
+  obj.x += deepest.wnx * deepest.push; obj.y += deepest.wny * deepest.push;
+  let weight = 0, sumNx = 0, sumNy = 0, sumX = 0, sumY = 0, sumVx = 0, sumVy = 0;
+  let best: Contact | null = null;
+  for (const touch of touches) {
+    const rel = (touch.pvx - obj.vx) * touch.wnx + (touch.pvy - obj.vy) * touch.wny;
+    if (rel <= 0) continue;
+    weight += rel;
+    sumNx += touch.wnx * rel; sumNy += touch.wny * rel;
+    sumX += touch.nearX * rel; sumY += touch.nearY * rel;
+    sumVx += touch.pvx * rel; sumVy += touch.pvy * rel;
+    if (!best || rel > best.rel) best = { ...touch, rel };
+  }
   const normal = Math.hypot(sumNx, sumNy);
-  if (normal < 1e-6) return best;
+  if (!best || normal < 1e-6) return best;
   return { wnx: sumNx / normal, wny: sumNy / normal, nearX: sumX / weight, nearY: sumY / weight,
     pvx: sumVx / weight, pvy: sumVy / weight, rel: best.rel };
 }
