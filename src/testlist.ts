@@ -220,9 +220,9 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'trackdressing',
     added: '2026-12-22',
-    name: 'Sponsor dressing: hoardings, banners and gantries like a real track (samples)',
-    where: 'Any link + &trackdressing=1&sponsorboards=1&stagesigns=1 on Spa, Pen-y-cowpatt and '
-      + 'Pembreezy RX only (the samples), by day and at night',
+    name: 'Sponsor dressing: hoardings, banners and gantries like a real track',
+    where: 'Any link + &trackdressing=1&sponsorboards=1&stagesigns=1: a circuit, a stage, a '
+      + 'rallycross track, an oval, Brands Snatch (footbridge, garages), by day and at night',
     try: 'Spa: hoardings stand behind the Armco along the start straight, outside the big '
       + 'corners and now and then along the back; the start gantry carries a banner. '
       + 'Pen-y-cowpatt: banners on the outside of the hairpins and by the crowds, banners on '

@@ -5,6 +5,9 @@ import { isStartGantry, litPods } from '../../world/startlights.ts';
 import { PENNANTS } from '../../world/colours.ts';
 import { lampOfProp, lampsLit } from '../../world/lamps.ts';
 import { drawGantryBanner } from './gantrybanner.ts';
+import { FIX } from '../../core/fixes.ts';
+import { showsPlainLabels, sponsorIdOfLabel } from '../../sponsorboards.ts';
+import { sponsorImage } from '../../sponsors.ts';
 import type { Point, Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 
@@ -23,7 +26,11 @@ function drawGarageBannerText(propCtx: PropCtx, prop: Prop, ppm: number) {
     banner = prop.banner!,
     count = front.length;
   const bannerH = 0.9 * ppm;
-  if (bannerH >= 8) {
+  // (?trackdressing: the sponsor's picture along the fascia; ?stagesigns: no written name)
+  const brandId = FIX.trackdressing ? sponsorIdOfLabel(prop.brand || 'KUM TYRES') : null;
+  const picture = brandId ? sponsorImage(brandId, 'board') : null;
+  const isWritten = !picture && showsPlainLabels(LEVEL);
+  if (bannerH >= 8 && (picture || isWritten)) {
     view.ctx.fillStyle = '#ffffff';
     view.ctx.font = `900 ${Math.round(bannerH * 0.8)}px Impact, ui-sans-serif, sans-serif`;
     view.ctx.textAlign = 'center';
@@ -41,7 +48,10 @@ function drawGarageBannerText(propCtx: PropCtx, prop: Prop, ppm: number) {
       view.ctx.translate(toScreenX((frontPt[0] + bannerPt[0]) / 2),
         toScreenY((frontPt[1] + bannerPt[1]) / 2));
       view.ctx.rotate(ang);
-      view.ctx.fillText(prop.brand || 'KUM TYRES', 0, 1, 6 * 2.5 * ppm * 0.85);
+      if (picture) {
+        const width = bannerH * picture.width / picture.height;
+        view.ctx.drawImage(picture, -width / 2, -bannerH / 2, width, bannerH);
+      } else view.ctx.fillText(prop.brand || 'KUM TYRES', 0, 1, 6 * 2.5 * ppm * 0.85);
       view.ctx.restore();
     }
   }

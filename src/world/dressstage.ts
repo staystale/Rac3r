@@ -29,7 +29,8 @@ const LANE_OUT_M = 4, LANE_STEP_M = 36, LANE_BOARD_M = 18;
  * @param ctx the dressing
  */
 function bannerCorners(ctx: DressCtx): void {
-  const { sub, level } = ctx, finish = level.stage!.finish, halfWidth = sub.width / 2;
+  const { sub, level } = ctx, finish = level.stage?.finish ?? sub.totalDist;
+  const halfWidth = sub.width / 2;
   const corners = autoKerbs(sub, { maxR: 70, exitR: 0, minTurn: 18, mergeGap: 10 })
     .filter((corner) => corner.startDist > 25 && corner.endDist < finish - 10);
   for (const corner of corners) {

@@ -1,6 +1,7 @@
-// render/props/gantrybanner.ts - THE SPONSOR BANNER ON A GANTRY (?trackdressing): the brand's board
-// picture hung along the gantry's beam on the side after the start line, the same size as a
-// trackside board, upright whichever way the road runs.
+// render/props/gantrybanner.ts - THE SPONSOR BANNERS ON STRUCTURES (?trackdressing): the brand's
+// board picture hung along a gantry's beam on the side after the start line, the same size as a
+// trackside board; laid on a footbridge's panel; along a garage row's fascia. Upright whichever
+// way the road runs.
 import { sponsorImage } from '../../sponsors.ts';
 import { BOARD_H_M, BOARD_W_M } from './scenery.ts';
 import type { Prop } from '../../world/types.ts';
@@ -29,5 +30,24 @@ export function drawGantryBanner(propCtx: PropCtx, prop: Prop, ppm: number): voi
   ctx.imageSmoothingEnabled = Math.abs(Math.sin(2 * (prop.rot || 0))) > 0.02;
   ctx.drawImage(picture, -width / 2, HANG_M * ppm, width, height);
   ctx.imageSmoothingEnabled = false;
+  ctx.restore();
+}
+
+/**
+ * Draws the sponsor picture on a footbridge's panel, as deep as the panel.
+ * @param propCtx the view and painter helpers
+ * @param prop the footbridge (sponsor: the brand's id)
+ * @param ppm pixels per metre
+ * @param halfDeepM half the panel's depth, m
+ */
+export function drawFootbridgeBanner(propCtx: PropCtx, prop: Prop, ppm: number,
+  halfDeepM: number): void {
+  const picture = prop.sponsor ? sponsorImage(prop.sponsor, 'board') : null;
+  if (!picture) return;
+  const { ctx } = propCtx.view;
+  const height = halfDeepM * 2 * ppm, width = height * picture.width / picture.height;
+  ctx.save();
+  if (Math.cos(prop.rot || 0) < 0) ctx.rotate(Math.PI);
+  ctx.drawImage(picture, -width / 2, -height / 2, width, height);
   ctx.restore();
 }

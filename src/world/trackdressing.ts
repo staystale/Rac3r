@@ -12,7 +12,8 @@
 //     where one marked something (world/dressreplace.ts), on every level but the test grounds;
 //   - STAGES, JOKER LANES: world/dressstage.ts.
 // Nothing stands on a road, a lane, run-off or a loose object: dressgrid.ts tests the whole
-// footprint. The rows and banners are laid on SAMPLE_LEVELS only so far.
+// footprint. Every level is dressed but the test grounds, the drift track, a Dakar stage (open
+// desert, no roadside boards) and the endless roads (their own dressing).
 import { FIX } from '../core/fixes.ts';
 import { setActiveLevel } from './state.ts';
 import { solidsFromProps } from './barriers.ts';
@@ -32,8 +33,6 @@ import type { BlockGrid } from './dressgrid.ts';
 import type { Tier } from './dresspick.ts';
 import type { Level, Prop } from './types.ts';
 
-// the levels dressed so far: a big circuit, a rally stage and a rallycross track
-const SAMPLE_LEVELS = new Set(['spa', 'stage-pen-y-cowpatt', 'pembreezyrx']);
 // m: a hoarding's width (the sponsor picture's own size) and the road distance one takes
 const HOARDING_M = 18, STEP_M = 19.5;
 // m: the main straight is dressed from this far before the line to this far past it, and a
@@ -56,8 +55,9 @@ const LAID = new WeakSet<Level>();
  * @returns the kind, or null for a level that gets no dressing (test grounds, drift)
  */
 function kindOf(level: Level): DressCtx['kind'] | null {
-  if (level.stage) return 'stage';
+  if (level.dakar) return null;
   const category = catOf(level);
+  if (level.stage || category === 'rally') return 'stage';
   if (category === 'rx' || level.joker) return 'rx';
   return category === 'test' || category === 'drift' ? null : 'circuit';
 }
@@ -114,16 +114,17 @@ function layHoardings(ctx: DressCtx): void {
 }
 
 /**
- * Hangs a sponsor banner on every gantry that has none: the event's main sponsor on the first
- * (the start), the next brands on the others.
+ * Hangs a sponsor banner on every gantry and footbridge that has none: the event's main sponsor
+ * on the first gantry (the start), the next brands on the others.
  * @param ctx the dressing
  */
 function bannerGantries(ctx: DressCtx): void {
   let isFirst = true;
   for (const prop of ctx.level.props || []) {
-    if (prop.kind !== 'gantry' || prop.sponsor) continue;
-    prop.sponsor = isFirst ? ctx.picker.main.id : ctx.picker.pick(Math.round(prop.x)).id;
-    isFirst = false;
+    if ((prop.kind !== 'gantry' && prop.kind !== 'footbridge') || prop.sponsor) continue;
+    const isStart = prop.kind === 'gantry' && isFirst;
+    prop.sponsor = isStart ? ctx.picker.main.id : ctx.picker.pick(Math.round(prop.x)).id;
+    if (prop.kind === 'gantry') isFirst = false;
   }
 }
 
@@ -233,12 +234,11 @@ export function trackDressingPass(level: Level): void {
   const olds = takeOldBoards(level);
   moveBoardsOffRoad(level);
   const kind = kindOf(level);
-  const isSample = SAMPLE_LEVELS.has(level.id);
-  if (kind && (isSample || olds.length)) {
+  if (kind) {
     const tier = tierOf(level, kind);
     const ctx = makeDressCtx(level, kind, tier, makeBrandPicker(level, tier));
     replaceOldBoards(ctx, olds);
-    if (isSample) dressSample(ctx);
+    dressSample(ctx);
     level.props = [...(level.props || []), ...ctx.laid];
     (level.solids ||= []).push(...solidsFromProps(ctx.laid));
   }

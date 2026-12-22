@@ -1,6 +1,9 @@
 // The bridge and footbridge painters: the road deck, the rails, the footings and the
 // walkway over the track.
 import type { Prop } from '../../world/types.ts';
+import { LEVEL } from '../../world/state.ts';
+import { showsPlainLabels } from '../../sponsorboards.ts';
+import { drawFootbridgeBanner } from './gantrybanner.ts';
 import type { BridgeGeom, PropCtx } from './types.ts';
 import { trainAt } from '../../world/trains.ts';
 import { worldSeconds } from '../../world/worldclock.ts';
@@ -257,6 +260,8 @@ function drawRiverBoat(
 // here.
 // a footbridge deck's half width, m (along the road below)
 const FOOT_DECK_HALF_M = 1.2;
+// m: half the depth of the footbridge's blue band (the deck's sponsor panel)
+const FOOT_BAND_HALF_M = 0.75;
 
 /**
  * A bridge deck's width by what it carries, m.
@@ -376,7 +381,8 @@ export function drawFootbridge(propCtx: PropCtx, prop: Prop, ppm: number) {
     paint(-half - 1.4, -1.3 + step * 0.7, 2.8, 0.25, '#565b63');
     paint(half - 1.4, -1.3 + step * 0.7, 2.8, 0.25, '#565b63');
   }
-  if (ppm * 1.0 >= 8) {
+  if (prop.sponsor) drawFootbridgeBanner(propCtx, prop, ppm, FOOT_BAND_HALF_M);
+  else if (ppm * 1.0 >= 8 && showsPlainLabels(LEVEL)) {
     view.ctx.fillStyle = '#ffffff';
     view.ctx.font = `900 ${Math.round(ppm * 1.0)}px Impact, ui-sans-serif, sans-serif`;
     view.ctx.textAlign = 'center';

@@ -7,7 +7,9 @@ import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 import { FIX } from '../../core/fixes.ts';
 import { SPONSOR_BRANDS, sponsorImage } from '../../sponsors.ts';
-import { ADVERT_MIN_M, isOldBanner, sponsorOfBoard } from '../../sponsorboards.ts';
+import {
+  ADVERT_MIN_M, isOldBanner, showsPlainLabels, sponsorOfBoard,
+} from '../../sponsorboards.ts';
 import { LEVEL } from '../../world/state.ts';
 import { PLANE_SPAN_M, SCULPTURE_M } from '../../world/barriers.ts';
 
@@ -338,7 +340,7 @@ export function drawBlock(propCtx: PropCtx, prop: Prop, ppm: number) {
   }
   if (prop.house || prop.church)
     paint(-halfW + 0.4, -0.08, prop.w! - 0.8, 0.16, 'rgba(20,22,28,0.35)');
-  if (prop.label && ppm * 1.4 >= 9) {
+  if (prop.label && ppm * 1.4 >= 9 && showsPlainLabels(LEVEL)) {
     view.ctx.fillStyle = 'rgba(255,255,255,0.85)';
     view.ctx.font = `900 ${Math.round(ppm * 1.4)}px Impact, ui-sans-serif, sans-serif`;
     view.ctx.textAlign = 'center';
