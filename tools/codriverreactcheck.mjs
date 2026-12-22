@@ -128,7 +128,11 @@ async function playScene({ scene, speeds, seeds, frames }) {
     const heading = start.h;
     for (const speed of scene === 'hits' ? speeds : [30, 30, 30, 30, 30, 30, 30, 30]) {
       rt.step(scene === 'hits' ? 1800 : 150);
-      if (scene === 'hits' || !car.dmg) place(start.x, start.y, heading, 0, 0);
+      if (scene === 'hits' || !car.dmg) {
+        place(start.x, start.y, heading, 0, 0);
+        // (the mended car is seen for a frame before the impact, as in the game)
+        rt.step(2);
+      }
       dfrom = dlog.length;
       const since = log.length, bill0 = car.dmgBill || 0, hits0 = car.dmgHits || 0;
       const vx0 = Math.cos(heading) * speed, vy0 = Math.sin(heading) * speed;
