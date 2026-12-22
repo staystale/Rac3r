@@ -23,7 +23,7 @@ const SCENES = [
   { id: 'motorsport', levels: ['sillystone', 'brands-snatch', 'spa', 'monza'] },
   { id: 'desert', levels: ['dakar-1', 'dakar-2', 'dakar-3'] },
   { id: 'town', levels: ['testcentre', 'moanaco'] },
-  { id: 'country', levels: ['sweaty-lamb', 'killder', 'stage-llanfairsheepdip', 'ouninpohja'] },
+  { id: 'country', levels: ['sweaty-lamb', 'killder', 'stage-llanfairsheepdip'] },
 ];
 // image px a metre of a strip (the game scales it to the fly's peak, ~2.6 css px a metre; it is
 // blurred there); a column's width (it covers a landscape phone at the peak) and its most height,
