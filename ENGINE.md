@@ -1106,7 +1106,11 @@ new road twins (pairs, `roadrows18.ts`: See4 VTS, Lanced Evo IX, Flabia vRS, Foc
 whose ENGINE and BODY it has reached, else of all that fit; the first on a tie (so an RX build at its own levels stays RX, an
 R5 at R5 levels stays R5 beside a WRC version). Chunk 2 (`newcars27.ts`) adds the `:r5` versions to the 4WD turbo class: the
 Evo VI and ST205 Group A cars (plain roster cars), the Fiester R5, GR Yawris Rally2 and i20 Coupay R5 (second versions) and the
-Impreza Turbo 2000, Escort RS Cosworth and Polo GTI (new road twins, pairs).
+Impreza Turbo 2000, Escort RS Cosworth and Polo GTI (new road twins, pairs). Chunk 3 (`newcars28.ts`) adds the `:btcc` versions to touring / BTCC: the Leon and 125i
+(plain roster cars) and six new road twins (330i G20, Civic Tourer, Levorg, Avensis, MG6, A-Class: pairs, `roadrows18.ts`),
+on the Ashtray / i30 N chassis (261 kW, the NGTC rules; those rows' curve already reads the stated power). The Corolla GR
+Sport is a plain roster road car linked to the pure Corolla BTCC row by `RACE_BUILDS`. The twelve WRC rows (chunk 1) take
+the Rally2 rows' torque-curve convention, so the WRC class reads above the 4WD turbo class.
 tools/racerowscheck.mjs: the table before/after (`--write`, `--diff`) and the self checks (coverage, old saves,
 a second version added in memory). The garage's DRIVETRAIN rows for a road version
 read it at its levels (menu/statrows.ts `buildRows`: DRIVE and GEARBOX, worded rows with a `rank`

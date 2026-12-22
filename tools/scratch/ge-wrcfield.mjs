@@ -3,13 +3,13 @@
 // player parked on the brake (the event waits for you, so every AI runs the whole stage), the
 // fake clock stepped until every AI is home or the cap; prints each AI's car and build, its stage
 // time, how many are home (the race flow's finish times), page errors. Pictures none (nothing is drawn: &skip).
-// STAGE=sweaty-lamb FRAMES=24000 [PLAYER=wrz-awd BUILD=wrz-awd:wrc SEED=0] node tools/scratch/ge-wrcfield.mjs
+// STAGE=sweaty-lamb FRAMES=24000 [PLAYER=wrz-awd BUILD=wrz-awd:wrc SEED=0 LAPS=1] node tools/scratch/ge-wrcfield.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 
 const STAGE = process.env.STAGE || 'sweaty-lamb', CAP = +(process.env.FRAMES || 24000);
 const PLAYER = process.env.PLAYER || 'wrz-awd', BUILD = process.env.BUILD || 'wrz-awd:wrc';
-const SEED = +(process.env.SEED || 0);
+const SEED = +(process.env.SEED || 0), LAPS = +(process.env.LAPS || 1);
 const STEP = 300;
 const server = await startServer();
 const browser = await launchBrowser();
@@ -21,12 +21,12 @@ try {
     window.__rt.step(10);
   });
   await page.evaluate((seed) => window.__rt.seed(seed), SEED);
-  await page.evaluate(([stage, player, build]) => {
+  await page.evaluate(([stage, player, build, laps]) => {
     const level = build.endsWith(':wrc') ? 8 : 7;
     const race = { engine: level, body: level, suspension: 8, drivetrain: 8, quality: 8 };
-    window.__game.launch(stage, player, { ai: 11, aiCars: 'class', diff: 2, laps: 1,
+    window.__game.launch(stage, player, { ai: 11, aiCars: 'class', diff: 2, laps,
       build, levels: race });
-  }, [STAGE, PLAYER, BUILD]);
+  }, [STAGE, PLAYER, BUILD, LAPS]);
   await page.waitForTimeout(SETTLE_MS);
   // (parked on the brake 80 m to the side of the start: a car left on the line holds up every
   // AI that comes up behind it, which is not what the field check is for)

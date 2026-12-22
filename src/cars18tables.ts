@@ -7,6 +7,8 @@ const byId = <T>(rows: [string, T][]): Record<string, T> => Object.fromEntries(r
 
 // the WRC cars' 205/65 R15 gravel set (carpaint.ts GRAVEL)
 const GRAVEL = { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 };
+// the NGTC cars' 265/660 R18 slicks (carpaint.ts BTCC_SLICKS)
+const BTCC = { wF: 0.265, wR: 0.265, dia: 0.66, rim: 0.457 };
 
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 /** Tyres as drawn (carpaint.ts TYRE_LOOK): the WRC versions' gravel set. */
@@ -14,6 +16,10 @@ export const BATCH18_TYRES = byId<Tyre>([
   ['citrone-see4', GRAVEL], ['lanced-evo9', GRAVEL], ['flabia-vrs', GRAVEL],
   ['focust-rs', GRAVEL], ['yawris-gr', GRAVEL], ['hiyundai-i20c', GRAVEL],
   ['imprezah-gc8', GRAVEL], ['escourt-cossie', GRAVEL], ['pollo-gti6c', GRAVEL],
+  // the BTCC versions' 265/660 R18 slicks, and the plain Corolla GR Sport's road tyres
+  ['bmv-g20', BTCC], ['civvic-tourer', BTCC], ['levvorg-gt', BTCC], ['avensiss-t27', BTCC],
+  ['emgee-six', BTCC], ['mershady-aye', BTCC],
+  ['corolla-gr', { wF: 0.225, wR: 0.225, dia: 0.6372, rim: 0.457 }],
 ]);
 
 /**
@@ -30,6 +36,13 @@ export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
   ['imprezah-gc8', { used: 14000, parts: 'dear' }],
   ['escourt-cossie', { used: 60000, parts: 'dear' }],
   ['pollo-gti6c', { used: 8500 }],
+  ['bmv-g20', { used: 22000 }],
+  ['civvic-tourer', { used: 8000 }],
+  ['levvorg-gt', { used: 14000 }],
+  ['avensiss-t27', { used: 4500 }],
+  ['emgee-six', { used: 3000, parts: 'cheap' }],
+  ['mershady-aye', { used: 13000 }],
+  ['corolla-gr', { used: 24000 }],
 ]);
 
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
@@ -44,6 +57,13 @@ export const BATCH18_ENGINES = byId<Engine>([
   ['imprezah-gc8', [2.0, 'turbo']],
   ['escourt-cossie', [2.0, 'turbo']],
   ['pollo-gti6c', [1.8, 'turbo']],
+  ['bmv-g20', [2.0, 'turbo']],
+  ['civvic-tourer', [1.8, 'na']],
+  ['levvorg-gt', [1.6, 'turbo']],
+  ['avensiss-t27', [2.0, 'na']],
+  ['emgee-six', [1.8, 'turbo']],
+  ['mershady-aye', [2.0, 'turbo']],
+  ['corolla-gr', [2.0, 'na']],
 ]);
 
 /** Roll shapes (physics/rollshape.ts). */
@@ -57,6 +77,13 @@ export const BATCH18_ROLL = byId<{ round: number; side: number }>([
   ['imprezah-gc8', { round: 0.45, side: 0.6 }],
   ['escourt-cossie', { round: 0.5, side: 0.6 }],
   ['pollo-gti6c', { round: 0.55, side: 0.6 }],
+  ['bmv-g20', { round: 0.4, side: 0.65 }],
+  ['civvic-tourer', { round: 0.4, side: 0.7 }],
+  ['levvorg-gt', { round: 0.4, side: 0.7 }],
+  ['avensiss-t27', { round: 0.4, side: 0.65 }],
+  ['emgee-six', { round: 0.5, side: 0.6 }],
+  ['mershady-aye', { round: 0.55, side: 0.6 }],
+  ['corolla-gr', { round: 0.5, side: 0.6 }],
 ]);
 
 /** Side air (physics/wake.ts SIDE_AIR). */
@@ -64,11 +91,16 @@ export const BATCH18_WAKE = byId<number>([
   ['citrone-see4', 0.6], ['lanced-evo9', 0.65], ['flabia-vrs', 0.6],
   ['focust-rs', 0.6], ['yawris-gr', 0.6], ['hiyundai-i20c', 0.6],
   ['imprezah-gc8', 0.65], ['escourt-cossie', 0.6], ['pollo-gti6c', 0.55],
+  ['bmv-g20', 0.7], ['civvic-tourer', 0.7], ['levvorg-gt', 0.7], ['avensiss-t27', 0.7],
+  ['emgee-six', 0.6], ['mershady-aye', 0.55], ['corolla-gr', 0.6],
 ]);
 
 // the rally pairs' turbo with anti-lag (the i20 N Rally2's, physics/turbo.ts), the Fabia's diesel
 // as the older diesels'
 const RALLY_TURBO = { spoolS: 0.4, naShare: 0.55, antiLag: true };
+
+// a modern road petrol turbo (physics/turbo.ts PETROL_SMALL)
+const PETROL_TURBO = { spoolS: 0.35, naShare: 0.6 };
 
 /** Turbos (physics/turbo.ts TURBO). */
 export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: boolean }>([
@@ -77,4 +109,11 @@ export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: b
   ['imprezah-gc8', { spoolS: 0.7, naShare: 0.55, antiLag: true }],
   ['escourt-cossie', { spoolS: 0.8, naShare: 0.5, antiLag: true }],
   ['pollo-gti6c', RALLY_TURBO],
+  ['bmv-g20', PETROL_TURBO], ['levvorg-gt', PETROL_TURBO], ['emgee-six', PETROL_TURBO],
+  ['mershady-aye', PETROL_TURBO],
+]);
+
+/** Upgrade levels [E, B, S, D, Q] (carlevels.ts STOCK_LEVELS): the plain Corolla GR Sport's. */
+export const BATCH18_LEVELS = byId<number[]>([
+  ['corolla-gr', [4, 3, 4, 4, 8]],
 ]);

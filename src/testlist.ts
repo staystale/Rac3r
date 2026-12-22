@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'btccclass',
+    added: '2026-12-22',
+    name: 'BTCC cars: eight more in touring / BTCC (batch 18 chunk 3); the WRC cars quicker',
+    where: 'Test mode: GARAGE, CLASS TOURING, TYPE BTCC (twelve cars); the six new road twins and '
+      + 'the Corolla GR Sport in CLASS ROAD; RALLY / WRC for the WRC change',
+    try: 'Step the CAR arrow through BTCC: the Leeon, BMV 125Aye, 330i G20, Civvic Tourer, '
+      + 'Levvorg, Avensiss, Em-Gee Six and Aye-Class, each with its touring kit (flares, lip, '
+      + 'wing). Race a circuit in one with VS AI, AI CARS: CLASS: the field is BTCC cars. In '
+      + 'RALLY / WRC the twelve WRC cars are now quicker than the 4WD TURBO cars (check on a rally stage).',
+    wrong: 'A car out of the pixel style, a class with a non-touring car in it, a WRC car that '
+      + 'is slower than a Rally2 car, a BTCC field of mixed classes, or any older car that drives '
+      + 'or looks different.',
+  },
+  {
     id: 'rally2class',
     added: '2026-12-22',
     name: 'Rally2 / Group A cars: eight more in the 4WD TURBO class (batch 18 chunk 2)',

@@ -260,6 +260,18 @@ road price; the race car's value is here for the record only). The six WRC cars 
 cars (Impreza, Fiester, Xsarah, DeeEss3, Pollo R, Countryman) and the Evo VI, ST205 and
 Fiester R5 keep their roster values.
 
+Chunk 3 (the BTCC cars' road twins, same notes, every figure [E]; the price is the game's: CAR_VALUES and ROAD_VALUES):
+
+| id | Car (as a road car) | Used |
+|---|---|---|
+| bmv-g20 | BMW 330i G20 (2019-) | £22,000 |
+| civvic-tourer | Honda Civic Tourer 1.8 (2014-17) | £8,000 |
+| levvorg-gt | Subaru Levorg 1.6 GT (2015-) | £14,000 |
+| avensiss-t27 | Toyota Avensis 2.0 (T27, 2009-18) | £4,500 |
+| emgee-six | MG6 GT 1.8 T (2011-16) | £3,000 (parts cheap) |
+| mershady-aye | Mercedes-Benz A 250 (W176, 2013-18) | £13,000 |
+| corolla-gr | Toyota Corolla GR Sport 2.0 Hybrid (2019-) | £24,000 |
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.
