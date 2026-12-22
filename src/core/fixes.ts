@@ -315,7 +315,8 @@ export const FIX = {
   // ?saltsplit=1 (owner 12-22: "only ever different surfaces if they look and behave different"):
   // SALT CRUST whiter and saltier, a pass harder to break, mostly to dirt; SALT LAKE the cracked
   // playa look, a touch less grip, mostly to mud (sometimes dirt or gravel) - the alley's lane and
-  // Dakar's dried salt flats are salt lake (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
+  // Dakar's dried salt flats are salt lake, and the small salt pans on every Dakar stage salt crust
+  // (dakarfield.ts; owner 12-22) (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
   // render/ground/art.ts); off, both as the salt crust was
   saltsplit: atLoad('saltsplit'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at

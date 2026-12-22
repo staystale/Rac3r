@@ -7,12 +7,15 @@
 // round themselves (a noise-wobbled pull, never a circle).
 import type { FieldAnchor, FieldSpec } from './world/groundfield.ts';
 import type { DakarGroundMix } from './dakartheme.ts';
+import { FIX } from './core/fixes.ts';
 
 // the mud bits' feature size (m); the main layer's bands, the mud bits' and the salt pans'
 // thresholds and the main and salt sizes are the theme's (dakartheme.ts DakarGroundMix)
 const MUD_M = 40;
 // the dithered edge's width (noise units): wide, so a material speckles into the next
 const MAIN_EDGE = 0.07, MUD_EDGE = 0.05, SALT_EDGE = 0.04;
+// a salt pan's ground: the salt crust (?saltsplit), else the grey hard ground it was
+const SALT_PAN = FIX.saltsplit ? 'salt' : 'concrete';
 
 /**
  * A Dakar stage's ground field.
@@ -29,6 +32,6 @@ export function dakarField(seed: number, anchors: FieldAnchor[], mix: DakarGroun
     { scaleM: MUD_M, octaves: 2, seedShift: 11, edge: MUD_EDGE, bands: [
       { below: mix.mudAbove, surface: null }, { below: 9, surface: 'mud' }] },
     { scaleM: mix.saltScaleM, octaves: 2, seedShift: 13, edge: SALT_EDGE, bands: [
-      { below: mix.saltAbove, surface: null }, { below: 9, surface: 'concrete' }] },
+      { below: mix.saltAbove, surface: null }, { below: 9, surface: SALT_PAN }] },
   ] };
 }
