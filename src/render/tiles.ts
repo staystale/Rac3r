@@ -398,8 +398,11 @@ function drawFlyOverview(tcx: TilesCtx, sink: GroundSink, overview: Overview,
     car: CamCar | null) {
   const { toScreenX, toScreenY, PPMz } = tcx.helpers;
   sink.fill(COL.outside);
-  sink.image(overview.c, toScreenX(overview.x0), toScreenY(overview.y0),
-    (overview.x1 - overview.x0) * PPMz(), (overview.y1 - overview.y0) * PPMz());
+  for (const picture of [overview.under, overview]) {
+    if (!picture) continue;
+    sink.image(picture.c, toScreenX(picture.x0), toScreenY(picture.y0),
+      (picture.x1 - picture.x0) * PPMz(), (picture.y1 - picture.y0) * PPMz());
+  }
   if (car) prefetchFly(tcx, sink, car);
   tcx.state.lastStep = null;
 }

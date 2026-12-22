@@ -33,6 +33,8 @@ export interface Overview {
   y0: number;
   x1: number;
   y1: number;
+  // (?flylive) a coarser picture of the floor and the countryside round it, painted under this one
+  under?: Overview;
 }
 
 // The level fly-in: time so far, the level centre, the start zoom and the overview picture.
