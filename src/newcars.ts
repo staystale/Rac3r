@@ -82,7 +82,7 @@ const PORCH: RosterRow = {
 // reaches the real 219 km/h; the open body lifts: the shared downforce), the weight split
 // (47 / 53), the tyres' grip and stiffness (road-legal track tyres), the springs.
 const SEVEN: RosterRow = {
-  id: 'seven-420r', name: 'Caterpillar Seven', kind: 'seven', cls: 'road',
+  id: 'seven-420r', name: 'Scaterham Seven', kind: 'seven', cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.38, rideH: 0.1, cyl: 4,
   aids: { abs: false, tcs: false },

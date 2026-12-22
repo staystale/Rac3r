@@ -86,7 +86,7 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'mershady', name: 'MERSHADY', tier: 'maker', approved: true },
   { id: 'kiya', name: 'KIYA', tier: 'maker', approved: true },
   { id: 'porch', name: 'PORCH', tier: 'maker', approved: true },
-  { id: 'caterpillar', name: 'CATERPILLAR', tier: 'maker', approved: false },
+  { id: 'caterpillar', name: 'SCATERHAM', tier: 'maker', approved: false },
   { id: 'aerial', name: 'AERIAL', tier: 'maker', approved: true },
   { id: 'maclaren', name: 'MACAREN', tier: 'maker', approved: true },
   { id: 'freeari', name: 'FREEARI', tier: 'maker', approved: true },

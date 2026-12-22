@@ -228,7 +228,7 @@ const SPEC = [
   ['mershady', mershady, '#2a2d34', 'MERSHADY', '#c8d0dc', 'COOL IN THE SHADE.'],
   ['kiya', kiya, '#c8202c', 'KIYA', '#fbfcfe', 'THE KEY TO IT.'],
   ['porch', porch, '#1d2028', 'PORCH', '#e8b020', 'PLEASE USE THE FRONT DOOR.'],
-  ['caterpillar', caterpillar, '#f7c81e', 'CATERPILLAR', '#1f6a3a', 'EATS CORNERS FOR BREAKFAST.'],
+  ['caterpillar', caterpillar, '#f7c81e', 'SCATERHAM', '#1f6a3a', 'EATS CORNERS FOR BREAKFAST.'],
   ['aerial', aerial, '#2a2d34', 'AERIAL', '#7fd8ff', 'TUNED FOR SPEED.'],
   ['maclaren', maclaren, '#f47b20', 'MACAREN', '#1d2028', 'ALWAYS RAIN-READY.'],
   ['freeari', freeari, '#f7c81e', 'FREEARI', '#2a2d34', 'FREE TO A GOOD HOME*'],
