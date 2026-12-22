@@ -155,8 +155,13 @@ export function endTransit(): void {
 // part covers the screen while it is under a screen's height past it); the broken cloud's tile,
 // screen heights; the low cloud band over a join, m (the joins' crossfade is 70 m)
 const BANK_RAGGED = 0.7, BANK_SOLID = 1.15, BROKEN_TILE = 2, JOIN_BAND_M = 170;
-/** The clouds painted for the screen size they were painted at. */
-interface Clouds { size: string; bank: HTMLCanvasElement; broken: HTMLCanvasElement }
+/**
+ * The clouds painted for the screen size they were painted at: two copies of the bank (the
+ * lift-off's, 0, can still be leaving while the landing's, 1, comes in) and the broken cloud.
+ */
+interface Clouds { size: string; banks: HTMLCanvasElement[]; broken: HTMLCanvasElement }
+/** Which bank: the lift-off's (0) or the landing's (1). */
+export type BankId = 0 | 1;
 let clouds: Clouds | null = null;
 /** The cloud fly's layers inside the scenery's root: the low cloud, the haze, the broken cloud. */
 let cloudLayers: { low: HTMLElement; haze: HTMLElement; broken: HTMLElement } | null = null;
@@ -168,12 +173,18 @@ function warmClouds(): void {
   const height = innerHeight;
   const bank = paintBank({ width: innerWidth, height }, BANK_RAGGED * height,
     BANK_SOLID * height);
-  Object.assign(bank.style, { position: 'fixed', left: '0', top: '0', zIndex: '16',
-    pointerEvents: 'none', imageRendering: 'pixelated', willChange: 'transform',
-    width: bank.width * CLOUD_PX + 'px', height: bank.height * CLOUD_PX + 'px' });
+  const copy = document.createElement('canvas');
+  copy.width = bank.width;
+  copy.height = bank.height;
+  copy.getContext('2d')?.drawImage(bank, 0, 0);
+  for (const one of [bank, copy]) {
+    Object.assign(one.style, { position: 'fixed', left: '0', top: '0', zIndex: '16',
+      pointerEvents: 'none', imageRendering: 'pixelated', willChange: 'transform',
+      width: bank.width * CLOUD_PX + 'px', height: bank.height * CLOUD_PX + 'px' });
+  }
   const screen = { width: innerWidth, height };
-  clouds = { size, bank, broken: paintBroken({ width: innerWidth, height: height * BROKEN_TILE },
-    screen) };
+  const broken = paintBroken({ width: innerWidth, height: height * BROKEN_TILE }, screen);
+  clouds = { size, banks: [bank, copy], broken };
 }
 
 /**
@@ -182,7 +193,7 @@ function warmClouds(): void {
  */
 export function bankSpan(): { raggedPx: number; solidPx: number; lengthPx: number } {
   warmClouds();
-  const lengthPx = (clouds?.bank.height ?? 0) * CLOUD_PX;
+  const lengthPx = (clouds?.banks[0].height ?? 0) * CLOUD_PX;
   const raggedPx = Math.ceil(BANK_RAGGED * innerHeight / CLOUD_PX) * CLOUD_PX;
   return { raggedPx, solidPx: lengthPx - raggedPx * 2, lengthPx };
 }
@@ -201,10 +212,11 @@ function bankAt(reachPx: number, way: number): string {
  * Puts the bank in place (on the page if it is not), its leading end `reachPx` into the screen.
  * @param reachPx css px from the side it enters at
  * @param way +1 it enters at the top, -1 at the bottom
+ * @param which the lift-off's bank or the landing's
  */
-export function placeBank(reachPx: number, way: number): void {
+export function placeBank(reachPx: number, way: number, which: BankId = 0): void {
   if (!clouds) return;
-  const { bank } = clouds;
+  const bank = clouds.banks[which];
   bank.getAnimations().forEach((one) => one.cancel());
   if (!bank.isConnected) document.body.append(bank);
   bank.style.transform = bankAt(reachPx, way);
@@ -214,22 +226,25 @@ export function placeBank(reachPx: number, way: number): void {
  * Moves the bank on at a steady speed on the compositor (it keeps going while the page is busy).
  * @param from the reach it starts at, css px
  * @param goal the reach it ends at, css px
- * @param move way (as placeBank), speed css px / s, slow the fly's slow-down
+ * @param move way (as placeBank), speed css px / s, slow the fly's slow-down, which bank
  * @returns the animation (finished when it gets there; it holds there)
  */
 export function moveBank(from: number, goal: number,
-  move: { way: number; speed: number; slow: number }): Animation | null {
-  placeBank(from, move.way);
+  move: { way: number; speed: number; slow: number; which: BankId }): Animation | null {
+  placeBank(from, move.way, move.which);
   if (!clouds) return null;
-  return clouds.bank.animate([{ transform: bankAt(from, move.way) },
+  return clouds.banks[move.which].animate([{ transform: bankAt(from, move.way) },
     { transform: bankAt(goal, move.way) }], { duration: Math.max(1, (goal - from) / move.speed
       * 1000 * move.slow), fill: 'forwards' });
 }
 
-/** Takes the bank off the page. */
-export function removeBank(): void {
-  clouds?.bank.getAnimations().forEach((one) => one.cancel());
-  clouds?.bank.remove();
+/**
+ * Takes a bank off the page.
+ * @param which the lift-off's bank or the landing's
+ */
+export function removeBank(which: BankId): void {
+  clouds?.banks[which].getAnimations().forEach((one) => one.cancel());
+  clouds?.banks[which].remove();
 }
 
 /** @returns the cloud fly's layers inside the root, made once */

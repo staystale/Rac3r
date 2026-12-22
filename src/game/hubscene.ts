@@ -248,9 +248,11 @@ const BLUR_PX = 6, DIM = 0.82;
 // THE CLOUD FLY (?flyclouds): the cruise, screen heights a second (slower than the soft-edge fly's:
 // the clouds must read); the bank and the broken cloud move this many times the ground's speed
 // (they are nearer the camera); ms into the lift-off the bank starts in; the least ms the cruise is
-// seen clear of the bank before the landing's bank comes in; the haze of height at the peak (the
+// seen before the landing's bank comes in; the haze of height at the peak (the
 // canvas's saturation and brightness, as the scenery's haze layer)
-const CLOUD_CRUISE = 0.9, CLOUD_NEAR = 1.5, BANK_AT_MS = 250, MIN_CRUISE_MS = 600;
+const CLOUD_CRUISE = 0.9, CLOUD_NEAR = 1.5, BANK_AT_MS = 250, MIN_CRUISE_MS = 1500;
+// the share of the landing bank's way off the screen at which the home's menu comes in
+const CLEAR_SHARE = 0.75;
 const HAZE_SATURATE = 0.85, HAZE_BRIGHT = 1.04;
 // steps the landing's travel is summed over (the camera must arrive exactly on the held view)
 const TRAVEL_STEPS = 240;
@@ -261,7 +263,8 @@ const lift = { x: 0, y: 0, zoom: 1 };
 let peakZoom = FLOOR_ZOOM;
 // when the scenery covered the screen; this fly's cruise speed, css px / s at real speed
 let coveredAt = 0, cruise = 1000;
-// the cloud fly: when the lift-off's bank has passed and the cruise is clear (performance.now ms)
+// the cloud fly: when the lift-off bank's solid part has passed and the cruise shows
+// (performance.now ms)
 let clearedAt = 0;
 
 /** @returns the zoom the camera has now (the lift taken off), from the renderer's px a metre */
@@ -437,7 +440,7 @@ function flyOutClouds(way: number, arrived: () => void): void {
   peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(base, landing));
   cruise = height * CLOUD_CRUISE;
   warmTransit();
-  const near = cruise * CLOUD_NEAR, { raggedPx, lengthPx } = bankSpan();
+  const near = cruise * CLOUD_NEAR, { raggedPx, solidPx, lengthPx } = bankSpan();
   // (the bank's leading end this far in: its solid part covers the screen)
   const coverAt = raggedPx + height, whole = Math.max(LIFT_MS, BANK_AT_MS + coverAt / near * 1000);
   const startY = shared.renderer.cam.y;
@@ -451,14 +454,16 @@ function flyOutClouds(way: number, arrived: () => void): void {
     const scheduled = near * Math.max(0, time - BANK_AT_MS) / 1000;
     const pastEdge = worldEdgePx(way, startY + offset, basePpm() * zoom) + raggedPx;
     reach = Math.min(coverAt, Math.max(reach, scheduled, pastEdge));
-    placeBank(reach, way);
+    placeBank(reach, way, 0);
   }, () => {
-    placeBank(coverAt, way);
+    placeBank(coverAt, way, 0);
     startCloudTransit({ way, speed: cruise, peakPpm: basePpm() * peakZoom, brokenSpeed: near },
       FLY_SLOW);
-    const leaving = moveBank(coverAt, lengthPx + height, { way, speed: near, slow: FLY_SLOW });
-    if (leaving) leaving.onfinish = removeBank;
-    clearedAt = performance.now() + (lengthPx + height - coverAt) / near * 1000 * FLY_SLOW;
+    const leaving = moveBank(coverAt, lengthPx + height, { way, speed: near, slow: FLY_SLOW,
+      which: 0 });
+    if (leaving) leaving.onfinish = () => removeBank(0);
+    // (the cruise shows once the bank's solid part has passed)
+    clearedAt = performance.now() + (solidPx - height + raggedPx / 2) / near * 1000 * FLY_SLOW;
     arrived();
   });
 }
@@ -487,15 +492,19 @@ function flyInClouds(way: number): number {
   const wait = Math.max(0, clearedAt + MIN_CRUISE_MS * FLY_SLOW - performance.now());
   const enterMs = coverAt / near * 1000 * FLY_SLOW;
   setTimeout(() => {
-    const coming = moveBank(0, coverAt, { way, speed: near, slow: FLY_SLOW });
+    const coming = moveBank(0, coverAt, { way, speed: near, slow: FLY_SLOW, which: 1 });
     const covered = () => {
       endTransit();
-      const leaving = moveBank(coverAt, lengthPx + height, { way, speed: near, slow: FLY_SLOW });
-      if (leaving) leaving.onfinish = removeBank;
+      removeBank(0);
+      const leaving = moveBank(coverAt, lengthPx + height, { way, speed: near, slow: FLY_SLOW,
+        which: 1 });
+      if (leaving) leaving.onfinish = () => removeBank(1);
       runClock(whole * FLY_SLOW, place, clearLift);
     };
     if (coming) coming.onfinish = covered;
     else covered();
   }, wait);
-  return wait + enterMs + (edgeMs + ROCK_AT * LAND_MS) * FLY_SLOW;
+  // (the home's menu comes in as the bank clears, not while it still covers the view)
+  const clearMs = (lengthPx + height - coverAt) / near * 1000 * CLEAR_SHARE;
+  return wait + enterMs + Math.max(edgeMs + ROCK_AT * LAND_MS, clearMs) * FLY_SLOW;
 }
