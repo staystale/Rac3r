@@ -284,6 +284,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
   {
+    id: 'fluidcool',
+    added: '2026-12-22',
+    name: 'Oil, fuel and milk cool your tyres, as water does',
+    where: 'Test link + &testgrounds2=1&fluidcool=1: the Surface Bowling Alley, the OIL, FUEL and '
+      + 'MILK lanes (or a spill on the highway)',
+    try: 'Heat the tyres (a few hard launches or a slide), then drive across each liquid lane and '
+      + 'watch the tyre temperatures: milk cools them almost like water, fuel about half as much, '
+      + 'oil a little less than fuel.',
+    wrong: 'No cooling on a liquid, a liquid cooling faster than water, tyres going cold in an '
+      + 'instant, anything different without the switch.',
+  },
+  {
     id: 'flylive',
     added: '2026-12-22',
     name: 'The Story fly over the live game',

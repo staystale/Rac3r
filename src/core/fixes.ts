@@ -300,6 +300,10 @@ export const FIX = {
   // each hill and dip with its height read from the ground (world/levels/testgrounds*.ts); off,
   // both levels as they were
   testgrounds2: atLoad('testgrounds2'),
+  // ?fluidcool=1 (owner 12-22: "oil, fuel and milk should all cool tyres like water does at their
+  // own rate"): a tyre on a liquid cools toward the air - milk 0.17, fuel 0.10, oil 0.08 1/s, as
+  // wet ground's 0.18 (world/wet.ts liquidSurface); off, liquids only cost grip, as before
+  fluidcool: atLoad('fluidcool'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)

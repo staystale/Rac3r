@@ -12,6 +12,7 @@ import { SURFACES, WET_MU, MARK_WET, SPRAY_WET } from "./surfaces.ts";
 import type { SurfaceId } from "./surfaces.ts";
 import { WEATHER, WET_BANDS } from "./weather.ts";
 import type { Surface, WearCell } from "./types.ts";
+import { FIX } from "../core/fixes.ts";
 
 // damp ground at full wetness: the slip angle of peak grip comes a little earlier on wet hard
 // ground (SURFACES.wet: 0.95), and damp sand ploughs less (it packs firm)
@@ -101,6 +102,11 @@ export function puddleSurface(base: Surface): Surface {
 // base's own tyre numbers, its grip x the liquid's, the tyre's longitudinal bite less, no water
 const LIQUID_GRIP: Record<string, number> = { oil: 0.33, fuel: 0.3, milk: 0.55 };
 const LIQUID_LABEL: Record<string, string> = { oil: 'OIL', fuel: 'FUEL', milk: 'MILK' };
+// ?fluidcool: each liquid cools the tyres like water does (wet ground coolK 0.18, 1/s toward the
+// air), by the heat it takes up - specific heat about: milk 3.9, diesel 2.0, oil 1.9 kJ/kg.K
+// against water's 4.2; fuel also cools as it evaporates, oil's film holds a little heat in. EST,
+// proposed to the owner
+const LIQUID_COOL: Record<string, number> = { milk: 0.17, fuel: 0.1, oil: 0.08 };
 const LIQUIDS = new Map<string, Map<Surface, Surface>>();
 
 /**
@@ -125,6 +131,7 @@ export function liquidSurface(base: Surface, kind: string): Surface {
   const liquid: Surface = {
     ...base, id: kind, under: base.id, label: LIQUID_LABEL[kind] + ' (' + base.label + ')',
     mu: base.mu * LIQUID_GRIP[kind], longK: (base.longK || 1) * 0.9, wetK: 0, gripWetK: 0,
+    ...(FIX.fluidcool ? { coolK: Math.max(base.coolK || 0, LIQUID_COOL[kind]) } : {}),
   };
   byBase.set(base, liquid);
   return liquid;
