@@ -694,7 +694,7 @@ broke.made.money = 100;
 const ledgerC = R.newLedger();
 R.noteDamage(ledgerC, broke.car, WRECKED);
 R.noteFine(ledgerC, { kind: 'camera', what: 'SPEED CAMERA 80 MPH', amount: 200 });
-const settledC = R.acceptRun(broke.made, broke.version, ledgerC, broke.car, 'dnf');
+const settledC = R.acceptRun(broke.made, broke.version, ledgerC, broke.car, 'crashout');
 check('costs: when it cannot be paid nothing is taken, the car keeps the sum owed and is locked, '
   + 'money never goes below zero, another car is not locked',
 settledC.owed === wholeBill + 200 && broke.made.money === 100 && broke.car.owed === wholeBill + 200

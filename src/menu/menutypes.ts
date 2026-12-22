@@ -14,8 +14,6 @@ export interface PauseActions {
   resume: () => void; restart: () => void; guide: () => void; exit: () => void;
   close: () => void;   // the pause ends, the session is not left (the Story ways out leave it)
   rules: (() => void) | null;   // this event's walkthrough, when it has one
-  // ?storycosts: leaving a Story event shows its DNF results first (null: not in one)
-  dnf?: (() => StoryCosts | null) | null;
   tests?: boolean;   // the TESTING list (test mode only)
   hud?: { items: () => HudItem[]; set: (pieceId: string, shown: boolean) => void };
 }

@@ -16,8 +16,8 @@ export const BUST_REP = [3, 6, 10];
 // the most fines a ledger lists (a long run past a gantry a second time adds to the last one)
 const FINES_LISTED = 40;
 
-/** How a run ended: over the line, busted, or left from the menu. */
-export type RunEnd = 'finish' | 'busted' | 'dnf';
+/** How a run ended: over the line, busted, or crashed out (the clock or the getaway). */
+export type RunEnd = 'finish' | 'busted' | 'crashout';
 
 /** One fine, as its card said it: what it was and the pounds. */
 export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; stars?: number }

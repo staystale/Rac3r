@@ -18,8 +18,8 @@ import { CLOCK, calendarAt, startEventClock } from "../world/clock.ts";
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
-import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun,
-  storyRunNow, storySettlement } from '../story/storyrun.ts';
+import { acceptStoryRun, beginStoryRun, endStoryRun, settleStoryRun, storyRunNow,
+  storySettlement } from '../story/storyrun.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
@@ -515,7 +515,6 @@ export function openPause() {
     // only, so a public build never lists the work still under test
     tests: game.testMode && shared.settings.report,
     hud: hudActions(),   // the HUD list (each piece on / off for this difficulty mode)
-    dnf: storyDnf,
     exit: () => {
       closePause();
       enterMenu();
@@ -682,15 +681,6 @@ function storyCostsOf(): StoryCosts | null {
     accept: () => {
       acceptStoryRun();
     } };
-}
-
-/**
- * ?storycosts: leaving a Story run from the menu is a DNF: its bill so far.
- * @returns the costs, or null (not a Story run, or the switch is off)
- */
-function storyDnf(): StoryCosts | null {
-  if (FIX.storycosts && storyRunNow()) endStoryRunAs('dnf', game.car);
-  return storyCostsOf();
 }
 
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)

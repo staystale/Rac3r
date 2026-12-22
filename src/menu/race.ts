@@ -17,7 +17,7 @@ import { LEVEL } from '../world/state.ts';
 import { showDakarMap } from './dakarmap.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 import { racerLabel } from './racername.ts';
-import { addCostButtons, addCostLines, showDnf } from './storyresults.ts';
+import { addCostButtons, addCostLines } from './storyresults.ts';
 
 // the most letters of a name on a narrow screen: with a BEST column, or without one
 export const NAME_CAP = 7, NAME_CAP_WIDE = 10;
@@ -104,21 +104,14 @@ export function showPause(menu: Menu, act: PauseActions) {
  * @param act the session actions (close)
  */
 function addStoryWays(menu: Menu, panel: HTMLElement, act: PauseActions) {
-  // (?storycosts: leaving a Story run shows its DNF results first; ACCEPT then goes on)
-  const leaveBy = (out: () => void) => {
-    const costs = act.dnf?.();
-    if (!costs) {
-      act.close();
-      out();
-      return;
-    }
-    showDnf(menu, costs, { retry: act.restart, again: () => leaveBy(out), leave: () => {
-      act.close();
-      out();
-    } });
-  };
-  addButton(menu, panel, 'HOME', () => leaveBy(() => menu.homeBack!('home')));
-  addButton(menu, panel, 'MAIN MENU', () => leaveBy(() => menu.storyOut!()));
+  addButton(menu, panel, 'HOME', () => {
+    act.close();
+    menu.homeBack!('home');
+  });
+  addButton(menu, panel, 'MAIN MENU', () => {
+    act.close();
+    menu.storyOut!();
+  });
 }
 
 /**
@@ -278,6 +271,23 @@ export function addRacerCells(grid: HTMLElement, racer: ResultRow, cls: string, 
 }
 
 /**
+ * One racer's row of the highway results table.
+ * @param menu the menu context
+ * @param grid the results grid
+ * @param racer a flow result row
+ * @param withRepair the old bill's column is shown
+ */
+function addHighwayRow(menu: Menu, grid: HTMLElement, racer: ResultRow, withRepair: boolean) {
+  const cls = racer.player ? 'me' : '', over = racer.done != null;
+  addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, NAME_CAP));
+  addElement(grid, 'div', over ? formatRaceTime(racer.done!) : formatKm(racer.dist!), cls);
+  addElement(grid, 'div', racer.pos === 1 ? '' : over ? '+' + racer.gap!.toFixed(2)
+    : '-' + Math.round(racer.gapM!) + ' m', cls);
+  if (withRepair) addElement(grid, 'div', racer.bill ? '£' + racer.bill.toLocaleString('en-GB')
+    : '-', cls);
+}
+
+/**
  * The HIGHWAY race results table (highwayrace.js): no laps or times — how far up the road each
  * car got, and the gap in metres to the leader.
  * @param menu the menu context
@@ -291,18 +301,13 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   addElement(panel, 'div', act.name + ' · ROLLING START · ' + (flow.finish ? finishLabel(
     flow.finish) + ' · ' : '') + formatRaceTime(flow.endT || flow.t), 'sub');
   const grid = addElement(panel, 'div', '', 'res');
-  grid.style.gridTemplateColumns = 'repeat(5, auto)';
+  // (?storycosts: the one REPAIRS total is under the table, so no column of the old bill)
+  const heads = ['POS', 'CAR', toLine ? 'FINISH' : 'DISTANCE', 'GAP'];
+  if (!act.costs) heads.push('REPAIR');
+  grid.style.gridTemplateColumns = 'repeat(' + heads.length + ', auto)';
   // (a distance: the time over the line, else how far it got)
-  for (const head of ['POS', 'CAR', toLine ? 'FINISH' : 'DISTANCE', 'GAP', 'REPAIR'])
-    addElement(grid, 'div', head, 'h');
-  for (const racer of racers) {
-    const cls = racer.player ? 'me' : '', over = racer.done != null;
-    addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, NAME_CAP));
-    addElement(grid, 'div', over ? formatRaceTime(racer.done!) : formatKm(racer.dist!), cls);
-    addElement(grid, 'div', racer.pos === 1 ? '' : over ? '+' + racer.gap!.toFixed(2)
-      : '-' + Math.round(racer.gapM!) + ' m', cls);
-    addElement(grid, 'div', racer.bill ? '£' + racer.bill.toLocaleString('en-GB') : '-', cls);
-  }
+  for (const head of heads) addElement(grid, 'div', head, 'h');
+  for (const racer of racers) addHighwayRow(menu, grid, racer, !act.costs);
   startJingleIfAsked(grid, act);
   addElement(panel, 'div', highwayVerdict(flow, racers), 'sub');
   if (act.costs) addCostsAndButtons(menu, panel, act, () => showHighwayTable(menu, flow, act));

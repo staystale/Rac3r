@@ -497,10 +497,8 @@ export function stepRaceFlow() {
     if (was !== 'done' && game.flow.state === 'done') {
       game.flowDoneAt = performance.now();
       // (a Story highway run over its line is paid at once, not when the table opens)
-      if (hwFlow()?.endWhy === 'finish') {
-        settleStoryRun();
-        endStoryRunAs('finish', game.car);
-      }
+      if (hwFlow()?.endWhy === 'finish') settleStoryRun();
+      endStoryRunAs(hwFlow()?.endWhy === 'finish' ? 'finish' : 'crashout', game.car);
     }
     // the HIGHWAY's END COUNTDOWNS on the notice line (requirement: an AI reaching the edge of the
     // screen ahead starts a countdown)

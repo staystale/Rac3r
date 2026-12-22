@@ -658,7 +658,7 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Crash the car, pass a speed camera over 70 mph, finish: the results list PAID, REPAIRS, '
       + 'FINES (each as its card) and REP; ACCEPT pays in and takes the rest out (BARCLUNKS lines) '
       + 'and the car comes back whole; RETRY drops the attempt. Get BUSTED: the run ends unpaid '
-      + 'with no RETRY (in Test too). Leave from the pause menu: a DNF results with the bill. With '
+      + 'with no RETRY (in Test too). Leaving from the pause menu is free: no results, nothing charged. With '
       + 'too little money ACCEPT locks that car (EVENTS says CAR DAMAGED) and the garage shows '
       + 'DAMAGED with REPAIR; another car still races.',
     wrong: 'Money moving before ACCEPT, a bill that does not match the cards, a bust that lets you '

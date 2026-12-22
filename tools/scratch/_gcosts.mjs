@@ -2,7 +2,8 @@
 // steering loop). GC_MODE=accept: damage injected before a RESET and at the end, cameras passed,
 // the results screen, ACCEPT, the save and the bank lines. retry: the same, RETRY, nothing moved.
 // busted: a bust off the road: the run ends unpaid, no RETRY, ACCEPT. cantpay: too little money:
-// ACCEPT locks the car, EVENTS says CAR DAMAGED, the garage shows DAMAGED and REPAIR. loan:
+// ACCEPT locks the car, EVENTS says CAR DAMAGED, the garage shows DAMAGED and REPAIR. quit:
+// leaving from the pause menu is free (no results, nothing moved). loan:
 // the same, then BARCLUNKS from the results takes a loan and ACCEPT pays. GC_SIZE=390x844 or
 // 844x390. node tools/scratch/_gcosts.mjs
 import { mkdirSync } from 'node:fs';
@@ -211,6 +212,31 @@ async function retry(page, before) {
   await page.context().close();
 }
 
+async function quit() {
+  const page = await open();
+  await toHub(page);
+  const before = await saved(page);
+  await startRun(page, 24);
+  await page.waitForFunction('window.__game.hwDist > 400', null, { timeout: 300000 });
+  await hurtAndReset(page, HURT_A);
+  await hurtNow(page, HURT_B);
+  await page.evaluate(async () => (await import('/src/game/menuflow.ts')).openPause());
+  await page.waitForTimeout(1500);
+  await shot(page, 'pause');
+  await press(page, /^HOME/);
+  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
+  await page.waitForTimeout(1500);
+  await shot(page, 'home-after-quit');
+  const text = await menuText(page);
+  const now = await saved(page);
+  check(`${TAG} HOME from the pause menu: straight to the hub, no results screen`,
+    !/ACCEPT|REPAIRS|RETRY/.test(text));
+  check(`${TAG} nothing moved: money £${now.money}, rep ${now.rep}, no payments, nothing owed`,
+    now.money === before.money && now.rep === before.rep && (now.payments ?? []).length === 0
+    && !now.owned[0].owed);
+  await page.context().close();
+}
+
 async function busted() {
   const page = await open();
   await toHub(page);
@@ -340,6 +366,7 @@ async function loan(page) {
 try {
   if (MODE === 'accept' || MODE === 'retry') await accept();
   else if (MODE === 'busted') await busted();
+  else if (MODE === 'quit') await quit();
   else await cantPay();
 } catch (err) {
   bad++;

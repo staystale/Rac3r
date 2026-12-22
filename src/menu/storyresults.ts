@@ -2,8 +2,8 @@
 // lines PAID, REPAIRS, FINES (each as its card said) and REP, then ACCEPT (the money moves; the
 // car comes back whole, or locked with what it owes when you cannot pay), RETRY (the attempt never
 // happened) and, when you cannot pay, BARCLUNKS for a loan. A bust has no RETRY. Leaving an event
-// from the menu shows the same screen as a DNF.
-import { addButton, addElement, addPane } from './widgets.ts';
+// from the menu is free and shows none of this.
+import { addButton, addElement } from './widgets.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { stopResultsPulse } from './resultspulse.ts';
@@ -36,7 +36,7 @@ function addCostLine(panel: HTMLElement, name: string, value: string, good: bool
  */
 export function addCostLines(panel: HTMLElement, settled: Settlement): void {
   const verdict = settled.end === 'busted' ? 'BUSTED: THE RUN ENDS UNPAID'
-    : settled.end === 'dnf' ? 'LEFT THE RUN: NO PAY' : '';
+    : settled.end === 'crashout' ? 'THE RUN DID NOT FINISH: NO PAY' : '';
   if (verdict) addElement(panel, 'div', verdict, 'sub');
   const kept = settled.pay - settled.loanShare;
   addCostLine(panel, 'PAID', pounds(kept) + (settled.loanShare ? ' (LOAN TOOK '
@@ -71,19 +71,4 @@ export function addCostButtons(menu: Menu, panel: HTMLElement, costs: StoryCosts
     stopResultsPulse();
     ways.retry!();
   });
-}
-
-/**
- * Leaving an event from the menu: the DNF results, with the bill so far.
- * @param menu the menu context
- * @param costs the run's costs
- * @param ways where the buttons go
- */
-export function showDnf(menu: Menu, costs: StoryCosts, ways: CostWays): void {
-  const panel = addPane(menu, false);
-  menu.root.classList.add('hub');
-  addElement(panel, 'h2', 'RESULTS');
-  addElement(panel, 'div', costs.name + ' · DNF', 'sub');
-  addCostLines(panel, costs.settlement());
-  addCostButtons(menu, panel, costs, { ...ways, again: () => showDnf(menu, costs, ways) });
 }
