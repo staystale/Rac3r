@@ -31,9 +31,9 @@ function citrone(pic, cx, cy, r) {
 // MERSHADY (Mercedes): a big three-pointed star, sunglasses across it
 function mershady(pic, cx, cy, r) {
   for (const a of [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]) {
-    inked(pic, cx, cy, cx + Math.cos(a) * r * 1.0, cy + Math.sin(a) * r * 1.0, '#e8ecf4', r * 0.5);
+    const px = Math.cos(a + Math.PI / 2) * r * 0.3, py = Math.sin(a + Math.PI / 2) * r * 0.3;
+    facet(pic, [[cx + px, cy + py], [cx + Math.cos(a) * r * 1.1, cy + Math.sin(a) * r * 1.1], [cx - px, cy - py], [cx, cy]], '#e8ecf4');
   }
-  blob(pic, cx, cy, r * 0.28, r * 0.28, '#e8ecf4');
   slab(pic, cx - r * 0.95, cy - r * 0.2, r * 1.9, r * 0.45, '#0b0d12', 2);
   dot(pic, cx - r * 0.55, cy - r * 0.08, r / 4, '#8cc8ff');
   dot(pic, cx + r * 0.45, cy - r * 0.08, r / 4, '#8cc8ff');
