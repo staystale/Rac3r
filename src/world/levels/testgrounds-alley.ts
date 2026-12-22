@@ -2,37 +2,61 @@ import { SURFACES } from "../surfaces.ts";
 import type { SurfaceId } from "../surfaces.ts";
 import { OBJ_X, laneObjects } from "./lab-lanes.ts";
 import type { KindBlocks } from "./lab-lanes.ts";
-import { yardLayout, yardWalls } from "./testgrounds-yard.ts";
-import type { Board, Cone, Level, Paint, Rect, Zone } from "../types.ts";
+import type { LiquidArea, LiquidLevel } from "../levelliquids.ts";
+import type { Board, Cone, Cover, Paint, Patch, Rect, Zone } from "../types.ts";
 
 // =============================================================================================
-// THE SURFACE BOWLING ALLEY, GROWN (?testgrounds2): a lane for EVERY surface in SURFACES (20),
-// 11 m wide, driven WEST -> EAST, pure (boxed: no blend, no inclusions); at the east end of each
-// lane a labelled row of the kinds of loose object to drive into (every kind of the loose-object
-// tables; the lab's first 21 sit in the lanes they always did). South of the lanes the PROP YARD
-// (testgrounds-yard.ts): every solid prop, lamp and barrier kind, each with its name above it.
-// Intended failure: none - a test ground. tools/testgroundscheck.mjs fails on a surface or kind
-// with no lane or spot.
+// THE SURFACE BOWLING ALLEY, GROWN (?testgrounds2): 25 lanes side by side with no gap, driven WEST
+// -> EAST, each pure (boxed: no blend, no inclusions): a lane for EVERY surface in SURFACES (20),
+// the dried SALT LAKE's crust (the dakar-6 'playa' look over salt), standing WATER (a scenery water
+// cover: the game's own puddle), and the tanker liquids OIL, FUEL and MILK (wear cells the game's
+// spills make: their own grip, look and splash). At the east end of each lane a labelled row of
+// COLLIDABLE things: every kind of the loose-object tables (cones, tyres, stacks, bales, animals,
+// cars, debris, parts, stones, plants), nothing that is only decoration. Intended failure: none -
+// a test ground. tools/testgroundscheck.mjs fails on a surface, liquid or kind with no lane.
 // =============================================================================================
-const BOUNDS: Rect = { x0: -260, x1: 260, y0: 270, y1: 772 };
-const LANE_Y0 = 296, LANE_PITCH = 14, LANE_H = 11, LANE_X0 = -245, LANE_X1 = 245;
-// m: a board names a kind this far north of its lane line (in the gap between two lanes)
-const KIND_LABEL_M = 7;
-// [surface, object kinds at the end]: hard -> loose -> cold. A lane's first kinds are the lab's
-// own; the rest are the other loose kinds, spread so every lane has a few.
-export const ALLEY_LANES = ([
-  ['lab', ['cone', 'panel', 'mirror']], ['racetarmac', ['tyrestack', 'spoiler', 'wing']],
-  ['tarmac', ['banger', 'bonnet', 'boot']], ['concrete', ['caravan', 'wishbone']],
-  ['broken', ['podium', 'strut', 'shaft']], ['kerb', ['rod', 'engine', 'container']],
-  ['wet', ['tyre', 'pipe']], ['dirt', ['bale', 'log']], ['salt', ['palletstack', 'fencepost']],
-  ['gravel', ['pallet', 'stone', 'stonemid', 'stonebig']],
-  ['sand', ['sandbag', 'cactus', 'barrelcactus']], ['grassShort', ['box', 'mesh']],
-  ['grass', ['cow', 'crate', 'woodrail', 'woodpost']],
-  ['grassLong', ['sheep', 'bin', 'woodchip']], ['bush', ['tumbleweed', 'skull']],
-  ['mud', ['barrel']], ['thickMud', ['exhaust', 'bumper']],
-  ['packedSnow', ['chevron', 'flag']], ['snow', ['tarp', 'cushion']], ['ice', ['tapepost']],
-] satisfies [SurfaceId, string[]][]).map(([surfaceId, kinds], i) =>
-  ({ id: surfaceId, kinds, y: LANE_Y0 + i * LANE_PITCH }));
+// m: lanes touch (pitch = height), so the ground reads as one strip of lanes
+const LANE_PITCH_M = 14, LANE_Y0 = 296, LANE_X0 = -245, LANE_X1 = 245;
+// m: a board names a kind this far north of its lane line (inside the lane's top edge)
+const KIND_LABEL_M = 6;
+// the lane's look beyond its surface
+type LiquidId = 'oil' | 'fuel' | 'milk';
+interface AlleySpec {
+  id: string;
+  surface: SurfaceId;
+  kinds: string[];
+  liquid?: LiquidId;
+  water?: boolean;
+  playa?: boolean;
+}
+const spec = (name: string, kinds: string[], extra: Partial<AlleySpec> = {},
+  surface: SurfaceId = name as SurfaceId): AlleySpec => ({ id: name, surface, kinds, ...extra });
+// hard -> loose -> cold. A lane's first kinds are the lab's own; the rest are the other loose
+// kinds, spread so every lane has a few; the lanes that are about the ground's look or liquid
+// carry a block of cones (they show the grip as they scatter).
+export const ALLEY_SPECS: AlleySpec[] = [
+  spec('lab', ['cone', 'panel', 'mirror']), spec('racetarmac', ['tyrestack', 'spoiler', 'wing']),
+  spec('tarmac', ['banger', 'bonnet', 'boot']), spec('concrete', ['caravan', 'wishbone']),
+  spec('broken', ['podium', 'strut', 'shaft']), spec('kerb', ['rod', 'engine', 'container']),
+  spec('wet', ['tyre', 'pipe']),
+  spec('water', ['cone'], { water: true }, 'tarmac'),
+  spec('oil', ['cone'], { liquid: 'oil' }, 'tarmac'),
+  spec('fuel', ['cone'], { liquid: 'fuel' }, 'tarmac'),
+  spec('milk', ['cone'], { liquid: 'milk' }, 'tarmac'),
+  spec('dirt', ['bale', 'log']), spec('salt', ['palletstack', 'fencepost']),
+  spec('saltlake', ['cone'], { playa: true }, 'salt'),
+  spec('gravel', ['pallet', 'stone', 'stonemid', 'stonebig']),
+  spec('sand', ['sandbag', 'cactus', 'barrelcactus']), spec('grassShort', ['box', 'mesh']),
+  spec('grass', ['cow', 'crate', 'woodrail', 'woodpost']),
+  spec('grassLong', ['sheep', 'bin', 'woodchip']), spec('bush', ['tumbleweed', 'skull']),
+  spec('mud', ['barrel']), spec('thickMud', ['exhaust', 'bumper']),
+  spec('packedSnow', ['chevron', 'flag']), spec('snow', ['tarp', 'cushion']),
+  spec('ice', ['tapepost']),
+];
+export const ALLEY_LANES = ALLEY_SPECS.map((lane, index) =>
+  ({ ...lane, y: LANE_Y0 + index * LANE_PITCH_M }));
+const BOUNDS: Rect = { x0: -260, x1: 260, y0: 270,
+  y1: LANE_Y0 + ALLEY_SPECS.length * LANE_PITCH_M };
 
 // m along the lane a kind's block takes before the next kind starts (DEFAULT_SLOT_M when absent)
 const SLOT_M: Record<string, number> = { cone: 14, tyrestack: 6, banger: 18, caravan: 24,
@@ -58,19 +82,44 @@ function startsOf(kinds: string[]): number[] {
 }
 
 const LANE_ZONES: Zone[] = ALLEY_LANES.map((lane) => ({
-  x: (LANE_X0 + LANE_X1) / 2, y: lane.y, w: LANE_X1 - LANE_X0, h: LANE_H,
-  surface: SURFACES[lane.id], boxed: true, ext: true, lane: lane.id,
+  x: (LANE_X0 + LANE_X1) / 2, y: lane.y, w: LANE_X1 - LANE_X0, h: LANE_PITCH_M,
+  surface: SURFACES[lane.surface], boxed: true, ext: true, lane: lane.id,
 }));
 const LANE_OBJECTS: Cone[] = ALLEY_LANES.flatMap((lane, i) =>
   laneObjects(lane.kinds, lane.y, i, { startXs: startsOf(lane.kinds), blocks: BLOCKS }));
 const PAINT: Paint[] = [{
   kind: 'box', x: (LANE_X0 + LANE_X1) / 2,
   y: (ALLEY_LANES[0].y + ALLEY_LANES[ALLEY_LANES.length - 1].y) / 2,
-  w: LANE_X1 - LANE_X0 + 8, h: ALLEY_LANES.length * LANE_PITCH + 6, tone: 0.8,
+  w: LANE_X1 - LANE_X0 + 8, h: ALLEY_LANES.length * LANE_PITCH_M + 6, tone: 0.8,
 }];
 
+// standing water: the game's scenery water (a cover with water set: puddles.ts), the lane's size
+const WATER_COVERS: Cover[] = ALLEY_LANES.filter((lane) => lane.water).map((lane) => ({
+  x: (LANE_X0 + LANE_X1) / 2, y: lane.y, w: LANE_X1 - LANE_X0, h: LANE_PITCH_M, cover: 'wet',
+  shape: 'rect', water: true,
+}));
+// oil, fuel and milk lie the length of their lane (laid as wear cells at each start:
+// world/levelliquids.ts)
+const LIQUIDS: LiquidArea[] = ALLEY_LANES.filter((lane) => lane.liquid).map((lane) => ({
+  x: (LANE_X0 + LANE_X1) / 2, y: lane.y, w: LANE_X1 - LANE_X0, h: LANE_PITCH_M,
+  kind: lane.liquid!,
+}));
+
+// the salt lake's crust: overlapping ellipses of the 'playa' look (render/ground/art.ts) over the
+// lane's salt, as dakarplaya.ts lays them on dakar-6; kept inside the lane so its neighbours'
+// looks stay theirs. m: the ellipses' width, height and step
+const PLAYA_W_M = 26, PLAYA_H_M = 12, PLAYA_STEP_M = 11;
+const PLAYA_PATCHES: Patch[] = ALLEY_LANES.filter((lane) => lane.playa).flatMap((lane) => {
+  const patches: Patch[] = [];
+  for (let x = LANE_X0; x <= LANE_X1; x += PLAYA_STEP_M) {
+    patches.push({ x, y: lane.y, w: PLAYA_W_M, h: PLAYA_H_M, surface: SURFACES.salt,
+      art: 'playa' });
+  }
+  return patches;
+});
+
 /**
- * The boards: the title, each lane's surface at its start, and each kind's name above its block.
+ * The boards: the title, each lane's name at its start, and each kind's name above its block.
  * @return the boards
  */
 function laneBoards(): Board[] {
@@ -78,10 +127,10 @@ function laneBoards(): Board[] {
     { x: -15, y: 282, label: 'SURFACE BOWLING ALLEY  -  drive EAST: every surface, every object' },
   ];
   for (const lane of ALLEY_LANES) {
-    boards.push({ x: LANE_X0 + 18, y: lane.y, label: SURFACES[lane.id].label + '  >' });
+    const name = lane.id === lane.surface ? SURFACES[lane.surface].label : lane.id.toUpperCase();
+    boards.push({ x: LANE_X0 + 18, y: lane.y, label: name + '  >' });
     startsOf(lane.kinds).forEach((startX, i) => {
-      const kind = lane.kinds[i];
-      boards.push({ x: startX + 4, y: lane.y - KIND_LABEL_M, label: kind.toUpperCase() });
+      boards.push({ x: startX + 4, y: lane.y - KIND_LABEL_M, label: lane.kinds[i].toUpperCase() });
     });
   }
   return boards;
@@ -91,8 +140,7 @@ function laneBoards(): Board[] {
  * The grown alley level.
  * @return the level
  */
-export function buildAlley2(): Level {
-  const yard = yardLayout(), walls = yardWalls();
+export function buildAlley2(): LiquidLevel {
   return {
     id: 'bowling-alley', name: 'Surface Bowling Alley',
     coneCount: true,
@@ -100,12 +148,12 @@ export function buildAlley2(): Level {
     bounds: BOUNDS,
     zones: LANE_ZONES,
     bumps: [],
-    covers: [],
+    covers: WATER_COVERS,
+    liquids: LIQUIDS,
+    patches: PLAYA_PATCHES,
     paint: PAINT,
-    boards: [...laneBoards(), ...yard.boards, ...walls.boards],
-    props: yard.props,
-    lamps: yard.lamps,
-    barriers: walls.barriers,
+    boards: laneBoards(),
+    props: [],
     seams: true,
     cones: LANE_OBJECTS,
     spawn: { x: LANE_X0 + 6, y: ALLEY_LANES[0].y, heading: 0 },

@@ -6,15 +6,11 @@ const [levelId, extra = ''] = process.argv.slice(2);
 // spots (x, y, heading rad) at which the car is parked for a play-zoom picture
 const SPOTS = {
   'bowling-alley': [
-    ['yard-small-a', -222, 620, 0], ['yard-small-b', -120, 620, 0], ['yard-small-c', -20, 620, 0],
-    ['yard-small-d', 80, 620, 0], ['yard-small-e', 180, 620, 0], ['yard-lamps', -225, 642, 0],
-    ['yard-big-a', -209, 666, 0], ['yard-big-b', -85, 666, 0], ['yard-big-c', 39, 666, 0],
-    ['yard-big-d', 163, 666, 0], ['yard-big-e', 250, 666, 0],
-    ['big-plane', -240, 672, 0], ['big-hangar', -178, 672, 0], ['big-stand', -116, 672, 0],
-    ['big-wreck', -54, 672, 0], ['big-shack', 8, 672, 0], ['big-gas', 70, 672, 0],
-    ['big-butte', 132, 672, 0], ['big-hoodoo', 194, 672, 0], ['big-arch', 256, 672, 0],
-    ['yard-walls-a', -200, 740, 0], ['yard-walls-b', -100, 740, 0], ['yard-walls-c', 0, 740, 0],
-    ['yard-walls-d', 100, 740, 0], ['yard-walls-e', 200, 740, 0],
+    ['head-lab', -225, 296, 0], ['lab-end', 180, 296, 0], ['kerb-end', 195, 366, 0],
+    ['wet-water', 0, 387, 0], ['water-end', 180, 394, 0], ['oil-fuel', 0, 415, 0],
+    ['fuel-milk', 0, 429, 0], ['liquid-ends', 180, 415, 0], ['milk-dirt', 0, 443, 0],
+    ['salt-lake', 0, 471, 0], ['saltlake-end', 180, 478, 0], ['head-liquids', -225, 415, 0],
+    ['gravel-end', 190, 492, 0], ['grass-end', 190, 548, 0], ['cold-end', 190, 618, 0],
   ],
   'rough-patch': [
     ['road-crest', 60, 600, 0], ['ramp', 200, 600, 0], ['dip', -150, 682, 0],
