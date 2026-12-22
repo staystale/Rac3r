@@ -171,7 +171,8 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') console.log('console', m.text()); });
   await page.setContent(HTML);
   await page.evaluate(() => window.sheet());
-  await page.screenshot({ path: `${out}/mock-sheet-ABC-x-water-oil-fuel-milk.png`, fullPage: true });
+  const png = await page.screenshot({ path: `${out}/mock-sheet-ABC-x-water-oil-fuel-milk.png`, fullPage: true });
+  if (process.env.EMIT) console.log(`PNG mock-sheet-ABC-x-water-oil-fuel-milk.png ${png.toString('base64')}`);
   for (const v of ['A', 'B', 'C']) console.log(JSON.stringify(await page.evaluate((x) => window.time(x), v)));
   await page.evaluate(() => { for (const c of document.querySelectorAll('canvas')) if (c.width === 2532) c.remove(); });
 } finally { await browser.close(); }

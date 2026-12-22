@@ -27,7 +27,10 @@ try {
   }, [x, y]);
   const save = async (name) => {
     await page.waitForTimeout(1500);
-    fs.writeFileSync(`${out}/${name}-${WIDTH}x${HEIGHT}.png`, await page.screenshot());
+    const png = await page.screenshot();
+    fs.writeFileSync(`${out}/${name}-${WIDTH}x${HEIGHT}.png`, png);
+    // (EMIT=1: the picture goes to stdout too, for a job run on the other PC)
+    if (process.env.EMIT) console.log(`PNG ${name}-${WIDTH}x${HEIGHT}.png ${png.toString('base64')}`);
     console.log('saved', name);
   };
   const laneY = (id) => page.evaluate(async (laneId) => {
