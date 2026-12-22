@@ -171,7 +171,8 @@ if (want('strip')) {
 if (want('frames')) {
   // frame times through the fly, no screenshots (they slow the page); real speed
   for (const rate of [1, 4]) for (const [width, height] of SIZES) {
-    const { page, context } = await open(width, height, base + '&night=0&hubcar=hatch-rwd', rate);
+    const { page, context } = await open(width, height, base + '&night=0&hubcar=hatch-rwd'
+      + (TRANSIT ? '&transit=' + TRANSIT : '') + EXTRA, rate);
     await logFrames(page);
     // (the same page idle first: what a frame costs here with nothing moving)
     await page.waitForTimeout(3000);
@@ -180,15 +181,15 @@ if (want('frames')) {
     const goIn = await page.evaluate(() => performance.now());
     await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
     await atHome(page);
-    await page.waitForTimeout(2600);
-    const inStats = await frameStats(page, goIn, goIn + 3500);
+    await page.waitForTimeout(FLY_MS);
+    const inStats = await frameStats(page, goIn, goIn + FLY_MS + 900);
     await logFrames(page);
     const goBack = await page.evaluate(() => performance.now());
     await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
     await page.waitForFunction("document.querySelector('#menu .mainmenu')", null,
       { timeout: 120000 });
-    await page.waitForTimeout(2600);
-    const backStats = await frameStats(page, goBack, goBack + 3500);
+    await page.waitForTimeout(FLY_MS);
+    const backStats = await frameStats(page, goBack, goBack + FLY_MS + 900);
     console.log(`frames x${rate} CPU ${width}x${height}: IDLE ${JSON.stringify(idle)}\n  STORY`
       + ` ${JSON.stringify(inStats)}\n  MAIN MENU ${JSON.stringify(backStats)}`);
     await context.close();
