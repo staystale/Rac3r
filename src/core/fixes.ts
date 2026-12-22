@@ -357,4 +357,11 @@ export const FIX = {
   // glancing hit on a barrier, a straight hit plays the car's crash alone (crashtable.ts
   // CRASH_GLANCE); off, as it was
   soundvariants: atLoad('soundvariants'),
+  // ?openedge=1 (owner 12-22): every level's edge is open - no edge kerb, gravel run-off or fence
+  // (drawn or solid); the ground runs on into the generated countryside (world/countryside.ts),
+  // which is real ground (fields drive as their surface, lanes as tarmac, hedges are bushes, trees
+  // are solid trunks); 250 m past the floor edge the normal reset puts the car back (loose objects
+  // stop there); the marks go in tiles. The tracks' own Armco, walls and traps stay. Off, the box
+  // as it was (world/openedge.ts)
+  openedge: atLoad('openedge'),
 };

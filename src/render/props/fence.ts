@@ -1,6 +1,7 @@
 // The trackside fence and the barriers: the Armco round the runoff and each barrier kind.
 import { RUNOFF_W } from '../../world/bounds.ts';
 import { LEVEL } from '../../world/state.ts';
+import { hasOpenEdge } from '../../world/openedge.ts';
 import { BARRIER_HALF } from '../../world/barriers.ts';
 import { isTornAfter } from '../../world/armcodent.ts';
 import type { Barrier, BarrierStretches, Point } from '../../world/types.ts';
@@ -15,7 +16,7 @@ export function drawPropsFence(propCtx: PropCtx) {
   const { view, cam, forSide } = propCtx;
   // MEASURED: ~133k mesh segments + posts per frame along a 100 km edge (55-105 ms
   // frames)
-  if (LEVEL.endless) return;
+  if (LEVEL.endless || hasOpenEdge()) return;
   for (let i = 0; i < 4; i++)
     forSide(i, (ppm: number, edgeDist: number, halfLen: number) => {
       const y = (edgeDist + RUNOFF_W) * ppm,

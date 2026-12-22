@@ -10,6 +10,8 @@ import { addToGrid, cellAt, type CellGrid } from '../core/cellgrid.ts';
 import { activeLamps, type Lamp } from './lamps.ts';
 import { POST_LONG_M } from './lampdamage.ts';
 import { LEVEL } from './state.ts';
+import { isNearOpenEdge } from './openedge.ts';
+import { countrySolidsNear } from './countryground.ts';
 import type { Solid } from './types.ts';
 
 // the cell size, m
@@ -28,7 +30,7 @@ export interface SolidsNear {
   lamps: Lamp[];
 }
 
-const NO_SOLIDS: Solid[] = [], NO_LAMPS: Lamp[] = [];
+const NO_SOLIDS: Solid[] = [], NO_LAMPS: Lamp[] = [], merged: Solid[] = [];
 const near: SolidsNear = { solids: NO_SOLIDS, lamps: NO_LAMPS };
 let solidGrid: CellGrid<Solid> = new Map();
 let lampGrid: CellGrid<Lamp> = new Map();
@@ -57,6 +59,21 @@ function buildGrids(solids: Solid[], lamps: Lamp[]): void {
 }
 
 /**
+ * The level's solids near a body and the countryside's tree trunks (?openedge), in one reused list.
+ * @param filed the level's solids filed near the body
+ * @param x the body's centre, m
+ * @param y the body's centre, m
+ * @returns the list
+ */
+function withCountryTrunks(filed: Solid[], x: number, y: number): Solid[] {
+  const trunks = countrySolidsNear(x, y);
+  merged.length = 0;
+  for (let i = 0; i < filed.length; i++) merged.push(filed[i]);
+  for (let i = 0; i < trunks.length; i++) merged.push(trunks[i]);
+  return merged;
+}
+
+/**
  * The solids and lamp posts that can touch a body centred at a point, in their lists' order
  * (the grids rebuilt first when the level, its solids or its lamps changed).
  * @param x the body's centre, m
@@ -70,7 +87,8 @@ export function solidsNear(x: number, y: number, reach: number): SolidsNear | nu
   const solids = LEVEL.solids || NO_SOLIDS, lamps = activeLamps();
   if (builtLevel !== LEVEL || builtSolids !== solids || builtCount !== solids.length
     || builtLamps !== lamps || LEVEL.solidsDirty) buildGrids(solids, lamps);
-  near.solids = cellAt(solidGrid, x, y, CELL_M) || NO_SOLIDS;
+  const filed = cellAt(solidGrid, x, y, CELL_M) || NO_SOLIDS;
+  near.solids = isNearOpenEdge(x, y, reach) ? withCountryTrunks(filed, x, y) : filed;
   near.lamps = cellAt(lampGrid, x, y, CELL_M) || NO_LAMPS;
   return near;
 }

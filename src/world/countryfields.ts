@@ -68,6 +68,24 @@ export function outsidePiece(box: Box, keep: Box, least: number): Box | null {
 }
 
 /**
+ * The largest piece of a box outside every one of some boxes (the box itself when it is clear).
+ * @param box the box
+ * @param keeps the boxes to stay out of
+ * @param least m the piece's sides keep at least
+ * @returns the piece, or null when none is big enough
+ */
+export function outsideAll(box: Box, keeps: Box[], least: number): Box | null {
+  let piece: Box | null = box;
+  for (const keep of keeps) {
+    if (!piece) return null;
+    const isApart = piece.x1 <= keep.x0 || piece.x0 >= keep.x1 || piece.y1 <= keep.y0
+      || piece.y0 >= keep.y1;
+    if (!isApart) piece = outsidePiece(piece, keep, least);
+  }
+  return piece;
+}
+
+/**
  * A box as a zone.
  * @param box the box
  * @param surface its surface
@@ -199,12 +217,12 @@ function layLeaf(piece: Box, rnd: () => number, cell: CountryCell): void {
  * Fills a piece of ground: split in two now and then (the parts may split again), each part cut
  * back from the floor and laid as a field, a wood or a copse.
  * @param piece the ground
- * @param keep the box to stay out of
+ * @param keep the boxes to stay out of
  * @param rnd the random stream
  * @param cell the cell (added to)
  * @param chance the chance this piece is split
  */
-export function layPiece(piece: Box, keep: Box, rnd: () => number, cell: CountryCell,
+export function layPiece(piece: Box, keep: Box[], rnd: () => number, cell: CountryCell,
   chance = SPLIT_CHANCE): void {
   const wide = piece.x1 - piece.x0, high = piece.y1 - piece.y0;
   if (Math.max(wide, high) >= SPLIT_MIN_M && rnd() < chance) {
@@ -216,6 +234,6 @@ export function layPiece(piece: Box, keep: Box, rnd: () => number, cell: Country
     layPiece(second, keep, rnd, cell, SPLIT_AGAIN);
     return;
   }
-  const left = outsidePiece(piece, keep, MIN_FIELD_M);
+  const left = outsideAll(piece, keep, MIN_FIELD_M);
   if (left) layLeaf(left, rnd, cell);
 }

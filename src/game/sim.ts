@@ -17,6 +17,7 @@ import { WEATHER } from "../world/weather.ts";
 import { stepWetTrails } from "../wettrail.ts";
 import { applyGround } from "../world/wear.ts";
 import { clampWorld } from "../world/crossings.ts";
+import { isPastResetLine } from "../world/openedge.ts";
 import { crossingOf, onGround } from "../world/crossinggeo.ts";
 import { stampCrossingMarks } from "../marks.ts";
 import { stepTrackWear } from "../world/trackwear.ts";
@@ -286,6 +287,8 @@ export function stepCarPhysics(inp: CarInput) {
     // the fence, buildings, barriers, trees ... or a bridge's or tunnel's walls
     // (the world's movers - a rail bridge's train - on the sim clock)
     advanceWorldClock(PHYSICS_STEP_SECONDS);
+    // (?openedge: OPEN_EDGE_RESET_M past the floor edge the normal reset puts the car back)
+    if (isPastResetLine(game.car.x, game.car.y)) doReset();
     const clampT0 = simNow();
     clampWorld(game.car, PHYSICS_STEP_SECONDS);
     hit(game.car, pv0x, pv0y);

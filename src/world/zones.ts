@@ -278,3 +278,6 @@ export function zoneAt(x: number, y: number): Surface {
   }
   return LEVEL.base!;   // every level sets base
 }
+// the surface a zone gives at a point, or null outside it (the countryside's fields:
+// world/countryground.ts)
+export { zoneSurfaceAt as surfaceInZone };

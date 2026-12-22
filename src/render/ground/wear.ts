@@ -1,6 +1,7 @@
 // The wear of the ground painter: tyre-worn cells, speed bumps and the runoff ring
 // outside the track.
 import { RUNOFF_W } from "../../world/bounds.ts";
+import { hasOpenEdge } from "../../world/openedge.ts";
 import { BUMPS, LEVEL } from "../../world/state.ts";
 import { COL } from "../../world/colours.ts";
 import { VERGE_W } from "../../world/surfaces.ts";
@@ -238,7 +239,7 @@ function paintBump(groundCtx: GroundCtx, bump: Bump, ppm: number) {
 export function drawRunoff(groundCtx: GroundCtx) {
   const { view, forSide } = groundCtx;
   // the lab's border ring is drawn along the WHOLE world edge: 100 km a side on the highway
-  if (LEVEL.endless) return;
+  if (LEVEL.endless || hasOpenEdge()) return;
   for (let i = 0; i < 4; i++) forSide(i, (ppm, dist, halfLen) => {
     // along: the side plus both corners; out: the fence
     const alongEnd = halfLen + RUNOFF_W, outEnd = dist + RUNOFF_W;

@@ -3,7 +3,7 @@ import { LEVEL } from "./state.ts";
 import { FIX } from "../core/fixes.ts";
 import { axleGroundStep } from "../physics/axlegrip.ts";
 import { bellyDepth } from "./belly.ts";
-import { SURFACES, VERGE_W, TRAP_STEPS, SURFACE_TRAP, type SurfaceId } from "./surfaces.ts";
+import { SURFACES, type SurfaceId } from "./surfaces.ts";
 import { dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine,
   surfaceById } from "./wet.ts";
 import { passOilCell } from "./oil.ts";
@@ -19,8 +19,11 @@ import { fieldLayers } from "./coverfield.ts";
 import { puddleClearBy, setPassTyre } from "./puddles.ts";
 import { packedSnowWears, passIceCell, passPackedSnowCell, passWinterSnow } from "./snowwear.ts";
 import {
-  FX1, FX0, FY1, FY0, KERB_W, KERB_H, KERB_RIDGE, KERB_RIDGE_L, RUNOFF_W, RUNOFF_ROUGH,
+  FX1, FX0, FY1, FY0, KERB_W,
 } from "./bounds.ts";
+import { boxEdgeGround, roughAt } from "./edgeground.ts";
+import { hasOpenEdge } from "./openedge.ts";
+import { countryPatchesAt, countrySurfaceAt, isCountryPoint } from "./countryground.ts";
 import { zoneAt } from "./zones.ts";
 import { dampWornTo, digPace, digRuleOf, digsDry, nextBaseOf, wornLayer } from "./dig.ts";
 import { bumpAt, bankHeightAt, BUMP_STEER } from "./terrain.ts";
@@ -182,16 +185,30 @@ export const zoneSurfaceAt = (x: number, y: number): Surface => zoneAt(x, y);
 export function groundSurfaceAt(x: number, y: number): Surface {
   // a bridge's or tunnel's own ground is tarmac (world/deckwear.ts)
   if (isDeckX(x)) return SURFACES.tarmac;
-  const zoneSurface = zoneAt(x, y);
+  let zoneSurface = zoneAt(x, y);
+  // (?openedge: past the floor, where no zone of the level is, the ground is the countryside's)
+  const isCountry = zoneSurface === LEVEL.base && isCountryPoint(x, y);
+  if (isCountry) zoneSurface = countrySurfaceAt(x, y);
   if (zoneSurface.id === 'kerb') return zoneSurface;
   // (the level's ground field: where the zone is its plain base, the material the noise gives)
-  const field = zoneSurface === LEVEL.base && LEVEL.groundField
+  const field = zoneSurface === LEVEL.base && !isCountry && LEVEL.groundField
     ? LEVEL.groundField.surfaceAt(x, y) : null;
   return patchAt(x, y) || field || zoneSurface;
 }
+/**
+ * The patches filed where a point is: the level's patch grid, or on the countryside its cell's
+ * hedges.
+ * @param x world x, m
+ * @param y world y, m
+ * @returns the list, or undefined
+ */
+function patchListAt(x: number, y: number): Patch[] | undefined {
+  if (isCountryPoint(x, y)) return countryPatchesAt(x, y);
+  if (!PATCH_GRID.size) return undefined;
+  return PATCH_GRID.get(patchKey(Math.floor(x / PATCH_CELL), Math.floor(y / PATCH_CELL)));
+}
 function patchAt(x: number, y: number): Surface | null {
-  if (!PATCH_GRID.size) return null;
-  const list = PATCH_GRID.get(patchKey(Math.floor(x / PATCH_CELL), Math.floor(y / PATCH_CELL)));
+  const list = patchListAt(x, y);
   if (!list) return null;
   for (let i = 0; i < list.length; i++) {
     const patch = list[i];
@@ -215,8 +232,7 @@ function patchAt(x: number, y: number): Surface | null {
  * @returns inside one
  */
 export function bushAt(x: number, y: number): boolean {
-  if (!PATCH_GRID.size) return false;
-  const list = PATCH_GRID.get(patchKey(Math.floor(x / PATCH_CELL), Math.floor(y / PATCH_CELL)));
+  const list = patchListAt(x, y);
   if (!list) return false;
   for (const patch of list) {
     if (!patch.bush) continue;
@@ -422,13 +438,6 @@ export function getWornSurface(x: number, y: number): Surface | null {
   return crackedIce(surface, cell);
 }
 
-// Height noise for a surface, from its own `rough`: two incommensurate frequencies (no sine
-// look), long wavelengths for a 120 Hz sim at 45 m/s.
-function roughAt(x: number, y: number, rough: number): number {
-  if (!rough) return 0;
-  return rough * (Math.sin(x * 0.9) * Math.sin(y * 1.2) + 0.6 * Math.sin(x * 2.1 + y * 1.7));
-}
-
 // THE GROUND under a point: its height in metres and what it grips like. Everything about the
 // world's surface is this one function; main.ts reads it and vehicle.js integrates over it.
 /**
@@ -480,7 +489,7 @@ function underRoof(zone: { x: number; y: number; w: number; h: number; rot?: num
 export function wheelSurfaceAt(x: number, y: number): Surface {
   const overX = Math.max(x - FX1, FX0 - x), overY = Math.max(y - FY1, FY0 - y);
   // (a crossing's own ground, filed far off the level, is all floor: world/deckwear.ts)
-  return Math.max(overX, overY) <= -KERB_W || isDeckX(x) ? floorSurfaceAt(x, y)
+  return Math.max(overX, overY) <= -KERB_W || isDeckX(x) || hasOpenEdge() ? floorSurfaceAt(x, y)
     : groundAt(x, y).surface;
 }
 
@@ -496,36 +505,13 @@ export function groundAt(x: number, y: number): Ground {
     over = overX > overY ? overX : overY;
 
   // --- on the floor: whatever zone you are standing in, plus any bumps laid on top of it
-  if (over <= -KERB_W) {
+  if (over <= -KERB_W || hasOpenEdge()) {
     const surface = floorSurfaceAt(x, y);
     return { h: roughAt(x, y, surface.rough) + bumpAt(x, y), surface: surface };
   }
 
-  // --- THE KERB. A HUMP, not a step: zero at the inner lip, KERB_H at the crest, back to zero at
-  // the outer edge. sin^2 so both ends are smooth — a discontinuity here is an infinite ground
-  // velocity, and the suspension would answer with an infinite load.
-  if (over <= 0) {
-    const depth = (over + KERB_W) / KERB_W;
-    const hump = Math.sin(Math.PI * depth);
-    // ridges run ALONG the edge, so their phase comes from whichever axis is not the dominant one
-    const along = overX > overY ? y : x;
-    return {
-      h: KERB_H * hump * hump + KERB_RIDGE * hump * Math.sin((along / KERB_RIDGE_L) * Math.PI * 2),
-      surface: dampSurface(SURFACES.kerb, WEATHER.wetness),
-    };
-  }
-
-  // --- the grass verge: your one chance to gather it up
-  if (over <= VERGE_W) {
-    return { h: roughAt(x, y, SURFACES.grass.rough),
-      surface: dampSurface(SURFACES.grass, WEATHER.wetness) };
-  }
-
-  // --- the gravel trap, graded deeper toward the fence
-  const deep = Math.min(1, (over - VERGE_W) / (RUNOFF_W - VERGE_W));
-  const band = Math.min(TRAP_STEPS - 1, Math.floor(deep * TRAP_STEPS));
-  return { h: roughAt(x, y, RUNOFF_ROUGH),
-    surface: dampSurface(SURFACE_TRAP[band], WEATHER.wetness) };
+  // --- the box's edge: the kerb, the verge, the gravel trap (world/edgeground.ts)
+  return boxEdgeGround(x, y, overX, overY, over);
 }
 
 // A HOT tyre (above HOT_TYRE) over snow or water counts its pass TWICE with HOT_EXTRA_CHANCE; on

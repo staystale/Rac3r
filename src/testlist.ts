@@ -367,6 +367,22 @@ export const TEST_LIST: TestEntry[] = [
       + 'instant, anything different without the switch.',
   },
   {
+    id: 'openedge',
+    added: '2026-12-22',
+    name: 'Open level edges',
+    where: 'Test link + &openedge=1: any level; the lab, the bowling alley, the rough patch, the '
+      + 'crash bench and your home too',
+    try: 'Drive off the edge of any level: there is no kerb, no gravel run-off and no fence - the '
+      + 'floor runs straight into fields. Drive across the fields (each feels like its crop), '
+      + 'along the small lanes (tarmac), through a hedge (it drags like a bush) and into a tree '
+      + 'trunk (solid). 250 m past the edge the car is put back on the track as if you pressed '
+      + 'RESET. '
+      + 'Loose cones thrown out stop at the same line. The circuits own barriers stay.',
+    wrong: 'A wall, kerb or fence at the edge, a field that drives like the wrong ground, a hedge '
+      + 'or tree you pass through (or a tree with an invisible wide wall), a reset that comes too '
+      + 'early or not at all, a stutter at the edge, anything different without the switch.',
+  },
+  {
     id: 'flylive',
     added: '2026-12-22',
     name: 'The Story fly over the live game',
