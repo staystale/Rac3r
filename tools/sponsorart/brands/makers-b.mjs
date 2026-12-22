@@ -28,24 +28,21 @@ function citrone(pic, cx, cy, r) {
   facet(pic, [[cx + r * 0.1, cy - r * 0.8], [cx + r * 0.85, cy - r * 1.1], [cx + r * 0.45, cy - r * 0.6]], '#3aa04a');
 }
 
-// MERSHADY (Mercedes): a big three-pointed star in a dark disc, in sunglasses
+// MERSHADY (Mercedes): a big bold three-pointed star in big dark sunglasses
 function mershady(pic, cx, cy, r) {
-  const star = '#f2f5fa', hub = [10, 8], reach = 6.2;
+  const star = '#8a96ac', hub = [10, 7.6], reach = 6.8;
   const arms = [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6].map((angle) => {
-    const side = [Math.cos(angle + Math.PI / 2) * 2.2, Math.sin(angle + Math.PI / 2) * 2.2];
+    const side = [Math.cos(angle + Math.PI / 2) * 1.6, Math.sin(angle + Math.PI / 2) * 1.6];
     return { colour: star, poly: [[hub[0] + side[0], hub[1] + side[1]],
       [hub[0] + Math.cos(angle) * reach, hub[1] + Math.sin(angle) * reach],
       [hub[0] - side[0], hub[1] - side[1]], hub] };
   });
-  figure(pic, cx, cy, r, [
-    { colour: '#aab3c4', oval: [10, 7, 6.6, 6.6] },
-    { colour: '#2a2d34', oval: [10, 7, 5.7, 5.7] },
-    ...arms,
-    { colour: INK, poly: [[6.4, 4.8], [9.6, 4.8], [9.2, 6.8], [7, 6.8]] },
-    { colour: INK, poly: [[10.4, 4.8], [13.6, 4.8], [13, 6.8], [10.8, 6.8]] },
-    { colour: INK, line: [9.4, 5.2, 10.6, 5.2, 1] },
-    { colour: '#8cc8ff', line: [7.2, 5.6, 8.4, 5.6, 0.9] },
-    { colour: '#8cc8ff', line: [11.6, 5.6, 12.8, 5.6, 0.9] },
+  figure(pic, cx, cy, r, [...arms,
+    { colour: INK, poly: [[7.2, 6.6], [9.7, 6.6], [9.4, 8.6], [7.8, 8.6]] },
+    { colour: INK, poly: [[10.3, 6.6], [12.8, 6.6], [12.2, 8.6], [10.6, 8.6]] },
+    { colour: INK, line: [9.4, 6.6, 10.6, 6.6, 1.1] },
+    { colour: '#8cc8ff', line: [7.9, 7.2, 8.8, 7.2, 1] },
+    { colour: '#8cc8ff', line: [11.2, 7.2, 12, 7.2, 1] },
   ]);
 }
 
@@ -110,20 +107,23 @@ function maclaren(pic, cx, cy, r) {
   for (const [dx, dy] of [[-0.9, -0.8], [0.8, -0.7], [-0.95, 0.1], [0.95, 0.3]]) stroke(pic, cx + r * dx, cy + r * dy, cx + r * (dx - 0.1), cy + r * (dy + 0.3), '#7fd8ff', r / 8);
 }
 
-// FREEARI (Ferrari): a donkey rearing up, head high, very long ears, pale muzzle
+// FREEARI (Ferrari): a standing grey donkey: very long upright ears, a long pale muzzle, a dark mane and a tufted tail
 function freeari(pic, cx, cy, r) {
-  const fur = '#9098a4', pale = '#f0ece4', dark = '#4a505c';
+  const fur = '#a0a6b0', pale = '#f4efe6', dark = '#3a3f4a';
+  const legs = [4.5, 6.6, 10.2, 12.2].map((x) => ({ colour: fur, line: [x, 9, x, 12.6, 1.5] }));
   figure(pic, cx, cy, r, [
-    { colour: fur, poly: [[2, 13], [3.5, 7], [8, 3.8], [11, 8], [10, 13]] },
-    { colour: dark, line: [4.2, 7, 8.2, 4.4, 0.9] },
-    { colour: fur, poly: [[8, 3.6], [14, 4], [17.4, 6.4], [17.4, 9.4], [13, 9.6], [9.5, 8.2]] },
-    { colour: pale, oval: [16, 8, 2.3, 1.7] },
-    { colour: fur, line: [8.6, 3.6, 6.8, 0.8, 1.6] },
-    { colour: fur, line: [10.6, 3.6, 12, 0.6, 1.6] },
-    { colour: '#e8a8b0', line: [6.9, 1.6, 7.4, 2.4, 0.6] },
-    { colour: '#e8a8b0', line: [11.9, 1.4, 11.5, 2.4, 0.6] },
-    { colour: INK, oval: [12.6, 5.8, 0.6, 0.6] },
-    { colour: INK, oval: [17, 7.2, 0.5, 0.5] },
+    { colour: fur, line: [3.4, 6.8, 1.6, 10, 1.1] },
+    { colour: dark, oval: [1.6, 10.4, 0.9, 1.2] },
+    ...legs,
+    ...[4.5, 6.6, 10.2, 12.2].map((x) => ({ colour: dark, line: [x - 0.5, 12.8, x + 0.5, 12.8, 1] })),
+    { colour: fur, oval: [8.2, 7.6, 5.4, 2.7] },
+    { colour: fur, poly: [[11, 7], [12, 3.6], [14.4, 3.4], [14, 8]] },
+    { colour: fur, poly: [[13, 3.4], [18, 5.2], [18, 7.4], [13.6, 6.8]] },
+    { colour: pale, poly: [[15.8, 5.6], [18.2, 5.8], [18.2, 7.6], [15.8, 7.2]] },
+    { colour: fur, line: [13, 3.2, 12.4, 0.8, 1.5] },
+    { colour: fur, line: [14.6, 3, 15.4, 0.8, 1.5] },
+    { colour: dark, line: [12, 4.2, 11.4, 6.6, 1.1] },
+    { colour: INK, oval: [14.8, 4.8, 0.5, 0.5] },
   ]);
 }
 
