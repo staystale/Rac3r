@@ -505,4 +505,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, trees or stands on the road, the pit lane not joining the track, a banked corner '
       + 'that throws the car or the camera, anything different with the switch off.',
   },
+  {
+    id: 'montreal',
+    added: '2026-12-22',
+    name: 'Notre-Dam: the Circuit Gilles Villeneuve GP circuit (Montreal, Canada) at 1/2 (2.2 km), '
+      + 'a flat island circuit with the rowing basin beside the back straight',
+    where: 'Test link + &montreal=1: TRACK SELECT, F1 CIRCUITS, Notre-Dam',
+    try: 'A lap: the long start straight and the pits, the Senna S and the hairpin after it, the '
+      + 'chicanes, the esses, the L\'Epingle hairpin, the long back straight beside the Olympic '
+      + 'Basin, the final chicane and the Wall of Champions on its exit; then a race with the AI. '
+      + 'Look at the water (the basin and the St Lawrence round the island), the concrete walls '
+      + 'close to the road, the stands and the pit building.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
+      + 'lap, trees or stands on the road, the pit lane not joining the track, water on the road '
+      + 'or across a corner, the hairpin cut short, anything different with the switch off.',
+  },
 ];
