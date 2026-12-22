@@ -64,14 +64,16 @@ try {
     const problems = new Set();
     let widest = { label: '', size: 0 }, report = await page.evaluate(fitReport);
     await press(4); await press(3);
-    for (let step = 0; step < choices; step++) {
+    const first = (await page.evaluate(fitReport)).label;
+    for (let step = 0; step < choices + 2; step++) {
       report = await page.evaluate(fitReport);
+      if (step > 0 && report.label === first) break;
       report.out.forEach((line) => problems.add(line));
       if (report.sideways) problems.add('PANE SCROLLS SIDEWAYS');
       if (report.label.length > widest.size) widest = { label: report.label, size: report.label.length, step };
       await press(1);
     }
-    for (let step = 0; step < widest.step + 1; step++) await press(1);
+    for (let step = 0; step < widest.step; step++) await press(1);
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/pitmenu-${TAG}-${width}x${height}-widest.png` });
     report = await page.evaluate(fitReport);
