@@ -242,7 +242,9 @@ export function showGarage(menu: Menu, back?: () => void) {
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
+  // (the looks together - PAINT then RIMS - then the tyres together; owner 12-22)
   const showPaintLock = addPaintButton(menu, buttonRow);
+  const showRimsLock = addPaintButton(menu, buttonRow, true);
   // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
   // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
   if (FIX.storymoney && menu.storyCar) {
@@ -250,8 +252,6 @@ export function showGarage(menu: Menu, back?: () => void) {
       () => showGarage(menu)));
     addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
   } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
-  // (the rims beside the tyres - owner 11-07: "rims should be a choice next to tyres")
-  const showRimsLock = addPaintButton(menu, buttonRow, true);
   addButton(menu, buttonRow, 'BUY CARS', () => {}, '', true, 'SOON');
   addUpgradesButton(menu, buttonRow);
   const showTrailer = addTrailerRow(menu, panel);
