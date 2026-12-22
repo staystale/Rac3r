@@ -56,6 +56,24 @@ export const BATCH18_PROFILES: Record<string, CarProfile> = {
   'corolla-gr': { len: 4.37, waist: 0.9, glass: [0.08, 0.68],
     roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.28], [0.2, 1.42], [0.52, 1.43], [0.7, 1.05],
       [0.95, 0.82], [1, 0.6]] },
+  'bentlee-contigt': { len: 4.85, waist: 0.95, glass: [0.18, 0.62],
+    roof: [[0, 0.9], [0.03, 1.05], [0.15, 1.2], [0.3, 1.38], [0.5, 1.39], [0.62, 1.1],
+      [0.9, 0.9], [1, 0.7]] },
+  'freeari-488': { len: 4.568, waist: 0.8, glass: [0.32, 0.66],
+    roof: [[0, 0.5], [0.05, 0.78], [0.3, 0.95], [0.42, 1.14], [0.52, 1.15], [0.66, 0.9],
+      [0.9, 0.7], [1, 0.5]] },
+  'honder-nsx': { len: 4.49, waist: 0.8, glass: [0.3, 0.66],
+    roof: [[0, 0.5], [0.05, 0.8], [0.3, 0.98], [0.4, 1.17], [0.52, 1.18], [0.66, 0.92],
+      [0.9, 0.72], [1, 0.5]] },
+  'chevvy-z06': { len: 4.685, waist: 0.8, glass: [0.32, 0.68],
+    roof: [[0, 0.5], [0.05, 0.8], [0.3, 0.96], [0.42, 1.14], [0.54, 1.15], [0.68, 0.9],
+      [0.9, 0.7], [1, 0.5]] },
+  'porch-911-992': { len: 4.573, waist: 0.85, glass: [0.2, 0.64],
+    roof: [[0, 0.7], [0.04, 0.95], [0.2, 1.15], [0.34, 1.3], [0.5, 1.31], [0.64, 1.0],
+      [0.9, 0.78], [1, 0.58]] },
+  'bmv-m4-comp': { len: 4.794, waist: 0.92, glass: [0.18, 0.66],
+    roof: [[0, 0.9], [0.02, 1.08], [0.1, 1.2], [0.26, 1.38], [0.52, 1.39], [0.68, 1.05],
+      [0.95, 0.85], [1, 0.65]] },
 };
 
 /** The crest lines by roster id (render/carshade.ts CAR_SHADE). */
@@ -76,6 +94,12 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
   'emgee-six': crestsOf([0.16, 0.54], [0.7, 0.95]),
   'mershady-aye': crestsOf([0.14, 0.56], [0.7, 0.95]),
   'corolla-gr': crestsOf([0.14, 0.54], [0.7, 0.95]),
+  'bentlee-contigt': crestsOf([0.26, 0.5], [0.66, 0.96]),
+  'freeari-488': null,
+  'honder-nsx': null,
+  'chevvy-z06': null,
+  'porch-911-992': null,
+  'bmv-m4-comp': crestsOf([0.24, 0.54], [0.7, 0.95]),
 };
 
 /** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
@@ -84,5 +108,6 @@ export const BATCH18_SPOTS: Record<string, number[]> = {
   see4: [0.38, 2], evo9: [0.4, 2], flabia1: [0.38, 2], focusrs: [0.38, 2], gryaris: [0.38, 2],
   i20c: [0.38, 2], gc8: [0.4, 2], escosworth: [0.38, 2], pollogti: [0.38, 2],
   g20: [0.4, 2], tourer: [0.4, 2], levvorg: [0.4, 2], avensiss: [0.4, 2], emgee6: [0.38, 2],
-  ayeclass: [0.38, 2],
+  ayeclass: [0.38, 2], contigt: [0.4, 2], f488: [0.45, 2], nsx: [0.45, 2], z06: [0.45, 2],
+  porch992: [0.42, 2], m4comp: [0.4, 2],
 };

@@ -89,6 +89,13 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'avensiss-t27:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
   'emgee-six:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
   'mershady-aye:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'mershady-amggt:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'maclaren-720s:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'ordi-arr8:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'bentlee-contigt:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'freeari-488:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'honder-nsx:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'chevvy-z06:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'minnie-countryman:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
 };
 

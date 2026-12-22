@@ -78,6 +78,12 @@ const PAIRS: Record<string, number[]> = {
   'avensiss-t27': [3, 3, 3, 3, 8],
   'emgee-six': [3, 3, 3, 3, 8],
   'mershady-aye': [4, 3, 4, 4, 8],
+  // the GT3 cars' new road twins (roadrows18.ts)
+  'bentlee-contigt': [7, 3, 4, 4, 8],
+  // (ENGINE 7, the GT3 cars' road level: their race version's ENGINE 8 anchors to the row's power)
+  'freeari-488': [7, 4, 5, 5, 8],
+  'honder-nsx': [7, 4, 5, 5, 8],
+  'chevvy-z06': [7, 4, 5, 5, 8],
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
 const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk',

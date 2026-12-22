@@ -7,6 +7,8 @@ const byId = <T>(rows: [string, T][]): Record<string, T> => Object.fromEntries(r
 
 // the WRC cars' 205/65 R15 gravel set (carpaint.ts GRAVEL)
 const GRAVEL = { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 };
+// the GT3 cars' slicks (30/68-18 front, 31/71-18 rear)
+const GT3 = { wF: 0.3, wR: 0.31, dia: 0.71, rim: 0.457 };
 // the NGTC cars' 265/660 R18 slicks (carpaint.ts BTCC_SLICKS)
 const BTCC = { wF: 0.265, wR: 0.265, dia: 0.66, rim: 0.457 };
 
@@ -20,6 +22,10 @@ export const BATCH18_TYRES = byId<Tyre>([
   ['bmv-g20', BTCC], ['civvic-tourer', BTCC], ['levvorg-gt', BTCC], ['avensiss-t27', BTCC],
   ['emgee-six', BTCC], ['mershady-aye', BTCC],
   ['corolla-gr', { wF: 0.225, wR: 0.225, dia: 0.6372, rim: 0.457 }],
+  // the GT3 versions' slicks (carpaint.ts GT3_SLICKS), and the plain twins' road tyres
+  ['bentlee-contigt', GT3], ['freeari-488', GT3], ['honder-nsx', GT3], ['chevvy-z06', GT3],
+  ['porch-911-992', { wF: 0.315, wR: 0.315, dia: 0.7003, rim: 0.533 }],
+  ['bmv-m4-comp', { wF: 0.285, wR: 0.285, dia: 0.6554, rim: 0.508 }],
 ]);
 
 /**
@@ -43,6 +49,12 @@ export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
   ['emgee-six', { used: 3000, parts: 'cheap' }],
   ['mershady-aye', { used: 13000 }],
   ['corolla-gr', { used: 24000 }],
+  ['bentlee-contigt', { used: 95000, parts: 'dear' }],
+  ['freeari-488', { used: 170000, parts: 'dear' }],
+  ['honder-nsx', { used: 90000, parts: 'dear' }],
+  ['chevvy-z06', { used: 120000, parts: 'dear' }],
+  ['porch-911-992', { used: 180000, parts: 'dear' }],
+  ['bmv-m4-comp', { used: 55000 }],
 ]);
 
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
@@ -64,6 +76,12 @@ export const BATCH18_ENGINES = byId<Engine>([
   ['emgee-six', [1.8, 'turbo']],
   ['mershady-aye', [2.0, 'turbo']],
   ['corolla-gr', [2.0, 'na']],
+  ['bentlee-contigt', [4.0, 'turbo']],
+  ['freeari-488', [3.9, 'turbo']],
+  ['honder-nsx', [3.5, 'turbo']],
+  ['chevvy-z06', [5.5, 'na']],
+  ['porch-911-992', [4.0, 'na']],
+  ['bmv-m4-comp', [3.0, 'turbo']],
 ]);
 
 /** Roll shapes (physics/rollshape.ts). */
@@ -84,6 +102,12 @@ export const BATCH18_ROLL = byId<{ round: number; side: number }>([
   ['emgee-six', { round: 0.5, side: 0.6 }],
   ['mershady-aye', { round: 0.55, side: 0.6 }],
   ['corolla-gr', { round: 0.5, side: 0.6 }],
+  ['bentlee-contigt', { round: 0.3, side: 0.8 }],
+  ['freeari-488', { round: 0.5, side: 0.5 }],
+  ['honder-nsx', { round: 0.5, side: 0.5 }],
+  ['chevvy-z06', { round: 0.5, side: 0.5 }],
+  ['porch-911-992', { round: 0.5, side: 0.5 }],
+  ['bmv-m4-comp', { round: 0.45, side: 0.6 }],
 ]);
 
 /** Side air (physics/wake.ts SIDE_AIR). */
@@ -91,6 +115,8 @@ export const BATCH18_WAKE = byId<number>([
   ['citrone-see4', 0.6], ['lanced-evo9', 0.65], ['flabia-vrs', 0.6],
   ['focust-rs', 0.6], ['yawris-gr', 0.6], ['hiyundai-i20c', 0.6],
   ['imprezah-gc8', 0.65], ['escourt-cossie', 0.6], ['pollo-gti6c', 0.55],
+  ['bentlee-contigt', 0.75], ['freeari-488', 0.5], ['honder-nsx', 0.5], ['chevvy-z06', 0.5],
+  ['porch-911-992', 0.5], ['bmv-m4-comp', 0.65],
   ['bmv-g20', 0.7], ['civvic-tourer', 0.7], ['levvorg-gt', 0.7], ['avensiss-t27', 0.7],
   ['emgee-six', 0.6], ['mershady-aye', 0.55], ['corolla-gr', 0.6],
 ]);
@@ -111,9 +137,13 @@ export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: b
   ['pollo-gti6c', RALLY_TURBO],
   ['bmv-g20', PETROL_TURBO], ['levvorg-gt', PETROL_TURBO], ['emgee-six', PETROL_TURBO],
   ['mershady-aye', PETROL_TURBO],
+  ['bentlee-contigt', PETROL_TURBO], ['freeari-488', PETROL_TURBO], ['honder-nsx', PETROL_TURBO],
+  ['bmv-m4-comp', PETROL_TURBO],
 ]);
 
 /** Upgrade levels [E, B, S, D, Q] (carlevels.ts STOCK_LEVELS): the plain Corolla GR Sport's. */
 export const BATCH18_LEVELS = byId<number[]>([
   ['corolla-gr', [4, 3, 4, 4, 8]],
+  ['porch-911-992', [7, 4, 5, 5, 8]],
+  ['bmv-m4-comp', [7, 3, 4, 4, 8]],
 ]);
