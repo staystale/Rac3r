@@ -7,6 +7,7 @@ import { showSettings } from './settings.ts';
 import { showSound } from './settingssound.ts';
 import { showCoDriver } from './settingscodriver.ts';
 import { CODRIVER_STAGES } from '../core/codriver.ts';
+import { FIX } from '../core/fixes.ts';
 import { getSoundApi } from '../audiogroups.ts';
 import type { Menu } from '../menu.ts';
 import type { PauseActions, ResultsActions, ResultRow, ResultsFlow } from './menutypes.ts';
@@ -45,7 +46,7 @@ export function showPause(menu: Menu, act: PauseActions) {
     }));
   }
   // (a stage with pace notes: the co-driver's mute and call timing)
-  if (CODRIVER_STAGES.has(LEVEL.id)) {
+  if (CODRIVER_STAGES.has(LEVEL.id) || (FIX.dakarvoice && LEVEL.dakar)) {
     addButton(menu, soundRow, 'CO-DRIVER ›', () => showCoDriver(menu,
       () => showPause(menu, act), () => {
         hideMenu(menu);

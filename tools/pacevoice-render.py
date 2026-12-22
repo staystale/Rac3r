@@ -8,6 +8,7 @@ Run with the Piper environment's python:  python -I tools/pacevoice-render.py <v
 Needs piper, numpy, scipy and av (PyAV, for the mp3). Prints each file's length and levels.
 
 Clips for the game:  python -I tools/pacevoice-render.py --clips <voice base> <speaker> <level id> <out dir>
+The Dakar phrases:   python -I tools/pacevoice-render.py --phrases <voice base> <speaker> <spec txt> <out dir>
 """
 import re, subprocess, sys, wave
 from pathlib import Path
@@ -143,11 +144,46 @@ def encode_mp3(pcm):
     return buf.getvalue()
 
 
+def clip_pcm(sig, rate):
+    """One rendered call as the game's clip: the intercom, trimmed, levelled, at CLIP_RATE (16-bit)."""
+    from scipy.signal import resample_poly
+    sig = trim(intercom(sig, rate), rate)
+    voiced = sig[np.abs(sig) > 0.01]
+    sig *= 10 ** (CLIP_RMS_DB / 20) / np.sqrt(np.mean(voiced ** 2))
+    sig *= min(1.0, 10 ** (CLIP_PEAK_DB / 20) / np.max(np.abs(sig)))
+    sig = resample_poly(sig, CLIP_RATE, rate)
+    return np.round(np.clip(sig, -1, 1) * 32767).astype(np.int16)
+
+
+def phrases(base, speaker, spec, out_dir):
+    """The Dakar co-driver's general phrases (docs/specs/dakarvoice-phrases.txt: idea, words) as
+    mp3 clips plus phrases.json, the same voice and settings as the pace notes."""
+    import json
+    rows = [row.split(None, 1) for row in spec.read_text().splitlines()
+            if row.strip() and not row.startswith("#")]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("p*.*"):
+        old.unlink()
+    texts = [spoken(words.strip()) for _, words in rows]
+    made = render_all(base, sorted(set(texts)), speaker, out_dir / "_piper")
+    (out_dir / "_piper").rmdir()
+    notes, total = [], 0
+    for index, ((idea, words), text) in enumerate(zip(rows, texts)):
+        pcm = clip_pcm(*made[text])
+        data = encode_mp3(pcm)
+        (out_dir / f"p{index:02d}.mp3").write_bytes(data)
+        notes.append({"idea": idea, "clip": f"p{index:02d}", "durS": round(len(pcm) / CLIP_RATE, 2),
+                      "text": words.strip()})
+        total += len(data)
+    (out_dir / "phrases.json").write_text(json.dumps({"voice": Path(base).name, "phrases": notes},
+        indent=1) + "\n", newline="\n")
+    print(f"dakar voice: {len(notes)} clips, {total / 1024:.0f} KB")
+
+
 def clips(base, speaker, level_id, out_dir):
     """One mp3 per call of a stage's pace-note list, plus notes.json (where each call starts and how
     long it runs) - what the game's co-driver plays (src/game/codriver.ts)."""
     import json
-    from scipy.signal import resample_poly
     source = REPO / "docs" / "specs" / f"pacenotes-{level_id}.txt"
     rows = [(int(row[:4]), row[8:].strip()) for row in source.read_text().splitlines()
             if re.match(r"\d{4} m", row)]
@@ -160,13 +196,8 @@ def clips(base, speaker, level_id, out_dir):
     notes, total = [], 0
     for index, ((dist, call), text) in enumerate(zip(rows, spoken_rows)):
         sig, rate = made[text]
-        sig = trim(intercom(sig, rate), rate)
-        voiced = sig[np.abs(sig) > 0.01]
-        sig *= 10 ** (CLIP_RMS_DB / 20) / np.sqrt(np.mean(voiced ** 2))
-        sig *= min(1.0, 10 ** (CLIP_PEAK_DB / 20) / np.max(np.abs(sig)))
-        sig = resample_poly(sig, CLIP_RATE, rate)
+        pcm = clip_pcm(sig, rate)
         name = f"n{index:02d}"
-        pcm = np.round(np.clip(sig, -1, 1) * 32767).astype(np.int16)
         data = encode_mp3(pcm)
         (out_dir / f"{name}.mp3").write_bytes(data)
         notes.append({"s": dist, "clip": name, "durS": round(len(pcm) / CLIP_RATE, 2), "text": call})
@@ -177,6 +208,9 @@ def clips(base, speaker, level_id, out_dir):
 
 
 def main():
+    if sys.argv[1] == "--phrases":
+        phrases(sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5]))
+        return
     if sys.argv[1] == "--clips":
         clips(sys.argv[2], int(sys.argv[3]), sys.argv[4], Path(sys.argv[5]))
         return

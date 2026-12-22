@@ -1,0 +1,31 @@
+# DAKAR VOICE - the general phrases of the Dakar co-driver (?dakarvoice=1, game/dakarvoice.ts).
+# One line a phrase: idea, then the words. Several phrases of one idea are its variants (the game
+# rotates them, never the same twice in a row). Voice: vctk-p243 speaker 81, as the pace notes.
+gate  Gate ahead.
+gate  Gate coming up.
+gate  Next gate, keep going.
+offleft  Off course, bear left.
+offleft  You're going off course, bear left.
+offright  Off course, bear right.
+offright  You're going off course, bear right.
+offcourse  You're going off course, mind that.
+offcourse  Off course, check the compass.
+missed  Missed the gate, that'll cost us.
+missed  We missed one, keep pushing.
+missed  Missed a gate, that's a penalty.
+dunes  Big dune, ease off.
+dunes  Dunes ahead, careful.
+dunes  Soft sand ahead, keep the revs up.
+rocks  Rocks ahead, careful.
+rocks  Rocks, watch your line.
+rocks  Rough ground ahead, easy.
+lastgate  Last gate, then the finish.
+lastgate  Final gate, then home.
+damage  Easy, easy, we're taking damage.
+damage  That was a big one, careful.
+damage  Careful, the car won't take much of that.
+finish  That's the finish, well done.
+finish  Finish, good stage.
+finish  Across the line, nice drive.
+praise  Good, nice line.
+praise  Back on course, nice.

@@ -197,6 +197,12 @@ export const FIX = {
   // place); a board naming a sponsor with approved art keeps it; exit signs, FINISH, STOP and the
   // like keep their labels (render/props/scenery.ts); off, the boards as they were
   sponsorboards: atLoad('sponsorboards'),
+  // ?dakarvoice=1 (owner 12-21: a Dakar co-driver of general phrases, not pace notes): on a Dakar
+  // stage the co-driver voice says a few phrases - gate ahead, off course (bear left / right),
+  // dunes or rocks ahead, a missed gate, a big hit, the last gate, the finish - from clips in
+  // assets/codriver/dakar-voice/ (game/dakarvoice.ts); the CO-DRIVER mute and timing apply and
+  // nothing is drawn; off, a Dakar stage is silent as it was
+  dakarvoice: atLoad('dakarvoice'),
   // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
   // pixels as before the smoothing, for the before / after pictures
   stickerrough: atLoad('stickerrough'),
