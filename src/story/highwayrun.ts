@@ -53,7 +53,7 @@ export interface Mood {
 // the road extras a version may have: the litter at the slider's top, cone tapers on the hard
 // shoulder (the highway lays them wherever the litter is above 0: highway/litter.ts), and dense
 // town traffic (the traffic slider's top)
-const ROAD_EXTRAS: Record<string, { traffic?: number; litter?: number }> = {
+export const ROAD_EXTRAS: Record<string, { traffic?: number; litter?: number }> = {
   litter: { litter: LITTER_TOP }, cones: { litter: 1 },
   town: { traffic: TRAFFIC_TOP } };
 

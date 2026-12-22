@@ -531,9 +531,12 @@ for (let day = 0; day < 600; day++) {
   lengthCount[version.finishCode]++;
   if (version.isNight) { nightPay += version.pay; nightN++; } else { dayPay += version.pay; dayN++; }
   const mood = H.MOODS.find((each) => each.name === version.name);
-  inBand = inBand && version.traffic >= mood.traffic[0] - 0.05 && version.traffic <= mood.traffic[1]
-    + 0.05 && version.litter >= mood.litter[0] - 0.05 && version.litter <= mood.litter[1] + 0.05
-    && version.isNight === mood.isNight && version.hour >= 0 && version.hour <= 23;
+  // (a road extra raises the traffic or the litter to its top: story/highwayrun.ts ROAD_EXTRAS)
+  const raised = H.ROAD_EXTRAS[mood.extra ?? ''] ?? {};
+  inBand = inBand && version.traffic >= mood.traffic[0] - 0.05 && version.traffic
+    <= Math.max(mood.traffic[1], raised.traffic ?? 0) + 0.05 && version.litter
+    >= mood.litter[0] - 0.05 && version.litter <= Math.max(mood.litter[1], raised.litter ?? 0)
+    + 0.05 && version.isNight === mood.isNight && version.hour >= 0 && version.hour <= 23;
 }
 console.log('highway: 600 days: pay ' + Math.min(...pays) + '-' + Math.max(...pays) + ', lengths '
   + JSON.stringify(lengthCount) + ', mean night ' + Math.round(nightPay / nightN) + ' day '
