@@ -13,6 +13,17 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'raceownstats',
+    added: '2026-12-22',
+    name: 'Race versions have their own stats (?raceownstats=1)',
+    where: 'Test mode: open the link with ?raceownstats=1 on the end; GARAGE, the MacLaren 720S '
+      + 'GT3, then UPGRADES, ENGINE',
+    try: 'The 720S GT3 shows about 410 kW (the road 720S is 530 kW); the Em3 D, Leon BTCC and '
+      + 'Hatch RWD BTCC show their race car\'s power, not the road car\'s.',
+    wrong: 'Any race version showing the road car\'s power instead of its own, a power that drops '
+      + 'when ENGINE goes up, or any other car that reads differently from the plain link.',
+  },
+  {
     id: 'gt3class',
     added: '2026-12-22',
     name: 'GT3 cars: seven more in the gt / GT3 class (batch 18 chunk 4a), twelve in all',

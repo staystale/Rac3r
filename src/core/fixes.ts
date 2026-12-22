@@ -272,4 +272,10 @@ export const FIX = {
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
   redbullring: atLoad('redbullring'),
+  // ?raceownstats=1 (owner 12-22): a race version's stats come from its OWN race levels and
+  // figures, not anchored to its road car's stock (the MacLaren 720S GT3 at ENGINE 8 is 410 kW,
+  // not the road car's 517); a rally version is sold built to its class's spec, and with parts
+  // taken off (ENGINE or BODY under its race level) counts in the class below until upgraded back
+  // (carclass.ts buildAt); off, as it was
+  raceownstats: atLoad('raceownstats'),
 };
