@@ -88,7 +88,7 @@ const DARTT_ROAD = roadRow({
   len: 4.672, wid: 1.829, wheelbase: 2.7, trackWidth: 1.57, drive: 1, tyre: [225, 45],
   kw: 138, kwAt: 6250, nm: 237, nmFrom: 3800, nmTo: 5200, redline: 6500,
   gears: [3.73, 2.05, 1.32, 0.98, 0.84, 0.77], finalDrive: 5, cd: 0.3, area: 2.2, mu: 1.1,
-  paint: '#16181d',
+  paint: '#a8aeb8',
 });
 
 // Subaru WRX STI (VA, 2014-21, the EJ257 2.5 turbo flat-four, six-speed manual, four-wheel drive
