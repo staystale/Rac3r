@@ -4,14 +4,16 @@
 // what it cost. No DOM: node tests it (tools/storysavecheck.mjs). The share is a PROPOSAL.
 import { stockLevels } from '../carlevels.ts';
 import type { StatName } from '../carlevels.ts';
-import { upgradePrice } from '../upgradeprice.ts';
+import { stepPrice, upgradePrice } from '../upgradeprice.ts';
 import { moveMoney } from './bank.ts';
 import type { OwnedCar, StorySave } from './save.ts';
 
 // the share of its price a part sells back for (taking it off); a PROPOSAL, less than it cost
 export const SELL_BACK_SHARE = 0.5;
-// pounds: a sell-back is rounded to this
+// pounds: each level's sell-back is rounded to this
 const SELL_ROUND = 5;
+// the first level that has a price (level 1 is the floor, not a step)
+const FIRST_STEP_LEVEL = 2;
 
 /** What changing a part does with the money: buy (pay), sell (paid) or nothing. */
 export interface PartQuote { kind: 'buy' | 'sell' | 'none'; pounds: number }
@@ -31,9 +33,13 @@ export function partQuote(carId: string, stat: StatName, fitted: number,
   const price = upgradePrice(carId, stat, fitted, chosen);
   if (price !== null) return { kind: 'buy', pounds: price };
   const stock = stockLevels(carId)?.[stat] ?? fitted;
-  const sold = upgradePrice(carId, stat, Math.max(chosen, stock), fitted);
-  if (sold === null) return { kind: 'none', pounds: 0 };
-  return { kind: 'sell', pounds: Math.round(sold * SELL_BACK_SHARE / SELL_ROUND) * SELL_ROUND };
+  let pounds = 0;
+  // (each level taken off pays its own share of what that step cost)
+  for (let level = Math.max(chosen, stock) + 1; level <= fitted; level++) {
+    if (level < FIRST_STEP_LEVEL) continue;
+    pounds += Math.round(stepPrice(carId, stat, level) * SELL_BACK_SHARE / SELL_ROUND) * SELL_ROUND;
+  }
+  return pounds > 0 ? { kind: 'sell', pounds } : { kind: 'none', pounds: 0 };
 }
 
 /**

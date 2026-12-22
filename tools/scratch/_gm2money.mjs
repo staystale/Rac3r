@@ -3,6 +3,7 @@
 // overlap check at both phone sizes. node tools/scratch/_gm2money.mjs  (pictures: gm2-shots/)
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { upgradePrice } from '../../src/upgradeprice.ts';
 
 const OUT = new URL('./gm2-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
@@ -63,6 +64,7 @@ async function toUpgrades(page) {
   await page.waitForTimeout(1200);
 }
 
+const step = (from, to) => upgradePrice('hatch-fwd', 'engine', from, to);
 for (const [width, height] of [[390, 844], [844, 390]]) {
   const tag = `${width}x${height}`;
   const { page, context } = await open(width, height, 8000);
@@ -71,6 +73,15 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   await pressButton(page, /^UPGRADES$/);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${OUT}upgrade-buy-${tag}.png` });
+  const geometry = await page.evaluate(() => {
+    const button = document.querySelector('#menu button.go').getBoundingClientRect();
+    const pane = document.querySelector('#menu .pane');
+    return { bottom: Math.round(button.bottom), top: Math.round(button.top), height: innerHeight,
+      scrollable: pane.scrollHeight - pane.clientHeight };
+  });
+  check(`${tag} BUY button fully visible on first open (bottom ${geometry.bottom} of ${
+    geometry.height}, pane overflow ${geometry.scrollable}px)`,
+  geometry.bottom <= geometry.height && geometry.top >= 0);
   const overlaps = await overlapFound(page);
   check(`text overlap ${tag} upgrade screen`, overlaps.length === 0, ' ' + overlaps.join(' | '));
   const before = (await saved(page)).money;
@@ -78,16 +89,23 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   await page.waitForTimeout(1200);
   const one = await saved(page);
   const price1 = before - one.money;
-  check(`${tag} buy 1: engine 6 kept, money -${price1}`, one.owned[0].levels.engine === 6
-    && price1 > 0 && one.payments[0].amount === -price1, ' ' + one.payments[0].what);
+  check(`${tag} buy 1: engine 6 kept, money -${price1} (table ${step(5, 6)})`,
+    one.owned[0].levels.engine === 6 && price1 === step(5, 6) && one.payments[0].amount === -price1, ' ' + one.payments[0].what);
   await pressButton(page, /^UPGRADES$/);
   await page.waitForTimeout(1200);
   await pressButton(page, /BUY LEVEL 7/);
   await page.waitForTimeout(1200);
   const two = await saved(page);
   const price2 = one.money - two.money;
-  check(`${tag} buy 2: engine 7 kept, money -${price2}`, two.owned[0].levels.engine === 7
-    && price2 > price1 && two.payments[1].amount === -price1, ' ' + two.payments[0].what);
+  check(`${tag} buy 2: engine 7 kept, money -${price2} (table ${step(6, 7)})`,
+    two.owned[0].levels.engine === 7 && price2 === step(6, 7) && two.payments[1].amount === -price1, ' ' + two.payments[0].what);
+  // reopening the screen and going back charges nothing
+  await pressButton(page, /^UPGRADES$/);
+  await page.waitForTimeout(800);
+  await pressButton(page, /GARAGE/);
+  await page.waitForTimeout(800);
+  check(`${tag} reopen and back: money unchanged ${two.money}`,
+    (await saved(page)).money === two.money);
   // reload: still there, the list matches
   await toUpgrades(page);
   const after = await saved(page);
@@ -105,8 +123,9 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   await page.waitForTimeout(1200);
   const sold = await saved(page);
   const back = sold.money - two.money;
-  check(`${tag} sell: engine 6, +${back} (step 7 cost ${price2 - 0})`, sold.owned[0].levels.engine
-    === 6 && back > 0 && back < price2 && sold.payments[0].amount === back, ' '
+  const halfOf = Math.round(step(6, 7) / 2 / 5) * 5;
+  check(`${tag} sell: engine 6, +${back} (half of step 7 = ${halfOf} of ${step(6, 7)})`,
+    sold.owned[0].levels.engine === 6 && back === halfOf && sold.payments[0].amount === back, ' '
     + sold.payments[0].what);
   // the bank list
   await pressButton(page, /BACK/);
@@ -117,9 +136,34 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   const bankText = await page.locator('#menu').innerText();
   check(`${tag} bank lists both buys and the sale`, /ENGINE LEVEL 6/i.test(bankText)
     && /ENGINE LEVEL 7/i.test(bankText) && /SOLD ENGINE 7/i.test(bankText));
+  const listed = [...bankText.matchAll(/([+-])£([\d,]+)/g)].map((m) => Number(m[1] + m[2].replace(/,/g, '')));
+  const listedSum = listed.slice(0, 3).reduce((sum, amount) => sum + amount, 0);
+  const final = await saved(page);
+  check(`${tag} bank list (${listed.slice(0, 3).join(' ')}) sums to ${listedSum}; balance ${
+    final.money} = 8000 + sum`, final.money === 8000 + listedSum && final.money === 3475);
   const bankOverlaps = await overlapFound(page);
   check(`text overlap ${tag} bank`, bankOverlaps.length === 0, ' ' + bankOverlaps.join(' | '));
   await context.close();
+
+  // two levels at once (5 -> 7), tapped twice fast: both steps charged once
+  const rich = await open(width, height, 20000);
+  await toUpgrades(rich.page);
+  await pressButton(rich.page, /^UPGRADES$/);
+  await rich.page.waitForTimeout(1200);
+  await pressButton(rich.page, /^7$/);
+  await rich.page.waitForTimeout(400);
+  await rich.page.evaluate(() => {
+    const button = document.querySelector('#menu button.go');
+    button.click();
+    button.click();
+  });
+  await rich.page.waitForTimeout(1500);
+  const both = await saved(rich.page);
+  check(`${tag} 5->7 in one go, tapped twice: charged ${20000 - both.money} once (table ${
+    step(5, 7)} = ${step(5, 6)} + ${step(6, 7)}), ${both.payments.length} bank line`,
+  both.money === 20000 - step(5, 7) && both.payments.length === 1
+    && both.owned[0].levels.engine === 7);
+  await rich.context.close();
 
   // too dear: £100 in hand
   const poor = await open(width, height, 100);

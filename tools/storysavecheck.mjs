@@ -7,6 +7,7 @@ import * as M from '../src/story/market.ts';
 import * as V from '../src/story/sell.ts';
 import * as U from '../src/story/upgradebuy.ts';
 import { stockLevels } from '../src/carlevels.ts';
+import { stepPrice } from '../src/upgradeprice.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
 
@@ -373,6 +374,27 @@ check('parts: the level survives the save code', (() => {
   U.fitPart(parts, { carId: 'hatch-fwd', stat: 'body', chosen: stockHatch.body + 1, carName: 'x' });
   return S.decodeSave(S.encodeSave(parts)).save.owned[0].levels.body === stockHatch.body + 1;
 })());
+
+// each purchase once, the sum of its steps; a sell-back is half of each step removed
+const steps = S.newSave('game');
+S.addOwnedCar(steps, 'hatch-fwd', 'good', stockHatch);
+steps.money = 50000;
+const up = stockHatch.engine;
+const [step6, step7] = [stepPrice('hatch-fwd', 'engine', up + 1),
+  stepPrice('hatch-fwd', 'engine', up + 2)];
+U.fitPart(steps, { carId: 'hatch-fwd', stat: 'engine', chosen: up + 2, carName: 'x' });
+check('parts: two levels at once cost both steps, once (' + step6 + ' + ' + step7 + ')',
+  steps.money === 50000 - step6 - step7 && steps.payments.length === 1);
+U.fitPart(steps, { carId: 'hatch-fwd', stat: 'engine', chosen: up + 1, carName: 'x' });
+const half = (price) => Math.round(price / 2 / 5) * 5;
+check('parts: selling one level pays half of that level (' + half(step7) + ' of ' + step7 + ')',
+  steps.payments[0].amount === half(step7));
+U.fitPart(steps, { carId: 'hatch-fwd', stat: 'engine', chosen: up + 2, carName: 'x' });
+U.fitPart(steps, { carId: 'hatch-fwd', stat: 'engine', chosen: up, carName: 'x' });
+check('parts: selling two levels pays half of both (' + (half(step6) + half(step7)) + ')',
+  steps.payments[0].amount === half(step6) + half(step7));
+check('parts: the payments add up to the money', steps.money === 50000
+  + steps.payments.reduce((sum, line) => sum + line.amount, 0));
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);
