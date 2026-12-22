@@ -654,8 +654,8 @@ solid ' + brand.col;
   const fitR = addElement(panel, 'div', '', 'row');
   const fitB = addFitButtons(menu, fitR, { carId, save, pick: () => sel });
   // (Story: BUY and BACK stay in view at the foot of the scrolling pane)
-  if (save) fitR.style.cssText = 'position:sticky;bottom:-14px;padding:8px 0 6px;'
-    + 'background:rgba(20,22,27,.98);z-index:2';
+  if (save) fitR.style.cssText = 'position:sticky;bottom:-14px;padding:8px 0 6px;width:100%;'
+    + 'box-sizing:border-box;background:rgba(20,22,27,1);z-index:2';
   addButton(menu, save ? fitR : panel, '◀ BACK', () => showGarage(menu));
   const showTyre = () => {
     const tyre = tyreOf(sel), brand = TYRE_BRANDS.find((x) => x.id === tyre.brand)!,

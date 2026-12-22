@@ -75,7 +75,7 @@ export function showPartWorn(menu: Menu, carId: string, back: () => void,
   addElement(panel, 'div', `MONEY ${pounds(save.money)} · NEW STOCK AT YOUR MIDNIGHT`
     + (compact ? '' : ' · BUYING FITS IT, THE SET IT REPLACES GOES ON YOUR RACK'), 'sub');
   const grid = addElement(panel, 'div', '');
-  const columns = compact ? 2 : 1;
+  const columns = compact ? 4 : 1;
   grid.style.cssText = `display:grid;gap:6px;`
     + `grid-template-columns:repeat(${columns},minmax(0,1fr))`;
   for (const offer of todaysStock(today.seed)) {

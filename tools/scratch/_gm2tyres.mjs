@@ -30,7 +30,9 @@ const storeWith = (money, rack = []) => ({ v: 1, backedOut: true, save: { v: 1, 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1')).save);
 const press = (page, text) => page.locator('#menu button', { hasText: text }).first().click();
 const overlapFound = (page) => page.evaluate(() => {
+  // (the sticky BUY / BACK foot covers the list scrolled under it: it is checked on its own)
   const rects = [...document.querySelectorAll('#menu h2, #menu .sub, #menu b, #menu button')]
+    .filter((el) => !el.closest('[style*="sticky"]'))
     .map((el) => ({ el, r: el.getBoundingClientRect(), t: (el.textContent || '').trim().slice(0, 24) }))
     .filter((e) => e.r.width > 0 && e.t);
   const out = [];
