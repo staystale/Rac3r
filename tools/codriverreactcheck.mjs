@@ -9,7 +9,7 @@
 //   tip     the car slid sideways on the stage's ground at each of SPEEDS m/s, SEEDS seeds
 //           (a real trip into the two-wheel state): seconds in the tip, whether it rolled
 //   roll    the same, listing the roll: its seconds, the faces it passed through, the bill
-//   wall    the car driven at each of SPEEDS m/s square into the nearest barrier
+//   wall    the car driven at each of SPEEDS m/s square into the nearest solid (a tree or rock)
 //   hits    the game's own damage.hit() with a head-on impact of each of SPEEDS m/s on a mended
 //           car (the sim's call after a collision): the bill one impact adds, hits, wrecked
 //   wreck   head-on impacts of 30 m/s one after another until the car is wrecked
@@ -93,18 +93,17 @@ async function playScene({ scene, speeds, seeds, frames }) {
       rows.push({ what: `${scene} slide ${speed} m/s seed ${seed}`, seen, said: said(since) });
     }
   } else if (scene === 'wall') {
-    const segs = (LEVEL.barriers || []).flatMap((barrier) => barrier._segs || []);
+    // the nearest solid (a tree, rock or wall box) at least 60 m from the start, aimed at square
     let near = null, best = Infinity;
-    for (const seg of segs) {
-      const mx = seg.ax + seg.dx / 2, my = seg.ay + seg.dy / 2, d = Math.hypot(mx - start.x, my - start.y);
-      if (d < best) { best = d; near = { x: mx, y: my, nx: -seg.dy, ny: seg.dx }; }
+    for (const solid of LEVEL.solids || []) {
+      const dist = Math.hypot(solid.x - start.x, solid.y - start.y);
+      if (dist >= 60 && dist < best && Math.min(solid.w, solid.h) >= 0.6) { best = dist; near = solid; }
     }
-    if (!near) rows.push({ what: 'no barrier on this stage' });
+    if (!near) rows.push({ what: 'no solid on this stage' });
     else for (const speed of speeds) {
       rt.step(1800);
-      const len = Math.hypot(near.nx, near.ny) || 1, side = Math.sign(
-        (start.x - near.x) * near.nx + (start.y - near.y) * near.ny) || 1;
-      const ux = near.nx / len * side, uy = near.ny / len * side, since = log.length;
+      const len = best || 1, ux = (start.x - near.x) / len, uy = (start.y - near.y) / len;
+      const since = log.length;
       place(near.x + ux * 40, near.y + uy * 40, Math.atan2(-uy, -ux), speed, 0);
       const seen = sample(360);
       rows.push({ what: `wall ${speed} m/s`, seen, said: said(since) });
