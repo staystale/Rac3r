@@ -28,16 +28,16 @@ function batteredSeat(pic, left, top, width, height) {
   pic.path([[x(0.62), y(0)], [x(0.7), y(-0.08)], [x(0.6), y(-0.14)], [x(0.7), y(-0.22)]], STEEL, thick);
 }
 
-// the bucket seat from the front (12 x 8 cells): headrest, bolsters, a crack
-const SEAT = ['....kkkk....', '....krrk....', '..kkkrrkkk..', '.krrrrkrrrrk', '.krrrrrkrrrk', '.krdrrrkrrdk',
-  '.krrrrrrkrrk', '.kkkkkkkkkkk'];
+// the bucket seat from the side (12 x 9 cells): headrest, a cracked back, the cushion
+const SEAT = ['.....kkk....', '....krrrk...', '....krkrk...', '...krrkrrk..', '..krrrkrrrk.', '.krrrrrkkkkk', 'krrrrrrrrrrk', 'krdrrrrrrrrk',
+  '.kkkkkkkkkk.'];
 const SEAT_KEY = { k: '#14161a', r: RED.mid, d: RED.dark };
 
 /** @returns the WRECKARO sticker: a red bucket seat with a crack and a spring, die-cut */
 export const SHAPED = true;
 
 export function sticker(pic = newPic(18, 10)) {
-  lay(pic, SEAT, 3, 1, SEAT_KEY);
+  lay(pic, SEAT, 3, 0, SEAT_KEY);
   lay(pic, ['.h', 'h.', '.h'], 14, 0, { h: '#c4cad4' });
   return pic;
 }

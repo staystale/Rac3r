@@ -6,9 +6,10 @@ import { layoutBoard } from '../motifs.mjs';
 const RED = rampOf(TONES.red), TAPE = rampOf('#aeb4bd'), WHITE = rampOf('#fbfcfe', 0.4);
 
 /**
- * A roll of duct tape: a thick silver ring, a dark hole, a strip hanging off it.
+ * A roll of duct tape: a silver ring with a dark hole, and a strip unrolling to the right with a
+ * torn, jagged end.
  * @param pic the Pix
- * @param cx px
+ * @param cx px (the ring)
  * @param cy px
  * @param radius px
  */
@@ -16,11 +17,13 @@ function tapeRoll(pic, cx, cy, radius) {
   const w = pic.width, h = pic.height;
   const ring = ovalMask(w, h, cx, cy, radius, radius);
   const hole = ovalMask(w, h, cx, cy, radius * 0.45, radius * 0.45);
-  const strip = polyMask(w, h, [[cx + radius * 0.1, cy + radius * 0.85], [cx + radius * 0.95, cy + radius * 0.6], [cx + radius * 1.05, cy + radius * 1.25], [cx + radius * 0.2, cy + radius * 1.3]]);
+  const top = Math.round(cy + radius * 0.2), thick = Math.max(2, Math.round(radius * 0.7));
+  const reach = Math.round(radius * 3.4), tooth = Math.max(1, Math.round(radius * 0.35));
+  const strip = new Mask(w, h, (x, y) => x >= cx && x <= cx + reach - (y % (tooth * 2) < tooth ? 0 : tooth) && y >= top && y < top + thick);
   outline(pic, ring.plus(strip), '#0b0d12');
-  bevelFill(pic, ring.minus(hole), TAPE);
   fillMask(pic, strip, TAPE.light);
-  outline(pic, ovalMask(w, h, cx, cy, radius * 0.72, radius * 0.72), TAPE.dark);
+  fillMask(pic, boxMask(w, h, Math.round(cx), top, reach, 1, 0).minus(new Mask(w, h, (x) => x > cx + reach - tooth)), TAPE.hi);
+  bevelFill(pic, ring.minus(hole), TAPE);
   fillMask(pic, hole, '#0b0d12');
 }
 
@@ -29,13 +32,13 @@ export const SHAPED = true;
 
 export function sticker(pic = newPic(18, 10)) {
   fieldPlate(pic, RED);
-  tapeRoll(pic, 8, 4.8, 3.8);
+  tapeRoll(pic, 5, 4.5, 3.4);
   return pic;
 }
 
 /** @returns the BOTCH board (312 x 42) */
 export function board() {
   return layoutBoard({ base: TONES.red, rim: rimStops(TAPE), icon: (pic, a) =>
-    tapeRoll(pic, a.left + a.width / 2 - 4, a.top + a.height / 2, 15),
+    tapeRoll(pic, a.left + 12, a.top + a.height / 2 - 2, 11),
   name: 'BOTCH', nameRamp: WHITE, slogan: "IT'LL DO. PROBABLY.", sloganRamp: rampOf('#ffd8d0', 0.4) });
 }
