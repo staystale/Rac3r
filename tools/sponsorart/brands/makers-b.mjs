@@ -28,21 +28,21 @@ function citrone(pic, cx, cy, r) {
   facet(pic, [[cx + r * 0.1, cy - r * 0.8], [cx + r * 0.85, cy - r * 1.1], [cx + r * 0.45, cy - r * 0.6]], '#3aa04a');
 }
 
-// MERSHADY (Mercedes): a big bold three-pointed star in big dark sunglasses
+// MERSHADY (Mercedes): just a big pair of sunglasses - dark lenses with a glint, a bridge and arms
 function mershady(pic, cx, cy, r) {
-  const star = '#8a96ac', hub = [10, 7.6], reach = 6.8;
-  const arms = [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6].map((angle) => {
-    const side = [Math.cos(angle + Math.PI / 2) * 1.6, Math.sin(angle + Math.PI / 2) * 1.6];
-    return { colour: star, poly: [[hub[0] + side[0], hub[1] + side[1]],
-      [hub[0] + Math.cos(angle) * reach, hub[1] + Math.sin(angle) * reach],
-      [hub[0] - side[0], hub[1] - side[1]], hub] };
-  });
-  figure(pic, cx, cy, r, [...arms,
-    { colour: INK, poly: [[7.2, 6.6], [9.7, 6.6], [9.4, 8.6], [7.8, 8.6]] },
-    { colour: INK, poly: [[10.3, 6.6], [12.8, 6.6], [12.2, 8.6], [10.6, 8.6]] },
-    { colour: INK, line: [9.4, 6.6, 10.6, 6.6, 1.1] },
-    { colour: '#8cc8ff', line: [7.9, 7.2, 8.8, 7.2, 1] },
-    { colour: '#8cc8ff', line: [11.2, 7.2, 12, 7.2, 1] },
+  const frame = '#23262e', lens = '#2d4a78', glint = '#bfe4ff';
+  const side = (flip) => {
+    const x = (cell) => (flip ? 20 - cell : cell);
+    const at = (points) => points.map(([px, py]) => [x(px), py]);
+    return [
+      { colour: frame, poly: at([[1.2, 3.8], [9.2, 3.8], [8.8, 9.2], [7.2, 11.6], [3.4, 11.6], [1.6, 8.8]]) },
+      { colour: lens, poly: at([[2.6, 5], [8, 5], [7.7, 8.8], [6.5, 10.4], [4, 10.4], [2.8, 8.2]]) },
+      { colour: glint, line: [x(3.4), 8, x(5), 6, 1] },
+      { colour: frame, line: [x(1.4), 4.4, x(0.6), 2.6, 1.2] },
+    ];
+  };
+  figure(pic, cx, cy, r, [...side(false), ...side(true),
+    { colour: frame, line: [8.6, 5.4, 11.4, 5.4, 1.5] },
   ]);
 }
 
