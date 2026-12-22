@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 // a switch is read as the level list loads, so it is set before the import (the circuits behind
 // a switch are measured too, so their lengths are stored when the switch passes)
 process.env.ALBERTPARK = '1';
+process.env.REDBULLRING = '1';
 const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');

@@ -448,4 +448,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'hammerhead, a marking that is not what the UK uses, a mission route that no longer '
       + 'works, or anything different with the switch off.',
   },
+  {
+    id: 'redbullring',
+    added: '2026-12-22',
+    name: 'Red Bullock Ring: the Red Bull Ring GP circuit (Spielberg) at 1/2 (2.2 km), the '
+      + 'steep climb to the Remus hairpin and the long way down',
+    where: 'Test link + &redbullring=1: TRACK SELECT, F1 CIRCUITS, Red Bullock Ring',
+    try: 'A lap: the start straight and the pits, the uphill right at Turn 1, the climb to the '
+      + 'Remus hairpin, the long straight down to Schlossgold, the downhill corners, the last two '
+      + 'right-handers back onto the straight; then a race with the AI. Look at the hillside, the '
+      + 'woods, the stands and the tyre walls.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
+      + 'lap, trees or stands on the road, the pit lane not joining the track, a hill that '
+      + 'throws the car or the camera, anything different with the switch off.',
+  },
 ];

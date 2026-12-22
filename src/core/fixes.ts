@@ -248,4 +248,8 @@ export const FIX = {
   // each hill and dip with its height read from the ground (world/levels/testgrounds*.ts); off,
   // both levels as they were
   testgrounds2: atLoad('testgrounds2'),
+  // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
+  // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
+  // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
+  redbullring: atLoad('redbullring'),
 };

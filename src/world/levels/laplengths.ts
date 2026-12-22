@@ -65,6 +65,7 @@ export const LAP_METRES: Record<string, number> = {
   'pembreezy': 1159.0,
   'pembreezyrx': 2044.8,
   'prescot-free': 1032.0,
+  'redbullring': 2152.7,
   'safari': 3900.0,
   'sardinia': 4090.0,
   'shelsley-squalls': 912.5,
