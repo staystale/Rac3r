@@ -576,6 +576,9 @@ export const CAR_TRIM: Record<string, number> = {
   'yawris-gr': -0.84,
   'lanced-evo9': -1.24,
   'flabia-vrs': 1.12,
+  'imprezah-gc8': 0.01,
+  'escourt-cossie': 0.03,
+  'pollo-gti6c': 0.12,
 };
 export const CAR_IDLE_TRIM: Record<string, number> = {
   'hatch-fwd': 0.09,
@@ -795,4 +798,7 @@ export const CAR_IDLE_TRIM: Record<string, number> = {
   'yawris-gr': -0.16,
   'lanced-evo9': 0.73,
   'flabia-vrs': -0.28,
+  'imprezah-gc8': 0.1,
+  'escourt-cossie': 0.1,
+  'pollo-gti6c': 0.08,
 };
