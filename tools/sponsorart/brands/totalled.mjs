@@ -1,6 +1,6 @@
 // brands/totalled.mjs - TOTALLED (the Total parody): a four-colour roundel, dented, with a crack
 // through it - it has been written off.
-import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, Mask, bevelFill } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, Mask, bevelFill, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf(TONES.red), ORANGE = rampOf(TONES.orange), BLUE = rampOf(TONES.blue);
@@ -28,16 +28,15 @@ function writtenOff(pic, cx, cy, radius) {
     [cx + radius * 0.15, cy + radius * 0.4], [cx - radius * 0.05, cy + radius]], '#0b0d12', thick);
 }
 
-/** @returns the TOTALLED sticker (18 x 10): a four-colour roundel with a crack through it */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#1d2028'));
-  const disc = ovalMask(18, 10, 9, 5, 4.4, 4.4);
-  outline(pic, disc, '#0b0d12');
+/** @returns the TOTALLED sticker: a four-colour roundel with a black crack through it, die-cut */
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  const disc = ovalMask(18, 10, 9, 5, 4.8, 4.8);
   for (const [colour, qx, qy] of [[RED.mid, 0, 0], [ORANGE.mid, 1, 0], [BLUE.mid, 0, 1], [YELLOW.mid, 1, 1]]) {
     fillMask(pic, disc.minus(new Mask(18, 10, (x, y) => (x >= 9 ? 1 : 0) !== qx || (y >= 5 ? 1 : 0) !== qy)), colour);
   }
-  for (const [x, y] of [[9, 1], [8, 2], [9, 3], [8, 4], [9, 5], [10, 6], [9, 7], [10, 8]]) pic.set(x, y, '#0b0d12');
+  for (const [x, y] of [[9, 0], [8, 1], [9, 2], [8, 3], [9, 4], [10, 5], [9, 6], [10, 7], [9, 8], [10, 9]]) pic.set(x, y, '#0b0d12');
   return pic;
 }
 

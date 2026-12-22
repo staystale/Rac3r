@@ -374,6 +374,22 @@ export function lay(pic, rows, left, top, key) {
   }));
 }
 
+/**
+ * Lays a small picture given as rows of letters, every cell a scale x scale block (a hand-laid
+ * sticker enlarged for a board).
+ * @param pic the Pix
+ * @param rows the picture
+ * @param left px
+ * @param top px
+ * @param scale whole-number zoom
+ * @param key letter -> colour
+ */
+export function layScaled(pic, rows, left, top, scale, key) {
+  rows.forEach((row, rowAt) => [...row].forEach((cell, cellAt) => {
+    if (key[cell]) pic.rect(left + cellAt * scale, top + rowAt * scale, scale, scale, key[cell]);
+  }));
+}
+
 /** @returns a new picture of the sticker size */
 export function newPic(width, height) {
   return new Pix(width, height);
@@ -415,4 +431,46 @@ export function boardPlate(base, stops = CHROME) {
   const pic = new Pix(312, 42), whole = boxMask(312, 42, 0, 0, 312, 42, 3);
   plate(pic, whole.eroded(1), 2, rampOf(base), stops);
   return { pic, inner: whole.eroded(5) };
+}
+
+
+/**
+ * The field of a box sticker (a dark or coloured plate the art sits on); a die-cut sticker has no
+ * field, so this draws nothing when the picture is marked shaped (pic.shaped).
+ * @param pic the Pix
+ * @param ramp the field's rampOf() ramp
+ */
+export function fieldPlate(pic, ramp) {
+  if (!pic.shaped) plate(pic, boxMask(pic.width, pic.height, 0, 0, pic.width, pic.height, 1), 0, ramp);
+}
+
+/**
+ * The thin coloured rim inside a box sticker's field (nothing on a die-cut sticker).
+ * @param pic the Pix
+ * @param colour '#rrggbb'
+ */
+export function fieldRim(pic, colour) {
+  if (!pic.shaped) outline(pic, boxMask(pic.width, pic.height, 1, 1, pic.width - 2, pic.height - 2, 0), colour);
+}
+
+// the white of a die-cut sticker's cut border
+export const CUT_WHITE = '#f6f8fa';
+
+/**
+ * Makes a die-cut sticker: the art on a see-through ground gets a 1 px white cut border all round
+ * its outline (8 neighbours, so corners are round), like a real sticker cut to the shape of the
+ * thing on it. The picture grows by 1 px on every side to hold the border.
+ * @param pic the Pix with the art (see-through where there is none)
+ * @returns a new Pix 2 px wider and taller
+ */
+export function dieCut(pic) {
+  const out = new Pix(pic.width + 2, pic.height + 2);
+  const has = (x, y) => x >= 0 && y >= 0 && x < pic.width && y < pic.height && pic.cells[y * pic.width + x] !== null;
+  for (let y = -1; y <= pic.height; y++) {
+    for (let x = -1; x <= pic.width; x++) {
+      if (has(x, y)) out.set(x + 1, y + 1, pic.cells[y * pic.width + x]);
+      else if ([-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => has(x + dx, y + dy)))) out.set(x + 1, y + 1, CUT_WHITE);
+    }
+  }
+  return out;
 }

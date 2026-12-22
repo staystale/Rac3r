@@ -1,8 +1,7 @@
 // brands/dodgydave.mjs - DODGY DAVE'S DISCOUNT MOTORS (local): a garish red, white and blue sale
 // sign, a very cheap car, and a mileage that "is a state of mind".
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, polyMask, boardPlate, bevelText, textMask, outline, fillMask,
-  newPic, boxMask, plate } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, boxMask, plate } from '../style.mjs';
 import { carSide } from '../motifs.mjs';
 
 const RED = rampOf(TONES.red), WHITE = rampOf('#fbfcfe', 0.4), BLUE = rampOf(TONES.blue);

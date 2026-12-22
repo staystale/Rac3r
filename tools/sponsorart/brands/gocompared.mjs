@@ -1,8 +1,7 @@
 // brands/gocompared.mjs - GO COMPARED (national, the GoCompare parody): green and white, and two
 // cars on a pair of scales that both weigh exactly the same. "Both quotes the same*".
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, boardPlate, bevelText, textMask, fillMask, newPic, boxMask, plate,
-  lineMask, badgePart } from '../style.mjs';
+import { TONES, rampOf, rimStops, boardPlate, bevelText, textMask, fillMask, newPic, boxMask, plate, lineMask, badgePart } from '../style.mjs';
 import { carSide } from '../motifs.mjs';
 
 const GREEN = rampOf('#12a150'), WHITE = rampOf('#fbfcfe', 0.4), PURPLE = rampOf('#5a2ca0');

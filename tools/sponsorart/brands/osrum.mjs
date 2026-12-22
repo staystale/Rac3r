@@ -1,5 +1,5 @@
 // brands/osrum.mjs - OSRUM (the Osram parody): a light bulb, orange, and it is half full of rum.
-import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, Mask, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const ORANGE = rampOf(TONES.orange), RUM = rampOf('#c26a14'), WHITE = rampOf('#fbfcfe', 0.4);
@@ -32,9 +32,10 @@ function rumBulb(pic, cx, top, width, height) {
 }
 
 /** @returns the OSRUM sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, ORANGE);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, ORANGE);
   rumBulb(pic, 9, 1, 7, 8);
   return pic;
 }

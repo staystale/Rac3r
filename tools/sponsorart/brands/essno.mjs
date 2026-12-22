@@ -1,7 +1,7 @@
 // brands/essno.mjs - ESSNO (the Esso parody): a blue oval with a white rim and red letters - and
 // the answer is NO.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, newPic, boxMask, chromeRim, outline, bevelFill, bevelText, textMask } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, newPic, boxMask, chromeRim, outline, bevelFill, bevelText, textMask, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const BLUE = rampOf('#1d3f9a'), RED = rampOf(TONES.red), WHITE = rampOf('#fbfcfe', 0.4);
@@ -24,13 +24,15 @@ function blueOval(pic, cx, cy, rx, ry, rim) {
   return whole.eroded(rim);
 }
 
-/** @returns the ESSNO sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  blueOval(pic, 8.5, 4.5, 8.6, 4.6, 1);
-  const size = { width: 18, height: 10 };
-  fillMask(pic, textMask(FACES.small, 'NO', size, 5, 3, 1).shifted(1, 1), RED.mid);
-  fillMask(pic, textMask(FACES.small, 'NO', size, 5, 3, 1), '#ffffff');
+/** @returns the ESSNO sticker: a bigger blue oval with a big white NO, die-cut */
+export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
+
+export function sticker(pic = newPic(20, 14)) {
+  blueOval(pic, 9.5, 6.5, 9.6, 6.6, 1);
+  const size = { width: 20, height: 14 };
+  fillMask(pic, textMask(FACES.big, 'NO', size, 4, 3, 1).shifted(1, 1), '#0b1d5a');
+  fillMask(pic, textMask(FACES.big, 'NO', size, 4, 3, 1), '#ffffff');
   return pic;
 }
 

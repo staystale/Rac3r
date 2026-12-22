@@ -1,8 +1,7 @@
 // brands/lamburghini.mjs - LAMBURGHINI (the Lamborghini parody): the gold-rimmed black shield, but
 // the beast is a RAM (not a bull): a gold ram's head with big curled horns. "RAM-PANT".
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, GOLD, shieldMask, ovalMask, lineMask, boardPlate, bevelText,
-  textMask, outline, fillMask, newPic, plate, bevelFill, polyMask, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, GOLD, shieldMask, ovalMask, lineMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, plate, bevelFill, polyMask, Mask, fieldPlate, fieldRim } from '../style.mjs';
 
 const GOLDR = rampOf(TONES.gold), BLACK = rampOf('#1a1b20'), SIZE = { width: 312, height: 42 };
 
@@ -49,8 +48,9 @@ function ramHead(pic, cx, cy, unit) {
 }
 
 /** @returns the LAMBURGHINI sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
   const shield = shieldMask(18, 10, 4.5, 0, 9, 10);
   plate(pic, shield, 1, BLACK, GOLD);
   ramHead(pic, 9, 5, 1);

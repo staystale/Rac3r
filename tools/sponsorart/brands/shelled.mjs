@@ -1,6 +1,6 @@
 // brands/shelled.mjs - SHELLED (the Shell parody): yellow and red, and the scallop shell has two
 // googly eyes: it is alive and it has had enough.
-import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, Mask, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const YELLOW = rampOf(TONES.yellow), RED = rampOf(TONES.red);
@@ -33,9 +33,10 @@ function eyedShell(pic, cx, bottom, radius) {
 }
 
 /** @returns the SHELLED sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, RED);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, RED);
   eyedShell(pic, 9, 8, 7);
   return pic;
 }

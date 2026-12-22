@@ -1,8 +1,7 @@
 // brands/halfwords.mjs - HALFWORDS (national, the Halfords parody): orange and black, and the joke
 // is in the name: HALF is whole, WORDS has only its top half.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, boardPlate, bevelText, textMask, newPic, boxMask, plate, Mask,
-  fillMask } from '../style.mjs';
+import { TONES, rampOf, rimStops, boardPlate, bevelText, textMask, newPic, boxMask, plate, Mask, fillMask } from '../style.mjs';
 
 const ORANGE = rampOf('#f47b20'), BLACK = rampOf('#1a1a1e'), WHITE = rampOf('#fbfcfe', 0.4);
 const SIZE = { width: 312, height: 42 };

@@ -1,8 +1,7 @@
 // brands/kwikfib.mjs - KWIK FIB (national, the Kwik Fit parody): blue and yellow, and a face with a
 // very long nose, because a fib grows it. "Fitted in 5 minutes*".
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
 
 const YELLOW = rampOf(TONES.yellow), BLUE = rampOf('#1f4fb0'), RED = rampOf(TONES.red);
 const NOSE = rampOf('#f08a3a'), SIZE = { width: 312, height: 42 };
@@ -31,9 +30,10 @@ function fibber(pic, cx, cy, radius, nose) {
 }
 
 /** @returns the KWIK FIB sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLUE);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, BLUE);
   fibber(pic, 6, 5, 3.6, 7);
   return pic;
 }

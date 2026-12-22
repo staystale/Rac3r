@@ -10,6 +10,7 @@ import { Pix, rgbOf } from '../thumbart/pixels.mjs';
 import { encodePng } from '../lib/png.mjs';
 import { SPONSOR_BRANDS, STICKER_PX, BOARD_PX } from '../../src/sponsors.ts';
 import { DESIGNS } from './brands/index.mjs';
+import { dieCut } from './style.mjs';
 import { FACES, writeText } from './font.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -21,10 +22,26 @@ const PREVIEW = args[0] || path.join(ROOT, 'tools', 'scratch', 'sponsor-preview'
 const SHEET_BACK = '#3b4350', SHEET_INK = '#f2f2ee', GAP = 12;
 
 const STICKER_SIZE = STICKER_PX, BOARD_SIZE = BOARD_PX;
+
+/**
+ * A brand's sticker: a box sticker as drawn, a SHAPED one drawn on a see-through ground and die-cut.
+ * @param id the brand id
+ * @returns the Pix
+ */
+function stickerOf(id) {
+  const design = DESIGNS[id];
+  if (!design.SHAPED) return design.sticker();
+  const size = design.STICKER_SIZE || { width: 18, height: 10 };
+  const pic = new Pix(size.width, size.height);
+  pic.shaped = true;
+  design.sticker(pic);
+  return dieCut(pic);
+}
+
 // (the designs are checked against the sizes the game draws them at)
 for (const brand of SPONSOR_BRANDS) {
-  const made = [DESIGNS[brand.id].sticker(), DESIGNS[brand.id].board()];
-  if (made[0].width !== STICKER_PX.width || made[0].height !== STICKER_PX.height
+  const made = [stickerOf(brand.id), DESIGNS[brand.id].board()];
+  if (made[0].width > STICKER_PX.width || made[0].height > STICKER_PX.height
     || made[1].width !== BOARD_PX.width || made[1].height !== BOARD_PX.height) {
     throw new Error(brand.id + ': a picture is not the size in src/sponsors.ts');
   }
@@ -70,7 +87,7 @@ const sheet = new Pix(BOARD_SIZE.width * BOARD_BIG + GAP * 2, shown.length * blo
 sheet.rect(0, 0, sheet.width, sheet.height, SHEET_BACK);
 let top = GAP;
 for (const brand of SPONSOR_BRANDS) {
-  const sticker = DESIGNS[brand.id].sticker(), board = DESIGNS[brand.id].board();
+  const sticker = stickerOf(brand.id), board = DESIGNS[brand.id].board();
   for (const [kind, pic] of [['sticker', sticker], ['board', board]]) {
     fs.writeFileSync(path.join(OUT, `${brand.id}-${kind}.png`),
       encodePng(pic.width, pic.height, rgbaOf(pic)));

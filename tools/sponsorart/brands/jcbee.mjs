@@ -1,8 +1,7 @@
 // brands/jcbee.mjs - JCBEE (the JCB parody): the black and yellow banner, with a bee in a hard hat
 // for the joke. JC in yellow, BEE in white.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, plate, bevelFill, boxMask, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, plate, bevelFill, boxMask, Mask } from '../style.mjs';
 
 const YELLOW = rampOf(TONES.yellow), BLACK = rampOf('#1b1b1f'), WHITE = rampOf('#fbfcfe', 0.4);
 const SIZE = { width: 312, height: 42 };

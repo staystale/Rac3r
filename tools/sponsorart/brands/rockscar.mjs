@@ -1,6 +1,6 @@
 // brands/rockscar.mjs - ROCKSCAR (energy drink, the Rockstar parody): black and gold, and the star
 // is a boulder with a crack across it that somebody has put a plaster on.
-import { TONES, rampOf, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, GOLD } from '../style.mjs';
+import { TONES, rampOf, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, GOLD, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const GOLDR = rampOf(TONES.gold), ROCK = rampOf('#8a8f98'), PLASTER = '#f3dcc0';
@@ -29,10 +29,11 @@ function scarredRock(pic, left, top, width, height) {
 }
 
 /** @returns the ROCKSCAR sticker (18 x 10): a grey boulder with a plaster across it */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#17181c'));
-  outline(pic, boxMask(18, 10, 1, 1, 16, 8, 0), GOLDR.mid);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, rampOf('#17181c'));
+  fieldRim(pic, GOLDR.mid);
   const rock = ovalMask(18, 10, 9, 5.2, 6.2, 3.6);
   outline(pic, rock, '#0b0d12');
   bevelFill(pic, rock, ROCK);
