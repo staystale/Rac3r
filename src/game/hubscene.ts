@@ -4,7 +4,7 @@
 // the menu mode with no driver: the vehicle stands, held (game/sim.ts), engine off. Nothing here
 // runs unless the hub is up (shared.hub).
 import { releaseCar } from '../ai/standing.ts';
-import { myPitch } from '../world/levels/storyhubmap.ts';
+import { myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER, IS_CLOUD_FLY, bankSpan,
@@ -185,6 +185,49 @@ export function snapOnVehicle(): boolean {
 
 /** @returns how long your vehicle is on the screen now (css px) */
 export const vehicleLengthPx = (): number => game.car.spec.len * basePpm() * (current?.zoom ?? 1);
+
+// the TYRE RACK view: m of margin round the stacks, the highest zoom it takes (the view zooms out
+// only as the rack grows)
+const RACK_VIEW = { marginM: 2.5, maxZoom: 1.6 };
+
+/**
+ * The view that puts a world box in a free rectangle as large as it fits.
+ * @param box the box, m
+ * @param area the free rectangle
+ * @returns the held view
+ */
+function boxView(box: { x0: number; y0: number; x1: number; y1: number }, area: Free): Scene {
+  const ppm = basePpm(), zoom = Math.max(ZOOM_MIN, Math.min(RACK_VIEW.maxZoom,
+    area.w / (ppm * (box.x1 - box.x0)), area.h / (ppm * (box.y1 - box.y0))));
+  return viewAt({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }, zoom, area);
+}
+
+/**
+ * TYRE RACK (in the garage): eases the view to frame the vehicle and every stack of the rack in
+ * the free part of the screen (it zooms out only as the rack grows).
+ * @param area the part of the screen the panel leaves free
+ * @param sets how many sets the rack holds
+ */
+export function frameRack(area: Free, sets: number): void {
+  const spots = rackSpots(Math.max(1, sets)), car = game.car, grow = RACK_VIEW.marginM;
+  const rack = { x0: Math.min(...spots.map((spot) => spot[0])) - grow,
+    y0: Math.min(...spots.map((spot) => spot[1])) - grow,
+    x1: Math.max(...spots.map((spot) => spot[0])) + grow,
+    y1: Math.max(...spots.map((spot) => spot[1])) + grow };
+  const half = car.spec.len / 2, onPitch = Math.abs(car.x - myPitch().pad.x) < myPitch().pad.w;
+  const both = { x0: Math.min(rack.x0, car.x - half), y0: Math.min(rack.y0, car.y - grow),
+    x1: Math.max(rack.x1, car.x + half), y1: Math.max(rack.y1, car.y + grow) };
+  const goal = boxView(onPitch ? both : rack, area);
+  const screen = { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H };
+  ease(current ?? viewAt(car, GARAGE_ZOOM, screen), goal, () => undefined);
+}
+
+/** TYRE RACK left: the view eases back in on the vehicle, as the garage holds it. */
+export function frameCar(): void {
+  const car = game.car, screen = { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H };
+  ease(current ?? viewAt(car, GARAGE_ZOOM, screen), viewAt(car, GARAGE_ZOOM, screen),
+    () => undefined);
+}
 
 /** Eases the view back out to the pitch (the garage was left). */
 export function zoomBack(): void {
