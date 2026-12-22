@@ -30,10 +30,11 @@ export const MONTREAL_SPEC: VenueSpec = {
   start: [267.3, 723.7],
   startOnLine: true,
   pitLane: 'Pit Lane',
-  // the pit lane's exit lies inside the first corner after the straight (the road's measure folds there)
+  // the pit lane's exit lies inside the first corner after the straight (the road's measure
+  // folds there)
   pitCuts: true,
-  // L'Epingle's legs lie 18 game m apart: at 10 the trace cut the hairpin off (75 m short, a lap of 2026 m for
-  // 2180); at 9.5 and below the mapped hairpin stays (tools/scratch/gn-trace.mjs)
+  // L'Epingle's legs lie 18 game m apart: at 10 the trace cut the hairpin off (75 m short, a lap
+  // of 2026 m for 2180); at 9.5 and below the mapped hairpin stays (tools/scratch/gn-trace.mjs)
   minR: 9,
   hills: [],
   banks: [],

@@ -53,6 +53,7 @@ export const LAP_METRES: Record<string, number> = {
   'malarkey-oval': 833.7,
   'mexico': 2520.0,
   'moanaco': 1629.2,
+  'montreal': 2178.3,
   'monza': 2889.3,
   'mugello': 2624.1,
   'naffcar': 1012.7,
