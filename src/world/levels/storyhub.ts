@@ -22,7 +22,9 @@ const PAD = { w: 14, h: 7.5 };
 // the floor: its half sizes (the public road runs along its east end)
 // the kerb lines' colour (a pale pavement grey, as the Test Centre's)
 const KERB_COLOUR = '#c4c7cc';
-const FLOOR_HALF_X_M = 230, FLOOR_HALF_Y_M = 110;
+// (north-south it runs on well past the park: the fly comes down from the south over fields,
+// and the camera starts its landing several hundred metres short of the home)
+const FLOOR_HALF_X_M = 230, FLOOR_HALF_Y_M = 700;
 
 /** A painted box (centre and size, m): a pitch's marked edge. */
 const box = (x: number, y: number, width: number, height: number): Paint =>

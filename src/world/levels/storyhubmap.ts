@@ -10,9 +10,9 @@ import type { Point } from '../types.ts';
 // the site road: the centre line's rectangle (m), its corner radius and width, the point gap
 export const SITE = { x0: -70, x1: 76, y0: -34, y1: 34, cornerM: 9, widthM: 5.5, stepM: 1.5 };
 // the exit road (from the site road's south side to the public road) and the public road (x, its
-// half length)
+// half length: it runs the floor's length, past the park both ways)
 export const EXIT = { fromX: 66, toX: 190, y: 34, widthM: 5.5 };
-export const PUBLIC = { x: 190, halfM: 90, widthM: 7 };
+export const PUBLIC = { x: 190, halfM: 690, widthM: 7 };
 
 // m: a pitch's rows. A front strip (the vehicle's) lies next to the road, the caravan behind it
 export const FRONT_OFF_M = 7;   // the front strip's middle, off the road's centre line
