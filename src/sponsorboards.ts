@@ -3,6 +3,7 @@
 // (a tyre brand, a fuel station, a sponsor without approved art yet) shows one approved sponsor,
 // chosen from the level and the board's place, so it is the same on every visit. Any other board
 // (FINISH, STOP, a place or an event) is not an advert and keeps its label.
+import { FIX } from './core/fixes.ts';
 import { SPONSOR_BRANDS } from './sponsors.ts';
 import type { SponsorBrand } from './sponsors.ts';
 import { TYRE_BRANDS } from './cars.ts';
@@ -46,6 +47,32 @@ function hashText(text: string): number {
 }
 
 /**
+ * Whether a board's label names an advert: a sponsor, a tyre brand or a fuel station.
+ * @param label the board's label, upper case
+ * @returns true when it does
+ */
+function isAdvertLabel(label: string): boolean {
+  return ADVERT_NAMES.some((name) => hasName(label, name));
+}
+
+// m: a board narrower than this is a small sign (a speed sign, an exit panel), not a banner
+export const ADVERT_MIN_M = 10;
+
+/**
+ * Whether a board is an OLD-STYLE BANNER (?stagesigns): a long board that shows only its label (a
+ * place, STOP, FINISH, JUMP, an advert with no sponsor picture). The game has no such signs; an
+ * advert showing a sponsor's picture (?sponsorboards) and the small signs are not banners.
+ * @param board the board prop (kind, label, width, blue)
+ * @returns true when it is not to be drawn, lit or made solid
+ */
+export function isOldBanner(
+  board: { kind: string; label?: string; signW?: number; blue?: boolean }): boolean {
+  if (!FIX.stagesigns || board.kind !== 'board' || board.blue) return false;
+  if ((board.signW ?? ADVERT_MIN_M) < ADVERT_MIN_M || FIX.stickersample) return false;
+  return !(FIX.sponsorboards && isAdvertLabel((board.label || '').toUpperCase()));
+}
+
+/**
  * The sponsor a board advertises, kept per board (nothing is built again each frame).
  * @param board the board prop (label, x, y in metres)
  * @param levelId the level it stands in
@@ -60,7 +87,7 @@ export function sponsorOfBoard(
   const approved = SPONSOR_BRANDS.filter((brand) => brand.approved);
   let chosen: SponsorBrand | null = null;
   if (own && own.approved) chosen = own;
-  else if (own || ADVERT_NAMES.some((name) => hasName(label, name))) {
+  else if (isAdvertLabel(label)) {
     const seed = levelId + ':' + Math.round(board.x) + ':' + Math.round(board.y);
     chosen = approved[hashText(seed) % approved.length];
   }

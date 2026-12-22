@@ -7,7 +7,7 @@ import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 import { FIX } from '../../core/fixes.ts';
 import { SPONSOR_BRANDS, sponsorImage } from '../../sponsors.ts';
-import { sponsorOfBoard } from '../../sponsorboards.ts';
+import { ADVERT_MIN_M, isOldBanner, sponsorOfBoard } from '../../sponsorboards.ts';
 import { LEVEL } from '../../world/state.ts';
 import { PLANE_SPAN_M, SCULPTURE_M } from '../../world/barriers.ts';
 
@@ -518,8 +518,6 @@ export function boardAccent(prop: Prop): string {
 // drawn, so the four brands show on the boards nearest the player
 const SAMPLE_BOARD_BRAND = new WeakMap<Prop, number>();
 let boardsDealt = 0;
-// a board narrower than this is a small sign (a speed sign, an exit panel), not an advert
-const ADVERT_MIN_M = 10;
 // sin(2 x rotation) above this (about 0.6 degrees off a quarter turn) counts as turned
 const TURNED_MIN = 0.02;
 
@@ -552,6 +550,9 @@ function sponsorPicture(prop: Prop): HTMLImageElement | null {
  */
 export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   const { view } = propCtx;
+  if (isOldBanner(prop)) return;
+  // (?stagesigns: never upside down, as a footbridge's label)
+  if (FIX.stagesigns && Math.cos(prop.rot || 0) < 0) view.ctx.rotate(Math.PI);
   // Heavy timber support posts
   const boardW = (prop.signW ?? BOARD_W_M) * ppm,
     boardH = BOARD_H_M * ppm;

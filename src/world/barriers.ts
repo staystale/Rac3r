@@ -5,6 +5,7 @@ import { hoodooSpires, archShape } from './formations.ts';
 import { WRECK_M, SHACK_M, GAS_SHOP, GAS_PUMPS, GAS_POSTS } from './desertjunk.ts';
 import { SERVICES_HALL } from './stationbrands.ts';
 import { LEVEL } from "./state.ts";
+import { isOldBanner } from "../sponsorboards.ts";
 import { LAB_START } from "./labstart.ts";
 import {
   GRID_REACH_M, barrierCellOf, barriersNear, noteBarrierBuilt, refileBarrier, segsNear,
@@ -309,7 +310,7 @@ function addFormationSolids(out: Solid[], prop: Prop): boolean {
 export function solidsFromProps(props: Prop[]): Solid[] {
   const out: Solid[] = [];
   for (const prop of props) {
-    if (addStructureSolids(out, prop)) continue;
+    if (isOldBanner(prop) || addStructureSolids(out, prop)) continue;
     if (addFurnitureSolids(out, prop)) continue;
     if (addFormationSolids(out, prop)) continue;
     addSmallSolids(out, prop);

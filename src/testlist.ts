@@ -203,6 +203,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'different without the switch.',
   },
   {
+    id: 'stagesigns',
+    added: '2026-12-22',
+    name: 'Stage signs: boards the right way up, no long text banners',
+    where: 'Any link + &stagesigns=1 (with &sponsorboards=1 too): a generated stage such as '
+      + 'Pen-y-cowpatt, Killder, Sweaty Lamb, a circuit, at night and by day',
+    try: 'Drive a stage both ways round its bends. No long dark banner (STAGE, STOP, FINISH, '
+      + 'JUMP, CREST, RAC3R) lies by the road. The yellow crest signs warn of the jumps. A sponsor '
+      + 'board, if one stands, reads the right way up wherever the road runs.',
+    wrong: 'Any long text banner still there, a sign upside down or mirrored, a crest with no '
+      + 'yellow sign, an invisible wall where a banner was, a slower frame rate, anything '
+      + 'different without the switch.',
+  },
+  {
     id: 'stickersample',
     added: '2026-12-21',
     name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',
