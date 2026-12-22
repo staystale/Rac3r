@@ -78,8 +78,9 @@ for (const mode of ['off', 'on']) {
     + "&& document.querySelector('.hmenu')", null, { timeout: 240000 });
   await page.waitForTimeout(3000);
   // (the pad's east part, where the rack stands: from the scene's own world-to-screen)
-  const box = await page.evaluate(() => {
-    const hub = window.__game.menu.api.hub, from = hub.screenAt(36, 42), to = hub.screenAt(64, 53);
+  const box = await page.evaluate(async () => {
+    const hub = await import('/src/game/hubscene.ts'), from = hub.screenAt(36, 42);
+    const to = hub.screenAt(64, 53);
     return { x: Math.max(0, from.x), y: Math.max(0, from.y), width: to.x - from.x,
       height: to.y - from.y };
   });
