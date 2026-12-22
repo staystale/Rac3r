@@ -8,10 +8,12 @@
 // reads 4258 m). OSM maps every piece with its corner name, the pit lane (Pitstraat), the main
 // grandstand and pit building, the paddock, the gravel beds (natural=shingle), the dune sand and
 // the circuit's fences and walls; the short links of the old chicane bypasses and every other
-// road are left out. EU-DEM heights (25 m) fitted as 8 hills (the dunes lift the lap 5 m, rms 0.5
+// road are left out. The dune scrub and sand are pads of long grass and sand (venues/
+// zandvoortdunes.ts). EU-DEM heights (25 m) fitted as 8 hills (the dunes lift the lap 5 m, rms 0.5
 // real m on the lap); the two banked corners (18 degrees, 14 m road) are the venue camber
 // (world/terrain.ts camberTable). North up.
 import { ZANDVOORT_VENUE } from "./venues/zandvoort.ts";
+import { ZANDVOORT_DUNES } from "./venues/zandvoortdunes.ts";
 import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Camber, Level } from "../types.ts";
@@ -77,15 +79,9 @@ export const ZANDVOORT_SPEC: VenueSpec = {
     { at: [-70, 420], label: 'DUNFLOP' },
     { at: [2, -30], label: 'ZANDVROOM' },
   ],
-  // the dune sand the map carries north of the circuit (tools/scratch/gk-sand.mjs: each mapped
-  // natural=sand within 260 m of the lap, as its turned rectangle; real m)
-  pads: [
-    { at: [157, -463], w: 109, h: 29, rot: 2.72, surface: 'sand' },
-    { at: [85, -535], w: 49, h: 22, rot: 0.08, surface: 'sand' },
-    { at: [139, -557], w: 79, h: 48, rot: 3.03, surface: 'sand' },
-    { at: [-1, -498], w: 66, h: 120, rot: -0.96, surface: 'sand' },
-    { at: [72, -411], w: 64, h: 68, rot: 2.28, surface: 'sand' },
-  ],
+  // the dune ground (tools/scratch/gk-dunes.mjs): the mapped sand as the game's sand and the mapped
+  // scrub as long grass, inside the venue's bounds and off the road and everything laid
+  pads: ZANDVOORT_DUNES,
   // the circuit opened in 1948
   seed: 1948,
   followRails: true,

@@ -12,7 +12,9 @@ const LEVEL = process.env.LEVEL || 'zandvoort';
 const SWITCH = process.env.SWITCH === undefined ? '&zandvoort=1' : process.env.SWITCH;
 // lap distance (game m, 0 at the start of the start straight): the corners, the pit lane's entry
 // and exit (the mapped lane runs from 55 m to about 420 m)
-const SPOTS = (process.env.SPOTS ? JSON.parse(process.env.SPOTS) : [['pitentry', 60], ['tarzan', 365],
+// (SPOTS=name:metres,name:metres picks the spots)
+const SPOTS = (process.env.SPOTS ? process.env.SPOTS.split(',').map((item) => [item.split(':')[0],
+  Number(item.split(':')[1])]) : [['pitentry', 60], ['tarzan', 365],
   ['gerlach', 530], ['hugenholtz', 605], ['hunserug', 700], ['slotemaker', 850], ['scheivlak', 1020],
   ['masters', 1215], ['backstraight', 1600], ['hansernst', 1760], ['kumho', 1940], ['arie', 2060],
   ['pitexit', 420]]);

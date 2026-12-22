@@ -48,6 +48,11 @@ const wanted = (el) => {
   if (tags.leisure === 'swimming_pool' || tags.amenity === 'parking_space') return false;
   if (tags.highway && tags.highway !== 'raceway') return false;
   if (tags.natural === 'coastline' || tags.natural === 'beach') return false;
+  // water: only the golf course's tagged water hazard is a pond the map confirms; the other
+  // natural=water polygons (the 3dShapes import, no water=pond tag), the multipolygon lake and the
+  // infiltration basin are left out (round 2: if in doubt, drop)
+  if (tags.natural === 'water' && tags.golf !== 'water_hazard') return false;
+  if (tags.landuse === 'basin') return false;
   return true;
 };
 const geometryOf = (el) => el.geometry
