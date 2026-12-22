@@ -2,7 +2,7 @@
 // a can of oil with a soft-serve swirl on top.
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate } from '../style.mjs';
+  fillMask, newPic, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
 
 const BLUE = rampOf(TONES.sky), CREAM = rampOf('#fff1c8', 0.55), NAVY = rampOf('#1d4f8a');
 const SIZE = { width: 312, height: 42 };
@@ -34,9 +34,10 @@ function swirlCan(pic, left, top, width, height) {
 }
 
 /** @returns the CREEM OIL sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLUE);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, BLUE);
   swirlCan(pic, 4, 0, 10, 10);
   return pic;
 }

@@ -1,6 +1,6 @@
 // brands/wreckaro.mjs - WRECKARO (the Recaro parody): a red bucket seat, battered: a crack down
 // the back and a spring poking out of the top.
-import { TONES, rampOf, rimStops, polyMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf(TONES.red), WHITE = rampOf('#fbfcfe', 0.4), STEEL = '#c4cad4';
@@ -28,14 +28,13 @@ function batteredSeat(pic, left, top, width, height) {
   pic.path([[x(0.62), y(0)], [x(0.7), y(-0.08)], [x(0.6), y(-0.14)], [x(0.7), y(-0.22)]], STEEL, thick);
 }
 
-/** @returns the WRECKARO sticker (18 x 10): a red bucket seat with a black crack */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#1d2028'));
-  lay(pic, ['...rrrr...', '...rrrr...', '..rrrrrr..', '.rrrrrrrr.', '.rrrkrrrr.', 'rrrrkrrrrr',
-    'rrrrrkrrrr', 'rrrrrrrrrr'], 4, 1, { r: RED.mid, k: '#0b0d12' });
-  pic.rect(4, 1, 1, 7, RED.dark);
-  lay(pic, ['.h', 'h.'], 12, 0, { h: '#c4cad4' });
+/** @returns the WRECKARO sticker: a red bucket seat with a crack and a spring, die-cut */
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  lay(pic, ['....kkkk....', '....krrk....', '..kkkrrkkk..', '.krrrrkrrrrk', '.krrrrrkrrrk', '.krdrrrkrrdk',
+    '.krrrrrrkrrk', '.kkkkkkkkkkk'], 3, 1, { k: '#14161a', r: RED.mid, d: RED.dark });
+  lay(pic, ['.h', 'h.', '.h'], 14, 0, { h: '#c4cad4' });
   return pic;
 }
 

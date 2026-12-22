@@ -2,7 +2,7 @@
 // sheen, and a piston that has just stepped on a banana skin.
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, polyMask, ovalMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate, lay } from '../style.mjs';
+  fillMask, newPic, boxMask, plate, lay, fieldPlate, fieldRim } from '../style.mjs';
 
 const YELLOW = rampOf(TONES.yellow), STEEL = rampOf(TONES.steel), WHITE = rampOf('#fbfcfe', 0.4);
 const SLICK = ['#8a3fd0', '#2fb6d8', '#4ed07a', '#f0d030', '#e8603a'];
@@ -32,14 +32,13 @@ function slippingPiston(pic, left, top, unit) {
   pic.line(left + at(3.2), top + at(5), left + at(1.2), top + at(7.4), STEEL.dark, Math.max(1, at(0.9)));
 }
 
-/** @returns the SLIPPY PISTONS sticker (18 x 10): a steel piston above a banana skin */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#1b1d24'));
-  lay(pic, ['....hhhhhh....', '...hSSSSSSd...', '...hSddSSSd...', '...hSSSSSSd...',
-    '....dddddd....', '.....bb.......'], 2, 1, { h: STEEL.hi, S: STEEL.mid, d: STEEL.deep, b: STEEL.dark });
-  lay(pic, ['yyyyyyyyyyyyyy', '.yyyyyyyyyyyy.'], 2, 7, { y: YELLOW.mid });
-  for (let i = 0; i < 14; i++) pic.set(2 + i, 9, SLICK[Math.floor(i / 14 * SLICK.length)]);
+/** @returns the SLIPPY PISTONS sticker: a steel piston stepping on a banana skin, die-cut */
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  lay(pic, ['....kkkkkkk.....', '...khhhhhhhk....', '...kSSSSSSdk....', '...kSddddSdk....', '...kSSSSSSdk....',
+    '....kkkkkkk.....'], 1, 0, { k: '#14161a', h: STEEL.hi, S: STEEL.mid, d: STEEL.deep });
+  lay(pic, ['yy..........yy', 'kyyy......yyyk', '.kyyyyyyyyyyk.', '...kyyyyyyk...'], 2, 6, { y: YELLOW.mid, k: '#7a5a10' });
   return pic;
 }
 

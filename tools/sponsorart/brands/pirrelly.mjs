@@ -1,6 +1,6 @@
 // brands/pirrelly.mjs - PIRRELLY (tyres, yellow): a black tricorn pirate hat with a skull and
 // crossbones. "Grip fit for a pirate."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const YELLOW = rampOf(TONES.yellow), RED = rampOf(TONES.red), HAT = rampOf('#1b1b22'), BONE = '#f4f1e6';
@@ -30,9 +30,10 @@ function pirateHat(pic, left, top, width, height) {
 }
 
 /** @returns the PIRRELLY sticker (18 x 10): a black tricorn hat with a skull */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, YELLOW);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, YELLOW);
   lay(pic, ['......kkkk......', '...khhhhhhhhk...', '.kkkkkwwwwkkkkk.', 'kkkkkkwkkwkkkkkk',
     'kkkkkkkwwkkkkkkk', '.kkkkkkkkkkkkkk.', '..ykkkkkkkkkky..', '....yyyyyyyy....'], 1, 1,
   { k: '#14141a', h: '#3a3a46', w: '#f4f1e6', y: '#d8a82a' });

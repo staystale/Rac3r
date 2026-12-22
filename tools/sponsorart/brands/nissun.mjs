@@ -3,22 +3,22 @@
 // with its sun beside the long name bar.
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, ovalMask, boardPlate, bevelText, textMask, outline, fillMask,
-  newPic, chromeRim, boxMask, plate } from '../style.mjs';
+  newPic, chromeRim, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
 import { sun } from '../motifs.mjs';
 
 const WHITE = rampOf('#fbfcfe', 0.4), STEEL = rampOf(TONES.steel), ORANGE = rampOf(TONES.orange);
 const SIZE = { width: 312, height: 42 };
 
-/** @returns the NISSUN sticker (18 x 10): a sun on a dark field over a short chrome bar */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#1d2028'));
-  sun(pic, 9, 3.6, 3, 8, 1.8, boxMask(18, 10, 1, 1, 16, 8, 0));
-  const bar = boxMask(18, 10, 3, 6, 12, 3, 0);
+/** @returns the NISSUN sticker: a rayed orange sun over a short chrome bar, die-cut */
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  sun(pic, 9, 3.6, 3.2, 8, 2);
+  const bar = boxMask(18, 10, 2, 6, 14, 3, 1);
   outline(pic, bar, '#0b0d12');
-  fillMask(pic, bar, '#1b1d26');
-  fillMask(pic, boxMask(18, 10, 3, 6, 12, 1, 0), STEEL.hi);
-  fillMask(pic, boxMask(18, 10, 5, 7, 8, 1, 0), WHITE.mid);
+  fillMask(pic, bar, STEEL.light);
+  fillMask(pic, boxMask(18, 10, 2, 6, 14, 1, 0), STEEL.hi);
+  fillMask(pic, boxMask(18, 10, 4, 7, 10, 1, 0), '#1b1d26');
   return pic;
 }
 

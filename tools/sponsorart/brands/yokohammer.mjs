@@ -1,6 +1,6 @@
 // brands/yokohammer.mjs - YOKOHAMMER (tyres, red and black): a big mallet bringing it down with
 // a spark. "Nail it."
-import { TONES, rampOf, rimStops, polyMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill, sparkle, CHROME } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill, sparkle, CHROME, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const STEEL = rampOf('#aeb6c4'), RED = rampOf('#d8262d'), WOOD = rampOf('#9a6a30');
@@ -28,9 +28,10 @@ function mallet(pic, cx, cy, length) {
 }
 
 /** @returns the YOKOHAMMER sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, RED);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, RED);
   mallet(pic, 8, 5.5, 15);
   sparkle(pic, 15, 8, '#fff2a0');
   return pic;

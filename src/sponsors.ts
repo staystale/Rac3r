@@ -64,9 +64,10 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'avan', name: 'AVAN', tier: 'tyre', approved: false },
 ];
 
-// A sticker's size, art px: SPRITE_PPM 17.3 px a metre makes it 1.04 x 0.58 m, the size of a
-// bonnet sticker (the hatchback's bonnet is 18 px long and 23 px wide)
-export const STICKER_PX = { width: 18, height: 10 };
+// A sticker's biggest size, art px: the hatchback's bonnet is 18 px long and 23 px across, and a
+// sticker lies across it, so its width runs across and its height along. A box sticker is 18 x 10
+// (1.04 x 0.58 m at SPRITE_PPM 17.3 px a metre); a die-cut sticker is the size of its shape.
+export const STICKER_PX = { width: 22, height: 16 };
 // A board's size, art px: the board prop's 18 x 2.4 m at the same 17.3 px a metre as the cars
 // and the ground, so its pixels are the world's pixels
 export const BOARD_PX = { width: 312, height: 42 };

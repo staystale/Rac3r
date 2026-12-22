@@ -2,7 +2,7 @@
 // splats on its columns. "Stuck as wellies."
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate, lay } from '../style.mjs';
+  fillMask, newPic, boxMask, plate, lay, fieldPlate, fieldRim } from '../style.mjs';
 
 const MUD = rampOf('#6b4a2a'), STONE = rampOf('#d8cfb8'), WHITE = rampOf('#fbfcfe', 0.4);
 const GOLDR = rampOf(TONES.gold), SIZE = { width: 312, height: 42 };
@@ -33,13 +33,13 @@ function mudBank(pic, left, top, width, height) {
   }
 }
 
-/** @returns the MUDDY BANK sticker (18 x 10): a stone bank front sinking into mud */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#9a7a4a'));
-  lay(pic, ['......ss......', '....ssssss....', '..ssssssssss..', '.ss.ss..ss.ss.',
-    '.ss.ss..ss.ss.', 'mmmsmmmmmsmmmm', 'mmmmmmmmmmmmmm', 'dddddddddddddd'], 2, 1,
-  { s: STONE.hi, m: MUD.mid, d: MUD.deep });
+/** @returns the MUDDY BANK sticker: a stone bank front sinking into a mud mound, die-cut */
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  lay(pic, ['......kk......', '....kkssk.....', '..kkssssssk...', '.kssssssssssk.', '.ksskssksskss.',
+    '.ksskssksskss.', 'kmmmsmmmmmsmmmk', 'kmmmmmmmmmmmmmk', '.kdddddddddddk.'], 2, 0,
+  { s: STONE.hi, m: MUD.light, d: MUD.dark, k: '#2a1a0a' });
   return pic;
 }
 

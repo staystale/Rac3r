@@ -1,6 +1,6 @@
 // brands/redbullock.mjs - RED BULLOCK (top tier, the Red Bull parody): a yellow sun, and two red
 // bullocks - the ones with the quiet life - politely facing each other. "Gives you moos."
-import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf('#d8262d'), YELLOW = rampOf(TONES.yellow), WHITE = rampOf('#fbfcfe', 0.4);
@@ -47,9 +47,10 @@ function twoBullocks(pic, cx, cy, radius) {
 }
 
 /** @returns the RED BULLOCK sticker (18 x 10): a bullock's head with white horns on the yellow sun */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, NAVY);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, NAVY);
   const sunDisc = ovalMask(18, 10, 9, 5, 5.4, 4.4);
   outline(pic, sunDisc, '#0b0d12');
   bevelFill(pic, sunDisc, YELLOW);

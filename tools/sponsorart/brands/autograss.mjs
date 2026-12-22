@@ -2,7 +2,7 @@
 // windscreen with grass growing up through the bottom edge. "We repair. We replace. We mow."
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, polyMask, boardPlate, bevelText, textMask, fillMask, newPic,
-  boxMask, plate, outline } from '../style.mjs';
+  boxMask, plate, outline, fieldPlate, fieldRim } from '../style.mjs';
 
 const RED = rampOf('#c8202c'), GREEN = rampOf('#3fa33a'), PALE = rampOf('#e9eef2');
 const GLASS = rampOf('#9fd3ee'), SIZE = { width: 312, height: 42 };
@@ -30,9 +30,10 @@ function grassScreen(pic, left, top, width, height) {
 }
 
 /** @returns the AUTOGRASS sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, RED);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, RED);
   grassScreen(pic, 2, 1, 14, 8);
   return pic;
 }

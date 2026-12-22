@@ -1,6 +1,6 @@
 // brands/wanlee.mjs - WANLEE (tyres, pale and red): "wan" is pale and unwell: a sickly round face
 // with a big sticking plaster across it and a bead of sweat. "Slightly pale. Fully round."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay, Mask, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const PALE = rampOf('#cfd9d2'), RED = rampOf('#d8262d'), PLASTER = '#f0d6b8';
@@ -34,11 +34,11 @@ function palePatient(pic, cx, cy, radius) {
   fillMask(pic, ovalMask(w, h, cx + r * 0.95, cy - r * 0.6, Math.max(1, r * 0.12), Math.max(1.5, r * 0.2)), '#7fd8ff');
 }
 
-/** @returns the WANLEE sticker (18 x 10): a pale face with a plaster and a bead of sweat */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#a8c8e8'));
-  lay(pic, ['..kkkkkk..', '.kppppbbk.', 'kppxpbbpxk', 'kpppbbpppk', 'kppbbppppk', 'kppppmmppk', '.kppppppk.',
+/** @returns the WANLEE sticker: a pale sick face with a big plaster and a drop of sweat, die-cut */
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  lay(pic, ['..kkkkkk..', '.kppppbbk.', 'kppxpbbbxk', 'kpppbbbppk', 'kppbbbpppk', 'kppbbmmppk', '.kppppppk.',
     '..kkkkkk..'], 3, 1, { k: '#0b0d12', p: '#cfd9d2', b: '#f0d6b8', x: '#14161a', m: '#14161a' });
   lay(pic, ['s', 's'], 14, 3, { s: '#7fd8ff' });
   return pic;

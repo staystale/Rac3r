@@ -3,7 +3,7 @@
 import { Pix } from '../../thumbart/pixels.mjs';
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, ovalMask, polyMask, lineMask, badgePart, boardPlate, bevelText, textMask,
-  bevelFill, outline, fillMask, newPic, boxMask, Mask } from '../style.mjs';
+  bevelFill, outline, fillMask, newPic, boxMask, Mask, fieldPlate, fieldRim } from '../style.mjs';
 
 const GREEN = rampOf(TONES.green), RED = rampOf(TONES.red), AMBER = rampOf(TONES.amber);
 const WHITE = rampOf('#fbfcfe', 0.4), STEEL = rampOf(TONES.steel);
@@ -66,22 +66,27 @@ const STICKER_DROP = ['...a...', '..aaa..', '..aaa..', '.aaaaaa'.slice(0, 7), 'a
   '.aaaaa.'];
 
 /** @returns the CASTRAIT sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  badgePart(pic, boxMask(18, 10, 0, 0, 18, 10, 1), TONES.green, 0);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
   const drop = new Mask(18, 10);
   STICKER_DROP.forEach((row, rowAt) => [...row].forEach((cell, at) => {
-    if (cell === 'a') drop.add(2 + at, 1 + rowAt);
+    if (cell === 'a') drop.add(1 + at, 1 + rowAt);
   }));
   outline(pic, drop, AMBER.line);
   bevelFill(pic, drop, AMBER);
-  pic.set(3, 5, INK);
-  pic.set(7, 5, INK);
-  pic.rect(4, 7, 3, 1, INK);
-  pic.line(10, 2, 15, 7, WHITE.mid);
-  pic.line(10, 7, 15, 2, WHITE.mid);
-  pic.rect(15, 1, 2, 2, RED.mid);
-  pic.rect(15, 7, 2, 2, RED.mid);
+  pic.set(2, 5, INK);
+  pic.set(6, 5, INK);
+  pic.rect(3, 7, 3, 1, INK);
+  // the scissors: two chunky crossed blades with dark edges and red rings
+  const blades = lineMask(18, 10, [[10, 1, 15, 8, 2], [10, 8, 15, 1, 2]]);
+  outline(pic, blades, '#0b0d12');
+  fillMask(pic, blades, '#e6ebf1');
+  for (const y of [0, 7]) {
+    pic.rect(14, y, 3, 3, '#0b0d12');
+    pic.rect(15, y + 1, 1, 1, RED.mid);
+    pic.rect(14, y, 3, 1, RED.mid);
+  }
   return pic;
 }
 

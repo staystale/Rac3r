@@ -1,6 +1,6 @@
 // brands/brembro.mjs - BREMBRO (the Brembo parody): a red brake caliper clamped on a drilled
 // disc - wearing sunglasses. Stop, bro.
-import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf(TONES.red), DISC = rampOf('#9aa1ad'), WHITE = rampOf('#fbfcfe', 0.4);
@@ -35,9 +35,10 @@ function coolCaliper(pic, cx, cy, radius) {
 }
 
 /** @returns the BREMBRO sticker (18 x 10): a red caliper in sunglasses over a grey disc */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#1d2028'));
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, rampOf('#1d2028'));
   const disc = ovalMask(18, 10, 6, 5, 4.4, 4.4);
   outline(pic, disc, '#0b0d12');
   bevelFill(pic, disc, DISC);

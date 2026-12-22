@@ -1,6 +1,6 @@
 // brands/kum.mjs - KUM (tyres, orange): a big winking smiley beckoning with one finger. "Kum rain
 // or shine."
-import { TONES, rampOf, rimStops, ovalMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const YELLOW = rampOf(TONES.yellow), SKIN = rampOf(TONES.skin), INK = '#1a1008';
@@ -39,9 +39,10 @@ function beckon(pic, x, y, unit) {
 }
 
 /** @returns the KUM sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#e0603a'));
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, rampOf('#e0603a'));
   smiley(pic, 9, 5, 4.2);
   return pic;
 }

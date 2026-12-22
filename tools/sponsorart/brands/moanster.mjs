@@ -2,7 +2,7 @@
 // slashes, and a monster that cannot be bothered: a yawn with a tongue.
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, ovalMask, lineMask, badgePart, boardPlate, bevelText, textMask,
-  bevelFill, outline, fillMask, newPic, boxMask, plate } from '../style.mjs';
+  bevelFill, outline, fillMask, newPic, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
 
 const NEON = rampOf(TONES.neon), WHITE = rampOf('#fbfcfe', 0.4), BLACK = rampOf('#1b2118');
 const SIZE = { width: 312, height: 42 };
@@ -33,10 +33,11 @@ function yawn(pic, cx, cy, rx, ry) {
 }
 
 /** @returns the MOANSTER sticker (18 x 10): the yawning face alone, big */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLACK);
-  outline(pic, boxMask(18, 10, 1, 1, 16, 8, 0), NEON.mid);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, BLACK);
+  fieldRim(pic, NEON.mid);
   yawn(pic, 9, 5, 6, 4);
   return pic;
 }

@@ -2,7 +2,7 @@
 // gold, and a snail in a top hat - he dallies.
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate, GOLD, lineMask } from '../style.mjs';
+  fillMask, newPic, boxMask, plate, GOLD, lineMask, fieldPlate, fieldRim } from '../style.mjs';
 
 const GREEN = rampOf('#1f6a45'), GOLDR = rampOf(TONES.gold), CREAM = rampOf('#fbf3d8', 0.4);
 const SIZE = { width: 312, height: 42 };
@@ -35,10 +35,11 @@ function hatSnail(pic, left, top, unit) {
 }
 
 /** @returns the ARTHUR DALLY sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, GREEN);
-  outline(pic, boxMask(18, 10, 1, 1, 16, 8, 0), GOLDR.mid);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, GREEN);
+  fieldRim(pic, GOLDR.mid);
   hatSnail(pic, 2, 0, 1);
   return pic;
 }

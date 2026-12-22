@@ -2,7 +2,7 @@
 // under a big press plate with a banknote sticking out of it.
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, boardPlate, bevelText, textMask, outline, fillMask, newPic,
-  boxMask, plate, GOLD } from '../style.mjs';
+  boxMask, plate, GOLD, fieldPlate, fieldRim } from '../style.mjs';
 import { carSide } from '../motifs.mjs';
 
 const GREEN = rampOf(TONES.green), GOLDR = rampOf(TONES.gold), WHITE = rampOf('#fbfcfe', 0.4);
@@ -29,12 +29,12 @@ function pressedCar(pic, left, top, width) {
 }
 
 /** @returns the CASH 4 CLUNKERS sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, GREEN);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, GREEN);
   pressedCar(pic, 2, 2, 14);
   fillMask(pic, textMask(FACES.small, '4', { width: 18, height: 10 }, 7, 5, 1), GOLDR.hi);
-  fillMask(pic, boxMask(18, 10, 2, 8, 14, 1, 0), GOLDR.mid);
   return pic;
 }
 

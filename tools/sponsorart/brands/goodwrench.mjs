@@ -1,6 +1,6 @@
 // brands/goodwrench.mjs - BF GOODWRENCH (tyres, black and chrome): a big chrome spanner. "Torque
 // without the tears."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill, CHROME, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, lineMask, plate, fillMask, outline, newPic, boxMask, bevelFill, CHROME, Mask, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const CHROMER = rampOf('#c8cfda'), RED = rampOf('#d8262d');
@@ -28,9 +28,10 @@ function spanner(pic, cx, cy, length) {
 }
 
 /** @returns the BF GOODWRENCH sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, RED);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, RED);
   spanner(pic, 8.5, 5.2, 11);
   return pic;
 }

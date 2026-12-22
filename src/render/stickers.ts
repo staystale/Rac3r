@@ -3,7 +3,7 @@
 // brand rides in the car's looks (',sticker:id,'), so the sprite cache keeps one sprite per
 // sticker; the other spots (roof, boot, windscreen strip, doors) come after the style is approved.
 import { FIX } from '../core/fixes.ts';
-import { SPONSOR_BRANDS, STICKER_PX, sponsorImage } from '../sponsors.ts';
+import { SPONSOR_BRANDS, sponsorImage } from '../sponsors.ts';
 import type { SpriteCtx } from './carsprite.ts';
 
 const LOOK_PREFIX = ',sticker:';
@@ -25,9 +25,9 @@ export function withSampleSticker(looks: string | undefined): string | undefined
 
 /**
  * Lays the car's sticker on its bonnet, turned a quarter so that it reads ACROSS the car: the
- * sticker's bottom is towards the windscreen and its top towards the nose, so it is upright when
- * the car points up the screen. The sticker's width runs across the car, its height along the
- * bonnet, centred on it; drawn after the shading so it keeps its own colours.
+ * sticker's top is towards the windscreen and its bottom towards the nose (the owner's way round),
+ * so it is upright when the car points DOWN the screen. The sticker's width runs across the car,
+ * its height along the bonnet, centred on it; drawn after the shading so it keeps its own colours.
  * @param spr the painting context
  */
 export function paintBonnetSticker(spr: SpriteCtx): void {
@@ -37,15 +37,16 @@ export function paintBonnetSticker(spr: SpriteCtx): void {
   const brandId = looks.slice(start + LOOK_PREFIX.length, looks.indexOf(',', start + 1));
   const image = sponsorImage(brandId, 'sticker');
   if (!image) return;
-  const along = STICKER_PX.height, across = STICKER_PX.width;
+  // (a die-cut sticker is as big as its shape, up to STICKER_PX)
+  const along = image.naturalHeight, across = image.naturalWidth;
   const bonnetStart = Math.round(spr.lengthPx * BONNET_FROM), bonnetEnd = spr.lengthPx - NOSE_GAP_PX;
   const left = Math.round((bonnetStart + bonnetEnd - along) / 2);
   const top = Math.floor(spr.mid - across / 2 + 0.5);
   // (the sprite canvas has a 2 px margin round the art grid; the matrix is the exact quarter turn:
-  // a sticker row v lands in column left + along - 1 - v, a sticker column u in row top + u)
+  // a sticker row v lands in column left + v, a sticker column u in row top + across - 1 - u)
   spr.ctx.save();
   spr.ctx.imageSmoothingEnabled = false;
-  spr.ctx.setTransform(0, 1, -1, 0, 2 + left + along, 2 + top);
+  spr.ctx.setTransform(0, -1, 1, 0, 2 + left, 2 + top + across);
   spr.ctx.drawImage(image, 0, 0);
   spr.ctx.restore();
 }

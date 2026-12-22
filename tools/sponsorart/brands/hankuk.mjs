@@ -1,6 +1,6 @@
 // brands/hankuk.mjs - HANKUK (tyres, blue and red): Hank, a cowboy with a big hat, a red bandana
 // and a bigger moustache. "Howdy, grip."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const SKIN = rampOf(TONES.skin), HAT = rampOf('#8a5a2a'), RED = rampOf('#d8262d'), STASH = rampOf('#4a2c14');
@@ -33,9 +33,10 @@ function hank(pic, cx, cy, radius) {
 }
 
 /** @returns the HANKUK sticker (18 x 10): a cowboy hat, squinting eyes, a big moustache */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#1d3f9a'));
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, rampOf('#1d3f9a'));
   lay(pic, ['....hhhh....', '...hhhhhh...', '...rrrrrr...', 'BBBBBBBBBBBB', '..ssxssxss..', '..mmmmmmmm..',
     '...ssmmss...', '....rrrr....'], 3, 1, { h: '#a8743a', B: '#6a4220', r: '#d8262d', s: '#f0b890', x: '#14161a', m: '#3a2010' });
   return pic;

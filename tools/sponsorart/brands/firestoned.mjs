@@ -1,6 +1,6 @@
 // brands/firestoned.mjs - FIRESTONED (tyres, dark red and gold): a boulder on fire, cool in dark
 // glasses. "Hot rubber. Cool head."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, GOLD } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, GOLD, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const ROCK = rampOf('#8a8f98'), GOLDR = rampOf(TONES.gold);
@@ -33,9 +33,10 @@ function flamingRock(pic, left, top, width, height) {
 }
 
 /** @returns the FIRESTONED sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, rampOf('#8a1d1d'));
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, rampOf('#8a1d1d'));
   flamingRock(pic, 3, 0, 12, 10);
   return pic;
 }

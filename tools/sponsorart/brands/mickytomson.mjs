@@ -1,6 +1,6 @@
 // brands/mickytomson.mjs - MICKY TOMSON (drag tyres, red): a big grey mouse's head with huge round
 // ears, buck teeth and whiskers. "Drag strip for mice."
-import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, outline, newPic, boxMask, bevelFill } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, outline, newPic, boxMask, bevelFill, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const GREY = rampOf('#9aa1ad'), PINK = '#f0a0b0', RED = rampOf('#d8453c'), INK = '#14161a';
@@ -35,9 +35,10 @@ function mouse(pic, cx, cy, radius) {
 }
 
 /** @returns the MICKY TOMSON sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, RED);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, RED);
   mouse(pic, 9, 6, 4);
   return pic;
 }

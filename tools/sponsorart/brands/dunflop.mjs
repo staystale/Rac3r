@@ -1,31 +1,37 @@
 // brands/dunflop.mjs - DUNFLOP (tyres, blue): a big white wing on a tyre that has gone flat.
 // "Flat out. Literally."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const BLUE = rampOf('#4c8fd4'), WHITE = rampOf('#fbfcfe', 0.4), RUBBER = rampOf('#2c2f37');
 
 /**
- * A wing of feathers fanning up and to the right from a root point.
+ * A wing: four long rounded feathers fanned out from a root, each a smooth white leaf with a
+ * navy edge, the longest on top.
  * @param pic the Pix
  * @param x px (the root)
  * @param y px
- * @param size px (the wing's span)
+ * @param size px (the longest feather)
  */
 function wing(pic, x, y, size) {
   const w = pic.width, h = pic.height;
-  for (let feather = 0; feather < 5; feather++) {
-    const angle = -Math.PI * (0.62 - feather * 0.13), length = size * (1 - Math.abs(feather - 1.5) * 0.08);
-    const tip = [x + Math.cos(angle) * length, y + Math.sin(angle) * length];
-    const half = size * 0.12;
-    const a = [x + Math.cos(angle - 1.45) * half, y + Math.sin(angle - 1.45) * half];
-    const b = [x + Math.cos(angle + 1.45) * half, y + Math.sin(angle + 1.45) * half];
-    const mid = [x + Math.cos(angle) * length * 0.55 + Math.cos(angle + 1.6) * half * 1.3,
-      y + Math.sin(angle) * length * 0.55 + Math.sin(angle + 1.6) * half * 1.3];
-    const shape = polyMask(w, h, [a, mid, tip, b]);
-    outline(pic, shape, '#27406a');
-    bevelFill(pic, shape, WHITE);
-  }
+  [-1.35, -1.05, -0.78, -0.52].forEach((angle, index) => {
+    const length = size * (0.7 + index * 0.1), half = size * 0.13;
+    const points = [];
+    for (let step = 0; step <= 14; step++) {
+      const t = step / 14 * Math.PI, along = (1 - Math.cos(t)) / 2;
+      points.push([x + Math.cos(angle) * length * along - Math.sin(angle) * half * Math.sin(t) * (1 - along * 0.3),
+        y + Math.sin(angle) * length * along + Math.cos(angle) * half * Math.sin(t) * (1 - along * 0.3)]);
+    }
+    for (let step = 14; step >= 0; step--) {
+      const t = step / 14 * Math.PI, along = (1 - Math.cos(t)) / 2;
+      points.push([x + Math.cos(angle) * length * along + Math.sin(angle) * half * Math.sin(t) * (1 - along * 0.3),
+        y + Math.sin(angle) * length * along - Math.cos(angle) * half * Math.sin(t) * (1 - along * 0.3)]);
+    }
+    const leaf = polyMask(w, h, points);
+    outline(pic, leaf, '#27406a');
+    if (size > 14) bevelFill(pic, leaf, WHITE); else fillMask(pic, leaf, '#fbfcfe');
+  });
 }
 
 /**
@@ -44,12 +50,14 @@ function flat(pic, cx, cy, rx) {
 }
 
 /** @returns the DUNFLOP sticker (18 x 10): a white wing over a flat tyre */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLUE);
-  lay(pic, ['.......wwww...', '....wwwwwwww..', '..wwwwwwwwwww.', '.wwwwwwwwwwkk.', 'wwwwwwwwkkk...',
-    '.kkkkkkkkkkk..', 'kddddbbbbdddk.', '.kkkkkkkkkkk..'], 2, 1,
-  { w: '#fbfcfe', k: '#0b0d12', d: '#3a3e48', b: '#4c8fd4' });
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  wing(pic, 3, 6, 12);
+  const tyre = ovalMask(18, 10, 9, 7.5, 7.5, 2.4);
+  outline(pic, tyre, '#0b0d12');
+  fillMask(pic, tyre, '#2c2f37');
+  fillMask(pic, ovalMask(18, 10, 9, 7.5, 3, 1.2), BLUE.mid);
   return pic;
 }
 

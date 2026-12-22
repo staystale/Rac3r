@@ -1,6 +1,6 @@
 // brands/botch.mjs - BOTCH (the Bosch parody): a red disc, and wound round it a roll of silver
 // duct tape: everything is held together with it.
-import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, polyMask, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, polyMask, Mask, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf(TONES.red), TAPE = rampOf('#aeb4bd'), WHITE = rampOf('#fbfcfe', 0.4);
@@ -25,9 +25,10 @@ function tapeRoll(pic, cx, cy, radius) {
 }
 
 /** @returns the BOTCH sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, RED);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, RED);
   tapeRoll(pic, 8, 4.8, 3.8);
   return pic;
 }

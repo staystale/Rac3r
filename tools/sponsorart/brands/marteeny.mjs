@@ -1,6 +1,6 @@
 // brands/marteeny.mjs - MARTEENY (the Martini parody; the red, white and blue stripes are a colour
 // nod): a cocktail glass that is a bit too small - with an olive on a stick the same size as it.
-import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const RED = rampOf('#d8262d'), BLUE = rampOf('#1d3f9a'), WHITE = rampOf('#fbfcfe', 0.4);
@@ -31,12 +31,11 @@ function tinyGlass(pic, cx, top, width, height) {
 }
 
 /** @returns the MARTEENY sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLUE);
-  fillMask(pic, boxMask(18, 10, 1, 1, 16, 2, 0), RED.mid);
-  fillMask(pic, boxMask(18, 10, 1, 3, 16, 1, 0), WHITE.mid);
-  tinyGlass(pic, 9, 3, 6, 6);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, BLUE);
+  tinyGlass(pic, 9, 0, 14, 9);
   return pic;
 }
 

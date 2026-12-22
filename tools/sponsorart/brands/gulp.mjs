@@ -1,6 +1,6 @@
 // brands/gulp.mjs - GULP (top tier, a colour nod to the Gulf blue and orange): a pale blue fish
 // with its mouth wide open, gulping, on an orange disc.
-import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, Mask } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, plate, fillMask, newPic, boxMask, outline, bevelFill, Mask, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const BLUE = rampOf('#8fc4e8'), ORANGE = rampOf('#f47b20'), NAVY = rampOf('#1d3f6a');
@@ -28,9 +28,10 @@ function gulper(pic, cx, cy, size) {
 }
 
 /** @returns the GULP sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, ORANGE);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, ORANGE);
   gulper(pic, 9, 5, 12);
   fillMask(pic, ovalMask(18, 10, 14.5, 2, 1, 1), BLUE.hi);
   return pic;

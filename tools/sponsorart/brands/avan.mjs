@@ -1,6 +1,6 @@
 // brands/avan.mjs - AVAN (tyres, blue and red): "a van": a chubby white van with a blue stripe,
 // grinning, on fat wheels. "A van. A tyre. A-OK."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const VAN = rampOf('#f4f1e6', 0.5), BLUE = rampOf('#2a56c8'), RED = rampOf(TONES.red);
@@ -30,9 +30,10 @@ function van(pic, left, top, width) {
 }
 
 /** @returns the AVAN sticker (18 x 10): a white van with a blue stripe on blue */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLUE);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, BLUE);
   lay(pic, ['.kkkkkkkkkk....', '.kwwwwwwwwkk...', '.kwwwwwwwwkgk..', '.kbbbbbbbbbbgk.', '.kwwwwwwwwwwwk.',
     '.kkkkkkkkkkkkk.', '..kdk...kdk....'], 1.5, 1, { k: '#0b0d12', w: '#f4f1e6', g: '#9fd3ee', b: '#d8262d', d: '#aab0ba' });
   return pic;

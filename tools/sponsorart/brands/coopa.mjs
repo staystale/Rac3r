@@ -1,5 +1,5 @@
 // brands/coopa.mjs - COOPA (tyres, maroon and cream): a plump white hen. "No fowl play."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const HEN = rampOf('#f6f1e2', 0.5), CREAM = rampOf('#f4ecd0', 0.4), MAROON = rampOf('#7a2a1a');
@@ -27,9 +27,10 @@ function hen(pic, cx, cy, size) {
 }
 
 /** @returns the COOPA sticker (18 x 10) */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, MAROON);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, MAROON);
   hen(pic, 8, 5, 12);
   return pic;
 }

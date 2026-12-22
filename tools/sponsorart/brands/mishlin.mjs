@@ -1,6 +1,6 @@
 // brands/mishlin.mjs - MISHLIN (tyres, blue and yellow): a wobbly stack of three white tyres
 // that has grown googly eyes and stick arms. "Stacks of grip."
-import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, plate, fillMask, outline, newPic, boxMask, bevelFill, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const WHITE = rampOf('#f4f6fa', 0.5), YELLOW = rampOf(TONES.yellow), BLUE = rampOf('#2a56c8');
@@ -35,9 +35,10 @@ function tyreStack(pic, cx, bottom, width) {
 }
 
 /** @returns the MISHLIN sticker (18 x 10): a stack of three white tyres with eyes */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLUE);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, BLUE);
   lay(pic, ['...kkkkkk...', '..kwkwwkwk..', '..kkkkkkkk..', '.kwwwwwwwwk.', '.kkkkkkkkkk.',
     'kwwwwwwwwwwk', 'kwgwwwwwwgwk', 'kkkkkkkkkkkk'], 3, 1, { k: '#0b0d12', w: '#f4f6fa', g: '#9aa1ad' });
   return pic;

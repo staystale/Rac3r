@@ -1,6 +1,6 @@
 // brands/goodyeah.mjs - GOOD YEAH (tyres, blue and gold): a big golden thumbs-up with a starburst
 // behind it. "Good. Yeah."
-import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, sparkle, lay } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, plate, fillMask, outline, newPic, boxMask, bevelFill, sparkle, lay, fieldPlate, fieldRim } from '../style.mjs';
 import { layoutBoard } from '../motifs.mjs';
 
 const GOLDR = rampOf('#f4c84a'), BLUE = rampOf('#2c4fa8'), WHITE = rampOf('#fbfcfe', 0.4);
@@ -28,9 +28,10 @@ function thumbsUp(pic, left, top, width, height) {
 }
 
 /** @returns the GOOD YEAH sticker (18 x 10): a gold thumbs-up on blue */
-export function sticker() {
-  const pic = newPic(18, 10);
-  plate(pic, boxMask(18, 10, 0, 0, 18, 10, 1), 0, BLUE);
+export const SHAPED = true;
+
+export function sticker(pic = newPic(18, 10)) {
+  fieldPlate(pic, BLUE);
   lay(pic, ['...kggk.....', '...kggkkkk..', 'kkkkggggggk.', 'kwwkggggggk.', 'kwwkgdgdgdk.', 'kwwkggggggk.',
     '.kkkkkkkkk..'], 3, 1, { k: '#0b0d12', g: '#f4c84a', d: '#a07a18', w: '#fbfcfe' });
   sparkle(pic, 15, 2, '#fbfcfe');
