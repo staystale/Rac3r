@@ -11,6 +11,8 @@ mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
 // TRANSIT=ID: the fly's transit strip (game/transit.ts ?transit=)
 const TRANSIT = process.env.TRANSIT || '';
+// EXTRA=&x=1: more switches (e.g. &flyclouds=1); FLYMS: the fly's length at real speed to film, ms
+const EXTRA = process.env.EXTRA || '', FLY_MS = Number(process.env.FLYMS) || 2600;
 const want = (name) => part === 'all' || part === name;
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
@@ -146,17 +148,17 @@ if (want('strip')) {
   // the fly each way, 10x slower (?flyslow=10: a screenshot takes ~1 s here), screenshot after screenshot
   for (const slow of [10]) for (const [width, height] of SIZES) {
     const query = base + '&night=0&hubcar=hatch-rwd' + (slow > 1 ? '&flyslow=' + slow : '')
-      + (TRANSIT ? '&transit=' + TRANSIT : '');
+      + (TRANSIT ? '&transit=' + TRANSIT : '') + EXTRA;
     const { page, context } = await open(width, height, query);
     await tapStory(page);
-    const inShots = await strip(page, 2600 * slow);
+    const inShots = await strip(page, FLY_MS * slow);
     await atHome(page);
     await page.waitForTimeout(1500 * slow);
     await page.evaluate(() => { window.__t0 = performance.now(); });
     await page.locator('#menu button', { hasText: /MAIN MENU/ }).first().click();
-    const backShots = await strip(page, 2600 * slow);
+    const backShots = await strip(page, FLY_MS * slow);
     await page.waitForTimeout(1500 * slow);
-    const tag = `${TRANSIT || 'slow'}-${width}x${height}`;
+    const tag = `${TRANSIT || 'slow'}${EXTRA ? '-x' : ''}-${width}x${height}`;
     await sheet(inShots, `${OUT}sheet-story-${tag}.png`, `STORY -> home ${tag}`);
     await sheet(backShots, `${OUT}sheet-back-${tag}.png`, `MAIN MENU -> menu race ${tag}`);
     console.log('strip', tag, inShots.length, 'frames in,', backShots.length, 'back');

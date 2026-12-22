@@ -76,17 +76,17 @@ function densityOf(puffs: Puff[], width: number, height: number, wraps: boolean)
  * @param density the grid
  * @param width the grid's width
  * @param height the grid's height
- * @param at the pixel's column and row
+ * @param pixel the pixel's column and row
  * @returns a colour from COL, or null
  */
 function toneAt(density: Float32Array, width: number, height: number,
-  at: { column: number; row: number }): string | null {
+  pixel: { column: number; row: number }): string | null {
   const read = (column: number, row: number) => (column < 0 || row < 0 || column >= width
     || row >= height ? 0 : density[row * width + column]);
-  const here = read(at.column, at.row);
+  const here = read(pixel.column, pixel.row);
   if (here <= 0) return null;
-  const towardLight = read(at.column - LIGHT_STEP, at.row - LIGHT_STEP);
-  const awayFromLight = read(at.column + LIGHT_STEP, at.row + LIGHT_STEP);
+  const towardLight = read(pixel.column - LIGHT_STEP, pixel.row - LIGHT_STEP);
+  const awayFromLight = read(pixel.column + LIGHT_STEP, pixel.row + LIGHT_STEP);
   if (here - towardLight > LIGHT_DROP) return COL.cloudLit;
   if (here - awayFromLight > LIGHT_DROP) return here < RIM ? COL.cloudShade : COL.cloudRim;
   return here < RIM ? COL.cloudRim : COL.cloud;

@@ -7,7 +7,8 @@ import { releaseCar } from '../ai/standing.ts';
 import { myPitch } from '../world/levels/storyhubmap.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
-import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER } from './transit.ts';
+import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER, IS_CLOUD_FLY, bankSpan,
+  placeBank, moveBank, removeBank, startCloudTransit } from './transit.ts';
 import { FY0, FY1 } from '../world/bounds.ts';
 
 /** A rectangle of the screen, css px. */
@@ -244,6 +245,13 @@ const ROCK_AT = 0.4;
 const PEAK_SHARE = 0.38, FLOOR_ZOOM = 0.1;
 // at the peak the picture is blurred by BLUR_PX and dimmed to DIM (the scenery carries the same)
 const BLUR_PX = 6, DIM = 0.82;
+// THE CLOUD FLY (?flyclouds): the cruise, screen heights a second (slower than the soft-edge fly's:
+// the clouds must read); the bank and the broken cloud move this many times the ground's speed
+// (they are nearer the camera); ms into the lift-off the bank starts in; the least ms the cruise is
+// seen clear of the bank before the landing's bank comes in; the haze of height at the peak (the
+// canvas's saturation and brightness, as the scenery's haze layer)
+const CLOUD_CRUISE = 0.9, CLOUD_NEAR = 1.5, BANK_AT_MS = 250, MIN_CRUISE_MS = 600;
+const HAZE_SATURATE = 0.85, HAZE_BRIGHT = 1.04;
 // steps the landing's travel is summed over (the camera must arrive exactly on the held view)
 const TRAVEL_STEPS = 240;
 
@@ -253,6 +261,8 @@ const lift = { x: 0, y: 0, zoom: 1 };
 let peakZoom = FLOOR_ZOOM;
 // when the scenery covered the screen; this fly's cruise speed, css px / s at real speed
 let coveredAt = 0, cruise = 1000;
+// the cloud fly: when the lift-off's bank has passed and the cruise is clear (performance.now ms)
+let clearedAt = 0;
 
 /** @returns the zoom the camera has now (the lift taken off), from the renderer's px a metre */
 const zoomNow = (): number => shared.renderer.PPM / basePpm();
@@ -262,9 +272,17 @@ const smooth = (share: number): number => {
   return clamped * clamped * (3 - 2 * clamped);
 };
 
-/** @returns the canvas's filter at a blur share 0..1 (the scenery layer takes the peak's) */
-const filterAt = (blur: number): string => (blur > 0 ? 'blur(' + Math.round(blur * BLUR_PX * 4) / 4
-  + 'px) brightness(' + (1 - (1 - DIM) * blur).toFixed(3) + ')' : '');
+/**
+ * @returns the canvas's filter at a blur share 0..1 (the scenery layer takes the peak's); the cloud
+ *   fly's is no blur, only the haze of height (a little paler and greyer)
+ */
+const filterAt = (blur: number): string => {
+  if (blur <= 0) return '';
+  if (IS_CLOUD_FLY) return 'saturate(' + (1 - (1 - HAZE_SATURATE) * blur).toFixed(3)
+    + ') brightness(' + (1 + (HAZE_BRIGHT - 1) * blur).toFixed(3) + ')';
+  return 'blur(' + Math.round(blur * BLUR_PX * 4) / 4 + 'px) brightness('
+    + (1 - (1 - DIM) * blur).toFixed(3) + ')';
+};
 
 /** @returns the zoom a share of the way from a view's own zoom to the peak */
 const zoomTo = (base: number, share: number): number =>
@@ -317,6 +335,10 @@ function worldEdgePx(way: number, centreY: number, ppm: number): number {
  * @param arrived called when the scenery covers the screen
  */
 export function flyOut(way: number, arrived: () => void): void {
+  if (IS_CLOUD_FLY) {
+    flyOutClouds(way, arrived);
+    return;
+  }
   // (the home's own zoom is known before it is built: the guess area's)
   const landing = way > 0 ? fitZoom(guessArea()) : Infinity;
   const base = zoomNow(), height = shared.renderer.H, feather = FEATHER * height;
@@ -354,12 +376,13 @@ export function flyOut(way: number, arrived: () => void): void {
  * The metres the camera travels from the scenery's departure to the landing: the edge's time at
  * the cruise, then the landing slowing to a stop as the zoom comes down.
  * @param base the new view's zoom
+ * @param edgeMs ms at the cruise before the landing starts
  * @returns cumulative metres at each step of the move (TRAVEL_STEPS + 1 of them)
  */
-function travelTable(base: number): number[] {
-  const table = [0], whole = EDGE_MS + LAND_MS, step = whole / TRAVEL_STEPS;
+function travelTable(base: number, edgeMs: number): number[] {
+  const table = [0], whole = edgeMs + LAND_MS, step = whole / TRAVEL_STEPS;
   for (let index = 1; index <= TRAVEL_STEPS; index++) {
-    const time = (index - 0.5) * step, landing = Math.max(0, (time - EDGE_MS) / LAND_MS);
+    const time = (index - 0.5) * step, landing = Math.max(0, (time - edgeMs) / LAND_MS);
     const speed = cruise * (1 - landing) * (1 - landing);
     const zoom = zoomTo(base, 1 - smooth(landing));
     table.push(table[index - 1] + speed * (step / 1000) / (basePpm() * zoom));
@@ -375,7 +398,8 @@ function travelTable(base: number): number[] {
  * @returns the ms from now at which the landing is a good way down (the menu pieces rock in)
  */
 export function flyIn(way: number): number {
-  const base = zoomNow(), table = travelTable(base), total = table[TRAVEL_STEPS];
+  if (IS_CLOUD_FLY) return flyInClouds(way);
+  const base = zoomNow(), table = travelTable(base, EDGE_MS), total = table[TRAVEL_STEPS];
   const feather = FEATHER * shared.renderer.H, whole = EDGE_MS + LAND_MS;
   let isDown = false;
   const place = (share: number) => {
@@ -397,4 +421,81 @@ export function flyIn(way: number): number {
     clearLift();
   }), wait);
   return wait + (EDGE_MS + ROCK_AT * LAND_MS) * FLY_SLOW;
+}
+
+/**
+ * THE CLOUD FLY's lift-off: the camera climbs and speeds up as the plain fly's, and a cloud bank
+ * comes in from the side it flies toward until it covers the screen (its solid part always beyond
+ * the level's world edge); under it the scenery goes up, and the bank moves on and off the screen
+ * on its own (the compositor), showing the cruise; then calls on.
+ * @param way +1 flying to the home (north: the picture moves down), -1 back to the menu race
+ * @param arrived called when the bank covers the screen
+ */
+function flyOutClouds(way: number, arrived: () => void): void {
+  const landing = way > 0 ? fitZoom(guessArea()) : Infinity;
+  const base = zoomNow(), height = shared.renderer.H;
+  peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(base, landing));
+  cruise = height * CLOUD_CRUISE;
+  warmTransit();
+  const near = cruise * CLOUD_NEAR, { raggedPx, lengthPx } = bankSpan();
+  // (the bank's leading end this far in: its solid part covers the screen)
+  const coverAt = raggedPx + height, whole = Math.max(LIFT_MS, BANK_AT_MS + coverAt / near * 1000);
+  const startY = shared.renderer.cam.y;
+  let offset = 0, before = 0, reach = 0;
+  runClock(whole * FLY_SLOW, (share) => {
+    const time = share * whole, lifting = Math.min(1, time / LIFT_MS);
+    const zoom = zoomTo(base, smooth(lifting));
+    offset -= way * cruise * lifting * lifting * ((time - before) / 1000) / (basePpm() * zoom);
+    before = time;
+    setLift(offset, zoom, smooth((lifting - 0.2) / 0.8));
+    const scheduled = near * Math.max(0, time - BANK_AT_MS) / 1000;
+    const pastEdge = worldEdgePx(way, startY + offset, basePpm() * zoom) + raggedPx;
+    reach = Math.min(coverAt, Math.max(reach, scheduled, pastEdge));
+    placeBank(reach, way);
+  }, () => {
+    placeBank(coverAt, way);
+    startCloudTransit({ way, speed: cruise, peakPpm: basePpm() * peakZoom, brokenSpeed: near },
+      FLY_SLOW);
+    const leaving = moveBank(coverAt, lengthPx + height, { way, speed: near, slow: FLY_SLOW });
+    if (leaving) leaving.onfinish = removeBank;
+    clearedAt = performance.now() + (lengthPx + height - coverAt) / near * 1000 * FLY_SLOW;
+    arrived();
+  });
+}
+
+/**
+ * THE CLOUD FLY's landing: once the cruise has been seen clear, a bank comes in again; under it
+ * the scenery goes and the new level is there, the camera at the cruise; the bank moves off as
+ * the camera slows and comes down on the new level's held view.
+ * @param way the same way flyOut was given
+ * @returns the ms from now at which the landing is a good way down (the menu pieces rock in)
+ */
+function flyInClouds(way: number): number {
+  const height = shared.renderer.H, near = cruise * CLOUD_NEAR;
+  const { raggedPx, solidPx, lengthPx } = bankSpan(), coverAt = raggedPx + height;
+  // (the camera cruises under the bank until its trailing solid part starts to clear)
+  const edgeMs = Math.max(0, solidPx - height) / near * 1000, whole = edgeMs + LAND_MS;
+  const base = zoomNow(), table = travelTable(base, edgeMs), total = table[TRAVEL_STEPS];
+  const place = (share: number) => {
+    const time = share * whole, landing = Math.max(0, (time - edgeMs) / LAND_MS);
+    const done = table[Math.min(TRAVEL_STEPS, Math.round(share * TRAVEL_STEPS))];
+    setLift(way * (total - done), zoomTo(base, 1 - smooth(landing)),
+      1 - smooth((landing - 0.05) / 0.75));
+  };
+  // (the first frame is placed now, before the new level is drawn once, under the scenery)
+  place(0);
+  const wait = Math.max(0, clearedAt + MIN_CRUISE_MS * FLY_SLOW - performance.now());
+  const enterMs = coverAt / near * 1000 * FLY_SLOW;
+  setTimeout(() => {
+    const coming = moveBank(0, coverAt, { way, speed: near, slow: FLY_SLOW });
+    const covered = () => {
+      endTransit();
+      const leaving = moveBank(coverAt, lengthPx + height, { way, speed: near, slow: FLY_SLOW });
+      if (leaving) leaving.onfinish = removeBank;
+      runClock(whole * FLY_SLOW, place, clearLift);
+    };
+    if (coming) coming.onfinish = covered;
+    else covered();
+  }, wait);
+  return wait + enterMs + (edgeMs + ROCK_AT * LAND_MS) * FLY_SLOW;
 }

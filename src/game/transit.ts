@@ -10,10 +10,19 @@
 // level build. It is joined to the level by a soft edge (a mask gradient) that travels with the
 // scenery, so the level seems to run on into the countryside; it carries the same blur and dim as
 // the game canvas at the fly's peak.
+// THE CLOUD FLY (?flyclouds; game/transitclouds.ts): the scenery is the SHARP set (3 image px a
+// metre, no blur) seen through a light haze, under broken cloud moving faster than it, with a band
+// of low cloud over every join of its levels; it has no soft edge: it comes and goes under a cloud
+// BANK that covers the whole screen (hubscene.ts drives the bank).
 import { COL } from '../world/colours.ts';
+import { FIX } from '../core/fixes.ts';
+import { CLOUD_PX, paintBank, paintBroken, paintLow } from './transitclouds.ts';
 
-/** One shipped strip (assets/transit/index.json): its file and its scale, image px a metre. */
-interface Strip { id: string; file: string; ppm: number }
+/**
+ * One shipped strip (assets/transit/index.json): its file, its scale (image px a metre) and, in
+ * the sharp set, its joins' middles (m from the top).
+ */
+interface Strip { id: string; file: string; ppm: number; joinsM?: number[] }
 /** The layer: the root (masked, filtered) and the scenery inside it (it scrolls). */
 interface Layer { root: HTMLElement; scenery: HTMLElement }
 
@@ -27,6 +36,7 @@ let strips: Strip[] | null = null;
 let layer: Layer | null = null;
 // ?transit=ID always picks that strip (to check each one; the game picks at random)
 const FORCED = new URLSearchParams(location.search).get('transit');
+export const IS_CLOUD_FLY = FIX.flyclouds;
 
 /** Picks the next fly's strip at random and loads its picture (once the list is read). */
 export function warmTransit(): void {
@@ -42,7 +52,10 @@ export function warmTransit(): void {
   };
   if (strips) choose(strips);
   else fetch(BASE + 'index.json').then((reply) => reply.json())
-    .then((data: { strips: Strip[] }) => choose(data.strips)).catch(() => choose([]));
+    .then((data: { strips: Strip[]; sharp?: Strip[] }) =>
+      choose(IS_CLOUD_FLY && data.sharp?.length ? data.sharp : data.strips))
+    .catch(() => choose([]));
+  if (IS_CLOUD_FLY) warmClouds();
 }
 
 /** @returns the layer, made once: a fixed root above the game canvas and the scenery inside */
@@ -83,25 +96,50 @@ export function startTransit(move: { way: number; speed: number; peakPpm: number
   filter: string }, slow: number): void {
   layer ??= makeLayer();
   stopTransit();
-  const { root, scenery } = layer;
+  const { root } = layer;
   root.style.filter = move.filter;
   setTransitEdge('in', -FEATHER * innerHeight, move.way);
   document.body.append(root);
-  if (!picture || !picked) return;
+  if (picture && picked) showPicture(move, slow);
+}
+
+/**
+ * Sets an element travelling for good, one period at a time, on the compositor.
+ * @param element the element (a period taller than the screen on both sides)
+ * @param period the css px after which its picture repeats
+ * @param move way (+1 down the screen, -1 up) and speed, css px / s
+ * @param slow the fly's slow-down
+ */
+function travel(element: HTMLElement, period: number, move: { way: number; speed: number },
+  slow: number): void {
+  const start = move.way > 0 ? 0 : period, end = move.way > 0 ? period : 0;
+  element.animate([{ transform: `translateY(${start}px)` }, { transform: `translateY(${end}px)` }],
+    { duration: period / move.speed * 1000 * slow, iterations: Infinity });
+}
+
+/**
+ * Puts the picked picture on the scenery at the peak's scale and sets it travelling.
+ * @param move way, speed css px / s, peakPpm the camera's css px a metre at the peak
+ * @param slow the fly's slow-down
+ * @returns the picture's size on the screen, css px (its width and its period)
+ */
+function showPicture(move: { way: number; speed: number; peakPpm: number }, slow: number):
+  { wide: number; period: number } {
+  if (!layer || !picture || !picked) return { wide: 0, period: 0 };
   const scale = move.peakPpm / picked.ppm;
   const wide = picture.naturalWidth * scale, period = picture.naturalHeight * scale;
-  Object.assign(scenery.style, { backgroundImage: `url(${picture.src})`,
+  Object.assign(layer.scenery.style, { backgroundImage: `url(${picture.src})`,
     backgroundSize: `${wide}px ${period}px`, top: -period + 'px', height: innerHeight + period * 2
       + 'px' });
-  const start = move.way > 0 ? 0 : period, end = move.way > 0 ? period : 0;
-  scenery.animate([{ transform: `translateY(${start}px)` }, { transform: `translateY(${end}px)` }],
-    { duration: period / move.speed * 1000 * slow, iterations: Infinity });
+  travel(layer.scenery, period, move, slow);
+  return { wide, period };
 }
 
 /** Takes the layer out of the page and stops its travel (the picked strip is kept). */
 function stopTransit(): void {
   if (!layer) return;
   layer.scenery.getAnimations().forEach((one) => one.cancel());
+  cloudLayers?.broken.getAnimations().forEach((one) => one.cancel());
   layer.root.remove();
 }
 
@@ -111,4 +149,131 @@ export function endTransit(): void {
   picked = null;
   picture = null;
   warmTransit();
+}
+
+// THE CLOUD FLY's pieces. The bank's ragged ends and its solid middle, screen heights (the solid
+// part covers the screen while it is under a screen's height past it); the broken cloud's tile,
+// screen heights; the low cloud band over a join, m (the joins' crossfade is 70 m)
+const BANK_RAGGED = 0.6, BANK_SOLID = 1.5, BROKEN_TILE = 2, JOIN_BAND_M = 170;
+/** The clouds painted for the screen size they were painted at. */
+interface Clouds { size: string; bank: HTMLCanvasElement; broken: HTMLCanvasElement }
+let clouds: Clouds | null = null;
+/** The cloud fly's layers inside the scenery's root: the low cloud, the haze, the broken cloud. */
+let cloudLayers: { low: HTMLElement; haze: HTMLElement; broken: HTMLElement } | null = null;
+
+/** Paints the bank and the broken cloud for this screen (again only when its size changed). */
+function warmClouds(): void {
+  const size = innerWidth + 'x' + innerHeight;
+  if (clouds?.size === size) return;
+  const height = innerHeight;
+  const bank = paintBank({ width: innerWidth, height }, BANK_RAGGED * height,
+    BANK_SOLID * height);
+  Object.assign(bank.style, { position: 'fixed', left: '0', top: '0', zIndex: '16',
+    pointerEvents: 'none', imageRendering: 'pixelated', willChange: 'transform',
+    width: bank.width * CLOUD_PX + 'px', height: bank.height * CLOUD_PX + 'px' });
+  clouds = { size, bank, broken: paintBroken({ width: innerWidth, height: height * BROKEN_TILE }) };
+}
+
+/**
+ * The bank's measures, css px: each ragged end, the solid middle and the whole.
+ * @returns { raggedPx, solidPx, lengthPx } (zeros before the clouds are painted)
+ */
+export function bankSpan(): { raggedPx: number; solidPx: number; lengthPx: number } {
+  warmClouds();
+  const lengthPx = (clouds?.bank.height ?? 0) * CLOUD_PX;
+  const raggedPx = Math.ceil(BANK_RAGGED * innerHeight / CLOUD_PX) * CLOUD_PX;
+  return { raggedPx, solidPx: lengthPx - raggedPx * 2, lengthPx };
+}
+
+/**
+ * @param reachPx how far the bank's leading end has come in from the side it enters at, css px
+ * @param way +1 it enters at the top (moves down), -1 at the bottom
+ * @returns the bank's transform there
+ */
+function bankAt(reachPx: number, way: number): string {
+  const y = way > 0 ? reachPx - bankSpan().lengthPx : innerHeight - reachPx;
+  return `translateY(${Math.round(y)}px)`;
+}
+
+/**
+ * Puts the bank in place (on the page if it is not), its leading end `reachPx` into the screen.
+ * @param reachPx css px from the side it enters at
+ * @param way +1 it enters at the top, -1 at the bottom
+ */
+export function placeBank(reachPx: number, way: number): void {
+  if (!clouds) return;
+  const { bank } = clouds;
+  bank.getAnimations().forEach((one) => one.cancel());
+  if (!bank.isConnected) document.body.append(bank);
+  bank.style.transform = bankAt(reachPx, way);
+}
+
+/**
+ * Moves the bank on at a steady speed on the compositor (it keeps going while the page is busy).
+ * @param from the reach it starts at, css px
+ * @param goal the reach it ends at, css px
+ * @param move way (as placeBank), speed css px / s, slow the fly's slow-down
+ * @returns the animation (finished when it gets there; it holds there)
+ */
+export function moveBank(from: number, goal: number,
+  move: { way: number; speed: number; slow: number }): Animation | null {
+  placeBank(from, move.way);
+  if (!clouds) return null;
+  return clouds.bank.animate([{ transform: bankAt(from, move.way) },
+    { transform: bankAt(goal, move.way) }], { duration: Math.max(1, (goal - from) / move.speed
+      * 1000 * move.slow), fill: 'forwards' });
+}
+
+/** Takes the bank off the page. */
+export function removeBank(): void {
+  clouds?.bank.getAnimations().forEach((one) => one.cancel());
+  clouds?.bank.remove();
+}
+
+/** @returns the cloud fly's layers inside the root, made once */
+function makeCloudLayers(root: HTMLElement): { low: HTMLElement; haze: HTMLElement;
+  broken: HTMLElement } {
+  const low = document.createElement('div'), haze = document.createElement('div');
+  const broken = document.createElement('div');
+  Object.assign(low.style, { position: 'absolute', inset: '0', imageRendering: 'pixelated',
+    backgroundRepeat: 'repeat', backgroundPosition: 'center top' });
+  Object.assign(haze.style, { position: 'absolute', inset: '0', background: COL.cloudHaze });
+  Object.assign(broken.style, { position: 'absolute', left: '0', right: '0',
+    imageRendering: 'pixelated', willChange: 'transform', backgroundRepeat: 'repeat' });
+  layer?.scenery.append(low);
+  root.append(haze, broken);
+  return { low, haze, broken };
+}
+
+/**
+ * The cloud fly's scenery goes up under the bank and starts travelling: the sharp picture with its
+ * low cloud, the haze, and the broken cloud above at its own (nearer, faster) speed.
+ * @param move way (+1 the scenery moves down the screen, -1 up), speed css px / s, peakPpm the
+ *   camera's css px a metre at the peak, brokenSpeed the broken cloud's css px / s
+ * @param slow the fly's slow-down
+ */
+export function startCloudTransit(move: { way: number; speed: number; peakPpm: number;
+  brokenSpeed: number }, slow: number): void {
+  layer ??= makeLayer();
+  stopTransit();
+  const { root } = layer;
+  root.style.filter = '';
+  root.style.removeProperty('mask-image');
+  root.style.removeProperty('-webkit-mask-image');
+  cloudLayers ??= makeCloudLayers(root);
+  document.body.append(root);
+  warmClouds();
+  if (clouds) {
+    const tile = clouds.broken, wide = tile.width * CLOUD_PX, period = tile.height * CLOUD_PX;
+    Object.assign(cloudLayers.broken.style, { backgroundImage: `url(${tile.toDataURL()})`,
+      backgroundSize: `${wide}px ${period}px`, top: -period + 'px',
+      height: innerHeight + period * 2 + 'px' });
+    travel(cloudLayers.broken, period, { way: move.way, speed: move.brokenSpeed }, slow);
+  }
+  if (!picture || !picked) return;
+  const { wide, period } = showPicture(move, slow);
+  const joinsPx = (picked.joinsM ?? [0]).map((metres) => metres * move.peakPpm);
+  const low = paintLow({ width: wide, height: period }, joinsPx, JOIN_BAND_M * move.peakPpm);
+  Object.assign(cloudLayers.low.style, { backgroundImage: `url(${low.toDataURL()})`,
+    backgroundSize: `${wide}px ${period}px` });
 }

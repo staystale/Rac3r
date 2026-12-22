@@ -209,6 +209,12 @@ export const FIX = {
   // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
   // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
   storyhub: atLoad('storyhub') && atLoad('story'),
+  // ?flyclouds=1 (needs ?storyhub=1): the Story fly goes THROUGH CLOUD - the camera climbs into a
+  // cloud bank that covers the screen while the level and the scenery picture change places, the
+  // cruise is over a sharp picture under broken cloud, a low cloud band over each of its joins, and
+  // it comes down through cloud onto the new level (game/transitclouds.ts, transit.ts,
+  // hubscene.ts); off, the fly with its soft edge as it was
+  flyclouds: atLoad('flyclouds') && atLoad('storyhub') && atLoad('story'),
   // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
   // JCBEE; sponsors.ts): the STYLE
   // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and

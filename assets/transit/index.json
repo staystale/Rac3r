@@ -1,8 +1,46 @@
 {
  "strips": [
-  {"id": "motorsport", "file": "motorsport.webp", "ppm": 1},
-  {"id": "town", "file": "town.webp", "ppm": 1},
-  {"id": "desert", "file": "desert.webp", "ppm": 1},
-  {"id": "country", "file": "country.webp", "ppm": 1}
+  {
+   "id": "motorsport",
+   "file": "motorsport.webp",
+   "ppm": 1
+  },
+  {
+   "id": "town",
+   "file": "town.webp",
+   "ppm": 1
+  },
+  {
+   "id": "desert",
+   "file": "desert.webp",
+   "ppm": 1
+  },
+  {
+   "id": "country",
+   "file": "country.webp",
+   "ppm": 1
+  }
+ ],
+ "sharp": [
+  {
+   "id": "motorsport",
+   "file": "motorsport-3x.webp",
+   "ppm": 3,
+   "joinsM": [
+    35,
+    835,
+    1389,
+    2189
+   ]
+  },
+  {
+   "id": "town",
+   "file": "town-3x.webp",
+   "ppm": 3,
+   "joinsM": [
+    35,
+    385
+   ]
+  }
  ]
 }
