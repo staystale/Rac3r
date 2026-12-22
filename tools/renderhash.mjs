@@ -21,7 +21,10 @@
 // ground is rasterised on the CPU too (SwiftShader): ~3.5 min a level.
 // RAC3R_LAUNCH=rx[,key=value...]          extra launch options (rx: an RX race - the joker's lap
 //                                         panel line; a bare key is true, a number a number)
-// Not covered: the menu screens, other screen sizes, the desktop (pc) input mode.
+// RAC3R_VIEW=390x844                      the portrait phone (default 844x390)
+// RAC3R_AT=x,y                            put the player car there before the run (a test ground)
+// --only also takes any other level id (a stage, a test ground): its run is as the circuits'.
+// Not covered: the menu screens, the desktop (pc) input mode.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +63,17 @@ const isPartial = () => !!onlyList() || !!SHARD;
 const CPU_RASTER_ARGS = [
   '--disable-gpu', '--disable-accelerated-2d-canvas', '--disable-gpu-rasterization',
 ];
+
+/**
+ * Page side: put the player car at a spot, standing, and the camera on it.
+ * @param {number[]} spot x and y, m
+ * @returns {void}
+ */
+function placeCar([x, y]) {
+  const game = window.__game;
+  Object.assign(game.car, { x, y, vx: 0, vy: 0 });
+  game.renderer.snap(game.car);
+}
 
 /**
  * Page side: damage the player car the way the game's crash code does (damage.ts hit from
@@ -129,6 +143,7 @@ async function runLevel(browser, base, id, endless) {
     ...LAUNCH_OPTS }]);
   // the game's restart arms the start with a real setTimeout: let it fire before stepping
   await page.waitForTimeout(SETTLE_MS);
+  if (process.env.RAC3R_AT) await page.evaluate(placeCar, process.env.RAC3R_AT.split(',').map(Number));
   await page.evaluate(installDriver);
   const shots = [];
   let done = 0;
@@ -157,7 +172,9 @@ function levelList() {
   const stages = STAGE_IDS.filter((id) => L.LEVELS.some((lv) => lv.id === id));
   const ids = [...circuits.map((lv) => lv.id), ...stages];
   const all = [...ids.map((id) => ({ id, endless: false })), { id: 'highway', endless: true }];
-  const picked = only ? all.filter((lv) => only.includes(lv.id)) : all;
+  const known = (id) => all.some((lv) => lv.id === id) || L.LEVELS.some((lv) => lv.id === id);
+  const picked = only ? only.filter(known).map((id) => all.find((lv) => lv.id === id)
+    || { id, endless: false }) : all;
   return SHARD ? picked.filter((_lv, index) => index % SHARD.parts === SHARD.part - 1) : picked;
 }
 
