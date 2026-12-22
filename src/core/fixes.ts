@@ -320,6 +320,11 @@ export const FIX = {
   // (dakarfield.ts; owner 12-22) (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
   // render/ground/art.ts); off, both as the salt crust was
   saltsplit: atLoad('saltsplit'),
+  // ?fieldbase=1 (owner 12-22: the salt crust "drawn the same way all the other surfaces are
+  // drawn"): a ground field's materials (Dakar's sand, gravel, mud, salt) are painted as every zone
+  // is - the material's own base colour, then its texture marks (render/ground/fieldpaint.ts); off,
+  // only the marks, over the level's base ground
+  fieldbase: atLoad('fieldbase'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
