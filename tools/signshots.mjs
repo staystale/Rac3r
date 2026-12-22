@@ -9,9 +9,9 @@ const out = process.env.OUT || '.';
 fs.mkdirSync(out, { recursive: true });
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const SETS = [['day', { mode: 'dry', season: 2 }, 13], ['night', { mode: 'rain', season: 2 }, 23]];
-const VARIANTS = [['before', '&sponsorboards=1'], ['after', '&sponsorboards=1&stagesigns=1']];
+const VARIANTS = [['before', '&sponsorboards=1&loadscreen=0'], ['after', '&sponsorboards=1&stagesigns=1&loadscreen=0']];
 // ms: the level build, the loading card and the fly-in, all done behind this wait
-const LOAD_WAIT_MS = 12000;
+const LOAD_WAIT_MS = 4000;
 const ADVERT = /SPUM|KUM|DUNFLOP|PIRRELLY|SLIPPY|MUDDY|RAC3R/;
 
 /** One picture of one variant at one spot: returns the PNG buffer. */
