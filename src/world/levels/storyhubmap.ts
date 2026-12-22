@@ -64,6 +64,3 @@ export const northRowX = (): number[] => Array.from({ length: 8 }, (unused, i) =
 export const ISLAND_Y = { north: -SITE.y1 + CARAVAN_OFF_M, south: SITE.y1 - CARAVAN_OFF_M };
 export const islandRowX = (): number[] => Array.from({ length: 7 }, (unused, i) =>
   -56 + PITCH_GAP_M * i);
-
-// the JOKER ARROW on the site road in front of your pitch, pointing the way out (tap: EVENTS)
-export const EXIT_ARROW = { x: 44, y: SITE.y1, rot: 0, len: 10 };

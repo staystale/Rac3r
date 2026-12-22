@@ -282,7 +282,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'it a few times to see each scenery. Look at the park, the rows '
       + 'of caravans, the lamps at night. EVENTS > LICENCES holds the Test Centre missions; '
       + 'GARAGE zooms in (add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say '
-      + 'they come next; MORE has the save code, restart and homes; MAIN MENU (in the home, or '
+      + 'they come next; MORE has the save code, restart and homes (the NEXT '
+      + 'HOME bar is only on the HOMES screen, with the rep each home opens at: 0, 200, 400, '
+      + '600, 800, 1,000; the home '
+      + 'screen has the plain caption, no white arrow and no TAP YOUR CAR hint); MAIN MENU '
+      + '(in the home, or '
       + 'in an event pause menu) does the same move back to the menu race.',
     wrong: 'A loading screen, the old level and the new one showing one after the other, the '
       + 'scenery freezing or stuttering while the level loads, a grey gap or a fence at the edge '
