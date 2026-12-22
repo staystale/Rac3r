@@ -233,6 +233,13 @@ export const FIX = {
   // place); a board naming a sponsor with approved art keeps it; exit signs, FINISH, STOP and the
   // like keep their labels (render/props/scenery.ts); off, the boards as they were
   sponsorboards: atLoad('sponsorboards'),
+  // ?stagesigns=1 (owner 12-22: stage signs upside down, in odd places, in an old style): every
+  // sign board reads the right way up (turned half a circle when the road runs west, as a
+  // footbridge's label), and the long text banners (STOP, FINISH, JUMP, CREST, a place or an
+  // advert with no sponsor picture; sponsorboards.ts isOldBanner) are not drawn, lit or solid on
+  // any level - the yellow crest and dip signs (world/crestsigns.ts) warn of jumps; off, the
+  // boards as they were
+  stagesigns: atLoad('stagesigns'),
   // ?dakarvoice=1 (owner 12-21: a Dakar co-driver of general phrases, not pace notes): on a Dakar
   // stage the co-driver voice says a few phrases - gate ahead, off course (bear left / right),
   // dunes or rocks ahead, a missed gate, a big hit, the last gate, the finish - from clips in

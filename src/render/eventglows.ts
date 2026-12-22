@@ -18,6 +18,7 @@ import { querySubtrack } from '../world/tyrewall.ts';
 import { stageFairyLights } from '../world/lampplan.ts';
 import { isHutWrecked } from '../world/marshalbox.ts';
 import { BOARD_H_M, BOARD_W_M } from './props/scenery.ts';
+import { isOldBanner } from '../sponsorboards.ts';
 import type { Point, Prop } from '../world/types.ts';
 import type { RenderCone, RenderGame } from './types.ts';
 import { trackEnds, trainClock } from './props/bridges.ts';
@@ -139,6 +140,7 @@ function glow(painter: EventPainter, isTint: boolean, x: number, y: number, radi
  * @param prop the board
  */
 function boardLight(painter: EventPainter, isTint: boolean, prop: Prop): void {
+  if (isOldBanner(prop)) return;
   const rot = prop.rot || 0, boardW = prop.signW ?? BOARD_W_M;
   glow(painter, isTint, prop.x, prop.y, boardW / 2 + BOARD_SPILL_M, WHITE, BOARD_SPILL,
     { wideM: BOARD_H_M / 2 + BOARD_SPILL_M, rot });
