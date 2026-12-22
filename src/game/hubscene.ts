@@ -8,6 +8,7 @@ import { myPitch } from '../world/levels/storyhubmap.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER } from './transit.ts';
+import { FY0, FY1 } from '../world/bounds.ts';
 
 /** A rectangle of the screen, css px. */
 export interface Free { x: number; y: number; w: number; h: number }
@@ -289,6 +290,25 @@ function clearLift(): void {
   shared.canvas.style.filter = '';
 }
 
+// css px the scenery's edge is kept past the level's world edge (the camera follows the menu
+// race's car, which moves on a little while lifting)
+const EDGE_MARGIN_PX = 40;
+
+/**
+ * Where the level's world edge is on the screen, as the scenery's edge measures it (css px from
+ * the side the scenery comes in at), so the scenery can start there and hide what lies beyond.
+ * @param way +1 the scenery comes in at the top (the north edge), -1 at the bottom (the south)
+ * @param centreY the view's centre, world m
+ * @param ppm css px a metre now
+ * @returns the edge's place (-Infinity when the world edge is far off the screen)
+ */
+function worldEdgePx(way: number, centreY: number, ppm: number): number {
+  const height = shared.renderer.H;
+  const screenY = (worldY: number) => (worldY - centreY) * ppm + height / 2;
+  const place = way > 0 ? screenY(FY0) : height - screenY(FY1);
+  return Number.isFinite(place) ? place + EDGE_MARGIN_PX : -Infinity;
+}
+
 /**
  * The camera lifts off the view it has (the menu race, or your home), speeds up to the cruise
  * and the scenery comes in behind its edge; then calls on (the screen is covered; the level swap
@@ -303,7 +323,8 @@ export function flyOut(way: number, arrived: () => void): void {
   peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(base, landing));
   cruise = (height + feather) / (EDGE_MS / 1000);
   warmTransit();
-  let offset = 0, before = 0, isUp = false;
+  const startY = shared.renderer.cam.y;
+  let offset = 0, before = 0, isUp = false, edge = -Infinity;
   runClock((LIFT_MS + EDGE_MS) * FLY_SLOW, (share) => {
     const time = share * (LIFT_MS + EDGE_MS), lifting = Math.min(1, time / LIFT_MS);
     const zoom = zoomTo(base, smooth(lifting));
@@ -312,13 +333,17 @@ export function flyOut(way: number, arrived: () => void): void {
     offset -= way * speed * ((time - before) / 1000) / (basePpm() * zoom);
     before = time;
     setLift(offset, zoom, smooth((lifting - 0.2) / 0.8));
-    if (time < LIFT_MS) return;
+    // the scenery's edge: at the cruise once the lift-off is done, and never behind the level's
+    // own edge (a small level's edge comes into view while lifting: the scenery runs on from it)
+    const cruiseEdge = time < LIFT_MS ? -Infinity : -feather + cruise * (time - LIFT_MS) / 1000;
+    edge = Math.max(edge, cruiseEdge, worldEdgePx(way, startY + offset, basePpm() * zoom));
+    if (edge <= -feather) return;
     if (!isUp) {
       isUp = true;
       startTransit({ way, speed: cruise, peakPpm: basePpm() * peakZoom, filter: filterAt(1) },
         FLY_SLOW);
     }
-    setTransitEdge('in', -feather + cruise * (time - LIFT_MS) / 1000, way);
+    setTransitEdge('in', edge, way);
   }, () => {
     coveredAt = performance.now();
     arrived();
