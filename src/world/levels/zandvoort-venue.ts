@@ -26,10 +26,11 @@ export const ZANDVROOM = 'Zandvroom';
 // gk-pieces.mjs: Hugenholtzbocht 572-639, Arie Luyendykbocht 1997 to the line (2130).
 const RAMP_STEP_M = 10;
 type Section = NonNullable<Camber['sections']>[number];
-const bank = (from: number, to: number, deg: number, side: 1 | -1): Section[] =>
-  [{ from, to, deg, side }];
-const ramp = (from: number, to: number, fromDeg: number, toDeg: number, side: 1 | -1): Section[] => {
-  const steps = Math.round((to - from) / RAMP_STEP_M);
+const bank = (from: number, until: number, deg: number, side: 1 | -1): Section[] =>
+  [{ from, to: until, deg, side }];
+const ramp = (from: number, until: number, fromDeg: number, toDeg: number,
+  side: 1 | -1): Section[] => {
+  const steps = Math.round((until - from) / RAMP_STEP_M);
   return Array.from({ length: steps }, (_unused, step) => {
     const frac = (step + 0.5) / steps, ease = frac * frac * (3 - 2 * frac);
     return { from: from + step * RAMP_STEP_M, to: from + (step + 1) * RAMP_STEP_M,
