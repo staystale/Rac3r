@@ -6,9 +6,10 @@ import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { startHome } from '../story/homes.ts';
 import { UNWORN, fitFromRack, meanWear, sellFromRack, setPrice, setValue, setOnCar } from
   '../story/tyrebuy.ts';
-import { autoSave } from '../story/store.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { ownedOfModel } from '../story/upgradebuy.ts';
 import { sfx } from '../audiosfx.ts';
-import { addButton, addElement } from './widgets.ts';
+import { addButton, addElement, addPane } from './widgets.ts';
 import { pounds } from './storystrip.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
@@ -86,4 +87,31 @@ export function paintRack(menu: Menu, host: HTMLElement,
   for (let index = rack.length - 1; index >= 0; index--) {
     addRackRow(menu, host, { save: shop.save, carId: shop.carId, index }, repaint);
   }
+}
+
+/**
+ * TYRE RACK (Story): the set on the car looked at and the shared rack, where a set goes back on
+ * for free or is sold to SPUM - its own screen beside BUY TYRES (the shop only buys).
+ * @param menu the menu context
+ * @param carId the model looked at in the garage
+ * @param back back to the garage
+ */
+export function showTyreRack(menu: Menu, carId: string, back: () => void): void {
+  const save = storyStore().save, panel = addPane(menu, true);
+  const car = ROSTER.find((row) => row.id === carId)!;
+  addElement(panel, 'h2', 'TYRE RACK · ' + car.name);
+  const onCar = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
+  const repaint = () => {
+    const owned = save ? ownedOfModel(save, carId) : undefined;
+    if (!save || !owned) {
+      onCar.textContent = 'NOT ONE OF YOUR CARS';
+      return;
+    }
+    const set = setOnCar(owned);
+    onCar.textContent = 'ON THE CAR: ' + tyreOf(set.tyre).name.toUpperCase() + ' · '
+      + Math.round(meanWear(set) * 100) + '% WORN';
+    paintRack(menu, rackHost, { save, carId }, repaint);
+  };
+  repaint();
+  addButton(menu, panel, '◀ GARAGE', back);
 }

@@ -21,7 +21,7 @@ import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import { activeCarOf, levelsStoreOf, tyreSetOf } from './storycars.ts';
-import { buyState, paintRack } from './tyrerack.ts';
+import { buyState, showTyreRack } from './tyrerack.ts';
 import { showPartWorn } from './spumshop.ts';
 import { buySet, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
@@ -243,7 +243,13 @@ export function showGarage(menu: Menu, back?: () => void) {
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
   const showPaintLock = addPaintButton(menu, buttonRow);
-  addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
+  // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
+  // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
+  if (FIX.storymoney && menu.storyCar) {
+    addButton(menu, buttonRow, 'TYRE RACK', () => showTyreRack(menu, garageCarId(menu),
+      () => showGarage(menu)));
+    addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
+  } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   // (the rims beside the tyres - owner 11-07: "rims should be a choice next to tyres")
   const showRimsLock = addPaintButton(menu, buttonRow, true);
   addButton(menu, buttonRow, 'BUY CARS', () => {}, '', true, 'SOON');
@@ -625,8 +631,7 @@ function showTyreShop(menu: Menu) {
   // (?storymoney in Story: the shop BUYS, no trying; the rack holds the sets used before)
   const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
   const ownedCar = save ? ownedOfModel(save, carId) : undefined;
-  const rackHost = document.createElement('div');
-  addElement(panel, 'h2', 'TYRES · ' + car.name);
+  addElement(panel, 'h2', (save ? 'BUY TYRES · ' : 'TYRES · ') + car.name);
   const box = addElement(panel, 'div', '', 'garage'), left = addElement(box, 'div', ''),
     right = addElement(box, 'div', '');
   const btns: Record<string, HTMLButtonElement> = {};
@@ -650,7 +655,6 @@ solid ' + brand.col;
     }
   }
   const info = addElement(right, 'div', '');
-  right.appendChild(rackHost);
   const fitR = addElement(panel, 'div', '', 'row');
   const fitB = addFitButtons(menu, fitR, { carId, save, pick: () => sel });
   // (Story: BUY and BACK stay in view at the foot of the scrolling pane)
@@ -684,7 +688,6 @@ ${priceRows(tyre, save)}</b></div>`;
       const state = buyState(save, ownedCar, tyre.id);
       fitB.innerHTML = state.words;
       lockButton(fitB, state.locked);
-      paintRack(menu, rackHost, { save, carId }, showTyre);
     }
   };
   showTyre();

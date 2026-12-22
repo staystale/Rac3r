@@ -159,7 +159,6 @@ export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
   const tyre = fittedTyre(car, tyreSetOf(menu, carId).tyre),
     brand = TYRE_BRANDS.find((entry) => entry.id === tyre.brand)!;
   const tyres = addIconRow(parent, 'assets/pit/tyre.png', 'TYRES', false), text = tyres.text;
-  const control = tyres.control;
   addElement(text, 'div', `<span style="color:${MENU_COL.dim}">FITTED</span> `
     + `<b style="color:${brand.col};font-weight:400">${brand.name} · `
     + `${tyre.name.toUpperCase()}</b>`,
@@ -169,5 +168,4 @@ export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
     addElement(text, 'div', `<span style="color:${MENU_COL.dim}">RELIABILITY</span> `
       + `<b style="font-weight:400">${reliabilityWord(tyre.punct)} (x${tyre.punct})</b>`, 'sub');
   }
-  addButton(menu, control, 'SHOP ▸', taps.openTyres, 'go');
 }
