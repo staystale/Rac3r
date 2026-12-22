@@ -586,13 +586,13 @@ function buildModules(view: View, cam: Cam, settings: Settings,
     toScreenY: (y: number) => number, groundSink: () => GroundSink | null,
     heightsChanged: (rect: ShadeRect) => void }) {
   const { PPMz, toScreenX, toScreenY, groundSink, heightsChanged } = helpers;
-  // createGround and createRoad need each other (forSide / paintLayers, artBase): the wrapper
+  // createGround and createRoad need each other (forSide / fillSurface, artBase): the wrapper
   // below is only called at draw time, after createRoad has returned forSide
   const ground = createGround(view, cam, { PPMz, toScreenX, toScreenY, roundRect,
     forSide: (...args) => road.forSide(...args),
  });
   const road = createRoad(view, cam, {
-    PPMz, toScreenX, toScreenY, paintLayers: ground.paintLayers, artBase: ground.artBase,
+    PPMz, toScreenX, toScreenY, fillSurface: ground.fillSurface, artBase: ground.artBase,
   });
   const particles = createParticles(view, cam, { PPMz, toScreenX, toScreenY });
   const { pixelCar } = createCarSprite();

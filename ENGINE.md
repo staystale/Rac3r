@@ -1542,6 +1542,9 @@ in the sprite, so the garage, the race and the AI Pickantos show them. Colours: 
   heights and bands (drawn by `glshade.ts`).
 - `render/ground/` paints into tiles: `art.ts` the per-surface art table, `prims.ts` pattern primitives,
   `zones.ts`, `covers.ts` (puddles, snow), `wear.ts` (worn cells, bumps, runoff).
+  ONE SURFACE FILL: every zone, lane, ribbon span, patch, worn group and snow cover traces its own
+  shape and calls `art.ts fillSurface` (base colour, clip, pattern layers over a world box; `clipLayers`
+  is the clip-and-layers tail alone); `zones.ts zoneLayersId` is the one rule for a zone's layers.
 - `render/textures.ts`: each surface's pattern is painted once at `TEX_PPM` (the car sprites' pixel
   size), seamless, and filled scaled to the zoom.
 - Layers drawn each frame over the tiles: `road.ts` (lanes, kerbs, paint, slip roads), `marks.ts`,

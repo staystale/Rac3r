@@ -9,7 +9,7 @@ import type { Bump, WearCell } from "../../world/types.ts";
 import type { WearGroup } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
 import { speckle } from "./prims.ts";
-import { paintLayers, artBase } from "./art.ts";
+import { paintLayers, artBase, fillSurface } from "./art.ts";
 import { puddleWater } from "./covers.ts";
 import { cellCoverOnGpu, fieldLaysCell } from "../../world/coverfield.ts";
 import { paintDeckCovers } from "./deckcovers.ts";
@@ -131,26 +131,21 @@ export function drawDeckWear(groundCtx: GroundCtx, cells: WearCell[], shiftCells
  * @param group the cells' screen rectangles and world bounding box
  */
 function paintWearGroup(groundCtx: GroundCtx, groupKey: string, group: WearGroup) {
-  const { view, toScreenX, toScreenY } = groundCtx;
-    // standing water: the ground under it, then the one puddle look over it
-    const water = groupKey.startsWith(PUDDLE_KEY) ? groupKey.slice(PUDDLE_KEY.length) : null;
-    const rects = group.r, artId = water ?? groupKey;
-    view.ctx.save();
-    view.ctx.beginPath();
-    // a soft DISC per cell (radius 0.72 of the cell, so neighbours overlap) rather than a hard
-    // square: worn ground then spreads as organic ruts instead of a blocky staircase
-    // (photographed)
-    for (let i = 0; i < rects.length; i += 4) {
-      // squares in pixel art
-      view.ctx.rect(rects[i], rects[i + 1], rects[i + 2], rects[i + 3]);
-    }
-    view.ctx.fillStyle = artBase(groundCtx, artId, '#6b5644');
-    view.ctx.fill();
-    view.ctx.clip();
-    view.ctx.translate(toScreenX(0), toScreenY(0));
-    paintLayers(groundCtx, artId, group.bx0, group.by0, group.bx1, group.by1);
-    if (water) paintPuddleOver(groundCtx, water, group);
-    view.ctx.restore();
+  // standing water: the ground under it, then the one puddle look over it
+  const water = groupKey.startsWith(PUDDLE_KEY) ? groupKey.slice(PUDDLE_KEY.length) : null;
+  const rects = group.r, artId = water ?? groupKey, ctx = groundCtx.view.ctx;
+  ctx.beginPath();
+  // one pixel-art square per cell, so worn ground reads as the stepped ruts of the art
+  for (let i = 0; i < rects.length; i += 4) ctx.rect(rects[i], rects[i + 1], rects[i + 2],
+    rects[i + 3]);
+  fillSurface(groundCtx, {
+    base: artBase(groundCtx, artId, '#6b5644'), layersId: artId,
+    box: [group.bx0, group.by0, group.bx1, group.by1],
+    around: water ? (paint) => {
+      paint();
+      paintPuddleOver(groundCtx, water, group);
+    } : undefined,
+  });
 }
 
 /**
