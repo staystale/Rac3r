@@ -3,11 +3,11 @@
 // player parked on the brake (the event waits for you, so every AI runs the whole stage), the
 // fake clock stepped until every AI is home or the cap; prints each AI's car and build, its stage
 // time, how many are home (the race flow's finish times), page errors. Pictures none (nothing is drawn: &skip).
-// STAGE=sweaty-lamb FRAMES=40000 [PLAYER=wrz-awd BUILD=wrz-awd:wrc SEED=0] node tools/scratch/ge-wrcfield.mjs
+// STAGE=sweaty-lamb FRAMES=24000 [PLAYER=wrz-awd BUILD=wrz-awd:wrc SEED=0] node tools/scratch/ge-wrcfield.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 
-const STAGE = process.env.STAGE || 'sweaty-lamb', CAP = +(process.env.FRAMES || 40000);
+const STAGE = process.env.STAGE || 'sweaty-lamb', CAP = +(process.env.FRAMES || 24000);
 const PLAYER = process.env.PLAYER || 'wrz-awd', BUILD = process.env.BUILD || 'wrz-awd:wrc';
 const SEED = +(process.env.SEED || 0);
 const STEP = 300;
@@ -35,17 +35,35 @@ try {
   const field = await page.evaluate(() => window.__game.ai.map((entry) => ({
     id: entry.car.spec.id, build: entry.car.build, name: entry.car.spec.name })));
   console.log('field:', field.map((car) => `${car.id} [${car.build}]`).join(', '));
+  const traits = await page.evaluate(() => window.__game.ai.map((entry) => {
+    const t = entry.drv.traits || {};
+    return `${entry.car.spec.id} ${t.persona} pace ${Number(t.pace).toFixed(3)} skill ${
+      Number(t.skill).toFixed(2)}`;
+  }));
+  console.log('drivers:', traits.join(' | '));
   const status = () => page.evaluate(() => {
     const game = window.__game;
     const entries = game.flow ? game.flow.entries.filter((entry) => !entry.player) : [];
     return { done: entries.filter((entry) => entry.finish != null).length, all: entries.length,
       state: game.flow ? game.flow.state : 'no flow', raceT: Math.round(game.race.t) };
   });
+  // seconds each AI car spent making under 5 m in 5 s while on the stage (stalled), and where
+  const stalls = {};
+  const last = {};
+  const sample = () => page.evaluate(() => window.__game.ai.map((entry) => [entry.car.spec.id,
+    Math.round(entry.car._prog || 0)]));
   let frames = 0, now = await status();
   while (frames < CAP && now.done < now.all) {
     await page.evaluate((count) => window.__rt.step(count), STEP);
     frames += STEP;
     now = await status();
+    for (const [id, prog] of await sample()) {
+      if (prog > 0 && id in last && prog - last[id] < 5) {
+        stalls[id] = stalls[id] || { seconds: 0, at: prog };
+        stalls[id].seconds += STEP / 60;
+      }
+      last[id] = prog;
+    }
   }
   console.log(`after ${frames} frames (race time ${now.raceT} s, flow ${now.state}): `
     + `${now.done} of ${now.all} AI home (${field.length} from the start line)`);
@@ -53,12 +71,8 @@ try {
     !entry.player).map((entry) => `${entry.car.spec.id} ${entry.time == null ? 'not home'
     : entry.time.toFixed(1) + ' s'}`));
   console.log('stage times:', times.join(', '));
-  const traits = await page.evaluate(() => window.__game.ai.map((entry) => {
-    const t = entry.drv.traits || {};
-    return `${entry.car.spec.id} ${t.persona} pace ${Number(t.pace).toFixed(3)} skill ${
-      Number(t.skill).toFixed(2)}`;
-  }));
-  console.log('drivers:', traits.join(' | '));
+  console.log('stalled (s, at m):', Object.entries(stalls).map(([id, stall]) =>
+    `${id} ${stall.seconds} s at ${stall.at}`).join(', ') || 'none');
 } finally {
   await browser.close();
   server.stop();
