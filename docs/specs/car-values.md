@@ -282,6 +282,17 @@ Chunk 4a (the GT3 cars' road twins, same notes, every figure [E]; the price is t
 | chevvy-z06 | Chevrolet Corvette Z06 C8 (2023-) | £120,000 (parts dear) |
 | porch-911-992 | Porsche 911 GT3 (992, 2021-) | £180,000 (parts dear) |
 | bmv-m4-comp | BMW M4 Competition (G82, 2021-) | £55,000 |
+Chunk 4b (the RX Supercars' road twins, same notes, every figure [E]; the price is the game's: CAR_VALUES and ROAD_VALUES):
+
+| id | Car (as a road car) | Used | Its RX car |
+|---|---|---|---|
+| pugoat-208gti | Peugeot 208 GTi 1.6 THP (208 I, 2012-15) | £5,500 | 208 WRX |
+| focust-rs3 | Ford Focus RS Mk3 (2016-18) | £28,000 | Focus RS RX |
+| hiyundai-velostar | Hyundai Veloster Turbo 1.6 (2013-17) | £6,500 | Veloster RX |
+| doge-dartt | Dodge Dart GT 2.4 (2013-16) | £6,000 | Dart GRC |
+| subaroo-wrxsti | Subaru WRX STI (VA, 2014-21) | £22,000 (parts dear) | WRX STI GRC |
+| renolt-meggarnrs | Renault Megane IV RS 280 (2018-) | £21,000 | Megane RS RX |
+| ordi-aye1 | Audi A1 1.4 TFSI 140 (8X, 2010-18) | £5,000 | A1 quattro EKS RX |
 
 ## Buying a car (owner 12-02; Story, recorded only)
 

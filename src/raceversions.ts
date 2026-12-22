@@ -96,6 +96,13 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'freeari-488:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'honder-nsx:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'chevvy-z06:gt3': { tag: 'GT3', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'pugoat-208gti:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'focust-rs3:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'hiyundai-velostar:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'doge-dartt:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'subaroo-wrxsti:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'renolt-meggarnrs:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'ordi-aye1:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'minnie-countryman:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
 };
 

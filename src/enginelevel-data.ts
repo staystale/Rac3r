@@ -592,6 +592,13 @@ export const CAR_TRIM: Record<string, number> = {
   'chevvy-z06': 1.48,
   'porch-911-992': 1.52,
   'bmv-m4-comp': 1.24,
+  'pugoat-208gti': 0.25,
+  'focust-rs3': -1.42,
+  'hiyundai-velostar': 0.23,
+  'doge-dartt': -0.26,
+  'subaroo-wrxsti': -1.6,
+  'renolt-meggarnrs': -1.09,
+  'ordi-aye1': 0.38,
 };
 export const CAR_IDLE_TRIM: Record<string, number> = {
   'hatch-fwd': 0.09,
@@ -827,4 +834,11 @@ export const CAR_IDLE_TRIM: Record<string, number> = {
   'chevvy-z06': -4.54,
   'porch-911-992': -2.53,
   'bmv-m4-comp': -1.09,
+  'pugoat-208gti': 0.17,
+  'focust-rs3': 0.65,
+  'hiyundai-velostar': 0.13,
+  'doge-dartt': 0.02,
+  'subaroo-wrxsti': 0.63,
+  'renolt-meggarnrs': 0.76,
+  'ordi-aye1': 0.11,
 };

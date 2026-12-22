@@ -11,6 +11,8 @@ const GRAVEL = { wF: 0.205, wR: 0.205, dia: 0.648, rim: 0.381 };
 const GT3 = { wF: 0.3, wR: 0.31, dia: 0.71, rim: 0.457 };
 // the NGTC cars' 265/660 R18 slicks (carpaint.ts BTCC_SLICKS)
 const BTCC = { wF: 0.265, wR: 0.265, dia: 0.66, rim: 0.457 };
+// the RX Supercars' 235/40 R17 (carpaint.ts: the S1 RX's)
+const RX_TYRE = { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 };
 
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 /** Tyres as drawn (carpaint.ts TYRE_LOOK): the WRC versions' gravel set. */
@@ -26,6 +28,10 @@ export const BATCH18_TYRES = byId<Tyre>([
   ['bentlee-contigt', GT3], ['freeari-488', GT3], ['honder-nsx', GT3], ['chevvy-z06', GT3],
   ['porch-911-992', { wF: 0.315, wR: 0.315, dia: 0.7003, rim: 0.533 }],
   ['bmv-m4-comp', { wF: 0.285, wR: 0.285, dia: 0.6554, rim: 0.508 }],
+  // the RX Supercars' 235/40 R17 set (carpaint.ts: the S1 RX's)
+  ['pugoat-208gti', RX_TYRE], ['focust-rs3', RX_TYRE], ['hiyundai-velostar', RX_TYRE],
+  ['doge-dartt', RX_TYRE], ['subaroo-wrxsti', RX_TYRE], ['renolt-meggarnrs', RX_TYRE],
+  ['ordi-aye1', RX_TYRE],
 ]);
 
 /**
@@ -55,6 +61,13 @@ export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
   ['chevvy-z06', { used: 120000, parts: 'dear' }],
   ['porch-911-992', { used: 180000, parts: 'dear' }],
   ['bmv-m4-comp', { used: 55000 }],
+  ['pugoat-208gti', { used: 5500 }],
+  ['focust-rs3', { used: 28000 }],
+  ['hiyundai-velostar', { used: 6500 }],
+  ['doge-dartt', { used: 6000 }],
+  ['subaroo-wrxsti', { used: 22000, parts: 'dear' }],
+  ['renolt-meggarnrs', { used: 21000 }],
+  ['ordi-aye1', { used: 5000 }],
 ]);
 
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
@@ -82,6 +95,13 @@ export const BATCH18_ENGINES = byId<Engine>([
   ['chevvy-z06', [5.5, 'na']],
   ['porch-911-992', [4.0, 'na']],
   ['bmv-m4-comp', [3.0, 'turbo']],
+  ['pugoat-208gti', [1.6, 'turbo']],
+  ['focust-rs3', [2.3, 'turbo']],
+  ['hiyundai-velostar', [1.6, 'turbo']],
+  ['doge-dartt', [2.4, 'na']],
+  ['subaroo-wrxsti', [2.5, 'turbo']],
+  ['renolt-meggarnrs', [1.8, 'turbo']],
+  ['ordi-aye1', [1.4, 'turbo']],
 ]);
 
 /** Roll shapes (physics/rollshape.ts). */
@@ -108,6 +128,13 @@ export const BATCH18_ROLL = byId<{ round: number; side: number }>([
   ['chevvy-z06', { round: 0.5, side: 0.5 }],
   ['porch-911-992', { round: 0.5, side: 0.5 }],
   ['bmv-m4-comp', { round: 0.45, side: 0.6 }],
+  ['pugoat-208gti', { round: 0.5, side: 0.45 }],
+  ['focust-rs3', { round: 0.45, side: 0.45 }],
+  ['hiyundai-velostar', { round: 0.5, side: 0.45 }],
+  ['doge-dartt', { round: 0.45, side: 0.45 }],
+  ['subaroo-wrxsti', { round: 0.45, side: 0.45 }],
+  ['renolt-meggarnrs', { round: 0.5, side: 0.45 }],
+  ['ordi-aye1', { round: 0.5, side: 0.45 }],
 ]);
 
 /** Side air (physics/wake.ts SIDE_AIR). */
@@ -119,11 +146,18 @@ export const BATCH18_WAKE = byId<number>([
   ['porch-911-992', 0.5], ['bmv-m4-comp', 0.65],
   ['bmv-g20', 0.7], ['civvic-tourer', 0.7], ['levvorg-gt', 0.7], ['avensiss-t27', 0.7],
   ['emgee-six', 0.6], ['mershady-aye', 0.55], ['corolla-gr', 0.6],
+  // the RX cars' side air (the S1 RX's 0.65)
+  ['pugoat-208gti', 0.65], ['focust-rs3', 0.65], ['hiyundai-velostar', 0.65],
+  ['doge-dartt', 0.65], ['subaroo-wrxsti', 0.65], ['renolt-meggarnrs', 0.65],
+  ['ordi-aye1', 0.65],
 ]);
 
 // the rally pairs' turbo with anti-lag (the i20 N Rally2's, physics/turbo.ts), the Fabia's diesel
 // as the older diesels'
 const RALLY_TURBO = { spoolS: 0.4, naShare: 0.55, antiLag: true };
+
+// the RX Supercars' turbo (physics/turbo.ts: the S1 RX's)
+const RX_TURBO = { spoolS: 0.3, naShare: 0.5, antiLag: true };
 
 // a modern road petrol turbo (physics/turbo.ts PETROL_SMALL)
 const PETROL_TURBO = { spoolS: 0.35, naShare: 0.6 };
@@ -139,6 +173,9 @@ export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: b
   ['mershady-aye', PETROL_TURBO],
   ['bentlee-contigt', PETROL_TURBO], ['freeari-488', PETROL_TURBO], ['honder-nsx', PETROL_TURBO],
   ['bmv-m4-comp', PETROL_TURBO],
+  // the RX cars' restricted 2.0 turbos on anti-lag, as the other RX cars' (physics/turbo.ts)
+  ['pugoat-208gti', RX_TURBO], ['focust-rs3', RX_TURBO], ['hiyundai-velostar', RX_TURBO],
+  ['subaroo-wrxsti', RX_TURBO], ['renolt-meggarnrs', RX_TURBO], ['ordi-aye1', RX_TURBO],
 ]);
 
 /** Upgrade levels [E, B, S, D, Q] (carlevels.ts STOCK_LEVELS): the plain Corolla GR Sport's. */
