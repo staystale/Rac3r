@@ -12,6 +12,7 @@
 //  - BUMPS: a thump per hit (front / rear) where a wheel's vertical speed spikes; on a striped
 //    kerb one per stripe passed, alternating front and rear.
 import { audioRandom } from './audiorandom.ts';
+import { FIX } from './core/fixes.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
@@ -113,11 +114,15 @@ interface RoadBank {
   snow: AudioBuffer[]; ice: AudioBuffer[];
   // the owner's picked variations and the stones, loaded last
   more: { gravel: AudioBuffer[]; dirt: AudioBuffer[]; grass: AudioBuffer[]; snow: AudioBuffer[];
-    sand: AudioBuffer[]; mud: AudioBuffer[]; ping: AudioBuffer | null; thud: AudioBuffer | null
+    sand: AudioBuffer[]; mud: AudioBuffer[]; ping: AudioBuffer | null; thud: AudioBuffer | null;
+    // (?soundvariants: the extra recordings, VariantFiles)
+    extra: ExtraBuffers;
   } | null;
 }
 /** The squeal kinds, in the order of the files: lateral, brake, slide, spin. */
 const KINDS = ['lateral', 'brake', 'slide', 'spin'] as const;
+/** The extra recordings, loaded (the same keys as VariantFiles). */
+interface ExtraBuffers { ice: AudioBuffer[]; mudBed: AudioBuffer[]; roll: AudioBuffer[] }
 /** One looping voice. */
 interface LoopVoice { source: AudioBufferSourceNode; gain: GainNode }
 /**
@@ -168,13 +173,29 @@ let rainBank: { light: AudioBuffer; heavy: AudioBuffer } | null = null;
 // (random numbers: audiorandom.ts, not the sim's Math.random)
 const randomUnit = audioRandom;
 
+/** The extra recordings by use (the manifest's roadfx variantsMore). */
+interface VariantFiles { ice: string[]; mudBed: string[]; roll: string[] }
+
 /** The road files by the manifest's roadfx. */
 interface RoadFiles {
   squeal: Record<string, string>; gravel: string; grass: string; roll: string;
   variants?: { gravel: string[]; dirt: string[]; grass: string[]; snow: string[]; sand: string[];
     mud: string[]; stone: { ping: string; thud: string } };
   rain: { light: string; heavy: string }; snow: string[]; ice: string[];
+  // (?soundvariants) the extra recordings
+  variantsMore?: VariantFiles;
   bump: { front: string; rear: string };
+}
+
+/**
+ * The extra recordings of ?soundvariants (tools/lib/variantbake.mjs): a second recording for each
+ * ice speed band (in band order), more beds for mud, more rolls for tarmac.
+ * @param files the manifest's roadfx
+ * @returns the paths by use, none without the switch
+ */
+function extraFilesOf(files: RoadFiles): VariantFiles {
+  return FIX.soundvariants && files.variantsMore ? files.variantsMore
+    : { ice: [], mudBed: [], roll: [] };
 }
 
 /**
@@ -185,7 +206,7 @@ interface RoadFiles {
 function variantFiles(files: RoadFiles): string[] {
   const more = files.variants;
   return more ? [...more.gravel, ...more.dirt, ...more.snow, ...more.sand, ...more.mud,
-    more.stone.ping, more.stone.thud] : [];
+    more.stone.ping, more.stone.thud, ...Object.values(extraFilesOf(files)).flat()] : [];
 }
 
 /**
@@ -229,7 +250,9 @@ function loadRoad(ctx: AudioContext): void {
     const extra = more ? Promise.all([Promise.all(more.gravel.map(grab)),
       Promise.all(more.dirt.map(grab)), Promise.all(more.grass.map(grab)),
       Promise.all(more.snow.map(grab)), Promise.all(more.sand.map(grab)),
-      Promise.all(more.mud.map(grab)), grab(more.stone.ping), grab(more.stone.thud)]) : null;
+      Promise.all(more.mud.map(grab)), grab(more.stone.ping), grab(more.stone.thud),
+      Promise.all(Object.values(extraFilesOf(files)).map((list) => Promise.all(list.map(grab))))])
+      : null;
     const bank: RoadBank = { squeal: [], roll: null, bumpFront: null, bumpRear: null, gravel: null,
       grass: null, snow: [], ice: [], more: null };
     bankLoaded = bank;
@@ -238,8 +261,9 @@ function loadRoad(ctx: AudioContext): void {
     [bank.bumpFront, bank.bumpRear, bank.gravel, bank.grass] = await ground;
     [bank.snow, bank.ice] = await cold;
     if (extra) {
-      const [gravel, dirt, grass, snow, sand, mud, ping, thud] = await extra;
-      bank.more = { gravel, dirt, grass, snow, sand, mud, ping, thud };
+      const [gravel, dirt, grass, snow, sand, mud, ping, thud, [ice, mudBed, roll]] = await extra;
+      bank.more = { gravel, dirt, grass, snow, sand, mud, ping, thud,
+        extra: { ice, mudBed, roll } };
     }
   }).catch(() => { state = 'failed'; });
 }
@@ -499,6 +523,14 @@ function stepRoll(voices: Road, hard: boolean, speed: number, now: number): void
   const rate = ROLL_RATE_LOW + ROLL_RATE_SPAN * Math.min(1, speed / ROLL_RATE_MS);
   voices.debug.roll = level;
   voices.debug.rate = rate;
+  // (?soundvariants: once the extra rolls are in, the roll is a varied loop over all of them and
+  // the single voice goes quiet)
+  const varied = voices.sets?.roll;
+  if (varied) {
+    stepVaried(varied, level, rate, now, GLIDE_S, randomUnit, speed);
+    voices.roll.gain.gain.setTargetAtTime(0, now, GLIDE_S);
+    return;
+  }
   voices.roll.gain.gain.setTargetAtTime(level, now, GLIDE_S);
   voices.roll.source.playbackRate.setTargetAtTime(rate, now, GLIDE_S);
 }
@@ -616,7 +648,7 @@ function growVoices(voices: Road): void {
   if (voices.sets || !bank.gravel || !bank.grass || !bank.more || !bank.snow.length
     || !bank.ice.length) return;
   voices.sets = makeSurfaceSets(ctx, out, { gravel: bank.gravel, grass: bank.grass,
-    snow: bank.snow, ice: bank.ice, more: bank.more });
+    roll: bank.roll, snow: bank.snow, ice: bank.ice, more: bank.more });
   voices.snow = voices.sets.snow;
   voices.ice = voices.sets.ice;
 }

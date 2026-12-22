@@ -20,6 +20,7 @@ import { bakeSfx } from './lib/sfxbake.mjs';
 import { bakeCrowdwind } from './lib/crowdwindfx.mjs';
 import { bakeTyreliquid } from './lib/tyreliquidfx.mjs';
 import { bakeCrashlayers } from './lib/crashlayersfx.mjs';
+import { bakeVariants } from './lib/variantbake.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const outDir = root + 'assets/sound/', specDir = root + 'tools/scratch/spectro/';
@@ -217,6 +218,8 @@ const crowdRows = bakeCrowdwind(root, manifest);
 const liquidRows = bakeTyreliquid(root, manifest);
 // ?crashlayers: the object's own sound in a crash by material (tools/lib/crashlayersfx.mjs)
 const layerRows = bakeCrashlayers(root, manifest);
+// ?soundvariants: the extra variants of the crash layers, crash tiers and ice loops
+bakeVariants(root, manifest);
 // ?moresounds: the controls, pit stop, garage, animal and thunder sounds (tools/lib/sfxbake.mjs)
 const sfxLines = bakeSfx(root, manifest);
 console.log(['sfx:', ...sfxLines].join(String.fromCharCode(10)));

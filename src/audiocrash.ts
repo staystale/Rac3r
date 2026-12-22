@@ -13,8 +13,9 @@ import { audioRandom } from './audiorandom.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
-  CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER,
-  CRASH_FADE_S } from './crashtable.ts';
+  CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER, CRASH_FADE_S,
+  CRASH_VARIANT_KEYS, CRASH_VARIANT_TRIM_DB, crashKeysOf, isGlancingHit } from './crashtable.ts';
+import { FIX } from './core/fixes.ts';
 import { CRASH_LOOSE_KINDS, LAYER_FADE_S, LAYER_FROM, LAYER_TO, LAYER_TRIM, MATERIAL_LAYER,
   materialOf } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
@@ -47,6 +48,9 @@ export interface PartCause { kind: string; why: 'off' | 'hit' | 'over'; closing:
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
   isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause;
+  // the speed into the thing hit and along it before the hit, m/s (damage.ts): a rail's layer
+  // plays only for a glancing hit (?soundvariants)
+  glance?: { intoMs: number; alongMs: number };
   // where it happened, m, and the cars it belongs to (its voices stop when all are
   // gone from the race); a part or a loose object's hit has no cars
   x?: number; y?: number; cars?: readonly object[];
@@ -98,9 +102,12 @@ export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
   bankState = 'loading';
   return fetchManifest(SOUND_BASE).then(async (man) => {
     const files = man.crash as Record<string, string>;
-    await Promise.all(Object.entries(files).map(async ([key, rel]) => {
-      BANK[key] = await grabSound(ctx, SOUND_BASE, rel);
-    }));
+    // (the keys the tables name, and with ?soundvariants the extra recordings of the tiers)
+    const wanted = new Set([...CRASH_TIERS.map((tier) => tier.key), CRASH_TYRE.key,
+      CRASH_SCRAPE.key, ...Object.values(PART_TIERS).map((tier) => tier.key),
+      ...(FIX.soundvariants ? Object.values(CRASH_VARIANT_KEYS).flat() : [])]);
+    await Promise.all(Object.entries(files).filter(([key]) => wanted.has(key))
+      .map(async ([key, rel]) => { BANK[key] = await grabSound(ctx, SOUND_BASE, rel); }));
     // (the layers: the recordings the material table names; the others are never fetched)
     // (a material's companions and its rare extra too: a tree's leaves, a bush's plywood)
     await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) =>
@@ -147,6 +154,19 @@ export function pickLayer(material: MaterialId, size: number, forceKey?: string,
 }
 
 /**
+ * One of a tier's recordings at random (its own and, with ?soundvariants, its variants), and the
+ * trim that matches the variant to the tier's own.
+ * @param base the tier's key (a key of the manifest's crash)
+ * @returns the key and the gain it adds
+ */
+function pickCrashKey(base: string): { key: string; trim: number } {
+  const keys = crashKeysOf(base);
+  // (one key: no draw, so the sounds' random stream is as it was with the switch off)
+  const key = keys.length === 1 ? keys[0] : keys[Math.floor(layerRandom() * keys.length)];
+  return { key, trim: 10 ** ((CRASH_VARIANT_TRIM_DB[key] ?? 0) / 20) };
+}
+
+/**
  * Which sound a crash plays and how: a tyre kind or a wheel hit the tyre sound, else the tier its
  * size falls in; the gain rises across the tier's range, the pitch falls with the size.
  * @param size the impact's speed change, m/s
@@ -165,14 +185,16 @@ export function pickCrash(size: number, kind: string | null, isWheelHit: boolean
     if (size < CRASH_TYRE.from) return null;
     const [low, high] = CRASH_TYRE.gain;
     const knock = isKnock ? CRASH_TYRE.knockGain : 1;
-    return { key: CRASH_TYRE.key, gain: knock * 10 ** (trimDb / 20) * (low + (high - low)
+    const { key, trim } = pickCrashKey(CRASH_TYRE.key);
+    return { key, gain: trim * knock * 10 ** (trimDb / 20) * (low + (high - low)
       * across(CRASH_TYRE.from, CRASH_TYRE.to)), rate, tier: isKnock ? 'tyre-knock' : 'tyre' };
   }
   let tier = CRASH_TIERS[0];
   for (const candidate of CRASH_TIERS) if (size >= candidate.from) tier = candidate;
   if (size < tier.from) return null;
   const [low, high] = tier.gain;
-  return { key: tier.key, gain: low + (high - low) * across(tier.from, tier.to), rate,
+  const { key, trim } = pickCrashKey(tier.key);
+  return { key, gain: trim * (low + (high - low) * across(tier.from, tier.to)), rate,
     tier: tier.name };
 }
 
@@ -481,7 +503,7 @@ function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
 function playLayerExtras(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   material: MaterialId, pick: { key: string; gain: number }, level: number): void {
   const spec = MATERIAL_LAYER[material];
-  const extras = [...(spec.plus ?? [])];
+  const extras = [...(spec.mixed?.includes(pick.key) ? [] : spec.plus ?? [])];
   if (spec.rare && event.size >= spec.rare.from && layerRandom() < spec.rare.chance) {
     extras.push(spec.rare.key);
   }
@@ -518,7 +540,14 @@ function playHitLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent):
   if (event.part || event.isWheelHit || !event.kind || event.noLayer
     || CRASH_LOOSE_KINDS.has(event.kind)) return;
   const material = materialOf(event.kind, event.size);
-  if (material !== 'none') playLayer(ctx, out, event, material);
+  if (material === 'none') return;
+  // (?soundvariants: a rail's sound is the scrape of a glancing hit; straight on, the car's crash)
+  if (FIX.soundvariants && material === 'rail' && !(event.glance
+    && isGlancingHit(event.glance.intoMs, event.glance.alongMs))) {
+    noteReportSound('layer', material, event.size, 'straight');
+    return;
+  }
+  playLayer(ctx, out, event, material);
 }
 
 /** One car sliding on a hard thing this frame. */
