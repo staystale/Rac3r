@@ -1,6 +1,7 @@
 // render/tyresprite.ts - the pixel sprites of a loose TYRE: on its tread, lying flat, a stack, and
 // a bare one with no wheel in it. Split out of render/objects.ts.
 import { SPRITE_PPM } from "./shared.ts";
+import { paintBrandArc, toneBrand } from "./tyrebrand.ts";
 import type { RenderCone } from "./types.ts";
 
 /** A painted sprite: its canvas and size, px. */
@@ -60,45 +61,67 @@ const wearLevel = (wear: number | undefined): number =>
   wear === undefined ? 0 : WORN_FROM.filter((from) => wear >= from).length;
 
 /**
+ * The colour of a rolling tyre's tread marks: the rubber's grey, or the brand's mix with it.
+ * @param cone the tyre
+ * @returns '#rrggbb'
+ */
+const treadColour = (cone?: RenderCone): string =>
+  cone?.brand ? toneBrand(cone.brand, '#3a3d47') : '#3a3d47';
+
+/**
+ * The sprite of a tyre on its tread (a car's wheel at its real diameter and width).
+ * @param make the sprite cache
+ * @param cone the tyre
+ * @returns the sprite
+ */
+function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
+  const tread = treadColour(cone);
+  if (cone?.wheelD && cone.tyreW) {
+    const long = Math.round(cone.wheelD * SPRITE_PPM), wide = Math.max(2, Math.round(cone.tyreW
+      * SPRITE_PPM)), side = long + 2;
+    return make('tyre-side|' + long + '|' + wide + '|' + tread, side, (ctx) => {
+      const top = Math.round((side - wide) / 2);
+      ctx.fillStyle = '#16171c'; ctx.fillRect(1, top, long, wide);
+      ctx.fillStyle = tread; for (let x = 2; x < long; x += 3) ctx.fillRect(x, top, 1, wide);
+    });
+  }
+  return make('tyre-side|' + tread, 15, (ctx) => {
+    ctx.fillStyle = '#16171c'; ctx.fillRect(0, 5, 15, 5);
+    ctx.fillStyle = tread; for (let x = 1; x < 15; x += 3) ctx.fillRect(x, 5, 1, 5);
+    ctx.fillStyle = '#6b6f7a'; ctx.fillRect(4, 6, 7, 1);
+  });
+}
+
+/**
  * Returns the sprite of a tyre or a tyre stack.
  * @param make the sprite cache
  * @param mode the tyre mode (stack / flat / roll / flip / wobble)
  * @returns the sprite
  */
 export function tyreSprite(make: MakeSprite, mode: string, cone?: RenderCone): ObjSprite {
-  // on its tread (a car's wheel at its real diameter and width)
-  if ((mode === 'roll' || mode === 'flip' || mode === 'wobble') && cone?.wheelD && cone.tyreW) {
-    const long = Math.round(cone.wheelD * SPRITE_PPM), wide = Math.max(2, Math.round(cone.tyreW
-      * SPRITE_PPM)), side = long + 2;
-    return make('tyre-side|' + long + '|' + wide, side, (ctx) => {
-      const top = Math.round((side - wide) / 2);
-      ctx.fillStyle = '#16171c'; ctx.fillRect(1, top, long, wide);
-      ctx.fillStyle = '#3a3d47'; for (let x = 2; x < long; x += 3) ctx.fillRect(x, top, 1, wide);
-    });
-  }
-  if (mode === 'roll' || mode === 'flip' || mode === 'wobble') return make('tyre-side',
-    15, (ctx) => {
-    ctx.fillStyle = '#16171c'; ctx.fillRect(0, 5, 15, 5);
-    ctx.fillStyle = '#3a3d47'; for (let x = 1; x < 15; x += 3) ctx.fillRect(x, 5, 1, 5);
-    ctx.fillStyle = '#6b6f7a'; ctx.fillRect(4, 6, 7, 1);
-  });
+  if (mode === 'roll' || mode === 'flip' || mode === 'wobble') return rollingSprite(make, cone);
   const stack = mode === 'stack';
   if (cone?.bare) return bareTyreSprite(make, stack);
   const worn = wearLevel(cone?.wear);
   const rubber = WORN_RUBBER[worn];
-  const key = (stack ? 'tyre-stack' : 'tyre-flat') + (worn ? '|worn' + worn : '');
+  const brand = cone?.brand;
+  const key = (stack ? 'tyre-stack' : 'tyre-flat') + (worn ? '|worn' + worn : '')
+    + (brand ? '|' + brand : '');
   return make(key, 17, (ctx, size) => {
     pdisc(ctx, size, stack ? 8.2 : 7.2, rubber[0]);
     pdisc(ctx, size, stack ? 7.2 : 6.3, rubber[1]);
     pdisc(ctx, size, stack ? 5.0 : 4.2, '#6b6f7a');
     pdisc(ctx, size, stack ? 3.6 : 3.0, '#1d1f25');
-    // top ring glint, sponsor fleck
+    // top ring glint, sponsor fleck (a branded tyre: its brand's arc along the sidewall)
     if (stack) {
       ctx.fillStyle = '#4a4e58';
       for (let x = 4; x < 13; x++) ctx.fillRect(x, 2, 1, 1);
-      ctx.fillStyle = '#f2c94c';
-      ctx.fillRect(12, 6, 1, 2);
-    }
+      if (brand) paintBrandArc(ctx, size, 6.1, brand);
+      else {
+        ctx.fillStyle = '#f2c94c';
+        ctx.fillRect(12, 6, 1, 2);
+      }
+    } else if (brand) paintBrandArc(ctx, size, 5.3, brand);
     // the hole: ground shows through
     ctx.clearRect(7, 7, 3, 3);
   });

@@ -310,4 +310,8 @@ export const FIX = {
   // taken off (ENGINE or BODY under its race level) counts in the class below until upgraded back
   // (carclass.ts buildAt); off, as it was
   raceownstats: atLoad('raceownstats'),
+  // ?tyrebrand=1 (owner 12-22: "tyres should carry subtle branding"; SAMPLES ONLY, not for races
+  // yet): a tyre shows its brand's colour - the tread highlight of a car's wheels, a sidewall arc
+  // on a tyre stack, a wheel lying loose and a rolling tyre (render/tyrebrand.ts); off, as it was
+  tyrebrand: atLoad('tyrebrand'),
 };

@@ -4,6 +4,8 @@
 // From above a mounted wheel shows only its tread, so this is where rims are seen: a loose wheel
 // (render/objects.ts) and the garage's RIMS screen (menu/garage.ts).
 
+import { paintBrandArc } from './tyrebrand.ts';
+
 // the patterns beside STEEL ('' - the loose tyre's look as it always was; owner: "I'm ok with our
 // current steel look but just some others is good too")
 export const SPOKES = ['five', 'mesh', 'split', 'dish'];
@@ -78,14 +80,16 @@ function spokes(ctx: CanvasRenderingContext2D, size: number, angles: number[],
  * @param rim the rim colour
  * @param pattern a SPOKES name ('' = steel)
  * @param geo the face (OLD_WHEEL, or realWheel)
+ * @param brand ?tyrebrand: the tyre's brand colour, drawn as an arc along the sidewall
  */
 export function drawWheelFace(ctx: CanvasRenderingContext2D, size: number, rim = STOCK_RIM,
-  pattern = '', geo: WheelGeo = OLD_WHEEL): void {
+  pattern = '', geo: WheelGeo = OLD_WHEEL, brand?: string): void {
   const around = (count: number, turn = 0) =>
     Array.from({ length: count }, (_unused, i) => turn + i * 2 * Math.PI / count - Math.PI / 2);
   const { outer, rimR } = geo, inner = rimR * 0.8, hole = Math.max(0.8, rimR * 0.32);
   disc(ctx, size, outer, TYRE);
   disc(ctx, size, outer - Math.max(0.9, outer * 0.12), WALL);
+  if (brand) paintBrandArc(ctx, size, (rimR + outer) / 2, brand);
   disc(ctx, size, rimR, rim);
   if (pattern === 'mesh') {
     // a mesh wheel (cross-spoke): a checker of holes inside the rim
