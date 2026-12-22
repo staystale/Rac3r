@@ -97,16 +97,32 @@ export function cyclicResample(loop, rate, rotate, length, fade) {
 }
 
 /**
+ * The part of a sound its level is read over: from its onset (the first sample over a tenth of its
+ * peak, so a lead-in of silence does not count), `length` samples; the whole sound for Infinity.
+ * @param {Float64Array} sig the sound
+ * @param {number} length the window, samples
+ * @returns {Float64Array} the window
+ */
+export function levelWindow(sig, length) {
+  if (!Number.isFinite(length)) return sig;
+  const top = sig.reduce((acc, value) => Math.max(acc, Math.abs(value)), 1e-9);
+  let onset = 0;
+  while (onset < sig.length && Math.abs(sig[onset]) < top * 0.1) onset++;
+  return sig.subarray(onset, Math.min(sig.length, onset + length));
+}
+
+/**
  * Scales a sound to a reference's level, the peak never above the reference's.
  * @param {Float64Array} sig the sound
  * @param {Float64Array} ref the reference
  * @param {number} windowSamples a hit's matching window (the first ones), or Infinity for all
+ * @param {number} peakCap the highest peak it may reach (default: the reference's own peak)
  * @returns {Float64Array} the scaled sound
  */
-export function matchLevel(sig, ref, windowSamples = Infinity) {
-  const part = (one) => one.subarray(0, Math.min(one.length, windowSamples));
+export function matchLevel(sig, ref, windowSamples = Infinity, peakCap = 0) {
+  const part = (one) => levelWindow(one, windowSamples);
   let scale = rms(part(ref)) / (rms(part(sig)) || 1e-9);
   const peak = (one) => one.reduce((top, value) => Math.max(top, Math.abs(value)), 1e-9);
-  scale = Math.min(scale, peak(ref) / (peak(sig) * 1));
+  scale = Math.min(scale, (peakCap || peak(ref)) / peak(sig));
   return sig.map((value) => value * scale);
 }

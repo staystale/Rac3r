@@ -4,7 +4,7 @@
 //  rail  more cuts of the scrape recording at strong onsets (the way the rail layer was made)
 //  tree  mixes of the tree's wood knock and leaves with other recorded wood and bush hits
 //  roll  the tarmac roll recording played at other pitches and rotations, mixed (a loop stays a loop)
-//  mud   the grass bed at other pitches under squelch and wet-click events shaped like the foleys
+//  mud   beds from other recordings under soft splats of the mud foleys, shaped to the old bed
 import { SAMPLE_RATE, seededRandom, noise, readWav } from './dsp.mjs';
 import { readFileSync } from 'node:fs';
 import { matchSpectrum, cyclicResample, readAsset } from './genmatch.mjs';
@@ -58,22 +58,28 @@ function tarmacRoll(rateOne, rotOne, rateTwo, rotTwo) {
     [cyclicResample(loop, rateTwo, rotTwo, loop.length, fade), 0.7, 0]]);
 }
 
-/** A mud bed: the grass loop deeper or higher, squelches and wet clicks shaped like the foleys. */
-function mudBed(rand, rate, rotate, squelchCount, clickCount) {
-  const grass = readAsset('roadfx/grass-1-loop.wav'), fade = Math.round(0.4 * SAMPLE_RATE);
-  const out = cyclicResample(grass, rate, rotate, MUD_LENGTH, fade);
-  const squelchRef = readAsset('roadfx/mud-foley-1.wav'), clickRef = readAsset('roadfx/mud-foley-3.wav');
-  // (each event's peak is a share of the bed's peak, so none spikes over the bed)
-  const events = [[squelchRef, squelchCount, 0.28, 0.3], [clickRef, clickCount, 0.08, 0.15]];
-  for (const [ref, count, lengthS, gain] of events) {
-    for (let n = 0; n < count; n++) {
-      const part = matchSpectrum(burst(Math.round(lengthS * SAMPLE_RATE), rand, lengthS / 4), ref);
-      const first = Math.floor(rand() * MUD_LENGTH), level = gain * (0.5 + rand() * 0.5);
-      const top = part.reduce((acc, value) => Math.max(acc, Math.abs(value)), 1e-9);
-      part.forEach((value, i) => { out[(first + i) % MUD_LENGTH] += value / top * level; });
+/**
+ * A mud bed: a different recording for each bed (a low rustle or a dull dirt hiss, lowered), a
+ * cloud of soft splats cut from the mud foleys over it (each fades in over 30 ms: no thump), the
+ * whole shaped to the old mud bed's spectrum so it stays mud.
+ */
+function mudBed(rand, { bed, rate, rotate, splats, density }) {
+  const fade = Math.round(0.4 * SAMPLE_RATE), attack = Math.round(0.03 * SAMPLE_RATE);
+  const out = cyclicResample(readAsset(bed), rate, rotate, MUD_LENGTH, fade);
+  const bedPeak = out.reduce((acc, value) => Math.max(acc, Math.abs(value)), 1e-9);
+  const sources = splats.map((rel) => readAsset(rel));
+  for (let n = 0; n < density * MUD_LENGTH / SAMPLE_RATE; n++) {
+    const source = sources[Math.floor(rand() * sources.length)];
+    const speed = 0.75 + rand() * 0.4, level = (0.1 + rand() * 0.2) * bedPeak;
+    const length = Math.floor(source.length / speed), first = Math.floor(rand() * MUD_LENGTH);
+    const top = source.reduce((acc, value) => Math.max(acc, Math.abs(value)), 1e-9);
+    for (let i = 0; i < length; i++) {
+      const pos = i * speed, base = Math.floor(pos), frac = pos - base;
+      const value = source[base] * (1 - frac) + (source[base + 1] ?? 0) * frac;
+      out[(first + i) % MUD_LENGTH] += value / top * level * Math.min(1, i / attack);
     }
   }
-  return out;
+  return matchSpectrum(out, readAsset('roadfx/grass-1-loop.wav'), 12);
 }
 
 // name -> { make(rand), ref, window }: ref is the file it sits beside (its level), window the
@@ -91,10 +97,13 @@ export const MAKERS3 = {
     tarmacRoll(0.9, 0.3, 1.13, 0.7) },
   'tarmacroll-C': { ref: 'roadfx/roll-1-loop.wav', window: Infinity, make: () =>
     tarmacRoll(1.07, 0.5, 0.85, 0.1) },
-  'mud-B': { ref: 'roadfx/grass-1-loop.wav', window: Infinity, make: (rand) =>
-    mudBed(rand, 0.88, 0.3, 4, 6) },
-  'mud-C': { ref: 'roadfx/grass-1-loop.wav', window: Infinity, make: (rand) =>
-    mudBed(rand, 1.12, 0.6, 5, 8) },
+  // two beds from different recordings (the dirt hiss; the grass rustle), splats from other foleys
+  'mud-B': { ref: 'roadfx/grass-1-loop.wav', window: Infinity, make: (rand) => mudBed(rand,
+    { bed: 'roadfx/dirt-var-2.wav', rate: 0.85, rotate: 0.2, density: 5,
+      splats: ['roadfx/mud-foley-1.wav', 'roadfx/mud-foley-4.wav'] }) },
+  'mud-C': { ref: 'roadfx/grass-1-loop.wav', window: Infinity, make: (rand) => mudBed(rand,
+    { bed: 'roadfx/grass-var-2.wav', rate: 0.8, rotate: 0.6, density: 7,
+      splats: ['roadfx/mud-foley-1.wav', 'roadfx/mud-foley-5.wav', 'roadfx/mud-foley-4.wav'] }) },
 };
 
 // the rail cuts are made from the recording, the way tools/railcuts.mjs makes a, b and c

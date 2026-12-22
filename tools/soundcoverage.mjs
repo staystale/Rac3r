@@ -10,14 +10,15 @@
 //     medium / heavy by size): that is not counted here, it is the car's.
 //   PART 2 SOUNDS: every other sound with the number of recordings it can play and how one is
 //     picked.
-// Usage: node tools/soundcoverage.mjs [--levels] [--strict]
+// Usage: node tools/soundcoverage.mjs [--levels] [--strict]   (SOUNDVARIANTS=1 for ?soundvariants)
 //   --levels walks every level too (about 6 minutes, heavy: the solid / barrier / loose kinds the
 //            real levels hold); --strict exits 1 when there is a gap (default: report only).
 import { readFileSync } from 'node:fs';
 import { BIG_HIT_CHANCE } from '../src/physics/punctures.ts';
 import { DEBRIS, OBJ_REST } from '../src/cones/coneConsts.ts';
 import { CRASH_MATERIAL, MATERIAL_LAYER, SILENT_FIX } from '../src/crashmaterials.ts';
-import { CRASH_TYRE, SOUND_LEVELS } from '../src/crashtable.ts';
+import { CRASH_TYRE, SOUND_LEVELS, crashKeysOf } from '../src/crashtable.ts';
+import { FIX } from '../src/core/fixes.ts';
 import { SFX_DEFS } from '../src/audiosfx.ts';
 import { ALLEY_SPECS } from '../src/world/levels/testgrounds-alley.ts';
 
@@ -87,8 +88,9 @@ function soundOfKind(kind) {
     }
   }
   if (CRASH_TYRE.kinds.includes(kind) || SOUND_LEVELS.thudKinds.includes(kind)) {
-    parts.push('tyre thud x1');
-    variants += 1;
+    const thuds = crashKeysOf(CRASH_TYRE.key).length;
+    parts.push('tyre thud x' + thuds);
+    variants += thuds;
   }
   if (material && material !== 'none') {
     const spec = MATERIAL_LAYER[material];
@@ -140,16 +142,22 @@ function surfaceRows() {
   const sandVar = road.variants.sand.length, grassVar = road.variants.grass.length;
   const snowVar = road.variants.snow.length;
   const mix = 'random crossfaded voices';
+  // (?soundvariants: SOUNDVARIANTS=1 for this tool: the extra beds, rolls and ice bands)
+  const extra = FIX.soundvariants ? road.variantsMore ?? {} : {};
+  const more = (use) => (extra[use] ?? []).length;
   return [
     sound('ground gravel', 'surface', 1 + gravelVar + sandVar, mix),
     sound('ground dirt / salt', 'surface', 1 + dirtVar + sandVar, mix),
     sound('ground sand', 'surface', 1 + sandVar, mix),
     sound('ground grass / bush', 'surface', 1 + grassVar + sandVar, mix),
-    sound('ground mud (loop)', 'surface', 1, 'always the same loop',
+    sound('ground mud (loop)', 'surface', 1 + more('mudBed'), more('mudBed') ? mix
+      : 'always the same loop',
       road.variants.mud.length + ' squelches at random'),
     sound('ground snow (3 speed bands)', 'surface', 1 + snowVar, mix, 'each band'),
-    sound('ground ice (2 speed bands)', 'surface', 1, 'always the same', 'each band'),
-    sound('ground tarmac / kerb roll', 'surface', 1, 'always the same loop'),
+    sound('ground ice (2 speed bands)', 'surface', 1 + (more('ice') ? 1 : 0),
+      more('ice') ? mix : 'always the same', 'each band'),
+    sound('ground tarmac / kerb roll', 'surface', 1 + more('roll'), more('roll') ? mix
+      : 'always the same loop'),
     sound('stones on gravel (ping, thud)', 'surface', 2, 'random timing, ping or thud'),
     sound('kerb / bump thump (front, rear)', 'surface', Object.keys(road.bump).length,
       'by axle, not random'),
@@ -159,8 +167,10 @@ function surfaceRows() {
 /** Everything else the manifest and the tables name. */
 function otherRows() {
   const rows = [];
-  for (const [key] of Object.entries(manifest.crash)) {
-    rows.push(sound('crash ' + key, 'other', 1, 'always the same', 'pitch by size only'));
+  for (const key of Object.keys(manifest.crash).filter((name) => !/-[BC]$/.test(name))) {
+    const count = crashKeysOf(key).length;
+    rows.push(sound('crash ' + key, 'other', count, count > 1 ? 'random file' : 'always the same',
+      'pitch by size'));
   }
   for (const [material, spec] of Object.entries(MATERIAL_LAYER)) {
     const count = spec.keys.length + (spec.rare ? 1 : 0);

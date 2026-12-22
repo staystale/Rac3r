@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'soundvariants',
+    added: '2026-12-22',
+    name: 'Sounds vary: every material has 2 or more hits, a rail only scrapes (?soundvariants=1)',
+    where: 'Test mode: open the link with ?soundvariants=1 on the end; the TEST GROUNDS alley, '
+      + 'or any race with Armco, a tree, walls, tyres and ice',
+    try: 'Hit a wall, a bin, a tarp, a hull-like thing, a rock, a tree and a bumper several times: '
+      + 'the sound changes between hits. Drive straight into Armco: only the car\'s crash, no rail '
+      + 'ring. Scrape down it at speed (shallow angle, fast): the rail scrape. Light, medium and '
+      + 'heavy crashes and a tyre thud come in 3 flavours. Tarmac roll and ice have a second '
+      + 'recording. A sheep or cow hit calls differently each time.',
+    wrong: 'The same sound every time, a rail ring on a head-on hit, any hit with no sound at '
+      + 'all, a new sound far louder or quieter than the old ones, a click or gap in the tarmac '
+      + 'or ice loop, or any change on the plain link.',
+  },
+  {
     id: 'raceownstats',
     added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',

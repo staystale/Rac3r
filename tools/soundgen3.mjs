@@ -1,14 +1,22 @@
-// soundgen3.mjs - THE REDO SET (car, rail, tree, tarmac roll, mud): writes tools/sounds/listen/redo/
-// (wavs, the "Now" sounds beside them, and index.html with one lettered box per sound: Now and the
-// new ones). The box letters are the owner's (A car, B rail, C tree, J tarmac roll, K mud). Each new
-// sound is level-matched to its Now sound. Nothing is wired into the game.  node tools/soundgen3.mjs
+// soundgen3.mjs - THE REDO SET (car, rail, tree, tarmac roll, mud): level-matches each new sound to
+// its Now sound and writes it to tools/sounds/listen/redo/ (the APPROVED ones stay there: the
+// bake, tools/lib/variantbake.mjs, reads them). Only the sounds still WAITING for the owner's
+// verdict (PENDING) are made by default, and they alone go on the listening page,
+// tools/sounds/listen/waiting/ (index.html, the new files and their Now sound for comparison).
+// --all makes the approved ones again too (their level may then move by a dB or so).
+// Nothing is wired into the game.  node tools/soundgen3.mjs [--all]
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { wavBytes, rms, saturate, SAMPLE_RATE } from './lib/dsp.mjs';
 import { makeRedo, treeNow } from './lib/gensounds3.mjs';
 import { readAsset, matchLevel } from './lib/genmatch.mjs';
 
 const outDir = new URL('./sounds/listen/redo/', import.meta.url);
+const pageDir = new URL('./sounds/listen/waiting/', import.meta.url);
 mkdirSync(outDir, { recursive: true });
+mkdirSync(pageDir, { recursive: true });
+// the sounds waiting for a verdict (name prefixes), and the box letters
+const PENDING = ['mud-'];
+const isPending = (name) => PENDING.some((prefix) => name.startsWith(prefix));
 // the saturation drive that brings a generated hit's crest factor near a recording's
 const HIT_DRIVE = 2.5;
 const dbOf = (value) => 20 * Math.log10(value || 1e-9);
@@ -28,7 +36,8 @@ const BOXES = [
 ];
 
 const rows = [];
-const sounds = makeRedo();
+const sounds = Object.fromEntries(Object.entries(makeRedo())
+  .filter(([name]) => process.argv.includes('--all') || isPending(name)));
 const refOf = (ref) => ref === 'tree-now' ? treeNow() : readAsset(ref);
 for (const [name, row] of Object.entries(sounds)) {
   const refSig = refOf(row.ref);
@@ -37,13 +46,18 @@ for (const [name, row] of Object.entries(sounds)) {
   if (isHit) saturate(source, HIT_DRIVE);
   const sig = matchLevel(source, refSig, row.window);
   writeFileSync(new URL(name + '.wav', outDir), wavBytes(sig));
+  sounds[name].final = sig;
   rows.push({ name, seconds: sig.length / SAMPLE_RATE, peakDb: dbOf(peakOf(sig)), rmsDb: dbOf(rms(sig)),
     refRmsDb: dbOf(rms(refSig)), refPeakDb: dbOf(peakOf(refSig)) });
 }
-const cards = BOXES.map((box) => {
+const cards = BOXES.filter((box) => PENDING.includes(box.prefix)).map((box) => {
   const nowFile = 'Now-' + box.now[0] + '.wav';
   const nowSig = box.now[1] ? readAsset(box.now[1]) : treeNow();
-  writeFileSync(new URL(nowFile, outDir), wavBytes(box.now[1] ? nowSig : nowSig.map((v) => v * 0.9 / peakOf(nowSig))));
+  writeFileSync(new URL(nowFile, pageDir), wavBytes(box.now[1] ? nowSig
+    : nowSig.map((v) => v * 0.9 / peakOf(nowSig))));
+  for (const row of rows.filter((one) => one.name.startsWith(box.prefix))) {
+    writeFileSync(new URL(row.name + '.wav', pageDir), wavBytes(sounds[row.name].final));
+  }
   const options = [['Now', [[nowFile, 'Play']]],
     ...rows.filter((row) => row.name.startsWith(box.prefix)).map((row) => [
       'New ' + row.name.slice(row.name.lastIndexOf('-') + 1), [[row.name + '.wav', 'Play']]])];
@@ -76,7 +90,7 @@ const page = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
   + 'lit = button; button.className = "on"; current.onended = stop; current.play();'
   + 'status.textContent = "playing " + card.code + " " + name; }; row.appendChild(button); }'
   + 'box.appendChild(row); } list.appendChild(box); }</script></body></html>';
-writeFileSync(new URL('index.html', outDir), page);
+writeFileSync(new URL('index.html', pageDir), page);
 for (const row of rows) {
   console.log(row.name.padEnd(14), row.seconds.toFixed(2) + 's', 'peak', row.peakDb.toFixed(1),
     'rms', row.rmsDb.toFixed(1), '(Now rms', row.refRmsDb.toFixed(1) + ', peak '
