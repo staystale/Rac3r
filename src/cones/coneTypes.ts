@@ -28,6 +28,10 @@ export interface Loose {
   _awake?: boolean;   // on the awake list (cones/coneSleep.ts)
   _ck?: number;   // the rest-grid cell it is filed in
   tyres?: number;   // a tyre stack's height in tyres (coneConsts.ts heightenStack)
+  wear?: number;   // a tyre stack's wear 0..1 (LevelObj)
+  brand?: string;   // ?tyrebrand: the brand's colour a tyre carries (render/tyrebrand.ts)
+  rack?: number;   // the rack set a home's stack stands for (game/hubrack.ts)
+  picked?: boolean;   // the stack the TYRE RACK looks at (marked in the scene)
   // the crowd it moves in this step, its index there and the spot it is filed by
   _cs?: number; _ci?: number; _sx?: number; _sy?: number;
   _restX?: number; _restY?: number; _restCk?: number;   // its spot + cell when last at rest
@@ -54,7 +58,14 @@ export interface Loose {
 }
 
 /** A loose object as the level gives it (world/types.ts Cone, maybe streamed or in a field). */
-export type LevelObj = Cone & { field?: number; _s?: number };
+export type LevelObj = Cone & {
+  field?: number; _s?: number;
+  tyres?: number;   // a tyre stack's own height in tyres (else its place picks 1-4)
+  wear?: number;   // a tyre stack's wear 0 (new) .. 1 (gone)
+  brand?: string;   // ?tyrebrand: the brand's colour the stack carries
+  rack?: number;   // the rack set a home's stack stands for (game/hubrack.ts)
+  picked?: boolean;   // the stack the TYRE RACK looks at
+};
 
 /** A stretch of rally tape between two consecutive posts. */
 export interface TapeSection {

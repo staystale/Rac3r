@@ -154,6 +154,7 @@ export interface Prop {
   h?: number;
   size?: number;
   label?: string; signW?: number;   // signW: a board's width, m, if not BOARD_W_M (SST ramps)
+  sponsor?: string; repl?: string;   // dressing: the brand shown, the old label replaced
   col?: string;
   flip?: boolean;   // highway/canyon.ts: a wreck on its roof
   twin?: boolean; deck?: boolean;   // twin: a lamp with two arms; deck: a static with decking
@@ -184,8 +185,7 @@ export interface Prop {
   blue?: boolean;
   bars?: number;
   n?: number;
-  snow?: boolean;
-  pal?: string;
+  snow?: boolean; pal?: string;
   carries?: string;
   boat?: boolean;   // highway.ts bridges: a river bridge with a boat
   roadHw?: number;   // highway.ts river bridges

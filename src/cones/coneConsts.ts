@@ -51,6 +51,11 @@ export function stackBursts(rel: number): boolean {
  * @param stack the stack, as the level placed it
  */
 export function heightenStack(stack: Loose): void {
+  // (a stack the level gave its own height keeps it)
+  if (stack.tyres) {
+    stack.mass = STACK_TYRE_KG * stack.tyres;
+    return;
+  }
   const tyres = 1 + Math.floor(stackHash(Math.round(stack.x * 10), Math.round(stack.y * 10))
     * 4);
   if (tyres === 1) {
@@ -92,7 +97,7 @@ function burstTyreStack(stack: Loose, out: Loose[]): void {
   // _s: the road distance it belongs to (streamed levels drop it with that stretch of road)
   const common = {
     kind: 'tyre', hx: stack.hx, hy: stack.hy, moved: true, mass: 12, r: 0.42, hitCount: 1,
-        wobblePhase: 0, wobbleAmp: 0, rollDist: 0, _s: stack._s
+        wobblePhase: 0, wobbleAmp: 0, rollDist: 0, _s: stack._s, brand: stack.brand
   };
   out.push({ ...common, mode: 'flip', x: stack.x + Math.cos(angL) * 0.45, y: stack.y
       + Math.sin(angL) * 0.45,

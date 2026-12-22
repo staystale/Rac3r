@@ -83,7 +83,7 @@ const MARGIN_M = 0.6;
 // a loose object's radius (a bale's), a prop with none; a tree's canopy as a share of its size
 const STAND_M = 0.4, BALE_M = 0.8, CANOPY_K = 0.4;
 // radians: a bend of more than this over the span puts the board on its outside
-const BEND_RAD = 0.1;
+export const BEND_RAD = 0.1;
 // m along the road either side: the bend the board's side is read from
 const BEND_SPAN_M = 30;
 
@@ -241,7 +241,7 @@ function oneDipEach(dips: Spot[], crests: Spot[]): Spot[] {
  * @param dist road distance, m
  * @returns radians turned over BEND_SPAN_M either side
  */
-function bendNear(sub: Subtrack, dist: number): number {
+export function bendNear(sub: Subtrack, dist: number): number {
   const total = sub.totalDist;
   const before = onTrackSmooth(sub, Math.max(0, dist - BEND_SPAN_M), 0).h;
   const after = onTrackSmooth(sub, Math.min(total - 1, dist + BEND_SPAN_M), 0).h;

@@ -17,7 +17,7 @@ import { LEVEL, PROPS } from '../world/state.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { stageFairyLights } from '../world/lampplan.ts';
 import { isHutWrecked } from '../world/marshalbox.ts';
-import { BOARD_H_M, BOARD_W_M } from './props/scenery.ts';
+import { BOARD_W_M, boardHeightM } from './props/scenery.ts';
 import { isOldBanner } from '../sponsorboards.ts';
 import type { Point, Prop } from '../world/types.ts';
 import type { RenderCone, RenderGame } from './types.ts';
@@ -141,9 +141,9 @@ function glow(painter: EventPainter, isTint: boolean, x: number, y: number, radi
  */
 function boardLight(painter: EventPainter, isTint: boolean, prop: Prop): void {
   if (isOldBanner(prop)) return;
-  const rot = prop.rot || 0, boardW = prop.signW ?? BOARD_W_M;
+  const rot = prop.rot || 0, boardW = prop.signW ?? BOARD_W_M, boardH = boardHeightM(prop);
   glow(painter, isTint, prop.x, prop.y, boardW / 2 + BOARD_SPILL_M, WHITE, BOARD_SPILL,
-    { wideM: BOARD_H_M / 2 + BOARD_SPILL_M, rot });
+    { wideM: boardH / 2 + BOARD_SPILL_M, rot });
   // (the halo's reach holds the board's face)
   if (isTint || painter.note) return;
   const { lightCtx, artPerMetre } = painter, scale = artPerMetre();
@@ -152,8 +152,7 @@ function boardLight(painter: EventPainter, isTint: boolean, prop: Prop): void {
   lightCtx.globalAlpha = BOARD_LIT;
   lightCtx.setTransform(Math.cos(rot), Math.sin(rot), -Math.sin(rot), Math.cos(rot), artPx, artPy);
   lightCtx.fillStyle = '#fff';
-  lightCtx.fillRect(-boardW * scale / 2, -BOARD_H_M * scale / 2, boardW * scale,
-    BOARD_H_M * scale);
+  lightCtx.fillRect(-boardW * scale / 2, -boardH * scale / 2, boardW * scale, boardH * scale);
   lightCtx.setTransform(1, 0, 0, 1, 0, 0);
 }
 

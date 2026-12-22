@@ -181,7 +181,7 @@ export function stepCrashSounds(): void {
         continue;
       }
       EVENTS.push({ size: heft(note.car, note.size), kind: note.kind, isWheelHit: note.isWheelHit,
-        isKnock: !!note.isKnock, trimDb: note.trimDb,
+        isKnock: !!note.isKnock, trimDb: note.trimDb, glance: note.glance,
         isOwn: isMine(note.striker ?? note.car),
         distanceM: Math.hypot(note.car.x - you.x, note.car.y - you.y),
         x: note.car.x, y: note.car.y,

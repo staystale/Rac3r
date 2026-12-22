@@ -4,6 +4,7 @@ import { LEVEL } from '../../world/state.ts';
 import { isStartGantry, litPods } from '../../world/startlights.ts';
 import { PENNANTS } from '../../world/colours.ts';
 import { lampOfProp, lampsLit } from '../../world/lamps.ts';
+import { drawGantryBanner } from './gantrybanner.ts';
 import type { Point, Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 
@@ -303,6 +304,8 @@ function drawGantryPods(propCtx: PropCtx, prop: Prop, gantryW: number, ppm: numb
 export function drawGantry(propCtx: PropCtx, prop: Prop, ppm: number) {
   const { view, roundRect } = propCtx;
   const gantryW = (prop.wid || 26) * ppm;
+  // (?trackdressing: the sponsor's banner under the beam)
+  if (prop.sponsor) drawGantryBanner(propCtx, prop, ppm);
   // Heavy 3D steel truss frame spanning across track
   view.ctx.fillStyle = 'rgba(10,12,16,0.30)';
   view.ctx.fillRect(-gantryW / 2 + 2, -0.6 * ppm + 3, gantryW, 1.2 * ppm);

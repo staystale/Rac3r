@@ -35,7 +35,8 @@ try {
       more: { gravel: await Promise.all(more.gravel.map(load)), dirt: await Promise.all(more.dirt.map(load)),
         grass: await Promise.all(more.grass.map(load)), snow: await Promise.all(more.snow.map(load)),
         sand: await Promise.all(more.sand.map(load)), mud: await Promise.all(more.mud.map(load)),
-        ping: await load(more.stone.ping), thud: await load(more.stone.thud) } };
+        ping: await load(more.stone.ping), thud: await load(more.stone.thud),
+        extra: { ice: [], mudBed: [], roll: [] } } };
     const buffer = surf === 'grass' || surf === 'mud' ? files.grass : surf === 'snow' ? files.snow[1]
       : files.gravel;
     const key = surf === 'snow' ? null : surf;

@@ -38,7 +38,7 @@ function hasName(label: string, name: string): boolean {
  * @param text the text
  * @returns an unsigned 32-bit number
  */
-function hashText(text: string): number {
+export function hashText(text: string): number {
   let hash = 2166136261;
   for (let index = 0; index < text.length; index++) {
     hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
@@ -58,17 +58,49 @@ function isAdvertLabel(label: string): boolean {
 // m: a board narrower than this is a small sign (a speed sign, an exit panel), not a banner
 export const ADVERT_MIN_M = 10;
 
+// the words of a road warning board: it warns of what is on the road, and no sponsor stands in
+// its place (a built track jump gets no sign)
+const WARNING_WORDS = new Set(['STOP', 'CREST', 'JUMP', 'DIP']);
+
+// the boards ?stagesigns keeps: a test level's functional signs (kept by identity, so the level's
+// data is the same with the switch off)
+const KEPT_BOARDS = new WeakSet<object>();
+
 /**
- * Whether a board is an OLD-STYLE BANNER (?stagesigns): a long board that shows only its label (a
- * place, STOP, FINISH, JUMP, an advert with no sponsor picture). The game has no such signs; an
- * advert showing a sponsor's picture (?sponsorboards) and the small signs are not banners.
- * @param board the board prop (kind, label, width, blue)
+ * Marks a board as one ?stagesigns keeps.
+ * @param board the board prop
+ * @returns the same board
+ */
+export function keepBoard<T extends object>(board: T): T {
+  KEPT_BOARDS.add(board);
+  return board;
+}
+
+/**
+ * Whether a label is only a road warning.
+ * @param label the board's label
+ * @returns true for STOP, CREST, JUMP or DIP
+ */
+export function isWarningLabel(label: string | undefined): boolean {
+  return WARNING_WORDS.has((label || '').trim().toUpperCase());
+}
+
+/**
+ * Whether a board is an OLD-STYLE LABEL BOARD (?stagesigns): a long board that shows only its
+ * words on a dark plate (SPECTATORS, a place or event name, FINISH, RAC3R, STOP, JUMP). It is
+ * not drawn, lit or made solid, on every level. Not one: an advert showing a sponsor's picture
+ * (a dressed board, or an advert label under ?sponsorboards), a small sign, an exit panel, and
+ * a board marked by keepBoard (a test level's functional sign).
+ * @param board the board prop (kind, label, width, blue, sponsor)
  * @returns true when it is not to be drawn, lit or made solid
  */
-export function isOldBanner(
-  board: { kind: string; label?: string; signW?: number; blue?: boolean }): boolean {
-  if (!FIX.stagesigns || board.kind !== 'board' || board.blue) return false;
+export function isOldBanner(board: { kind: string; label?: string; signW?: number;
+  blue?: boolean; sponsor?: string }): boolean {
+  if (!FIX.stagesigns || board.kind !== 'board' || board.blue || KEPT_BOARDS.has(board)) {
+    return false;
+  }
   if ((board.signW ?? ADVERT_MIN_M) < ADVERT_MIN_M || FIX.stickersample) return false;
+  if (board.sponsor) return false;
   return !(FIX.sponsorboards && isAdvertLabel((board.label || '').toUpperCase()));
 }
 

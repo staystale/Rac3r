@@ -4,7 +4,7 @@
 // the menu mode with no driver: the vehicle stands, held (game/sim.ts), engine off. Nothing here
 // runs unless the hub is up (shared.hub).
 import { releaseCar } from '../ai/standing.ts';
-import { myPitch } from '../world/levels/storyhubmap.ts';
+import { myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
 import { ZOOM_MIN, PPM_MIN, PPM_MAX, PPM_DIV } from '../render.ts';
 import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER, IS_CLOUD_FLY, bankSpan,
@@ -185,6 +185,35 @@ export function snapOnVehicle(): boolean {
 
 /** @returns how long your vehicle is on the screen now (css px) */
 export const vehicleLengthPx = (): number => game.car.spec.len * basePpm() * (current?.zoom ?? 1);
+
+// the zoom the TYRE RACK looks at one stack with (a stack fills about a fifth of the free part)
+const STACK_ZOOM = 2.6;
+
+/**
+ * TYRE RACK (in the garage): eases the view to one stack of the rack, big, in the free part of
+ * the screen.
+ * @param index the rack place (0 is the oldest)
+ * @param sets how many sets the rack holds
+ * @param area the part of the screen the panel leaves free
+ */
+export function focusStack(index: number, sets: number, area: Free): void {
+  const spot = rackSpots(Math.max(1, sets))[index];
+  if (!spot) return;
+  const screen = { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H };
+  ease(current ?? viewAt(game.car, GARAGE_ZOOM, screen),
+    viewAt({ x: spot[0], y: spot[1] }, STACK_ZOOM, area), () => undefined);
+}
+
+/**
+ * Eases the view back on the vehicle, as the garage holds it (TYRE RACK: in the part of the
+ * screen the panel leaves free; left: the whole screen).
+ * @param area the free part of the screen (none: the whole screen)
+ */
+export function focusCar(area?: Free): void {
+  const car = game.car, screen = { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H };
+  ease(current ?? viewAt(car, GARAGE_ZOOM, screen), viewAt(car, GARAGE_ZOOM, area ?? screen),
+    () => undefined);
+}
 
 /** Eases the view back out to the pitch (the garage was left). */
 export function zoomBack(): void {

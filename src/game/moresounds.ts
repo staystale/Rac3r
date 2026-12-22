@@ -8,6 +8,7 @@
 // sim. Silent on the menu, at pause, behind the loading screen and a walkthrough, as the sirens
 // are.
 import { game, shared } from './state.ts';
+import { FIX } from '../core/fixes.ts';
 import { isSirenQuiet } from './sirens.ts';
 import { LEVEL, PROPS } from '../world/state.ts';
 import { WEATHER } from '../world/weather.ts';
@@ -22,6 +23,7 @@ import { stepLorrySounds } from './lorrysounds.ts';
 import { registerStartSounds } from './startsounds.ts';
 import { stepCoDriver, quietCoDriver } from './codriver.ts';
 import { stepDakarVoice, quietDakarVoice } from './dakarvoice.ts';
+import { stepCoDriverReact, quietCoDriverReact } from './codriverreact.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -194,7 +196,8 @@ function playWorldHits(hits: ReturnType<typeof takeWorldHits>): void {
       sfx('animal-hit', { distM, place });
     } else {
       sfx('animal-hit', { distM, place });
-      sfx(hit.what, { variant: hit.seed, distM, place });
+      // (?soundvariants: the call is picked at random each hit, not by the animal's own seed)
+      sfx(hit.what, { variant: FIX.soundvariants ? undefined : hit.seed, distM, place });
     }
   }
 }
@@ -303,8 +306,10 @@ export function stepMoreSounds(): void {
     resetEdges();
     quietCoDriver();
     quietDakarVoice();
+    quietCoDriverReact();
     return;
   }
+  stepCoDriverReact();
   stepCoDriver();
   stepDakarVoice();
   const nowS = performance.now() / 1000;

@@ -10,6 +10,7 @@ import { drawCrestBoard, SIGN_SIZE_K } from './crestsign.ts';
 import { drawKeepLeftPost } from './keepleftpost.ts';
 import { drawStackShadow } from "./stackshadow.ts";
 import { pdisc, tyreSprite } from "./tyresprite.ts";
+import { drawRackStack } from "./rackstack.ts";
 import type { ObjSprite } from "./tyresprite.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { shade } from "../render.ts";   // read only at draw time (no load-time cycle)
@@ -108,6 +109,22 @@ function coneSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite {
 }
 
 /**
+ * The sprite of a torn-off wheel lying flat: its rim shows (render/wheelface.ts), at its real size
+ * and tyre profile.
+ * @param env the objects context
+ * @param cone the wheel (with its rim colour)
+ * @returns the sprite
+ */
+function lyingWheelSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite {
+  const geo = cone.wheelD && cone.rimD ? realWheel(cone.wheelD, cone.rimD, SPRITE_PPM)
+    : OLD_WHEEL;
+  return objSprite(env, 'wheel-flat|' + cone.rimCol + '|' + (cone.spokes || '') + '|'
+    + (cone.wheelD || 0) + '|' + (cone.rimD || 0) + (cone.brand ? '|' + cone.brand : ''),
+    geo === OLD_WHEEL ? 17 : faceSize(geo),
+    (ctx, size) => drawWheelFace(ctx, size, cone.rimCol, cone.spokes, geo, cone.brand));
+}
+
+/**
  * Returns the pixel sprite of a cone, tyre or tyre stack.
  * @param env the objects context
  * @param cone the object
@@ -117,15 +134,7 @@ function pixelObjectSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite | null 
   const mode = cone.mode || (cone.kind === 'tyrestack' ? 'stack' : cone.kind === 'tyre' ? 'flat'
     : 'cone');
   if (cone.kind === 'cone') return coneSprite(env, cone);
-  // (a torn-off wheel lying flat shows its rim - render/wheelface.ts)
-  // (at its real size and tyre profile)
-  if (cone.rimCol && mode === 'flat') {
-    const geo = cone.wheelD && cone.rimD ? realWheel(cone.wheelD, cone.rimD, SPRITE_PPM)
-      : OLD_WHEEL;
-    return objSprite(env, 'wheel-flat|' + cone.rimCol + '|' + (cone.spokes || '') + '|'
-      + (cone.wheelD || 0) + '|' + (cone.rimD || 0), geo === OLD_WHEEL ? 17 : faceSize(geo),
-      (ctx, size) => drawWheelFace(ctx, size, cone.rimCol, cone.spokes, geo));
-  }
+  if (cone.rimCol && mode === 'flat') return lyingWheelSprite(env, cone);
   if (cone.kind === 'tyre' || cone.kind === 'tyrestack') return tyreSprite((key, size, paint) =>
     objSprite(env, key, size, paint), mode, cone);
   return null;
@@ -138,6 +147,10 @@ function pixelObjectSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite | null 
  * @returns whether it was a pixel object and was drawn
  */
 function drawPixelObject(env: ObjectsCtx, cone: RenderCone) {
+  if (cone.rack !== undefined && cone.kind === 'tyrestack') {
+    return drawRackStack(env.view, env.PPMz() / SPRITE_PPM, cone,
+      (key, size, paint) => objSprite(env, key, size, paint));
+  }
   const sprite = pixelObjectSprite(env, cone);
   if (!sprite) return false;
   const unit = env.PPMz() / SPRITE_PPM;
@@ -752,7 +765,11 @@ function drawConeList(env: ObjectsCtx, cones: RenderCone[], suspension: boolean)
   const { view, toScreenX, toScreenY } = env;
   for (const cone of cones) {
     if (SUSPENSION_KINDS.has(cone.kind) !== suspension) continue;
-    const screenX = toScreenX(cone.x), screenY = toScreenY(cone.y);
+    // (a home's rack stack sits on whole device pixels, so every stack in a row is resampled
+    // the same way and the rows read straight)
+    const grid = cone.rack === undefined ? 0 : view.dpr;
+    const screenX = grid ? Math.round(toScreenX(cone.x) * grid) / grid : toScreenX(cone.x);
+    const screenY = grid ? Math.round(toScreenY(cone.y) * grid) / grid : toScreenY(cone.y);
     if (screenX < -60 || screenX > view.W + 60 || screenY < -60 || screenY > view.H
       + 60) continue;
     view.ctx.save();

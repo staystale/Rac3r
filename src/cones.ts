@@ -5,6 +5,8 @@
 // coneStep); this file builds the one context they share and returns the cones object.
 
 import { CONES, LEVEL } from "./world/state.ts";
+import { FIX } from "./core/fixes.ts";
+import { brandColourAt } from "./cones/stackbrand.ts";
 import { cornerTyres } from "./world/lampplan.ts";
 import { FX0, FX1, FY0, FY1 } from "./world/bounds.ts";
 import { fileAtRest, rebuildRestGrid } from "./cones/coneGrid.ts";
@@ -60,6 +62,18 @@ function live(levelObj: LevelObj): Loose {
 }
 
 /**
+ * The brand a tyre or stack the level placed carries (?tyrebrand): its place picks one.
+ * @param levelObj the level object
+ * @returns the brand's colour, or undefined (not a tyre, or the switch is off)
+ */
+function lyingBrand(levelObj: LevelObj): string | undefined {
+  if (!FIX.tyrebrand || (levelObj.kind !== 'tyrestack' && levelObj.kind !== 'tyre')) {
+    return undefined;
+  }
+  return brandColourAt(LEVEL, levelObj.x, levelObj.y);
+}
+
+/**
  * A level object -> a live loose object as the level placed it.
  * @param levelObj the level object
  * @returns the live object
@@ -76,7 +90,8 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     // field: a highway field's animals go when the field is cleared
     col: levelObj.col, tape: levelObj.tape, idx: levelObj.idx, field: levelObj.field,
     paint: levelObj.paint, bare: levelObj.bare, face: levelObj.face,
-    num: levelObj.num,
+    num: levelObj.num, tyres: levelObj.tyres, wear: levelObj.wear, rack: levelObj.rack,
+    brand: levelObj.brand ?? lyingBrand(levelObj), picked: levelObj.picked,
     // (a placed part or scrap car looks like its car: render/cars.ts carPart, objectsProps.ts)
     ...(levelObj.carId ? { carSpec: spec(levelObj.carId), cutKind: levelObj.kind, cutCorner: 0 }
       : {}),

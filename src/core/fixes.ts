@@ -238,17 +238,31 @@ export const FIX = {
   sponsorboards: atLoad('sponsorboards'),
   // ?stagesigns=1 (owner 12-22: stage signs upside down, in odd places, in an old style): every
   // sign board reads the right way up (turned half a circle when the road runs west, as a
-  // footbridge's label), and the long text banners (STOP, FINISH, JUMP, CREST, a place or an
-  // advert with no sponsor picture; sponsorboards.ts isOldBanner) are not drawn, lit or solid on
-  // any level - the yellow crest and dip signs (world/crestsigns.ts) warn of jumps; off, the
-  // boards as they were
+  // footbridge's label), and every old-style dark label board (SPECTATORS, a place name, FINISH,
+  // STOP, JUMP, RAC3R; sponsorboards.ts isOldBanner) is not drawn, lit or solid on any level - the
+  // yellow crest and dip signs (world/crestsigns.ts) warn of jumps; a sponsor picture, a small
+  // sign, an exit panel and a test level's kept sign stay; off, the boards as they were
   stagesigns: atLoad('stagesigns'),
+  // ?trackdressing=1 (owner 12-22: sponsor dressing like a real track has): approved sponsor
+  // boards on the barrier lines of circuits and rallycross tracks, a sponsor banner on every
+  // start and finish gantry, banners at a stage's hairpins and crowd spots, boards on a joker
+  // lane (world/trackdressing.ts); a board lying on the road is moved off it; with ?stagesigns a
+  // sponsor board stands where an old label board marked a spectator area, a start or finish, a
+  // corner; never on a road, never on a built jump; off, the tracks as they were
+  trackdressing: atLoad('trackdressing'),
   // ?dakarvoice=1 (owner 12-21: a Dakar co-driver of general phrases, not pace notes): on a Dakar
   // stage the co-driver voice says a few phrases - gate ahead, off course (bear left / right),
   // dunes or rocks ahead, a missed gate, a big hit, the last gate, the finish - from clips in
   // assets/codriver/dakar-voice/ (game/dakarvoice.ts); the CO-DRIVER mute and timing apply and
   // nothing is drawn; off, a Dakar stage is silent as it was
   dakarvoice: atLoad('dakarvoice'),
+  // ?codriverreact=1 (owner 12-22: the co-drivers react to a crash and now and then complain):
+  // on a rally stage with pace notes and, with ?dakarvoice=1, on a Dakar stage the co-driver
+  // says a reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a
+  // short complaint now and then (sand in his eyes; mud on the windscreen); clips in
+  // assets/codriver/reactions/ (game/codriverreact.ts); a reaction cuts a routine call off; the
+  // CO-DRIVER mute applies and nothing is drawn; off, the co-drivers as they were
+  codriverreact: atLoad('codriverreact'),
   // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
   // pixels as before the smoothing, for the before / after pictures
   stickerrough: atLoad('stickerrough'),
@@ -263,11 +277,12 @@ export const FIX = {
   // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop
   // BUYS too (no TRY): a set costs its price, the set it replaces goes on ONE rack all your cars
   // share (its size is the home's), a rack set fits free or sells, a full rack sells its oldest
-  // (story/tyrebuy.ts, menu/tyrerack.ts); the Test garage stays free to try; the EVENTS card
-  // HIGHWAY RUN offers today's version (story/highwayrun.ts, menu/storyhwrun.ts) and runs it
-  // in the owned car, its tyre wear carried back onto it (story/storyrun.ts), paid on the
-  // finish; off, the Story garage tries parts and tyres for free as it was and EVENTS shows the
-  // locked row
+  // (story/tyrebuy.ts, menu/tyrerack.ts); the rack STANDS AT HOME: one stack of 4 tyres outside
+  // your home for every set on it, following the rack as it changes (game/hubrack.ts); the Test
+  // garage stays free to try; the EVENTS card HIGHWAY RUN offers today's version
+  // (story/highwayrun.ts, menu/storyhwrun.ts) and runs it in the owned car, its tyre wear carried
+  // back onto it (story/storyrun.ts), paid on the finish; off, the Story garage tries parts and
+  // tyres for free as it was and EVENTS shows the locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
@@ -310,9 +325,15 @@ export const FIX = {
   // ?saltsplit=1 (owner 12-22: "only ever different surfaces if they look and behave different"):
   // SALT CRUST whiter and saltier, a pass harder to break, mostly to dirt; SALT LAKE the cracked
   // playa look, a touch less grip, mostly to mud (sometimes dirt or gravel) - the alley's lane and
-  // Dakar's dried salt flats are salt lake (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
+  // Dakar's dried salt flats are salt lake, and the small salt pans on every Dakar stage salt crust
+  // (dakarfield.ts; owner 12-22) (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
   // render/ground/art.ts); off, both as the salt crust was
   saltsplit: atLoad('saltsplit'),
+  // ?fieldbase=1 (owner 12-22: the salt crust "drawn the same way all the other surfaces are
+  // drawn"): a ground field's SALT (Dakar's salt pans) is painted as every zone is - its own base
+  // colour, then its texture marks (render/ground/fieldpaint.ts); sand, gravel, dirt and mud keep
+  // their look (owner); off, only the marks, over the level's base ground
+  fieldbase: atLoad('fieldbase'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
@@ -323,4 +344,17 @@ export const FIX = {
   // taken off (ENGINE or BODY under its race level) counts in the class below until upgraded back
   // (carclass.ts buildAt); off, as it was
   raceownstats: atLoad('raceownstats'),
+  // ?tyrebrand=1 (owner 12-22: "tyres should carry subtle branding"; SAMPLES ONLY, not for races
+  // yet): a tyre lying on its side shows its brand's colour as a sidewall arc: a tyre stack, a
+  // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
+  // as it was
+  tyrebrand: atLoad('tyrebrand'),
+  // ?soundvariants=1 (owner 12-22): sounds vary - every material's hit has 2 or more recordings
+  // picked at random (crashmaterials.ts VARIANT_LAYER_KEYS), the car's light / medium / heavy crash
+  // and the tyre thud 3 / 3 / 3 / 3, the ice's two speed bands a second recording each, an animal's
+  // call is random per hit; materials that had no sound get one (concrete, plastic, paper, cloth,
+  // metal) and the kinds with none are given a material; a rail's scrape sound plays only for a
+  // glancing hit on a barrier, a straight hit plays the car's crash alone (crashtable.ts
+  // CRASH_GLANCE); off, as it was
+  soundvariants: atLoad('soundvariants'),
 };

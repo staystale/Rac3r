@@ -4,6 +4,23 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
+## 000. 12-22 DAY (foreman) - running and next
+- SOUND VARIETY (worker GS, worker/soundaudit, ?soundvariants): wired and baked; under test. Mud beds passed and wired. Not yet varied: the vehicle kinds' layer (car, truck, caravan, banger, parkedcar, plane, container, pipe, engine: 1 layer + the 3 tier crashes), bale-hit, ~35 single sfx (lights, toggles, countdown, thunder, engine death, starts, airbrake, reverse beep, ...), crash scrape, rim, squeals, rain, shots, beds, tyre/liquid sounds, 'sand' and 'line' kinds (see `SOUNDVARIANTS=1 node tools/soundcoverage.mjs`).
+- OPEN LEVEL EDGES (?openedge, worker GE, worker/edges): checkpoint 1 audit (every level: road-to-fence distance, fence contacts, verdict; every system that reads the edge), then the box off, countryside as real ground, 250 m reset. NOTES "OPEN LEVEL EDGES".
+- STORY FLY v2 (worker GF2, worker/fly2): realistic mixed fields, sharp level + coarse ring pictures, stand-in frame counts old vs new.
+- HIGHWAY RUNS items 1-4 (worker GM4): Ddrift/Dwobble, ?trafficlife (owner's night table passed 12-22), clock day/night, ?hwtraffic pickers.
+- TEST GROUNDS (foreman): car parts as parts, scrap cars as road cars, ?fluidcool, ?saltsplit - merged, checking; one-water plan to the owner next.
+- CARAVAN props become the real towing caravan (with the towing job; NOTES).
+- OWNER 12-22 AFTERNOON PHONE TEST: PASSED ?saltsplit and ?fluidcool (make default), the alley's car parts (wishbone etc.), highway runs work and pay. TO FIX:
+  - ALLEY (foreman): ONE water only (two kinds still there); BILL'S SCRAP cars must be real roster cars parked (today a prop: odd weight, spins); the CONTAINER too light / bounces and spins you off.
+  - HUB (worker GH): home rep steps to the agreed 0/200/400/600/800/1000 (+ Carstle 1500) - today 15/35/55/75/95; the NEXT HOME bar only inside the homes menu, not on the hub; remove the white arrow on the hub road.
+  - F1-08 CARS (worker GH, check): a white line through the body to the front wheels (seen on the Honder RA-08); their sound is the muscle V8 family (cyl 8), the Formula Won uses the F1 six - owner: "doesn't seem like our other F1 car".
+  - HIGHWAY RUN COSTS (worker GR, plan first): the repair bill (agreed: wrecked part 40 % of its upgrade price at the car's level, light damage in proportion), speeding fines, getting busted by police (a bust loses big sponsors and rep) - none charged today.
+  - TYRE STACKS outside the home: worker GT2 Part A, not merged yet.
+  - SOUND AUDIT (worker GS): every object you can hit has a sound; variants (surfaces 2-3, others 2+, random pick, menu 1); owner hears new sounds first.
+  - STAGE FAIRNESS (worker GA report, worker/stagecheck ace3020e; asked the owner): AI never fits tyres for the weather; cars home before your green are plan x 1.05 (never meet snow/ice) - unfair in snow; DNF label = 2 x a computed winner; BUG late starters past slot 8 never start (stagequeue.ts/grid.ts gridPos); BUG first pace note read during the start lights (codriver.ts queueDue) - owner said at the line; long chained calls early at slow speed; one dry car stuck at Ikeaflatpack 1737 m (trace).
+  - DAKAR SALT PANS: the small salt pans on every Dakar stage are CONCRETE ground (dakarfield.ts), only dakar-6's dried lake is salt: ask the owner.
+
 ## 00. OVERNIGHT 12-21/22 (foreman) - merged, served, open
 
 MERGED (all on foreman/round300; checks per merge: tsc, lint, PC worldhash/simhash/_fmload/verify):

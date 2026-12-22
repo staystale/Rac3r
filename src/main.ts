@@ -58,9 +58,10 @@ import { hudDown, onKey, selectLevel, selectCar } from './game/controls.ts';
 import {
   start, enterMenu, enterHub, launch, paintThumbs, paintThumbsNow, prepareThumbs, refreshMinimap,
 } from './game/menuflow.ts';
-import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, vehicleLengthPx, flyOut, flyIn,
-  FLY_SLOW, vehicleAt, screenAt } from './game/hubscene.ts';
+import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, focusStack, focusCar,
+  vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt } from './game/hubscene.ts';
 import { warmTransit } from './game/transit.ts';
+import { pickStack } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
 import { endBootBar } from './game/bootbar.ts';
@@ -226,8 +227,9 @@ shared.audio = createAudio(shared.settings.audio);   // ?noaudio=1: no Web Audio
 game.audio = shared.audio;
 // ?soundtest=1: the listening page over the menu (audiosoundtest.ts)
 if (FIX.soundtest) mountSoundTest();
-// ?stickersample=N / ?sponsorboards: the sponsor pictures are decoded before the first frame
-if (FIX.stickersample || FIX.sponsorboards) {
+// ?stickersample=N / ?sponsorboards / ?trackdressing: the sponsor pictures are decoded before the
+// first frame
+if (FIX.stickersample || FIX.sponsorboards || FIX.trackdressing) {
   await loadSponsorArt({ stickers: !!FIX.stickersample, onlyApproved: !FIX.stickersample });
 }
 shared.input = createInput(shared.canvas, {
@@ -303,7 +305,8 @@ shared.menu = shared.MENU
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
     hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,
-      zoomOut: zoomBack, leave: () => enterMenu(true), flyOut, flyIn, flySlow: FLY_SLOW,
+      zoomOut: zoomBack, focusStack, focusCar, pickStack, leave: () => enterMenu(true), flyOut,
+      flyIn, flySlow: FLY_SLOW,
       vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle,
       up: () => !!shared.hub && LEVEL.id === 'storyhub',
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,

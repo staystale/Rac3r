@@ -20,6 +20,7 @@ import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, LEAD_S } from '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { game, shared } from './state.ts';
+import { reactionHolds, noteRoutineVoice } from './codriverreact.ts';
 import { gateBook, nextGateHeading } from './gates.ts';
 
 /** One phrase: its idea (what it says), its clip, how long it runs (s) and its words. */
@@ -272,7 +273,7 @@ export function stepDakarVoice(): void {
   if (RUN.level !== LEVEL || game.stage.state === 'ready') resetRun();
   if (game.stage.state === 'ready') return;
   watch(nowS);
-  if (nowS < RUN.freeAtS || nowS - RUN.lastEndS < GLOBAL_GAP_S) return;
+  if (nowS < RUN.freeAtS || nowS - RUN.lastEndS < GLOBAL_GAP_S || reactionHolds(nowS)) return;
   const speed = Math.hypot(game.car.vx, game.car.vy);
   const lookM = LEAD_S[CODRIVER.timing] * AHEAD_K * Math.max(speed, MIN_SPEED_MS);
   for (const idea of PRIORITY) {
@@ -305,6 +306,7 @@ function say(due: Due, idea: string, nowS: number, speed: number): void {
     sfx('dakarvoice-' + phrase.clip);
     RUN.freeAtS = nowS + phrase.durS;
     RUN.lastEndS = RUN.freeAtS;
+    noteRoutineVoice(RUN.freeAtS);
   }
   DAKARVOICE_LOG.push({ atS: +nowS.toFixed(2), idea: due.group, text: phrase.text,
     what: muted ? 'muted' : 'play', why: due.why, offM: +hit.dist.toFixed(0),
