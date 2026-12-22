@@ -45,10 +45,11 @@ import * as wanlee from './wanlee.mjs';
 import * as avan from './avan.mjs';
 import { MAKERS_A } from './makers-a.mjs';
 import { MAKERS_B } from './makers-b.mjs';
+import { MAKERS_C } from './makers-c.mjs';
 
 export const DESIGNS = { castrait, moanster, spum, ron, fjord, nissun, lamburghini, jcbee,
   dodgydave, cash4clunkers, arthurdally, slippypistons, muddybank, creemoil, halfwords, kwikfib,
   autograss, gocompared,
   rockscar, shelled, totalled, essno, botch, brembro, wreckaro, osrum, redbullock, gulp, marteeny,
   kum, dunflop, pirrelly, goodyeah, mickytomson, goodwrench, firestoned, mishlin, yokohammer, hankuk, coopa, wanlee, avan ,
-  ...MAKERS_A, ...MAKERS_B };
+  ...MAKERS_A, ...MAKERS_B, ...MAKERS_C };
