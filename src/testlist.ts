@@ -205,15 +205,32 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'stagesigns',
     added: '2026-12-22',
-    name: 'Stage signs: boards the right way up, no long text banners',
+    name: 'Stage signs: boards the right way up, no old dark label boards',
     where: 'Any link + &stagesigns=1 (with &sponsorboards=1 too): a generated stage such as '
       + 'Pen-y-cowpatt, Killder, Sweaty Lamb, a circuit, at night and by day',
-    try: 'Drive a stage both ways round its bends. No long dark banner (STAGE, STOP, FINISH, '
-      + 'JUMP, CREST, RAC3R) lies by the road. The yellow crest signs warn of the jumps. A sponsor '
-      + 'board, if one stands, reads the right way up wherever the road runs.',
-    wrong: 'Any long text banner still there, a sign upside down or mirrored, a crest with no '
-      + 'yellow sign, an invisible wall where a banner was, a slower frame rate, anything '
-      + 'different without the switch.',
+    try: 'Drive a stage, a rallycross track and a circuit. No dark label board (SPECTATORS, a '
+      + 'place name, FINISH, STOP, RAC3R) stands by the road. The yellow crest signs warn of '
+      + 'the jumps. Sponsor pictures stand and read the right way up. The Test Centre and the '
+      + 'Surface Sandbox keep their signs; with &trackdressing=1 a sponsor board stands where '
+      + 'a spectator area or a finish was marked.',
+    wrong: 'A dark label board still there, a sign upside down or mirrored, a crest with no '
+      + 'yellow sign, an invisible wall where a board was, a Test Centre sign gone, a slower '
+      + 'frame rate, anything different without the switch.',
+  },
+  {
+    id: 'trackdressing',
+    added: '2026-12-22',
+    name: 'Sponsor dressing: hoardings, banners and gantries like a real track (samples)',
+    where: 'Any link + &trackdressing=1&sponsorboards=1&stagesigns=1 on Spa, Pen-y-cowpatt and '
+      + 'Pembreezy RX only (the samples), by day and at night',
+    try: 'Spa: hoardings stand behind the Armco along the start straight, outside the big '
+      + 'corners and now and then along the back; the start gantry carries a banner. '
+      + 'Pen-y-cowpatt: banners on the outside of the hairpins and by the crowds, banners on '
+      + 'the start and finish gantries. Pembreezy RX: boards along the fences and beside the '
+      + 'joker lane. Every board reads the right way up and faces the track.',
+    wrong: 'A board on the road or the racing line, on a kerb, in a gravel trap or on a car park '
+      + 'lane, one over a tree, a stand or another board, one upside down or mirrored, the same '
+      + 'brand twice side by side, a slower frame rate, anything different without the switch.',
   },
   {
     id: 'stickersample',
@@ -255,11 +272,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'sells it to SPUM for half its price x the tread left; a full rack sells the oldest '
       + '(BANK: Auto-sold to SPUM). SPUM PART-WORN in the SPUM tyres opens today\'s 4 used sets '
       + '(tread bar, price, NO FIT where it does not suit); buying one fits it. The stock '
-      + 'changes at your midnight. The Test garage is still free.',
+      + 'changes at your midnight. THE RACK AT HOME: every set on the rack stands outside your '
+      + 'home as a stack of 4 tyres (tidy rows between the car and the caravan; TYRE RACK '
+      + 'shows them): buy, fit or '
+      + 'sell a set and the stacks follow at once; a worn set is greyer. The Test garage is still '
+      + 'free. HIGHWAY RUN: STORY, EVENTS, '
+      + 'HIGHWAY RUN (needs the driving licence and a car): the first one is JUST SURVIVE 5 '
+      + 'KILOMETRES; after it a new version each day (name and mood, length, road, scenery, '
+      + 'traffic, litter, night or day, the pay and the rep shown first; city and desert sceneries '
+      + 'open at rep 30 and 80). START RUN drives it in YOUR car with its parts, its tyres and '
+      + 'their wear. Finish the length: PAID (BANK: Highway run - NAME) and REP +2 to +6; resets '
+      + 'are free; the tyre wear stays on your car. Leaving early pays nothing and costs nothing.',
     wrong: 'A price that does not match the one the Test garage shows, money that does not '
       + 'match the BANK list, a part or tyre set that is gone after leaving, a rack that does '
       + 'not add up, SPUM stock that changes on a reload, debt from a purchase, text cut off '
-      + 'on a phone either way up, anything different without the switch.',
+      + 'on a phone either way up, a highway run in another car than yours, wear that does not '
+      + 'carry to the next run, a pay or rep that differs from the one shown or is paid twice, the '
+      + 'offer changing on a reload, a stack in the car\'s way or on the road, a stack count that '
+      + 'differs from the rack, anything different without the switch.',
   },
   {
     id: 'storyhub',
@@ -282,6 +312,30 @@ export const TEST_LIST: TestEntry[] = [
       + 'the menu pieces fading instead of sliding, the move too short to follow, '
       + 'text overlapping or off the screen, the car '
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
+  },
+  {
+    id: 'saltsplit',
+    added: '2026-12-22',
+    name: 'Salt crust and salt lake look and behave differently',
+    where: 'Test link + &testgrounds2=1&saltsplit=1: the Surface Bowling Alley, the SALT CRUST and '
+      + 'SALT LAKE lanes (and Dakar\'s dried salt flats)',
+    try: 'SALT CRUST is whiter and grainy-salty and takes a pass more to break, mostly to dirt; '
+      + 'SALT LAKE is the cracked mud look, a touch less grip, and breaks mostly to mud (sometimes '
+      + 'dirt or gravel). Drive both a few times over the same line.',
+    wrong: 'The two still looking or driving the same, the crust looking like snow, the lake '
+      + 'never breaking, anything different without the switch.',
+  },
+  {
+    id: 'fluidcool',
+    added: '2026-12-22',
+    name: 'Oil, fuel and milk cool your tyres, as water does',
+    where: 'Test link + &testgrounds2=1&fluidcool=1: the Surface Bowling Alley, the OIL, FUEL and '
+      + 'MILK lanes (or a spill on the highway)',
+    try: 'Heat the tyres (a few hard launches or a slide), then drive across each liquid lane and '
+      + 'watch the tyre temperatures: milk cools them almost like water, fuel about half as much, '
+      + 'oil a little less than fuel.',
+    wrong: 'No cooling on a liquid, a liquid cooling faster than water, tyres going cold in an '
+      + 'instant, anything different without the switch.',
   },
   {
     id: 'flylive',
@@ -602,5 +656,18 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, trees or stands on the road, the pit lane not joining the track, water on the road '
       + 'or across a corner, the hairpin cut short, anything different with the switch off.',
+  },
+  {
+    id: 'tyrebrand',
+    added: '2026-12-22',
+    name: 'Tyre branding SAMPLES: a tyre lying on its side shows its brand (?tyrebrand=1)',
+    where: 'Test link + &tyrebrand=1: a wheel torn off in a race, and with &story=1&storyhub=1&'
+      + 'storybank=1&storymoney=1 your home (the tyre stacks)',
+    try: 'Mounted wheels stay plain. A tyre lying on its side shows a short arc of its brand '
+      + 'colour on the sidewall (SPUM grey, KUM orange, DUNFLOP blue, PIRRELLY yellow ...): at '
+      + 'home each stack of the rack, and a wheel torn off a car lying flat. For looking '
+      + 'only: the owner decides if it goes on.',
+    wrong: 'A colour on a mounted wheel, an arc too faint to find on a lying tyre, a frame-rate '
+      + 'drop in a race, anything different without the switch.',
   },
 ];

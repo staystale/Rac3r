@@ -76,7 +76,7 @@ export interface Cone {
   field?: number;   // highway/fields.ts: a field's animals go when the field is cleared
   wind?: [number, number];   // a tumbleweed's breeze, m/s (highway/canyon.ts)
   bare?: boolean;   // a tyre with no wheel in it, Deaf Valley's (litter.ts)
-  lead?: number;   // and the s that breeze takes it to the road's middle
+  lead?: number; carId?: string;   // lead: the s to the road's middle; carId: a part's car
 }
 
 export interface Spawn {
@@ -154,6 +154,7 @@ export interface Prop {
   h?: number;
   size?: number;
   label?: string; signW?: number;   // signW: a board's width, m, if not BOARD_W_M (SST ramps)
+  sponsor?: string; repl?: string;   // dressing: the brand shown, the old label replaced
   col?: string;
   flip?: boolean;   // highway/canyon.ts: a wreck on its roof
   twin?: boolean; deck?: boolean;   // twin: a lamp with two arms; deck: a static with decking
@@ -184,8 +185,7 @@ export interface Prop {
   blue?: boolean;
   bars?: number;
   n?: number;
-  snow?: boolean;
-  pal?: string;
+  snow?: boolean; pal?: string;
   carries?: string;
   boat?: boolean;   // highway.ts bridges: a river bridge with a boat
   roadHw?: number;   // highway.ts river bridges

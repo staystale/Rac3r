@@ -152,7 +152,7 @@ function putBack(ctx: TrafficCtx, dir: number, youV: number) {
   // (the other way's are dealt the police now and then)
   if (dir < 0) return { from: 'ahead', kind: dealKind(ctx, dir) };
   const kind = dealKind(ctx, dir);
-  return { from: kindSpeed(kind) > youV + CATCH_MS ? 'behind' : 'ahead', kind };
+  return { from: kindSpeed(ctx, kind) > youV + CATCH_MS ? 'behind' : 'ahead', kind };
 }
 
 /**

@@ -2,7 +2,7 @@
 // 12-07: ten road cars whose race versions are famous, the race spec each one's upgrade target -
 // a comment only, never a second car: NOTES.md ONE CAR, MANY SPECS): the Ordi Kwattro 2.1 Turbo,
 // the Em-Gee Metrow Turbo, the Fjord Arr-Ess 200, the BMV Em3 E30 (the thin sports and the thin
-// saloon classes first), the Alpha Romero 155 Twin Spark, the Honder Accorde 2.0, the Nissun
+// saloon classes first), the Alpha Romeo 155 Twin Spark, the Honder Accorde 2.0, the Nissun
 // Primerah 2.0 GT, the Vaxhaul Vectrah 2.0 (the saloons), the Renolt Lagoona 2.0 16V and the
 // Citrone Xsarah VTS (two 2.0 hatches). Already in the roster, so not repeated: the Subaroo WRZ
 // (Impreza WRX), the Mitsubushy Lanced Evo VI, the Lunchia Delta Intergrill, the Toyoter Silica
@@ -135,7 +135,7 @@ const EM3E30: RosterRow = {
 // 1.95 m^2, the springs; no ABS. Its race version is the DTM 155 V6 TI (1993 champion, Larini: a
 // 4WD V6 special: Wikipedia): the upgrade target, later.
 const ALFA155: RosterRow = {
-  id: 'alpha-155ts', name: 'Alpha Romero 155 Twin Spark', kind: 'alfa155', cls: 'road',
+  id: 'alpha-155ts', name: 'Alpha Romeo 155 Twin Spark', kind: 'alfa155', cls: 'road',
   maker: 'alpharomero',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,

@@ -4,6 +4,7 @@
 // Buying one fits it, like any other tyre; SPUM also buys your used sets (tyrebuy.ts sellFromRack).
 // Every number is a PROPOSAL for the owner. No DOM: node tests it (tools/storysavecheck.mjs).
 import { TYRES } from '../cars.ts';
+import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
 import { fitNewSet, meanWear, setPrice } from './tyrebuy.ts';
 import type { StorySave, TyreSet } from './save.ts';
@@ -19,17 +20,6 @@ const PRICE_ROUND = 5;
 
 /** One of today's sets: the tyre, its wear and what SPUM asks. */
 export interface PartWorn { place: number; set: TyreSet; price: number }
-
-/** A seeded random source (mulberry32): the same seed gives the same numbers. */
-function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** What SPUM asks for a set: new price x tread left x the share. */
 export const askingPrice = (set: TyreSet): number => Math.max(PRICE_ROUND,

@@ -6,6 +6,7 @@ import { roadFrame, roadPose, roadSpan } from "../highway.ts";
 import type { TrafficCar, TrafficVehicle } from "./types.ts";
 import { CHASE_BEHIND, OWN_PAINT, PAINTS, SPAWN_AHEAD, SPAWN_BEHIND, VEH, geo, inService }
   from "./trafficCtx.ts";
+import { mixed } from "./trafficStyle.ts";
 import { bridgeCarBodies } from "./trafficBridge.ts";
 import type { TrafficCtx, VisFn } from "./trafficCtx.ts";
 
@@ -22,7 +23,8 @@ export function pick<T extends (string | number)[]>(ctx: TrafficCtx, tab: T[]): 
 /** Cruise speed by lane: the left lane slowest (UK: keep left unless overtaking). */
 export function cruise(ctx: TrafficCtx, lane: number, laneCount: number) {
   return (
-    90 + (laneCount > 1 ? lane / (laneCount - 1) : 0.5) * 12 + ctx.rnd() * 8
+    90 + ctx.style.driving.cruiseKmh + (laneCount > 1 ? lane / (laneCount - 1) : 0.5) * 12
+    + ctx.rnd() * 8
   ) / 3.6;
 }
 
@@ -107,7 +109,8 @@ export function fresh(
  * @returns the car (not placed)
  */
 export function newTrafficVehicle(ctx: TrafficCtx): TrafficVehicle {
-  const ids = VEH.filter(([candId]) => ROSTER.some((entry) => entry.id === candId)
+  const ids = mixed(VEH, ctx.style.mix).filter(([candId]) =>
+    ROSTER.some((entry) => entry.id === candId)
       && inService(candId)),
     [vehId] = pick(ctx, ids), paintIdx = PAINTS.indexOf(pick(ctx, PAINTS)),
     [paint, trim] = PAINTS[paintIdx];

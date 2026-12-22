@@ -1,4 +1,5 @@
 import { RUNOFF_MU, RUNOFF_ROUGH, KERB_MU } from "./bounds.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Mark, Spray, Surface } from "./types.ts";
 
 // what mud and thick mud plough (K12, passed 11-03; tools/scratch/_mudpull: 4x4 vs 2WD targets)
@@ -6,7 +7,7 @@ const MUD_PLOUGH = 0.35, THICK_MUD_PLOUGH = 0.9;
 export type SurfaceId =
   | "lab" | "racetarmac" | "tarmac" | "dirt" | "gravel" | "grass" | "grassShort" | "grassLong"
   | "kerb" | "ice" | "packedSnow" | "snow" | "wet" | "mud" | "thickMud" | "broken" | "concrete"
-  | "sand" | "bush" | "salt";
+  | "sand" | "bush" | "salt" | "saltlake";
 const COL_GRAVEL_TRACK = '150,134,106';   // rgb of a rut ploughed through gravel — warm, not black
 const COL_GRASS_SCUFF  = '92,112,66';     // rgb of torn turf
 // =============================================================================================
@@ -147,6 +148,10 @@ export const SURFACES: Record<SurfaceId, Surface> = {
   // it through to the dirt below, or by the dirt's chance to mud)
   salt:       { id: 'salt', label: 'SALT CRUST', mu: 0.56, peakK: 2.10, longK: 1.15, plough: 0,
     rough: 0.009, mark: MARK_SALT, spray: SPRAY_SALT },
+  // SALT LAKE (the dried lake bed's cracked mud under its salt, the playa look): as the crust until
+  // ?saltsplit, then a touch less grip and softer (wear.ts, dig.ts saltLakeWornTo)
+  saltlake:   { id: 'saltlake', label: 'SALT LAKE', mu: 0.56, peakK: 2.10, longK: 1.15, plough: 0,
+    rough: 0.009, mark: MARK_SALT, spray: SPRAY_SALT },
   // RALLY GRAVEL — a loose layer over a hard base. Drivable FAST, and only sideways.
   gravel:     { id: 'gravel', label: 'RALLY GRAVEL', mu: 0.62, peakK: 2.40, longK: 1.30,
     plough: 0.25, rough: 0.012, mark: MARK_GRAVEL, spray: SPRAY_GRAVEL },
@@ -220,6 +225,9 @@ export const SURFACES: Record<SurfaceId, Surface> = {
 // snow / ice 0.25, puddles 0.20, wet tarmac 0.18, thick mud 0.12, mud 0.10; dry loose ground
 // (grass, dirt, gravel, sand) OFFROAD_COOL.
 const OFFROAD_COOL = 0.06;
+// ?saltsplit: the salt lake a touch less grip and rougher than the crust; the crust takes a pass
+// more to break (wear.ts) - EST, shown to the owner
+if (FIX.saltsplit) Object.assign(SURFACES.saltlake, { mu: 0.53, rough: 0.011 });
 SURFACES.mud.coolK = 0.10; SURFACES.thickMud.coolK = 0.12;
 for (const surface of Object.values(SURFACES))
   if (!surface.hard && surface.coolK === undefined) surface.coolK = OFFROAD_COOL;
@@ -250,6 +258,7 @@ export const WET_MU: Record<SurfaceId, { damp: number; puddle: number }> = {
   gravel: { damp: 0.59, puddle: 0.50 },
   dirt: { damp: 0.42, puddle: 0.38 },
   salt: { damp: 0.42, puddle: 0.38 },
+  saltlake: { damp: 0.42, puddle: 0.38 },
   grass: { damp: 0.34, puddle: 0.34 },
   grassShort: { damp: 0.34, puddle: 0.34 },
   grassLong: { damp: 0.36, puddle: 0.36 },

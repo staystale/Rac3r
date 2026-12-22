@@ -504,6 +504,16 @@ export function drawSolarFarm(propCtx: PropCtx, prop: Prop, ppm: number) {
 export const BOARD_W_M = 18, BOARD_H_M = 2.4;
 
 /**
+ * A board's height: a dressed sponsor board (?trackdressing) keeps its picture's shape at any
+ * width, any other is BOARD_H_M.
+ * @param prop the board
+ * @returns m
+ */
+export function boardHeightM(prop: Prop): number {
+  return prop.sponsor ? BOARD_H_M * (prop.signW ?? BOARD_W_M) / BOARD_W_M : BOARD_H_M;
+}
+
+/**
  * A board's accent colour: a motorway exit sign's white, else by its sponsor.
  * @param prop the board
  * @returns the colour
@@ -528,6 +538,7 @@ const TURNED_MIN = 0.02;
  * @returns the picture, or null (a sign, an exit panel, not an advert, or not loaded)
  */
 function sponsorPicture(prop: Prop): HTMLImageElement | null {
+  if (prop.sponsor) return sponsorImage(prop.sponsor, 'board');
   if (prop.blue || (prop.signW ?? BOARD_W_M) < ADVERT_MIN_M) return null;
   if (FIX.stickersample) {
     let brandAt = SAMPLE_BOARD_BRAND.get(prop);
@@ -552,10 +563,10 @@ export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   const { view } = propCtx;
   if (isOldBanner(prop)) return;
   // (?stagesigns: never upside down, as a footbridge's label)
-  if (FIX.stagesigns && Math.cos(prop.rot || 0) < 0) view.ctx.rotate(Math.PI);
+  if ((FIX.stagesigns || prop.sponsor) && Math.cos(prop.rot || 0) < 0) view.ctx.rotate(Math.PI);
   // Heavy timber support posts
   const boardW = (prop.signW ?? BOARD_W_M) * ppm,
-    boardH = BOARD_H_M * ppm;
+    boardH = boardHeightM(prop) * ppm;
   view.ctx.fillStyle = 'rgba(10,12,16,0.38)';
   view.ctx.fillRect(-boardW / 2 + 2, -boardH / 2 + 3, boardW, boardH);
   // Wooden support posts

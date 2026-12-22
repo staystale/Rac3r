@@ -28,16 +28,19 @@ try {
       game.cones.add({ kind: 'container', mode: 'container', part: true, fromLoad: true, mass: table.mass, r: table.r,
         x: 40 + gap + 1.5, y: 40 + offset, vx: 0, vy: 0, ang, spin: 0, fade: 1 });
       const obj = game.cones.list[game.cones.list.length - 1];
-      let peakSpin = 0, peakSpeed = 0;
+      let peakSpin = 0, peakSpeed = 0, carPeakYaw = 0;
       for (let n = 0; n < 360; n++) {
         loop.stepWorld({ steer: 0, throttle: 0, brake: 0, handbrake: 0 });
         peakSpin = Math.max(peakSpin, Math.abs(obj.spin));
         peakSpeed = Math.max(peakSpeed, Math.hypot(obj.vx, obj.vy));
+        carPeakYaw = Math.max(carPeakYaw, Math.abs(car.yawRate));
       }
       out.push({ kmh, name, objPeakSpeedMps: +peakSpeed.toFixed(2), objPeakSpinRadps: +peakSpin.toFixed(2),
         objMovedM: +Math.hypot(obj.x - (40 + gap + 1.5), obj.y - (40 + offset)).toFixed(1),
         objTurnedDeg: +(((obj.ang - ang) * 180 / Math.PI)).toFixed(1),
-        carSpeedAfterMps: +Math.hypot(car.vx, car.vy).toFixed(1), carX: +car.x.toFixed(1) });
+        carSpeedAfterMps: +Math.hypot(car.vx, car.vy).toFixed(1), carX: +car.x.toFixed(1),
+        carPeakYawRadps: +carPeakYaw.toFixed(2), carTurnedDeg: +(car.heading * 180 / Math.PI).toFixed(1),
+        carBackMps: +Math.max(0, -car.vx).toFixed(2) });
     }
     return out;
   });

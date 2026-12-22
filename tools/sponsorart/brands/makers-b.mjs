@@ -73,17 +73,21 @@ function porch(pic, cx, cy, r) {
   stroke(pic, cx + r * 0.7, cy + r * 1.0, cx + r * 1.35, cy + r * 0.75, '#8a5a2a', r / 3);
 }
 
-// CATERPILLAR (Caterham): a big green caterpillar, a red racing helmet on its head
+// SCATERHAM (Caterham): a tiny light yellow roadster with cycle wings, scattering gravel
 function caterpillar(pic, cx, cy, r) {
-  for (let i = 0; i < 4; i++) {
-    const x = cx - r * 1.15 + i * r * 0.55, y = cy + r * 0.2 - Math.sin(i * 1.1) * r * 0.25;
-    blob(pic, x, y, r * 0.38, r * 0.38, i % 2 ? '#2f9a3a' : '#48b84a');
-    stroke(pic, x, y + r * 0.35, x, y + r * 0.7, INK, r / 5);
-  }
-  blob(pic, cx + r * 0.9, cy - r * 0.15, r * 0.5, r * 0.5, '#48b84a');
-  facet(pic, [[cx + r * 0.38, cy - r * 0.2], [cx + r * 0.5, cy - r * 0.8], [cx + r * 1.2, cy - r * 0.85], [cx + r * 1.4, cy - r * 0.2]], '#d8262d');
-  slab(pic, cx + r * 0.85, cy - r * 0.45, r * 0.55, r * 0.15, '#2a2d34');
-  dot(pic, cx + r * 1.0, cy - r * 0.05, r / 5, INK);
+  const wheels = [[9, 10.4], [16.6, 10.4]];
+  figure(pic, cx, cy, r, [
+    ...[[1.2, 9.6], [3.2, 6.4], [0.8, 12.6], [5, 3.6], [7.6, 1.2], [2.4, 2.2]]
+      .map(([x, y]) => ({ colour: '#a89878', oval: [x, y, 1, 1] })),
+    { colour: '#f7c81e', poly: [[6, 10], [7, 8], [11, 7.2], [19, 9], [19, 10.4], [8, 10.8]] },
+    { colour: '#fbfcfe', oval: [10.2, 5.6, 1.4, 1.4] },
+    { colour: '#7fd8ff', poly: [[13.6, 7.6], [14.4, 5.6], [15.2, 5.6], [15, 7.6]] },
+    ...wheels.map(([x, y]) => ({ colour: '#2a2d34', oval: [x, y, 2.6, 2.6] })),
+    ...wheels.map(([x, y]) => ({ colour: '#aab0ba', oval: [x, y, 1, 1] })),
+    ...wheels.map(([x, y]) => ({ colour: '#ffe45a', poly: [[x - 3, y - 0.8], [x - 2.2, y - 3.4],
+      [x + 2.2, y - 3.4], [x + 3, y - 0.8]] })),
+    { colour: '#1f6a3a', line: [11, 8.8, 13, 8.8, 0.8] },
+  ]);
 }
 
 // AERIAL (Ariel): a big car aerial with signal waves both sides
@@ -97,14 +101,28 @@ function aerial(pic, cx, cy, r) {
   }
 }
 
-// MACLAREN (McLaren): an orange mac - a raincoat with a hood - in the rain
+// a car from the side as figure parts: its left x, top y and scale (1 = 12 cells long)
+function carParts(left, top, scale, colour) {
+  const x = (cell) => left + cell * scale, y = (cell) => top + cell * scale;
+  return [
+    { colour, poly: [[x(0), y(5)], [x(0.4), y(3.2)], [x(3), y(2.8)], [x(4), y(0)], [x(8.6), y(0)],
+      [x(10.2), y(2.8)], [x(12), y(3.6)], [x(12), y(5.2)]] },
+    { colour: '#b9dcf2', poly: [[x(4.2), y(2.6)], [x(4.9), y(0.8)], [x(8), y(0.8)],
+      [x(9), y(2.6)]] },
+    { colour: '#2a2d34', oval: [x(3), y(5.2), 1.7 * scale, 1.7 * scale] },
+    { colour: '#2a2d34', oval: [x(9.2), y(5.2), 1.7 * scale, 1.7 * scale] },
+  ];
+}
+
+// MACAREN (McLaren): MA CAR - a big orange mother car in a hair bow, her baby car beside her
 function maclaren(pic, cx, cy, r) {
-  facet(pic, [[cx - r * 0.55, cy - r * 0.35], [cx + r * 0.55, cy - r * 0.35], [cx + r * 0.85, cy + r * 0.95], [cx - r * 0.85, cy + r * 0.95]], '#f47b20');
-  blob(pic, cx, cy - r * 0.5, r * 0.42, r * 0.4, '#f47b20');
-  blob(pic, cx, cy - r * 0.45, r * 0.22, r * 0.22, '#1d2028');
-  stroke(pic, cx, cy - r * 0.2, cx, cy + r * 0.9, '#a84a08', r / 8);
-  for (const dy of [0.15, 0.45, 0.75]) dot(pic, cx + r * 0.14, cy + r * dy, r / 6, '#1d2028');
-  for (const [dx, dy] of [[-0.9, -0.8], [0.8, -0.7], [-0.95, 0.1], [0.95, 0.3]]) stroke(pic, cx + r * dx, cy + r * dy, cx + r * (dx - 0.1), cy + r * (dy + 0.3), '#7fd8ff', r / 8);
+  figure(pic, cx, cy, r, [
+    ...carParts(0.4, 5.2, 0.9, '#f47b20'),
+    { colour: '#ff7ab0', poly: [[6.1, 4.2], [4.2, 2.8], [4.2, 5.6]] },
+    { colour: '#ff7ab0', poly: [[6.1, 4.2], [8, 2.8], [8, 5.6]] },
+    { colour: '#d84a82', oval: [6.1, 4.2, 0.7, 0.7] },
+    ...carParts(13, 6.7, 0.6, '#f47b20'),
+  ]);
 }
 
 // FREEARI (Ferrari): a standing grey donkey: very long upright ears, a long pale muzzle, a dark mane and a tufted tail
@@ -228,9 +246,9 @@ const SPEC = [
   ['mershady', mershady, '#2a2d34', 'MERSHADY', '#c8d0dc', 'COOL IN THE SHADE.'],
   ['kiya', kiya, '#c8202c', 'KIYA', '#fbfcfe', 'THE KEY TO IT.'],
   ['porch', porch, '#1d2028', 'PORCH', '#e8b020', 'PLEASE USE THE FRONT DOOR.'],
-  ['caterpillar', caterpillar, '#f7c81e', 'SCATERHAM', '#1f6a3a', 'EATS CORNERS FOR BREAKFAST.'],
+  ['caterpillar', caterpillar, '#f7c81e', 'SCATERHAM', '#1f6a3a', 'SCATTERS GRAVEL AND RIVALS.'],
   ['aerial', aerial, '#2a2d34', 'AERIAL', '#7fd8ff', 'TUNED FOR SPEED.'],
-  ['maclaren', maclaren, '#f47b20', 'MACAREN', '#1d2028', 'ALWAYS RAIN-READY.'],
+  ['maclaren', maclaren, '#f47b20', 'MACAREN', '#1d2028', 'MA CAR. MA RULES.'],
   ['freeari', freeari, '#f7c81e', 'FREEARI', '#2a2d34', 'FREE TO A GOOD HOME*'],
   ['astonmartyr', astonmartyr, '#1f6a3a', 'ASTON MARTYR', '#f7d84a', 'SUFFERS FOR STYLE.'],
   ['lendrover', lendrover, '#1f5a3a', 'LEND ROVER', '#fbfcfe', 'SPARE KEYS INCLUDED.'],

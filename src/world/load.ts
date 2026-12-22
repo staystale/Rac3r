@@ -3,6 +3,7 @@ import { cutTapeAtSolids, tooTightForTape } from './tapefair.ts';
 import { looseSmallRocks } from './looserocks.ts';
 import { addSmallStones, moveStonesOffSolids } from './morestones.ts';
 import { crestSignPass } from './crestsigns.ts';
+import { trackDressingPass } from './trackdressing.ts';
 import { menuCatOf } from './levels/category.ts';
 import { LEVEL, setActiveLevel } from "./state.ts";
 import { SURFACES, SURFACE_TRAP } from "./surfaces.ts";
@@ -326,6 +327,8 @@ export function setLevel(levelId: string, opts: { light?: boolean } = {}): Level
   setActiveLevel(next);
   // (the warning boards read the ground of the active level)
   crestSignPass(next);
+  // (the sponsor boards read the active level's ground and its barriers)
+  trackDressingPass(next);
   // WORLD SIZE per level
   setFloor(LEVEL.floor || 260);
   applyBounds();

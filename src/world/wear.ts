@@ -1,11 +1,11 @@
 // wear.ts - the SURFACE DEGRADATION & WEAR MAP (below).
 import { LEVEL } from "./state.ts";
+import { FIX } from "../core/fixes.ts";
 import { axleGroundStep } from "../physics/axlegrip.ts";
 import { bellyDepth } from "./belly.ts";
 import { SURFACES, VERGE_W, TRAP_STEPS, SURFACE_TRAP, type SurfaceId } from "./surfaces.ts";
-import {
-  dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine, surfaceById,
-} from "./wet.ts";
+import { dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine,
+  surfaceById } from "./wet.ts";
 import { passOilCell } from "./oil.ts";
 import { dragWater } from "./waterdrag.ts";
 import { passGlassCell } from "./debris.ts";
@@ -70,15 +70,15 @@ export const wearKey = (cellI: number, cellJ: number) =>
 // cached ground tiles and uses this to know which tiles to repaint (render.ts drawGround). Drained
 // by it.
 export const wearDirty: WearCell[] = [];
-// base -> [what it becomes, passes it takes]. Worn dirt's 'mud' is the chance's answer (dig.ts
-// wornDirtTo); mud thickens only damp (dig.ts wearHolds); damp ground takes a pass fewer.
+// base -> [what it becomes, passes it takes] (?saltsplit: the crust a pass harder). Worn dirt's
+// 'mud' is the chance's answer (dig.ts wornDirtTo); mud thickens only damp; damp: a pass fewer.
 const BASE_WEAR: Record<string, [string, number]> = {
   // a bush is flattened into long grass (world/bushes.ts)
   bush: ['grassLong', 3],
   grassLong: ['grassShort', 2],
   grass: ['dirt', 2],
   grassShort: ['dirt', 2],
-  dirt: ['mud', 2], salt: ['dirt', 2],
+  dirt: ['mud', 2], salt: ['dirt', FIX.saltsplit ? 3 : 2], saltlake: ['mud', 2],
   mud: ['thickMud', 3],
 };
 export const SNOW_TO_ICE = 4;      // passes before loose snow packs, ices or melts (snowwear.ts)
@@ -95,7 +95,7 @@ export const WATER_CHURN_CHANCE = 0.4;
 // what a churned puddle leaves behind, by the base it lay on
 const WATER_MIX: Record<string, string> = {
   grass: 'mud', grassShort: 'mud', grassLong: 'mud', bush: 'mud', dirt: 'mud', mud: 'thickMud',
-  sand: 'gravel', gravel: 'dirt', salt: 'mud',
+  sand: 'gravel', gravel: 'dirt', salt: 'mud', saltlake: 'mud',
 };
 // 7.0, was 2.0. User: "ice should take a couple of passes before it melts unless tyres
 // are very hot". MEASURED at 2.0: ONE locked-brake pass scrubbed 32 cells through. A locked pass

@@ -51,6 +51,11 @@ export function stackBursts(rel: number): boolean {
  * @param stack the stack, as the level placed it
  */
 export function heightenStack(stack: Loose): void {
+  // (a stack the level gave its own height keeps it)
+  if (stack.tyres) {
+    stack.mass = STACK_TYRE_KG * stack.tyres;
+    return;
+  }
   const tyres = 1 + Math.floor(stackHash(Math.round(stack.x * 10), Math.round(stack.y * 10))
     * 4);
   if (tyres === 1) {

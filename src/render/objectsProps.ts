@@ -1,6 +1,7 @@
 // The big roadside props of the objects layer, seen from above: the banger, the caravan and the
 // podium.
 import type { RenderCone, View } from "./types.ts";
+import { SPRITE_PPM } from "./shared.ts";
 import { drawLooseCactus } from "./props/desert.ts";
 import { drawWoodPiece } from "./props/woodfence.ts";
 import { drawTumbleweed } from "./props/tumbleweed.ts";
@@ -30,6 +31,8 @@ export function drawLooseProp(ctx: CanvasRenderingContext2D,
 interface PropsEnv {
   view: View;
   PPMz: () => number;
+  // a whole car's sprite with its wheels (render/cars.ts pixelCarWithWheels)
+  carSprite?: (spec: NonNullable<RenderCone['carSpec']>) => { c: HTMLCanvasElement } | undefined;
   roundRect: (
     g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number
   ) => void;
@@ -44,6 +47,17 @@ export function drawBanger(env: PropsEnv, cone: RenderCone) {
   const { view, roundRect } = env;
   const ppm = env.PPMz();
   view.ctx.rotate(cone.ang);
+  // (a scrap car with a car of its own is drawn as that whole car - the test grounds' alley)
+  const sprite = cone.carSpec && env.carSprite ? env.carSprite(cone.carSpec) : undefined;
+  if (sprite) {
+    const scale = ppm / SPRITE_PPM;
+    const width = sprite.c.width * scale, height = sprite.c.height * scale;
+    view.ctx.fillStyle = 'rgba(10,12,16,0.44)';
+    roundRect(view.ctx, -width / 2 + 3, -height / 2 + 4, width, height, 5);
+    view.ctx.fill();
+    view.ctx.drawImage(sprite.c, -width / 2, -height / 2, width, height);
+    return;
+  }
   // Cast shadow
   view.ctx.fillStyle = 'rgba(10,12,16,0.44)';
   roundRect(view.ctx, -2.1 * ppm + 3, -1.0 * ppm + 4, 4.2 * ppm, 2.0 * ppm, 5);

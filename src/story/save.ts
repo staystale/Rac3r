@@ -79,6 +79,7 @@ export interface StorySave {
   pick?: string;   // ?storyhub: the model the Story garage stands at home (Test mode's is apart)
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
+  hw?: { day: number; done: number };   // ?storymoney: highway runs finished on that Story day
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
 }
 
@@ -94,7 +95,10 @@ const MAX_LIST = 200;
 const ID_SHAPE = /^[a-z0-9-]{1,40}$/;
 // characters: the longest code taken (checked before any decoding)
 export const CODE_MAX = 120000;
-const PREFIX = 'R3S' + SAVE_VERSION + '-';
+// a code's head: R3SB<version> - the payload in BASE32 (capitals and digits only: a phone that
+// copies the code in capitals, or a player who types it, cannot break it); the older R3S<version>
+// codes (base64url, case matters) are still read
+const PREFIX = 'R3SB' + SAVE_VERSION + '-';
 
 /**
  * A fresh save at the start of Story.
@@ -243,6 +247,17 @@ function toSpum(value: unknown): StorySave['spum'] {
 }
 
 /**
+ * The highway runs finished today from anything.
+ * @param value the parsed record
+ * @returns the record, or undefined
+ */
+function toHw(value: unknown): StorySave['hw'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  return { day: toCount(data.day), done: Math.min(toCount(data.done), MAX_LIST) };
+}
+
+/**
  * The set on a car as a field to spread into it (none when there is none).
  * @param value the parsed set
  * @returns the field
@@ -359,7 +374,7 @@ export function sanitise(raw: unknown): StorySave | null {
   if (!diff) return null;
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
-  const rack = toRack(data.rack), spum = toSpum(data.spum);
+  const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -368,7 +383,7 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */
@@ -429,10 +444,42 @@ export function checkOf(text: string): string {
   return hash.toString(16).padStart(8, '0');
 }
 
-const toBase64Url = (text: string): string => {
-  let binary = '';
-  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+// Crockford's base32 alphabet (no I, L, O or U: read as 1, 1, 0 and V when pasted)
+const BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const BASE32_LOOKALIKE: Record<string, string> = { I: '1', L: '1', O: '0', U: 'V' };
+
+/** @returns the text's UTF-8 bytes as base32 (capitals and digits) */
+const toBase32 = (text: string): string => {
+  let bits = 0, count = 0, out = '';
+  for (const byte of new TextEncoder().encode(text)) {
+    bits = (bits << 8) | byte;
+    count += 8;
+    while (count >= 5) {
+      count -= 5;
+      out += BASE32[(bits >> count) & 31];
+    }
+    bits &= (1 << count) - 1;
+  }
+  return count > 0 ? out + BASE32[(bits << (5 - count)) & 31] : out;
+};
+
+/** @returns the text of a base32 payload, any case (throws on a letter that is not base32) */
+const fromBase32 = (text: string): string => {
+  let bits = 0, count = 0;
+  const bytes: number[] = [];
+  for (const raw of text.toUpperCase()) {
+    const value = BASE32.indexOf(BASE32_LOOKALIKE[raw] ?? raw);
+    if (value < 0) throw new Error('not base32');
+    bits = (bits << 5) | value;
+    count += 5;
+    if (count >= 8) {
+      count -= 8;
+      bytes.push((bits >> count) & 255);
+    }
+    bits &= (1 << count) - 1;
+  }
+  return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes));
 };
 
 const fromBase64Url = (text: string): string => {
@@ -463,12 +510,12 @@ function identityOf(raw: unknown): Identity {
  * The save code of a save.
  * @param save the save
  * @param identity the player's name and race number (a copy goes in the code)
- * @returns the code: R3S1-payload-check
+ * @returns the code: R3SB1-payload-check, capitals and digits only
  */
 export function encodeSave(save: StorySave, identity: Identity = {}): string {
   const body = { ...(sanitise(save) ?? save), name: identity.name, num: identity.raceNum };
-  const payload = toBase64Url(JSON.stringify(body));
-  return PREFIX + payload + '-' + checkOf(payload);
+  const payload = toBase32(JSON.stringify(body));
+  return PREFIX + payload + '-' + checkOf(payload).toUpperCase();
 }
 
 /** Why a code was turned down. */
@@ -488,6 +535,28 @@ export const CODE_WHY_TEXT: Record<CodeWhy, string> = {
 };
 
 /**
+ * Reads an R3SB (base32) code, already in capitals. Never throws.
+ * @param code the code
+ * @returns the save, or why not
+ */
+function decodeBase32Code(code: string):
+  { save: StorySave; identity: Identity } | { why: CodeWhy } {
+  const parts = code.split('-');
+  if (!/^R3SB\d{1,3}$/.test(parts[0])) return { why: 'prefix' };
+  if (parts.length !== 3) return { why: 'check' };
+  const [, payload, check] = parts;
+  if (checkOf(payload) !== check.toLowerCase()) return { why: 'check' };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(fromBase32(payload));
+  } catch {
+    return { why: 'json' };
+  }
+  const found = migrate(parsed);
+  return 'save' in found ? { save: found.save, identity: identityOf(parsed) } : found;
+}
+
+/**
  * Reads a pasted code. Never throws; the text is never trusted past sanitise().
  * @param text what was pasted
  * @returns the save, or why not
@@ -497,8 +566,9 @@ export function decodeSave(text: string):
   const code = String(text ?? '').replace(/\s+/g, '');
   if (!code) return { why: 'empty' };
   if (code.length > CODE_MAX) return { why: 'long' };
-  if (!code.startsWith('R3S')) return { why: 'prefix' };
+  if (!code.toUpperCase().startsWith('R3S')) return { why: 'prefix' };
   if (!/^[A-Za-z0-9_-]+$/.test(code)) return { why: 'chars' };
+  if (/^R3SB/i.test(code)) return decodeBase32Code(code.toUpperCase());
   const parts = code.split('-');
   // (a base64url payload can hold '-', so the check is the last part and the head the first)
   const head = parts[0], check = parts[parts.length - 1];

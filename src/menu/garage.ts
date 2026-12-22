@@ -177,16 +177,6 @@ function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () 
 }
 
 /**
- * The garage's UPGRADES button: the car's levels, stat by stat (menu/upgrades.ts).
- * @param menu the menu context
- * @param buttonRow the garage's row of buttons
- */
-function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
-  addButton(menu, buttonRow, 'UPGRADES',
-    () => showUpgrades(menu, garageCarId(menu), () => showGarage(menu)));
-}
-
-/**
  * The agreed garage's stat sections (menu/statsections.ts).
  * @param menu the menu context
  * @param parent the stats' place
@@ -195,7 +185,7 @@ function addUpgradesButton(menu: Menu, buttonRow: HTMLElement) {
  */
 function addGarageSections(menu: Menu, parent: HTMLElement, carId: string, repaint: () => void) {
   addStatSections(menu, parent, carId, { open: (stat) => showUpgrades(menu, carId,
-    () => showGarage(menu), stat), openTyres: () => showTyreShop(menu), repaint });
+    () => showGarage(menu), stat), repaint });
 }
 
 /** Which car a picker moves: get the id, set a new one. */
@@ -242,7 +232,9 @@ export function showGarage(menu: Menu, back?: () => void) {
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
+  // (the looks together - PAINT then RIMS - then the tyres together; owner 12-22)
   const showPaintLock = addPaintButton(menu, buttonRow);
+  const showRimsLock = addPaintButton(menu, buttonRow, true);
   // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
   // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
   if (FIX.storymoney && menu.storyCar) {
@@ -250,10 +242,6 @@ export function showGarage(menu: Menu, back?: () => void) {
       () => showGarage(menu)));
     addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
   } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
-  // (the rims beside the tyres - owner 11-07: "rims should be a choice next to tyres")
-  const showRimsLock = addPaintButton(menu, buttonRow, true);
-  addButton(menu, buttonRow, 'BUY CARS', () => {}, '', true, 'SOON');
-  addUpgradesButton(menu, buttonRow);
   const showTrailer = addTrailerRow(menu, panel);
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing
   const row = addElement(panel, 'div', '', 'row');

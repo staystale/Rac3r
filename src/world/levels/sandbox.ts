@@ -2,6 +2,7 @@ import { SURFACES } from "../surfaces.ts";
 import { createSubtrack } from "../subtrack.ts";
 import { prepBumps } from "../terrain.ts";
 import { courseCones } from "../tyrewall.ts";
+import { keepBoard } from "../../sponsorboards.ts";
 import type { SurfaceId } from "../surfaces.ts";
 import type {
   Point, Sector, CurvedKerb, Zone, Prop, Paint, Board, Cone, Bump, Cover, Spawn,
@@ -130,7 +131,7 @@ export const SB_BOARDS: Board[] = [{ ...sbAt(0, -(SB_W / 2 + 3)), label: 'FINISH
 export const SB_PROPS: Prop[] = [
   { kind: 'grandstand', x: -20, y: 222, w: 60, h: 8, rot: 0 },
   { kind: 'pylon', x: -150, y: 225 }, { kind: 'pylon', x: 110, y: 225 },
-  { kind: 'board', x: 70, y: 212, label: 'SURFACE SANDBOX' },
+  keepBoard({ kind: 'board', x: 70, y: 212, label: 'SURFACE SANDBOX' }),
 ];
 export const SB_SPAWN: Spawn = { ...sbAt(-12), heading: sbAt(-12).rot };
 

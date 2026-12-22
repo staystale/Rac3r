@@ -145,11 +145,10 @@ function addUnitsChip(menu: Menu, parent: HTMLElement, repaint: () => void) {
  * @param taps what the taps open: a stat's upgrade screen, the tyre shop, and a repaint (a
  * measurement done, the units flipped)
  * @param taps.open a stat's upgrade screen
- * @param taps.openTyres the tyre shop
  * @param taps.repaint redraws the sections
  */
 export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
-  taps: { open: (stat: StatName) => void; openTyres: () => void; repaint: () => void }) {
+  taps: { open: (stat: StatName) => void; repaint: () => void }) {
   parent.innerHTML = '';
   parent.className = 'statgrid';
   addUnitsChip(menu, parent, taps.repaint);
