@@ -22,6 +22,7 @@ import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from
 import { showMainMenu } from './tracks.ts';
 import { activeCarOf, levelsStoreOf, tyreSetOf } from './storycars.ts';
 import { buyState, paintRack } from './tyrerack.ts';
+import { showPartWorn } from './spumshop.ts';
 import { buySet, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -552,6 +553,19 @@ ${percent > 0 ? '+' : ''}${percent}%</span></div>`;
 }
 
 /**
+ * SPUM's PART-WORN entry in the tyre list (Story with ?storymoney): it opens today's 4 used sets.
+ * @param menu the menu context
+ * @param group the SPUM tyres' row
+ * @param carId the model looked at
+ */
+function addPartWornEntry(menu: Menu, group: HTMLElement, carId: string): void {
+  const entry = addButton(menu, group, 'PART-WORN · TODAY', () => showPartWorn(menu, carId,
+    () => showTyreShop(menu), () => showGarage(menu)));
+  entry.style.cssText = 'min-height:32px;padding:4px 9px;font-size:11px;border-left:5px solid '
+    + MENU_COL.gold;
+}
+
+/**
  * The price line of the tyre shop: free to try in Test; in Story the set's price (at least the
  * free-fun tyres' £30) and the money in hand.
  * @param tyre the tyre looked at
@@ -623,6 +637,7 @@ function showTyreShop(menu: Menu) {
     head.style.cssText = 'margin:6px 0 4px;font-size:12px;color:' + brand.col;
     const group = addElement(left, 'div', '');
     group.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px';
+    if (save && brand.id === 'spum') addPartWornEntry(menu, group, carId);
     for (const tyre of TYRES.filter((x) => x.brand === brand.id)) {
       const fits = tyreFits(tyre, car);
       const tyreBtn = addButton(menu, group, tyre.name, () => {

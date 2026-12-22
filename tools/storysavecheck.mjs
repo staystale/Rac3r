@@ -7,7 +7,10 @@ import * as M from '../src/story/market.ts';
 import * as V from '../src/story/sell.ts';
 import * as U from '../src/story/upgradebuy.ts';
 import * as Y from '../src/story/tyrebuy.ts';
+import { TYRES } from '../src/cars.ts';
 import { HOMES } from '../src/story/homes.ts';
+import * as P from '../src/story/spum.ts';
+import { storyDay } from '../src/story/storyday.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
@@ -425,7 +428,7 @@ check('tyres: a rack set goes back on for free, the set it replaces takes its pl
 const sellMoney = tyreSave.money, sold0 = Y.sellFromRack(tyreSave, 0);
 check('tyres: selling a rack set pays and writes a line (' + sold0 + ')', sold0 > 0
   && tyreSave.money === sellMoney + sold0 && tyreSave.rack.length === 1
-  && tyreSave.payments[0].what.startsWith('Sold tyres'));
+  && tyreSave.payments[0].what.startsWith('Sold to SPUM'));
 const wornOut = { tyre: 'all-season', wear: [1, 1, 1, 1] };
 tyreSave.rack.push(wornOut);
 check('tyres: a worn-out set sells for nothing', Y.sellFromRack(tyreSave, tyreSave.rack.length - 1)
@@ -439,7 +442,7 @@ const oldestSet = tyreSave.rack[0], fullCount = tyreSave.rack.length, cashFull =
 const priceNew = Y.buySet(tyreSave, 'hatch-fwd', tyreIds[turnNo++ % 2]);
 check('tyres: a full rack (' + rackSize + ') stays at ' + rackSize + ' and the oldest is sold with a line',
   fullCount === rackSize && tyreSave.rack.length === rackSize && tyreSave.money === cashFull - priceNew
-  + Y.setValue(oldestSet) && tyreSave.payments[0].what.startsWith('Auto-sold tyres')
+  + Y.setValue(oldestSet) && tyreSave.payments[0].what.startsWith('Auto-sold to SPUM')
   && tyreSave.payments[1].amount === -priceNew);
 const byteSize = (value) => Buffer.byteLength(JSON.stringify(value));
 const perSet = byteSize({ tyre: 'semi-slick', wear: [0.123, 0.456, 0.789, 0.321] });
@@ -456,6 +459,55 @@ check('tyres: payments add up', tyreSave.money === 100000 + tyreSave.payments.re
 check('tyres: wild rack text is cleaned', S.decodeSave(forge({ v: 1, diff: 'game', money: 1,
   rack: [{ tyre: '<x>', wear: [9] }, { tyre: 'gravel', wear: [-3, 'a', 0.5] }] })).save.rack.length
   === 1);
+
+// the Story day and SPUM's part-worns
+const TYRES_COUNT = TYRES.length;
+const noon = Date.UTC(2026, 11, 22, 12, 0, 0);
+const dayA = storyDay(noon), dayB = storyDay(noon + 86400000);
+check('story day: same all day, next day is the next number, seeds differ',
+  storyDay(noon + 1000).day === dayA.day && storyDay(noon + 1000).seed === dayA.seed
+  && dayB.day === dayA.day + 1 && dayB.seed !== dayA.seed);
+const localMidnight = new Date(2026, 11, 22, 0, 0, 0).getTime();
+check('story day: turns at LOCAL midnight (the minute before is yesterday)',
+  storyDay(localMidnight).day === storyDay(localMidnight + 3600000).day
+  && storyDay(localMidnight - 60000).day === storyDay(localMidnight).day - 1);
+const stockA = P.todaysStock(dayA.seed);
+check('spum: 4 sets, the same for the same seed, different on another day',
+  stockA.length === 4 && JSON.stringify(stockA) === JSON.stringify(P.todaysStock(dayA.seed))
+  && JSON.stringify(stockA) !== JSON.stringify(P.todaysStock(dayB.seed)));
+const wears = [], tyresSeen = new Set();
+for (let day = 0; day < 500; day++) for (const offer of P.todaysStock(storyDay(noon + day * 86400000)
+  .seed)) {
+  wears.push(Y.meanWear(offer.set));
+  tyresSeen.add(offer.set.tyre);
+}
+wears.sort((one, two) => one - two);
+const light = wears.filter((wear) => wear <= 0.36).length / wears.length;
+console.log('spum: ' + wears.length + ' sets: median wear ' + wears[wears.length >> 1].toFixed(3)
+  + ', lightly used ' + (light * 100).toFixed(0) + '%, tyres seen ' + tyresSeen.size + ' of '
+  + TYRES_COUNT);
+check('spum: mostly lightly used (5-35%), weighted low, some more worn, a wide range of tyres',
+  light > 0.75 && light < 0.95 && wears[wears.length >> 1] < 0.2 && wears[0] >= 0.04
+  && tyresSeen.size > TYRES_COUNT * 0.8);
+const shop = S.newSave('game');
+S.addOwnedCar(shop, 'hatch-fwd', 'good', stockHatch);
+shop.money = 5000;
+const offerTwo = stockA[2], paidSpum = P.buyPartWorn(shop, 'hatch-fwd', dayA, 2);
+check('spum: a buy fits the set, the replaced set goes on the rack, a bank line (' + paidSpum
+  + ' for tread ' + Math.round((1 - Y.meanWear(offerTwo.set)) * 100) + '%)', paidSpum
+  === offerTwo.price && shop.money === 5000 - paidSpum
+  && JSON.stringify(shop.owned[0].set) === JSON.stringify(offerTwo.set) && shop.rack.length === 1
+  && shop.payments[0].what.startsWith('SPUM part-worn') && shop.payments[0].amount === -paidSpum);
+check('spum: the same set is not sold twice in a day, but is back (new stock) the next',
+  P.buyPartWorn(shop, 'hatch-fwd', dayA, 2) === null && P.boughtToday(shop, dayA).join() === '2'
+  && P.boughtToday(shop, dayB).length === 0);
+shop.money = 3;
+check('spum: too dear is refused', P.buyPartWorn(shop, 'hatch-fwd', dayA, 0) === null);
+check('spum: price = new price x tread left x 0.6', stockA.every((offer) => offer.price
+  === Math.max(5, Math.round(Y.setPrice(offer.set.tyre) * (1 - Y.meanWear(offer.set)) * 0.6 / 5)
+    * 5)));
+check('spum: the day record survives the save code', S.decodeSave(S.encodeSave(shop)).save.spum
+  .day === dayA.day);
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

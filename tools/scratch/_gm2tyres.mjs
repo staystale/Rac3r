@@ -6,6 +6,9 @@ import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import * as Y from '../../src/story/tyrebuy.ts';
 import { HOMES } from '../../src/story/homes.ts';
+import { todaysStock } from '../../src/story/spum.ts';
+import { storyDay } from '../../src/story/storyday.ts';
+import { ROSTER, TYRE_BRANDS, tyreFits, tyreOf } from '../../src/cars.ts';
 
 const OUT = new URL('./gm2-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
@@ -44,6 +47,10 @@ const overlapFound = (page) => page.evaluate(() => {
 async function open(width, height, store) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true });
+  await context.addInitScript(() => {
+    const real = Date.now.bind(Date);
+    Date.now = () => real() + Number(localStorage.getItem('gm2.dayOffset') || 0);
+  });
   await context.addInitScript((arg) => {
     if (!localStorage.getItem('carsim.story.v1')) {
       localStorage.setItem('carsim.story.v1', JSON.stringify(arg));
@@ -74,6 +81,116 @@ const pickTyre = async (page, name) => {
   await page.waitForTimeout(500);
 };
 const goText = (page) => page.locator('#menu button.go').first().innerText();
+
+const DAY = 86400000;
+const hatch = ROSTER.find((row) => row.id === 'hatch-fwd');
+const expectedCards = (offsetMs) => todaysStock(storyDay(Date.now() + offsetMs).seed).map(
+  (offer) => {
+    const tyre = tyreOf(offer.set.tyre), brand = TYRE_BRANDS.find((each) => each.id === tyre.brand);
+    const mean = offer.set.wear.reduce((sum, each) => sum + each, 0) / 4;
+    return { name: `${brand.name} · ${tyre.name.toUpperCase()}`, tread: Math.round((1 - mean) * 100),
+      price: offer.price, fits: tyreFits(tyre, hatch), offer };
+  });
+// a day with at least one set that fits the hatchback and one that does not (so both show)
+let dayShift = 0;
+while (!(expectedCards(dayShift * DAY).some((card) => card.fits && card.price <= 4000)
+  && expectedCards(dayShift * DAY).some((card) => !card.fits))) dayShift++;
+const cardsOnPage = (page) => page.evaluate(() => [...document.querySelectorAll(
+  '#menu .pane div[style*="grid-template-columns"] > div')].map((card) => ({
+  text: card.innerText.replace(/\n+/g, ' | '), button: card.querySelector('button').innerText,
+  locked: card.querySelector('button').classList.contains('is-locked') })));
+const shownLike = (cards, wanted) => wanted.length === cards.length && wanted.every((card, i) =>
+  cards[i].text.toUpperCase().includes(card.name) && cards[i].text.includes(`TREAD ${card.tread}%`)
+  && cards[i].text.replace(/,/g, '').includes(`£${card.price}`));
+
+/** SPUM's part-worns: today's stock, a reload, the next day, a buy, SOLD, the sale. */
+async function spumScenario(width, height, tag) {
+  const { page, context } = await open(width, height, storeWith(5000));
+  await context.addInitScript((shift) => {
+    if (localStorage.getItem('gm2.dayOffset') === null) {
+      localStorage.setItem('gm2.dayOffset', String(shift));
+    }
+  }, dayShift * DAY);
+  await toGarage(page, MONEY_QUERY);
+  await toShop(page);
+  await press(page, /PART-WORN/);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}spum-window-${tag}.png` });
+  const day1 = expectedCards(dayShift * DAY), seen1 = await cardsOnPage(page);
+  check(`${tag} SPUM shows today's 4: ${seen1.map((card) => card.text).join(' // ')}`,
+    shownLike(seen1, day1));
+  const noFit = seen1.filter((card) => /NO FIT/.test(card.button)).length;
+  check(`${tag} NO FIT greyed on the ${day1.filter((card) => !card.fits).length} that do not fit`
+    + ` (${noFit} shown)`, noFit === day1.filter((card) => !card.fits).length
+    && seen1.every((card, i) => day1[i].fits || card.locked));
+  const geometry = await page.evaluate(() => ({ bottom: Math.round(Math.max(...[...document
+    .querySelectorAll('#menu button')].map((button) => button.getBoundingClientRect().bottom))),
+  height: innerHeight, overflow: document.querySelector('#menu .pane').scrollHeight
+    - document.querySelector('#menu .pane').clientHeight }));
+  console.log(`info ${tag} SPUM window: lowest button bottom ${geometry.bottom} of ${
+    geometry.height}, pane overflow ${geometry.overflow}px`);
+  const overlap = await overlapFound(page);
+  check(`text overlap ${tag} SPUM window`, overlap.length === 0, ' ' + overlap.join(' | '));
+  // reload: the same stock
+  await toGarage(page, MONEY_QUERY);
+  await toShop(page);
+  await press(page, /PART-WORN/);
+  await page.waitForTimeout(800);
+  check(`${tag} after a reload today's stock is the same`, shownLike(await cardsOnPage(page),
+    day1));
+  // the next day: new stock
+  await page.evaluate((shift) => localStorage.setItem('gm2.dayOffset', String(shift)),
+    (dayShift + 1) * DAY);
+  await toGarage(page, MONEY_QUERY);
+  await toShop(page);
+  await press(page, /PART-WORN/);
+  await page.waitForTimeout(800);
+  const day2 = expectedCards((dayShift + 1) * DAY), seen2 = await cardsOnPage(page);
+  check(`${tag} the next day the stock changes (${seen2.map((card) => card.text.split(' | ')[0])
+    .join(', ')})`, shownLike(seen2, day2) && JSON.stringify(seen2.map((card) => card.text))
+    !== JSON.stringify(seen1.map((card) => card.text)));
+  // back to day 1 and buy the first one that fits
+  await page.evaluate((shift) => localStorage.setItem('gm2.dayOffset', String(shift)),
+    dayShift * DAY);
+  await toGarage(page, MONEY_QUERY);
+  await toShop(page);
+  await press(page, /PART-WORN/);
+  await page.waitForTimeout(800);
+  const pick = day1.findIndex((card) => card.fits && card.price <= 4000);
+  const before = await saved(page);
+  await page.locator('#menu .pane div[style*="grid-template-columns"] > div').nth(pick)
+    .locator('button').click();
+  await page.waitForTimeout(1200);
+  const bought = await saved(page), card = day1[pick];
+  check(`${tag} buy part-worn #${pick}: -${card.price}, it is fitted (${card.offer.set.tyre}, `
+    + `wear ${card.offer.set.wear[0]}), the old set on the rack (${bought.rack.length}),`
+    + ` line "${bought.payments[0].what}"`, bought.money === before.money - card.price
+    && bought.owned[0].set.tyre === card.offer.set.tyre
+    && JSON.stringify(bought.owned[0].set.wear) === JSON.stringify(card.offer.set.wear)
+    && bought.rack.length === (before.rack?.length ?? 0) + 1
+    && bought.payments[0].amount === -card.price
+    && /^SPUM part-worn/.test(bought.payments[0].what));
+  await toShop(page);
+  await press(page, /PART-WORN/);
+  await page.waitForTimeout(800);
+  const after = await cardsOnPage(page);
+  check(`${tag} that set now reads ${after[pick].button} and is greyed`,
+    after[pick].button === 'SOLD' && after[pick].locked);
+  await page.screenshot({ path: `${OUT}spum-window-sold-${tag}.png` });
+  // sell to SPUM from the rack (the rack row)
+  await press(page, /TYRES/);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}spum-rack-${tag}.png` });
+  const sell = page.locator('#menu button', { hasText: /^SELL \+/ }).first();
+  const sellText = await sell.innerText();
+  await sell.click();
+  await page.waitForTimeout(900);
+  const sold = await saved(page);
+  check(`${tag} sold to SPUM: "${sellText.trim()}" -> line "${sold.payments[0].what}" `
+    + `+${sold.payments[0].amount}`, /^Sold to SPUM/.test(sold.payments[0].what)
+    && sold.money === bought.money + sold.payments[0].amount);
+  await context.close();
+}
 
 for (const [width, height] of [[390, 844], [844, 390]]) {
   const tag = `${width}x${height}`;
@@ -154,7 +271,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   const listedSum = listed.slice(0, sold.payments.length).reduce((sum, each) => sum + each, 0);
   check(`${tag} bank lists ${listed.slice(0, sold.payments.length).join(' ')}: 5000 + ${listedSum}`
     + ` = ${after.money}`, after.money === 5000 + listedSum && /TYRES - ROAD SPORT/i.test(bankText)
-    && /SOLD TYRES/i.test(bankText));
+    && /SOLD TO SPUM/i.test(bankText));
   await context.close();
 
   // too dear
@@ -185,7 +302,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   check(`${tag} full rack (${SIZE}) stays ${swept.rack.length}; oldest auto-sold +${oldestValue};`
     + ` money ${swept.money}`, swept.rack.length === SIZE
     && swept.money === 20000 - Y.setPrice('all-season') + oldestValue
-    && /^Auto-sold tyres/.test(swept.payments[0].what) && swept.payments[1].amount < 0,
+    && /^Auto-sold to SPUM/.test(swept.payments[0].what) && swept.payments[1].amount < 0,
   ' ' + lineNames.join(' | '));
   await full.context.close();
 
@@ -197,6 +314,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   check(`${tag} ?storymoney off: the shop still says "${await goText(off.page)}"`,
     /TRY/.test(await goText(off.page)));
   await off.context.close();
+  await spumScenario(width, height, tag);
 }
 check('no page errors', errors.length === 0, ' ' + errors.join(' | '));
 await browser.close();

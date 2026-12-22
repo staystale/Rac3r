@@ -236,14 +236,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'line shows your money. Buy it: the money drops by that price, the part stays on the car '
       + 'after you leave and after a reload, and BANK lists it (ENGINE level 6 - the car). Pick a '
       + 'level below the fitted one: SELL BACK pays half of what it cost, also in the BANK list. '
-      + 'A level you cannot afford is greyed with its price. TYRES: no TRY - the button BUYS the set '
-      + 'you look at (at least £30), and the set it replaces goes on YOUR TYRE RACK, shared by all '
-      + 'your cars (20 sets in the caravan). FIT puts a rack set back for free, SELL pays half its '
-      + 'price x the tread left; a full rack sells the oldest (BANK: Auto-sold tyres). The Test '
-      + 'garage is still free.',
-    wrong: 'A price that does not match the one the Test garage shows, money that does '
-      + 'not match the BANK list, a part or tyre set that is gone after leaving, a rack that does not add up, debt from an upgrade, text '
-      + 'cut off on a phone either way up, anything different without the switch.',
+      + 'A level you cannot afford is greyed with its price. TYRES: no TRY - the button BUYS the '
+      + 'set you look at (at least £30), and the set it replaces goes on YOUR TYRE RACK, shared '
+      + 'by all your cars (20 sets in the caravan). FIT puts a rack set back for free; SELL '
+      + 'sells it to SPUM for half its price x the tread left; a full rack sells the oldest '
+      + '(BANK: Auto-sold to SPUM). SPUM PART-WORN in the SPUM tyres opens today\'s 4 used sets '
+      + '(tread bar, price, NO FIT where it does not suit); buying one fits it. The stock '
+      + 'changes at your midnight. The Test garage is still free.',
+    wrong: 'A price that does not match the one the Test garage shows, money that does not '
+      + 'match the BANK list, a part or tyre set that is gone after leaving, a rack that does '
+      + 'not add up, SPUM stock that changes on a reload, debt from a purchase, text cut off '
+      + 'on a phone either way up, anything different without the switch.',
   },
   {
     id: 'storyhub',

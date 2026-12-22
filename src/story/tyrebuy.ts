@@ -1,8 +1,8 @@
 // story/tyrebuy.ts - BUYING TYRES IN THE STORY GARAGE (?storymoney; story-requirements row 94):
 // a set costs its price from your money, is fitted to the car, and is a BARCLUNKS line; the set it
 // replaces goes into the ONE tyre rack all your cars share (its size is the home's, homes.ts; each
-// set keeps its wear); a rack set goes back on for free, or sells for a share of its price by the
-// tread left; a set over the rack's size sells the oldest. No DOM: node tests it
+// set keeps its wear); a rack set goes back on for free, or sells (to SPUM) for a share of its
+// price by the tread left; a set over the rack's size sells the oldest. No DOM: node tests it
 // (tools/storysavecheck.mjs). The share is a PROPOSAL.
 import { ROSTER, fittedTyre, tyreOf } from '../cars.ts';
 import { moveMoney } from './bank.ts';
@@ -65,28 +65,45 @@ function rackSet(save: StorySave, set: TyreSet): void {
   rack.push(set);
   while (rack.length > startHome().rack) {
     const oldest = rack.shift()!;
-    moveMoney(save, `Auto-sold tyres - ${nameOf(oldest)}`, setValue(oldest));
+    moveMoney(save, `Auto-sold to SPUM - ${nameOf(oldest)}`, setValue(oldest));
   }
   save.rack = rack;
 }
 
 /**
- * Buys a new set and fits it; the set it replaces goes on the rack.
+ * Pays for a set and fits it; the set it replaces goes on the rack.
+ * @param save the save, changed in place
+ * @param carId the model
+ * @param deal what is bought
+ * @param deal.set the set
+ * @param deal.price pounds
+ * @param deal.words the start of the payment line (the tyre's name follows)
+ * @returns the price paid, or null (no such car, too dear, or the same unworn set is on it)
+ */
+export function fitNewSet(save: StorySave, carId: string,
+  deal: { set: TyreSet; price: number; words: string }): number | null {
+  const car = carOf(save, carId);
+  if (!car || deal.price > save.money) return null;
+  const old = setOnCar(car);
+  if (old.tyre === deal.set.tyre && meanWear(old) <= UNWORN && meanWear(deal.set) <= UNWORN) {
+    return null;
+  }
+  moveMoney(save, `${deal.words} - ${nameOf(deal.set)}`, -deal.price);
+  car.set = deal.set;
+  rackSet(save, old);
+  return deal.price;
+}
+
+/**
+ * Buys a new set of a tyre and fits it.
  * @param save the save, changed in place
  * @param carId the model
  * @param tyreId the tyre bought
- * @returns the price paid, or null (no such car, too dear, or the same unworn set is on it)
+ * @returns the price paid, or null (see fitNewSet)
  */
-export function buySet(save: StorySave, carId: string, tyreId: string): number | null {
-  const car = carOf(save, carId), price = setPrice(tyreId);
-  if (!car || price > save.money) return null;
-  const old = setOnCar(car);
-  if (old.tyre === tyreId && meanWear(old) <= UNWORN) return null;
-  moveMoney(save, `Tyres - ${tyreOf(tyreId).name}`, -price);
-  car.set = { tyre: tyreId, wear: [0, 0, 0, 0] };
-  rackSet(save, old);
-  return price;
-}
+export const buySet = (save: StorySave, carId: string, tyreId: string): number | null =>
+  fitNewSet(save, carId, { set: { tyre: tyreId, wear: [0, 0, 0, 0] }, price: setPrice(tyreId),
+    words: 'Tyres' });
 
 /**
  * Puts a rack set on the car for free; the set it replaces takes its place in the rack (as the
@@ -116,7 +133,7 @@ export function sellFromRack(save: StorySave, index: number): number | null {
   const set = save.rack?.[index];
   const pounds = set ? setValue(set) : 0;
   if (!set || pounds <= 0) return null;
-  moveMoney(save, `Sold tyres - ${nameOf(set)}`, pounds);
+  moveMoney(save, `Sold to SPUM - ${nameOf(set)}`, pounds);
   save.rack!.splice(index, 1);
   return pounds;
 }
