@@ -124,6 +124,10 @@ export const FIX = {
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
   // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
   hwcards: atLoad('hwcards'),
+  // ?pitsall=1 (owner 12-21, EVERY CAR PITS): a car the pit box cannot hold whole (a bus longer
+  // than it, a monster truck wider) opens the PIT STOP menu at 30 % of what the box can hold
+  // (game/pitstop.ts inYourBox, as the AI's near-enough stop); off, as before
+  pitsall: atLoad('pitsall'),
   // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
   // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,
   // ai/wideSolve.ts; was 1.6 m); the plan brakes by the ground's own braking grip (surface longK)
