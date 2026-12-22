@@ -13,6 +13,9 @@ import { artBase, surfaceTexture } from "./art.ts";
 import { TEX_PPM } from "../textures.ts";
 import { FIX } from "../../core/fixes.ts";
 
+// the materials ?fieldbase paints a base under: the salt grounds only (owner: Dakar's sand, gravel,
+// dirt and mud keep their look)
+const SALT_GROUNDS = new Set(['salt', 'saltlake']);
 // m: a chunk's side; how many chunks are kept
 const FIELD_CHUNK_M = 32, MAX_CHUNKS = 160;
 
@@ -139,7 +142,7 @@ function fillMaterial(groundCtx: GroundCtx, material: string, chunks: Chunk[], b
   // (a texture is only its marks: ?fieldbase paints each material's own base colour under them, as
   // a zone or the floor is painted - render/ground/zones.ts setPatchSurface; off, the marks lie on
   // the level's base ground, so the salt crust was a few white streaks over Dakar's dirt)
-  if (pattern && FIX.fieldbase) {
+  if (pattern && FIX.fieldbase && SALT_GROUNDS.has(material)) {
     ctx.fillStyle = artBase(groundCtx, material, '#8a7a5a');
     fillRects(ctx, chunks, material, bounds);
   }
