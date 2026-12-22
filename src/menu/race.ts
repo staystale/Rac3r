@@ -17,6 +17,7 @@ import { LEVEL } from '../world/state.ts';
 import { showDakarMap } from './dakarmap.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 import { racerLabel } from './racername.ts';
+import { addCostButtons, addCostLines, showDnf } from './storyresults.ts';
 
 // the most letters of a name on a narrow screen: with a BEST column, or without one
 export const NAME_CAP = 7, NAME_CAP_WIDE = 10;
@@ -103,14 +104,21 @@ export function showPause(menu: Menu, act: PauseActions) {
  * @param act the session actions (close)
  */
 function addStoryWays(menu: Menu, panel: HTMLElement, act: PauseActions) {
-  addButton(menu, panel, 'HOME', () => {
-    act.close();
-    menu.homeBack!('home');
-  });
-  addButton(menu, panel, 'MAIN MENU', () => {
-    act.close();
-    menu.storyOut!();
-  });
+  // (?storycosts: leaving a Story run shows its DNF results first; ACCEPT then goes on)
+  const leaveBy = (out: () => void) => {
+    const costs = act.dnf?.();
+    if (!costs) {
+      act.close();
+      out();
+      return;
+    }
+    showDnf(menu, costs, { retry: act.restart, again: () => leaveBy(out), leave: () => {
+      act.close();
+      out();
+    } });
+  };
+  addButton(menu, panel, 'HOME', () => leaveBy(() => menu.homeBack!('home')));
+  addButton(menu, panel, 'MAIN MENU', () => leaveBy(() => menu.storyOut!()));
 }
 
 /**
@@ -203,7 +211,7 @@ function formatKm(metres: number) {
 export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsActions) {
   // (?storyhub: two ways out - RETRY and HOME)
   const inStory = !!menu.homeBack;
-  addButton(menu, panel, inStory ? 'RETRY ▶' : 'RESTART ▶', () => {
+  if (!act.noRestart) addButton(menu, panel, inStory ? 'RETRY ▶' : 'RESTART ▶', () => {
     stopResultsPulse();
     hideMenu(menu);
     act.restart();
@@ -297,9 +305,16 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   }
   startJingleIfAsked(grid, act);
   addElement(panel, 'div', highwayVerdict(flow, racers), 'sub');
-  if (act.story) addPayLines(panel, act.story);
+  if (act.costs) addCostLines(panel, act.costs.settlement());
+  else if (act.story) addPayLines(panel, act.story);
   else addRepairsLine(panel, racers);
-  addResultsButtons(menu, panel, act);
+  if (act.costs) addCostButtons(menu, panel, act.costs, { leave: () => menu.homeBack!('home'),
+    retry: act.noRestart ? null : () => {
+      hideMenu(menu);
+      act.restart();
+    },
+    again: () => showHighwayTable(menu, flow, act) });
+  else addResultsButtons(menu, panel, act);
 }
 
 /**
@@ -311,6 +326,7 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
  */
 function highwayVerdict(flow: ResultsFlow, racers: ResultRow[]): string {
   const you = racers.find((racer) => racer.player), solo = racers.length < 2;
+  if (flow.endWhy === 'busted') return 'BUSTED';
   if (flow.endWhy === 'finish' && you) return solo ? 'FINISHED IN ' + formatRaceTime(you.done
     ?? flow.t) : 'FINISHED P' + you.pos + ' OF ' + racers.length;
   if (flow.endWhy === 'time' && you) return solo ? 'TIME UP · ' + formatKm(you.dist!)

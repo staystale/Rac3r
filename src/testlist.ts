@@ -650,4 +650,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, trees or stands on the road, the pit lane not joining the track, water on the road '
       + 'or across a corner, the hairpin cut short, anything different with the switch off.',
   },
+  {
+    id: 'storycosts',
+    name: 'Story run costs: repairs, fines, busted (?storycosts)',
+    added: '2026-12-22',
+    where: 'Story link + &storycosts=1 (with storymoney): EVENTS, HIGHWAY RUN, START RUN',
+    try: 'Crash the car, pass a speed camera over 70 mph, finish: the results list PAID, REPAIRS, '
+      + 'FINES (each as its card) and REP; ACCEPT pays in and takes the rest out (BARCLUNKS lines) '
+      + 'and the car comes back whole; RETRY drops the attempt. Get BUSTED: the run ends unpaid '
+      + 'with no RETRY (in Test too). Leave from the pause menu: a DNF results with the bill. With '
+      + 'too little money ACCEPT locks that car (EVENTS says CAR DAMAGED) and the garage shows '
+      + 'DAMAGED with REPAIR; another car still races.',
+    wrong: 'Money moving before ACCEPT, a bill that does not match the cards, a bust that lets you '
+      + 'retry or carries on, money below zero, a REPAIR button on a car that owes nothing, '
+      + 'anything different with the switch off.',
+  },
 ];

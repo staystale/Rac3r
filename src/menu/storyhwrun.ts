@@ -14,6 +14,8 @@ import { storyDay } from '../story/storyday.ts';
 import { litterWords, offerNow, trafficWords } from '../story/highwayrun.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
+import { isLocked } from '../story/runcosts.ts';
+import { FIX } from '../core/fixes.ts';
 import { ROSTER } from '../cars.ts';
 import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import type { Menu } from '../menu.ts';
@@ -47,7 +49,8 @@ function carToDrive(): OwnedCar | undefined {
 export function addHighwayCard(menu: Menu, panel: HTMLElement, back: () => void): void {
   const version = offer(), save = storyStore().save;
   const hasLicence = !!save?.licences.includes('driving');
-  const reason = !hasLicence ? 'NEEDS LICENCE' : !carToDrive() ? 'NEEDS A CAR' : '';
+  const reason = !hasLicence ? 'NEEDS LICENCE' : !carToDrive() ? 'NEEDS A CAR'
+    : FIX.storycosts && isLocked(carToDrive()) ? 'CAR DAMAGED' : '';
   const note = version && hasLicence ? version.name + ' · ' + version.km + ' KM · '
     + pounds(version.pay) : 'SOLO · NO ENTRY FEE · ALWAYS PAYS';
   rowButton(menu, panel, 'HIGHWAY RUN', note, () => showHighwayRun(menu, back), 'cat go', reason);
@@ -88,6 +91,12 @@ function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
 export function showHighwayRun(menu: Menu, back: () => void): void {
   const panel = pane(menu), version = offer(), car = carToDrive();
   addElement(panel, 'h2', 'HIGHWAY RUN');
+  if (version && car && FIX.storycosts && isLocked(car)) {
+    addElement(panel, 'h2', 'HIGHWAY RUN');
+    addElement(panel, 'div', 'THIS CAR OWES REPAIRS: REPAIR IT IN THE GARAGE, OR PICK ANOTHER CAR', 'sub');
+    addButton(menu, panel, '◀ BACK', back);
+    return;
+  }
   if (!version || !car) {
     addElement(panel, 'div', 'YOU NEED A CAR AND YOUR DRIVING LICENCE', 'sub');
     addButton(menu, panel, '◀ BACK', back);
@@ -106,7 +115,9 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
   addFact(box, 'REP FOR A FINISH', '+' + version.rep);
   addElement(panel, 'div', 'NO ENTRY FEE. ' + (version.isFirst ? 'JUST SURVIVE. ' : '')
-    + 'RESETS ARE FREE. CRASH OUT OR GIVE UP: NO PAY, NO COST. YOUR TYRES KEEP THEIR WEAR.',
+    + (FIX.storycosts ? 'RESETS ARE FREE; DAMAGE AND FINES COST, SHOWN ON THE RESULTS. BUSTED: THE'
+      + ' RUN ENDS UNPAID. YOUR TYRES KEEP THEIR WEAR.'
+      : 'RESETS ARE FREE. CRASH OUT OR GIVE UP: NO PAY, NO COST. YOUR TYRES KEEP THEIR WEAR.'),
   'sub');
   addButton(menu, panel, 'START RUN ▶', () => startRun(menu, version, car), 'go');
   addButton(menu, panel, '◀ BACK', back);

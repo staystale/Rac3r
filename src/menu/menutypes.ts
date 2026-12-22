@@ -4,6 +4,7 @@ import type { Car } from '../vehicle.ts';
 import type { RunPay } from '../story/highwayrun.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { PlayedJingle } from './resultspulse.ts';
+import type { Settlement } from '../story/runcosts.ts';
 
 /** One row of the pause menu's HUD list (game/menuflow.ts hudActions). */
 export interface HudItem { id: string; label: string; on: boolean; locked: boolean; value?: string }
@@ -13,9 +14,14 @@ export interface PauseActions {
   resume: () => void; restart: () => void; guide: () => void; exit: () => void;
   close: () => void;   // the pause ends, the session is not left (the Story ways out leave it)
   rules: (() => void) | null;   // this event's walkthrough, when it has one
+  // ?storycosts: leaving a Story event shows its DNF results first (null: not in one)
+  dnf?: (() => StoryCosts | null) | null;
   tests?: boolean;   // the TESTING list (test mode only)
   hud?: { items: () => HudItem[]; set: (pieceId: string, shown: boolean) => void };
 }
+
+/** A Story run's costs for the results (?storycosts): the settlement now, and ACCEPT. */
+export interface StoryCosts { name: string; settlement: () => Settlement; accept: () => void }
 
 /** The session's actions for the results screens (game/menuflow.ts stepResults). */
 export interface ResultsActions {
@@ -25,6 +31,10 @@ export interface ResultsActions {
   tableShown?: () => PlayedJingle | null;
   /** A Story highway run's pay (?storymoney): set when the run was finished and paid */
   story?: { name: string; pay: RunPay };
+  /** ?storycosts: a Story run's costs, settled on ACCEPT (instead of story) */
+  costs?: StoryCosts;
+  /** ?storycosts: the run ended in a bust: no RETRY, Story and Test alike */
+  noRestart?: boolean;
 }
 
 /** One finisher's row (raceflow.ts endRace; the highway's its own fields). */

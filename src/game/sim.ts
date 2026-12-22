@@ -27,7 +27,7 @@ import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { stepIndicatorCancel } from './indicator.ts';
 import { shared, game } from './state.ts';
-import { settleStoryRun } from '../story/storyrun.ts';
+import { endStoryRunAs, noteStoryFine, settleStoryRun } from '../story/storyrun.ts';
 import { setCrowdScene } from '../audiocrowdwind.ts';
 import { crowdSceneNow } from './crowdscene.ts';
 import { stepAIInjury } from './ai.ts';
@@ -363,6 +363,7 @@ export function caughtBySpeedCamera() {
   const cam = speedCamera(hwLevel(), game.car);
   if (cam) {
     game.camCaught = { ...cam, at: performance.now() };
+    noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA ' + cam.mph + ' MPH', amount: cam.fine });
     game.camFines = (game.camFines || 0) + cam.fine;
     game.camCount = (game.camCount || 0) + 1;
     // in memory only: saveRecords writes it at a safe moment
@@ -496,7 +497,10 @@ export function stepRaceFlow() {
     if (was !== 'done' && game.flow.state === 'done') {
       game.flowDoneAt = performance.now();
       // (a Story highway run over its line is paid at once, not when the table opens)
-      if (hwFlow()?.endWhy === 'finish') settleStoryRun();
+      if (hwFlow()?.endWhy === 'finish') {
+        settleStoryRun();
+        endStoryRunAs('finish', game.car);
+      }
     }
     // the HIGHWAY's END COUNTDOWNS on the notice line (requirement: an AI reaching the edge of the
     // screen ahead starts a countdown)

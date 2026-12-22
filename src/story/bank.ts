@@ -120,6 +120,17 @@ export function payOffEarly(save: StorySave): boolean {
 }
 
 /**
+ * What the loan would take from a prize (nothing changes).
+ * @param save the save
+ * @param prize pounds won
+ * @returns pounds
+ */
+export function loanCut(save: StorySave, prize: number): number {
+  return save.loan && prize > 0 ? Math.min(save.loan.owed, Math.floor(prize * save.loan.share
+    / 100)) : 0;
+}
+
+/**
  * Takes the loan's share from a prize (one call per event paid). Not wired into results yet:
  * Story events pay no prizes. The share is never more than what is owed; one event of the term is
  * used up; a loan paid in full goes away. Past the term (left 0) the share still comes.
@@ -130,7 +141,7 @@ export function payOffEarly(save: StorySave): boolean {
 export function payFromPrize(save: StorySave, prize: number): number {
   const loan = save.loan;
   if (!loan || !(prize > 0)) return Math.max(0, prize || 0);
-  const paid = Math.min(loan.owed, Math.floor(prize * loan.share / 100));
+  const paid = loanCut(save, prize);
   loan.owed -= paid;
   loan.left = Math.max(0, loan.left - 1);
   if (paid > 0) addPayment(save, 'Loan share of prize', -paid);

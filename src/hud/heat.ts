@@ -4,6 +4,7 @@
 // light bar does - the siren's twin (the siren's sound: audiosiren.ts). And the BUSTED
 // card, as the speed camera's (hud/overlays.ts drawHudCamera), with its fine.
 import { COL } from '../world/colours.ts';
+import { FIX } from '../core/fixes.ts';
 import { HUDCOL } from './hudpalette.ts';
 import { bluesSide } from '../render/lightbar.ts';
 import { BTN_H, MARGIN, drawHudLabel, drawHudPanel } from './widgets.ts';
@@ -12,6 +13,9 @@ import type { HudRect } from './widgets.ts';
 
 // px: a star's outer radius and the gap between two
 const STAR_R = 6, STAR_GAP = 5;
+/** @returns the money mark on a fine's card: pounds with the Story costs, else dollars */
+export const fineMark = (): string => (FIX.storycosts ? '£' : '$');
+
 // ms the BUSTED card shows, and its blue flash
 const BUSTED_MS = 3600, FLASH_MS = 200;
 
@@ -95,7 +99,7 @@ export function drawHudBusted(ctx: CanvasRenderingContext2D, game: HudGame, widt
     x + boxWidth / 2, y + fontSize * 2.05,
     { size: Math.round(fontSize * 0.85), weight: 700, align: 'center', col: HUDCOL.value,
       maxW: boxWidth - 10 });
-  drawHudLabel(ctx, `FINE -$${busted.fine}` + (busted.charged ? '' : '  ·  TEST MODE: NOT'
+  drawHudLabel(ctx, `FINE -${fineMark()}${busted.fine}` + (busted.charged ? '' : '  ·  TEST MODE: NOT'
     + ' CHARGED'), x + boxWidth / 2, y + fontSize * 3.0,
     { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: HUDCOL.danger,
       maxW: boxWidth - 10 });

@@ -22,6 +22,7 @@ import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from
 import { showMainMenu } from './tracks.ts';
 import { activeCarOf, levelsStoreOf, tyreSetOf } from './storycars.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
+import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
 import { buySet, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
@@ -243,6 +244,8 @@ export function showGarage(menu: Menu, back?: () => void) {
     addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
   } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   const showTrailer = addTrailerRow(menu, panel);
+  const showRepair = addRepairRow(menu, panel, () => garageCarId(menu), () => showGarage(menu));
+  showRepair();
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing
   const row = addElement(panel, 'div', '', 'row');
   const select = addButton(menu, row, 'SELECT ✓', () => {
@@ -264,6 +267,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     showStats();
     showSelect();
     showTrailer();
+    showRepair();
     showPaintLock();
     showRimsLock();
     return car;
