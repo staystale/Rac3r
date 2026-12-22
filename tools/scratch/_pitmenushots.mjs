@@ -17,7 +17,7 @@ try {
       isMobile: true, hasTouch: true });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1`
+    await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=1&rules=0&loadscreen=0&noaudio=1`
       + (process.env.RAC3R_QUERY || ''));
     await page.waitForTimeout(1500);
     await page.evaluate(async () => {
