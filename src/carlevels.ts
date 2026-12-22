@@ -22,8 +22,9 @@ import { BATCH16_RALLY } from './newcars23.ts';
 import { BATCH17_RALLY } from './newcars25.ts';
 import { BATCH18_RALLY } from './newcars26.ts';
 import { BATCH18_RALLY2 } from './newcars27.ts';
+import { BATCH18_BTCC } from './newcars28.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
-import { BATCH18_ENGINES } from './cars18tables.ts';
+import { BATCH18_ENGINES, BATCH18_LEVELS } from './cars18tables.ts';
 import { driftSpecOf, type DriftSpec } from './driftspec.ts';
 import { raceAeroOf } from './racegrip.ts';
 import { F1_SPREAD_LEVELS } from './newcars16.ts';
@@ -184,14 +185,14 @@ const STOCK_LEVELS: Record<string, number[]> = {
   // the F1 teams' own levels (owner 12-08), over the rows above (newcars16.ts)
   ...F1_SPREAD_LEVELS,
   // car batch 17: the new cars' stock levels
-  ...BATCH17_LEVELS,
+  ...BATCH17_LEVELS, ...BATCH18_LEVELS,
 };
 
 // THE RACE BUILDS a road car's levels reach, where both are in the roster (road id -> build id):
 // the build's power at its ENGINE level anchors the road car's climb to it
 export const RACE_BUILDS: Record<string, string> = {
   'saxo-vtr': 'saxo-kit', 'cleo-rs200': 'cleo-cup', 'fiester-mk7': 'rx-super',
-  'civvic-fk8': 'civvic-btcc',
+  'civvic-fk8': 'civvic-btcc', 'corolla-gr': 'toyoter-corolla',
 };
 
 // THE ENGINES, [litres, kind] (the real car's; a supercharger counts as a turbo; an electric
@@ -448,7 +449,7 @@ export function rallyLevels(ref: string): CarLevels | null {
 // every race row (a race version's: its own row, newcars4.ts ... newcars25.ts)
 const raceRows = (): RosterRow[] => [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY,
   ...BATCH14_RALLY, ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY,
-  ...BATCH18_RALLY, ...BATCH18_RALLY2];
+  ...BATCH18_RALLY, ...BATCH18_RALLY2, ...BATCH18_BTCC];
 
 /**
  * A race version's row: the row whose id is its key, or (a car's first version) its road id.

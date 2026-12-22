@@ -71,6 +71,8 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Estate', band: B15_16,
     cars: ['octayevia-mk3', 'darcia-loggan', 'pugoat-306est',
       'fyat-tiposw'] },
+  // (the Civic Tourer's: the class holds it as a road twin alone)
+  { family: 'road', type: 'Estate', band: B17_19, cars: [] },
   { family: 'road', type: 'Estate', band: B20,
     cars: ['ordi-a4', 'pugoat-406est', 'fjord-mondayoest'] },
   { family: 'road', type: 'Estate', band: OVER_20,
@@ -188,7 +190,9 @@ const ALL_CLASSES: CarClass[] = [
     'nissun-gtarr:gt3', 'lambo-awd:gt3',
     'aston-vantage:gt3'] },
   { family: 'touring', type: 'BTCC', band: '', cars: ['civvic-btcc', 'toyoter-corolla',
-    'ashtray-j:btcc', 'hiyundai-i30n:btcc'] },
+    'ashtray-j:btcc', 'hiyundai-i30n:btcc', 'seat-leeon:btcc', 'hatch-rwd:btcc',
+    'bmv-g20:btcc', 'civvic-tourer:btcc', 'levvorg-gt:btcc', 'avensiss-t27:btcc',
+    'emgee-six:btcc', 'mershady-aye:btcc'] },
   { family: 'touring', type: 'One-make', band: '', cars: ['cleo-cup'] },
   { family: 'proto', type: 'Group C', band: '', cars: ['ts010', 'jagwar-xjr9',
       'sowber-c9', 'porch-962c',
@@ -236,6 +240,12 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'imprezah-gc8': ['Saloon', OVER_20 + SPORT], 'escourt-cossie': ['Hatch', B20],
   'pollo-gti6c': ['Hatch', B17_19], 'lanced-evo6': ['Saloon', OVER_20 + SPORT],
   'silica-st205': ['Sports', B20],
+  // the BTCC cars' road twins (the Leon and the 125i are in their road class already; the Corolla
+  // GR Sport is a plain road car linked to the pure Corolla BTCC row)
+  'bmv-g20': ['Saloon', OVER_20], 'civvic-tourer': ['Estate', B17_19],
+  'levvorg-gt': ['Estate', B15_16], 'avensiss-t27': ['Saloon', B20],
+  'emgee-six': ['Hatch', B17_19], 'mershady-aye': ['Hatch', OVER_20],
+  'seat-leeon': ['Hatch', OVER_20], 'hatch-rwd': ['Hatch', OVER_20],
 };
 
 /**

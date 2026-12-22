@@ -19,6 +19,13 @@ export const BATCH18_DOORS: Record<string, CarDoors> = {
   'imprezah-gc8': { doors: FOUR, mirrors: PAINT },
   'escourt-cossie': { doors: TWO, mirrors: PAINT },
   'pollo-gti6c': { doors: TWO, mirrors: PAINT },
+  'bmv-g20': { doors: FOUR, mirrors: PAINT },
+  'civvic-tourer': { doors: FOUR, mirrors: PAINT },
+  'levvorg-gt': { doors: FOUR, mirrors: PAINT },
+  'avensiss-t27': { doors: FOUR, mirrors: PAINT },
+  'emgee-six': { doors: FOUR, mirrors: PAINT },
+  'mershady-aye': { doors: FOUR, mirrors: PAINT },
+  'corolla-gr': { doors: FOUR, mirrors: PAINT },
 };
 
 // the common front-engined body: bonnet, boot or tailgate, a pipe on the right
@@ -36,9 +43,17 @@ export const BATCH18_BITS: Record<string, CarBits> = {
   'imprezah-gc8': { ...FRONT, cyl: 4, layout: 'flat', mount: 'long' },
   'escourt-cossie': { ...FRONT, rear: 'spoiler', cyl: 4, layout: 'inline', mount: 'long' },
   'pollo-gti6c': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'bmv-g20': { ...FRONT, cyl: 4, layout: 'inline', mount: 'long' },
+  'civvic-tourer': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'levvorg-gt': { ...FRONT, cyl: 4, layout: 'flat', mount: 'long' },
+  'avensiss-t27': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'emgee-six': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'mershady-aye': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'corolla-gr': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */
 export const BATCH18_BOLTED: string[] = [
   'citrone-see4', 'lanced-evo9', 'flabia-vrs', 'focust-rs', 'yawris-gr', 'hiyundai-i20c',
-  'imprezah-gc8', 'escourt-cossie', 'pollo-gti6c'];
+  'imprezah-gc8', 'escourt-cossie', 'pollo-gti6c', 'bmv-g20', 'civvic-tourer', 'levvorg-gt',
+  'avensiss-t27', 'emgee-six', 'mershady-aye'];

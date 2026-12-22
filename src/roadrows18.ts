@@ -205,9 +205,148 @@ const POLO_GTI_ROAD: RosterRow = {
   paint: '#c8102e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// BMW 330i (G20, 2019-, the B48 2.0 turbo four, eight-speed automatic, rear-wheel drive): 190 kW
+// (258 PS) at 5,000-6,500 (5,500 taken) and 400 Nm at 1,550-4,400; 1,570 kg; 4,709 x 1,827 mm,
+// wheelbase 2,851, track 1,583; 225/45 R18; 250 km/h (limited), 0-100 5.8 s. EST: the ZF ratios
+// (4.71 / 3.14 / 2.11 / 1.67 / 1.29 / 1.0 / 0.84 / 0.67) and the 3.15 final drive, the 6,500
+// limit, Cd 0.26 x 2.2 m^2, 50 / 50, ESP fitted.
+const G20_ROAD: RosterRow = {
+  id: 'bmv-g20', name: 'BMV 3 Serious (G20)', kind: 'g20', cls: 'road',
+  rimIn: 18,   // its real rim, inches (what tyres fit)
+  cg: 0.5, rideH: 0.13, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1570, lf: 1.4255, lr: 1.4255, len: 4.709, wid: 1.827,
+  trackWidth: 1.583,
+  tyreWidth: 0.225, wheelR: tyreR(225, 45, 18),
+  drive: 0, brakeBiasF: 0.62, caF: 100000, caR: 104000, mu: 1.28,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 400, nmFrom: 1550, nmTo: 4400,
+    kw: 190, kwAt: 5500, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2600, idleRpm: 800,
+  gears: [4.714, 3.143, 2.106, 1.667, 1.285, 1, 0.839, 0.667], finalDrive: 3.15,
+  dragC: dragOf(0.26, 2.2),
+  susF: 1.5, susZ: 0.34,
+  paint: '#a8aeb8', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Honda Civic Tourer 1.8 i-VTEC (2014-17, six-speed manual, FWD): the 1,798 cc four across the
+// nose, 104 kW (142 PS) at 6,500 and 172 Nm at 4,300; 1,325 kg; 4,535 x 1,770 mm, wheelbase
+// 2,595, track 1,530; 215/50 R17; 203 km/h, 0-100 9.4 s. EST: the ratios (3.55 / 1.95 / 1.29 /
+// 0.97 / 0.78 / 0.64) and the final drive, the 6,800 limit, Cd 0.30 x 2.15 m^2, 61 / 39, ESP
+// fitted.
+const TOURER_ROAD: RosterRow = {
+  id: 'civvic-tourer', name: 'Honder Civvic Tourer', kind: 'tourer', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1325, lf: 1.0121, lr: 1.583, len: 4.535, wid: 1.77,
+  trackWidth: 1.53,
+  tyreWidth: 0.215, wheelR: tyreR(215, 50, 17),
+  drive: 1, brakeBiasF: 0.66, caF: 84000, caR: 72000, mu: 1.1,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 172, nmFrom: 3500, nmTo: 5200,
+    kw: 104, kwAt: 6500, redline: 6800 }),
+  redline: 6800, upshiftRpm: 6500, downshiftRpm: 2700, idleRpm: 800,
+  gears: [3.55, 1.95, 1.29, 0.97, 0.78, 0.64], finalDrive: 4.5,
+  dragC: dragOf(0.3, 2.15),
+  susF: 1.5, susZ: 0.4,
+  paint: '#e6e8ec', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Subaru Levorg 1.6 GT (2015-, the 1.6 DIT turbo flat-four, CVT with its stepped ratios,
+// symmetrical four-wheel drive): 125 kW (170 PS) at 4,800-5,600 (5,000 taken) and 250 Nm at
+// 1,800-4,800; 1,500 kg; 4,690 x 1,780 mm, wheelbase 2,650, track 1,530; 225/45 R17; 210 km/h,
+// 0-100 8.9 s. EST: six steps stand in for the CVT (3.60 / 2.10 / 1.40 / 1.05 / 0.85 / 0.70) with
+// the final drive, the 6,000 limit, the 50 / 50 split, Cd 0.30 x 2.2 m^2, 58 / 42.
+const LEVORG_ROAD: RosterRow = {
+  id: 'levvorg-gt', name: 'Subaroo Levvorg GT', kind: 'levvorg', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.55, rideH: 0.15, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1500, lf: 1.113, lr: 1.537, len: 4.69, wid: 1.78,
+  trackWidth: 1.53,
+  tyreWidth: 0.225, wheelR: tyreR(225, 45, 17),
+  drive: 0.5, brakeBiasF: 0.65, caF: 92000, caR: 88000, mu: 1.15,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 250, nmFrom: 1800, nmTo: 4800,
+    kw: 125, kwAt: 5000, redline: 6000 }),
+  redline: 6000, upshiftRpm: 5700, downshiftRpm: 2400, idleRpm: 800,
+  gears: [3.6, 2.1, 1.4, 1.05, 0.85, 0.7], finalDrive: 4.5,
+  dragC: dragOf(0.3, 2.2),
+  susF: 1.5, susZ: 0.4,
+  paint: '#1d3f9a', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Toyota Avensis 2.0 Valvematic (T27, 2009-18, six-speed manual, FWD): the 1,987 cc four across
+// the nose, 112 kW (152 PS) at 6,200 and 196 Nm at 4,000; 1,420 kg; 4,765 x 1,810 mm, wheelbase
+// 2,700, track 1,545; 215/55 R17; 205 km/h, 0-100 9.3 s. EST: the ratios (3.54 / 1.91 / 1.28 /
+// 0.97 / 0.8 / 0.65) and the final drive, the 6,500 limit, Cd 0.28 x 2.2 m^2, 61 / 39, ESP
+// fitted.
+const AVENSIS_ROAD: RosterRow = {
+  id: 'avensiss-t27', name: 'Toyoter Avensiss', kind: 'avensiss', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1420, lf: 1.053, lr: 1.647, len: 4.765, wid: 1.81,
+  trackWidth: 1.545,
+  tyreWidth: 0.215, wheelR: tyreR(215, 55, 17),
+  drive: 1, brakeBiasF: 0.67, caF: 92000, caR: 80000, mu: 1.05,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 196, nmFrom: 3500, nmTo: 5200,
+    kw: 112, kwAt: 6200, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2600, idleRpm: 800,
+  gears: [3.54, 1.91, 1.28, 0.97, 0.8, 0.65], finalDrive: 4.2,
+  dragC: dragOf(0.28, 2.2),
+  susF: 1.5, susZ: 0.4,
+  paint: '#2a2d34', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// MG6 GT 1.8 T (2011-16, five-speed manual, FWD): the 1,796 cc turbo four across the nose, 118 kW
+// (160 PS) at 5,500 and 215 Nm at 2,000-4,500 (a turbo's plateau taken); 1,420 kg; 4,652 x 1,820
+// mm, wheelbase 2,705, track 1,560; 215/50 R17; 199 km/h, 0-100 8.4 s. EST: the ratios (3.58 /
+// 1.95 / 1.28 / 0.95 / 0.76) and the final drive, the 6,300 limit, Cd 0.31 x 2.2 m^2, 61 / 39,
+// ESP fitted.
+const MG6_ROAD: RosterRow = {
+  id: 'emgee-six', name: 'Em-Gee Six', kind: 'emgee6', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1420, lf: 1.055, lr: 1.6501, len: 4.652, wid: 1.82,
+  trackWidth: 1.56,
+  tyreWidth: 0.215, wheelR: tyreR(215, 50, 17),
+  drive: 1, brakeBiasF: 0.67, caF: 92000, caR: 80000, mu: 1.07,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 215, nmFrom: 2000, nmTo: 4500,
+    kw: 118, kwAt: 5500, redline: 6300 }),
+  redline: 6300, upshiftRpm: 6000, downshiftRpm: 2500, idleRpm: 800,
+  gears: [3.58, 1.95, 1.28, 0.95, 0.76], finalDrive: 4.4,
+  dragC: dragOf(0.31, 2.2),
+  susF: 1.5, susZ: 0.4,
+  paint: '#c8102e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Mercedes-Benz A 250 (W176, 2013-18, the M270 2.0 turbo four, seven-speed dual-clutch, FWD): 155
+// kW (211 PS) at 5,500 and 350 Nm at 1,200-4,000; 1,430 kg; 4,292 x 1,780 mm, wheelbase 2,699,
+// track 1,543; 225/45 R17; 240 km/h, 0-100 6.6 s. EST: six steps stand in for the seven (3.90 /
+// 2.30 / 1.55 / 1.15 / 0.90 / 0.72) and the final drive, the 6,500 limit, Cd 0.28 x 2.2 m^2, 60 /
+// 40, ESP fitted.
+const AYE_ROAD: RosterRow = {
+  id: 'mershady-aye', name: 'Mershady Aye-Class', kind: 'ayeclass', cls: 'road',
+  rimIn: 17,   // its real rim, inches (what tyres fit)
+  cg: 0.54, rideH: 0.14, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1430, lf: 1.0796, lr: 1.6194, len: 4.292, wid: 1.78,
+  trackWidth: 1.543,
+  tyreWidth: 0.225, wheelR: tyreR(225, 45, 17),
+  drive: 1, brakeBiasF: 0.66, caF: 96000, caR: 84000, mu: 1.18,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 350, nmFrom: 1200, nmTo: 4000,
+    kw: 155, kwAt: 5500, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2600, idleRpm: 800,
+  gears: [3.9, 2.3, 1.55, 1.15, 0.9, 0.72], finalDrive: 4.2,
+  dragC: dragOf(0.28, 2.2),
+  susF: 1.5, susZ: 0.38,
+  paint: '#a8aeb8', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 18's road rows. */
 export const BATCH18_ROAD_ROWS: RosterRow[] = [SEE4_ROAD, EVO9_ROAD, FLABIA_VRS_ROAD,
-  FOCUST_RS_ROAD, YAWRIS_GR_ROAD, I20C_ROAD, GC8_ROAD, COSWORTH_ROAD, POLO_GTI_ROAD];
+  FOCUST_RS_ROAD, YAWRIS_GR_ROAD, I20C_ROAD, GC8_ROAD, COSWORTH_ROAD, POLO_GTI_ROAD, G20_ROAD,
+  TOURER_ROAD, LEVORG_ROAD, AVENSIS_ROAD, MG6_ROAD, AYE_ROAD];
 
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 
@@ -222,4 +361,10 @@ export const BATCH18_ROAD_TYRE: Record<string, Tyre> = {
   'imprezah-gc8': { wF: 0.205, wR: 0.205, dia: 0.6114, rim: 0.406 },
   'escourt-cossie': { wF: 0.205, wR: 0.205, dia: 0.6114, rim: 0.406 },
   'pollo-gti6c': { wF: 0.215, wR: 0.215, dia: 0.5998, rim: 0.406 },
+  'bmv-g20': { wF: 0.225, wR: 0.225, dia: 0.6597, rim: 0.457 },
+  'civvic-tourer': { wF: 0.215, wR: 0.215, dia: 0.6468, rim: 0.432 },
+  'levvorg-gt': { wF: 0.225, wR: 0.225, dia: 0.6343, rim: 0.432 },
+  'avensiss-t27': { wF: 0.215, wR: 0.215, dia: 0.6683, rim: 0.432 },
+  'emgee-six': { wF: 0.215, wR: 0.215, dia: 0.6468, rim: 0.432 },
+  'mershady-aye': { wF: 0.225, wR: 0.225, dia: 0.6343, rim: 0.432 },
 };

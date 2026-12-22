@@ -81,6 +81,14 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'pollo-gti6c:r5': { tag: 'R5', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
   'yawris-gr:r5': { tag: 'RALLY2', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
   'hiyundai-i20c:r5': { tag: 'R5', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'seat-leeon:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'hatch-rwd:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'bmv-g20:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'civvic-tourer:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'levvorg-gt:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'avensiss-t27:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'emgee-six:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
+  'mershady-aye:btcc': { tag: 'BTCC', levels: [7, 8, 8, 8, 8], takesRaceDrive: true },
   'minnie-countryman:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
 };
 

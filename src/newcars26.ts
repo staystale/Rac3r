@@ -8,7 +8,9 @@
 // figures are RECALL (no page was opened except where a row says so) and every number marked EST
 // is a guess; the 2.0 turbos on their 34 mm restrictor made ~235 kW (the C4's 315 bhp), the 1.6s
 // of 2011-16 ~220 kW, the 2017 cars ~280 kW; a minimum of 1,230 / 1,200 / 1,190 kg, four-wheel
-// drive, a six-speed sequential. EST for all: the 7,000 limit, the torque bands, the six ratios
+// drive, a six-speed sequential. The torque curve is the Rally2 rows' (newcars19.ts: the stated
+// power at 5,000 rpm, the tail past it as theirs), so the WRC class reads above the 4WD turbo
+// class in power to weight. EST for all: the 7,000 limit, the six ratios
 // and the 4.32 final drive (for ~200 km/h on the gravel set), 205/65 R15 gravel tyres, Cd 0.42 x
 // 2.0 m^2, the drive 0.45 (the Flabia's), 56 / 44, the CG, the turbo's spool, the grip and the
 // springs (the i20 N Rally2's); no aids. The names are the register's.
@@ -33,34 +35,36 @@ const WRC_COMMON = {
  */
 function wrcRow(own: {
   id: string; name: string; kind: string; mass: number; wheelbase: number; len: number;
-  wid: number; trackWidth: number; kw: number; kwAt: number; nm: number; nmFrom: number;
-  nmTo: number; paint: string; trim: string; cyl?: number;
+  wid: number; trackWidth: number; kw: number; paint: string; trim: string; cyl?: number;
 }): RosterRow {
-  const { wheelbase, kw, kwAt, nm, nmFrom, nmTo, ...rest } = own;
+  const { wheelbase, kw, ...rest } = own;
   return {
     ...WRC_COMMON, ...rest, lf: +(wheelbase * 0.44).toFixed(4), lr: +(wheelbase * 0.56).toFixed(4),
-    curve: realCurve({ idle: 1500, low: 0.55, nm, nmFrom, nmTo, kw, kwAt, redline: 7000 }),
+    // (the other Rally2 rows' curve: peak power stated at 5,000, the torque held to 4,750 and
+    // 88 % of it still pulling at the limiter, so the class reads as one set)
+    curve: realCurve({ idle: 1500, low: 0.55, nm: Math.round(kw * 1.95), nmFrom: 3500,
+      nmTo: 4750, kw, kwAt: 5000, redline: 7000 }),
     rim: '#f0f0ea',
   };
 }
 
 // Impreza WRC, 2005-06 (S11 / S12): the 2.0 EJ20 flat-four turbo on its 34 mm restrictor, 235 kW
-// at 6000 (RECALL), torque 404 Nm at 3500-5000 (EST: the plateau the power allows); 1230 kg,
+// (RECALL), the torque curve the Rally2 rows' (EST); 1230 kg,
 // 4.415 x 1.77 m, wheelbase 2.525, track 1.55 (EST).
 const WRZ_AWD_WRC: RosterRow = wrcRow({
   id: 'wrz-awd', name: 'Subaroo Impreza WRC', kind: 'wrz',
   mass: 1230, wheelbase: 2.525, len: 4.415, wid: 1.77, trackWidth: 1.55,
-  kw: 235, kwAt: 6000, nm: 404, nmFrom: 3500, nmTo: 5000,
+  kw: 235,
   paint: '#1d3f9a', trim: '#f2c200',
 });
 
 // Focust RS WRC, 2008-10 (on the Mk2): the 2.0 Duratec turbo four on its 34 mm restrictor, 235 kW
-// at 6000 (RECALL), torque 404 Nm at 3500-5000 (EST: the plateau the power allows); 1230 kg, 4.36
+// (RECALL), the torque curve the Rally2 rows' (EST); 1230 kg, 4.36
 // x 1.8 m, wheelbase 2.64, track 1.54 (EST).
 const FOCUST_RS_WRC: RosterRow = wrcRow({
   id: 'focust-rs', name: 'Fjord Focust RS WRC', kind: 'focusrs',
   mass: 1230, wheelbase: 2.64, len: 4.36, wid: 1.8, trackWidth: 1.54,
-  kw: 235, kwAt: 6000, nm: 404, nmFrom: 3500, nmTo: 5000,
+  kw: 235,
   paint: '#1f4e8c', trim: '#f0f0ea',
 });
 
@@ -70,7 +74,7 @@ const FOCUST_RS_WRC: RosterRow = wrcRow({
 const FIESTER_MK7_WRC: RosterRow = wrcRow({
   id: 'fiester-mk7:wrc', name: 'Fjord Fiester RS WRC', kind: 'fiester7',
   mass: 1200, wheelbase: 2.49, len: 3.95, wid: 1.82, trackWidth: 1.6,
-  kw: 220, kwAt: 6000, nm: 378, nmFrom: 3500, nmTo: 5000,
+  kw: 220,
   paint: '#1f4e8c', trim: '#c8102e',
 });
 
@@ -80,7 +84,7 @@ const FIESTER_MK7_WRC: RosterRow = wrcRow({
 const CITRONE_XSARAH_WRC: RosterRow = wrcRow({
   id: 'citrone-xsarah:wrc', name: 'Citrone Xsarah WRC', kind: 'xsarah',
   mass: 1230, wheelbase: 2.55, len: 4.167, wid: 1.77, trackWidth: 1.5,
-  kw: 223, kwAt: 6000, nm: 383, nmFrom: 3500, nmTo: 5000,
+  kw: 223,
   paint: '#f0f0ea', trim: '#c8102e',
 });
 
@@ -91,7 +95,7 @@ const CITRONE_XSARAH_WRC: RosterRow = wrcRow({
 const CITRONE_SEE4_WRC: RosterRow = wrcRow({
   id: 'citrone-see4', name: 'Citrone See4 WRC', kind: 'see4',
   mass: 1230, wheelbase: 2.608, len: 4.274, wid: 1.8, trackWidth: 1.56,
-  kw: 235, kwAt: 6000, nm: 404, nmFrom: 3500, nmTo: 5000,
+  kw: 235,
   paint: '#f0f0ea', trim: '#c8102e',
 });
 
@@ -101,7 +105,7 @@ const CITRONE_SEE4_WRC: RosterRow = wrcRow({
 const CITRONE_DS3RX_WRC: RosterRow = wrcRow({
   id: 'citrone-ds3rx:wrc', name: 'Citrone DeeEss3 WRC', kind: 'ds3rx',
   mass: 1200, wheelbase: 2.46, len: 3.948, wid: 1.82, trackWidth: 1.6,
-  kw: 220, kwAt: 6000, nm: 378, nmFrom: 3500, nmTo: 5000,
+  kw: 220,
   paint: '#f0f0ea', trim: '#c8102e',
 });
 
@@ -111,7 +115,7 @@ const CITRONE_DS3RX_WRC: RosterRow = wrcRow({
 const POLLO_6R_WRC: RosterRow = wrcRow({
   id: 'pollo-6r:wrc', name: 'Folksvagon Pollo R WRC', kind: 'pollo',
   mass: 1200, wheelbase: 2.47, len: 3.97, wid: 1.82, trackWidth: 1.6,
-  kw: 221, kwAt: 6000, nm: 380, nmFrom: 3500, nmTo: 5000,
+  kw: 221,
   paint: '#f0f0ea', trim: '#16181d',
 });
 
@@ -121,18 +125,18 @@ const POLLO_6R_WRC: RosterRow = wrcRow({
 const HIYUNDAI_I20C_WRC: RosterRow = wrcRow({
   id: 'hiyundai-i20c', name: 'Hiyundai i20 Coupay WRC', kind: 'i20c',
   mass: 1190, wheelbase: 2.57, len: 4.115, wid: 1.875, trackWidth: 1.64,
-  kw: 280, kwAt: 6000, nm: 481, nmFrom: 3500, nmTo: 5000,
+  kw: 280,
   paint: '#2b6cb8', trim: '#f0f0ea',
 });
 
 // GR Yawris Rally1, 2022-: the 1.6 three-cylinder turbo on its 36 mm restrictor; the hybrid boost
 // (about 100 kW for short bursts) is not modelled: an average share of it is in the figure, 300
-// kW at 6000 (RECALL), torque 516 Nm at 3500-5000 (EST: the plateau the power allows); 1260 kg,
+// kW (RECALL), the torque curve the Rally2 rows' (EST); 1260 kg,
 // 4.065 x 1.875 m, wheelbase 2.56, track 1.64 (EST).
 const YAWRIS_GR_WRC: RosterRow = wrcRow({
   id: 'yawris-gr', name: 'Toyoter GR Yawris Rally1', kind: 'gryaris',
   mass: 1260, wheelbase: 2.56, len: 4.065, wid: 1.875, trackWidth: 1.64,
-  kw: 300, kwAt: 6000, nm: 516, nmFrom: 3500, nmTo: 5000,
+  kw: 300,
   paint: '#c8102e', trim: '#f0f0ea', cyl: 3,
 });
 
@@ -142,7 +146,7 @@ const YAWRIS_GR_WRC: RosterRow = wrcRow({
 const LANCED_EVO9_WRC: RosterRow = wrcRow({
   id: 'lanced-evo9', name: 'Mitsubushy Lanced WRC', kind: 'evo9',
   mass: 1230, wheelbase: 2.625, len: 4.49, wid: 1.77, trackWidth: 1.55,
-  kw: 235, kwAt: 6000, nm: 404, nmFrom: 3500, nmTo: 5000,
+  kw: 235,
   paint: '#c8102e', trim: '#f0f0ea',
 });
 
@@ -152,7 +156,7 @@ const LANCED_EVO9_WRC: RosterRow = wrcRow({
 const FLABIA_VRS_WRC: RosterRow = wrcRow({
   id: 'flabia-vrs', name: 'Skode Flabia WRC', kind: 'flabia1',
   mass: 1230, wheelbase: 2.46, len: 3.99, wid: 1.77, trackWidth: 1.5,
-  kw: 223, kwAt: 6000, nm: 383, nmFrom: 3500, nmTo: 5000,
+  kw: 223,
   paint: '#4a8a2a', trim: '#f0f0ea',
 });
 
@@ -162,7 +166,7 @@ const FLABIA_VRS_WRC: RosterRow = wrcRow({
 const MINNIE_COUNTRYMAN_WRC: RosterRow = wrcRow({
   id: 'minnie-countryman', name: 'Minnie Countryman WRC', kind: 'countryman',
   mass: 1200, wheelbase: 2.6, len: 4.11, wid: 1.82, trackWidth: 1.6,
-  kw: 220, kwAt: 6000, nm: 378, nmFrom: 3500, nmTo: 5000,
+  kw: 220,
   paint: '#f0f0ea', trim: '#c8102e',
 });
 

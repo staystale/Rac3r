@@ -35,6 +35,27 @@ export const BATCH18_PROFILES: Record<string, CarProfile> = {
   'pollo-gti6c': { len: 3.972, waist: 0.9, glass: [0.06, 0.7],
     roof: [[0, 0.6], [0.02, 1.05], [0.1, 1.33], [0.18, 1.45], [0.55, 1.46], [0.7, 1.05],
       [0.95, 0.8], [1, 0.6]] },
+  'bmv-g20': { len: 4.709, waist: 0.92, glass: [0.18, 0.7],
+    roof: [[0, 0.9], [0.02, 1.1], [0.1, 1.22], [0.24, 1.42], [0.55, 1.43], [0.7, 1.05],
+      [0.95, 0.85], [1, 0.65]] },
+  'civvic-tourer': { len: 4.535, waist: 0.9, glass: [0.05, 0.74],
+    roof: [[0, 0.7], [0.02, 1.1], [0.08, 1.3], [0.16, 1.43], [0.6, 1.44], [0.72, 1.05],
+      [0.95, 0.82], [1, 0.6]] },
+  'levvorg-gt': { len: 4.69, waist: 0.92, glass: [0.05, 0.74],
+    roof: [[0, 0.75], [0.02, 1.12], [0.08, 1.3], [0.16, 1.46], [0.62, 1.47], [0.74, 1.05],
+      [0.95, 0.85], [1, 0.62]] },
+  'avensiss-t27': { len: 4.765, waist: 0.92, glass: [0.16, 0.7],
+    roof: [[0, 0.9], [0.02, 1.1], [0.1, 1.22], [0.22, 1.45], [0.55, 1.46], [0.7, 1.05],
+      [0.95, 0.85], [1, 0.65]] },
+  'emgee-six': { len: 4.652, waist: 0.92, glass: [0.08, 0.68],
+    roof: [[0, 0.75], [0.02, 1.0], [0.1, 1.25], [0.2, 1.42], [0.5, 1.46], [0.68, 1.06],
+      [0.95, 0.85], [1, 0.65]] },
+  'mershady-aye': { len: 4.292, waist: 0.92, glass: [0.06, 0.7],
+    roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.33], [0.18, 1.46], [0.55, 1.47], [0.7, 1.05],
+      [0.95, 0.82], [1, 0.6]] },
+  'corolla-gr': { len: 4.37, waist: 0.9, glass: [0.08, 0.68],
+    roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.28], [0.2, 1.42], [0.52, 1.43], [0.7, 1.05],
+      [0.95, 0.82], [1, 0.6]] },
 };
 
 /** The crest lines by roster id (render/carshade.ts CAR_SHADE). */
@@ -48,6 +69,13 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
   'imprezah-gc8': crestsOf([0.24, 0.56], [0.72, 0.95]),
   'escourt-cossie': crestsOf([0.16, 0.52], [0.7, 0.95]),
   'pollo-gti6c': crestsOf([0.14, 0.56], [0.7, 0.95]),
+  'bmv-g20': crestsOf([0.22, 0.56], [0.72, 0.95]),
+  'civvic-tourer': crestsOf([0.12, 0.62], [0.74, 0.95]),
+  'levvorg-gt': crestsOf([0.12, 0.64], [0.76, 0.95]),
+  'avensiss-t27': crestsOf([0.2, 0.56], [0.72, 0.95]),
+  'emgee-six': crestsOf([0.16, 0.54], [0.7, 0.95]),
+  'mershady-aye': crestsOf([0.14, 0.56], [0.7, 0.95]),
+  'corolla-gr': crestsOf([0.14, 0.54], [0.7, 0.95]),
 };
 
 /** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
@@ -55,4 +83,6 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
 export const BATCH18_SPOTS: Record<string, number[]> = {
   see4: [0.38, 2], evo9: [0.4, 2], flabia1: [0.38, 2], focusrs: [0.38, 2], gryaris: [0.38, 2],
   i20c: [0.38, 2], gc8: [0.4, 2], escosworth: [0.38, 2], pollogti: [0.38, 2],
+  g20: [0.4, 2], tourer: [0.4, 2], levvorg: [0.4, 2], avensiss: [0.4, 2], emgee6: [0.38, 2],
+  ayeclass: [0.38, 2],
 };

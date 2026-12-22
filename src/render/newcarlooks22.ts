@@ -212,6 +212,149 @@ function paintPoloGti(spr: SpriteCtx): void {
   raceKit(spr, false);
 }
 
+/**
+ * BMV 3 SERIOUS (G20; BMW 330i and its BTCC car): the long four-door - the two big kidney grilles
+ * (the third colour's frames) between the slim lamps, the short boot and the twin pipes; the
+ * touring car's flares, lip and flaps over it by level.
+ * @param spr the painting context
+ */
+function paintG20(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.05, 0.07));
+  rallyCabin(spr, { rear: 0.11, roof: 0.21, roofEnd: 0.54, screen: 0.68, half: 0.64,
+    roofTrim: false });
+  for (const y of [mid - 6, mid + 2]) {
+    block(len - 3, y, 3, 5, INK);
+    block(len - 3, y, 3, 1, third);
+  }
+  for (const y of [1, wid - 5]) block(len - 6, y, 5, 3, HEAD);
+  block(len - 1, 3, 1, wid - 6, INK);
+  for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
+  for (const y of [mid - 5, mid + 4]) block(0, y, 1, 2, CHR);
+  raceKit(spr, false);
+}
+
+/**
+ * HONDER CIVVIC TOURER (Honda Civic Tourer): the estate with the Civic's sharp nose - the long
+ * roof running into a tall tail, the roof's spoiler line, the wide lower intake and the swept
+ * lamps; the touring car's kit over it by level.
+ * @param spr the painting context
+ */
+function paintTourer(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.06, 0.1));
+  hatchCabin(spr, { rear: 0.02, roofFrom: 0.09, roofTo: 0.6, screenTo: 0.72, half: 0.68 },
+    spr.roofShade);
+  block(along(0.07), 3, 1, wid - 6, third);
+  for (const y of [1, wid - 6]) block(len - 7, y, 6, 4, HEAD);
+  block(len - 3, 4, 3, wid - 8, MESH);
+  block(len - 1, 2, 1, wid - 4, INK);
+  for (const y of [0, wid - 3]) block(0, y, 2, 3, TAIL);
+  block(0, mid - 3, 1, 7, INK);
+  raceKit(spr, false);
+}
+
+/**
+ * SUBAROO LEVVORG GT (Subaru Levorg): the sporting estate - the bonnet's air scoop, the hexagonal
+ * grille between the sharp lamps, the long roof with its rails (the third colour) and the
+ * boot-lid spoiler; the touring car's kit over it by level.
+ * @param spr the painting context
+ */
+function paintLevvorg(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.05, 0.08));
+  hatchCabin(spr, { rear: 0.02, roofFrom: 0.09, roofTo: 0.62, screenTo: 0.74, half: 0.68 },
+    spr.roofShade);
+  for (const y of [mid - 5, mid + 5]) block(along(0.1), y, along(0.5), 1, third);
+  block(along(0.78), mid - 3, along(0.1), 7, MESH);
+  for (const y of [1, wid - 6]) block(len - 6, y, 5, 4, HEAD);
+  block(len - 3, mid - 4, 3, 9, INK);
+  block(len - 3, mid - 4, 3, 1, CHR);
+  block(len - 1, 3, 1, wid - 6, INK);
+  for (const y of [0, wid - 4]) block(0, y, 2, 4, TAIL);
+  raceKit(spr, false);
+}
+
+/**
+ * TOYOTER AVENSISS (Toyota Avensis): the plain, long four-door - the narrow grille bar under the
+ * slim lamps, the smooth roof, the small boot lip and the wide tail lamps; the touring car's kit
+ * over it by level.
+ * @param spr the painting context
+ */
+function paintAvensiss(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.05, 0.08));
+  rallyCabin(spr, { rear: 0.1, roof: 0.2, roofEnd: 0.55, screen: 0.69, half: 0.66,
+    roofTrim: false });
+  block(along(0.04), 3, 1, wid - 6, third);
+  for (const y of [1, wid - 6]) block(len - 6, y, 5, 3, HEAD);
+  block(len - 3, mid - 6, 3, 13, INK);
+  block(len - 3, mid - 6, 3, 1, CHR);
+  block(len - 1, 3, 1, wid - 6, MESH);
+  for (const y of [0, wid - 6]) block(0, y, 2, 6, TAIL);
+  raceKit(spr, false);
+}
+
+/**
+ * EM-GEE SIX (MG6 GT): the fastback five-door - the glasshouse sloping into the tail, the
+ * honeycomb grille with the badge, the sharp lamps and the small roof spoiler; the touring car's
+ * kit over it by level.
+ * @param spr the painting context
+ */
+function paintMg6(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.06, 0.1));
+  hatchCabin(spr, { rear: 0.03, roofFrom: 0.14, roofTo: 0.52, screenTo: 0.68, half: 0.66 },
+    spr.roofShade);
+  block(along(0.1), 3, 1, wid - 6, third);
+  for (const y of [1, wid - 6]) block(len - 6, y, 5, 4, HEAD);
+  block(len - 3, mid - 5, 3, 11, MESH);
+  block(len - 3, mid - 1, 3, 3, CHR);
+  block(len - 1, 3, 1, wid - 6, INK);
+  for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
+  raceKit(spr, false);
+}
+
+/**
+ * MERSHADY AYE-CLASS (Mercedes A-Class): the short, tall hatch - the wide grille with the badge
+ * between the swept lamps, the wide tail lamps, the roof's small spoiler; the touring car's kit
+ * over it by level.
+ * @param spr the painting context
+ */
+function paintAyeClass(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.08, 0.11));
+  hatchCabin(spr, { rear: 0.03, roofFrom: 0.12, roofTo: 0.54, screenTo: 0.7, half: 0.68 },
+    spr.roofShade);
+  block(along(0.09), 3, 1, wid - 6, third);
+  for (const y of [1, wid - 6]) block(len - 6, y, 5, 4, HEAD);
+  block(len - 3, 4, 3, wid - 8, INK);
+  block(len - 3, mid - 1, 3, 3, CHR);
+  block(len - 1, 3, 1, wid - 6, INK);
+  for (const y of [0, wid - 6]) block(0, y, 2, 6, TAIL);
+  raceKit(spr, false);
+}
+
+/**
+ * TOYOTER COROLLA GR SPORT (Toyota Corolla hatch, the road twin of the Corolla BTCC car): the
+ * five-door with the sharp nose - the wide mesh grille with the black lower intake between the
+ * swept lamps, the black roof line (the third colour) and the small tail spoiler; no race kit
+ * (the touring car is its own row).
+ * @param spr the painting context
+ */
+function paintCorollaRoad(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.06, 0.09));
+  hatchCabin(spr, { rear: 0.03, roofFrom: 0.12, roofTo: 0.53, screenTo: 0.69, half: 0.66 },
+    spr.roofShade);
+  block(along(0.1), 3, 1, wid - 6, third);
+  for (const y of [1, wid - 6]) block(len - 6, y, 5, 4, HEAD);
+  block(len - 3, 4, 3, wid - 8, MESH);
+  block(len - 3, 4, 3, 1, CHR);
+  block(len - 1, 3, 1, wid - 6, INK);
+  for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
+}
+
 /** Batch 18's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH18_LOOKS: Look[] = [
   ['citrone-see4', { paint: paintSee4, bare: true }] as Look,
@@ -223,4 +366,11 @@ export const BATCH18_LOOKS: Look[] = [
   ['imprezah-gc8', { paint: paintGc8, bare: true }] as Look,
   ['escourt-cossie', { paint: paintEscosworth, bare: true }] as Look,
   ['pollo-gti6c', { paint: paintPoloGti, bare: true }] as Look,
+  ['bmv-g20', { paint: paintG20, bare: true }] as Look,
+  ['civvic-tourer', { paint: paintTourer, bare: true }] as Look,
+  ['levvorg-gt', { paint: paintLevvorg, bare: true }] as Look,
+  ['avensiss-t27', { paint: paintAvensiss, bare: true }] as Look,
+  ['emgee-six', { paint: paintMg6, bare: true }] as Look,
+  ['mershady-aye', { paint: paintAyeClass, bare: true }] as Look,
+  ['corolla-gr', { paint: paintCorollaRoad, bare: true }] as Look,
 ];
