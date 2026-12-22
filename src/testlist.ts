@@ -277,6 +277,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
   {
+    id: 'flylive',
+    added: '2026-12-22',
+    name: 'The Story fly over the live game',
+    where: 'Test link + &story=1&storyhub=1&flylive=1: STORY, then MAIN MENU from the home',
+    try: 'STORY: the camera lifts off the live menu race and zooms out, then at the top the view '
+      + 'glides on and melts into your home below it - the same time of day and weather - and the '
+      + 'camera comes down onto your caravan. MAIN MENU flies back the same way to the track you '
+      + 'left. Try it at night and in rain, both ways up, a few times.',
+    wrong: 'A stutter or freeze at the moment the view melts from one place to the other, a jump, '
+      + 'the old view stopping dead before it fades, a grey or black edge, blur, a loading pause, '
+      + 'the day or the weather changing on the way, anything different without the switch.',
+  },
+  {
     id: 'flyclouds',
     added: '2026-12-22',
     name: 'The Story fly through cloud',

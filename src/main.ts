@@ -38,7 +38,7 @@ import { addHighwayLevel } from './highway.ts';
 import { createTraffic } from './traffic.ts';
 
 import { TUNE } from './vehicle.ts';
-import { initWorld } from "./world/load.ts";
+import { initWorld, buildLevel } from "./world/load.ts";
 import {
   setWetness, setRain,
 } from "./world/weather.ts";
@@ -318,6 +318,12 @@ if (shared.MENU) {
   shared.hud.setHelpLabel('II');
   // the track thumbnails, read in the background (shipped: menu/thumbfiles.ts)
   prepareThumbs();
+  // (?flylive: your home built now, while the game loads, so the fly changes to it in an instant;
+  // MEASURED _switchprobe2: 5 ms at CPU x1, 20 at x4)
+  if (FIX.flylive) {
+    const home = LEVELS.find((level) => level.id === 'storyhub');
+    if (home) buildLevel(home);
+  }
   // (?storyhub: the fly's transit strip picked and loaded, in a quiet moment of the menu)
   if (FIX.storyhub) setTimeout(warmTransit, 6000);
   enterMenu();
