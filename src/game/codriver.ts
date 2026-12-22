@@ -16,6 +16,7 @@ import { LEVEL } from '../world/state.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, CODRIVER_STAGES, LEAD_S } from '../core/codriver.ts';
 import { game, shared } from './state.ts';
+import { reactionHolds, noteRoutineVoice } from './codriverreact.ts';
 
 /** One call of a stage: where it starts (m), its clip and how long it runs (s). */
 interface Call { s: number; clip: string; durS: number; text: string }
@@ -133,6 +134,8 @@ function queueDue(progress: number, speed: number): void {
  * @param levelId the level
  */
 function playNext(progress: number, speed: number, nowS: number, levelId: string): void {
+  // (a crash reaction is speaking: the queue waits, and a call gone stale is dropped below)
+  if (reactionHolds(nowS)) return;
   while (queue.length && nowS >= freeAtS) {
     const index = queue.shift()!, call = calls[index];
     const left = (call.s - progress) / Math.max(speed, MIN_SPEED_MS);
@@ -149,6 +152,7 @@ function playNext(progress: number, speed: number, nowS: number, levelId: string
     sfx(eventOf(levelId, call.clip));
     logCall(index, 'play', progress, speed);
     freeAtS = nowS + call.durS + GAP_S;
+    noteRoutineVoice(freeAtS);
   }
 }
 

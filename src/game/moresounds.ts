@@ -22,6 +22,7 @@ import { stepLorrySounds } from './lorrysounds.ts';
 import { registerStartSounds } from './startsounds.ts';
 import { stepCoDriver, quietCoDriver } from './codriver.ts';
 import { stepDakarVoice, quietDakarVoice } from './dakarvoice.ts';
+import { stepCoDriverReact, quietCoDriverReact } from './codriverreact.ts';
 import { levelHasStands } from './crowdscene.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { Prop } from '../world/types.ts';
@@ -303,8 +304,10 @@ export function stepMoreSounds(): void {
     resetEdges();
     quietCoDriver();
     quietDakarVoice();
+    quietCoDriverReact();
     return;
   }
+  stepCoDriverReact();
   stepCoDriver();
   stepDakarVoice();
   const nowS = performance.now() / 1000;

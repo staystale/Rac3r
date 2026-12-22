@@ -1,0 +1,30 @@
+# CO-DRIVER REACTIONS - the crash reactions and complaints both co-drivers share (?codriverreact=1,
+# game/codriverreact.ts). One line a phrase: idea, then the words. Several phrases of one idea are
+# its variants (picked at random, never the same twice running). Voice: vctk-p243 speaker 81, as the pace
+# notes (tools/pacevoice-render.py --phrases). tip: the car starts to tip; roll: it rolls over;
+# hit: a big hit; wrecked: the car cannot go on; complaintdakar / complaintrally: now and then.
+tip  Whoa, whoa, whoa.
+tip  Easy, easy, easy.
+tip  Whoa, steady, steady.
+tip  Careful, careful, we're up.
+roll  Oh God.
+roll  Oh no, here we go.
+roll  We're going over.
+roll  Oh my days.
+hit  That hurt.
+hit  Ow, that hurt.
+hit  Blimey, that was a big one.
+hit  Ooh, that's going to cost us.
+wrecked  That's toast.
+wrecked  That's toast, we're done.
+wrecked  We're out of the race.
+wrecked  Car's wrecked, that's us finished.
+complaintdakar  Sand in my eyes again.
+complaintdakar  I've got dust in my eyes.
+complaintdakar  It's like an oven in here.
+complaintdakar  Every bump, I bite my tongue.
+complaintdakar  I'm parched, mate.
+complaintrally  Mud all over the windscreen.
+complaintrally  I can't see a thing through this mud.
+complaintrally  It's freezing in here.
+complaintrally  Mind my teeth, it's bumpy.

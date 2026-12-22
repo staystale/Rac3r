@@ -256,6 +256,13 @@ export const FIX = {
   // assets/codriver/dakar-voice/ (game/dakarvoice.ts); the CO-DRIVER mute and timing apply and
   // nothing is drawn; off, a Dakar stage is silent as it was
   dakarvoice: atLoad('dakarvoice'),
+  // ?codriverreact=1 (owner 12-22: the co-drivers react to a crash and now and then complain):
+  // on a rally stage with pace notes and, with ?dakarvoice=1, on a Dakar stage the co-driver
+  // says a reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a
+  // short complaint now and then (sand in his eyes; mud on the windscreen); clips in
+  // assets/codriver/reactions/ (game/codriverreact.ts); a reaction cuts a routine call off; the
+  // CO-DRIVER mute applies and nothing is drawn; off, the co-drivers as they were
+  codriverreact: atLoad('codriverreact'),
   // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
   // pixels as before the smoothing, for the before / after pictures
   stickerrough: atLoad('stickerrough'),
