@@ -2,6 +2,7 @@
 // (types from vehicle.ts / cars.ts); road-level shapes come from JavaScript not converted yet
 // (highway.js).
 import type { Lane } from "../world/types.ts";
+import type { Quirk } from './trafficQuirk.ts';
 import type { Spec, Surface } from "../cars.ts";
 import type { Car, CarTelemetry } from "../vehicle.ts";
 import type { AxlePeaks } from "../physics/wheelspin.ts";
@@ -459,6 +460,8 @@ export interface TrafficCar {
   dir?: number;
   // a faster driver: its cruise kept when it is handed a lane
   quick?: boolean;
+  // a drifting or wobbling driver (ai/trafficQuirk.ts)
+  quirk?: Quirk | null;
   // a speeder: the racing driver at its wheel (ai/trafficSpeeder.ts)
   racer?: TrafficRacer | null;
   // a car with an issue, pulling over or stopped (ai/trafficBreak.ts)

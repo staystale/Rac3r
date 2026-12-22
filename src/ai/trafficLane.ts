@@ -4,6 +4,7 @@
 import { CROSS_T, SPEEDER_IND, SPEEDER_LOOK_M } from "./trafficCtx.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import type { TrafficCar, TrafficEnt } from "./types.ts";
+import { WOBBLE_LATE } from "./trafficQuirk.ts";
 import { isYielding, yieldLane } from "./trafficYield.ts";
 
 /** What every car's step shares: the step, everyone on the road and the road's lanes. */
@@ -130,7 +131,7 @@ export function laneDecisions(
   ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, lead: TrafficEnt | null, gap: number,
 ) {
   if (!((slot.think -= env.dt) <= 0 && !slot.wreck)) return;
-  slot.think = 0.25 + ctx.rnd() * 0.15;
+  slot.think = (0.25 + ctx.rnd() * 0.15) * (slot.quirk?.kind === 'wobble' ? WOBBLE_LATE : 1);
   slot.keepLeftT += 0.3;
   if (slot.laneT === slot.lane) {
     const goLane = chooseLane(ctx, slot, env, lead, gap);

@@ -1,0 +1,70 @@
+// trafficlifecheck.mjs - node test of the traffic style (src/ai/trafficStyle.ts), its shift by the
+// clock (trafficLife.ts) and the two odd drivers (trafficQuirk.ts). node tools/trafficlifecheck.mjs
+import { DEFAULT_TRAFFIC_STYLE as BASE, trafficStyleOf, mixed } from '../src/ai/trafficStyle.ts';
+import { HOURS, lifeStyle } from '../src/ai/trafficLife.ts';
+import { WEAVE_M, WEAVE_PERIOD_S, newQuirk, paceOf, stepQuirk, weaveOff }
+  from '../src/ai/trafficQuirk.ts';
+
+let bad = 0;
+const check = (name, ok, extra = '') => { console.log((ok ? 'ok   ' : 'FAIL ') + name + extra);
+  if (!ok) bad++; };
+check('today\'s style: the old constants', BASE.driving.headway === 1.1 && BASE.driving.gap0 === 5
+  && BASE.driving.indicateS === 1.3 && BASE.driving.latV === 0.9 && BASE.driving.fastShare === 0.2
+  && BASE.driving.laneChange === 0.004 && BASE.driving.overtake === 0.3
+  && BASE.driving.cruiseKmh === 0 && BASE.driving.driftShare === 0 && BASE.driving.wobbleShare === 0
+  && Object.values(BASE.mix).every((part) => part === 1));
+check('no preset is today\'s style, a table with every multiplier 1 is returned as it is',
+  trafficStyleOf('') === BASE && trafficStyleOf('nothing') === BASE
+  && mixed([['a', 1]], BASE.mix).length === 1);
+const table = [['transfit-van', 2], ['skool-bus', 1], ['em3-e46', 1], ['hatch-fwd', 5]];
+const vans = mixed(table, trafficStyleOf('Mvan').mix);
+check('MORE VANS weighs the vans up only', vans[0][1] === 12 && vans.slice(1)
+  .every(([, weight], at) => weight === table[at + 1][1]));
+const both = trafficStyleOf('Mquick+Dslow');
+check('presets join: the mix of one and the driving of the other', both.mix.quick === 8
+  && both.driving.cruiseKmh === -15 && both.driving.fastShare === 0.05);
+const night = lifeStyle(BASE, 1.5, 0), noon = lifeStyle(BASE, 12, 1);
+check('01:30 in winter: 6 % drifters, 9 % wobblers, 4 km/h slower, gaps 15 % bigger',
+  night.driving.driftShare === 0.06 && Math.abs(night.driving.wobbleShare - 0.09) < 1e-9
+  && night.driving.cruiseKmh === -4 && Math.abs(night.driving.headway - 1.265) < 1e-9);
+check('noon in spring: no odd drivers, lorries x1.2, the rest as today\'s', noon.driving
+  .driftShare === 0 && noon.mix.rig === 1.2 && noon.driving.headway === 1.1);
+const hourly = Array.from({ length: 24 }, (_, hour) => lifeStyle(BASE, hour, 1));
+const mean = (pick) => hourly.reduce((sum, style) => sum + pick(style), 0) / 24;
+console.log('life over a day (spring): lorries x' + mean((style) => style.mix.rig).toFixed(2)
+  + ' vans x' + mean((style) => style.mix.van).toFixed(2) + ' drifters '
+  + (mean((style) => style.driving.driftShare) * 100).toFixed(1) + ' % wobblers '
+  + (mean((style) => style.driving.wobbleShare) * 100).toFixed(1) + ' %');
+check('over a day the lorries and vans keep today\'s balance (within 10 %)',
+  Math.abs(mean((style) => style.mix.rig) - 1) < 0.1
+  && Math.abs(mean((style) => style.mix.van) - 1) < 0.1);
+check('the hours table runs from 0 and rises', HOURS[0].from === 0
+  && HOURS.every((row, at) => !at || row.from > HOURS[at - 1].from));
+// the odd drivers: a drifter's swing stays inside WEAVE_M and is slower than a lane change
+let seed = 7;
+const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+let widest = 0, fastest = 0, slowest = 9, quickest = 0;
+for (let car = 0; car < 200; car++) {
+  const drift = { quirk: newQuirk(rnd, 'drift'), lane: 1, laneT: 1 };
+  const wobble = { quirk: newQuirk(rnd, 'wobble'), lane: 1, laneT: 1 };
+  let last = weaveOff(drift);
+  for (let step = 0; step < 6000; step++) {
+    stepQuirk(drift, 0.05); stepQuirk(wobble, 0.05);
+    const now = weaveOff(drift);
+    widest = Math.max(widest, Math.abs(now));
+    fastest = Math.max(fastest, Math.abs(now - last) / 0.05);
+    last = now;
+    const pace = paceOf(wobble);
+    slowest = Math.min(slowest, pace); quickest = Math.max(quickest, pace);
+  }
+}
+console.log('drifter: widest ' + widest.toFixed(2) + ' m, fastest ' + fastest.toFixed(2)
+  + ' m/s; wobbler pace ' + slowest.toFixed(2) + '-' + quickest.toFixed(2));
+check('a drifter swings no wider than ' + WEAVE_M + ' m and slower than a lane change (0.9 m/s)',
+  widest <= WEAVE_M + 1e-9 && fastest < 0.9 && WEAVE_PERIOD_S >= 8);
+check('a wobbler keeps 0.6-1.1 of its speed', slowest > 0.6 && quickest < 1.11);
+const changing = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 1 };
+stepQuirk(changing, 3);
+check('no weave while changing lane', weaveOff(changing) === 0);
+console.log(bad ? `FAILED ${bad}` : 'ALL OK');
+process.exit(bad ? 1 : 0);

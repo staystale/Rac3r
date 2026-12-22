@@ -285,8 +285,11 @@ export const CHASE_BEHIND = [110, 170];
 /** The traffic's state: its slots, the live cars, the counters and the random source. */
 export interface TrafficCtx {
   rnd: () => number;
-  // the mix and the driving (ai/trafficStyle.ts): today's unless a Story run hands another
+  // the mix and the driving (ai/trafficStyle.ts): today's unless a Story run hands another;
+  // baseStyle is the run's own, style what it is now (shifted by the clock: ai/trafficLife.ts)
   style: TrafficStyle;
+  baseStyle: TrafficStyle;
+  lifeMinute?: number;
   list: TrafficCar[];
   level: HighwayLevel | null;
   want: number;

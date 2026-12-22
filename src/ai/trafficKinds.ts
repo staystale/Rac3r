@@ -14,12 +14,13 @@ import { SPEEDER_KMH, SPEEDER_SHARE, makeSpeeder } from './trafficSpeeder.ts';
 import { makePolice, policeShare } from './trafficPolice.ts';
 import type { TrafficCar } from './types.ts';
 import { RIG_SPEED, makeRig, rigShare } from './trafficRig.ts';
+import { DRIFT_SLOW_KMH, newQuirk } from './trafficQuirk.ts';
 
 // km/h a cruising car does on the whole (ai/trafficSpawn.ts cruise: 90-110)
 const CRUISE_KMH = 100;
 
 /** A driver: cruising, a quicker one, a speeder, the police. */
-export type Kind = 'cruise' | 'fast' | 'speeder' | 'police' | 'rig';
+export type Kind = 'cruise' | 'fast' | 'speeder' | 'police' | 'rig' | 'drift' | 'wobble';
 
 /**
  * The driver a car joining the road is: now and then the police, either way
@@ -34,7 +35,11 @@ export function dealKind(ctx: TrafficCtx, dir: number): Kind {
   if (ctx.rnd() < rigShare(ctx)) return 'rig';
   if (dir < 0) return 'cruise';
   if (ctx.rnd() < SPEEDER_SHARE) return 'speeder';
+  const { driftShare, wobbleShare } = ctx.style.driving;
   if (ctx.rnd() < ctx.style.driving.fastShare) return 'fast';
+  // (the odd drivers: no dice rolled for a style without them, so today's rolls are kept)
+  if (driftShare > 0 && ctx.rnd() < driftShare) return 'drift';
+  if (wobbleShare > 0 && ctx.rnd() < wobbleShare) return 'wobble';
   return 'cruise';
 }
 
@@ -63,7 +68,11 @@ export function applyKind(ctx: TrafficCtx, slot: TrafficCar, kind: Kind) {
   if (kind === 'speeder') makeSpeeder(ctx, slot);
   else if (kind === 'rig') makeRig(ctx, slot);
   else if (kind === 'police') makePolice(ctx, slot);
-  else if (kind === 'fast') {
+  else if (kind === 'drift' || kind === 'wobble') {
+    slot.quirk = newQuirk(ctx.rnd, kind);
+    if (kind === 'drift') slot.vWant -= DRIFT_SLOW_KMH / 3.6;
+    setSpeed(slot, slot.vWant);
+  } else if (kind === 'fast') {
     const { fastKmh } = ctx.style.driving;
     slot.vWant = Math.max(slot.vWant, (fastKmh[0] + ctx.rnd() * (fastKmh[1] - fastKmh[0]))
       / 3.6);

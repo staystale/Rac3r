@@ -3,6 +3,7 @@
 // STOPPED on the hard shoulder, then FAST again. Measures, per preset and density: traffic-on-traffic CONTACTS (they must not crash
 // into each other), cars POPPING IN / OUT inside the view, traffic off the carriageway, lane changes, recycles, and the step cost.
 // node tools/trafficcheck.mjs [density 0..1.5] [seconds per phase]
+// STYLE=Ddrift (or Dwobble, Mvan+Dfast ...): the traffic's presets (src/ai/trafficStyle.ts)
 // TWOWAY=1 (?twoway=1): Deaf Valley's single carriageway both ways too.
 // The other way's traffic too (the other carriageway): per phase how many
 // of it are live, how fast, and whether it keeps to its side (beyond geo.oppL)
@@ -11,6 +12,7 @@ import * as L from '../src/lab.ts';
 import * as H from '../src/highway.ts';
 import { createTraffic } from '../src/traffic.ts';
 import { carContact } from '../src/contact.ts';
+import { trafficStyleOf } from '../src/ai/trafficStyle.ts';
 // the levels importing these modules used to add (task 078 made it explicit)
 H.addHighwayLevel();
 const DENS = +(process.argv[2] || 1), PH = +(process.argv[3] || 60);
@@ -26,7 +28,7 @@ for (const preset of ['motorway', 'interstate', 'dual', 'walled',
   const tr = createTraffic({ rnd });
   let pS = H.roadFrame(lv, lv.spawn.x, lv.spawn.y, null).s, pOff = C[0], pV = 0;
   const place = () => { const p = H.roadPose(lv, pS, pOff); me.x = p.x; me.y = p.y; me.heading = p.h; me.vx = Math.cos(p.h) * pV; me.vy = Math.sin(p.h) * pV; };
-  place(); H.stepHighway(lv, me); tr.reset(lv, DENS);
+  place(); H.stepHighway(lv, me); tr.reset(lv, DENS, trafficStyleOf(process.env.STYLE || ''));
   const vis = (x, y, s) => { const ds = s - pS; if (ds < -VIEW_BEHIND || ds > VIEW_AHEAD) return false; const f = H.roadFrame(lv, x, y, s); return !f || Math.abs(f.off - pOff) < VIEW_SIDE; };
   const inView = (c) => { const f = H.roadFrame(lv, c.x, c.y, c._tS); c._tS = f && f.s; return f && vis(c.x, c.y, f.s); };
   let theirSide = 0, theirSteps = 0, theirV = 0;

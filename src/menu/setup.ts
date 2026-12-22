@@ -22,6 +22,7 @@ import { showAiDrivers, storedTune, storeTune, tuneLine } from './aidrivers.ts';
 import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import { addFinishRows } from './finishrow.ts';
 import { addGhostRow, ghostOnOf } from './ghostrow.ts';
+import { addTrafficStyleRows, trafficStyleOfSetup } from './trafficrow.ts';
 import { addPitRow, pitsOnOf } from './pitrow.ts';
 import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
@@ -406,7 +407,7 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
         ...(state.time !== undefined ? { time: state.time } : {}),
         ...learnerOpts(menu, level, state),
         ...(level.endless ? { traffic: state.traffic, litter: state.litter,
-          finish: state.finish ?? null } : {}),
+          trafficStyle: trafficStyleOfSetup(state), finish: state.finish ?? null } : {}),
         laps: state.opponents || state.rxRace ? (isStage(level) ? 1 : state.laps) : 0,
         livery: (profile.livery || {})[profile.active],
         tyre: (profile.tyres || {})[profile.active],
@@ -472,10 +473,10 @@ const isStage = (level: Level): boolean => !!level.stage || !!level.gen;
  * @returns the choices
  */
 function setupChoices(state: SetupState): Partial<SetupState> {
-  const { road, scenery, traffic, litter, learners, opponents, aiN, diff, aiCars, rxRace, laps,
-    time, aiTune, finish, ghost, pits } = state;
-  return { road, scenery, traffic, litter, learners, opponents, aiN, diff, aiCars, rxRace, laps,
-    time, aiTune, finish, ghost, pits };
+  const { road, scenery, traffic, litter, mix, driving, learners, opponents, aiN, diff, aiCars,
+    rxRace, laps, time, aiTune, finish, ghost, pits } = state;
+  return { road, scenery, traffic, litter, mix, driving, learners, opponents, aiN, diff, aiCars,
+    rxRace, laps, time, aiTune, finish, ghost, pits };
 }
 
 /**
@@ -560,6 +561,7 @@ export function showSetup(menu: Menu, level: Level, kept: Partial<SetupState> = 
   };
   addRoadTypeRow(panel, level, state);
   addTrafficSliders(menu, panel, level, state);
+  addTrafficStyleRows(menu, panel, level, state);
   // (the Test Centre: the traffic slider only - no AI, difficulty, laps, ghost, pits)
   if (isLearnerSite(level)) addLearnerSlider(menu, panel, state);
   else addRacingRows(menu, panel, level, state);

@@ -270,6 +270,15 @@ export const FIX = {
   // locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
+  // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
+  // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
+  // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was
+  hwtraffic: atLoad('hwtraffic'),
+  // ?trafficlife=1 (owner 12-22 "traffic mods"): the highway traffic shifts a little with the game
+  // clock's hour and the season - drifting and hesitant drivers late at night and in the early
+  // hours, more lorries by day, more vans on the commute (ai/trafficLife.ts); off, the traffic is
+  // as it was
+  trafficlife: atLoad('trafficlife'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
   // SELL opens FLOGGER, a parody used-car site: a swiped stack of adverts (a random car, condition,
   // spec and price, each with a shelf life: it ends and a new one replaces it), a SAVED list, and a

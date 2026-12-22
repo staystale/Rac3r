@@ -15,6 +15,8 @@ export interface TrafficDriving {
   laneChange: number;   // the chance of a lane change for no reason, per decision
   overtake: number;   // the chance a blocked car goes round on the wrong side
   indicateS: number; latV: number;   // s of indicating before a lane change, m/s sideways
+  driftShare: number;   // the share of new cars that weave across their lane (ai/trafficQuirk.ts)
+  wobbleShare: number;   // the share that drive hesitantly: uneven speed, late lane decisions
 }
 
 /** The traffic's style. */
@@ -23,7 +25,8 @@ export interface TrafficStyle { mix: TrafficMix; driving: TrafficDriving }
 export const DEFAULT_TRAFFIC_STYLE: TrafficStyle = {
   mix: { van: 1, rig: 1, bus: 1, quick: 1 },
   driving: { cruiseKmh: 0, fastShare: 0.2, fastKmh: [125, 150], headway: 1.1, gap0: 5,
-    laneChange: 0.004, overtake: 0.3, indicateS: 1.3, latV: 0.9 },
+    laneChange: 0.004, overtake: 0.3, indicateS: 1.3, latV: 0.9,
+    driftShare: 0, wobbleShare: 0 },
 };
 
 // the vehicles of each class (the rig is a trailer's tractor, dealt by ai/trafficRig.ts)
@@ -33,36 +36,42 @@ const BUS_IDS = ['routemonster', 'skool-bus', 'adl-enviro400'];
 const QUICK_IDS = ['lambo-awd', 'muscle-rwd', 'focust-st', 'em3-e46', 'lanced-evo6',
   'civvic-fk8'];
 
-/**
- * A style made from the default with parts changed.
- * @param mix the mix parts to change
- * @param driving the driving parts to change
- * @returns the style
- */
-const styleOf = (mix: Partial<TrafficMix>, driving: Partial<TrafficDriving>): TrafficStyle => ({
-  mix: { ...DEFAULT_TRAFFIC_STYLE.mix, ...mix },
-  driving: { ...DEFAULT_TRAFFIC_STYLE.driving, ...driving },
-});
+/** A preset: the parts of the default it changes. */
+interface Preset { mix?: Partial<TrafficMix>; driving?: Partial<TrafficDriving> }
 
-/** The presets a highway version may name. */
-export const TRAFFIC_STYLES: Record<string, TrafficStyle> = {
-  Mvan: styleOf({ van: 6 }, {}),
-  Mrig: styleOf({ rig: 2.5 }, {}),
-  Mbus: styleOf({ bus: 30 }, {}),
-  Mquick: styleOf({ quick: 8 }, { fastShare: 0.35 }),
-  Dslow: styleOf({}, { cruiseKmh: -15, fastShare: 0.05, headway: 1.6, overtake: 0.15 }),
-  Dfast: styleOf({}, { cruiseKmh: 10, fastShare: 0.4, fastKmh: [135, 165], headway: 0.8,
-    gap0: 4 }),
-  Dsudden: styleOf({}, { laneChange: 0.02, overtake: 0.5, indicateS: 0.5, latV: 1.4 }),
+/** The presets a highway version or the Test setup may name. */
+export const TRAFFIC_PRESETS: Record<string, Preset> = {
+  Mvan: { mix: { van: 6 } },
+  Mrig: { mix: { rig: 2.5 } },
+  Mbus: { mix: { bus: 30 } },
+  Mquick: { mix: { quick: 8 }, driving: { fastShare: 0.35 } },
+  Dslow: { driving: { cruiseKmh: -15, fastShare: 0.05, headway: 1.6, overtake: 0.15 } },
+  Dfast: { driving: { cruiseKmh: 10, fastShare: 0.4, fastKmh: [135, 165], headway: 0.8,
+    gap0: 4 } },
+  Dsudden: { driving: { laneChange: 0.02, overtake: 0.5, indicateS: 0.5, latV: 1.4 } },
+  Ddrift: { driving: { driftShare: 0.35 } },
+  Dwobble: { driving: { wobbleShare: 0.35 } },
 };
 
+/** The Test setup's MIX and DRIVING choices: the words and the preset each makes ('' = today's). */
+export const MIX_CHOICES: [string, string][] = [['TODAY\'S', ''], ['MORE VANS', 'Mvan'],
+  ['MORE LORRIES', 'Mrig'], ['MORE BUSES', 'Mbus'], ['MORE QUICK CARS', 'Mquick']];
+export const DRIVING_CHOICES: [string, string][] = [['TODAY\'S', ''],
+  ['SLOW AND STEADY', 'Dslow'], ['FAST', 'Dfast'], ['SUDDEN LANE CHANGES', 'Dsudden'],
+  ['DRIFTING', 'Ddrift'], ['HESITANT', 'Dwobble']];
+
 /**
- * A preset by name.
- * @param name the preset (a key of TRAFFIC_STYLES), or '' for today's traffic
+ * A style from presets.
+ * @param names the presets' names joined by '+' ('' = today's traffic); later ones win
  * @returns the style
  */
-export const trafficStyleOf = (name: string): TrafficStyle =>
-  TRAFFIC_STYLES[name] ?? DEFAULT_TRAFFIC_STYLE;
+export function trafficStyleOf(names: string): TrafficStyle {
+  const parts = names.split('+').map((name) => TRAFFIC_PRESETS[name]).filter(Boolean);
+  if (!parts.length) return DEFAULT_TRAFFIC_STYLE;
+  return parts.reduce((style: TrafficStyle, part) => ({
+    mix: { ...style.mix, ...part.mix }, driving: { ...style.driving, ...part.driving } }),
+  DEFAULT_TRAFFIC_STYLE);
+}
 
 /**
  * The weights of a vehicle table with the style's class multipliers applied; the table itself

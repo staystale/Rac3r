@@ -267,7 +267,37 @@ export const TEST_LIST: TestEntry[] = [
       + 'not add up, SPUM stock that changes on a reload, debt from a purchase, text cut off '
       + 'on a phone either way up, a highway run in another car than yours, wear that does not '
       + 'carry to the next run, a pay or rep that differs from the one shown or is paid twice, the '
-      + 'offer changing on a reload, anything different without the switch.',
+      + 'offer changing on a reload, anything different without the switch. HIGHWAY RUN follows '
+      + 'the game clock: only night versions at night, day versions by day, the run starts at the '
+      + 'live clock time and the night pay is the clock\'s.',
+  },
+  {
+    id: 'hwtraffic',
+    added: '2026-12-22',
+    name: 'Test highway: TRAFFIC MIX and TRAFFIC DRIVING pickers',
+    where: 'Test link + &hwtraffic=1: TEST MODE, a highway, setup',
+    try: 'Under the TRAFFIC and LITTER sliders are two buttons, TRAFFIC MIX and TRAFFIC DRIVING; '
+      + 'a tap steps to the next choice. MIX: TODAY\'S, MORE VANS, MORE LORRIES, MORE BUSES, MORE '
+      + 'QUICK CARS. DRIVING: TODAY\'S, SLOW AND STEADY, FAST, SUDDEN LANE CHANGES, DRIFTING (some '
+      + 'cars weave slowly across their lane, slower than the rest), HESITANT (uneven speed, a '
+      + 'short slow-down now and then, late lane changes). Start and watch the road: the choice '
+      + 'shows in who is on it and how they drive. The racing AI is not changed.',
+    wrong: 'A button that does nothing, text cut off or overlapping on a phone either way up, a '
+      + 'drifting car you cannot read or avoid, traffic crashing into itself, any change with '
+      + 'both on TODAY\'S or without the switch.',
+  },
+  {
+    id: 'trafficlife',
+    added: '2026-12-22',
+    name: 'Highway traffic shifts with the hour and the season',
+    where: 'Test link + &trafficlife=1: any highway (START HOUR in the setup picks the time)',
+    try: 'Drive a highway at 02:00 and at 13:00. Late at night and in the early hours a few cars '
+      + 'weave slowly across their lane over the lines (drifting drivers) and a few drive '
+      + 'hesitantly; by day there are more lorries, on the morning and evening commute more '
+      + 'vans; winter traffic is a little slower with bigger gaps. The shift is small: the road '
+      + 'should look like today\'s most of the time.',
+    wrong: 'A different road without the switch, a drifter that cannot be seen or passed, '
+      + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
   },
   {
     id: 'storyhub',

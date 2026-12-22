@@ -157,8 +157,8 @@ export const RESET_ANG = [5, 15];     // deg back toward the road, random in thi
 // road - half the car's track, plus its rear's swing out at the reset angle, plus this margin
 const RESET_IN_MARGIN = 0.15;
 
-/** @returns the traffic style of the Story run under way (today's when there is none) */
-const storyTrafficStyle = () => trafficStyleOf(storyRunNow()?.version.style ?? '');
+/** @returns the style of the highway traffic this launch asked for (today's when none) */
+const trafficStyleNow = () => trafficStyleOf(shared.trafficStyle ?? '');
 
 /**
  * How far in from the road's edge a reset puts the car's centre.
@@ -501,7 +501,7 @@ function startField() {
   startMission();   // (the mission's start and counters)
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")
   game.traffic.reset(LEVEL.endless ? hwLevel() : null, shared.trafficDensity,
-    storyTrafficStyle());
+    trafficStyleNow());
   // (a level's parked cars: Level.bays that name a car)
   if (LEVEL.bays) game.traffic.parkBays(LEVEL.bays);
   // (its roaming learner cars, after the bay cars are parked)

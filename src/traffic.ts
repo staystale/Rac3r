@@ -35,8 +35,8 @@ export { PER_LANE };
 /** The highway traffic: the factory makes one context and returns the traffic object. */
 export function createTraffic({ rnd = Math.random } = {}) {
   const ctx: TrafficCtx = {
-    rnd, style: DEFAULT_TRAFFIC_STYLE, list: [], level: null, want: 0, placed: 0, recycled: 0,
-    visHits: 0, cars: [], ourSide: [],
+    rnd, style: DEFAULT_TRAFFIC_STYLE, baseStyle: DEFAULT_TRAFFIC_STYLE, list: [], level: null,
+    want: 0, placed: 0, recycled: 0, visHits: 0, cars: [], ourSide: [],
   };
   return {
     cars: ctx.cars,
@@ -45,7 +45,8 @@ export function createTraffic({ rnd = Math.random } = {}) {
     // (the style: the mix and the driving of this run's traffic; none = today's)
     reset: (nextLevel: HighwayLevel | null, density: number,
       style: TrafficStyle = DEFAULT_TRAFFIC_STYLE) => {
-      ctx.style = style;
+      ctx.style = ctx.baseStyle = style;
+      ctx.lifeMinute = undefined;
       resetTraffic(ctx, nextLevel, density);
     },
     step: (dt: number, args: StepArgs) => {

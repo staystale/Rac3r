@@ -11,6 +11,8 @@ import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
 import { storyDay } from '../story/storyday.ts';
+import { clockNow } from '../story/hwclock.ts';
+import { hourText } from '../world/clock.ts';
 import { litterWords, offerNow, trafficWords } from '../story/highwayrun.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
@@ -23,12 +25,10 @@ import type { OwnedCar } from '../story/save.ts';
 // the endless highway's level id
 const HIGHWAY_LEVEL = 'highway';
 
-const clock = (hour: number): string => String(hour).padStart(2, '0') + ':00';
-
 /** @returns the run on offer now, or null (no save) */
 function offer(): HighwayVersion | null {
   const save = storyStore().save;
-  return save ? offerNow(storyDay(), save) : null;
+  return save ? offerNow(storyDay(), save, clockNow()) : null;
 }
 
 /** @returns the car you would drive: the one at home, as you own it */
@@ -75,7 +75,7 @@ function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
   hideMenu(menu);
   menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery, ai: 0,
     traffic: version.traffic, litter: version.litter, finish: version.finishCode,
-    time: version.hour, levels: car.levels, tyre: setOnCar(car).tyre,
+    time: version.isFirst ? version.hour : null, levels: car.levels, tyre: setOnCar(car).tyre,
     livery: (menu.profile.livery || {})[car.carId],
     story: { carUid: car.id, version } });
 }
@@ -102,7 +102,7 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
     + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
   addFact(box, 'TRAFFIC', trafficWords(version.traffic));
   addFact(box, 'LITTER', litterWords(version.litter));
-  addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + clock(version.hour));
+  addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
   addFact(box, 'REP FOR A FINISH', '+' + version.rep);
   addElement(panel, 'div', 'NO ENTRY FEE. ' + (version.isFirst ? 'JUST SURVIVE. ' : '')

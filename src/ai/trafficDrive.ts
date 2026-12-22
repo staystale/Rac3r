@@ -5,6 +5,7 @@ import type { TrafficCtx } from "./trafficCtx.ts";
 import { crossLanes, leanAway } from "./trafficAcross.ts";
 import { findLead, laneDecisions } from "./trafficLane.ts";
 import type { DriveEnv } from "./trafficLane.ts";
+import { paceOf, stepQuirk } from "./trafficQuirk.ts";
 import { carryKinematic, drivePhysics } from "./trafficPhys.ts";
 import { driveBroken, mayBreak } from "./trafficBreak.ts";
 import { driveSpeeder } from "./trafficSpeeder.ts";
@@ -83,11 +84,12 @@ export function driveOne(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
     // (in the nearside lane, edged toward the hard shoulder - ai/trafficYield.ts)
     env = edgeOver(slot, env, ctx.level!._cfg.shoulder, isYielding(slot, env));
   }
+  stepQuirk(slot, env.dt);
   const target = speedTarget(ctx, slot, lead, gap), brakeX = target.brakeX;
   // (asked over with the lane on its left taken alongside, it eases off to drop in
   // behind - ai/trafficYield.ts)
   // (and one that cannot get across to its exit in time eases off for a gap - 1 with no trip)
-  const vTarget = target.vTarget * yieldSlowing(slot) * tripSlowing(slot);
+  const vTarget = target.vTarget * yieldSlowing(slot) * tripSlowing(slot) * paceOf(slot);
   // ---- LOD (MEASURED, tools/_tfprof: applyGround alone is ~17 us per car-step,
   // 18 cars = 0.57 ms a step = a phone frame's budget gone): a car OUT OF VIEW and > PHYS_NEAR
   // m from every real car (you, the AI) is KINEMATIC — the same decisions, then carried
