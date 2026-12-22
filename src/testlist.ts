@@ -336,16 +336,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'it judges nothing new. Mission 1 says SIGNAL RIGHT, THEN PULL OUT, then STOP IN THE '
       + 'PAINTED BOX and BRAKE GENTLY, STOP BEFORE THE THICK LINE; mission 2 the ring, each '
       + 'roundabout and the finish line; mission 3 a line for each cone (the other side each '
-      + 'time) and the box; mission 4 the bays and turns (SIGNAL IN GOOD TIME). Only mission 5 '
-      + 'says EXAMINER. The first cards also say: tap the right arrow (or E) before pulling out, '
-      + 'signal left before leaving a roundabout, LEFT RIGHT LEFT, signal every turn, and mission '
-      + '4 has a last card, WHAT THE TEST ADDS.',
+      + 'time) and the box; mission 4 stays in car park A (nose into a marked bay, reverse out and '
+      + 'drive on through a painted box on the aisle, then back into the next marked bay: no drive '
+      + 'to car park B). Only mission 5 says EXAMINER. The first cards also say: tap the right '
+      + 'arrow (or E) before pulling out, signal left before leaving a roundabout, LEFT RIGHT '
+      + 'LEFT, and mission 4 has a last card, WHAT THE TEST ADDS. Round 2 (owner 12-21): mission 2 '
+      + 'says INDICATE LEFT (the arrow or Q) at every ring roundabout; each box goes away by '
+      + 'itself after a reading time (about 1.2 s + 0.06 s a letter, 2.5 to 7 s) and comes back for '
+      + 'the next line (the cards and H still hold every step); IN THE DARK (test with &night=0.8) '
+      + 'the first line of a lesson or the test is IT IS DARK. PUT YOUR LIGHTS ON FIRST: TAP LIGHTS, '
+      + 'gone once the lights are on, never a fault.',
     wrong: 'A line that names two possible junctions at once, a turn you took as told that never '
       + 'counts (the test stuck), silence after a wrong turn, a signal minor when you did signal '
       + 'the right way in good time, a reminder that shows again and again, the box covering the '
       + 'road ahead or a control, a keep-left minor you did not earn, a teacher line that is wrong '
       + 'for where you are (a turn that is not the next one, text cut off or over a control), a '
-      + 'lesson that fails you for something new, or anything different with the switch off.',
+      + 'lesson that fails you for something new, a box that stays up too long or goes before '
+      + 'you could read it, a night line that stays after the lights are on, or anything '
+      + 'different with the switch off.',
   },
   {
     id: 'tclayout4',
