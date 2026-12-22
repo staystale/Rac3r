@@ -44,6 +44,7 @@ import { YASMARINA_LEVELS } from "./yasmarina-venue.ts";
 import { HOCKENHEIM_LEVELS } from "./hockenheim-venue.ts";
 import { MUGELLO_LEVELS } from "./mugello-venue.ts";
 import { ALBERTPARK_LEVELS } from "./albertpark-venue.ts";
+import { INTERLAGOS_LEVELS } from "./interlagos-venue.ts";
 import { BATHURST_LEVELS } from "./bathurst-venue.ts";
 import { MOANACO_LEVELS } from "./moanaco-venue.ts";
 import { WOBBLY_LEVELS } from "./wobbly-venue.ts";
@@ -305,6 +306,8 @@ export const LEVELS: Level[] = [
   ...MUGELLO_LEVELS,
   // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (albertpark-venue.ts)
   ...(FIX.albertpark ? ALBERTPARK_LEVELS : []),
+  // ?interlagos=1: Interlagoon, the Interlagos Grand Prix circuit (interlagos-venue.ts)
+  ...(FIX.interlagos ? INTERLAGOS_LEVELS : []),
   // Bathworst, the Mount Panorama Circuit (bathurst-venue.ts; passed 11-11)
   ...BATHURST_LEVELS,
   // Moanaco, the Circuit de Monaco and its tunnel (moanaco-venue.ts; passed 11-11)

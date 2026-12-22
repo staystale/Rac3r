@@ -42,6 +42,7 @@ export const LAP_METRES: Record<string, number> = {
   'grass-track': 443.2,
   'hockenheim': 2238.5,
   'holyjeez': 1206.3,
+  'interlagos': 2155.8,
   'japan': 2500.0,
   'killder': 1966.4,
   'knobhill': 930.5,

@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'interlagos',
+    added: '2026-12-22',
+    name: 'Interlagoon: the Interlagos Grand Prix circuit (Sao Paulo) at 1/2 (2.2 km), hilly, '
+      + 'anticlockwise, gravel at the slow corners',
+    where: 'Test link + &interlagos=1: TRACK SELECT, F1 CIRCUITS, Interlagoon',
+    try: 'A lap: the pit straight and the pits on the left, downhill to the Senna S, the Curva do '
+      + 'Sol, the long Reta Oposta, the Descida do Lago, the Ferradura, the Pinheirinho hairpin, '
+      + 'the Bico de Pato, the Mergulho, the Juncao and the climb back to the line; then a race '
+      + 'with the AI. Look at the stands, the catch fences and the hill.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
+      + 'lap, buildings or trees on the road, the pit lane not joining the track, the climb '
+      + 'or the drop looking wrong, anything different with the switch off.',
+  },
+  {
     id: 'btccclass',
     added: '2026-12-22',
     name: 'BTCC cars: eight more in touring / BTCC (batch 18 chunk 3); the WRC cars quicker',
