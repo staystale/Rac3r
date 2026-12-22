@@ -129,7 +129,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) {
   await poor.page.screenshot({ path: `${OUT}upgrade-toodear-${tag}.png` });
   const locked = await poor.page.locator('#menu button.go.is-locked').count();
   const text = await poor.page.locator('#menu button.go').innerText();
-  await poor.page.locator('#menu button.go').click();
+  await poor.page.locator('#menu button.go').click({ force: true });
   await poor.page.waitForTimeout(600);
   const stay = await saved(poor.page);
   check(`${tag} too dear: greyed (${text}), no purchase, no debt`, locked === 1
