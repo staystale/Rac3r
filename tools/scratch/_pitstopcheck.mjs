@@ -30,7 +30,7 @@ try {
     const car = window.__game.car;
     Object.assign(car, { x: one.x, y: one.y, heading: one.heading, vx: one.v * Math.cos(one.heading),
       vy: one.v * Math.sin(one.heading), yawRate: 0 });
-    car._p = null;
+    car._p = null; car.rigReset = true;
   }, pose);
   const lane = await page.evaluate(async () => {
     const pits = window.__game.level.pits;
