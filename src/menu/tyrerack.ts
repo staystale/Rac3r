@@ -108,8 +108,13 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   const frame = () => {
     if (!hub || !save) return;
     const screen = hub.size();
-    rackHost.style.maxHeight = '';
     rackHost.style.overflowY = 'auto';
+    if (screen.w > screen.h) {
+      sideColumn(panel, rackHost);
+      hub.frameRack(freeBeside(panel.getBoundingClientRect(), screen), save.rack?.length ?? 0);
+      return;
+    }
+    rackHost.style.maxHeight = '';
     const fixedPx = panel.offsetHeight - rackHost.offsetHeight;
     rackHost.style.maxHeight = Math.max(MIN_LIST_PX, screen.h * PANEL_SHARE - fixedPx) + 'px';
     hub.frameRack(freeBeside(panel.getBoundingClientRect(), screen), save.rack?.length ?? 0);
@@ -136,6 +141,22 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
 // the share of the screen's height the TYRE RACK panel may take, and the least its list is given
 // (px)
 const PANEL_SHARE = 0.6, MIN_LIST_PX = 90;
+
+// the hub's menu column width in landscape: min(300px, 38vw) (storystrip.ts)
+const COLUMN_PX = 300, COLUMN_VW = 0.38;
+
+ * Landscape: the panel becomes the hub's left menu column (the full height, the list scrolling)
+ * and the scene shows on the right.
+ * Landscape: the panel becomes the hub's left menu column (the full height, the list scrolling) and the scene shows on the right.
+ * @param panel the panel
+ * @param list the list of sets (it takes the height left)
+ */
+function sideColumn(panel: HTMLElement, list: HTMLElement): void {
+  Object.assign(panel.style, { position: 'absolute', left: '0', top: '0',
+    bottom: '0', margin: '0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
+    width: `min(${COLUMN_PX}px, ${COLUMN_VW * 100}vw)` });
+  Object.assign(list.style, { flex: '1 1 auto', minHeight: '0', maxHeight: 'none' });
+}
 
 /**
  * The biggest part of the screen a panel leaves free (above, below, left or right of it).
