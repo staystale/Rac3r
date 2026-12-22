@@ -10,9 +10,8 @@
 // carries each square's LEVEL AREA (1..4, coverfield.ts AREA_KINDS: the level's own snow, ice,
 // water, packed snow), whose own levels are tried before the weather's; a bare
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
-import {
-  FUEL_LOOK, GLASS_LOOK, MILK_LOOK, OIL_LOOK, STAIN_LOOK, WATER_LOOK, glslList,
-} from "./coverlooks.ts";
+import { GLASS_LOOK, LIQUID_LOOKS, STAIN_LOOK, glslList } from "./coverlooks.ts";
+import { FIX } from "../core/fixes.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -57,6 +56,15 @@ const MILK_STAIN_CODE = FUEL_STAIN_CODE + 1;
  */
 const stainGlsl = (look: { body: number[]; alpha: number; rim: number }): string =>
   `vec4(vec3(${glslList(look.body)}), rim ? ${glslList([look.rim])} : ${glslList([look.alpha])})`;
+
+/**
+ * The four liquids' colours of one kind as a GLSL vector list.
+ * @param type the GLSL type, vec3 or vec4
+ * @param field the look's colour: body, sheen or rim
+ * @returns "vecN(..), vecN(..), ..."
+ */
+const liquidVecs = (type: 'vec3' | 'vec4', field: 'body' | 'sheen' | 'rim'): string =>
+  LIQUID_LOOKS.map((look) => `${type}(${glslList(look[field])})`).join(', ');
 
 // a full-screen quad without vertex data
 const VERTEX = `#version 300 es
@@ -141,6 +149,20 @@ int kindOf(ivec2 square, out float depth) {
   depth = frostLevel - catchValue.r;
   return 2;
 }
+// the four liquids' looks, one branch: water, oil, fuel, milk (render/coverlooks.ts); the
+// diagonal streaks lie on all four with ?oneliquid, on the three spills as before without it
+const float WATER_STREAK = ${FIX.oneliquid ? '1.0' : '0.0'};
+const vec3 LIQUID_BODY[4] = vec3[4](${liquidVecs('vec3', 'body')});
+const vec3 LIQUID_SHEEN[4] = vec3[4](${liquidVecs('vec3', 'sheen')});
+const vec4 LIQUID_RIM[4] = vec4[4](${liquidVecs('vec4', 'rim')});
+const float LIQUID_SHARE[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.sheenShare))});
+const float LIQUID_ALPHA[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.alpha))});
+const float LIQUID_THICK[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.thickAlpha))});
+const float LIQUID_STREAK[4] = float[4](WATER_STREAK, 1.0, 1.0, 1.0);
+// the liquid a field kind is (water 1, oil 5, fuel 7, milk 8), or -1
+int liquidOf(int kind) {
+  return kind == 1 ? 0 : kind == 5 ? 1 : kind == 7 ? 2 : kind == 8 ? 3 : -1;
+}
 // each cover's look (owner: ice, water and packed snow looked too alike): water dark and clear,
 // ice a glassy cyan with shine streaks, packed snow a neutral grey-white with a fine grain per
 // square, fresh snow white; oil black with a dark purple sheen and edges (owner), the ice's
@@ -149,32 +171,13 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
   if (kind == 9) return ${stainGlsl(STAIN_LOOK.oil)};
   if (kind == 10) return ${stainGlsl(STAIN_LOOK.fuel)};
   if (kind == 11) return ${stainGlsl(STAIN_LOOK.milk)};
-  if (kind == 5) {
+  int liquid = liquidOf(kind);
+  if (liquid >= 0) {
     float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
-    return rim ? vec4(${glslList(OIL_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(OIL_LOOK.body)}), vec3(${glslList(OIL_LOOK.sheen)}),
-        max(sheen, streak) * ${glslList([OIL_LOOK.sheenShare])}),
-        ${glslList([OIL_LOOK.alpha])} + ${glslList([OIL_LOOK.thickAlpha])} * thick);
-  }
-  if (kind == 7) {
-    float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
-    return rim ? vec4(${glslList(FUEL_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(FUEL_LOOK.body)}), vec3(${glslList(FUEL_LOOK.sheen)}),
-        max(sheen, streak) * ${glslList([FUEL_LOOK.sheenShare])}),
-        ${glslList([FUEL_LOOK.alpha])} + ${glslList([FUEL_LOOK.thickAlpha])} * thick);
-  }
-  if (kind == 8) {
-    float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
-    return rim ? vec4(${glslList(MILK_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(MILK_LOOK.body)}), vec3(${glslList(MILK_LOOK.sheen)}),
-        max(sheen, streak) * ${glslList([MILK_LOOK.sheenShare])}),
-        ${glslList([MILK_LOOK.alpha])} + ${glslList([MILK_LOOK.thickAlpha])} * thick);
-  }
-  if (kind == 1) {
-    return rim ? vec4(${glslList(WATER_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(WATER_LOOK.body)}), vec3(${glslList(WATER_LOOK.sheen)}),
-        sheen * ${glslList([WATER_LOOK.sheenShare])}),
-        ${glslList([WATER_LOOK.alpha])} + ${glslList([WATER_LOOK.thickAlpha])} * thick);
+    return rim ? LIQUID_RIM[liquid]
+      : vec4(mix(LIQUID_BODY[liquid], LIQUID_SHEEN[liquid],
+        max(sheen, streak * LIQUID_STREAK[liquid]) * LIQUID_SHARE[liquid]),
+        LIQUID_ALPHA[liquid] + LIQUID_THICK[liquid] * thick);
   }
   if (kind == 2) {
     float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;

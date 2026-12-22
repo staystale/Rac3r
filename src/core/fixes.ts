@@ -322,6 +322,11 @@ export const FIX = {
   // own rate"): a tyre on a liquid cools toward the air - milk 0.17, fuel 0.10, oil 0.08 1/s, as
   // wet ground's 0.18 (world/wet.ts liquidSurface); off, liquids only cost grip, as before
   fluidcool: atLoad('fluidcool'),
+  // ?oneliquid=1 (owner 12-22: "water, milk, fuel and oil: one system, always the same"): the four
+  // liquids share one wipe rule (a chance a pass clears the cell, each liquid's own: water ~2.6
+  // passes, the others ~16), one drying rule (fuel quickest, oil barely), rain thinning the spilled
+  // ones slowly, spray and tyre marks for all, one look in the field's shader (world/liquids.ts)
+  oneliquid: atLoad('oneliquid'),
   // ?saltsplit=1 (owner 12-22: "only ever different surfaces if they look and behave different"):
   // SALT CRUST whiter and saltier, a pass harder to break, mostly to dirt; SALT LAKE the cracked
   // playa look, a touch less grip, mostly to mud (sometimes dirt or gravel) - the alley's lane and

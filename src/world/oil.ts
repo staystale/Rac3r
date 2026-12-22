@@ -16,7 +16,9 @@ import { fieldCoverAt } from "./coverfield.ts";
 import { PASS } from "./pass.ts";
 import { noteLiquid } from "../liquidqueue.ts";
 import { isLiquidCover } from "./wet.ts";
-import { WEATHER } from "./weather.ts";
+import { WEATHER, weatherRuns } from "./weather.ts";
+import { FIX } from "../core/fixes.ts";
+import { liquidDiluted, liquidDries } from "./liquids.ts";
 import { clearStain, isStain, setSoaked, soakedFor } from "./soak.ts";
 import type { WearCell } from "./types.ts";
 
@@ -241,12 +243,35 @@ function spreadIntoWater(cell: WearCell): void {
  */
 function wearsAway(cell: WearCell): boolean {
   if (Math.random() < OIL_SPREAD_SHARE) return false;
+  dropLiquid(cell);
+  return true;
+}
+
+/**
+ * Takes a spilled liquid off its cell: the ground shows.
+ * @param cell the liquid cell (changed in place)
+ */
+function dropLiquid(cell: WearCell): void {
   cell.cover = null;
   cell.oilGen = 0;
   cell.current = cell.base;
   wearDirty.push(cell);
   oilCells.delete(cell);
-  return true;
+}
+
+/**
+ * Whether a spilled liquid cell fades this tick: with ?oneliquid by the shared rules (it dries by
+ * its evaporation in a dry spell, rain dilutes it slowly); else only milk, by the rain's wash.
+ * @param cell the liquid cell
+ * @returns true when it faded
+ */
+function fadesAway(cell: WearCell): boolean {
+  if (FIX.oneliquid) {
+    const kind = cell.cover!;
+    if (WEATHER.rain > 0) return liquidDiluted(kind, SPREAD_TICK_S);
+    return weatherRuns() && liquidDries(kind, WEATHER.trackC, SPREAD_TICK_S);
+  }
+  return cell.cover === 'milk' && WEATHER.rain > MILK_RAIN && Math.random() < MILK_WASH;
 }
 
 /**
@@ -267,21 +292,12 @@ export function stepOil(dt: number): void {
       setSoaked(cell, soakedFor(cell) + SPREAD_TICK_S);
       if (soakedFor(cell) >= (SOAK_S[cell.base] || SPREAD_TICK_S)) {
         clearStain(cell);
-        cell.cover = null;
-        cell.oilGen = 0;
-        cell.current = cell.base;
-        wearDirty.push(cell);
-        oilCells.delete(cell);
+        dropLiquid(cell);
       }
       continue;
     }
-    // (milk, unlike oil and fuel, is rain's: a share of its cells washes off each tick)
-    if (cell.cover === 'milk' && WEATHER.rain > MILK_RAIN && Math.random() < MILK_WASH) {
-      cell.cover = null;
-      cell.oilGen = 0;
-      cell.current = cell.base;
-      wearDirty.push(cell);
-      oilCells.delete(cell);
+    if (fadesAway(cell)) {
+      dropLiquid(cell);
       continue;
     }
     spreadIntoWater(cell);

@@ -16,6 +16,8 @@ export const FUEL_LOOK = { body: [0.16, 0.11, 0.04], sheen: [0.58, 0.52, 0.80],
   rim: [0.45, 0.40, 0.62, 0.30], sheenShare: 0.7, alpha: 0.6, thickAlpha: 0.14 };
 export const MILK_LOOK = { body: [0.93, 0.92, 0.88], sheen: [1.0, 1.0, 0.97],
   rim: [0.93, 0.92, 0.88, 0.3], sheenShare: 0.35, alpha: 0.88, thickAlpha: 0.06 };
+// the four liquids' looks in the order the field's shader indexes them: water, oil, fuel, milk
+export const LIQUID_LOOKS = [WATER_LOOK, OIL_LOOK, FUEL_LOOK, MILK_LOOK];
 // a liquid SOAKED into soft ground (?fluidsoak, world/oil.ts): a darker stain of the ground, no
 // sheen, its rim a faint edge so the stain ends soft; body 0..1 rgb and alpha, by liquid
 export const STAIN_LOOK = {
