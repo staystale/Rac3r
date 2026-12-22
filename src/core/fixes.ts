@@ -215,6 +215,12 @@ export const FIX = {
   // it comes down through cloud onto the new level (game/transitclouds.ts, transit.ts,
   // hubscene.ts); off, the fly with its soft edge as it was
   flyclouds: atLoad('flyclouds') && atLoad('storyhub') && atLoad('story'),
+  // ?flylive=1 (needs ?storyhub=1): the Story fly over the LIVE game the whole way: the camera
+  // lifts off the live menu race and lands live on your home (built at start-up, so it changes in
+  // an instant); where the level changes, the real last frame glides on over it and fades into the
+  // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left (still
+  // built); off, the fly as it was
+  flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
   // JCBEE; sponsors.ts): the STYLE
   // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and

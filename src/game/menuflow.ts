@@ -25,6 +25,7 @@ import { shared, game } from './state.ts';
 import { resultsInfo } from '../ui/reportrun.ts';
 import { wornNumber } from './racenumber.ts';
 import { endHub, standVehicle, holdGuess } from './hubscene.ts';
+import { FIX } from '../core/fixes.ts';
 import { parkCar } from '../ai/standing.ts';
 import { reset } from '../vehicle.ts';
 import {
@@ -166,6 +167,9 @@ function menuLevel(): string {
   return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : shared.DEMO_LEVEL;
 }
 
+// the menu race's track the last time it ran (?flylive: the fly back from your home lands there)
+let lastMenuId: string | null = null;
+
 // ---- MENU WIRING (only with ?menu=1 for now)
 /**
  * Back to the menu: the race behind it (a new one, on another level mostly). The
@@ -187,7 +191,9 @@ export function enterMenu(quiet = false) {
     return;
   }
   leaveRace();
-  const menuId = picked ?? menuLevel();
+  // (?flylive: the fly back lands on the menu track it left - still built, so no build in the fly)
+  const isBackToLast = FIX.flylive && quiet && !!lastMenuId && lastMenuId !== LEVEL.id;
+  const menuId = picked ?? (isBackToLast ? lastMenuId! : menuLevel());
   if (LEVEL.id !== menuId) selectLevel(menuId); else doRestart();
   startMenuRace();
 }
@@ -273,6 +279,7 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
 
 /** The menu race's camera car (your car from the garage, in its paint) and its driver. */
 function startMenuRace() {
+  lastMenuId = LEVEL.id;
   // the camera car: YOUR car from the garage, in its paint and number (owner 11-01)
   const profile = loadProfile(), demoCar = profile ? profile.active : shared.DEMO_CAR;
   if (game.car.spec.id !== demoCar) selectCar(demoCar);

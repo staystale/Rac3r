@@ -10,6 +10,8 @@ import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER, IS_CLOUD_FLY, bankSpan,
   placeBank, moveBank, removeBank, startCloudTransit } from './transit.ts';
 import { FY0, FY1 } from '../world/bounds.ts';
+import { FIX } from '../core/fixes.ts';
+import { startHandOver, fadeHandOver } from './handover.ts';
 
 /** A rectangle of the screen, css px. */
 export interface Free { x: number; y: number; w: number; h: number }
@@ -338,6 +340,10 @@ function worldEdgePx(way: number, centreY: number, ppm: number): number {
  * @param arrived called when the scenery covers the screen
  */
 export function flyOut(way: number, arrived: () => void): void {
+  if (FIX.flylive) {
+    flyOutLive(way, arrived);
+    return;
+  }
   if (IS_CLOUD_FLY) {
     flyOutClouds(way, arrived);
     return;
@@ -401,6 +407,7 @@ function travelTable(base: number, edgeMs: number): number[] {
  * @returns the ms from now at which the landing is a good way down (the menu pieces rock in)
  */
 export function flyIn(way: number): number {
+  if (FIX.flylive) return flyInLive(way);
   if (IS_CLOUD_FLY) return flyInClouds(way);
   const base = zoomNow(), table = travelTable(base, EDGE_MS), total = table[TRAVEL_STEPS];
   const feather = FEATHER * shared.renderer.H, whole = EDGE_MS + LAND_MS;
@@ -507,4 +514,59 @@ function flyInClouds(way: number): number {
   // (the home's menu comes in as the bank clears, not while it still covers the view)
   const clearMs = (lengthPx + height - coverAt) / near * 1000 * CLEAR_SHARE;
   return wait + enterMs + Math.max(edgeMs + ROCK_AT * LAND_MS, clearMs) * FLY_SLOW;
+}
+
+// THE LIVE FLY (?flylive; game/handover.ts): the cruise at the peak, screen heights a second (the
+// speed the hand-over's picture glides on at)
+const LIVE_CRUISE = 0.9;
+// css px the level's world edge may come onto the screen before the hand-over is made early
+const LIVE_EDGE_PX = 0;
+
+/**
+ * THE LIVE FLY's lift-off: the camera climbs and speeds up over the live level (no blur, no
+ * scenery picture); at the top - or sooner, before the level's world edge comes into view - the
+ * screen as it is is handed over to a gliding picture of itself, and the level changes under it.
+ * @param way +1 flying to the home (north: the picture moves down), -1 back to the menu race
+ * @param arrived called at the hand-over (the level is changed in it)
+ */
+function flyOutLive(way: number, arrived: () => void): void {
+  const landing = way > 0 ? fitZoom(guessArea()) : Infinity;
+  const base = zoomNow(), height = shared.renderer.H;
+  peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(base, landing));
+  cruise = height * LIVE_CRUISE;
+  const startY = shared.renderer.cam.y;
+  let offset = 0, before = 0, speed = 0, isAtEdge = false;
+  runClock(LIFT_MS * FLY_SLOW, (share) => {
+    const time = share * LIFT_MS, zoom = zoomTo(base, smooth(share));
+    speed = cruise * share * share;
+    offset -= way * speed * ((time - before) / 1000) / (basePpm() * zoom);
+    before = time;
+    setLift(offset, zoom, 0);
+    isAtEdge = worldEdgePx(way, startY + offset, basePpm() * zoom) > LIVE_EDGE_PX;
+  }, () => {
+    startHandOver(shared.canvas, { way, speed }, FLY_SLOW);
+    arrived();
+  }, () => !isAtEdge);
+}
+
+/**
+ * THE LIVE FLY's landing: the camera is put at the peak over the new level, moving at the cruise;
+ * once the new level has drawn two frames the hand-over's picture fades into it, and the camera
+ * slows and comes down on the new level's held view.
+ * @param way the same way flyOut was given
+ * @returns the ms from now at which the landing is a good way down (the menu pieces rock in)
+ */
+function flyInLive(way: number): number {
+  const base = zoomNow(), table = travelTable(base, 0), total = table[TRAVEL_STEPS];
+  const place = (share: number) => {
+    const done = table[Math.min(TRAVEL_STEPS, Math.round(share * TRAVEL_STEPS))];
+    setLift(way * (total - done), zoomTo(base, 1 - smooth(share)), 0);
+  };
+  place(0);
+  // (two frames of the new level drawn under the picture, then it fades and the landing runs)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    fadeHandOver(FLY_SLOW);
+    runClock(LAND_MS * FLY_SLOW, place, clearLift);
+  }));
+  return (ROCK_AT * LAND_MS + 50) * FLY_SLOW;
 }
