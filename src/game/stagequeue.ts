@@ -5,6 +5,7 @@
 // driver steering, and stops on its spot - the next car on your start spot, where it waits for its
 // own green (game/order.ts carHeld) and is timed from it (grid.ts placeStageCar: its start).
 import { holdSpeed } from '../ai/formation.ts';
+import { reset } from '../vehicle.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { LEVEL } from '../world/state.ts';
 import { STAGE_GAP_M } from './grid.ts';
@@ -87,4 +88,18 @@ export function queueInput(entry: AiEntry, want: CarInput): CarInput | null {
     return { steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 };
   const target = QUEUE_CREEP_MS * Math.min(1, toGo / QUEUE_EASE_M);
   return { ...holdSpeed(speed, target), steer: want.steer, handbrake: 0, reverse: 0 };
+}
+
+/**
+ * A late starter's own green: a car queued past the run-up stands off the road (no progress), where
+ * its driver has no road to follow; at its green it is placed on your start spot, as every earlier
+ * starter's turn on that spot was, and drives from the line.
+ * @param entry the AI
+ */
+export function startFromLine(entry: AiEntry): void {
+  const car = entry.car;
+  if (!LEVEL.stage || (car._slot ?? 0) <= 0 || carHeld(car) || car._prog !== undefined) return;
+  const spawn = LEVEL.spawn;
+  reset(car, spawn.x, spawn.y, spawn.heading);
+  entry.drv.relocate();
 }
