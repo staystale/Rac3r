@@ -95,7 +95,7 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   addElement(panel, 'div', version.name + ' · ' + version.mood, 'sub');
   const box = addElement(panel, 'div', '', 'picker');
   const row = ROSTER.find((each) => each.id === car.carId);
-  addFact(box, 'YOUR CAR', row ? row.name : car.carId);
+  addFact(box, 'CAR', row ? row.name : car.carId);
   addFact(box, 'LENGTH', version.km + ' KM');
   addFact(box, 'TRAFFIC', trafficWords(version.traffic));
   addFact(box, 'LITTER', litterWords(version.litter));
