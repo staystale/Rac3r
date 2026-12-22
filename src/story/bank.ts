@@ -7,7 +7,7 @@ import { MAX_PAYMENTS, START_MONEY, cleanWords } from './save.ts';
 
 // pounds: the most a loan limit is (at the top rep), and the limit at rep 0
 export const LIMIT_TOP = 100000, LIMIT_START = 2000;
-// the rep that earns the top limit (the mansion's, story/homes.ts: 95, plus a little)
+// the rep that earns the top limit (its own number: the homes' rep steps are in story/homes.ts)
 export const LIMIT_REP = 100;
 // pounds: limits are rounded to this
 const LIMIT_ROUND = 100;

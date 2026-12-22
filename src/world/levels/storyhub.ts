@@ -11,7 +11,7 @@ import { prepBumps } from '../terrain.ts';
 import { lineSteps } from './tcgeo.ts';
 import { fieldHedgeBeds, fieldTrees, fieldZones, hedgeBeds, neighbourBays, parkLamps, parkProps }
   from './storyhubdress.ts';
-import { FLOOR_HALF_X_M, FLOOR_HALF_Y_M, EXIT, EXIT_ARROW, PUBLIC, SITE, ISLAND_Y, myPitch,
+import { FLOOR_HALF_X_M, FLOOR_HALF_Y_M, EXIT, PUBLIC, SITE, ISLAND_Y, myPitch,
   siteRoad, southRowX, northRowX, islandRowX } from './storyhubmap.ts';
 import type { Level, Lane, Paint, Zone, Cover, Barrier } from '../types.ts';
 
@@ -94,9 +94,6 @@ export function buildStoryHub(): Level {
       : prop))), barriers: kerbs(), lamps: parkLamps(), bays: neighbourBays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
       beds: [...hedgeBeds(), ...fieldHedgeBeds()] },
-    // (the joker arrow of the rallycross lane, pulsing on the way out: render/road.ts drawArrows)
-    joker: { gate: { x: EXIT_ARROW.x, y: EXIT_ARROW.y, r: 3 }, penalty: 0, laps: 0,
-      arrows: [EXIT_ARROW] },
     spawn: { x: mine.noseX - 3, y: mine.y, heading: 0 },
     bounds: { x0: -FLOOR_HALF_X_M, x1: FLOOR_HALF_X_M, y0: -FLOOR_HALF_Y_M, y1: FLOOR_HALF_Y_M },
     floor: Math.max(FLOOR_HALF_X_M, FLOOR_HALF_Y_M),
