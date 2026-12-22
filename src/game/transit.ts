@@ -154,7 +154,7 @@ export function endTransit(): void {
 // THE CLOUD FLY's pieces. The bank's ragged ends and its solid middle, screen heights (the solid
 // part covers the screen while it is under a screen's height past it); the broken cloud's tile,
 // screen heights; the low cloud band over a join, m (the joins' crossfade is 70 m)
-const BANK_RAGGED = 0.6, BANK_SOLID = 1.5, BROKEN_TILE = 2, JOIN_BAND_M = 170;
+const BANK_RAGGED = 0.7, BANK_SOLID = 1.15, BROKEN_TILE = 2, JOIN_BAND_M = 170;
 /** The clouds painted for the screen size they were painted at. */
 interface Clouds { size: string; bank: HTMLCanvasElement; broken: HTMLCanvasElement }
 let clouds: Clouds | null = null;
@@ -171,7 +171,9 @@ function warmClouds(): void {
   Object.assign(bank.style, { position: 'fixed', left: '0', top: '0', zIndex: '16',
     pointerEvents: 'none', imageRendering: 'pixelated', willChange: 'transform',
     width: bank.width * CLOUD_PX + 'px', height: bank.height * CLOUD_PX + 'px' });
-  clouds = { size, bank, broken: paintBroken({ width: innerWidth, height: height * BROKEN_TILE }) };
+  const screen = { width: innerWidth, height };
+  clouds = { size, bank, broken: paintBroken({ width: innerWidth, height: height * BROKEN_TILE },
+    screen) };
 }
 
 /**

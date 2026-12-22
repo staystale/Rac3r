@@ -2,69 +2,79 @@
 // pixel-art clouds in the game's stepped shading (lit from the top left: the sunlit top, the body,
 // the rim and the shaded underside), painted once per fly on small canvases and shown scaled up
 // with hard pixels. Three kinds:
-// - the BANK the camera climbs into and comes down through: a sheet of cloud with ragged ends that
-//   crosses the screen and covers it whole while the live level and the scenery picture change
-//   places under it (no edge, no seam, nothing beyond the world shows);
+// - the BANK the camera climbs into and comes down through: a sheet of cloud billowing on top,
+//   breaking up into separate clouds and wisps at both ends, that crosses the screen and covers it
+//   whole while the live level and the scenery picture change places under it (no edge, no seam,
+//   nothing beyond the world shows);
 // - the BROKEN CLOUD of the cruise, above the ground and moving faster than it (it is nearer);
 // - the LOW CLOUD on the scenery picture itself, moving with it: a cloud band over every join
 //   between the picture's levels, a few puffs between them, and their shadows on the ground.
-// Every canvas is seeded, so a fly looks the same each time it is checked.
+// A cloud is a cluster of soft puffs whose bumps ADD UP (they melt into each other: no creases
+// where two meet); it is wider than deep, with a flatter base. Sizes follow the screen's shorter
+// side, so a landscape phone sees the same clouds as a portrait one. Every canvas is seeded.
 import { COL } from '../world/colours.ts';
 import { seededRng } from '../world/blend.ts';
 
-/** One round puff of a cloud: its centre and radius, cloud px. */
+/** One soft puff of a cloud: its centre and radius across, cloud px. */
 interface Puff { x: number; y: number; radius: number }
 
 // css px one cloud pixel is drawn at (the game's chunky pixel look at phone size)
 export const CLOUD_PX = 4;
-// density bands (0 at a puff's edge, 1 at its centre): under RIM the rim tone; the shading looks
-// LIGHT_STEP cloud px toward the light (top left) and away from it, and a pixel whose density
-// falls by more than LIGHT_DROP that way is lit (or shaded)
-const RIM = 0.12, LIGHT_STEP = 2, LIGHT_DROP = 0.06;
+// a puff's depth as a share of its width (seen from above, lit low: wider than deep)
+const SQUASH = 0.75;
+// the summed density where cloud starts; the rim band above it; the shading looks LIGHT_STEP
+// cloud px toward the light (top left) and away from it: a pixel whose density falls by more
+// than LIGHT_DROP toward the light is lit, away from it shaded
+const EDGE = 0.3, RIM = 0.16, LIGHT_STEP = 2, LIGHT_DROP = 0.09;
 // cloud px a cloud's shadow falls to the right and down of it (the sun at the top left)
 const SHADOW_X = 7, SHADOW_Y = 10;
 
 /**
- * Adds a cloud (a cluster of puffs, flatter at the bottom) to a list.
+ * Adds a cloud (a cluster of puffs heaped in the middle, flat along its base) to a list.
  * @param puffs the list (added to)
  * @param random the seeded random source
- * @param centre the cloud's middle, cloud px
+ * @param centre the middle of the cloud's base, cloud px
  * @param size the cloud's half-width, cloud px
  */
 function addCloud(puffs: Puff[], random: () => number, centre: { x: number; y: number },
   size: number): void {
-  const count = 4 + Math.floor(random() * 6);
+  const count = 5 + Math.floor(random() * 6);
   for (let index = 0; index < count; index++) {
-    const across = (random() * 2 - 1) * size;
-    // (the puffs near the middle are the biggest and stand highest: a heaped top, a flat base)
+    const across = (random() * 2 - 1) * size * 0.8;
+    // (the puffs near the middle are the biggest; each sits on the base line, so the base is flat)
     const middle = 1 - Math.abs(across) / size;
-    const radius = size * (0.35 + 0.4 * middle) * (0.8 + random() * 0.4);
-    puffs.push({ x: centre.x + across, y: centre.y - middle * size * 0.25 + random() * size * 0.15,
-      radius });
+    const radius = size * (0.3 + 0.35 * middle) * (0.8 + random() * 0.4);
+    puffs.push({ x: centre.x + across, y: centre.y - radius * SQUASH * 0.45, radius });
   }
 }
 
 /**
- * The density of a set of puffs on a grid: 0 outside, rising to 1 at a puff's centre.
+ * The summed density of a set of puffs on a grid: each puff a soft bump, 1 at its centre and 0
+ * at its edge, the bumps added together, plus a floor (a sheet's solid middle).
  * @param puffs the puffs, cloud px
- * @param width the grid's width, cloud px
- * @param height the grid's height, cloud px
+ * @param size the grid's width and height, cloud px
  * @param wraps whether the grid wraps round top to bottom and side to side (a tile)
+ * @param floorAt the density under every puff in a row (0 for none)
  * @returns the density, row by row
  */
-function densityOf(puffs: Puff[], width: number, height: number, wraps: boolean): Float32Array {
+function densityOf(puffs: Puff[], size: { width: number; height: number }, wraps: boolean,
+  floorAt: (row: number) => number = () => 0): Float32Array {
+  const { width, height } = size;
   const density = new Float32Array(width * height);
+  for (let row = 0; row < height; row++) density.fill(floorAt(row), row * width, (row + 1) * width);
   for (const puff of puffs) {
-    const reach = Math.ceil(puff.radius);
-    for (let row = Math.floor(puff.y) - reach; row <= Math.ceil(puff.y) + reach; row++) {
+    const across = Math.ceil(puff.radius), deep = Math.ceil(puff.radius * SQUASH);
+    for (let row = Math.floor(puff.y) - deep; row <= Math.ceil(puff.y) + deep; row++) {
       const gridRow = wraps ? ((row % height) + height) % height : row;
       if (gridRow < 0 || gridRow >= height) continue;
-      for (let column = Math.floor(puff.x) - reach; column <= Math.ceil(puff.x) + reach; column++) {
+      const dy = (row - puff.y) / SQUASH;
+      for (let column = Math.floor(puff.x) - across; column <= Math.ceil(puff.x) + across;
+        column++) {
         const gridColumn = wraps ? ((column % width) + width) % width : column;
         if (gridColumn < 0 || gridColumn >= width) continue;
-        const value = 1 - Math.hypot(column - puff.x, row - puff.y) / puff.radius;
-        const cell = gridRow * width + gridColumn;
-        if (value > density[cell]) density[cell] = value;
+        const dx = column - puff.x;
+        const share = (dx * dx + dy * dy) / (puff.radius * puff.radius);
+        if (share < 1) density[gridRow * width + gridColumn] += (1 - share) * (1 - share);
       }
     }
   }
@@ -74,22 +84,23 @@ function densityOf(puffs: Puff[], width: number, height: number, wraps: boolean)
 /**
  * The tone of one cloud pixel, or null where there is no cloud.
  * @param density the grid
- * @param width the grid's width
- * @param height the grid's height
+ * @param size the grid's width and height
  * @param pixel the pixel's column and row
  * @returns a colour from COL, or null
  */
-function toneAt(density: Float32Array, width: number, height: number,
+function toneAt(density: Float32Array, size: { width: number; height: number },
   pixel: { column: number; row: number }): string | null {
+  const { width, height } = size;
   const read = (column: number, row: number) => (column < 0 || row < 0 || column >= width
     || row >= height ? 0 : density[row * width + column]);
   const here = read(pixel.column, pixel.row);
-  if (here <= 0) return null;
+  if (here <= EDGE) return null;
   const towardLight = read(pixel.column - LIGHT_STEP, pixel.row - LIGHT_STEP);
   const awayFromLight = read(pixel.column + LIGHT_STEP, pixel.row + LIGHT_STEP);
+  const isRim = here < EDGE + RIM;
   if (here - towardLight > LIGHT_DROP) return COL.cloudLit;
-  if (here - awayFromLight > LIGHT_DROP) return here < RIM ? COL.cloudShade : COL.cloudRim;
-  return here < RIM ? COL.cloudRim : COL.cloud;
+  if (here - awayFromLight > LIGHT_DROP) return isRim ? COL.cloudShade : COL.cloudRim;
+  return isRim ? COL.cloudRim : COL.cloud;
 }
 
 /**
@@ -126,17 +137,23 @@ function paintDensity(density: Float32Array, size: { width: number; height: numb
   if (hasShadow) {
     shade((column, row) => {
       const fromColumn = column - SHADOW_X, fromRow = row - SHADOW_Y;
-      const isCast = fromColumn >= 0 && fromRow >= 0 && density[fromRow * width + fromColumn] > 0;
-      return isCast && density[row * width + column] <= 0 ? COL.cloudShadow : null;
+      const isCast = fromColumn >= 0 && fromRow >= 0
+        && density[fromRow * width + fromColumn] > EDGE;
+      return isCast && density[row * width + column] <= EDGE ? COL.cloudShadow : null;
     });
   }
-  shade((column, row) => toneAt(density, width, height, { column, row }));
+  shade((column, row) => toneAt(density, size, { column, row }));
   return canvas;
 }
 
+/** @returns cloud px of the screen's shorter side (cloud sizes follow it) */
+const shortSide = (screen: { width: number; height: number }): number =>
+  Math.min(screen.width, screen.height) / CLOUD_PX;
+
 /**
- * The BANK: a sheet of cloud as wide as the screen, solid for `solidPx` with a ragged end of
- * `raggedPx` on both sides (wisps out ahead of it), to cross the screen in either direction.
+ * The BANK: a sheet of cloud as wide as the screen, solid for `solidPx` (billows on top) with a
+ * ragged end of `raggedPx` on both sides breaking up into separate clouds and wisps, to cross the
+ * screen in either direction.
  * @param screen the screen's size, css px
  * @param raggedPx each ragged end's depth, css px
  * @param solidPx the solid middle's depth, css px
@@ -146,51 +163,60 @@ export function paintBank(screen: { width: number; height: number }, raggedPx: n
   solidPx: number): HTMLCanvasElement {
   const width = Math.ceil(screen.width / CLOUD_PX) + 2;
   const ragged = Math.ceil(raggedPx / CLOUD_PX), solid = Math.ceil(solidPx / CLOUD_PX);
-  const height = ragged * 2 + solid, random = seededRng('fly-bank');
-  const puffs: Puff[] = [];
-  // the solid middle: big clouds packed edge to edge, overlapping well past its ends
-  const big = Math.max(10, width / 4);
-  for (let row = ragged; row <= ragged + solid; row += big * 0.6) {
-    for (let column = 0; column <= width; column += big * 0.7) {
-      addCloud(puffs, random, { x: column + random() * big * 0.3, y: row }, big);
-    }
+  const height = ragged * 2 + solid, random = seededRng('fly-bank'), puffs: Puff[] = [];
+  const base = shortSide(screen);
+  // the billows over the solid middle (and a little past its ends): clouds of every size
+  const area = width * (solid + ragged * 0.6);
+  for (let index = 0; index < area / (base * base * 0.05); index++) {
+    addCloud(puffs, random, { x: random() * width, y: ragged * 0.7 + random() * (solid
+      + ragged * 0.6) }, base * (0.12 + random() * 0.3));
   }
-  // the ragged ends: clouds thinning out away from the middle, a few wisps furthest out
+  // the ragged ends: clouds thinning out and shrinking away from the middle, wisps furthest out
   for (const isTop of [true, false]) {
-    for (let index = 0; index < width / 3; index++) {
-      const out = Math.pow(random(), 1.6) * ragged;
-      const size = big * (0.25 + 0.75 * (1 - out / ragged)) * (0.6 + random() * 0.5);
+    for (let index = 0; index < width * ragged / (base * base * 0.06); index++) {
+      const out = Math.pow(random(), 0.8) * ragged;
+      if (random() < out / ragged * 0.5) continue;
+      const size = base * (0.06 + 0.22 * (1 - out / ragged)) * (0.6 + random() * 0.6);
       const row = isTop ? ragged - out : ragged + solid + out;
       addCloud(puffs, random, { x: random() * width, y: row }, size);
     }
   }
-  return paintDensity(densityOf(puffs, width, height, false), { width, height }, false);
+  // (the solid middle's floor: full cover, fading out a third of the way into each ragged end)
+  const fade = ragged / 3;
+  const floorAt = (row: number) => {
+    const inside = Math.min(row - (ragged - fade), ragged + solid + fade - row);
+    return Math.max(0, Math.min(1, inside / fade)) * (EDGE + RIM * 2);
+  };
+  return paintDensity(densityOf(puffs, { width, height }, false, floorAt), { width, height },
+    false);
 }
 
 /**
  * The BROKEN CLOUD of the cruise: a tile (it wraps top to bottom and side to side) of scattered
  * clouds with clear sky between.
  * @param tile the tile's size, css px
+ * @param screen the screen's size, css px (the clouds' size follows its shorter side)
  * @returns the canvas (one px a cloud pixel; show it at CLOUD_PX)
  */
-export function paintBroken(tile: { width: number; height: number }): HTMLCanvasElement {
+export function paintBroken(tile: { width: number; height: number },
+  screen: { width: number; height: number }): HTMLCanvasElement {
   const width = Math.ceil(tile.width / CLOUD_PX), height = Math.ceil(tile.height / CLOUD_PX);
   const random = seededRng('fly-broken'), puffs: Puff[] = [];
-  // clouds about a fifth of the screen wide, on a loose grid so they never all bunch up
-  const size = Math.max(6, width / 5), step = size * 2.6;
+  // clouds about a third of the shorter side wide, on a loose grid so they never all bunch up
+  const size = shortSide(screen) * 0.17, step = size * 3;
   for (let row = 0; row < height; row += step) {
     for (let column = 0; column < width; column += step) {
-      if (random() < 0.35) continue;
+      if (random() < 0.3) continue;
       addCloud(puffs, random, { x: column + random() * step, y: row + random() * step },
-        size * (0.6 + random() * 0.7));
+        size * (0.5 + random() * 0.8));
     }
   }
-  return paintDensity(densityOf(puffs, width, height, true), { width, height }, false);
+  return paintDensity(densityOf(puffs, { width, height }, true), { width, height }, false);
 }
 
 /**
  * The LOW CLOUD on a scenery picture: a band of cloud over each join between its levels (the
- * picture's crossfades never show), a few puffs between, and their shadows, the picture's whole
+ * picture's crossfades never show), a few clouds between, and their shadows, the picture's whole
  * period (it repeats with the picture).
  * @param period the picture's size at the fly's scale, css px
  * @param joinsPx the joins' middles, css px from the picture's top
@@ -201,17 +227,21 @@ export function paintLow(period: { width: number; height: number }, joinsPx: num
   bandPx: number): HTMLCanvasElement {
   const width = Math.ceil(period.width / CLOUD_PX), height = Math.ceil(period.height / CLOUD_PX);
   const random = seededRng('fly-low'), puffs: Puff[] = [];
-  const band = bandPx / CLOUD_PX, size = Math.max(8, band * 0.7);
+  const band = bandPx / CLOUD_PX, size = Math.max(8, band * 0.45);
   for (const join of joinsPx) {
-    for (let column = -size; column <= width + size; column += size * 0.8) {
-      addCloud(puffs, random, { x: column + random() * size * 0.4,
-        y: join / CLOUD_PX + (random() - 0.5) * band * 0.3 }, size * (0.85 + random() * 0.4));
+    // (two staggered rows of clouds, their bases across the join's middle: it never shows)
+    for (const lift of [-0.2, 0.25]) {
+      for (let column = -size; column <= width + size; column += size * 1.1) {
+        addCloud(puffs, random, { x: column + random() * size * 0.5,
+          y: join / CLOUD_PX + band * lift + (random() - 0.5) * band * 0.15 },
+          size * (0.9 + random() * 0.4));
+      }
     }
   }
-  // the scattered puffs, about one a screen's height of picture
+  // the scattered clouds, about one every three bands' depth of picture
   for (let index = 0; index < height / (band * 3); index++) {
     addCloud(puffs, random, { x: random() * width, y: random() * height },
-      size * (0.3 + random() * 0.4));
+      size * (0.4 + random() * 0.5));
   }
-  return paintDensity(densityOf(puffs, width, height, true), { width, height }, true);
+  return paintDensity(densityOf(puffs, { width, height }, true), { width, height }, true);
 }
