@@ -25,6 +25,8 @@ const RAIL_REACH_M = 40, RAIL_STEP_M = 0.75, RAIL_TOL_M = 0.9;
 // m: how far behind its rail a board is tried, nearest first (a bend's rail curves off the
 // board's straight line)
 const BACKS_M = [2.4, 3.5, 5, 7];
+// m past the road's edge: where a hoarding stands on open ground, with no rail to stand behind
+const OPEN_OUT_M = [11, 14, 18];
 
 /** One level's dressing: what it must clear, where the rails are, who pays, what is laid. */
 export interface DressCtx {
@@ -42,15 +44,16 @@ export interface DressCtx {
 export interface Spot { x: number; y: number; rot: number }
 
 /**
- * Whether a point is on plain ground: the level's base or a grass.
+ * Whether a point is on plain ground: the level's base, or a grass unless it must be the base.
  * @param level the level
  * @param x world x, m
  * @param y world y, m
+ * @param isBaseOnly true to accept the level's base only (open ground, away from any rail)
  * @returns true when a board may stand there
  */
-function isPlainGround(level: Level, x: number, y: number): boolean {
+function isPlainGround(level: Level, x: number, y: number, isBaseOnly: boolean): boolean {
   const surface = zoneAt(x, y);
-  return surface === level.base || surface.id.startsWith('grass');
+  return surface === level.base || (!isBaseOnly && surface.id.startsWith('grass'));
 }
 
 /**
@@ -92,14 +95,15 @@ export function makeDressCtx(level: Level, kind: DressCtx['kind'], tier: Tier,
  * @param ctx the dressing
  * @param spot the board's centre and heading
  * @param widthM the board's width, m
+ * @param isBaseOnly true to accept the level's base ground only
  * @returns true when it may
  */
-export function canStand(ctx: DressCtx, spot: Spot, widthM: number): boolean {
+function canStand(ctx: DressCtx, spot: Spot, widthM: number, isBaseOnly: boolean): boolean {
   const cosRot = Math.cos(spot.rot), sinRot = Math.sin(spot.rot), half = widthM / 2;
   for (const along of [-half, 0, half]) {
     const pointX = spot.x + cosRot * along, pointY = spot.y + sinRot * along;
     if (!isInsideFloor(ctx.level, pointX, pointY)
-      || !isPlainGround(ctx.level, pointX, pointY)) return false;
+      || !isPlainGround(ctx.level, pointX, pointY, isBaseOnly)) return false;
   }
   const foot = { ...spot, halfLong: half, halfShort: widthM * DEPTH_SHARE / 2 };
   return isFootprintClear(ctx.blocks, foot, CLEAR_M);
@@ -110,10 +114,12 @@ export function canStand(ctx: DressCtx, spot: Spot, widthM: number): boolean {
  * @param ctx the dressing
  * @param spot the board's centre and heading
  * @param widthM the board's width, m
+ * @param isBaseOnly true to stand on the level's base ground only
  * @returns true when laid
  */
-export function layBoard(ctx: DressCtx, spot: Spot, widthM: number): boolean {
-  if (!canStand(ctx, spot, widthM)) return false;
+export function layBoard(ctx: DressCtx, spot: Spot, widthM: number,
+  isBaseOnly = false): boolean {
+  if (!canStand(ctx, spot, widthM, isBaseOnly)) return false;
   const brand = ctx.picker.pick(Math.round(spot.x) * 4099 + Math.round(spot.y));
   ctx.laid.push({ kind: 'board', x: spot.x, y: spot.y, rot: spot.rot, signW: widthM,
     sponsor: brand.id, label: brand.name });
@@ -171,4 +177,20 @@ export function awayFromRoad(sub: Subtrack, x: number, y: number): [number, numb
   const dirY = querySubtrack(sub, x, y + step).dist - querySubtrack(sub, x, y - step).dist;
   const length = Math.hypot(dirX, dirY) || 1;
   return [dirX / length, dirY / length];
+}
+
+/**
+ * Lays a hoarding on open ground past the road's edge, where there is no rail to stand behind.
+ * @param ctx the dressing
+ * @param dist road distance, m
+ * @param side +1 or -1
+ * @param widthM the board's width, m
+ * @returns true when one was laid
+ */
+export function layOnOpenGround(ctx: DressCtx, dist: number, side: number,
+  widthM: number): boolean {
+  return OPEN_OUT_M.some((out) => {
+    const pose = onTrackSmooth(ctx.sub, dist, side * (ctx.sub.width / 2 + out));
+    return layBoard(ctx, { x: pose.x, y: pose.y, rot: pose.h }, widthM, true);
+  });
 }

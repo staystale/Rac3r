@@ -15,7 +15,9 @@ import { FIX } from '../core/fixes.ts';
 import { setActiveLevel } from './state.ts';
 import { solidsFromProps } from './barriers.ts';
 import { BEND_RAD, bendNear } from './crestsigns.ts';
-import { awayFromRoad, layBehindRail, makeDressCtx } from './dressctx.ts';
+import {
+  awayFromRoad, layBehindRail, layOnOpenGround, makeDressCtx, railLateral,
+} from './dressctx.ts';
 import { addRoads, isFootprintClear } from './dressgrid.ts';
 import { makeBrandPicker } from './dresspick.ts';
 import { dressJoker, dressStage } from './dressstage.ts';
@@ -101,7 +103,9 @@ function layHoardings(ctx: DressCtx): void {
   const total = ctx.sub.totalDist;
   for (let index = 0, dist = 0; dist < total - STEP_M; dist += STEP_M, index++) {
     for (const side of [1, -1]) {
-      if (wantsHoarding(ctx, dist, side, index)) layBehindRail(ctx, dist, side, HOARDING_M);
+      if (!wantsHoarding(ctx, dist, side, index)) continue;
+      if (railLateral(ctx, dist, side) !== null) layBehindRail(ctx, dist, side, HOARDING_M);
+      else if (ctx.kind === 'circuit') layOnOpenGround(ctx, dist, side, HOARDING_M);
     }
   }
 }

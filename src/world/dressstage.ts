@@ -19,8 +19,8 @@ const BANNER_TURN_RAD = 1;
 // the flags at 8 m), and the road distances either side of the corner's middle
 const OUT_TRIES_M = [10, 12.5, 15, 18, 22];
 const ALONG_TRIES_M = [0, 6, -6, 12, -12];
-// m from a crowd's edge on its road side: the tries
-const CROWD_GAP_TRIES_M = [2.2, 3.5, 5];
+// m from a crowd's edge on its road side: the tries; and the gap past its end
+const CROWD_GAP_TRIES_M = [2.2, 3.5, 5], CROWD_END_GAP_M = 1.5;
 // m: how far from a joker lane's edge its boards stand, how far apart, and the width
 const LANE_OUT_M = 4, LANE_STEP_M = 36, LANE_BOARD_M = 18;
 
@@ -46,7 +46,8 @@ function bannerCorners(ctx: DressCtx): void {
 }
 
 /**
- * Lays a banner beside every second crowd, between the crowd and the road, along the crowd.
+ * Lays a banner beside every second crowd: between the crowd and the road, along the crowd, or
+ * failing that in line with the crowd past either end.
  * @param ctx the dressing
  */
 function bannerCrowds(ctx: DressCtx): void {
@@ -54,9 +55,16 @@ function bannerCrowds(ctx: DressCtx): void {
   crowds.forEach((crowd, index) => {
     if (index % 2) return;
     const [awayX, awayY] = awayFromRoad(ctx.sub, crowd.x, crowd.y);
-    const half = (crowd.h || 4) / 2;
-    CROWD_GAP_TRIES_M.some((gap) => layBoard(ctx, { x: crowd.x - awayX * (half + gap),
-      y: crowd.y - awayY * (half + gap), rot: crowd.rot || 0 }, BANNER_M));
+    const half = (crowd.h || 4) / 2, rot = crowd.rot || 0;
+    const isBeside = CROWD_GAP_TRIES_M.some((gap) => layBoard(ctx,
+      { x: crowd.x - awayX * (half + gap), y: crowd.y - awayY * (half + gap), rot }, BANNER_M));
+    if (isBeside) return;
+    const reach = (crowd.w || 14) / 2 + BANNER_M / 2 + CROWD_END_GAP_M;
+    for (const sign of [1, -1]) {
+      const spot = { x: crowd.x + Math.cos(rot) * sign * reach,
+        y: crowd.y + Math.sin(rot) * sign * reach, rot };
+      if (layBoard(ctx, spot, BANNER_M)) return;
+    }
   });
 }
 
