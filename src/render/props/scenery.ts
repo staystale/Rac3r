@@ -7,7 +7,7 @@ import type { Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 import { FIX } from '../../core/fixes.ts';
 import { SPONSOR_BRANDS, sponsorImage } from '../../sponsors.ts';
-import { ADVERT_MIN_M, isRoadWarning, sponsorOfBoard } from '../../sponsorboards.ts';
+import { ADVERT_MIN_M, isOldBanner, sponsorOfBoard } from '../../sponsorboards.ts';
 import { LEVEL } from '../../world/state.ts';
 import { PLANE_SPAN_M, SCULPTURE_M } from '../../world/barriers.ts';
 
@@ -561,7 +561,7 @@ function sponsorPicture(prop: Prop): HTMLImageElement | null {
  */
 export function drawBoard(propCtx: PropCtx, prop: Prop, ppm: number) {
   const { view } = propCtx;
-  if (isRoadWarning(prop)) return;
+  if (isOldBanner(prop)) return;
   // (?stagesigns: never upside down, as a footbridge's label)
   if ((FIX.stagesigns || prop.sponsor) && Math.cos(prop.rot || 0) < 0) view.ctx.rotate(Math.PI);
   // Heavy timber support posts

@@ -58,21 +58,34 @@ function isAdvertLabel(label: string): boolean {
 // m: a board narrower than this is a small sign (a speed sign, an exit panel), not a banner
 export const ADVERT_MIN_M = 10;
 
-// the words of a road warning board: it lies by the road and warns of what is on it
+// the words of a road warning board: it warns of what is on the road, and no sponsor stands in
+// its place (a built track jump gets no sign)
 const WARNING_WORDS = new Set(['STOP', 'CREST', 'JUMP', 'DIP']);
 
 /**
- * Whether a board is a ROAD WARNING (?stagesigns): a long board whose label is only a warning
- * (STOP, CREST, JUMP, DIP). The yellow crest signs (world/crestsigns.ts) and the road itself
- * warn instead; every other board (a place, an event, FINISH, an advert) stays.
- * @param board the board prop (kind, label, width, blue)
+ * Whether a label is only a road warning.
+ * @param label the board's label
+ * @returns true for STOP, CREST, JUMP or DIP
+ */
+export function isWarningLabel(label: string | undefined): boolean {
+  return WARNING_WORDS.has((label || '').trim().toUpperCase());
+}
+
+/**
+ * Whether a board is an OLD-STYLE LABEL BOARD (?stagesigns): a long board that shows only its
+ * words on a dark plate (SPECTATORS, a place or event name, FINISH, RAC3R, STOP, JUMP). It is
+ * not drawn, lit or made solid, on every level. Not one: an advert showing a sponsor's picture
+ * (a dressed board, or an advert label under ?sponsorboards), a small sign, an exit panel, and
+ * a board marked keep (a test level's functional sign).
+ * @param board the board prop (kind, label, width, blue, keep, sponsor)
  * @returns true when it is not to be drawn, lit or made solid
  */
-export function isRoadWarning(
-  board: { kind: string; label?: string; signW?: number; blue?: boolean }): boolean {
-  if (!FIX.stagesigns || board.kind !== 'board' || board.blue) return false;
+export function isOldBanner(board: { kind: string; label?: string; signW?: number;
+  blue?: boolean; keep?: boolean; sponsor?: string }): boolean {
+  if (!FIX.stagesigns || board.kind !== 'board' || board.blue || board.keep) return false;
   if ((board.signW ?? ADVERT_MIN_M) < ADVERT_MIN_M || FIX.stickersample) return false;
-  return WARNING_WORDS.has((board.label || '').trim().toUpperCase());
+  if (board.sponsor) return false;
+  return !(FIX.sponsorboards && isAdvertLabel((board.label || '').toUpperCase()));
 }
 
 /**

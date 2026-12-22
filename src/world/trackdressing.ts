@@ -8,9 +8,11 @@
 //     facing the track - every one along the main straight and by the stands (dense), the outside
 //     of the bends, every fourth along the back straights (thin) - and a sponsor banner on every
 //     gantry;
+//   - with ?stagesigns, the old label boards are taken out of the level and a sponsor board stands
+//     where one marked something (world/dressreplace.ts), on every level but the test grounds;
 //   - STAGES, JOKER LANES: world/dressstage.ts.
 // Nothing stands on a road, a lane, run-off or a loose object: dressgrid.ts tests the whole
-// footprint. The levels dressed so far are SAMPLE_LEVELS.
+// footprint. The rows and banners are laid on SAMPLE_LEVELS only so far.
 import { FIX } from '../core/fixes.ts';
 import { setActiveLevel } from './state.ts';
 import { solidsFromProps } from './barriers.ts';
@@ -20,10 +22,11 @@ import {
 } from './dressctx.ts';
 import { addRoads, isFootprintClear } from './dressgrid.ts';
 import { makeBrandPicker } from './dresspick.ts';
+import { replaceOldBoards } from './dressreplace.ts';
 import { dressJoker, dressStage } from './dressstage.ts';
 import { catOf } from './levels/category.ts';
 import { onTrackSmooth } from './tyrewall.ts';
-import { ADVERT_MIN_M } from '../sponsorboards.ts';
+import { ADVERT_MIN_M, isOldBanner } from '../sponsorboards.ts';
 import type { DressCtx } from './dressctx.ts';
 import type { BlockGrid } from './dressgrid.ts';
 import type { Tier } from './dresspick.ts';
@@ -50,13 +53,13 @@ const LAID = new WeakSet<Level>();
 /**
  * How the level is dressed: a stage, a rallycross track (or a joker lane) or a circuit.
  * @param level the level
- * @returns the kind, or null for a level that gets no dressing (test grounds, ovals)
+ * @returns the kind, or null for a level that gets no dressing (test grounds, drift)
  */
 function kindOf(level: Level): DressCtx['kind'] | null {
   if (level.stage) return 'stage';
   const category = catOf(level);
   if (category === 'rx' || level.joker) return 'rx';
-  return category === 'circuits' ? 'circuit' : null;
+  return category === 'test' || category === 'drift' ? null : 'circuit';
 }
 
 /**
@@ -199,21 +202,43 @@ function tierOf(level: Level, kind: DressCtx['kind']): Tier {
 }
 
 /**
+ * The sample dressing of a level: gantry banners, then the rows, banners or joker boards.
+ * @param ctx the dressing
+ */
+function dressSample(ctx: DressCtx): void {
+  bannerGantries(ctx);
+  if (ctx.kind === 'stage') dressStage(ctx);
+  else layHoardings(ctx);
+  if (ctx.kind === 'rx') dressJoker(ctx);
+}
+
+/**
+ * Takes the old label boards out of the level's props (they are not drawn under ?stagesigns).
+ * @param level the level
+ * @returns the boards taken
+ */
+function takeOldBoards(level: Level): Prop[] {
+  const olds = (level.props || []).filter((prop) => isOldBanner(prop));
+  if (olds.length) level.props = level.props!.filter((prop) => !olds.includes(prop));
+  return olds;
+}
+
+/**
  * Dresses a level (it must be the active one): see the file's header. Laid once.
  * @param level the level
  */
 export function trackDressingPass(level: Level): void {
   if (!FIX.trackdressing || !level.subtrack || LAID.has(level) || level._hw) return;
   LAID.add(level);
+  const olds = takeOldBoards(level);
   moveBoardsOffRoad(level);
   const kind = kindOf(level);
-  if (kind && SAMPLE_LEVELS.has(level.id)) {
+  const isSample = SAMPLE_LEVELS.has(level.id);
+  if (kind && (isSample || olds.length)) {
     const tier = tierOf(level, kind);
     const ctx = makeDressCtx(level, kind, tier, makeBrandPicker(level, tier));
-    bannerGantries(ctx);
-    if (kind === 'stage') dressStage(ctx);
-    else layHoardings(ctx);
-    if (kind === 'rx') dressJoker(ctx);
+    replaceOldBoards(ctx, olds);
+    if (isSample) dressSample(ctx);
     level.props = [...(level.props || []), ...ctx.laid];
     (level.solids ||= []).push(...solidsFromProps(ctx.laid));
   }

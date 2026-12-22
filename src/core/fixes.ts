@@ -235,15 +235,17 @@ export const FIX = {
   sponsorboards: atLoad('sponsorboards'),
   // ?stagesigns=1 (owner 12-22: stage signs upside down, in odd places, in an old style): every
   // sign board reads the right way up (turned half a circle when the road runs west, as a
-  // footbridge's label), and the road warning boards (STOP, CREST, JUMP, DIP; sponsorboards.ts
-  // isRoadWarning) are not drawn, lit or solid on any level - the yellow crest and dip signs
-  // (world/crestsigns.ts) warn of jumps; every other board stays; off, the boards as they were
+  // footbridge's label), and every old-style dark label board (SPECTATORS, a place name, FINISH,
+  // STOP, JUMP, RAC3R; sponsorboards.ts isOldBanner) is not drawn, lit or solid on any level - the
+  // yellow crest and dip signs (world/crestsigns.ts) warn of jumps; a sponsor picture, a small
+  // sign, an exit panel and a test level's kept sign stay; off, the boards as they were
   stagesigns: atLoad('stagesigns'),
   // ?trackdressing=1 (owner 12-22: sponsor dressing like a real track has): approved sponsor
   // boards on the barrier lines of circuits and rallycross tracks, a sponsor banner on every
   // start and finish gantry, banners at a stage's hairpins and crowd spots, boards on a joker
-  // lane (world/trackdressing.ts); a board lying on the road is moved off it; never on a road,
-  // never on a built jump; off, the tracks as they were
+  // lane (world/trackdressing.ts); a board lying on the road is moved off it; with ?stagesigns a
+  // sponsor board stands where an old label board marked a spectator area, a start or finish, a
+  // corner; never on a road, never on a built jump; off, the tracks as they were
   trackdressing: atLoad('trackdressing'),
   // ?dakarvoice=1 (owner 12-21: a Dakar co-driver of general phrases, not pace notes): on a Dakar
   // stage the co-driver voice says a few phrases - gate ahead, off course (bear left / right),

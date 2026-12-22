@@ -154,7 +154,7 @@ export interface Prop {
   h?: number;
   size?: number;
   label?: string; signW?: number;   // signW: a board's width, m, if not BOARD_W_M (SST ramps)
-  sponsor?: string;   // ?trackdressing: the sponsor id a board or gantry shows
+  sponsor?: string; repl?: string; keep?: boolean;   // dressing: brand, label replaced, kept
   col?: string;
   flip?: boolean;   // highway/canyon.ts: a wreck on its roof
   twin?: boolean; deck?: boolean;   // twin: a lamp with two arms; deck: a static with decking

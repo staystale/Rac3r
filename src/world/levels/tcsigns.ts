@@ -32,7 +32,9 @@ const GIVE_WAY_BACK_M = 6, GIVE_WAY_BOARD_M = 5.2, GIVE_WAY_OFF_M = 3.2;
  */
 export function signProps(entries: Entry[]): Prop[] {
   const out: Prop[] = SIGNS.map(([x, y, label, signW, blue]) =>
-    ({ kind: 'board', x, y, label, signW, ...(blue ? { blue: true } : {}) }));
+    ({ kind: 'board', x, y, label, signW, ...(blue ? { blue: true } : {}),
+      // (a long instruction board is the test centre's own, kept under ?stagesigns)
+      ...(signW >= 10 && !blue ? { keep: true } : {}) }));
   for (const entry of entries) {
     const awayX = entry.at[0] - entry.centre[0], awayY = entry.at[1] - entry.centre[1];
     const span = Math.hypot(awayX, awayY) || 1;

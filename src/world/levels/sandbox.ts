@@ -130,7 +130,7 @@ export const SB_BOARDS: Board[] = [{ ...sbAt(0, -(SB_W / 2 + 3)), label: 'FINISH
 export const SB_PROPS: Prop[] = [
   { kind: 'grandstand', x: -20, y: 222, w: 60, h: 8, rot: 0 },
   { kind: 'pylon', x: -150, y: 225 }, { kind: 'pylon', x: 110, y: 225 },
-  { kind: 'board', x: 70, y: 212, label: 'SURFACE SANDBOX' },
+  { kind: 'board', x: 70, y: 212, label: 'SURFACE SANDBOX', keep: true },
 ];
 export const SB_SPAWN: Spawn = { ...sbAt(-12), heading: sbAt(-12).rot };
 
