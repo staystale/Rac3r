@@ -1,0 +1,110 @@
+// ga-fair.mjs - a staggered stage run to the END with nobody ending it (the player's entry is
+// marked not-a-player, its car on the demo driver), the field as the game deals it (class field,
+// the owner's car), the weather asked for. Per car: the tyre, the plan, how it was placed
+// (home / on the road), its result, and what happened on the way: put-backs with their cause
+// (injury, stuck, roll), seconds off the road, seconds nearly still, damage. Every frame is
+// sampled inside the page. Nothing is changed in the game.
+//   node tools/scratch/ga-fair.mjs <level> <slot> [car] [diff] [ai]
+//   env: WX SEASON HOUR BURN (as ga-probe), MAXT (s of race time, default 700)
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { openPage, launchLevel, installDriver, SETTLE_MS } from '../lib/determinism.mjs';
+const [level = 'stage-ikeaflatpack', slot = '10', car = 'pugoat-206', diff = '2', ai = '20'] =
+  process.argv.slice(2);
+const MAXT = Number(process.env.MAXT || 700);
+const srv = await startServer();
+let browser;
+try {
+  browser = await launchBrowser();
+  const errors = [];
+  const page = await openPage(browser, srv.url, level, errors, '&skip=world,ground,car');
+  await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
+  await page.evaluate(([want, burn]) => {
+    const orig = Math.random;
+    for (let i = 0; i < burn; i++) orig();
+    let armed = true;
+    Math.random = () => {
+      if (armed && new Error().stack.includes('drawGridSlot')) { armed = false; return (want + 0.5) / 21; }
+      return orig();
+    };
+  }, [Number(slot), Number(process.env.BURN || 0)]);
+  await page.evaluate(launchLevel, [level, { ai: Number(ai), diff: Number(diff), car, aiCars: 'class',
+    time: process.env.HOUR ? Number(process.env.HOUR) : undefined,
+    weather: { mode: process.env.WX || 'season', season: Number(process.env.SEASON || 0) } }]);
+  await page.waitForTimeout(SETTLE_MS);
+  await page.evaluate(installDriver);
+  await page.evaluate(() => { for (const e of window.__game.flow.entries) e.player = false; });
+  const result = await page.evaluate(async (maxT) => {
+    const g = window.__game, f = g.flow, sub = g.level.subtrack, W = (await import('/src/world/weather.ts')).WEATHER;
+    const tw = await import('/src/world/tyrewall.ts');
+    const cars = await import('/src/cars.ts');
+    const shared = (await import('/src/game/state.ts')).shared;
+    const weather = { kind: W.kind, trackC: +W.trackC.toFixed(1), snow: W.snow, wet: W.wetness };
+    const stat = new Map();
+    const note = (entry) => {
+      const c = entry.car;
+      if (!stat.has(c)) stat.set(c, { resets: [], off: 0, still: 0, roll: 0, dmgMax: 0, prev: null, spd: 0 });
+      return stat.get(c);
+    };
+    const hasRoad = (c) => !!c._predRaw;
+    const FIN = g.level.stage.finish, dt = 1 / 60;
+    let frames = 0;
+    while (frames < maxT * 60) {
+      window.__rt.step(1); frames++;
+      for (const e of f.entries) {
+        if (e.finish != null) continue;
+        const c = e.car;
+        if (c._stageTime != null) continue;      // home before the green: not simulated
+        const s = note(e);
+        const started = e.start != null;
+        const speed = Math.hypot(c.vx, c.vy), prog = c._prog === undefined ? -1 : c._prog;
+        if (s.prev) {
+          const jump = Math.hypot(c.x - s.prev.x, c.y - s.prev.y);
+          if (jump > 3) {
+            const dm = c.dmg ? c.dmg.reduce((a, b) => a + b, 0) / 4 : 0;
+            s.resets.push({ t: +(f.t).toFixed(1), prog: Math.round(s.prev.prog), jump: +jump.toFixed(1), v: +s.prev.v.toFixed(1),
+              dmg: +s.prev.dmg.toFixed(2), maxd: +s.prev.maxd.toFixed(2), roll: s.prev.roll, off: s.prev.off, still: +s.prev.stillFor.toFixed(1),
+              flat: s.prev.flat, wheel: s.prev.wheel, seized: s.prev.seized, dmgResets: c._dmgResets || 0 });
+            s.prev.stillFor = 0;
+          }
+        }
+        const q = prog >= 0 ? tw.querySubtrack(sub, c.x, c.y) : null;
+        const isOff = !!q && q.dist > sub.width / 2;
+        const rolling = !!(c.roll && c.roll.phase);
+        if (started) {
+          if (isOff) s.off += dt;
+          if (speed < 1.5) s.still += dt;
+          if (rolling) s.roll += dt;
+        }
+        const dmgs = c.dmg || [0, 0, 0, 0];
+        s.dmgMax = Math.max(s.dmgMax, ...dmgs);
+        const was = s.prev;
+        s.prev = { x: c.x, y: c.y, prog, v: speed, dmg: dmgs.reduce((a, b) => a + b, 0) / 4, maxd: Math.max(...dmgs),
+          roll: rolling, off: isOff, flat: (c.onRim || []).some(Boolean) ? 1 : 0, wheel: (c.wheelOff || []).some(Boolean) ? 1 : 0,
+          seized: !!c.engSeized, stillFor: speed < 1.5 ? (was ? was.stillFor : 0) + dt : 0 };
+      }
+      if (f.entries.every((e) => e.finish != null)) break;
+    }
+    const rows = f.entries.map((e, idx) => {
+      const c = e.car, row = cars.ROSTER.find((r) => r.id === String(c.spec.id).split('#')[0]) || {};
+      const s = stat.get(c), t = c.spec.tyre;
+      return {
+        idx, id: c.spec.id, rel: c._slot ?? 0, home: c._stageTime != null, tyre: t ? t.id : 'pre-spun',
+        snow: t ? t.grip.snow : 1, ice: t ? t.grip.ice : 1, plan: c._predRaw ? +c._predRaw.toFixed(1) : null,
+        k: c._projK ? +c._projK.toFixed(3) : null, skill: c._traits ? +c._traits.skill.toFixed(2) : null,
+        start: e.start, time: e.finish != null ? +e.time.toFixed(1) : null, prog: Math.round(c._prog ?? -1),
+        ratio: e.finish != null && c._predRaw ? +(e.time / c._predRaw).toFixed(3) : null,
+        off: s ? +s.off.toFixed(1) : 0, still: s ? +s.still.toFixed(1) : 0, roll: s ? +s.roll.toFixed(1) : 0,
+        dmgMax: s ? +s.dmgMax.toFixed(2) : 0, bill: Math.round(c.dmgBill || 0), resets: s ? s.resets : [],
+      };
+    });
+    return { weather, fin: FIN, t: f.t, gridSlot: shared.gridSlot, rows };
+  }, MAXT);
+  console.log('level', level, 'slot', result.gridSlot, 'finish', result.fin, 'weather', JSON.stringify(result.weather), 'race t', result.t.toFixed(0), 'errors', errors.length, errors[0] || '');
+  for (const r of result.rows) {
+    const { resets, ...rest } = r;
+    console.log(JSON.stringify({ ...rest, nResets: resets.length }));
+    for (const x of resets) console.log('   RESET', JSON.stringify(x));
+  }
+  await page.context().close();
+} finally { await browser?.close(); srv.stop(); }
+process.exit(0);
