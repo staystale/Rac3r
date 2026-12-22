@@ -32,6 +32,13 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
   await page.locator('#menu button.card').first().click(); await page.waitForTimeout(900);
   await tap('GARAGE');
   await page.waitForTimeout(1500);
+  // (TYPE=SUPERCAR: step the TYPE arrow to that type first)
+  for (let at = 0; process.env.TYPE && at < 12; at++) {
+    const text = await page.evaluate(() => document.querySelector('#menu').innerText);
+    if (text.replace(/\s+/g, ' ').includes('TYPE ◀ ' + process.env.TYPE)) break;
+    await page.locator('#menu button', { hasText: '▶' }).nth(1).click();
+    await page.waitForTimeout(700);
+  }
   const shots = [];
   for (let i = 0; i < COUNT; i++) {
     const text = (await page.evaluate(() => document.querySelector('#menu').innerText))

@@ -79,9 +79,11 @@ try {
     + `${now.done} of ${now.all} AI home (${field.length} from the start line)`);
   // (a lap time is the race time over the laps: every car runs the same track)
   const times = await page.evaluate((laps) => window.__game.flow.entries.filter((entry) =>
-    !entry.player).map((entry) => `${entry.car.spec.id} ${entry.time == null ? 'not home'
-    : '(' + (entry.time / laps).toFixed(1) + ' s a lap) ' + entry.time.toFixed(1) + ' s'}`), LAPS);
+    !entry.player).map((entry) => `${entry.car.spec.id} ${(entry.time ?? entry.finish) == null ? 'not home'
+    : '(' + ((entry.time ?? entry.finish) / laps).toFixed(1) + ' s a lap) '
+    + (entry.time ?? entry.finish).toFixed(1) + ' s'}`), LAPS);
   console.log('stage times:', times.join(', '));
+  console.log('entry fields:', JSON.stringify(await page.evaluate(() => { const e = window.__game.flow.entries.find((each) => !each.player); return Object.fromEntries(Object.entries(e).filter(([, v]) => typeof v !== 'object')); })));
   const slow = times.filter((line) => /not home|(\d+\.\d) s/.test(line) && (/not home/.test(line)
     || parseFloat(line.split(' ').slice(-2)[0]) > 140)).map((line) => line.split(' ')[0]);
   for (const id of slow) console.log('timeline', id, JSON.stringify(timeline[id]));
