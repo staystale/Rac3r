@@ -44,6 +44,8 @@ import { shared, game } from './state.ts';
 import { noteMissionReset, startMission } from '../missions/engine.ts';
 import { noteDriftReset, startDriftQual } from './driftqual.ts';
 import { noteCarReset } from '../audiocrash.ts';
+import { keepStoryTyreWear, noteStoryReset, noteStoryRestart, storyRunNow, storyTyreWear }
+  from '../story/storyrun.ts';
 import { flushRaceSounds } from './crashsounds.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
 import { clearThrownLoad } from '../world/loadthrow.ts';
@@ -309,6 +311,7 @@ function freeCrumb(): number {
 export function doReset() {
   noteCarReset();
   noteMissionReset();   // (a mission counts it)
+  noteStoryReset();   // (a Story highway run's pay is cut for it)
   noteDriftReset();   // (RESET ends your run)
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;
@@ -419,6 +422,11 @@ const carKey = (car: GameCar) => String(car.spec.id).split('#')[0];
 export function saveTyreWear() {
   const profile = shared.menu && shared.menu.profile, car = game.car;
   if (!profile || !car || !car.tyreWearOwned || !car.tyreWear) return;
+  // (a Story event: the set on the owned car, not the profile's)
+  if (storyRunNow()) {
+    keepStoryTyreWear(car.tyreWear.map((wear) => Math.round(wear * 1000) / 1000));
+    return;
+  }
   profile.tyreWear = profile.tyreWear || {};
   profile.tyreWear[carKey(car)] = car.tyreWear.map((wear) => Math.round(wear * 1000) / 1000);
   saveProfile(profile);
@@ -429,7 +437,8 @@ export function saveTyreWear() {
  */
 export function loadTyreWear(car: GameCar) {
   const profile = shared.menu && shared.menu.profile;
-  const saved = profile && profile.tyreWear && profile.tyreWear[carKey(car)];
+  const saved = storyRunNow() ? storyTyreWear()
+    : profile && profile.tyreWear && profile.tyreWear[carKey(car)];
   car.tyreWear = saved ? [...saved] : [0, 0, 0, 0];
   car.tyreWearStart = [...car.tyreWear];
   car.tyreWearOwned = true;
@@ -514,6 +523,7 @@ function startField() {
  * session's race puts the race bus back to full level (the results turned it down).
  */
 export function doRestart() {
+  noteStoryRestart();   // (a Story highway run starts again: its resets and its pay too)
   if (shared.mode === 'session') shared.audio.setMenuRace(false);
   if (loadScreenOn() && !loadingNow()) {
     runLoading(LEVEL.name, [{ key: 'restart', weight: 0.5, work: restartNow }, ...readyStages()]);

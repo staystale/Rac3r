@@ -230,6 +230,20 @@ export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsAc
 }
 
 /**
+ * A Story highway run's pay under the results: what it paid, and the resets taken off it.
+ * @param panel the results pane
+ * @param story the run's name and pay
+ * @param story.name the version's name
+ * @param story.pay what was paid
+ */
+function addPayLines(panel: HTMLElement, story: NonNullable<ResultsActions['story']>) {
+  const pay = story.pay, money = (amount: number) => '£' + amount.toLocaleString('en-GB');
+  addElement(panel, 'div', 'HIGHWAY RUN · ' + story.name + ' · PAID ' + money(pay.paid), 'sub');
+  if (pay.resets) addElement(panel, 'div', pay.resets + (pay.resets === 1 ? ' RESET' : ' RESETS')
+    + ' TOOK ' + money(pay.taken) + ' OFF ' + money(pay.gross), 'sub');
+}
+
+/**
  * Adds the player's repair bill line (shown in Test but never charged) when there is a player.
  * @param panel the results pane
  * @param racers the flow results
@@ -283,7 +297,8 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   }
   startJingleIfAsked(grid, act);
   addElement(panel, 'div', highwayVerdict(flow, racers), 'sub');
-  addRepairsLine(panel, racers);
+  if (act.story) addPayLines(panel, act.story);
+  else addRepairsLine(panel, racers);
   addResultsButtons(menu, panel, act);
 }
 

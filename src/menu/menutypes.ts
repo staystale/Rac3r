@@ -1,6 +1,7 @@
 // menu/menutypes.ts: the shapes the menu screens share - what the session hands the pause and
 // results screens, a race's results, and the setup screen's choices.
 import type { Car } from '../vehicle.ts';
+import type { RunPay } from '../story/highwayrun.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { PlayedJingle } from './resultspulse.ts';
 
@@ -22,6 +23,8 @@ export interface ResultsActions {
   restart: () => void; tracks: () => void; menu: () => void;
   /** The table opening calls it; it starts the place jingle (once) and returns it */
   tableShown?: () => PlayedJingle | null;
+  /** A Story highway run's pay (?storymoney): set when the run was finished and paid */
+  story?: { name: string; pay: RunPay };
 }
 
 /** One finisher's row (raceflow.ts endRace; the highway's its own fields). */

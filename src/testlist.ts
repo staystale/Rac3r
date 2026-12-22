@@ -255,11 +255,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'sells it to SPUM for half its price x the tread left; a full rack sells the oldest '
       + '(BANK: Auto-sold to SPUM). SPUM PART-WORN in the SPUM tyres opens today\'s 4 used sets '
       + '(tread bar, price, NO FIT where it does not suit); buying one fits it. The stock '
-      + 'changes at your midnight. The Test garage is still free.',
+      + 'changes at your midnight. The Test garage is still free. HIGHWAY RUN: STORY, EVENTS, '
+      + 'HIGHWAY RUN (needs the driving licence and a car): the first one is JUST SURVIVE 5 '
+      + 'KILOMETRES; after it a new version each day (name and mood, length, traffic, litter, '
+      + 'night or day, the pay shown first). START RUN drives it in YOUR car with its parts, its '
+      + 'tyres and their wear. Finish the length: PAID (BANK: Highway run - NAME), less £25 for '
+      + 'each RESET; the tyre wear stays on your car. Leaving early pays nothing.',
     wrong: 'A price that does not match the one the Test garage shows, money that does not '
       + 'match the BANK list, a part or tyre set that is gone after leaving, a rack that does '
       + 'not add up, SPUM stock that changes on a reload, debt from a purchase, text cut off '
-      + 'on a phone either way up, anything different without the switch.',
+      + 'on a phone either way up, a highway run in another car than yours, wear that does not '
+      + 'carry to the next run, a pay that differs from the one shown or is paid twice, the '
+      + 'offer changing on a reload, anything different without the switch.',
   },
   {
     id: 'storyhub',
