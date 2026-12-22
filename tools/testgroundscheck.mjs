@@ -1,24 +1,22 @@
 // testgroundscheck.mjs - COVERAGE of the grown test grounds (CLAUDE.md sim rule 12), with
-// ?testgrounds2 on: every surface in SURFACES has a lane in the Surface Bowling Alley, and every
-// kind a car can hit (the loose-object tables, the solid props, the lamps, the barrier kinds, the
-// crash tables) is in a lane, in the prop yard, or on YARD_EXEMPT with a reason; the level really
-// holds what its tables say; The Rough Patch has every off-road surface, is at least twice the
-// old area, and each sign's text matches the ground it stands by. Fails on any gap.
+// ?testgrounds2 on: every surface in SURFACES has a lane in the Surface Bowling Alley, plus the salt
+// lake, water, oil, fuel and milk lanes; every kind of the loose-object tables (cones, stacks,
+// animals, cars, debris, parts, stones, plants) is at a lane end, and every kind placed IS a
+// collidable loose kind (nothing that is only decoration); the lanes keep the original spacing
+// (11 m on a 14 m pitch); the kerb lane is drawn and ridged, the salt lake is the playa look; the liquids
+// really lie as wear cells; The Rough Patch has every off-road surface, is at least twice the old
+// area, and each sign's text matches the ground it stands by. Fails on any gap.
 // node tools/testgroundscheck.mjs
-import { readFileSync } from 'node:fs';
-
 process.env.TESTGROUNDS2 = '1';
-const { BIG_HIT_CHANCE } = await import('../src/physics/punctures.ts');
-const { DEBRIS, OBJ_REST, BROKEN } = await import('../src/cones/coneConsts.ts');
-const { CRASH_MATERIAL } = await import('../src/crashmaterials.ts');
+const { DEBRIS, OBJ_REST, BROKEN, TOPPLES } = await import('../src/cones/coneConsts.ts');
 const { SURFACES } = await import('../src/world/surfaces.ts');
 const { ALLEY_LANES } = await import('../src/world/levels/testgrounds-alley.ts');
-const { YARD_KINDS, YARD_EXEMPT } = await import('../src/world/levels/testgrounds-yard.ts');
 const { ROUGH_SIGNED_BUMPS, signText, northReachM } =
   await import('../src/world/levels/testgrounds-rough.ts');
 const L = await import('../src/lab.ts');
 const { solidsFromProps } = await import('../src/world/barriers.ts');
-const { layersAt } = await import('../src/world/wear.ts');
+const { layersAt, clearWear, getCell, WEAR_CELL } = await import('../src/world/wear.ts');
+const { layLevelLiquids } = await import('../src/world/levelliquids.ts');
 // the ground a tyre starts on: a snow, packed snow or ice area is a cover over tarmac
 const groundIdAt = (x, y) => layersAt(x, y).area || L.groundAt(x, y).surface.id;
 
@@ -26,74 +24,94 @@ let bad = 0;
 const fail = (what) => { bad++; console.log('FAIL', what); };
 const note = (what) => console.log('ok  ', what);
 
-// ---- surfaces: one lane each
-const laneIds = ALLEY_LANES.map((lane) => lane.id);
-const noLane = Object.keys(SURFACES).filter((id) => !laneIds.includes(id));
+// ---- surfaces and the other grounds: one lane each
+const laneSurfaces = ALLEY_LANES.map((lane) => lane.surface);
+const noLane = Object.keys(SURFACES).filter((id) => !laneSurfaces.includes(id));
 for (const id of noLane) fail('surface with no lane: ' + id);
 if (!noLane.length) note(`every one of the ${Object.keys(SURFACES).length} surfaces has a lane`);
+const LIQUIDS = ['oil', 'fuel', 'milk'];
+for (const kind of LIQUIDS) {
+  if (!ALLEY_LANES.some((lane) => lane.liquid === kind)) fail('no lane of the liquid ' + kind);
+}
+if (!ALLEY_LANES.some((lane) => lane.water)) fail('no lane of standing water');
+if (!ALLEY_LANES.some((lane) => lane.playa)) fail('no salt lake lane');
 
-// ---- kinds: the universe is every table a car's hit can name
-const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const types = read('../src/world/types.ts');
-const barrierKinds = [...(/export type BarrierKind = ([^;]*);/.exec(types)?.[1] ?? '')
-  .matchAll(/'([a-z]+)'/g)].map((match) => match[1]);
-// the solid prop kinds: every case / kind test of world/barriers.ts's solid builders
-const solidsSource = read('../src/world/barriers.ts');
-const solidKinds = [...solidsSource.matchAll(/case '([a-z]+)'/g)].map((match) => match[1])
-  .concat([...solidsSource.matchAll(/prop\.kind === '([a-z]+)'/g)].map((match) => match[1]));
+// ---- kinds: the universe is every loose-object (collidable) table
 // the loose objects with their own pictures (render/objects.ts), not all in a table
 const LOOSE_OWN = ['cone', 'tyre', 'tyrestack', 'bale', 'sheep', 'cow', 'banger', 'caravan',
   'podium', 'chevron', 'flag', 'tapepost'];
-const universe = new Set([...Object.keys(BIG_HIT_CHANCE), ...barrierKinds, ...solidKinds,
-  ...Object.keys(DEBRIS), ...Object.keys(OBJ_REST), ...Object.keys(CRASH_MATERIAL), ...LOOSE_OWN]);
+const loose = new Set([...Object.keys(DEBRIS), ...Object.keys(OBJ_REST), ...TOPPLES,
+  ...LOOSE_OWN].filter((kind) => !BROKEN.has(kind)));
 const laneKinds = new Set(ALLEY_LANES.flatMap((lane) => lane.kinds));
-const placed = new Set([...laneKinds, ...YARD_KINDS]);
-const exempt = new Set([...Object.keys(YARD_EXEMPT), ...BROKEN]);
-const missing = [...universe].filter((kind) => !placed.has(kind) && !exempt.has(kind));
-for (const kind of missing) fail('kind with no lane, spot or exemption: ' + kind);
-for (const kind of Object.keys(YARD_EXEMPT)) {
-  if (!universe.has(kind)) fail('exempt kind that is in no table (stale): ' + kind);
-  if (placed.has(kind)) fail('kind both placed and exempt: ' + kind);
+const missing = [...loose].filter((kind) => !laneKinds.has(kind));
+for (const kind of missing) fail('collidable kind with no lane: ' + kind);
+for (const kind of laneKinds) {
+  if (!loose.has(kind)) fail('placed kind that is not a collidable loose kind: ' + kind);
 }
-for (const kind of placed) if (!universe.has(kind)) fail('placed kind in no table: ' + kind);
-if (!missing.length) {
-  note(`${universe.size} kinds: ${laneKinds.size} in lanes, ${YARD_KINDS.length} in the yard, `
-    + `${exempt.size} exempt with a reason`);
-}
+if (!missing.length) note(`${loose.size} collidable kinds, all at a lane end (${laneKinds.size} placed)`);
 
 // ---- the built alley holds what the tables say
 L.setLevel('bowling-alley');
-const level = L.LEVEL, alleySolids = solidsFromProps(level.props || []);
-const have = new Set([...(level.cones || []).map((obj) => obj.kind || 'cone'),
-  ...(level.props || []).map((prop) => prop.kind), ...(level.lamps || []).map((lamp) => lamp.kind),
-  ...(level.barriers || []).map((barrier) => barrier.kind)]);
-for (const kind of placed) if (!have.has(kind)) fail('kind in the tables but not in the level: ' + kind);
+const level = L.LEVEL;
+const have = new Set((level.cones || []).map((obj) => obj.kind || 'cone'));
+for (const kind of laneKinds) if (!have.has(kind)) fail('kind in the lanes but not in the level: ' + kind);
+if ((level.props || []).length || (level.barriers || []).length || (level.lamps || []).length) {
+  fail('the alley holds props, lamps or barriers: only collidable loose things belong');
+}
 const zoneIds = new Set((level.zones || []).map((zone) => zone.lane));
-for (const id of laneIds) if (!zoneIds.has(id)) fail('lane with no zone: ' + id);
-note(`alley level holds ${level.cones.length} loose objects, ${level.props.length} props, `
-  + `${level.lamps.length} lamps, ${level.barriers.length} barriers, ${level.boards.length} boards`);
-// every lane is its own surface end to end
+for (const lane of ALLEY_LANES) if (!zoneIds.has(lane.id)) fail('lane with no zone: ' + lane.id);
+// the original alley's spacing: lanes 11 m wide on a 14 m pitch (a 3 m separator between)
+const zonesByY = [...level.zones].sort((one, two) => one.y - two.y);
+let spacingBad = 0;
+zonesByY.forEach((zone, i) => {
+  if (zone.h !== 11) spacingBad++;
+  if (i && Math.abs(zone.y - zonesByY[i - 1].y - 14) > 1e-6) spacingBad++;
+});
+if (spacingBad) fail(`${spacingBad} lanes off the original 11 m / 14 m spacing`);
+else note(`${zonesByY.length} lanes, 11 m wide on a 14 m pitch, as the original alley`);
+// the kerb lane is drawn (painted concrete) and carries the kerb bumps end to end; the salt lake
+// is the continuous playa look
+const kerbZone = level.zones.find((zone) => zone.lane === 'kerb');
+const kerbBumps = level.bumps.filter((bump) => bump.kind === 'kerb');
+const kerbSpan = kerbBumps.reduce((sum, bump) => sum + bump.len, 0);
+if (!kerbZone?.art || kerbSpan < 480) {
+  fail(`kerb lane not drawn end to end (art ${kerbZone?.art}, ${kerbSpan} m of kerb)`);
+} else note(`kerb lane: ${kerbZone.art} with ${kerbSpan} m of red and white kerb`);
+if (level.zones.find((zone) => zone.lane === 'saltlake')?.art !== 'playa') {
+  fail('salt lake is not the playa look');
+}
+note(`alley level holds ${level.cones.length} loose objects, ${level.boards.length} boards, `
+  + `${level.covers.length} water covers, `
+  + `${level.liquids.length} liquid areas`);
+// every lane is its own ground end to end
 for (const lane of ALLEY_LANES) {
   let wrong = 0;
   for (let x = -240; x <= 240; x += 8) {
     const found = groundIdAt(x, lane.y);
-    // a wet lane is a puddle cover over tarmac
-    if (found !== lane.id && !(lane.id === 'wet' && found === 'puddle')) wrong++;
+    // a wet lane is a puddle cover over tarmac; standing water a cover over its tarmac
+    const isPuddle = found === 'puddle' && (lane.id === 'wet' || lane.water);
+    if (found !== lane.surface && !isPuddle) wrong++;
   }
-  if (wrong) fail(`lane ${lane.id}: ${wrong} samples of another surface`);
+  if (wrong) fail(`lane ${lane.id}: ${wrong} samples of another ground`);
 }
-
-// no solid, lamp or barrier point stands in a lane (the lanes' band, with the lane's half width)
-const laneTop = Math.min(...ALLEY_LANES.map((lane) => lane.y)) - 5.5;
-const laneBottom = Math.max(...ALLEY_LANES.map((lane) => lane.y)) + 5.5;
-const inLanes = (x, y, reach) => y + reach > laneTop && y - reach < laneBottom && x > -250 && x < 250;
-let inside = 0;
-for (const solid of alleySolids) if (inLanes(solid.x, solid.y, solid.r || 0)) inside++;
-for (const lamp of level.lamps || []) if (inLanes(lamp.x, lamp.y, 1)) inside++;
-for (const barrier of level.barriers || [])
-  for (const [x, y] of barrier.pts) if (inLanes(x, y, 0)) inside++;
-if (inside) fail(`${inside} solids, lamps or barrier points stand in a lane`);
-else note(`${alleySolids.length} solids, ${level.lamps.length} lamps and every barrier point are clear of the lanes`);
+// the liquids lie as the game's own cells: each lane's cells hold its liquid, its neighbours' none
+clearWear();
+layLevelLiquids();
+const coverAt = (x, y) => getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), false)?.cover;
+for (const lane of ALLEY_LANES) {
+  // (a wet lane and the water lane are standing water: the cover 'wet')
+  const wanted = lane.liquid || (lane.id === 'wet' || lane.water ? 'wet' : null);
+  let wrong = 0;
+  for (let x = -240; x <= 240; x += 16) {
+    for (const dy of [-4, 0, 4]) if ((coverAt(x, lane.y + dy) || null) !== wanted) wrong++;
+  }
+  if (wrong) fail(`lane ${lane.id}: ${wrong} wear samples are not ${wanted}`);
+}
+if (!bad) note('oil, fuel and milk lanes hold their liquid in the wear cells, water and wet lanes '
+  + 'their water, the other lanes none');
+// the water lane is the scenery water cover (permanent, the game's own puddle)
+const water = level.covers.filter((cover) => cover.cover === 'wet' && cover.water);
+if (water.length !== ALLEY_LANES.filter((lane) => lane.water).length) fail('water cover count');
 
 // ---- the rough patch
 L.setLevel('rough-patch');

@@ -22,6 +22,7 @@ import { climateOf, setLevelClimate } from "../world/clock.ts";
 import { resetTrackside } from "../world/barriers.ts";
 import { resetPuddles } from "../world/puddles.ts";
 import { resetCoverField } from "../world/coverfield.ts";
+import { layLevelLiquids } from "../world/levelliquids.ts";
 import { resetRace, resetStage } from './rules.ts';
 import { onTrack } from "../world/tyrewall.ts";
 import { clearOfUnder, trackSpotOf } from "../world/trackunder.ts";
@@ -587,6 +588,7 @@ function restartNow() {
   clearWear();
   resetPuddles();   // the weather's puddles and snow at the start
   resetCoverField();   // or the cover field's, already settled (?coverfield=1)
+  layLevelLiquids();   // the level's own oil, fuel and milk
   // open on the whole level, then ease in to the car. Not behind the menu:
   // MEASURED on the owner's phone (?report=1, the menu's first 1.5 s) the fly-in nobody sees there
   // cost a 113 ms frame (the whole-level picture) and a 121 ms one (28 GPU uploads at the handover)
