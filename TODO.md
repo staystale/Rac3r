@@ -5,6 +5,7 @@ Finished work (passed, defaulted, dropped, superseded, with its measured numbers
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
 ## 000. 12-22 DAY (foreman) - running and next
+- SOUND VARIETY (worker GS, worker/soundaudit, ?soundvariants): wired and baked; under test. Mud beds passed and wired. Not yet varied: the vehicle kinds' layer (car, truck, caravan, banger, parkedcar, plane, container, pipe, engine: 1 layer + the 3 tier crashes), bale-hit, ~35 single sfx (lights, toggles, countdown, thunder, engine death, starts, airbrake, reverse beep, ...), crash scrape, rim, squeals, rain, shots, beds, tyre/liquid sounds, 'sand' and 'line' kinds (see `SOUNDVARIANTS=1 node tools/soundcoverage.mjs`).
 - OPEN LEVEL EDGES (?openedge, worker GE, worker/edges): checkpoint 1 audit (every level: road-to-fence distance, fence contacts, verdict; every system that reads the edge), then the box off, countryside as real ground, 250 m reset. NOTES "OPEN LEVEL EDGES".
 - STORY FLY v2 (worker GF2, worker/fly2): realistic mixed fields, sharp level + coarse ring pictures, stand-in frame counts old vs new.
 - HIGHWAY RUNS items 1-4 (worker GM4): Ddrift/Dwobble, ?trafficlife (owner's night table passed 12-22), clock day/night, ?hwtraffic pickers.

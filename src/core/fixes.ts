@@ -349,4 +349,12 @@ export const FIX = {
   // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
   // as it was
   tyrebrand: atLoad('tyrebrand'),
+  // ?soundvariants=1 (owner 12-22): sounds vary - every material's hit has 2 or more recordings
+  // picked at random (crashmaterials.ts VARIANT_LAYER_KEYS), the car's light / medium / heavy crash
+  // and the tyre thud 3 / 3 / 3 / 3, the ice's two speed bands a second recording each, an animal's
+  // call is random per hit; materials that had no sound get one (concrete, plastic, paper, cloth,
+  // metal) and the kinds with none are given a material; a rail's scrape sound plays only for a
+  // glancing hit on a barrier, a straight hit plays the car's crash alone (crashtable.ts
+  // CRASH_GLANCE); off, as it was
+  soundvariants: atLoad('soundvariants'),
 };

@@ -16,10 +16,12 @@
 // world/marshalbox.ts through crashqueue.ts noteLayer).
 
 import { SOUND_LEVELS } from './crashtable.ts';
+import { FIX } from './core/fixes.ts';
 
 /** The materials a layer can have. */
 export type MaterialId = 'concrete' | 'rail' | 'pole' | 'car' | 'wood' | 'fence' | 'smash' | 'hut'
-  | 'plastic' | 'glass' | 'roll' | 'rockheavy' | 'rocklight' | 'bush';
+  | 'plastic' | 'glass' | 'roll' | 'rockheavy' | 'rocklight' | 'bush' | 'metal' | 'paper' | 'cloth'
+  | 'carpart';
 
 /** What a thing is for the object's layer: a material, or none. */
 export type MaterialOf = MaterialId | 'none';
@@ -88,6 +90,8 @@ export interface LayerSpec {
   keys: string[]; gain: [number, number];
   // recordings played WITH the pick every hit (a tree: its wood knock and its leaves)
   plus?: string[];
+  // recordings that already hold the companions (a tree mix of wood and leaves): none added to them
+  mixed?: string[];
   // a recording that comes now and then on a big hit: its key, the chance, the size (m/s) from
   rare?: { key: string; chance: number; from: number };
 }
@@ -139,6 +143,14 @@ export const MATERIAL_LAYER: Record<MaterialId, LayerSpec> = {
   glass: { keys: ['glass-2'], gain: LAYER_GAIN },
   // J: rollcrunch-1, only when the roof or a side meets the ground
   roll: { keys: ['roll-1'], gain: LAYER_GAIN },
+  // (?soundvariants gives these their recordings, VARIANT_LAYER_KEYS: a steel hull or plate, dry
+  // paper and straw, a tarp or sail)
+  // a loose car part (a bumper, a wing, a panel): ?soundvariants gives it the car's hit and the one
+  // made for small things
+  carpart: { keys: ['car-2'], gain: LAYER_GAIN },
+  metal: { keys: [], gain: LAYER_GAIN },
+  paper: { keys: [], gain: LAYER_GAIN },
+  cloth: { keys: [], gain: LAYER_GAIN },
 };
 
 // a recording's own trim on top of its material's gain: smash-1 is 2.1 dB quieter than smash-3
@@ -159,4 +171,41 @@ export function materialOf(kind: string | null, size: number): MaterialOf {
   if (!kind) return 'none';
   if (CRASH_SMASH_AT[kind] !== undefined && size >= CRASH_SMASH_AT[kind]) return 'hut';
   return CRASH_MATERIAL[kind] ?? 'none';
+}
+
+// ?SOUNDVARIANTS (owner 12-22: sounds vary; every kind has a material with 2 or more recordings,
+// picked at random). The extra recordings of each material: generated (tools/lib/gensounds*.mjs)
+// and
+// baked level-matched to the recording each sits beside (tools/lib/variantbake.mjs), so each takes
+// that recording's LAYER_TRIM. Added to MATERIAL_LAYER below when the switch is on.
+export const VARIANT_LAYER_KEYS: Record<string, string[]> = {
+  concrete: ['concrete-A', 'concrete-B'], plastic: ['plastic-A', 'plastic-B'],
+  paper: ['paper-A', 'paper-B'], cloth: ['cloth-A', 'cloth-B'], metal: ['metal-A', 'metal-B'],
+  hut: ['hut-B', 'hut-C'], carpart: ['car-B'], rail: ['rail-D', 'rail-E'],
+  wood: ['tree-B', 'tree-C', 'tree-D'], rockheavy: ['rockheavy-B', 'rockheavy-C'],
+  rocklight: ['rocklight-B', 'rocklight-C'], glass: ['glass-B'], roll: ['roll-B', 'roll-C'],
+};
+// the trim of each extra key: its reference's (the file it was matched to)
+const VARIANT_TRIM: Record<string, number> = { 'concrete-A': 1.6, 'concrete-B': 1.6,
+  'plastic-A': 1.9, 'plastic-B': 1.9, 'paper-A': 1.9, 'paper-B': 1.9, 'cloth-A': 1.8,
+  'cloth-B': 1.8, 'rockheavy-B': 1.6, 'rockheavy-C': 1.6, 'rocklight-B': 1.8, 'rocklight-C': 1.8 };
+// the kinds that had no sound, and the material each takes (the same set as its siblings)
+export const VARIANT_KIND_MATERIAL: Record<string, MaterialId> = {
+  arch: 'rockheavy', butte: 'rockheavy', hoodoo: 'rockheavy', shack: 'fence', footbridge: 'pole',
+  gate: 'pole', yacht: 'metal', wreck: 'metal', podium: 'metal', gasstation: 'concrete',
+  canopy: 'concrete', services: 'concrete', mirror: 'plastic', straw: 'paper', cardboard: 'paper',
+  fluff: 'paper', pulp: 'paper', mesh: 'paper', bones: 'rocklight', tarp: 'cloth',
+  windsock: 'cloth', exhaust: 'carpart', bumper: 'carpart', wing: 'carpart', panel: 'carpart',
+  bonnet: 'carpart', boot: 'carpart', spoiler: 'carpart', wishbone: 'carpart', strut: 'carpart',
+  rod: 'carpart', shaft: 'carpart',
+};
+// (a podium is a loose object: its layer comes from its own hit, not the car's)
+if (FIX.soundvariants) {
+  for (const [material, keys] of Object.entries(VARIANT_LAYER_KEYS)) {
+    MATERIAL_LAYER[material as MaterialId].keys.push(...keys);
+  }
+  Object.assign(LAYER_TRIM, VARIANT_TRIM);
+  Object.assign(CRASH_MATERIAL, VARIANT_KIND_MATERIAL);
+  CRASH_LOOSE_KINDS.add('podium');
+  MATERIAL_LAYER.wood.mixed = VARIANT_LAYER_KEYS.wood;
 }

@@ -333,6 +333,20 @@ function engineShare(car: DamageCar, weights: number[]): number {
 }
 
 /**
+ * How a contact met the thing: the speed into it (along the push the contact gave the car) and
+ * along it, before the contact.
+ * @param car the car, its velocity after the contact
+ * @param before its velocity before, m/s
+ * @returns the speeds, m/s
+ */
+function glanceOf(car: DamageCar, before: { vx: number; vy: number }) {
+  const dvx = car.vx - before.vx, dvy = car.vy - before.vy, push = Math.hypot(dvx, dvy) || 1;
+  const nx = dvx / push, ny = dvy / push;
+  return { intoMs: Math.max(0, -(before.vx * nx + before.vy * ny)),
+    alongMs: Math.abs(-before.vx * ny + before.vy * nx) };
+}
+
+/**
  * What this contact gives the sound (crashqueue.ts): an impact (or a struck wheel) is noted as a
  * crash; a touch under the impact floor, car speed 3 m/s or more, is
  * sliding contact (the scrape).
@@ -340,15 +354,16 @@ function engineShare(car: DamageCar, weights: number[]): number {
  * @param size the impact's speed change, m/s
  * @param kind what it hit
  * @param isWheelHit an open wheel was struck
+ * @param before the car's velocity before the contact, m/s
  */
 function noteContactSounds(car: DamageCar, size: number, kind: string | null,
-  isWheelHit: boolean): void {
+  isWheelHit: boolean, before: { vx: number; vy: number }): void {
   const where = car as unknown as { x: number; y: number };
   // (a tyre or a tyre stack sounds from the object's own hit, crashqueue.ts noteTyreHit: a car
   // loses almost no speed to one)
   const isTyre = kind === 'tyre' || kind === 'tyrestack';
   if (isWheelHit || (size >= DMG_FLOOR && !isTyre)) {
-    noteCrash({ car: where, size, kind, isWheelHit });
+    noteCrash({ car: where, size, kind, isWheelHit, glance: glanceOf(car, before) });
   }
   const slide = Math.hypot(car.vx, car.vy);
   if (size < DMG_FLOOR && slide >= 3) noteScrape(where, slide, kind);
@@ -404,7 +419,7 @@ export function hit(
   const endW = Math.abs(fore) / (Math.abs(fore) + Math.abs(lateral) + 1e-6);
   let top = 0;
   for (let corner = 1; corner < 4; corner++) if (weights[corner] > weights[top]) top = corner;
-  noteContactSounds(car, size, hitKind, !!wheelHit);
+  noteContactSounds(car, size, hitKind, !!wheelHit, { vx: vx0, vy: vy0 });
   if (size < DMG_FLOOR) {
     struckLoad();
     return scrape(hurt, dt, weights, endW, top);

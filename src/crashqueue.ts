@@ -25,6 +25,8 @@ export interface CrashNote {
   isKnock?: boolean;
   // dB added to this impact's level (a light thing's tyre thud)
   trimDb?: number;
+  // the speed into the thing hit and along it before the hit, m/s (a rail's layer: a glance)
+  glance?: { intoMs: number; alongMs: number };
 }
 
 // notes held at most
