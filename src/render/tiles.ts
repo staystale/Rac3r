@@ -66,6 +66,8 @@ interface TilesState extends TileState {
   grassRef: GrassTint | null;
   wearDrainT: number;
   seenEpoch: number;
+  /** the Story fly is readying its landing: the planned tiles are kept (?flylive) */
+  landing: boolean;
 }
 
 /** what every moved function of the tile cache reads: the view, camera, settings and state */
@@ -465,7 +467,7 @@ function drawGround(tcx: TilesCtx, wallDt = 0, car: CamCar | null = null) {
   if (!sink) return;
   const fly = tcx.helpers.getFly();
   // the fly-in's planned tiles kept until it lands
-  keepPlan(tcx, sink, fly);
+  keepPlan(tcx, sink, fly ?? (tcx.state.landing ? true : null));
   const overview = tcx.helpers.getOverview();
   if (overview && view.zoom < tcx.helpers.FLY_HANDOVER) {
     drawFlyOverview(tcx, sink, overview, car);
@@ -502,7 +504,7 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
     tileLevel: null, tileDpr: 0, tilePPM: 0, tileLayout: 0, tileTint: null,
     paletteLUT: null,           // the pixel-mode palette lookup, built on first use
     grassRef: null,
-    wearDrainT: 0, seenEpoch: -1,
+    wearDrainT: 0, seenEpoch: -1, landing: false,
   };
   const ops: DensityOps = {
     blitStep: (sink, step, budget) => blitStep(tcx, sink, step, budget),
@@ -549,5 +551,8 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
       return sink ? uploadPlan(tcx, sink, most) : false;
     },
     planLeft: () => planLeft(tcx, helpers.groundSink()),
+    setLanding: (isOn: boolean) => {
+      tileState.landing = isOn;
+    },
   };
 }

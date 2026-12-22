@@ -2,12 +2,13 @@
 // track, day and night, CPU x1 and x4. Every animation frame logs renderer.standInFrame (a frame
 // that still shows the renderer's coarse stand-in tiles) and the zoom it was drawn at. A frame
 // drawn from the flat overview (zoom under 0.28) does not set the flag, so it is counted apart.
-// node tools/scratch/gf2-standin.mjs   env: TRACK=monza  NIGHTS=0,0.9  RATES=1,4  SIZE=440x746
+// node tools/scratch/gf2-standin.mjs   env: TRACK=monza  NIGHTS=0,0.9  RATES=1,4  REPEATS=1  SIZE=440x746
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
 const TRACK = process.env.TRACK || 'monza';
 const NIGHTS = (process.env.NIGHTS || '0,0.9').split(',');
 const RATES = (process.env.RATES || '1,4').split(',').map(Number);
+const REPEATS = Number(process.env.REPEATS) || 1;
 const [WIDTH, HEIGHT] = (process.env.SIZE || '440x746').split('x').map(Number);
 const FLY_MS = 3500, HANDOVER_ZOOM = 0.28;
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
@@ -85,7 +86,7 @@ const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
     over50: gaps.filter((gap) => gap > 50).length };
 }, [from, until, HANDOVER_ZOOM]);
 
-for (const night of NIGHTS) for (const rate of RATES) {
+for (const night of NIGHTS) for (const rate of RATES) for (let repeat = 1; repeat <= REPEATS; repeat++) {
   const { page, context } = await open(night, rate);
   await logFrames(page);
   const toHome = await page.evaluate(() => performance.now());
@@ -100,7 +101,7 @@ for (const night of NIGHTS) for (const rate of RATES) {
     null, { timeout: 120000 });
   await page.waitForTimeout(FLY_MS);
   const back = await stats(page, toMenu, toMenu + FLY_MS * 2);
-  console.log(`night ${night} CPU x${rate} ${WIDTH}x${HEIGHT}\n  ${TRACK} -> home ${JSON.stringify(home)}`
+  console.log(`night ${night} CPU x${rate} run ${repeat} ${WIDTH}x${HEIGHT}\n  ${TRACK} -> home ${JSON.stringify(home)}`
     + `\n  home -> ${TRACK} ${JSON.stringify(back)}`);
   await context.close();
 }

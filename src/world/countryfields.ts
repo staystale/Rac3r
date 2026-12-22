@@ -34,10 +34,13 @@ const TURN_CHANCE = 0.3, TURN_MAX = 0.55, TURN_MIN_M = 60;
 const WOOD_CHANCE = 0.1, COPSE_CHANCE = 0.35, SMALL_M = 60;
 // m between a wood's trees (a copse's), and how far a tree may stray from its place
 const WOOD_STEP_M = 11, COPSE_STEP_M = 8, STRAY_M = 3.5;
+// a wood's trees: the least size and the spread, m; the chance a tree at the very edge is left
+// out, and the m inward over which that chance fades
+const TREE_MIN_M = 5, TREE_MORE_M = 7, RAGGED_EDGE = 0.6, RAGGED_REACH_M = 14;
 // the trees in a hedge: the least and the most to a field
 const TREES_MIN = 2, TREES_MORE = 4;
 // the hedge's squares are this much bigger and further apart than the highway's: seen from high up
-const HEDGE_SCALE = 1.8;
+const HEDGE_SCALE = 1.8, HEDGE_THICKNESS = 1.35;
 
 /**
  * The largest piece of a box outside another (the box itself when they are apart).
@@ -142,11 +145,12 @@ function layCrop(field: Field, rnd: () => number, cell: CountryCell): void {
   const plot: FieldPlot = { centre: { x: field.x, y: field.y }, axisX: Math.cos(field.turn),
     axisY: Math.sin(field.turn), nx: -Math.sin(field.turn), ny: Math.cos(field.turn), side: 1,
     fieldLen: field.len, depth: field.depth, fieldId: Math.floor(rnd() * 1e9), dist: 0 };
-  cell.bushes.push(...hedgeSquares(plot, own, HEDGE_SCALE));
+  cell.bushes.push(...hedgeSquares(plot, own, HEDGE_SCALE, HEDGE_THICKNESS));
 }
 
 /**
- * Lays a wood (or a copse): long grass in the hedgerow look under trees on a loose grid.
+ * Lays a wood (or a copse): long grass in the hedgerow look under trees on a loose grid, the
+ * trees of mixed sizes, fewer toward the edge so the edge is ragged.
  * @param box the ground
  * @param step m between the trees
  * @param rnd the random stream
@@ -156,8 +160,11 @@ function layWood(box: Box, step: number, rnd: () => number, cell: CountryCell): 
   cell.zones.push(zoneOf(box, SURFACES.grassLong, 'hedgerow'));
   for (let x = box.x0 + step / 2; x < box.x1; x += step) {
     for (let y = box.y0 + step / 2; y < box.y1; y += step) {
+      const edge = Math.min(x - box.x0, box.x1 - x, y - box.y0, box.y1 - y);
+      if (rnd() < RAGGED_EDGE - edge / RAGGED_REACH_M) continue;
       cell.trees.push({ kind: 'tree', x: x + (rnd() - 0.5) * 2 * STRAY_M,
-        y: y + (rnd() - 0.5) * 2 * STRAY_M, s: 6 + rnd() * 4, seed: Math.floor(rnd() * 1000) });
+        y: y + (rnd() - 0.5) * 2 * STRAY_M, s: TREE_MIN_M + rnd() * TREE_MORE_M,
+        seed: Math.floor(rnd() * 1000) });
     }
   }
 }
