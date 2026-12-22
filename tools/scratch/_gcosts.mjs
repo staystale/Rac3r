@@ -269,10 +269,40 @@ async function cantPay() {
   check(`${TAG} the car owes £${now.owned[0].owed}, money kept £${now.money}, the other car free`,
     now.owned[0].owed > 0 && now.owned[0].hurt.length === 4 && now.money >= MONEY
     && !now.owned[1].owed);
+  await press(page, /^GARAGE/);
+  await page.waitForTimeout(1500);
+  await shot(page, 'garage-locked');
+  const garage = await menuText(page);
+  check(`${TAG} garage shows DAMAGED with the sum and a greyed REPAIR`, /DAMAGED · OWES/.test(garage)
+    && /REPAIR £/.test(garage) && await page.locator('#menu button.is-locked', { hasText: /^REPAIR/ })
+      .count() === 1);
+  await press(page, /BACK/);
+  await page.waitForTimeout(1200);
   await press(page, /^EVENTS/);
   await page.waitForTimeout(900);
   await shot(page, 'events-locked');
   check(`${TAG} EVENTS says CAR DAMAGED`, /CAR DAMAGED/.test(await menuText(page)));
+  await page.context().close();
+  await repairIt(now.owned[0].owed);
+}
+
+/** The locked car in a fresh page with money: the garage REPAIR pays and unlocks it. */
+async function repairIt(owed) {
+  store.save.money = owed + 500;
+  store.save.owned[0].owed = owed;
+  store.save.owned[0].hurt = [1, 0.5, 0, 0];
+  const page = await open();
+  await toHub(page);
+  await press(page, /^GARAGE/);
+  await page.waitForTimeout(1500);
+  await shot(page, 'garage-repair-ready');
+  await press(page, /^REPAIR/);
+  await page.waitForTimeout(1500);
+  const now = await saved(page);
+  await shot(page, 'garage-repaired');
+  check(`${TAG} REPAIR paid £${owed}: money £${now.money}, car unlocked, bank line`,
+    now.money === 500 && !now.owned[0].owed && now.payments[0].what === 'Repairs - outstanding'
+    && !/DAMAGED · OWES/.test(await menuText(page)));
   await page.context().close();
 }
 
