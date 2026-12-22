@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'codriverreact',
+    added: '2026-12-22',
+    name: 'The co-drivers react to a crash and now and then complain (?codriverreact=1)',
+    where: 'Test mode: the link + ?codriverreact=1 (for a Dakar stage also &dakarvoice=1); a rally '
+      + 'stage with pace notes or a Dakar stage',
+    try: 'Slide the car sideways on gravel or sand until it tips, then rolls: "whoa, whoa" as it '
+      + 'lifts, "oh God" as it goes over. Hit a wall hard: "that hurt". Wreck the car: "that\'s '
+      + 'toast". Drive on: now and then a complaint (sand in his eyes; mud on the windscreen). '
+      + 'Mute in SETTINGS, CO-DRIVER silences them all.',
+    wrong: 'A reaction on a plain corner or a light scrape, two voices at once, a reaction read '
+      + 'late (the car already still), the same phrase twice running, a complaint just after a '
+      + 'crash or in the middle of a pace note, anything different with the switch off.',
+  },
+  {
     id: 'raceownstats',
     added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',

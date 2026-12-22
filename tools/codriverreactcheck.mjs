@@ -18,7 +18,7 @@ import { openPage } from './lib/determinism.mjs';
 
 const STAGE = process.env.STAGE || 'dakar-1';
 const SCENES = (process.env.SCENES || 'normal,tip,roll,wall,hits,wreck').split(',');
-const SPEEDS = (process.env.SPEEDS || '10,15,20,25,30,40').split(',').map(Number);
+const SPEEDS = (process.env.SPEEDS || '4,7,10,15,20,25,30,40').split(',').map(Number);
 const SEEDS = Number(process.env.SEEDS || 4), FRAMES = Number(process.env.FRAMES || 12000);
 const CAR = process.env.CAR || 'rally-4x4', SWITCH = process.env.SWITCH !== '0';
 const EXTRA = (SWITCH ? '&codriverreact=1' : '') + (STAGE.startsWith('dakar') ? '&dakarvoice=1' : '')
@@ -35,6 +35,9 @@ async function playScene({ scene, speeds, seeds, frames }) {
   const roll = await import('/src/roll.ts'), veh = await import('/src/vehicle.ts');
   const react = await import('/src/game/codriverreact.ts');
   const log = react.CODRIVERREACT_LOG, from = log.length;
+  // (the clips load on real timers: one step asks for them, a real wait lets them come in)
+  rt.step(1);
+  await new Promise((resolve) => setTimeout(resolve, 3000));
   let guard = 0;
   while (game.stage.state !== 'running' && guard++ < 3000) rt.step(1);
   const start = { x: car.x, y: car.y, h: car.heading };
