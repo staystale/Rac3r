@@ -3,11 +3,13 @@
 // and refuel choice, with a fit report each step - every button and line inside the panel, no
 // text cut short (scrollWidth over clientWidth) - and two pictures a size: the first choices and
 // the one that reads widest.
+// FONT_SCALE=1.5 draws every text of the menu that much bigger (a phone set to large text).
 //   CHECK_PORT=<port> node tools/scratch/_pitmenushots.mjs <outdir> <tag>
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
 const [OUT = 'shots/pitmenu', TAG = 'after'] = process.argv.slice(2);
+const SCALE = +(process.env.FONT_SCALE || 1);
 const SIZES = [[390, 844], [360, 780], [412, 915], [844, 390]];
 mkdirSync(OUT, { recursive: true });
 const server = await startServer();
@@ -50,6 +52,12 @@ try {
       return TYRES.length + 2;
     });
     await page.waitForTimeout(800);
+    await page.evaluate((scale) => {
+      if (scale === 1) return;
+      for (const node of document.querySelectorAll('#menu .pane *')) {
+        node.style.fontSize = parseFloat(getComputedStyle(node).fontSize) * scale + 'px';
+      }
+    }, SCALE);
     // (buttons in order: tyre back, tyre next, fuel back, fuel next, repair, confirm, cancel)
     const press = (index) => page.locator('#menu .pane button').nth(index).click();
     await page.screenshot({ path: `${OUT}/pitmenu-${TAG}-${width}x${height}.png` });
