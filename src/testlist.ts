@@ -342,10 +342,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'arrow (or E) before pulling out, signal left before leaving a roundabout, LEFT RIGHT '
       + 'LEFT, and mission 4 has a last card, WHAT THE TEST ADDS. Round 2 (owner 12-21): mission 2 '
       + 'says INDICATE LEFT (the arrow or Q) at every ring roundabout; each box goes away by '
-      + 'itself after a reading time (about 1.2 s + 0.06 s a letter, 2.5 to 7 s) and comes back for '
-      + 'the next line (the cards and H still hold every step); IN THE DARK (test with &night=0.8) '
-      + 'the first line of a lesson or the test is IT IS DARK. PUT YOUR LIGHTS ON FIRST: TAP LIGHTS, '
-      + 'gone once the lights are on, never a fault.',
+      + 'itself after a reading time (about 1.2 s + 0.06 s a letter, 2.5 to 7 s) and comes back '
+      + 'for the next line (the cards and H still hold every step); IN THE DARK (test with '
+      + '&night=0.8) the first line of a lesson or the test is IT IS DARK. PUT YOUR LIGHTS ON '
+      + 'FIRST: TAP LIGHTS, gone once the lights are on, never a fault.',
     wrong: 'A line that names two possible junctions at once, a turn you took as told that never '
       + 'counts (the test stuck), silence after a wrong turn, a signal minor when you did signal '
       + 'the right way in good time, a reminder that shows again and again, the box covering the '
