@@ -276,3 +276,10 @@ Fields after each chunk: after 5 the R1 and Rally4 classes are 10 / 7; after 6 R
 No page was opened for this plan. Generations, years and the existence of road twins (the 200 built Group B road cars, the Pikes Peak specials, the cup cars' road cars) are RECALL
 and must be checked per chunk. The 119-car count is the sum of section 3's additions (R1 7, Rally4 8, Kit 1.6 6, Kit 2.0 5, Group B 5, Super 1600 6, Folkrace 6, Lites 7, One-make 9, F2 7, hill climb 8, Group C 5,
 LMP1 6, Naffcar 6, trophy 5, monster 5, super truck 4, 4x4 6, tractor 4, drift 4); some rows are placeholders for a class real life has few cars in.
+
+ANSWERS (owner 12-22): 1. aim for 10 a class; never invent cars to get there. 2. road cars 5-10 per
+maker for our makers and sponsors, common modern road cars first. 3. the two kit car classes stay
+two smaller classes. 4. RX Lites: add similar cars from across classes. 5. touring cups mixed makes,
+plus some one-make cups (Clio Cup, Yaris, Ka) on smaller tracks. 6. only F2 and F1: no F3 / F4 /
+Ford classes. 7. parody names. 8. web reads for car figures allowed (generic User-Agent). The cars
+and the new names approved.
