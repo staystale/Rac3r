@@ -34,13 +34,25 @@ try {
   console.log('launches', tries, 'track C', cold.toFixed(1));
   await page.evaluate(installDriver);
   await page.evaluate(() => { for (const e of window.__game.flow.entries) e.player = false; });
-  const lines = await page.evaluate(async ([maxT, maxLines]) => {
+  const lines = await page.evaluate(async ([maxT, maxLines, watchJson]) => {
     const g = window.__game, f = g.flow, sub = g.level.subtrack;
     const wear = await import('/src/world/wear.ts'), tw = await import('/src/world/tyrewall.ts');
     const terrain = await import('/src/world/terrain.ts');
     const out = [], slow = new Map();
+    const watch = JSON.parse(watchJson);
     for (let frame = 0; frame < maxT * 60 && out.length < maxLines; frame++) {
       window.__rt.step(1);
+      // WATCHREL (min rel) between WATCHFROM and WATCHTO s of race time: every 3 s one line per watched car
+      if (watch && f.t >= watch.from && f.t <= watch.to && frame % 180 === 0) {
+        for (const e of f.entries) {
+          const c = e.car;
+          if (c._stageTime != null || (c._slot ?? 0) < watch.rel) continue;
+          const q = tw.querySubtrack(sub, c.x, c.y), gr = wear.groundAt(c.x, c.y);
+          out.push({ w: 1, t: +f.t.toFixed(0), id: c.spec.id, rel: c._slot, prog: Math.round(c._prog ?? -999),
+            x: Math.round(c.x), y: Math.round(c.y), v: +Math.hypot(c.vx, c.vy).toFixed(1), dist: q.dist == null ? null : +q.dist.toFixed(1),
+            surf: gr.surface && gr.surface.id, heading: +c.heading.toFixed(2), startAt: e.start, gstart: +g.start.t.toFixed(0) });
+        }
+      }
       for (const e of f.entries) {
         const c = e.car;
         if (e.finish != null || c._stageTime != null || e.start == null || e.start > f.t) continue;
@@ -68,7 +80,7 @@ try {
       }
     }
     return out;
-  }, [Number(process.env.MAXT || 700), Number(process.env.MAXLINES || 40)]);
+  }, [Number(process.env.MAXT || 700), Number(process.env.MAXLINES || 40), process.env.WATCHREL ? JSON.stringify({ rel: Number(process.env.WATCHREL), from: Number(process.env.WATCHFROM || 0), to: Number(process.env.WATCHTO || 9999) }) : 'null']);
   for (const l of lines) console.log(JSON.stringify(l));
   await page.context().close();
 } finally { await browser?.close(); srv.stop(); }
