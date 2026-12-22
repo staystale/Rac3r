@@ -14,7 +14,9 @@ const errors = [];
 for (const [width, height] of [[844, 390], [390, 844]]) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
     isMobile: true, hasTouch: true });
-  const profile = { active: ACTIVE, build: { [ACTIVE]: BUILD }, levels: { [ACTIVE]: RACE } };
+  // (BUILD=none: a pure race car, no build to pick)
+  const profile = { active: ACTIVE, build: BUILD === 'none' ? {} : { [ACTIVE]: BUILD },
+    levels: { [ACTIVE]: RACE } };
   await context.addInitScript((saved) => localStorage.setItem('carsim.profile.v1',
     JSON.stringify(saved)), profile);
   const page = await context.newPage();

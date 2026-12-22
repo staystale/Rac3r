@@ -8,6 +8,7 @@ const scale = +(process.argv[2] || 4);
 const CARS = (process.env.CARS || 'citrone-see4,lanced-evo9,flabia-vrs,focust-rs,yawris-gr,'
   + 'hiyundai-i20c,wrz-awd,minnie-countryman').split(',');
 const KIT = ',flares,lip,wing,scoop,flaps,';
+const LABEL = process.env.LABEL || ' + WRC kit';
 const server = await startServer();
 const browser = await launchBrowser();
 try {
@@ -16,7 +17,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1${extraQuery()}`);
   await page.waitForTimeout(1500);
-  const url = await page.evaluate(async ([zoom, ids, kit]) => {
+  const url = await page.evaluate(async ([zoom, ids, kit, label]) => {
     const cars = await import('/src/cars.ts'), veh = await import('/src/vehicle.ts');
     const cells = ids.flatMap((id) => [{ id, looks: '' }, { id, looks: kit }]);
     const renderer = window.__game.renderer, cols = 4;
@@ -37,10 +38,10 @@ try {
       ctx.restore();
       ctx.fillStyle = '#fff'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
       const row = cars.ROSTER.find((each) => each.id === cell.id);
-      ctx.fillText(row.name + (cell.looks ? ' + WRC kit' : ''), cx, top + cellH - 14);
+      ctx.fillText(row.name + (cell.looks ? label : ''), cx, top + cellH - 14);
     });
     return sheet.toDataURL('image/png');
-  }, [scale, CARS, KIT]);
+  }, [scale, CARS, KIT, LABEL]);
   console.log('PNG64:sprites<<' + url.split(',')[1] + '>>');
   console.log('page errors:', errors.length, errors.join(' | '));
 } finally { await browser.close(); server.stop(); }
