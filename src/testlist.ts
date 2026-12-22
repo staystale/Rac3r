@@ -276,13 +276,17 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'pitsall',
     added: '2026-12-22',
-    name: 'Pit stops for a long bus (the box rule for a car longer than its box)',
+    name: 'Pit stops for a long bus or rig (box rule, boxes it lies across, portrait menu)',
     where: 'Test link + &pitsall=1: a venue with a pit lane (Brands Snatch), PIT STOPS: ON, '
       + '5 laps, in a Mershady Citarro, a Skool bus or a Routemonster',
     try: 'Drive in to your box and stop: the PIT STOP menu should open as it does for a car; '
       + 'CONFIRM & GO, then GO and away down the lane. Without the switch these long buses never '
-      + 'open the menu (they overhang the 5 m box).',
-    wrong: 'The menu opening while the bus is still well short of the box or in the lane behind '
+      + 'open the menu (they overhang the 5 m box). With AI in the race and a bus or a rig in the '
+      + 'field, the boxes a long one lies across stay empty (the others are given boxes clear of '
+      + 'it). The PIT STOP menu on a portrait phone: every line and button inside the panel.',
+    wrong: 'Two cars lying across one box, a car sent into a box a bus or trailer overhangs, text '
+      + 'cut or a button past the panel edge in the menu; also: '
+      + 'the menu opening while the bus is still well short of the box or in the lane behind '
       + 'it, any change for a hatch, a truck or a rig, anything different with the switch off.',
   },
   {
