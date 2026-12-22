@@ -47,7 +47,7 @@ function btccRow(own: {
 // Cupra Leon NGTC (Team HARD, 2021-25; the roster Leon is the 5F, the race car a later body): 261
 // kW, 1280 kg with the driver, 2.64 m wheelbase, 4.27 m long (EST).
 const LEEON_BTCC: RosterRow = btccRow({
-  id: 'seat-leeon', name: 'Seat Leeon BTCC', kind: 'leeon', drive: 1,
+  id: 'seat-leeon', name: 'Seet Leeon BTCC', kind: 'leeon', drive: 1,
   mass: 1280, wheelbase: 2.64, len: 4.27, paint: '#f0f0ea', trim: '#c8102e',
 });
 

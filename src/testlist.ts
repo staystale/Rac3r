@@ -16,7 +16,7 @@ export const TEST_LIST: TestEntry[] = [
     id: 'raceownstats',
     added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',
-    where: 'Test mode: open the link with ?raceownstats=1 on the end; GARAGE, the MacLaren 720S '
+    where: 'Test mode: open the link with ?raceownstats=1 on the end; GARAGE, the Macaren 720S '
       + 'GT3, then UPGRADES, ENGINE',
     try: 'The 720S GT3 shows about 410 kW (the road 720S is 530 kW); the Em3 D, Leon BTCC and '
       + 'Hatch RWD BTCC show their race car\'s power, not the road car\'s. Pick the Impreza WRC (a '

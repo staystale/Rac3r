@@ -60,7 +60,7 @@ const AMGGT_GT3: RosterRow = gt3Row({
 // McLaren 720S GT3 (2019-): the 4.0 L twin-turbo V8 amidships, rear-wheel drive: ~410 kW, 1270 kg
 // with the driver, 4.57 x 2.0 m, wheelbase 2.67, the limit 7500 rpm (EST).
 const S720_GT3: RosterRow = gt3Row({
-  id: 'maclaren-720s', name: 'MacLaren 720S GT3', kind: 's720gt3', isTurbo: true, cyl: 8,
+  id: 'maclaren-720s', name: 'Macaren 720S GT3', kind: 's720gt3', isTurbo: true, cyl: 8,
   wheelbase: 2.67, front: 0.57, len: 4.57, mass: 1270, redline: 7500,
   paint: '#f0f0ea', trim: '#e8501a',
 });

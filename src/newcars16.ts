@@ -35,7 +35,7 @@ const F1TFREEARI: RosterRow = {
 };
 /** MacLaren MP-08: +1.6 % power, +1 % grip on the shared spec. */
 const F1TMACLAREN: RosterRow = {
-  id: 'f1t-maclaren', name: 'MacLaren MP-08', kind: 'track', cls: 'single',
+  id: 'f1t-maclaren', name: 'Macaren MP-08', kind: 'track', cls: 'single',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },

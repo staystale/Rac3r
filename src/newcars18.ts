@@ -22,7 +22,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // for 250 km/h), Cd 0.32 x 2.2 m^2, the CG, the springs, ESP fitted. The page's 300 PS car is
 // not this one.
 const LEEON: RosterRow = {
-  id: 'seat-leeon', name: 'Seat Leeon 2.0 TSI', kind: 'leeon', cls: 'road',
+  id: 'seat-leeon', name: 'Seet Leeon 2.0 TSI', kind: 'leeon', cls: 'road',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -134,7 +134,7 @@ const VANTAGE: RosterRow = {
 // tests), the 42 / 58 split, Cd 0.33 x 1.9 m^2, the CG, the grip, the springs, ABS and
 // ESP fitted. At 373 kW/t it is above the Supercar class's 289 top: kept in it, no class made.
 const S720: RosterRow = {
-  id: 'maclaren-720s', name: 'MacLaren 720S', kind: 's720', cls: 'road',
+  id: 'maclaren-720s', name: 'Macaren 720S', kind: 's720', cls: 'road',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.4, rideH: 0.09, cyl: 8,
   aids: { abs: true, tcs: true },

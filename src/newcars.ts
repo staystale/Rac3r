@@ -554,7 +554,7 @@ const R13: RosterRow = {
 // to its 177 at 5,600), 185/60 R15, Cd 0.30 x 1.98 m^2 (set to reach its 177), 61 / 39, the CG,
 // the tyres' grip and stiffness (everyday tyres), the springs; no stability control.
 const IBIZA: RosterRow = {
-  id: 'seat-ibiza', name: 'Seat Ibeefa', kind: 'ibiza', cls: 'road',
+  id: 'seat-ibiza', name: 'Seet Ibeefa', kind: 'ibiza', cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
