@@ -2,7 +2,7 @@
 // Aerial, MacLaren, Freeari, Aston Martyr, Lend Rover, Darcia, Mitsubushy, Madza, Seat, Em-Gee, Doge.
 // One emblem function each (pic, cx, cy, radius), a comic twist on the name, never a real logo.
 import { rampOf, rimStops, ovalMask, fillMask, outline, CHROME, GOLD } from '../style.mjs';
-import { makerDesign, blob, slab, facet, stroke, dot } from '../motifs.mjs';
+import { makerDesign, blob, slab, facet, stroke, dot, inked } from '../motifs.mjs';
 
 const INK = '#0b0d12';
 const ramp = (base) => rimStops(rampOf(base));
@@ -16,29 +16,27 @@ function lunchia(pic, cx, cy, r) {
   slab(pic, cx - r * 0.7, cy + r * 0.11, r * 1.4, r * 0.3, '#e8b060', 1);
 }
 
-// CITRONE (Citroen): a lemon with the double chevron cut into it
+// CITRONE (Citroen): a big lemon with two clear chevrons cut across it
 function citrone(pic, cx, cy, r) {
-  facet(pic, [[cx - r * 1.1, cy], [cx - r * 0.7, cy - r * 0.2], [cx - r * 0.7, cy + r * 0.2]], '#e8c020');
-  facet(pic, [[cx + r * 1.1, cy], [cx + r * 0.7, cy - r * 0.2], [cx + r * 0.7, cy + r * 0.2]], '#e8c020');
-  blob(pic, cx, cy, r * 0.95, r * 0.72, '#f7d41e');
-  for (const dy of [-0.05, 0.3]) {
-    stroke(pic, cx - r * 0.5, cy + r * (dy + 0.25), cx, cy + r * (dy - 0.2), '#6a2a08', r / 3.5);
-    stroke(pic, cx, cy + r * (dy - 0.2), cx + r * 0.5, cy + r * (dy + 0.25), '#6a2a08', r / 3.5);
+  facet(pic, [[cx - r * 1.45, cy + r * 0.05], [cx - r * 1.0, cy - r * 0.25], [cx - r * 1.0, cy + r * 0.3]], '#e8c020');
+  facet(pic, [[cx + r * 1.45, cy + r * 0.05], [cx + r * 1.0, cy - r * 0.25], [cx + r * 1.0, cy + r * 0.3]], '#e8c020');
+  blob(pic, cx, cy + r * 0.05, r * 1.25, r * 0.85, '#f7d41e');
+  for (const dy of [-0.3, 0.2]) {
+    stroke(pic, cx - r * 0.65, cy + r * (dy + 0.3), cx, cy + r * (dy - 0.15), '#b01820', r / 3.2);
+    stroke(pic, cx, cy + r * (dy - 0.15), cx + r * 0.65, cy + r * (dy + 0.3), '#b01820', r / 3.2);
   }
-  facet(pic, [[cx + r * 0.1, cy - r * 0.7], [cx + r * 0.6, cy - r * 1.05], [cx + r * 0.3, cy - r * 0.55]], '#3aa04a');
+  facet(pic, [[cx + r * 0.1, cy - r * 0.8], [cx + r * 0.85, cy - r * 1.1], [cx + r * 0.45, cy - r * 0.6]], '#3aa04a');
 }
 
-// MERSHADY (Mercedes): a three-pointed star in a ring, wearing sunglasses
+// MERSHADY (Mercedes): a big three-pointed star, sunglasses across it
 function mershady(pic, cx, cy, r) {
-  blob(pic, cx, cy, r, r, '#c8d0dc');
-  blob(pic, cx, cy, r * 0.78, r * 0.78, '#2a2d34');
   for (const a of [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6]) {
-    facet(pic, [[cx, cy], [cx + Math.cos(a - 0.25) * r * 0.6, cy + Math.sin(a - 0.25) * r * 0.6],
-      [cx + Math.cos(a) * r * 0.78, cy + Math.sin(a) * r * 0.78], [cx + Math.cos(a + 0.25) * r * 0.6, cy + Math.sin(a + 0.25) * r * 0.6]], '#dfe4ec');
+    inked(pic, cx, cy, cx + Math.cos(a) * r * 1.0, cy + Math.sin(a) * r * 1.0, '#e8ecf4', r * 0.5);
   }
-  slab(pic, cx - r * 0.62, cy - r * 0.2, r * 1.24, r * 0.3, '#0b0d12', 1);
-  dot(pic, cx - r * 0.4, cy - r * 0.15, r / 6, '#8cc8ff');
-  dot(pic, cx + r * 0.25, cy - r * 0.15, r / 6, '#8cc8ff');
+  blob(pic, cx, cy, r * 0.28, r * 0.28, '#e8ecf4');
+  slab(pic, cx - r * 0.95, cy - r * 0.2, r * 1.9, r * 0.45, '#0b0d12', 2);
+  dot(pic, cx - r * 0.55, cy - r * 0.08, r / 4, '#8cc8ff');
+  dot(pic, cx + r * 0.45, cy - r * 0.08, r / 4, '#8cc8ff');
 }
 
 // KIYA (Kia): a red oval and a chrome key - the key to it
@@ -53,35 +51,42 @@ function kiya(pic, cx, cy, r) {
   stroke(pic, cx + r * 0.7, cy, cx + r * 0.7, cy + r * 0.3, '#e8ecf2', r / 3);
 }
 
-// PORCH (Porsche): a crest with a house porch and a rocking chair
+// PORCH (Porsche): a big rocking chair - please use the front door
 function porch(pic, cx, cy, r) {
-  facet(pic, [[cx - r * 0.9, cy - r * 0.9], [cx + r * 0.9, cy - r * 0.9], [cx + r * 0.9, cy + r * 0.1], [cx, cy + r * 1.05], [cx - r * 0.9, cy + r * 0.1]], '#e8b020');
-  facet(pic, [[cx - r * 0.8, cy - r * 0.35], [cx, cy - r * 0.8], [cx + r * 0.8, cy - r * 0.35]], '#c8302a');
-  slab(pic, cx - r * 0.7, cy - r * 0.3, r * 0.18, r * 0.75, '#f4f1e6');
-  slab(pic, cx + r * 0.52, cy - r * 0.3, r * 0.18, r * 0.75, '#f4f1e6');
-  slab(pic, cx - r * 0.8, cy + r * 0.42, r * 1.6, r * 0.18, '#8a5a2a');
-  stroke(pic, cx - r * 0.2, cy + r * 0.38, cx - r * 0.2, cy - r * 0.05, '#2a1a0a', r / 7);
-  stroke(pic, cx - r * 0.2, cy + r * 0.2, cx + r * 0.22, cy + r * 0.2, '#2a1a0a', r / 7);
+  const wood = '#c8904a';
+  stroke(pic, cx - r * 0.55, cy + r * 0.45, cx - r * 0.75, cy - r * 0.95, wood, r / 3);
+  for (let i = 0; i < 3; i++) stroke(pic, cx - r * (0.5 - i * 0.12), cy - r * (0.7 - i * 0.45), cx - r * (0.15 - i * 0.12), cy - r * (0.7 - i * 0.45), wood, r / 4);
+  slab(pic, cx - r * 0.6, cy + r * 0.2, r * 1.5, r * 0.3, wood, 1);
+  stroke(pic, cx + r * 0.7, cy + r * 0.2, cx + r * 0.7, cy - r * 0.35, wood, r / 3);
+  stroke(pic, cx + r * 0.7, cy - r * 0.35, cx + r * 1.05, cy - r * 0.35, wood, r / 3);
+  stroke(pic, cx - r * 0.35, cy + r * 0.5, cx - r * 0.5, cy + r * 0.85, wood, r / 3.5);
+  stroke(pic, cx + r * 0.6, cy + r * 0.5, cx + r * 0.7, cy + r * 0.85, wood, r / 3.5);
+  stroke(pic, cx - r * 1.3, cy + r * 0.8, cx - r * 0.5, cy + r * 1.0, '#8a5a2a', r / 3);
+  stroke(pic, cx - r * 0.5, cy + r * 1.0, cx + r * 0.7, cy + r * 1.0, '#8a5a2a', r / 3);
+  stroke(pic, cx + r * 0.7, cy + r * 1.0, cx + r * 1.35, cy + r * 0.75, '#8a5a2a', r / 3);
 }
 
-// CATERPILLAR (Caterham): a green caterpillar in a red racing helmet on a yellow disc
+// CATERPILLAR (Caterham): a big green caterpillar, a red racing helmet on its head
 function caterpillar(pic, cx, cy, r) {
-  blob(pic, cx, cy, r, r, '#f7c81e');
-  for (let i = 0; i < 3; i++) blob(pic, cx - r * 0.6 + i * r * 0.36, cy + r * 0.3, r * 0.26, r * 0.26, i % 2 ? '#2f9a3a' : '#48b84a');
-  blob(pic, cx + r * 0.52, cy + r * 0.02, r * 0.34, r * 0.34, '#48b84a');
-  facet(pic, [[cx + r * 0.2, cy - r * 0.1], [cx + r * 0.3, cy - r * 0.5], [cx + r * 0.7, cy - r * 0.5], [cx + r * 0.85, cy - r * 0.1]], '#d8262d');
-  dot(pic, cx + r * 0.65, cy + r * 0.05, r / 6, INK);
-  for (let i = 0; i < 3; i++) stroke(pic, cx - r * 0.6 + i * r * 0.36, cy + r * 0.55, cx - r * 0.6 + i * r * 0.36, cy + r * 0.78, INK, r / 9);
+  for (let i = 0; i < 4; i++) {
+    const x = cx - r * 1.15 + i * r * 0.55, y = cy + r * 0.2 - Math.sin(i * 1.1) * r * 0.25;
+    blob(pic, x, y, r * 0.38, r * 0.38, i % 2 ? '#2f9a3a' : '#48b84a');
+    stroke(pic, x, y + r * 0.35, x, y + r * 0.7, INK, r / 5);
+  }
+  blob(pic, cx + r * 0.9, cy - r * 0.15, r * 0.5, r * 0.5, '#48b84a');
+  facet(pic, [[cx + r * 0.38, cy - r * 0.2], [cx + r * 0.5, cy - r * 0.8], [cx + r * 1.2, cy - r * 0.85], [cx + r * 1.4, cy - r * 0.2]], '#d8262d');
+  slab(pic, cx + r * 0.85, cy - r * 0.45, r * 0.55, r * 0.15, '#2a2d34');
+  dot(pic, cx + r * 1.0, cy - r * 0.05, r / 5, INK);
 }
 
-// AERIAL (Ariel): a car aerial with signal waves
+// AERIAL (Ariel): a big car aerial with signal waves both sides
 function aerial(pic, cx, cy, r) {
-  blob(pic, cx, cy, r, r, '#2a2d34');
-  stroke(pic, cx - r * 0.3, cy + r * 0.8, cx - r * 0.3, cy - r * 0.3, '#c8d0dc', r / 4);
-  dot(pic, cx - r * 0.3, cy - r * 0.4, r * 0.4, '#d8262d');
-  for (const k of [0.45, 0.8]) {
-    stroke(pic, cx + r * (k - 0.1), cy - r * (k * 0.9), cx + r * k, cy - r * (k * 0.3), '#7fd8ff', r / 6);
-    stroke(pic, cx + r * k, cy - r * (k * 0.3), cx + r * (k - 0.05), cy + r * (k * 0.25), '#7fd8ff', r / 6);
+  inked(pic, cx, cy + r * 0.85, cx, cy - r * 0.55, '#dfe4ec', r / 2.8);
+  dot(pic, cx, cy - r * 0.8, r * 0.6, '#d8262d');
+  slab(pic, cx - r * 0.5, cy + r * 0.72, r * 1.0, r * 0.32, '#2a2d34');
+  for (const side of [-1, 1]) for (const k of [0.6, 1.1]) {
+    inked(pic, cx + side * r * k, cy - r * (0.8 + k * 0.45), cx + side * r * (k + 0.2), cy - r * 0.8, '#5ac8f0', r / 4);
+    inked(pic, cx + side * r * (k + 0.2), cy - r * 0.8, cx + side * r * k, cy - r * (0.8 - k * 0.45), '#5ac8f0', r / 4);
   }
 }
 
@@ -95,40 +100,49 @@ function maclaren(pic, cx, cy, r) {
   for (const [dx, dy] of [[-0.9, -0.8], [0.8, -0.7], [-0.95, 0.1], [0.95, 0.3]]) stroke(pic, cx + r * dx, cy + r * dy, cx + r * (dx - 0.1), cy + r * (dy + 0.3), '#7fd8ff', r / 8);
 }
 
-// FREEARI (Ferrari): a prancing donkey on a yellow shield, "free"
+// FREEARI (Ferrari): a big prancing donkey in black silhouette, long ears up
 function freeari(pic, cx, cy, r) {
-  facet(pic, [[cx - r * 0.9, cy - r * 0.9], [cx + r * 0.9, cy - r * 0.9], [cx + r * 0.9, cy + r * 0.1], [cx, cy + r * 1.05], [cx - r * 0.9, cy + r * 0.1]], '#f7c81e');
-  const body = '#2a2d34';
-  blob(pic, cx - r * 0.1, cy + r * 0.0, r * 0.38, r * 0.3, body);
-  blob(pic, cx + r * 0.32, cy - r * 0.38, r * 0.22, r * 0.2, body);
-  for (const dx of [0.28, 0.46]) stroke(pic, cx + r * dx, cy - r * 0.5, cx + r * (dx + 0.02), cy - r * 0.9, body, r / 7);
-  for (const [x0, y0, x1, y1] of [[-0.35, 0.2, -0.5, 0.65], [-0.1, 0.25, -0.1, 0.7], [0.1, 0.1, 0.4, 0.3], [0.2, -0.1, 0.5, -0.05]]) {
-    stroke(pic, cx + r * x0, cy + r * y0, cx + r * x1, cy + r * y1, body, r / 6);
-  }
-  stroke(pic, cx - r * 0.45, cy - r * 0.05, cx - r * 0.7, cy + r * 0.25, body, r / 7);
+  const body = '#23262e';
+  blob(pic, cx - r * 0.2, cy + r * 0.1, r * 0.72, r * 0.42, body);
+  facet(pic, [[cx + r * 0.2, cy - r * 0.2], [cx + r * 0.55, cy - r * 0.85], [cx + r * 0.95, cy - r * 0.7], [cx + r * 0.7, cy + r * 0.15]], body);
+  blob(pic, cx + r * 1.0, cy - r * 0.55, r * 0.42, r * 0.3, body);
+  for (const dx of [0.72, 0.98]) stroke(pic, cx + r * dx, cy - r * 0.75, cx + r * (dx - 0.1), cy - r * 1.45, body, r / 3.5);
+  stroke(pic, cx + r * 0.35, cy + r * 0.1, cx + r * 0.95, cy - r * 0.05, body, r / 2.8);
+  stroke(pic, cx + r * 0.95, cy - r * 0.05, cx + r * 1.2, cy + r * 0.4, body, r / 2.8);
+  stroke(pic, cx - r * 0.55, cy + r * 0.4, cx - r * 0.7, cy + r * 1.0, body, r / 2.8);
+  stroke(pic, cx - r * 0.05, cy + r * 0.45, cx + r * 0.05, cy + r * 1.0, body, r / 2.8);
+  stroke(pic, cx - r * 0.85, cy - r * 0.05, cx - r * 1.2, cy + r * 0.45, body, r / 3.5);
+  dot(pic, cx + r * 1.12, cy - r * 0.62, r / 5, '#f7c81e');
 }
 
-// ASTON MARTYR (Aston Martin): a winged badge with a halo - he suffers for style
+// ASTON MARTYR (Aston Martin): big wings and a halo, nothing else
 function astonmartyr(pic, cx, cy, r) {
   for (const side of [-1, 1]) {
-    facet(pic, [[cx + side * r * 0.3, cy - r * 0.1], [cx + side * r * 1.05, cy - r * 0.55], [cx + side * r * 1.0, cy - r * 0.05],
-      [cx + side * r * 0.35, cy + r * 0.3]], '#c8d0dc');
+    for (let k = 0; k < 3; k++) {
+      facet(pic, [[cx + side * r * 0.12, cy + r * (0.1 + k * 0.2)], [cx + side * r * (1.5 - k * 0.1), cy + r * (-0.75 + k * 0.45)],
+        [cx + side * r * (1.35 - k * 0.1), cy + r * (-0.35 + k * 0.45)], [cx + side * r * 0.12, cy + r * (0.4 + k * 0.2)]], k === 0 ? '#fbfcfe' : '#dfe4ec');
+    }
   }
-  blob(pic, cx, cy + r * 0.05, r * 0.5, r * 0.42, '#1f6a3a');
-  const halo = ovalMask(pic.width, pic.height, cx, cy - r * 0.62, r * 0.42, r * 0.13);
+  blob(pic, cx, cy + r * 0.15, r * 0.34, r * 0.5, '#1f8a4a');
+  const halo = ovalMask(pic.width, pic.height, cx, cy - r * 0.62, r * 0.6, r * 0.2);
   outline(pic, halo, '#8a6a08');
   fillMask(pic, halo, '#f7d84a');
-  fillMask(pic, ovalMask(pic.width, pic.height, cx, cy - r * 0.62, r * 0.22, r * 0.06), '#1f6a3a');
+  fillMask(pic, ovalMask(pic.width, pic.height, cx, cy - r * 0.62, r * 0.32, r * 0.08), '#1f6a3a');
 }
 
-// LEND ROVER (Land Rover): a green oval with an open hand lending a key
+// LEND ROVER (Land Rover): a big flat hand held out with a gold key resting on the palm
 function lendrover(pic, cx, cy, r) {
-  blob(pic, cx, cy, r * 1.15, r * 0.8, '#1f6a3a');
-  slab(pic, cx - r * 0.85, cy + r * 0.05, r * 0.9, r * 0.4, '#f0b890', 1);
-  blob(pic, cx - r * 0.2, cy, r * 0.5, r * 0.2, '#f0b890');
-  stroke(pic, cx - r * 0.1, cy - r * 0.1, cx + r * 0.7, cy - r * 0.1, '#f2c030', r / 4);
-  blob(pic, cx + r * 0.75, cy - r * 0.1, r * 0.22, r * 0.22, '#f2c030');
-  stroke(pic, cx + r * 0.2, cy - r * 0.1, cx + r * 0.2, cy + r * 0.12, '#f2c030', r / 5);
+  slab(pic, cx - r * 1.25, cy + r * 0.45, r * 2.5, r * 0.5, '#f0b890', 2);
+  for (let i = 0; i < 3; i++) slab(pic, cx + r * 0.85, cy + r * (0.15 + i * 0.1), r * 0.55, r * 0.14, '#f0b890');
+  slab(pic, cx - r * 1.35, cy + r * 0.2, r * 0.5, r * 0.35, '#f0b890', 1);
+  const bow = ovalMask(pic.width, pic.height, cx - r * 0.1, cy - r * 0.55, r * 0.5, r * 0.5);
+  outline(pic, bow, INK);
+  fillMask(pic, bow, '#f2c030');
+  const hole = ovalMask(pic.width, pic.height, cx - r * 0.1, cy - r * 0.55, r * 0.2, r * 0.2);
+  fillMask(pic, hole, '#1f5a3a');
+  slab(pic, cx - r * 0.26, cy - r * 0.1, r * 0.34, r * 0.6, '#f2c030');
+  slab(pic, cx + r * 0.05, cy + r * 0.1, r * 0.3, r * 0.14, '#f2c030');
+  slab(pic, cx + r * 0.05, cy + r * 0.28, r * 0.3, r * 0.14, '#f2c030');
 }
 
 // DARCIA (Dacia): a blue disc, a top hat and a monocle - a gentleman of small means
@@ -152,17 +166,16 @@ function mitsubushy(pic, cx, cy, r) {
   }
 }
 
-// MADZA (Mazda): a winged disc with an angry face - mad about zoom
+// MADZA (Mazda): a big red angry face - mad about zoom
 function madza(pic, cx, cy, r) {
+  blob(pic, cx, cy, r * 1.05, r * 0.95, '#d8262d');
   for (const side of [-1, 1]) {
-    facet(pic, [[cx + side * r * 0.45, cy - r * 0.15], [cx + side * r * 1.1, cy - r * 0.5], [cx + side * r * 1.0, cy + r * 0.15], [cx + side * r * 0.45, cy + r * 0.2]], '#c8d0dc');
+    stroke(pic, cx + side * r * 0.85, cy - r * 0.62, cx + side * r * 0.15, cy - r * 0.18, '#1b1b22', r / 3);
+    blob(pic, cx + side * r * 0.42, cy - r * 0.0, r * 0.26, r * 0.2, '#fbfcfe');
+    dot(pic, cx + side * r * 0.36, cy + r * 0.02, r / 4, INK);
   }
-  blob(pic, cx, cy, r * 0.62, r * 0.62, '#2a2d4a');
-  for (const side of [-1, 1]) {
-    stroke(pic, cx + side * r * 0.45, cy - r * 0.38, cx + side * r * 0.1, cy - r * 0.15, '#fbfcfe', r / 5);
-    dot(pic, cx + side * r * 0.26, cy - r * 0.05, r / 4.5, '#fbfcfe');
-  }
-  stroke(pic, cx - r * 0.3, cy + r * 0.35, cx + r * 0.3, cy + r * 0.35, '#d8262d', r / 5);
+  slab(pic, cx - r * 0.55, cy + r * 0.38, r * 1.1, r * 0.35, '#fbfcfe', 1);
+  for (const dx of [-0.25, 0.0, 0.25]) stroke(pic, cx + r * dx, cy + r * 0.4, cx + r * dx, cy + r * 0.7, INK, 1);
 }
 
 // SEAT (Seat): a seat on an orange disc - take one
@@ -186,25 +199,25 @@ function emgee(pic, cx, cy, r) {
   slab(pic, cx - r * 0.38, cy + r * 0.62, r * 0.76, r * 0.2, '#dfe4ec');
 }
 
-// DOGE (Dodge): a shiba's head in sunglasses - such car, much wow
+// DOGE (Dodge): a big shiba face front-on in sunglasses - such car, much wow
 function doge(pic, cx, cy, r) {
-  blob(pic, cx, cy, r, r, '#2a56c8');
-  for (const side of [-1, 1]) facet(pic, [[cx + side * r * 0.25, cy - r * 0.45], [cx + side * r * 0.7, cy - r * 0.95], [cx + side * r * 0.65, cy - r * 0.2]], '#e0a050');
-  blob(pic, cx, cy + r * 0.05, r * 0.62, r * 0.6, '#e8b060');
-  blob(pic, cx, cy + r * 0.32, r * 0.36, r * 0.28, '#fbf3e0');
-  blob(pic, cx, cy + r * 0.22, r * 0.12, r * 0.09, INK);
-  slab(pic, cx - r * 0.55, cy - r * 0.22, r * 1.1, r * 0.3, '#0b0d12', 1);
-  dot(pic, cx - r * 0.32, cy - r * 0.15, r / 6, '#8cc8ff');
-  dot(pic, cx + r * 0.28, cy - r * 0.15, r / 6, '#8cc8ff');
+  for (const side of [-1, 1]) facet(pic, [[cx + side * r * 0.45, cy - r * 0.45], [cx + side * r * 1.0, cy - r * 1.05], [cx + side * r * 1.05, cy - r * 0.15]], '#d89848');
+  blob(pic, cx, cy + r * 0.1, r * 1.05, r * 0.85, '#e8b060');
+  blob(pic, cx, cy + r * 0.45, r * 0.62, r * 0.42, '#fbf3e0');
+  blob(pic, cx, cy + r * 0.3, r * 0.2, r * 0.14, INK);
+  slab(pic, cx - r * 0.85, cy - r * 0.32, r * 1.7, r * 0.4, '#0b0d12', 2);
+  dot(pic, cx - r * 0.5, cy - r * 0.2, r / 4, '#8cc8ff');
+  dot(pic, cx + r * 0.4, cy - r * 0.2, r / 4, '#8cc8ff');
+  facet(pic, [[cx - r * 0.12, cy + r * 0.7], [cx + r * 0.12, cy + r * 0.7], [cx, cy + r * 1.0]], '#e8607a');
 }
 
 const SPEC = [
   ['lunchia', lunchia, '#2a56c8', 'LUNCHIA', '#fbfcfe', 'ITALIAN FOR PACKED LUNCH.'],
-  ['citrone', citrone, '#f7d41e', 'CITRONE', '#2a2d34', 'WHEN LIFE GIVES YOU LEMONS.'],
+  ['citrone', citrone, '#1f7a4a', 'CITRONE', '#f7d41e', 'WHEN LIFE GIVES YOU LEMONS.'],
   ['mershady', mershady, '#2a2d34', 'MERSHADY', '#c8d0dc', 'COOL IN THE SHADE.'],
   ['kiya', kiya, '#c8202c', 'KIYA', '#fbfcfe', 'THE KEY TO IT.'],
   ['porch', porch, '#1d2028', 'PORCH', '#e8b020', 'PLEASE USE THE FRONT DOOR.'],
-  ['caterpillar', caterpillar, '#1f6a3a', 'CATERPILLAR', '#f7c81e', 'EATS CORNERS FOR BREAKFAST.'],
+  ['caterpillar', caterpillar, '#f7c81e', 'CATERPILLAR', '#1f6a3a', 'EATS CORNERS FOR BREAKFAST.'],
   ['aerial', aerial, '#2a2d34', 'AERIAL', '#7fd8ff', 'TUNED FOR SPEED.'],
   ['maclaren', maclaren, '#f47b20', 'MACLAREN', '#1d2028', 'ALWAYS RAIN-READY.'],
   ['freeari', freeari, '#f7c81e', 'FREEARI', '#2a2d34', 'FREE TO A GOOD HOME*'],
@@ -220,6 +233,6 @@ const SPEC = [
 
 /** The sheet B designs by id. */
 export const MAKERS_B = Object.fromEntries(SPEC.map(([id, emblem, base, name, nameTone, slogan]) => [id,
-  makerDesign({ emblem, base, rim: base === '#f7d41e' || base === '#f7c81e' ? ramp('#2a2d34') : ramp(nameTone),
+  makerDesign({ emblem, base, rim: base === '#f7c81e' ? ramp('#1f6a3a') : ramp(nameTone),
     name, nameRamp: rampOf(nameTone, 0.5), slogan,
     sloganRamp: rampOf(['#2a2d34', '#1d2028'].includes(nameTone) ? '#2a2d34' : '#e8ecf2', 0.4) })]));

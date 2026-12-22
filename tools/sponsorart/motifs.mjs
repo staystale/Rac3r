@@ -106,6 +106,12 @@ export function stroke(pic, x0, y0, x1, y1, colour, thick = 1) {
   pic.line(Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1), colour, Math.max(1, Math.round(thick)));
 }
 
+/** A line with a dark edge (a pale line must not melt into the sticker's white cut border). */
+export function inked(pic, x0, y0, x1, y1, colour, thick = 1) {
+  stroke(pic, x0, y0, x1, y1, '#0b0d12', thick + 2);
+  stroke(pic, x0, y0, x1, y1, colour, thick);
+}
+
 /** One pixel-ish dot (a square of the given size). */
 export function dot(pic, x, y, size, colour) {
   const side = Math.max(1, Math.round(size));
@@ -114,7 +120,7 @@ export function dot(pic, x, y, size, colour) {
 
 /**
  * A car maker's whole design from one emblem: a die-cut 20 x 14 sticker with the emblem at radius
- * 6.5, and a board with the emblem at radius 16 beside the name and a slogan.
+ * 7 (an object up to 1.4 radii wide fills it), and a board with the emblem at radius 16 beside the name and a slogan.
  * @param spec { emblem(pic, cx, cy, radius), base, rim, name, nameRamp, slogan, sloganRamp }
  * @returns { SHAPED, STICKER_SIZE, sticker, board }
  */
@@ -123,7 +129,7 @@ export function makerDesign(spec) {
     SHAPED: true,
     STICKER_SIZE: { width: 20, height: 14 },
     sticker(pic) {
-      spec.emblem(pic, 10, 7, 6.5);
+      spec.emblem(pic, 10, 7, 7);
       return pic;
     },
     board() {
