@@ -195,9 +195,14 @@ async function runMode() {
         state.mark = now;
         state.markErr = err;
       }
-      state.still = speed < 1 ? state.still + 1 : 0;
-      if (state.still > 400) {
-        state.still = 0;
+      // (no road progress for 6 s of wall time: stuck, so RESET)
+      if (state.progressS === undefined || frame.s > state.progressS + 3) {
+        state.progressS = frame.s;
+        state.progressAt = now;
+      }
+      if (now - state.progressAt > 6000) {
+        state.progressAt = now;
+        state.progressS = undefined;
         state.resets++;
         state.doReset();
       }
