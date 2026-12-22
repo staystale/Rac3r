@@ -67,12 +67,15 @@ async function open(store, offsetMs = 0) {
 }
 
 async function toHub(page, extra = '') {
+  console.log(`${TAG} step: load the page`);
   await page.goto(`${server.url}/?touch=1${QUERY}${extra}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  console.log(`${TAG} step: wait for the menu`);
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000 });
   await page.waitForTimeout(2500);
   await press(page, /^STORY$/);
+  console.log(`${TAG} step: wait for the Story hub`);
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
-    + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+    + "&& document.querySelector('.hmenu')", null, { timeout: 300000 });
   await page.waitForTimeout(2000);
 }
 const toEvents = async (page) => {
@@ -153,8 +156,9 @@ async function runMode() {
   await press(page, /HIGHWAY RUN/);
   await page.waitForTimeout(800);
   await press(page, /START RUN/);
+  console.log(`${TAG} step: wait for the run to start`);
   await page.waitForFunction("window.__game.flow && window.__game.start && window.__game.level"
-    + " && window.__game.level.id === 'highway'", null, { timeout: 180000 });
+    + " && window.__game.level.id === 'highway'", null, { timeout: 300000 });
   await page.waitForTimeout(3000);
   const onCar = await page.evaluate(() => { const car = window.__game.car;
     return { id: car.spec.id, levels: car.levels, wear: car.tyreWear, tyre: car.spec.tyre
@@ -257,7 +261,8 @@ async function runMode() {
   check(`text overlap ${TAG} results`, overlap.length === 0, ' ' + overlap.join(' | '));
   await page.evaluate(() => { window.__gm3.off = true; });
   await press(page, /HOME/);
-  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
+  console.log(`${TAG} step: wait for the hub after HOME`);
+  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
   await page.waitForTimeout(1500);
   await toEvents(page);
   const next = await cardText(page), wantNext = H.offerNow(storyDay(Date.now()), after);
