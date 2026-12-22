@@ -104,9 +104,9 @@ const PARKING_LINES: ExaminerLine[] = [
   { say: 'GOOD. NOW THE REVERSE BAY. DRIVE ON EAST AND PAST THE NEXT MARKED BAY, ON YOUR LEFT.',
     fromStep: 2, toStep: 3, forS: 4 },
   { say: 'SLOWLY THROUGH THE PAINTED BOX. THE WHOLE CAR GOES THROUGH IT.', fromStep: 1, toStep: 2,
-    at: [PULL_BOX.x, PULL_BOX.y], leadM: 8, leadS: 0 },
+    at: [PULL_BOX.x, PULL_BOX.y], leadM: 4.5, leadS: 0 },
   { say: 'REVERSE STRAIGHT OUT OF THE BAY. LOOK BEHIND YOU. THEN DRIVE ON EAST TO THE PAINTED '
-    + 'BOX.', fromStep: 1, toStep: 2, at: [FWD_BAY.x, FWD_BAY.y], leadM: 9, leadS: 0 },
+    + 'BOX.', fromStep: 1, toStep: 2, at: [FWD_BAY.x, FWD_BAY.y], leadM: 5.5, leadS: 0 },
   { say: 'DRIVE ON EAST ALONG THE AISLE TO THE PAINTED BOX. KEEP LEFT.', fromStep: 1, toStep: 2 },
   { say: 'DRIVE PAST THE MARKED BAY AND STOP. THEN HOLD R AND REVERSE IN, STEERING THE BACK OF THE '
     + 'CAR INTO IT. STOP INSIDE THE LINES AND STAY STILL.', fromStep: 2, toStep: 3,
