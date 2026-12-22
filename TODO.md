@@ -4,6 +4,30 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
+## 00. OVERNIGHT 12-21/22 (foreman) - merged, served, open
+
+MERGED (all on foreman/round300; checks per merge: tsc, lint, PC worldhash/simhash/_fmload/verify):
+- GS stickers round 6 (42 die-cut stickers, flipped; ?stickersample) and the 34 CAR MAKERS
+  (two sheets, approved:false - off until the owner approves; _gs-pics\makers\).
+- GT test grounds round 3 (?testgrounds2): original 14 m lane pitch, the KERB lane drawn (painted
+  concrete + 490 m of kerb), a SALT LAKE lane (salt = playa art: looks like SALT CRUST - question).
+- GD Dakar co-driver (?dakarvoice): 28 clips, 11 ideas, cooldowns, voice only.
+- GP pit stops for every car (tools/pitcheck.mjs, 274 rows): long buses fixed behind ?pitsall.
+- GE batch 18 chunks 2 (Rally2/Group A 8), 3 (BTCC 8, WRC on the house curve), 4a (GT3 7);
+  GR chunk 4b (RX Supercar 7). Every class 12; racerowscheck 0 differences for existing cars.
+- GE batch 19 PLAN (docs/specs/batch19-plan.md, plan only, 8 questions).
+- GJ RED BULLOCK RING (?redbullring), the Red Bull Ring at 1/2.
+SERVED b263bc46 (batch 18 complete). RED BULLOCK RING merged after (80bd4790), not yet served.
+RUNNING: GI INTERLAGOON (?interlagos) - tidying the infield service roads before merge.
+FLY (foreman, branch fly/transit2, NOT served): real scenery strips from the game
+(tools/transitart.mjs: motorsport, town, desert, country), the hub floor 700 m N-S with field
+hedgerows/trees, the scenery's edge never trails the level's world edge. LEFT: frame-time A/B
+with and without the fields on a QUIET PC (the loaded PC gave 100-150 ms idle frames - invalid).
+OWNER QUESTIONS: the morning list (salt lake, WRC stage pace, part-built WRC class, Dakar phrase
+numbers, weak stickers/makers, missing maker names, pit geometry for long vehicles, portrait pit
+menu clipping, F1 AI put-backs at Brands, repair bill plan, Focust RS Mk3 name, 720S GT3 power,
+classcheck in verify, batch 19 questions, track names).
+
 ## 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
 
 RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
