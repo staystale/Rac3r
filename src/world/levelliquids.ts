@@ -26,9 +26,13 @@ const LAID_GEN = 1;
 /** Lays every liquid area of the level on the wear map (after the wear was cleared). */
 export function layLevelLiquids(): void {
   for (const area of (LEVEL as LiquidLevel).liquids || []) {
-    const west = area.x - area.w / 2, north = area.y - area.h / 2;
-    for (let y = north + WEAR_CELL / 2; y < north + area.h; y += WEAR_CELL)
-      for (let x = west + WEAR_CELL / 2; x < west + area.w; x += WEAR_CELL)
-        spillOil(x, y, LAID_GEN, area.kind);
+    // each wear cell whose centre is in the area, so two areas side by side share no cell
+    const firstX = Math.ceil((area.x - area.w / 2) / WEAR_CELL - 0.5);
+    const lastX = Math.ceil((area.x + area.w / 2) / WEAR_CELL - 0.5) - 1;
+    const firstY = Math.ceil((area.y - area.h / 2) / WEAR_CELL - 0.5);
+    const lastY = Math.ceil((area.y + area.h / 2) / WEAR_CELL - 0.5) - 1;
+    for (let cellY = firstY; cellY <= lastY; cellY++)
+      for (let cellX = firstX; cellX <= lastX; cellX++)
+        spillOil((cellX + 0.5) * WEAR_CELL, (cellY + 0.5) * WEAR_CELL, LAID_GEN, area.kind);
   }
 }

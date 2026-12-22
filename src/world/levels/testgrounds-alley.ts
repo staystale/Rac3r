@@ -3,7 +3,7 @@ import type { SurfaceId } from "../surfaces.ts";
 import { OBJ_X, laneObjects } from "./lab-lanes.ts";
 import type { KindBlocks } from "./lab-lanes.ts";
 import type { LiquidArea, LiquidLevel } from "../levelliquids.ts";
-import type { Board, Cone, Cover, Paint, Patch, Rect, Zone } from "../types.ts";
+import type { Board, Cone, Cover, Paint, Patch, Rect, Surface, Zone } from "../types.ts";
 
 // =============================================================================================
 // THE SURFACE BOWLING ALLEY, GROWN (?testgrounds2): 25 lanes side by side with no gap, driven WEST
@@ -81,9 +81,16 @@ function startsOf(kinds: string[]): number[] {
   return starts;
 }
 
+// a lane about a liquid, water or the salt lake is the ground it lies on, named for what it is (the
+// panel's label; the ground's own numbers are unchanged)
+const LANE_LABELS: Record<string, string> = { water: 'WATER', oil: 'OIL', fuel: 'FUEL',
+  milk: 'MILK', saltlake: 'SALT LAKE' };
+const groundOf = (lane: { id: string; surface: SurfaceId }): Surface =>
+  LANE_LABELS[lane.id] ? { ...SURFACES[lane.surface], label: LANE_LABELS[lane.id] }
+    : SURFACES[lane.surface];
 const LANE_ZONES: Zone[] = ALLEY_LANES.map((lane) => ({
   x: (LANE_X0 + LANE_X1) / 2, y: lane.y, w: LANE_X1 - LANE_X0, h: LANE_PITCH_M,
-  surface: SURFACES[lane.surface], boxed: true, ext: true, lane: lane.id,
+  surface: groundOf(lane), boxed: true, ext: true, lane: lane.id,
 }));
 const LANE_OBJECTS: Cone[] = ALLEY_LANES.flatMap((lane, i) =>
   laneObjects(lane.kinds, lane.y, i, { startXs: startsOf(lane.kinds), blocks: BLOCKS }));
@@ -111,7 +118,7 @@ const LIQUIDS: LiquidArea[] = ALLEY_LANES.filter((lane) => lane.liquid).map((lan
 const PLAYA_W_M = 26, PLAYA_H_M = 12, PLAYA_STEP_M = 11;
 const PLAYA_PATCHES: Patch[] = ALLEY_LANES.filter((lane) => lane.playa).flatMap((lane) => {
   const patches: Patch[] = [];
-  for (let x = LANE_X0; x <= LANE_X1; x += PLAYA_STEP_M) {
+  for (let x = LANE_X0 + PLAYA_W_M / 2; x <= LANE_X1 - PLAYA_W_M / 2; x += PLAYA_STEP_M) {
     patches.push({ x, y: lane.y, w: PLAYA_W_M, h: PLAYA_H_M, surface: SURFACES.salt,
       art: 'playa' });
   }
@@ -127,7 +134,7 @@ function laneBoards(): Board[] {
     { x: -15, y: 282, label: 'SURFACE BOWLING ALLEY  -  drive EAST: every surface, every object' },
   ];
   for (const lane of ALLEY_LANES) {
-    const name = lane.id === lane.surface ? SURFACES[lane.surface].label : lane.id.toUpperCase();
+    const name = groundOf(lane).label!;
     boards.push({ x: LANE_X0 + 18, y: lane.y, label: name + '  >' });
     startsOf(lane.kinds).forEach((startX, i) => {
       boards.push({ x: startX + 4, y: lane.y - KIND_LABEL_M, label: lane.kinds[i].toUpperCase() });

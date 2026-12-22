@@ -95,6 +95,12 @@ for (const lane of ALLEY_LANES) {
   }
   if (wrong) fail(`lane ${lane.id}: ${wrong} wear samples are not ${wanted}`);
 }
+// no strip of bare ground where two liquid lanes meet
+for (const edge of [415, 429]) {
+  for (const x of [-100, 0, 100]) {
+    if (!coverAt(x, edge - 0.7) || !coverAt(x, edge + 0.7)) fail('a bare strip at the lane edge y ' + edge);
+  }
+}
 if (!bad) note('oil, fuel and milk lanes hold their liquid in the wear cells, water and wet lanes '
   + 'their water, the other lanes none');
 // the water lane is the scenery water cover (permanent, the game's own puddle)
