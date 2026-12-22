@@ -2,7 +2,7 @@
 // that is always there, and the pre-run panel: today's version (name and mood, length, traffic,
 // litter, time of day, the pay) and START RUN, which launches the run in YOUR OWNED CAR - its
 // levels, its fitted tyre set and that set's wear, its paint. No entry fee; the pay is shown before
-// you go and a reset's cost is stated.
+// you go; resets are free (every Story event: only damage costs).
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { homeCar } from './storycars.ts';
