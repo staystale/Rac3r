@@ -47,6 +47,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   mugello: 'WORLD CIRCUIT · GP', albertpark: 'WORLD CIRCUIT · GP',
   redbullring: 'WORLD CIRCUIT · GP',
   interlagos: 'WORLD CIRCUIT · GP',
+  zandvoort: 'WORLD CIRCUIT · GP',
   bathurst: 'WORLD CIRCUIT · MOUNTAIN', moanaco: 'WORLD CIRCUIT · STREETS',
   'brands-snatch-indy': 'UK CIRCUIT · INDY', snotterton: 'UK CIRCUIT · 300',
   'snotterton-200': 'UK CIRCUIT · 200', 'snotterton-100': 'UK CIRCUIT · 100',

@@ -18,7 +18,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   nordschlep: 'circuits',
   lemans: 'circuits', suzuka: 'circuits', yasmarina: 'circuits', hockenheim: 'circuits',
   mugello: 'circuits', albertpark: 'circuits', redbullring: 'circuits',
-  interlagos: 'circuits',
+  interlagos: 'circuits', zandvoort: 'circuits',
   bathurst: 'circuits', moanaco: 'circuits',
   'sweaty-lamb': 'rally', killder: 'rally',
   // (the hill climb: point to point as a stage - its own category with its menu, a later round)
@@ -79,6 +79,7 @@ export const isOrganised = (level: { id: string; gen?: unknown; endless?: boolea
 const LISTED_UNDER: Record<string, string> = { 'test-track': 'test', spa: 'world', monza: 'world',
   nordschlep: 'world', lemans: 'world', suzuka: 'world', yasmarina: 'world', hockenheim: 'world',
   mugello: 'world', albertpark: 'world', redbullring: 'world', interlagos: 'world',
+  zandvoort: 'world',
   bathurst: 'world', moanaco: 'world', 'spikes-peak': 'hillclimb',
   'shelsley-squalls': 'hillclimb', 'prescot-free': 'hillclimb',
   'sst-lalively': 'sst', 'sst-nitrousnook': 'sst', 'sst-wobbly': 'sst',
@@ -89,7 +90,8 @@ const LISTED_UNDER: Record<string, string> = { 'test-track': 'test', spa: 'world
 // calendars both, listed once, under F1; Hockenheem and Mugellow (the GP layouts)
 // are listed there too
 const F1_LISTED = new Set(['sillystone', 'moanaco', 'spa', 'monza', 'suzuka', 'yasmarina',
-  'hockenheim', 'mugello', 'albertpark', 'redbullring', 'interlagos']);
+  'hockenheim', 'mugello', 'albertpark', 'redbullring', 'interlagos',
+  'zandvoort']);
 
 /**
  * The category a level is listed under in the menu (menu/tracks.ts).
