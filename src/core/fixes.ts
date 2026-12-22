@@ -263,8 +263,11 @@ export const FIX = {
   // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop
   // BUYS too (no TRY): a set costs its price, the set it replaces goes on ONE rack all your cars
   // share (its size is the home's), a rack set fits free or sells, a full rack sells its oldest
-  // (story/tyrebuy.ts, menu/tyrerack.ts); the Test garage stays free to try; off, the Story
-  // garage tries parts and tyres for free as it was
+  // (story/tyrebuy.ts, menu/tyrerack.ts); the Test garage stays free to try; the EVENTS card
+  // HIGHWAY RUN offers today's version (story/highwayrun.ts, menu/storyhwrun.ts) and runs it
+  // in the owned car, its tyre wear carried back onto it (story/storyrun.ts), paid on the
+  // finish; off, the Story garage tries parts and tyres for free as it was and EVENTS shows the
+  // locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &

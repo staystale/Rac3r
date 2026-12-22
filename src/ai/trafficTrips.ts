@@ -20,7 +20,7 @@ import { SLIP_WIDTH_M, curveBetween } from '../highway/junctions.ts';
 import { RING_R, ringCentre } from '../highway/ringgeo.ts';
 import { DECK_ROAD_HI, DECK_ROAD_LO } from '../world/crossinggeo.ts';
 import { LANE_OFF_M } from './trafficBridge.ts';
-import { GAP0, HEADWAY, geo } from './trafficCtx.ts';
+import { geo } from './trafficCtx.ts';
 import type { TrafficCtx, VisFn } from './trafficCtx.ts';
 import { inPullInReach, pastPullIn, pullIn, stationsOf } from './trafficFuel.ts';
 import type { Station } from './trafficFuel.ts';
@@ -430,7 +430,8 @@ function driveMerge(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, speed: num
   slot.bias = 0;
   const { lead, gap } = findLead(slot, env.ents);
   const vTarget = lead ? Math.min(slot.vWant, Math.max(0, (slot.dir ?? 1) * lead.v
-    + (gap - GAP0 - HEADWAY * Math.max(0, slot.vAl)) * 0.4)) : slot.vWant;
+    + (gap - ctx.style.driving.gap0
+    - ctx.style.driving.headway * Math.max(0, slot.vAl)) * 0.4)) : slot.vWant;
   const across = { ...env, minOff: Math.min(env.minOff, off) };
   if (!slot.phys) {
     slot.kOff = off;

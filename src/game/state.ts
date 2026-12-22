@@ -30,6 +30,7 @@ import type { createChurn } from '../core/churn.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
 import type { WeatherMode, WeatherPlan } from '../world/weather.ts';
 import { LEVEL } from '../world/state.ts';
+import type { StoryLaunch } from '../story/storyrun.ts';
 
 /** A car in the session: the car, its damage / tyre / engine systems, and what the game tags. */
 export type GameCar = Car & DamageCar & DamageState & {
@@ -95,6 +96,8 @@ export interface LaunchOpts {
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
+  // ?storymoney: a Story event in an owned car (its tyre wear goes back on it; a highway run pays)
+  story?: StoryLaunch;
 }
 
 /** A racing AI's stuck watch (game/aistuck.ts): its spot, m; s held there; m/s then; reversed. */

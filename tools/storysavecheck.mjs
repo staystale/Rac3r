@@ -11,6 +11,8 @@ import { TYRES } from '../src/cars.ts';
 import { HOMES } from '../src/story/homes.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';
+import * as H from '../src/story/highwayrun.ts';
+import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
@@ -512,6 +514,120 @@ check('spum: price = new price x tread left x 0.6', stockA.every((offer) => offe
     * 5)));
 check('spum: the day record survives the save code', S.decodeSave(S.encodeSave(shop)).save.spum
   .day === dayA.day);
+
+// ---- highway runs (story/highwayrun.ts)
+const runner = S.newSave('game');
+runner.licences = ['driving'];
+const versionA = H.versionOf(dayA, runner);
+check('highway: the same day gives the same version, another day another name',
+  JSON.stringify(versionA) === JSON.stringify(H.versionOf(dayA, runner))
+  && H.versionOf(dayB, runner).name !== versionA.name);
+check('highway: every name is short enough for its bank line and unique, 30 of them',
+  H.MOODS.every((mood) => mood.name.length <= H.NAME_MAX
+    && S.cleanWords('Highway run - ' + mood.name) === 'Highway run - ' + mood.name)
+  && new Set(H.MOODS.map((mood) => mood.name)).size === H.MOODS.length && H.MOODS.length === 30);
+const seenNames = new Set(), pays = [], lengthCount = { km5: 0, km10: 0, km20: 0 };
+let nightPay = 0, nightN = 0, dayPay = 0, dayN = 0, inBand = true;
+for (let day = 0; day < 600; day++) {
+  const version = H.versionOf(storyDay(noon + day * 86400000), runner);
+  seenNames.add(version.name);
+  pays.push(version.pay);
+  lengthCount[version.finishCode]++;
+  if (version.isNight) { nightPay += version.pay; nightN++; } else { dayPay += version.pay; dayN++; }
+  const mood = H.MOODS.find((each) => each.name === version.name);
+  // (a road extra raises the traffic or the litter to its top: story/highwayrun.ts ROAD_EXTRAS)
+  const raised = H.ROAD_EXTRAS[mood.extra ?? ''] ?? {};
+  inBand = inBand && version.traffic >= mood.traffic[0] - 0.05 && version.traffic
+    <= Math.max(mood.traffic[1], raised.traffic ?? 0) + 0.05 && version.litter
+    >= mood.litter[0] - 0.05 && version.litter <= Math.max(mood.litter[1], raised.litter ?? 0)
+    + 0.05 && version.isNight === mood.isNight && version.hour >= 0 && version.hour <= 23;
+}
+console.log('highway: 600 days: pay ' + Math.min(...pays) + '-' + Math.max(...pays) + ', lengths '
+  + JSON.stringify(lengthCount) + ', mean night ' + Math.round(nightPay / nightN) + ' day '
+  + Math.round(dayPay / dayN));
+check('highway: every name comes round, pay stays in about £250-£500 at rep 0, all three lengths',
+  seenNames.size === H.MOODS.length && Math.min(...pays) >= 250 && Math.max(...pays) <= 500
+  && lengthCount.km5 > lengthCount.km10 && lengthCount.km10 > lengthCount.km20 && inBand);
+check('highway: night pays more than day, heavier traffic and more litter pay more, a longer run '
+  + 'pays more', nightPay / nightN > dayPay / dayN
+  && H.payOf({ code: 'km5', traffic: 1.5, litter: 0, isNight: false }, 'game', 0)
+    > H.payOf({ code: 'km5', traffic: 0.2, litter: 0, isNight: false }, 'game', 0)
+  && H.payOf({ code: 'km5', traffic: 0, litter: 3, isNight: false }, 'game', 0)
+    > H.payOf({ code: 'km5', traffic: 0, litter: 0, isNight: false }, 'game', 0)
+  && H.payOf({ code: 'km20', traffic: 0, litter: 0, isNight: false }, 'game', 0)
+    > H.payOf({ code: 'km5', traffic: 0, litter: 0, isNight: false }, 'game', 0));
+const flatRun = { code: 'km10', traffic: 0.6, litter: 1, isNight: false };
+check('highway: easier difficulties pay slightly more, rep raises it slowly', ['mobile', 'game',
+  'realish', 'rich', 'real'].map((diff) => H.payOf(flatRun, diff, 0)).every((pay, i, all) => !i
+  || pay < all[i - 1]) && H.payOf(flatRun, 'game', 100) > H.payOf(flatRun, 'game', 0));
+const firstRun = H.offerNow(dayA, runner);
+check('highway: the first run after the driving test is the fixed 5 km, none before the licence',
+  firstRun.isFirst && firstRun.km === 5 && firstRun.finishCode === 'km5'
+  && JSON.stringify({ ...firstRun, day: 0 }) === JSON.stringify({ ...H.offerNow(dayB, runner),
+    day: 0 })
+  && !H.offerNow(dayA, S.newSave('game')).isFirst);
+const runMoneyBefore = runner.money, repBefore = runner.rep;
+const paidRun = H.payRun(runner, firstRun);
+check('highway: a finished run pays the full pay (resets are free), writes the bank line, adds '
+  + 'its rep, marks the first run done, then today\'s version is on offer',
+paidRun.paid === firstRun.pay && runner.money === runMoneyBefore + firstRun.pay
+  && runner.payments[0].what === 'Highway run - FIRST RUN'
+  && runner.payments[0].amount === firstRun.pay && runner.rep === repBefore + firstRun.rep
+  && paidRun.rep === firstRun.rep && runner.done.includes(H.FIRST_RUN_ID)
+  && !H.offerNow(dayA, runner).isFirst);
+const repSeen = new Set(), sceneryLow = new Set(), sceneryHigh = new Set(), roadsSeen = new Set();
+const highRep = S.newSave('game');
+highRep.rep = 100;
+for (let day = 0; day < 600; day++) {
+  const today = storyDay(noon + day * 86400000), low = H.versionOf(today, runner);
+  const high = H.versionOf(today, highRep);
+  repSeen.add(high.rep);
+  sceneryLow.add(H.versionOf(today, S.newSave('game')).scenery);
+  sceneryHigh.add(high.scenery);
+  roadsSeen.add(low.road);
+}
+console.log('highway: rep values seen ' + [...repSeen].sort().join(',') + '; scenery at rep 0: '
+  + [...sceneryLow].join(',') + '; at rep 100: ' + [...sceneryHigh].sort().join(',') + '; roads '
+  + [...roadsSeen].sort().join(','));
+check('highway: rep for a finish runs 2 to 6, harder runs give more',
+  Math.min(...repSeen) >= 2 && Math.max(...repSeen) <= 6 && Math.max(...repSeen) >= 5
+  && H.repOf({ traffic: 0.2, litter: 0, isNight: false }) === 2
+  && H.repOf({ traffic: 1.5, litter: 3, isNight: true }) === 6);
+check('highway: scenery is locked by rep (countryside only at rep 0, all three at rep 100), '
+  + 'every road is used, every key is one the highway has', sceneryLow.size === 1
+  && sceneryLow.has('countryside') && sceneryHigh.size === 3 && roadsSeen.size === H.ROADS.length
+  && H.ROADS.every((road) => road in HW_ROADS) && H.SCENERY_REP.every(([key]) => key in HW_SCENERY));
+
+// a finished version is gone and the next is on offer at once; a crash-out uses nothing up
+const finisher = S.newSave('game');
+finisher.licences = ['driving'];
+finisher.done = [H.FIRST_RUN_ID];
+const todayOne = H.offerNow(dayA, finisher);
+const sameAgain = H.offerNow(dayA, finisher);
+H.payRun(finisher, todayOne);
+const todayTwo = H.offerNow(dayA, finisher);
+H.payRun(finisher, todayTwo);
+const todayThree = H.offerNow(dayA, finisher);
+check('highway: a finished version is replaced at once by the next in line (a different name), '
+  + 'a version not finished stays; the count is for that Story day only',
+JSON.stringify(todayOne) === JSON.stringify(sameAgain) && todayTwo.name !== todayOne.name
+  && todayThree.name !== todayTwo.name && finisher.hw.done === 2 && finisher.hw.day === dayA.day
+  && H.offerNow(dayB, finisher).name === H.versionOf(dayB, S.newSave('game')).name
+  && S.decodeSave(S.encodeSave(finisher)).save.hw.done === 2);
+// the loan takes its share of a highway run's pay, in one system with every other prize
+const owing = S.newSave('game');
+owing.licences = ['driving'];
+owing.done = [H.FIRST_RUN_ID];
+B.takeLoan(owing, 'short');
+const owingMoney = owing.money, owedBefore = owing.loan.owed, runDue = H.offerNow(dayA, owing);
+const loanRun = H.payRun(owing, runDue);
+check('highway: with a loan held, its share comes off the pay (' + loanRun.loanShare + ' of '
+  + runDue.pay + '), the loan owes that much less, the bank lines add up to the money',
+loanRun.loanShare === Math.floor(runDue.pay * 40 / 100) && loanRun.paid === runDue.pay
+  - loanRun.loanShare && owing.money === owingMoney + loanRun.paid
+  && owing.loan.owed === owedBefore - loanRun.loanShare
+  && owing.payments[0].amount + owing.payments[1].amount === loanRun.paid
+  && owing.payments[0].what.startsWith('Highway run'));
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

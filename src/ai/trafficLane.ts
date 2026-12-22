@@ -1,7 +1,7 @@
 // ai/trafficLane.ts: a highway traffic car's lane decisions each step: the car ahead, choosing
 // a lane (overtake, keep left, for no reason), indicating, drifting across, aborting, and the
 // lean away from you.
-import { CROSS_T, IND_T, SPEEDER_IND, SPEEDER_LOOK_M } from "./trafficCtx.ts";
+import { CROSS_T, SPEEDER_IND, SPEEDER_LOOK_M } from "./trafficCtx.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import type { TrafficCar, TrafficEnt } from "./types.ts";
 import { isYielding, yieldLane } from "./trafficYield.ts";
@@ -98,7 +98,8 @@ function overtakeLane(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
   if (slot.rig) return slot.lane < 1 && laneClear(slot, env, slot.lane + 1) ? slot.lane + 1 : null;
   if (laneClear(slot, env, slot.lane + 1)) return slot.lane + 1;
   if (slot.racer) return laneClear(slot, env, slot.lane - 1) ? slot.lane - 1 : null;
-  return ctx.rnd() < 0.3 && laneClear(slot, env, slot.lane - 1) && !slowIn(slot, env, slot.lane - 1)
+  return ctx.rnd() < ctx.style.driving.overtake && laneClear(slot, env, slot.lane - 1)
+    && !slowIn(slot, env, slot.lane - 1)
     ? slot.lane - 1 : null;
 }
 
@@ -117,7 +118,8 @@ function chooseLane(
   if (blocked) goLane = overtakeLane(ctx, slot, env);
   else if (slot.lane > 0 && slot.keepLeftT > 8 && laneClear(slot, env, slot.lane - 1)
     && !slowIn(slot, env, slot.lane - 1)) goLane = slot.lane - 1;   // keep left
-  else if (env.laneCount > 1 && !slot.rig && rnd() < 0.004) {   // now and then, for no reason
+  // now and then, for no reason
+  else if (env.laneCount > 1 && !slot.rig && rnd() < ctx.style.driving.laneChange) {
     const laneNo = slot.lane + (rnd() < 0.5 ? 1 : -1);
     if (laneClear(slot, env, laneNo)) goLane = laneNo;
   }
@@ -135,7 +137,7 @@ export function laneDecisions(
     if (goLane != null) {
       slot.laneT = goLane;
       slot.ind = Math.sign(goLane - slot.lane);
-      slot.indT = slot.racer ? SPEEDER_IND : IND_T;
+      slot.indT = slot.racer ? SPEEDER_IND : ctx.style.driving.indicateS;
     }
   } else if (slot.indT > 0 && !laneClear(slot, env, slot.laneT)) {   // changed its mind
     slot.laneT = slot.lane;

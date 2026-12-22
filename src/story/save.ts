@@ -79,6 +79,7 @@ export interface StorySave {
   pick?: string;   // ?storyhub: the model the Story garage stands at home (Test mode's is apart)
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
+  hw?: { day: number; done: number };   // ?storymoney: highway runs finished on that Story day
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
 }
 
@@ -246,6 +247,17 @@ function toSpum(value: unknown): StorySave['spum'] {
 }
 
 /**
+ * The highway runs finished today from anything.
+ * @param value the parsed record
+ * @returns the record, or undefined
+ */
+function toHw(value: unknown): StorySave['hw'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  return { day: toCount(data.day), done: Math.min(toCount(data.done), MAX_LIST) };
+}
+
+/**
  * The set on a car as a field to spread into it (none when there is none).
  * @param value the parsed set
  * @returns the field
@@ -362,7 +374,7 @@ export function sanitise(raw: unknown): StorySave | null {
   if (!diff) return null;
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
-  const rack = toRack(data.rack), spum = toSpum(data.spum);
+  const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -371,7 +383,7 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

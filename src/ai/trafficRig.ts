@@ -78,7 +78,7 @@ export function rigShare(ctx: TrafficCtx): number {
   // dealt: with an ask of 3 %, 0 rigs of 24 is a 75 % chance, 1 of 24 none - no rig clump blocks
   // the next, and no step of 1/24 overshoots)
   const { live, rigs } = movingCount(ctx);
-  const ask = ctx.rigAsk ??= SEEN_RIG_SHARE * START_ASK_PER_SCREEN;
+  const ask = ctx.rigAsk ??= SEEN_RIG_SHARE * ctx.style.mix.rig * START_ASK_PER_SCREEN;
   return Math.max(0, Math.min(1, ask * (live + 1) - rigs));
 }
 
@@ -192,7 +192,7 @@ export function steerRigAsk(ctx: TrafficCtx, dt: number,
   ctx.rigScreenS = (ctx.rigScreenS ?? 0) * keep + screen * dt;
   ctx.rigSeenS = (ctx.rigSeenS ?? 0) * keep + rigs * dt;
   if (ctx.rigScreenS < TRUST_VEHICLE_S) return;
-  const target = SEEN_RIG_SHARE, share = ctx.rigSeenS / ctx.rigScreenS;
+  const target = SEEN_RIG_SHARE * ctx.style.mix.rig, share = ctx.rigSeenS / ctx.rigScreenS;
   const ask = ctx.rigAsk ?? target * START_ASK_PER_SCREEN;
   ctx.rigAsk = Math.max(ASK_MIN, Math.min(ASK_MAX,
     ask * (1 + dt / ASK_TAU_S * Math.max(-1, Math.min(1, (target - share) / target)))));

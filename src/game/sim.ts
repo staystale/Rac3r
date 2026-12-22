@@ -27,6 +27,7 @@ import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { stepIndicatorCancel } from './indicator.ts';
 import { shared, game } from './state.ts';
+import { settleStoryRun } from '../story/storyrun.ts';
 import { setCrowdScene } from '../audiocrowdwind.ts';
 import { crowdSceneNow } from './crowdscene.ts';
 import { stepAIInjury } from './ai.ts';
@@ -492,7 +493,11 @@ export function stepRaceFlow() {
   if (game.flow && game.start.t >= (game.start.tGreen0 ?? game.start.tGreen)) {
     const was = game.flow.state;
     game.flow.step!(PHYSICS_STEP_SECONDS);   // (set as the flow is made)
-    if (was !== 'done' && game.flow.state === 'done') game.flowDoneAt = performance.now();
+    if (was !== 'done' && game.flow.state === 'done') {
+      game.flowDoneAt = performance.now();
+      // (a Story highway run over its line is paid at once, not when the table opens)
+      if (hwFlow()?.endWhy === 'finish') settleStoryRun();
+    }
     // the HIGHWAY's END COUNTDOWNS on the notice line (requirement: an AI reaching the edge of the
     // screen ahead starts a countdown)
     const flow = hwFlow();
