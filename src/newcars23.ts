@@ -25,7 +25,7 @@ export const CURVE_DRIFT: Curve = [[1200, 344], [2500, 579], [3500, 724], [4500,
 // 2-litre, RWD, a welded diff, ANGLE KIT (steerMax 0.85 rad = 49 deg of lock; the road cars 0.56),
 // a softer rear axle (caR < caF) so it breaks loose and holds angle.
 export const DRIFT_S13: RosterRow = {
-  id: 'drift-s13', name: 'Nissun Sylvya S13 D', kind: 'drift', cls: 'drift',
+  id: 'drift-s13', name: 'Nissun Sylvya S13 D', kind: 'drift', cls: 'drift', maker: 'nissun',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.11, steerMax: 0.85,
   aids: { abs: false, tcs: false },
@@ -51,6 +51,7 @@ const stiff = (mass: number) => ({ caF: Math.round(mass * 95 / 1000) * 1000,
 // 205/55 R16), the kit's lock, rear axle, yaw inertia and drag (the S13 drift car's).
 const S15_DRIFT: RosterRow = {
   id: 'sylvya-s15', name: 'Nissun Sylvya S15 Spek-Arr D', kind: 'sylvya15', cls: 'drift',
+  maker: 'nissun',
   rimIn: 17, ...KIT, ...stiff(1150),
   mass: 1150, lf: 1.1615, lr: 1.3635, len: 4.445, wid: 1.695,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 560, nmFrom: 4500, nmTo: 6000,
@@ -64,7 +65,7 @@ const S15_DRIFT: RosterRow = {
 // limit (the rotary revs), the torque (470 Nm at 4,500-6,200), the 5.21 final (set for 250 km/h
 // on the road car's 225/50 R16).
 const RX7_DRIFT: RosterRow = {
-  id: 'madza-rx7', name: 'Madza RX-Sevven D', kind: 'rx7', cls: 'drift',
+  id: 'madza-rx7', name: 'Madza RX-Sevven D', kind: 'rx7', cls: 'drift', maker: 'madza',
   rimIn: 17, ...KIT, ...stiff(1200),
   mass: 1200, lf: 1.2125, lr: 1.2125, len: 4.28, wid: 1.76,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 470, nmFrom: 4500, nmTo: 6200,
@@ -79,6 +80,7 @@ const RX7_DRIFT: RosterRow = {
 // 205/55 R16).
 const CHASER_DRIFT: RosterRow = {
   id: 'toyoter-chasah', name: 'Toyoter Chasah Tourer Vee D', kind: 'chaser', cls: 'drift',
+  maker: 'toyoter',
   rimIn: 17, ...KIT, ...stiff(1380),
   mass: 1380, lf: 1.269, lr: 1.431, len: 4.73, wid: 1.76,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 580, nmFrom: 4200, nmTo: 5600,
@@ -93,6 +95,7 @@ const CHASER_DRIFT: RosterRow = {
 // car's 215/50 R16).
 const SKYLINE_DRIFT: RosterRow = {
   id: 'nissun-skylane', name: 'Nissun Skylane 25GT-T D', kind: 'skyline25', cls: 'drift',
+  maker: 'nissun',
   rimIn: 17, ...KIT, ...stiff(1250),
   mass: 1250, lf: 1.2259, lr: 1.4391, len: 4.6, wid: 1.72,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 540, nmFrom: 4500, nmTo: 6200,
@@ -107,6 +110,7 @@ const SKYLINE_DRIFT: RosterRow = {
 // 245/42 R17).
 const SUPRA_DRIFT: RosterRow = {
   id: 'toyoter-soopra', name: 'Toyoter Soopra Mk4 TT D', kind: 'soopra', cls: 'drift',
+  maker: 'toyoter',
   rimIn: 17, ...KIT, ...stiff(1350),
   mass: 1350, lf: 1.1985, lr: 1.3515, len: 4.52, wid: 1.81,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 680, nmFrom: 4500, nmTo: 6000,
@@ -119,7 +123,7 @@ const SUPRA_DRIFT: RosterRow = {
 // body and wheelbase. EST: every number - the power's 7,200 rpm and the 7,800 limit, the torque
 // (560 Nm at 4,500-6,200), the 5.21 final (set for 255 km/h on the road car's 245/45 R18).
 const ZED_DRIFT: RosterRow = {
-  id: 'nissun-350zed', name: 'Nissun 350Zed D', kind: 'zed350', cls: 'drift',
+  id: 'nissun-350zed', name: 'Nissun 350Zed D', kind: 'zed350', cls: 'drift', maker: 'nissun',
   rimIn: 18, ...KIT, ...stiff(1350),
   mass: 1350, lf: 1.2455, lr: 1.4045, len: 4.31, wid: 1.816,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 560, nmFrom: 4500, nmTo: 6200,
@@ -132,7 +136,7 @@ const ZED_DRIFT: RosterRow = {
 // body and wheelbase. EST: every number - the power's 8,000 rpm and the 8,600 limit, the torque
 // (380 Nm at 5,000-7,000), the 5.72 final (set for 250 km/h on the road car's 255/40 R18).
 const E46_DRIFT: RosterRow = {
-  id: 'em3-e46', name: 'BMV Em3 D', kind: 'em3', cls: 'drift',
+  id: 'em3-e46', name: 'BMV Em3 D', kind: 'em3', cls: 'drift', maker: 'bmv',
   rimIn: 18, ...KIT, ...stiff(1350),
   mass: 1350, lf: 1.366, lr: 1.365, len: 4.492, wid: 1.78,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 380, nmFrom: 5000, nmTo: 7000,

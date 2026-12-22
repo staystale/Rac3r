@@ -12,6 +12,7 @@
 // power, the weights and sizes, the torque, the ratios and final drives, Cd 0.45 x 2.1 m^2, the
 // CG, the grip. The names are the register's (the plan's section 6).
 import type { RosterRow } from './cars.ts';
+import type { MakerId } from './makers.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -30,6 +31,7 @@ const GT3_COMMON = {
  * @returns the row
  */
 function gt3Row(own: {
+  maker: MakerId;
   id: string; name: string; kind: string; isTurbo: boolean; cyl: number; wheelbase: number;
   front: number; len: number; mass: number; redline: number; paint: string; trim: string;
 }): RosterRow {
@@ -53,6 +55,7 @@ function gt3Row(own: {
 // (EST).
 const AMGGT_GT3: RosterRow = gt3Row({
   id: 'mershady-amggt', name: 'Mershady-AMG GT3', kind: 'amggt3', isTurbo: false, cyl: 8,
+  maker: 'mershady',
   wheelbase: 2.63, front: 0.5, len: 4.57, mass: 1285, redline: 7400,
   paint: '#f0f0ea', trim: '#16181d',
 });
@@ -61,6 +64,7 @@ const AMGGT_GT3: RosterRow = gt3Row({
 // with the driver, 4.57 x 2.0 m, wheelbase 2.67, the limit 7500 rpm (EST).
 const S720_GT3: RosterRow = gt3Row({
   id: 'maclaren-720s', name: 'Macaren 720S GT3', kind: 's720gt3', isTurbo: true, cyl: 8,
+  maker: 'maclaren',
   wheelbase: 2.67, front: 0.57, len: 4.57, mass: 1270, redline: 7500,
   paint: '#f0f0ea', trim: '#e8501a',
 });
@@ -69,7 +73,7 @@ const S720_GT3: RosterRow = gt3Row({
 // car is four-wheel drive): ~410 kW, 1260 kg with the driver, 4.43 x 2.0 m, wheelbase 2.65, the
 // limit 8500 rpm (EST).
 const ARR8_GT3: RosterRow = gt3Row({
-  id: 'ordi-arr8', name: 'Ordi Arr8 LMS', kind: 'arr8lms', isTurbo: false, cyl: 10,
+  id: 'ordi-arr8', name: 'Ordi Arr8 LMS', kind: 'arr8lms', isTurbo: false, cyl: 10, maker: 'ordi',
   wheelbase: 2.65, front: 0.56, len: 4.43, mass: 1260, redline: 8500,
   paint: '#f0f0ea', trim: '#c8102e',
 });
@@ -79,6 +83,7 @@ const ARR8_GT3: RosterRow = gt3Row({
 // limit 7500 rpm (EST).
 const CONTI_GT3: RosterRow = gt3Row({
   id: 'bentlee-contigt', name: 'Bentlee Continentle GT3', kind: 'contigt3', isTurbo: true, cyl: 8,
+  maker: 'bentlee',
   wheelbase: 2.85, front: 0.5, len: 4.85, mass: 1300, redline: 7500,
   paint: '#1f4e8c', trim: '#f0f0ea',
 });
@@ -87,6 +92,7 @@ const CONTI_GT3: RosterRow = gt3Row({
 // with the driver, 4.57 x 2.0 m, wheelbase 2.65, the limit 7500 rpm (EST).
 const F488_GT3: RosterRow = gt3Row({
   id: 'freeari-488', name: 'Freeari 488 GT3', kind: 'f488gt3', isTurbo: true, cyl: 8,
+  maker: 'freeari',
   wheelbase: 2.65, front: 0.57, len: 4.57, mass: 1250, redline: 7500,
   paint: '#c8102e', trim: '#f0f0ea',
 });
@@ -95,7 +101,7 @@ const F488_GT3: RosterRow = gt3Row({
 // four-wheel-drive hybrid): ~410 kW, 1290 kg with the driver, 4.57 x 2.0 m, wheelbase 2.63, the
 // limit 7500 rpm (EST).
 const NSX_GT3: RosterRow = gt3Row({
-  id: 'honder-nsx', name: 'Honder NSX GT3', kind: 'nsxgt3', isTurbo: true, cyl: 6,
+  id: 'honder-nsx', name: 'Honder NSX GT3', kind: 'nsxgt3', isTurbo: true, cyl: 6, maker: 'honder',
   wheelbase: 2.63, front: 0.56, len: 4.57, mass: 1290, redline: 7500,
   paint: '#f0f0ea', trim: '#c8102e',
 });
@@ -105,6 +111,7 @@ const NSX_GT3: RosterRow = gt3Row({
 // 8500 rpm (EST).
 const Z06_GT3: RosterRow = gt3Row({
   id: 'chevvy-z06', name: 'Chevvy Corvett Z06 GT3 Arr', kind: 'z06gt3', isTurbo: false, cyl: 8,
+  maker: 'chevvy',
   wheelbase: 2.72, front: 0.57, len: 4.68, mass: 1300, redline: 8500,
   paint: '#f2c200', trim: '#16181d',
 });
@@ -117,7 +124,7 @@ const Z06_GT3: RosterRow = gt3Row({
 // 1.08 / 0.88 / 0.62) and the final drive, the 9,000 limit, Cd 0.33 x 2.0 m^2, 36 / 64 (rear
 // engine).
 const PORSCHE_ROAD: RosterRow = {
-  id: 'porch-911-992', name: 'Porch 911 GT3 (992)', kind: 'porch992', cls: 'road',
+  id: 'porch-911-992', name: 'Porch 911 GT3 (992)', kind: 'porch992', cls: 'road', maker: 'porch',
   rimIn: 21,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.1, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -140,7 +147,7 @@ const PORSCHE_ROAD: RosterRow = {
 // ratios (5.0 / 3.2 / 2.14 / 1.72 / 1.31 / 1.0 / 0.82 / 0.64) and the final drive, the 7,200
 // limit, Cd 0.33 x 2.3 m^2, 52 / 48, ESP fitted.
 const M4COMP_ROAD: RosterRow = {
-  id: 'bmv-m4-comp', name: 'BMV M4 Competition', kind: 'm4comp', cls: 'road',
+  id: 'bmv-m4-comp', name: 'BMV M4 Competition', kind: 'm4comp', cls: 'road', maker: 'bmv',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.12, cyl: 6,
   aids: { abs: true, tcs: true },

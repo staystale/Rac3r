@@ -12,6 +12,7 @@
 // 3.0 final drive (the Civvic BTCC's), Cd 0.40 x 2.1 m^2, the 1.68 track, the CG, the grip,
 // downforce and springs (the i30 N's); no aids. The names are the register's.
 import type { RosterRow } from './cars.ts';
+import type { MakerId } from './makers.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -34,6 +35,7 @@ const BTCC_COMMON = {
  * @returns the row
  */
 function btccRow(own: {
+  maker: MakerId;
   id: string; name: string; kind: string; drive: number; mass: number; wheelbase: number;
   len: number; paint: string; trim: string;
 }): RosterRow {
@@ -47,49 +49,49 @@ function btccRow(own: {
 // Cupra Leon NGTC (Team HARD, 2021-25; the roster Leon is the 5F, the race car a later body): 261
 // kW, 1280 kg with the driver, 2.64 m wheelbase, 4.27 m long (EST).
 const LEEON_BTCC: RosterRow = btccRow({
-  id: 'seat-leeon', name: 'Seet Leeon BTCC', kind: 'leeon', drive: 1,
+  id: 'seat-leeon', name: 'Seet Leeon BTCC', kind: 'leeon', drive: 1, maker: 'seat',
   mass: 1280, wheelbase: 2.64, len: 4.27, paint: '#f0f0ea', trim: '#c8102e',
 });
 
 // 125i M Sport NGTC (West Surrey Racing, 2013-15; on the roster M135i F20 platform), rear-wheel
 // drive: 261 kW, 1300 kg with the driver, 2.69 m wheelbase, 4.32 m long (EST).
 const EM135_BTCC: RosterRow = btccRow({
-  id: 'hatch-rwd', name: 'BMV 125Aye M Sport BTCC', kind: 'hatch', drive: 0,
+  id: 'hatch-rwd', name: 'BMV 125Aye M Sport BTCC', kind: 'hatch', drive: 0, maker: 'bmv',
   mass: 1300, wheelbase: 2.69, len: 4.32, paint: '#f0f0ea', trim: '#1d3f9a',
 });
 
 // 330i M Sport NGTC (West Surrey Racing, 2019-), rear-wheel drive: 261 kW, 1300 kg with the
 // driver, 2.85 m wheelbase, 4.71 m long (EST).
 const G20_BTCC: RosterRow = btccRow({
-  id: 'bmv-g20', name: 'BMV 3 Serious M Sport (G20) BTCC', kind: 'g20', drive: 0,
+  id: 'bmv-g20', name: 'BMV 3 Serious M Sport (G20) BTCC', kind: 'g20', drive: 0, maker: 'bmv',
   mass: 1300, wheelbase: 2.85, len: 4.71, paint: '#f0f0ea', trim: '#1d3f9a',
 });
 
 // Civic Tourer NGTC (Honda Yuasa Racing, 2013-15): 261 kW, 1280 kg with the driver, 2.6 m
 // wheelbase, 4.54 m long (EST).
 const TOURER_BTCC: RosterRow = btccRow({
-  id: 'civvic-tourer', name: 'Honder Civvic Tourer BTCC', kind: 'tourer', drive: 1,
+  id: 'civvic-tourer', name: 'Honder Civvic Tourer BTCC', kind: 'tourer', drive: 1, maker: 'honder',
   mass: 1280, wheelbase: 2.6, len: 4.54, paint: '#f0f0ea', trim: '#16181d',
 });
 
 // Levorg GT NGTC (Team BMR, 2016-; the road estate is four-wheel drive, the race car
 // front-driven): 261 kW, 1280 kg with the driver, 2.65 m wheelbase, 4.69 m long (EST).
 const LEVORG_BTCC: RosterRow = btccRow({
-  id: 'levvorg-gt', name: 'Subaroo Levvorg GT BTCC', kind: 'levvorg', drive: 1,
+  id: 'levvorg-gt', name: 'Subaroo Levvorg GT BTCC', kind: 'levvorg', drive: 1, maker: 'subaroo',
   mass: 1280, wheelbase: 2.65, len: 4.69, paint: '#1d3f9a', trim: '#f2c200',
 });
 
 // Avensis NGTC (Speedworks / Handy Motorsport, 2011-17): 261 kW, 1280 kg with the driver, 2.7 m
 // wheelbase, 4.77 m long (EST).
 const AVENSIS_BTCC: RosterRow = btccRow({
-  id: 'avensiss-t27', name: 'Toyoter Avensiss BTCC', kind: 'avensiss', drive: 1,
+  id: 'avensiss-t27', name: 'Toyoter Avensiss BTCC', kind: 'avensiss', drive: 1, maker: 'toyoter',
   mass: 1280, wheelbase: 2.7, len: 4.77, paint: '#f0f0ea', trim: '#c8102e',
 });
 
 // MG6 GT NGTC (Triple Eight, 2012-): 261 kW, 1280 kg with the driver, 2.7 m wheelbase, 4.65 m
 // long (EST).
 const MG6_BTCC: RosterRow = btccRow({
-  id: 'emgee-six', name: 'Em-Gee Six GT BTCC', kind: 'emgee6', drive: 1,
+  id: 'emgee-six', name: 'Em-Gee Six GT BTCC', kind: 'emgee6', drive: 1, maker: 'emgee',
   mass: 1280, wheelbase: 2.7, len: 4.65, paint: '#f0f0ea', trim: '#16181d',
 });
 
@@ -97,6 +99,7 @@ const MG6_BTCC: RosterRow = btccRow({
 // (EST).
 const AYE_BTCC: RosterRow = btccRow({
   id: 'mershady-aye', name: 'Mershady Aye-Class BTCC', kind: 'ayeclass', drive: 1,
+  maker: 'mershady',
   mass: 1280, wheelbase: 2.73, len: 4.29, paint: '#a8aeb8', trim: '#16181d',
 });
 
@@ -107,6 +110,7 @@ const AYE_BTCC: RosterRow = btccRow({
 // 0.85 / 0.70) and the final drive, the 6,600 limit, Cd 0.29 x 2.1 m^2, 60 / 40.
 const COROLLA_ROAD: RosterRow = {
   id: 'corolla-gr', name: 'Toyoter Corolla GR Sport', kind: 'corolla', cls: 'road',
+  maker: 'toyoter',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },

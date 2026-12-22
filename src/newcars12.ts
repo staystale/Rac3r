@@ -24,6 +24,7 @@ const VAN_SHARE = 0.14 / 267000;
 // ABS, no traction control.
 const TRANSPORTA: RosterRow = {
   id: 'vee-dub-transporta', name: 'Folksvagon Transporta T5 2.5 TDI', kind: 'van', cls: 'road',
+  maker: 'folksvagon',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.8, rideH: 0.18, cyl: 5,
   aids: { abs: true, tcs: false },
@@ -48,6 +49,7 @@ const TRANSPORTA: RosterRow = {
 // 58 / 42, the CG, springs; no ABS.
 const BERLINGOH: RosterRow = {
   id: 'citrone-berlingoh', name: 'Citrone Berlingoh 1.6 HDi', kind: 'van', cls: 'road',
+  maker: 'citrone',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.7, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -71,6 +73,7 @@ const BERLINGOH: RosterRow = {
 // 1.62 track, Cd 0.37 x 3.3 m^2, 58 / 42, the CG, springs; ABS.
 const VIVARRO: RosterRow = {
   id: 'vaxhaul-vivarro', name: 'Vaxhaul Vivarro 2.0 CDTi', kind: 'van', cls: 'road',
+  maker: 'vaxhaul',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.82, rideH: 0.18, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -94,6 +97,7 @@ const VIVARRO: RosterRow = {
 // the 1.54 track, Cd 0.36 x 2.6 m^2, 58 / 42, the CG, springs; ABS.
 const CONNECTT: RosterRow = {
   id: 'fjord-connectt', name: 'Fjord Transfit Connectt 1.8 TDCi', kind: 'van', cls: 'road',
+  maker: 'fjord',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.7, rideH: 0.17, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -121,6 +125,7 @@ const CONNECTT: RosterRow = {
 // four-link springs and the tyres' grip and stiffness, no ABS or traction control.
 const MONSTA: RosterRow = {
   id: 'gravedigga-monsta', name: 'Gravedigga Monsta Truck', kind: 'monsta', cls: 'offroad',
+  maker: 'gravedigga',
   rimIn: 25,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
   cg: 1.5, rideH: 0.9, cyl: 8,

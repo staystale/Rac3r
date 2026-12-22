@@ -11,7 +11,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // / 1.09 / 0.85) and the 4.1 final drive (set for ~200 km/h), 3,606 x 1,688 mm, wheelbase 2,367,
 // the 1.46 track, 195/45 R16, Cd 0.34 x 1.95 m^2, 62 / 38, the CG, the springs; ABS and ESP.
 const TWINGO_ROAD: RosterRow = {
-  id: 'renolt-twingo', name: 'Renolt Twingo RS 133', kind: 'twingo', cls: 'road',
+  id: 'renolt-twingo', name: 'Renolt Twingo RS 133', kind: 'twingo', cls: 'road', maker: 'renolt',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },

@@ -13,6 +13,7 @@
 // box and final drive (the DS3 RX row's, ~200 km/h), Cd 0.60, the aero, the grip and springs
 // (the Pollo R row's); no aids. The names are the register's (the plan's).
 import type { RosterRow } from './cars.ts';
+import type { MakerId } from './makers.ts';
 import { realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -33,6 +34,7 @@ const RX_COMMON = {
  * @returns the row
  */
 function rxRow(own: {
+  maker: MakerId;
   id: string; name: string; kind: string; wheelbase: number; len: number; wid: number;
   trackWidth: number; kw: number; paint: string; trim: string;
 }): RosterRow {
@@ -48,7 +50,7 @@ function rxRow(own: {
 // Peugeot 208 WRX (Team Peugeot-Hansen, 2014-): the 2.0 turbo four, ~600 bhp, 447 kW (RECALL);
 // the road 208 I's 3,962 long, wheelbase 2,538; width 1.84, track 1.64 (EST).
 const GTI208_RX: RosterRow = rxRow({
-  id: 'pugoat-208gti', name: 'Pugoat 208 WRX', kind: 'gti208',
+  id: 'pugoat-208gti', name: 'Pugoat 208 WRX', kind: 'gti208', maker: 'pugoat',
   wheelbase: 2.538, len: 3.962, wid: 1.84, trackWidth: 1.64, kw: 447,
   paint: '#f0f0ea', trim: '#1d3f9a',
 });
@@ -56,7 +58,7 @@ const GTI208_RX: RosterRow = rxRow({
 // Focus RS RX (Hoonigan Racing, 2016-18): the 2.0 turbo four, ~600 bhp, 447 kW (RECALL); the
 // road Focus RS Mk3's 4,390 long, wheelbase 2,647; width 1.88, track 1.66 (EST).
 const FOCUS_RX: RosterRow = rxRow({
-  id: 'focust-rs3', name: 'Fjord Focust RS RX', kind: 'focusrx',
+  id: 'focust-rs3', name: 'Fjord Focust RS RX', kind: 'focusrx', maker: 'fjord',
   wheelbase: 2.647, len: 4.39, wid: 1.88, trackWidth: 1.66, kw: 447,
   paint: '#2b6cb8', trim: '#f0f0ea',
 });
@@ -65,7 +67,7 @@ const FOCUS_RX: RosterRow = rxRow({
 // 440 kW (RECALL: the class's range); the road Veloster's 4,220 long, wheelbase 2,650; width
 // 1.82, track 1.62 (EST).
 const VELOSTAR_RX: RosterRow = rxRow({
-  id: 'hiyundai-velostar', name: 'Hiyundai Velostar RX', kind: 'velostar',
+  id: 'hiyundai-velostar', name: 'Hiyundai Velostar RX', kind: 'velostar', maker: 'hiyundai',
   wheelbase: 2.65, len: 4.22, wid: 1.82, trackWidth: 1.62, kw: 440,
   paint: '#e8e8e4', trim: '#c8102e',
 });
@@ -73,7 +75,7 @@ const VELOSTAR_RX: RosterRow = rxRow({
 // Dodge Dart (Global Rallycross 2013-14): the 2.0 turbo four, ~600 hp, 440 kW (RECALL: the
 // class's range); the road Dart's 4,672 long, wheelbase 2,700; width 1.85, track 1.62 (EST).
 const DARTT_RX: RosterRow = rxRow({
-  id: 'doge-dartt', name: 'Doge Dartt RX', kind: 'dartt',
+  id: 'doge-dartt', name: 'Doge Dartt RX', kind: 'dartt', maker: 'doge',
   wheelbase: 2.7, len: 4.672, wid: 1.85, trackWidth: 1.62, kw: 440,
   paint: '#c8102e', trim: '#16181d',
 });
@@ -82,7 +84,7 @@ const DARTT_RX: RosterRow = rxRow({
 // the class's range); the road WRX STI VA's 4,595 long, wheelbase 2,650; width 1.83, track 1.62
 // (EST).
 const WRXSTI_RX: RosterRow = rxRow({
-  id: 'subaroo-wrxsti', name: 'Subaroo WRX STI RX', kind: 'wrxsti',
+  id: 'subaroo-wrxsti', name: 'Subaroo WRX STI RX', kind: 'wrxsti', maker: 'subaroo',
   wheelbase: 2.65, len: 4.595, wid: 1.83, trackWidth: 1.62, kw: 440,
   paint: '#1d3f9a', trim: '#f2c200',
 });
@@ -90,7 +92,7 @@ const WRXSTI_RX: RosterRow = rxRow({
 // Megane RS RX (GCK Renault Sport, 2018-19): the 2.0 turbo four, ~600 bhp, 447 kW (RECALL); the
 // road Megane IV RS's 4,364 long, wheelbase 2,669; width 1.88, track 1.66 (EST).
 const MEGGARN_RX: RosterRow = rxRow({
-  id: 'renolt-meggarnrs', name: 'Renolt Meggarn Arr-Ess RX', kind: 'meggarnrs',
+  id: 'renolt-meggarnrs', name: 'Renolt Meggarn Arr-Ess RX', kind: 'meggarnrs', maker: 'renolt',
   wheelbase: 2.669, len: 4.364, wid: 1.88, trackWidth: 1.66, kw: 447,
   paint: '#f2c200', trim: '#16181d',
 });
@@ -98,7 +100,7 @@ const MEGGARN_RX: RosterRow = rxRow({
 // Audi A1 quattro EKS RX (2013-14): the 2.0 TFSI four, ~600 bhp, 440 kW (RECALL: the class's
 // range); the road A1's 3,954 long, wheelbase 2,469; width 1.82, track 1.60 (EST).
 const AYE1_RX: RosterRow = rxRow({
-  id: 'ordi-aye1', name: 'Ordi Aye1 RX', kind: 'aye1',
+  id: 'ordi-aye1', name: 'Ordi Aye1 RX', kind: 'aye1', maker: 'ordi',
   wheelbase: 2.469, len: 3.954, wid: 1.82, trackWidth: 1.6, kw: 440,
   paint: '#c8102e', trim: '#16181d',
 });

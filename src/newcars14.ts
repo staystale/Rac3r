@@ -24,7 +24,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // ratios (3.417 / 1.95 / 1.357 / 1.032 / 0.82) and the final drive (set for ~172 km/h), 185/65 R14
 // tyres, the 1.43 track, Cd 0.33 x 2.0 m^2, the CG, the springs; no ABS.
 const BREAK306: RosterRow = {
-  id: 'pugoat-306est', name: 'Pugoat 306 Break 1.6', kind: 'break306', cls: 'road',
+  id: 'pugoat-306est', name: 'Pugoat 306 Break 1.6', kind: 'break306', cls: 'road', maker: 'pugoat',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -49,6 +49,7 @@ const BREAK306: RosterRow = {
 // track, Cd 0.30 x 2.1 m^2, the CG, the springs; ABS.
 const PASSATT: RosterRow = {
   id: 'folks-passatt20', name: 'Folksvagon Passatt Variant 2.0 20v', kind: 'passatt', cls: 'road',
+  maker: 'folksvagon',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -73,6 +74,7 @@ const PASSATT: RosterRow = {
 // the springs; ABS, no traction control. The roster's Mondayo (the Mk1 saloon) is a different car.
 const MONDAYOEST: RosterRow = {
   id: 'fjord-mondayoest', name: 'Fjord Mondayo Estate 2.0', kind: 'mondayoest', cls: 'road',
+  maker: 'fjord',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -97,7 +99,7 @@ const MONDAYOEST: RosterRow = {
 // Cd 0.32 x 2.15 m^2, the CG, the stiff springs; ABS. Its turbo in physics/turbo.ts (two small
 // K03s, EST).
 const RS4: RosterRow = {
-  id: 'ordi-arrs4avant', name: 'Ordi Arr-Ess4 Avant', kind: 'rs4', cls: 'road',
+  id: 'ordi-arrs4avant', name: 'Ordi Arr-Ess4 Avant', kind: 'rs4', cls: 'road', maker: 'ordi',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.11, cyl: 6,
   aids: { abs: true, tcs: false },
@@ -122,7 +124,7 @@ const RS4: RosterRow = {
 // tyres, the 1.46 track, Cd 0.55 x 1.0 m^2 (open), the CG, the stiff springs; no ABS. A
 // supercharger counts as a turbo (physics/turbo.ts, EST).
 const ELEVEN: RosterRow = {
-  id: 'lotuss-eleven', name: 'Lotuss Too-Eleven', kind: 'eleven', cls: 'road',
+  id: 'lotuss-eleven', name: 'Lotuss Too-Eleven', kind: 'eleven', cls: 'road', maker: 'lotuss',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.4, rideH: 0.09, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -146,7 +148,7 @@ const ELEVEN: RosterRow = {
 // km/h), 265/40 R17 tyres, the 1.50 track, Cd 0.6 x 1.0 m^2 (open), the CG, the stiff springs; no
 // ABS.
 const MONNO: RosterRow = {
-  id: 'bak-monno', name: 'Bak Monno', kind: 'monno', cls: 'road',
+  id: 'bak-monno', name: 'Bak Monno', kind: 'monno', cls: 'road', maker: 'bak',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.35, rideH: 0.08, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -172,6 +174,7 @@ const MONNO: RosterRow = {
 // ABS.
 const DIABOLO: RosterRow = {
   id: 'lamburghini-diabolo', name: 'Lamburghini Diabolo VT', kind: 'diabolo', cls: 'road',
+  maker: 'lamburghini',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.42, rideH: 0.1, cyl: 12,
   aids: { abs: false, tcs: false },
@@ -194,7 +197,7 @@ const DIABOLO: RosterRow = {
 // the 8,500 limit, a 42 / 58 weight split, the ratios (3.15 / 2.18 / 1.6 / 1.27 / 1.04 / 0.85) and
 // the final drive (set for 295 km/h), the 1.55 track, Cd 0.34 x 1.85 m^2, the CG, the springs; ABS.
 const F355: RosterRow = {
-  id: 'freeari-f355', name: 'Freeari F355 Berlinetta', kind: 'f355', cls: 'road',
+  id: 'freeari-f355', name: 'Freeari F355 Berlinetta', kind: 'f355', cls: 'road', maker: 'freeari',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.43, rideH: 0.1, cyl: 8,
   aids: { abs: true, tcs: false },
@@ -221,6 +224,7 @@ const F355: RosterRow = {
 // gross rating is the page's figure.
 const CHALLENGA: RosterRow = {
   id: 'doge-challenga383', name: 'Doge Challenga R/T 383', kind: 'challenga', cls: 'road',
+  maker: 'doge',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.14, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -245,7 +249,7 @@ const CHALLENGA: RosterRow = {
 // 235/65 R17 tyres, the 1.60 track, Cd 0.36 x 2.9 m^2, the CG, the springs; ABS and stability
 // control.
 const EKS5: RosterRow = {
-  id: 'bmv-eks5d', name: 'BMV Eks5 3.0d', kind: 'eks5', cls: 'road',
+  id: 'bmv-eks5d', name: 'BMV Eks5 3.0d', kind: 'eks5', cls: 'road', maker: 'bmv',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.75, rideH: 0.2, cyl: 6,
   aids: { abs: true, tcs: true },

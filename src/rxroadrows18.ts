@@ -7,10 +7,12 @@
 // comment says so: the power, torque, mass and size are the cars' published ones as remembered,
 // the ratios and final drives are guesses set for each car's published top speed at its limiter.
 import type { RosterRow } from './cars.ts';
+import type { MakerId } from './makers.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 /** What differs from car to car; the rest (aids, brakes, springs, glass, rims) is common. */
 interface RoadOwn {
+  maker: MakerId;
   id: string; name: string; kind: string; rimIn: number; mass: number; front: number;
   len: number; wid: number; wheelbase: number; trackWidth: number; drive: number;
   tyre: [number, number]; kw: number; kwAt: number; nm: number; nmFrom: number; nmTo: number;
@@ -27,6 +29,7 @@ function roadRow(own: RoadOwn): RosterRow {
   const [width, aspect] = own.tyre;
   return {
     id: own.id, name: own.name, kind: own.kind, cls: 'road',
+    maker: own.maker,
     rimIn: own.rimIn,   // its real rim, inches (what tyres fit)
     cg: 0.53, rideH: 0.14, cyl: 4, aids: { abs: true, tcs: true },
     mass: own.mass, lf: +(own.wheelbase * own.front).toFixed(4),
@@ -48,6 +51,7 @@ function roadRow(own: RoadOwn): RosterRow {
 // 6,500 limit, Cd 0.30 x 2.0 m^2, 61 / 39, ESP fitted.
 const GTI208_ROAD = roadRow({
   id: 'pugoat-208gti', name: 'Pugoat 208 GTi', kind: 'gti208', rimIn: 17, mass: 1160, front: 0.39,
+  maker: 'pugoat',
   len: 3.962, wid: 1.739, wheelbase: 2.538, trackWidth: 1.47, drive: 1, tyre: [205, 45],
   kw: 147, kwAt: 5800, nm: 275, nmFrom: 1700, nmTo: 4500, redline: 6500,
   gears: [3.55, 1.95, 1.28, 0.97, 0.82, 0.74], finalDrive: 4.44, cd: 0.3, area: 2, mu: 1.2,
@@ -61,6 +65,7 @@ const GTI208_ROAD = roadRow({
 // 2.2 m^2, 58 / 42.
 const FOCUS_RS3_ROAD = roadRow({
   id: 'focust-rs3', name: 'Fjord Focust RS Mk3', kind: 'focusrx', rimIn: 19, mass: 1599,
+  maker: 'fjord',
   front: 0.42, len: 4.39, wid: 1.823, wheelbase: 2.647, trackWidth: 1.56, drive: 0.5,
   tyre: [235, 35], kw: 257, kwAt: 6000, nm: 470, nmFrom: 2000, nmTo: 4500, redline: 6800,
   gears: [3.82, 2.15, 1.37, 1.04, 0.86, 0.74], finalDrive: 4.21, cd: 0.35, area: 2.2, mu: 1.3,
@@ -73,6 +78,7 @@ const FOCUS_RS3_ROAD = roadRow({
 // Cd 0.32 x 2.0 m^2, 61 / 39, ESP fitted.
 const VELOSTAR_ROAD = roadRow({
   id: 'hiyundai-velostar', name: 'Hiyundai Velostar Turbo', kind: 'velostar', rimIn: 17,
+  maker: 'hiyundai',
   mass: 1300, front: 0.39, len: 4.22, wid: 1.79, wheelbase: 2.65, trackWidth: 1.56, drive: 1,
   tyre: [215, 45], kw: 150, kwAt: 6000, nm: 265, nmFrom: 1750, nmTo: 4500, redline: 6500,
   gears: [3.54, 2, 1.34, 1, 0.8, 0.72], finalDrive: 4.84, cd: 0.32, area: 2, mu: 1.15,
@@ -85,6 +91,7 @@ const VELOSTAR_ROAD = roadRow({
 // 0.30 x 2.2 m^2, 61 / 39, ESP fitted.
 const DARTT_ROAD = roadRow({
   id: 'doge-dartt', name: 'Doge Dartt GT', kind: 'dartt', rimIn: 18, mass: 1430, front: 0.39,
+  maker: 'doge',
   len: 4.672, wid: 1.829, wheelbase: 2.7, trackWidth: 1.57, drive: 1, tyre: [225, 45],
   kw: 138, kwAt: 6250, nm: 237, nmFrom: 3800, nmTo: 5200, redline: 6500,
   gears: [3.73, 2.05, 1.32, 0.98, 0.84, 0.77], finalDrive: 5, cd: 0.3, area: 2.2, mu: 1.1,
@@ -97,6 +104,7 @@ const DARTT_ROAD = roadRow({
 // EST: the final drive, the 6,700 limit, the 41 / 59 centre split, Cd 0.35 x 2.2 m^2, 58 / 42.
 const WRXSTI_ROAD = roadRow({
   id: 'subaroo-wrxsti', name: 'Subaroo WRX STI', kind: 'wrxsti', rimIn: 18, mass: 1490,
+  maker: 'subaroo',
   front: 0.42, len: 4.595, wid: 1.795, wheelbase: 2.65, trackWidth: 1.53, drive: 0.41,
   tyre: [245, 40], kw: 221, kwAt: 6000, nm: 407, nmFrom: 3000, nmTo: 5500, redline: 6700,
   gears: [3.636, 2.375, 1.761, 1.346, 0.971, 0.756], finalDrive: 4.28, cd: 0.35, area: 2.2,
@@ -109,6 +117,7 @@ const WRXSTI_ROAD = roadRow({
 // x 2.1 m^2, 60 / 40.
 const MEGGARN_RS_ROAD = roadRow({
   id: 'renolt-meggarnrs', name: 'Renolt Meggarn Arr-Ess', kind: 'meggarnrs', rimIn: 18,
+  maker: 'renolt',
   mass: 1430, front: 0.4, len: 4.364, wid: 1.875, wheelbase: 2.669, trackWidth: 1.59, drive: 1,
   tyre: [235, 40], kw: 205, kwAt: 6000, nm: 390, nmFrom: 2400, nmTo: 4800, redline: 6500,
   gears: [3.62, 1.94, 1.28, 0.95, 0.78, 0.69], finalDrive: 4.58, cd: 0.33, area: 2.1, mu: 1.35,
@@ -121,6 +130,7 @@ const MEGGARN_RS_ROAD = roadRow({
 // 0.32 x 2.0 m^2, 61 / 39, ESP fitted.
 const AYE1_ROAD = roadRow({
   id: 'ordi-aye1', name: 'Ordi Aye1', kind: 'aye1', rimIn: 16, mass: 1125, front: 0.39,
+  maker: 'ordi',
   len: 3.954, wid: 1.74, wheelbase: 2.469, trackWidth: 1.49, drive: 1, tyre: [195, 55],
   kw: 103, kwAt: 5500, nm: 200, nmFrom: 1500, nmTo: 4000, redline: 6300,
   gears: [3.77, 2.09, 1.32, 0.98, 0.8, 0.74], finalDrive: 4.63, cd: 0.32, area: 2, mu: 1.1,

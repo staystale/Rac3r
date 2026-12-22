@@ -22,6 +22,7 @@ import { dragOf, realCurve } from './realcars.ts';
 /** Chevrolet Camaro ZL1: the Next Gen body, the one spec. */
 const NAFFCARCHEVVY: RosterRow = {
   id: 'naffcar-chevvy', name: 'Naffcar Chevvy Camarro ZL1', kind: 'stock', cls: 'oval',
+  maker: 'chevvy',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cyl: 8, cg: 0.48, rideH: 0.1,
   aids: { abs: false, tcs: false },
@@ -39,6 +40,7 @@ const NAFFCARCHEVVY: RosterRow = {
 /** Ford Mustang Dark Horse: the Next Gen body, the one spec. */
 const NAFFCARFJORD: RosterRow = {
   id: 'naffcar-fjord', name: 'Naffcar Fjord Mustung Dark Hoarse', kind: 'stock', cls: 'oval',
+  maker: 'fjord',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cyl: 8, cg: 0.48, rideH: 0.1,
   aids: { abs: false, tcs: false },
@@ -56,6 +58,7 @@ const NAFFCARFJORD: RosterRow = {
 /** Toyota Camry XSE: the Next Gen body, the one spec. */
 const NAFFCARTOYOTER: RosterRow = {
   id: 'naffcar-toyoter', name: 'Naffcar Toyoter Camree XSE', kind: 'stock', cls: 'oval',
+  maker: 'toyoter',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cyl: 8, cg: 0.48, rideH: 0.1,
   aids: { abs: false, tcs: false },

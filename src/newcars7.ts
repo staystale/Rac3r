@@ -21,6 +21,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // no ABS (an option).
 const CAVALEER: RosterRow = {
   id: 'vaxhaul-cavaleer', name: 'Vaxhaul Cavaleer GSi', kind: 'cavaleer', cls: 'road',
+  maker: 'vaxhaul',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -45,7 +46,7 @@ const CAVALEER: RosterRow = {
 // (no source found): the 61 / 39 split, the 6,700 limit (at most the peak's rpm / 0.88), the ratios
 // and final drive (MTX-75: not found), Cd 0.31 x 2.0 m^2, the springs; no ABS.
 const MONDAYO: RosterRow = {
-  id: 'fjord-mondayo', name: 'Fjord Mondayo 2.0', kind: 'mondayo', cls: 'road',
+  id: 'fjord-mondayo', name: 'Fjord Mondayo 2.0', kind: 'mondayo', cls: 'road', maker: 'fjord',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.15, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -71,6 +72,7 @@ const MONDAYO: RosterRow = {
 // engine), Cd 0.34 x 1.78 m^2, the springs; no ABS, no driver aids.
 const EMARRTOO: RosterRow = {
   id: 'toyoter-emarrtoo', name: 'Toyoter Em-Arr-Too 1.6', kind: 'emarrtoo', cls: 'road',
+  maker: 'toyoter',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.12, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -101,7 +103,7 @@ const EMARRTOO: RosterRow = {
 // ratios and a short, flat-shifted change, 0.12 s (EST: no source gives a shift time; the shared
 // 0.25 cost it two slow changes in 0-100 where it is traction-limited, not power-limited).
 const ATOMM: RosterRow = {
-  id: 'aerial-atomm', name: 'Aerial Atomm 3', kind: 'atomm', cls: 'road',
+  id: 'aerial-atomm', name: 'Aerial Atomm 3', kind: 'atomm', cls: 'road', maker: 'aerial',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.35, rideH: 0.1, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -132,7 +134,7 @@ const ATOMM: RosterRow = {
 // (physics/limiter.ts). EST: ~6.0 x 2.5 m (the cab and chassis as the Scanyah's), 35 / 65 with no
 // trailer, the 2,100 limit, Cd 0.6 x 9.5 m^2, the CG 1.1 m, the springs.
 const FH460: RosterRow = {
-  id: 'volvoh-fh460', name: 'Volvoh FH 460', kind: 'fh460', cls: 'road',
+  id: 'volvoh-fh460', name: 'Volvoh FH 460', kind: 'fh460', cls: 'road', maker: 'volvoh',
   rimIn: 22,   // its real rim, inches (what tyres fit)
   cg: 1.1, rideH: 0.3, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -161,6 +163,7 @@ const FH460: RosterRow = {
 // (TRACS) on. Five cylinders: the baked 'five' engine sound.
 const V850: RosterRow = {
   id: 'volvoh-850t5r', name: 'Volvoh 850 T-5 Arr Estate', kind: 'v850', cls: 'road',
+  maker: 'volvoh',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.14, cyl: 5,
   aids: { abs: true, tcs: true },
@@ -186,7 +189,7 @@ const V850: RosterRow = {
 // m^2, the 61 / 39 split, the springs; ABS on. The 2.0 8v (110 PS) is the same car's slower engine:
 // not built (one car, one engine; a swap is an upgrade).
 const P406: RosterRow = {
-  id: 'pugoat-406est', name: 'Pugoat 406 Estate 2.0', kind: 'p406', cls: 'road',
+  id: 'pugoat-406est', name: 'Pugoat 406 Estate 2.0', kind: 'p406', cls: 'road', maker: 'pugoat',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -212,7 +215,7 @@ const P406: RosterRow = {
 // frontal area 2.35 m^2, the 60 / 40 split, the springs; ABS on. The 1.4 and the 1.5 dCi are the
 // same car's other engines: not built.
 const LOGGAN: RosterRow = {
-  id: 'darcia-loggan', name: 'Darcia Loggan MCV 1.6', kind: 'loggan', cls: 'road',
+  id: 'darcia-loggan', name: 'Darcia Loggan MCV 1.6', kind: 'loggan', cls: 'road', maker: 'darcia',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.56, rideH: 0.16, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -236,7 +239,7 @@ const LOGGAN: RosterRow = {
 // found): the tracks (1,535), the torque's band, the 6,500 limit, the ratios and final drive (a
 // placeholder family), Cd 0.35 x 2.4 m^2, the 62 / 38 split, the springs; ABS and ESP on.
 const JOOK: RosterRow = {
-  id: 'nissun-jook', name: 'Nissun Jook 1.6', kind: 'jook', cls: 'road',
+  id: 'nissun-jook', name: 'Nissun Jook 1.6', kind: 'jook', cls: 'road', maker: 'nissun',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.58, rideH: 0.18, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -266,6 +269,7 @@ const JOOK: RosterRow = {
 // an operator setting), Cd 0.7 x 8.5 m^2, the CG 1.4 m, the springs; ABS and ESC.
 const ENVIRO: RosterRow = {
   id: 'adl-enviro400', name: 'Alexandar Dennys Envyro 400', kind: 'envyro', cls: 'road',
+  maker: 'alexandar',
   rimIn: 22,   // its real rim, inches (what tyres fit)
   cg: 1.4, rideH: 0.25, cyl: 6,
   aids: { abs: true, tcs: true },

@@ -13,7 +13,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // 1.30 / 0.98 / 0.84 / 0.74), the 6,500 limit, the 62 / 38 split, Cd 0.32 x 2.1 m^2, the CG, the
 // springs, ESP fitted; the LSD is not modelled. The rally build is its Rally2 row (newcars18.ts).
 const I20N_ROAD: RosterRow = {
-  id: 'hiyundai-i20n', name: 'Hiyundai i20 N', kind: 'i20n', cls: 'road',
+  id: 'hiyundai-i20n', name: 'Hiyundai i20 N', kind: 'i20n', cls: 'road', maker: 'hiyundai',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -39,7 +39,7 @@ const I20N_ROAD: RosterRow = {
 // 2.1 m^2, the CG, the springs, ESP fitted. The Flabia's twin by the numbers (76 kW/t, 9.2 s).
 // The rally build is its Rally2 row (newcars18.ts).
 const SEE3_ROAD: RosterRow = {
-  id: 'citrone-see3', name: 'Citrone See3 1.2', kind: 'see3', cls: 'road',
+  id: 'citrone-see3', name: 'Citrone See3 1.2', kind: 'see3', cls: 'road', maker: 'citrone',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: true },

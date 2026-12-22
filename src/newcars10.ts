@@ -28,7 +28,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // the 1982 / 84 WRC Quattros (Group 4 and Group B; the Ordi Sport Kwattro S1 is already its own
 // car in the roster): the upgrade target, later.
 const KWATTRO: RosterRow = {
-  id: 'ordi-kwattro', name: 'Ordi Kwattro 2.1 Turbo', kind: 'kwattro', cls: 'road',
+  id: 'ordi-kwattro', name: 'Ordi Kwattro 2.1 Turbo', kind: 'kwattro', cls: 'road', maker: 'ordi',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 5,
   aids: { abs: false, tcs: false },
@@ -56,7 +56,7 @@ const KWATTRO: RosterRow = {
 // Wikipedia: a separate purpose-built car, not this one's version): the upgrade target is a
 // Metro turbo rally build, later.
 const METRO: RosterRow = {
-  id: 'emgee-metro', name: 'Em-Gee Metrow Turbo', kind: 'metro', cls: 'road',
+  id: 'emgee-metro', name: 'Em-Gee Metrow Turbo', kind: 'metro', cls: 'road', maker: 'emgee',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -85,7 +85,7 @@ const METRO: RosterRow = {
 // at the 1986 Swedish Rally) and the RS200 E2 that won the 1991 European rallycross (Schanche:
 // Wikipedia, evo): the upgrade target, later.
 const RS200: RosterRow = {
-  id: 'fjord-rs200', name: 'Fjord Arr-Ess 200', kind: 'rs200', cls: 'road',
+  id: 'fjord-rs200', name: 'Fjord Arr-Ess 200', kind: 'rs200', cls: 'road', maker: 'fjord',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.44, rideH: 0.12, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -110,7 +110,7 @@ const RS200: RosterRow = {
 // frontal area 1.8 m^2, the springs; no ABS. Its race versions are the DTM / WTCC champion Group A
 // M3 (1987, 89) and the Spa and Nurburgring 24 h winners (Wikipedia): the upgrade target, later.
 const EM3E30: RosterRow = {
-  id: 'bmv-em3e30', name: 'BMV Em3 E30', kind: 'em3e30', cls: 'road',
+  id: 'bmv-em3e30', name: 'BMV Em3 E30', kind: 'em3e30', cls: 'road', maker: 'bmv',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.12, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -136,6 +136,7 @@ const EM3E30: RosterRow = {
 // 4WD V6 special: Wikipedia): the upgrade target, later.
 const ALFA155: RosterRow = {
   id: 'alpha-155ts', name: 'Alpha Romero 155 Twin Spark', kind: 'alfa155', cls: 'road',
+  maker: 'alpharomero',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -164,7 +165,7 @@ const ALFA155: RosterRow = {
 // found), the springs; ABS. Its race version is the BTCC Accord (the 1990s Super Touring: recalled,
 // not sourced): the upgrade target, later.
 const ACCORD: RosterRow = {
-  id: 'honder-accord', name: 'Honder Accorde 2.0i', kind: 'accord', cls: 'road',
+  id: 'honder-accord', name: 'Honder Accorde 2.0i', kind: 'accord', cls: 'road', maker: 'honder',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -190,6 +191,7 @@ const ACCORD: RosterRow = {
 // 1999 manufacturers' titles: sportcal, supertouringregister): the upgrade target, later.
 const PRIMERA: RosterRow = {
   id: 'nissun-primerah', name: 'Nissun Primerah 2.0 GT', kind: 'primerah', cls: 'road',
+  maker: 'nissun',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -216,6 +218,7 @@ const PRIMERA: RosterRow = {
 // upgrade target, later.
 const VECTRA: RosterRow = {
   id: 'vaxhaul-vectrah', name: 'Vaxhaul Vectrah 2.0', kind: 'vectrah', cls: 'road',
+  maker: 'vaxhaul',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -242,6 +245,7 @@ const VECTRA: RosterRow = {
 // later.
 const LAGUNA: RosterRow = {
   id: 'renolt-lagoona', name: 'Renolt Lagoona 2.0 16V', kind: 'lagoona', cls: 'road',
+  maker: 'renolt',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -266,7 +270,7 @@ const LAGUNA: RosterRow = {
 // ABS. Its race version is the Xsara Kit Car / WRC (Loeb's 2004-06 titles: general knowledge, no
 // page): the upgrade target, later.
 const XSARA: RosterRow = {
-  id: 'citrone-xsarah', name: 'Citrone Xsarah VTS', kind: 'xsarah', cls: 'road',
+  id: 'citrone-xsarah', name: 'Citrone Xsarah VTS', kind: 'xsarah', cls: 'road', maker: 'citrone',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },
