@@ -5,8 +5,8 @@
 import { startServer, launchBrowser, gotoGame, extraQuery } from '../lib/browser.mjs';
 
 const scale = +(process.argv[2] || 4);
-const CARS = ['citrone-see4', 'lanced-evo9', 'flabia-vrs', 'focust-rs', 'yawris-gr',
-  'hiyundai-i20c', 'wrz-awd', 'minnie-countryman'];
+const CARS = (process.env.CARS || 'citrone-see4,lanced-evo9,flabia-vrs,focust-rs,yawris-gr,'
+  + 'hiyundai-i20c,wrz-awd,minnie-countryman').split(',');
 const KIT = ',flares,lip,wing,scoop,flaps,';
 const server = await startServer();
 const browser = await launchBrowser();

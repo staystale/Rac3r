@@ -1,19 +1,20 @@
 // ge-wrcgarage.mjs - the Test garage on the WRC class (CLASS RALLY, TYPE WRC) at 844x390 and
 // 390x844: every one of its twelve cars in turn (the CAR arrow), the screen text of each, and one
 // contact sheet per size as base64 between markers (for a run on the second PC).
-// CHECK_PORT=8191 node tools/scratch/ge-wrcgarage.mjs
+// [ACTIVE=wrz-awd BUILD=wrz-awd:wrc LEVEL=8 COUNT=12] CHECK_PORT=8191 node tools/scratch/ge-wrcgarage.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const STATS = ['engine', 'body', 'suspension', 'drivetrain', 'quality'];
-const RACE = Object.fromEntries(STATS.map((stat) => [stat, 8]));
+const ACTIVE = process.env.ACTIVE || 'wrz-awd', BUILD = process.env.BUILD || 'wrz-awd:wrc';
+const COUNT = +(process.env.COUNT || 12);
+const RACE = Object.fromEntries(STATS.map((stat) => [stat, +(process.env.LEVEL || 8)]));
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
 for (const [width, height] of [[844, 390], [390, 844]]) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
     isMobile: true, hasTouch: true });
-  const profile = { active: 'wrz-awd', build: { 'wrz-awd': 'wrz-awd:wrc' },
-    levels: { 'wrz-awd': RACE } };
+  const profile = { active: ACTIVE, build: { [ACTIVE]: BUILD }, levels: { [ACTIVE]: RACE } };
   await context.addInitScript((saved) => localStorage.setItem('carsim.profile.v1',
     JSON.stringify(saved)), profile);
   const page = await context.newPage();
@@ -30,7 +31,7 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
   await tap('GARAGE');
   await page.waitForTimeout(1500);
   const shots = [];
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < COUNT; i++) {
     const text = (await page.evaluate(() => document.querySelector('#menu').innerText))
       .replace(/\s+/g, ' ');
     console.log(`${width}x${height} #${i + 1}:`, text.slice(0, 200));

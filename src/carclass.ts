@@ -12,7 +12,7 @@
 // there). tools/classcheck.mjs walks this table against the roster and prints every class's
 // spread.
 import { ROSTER, classOf, type RosterRow } from './cars.ts';
-import { rallyRowOf, type CarLevels } from './carlevels.ts';
+import { rallyLevels, rallyRowOf, type CarLevels } from './carlevels.ts';
 import { RACE_VERSIONS, buildKeysOf, raceVersionOf, resolveBuild, roadIdOf }
   from './raceversions.ts';
 import { SERIES_TYPES } from './seriestypes.ts';
@@ -128,7 +128,9 @@ const ALL_CLASSES: CarClass[] = [
   // the four-wheel-drive turbos (R5 / Rally2, Group A) race within ~10 % of each other
   { family: 'rally', type: '4WD turbo', band: '',
     cars: ['flabia-r5:r5', 'delta-integrale:r5', 'hiyundai-i20n:r5',
-      'citrone-see3:r5'] },
+      'citrone-see3:r5', 'lanced-evo6:r5', 'silica-st205:r5', 'imprezah-gc8:r5',
+      'escourt-cossie:r5', 'fiester-mk7:r5', 'pollo-gti6c:r5', 'yawris-gr:r5',
+      'hiyundai-i20c:r5'] },
   // the WRC cars (2.0 turbo, 34 mm restrictor and the later Rally1): their own class above Rally2
   // and Group A; its race versions come with the cars (raceversions.ts, series 'wrc')
   { family: 'rally', type: 'WRC', band: '',
@@ -229,6 +231,11 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'flabia-vrs': ['Hatch', B17_19], 'focust-rs': ['Hatch', OVER_20],
   'yawris-gr': ['Hatch', OVER_20], 'hiyundai-i20c': ['Hatch', UP_TO_12],
   'wrz-awd': ['Saloon', OVER_20 + SPORT], 'minnie-countryman': ['SUV', B15_16],
+  // the Rally2 / Group A cars' road twins (the Evo VI, the ST205, the Fiester, the GR Yawris and
+  // the i20 Coupay are in their road classes already)
+  'imprezah-gc8': ['Saloon', OVER_20 + SPORT], 'escourt-cossie': ['Hatch', B20],
+  'pollo-gti6c': ['Hatch', B17_19], 'lanced-evo6': ['Saloon', OVER_20 + SPORT],
+  'silica-st205': ['Sports', B20],
 };
 
 /**
@@ -346,17 +353,25 @@ function classOfBuildAt(key: string, levels: CarLevels): CarClass | null {
 
 /**
  * The race version a road car is in at its levels: of the versions whose class it fits
- * (classOfBuildAt), the most demanding - the one with the highest race levels in all (a car with
- * a Kit car and a WRC version, at WRC levels, is in the WRC class); of equals, the first.
+ * (classOfBuildAt), the ones whose ENGINE and BODY levels it has reached (a build at its own
+ * levels), else all that fit - then the most demanding, the one with the highest race levels in
+ * all (a car with a Kit car and a WRC version, at WRC levels, is in the WRC class; at R5 levels a
+ * car with an R5 and a WRC version is in the R5 class, though its power would fit the WRC band);
+ * of equals, the first.
  * @param carId the roster id (an AI's "id#n" too)
  * @param levels its levels
  * @returns the build key, or null (its road class)
  */
 export function buildAt(carId: string, levels: CarLevels): string | null {
   const fitting = buildKeysOf(carId).filter((key) => !!classOfBuildAt(key, levels));
+  const hasReached = (key: string): boolean => {
+    const race = rallyLevels(key);
+    return !!race && levels.engine >= race.engine && levels.body >= race.body;
+  };
+  const reached = fitting.filter(hasReached);
   const total = (key: string): number => (raceVersionOf(key)?.levels ?? [])
     .reduce((sum, level) => sum + level, 0);
-  return fitting.reduce<string | null>((best, key) =>
+  return (reached.length ? reached : fitting).reduce<string | null>((best, key) =>
     best === null || total(key) > total(best) ? key : best, null);
 }
 

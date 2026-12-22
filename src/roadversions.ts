@@ -67,6 +67,10 @@ const PAIRS: Record<string, number[]> = {
   'focust-rs': [6, 3, 4, 4, 8],
   'yawris-gr': [6, 3, 4, 4, 8],
   'hiyundai-i20c': [3, 3, 3, 3, 8],
+  // the Rally2 / Group A cars' new road twins (roadrows18.ts)
+  'imprezah-gc8': [5, 3, 4, 4, 7],
+  'escourt-cossie': [5, 3, 4, 4, 7],
+  'pollo-gti6c': [5, 3, 4, 4, 8],
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
 const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk',

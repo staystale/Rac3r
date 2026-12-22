@@ -26,6 +26,15 @@ export const BATCH18_PROFILES: Record<string, CarProfile> = {
   'hiyundai-i20c': { len: 3.995, waist: 0.92, glass: [0.06, 0.7],
     roof: [[0, 0.6], [0.02, 1.05], [0.1, 1.33], [0.18, 1.46], [0.55, 1.47], [0.7, 1.05],
       [0.95, 0.82], [1, 0.6]] },
+  'imprezah-gc8': { len: 4.33, waist: 0.92, glass: [0.2, 0.7],
+    roof: [[0, 0.88], [0.02, 1.08], [0.1, 1.2], [0.24, 1.4], [0.55, 1.41], [0.7, 1.05],
+      [0.95, 0.85], [1, 0.65]] },
+  'escourt-cossie': { len: 4.214, waist: 0.92, glass: [0.08, 0.7],
+    roof: [[0, 0.8], [0.02, 1.12], [0.1, 1.3], [0.2, 1.38], [0.5, 1.39], [0.68, 1.05],
+      [0.95, 0.82], [1, 0.62]] },
+  'pollo-gti6c': { len: 3.972, waist: 0.9, glass: [0.06, 0.7],
+    roof: [[0, 0.6], [0.02, 1.05], [0.1, 1.33], [0.18, 1.45], [0.55, 1.46], [0.7, 1.05],
+      [0.95, 0.8], [1, 0.6]] },
 };
 
 /** The crest lines by roster id (render/carshade.ts CAR_SHADE). */
@@ -36,11 +45,14 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
   'focust-rs': crestsOf([0.14, 0.52], [0.7, 0.95]),
   'yawris-gr': crestsOf([0.16, 0.52], [0.7, 0.95]),
   'hiyundai-i20c': crestsOf([0.14, 0.55], [0.72, 0.95]),
+  'imprezah-gc8': crestsOf([0.24, 0.56], [0.72, 0.95]),
+  'escourt-cossie': crestsOf([0.16, 0.52], [0.7, 0.95]),
+  'pollo-gti6c': crestsOf([0.14, 0.56], [0.7, 0.95]),
 };
 
 /** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
  * count; carsprite.ts paintRaceNumber). */
 export const BATCH18_SPOTS: Record<string, number[]> = {
   see4: [0.38, 2], evo9: [0.4, 2], flabia1: [0.38, 2], focusrs: [0.38, 2], gryaris: [0.38, 2],
-  i20c: [0.38, 2],
+  i20c: [0.38, 2], gc8: [0.4, 2], escosworth: [0.38, 2], pollogti: [0.38, 2],
 };

@@ -73,6 +73,14 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'yawris-gr:wrc': { tag: 'RALLY1', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'lanced-evo9:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'flabia-vrs:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'lanced-evo6:r5': { tag: 'GROUP A', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'silica-st205:r5': { tag: 'GROUP A', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'imprezah-gc8:r5': { tag: 'GROUP A', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'escourt-cossie:r5': { tag: 'GROUP A', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'fiester-mk7:r5': { tag: 'R5', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'pollo-gti6c:r5': { tag: 'R5', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'yawris-gr:r5': { tag: 'RALLY2', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
+  'hiyundai-i20c:r5': { tag: 'R5', levels: [7, 7, 8, 8, 8], takesRaceDrive: true },
   'minnie-countryman:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
 };
 
