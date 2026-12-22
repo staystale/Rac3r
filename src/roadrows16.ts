@@ -13,7 +13,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // R15, Cd 0.34 x 1.9 m^2, the 52 / 48 split, the CG, the springs; no aids. Body: 4,520 x 1,690,
 // wheelbase 2,475, track 1,465. The drift build is its Drift Pro row (newcars23.ts).
 const S13_ROAD: RosterRow = {
-  id: 'drift-s13', name: 'Nissun Sylvya S13', kind: 'drift', cls: 'road',
+  id: 'drift-s13', name: 'Nissun Sylvya S13', kind: 'drift', cls: 'road', maker: 'nissun',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.12, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -35,6 +35,7 @@ const S13_ROAD: RosterRow = {
 // track 1,470. The drift build is its Drift Pro row.
 const S15_ROAD: RosterRow = {
   id: 'sylvya-s15', name: 'Nissun Sylvya S15 Spek-Arr', kind: 'sylvya15', cls: 'road',
+  maker: 'nissun',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -55,7 +56,7 @@ const S15_ROAD: RosterRow = {
 // final 4.1, 225/50 R16, Cd 0.31 x 1.9 m^2, the CG, the springs; ABS. Body: 4,280 x 1,760,
 // wheelbase 2,425, track 1,490. The rotary's cyl is 4 and its turbo note the nearest existing one.
 const RX7_ROAD: RosterRow = {
-  id: 'madza-rx7', name: 'Madza RX-Sevven', kind: 'rx7', cls: 'road',
+  id: 'madza-rx7', name: 'Madza RX-Sevven', kind: 'rx7', cls: 'road', maker: 'madza',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.11, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -76,6 +77,7 @@ const RX7_ROAD: RosterRow = {
 // 2.0 m^2, 53 / 47, the CG, the springs; ABS. Body: 4,730 x 1,760, wheelbase 2,700, track 1,480.
 const CHASER_ROAD: RosterRow = {
   id: 'toyoter-chasah', name: 'Toyoter Chasah Tourer Vee', kind: 'chaser', cls: 'road',
+  maker: 'toyoter',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 6,
   aids: { abs: true, tcs: false },
@@ -96,6 +98,7 @@ const CHASER_ROAD: RosterRow = {
 // x 1.95 m^2, 54 / 46, the CG, the springs; ABS. Body: 4,600 x 1,720, wheelbase 2,665, track 1,480.
 const SKYLINE_ROAD: RosterRow = {
   id: 'nissun-skylane', name: 'Nissun Skylane 25GT-T', kind: 'skyline25', cls: 'road',
+  maker: 'nissun',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.12, cyl: 6,
   aids: { abs: true, tcs: false },

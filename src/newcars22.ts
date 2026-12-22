@@ -18,7 +18,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // front and 31/71-18 rear slicks, the six ratios and the final drive (the GT3 cars' ~285 km/h
 // set), Cd 0.45 x 2.1 m^2, 52 / 48, the CG, the grip, downforce and springs (the BMV M4 GT3's).
 const GTARR_GT3: RosterRow = {
-  id: 'nissun-gtarr', name: 'Nissun GT-Arr GT3', kind: 'gtarr', cls: 'gt',
+  id: 'nissun-gtarr', name: 'Nissun GT-Arr GT3', kind: 'gtarr', cls: 'gt', maker: 'nissun',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.43, rideH: 0.08, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -42,6 +42,7 @@ const GTARR_GT3: RosterRow = {
 // 0.45 x 2.1 m^2, 43 / 57, the CG, the grip, downforce and springs (the BMV M4 GT3's).
 const HURACAN_GT3: RosterRow = {
   id: 'lambo-awd', name: 'Lamburghini Hurrikan GT3 Evo', kind: 'lambo', cls: 'gt',
+  maker: 'lamburghini',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.42, rideH: 0.08, cyl: 10,
   aids: { abs: true, tcs: true },
@@ -65,6 +66,7 @@ const HURACAN_GT3: RosterRow = {
 // BMV M4 GT3's).
 const VANTAGE_GT3: RosterRow = {
   id: 'aston-vantage', name: 'Aston Martyr Vantage GT3', kind: 'vantage', cls: 'gt',
+  maker: 'astonmartyr',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.43, rideH: 0.08, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -87,7 +89,7 @@ const VANTAGE_GT3: RosterRow = {
 // Cd 0.40 x 2.1 m^2, 58 / 42, the 1.68 track, the CG, the grip, downforce and springs (the
 // Civvic BTCC's); no aids.
 const ASTRA_BTCC: RosterRow = {
-  id: 'ashtray-j', name: 'Vaxhaul Ashtray BTCC', kind: 'ashtray', cls: 'touring',
+  id: 'ashtray-j', name: 'Vaxhaul Ashtray BTCC', kind: 'ashtray', cls: 'touring', maker: 'vaxhaul',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.07, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -109,7 +111,7 @@ const ASTRA_BTCC: RosterRow = {
 // 7,000 limit, the ratios and final drive (the Civvic BTCC's), Cd 0.40 x 2.1 m^2, 58 / 42, the
 // 1.68 track, the CG, the grip, downforce and springs (the Civvic BTCC's); no aids.
 const I30N_BTCC: RosterRow = {
-  id: 'hiyundai-i30n', name: 'Hiyundai i30 N BTCC', kind: 'i30n', cls: 'touring',
+  id: 'hiyundai-i30n', name: 'Hiyundai i30 N BTCC', kind: 'i30n', cls: 'touring', maker: 'hiyundai',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.07, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -132,7 +134,7 @@ const I30N_BTCC: RosterRow = {
 // gravel tyres, the five ratios and the final drive (the Group B class's ~200 km/h set), Cd 0.40
 // x 1.9 m^2, 49 / 51, the CG, the grip and springs (the Group B Manta's); no aids.
 const RS200_GB: RosterRow = {
-  id: 'fjord-rs200', name: 'Fjord Arr-Ess 200 Evo', kind: 'rs200', cls: 'rally',
+  id: 'fjord-rs200', name: 'Fjord Arr-Ess 200 Evo', kind: 'rs200', cls: 'rally', maker: 'fjord',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -156,6 +158,7 @@ const RS200_GB: RosterRow = {
 // 63, the CG, the grip and springs (the Group B Manta's); no aids.
 const CINQ_MAXI: RosterRow = {
   id: 'renolt-cinqt2', name: 'Renolt Cinq Maxi Turbo', kind: 'cinqt2', cls: 'rally',
+  maker: 'renolt',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -178,7 +181,7 @@ const CINQ_MAXI: RosterRow = {
 // (set for ~185 km/h), Cd 0.36 x 1.9 m^2, 62 / 38, the CG, the grip and springs
 // (the Swift S1600's); no aids.
 const COARSA_S1600: RosterRow = {
-  id: 'coarsa-c', name: 'Vaxhaul Coarsa S1600', kind: 'coarsa', cls: 'rx',
+  id: 'coarsa-c', name: 'Vaxhaul Coarsa S1600', kind: 'coarsa', cls: 'rx', maker: 'vaxhaul',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },

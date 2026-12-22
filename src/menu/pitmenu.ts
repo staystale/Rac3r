@@ -7,6 +7,7 @@
 // The race runs on while it is open (game/pitstop.ts holds the car).
 import { addPane, addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
+import { FIX } from '../core/fixes.ts';
 import { addActionPair, addIconRow, addMeterBar, isCompactMenu } from './panelrow.ts';
 import type { Menu } from '../menu.ts';
 
@@ -83,6 +84,26 @@ function addRefuelRow(menu: Menu, panel: HTMLElement, view: PitView) {
 }
 
 /**
+ * ?pitsall: a portrait phone's panel keeps every line and button inside it, as the other menus'
+ * rows do (flex 1, min-width 0): the choice names and the buttons shrink and wrap their words
+ * rather than push past the panel's edge or be cut.
+ * @param panel the pane
+ */
+function fitPortrait(panel: HTMLElement): void {
+  panel.style.overflowX = 'hidden';
+  for (const node of panel.querySelectorAll<HTMLElement>('.val, button, .prow')) {
+    node.style.minWidth = '0';
+    node.style.overflowWrap = 'anywhere';
+  }
+  for (const arrow of panel.querySelectorAll<HTMLElement>('.picker .prow > button')) {
+    if (arrow.textContent && arrow.textContent.length === 1) arrow.style.minWidth = '40px';
+  }
+  for (const choice of panel.querySelectorAll<HTMLElement>('.picker .val')) {
+    choice.style.fontSize = '12px';
+  }
+}
+
+/**
  * Opens the PIT STOP menu over the race (it runs on); done gets the pick, or null for CANCEL.
  * @param menu the menu context
  * @param view the stop's view
@@ -120,4 +141,5 @@ export function showPitMenu(menu: Menu, view: PitView, done: (pick: PitPick | nu
     hideMenu(menu);
     done(null);
   });
+  if (FIX.pitsall && !compact) fitPortrait(panel);
 }

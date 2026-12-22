@@ -20,7 +20,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // R2's ratios) and the final drive (set for ~190 km/h on the road car's tyre), Cd 0.38 x 1.95
 // m^2, 62 / 38, the CG, the grip and springs (the Adam R2's); no aids.
 const TWINGO_R2: RosterRow = {
-  id: 'renolt-twingo', name: 'Renolt Twingo R2', kind: 'twingo', cls: 'rally',
+  id: 'renolt-twingo', name: 'Renolt Twingo R2', kind: 'twingo', cls: 'rally', maker: 'renolt',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -46,7 +46,7 @@ const TWINGO_R2: RosterRow = {
 // km/h on the road car's tyre, Cd 0.36 x 2.0 m^2, 62 / 38, the CG, the grip and springs (the
 // 208 Rally4's); no aids. The turbo's spool is in physics/turbo.ts.
 const FIESTER_R4: RosterRow = {
-  id: 'fiester-mk7', name: 'Fjord Fiester Rally4', kind: 'fiester7', cls: 'rally',
+  id: 'fiester-mk7', name: 'Fjord Fiester Rally4', kind: 'fiester7', cls: 'rally', maker: 'fjord',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 3,
   aids: { abs: false, tcs: false },
@@ -72,6 +72,7 @@ const FIESTER_R4: RosterRow = {
 // (the Volvo 740's); no aids.
 const PASSATT_FOLK: RosterRow = {
   id: 'folks-passatt20', name: 'Folksvagon Passatt Folkrace', kind: 'passatt', cls: 'rx',
+  maker: 'folksvagon',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },

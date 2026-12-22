@@ -13,7 +13,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // wheelbase 2,608; 215/45 R17; ~225 km/h, 0-100 ~8 s. EST: the ratios (3.46 / 1.87 / 1.28 / 0.97
 // / 0.76) and the 4.88 final drive, the 7,300 limit, track 1,520, Cd 0.31 x 2.1 m^2, 60 / 40.
 const SEE4_ROAD: RosterRow = {
-  id: 'citrone-see4', name: 'Citrone See4 VTS', kind: 'see4', cls: 'road',
+  id: 'citrone-see4', name: 'Citrone See4 VTS', kind: 'see4', cls: 'road', maker: 'citrone',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -36,6 +36,7 @@ const SEE4_ROAD: RosterRow = {
 // and its 4.529 final drive, the 7,000 limit, the 50 / 50 centre diff, Cd 0.35 x 2.1 m^2, 58 / 42.
 const EVO9_ROAD: RosterRow = {
   id: 'lanced-evo9', name: 'Mitsubushy Lanced Evo IX', kind: 'evo9', cls: 'road',
+  maker: 'mitsubushy',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -57,7 +58,7 @@ const EVO9_ROAD: RosterRow = {
 // 2.12 / 1.36 / 0.97 / 0.76 / 0.62) and the 3.91 final drive, the 4,600 limit, track 1,430, Cd
 // 0.33 x 1.95 m^2, 61 / 39.
 const FLABIA_VRS_ROAD: RosterRow = {
-  id: 'flabia-vrs', name: 'Skode Flabia vRS', kind: 'flabia1', cls: 'road',
+  id: 'flabia-vrs', name: 'Skode Flabia vRS', kind: 'flabia1', cls: 'road', maker: 'skode',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -79,7 +80,7 @@ const FLABIA_VRS_ROAD: RosterRow = {
 // EST: the ratios (3.58 / 2.04 / 1.35 / 1.03 / 0.81 / 0.69) and the 4.44 final drive, the 6,800
 // limit, Cd 0.35 x 2.2 m^2, 62 / 38.
 const FOCUST_RS_ROAD: RosterRow = {
-  id: 'focust-rs', name: 'Fjord Focust RS', kind: 'focusrs', cls: 'road',
+  id: 'focust-rs', name: 'Fjord Focust RS', kind: 'focusrs', cls: 'road', maker: 'fjord',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.12, cyl: 5,
   aids: { abs: true, tcs: true },
@@ -101,7 +102,7 @@ const FOCUST_RS_ROAD: RosterRow = {
 // 5.5 s. EST: the ratios (3.70 / 2.10 / 1.45 / 1.10 / 0.88 / 0.73) and the 4.72 final drive, the
 // 6,800 limit, the 60 / 40 front / rear split, Cd 0.35 x 2.0 m^2, 58 / 42.
 const YAWRIS_GR_ROAD: RosterRow = {
-  id: 'yawris-gr', name: 'Toyoter GR Yawris', kind: 'gryaris', cls: 'road',
+  id: 'yawris-gr', name: 'Toyoter GR Yawris', kind: 'gryaris', cls: 'road', maker: 'toyoter',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.13, cyl: 3,
   aids: { abs: true, tcs: true },
@@ -123,7 +124,7 @@ const YAWRIS_GR_ROAD: RosterRow = {
 // (3.62 / 1.96 / 1.29 / 0.95 / 0.78) and the 4.65 final drive, the 6,000 limit, track 1,510, Cd
 // 0.33 x 2.05 m^2, 61 / 39.
 const I20C_ROAD: RosterRow = {
-  id: 'hiyundai-i20c', name: 'Hiyundai i20 Coupay', kind: 'i20c', cls: 'road',
+  id: 'hiyundai-i20c', name: 'Hiyundai i20 Coupay', kind: 'i20c', cls: 'road', maker: 'hiyundai',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.14, cyl: 3,
   aids: { abs: true, tcs: true },
@@ -146,6 +147,7 @@ const I20C_ROAD: RosterRow = {
 // diff, Cd 0.36 x 1.9 m^2, 59 / 41, ABS fitted.
 const GC8_ROAD: RosterRow = {
   id: 'imprezah-gc8', name: 'Subaroo Impreza Turbo 2000', kind: 'gc8', cls: 'road',
+  maker: 'subaroo',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -168,6 +170,7 @@ const GC8_ROAD: RosterRow = {
 // Cd 0.36 x 1.95 m^2, 58 / 42, ABS fitted.
 const COSWORTH_ROAD: RosterRow = {
   id: 'escourt-cossie', name: 'Fjord Escourt RS Cosworth', kind: 'escosworth', cls: 'road',
+  maker: 'fjord',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -190,6 +193,7 @@ const COSWORTH_ROAD: RosterRow = {
 // limit, Cd 0.32 x 2.0 m^2, 60 / 40, ESP fitted.
 const POLO_GTI_ROAD: RosterRow = {
   id: 'pollo-gti6c', name: 'Folksvagon Pollo GTEye', kind: 'pollogti', cls: 'road',
+  maker: 'folksvagon',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -211,7 +215,7 @@ const POLO_GTI_ROAD: RosterRow = {
 // (4.71 / 3.14 / 2.11 / 1.67 / 1.29 / 1.0 / 0.84 / 0.67) and the 3.15 final drive, the 6,500
 // limit, Cd 0.26 x 2.2 m^2, 50 / 50, ESP fitted.
 const G20_ROAD: RosterRow = {
-  id: 'bmv-g20', name: 'BMV 3 Serious (G20)', kind: 'g20', cls: 'road',
+  id: 'bmv-g20', name: 'BMV 3 Serious (G20)', kind: 'g20', cls: 'road', maker: 'bmv',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -234,7 +238,7 @@ const G20_ROAD: RosterRow = {
 // 0.97 / 0.78 / 0.64) and the final drive, the 6,800 limit, Cd 0.30 x 2.15 m^2, 61 / 39, ESP
 // fitted.
 const TOURER_ROAD: RosterRow = {
-  id: 'civvic-tourer', name: 'Honder Civvic Tourer', kind: 'tourer', cls: 'road',
+  id: 'civvic-tourer', name: 'Honder Civvic Tourer', kind: 'tourer', cls: 'road', maker: 'honder',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -257,7 +261,7 @@ const TOURER_ROAD: RosterRow = {
 // 0-100 8.9 s. EST: six steps stand in for the CVT (3.60 / 2.10 / 1.40 / 1.05 / 0.85 / 0.70) with
 // the final drive, the 6,000 limit, the 50 / 50 split, Cd 0.30 x 2.2 m^2, 58 / 42.
 const LEVORG_ROAD: RosterRow = {
-  id: 'levvorg-gt', name: 'Subaroo Levvorg GT', kind: 'levvorg', cls: 'road',
+  id: 'levvorg-gt', name: 'Subaroo Levvorg GT', kind: 'levvorg', cls: 'road', maker: 'subaroo',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.15, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -280,7 +284,7 @@ const LEVORG_ROAD: RosterRow = {
 // 0.97 / 0.8 / 0.65) and the final drive, the 6,500 limit, Cd 0.28 x 2.2 m^2, 61 / 39, ESP
 // fitted.
 const AVENSIS_ROAD: RosterRow = {
-  id: 'avensiss-t27', name: 'Toyoter Avensiss', kind: 'avensiss', cls: 'road',
+  id: 'avensiss-t27', name: 'Toyoter Avensiss', kind: 'avensiss', cls: 'road', maker: 'toyoter',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -303,7 +307,7 @@ const AVENSIS_ROAD: RosterRow = {
 // 1.95 / 1.28 / 0.95 / 0.76) and the final drive, the 6,300 limit, Cd 0.31 x 2.2 m^2, 61 / 39,
 // ESP fitted.
 const MG6_ROAD: RosterRow = {
-  id: 'emgee-six', name: 'Em-Gee Six', kind: 'emgee6', cls: 'road',
+  id: 'emgee-six', name: 'Em-Gee Six', kind: 'emgee6', cls: 'road', maker: 'emgee',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -326,7 +330,7 @@ const MG6_ROAD: RosterRow = {
 // 2.30 / 1.55 / 1.15 / 0.90 / 0.72) and the final drive, the 6,500 limit, Cd 0.28 x 2.2 m^2, 60 /
 // 40, ESP fitted.
 const AYE_ROAD: RosterRow = {
-  id: 'mershady-aye', name: 'Mershady Aye-Class', kind: 'ayeclass', cls: 'road',
+  id: 'mershady-aye', name: 'Mershady Aye-Class', kind: 'ayeclass', cls: 'road', maker: 'mershady',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -350,6 +354,7 @@ const AYE_ROAD: RosterRow = {
 // drive split, Cd 0.30 x 2.4 m^2, 53 / 47, ESP fitted.
 const CONTI_ROAD: RosterRow = {
   id: 'bentlee-contigt', name: 'Bentlee Continentle GT', kind: 'contigt', cls: 'road',
+  maker: 'bentlee',
   rimIn: 21,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.12, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -372,7 +377,7 @@ const CONTI_ROAD: RosterRow = {
 // 1.63 / 1.29 / 1.03 / 0.84 / 0.69) and the final drive, the 8,200 limit, Cd 0.33 x 2.0 m^2, 42 /
 // 58, ESP fitted.
 const F488_ROAD: RosterRow = {
-  id: 'freeari-488', name: 'Freeari 488 GTB', kind: 'f488', cls: 'road',
+  id: 'freeari-488', name: 'Freeari 488 GTB', kind: 'f488', cls: 'road', maker: 'freeari',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.1, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -395,7 +400,7 @@ const F488_ROAD: RosterRow = {
 // 305/30 R20 (rear); 307 km/h, 0-100 2.9 s. EST: six steps stand in for the nine (3.6 / 2.4 /
 // 1.75 / 1.35 / 1.1 / 0.9) and the final drive, the 7,500 limit, Cd 0.33 x 2.0 m^2, 42 / 58.
 const NSX_ROAD: RosterRow = {
-  id: 'honder-nsx', name: 'Honder NSX', kind: 'nsx', cls: 'road',
+  id: 'honder-nsx', name: 'Honder NSX', kind: 'nsx', cls: 'road', maker: 'honder',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 0.47, rideH: 0.11, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -418,7 +423,7 @@ const NSX_ROAD: RosterRow = {
 // 2.4 / 1.75 / 1.35 / 1.08 / 0.89 / 0.75 / 0.64) and the final drive, the 8,600 limit, Cd 0.34 x
 // 2.1 m^2, 40 / 60, ESP fitted.
 const Z06_ROAD: RosterRow = {
-  id: 'chevvy-z06', name: 'Chevvy Corvett Z06', kind: 'z06', cls: 'road',
+  id: 'chevvy-z06', name: 'Chevvy Corvett Z06', kind: 'z06', cls: 'road', maker: 'chevvy',
   rimIn: 21,   // its real rim, inches (what tyres fit)
   cg: 0.47, rideH: 0.11, cyl: 8,
   aids: { abs: true, tcs: true },

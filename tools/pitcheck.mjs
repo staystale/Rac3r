@@ -7,11 +7,15 @@
 // gone), REJOIN (drove down the lane to its end without a put-back), AI (the same for the AI).
 // node tools/pitcheck.mjs [ids,comma|all] [level]   ids may be a build key "road-id:series"
 // PITSALL=1 (or ?pitsall) the fix is on
+// node tools/pitcheck.mjs field [level]   FIELD CHECK: a field with the Skool bus, the Citarro, a
+// rig and short cars arrives at the lane in many orders, each given its box by the game's own pick
+// (world/pitpick.ts) and stood in it; no two cars' footprints (cab, trailer) may overlap, and the
+// boxes each got are printed
 import * as L from '../src/lab.ts';
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS as DT } from '../src/vehicle.ts';
 import { stepDamage, tooInjured, repair, hit, applyBurst, damageInit } from '../src/damage.ts';
 import { createCones } from '../src/cones.ts';
-import { hitchTrailer } from '../src/physics/trailer.ts';
+import { hitchTrailer, trailerBehind } from '../src/physics/trailer.ts';
 import { stepRigTrailer } from '../src/game/rigstep.ts';
 import { applyGround } from '../src/world/wear.ts';
 import { clampWorld } from '../src/world/crossings.ts';
@@ -21,7 +25,7 @@ import { game, shared } from '../src/game/state.ts';
 import { pitInput, pitView, pitChosen, resetPitStop, myBox } from '../src/game/pitstop.ts';
 import { aiFuel, fuelStep, rateOf, fillForRace } from '../src/game/fuel.ts';
 import { pointAlong, lineLength } from '../src/world/venuegeo.ts';
-import { shareInBox } from '../src/world/pitpick.ts';
+import { shareInBox, pickBox, boxSpan } from '../src/world/pitpick.ts';
 import { FAST_SHARE } from '../src/world/pitlane.ts';
 import { applyTyre, ROSTER } from '../src/cars.ts';
 import { raceTyreOf } from '../src/racegrip.ts';
@@ -198,6 +202,81 @@ function aiStop(key) {
   out.plan = pit.plan;
   return out;
 }
+
+// the field: a long bus, a longer one, a rig, a double decker and short cars
+const FIELD = ['hatch-rwd', 'skool-bus', 'saloon-rwd', 'mershady-citarro', 'scanyah-r450',
+  'estate-4x4', 'routemonster', 'fyat-500f'];
+// the same with seven more short cars: 11 cars for 21 boxes (the long ones lie across 3 each)
+const CROWD = [...FIELD, 'mini-fwd', 'seven-420r', 'muscle-rwd', 'lambo-awd', 'hatch-fwd',
+  'porch-gt3r', 'track-rwd'];
+
+/** A car's footprints stood in a box: its body, and its trailer lined up behind it. */
+function printsAt(car, box) {
+  const cos = Math.cos(box.heading), sin = Math.sin(box.heading);
+  const rects = [{ x: box.x, y: box.y, len: car.spec.len, wid: car.spec.wid }];
+  if (car.trailer) {
+    const { back, len, wid } = trailerBehind(car);
+    rects.push({ x: box.x - cos * back, y: box.y - sin * back, len, wid });
+  }
+  return rects.map((rect) => ({ ...rect, heading: box.heading }));
+}
+
+/** Whether two oriented rectangles overlap (separating axes), shrunk by 5 cm each side. */
+function overlap(one, two) {
+  const corners = (rect) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([along, across]) => [
+    rect.x + Math.cos(rect.heading) * (rect.len / 2 - 0.05) * along - Math.sin(rect.heading) * (rect.wid / 2 - 0.05) * across,
+    rect.y + Math.sin(rect.heading) * (rect.len / 2 - 0.05) * along + Math.cos(rect.heading) * (rect.wid / 2 - 0.05) * across]);
+  for (const rect of [one, two]) for (const turn of [0, Math.PI / 2]) {
+    const ax = Math.cos(rect.heading + turn), ay = Math.sin(rect.heading + turn);
+    const [lo1, hi1] = projectOn(corners(one), ax, ay), [lo2, hi2] = projectOn(corners(two), ax, ay);
+    if (hi1 < lo2 || hi2 < lo1) return false;
+  }
+  return true;
+}
+const projectOn = (points, ax, ay) => {
+  const along = points.map(([x, y]) => x * ax + y * ay);
+  return [Math.min(...along), Math.max(...along)];
+};
+
+/** One arrival order: each car takes its box and stands in it; the boxes given, the overlaps. */
+function fieldRun(order) {
+  const cars = order.map((key) => {
+    const car = carOf(key);
+    car.x = car.y = FAR; car.heading = 0; car._pitPick = -1;
+    hitchTrailer(car);
+    return car;
+  });
+  const given = [];
+  cars.forEach((car) => {
+    const index = pickBox(pits, car, cars);
+    car._pitPick = index;
+    given.push(index);
+    if (index >= 0) { car.x = pits.boxes[index].x; car.y = pits.boxes[index].y; car.heading = pits.boxes[index].heading; }
+  });
+  const clashes = [];
+  for (let one = 0; one < cars.length; one++) for (let two = one + 1; two < cars.length; two++) {
+    if (given[one] < 0 || given[two] < 0) continue;
+    const bodies = printsAt(cars[one], pits.boxes[given[one]]), others = printsAt(cars[two], pits.boxes[given[two]]);
+    if (bodies.some((mine) => others.some((theirs) => overlap(mine, theirs)))) clashes.push(`${order[one]}@${given[one]} x ${order[two]}@${given[two]}`);
+  }
+  const spans = cars.map((car, at) => (given[at] < 0 ? '-' : `${order[at]}:${given[at]}(-${boxSpan(car, pits.boxes).behind}/+${boxSpan(car, pits.boxes).ahead})`));
+  return { given, clashes, spans, missing: given.filter((index) => index < 0).length };
+}
+
+/** The field in its order, reversed, and shuffled (seeded) orders. */
+function fieldCheck(field) {
+  console.log(`FIELD ${field.length} cars, ${pits.boxes.length} boxes, PITSALL ${process.env.PITSALL ? 'on' : 'off'}`);
+  const orders = [field, field.slice().reverse()];
+  for (let run = 0; run < 30; run++) orders.push(field.slice().sort(() => Math.random() - 0.5));
+  let clashed = 0, unplaced = 0;
+  orders.forEach((order, at) => {
+    const { clashes, spans, missing } = fieldRun(order);
+    clashed += clashes.length ? 1 : 0; unplaced += missing;
+    if (at < 3 || clashes.length) console.log(`order ${at}: ${spans.join(' ')}${clashes.length ? ' CLASH ' + clashes.join(', ') : ''}`);
+  });
+  console.log(`FIELD RESULT: ${orders.length} orders, ${clashed} with overlapping cars, ${unplaced} cars given no box`);
+}
+if (idsArg === 'field') { fieldCheck(FIELD); fieldCheck(CROWD); process.exit(0); }
 
 const yn = (flag) => (flag ? 'ok' : 'FAIL');
 console.log(`${levelArg}: lane ${laneLen.toFixed(0)} m x ${pits.width} m, ${pits.boxes.length} boxes of ${pits.boxes[0].len} x ${pits.boxes[0].wid} m; PITSALL ${process.env.PITSALL ? 'on' : 'off'}`);

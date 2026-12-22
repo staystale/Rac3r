@@ -15,6 +15,7 @@
 // 2.0 m^2, the drive 0.45 (the Flabia's), 56 / 44, the CG, the turbo's spool, the grip and the
 // springs (the i20 N Rally2's); no aids. The names are the register's.
 import type { RosterRow } from './cars.ts';
+import type { MakerId } from './makers.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -34,6 +35,7 @@ const WRC_COMMON = {
  * @returns the row
  */
 function wrcRow(own: {
+  maker: MakerId;
   id: string; name: string; kind: string; mass: number; wheelbase: number; len: number;
   wid: number; trackWidth: number; kw: number; paint: string; trim: string; cyl?: number;
 }): RosterRow {
@@ -52,7 +54,7 @@ function wrcRow(own: {
 // (RECALL), the torque curve the Rally2 rows' (EST); 1230 kg,
 // 4.415 x 1.77 m, wheelbase 2.525, track 1.55 (EST).
 const WRZ_AWD_WRC: RosterRow = wrcRow({
-  id: 'wrz-awd', name: 'Subaroo Impreza WRC', kind: 'wrz',
+  id: 'wrz-awd', name: 'Subaroo Impreza WRC', kind: 'wrz', maker: 'subaroo',
   mass: 1230, wheelbase: 2.525, len: 4.415, wid: 1.77, trackWidth: 1.55,
   kw: 235,
   paint: '#1d3f9a', trim: '#f2c200',
@@ -62,7 +64,7 @@ const WRZ_AWD_WRC: RosterRow = wrcRow({
 // (RECALL), the torque curve the Rally2 rows' (EST); 1230 kg, 4.36
 // x 1.8 m, wheelbase 2.64, track 1.54 (EST).
 const FOCUST_RS_WRC: RosterRow = wrcRow({
-  id: 'focust-rs', name: 'Fjord Focust RS WRC', kind: 'focusrs',
+  id: 'focust-rs', name: 'Fjord Focust RS WRC', kind: 'focusrs', maker: 'fjord',
   mass: 1230, wheelbase: 2.64, len: 4.36, wid: 1.8, trackWidth: 1.54,
   kw: 235,
   paint: '#1f4e8c', trim: '#f0f0ea',
@@ -72,7 +74,7 @@ const FOCUST_RS_WRC: RosterRow = wrcRow({
 // (RECALL), torque 378 Nm at 3500-5000 (EST: the plateau the power allows); 1200 kg, 3.95 x 1.82
 // m, wheelbase 2.49, track 1.6 (EST).
 const FIESTER_MK7_WRC: RosterRow = wrcRow({
-  id: 'fiester-mk7:wrc', name: 'Fjord Fiester RS WRC', kind: 'fiester7',
+  id: 'fiester-mk7:wrc', name: 'Fjord Fiester RS WRC', kind: 'fiester7', maker: 'fjord',
   mass: 1200, wheelbase: 2.49, len: 3.95, wid: 1.82, trackWidth: 1.6,
   kw: 220,
   paint: '#1f4e8c', trim: '#c8102e',
@@ -82,7 +84,7 @@ const FIESTER_MK7_WRC: RosterRow = wrcRow({
 // torque 383 Nm at 3500-5000 (EST: the plateau the power allows); 1230 kg, 4.167 x 1.77 m,
 // wheelbase 2.55, track 1.5 (EST).
 const CITRONE_XSARAH_WRC: RosterRow = wrcRow({
-  id: 'citrone-xsarah:wrc', name: 'Citrone Xsarah WRC', kind: 'xsarah',
+  id: 'citrone-xsarah:wrc', name: 'Citrone Xsarah WRC', kind: 'xsarah', maker: 'citrone',
   mass: 1230, wheelbase: 2.55, len: 4.167, wid: 1.77, trackWidth: 1.5,
   kw: 223,
   paint: '#f0f0ea', trim: '#c8102e',
@@ -93,7 +95,7 @@ const CITRONE_XSARAH_WRC: RosterRow = wrcRow({
 // (RECALL), torque 404 Nm at 3500-5000 (EST: the plateau the power allows); 1230 kg, 4.274 x 1.8
 // m, wheelbase 2.608, track 1.56 (EST).
 const CITRONE_SEE4_WRC: RosterRow = wrcRow({
-  id: 'citrone-see4', name: 'Citrone See4 WRC', kind: 'see4',
+  id: 'citrone-see4', name: 'Citrone See4 WRC', kind: 'see4', maker: 'citrone',
   mass: 1230, wheelbase: 2.608, len: 4.274, wid: 1.8, trackWidth: 1.56,
   kw: 235,
   paint: '#f0f0ea', trim: '#c8102e',
@@ -103,7 +105,7 @@ const CITRONE_SEE4_WRC: RosterRow = wrcRow({
 // torque 378 Nm at 3500-5000 (EST: the plateau the power allows); 1200 kg, 3.948 x 1.82 m,
 // wheelbase 2.46, track 1.6 (EST).
 const CITRONE_DS3RX_WRC: RosterRow = wrcRow({
-  id: 'citrone-ds3rx:wrc', name: 'Citrone DeeEss3 WRC', kind: 'ds3rx',
+  id: 'citrone-ds3rx:wrc', name: 'Citrone DeeEss3 WRC', kind: 'ds3rx', maker: 'citrone',
   mass: 1200, wheelbase: 2.46, len: 3.948, wid: 1.82, trackWidth: 1.6,
   kw: 220,
   paint: '#f0f0ea', trim: '#c8102e',
@@ -113,7 +115,7 @@ const CITRONE_DS3RX_WRC: RosterRow = wrcRow({
 // (RECALL), torque 380 Nm at 3500-5000 (EST: the plateau the power allows); 1200 kg, 3.97 x 1.82
 // m, wheelbase 2.47, track 1.6 (EST).
 const POLLO_6R_WRC: RosterRow = wrcRow({
-  id: 'pollo-6r:wrc', name: 'Folksvagon Pollo R WRC', kind: 'pollo',
+  id: 'pollo-6r:wrc', name: 'Folksvagon Pollo R WRC', kind: 'pollo', maker: 'folksvagon',
   mass: 1200, wheelbase: 2.47, len: 3.97, wid: 1.82, trackWidth: 1.6,
   kw: 221,
   paint: '#f0f0ea', trim: '#16181d',
@@ -123,7 +125,7 @@ const POLLO_6R_WRC: RosterRow = wrcRow({
 // 6000 (RECALL), torque 481 Nm at 3500-5000 (EST: the plateau the power allows); 1190 kg, 4.115 x
 // 1.875 m, wheelbase 2.57, track 1.64 (EST).
 const HIYUNDAI_I20C_WRC: RosterRow = wrcRow({
-  id: 'hiyundai-i20c', name: 'Hiyundai i20 Coupay WRC', kind: 'i20c',
+  id: 'hiyundai-i20c', name: 'Hiyundai i20 Coupay WRC', kind: 'i20c', maker: 'hiyundai',
   mass: 1190, wheelbase: 2.57, len: 4.115, wid: 1.875, trackWidth: 1.64,
   kw: 280,
   paint: '#2b6cb8', trim: '#f0f0ea',
@@ -134,7 +136,7 @@ const HIYUNDAI_I20C_WRC: RosterRow = wrcRow({
 // kW (RECALL), the torque curve the Rally2 rows' (EST); 1260 kg,
 // 4.065 x 1.875 m, wheelbase 2.56, track 1.64 (EST).
 const YAWRIS_GR_WRC: RosterRow = wrcRow({
-  id: 'yawris-gr', name: 'Toyoter GR Yawris Rally1', kind: 'gryaris',
+  id: 'yawris-gr', name: 'Toyoter GR Yawris Rally1', kind: 'gryaris', maker: 'toyoter',
   mass: 1260, wheelbase: 2.56, len: 4.065, wid: 1.875, trackWidth: 1.64,
   kw: 300,
   paint: '#c8102e', trim: '#f0f0ea', cyl: 3,
@@ -144,7 +146,7 @@ const YAWRIS_GR_WRC: RosterRow = wrcRow({
 // 6000 (RECALL), torque 404 Nm at 3500-5000 (EST: the plateau the power allows); 1230 kg, 4.49 x
 // 1.77 m, wheelbase 2.625, track 1.55 (EST).
 const LANCED_EVO9_WRC: RosterRow = wrcRow({
-  id: 'lanced-evo9', name: 'Mitsubushy Lanced WRC', kind: 'evo9',
+  id: 'lanced-evo9', name: 'Mitsubushy Lanced WRC', kind: 'evo9', maker: 'mitsubushy',
   mass: 1230, wheelbase: 2.625, len: 4.49, wid: 1.77, trackWidth: 1.55,
   kw: 235,
   paint: '#c8102e', trim: '#f0f0ea',
@@ -154,7 +156,7 @@ const LANCED_EVO9_WRC: RosterRow = wrcRow({
 // (RECALL), torque 383 Nm at 3500-5000 (EST: the plateau the power allows); 1230 kg, 3.99 x 1.77
 // m, wheelbase 2.46, track 1.5 (EST).
 const FLABIA_VRS_WRC: RosterRow = wrcRow({
-  id: 'flabia-vrs', name: 'Skode Flabia WRC', kind: 'flabia1',
+  id: 'flabia-vrs', name: 'Skode Flabia WRC', kind: 'flabia1', maker: 'skode',
   mass: 1230, wheelbase: 2.46, len: 3.99, wid: 1.77, trackWidth: 1.5,
   kw: 223,
   paint: '#4a8a2a', trim: '#f0f0ea',
@@ -164,7 +166,7 @@ const FLABIA_VRS_WRC: RosterRow = wrcRow({
 // on its 33 mm restrictor, 220 kW at 6000 (RECALL), torque 378 Nm at 3500-5000 (EST: the plateau
 // the power allows); 1200 kg, 4.11 x 1.82 m, wheelbase 2.6, track 1.6 (EST).
 const MINNIE_COUNTRYMAN_WRC: RosterRow = wrcRow({
-  id: 'minnie-countryman', name: 'Minnie Countryman WRC', kind: 'countryman',
+  id: 'minnie-countryman', name: 'Minnie Countryman WRC', kind: 'countryman', maker: 'minnie',
   mass: 1200, wheelbase: 2.6, len: 4.11, wid: 1.82, trackWidth: 1.6,
   kw: 220,
   paint: '#f0f0ea', trim: '#c8102e',

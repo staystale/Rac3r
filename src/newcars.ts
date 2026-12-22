@@ -57,7 +57,7 @@ export const NEW_CLS_IDS = [GT_CLASS.id, TOURING_CLASS.id, PROTO_CLASS.id, HILLC
 // track, the downforce (as the 992 GT3 RS's published 409 kg at 200 km/h: ClA 2.1, 40 / 60), the
 // tyres' grip and stiffness (slicks), the springs (a race car's 2+ Hz).
 const PORCH: RosterRow = {
-  id: 'porch-gt3r', name: 'Porch 911 GT3 Arr', kind: 'porch', cls: 'gt',
+  id: 'porch-gt3r', name: 'Porch 911 GT3 Arr', kind: 'porch', cls: 'gt', maker: 'porch',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.42, rideH: 0.08, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -82,7 +82,7 @@ const PORCH: RosterRow = {
 // reaches the real 219 km/h; the open body lifts: the shared downforce), the weight split
 // (47 / 53), the tyres' grip and stiffness (road-legal track tyres), the springs.
 const SEVEN: RosterRow = {
-  id: 'seven-420r', name: 'Scaterham Seven', kind: 'seven', cls: 'road',
+  id: 'seven-420r', name: 'Scaterham Seven', kind: 'seven', cls: 'road', maker: 'caterpillar',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.38, rideH: 0.1, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -105,7 +105,7 @@ const SEVEN: RosterRow = {
 // the final drive (3.29, top 0.70: the published 1,850 rpm), Cd 0.37 x 4.4 m^2, an empty van's
 // weight split (58 / 42) and its CG height, the tyres' grip and stiffness (van tyres), springs.
 const TRANSFIT: RosterRow = {
-  id: 'transfit-van', kind: 'van',
+  id: 'transfit-van', kind: 'van', maker: 'fjord',
   name: 'Fjord Transfit MWB',
   cls: 'road',
   rimIn: 15,   // its real rim, inches (what tyres fit)
@@ -130,7 +130,7 @@ const TRANSFIT: RosterRow = {
 // final drive (to ~150 km/h at 3,500), 195/70 R15 tyres, Cd 0.39 x 4.0 m^2, an empty van's
 // 58 / 42, its CG, the van tyres' grip, the springs; no stability control (ESP an option).
 const TRANSFIT_SWB: RosterRow = {
-  id: 'transfit-swb', name: 'Fjord Transfit SWB', kind: 'van', cls: 'road',
+  id: 'transfit-swb', name: 'Fjord Transfit SWB', kind: 'van', cls: 'road', maker: 'fjord',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.72, rideH: 0.17, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -152,7 +152,7 @@ const TRANSFIT_SWB: RosterRow = {
 // the RWD six-speed's ratios (5.44 2.84 1.72 1.22 1.0 0.79, the MT82's) and its axle 3.73, 235/65
 // R16 tyres, Cd 0.37 x 4.8 m^2 (the high roof), an empty van's 55 / 45, its CG, tyres and springs.
 const TRANSFIT_LWB: RosterRow = {
-  id: 'transfit-lwb', name: 'Fjord Transfit LWB', kind: 'van', cls: 'road',
+  id: 'transfit-lwb', name: 'Fjord Transfit LWB', kind: 'van', cls: 'road', maker: 'fjord',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.85, rideH: 0.18, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -176,6 +176,7 @@ const TRANSFIT_LWB: RosterRow = {
 // m^2, 50 / 50, the CG height, the soft long-travel springs, the tyres' grip and stiffness.
 const TROPHY: RosterRow = {
   id: 'effing-tt', name: 'Fjord Effing-150 Trophy Truck', kind: 'trophy', cls: 'offroad',
+  maker: 'fjord',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   // its factory set: desert tyres, as the Dunflop All-Terrain (more bite on loose ground)
   stockTyre: 'all-terrain',
@@ -205,6 +206,7 @@ const TROPHY: RosterRow = {
 // the tyres' grip and stiffness (slicks), the springs (a race car's 2+ Hz).
 const CIVVIC: RosterRow = {
   id: 'civvic-btcc', name: 'Honder Civvic Type Arr BTCC', kind: 'btcc', cls: 'touring',
+  maker: 'honder',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.07, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -231,6 +233,7 @@ const CIVVIC: RosterRow = {
 // and stiffness, the soft coil springs. The low range is not modelled (no new mechanic).
 const DEFUNDER: RosterRow = {
   id: 'defunder-110', name: 'Lend Rover Defunder 110', kind: 'defunder', cls: 'offroad',
+  maker: 'lendrover',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.8, rideH: 0.25, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -254,7 +257,7 @@ const DEFUNDER: RosterRow = {
 // weight split (61 / 39), the CG height, the tyres' grip and stiffness, the springs. Its
 // electronic limited-slip front differential is not modelled (no new mechanic).
 const FOCUST: RosterRow = {
-  id: 'focust-st', name: 'Fjord Focust ST', kind: 'focust', cls: 'road',
+  id: 'focust-st', name: 'Fjord Focust ST', kind: 'focust', cls: 'road', maker: 'fjord',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -279,7 +282,7 @@ const FOCUST: RosterRow = {
 // torque's band (5,000-5,600), the ratios and final drive (to ~215 km/h), 60 / 40, the CG and ride
 // height, the slicks' grip and stiffness, the springs; no ABS (owner), no traction control.
 const CLEO: RosterRow = {
-  id: 'cleo-cup', name: 'Renolt Cleo Cup', kind: 'cleo', cls: 'touring',
+  id: 'cleo-cup', name: 'Renolt Cleo Cup', kind: 'cleo', cls: 'touring', maker: 'renolt',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.08, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -304,7 +307,7 @@ const CLEO: RosterRow = {
 // 0.35 x 2.1 m^2, 61 / 39, the CG, the tyres' grip and stiffness, the Cup chassis' springs, its
 // stability control (none: the Cup's was deleted - to check).
 const CLEO_RS: RosterRow = {
-  id: 'cleo-rs200', name: 'Renolt Cleo RS 200', kind: 'cleors', cls: 'road',
+  id: 'cleo-rs200', name: 'Renolt Cleo RS 200', kind: 'cleors', cls: 'road', maker: 'renolt',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -329,7 +332,7 @@ const CLEO_RS: RosterRow = {
 // (290/640-17, 355/710-18), Cd 0.38 x 1.85 m^2 (set to reach the 346), the downforce (Le Mans
 // trim, ClA 3.0, 40 / 60), the CG, grip and stiffness (slicks), the springs (3 Hz); no ABS or TC.
 const TS010: RosterRow = {
-  id: 'ts010', name: 'Toyoter TS010', kind: 'proto', cls: 'proto',
+  id: 'ts010', name: 'Toyoter TS010', kind: 'proto', cls: 'proto', maker: 'toyoter',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 10,
   aids: { abs: false, tcs: false },
@@ -355,7 +358,7 @@ const TS010: RosterRow = {
 // tyres' outer edges ~1.16 m out, under the 1.22 m body, as on an 8 ft bus), the 10.00-20 tyres,
 // Cd 0.8 x 9 m^2, the CG (1.4 m), the bus tyres' grip and stiffness, the springs.
 const ROUTEMONSTER: RosterRow = {
-  id: 'routemonster', name: 'ACE Routemonster', kind: 'bus', cls: 'road',
+  id: 'routemonster', name: 'ACE Routemonster', kind: 'bus', cls: 'road', maker: 'ace',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 1.4, rideH: 0.25, cyl: 6,
   aids: { abs: false, tcs: false },
@@ -379,7 +382,7 @@ const ROUTEMONSTER: RosterRow = {
 // and final drive, 205/55 R15 (the 306 Maxi's), Cd 0.38 x 1.9 m^2, 62 / 38, the track, the CG,
 // the tyres' grip and stiffness and the rally springs (the 306 Maxi's); no driver aids.
 const SAXO: RosterRow = {
-  id: 'saxo-kit', name: 'Citrone Saxo Max', kind: 'saxo', cls: 'rally',
+  id: 'saxo-kit', name: 'Citrone Saxo Max', kind: 'saxo', cls: 'rally', maker: 'citrone',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.15, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -403,7 +406,7 @@ const SAXO: RosterRow = {
 // (set to reach its 208), 50 / 50, the track, the CG, the tyres' grip and stiffness, the air
 // springs' rate. The low range and the air suspension's heights are not modelled.
 const STRANGE: RosterRow = {
-  id: 'strange-l322', name: 'Strange Rover', kind: 'rrover', cls: 'road',
+  id: 'strange-l322', name: 'Strange Rover', kind: 'rrover', cls: 'road', maker: 'lendrover',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.75, rideH: 0.22, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -427,7 +430,7 @@ const STRANGE: RosterRow = {
 // drive, the 6,500 limit, the torque's band, Cd 0.30 x 1.9 m^2 (set to its 193), 62 / 38, the
 // CG, the grip and stiffness, the springs; ABS on, no traction control.
 const SAXO_VTR: RosterRow = {
-  id: 'saxo-vtr', name: 'Citrone Saxo VTR', kind: 'saxovtr', cls: 'road',
+  id: 'saxo-vtr', name: 'Citrone Saxo VTR', kind: 'saxovtr', cls: 'road', maker: 'citrone',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -454,7 +457,7 @@ const SAXO_VTR: RosterRow = {
 // the frontal area (2.22 m^2), the CG (low: the battery in the floor), the tyres' grip and
 // stiffness; ABS and traction control on.
 const TESLA: RosterRow = {
-  id: 'tesla-m3', name: 'Teslur Model Why', kind: 'tesla', cls: 'road',
+  id: 'tesla-m3', name: 'Teslur Model Why', kind: 'tesla', cls: 'road', maker: 'teslur',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.14, regenG: 0.2,
   aids: { abs: true, tcs: true },
@@ -478,7 +481,7 @@ const TESLA: RosterRow = {
 // little more on the nose), 52 / 48, the track, the CG, 30/68-18 and 31/71-18 slicks' grip and
 // stiffness, the springs.
 const M4GT3: RosterRow = {
-  id: 'bmv-m4gt3', name: 'BMV M4 GT3', kind: 'm4gt3', cls: 'gt',
+  id: 'bmv-m4gt3', name: 'BMV M4 GT3', kind: 'm4gt3', cls: 'gt', maker: 'bmv',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.43, rideH: 0.08, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -505,6 +508,7 @@ const M4GT3: RosterRow = {
 // downforce (the Civvic's), 58 / 42, the CG, Goodyear 265/660 R18 slicks, the springs.
 const COROLLA: RosterRow = {
   id: 'toyoter-corolla', name: 'Toyoter Corolla BTCC', kind: 'corolla', cls: 'touring',
+  maker: 'toyoter',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.07, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -530,7 +534,7 @@ const COROLLA: RosterRow = {
 // slicks, Cd 0.36 x 1.85 m^2 and the downforce (Le Mans trim: the TS010's), the CG, the springs;
 // traction control on, no ABS (LMP1's).
 const R13: RosterRow = {
-  id: 'rebelion-r13', name: 'Rebelion R13', kind: 'lmp1', cls: 'proto',
+  id: 'rebelion-r13', name: 'Rebelion R13', kind: 'lmp1', cls: 'proto', maker: 'rebelion',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 8,
   aids: { abs: false, tcs: true },
@@ -554,7 +558,7 @@ const R13: RosterRow = {
 // to its 177 at 5,600), 185/60 R15, Cd 0.30 x 1.98 m^2 (set to reach its 177), 61 / 39, the CG,
 // the tyres' grip and stiffness (everyday tyres), the springs; no stability control.
 const IBIZA: RosterRow = {
-  id: 'seat-ibiza', name: 'Seet Ibeefa', kind: 'ibiza', cls: 'road',
+  id: 'seat-ibiza', name: 'Seet Ibeefa', kind: 'ibiza', cls: 'road', maker: 'seat',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -577,7 +581,7 @@ const IBIZA: RosterRow = {
 // ratios and final drive (its 208 near the power peak in sixth), 225/55 R16, Cd 0.26 x 2.08 m^2
 // (set to reach its 208: Audi quotes ~0.30), 60 / 40, the track, the CG, the tyres, the springs.
 const A4AVANT: RosterRow = {
-  id: 'ordi-a4', name: 'Ordi A4 Avant', kind: 'a4avant', cls: 'road',
+  id: 'ordi-a4', name: 'Ordi A4 Avant', kind: 'a4avant', cls: 'road', maker: 'ordi',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -599,7 +603,7 @@ const A4AVANT: RosterRow = {
 // (1,500-2,000), the 4,500 limit, the ratios and final drive (the L2's), 215/65 R16, Cd 0.36 x
 // 3.6 m^2, an empty van's 58 / 42, its CG, the van tyres' grip and stiffness, the springs.
 const TRANSFIT_CUSTOM: RosterRow = {
-  id: 'transfit-custom', name: 'Fjord Transfit Custom', kind: 'custom', cls: 'road',
+  id: 'transfit-custom', name: 'Fjord Transfit Custom', kind: 'custom', cls: 'road', maker: 'fjord',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.7, rideH: 0.17, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -625,7 +629,7 @@ const TRANSFIT_CUSTOM: RosterRow = {
 // 52 / 48, the track, the downforce (more than the GT3s'), Cd 0.6 x 2.1 m^2, 330/680-18 slicks,
 // the CG, the springs; traction control on, no ABS.
 const E36PEAK: RosterRow = {
-  id: 'bmv-e36peak', name: 'BMV E36 Peak', kind: 'e36peak', cls: 'hillclimb',
+  id: 'bmv-e36peak', name: 'BMV E36 Peak', kind: 'e36peak', cls: 'hillclimb', maker: 'bmv',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.42, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: true },
@@ -649,7 +653,7 @@ const E36PEAK: RosterRow = {
 // 5.6 m, ~11,000 kg empty, governed to ~105 km/h (set by the limit), 11R22.5 tyres (twins at the
 // rear: the tracks 2.05 / 1.85), Cd 0.75 x 7.4 m^2, the CG (1.3 m), the springs; ABS, no TC.
 const SCHOOLBUS: RosterRow = {
-  id: 'skool-bus', name: 'Skool Bus', kind: 'schoolbus', cls: 'road',
+  id: 'skool-bus', name: 'Skool Bus', kind: 'schoolbus', cls: 'road', maker: 'skool',
   rimIn: 22,   // its real rim, inches (what tyres fit)
   cg: 1.3, rideH: 0.3, cyl: 6,
   aids: { abs: true, tcs: false },
@@ -675,7 +679,7 @@ const SCHOOLBUS: RosterRow = {
 // (twins at the rear: the tracks 2.05 / 1.83), 35 / 65 with no trailer, Cd 0.6 x 9.5 m^2, the CG
 // (1.1 m), the springs; ABS and traction control (EBS, ASR).
 const SCANYAH: RosterRow = {
-  id: 'scanyah-r450', name: 'Scanyah R-Series', kind: 'scanyah', cls: 'road',
+  id: 'scanyah-r450', name: 'Scanyah R-Series', kind: 'scanyah', cls: 'road', maker: 'scanyah',
   rimIn: 22,   // its real rim, inches (what tyres fit)
   cg: 1.1, rideH: 0.3, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -702,6 +706,7 @@ const SCANYAH: RosterRow = {
 // traffic on its own.
 export const SCANYAH_TRAILER: RosterRow = {
   id: 'scanyah-trailer', name: 'Scanyah trailer', kind: 'trailer', cls: 'road',
+  maker: 'scanyah',
   rimIn: 22,   // its real rim, inches (what tyres fit)
   cg: 1.5, rideH: 1.0, cyl: 0,
   aids: { abs: true, tcs: false },

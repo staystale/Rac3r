@@ -16,6 +16,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // is its Group B row (newcars21.ts).
 const MANTA400_ROAD: RosterRow = {
   id: 'vaxhaul-manta400', name: 'Vaxhaul Mantah 400', kind: 'manta400', cls: 'road',
+  maker: 'vaxhaul',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.12, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -40,7 +41,7 @@ const MANTA400_ROAD: RosterRow = {
 // the springs; ABS, no stability control. Its UK traffic count is an EST (25,000). The rally
 // build is its 206 S1600 row (newcars21.ts).
 const P206_ROAD: RosterRow = {
-  id: 'pugoat-206', name: 'Pugoat 206 XS', kind: 'p206', cls: 'road',
+  id: 'pugoat-206', name: 'Pugoat 206 XS', kind: 'p206', cls: 'road', maker: 'pugoat',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },

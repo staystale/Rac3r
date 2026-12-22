@@ -16,7 +16,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // 9.3 s - 7 % slow of its 8.7 whatever the final drive (4.3 / 4.1: 9.3 s); 100-0 44.1 m (no ABS:
 // braked at the threshold, tools/carstats.mjs).
 const MXFIVER: RosterRow = {
-  id: 'mxfiver-na', name: 'Madza MX-Fiver', kind: 'mxfiver', cls: 'road',
+  id: 'mxfiver-na', name: 'Madza MX-Fiver', kind: 'mxfiver', cls: 'road', maker: 'madza',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.12, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -42,7 +42,7 @@ const MXFIVER: RosterRow = {
 // MEASURED (tools/carstats.mjs): 274 km/h (no limiter; a de-limited E46 is quoted ~285), 0-100
 // 5.0 s (real 5.2, the low end softened from 0.6: 4.9 s), 100-0 38.8 m.
 const EM3: RosterRow = {
-  id: 'em3-e46', name: 'BMV Em3', kind: 'em3', cls: 'road',
+  id: 'em3-e46', name: 'BMV Em3', kind: 'em3', cls: 'road', maker: 'bmv',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.12, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -68,6 +68,7 @@ const EM3: RosterRow = {
 // MEASURED (tools/carstats.mjs): 258 km/h (no limiter), 0-100 4.9 s, 100-0 38.9 m, 1.10 g.
 const LANCED: RosterRow = {
   id: 'lanced-evo6', name: 'Mitsubushy Lanced Evo VI', kind: 'lanced', cls: 'road',
+  maker: 'mitsubushy',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -95,7 +96,7 @@ const LANCED: RosterRow = {
 // end (0.55 / 0.45) or the weight (1,330 / the facelift's 1,380: 5.3 s): the model's front-drive
 // launch out-grips the real car's (reported, not forced); 100-0 37.4 m, 1.18 g.
 const CIVVICR: RosterRow = {
-  id: 'civvic-fk8', name: 'Honder Civvic Type Arr', kind: 'civvicr', cls: 'road',
+  id: 'civvic-fk8', name: 'Honder Civvic Type Arr', kind: 'civvicr', cls: 'road', maker: 'honder',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -122,7 +123,7 @@ const CIVVICR: RosterRow = {
 // MEASURED (tools/carstats.mjs): 207 km/h, 0-100 8.3 s, 100-0 45.9 m (no ABS: at the threshold),
 // 1.02 g.
 const TRUENOH: RosterRow = {
-  id: 'truenoh-ae86', name: 'Toyoter Truenoh AE86', kind: 'truenoh', cls: 'road',
+  id: 'truenoh-ae86', name: 'Toyoter Truenoh AE86', kind: 'truenoh', cls: 'road', maker: 'toyoter',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -146,7 +147,7 @@ const TRUENOH: RosterRow = {
 // box's ratios and the 3.94 final drive (from memory), the frontal area (1.75 m^2), the weight
 // split (62 / 38), the CG, the tyres, the springs; no ABS, no traction control.
 const NOVICE: RosterRow = {
-  id: 'novice-gte', name: 'Vaxhaul Novice', kind: 'novice', cls: 'road',
+  id: 'novice-gte', name: 'Vaxhaul Novice', kind: 'novice', cls: 'road', maker: 'vaxhaul',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -170,6 +171,7 @@ const NOVICE: RosterRow = {
 // (from memory), 1.9 m^2, 62 / 38, the CG, the tyres, the springs; no ABS, no traction control.
 const GULFMK2: RosterRow = {
   id: 'gulf-mk2', name: 'Folksvagon Gulf GTEye Mk2', kind: 'gulfmk2', cls: 'road',
+  maker: 'folksvagon',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -193,7 +195,7 @@ const GULFMK2: RosterRow = {
 // Type E box's ratios and the 3.54 final drive (from memory), the droop snoot's length (4.1 m),
 // 175/70 R13, Cd 0.42 x 1.8 m^2, 53 / 47, the CG; no ABS, no traction control.
 const ESCOURT: RosterRow = {
-  id: 'escourt-rs2000', name: 'Fjord Escourt RS2000', kind: 'escourt', cls: 'road',
+  id: 'escourt-rs2000', name: 'Fjord Escourt RS2000', kind: 'escourt', cls: 'road', maker: 'fjord',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -216,7 +218,7 @@ const ESCOURT: RosterRow = {
 // box's ratios and the 4.285 final drive (from memory), Cd 0.32 x 1.95 m^2, 60 / 40, the
 // turbo's spool (physics/turbo.ts), the CG; ABS, no traction control.
 const SILICA: RosterRow = {
-  id: 'silica-st205', name: 'Toyoter Silica GT-Fore', kind: 'silica', cls: 'road',
+  id: 'silica-st205', name: 'Toyoter Silica GT-Fore', kind: 'silica', cls: 'road', maker: 'toyoter',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -240,6 +242,7 @@ const SILICA: RosterRow = {
 // the turbo's spool (physics/turbo.ts), the CG; ABS, no traction control.
 const SIERRAH: RosterRow = {
   id: 'sierrah-cossie', name: 'Fjord Sierrah RS Cossie', kind: 'sierrah', cls: 'road',
+  maker: 'fjord',
   
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
@@ -263,7 +266,7 @@ const SIERRAH: RosterRow = {
 // the 3.69 final (from memory), the wheelbase (2,420) and track, Cd 0.34 x 1.75 m^2, 63 / 37, the
 // CG; no ABS, no traction control.
 const PUGOAT205: RosterRow = {
-  id: 'pugoat-205', name: 'Pugoat 205 GTEye', kind: 'pugoat205', cls: 'road',
+  id: 'pugoat-205', name: 'Pugoat 205 GTEye', kind: 'pugoat205', cls: 'road', maker: 'pugoat',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -288,7 +291,7 @@ const PUGOAT205: RosterRow = {
 // limit, the ratios and the 3.87 final (from memory), Cd 0.36 x 1.75 m^2, 62 / 38, the turbo's
 // spool (physics/turbo.ts), the CG; no ABS, no traction control.
 const CINQ: RosterRow = {
-  id: 'cinq-gtturbo', name: 'Renolt Cinq GT Turbo', kind: 'cinq', cls: 'road',
+  id: 'cinq-gtturbo', name: 'Renolt Cinq GT Turbo', kind: 'cinq', cls: 'road', maker: 'renolt',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },

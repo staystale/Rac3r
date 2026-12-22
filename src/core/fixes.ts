@@ -146,7 +146,10 @@ export const FIX = {
   hwcards: atLoad('hwcards'),
   // ?pitsall=1 (owner 12-21, EVERY CAR PITS): a car the pit box cannot hold whole (a bus longer
   // than it, a monster truck wider) opens the PIT STOP menu at 30 % of what the box can hold
-  // (game/pitstop.ts inYourBox, as the AI's near-enough stop); off, as before
+  // (game/pitstop.ts inYourBox, as the AI's near-enough stop); a car longer than its box (a bus,
+  // a rig with its trailer) is given a box only where the boxes it lies across are free, and none
+  // of them goes to another car (world/pitpick.ts boxSpan); the PIT STOP menu fits a portrait
+  // phone (menu/pitmenu.ts); off, as before
   pitsall: atLoad('pitsall'),
   // ?wideline=1 (owner 12-19, WIDE LINES): each corner of the AI racing line is solved again on
   // the speed plan's own time inside the road's limits, to a 1.2 m edge margin (ai/wideLine.ts,

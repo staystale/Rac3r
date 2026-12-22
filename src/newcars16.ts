@@ -19,7 +19,7 @@ import { dragOf, realCurve } from './realcars.ts';
 
 /** Freeari F1-08: +2 % power, +1.2 % grip on the shared spec. */
 const F1TFREEARI: RosterRow = {
-  id: 'f1t-freeari', name: 'Freeari F1-08', kind: 'track', cls: 'single',
+  id: 'f1t-freeari', name: 'Freeari F1-08', kind: 'track', cls: 'single', maker: 'freeari',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -35,7 +35,7 @@ const F1TFREEARI: RosterRow = {
 };
 /** MacLaren MP-08: +1.6 % power, +1 % grip on the shared spec. */
 const F1TMACLAREN: RosterRow = {
-  id: 'f1t-maclaren', name: 'Macaren MP-08', kind: 'track', cls: 'single',
+  id: 'f1t-maclaren', name: 'Macaren MP-08', kind: 'track', cls: 'single', maker: 'maclaren',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -51,7 +51,7 @@ const F1TMACLAREN: RosterRow = {
 };
 /** BMV Sowber F-08: +1.2 % power, +0.6 % grip on the shared spec. */
 const F1TSOWBER: RosterRow = {
-  id: 'f1t-sowber', name: 'BMV Sowber F-08', kind: 'track', cls: 'single',
+  id: 'f1t-sowber', name: 'BMV Sowber F-08', kind: 'track', cls: 'single', maker: 'bmv',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -67,7 +67,7 @@ const F1TSOWBER: RosterRow = {
 };
 /** Renolt R-08: +0.6 % power, +0.2 % grip on the shared spec. */
 const F1TRENOLT: RosterRow = {
-  id: 'f1t-renolt', name: 'Renolt R-08', kind: 'track', cls: 'single',
+  id: 'f1t-renolt', name: 'Renolt R-08', kind: 'track', cls: 'single', maker: 'renolt',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -83,7 +83,7 @@ const F1TRENOLT: RosterRow = {
 };
 /** Toyoter TF-08: +0 % power, +0 % grip on the shared spec. */
 const F1TTOYOTER: RosterRow = {
-  id: 'f1t-toyoter', name: 'Toyoter TF-08', kind: 'track', cls: 'single',
+  id: 'f1t-toyoter', name: 'Toyoter TF-08', kind: 'track', cls: 'single', maker: 'toyoter',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -99,7 +99,7 @@ const F1TTOYOTER: RosterRow = {
 };
 /** Toro Rossa STR-08: -0.4 % power, -0.2 % grip on the shared spec. */
 const F1TROSSA: RosterRow = {
-  id: 'f1t-rossa', name: 'Toro Rossa STR-08', kind: 'track', cls: 'single',
+  id: 'f1t-rossa', name: 'Toro Rossa STR-08', kind: 'track', cls: 'single', maker: 'torrorossa',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -115,7 +115,7 @@ const F1TROSSA: RosterRow = {
 };
 /** Red Bullock RB-08: -0.8 % power, -0.4 % grip on the shared spec. */
 const F1TBULLOCK: RosterRow = {
-  id: 'f1t-bullock', name: 'Red Bullock RB-08', kind: 'track', cls: 'single',
+  id: 'f1t-bullock', name: 'Red Bullock RB-08', kind: 'track', cls: 'single', maker: 'redbullock',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -131,7 +131,7 @@ const F1TBULLOCK: RosterRow = {
 };
 /** Willums FW-08: -1.2 % power, -0.6 % grip on the shared spec. */
 const F1TWILLUMS: RosterRow = {
-  id: 'f1t-willums', name: 'Willums FW-08', kind: 'track', cls: 'single',
+  id: 'f1t-willums', name: 'Willums FW-08', kind: 'track', cls: 'single', maker: 'willums',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -147,7 +147,7 @@ const F1TWILLUMS: RosterRow = {
 };
 /** Honder RA-08: -1.6 % power, -0.8 % grip on the shared spec. */
 const F1THONDER: RosterRow = {
-  id: 'f1t-honder', name: 'Honder RA-08', kind: 'track', cls: 'single',
+  id: 'f1t-honder', name: 'Honder RA-08', kind: 'track', cls: 'single', maker: 'honder',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -163,7 +163,7 @@ const F1THONDER: RosterRow = {
 };
 /** Force Indya VJM-08: -2 % power, -1.2 % grip on the shared spec. */
 const F1TINDYA: RosterRow = {
-  id: 'f1t-indya', name: 'Force Indya VJM-08', kind: 'track', cls: 'single',
+  id: 'f1t-indya', name: 'Force Indya VJM-08', kind: 'track', cls: 'single', maker: 'forceindya',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.36, rideH: 0.07, cyl: 8,
   aids: { abs: false, tcs: false },

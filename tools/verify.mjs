@@ -85,6 +85,7 @@ const checks = [
   ["sound clicks", "tools/soundclicks.mjs", []],
   ["stock levels", "tools/levelcheck.mjs", []],
   ["road classes", "tools/classcheck.mjs", ["--road"]],
+  ["car makers", "tools/makercheck.mjs", []],
   ["colour audit", "tools/colouraudit.mjs", ["--quiet"]],
   ["tyre range", "tools/tyrerangecheck.mjs", []],
   ["engine level", "tools/enginelevelcheck.mjs", []],
