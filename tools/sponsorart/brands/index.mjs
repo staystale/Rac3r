@@ -30,10 +30,22 @@ import * as osrum from './osrum.mjs';
 import * as redbullock from './redbullock.mjs';
 import * as gulp from './gulp.mjs';
 import * as marteeny from './marteeny.mjs';
-import { TYRE_DESIGNS } from './tyres.mjs';
+import * as kum from './kum.mjs';
+import * as dunflop from './dunflop.mjs';
+import * as pirrelly from './pirrelly.mjs';
+import * as goodyeah from './goodyeah.mjs';
+import * as mickytomson from './mickytomson.mjs';
+import * as goodwrench from './goodwrench.mjs';
+import * as firestoned from './firestoned.mjs';
+import * as mishlin from './mishlin.mjs';
+import * as yokohammer from './yokohammer.mjs';
+import * as hankuk from './hankuk.mjs';
+import * as coopa from './coopa.mjs';
+import * as wanlee from './wanlee.mjs';
+import * as avan from './avan.mjs';
 
 export const DESIGNS = { castrait, moanster, spum, ron, fjord, nissun, lamburghini, jcbee,
   dodgydave, cash4clunkers, arthurdally, slippypistons, muddybank, creemoil, halfwords, kwikfib,
   autograss, gocompared,
   rockscar, shelled, totalled, essno, botch, brembro, wreckaro, osrum, redbullock, gulp, marteeny,
-  ...TYRE_DESIGNS };
+  kum, dunflop, pirrelly, goodyeah, mickytomson, goodwrench, firestoned, mishlin, yokohammer, hankuk, coopa, wanlee, avan };

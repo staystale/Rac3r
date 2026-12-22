@@ -7,8 +7,11 @@ import { SPONSOR_BRANDS, STICKER_PX, sponsorImage } from '../sponsors.ts';
 import type { SpriteCtx } from './carsprite.ts';
 
 const LOOK_PREFIX = ',sticker:';
-// art px between the sticker's front edge and the car's nose (the bumper line and the grille)
+// art px between the bonnet's front edge and the car's nose (the bumper line and the grille)
 const NOSE_GAP_PX = 2;
+// where the bonnet starts, as a share of the car's length (render/carsprite.ts paintHatch: its
+// shut line; the hatchback's bonnet is then 18 px long and 23 px across)
+const BONNET_FROM = 0.70;
 
 /**
  * A car's looks with the sample sticker added (unchanged when the sample is off).
@@ -21,8 +24,10 @@ export function withSampleSticker(looks: string | undefined): string | undefined
 }
 
 /**
- * Lays the car's sticker on its bonnet: the front of the sticker towards the nose, centred
- * across the car, drawn after the shading so it keeps its own colours.
+ * Lays the car's sticker on its bonnet, turned a quarter so that it reads ACROSS the car: the
+ * sticker's bottom is towards the windscreen and its top towards the nose, so it is upright when
+ * the car points up the screen. The sticker's width runs across the car, its height along the
+ * bonnet, centred on it; drawn after the shading so it keeps its own colours.
  * @param spr the painting context
  */
 export function paintBonnetSticker(spr: SpriteCtx): void {
@@ -32,8 +37,15 @@ export function paintBonnetSticker(spr: SpriteCtx): void {
   const brandId = looks.slice(start + LOOK_PREFIX.length, looks.indexOf(',', start + 1));
   const image = sponsorImage(brandId, 'sticker');
   if (!image) return;
-  const left = spr.lengthPx - NOSE_GAP_PX - STICKER_PX.width;
-  const top = Math.round(spr.mid) - Math.floor(STICKER_PX.height / 2);
-  // (the sprite canvas has a 2 px margin round the art grid)
-  spr.ctx.drawImage(image, 2 + left, 2 + top);
+  const along = STICKER_PX.height, across = STICKER_PX.width;
+  const bonnetStart = Math.round(spr.lengthPx * BONNET_FROM), bonnetEnd = spr.lengthPx - NOSE_GAP_PX;
+  const left = Math.round((bonnetStart + bonnetEnd - along) / 2);
+  const top = Math.floor(spr.mid - across / 2 + 0.5);
+  // (the sprite canvas has a 2 px margin round the art grid; the matrix is the exact quarter turn:
+  // a sticker row v lands in column left + along - 1 - v, a sticker column u in row top + u)
+  spr.ctx.save();
+  spr.ctx.imageSmoothingEnabled = false;
+  spr.ctx.setTransform(0, 1, -1, 0, 2 + left + along, 2 + top);
+  spr.ctx.drawImage(image, 0, 0);
+  spr.ctx.restore();
 }
