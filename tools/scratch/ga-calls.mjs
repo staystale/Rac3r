@@ -26,7 +26,7 @@ try {
   const page = await openPage(browser, srv.url, STAGE, errors, '&skip=world,ground,car', 1);   // the calls need the sim, not the picture (as simhash.mjs): much faster
   await page.evaluate(async (timing) => (await import('/src/core/codriver.ts')).setCoDriverTiming(timing), TIMING);
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
-  await page.evaluate(([id, carId]) => window.__game.launch(id, carId, { ai: Number(process.env.AI || 0) }), [STAGE, process.env.CARID || 'pugoat-206']);
+  await page.evaluate(([id, carId, count]) => window.__game.launch(id, carId, { ai: count }), [STAGE, process.env.CARID || 'pugoat-206', Number(process.env.AI || 0)]);
   await page.waitForTimeout(4000);   // the clips come in on real timers
   await page.evaluate(installDriver);
   let state = '';
