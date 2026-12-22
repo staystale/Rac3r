@@ -307,6 +307,12 @@ export const FIX = {
   // own rate"): a tyre on a liquid cools toward the air - milk 0.17, fuel 0.10, oil 0.08 1/s, as
   // wet ground's 0.18 (world/wet.ts liquidSurface); off, liquids only cost grip, as before
   fluidcool: atLoad('fluidcool'),
+  // ?saltsplit=1 (owner 12-22: "only ever different surfaces if they look and behave different"):
+  // SALT CRUST whiter and saltier, a pass harder to break, mostly to dirt; SALT LAKE the cracked
+  // playa look, a touch less grip, mostly to mud (sometimes dirt or gravel) - the alley's lane and
+  // Dakar's dried salt flats are salt lake (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
+  // render/ground/art.ts); off, both as the salt crust was
+  saltsplit: atLoad('saltsplit'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)

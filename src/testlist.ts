@@ -292,6 +292,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
   {
+    id: 'saltsplit',
+    added: '2026-12-22',
+    name: 'Salt crust and salt lake look and behave differently',
+    where: 'Test link + &testgrounds2=1&saltsplit=1: the Surface Bowling Alley, the SALT CRUST and '
+      + 'SALT LAKE lanes (and Dakar\'s dried salt flats)',
+    try: 'SALT CRUST is whiter and grainy-salty and takes a pass more to break, mostly to dirt; '
+      + 'SALT LAKE is the cracked mud look, a touch less grip, and breaks mostly to mud (sometimes '
+      + 'dirt or gravel). Drive both a few times over the same line.',
+    wrong: 'The two still looking or driving the same, the crust looking like snow, the lake '
+      + 'never breaking, anything different without the switch.',
+  },
+  {
     id: 'fluidcool',
     added: '2026-12-22',
     name: 'Oil, fuel and milk cool your tyres, as water does',

@@ -5,6 +5,7 @@
 // grip is the dirt's and no new physics exists. The gaps and edges between the ellipses show the
 // desert's own ground, so the crust ends in ragged shores, never a line.
 import { SURFACES } from './world/surfaces.ts';
+import { FIX } from './core/fixes.ts';
 import type { Build } from './dakarlib.ts';
 
 /** the look the patches are drawn with (render/ground/art.ts). */
@@ -27,7 +28,8 @@ export function layPlaya(build: Build): void {
   const allX = route.map((point) => point.x), allY = route.map((point) => point.y);
   const west = Math.min(...allX) - spec.reachM, east = Math.max(...allX) + spec.reachM;
   const north = Math.min(...allY) - spec.reachM, south = Math.max(...allY) + spec.reachM;
-  const ground = SURFACES.salt;
+  // (?saltsplit: a dried lake's bed is the salt lake ground)
+  const ground = FIX.saltsplit ? SURFACES.saltlake : SURFACES.salt;
   const sampled = route.filter((point, index) => index % ROUTE_SAMPLE_EVERY === 0);
   for (let gridX = west; gridX < east; gridX += spec.stepM) {
     for (let gridY = north; gridY < south; gridY += spec.stepM) {

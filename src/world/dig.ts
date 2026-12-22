@@ -2,6 +2,7 @@
 // applies it to the wear cells; terrain.ts bumpAt lowers the ground by it), and which bare ground
 // gets wear cells when dry so it can dent.
 import { SURFACES } from "./surfaces.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Surface } from "./types.ts";
 
 /** One ground's dig: m per pass, the floor (m), and the chance a pass digs at all. */
@@ -118,7 +119,25 @@ export function wornDirtTo(wetShare: number, trackC: number): string | null {
  * @returns the new surface id
  */
 export function saltWornTo(wetShare: number, trackC: number): string {
-  return Math.random() < dirtToMudChance(wetShare, trackC) ? 'mud' : 'dirt';
+  // (?saltsplit: the crust is harder and breaks mostly to the dirt below: half the mud chance)
+  const mudChance = dirtToMudChance(wetShare, trackC) * (FIX.saltsplit ? CRUST_MUD_SHARE : 1);
+  return Math.random() < mudChance ? 'mud' : 'dirt';
+}
+
+// ?saltsplit: the crust's share of the dirt's mud chance; the salt lake's cracked mud bed breaks
+// to mud more often, else to dirt or (now and then) gravel - EST, shown to the owner
+const CRUST_MUD_SHARE = 0.5, LAKE_TO_MUD = 0.6, LAKE_TO_DIRT = 0.85;
+
+/**
+ * What the salt lake becomes when its passes are done (?saltsplit; off, as the crust).
+ * @param wetShare how damp the cell is, 0 (dry) .. 1
+ * @param trackC the track temperature, C
+ * @returns the new surface id
+ */
+export function saltLakeWornTo(wetShare: number, trackC: number): string {
+  if (!FIX.saltsplit) return saltWornTo(wetShare, trackC);
+  const draw = Math.random();
+  return draw < LAKE_TO_MUD ? 'mud' : draw < LAKE_TO_DIRT ? 'dirt' : 'gravel';
 }
 
 /**
@@ -134,6 +153,7 @@ export function saltWornTo(wetShare: number, trackC: number): string {
 export function nextBaseOf(base: string, normal: string, wet: boolean, wetShare: number,
   trackC: number): string {
   if (base === 'salt') return saltWornTo(wetShare, trackC);
+  if (base === 'saltlake') return saltLakeWornTo(wetShare, trackC);
   if (base === 'dirt') return wornDirtTo(wetShare, trackC) || base;
   return wearHolds(base, wet) ? base : normal;
 }

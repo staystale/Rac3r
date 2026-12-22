@@ -25,7 +25,9 @@ const fail = (what) => { bad++; console.log('FAIL', what); };
 const note = (what) => console.log('ok  ', what);
 
 // ---- surfaces and the other grounds: one lane each
-const laneSurfaces = ALLEY_LANES.map((lane) => lane.surface);
+// (a lane named for a ground counts for it: the SALT LAKE lane is the salt lake's, its ground the
+// crust's until ?saltsplit)
+const laneSurfaces = ALLEY_LANES.flatMap((lane) => [lane.surface, lane.id]);
 const noLane = Object.keys(SURFACES).filter((id) => !laneSurfaces.includes(id));
 for (const id of noLane) fail('surface with no lane: ' + id);
 if (!noLane.length) note(`every one of the ${Object.keys(SURFACES).length} surfaces has a lane`);

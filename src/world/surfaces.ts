@@ -1,4 +1,5 @@
 import { RUNOFF_MU, RUNOFF_ROUGH, KERB_MU } from "./bounds.ts";
+import { FIX } from "../core/fixes.ts";
 import type { Mark, Spray, Surface } from "./types.ts";
 
 // what mud and thick mud plough (K12, passed 11-03; tools/scratch/_mudpull: 4x4 vs 2WD targets)
@@ -224,6 +225,9 @@ export const SURFACES: Record<SurfaceId, Surface> = {
 // snow / ice 0.25, puddles 0.20, wet tarmac 0.18, thick mud 0.12, mud 0.10; dry loose ground
 // (grass, dirt, gravel, sand) OFFROAD_COOL.
 const OFFROAD_COOL = 0.06;
+// ?saltsplit: the salt lake a touch less grip and rougher than the crust; the crust takes a pass
+// more to break (wear.ts) - EST, shown to the owner
+if (FIX.saltsplit) Object.assign(SURFACES.saltlake, { mu: 0.53, rough: 0.011 });
 SURFACES.mud.coolK = 0.10; SURFACES.thickMud.coolK = 0.12;
 for (const surface of Object.values(SURFACES))
   if (!surface.hard && surface.coolK === undefined) surface.coolK = OFFROAD_COOL;

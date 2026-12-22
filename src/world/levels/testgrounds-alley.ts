@@ -6,6 +6,7 @@ import type { LiquidArea, LiquidLevel } from "../levelliquids.ts";
 import { prepBumps } from "../terrain.ts";
 import type { Board, Bump, Cone, Cover, Paint, Rect, Surface, Zone } from "../types.ts";
 import { ROSTER } from "../../cars.ts";
+import { FIX } from "../../core/fixes.ts";
 
 // =============================================================================================
 // THE SURFACE BOWLING ALLEY, GROWN (?testgrounds2): 25 lanes on the original spacing, driven WEST
@@ -49,7 +50,7 @@ export const ALLEY_SPECS: AlleySpec[] = [
   spec('fuel', ['cone'], { liquid: 'fuel' }, 'tarmac'),
   spec('milk', ['cone'], { liquid: 'milk' }, 'tarmac'),
   spec('dirt', ['bale', 'log']), spec('salt', ['palletstack', 'fencepost']),
-  spec('saltlake', ['cone'], { playa: true }, 'salt'),
+  spec('saltlake', ['cone'], { playa: true }, FIX.saltsplit ? 'saltlake' : 'salt'),
   spec('gravel', ['pallet', 'stone', 'stonemid', 'stonebig']),
   spec('sand', ['sandbag', 'cactus', 'barrelcactus']), spec('grassShort', ['box', 'mesh']),
   spec('grass', ['cow', 'crate', 'woodrail', 'woodpost']),
