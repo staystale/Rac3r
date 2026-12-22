@@ -11,7 +11,6 @@ import { encodePng } from '../lib/png.mjs';
 import { SPONSOR_BRANDS, STICKER_PX, BOARD_PX } from '../../src/sponsors.ts';
 import { DESIGNS } from './brands/index.mjs';
 import { dieCut } from './style.mjs';
-import { Pix } from '../thumbart/pixels.mjs';
 import { FACES, writeText } from './font.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
