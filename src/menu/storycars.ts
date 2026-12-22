@@ -3,7 +3,9 @@
 // (profile.active, profile.levels), which Story never reads or changes. The levels come from the
 // cars you own (each bought car's own levels, as advertised) and go through the SAME path as Test
 // mode's: the garage, the car's looks and a launch read one store, this module says which.
+import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
+import { ownedOfModel } from '../story/upgradebuy.ts';
 import { homeModel, ownedModels } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
 import type { CarLevels } from '../carlevels.ts';
@@ -78,3 +80,17 @@ export function setLevelsOf(menu: Menu, carId: string, levels: Partial<CarLevels
 
 /** @returns the car the garage opens on: the one at home in Story, else Test mode's pick */
 export const activeCarOf = (menu: Menu): string => (menu.storyCar?.get() ?? menu.profile.active);
+
+/**
+ * The tyre set a car is on, as the garage and the stats show it: with ?storymoney in Story, the
+ * set bought for the car you own (none: its factory set, unworn); else the profile's.
+ * @param menu the menu context
+ * @param carId the model
+ * @returns the tyre id and the wear of its four tyres (each none when not known)
+ */
+export function tyreSetOf(menu: Menu, carId: string): { tyre?: string; wear?: number[] } {
+  const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
+  if (save) return { tyre: ownedOfModel(save, carId)?.set?.tyre,
+    wear: ownedOfModel(save, carId)?.set?.wear };
+  return { tyre: (menu.profile.tyres || {})[carId], wear: (menu.profile.tyreWear || {})[carId] };
+}

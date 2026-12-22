@@ -42,11 +42,19 @@ export const CONDITION_IDS = ['tired', 'fair', 'good', 'tidy'] as const;
 /** A condition's id. */
 export type ConditionId = typeof CONDITION_IDS[number];
 
+/** A set of tyres: which tyre, and the wear of each (FL FR RL RR, 0-1). */
+export interface TyreSet { tyre: string; wear: number[] }
+// the most sets a pasted code may put on the rack: the biggest home's (story/homes.ts)
+const RACK_GUARD = 100;
+
 /**
  * One car you own (an instance: two of one model are two cars): its own id, its model, its
- * condition and its upgrade levels (1-10 each).
+ * condition and its upgrade levels (1-10 each). Bought tyres (?storymoney): the set on the car
+ * (none: the car's own factory set, unworn).
  */
-export interface OwnedCar { id: string; carId: string; condition: ConditionId; levels: CarLevels }
+export interface OwnedCar {
+  id: string; carId: string; condition: ConditionId; levels: CarLevels; set?: TyreSet;
+}
 
 /**
  * The selling sites' market (?flogger): the seed the adverts are drawn from, the adverts bought
@@ -70,6 +78,8 @@ export interface StorySave {
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
   pick?: string;   // ?storyhub: the model the Story garage stands at home (Test mode's is apart)
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
+  spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
+  rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -202,6 +212,54 @@ function toCondition(carId: string, value: unknown): Pick<OwnedCar, 'condition' 
   return { condition: CONDITION_IDS.find((each) => each === data.condition) ?? 'good', levels };
 }
 
+/**
+ * A tyre set from anything: a tyre id and four wear figures clamped to 0-1.
+ * @param value the parsed value
+ * @returns the set, or undefined when it is not one
+ */
+function toSet(value: unknown): TyreSet | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  if (typeof data.tyre !== 'string' || !ID_SHAPE.test(data.tyre)) return undefined;
+  const raw = Array.isArray(data.wear) ? data.wear : [];
+  const wear = [0, 1, 2, 3].map((i) => {
+    const each = Number(raw[i]);
+    return Number.isFinite(each) ? Math.round(Math.min(1, Math.max(0, each)) * 1000) / 1000 : 0;
+  });
+  return { tyre: data.tyre, wear };
+}
+
+/**
+ * SPUM's record of today's buys from anything: the Story day and the places bought (0-3).
+ * @param value the parsed value
+ * @returns the record, or undefined when it is not one
+ */
+function toSpum(value: unknown): StorySave['spum'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const bought = Array.isArray(data.bought) ? [...new Set(data.bought.filter(
+    (place): place is number => Number.isInteger(place) && place >= 0 && place < 8))] : [];
+  return { day: toCount(data.day), bought: bought.slice(0, 8) };
+}
+
+/**
+ * The set on a car as a field to spread into it (none when there is none).
+ * @param value the parsed set
+ * @returns the field
+ */
+const setField = (value: unknown): { set?: TyreSet } => {
+  const set = toSet(value);
+  return set ? { set } : {};
+};
+
+/**
+ * The shared tyre rack from anything: at most RACK_GUARD sets, the newest kept.
+ * @param value the parsed rack
+ * @returns the sets, oldest first
+ */
+const toRack = (value: unknown): TyreSet[] => (Array.isArray(value) ? value : []).slice(-RACK_GUARD)
+  .map(toSet).filter((each): each is TyreSet => !!each);
+
 // the most cars a save holds: a guard so a pasted code cannot be made huge, not a play limit
 const MAX_OWNED = 500;
 
@@ -231,7 +289,8 @@ function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
     let carUid = typeof data.id === 'string' && ID_SHAPE.test(data.id) ? data.id : '';
     if (!carUid || used.has(carUid)) carUid = freshCarId(used);
     used.add(carUid);
-    cars.push({ id: carUid, carId, ...toCondition(carId, isOld ? oldFleet[carId] : data) });
+    cars.push({ id: carUid, carId, ...toCondition(carId, isOld ? oldFleet[carId] : data),
+      ...setField(data.set) });
   }
   return cars;
 }
@@ -300,6 +359,7 @@ export function sanitise(raw: unknown): StorySave | null {
   if (!diff) return null;
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
+  const rack = toRack(data.rack), spum = toSpum(data.spum);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -307,7 +367,8 @@ export function sanitise(raw: unknown): StorySave | null {
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
-    ...(market ? { market } : {}) };
+    ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
+    ...(spum ? { spum } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

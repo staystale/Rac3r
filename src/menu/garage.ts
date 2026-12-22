@@ -20,7 +20,14 @@ import { saveProfile } from './profile.ts';
 import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
-import { activeCarOf, levelsStoreOf } from './storycars.ts';
+import { activeCarOf, levelsStoreOf, tyreSetOf } from './storycars.ts';
+import { buyState, paintRack } from './tyrerack.ts';
+import { showPartWorn } from './spumshop.ts';
+import { buySet, setPrice } from '../story/tyrebuy.ts';
+import { ownedOfModel } from '../story/upgradebuy.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { pounds } from './storystrip.ts';
+import type { StorySave } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
 import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
@@ -471,7 +478,7 @@ function wheelPreview(left: HTMLElement, geo: WheelGeo) {
  * @returns the wear
  */
 function setWear(menu: Menu, carId: string) {
-  const wear = (menu.profile.tyreWear || {})[carId];
+  const wear = tyreSetOf(menu, carId).wear;
   return wear ? Math.max(...wear) : 0;
 }
 
@@ -482,16 +489,18 @@ function setWear(menu: Menu, carId: string) {
  * @param carId the car
  * @param fitted whether the tyre shown is the one fitted
  * @param info the shop's info panel
- * @param fitButton the FIT button
+ * @param fitButton the FIT button (none in Story: the buy button words itself)
  */
 function showSetWear(menu: Menu, carId: string, fitted: boolean, info: HTMLElement,
-  fitButton: HTMLButtonElement) {
+  fitButton: HTMLButtonElement | null) {
   const worn = setWear(menu, carId);
-  fitButton.innerHTML = !fitted ? 'TRY ✓' : worn > 0.02 ? 'NEW SET ✓' : 'ON THE CAR ✓';
+  if (fitButton) {
+    fitButton.innerHTML = !fitted ? 'TRY ✓' : worn > 0.02 ? 'NEW SET ✓' : 'ON THE CAR ✓';
+  }
   if (!fitted) return;
   // what the wear costs (physics/tyrewear.ts setHealth): grip lost, the puncture chance
-  const health = setHealth((menu.profile.tyreWear || {})[carId] || [0, 0, 0, 0],
-    fittedTyre(ROSTER.find((row) => row.id === carId)!, (menu.profile.tyres || {})[carId]).punct);
+  const health = setHealth(tyreSetOf(menu, carId).wear || [0, 0, 0, 0],
+    fittedTyre(ROSTER.find((row) => row.id === carId)!, tyreSetOf(menu, carId).tyre).punct);
   const pct = (share: number) =>
     (share < 0.0005 ? '0' : (share * 100).toFixed(share < 0.1 ? 1 : 0));
   info.innerHTML += `<div class="stats"><span>THIS SET</span>`
@@ -544,6 +553,66 @@ ${percent > 0 ? '+' : ''}${percent}%</span></div>`;
 }
 
 /**
+ * SPUM's PART-WORN entry in the tyre list (Story with ?storymoney): it opens today's 4 used sets.
+ * @param menu the menu context
+ * @param group the SPUM tyres' row
+ * @param carId the model looked at
+ */
+function addPartWornEntry(menu: Menu, group: HTMLElement, carId: string): void {
+  const entry = addButton(menu, group, 'PART-WORN · TODAY', () => showPartWorn(menu, carId,
+    () => showTyreShop(menu), () => showGarage(menu)));
+  entry.style.cssText = 'min-height:32px;padding:4px 9px;font-size:11px;border-left:5px solid '
+    + MENU_COL.gold;
+}
+
+/**
+ * The price line of the tyre shop: free to try in Test; in Story the set's price (at least the
+ * free-fun tyres' £30) and the money in hand.
+ * @param tyre the tyre looked at
+ * @param save the Story save buying (none: Test)
+ * @returns the markup, closing the price's value
+ */
+function priceRows(tyre: Tyre, save: StorySave | null): string {
+  if (save) return pounds(setPrice(tyre.id)) + '</b><span>MONEY</span><b>' + pounds(save.money);
+  return '£' + tyre.price + (tyre.price ? ' · FREE IN TEST' : '');
+}
+
+/**
+ * The shop's main buttons. Test: TRY (free, fitted as a new set) beside a greyed BUY. Story with
+ * ?storymoney: one button that BUYS the set looked at (its words are set as the tyre changes).
+ * @param menu the menu context
+ * @param row where they go
+ * @param shop the shop's state
+ * @param shop.carId the model
+ * @param shop.save the Story save buying (none: Test)
+ * @param shop.pick the tyre looked at
+ * @returns the main button
+ */
+function addFitButtons(menu: Menu, row: HTMLElement,
+  shop: { carId: string; save: StorySave | null; pick: () => string }): HTMLButtonElement {
+  const { carId, save } = shop;
+  if (save) {
+    return addButton(menu, row, '', () => {
+      if (buySet(save, carId, shop.pick()) === null) return;
+      autoSave();
+      sfx('upgrade');
+      showGarage(menu);
+    }, 'go');
+  }
+  const button = addButton(menu, row, 'TRY ✓', () => {
+    menu.profile.tyres = menu.profile.tyres || {};
+    menu.profile.tyres[carId] = shop.pick();
+    // TYRE WEAR: fitting is a NEW set - the only way to fresh tyres
+    menu.profile.tyreWear = menu.profile.tyreWear || {};
+    menu.profile.tyreWear[carId] = [0, 0, 0, 0];
+    saveProfile(menu.profile);
+    showGarage(menu);
+  }, 'go');
+  addButton(menu, row, 'BUY', () => {}, '', true, 'STORY');
+  return button;
+}
+
+/**
  * TYRES (user: 4 brands / 15 types, fit by class, prices shown, the effect shown
  * with the stats). FIT saves it to profile.tyres[id].
  * @param menu the menu context
@@ -552,7 +621,11 @@ function showTyreShop(menu: Menu) {
   const panel = addPane(menu, true), carId = garageCarId(menu),
     car = ROSTER.find((x) => x.id === carId)!,
     spec: Partial<CarStat> = CAR_STATS[carId] || {};
-  let sel = fittedTyre(car, (menu.profile.tyres || {})[carId]).id;
+  let sel = fittedTyre(car, tyreSetOf(menu, carId).tyre).id;
+  // (?storymoney in Story: the shop BUYS, no trying; the rack holds the sets used before)
+  const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
+  const ownedCar = save ? ownedOfModel(save, carId) : undefined;
+  const rackHost = document.createElement('div');
   addElement(panel, 'h2', 'TYRES · ' + car.name);
   const box = addElement(panel, 'div', '', 'garage'), left = addElement(box, 'div', ''),
     right = addElement(box, 'div', '');
@@ -564,6 +637,7 @@ function showTyreShop(menu: Menu) {
     head.style.cssText = 'margin:6px 0 4px;font-size:12px;color:' + brand.col;
     const group = addElement(left, 'div', '');
     group.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px';
+    if (save && brand.id === 'spum') addPartWornEntry(menu, group, carId);
     for (const tyre of TYRES.filter((x) => x.brand === brand.id)) {
       const fits = tyreFits(tyre, car);
       const tyreBtn = addButton(menu, group, tyre.name, () => {
@@ -576,22 +650,16 @@ solid ' + brand.col;
     }
   }
   const info = addElement(right, 'div', '');
+  right.appendChild(rackHost);
   const fitR = addElement(panel, 'div', '', 'row');
-  const fitB = addButton(menu, fitR, 'TRY ✓', () => {
-    menu.profile.tyres = menu.profile.tyres || {};
-    menu.profile.tyres[carId] = sel;
-    // TYRE WEAR: fitting is a NEW set - the only way to fresh tyres
-    menu.profile.tyreWear = menu.profile.tyreWear || {};
-    menu.profile.tyreWear[carId] = [0, 0, 0, 0];
-    saveProfile(menu.profile);
-    showGarage(menu);
-  }, 'go');
-  // BUY (keeps it for story) comes with story mode's money - shown, greyed
-  addButton(menu, fitR, 'BUY', () => {}, '', true, 'STORY');
-  addButton(menu, panel, '◀ BACK', () => showGarage(menu));
+  const fitB = addFitButtons(menu, fitR, { carId, save, pick: () => sel });
+  // (Story: BUY and BACK stay in view at the foot of the scrolling pane)
+  if (save) fitR.style.cssText = 'position:sticky;bottom:-14px;padding:8px 0 6px;width:100%;'
+    + 'box-sizing:border-box;background:rgba(20,22,27,1);z-index:2';
+  addButton(menu, save ? fitR : panel, '◀ BACK', () => showGarage(menu));
   const showTyre = () => {
     const tyre = tyreOf(sel), brand = TYRE_BRANDS.find((x) => x.id === tyre.brand)!,
-      cur = fittedTyre(car, (menu.profile.tyres || {})[carId]).id === tyre.id;
+      cur = fittedTyre(car, tyreSetOf(menu, carId).tyre).id === tyre.id;
     for (const [key, tyreBtn] of Object.entries(btns)) tyreBtn.style.outline = key === sel
       ? '3px solid ' + MENU_COL.pick : 'none';
     // against the car's own stock set (the Chevvy's Polyglass, not Pre-Spun)
@@ -610,8 +678,14 @@ solid ' + brand.col;
       + `<div class="stats" style="margin-top:6px"><span>GRIP (TARMAC)</span><b>${tarmacG}</b>\
 <span>WORKING HEAT</span><b>${opt[0]}-${opt[1]} C</b>`
       + `<span>HEATS UP</span><b>${heat}</b>${wearRow(tyre)}<span>PRICE</span><b>\
-£${tyre.price}${tyre.price ? ' · FREE IN TEST' : ''}</b></div>`;
-    showSetWear(menu, carId, cur, info, fitB);
+${priceRows(tyre, save)}</b></div>`;
+    showSetWear(menu, carId, cur, info, save ? null : fitB);
+    if (save && ownedCar) {
+      const state = buyState(save, ownedCar, tyre.id);
+      fitB.innerHTML = state.words;
+      lockButton(fitB, state.locked);
+      paintRack(menu, rackHost, { save, carId }, showTyre);
+    }
   };
   showTyre();
 }

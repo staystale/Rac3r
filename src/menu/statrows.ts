@@ -14,6 +14,7 @@ import {
 import { measureLaunch, type LaunchFigures } from '../carmeasure.ts';
 import { isRoadVersion } from '../roadversions.ts';
 import { pickedRef } from './buildpick.ts';
+import { tyreSetOf } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 
 /** One stat as the screens show it: its icon's file (null: none yet - an empty slot). */
@@ -191,7 +192,7 @@ function bodyRows(ctx: RowCtx): StatRow[] {
 export function statRows(menu: Menu, carId: string, stat: StatName, levels: CarLevels | null,
   figures: Figures): StatRow[] {
   const car = ROSTER.find((row) => row.id === carId)!;
-  const gripShare = fittedTyre(car, (menu.profile.tyres || {})[carId]).grip.tarmac
+  const gripShare = fittedTyre(car, tyreSetOf(menu, carId).tyre).grip.tarmac
     / fittedTyre(car).grip.tarmac;
   const isMph = !!menu.api.units && menu.api.units.mph();
   const ref = pickedRef(menu.profile, carId);

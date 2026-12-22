@@ -123,7 +123,7 @@ How to read it:
 91. Money only through racing: "you have to race to win money." 12-01. Principle.
 92. The REPAIR BILL: after a Story race, back in the garage, the bill pops up part by part (what is missing or broken, a price each). Same car tiers: a cheaper car is cheaper to fix. 11-16, 12-01. NOT BUILT.
 93. When a bill cannot be paid the choices are loan / sell a car or parts / leave the damage unrepaired / restart. 12-20. NOT BUILT.
-94. TYRE PRICES: in Story all tyres cost; the free-fun tyres a low cost (about 30 pounds). 12-16. NOT BUILT. Tyres only from the tyre shop (12-01); upgrades never change tyres by themselves (12-16).
+94. TYRE PRICES: in Story all tyres cost; the free-fun tyres a low cost (about 30 pounds). 12-16. BUILT behind ?storymoney (12-22: the shop BUYS, no trying; a bank line; one shared tyre rack, its size by home in story/homes.ts, FIT free, SELL half the price x the tread left, a full rack sells the oldest). Tyres only from the tyre shop (12-01); upgrades never change tyres by themselves (12-16).
 95. TYRE WEAR carries over between races, fixed in the Story garage for a fee; RESET keeps worn tyres. 12-08, 12-20. NOT BUILT.
 96. FUEL does NOT carry over: every race starts full. Fuel only exists in races that need it (pit stops / refuelling). 12-20. BUILT in the race rules (game/fuel.ts); charging for it in Story NOT BUILT.
 97. Pit stops and fuel: free in Test, charged in Story. 11-15, 11-22. NOT BUILT (charging).
