@@ -228,6 +228,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'real bank, anything different without the switch.',
   },
   {
+    id: 'storymoney',
+    added: '2026-12-22',
+    name: 'Story garage buys: parts cost money, are kept on the car, sell back for half',
+    where: 'Test link + &story=1&storyhub=1&storybank=1&storymoney=1: STORY, GARAGE, UPGRADES',
+    try: 'Pick a level above the fitted one: the button reads BUY LEVEL n with the price and the '
+      + 'line shows your money. Buy it: the money drops by that price, the part stays on the car '
+      + 'after you leave and after a reload, and BANK lists it (ENGINE level 6 - the car). Pick a '
+      + 'level below the fitted one: SELL BACK pays half of what it cost, also in the BANK list. '
+      + 'A level you cannot afford is greyed with its price. The Test garage is still free.',
+    wrong: 'A price that does not match the one the Test garage shows, money that does '
+      + 'not match the BANK list, a part that is gone after leaving, debt from an upgrade, text '
+      + 'cut off on a phone either way up, anything different without the switch.',
+  },
+  {
     id: 'storyhub',
     added: '2026-12-22',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, and the fly there over real scenery',

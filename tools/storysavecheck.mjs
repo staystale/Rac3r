@@ -5,6 +5,8 @@ import * as S from '../src/story/save.ts';
 import * as B from '../src/story/bank.ts';
 import * as M from '../src/story/market.ts';
 import * as V from '../src/story/sell.ts';
+import * as U from '../src/story/upgradebuy.ts';
+import { stockLevels } from '../src/carlevels.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
 
@@ -341,6 +343,36 @@ homePick.pick = 'c-d';
 check('home car: the pick when owned, else the first', S.homeModel(homePick) === 'c-d'
   && S.homeModel({ ...homePick, pick: 'zz' }) === 'a-b' && S.homeModel(S.newSave('game')) === null
   && S.decodeSave(S.encodeSave(homePick)).save.pick === 'c-d');
+
+// buying and selling parts (?storymoney)
+const parts = S.newSave('game');
+const stockHatch = stockLevels('hatch-fwd');
+S.addOwnedCar(parts, 'hatch-fwd', 'good', stockHatch);
+parts.money = 20000;
+const buyTo = stockHatch.engine + 2;
+const bought = U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine', chosen: buyTo,
+  carName: 'Fjord Fiestah XR' });
+check('parts: a buy takes the price and keeps the level', bought?.kind === 'buy'
+  && parts.money === 20000 - bought.pounds && parts.owned[0].levels.engine === buyTo
+  && parts.payments[0].amount === -bought.pounds && parts.payments[0].what.startsWith('ENGINE level'));
+const sold = U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine', chosen: stockHatch.engine,
+  carName: 'Fjord Fiestah XR' });
+check('parts: a sell-back pays less than it cost', sold?.kind === 'sell' && sold.pounds > 0
+  && sold.pounds < bought.pounds && parts.owned[0].levels.engine === stockHatch.engine
+  && parts.payments[0].amount === sold.pounds);
+check('parts: below stock sells nothing, the same level does nothing', U.fitPart(parts, {
+  carId: 'hatch-fwd', stat: 'engine', chosen: 1, carName: 'x' }) === null
+  && U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine', chosen: stockHatch.engine,
+    carName: 'x' }) === null);
+parts.money = bought.pounds - 5;
+check('parts: too dear is refused, no debt', U.fitPart(parts, { carId: 'hatch-fwd', stat: 'engine',
+  chosen: buyTo, carName: 'x' }) === null && parts.money === bought.pounds - 5
+  && parts.owned[0].levels.engine === stockHatch.engine);
+check('parts: the level survives the save code', (() => {
+  parts.money = 20000;
+  U.fitPart(parts, { carId: 'hatch-fwd', stat: 'body', chosen: stockHatch.body + 1, carName: 'x' });
+  return S.decodeSave(S.encodeSave(parts)).save.owned[0].levels.body === stockHatch.body + 1;
+})());
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

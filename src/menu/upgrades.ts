@@ -10,15 +10,20 @@ import { levelsOf, stockLevels, LEVEL_MIN, LEVEL_MAX, type CarLevels, type StatN
   '../carlevels.ts';
 import { saveProfile } from './profile.ts';
 import { pickedName, pickedRef } from './buildpick.ts';
-import { addPane, addButton, addElement } from './widgets.ts';
+import { addPane, addButton, addElement, lockButton } from './widgets.ts';
 import { addActionPair, isCompactMenu } from './panelrow.ts';
 import {
   STATS, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
 import { upgradePrice } from '../upgradeprice.ts';
+import { FIX } from '../core/fixes.ts';
 import { sfx } from '../audiosfx.ts';
 import { levelsStoreOf, setLevelsOf } from './storycars.ts';
+import { fitPart, partQuote } from '../story/upgradebuy.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { pounds } from './storystrip.ts';
+import type { PartQuote } from '../story/upgradebuy.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the title's size (the pit menu's PIT STOP), and on a short screen; the icon beside it
@@ -45,6 +50,40 @@ function priceMarkup(carId: string, stat: StatName, fitted: number, chosen: numb
   if (price === null) return '';
   return ` · <span style="color:${MENU_COL.gold}">£${price.toLocaleString('en-GB')}</span>`
     + ' · FREE IN TEST';
+}
+
+/**
+ * The line under the pips in a Story garage that buys (?storymoney): what the change costs (gold)
+ * or pays back (green) and the money in hand.
+ * @param quote the money the change moves
+ * @param money pounds in hand
+ * @returns the markup
+ */
+function moneyMarkup(quote: PartQuote, money: number): string {
+  const colour = quote.kind === 'sell' ? MENU_COL.good : MENU_COL.gold;
+  const price = quote.kind === 'none' ? '' : ` · <span style="color:${colour}">`
+    + `${quote.kind === 'sell' ? '+' : ''}${pounds(quote.pounds)}</span>`
+    + (quote.kind === 'sell' ? ' SELL BACK' : '');
+  return price + ` · MONEY ${pounds(money)}`;
+}
+
+/**
+ * The go button's words in a Story garage that buys: BUY with the price (greyed when too dear),
+ * SELL BACK with what it pays, or the level fitted.
+ * @param quote the money the change moves
+ * @param level the level picked and the level fitted
+ * @param money pounds in hand
+ * @returns the words
+ */
+function buyWords(quote: PartQuote, level: { chosen: number; fitted: number },
+  money: number): string {
+  const chosen = level.chosen;
+  if (quote.kind === 'none') {
+    return chosen === level.fitted ? `LEVEL ${chosen} FITTED ✓` : 'BELOW STOCK · NOT SOLD';
+  }
+  if (quote.kind === 'sell') return `SELL BACK +${pounds(quote.pounds)} ▶`;
+  return quote.pounds > money ? `LEVEL ${chosen} · ${pounds(quote.pounds)} · TOO DEAR`
+    : `BUY LEVEL ${chosen} · ${pounds(quote.pounds)} ▶`;
 }
 
 /**
@@ -173,7 +212,11 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   table.style.cssText = 'display:grid;gap:2px 8px;align-items:baseline;grid-template-columns:'
     + (compact ? 'minmax(0,1.4fr) repeat(3,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))');
   const levelLine = addElement(panel, 'div', '', 'sub');
+  // (?storymoney in a Story garage: the part is bought or sold on the owned car)
+  const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
   const { goButton } = addActionPair(menu, panel, '', () => {
+    if (save && !fitPart(save, { carId, stat, chosen, carName: car.name })) return;
+    if (save) autoSave();
     setLevelsOf(menu, carId, { ...(levelsStoreOf(menu.profile)?.[carId] || {}), [stat]: chosen });
     saveProfile(menu.profile);
     // (the wheel gun, then the success beeps)
@@ -189,7 +232,15 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
     table.innerHTML = tableMarkup(menu, carId, info, { now, chosen: { ...now, [stat]: chosen } },
       () => { if (table.isConnected) paint(); });
     levelLine.innerHTML = `LEVEL ${chosen}` + (chosen === stock[stat] ? ' · STOCK' : '')
-      + priceMarkup(carId, stat, now[stat], chosen);
+      + (save ? moneyMarkup(partQuote(carId, stat, now[stat], chosen), save.money)
+        : priceMarkup(carId, stat, now[stat], chosen));
+    if (save) {
+      const quote = partQuote(carId, stat, now[stat], chosen);
+      goButton.textContent = buyWords(quote, { chosen, fitted: now[stat] }, save.money);
+      lockButton(goButton as HTMLButtonElement, quote.kind === 'none'
+        || (quote.kind === 'buy' && quote.pounds > save.money));
+      return;
+    }
     goButton.textContent = chosen === now[stat] ? `LEVEL ${chosen} FITTED ✓`
       : `TRY LEVEL ${chosen} ▶`;
   };
