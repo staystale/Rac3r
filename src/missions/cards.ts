@@ -94,7 +94,10 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
   ],
   tc3: [
     { title: 'PARK IT',
-      text: () => lesson('tc3') + 'Roll in nose first, then back into the next bay, then pull out. '
+      text: () => lesson('tc3') + (FIX.tcexaminer
+        ? 'All in car park A: roll into a bay nose first, pull out of it, then back into the next '
+          + 'bay. '
+        : 'Roll in nose first, then back into the next bay, then pull out. ')
         + 'Look round the car: the camera shows what you cannot.',
       target: onCar },
     { title: 'STEP 1: THE MARKED BAY',
@@ -107,21 +110,17 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
         + 'parked cars. Drive in nose first and stop with the whole car inside the lines, '
         + 'straight (within 8 degrees). Stand still for one second.'),
       target: onCar },
-    { title: 'STEP 2: THE REVERSE BAY',
-      text: () => (FIX.tcexaminer ? 'Reverse out, then drive to car park B on the far side of '
-        + 'the grounds: left out of car park A, left at the T, the 3RD EXIT at the roundabout, '
-        + 'then right into car park B. Your teacher tells you each turn. Signal every turn and '
-        + 'before you leave the roundabout: the test checks it. Drive past the marked '
-        + 'bay, stop, then hold R to reverse and back in. Straighten up, stop inside the lines '
-        + 'and stay still.'
+    { title: FIX.tcexaminer ? 'STEP 2: PULL OUT' : 'STEP 2: THE REVERSE BAY',
+      text: () => (FIX.tcexaminer ? 'Look behind you and hold R to reverse straight out '
+        + 'of the bay into the aisle. Then drive on east through the painted box on the aisle, '
+        + 'slowly.'
         : 'The next marked bay is in the car park across the grounds. Drive past it, stop, '
         + 'then hold R to reverse and back in. Straighten up and stop inside the lines.'),
       target: onPedals(['reverse']) },
-    { title: 'STEP 3: PULL OUT',
-      text: () => (FIX.tcexaminer ? 'Drive forward out of the bay and out of the car park, and '
-        + 'stop '
-        + 'in the painted box on its entrance road. It is done when the whole car is in the '
-        + 'box and still.'
+    { title: FIX.tcexaminer ? 'STEP 3: THE REVERSE BAY' : 'STEP 3: PULL OUT',
+      text: () => (FIX.tcexaminer ? 'Drive on east past the next marked bay, on your LEFT, and '
+        + 'stop. Then hold R to reverse in, steering the back of the car into the bay. Straighten '
+        + 'up, stop inside the lines and stay still. That ends the lesson.'
         : 'Drive forward out of the bay and out of the car park to the marked box on its '
         + 'entrance road.'),
       target: onCar },
@@ -150,7 +149,9 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
   ],
   tc3out: [
     { title: 'NOW PULL OUT',
-      text: () => 'Well parked. Drive forward out of the bay and along the road to the marked box.',
+      text: () => (FIX.tcexaminer ? 'Well parked. Reverse straight out of the bay into the aisle, '
+        + 'then drive on east through the painted box.'
+        : 'Well parked. Drive forward out of the bay and along the road to the marked box.'),
       target: onCar },
   ],
   tc4: [

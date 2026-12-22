@@ -12,8 +12,19 @@ interface Rect { x: number; y: number; w: number; h: number }
 // and the step the free place is looked for in
 const BOX_W = 280, PAD = 10, GAP = 8, EDGE = 12, SEARCH_STEP = 12;
 
+// ms: the READING TIME of a line: a base and a share per character, held between a least and a
+// most (a line of 40 letters is 3.6 s, of 90 is 6.6 s); then the box goes, and comes back for the
+// next line (the cards, H, still hold every step)
+const READ_BASE_MS = 1200, READ_PER_CHAR_MS = 60, READ_MIN_MS = 2500, READ_MAX_MS = 7000;
+
 // the box drawn last frame (the camera keeps clear of it; null: none)
 let lastBox: Rect | null = null;
+// the words in hand and when they first showed, wall ms
+let shownText: string | null = null, shownAtMs = 0;
+
+/** @returns how long a line stays up, ms */
+export const readingMs = (text: string): number => Math.max(READ_MIN_MS,
+  Math.min(READ_MAX_MS, READ_BASE_MS + READ_PER_CHAR_MS * text.length));
 
 /** @returns the box drawn last frame, or null (hud/keepclear.ts) */
 export const examinerRect = (): Rect | null => lastBox;
@@ -76,7 +87,12 @@ function freePlace(size: { w: number; h: number }, pieces: Rect[], viewW: number
  */
 export function drawExaminer(ctx: CanvasRenderingContext2D, text: string | null, title: string,
   pieces: Rect[], viewW: number, viewH: number): void {
-  if (!text) {
+  const nowMs = performance.now();
+  if (text !== shownText) {
+    shownText = text;
+    shownAtMs = nowMs;
+  }
+  if (!text || nowMs - shownAtMs > readingMs(text)) {
     lastBox = null;
     return;
   }

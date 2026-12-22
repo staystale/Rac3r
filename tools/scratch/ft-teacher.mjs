@@ -425,7 +425,9 @@ function watcher(tag) {
         await idle(120);
         const box = await page.evaluate(() => window.__ftBox());
         row.box = box;
-        const take = row.say && (wantShots === 'all' || shots < 2 || (seen === 3 && shots < 3));
+        const pick = process.env.FT_PICK ? new RegExp(process.env.FT_PICK) : null;
+        const take = row.say && (wantShots === 'all' || shots < 2 || (seen === 3 && shots < 3)
+          || (pick && pick.test(row.say)));
         if (take) {
           shots++;
           row.pic = `ft-${tag}-${String(seen).padStart(2, '0')}-${size.join('x')}.png`;
@@ -492,11 +494,61 @@ await lesson('m3', 'tc6', async () => {
 // ---- lesson 4: parking
 await lesson('m4', 'tc3', async () => {
   await start(3000);
-  // (the service road runs south from car park A's exit to the T: legsRoad's downX is the old way)
-  const south = [['south', P(withV([[-148.5, -30], [-148.4, -12]], 7), { reach: 3, look: 5 }), 40]];
-  await runLegs([...legsA, legsRoad[0], ...south, legsRoad[2], ...legsB]);
+  // the lesson stays in car park A: nose in, reverse out, east through the painted box, past the
+  // next bay and back into it (the car park B legs of the old lesson, moved 149 m west, 92.95 m south)
+  const reverseFrom = { x: -94, y: -39.95 };
+  await runLegs([legsA[0], legsA[1], legsA[2],
+    ['faceEast', { kind: 'revturn', steer: -1, fromRad: -Math.PI / 2, toDeg: 84, v: 0.9 }, 30],
+    ['pullOut', P(withV([[-112, -39.95, 2], [-108, -39.95, 2.2], [-102, -39.95, 2.5],
+      [reverseFrom.x - 3, reverseFrom.y, 2.2], [reverseFrom.x, reverseFrom.y, 1.2]], 2.5),
+      { stop: true, margin: 0.2, finish: 0.3, reach: 2, look: 3 }), 40],
+    ['turnR', { kind: 'revturn', steer: -1, fromRad: 0, toDeg: 84, v: 0.9 }, 30],
+    ['revInA', P(withV([[-98.2, -44.55], [-98.2, -45.65], [-98.2, -46.95]], 1.0),
+      { rev: true, stop: true, margin: 0.1, finish: 0.4, ke: 0.3, gain: 1.0 }), 40],
+    ['holdA2', null, 0]]);
   await idle(1500);
 }, 30);
+// ---- the box's reading time: a line at the start of lesson 1, a second and eight seconds on
+if (mode === 'hide') {
+  await launch('tc6');
+  await startRecorder();
+  await set({ kind: 'idle' });
+  await page.waitForFunction('window.__ft.last', null, { timeout: 20000 });
+  await idle(1000);
+  const early = await page.evaluate(() => window.__ftBox());
+  await shotN('hide-before');
+  // (until the line changes: SIGNAL RIGHT is up to 7 s of the run, then the next line)
+  const first = await page.evaluate(() => window.__ft.last);
+  let hiddenAfterS = -1;
+  for (let tick = 0; tick < 60; tick++) {
+    await idle(100);
+    const now = await page.evaluate(() => ({ box: window.__ftBox(), line: window.__ft.last }));
+    if (now.line !== first) break;
+    if (!now.box) { hiddenAfterS = +(1 + (tick + 1) * 0.1).toFixed(1); break; }
+  }
+  await idle(300);
+  const late = await page.evaluate(() => ({ box: window.__ftBox(), line: window.__ft.last }));
+  await shotN('hide-after');
+  console.log('HIDE line:', JSON.stringify(first), 'box 1 s after it showed:', JSON.stringify(early),
+    'gone after about', hiddenAfterS, 's; now', JSON.stringify(late));
+}
+// ---- the night: lesson 1 and the test, lights off, then on
+if (mode === 'night') {
+  for (const [tag, mission] of [['m1', 'tc1'], ['m5', 'tc5']]) {
+    await launch(mission);
+    await page.evaluate(() => { window.__game.car.lightsOn = false; });
+    await startRecorder();
+    await start(3500);
+    await idle(500);
+    const dark = await page.evaluate(() => ({ line: window.__ft.last, box: window.__ftBox() }));
+    await shotN('night-' + tag + '-dark');
+    await page.evaluate(() => { window.__game.car.lightsOn = true; });
+    await idle(900);
+    const lit = await page.evaluate(() => ({ line: window.__ft.last, box: window.__ftBox() }));
+    await shotN('night-' + tag + '-lit');
+    console.log('NIGHT', tag, 'lights off:', JSON.stringify(dark), ' lights on:', JSON.stringify(lit));
+  }
+}
 // ---- the test: the first lines only (the title)
 await lesson('m5', 'tc5', async () => {
   await start(3500);

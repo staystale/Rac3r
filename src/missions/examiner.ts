@@ -11,7 +11,7 @@ const LEAD_S = 5;
 
 /** What examinerPick reads of the car. */
 interface PickCar { x: number; y: number; speedMps: number; hillPhase?: number; hillX?: number;
-  hillY?: number }
+  hillY?: number; needsLights?: boolean }
 
 /** @returns the line's phase, and the car's distance from where it stood, allow it now */
 function phaseAllows(line: ExaminerLine, car: PickCar): boolean {
@@ -44,6 +44,7 @@ export function examinerPick(lines: ExaminerLine[], stepIndex: number, runS: num
     if (stepIndex < line.fromStep || stepIndex >= line.toStep) continue;
     if (line.untilS !== undefined && runS >= line.untilS) continue;
     if (line.forS !== undefined && stepS >= line.forS) continue;
+    if (line.needsLights && !car.needsLights) continue;
     if (phaseAllows(line, car) && placeAllows(line, car)) return i;
   }
   return -1;

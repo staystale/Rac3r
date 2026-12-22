@@ -41,6 +41,8 @@ export interface SignalCar {
   t: number; indicator: number; x: number; y: number; speedMps: number; stepIndex: number;
   // the hill step's state: 0 waiting for the stop, 1 pulling away, and where it stood
   hillPhase: number; hillX: number; hillY: number;
+  // it is dark (world/daylight.ts headlightsWanted) and the car's lights are off
+  needsLights?: boolean;
 }
 
 /** @returns a fresh state */

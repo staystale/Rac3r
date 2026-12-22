@@ -96,6 +96,8 @@ export interface ExaminerLine {
   // ?tcexaminer: shown only for the first forS seconds after the step came in hand (a cue that
   // the last step counted: "WELL PARKED")
   forS?: number;
+  // ?tcexaminer: shown only while it is dark and the car's lights are off ("put your lights on")
+  needsLights?: boolean;
 }
 
 /**
