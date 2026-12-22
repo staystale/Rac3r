@@ -76,7 +76,8 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     // field: a highway field's animals go when the field is cleared
     col: levelObj.col, tape: levelObj.tape, idx: levelObj.idx, field: levelObj.field,
     paint: levelObj.paint, bare: levelObj.bare, face: levelObj.face,
-    num: levelObj.num,
+    num: levelObj.num, tyres: levelObj.tyres, wear: levelObj.wear, rack: levelObj.rack,
+    brand: levelObj.brand,
     // (a placed part or scrap car looks like its car: render/cars.ts carPart, objectsProps.ts)
     ...(levelObj.carId ? { carSpec: spec(levelObj.carId), cutKind: levelObj.kind, cutCorner: 0 }
       : {}),

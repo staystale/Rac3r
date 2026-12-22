@@ -268,11 +268,12 @@ export const FIX = {
   // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop
   // BUYS too (no TRY): a set costs its price, the set it replaces goes on ONE rack all your cars
   // share (its size is the home's), a rack set fits free or sells, a full rack sells its oldest
-  // (story/tyrebuy.ts, menu/tyrerack.ts); the Test garage stays free to try; the EVENTS card
-  // HIGHWAY RUN offers today's version (story/highwayrun.ts, menu/storyhwrun.ts) and runs it
-  // in the owned car, its tyre wear carried back onto it (story/storyrun.ts), paid on the
-  // finish; off, the Story garage tries parts and tyres for free as it was and EVENTS shows the
-  // locked row
+  // (story/tyrebuy.ts, menu/tyrerack.ts); the rack STANDS AT HOME: one stack of 4 tyres outside
+  // your home for every set on it, following the rack as it changes (game/hubrack.ts); the Test
+  // garage stays free to try; the EVENTS card HIGHWAY RUN offers today's version
+  // (story/highwayrun.ts, menu/storyhwrun.ts) and runs it in the owned car, its tyre wear carried
+  // back onto it (story/storyrun.ts), paid on the finish; off, the Story garage tries parts and
+  // tyres for free as it was and EVENTS shows the locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
@@ -329,4 +330,8 @@ export const FIX = {
   // taken off (ENGINE or BODY under its race level) counts in the class below until upgraded back
   // (carclass.ts buildAt); off, as it was
   raceownstats: atLoad('raceownstats'),
+  // ?tyrebrand=1 (owner 12-22: "tyres should carry subtle branding"; SAMPLES ONLY, not for races
+  // yet): a tyre shows its brand's colour - the tread highlight of a car's wheels, a sidewall arc
+  // on a tyre stack, a wheel lying loose and a rolling tyre (render/tyrebrand.ts); off, as it was
+  tyrebrand: atLoad('tyrebrand'),
 };

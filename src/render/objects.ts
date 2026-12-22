@@ -108,6 +108,22 @@ function coneSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite {
 }
 
 /**
+ * The sprite of a torn-off wheel lying flat: its rim shows (render/wheelface.ts), at its real size
+ * and tyre profile.
+ * @param env the objects context
+ * @param cone the wheel (with its rim colour)
+ * @returns the sprite
+ */
+function lyingWheelSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite {
+  const geo = cone.wheelD && cone.rimD ? realWheel(cone.wheelD, cone.rimD, SPRITE_PPM)
+    : OLD_WHEEL;
+  return objSprite(env, 'wheel-flat|' + cone.rimCol + '|' + (cone.spokes || '') + '|'
+    + (cone.wheelD || 0) + '|' + (cone.rimD || 0) + (cone.brand ? '|' + cone.brand : ''),
+    geo === OLD_WHEEL ? 17 : faceSize(geo),
+    (ctx, size) => drawWheelFace(ctx, size, cone.rimCol, cone.spokes, geo, cone.brand));
+}
+
+/**
  * Returns the pixel sprite of a cone, tyre or tyre stack.
  * @param env the objects context
  * @param cone the object
@@ -117,15 +133,7 @@ function pixelObjectSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite | null 
   const mode = cone.mode || (cone.kind === 'tyrestack' ? 'stack' : cone.kind === 'tyre' ? 'flat'
     : 'cone');
   if (cone.kind === 'cone') return coneSprite(env, cone);
-  // (a torn-off wheel lying flat shows its rim - render/wheelface.ts)
-  // (at its real size and tyre profile)
-  if (cone.rimCol && mode === 'flat') {
-    const geo = cone.wheelD && cone.rimD ? realWheel(cone.wheelD, cone.rimD, SPRITE_PPM)
-      : OLD_WHEEL;
-    return objSprite(env, 'wheel-flat|' + cone.rimCol + '|' + (cone.spokes || '') + '|'
-      + (cone.wheelD || 0) + '|' + (cone.rimD || 0), geo === OLD_WHEEL ? 17 : faceSize(geo),
-      (ctx, size) => drawWheelFace(ctx, size, cone.rimCol, cone.spokes, geo));
-  }
+  if (cone.rimCol && mode === 'flat') return lyingWheelSprite(env, cone);
   if (cone.kind === 'tyre' || cone.kind === 'tyrestack') return tyreSprite((key, size, paint) =>
     objSprite(env, key, size, paint), mode, cone);
   return null;
