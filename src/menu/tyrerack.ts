@@ -113,5 +113,28 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
     paintRack(menu, rackHost, { save, carId }, repaint);
   };
   repaint();
-  addButton(menu, panel, '◀ GARAGE', back);
+  const hub = menu.api.hub;
+  // (the scene behind frames the stacks in the part of the screen the panel leaves free)
+  if (hub && save) {
+    hub.frameRack(freeBeside(panel.getBoundingClientRect(), hub.size()), save.rack?.length ?? 0);
+  }
+  addButton(menu, panel, '◀ GARAGE', () => {
+    hub?.frameCar();
+    back();
+  });
+}
+
+/**
+ * The biggest part of the screen a panel leaves free (above, below, left or right of it).
+ * @param panel the panel's rectangle, css px
+ * @param screen the screen's size
+ * @returns the free rectangle
+ */
+function freeBeside(panel: DOMRect, screen: { w: number; h: number }):
+  { x: number; y: number; w: number; h: number } {
+  const sides = [{ x: 0, y: 0, w: screen.w, h: panel.top },
+    { x: 0, y: panel.bottom, w: screen.w, h: screen.h - panel.bottom },
+    { x: 0, y: 0, w: panel.left, h: screen.h },
+    { x: panel.right, y: 0, w: screen.w - panel.right, h: screen.h }];
+  return sides.reduce((best, side) => (side.w * side.h > best.w * best.h ? side : best));
 }

@@ -256,7 +256,7 @@ export const TEST_LIST: TestEntry[] = [
       + '(BANK: Auto-sold to SPUM). SPUM PART-WORN in the SPUM tyres opens today\'s 4 used sets '
       + '(tread bar, price, NO FIT where it does not suit); buying one fits it. The stock '
       + 'changes at your midnight. THE RACK AT HOME: every set on the rack stands outside your '
-      + 'home as a stack of 4 tyres (tidy rows east of the caravan, on the pad): buy, fit or '
+      + 'home as a stack of 4 tyres (tidy rows between the car and the caravan): buy, fit or '
       + 'sell a set and the stacks follow at once; a worn set is greyer.',
     wrong: 'A price that does not match the one the Test garage shows, money that does not '
       + 'match the BANK list, a part or tyre set that is gone after leaving, a rack that does '
