@@ -120,6 +120,11 @@ export const FIX = {
   // Drive, the lake's north hairpin, Lakeside Drive; listed with the F1 circuits
   // (world/levels/albertpark-venue.ts)
   albertpark: atLoad('albertpark'),
+  // ?interlagos=1: Interlagoon, the Interlagos Grand Prix circuit (Sao Paulo, Brazil) at 1/2 of
+  // real length (4.309 km): the pit straight down to the Senna S, the Reta Oposta, the Descida do
+  // Lago, the Ferradura and the Juncao up to the line, hilly; listed with the F1 circuits
+  // (world/levels/interlagos-venue.ts)
+  interlagos: atLoad('interlagos'),
   // ?hwcards=1 (owner 12-20): the endless-road cards no longer paint a road in code first; every
   // card is its hand-made picture (art/hw-<scenery>-<road>.png), read at load, over a plain card
   // in the menu's colour that stays if the picture is missing (menu/roadpick.ts); off, as before
