@@ -15,7 +15,7 @@ const SIDES = (process.env.SIDE || 'east').split(',');
 const MODES = (process.env.MODES || 'ov').split(',');
 const ZOOM = Number(process.env.ZOOM) || 0.1;
 const WEATHER = process.env.WEATHER || '';
-const base = '&story=1&storyhub=1&flylive=1&menu=1&loadscreen=0';
+const base = '&story=1&storyhub=1&flylive=1&loadscreen=0';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 
