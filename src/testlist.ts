@@ -250,6 +250,23 @@ export const TEST_LIST: TestEntry[] = [
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
   {
+    id: 'flyclouds',
+    added: '2026-12-22',
+    name: 'The Story fly through cloud',
+    where: 'Test link + &story=1&storyhub=1&flyclouds=1: STORY, then MAIN MENU from the home '
+      + '(add &transit=motorsport, town, desert or country to pick the scenery)',
+    try: 'STORY: the camera climbs, clouds drift in and then a cloud bank fills the screen; '
+      + 'out the other side you cruise over sharp real scenery with clouds passing below you '
+      + '(a band of low cloud now and then, with its shadow); then into cloud again and down '
+      + 'through it onto your home, the home menu coming in as the cloud clears. MAIN MENU does '
+      + 'the same back to the menu race. Try both ways up and every scenery.',
+    wrong: 'A black or grey edge, a seam or straight line across the scenery, blurry scenery, '
+      + 'the old level and the new one showing side by side, the clouds stopping or stuttering '
+      + 'while the level loads, a cloud edge that is a straight line, the menu showing while '
+      + 'the cloud still covers the view, the fly feeling too long, anything different without '
+      + 'the switch.',
+  },
+  {
     id: 'compassfinish',
     added: '2026-12-21',
     name: 'Dakar compass: after the last gate it points to the finish line',
