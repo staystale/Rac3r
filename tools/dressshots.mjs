@@ -27,7 +27,7 @@ async function shoot(size, variantQuery, hour, spot) {
   await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1${variantQuery}`);
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
   await page.evaluate(([level, time]) => window.__game.launch(level, 'rally-4x4',
-    { ai: 0, laps: 1, weather: 'dry', time }), [levelId, hour]);
+    { ai: 0, laps: 1, weather: { mode: 'dry', season: 2 }, time }), [levelId, hour]);
   await page.waitForTimeout(LOAD_WAIT_MS + 1000);
   await page.mouse.click(width / 2, height / 2);
   await page.evaluate(async (where) => {

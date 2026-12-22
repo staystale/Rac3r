@@ -1,6 +1,7 @@
-// stagesigns.mjs - every sign board of every level: how many are long text banners (the old
-// style ?stagesigns removes), how many stay, how many of those stand upside down (turned
-// half a circle when drawn under ?stagesigns), and for a rally stage the crest signs.
+// stagesigns.mjs - every sign board of every level: how many are road warnings (STOP, CREST,
+// JUMP, DIP: the "banners" column, what ?stagesigns removes), how many stay, how many of those
+// stand upside down (turned half a circle when drawn under ?stagesigns), and for a rally stage
+// the crest signs.
 // STAGESIGNS=1 [SPONSORBOARDS=1] node tools/stagesigns.mjs [levelId ...]
 import * as L from '../src/lab.ts';
 import { addStageLevels } from '../src/stagegen.ts';
