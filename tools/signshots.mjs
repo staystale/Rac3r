@@ -1,6 +1,6 @@
 // signshots.mjs - a rally stage's signs before (&sponsorboards=1) and after (&stagesigns=1 too),
 // side by side, at both phone sizes, day (dry) and night (rain). The car stands 12 m before each
-// spot. OUT=<folder> node tools/signshots.mjs <levelId> <tag> <label|ADVERT|CREST ...>
+// spot. OUT=<folder> node tools/signshots.mjs <levelId> <tag> <label|ADVERT|SIGN ...> (SIGN: the yellow crest sign)
 import fs from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
 
@@ -29,9 +29,9 @@ async function shoot(size, variantQuery, set, spot) {
     const game = window.__game, tw = await import('/src/world/tyrewall.ts');
     const level = game.level, pattern = new RegExp(advert);
     const boards = level.props.filter((prop) => prop.kind === 'board');
-    const cones = (level.cones || []).filter((cone) => cone.face === label.toLowerCase());
+    const cones = (level.cones || []).filter((cone) => cone.face === 'crest');
     const pick = label === 'ADVERT' ? boards.find((prop) => pattern.test(prop.label))
-      : label === 'CREST' ? cones[0] : boards.find((prop) => prop.label === label);
+      : label === 'SIGN' ? cones[0] : boards.find((prop) => prop.label === label);
     if (!pick) return null;
     const dist = tw.querySubtrack(level.subtrack, pick.x, pick.y).trackDist;
     const pose = tw.onTrack(level.subtrack, dist - 12, 0, {});
