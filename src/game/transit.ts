@@ -25,6 +25,8 @@ let picked: Strip | null = null;
 let picture: HTMLImageElement | null = null;
 let strips: Strip[] | null = null;
 let layer: Layer | null = null;
+// ?transit=ID always picks that strip (to check each one; the game picks at random)
+const FORCED = new URLSearchParams(location.search).get('transit');
 
 /** Picks the next fly's strip at random and loads its picture (once the list is read). */
 export function warmTransit(): void {
@@ -32,7 +34,8 @@ export function warmTransit(): void {
   const choose = (list: Strip[]) => {
     strips = list;
     if (!list.length) return;
-    picked = list[Math.floor(Math.random() * list.length)];
+    picked = list.find((one) => one.id === FORCED)
+      ?? list[Math.floor(Math.random() * list.length)];
     const image = new Image();
     image.src = BASE + picked.file;
     image.decode().then(() => { picture = image; }).catch(() => { picture = null; });
