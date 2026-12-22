@@ -3,11 +3,13 @@
 // player parked on the brake (the event waits for you, so every AI runs the whole stage), the
 // fake clock stepped until every AI is home or the cap; prints each AI's car and build, its stage
 // time, how many are home (the race flow's finish times), page errors. Pictures none (nothing is drawn: &skip).
-// STAGE=sweaty-lamb FRAMES=40000 node tools/scratch/ge-wrcfield.mjs
+// STAGE=sweaty-lamb FRAMES=40000 [PLAYER=wrz-awd BUILD=wrz-awd:wrc SEED=0] node tools/scratch/ge-wrcfield.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 
 const STAGE = process.env.STAGE || 'sweaty-lamb', CAP = +(process.env.FRAMES || 40000);
+const PLAYER = process.env.PLAYER || 'wrz-awd', BUILD = process.env.BUILD || 'wrz-awd:wrc';
+const SEED = +(process.env.SEED || 0);
 const STEP = 300;
 const server = await startServer();
 const browser = await launchBrowser();
@@ -18,11 +20,13 @@ try {
     dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
     window.__rt.step(10);
   });
-  await page.evaluate(([stage]) => {
-    const race = { engine: 8, body: 8, suspension: 8, drivetrain: 8, quality: 8 };
-    window.__game.launch(stage, 'wrz-awd', { ai: 11, aiCars: 'class', diff: 2, laps: 1,
-      build: 'wrz-awd:wrc', levels: race });
-  }, [STAGE]);
+  await page.evaluate((seed) => window.__rt.seed(seed), SEED);
+  await page.evaluate(([stage, player, build]) => {
+    const level = build.endsWith(':wrc') ? 8 : 7;
+    const race = { engine: level, body: level, suspension: 8, drivetrain: 8, quality: 8 };
+    window.__game.launch(stage, player, { ai: 11, aiCars: 'class', diff: 2, laps: 1,
+      build, levels: race });
+  }, [STAGE, PLAYER, BUILD]);
   await page.waitForTimeout(SETTLE_MS);
   await page.evaluate(() => {
     window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0,
@@ -49,6 +53,12 @@ try {
     !entry.player).map((entry) => `${entry.car.spec.id} ${entry.time == null ? 'not home'
     : entry.time.toFixed(1) + ' s'}`));
   console.log('stage times:', times.join(', '));
+  const traits = await page.evaluate(() => window.__game.ai.map((entry) => {
+    const t = entry.drv.traits || {};
+    return `${entry.car.spec.id} ${t.persona} pace ${Number(t.pace).toFixed(3)} skill ${
+      Number(t.skill).toFixed(2)}`;
+  }));
+  console.log('drivers:', traits.join(' | '));
 } finally {
   await browser.close();
   server.stop();

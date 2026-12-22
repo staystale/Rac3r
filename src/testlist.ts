@@ -13,6 +13,23 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'rally2class',
+    added: '2026-12-22',
+    name: 'Rally2 / Group A cars: eight more in the 4WD TURBO class (batch 18 chunk 2)',
+    where: 'Test mode: GARAGE, CLASS RALLY, TYPE 4WD TURBO (twelve cars); the three new road twins '
+      + 'in CLASS ROAD (Subaroo Impreza Turbo 2000, Fjord Escourt RS Cosworth, Folksvagon Pollo '
+      + 'GTEye)',
+    try: 'Step the CAR arrow through 4WD TURBO: the Evo VI, Silica ST205, Impreza and Escourt '
+      + 'Group A cars, the Fiester and Pollo GTEye R5, the GR Yawris Rally2 and the i20 Coupay '
+      + 'R5, each with its race kit. Pick the Fiester, GR Yawris or i20 Coupay: they list in '
+      + 'more classes (Rally4, WRC, 4WD turbo). Race a rally stage in one with VS AI, AI CARS: '
+      + 'CLASS: the field is 4WD turbo cars. The road twins are for sale in Story.',
+    wrong: 'A car that looks like another or out of the game\'s pixel style, a field of mixed '
+      + 'classes, a pick that jumps to another version, a WRC car slower than these (the WRC '
+      + 'cars are known to be a little slower at the moment: say if it reads wrong), or any '
+      + 'older car that drives or looks different.',
+  },
+  {
     id: 'hwnonum',
     added: '2026-12-21',
     name: 'Highway AI wear no race numbers',

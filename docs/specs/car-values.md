@@ -237,7 +237,7 @@ are road cars plus levels"), priced by the road car's value; off, by its rally /
 
 ### Car batch 18: the WRC class's road twins (12-21; every figure [E], no page opened)
 
-| id | Car (as a road car) | Used | Its WRC car | Used (a running example) |
+| id | Car (as a road car) | Used (road: the game's price) | Its WRC car | Used (a running example) |
 |---|---|---|---|---|
 | citrone-see4 | Citroen C4 Coupe VTS 2.0 (2004-10) | £2,500 | Citroen C4 WRC | £220,000 |
 | lanced-evo9 | Mitsubishi Lancer Evolution IX (2005-07) | £30,000 (parts dear) | Lancer WRC05 | £200,000 |
@@ -246,8 +246,19 @@ are road cars plus levels"), priced by the road car's value; off, by its rally /
 | yawris-gr | Toyota GR Yaris (2020-) | £30,000 (parts dear) | GR Yaris Rally1 | £600,000 |
 | hiyundai-i20c | Hyundai i20 Coupe 1.0 T-GDI (2015-18) | £5,500 | i20 Coupe WRC | £400,000 |
 
-The six WRC cars of roster road cars (Impreza, Fiester, Xsarah, DeeEss3, Pollo R, Countryman)
-keep their roster values.
+Chunk 2 (the Rally2 / Group A cars, same notes, every figure [E]):
+
+| id | Car (as a road car) | Used (the market's and the upgrade price) | Its race car | Used (a running example) |
+|---|---|---|---|---|
+| imprezah-gc8 | Subaru Impreza Turbo 2000 GC8 (1993-96) | £14,000 (parts dear) | Impreza 555 Group A | £250,000 |
+| escourt-cossie | Ford Escort RS Cosworth (1992-96) | £60,000 (parts dear) | Escort Cosworth Group A | £220,000 |
+| pollo-gti6c | Volkswagen Polo GTI 1.8 TSI (6C, 2014-17) | £8,500 | Polo GTI R5 | £150,000 |
+
+The "Used" price in the first table above is the road car's, and it is the price in the game
+(CAR_VALUES and ROAD_VALUES both: Story sells every road car, a twin of a race car too, by its
+road price; the race car's value is here for the record only). The six WRC cars of roster road
+cars (Impreza, Fiester, Xsarah, DeeEss3, Pollo R, Countryman) and the Evo VI, ST205 and
+Fiester R5 keep their roster values.
 
 ## Buying a car (owner 12-02; Story, recorded only)
 

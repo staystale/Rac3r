@@ -1102,8 +1102,11 @@ so a GT3 build fuels and pits as a GT car). `WRC` is a rally class above 4WD tur
 the Impreza and the Countryman (plain roster cars: their stock levels are STOCK_LEVELS, not PAIRS, so the Story market,
 their paint and their real size are as before), of the Fiester, Xsarah, DeeEss3 and Pollo (second versions) and of six
 new road twins (pairs, `roadrows18.ts`: See4 VTS, Lanced Evo IX, Flabia vRS, Focust RS, GR Yawris, i20 Coupay).
-`buildAt`, with several versions fitting a car's levels, takes the one with the highest race levels in all (the first on
-a tie, so an RX build at its own levels stays RX).
+`buildAt`, with several versions fitting a car's levels, takes the most demanding (highest race levels in all) of those
+whose ENGINE and BODY it has reached, else of all that fit; the first on a tie (so an RX build at its own levels stays RX, an
+R5 at R5 levels stays R5 beside a WRC version). Chunk 2 (`newcars27.ts`) adds the `:r5` versions to the 4WD turbo class: the
+Evo VI and ST205 Group A cars (plain roster cars), the Fiester R5, GR Yawris Rally2 and i20 Coupay R5 (second versions) and the
+Impreza Turbo 2000, Escort RS Cosworth and Polo GTI (new road twins, pairs).
 tools/racerowscheck.mjs: the table before/after (`--write`, `--diff`) and the self checks (coverage, old saves,
 a second version added in memory). The garage's DRIVETRAIN rows for a road version
 read it at its levels (menu/statrows.ts `buildRows`: DRIVE and GEARBOX, worded rows with a `rank`

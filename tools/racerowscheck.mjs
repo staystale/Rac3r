@@ -65,11 +65,11 @@ function roadAnswers(id) {
 
 /**
  * Everything one race version answers.
- * @param {string} id the road id
+ * @param {string} ref its key (a road id: its first version)
  * @returns {object} the answers
  */
-function buildAnswers(id) {
-  const ref = refOf(id), race = rallyLevels(ref), row = rallyRowOf(ref);
+function buildAnswers(ref) {
+  const id = roadOf(ref), race = rallyLevels(ref), row = rallyRowOf(ref);
   const climbed = { ...race, engine: Math.max(1, race.engine - 1) };
   const pick = IS_NEW ? ref : true;
   return {
@@ -78,10 +78,10 @@ function buildAnswers(id) {
     classAtRace: label(buildClassAt(id, race)), classAtStock: label(buildClassAt(id,
       stockLevels(id))),
     classAtClimbed: label(buildClassAt(id, climbed)),
-    tagged: carNameAt(ROSTER.find((each) => each.id === id), race),
+    tagged: carNameAt(ROSTER.find((each) => each.id === id), race, IS_NEW ? ref : undefined),
     spec: roundAll(rallyBuildSpec(ref, race)),
     specAtStock: roundAll(rallyBuildSpec(ref, stockLevels(id))),
-    box: hasRallyBox(ref, race.drivetrain), mods: roundAll(levelMods(id, race)),
+    box: hasRallyBox(ref, race.drivetrain), mods: roundAll(levelMods(ref, race)),
     tyre: racegrip.raceTyreOf(ref),
     matesPicked: [...new Set(classMates(id, race, pick).map(roadOf))].sort(),
     matesRoad: [...new Set(classMates(id, race, IS_NEW ? null : false).map(roadOf))].sort(),
@@ -131,8 +131,12 @@ function saves() {
 function table() {
   const out = { cars: {}, builds: {}, classes: {}, saves: saves() };
   for (const row of ROSTER) out.cars[row.id] = roadAnswers(row.id);
-  for (const row of ROSTER) if (isRoadVersion(row.id) && rallyLevels(refOf(row.id))) {
-    out.builds[row.id] = buildAnswers(row.id);
+  // (a car's first version under its road id, the others under their keys)
+  for (const row of ROSTER) if (rallyLevels(refOf(row.id))) {
+    out.builds[row.id] = buildAnswers(refOf(row.id));
+    for (const key of IS_NEW ? versions.buildKeysOf(row.id).slice(1) : []) {
+      out.builds[key] = buildAnswers(key);
+    }
   }
   for (const carClass of CAR_CLASSES) {
     out.classes[label(carClass) + '#' + carClass.cars[0]] = {

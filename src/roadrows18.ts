@@ -139,9 +139,75 @@ const I20C_ROAD: RosterRow = {
   paint: '#c8102e', trim: '#c8102e', glass: '#2a2f38', rim: '#c9ccd4',
 };
 
+// Subaru Impreza Turbo 2000 (GC8, 1993-96, the EJ20 2.0 turbo flat-four, five-speed manual, four-
+// wheel drive; the UK car): 155 kW (208 PS) at 5,600 and 280 Nm at 4,000; 1,235 kg; 4,330 x 1,690
+// mm, wheelbase 2,520, track 1,460; 205/50 R16; 223 km/h, 0-100 5.8 s. EST: the ratios (3.454 /
+// 2.062 / 1.448 / 1.088 / 0.78) and the 4.37 final drive, the 6,800 limit, the 50 / 50 centre
+// diff, Cd 0.36 x 1.9 m^2, 59 / 41, ABS fitted.
+const GC8_ROAD: RosterRow = {
+  id: 'imprezah-gc8', name: 'Subaroo Impreza Turbo 2000', kind: 'gc8', cls: 'road',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.52, rideH: 0.15, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1235, lf: 1.0332, lr: 1.4868, len: 4.33, wid: 1.69, trackWidth: 1.46,
+  tyreWidth: 0.205, wheelR: tyreR(205, 50, 16),
+  drive: 0.5, brakeBiasF: 0.65, caF: 100000, caR: 104000, mu: 1.2,
+  curve: realCurve({ idle: 850, low: 0.5, nm: 280, nmFrom: 3500, nmTo: 4500,
+    kw: 155, kwAt: 5600, redline: 6800 }),
+  redline: 6800, upshiftRpm: 6500, downshiftRpm: 2900, idleRpm: 850,
+  gears: [3.454, 2.062, 1.448, 1.088, 0.78], finalDrive: 4.374,
+  dragC: dragOf(0.36, 1.9),
+  susF: 1.4, susZ: 0.38,
+  paint: '#1d3f9a', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Ford Escort RS Cosworth (1992-96, the YBT 2.0 turbo four, five-speed manual, four-wheel drive):
+// 167 kW (227 PS) at 6,250 and 304 Nm at 3,500; 1,275 kg; 4,214 x 1,716 mm, wheelbase 2,525, track
+// 1,445; 205/50 ZR16; 232 km/h, 0-100 6.2 s. EST: the ratios (3.36 / 1.81 / 1.26 / 1.0 / 0.83) and
+// the 3.95 final drive, the 7,000 limit, the Ferguson centre diff's 34 / 66 front / rear split,
+// Cd 0.36 x 1.95 m^2, 58 / 42, ABS fitted.
+const COSWORTH_ROAD: RosterRow = {
+  id: 'escourt-cossie', name: 'Fjord Escourt RS Cosworth', kind: 'escosworth', cls: 'road',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.52, rideH: 0.13, cyl: 4,
+  aids: { abs: true, tcs: false },
+  mass: 1275, lf: 1.0605, lr: 1.4645, len: 4.214, wid: 1.716, trackWidth: 1.445,
+  tyreWidth: 0.205, wheelR: tyreR(205, 50, 16),
+  drive: 0.34, brakeBiasF: 0.65, caF: 102000, caR: 106000, mu: 1.2,
+  curve: realCurve({ idle: 850, low: 0.5, nm: 304, nmFrom: 3500, nmTo: 4800,
+    kw: 167, kwAt: 6250, redline: 7000 }),
+  redline: 7000, upshiftRpm: 6700, downshiftRpm: 3000, idleRpm: 850,
+  gears: [3.36, 1.81, 1.26, 1, 0.83], finalDrive: 3.951,
+  dragC: dragOf(0.36, 1.95),
+  susF: 1.4, susZ: 0.36,
+  paint: '#1f4e8c', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
+// Volkswagen Polo GTI (6C, 2014-17, the 1.8 TSI, six-speed manual, FWD): the 1,798 cc turbo four
+// across the nose, 141 kW (192 PS) at 5,400-6,200 (5,500 taken) and 320 Nm at 1,450-4,200;
+// 1,197 kg; 3,972 x 1,682 mm, wheelbase 2,470, track 1,463; 215/45 R16; 236 km/h, 0-100 6.7 s.
+// EST: the ratios (3.77 / 2.12 / 1.36 / 0.98 / 0.79 / 0.65) and the 4.65 final drive, the 6,500
+// limit, Cd 0.32 x 2.0 m^2, 60 / 40, ESP fitted.
+const POLO_GTI_ROAD: RosterRow = {
+  id: 'pollo-gti6c', name: 'Folksvagon Pollo GTEye', kind: 'pollogti', cls: 'road',
+  rimIn: 16,   // its real rim, inches (what tyres fit)
+  cg: 0.53, rideH: 0.13, cyl: 4,
+  aids: { abs: true, tcs: true },
+  mass: 1197, lf: 0.988, lr: 1.482, len: 3.972, wid: 1.682, trackWidth: 1.463,
+  tyreWidth: 0.215, wheelR: tyreR(215, 45, 16),
+  drive: 1, brakeBiasF: 0.66, caF: 90000, caR: 78000, mu: 1.15,
+  curve: realCurve({ idle: 800, low: 0.6, nm: 320, nmFrom: 1450, nmTo: 4200,
+    kw: 141, kwAt: 5500, redline: 6500 }),
+  redline: 6500, upshiftRpm: 6200, downshiftRpm: 2600, idleRpm: 800,
+  gears: [3.77, 2.12, 1.36, 0.98, 0.79, 0.65], finalDrive: 4.651,
+  dragC: dragOf(0.32, 2),
+  susF: 1.5, susZ: 0.38,
+  paint: '#c8102e', trim: '#16181d', glass: '#2a2f38', rim: '#c9ccd4',
+};
+
 /** Batch 18's road rows. */
 export const BATCH18_ROAD_ROWS: RosterRow[] = [SEE4_ROAD, EVO9_ROAD, FLABIA_VRS_ROAD,
-  FOCUST_RS_ROAD, YAWRIS_GR_ROAD, I20C_ROAD];
+  FOCUST_RS_ROAD, YAWRIS_GR_ROAD, I20C_ROAD, GC8_ROAD, COSWORTH_ROAD, POLO_GTI_ROAD];
 
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 
@@ -153,4 +219,7 @@ export const BATCH18_ROAD_TYRE: Record<string, Tyre> = {
   'focust-rs': { wF: 0.235, wR: 0.235, dia: 0.647, rim: 0.483 },
   'yawris-gr': { wF: 0.225, wR: 0.225, dia: 0.6372, rim: 0.457 },
   'hiyundai-i20c': { wF: 0.195, wR: 0.195, dia: 0.621, rim: 0.406 },
+  'imprezah-gc8': { wF: 0.205, wR: 0.205, dia: 0.6114, rim: 0.406 },
+  'escourt-cossie': { wF: 0.205, wR: 0.205, dia: 0.6114, rim: 0.406 },
+  'pollo-gti6c': { wF: 0.215, wR: 0.215, dia: 0.5998, rim: 0.406 },
 };

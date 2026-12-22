@@ -21,4 +21,13 @@ export const BATCH18_STATS: Record<string, CarStat> = {
   "hiyundai-i20c": { "topKph": 191, "zeroTo100": 9.8, "brake100": 46.1,
     "gripG": 0.95, "massKg": 1100, "drive": "FWD",
     "aids": { "abs": true, "tcs": true } },
+  "imprezah-gc8": { "topKph": 229, "zeroTo100": 6.1, "brake100": 39.3,
+    "gripG": 1.1, "massKg": 1235, "drive": "4WD",
+    "aids": { "abs": true, "tcs": false } },
+  "escourt-cossie": { "topKph": 241, "zeroTo100": 5.8, "brake100": 39.6,
+    "gripG": 1.1, "massKg": 1275, "drive": "4WD",
+    "aids": { "abs": true, "tcs": false } },
+  "pollo-gti6c": { "topKph": 236, "zeroTo100": 6.8, "brake100": 41.8,
+    "gripG": 1.06, "massKg": 1197, "drive": "FWD",
+    "aids": { "abs": true, "tcs": true } },
 };

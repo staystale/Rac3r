@@ -7,7 +7,7 @@ import { measureLaunchNow } from '../../src/carmeasure.ts';
 import { buildClassAt, classLabel, seriesOf } from '../../src/carclass.ts';
 import { ROSTER } from '../../src/cars.ts';
 
-const keys = Object.keys(RACE_VERSIONS).filter((key) => key.endsWith(':wrc'));
+const keys = Object.keys(RACE_VERSIONS).filter((key) => (process.env.SUFFIX ? key.endsWith(process.env.SUFFIX) : key.endsWith(':wrc')));
 console.log('key | race row kW kg kW/t | measured 0-100 s, top km/h | lands in (levels) / series');
 for (const key of keys) {
   const roadId = roadIdOf(key), row = rallyRowOf(key), levels = rallyLevels(key);

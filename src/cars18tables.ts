@@ -13,26 +13,23 @@ type Tyre = { wF: number; wR: number; dia: number; rim: number };
 export const BATCH18_TYRES = byId<Tyre>([
   ['citrone-see4', GRAVEL], ['lanced-evo9', GRAVEL], ['flabia-vrs', GRAVEL],
   ['focust-rs', GRAVEL], ['yawris-gr', GRAVEL], ['hiyundai-i20c', GRAVEL],
+  ['imprezah-gc8', GRAVEL], ['escourt-cossie', GRAVEL], ['pollo-gti6c', GRAVEL],
 ]);
 
-/** Values (carvalues.ts CAR_VALUES; a pair's: its WRC car's, EST). */
+/**
+ * The road twins' values (carvalues.ts CAR_VALUES and ROAD_VALUES: a road version's market and
+ * upgrade price is its road car's; EST, docs/specs/car-values.md).
+ */
 export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
-  ['citrone-see4', { used: 220000 }],
-  ['lanced-evo9', { used: 200000, parts: 'dear' }],
-  ['flabia-vrs', { used: 180000 }],
-  ['focust-rs', { used: 250000 }],
-  ['yawris-gr', { used: 600000, parts: 'dear' }],
-  ['hiyundai-i20c', { used: 400000 }],
-]);
-
-/** The road twins' values (carvalues.ts ROAD_VALUES, EST). */
-export const BATCH18_ROAD_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
   ['citrone-see4', { used: 2500 }],
   ['lanced-evo9', { used: 30000, parts: 'dear' }],
   ['flabia-vrs', { used: 1800, parts: 'cheap' }],
   ['focust-rs', { used: 17000 }],
   ['yawris-gr', { used: 30000, parts: 'dear' }],
   ['hiyundai-i20c', { used: 5500 }],
+  ['imprezah-gc8', { used: 14000, parts: 'dear' }],
+  ['escourt-cossie', { used: 60000, parts: 'dear' }],
+  ['pollo-gti6c', { used: 8500 }],
 ]);
 
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
@@ -44,6 +41,9 @@ export const BATCH18_ENGINES = byId<Engine>([
   ['focust-rs', [2.5, 'turbo']],
   ['yawris-gr', [1.6, 'turbo']],
   ['hiyundai-i20c', [1.0, 'turbo']],
+  ['imprezah-gc8', [2.0, 'turbo']],
+  ['escourt-cossie', [2.0, 'turbo']],
+  ['pollo-gti6c', [1.8, 'turbo']],
 ]);
 
 /** Roll shapes (physics/rollshape.ts). */
@@ -54,12 +54,16 @@ export const BATCH18_ROLL = byId<{ round: number; side: number }>([
   ['focust-rs', { round: 0.5, side: 0.6 }],
   ['yawris-gr', { round: 0.55, side: 0.6 }],
   ['hiyundai-i20c', { round: 0.55, side: 0.6 }],
+  ['imprezah-gc8', { round: 0.45, side: 0.6 }],
+  ['escourt-cossie', { round: 0.5, side: 0.6 }],
+  ['pollo-gti6c', { round: 0.55, side: 0.6 }],
 ]);
 
 /** Side air (physics/wake.ts SIDE_AIR). */
 export const BATCH18_WAKE = byId<number>([
   ['citrone-see4', 0.6], ['lanced-evo9', 0.65], ['flabia-vrs', 0.6],
   ['focust-rs', 0.6], ['yawris-gr', 0.6], ['hiyundai-i20c', 0.6],
+  ['imprezah-gc8', 0.65], ['escourt-cossie', 0.6], ['pollo-gti6c', 0.55],
 ]);
 
 // the rally pairs' turbo with anti-lag (the i20 N Rally2's, physics/turbo.ts), the Fabia's diesel
@@ -70,4 +74,7 @@ const RALLY_TURBO = { spoolS: 0.4, naShare: 0.55, antiLag: true };
 export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: boolean }>([
   ['lanced-evo9', RALLY_TURBO], ['focust-rs', RALLY_TURBO], ['yawris-gr', RALLY_TURBO],
   ['hiyundai-i20c', RALLY_TURBO], ['flabia-vrs', { spoolS: 0.8, naShare: 0.45 }],
+  ['imprezah-gc8', { spoolS: 0.7, naShare: 0.55, antiLag: true }],
+  ['escourt-cossie', { spoolS: 0.8, naShare: 0.5, antiLag: true }],
+  ['pollo-gti6c', RALLY_TURBO],
 ]);

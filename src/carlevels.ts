@@ -21,6 +21,7 @@ import { BATCH15_RALLY } from './newcars22.ts';
 import { BATCH16_RALLY } from './newcars23.ts';
 import { BATCH17_RALLY } from './newcars25.ts';
 import { BATCH18_RALLY } from './newcars26.ts';
+import { BATCH18_RALLY2 } from './newcars27.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
 import { BATCH18_ENGINES } from './cars18tables.ts';
 import { driftSpecOf, type DriftSpec } from './driftspec.ts';
@@ -447,7 +448,7 @@ export function rallyLevels(ref: string): CarLevels | null {
 // every race row (a race version's: its own row, newcars4.ts ... newcars25.ts)
 const raceRows = (): RosterRow[] => [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY,
   ...BATCH14_RALLY, ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY,
-  ...BATCH18_RALLY];
+  ...BATCH18_RALLY, ...BATCH18_RALLY2];
 
 /**
  * A race version's row: the row whose id is its key, or (a car's first version) its road id.

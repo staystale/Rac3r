@@ -16,6 +16,9 @@ export const BATCH18_DOORS: Record<string, CarDoors> = {
   'focust-rs': { doors: FOUR, mirrors: PAINT },
   'yawris-gr': { doors: TWO, mirrors: PAINT },
   'hiyundai-i20c': { doors: TWO, mirrors: PAINT },
+  'imprezah-gc8': { doors: FOUR, mirrors: PAINT },
+  'escourt-cossie': { doors: TWO, mirrors: PAINT },
+  'pollo-gti6c': { doors: TWO, mirrors: PAINT },
 };
 
 // the common front-engined body: bonnet, boot or tailgate, a pipe on the right
@@ -30,8 +33,12 @@ export const BATCH18_BITS: Record<string, CarBits> = {
   'focust-rs': { ...FRONT, cyl: 5, layout: 'inline', mount: 'trans' },
   'yawris-gr': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
   'hiyundai-i20c': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
+  'imprezah-gc8': { ...FRONT, cyl: 4, layout: 'flat', mount: 'long' },
+  'escourt-cossie': { ...FRONT, rear: 'spoiler', cyl: 4, layout: 'inline', mount: 'long' },
+  'pollo-gti6c': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */
 export const BATCH18_BOLTED: string[] = [
-  'citrone-see4', 'lanced-evo9', 'flabia-vrs', 'focust-rs', 'yawris-gr', 'hiyundai-i20c'];
+  'citrone-see4', 'lanced-evo9', 'flabia-vrs', 'focust-rs', 'yawris-gr', 'hiyundai-i20c',
+  'imprezah-gc8', 'escourt-cossie', 'pollo-gti6c'];

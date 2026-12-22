@@ -7,7 +7,7 @@
 
 /** A car's value: £ used, and its parts' cost where notable. */
 import { BATCH17_VALUES } from './cars17tables.ts';
-import { BATCH18_VALUES, BATCH18_ROAD_VALUES } from './cars18tables.ts';
+import { BATCH18_VALUES } from './cars18tables.ts';
 
 export interface CarValue { used: number; parts?: 'cheap' | 'dear' }
 
@@ -235,5 +235,5 @@ export const ROAD_VALUES: Record<string, CarValue> = {
   'citrone-see3': { used: 8000 },
   'vaxhaul-manta400': { used: 90000, parts: 'dear' },
   'pugoat-206': { used: 1800, parts: 'cheap' },
-  ...BATCH18_ROAD_VALUES,
+  ...BATCH18_VALUES,
 };

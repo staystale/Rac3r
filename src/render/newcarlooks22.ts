@@ -145,6 +145,73 @@ function paintI20c(spr: SpriteCtx): void {
   raceKit(spr, false);
 }
 
+/**
+ * SUBAROO IMPREZA TURBO 2000 (Subaru Impreza GC8 saloon): the compact four-door - the bonnet's
+ * air scoop, the round lamps either side of the grille, the small boot-lid spoiler (the third
+ * colour) and the twin pipes under the tail; the Group A kit over it by level.
+ * @param spr the painting context
+ */
+function paintGc8(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.06, 0.08));
+  rallyCabin(spr, { rear: 0.13, roof: 0.23, roofEnd: 0.55, screen: 0.68, half: 0.66,
+    roofTrim: false });
+  block(along(0.04), 3, 2, wid - 6, third);
+  block(along(0.04), 3, 2, 1, SHINE);
+  block(along(0.77), mid - 3, along(0.1), 7, MESH);
+  for (const y of [2, wid - 6]) block(len - 5, y, 4, 4, HEAD);
+  block(len - 3, 5, 3, wid - 10, INK);
+  block(len - 3, 5, 3, 1, CHR);
+  for (const y of [1, wid - 5]) block(0, y, 2, 4, TAIL);
+  for (const y of [mid - 4, mid + 3]) block(0, y, 1, 2, CHR);
+  raceKit(spr, false);
+}
+
+/**
+ * FJORD ESCOURT RS COSWORTH (Ford Escort RS Cosworth): the squat three-door - the tall double-deck
+ * "whale tail" wing across the whole tail (the third colour), the bonnet's two vents, the big
+ * round lamps and the deep chin under the nose; the Group A kit over it by level.
+ * @param spr the painting context
+ */
+function paintEscosworth(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.07, 0.09));
+  hatchCabin(spr, { rear: 0.06, roofFrom: 0.16, roofTo: 0.5, screenTo: 0.66, half: 0.66 },
+    spr.roofShade);
+  block(0, 1, 5, wid - 2, third);
+  block(0, 1, 5, 1, SHINE);
+  block(2, 1, 1, wid - 2, INK);
+  for (const y of [0, wid - 1]) block(0, y, 6, 1, INK);
+  for (const y of [mid - 7, mid + 5]) block(along(0.78), y, 4, 2, MESH);
+  for (const y of [2, wid - 6]) block(len - 6, y, 5, 4, HEAD);
+  block(len - 3, mid - 5, 3, 11, INK);
+  block(len - 3, mid - 5, 3, 1, CHR);
+  block(len - 1, 3, 1, wid - 6, MESH);
+  raceKit(spr, false);
+}
+
+/**
+ * FOLKSVAGON POLLO GTEYE (Volkswagen Polo GTI 6C): the clean small three-door - the red line
+ * across the grille between the sharp lamps, the roof's small spoiler (the third colour), the
+ * twin pipes in the tail's diffuser; the R5 kit over it by level.
+ * @param spr the painting context
+ */
+function paintPoloGti(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.05, 0.08, 0.1));
+  hatchCabin(spr, { rear: 0.04, roofFrom: 0.13, roofTo: 0.55, screenTo: 0.7, half: 0.7 },
+    spr.roofShade);
+  block(along(0.1), 3, 2, wid - 6, third);
+  block(along(0.1), 3, 2, 1, SHINE);
+  for (const y of [2, wid - 6]) block(len - 6, y, 5, 3, HEAD);
+  block(len - 3, mid - 5, 3, 11, INK);
+  block(len - 3, mid - 5, 3, 1, '#c8102e');
+  block(len - 1, 3, 1, wid - 6, INK);
+  for (const y of [0, wid - 5]) block(0, y, 2, 5, TAIL);
+  for (const y of [mid - 4, mid + 3]) block(0, y, 1, 2, CHR);
+  raceKit(spr, false);
+}
+
 /** Batch 18's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH18_LOOKS: Look[] = [
   ['citrone-see4', { paint: paintSee4, bare: true }] as Look,
@@ -153,4 +220,7 @@ export const BATCH18_LOOKS: Look[] = [
   ['focust-rs', { paint: paintFocusRs, bare: true }] as Look,
   ['yawris-gr', { paint: paintGrYaris, bare: true }] as Look,
   ['hiyundai-i20c', { paint: paintI20c, bare: true }] as Look,
+  ['imprezah-gc8', { paint: paintGc8, bare: true }] as Look,
+  ['escourt-cossie', { paint: paintEscosworth, bare: true }] as Look,
+  ['pollo-gti6c', { paint: paintPoloGti, bare: true }] as Look,
 ];

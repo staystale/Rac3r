@@ -456,4 +456,10 @@ export const REAL_FIGURES = {
     zeroTo100: 5.5, note: 'RECALL (no page opened): 200 kW, ~1,280 kg, 230 km/h limited, 0-100 ~5.5 s (the game launches a 4WD harder); the Rally1 power an EST that averages the hybrid boost in' },
   'hiyundai-i20c': { real: 'Hyundai i20 Coupe 1.0 T-GDI 100 (PB, 2015-18, 5MT, FWD); WRC build: i20 Coupe WRC 1.6 turbo 280 kW, 1,190 kg', topKph: 188,
     zeroTo100: 10.5, note: 'RECALL (no page opened): 74 kW, ~1,100 kg, ~188 km/h, 0-100 ~10.5 s; ratios EST' },
+  'imprezah-gc8': { real: 'Subaru Impreza Turbo 2000 (GC8, 1993-96, EJ20 2.0 turbo, 5MT, 4WD); Group A build: 2.0 turbo ~224 kW, 1,230 kg', topKph: 223,
+    zeroTo100: 5.8, note: 'RECALL (no page opened): 155 kW, 1,235 kg, 223 km/h, 0-100 5.8 s; ratios EST' },
+  'escourt-cossie': { real: 'Ford Escort RS Cosworth (1992-96, YBT 2.0 turbo, 5MT, 4WD); Group A build: 2.0 turbo ~224 kW, 1,200 kg', topKph: 232,
+    zeroTo100: 6.2, note: 'RECALL (no page opened): 167 kW, 1,275 kg, 232 km/h, 0-100 6.2 s; ratios EST' },
+  'pollo-gti6c': { real: 'Volkswagen Polo GTI 1.8 TSI 192 (6C, 2014-17, 6MT, FWD); R5 build: 1.6 turbo ~200 kW, 1,230 kg', topKph: 236,
+    zeroTo100: 6.7, note: 'RECALL (no page opened): 141 kW, 1,197 kg, 236 km/h, 0-100 6.7 s; ratios EST' },
 };
