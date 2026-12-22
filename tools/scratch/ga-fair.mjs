@@ -7,7 +7,7 @@
 //   node tools/scratch/ga-fair.mjs <level> <slot> [car] [diff] [ai]
 //   env: WX SEASON HOUR BURN (as ga-probe), MAXT (s of race time, default 700)
 import { startServer, launchBrowser } from '../lib/browser.mjs';
-import { openPage, launchLevel, installDriver, SETTLE_MS } from '../lib/determinism.mjs';
+import { openPage, installDriver, SETTLE_MS } from '../lib/determinism.mjs';
 const [level = 'stage-ikeaflatpack', slot = '10', car = 'pugoat-206', diff = '2', ai = '20'] =
   process.argv.slice(2);
 const MAXT = Number(process.env.MAXT || 700);
@@ -18,19 +18,28 @@ try {
   const errors = [];
   const page = await openPage(browser, srv.url, level, errors, '&skip=world,ground,car');
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
-  await page.evaluate(([want, burn]) => {
-    const orig = Math.random;
-    for (let i = 0; i < burn; i++) orig();
-    let armed = true;
-    Math.random = () => {
-      if (armed && new Error().stack.includes('drawGridSlot')) { armed = false; return (want + 0.5) / 21; }
-      return orig();
-    };
-  }, [Number(slot), Number(process.env.BURN || 0)]);
-  await page.evaluate(launchLevel, [level, { ai: Number(ai), diff: Number(diff), car, aiCars: 'class',
+  const opts = { ai: Number(ai), diff: Number(diff), car, aiCars: 'class',
     time: process.env.HOUR ? Number(process.env.HOUR) : undefined,
-    weather: { mode: process.env.WX || 'season', season: Number(process.env.SEASON || 0) } }]);
-  await page.waitForTimeout(SETTLE_MS);
+    weather: { mode: process.env.WX || 'season', season: Number(process.env.SEASON || 0) } };
+  // the launch is repeated (each draws its own weather seed) until the track is at least as cold as
+  // WANTC (default: any); the player's grid slot is forced on each
+  let tries = 0, cold = 99;
+  for (; tries < 40 && cold > Number(process.env.WANTC || 99); tries++) {
+    cold = await page.evaluate(async ([want, burn, launchOpts, id, carId]) => {
+      const orig = Math.random;
+      for (let i = 0; i < burn; i++) orig();
+      let armed = true;
+      Math.random = () => {
+        if (armed && new Error().stack.includes('drawGridSlot')) { armed = false; return (want + 0.5) / 21; }
+        return orig();
+      };
+      window.__game.launch(id, carId, launchOpts);
+      Math.random = orig;
+      return (await import('/src/world/weather.ts')).WEATHER.trackC;
+    }, [Number(slot), Number(process.env.BURN || 0) + tries, opts, level, car]);
+    await page.waitForTimeout(SETTLE_MS);
+  }
+  console.log('launches', tries, 'track C', cold.toFixed(1));
   await page.evaluate(installDriver);
   await page.evaluate(() => { for (const e of window.__game.flow.entries) e.player = false; });
   const result = await page.evaluate(async (maxT) => {
