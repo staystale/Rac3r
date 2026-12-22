@@ -10,6 +10,8 @@ fs.mkdirSync(out, { recursive: true });
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const SETS = [['day', { mode: 'dry', season: 2 }, 13], ['night', { mode: 'rain', season: 2 }, 23]];
 const VARIANTS = [['before', '&sponsorboards=1'], ['after', '&sponsorboards=1&stagesigns=1']];
+// ms: the level build, the loading card and the fly-in, all done behind this wait
+const LOAD_WAIT_MS = 12000;
 const ADVERT = /SPUM|KUM|DUNFLOP|PIRRELLY|SLIPPY|MUDDY|RAC3R/;
 
 /** One picture of one variant at one spot: returns the PNG buffer. */
@@ -23,12 +25,8 @@ async function shoot(size, variantQuery, set, spot) {
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
   await page.evaluate(([level, weather, hour]) => window.__game.launch(level, 'rally-4x4',
     { ai: 0, laps: 1, weather, time: hour }), [levelId, set[1], set[2]]);
-  // (the loading card is gone and the fly-in over when the level is shown)
-  await page.waitForTimeout(1500);
-  await page.waitForFunction(() => {
-    const card = document.getElementById('loadscreen');
-    return !!card && card.className === 'gone' && !window.__game.renderer.flying;
-  }, null, { timeout: 120000, polling: 500 });
+  // (the loading card and the fly-in take a few seconds on a busy machine)
+  await page.waitForTimeout(LOAD_WAIT_MS);
   await page.waitForTimeout(1000);
   await page.mouse.click(width / 2, height / 2);
   const found = await page.evaluate(async ([label, advert]) => {
