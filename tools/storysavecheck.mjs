@@ -147,8 +147,9 @@ check('restart keeps the card', JSON.stringify(S.restartSave(carded, 'real').car
   === JSON.stringify(carded.card));
 
 // the bank (?storybank): the limit curve, the terms, a loan through the save code, the prize share
-check('limit curve', B.limitOf(0) === 2000 && B.limitOf(15) === 4200 && B.limitOf(55) === 31600
-  && B.limitOf(100) === 100000 && B.limitOf(500) === 100000 && B.limitOf(-3) === 2000);
+check('limit curve (the top at rep 1,000)', B.limitOf(0) === 2000 && B.limitOf(50) === 2200
+  && B.limitOf(100) === 3000 && B.limitOf(200) === 5900 && B.limitOf(500) === 26500
+  && B.limitOf(1000) === 100000 && B.limitOf(2000) === 100000 && B.limitOf(-3) === 2000);
 const offers = B.offersAt(0).map((o) => [o.term.id, o.borrowed, o.total].join(':')).join(' ');
 check('terms at rep 0 (the mockup)', offers === 'short:2200:2420 medium:2000:2300 long:1600:1920');
 const bank = S.newSave('game');
