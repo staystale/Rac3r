@@ -1,7 +1,8 @@
 // gf2-standin.mjs - STAND-IN FRAMES in the Story fly (?flylive): home <-> a menu race on one
 // track, day and night, CPU x1 and x4. Every animation frame logs renderer.standInFrame (a frame
 // that still shows the renderer's coarse stand-in tiles) and the zoom it was drawn at. A frame
-// drawn from the flat overview (zoom under 0.28) does not set the flag, so it is counted apart.
+// drawn from the flat overview (zoom under 0.28) does not set the flag (it keeps the last one's),
+// so the flagged frames under 0.28 are counted apart.
 // node tools/scratch/gf2-standin.mjs   env: TRACK=monza  NIGHTS=0,0.9  RATES=1,4  REPEATS=1  SIZE=440x746
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 
@@ -13,7 +14,10 @@ const [WIDTH, HEIGHT] = (process.env.SIZE || '440x746').split('x').map(Number);
 const FLY_MS = 3500, HANDOVER_ZOOM = 0.28;
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
-const base = '&story=1&storyhub=1&flylive=1&menu=1&hubcar=hatch-rwd';
+// FLYSLOW=N: the fly N times slower (?flyslow=), its readying cap longer: a test that the landing
+// reaches no stand-in frames when it has the time
+const base = '&story=1&storyhub=1&flylive=1&menu=1&hubcar=hatch-rwd'
+  + (process.env.FLYSLOW ? '&flyslow=' + process.env.FLYSLOW : '');
 
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
@@ -80,10 +84,11 @@ const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
   const slow = window.__sf.filter(([now, gap]) => now >= t0 && now <= t1 && gap > 150)
     .map(([now, gap, , zoom]) => [Math.round(now - t0), Math.round(gap), +zoom.toFixed(2)]);
   const rows = window.__sf.filter(([now]) => now >= t0 && now <= t1);
-  const standIn = rows.filter((row) => row[2] && row[3] >= handover);
+  const standIn = rows.filter((row) => row[2]);
   const overview = rows.filter((row) => row[3] >= 0 && row[3] < handover);
   const gaps = rows.map((row) => row[1]).sort((one, two) => two - one);
   return { frames: rows.length, standInFrames: standIn.length,
+    standInUnder28: standIn.filter((row) => row[3] < handover).length,
     standInAt: standIn.slice(0, 6).map((row) => [Math.round(row[0] - t0), +row[3].toFixed(2)]),
     overviewFrames: overview.length, worst: Math.round(gaps[0] || 0),
     over50: gaps.filter((gap) => gap > 50).length, slowAt: slow.slice(0, 8) };

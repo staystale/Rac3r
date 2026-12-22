@@ -43,8 +43,8 @@ export function landingHelpers(ctx: LandingCtx) {
       return ctx.planFly(views.filter((place) => place.zoom >= ctx.FLY_HANDOVER));
     },
     /**
-     * Does a slice of the work: half of it on the overview's bands, half on the tiles (one of
-     * each at least), then a couple of uploads.
+     * Does a slice of the work: half of it on the overview's bands, a quarter on painting tiles
+     * and a quarter on uploading them (one of each at least).
      * @param sliceMs ms the slice may take
      * @returns true while some work is left
      */
@@ -54,10 +54,12 @@ export function landingHelpers(ctx: LandingCtx) {
       while (isOverviewLeft && performance.now() < overviewUntil) {
         isOverviewLeft = !ctx.warmOverview(1);
       }
-      const tilesUntil = performance.now() + half;
+      const tilesUntil = performance.now() + half / 2, uploadsUntil = tilesUntil + half / 2;
       let isPaintLeft = ctx.paintPlan(1);
       while (isPaintLeft && performance.now() < tilesUntil) isPaintLeft = ctx.paintPlan(1);
-      const isUploadLeft = ctx.uploadPlan(2);
+      // (the uploads: one at least, then while the slice lasts)
+      let isUploadLeft = ctx.uploadPlan(1);
+      while (isUploadLeft && performance.now() < uploadsUntil) isUploadLeft = ctx.uploadPlan(1);
       return isOverviewLeft || isPaintLeft || isUploadLeft;
     },
     /**
