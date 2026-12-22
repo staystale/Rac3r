@@ -30,6 +30,8 @@ export const REDBULLRING_SPEC: VenueSpec = {
   start: [0, -25],
   startOnLine: true,
   pitLane: 'Pit Lane',
+  // the pit lane cuts inside Turn 1 to join the climb (the road's measure folds there)
+  pitCuts: true,
   minR: 10,
   // real m (scaled with the map): EU-DEM 25 m fitted as 12 hills (rms 1.3 m on the lap)
   hills: [
@@ -47,6 +49,14 @@ export const REDBULLRING_SPEC: VenueSpec = {
     { kind: 'hump', x: -50, y: -800, r: 300, h: 4.8 },
   ],
   banks: [],
+  // service roads behind the pits and the paddock that end in nothing, double or cross another
+  // (found with venueaudit; game m, one point on each)
+  finish: {
+    drop: [[-39, -68], [-390, -314], [-256, -212], [-96, -134], [237, -246], [-66, -395],
+      [-250, -437], [-253, -473], [-285, -458], [-468, -387], [21, -260], [2, -402], [-216, -123],
+      [-162, -78], [-186, -107], [-226, -380], [-64, -217], [-164, -43],
+      [-288, -438], [15, -356], [-146, -216]],
+  },
   // the boards on the barriers at the first corner, the hairpin, Rauch, Schlossgold and Rindt
   boards: [
     { at: [-250, 30], label: 'PIRRELLY' },
