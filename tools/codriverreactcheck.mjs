@@ -34,6 +34,7 @@ async function playScene({ scene, speeds, seeds, frames }) {
   const tip = await import('/src/physics/tip.ts'), dmg = await import('/src/damage.ts');
   const roll = await import('/src/roll.ts'), veh = await import('/src/vehicle.ts');
   const react = await import('/src/game/codriverreact.ts');
+  const { LEVEL } = await import('/src/world/state.ts');
   const log = react.CODRIVERREACT_LOG, from = log.length;
   // (the clips load on real timers: one step asks for them, a real wait lets them come in)
   rt.step(1);
@@ -92,7 +93,7 @@ async function playScene({ scene, speeds, seeds, frames }) {
       rows.push({ what: `${scene} slide ${speed} m/s seed ${seed}`, seen, said: said(since) });
     }
   } else if (scene === 'wall') {
-    const segs = game.level.barriers.flatMap((barrier) => barrier._segs || []);
+    const segs = (LEVEL.barriers || []).flatMap((barrier) => barrier._segs || []);
     let near = null, best = Infinity;
     for (const seg of segs) {
       const mx = seg.ax + seg.dx / 2, my = seg.ay + seg.dy / 2, d = Math.hypot(mx - start.x, my - start.y);
