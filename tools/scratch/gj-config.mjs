@@ -38,6 +38,11 @@ const LAP = [822592410, 822592403, 822592404, 347958266, 822592398, 822592399, 8
 const lapIds = new Set([...LAP, 289111668]);
 const SKIP = raw.elements.filter((el) => el.tags?.highway === 'raceway' && !lapIds.has(el.id)
   && kept.includes(el)).map((el) => el.id);
+// map ways the venue audit flags (a tyre row in a stand, a service road ending in nothing or
+// doubled behind the pits): left out, found with gj-near.mjs
+const LEFT_OUT = [1187843388, 1187845230, 118398759, 380480403, 262847502, 262847503, 1187847638,
+  703209832];
+SKIP.push(...LEFT_OUT);
 const near = (el) => el.geometry.some((n) => inClip(toGame(n)));
 const rails = kept.filter((el) => ['guard_rail', 'wall', 'fence', 'tyres'].includes(el.tags?.barrier)
   && near(el)).map((el) => el.id);
