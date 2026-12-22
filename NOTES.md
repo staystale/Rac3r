@@ -690,6 +690,20 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Measured lessons
 
+- THE STORY FLY OVER REAL SCENERY (12-22, foreman): strips photographed from the game
+  (tools/transitart.mjs; 800 px shots - bigger never finish painting on the PC's software
+  renderer; each column shrunk in its own page - a whole scene at full size closed the browser;
+  a column sits over the stretch with the most track - a long stage's mean point is empty land).
+  The landing starts hundreds of metres short of the home: the hub's floor now runs 700 m N-S
+  with hedged grass / long-grass fields (the old 110 m edge showed the empty world past it). The
+  scenery's edge never trails the level's world edge (a small menu track showed its fence, run-off
+  and the void while lifting off). FRAME TIME on the PC: only with nothing else on it (with the
+  workers' browsers running even the idle menu read 100-150 ms); A/B of the fields on a quiet PC:
+  same within noise (one 1.27 s spike at x4 CPU did not repeat).
+- MERGING PARALLEL WORKERS (12-22): two workers appending to the same tables (cars, tracks)
+  conflict on every shared list; keep-both resolves most, but check list ends, closing brackets
+  and duplicate keys by hand (tsc found each), and give each worker its OWN new file names up front.
+
 - STORY STAGE 1 (?story, 12-21): own store `carsim.story.v1`; save = difficulty (locked), money, rep, licences, owned, done, tried, started. Name and race number live in the profile; the save code carries a copy and re-runs the name filter on paste (a hand-edited code cannot bring in a blocked name). Gate: locked -> Test Centre only (tried or backed out) -> open (driving licence). Menu-only gate. docs/specs/story-stage1.md.
 
 - LOADING ALL - PASSED 12-20 (owner: "both pass", with the FP bar), the default, no switch (12-20, worker FG, was ?loadall, ?tipms; ENGINE.md LOADING ALL, tools/scratch/fg-load.mjs): at CPU x4 on the PC the first frame after the fade cost 250-1100 ms of first-use builds and the first race step built the walls' reach field (0.3-2.4 s); both now happen behind the screen (first task over 100 ms after the fade 250 -> 120 ms Spa, 632 -> 137 hill climb), the earlier cars' marks tiles for the fly-in's whole path are made there too (fly-in tile cost 379 ms -> 0 on Dakar 1), the bar moves on counted work and the biggest jump falls 0.36 -> 0.24; first loads of long levels still plateau (hill climb field ~20 s in one task), second loads of a track use its kept stage times. Load time grows by what was moved; PC noise between runs was 2x, compare pairs only.
