@@ -12,15 +12,22 @@ export interface Home {
   caption: string;   // the line under the scene: what it is and where
   rep: number;       // the rep it opens at (0: the start home)
   cars: number;      // the cars it holds (the first home holds one)
+  rack: number;      // the tyre sets its rack holds (?storymoney; PROPOSALS: the owner may change)
 }
 
 export const HOMES: Home[] = [
-  { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14', rep: 0, cars: 1 },
-  { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY', rep: 15, cars: 1 },
-  { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE', rep: 35, cars: 2 },
-  { id: 'semi', name: 'SEMI WITH A DRIVE', caption: 'SEMI WITH A DRIVE', rep: 55, cars: 2 },
-  { id: 'detached', name: 'DETACHED + GARAGE', caption: 'DETACHED + GARAGE', rep: 75, cars: 4 },
-  { id: 'mansion', name: 'MANSION + GATES', caption: 'MANSION + GATES', rep: 95, cars: 8 },
+  { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14',
+    rep: 0, cars: 1, rack: 20 },
+  { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY',
+    rep: 15, cars: 1, rack: 30 },
+  { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE',
+    rep: 35, cars: 2, rack: 40 },
+  { id: 'semi', name: 'SEMI WITH A DRIVE', caption: 'SEMI WITH A DRIVE',
+    rep: 55, cars: 2, rack: 50 },
+  { id: 'detached', name: 'DETACHED + GARAGE', caption: 'DETACHED + GARAGE',
+    rep: 75, cars: 4, rack: 75 },
+  { id: 'mansion', name: 'MANSION + GATES', caption: 'MANSION + GATES',
+    rep: 95, cars: 8, rack: 100 },
 ];
 
 /**

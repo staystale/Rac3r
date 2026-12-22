@@ -1,0 +1,89 @@
+// menu/tyrerack.ts - THE STORY TYRE SHOP'S MONEY SIDE (?storymoney): the buy button's words and
+// lock, and the RACK of sets used before (one rack for all your cars, the size of your home):
+// FIT puts a rack set back on for free, SELL pays its share. No TRY in Story: you buy it or you
+// do not. The buying itself is story/tyrebuy.ts.
+import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
+import { startHome } from '../story/homes.ts';
+import { UNWORN, fitFromRack, meanWear, sellFromRack, setPrice, setValue, setOnCar } from
+  '../story/tyrebuy.ts';
+import { autoSave } from '../story/store.ts';
+import { sfx } from '../audiosfx.ts';
+import { addButton, addElement } from './widgets.ts';
+import { pounds } from './storystrip.ts';
+import type { Menu } from '../menu.ts';
+import type { OwnedCar, StorySave } from '../story/save.ts';
+
+/**
+ * The buy button's words and whether it is greyed, for the tyre looked at.
+ * @param save the save
+ * @param car the owned car
+ * @param tyreId the tyre looked at
+ * @returns the words and the lock
+ */
+export function buyState(save: StorySave, car: OwnedCar, tyreId: string):
+  { words: string; locked: boolean } {
+  const price = setPrice(tyreId), fitted = setOnCar(car);
+  const isSame = fitted.tyre === tyreId;
+  if (isSame && meanWear(fitted) <= UNWORN) return { words: 'ON THE CAR ✓', locked: true };
+  if (price > save.money) return { words: `${pounds(price)} · TOO DEAR`, locked: true };
+  return { words: `${isSame ? 'NEW SET' : 'BUY'} ${pounds(price)} ▶`, locked: false };
+}
+
+/**
+ * One rack row: the set's name and wear, FIT (free) and SELL (its share of the price).
+ * @param menu the menu context
+ * @param host the rack's place
+ * @param place the save, the car looked at and the row's rack place
+ * @param place.save the save
+ * @param place.carId the model looked at
+ * @param place.index the rack place (0 is the oldest)
+ * @param repaint redraws the shop's rack and buy button
+ */
+function addRackRow(menu: Menu, host: HTMLElement,
+  place: { save: StorySave; carId: string; index: number }, repaint: () => void): void {
+  const { save, carId, index } = place, set = save.rack![index];
+  const tyre = tyreOf(set.tyre), row = addElement(host, 'div', '');
+  row.style.cssText = 'display:flex;align-items:center;gap:5px;margin:3px 0';
+  const label = addElement(row, 'div', `${tyre.name.toUpperCase()} · `
+    + `${Math.round(meanWear(set) * 100)}% WORN`, 'sub');
+  label.style.cssText += ';flex:1;min-width:0;opacity:1';
+  const fits = tyreFits(tyre, ROSTER.find((each) => each.id === carId)!);
+  const fit = addButton(menu, row, fits ? 'FIT' : 'NO FIT', () => {
+    if (fitFromRack(save, carId, index)) done(repaint);
+  }, '', !fits);
+  const value = setValue(set);
+  const sell = addButton(menu, row, value > 0 ? `SELL +${pounds(value)}` : 'WORN OUT', () => {
+    if (sellFromRack(save, index) !== null) done(repaint);
+  }, '', value <= 0);
+  for (const button of [fit, sell]) button.style.cssText = 'min-height:32px;padding:4px 8px;'
+    + 'font-size:11px;flex:none';
+}
+
+/** A rack change is kept at once, with the wheel-gun sound, and the shop repaints. */
+function done(repaint: () => void): void {
+  autoSave();
+  sfx('upgrade');
+  repaint();
+}
+
+/**
+ * Draws the rack: its heading with the count and the size your home gives it, one row per set.
+ * @param menu the menu context
+ * @param host the rack's place (cleared and redrawn)
+ * @param shop the save and the model looked at
+ * @param shop.save the save
+ * @param shop.carId the model looked at
+ * @param repaint redraws the shop's rack and buy button
+ */
+export function paintRack(menu: Menu, host: HTMLElement,
+  shop: { save: StorySave; carId: string }, repaint: () => void): void {
+  host.innerHTML = '';
+  const rack = shop.save.rack ?? [];
+  addElement(host, 'div', `YOUR TYRE RACK · ${rack.length} OF ${startHome().rack} SETS`, 'sub')
+    .style.cssText += ';margin-top:8px;opacity:1';
+  if (!rack.length) addElement(host, 'div', 'EMPTY: A SET YOU REPLACE LANDS HERE', 'sub');
+  // (newest first: the oldest, last in the list, is the first to be sold when it is full)
+  for (let index = rack.length - 1; index >= 0; index--) {
+    addRackRow(menu, host, { save: shop.save, carId: shop.carId, index }, repaint);
+  }
+}

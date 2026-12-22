@@ -18,7 +18,7 @@ import {
 } from './statrows.ts';
 import { MENU_COL } from './palette.ts';
 import { pickedRef } from './buildpick.ts';
-import { levelsStoreOf } from './storycars.ts';
+import { levelsStoreOf, tyreSetOf } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 
 // a fitted pip's colour by its level, orange to gold (the pit mockup's bar)
@@ -156,7 +156,7 @@ export function addStatSections(menu: Menu, parent: HTMLElement, carId: string,
   const ctx = { menu, carId, open: taps.open, onReady: taps.repaint };
   for (const info of STATS) addStatSection(ctx, parent, info);
   const car = ROSTER.find((row) => row.id === carId)!;
-  const tyre = fittedTyre(car, (menu.profile.tyres || {})[carId]),
+  const tyre = fittedTyre(car, tyreSetOf(menu, carId).tyre),
     brand = TYRE_BRANDS.find((entry) => entry.id === tyre.brand)!;
   const tyres = addIconRow(parent, 'assets/pit/tyre.png', 'TYRES', false), text = tyres.text;
   const control = tyres.control;

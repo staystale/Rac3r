@@ -244,8 +244,11 @@ export const FIX = {
   // ?storymoney=1 (needs ?storybank=1; owner 12-22; docs/specs/upgrades.md "Prices"): in
   // Story the garage BUYS: a part costs the agreed upgrade price from your money (greyed with its
   // price when you cannot pay), is kept on the owned car and is a BARCLUNKS line; taking a part
-  // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the Test garage
-  // stays free to try; off, the Story garage tries parts for free as it was
+  // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the tyre shop
+  // BUYS too (no TRY): a set costs its price, the set it replaces goes on ONE rack all your cars
+  // share (its size is the home's), a rack set fits free or sells, a full rack sells its oldest
+  // (story/tyrebuy.ts, menu/tyrerack.ts); the Test garage stays free to try; off, the Story
+  // garage tries parts and tyres for free as it was
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
