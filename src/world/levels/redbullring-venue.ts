@@ -52,10 +52,10 @@ export const REDBULLRING_SPEC: VenueSpec = {
   // service roads behind the pits and the paddock that end in nothing, double or cross another
   // (found with venueaudit; game m, one point on each)
   finish: {
-    drop: [[-39, -68], [-390, -314], [-256, -212], [-96, -134], [237, -246], [-66, -395],
-      [-250, -437], [-253, -473], [-285, -458], [-468, -387], [21, -260], [2, -402], [-216, -123],
-      [-162, -78], [-186, -107], [-226, -380], [-64, -217], [-164, -43],
-      [-288, -438], [15, -356], [-146, -216]],
+    drop: [[-39, -68], [-256, -212], [237, -246], [-250, -437], [-253, -473], [-285, -458],
+      [21, -260], [-186, -107], [-64, -217], [-288, -438], [-146, -216], [94, -239],
+      [240, -209], [-210, -135], [20, -292],
+      [-165, -240]],
   },
   // the boards on the barriers at the first corner, the hairpin, Rauch, Schlossgold and Rindt
   boards: [

@@ -2,7 +2,7 @@
 // redbullring.json (the osmvenue config) for the Red Bull Ring (Spielberg, Austria) from a raw
 // Overpass download (highways, barriers, buildings, woods, parking, leisure; out geom).
 //   node tools/scratch/gj-config.mjs <raw all.json>
-// Run osmvenue after: node tools/osmvenue.mjs tools/venues/redbullring.json
+// Then gj-traps.mjs (the gravel traps), then osmvenue: node tools/osmvenue.mjs tools/venues/redbullring.json
 import fs from 'node:fs';
 
 const raw = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
@@ -46,10 +46,13 @@ SKIP.push(...LEFT_OUT);
 const near = (el) => el.geometry.some((n) => inClip(toGame(n)));
 const rails = kept.filter((el) => ['guard_rail', 'wall', 'fence', 'tyres'].includes(el.tags?.barrier)
   && near(el)).map((el) => el.id);
+// (the gravel traps written by gj-traps.mjs stay)
+const previous = fs.existsSync('tools/venues/redbullring.json')
+  ? JSON.parse(fs.readFileSync('tools/venues/redbullring.json', 'utf8')) : {};
 const config = { osm: 'redbullring.osm.json', out: 'src/world/levels/venues/redbullring.ts',
   exportName: 'REDBULLRING_VENUE', origin: ORIGIN, turnDeg: 0, clip: CLIP, reachM: 200,
   skip: SKIP, rails, traps: [],
   names: Object.fromEntries(Object.entries(NAMES).map(([id, name]) => [String(id), name])),
-  extra: [], layouts: { gp: { through: LAP.map((id) => NAMES[id]), avoid: [] } } };
+  extra: previous.extra || [], layouts: { gp: { through: LAP.map((id) => NAMES[id]), avoid: [] } } };
 fs.writeFileSync('tools/venues/redbullring.json', JSON.stringify(config, null, 2) + '\n');
 console.log('ways kept', kept.length, 'skipped raceways', SKIP.length, 'rails', rails.length);
