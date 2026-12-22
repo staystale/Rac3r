@@ -46,6 +46,8 @@ const LANDMARK_KINDS: Record<string, string> = { dunes: 'dunes', rocks: 'rocks',
   hoodoo: 'rocks', arch: 'rocks' };
 // off course: further than this from the route (m) for this long (s); the gates are 72 m wide
 const OFF_M = 80, OFF_HOLD_S = 3;
+// at most this many off-course warnings in one time off the route (a stuck car is not nagged)
+const OFF_MAX_SAID = 2;
 // the bearing to the next gate beyond this (rad) is a "bear left / right", under it a plain warning
 const BEAR_RAD = 0.35;
 // a hit of this much on the repair bill in one step is a big one
@@ -72,15 +74,15 @@ let nextTryS = 0;
 /** What the stage has told so far (reset with the run). */
 const RUN = { level: null as unknown, called: new Set<string>(),
   lastSaid: {} as Record<string, number>, turn: {} as Record<string, number>, freeAtS: 0,
-  lastEndS: -1e9, offSince: -1, offFor: 0,
+  lastEndS: -1e9, offSince: -1, offFor: 0, offSaid: 0,
   wasOffS: -1e9, missed: 0, bill: 0, event: {} as Record<string, number> };
 const hit: SubtrackHit = { dist: 0, side: 'left', trackDist: 0, seg: null };
 
 /** Forgets what was told (a new level, a restart). */
 function resetRun(): void {
   Object.assign(RUN, { level: LEVEL, called: new Set<string>(), lastSaid: {}, turn: {}, freeAtS: 0,
-    lastEndS: -1e9, offSince: -1, offFor: 0, wasOffS: -1e9, missed: 0, bill: game.car.dmgBill || 0,
-    event: {} });
+    lastEndS: -1e9, offSince: -1, offFor: 0, offSaid: 0, wasOffS: -1e9, missed: 0,
+    bill: game.car.dmgBill || 0, event: {} });
 }
 
 /**
@@ -173,7 +175,7 @@ function eventDue(idea: string, nowS: number): Due | null {
  * @returns what to say, or null
  */
 function offDue(nowS: number): Due | null {
-  if (RUN.offFor < OFF_HOLD_S || !cooled('off', nowS)) return null;
+  if (RUN.offFor < OFF_HOLD_S || RUN.offSaid >= OFF_MAX_SAID || !cooled('off', nowS)) return null;
   const heading = nextGateHeading();
   const rel = heading === null ? 0
     : relBearing(game.car.x + Math.cos(heading), game.car.y + Math.sin(heading));
@@ -244,6 +246,7 @@ function watch(nowS: number): void {
   } else {
     RUN.offSince = -1;
     RUN.offFor = 0;
+    RUN.offSaid = 0;
   }
   const missed = gateBook().missed;
   if (missed > RUN.missed) RUN.event.missed = nowS;
@@ -295,6 +298,7 @@ function say(due: Due, idea: string, nowS: number, speed: number): void {
   const phrase = variants[turn % variants.length];
   if (due.key) RUN.called.add(due.key);
   RUN.lastSaid[idea] = nowS;
+  if (idea === 'off') RUN.offSaid++;
   delete RUN.event[idea];
   const muted = CODRIVER.muted;
   if (!muted) {
