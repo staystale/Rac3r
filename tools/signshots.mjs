@@ -25,8 +25,10 @@ async function shoot(size, variantQuery, set, spot) {
     { ai: 0, laps: 1, weather, time: hour }), [levelId, set[1], set[2]]);
   // (the loading card is gone and the fly-in over when the level is shown)
   await page.waitForTimeout(1500);
-  await page.waitForFunction(() => document.getElementById('loadscreen').className === 'gone'
-    && !window.__game.renderer.flying, null, { timeout: 120000, polling: 500 });
+  await page.waitForFunction(() => {
+    const card = document.getElementById('loadscreen');
+    return !!card && card.className === 'gone' && !window.__game.renderer.flying;
+  }, null, { timeout: 120000, polling: 500 });
   await page.waitForTimeout(1000);
   await page.mouse.click(width / 2, height / 2);
   const found = await page.evaluate(async ([label, advert]) => {
