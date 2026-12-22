@@ -8,12 +8,13 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const [WIDTH, HEIGHT] = (process.argv[2] || '844x390').split('x').map(Number);
 const out = process.env.OUT || '.';
 fs.mkdirSync(out, { recursive: true });
-const server = await startServer(), browser = await launchBrowser();
+const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT },
     isMobile: true, hasTouch: true });
   const page = await context.newPage();
   page.on('pageerror', (error) => console.log('PAGE ERROR', error.message));
+  page.on('console', (msg) => { if (msg.type() === 'error') console.log('CONSOLE', msg.text()); });
   await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&loadscreen=0`
     + '&testgrounds2=1&night=0' + (process.env.EXTRA || ''), { timeout: 120000 });
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
