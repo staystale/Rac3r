@@ -47,7 +47,15 @@ export interface Mood {
   name: string; mood: string; isNight: boolean;
   traffic: [number, number]; litter: [number, number];
   style?: string;   // the traffic's style (ai/trafficStyle.ts TRAFFIC_STYLES), none = today's
+  extra?: 'litter' | 'cones' | 'town';   // a road extra: see ROAD_EXTRAS
 }
+
+// the road extras a version may have: the litter at the slider's top, cone tapers on the hard
+// shoulder (the highway lays them wherever the litter is above 0: highway/litter.ts), and dense
+// town traffic (the traffic slider's top)
+const ROAD_EXTRAS: Record<string, { traffic?: number; litter?: number }> = {
+  litter: { litter: LITTER_TOP }, cones: { litter: 1 },
+  town: { traffic: TRAFFIC_TOP } };
 
 // the versions on offer, one a day in turn (a name is never offered twice within the list);
 // names are short for the bank line, the mood line says the rest
@@ -68,7 +76,8 @@ export const MOODS: Mood[] = [
   { name: 'LAST TRAIN HOME', mood: 'EVERYONE IS TIRED, SOME ARE ASLEEP', isNight: true,
     traffic: [0.3, 0.6], litter: [0.5, 1.5] },
   { name: 'BANK HOLIDAY CRAWL', mood: 'EVERYBODY LEFT AT ONCE', isNight: false,
-    traffic: [1.2, 1.5], litter: [1, 2] },
+    traffic: [1.2, 1.5], litter: [1, 2],
+    extra: 'town' },
   { name: 'VAN DERBY', mood: 'VANS, VANS AND ONE MORE VAN', isNight: false,
     traffic: [0.9, 1.3], litter: [0.5, 1.5],
     style: 'Mvan' },
@@ -76,9 +85,10 @@ export const MOODS: Mood[] = [
     traffic: [0.2, 0.5], litter: [1.5, 3] },
   { name: 'COMMUTER SCRUM', mood: 'EVERYONE IS LATE FOR SOMETHING', isNight: false,
     traffic: [0.9, 1.3], litter: [0.5, 1],
-    style: 'Dfast' },
+    style: 'Dfast', extra: 'town' },
   { name: 'ROADWORKS SEASON', mood: 'CONES AS FAR AS YOU CAN SEE', isNight: false,
-    traffic: [0.6, 1.0], litter: [2, 3] },
+    traffic: [0.6, 1.0], litter: [2, 3],
+    extra: 'cones' },
   { name: 'THE STAG DO', mood: 'LOUD VANS AND LOUDER PASSENGERS', isNight: true,
     traffic: [0.8, 1.2], litter: [1, 2],
     style: 'Mvan' },
@@ -107,21 +117,22 @@ export const MOODS: Mood[] = [
     traffic: [0.9, 1.3], litter: [1.5, 2.5] },
   { name: 'RUSH HOUR PANIC', mood: 'ONE GAP, TWENTY DRIVERS', isNight: false,
     traffic: [1.3, 1.5], litter: [0.5, 1],
-    style: 'Dfast' },
+    style: 'Dfast', extra: 'town' },
   { name: 'LEARNER DRIVERS', mood: 'L PLATES AS FAR AS YOU CAN SEE', isNight: false,
     traffic: [0.6, 1.0], litter: [0, 0.5],
     style: 'Dsudden' },
   { name: 'MIDNIGHT MOVERS', mood: 'A SOFA ON EVERY SECOND VAN', isNight: true,
     traffic: [0.5, 0.9], litter: [2, 3],
-    style: 'Mvan' },
+    style: 'Mvan', extra: 'litter' },
   { name: 'SKIP LORRY ALLEY', mood: 'THINGS FALL OFF THINGS', isNight: false,
     traffic: [0.5, 0.9], litter: [2.5, 3],
-    style: 'Mrig' },
+    style: 'Mrig', extra: 'litter' },
   { name: 'MOTORHOME MARCH', mood: 'SLOW, WIDE AND CHEERFUL', isNight: false,
     traffic: [0.8, 1.2], litter: [0.5, 1],
     style: 'Dslow' },
   { name: 'LITTER LOUTS', mood: 'THE ROAD IS THE BIN', isNight: false,
-    traffic: [0.4, 0.8], litter: [2.5, 3] },
+    traffic: [0.4, 0.8], litter: [2.5, 3],
+    extra: 'litter' },
   { name: 'NIGHT OWLS', mood: 'FULL BEAM, NO APOLOGIES', isNight: true,
     traffic: [0.4, 0.8], litter: [0.5, 1.5] },
   { name: 'BOY RACER NIGHT', mood: 'BIG EXHAUSTS, SMALL ENGINES', isNight: true,
@@ -215,8 +226,11 @@ export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
   let pick = random() * LENGTHS.reduce((sum, length) => sum + length.weight, 0);
   const length = LENGTHS.find((each) => (pick -= each.weight) < 0) ?? LENGTHS[0];
   const hours = mood.isNight ? NIGHT_HOURS : DAY_HOURS;
-  const spec = { code: length.code, traffic: between(random, mood.traffic),
-    litter: between(random, mood.litter), isNight: mood.isNight };
+  const extra = ROAD_EXTRAS[mood.extra ?? ''] ?? {};
+  const drawn = { traffic: between(random, mood.traffic), litter: between(random, mood.litter) };
+  const spec = { code: length.code, isNight: mood.isNight,
+    traffic: Math.max(drawn.traffic, extra.traffic ?? 0),
+    litter: Math.max(drawn.litter, extra.litter ?? 0) };
   const hour = hours[Math.floor(random() * hours.length)];
   // (the road and its scenery after the rest: the scenery from those open at this rep)
   const road = ROADS[Math.floor(random() * ROADS.length)];
