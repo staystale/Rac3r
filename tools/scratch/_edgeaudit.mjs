@@ -86,7 +86,7 @@ function wallSegments(level) {
 function roadPoints(level) {
   const points = [];
   const sub = level.subtrack;
-  if (sub) for (const pt of sub.pts) points.push({ x: pt.x, y: pt.y, half: sub.width / 2 });
+  if (sub) for (const pt of sub.pts) points.push({ x: pt.x, y: pt.y, half: sub.width / 2, lap: true });
   for (const lane of level.lanes || []) {
     for (const [x, y] of lane.pts) points.push({ x, y, half: lane.width / 2 });
   }
@@ -98,12 +98,17 @@ function staticAudit(level) {
   const walls = wallSegments(level);
   const roads = roadPoints(level);
   let nearest = Infinity, nearSide = '-', nearAt = null, nearCount = 0, walled = 0;
+  let lapNearest = Infinity, lapNear = 0;
   let toKerb = Infinity;
   for (const road of roads) {
     const { side, inside } = edgeSide(road.x, road.y);
     const toFence = inside + L.RUNOFF_W - road.half;
     toKerb = Math.min(toKerb, inside - L.KERB_W - road.half);
     if (toFence < nearest) { nearest = toFence; nearSide = side; nearAt = [road.x, road.y]; }
+    if (road.lap) {
+      lapNearest = Math.min(lapNearest, toFence);
+      if (toFence <= NEAR_M) lapNear++;
+    }
     if (toFence > NEAR_M) continue;
     nearCount++;
     const end = fenceEnd(road.x, road.y, side);
@@ -111,7 +116,10 @@ function staticAudit(level) {
       walled++;
     }
   }
-  return { nearest, nearSide, nearAt, toKerb, nearCount, walled, samples: roads.length };
+  return {
+    nearest, nearSide, nearAt, toKerb, nearCount, walled, samples: roads.length,
+    lapNearest: +lapNearest.toFixed(1), lapNear,
+  };
 }
 
 /** Free-roam levels (no road): how much of the floor's perimeter has a wall within 15 m. */
