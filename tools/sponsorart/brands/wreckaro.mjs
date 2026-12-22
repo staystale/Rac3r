@@ -33,12 +33,15 @@ const SEAT = ['.....kkk....', '....krrrk...', '....krkrk...', '...krrkrrk..', '.
   '.kkkkkkkkkk.'];
 const SEAT_KEY = { k: '#14161a', r: RED.mid, d: RED.dark };
 
-/** @returns the WRECKARO sticker: a red bucket seat with a crack and a spring, die-cut */
+/** @returns the WRECKARO sticker: a cracked red seat with arms and a spring poking out, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  lay(pic, SEAT, 3, 0, SEAT_KEY);
-  lay(pic, ['.h', 'h.', '.h'], 14, 0, { h: '#c4cad4' });
+export function sticker(pic = newPic(20, 14)) {
+  lay(pic, ['....kkkkkkkk....', '...krrrrrrrrk...', '...krrrrkrrrrk..', '...krrrkrrrrrk..', '..kkrrrrkrrrrkk.',
+    '.kkrrrrrrrrrrkk.', '.krrkrrrrrrkrrk.', '.krrkrrrrrrkrrk.', '.krrrdddddddrrrk', '.kkkkkkkkkkkkkk.',
+    '..kk........kk..'], 2, 1, { k: '#14161a', r: RED.mid, d: RED.dark });
+  lay(pic, ['.h.', 'h..', '.h.', 'h..'], 16, 0, { h: '#c4cad4' });
   return pic;
 }
 

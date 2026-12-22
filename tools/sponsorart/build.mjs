@@ -31,7 +31,7 @@ const STICKER_SIZE = STICKER_PX, BOARD_SIZE = BOARD_PX;
 function stickerOf(id) {
   const design = DESIGNS[id];
   if (!design.SHAPED) return design.sticker();
-  const size = design.SIZE || { width: 18, height: 10 };
+  const size = design.STICKER_SIZE || { width: 18, height: 10 };
   const pic = new Pix(size.width, size.height);
   pic.shaped = true;
   design.sticker(pic);

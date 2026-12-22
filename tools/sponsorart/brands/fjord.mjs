@@ -1,8 +1,7 @@
 // brands/fjord.mjs - FJORD (the Ford parody): the blue chrome oval, but with a little fjord scene
 // behind the name: snowy mountains over dark water. The name is a white, slanted, bevelled script.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, ovalMask, polyMask, boardPlate, bevelText, textMask, outline, fillMask,
-  newPic, plate, chromeRim, ditherRamp, Mask, rimStops, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, ovalMask, polyMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, plate, chromeRim, ditherRamp, Mask, rimStops, fieldPlate, fieldRim } from '../style.mjs';
 
 const BLUE = rampOf(TONES.blue), NAVY = rampOf(TONES.navy), WHITE = rampOf('#fbfcfe', 0.4);
 const SKY = rampOf(TONES.sky), SIZE = { width: 312, height: 42 };

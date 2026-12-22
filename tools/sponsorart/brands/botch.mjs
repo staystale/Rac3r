@@ -27,12 +27,19 @@ function tapeRoll(pic, cx, cy, radius) {
   fillMask(pic, hole, '#0b0d12');
 }
 
-/** @returns the BOTCH sticker (18 x 10) */
+/** @returns the BOTCH sticker: a fat silver roll of tape with a torn tab, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  fieldPlate(pic, RED);
-  tapeRoll(pic, 5, 4.5, 3.4);
+export function sticker(pic = newPic(20, 14)) {
+  const ring = ovalMask(20, 14, 9.5, 6.8, 6.6, 6.2);
+  const hole = ovalMask(20, 14, 9.5, 6.8, 2.7, 2.5);
+  const tab = polyMask(20, 14, [[12, 11], [18, 9], [19, 13], [14, 13]]);
+  outline(pic, ring.plus(tab), '#0b0d12');
+  fillMask(pic, tab, TAPE.light);
+  bevelFill(pic, ring.minus(hole), TAPE);
+  outline(pic, ovalMask(20, 14, 9.5, 6.8, 4.6, 4.2), TAPE.dark);
+  fillMask(pic, hole, '#0b0d12');
   return pic;
 }
 

@@ -1,8 +1,7 @@
 // brands/ron.mjs - HONEST RON'S CAR SALES (a local dodgy dealer): yellow and red, bunting, a grin
 // under a moustache, and small print that says the quiet part.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, polyMask, badgePart, boardPlate, bevelText, textMask,
-  bevelFill, outline, fillMask, newPic, boxMask, plate } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, badgePart, boardPlate, bevelText, textMask, bevelFill, outline, fillMask, newPic, boxMask, plate } from '../style.mjs';
 
 const YELLOW = rampOf(TONES.yellow), RED = rampOf(TONES.red), SKIN = rampOf(TONES.skin);
 const BROWN = rampOf(TONES.brown), WHITE = rampOf('#fffdf2', 0.4), GREEN = rampOf(TONES.green);

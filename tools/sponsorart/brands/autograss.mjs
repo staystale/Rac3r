@@ -1,8 +1,7 @@
 // brands/autograss.mjs - AUTOGRASS (national, the Autoglass parody): white and red, and a
 // windscreen with grass growing up through the bottom edge. "We repair. We replace. We mow."
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, polyMask, boardPlate, bevelText, textMask, fillMask, newPic,
-  boxMask, plate, outline, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, boardPlate, bevelText, textMask, fillMask, newPic, boxMask, plate, outline, fieldPlate, fieldRim } from '../style.mjs';
 
 const RED = rampOf('#c8202c'), GREEN = rampOf('#3fa33a'), PALE = rampOf('#e9eef2');
 const GLASS = rampOf('#9fd3ee'), SIZE = { width: 312, height: 42 };

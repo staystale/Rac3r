@@ -1,8 +1,7 @@
 // brands/cash4clunkers.mjs - CASH 4 CLUNKERS (local): green money and gold, and a car flattened
 // under a big press plate with a banknote sticking out of it.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, boardPlate, bevelText, textMask, outline, fillMask, newPic,
-  boxMask, plate, GOLD, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, boardPlate, bevelText, textMask, outline, fillMask, newPic, boxMask, plate, GOLD, fieldPlate, fieldRim, ovalMask, bevelFill } from '../style.mjs';
 import { carSide } from '../motifs.mjs';
 
 const GREEN = rampOf(TONES.green), GOLDR = rampOf(TONES.gold), WHITE = rampOf('#fbfcfe', 0.4);
@@ -28,13 +27,21 @@ function pressedCar(pic, left, top, width) {
   }
 }
 
-/** @returns the CASH 4 CLUNKERS sticker (18 x 10) */
+/** @returns the CASH 4 CLUNKERS sticker: a big gold pound coin with a flattened car in front, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  fieldPlate(pic, GREEN);
-  pressedCar(pic, 2, 2, 14);
-  fillMask(pic, textMask(FACES.small, '4', { width: 18, height: 10 }, 7, 5, 1), GOLDR.hi);
+export function sticker(pic = newPic(20, 14)) {
+  const coin = ovalMask(20, 14, 11, 6, 6, 6);
+  outline(pic, coin, '#5a3a08');
+  bevelFill(pic, coin, rampOf('#f2c030'));
+  outline(pic, ovalMask(20, 14, 11, 6, 4.4, 4.4), '#b8861a');
+  fillMask(pic, textMask(FACES.big, '£', { width: 20, height: 14 }, 8, 2, 1), '#8a5a08');
+  const slab = boxMask(20, 14, 1, 9, 14, 4, 1);
+  outline(pic, slab, '#0b0d12');
+  bevelFill(pic, slab, rampOf('#d8262d'));
+  fillMask(pic, boxMask(20, 14, 3, 9, 8, 1, 0), '#b9dcf2');
+  for (const x of [1, 12]) fillMask(pic, boxMask(20, 14, x, 12, 3, 2, 0), '#2a2d34');
   return pic;
 }
 

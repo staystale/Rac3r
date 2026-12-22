@@ -24,15 +24,15 @@ function blueOval(pic, cx, cy, rx, ry, rim) {
   return whole.eroded(rim);
 }
 
-/** @returns the ESSNO sticker: a blue oval with a white rim and a big white NO, die-cut */
+/** @returns the ESSNO sticker: a bigger blue oval with a big white NO, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  blueOval(pic, 8.5, 4.5, 8.6, 4.6, 1);
-  const size = { width: 18, height: 10 };
-  fillMask(pic, textMask(FACES.small, 'NO', size, 5, 2, 1).shifted(0, 1), '#0b1d5a');
-  fillMask(pic, textMask(FACES.small, 'NO', size, 5, 2, 1), '#ffffff');
-  fillMask(pic, boxMask(18, 10, 4, 7, 9, 1, 0), RED.mid);
+export function sticker(pic = newPic(20, 14)) {
+  blueOval(pic, 9.5, 6.5, 9.6, 6.6, 1);
+  const size = { width: 20, height: 14 };
+  fillMask(pic, textMask(FACES.big, 'NO', size, 4, 3, 1).shifted(1, 1), '#0b1d5a');
+  fillMask(pic, textMask(FACES.big, 'NO', size, 4, 3, 1), '#ffffff');
   return pic;
 }
 

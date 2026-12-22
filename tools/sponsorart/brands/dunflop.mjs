@@ -49,15 +49,12 @@ function flat(pic, cx, cy, rx) {
   fillMask(pic, ovalMask(w, h, cx, cy, rx * 0.5, ry * 0.55), BLUE.mid);
 }
 
-/** @returns the DUNFLOP sticker (18 x 10): a white wing over a flat tyre */
+/** @returns the DUNFLOP sticker: one big white wing, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  wing(pic, 3, 6, 12);
-  const tyre = ovalMask(18, 10, 9, 7.5, 7.5, 2.4);
-  outline(pic, tyre, '#0b0d12');
-  fillMask(pic, tyre, '#2c2f37');
-  fillMask(pic, ovalMask(18, 10, 9, 7.5, 3, 1.2), BLUE.mid);
+export function sticker(pic = newPic(20, 14)) {
+  wing(pic, 3, 12, 16);
   return pic;
 }
 

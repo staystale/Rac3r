@@ -34,13 +34,12 @@ function palePatient(pic, cx, cy, radius) {
   fillMask(pic, ovalMask(w, h, cx + r * 0.95, cy - r * 0.6, Math.max(1, r * 0.12), Math.max(1.5, r * 0.2)), '#7fd8ff');
 }
 
-/** @returns the WANLEE sticker: a pale sick face with a big plaster and a drop of sweat, die-cut */
+/** @returns the WANLEE sticker: a pale sick face with a big plaster across it, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  lay(pic, ['..kkkkkk..', '.kppppbbk.', 'kppxpbbbxk', 'kpppbbbppk', 'kppbbbpppk', 'kppbbmmppk', '.kppppppk.',
-    '..kkkkkk..'], 3, 1, { k: '#0b0d12', p: '#cfd9d2', b: '#f0d6b8', x: '#14161a', m: '#14161a' });
-  lay(pic, ['s', 's'], 14, 3, { s: '#7fd8ff' });
+export function sticker(pic = newPic(20, 14)) {
+  palePatient(pic, 9.5, 7, 6.2);
   return pic;
 }
 

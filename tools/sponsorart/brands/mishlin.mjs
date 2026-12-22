@@ -34,13 +34,23 @@ function tyreStack(pic, cx, bottom, width) {
   for (const side of [-1, 1]) pic.path([[cx + side * width * 0.45, bottom - tall * 1.2], [cx + side * width * 0.7, bottom - tall * 1.8]], '#0b0d12', 1);
 }
 
-/** @returns the MISHLIN sticker (18 x 10): a stack of three white tyres with eyes */
+/** @returns the MISHLIN sticker: three white tyres stacked side-on, the top with googly eyes, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  fieldPlate(pic, BLUE);
-  lay(pic, ['...kkkkkk...', '..kwkwwkwk..', '..kkkkkkkk..', '.kwwwwwwwwk.', '.kkkkkkkkkk.',
-    'kwwwwwwwwwwk', 'kwgwwwwwwgwk', 'kkkkkkkkkkkk'], 3, 1, { k: '#0b0d12', w: '#f4f6fa', g: '#9aa1ad' });
+export function sticker(pic = newPic(20, 14)) {
+  [[2, 9, 16], [3.5, 5, 15], [1.5, 1, 15]].forEach(([left, top, width], level) => {
+    const tyre = boxMask(20, 14, left, top, width, 5, 2);
+    outline(pic, tyre, '#0b0d12');
+    bevelFill(pic, tyre, rampOf('#f4f6fa', 0.5));
+    for (let x = Math.ceil(left) + 2; x < left + width - 2; x += 3) pic.set(x, top + 3, '#9aa1ad');
+    if (level === 2) {
+      for (const dx of [4, 9]) {
+        fillMask(pic, boxMask(20, 14, left + dx, top + 1, 3, 3, 1), '#ffffff');
+        pic.set(left + dx + 1, top + 2, '#0b0d12');
+      }
+    }
+  });
   return pic;
 }
 

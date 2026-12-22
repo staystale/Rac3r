@@ -1,8 +1,7 @@
 // brands/arthurdally.mjs - ARTHUR DALLY MOTORS (local, old and respectable): racing green and
 // gold, and a snail in a top hat - he dallies.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate, GOLD, lineMask, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, boxMask, plate, GOLD, lineMask, fieldPlate, fieldRim } from '../style.mjs';
 
 const GREEN = rampOf('#1f6a45'), GOLDR = rampOf(TONES.gold), CREAM = rampOf('#fbf3d8', 0.4);
 const SIZE = { width: 312, height: 42 };

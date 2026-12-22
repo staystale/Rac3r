@@ -1,8 +1,7 @@
 // brands/creemoil.mjs - CREEM OIL (national, already in the game as a sky blue): cream and blue, and
 // a can of oil with a soft-serve swirl on top.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
 
 const BLUE = rampOf(TONES.sky), CREAM = rampOf('#fff1c8', 0.55), NAVY = rampOf('#1d4f8a');
 const SIZE = { width: 312, height: 42 };
@@ -33,12 +32,22 @@ function swirlCan(pic, left, top, width, height) {
     [cx + width * 0.08, top + height * 0.16]]), 0, CREAM);
 }
 
-/** @returns the CREEM OIL sticker (18 x 10) */
+/** @returns the CREEM OIL sticker: a big cone of soft-serve, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  fieldPlate(pic, BLUE);
-  swirlCan(pic, 4, 0, 10, 10);
+export function sticker(pic = newPic(20, 14)) {
+  const cone = polyMask(20, 14, [[5, 8], [15, 8], [10, 14]]);
+  outline(pic, cone, '#6a4a14');
+  fillMask(pic, cone, '#e0a850');
+  for (const [x1, y1, x2, y2] of [[7, 8, 11, 13], [10, 8, 12, 11], [13, 8, 9, 13], [10, 8, 7, 11]]) pic.line(x1, y1, x2, y2, '#a8742a', 1);
+  for (const [y, half] of [[7, 5.6], [4.6, 4.4], [2.6, 3]]) {
+    const coil = ovalMask(20, 14, 10, y, half, 1.9);
+    outline(pic, coil, '#8a7a50');
+    fillMask(pic, coil, CREAM.mid);
+    fillMask(pic, coil.minus(coil.shifted(0, 1)), CREAM.hi);
+  }
+  fillMask(pic, polyMask(20, 14, [[9, 1], [11, 1], [10.6, -1], [10, 0]]), CREAM.mid);
   return pic;
 }
 

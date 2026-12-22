@@ -1,8 +1,7 @@
 // brands/moanster.mjs - MOANSTER (energy drink; the Monster parody): black and neon green, claw
 // slashes, and a monster that cannot be bothered: a yawn with a tongue.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, lineMask, badgePart, boardPlate, bevelText, textMask,
-  bevelFill, outline, fillMask, newPic, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, lineMask, badgePart, boardPlate, bevelText, textMask, bevelFill, outline, fillMask, newPic, boxMask, plate, fieldPlate, fieldRim } from '../style.mjs';
 
 const NEON = rampOf(TONES.neon), WHITE = rampOf('#fbfcfe', 0.4), BLACK = rampOf('#1b2118');
 const SIZE = { width: 312, height: 42 };

@@ -2,8 +2,7 @@
 // and red with white letters; the comic touch is a wincing oil drop and scissors closing in.
 import { Pix } from '../../thumbart/pixels.mjs';
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, ovalMask, polyMask, lineMask, badgePart, boardPlate, bevelText, textMask,
-  bevelFill, outline, fillMask, newPic, boxMask, Mask, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, ovalMask, polyMask, lineMask, badgePart, boardPlate, bevelText, textMask, bevelFill, outline, fillMask, newPic, boxMask, Mask, fieldPlate, fieldRim } from '../style.mjs';
 
 const GREEN = rampOf(TONES.green), RED = rampOf(TONES.red), AMBER = rampOf(TONES.amber);
 const WHITE = rampOf('#fbfcfe', 0.4), STEEL = rampOf(TONES.steel);
@@ -65,28 +64,21 @@ function scissors(pic, left, top, length, thick) {
 const STICKER_DROP = ['...a...', '..aaa..', '..aaa..', '.aaaaaa'.slice(0, 7), 'aaaaaaa', 'aaaaaaa', 'aaaaaaa',
   '.aaaaa.'];
 
-/** @returns the CASTRAIT sticker (18 x 10) */
+/** @returns the CASTRAIT sticker: big scissors, tips open, red rings, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  const drop = new Mask(18, 10);
-  STICKER_DROP.forEach((row, rowAt) => [...row].forEach((cell, at) => {
-    if (cell === 'a') drop.add(1 + at, 1 + rowAt);
-  }));
-  outline(pic, drop, AMBER.line);
-  bevelFill(pic, drop, AMBER);
-  pic.set(2, 5, INK);
-  pic.set(6, 5, INK);
-  pic.rect(3, 7, 3, 1, INK);
-  // the scissors: two chunky crossed blades with dark edges and red rings
-  const blades = lineMask(18, 10, [[10, 1, 15, 8, 2], [10, 8, 15, 1, 2]]);
+export function sticker(pic = newPic(20, 14)) {
+  const blades = lineMask(20, 14, [[1, 4, 15, 10, 2], [1, 10, 15, 4, 2]]);
   outline(pic, blades, '#0b0d12');
-  fillMask(pic, blades, '#e6ebf1');
-  for (const y of [0, 7]) {
-    pic.rect(14, y, 3, 3, '#0b0d12');
-    pic.rect(15, y + 1, 1, 1, RED.mid);
-    pic.rect(14, y, 3, 1, RED.mid);
+  bevelFill(pic, blades, rampOf('#d4dae4'));
+  for (const y of [3.5, 10.5]) {
+    const ring = ovalMask(20, 14, 16, y, 3, 3);
+    outline(pic, ring, '#0b0d12');
+    fillMask(pic, ring, RED.mid);
+    fillMask(pic, ovalMask(20, 14, 16, y, 1.1, 1.1), '#0b0d12');
   }
+  pic.rect(8, 6, 2, 2, '#14161a');
   return pic;
 }
 

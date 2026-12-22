@@ -1,8 +1,7 @@
 // brands/spum.mjs - SPUM (budget tyres and oil, already in the game as grey with a yellow accent):
 // foam on top, and a tyre that is nearly round.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, badgePart, boardPlate, bevelText, textMask, bevelFill,
-  outline, fillMask, newPic, boxMask, plate, polyMask } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, badgePart, boardPlate, bevelText, textMask, bevelFill, outline, fillMask, newPic, boxMask, plate, polyMask } from '../style.mjs';
 
 const GREY = rampOf(TONES.grey), YELLOW = rampOf(TONES.yellow), INK = rampOf('#2a2f37');
 const SIZE = { width: 312, height: 42 };

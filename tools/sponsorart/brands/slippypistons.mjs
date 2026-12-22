@@ -1,8 +1,7 @@
 // brands/slippypistons.mjs - SLIPPY PISTONS (local): a black garage sign with an oily rainbow
 // sheen, and a piston that has just stepped on a banana skin.
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, polyMask, ovalMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate, lay, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, polyMask, ovalMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, boxMask, plate, lay, fieldPlate, fieldRim } from '../style.mjs';
 
 const YELLOW = rampOf(TONES.yellow), STEEL = rampOf(TONES.steel), WHITE = rampOf('#fbfcfe', 0.4);
 const SLICK = ['#8a3fd0', '#2fb6d8', '#4ed07a', '#f0d030', '#e8603a'];

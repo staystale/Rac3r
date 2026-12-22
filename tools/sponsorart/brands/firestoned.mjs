@@ -32,12 +32,18 @@ function flamingRock(pic, left, top, width, height) {
   pic.line(Math.round(x(0.38)), Math.round(y(0.84)), Math.round(x(0.62)), Math.round(y(0.84)), '#14161a', 1);
 }
 
-/** @returns the FIRESTONED sticker (18 x 10) */
+/** @returns the FIRESTONED sticker: a flame in dark glasses, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  fieldPlate(pic, rampOf('#8a1d1d'));
-  flamingRock(pic, 3, 0, 12, 10);
+export function sticker(pic = newPic(20, 14)) {
+  const flame = ovalMask(20, 14, 10, 9, 5.6, 4.8).plus(polyMask(20, 14, [[5, 8], [8, 4], [8.5, 0], [11, 3.5], [13, 1.5], [15, 8]]));
+  outline(pic, flame, '#7a1a08');
+  fillMask(pic, flame, '#e8501a');
+  fillMask(pic, ovalMask(20, 14, 10, 10, 3.4, 3.2).plus(polyMask(20, 14, [[7, 9], [10, 4], [13, 9]])), '#ffb02a');
+  fillMask(pic, boxMask(20, 14, 5, 7, 10, 3, 1), '#0b0d12');
+  pic.set(7, 7, '#8cc8ff');
+  pic.set(12, 7, '#8cc8ff');
   return pic;
 }
 

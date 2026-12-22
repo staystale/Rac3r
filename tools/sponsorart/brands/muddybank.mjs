@@ -1,8 +1,7 @@
 // brands/muddybank.mjs - MUDDY BANK (local): a stone bank front, up to its steps in mud, with mud
 // splats on its columns. "Stuck as wellies."
 import { FACES } from '../font.mjs';
-import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline,
-  fillMask, newPic, boxMask, plate, lay, fieldPlate, fieldRim } from '../style.mjs';
+import { TONES, rampOf, rimStops, ovalMask, polyMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, boxMask, plate, lay, fieldPlate, fieldRim, bevelFill } from '../style.mjs';
 
 const MUD = rampOf('#6b4a2a'), STONE = rampOf('#d8cfb8'), WHITE = rampOf('#fbfcfe', 0.4);
 const GOLDR = rampOf(TONES.gold), SIZE = { width: 312, height: 42 };
@@ -33,13 +32,20 @@ function mudBank(pic, left, top, width, height) {
   }
 }
 
-/** @returns the MUDDY BANK sticker: a stone bank front sinking into a mud mound, die-cut */
+/** @returns the MUDDY BANK sticker: a big brown mud splat with a gold coin sunk in it, die-cut */
 export const SHAPED = true;
+export const STICKER_SIZE = { width: 20, height: 14 };
 
-export function sticker(pic = newPic(18, 10)) {
-  lay(pic, ['......kk......', '....kkssk.....', '..kkssssssk...', '.kssssssssssk.', '.ksskssksskss.',
-    '.ksskssksskss.', 'kmmmsmmmmmsmmmk', 'kmmmmmmmmmmmmmk', '.kdddddddddddk.'], 2, 0,
-  { s: STONE.hi, m: MUD.light, d: MUD.dark, k: '#2a1a0a' });
+export function sticker(pic = newPic(20, 14)) {
+  const splat = ovalMask(20, 14, 9, 8, 8.4, 4.6).plus(ovalMask(20, 14, 4, 4.5, 2.6, 2.2)).plus(ovalMask(20, 14, 15.5, 4, 2, 2))
+    .plus(ovalMask(20, 14, 18, 8.5, 1.6, 1.6)).plus(ovalMask(20, 14, 3, 12, 1.5, 1.5)).plus(ovalMask(20, 14, 12, 12.4, 1.2, 1.4));
+  outline(pic, splat, '#2a1a0a');
+  bevelFill(pic, splat, MUD);
+  const coin = ovalMask(20, 14, 12, 6, 4, 4);
+  outline(pic, coin, '#5a3a08');
+  bevelFill(pic, coin, rampOf('#f2c030'));
+  fillMask(pic, boxMask(20, 14, 11, 4, 2, 5, 0), '#a07010');
+  fillMask(pic, boxMask(20, 14, 10, 8, 4, 1, 0), '#a07010');
   return pic;
 }
 
