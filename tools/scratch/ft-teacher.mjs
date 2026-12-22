@@ -510,7 +510,7 @@ await lesson('m4', 'tc3', async () => {
 }, 30);
 // ---- the box's reading time: a line at the start of lesson 1, a second and eight seconds on
 if (mode === 'hide') {
-  await launch('tc1');
+  await launch('tc6');
   await startRecorder();
   await set({ kind: 'idle' });
   await page.waitForFunction('window.__ft.last', null, { timeout: 20000 });
