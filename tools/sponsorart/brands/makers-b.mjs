@@ -109,21 +109,20 @@ function maclaren(pic, cx, cy, r) {
 
 // FREEARI (Ferrari): a standing grey donkey: very long upright ears, a long pale muzzle, a dark mane and a tufted tail
 function freeari(pic, cx, cy, r) {
-  const fur = '#a0a6b0', pale = '#f4efe6', dark = '#3a3f4a';
-  const legs = [4.5, 6.6, 10.2, 12.2].map((x) => ({ colour: fur, line: [x, 9, x, 12.6, 1.5] }));
+  const fur = '#a0a6b0', pale = '#f4efe6', dark = '#3a3f4a', legs = [4, 6.6, 10.2, 12.8];
   figure(pic, cx, cy, r, [
-    { colour: fur, line: [3.4, 6.8, 1.6, 10, 1.1] },
-    { colour: dark, oval: [1.6, 10.4, 0.9, 1.2] },
-    ...legs,
-    ...[4.5, 6.6, 10.2, 12.2].map((x) => ({ colour: dark, line: [x - 0.5, 12.8, x + 0.5, 12.8, 1] })),
-    { colour: fur, oval: [8.2, 7.6, 5.4, 2.7] },
-    { colour: fur, poly: [[11, 7], [12, 3.6], [14.4, 3.4], [14, 8]] },
-    { colour: fur, poly: [[13, 3.4], [18, 5.2], [18, 7.4], [13.6, 6.8]] },
-    { colour: pale, poly: [[15.8, 5.6], [18.2, 5.8], [18.2, 7.6], [15.8, 7.2]] },
-    { colour: fur, line: [13, 3.2, 12.4, 0.8, 1.5] },
-    { colour: fur, line: [14.6, 3, 15.4, 0.8, 1.5] },
-    { colour: dark, line: [12, 4.2, 11.4, 6.6, 1.1] },
-    { colour: INK, oval: [14.8, 4.8, 0.5, 0.5] },
+    { colour: fur, line: [3.4, 5.8, 1.6, 9.4, 1.1] },
+    { colour: dark, oval: [1.6, 9.8, 0.9, 1.2] },
+    ...legs.map((x, i) => ({ colour: i % 2 ? fur : '#8a919d', line: [x, 7.6, x, 12.4, 1.3] })),
+    ...legs.map((x) => ({ colour: dark, line: [x - 0.6, 12.8, x + 0.6, 12.8, 1] })),
+    { colour: fur, oval: [8.4, 6.2, 5.2, 2] },
+    { colour: fur, poly: [[11.4, 6], [12.2, 2.8], [14.6, 3], [14, 7.6]] },
+    { colour: fur, poly: [[13, 2.8], [18.6, 5.4], [18.6, 7.8], [14.4, 6.8]] },
+    { colour: pale, poly: [[16.4, 5.8], [18.8, 6], [18.8, 8], [16.6, 7.6]] },
+    { colour: fur, line: [13.2, 3, 12.4, 0.8, 1.6] },
+    { colour: fur, line: [14.6, 2.8, 15.6, 0.8, 1.6] },
+    { colour: dark, line: [12.2, 3.4, 11.4, 6, 1.1] },
+    { colour: INK, oval: [15, 4.6, 0.5, 0.5] },
   ]);
 }
 
