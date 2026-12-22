@@ -6,7 +6,7 @@ const MUD_PLOUGH = 0.35, THICK_MUD_PLOUGH = 0.9;
 export type SurfaceId =
   | "lab" | "racetarmac" | "tarmac" | "dirt" | "gravel" | "grass" | "grassShort" | "grassLong"
   | "kerb" | "ice" | "packedSnow" | "snow" | "wet" | "mud" | "thickMud" | "broken" | "concrete"
-  | "sand" | "bush" | "salt";
+  | "sand" | "bush" | "salt" | "saltlake";
 const COL_GRAVEL_TRACK = '150,134,106';   // rgb of a rut ploughed through gravel — warm, not black
 const COL_GRASS_SCUFF  = '92,112,66';     // rgb of torn turf
 // =============================================================================================
@@ -147,6 +147,10 @@ export const SURFACES: Record<SurfaceId, Surface> = {
   // it through to the dirt below, or by the dirt's chance to mud)
   salt:       { id: 'salt', label: 'SALT CRUST', mu: 0.56, peakK: 2.10, longK: 1.15, plough: 0,
     rough: 0.009, mark: MARK_SALT, spray: SPRAY_SALT },
+  // SALT LAKE (the dried lake bed's cracked mud under its salt, the playa look): as the crust until
+  // ?saltsplit, then a touch less grip and softer (wear.ts, dig.ts saltLakeWornTo)
+  saltlake:   { id: 'saltlake', label: 'SALT LAKE', mu: 0.56, peakK: 2.10, longK: 1.15, plough: 0,
+    rough: 0.009, mark: MARK_SALT, spray: SPRAY_SALT },
   // RALLY GRAVEL — a loose layer over a hard base. Drivable FAST, and only sideways.
   gravel:     { id: 'gravel', label: 'RALLY GRAVEL', mu: 0.62, peakK: 2.40, longK: 1.30,
     plough: 0.25, rough: 0.012, mark: MARK_GRAVEL, spray: SPRAY_GRAVEL },
@@ -250,6 +254,7 @@ export const WET_MU: Record<SurfaceId, { damp: number; puddle: number }> = {
   gravel: { damp: 0.59, puddle: 0.50 },
   dirt: { damp: 0.42, puddle: 0.38 },
   salt: { damp: 0.42, puddle: 0.38 },
+  saltlake: { damp: 0.42, puddle: 0.38 },
   grass: { damp: 0.34, puddle: 0.34 },
   grassShort: { damp: 0.34, puddle: 0.34 },
   grassLong: { damp: 0.36, puddle: 0.36 },

@@ -28,7 +28,7 @@ export interface AxleGround {
 export interface AxleGroundSet { F: AxleGround; R: AxleGround; wheels: GroundNums[] }
 
 // grounds a SPINNING tyre digs into (physics/wheelspin.ts)
-export const LOOSE_SPIN = new Set(['gravel', 'dirt', 'salt']);
+export const LOOSE_SPIN = new Set(['gravel', 'dirt', 'salt', 'saltlake']);
 
 /** What the car carries for this (a vehicle.ts Car and a world/types.ts CarBody both have them). */
 interface GripCar {
