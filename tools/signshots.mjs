@@ -1,5 +1,5 @@
 // signshots.mjs - a rally stage's signs before (&sponsorboards=1) and after (&stagesigns=1 too),
-// side by side, at both phone sizes, day (dry) and night (rain). The car stands 12 m before each
+// side by side, at both phone sizes, day (dry) and night (rain). The car stands 6 m before each
 // spot. OUT=<folder> node tools/signshots.mjs <levelId> <tag> <label|ADVERT|SIGN ...> (SIGN: the yellow crest sign)
 import fs from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
@@ -38,7 +38,7 @@ async function shoot(size, variantQuery, set, spot) {
       : label === 'SIGN' ? cones[0] : boards.find((prop) => prop.label === label);
     if (!pick) return null;
     const dist = tw.querySubtrack(level.subtrack, pick.x, pick.y).trackDist;
-    const pose = tw.onTrack(level.subtrack, dist - 12, 0, {});
+    const pose = tw.onTrack(level.subtrack, dist - 6, 0, {});
     Object.assign(game.car, { x: pose.x, y: pose.y, heading: pose.rot, vx: 0, vy: 0, yawRate: 0 });
     return { dist, label: pick.label || label, rot: pick.rot };
   }, [spot, ADVERT.source]);
