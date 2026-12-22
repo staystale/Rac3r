@@ -717,7 +717,16 @@ export function stepResults() {
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
       menu: () => enterMenu(),
-      ...storyResultOf(flow),
-      noRestart: FIX.storycosts && (flow as { endWhy?: string }).endWhy === 'busted',
+      ...storyResultOf(flow), ...bustedAction(flow),
       tableShown: jingle ? onceOf(jingle) : undefined });
+}
+
+/**
+ * ?storycosts: a bust ends the run with no RETRY.
+ * @param flow the finished flow
+ * @returns the results action's noRestart part
+ */
+function bustedAction(flow: object): { noRestart?: boolean } {
+  return FIX.storycosts && (flow as { endWhy?: string }).endWhy === 'busted'
+    ? { noRestart: true } : {};
 }

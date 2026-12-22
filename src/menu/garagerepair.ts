@@ -36,7 +36,8 @@ export function addRepairRow(menu: Menu, panel: HTMLElement, carIdOf: () => stri
     row.style.display = save && isLocked(car) ? '' : 'none';
     if (!save || !car || !isLocked(car)) return;
     const owed = car.owed ?? 0;
-    const parts = HURT_STATS.filter((_, part) => (car.hurt?.[part] ?? 0) >= HURT_SHOWN);
+    const parts = HURT_STATS.filter((stat) => (car.hurt?.[HURT_STATS.indexOf(stat)] ?? 0)
+      >= HURT_SHOWN);
     note.textContent = 'DAMAGED · OWES ' + pounds(owed) + (parts.length ? ' · '
       + parts.join(', ').toUpperCase() : '') + ' · LOCKED UNTIL REPAIRED';
     button.textContent = 'REPAIR ' + pounds(owed);

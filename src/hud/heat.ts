@@ -99,8 +99,9 @@ export function drawHudBusted(ctx: CanvasRenderingContext2D, game: HudGame, widt
     x + boxWidth / 2, y + fontSize * 2.05,
     { size: Math.round(fontSize * 0.85), weight: 700, align: 'center', col: HUDCOL.value,
       maxW: boxWidth - 10 });
-  drawHudLabel(ctx, `FINE -${fineMark()}${busted.fine}` + (busted.charged ? '' : '  ·  TEST MODE: NOT'
-    + ' CHARGED'), x + boxWidth / 2, y + fontSize * 3.0,
+  const charge = busted.charged ? '' : '  ·  TEST MODE: NOT CHARGED';
+  drawHudLabel(ctx, `FINE -${fineMark()}${busted.fine}` + charge, x + boxWidth / 2,
+    y + fontSize * 3.0,
     { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: HUDCOL.danger,
       maxW: boxWidth - 10 });
 }

@@ -93,7 +93,8 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   addElement(panel, 'h2', 'HIGHWAY RUN');
   if (version && car && FIX.storycosts && isLocked(car)) {
     addElement(panel, 'h2', 'HIGHWAY RUN');
-    addElement(panel, 'div', 'THIS CAR OWES REPAIRS: REPAIR IT IN THE GARAGE, OR PICK ANOTHER CAR', 'sub');
+    addElement(panel, 'div',
+      'THIS CAR OWES REPAIRS: REPAIR IT IN THE GARAGE, OR PICK ANOTHER CAR', 'sub');
     addButton(menu, panel, '◀ BACK', back);
     return;
   }

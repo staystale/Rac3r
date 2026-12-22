@@ -305,16 +305,30 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   }
   startJingleIfAsked(grid, act);
   addElement(panel, 'div', highwayVerdict(flow, racers), 'sub');
-  if (act.costs) addCostLines(panel, act.costs.settlement());
-  else if (act.story) addPayLines(panel, act.story);
-  else addRepairsLine(panel, racers);
-  if (act.costs) addCostButtons(menu, panel, act.costs, { leave: () => menu.homeBack!('home'),
+  if (act.costs) addCostsAndButtons(menu, panel, act, () => showHighwayTable(menu, flow, act));
+  else {
+    if (act.story) addPayLines(panel, act.story);
+    else addRepairsLine(panel, racers);
+    addResultsButtons(menu, panel, act);
+  }
+}
+
+/**
+ * ?storycosts: a Story run's costs and ACCEPT / RETRY under the results (no RETRY after a bust).
+ * @param menu the menu context
+ * @param panel the results pane
+ * @param act the results actions (costs set)
+ * @param again shows these results again
+ */
+function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
+  again: () => void) {
+  addCostLines(panel, act.costs!.settlement());
+  addCostButtons(menu, panel, act.costs!, { leave: () => menu.homeBack!('home'),
     retry: act.noRestart ? null : () => {
       hideMenu(menu);
       act.restart();
     },
-    again: () => showHighwayTable(menu, flow, act) });
-  else addResultsButtons(menu, panel, act);
+    again });
 }
 
 /**
