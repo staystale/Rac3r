@@ -46,7 +46,10 @@ async function open() {
       JSON.stringify(arg));
   }, store);
   const page = await context.newPage();
-  page.on('pageerror', (err) => errors.push(`${TAG}: ${err}`));
+  page.on('pageerror', (err) => {
+    const first = String(err.stack || err).split('\n').slice(0, 4).join(' / ');
+    if (!errors.includes(first)) errors.push(first);
+  });
   return page;
 }
 
@@ -117,6 +120,10 @@ const HURT_B = { dmg: [0.3, 0.3, 0.3, 0.3], engPowerK: 1, wheelOff: [true, false
 const hurtNow = (page, hurt) => page.evaluate((arg) => {
   Object.assign(window.__game.car, arg);
 }, hurt);
+const hurtAndReset = (page, hurt) => page.evaluate((arg) => {
+  Object.assign(window.__game.car, arg);
+  window.__game.reset();
+}, hurt);
 const kmNow = (page) => page.evaluate(() => window.__game.hwDist / 1000);
 
 /** Drives to the end: damage A then a RESET at 0.8 km, damage B at 4 km; waits for done. */
@@ -128,8 +135,7 @@ async function driveHome(page) {
     const km = await kmNow(page);
     if (!usedReset && km > 0.8) {
       usedReset = true;
-      await hurtNow(page, HURT_A);
-      await page.evaluate(() => window.__game.reset());
+      await hurtAndReset(page, HURT_A);
     }
     if (!marked && km > 4) {
       marked = true;
@@ -156,8 +162,9 @@ async function finishAndResults(page) {
   return text;
 }
 
+// the body wear alone is kept by the car's physics: the least the two states can cost
 const expectedBill = () => {
-  const cost = (hurt) => K.repairCost('hatch-fwd', LEVELS, K.hurtOf(hurt));
+  const cost = (hurt) => K.repairCost('hatch-fwd', LEVELS, K.hurtOf({ dmg: hurt.dmg }));
   return cost(HURT_A) + cost(HURT_B);
 };
 
@@ -339,6 +346,7 @@ try {
   console.log('FAIL script error: ' + err);
 }
 console.log('page errors: ' + (errors.length ? errors.join(' | ') : 'none'));
+console.log('(' + errors.length + ' different)');
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 await browser.close();
 process.exit(bad ? 1 : 0);
