@@ -6,6 +6,10 @@ import { roundStackSprite } from './tyresprite.ts';
 import type { MakeSprite } from './tyresprite.ts';
 import type { RenderCone } from './types.ts';
 
+// the ring round the stack the TYRE RACK looks at: the hub's highlight gold, device px thick and
+// this far outside the stack
+const PICK_RING = '#ffd23a', PICK_RING_PX = 2, PICK_GAP_PX = 3;
+
 /**
  * Draws a rack stack at the origin (the context is already at the stack's place).
  * @param view the render view (its context and device pixel ratio)
@@ -20,5 +24,12 @@ export function drawRackStack(view: { ctx: CanvasRenderingContext2D; dpr: number
   if (cone.tyres) drawStackShadow(view.ctx, unit, cone.tyres);
   const side = sprite.size / view.dpr;
   view.ctx.drawImage(sprite.c, -side / 2, -side / 2, side, side);
+  if (cone.picked) {
+    view.ctx.strokeStyle = PICK_RING;
+    view.ctx.lineWidth = PICK_RING_PX / view.dpr;
+    view.ctx.beginPath();
+    view.ctx.arc(0, 0, side / 2 + PICK_GAP_PX / view.dpr, 0, Math.PI * 2);
+    view.ctx.stroke();
+  }
   return true;
 }
