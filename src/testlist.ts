@@ -609,15 +609,14 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'tyrebrand',
     added: '2026-12-22',
-    name: 'Tyre branding SAMPLES: a tyre shows its brand colour (?tyrebrand=1)',
-    where: 'Test link + &tyrebrand=1: a race (the wheels), a wheel torn off, and with &story=1&'
-      + 'storyhub=1&storybank=1&storymoney=1 your home (the tyre stacks)',
-    try: 'Look at a car\'s wheels in a race: the tread line takes its tyre\'s brand colour (SPUM '
-      + 'grey, KUM orange, DUNFLOP blue, PIRRELLY yellow ...). A torn-off wheel lying flat and a '
-      + 'rolling tyre carry the same colour; at home each stack of the rack shows a short arc of '
-      + 'its brand on the sidewall. For looking only: the owner decides if it goes on.',
-    wrong: 'A colour so strong it is not subtle, a wheel that looks different from the '
-      + 'others of the same car, a frame-rate drop in a race, anything different without the '
-      + 'switch.',
+    name: 'Tyre branding SAMPLES: a tyre lying on its side shows its brand (?tyrebrand=1)',
+    where: 'Test link + &tyrebrand=1: a wheel torn off in a race, and with &story=1&storyhub=1&'
+      + 'storybank=1&storymoney=1 your home (the tyre stacks)',
+    try: 'Mounted wheels stay plain. A tyre lying on its side shows a short arc of its brand '
+      + 'colour on the sidewall (SPUM grey, KUM orange, DUNFLOP blue, PIRRELLY yellow ...): at '
+      + 'home each stack of the rack, and a wheel torn off a car lying flat. For looking '
+      + 'only: the owner decides if it goes on.',
+    wrong: 'A colour on a mounted wheel, an arc too faint to find on a lying tyre, a frame-rate '
+      + 'drop in a race, anything different without the switch.',
   },
 ];

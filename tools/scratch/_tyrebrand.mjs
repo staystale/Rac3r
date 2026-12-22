@@ -1,7 +1,7 @@
-// _tyrebrand.mjs - ?tyrebrand SAMPLES: how a tyre carries its brand. One contact sheet of crops
-// of the real game, each at game size and enlarged 3x (nearest pixel): a car's wheels in a race
-// with each brand (and with the switch off), a rack of stacks at home, a thrown-off wheel and a
-// rolling tyre. Nothing is changed in the game with the switch off.
+// _tyrebrand.mjs - ?tyrebrand SAMPLES: a tyre carries its brand on its sidewall, so only a tyre
+// lying on its side shows it. One contact sheet of crops of the real game, each at game size and
+// enlarged 3x: a car's mounted wheels (plain, as ever), then lying tyres and lying wheels of each
+// brand beside the car, and the home rack close up and whole. Nothing is changed in the game with the switch off.
 // node tools/scratch/_tyrebrand.mjs  -> tools/scratch/tyrebrand-shots/sheet.png (and the crops)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -49,7 +49,7 @@ for (const mode of ['off', 'on']) {
   await page.waitForTimeout(1500);
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
   await page.waitForTimeout(8000);
-  for (const tyre of mode === 'off' ? ['pre-spun'] : TYRES) {
+  for (const tyre of mode === 'off' ? ['pre-spun'] : ['road-sport']) {
     await page.evaluate(async (tyreId) => {
       const cars = await import('/src/cars.ts');
       window.__game.car.spec.tyre = cars.TYRES.find((each) => each.id === tyreId);
@@ -58,11 +58,21 @@ for (const mode of ['off', 'on']) {
     await crop(page, `car ${mode} ${tyre}`, { x: 422 - 40, y: 195 - 28, width: 80, height: 56 });
   }
   if (mode === 'on') {
-    // a wheel torn off (the sim throws it with the car's own tyre): lying flat, then rolling
-    await page.evaluate(() => { window.__game.car.wheelOff[0] = true;
-      window.__game.car.wheelSpawn = [0]; });
-    await page.waitForTimeout(150);
-    await crop(page, 'thrown wheel on', { x: 422 - 80, y: 195 - 60, width: 160, height: 120 });
+    // lying tyres and lying wheels (what a torn-off wheel becomes), one of each brand, in rows
+    // beside the car (the sim's own thrown wheel carries the same fields: game/sim.ts looseRim)
+    await page.evaluate(async (tyreIds) => {
+      const cars = await import('/src/cars.ts'), tyreBrand = await import('/src/render/tyrebrand.ts');
+      const car = window.__game.car;
+      tyreIds.forEach((id, i) => {
+        const brand = tyreBrand.brandColourOf(cars.TYRES.find((each) => each.id === id));
+        const x = car.x + (i - 2.5) * 1.5;
+        window.__game.cones.add({ x, y: car.y + 3.2, vx: 0, vy: 0, mode: 'flat', brand });
+        window.__game.cones.add({ x, y: car.y + 5, vx: 0, vy: 0, mode: 'flat', rimCol: '#c9c9d2',
+          spokes: 'five', wheelD: 0.62, rimD: 0.4, tyreW: 0.2, brand });
+      });
+    }, TYRES);
+    await page.waitForTimeout(600);
+    await crop(page, 'lying tyres and wheels on', { x: 422 - 80, y: 195 + 10, width: 160, height: 90 });
   }
   await context.close();
 }
@@ -85,6 +95,13 @@ for (const mode of ['off', 'on']) {
       height: to.y - from.y };
   });
   await crop(page, 'home stacks on', box);
+  const near = await page.evaluate(async () => {
+    const hub = await import('/src/game/hubscene.ts'), from = hub.screenAt(37.5, 43.8);
+    const to = hub.screenAt(46, 47.5);
+    return { x: Math.max(0, from.x), y: Math.max(0, from.y), width: to.x - from.x,
+      height: to.y - from.y };
+  });
+  await crop(page, 'home stacks close', near);
   await context.close();
 }
 

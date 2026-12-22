@@ -10,6 +10,7 @@ import { drawCrestBoard, SIGN_SIZE_K } from './crestsign.ts';
 import { drawKeepLeftPost } from './keepleftpost.ts';
 import { drawStackShadow } from "./stackshadow.ts";
 import { pdisc, tyreSprite } from "./tyresprite.ts";
+import { drawRackStack } from "./rackstack.ts";
 import type { ObjSprite } from "./tyresprite.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { shade } from "../render.ts";   // read only at draw time (no load-time cycle)
@@ -144,6 +145,10 @@ function pixelObjectSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite | null 
  * @returns whether it was a pixel object and was drawn
  */
 function drawPixelObject(env: ObjectsCtx, cone: RenderCone) {
+  if (cone.rack !== undefined && cone.kind === 'tyrestack') {
+    return drawRackStack(env.view, env.PPMz() / SPRITE_PPM, cone,
+      (key, size, paint) => objSprite(env, key, size, paint));
+  }
   const sprite = pixelObjectSprite(env, cone);
   if (!sprite) return false;
   const unit = env.PPMz() / SPRITE_PPM;
