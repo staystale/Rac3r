@@ -7,6 +7,9 @@
 //   node tools/classcheck.mjs --grid      also deals a 19-car VS AI field for every car through
 //                                         game/grid.ts aiCarIds with the switch on, and fails on
 //                                         any AI car outside the player's class
+//   node tools/classcheck.mjs --road     only the road cars' coverage (tools/verify.mjs): each road
+//                                         car (a roster row of cls road) in exactly one class;
+//                                         race versions are classes of their own, not counted
 // Classes under 4 cars are marked "thin"; a one-car class races one-make.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -70,6 +73,23 @@ function findGaps() {
 }
 
 /**
+ * The road coverage test: each road car (a roster row of cls road) is in exactly one class's
+ * cars. A race version is a build key of a series' class, never counted against its road car.
+ * @returns {string[]} the problems (empty when each road car is in exactly one class)
+ */
+function findRoadGaps() {
+  const problems = [], roadRows = ROSTER.filter((row) => row.cls === 'road');
+  for (const row of roadRows) {
+    const homes = CAR_CLASSES.filter((carClass) => carClass.cars.includes(row.id))
+      .map((carClass) => carClass.family + ' / ' + classLabel(carClass));
+    if (homes.length !== 1) problems.push(row.id + ' is in ' + homes.length + ' classes'
+      + (homes.length ? ': ' + homes.join(', ') : ''));
+  }
+  if (!problems.length) console.log(`road cars: ${roadRows.length}, each in exactly one class`);
+  return problems;
+}
+
+/**
  * One class's lines: its cars with their numbers, and its spread.
  * @param {object} carClass the class
  * @param {Record<string, object>} stats garage numbers by car id
@@ -121,6 +141,11 @@ async function checkGrids() {
   return wrong;
 }
 
+if (process.argv.includes('--road')) {
+  const roadGaps = findRoadGaps();
+  if (roadGaps.length) console.log('GAPS:\n  ' + roadGaps.join('\n  '));
+  process.exit(roadGaps.length ? 1 : 0);
+}
 const measure = process.argv.includes('--measure');
 const stats = measure ? measureAll() : CAR_STATS;
 console.log(`car classes: ${CAR_CLASSES.length}; 0-100 / top `
