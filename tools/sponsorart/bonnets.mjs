@@ -1,6 +1,6 @@
 // tools/sponsorart/bonnets.mjs - EVERY BRAND'S STICKER ON THE REAL HATCH BONNET, in the real game's
 // car sprite (render/carsprite.ts, render/stickers.ts), one page load: the sprite of each brand is
-// asked for, its bonnet cut out and turned so the car points up the screen, each brand's name under
+// asked for, its bonnet cut out and turned so the car points down the screen, the way the stickers stand upright, each brand's name under
 // its tile. node tools/sponsorart/bonnets.mjs [out.png] [brand,brand...]
 import { writeFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -36,9 +36,10 @@ const dataUrl = await page.evaluate(({ ids, scale, cols }) => {
     const sprite = game.renderer.pixelCar({ ...base, looks: (base.looks || '') + ',sticker:' + id + ',' });
     const ox = (index % cols) * tile.width, oy = Math.floor(index / cols) * tile.height;
     ctx.save();
-    // the car points up: the sprite's front (+x) goes up the screen, its +y to the right
-    ctx.translate(ox, oy + cut.width * scale);
-    ctx.rotate(-Math.PI / 2);
+    // the car points DOWN the screen (a sticker's bottom is towards the nose, so it stands upright
+    // this way): the sprite's front (+x) goes down, its +y to the left
+    ctx.translate(ox + cut.height * scale, oy);
+    ctx.rotate(Math.PI / 2);
     ctx.drawImage(sprite.c, cut.x, 0, cut.width, cut.height, 0, 0, cut.width * scale, cut.height * scale);
     ctx.restore();
     ctx.fillStyle = '#f2f2ee';
