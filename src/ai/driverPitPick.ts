@@ -4,7 +4,7 @@
 // near-enough stop - mostly in its box, not on its middle to half a metre (owner 11-30: "smoothly
 // rather than exactly").
 import { nearestIdx } from "./line.ts";
-import { pickBox, shareInBox } from "../world/pitpick.ts";
+import { boxFitShare, pickBox, shareInBox } from "../world/pitpick.ts";
 import type { BoxCar } from "../world/pitpick.ts";
 import type { PitBox, PitLevel } from "../world/pitlane.ts";
 import type { AiCar } from "./types.ts";
@@ -90,7 +90,7 @@ export function heldBox(car: PickCar, lane: PickLane): PitBox | null {
  * @returns near enough
  */
 export function nearEnough(car: AiCar, box: PitBox): boolean {
-  const fits = Math.min(1, box.len / car.spec.len) * Math.min(1, box.wid / car.spec.wid);
+  const fits = boxFitShare(car, box);
   return shareInBox(car, box, ALONG_SAMPLES, ACROSS_SAMPLES) >= AI_IN_BOX_SHARE * fits;
 }
 

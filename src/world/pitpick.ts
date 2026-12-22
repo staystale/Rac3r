@@ -79,3 +79,13 @@ export function pickBox(pits: Pits, asker: BoxCar, cars: BoxCar[], from = 0): nu
   }
   return best;
 }
+
+/**
+ * The share of a car's footprint a box can hold at most (1 for a car that fits it): a bus longer
+ * than the box, a monster truck wider than it, can only ever have this share in it.
+ * @param car the car
+ * @param box the box
+ * @returns 0..1
+ */
+export const boxFitShare = (car: BoxCar, box: PitBox): number =>
+  Math.min(1, box.len / car.spec.len) * Math.min(1, box.wid / car.spec.wid);

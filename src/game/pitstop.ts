@@ -16,7 +16,8 @@ import { querySubtrack } from '../world/tyrewall.ts';
 import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
   from '../world/pitlane.ts';
 import type { PitBox, PitLevel } from '../world/pitlane.ts';
-import { pickBox, shareInBox } from '../world/pitpick.ts';
+import { boxFitShare, pickBox, shareInBox } from '../world/pitpick.ts';
+import { FIX } from '../core/fixes.ts';
 import type { BoxCar } from '../world/pitpick.ts';
 import { applyTyre, ROSTER, TYRES, tyreFits } from '../cars.ts';
 import { repair } from '../damage.ts';
@@ -30,6 +31,22 @@ import type { CarInput } from '../vehicle.ts';
 const LIMIT_BRAKE_V = 2;
 // the share of the car's footprint in the box that opens the menu, and the speed it must be under
 const IN_BOX_SHARE = 0.3, STILL_V = 0.5;
+// ?pitsall: the samples of the stop rule for a car the box cannot hold whole (as the AI's
+// stop reads it, ai/driverPitPick.ts: a finer grid, the share the box can hold)
+const BIG_ALONG = 9, BIG_ACROSS = 5;
+
+/**
+ * Whether your car stands in its box enough to open the menu: 30 % of its footprint; a car the box
+ * cannot hold whole (a bus, a monster truck: ?pitsall) 30 % of what the box can hold.
+ * @param car your car
+ * @param box its box
+ * @returns in the box
+ */
+function inYourBox(car: BoxCar, box: PitBox): boolean {
+  const fits = boxFitShare(car, box);
+  if (!FIX.pitsall || fits >= 1) return shareInBox(car, box) >= IN_BOX_SHARE;
+  return shareInBox(car, box, BIG_ALONG, BIG_ACROSS) >= IN_BOX_SHARE * fits;
+}
 // s the GO is shown
 const GO_S = 1.2;
 // s added at the finish when a compulsory stop was not made
@@ -378,7 +395,7 @@ export function pitInput(inp: CarInput): CarInput {
     return inp;
   }
   const box = myBox();
-  if (box && pit.left && speed < STILL_V && shareInBox(car, box) >= IN_BOX_SHARE) {
+  if (box && pit.left && speed < STILL_V && inYourBox(car, box)) {
     openMenu();
     return { ...inp, throttle: 0, brake: 1 };
   }
