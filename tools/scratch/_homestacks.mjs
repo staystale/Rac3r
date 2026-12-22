@@ -14,6 +14,8 @@ const want = (name) => part === 'all' || part === name;
 const COUNTS = (process.env.COUNTS || '0,1,5,20,100').split(',').map(Number);
 const CAR = process.env.CAR || 'hatch-rwd';
 const CPU = Number(process.env.CPU || 4);
+// the phone's pixel density (the owner's phone is about 3)
+const DSF = Number(process.env.DSF || 3);
 const EXTRA = process.env.EXTRA || '';
 const SIZES = [[390, 844], [844, 390]];
 const base = '&story=1&storyhub=1&storybank=1&storymoney=1&menu=1&loadscreen=0' + EXTRA;
@@ -34,6 +36,7 @@ const errors = [];
 /** Opens the game with a save holding count sets, taps STORY, waits for home. */
 async function openHome(width, height, count, query) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
+    deviceScaleFactor: DSF,
     hasTouch: true });
   await context.addInitScript((store) => {
     localStorage.setItem('carsim.story.v1', JSON.stringify(store));
