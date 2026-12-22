@@ -22,13 +22,11 @@ try {
     cold = await page.evaluate(async ([want, burn, launchOpts, id, carId]) => {
       const orig = Math.random;
       for (let i = 0; i < burn; i++) orig();
-      let armed = true;
       Math.random = () => {
-        if (armed && new Error().stack.includes('drawGridSlot')) { armed = false; return (want + 0.5) / 21; }
+        if (new Error().stack.includes('drawGridSlot')) return (want + 0.5) / 21;
         return orig();
       };
       window.__game.launch(id, carId, launchOpts);
-      Math.random = orig;
       return (await import('/src/world/weather.ts')).WEATHER.trackC;
     }, [Number(slot), Number(process.env.BURN || 0) + tries, opts, level, car]);
     await page.waitForTimeout(SETTLE_MS);

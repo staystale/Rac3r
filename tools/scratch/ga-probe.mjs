@@ -19,7 +19,7 @@ try {
     for (let i = 0; i < burn; i++) orig();
     // the player's grid slot: the first draw inside drawGridSlot is the pick
     Math.random = () => {
-      if (want >= 0 && new Error().stack.includes('drawGridSlot')) { want = -1; return (want0 + 0.5) / 21; }
+      if (new Error().stack.includes('drawGridSlot')) return (want0 + 0.5) / 21;
       return orig();
     };
     const want0 = want;

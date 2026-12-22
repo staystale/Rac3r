@@ -5,7 +5,7 @@
 // (injury, stuck, roll), seconds off the road, seconds nearly still, damage. Every frame is
 // sampled inside the page. Nothing is changed in the game.
 //   node tools/scratch/ga-fair.mjs <level> <slot> [car] [diff] [ai]
-//   env: WX SEASON HOUR BURN (as ga-probe), MAXT (s of race time, default 700)
+//   env: WX SEASON HOUR BURN WANTC (as ga-probe), MAXT (s of race time, default 700), AITYRE
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, installDriver, SETTLE_MS } from '../lib/determinism.mjs';
 const [level = 'stage-ikeaflatpack', slot = '10', car = 'pugoat-206', diff = '2', ai = '20'] =
@@ -28,18 +28,23 @@ try {
     cold = await page.evaluate(async ([want, burn, launchOpts, id, carId]) => {
       const orig = Math.random;
       for (let i = 0; i < burn; i++) orig();
-      let armed = true;
       Math.random = () => {
-        if (armed && new Error().stack.includes('drawGridSlot')) { armed = false; return (want + 0.5) / 21; }
+        if (new Error().stack.includes('drawGridSlot')) return (want + 0.5) / 21;
         return orig();
       };
       window.__game.launch(id, carId, launchOpts);
-      Math.random = orig;
       return (await import('/src/world/weather.ts')).WEATHER.trackC;
     }, [Number(slot), Number(process.env.BURN || 0) + tries, opts, level, car]);
     await page.waitForTimeout(SETTLE_MS);
   }
   console.log('launches', tries, 'track C', cold.toFixed(1));
+  // AITYRE=<tyre id>: every AI car on the road is fitted that tyre (a what-if: no game rule does it)
+  if (process.env.AITYRE) {
+    await page.evaluate(async (tyreId) => {
+      const cars = await import('/src/cars.ts');
+      for (const entry of window.__game.ai) cars.applyTyre(entry.car.spec, tyreId);
+    }, process.env.AITYRE);
+  }
   await page.evaluate(installDriver);
   await page.evaluate(() => { for (const e of window.__game.flow.entries) e.player = false; });
   const result = await page.evaluate(async (maxT) => {
