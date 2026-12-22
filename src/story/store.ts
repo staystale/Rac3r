@@ -28,12 +28,24 @@ export function storyStore(): StoryStore {
 export function setSave(save: StorySave | null): void {
   const store = storyStore();
   store.save = save;
-  writeStore(device(), store);
+  autoSave();
+}
+
+// what is told when the store is written (the home's tyre stacks follow the rack: game/hubrack.ts)
+const watchers = new Set<() => void>();
+
+/**
+ * Asks to be told after every write of the store.
+ * @param watcher called after each write; adding the same one again changes nothing
+ */
+export function watchStore(watcher: () => void): void {
+  watchers.add(watcher);
 }
 
 /** Writes the store as it is (after the save was changed in place). */
 export function autoSave(): void {
   writeStore(device(), storyStore());
+  watchers.forEach((watcher) => watcher());
 }
 
 /** The player left Story for the main menu: the Test mode gate opens (the Test Centre only). */

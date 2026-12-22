@@ -317,6 +317,7 @@ export interface RenderCone {
   tear?: number;   // the tearing hit's size, 0..1 (a thrown suspension piece)
   tyreW?: number;   // a loose wheel's tyre width, m
   tyres?: number;   // a tyre stack's height in tyres: render/stackshadow.ts
+  wear?: number;   // a tyre stack's wear 0..1: render/tyresprite.ts greys worn rubber
   fade?: number;   // a crashed car's part fading out, 1 .. 0
 }
 

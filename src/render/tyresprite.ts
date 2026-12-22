@@ -45,6 +45,20 @@ function bareTyreSprite(make: MakeSprite, stack: boolean): ObjSprite {
   });
 }
 
+// the rubber's two colours (tread edge, sidewall) at each wear level: new, worn, nearly gone
+// (greyer and paler as the rubber fades)
+const WORN_RUBBER = [['#0f1014', '#2a2c33'], ['#1c1e23', '#3d4048'], ['#2d2f35', '#555963']];
+// the wear (0 new .. 1 gone) from which a stack is drawn at the next level
+const WORN_FROM = [0.25, 0.6];
+
+/**
+ * The wear level a stack is drawn at (0 new, 1 worn, 2 nearly gone).
+ * @param wear the set's wear 0..1 (none: new)
+ * @returns the level, an index into WORN_RUBBER
+ */
+const wearLevel = (wear: number | undefined): number =>
+  wear === undefined ? 0 : WORN_FROM.filter((from) => wear >= from).length;
+
 /**
  * Returns the sprite of a tyre or a tyre stack.
  * @param make the sprite cache
@@ -70,9 +84,12 @@ export function tyreSprite(make: MakeSprite, mode: string, cone?: RenderCone): O
   });
   const stack = mode === 'stack';
   if (cone?.bare) return bareTyreSprite(make, stack);
-  return make(stack ? 'tyre-stack' : 'tyre-flat', 17, (ctx, size) => {
-    pdisc(ctx, size, stack ? 8.2 : 7.2, '#0f1014');
-    pdisc(ctx, size, stack ? 7.2 : 6.3, '#2a2c33');
+  const worn = wearLevel(cone?.wear);
+  const rubber = WORN_RUBBER[worn];
+  const key = (stack ? 'tyre-stack' : 'tyre-flat') + (worn ? '|worn' + worn : '');
+  return make(key, 17, (ctx, size) => {
+    pdisc(ctx, size, stack ? 8.2 : 7.2, rubber[0]);
+    pdisc(ctx, size, stack ? 7.2 : 6.3, rubber[1]);
     pdisc(ctx, size, stack ? 5.0 : 4.2, '#6b6f7a');
     pdisc(ctx, size, stack ? 3.6 : 3.0, '#1d1f25');
     // top ring glint, sponsor fleck
