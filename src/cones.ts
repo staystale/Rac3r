@@ -76,7 +76,7 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     col: levelObj.col, tape: levelObj.tape, idx: levelObj.idx, field: levelObj.field,
     paint: levelObj.paint, bare: levelObj.bare, face: levelObj.face,
     num: levelObj.num, tyres: levelObj.tyres, wear: levelObj.wear, rack: levelObj.rack,
-    brand: levelObj.brand,
+    brand: levelObj.brand, picked: levelObj.picked,
     // (a stone's chance of being driven over: cones/stones.ts)
     overChance: stoneOverChance(levelObj.kind || ''),
     wind: levelObj.wind, lead: levelObj.lead,

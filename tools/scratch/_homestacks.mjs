@@ -101,6 +101,20 @@ if (part === 'rack') {
     const found = await stacksAt(page);
     await page.screenshot({ path: `${OUT}rack${count}-${width}x${height}.png` });
     console.log('rack panel', count, JSON.stringify(found));
+    // a set selected near each end of the rows (the list is newest first): the view goes to its stack
+    for (const [name, which] of count >= 20 ? [['first', 0], ['last', count - 1]] : []) {
+      await page.evaluate((at) => {
+        const rows = [...document.querySelectorAll('#menu .pane div')].filter((div) =>
+          div.style.display === 'flex' && div.querySelector('button'));
+        rows[at].scrollIntoView();
+        rows[at].click();
+      }, which);
+      await page.waitForTimeout(2000);
+      const picked = await page.evaluate(() => window.__game.cones.list.filter((obj) => obj.picked)
+        .map((obj) => obj.rack));
+      await page.screenshot({ path: `${OUT}rack${count}-sel-${name}-${width}x${height}.png` });
+      console.log('selected row', name, 'stack marked', JSON.stringify(picked));
+    }
     await context.close();
   }
 }
