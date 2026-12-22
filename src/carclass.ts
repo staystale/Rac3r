@@ -144,7 +144,9 @@ const ALL_CLASSES: CarClass[] = [
       'fjord-rs200:groupb', 'renolt-cinqt2:groupb'] },
   { family: 'rx', type: 'Supercar', band: '',
     cars: ['rx-super', 'ordi-s1rx:rxsuper', 'citrone-ds3rx:rxsuper',
-      'volvoh-c30rx:rxsuper', 'pollo-6r:rxsuper'] },
+      'volvoh-c30rx:rxsuper', 'pollo-6r:rxsuper', 'pugoat-208gti:rxsuper',
+      'focust-rs3:rxsuper', 'hiyundai-velostar:rxsuper', 'doge-dartt:rxsuper',
+      'subaroo-wrxsti:rxsuper', 'renolt-meggarnrs:rxsuper', 'ordi-aye1:rxsuper'] },
   // car batch 4's (newcars5.ts)
   { family: 'rx', type: 'Super 1600', band: '',
     cars: ['citrone-c2s16:s1600', 'larder-kalina:s1600',
@@ -246,6 +248,11 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'levvorg-gt': ['Estate', B15_16], 'avensiss-t27': ['Saloon', B20],
   'emgee-six': ['Hatch', B17_19], 'mershady-aye': ['Hatch', OVER_20],
   'seat-leeon': ['Hatch', OVER_20], 'hatch-rwd': ['Hatch', OVER_20],
+  // the RX Supercars' road twins
+  'pugoat-208gti': ['Hatch', B15_16 + SPORT], 'focust-rs3': ['Hatch', OVER_20],
+  'hiyundai-velostar': ['Hatch', B15_16 + SPORT], 'doge-dartt': ['Saloon', OVER_20],
+  'subaroo-wrxsti': ['Saloon', OVER_20 + SPORT], 'renolt-meggarnrs': ['Hatch', B17_19],
+  'ordi-aye1': ['Hatch', B13_14],
 };
 
 /**

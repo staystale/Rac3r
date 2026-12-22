@@ -26,11 +26,22 @@ export const BATCH18_DOORS: Record<string, CarDoors> = {
   'emgee-six': { doors: FOUR, mirrors: PAINT },
   'mershady-aye': { doors: FOUR, mirrors: PAINT },
   'corolla-gr': { doors: FOUR, mirrors: PAINT },
+  // the RX cars: the hatches' mirrors in the third colour at the screen's foot (rxcarlooks18.ts)
+  'pugoat-208gti': { doors: TWO, mirrors: { at: 0.645, rim: true, col: 'third' } },
+  'focust-rs3': { doors: FOUR, mirrors: { at: 0.655, rim: true, col: 'third' } },
+  'hiyundai-velostar': { doors: TWO, mirrors: { at: 0.635, rim: true, col: 'third' } },
+  'doge-dartt': { doors: FOUR, mirrors: PAINT },
+  'subaroo-wrxsti': { doors: FOUR, mirrors: PAINT },
+  'renolt-meggarnrs': { doors: FOUR, mirrors: { at: 0.655, rim: true, col: 'third' } },
+  'ordi-aye1': { doors: TWO, mirrors: { at: 0.635, rim: true, col: 'third' } },
 };
 
 // the common front-engined body: bonnet, boot or tailgate, a pipe on the right
 const FRONT = { pipes: 1, pipesAt: 'right', front: 'bonnet', rear: 'boot', engine: 'front',
   radiator: 'front' } as const;
+
+// the RX cars' common body (carbits.ts: the S1 RX's)
+const RX_FRONT = { ...FRONT, rear: 'spoiler', radiator: 'rear', cyl: 4, layout: 'inline' } as const;
 
 /** The crash parts of batch 18's new cars. */
 export const BATCH18_BITS: Record<string, CarBits> = {
@@ -50,10 +61,17 @@ export const BATCH18_BITS: Record<string, CarBits> = {
   'emgee-six': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'mershady-aye': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'corolla-gr': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  // the RX cars' 2.0 turbo across the front, the radiators in the back, the wing on the tailgate
+  'pugoat-208gti': { ...RX_FRONT, mount: 'trans' }, 'focust-rs3': { ...RX_FRONT, mount: 'trans' },
+  'hiyundai-velostar': { ...RX_FRONT, mount: 'trans' },
+  'doge-dartt': { ...RX_FRONT, mount: 'trans' },
+  'subaroo-wrxsti': { ...RX_FRONT, layout: 'flat', mount: 'long' },
+  'renolt-meggarnrs': { ...RX_FRONT, mount: 'trans' }, 'ordi-aye1': { ...RX_FRONT, mount: 'trans' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */
 export const BATCH18_BOLTED: string[] = [
   'citrone-see4', 'lanced-evo9', 'flabia-vrs', 'focust-rs', 'yawris-gr', 'hiyundai-i20c',
   'imprezah-gc8', 'escourt-cossie', 'pollo-gti6c', 'bmv-g20', 'civvic-tourer', 'levvorg-gt',
-  'avensiss-t27', 'emgee-six', 'mershady-aye'];
+  'avensiss-t27', 'emgee-six', 'mershady-aye', 'pugoat-208gti', 'focust-rs3',
+  'hiyundai-velostar', 'doge-dartt', 'subaroo-wrxsti', 'renolt-meggarnrs', 'ordi-aye1'];

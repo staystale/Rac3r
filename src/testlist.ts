@@ -13,6 +13,21 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'rxsupercars',
+    added: '2026-12-22',
+    name: 'RX Supercars: seven more in rx / Supercar (batch 18 chunk 4b), seven new road twins',
+    where: 'Test mode: GARAGE, CLASS RX, TYPE SUPERCAR (twelve cars); the seven road twins in '
+      + 'CLASS ROAD (Hatch / Saloon)',
+    try: 'Step the CAR arrow through RX SUPERCAR: the 208 WRX, Focust RS RX, Velostar RX, Dartt '
+      + 'RX, WRX STI RX, Meggarn Arr-Ess RX and Aye1 RX, each with its flares, scoop and wing. '
+      + 'Race an RX track in one with VS AI, AI CARS: CLASS: the field is RX cars. In ROAD find '
+      + 'the seven road twins: the Pugoat 208 GTi, Fjord Focust RS Mk3, Hiyundai Velostar Turbo, '
+      + 'Doge Dartt GT, Subaroo WRX STI, Renolt Meggarn Arr-Ess and Ordi Aye1.',
+    wrong: 'A car out of the pixel style, a Supercar a lot slower or faster than the Fiester RX '
+      + 'and the other RX cars, a mixed-class RX field, or any older car that drives or looks '
+      + 'different.',
+  },
+  {
     id: 'btccclass',
     added: '2026-12-22',
     name: 'BTCC cars: eight more in touring / BTCC (batch 18 chunk 3); the WRC cars quicker',

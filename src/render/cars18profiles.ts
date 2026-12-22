@@ -6,6 +6,12 @@ import { crestsOf } from './cars17profiles.ts';
 
 type Line = [number, number, number, 'shine' | 'soft' | 'shade'];
 
+// the RX hatches' and saloons' side lines (the S1 RX's, carprofile.ts; a saloon's with its boot)
+const HATCH_ROOF: [number, number][] = [[0, 0.6], [0.02, 1.0], [0.06, 1.38], [0.14, 1.42],
+  [0.52, 1.42], [0.66, 0.98], [0.95, 0.82], [1, 0.5]];
+const SALOON_ROOF: [number, number][] = [[0, 0.9], [0.02, 1.05], [0.1, 1.2], [0.22, 1.42],
+  [0.54, 1.43], [0.68, 1.0], [0.95, 0.82], [1, 0.55]];
+
 /** The extra profiles by roster id (render/carprofile2.ts). */
 export const BATCH18_PROFILES: Record<string, CarProfile> = {
   'citrone-see4': { len: 4.274, waist: 0.95, glass: [0.1, 0.7],
@@ -53,6 +59,14 @@ export const BATCH18_PROFILES: Record<string, CarProfile> = {
   'mershady-aye': { len: 4.292, waist: 0.92, glass: [0.06, 0.7],
     roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.33], [0.18, 1.46], [0.55, 1.47], [0.7, 1.05],
       [0.95, 0.82], [1, 0.6]] },
+  // the RX cars: the road twins' lines on the RX stance (the S1 RX's: carprofile.ts)
+  'pugoat-208gti': { len: 3.962, waist: 0.95, glass: [0.06, 0.66], roof: HATCH_ROOF },
+  'focust-rs3': { len: 4.39, waist: 0.95, glass: [0.06, 0.66], roof: HATCH_ROOF },
+  'hiyundai-velostar': { len: 4.22, waist: 0.95, glass: [0.02, 0.66], roof: HATCH_ROOF },
+  'doge-dartt': { len: 4.672, waist: 0.95, glass: [0.12, 0.68], roof: SALOON_ROOF },
+  'subaroo-wrxsti': { len: 4.595, waist: 0.95, glass: [0.12, 0.68], roof: SALOON_ROOF },
+  'renolt-meggarnrs': { len: 4.364, waist: 0.95, glass: [0.06, 0.66], roof: HATCH_ROOF },
+  'ordi-aye1': { len: 3.954, waist: 0.95, glass: [0.06, 0.66], roof: HATCH_ROOF },
   'corolla-gr': { len: 4.37, waist: 0.9, glass: [0.08, 0.68],
     roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.28], [0.2, 1.42], [0.52, 1.43], [0.7, 1.05],
       [0.95, 0.82], [1, 0.6]] },
@@ -76,6 +90,9 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
   'emgee-six': crestsOf([0.16, 0.54], [0.7, 0.95]),
   'mershady-aye': crestsOf([0.14, 0.56], [0.7, 0.95]),
   'corolla-gr': crestsOf([0.14, 0.54], [0.7, 0.95]),
+  // the RX cars' painters shade their own bodies
+  'pugoat-208gti': null, 'focust-rs3': null, 'hiyundai-velostar': null, 'doge-dartt': null,
+  'subaroo-wrxsti': null, 'renolt-meggarnrs': null, 'ordi-aye1': null,
 };
 
 /** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
@@ -85,4 +102,6 @@ export const BATCH18_SPOTS: Record<string, number[]> = {
   i20c: [0.38, 2], gc8: [0.4, 2], escosworth: [0.38, 2], pollogti: [0.38, 2],
   g20: [0.4, 2], tourer: [0.4, 2], levvorg: [0.4, 2], avensiss: [0.4, 2], emgee6: [0.38, 2],
   ayeclass: [0.38, 2],
+  gti208: [0.36, 2], focusrx: [0.36, 2], velostar: [0.36, 2], dartt: [0.36, 2],
+  wrxsti: [0.36, 2], meggarnrs: [0.36, 2], aye1: [0.36, 2],
 };

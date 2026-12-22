@@ -14,7 +14,7 @@ import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
  * @param flare the share with the flares
  * @returns the share
  */
-const flareOf = (spr: SpriteCtx, flare: number): number =>
+export const flareOf = (spr: SpriteCtx, flare: number): number =>
   (showsRacePart(spr.spec, ',flares,') ? flare : 0);
 
 /**
@@ -26,7 +26,7 @@ const flareOf = (spr: SpriteCtx, flare: number): number =>
  * @param noseRound how much of the nose rounds off, 0..1
  * @returns the half width, 0..1
  */
-function rxPlan(share: number, flare: number, noseRound: number): number {
+export function rxPlan(share: number, flare: number, noseRound: number): number {
   const arch = Math.max(inside(share, 0.08, 0.3, 0.05), inside(share, 0.7, 0.9, 0.05));
   const tail = share < 0.03 ? 0.9 + 0.1 * Math.sqrt(share / 0.03) : 1;
   const nose = share > 0.92 ? Math.sqrt(1 - noseRound * ((share - 0.92) / 0.08) ** 2) : 1;
@@ -71,7 +71,7 @@ export function hatchCabin(spr: SpriteCtx, house: Glasshouse, roofCol: string): 
  * @param spr the painting context
  * @param edgeAt where its leading edge sits, a share of the length
  */
-function rxWing(spr: SpriteCtx, edgeAt: number): void {
+export function rxWing(spr: SpriteCtx, edgeAt: number): void {
   const { spec, widthPx: wid, outline, third, light, block, along } = spr;
   if (spec.noWing || !showsRacePart(spec, ',wing,')) return;
   const from = Math.max(-1, along(edgeAt) - 2);
@@ -88,7 +88,7 @@ function rxWing(spr: SpriteCtx, edgeAt: number): void {
  * @param frontAt its front, a share of the length
  * @param halfPx its half width, px
  */
-function roofScoop(spr: SpriteCtx, frontAt: number, halfPx: number): void {
+export function roofScoop(spr: SpriteCtx, frontAt: number, halfPx: number): void {
   if (!showsRacePart(spr.spec, ',scoop,', ',vents,')) return;
   const { mid, outline, block, along } = spr;
   const front = along(frontAt);
@@ -102,7 +102,7 @@ function roofScoop(spr: SpriteCtx, frontAt: number, halfPx: number): void {
  * the side skirts between them.
  * @param spr the painting context
  */
-function rxFlares(spr: SpriteCtx): void {
+export function rxFlares(spr: SpriteCtx): void {
   if (!showsRacePart(spr.spec, ',flares,')) return;
   const { widthPx: wid, trim, block, along } = spr;
   for (const [from, until] of [[0.09, 0.29], [0.71, 0.89]]) {
