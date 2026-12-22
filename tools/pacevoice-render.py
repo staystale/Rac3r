@@ -38,7 +38,9 @@ def spoken(call):
     words = re.sub(r"\b([1-6])\b", lambda m: ONES[int(m.group(1))], words)
     words = re.sub(r"\b(\d{2,4})\b", lambda m: TENS.get(int(m.group(1)), m.group(1)), words)
     words = re.sub(r"\s+", " ", re.sub(r"\s*,\s*", ", ", words)).strip(" ,")
-    return words.replace(", ,", ",") + "."
+    # (a text that already ends in a full stop must not get a second: ".." makes Piper add a
+    # stray sound at the start and garble the end)
+    return words.replace(", ,", ",").strip(" ,.") + "."
 
 
 def render(base, text, speaker):
