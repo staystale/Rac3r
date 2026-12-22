@@ -1,6 +1,6 @@
 // tools/sponsorart/motifs.mjs - small drawings several brands share (a car from the side, a sun
 // with rays), drawn the house way (style.mjs) at any size.
-import { TONES, rampOf, ovalMask, polyMask, boxMask, plate, outline, fillMask, Mask, boardPlate,
+import { TONES, rampOf, ovalMask, polyMask, lineMask, boxMask, plate, outline, fillMask, Mask, boardPlate,
   bevelText, textMask } from './style.mjs';
 import { FACES, textWidth } from './font.mjs';
 
@@ -116,6 +116,34 @@ export function inked(pic, x0, y0, x1, y1, colour, thick = 1) {
 export function dot(pic, x, y, size, colour) {
   const side = Math.max(1, Math.round(size));
   pic.rect(Math.round(x - side / 2), Math.round(y - side / 2), side, side, colour);
+}
+
+/**
+ * A figure drawn as one silhouette: every part filled flat, one dark outline round the whole. A
+ * part is { colour, oval: [x, y, rx, ry] }, { colour, poly: [[x, y], ...] } or
+ * { colour, line: [x0, y0, x1, y1, thick] }, its numbers in sticker pixels (the sticker is
+ * 20 x 14, its middle at 10, 7), so the same drawing grows with the radius.
+ * @param pic the Pix
+ * @param cx px (where the sticker's middle goes)
+ * @param cy px
+ * @param r px (7 = the sticker's size)
+ * @param parts the parts, back to front
+ */
+export function figure(pic, cx, cy, r, parts) {
+  const w = pic.width, h = pic.height, grow = r / 7;
+  const x = (cell) => cx + (cell - 10) * grow, y = (cell) => cy + (cell - 7) * grow;
+  const maskOf = (part) => {
+    if (part.oval) {
+      const [ox, oy, rx, ry] = part.oval;
+      return ovalMask(w, h, x(ox), y(oy), rx * grow, ry * grow);
+    }
+    if (part.poly) return polyMask(w, h, part.poly.map(([px, py]) => [x(px), y(py)]));
+    const [x0, y0, x1, y1, thick] = part.line;
+    return lineMask(w, h, [[x(x0), y(y0), x(x1), y(y1), Math.max(1, thick * grow)]]);
+  };
+  const masks = parts.map(maskOf);
+  outline(pic, masks.reduce((all, mask) => all.plus(mask)), '#0b0d12');
+  masks.forEach((mask, index) => fillMask(pic, mask, parts[index].colour));
 }
 
 /**

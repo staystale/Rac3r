@@ -1,40 +1,42 @@
-// brands/nissun.mjs - NISSUN (the Nissan parody): the chrome ring with the name bar, and a big
-// orange sun - the sun IS the joke. Sticker: the sun alone on a short bar. Board: the whole ring
-// with its sun beside the long name bar.
+// brands/nissun.mjs - NISSUN (the Nissan parody): a sunrise, a big orange half sun with rays over
+// the road - the sun IS the joke. Sticker: the sunrise alone. Board: the sunrise beside the name bar.
 import { FACES } from '../font.mjs';
 import { TONES, rampOf, rimStops, ovalMask, boardPlate, bevelText, textMask, outline, fillMask, newPic, chromeRim, boxMask, plate, fieldPlate, fieldRim, polyMask, bevelFill } from '../style.mjs';
-import { sun } from '../motifs.mjs';
+import { figure } from '../motifs.mjs';
 
 const WHITE = rampOf('#fbfcfe', 0.4), STEEL = rampOf(TONES.steel), ORANGE = rampOf(TONES.orange);
 const SIZE = { width: 312, height: 42 };
 
-/** @returns the NISSUN sticker: just the big rayed sun disc, die-cut */
+/** A sunrise: a half sun with rays over a dark road (sticker radius 7, board 11). */
+function sunrise(pic, cx, cy, r) {
+  const ray = '#ffc830', rays = [];
+  for (let step = 0; step < 5; step++) {
+    const angle = Math.PI * (1.1 + step * 0.2), c = Math.cos(angle), s = Math.sin(angle);
+    rays.push({ colour: ray, line: [10 + c * 5.8, 10.2 + s * 5.8, 10 + c * 8.6, 10.2 + s * 8.6, 1.5] });
+  }
+  figure(pic, cx, cy, r, [...rays,
+    { colour: '#e8590c', oval: [10, 10.2, 5.4, 5.4] },
+    { colour: '#ff8a1a', oval: [10, 10.2, 4.4, 4.4] },
+    { colour: '#ffd070', oval: [8.2, 8.4, 1.2, 1] },
+    { colour: '#2a2d34', poly: [[1, 10.6], [19, 10.6], [19, 13], [1, 13]] },
+    { colour: '#f7c81e', line: [3, 11.8, 7, 11.8, 0.7] },
+    { colour: '#f7c81e', line: [13, 11.8, 17, 11.8, 0.7] },
+  ]);
+}
+
+/** @returns the NISSUN sticker: the sunrise, die-cut */
 export const SHAPED = true;
 export const STICKER_SIZE = { width: 20, height: 14 };
 
 export function sticker(pic = newPic(20, 14)) {
-  for (let ray = 0; ray < 12; ray++) {
-    const angle = Math.PI * 2 * ray / 12 + 0.13, half = 0.17;
-    const spike = polyMask(20, 14, [[10 + Math.cos(angle - half) * 4, 7 + Math.sin(angle - half) * 4],
-      [10 + Math.cos(angle) * 7.4, 7 + Math.sin(angle) * 7.4], [10 + Math.cos(angle + half) * 4, 7 + Math.sin(angle + half) * 4]]);
-    fillMask(pic, spike, '#ffc830');
-  }
-  const disc = ovalMask(20, 14, 10, 7, 4.6, 4.6);
-  outline(pic, disc, '#8a2a08');
-  bevelFill(pic, disc, rampOf(TONES.orange));
-  fillMask(pic, ovalMask(20, 14, 8.6, 5.6, 1.3, 1), '#ffd070');
+  sunrise(pic, 10, 7, 7);
   return pic;
 }
 
-/** @returns the NISSUN board (312 x 42): the ring and its sun, the bar growing out of it */
+/** @returns the NISSUN board (312 x 42): the sunrise and the name bar */
 export function board() {
   const { pic } = boardPlate('#1d2028', rimStops(STEEL));
-  const ring = ovalMask(312, 42, 28, 21, 16, 16);
-  outline(pic, ring, '#0b0d12');
-  chromeRim(pic, ring, 3);
-  const inner = ring.eroded(4);
-  fillMask(pic, inner, '#15181f');
-  sun(pic, 28, 21, 7, 10, 4, inner);
+  sunrise(pic, 28, 21, 13);
   const bar = boxMask(312, 42, 47, 12, 132, 19, 2);
   outline(pic, bar, '#0b0d12');
   plate(pic, bar, 1, rampOf('#1b1d26'));
