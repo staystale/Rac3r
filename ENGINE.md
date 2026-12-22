@@ -1965,6 +1965,8 @@ MUGELLOW (`levels/mugello-venue.ts`, listed with the F1 circuits): the Mugello G
 
 ALBERT SPARK (`levels/albertpark-venue.ts`, behind `?albertpark=1`, listed with the F1 circuits): the Albert Park street circuit built like Moanaco (data `venues/albertpark.ts` from `tools/venues/albertpark.json`; the lap is park roads raced as `roadRace`, the pit lane, stands, gravel traps and walls laid by `tools/scratch/fw-apextras.mjs`, runoffM 3, minR 10, flat, 1500 trees).
 
+INTERLAGOON (`levels/interlagos-venue.ts`, behind `?interlagos=1`, listed with the F1 circuits): the Interlagos GP circuit built as Mugellow is (data `venues/interlagos.ts` from `tools/venues/interlagos.json`; 25 OSM raceway ways, the OSM fences within 40 m as rails, the pit lane, 4 stands and 11 gravel traps laid by `tools/scratch/gi-ilextras.mjs`, 12 fitted hills over 43 m, 900 trees).
+
 A circuit is its real venue (`world/venue.ts` and `venue*.ts`, from OpenStreetMap; `levels/brands-venue.ts`
 is the spec of one, `levels/castle-cum-venue.ts` another): `venuescenery.ts` the
 scenery, `venueedge.ts` the barriers (traps, real tyre walls, a venue's real rails where it follows them,
