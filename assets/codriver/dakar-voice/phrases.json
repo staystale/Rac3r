@@ -1,0 +1,173 @@
+{
+ "voice": "en_GB-vctk-medium",
+ "phrases": [
+  {
+   "idea": "gate",
+   "clip": "p00",
+   "durS": 0.88,
+   "text": "Gate ahead."
+  },
+  {
+   "idea": "gate",
+   "clip": "p01",
+   "durS": 0.8,
+   "text": "Gate coming up."
+  },
+  {
+   "idea": "gate",
+   "clip": "p02",
+   "durS": 1.71,
+   "text": "Next gate, keep going."
+  },
+  {
+   "idea": "offleft",
+   "clip": "p03",
+   "durS": 1.27,
+   "text": "Off course, bear left."
+  },
+  {
+   "idea": "offleft",
+   "clip": "p04",
+   "durS": 1.71,
+   "text": "You're going off course, bear left."
+  },
+  {
+   "idea": "offright",
+   "clip": "p05",
+   "durS": 1.52,
+   "text": "Off course, bear right."
+  },
+  {
+   "idea": "offright",
+   "clip": "p06",
+   "durS": 1.51,
+   "text": "You're going off course, bear right."
+  },
+  {
+   "idea": "offcourse",
+   "clip": "p07",
+   "durS": 1.6,
+   "text": "You're going off course, mind that."
+  },
+  {
+   "idea": "offcourse",
+   "clip": "p08",
+   "durS": 1.7,
+   "text": "Off course, check the compass."
+  },
+  {
+   "idea": "missed",
+   "clip": "p09",
+   "durS": 1.49,
+   "text": "Missed the gate, that'll cost us."
+  },
+  {
+   "idea": "missed",
+   "clip": "p10",
+   "durS": 1.75,
+   "text": "We missed one, keep pushing."
+  },
+  {
+   "idea": "missed",
+   "clip": "p11",
+   "durS": 1.8,
+   "text": "Missed a gate, that's a penalty."
+  },
+  {
+   "idea": "dunes",
+   "clip": "p12",
+   "durS": 1.35,
+   "text": "Big dune, ease off."
+  },
+  {
+   "idea": "dunes",
+   "clip": "p13",
+   "durS": 1.36,
+   "text": "Dunes ahead, careful."
+  },
+  {
+   "idea": "dunes",
+   "clip": "p14",
+   "durS": 2.1,
+   "text": "Soft sand ahead, keep the revs up."
+  },
+  {
+   "idea": "rocks",
+   "clip": "p15",
+   "durS": 1.35,
+   "text": "Rocks ahead, careful."
+  },
+  {
+   "idea": "rocks",
+   "clip": "p16",
+   "durS": 1.52,
+   "text": "Rocks, watch your line."
+  },
+  {
+   "idea": "rocks",
+   "clip": "p17",
+   "durS": 1.4,
+   "text": "Rough ground ahead, easy."
+  },
+  {
+   "idea": "lastgate",
+   "clip": "p18",
+   "durS": 1.55,
+   "text": "Last gate, then the finish."
+  },
+  {
+   "idea": "lastgate",
+   "clip": "p19",
+   "durS": 1.42,
+   "text": "Final gate, then home."
+  },
+  {
+   "idea": "damage",
+   "clip": "p20",
+   "durS": 2.3,
+   "text": "Easy, easy, we're taking damage."
+  },
+  {
+   "idea": "damage",
+   "clip": "p21",
+   "durS": 1.71,
+   "text": "That was a big one, careful."
+  },
+  {
+   "idea": "damage",
+   "clip": "p22",
+   "durS": 2.2,
+   "text": "Careful, the car won't take much of that."
+  },
+  {
+   "idea": "finish",
+   "clip": "p23",
+   "durS": 1.85,
+   "text": "That's the finish, well done."
+  },
+  {
+   "idea": "finish",
+   "clip": "p24",
+   "durS": 1.56,
+   "text": "Finish, good stage."
+  },
+  {
+   "idea": "finish",
+   "clip": "p25",
+   "durS": 1.9,
+   "text": "Across the line, nice drive."
+  },
+  {
+   "idea": "praise",
+   "clip": "p26",
+   "durS": 1.32,
+   "text": "Good, nice line."
+  },
+  {
+   "idea": "praise",
+   "clip": "p27",
+   "durS": 1.55,
+   "text": "Back on course, nice."
+  }
+ ]
+}
