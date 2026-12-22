@@ -56,6 +56,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'or the drop looking wrong, anything different with the switch off.',
   },
   {
+    id: 'imola',
+    added: '2026-12-22',
+    name: 'Imolasses: the Imola Grand Prix circuit (Italy) at 1/2 (2.5 km), up and down hill, '
+      + 'anticlockwise, the river and the park beside it, gravel at the corners',
+    where: 'Test link + &imola=1: TRACK SELECT, F1 CIRCUITS, Imolasses',
+    try: 'A lap: the pit straight and the pits, the Tamburello chicane, the Villeneuve chicane, '
+      + 'the Tosa hairpin, the climb to Piratella, the Acque Minerali, the Variante Alta, the drop '
+      + 'through Rivazza 1 and 2 and back to the line; then a race with the AI. Look at the '
+      + 'stands, the gravel, the river and the trees in the park.',
+    wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
+      + 'lap, buildings or trees on the road, the pit lane not joining the track, the climb '
+      + 'or the drop looking wrong, anything different with the switch off.',
+  },
+  {
     id: 'btccclass',
     added: '2026-12-22',
     name: 'BTCC cars: eight more in touring / BTCC (batch 18 chunk 3); the WRC cars quicker',
