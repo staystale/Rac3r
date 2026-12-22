@@ -249,7 +249,7 @@ function watch(nowS: number): void {
   if (missed > RUN.missed) RUN.event.missed = nowS;
   RUN.missed = missed;
   const bill = car.dmgBill || 0;
-  if (bill - RUN.bill >= BIG_HIT_BILL) RUN.event.damage = nowS;
+  if (bill - RUN.bill >= BIG_HIT_BILL && state === 'running') RUN.event.damage = nowS;
   RUN.bill = bill;
   if (state === 'done' && !RUN.called.has('finish')) {
     RUN.called.add('finish');
