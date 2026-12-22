@@ -12,6 +12,7 @@ import { isReversing, leadForRig, longRig, pushLimits, rigZoom } from './longcam
 import type { ClearRect, PushAxis } from './hudclear.ts';
 import { countryRing } from '../world/countryside.ts';
 import { FIX } from '../core/fixes.ts';
+import { FLY_PREP_STATS } from './landing.ts';
 import { overviewPixels, startOverviewJob, paintNextBand, overviewOf } from './overviewjob.ts';
 
 // what createCamera destructures from the renderer
@@ -264,6 +265,7 @@ function warmOverview(ctx: CameraCtx, bands: number): boolean {
  * @returns the overview picture, or null while the screen is unmeasured
  */
 function getLevelOverview(ctx: CameraCtx) {
+  if (!keptOverview(ctx) && ctx.view.W > 0) FLY_PREP_STATS.lateLifts++;
   warmOverview(ctx, Infinity);
   return keptOverview(ctx);
 }

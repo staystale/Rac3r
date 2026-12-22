@@ -565,7 +565,7 @@ function flyOutLive(way: number, arrived: () => void): void {
 // its views painted and uploaded) while the hand-over's picture still glides over it: ms of work
 // in a frame, and the longest the picture is held for it past its glide (the fly's own length is
 // the glide's: handover.ts GLIDE_MS)
-const PREP_SLICE_MS = 14, PREP_CAP_MS = 1100, PREP_ESTIMATE_MS = 600;
+const PREP_SLICE_MS = 14, PREP_SLICE_MAX_MS = 120, PREP_CAP_MS = 1100, PREP_ESTIMATE_MS = 600;
 // the views of the landing planned for its tiles: samples along the way down, and the seconds
 // ahead the moving camera car may be by then (the prep's wait, then the landing)
 const LAND_SAMPLES = 12, CAR_AHEAD_S = [0.4, 1.0, 1.8];
@@ -626,12 +626,20 @@ function flyInLive(way: number): number {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const began = performance.now();
     shared.renderer.landing.begin(landingViews(pathAt));
+    let before = began;
     const ready = () => {
       place(0);
-      const isLeft = shared.renderer.landing.step(PREP_SLICE_MS);
+      // (a slow frame gives the readying a bigger slice: half of it)
+      const now = performance.now();
+      const isLeft = shared.renderer.landing.step(Math.min(PREP_SLICE_MAX_MS,
+        Math.max(PREP_SLICE_MS, (now - before) / 2)));
+      before = now;
       const isInTime = performance.now() - began < PREP_CAP_MS * FLY_SLOW;
       if (isLeft && isInTime) requestAnimationFrame(ready);
-      else land();
+      else {
+        shared.renderer.landing.finish(performance.now() - began, isLeft);
+        land();
+      }
     };
     ready();
   }));

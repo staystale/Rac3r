@@ -84,7 +84,7 @@ const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
   const overview = rows.filter((row) => row[3] >= 0 && row[3] < handover);
   const gaps = rows.map((row) => row[1]).sort((one, two) => two - one);
   return { frames: rows.length, standInFrames: standIn.length,
-    standInZooms: standIn.slice(0, 6).map((row) => +row[3].toFixed(2)),
+    standInAt: standIn.slice(0, 6).map((row) => [Math.round(row[0] - t0), +row[3].toFixed(2)]),
     overviewFrames: overview.length, worst: Math.round(gaps[0] || 0),
     over50: gaps.filter((gap) => gap > 50).length, slowAt: slow.slice(0, 8) };
 }, [from, until, HANDOVER_ZOOM]);
@@ -104,7 +104,8 @@ for (const night of NIGHTS) for (const rate of RATES) for (let repeat = 1; repea
     null, { timeout: 120000 });
   await page.waitForTimeout(FLY_MS);
   const back = await stats(page, toMenu, toMenu + FLY_MS * 2);
-  console.log(`night ${night} CPU x${rate} run ${repeat} ${WIDTH}x${HEIGHT}\n  ${TRACK} -> home ${JSON.stringify(home)}`
+  const prep = await page.evaluate(async () => ({ ...(await import('/src/render/landing.ts')).FLY_PREP_STATS }));
+  console.log(`night ${night} CPU x${rate} run ${repeat} ${WIDTH}x${HEIGHT} prep ${JSON.stringify(prep)}\n  ${TRACK} -> home ${JSON.stringify(home)}`
     + `\n  home -> ${TRACK} ${JSON.stringify(back)}`);
   await context.close();
 }

@@ -3,6 +3,18 @@
 // a slice a frame while the old level's picture still covers the screen, so no frame of the
 // landing shows ground tiles still to be painted.
 
+/** What the fly readied before it started (read by the tools: tools/scratch/gf2-standin.mjs). */
+export const FLY_PREP_STATS = {
+  lateLifts: 0,      // lift-offs that found the overview not painted yet and painted it at once
+  landings: 0,       // landings readied
+  planned: 0,        // tiles planned for the last landing
+  unpainted: 0,      // of them not painted when it started
+  unuploaded: 0,     // painted but not on the GPU when it started
+  overviewLeft: false, // the new level's overview was not painted when it started
+  prepMs: 0,         // ms the landing waited for its readying
+  isCapped: false,   // it started at the cap, not when ready
+};
+
 /** What the landing's helpers read of the renderer. */
 interface LandingCtx {
   setLanding: (isOn: boolean) => void;
@@ -11,6 +23,7 @@ interface LandingCtx {
   paintPlan: (most: number) => boolean;
   uploadPlan: (most: number) => boolean;
   warmOverview: (bands: number) => boolean;
+  planLeft: () => { total: number; unpainted: number; unuploaded: number };
 }
 
 /**
@@ -46,6 +59,17 @@ export function landingHelpers(ctx: LandingCtx) {
       while (isPaintLeft && performance.now() < tilesUntil) isPaintLeft = ctx.paintPlan(1);
       const isUploadLeft = ctx.uploadPlan(2);
       return isOverviewLeft || isPaintLeft || isUploadLeft;
+    },
+    /**
+     * The readying is over (the landing starts now): what was left undone is noted.
+     * @param prepMs ms it took
+     * @param isCapped it stopped at the cap
+     */
+    finish(prepMs: number, isCapped: boolean): void {
+      const left = ctx.planLeft();
+      Object.assign(FLY_PREP_STATS, { landings: FLY_PREP_STATS.landings + 1, planned: left.total,
+        unpainted: left.unpainted, unuploaded: left.unuploaded, prepMs: Math.round(prepMs),
+        isCapped, overviewLeft: !ctx.warmOverview(0) });
     },
     /** The landing is over: the plan is let go. */
     end(): void {
