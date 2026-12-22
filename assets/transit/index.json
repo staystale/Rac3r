@@ -1,0 +1,8 @@
+{
+ "strips": [
+  {"id": "motorsport", "file": "motorsport.webp", "ppm": 1},
+  {"id": "town", "file": "town.webp", "ppm": 1},
+  {"id": "desert", "file": "desert.webp", "ppm": 1},
+  {"id": "country", "file": "country.webp", "ppm": 1}
+ ]
+}
