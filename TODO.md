@@ -4,6 +4,13 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
+## 000. 12-22 DAY (foreman) - running and next
+- OPEN LEVEL EDGES (?openedge, worker GE, worker/edges): checkpoint 1 audit (every level: road-to-fence distance, fence contacts, verdict; every system that reads the edge), then the box off, countryside as real ground, 250 m reset. NOTES "OPEN LEVEL EDGES".
+- STORY FLY v2 (worker GF2, worker/fly2): realistic mixed fields, sharp level + coarse ring pictures, stand-in frame counts old vs new.
+- HIGHWAY RUNS items 1-4 (worker GM4): Ddrift/Dwobble, ?trafficlife (owner's night table passed 12-22), clock day/night, ?hwtraffic pickers.
+- TEST GROUNDS (foreman): car parts as parts, scrap cars as road cars, ?fluidcool, ?saltsplit - merged, checking; one-water plan to the owner next.
+- CARAVAN props become the real towing caravan (with the towing job; NOTES).
+
 ## 00. OVERNIGHT 12-21/22 (foreman) - merged, served, open
 
 MERGED (all on foreman/round300; checks per merge: tsc, lint, PC worldhash/simhash/_fmload/verify):
