@@ -23,7 +23,7 @@ const SCENES = [
   { id: 'motorsport', levels: ['sillystone', 'brands-snatch', 'spa', 'monza'] },
   { id: 'desert', levels: ['dakar-1', 'dakar-2', 'dakar-3'] },
   { id: 'town', levels: ['testcentre', 'moanaco'] },
-  { id: 'country', levels: ['sweaty-lamb', 'killder', 'stage-llanfairsheepdip', 'ouninpohja'] },
+  { id: 'country', levels: ['sweaty-lamb', 'killder', 'stage-llanfairsheepdip'] },
 ];
 // image px a metre of a strip (the game scales it to the fly's peak, ~2.6 css px a metre; it is
 // blurred there); a column's width (it covers a landscape phone at the peak) and its most height,
@@ -54,8 +54,8 @@ async function waitForTiles(page) {
 }
 
 /**
- * The column a level gives: inside its floor (level.bounds, or the square of level.floor), centred
- * on its track as far as the floor allows, as tall as the floor allows up to MAX_HEIGHT_M.
+ * The column a level gives: inside its floor (level.bounds, or the square of level.floor), over the
+ * stretch the most track passes through, as tall as the floor allows up to MAX_HEIGHT_M.
  * @param page the game page (the level loaded)
  * @returns { left, top, height } in m and the renderer's px a metre at the shot zoom, or null when
  *   the floor is narrower than a column
@@ -65,17 +65,27 @@ function columnOf(page) {
     const game = window.__game, level = game.level, pts = level.subtrack ? level.subtrack.pts : [];
     const half = level.floor || base;
     const floor = level.bounds || { x0: -half, x1: half, y0: -half, y1: half };
-    let midX = 0, midY = 0;
-    for (const point of pts) {
-      midX += point.x / pts.length;
-      midY += point.y / pts.length;
-    }
     const x0 = floor.x0 + margin, x1 = floor.x1 - margin, y0 = floor.y0 + margin;
     const y1 = floor.y1 - margin;
     if (x1 - x0 < column) return null;
     const height = Math.min(tallest, y1 - y0 - blend);
-    const centre = Math.max(x0 + column / 2, Math.min(x1 - column / 2, midX));
-    const top = Math.max(y0, Math.min(y1 - height - blend, midY - height / 2));
+    // the window (inside the floor) the most track passes through: a long stage's mean point
+    // lies in empty land between its loops
+    const placeAt = (point) => ({
+      centre: Math.max(x0 + column / 2, Math.min(x1 - column / 2, point.x)),
+      top: Math.max(y0, Math.min(y1 - height - blend, point.y - height / 2)) });
+    const trackIn = (place) => pts.filter((point) => Math.abs(point.x - place.centre) < column / 2
+      && point.y > place.top && point.y < place.top + height).length;
+    const every = Math.max(1, Math.floor(pts.length / 200));
+    let best = placeAt({ x: 0, y: 0 }), bestCount = -1;
+    for (let i = 0; i < pts.length; i += every) {
+      const place = placeAt(pts[i]), count = trackIn(place);
+      if (count > bestCount) {
+        best = place;
+        bestCount = count;
+      }
+    }
+    const { centre, top } = best;
     game.renderer.setScene({ x: centre, y: top, zoom });
     return { left: centre - column / 2, top, height };
   }, [SHOT_ZOOM, COLUMN_M, MAX_HEIGHT_M, FLOOR_MARGIN_M, BASE_FLOOR, BLEND_M]);
@@ -113,34 +123,60 @@ async function shootColumn(page, area) {
 }
 
 /**
- * Stitches the columns into the strip (scaled to STRIP_PPM, the joins and the loop crossfaded) and
- * encodes it, in a blank page.
+ * Shrinks a column's shots to the strip's scale as one PNG (BLEND_M below it too), in a blank page
+ * of its own: a whole scene's full-size shots in one page closed the browser.
+ * @param browser the browser
+ * @param column the column's area and shots
+ * @returns the PNG as base64
+ */
+async function shrinkColumn(browser, column) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const png = await page.evaluate(async ({ area, shots, scale, columnM, blendM }) => {
+    const load = (data) => new Promise((done) => {
+      const image = new Image();
+      image.onload = () => done(image);
+      image.src = 'data:image/png;base64,' + data;
+    });
+    const canvas = document.createElement('canvas'), shotPx = area.shotM * scale;
+    canvas.width = Math.round(columnM * scale);
+    canvas.height = Math.round(area.height * scale) + Math.round(blendM * scale);
+    const c2d = canvas.getContext('2d');
+    c2d.imageSmoothingQuality = 'high';
+    for (const shot of shots) {
+      c2d.drawImage(await load(shot.png), (shot.x - area.left) * scale,
+        (shot.y - area.top) * scale, shotPx, shotPx);
+    }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }, { ...column, scale: STRIP_PPM, columnM: COLUMN_M, blendM: BLEND_M });
+  await context.close();
+  return png;
+}
+
+/**
+ * Stitches the shrunk columns into the strip (the joins and the loop crossfaded) and encodes it,
+ * in a blank page.
  * @param page any page (its canvas does the work)
- * @param scene the scene's columns of shots, its area, the shot size in m
+ * @param scene the scene's columns as PNGs at the strip's scale, the blend in m, the quality
  * @returns { webp, jpeg } as data URLs, and the strip's size
  */
 function stitch(page, scene) {
-  return page.evaluate(async ({ columns, scale, columnM, blendM, quality }) => {
+  return page.evaluate(async ({ columns, scale, blendM, quality }) => {
     const load = (png) => new Promise((done) => {
       const image = new Image();
       image.onload = () => done(image);
       image.src = 'data:image/png;base64,' + png;
     });
-    const wide = Math.round(columnM * scale), blend = Math.round(blendM * scale);
-    // each column on its own canvas, BLEND below it too
+    const blend = Math.round(blendM * scale);
     const canvases = [];
-    for (const { area, shots } of columns) {
-      const canvas = document.createElement('canvas'), shotPx = area.shotM * scale;
-      canvas.width = wide;
-      canvas.height = Math.round(area.height * scale) + blend;
-      const c2d = canvas.getContext('2d');
-      c2d.imageSmoothingQuality = 'high';
-      for (const shot of shots) {
-        c2d.drawImage(await load(shot.png), (shot.x - area.left) * scale,
-          (shot.y - area.top) * scale, shotPx, shotPx);
-      }
+    for (const png of columns) {
+      const image = await load(png), canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      canvas.getContext('2d').drawImage(image, 0, 0);
       canvases.push(canvas);
     }
+    const wide = canvases[0].width;
     // a copy of a column whose top BLEND fades in (it is laid over the column before's tail)
     const fadedTop = (canvas) => {
       const copy = document.createElement('canvas');
@@ -221,12 +257,12 @@ try {
     const columns = [];
     for (const levelId of scene.levels) {
       const column = await levelColumn(browser, server, levelId, errors);
-      if (column) columns.push(column);
+      if (column) columns.push(await shrinkColumn(browser, column));
     }
     if (!columns.length) continue;
     const context = await browser.newContext();
     const result = await stitch(await context.newPage(), { columns, scale: STRIP_PPM,
-      columnM: COLUMN_M, blendM: BLEND_M, quality: QUALITY });
+      blendM: BLEND_M, quality: QUALITY });
     await context.close();
     const webp = Buffer.from(result.webp.split(',')[1], 'base64');
     fs.writeFileSync(path.join(OUT, scene.id + '.webp'), webp);
