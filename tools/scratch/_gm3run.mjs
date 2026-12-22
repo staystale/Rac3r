@@ -171,7 +171,14 @@ async function runMode() {
     const road = await import('/src/highway.ts');
     const game = window.__game;
     const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
-    const state = { sign: 1, lastS: null, off0: null, mark: 0, markErr: 0, still: 0, resets: 0 };
+    const state = { sign: 1, locked: false, lastS: null, off0: null, mark: 0, markErr: 0, still: 0,
+      resets: 0 };
+    state.doReset = () => {
+      state.off0 = null;
+      state.markErr = 0;
+      state.still = 0;
+      game.reset();
+    };
     window.__gm3 = state;
     game.input.update = () => {
       const car = game.car, frame = road.roadFrame(game.level, car.x, car.y, state.lastS);
@@ -182,15 +189,16 @@ async function runMode() {
       const lateral = state.off0 - frame.off, err = Math.abs(lateral);
       const heading = wrap(Math.atan2(frame.dy, frame.dx) - car.heading);
       if (now - state.mark > 1500) {
-        if (err > 2 && err > state.markErr + 0.7) state.sign = -state.sign;
+        if (!state.locked && err > 2 && err > state.markErr + 0.7) state.sign = -state.sign;
+        if (err < 1.5 && speed > 20) state.locked = true;
         state.mark = now;
         state.markErr = err;
       }
-      state.still = speed < 1 && game.start && game.start.green ? state.still + 1 : 0;
+      state.still = speed < 1 ? state.still + 1 : 0;
       if (state.still > 400) {
         state.still = 0;
         state.resets++;
-        game.reset();
+        state.doReset();
       }
       const steer = Math.max(-1, Math.min(1, state.sign * (1.5 * heading + 0.15 * lateral)));
       return { steer, throttle: speed < 24 ? 0.7 : 0, brake: speed > 27 ? 0.5 : 0,
@@ -209,7 +217,7 @@ async function runMode() {
     const km = +/km ([0-9.]+)/.exec(state)[1];
     if (!usedReset && km > 0.8) {
       usedReset = true;
-      await page.evaluate(() => window.__game.reset());
+      await page.evaluate(() => window.__gm3.doReset());
     }
     if (km > lastKm + 0.05) { lastKm = km; lastAt = Date.now(); }
     if (/^done/.test(state) || Date.now() - lastAt > 120000) break;
