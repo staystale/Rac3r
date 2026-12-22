@@ -24,7 +24,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // and the final drive (set for ~150 km/h), 145/70 R13 tyres, the 1.33 track, Cd 0.34 x 1.8 m^2, the
 // CG, the springs; no ABS.
 const UNO: RosterRow = {
-  id: 'fyat-uno11', name: 'Fyat Uno 1.1', kind: 'uno', cls: 'road',
+  id: 'fyat-uno11', name: 'Fyat Uno 1.1', kind: 'uno', cls: 'road', maker: 'fyat',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -46,7 +46,7 @@ const UNO: RosterRow = {
 // the 62 / 38 split, the ratios (3.727 / 2.048 / 1.321 / 0.97 / 0.76) and the final drive (set for
 // ~155 km/h), 155/70 R13 tyres, the 1.40 track, Cd 0.35 x 1.8 m^2, the CG, the springs; no ABS.
 const CLEO12: RosterRow = {
-  id: 'renolt-cleo12', name: 'Renolt Cleo 1.2 RN', kind: 'cleo12', cls: 'road',
+  id: 'renolt-cleo12', name: 'Renolt Cleo 1.2 RN', kind: 'cleo12', cls: 'road', maker: 'renolt',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -72,7 +72,7 @@ const CLEO12: RosterRow = {
 // (a crawler first, then 3.0 / 1.9 / 1.3 / 0.95) and the final drive (set for the 130 km/h), the
 // 62 / 38 weight split, Cd 0.42 x 1.7 m^2, the long springs; no ABS.
 const PANDAH: RosterRow = {
-  id: 'fyat-pandah4x4', name: 'Fyat Pandah 4x4', kind: 'pandah', cls: 'road',
+  id: 'fyat-pandah4x4', name: 'Fyat Pandah 4x4', kind: 'pandah', cls: 'road', maker: 'fyat',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.19, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -94,7 +94,7 @@ const PANDAH: RosterRow = {
 // the 62 / 38 split, the ratios (3.545 / 1.913 / 1.31 / 0.973 / 0.804) and the final drive (set
 // for ~157 km/h), 155/65 R14 tyres, the 1.40 track, Cd 0.37 x 1.9 m^2, the CG, the springs; ABS.
 const AYGOH: RosterRow = {
-  id: 'toyoter-aygoh', name: 'Toyoter Aygoh 1.0', kind: 'aygoh', cls: 'road',
+  id: 'toyoter-aygoh', name: 'Toyoter Aygoh 1.0', kind: 'aygoh', cls: 'road', maker: 'toyoter',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 3,
   aids: { abs: true, tcs: false },
@@ -119,6 +119,7 @@ const AYGOH: RosterRow = {
 // springs; no ABS.
 const MIKRA13: RosterRow = {
   id: 'nissun-mikra13', name: 'Nissun Mikra 1.3 (K11)', kind: 'mikra13', cls: 'road',
+  maker: 'nissun',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.14, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -142,6 +143,7 @@ const MIKRA13: RosterRow = {
 // cousin is the roster's Fiester (the Mk7).
 const FIESTAH: RosterRow = {
   id: 'fjord-fiestah', name: 'Fjord Fiestah 1.25 Zetec', kind: 'fiestah', cls: 'road',
+  maker: 'fjord',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -166,7 +168,7 @@ const FIESTAH: RosterRow = {
 // drive (set for 185 km/h), 195/60 R15 tyres, the 1.48 track, Cd 0.33 x 2.0 m^2, the CG, the
 // springs; ABS, no traction control.
 const FOKUSS: RosterRow = {
-  id: 'fjord-fokuss', name: 'Fjord Fokuss 1.6 Zetec', kind: 'fokuss', cls: 'road',
+  id: 'fjord-fokuss', name: 'Fjord Fokuss 1.6 Zetec', kind: 'fokuss', cls: 'road', maker: 'fjord',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -191,7 +193,7 @@ const FOKUSS: RosterRow = {
 // the stiff springs; no ABS. ~205 km/h, ~8.3 s (EST, from memory). Its race version (the Group A /
 // N CRX) is the upgrade target, later.
 const CREX: RosterRow = {
-  id: 'honder-crex', name: 'Honder CRX 1.6 VTi', kind: 'crex', cls: 'road',
+  id: 'honder-crex', name: 'Honder CRX 1.6 VTi', kind: 'crex', cls: 'road', maker: 'honder',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.43, rideH: 0.11, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -219,7 +221,7 @@ const CREX: RosterRow = {
 // no traction control. Its turbo in physics/turbo.ts (a small single, EST). Its rally version is
 // the upgrade target, later.
 const PULSAH: RosterRow = {
-  id: 'nissun-pulsah', name: 'Nissun Pulsah GTi-Arr', kind: 'pulsah', cls: 'road',
+  id: 'nissun-pulsah', name: 'Nissun Pulsah GTi-Arr', kind: 'pulsah', cls: 'road', maker: 'nissun',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },

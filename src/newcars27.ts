@@ -13,6 +13,7 @@
 // CG, the turbo's spool and anti-lag, the grip and the springs; no aids. The names are the
 // register's (the Impreza, Escort and Polo names were approved 12-21).
 import type { RosterRow } from './cars.ts';
+import type { MakerId } from './makers.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
@@ -32,6 +33,7 @@ const RALLY2_COMMON = {
  * @returns the row
  */
 function rally2Row(own: {
+  maker: MakerId;
   id: string; name: string; kind: string; mass: number; wheelbase: number; len: number;
   wid: number; trackWidth: number; kw: number; paint: string; trim: string; cyl?: number;
 }): RosterRow {
@@ -48,7 +50,7 @@ function rally2Row(own: {
 // Lancer Evolution VI Group A, 1999-2001: the 2.0 4G63 turbo four, ~300 bhp, 224 kW at 5000
 // (RECALL); 1230 kg, 4.35 x 1.77 m, wheelbase 2.51, track 1.5 (EST).
 const EVO6_GRPA: RosterRow = rally2Row({
-  id: 'lanced-evo6', name: 'Mitsubushy Lanced Evo VI Group A', kind: 'lanced',
+  id: 'lanced-evo6', name: 'Mitsubushy Lanced Evo VI Group A', kind: 'lanced', maker: 'mitsubushy',
   mass: 1230, wheelbase: 2.51, len: 4.35, wid: 1.77, trackWidth: 1.5,
   kw: 224, paint: '#c8102e', trim: '#f0f0ea',
 });
@@ -56,7 +58,7 @@ const EVO6_GRPA: RosterRow = rally2Row({
 // Celica GT-Four ST205 Group A, 1994-95: the 3S-GTE 2.0 turbo four, ~300 bhp, 224 kW at 5000
 // (RECALL); 1200 kg, 4.43 x 1.75 m, wheelbase 2.525, track 1.5 (EST).
 const ST205_GRPA: RosterRow = rally2Row({
-  id: 'silica-st205', name: 'Toyoter Silica GT-Fore Group A', kind: 'silica',
+  id: 'silica-st205', name: 'Toyoter Silica GT-Fore Group A', kind: 'silica', maker: 'toyoter',
   mass: 1200, wheelbase: 2.525, len: 4.43, wid: 1.75, trackWidth: 1.5,
   kw: 224, paint: '#f0f0ea', trim: '#c8102e',
 });
@@ -64,7 +66,7 @@ const ST205_GRPA: RosterRow = rally2Row({
 // Impreza 555 Group A (GC8), 1993-96: the EJ20 2.0 flat-four turbo, ~300 bhp, 224 kW at 5000
 // (RECALL); 1230 kg, 4.33 x 1.7 m, wheelbase 2.52, track 1.46 (EST).
 const GC8_GRPA: RosterRow = rally2Row({
-  id: 'imprezah-gc8', name: 'Subaroo Impreza Turbo 2000 Group A', kind: 'gc8',
+  id: 'imprezah-gc8', name: 'Subaroo Impreza Turbo 2000 Group A', kind: 'gc8', maker: 'subaroo',
   mass: 1230, wheelbase: 2.52, len: 4.33, wid: 1.7, trackWidth: 1.46,
   kw: 224, paint: '#1d3f9a', trim: '#f2c200',
 });
@@ -73,6 +75,7 @@ const GC8_GRPA: RosterRow = rally2Row({
 // 1200 kg, 4.21 x 1.72 m, wheelbase 2.525, track 1.45 (EST).
 const COSWORTH_GRPA: RosterRow = rally2Row({
   id: 'escourt-cossie', name: 'Fjord Escourt RS Cosworth Group A', kind: 'escosworth',
+  maker: 'fjord',
   mass: 1200, wheelbase: 2.525, len: 4.21, wid: 1.72, trackWidth: 1.45,
   kw: 224, paint: '#1f4e8c', trim: '#f0f0ea',
 });
@@ -80,7 +83,7 @@ const COSWORTH_GRPA: RosterRow = rally2Row({
 // Fiesta R5, 2013-19 (on the Mk7): the 1.6 EcoBoost turbo four on its 32 mm restrictor, ~280 bhp,
 // 206 kW at 5000 (RECALL); 1230 kg, 3.98 x 1.82 m, wheelbase 2.49, track 1.6 (EST).
 const FIESTA_R5: RosterRow = rally2Row({
-  id: 'fiester-mk7:r5', name: 'Fjord Fiester R5', kind: 'fiester7',
+  id: 'fiester-mk7:r5', name: 'Fjord Fiester R5', kind: 'fiester7', maker: 'fjord',
   mass: 1230, wheelbase: 2.49, len: 3.98, wid: 1.82, trackWidth: 1.6,
   kw: 206, paint: '#1f4e8c', trim: '#f0f0ea',
 });
@@ -88,7 +91,7 @@ const FIESTA_R5: RosterRow = rally2Row({
 // Polo GTI R5, 2014- (Polo 6C): the 1.6 TSI turbo four on its 32 mm restrictor, ~272 bhp, 200 kW
 // at 5000 (RECALL); 1230 kg, 3.99 x 1.82 m, wheelbase 2.47, track 1.6 (EST).
 const POLO_R5: RosterRow = rally2Row({
-  id: 'pollo-gti6c', name: 'Folksvagon Pollo GTEye R5', kind: 'pollogti',
+  id: 'pollo-gti6c', name: 'Folksvagon Pollo GTEye R5', kind: 'pollogti', maker: 'folksvagon',
   mass: 1230, wheelbase: 2.47, len: 3.99, wid: 1.82, trackWidth: 1.6,
   kw: 200, paint: '#f0f0ea', trim: '#16181d',
 });
@@ -96,7 +99,7 @@ const POLO_R5: RosterRow = rally2Row({
 // GR Yaris Rally2, 2021-: the 1.6 three-cylinder turbo on its 32 mm restrictor, ~290 bhp, 216 kW
 // at 5000 (RECALL); 1230 kg, 4 x 1.82 m, wheelbase 2.56, track 1.6 (EST).
 const YARIS_RALLY2: RosterRow = rally2Row({
-  id: 'yawris-gr:r5', name: 'Toyoter GR Yawris Rally2', kind: 'gryaris',
+  id: 'yawris-gr:r5', name: 'Toyoter GR Yawris Rally2', kind: 'gryaris', maker: 'toyoter',
   mass: 1230, wheelbase: 2.56, len: 4, wid: 1.82, trackWidth: 1.6,
   kw: 216, paint: '#c8102e', trim: '#f0f0ea', cyl: 3,
 });
@@ -104,7 +107,7 @@ const YARIS_RALLY2: RosterRow = rally2Row({
 // i20 R5, 2016-: the 1.6 turbo four on its 32 mm restrictor, ~280 bhp, 207 kW at 5000 (RECALL);
 // 1230 kg, 3.99 x 1.82 m, wheelbase 2.57, track 1.6 (EST).
 const I20_R5: RosterRow = rally2Row({
-  id: 'hiyundai-i20c:r5', name: 'Hiyundai i20 Coupay R5', kind: 'i20c',
+  id: 'hiyundai-i20c:r5', name: 'Hiyundai i20 Coupay R5', kind: 'i20c', maker: 'hiyundai',
   mass: 1230, wheelbase: 2.57, len: 3.99, wid: 1.82, trackWidth: 1.6,
   kw: 207, paint: '#2b6cb8', trim: '#f0f0ea',
 });

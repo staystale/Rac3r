@@ -19,7 +19,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // 1.95 m^2, the downforce (the C9's), the CG, the grip and the springs; no ABS or traction
 // control. The turbos' spool is in physics/turbo.ts.
 const P962: RosterRow = {
-  id: 'porch-962c', name: 'Porch 962C', kind: 'p962', cls: 'proto',
+  id: 'porch-962c', name: 'Porch 962C', kind: 'p962', cls: 'proto', maker: 'porch',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 6,
   aids: { abs: false, tcs: false },
@@ -47,7 +47,7 @@ const P962: RosterRow = {
 // control. NO ROTARY SOUND: the engine's note is the nearest baked one (the four-cylinder family,
 // as the RX-Sevven's), until the owner has a rotary commissioned.
 const M787B: RosterRow = {
-  id: 'madza-787b', name: 'Madza 787B', kind: 'm787b', cls: 'proto',
+  id: 'madza-787b', name: 'Madza 787B', kind: 'm787b', cls: 'proto', maker: 'madza',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -75,7 +75,7 @@ const M787B: RosterRow = {
 // the CG, the springs; traction control on, no ABS. The turbos' spool is in physics/turbo.ts. A
 // different car from the roster's R18 (a V6, 2011).
 const R10: RosterRow = {
-  id: 'ordi-r10', name: 'Ordi R10 TDI', kind: 'r10', cls: 'proto',
+  id: 'ordi-r10', name: 'Ordi R10 TDI', kind: 'r10', cls: 'proto', maker: 'ordi',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 12,
   aids: { abs: false, tcs: true },
@@ -102,7 +102,7 @@ const R10: RosterRow = {
 // 50, 40 in tyres on 17-inch rims (the Silverardo's), Cd 0.6 x 3.2 m^2, the CG height, the
 // long-travel springs, the tyres' grip and stiffness, the yaw inertia (src/ttfeel.ts's).
 const TUNDRATT: RosterRow = {
-  id: 'toyoter-tundratt', name: 'Toyoter Tundrah Trophy Truck', kind: 'tundratt',
+  id: 'toyoter-tundratt', name: 'Toyoter Tundrah Trophy Truck', kind: 'tundratt', maker: 'toyoter',
   cls: 'offroad',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
@@ -131,7 +131,7 @@ const TUNDRATT: RosterRow = {
 // m^2, the CG, the soft four-link springs and the tyres' grip; no ABS or traction control. Its
 // own body: a bull-horn livery (a parody, no real maker's).
 const TORRO: RosterRow = {
-  id: 'torro-locko', name: 'El Torro Locko', kind: 'locko', cls: 'offroad',
+  id: 'torro-locko', name: 'El Torro Locko', kind: 'locko', cls: 'offroad', maker: 'eltorro',
   rimIn: 25,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
   cg: 1.5, rideH: 0.9, cyl: 8,
@@ -158,7 +158,7 @@ const TORRO: RosterRow = {
 // Fendt's) and the 17.0 final drive (~50 km/h at the limit), Cd 0.9 x 8 m^2, the CG and ride
 // height (the Fendt's), the springs; no ABS. Its turbo in physics/turbo.ts.
 const DEERE8R: RosterRow = {
-  id: 'jondear-8r410', name: 'Jon Dear 8R 410', kind: 'dear8r', cls: 'offroad',
+  id: 'jondear-8r410', name: 'Jon Dear 8R 410', kind: 'dear8r', cls: 'offroad', maker: 'jondear',
   rimIn: 38,   // its real rim, inches (what tyres fit)
   stockTyre: 'ag-lug',
   cg: 1.05, rideH: 0.45, cyl: 6,
@@ -187,7 +187,7 @@ const DEERE8R: RosterRow = {
 // traction control on. Its regen 0.2 g off the throttle, as the Tesla's. It uses the existing
 // electric sound.
 const IDR: RosterRow = {
-  id: 'folks-idr', name: 'Folksvagon I.D. Arr', kind: 'idr', cls: 'hillclimb',
+  id: 'folks-idr', name: 'Folksvagon I.D. Arr', kind: 'idr', cls: 'hillclimb', maker: 'folksvagon',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.38, rideH: 0.07, regenG: 0.2,
   aids: { abs: false, tcs: false },
@@ -212,7 +212,7 @@ const IDR: RosterRow = {
 // 0.42 x 1.45 m^2, the CG, the springs; no ABS or stability control. It uses the small-engine
 // sound (the four-cylinder family): no sound of its own. Its UK traffic count is an EST (500).
 const S800: RosterRow = {
-  id: 'honder-s800', name: 'Honder S800', kind: 's800', cls: 'road',
+  id: 'honder-s800', name: 'Honder S800', kind: 's800', cls: 'road', maker: 'honder',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.48, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },

@@ -22,6 +22,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // springs (the Group A cars'); no aids.
 const MANTA400: RosterRow = {
   id: 'vaxhaul-manta400', name: 'Vaxhaul Mantah 400 Group B', kind: 'manta400', cls: 'rally',
+  maker: 'vaxhaul',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -45,7 +46,7 @@ const MANTA400: RosterRow = {
 // km/h set), Cd 0.36 x 1.9 m^2, 62 / 38, the CG, the grip and springs (the Swift S1600's); no
 // aids.
 const P206: RosterRow = {
-  id: 'pugoat-206', name: 'Pugoat 206 S1600', kind: 'p206', cls: 'rally',
+  id: 'pugoat-206', name: 'Pugoat 206 S1600', kind: 'p206', cls: 'rally', maker: 'pugoat',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -70,6 +71,7 @@ const P206: RosterRow = {
 // km/h set), Cd 0.34 x 1.9 m^2, 62 / 38, the CG, the grip and springs (the Coupe Kit's); no aids.
 const XSARAH: RosterRow = {
   id: 'citrone-xsarah', name: 'Citrone Xsarah Kit Car', kind: 'xsarah', cls: 'rally',
+  maker: 'citrone',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -96,6 +98,7 @@ const XSARAH: RosterRow = {
 // aids.
 const POLLO: RosterRow = {
   id: 'pollo-6r', name: 'Folksvagon Pollo R Supercar', kind: 'pollo', cls: 'rx',
+  maker: 'folksvagon',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.2, cyl: 4,
   aids: { abs: false, tcs: false },

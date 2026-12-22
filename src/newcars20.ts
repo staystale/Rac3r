@@ -20,7 +20,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // stability control on the base car. The learner car of the planned Test Centre. Its UK traffic
 // count is an EST (120,000).
 const PICKANTO: RosterRow = {
-  id: 'kiya-pickanto', name: 'Kiya Pickanto 1.0', kind: 'pickanto', cls: 'road',
+  id: 'kiya-pickanto', name: 'Kiya Pickanto 1.0', kind: 'pickanto', cls: 'road', maker: 'kiya',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.15, cyl: 3,
   aids: { abs: true, tcs: false },
@@ -46,7 +46,7 @@ const PICKANTO: RosterRow = {
 // m^2, the CG, the springs; ABS and ESP fitted. The turbo's spool as the other modern diesels'
 // (physics/turbo.ts). Its UK traffic count is an EST (14,000).
 const TIPOSW: RosterRow = {
-  id: 'fyat-tiposw', name: 'Fyat Tipo SW', kind: 'tiposw', cls: 'road',
+  id: 'fyat-tiposw', name: 'Fyat Tipo SW', kind: 'tiposw', cls: 'road', maker: 'fyat',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -71,7 +71,7 @@ const TIPOSW: RosterRow = {
 // 216 km/h), Cd 0.32 x 2.05 m^2, the CG, the springs; ABS, no stability control. The turbo's
 // spool (0.7 s, a 1990s KKK K03) and its UK traffic count (9,000) are ESTs.
 const A3T: RosterRow = {
-  id: 'ordi-aye3', name: 'Ordi Aye3 1.8T', kind: 'a3t', cls: 'road',
+  id: 'ordi-aye3', name: 'Ordi Aye3 1.8T', kind: 'a3t', cls: 'road', maker: 'ordi',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -97,7 +97,7 @@ const A3T: RosterRow = {
 // for 262 km/h), Cd 0.33 x 2.1 m^2, the CG, the springs; ABS, no stability control; the
 // turbo's spool (0.7 s, a 1990s KKK K26) and its UK traffic count (40). The drive 0.5 as the RS4's.
 const RS2: RosterRow = {
-  id: 'ordi-arrs2avant', name: 'Ordi Arr-Ess2 Avant', kind: 'rs2', cls: 'road',
+  id: 'ordi-arrs2avant', name: 'Ordi Arr-Ess2 Avant', kind: 'rs2', cls: 'road', maker: 'ordi',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.11, cyl: 5,
   aids: { abs: true, tcs: false },

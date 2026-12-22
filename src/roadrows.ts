@@ -19,7 +19,7 @@ import { RX18_ROAD_ROWS, RX18_ROAD_TYRE } from './rxroadrows18.ts';
 // 735 kg; 3,319 x 1,508, wheelbase 2,200, tracks 1,264 / 1,257; 165/55 R13; 150 km/h, 0-100
 // 13.5-13.8 s. EST: the 5,600 limit, Cd 0.36 x 1.85 m^2, 62 / 38; no aids (ABS an option).
 const ROAD_SIXCENTO_KIT: RosterRow = {
-  id: 'sixcento-kit', name: 'Fyat Sixcento Sporting', kind: 'sixcento', cls: 'road',
+  id: 'sixcento-kit', name: 'Fyat Sixcento Sporting', kind: 'sixcento', cls: 'road', maker: 'fyat',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.15, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -41,6 +41,7 @@ const ROAD_SIXCENTO_KIT: RosterRow = {
 // 38.
 const ROAD_SHARADE_GTTI: RosterRow = {
   id: 'sharade-gtti', name: 'Dyehatsu Sharade GTti', kind: 'sharade', cls: 'road',
+  maker: 'dyehatsu',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.15, cyl: 3,
   aids: { abs: false, tcs: false },
@@ -60,7 +61,7 @@ const ROAD_SHARADE_GTTI: RosterRow = {
 // 0.74, final 4.18; 1,103 kg; 3,708 x 1,720, wheelbase 2,311, tracks 1,472 / 1,464; 215/45 R17;
 // ABS, ESP; 210 km/h, 0-100 8.5 s. EST: the 5,600 limit, Cd 0.34 x 2.07 m^2, 62 / 38.
 const ROAD_ADUMB_R2: RosterRow = {
-  id: 'adumb-r2', name: 'Vaxhaul Adumb S', kind: 'adumb', cls: 'road',
+  id: 'adumb-r2', name: 'Vaxhaul Adumb S', kind: 'adumb', cls: 'road', maker: 'vaxhaul',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -82,7 +83,7 @@ const ROAD_ADUMB_R2: RosterRow = {
 // 4.53: no ratios found), 1,134 kg (the 130 EAT8's 1,165 less the 100's manual saving), the
 // 6,000 limit, 62 / 38; ABS, ESC.
 const ROAD_PUGOAT_208R4: RosterRow = {
-  id: 'pugoat-208r4', name: 'Pugoat 208', kind: 'pugoat208', cls: 'road',
+  id: 'pugoat-208r4', name: 'Pugoat 208', kind: 'pugoat208', cls: 'road', maker: 'pugoat',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 3,
   aids: { abs: true, tcs: true },
@@ -103,7 +104,7 @@ const ROAD_PUGOAT_208R4: RosterRow = {
 // 200 km/h, 0-100 8.9 s. EST: 2nd-5th of the early set, the 7,200 limit, Cd 0.33 x 2.08 m^2, 62
 // / 38.
 const ROAD_SWIFF_S1600: RosterRow = {
-  id: 'swiff-s1600', name: 'Suzooki Swiff Sport', kind: 'swiff', cls: 'road',
+  id: 'swiff-s1600', name: 'Suzooki Swiff Sport', kind: 'swiff', cls: 'road', maker: 'suzooki',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -123,7 +124,7 @@ const ROAD_SWIFF_S1600: RosterRow = {
 // wheelbase 2,446, tracks 1,450 / 1,411; 195/50 R15; Cd 0.35; ABS, traction control; 203 km/h,
 // 0-100 9.2 s. EST: the 6,800 limit, 1.85 m^2, 62 / 38.
 const ROAD_PUMAH_S1600: RosterRow = {
-  id: 'pumah-s1600', name: 'Fjord Pumah', kind: 'pumah', cls: 'road',
+  id: 'pumah-s1600', name: 'Fjord Pumah', kind: 'pumah', cls: 'road', maker: 'fjord',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -144,7 +145,7 @@ const ROAD_PUMAH_S1600: RosterRow = {
 // EST: the five ratios and final (the JC5 box's Clio 172 set, 3.091 / 1.864 / 1.321 / 1.029 /
 // 0.795, 3.867: none found), the 6,500 limit, 1.9 m^2, 62 / 38.
 const ROAD_MEGGARN_MAXI: RosterRow = {
-  id: 'meggarn-maxi', name: 'Renolt Meggarn Coupe', kind: 'meggarn', cls: 'road',
+  id: 'meggarn-maxi', name: 'Renolt Meggarn Coupe', kind: 'meggarn', cls: 'road', maker: 'renolt',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -164,7 +165,7 @@ const ROAD_MEGGARN_MAXI: RosterRow = {
 // 1,175 kg; 4,345 x 1,730, wheelbase 2,475, tracks 1,465 / 1,450; 205/50 R15; Cd 0.33; ABS, no
 // traction control; 200 km/h, 0-100 8.6 s. EST: the 6,500 limit, 1.85 m^2, 62 / 38.
 const ROAD_COUPAY_KIT: RosterRow = {
-  id: 'coupay-kit', name: 'Hiyundai Coupay', kind: 'coupay', cls: 'road',
+  id: 'coupay-kit', name: 'Hiyundai Coupay', kind: 'coupay', cls: 'road', maker: 'hiyundai',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.51, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -184,7 +185,7 @@ const ROAD_COUPAY_KIT: RosterRow = {
 // / 0.64, final 3.625; 1,057 kg; 3,997 x 1,732, wheelbase 2,470, tracks 1,457 / 1,451; 185/60
 // R15; Cd 0.334; ABS, ESC; 195 km/h, 0-100 9.6 s. EST: the 5,900 limit, 2.1 m^2, 62 / 38.
 const ROAD_FLABIA_R5: RosterRow = {
-  id: 'flabia-r5', name: 'Skode Flabia', kind: 'flabia', cls: 'road',
+  id: 'flabia-r5', name: 'Skode Flabia', kind: 'flabia', cls: 'road', maker: 'skode',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.15, cyl: 3,
   aids: { abs: true, tcs: true },
@@ -206,6 +207,7 @@ const ROAD_FLABIA_R5: RosterRow = {
 // limit, Cd 0.38 x 2.0 m^2, 60 / 40; ABS (by market), no traction control.
 const ROAD_DELTA_INTEGRALE: RosterRow = {
   id: 'delta-integrale', name: 'Lunchia Delta Intergrill', kind: 'delta', cls: 'road',
+  maker: 'lunchia',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -226,7 +228,7 @@ const ROAD_DELTA_INTEGRALE: RosterRow = {
 // 1,508 / 1,490; 205/55 R16 and 225/50 R16; all red; 220 km/h, 0-100 7.0 s. EST: the 7,600
 // limit, Cd 0.36 x 1.75 m^2, 40 / 60; no aids.
 const ROAD_LUNCHIA_037: RosterRow = {
-  id: 'lunchia-037', name: 'Lunchia 037 Stradale', kind: 'l037', cls: 'road',
+  id: 'lunchia-037', name: 'Lunchia 037 Stradale', kind: 'l037', cls: 'road', maker: 'lunchia',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -248,7 +250,7 @@ const ROAD_LUNCHIA_037: RosterRow = {
 // / 1,452; 215/40 R17; Cd 0.34 x 2.04 m^2; ABS, ESP; 250 km/h (limited), 0-100 5.8 s. EST: the
 // 6,600 limit, 59 / 41, the clutch's front bias.
 const ROAD_ORDI_S1RX: RosterRow = {
-  id: 'ordi-s1rx', name: 'Ordi Ess1 Kwattro', kind: 's1rx', cls: 'road',
+  id: 'ordi-s1rx', name: 'Ordi Ess1 Kwattro', kind: 's1rx', cls: 'road', maker: 'ordi',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -269,7 +271,7 @@ const ROAD_ORDI_S1RX: RosterRow = {
 // 215/40 R18; ABS, ESP; black with the Sport orange roof; 235 km/h, 0-100 6.5 s. EST: the 6,500
 // limit, Cd 0.32 x 2.05 m^2, 62 / 38.
 const ROAD_CITRONE_DS3RX: RosterRow = {
-  id: 'citrone-ds3rx', name: 'Citrone DeeEss3 Racing', kind: 'ds3rx', cls: 'road',
+  id: 'citrone-ds3rx', name: 'Citrone DeeEss3 Racing', kind: 'ds3rx', cls: 'road', maker: 'citrone',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.13, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -290,7 +292,7 @@ const ROAD_CITRONE_DS3RX: RosterRow = {
 // DSTC; 240 km/h, 0-100 6.7 s. EST: Cd 0.31 (Volvo's two figures unassigned) x 2.15 m^2, the
 // 5,600 limit, 63 / 37.
 const ROAD_VOLVOH_C30RX: RosterRow = {
-  id: 'volvoh-c30rx', name: 'Volvoh See30 T5', kind: 'c30rx', cls: 'road',
+  id: 'volvoh-c30rx', name: 'Volvoh See30 T5', kind: 'c30rx', cls: 'road', maker: 'volvoh',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 5,
   aids: { abs: true, tcs: true },
@@ -311,7 +313,7 @@ const ROAD_VOLVOH_C30RX: RosterRow = {
 // 195/45 R16; Cd 0.31; ABS, ESP; 202 km/h, 0-100 8.3 s. EST: the final (4.286 or 3.765), 1.95
 // m^2, 62 / 38.
 const ROAD_CITRONE_C2S16: RosterRow = {
-  id: 'citrone-c2s16', name: 'Citrone See2 VTS', kind: 'c2s16', cls: 'road',
+  id: 'citrone-c2s16', name: 'Citrone See2 VTS', kind: 'c2s16', cls: 'road', maker: 'citrone',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -331,7 +333,7 @@ const ROAD_CITRONE_C2S16: RosterRow = {
 // wheelbase 2,475, tracks 1,440 / 1,405; 195/50 R15; no ABS; 190 km/h, 0-100 10.5 s. EST: the
 // 6,200 limit, Cd 0.36 x 2.0 m^2, 61 / 39.
 const ROAD_LARDER_KALINA: RosterRow = {
-  id: 'larder-kalina', name: 'Larder Kalina Sport', kind: 'kalina', cls: 'road',
+  id: 'larder-kalina', name: 'Larder Kalina Sport', kind: 'kalina', cls: 'road', maker: 'larder',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.54, rideH: 0.15, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -351,7 +353,7 @@ const ROAD_LARDER_KALINA: RosterRow = {
 // 1,040 kg; 3,800 x 1,660, wheelbase 2,460, tracks 1,410 / 1,397; 185/55 R15; Cd 0.32; ABS; 205
 // km/h, 0-100 8.6 s. EST: the 6,900 limit, 2.06 m^2, 62 / 38; no traction control.
 const ROAD_FYAT_PUNTOS16: RosterRow = {
-  id: 'fyat-puntos16', name: 'Fyat Puntoh HGT', kind: 'puntos16', cls: 'road',
+  id: 'fyat-puntos16', name: 'Fyat Puntoh HGT', kind: 'puntos16', cls: 'road', maker: 'fyat',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.14, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -372,7 +374,7 @@ const ROAD_FYAT_PUNTOS16: RosterRow = {
 // tracks 1,430 / 1,360; 185/65 R14; Cd 0.47; no aids; 175 km/h, 0-100 11.5 s. EST: 1,275 kg, the
 // 5,900 limit, 2.05 m^2, 53 / 47.
 const ROAD_VOLVOH_240FOLK: RosterRow = {
-  id: 'volvoh-240folk', name: 'Volvoh 240 GL', kind: 'folk240', cls: 'road',
+  id: 'volvoh-240folk', name: 'Volvoh 240 GL', kind: 'folk240', cls: 'road', maker: 'volvoh',
   rimIn: 14,   // its real rim, inches (what tyres fit)
   cg: 0.56, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -393,7 +395,7 @@ const ROAD_VOLVOH_240FOLK: RosterRow = {
 // 1,430 / 1,440; 185/65 R15; no traction control; 180 km/h, 0-100 11.5 s. EST: 1,200 kg, the
 // 6,400 limit, Cd 0.36 x 2.02 m^2, 60 / 40; no ABS (an option).
 const ROAD_SARB_900FOLK: RosterRow = {
-  id: 'sarb-900folk', name: 'Sarb 900 16v', kind: 'folk900', cls: 'road',
+  id: 'sarb-900folk', name: 'Sarb 900 16v', kind: 'folk900', cls: 'road', maker: 'sarb',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -414,7 +416,7 @@ const ROAD_SARB_900FOLK: RosterRow = {
 // aids; 181 km/h, 0-100 11.6 s. EST: 1,260 kg, the ratios (the 240's M47), the 5,900 limit, Cd
 // 0.42 x 2.07 m^2, 52 / 48.
 const ROAD_VOLVOH_740FOLK: RosterRow = {
-  id: 'volvoh-740folk', name: 'Volvoh 740 GL', kind: 'folk740', cls: 'road',
+  id: 'volvoh-740folk', name: 'Volvoh 740 GL', kind: 'folk740', cls: 'road', maker: 'volvoh',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.56, rideH: 0.16, cyl: 4,
   aids: { abs: false, tcs: false },

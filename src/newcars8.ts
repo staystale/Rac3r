@@ -24,7 +24,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // found), 57 / 43, the track (1.476), the 5,400 limit (4th at 5,800 gave 212 km/h), Cd 0.46 x
 // 2.0 m^2, the springs; no ABS, no stability control.
 const MUSTUNG: RosterRow = {
-  id: 'fjord-mustung', name: 'Fjord Mustung GT', kind: 'mustung', cls: 'road',
+  id: 'fjord-mustung', name: 'Fjord Mustung GT', kind: 'mustung', cls: 'road', maker: 'fjord',
   rimIn: 14, stockTyre: 'polyglass',   // its real rim; its own factory set (as the Shovelle's)
   cg: 0.5, rideH: 0.14, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -48,7 +48,7 @@ const MUSTUNG: RosterRow = {
 // (0.8 of the gross: 224 kW, 520 Nm), the 3.23 axle (none found), 57 / 43, the track, the 5,400
 // limit, Cd 0.44 x 2.25 m^2, the 215/70 tyre for F70, the springs; no ABS, no stability control.
 const CHARGAH: RosterRow = {
-  id: 'doge-chargah', name: 'Doge Chargah R/T', kind: 'chargah', cls: 'road',
+  id: 'doge-chargah', name: 'Doge Chargah R/T', kind: 'chargah', cls: 'road', maker: 'doge',
   rimIn: 14, stockTyre: 'polyglass',   // its real rim; its own factory set (as the Shovelle's)
   cg: 0.5, rideH: 0.14, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -72,7 +72,7 @@ const CHARGAH: RosterRow = {
 // the 6,700 limit, Cd 0.30 x 1.98 m^2, the CG, the springs; ABS, no stability control. A drift
 // build is its upgrades, later.
 const ZED350: RosterRow = {
-  id: 'nissun-350zed', name: 'Nissun 350Zed', kind: 'zed350', cls: 'road',
+  id: 'nissun-350zed', name: 'Nissun 350Zed', kind: 'zed350', cls: 'road', maker: 'nissun',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.12, cyl: 6,
   aids: { abs: true, tcs: false },
@@ -101,6 +101,7 @@ const ZED350: RosterRow = {
 // share is 0.8 (was 0.5) and its turbo is quick (physics/turbo.ts).
 const SOOPRA: RosterRow = {
   id: 'toyoter-soopra', name: 'Toyoter Soopra Mk4 TT', kind: 'soopra', cls: 'road',
+  maker: 'toyoter',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.12, cyl: 6,
   aids: { abs: true, tcs: false },
@@ -126,6 +127,7 @@ const SOOPRA: RosterRow = {
 // 53 / 47, the torque's band, the 4,600 limit, Cd 0.45 x 2.9 m^2, the CG, the springs; ABS.
 const SHOWGUN: RosterRow = {
   id: 'mitsubushy-showgun', name: 'Mitsubushy Showgun DI-D', kind: 'showgun', cls: 'road',
+  maker: 'mitsubushy',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.72, rideH: 0.22, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -153,7 +155,7 @@ const SHOWGUN: RosterRow = {
 // 1,620 kg): the manual's metal gate is a driver's change, 0.40 s (EST: the shared 0.25 is a
 // quick one).
 const ARR8: RosterRow = {
-  id: 'ordi-arr8', name: 'Ordi Arr8 V10', kind: 'arr8', cls: 'road',
+  id: 'ordi-arr8', name: 'Ordi Arr8 V10', kind: 'arr8', cls: 'road', maker: 'ordi',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.11, cyl: 10,
   aids: { abs: true, tcs: true },
@@ -182,7 +184,7 @@ const ARR8: RosterRow = {
 // (en.wikipedia.org Nissan_GT-R: 0.175 here, not the shared 0.25 of a manual); its boost is built
 // by the launch (physics/turbo.ts: the launch-control hold) and its torque is full from 3,200 rpm.
 const GTARR: RosterRow = {
-  id: 'nissun-gtarr', name: 'Nissun GT-Arr R35', kind: 'gtarr', cls: 'road',
+  id: 'nissun-gtarr', name: 'Nissun GT-Arr R35', kind: 'gtarr', cls: 'road', maker: 'nissun',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.12, cyl: 6,
   aids: { abs: true, tcs: true },
@@ -206,7 +208,7 @@ const GTARR: RosterRow = {
 // 0-60 mph 4.8 s (BMW). EST: 50 / 50, the track (1.525), the tyres (245/40 ZR18 front, 275/35
 // rear: recalled), the 7,000 limit, Cd 0.31 x 2.2 m^2, the CG, the springs; ABS and ASC+T.
 const EM5: RosterRow = {
-  id: 'bmv-em5', name: 'BMV Em5 E39', kind: 'em5', cls: 'road',
+  id: 'bmv-em5', name: 'BMV Em5 E39', kind: 'em5', cls: 'road', maker: 'bmv',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -231,7 +233,7 @@ const EM5: RosterRow = {
 // again). EST: the torque's band (5,200-7,800, flat-ish from 4,000: 0.8 at idle), Cd 0.34 x 1.85
 // m^2, the CG, the springs; ABS, no stability control (the AP1's).
 const ESS2000: RosterRow = {
-  id: 'honder-ess2000', name: 'Honder Ess2000', kind: 'ess2000', cls: 'road',
+  id: 'honder-ess2000', name: 'Honder Ess2000', kind: 'ess2000', cls: 'road', maker: 'honder',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.44, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -256,7 +258,7 @@ const ESS2000: RosterRow = {
 // 1.85 m^2, the 195/50 R15 for both ends, the CG; ABS, no stability control; its box driven as a
 // manual. Its turbo in physics/turbo.ts. Its three is unmapped: today's sound.
 const ROADSTAR: RosterRow = {
-  id: 'smurt-roadstar', name: 'Smurt Roadstar', kind: 'roadstar', cls: 'road',
+  id: 'smurt-roadstar', name: 'Smurt Roadstar', kind: 'roadstar', cls: 'road', maker: 'smurt',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.12, cyl: 3,
   aids: { abs: true, tcs: false },

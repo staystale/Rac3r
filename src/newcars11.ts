@@ -26,6 +26,7 @@ import { dragOf, realCurve } from './realcars.ts';
 
 const SST1: RosterRow = {
   id: 'stadyum-sst1', name: 'Stadyum Supa Truck SST-1', kind: 'sst1', cls: 'offroad',
+  maker: 'stadyum',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
   cg: 0.7, rideH: 0.36, cyl: 8,
@@ -50,6 +51,7 @@ const SST1: RosterRow = {
 // for the SST-1, scaled down (the 2.6 m wheelbase, 1.7 m wide, the torque 620 Nm).
 const SST2: RosterRow = {
   id: 'stadyum-sst2', name: 'Stadyum Supa Truck SST-2 Lite', kind: 'sst2', cls: 'offroad',
+  maker: 'stadyum',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
   cg: 0.67, rideH: 0.34, cyl: 8,

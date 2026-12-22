@@ -22,7 +22,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // for 250 km/h), Cd 0.32 x 2.2 m^2, the CG, the springs, ESP fitted. The page's 300 PS car is
 // not this one.
 const LEEON: RosterRow = {
-  id: 'seat-leeon', name: 'Seet Leeon 2.0 TSI', kind: 'leeon', cls: 'road',
+  id: 'seat-leeon', name: 'Seet Leeon 2.0 TSI', kind: 'leeon', cls: 'road', maker: 'seat',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.53, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -52,6 +52,7 @@ const LEEON: RosterRow = {
 // m^2, the CG, the springs, ESP fitted; the e-LSD is not modelled.
 const I30N: RosterRow = {
   id: 'hiyundai-i30n', name: 'Hiyundai i30 N Fastback', kind: 'i30n', cls: 'road',
+  maker: 'hiyundai',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.52, rideH: 0.12, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -79,7 +80,7 @@ const I30N: RosterRow = {
 // 310 km/h), Cd 0.36 x 1.95 m^2, the CG, the grip, the springs, ABS and ESP fitted. The GT3 car
 // has another engine (a 6.2 NA): not this row.
 const AMGGT: RosterRow = {
-  id: 'mershady-amggt', name: 'Mershady-AMG GT S', kind: 'amggt', cls: 'road',
+  id: 'mershady-amggt', name: 'Mershady-AMG GT S', kind: 'amggt', cls: 'road', maker: 'mershady',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.1, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -108,6 +109,7 @@ const AMGGT: RosterRow = {
 // ESP fitted. The GT3 car (a 535 hp race build) is not this row.
 const VANTAGE: RosterRow = {
   id: 'aston-vantage', name: 'Aston Martyr Vantage', kind: 'vantage', cls: 'road',
+  maker: 'astonmartyr',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.1, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -134,7 +136,7 @@ const VANTAGE: RosterRow = {
 // tests), the 42 / 58 split, Cd 0.33 x 1.9 m^2, the CG, the grip, the springs, ABS and
 // ESP fitted. At 373 kW/t it is above the Supercar class's 289 top: kept in it, no class made.
 const S720: RosterRow = {
-  id: 'maclaren-720s', name: 'Macaren 720S', kind: 's720', cls: 'road',
+  id: 'maclaren-720s', name: 'Macaren 720S', kind: 's720', cls: 'road', maker: 'maclaren',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.4, rideH: 0.09, cyl: 8,
   aids: { abs: true, tcs: true },
@@ -162,6 +164,7 @@ const S720: RosterRow = {
 // 2022: the Evo II's own is 0-2).
 const W190: RosterRow = {
   id: 'mershady-190e', name: 'Mershady 190E 2.5-16 Evo II', kind: 'w190', cls: 'road',
+  maker: 'mershady',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.11, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -191,7 +194,7 @@ const W190: RosterRow = {
 // 200-203), the CG
 // and the springs; no ABS. Its UK traffic count is an EST of 20 (no page had the Turbo 2's).
 const CINQT2: RosterRow = {
-  id: 'renolt-cinqt2', name: 'Renolt Cinq Turbo 2', kind: 'cinqt2', cls: 'road',
+  id: 'renolt-cinqt2', name: 'Renolt Cinq Turbo 2', kind: 'cinqt2', cls: 'road', maker: 'renolt',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.45, rideH: 0.12, cyl: 4,
   aids: { abs: false, tcs: false },

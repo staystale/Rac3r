@@ -22,7 +22,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 // Cd 0.31 x 1.9 m^2 (set to reach the 394), the downforce (the TS010's Le Mans trim, ClA 3.0), the
 // CG, grip and stiffness (slicks), the springs; no ABS or traction control, 0-100 3.1 s.
 const XJR9: RosterRow = {
-  id: 'jagwar-xjr9', name: 'Jagwar XJR-9', kind: 'xjr9', cls: 'proto',
+  id: 'jagwar-xjr9', name: 'Jagwar XJR-9', kind: 'xjr9', cls: 'proto', maker: 'jagwar',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 12,
   aids: { abs: false, tcs: false },
@@ -51,7 +51,7 @@ const XJR9: RosterRow = {
 // TS010's), the turbos' spool (physics/turbo.ts), the CG, grip and stiffness, the springs; no
 // ABS or traction control, 0-100 3.1 s.
 const SAUBER_C9: RosterRow = {
-  id: 'sowber-c9', name: 'Sowber-Mershady C9', kind: 'c9', cls: 'proto',
+  id: 'sowber-c9', name: 'Sowber-Mershady C9', kind: 'c9', cls: 'proto', maker: 'sowbermershady',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -79,7 +79,7 @@ const SAUBER_C9: RosterRow = {
 // Cd 0.40 x 1.85 m^2 (set to the ~330) and the downforce (the R13's Le Mans trim), the turbos
 // (physics/turbo.ts), the CG, the springs; traction control on, no ABS (LMP1's), 0-100 2.8 s.
 const R18: RosterRow = {
-  id: 'ordi-r18', name: 'Ordi R18 TDI', kind: 'r18', cls: 'proto',
+  id: 'ordi-r18', name: 'Ordi R18 TDI', kind: 'r18', cls: 'proto', maker: 'ordi',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 6,
   aids: { abs: false, tcs: true },
@@ -107,7 +107,7 @@ const R18: RosterRow = {
 // km/h) and the downforce (the R13's), the turbos (physics/turbo.ts), the CG, the springs;
 // traction control on, no ABS, 0-100 2.8 s.
 const P908: RosterRow = {
-  id: 'pugoat-908', name: 'Pugoat 908 HDi FAP', kind: 'p908', cls: 'proto',
+  id: 'pugoat-908', name: 'Pugoat 908 HDi FAP', kind: 'p908', cls: 'proto', maker: 'pugoat',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 12,
   aids: { abs: false, tcs: true },
@@ -138,6 +138,7 @@ const P908: RosterRow = {
 // inertia (src/ttfeel.ts's).
 const SILVERARDO: RosterRow = {
   id: 'chevvy-silverardo', name: 'Chevvy Silverardo Trophy Truck', kind: 'silverardo',
+  maker: 'chevvy',
   cls: 'offroad',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
@@ -167,7 +168,7 @@ const SILVERARDO: RosterRow = {
 // 2.4 m), 4WD, Cd 0.8 x 8.5 m^2, the CG, the soft four-link springs and the tyres' grip; no ABS
 // or traction control. Its own body and blue.
 const BIGFUT: RosterRow = {
-  id: 'bigfut-monsta', name: 'Bigfut Monsta Truck', kind: 'bigfut', cls: 'offroad',
+  id: 'bigfut-monsta', name: 'Bigfut Monsta Truck', kind: 'bigfut', cls: 'offroad', maker: 'bigfut',
   rimIn: 25,   // its real rim, inches (what tyres fit)
   stockTyre: 'all-terrain',
   cg: 1.5, rideH: 0.9, cyl: 8,
@@ -196,7 +197,7 @@ const BIGFUT: RosterRow = {
 // tyres (all four drawn alike, as the Fastrac's; the real fronts are smaller), Cd 0.9 x 8 m^2,
 // the CG and ride height (the Fastrac's), the springs; no ABS. Its turbo in physics/turbo.ts.
 const FENT942: RosterRow = {
-  id: 'fent-942', name: 'Fent 942 Varrio', kind: 'fent942', cls: 'offroad',
+  id: 'fent-942', name: 'Fent 942 Varrio', kind: 'fent942', cls: 'offroad', maker: 'fent',
   rimIn: 38,   // its real rim, inches (what tyres fit)
   stockTyre: 'ag-lug',
   cg: 1.05, rideH: 0.45, cyl: 6,
@@ -226,6 +227,7 @@ const FENT942: RosterRow = {
 // m^2, the CG and ride height, the springs; no ABS. Its turbo in physics/turbo.ts.
 const MF8S: RosterRow = {
   id: 'massie-8s265', name: 'Massie Fergusson 8S.265', kind: 'mf8s', cls: 'offroad',
+  maker: 'massie',
   rimIn: 38,   // its real rim, inches (what tyres fit)
   stockTyre: 'ag-lug',
   cg: 1, rideH: 0.42, cyl: 6,
@@ -253,7 +255,7 @@ const MF8S: RosterRow = {
 // the 2,970 x 1,320 mm body, the 1.12 track, 40 / 60 (the rear engine's), 125 R12 tyres, Cd 0.5 x
 // 1.45 m^2, the CG, the springs; no ABS. It never reaches 100 km/h: no 0-100 time.
 const NOVA500: RosterRow = {
-  id: 'fyat-500f', name: 'Fyat Nova 500 F', kind: 'nova500', cls: 'road',
+  id: 'fyat-500f', name: 'Fyat Nova 500 F', kind: 'nova500', cls: 'road', maker: 'fyat',
   rimIn: 12,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.15, cyl: 2,
   aids: { abs: false, tcs: false },
@@ -278,7 +280,7 @@ const NOVA500: RosterRow = {
 // drive (set for ~120 km/h), 62 / 38 front / rear, the 1.24 track, 135 R13 tyres, Cd 0.47 x
 // 1.8 m^2, the CG, the soft springs; no ABS.
 const RENOLT4: RosterRow = {
-  id: 'renolt-four', name: 'Renolt Four GTL', kind: 'renolt4', cls: 'road',
+  id: 'renolt-four', name: 'Renolt Four GTL', kind: 'renolt4', cls: 'road', maker: 'renolt',
   rimIn: 13,   // its real rim, inches (what tyres fit)
   cg: 0.55, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -305,7 +307,7 @@ const RENOLT4: RosterRow = {
 // coach limit), 275/70 R22.5 tyres (the tracks 2.1 / 1.85, as the Envyro's), Cd 0.65 x 7.2 m^2,
 // the CG (1.2 m), the springs; ABS and traction control.
 const CITARRO: RosterRow = {
-  id: 'mershady-citarro', name: 'Mershady Citarro', kind: 'citarro', cls: 'road',
+  id: 'mershady-citarro', name: 'Mershady Citarro', kind: 'citarro', cls: 'road', maker: 'mershady',
   rimIn: 22,   // its real rim, inches (what tyres fit)
   cg: 1.2, rideH: 0.25, cyl: 6,
   aids: { abs: true, tcs: true },

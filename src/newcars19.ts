@@ -25,7 +25,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // (physics/turbo.ts), the grip and springs; no aids. The drive 0.45 as the Flabia's (a fixed split
 // rides a little rear-ward under power: EST).
 const I20N: RosterRow = {
-  id: 'hiyundai-i20n', name: 'Hiyundai i20 N Rally2', kind: 'i20n', cls: 'rally',
+  id: 'hiyundai-i20n', name: 'Hiyundai i20 N Rally2', kind: 'i20n', cls: 'rally', maker: 'hiyundai',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -50,7 +50,7 @@ const I20N: RosterRow = {
 // set, for ~200 km/h), 205/65 R15 gravel tyres, Cd 0.42 x 2.0 m^2, 58 / 42, the CG, the turbo's
 // spool and anti-lag, the grip and springs; no aids. The drive 0.45 as the Flabia's.
 const SEE3: RosterRow = {
-  id: 'citrone-see3', name: 'Citrone See3 Rally2', kind: 'see3', cls: 'rally',
+  id: 'citrone-see3', name: 'Citrone See3 Rally2', kind: 'see3', cls: 'rally', maker: 'citrone',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.17, cyl: 4,
   aids: { abs: false, tcs: false },

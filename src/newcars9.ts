@@ -27,7 +27,7 @@ const SHARE_PER_CAR = 0.46 / 1270805;
 // springs; ABS and stability control. Its raid version is the Overdrive / Gazoo Hilux (2019
 // Dakar winner, Toyota UK media): the car's upgrade target, later.
 const HYLUX: RosterRow = {
-  id: 'toyoter-hylux', name: 'Toyoter Hylux 2.8 D-4D', kind: 'hylux', cls: 'road',
+  id: 'toyoter-hylux', name: 'Toyoter Hylux 2.8 D-4D', kind: 'hylux', cls: 'road', maker: 'toyoter',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.78, rideH: 0.24, cyl: 4,
   aids: { abs: true, tcs: true },
@@ -56,6 +56,7 @@ const HYLUX: RosterRow = {
 // Siberia Trophy's 200Tdi, cameltrophyclub.com): the upgrade target, later.
 const DISCOVERER: RosterRow = {
   id: 'lend-discoverer', name: 'Lend Rover Discoverer 300Tdi', kind: 'discoverer', cls: 'road',
+  maker: 'lendrover',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.75, rideH: 0.22, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -84,6 +85,7 @@ const DISCOVERER: RosterRow = {
 // overall): the upgrade target, later.
 const PATROLL: RosterRow = {
   id: 'nissun-patroll', name: 'Nissun Patroll Y61 3.0 Di', kind: 'patroll', cls: 'road',
+  maker: 'nissun',
   rimIn: 16,   // its real rim, inches (what tyres fit)
   cg: 0.8, rideH: 0.24, cyl: 4,
   aids: { abs: true, tcs: false },
@@ -108,7 +110,7 @@ const PATROLL: RosterRow = {
 // raid version is the 405 T16 Grand Raid (1989 and 1990 Paris-Dakar winner, Ari Vatanen: the
 // Wikipedia 405 Turbo 16 page, not opened): the upgrade target, later.
 const P405MI16: RosterRow = {
-  id: 'pugoat-405mi16', name: 'Pugoat 405 Mi16', kind: 'p405', cls: 'road',
+  id: 'pugoat-405mi16', name: 'Pugoat 405 Mi16', kind: 'p405', cls: 'road', maker: 'pugoat',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.5, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -133,7 +135,7 @@ const P405MI16: RosterRow = {
 // raid version is the ZX Rallye Raid (the 1991 Paris-Dakar winner, Ari Vatanen; 1994-96 Lartigue:
 // Wikipedia Citroën ZX): the upgrade target, later.
 const ZX16V: RosterRow = {
-  id: 'citrone-zx16v', name: 'Citrone Zee-Ex 16V', kind: 'zx16v', cls: 'road',
+  id: 'citrone-zx16v', name: 'Citrone Zee-Ex 16V', kind: 'zx16v', cls: 'road', maker: 'citrone',
   rimIn: 15,   // its real rim, inches (what tyres fit)
   cg: 0.46, rideH: 0.13, cyl: 4,
   aids: { abs: false, tcs: false },
@@ -161,6 +163,7 @@ const ZX16V: RosterRow = {
 // upgrade target, later.
 const COUNTRYMAN: RosterRow = {
   id: 'minnie-countryman', name: 'Minnie Countryman Cooped S ALL4', kind: 'countryman',
+  maker: 'minnie',
   cls: 'road',
   rimIn: 17,   // its real rim, inches (what tyres fit)
   cg: 0.58, rideH: 0.17, cyl: 4,
@@ -191,7 +194,7 @@ const COUNTRYMAN: RosterRow = {
 // Dakar truck (19 wins by 2022, en.wikipedia.org/wiki/Kamaz_Master; the 2016 truck a 12.5 L,
 // 980 hp, 16-speed ZF: redbull.com): the upgrade target, later.
 const KAMASS: RosterRow = {
-  id: 'kamass-4326', name: 'Kamass 4326', kind: 'kamass', cls: 'road',
+  id: 'kamass-4326', name: 'Kamass 4326', kind: 'kamass', cls: 'road', maker: 'kamass',
   rimIn: 21,   // its real rim, inches (what tyres fit)
   cg: 1.2, rideH: 0.4, cyl: 8,
   aids: { abs: false, tcs: false },
@@ -221,6 +224,7 @@ const KAMASS: RosterRow = {
 // upgrade target, later.
 const UNIMUG: RosterRow = {
   id: 'mershady-unimug', name: 'Mershady Unimug U1300 L', kind: 'unimug', cls: 'road',
+  maker: 'mershady',
   rimIn: 20,   // its real rim, inches (what tyres fit)
   cg: 1.15, rideH: 0.44, cyl: 6,
   aids: { abs: false, tcs: false },
