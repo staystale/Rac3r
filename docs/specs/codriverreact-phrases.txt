@@ -1,6 +1,6 @@
 # CO-DRIVER REACTIONS - the crash reactions and complaints both co-drivers share (?codriverreact=1,
 # game/codriverreact.ts). One line a phrase: idea, then the words. Several phrases of one idea are
-# its variants (rotated, never the same twice running). Voice: vctk-p243 speaker 81, as the pace
+# its variants (picked at random, never the same twice running). Voice: vctk-p243 speaker 81, as the pace
 # notes (tools/pacevoice-render.py --phrases). tip: the car starts to tip; roll: it rolls over;
 # hit: a big hit; wrecked: the car cannot go on; complaintdakar / complaintrally: now and then.
 tip  Whoa, whoa, whoa.

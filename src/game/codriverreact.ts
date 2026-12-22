@@ -195,7 +195,7 @@ function note(idea: string, phrase: Phrase | null, what: ReactLog['what'], why: 
 }
 
 /**
- * Says one variant of an idea (or notes it muted): the variants take turns.
+ * Says one variant of an idea (or notes it muted): picked at random, never twice running.
  * @param idea the idea: tip, roll, hit, wrecked or complaint
  * @param group the phrase group (the complaint's depends on the co-driver)
  * @param nowS the clock, s
@@ -203,9 +203,12 @@ function note(idea: string, phrase: Phrase | null, what: ReactLog['what'], why: 
 function say(idea: string, group: string, nowS: number): void {
   const variants = phrases.filter((phrase) => phrase.idea === group);
   if (!variants.length) return;
-  const turn = RUN.turn[group] ?? 0;
-  RUN.turn[group] = turn + 1;
-  const phrase = variants[turn % variants.length];
+  // a variant at random, never the one just said
+  const last = RUN.turn[group] ?? -1;
+  let chosen = Math.floor(Math.random() * variants.length);
+  if (chosen === last && variants.length > 1) chosen = (chosen + 1) % variants.length;
+  RUN.turn[group] = chosen;
+  const phrase = variants[chosen];
   const speed = Math.hypot(game.car.vx, game.car.vy);
   RUN.lastSaid[idea] = nowS;
   for (const smaller of PRIORITY.slice(PRIORITY.indexOf(idea))) delete RUN.due[smaller];
