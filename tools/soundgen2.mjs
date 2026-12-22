@@ -73,3 +73,32 @@ for (const row of rows) {
     'rms', row.rmsDb.toFixed(1), '(A', row.refRmsDb.toFixed(1) + ', A '
     + row.refSeconds.toFixed(2) + 's)');
 }
+
+// ONE file per group for a phone: A, a gap, B, a gap, C (a loop: its first LOOP_PART_S seconds)
+const GAP_S = 0.6, LOOP_PART_S = 3;
+const abDir = new URL('ab/', outDir);
+mkdirSync(abDir, { recursive: true });
+const groups = new Map();
+for (const row of rows) {
+  const key = row.name.slice(0, row.name.lastIndexOf('-'));
+  if (!groups.has(key)) groups.set(key, { ref: row.group, loop: row.mode === 'loop', names: [] });
+  groups.get(key).names.push(row.name);
+}
+for (const [key, group] of groups) {
+  const refName = group.ref;
+  const parts = [readWav(readFileSync(new URL(refName, outDir))),
+    ...group.names.map((name) => readWav(readFileSync(new URL(name + '.wav', outDir))))];
+  const cut = group.loop ? Math.round(LOOP_PART_S * SAMPLE_RATE) : Infinity;
+  const gap = new Float64Array(Math.round(GAP_S * SAMPLE_RATE));
+  const pieces = parts.flatMap((part, index) => [...(index ? [gap] : []),
+    part.subarray(0, Math.min(part.length, cut))]);
+  const out = new Float64Array(pieces.reduce((sum, piece) => sum + piece.length, 0));
+  let at = 0;
+  for (const piece of pieces) {
+    out.set(piece, at);
+    at += piece.length;
+  }
+  const letters = 'A' + group.names.map((name) => name.slice(-1)).join('');
+  writeFileSync(new URL(key + '-' + letters + '.wav', abDir), wavBytes(out));
+}
+console.log(groups.size + ' pre-mixed files in tools/sounds/listen/batch2/ab/');
