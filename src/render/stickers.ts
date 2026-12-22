@@ -39,7 +39,8 @@ export function paintBonnetSticker(spr: SpriteCtx): void {
   if (!image) return;
   // (a die-cut sticker is as big as its shape, up to STICKER_PX)
   const along = image.naturalHeight, across = image.naturalWidth;
-  const bonnetStart = Math.round(spr.lengthPx * BONNET_FROM), bonnetEnd = spr.lengthPx - NOSE_GAP_PX;
+  const bonnetStart = Math.round(spr.lengthPx * BONNET_FROM);
+  const bonnetEnd = spr.lengthPx - NOSE_GAP_PX;
   const left = Math.round((bonnetStart + bonnetEnd - along) / 2);
   const top = Math.floor(spr.mid - across / 2 + 0.5);
   // (the sprite canvas has a 2 px margin round the art grid; the matrix is the exact quarter turn:
