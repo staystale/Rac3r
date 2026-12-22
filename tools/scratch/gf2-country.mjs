@@ -57,6 +57,10 @@ function centreFor(side, floor, car) {
 }
 
 /** Holds the view and lets it paint; returns the page's frame notes. */
+async function heldMb(page) {
+  return page.evaluate(async () => (await import('/src/core/memorybudget.ts')).heldMb());
+}
+
 async function hold(page, centre, zoom, mode, settleMs) {
   await page.evaluate(([place, level, which]) => {
     const renderer = window.__game.renderer;
@@ -71,11 +75,14 @@ for (const level of LEVELS) for (const [width, height] of SIZES) for (const nigh
   const car = await page.evaluate(() => ({ x: window.__game.car.x, y: window.__game.car.y }));
   for (const side of SIDES) for (const mode of MODES) {
     const zoom = side === 'wide' ? 0.012 : ZOOM;
+    const memBefore = await heldMb(page);
     await hold(page, centreFor(side, floor, car), zoom, mode, mode === 'ov' ? 2500 : 7000);
+    const memAfter = await heldMb(page);
     const name = `${level}-${side}-${mode}-n${night}${WEATHER ? '-w' : ''}-${width}x${height}`;
     await page.screenshot({ path: `${OUT}${name}.png` });
     const stand = await page.evaluate(() => !!window.__game.renderer.standInFrame);
-    console.log('shot', name, 'standIn', stand, JSON.stringify(floor));
+    console.log('shot', name, 'standIn', stand, 'MB', memBefore.toFixed(1), '->',
+      memAfter.toFixed(1), JSON.stringify(floor));
   }
   await context.close();
 }
