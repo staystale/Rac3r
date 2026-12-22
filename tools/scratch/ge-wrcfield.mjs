@@ -22,7 +22,7 @@ try {
   });
   await page.evaluate((seed) => window.__rt.seed(seed), SEED);
   await page.evaluate(([stage, player, build, laps]) => {
-    const level = build.endsWith(':wrc') ? 8 : 7;
+    const level = build.endsWith(':wrc') || build.endsWith(':rxsuper') ? 8 : 7;
     const race = { engine: level, body: level, suspension: 8, drivetrain: 8, quality: 8 };
     window.__game.launch(stage, player, { ai: 11, aiCars: 'class', diff: 2, laps,
       build, levels: race });
@@ -77,9 +77,10 @@ try {
   }
   console.log(`after ${frames} frames (race time ${now.raceT} s, flow ${now.state}): `
     + `${now.done} of ${now.all} AI home (${field.length} from the start line)`);
-  const times = await page.evaluate(() => window.__game.flow.entries.filter((entry) =>
+  // (a lap time is the race time over the laps: every car runs the same track)
+  const times = await page.evaluate((laps) => window.__game.flow.entries.filter((entry) =>
     !entry.player).map((entry) => `${entry.car.spec.id} ${entry.time == null ? 'not home'
-    : entry.time.toFixed(1) + ' s'}`));
+    : '(' + (entry.time / laps).toFixed(1) + ' s a lap) ' + entry.time.toFixed(1) + ' s'}`), LAPS);
   console.log('stage times:', times.join(', '));
   const slow = times.filter((line) => /not home|(\d+\.\d) s/.test(line) && (/not home/.test(line)
     || parseFloat(line.split(' ').slice(-2)[0]) > 140)).map((line) => line.split(' ')[0]);
