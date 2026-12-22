@@ -39,8 +39,15 @@ async function playScene({ scene, speeds, seeds, frames }) {
   // (the clips load on real timers: one step asks for them, a real wait lets them come in)
   rt.step(1);
   await new Promise((resolve) => setTimeout(resolve, 3000));
+  // the demo driver takes the car over the start line (the stage clock runs from there), then
+  // the car is left with no input: the scenes stage the crash
+  const auto = await import('/src/ai/autodrive.ts');
+  const driver = auto.createAutoDriver(game.level.subtrack);
+  game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false, shiftDown: false });
   let guard = 0;
   while (game.stage.state !== 'running' && guard++ < 3000) rt.step(1);
+  const idle = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false };
+  if (scene !== 'normal') game.input.update = () => idle;
   const start = { x: car.x, y: car.y, h: car.heading };
   const place = (x, y, heading, along, side) => {
     veh.reset(car, x, y, heading);
@@ -76,11 +83,8 @@ async function playScene({ scene, speeds, seeds, frames }) {
   };
   const said = (since) => log.slice(since).filter((row) => row.what !== 'drop')
     .map((row) => `${row.atS}s ${row.idea}:${row.what} "${row.text}" [${row.why}]`);
-  const rows = [];
+  const rows = [{ what: `stage state ${game.stage.state}` }];
   if (scene === 'normal') {
-    const auto = await import('/src/ai/autodrive.ts');
-    const driver = auto.createAutoDriver(game.level.subtrack);
-    game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false, shiftDown: false });
     for (let done = 0; done < frames && game.stage.state !== 'done'; done += 60) rt.step(60);
     rows.push({ what: `normal run ${game.stage.state}`, said: said(from) });
   } else if (scene === 'tip' || scene === 'roll') {
