@@ -32,7 +32,17 @@ try {
   let state = '';
   const started = Date.now();
   for (let frame = 0; frame < FRAMES && state !== 'done'; frame += CHUNK) {
-    state = await page.evaluate((chunk) => { window.__rt.step(chunk); return window.__game.stage.state; }, CHUNK);
+    const seen = await page.evaluate(async (chunk) => {
+      window.__rt.step(chunk);
+      const g = window.__game, log = (await import('/src/game/codriver.ts')).CODRIVER_LOG;
+      return { state: g.stage.state, n: log.length, on: g.start.on, green: g.start.green, tGreen: g.start.tGreen,
+        prog: g.car._prog, v: Math.hypot(g.car.vx, g.car.vy) };
+    }, CHUNK);
+    state = seen.state;
+    if (seen.n !== (globalThis.lastN || 0)) {
+      globalThis.lastN = seen.n;
+      if (seen.n <= 3) console.log('  [call ' + seen.n + '] frame ' + frame + ' start.on ' + seen.on + ' green ' + seen.green + ' prog ' + (seen.prog ?? 0).toFixed(1) + ' v ' + seen.v.toFixed(1));
+    }
     await page.waitForTimeout(2);
     if (frame % 900 === 0) console.error(`  frame ${frame}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
   }
