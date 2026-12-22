@@ -6,10 +6,10 @@
 // down to Schlossgold (Turn 4), Rauch and Wurth (Turns 5-6), the long straight to Rindt (Turn 7)
 // and the last two right-handers (Red Bull Mobile) onto the straight. Checked against Wikipedia
 // (the circuit 4.318 km; the OSM loop reads 4305 m). The pit lane (Boxenstrasse), OSM's
-// grandstands, buildings, paddocks, woods, tyre walls and barriers; the Sudschleife, the MotoGP long-lap loop
-// and the motocross courses beside it are left out. EU-DEM heights (25 m) fitted as 12 hills
-// (rms 1.3 real m on the lap): the lap climbs 69 m from the start straight to Remus, then falls
-// away along the Schonberg straight. North up.
+// grandstands, buildings, paddocks, woods, tyre walls and barriers; the Sudschleife, the MotoGP
+// long-lap loop and the motocross courses beside it are left out. EU-DEM heights (25 m) fitted as
+// 12 hills (rms 1.3 real m on the lap): the lap climbs 69 m from the start straight to Remus, then
+// falls away along the Schonberg straight. North up.
 import { REDBULLRING_VENUE } from "./venues/redbullring.ts";
 import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
