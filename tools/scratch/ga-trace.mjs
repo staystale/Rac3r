@@ -18,7 +18,7 @@ try {
     time: process.env.HOUR ? Number(process.env.HOUR) : undefined,
     weather: { mode: process.env.WX || 'season', season: Number(process.env.SEASON || 0) } };
   let tries = 0, cold = 99;
-  for (; tries < 40 && cold > Number(process.env.WANTC || 99); tries++) {
+  for (; tries < 40 && (tries === 0 || cold > Number(process.env.WANTC || 99)); tries++) {
     cold = await page.evaluate(async ([want, burn, launchOpts, id, carId]) => {
       const orig = Math.random;
       for (let i = 0; i < burn; i++) orig();

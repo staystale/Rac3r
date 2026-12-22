@@ -24,7 +24,7 @@ try {
   // the launch is repeated (each draws its own weather seed) until the track is at least as cold as
   // WANTC (default: any); the player's grid slot is forced on each
   let tries = 0, cold = 99;
-  for (; tries < 40 && cold > Number(process.env.WANTC || 99); tries++) {
+  for (; tries < 40 && (tries === 0 || cold > Number(process.env.WANTC || 99)); tries++) {
     cold = await page.evaluate(async ([want, burn, launchOpts, id, carId]) => {
       const orig = Math.random;
       for (let i = 0; i < burn; i++) orig();
