@@ -199,7 +199,9 @@ function showCode(menu: Menu, out: () => void, back: () => void): void {
     box.spellcheck = false;
     box.setAttribute('autocomplete', 'off');
     box.setAttribute('autocapitalize', 'off');
-    box.style.cssText = 'height:78px;padding:8px 10px;resize:none;word-break:break-all';
+    // (the code shown and copied exactly as it is: no capitals styling over it)
+    box.style.cssText = 'height:78px;padding:8px 10px;resize:none;word-break:break-all;'
+      + 'text-transform:none';
     panel.appendChild(box);
     return box;
   };

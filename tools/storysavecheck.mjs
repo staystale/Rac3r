@@ -31,7 +31,8 @@ const code = S.encodeSave(save, { name: 'Ann Racer', raceNum: 42 });
 const back = S.decodeSave(code);
 check('round trip save', 'save' in back && JSON.stringify(back.save) === JSON.stringify(save));
 check('round trip identity', back.identity?.name === 'Ann Racer' && back.identity?.raceNum === 42);
-check('code is url-safe', /^R3S1-[A-Za-z0-9_-]+-[0-9a-f]{8}$/.test(code));
+check('code is capitals and digits (base32)', /^R3SB1-[0-9A-Z]+-[0-9A-F]{8}$/.test(code));
+check('a code copied in small letters loads', 'save' in S.decodeSave(code.toLowerCase()));
 check('spaces and line breaks in a paste', 'save' in S.decodeSave('  ' + code.slice(0, 20) + '\n'
   + code.slice(20) + ' '));
 check('start money', S.newSave('mobile').money === 3000 && S.newSave('game').money === 2200
