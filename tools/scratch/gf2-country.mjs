@@ -35,6 +35,8 @@ async function open(level, width, height, night) {
   await gotoGame(page, `http://localhost:${process.env.CHECK_PORT || '8090'}/?touch=1&level=${level}`
     + `${base}&night=${night}${WEATHER}`);
   await page.waitForTimeout(3000);
+  // (the menu and the HUD are taken off the picture)
+  await page.addStyleTag({ content: '#menu, .hmenu, #hud, [class*="menu"] { display: none !important }' });
   const floor = await page.evaluate(async () => {
     const bounds = await import('/src/world/bounds.ts');
     return { x0: bounds.FX0, x1: bounds.FX1, y0: bounds.FY0, y1: bounds.FY1 };
@@ -71,7 +73,8 @@ for (const level of LEVELS) for (const [width, height] of SIZES) for (const nigh
     await hold(page, centreFor(side, floor, car), zoom, mode, mode === 'ov' ? 2500 : 7000);
     const name = `${level}-${side}-${mode}-n${night}${WEATHER ? '-w' : ''}-${width}x${height}`;
     await page.screenshot({ path: `${OUT}${name}.png` });
-    console.log('shot', name, JSON.stringify(floor));
+    const stand = await page.evaluate(() => !!window.__game.renderer.standInFrame);
+    console.log('shot', name, 'standIn', stand, JSON.stringify(floor));
   }
   await context.close();
 }
