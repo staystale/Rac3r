@@ -48,7 +48,7 @@ const COOLDOWN_S: Record<string, number> = { wrecked: 20, roll: 12, hit: 10, tip
 // a tip must last this long to be one (s): a lean that rights itself at once is not called
 const TIP_MIN_S = 0.1;
 // the repair bill one impact must add to be a big hit (GBP): a head-on impact of about 30 km/h
-const HIT_BILL = 300;
+export const HIT_BILL = 300;
 // s after a roll in which its impacts are not called as hits
 const ROLL_QUIET_S = 6;
 // the complaint: the first after this many s of racing, then every COMPLAIN_EVERY_S, at most
@@ -114,6 +114,19 @@ function coDriverKind(): 'dakar' | 'rally' | null {
  */
 export function reactionHolds(nowS: number): boolean {
   return FIX.codriverreact && nowS < RUN.endS;
+}
+
+/**
+ * Whether a bill step belongs to a crash reaction, not to the Dakar co-driver's light-damage
+ * phrase: a big hit (HIT_BILL or more), or any step during or just after a roll or a crash
+ * reaction. One voice a hit.
+ * @param stepBill the repair bill added since the last frame (GBP)
+ * @param nowS the clock, s
+ * @returns true when a reaction speaks for it
+ */
+export function reactionOwnsDamage(stepBill: number, nowS: number): boolean {
+  if (!FIX.codriverreact) return false;
+  return stepBill >= HIT_BILL || RUN.wasRolling || nowS - RUN.lastCrashS < ROLL_QUIET_S;
 }
 
 /**

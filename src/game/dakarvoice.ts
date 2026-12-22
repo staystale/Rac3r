@@ -20,7 +20,7 @@ import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, LEAD_S } from '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { game, shared } from './state.ts';
-import { reactionHolds, noteRoutineVoice } from './codriverreact.ts';
+import { reactionHolds, noteRoutineVoice, reactionOwnsDamage } from './codriverreact.ts';
 import { gateBook, nextGateHeading } from './gates.ts';
 
 /** One phrase: its idea (what it says), its clip, how long it runs (s) and its words. */
@@ -51,7 +51,8 @@ const OFF_M = 80, OFF_HOLD_S = 3;
 const OFF_MAX_SAID = 2;
 // the bearing to the next gate beyond this (rad) is a "bear left / right", under it a plain warning
 const BEAR_RAD = 0.35;
-// a hit of this much on the repair bill in one step is a big one
+// a hit of this much on the repair bill in one step is worth a word (with ?codriverreact the
+// word is for light damage only: below its HIT_BILL)
 const BIG_HIT_BILL = 150;
 // the last gate is called inside this many metres of it
 const LAST_GATE_M = 250;
@@ -253,7 +254,11 @@ function watch(nowS: number): void {
   if (missed > RUN.missed) RUN.event.missed = nowS;
   RUN.missed = missed;
   const bill = car.dmgBill || 0;
-  if (bill - RUN.bill >= BIG_HIT_BILL && state === 'running') RUN.event.damage = nowS;
+  const step = bill - RUN.bill;
+  // (?codriverreact: a big hit or a roll is the crash reaction's; this is light damage only)
+  if (step >= BIG_HIT_BILL && state === 'running' && !reactionOwnsDamage(step, nowS)) {
+    RUN.event.damage = nowS;
+  }
   RUN.bill = bill;
   if (state === 'done' && !RUN.called.has('finish')) {
     RUN.called.add('finish');

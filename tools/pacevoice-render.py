@@ -105,10 +105,18 @@ CLIP_RMS_DB = -17.0           # every clip's speech level
 CLIP_PEAK_DB = -3.0
 
 
+TRIM_BELOW_DB = 30.0         # speech starts where a 10 ms window first comes within this many dB of the
+                             # clip's loudest: the voice's start-up hiss (~40 dB below) never counts
+
+
 def trim(sig, rate):
-    """Cuts the silence off both ends (keeps 30 ms in front and 60 ms behind)."""
-    live = np.nonzero(np.abs(sig) > 0.01)[0]
-    return sig[max(0, live[0] - int(0.03 * rate)):live[-1] + int(0.06 * rate)]
+    """Cuts the silence and hiss off both ends at the speech onset (keeps 30 ms in front and 60 ms
+    behind). The level is relative to the clip's own loudest 10 ms, not a fixed number."""
+    win = int(0.01 * rate)
+    count = len(sig) // win
+    rms = np.sqrt(np.mean(sig[:count * win].reshape(count, win) ** 2, axis=1))
+    live = np.nonzero(rms > np.max(rms) * 10 ** (-TRIM_BELOW_DB / 20))[0]
+    return sig[max(0, live[0] * win - int(0.03 * rate)):(live[-1] + 1) * win + int(0.06 * rate)]
 
 
 def render_all(base, texts, speaker, work):
