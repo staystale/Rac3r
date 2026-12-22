@@ -16,7 +16,7 @@ const VARIANTS = process.env.AFTER_ONLY ? [BASE + '&trackdressing=1']
   : [BASE, BASE + '&trackdressing=1'];
 // ms: the level build, the loading card and the fly-in, all done behind this wait; and the
 // settle after the car is put on its spot
-const LOAD_WAIT_MS = 5000, SETTLE_MS = 1500;
+const LOAD_WAIT_MS = 5000, SETTLE_MS = 1500, SHOT_TIMEOUT_MS = 120000;
 // the camera zoom pinned for the picture: about 100 km/h's, which the speed zoom gives a moving
 // car (a car standing still is zoomed right in), in landscape and in portrait
 const ZOOM_LANDSCAPE = 0.6, ZOOM_PORTRAIT = 0.42;
@@ -54,7 +54,7 @@ async function shootAll(size, variantQuery, hour) {
   for (const spot of spots) {
     await page.evaluate(placeCar, spot.split('=')[1]);
     await page.waitForTimeout(SETTLE_MS);
-    shots.push(await page.screenshot());
+    shots.push(await page.screenshot({ timeout: SHOT_TIMEOUT_MS }));
   }
   await context.close();
   return shots;
