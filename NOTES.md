@@ -235,8 +235,8 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
   Mikra (the Nissun Mikra 1.3), Ford Fiesta = Fiestah (the Fjord Fiestah 1.25 Zetec), Ford Focus =
   Fokuss (the Fjord Fokuss 1.6 Zetec), Honda CRX = CRX (the Honder CRX 1.6 VTi), Nissan Pulsar =
   Pulsah (the Nissun Pulsah GTi-Arr).
-  BATCH 8 PART A (12-08, owner-approved "pass it for now"): VW Transporter = Volkswagon Transporta (the
-  Volkswagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
+  BATCH 8 PART A (12-08, owner-approved "pass it for now"): VW Transporter = Folksvagon Transporta (the
+  Folksvagon Transporta T5 2.5 TDI), Citroen Berlingo = Berlingoh (the Citrone Berlingoh 1.6 HDi),
   Vauxhall Vivaro = Vivarro (the Vaxhaul Vivarro 2.0 CDTi), Transit Connect = Connectt (the Fjord
   Transfit Connectt 1.8 TDCi), Grave Digger = Gravedigga (the Gravedigga Monsta Truck).
   STADIUM SUPER TRUCKS (12-07, owner-approved 12-08 "we can pass them"): Stadium Super Truck = Stadyum Supa Truck

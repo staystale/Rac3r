@@ -60,7 +60,7 @@ function vanBody(spr: SpriteCtx, shape: VanShape): void {
 }
 
 /**
- * VOLKSWAGON TRANSPORTA T5: the squared-off box, a short blunt nose with the big square lamps,
+ * FOLKSVAGON TRANSPORTA T5: the squared-off box, a short blunt nose with the big square lamps,
  * the wide black bumpers, the round badge (the third colour) on a dark grille, the big black
  * mirrors, a spoiler lip at the roof's rear and the two tall rear lamps.
  * @param spr the painting context
