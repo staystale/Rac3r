@@ -155,8 +155,10 @@ function watchTip(nowS: number, isTip: boolean, isRoll: boolean): void {
  */
 function watch(nowS: number): void {
   const car = game.car, bill = car.dmgBill || 0, hits = car.dmgHits || 0;
-  const isTip = isTipping(car), isRoll = rolling(car);
-  watchTip(nowS, isTip, isRoll);
+  const isTip = isTipping(car), isOver = rolling(car);
+  // tumbling: the body still turning over (not lying on its side or roof)
+  const isRoll = !!car.roll && car.roll.phase === 'rolling';
+  watchTip(nowS, isTip, isOver);
   if (isRoll && !RUN.wasRolling) RUN.due.roll = nowS;
   if (isRoll) RUN.rollEndS = nowS;
   const isBig = hits > RUN.hits && bill - RUN.bill >= HIT_BILL;
