@@ -4,7 +4,7 @@
 // STAGESIGNS=1 [SPONSORBOARDS=1] node tools/stagesigns.mjs [levelId ...]
 import * as L from '../src/lab.ts';
 import { addStageLevels } from '../src/stagegen.ts';
-import { isOldBanner } from '../src/sponsorboards.ts';
+import { isRoadWarning } from '../src/sponsorboards.ts';
 
 addStageLevels();
 const only = process.argv.slice(2);
@@ -13,8 +13,8 @@ for (const entry of L.LEVELS) {
   if (only.length && !only.includes(entry.id)) continue;
   L.setLevel(entry.id);
   const boards = (L.LEVEL.props || []).filter((prop) => prop.kind === 'board');
-  const banners = boards.filter((prop) => isOldBanner(prop));
-  const kept = boards.filter((prop) => !isOldBanner(prop));
+  const banners = boards.filter((prop) => isRoadWarning(prop));
+  const kept = boards.filter((prop) => !isRoadWarning(prop));
   const upside = kept.filter((prop) => Math.cos(prop.rot || 0) < -0.01).length;
   const crest = (L.LEVEL.cones || []).filter((cone) => cone.kind === 'chevron'
     && (cone.face === 'crest' || cone.face === 'dip')).length;
