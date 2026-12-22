@@ -758,7 +758,11 @@ function drawConeList(env: ObjectsCtx, cones: RenderCone[], suspension: boolean)
   const { view, toScreenX, toScreenY } = env;
   for (const cone of cones) {
     if (SUSPENSION_KINDS.has(cone.kind) !== suspension) continue;
-    const screenX = toScreenX(cone.x), screenY = toScreenY(cone.y);
+    // (a home's rack stack sits on whole device pixels, so every stack in a row is resampled
+    // the same way and the rows read straight)
+    const grid = cone.rack === undefined ? 0 : view.dpr;
+    const screenX = grid ? Math.round(toScreenX(cone.x) * grid) / grid : toScreenX(cone.x);
+    const screenY = grid ? Math.round(toScreenY(cone.y) * grid) / grid : toScreenY(cone.y);
     if (screenX < -60 || screenX > view.W + 60 || screenY < -60 || screenY > view.H
       + 60) continue;
     view.ctx.save();

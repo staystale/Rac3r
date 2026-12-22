@@ -318,6 +318,7 @@ export interface RenderCone {
   tyreW?: number;   // a loose wheel's tyre width, m
   tyres?: number;   // a tyre stack's height in tyres: render/stackshadow.ts
   wear?: number;   // a tyre stack's wear 0..1: render/tyresprite.ts greys worn rubber
+  rack?: number;   // the rack set a home's stack stands for (drawn on whole device pixels)
   brand?: string;   // ?tyrebrand: its brand's colour (render/tyrebrand.ts)
   fade?: number;   // a crashed car's part fading out, 1 .. 0
 }
