@@ -150,18 +150,18 @@ window.sheet = () => {
   }
 };
 // timing: 2532 x 1170 (844 x 390 at 3x) with liquid over every square (the worst case), 90 frames
-window.time = (variant) => {
-  const c = document.createElement('canvas'); c.width = 2532; c.height = 1170; document.body.appendChild(c);
+window.time = (variant, width = 2532, height = 1170) => {
+  const c = document.createElement('canvas'); c.width = width; c.height = height; document.body.appendChild(c);
   const full = new Uint8Array(CW * CH).fill(1);
   const o = make(c, variant, 2, full);
-  const px = 2532 / (CW * 1.5), t = [];
+  const px = Math.max(width, height) / (CW * 1.5), t = [];
   for (let n = 0; n < 130; n++) {
     const t0 = performance.now(); draw(o, c, px, [0, 0]); o.gl.finish();
     if (n >= 10) t.push(performance.now() - t0);
   }
   t.sort((a, b) => a - b);
   const info = o.gl.getExtension('WEBGL_debug_renderer_info');
-  return { variant, median: t[60], p90: t[108], gpu: info ? o.gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '?' };
+  return { variant, size: width + 'x' + height, median: t[60], p90: t[108], gpu: info ? o.gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '?' };
 };
 </script>`;
 const browser = await launchBrowser();
@@ -173,7 +173,9 @@ try {
   await page.evaluate(() => window.sheet());
   const png = await page.screenshot({ path: `${out}/mock-sheet-ABC-x-water-oil-fuel-milk.png`, fullPage: true });
   if (process.env.EMIT) console.log(`PNG mock-sheet-ABC-x-water-oil-fuel-milk.png ${png.toString('base64')}`);
-  for (const v of ['A', 'B', 'C']) console.log(JSON.stringify(await page.evaluate((x) => window.time(x), v)));
-  await page.evaluate(() => { for (const c of document.querySelectorAll('canvas')) if (c.width === 2532) c.remove(); });
+  for (const [w, h] of [[2532, 1170], [1170, 2532]]) {
+    for (const v of ['A', 'B', 'C']) console.log(JSON.stringify(await page.evaluate(([x, a, b]) => window.time(x, a, b), [v, w, h])));
+    await page.evaluate(() => { for (const c of document.querySelectorAll('canvas')) if (c.width >= 1170) c.remove(); });
+  }
 } finally { await browser.close(); }
 process.exit(0);
