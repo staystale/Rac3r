@@ -6,11 +6,10 @@ const [levelId, extra = ''] = process.argv.slice(2);
 // spots (x, y, heading rad) at which the car is parked for a play-zoom picture
 const SPOTS = {
   'bowling-alley': [
-    ['head-lab', -225, 296, 0], ['lab-end', 180, 296, 0], ['kerb-end', 195, 366, 0],
-    ['wet-water', 0, 387, 0], ['water-end', 180, 394, 0], ['oil-fuel', 0, 415, 0],
-    ['fuel-milk', 0, 429, 0], ['liquid-ends', 180, 415, 0], ['milk-dirt', 0, 443, 0],
-    ['salt-lake', 0, 471, 0], ['saltlake-end', 180, 478, 0], ['head-liquids', -225, 415, 0],
-    ['gravel-end', 190, 492, 0], ['grass-end', 190, 548, 0], ['cold-end', 190, 618, 0],
+    ['kerb-head', -225, 366, 0], ['kerb-mid', 0, 366, 0], ['kerb-end', 190, 366, 0],
+    ['separators', 0, 387, 0], ['salt-vs-lake', 0, 471, 0], ['saltlake-mid', 0, 478, 0],
+    ['saltlake-end', 180, 478, 0], ['oil-fuel', 0, 415, 0], ['head-lab', -225, 296, 0],
+    ['lab-end', 180, 296, 0],
   ],
   'rough-patch': [
     ['road-crest', 60, 600, 0], ['ramp', 200, 600, 0], ['dip', -150, 682, 0],
