@@ -17,6 +17,7 @@ import type { CarStat } from '../ai/types.ts';
 import type { Livery } from './profile.ts';
 import type { RosterRow, Tyre } from '../cars.ts';
 import { saveProfile } from './profile.ts';
+import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import { activeCarOf, levelsStoreOf } from './storycars.ts';
@@ -212,7 +213,8 @@ export function showGarage(menu: Menu, back?: () => void) {
   const session = menu.garage;
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'GARAGE');
-  addElement(panel, 'div', menu.storyCar ? 'YOUR CARS · TRYING A PART IS FREE'
+  addElement(panel, 'div', menu.storyCar ? (FIX.storymoney ? 'YOUR CARS · PARTS COST MONEY'
+    : 'YOUR CARS · TRYING A PART IS FREE')
     : 'TEST GARAGE · free to try', 'sub');
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)

@@ -48,8 +48,8 @@ How to read it:
 ## 3. The garage in Story
 
 29. GARAGE zooms in on your current car; you change car the normal way (Story: only cars you own). 12-08, 12-20, 12-21. BUILDING.
-30. In the garage you change car, upgrade and paint. 12-20. BUILDING (zoom only; Story upgrades NOT BUILT).
-31. The Story garage changes spec (upgrades); the Test garage does not (stock from the road class, race spec from a series picker; paint/livery still editable). 12-14. Test side BUILT; Story side NOT BUILT.
+30. In the garage you change car, upgrade and paint. 12-20. BUILDING (zoom only; Story upgrades BUILT behind ?storymoney, see 31).
+31. The Story garage changes spec (upgrades); the Test garage does not (stock from the road class, race spec from a series picker; paint/livery still editable). 12-14. Test side BUILT; Story side BUILT behind ?storymoney (buys with money, 50% sell-back; story/upgradebuy.ts, menu/upgrades.ts).
 32. Garage storage holds several cars, the same model more than once (e.g. three 205s at different levels). 11-30. NOT BUILT.
 33. Cars you buy in Story can be found in the Test garage under an "own vehicles" filter (all or test only), in their proper class. 11-30. NOT BUILT.
 34. One car that gets upgraded; no duplicate cars; a race version is the road car upgraded to that spec. 11-22, 11-30, 12-14. BUILT (one-car system in carlevels.ts / roadversions.ts).

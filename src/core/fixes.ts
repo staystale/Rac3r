@@ -241,6 +241,13 @@ export const FIX = {
   // EARLY) and LOANS (the limit set by rep, three terms stated up front) (story/bank.ts,
   // menu/storybank.ts); the strip's LOAN figure shows what is owed; off, the "comes next" screen
   storybank: atLoad('storybank') && atLoad('storyhub') && atLoad('story'),
+  // ?storymoney=1 (needs ?storybank=1; owner 12-22; docs/specs/upgrades.md "Prices"): in
+  // Story the garage BUYS: a part costs the agreed upgrade price from your money (greyed with its
+  // price when you cannot pay), is kept on the owned car and is a BARCLUNKS line; taking a part
+  // off sells it back for half its price (story/upgradebuy.ts, menu/upgrades.ts); the Test garage
+  // stays free to try; off, the Story garage tries parts for free as it was
+  storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
+    && atLoad('story'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
   // SELL opens FLOGGER, a parody used-car site: a swiped stack of adverts (a random car, condition,
   // spec and price, each with a shelf life: it ends and a new one replaces it), a SAVED list, and a
