@@ -590,7 +590,7 @@ export const ROSTER: RosterRow[] = [
     paint: '#2f6fd0', trim: '#12325f', glass: '#9fc0e4',
   },
   {
-    id: 'track-rwd', name: 'Formula Won', kind: 'track', cls: 'single', maker: 'formula',
+    id: 'track-rwd', name: 'Formula Won', kind: 'track', cls: 'single', maker: 'dalara',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // a Formula 1 car (2022 rules): ~1000 hp with the hybrid (746 kW) @ 11500, 798 kg with the
     // driver, 8-speed (EST), 18-inch tyres (0.36 m), Cd A ~1.1 m^2; ~340 km/h
@@ -751,7 +751,7 @@ export const ROSTER: RosterRow[] = [
   // (the drift car: newcars23.ts; its road version)
   roadOr(DRIFT_S13),
   {
-    id: 'f2-rwd', name: 'Formula Too', kind: 'track', cls: 'single', maker: 'formula',
+    id: 'f2-rwd', name: 'Formula Too', kind: 'track', cls: 'single', maker: 'dalara',
     rimIn: 18,   // its real rim, inches (what tyres fit)
     // Dallara F2 (2018): 620 hp @ 8750, 755 kg with the driver, final drive EST, Cd A ~0.95 m^2;
     // ~335 km/h

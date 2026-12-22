@@ -406,7 +406,7 @@ const SAXO: RosterRow = {
 // (set to reach its 208), 50 / 50, the track, the CG, the tyres' grip and stiffness, the air
 // springs' rate. The low range and the air suspension's heights are not modelled.
 const STRANGE: RosterRow = {
-  id: 'strange-l322', name: 'Strange Rover', kind: 'rrover', cls: 'road', maker: 'strange',
+  id: 'strange-l322', name: 'Strange Rover', kind: 'rrover', cls: 'road', maker: 'lendrover',
   rimIn: 19,   // its real rim, inches (what tyres fit)
   cg: 0.75, rideH: 0.22, cyl: 8,
   aids: { abs: true, tcs: true },

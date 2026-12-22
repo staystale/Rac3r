@@ -51,7 +51,7 @@ const XJR9: RosterRow = {
 // TS010's), the turbos' spool (physics/turbo.ts), the CG, grip and stiffness, the springs; no
 // ABS or traction control, 0-100 3.1 s.
 const SAUBER_C9: RosterRow = {
-  id: 'sowber-c9', name: 'Sowber-Mershady C9', kind: 'c9', cls: 'proto', maker: 'sowbermershady',
+  id: 'sowber-c9', name: 'Sowber-Mershady C9', kind: 'c9', cls: 'proto', maker: 'mershady',
   rimIn: 18,   // its real rim, inches (what tyres fit)
   cg: 0.3, rideH: 0.05, cyl: 8,
   aids: { abs: false, tcs: false },
