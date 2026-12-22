@@ -28,7 +28,12 @@ try {
       build, levels: race });
   }, [STAGE, PLAYER, BUILD]);
   await page.waitForTimeout(SETTLE_MS);
+  // (parked on the brake 80 m to the side of the start: a car left on the line holds up every
+  // AI that comes up behind it, which is not what the field check is for)
   await page.evaluate(() => {
+    const car = window.__game.car;
+    car.x += 80 * Math.cos(car.heading + Math.PI / 2);
+    car.y += 80 * Math.sin(car.heading + Math.PI / 2);
     window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0,
       reverse: 0, shiftUp: false, shiftDown: false });
   });
