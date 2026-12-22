@@ -9,7 +9,7 @@ import { createSubtrack } from '../subtrack.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { prepBumps } from '../terrain.ts';
 import { lineSteps } from './tcgeo.ts';
-import { fieldHedgeBeds, fieldTrees, hedgeBeds, neighbourBays, parkLamps, parkProps }
+import { fieldHedgeBeds, fieldTrees, fieldZones, hedgeBeds, neighbourBays, parkLamps, parkProps }
   from './storyhubdress.ts';
 import { EXIT, EXIT_ARROW, PUBLIC, SITE, ISLAND_Y, myPitch, siteRoad, southRowX, northRowX,
   islandRowX } from './storyhubmap.ts';
@@ -51,6 +51,7 @@ function zones(): Zone[] {
     ...northRowX().map((x) => pad(x, SITE.y0 - (mine.caravan.y - SITE.y1))),
     ...islandRowX().flatMap((x) => [pad(x, ISLAND_Y.north), pad(x, ISLAND_Y.south)]),
     { x: mine.pad.x, y: mine.pad.y, w: mine.pad.w, h: mine.pad.h, surface: SURFACES.concrete },
+    ...fieldZones(),
   ];
 }
 

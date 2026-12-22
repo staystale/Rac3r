@@ -6,7 +6,8 @@ import { lineSteps, seeded } from './tcgeo.ts';
 import { ISLAND_Y, FRONT_OFF_M, SITE, EXIT, STATIC, myPitch, southRowX, northRowX, islandRowX }
   from './storyhubmap.ts';
 import type { Bay } from '../bays.ts';
-import type { Point, Prop } from '../types.ts';
+import type { Point, Prop, Zone } from '../types.ts';
+import { SURFACES } from '../surfaces.ts';
 
 // the roofs of the neighbours' statics (pale, a few tints)
 const ROOFS = ['#e8e2d2', '#dfe6dc', '#d8dde6', '#eadfcf', '#e2e2dc'];
@@ -189,4 +190,24 @@ export function fieldTrees(): Prop[] {
     .filter((_spot, i) => seeded(i * 3.3) > 0.35)
     .map(([x, y], i) => ({ kind: 'tree', x: x + (seeded(i * 1.7) - 0.5) * 8,
       y: y + (seeded(i * 5.9) - 0.5) * 4, s: 6 + seeded(i * 8.1) * 4, seed: i + 400 }));
+}
+
+/**
+ * The fields between the hedgerows: each a patch of grass or long grass (seeded), darker than the
+ * park's mown lawn, so the farmland the Story fly lands over runs on from the countryside.
+ * @returns the fields as zones
+ */
+export function fieldZones(): Zone[] {
+  const { rowsY, colsX, west, east } = FIELDS;
+  const northEdges = [-700, ...rowsY.filter((y) => y < 0)];
+  const southEdges = [...rowsY.filter((y) => y > 0), 700];
+  const bands = [...northEdges.slice(1).map((y, i): Point => [northEdges[i], y]),
+    ...southEdges.slice(1).map((y, i): Point => [southEdges[i], y])];
+  const edgesX = [west, ...colsX, east];
+  return bands.flatMap(([top, bottom], band) => edgesX.slice(1).map((right, col): Zone => {
+    const left = edgesX[col], surface = seeded(band * 7.3 + col * 2.9) > 0.45
+      ? SURFACES.grass : SURFACES.grassLong;
+    return { x: (left + right) / 2, y: (top + bottom) / 2, w: right - left, h: bottom - top,
+      surface };
+  }));
 }
