@@ -41,6 +41,9 @@ if (lapWays.length !== LAP.length) throw new Error(`found ${lapWays.length} of $
 const lapPoints = lapWays.flatMap((el) => el.geometry.map(toGame));
 const near = ([x, y]) => lapPoints.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 <= KEEP_M ** 2);
 const inClip = ([x, y]) => x >= CLIP[0] && x <= CLIP[2] && y >= CLIP[1] && y <= CLIP[3];
+// the one road kept: the avenue past the pits (a real continuous road); every other road in reach
+// is a service track, a loose fragment or a town street that ends at nothing, so it is left out
+const KEPT_ROAD = 'Avenida Interlagos';
 const DROP_HIGHWAY = new Set(['footway', 'cycleway', 'path', 'steps', 'corridor', 'pedestrian']);
 const skip = new Set(SKIP);
 const wanted = (el) => {
@@ -48,6 +51,7 @@ const wanted = (el) => {
   if (skip.has(el.id) || lapIds.has(el.id)) return false;
   if (tags.leisure === 'swimming_pool' || tags.amenity === 'parking_space') return false;
   if (DROP_HIGHWAY.has(tags.highway) && !tags.bridge) return false;
+  if (tags.highway && tags.name !== KEPT_ROAD) return false;
   return true;
 };
 const geometryOf = (el) => el.geometry
