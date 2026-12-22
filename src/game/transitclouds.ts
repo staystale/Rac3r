@@ -97,10 +97,11 @@ function toneAt(density: Float32Array, size: { width: number; height: number },
   if (here <= EDGE) return null;
   const towardLight = read(pixel.column - LIGHT_STEP, pixel.row - LIGHT_STEP);
   const awayFromLight = read(pixel.column + LIGHT_STEP, pixel.row + LIGHT_STEP);
-  const isRim = here < EDGE + RIM;
+  // (inside a cloud only the billows' sunlit tops stand out; the grey tones only at its edge,
+  // the darker one on the side away from the light: the underside)
   if (here - towardLight > LIGHT_DROP) return COL.cloudLit;
-  if (here - awayFromLight > LIGHT_DROP) return isRim ? COL.cloudShade : COL.cloudRim;
-  return isRim ? COL.cloudRim : COL.cloud;
+  if (here >= EDGE + RIM) return COL.cloud;
+  return here - awayFromLight > LIGHT_DROP ? COL.cloudShade : COL.cloudRim;
 }
 
 /**
@@ -202,11 +203,11 @@ export function paintBroken(tile: { width: number; height: number },
   screen: { width: number; height: number }): HTMLCanvasElement {
   const width = Math.ceil(tile.width / CLOUD_PX), height = Math.ceil(tile.height / CLOUD_PX);
   const random = seededRng('fly-broken'), puffs: Puff[] = [];
-  // clouds about a third of the shorter side wide, on a loose grid so they never all bunch up
-  const size = shortSide(screen) * 0.17, step = size * 3;
+  // clouds about half the shorter side wide, on a loose grid so they never all bunch up
+  const size = shortSide(screen) * 0.26, step = size * 2.7;
   for (let row = 0; row < height; row += step) {
     for (let column = 0; column < width; column += step) {
-      if (random() < 0.3) continue;
+      if (random() < 0.2) continue;
       addCloud(puffs, random, { x: column + random() * step, y: row + random() * step },
         size * (0.5 + random() * 0.8));
     }
@@ -229,13 +230,14 @@ export function paintLow(period: { width: number; height: number }, joinsPx: num
   const random = seededRng('fly-low'), puffs: Puff[] = [];
   const band = bandPx / CLOUD_PX, size = Math.max(8, band * 0.45);
   for (const join of joinsPx) {
-    // (two staggered rows of clouds, their bases across the join's middle: it never shows)
-    for (const lift of [-0.2, 0.25]) {
-      for (let column = -size; column <= width + size; column += size * 1.1) {
-        addCloud(puffs, random, { x: column + random() * size * 0.5,
-          y: join / CLOUD_PX + band * lift + (random() - 0.5) * band * 0.15 },
-          size * (0.9 + random() * 0.4));
-      }
+    // (one row of big clouds packed across, their bases scattered about the join's middle, with
+    // smaller ones heaped among them: it never shows, and it reads as clouds, not a stripe)
+    for (let column = -size; column <= width + size; column += size * 0.9) {
+      addCloud(puffs, random, { x: column + random() * size * 0.4,
+        y: join / CLOUD_PX + band * (0.2 + (random() - 0.5) * 0.35) },
+        size * (1.1 + random() * 0.5));
+      addCloud(puffs, random, { x: column + random() * size,
+        y: join / CLOUD_PX + band * (random() - 0.5) * 0.7 }, size * (0.4 + random() * 0.4));
     }
   }
   // the scattered clouds, about one every three bands' depth of picture
