@@ -17,8 +17,8 @@ try {
     game.launch('lab', 'hatch-rwd', { ai: 0, weather: { mode: 'dry', season: 2, seed: 4 } });
     await new Promise((done) => setTimeout(done, 4000));
     const out = [];
-    const cases = [['broadside centre', Math.PI / 2, 0], ['broadside 4 m off', Math.PI / 2, 4], ['end-on', 0, 0]];
-    for (const kmh of [30, 50]) for (const [name, ang, offset] of cases) {
+    const cases = [['broadside centre', Math.PI / 2, 0], ['broadside 2 m off', Math.PI / 2, 2], ['broadside 4 m off', Math.PI / 2, 4], ['end-on', 0, 0]];
+    for (const kmh of [15, 30, 50, 70]) for (const [name, ang, offset] of cases) {
       game.cones.list.length = 0;
       const car = game.car, speed = kmh / 3.6;
       Object.assign(car, { x: 40, y: 40, heading: 0, vx: speed, vy: 0, yawRate: 0 });
