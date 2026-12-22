@@ -16,6 +16,8 @@
 // in that lane. Positions are absolute road distances, so the window moving needs nothing.
 // Measured: tools/trafficcheck.mjs.
 import { PER_LANE } from "./ai/trafficCtx.ts";
+import { DEFAULT_TRAFFIC_STYLE } from "./ai/trafficStyle.ts";
+import type { TrafficStyle } from "./ai/trafficStyle.ts";
 import type { TrafficCtx } from "./ai/trafficCtx.ts";
 import { clearAround, clearSpan, resetTraffic } from "./ai/trafficReset.ts";
 import { stepTraffic } from "./ai/trafficStep.ts";
@@ -33,16 +35,19 @@ export { PER_LANE };
 /** The highway traffic: the factory makes one context and returns the traffic object. */
 export function createTraffic({ rnd = Math.random } = {}) {
   const ctx: TrafficCtx = {
-    rnd, list: [], level: null, want: 0, placed: 0, recycled: 0, visHits: 0, cars: [],
-    ourSide: [],
+    rnd, style: DEFAULT_TRAFFIC_STYLE, list: [], level: null, want: 0, placed: 0, recycled: 0,
+    visHits: 0, cars: [], ourSide: [],
   };
   return {
     cars: ctx.cars,
     // what the racers read (not the other carriageway's)
     ourSide: ctx.ourSide,
-    reset: (nextLevel: HighwayLevel | null, density: number) => (
-      resetTraffic(ctx, nextLevel, density)
-    ),
+    // (the style: the mix and the driving of this run's traffic; none = today's)
+    reset: (nextLevel: HighwayLevel | null, density: number,
+      style: TrafficStyle = DEFAULT_TRAFFIC_STYLE) => {
+      ctx.style = style;
+      resetTraffic(ctx, nextLevel, density);
+    },
     step: (dt: number, args: StepArgs) => {
       stepWrecks(ctx, dt, ctx.level?._hw?.q?.s);
       stepParked(ctx, dt, [args.player, ...(args.others || [])]);

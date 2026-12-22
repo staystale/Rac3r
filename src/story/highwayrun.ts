@@ -46,6 +46,7 @@ const DIFF_PAY: Record<StoryDiff, number> = { mobile: 1.1, game: 1.05, realish: 
 export interface Mood {
   name: string; mood: string; isNight: boolean;
   traffic: [number, number]; litter: [number, number];
+  style?: string;   // the traffic's style (ai/trafficStyle.ts TRAFFIC_STYLES), none = today's
 }
 
 // the versions on offer, one a day in turn (a name is never offered twice within the list);
@@ -54,39 +55,50 @@ export const MOODS: Mood[] = [
   { name: 'BAD BOYS AT NIGHT', mood: 'NIGHT RUN WITH THE BAD BOYS', isNight: true,
     traffic: [0.6, 1.0], litter: [1, 2] },
   { name: 'XMAS SHOPPERS', mood: 'SWIMMING THROUGH CHRISTMAS SHOPPERS', isNight: false,
-    traffic: [1.1, 1.5], litter: [0.5, 1.5] },
+    traffic: [1.1, 1.5], litter: [0.5, 1.5],
+    style: 'Dsudden' },
   { name: 'SUNDAY DRIVERS', mood: 'NOBODY IS IN A HURRY BUT YOU', isNight: false,
-    traffic: [0.4, 0.7], litter: [0, 0.5] },
+    traffic: [0.4, 0.7], litter: [0, 0.5],
+    style: 'Dslow' },
   { name: 'THE MILK RUN', mood: 'EMPTY ROAD IN THE EARLY LIGHT', isNight: false,
     traffic: [0.2, 0.4], litter: [0, 0.5] },
   { name: 'CARAVAN CONVOY', mood: 'HOLIDAYMAKERS, ALL IN A ROW', isNight: false,
-    traffic: [0.8, 1.2], litter: [0.5, 1] },
+    traffic: [0.8, 1.2], litter: [0.5, 1],
+    style: 'Dslow' },
   { name: 'LAST TRAIN HOME', mood: 'EVERYONE IS TIRED, SOME ARE ASLEEP', isNight: true,
     traffic: [0.3, 0.6], litter: [0.5, 1.5] },
   { name: 'BANK HOLIDAY CRAWL', mood: 'EVERYBODY LEFT AT ONCE', isNight: false,
     traffic: [1.2, 1.5], litter: [1, 2] },
   { name: 'VAN DERBY', mood: 'VANS, VANS AND ONE MORE VAN', isNight: false,
-    traffic: [0.9, 1.3], litter: [0.5, 1.5] },
+    traffic: [0.9, 1.3], litter: [0.5, 1.5],
+    style: 'Mvan' },
   { name: 'CHIPS AT MIDNIGHT', mood: 'THE ROAD IS EMPTY, THE FOOTWELL IS NOT', isNight: true,
     traffic: [0.2, 0.5], litter: [1.5, 3] },
   { name: 'COMMUTER SCRUM', mood: 'EVERYONE IS LATE FOR SOMETHING', isNight: false,
-    traffic: [0.9, 1.3], litter: [0.5, 1] },
+    traffic: [0.9, 1.3], litter: [0.5, 1],
+    style: 'Dfast' },
   { name: 'ROADWORKS SEASON', mood: 'CONES AS FAR AS YOU CAN SEE', isNight: false,
     traffic: [0.6, 1.0], litter: [2, 3] },
   { name: 'THE STAG DO', mood: 'LOUD VANS AND LOUDER PASSENGERS', isNight: true,
-    traffic: [0.8, 1.2], litter: [1, 2] },
+    traffic: [0.8, 1.2], litter: [1, 2],
+    style: 'Mvan' },
   { name: 'HOLIDAY EXODUS', mood: 'THE WHOLE COUNTRY, GOING SOUTH', isNight: false,
     traffic: [1.0, 1.4], litter: [0.5, 1.5] },
   { name: 'POST-PUB DRIVERS', mood: 'CLOSING TIME, EVERY LANE AT ONCE', isNight: true,
-    traffic: [0.5, 0.9], litter: [1, 2] },
+    traffic: [0.5, 0.9], litter: [1, 2],
+    style: 'Dsudden' },
   { name: 'MARKET DAY', mood: 'TRACTORS, VANS AND A GOAT', isNight: false,
-    traffic: [0.7, 1.1], litter: [1, 2] },
+    traffic: [0.7, 1.1], litter: [1, 2],
+    style: 'Mvan' },
   { name: 'WEDDING CONVOY', mood: 'RIBBONS ON THE BONNET, RAGE IN THE MIRROR', isNight: false,
-    traffic: [0.8, 1.1], litter: [0.5, 1] },
+    traffic: [0.8, 1.1], litter: [0.5, 1],
+    style: 'Dslow' },
   { name: 'TRUCKERS TUESDAY', mood: 'ARTICULATED ARGUMENTS', isNight: false,
-    traffic: [1.0, 1.4], litter: [1, 2] },
+    traffic: [1.0, 1.4], litter: [1, 2],
+    style: 'Mrig' },
   { name: 'FOOTBALL FANS', mood: 'COACHES, SCARVES AND CHANTING', isNight: false,
-    traffic: [1.1, 1.5], litter: [1, 2] },
+    traffic: [1.1, 1.5], litter: [1, 2],
+    style: 'Mbus' },
   { name: 'GRAVEYARD SHIFT', mood: 'TIRED NURSES AND TIRED VANS', isNight: true,
     traffic: [0.2, 0.5], litter: [0.5, 1] },
   { name: 'SEASIDE RUSH', mood: 'THE SUN IS OUT, SENSE IS NOT', isNight: false,
@@ -94,23 +106,30 @@ export const MOODS: Mood[] = [
   { name: 'FESTIVAL TRAFFIC', mood: 'TENTS ON EVERY ROOF', isNight: false,
     traffic: [0.9, 1.3], litter: [1.5, 2.5] },
   { name: 'RUSH HOUR PANIC', mood: 'ONE GAP, TWENTY DRIVERS', isNight: false,
-    traffic: [1.3, 1.5], litter: [0.5, 1] },
+    traffic: [1.3, 1.5], litter: [0.5, 1],
+    style: 'Dfast' },
   { name: 'LEARNER DRIVERS', mood: 'L PLATES AS FAR AS YOU CAN SEE', isNight: false,
-    traffic: [0.6, 1.0], litter: [0, 0.5] },
+    traffic: [0.6, 1.0], litter: [0, 0.5],
+    style: 'Dsudden' },
   { name: 'MIDNIGHT MOVERS', mood: 'A SOFA ON EVERY SECOND VAN', isNight: true,
-    traffic: [0.5, 0.9], litter: [2, 3] },
+    traffic: [0.5, 0.9], litter: [2, 3],
+    style: 'Mvan' },
   { name: 'SKIP LORRY ALLEY', mood: 'THINGS FALL OFF THINGS', isNight: false,
-    traffic: [0.5, 0.9], litter: [2.5, 3] },
+    traffic: [0.5, 0.9], litter: [2.5, 3],
+    style: 'Mrig' },
   { name: 'MOTORHOME MARCH', mood: 'SLOW, WIDE AND CHEERFUL', isNight: false,
-    traffic: [0.8, 1.2], litter: [0.5, 1] },
+    traffic: [0.8, 1.2], litter: [0.5, 1],
+    style: 'Dslow' },
   { name: 'LITTER LOUTS', mood: 'THE ROAD IS THE BIN', isNight: false,
     traffic: [0.4, 0.8], litter: [2.5, 3] },
   { name: 'NIGHT OWLS', mood: 'FULL BEAM, NO APOLOGIES', isNight: true,
     traffic: [0.4, 0.8], litter: [0.5, 1.5] },
   { name: 'BOY RACER NIGHT', mood: 'BIG EXHAUSTS, SMALL ENGINES', isNight: true,
-    traffic: [0.7, 1.1], litter: [1, 2] },
+    traffic: [0.7, 1.1], litter: [1, 2],
+    style: 'Mquick' },
   { name: 'THE LONG WAY ROUND', mood: 'NOBODY KNOWS THE WAY', isNight: false,
-    traffic: [0.4, 0.7], litter: [0, 1] },
+    traffic: [0.4, 0.7], litter: [0, 1],
+    style: 'Dslow' },
 ];
 
 // the roads a version may be on (highway/presets.ts HW_ROADS), all open from the start
@@ -131,6 +150,7 @@ export interface HighwayVersion {
   road: string; scenery: string;   // the road type and its scenery (highway/presets.ts)
   traffic: number; litter: number;   // the highway's sliders (traffic 0-1.5, litter 0-3)
   isNight: boolean; hour: number;   // the start hour the event's clock begins at
+  style: string;   // the traffic's style ('' = today's: ai/trafficStyle.ts)
   pay: number;   // pounds for finishing
   rep: number;   // the rep a finish gives
 }
@@ -205,7 +225,8 @@ export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
   return { isFirst: false, day: today.day, name: mood.name, mood: mood.mood,
     finishCode: length.code,
     km: length.km, road, scenery, traffic: spec.traffic, litter: spec.litter,
-    isNight: mood.isNight, hour, pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
+    isNight: mood.isNight, hour, style: mood.style ?? '', pay: payOf(spec, save.diff, save.rep),
+    rep: repOf(spec) };
 }
 
 /**
@@ -221,7 +242,8 @@ export function offerNow(today: StoryDay, save: StorySave): HighwayVersion {
   }
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };
-  return { isFirst: true, day: today.day, ...FIRST_RUN, pay: payOf(spec, save.diff, save.rep),
+  return { isFirst: true, day: today.day, ...FIRST_RUN, style: '',
+    pay: payOf(spec, save.diff, save.rep),
     rep: repOf(spec) };
 }
 

@@ -3,6 +3,7 @@
 // trafficDrive.ts, trafficKin.ts).
 import type { HighwayLevel, TrafficCar, TrafficVehicle } from "./types.ts";
 import type { PoliceOrders } from "./trafficPolice.ts";
+import type { TrafficStyle } from "./trafficStyle.ts";
 import { CLOCK, calendarAt } from '../world/clock.ts';
 import { BATCH5_TRAFFIC, batch5Share } from '../newcars6.ts';
 import { BATCH6_TRAFFIC, batch6Share } from '../newcars7.ts';
@@ -252,13 +253,10 @@ export const PAINTS: [string, string, number][] = [
 ];
 export const PER_LANE = 6;          // cars per lane at 100 % density (motorway: 18)
 export const MAX_CARS = 24;
-export const LAT_V = 0.9;           // m/s sideways while changing lane (3.65 m in ~4 s)
-export const IND_T = 1.3;           // s of indicating before moving across
 export const CROSS_T = 6;           // s a lane change takes, indicating included, + a margin
 // m along the road from you / an AI inside which traffic is a real physics car
 // (LOD; 0.75 s at a 220 km/h closing speed)
 export const PHYS_NEAR = 45;
-export const HEADWAY = 1.1, GAP0 = 5;   // following: GAP0 + HEADWAY x v metres, bumper to bumper
 // a speeder out of sight (carried, the traffic's own lane logic): its lane changes
 // SPEEDER_LAT x as quick, signalled SPEEDER_IND s; it follows at SPEEDER_HEADWAY s (tailgates) and
 // looks SPEEDER_LOOK_M ahead for a slower car to go round, either side (MEASURED, a probe: carried
@@ -266,12 +264,17 @@ export const HEADWAY = 1.1, GAP0 = 5;   // following: GAP0 + HEADWAY x v metres,
 export const SPEEDER_LAT = 2.5, SPEEDER_IND = 0.3, SPEEDER_HEADWAY = 0.5, SPEEDER_LOOK_M = 90;
 
 /**
- * How fast a car moves across, m/s: a speeder's SPEEDER_LAT x quicker.
+ * How fast a car moves across, m/s (the style's latV, 3.65 m in ~4 s by default): a speeder's
+ * SPEEDER_LAT x quicker.
+ * @param ctx the traffic
  * @param slot the car
  * @param slot.racer a speeder's driver
  * @returns m/s
  */
-export const latOf = (slot: { racer?: unknown }) => (slot.racer ? LAT_V * SPEEDER_LAT : LAT_V);
+export const latOf = (ctx: TrafficCtx, slot: { racer?: unknown }) => {
+  const latV = ctx.style.driving.latV;
+  return slot.racer ? latV * SPEEDER_LAT : latV;
+};
 // m along the road from you (+ out of view)
 export const RECYCLE_BEHIND = 70, RECYCLE_AHEAD = 520, HARD_BEHIND = 320;
 export const SPAWN_AHEAD = [300, 470], SPAWN_BEHIND = [150, 240];
@@ -282,6 +285,8 @@ export const CHASE_BEHIND = [110, 170];
 /** The traffic's state: its slots, the live cars, the counters and the random source. */
 export interface TrafficCtx {
   rnd: () => number;
+  // the mix and the driving (ai/trafficStyle.ts): today's unless a Story run hands another
+  style: TrafficStyle;
   list: TrafficCar[];
   level: HighwayLevel | null;
   want: number;

@@ -46,6 +46,7 @@ import { noteDriftReset, startDriftQual } from './driftqual.ts';
 import { noteCarReset } from '../audiocrash.ts';
 import { keepStoryTyreWear, noteStoryRestart, storyRunNow, storyTyreWear }
   from '../story/storyrun.ts';
+import { trafficStyleOf } from '../ai/trafficStyle.ts';
 import { flushRaceSounds } from './crashsounds.ts';
 import { refitTrailer, type Tractor } from '../physics/trailer.ts';
 import { clearThrownLoad } from '../world/loadthrow.ts';
@@ -155,6 +156,9 @@ export const RESET_ANG = [5, 15];     // deg back toward the road, random in thi
 // get stuck after resetting"): the centre moves in from the edge so all four wheels stand on the
 // road - half the car's track, plus its rear's swing out at the reset angle, plus this margin
 const RESET_IN_MARGIN = 0.15;
+
+/** @returns the traffic style of the Story run under way (today's when there is none) */
+const storyTrafficStyle = () => trafficStyleOf(storyRunNow()?.version.style ?? '');
 
 /**
  * How far in from the road's edge a reset puts the car's centre.
@@ -496,7 +500,8 @@ function startField() {
   showGridPlace();
   startMission();   // (the mission's start and counters)
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")
-  game.traffic.reset(LEVEL.endless ? hwLevel() : null, shared.trafficDensity);
+  game.traffic.reset(LEVEL.endless ? hwLevel() : null, shared.trafficDensity,
+    storyTrafficStyle());
   // (a level's parked cars: Level.bays that name a car)
   if (LEVEL.bays) game.traffic.parkBays(LEVEL.bays);
   // (its roaming learner cars, after the bay cars are parked)

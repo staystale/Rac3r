@@ -29,7 +29,7 @@ function abortCross(slot: TrafficCar, env: DriveEnv) {
 }
 
 /**
- * ACROSS: indicate, then drift over at LAT_V. car._trOff = the lane centre it is going
+ * ACROSS: indicate, then drift over at the style's latV. car._trOff = the lane centre it is going
  * to (null = keeping its lane): read by the highway racers (highwayrace.js) so they plan
  * with where a car WILL be - an indicating car is a car about to be in that lane
  */
@@ -40,7 +40,7 @@ export function crossLanes(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
   if (slot.indT <= 0) abortCross(slot, env);
   if (slot.indT > 0) slot.indT -= dt;
   else {
-    const goal = centres[slot.laneT], diff = goal - slot.laneOff, latStep = latOf(slot) * dt;
+    const goal = centres[slot.laneT], diff = goal - slot.laneOff, latStep = latOf(ctx, slot) * dt;
     slot.laneOff = Math.abs(diff) <= latStep ? goal : slot.laneOff + Math.sign(diff) * latStep;
     if (slot.laneOff === goal) {
       slot.lane = slot.laneT;

@@ -1,6 +1,6 @@
 // ai/trafficDrive.ts: one highway traffic car's step: the lane decisions, the lean away from
 // you and the speed to hold; then it is carried (kinematic) or driven by the real physics.
-import { GAP0, HEADWAY, SPEEDER_HEADWAY, handOf } from "./trafficCtx.ts";
+import { SPEEDER_HEADWAY, handOf } from "./trafficCtx.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import { crossLanes, leanAway } from "./trafficAcross.ts";
 import { findLead, laneDecisions } from "./trafficLane.ts";
@@ -23,7 +23,7 @@ const MEET_T = 3, MEET_BRAKE = 0.5, MEET_EDGE_M = 0.8;
 const EDGE_SIGNAL_M = 0.3;
 
 /** SPEED: cruise, or follow the car ahead; hard braking when a collision is close. */
-function speedTarget(slot: TrafficCar, lead: TrafficEnt | null, gap: number) {
+function speedTarget(ctx: TrafficCtx, slot: TrafficCar, lead: TrafficEnt | null, gap: number) {
   let vTarget = slot.vWant, brakeX = 0;
   const dir = slot.dir ?? 1;
   if (dir < 0) slot.bias = 0;
@@ -41,7 +41,8 @@ function speedTarget(slot: TrafficCar, lead: TrafficEnt | null, gap: number) {
     // (the lead's speed this car's way)
     const leadV = dir * lead.v;
     // (a speeder tailgates)
-    const wantGap = GAP0 + (slot.racer ? SPEEDER_HEADWAY : HEADWAY) * Math.max(0, slot.vAl);
+    const { gap0, headway } = ctx.style.driving;
+    const wantGap = gap0 + (slot.racer ? SPEEDER_HEADWAY : headway) * Math.max(0, slot.vAl);
     vTarget = Math.min(vTarget, Math.max(0, leadV + (gap - wantGap) * 0.4));
     if (gap < 2.5) vTarget = 0;
     const close = slot.vAl - leadV;
@@ -82,7 +83,7 @@ export function driveOne(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
     // (in the nearside lane, edged toward the hard shoulder - ai/trafficYield.ts)
     env = edgeOver(slot, env, ctx.level!._cfg.shoulder, isYielding(slot, env));
   }
-  const target = speedTarget(slot, lead, gap), brakeX = target.brakeX;
+  const target = speedTarget(ctx, slot, lead, gap), brakeX = target.brakeX;
   // (asked over with the lane on its left taken alongside, it eases off to drop in
   // behind - ai/trafficYield.ts)
   // (and one that cannot get across to its exit in time eases off for a gap - 1 with no trip)

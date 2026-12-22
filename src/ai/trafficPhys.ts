@@ -44,14 +44,15 @@ function takeOverFromPhysics(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): 
 /**
  * The carried offset this step: a drift toward the lane line from the last step's offset at no
  * more than the lane-change speed (the line itself with no last offset).
+ * @param ctx the traffic
  * @param slot the car
  * @param env the step's road
  * @returns the offset, m
  */
-function carriedOffset(slot: TrafficCar, env: DriveEnv): number {
+function carriedOffset(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): number {
   const line = Math.max(env.minOff, Math.min(env.maxOff, slot.laneOff));
   if (slot.kOff == null) return line;
-  const maxStep = latOf(slot) * env.dt;
+  const maxStep = latOf(ctx, slot) * env.dt;
   return slot.kOff + Math.max(-maxStep, Math.min(maxStep, line - slot.kOff));
 }
 
@@ -68,9 +69,9 @@ export function carryKinematic(
   // speed -> contacts + off the road; now fresh clears it and the drift rate is capped
   // at the lane-change speed)
   if (slot.kOff == null) takeOverFromPhysics(ctx, slot, env);
-  const offK = carriedOffset(slot, env),
+  const offK = carriedOffset(ctx, slot, env),
     latV = slot.kOff == null ? 0
-      : Math.max(-latOf(slot), Math.min(latOf(slot), (offK - slot.kOff) / dt));
+      : Math.max(-latOf(ctx, slot), Math.min(latOf(ctx, slot), (offK - slot.kOff) / dt));
   slot.kOff = offK;
   // (the other way's: down the road, turned round - its sideways drift and the bend's turn as
   // the car feels them flip with it)
