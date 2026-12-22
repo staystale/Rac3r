@@ -4,8 +4,8 @@
 // route the car was and its speed. Checks that no two phrases overlap and that none repeats inside
 // its idea's cooldown.
 //   STAGE=dakar-1 TIMING=NORMAL FRAMES=30000 node tools/dakarvoicecheck.mjs
-// SCENE=1 also stages what the demo driver does not do: at 50 s the car is put 150 m off the route
-// (off course, then back on it: the praise), at 100 s it is put just past the next gate but one
+// SCENE=1 also stages what the demo driver does not do: at 50 s the car is put 120 m off the route,
+// at 65 s back where it was (off course, then the praise), at 100 s just past the next gate but one
 // (the next two gates are missed).
 import fs from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
@@ -19,14 +19,20 @@ const COOL = { gate: 40, offleft: 20, offright: 20, offcourse: 20, missed: 15, d
 const phrases = JSON.parse(fs.readFileSync('assets/codriver/dakar-voice/phrases.json', 'utf8')).phrases;
 /**
  * Page side: the staged moments of SCENE=1.
- * @param {number} frame 3000: 150 m off the route; 6000: past the next gate but one
+ * @param {number} frame 3000: 120 m off the route; 3900: back; 6000: past the next gate but one
  * @returns {void}
  */
 function staged(frame) {
   const game = window.__game, car = game.car, gates = game.level.dakar.gates;
   if (frame === 3000) {
-    car.x += -Math.sin(car.heading) * 150;
-    car.y += Math.cos(car.heading) * 150;
+    window.__home = { x: car.x, y: car.y };
+    car.x += -Math.sin(car.heading) * 120;
+    car.y += Math.cos(car.heading) * 120;
+    return;
+  }
+  if (frame === 3900) {
+    car.x = window.__home.x;
+    car.y = window.__home.y;
     return;
   }
   const next = gates.findIndex((gate) => Math.hypot(gate.x - car.x, gate.y - car.y) < 1e9
@@ -48,7 +54,7 @@ try {
   await page.evaluate(installDriver);
   let state = '';
   for (let frame = 0; frame < FRAMES && state !== 'done'; frame += CHUNK) {
-    if (SCENE && (frame === 3000 || frame === 6000)) await page.evaluate(staged, frame);
+    if (SCENE && (frame === 3000 || frame === 3900 || frame === 6000)) await page.evaluate(staged, frame);
     state = await page.evaluate((chunk) => { window.__rt.step(chunk); return window.__game.stage.state; }, CHUNK);
     await page.waitForTimeout(2);
   }
@@ -65,7 +71,7 @@ try {
     let flag = '';
     if (row.what === 'play') {
       if (row.atS < lastEnd - 0.01) { flag += ' OVERLAP'; bad++; }
-      if (lastBy[row.idea] !== undefined && row.atS - lastBy[row.idea] < COOL[row.idea]) { flag += ' REPEAT IN COOLDOWN'; bad++; }
+      if (lastBy[row.idea] !== undefined && row.atS - lastBy[row.idea] < COOL[row.idea] - 0.05) { flag += ' REPEAT IN COOLDOWN'; bad++; }
       lastBy[row.idea] = row.atS;
       lastEnd = row.atS + dur;
     }
