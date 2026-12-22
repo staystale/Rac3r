@@ -10,11 +10,11 @@ const PEAK_DB = -3;
 // s of fade-out at the end, so no file ends on a click
 const END_FADE_S = 0.04;
 
-const blank = (seconds) => new Float64Array(Math.round(seconds * SAMPLE_RATE));
-const filtered = (sig, kind, freq, qual = 0.7) => biquad(sig, biquadCoefs(kind, freq, qual));
+export const blank = (seconds) => new Float64Array(Math.round(seconds * SAMPLE_RATE));
+export const filtered = (sig, kind, freq, qual = 0.7) => biquad(sig, biquadCoefs(kind, freq, qual));
 
 /** Adds a damped sine (a body or ring) into a signal. */
-function addSine(sig, { freq, endFreq = freq, decayS, gain, startS = 0 }) {
+export function addSine(sig, { freq, endFreq = freq, decayS, gain, startS = 0 }) {
   const first = Math.round(startS * SAMPLE_RATE);
   let phase = 0;
   for (let i = first; i < sig.length; i++) {
@@ -25,7 +25,7 @@ function addSine(sig, { freq, endFreq = freq, decayS, gain, startS = 0 }) {
 }
 
 /** Adds a noise burst through a filter, with an exponential decay. */
-function addNoise(sig, rand, { kind, freq, qual = 0.7, decayS, gain, startS = 0 }) {
+export function addNoise(sig, rand, { kind, freq, qual = 0.7, decayS, gain, startS = 0 }) {
   const first = Math.round(startS * SAMPLE_RATE);
   const length = Math.min(sig.length - first, Math.round(decayS * 2 * SAMPLE_RATE));
   if (length <= 0) return;
@@ -36,7 +36,7 @@ function addNoise(sig, rand, { kind, freq, qual = 0.7, decayS, gain, startS = 0 
 }
 
 /** Adds random micro-impacts (a crunch): more at the start, each a short band of noise. */
-function addCrunch(sig, rand, { count, spanS, lowHz, highHz, decayS, gain }) {
+export function addCrunch(sig, rand, { count, spanS, lowHz, highHz, decayS, gain }) {
   for (let n = 0; n < count; n++) {
     const startS = spanS * rand() ** 2;
     const freq = lowHz * (highHz / lowHz) ** rand();
@@ -46,7 +46,7 @@ function addCrunch(sig, rand, { count, spanS, lowHz, highHz, decayS, gain }) {
 }
 
 /** Sets the peak, puts on the end fade and returns the sound. */
-function finish(sig) {
+export function finish(sig) {
   let peak = 0;
   for (const value of sig) peak = Math.max(peak, Math.abs(value));
   const scale = 10 ** (PEAK_DB / 20) / (peak || 1);
