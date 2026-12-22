@@ -119,15 +119,17 @@ function bmv(pic, cx, cy, r) {
   stroke(pic, cx + r * 0.14, cy - r * 0.12, cx, cy + r * 0.12, '#fbfcfe', r / 6);
 }
 
-// ORDI (Audi): four linked rings in a row with an oar rowing through them
+// ORDI (Audi): two big linked rings with an oar rowing through them
 function ordi(pic, cx, cy, r) {
-  const rings = [4.4, 8.1, 11.8, 15.5].map((x, index) => [
-    { colour: index % 2 ? '#f2f5fa' : '#b8c2d0', oval: [x, 8, 3.3, 3.3] },
-    { colour: '#1d2028', oval: [x, 8, 1.7, 1.7] }]);
-  figure(pic, cx, cy, r, [...rings.flat(),
-    { colour: '#e0a850', line: [1.5, 12.6, 15.5, 2.6, 1.1] },
-    { colour: '#d8262d', poly: [[13.6, 3.2], [16, 0.8], [18.8, 2], [16.2, 4.6]] },
-  ]);
+  stroke(pic, cx - r * 1.1, cy + r * 0.85, cx + r * 1.0, cy - r * 0.7, '#9a6a30', r / 2.6);
+  facet(pic, [[cx + r * 0.75, cy - r * 0.95], [cx + r * 1.4, cy - r * 0.6], [cx + r * 1.1, cy - r * 0.15], [cx + r * 0.6, cy - r * 0.6]], '#d8262d');
+  for (const dx of [-0.45, 0.45]) {
+    const ring = ovalMask(pic.width, pic.height, cx + r * dx, cy, r * 0.68, r * 0.68);
+    outline(pic, ring, INK);
+    fillMask(pic, ring, '#e0e6ee');
+    outline(pic, ovalMask(pic.width, pic.height, cx + r * dx, cy, r * 0.38, r * 0.38), INK);
+    fillMask(pic, ovalMask(pic.width, pic.height, cx + r * dx, cy, r * 0.38, r * 0.38), '#7a828f');
+  }
 }
 
 // VOLVOH (Volvo): a big astonished face in a chrome ring, with a red arrow off its shoulder: OH!
