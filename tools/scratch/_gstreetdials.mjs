@@ -32,7 +32,7 @@ try {
     const totals = { leader: 0, median: 0, last: 0, hurt: 0, hits: 0 };
     for (const SEED of SEEDS) {
     const page = await openPage(browser, server.url, level, errors,
-      onRoad ? '&skip=world,ground,car&autopilot=1' : '');
+      onRoad ? '&skip=world,ground,car&autopilot=1' : '&skip=world,ground,car');
     await page.evaluate(() => {
       dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
       window.__rt.step(10);
@@ -74,6 +74,8 @@ try {
     for (let at = 0; at < seconds + 5; at++) {
       await page.evaluate((count) => window.__rt.step(count), STEP);
       now = await page.evaluate(distances);
+      // (a circuit has no flow clock: one step is one sim second)
+      if (!onRoad) now.t = at + 1;
       if (!base && now.t >= 1) base = now;
       if (base && now.t >= seconds) break;
     }
