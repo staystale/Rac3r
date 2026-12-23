@@ -57,6 +57,20 @@ if (want('editor')) {
   }
 }
 
+if (want('setup')) {
+  // the setup screen with a stickered car: the menu race behind it is YOUR car in its livery
+  const { page, context } = await open(844, 390, { bonnet: 'castrait', windscreen: 'spum', ...DOORS });
+  await page.locator('#menu button', { hasText: /^TEST MODE/ }).first().click();
+  for (let hop = 0; hop < 5; hop++) {
+    await page.waitForTimeout(900);
+    if (await page.locator('#menu button', { hasText: /GARAGE/ }).count()) break;
+    await page.locator('#menu button:not(:has-text("BACK")):not(:has-text("◀"))').first().click();
+  }
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${OUT}setup-stickered.png` });
+  await context.close();
+}
+
 if (want('roll')) {
   const { page, context } = await open(844, 390, DOORS, 3);
   await page.evaluate(([carId, livery]) => {
