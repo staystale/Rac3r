@@ -6,7 +6,7 @@ import { bellyDepth } from "./belly.ts";
 import { SURFACES, type SurfaceId } from "./surfaces.ts";
 import { dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine,
   surfaceById } from "./wet.ts";
-import { passLiquidCell } from "./liquids.ts";
+import { liquidCoverAt, liquidTrack, passLiquidCell } from "./liquids.ts";
 import { passGlassCell } from "./debris.ts";
 import { notePass } from "./pass.ts";
 import { WEATHER } from "./weather.ts";
@@ -392,6 +392,7 @@ export function recordWearAt(
   x: number, y: number, _baseIdUnused: unknown,
   timeMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()), tyreT = 18,
 ): string | null | undefined {
+  if (FIX.oneliquid) liquidTrack(x, y, tyreT);
   const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL));
   if (!cell) return null;
   if (timeMs / 1000 - cell.lastSeenTime > 0.35) passCell(cell, tyreT);
@@ -429,7 +430,7 @@ export function getWornSurface(x: number, y: number): Surface | null {
   const damp = roofed(x, y) ? 0 : cellDamp(cell, wearClock);
   // (worn sand on bare ground is a thin layer - dig.ts wornLayer)
   // (a stain soaked into soft ground is the ground's own grip: soak.ts)
-  const cover = isStain(cell) ? null : cell.cover;
+  const cover = isStain(cell) ? null : liquidCoverAt(cell, x, y);
   const layer = !cover || cover === 'glass' ? wornLayer(cell.base, cell.orig) : null;
   if (layer) return dampSurface(layer, damp);
   const surface = surfaceOf(cell.base, cover, cell.standing, damp);
@@ -527,6 +528,7 @@ export const bumpWearClock = (seconds: number): void => { wearClock += seconds; 
  */
 function recordWearPoint(x: number, y: number, simTime: number, tyreT = 0,
   sliding = false, metal = false, seen: WheelSeen | null = null): boolean {
+  if (FIX.oneliquid) liquidTrack(x, y, tyreT);
   const cellI = Math.floor(x / WEAR_CELL), cellJ = Math.floor(y / WEAR_CELL);
   const cell = getCell(cellI, cellJ);
   if (!cell) return false;

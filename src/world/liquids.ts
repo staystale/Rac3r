@@ -1,15 +1,16 @@
 // world/liquids.ts - ONE RULE SET FOR THE FOUR LIQUIDS (?oneliquid): water ('wet'), oil, fuel and
-// milk lie as wear cells (cover = the liquid, oilGen = its spreads left + 1) and share one wipe
-// rule (a tyre pass clears a cell by chance, or smears it on ahead), one drying rule (a chance a
-// second by the track's heat), one dilution rule (rain thins the spilled ones away, slowly) and
-// one soak rule (oil.ts: soft ground takes a spill as a stain). Only the numbers in LIQUID are
-// each liquid's own: how quickly a pass wipes it, how hot tyres and rain tyres wipe it faster, how
-// fast it evaporates against water, how fast rain dilutes it.
-import { getCell, passWetCell, wearDirty, WATER_MIX, WEAR_CELL } from "./wear.ts";
+// milk lie as wear cells (cover = the liquid) of 3 x 3 small squares and share one wipe rule (a
+// tyre clears each small square it rolls over by the liquid's own chance), one spread rule (a
+// tyre carries what it drove through and lays it in small squares along its track, less and less
+// with distance), one drying rule (a chance a second by the track's heat), one dilution rule (rain
+// thins the spilled ones away, slowly) and one soak rule (oil.ts: soft ground takes a spill as a
+// stain). Only the numbers in LIQUID are each liquid's own.
+import { getCell, passWetCell, wearDirty, wearKey, wearMap, WATER_MIX, WEAR_CELL } from "./wear.ts";
 import { dragWater } from "./waterdrag.ts";
 import { FIX } from "../core/fixes.ts";
 import { PASS } from "./pass.ts";
 import { passOilCell, spillOil } from "./oil.ts";
+import { isStain } from "./soak.ts";
 import { isRainTyre } from "./puddles.ts";
 import { WEATHER } from "./weather.ts";
 import { hotTyreShare } from "../physics/tyrecool.ts";
@@ -17,32 +18,32 @@ import type { WearCell } from "./types.ts";
 
 /** One liquid's own numbers. */
 interface LiquidRule {
-  wipe: number;      // the small squares a cold tyre's pass takes off a cell, on average
+  wipe: number;      // the chance a cold tyre clears a small square it rolls over, a pass
   hot: number;       // more wipe at full tyre heat, x (1 + hot)
-  rainTyre: boolean; // a rain tyre clears it in one pass
+  rainTyre: boolean; // a rain tyre clears it every time
+  fade: number;      // how much of a tyre's load it loses a small square it lays on, 0 .. 1
   evap: number;      // evaporation against water's (1)
   dilute: number;    // how fast rain thins it, against DILUTE_PER_S
 }
-// wipe: water ~2.6 passes cold, ~1.9 hot, 1 on rain tyres; oil, fuel, milk ~16 (the rule's own
-// numbers before the four shared it, measured: tools/scratch/_liquidaudit.mjs). evap: fuel
-// evaporates fastest, oil barely, milk like water. Rain feeds water, so it never dilutes it.
+// wipe: water ~2.6 passes a square cold, ~1.9 hot, 1 on rain tyres; oil, fuel, milk ~16 (the
+// rule's own numbers before the four shared it, measured: tools/scratch/_liquidaudit.mjs). fade
+// (owner: oil and milk spread most, fuel less, water least but still seen on dry tarmac): the
+// squares a load lays on average are about 1 / (2 x fade). evap: fuel evaporates fastest, oil
+// barely, milk like water. Rain feeds water, so it never dilutes it.
 export const LIQUID: Record<string, LiquidRule> = {
-  wet: { wipe: 4.2, hot: 0.4, rainTyre: true, evap: 1, dilute: 0 },
-  oil: { wipe: 0.58, hot: 0, rainTyre: false, evap: 0.1, dilute: 1 },
-  fuel: { wipe: 0.58, hot: 0, rainTyre: false, evap: 3, dilute: 1 },
-  milk: { wipe: 0.58, hot: 0, rainTyre: false, evap: 1, dilute: 1 },
+  wet: { wipe: 0.38, hot: 0.4, rainTyre: true, fade: 0.22, evap: 1, dilute: 0 },
+  oil: { wipe: 0.065, hot: 0, rainTyre: false, fade: 0.06, evap: 0.1, dilute: 1 },
+  fuel: { wipe: 0.065, hot: 0, rainTyre: false, fade: 0.15, evap: 3, dilute: 1 },
+  milk: { wipe: 0.065, hot: 0, rainTyre: false, fade: 0.08, evap: 1, dilute: 1 },
 };
 // A LIQUID CELL IS 3 x 3 SMALL SQUARES (the field's 0.5 m squares, as water's rain puddles are):
-// a pass, the heat and the rain take them away a few at a time, the cell goes with the last
+// a tyre, the heat and the rain take them away one at a time, the cell goes with the last
 // (a wear cell's 1.5 m over the field's 0.5 m: render/glfield.ts CELL_SQ)
-const SIDE = 3, PIECES = SIDE * SIDE, FULL = (1 << PIECES) - 1;
+const SQUARE_M = 0.5, SIDE = 3, PIECES = SIDE * SIDE, FULL = (1 << PIECES) - 1;
 // a cell's small squares left, a bit each (bits 0-8), and which liquid they are of (bits 9-10)
 const PIECES_OF = new WeakMap<WearCell, number>();
-// a pass takes PASS_LOW .. PASS_LOW + PASS_SPAN times a liquid's average number of squares, so
-// the passes a cell takes vary (water: 2 to 4)
-const PASS_LOW = 0.2, PASS_SPAN = 1.6;
-// a spill smeared on ahead of a pass that did not wipe it; the generations a laid water cell has
-const SMEAR = 0.19, WATER_GEN = 3;
+// what each wheel of a car carries: the liquid, how much of a load (0 .. 1), the square it was in
+const WHEELS = new WeakMap<object, { kind: string; load: number; square: number }[]>();
 // water's share of its cell gone a second per C of track (20 C: ~15 min), rain's dilution a second
 // at rain 1 (~10 min)
 const DRY_PER_S_PER_C = 1 / (900 * 20), DILUTE_PER_S = 1 / 600;
@@ -56,6 +57,19 @@ export const isLiquid = (cover: string | null | undefined): boolean =>
   !!cover && cover in LIQUID;
 
 /**
+ * The small square of a cell a point is over, row by row.
+ * @param cell the wear cell
+ * @param x world x, m
+ * @param y world y, m
+ * @returns 0 .. 8
+ */
+function squareOf(cell: WearCell, x: number, y: number): number {
+  const col = Math.min(SIDE - 1, Math.max(0, Math.floor((x - cell.cx * WEAR_CELL) / SQUARE_M)));
+  const row = Math.min(SIDE - 1, Math.max(0, Math.floor((y - cell.cy * WEAR_CELL) / SQUARE_M)));
+  return row * SIDE + col;
+}
+
+/**
  * Whether a small square of a liquid cell is still there (the field's mask: render/glfield.ts).
  * @param cell the liquid cell
  * @param index the square, row by row, 0 .. 8
@@ -66,14 +80,27 @@ export function pieceStands(cell: WearCell, index: number): boolean {
 }
 
 /**
- * Whether a liquid cell has lost some of its small squares but not all.
+ * Whether a liquid cell has lost some of its small squares but not all (or never had them all).
  * @param cell the liquid cell
  * @returns true when it is part wiped
  */
 export const isPartlyWiped = (cell: WearCell): boolean => squaresLeft(cell) !== FULL;
 
 /**
- * The small squares a liquid cell has left, a bit each; all of them when its `pieces` are another
+ * The cover a wheel at a point feels: with ?oneliquid a liquid cell's small square that is gone is
+ * bare ground there.
+ * @param cell the wear cell
+ * @param x world x, m
+ * @param y world y, m
+ * @returns the cell's cover, or null
+ */
+export function liquidCoverAt(cell: WearCell, x: number, y: number): string | null {
+  const gone = FIX.oneliquid && isLiquid(cell.cover) && !pieceStands(cell, squareOf(cell, x, y));
+  return gone ? null : cell.cover;
+}
+
+/**
+ * The small squares a liquid cell has left, a bit each; all of them when its squares are another
  * liquid's (PIECES_OF).
  * @param cell the liquid cell
  * @returns the bits
@@ -84,6 +111,19 @@ function squaresLeft(cell: WearCell): number {
   return tag === Object.keys(LIQUID).indexOf(cell.cover!) ? pieces! & FULL : FULL;
 }
 
+/**
+ * Keeps a liquid cell's small squares (none left: the cell is cleared).
+ * @param cell the liquid cell (changed in place)
+ * @param left the squares left, a bit each
+ * @returns true when none are left
+ */
+function keepSquares(cell: WearCell, left: number): boolean {
+  if (left) PIECES_OF.set(cell, left | Object.keys(LIQUID).indexOf(cell.cover!) << PIECES);
+  else PIECES_OF.delete(cell);
+  if (left) wearDirty.push(cell);
+  return !left;
+}
+
 /** How many bits of a number are set. */
 const bitCount = (bits: number): number => {
   let count = 0;
@@ -92,34 +132,18 @@ const bitCount = (bits: number): number => {
 };
 
 /**
- * Takes small squares off a liquid cell, chosen at random among those left.
- * @param cell the liquid cell (changed in place)
- * @param count how many
- * @returns true when none are left (the cell is cleared)
- */
-function takePieces(cell: WearCell, count: number): boolean {
-  let left = squaresLeft(cell);
-  for (let taken = 0; taken < count && left; taken++) {
-    let skip = Math.floor(Math.random() * bitCount(left));
-    for (let index = 0; index < PIECES; index++) {
-      if (!(left >> index & 1) || skip-- > 0) continue;
-      left &= ~(1 << index);
-      break;
-    }
-  }
-  if (left) PIECES_OF.set(cell, left | Object.keys(LIQUID).indexOf(cell.cover!) << PIECES);
-  else PIECES_OF.delete(cell);
-  if (left) wearDirty.push(cell);
-  return !left;
-}
-
-/**
- * A tick's evaporation or dilution takes one small square, or none.
+ * A tick's evaporation or dilution takes one small square, at random among those left.
  * @param cell the liquid cell
  * @returns true when it was the last (the cell is cleared)
  */
 export function fadePiece(cell: WearCell): boolean {
-  return takePieces(cell, 1);
+  let left = squaresLeft(cell), skip = Math.floor(Math.random() * bitCount(left));
+  for (let index = 0; index < PIECES && left; index++) {
+    if (!(left >> index & 1) || skip-- > 0) continue;
+    left &= ~(1 << index);
+    break;
+  }
+  return keepSquares(cell, left);
 }
 
 /**
@@ -138,61 +162,85 @@ export function wipeCell(cell: WearCell): void {
 }
 
 /**
- * A tyre's pass over a liquid cell (wear.ts passCell): the shared rule with ?oneliquid; else
- * standing water's own (waterdrag.ts, wear.ts passWetCell) and the spills' (oil.ts).
+ * A tyre's pass over a liquid cell (wear.ts passCell). With ?oneliquid the tyre's small squares
+ * are handled as it rolls (liquidTrack); else standing water's own rule (waterdrag.ts, wear.ts
+ * passWetCell) and the spills' (oil.ts).
  * @param cell the cell, its cover water, oil, fuel or milk
  * @param tyreC the tyre's temperature, C
  */
 export function passLiquidCell(cell: WearCell, tyreC: number): void {
-  if (FIX.oneliquid && (cell.cover !== 'wet' || cell.standing)) liquidPass(cell, tyreC);
-  else if (cell.cover !== 'wet') passOilCell(cell);
+  if (FIX.oneliquid && (cell.cover !== 'wet' || cell.standing)) return;
+  if (cell.cover !== 'wet') passOilCell(cell);
   else if (!dragWater(cell)) passWetCell(cell, tyreC);
 }
 
 /**
- * Lays water on a bare cell, a generation weaker than where it came from.
- * @param cell the wear cell, or null
- * @param gen its generation
+ * Lays a small square of a liquid on the ground at a point (a cell of its own, or the missing
+ * square of the same liquid's cell). Another cover, a level's fixed water and soaked ground stay.
+ * @param kind the liquid
+ * @param x world x, m
+ * @param y world y, m
  */
-function layWater(cell: WearCell | null, gen: number): void {
-  if (!cell || cell.fixed) return;
-  if (cell.cover === 'wet') {
-    cell.oilGen = Math.max(cell.oilGen ?? WATER_GEN, gen);
+function laySquare(kind: string, x: number, y: number): void {
+  const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true);
+  if (!cell || cell.fixed || (cell.cover && cell.cover !== kind) || isStain(cell)) return;
+  const bit = 1 << squareOf(cell, x, y);
+  if (cell.cover === kind) {
+    keepSquares(cell, squaresLeft(cell) | bit);
     return;
   }
-  if (cell.cover) return;
-  Object.assign(cell, { cover: 'wet', oilGen: gen, standing: true, dry: 0, scrub: 0, passes: 0,
-    current: 'wet' });
-  wearDirty.push(cell);
+  if (kind === 'wet') {
+    Object.assign(cell, { cover: 'wet', oilGen: 1, standing: true, dry: 0, scrub: 0, passes: 0,
+      current: 'wet' });
+    wearDirty.push(cell);
+  } else if (!spillOil(x, y, 1, kind) || isStain(cell) || cell.cover !== kind) return;
+  keepSquares(cell, bit);
 }
 
 /**
- * A tyre's pass over a liquid cell: by chance it wipes the cell clean (the liquid's own chance,
- * more on hot tyres, certain on a rain tyre where the liquid says so); else it may smear the
- * liquid one cell on the way the wheel was going.
- * @param cell the liquid cell (changed in place)
+ * A wheel rolling over a small square of liquid: it may clear it, and takes up a full load.
+ * @param wheel the wheel's memory
+ * @param cell the liquid cell
+ * @param index the small square in it
  * @param tyreC the tyre's temperature, C
  */
-export function liquidPass(cell: WearCell, tyreC: number): void {
-  const rule = LIQUID[cell.cover!];
-  // a pass takes between a fifth and nine tenths more than its average of squares, by chance
-  const share = rule.rainTyre && isRainTyre() ? PIECES
-    : rule.wipe * (1 + rule.hot * hotTyreShare(tyreC)) * (PASS_LOW + PASS_SPAN * Math.random());
-  const count = Math.floor(share) + (Math.random() < share % 1 ? 1 : 0);
-  if (count > 0 && takePieces(cell, count)) {
-    wipeCell(cell);
+function rollOver(wheel: { kind: string; load: number }, cell: WearCell, index: number,
+    tyreC: number): void {
+  const kind = cell.cover!, rule = LIQUID[kind];
+  const chance = rule.rainTyre && isRainTyre() ? 1
+    : rule.wipe * (1 + rule.hot * hotTyreShare(tyreC));
+  const left = squaresLeft(cell) & ~(1 << index);
+  if (Math.random() < chance && keepSquares(cell, left)) wipeCell(cell);
+  Object.assign(wheel, { kind, load: 1 });
+}
+
+/**
+ * One wheel rolling over a small square of the ground (wear.ts recordWearAt, recordWearPoint):
+ * over a liquid the tyre may clear the square and takes up a load of it; over bare ground it lays
+ * the load in squares along its track, fading by the liquid's number. The wheel's own memory
+ * keeps it to one go a square.
+ * @param x the wheel's x, m
+ * @param y the wheel's y, m
+ * @param tyreC the tyre's temperature, C
+ */
+export function liquidTrack(x: number, y: number, tyreC: number): void {
+  const car = PASS.car;
+  if (!car) return;
+  let wheels = WHEELS.get(car);
+  if (!wheels) WHEELS.set(car, wheels = []);
+  const wheel = wheels[PASS.tyre] ||= { kind: '', load: 0, square: NaN };
+  const square = Math.floor(x / SQUARE_M) * 1e6 + Math.floor(y / SQUARE_M);
+  if (wheel.square === square) return;
+  wheel.square = square;
+  const cell = wearMap.get(wearKey(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL)));
+  const index = cell ? squareOf(cell, x, y) : 0;
+  if (cell && isLiquid(cell.cover) && !isStain(cell) && pieceStands(cell, index)) {
+    rollOver(wheel, cell, index, tyreC);
     return;
   }
-  const gen = cell.oilGen ?? (cell.cover === 'wet' ? WATER_GEN : 0);
-  const length = Math.hypot(PASS.dx, PASS.dy);
-  if (Math.random() >= SMEAR || gen <= 1 || length < 1e-6) return;
-  const aheadX = (cell.cx + 0.5) * WEAR_CELL + (PASS.dx / length) * WEAR_CELL;
-  const aheadY = (cell.cy + 0.5) * WEAR_CELL + (PASS.dy / length) * WEAR_CELL;
-  if (cell.cover !== 'wet') {
-    spillOil(aheadX, aheadY, gen - 1, cell.cover!);
-    return;
-  }
-  layWater(getCell(Math.floor(aheadX / WEAR_CELL), Math.floor(aheadY / WEAR_CELL), true), gen - 1);
+  if (wheel.load <= 0 || !wheel.kind) return;
+  wheel.load = Math.max(0, wheel.load - LIQUID[wheel.kind].fade);
+  if (Math.random() < wheel.load) laySquare(wheel.kind, x, y);
 }
 
 /**
