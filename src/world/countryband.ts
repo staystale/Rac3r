@@ -15,15 +15,15 @@ import { zoneAt } from './zones.ts';
 import type { Surface, Zone } from './types.ts';
 
 // m: a cell of the band (the dither's grain; the rows' height)
-export const BAND_CELL_M = 3;
+export const BAND_CELL_M = 1.5;
 // cells: the least a row goes solid, the noise's share on top of it, and the cells past that
 // which are dithered (a hash with a chance that falls cell by cell)
-const SOLID_MIN = 3, SOLID_SPAN = 6, DITHER_CELLS = 4;
+const SOLID_MIN = 6, SOLID_SPAN = 11, DITHER_CELLS = 8;
 // the chance the first dithered cell is base; it falls to 0 over DITHER_CELLS
 const DITHER_CHANCE = 0.75;
 // m: the noise's feature size along the edge, and its octaves
 const NOISE_M = 70, NOISE_OCTAVES = 2;
-// m: the widest the band can be (a solid row of SOLID_MIN + SOLID_SPAN cells and the dither)
+// m: the widest the band can be (a solid row of up to SOLID_MIN + SOLID_SPAN cells and the dither)
 export const BAND_REACH_M = (SOLID_MIN + SOLID_SPAN + DITHER_CELLS) * BAND_CELL_M;
 // sides: east, west, south, north; then the four corners
 const SIDES = 4;
@@ -44,7 +44,7 @@ function levelSalt(): number {
 }
 
 /**
- * How many cells of a row go solid base (3 to 8): noise along the edge.
+ * How many cells of a row go solid (6 to 17): noise along the edge and a roll per row.
  * @param side 0..3 the side, 4..7 a corner
  * @param row the row's index along the side
  * @returns the cells
@@ -52,10 +52,15 @@ function levelSalt(): number {
 function solidCells(side: number, row: number): number {
   const salt = levelSalt();
   const noise = fractal(row * BAND_CELL_M, side * 1000, NOISE_M, NOISE_OCTAVES, salt);
-  return SOLID_MIN + Math.floor(noise * SOLID_SPAN);
+  // (a roll per row adds a cell now and then: the end of the solid run is never a straight line)
+  const jitter = hash3(row, side, salt + 3) < 0.5 ? 0 : 1;
+  return SOLID_MIN + Math.floor(noise * SOLID_SPAN) + jitter;
 }
 
-const rowSurfaces = new Map<number, Surface>();
+// the grounds a road or a slab is made of: they end at the floor's edge, they do not carry on
+const MAN_MADE = new Set(['tarmac', 'racetarmac', 'concrete', 'broken', 'kerb', 'lab']);
+
+const rowSurfaces = new Map<number, Surface | null>();
 let surfacesOf: object | null = null;
 
 /**
@@ -77,22 +82,25 @@ function edgePoint(side: number, row: number): [number, number] {
 }
 
 /**
- * The floor's own ground where a row meets the floor's edge (the level's ground just inside it,
- * at the row's middle).
+ * The ground that carries on past the floor's edge at a row: the level's ground just inside the
+ * edge (at the row's middle) where it is natural (grass of every kind, dirt, mud, sand, gravel,
+ * snow, bush); where it is a road or a slab (MAN_MADE) it ends cleanly at the edge, and the
+ * level's natural base carries on in its place, if it has one.
  * @param side 0..3 the side, 4..7 a corner
  * @param row the row's index along the side
- * @returns the surface
+ * @returns the surface, or null where nothing carries on
  */
-function edgeSurface(side: number, row: number): Surface {
+function edgeSurface(side: number, row: number): Surface | null {
   if (surfacesOf !== LEVEL) {
     rowSurfaces.clear();
     surfacesOf = LEVEL;
   }
   const key = side * 1000003 + row;
   let surface = rowSurfaces.get(key);
-  if (!surface) {
+  if (surface === undefined) {
     const [atX, atY] = edgePoint(side, row);
     surface = zoneAt(atX, atY);
+    if (MAN_MADE.has(surface.id)) surface = MAN_MADE.has(LEVEL.base!.id) ? null : LEVEL.base!;
     rowSurfaces.set(key, surface);
   }
   return surface;
@@ -178,8 +186,8 @@ function sideZones(side: number, rows: [number, number], box: Box, out: Zone[]):
     return isSide ? { x0: low, x1: high, y0: start, y1: end }
       : { x0: start, x1: end, y0: low, y1: high };
   };
-  const take = (piece: Box, surface: Surface) => {
-    if (isOver(piece, box)) out.push(zoneOf(piece, surface, null));
+  const take = (piece: Box, surface: Surface | null) => {
+    if (surface && isOver(piece, box)) out.push(zoneOf(piece, surface, null));
   };
   let runFrom = rows[0], runSolid = solidCells(side, rows[0]);
   let runSurface = edgeSurface(side, rows[0]);
@@ -192,7 +200,7 @@ function sideZones(side: number, rows: [number, number], box: Box, out: Zone[]):
       runSurface = surface;
     }
     for (let step = solid; step < solid + DITHER_CELLS; step++) {
-      if (isBaseCell(side, row, step)) take(place(row, row, step, 1), surface);
+      if (surface && isBaseCell(side, row, step)) take(place(row, row, step, 1), surface);
     }
   }
   take(place(runFrom, rows[1], 0, runSolid), runSurface);
@@ -234,6 +242,7 @@ function cornerZones(box: Box, out: Zone[]): void {
     const size = solidCells(SIDES + corner, 0) * BAND_CELL_M;
     const west = isEast ? FX1 : FX0 - size, north = isSouth ? FY1 : FY0 - size;
     const piece = { x0: west, y0: north, x1: west + size, y1: north + size };
-    if (isOver(piece, box)) out.push(zoneOf(piece, edgeSurface(SIDES + corner, 0), null));
+    const surface = edgeSurface(SIDES + corner, 0);
+    if (surface && isOver(piece, box)) out.push(zoneOf(piece, surface, null));
   }
 }
