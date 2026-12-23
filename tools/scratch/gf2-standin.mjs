@@ -72,8 +72,11 @@ const logFrames = (page) => page.evaluate(() => {
   let last = performance.now();
   const loop = (now) => {
     const renderer = window.__game.renderer;
+    // (the hand-over's picture over the screen, whole: what is drawn under it is not seen)
+    const picture = document.querySelector('body > canvas[style*="z-index: 15"]');
+    const covered = !!picture && +getComputedStyle(picture).opacity > 0.98;
     window.__sf.push([now, now - last, renderer.standInFrame && !renderer.tileStats.fromOverview ? 1 : 0,
-      renderer.drawnZoom ?? -1]);
+      renderer.drawnZoom ?? -1, covered ? 1 : 0]);
     last = now;
     requestAnimationFrame(loop);
   };
@@ -85,10 +88,11 @@ const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
   const slow = window.__sf.filter(([now, gap]) => now >= t0 && now <= t1 && gap > 150)
     .map(([now, gap, , zoom]) => [Math.round(now - t0), Math.round(gap), +zoom.toFixed(2)]);
   const rows = window.__sf.filter(([now]) => now >= t0 && now <= t1);
-  const standIn = rows.filter((row) => row[2]);
+  const standIn = rows.filter((row) => row[2] && !row[4]);
+  const hidden = rows.filter((row) => row[2] && row[4]).length;
   const overview = rows.filter((row) => row[3] >= 0 && row[3] < handover);
   const gaps = rows.map((row) => row[1]).sort((one, two) => two - one);
-  return { frames: rows.length, standInFrames: standIn.length,
+  return { frames: rows.length, standInFrames: standIn.length, standInHidden: hidden,
     standInAt: standIn.slice(0, 6).map((row) => [Math.round(row[0] - t0), +row[3].toFixed(2)]),
     overviewFrames: overview.length, worst: Math.round(gaps[0] || 0),
     over50: gaps.filter((gap) => gap > 50).length, slowAt: slow.slice(0, 8) };

@@ -34,13 +34,16 @@ interface LandingCtx {
 export function landingHelpers(ctx: LandingCtx) {
   return {
     /**
-     * Plans the tiles of the landing's views (those at the tiles' zooms) and keeps them.
+     * Plans the tiles of the fly's views (at the tiles' zooms) and keeps them.
      * @param views the views (centre, m; zoom)
      * @returns how many tiles the plan holds
      */
     begin(views: { x: number; y: number; zoom: number }[]): number {
       ctx.setLanding(true);
-      return ctx.planFly(views.filter((place) => place.zoom >= ctx.FLY_HANDOVER));
+      // (a view wider than the tiles' hand-over is planned at the hand-over: the widest the tiles
+      // draw, which holds every wider frame's tiles)
+      return ctx.planFly(views.map((place) => ({ ...place,
+        zoom: Math.max(place.zoom, ctx.FLY_HANDOVER) })));
     },
     /**
      * Does a slice of the work: half of it on the overview's bands, a quarter on painting tiles
