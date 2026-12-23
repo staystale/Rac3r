@@ -400,6 +400,8 @@ export interface TileState {
   lastStep: number | null;
   drawnN: number;
   standIn: boolean;
+  /** this frame drew the lift's flat overview (the flag above keeps the last tile frame's) */
+  fromOverview: boolean;
 }
 
 // How many tiles one frame may still paint (n), and the time budget of tileBudget.

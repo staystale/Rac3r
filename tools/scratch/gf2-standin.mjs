@@ -72,7 +72,8 @@ const logFrames = (page) => page.evaluate(() => {
   let last = performance.now();
   const loop = (now) => {
     const renderer = window.__game.renderer;
-    window.__sf.push([now, now - last, renderer.standInFrame ? 1 : 0, renderer.drawnZoom ?? -1]);
+    window.__sf.push([now, now - last, renderer.standInFrame && !renderer.tileStats.fromOverview ? 1 : 0,
+      renderer.drawnZoom ?? -1]);
     last = now;
     requestAnimationFrame(loop);
   };
@@ -88,7 +89,6 @@ const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
   const overview = rows.filter((row) => row[3] >= 0 && row[3] < handover);
   const gaps = rows.map((row) => row[1]).sort((one, two) => two - one);
   return { frames: rows.length, standInFrames: standIn.length,
-    standInUnder28: standIn.filter((row) => row[3] < handover).length,
     standInAt: standIn.slice(0, 6).map((row) => [Math.round(row[0] - t0), +row[3].toFixed(2)]),
     overviewFrames: overview.length, worst: Math.round(gaps[0] || 0),
     over50: gaps.filter((gap) => gap > 50).length, slowAt: slow.slice(0, 8) };
