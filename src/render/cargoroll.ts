@@ -90,9 +90,18 @@ const CARFLAT_PROFILE: CarProfile = { len: 4.6, glass: [0, 0], windows: [[0.45, 
 const LIVESTOCK_PROFILE: CarProfile = { len: 4.2, glass: [0, 0], windows: [],
   roof: [[0, 0.55], [0.012, 2.2], [0.05, 2.4], [0.9, 2.4], [0.97, 2.2], [1, 1.2]] };
 
+/**
+ * The builder's tipper from the side (physics/towbodies.ts: 2.4 m long): the floor 0.5 m up, steel
+ * sides to 1.05 m, a heap of sand to 1.3 m, the head board higher at the nose.
+ */
+const TIPPER_PROFILE: CarProfile = { len: 2.4, glass: [0, 0], windows: [],
+  roof: [[0, 0.5], [0.01, 1.05], [0.2, 1.05], [0.28, 1.3], [0.78, 1.3], [0.88, 1.05],
+    [0.96, 1.05], [0.97, 1.4], [1, 1.4]] };
+
 /** Each cargo's roof line (the curtainsider's own is the plain trailer's). */
 const PROFILES: Record<string, CarProfile> = {
   caravan: CARAVAN_PROFILE,
+  tipper: TIPPER_PROFILE,
   livestock: LIVESTOCK_PROFILE,
   carflat: CARFLAT_PROFILE,
   boat: BOAT_PROFILE,
@@ -122,7 +131,7 @@ const ROUND: Record<string, number> = {
   'military-tarp': 0.55,
   'transporter-loaded': 0.1, 'transporter-empty': 0.1, caravan: 0.12,
   horsebox: 0.1, boxtrailer: 0.05, boat: 0.45,
-  carflat: 0.1, livestock: 0.1,
+  carflat: 0.1, livestock: 0.1, tipper: 0.05,
 };
 
 /**
@@ -465,11 +474,34 @@ function livestockSide(paint: Paint, frame: Frame, stripe: number): void {
   paint(frame.len - 2, rowOf(frame, 1.3), 2, 2, 0xe2a02c);
 }
 
+/**
+ * The tipper's side: the sand heap above the rim, the orange steel panel with its swage and rim,
+ * the mudguard over the wheel, the tailgate's hinge pins, the ram at the nose.
+ * @param paint the painter
+ * @param frame the measures
+ * @param stripe the rim colour
+ */
+function tipperSide(paint: Paint, frame: Frame, stripe: number): void {
+  const { scale } = frame;
+  paint(colOf(frame, 0.2), rowOf(frame, 1.3), colOf(frame, 0.68), scale * 0.3, 0xb89a62);
+  paint(colOf(frame, 0.26), rowOf(frame, 1.3), colOf(frame, 0.5), 2, 0xd3b97c);
+  paint(0, rowOf(frame, 1.05), frame.len, scale * 0.12, stripe);
+  paint(0, rowOf(frame, 0.78), frame.len, 2, 0x8a5a1a);
+  paint(0, rowOf(frame, 0.5), frame.len, scale * 0.08, 0x2f3238);
+  const guard = colOf(frame, 0.417) - scale * 0.4;
+  paint(guard, rowOf(frame, 0.72), scale * 0.8, scale * 0.12, 0x3b4048);
+  paint(guard + 2, rowOf(frame, 0.6), scale * 0.76, scale * 0.2, 0x14151a);
+  for (const rise of [0.9, 0.62]) paint(2, rowOf(frame, rise), 3, 2, 0x2f3238);
+  paint(colOf(frame, 0.93), rowOf(frame, 1.35), 2, scale * 0.85, 0xc9ced6);
+  paint(0, rowOf(frame, 0.8), 2, 3, 0xc8342a);
+}
+
 /** The towed bodies' sides (physics/towbodies.ts looks), each with its stripe's own default. */
 const TOW_SIDES: Record<string, [(paint: Paint, frame: Frame, stripe: number) => void, string]> = {
   caravan: [caravanSide, '#2f7d8c'], horsebox: [horseboxSide, '#2c4f7a'],
   boxtrailer: [boxtrailerSide, '#9aa0a8'], boat: [boatSide, '#2d5f9a'],
-  carflat: [carflatSide, '#b83a2e'], livestock: [livestockSide, '#3f6b3a'],
+  carflat: [carflatSide, '#b83a2e'], tipper: [tipperSide, '#3b3b3b'],
+  livestock: [livestockSide, '#3f6b3a'],
 };
 
 /** A cargo trailer's side by its cargo id. */

@@ -13,6 +13,7 @@ import { paintBoxBody } from './boxtrailersprite.ts';
 import { paintCarFlatBody } from './carflatsprite.ts';
 import { paintHorseBody } from './horseboxsprite.ts';
 import { paintLivestockBody } from './livestocksprite.ts';
+import { paintTipperBody } from './tippersprite.ts';
 import type { CarSprite, RenderCarSpec } from './types.ts';
 
 const GLASS = '#15171d', GLASS_HI = '#3d4658', STEEL = '#3b4048', STEEL_HI = '#6b7380',
@@ -109,7 +110,7 @@ type BodyPainter = (pen: Pen, bodyPx: number, widthPx: number,
   colours: { paint: string; stripe: string }) => void;
 const BODY_PAINTERS: Record<string, BodyPainter> = { horsebox: paintHorseBody,
   boxtrailer: paintBoxBody, boat: paintBoatBody, carflat: paintCarFlatBody,
-  livestock: paintLivestockBody };
+  livestock: paintLivestockBody, tipper: paintTipperBody };
 
 /**
  * Draws the drawbar and coupling flat, in a context at the body's middle turned to its heading

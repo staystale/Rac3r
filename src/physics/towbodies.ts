@@ -79,6 +79,12 @@ export const TOW_BODIES: TowBody[] = [
     drawbarM: 1.3, widthM: 1.95, trackM: 1.75, massKg: 2100, noseShare: 0.07, cgM: 1.35, axles: 2,
     axleSpreadM: 1.1, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.65,
     paint: '#aeb4bb', stripe: '#3f6b3a' },
+  // a builder's tipper trailer: 1.3 t laden (EST: about 450 kg empty and 850 kg of sand and
+  // rubble), one braked axle (overrun), a low heavy load (centre of gravity 0.75 m)
+  { id: 'tipper-trailer', name: 'TIPPER TRAILER · BUILDER\'S', look: 'tipper', bodyM: 2.4,
+    drawbarM: 1.1, widthM: 1.6, trackM: 1.45, massKg: 1300, noseShare: 0.08, cgM: 0.75, axles: 1,
+    axleSpreadM: 0, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.55,
+    paint: '#c8892a', stripe: '#3b3b3b' },
 ];
 
 /**
