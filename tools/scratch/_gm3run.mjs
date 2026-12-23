@@ -1,12 +1,11 @@
-// _gm3run.mjs - ?storymoney highway run proof. GM3_MODE=offer: the EVENTS card shows today's
-// version, the same after a reload, another the next day (a fake clock in the page only); the
+// _gm3run.mjs - ?storymoney highway run proof. GM3_MODE=offer: the EVENTS card shows the runs on offer
+// (up to 3, a list to pick from), the same after a reload, others the next day (a fake clock in the page only); the
 // pre-run panel. GM3_MODE=run: START RUN in the owned car (levels, tyre set and wear on the car),
 // one RESET, the autopilot drives it home, then the pay, the bank line and the tyre wear back on
 // the owned car. GM3_SIZE=390x844 or 844x390. node tools/scratch/_gm3run.mjs
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import * as H from '../../src/story/highwayrun.ts';
-import { storyDay } from '../../src/story/storyday.ts';
 
 const OUT = new URL('./gm3-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
@@ -84,15 +83,14 @@ const toEvents = async (page) => {
 };
 const cardText = async (page) => (await page.locator('#menu button', { hasText: 'HIGHWAY RUN' })
   .first().innerText()).replace(/\s+/g, ' ');
-const expected = (store, offsetMs) => H.offerNow(storyDay(Date.now() + offsetMs),
-  store.save);
+const expected = (store, offsetMs) => H.offersNow(Date.now() + offsetMs, store.save);
 
 async function offerMode() {
   const first = storeWith(['tc5']);
   let page = await open(first);
   await toHub(page);
   await toEvents(page);
-  const want = expected(first, 0);
+  const want = expected(first, 0)[0];
   const text = await cardText(page);
   await page.screenshot({ path: `${OUT}events-first-${TAG}.png` });
   check(`${TAG} card shows the fixed first run: ${text}`, want.isFirst && text.includes(want.name)
@@ -114,18 +112,34 @@ async function offerMode() {
   await toHub(page);
   await toEvents(page);
   const day0 = await cardText(page), wantDay0 = expected(later, 0);
+  const pays = wantDay0.map((each) => each.pay);
   await page.screenshot({ path: `${OUT}events-day0-${TAG}.png` });
-  check(`${TAG} day 0 card: ${day0}`, !wantDay0.isFirst && day0.includes(wantDay0.name)
-    && day0.includes('£' + wantDay0.pay) && day0.includes(wantDay0.km + ' KM'));
+  check(`${TAG} the card says 3 runs on offer: ${day0}`, wantDay0.length === 3
+    && day0.includes('3 RUNS ON OFFER') && day0.includes('£' + Math.min(...pays))
+    && day0.includes('£' + Math.max(...pays)));
   await press(page, /HIGHWAY RUN/);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}list-day0-${TAG}.png` });
+  const list = (await page.locator('#menu').innerText()).replace(/\s+/g, ' ');
+  console.log(`${TAG} the list: ${list}`);
+  check(`${TAG} the list shows all three runs with length, pay and time left`,
+    wantDay0.every((each) => list.includes(each.name) && list.includes(each.km + ' KM')
+      && list.includes('£' + each.pay)) && (list.match(/LEFT/g) || []).length === 3);
+  const overlapList = await overlapFound(page);
+  check(`${TAG} text overlap in the list`, overlapList.length === 0, ' ' + overlapList.join(' | '));
+  await page.locator('#menu button', { hasText: wantDay0[0].name }).first().click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}prerun-day0-${TAG}.png` });
   const panel0 = (await page.locator('#menu').innerText()).replace(/\s+/g, ' ');
   console.log(`${TAG} pre-run day 0: ${panel0}`);
-  check(`${TAG} pre-run shows name, mood, length and the pay`, panel0.includes(wantDay0.name)
-    && panel0.includes(wantDay0.mood) && panel0.includes('£' + wantDay0.pay));
+  check(`${TAG} pre-run shows name, mood, length, the pay and when the offer ends`,
+    panel0.includes(wantDay0[0].name) && panel0.includes(wantDay0[0].mood)
+    && panel0.includes('£' + wantDay0[0].pay) && panel0.includes('OFFER ENDS IN'));
   const overlap0 = await overlapFound(page);
   check(`${TAG} text overlap pre-run day 0`, overlap0.length === 0, ' ' + overlap0.join(' | '));
+  await press(page, /BACK/);
+  await page.waitForTimeout(500);
+  check(`${TAG} BACK goes to the list`, (await page.locator('#menu').innerText()).includes('PICK ONE'));
   await toHub(page);
   await toEvents(page);
   check(`${TAG} same card after a reload`, (await cardText(page)) === day0);
@@ -133,8 +147,9 @@ async function offerMode() {
   await toHub(page);
   await toEvents(page);
   const day1 = await cardText(page), wantDay1 = expected(later, DAY);
-  check(`${TAG} next day card is different: ${day1}`, day1 !== day0
-    && day1.includes(wantDay1.name) && day1.includes('£' + wantDay1.pay));
+  check(`${TAG} a day later the runs are others: ${day1}`, day1 !== day0
+    && wantDay1.every((each) => !wantDay0.some((old) => old.name === each.name
+      && old.key === each.key)));
   await page.context().close();
   // no car: the card is locked with its reason
   const carless = storeWith(['tc5']);
@@ -152,7 +167,7 @@ async function runMode() {
   const page = await open(store);
   await toHub(page);
   await toEvents(page);
-  const offer = expected(store, 0), before = (await saved(page));
+  const offer = expected(store, 0)[0], before = (await saved(page));
   await press(page, /HIGHWAY RUN/);
   await page.waitForTimeout(800);
   await press(page, /START RUN/);
@@ -265,10 +280,10 @@ async function runMode() {
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
   await page.waitForTimeout(1500);
   await toEvents(page);
-  const next = await cardText(page), wantNext = H.offerNow(storyDay(Date.now()), after);
+  const next = await cardText(page), wantNext = H.offersNow(Date.now(), after);
   await page.screenshot({ path: `${OUT}events-after-${TAG}.png` });
-  check(`${TAG} after the first run the card is today's version: ${next}`, !wantNext.isFirst
-    && next.includes(wantNext.name));
+  check(`${TAG} after the first run the card has 3 runs on offer: ${next}`,
+    wantNext.length === 3 && next.includes('3 RUNS ON OFFER'));
   await page.context().close();
 }
 

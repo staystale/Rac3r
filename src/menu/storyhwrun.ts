@@ -11,10 +11,9 @@ import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
 import { storyLivery } from '../story/stickerdeals.ts';
-import { storyDay } from '../story/storyday.ts';
 import { clockNow } from '../story/hwclock.ts';
 import { hourText } from '../world/clock.ts';
-import { litterWords, offerNow, trafficWords } from '../story/highwayrun.ts';
+import { litterWords, offersNow, trafficWords } from '../story/highwayrun.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { isLocked } from '../story/runcosts.ts';
@@ -28,10 +27,20 @@ import type { OwnedCar } from '../story/save.ts';
 // the endless highway's level id
 const HIGHWAY_LEVEL = 'highway';
 
-/** @returns the run on offer now, or null (no save) */
-function offer(): HighwayVersion | null {
+/** @returns the runs on offer now (none without a save) */
+function offers(): HighwayVersion[] {
   const save = storyStore().save;
-  return save ? offerNow(storyDay(), save, clockNow()) : null;
+  return save ? offersNow(Date.now(), save, clockNow()) : [];
+}
+
+/**
+ * Time left on an offer in words.
+ * @param expires when it times out, ms since 1970
+ * @returns e.g. "3H 20M"
+ */
+function timeLeft(expires: number): string {
+  const minutes = Math.max(0, Math.ceil((expires - Date.now()) / 60000));
+  return Math.floor(minutes / 60) + 'H ' + String(minutes % 60).padStart(2, '0') + 'M';
 }
 
 /** @returns the car you would drive: the one at home, as you own it */
@@ -41,19 +50,30 @@ function carToDrive(): OwnedCar | undefined {
 }
 
 /**
- * The HIGHWAY RUN card in EVENTS: today's version, its length and its pay; locked with the
+ * The card's line: the one run, or how many are on offer and what they pay.
+ * @param list the runs on offer
+ * @returns the words
+ */
+function cardNote(list: HighwayVersion[]): string {
+  if (list.length === 1) return list[0].name + ' · ' + list[0].km + ' KM · ' + pounds(list[0].pay);
+  const pays = list.map((each) => each.pay);
+  return list.length + ' RUNS ON OFFER · ' + pounds(Math.min(...pays)) + ' TO '
+    + pounds(Math.max(...pays));
+}
+
+/**
+ * The HIGHWAY RUN card in EVENTS: the runs on offer, their lengths and pay; locked with the
  * reason until you hold the driving licence and own a car.
  * @param menu the menu context
  * @param panel the EVENTS pane
  * @param back EVENTS again (where the pre-run panel's BACK goes)
  */
 export function addHighwayCard(menu: Menu, panel: HTMLElement, back: () => void): void {
-  const version = offer(), save = storyStore().save;
+  const list = offers(), save = storyStore().save;
   const hasLicence = !!save?.licences.includes('driving');
   const reason = !hasLicence ? 'NEEDS LICENCE' : !carToDrive() ? 'NEEDS A CAR'
     : FIX.storycosts && isLocked(carToDrive()) ? 'CAR DAMAGED' : '';
-  const note = version && hasLicence ? version.name + ' · ' + version.km + ' KM · '
-    + pounds(version.pay) : 'SOLO · NO ENTRY FEE · ALWAYS PAYS';
+  const note = list.length && hasLicence ? cardNote(list) : 'SOLO · NO ENTRY FEE · ALWAYS PAYS';
   rowButton(menu, panel, 'HIGHWAY RUN', note, () => showHighwayRun(menu, back), 'cat go', reason);
 }
 
@@ -85,21 +105,51 @@ function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
 }
 
 /**
- * The pre-run panel: what the run is, what it pays, and START RUN.
+ * The runs on offer, one button each (name, length, pay, time left); a tap opens its pre-run
+ * panel. A run you quit stays here, free to run again, until it times out.
  * @param menu the menu context
  * @param back EVENTS again
  */
 export function showHighwayRun(menu: Menu, back: () => void): void {
-  const panel = pane(menu), version = offer(), car = carToDrive();
+  const list = offers();
+  if (list.length === 1) {
+    showRunPanel(menu, list[0], back);
+    return;
+  }
+  const panel = pane(menu);
+  addElement(panel, 'h2', 'HIGHWAY RUNS');
+  if (!list.length || !carToDrive()) {
+    addElement(panel, 'div', 'YOU NEED A CAR AND YOUR DRIVING LICENCE', 'sub');
+    addButton(menu, panel, '◀ BACK', back);
+    return;
+  }
+  addElement(panel, 'div', 'PICK ONE. A RUN YOU QUIT STAYS TILL IT TIMES OUT; ONE YOU FINISH IS '
+    + 'GONE AND A NEW ONE COMES.', 'sub');
+  for (const version of list) {
+    rowButton(menu, panel, version.name, version.km + ' KM · ' + pounds(version.pay) + ' · '
+      + timeLeft(version.expires) + ' LEFT', () => showRunPanel(menu, version,
+      () => showHighwayRun(menu, back)), 'cat go');
+  }
+  addButton(menu, panel, '◀ BACK', back);
+}
+
+/**
+ * The pre-run panel: what the run is, what it pays, and START RUN.
+ * @param menu the menu context
+ * @param version the run
+ * @param back where BACK goes
+ */
+function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): void {
+  const panel = pane(menu), car = carToDrive();
   addElement(panel, 'h2', 'HIGHWAY RUN');
-  if (version && car && FIX.storycosts && isLocked(car)) {
+  if (car && FIX.storycosts && isLocked(car)) {
     addElement(panel, 'h2', 'HIGHWAY RUN');
     addElement(panel, 'div',
       'THIS CAR OWES REPAIRS: REPAIR IT IN THE GARAGE, OR PICK ANOTHER CAR', 'sub');
     addButton(menu, panel, '◀ BACK', back);
     return;
   }
-  if (!version || !car) {
+  if (!car) {
     addElement(panel, 'div', 'YOU NEED A CAR AND YOUR DRIVING LICENCE', 'sub');
     addButton(menu, panel, '◀ BACK', back);
     return;
@@ -116,6 +166,7 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
   addFact(box, 'REP FOR A FINISH', '+' + version.rep);
+  if (version.expires) addFact(box, 'OFFER ENDS IN', timeLeft(version.expires));
   addElement(panel, 'div', 'NO ENTRY FEE. ' + (version.isFirst ? 'JUST SURVIVE. ' : '')
     + (FIX.storycosts ? 'RESETS ARE FREE; DAMAGE AND FINES COST, SHOWN ON THE RESULTS. BUSTED: THE'
       + ' RUN ENDS UNPAID. YOUR TYRES KEEP THEIR WEAR.'
