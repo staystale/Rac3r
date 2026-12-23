@@ -1,7 +1,7 @@
 // framestill.mjs - the cost of a frame with the same view every time: the car stands at a Spa tyre
 // wall (the walls' stacks all on screen) and the game's own frames are timed (the work its
 // requestAnimationFrame callbacks do), CPU x4, the variants INTERLEAVED (off, on, off, on...) so
-// the machine's drift falls on both. node tools/framestill.mjs [pairs=3] [query]
+// the machine's drift falls on both. [VARIANTS="off:|on:&realtyres=1"] node tools/framestill.mjs [rounds=3]
 import { startServer, launchBrowser } from './lib/browser.mjs';
 
 const pairs = Number(process.argv[2] || 3), extra = process.argv[3] || '';
@@ -46,17 +46,24 @@ async function work(query) {
   return times.sort((a, b) => a - b);
 }
 const at = (list, share) => list[Math.min(list.length - 1, Math.floor(list.length * share))];
-const rows = { off: [], on: [] };
+// the variants timed, interleaved: name:query, | between (VARIANTS env)
+const VARIANTS = (process.env.VARIANTS || 'off:|on:&realtyres=1').split('|')
+  .map((one) => [one.slice(0, one.indexOf(':')), one.slice(one.indexOf(':') + 1)]);
+const rows = Object.fromEntries(VARIANTS.map(([name]) => [name, []]));
 try {
   for (let pair = 0; pair < pairs; pair++) {
-    for (const [name, query] of [['off', ''], ['on', '&realtyres=1']]) {
-      const times = await work(query);
+    for (const [name, query] of VARIANTS) {
+      let times = await work(query);
+      // (a page whose race did not start does no work: once more)
+      if (at(times, 0.5) < 5) times = await work(query);
       rows[name].push([at(times, 0.5), at(times, 0.95)]);
-      console.log(`pair ${pair + 1} ${name}: work median ${at(times, 0.5).toFixed(2)} p95 ${at(times, 0.95).toFixed(2)} ms`);
+      console.log(`round ${pair + 1} ${name}: work median ${at(times, 0.5).toFixed(2)} p95 ${at(times, 0.95).toFixed(2)} ms`);
     }
   }
   const mean = (name, index) => rows[name].reduce((sum, row) => sum + row[index], 0) / rows[name].length;
-  console.log(`MEAN work median: off ${mean('off', 0).toFixed(2)} on ${mean('on', 0).toFixed(2)} ms; p95: off ${mean('off', 1).toFixed(2)} on ${mean('on', 1).toFixed(2)} ms`);
+  for (const [name] of VARIANTS) {
+    console.log(`MEAN ${name}: work median ${mean(name, 0).toFixed(2)} p95 ${mean(name, 1).toFixed(2)} ms`);
+  }
 } finally {
   await browser.close();
   server.stop();

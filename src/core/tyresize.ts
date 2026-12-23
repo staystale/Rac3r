@@ -21,5 +21,5 @@ export const FLAT_RADIUS_M = FIX.realtyres ? TYRE_DIA_M / 2 : 0.42;
  * @returns the old step, or with ?realtyres a tyre and its gap
  */
 export function tyreStep(oldStepM: number): number {
-  return FIX.realtyres ? TYRE_DIA_M + TYRE_GAP_M : oldStepM;
+  return FIX.realtyres && !FIX.widewall ? TYRE_DIA_M + TYRE_GAP_M : oldStepM;
 }
