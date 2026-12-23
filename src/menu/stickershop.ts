@@ -4,7 +4,7 @@
 // paint is kept, and it is worn in races. TEST garage: any approved sponsor or maker sticker.
 // STORY garage: only those a sponsor deal has given you (story/stickerdeals.ts), none yet.
 import { addButton, addElement, addPane, addStepRow } from './widgets.ts';
-import { addCarView } from './carview.ts';
+import { addCarView, addTwoColumns } from './carview.ts';
 import { MENU_COL } from './palette.ts';
 import { saveProfile } from './profile.ts';
 import { storyStore } from '../story/store.ts';
@@ -23,18 +23,26 @@ const TIER_NAMES: [SponsorTier | '', string][] = [['', 'ALL'], ['local', 'LOCAL'
   ['national', 'NATIONAL'], ['big', 'BIG'], ['top', 'TOP'], ['maker', 'CAR MAKERS'],
   ['tyre', 'TYRES']];
 // a spot's button: compact, the spot's name over its brand
-const SMALL_BUTTON = 'min-width:0;min-height:40px;padding:4px 2px;font-size:11px;margin:0';
+const SMALL_BUTTON = 'min-width:0;min-height:36px;padding:3px 2px;font-size:11px;margin:0';
 // the sticker's picture on the screen, art px (22 x 16 at most) x this
 const THUMB_SCALE = 4;
 
+/** A row of the spot list: a spot, or BOTH DOORS (the two doors set together). */
+type Pick = { id: StickerSpot | 'both'; name: string };
+
 /**
- * The spots a car has: an open-wheeler has no windscreen and no doors.
+ * The spots a car has: an open-wheeler has no windscreen and its doors are pods (LEFT POD, RIGHT
+ * POD, BOTH PODS); a shortcut sets the same sticker on both.
  * @param carId the car
- * @returns the spots
+ * @returns the rows
  */
-const spotsOf = (carId: string): { id: StickerSpot; name: string }[] =>
-  STICKER_SPOTS.filter((spot) => !PROFILES[carId]?.open
-    || spot.id === 'bonnet' || spot.id === 'roof' || spot.id === 'boot');
+function spotsOf(carId: string): Pick[] {
+  const rows: Pick[] = STICKER_SPOTS.map((spot) => ({ ...spot }));
+  // (an open-wheeler has no windscreen: its doors are its sidepods)
+  if (!PROFILES[carId]?.open) return [...rows, { id: 'both', name: 'BOTH DOORS' }];
+  return [...rows.filter((spot) => spot.id !== 'windscreen').map((spot) => ({ ...spot,
+    name: spot.name.replace('DOOR', 'POD') })), { id: 'both', name: 'BOTH PODS' }];
+}
 
 /**
  * The STICKERS screen of a garage car.
@@ -53,7 +61,7 @@ export function showStickerShop(menu: Menu, carId: string, back: () => void): vo
     return;
   }
   addElement(panel, 'div', inStory ? 'ONLY STICKERS FROM YOUR SPONSOR DEALS'
-    : 'ANY APPROVED STICKER · ONE A SPOT', 'sub');
+    : 'ANY APPROVED STICKER · ONE A SPOT', 'sub stksub');
   editStickers(menu, { carId, brands, panel, back });
 }
 
@@ -69,13 +77,19 @@ function editStickers(menu: Menu, editor: Editor): void {
   const { carId, brands, panel } = editor, spots = spotsOf(carId);
   const saved = (menu.profile.livery || {})[carId] || {};
   const worn: CarStickers = cleanStickers(saved.stickers);
-  const state = { spot: spots[0].id, tier: 0 };
-  // (two columns on a wide screen, as the paint shop: the car left, the choices right)
-  const body = addElement(panel, 'div', '', 'garage'), left = addElement(body, 'div', '');
-  const right = addElement(body, 'div', '');
+  const state: { spot: Pick['id']; tier: number } = { spot: spots[0].id, tier: 0 };
+  // (the spots a pick sets: BOTH DOORS is the two doors)
+  const targets = (): StickerSpot[] => (state.spot === 'both' ? ['doorL', 'doorR']
+    : [state.spot]);
+  const brandAt = (pick: Pick['id']): string | undefined => (pick === 'both'
+    ? (worn.doorL === worn.doorR ? worn.doorL : undefined) : worn[pick]);
+  // (two columns on a wide screen, as the paint shop: the car and its swatch left, the choices
+  // and the buttons right; one stack on a tall one)
+  const { body, left, right } = addTwoColumns(panel);
+  body.classList.add('stk');
   const view = addCarView(menu, left, carId);
   const spotRow = addElement(right, 'div', '');
-  spotRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px';
+  spotRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px';
   const spotButtons = spots.map((spot) => addButton(menu, spotRow, spot.name, () => {
     state.spot = spot.id;
     refresh();
@@ -89,17 +103,20 @@ function editStickers(menu: Menu, editor: Editor): void {
   const thumb = trackCanvas(document.createElement('canvas'));
   thumb.style.cssText = 'image-rendering:pixelated;align-self:center;margin:6px auto;'
     + 'background:#23262e;border:2px solid #000';
-  right.appendChild(thumb);
+  thumb.classList.add('o3');
+  left.appendChild(thumb);
   const inTier = () => brands.filter((brand) => !TIER_NAMES[state.tier][0]
     || brand.tier === TIER_NAMES[state.tier][0]);
   // (the spot's sticker; NONE first, then the tier's brands)
   const options = (): (SponsorBrand | null)[] => [null, ...inTier()];
   const current = (): number => Math.max(0, options().findIndex(
-    (brand) => (brand ? brand.id : undefined) === worn[state.spot]));
+    (brand) => (brand ? brand.id : undefined) === brandAt(state.spot)));
   function stepBrand(step: number): void {
     const list = options(), next = (current() + step + list.length) % list.length;
-    if (list[next]) worn[state.spot] = list[next]!.id;
-    else delete worn[state.spot];
+    for (const spot of targets()) {
+      if (list[next]) worn[spot] = list[next]!.id;
+      else delete worn[spot];
+    }
     refresh();
   }
   function stepTier(step: number): void {
@@ -108,18 +125,20 @@ function editStickers(menu: Menu, editor: Editor): void {
   }
   function refresh(): void {
     spotButtons.forEach((button, index) => {
-      const brand = brandOf(worn[spots[index].id] || '');
+      const mixed = spots[index].id === 'both' && worn.doorL !== worn.doorR;
+      const brand = brandOf(brandAt(spots[index].id) || '');
       button.style.outline = spots[index].id === state.spot ? '3px solid ' + MENU_COL.pick : 'none';
       button.innerHTML = spots[index].name + `<br><span style="font-size:9px;color:#9fdc8a">${
-        brand ? brand.name : '&nbsp;'}</span>`;
+        mixed ? 'DIFFERENT' : brand ? brand.name : '&nbsp;'}</span>`;
     });
     tierValue.textContent = TIER_NAMES[state.tier][1];
-    const brand = brandOf(worn[state.spot] || '');
-    brandValue.textContent = brand ? brand.name : 'NONE';
+    const brand = brandOf(brandAt(state.spot) || '');
+    brandValue.textContent = brand ? brand.name : worn.doorL !== worn.doorR && state.spot === 'both'
+      ? 'DIFFERENT' : 'NONE';
     drawThumb(thumb, brand ? sponsorImage(brand.id, 'sticker') : null);
     view.show({ ...saved, stickers: { ...worn }, num: 0 });
   }
-  const buttonRow = addElement(panel, 'div', '', 'row');
+  const buttonRow = addElement(right, 'div', '', 'row o4');
   addButton(menu, buttonRow, 'CLEAR ALL', () => {
     for (const spot of STICKER_SPOTS) delete worn[spot.id];
     refresh();
@@ -130,7 +149,7 @@ function editStickers(menu: Menu, editor: Editor): void {
     saveProfile(menu.profile);
     editor.back();
   }, 'go');
-  addButton(menu, panel, '◀ BACK', editor.back);
+  addButton(menu, buttonRow, '◀ BACK', editor.back);
   refresh();
 }
 

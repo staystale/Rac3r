@@ -72,13 +72,13 @@ function layAcross(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): voi
 }
 
 /**
- * The same sticker on both doors, reading along the car, scaled to its flank band.
+ * A sticker on one door, reading along the car, scaled to its flank band.
  * @param spr the painting context
  * @param image the sticker
- * @param rect the doors' room (its two bands)
+ * @param rect the door's room (its band)
  */
-function layOnDoors(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): void {
-  for (const [from, upto] of rect.bands ?? []) {
+function layOnDoor(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): void {
+  for (const [from, upto] of rect.band ? [rect.band] : []) {
     const roomAlong = rect.end - rect.start, roomAcross = upto - from + 1;
     const scale = Math.min(1, roomAlong / image.naturalWidth, roomAcross / image.naturalHeight);
     const wide = Math.round(image.naturalWidth * scale);
@@ -91,7 +91,7 @@ function layOnDoors(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): vo
 
 /**
  * Lays the car's stickers on it, after the shading so they keep their own colours: one brand a
- * spot (bonnet, roof, boot or wing, windscreen strip, both doors).
+ * spot (bonnet, boot or wing, windscreen strip, each door).
  * @param spr the painting context
  */
 export function paintStickers(spr: SpriteCtx): void {
@@ -102,7 +102,7 @@ export function paintStickers(spr: SpriteCtx): void {
     const brandId = worn[id as StickerSpot], rect = rects[id as StickerSpot];
     const image = brandId ? sponsorImage(brandId, 'sticker') : null;
     if (!image || !rect) continue;
-    if (id === 'doors') layOnDoors(spr, image, rect);
+    if (rect.band) layOnDoor(spr, image, rect);
     else layAcross(spr, image, rect);
   }
 }
