@@ -2,6 +2,7 @@
 // recycling the cars that are out of view, the physics / kinematic choice, and driving each car.
 import { roadFrame, roadSpan } from "../highway.ts";
 import { stepLife } from "./trafficLife.ts";
+import { isUnsettled } from "./trafficSlide.ts";
 import { stepBridgeCars } from "./trafficBridge.ts";
 import { rolling } from "../roll.ts";
 import { tooInjured } from "../damage.ts";
@@ -355,7 +356,7 @@ function recycle(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number, vis: VisF
  * lane (waiting at the roadside, chasing) within POLICE_PHYS_M of you is one too: carried, it
  * would be put onto its lane line in view.
  */
-function assignPhys(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number) {
+function assignPhys(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number, vis: VisFn) {
   const reals = ents.filter((ent) => ent.you), median = geo(ctx).median;
   // (a real car the far side of the central reservation's barrier cannot touch it)
   const sameSide = (off: number, other: number) => median == null
@@ -369,7 +370,9 @@ function assignPhys(ctx: TrafficCtx, ents: TrafficEnt[], playerS: number) {
         && sameSide(ent.off, slot.off)
       ))
       || (!!slot.police && slot.police.mode !== 'cruise'
-        && Math.abs(slot.s - playerS) < POLICE_PHYS_M);
+        && Math.abs(slot.s - playerS) < POLICE_PHYS_M)
+      // (a car still sliding is not carried - and so put straight - in view: ai/trafficSlide.ts)
+      || (slot.phys && isUnsettled(ctx, slot, vis));
   }
 }
 
@@ -443,7 +446,7 @@ export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   stepPolice(ctx, dt, args.player, ents, vis);
   // (the angry drivers after you)
   stepAngry(ctx, dt, args.player);
-  assignPhys(ctx, ents, playerS);
+  assignPhys(ctx, ents, playerS, vis);
   const [env, otherEnv] = driveEnvs(ctx, dt, ents);
   for (const slot of ctx.list)
     if (!slot.parked) driveOne(ctx, slot, dirOf(slot) < 0 ? otherEnv : env);
