@@ -44,6 +44,7 @@ import { shared, game } from './state.ts';
 import { noteMissionReset, startMission } from '../missions/engine.ts';
 import { noteDriftReset, startDriftQual } from './driftqual.ts';
 import { noteCarReset } from '../audiocrash.ts';
+import { noteDriverReset } from './codriverreact.ts';
 import { keepStoryTyreWear, noteStoryDamage, noteStoryRestart, storyRunNow, storyTyreWear }
   from '../story/storyrun.ts';
 import { trafficStyleOf } from '../ai/trafficStyle.ts';
@@ -314,6 +315,7 @@ function freeCrumb(): number {
 /** RESET: the player's car back on the road (or a recent clear spot), mended. */
 export function doReset() {
   noteCarReset();
+  noteDriverReset();   // (the co-drivers say their reset line and call again)
   noteMissionReset();   // (a mission counts it)
   noteDriftReset();   // (RESET ends your run)
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot

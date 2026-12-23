@@ -271,6 +271,13 @@ export const FIX = {
   // damage only (a big hit or a roll is the crash reaction's: one voice a hit); off, the
   // co-drivers as they were
   codriverreact: atLoad('codriverreact'),
+  // ?codriverfirst=1 (needs ?codriverreact=1; owner 12-23: directions come first): a routine call
+  // (or a Dakar phrase) is never cut by a crash reaction, the reaction waits for it (and is
+  // dropped if it would be late); a due call goes before a waiting reaction; after the player's
+  // RESET the calls for what is still ahead are said again and a short line is said first
+  // ("like magic", "good as new"), from assets/codriver/reactions/ (game/codriverreact.ts); off,
+  // the co-drivers as they were
+  codriverfirst: atLoad('codriverfirst') && atLoad('codriverreact'),
   // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
   // pixels as before the smoothing, for the before / after pictures
   stickerrough: atLoad('stickerrough'),
