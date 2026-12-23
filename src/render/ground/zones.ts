@@ -50,7 +50,7 @@ export function drawFloor(groundCtx: GroundCtx) {
   view.ctx.fillStyle = COL.outside;
   view.ctx.fillRect(0, 0, view.W, view.H);
   const ppm = PPMz();
-  const base = countryBase();
+  const base = isViewOnFloor(groundCtx) ? null : countryBase();
   if (base) paintPlainZone(groundCtx, base, "grass", groundCtx.SURFACE_ART.grass!);
 
   // the floor RECTANGLE (S-B): FX0..FX1 x FY0..FY1, the square +-FLOOR on every level without
@@ -141,7 +141,7 @@ function paintFloorGrid(groundCtx: GroundCtx) {
  */
 export function drawZones(groundCtx: GroundCtx) {
   // (?flylive: the countryside beyond the floor, under the level's own zones)
-  if (isCountryOn()) {
+  if (isCountryOn() && !isViewOnFloor(groundCtx)) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
       for (const zone of cell.zones) paintZone(groundCtx, zone);
     });
@@ -150,6 +150,18 @@ export function drawZones(groundCtx: GroundCtx) {
   // A soft seam where the quarters meet, so the join reads as a real transition and not a UI
   // edge.
   if (LEVEL.seams) paintSeams(groundCtx);
+}
+
+/**
+ * Whether the view lies wholly on the floor: the countryside under it is painted over, so it is
+ * not painted.
+ *
+ * @param groundCtx the shared ground painter context
+ * @returns true when no countryside can show
+ */
+function isViewOnFloor(groundCtx: GroundCtx): boolean {
+  const box = viewBox(groundCtx);
+  return box.x0 >= FX0 && box.x1 <= FX1 && box.y0 >= FY0 && box.y1 <= FY1;
 }
 
 /**
@@ -546,7 +558,7 @@ function blockPatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], cou
  */
 export function listGroundPatches(groundCtx: GroundCtx, list: GroundPatch[]) {
   let count = 0;
-  const base = countryBase();
+  const base = isViewOnFloor(groundCtx) ? null : countryBase();
   if (base) count = zonePatches(groundCtx, base, list, count);
   floorPatch(groundCtx, nextPatch(list, count++));
   if (base) {
