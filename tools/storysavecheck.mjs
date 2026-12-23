@@ -12,6 +12,7 @@ import { HOMES } from '../src/story/homes.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';
 import * as H from '../src/story/highwayrun.ts';
+import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
@@ -529,7 +530,7 @@ check('highway: every name is short enough for its bank line and unique, 30 of t
   H.MOODS.every((mood) => mood.name.length <= H.NAME_MAX
     && S.cleanWords('Highway run - ' + mood.name) === 'Highway run - ' + mood.name)
   && new Set(H.MOODS.map((mood) => mood.name)).size === H.MOODS.length && H.MOODS.length === 30);
-const seenNames = new Set(), pays = [], lengthCount = { km5: 0, km10: 0, km20: 0 };
+const seenNames = new Set(), pays = [], lengthCount = {};
 let nightPay = 0, nightN = 0, dayPay = 0, dayN = 0, inBand = true;
 // (the versions follow the game clock: a night version only at night, a day version by day)
 for (let day = 0; day < 1200; day++) {
@@ -537,7 +538,7 @@ for (let day = 0; day < 1200; day++) {
   const version = H.versionOf(storyDay(noon + (day >> 1) * 86400000), runner, now);
   seenNames.add(version.name);
   pays.push(version.pay);
-  lengthCount[version.finishCode]++;
+  lengthCount[version.km] = (lengthCount[version.km] ?? 0) + 1;
   if (version.isNight) { nightPay += version.pay; nightN++; } else { dayPay += version.pay; dayN++; }
   const mood = H.MOODS.find((each) => each.name === version.name);
   // (a road extra raises the traffic or the litter to its top: story/highwayrun.ts ROAD_EXTRAS)
@@ -548,12 +549,39 @@ for (let day = 0; day < 1200; day++) {
     + 0.05 && version.isNight === mood.isNight && version.isNight === now.isNight
     && version.hour === now.hour;
 }
-console.log('highway: 600 days x day and night: pay ' + Math.min(...pays) + '-' + Math.max(...pays) + ', lengths '
-  + JSON.stringify(lengthCount) + ', mean night ' + Math.round(nightPay / nightN) + ' day '
+console.log('highway: 600 days x day and night at rep 0: pay ' + Math.min(...pays) + '-'
+  + Math.max(...pays) + ', km counts ' + JSON.stringify(lengthCount) + ', mean night ' + Math.round(nightPay / nightN) + ' day '
   + Math.round(dayPay / dayN));
-check('highway: every name comes round, pay stays in about £250-£500 at rep 0, all three lengths',
-  seenNames.size === H.MOODS.length && Math.min(...pays) >= 250 && Math.max(...pays) <= 500
-  && lengthCount.km5 > lengthCount.km10 && lengthCount.km10 > lengthCount.km20 && inBand);
+check('highway: every name comes round, pay stays in about £150-£500 at rep 0, the shortest runs '
+  + 'seen', seenNames.size === H.MOODS.length && Math.min(...pays) >= 150 && Math.max(...pays) <= 500
+  && lengthCount[1] > 0 && inBand);
+// (the lengths by rep: owner 12-23 - usually 3-12 km, 1-20 possible, short early, 20 km late and rare)
+check('highway finish codes: any whole km from 1 to 20 is a finish, the setup\'s are as they were',
+  finishOf('km4').m === 4000 && finishOf('km1').m === 1000 && finishOf('km20').m === 20000
+  && finishOf('km21') === null && finishOf('km0') === null && finishOf('endless') === null
+  && finishOf('min3').t === 180 && finishOf('km10').m === 10000 && finishLabel(finishOf('km7'))
+  === '7 KM');
+const shares = {};
+for (const repNow of [0, 100, 400, 1000]) {
+  const lender = S.newSave('game'); lender.rep = repNow;
+  const count = {}; let usual = 0, total = 0, rare = 0, top = 0, farthest = 0, nearest = 99;
+  for (let day = 0; day < 600; day++) {
+    const km = H.versionOf(storyDay(noon + day * 86400000), lender).km;
+    count[km] = (count[km] ?? 0) + 1; total++;
+    if (km >= 3 && km <= 12) usual++; else rare++;
+    if (km === 20) top++;
+    farthest = Math.max(farthest, km); nearest = Math.min(nearest, km);
+  }
+  shares[repNow] = { usual: usual / total, rare: rare / total, top: top / total, farthest, nearest };
+  console.log('highway lengths, rep ' + repNow + ': km counts ' + JSON.stringify(count) + '; 3-12 km '
+    + Math.round(usual / total * 100) + ' %, 1-2 and 13-20 km ' + Math.round(rare / total * 100)
+    + ' %, 20 km ' + (top / total * 100).toFixed(1) + ' %');
+}
+check('highway lengths: early career caps at 8 km, mostly 3-12 km at every rep, 20 km only late and rare',
+  shares[0].farthest <= 8 && shares[0].usual >= 0.85 && shares[100].usual >= 0.85
+  && shares[400].usual >= 0.85 && shares[1000].usual >= 0.85 && shares[100].farthest < 20
+  && shares[400].top > 0 && shares[400].top < 0.03 && shares[1000].top < 0.03
+  && shares[0].nearest >= 1);
 check('highway: night pays more than day, heavier traffic and more litter pay more, a longer run '
   + 'pays more', nightPay / nightN > dayPay / dayN
   && H.payOf({ code: 'km5', traffic: 1.5, litter: 0, isNight: false }, 'game', 0)

@@ -23,12 +23,17 @@ export const HW_FINISHES: HwFinishChoice[] = [
 ];
 
 /**
- * A finish by its code.
- * @param code the setup's code (null / unknown: endless)
+ * A finish by its code: the setup's, or "km" and a whole number of km (a Story run's length, up
+ * to 20) that the setup does not list.
+ * @param code the code (null / unknown: endless)
  * @returns the finish, or null (endless)
  */
-export const finishOf = (code?: string | null): HwFinish | null =>
-  HW_FINISHES.find((choice) => choice.code === code)?.finish ?? null;
+export function finishOf(code?: string | null): HwFinish | null {
+  const listed = HW_FINISHES.find((choice) => choice.code === code);
+  if (listed) return listed.finish;
+  const whole = /^km(\d{1,2})$/.exec(code ?? '');
+  return whole && +whole[1] >= 1 && +whole[1] <= 20 ? { m: +whole[1] * 1000 } : null;
+}
 
 /**
  * A finish in words, for the results: "10 KM", "5 MIN"; "" for endless.

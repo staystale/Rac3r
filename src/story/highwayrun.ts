@@ -24,15 +24,53 @@ const HARD_TRAFFIC = 0.5, HARD_LITTER = 0.25, HARD_NIGHT = 0.25;
 // the longest a version's name may be: the bank line "Highway run - NAME" is 32 characters at most
 export const NAME_MAX = 18;
 
-/** A run's length: the finish code the highway uses (highway/finish.ts), km and base pay (£). */
-export interface RunLength { code: string; km: number; base: number; weight: number }
+// the base pay (£) at a few lengths (km); the lengths between are on the straight line between
+// them, so a longer run always pays more (5 km 250, 10 km 300, 20 km 340 as before)
+const BASE_AT: [number, number][] = [[1, 150], [5, 250], [10, 300], [20, 340]];
 
-// the three distances the highway offers; a longer run pays more, a shorter one is more common
-export const LENGTHS: RunLength[] = [
-  { code: 'km5', km: 5, base: 250, weight: 45 },
-  { code: 'km10', km: 10, base: 300, weight: 35 },
-  { code: 'km20', km: 20, base: 340, weight: 20 },
+/**
+ * A run's base pay.
+ * @param distance its length, km, 1-20
+ * @returns pounds
+ */
+export function baseOf(distance: number): number {
+  const next = BASE_AT.findIndex(([anchor]) => anchor >= distance);
+  if (next <= 0) return BASE_AT[Math.max(0, next)][1];
+  const [from, payFrom] = BASE_AT[next - 1], [until, payUntil] = BASE_AT[next];
+  return payFrom + (payUntil - payFrom) * (distance - from) / (until - from);
+}
+
+/** The length's finish code (highway/finish.ts): "km" and the whole km. */
+export const codeOf = (distance: number): string => 'km' + distance;
+
+/** The km a finish code stands for. */
+const kmOf = (code: string): number => +code.slice(2) || 5;
+
+/** The share of the offers each span of lengths gets, from a rep on: [from km, to km, weight]. */
+type Span = [number, number, number];
+
+// the lengths on offer by rep (owner 12-23: usually 3-12 km, 1-20 possible, shorter early in a
+// career, 20 km late and rare): a row applies from its rep up to the next row's. Weights are per
+// km of the span. A PROPOSAL.
+const LENGTH_ROWS: { rep: number; spans: Span[] }[] = [
+  { rep: 0, spans: [[1, 2, 2], [3, 6, 20], [7, 8, 6]] },
+  { rep: 30, spans: [[1, 2, 2], [3, 6, 14], [7, 12, 9]] },
+  { rep: 60, spans: [[1, 2, 2], [3, 6, 12], [7, 12, 10], [13, 16, 1.5]] },
+  { rep: 150, spans: [[1, 2, 2], [3, 6, 10], [7, 12, 10], [13, 16, 2], [17, 19, 1.5]] },
+  { rep: 300, spans: [[1, 2, 2], [3, 6, 10], [7, 12, 10], [13, 16, 2], [17, 19, 1.5],
+    [20, 20, 1]] },
 ];
+
+/**
+ * The lengths on offer at a rep, each with its weight.
+ * @param rep the player's rep
+ * @returns the km and weight of each length
+ */
+export function lengthsAt(rep: number): [number, number][] {
+  const row = [...LENGTH_ROWS].reverse().find((each) => rep >= each.rep) ?? LENGTH_ROWS[0];
+  return row.spans.flatMap(([from, until, weight]) => Array.from({ length: until - from + 1 },
+    (unused, step): [number, number] => [from + step, weight]));
+}
 
 // the most the highway's sliders go to (menu/setup.ts): traffic 1.5, litter 3
 const TRAFFIC_TOP = 1.5, LITTER_TOP = 3;
@@ -179,7 +217,7 @@ const FIRST_RUN = { name: 'FIRST RUN', mood: 'JUST SURVIVE 5 KILOMETRES', finish
  * What a run pays: the length's base, more for heavier traffic, more litter and night, then the
  * difficulty's share and a slow rise with rep; rounded to £5.
  * @param spec the run's length, traffic, litter and whether it is at night
- * @param spec.code the length's code (LENGTHS)
+ * @param spec.code the length's finish code ("km" and the km)
  * @param spec.traffic the traffic slider
  * @param spec.litter the litter slider
  * @param spec.isNight a night run
@@ -189,7 +227,7 @@ const FIRST_RUN = { name: 'FIRST RUN', mood: 'JUST SURVIVE 5 KILOMETRES', finish
  */
 export function payOf(spec: { code: string; traffic: number; litter: number; isNight: boolean },
   diff: StoryDiff, rep: number): number {
-  const base = (LENGTHS.find((length) => length.code === spec.code) ?? LENGTHS[0]).base;
+  const base = baseOf(kmOf(spec.code));
   const extra = TRAFFIC_PAY * spec.traffic / TRAFFIC_TOP + LITTER_PAY * spec.litter / LITTER_TOP
     + (spec.isNight ? NIGHT_PAY : 0);
   const raw = base * (1 + extra) * DIFF_PAY[diff] * (1 + Math.max(0, rep) / REP_PER_BASE);
@@ -232,11 +270,12 @@ HighwayVersion {
   const turn = today.day + finished;
   const pool = MOODS.filter((each) => each.isNight === now.isNight);
   const mood = pool[((turn % pool.length) + pool.length) % pool.length];
-  let pick = random() * LENGTHS.reduce((sum, length) => sum + length.weight, 0);
-  const length = LENGTHS.find((each) => (pick -= each.weight) < 0) ?? LENGTHS[0];
+  const lengths = lengthsAt(save.rep);
+  let pick = random() * lengths.reduce((sum, [, weight]) => sum + weight, 0);
+  const [distance] = lengths.find(([, weight]) => (pick -= weight) < 0) ?? lengths[0];
   const extra = ROAD_EXTRAS[mood.extra ?? ''] ?? {};
   const drawn = { traffic: between(random, mood.traffic), litter: between(random, mood.litter) };
-  const spec = { code: length.code, isNight: now.isNight,
+  const spec = { code: codeOf(distance), isNight: now.isNight,
     traffic: Math.max(drawn.traffic, extra.traffic ?? 0),
     litter: Math.max(drawn.litter, extra.litter ?? 0) };
   // (the road and its scenery after the rest: the scenery from those open at this rep)
@@ -244,8 +283,8 @@ HighwayVersion {
   const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
   const scenery = open[Math.floor(random() * open.length)][0];
   return { isFirst: false, day: today.day, name: mood.name, mood: mood.mood,
-    finishCode: length.code,
-    km: length.km, road, scenery, traffic: spec.traffic, litter: spec.litter,
+    finishCode: codeOf(distance),
+    km: distance, road, scenery, traffic: spec.traffic, litter: spec.litter,
     isNight: now.isNight, hour: now.hour, style: mood.style ?? '',
     pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
 }
