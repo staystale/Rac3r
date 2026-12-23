@@ -26,7 +26,7 @@ try {
     };
     await tap('TEST MODE');
     console.log('buttons: ' + (await page.locator('#menu button').allTextContents()).join(' | '));
-    await tap('HIGHWAY');
+    await tap('ENDLESS ROADS');
     console.log('buttons: ' + (await page.locator('#menu button').allTextContents()).join(' | '));
     await page.locator('#menu button.card').first().click();
     await page.waitForTimeout(1200);
