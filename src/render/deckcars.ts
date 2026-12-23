@@ -71,6 +71,30 @@ function drawRolledDeckCars(carsCtx: DeckCtx, trailer: object, load: CargoLoad):
   }
 }
 
+/** m a car on a car trailer's deck sits ahead of the deck's middle (the ramps are at the tail). */
+const DECK_CAR_FORWARD_M = 0.2;
+
+/**
+ * Draws the roster car a car trailer carries (its deckCar, picked when it was hitched) over its
+ * deck, nose forward, with two yellow straps across it. A tipped trailer shows the painted side
+ * instead (render/cargoroll.ts).
+ * @param carsCtx the cars layer's view and sprite helpers
+ * @param trailer the trailer being drawn (its context is as drawDeckCars's: at the body's
+ *   middle, which is its centre of gravity)
+ */
+export function drawTowedCar(carsCtx: DeckCtx, trailer: object): void {
+  const carId = (trailer as { deckCar?: string }).deckCar;
+  if (!carId) return;
+  const ctx = carsCtx.view.ctx, sprite = carsCtx.pixelCar(drawnSpec(specOf(carId)));
+  const forward = DECK_CAR_FORWARD_M * SPRITE_PPM;
+  ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2 + forward, -sprite.Wp / 2 - 2);
+  const deckWide = ((trailer as { spec?: { wid: number } }).spec?.wid ?? 2) * SPRITE_PPM;
+  ctx.fillStyle = '#e0b834';
+  for (const along of [-0.12, 0.2]) {
+    ctx.fillRect(forward + along * sprite.Lp, -deckWide / 2 + 1, 1, deckWide - 2);
+  }
+}
+
 /**
  * Draws the cars aboard a trailer.
  * @param carsCtx the cars layer's view and sprite helpers
