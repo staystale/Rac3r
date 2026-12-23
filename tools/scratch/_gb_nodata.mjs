@@ -7,14 +7,23 @@ import { readFileSync } from 'node:fs';
 import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
+// the rally stages and hill climbs build their level when the module loads (no _build): their
+// data stays whole here
+const EAGER = ['acropolis', 'condor', 'corsica', 'croatia', 'estonia', 'fafe', 'japan', 'mexico',
+  'ouninpohja', 'panzer', 'prescot', 'safari', 'sardinia', 'shelsley', 'spikes5', 'turini-rework',
+  'whaanga'];
+const KEEP_EAGER = new RegExp('venues[\\\\/](' + EAGER.join('|') + ')\\.ts$');
+
 /**
  * The bundle with every venue data file's exports emptied.
  * @param {string} root the repo folder
+ * @param {RegExp} [keep] venue files kept whole (levels that read their data at page load)
  * @returns {Promise<Buffer>} the minified bundle
  */
-export async function emptyVenuesBundle(root) {
+export async function emptyVenuesBundle(root, keep = KEEP_EAGER) {
   const emptyData = { name: 'empty-venues', setup(build) {
     build.onLoad({ filter: /levels[\\/]venues[\\/].*\.ts$/ }, (args) => {
+      if (keep.test(args.path)) return undefined;
       const names = [...readFileSync(args.path, 'utf8').matchAll(/^export const (\w+)/gm)]
         .map((found) => found[1]);
       return { contents: names.map((name) => `export const ${name}: any = {};`).join('\n'),
