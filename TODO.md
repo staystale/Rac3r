@@ -20,7 +20,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - MERGED, NOT YET SERVED: GU ?bushlane (6b77a351), GT2 caravan tilt look + drawbar always (65712ecb). Next link waits for GQ's menu answer.
 - GQ (worker/menufix): CI menucheck MAIN MENU at 844x390 + storyhub thumbnail, failing since 12-20. Real bug or stale check, then fix.
 - GM4 (worker/hwrun?): traffic style reaches cars but too weak (owner asked: x100 buses / 70% drift 1.4 m 6 s / 70% hesitant 25% dip - awaiting answer); snap-back FIXED 7ed22670 (simhash pending); then run lengths 3-12 km, 3 offers, quit/re-race free.
-- GL: oil/fuel/milk in water's SMALL squares, wiped/rained away piece by piece (?oneliquid). On done: REMIND owner re itch (ask).
+- GL: oil/fuel/milk small squares MERGED 20ce5b51 (?oneliquid); now the alley WATER lane, scenery water and rain puddles the same way, + simhash + mask timing. On done: REMIND owner re itch (ask).
 - GC: water sheen jump = tile-density-step phase drift; make world phase identical across steps (all ground).
 - GE: Slidden Hill reset far back (5 spots, on/off openedge).
 - GB: honest loading bar - asymptotic tail (<=1 s stand), itch-build + ?bundle=0 + fetch-fail start checks.
