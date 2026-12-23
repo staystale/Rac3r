@@ -342,4 +342,10 @@ export const FIX = {
   // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
   // as it was
   tyrebrand: atLoad('tyrebrand'),
+  // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
+  // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
+  // track temperature, from the player's own tyre list and fit rules, within a budget and with an
+  // error that follow its skill (ai/tyrechoice.ts); the speed plan of every road reads the fitted
+  // tyre per surface (ai/line.ts profileOf), stages as circuits do with ?wideline; off, as before
+  aityres: atLoad('aityres'),
 };

@@ -13,6 +13,20 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'aityres',
+    added: '2026-12-23',
+    name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
+    where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
+      + 'RAIN on any stage), VS AI with 10 or more cars, REALISH',
+    try: 'Look at the AI cars (the results show their cars; a stage shows how they cope): on snow '
+      + 'and ice most of the field now finish; the fast drivers run snow or ice tyres, the slow '
+      + 'ones sometimes stay on road tyres or pick the wrong ones and get stuck; in rain the wet '
+      + 'tyres appear; on a dry road nothing changes.',
+    wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
+      + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
+      + 'all without the switch.',
+  },
+  {
     id: 'raceownstats',
     added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',
