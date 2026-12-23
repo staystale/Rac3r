@@ -31,6 +31,7 @@ try {
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 50,
     downloadThroughput: 1250000, uploadThroughput: 1250000 });
+  page.on('pageerror', (err) => console.log('PAGEERROR', String(err.stack || err).slice(0, 600)));
   await cdp.send('Profiler.enable');
   await cdp.send('Profiler.setSamplingInterval', { interval: 2000 });
   const events = [];
@@ -40,7 +41,7 @@ try {
   await cdp.send('Profiler.start');
   const start = Date.now();
   await page.goto(`${server.url}/?touch=1&${FULL}`, { waitUntil: 'commit' });
-  await page.waitForFunction('window.__game', null, { timeout: 120000, polling: 250 });
+  await page.waitForFunction('window.__game', null, { timeout: Number(process.env.WAIT_MS || 120000), polling: 250 });
   const gameMs = Date.now() - start;
   const { profile } = await cdp.send('Profiler.stop');
   const done = new Promise((resolve) => cdp.once('Tracing.tracingComplete', resolve));
