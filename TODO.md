@@ -28,7 +28,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
 - GR: street races MERGED f4213793 (shared offers/lengths, spec limits, getaway-in-front pays 1st). Big fields crowded (17-19 of 20 AI hit), 20 rivals p95 x3 spikes - phone decides. In the link behind ?streetraces.
 - GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
-- GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
+- GV2: ?realtyres COMPLETE, MERGED b841dac4 (hub stacks round with light centre, bare tyres smooth, litter one size, walls in place, +0.05 ms).
 - GT2: DRUNK DRIVERS MERGED 0ec8ffd8 (asleep hit ~1 per 100 drifts, small sample - tell owner).
 - GD: co-driver MERGED 246d826b (?codriverfirst: directions first, re-call after RESET, reset line). Reset clips on _listen/codriver-reset.html for the owner. Cut rule MERGED. The 4 "uncalled" bends were audit false alarms (lead-in arcs). Kink calls MERGED (549 calls, 0 missing clips).
 - GF2: biome merged (02508337, a4d5c4a7: no green stripe). Part 2: rocks solid, surfaces right, live pictures OK; ring-picture sharpening dropped (+3-8 MB, no gain); frame cost inconclusive (noisy PC). Floor overview at 3.7 m/px is blocky at zoom 0.1 - a separate memory question.
