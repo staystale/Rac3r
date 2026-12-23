@@ -12,7 +12,8 @@ const server = await startServer(), browser = await launchBrowser({ args: ['--di
 const VARIANTS = ['', '&realtyres=1'];
 // ms: the level build and the fly-in; the start lights; the thrown wheel's settle
 const LOAD_WAIT_MS = 5000, START_WAIT_MS = 6500, SETTLE_MS = 2500;
-const SPOT_DIST_M = 1400;
+// Spa's tyre wall by the road: its x, y (m) and how far before it, along the road, the car stands
+const WALL_AT = [-62, 152, 6];
 
 /** Puts two pictures side by side in one PNG. */
 async function pair(name, shots, width, height) {
@@ -41,13 +42,14 @@ async function gameShots(variant) {
   await page.waitForTimeout(START_WAIT_MS);
   const shots = [];
   for (const [zoom, throwWheel] of [[1, true], [2, false]]) {
-    await page.evaluate(async ([dist, value, spawn]) => {
+    await page.evaluate(async ([at, value, spawn]) => {
       const game = window.__game, tw = await import('/src/world/tyrewall.ts');
+      const dist = tw.querySubtrack(game.level.subtrack, at[0], at[1]).trackDist - at[2];
       const pose = tw.onTrack(game.level.subtrack, dist, 0, {});
       Object.assign(game.car, { x: pose.x, y: pose.y, heading: pose.rot, vx: 0, vy: 0, yawRate: 0 });
       game.renderer.debugZoom(value);
       if (spawn) game.car.wheelSpawn = [0];
-    }, [SPOT_DIST_M, zoom, throwWheel]);
+    }, [WALL_AT, zoom, throwWheel]);
     await page.waitForTimeout(SETTLE_MS);
     shots.push(await page.screenshot());
   }
@@ -64,7 +66,7 @@ async function rimsShot(variant) {
   await page.waitForTimeout(2500);
   const tap = async (text) => {
     await page.waitForTimeout(600);
-    await page.locator('#menu button', { hasText: text }).first().tap({ timeout: 30000 });
+    await page.locator('#menu button', { hasText: text }).first().click({ timeout: 30000 });
   };
   for (const text of ['TEST MODE', 'OVALS', 'Naffcar', 'GARAGE', 'RIMS']) await tap(text);
   await page.waitForTimeout(800);
