@@ -73,6 +73,12 @@ export const TOW_BODIES: TowBody[] = [
     drawbarM: 1.5, widthM: 2.1, trackM: 1.9, massKg: 1600, noseShare: 0.07, cgM: 0.85, axles: 2,
     axleSpreadM: 0.9, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.75,
     paint: '#4a4f58', stripe: '#b83a2e' },
+  // a slatted livestock trailer: 2.1 t laden (EST: about 0.8 t empty and 1.3 t of cattle or sheep),
+  // tandem axle, overrun brakes, a tall body with a live load (centre of gravity 1.35 m)
+  { id: 'livestock-trailer', name: 'LIVESTOCK TRAILER · SLATTED', look: 'livestock', bodyM: 4.2,
+    drawbarM: 1.3, widthM: 1.95, trackM: 1.75, massKg: 2100, noseShare: 0.07, cgM: 1.35, axles: 2,
+    axleSpreadM: 1.1, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.65,
+    paint: '#aeb4bb', stripe: '#3f6b3a' },
 ];
 
 /**
