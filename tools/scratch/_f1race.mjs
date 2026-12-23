@@ -24,9 +24,11 @@ await page.keyboard.down('ArrowUp');
 await page.waitForFunction(
   () => Math.hypot(window.__game.car.vx, window.__game.car.vy) > 8, null, { timeout: 40000 })
   .catch(() => console.log('the car never moved'));
+// DAMAGE=1: every corner worn (car.dmg); the pulses of steering are short, to stay on the road
+if (process.env.DAMAGE) await page.evaluate(() => { window.__game.car.dmg = [0.6, 0.6, 0.6, 0.6]; });
 for (let shot = 0; shot < 10; shot++) {
-  await page.keyboard.down('ArrowLeft');
-  await page.waitForTimeout(350);
+  await page.keyboard.down(shot % 2 ? 'ArrowLeft' : 'ArrowRight');
+  await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}${CAR}-${shot}.png`,
     clip: { x: 322, y: 95, width: 200, height: 200 } });
   const state = await page.evaluate(() => {
@@ -35,6 +37,7 @@ for (let shot = 0; shot < 10; shot++) {
   });
   console.log(CAR, shot, 'heading/speed/steer', state.join(' '));
   await page.keyboard.up('ArrowLeft');
+  await page.keyboard.up('ArrowRight');
   await page.waitForTimeout(250);
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
