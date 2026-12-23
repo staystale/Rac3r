@@ -12,7 +12,7 @@
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
 import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
 import { liquidLooksGlsl } from "./liquidglsl.ts";
-import { pieceStands } from "../world/liquids.ts";
+import { isPartlyWiped, pieceStands } from "../world/liquids.ts";
 import { FIX } from "../core/fixes.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
@@ -445,9 +445,33 @@ function maskWornCells(grid: FieldGrid, chunkX: number, chunkY: number) {
       else if (cell && grid.frosty) {
         maskCellSquares(grid, cellX, cellY, firstSq, mudCode(cell.base));
       }
+      if (cell && isPartlyWiped(cell) && !cellOwned(cell)) maskWipedSquares(grid, cell, firstSq);
     }
   }
 }
+
+/**
+ * Hides the small squares a tyre has taken off the field's own water in a cell (?oneliquid): the
+ * ground shows there, the rest of the cell is still the field's water.
+ * @param grid the grid
+ * @param cell the part wiped wear cell
+ * @param firstSq the chunk's first square
+ */
+function maskWipedSquares(grid: FieldGrid, cell: WearCell, firstSq: { x: number; y: number }) {
+  grid.owned = true;
+  for (let index = 0; index < CELL_SQ * CELL_SQ; index++) {
+    if (!wipedPiece(cell, index)) continue;
+    const sqX = cell.cx * CELL_SQ + index % CELL_SQ - firstSq.x;
+    const sqY = cell.cy * CELL_SQ + Math.floor(index / CELL_SQ) - firstSq.y;
+    if (sqX >= 0 && sqX < CHUNK_SQ && sqY >= 0 && sqY < CHUNK_SQ) {
+      grid.maskPixels[sqY * CHUNK_SQ + sqX] = 255;
+    }
+  }
+}
+
+/** Whether a tyre has taken small square `index` (row by row) off a cell's water (?oneliquid). */
+const wipedPiece = (cell: WearCell, index: number): boolean =>
+  FIX.oneliquid && cell.cover === 'wet' && !pieceStands(cell, index);
 
 /**
  * Masks one wear cell's squares in the chunk being computed: 255 (the tiles show it), or a mud
@@ -625,7 +649,9 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
         const x = (sqX + col + 0.5) * FIELD_SQ, y = (sqY + row + 0.5) * FIELD_SQ;
         const code = squareCode(x, y);
         const ground = cell ? cell.base : groundSurfaceAt(x, y).id;
-        cellMask[row * CELL_SQ + col] = code || !grid.frosty ? code : mudCode(ground);
+        const index = row * CELL_SQ + col;
+        cellMask[index] = cell && wipedPiece(cell, index) ? 255
+          : code || !grid.frosty ? code : mudCode(ground);
       }
     }
   }

@@ -14,6 +14,8 @@ import { paintLayers, artBase, fillSurface } from "./art.ts";
 import { puddleWater } from "./covers.ts";
 import { cellCoverOnGpu, fieldLaysCell } from "../../world/coverfield.ts";
 import { paintDeckCovers } from "./deckcovers.ts";
+import { FIX } from "../../core/fixes.ts";
+import { isPartlyWiped, pieceStands } from "../../world/liquids.ts";
 
 // the group key of worn cells that are now standing water over a ground
 const PUDDLE_KEY = 'puddle|';
@@ -78,7 +80,8 @@ function groupWornCells(groundCtx: GroundCtx, cells: Iterable<WearCell>, pass: s
   // handful of draw calls.
   const groups = new Map<string, WearGroup>();
   for (const cell of cells) {
-    const shows = shownAs(cell, pass);
+    const partly = isPartlyWipedScenery(cell, pass);
+    const shows = partly ? cell.base : shownAs(cell, pass);
     if (!shows) continue;
     const px0 = Math.round(toScreenX(cell.cx * WEAR_CELL)),
       py0 = Math.round(toScreenY(cell.cy * WEAR_CELL));
@@ -92,7 +95,8 @@ function groupWornCells(groundCtx: GroundCtx, cells: Iterable<WearCell>, pass: s
     if (!group) groups.set(groupKey, (group = {
       r: [], bx0: Infinity, by0: Infinity, bx1: -Infinity, by1: -Infinity,
     }));
-    group.r.push(px0, py0, px1 - px0, py1 - py0);
+    if (partly) pushWipedSquares(group, cell, groundCtx);
+    else group.r.push(px0, py0, px1 - px0, py1 - py0);
     // world bbox of the group, so its pattern is painted over these cells only. MEASURED
     // painting each group across the whole view (clip-only) cost the lab panels run
     // 236 -> 192 frames.
@@ -102,6 +106,36 @@ function groupWornCells(groundCtx: GroundCtx, cells: Iterable<WearCell>, pass: s
     group.by1 = Math.max(group.by1, (cell.cy + 1) * WEAR_CELL);
   }
   return groups;
+}
+
+/**
+ * Whether a cell is scenery water (painted in the tiles) the tyres have part wiped: ?oneliquid
+ * shows the ground over the small squares taken off, the rest is still the tiles' water.
+ * @param cell the cell
+ * @param pass 'base', 'cover' or null (a deck)
+ * @returns true when part of it is wiped
+ */
+function isPartlyWipedScenery(cell: WearCell, pass: string | null): boolean {
+  return FIX.oneliquid && pass === 'cover' && !!cell.fixed && cell.cover === 'wet'
+    && isPartlyWiped(cell);
+}
+
+/**
+ * Adds the screen rectangles of a part wiped cell's missing small squares to a group.
+ * @param group the group of the ground the cell shows
+ * @param cell the part wiped cell
+ * @param groundCtx the shared ground painter context
+ */
+function pushWipedSquares(group: WearGroup, cell: WearCell, groundCtx: GroundCtx): void {
+  const { toScreenX, toScreenY } = groundCtx, unit = WEAR_CELL / 3;
+  for (let index = 0; index < 9; index++) {
+    if (pieceStands(cell, index)) continue;
+    const left = cell.cx * WEAR_CELL + index % 3 * unit;
+    const top = cell.cy * WEAR_CELL + Math.floor(index / 3) * unit;
+    const px0 = Math.round(toScreenX(left)), py0 = Math.round(toScreenY(top));
+    group.r.push(px0, py0, Math.round(toScreenX(left + unit)) - px0,
+      Math.round(toScreenY(top + unit)) - py0);
+  }
 }
 
 /**
