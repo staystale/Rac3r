@@ -22,6 +22,8 @@ import type { CarStickers, StickerSpot } from '../stickers.ts';
 const TIER_NAMES: [SponsorTier | '', string][] = [['', 'ALL'], ['local', 'LOCAL'],
   ['national', 'NATIONAL'], ['big', 'BIG'], ['top', 'TOP'], ['maker', 'CAR MAKERS'],
   ['tyre', 'TYRES']];
+// a spot's button: compact, the spot's name over its brand
+const SMALL_BUTTON = 'min-width:0;min-height:40px;padding:4px 2px;font-size:11px;margin:0';
 // the sticker's picture on the screen, art px (22 x 16 at most) x this
 const THUMB_SCALE = 4;
 
@@ -68,13 +70,18 @@ function editStickers(menu: Menu, editor: Editor): void {
   const saved = (menu.profile.livery || {})[carId] || {};
   const worn: CarStickers = cleanStickers(saved.stickers);
   const state = { spot: spots[0].id, tier: 0 };
-  const view = addCarView(menu, panel, carId);
-  const spotRow = addElement(panel, 'div', '', 'row');
+  // (two columns on a wide screen, as the paint shop: the car left, the choices right)
+  const body = addElement(panel, 'div', '', 'garage'), left = addElement(body, 'div', '');
+  const right = addElement(body, 'div', '');
+  const view = addCarView(menu, left, carId);
+  const spotRow = addElement(right, 'div', '');
+  spotRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px';
   const spotButtons = spots.map((spot) => addButton(menu, spotRow, spot.name, () => {
     state.spot = spot.id;
     refresh();
-  }, 'cat'));
-  const box = addElement(panel, 'div', '', 'picker');
+  }));
+  spotButtons.forEach((button) => { button.style.cssText = SMALL_BUTTON; });
+  const box = addElement(right, 'div', '', 'picker');
   const tierValue = addStepRow(menu, box, 'TYPE', MENU_COL.good, () => stepTier(-1),
     () => stepTier(1));
   const brandValue = addStepRow(menu, box, 'BRAND', MENU_COL.accent, () => stepBrand(-1),
@@ -82,7 +89,7 @@ function editStickers(menu: Menu, editor: Editor): void {
   const thumb = trackCanvas(document.createElement('canvas'));
   thumb.style.cssText = 'image-rendering:pixelated;align-self:center;margin:6px auto;'
     + 'background:#23262e;border:2px solid #000';
-  panel.appendChild(thumb);
+  right.appendChild(thumb);
   const inTier = () => brands.filter((brand) => !TIER_NAMES[state.tier][0]
     || brand.tier === TIER_NAMES[state.tier][0]);
   // (the spot's sticker; NONE first, then the tier's brands)
@@ -103,8 +110,8 @@ function editStickers(menu: Menu, editor: Editor): void {
     spotButtons.forEach((button, index) => {
       const brand = brandOf(worn[spots[index].id] || '');
       button.style.outline = spots[index].id === state.spot ? '3px solid ' + MENU_COL.pick : 'none';
-      button.innerHTML = spots[index].name + `<span class="tag" style="color:#9fdc8a">${
-        brand ? brand.name.slice(0, 12) : ''}</span>`;
+      button.innerHTML = spots[index].name + `<br><span style="font-size:9px;color:#9fdc8a">${
+        brand ? brand.name : '&nbsp;'}</span>`;
     });
     tierValue.textContent = TIER_NAMES[state.tier][1];
     const brand = brandOf(worn[state.spot] || '');

@@ -39,7 +39,9 @@ export function addCarView(menu: Menu, parent: HTMLElement, carId: string): CarV
   const buttons = VIEWS.map(([view, label]) => addButton(menu, row, label, () => {
     chosen = view;
     show(last);
-  }, 'cat'));
+  }));
+  buttons.forEach((button) => { button.style.cssText = 'flex:1;min-width:0;min-height:36px;'
+    + 'padding:4px 2px;font-size:11px;margin:0'; });
   function show(dressed: Livery): void {
     // (Story: only the stickers a deal has given you)
     const livery = menu.storyCar ? storyLivery(dressed, storyStore().save) ?? {} : dressed;
