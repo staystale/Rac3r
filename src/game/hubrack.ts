@@ -16,12 +16,24 @@ import type { LevelObj } from '../cones/coneTypes.ts';
 // the tyres in each home stack (owner: a stack of 4)
 export const HOME_STACK_TYRES = 4;
 
+// the rack place the TYRE RACK looks at (null: none), marked in the scene
+let pickedSet: number | null = null;
+
+/**
+ * Marks one stack as the one looked at (none: no mark) and redraws the rack's stacks.
+ * @param index the rack place (0 is the oldest), or null
+ */
+export function pickStack(index: number | null): void {
+  pickedSet = index;
+  syncHomeRack();
+}
+
 /** @returns the stacks the rack asks for now: one a set, at its place, with its wear */
 function wantedStacks(): LevelObj[] {
   const sets = storyStore().save?.rack ?? [];
   const spots = rackSpots(sets.length);
   return sets.map((set, i): LevelObj => ({ kind: 'tyrestack', x: spots[i][0], y: spots[i][1],
-    rot: 0, tyres: HOME_STACK_TYRES, wear: meanWear(set), rack: i,
+    rot: 0, tyres: HOME_STACK_TYRES, wear: meanWear(set), rack: i, picked: i === pickedSet,
     brand: brandColourOf(tyreOf(set.tyre)) ?? undefined }));
 }
 
@@ -35,7 +47,7 @@ export function syncHomeRack(): void {
   const have = game.cones.list.filter((obj) => obj.rack !== undefined);
   const same = have.length === want.length && want.every((stack, i) => have[i].x === stack.x
     && have[i].y === stack.y && have[i].wear === stack.wear
-    && have[i].brand === stack.brand);
+    && have[i].brand === stack.brand && !!have[i].picked === stack.picked);
   if (same) return;
   game.cones.cull((obj) => obj.rack === undefined);
   game.cones.spawn(want);

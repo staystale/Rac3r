@@ -18,7 +18,8 @@ import { CLOCK, calendarAt, startEventClock } from "../world/clock.ts";
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
-import { beginStoryRun, endStoryRun, settleStoryRun, storyRunNow } from '../story/storyrun.ts';
+import { acceptStoryRun, beginStoryRun, endStoryRun, settleStoryRun, storyRunNow,
+  storySettlement } from '../story/storyrun.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
@@ -40,7 +41,7 @@ import { categoryThumbIds } from '../menu/tracks.ts';
 import { loadProfile, saveProfile } from '../menu/profile.ts';
 import type { Level } from '../world/types.ts';
 import type { HwLevel } from '../highway/hwtypes.ts';
-import type { ResultsActions, ResultsFlow } from '../menu/menutypes.ts';
+import type { ResultsActions, ResultsFlow, StoryCosts } from '../menu/menutypes.ts';
 import { driftQualOn, stepDriftQual } from './driftqual.ts';
 import { tandemLive } from './tandem.ts';
 import type { PlayedJingle } from '../menu/resultspulse.ts';
@@ -664,9 +665,24 @@ const endedOnLine = (flow: object): boolean => (flow as { endWhy?: string }).end
  * @param flow the finished flow
  * @returns the results action's story part (nothing when no Story run was paid)
  */
-function storyResultOf(flow: object): { story?: ResultsActions['story'] } {
+function storyResultOf(flow: object): { story?: ResultsActions['story']; costs?: StoryCosts } {
+  const costs = storyCostsOf();
+  if (costs) return { costs };
   const run = storyRunNow(), pay = run && endedOnLine(flow) ? settleStoryRun() : null;
   return run && pay ? { story: { name: run.version.name, pay } } : {};
+}
+
+/**
+ * ?storycosts: a Story run's costs for the results (the run has ended), or null.
+ * @returns the costs, or null (not a Story run, or the switch is off)
+ */
+function storyCostsOf(): StoryCosts | null {
+  const run = storyRunNow();
+  if (!FIX.storycosts || !run?.ended) return null;
+  return { name: run.version.name, settlement: () => storySettlement()!,
+    accept: () => {
+      acceptStoryRun();
+    } };
 }
 
 // RESULTS: 1.6 s after the race ends (the flag sweep), the podium then the table (menu.ts results)
@@ -693,6 +709,16 @@ export function stepResults() {
   shared.menu.results(flow as unknown as ResultsFlow,   // (done: its results are in)
     { name: LEVEL.name, restart: () => doRestart(), tracks: () => enterMenu(),
       menu: () => enterMenu(),
-      ...storyResultOf(flow),
+      ...storyResultOf(flow), ...bustedAction(flow),
       tableShown: jingle ? onceOf(jingle) : undefined });
+}
+
+/**
+ * ?storycosts: a bust ends the run with no RETRY.
+ * @param flow the finished flow
+ * @returns the results action's noRestart part
+ */
+function bustedAction(flow: object): { noRestart?: boolean } {
+  return FIX.storycosts && (flow as { endWhy?: string }).endWhy === 'busted'
+    ? { noRestart: true } : {};
 }

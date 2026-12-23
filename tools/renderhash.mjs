@@ -21,7 +21,16 @@
 // ground is rasterised on the CPU too (SwiftShader): ~3.5 min a level.
 // RAC3R_LAUNCH=rx[,key=value...]          extra launch options (rx: an RX race - the joker's lap
 //                                         panel line; a bare key is true, a number a number)
-// Not covered: the menu screens, other screen sizes, the desktop (pc) input mode.
+// RAC3R_VIEW=390x844                      the portrait phone (default 844x390)
+// RAC3R_FLAT=1                           no driving: the ground painted FLAT by the CPU painters
+//                                         (renderer.debugFlat round the start, and the thumbnail),
+//                                         the paths the GPU ground does not run
+// RAC3R_SHORT=1                          one capture (2 s), no damaged one
+// --dump                                  also print every capture as "PNG <name> <base64>" (a PC
+//                                         run's pictures come back through its output)
+// RAC3R_AT=x,y                            put the player car there before the run (a test ground)
+// --only also takes any other level id (a stage, a test ground): its run is as the circuits'.
+// Not covered: the menu screens, the desktop (pc) input mode.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +47,9 @@ addHighwayLevel();
 
 const SAVE_FILE = fileURLToPath(new URL('./.renderhash', import.meta.url));
 const SEED = 0x5eed;
-const FRAMES = [['t02', 120], ['t08', 480], ['t14', 840], ['t20', 1200]];
+// RAC3R_SHORT=1: the first capture only, no damaged one (a standing test ground)
+const FRAMES = process.env.RAC3R_SHORT ? [['t02', 120]]
+  : [['t02', 120], ['t08', 480], ['t14', 840], ['t20', 1200]];
 const STAGE_IDS = ['gen-forest-medium-mixed-1001', 'stage-sahara-sandpants'];
 const HIGHWAY_OPTS = { traffic: 1, litter: 1.5 };
 // RAC3R_LAUNCH: extra launch options, "key" (true) or "key=value" (a number when it is one)
@@ -60,6 +71,39 @@ const isPartial = () => !!onlyList() || !!SHARD;
 const CPU_RASTER_ARGS = [
   '--disable-gpu', '--disable-accelerated-2d-canvas', '--disable-gpu-rasterization',
 ];
+
+/**
+ * The CPU painters' flat pictures of a level: its ground round the player car and its thumbnail
+ * (the zone, lane, ribbon, patch and cover painters the GPU ground does not run).
+ * @param {import('playwright').Page} page the page
+ * @param {string[]} errors the page errors
+ * @param {string} id level id
+ * @returns {Promise<{name: string, png: Buffer}[]>} the captures
+ */
+async function flatShots(page, errors, id) {
+  const flat = await page.evaluate(() => {
+    const game = window.__game, car = game.car, half = [60, 40];
+    const out = game.renderer.debugFlat(car.x - half[0], car.y - half[1], car.x + half[0],
+      car.y + half[1], 4);
+    return { w: out.w, h: out.h, data: out.data };
+  });
+  const thumb = await page.evaluate(() => window.__game.renderer.thumbnail(512).toDataURL());
+  await page.context().close();
+  if (errors.length) throw new Error(`${id}: page error: ${errors[0]}`);
+  return [{ name: 'flat', png: Buffer.from(Uint8Array.from(flat.data)) },
+    { name: 'thumb', png: Buffer.from(thumb.split(',')[1], 'base64') }];
+}
+
+/**
+ * Page side: put the player car at a spot, standing, and the camera on it.
+ * @param {number[]} spot x and y, m
+ * @returns {void}
+ */
+function placeCar([x, y]) {
+  const game = window.__game;
+  Object.assign(game.car, { x, y, vx: 0, vy: 0 });
+  game.renderer.snap(game.car);
+}
 
 /**
  * Page side: damage the player car the way the game's crash code does (damage.ts hit from
@@ -129,6 +173,8 @@ async function runLevel(browser, base, id, endless) {
     ...LAUNCH_OPTS }]);
   // the game's restart arms the start with a real setTimeout: let it fire before stepping
   await page.waitForTimeout(SETTLE_MS);
+  if (process.env.RAC3R_AT) await page.evaluate(placeCar, process.env.RAC3R_AT.split(',').map(Number));
+  if (process.env.RAC3R_FLAT) return flatShots(page, errors, id);
   await page.evaluate(installDriver);
   const shots = [];
   let done = 0;
@@ -137,9 +183,11 @@ async function runLevel(browser, base, id, endless) {
     done = frame;
     shots.push({ name, png: await grab(page) });
   }
-  await page.evaluate(damageCar);
-  await page.evaluate(() => window.__rt.step(3));
-  shots.push({ name: 'damaged', png: await grab(page) });
+  if (!process.env.RAC3R_SHORT) {
+    await page.evaluate(damageCar);
+    await page.evaluate(() => window.__rt.step(3));
+    shots.push({ name: 'damaged', png: await grab(page) });
+  }
   await page.context().close();
   if (errors.length) throw new Error(`${id}: page error: ${errors[0]}`);
   return shots;
@@ -157,7 +205,9 @@ function levelList() {
   const stages = STAGE_IDS.filter((id) => L.LEVELS.some((lv) => lv.id === id));
   const ids = [...circuits.map((lv) => lv.id), ...stages];
   const all = [...ids.map((id) => ({ id, endless: false })), { id: 'highway', endless: true }];
-  const picked = only ? all.filter((lv) => only.includes(lv.id)) : all;
+  const known = (id) => all.some((lv) => lv.id === id) || L.LEVELS.some((lv) => lv.id === id);
+  const picked = only ? only.filter(known).map((id) => all.find((lv) => lv.id === id)
+    || { id, endless: false }) : all;
   return SHARD ? picked.filter((_lv, index) => index % SHARD.parts === SHARD.part - 1) : picked;
 }
 
@@ -213,6 +263,9 @@ async function main() {
       for (const shot of shots) {
         caps[`${id}-${shot.name}`] = sha(shot.png);
         if (shotsDir) writeFileSync(join(shotsDir, `${id}-${shot.name}.png`), shot.png);
+        if (process.argv.includes('--dump')) {
+          console.log(`PNG ${id}-${shot.name} ${shot.png.toString('base64')}`);
+        }
       }
       levels[id] = sha(shots.map((shot) => caps[`${id}-${shot.name}`]).join('\n'));
       const secs = ((Date.now() - began) / 1000).toFixed(1);

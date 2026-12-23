@@ -17,9 +17,10 @@ import { LEVEL } from '../world/state.ts';
 import { querySubtrackInto } from '../world/tyrewall.ts';
 import type { SubtrackHit } from '../world/types.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
-import { CODRIVER, LEAD_S } from '../core/codriver.ts';
+import { CODRIVER, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { game, shared } from './state.ts';
+import { reactionHolds, noteRoutineVoice, reactionOwnsDamage } from './codriverreact.ts';
 import { gateBook, nextGateHeading } from './gates.ts';
 
 /** One phrase: its idea (what it says), its clip, how long it runs (s) and its words. */
@@ -50,7 +51,8 @@ const OFF_M = 80, OFF_HOLD_S = 3;
 const OFF_MAX_SAID = 2;
 // the bearing to the next gate beyond this (rad) is a "bear left / right", under it a plain warning
 const BEAR_RAD = 0.35;
-// a hit of this much on the repair bill in one step is a big one
+// a hit of this much on the repair bill in one step is worth a word (with ?codriverreact the
+// word is for light damage only: below its HIT_BILL)
 const BIG_HIT_BILL = 150;
 // the last gate is called inside this many metres of it
 const LAST_GATE_M = 250;
@@ -252,7 +254,11 @@ function watch(nowS: number): void {
   if (missed > RUN.missed) RUN.event.missed = nowS;
   RUN.missed = missed;
   const bill = car.dmgBill || 0;
-  if (bill - RUN.bill >= BIG_HIT_BILL && state === 'running') RUN.event.damage = nowS;
+  const step = bill - RUN.bill;
+  // (?codriverreact: a big hit or a roll is the crash reaction's; this is light damage only)
+  if (step >= BIG_HIT_BILL && state === 'running' && !reactionOwnsDamage(step, nowS)) {
+    RUN.event.damage = nowS;
+  }
   RUN.bill = bill;
   if (state === 'done' && !RUN.called.has('finish')) {
     RUN.called.add('finish');
@@ -272,7 +278,7 @@ export function stepDakarVoice(): void {
   if (RUN.level !== LEVEL || game.stage.state === 'ready') resetRun();
   if (game.stage.state === 'ready') return;
   watch(nowS);
-  if (nowS < RUN.freeAtS || nowS - RUN.lastEndS < GLOBAL_GAP_S) return;
+  if (nowS < RUN.freeAtS || nowS - RUN.lastEndS < GLOBAL_GAP_S || reactionHolds(nowS)) return;
   const speed = Math.hypot(game.car.vx, game.car.vy);
   const lookM = LEAD_S[CODRIVER.timing] * AHEAD_K * Math.max(speed, MIN_SPEED_MS);
   for (const idea of PRIORITY) {
@@ -302,9 +308,10 @@ function say(due: Due, idea: string, nowS: number, speed: number): void {
   delete RUN.event[idea];
   const muted = CODRIVER.muted;
   if (!muted) {
-    sfx('dakarvoice-' + phrase.clip);
+    sfx('dakarvoice-' + phrase.clip, { gainDb: coDriverGainDb() });
     RUN.freeAtS = nowS + phrase.durS;
     RUN.lastEndS = RUN.freeAtS;
+    noteRoutineVoice(RUN.freeAtS);
   }
   DAKARVOICE_LOG.push({ atS: +nowS.toFixed(2), idea: due.group, text: phrase.text,
     what: muted ? 'muted' : 'play', why: due.why, offM: +hit.dist.toFixed(0),

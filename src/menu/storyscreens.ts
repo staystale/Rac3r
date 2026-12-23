@@ -7,7 +7,7 @@ import { showMissionList } from './missionsheet.ts';
 import { missionsOf } from '../missions/engine.ts';
 import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
-import { HOMES } from '../story/homes.ts';
+import { HOMES, nextHome } from '../story/homes.ts';
 import { addStrip } from './storystrip.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { FIX } from '../core/fixes.ts';
@@ -157,6 +157,18 @@ export function showMore(menu: Menu, ways: HomeWays): void {
   addButton(menu, panel, '◀ BACK', ways.home);
 }
 
+/** The NEXT HOME bar: the rep so far toward the rep the next home opens at. */
+function addNextHomeBar(panel: HTMLElement, rep: number): void {
+  const next = nextHome(rep);
+  const box = addElement(panel, 'div', '', 'hcap hnext');
+  const bar = addElement(box, 'div', '', 'hbar');
+  addElement(bar, 'i', '').style.width = (next.need ? Math.round(100 * next.have / next.need) : 100)
+    + '%';
+  const row = addElement(box, 'div', '', 'hrow');
+  addElement(row, 'span', next.home ? 'NEXT HOME: ' + next.home.name : 'TOP HOME');
+  addElement(row, 'span', 'REP ' + rep + (next.home ? '/' + next.home.rep : ''));
+}
+
 /** HOMES: each home, the rep it opens at and the cars it holds (story/homes.ts). */
 function showHomes(menu: Menu, ways: HomeWays): void {
   const panel = pane(menu);
@@ -164,6 +176,7 @@ function showHomes(menu: Menu, ways: HomeWays): void {
   addElement(panel, 'div', 'YOUR HOME GROWS WITH YOUR REP. EACH ONE IS A NEW HUB SCENE, WITH ROOM '
     + 'FOR MORE CARS.', 'sub');
   const rep = storyStore().save?.rep ?? 0;
+  addNextHomeBar(panel, rep);
   HOMES.forEach((home, index) => rowButton(menu, panel, home.name + (index === 0 ? ' ✓' : ''),
     (index === 0 ? 'START · ' : 'REP ' + home.rep + ' · ') + home.cars
       + (home.cars === 1 ? ' CAR' : ' CARS'), () => undefined,

@@ -91,5 +91,5 @@ export function raceAeroOf(ref: string,
  * @returns x the road car's measured grip
  */
 export const planGripOf = (gripLat: number, tyre: { grip: Record<string, number> }): number =>
-  // (?wideline: the plan reads the fitted tyre per surface itself - ai/line.ts profileOf)
-  FIX.wideline ? gripLat : gripLat * Math.max(tyre.grip.tarmac, tyre.grip.gravel);
+  // (?wideline, ?aityres: the plan reads the fitted tyre per surface itself - ai/line.ts profileOf)
+  FIX.wideline || FIX.aityres ? gripLat : gripLat * Math.max(tyre.grip.tarmac, tyre.grip.gravel);

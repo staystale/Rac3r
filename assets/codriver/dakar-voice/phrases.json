@@ -4,169 +4,169 @@
   {
    "idea": "gate",
    "clip": "p00",
-   "durS": 0.88,
+   "durS": 0.64,
    "text": "Gate ahead."
   },
   {
    "idea": "gate",
    "clip": "p01",
-   "durS": 0.8,
+   "durS": 0.75,
    "text": "Gate coming up."
   },
   {
    "idea": "gate",
    "clip": "p02",
-   "durS": 1.71,
+   "durS": 1.28,
    "text": "Next gate, keep going."
   },
   {
    "idea": "offleft",
    "clip": "p03",
-   "durS": 1.27,
+   "durS": 1.07,
    "text": "Off course, bear left."
   },
   {
    "idea": "offleft",
    "clip": "p04",
-   "durS": 1.71,
+   "durS": 1.44,
    "text": "You're going off course, bear left."
   },
   {
    "idea": "offright",
    "clip": "p05",
-   "durS": 1.52,
+   "durS": 1.18,
    "text": "Off course, bear right."
   },
   {
    "idea": "offright",
    "clip": "p06",
-   "durS": 1.51,
+   "durS": 1.34,
    "text": "You're going off course, bear right."
   },
   {
    "idea": "offcourse",
    "clip": "p07",
-   "durS": 1.6,
+   "durS": 1.4,
    "text": "You're going off course, mind that."
   },
   {
    "idea": "offcourse",
    "clip": "p08",
-   "durS": 1.7,
+   "durS": 1.27,
    "text": "Off course, check the compass."
   },
   {
    "idea": "missed",
    "clip": "p09",
-   "durS": 1.49,
+   "durS": 1.26,
    "text": "Missed the gate, that'll cost us."
   },
   {
    "idea": "missed",
    "clip": "p10",
-   "durS": 1.75,
+   "durS": 1.27,
    "text": "We missed one, keep pushing."
   },
   {
    "idea": "missed",
    "clip": "p11",
-   "durS": 1.8,
+   "durS": 1.47,
    "text": "Missed a gate, that's a penalty."
   },
   {
    "idea": "dunes",
    "clip": "p12",
-   "durS": 1.35,
+   "durS": 1.09,
    "text": "Big dune, ease off."
   },
   {
    "idea": "dunes",
    "clip": "p13",
-   "durS": 1.36,
+   "durS": 1.09,
    "text": "Dunes ahead, careful."
   },
   {
    "idea": "dunes",
    "clip": "p14",
-   "durS": 2.1,
+   "durS": 1.65,
    "text": "Soft sand ahead, keep the revs up."
   },
   {
    "idea": "rocks",
    "clip": "p15",
-   "durS": 1.35,
+   "durS": 1.13,
    "text": "Rocks ahead, careful."
   },
   {
    "idea": "rocks",
    "clip": "p16",
-   "durS": 1.52,
+   "durS": 1.03,
    "text": "Rocks, watch your line."
   },
   {
    "idea": "rocks",
    "clip": "p17",
-   "durS": 1.4,
+   "durS": 1.2,
    "text": "Rough ground ahead, easy."
   },
   {
    "idea": "lastgate",
    "clip": "p18",
-   "durS": 1.55,
+   "durS": 1.29,
    "text": "Last gate, then the finish."
   },
   {
    "idea": "lastgate",
    "clip": "p19",
-   "durS": 1.42,
+   "durS": 1.27,
    "text": "Final gate, then home."
   },
   {
    "idea": "damage",
    "clip": "p20",
-   "durS": 2.3,
+   "durS": 1.9,
    "text": "Easy, easy, we're taking damage."
   },
   {
    "idea": "damage",
    "clip": "p21",
-   "durS": 1.71,
+   "durS": 1.21,
    "text": "That was a big one, careful."
   },
   {
    "idea": "damage",
    "clip": "p22",
-   "durS": 2.2,
+   "durS": 1.65,
    "text": "Careful, the car won't take much of that."
   },
   {
    "idea": "finish",
    "clip": "p23",
-   "durS": 1.85,
+   "durS": 1.26,
    "text": "That's the finish, well done."
   },
   {
    "idea": "finish",
    "clip": "p24",
-   "durS": 1.56,
+   "durS": 1.24,
    "text": "Finish, good stage."
   },
   {
    "idea": "finish",
    "clip": "p25",
-   "durS": 1.9,
+   "durS": 1.52,
    "text": "Across the line, nice drive."
   },
   {
    "idea": "praise",
    "clip": "p26",
-   "durS": 1.32,
+   "durS": 0.87,
    "text": "Good, nice line."
   },
   {
    "idea": "praise",
    "clip": "p27",
-   "durS": 1.55,
+   "durS": 0.97,
    "text": "Back on course, nice."
   }
  ]

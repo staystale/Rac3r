@@ -2,7 +2,8 @@
 // Real-game pictures at both phone sizes, day and night, with 0, 1, 5 and 20 sets on the rack
 // (and a full 100), the home's frame cost with 0 and 20 sets, and a check that the stacks follow
 // the rack as sets are added and removed without a rebuild.
-// node tools/scratch/_homestacks.mjs [part]   part: shots | cost | live (default: all)
+// node tools/scratch/_homestacks.mjs [part]   part: shots | rack | cost | live (default: all but
+// rack, which needs OWN=1 to own the car; COUNTS sets the rack sizes)
 // Pictures go to tools/scratch/homestacks-shots/. COUNTS=0,1,5,20 CAR=<id> CPU=4 EXTRA=&x=1
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -10,7 +11,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 const OUT = new URL('./homestacks-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
-const want = (name) => part === 'all' || part === name;
+const want = (name) => (part === 'all' && name !== 'rack') || part === name;
 const COUNTS = (process.env.COUNTS || '0,1,5,20,100').split(',').map(Number);
 const CAR = process.env.CAR || 'hatch-rwd';
 const CPU = Number(process.env.CPU || 4);
@@ -56,7 +57,12 @@ async function openHome(width, height, count, query) {
   await page.goto(`${server.url}/?touch=1${base}${query}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
   await page.waitForTimeout(2500);
-  await page.evaluate(() => { window.__game.menu.profile.name = 'RIDER'; });
+  await page.evaluate(async () => {
+    window.__game.menu.profile.name = 'RIDER';
+    const store = await import('/src/story/store.ts'), saves = await import('/src/story/save.ts');
+    const levels = await import('/src/carlevels.ts'), save = store.storyStore().save;
+    if (!save.owned.length) saves.addOwnedCar(save, 'hatch-rwd', 'good', levels.stockLevels('hatch-rwd'));
+  });
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 240000 });
@@ -81,6 +87,35 @@ if (want('shots')) {
       console.log('shot', name, width, height, 'sets', count, JSON.stringify(found));
       await context.close();
     }
+  }
+}
+
+if (part === 'rack') {
+  // GARAGE > TYRE RACK on a phone, both ways up: the view frames the car and the stacks
+  for (const [width, height] of SIZES) for (const count of COUNTS) {
+    const { page, context } = await openHome(width, height, count, '&night=0');
+    await page.locator('.hmenu button', { hasText: /GARAGE/ }).first().click();
+    await page.waitForTimeout(2500);
+    await page.locator('button', { hasText: /^TYRE RACK$/ }).first().click();
+    await page.waitForTimeout(2500);
+    const found = await stacksAt(page);
+    await page.screenshot({ path: `${OUT}rack${count}-${width}x${height}.png` });
+    console.log('rack panel', count, JSON.stringify(found));
+    // a set selected near each end of the rows (the list is newest first): the view goes to its stack
+    for (const [name, which] of count >= 20 ? [['first', 0], ['last', count - 1]] : []) {
+      await page.evaluate((at) => {
+        const rows = [...document.querySelectorAll('#menu .pane div')].filter((div) =>
+          div.style.display === 'flex' && div.querySelector('button'));
+        rows[at].scrollIntoView();
+        rows[at].click();
+      }, which);
+      await page.waitForTimeout(2000);
+      const picked = await page.evaluate(() => window.__game.cones.list.filter((obj) => obj.picked)
+        .map((obj) => obj.rack));
+      await page.screenshot({ path: `${OUT}rack${count}-sel-${name}-${width}x${height}.png` });
+      console.log('selected row', name, 'stack marked', JSON.stringify(picked));
+    }
+    await context.close();
   }
 }
 

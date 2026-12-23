@@ -23,7 +23,7 @@ import { onTrack } from "../world/tyrewall.ts";
 import { clearOfUnder, trackSpotOf } from "../world/trackunder.ts";
 import { startHeld, carHeld } from './order.ts';
 import { restOnGround } from '../ai/formation.ts';
-import { queueInput } from './stagequeue.ts';
+import { queueInput, startFromLine } from './stagequeue.ts';
 import { RESET_BACK, RESET_ANG } from './session.ts';
 import { shared, game } from './state.ts';
 import { tandemAskFor } from './tandem.ts';
@@ -252,6 +252,8 @@ export function stepAIPhysics(entry: AiEntry, want: CarInput, dt: number) {
   // (its trailer lined up again behind a car put back - physics/trailer.ts)
   const rig = car as unknown as Tractor;
   if (rig.trailer) hitchTrailer(rig);
+  // (a stage's late starter queued off the road is placed on the line at its green)
+  startFromLine(entry);
   let brake = 0;
   // (a held car is off at once: no start lights)
   const held = !entry.held && (LEVEL.stage ? carHeld(car) : startHeld());

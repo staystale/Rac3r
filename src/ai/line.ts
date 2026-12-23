@@ -607,8 +607,9 @@ export function profileOf(
 ): SpeedProfile {
   const { id: carId, gripG, brakeG } = carGrip(spec);
   const { kCorner, kBrake } = planGrips(spec, kBo, paceK);
-  // (?wideline: the plan reads whatever tyre is fitted, per surface - tyreGrips)
-  const tyre = FIX.wideline && path.closed ? spec.tyre : null,
+  // (?wideline on a circuit, ?aityres on any road: the plan reads whatever tyre is fitted, per
+  // surface - tyreGrips)
+  const tyre = (FIX.wideline && path.closed) || FIX.aityres ? spec.tyre : null,
     key = carId + ':' + kCorner + ':' + kBrake + (tyre ? ':' + tyre.id + ':' + gripG : '');
   if (path.wetEpoch !== groundEpoch() || !path.muPlan) regripPath(path);
   if (path.prof[key]) return path.prof[key];

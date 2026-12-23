@@ -22,6 +22,7 @@ import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from
 import { showMainMenu } from './tracks.ts';
 import { activeCarOf, levelsStoreOf, tyreSetOf } from './storycars.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
+import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
 import { buySet, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
@@ -213,6 +214,9 @@ export function showGarage(menu: Menu, back?: () => void) {
   addElement(panel, 'div', menu.storyCar ? (FIX.storymoney ? 'YOUR CARS · PARTS COST MONEY'
     : 'YOUR CARS · TRYING A PART IS FREE')
     : 'TEST GARAGE · free to try', 'sub');
+  // (?storycosts: a car that owes repairs says DAMAGED at the top, with its REPAIR button)
+  const showRepair = addRepairRow(menu, panel, () => garageCarId(menu), () => showGarage(menu));
+  showRepair();
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)
   // (landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)
@@ -264,6 +268,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     showStats();
     showSelect();
     showTrailer();
+    showRepair();
     showPaintLock();
     showRimsLock();
     return car;

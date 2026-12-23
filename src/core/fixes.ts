@@ -238,15 +238,17 @@ export const FIX = {
   sponsorboards: atLoad('sponsorboards'),
   // ?stagesigns=1 (owner 12-22: stage signs upside down, in odd places, in an old style): every
   // sign board reads the right way up (turned half a circle when the road runs west, as a
-  // footbridge's label), and the road warning boards (STOP, CREST, JUMP, DIP; sponsorboards.ts
-  // isRoadWarning) are not drawn, lit or solid on any level - the yellow crest and dip signs
-  // (world/crestsigns.ts) warn of jumps; every other board stays; off, the boards as they were
+  // footbridge's label), and every old-style dark label board (SPECTATORS, a place name, FINISH,
+  // STOP, JUMP, RAC3R; sponsorboards.ts isOldBanner) is not drawn, lit or solid on any level - the
+  // yellow crest and dip signs (world/crestsigns.ts) warn of jumps; a sponsor picture, a small
+  // sign, an exit panel and a test level's kept sign stay; off, the boards as they were
   stagesigns: atLoad('stagesigns'),
   // ?trackdressing=1 (owner 12-22: sponsor dressing like a real track has): approved sponsor
   // boards on the barrier lines of circuits and rallycross tracks, a sponsor banner on every
   // start and finish gantry, banners at a stage's hairpins and crowd spots, boards on a joker
-  // lane (world/trackdressing.ts); a board lying on the road is moved off it; never on a road,
-  // never on a built jump; off, the tracks as they were
+  // lane (world/trackdressing.ts); a board lying on the road is moved off it; with ?stagesigns a
+  // sponsor board stands where an old label board marked a spectator area, a start or finish, a
+  // corner; never on a road, never on a built jump; off, the tracks as they were
   trackdressing: atLoad('trackdressing'),
   // ?dakarvoice=1 (owner 12-21: a Dakar co-driver of general phrases, not pace notes): on a Dakar
   // stage the co-driver voice says a few phrases - gate ahead, off course (bear left / right),
@@ -254,6 +256,16 @@ export const FIX = {
   // assets/codriver/dakar-voice/ (game/dakarvoice.ts); the CO-DRIVER mute and timing apply and
   // nothing is drawn; off, a Dakar stage is silent as it was
   dakarvoice: atLoad('dakarvoice'),
+  // ?codriverreact=1 (owner 12-22: the co-drivers react to a crash and now and then complain):
+  // on a rally stage with pace notes and, with ?dakarvoice=1, on a Dakar stage the co-driver
+  // says a reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a
+  // short complaint now and then (sand in his eyes; mud on the windscreen); clips in
+  // assets/codriver/reactions/ (game/codriverreact.ts); a reaction cuts a routine call off; the
+  // CO-DRIVER mute applies and nothing is drawn; the CO-DRIVER screen gets a VOLUME slider
+  // (every co-driver clip, default 75 %); the Dakar "taking damage" phrase stays for light
+  // damage only (a big hit or a roll is the crash reaction's: one voice a hit); off, the
+  // co-drivers as they were
+  codriverreact: atLoad('codriverreact'),
   // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
   // pixels as before the smoothing, for the before / after pictures
   stickerrough: atLoad('stickerrough'),
@@ -276,6 +288,13 @@ export const FIX = {
   // tyres for free as it was and EVENTS shows the locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
+  // ?storycosts=1 (owner 12-22; with ?storymoney the Story highway run's results settle on
+  // ACCEPT: PAID in, REPAIRS and FINES out as BANK lines, the car whole; RETRY = the attempt never
+  // happened; a car you cannot pay for keeps its owed repairs and is locked until repaired in the
+  // garage; fines show in pounds; story/runcosts.ts, story/repairbill.ts). BUSTED ends the run
+  // unpaid with no restart, Story and Test alike. Off: pay at the finish, fines in dollars,
+  // a bust resets the car and the run goes on
+  storycosts: atLoad('storycosts'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
   // SELL opens FLOGGER, a parody used-car site: a swiped stack of adverts (a random car, condition,
   // spec and price, each with a shelf life: it ends and a new one replaces it), a SAVED list, and a
@@ -313,6 +332,11 @@ export const FIX = {
   // own rate"): a tyre on a liquid cools toward the air - milk 0.17, fuel 0.10, oil 0.08 1/s, as
   // wet ground's 0.18 (world/wet.ts liquidSurface); off, liquids only cost grip, as before
   fluidcool: atLoad('fluidcool'),
+  // ?oneliquid=1 (owner 12-22: "water, milk, fuel and oil: one system, always the same"): the four
+  // liquids share one wipe rule (a chance a pass clears the cell, each liquid's own: water ~2.6
+  // passes, the others ~16), one drying rule (fuel quickest, oil barely), rain thinning the spilled
+  // ones slowly, spray and tyre marks for all, one look in the field's shader (world/liquids.ts)
+  oneliquid: atLoad('oneliquid'),
   // ?saltsplit=1 (owner 12-22: "only ever different surfaces if they look and behave different"):
   // SALT CRUST whiter and saltier, a pass harder to break, mostly to dirt; SALT LAKE the cracked
   // playa look, a touch less grip, mostly to mud (sometimes dirt or gravel) - the alley's lane and
@@ -320,6 +344,16 @@ export const FIX = {
   // (dakarfield.ts; owner 12-22) (world/surfaces.ts, wear.ts, dig.ts, dakarplaya.ts,
   // render/ground/art.ts); off, both as the salt crust was
   saltsplit: atLoad('saltsplit'),
+  // ?fieldbase=1 (owner 12-22: the salt crust "drawn the same way all the other surfaces are
+  // drawn"): a ground field's SALT (Dakar's salt pans) is painted as every zone is - its own base
+  // colour, then its texture marks (render/ground/fieldpaint.ts); sand, gravel, dirt and mud keep
+  // their look (owner); off, only the marks, over the level's base ground
+  fieldbase: atLoad('fieldbase'),
+  // ?zoneart=1 (owner 12-22: one surface-drawing system): a zone drawn as another look (zone.art)
+  // paints that look's pattern in EVERY shape, as a rotated or outlined one does; a plain or
+  // rounded one painted that look's base colour under its own surface's pattern (the alley's kerb
+  // lane: concrete colour, no pattern); off, as it was (render/ground/zones.ts zoneLayersId)
+  zoneart: atLoad('zoneart'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
@@ -335,4 +369,27 @@ export const FIX = {
   // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
   // as it was
   tyrebrand: atLoad('tyrebrand'),
+  // ?soundvariants=1 (owner 12-22): sounds vary - every material's hit has 2 or more recordings
+  // picked at random (crashmaterials.ts VARIANT_LAYER_KEYS), the car's light / medium / heavy crash
+  // and the tyre thud 3 / 3 / 3 / 3, the ice's two speed bands a second recording each, an animal's
+  // call is random per hit; materials that had no sound get one (concrete, plastic, paper, cloth,
+  // metal) and the kinds with none are given a material; a rail's scrape sound plays only for a
+  // glancing hit on a barrier, a straight hit plays the car's crash alone (crashtable.ts
+  // CRASH_GLANCE); off, as it was
+  soundvariants: atLoad('soundvariants'),
+  // ?towing=1 (NOTES "OWNER 12-22 TOWING"; physics only so far, no menu): any car can tow a body
+  // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
+  // and the artic's trailer is as it was
+  towing: atLoad('towing'),
+  // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
+  // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
+  // track temperature, from the player's own tyre list and fit rules, within a budget and with an
+  // error that follow its skill (ai/tyrechoice.ts); the speed plan of every road reads the fitted
+  // tyre per surface (ai/line.ts profileOf), stages as circuits do with ?wideline; off, as before
+  aityres: atLoad('aityres'),
+  // ?stagetiming=1 (owner 12-23, option B): a stage car home before your green gets its time from
+  // the driven / plan ratio MEASURED for the stage's conditions (dry, wet, mud, snow, ice:
+  // ai/stagetiming.ts), not plan x 1.05; the same ratio starts the field's own (raceflow.ts
+  // fieldRatio) and gives way to it as driven cars finish; off, as before
+  stagetiming: atLoad('stagetiming'),
 };

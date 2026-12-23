@@ -71,8 +71,10 @@ export function onlyList() {
  * @returns {Promise<import('playwright').Page>} the page
  */
 export async function openPage(browser, base, id, errors, extra = '', scale = 3) {
+  // RAC3R_VIEW=390x844: the portrait phone (default the landscape 844x390)
+  const [width, height] = (process.env.RAC3R_VIEW || '844x390').split('x').map(Number);
   const ctx = await browser.newContext({
-    viewport: { width: 844, height: 390 }, deviceScaleFactor: scale, isMobile: true, hasTouch: true,
+    viewport: { width, height }, deviceScaleFactor: scale, isMobile: true, hasTouch: true,
   });
   const page = await ctx.newPage();
   page.on('pageerror', (err) => errors.push(String(err)));
@@ -103,6 +105,8 @@ export function launchLevel([id, opts]) {
  */
 export async function installDriver() {
   const game = window.__game;
+  // (a level with no track, the test grounds, has nothing to drive: the car stays where it is)
+  if (!game.level.subtrack) return;
   const auto = await import('/src/ai/autodrive.ts');
   const driver = auto.createAutoDriver(game.level.subtrack);
   game.input.update = () => ({

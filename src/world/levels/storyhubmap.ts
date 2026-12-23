@@ -65,28 +65,28 @@ export const ISLAND_Y = { north: -SITE.y1 + CARAVAN_OFF_M, south: SITE.y1 - CARA
 export const islandRowX = (): number[] => Array.from({ length: 7 }, (unused, i) =>
   -56 + PITCH_GAP_M * i);
 
-// the JOKER ARROW on the site road in front of your pitch, pointing the way out (tap: EVENTS)
-export const EXIT_ARROW = { x: 44, y: SITE.y1, rot: 0, len: 10 };
 
 // m: the tyre rack's stacks stand on a grid this far apart (a stack is 0.96 m across: a gap
 // this wide lets each read as its own stack from the home's height), the first row this far
-// south of the vehicle's line (clear of its sides) and the first column this far east of the
+// south of the vehicle's line (clear of its sides and doors), the first column this far back from
+// the vehicle's nose end (level with the parked vehicle) and the last column this far east of the
 // static's middle (clear of its end and the bin beside it)
-const RACK = { gapM: 1.5, firstRowM: 3.8, firstColM: 8.5, edgeM: 1 };
+const RACK = { gapM: 1.5, firstRowM: 3.8, nearNoseM: 1.5, lastColM: 8.5 };
 
 /**
- * Where the rack's stacks stand: tidy rows on your pitch's hardstanding, east of the static and
- * south of the vehicle's line, one stack to a set. The rows are as long as the pad allows and
- * the sets are shared out evenly between the rows (20 sets: two rows of ten); a rack bigger than
- * the pad holds runs on south.
+ * Where the rack's stacks stand: tidy rows on your pitch's hardstanding, in the gap between the
+ * parked vehicle and the static, the first stack by the vehicle's nose end and the rows running
+ * toward the house, one stack to a set. The rows are as long as the gap allows and the sets are
+ * shared out evenly between the rows (20 sets: two rows of ten); a rack bigger than the pad
+ * holds runs on south.
  * @param count how many sets the rack holds
- * @returns the stacks' places in rack order (row by row), m
+ * @returns the stacks' places in rack order (row by row, from the vehicle's end), m
  */
 export function rackSpots(count: number): Point[] {
   const mine = myPitch();
-  const firstX = mine.caravan.x + RACK.firstColM;
-  const padCols = Math.floor((mine.endX - RACK.edgeM - firstX) / RACK.gapM) + 1;
+  const startX = mine.noseX - RACK.nearNoseM, houseX = mine.caravan.x + RACK.lastColM;
+  const padCols = Math.floor((startX - houseX) / RACK.gapM) + 1;
   const rows = Math.ceil(count / padCols), cols = Math.ceil(count / Math.max(1, rows));
-  return Array.from({ length: count }, (unused, i) => [firstX + (i % cols) * RACK.gapM,
+  return Array.from({ length: count }, (unused, i) => [startX - (i % cols) * RACK.gapM,
     mine.y + RACK.firstRowM + Math.floor(i / cols) * RACK.gapM]);
 }

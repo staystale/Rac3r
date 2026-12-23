@@ -7,8 +7,9 @@ import { BIG_HIT_CHANCE } from '../src/physics/punctures.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_SCRAPE, SCRAPE_HARD_KINDS, SCRAPE_SOFT_KINDS, PART_KINDS,
   PART_TIERS, NON_PART_KINDS } from '../src/crashtable.ts';
 import { DEBRIS, OBJ_REST } from '../src/cones/coneConsts.ts';
-import { CRASH_MATERIAL, CRASH_LOOSE_KINDS, CRASH_SMASH_AT, MATERIAL_LAYER, LAYER_TRIM }
-  from '../src/crashmaterials.ts';
+import { CRASH_MATERIAL, CRASH_LOOSE_KINDS, CRASH_SMASH_AT, MATERIAL_LAYER, LAYER_TRIM,
+  VARIANT_KIND_MATERIAL } from '../src/crashmaterials.ts';
+import { FIX } from '../src/core/fixes.ts';
 
 const types = readFileSync(new URL('../src/world/types.ts', import.meta.url), 'utf8');
 const barrierKinds = [...(/export type BarrierKind = ([^;]*);/.exec(types)?.[1] ?? '')
@@ -18,7 +19,9 @@ const barrierKinds = [...(/export type BarrierKind = ([^;]*);/.exec(types)?.[1] 
 // bone sheds; and every loose object of cones/)
 const EXTRA_KINDS = ['marshal', 'streetlight', 'floodlight', 'parkedcar', 'plane', 'hangar', 'garagerow',
   'slat', 'bridge', 'tunnel', 'pulp', 'bones'];
+// (with ?soundvariants / SOUNDVARIANTS=1: the kinds the solid builders make that had no sound)
 const universe = new Set([...Object.keys(BIG_HIT_CHANCE), ...barrierKinds, 'lamp', ...EXTRA_KINDS,
+  ...(FIX.soundvariants ? Object.keys(VARIANT_KIND_MATERIAL) : []),
   ...Object.keys(DEBRIS), ...Object.keys(OBJ_REST)]);
 const manifest = JSON.parse(readFileSync(new URL('../assets/sound/manifest.json',
   import.meta.url), 'utf8'));

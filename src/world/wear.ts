@@ -6,8 +6,7 @@ import { bellyDepth } from "./belly.ts";
 import { SURFACES, VERGE_W, TRAP_STEPS, SURFACE_TRAP, type SurfaceId } from "./surfaces.ts";
 import { dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine,
   surfaceById } from "./wet.ts";
-import { passOilCell } from "./oil.ts";
-import { dragWater } from "./waterdrag.ts";
+import { passLiquidCell } from "./liquids.ts";
 import { passGlassCell } from "./debris.ts";
 import { notePass } from "./pass.ts";
 import { WEATHER } from "./weather.ts";
@@ -93,7 +92,7 @@ export function dryAmount(tyreTemp: number): number {
 // the chance a pass churns standing water into a soft (WATER_MIX) base; the 3rd pass always does
 export const WATER_CHURN_CHANCE = 0.4;
 // what a churned puddle leaves behind, by the base it lay on
-const WATER_MIX: Record<string, string> = {
+export const WATER_MIX: Record<string, string> = {
   grass: 'mud', grassShort: 'mud', grassLong: 'mud', bush: 'mud', dirt: 'mud', mud: 'thickMud',
   sand: 'gravel', gravel: 'dirt', salt: 'mud', saltlake: 'mud',
 };
@@ -289,7 +288,7 @@ export function getCell(cellX: number, cellY: number, always = false): WearCell 
  * @param cell the wear cell (changed in place)
  * @param tyreTemp the tyre temperature (C)
  */
-function passWetCell(cell: WearCell, tyreTemp: number): void {
+export function passWetCell(cell: WearCell, tyreTemp: number): void {
   if (cell.standing && WATER_MIX[cell.base]
     && (++cell.passes >= 3 || Math.random() < WATER_CHURN_CHANCE)) cell.dry = 1;
   else cell.dry += cell.standing ? puddleClearBy(tyreTemp) : dryAmount(tyreTemp);
@@ -341,8 +340,7 @@ export function passCell(cell: WearCell, tyreTemp = 18): void {
   const wet = damp >= WET_WEAR_FROM;
   if (cell.cover === 'snow') {
     passWinterSnow(cell, wet, SNOW_TO_ICE);
-  } else if (cell.cover === 'wet') { if (!dragWater(cell)) passWetCell(cell, tyreTemp); }
-  else if (isLiquidCover(cell.cover)) passOilCell(cell);
+  } else if (cell.cover === 'wet' || isLiquidCover(cell.cover)) passLiquidCell(cell, tyreTemp);
   else if (cell.cover === 'glass') passGlassCell(cell);
   else if (packedSnowWears(cell.cover || cell.base)) passPackedSnowCell(cell, wet);
   else if (cell.cover === 'ice') {

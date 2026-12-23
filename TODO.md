@@ -4,7 +4,19 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
+## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
+- SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
+- SLOW START (GB report, worker/bootload): the phone loads ONE bundle (__bundle.js, 1.6 MB gzip; venue data 0.5 MB of it), not the 35 MB module path my first test measured (correction told to the owner). The 40 % stall is the boot bar's guess (share from the last load, parks at ~0.45) while the MENU RACE's level + AI line build (5-12 s at CPU x4: covers/patches 1.3 s, line smoothing 2.2 s); the bundle is re-downloaded every load (no-store). MORNING ASK: (A) bar keeps moving honestly; (B) serve.mjs: ETag/no-cache (repeat load ~0) + brotli (-23 %) - needs the owner's OK (his server); (C) lazy venue data (-32..46 % bundle, bigger change); also whether to make the menu race build lighter/later.
+- F1-08 'white line': the rim-scrape mark (metalscrape.ts MARK_GOUGE, a pale line laid behind a wheel on its rim on hard ground) - MORNING: ask the owner whether that tyre was flat / wheel on its rim; options leave / tone the gouge down; F1-08 sound = Formula Won's (done, worker/hubfix); loan limit to rep 1000 (done; early limits tighter, told the owner).
+- ALLEY WATER 'jumps with zoom' (GC): no tint/edge/tile change with zoom (19-zoom colour sweep); only the diagonal sheen streaks sweep across the 520 m uniform strip as you zoom - MORNING: ask the owner what jumps (pinch or speed zoom, which part); option: no sheen on that lane.
+- CO-DRIVER (merged 6ee09a5e): 12 new lines on _listen/codriver.html (A-F) + dot-fix check (G); VOLUME slider default 75 % = +3.5 dB (100 % = +6 dB, 2x) - owner to listen; MORNING: re-trim the pace-note clips' 0.06-0.34 s hiss lead-in (moves call timing) yes/no.
+- STREET RACES plan ready (docs/specs/story-street-races.md, GH): MORNING questions 1-9 in the doc; already answered by agreed rules: quitting and RESTART are free (fee refunded), losing is free.
+- LIQUIDS ?oneliquid built (GL); draw shape by measured cost + pictures; simhash on the PC.
+- EDGELESS ?openedge checkpoint 2 (GE): every level, the 250 m reset, fields as real ground, marks via tiles.
+- STORY FLY v2 pre-paint (GF2), SURFACE DRAWING step 1 pixel-identical (GU), CONTAINER spin + alley water zoom (GC), HIGHWAY COSTS proofs (GR), STAGE FIXES (GA: late starters, first call, aityres, stagetiming B), HIGHWAY TRAFFIC items 1-4 (GM4), SPONSOR DRESSING rollout to every track (GV2).
+
 ## 000. 12-22 DAY (foreman) - running and next
+- SOUND VARIETY (worker GS, worker/soundaudit, ?soundvariants): wired and baked; under test. Mud beds passed and wired. Not yet varied: the vehicle kinds' layer (car, truck, caravan, banger, parkedcar, plane, container, pipe, engine: 1 layer + the 3 tier crashes), bale-hit, ~35 single sfx (lights, toggles, countdown, thunder, engine death, starts, airbrake, reverse beep, ...), crash scrape, rim, squeals, rain, shots, beds, tyre/liquid sounds, 'sand' and 'line' kinds (see `SOUNDVARIANTS=1 node tools/soundcoverage.mjs`).
 - OPEN LEVEL EDGES (?openedge, worker GE, worker/edges): checkpoint 1 audit (every level: road-to-fence distance, fence contacts, verdict; every system that reads the edge), then the box off, countryside as real ground, 250 m reset. NOTES "OPEN LEVEL EDGES".
 - STORY FLY v2 (worker GF2, worker/fly2): realistic mixed fields, sharp level + coarse ring pictures, stand-in frame counts old vs new.
 - HIGHWAY RUNS items 1-4 (worker GM4): Ddrift/Dwobble, ?trafficlife (owner's night table passed 12-22), clock day/night, ?hwtraffic pickers.
@@ -17,6 +29,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
   - HIGHWAY RUN COSTS (worker GR, plan first): the repair bill (agreed: wrecked part 40 % of its upgrade price at the car's level, light damage in proportion), speeding fines, getting busted by police (a bust loses big sponsors and rep) - none charged today.
   - TYRE STACKS outside the home: worker GT2 Part A, not merged yet.
   - SOUND AUDIT (worker GS): every object you can hit has a sound; variants (surfaces 2-3, others 2+, random pick, menu 1); owner hears new sounds first.
+  - STAGE FAIRNESS (worker GA report, worker/stagecheck ace3020e; asked the owner): AI never fits tyres for the weather; cars home before your green are plan x 1.05 (never meet snow/ice) - unfair in snow; DNF label = 2 x a computed winner; (BUGS late starters past slot 8 and the first pace note: FIXED, NOTES STAGE FIXES A + B); long chained calls early at slow speed; one dry car stuck at Ikeaflatpack 1737 m (trace).
   - DAKAR SALT PANS: the small salt pans on every Dakar stage are CONCRETE ground (dakarfield.ts), only dakar-6's dried lake is salt: ask the owner.
 
 ## 00. OVERNIGHT 12-21/22 (foreman) - merged, served, open

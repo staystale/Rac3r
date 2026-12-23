@@ -13,6 +13,63 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'codriverreact',
+    added: '2026-12-22',
+    name: 'The co-drivers react to a crash and now and then complain (?codriverreact=1)',
+    where: 'Test mode: the link + ?codriverreact=1 (for a Dakar stage also &dakarvoice=1); a rally '
+      + 'stage with pace notes or a Dakar stage',
+    try: 'Slide the car sideways on gravel or sand until it tips, then rolls: "whoa, whoa" as it '
+      + 'lifts, "oh God" as it goes over. Hit a wall hard: "that hurt". Wreck the car: "that\'s '
+      + 'toast". Drive on: now and then a complaint (sand in his eyes; mud on the windscreen). '
+      + 'SETTINGS, CO-DRIVER has a VOLUME slider (75 % is a little louder than before, 50 % the '
+      + 'old level) and MUTE.',
+    wrong: 'A reaction on a plain corner or a light scrape, two voices at once, a reaction read '
+      + 'late (the car already still), the same phrase twice running, a complaint just after a '
+      + 'crash or in the middle of a pace note, anything different with the switch off.',
+  },
+  {
+    id: 'soundvariants',
+    added: '2026-12-22',
+    name: 'Sounds vary: every material has 2 or more hits, a rail only scrapes (?soundvariants=1)',
+    where: 'Test mode: open the link with ?soundvariants=1 on the end; the TEST GROUNDS alley, '
+      + 'or any race with Armco, a tree, walls, tyres and ice',
+    try: 'Hit a wall, a bin, a tarp, a hull-like thing, a rock, a tree and a bumper several times: '
+      + 'the sound changes between hits. Drive straight into Armco: only the car\'s crash, no rail '
+      + 'ring. Scrape down it at speed (shallow angle, fast): the rail scrape. Light, medium and '
+      + 'heavy crashes and a tyre thud come in 3 flavours. Tarmac roll and ice have a second '
+      + 'recording. A sheep or cow hit calls differently each time.',
+    wrong: 'The same sound every time, a rail ring on a head-on hit, any hit with no sound at '
+      + 'all, a new sound far louder or quieter than the old ones, a click or gap in the tarmac '
+      + 'or ice loop, or any change on the plain link.',
+  },
+  {
+    id: 'stagetiming',
+    added: '2026-12-23',
+    name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
+    where: 'Test mode: open the link with ?stagetiming=1 on the end (with ?aityres=1 too); a '
+      + 'stage in SNOW (Ikeaflatpack), STAGGERED, VS AI with 20 cars, REALISH',
+    try: 'Finish the stage and read the results: the cars that started before you are no longer '
+      + 'all quicker than every car behind you by a wide gap on a bad-weather stage; on a dry '
+      + 'stage the table reads about as before.',
+    wrong: 'Cars that started before you finishing in about the same time in heavy snow as in '
+      + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
+      + 'stage.',
+  },
+  {
+    id: 'aityres',
+    added: '2026-12-23',
+    name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
+    where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
+      + 'RAIN on any stage), VS AI with 10 or more cars, REALISH',
+    try: 'Look at the AI cars (the results show their cars; a stage shows how they cope): on snow '
+      + 'and ice most of the field now finish; the fast drivers run snow or ice tyres, the slow '
+      + 'ones sometimes stay on road tyres or pick the wrong ones and get stuck; in rain the wet '
+      + 'tyres appear; on a dry road nothing changes.',
+    wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
+      + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
+      + 'all without the switch.',
+  },
+  {
     id: 'raceownstats',
     added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',
@@ -205,22 +262,24 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'stagesigns',
     added: '2026-12-22',
-    name: 'Stage signs: boards the right way up, no STOP / CREST / JUMP road warnings',
+    name: 'Stage signs: boards the right way up, no old dark label boards',
     where: 'Any link + &stagesigns=1 (with &sponsorboards=1 too): a generated stage such as '
       + 'Pen-y-cowpatt, Killder, Sweaty Lamb, a circuit, at night and by day',
-    try: 'Drive a stage both ways round its bends. No STOP, CREST or JUMP board lies by the road. '
-      + 'The yellow crest signs warn of the jumps. The FINISH board, the stage name and the '
-      + 'sponsor boards stand, and read the right way up wherever the road runs.',
-    wrong: 'A STOP, CREST or JUMP board still there, a sign upside down or mirrored, a crest with '
-      + 'no yellow sign, an invisible wall where a warning board was, a slower frame rate, '
-      + 'anything different without the switch.',
+    try: 'Drive a stage, a rallycross track and a circuit. No dark label board (SPECTATORS, a '
+      + 'place name, FINISH, STOP, RAC3R) stands by the road. The yellow crest signs warn of '
+      + 'the jumps. Sponsor pictures stand and read the right way up. The Test Centre and the '
+      + 'Surface Sandbox keep their signs; with &trackdressing=1 a sponsor board stands where '
+      + 'a spectator area or a finish was marked.',
+    wrong: 'A dark label board still there, a sign upside down or mirrored, a crest with no '
+      + 'yellow sign, an invisible wall where a board was, a Test Centre sign gone, a slower '
+      + 'frame rate, anything different without the switch.',
   },
   {
     id: 'trackdressing',
     added: '2026-12-22',
-    name: 'Sponsor dressing: hoardings, banners and gantries like a real track (samples)',
-    where: 'Any link + &trackdressing=1&sponsorboards=1&stagesigns=1 on Spa, Pen-y-cowpatt and '
-      + 'Pembreezy RX only (the samples), by day and at night',
+    name: 'Sponsor dressing: hoardings, banners and gantries like a real track',
+    where: 'Any link + &trackdressing=1&sponsorboards=1&stagesigns=1: a circuit, a stage, a '
+      + 'rallycross track, an oval, Brands Snatch (footbridge, garages), by day and at night',
     try: 'Spa: hoardings stand behind the Armco along the start straight, outside the big '
       + 'corners and now and then along the back; the start gantry carries a banner. '
       + 'Pen-y-cowpatt: banners on the outside of the hairpins and by the crowds, banners on '
@@ -271,7 +330,8 @@ export const TEST_LIST: TestEntry[] = [
       + '(BANK: Auto-sold to SPUM). SPUM PART-WORN in the SPUM tyres opens today\'s 4 used sets '
       + '(tread bar, price, NO FIT where it does not suit); buying one fits it. The stock '
       + 'changes at your midnight. THE RACK AT HOME: every set on the rack stands outside your '
-      + 'home as a stack of 4 tyres (tidy rows east of the caravan, on the pad): buy, fit or '
+      + 'home as a stack of 4 tyres (tidy rows between the car and the caravan; TYRE RACK '
+      + 'shows them): buy, fit or '
       + 'sell a set and the stacks follow at once; a worn set is greyer. The Test garage is still '
       + 'free. HIGHWAY RUN: STORY, EVENTS, '
       + 'HIGHWAY RUN (needs the driving licence and a car): the first one is JUST SURVIVE 5 '
@@ -301,7 +361,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'it a few times to see each scenery. Look at the park, the rows '
       + 'of caravans, the lamps at night. EVENTS > LICENCES holds the Test Centre missions; '
       + 'GARAGE zooms in (add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say '
-      + 'they come next; MORE has the save code, restart and homes; MAIN MENU (in the home, or '
+      + 'they come next; MORE has the save code, restart and homes (the NEXT '
+      + 'HOME bar is only on the HOMES screen, with the rep each home opens at: 0, 200, 400, '
+      + '600, 800, 1,000; the home '
+      + 'screen has the plain caption, no white arrow and no TAP YOUR CAR hint); MAIN MENU '
+      + '(in the home, or '
       + 'in an event pause menu) does the same move back to the menu race.',
     wrong: 'A loading screen, the old level and the new one showing one after the other, the '
       + 'scenery freezing or stuttering while the level loads, a grey gap or a fence at the edge '
@@ -321,6 +385,31 @@ export const TEST_LIST: TestEntry[] = [
       + 'dirt or gravel). Drive both a few times over the same line.',
     wrong: 'The two still looking or driving the same, the crust looking like snow, the lake '
       + 'never breaking, anything different without the switch.',
+  },
+  {
+    id: 'oneliquid',
+    added: '2026-12-22',
+    name: 'Water, oil, fuel and milk: one system',
+    where: 'Test link + &testgrounds2=1&oneliquid=1: the Surface Bowling Alley, the WATER, OIL, '
+      + 'FUEL and MILK lanes (or a spill on the highway)',
+    try: 'Drive over each lane a few times: all four are wiped the same way, by chance a pass - '
+      + 'water in about 3, oil, fuel and milk in about 16, as before - and a wheel through any '
+      + 'of them throws spray and leaves its wet mark. Untouched, fuel dries quickest, water and '
+      + 'milk at water\'s pace, oil barely; in rain none dries and the spills thin out slowly. '
+      + 'All four look alike (the same sheen streaks).',
+    wrong: 'A liquid wiped much quicker or slower than before, no spray or mark on one of them, '
+      + 'milk washed off within seconds of rain, a look that differs between the four, anything '
+      + 'different without the switch.',
+  },
+  {
+    id: 'zoneart',
+    added: '2026-12-22',
+    name: 'The alley\'s kerb lane has the concrete pattern, as its colour',
+    where: 'Test link + &testgrounds2=1&zoneart=1: the Surface Bowling Alley, the KERB lane',
+    try: 'The kerb lane is painted as concrete: pale slabs with faint joints and a fine grain, '
+      + 'not a flat grey. Every other lane and every other level looks as without the switch.',
+    wrong: 'The kerb lane still flat, a lane other than the kerb changing, a seam at the lane\'s '
+      + 'edge, anything different without the switch.',
   },
   {
     id: 'fluidcool',
@@ -670,5 +759,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'only: the owner decides if it goes on.',
     wrong: 'A colour on a mounted wheel, an arc too faint to find on a lying tyre, a frame-rate '
       + 'drop in a race, anything different without the switch.',
+  },
+  {
+    id: 'storycosts',
+    name: 'Story run costs: repairs, fines, busted (?storycosts)',
+    added: '2026-12-22',
+    where: 'Story link + &storycosts=1 (with storymoney): EVENTS, HIGHWAY RUN, START RUN',
+    try: 'Crash the car, pass a speed camera over 70 mph, finish: the results list PAID, REPAIRS, '
+      + 'FINES (each as its card) and REP; ACCEPT pays in and takes the rest out (BARCLUNKS lines) '
+      + 'and the car comes back whole; RETRY drops the attempt. Get BUSTED: the run ends unpaid '
+      + 'with no RETRY (in Test too). Leaving from the pause menu is free: no results, nothing '
+      + 'charged. With '
+      + 'too little money ACCEPT locks that car (EVENTS says CAR DAMAGED) and the garage shows '
+      + 'DAMAGED with REPAIR; another car still races.',
+    wrong: 'Money moving before ACCEPT, a bill that does not match the cards, a bust that lets you '
+      + 'retry or carries on, money below zero, a REPAIR button on a car that owes nothing, '
+      + 'anything different with the switch off.',
   },
 ];

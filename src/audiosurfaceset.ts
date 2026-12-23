@@ -12,13 +12,18 @@ import type { StoneClock, VariedLoop, VariedSource } from './audiosurfacevar.ts'
 export type SurfaceKey = 'gravel' | 'dirt' | 'sand' | 'grass' | 'mud';
 /** The decoded files the sets are made of. */
 export interface SurfaceBuffers {
-  gravel: AudioBuffer; grass: AudioBuffer; snow: AudioBuffer[]; ice: AudioBuffer[];
+  gravel: AudioBuffer; grass: AudioBuffer; roll: AudioBuffer | null; snow: AudioBuffer[];
+  ice: AudioBuffer[];
   more: { gravel: AudioBuffer[]; dirt: AudioBuffer[]; grass: AudioBuffer[]; snow: AudioBuffer[];
-    sand: AudioBuffer[]; mud: AudioBuffer[]; ping: AudioBuffer | null; thud: AudioBuffer | null };
+    sand: AudioBuffer[]; mud: AudioBuffer[]; ping: AudioBuffer | null; thud: AudioBuffer | null;
+    // (?soundvariants: the extra ice bands, mud beds and tarmac rolls)
+    extra: { ice: AudioBuffer[]; mudBed: AudioBuffer[]; roll: AudioBuffer[] } };
 }
 /** The sets of a context. */
 export interface SurfaceSets {
   loops: Record<SurfaceKey, VariedLoop>; snow: VariedLoop[]; ice: VariedLoop[];
+  // the tarmac roll over its recordings (?soundvariants; null: the single roll voice plays)
+  roll: VariedLoop | null;
   stones: StoneClock; ctx: BaseAudioContext; out: AudioNode; ping: AudioBuffer | null;
   thud: AudioBuffer | null; mud: AudioBuffer[]; mudAt: number; lastMud: number;
 }
@@ -54,12 +59,15 @@ export function makeSurfaceSets(ctx: BaseAudioContext, out: AudioNode,
     dirt: makeVaried(ctx, out, [files.gravel, ...more.dirt, ...quiet]),
     sand: makeVaried(ctx, out, [files.gravel, ...more.sand]),
     grass: makeVaried(ctx, out, [files.grass, ...more.grass, ...quiet]),
-    mud: makeVaried(ctx, out, [files.grass]),
+    mud: makeVaried(ctx, out, [files.grass, ...more.extra.mudBed]),
   };
   return { loops, ctx, out, ping: more.ping, thud: more.thud, stones: { nextAt: 0 },
     mud: more.mud, mudAt: 0, lastMud: -1,
     snow: files.snow.map((buffer) => makeVaried(ctx, out, [buffer, ...more.snow], SNOW_VOICES)),
-    ice: files.ice.map((buffer) => makeVaried(ctx, out, [buffer], SNOW_VOICES)) };
+    ice: files.ice.map((buffer, band) => makeVaried(ctx, out,
+      more.extra.ice[band] ? [buffer, more.extra.ice[band]] : [buffer], SNOW_VOICES)),
+    roll: files.roll && more.extra.roll.length
+      ? makeVaried(ctx, out, [files.roll, ...more.extra.roll]) : null };
 }
 
 /**

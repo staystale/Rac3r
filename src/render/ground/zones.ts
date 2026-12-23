@@ -6,7 +6,8 @@ import { COL } from "../../world/colours.ts";
 import type { Zone } from "../../world/types.ts";
 import type { SurfaceArt } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
-import { paintLayers, artBase, surfaceTexture } from "./art.ts";
+import { paintLayers, artBase, surfaceTexture, fillSurface } from "./art.ts";
+import { FIX } from "../../core/fixes.ts";
 import { paintAs } from "../../world/coverfield.ts";
 import { blockCentre } from "../../world/fieldblocks.ts";
 import type { GroundPatch } from "../glpaint.ts";
@@ -37,6 +38,17 @@ const zoneArtId = (zone: Zone) => {
   const surfaceId = zoneSurfaceId(zone);
   return surfaceId !== zone.surface.id ? surfaceId : zone.art || zone.surface.id;
 };
+
+/**
+ * The art whose pattern layers a zone is painted with, the one rule for the CPU painters and the
+ * GPU patches: an outlined or rotated zone uses its art id, the others their surface's own
+ * (?zoneart: every zone its art id).
+ * @param zone the zone
+ * @param artId the zone's art id (zoneArtId)
+ * @returns the SURFACE_ART key of the layers
+ */
+const zoneLayersId = (zone: Zone, artId: string) =>
+  FIX.zoneart || zone.poly || (zone.rot && !zone.rounded) ? artId : zoneSurfaceId(zone);
 
 /**
  * Paints the floor: the outside colour, then the level base surface or the lab floor.
@@ -187,7 +199,7 @@ function paintZone(groundCtx: GroundCtx, zone: Zone) {
     else if (!zone.rot && zone.boxed) paintBoxedZoneLabel(groundCtx, zone);
     return;
   }
-  if (zone.rounded) paintRoundedZone(groundCtx, zone, art);
+  if (zone.rounded) paintRoundedZone(groundCtx, zone, artId, art);
   else if (zone.rot) paintRotatedZone(groundCtx, zone, artId, art);
   else paintPlainZone(groundCtx, zone, artId, art);
 }
@@ -221,9 +233,10 @@ function isZoneOnScreen(groundCtx: GroundCtx, zone: Zone, marginPx = 0) {
  *
  * @param groundCtx the shared ground painter context
  * @param zone the zone being painted
+ * @param artId the SURFACE_ART key
  * @param art the zone's surface art
  */
-function paintRoundedZone(groundCtx: GroundCtx, zone: Zone, art: SurfaceArt) {
+function paintRoundedZone(groundCtx: GroundCtx, zone: Zone, artId: string, art: SurfaceArt) {
   const { view, PPMz, toScreenX, toScreenY, roundRect } = groundCtx;
   const ppm = PPMz();
   const left = zone.x - zone.w / 2, top = zone.y - zone.h / 2;
@@ -238,15 +251,10 @@ function paintRoundedZone(groundCtx: GroundCtx, zone: Zone, art: SurfaceArt) {
   );
   view.ctx.fill();
 
-  view.ctx.save();
   view.ctx.beginPath();
   roundRect(view.ctx, toScreenX(left), toScreenY(top), zone.w * ppm, zone.h * ppm, rad);
-  view.ctx.fillStyle = art.base;
-  view.ctx.fill();
-  view.ctx.clip();
-  view.ctx.translate(toScreenX(0), toScreenY(0));
-  paintLayers(groundCtx, zoneSurfaceId(zone), left, top, left + zone.w, top + zone.h);
-  view.ctx.restore();
+  fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(zone, artId),
+    box: [left, top, left + zone.w, top + zone.h] });
   paintRoundedZoneRim(groundCtx, zone);
 }
 
@@ -304,21 +312,19 @@ function paintRotatedZone(
   view.ctx.rotate(zone.rot!);
   view.ctx.beginPath();
   view.ctx.rect((-zone.w / 2) * ppm, (-zone.h / 2) * ppm, zone.w * ppm, zone.h * ppm);
-  view.ctx.fillStyle = art.base;
-  view.ctx.fill();
-  view.ctx.clip();
-  view.ctx.rotate(-zone.rot!);
-  view.ctx.translate(-toScreenX(zone.x), -toScreenY(zone.y));
-  view.ctx.translate(toScreenX(0), toScreenY(0));
   // only the part IN VIEW (in a tile: the tile). MEASURED: once the culling fix
   // let the 432 m runway into every tile it crosses, each tile repainted its whole 430 m
   // square of texture — ground tile 22 -> 26 ms, slow frames 71 -> ~90.
   const vx0 = cam.x - view.W / 2 / ppm, vy0 = cam.y - view.H / 2 / ppm;
-  paintLayers(
-    groundCtx, artId, Math.max(zone.x - reach, vx0), Math.max(zone.y - reach, vy0),
-    Math.min(zone.x + reach, vx0 + view.W / ppm),
-    Math.min(zone.y + reach, vy0 + view.H / ppm)
-  );
+  fillSurface(groundCtx, {
+    base: art.base, layersId: zoneLayersId(zone, artId),
+    box: [Math.max(zone.x - reach, vx0), Math.max(zone.y - reach, vy0),
+      Math.min(zone.x + reach, vx0 + view.W / ppm), Math.min(zone.y + reach, vy0 + view.H / ppm)],
+    frame: () => {
+      view.ctx.rotate(-zone.rot!);
+      view.ctx.translate(-toScreenX(zone.x), -toScreenY(zone.y));
+    },
+  });
   view.ctx.restore();
 }
 
@@ -336,20 +342,15 @@ function paintOutlinedZone(
 ) {
   const { view, cam, PPMz, toScreenX, toScreenY } = groundCtx;
   const ppm = PPMz();
-  view.ctx.save();
   view.ctx.beginPath();
   zone.poly!.forEach(([x, y], i) => (i ? view.ctx.lineTo(toScreenX(x), toScreenY(y))
     : view.ctx.moveTo(toScreenX(x), toScreenY(y))));
   view.ctx.closePath();
-  view.ctx.fillStyle = art.base;
-  view.ctx.fill();
-  view.ctx.clip();
-  view.ctx.translate(toScreenX(0), toScreenY(0));
   const viewX0 = cam.x - view.W / 2 / ppm, viewY0 = cam.y - view.H / 2 / ppm;
-  paintLayers(groundCtx, artId, Math.max(zone.x - zone.w / 2, viewX0),
-    Math.max(zone.y - zone.h / 2, viewY0), Math.min(zone.x + zone.w / 2, viewX0 + view.W / ppm),
-    Math.min(zone.y + zone.h / 2, viewY0 + view.H / ppm));
-  view.ctx.restore();
+  fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(zone, artId),
+    box: [Math.max(zone.x - zone.w / 2, viewX0), Math.max(zone.y - zone.h / 2, viewY0),
+      Math.min(zone.x + zone.w / 2, viewX0 + view.W / ppm),
+      Math.min(zone.y + zone.h / 2, viewY0 + view.H / ppm)] });
 }
 
 /**
@@ -366,16 +367,11 @@ function paintPlainZone(
   const { view, PPMz, toScreenX, toScreenY } = groundCtx;
   const ppm = PPMz();
   const left = zone.x - zone.w / 2, top = zone.y - zone.h / 2;
-  view.ctx.save();
   view.ctx.beginPath();
   view.ctx.rect(toScreenX(left), toScreenY(top), zone.w * ppm, zone.h * ppm);
-  view.ctx.fillStyle = art.base;
-  view.ctx.fill();
-  // so the texture cannot spill outside the region the physics uses
-  view.ctx.clip();
-  view.ctx.translate(toScreenX(0), toScreenY(0));
-  paintLayers(groundCtx, zoneSurfaceId(zone), left, top, left + zone.w, top + zone.h);
-  view.ctx.restore();
+  // (clipped to the rectangle, so the texture cannot spill outside the region the physics uses)
+  fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(zone, artId),
+    box: [left, top, left + zone.w, top + zone.h] });
   if (zone.boxed) paintBoxedZoneLabel(groundCtx, zone);
 }
 
@@ -507,8 +503,7 @@ function zonePatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], coun
   }
   const patch = nextPatch(list, count++);
   Object.assign(patch, { x: zone.x, y: zone.y, w: zone.w, h: zone.h, rot: zone.rot || 0, radius });
-  setPatchSurface(groundCtx, patch, art.base,
-    zone.rot && !zone.rounded ? artId : zoneSurfaceId(zone));
+  setPatchSurface(groundCtx, patch, art.base, zoneLayersId(zone, artId));
   return zone.blocks ? blockPatches(groundCtx, zone, list, count) : count;
 }
 

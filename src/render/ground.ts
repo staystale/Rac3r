@@ -4,10 +4,11 @@
 // the painters render.ts calls; each painter is a module-level function that takes it.
 import type { Cam, View } from "./types.ts";
 import { createTextureCache } from "./textures.ts";
+import type { SurfaceFill } from "./ground/art.ts";
 import type { GroundHelpers, GroundCtx } from "./ground/types.ts";
 import { makePrim } from "./ground/prims.ts";
 import {
-  makeSurfaceArt, paintLayers, artBase, warmNextTexture, warmBladeTextures,
+  makeSurfaceArt, fillSurface, artBase, warmNextTexture, warmBladeTextures,
 } from "./ground/art.ts";
 import { drawFloor, drawZones, listGroundPatches } from "./ground/zones.ts";
 import type { GroundPatch } from "./glpaint.ts";
@@ -41,8 +42,7 @@ export function createGround(view: View, cam: Cam, helpers: GroundHelpers) {
   return {
     drawFloor: () => drawFloor(groundCtx),
     SURFACE_ART,
-    paintLayers: (artId: string, minX: number, minY: number, maxX: number, maxY: number) =>
-      paintLayers(groundCtx, artId, minX, minY, maxX, maxY),
+    fillSurface: (fill: SurfaceFill) => fillSurface(groundCtx, fill),
     artBase: (artId: string, fallback: string) => artBase(groundCtx, artId, fallback),
     drawZones: () => drawZones(groundCtx),
     listGroundPatches: (list: GroundPatch[]) => listGroundPatches(groundCtx, list),

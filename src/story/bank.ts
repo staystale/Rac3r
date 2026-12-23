@@ -7,8 +7,8 @@ import { MAX_PAYMENTS, START_MONEY, cleanWords } from './save.ts';
 
 // pounds: the most a loan limit is (at the top rep), and the limit at rep 0
 export const LIMIT_TOP = 100000, LIMIT_START = 2000;
-// the rep that earns the top limit (the mansion's, story/homes.ts: 95, plus a little)
-export const LIMIT_REP = 100;
+// the rep that earns the top limit: the end game, where the mansion opens (story/homes.ts)
+export const LIMIT_REP = 1000;
 // pounds: limits are rounded to this
 const LIMIT_ROUND = 100;
 
@@ -31,7 +31,7 @@ export const TERMS: Term[] = [
 
 /**
  * The loan limit rep earns: £2,000 at rep 0, rising on a curve (slow at first, faster later) to
- * £100,000 at rep 100.
+ * £100,000 at rep 1,000.
  * @param rep the player's rep
  * @returns pounds
  */
@@ -120,6 +120,17 @@ export function payOffEarly(save: StorySave): boolean {
 }
 
 /**
+ * What the loan would take from a prize (nothing changes).
+ * @param save the save
+ * @param prize pounds won
+ * @returns pounds
+ */
+export function loanCut(save: StorySave, prize: number): number {
+  return save.loan && prize > 0 ? Math.min(save.loan.owed, Math.floor(prize * save.loan.share
+    / 100)) : 0;
+}
+
+/**
  * Takes the loan's share from a prize (one call per event paid). Not wired into results yet:
  * Story events pay no prizes. The share is never more than what is owed; one event of the term is
  * used up; a loan paid in full goes away. Past the term (left 0) the share still comes.
@@ -130,7 +141,7 @@ export function payOffEarly(save: StorySave): boolean {
 export function payFromPrize(save: StorySave, prize: number): number {
   const loan = save.loan;
   if (!loan || !(prize > 0)) return Math.max(0, prize || 0);
-  const paid = Math.min(loan.owed, Math.floor(prize * loan.share / 100));
+  const paid = loanCut(save, prize);
   loan.owed -= paid;
   loan.left = Math.max(0, loan.left - 1);
   if (paid > 0) addPayment(save, 'Loan share of prize', -paid);

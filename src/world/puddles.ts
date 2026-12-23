@@ -20,6 +20,7 @@ import {
   ICE_MELT_SHARE, WEATHER, weatherRandom, weatherRuns,
 } from "./weather.ts";
 import { hotTyreShare } from "../physics/tyrecool.ts";
+import { liquidDries } from "./liquids.ts";
 import { wearMap, wearDirty, WEAR_CELL, getCell, layersAt, wearKey } from "./wear.ts";
 import { crackMeltFactor, isCracked, spreadCracks } from "./icecrack.ts";
 import {
@@ -30,9 +31,9 @@ import type { Cover, Layers, Level, WearCell } from "./types.ts";
 /** An area of ground, m. */
 type Area = { x0: number; y0: number; x1: number; y1: number };
 
-// the tyres' water in a cell dries a second per C of track temperature in a dry spell (20 C:
-// ~13 min); it FREEZES below FREEZE_BELOW_C and frozen things THAW above THAW_ABOVE_C
-const DRAIN_PER_S_PER_C = 1 / (900 * 20), FREEZE_BELOW_C = 0, THAW_ABOVE_C = 1;
+// the tyres' water in a cell dries by liquids.ts liquidDries (20 C: ~15 min); it FREEZES below
+// FREEZE_BELOW_C and frozen things THAW above THAW_ABOVE_C
+const FREEZE_BELOW_C = 0, THAW_ABOVE_C = 1;
 // SCENERY water freezes over below this (a chance a second; at the start: likelier the colder)
 // and thaws above THAW_ABOVE_C (mud freezes by the cover field's frost, coverfield.ts); the
 // tyres' water freezes and their snow / ice melt below / above these
@@ -72,6 +73,9 @@ export const groundDirtyAreas: Area[] = [];
 export function setPassTyre(tyre: { grip: Record<string, number> } | null | undefined): void {
   rainTyre = !!tyre && (tyre.grip.wet ?? 1) >= RAIN_TYRE_WET;
 }
+
+/** Whether the tyre being passed is a rain tyre (clears standing water in one pass). */
+export const isRainTyre = (): boolean => rainTyre;
 
 /**
  * How much one tyre pass clears of a cell's standing water (owner: 3 passes, rain tyres 1; damp
@@ -279,7 +283,7 @@ function freezeCellWater(cell: WearCell, trackC: number, seconds: number): boole
  * @returns true when it dried
  */
 function dryCellWater(cell: WearCell, trackC: number, seconds: number): boolean {
-  if (!tyresWater(cell) || weatherRandom() >= trackC * DRAIN_PER_S_PER_C * seconds) return false;
+  if (!tyresWater(cell) || !liquidDries('wet', trackC, seconds, weatherRandom)) return false;
   cell.cover = null;
   cell.dry = 0;
   cell.current = cell.base;

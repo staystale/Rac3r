@@ -11,6 +11,10 @@ export type FamilyId = 'i4' | 'v8' | 'diesel' | 'six' | 'ten' | 'five' | 'three'
 // (a 2022 Formula 1 car's 1.6 L V6 turbo hybrid) 6; any other car without cyl is taken for a four
 const CYL_FALLBACK: Record<string, number> = { 'muscle-rwd': 8, 'naffcar': 8, 'track-rwd': 6 };
 
+// the 2008 F1 team cars (their spec says V8) sound as the Formula Won: one single-seater voice,
+// whose rpm range (to 9,500) is the nearest baked to their revs
+const F1_TEAM_PREFIX = 'f1t-', F1_VOICE_ID = 'track-rwd';
+
 // the two-stroke cars (each cylinder fires every revolution: the Trabant)
 const TWO_STROKE = new Set(['trabunt-601']);
 
@@ -35,7 +39,8 @@ export function familyOfCar(carId: string, cyl?: number): FamilyId {
   if (kind === 'diesel') return 'diesel';
   if (ROTORS[base]) return ROTORS[base] === 4 ? 'rotary4' : 'rotary2';
   if (TWO_STROKE.has(base)) return 'twostroke';
-  const cylinders = cyl ?? CYL_FALLBACK[base] ?? 4;
+  const cylinders = base.startsWith(F1_TEAM_PREFIX) ? CYL_FALLBACK[F1_VOICE_ID]
+    : cyl ?? CYL_FALLBACK[base] ?? 4;
   for (const [count, family] of FAMILY_BY_CYLINDERS) if (cylinders <= count) return family;
   return 'ten';
 }

@@ -327,6 +327,55 @@ export function paintLayers(
   for (const layer of art.layers) PRIM[layer[0]](layer, minX, minY, maxX, maxY);
 }
 
+/** One surface laid in the traced path: what to fill it with and how its texture is placed. */
+export interface SurfaceFill {
+  /** the base colour filled first */
+  base: string;
+  /** the SURFACE_ART key of the pattern layers */
+  layersId: string;
+  /** [minX, minY, maxX, maxY] in world metres: the part the texture is painted over */
+  box: number[];
+  /** steps the transform back to the screen's frame once the path is clipped (a rotated zone) */
+  frame?: () => void;
+  /** wraps the layers (a bush's lit top and shaded side; a puddle's water); gets the painter */
+  around?: (paint: () => void) => void;
+}
+
+/**
+ * Paints a surface's pattern layers clipped to the traced path: the ONE tail of every surface fill
+ * (zone, lane, ribbon span, patch, wear, cover). The path is traced by the caller (its shape);
+ * the layers are drawn over the box in the surface's own texture; the canvas state is as it was.
+ *
+ * @param groundCtx the shared ground painter context
+ * @param fill the layers, their box and the hooks
+ */
+export function clipLayers(groundCtx: GroundCtx, fill: Omit<SurfaceFill, 'base'>) {
+  const { view, toScreenX, toScreenY } = groundCtx, [minX, minY, maxX, maxY] = fill.box;
+  view.ctx.save();
+  view.ctx.clip();
+  if (fill.frame) fill.frame();
+  view.ctx.translate(toScreenX(0), toScreenY(0));
+  if (fill.around) fill.around(() => paintLayers(groundCtx, fill.layersId, minX, minY, maxX, maxY));
+  else paintLayers(groundCtx, fill.layersId, minX, minY, maxX, maxY);
+  view.ctx.restore();
+}
+
+/**
+ * Paints a surface in the traced path: its base colour, then its texture (clipLayers); the fill
+ * style is as it was after.
+ *
+ * @param groundCtx the shared ground painter context
+ * @param fill the base, the layers, their box and the hooks
+ */
+export function fillSurface(groundCtx: GroundCtx, fill: SurfaceFill) {
+  const ctx = groundCtx.view.ctx;
+  ctx.save();
+  ctx.fillStyle = fill.base;
+  ctx.fill();
+  clipLayers(groundCtx, fill);
+  ctx.restore();
+}
+
 // default: one pattern fill from the pre-painted texture (see textures.ts);
 // false = draw live
 /**

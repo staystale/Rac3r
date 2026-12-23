@@ -31,6 +31,7 @@ export interface Loose {
   wear?: number;   // a tyre stack's wear 0..1 (LevelObj)
   brand?: string;   // ?tyrebrand: the brand's colour a tyre carries (render/tyrebrand.ts)
   rack?: number;   // the rack set a home's stack stands for (game/hubrack.ts)
+  picked?: boolean;   // the stack the TYRE RACK looks at (marked in the scene)
   // the crowd it moves in this step, its index there and the spot it is filed by
   _cs?: number; _ci?: number; _sx?: number; _sy?: number;
   _restX?: number; _restY?: number; _restCk?: number;   // its spot + cell when last at rest
@@ -63,6 +64,7 @@ export type LevelObj = Cone & {
   wear?: number;   // a tyre stack's wear 0 (new) .. 1 (gone)
   brand?: string;   // ?tyrebrand: the brand's colour the stack carries
   rack?: number;   // the rack set a home's stack stands for (game/hubrack.ts)
+  picked?: boolean;   // the stack the TYRE RACK looks at
 };
 
 /** A stretch of rally tape between two consecutive posts. */

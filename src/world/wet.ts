@@ -132,6 +132,8 @@ export function liquidSurface(base: Surface, kind: string): Surface {
     ...base, id: kind, under: base.id, label: LIQUID_LABEL[kind] + ' (' + base.label + ')',
     mu: base.mu * LIQUID_GRIP[kind], longK: (base.longK || 1) * 0.9, wetK: 0, gripWetK: 0,
     ...(FIX.fluidcool ? { coolK: Math.max(base.coolK || 0, LIQUID_COOL[kind]) } : {}),
+    // (?oneliquid: a wheel through any liquid leaves its wet mark and throws its spray, as water)
+    ...(FIX.oneliquid ? { mark: MARK_WET, spray: SPRAY_WET } : {}),
   };
   byBase.set(base, liquid);
   return liquid;

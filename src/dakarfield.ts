@@ -16,6 +16,9 @@ const MUD_M = 40;
 const MAIN_EDGE = 0.07, MUD_EDGE = 0.05, SALT_EDGE = 0.04;
 // a salt pan's ground: the salt crust (?saltsplit), else the grey hard ground it was
 const SALT_PAN = FIX.saltsplit ? 'salt' : 'concrete';
+// ?saltsplit: the bigger SALT PANS over the speckle (both kept): a coarser noise layer, a little
+// rarer than the speckle's, so each pan is a solid white middle with a speckled rim - EST
+const PAN_SCALE = 2.4, PAN_RARER = 0.04, PAN_SEED_SHIFT = 17;
 
 /**
  * A Dakar stage's ground field.
@@ -33,5 +36,9 @@ export function dakarField(seed: number, anchors: FieldAnchor[], mix: DakarGroun
       { below: mix.mudAbove, surface: null }, { below: 9, surface: 'mud' }] },
     { scaleM: mix.saltScaleM, octaves: 2, seedShift: 13, edge: SALT_EDGE, bands: [
       { below: mix.saltAbove, surface: null }, { below: 9, surface: SALT_PAN }] },
+    ...(FIX.saltsplit ? [{ scaleM: mix.saltScaleM * PAN_SCALE, octaves: 2,
+      seedShift: PAN_SEED_SHIFT, edge: SALT_EDGE, bands: [
+        { below: mix.saltAbove + PAN_RARER, surface: null },
+        { below: 9, surface: 'salt' }] }] : []),
   ] };
 }

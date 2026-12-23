@@ -1,0 +1,80 @@
+// menu/storyresults.ts - WHAT A STORY RUN COST, ON THE RESULTS (?storycosts; owner 12-22): the
+// lines PAID, REPAIRS, FINES (each as its card said) and REP, then ACCEPT (the money moves; the
+// car comes back whole, or locked with what it owes when you cannot pay), RETRY (the attempt never
+// happened) and, when you cannot pay, BARCLUNKS for a loan. A bust has no RETRY. Leaving an event
+// from the menu is free and shows none of this.
+import { addButton, addElement } from './widgets.ts';
+import { pounds } from './storystrip.ts';
+import { MENU_COL } from './palette.ts';
+import { stopResultsPulse } from './resultspulse.ts';
+import { showBank } from './storybank.ts';
+import type { Menu } from '../menu.ts';
+import type { StoryCosts } from './menutypes.ts';
+import type { Settlement } from '../story/runcosts.ts';
+
+/** Where the buttons go: RETRY (none: not offered), leaving, and this screen again. */
+export interface CostWays { retry: (() => void) | null; leave: () => void; again: () => void }
+
+/**
+ * One line of the costs: a name and its figure.
+ * @param panel the pane
+ * @param name the words
+ * @param value the figure
+ * @param good the figure is money in (green), else money out (red)
+ */
+function addCostLine(panel: HTMLElement, name: string, value: string, good: boolean): void {
+  const row = addElement(panel, 'div', '');
+  row.style.cssText = 'display:flex;gap:8px';
+  addElement(row, 'div', name).style.cssText = 'flex:1;font-size:12px';
+  addElement(row, 'div', value).style.cssText = 'font-size:12px;color:'
+    + (good ? MENU_COL.good : MENU_COL.bad);
+}
+
+/**
+ * The lines of a settlement: PAID, REPAIRS, FINES, REP, then what is left or what cannot be paid.
+ * @param panel the pane
+ * @param settled the settlement
+ */
+export function addCostLines(panel: HTMLElement, settled: Settlement): void {
+  if (settled.end === 'crashout') addElement(panel, 'div', 'THE RUN DID NOT FINISH: NO PAY',
+    'sub');
+  // (the lines run in two columns where the pane is wide, so a short screen still shows ACCEPT)
+  const box = addElement(panel, 'div', '');
+  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));'
+    + 'column-gap:24px;row-gap:4px';
+  const kept = settled.pay - settled.loanShare;
+  addCostLine(box, 'PAID', pounds(kept) + (settled.loanShare ? ' (LOAN TOOK '
+    + pounds(settled.loanShare) + ')' : ''), true);
+  addCostLine(box, 'REPAIRS', '-' + pounds(settled.repairs), false);
+  for (const fine of settled.fines) addCostLine(box, 'FINE · ' + fine.what,
+    '-' + pounds(fine.amount), false);
+  addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
+  if (settled.owed) addElement(panel, 'div', 'YOU CANNOT PAY ' + pounds(settled.owed)
+    + ': THIS CAR STAYS LOCKED UNTIL IT IS REPAIRED. A LOAN AT BARCLUNKS WOULD HELP.', 'sub');
+  else addCostLine(box, 'MONEY AFTER', pounds(settled.after), true);
+}
+
+/**
+ * ACCEPT, RETRY and (when it cannot be paid) BARCLUNKS under the lines.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param costs the run's costs
+ * @param ways where the buttons go
+ */
+export function addCostButtons(menu: Menu, panel: HTMLElement, costs: StoryCosts,
+  ways: CostWays): void {
+  const settled = costs.settlement(), row = addElement(panel, 'div', '', 'row');
+  const accept = addButton(menu, row, 'ACCEPT ▶', () => {
+    stopResultsPulse();
+    costs.accept();
+    ways.leave();
+  }, 'go');
+  const buttons = [accept];
+  if (settled.owed) buttons.push(addButton(menu, row, 'BARCLUNKS ▶', () => showBank(menu, {
+    home: ways.again, code: ways.again, restart: ways.again })));
+  if (ways.retry) buttons.push(addButton(menu, row, 'RETRY ▶', () => {
+    stopResultsPulse();
+    ways.retry!();
+  }));
+  for (const button of buttons) button.style.flex = '1 1 0';
+}

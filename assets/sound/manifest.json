@@ -671,7 +671,15 @@
   "medium": "rec-crash-medium.wav",
   "heavy": "rec-crash-heavy.wav",
   "tyre": "rec-crash-tyre.wav",
-  "scrape": "rec-crash-scrape.wav"
+  "scrape": "rec-crash-scrape.wav",
+  "light-B": "rec-crash-light-B.wav",
+  "light-C": "rec-crash-light-C.wav",
+  "medium-B": "rec-crash-medium-B.wav",
+  "medium-C": "rec-crash-medium-C.wav",
+  "heavy-B": "rec-crash-heavy-B.wav",
+  "heavy-C": "rec-crash-heavy-C.wav",
+  "tyre-B": "rec-crash-tyre-B.wav",
+  "tyre-C": "rec-crash-tyre-C.wav"
  },
  "rim": {
   "roll": "rec-rim-roll.wav",
@@ -735,6 +743,24 @@
   "bump": {
    "front": "roadfx/bump-1.wav",
    "rear": "roadfx/bump-2.wav"
+  },
+  "iceMore": [
+   "roadfx/ice-h1-B.wav",
+   "roadfx/ice-h2-B.wav"
+  ],
+  "variantsMore": {
+   "ice": [
+    "roadfx/ice-h1-B.wav",
+    "roadfx/ice-h2-B.wav"
+   ],
+   "mudBed": [
+    "roadfx/mud-B.wav",
+    "roadfx/mud-C.wav"
+   ],
+   "roll": [
+    "roadfx/roll-B.wav",
+    "roadfx/roll-C.wav"
+   ]
   }
  },
  "crowdwind": {
@@ -771,7 +797,32 @@
   "bush-2": "crashlayers/bush-2.wav",
   "bush-4": "crashlayers/bush-4.wav",
   "leaves": "crashlayers/leaves.wav",
-  "plywood": "crashlayers/plywood.wav"
+  "plywood": "crashlayers/plywood.wav",
+  "concrete-A": "crashlayers/concrete-A.wav",
+  "plastic-A": "crashlayers/plastic-A.wav",
+  "paper-A": "crashlayers/paper-A.wav",
+  "cloth-A": "crashlayers/cloth-A.wav",
+  "metal-A": "crashlayers/metal-A.wav",
+  "concrete-B": "crashlayers/concrete-B.wav",
+  "plastic-B": "crashlayers/plastic-B.wav",
+  "paper-B": "crashlayers/paper-B.wav",
+  "cloth-B": "crashlayers/cloth-B.wav",
+  "metal-B": "crashlayers/metal-B.wav",
+  "hut-B": "crashlayers/hut-B.wav",
+  "rockheavy-B": "crashlayers/rockheavy-B.wav",
+  "rocklight-B": "crashlayers/rocklight-B.wav",
+  "roll-B": "crashlayers/roll-B.wav",
+  "hut-C": "crashlayers/hut-C.wav",
+  "rockheavy-C": "crashlayers/rockheavy-C.wav",
+  "rocklight-C": "crashlayers/rocklight-C.wav",
+  "roll-C": "crashlayers/roll-C.wav",
+  "glass-B": "crashlayers/glass-B.wav",
+  "car-B": "crashlayers/car-B.wav",
+  "rail-D": "crashlayers/rail-D.wav",
+  "rail-E": "crashlayers/rail-E.wav",
+  "tree-B": "crashlayers/tree-B.wav",
+  "tree-C": "crashlayers/tree-C.wav",
+  "tree-D": "crashlayers/tree-D.wav"
  },
  "sfx": {
   "abs-toggle": "sfx/abs-toggle.wav",
