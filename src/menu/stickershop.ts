@@ -23,7 +23,7 @@ const TIER_NAMES: [SponsorTier | '', string][] = [['', 'ALL'], ['local', 'LOCAL'
   ['national', 'NATIONAL'], ['big', 'BIG'], ['top', 'TOP'], ['maker', 'CAR MAKERS'],
   ['tyre', 'TYRES']];
 // a spot's button: compact, the spot's name over its brand
-const SMALL_BUTTON = 'min-width:0;min-height:40px;padding:4px 2px;font-size:11px;margin:0';
+const SMALL_BUTTON = 'min-width:0;min-height:36px;padding:3px 2px;font-size:11px;margin:0';
 // the sticker's picture on the screen, art px (22 x 16 at most) x this
 const THUMB_SCALE = 4;
 
@@ -60,7 +60,7 @@ export function showStickerShop(menu: Menu, carId: string, back: () => void): vo
     return;
   }
   addElement(panel, 'div', inStory ? 'ONLY STICKERS FROM YOUR SPONSOR DEALS'
-    : 'ANY APPROVED STICKER · ONE A SPOT', 'sub');
+    : 'ANY APPROVED STICKER · ONE A SPOT', 'sub stksub');
   editStickers(menu, { carId, brands, panel, back });
 }
 
@@ -88,7 +88,7 @@ function editStickers(menu: Menu, editor: Editor): void {
   body.classList.add('stk');
   const view = addCarView(menu, left, carId);
   const spotRow = addElement(right, 'div', '');
-  spotRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px';
+  spotRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px';
   const spotButtons = spots.map((spot) => addButton(menu, spotRow, spot.name, () => {
     state.spot = spot.id;
     refresh();

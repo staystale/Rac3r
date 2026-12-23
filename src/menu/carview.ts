@@ -25,8 +25,10 @@ const TWO_COLUMNS_CSS = `
 @media (orientation: landscape) {
   #menu .twocol { display: flex; gap: 12px; align-items: flex-start; }
   #menu .twocol > div { flex: 1 1 0; min-width: 0; }
-  #menu .stk .sub { display: none; }
+  #menu .stksub { display: none; }
   #menu .twocol .o4 button, #menu .twocol .o3 button { flex: 1 1 0; min-width: 0; margin: 0; }
+  #menu .stk .o4 button { min-height: 38px; padding: 4px 2px; font-size: 11px;
+    white-space: nowrap; }
 }
 @media (orientation: portrait) {
   #menu .twocol { display: flex; flex-direction: column; gap: 8px; }
