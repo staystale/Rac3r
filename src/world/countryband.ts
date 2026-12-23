@@ -12,6 +12,9 @@ import { fractal, hash3 } from './groundfield.ts';
 import { zoneOf } from './countryfields.ts';
 import type { Box } from './countryfields.ts';
 import { zoneAt } from './zones.ts';
+import { biomeOf } from './countrybiome.ts';
+import { groundSurface } from './countrybiomefields.ts';
+import { hasOpenEdge } from './openedge.ts';
 import type { Surface, Zone } from './types.ts';
 
 // m: a cell of the band (the dither's grain; the rows' height)
@@ -60,6 +63,10 @@ function solidCells(side: number, row: number): number {
 // the grounds a road or a slab is made of: they end at the floor's edge, they do not carry on
 const MAN_MADE = new Set(['tarmac', 'racetarmac', 'concrete', 'broken', 'kerb', 'lab']);
 
+// the grounds that are grass: on a biome level the band does not carry these on (a green stripe
+// between the floor and a desert), it carries the biome's own edge ground
+const GRASS = new Set(['grass', 'grassShort', 'grassLong']);
+
 const rowSurfaces = new Map<number, Surface | null>();
 let surfacesOf: object | null = null;
 
@@ -101,6 +108,8 @@ function edgeSurface(side: number, row: number): Surface | null {
     const [atX, atY] = edgePoint(side, row);
     surface = zoneAt(atX, atY);
     if (MAN_MADE.has(surface.id)) surface = MAN_MADE.has(LEVEL.base!.id) ? null : LEVEL.base!;
+    const biome = surface && GRASS.has(surface.id) && hasOpenEdge() ? biomeOf(LEVEL) : null;
+    if (biome) surface = groundSurface(biome.edge);
     rowSurfaces.set(key, surface);
   }
   return surface;
