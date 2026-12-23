@@ -8,7 +8,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - 12-23 NIGHT: two background checks were KILLED FOR LOW MEMORY on the laptop (verify at the testlist trim; the full check fm73 at 798f91a9 = edgeless polish). Not restarted (rule). SERVED = 89fad5b4 (fully checked). 146e7005..798f91a9 (edgeless + testlist trim) merged but UNCHECKED - ask the owner before re-running.
 
-- TRAFFIC QUIRKS (merged, GM4): wobbly clean on motorway/interstate; dual and walled roads ALREADY had traffic-on-traffic crashes at the old sha (dual 1856 contact steps, walled 6); the quirks' effect there is unproven (noisy harness). MORNING ASK: (b) quirks only on open roads for now, or (c) lower the 35 % Story styles, or measure 3-5 runs; separately fix the existing dual/walled traffic crashes.
+- TRAFFIC QUIRKS (merged, GM4): owner 12-23 - keep them on every road; the old dual/walled bumps are rare, leave them.
 
 - REGRESSION (owner 12-23 morning): bushes no longer drawn OVER the car, only under (served 89fad5b4). Worker GU bisecting 1a490cb4..HEAD (suspects: fillSurface bush patches, GF2 props/trees layers, edgeless band). The renderhash proofs had no car-inside-a-bush view.
 
