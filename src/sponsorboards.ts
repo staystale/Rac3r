@@ -8,6 +8,7 @@ import { SPONSOR_BRANDS } from './sponsors.ts';
 import type { SponsorBrand } from './sponsors.ts';
 import { TYRE_BRANDS } from './cars.ts';
 import { BRANDS as STATION_BRANDS } from './world/stationbrands.ts';
+import { catOf } from './world/levels/category.ts';
 
 // every name a board's label may carry as an advert: the sponsors, the tyre brands, the stations
 const ADVERT_NAMES: string[] = [
@@ -74,6 +75,53 @@ const KEPT_BOARDS = new WeakSet<object>();
 export function keepBoard<T extends object>(board: T): T {
   KEPT_BOARDS.add(board);
   return board;
+}
+
+/**
+ * Whether a level still shows its written names (a building's or a village's name, a painted
+ * FINISH): all do without ?stagesigns; with it only the test grounds and the drift track, whose
+ * words are their instructions.
+ * @param level the level (id; gen, endless)
+ * @returns true when its written labels are drawn
+ */
+export function showsPlainLabels(
+  level: { id: string; gen?: unknown; endless?: boolean }): boolean {
+  if (!FIX.stagesigns) return true;
+  const kind = catOf(level);
+  return kind === 'test' || kind === 'drift';
+}
+
+// a distance marker (50m, 100): written on the ground of a race track too
+const DISTANCE_MARK = /^\d+\s?m?$/i;
+
+/**
+ * Whether a word written on the ground (level.boards) is drawn: any word where the level shows
+ * its written labels, else only a distance marker.
+ * @param level the level
+ * @param label the word
+ * @returns true when drawn
+ */
+export function showsGroundWords(
+  level: { id: string; gen?: unknown; endless?: boolean }, label: string): boolean {
+  return showsPlainLabels(level) || DISTANCE_MARK.test(label.trim());
+}
+
+const LABEL_BRANDS = new Map<string, string | null>();
+
+/**
+ * The approved sponsor a written name stands for (a garage fascia's KUM TYRES), kept per name.
+ * @param label the name
+ * @returns the sponsor's id, or null when none has approved art
+ */
+export function sponsorIdOfLabel(label: string): string | null {
+  let brandId = LABEL_BRANDS.get(label);
+  if (brandId === undefined) {
+    const upper = label.toUpperCase();
+    const found = SPONSOR_BRANDS.find((brand) => brand.approved && hasName(upper, brand.name));
+    brandId = found?.id ?? null;
+    LABEL_BRANDS.set(label, brandId);
+  }
+  return brandId;
 }
 
 /**

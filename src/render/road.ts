@@ -4,6 +4,7 @@
 import { FX0, FX1, FY0, FY1, KERB_W } from "../world/bounds.ts";
 import { PAINT, BOARDS, LEVEL } from "../world/state.ts";
 import { COL } from "../world/colours.ts";
+import { showsGroundWords } from "../sponsorboards.ts";
 import { MARK_EXTENT, MARK_PPM } from '../marks.ts';
 import { paintAs } from "../world/coverfield.ts";
 import { drawPaintLine } from "./paintline.ts";
@@ -476,8 +477,10 @@ function drawPaint(ctx: RoadCtx) {
   view.ctx.fillStyle = COL.inkSoft;
   view.ctx.font = `600 ${Math.round(0.9 * PPMz())}px ui-sans-serif, system-ui, sans-serif`;
   view.ctx.textAlign = 'center'; view.ctx.textBaseline = 'middle';
-  for (const board of BOARDS) view.ctx.fillText(board.label, toScreenX(board.x),
-    toScreenY(board.y));
+  for (const board of BOARDS) {
+    if (!showsGroundWords(LEVEL, board.label)) continue;
+    view.ctx.fillText(board.label, toScreenX(board.x), toScreenY(board.y));
+  }
 }
 
 /**
