@@ -45,7 +45,7 @@ try {
           current: 'wet', orig: cell.base });
       }
     });
-    Object.assign(window.__game.car, { x: -202, y: laneY + 6, heading: 0, vx: 0, vy: 0, yawRate: 0 });
+    Object.assign(window.__game.car, { x: -208, y: laneY + 4.6, heading: 0, vx: 0, vy: 0, yawRate: 0 });
     window.__game.renderer.snap?.(window.__game.car);
   }, [roadY]);
   await save('side-fresh');
