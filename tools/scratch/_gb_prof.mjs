@@ -2,8 +2,10 @@
 // phone loads the page (the bundle; the automation flag hidden), CPU x4, 10 Mbps / 50 ms, the owner's
 // link switches. A V8 trace of the page: the bundle's compile (v8.compile), its EvaluateScript, the
 // other long tasks, and the sampling profiler's self time by function.
-// node tools/scratch/_gb_prof.mjs     env: CPU (4)
+// node tools/scratch/_gb_prof.mjs     env: CPU (4), NODATA=1 (the bundle with the venue data emptied)
 import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { emptyVenuesBundle } from './_gb_nodata.mjs';
+import { gzipSync } from 'node:zlib';
 
 const FULL = 'story=1&storyhub=1&storybank=1&storymoney=1&flylive=1&flogger=1&licacc=1&hwnonum=1'
   + '&sponsorboards=1&testgrounds2=1&wideline=1&albertpark=1&indcancel=1&compassfinish=1&tracks=1'
@@ -19,6 +21,11 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 },
     isMobile: true, hasTouch: true });
   const page = await context.newPage();
+  if (process.env.NODATA) {
+    const zipped = gzipSync(await emptyVenuesBundle(process.cwd()));
+    await page.route('**/__bundle.js', (route) => route.fulfill({ status: 200,
+      headers: { 'content-type': 'text/javascript', 'content-encoding': 'gzip' }, body: zipped }));
+  }
   const cdp = await context.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU || 4) });
   await cdp.send('Network.enable');
