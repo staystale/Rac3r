@@ -23,6 +23,7 @@ function distances() {
   return { t: game.flow ? game.flow.t : 0, s: game.ai.map((entry) => entry.car._hwf?.s ?? entry.car._prog ?? 0), hits: game.ai.map((entry) => entry.car.dmgHits || 0) };
 }
 
+setTimeout(() => { console.log('TIMEOUT'); process.exit(1); }, 840000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
@@ -61,6 +62,13 @@ try {
       window.__game.launch(arg.level, 'hatch-fwd', opts);
     }, { dial, value: Number(value), rivals, traffic, ceil, level, onRoad });
     await page.waitForTimeout(SETTLE_MS);
+    if (SEED === SEEDS[0]) {
+      console.log(dial + '=' + value + ' rival 0 traits: ' + await page.evaluate(() => {
+        const first = window.__game.ai[0], got = first.drv?.traits ?? first.traits ?? first.car._traits;
+        return got ? ['pace', 'wander', 'lineQ', 'mistake', 'skill'].map((key) => key + ' '
+          + got[key].toFixed(2)).join(', ') : 'keys ' + Object.keys(first).join('/');
+      }));
+    }
     if (onRoad) await page.evaluate(() => window.__game.setAutopilot(true));
     let base = null, now = null;
     for (let at = 0; at < seconds + 5; at++) {
