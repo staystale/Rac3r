@@ -28,6 +28,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GH: stickers polish b0ba954e (no roof, L/R/both doors, landscape fit) - NOT merged yet: proving the race number still shows (my review). Link HELD until stickers 100%.
 - GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
 - GT2 (worker/drunk): DRUNK DRIVERS scale slight/very/asleep, fair (no own crashes), picker label.
+- GD (worker/codriver2): co-driver audit (every corner called), directions first, re-call after reset, reset lines (owner listens first).
 - GF2 (worker/fly2 33c17274): biome countryside built (desert/dry/mountain/snow, UK unchanged); next: wider blend 300-1100 m, sharp ring picture, live + drive tests, checks. Owner asked about unclear levels.
 - OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
 
