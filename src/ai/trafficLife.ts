@@ -15,18 +15,26 @@ interface HourRow {
   drift: number; wobble: number;   // the share of new cars that are drifting / wobbling drivers
   rig: number; van: number;   // multipliers on the lorries' share and the vans' weight
   rush?: boolean;   // a commute: the autumn's hesitant drivers
+  // how drunk the drunk drivers are this hour: the shares slight, very, asleep (none: the style's)
+  mix?: [number, number, number];
 }
+
+// the drunk levels' shares late in the evening (the very drunk up) and in the small hours (the
+// asleep up)
+const LATE_MIX: [number, number, number] = [0.45, 0.45, 0.1];
+const SMALL_HOURS_MIX: [number, number, number] = [0.4, 0.3, 0.3];
 
 // the hours of the day, in order
 export const HOURS: HourRow[] = [
-  { from: 0, drift: 0.06, wobble: 0.06, rig: 1, van: 0.8 },
-  { from: 3, drift: 0.03, wobble: 0.02, rig: 1, van: 0.8 },
+  { from: 0, drift: 0.06, wobble: 0.06, rig: 1, van: 0.8, mix: LATE_MIX },
+  { from: 2, drift: 0.06, wobble: 0.06, rig: 1, van: 0.8, mix: SMALL_HOURS_MIX },
+  { from: 3, drift: 0.03, wobble: 0.02, rig: 1, van: 0.8, mix: SMALL_HOURS_MIX },
   { from: 5, drift: 0.015, wobble: 0.01, rig: 0.9, van: 1 },
   { from: 6, drift: 0, wobble: 0.01, rig: 0.9, van: 1.3, rush: true },
   { from: 9, drift: 0, wobble: 0.015, rig: 1.2, van: 1 },
   { from: 16, drift: 0.01, wobble: 0.025, rig: 0.7, van: 1.2, rush: true },
   { from: 19, drift: 0.03, wobble: 0.04, rig: 0.7, van: 0.9 },
-  { from: 22, drift: 0.05, wobble: 0.06, rig: 0.7, van: 0.8 },
+  { from: 22, drift: 0.05, wobble: 0.06, rig: 0.7, van: 0.8, mix: LATE_MIX },
 ];
 
 /** What a season shifts (0 winter, 1 spring, 2 summer, 3 autumn). */
@@ -61,6 +69,7 @@ export function lifeStyle(base: TrafficStyle, hour: number, season: number): Tra
       driftShare: driving.driftShare + row.drift * time.drift,
       wobbleShare: driving.wobbleShare + row.wobble * time.wobble
         * (row.rush ? time.rushWobble : 1),
+      drunkMix: row.mix ?? driving.drunkMix,
       cruiseKmh: driving.cruiseKmh + time.cruiseKmh,
       headway: driving.headway * time.headway },
   };

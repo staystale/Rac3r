@@ -1,0 +1,115 @@
+// _drunkshots.mjs - ?hwtraffic DRUNK DRIVERS on the real game (844x390): a Test highway run with the
+// DRUNK DRIVERS style, one car made each level in turn and followed. Pictures: a very drunk car
+// over a lane line, an asleep car mid-drift, the jerk back, and an asleep car hitting something.
+// node tools/scratch/_drunkshots.mjs [PRESET]  -> tools/scratch/drunk-shots/
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const OUT = new URL('./drunk-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+mkdirSync(OUT, { recursive: true });
+const PRESET = process.argv[2] || 'dual';
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+const errors = [];
+const context = await browser.newContext({ viewport: { width: 844, height: 390 },
+  deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await context.newPage();
+page.on('pageerror', (err) => errors.push(String(err)));
+await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&hwtraffic=1&road=${PRESET}`);
+await page.waitForFunction('window.__game', null, { timeout: 240000 });
+await page.touchscreen.tap(400, 200);
+await page.waitForTimeout(1500);
+await page.evaluate(() => {
+  const game = window.__game;
+  game.launch('highway', 'hatch-fwd', { ai: 0, laps: 0, trafficStyle: 'Ddrift', traffic: 1 });
+  // the player cruises at the pace of the car it follows (set below), hands off
+  window.__follow = 25;
+  game.input.update = () => {
+    const speed = game.car.t ? game.car.t.vLong : 0, want = window.__follow;
+    return { steer: 0, throttle: speed < want ? 0.6 : 0, brake: speed > want + 2 ? 0.4 : 0,
+      handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false };
+  };
+});
+await page.waitForTimeout(8000);
+
+/** Makes the chosen car (ahead of the player, on its way, moving) drunk at a level; returns ok. */
+const make = (level, sideMost) => page.evaluate(async ([want, edge]) => {
+  const quirk = await import('/src/ai/trafficQuirk.ts');
+  const game = window.__game, me = game.car, list = game.traffic.list;
+  const frame = (await import('/src/highway.ts')).roadFrame;
+  const here = frame(game.level, me.x, me.y, null);
+  const near = list.filter((slot) => !slot.parked && (slot.dir ?? 1) > 0 && slot.laneT === slot.lane
+    && !slot.rig && !slot.wreck && slot.phys && slot.s - here.s > 8 && slot.s - here.s < 40);
+  if (!near.length) return null;
+  const pick = edge ? near.sort((first, second) => second.laneOff - first.laneOff)[0] : near[0];
+  const mix = want === 'asleep' ? [0, 0, 1] : want === 'very' ? [0, 1, 0] : [1, 0, 0];
+  pick.quirk = quirk.newQuirk(Math.random, 'drift', mix);
+  window.__pick = pick;
+  window.__follow = pick.vAl;
+  return { lane: pick.lane, laneOff: pick.laneOff, v: pick.vAl };
+}, [level, sideMost]);
+
+/** The picked car's state now. */
+const look = () => page.evaluate(() => {
+  const slot = window.__pick;
+  if (!slot || !slot.quirk) return null;
+  const quirkState = slot.quirk;
+  return { dev: slot.off - slot.laneOff, level: quirkState.level, phase: quirkState.sleep.phase,
+    sleepDev: quirkState.sleep.dev, hits: slot.car.dmgHits || 0, wreck: !!slot.wreck,
+    lanes: slot.lane + '>' + slot.laneT };
+});
+
+/** Polls until a test on the state holds (or the time is out), then takes the picture. */
+async function shoot(name, test, ms) {
+  const start = Date.now();
+  while (Date.now() - start < ms) {
+    const state = await look();
+    if (state && test(state)) {
+      await page.screenshot({ path: `${OUT}${name}.png` });
+      console.log(`${name}: ${JSON.stringify(state)}`);
+      return true;
+    }
+    await page.waitForTimeout(40);
+  }
+  console.log(`${name}: NOT SEEN`);
+  return false;
+}
+
+console.log('very', JSON.stringify(await make('very', false)));
+await shoot('very-over-the-line', (state) => Math.abs(state.dev) > 1.3 && state.lanes[0] === state.lanes[2], 25000);
+console.log('asleep', JSON.stringify(await make('asleep', false)));
+await page.evaluate(() => { const sleep = window.__pick.quirk.sleep; sleep.until = window.__pick.quirk.clock + 1; });
+await shoot('asleep-mid-drift', (state) => state.phase === 'drift' && Math.abs(state.sleepDev) > 0.9, 15000);
+await shoot('asleep-jerk-back', (state) => state.phase === 'jerk', 8000);
+// the crash: a staged one, as it is rare on its own (about 1 drift in 100) - a car is put alongside
+// the sleeper (same speed, the next lane over) and the sleeper drifts toward it
+let crashed = false;
+for (let attempt = 0; attempt < 6 && !crashed; attempt++) {
+  const made = await make('asleep', false);
+  console.log('crash try', attempt, JSON.stringify(made));
+  if (!made) { await page.waitForTimeout(3000); continue; }
+  const staged = await page.evaluate(async () => {
+    const game = window.__game, sleeper = window.__pick, level = game.level;
+    const road = await import('/src/highway.ts');
+    const other = game.traffic.list.find((slot) => slot !== sleeper && !slot.parked && !slot.rig
+      && Math.abs(slot.lane - sleeper.lane) === 1 && slot.phys);
+    if (!other) return null;
+    const pose = road.roadPose(level, sleeper.s - 0.5, other.laneOff);
+    const speed = Math.hypot(sleeper.car.vx, sleeper.car.vy);
+    Object.assign(other.car, { x: pose.x, y: pose.y, heading: pose.h, vx: Math.cos(pose.h) * speed,
+      vy: Math.sin(pose.h) * speed });
+    other.vAl = sleeper.vAl;
+    other.vWant = sleeper.vWant;
+    const quirk = sleeper.quirk;
+    quirk.sleep.until = quirk.clock + 0.3;   // the drift starts now, toward the other car
+    quirk.sleep.dir = other.laneOff > sleeper.laneOff ? 1 : -1;
+    window.__other = other;
+    return { sleeper: sleeper.lane, other: other.lane };
+  });
+  console.log('staged', JSON.stringify(staged));
+  if (staged) crashed = await shoot('asleep-crash', (state) => state.hits > 0 || state.wreck, 9000);
+}
+console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'no page errors');
+await browser.close();
+server.close?.();
+process.exit(0);

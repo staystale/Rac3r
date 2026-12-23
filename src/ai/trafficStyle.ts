@@ -3,6 +3,7 @@
 // today's traffic exactly (every number below is the constant it replaced); a Story highway run
 // hands the traffic another (story/highwayrun.ts), every other mode keeps the default.
 // The preset numbers are PROPOSALS for the owner.
+import { DRUNK_MIX } from './trafficQuirk.ts';
 
 /** The weight multipliers by class (1 = as the roster has it); the rig's scales its share. */
 export interface TrafficMix { van: number; rig: number; bus: number; quick: number }
@@ -17,6 +18,8 @@ export interface TrafficDriving {
   indicateS: number; latV: number;   // s of indicating before a lane change, m/s sideways
   driftShare: number;   // the share of new cars that weave across their lane (ai/trafficQuirk.ts)
   wobbleShare: number;   // the share that drive hesitantly: uneven speed, late lane decisions
+  // how drunk the drunk drivers are: the shares slight, very, asleep (ai/trafficQuirk.ts)
+  drunkMix: [number, number, number];
 }
 
 /** The traffic's style. */
@@ -26,7 +29,7 @@ export const DEFAULT_TRAFFIC_STYLE: TrafficStyle = {
   mix: { van: 1, rig: 1, bus: 1, quick: 1 },
   driving: { cruiseKmh: 0, fastShare: 0.2, fastKmh: [125, 150], headway: 1.1, gap0: 5,
     laneChange: 0.004, overtake: 0.3, indicateS: 1.3, latV: 0.9,
-    driftShare: 0, wobbleShare: 0 },
+    driftShare: 0, wobbleShare: 0, drunkMix: DRUNK_MIX },
 };
 
 // the vehicles of each class (the rig is a trailer's tractor, dealt by ai/trafficRig.ts)
@@ -58,7 +61,7 @@ export const MIX_CHOICES: [string, string][] = [['TODAY\'S', ''], ['MORE VANS', 
   ['MORE LORRIES', 'Mrig'], ['MORE BUSES', 'Mbus'], ['MORE QUICK CARS', 'Mquick']];
 export const DRIVING_CHOICES: [string, string][] = [['TODAY\'S', ''],
   ['SLOW AND STEADY', 'Dslow'], ['FAST', 'Dfast'], ['SUDDEN LANE CHANGES', 'Dsudden'],
-  ['DRIFTING', 'Ddrift'], ['HESITANT', 'Dwobble']];
+  ['DRUNK DRIVERS', 'Ddrift'], ['HESITANT', 'Dwobble']];
 
 /**
  * A style from presets.

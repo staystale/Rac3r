@@ -339,8 +339,10 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &hwtraffic=1: TEST MODE, a highway, setup',
     try: 'Under the TRAFFIC and LITTER sliders are two buttons, TRAFFIC MIX and TRAFFIC DRIVING; '
       + 'a tap steps to the next choice. MIX: TODAY\'S, MORE VANS, MORE LORRIES, MORE BUSES, MORE '
-      + 'QUICK CARS. DRIVING: TODAY\'S, SLOW AND STEADY, FAST, SUDDEN LANE CHANGES, DRIFTING (some '
-      + 'cars weave slowly across their lane, slower than the rest), HESITANT (uneven speed, a '
+      + 'QUICK CARS. DRIVING: TODAY\'S, SLOW AND STEADY, FAST, SUDDEN LANE CHANGES, DRUNK '
+      + 'DRIVERS (some cars weave across their lane, slower than the rest: slightly drunk weave '
+      + 'a little, very drunk weave wide over the lines, and some fall asleep: they drift to one '
+      + 'side, then jerk back, and may hit what is there), HESITANT (uneven speed, a '
       + 'short slow-down now and then, late lane changes). Start and watch the road: the choice '
       + 'shows in who is on it and how they drive. The racing AI is not changed.',
     wrong: 'A button that does nothing, text cut off or overlapping on a phone either way up, a '
