@@ -23,7 +23,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
 - GM4: DONE - snap-back, run lengths, 3 offers, readable + landscape list (464cc7fc). Idle.
 - GL: ALL liquids small squares MERGED (oil/fuel/milk 20ce5b51; scenery water + rain puddles efe2e54b). ITCH REMINDER due on owner return (ask).
-- GC: ?steepsheen - water sheen at 45 deg (owner chose a), measure spread x4 smaller, renderhash, pictures.
+- GC: ?steepsheen MERGED 69da5f09 (slide 0.26 -> 0.09 m; streaks 4x denser, 6 m apart). Idle.
 - GE: ?resetrejoin MERGED 9ceb0ba3 (after 25 m back on road the reset follows you). Now ?cutcheck: an open-ground shortcut onto another stretch of road (slidden-hill RX) is not counted today - judge the progress jump, PRIO=1.
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
 - GR: street races MERGED f4213793 (shared offers/lengths, spec limits, getaway-in-front pays 1st). Big fields crowded (17-19 of 20 AI hit), 20 rivals p95 x3 spikes - phone decides. In the link behind ?streetraces.
