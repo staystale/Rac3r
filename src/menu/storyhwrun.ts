@@ -7,6 +7,7 @@ import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { homeCar } from './storycars.ts';
 import { pane, rowButton } from './storyscreens.ts';
+import { isCompactMenu } from './panelrow.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
@@ -116,17 +117,23 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
     showRunPanel(menu, list[0], back);
     return;
   }
-  const panel = pane(menu);
+  const compact = isCompactMenu(), panel = pane(menu, compact);
+  // (a short screen: the three runs side by side and tighter spacing, so BACK stays in view)
+  if (compact) panel.style.cssText += ';gap:6px;padding:10px';
   addElement(panel, 'h2', 'HIGHWAY RUNS');
   if (!list.length || !carToDrive()) {
     addElement(panel, 'div', 'YOU NEED A CAR AND YOUR DRIVING LICENCE', 'sub');
     addButton(menu, panel, '◀ BACK', back);
     return;
   }
-  addElement(panel, 'div', 'PICK ONE. A RUN YOU QUIT STAYS TILL IT TIMES OUT; ONE YOU FINISH IS '
-    + 'GONE AND A NEW ONE COMES.', 'sub');
+  const rule = 'A RUN YOU QUIT STAYS TILL IT TIMES OUT; ONE YOU FINISH IS GONE';
+  addElement(panel, 'div', compact ? rule + '.' : 'PICK ONE. ' + rule + ' AND A NEW ONE COMES.',
+    'sub');
+  const grid = addElement(panel, 'div', '');
+  grid.style.cssText = 'display:grid;gap:6px;grid-template-columns:repeat('
+    + (compact ? list.length : 1) + ',minmax(0,1fr))';
   for (const version of list) {
-    rowButton(menu, panel, version.name, version.km + ' KM · ' + pounds(version.pay) + ' · '
+    rowButton(menu, grid, version.name, version.km + ' KM · ' + pounds(version.pay) + ' · '
       + timeLeft(version.expires) + ' LEFT', () => showRunPanel(menu, version,
       () => showHighwayRun(menu, back)), 'cat go pick');
   }
