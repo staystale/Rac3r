@@ -28,7 +28,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GH: sticker editor ?stickers MERGED 99db7c72; now landscape layout polish (no scroll). Owner asked: sticker size, one door sticker both sides, FRONT/BACK views.
 - GV2: ?realtyres - 0.70 m track tyres with detail, thrown wheel keeps on-car size, RIMS on fitted tyre, tread by tyre kind.
 - GT2 (worker/drunk): DRUNK DRIVERS scale slight/very/asleep, fair (no own crashes), picker label.
-- GF2: countryside BY BIOME round each level, blending to green fields (plan + 4 sample levels first).
+- GF2 (worker/fly2 33c17274): biome countryside built (desert/dry/mountain/snow, UK unchanged); next: wider blend 300-1100 m, sharp ring picture, live + drive tests, checks. Owner asked about unclear levels.
 - OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
 
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
