@@ -10,6 +10,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - TRAFFIC QUIRKS (merged, GM4): wobbly clean on motorway/interstate; dual and walled roads ALREADY had traffic-on-traffic crashes at the old sha (dual 1856 contact steps, walled 6); the quirks' effect there is unproven (noisy harness). MORNING ASK: (b) quirks only on open roads for now, or (c) lower the 35 % Story styles, or measure 3-5 runs; separately fix the existing dual/walled traffic crashes.
 
+- REGRESSION (owner 12-23 morning): bushes no longer drawn OVER the car, only under (served 89fad5b4). Worker GU bisecting 1a490cb4..HEAD (suspects: fillSurface bush patches, GF2 props/trees layers, edgeless band). The renderhash proofs had no car-inside-a-bush view.
+
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
 - SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
 - SLOW START (GB report, worker/bootload): the phone loads ONE bundle (__bundle.js, 1.6 MB gzip; venue data 0.5 MB of it), not the 35 MB module path my first test measured (correction told to the owner). The 40 % stall is the boot bar's guess (share from the last load, parks at ~0.45) while the MENU RACE's level + AI line build (5-12 s at CPU x4: covers/patches 1.3 s, line smoothing 2.2 s); the bundle is re-downloaded every load (no-store). MORNING ASK: (A) bar keeps moving honestly; (B) serve.mjs: ETag/no-cache (repeat load ~0) + brotli (-23 %) - needs the owner's OK (his server); (C) lazy venue data (-32..46 % bundle, bigger change); also whether to make the menu race build lighter/later.
