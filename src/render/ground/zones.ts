@@ -14,6 +14,9 @@ import type { GroundPatch } from "../glpaint.ts";
 import { countryBase, eachCountryCell, isCountryOn } from "../../world/countryside.ts";
 import type { Box } from "../../world/countryside.ts";
 
+// m a band rectangle reaches over the floor's edge when painted
+const BAND_BLEED_M = 0.4, BAND_EDGE_TOLERANCE_M = 1e-6;
+
 // the lab floor's glow pool: its colour at the world origin and at FLOOR_GLOW_REACH x FLOOR
 const LAB_GLOW_INNER = 'rgba(255,252,246,0.55)', LAB_GLOW_OUTER = 'rgba(226,226,234,0)';
 const FLOOR_GLOW_REACH = 0.9;
@@ -234,6 +237,25 @@ function paintBand(groundCtx: GroundCtx, band: Zone[]) {
 }
 
 /**
+ * A band zone's rectangle: where it meets the floor's edge it reaches BAND_BLEED_M over it, so
+ * no hairline of the ground under shows between the two.
+ *
+ * @param zone the band zone
+ * @returns its sides, m
+ */
+function bledBand(zone: Zone) {
+  let left = zone.x - zone.w / 2, top = zone.y - zone.h / 2;
+  let right = left + zone.w, bottom = top + zone.h;
+  const meets = (side: number, floorEdge: number) => Math.abs(side - floorEdge)
+    < BAND_EDGE_TOLERANCE_M;
+  if (meets(left, FX1)) left -= BAND_BLEED_M;
+  if (meets(right, FX0)) right += BAND_BLEED_M;
+  if (meets(top, FY1)) top -= BAND_BLEED_M;
+  if (meets(bottom, FY0)) bottom += BAND_BLEED_M;
+  return { left, top, right, bottom };
+}
+
+/**
  * One surface's band rectangles in one path and one fill.
  *
  * @param groundCtx the shared ground painter context
@@ -248,14 +270,13 @@ function paintBandSurface(groundCtx: GroundCtx, zones: Zone[]) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   view.ctx.beginPath();
   for (const zone of zones) {
-    const left = zone.x - zone.w / 2, top = zone.y - zone.h / 2;
-    if (left > shown.x1 || left + zone.w < shown.x0 || top > shown.y1
-      || top + zone.h < shown.y0) continue;
-    view.ctx.rect(toScreenX(left), toScreenY(top), zone.w * ppm, zone.h * ppm);
+    const { left, top, right, bottom } = bledBand(zone);
+    if (left > shown.x1 || right < shown.x0 || top > shown.y1 || bottom < shown.y0) continue;
+    view.ctx.rect(toScreenX(left), toScreenY(top), (right - left) * ppm, (bottom - top) * ppm);
     minX = Math.min(minX, left);
     minY = Math.min(minY, top);
-    maxX = Math.max(maxX, left + zone.w);
-    maxY = Math.max(maxY, top + zone.h);
+    maxX = Math.max(maxX, right);
+    maxY = Math.max(maxY, bottom);
   }
   if (minX > maxX) return;
   if (!art) {
@@ -583,13 +604,15 @@ function zonePatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], coun
  * @returns how many are in use after it
  */
 function bandPatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], count: number) {
-  if (groundCtx.SURFACE_ART[zoneArtId(zone)] !== null) {
-    return zonePatches(groundCtx, zone, list, count);
-  }
+  const artId = zoneArtId(zone), art = groundCtx.SURFACE_ART[artId];
+  if (art === undefined) return count;
   if (!isZoneOnScreen(groundCtx, zone, PATCH_MARGIN_M * groundCtx.PPMz())) return count;
+  const { left, top, right, bottom } = bledBand(zone);
   const patch = nextPatch(list, count++);
-  Object.assign(patch, { x: zone.x, y: zone.y, w: zone.w, h: zone.h, rot: 0, radius: 0,
-    base: COL.floor, texture: null });
+  Object.assign(patch, { x: (left + right) / 2, y: (top + bottom) / 2, w: right - left,
+    h: bottom - top, rot: 0, radius: 0 });
+  if (art) setPatchSurface(groundCtx, patch, art.base, zoneLayersId(zone, artId));
+  else Object.assign(patch, { base: COL.floor, texture: null });
   return count;
 }
 
