@@ -5,6 +5,7 @@
 // litter on, GS_KM km, the demo driver on the player car. Per run: how it ended (finish / away /
 // getaway), the player's place, the rivals home, the gap first to last, the AI cars that were hit,
 // and whether it stalled (nobody moved for 30 s).
+// GS_PLAYER=autopilot (the game's highway autopilot, default) or demo (the circuit demo driver).
 // GS_COMBOS="rivals:diff,rivals:diff" GS_REP=300 GS_KM=3 GS_CAP=240 node tools/scratch/_gstreetsim.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS, installDriver } from '../lib/determinism.mjs';
@@ -32,7 +33,8 @@ const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
 try {
   for (const [rivals, diff] of combos) {
-    const page = await openPage(browser, server.url, 'highway', errors, '&skip=world,ground,car');
+    const page = await openPage(browser, server.url, 'highway', errors,
+      '&skip=world,ground,car&autopilot=1');
     await page.evaluate(() => {
       dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
       window.__rt.step(10);
@@ -45,7 +47,8 @@ try {
         scenery: 'countryside', traffic: 0.4, litter: 0.3, finish: 'km' + arg.km });
     }, { rivals, diff, rep, km });
     await page.waitForTimeout(SETTLE_MS);
-    await page.evaluate(installDriver);
+    if (process.env.GS_PLAYER === 'demo') await page.evaluate(installDriver);
+    else await page.evaluate(() => window.__game.setAutopilot(true));
     const began = Date.now();
     let last = null, still = 0, lastDist = -1, verdict = 'timeout';
     for (let seconds = 0; seconds < capSeconds; seconds += 1) {
