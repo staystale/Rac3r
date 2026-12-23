@@ -9,6 +9,8 @@
 //     the layer when the kind's material has recordings (a rail only for a glancing hit); the
 //     recordings seen are listed; a hit that logs fewer sounds than expected is a GAP;
 //   3 the bank's load state (anything but 'ready' silences every crash).
+// SILENCE_BREAK=file,file serves those files EMPTY (a body a tunnel dropped): the bank must still
+// be ready and every kind must still sound (the broken files are the only 'not decoded' gaps).
 // Prints the gaps; exit 1 when there is one.  node tools/soundsilence.mjs
 import { startServer, launchBrowser, gotoGame } from './lib/browser.mjs';
 
@@ -20,6 +22,10 @@ try {
   const page = await browser.newPage();
   const errs = [];
   page.on('pageerror', (err) => errs.push(String(err).slice(0, 160)));
+  const broken = (process.env.SILENCE_BREAK ?? '').split(',').filter(Boolean);
+  for (const name of broken) {
+    await page.route('**/' + name, (route) => route.fulfill({ status: 200, body: '' }));
+  }
   await gotoGame(page, srv.url + '/?menu=1&guide=0&' + query);
   report = await page.evaluate(async () => {
     const load = (name) => import('/src/' + name + '.ts');
@@ -112,6 +118,10 @@ for (const row of report.rows) {
   console.log(row.kind.padEnd(14), row.material.padEnd(10), String(row.shortfalls).padStart(3),
     row.note.padEnd(14), row.keys);
 }
-console.log(report.gaps.length ? '\nGAPS (' + report.gaps.length + '):\n' + report.gaps.join('\n')
-  : '\n0 gaps');
-process.exit(report.gaps.length ? 1 : 0);
+const expected = (process.env.SILENCE_BREAK ?? '').split(',').filter(Boolean)
+  .map((name) => name.replace(/^rec-crash-/, '').replace(/\.wav$/, ''));
+const gaps = report.gaps.filter((gap) => !(gap.includes('not decoded')
+  && expected.some((name) => gap.includes(name))));
+console.log(gaps.length ? '\nGAPS (' + gaps.length + '):\n' + gaps.join('\n') : '\n0 gaps'
+  + (report.gaps.length ? ' (' + report.gaps.length + ' broken files left out on purpose)' : ''));
+process.exit(gaps.length ? 1 : 0);

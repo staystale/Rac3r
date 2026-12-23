@@ -110,41 +110,62 @@ export function crashBankDebug(): { state: string; files: Record<string, [number
   return { state: bankState, files };
 }
 
+// a bank's files that failed to load are asked for again this many times, this many seconds apart
+// (a phone on a tunnel loses a file now and then; one lost file must not silence every crash)
+const LOAD_TRIES = 4, LOAD_RETRY_S = 4;
+
 /**
- * Loads the crash files once (the manifest's crash keys).
+ * Loads the crash files (the manifest's crash keys and the layers the material table names). A file
+ * that fails is asked for again later; the bank is READY once the tiers' own files are in, the
+ * variants and layers that are not yet in are left out of the picks until they come.
  * @param ctx the audio context
- * @returns when they are loaded
+ * @returns when the first pass is done
  */
 export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
   bankState = 'loading';
-  return fetchManifest(SOUND_BASE).then(async (man) => {
+  return loadCrashPass(ctx, 1);
+}
+
+/** One pass of the crash bank's load: the files not yet in. */
+async function loadCrashPass(ctx: BaseAudioContext, pass: number): Promise<void> {
+  let missed = 0;
+  try {
+    const man = await fetchManifest(SOUND_BASE);
     const files = man.crash as Record<string, string>;
     // (the keys the tables name, and with ?soundvariants the extra recordings of the tiers)
-    const wanted = new Set([...CRASH_TIERS.map((tier) => tier.key), CRASH_TYRE.key,
-      CRASH_SCRAPE.key, ...Object.values(PART_TIERS).map((tier) => tier.key),
+    const base = [...CRASH_TIERS.map((tier) => tier.key), CRASH_TYRE.key, CRASH_SCRAPE.key,
+      ...Object.values(PART_TIERS).map((tier) => tier.key)];
+    const wanted = new Set([...base,
       ...(FIX.soundvariants ? Object.values(CRASH_VARIANT_KEYS).flat() : [])]);
-    await Promise.all(Object.entries(files).filter(([key]) => wanted.has(key))
-      .map(async ([key, rel]) => { BANK[key] = await grabSound(ctx, SOUND_BASE, rel); }));
+    const jobs = Object.entries(files).filter(([key]) => wanted.has(key) && !BANK[key])
+      .map(async ([key, rel]) => { BANK[key] = await grabSound(ctx, SOUND_BASE, rel); });
+    missed += (await Promise.allSettled(jobs)).filter((one) => one.status === 'rejected').length;
     // (the layers: the recordings the material table names; the others are never fetched)
     // (a material's companions and its rare extra too: a tree's leaves, a bush's plywood)
-    await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) =>
+    missed += await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) =>
       [...layer.keys, ...(layer.plus ?? []), ...(layer.rare ? [layer.rare.key] : [])]));
-    bankState = 'ready';
-  }).catch(() => { bankState = 'failed'; });
+    if (base.every((key) => !files[key] || BANK[key])) bankState = 'ready';
+  } catch { missed++; }
+  if (missed && pass < LOAD_TRIES) {
+    await new Promise((resolve) => setTimeout(resolve, LOAD_RETRY_S * 1000));
+    return loadCrashPass(ctx, pass + 1);
+  }
+  if (bankState !== 'ready') bankState = 'failed';
 }
 
 /**
  * Loads layer recordings by their manifest keys (the ones the material table names; a tool loads
- * the candidates it plays).
+ * the candidates it plays). One that fails to load does not stop the others.
  * @param ctx the audio context
  * @param keys the keys of the manifest's `layers`
- * @returns when they are loaded
+ * @returns how many files failed
  */
-export async function loadLayerKeys(ctx: BaseAudioContext, keys: string[]): Promise<void> {
+export async function loadLayerKeys(ctx: BaseAudioContext, keys: string[]): Promise<number> {
   const man = await fetchManifest(SOUND_BASE);
   const files = (man.layers ?? {}) as Record<string, string>;
-  await Promise.all([...new Set(keys)].filter((key) => files[key] && !LAYER_BANK[key])
-    .map(async (key) => { LAYER_BANK[key] = await grabSound(ctx, SOUND_BASE, files[key]); }));
+  const jobs = [...new Set(keys)].filter((key) => files[key] && !LAYER_BANK[key])
+    .map(async (key) => { LAYER_BANK[key] = await grabSound(ctx, SOUND_BASE, files[key]); });
+  return (await Promise.allSettled(jobs)).filter((one) => one.status === 'rejected').length;
 }
 
 // (the layers' random picks: audiorandom.ts, never the sim's Math.random)
@@ -163,7 +184,10 @@ export function pickLayer(material: MaterialId, size: number, forceKey?: string,
   { key: string; gain: number } | null {
   const spec = MATERIAL_LAYER[material];
   if (!spec || size < LAYER_FROM || (!forceKey && !spec.keys.length)) return null;
-  const key = forceKey ?? spec.keys[Math.floor(layerRandom() * spec.keys.length)];
+  // (only recordings that are in: a lost file is never the pick)
+  const loaded = spec.keys.filter((one) => LAYER_BANK[one]);
+  const pool = loaded.length ? loaded : spec.keys;
+  const key = forceKey ?? pool[Math.floor(layerRandom() * pool.length)];
   const across = Math.max(0, Math.min(1, (size - LAYER_FROM) / (LAYER_TO - LAYER_FROM)));
   const [low, high] = spec.gain;
   return { key, gain: (low + (high - low) * across) * (LAYER_TRIM[key] ?? 1)
@@ -177,7 +201,8 @@ export function pickLayer(material: MaterialId, size: number, forceKey?: string,
  * @returns the key and the gain it adds
  */
 function pickCrashKey(base: string): { key: string; trim: number } {
-  const keys = crashKeysOf(base);
+  const loaded = crashKeysOf(base).filter((one) => BANK[one]);
+  const keys = loaded.length ? loaded : crashKeysOf(base);
   // (one key: no draw, so the sounds' random stream is as it was with the switch off)
   const key = keys.length === 1 ? keys[0] : keys[Math.floor(layerRandom() * keys.length)];
   return { key, trim: 10 ** ((CRASH_VARIANT_TRIM_DB[key] ?? 0) / 20) };

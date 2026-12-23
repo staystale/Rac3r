@@ -106,6 +106,28 @@ const BYTES = new Map<string, Promise<ArrayBuffer>>();
 // bytes fetched ahead of any use (prefetchSound), for the tools
 let prefetchedBytes = 0;
 
+// a fetch that fails, or returns a .wav shorter than its 44-byte header (a body a tunnel
+// dropped), is asked for again this many times, this many ms apart
+const FETCH_RETRIES = 2, FETCH_RETRY_MS = 300, WAV_HEADER_BYTES = 44;
+
+/** One fetch of a url's bytes, asked again when it fails or comes back too short. */
+function fetchWhole(url: string, init: Parameters<typeof fetch>[1], retries: number):
+  Promise<ArrayBuffer> {
+  return fetch(url, init).then((res) => {
+    if (!res.ok) throw new Error('fetch ' + url + ' ' + res.status);
+    return res.arrayBuffer();
+  }).then((bytes) => {
+    if (url.endsWith('.wav') && bytes.byteLength < WAV_HEADER_BYTES) {
+      throw new Error('short ' + url + ' ' + bytes.byteLength);
+    }
+    return bytes;
+  }).catch((err) => {
+    if (retries <= 0) throw err;
+    return new Promise<void>((resolve) => setTimeout(resolve, FETCH_RETRY_MS))
+      .then(() => fetchWhole(url, init, retries - 1));
+  });
+}
+
 /**
  * The bytes of a url, fetched once (a failed fetch is forgotten, so a later ask tries again).
  * @param url the file
@@ -116,10 +138,7 @@ export function fetchBytes(url: string, ahead = false): Promise<ArrayBuffer> {
   let held = BYTES.get(url);
   if (!held) {
     const init = ahead ? { priority: 'low' } as Parameters<typeof fetch>[1] : undefined;
-    held = fetch(url, init).then((res) => {
-      if (!res.ok) throw new Error('fetch ' + url + ' ' + res.status);
-      return res.arrayBuffer();
-    }).then((bytes) => {
+    held = fetchWhole(url, init, FETCH_RETRIES).then((bytes) => {
       if (ahead) prefetchedBytes += bytes.byteLength;
       return bytes;
     });
