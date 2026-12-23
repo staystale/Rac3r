@@ -13,6 +13,15 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'honestbar',
+    added: '2026-12-23',
+    name: 'The loading bar moves with the real work and never stops',
+    where: 'Open the game link fresh (close the tab first); once more after it has loaded once',
+    try: 'Watch the LOADING bar from the first paint to TAP TO START, on the tunnel and on Wi-Fi.',
+    wrong: 'The bar stops for more than about a second, goes backward, jumps from low to full '
+      + 'at the end, or the game does not start at all.',
+  },
+  {
     id: 'ailongcall',
     added: '2026-12-23',
     name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',

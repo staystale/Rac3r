@@ -65,11 +65,13 @@ import { warmTransit } from './game/transit.ts';
 import { pickStack } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
-import { endBootBar } from './game/bootbar.ts';
+import { bootStage, endBootBar } from './game/bootbar.ts';
 import { MAX_AI } from './core/settings.ts';
 import { levelsOf } from './carlevels.ts';
 import { looksOf } from './upgradelooks.ts';
 import { levelsStoreOf } from './menu/storycars.ts';
+// the boot bar: the bundle is evaluated, the world is next (game/bootbar.ts)
+await bootStage('world');
 // build the world, in this order: the hand-made levels (load.ts), then the levels added after them
 initWorld();
 addStageLevels();
@@ -302,6 +304,7 @@ function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
     ? (levelsStoreOf(shared.menu.profile) || {})[carId] : undefined)));
   return spec;
 }
+await bootStage('menu');
 shared.menu = shared.MENU
   ? createMenu({ thumbs: paintThumbs, launch,
     daytime: CLOCK.isOn, dev: shared.DEV,
@@ -334,6 +337,7 @@ if (shared.MENU) {
   }
   // (?storyhub: the fly's transit strip picked and loaded, in a quiet moment of the menu)
   if (FIX.storyhub) setTimeout(warmTransit, 6000);
+  await bootStage('level');
   enterMenu();
   shared.menu!.show();
   // the sounds of the race behind the menu start coming in now, before any tap (audioprefetch.ts)
