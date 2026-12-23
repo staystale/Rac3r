@@ -26,6 +26,14 @@ await page.waitForFunction(
   .catch(() => console.log('the car never moved'));
 // DAMAGE=1: every corner worn (car.dmg); the pulses of steering are short, to stay on the road
 if (process.env.DAMAGE) await page.evaluate(() => { window.__game.car.dmg = [0.6, 0.6, 0.6, 0.6]; });
+// FLAT=1: the front-left tyre on its rim (the pale scored line a rim leaves on hard ground)
+if (process.env.FLAT) {
+  await page.evaluate(() => {
+    const car = window.__game.car;
+    car.onRim[0] = true;
+    car.tyreP[0] = 0;
+  });
+}
 for (let shot = 0; shot < 10; shot++) {
   await page.keyboard.down(shot % 2 ? 'ArrowLeft' : 'ArrowRight');
   await page.waitForTimeout(200);
@@ -33,7 +41,8 @@ for (let shot = 0; shot < 10; shot++) {
     clip: { x: 322, y: 95, width: 200, height: 200 } });
   const state = await page.evaluate(() => {
     const car = window.__game.car;
-    return [car.heading.toFixed(2), Math.hypot(car.vx, car.vy).toFixed(1), car.delta.toFixed(2)];
+    return [car.heading.toFixed(2), Math.hypot(car.vx, car.vy).toFixed(1), car.delta.toFixed(2),
+      'rim', String(car.onRim), 'tyreP', car.tyreP.map((one) => one.toFixed(2)).join('/')];
   });
   console.log(CAR, shot, 'heading/speed/steer', state.join(' '));
   await page.keyboard.up('ArrowLeft');
