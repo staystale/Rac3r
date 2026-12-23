@@ -1,8 +1,8 @@
 // _cutrule.mjs - HOW A BIG SHORTCUT IS TREATED TODAY: a car drives a lap with the demo driver, with
 // and without a shortcut across the open ground (the lap passing close to itself: the far stretch
 // found as in _cutreset.mjs; the car is slid straight across at 15 m/s on the game's fake clock).
-// Logged per run: the lap time, the lap counted, the cut penalty (s), the cuts counted and the last
-// notice. MODE=rx launches an RX race (the joker rules, cut penalties), MODE=race a lap race,
+// Logged per run: the laps counted and their times, the cut penalty (s), the cuts counted and the
+// notices. MODE=rx launches an RX race (the joker rules, cut penalties), MODE=race a lap race,
 // MODE=practice the free launch.
 // LEVELS=slidden-hill MODE=rx node tools/scratch/_cutrule.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -35,7 +35,8 @@ for (const id of (process.env.LEVELS || 'slidden-hill').split(',')) {
         }
       }
       const where = () => lab.querySubtrack(sub, game.car.x, game.car.y).trackDist;
-      const lapNow = () => game.lap ? game.lap.lap : 0;
+      const mine = () => (game.flow ? game.flow.entries.find((entry) => entry.car === game.car) : null);
+      const lapNow = () => { const entry = mine(); return entry ? entry.lapDone + (entry.finish != null ? 1 : 0) : 0; };
       let frames = 0;
       const notices = [];
       const watch = () => { if (game.notice && !notices.includes(game.notice.text)) notices.push(game.notice.text); };
@@ -53,10 +54,12 @@ for (const id of (process.env.LEVELS || 'slidden-hill').split(',')) {
         }
       }
       const startLap = lapNow();
-      while (lapNow() < startLap + 1 && frames < 60 * 600) { window.__rt.step(6); frames += 6; watch(); }
-      return { cut: cutAtAll ? best : null, lap: lapNow(), lapTimeS: game.lap && game.lap.lastTime,
-        penaltyS: game.car._cutPen || 0, cuts: game.car._cuts || 0, cutLog: game.car._cutLog || [],
-        notices };
+      while (lapNow() < startLap + 1 && frames < 60 * 400) { window.__rt.step(6); frames += 6; watch(); }
+      const entry = mine();
+      return { cut: cutAtAll ? best : null, flow: game.flow ? game.flow.state : 'none (no race flow: cuts are not judged)',
+        lapsDone: lapNow(), lapTimes: entry ? entry.laps.map((time) => +time.toFixed(1)) : null,
+        finish: entry ? entry.finish : null, penaltyS: game.car._cutPen || 0,
+        cuts: game.car._cuts || 0, cutLog: game.car._cutLog || [], notices };
     }, doCut);
     console.log('CUTRULE', id, mode, doCut ? 'with a shortcut' : 'no shortcut', JSON.stringify(row),
       'page errors', errors.length);
