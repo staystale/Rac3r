@@ -40,7 +40,7 @@ try {
   }, id);
   for (const id of ['water', 'oil', 'fuel', 'milk']) {
     const y = await laneY(id);
-    await put(176, y - 4.6);
+    await put(150, y - 1.4);
     await save(`lane-${id}-parked`);
     for (let run = 0; run < 3; run++) {
       await page.evaluate(([laneY0]) => {
@@ -49,7 +49,6 @@ try {
       }, [y]);
       await page.waitForTimeout(2200);
     }
-    await put(176, y - 4.6);
     await save(`lane-${id}-after-3-runs`);
   }
   const roadY = await laneY('tarmac');
@@ -61,18 +60,18 @@ try {
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       for (let i = 0; i < 8; i++) {
         const angle = rnd() * 6.283, reach = rnd() * 3.6;
-        const x = 182 + Math.cos(angle) * reach, y = laneY0 + Math.sin(angle) * reach;
+        const x = -196 + Math.cos(angle) * reach, y = laneY0 + Math.sin(angle) * reach;
         if (kindId !== 'water') { spillOil(x, y, 3, kindId); continue; }
         const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true);
         Object.assign(cell, { cover: 'wet', standing: true, dry: 0, passes: 0, scrub: 0,
           current: 'wet', orig: cell.base, waterGen: 3 });
       }
     }, [kind, roadY]);
-    await put(176, roadY - 4.6);
+    await put(-208, roadY + 3.5);
     await save(`spill-${kind}-on-tarmac`);
     await page.evaluate(([laneY0]) => {
       const car = window.__game.car;
-      Object.assign(car, { x: 168, y: laneY0 - 0.6, heading: 0, vx: 11, vy: 0, yawRate: 0 });
+      Object.assign(car, { x: -210, y: laneY0 - 0.6, heading: 0, vx: 11, vy: 0, yawRate: 0 });
     }, [roadY]);
     await page.waitForTimeout(1600);
     await save(`spill-${kind}-driven-through`);
