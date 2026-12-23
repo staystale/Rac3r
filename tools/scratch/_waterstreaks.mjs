@@ -1,12 +1,13 @@
-// _waterstreaks.mjs - WHERE THE WATER'S SHEEN STREAKS LIE IN THE WORLD, ACROSS A ZOOM (scratch):
-// the car on the alley's water lane, the zoom stepped 0.3 -> 1.2; per zoom the world x (m) of every
-// light streak crossing the row 2.5 m above the lane's middle, within 25 m of the car.
-// Streaks anchored in the world give the SAME x list at every zoom.
-// node tools/scratch/_waterstreaks.mjs [extra query]
+// _waterstreaks.mjs - WHERE THE WATER'S THIN SHEEN LINE LIES IN THE WORLD, ACROSS A ZOOM (scratch):
+// the car on the alley's water lane, the zoom stepped 0.3 -> 1.2; per zoom the world x (m) of the
+// thin bright line on the row 2.5 m above the lane's middle, within the window. The line is
+// shallow (slope 0.25), so one pixel row moves its x by 4 pixels: the x is read on the two pixel
+// rows round the world row and taken at exactly that row. A line anchored in the world gives the
+// same x at every zoom.
+// WINDOW=94,100 node tools/scratch/_waterstreaks.mjs [extra query]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
-// WINDOW=94,99 prints, per zoom, the row's brightness at 0.25 m steps over that world x range
-const WINDOW = process.env.WINDOW ? process.env.WINDOW.split(',').map(Number) : null;
+const WINDOW = (process.env.WINDOW || '94,100').split(',').map(Number);
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 },
@@ -38,36 +39,26 @@ try {
       const gfx = copy.getContext('2d');
       gfx.drawImage(canvas, 0, 0);
       const scale = canvas.width / render.W;
-      const row = Math.round(render.toScreenY(y - 2.5) * scale);
-      const data = gfx.getImageData(0, row, canvas.width, 1).data;
-      // brightness along the row, smoothed over 1.5 px; a streak is a local peak well above the
-      // row's median (the base water), cut at the lane
-      const lum = [];
-      for (let px = 0; px < canvas.width; px++) {
-        lum.push(data[px * 4] + data[px * 4 + 1] + data[px * 4 + 2]);
-      }
-      const smooth = lum.map((_, px) => {
-        let sum = 0, count = 0;
-        for (let k = -1; k <= 1; k++) if (lum[px + k] !== undefined) { sum += lum[px + k]; count++; }
-        return sum / count;
-      });
-      const median = [...smooth].sort((first, second) => first - second)[smooth.length >> 1];
-      const hits = [];
-      for (let px = 2; px < canvas.width - 2; px++) {
-        if (smooth[px] < median + 8 || smooth[px] < smooth[px - 1] || smooth[px] < smooth[px + 1]
-          || smooth[px] <= smooth[px - 2] || smooth[px] <= smooth[px + 2]) continue;
-        const world = render.cam.x + (px / scale - render.W / 2) / render.PPM;
-        if (Math.abs(world - 100) < 25) hits.push(world.toFixed(2));
-      }
-      if (win) {
-        const out = [];
-        for (let world = win[0]; world <= win[1]; world += 0.25) {
-          const px = Math.round((render.toScreenX(world)) * scale);
-          out.push(smooth[px]);
+      // the thin line's x on a pixel row: the brightness above the band round it (the window's
+      // median), weighted
+      const centreAt = (row) => {
+        const data = gfx.getImageData(0, row, canvas.width, 1).data, cols = [];
+        const first = Math.floor(render.toScreenX(win[0]) * scale),
+          last = Math.ceil(render.toScreenX(win[1]) * scale);
+        for (let px = first; px <= last; px++) {
+          cols.push({ px, lum: data[px * 4] + data[px * 4 + 1] + data[px * 4 + 2] });
         }
-        return out.map((v) => Math.round(v)).join(" ");
-      }
-      return `ppm ${render.PPM.toFixed(1)} cam.x ${render.cam.x.toFixed(2)} | ${hits.join(' ')}`;
+        const median = cols.map((col) => col.lum).sort((p, q) => p - q)[cols.length >> 1];
+        let sum = 0, weight = 0;
+        for (const col of cols) {
+          const gain = Math.max(0, col.lum - median - 25);
+          sum += gain * (col.px + 0.5); weight += gain;
+        }
+        return weight ? render.cam.x + (sum / weight / scale - render.W / 2) / render.PPM : NaN;
+      };
+      const rowF = render.toScreenY(y - 2.5) * scale - 0.5, row0 = Math.floor(rowF);
+      const x0 = centreAt(row0), x1 = centreAt(row0 + 1);
+      return `ppm ${render.PPM.toFixed(1)} line x ${(x0 + (x1 - x0) * (rowF - row0)).toFixed(3)}`;
     }, [laneY, WINDOW]);
     console.log(zoom.toFixed(2), line);
   }
