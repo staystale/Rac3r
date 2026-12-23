@@ -3,8 +3,9 @@
 // game's name, the bar) and moves it by the bundle's bytes. The start is six stages (STAGES), each
 // with its share of the bar from the ms it took on this device the last time (or a guess): main.ts
 // marks each one as it enters it (bootStage) and the bar eases, on the compositor, toward the end
-// of the stage it is in, slower and slower but never stopping, so it keeps moving through the
-// work however long it takes; a stage that ends brings the bar to its end share at once, a stage
+// of the stage it is in, slower and slower, then a slow creep for as long as the stage runs, so
+// it keeps moving through the work however long it takes; a stage that ends brings the bar to
+// its end share at once, a stage
 // the bar passed through quickly never sends it back. The last stage, the menu's wait - its first
 // frame drawn, then the fonts its text asked for, the warm-up frames counted - ends at the full
 // bar, which flashes blue (two blinks) and, with the tap gate (the default), is replaced by ONE
@@ -31,15 +32,17 @@ const READY_MAX_MS = 8000;
 // field (enterMenu), the menu's wait
 export const STAGES = ['download', 'evaluate', 'world', 'menu', 'level', 'ready'] as const;
 export type BootStage = typeof STAGES[number];
-// a stage's bar eases toward its end over this many times the ms it took last time (at least
-// STAGE_EASE_MIN_MS), along a curve that is quick first and slow after
-const STAGE_EASE_TIMES = 4;
-const STAGE_EASE_MIN_MS = 3000;
+// a stage's bar goes most of the way (EASE_REACH of its width) in the ms the stage took last time
+// (at least STAGE_MIN_MS), then on at CREEP_PER_SECOND of the whole bar a second for as long as
+// the stage lasts (its last width), so a stage that runs long still shows the bar moving
+const STAGE_MIN_MS = 1500;
+const EASE_REACH = 0.85;
+const CREEP_PER_SECOND = 0.004;
 // the share of a stage's own width the bar stops short of its end (the end is the stage's mark)
 const STAGE_SHORT = 0.03;
-// the share of its time in which the bar catches up when
-// it is behind the stage start
-const CATCH_UP_TIME = 0.08;
+// the share of the stage's expected time in which the bar catches up when it is behind the
+// stage's start
+const CATCH_UP_TIME = 0.1;
 
 // frames of the race behind the menu run under the loading bar before the tap gate holds it
 // (measured: the first frame after the tap was a 2.3-2.8 s task at CPU x4 without them), and the
@@ -94,15 +97,19 @@ function easeTo(boot: BootBar, share: number, overMs: number, curve = 'linear'):
 
 /**
  * The curve of a stage's ease: quick first when the bar is behind where the stage starts (to catch
- * up), then slower and slower toward the end.
+ * up), slower toward the stage's expected end, then the slow creep for as long as it runs.
  * @param behind the share of the way to the stage's end that is the bar's catching up, 0..1
+ * @param expectedMs ms the stage is expected to take
+ * @param totalMs ms the whole ease takes (the expected time and the creep after it)
  * @returns a CSS timing function
  */
-function stageCurve(behind: number): string {
-  const lead = Math.max(0.05, Math.min(0.9, behind));
-  const reached = (part: number) => (lead + (1 - lead) * part).toFixed(3);
-  return `linear(0, ${lead.toFixed(3)} ${CATCH_UP_TIME * 100}%, ${reached(0.5)} 40%, `
-    + `${reached(0.8)} 70%, 1)`;
+function stageCurve(behind: number, expectedMs: number, totalMs: number): string {
+  const lead = Math.max(0.05, Math.min(EASE_REACH - 0.1, behind));
+  const expected = expectedMs / totalMs * 100;
+  const point = (value: number, part: number) =>
+    `${value.toFixed(3)} ${(expected * part).toFixed(1)}%`;
+  return `linear(0, ${point(lead, CATCH_UP_TIME)}, ${point((lead + EASE_REACH) / 2, 0.5)}, `
+    + `${point(EASE_REACH, 1)}, 1)`;
 }
 
 /**
@@ -119,8 +126,10 @@ export function bootStage(stage: BootStage): void {
   const end = boot.cum[index] - (boot.cum[index] - from) * STAGE_SHORT;
   const now = shownShare(boot.fill);
   if (end <= now) return;
-  const overMs = Math.max(STAGE_EASE_MIN_MS, boot.ms[index] * STAGE_EASE_TIMES);
-  boot.screen.progress(end, overMs, stageCurve((from - now) / (end - now)));
+  const expectedMs = Math.max(STAGE_MIN_MS, boot.ms[index]);
+  const creepMs = (end - now) * (1 - EASE_REACH) / CREEP_PER_SECOND * 1000;
+  const totalMs = expectedMs + creepMs;
+  boot.screen.progress(end, totalMs, stageCurve((from - now) / (end - now), expectedMs, totalMs));
 }
 
 /**

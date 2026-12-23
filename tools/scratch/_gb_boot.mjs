@@ -52,15 +52,21 @@ async function load(context, url, label) {
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  const bar = samples.filter((row) => row[1] >= 0);
-  let stall = 0, back = 0, runFrom = 0;
+  const full = samples.findIndex((row) => row[1] >= 0.999);
+  const bar = samples.slice(0, full < 0 ? undefined : full + 1).filter((row) => row[1] >= 0);
+  // longest time the bar stood within 0.002 (half a pixel) of where it is until it first reached
+  // the full bar, and the biggest step back
+  let stall = 0, back = 0;
   bar.forEach((row, index) => {
     if (index && row[1] < bar[index - 1][1]) back = Math.max(back, bar[index - 1][1] - row[1]);
-    if (index && row[1] > bar[index - 1][1] + 0.0005) runFrom = row[0];
-    stall = Math.max(stall, row[0] - runFrom);
+    let lower = -1;
+    for (let before = index - 1; before >= 0 && lower < 0; before--)
+      if (bar[before][1] <= row[1] - 0.002) lower = before;
+    stall = Math.max(stall, row[0] - (lower < 0 ? 0 : bar[lower][0]));
   });
+  const kept = await page.evaluate(() => localStorage.getItem('rac3r.bootbar')).catch(() => null);
   console.log(label, 'BARCHECK', JSON.stringify({ longestStillMs: stall, maxBack: +back.toFixed(3),
-    last: bar.length ? bar[bar.length - 1] : null }));
+    last: bar.length ? bar[bar.length - 1] : null, kept }));
   const bundle = done.find((row) => row[1] === '/__bundle.js');
   const bytes = done.reduce((sum, row) => sum + row[2], 0);
   const byKind = {};

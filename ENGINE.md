@@ -700,9 +700,9 @@ them on #bootbar as data-cum / data-ms). The download is read by hand (index.htm
 script: fetch of /__bundle.js, run from a blob; the bytes so far over the size it had last time,
 `rac3r.bundlebytes`, move the bar up to 97 % of its share); then `main.ts` marks each stage as it
 enters it (`bootStage('world' | 'menu' | 'level')`, 'ready' in `endBootBar`) and the bar eases on the
-compositor toward the stage's end (97 % of it) over 4x its last ms (3 s at least) on a curve that
-slows but keeps going for 4x the stage's last time, catching up first if it is behind the stage's start, never going back
-(`easeTo`). 'ready' follows the warm-up frames left. So the bar moves with the real work and
+compositor toward the stage's end (97 % of it): 85 % of the way in the stage's last ms (1.5 s at
+least), then a creep of 0.4 % of the bar a second for as long as the stage runs, catching up first if
+the bar is behind the stage's start, never going back (`easeTo`). 'ready' follows the warm-up frames left. So the bar moves with the real work and
 never parks. When `main.ts` is done (`endBootBar`)
 the code takes the screen over (`loadscreen.ts takeBootScreen`: the loading screen's own
 controls) and the bar goes on through the menu's wait - its first frame drawn, then the fonts its text
