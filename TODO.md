@@ -16,7 +16,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
 
-## OWNER AWAY 12-23 ~14:00 for a few hours: on return ONE nice link with everything merged and checked + what to test and what to look for + any questions. Link must include: stickers (all fixes), highway list fit, tyre follow-ups (house stacks, litter, speed), liquids all small squares (scenery water + puddles), GF2 wider blend/no desert bushes/biome list/fly fixes, caravan, + anything else that passes in time (drunk, street races, resetrejoin, codriver, steepsheen). Then the itch reminder (ask).
+## OWNER AWAY 12-23 ~14:00 for a few hours: on return ONE nice link with everything merged and checked + what to test and what to look for + any questions. Link must include: stickers (all fixes), highway list fit, tyre follow-ups (house stacks, litter, speed), liquids all small squares (scenery water + puddles), GF2 wider blend/no desert bushes/biome list/fly fixes, caravan, TRAFFIC (snap-back merged + GT2 drunk drivers), + anything else that passes in time (drunk, street races, resetrejoin, codriver, steepsheen). Then the itch reminder (ask).
 
 ## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
 - MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). CHECK fm76b PASSED at 49dfac4f (hashes same, verify OK, fmload none).
