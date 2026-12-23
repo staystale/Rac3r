@@ -37,9 +37,11 @@ try {
     await page.evaluate((seed) => window.__rt.seed(seed), SEED);
     await page.evaluate(async (arg) => {
       const tune = await import('/src/ai/tune.ts');
-      const dials = { ...tune.tuneOf(1), custom: true };
-      if (arg.dial !== 'none') dials[arg.dial] = arg.value;
-      window.__game.launch('highway', 'hatch-fwd', { ai: arg.rivals, diff: 1, aiCars: 'class',
+      // (dial 'diff': the DIFFICULTY row itself - pace, line, wander, mistakes - with its preset)
+      const row = arg.dial === 'diff' ? arg.value : 1;
+      const dials = { ...tune.tuneOf(row), custom: true };
+      if (arg.dial !== 'none' && arg.dial !== 'diff') dials[arg.dial] = arg.value;
+      window.__game.launch('highway', 'hatch-fwd', { ai: arg.rivals, diff: row, aiCars: 'class',
         aiTune: dials, road: 'motorway', scenery: 'countryside', traffic: arg.traffic, litter: 0.3,
         finish: 'km20' });
     }, { dial, value: Number(value), rivals, traffic });
