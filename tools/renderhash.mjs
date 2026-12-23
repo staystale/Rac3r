@@ -25,6 +25,9 @@
 // RAC3R_FLAT=1                           no driving: the ground painted FLAT by the CPU painters
 //                                         (renderer.debugFlat round the start, and the thumbnail),
 //                                         the paths the GPU ground does not run
+// RAC3R_SHORT=1                          one capture (2 s), no damaged one
+// --dump                                  also print every capture as "PNG <name> <base64>" (a PC
+//                                         run's pictures come back through its output)
 // RAC3R_AT=x,y                            put the player car there before the run (a test ground)
 // --only also takes any other level id (a stage, a test ground): its run is as the circuits'.
 // Not covered: the menu screens, the desktop (pc) input mode.
@@ -44,7 +47,9 @@ addHighwayLevel();
 
 const SAVE_FILE = fileURLToPath(new URL('./.renderhash', import.meta.url));
 const SEED = 0x5eed;
-const FRAMES = [['t02', 120], ['t08', 480], ['t14', 840], ['t20', 1200]];
+// RAC3R_SHORT=1: the first capture only, no damaged one (a standing test ground)
+const FRAMES = process.env.RAC3R_SHORT ? [['t02', 120]]
+  : [['t02', 120], ['t08', 480], ['t14', 840], ['t20', 1200]];
 const STAGE_IDS = ['gen-forest-medium-mixed-1001', 'stage-sahara-sandpants'];
 const HIGHWAY_OPTS = { traffic: 1, litter: 1.5 };
 // RAC3R_LAUNCH: extra launch options, "key" (true) or "key=value" (a number when it is one)
@@ -178,9 +183,11 @@ async function runLevel(browser, base, id, endless) {
     done = frame;
     shots.push({ name, png: await grab(page) });
   }
-  await page.evaluate(damageCar);
-  await page.evaluate(() => window.__rt.step(3));
-  shots.push({ name: 'damaged', png: await grab(page) });
+  if (!process.env.RAC3R_SHORT) {
+    await page.evaluate(damageCar);
+    await page.evaluate(() => window.__rt.step(3));
+    shots.push({ name: 'damaged', png: await grab(page) });
+  }
   await page.context().close();
   if (errors.length) throw new Error(`${id}: page error: ${errors[0]}`);
   return shots;
@@ -256,6 +263,9 @@ async function main() {
       for (const shot of shots) {
         caps[`${id}-${shot.name}`] = sha(shot.png);
         if (shotsDir) writeFileSync(join(shotsDir, `${id}-${shot.name}.png`), shot.png);
+        if (process.argv.includes('--dump')) {
+          console.log(`PNG ${id}-${shot.name} ${shot.png.toString('base64')}`);
+        }
       }
       levels[id] = sha(shots.map((shot) => caps[`${id}-${shot.name}`]).join('\n'));
       const secs = ((Date.now() - began) / 1000).toFixed(1);

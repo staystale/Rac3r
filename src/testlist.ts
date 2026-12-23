@@ -375,6 +375,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'different without the switch.',
   },
   {
+    id: 'zoneart',
+    added: '2026-12-22',
+    name: 'The alley\'s kerb lane has the concrete pattern, as its colour',
+    where: 'Test link + &testgrounds2=1&zoneart=1: the Surface Bowling Alley, the KERB lane',
+    try: 'The kerb lane is painted as concrete: pale slabs with faint joints and a fine grain, '
+      + 'not a flat grey. Every other lane and every other level looks as without the switch.',
+    wrong: 'The kerb lane still flat, a lane other than the kerb changing, a seam at the lane\'s '
+      + 'edge, anything different without the switch.',
+  },
+  {
     id: 'fluidcool',
     added: '2026-12-22',
     name: 'Oil, fuel and milk cool your tyres, as water does',

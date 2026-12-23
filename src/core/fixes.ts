@@ -342,6 +342,11 @@ export const FIX = {
   // colour, then its texture marks (render/ground/fieldpaint.ts); sand, gravel, dirt and mud keep
   // their look (owner); off, only the marks, over the level's base ground
   fieldbase: atLoad('fieldbase'),
+  // ?zoneart=1 (owner 12-22: one surface-drawing system): a zone drawn as another look (zone.art)
+  // paints that look's pattern in EVERY shape, as a rotated or outlined one does; a plain or
+  // rounded one painted that look's base colour under its own surface's pattern (the alley's kerb
+  // lane: concrete colour, no pattern); off, as it was (render/ground/zones.ts zoneLayersId)
+  zoneart: atLoad('zoneart'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)

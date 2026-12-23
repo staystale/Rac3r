@@ -866,8 +866,11 @@ Stored light: tyre id + 4 wear figures (54 bytes JSON a set). Story events do no
   under a full coat 60): one full-screen pass reading one texel a pixel (rim reads only near
   patch edges); the catch is computed per 8 m chunk on the CPU within 2 ms a frame.
 
-- renderhash draws the CPU ground (?gpupaint=0): it does not cover the GPU field shader
-  (render/glfield.ts) - photograph GPU look changes and check page errors. tools/uicheck.mjs reads
+- renderhash draws the GPU ground through SwiftShader (there is no CPU ground switch now), so
+  it covers the tiles, the GPU zone and floor patches and the weather field (render/glfield.ts);
+  the CPU zone painters run only for the overview, thumbnail and debugFlat: RAC3R_FLAT=1 hashes
+  those. RAC3R_VIEW=390x844, RAC3R_AT=x,y, RAC3R_SHORT=1 and --dump (pictures through stdout)
+  help a test-ground run. Photograph look changes too and check page errors. tools/uicheck.mjs reads
   the HUD layout before a frame draws the tyre diagram: tools/scratch/_hudoverlap.mjs draws frames.
 - The cover field, mud frost, mark fade and HUD gauge cost the phone nothing measurable (Castle
   Cum in snow, 10-18: 0.10 % slow frames).
