@@ -34,10 +34,19 @@ async function open(width, height, query, extra = {}) {
   return { page, context };
 }
 
-const garage = (page) => page.evaluate(async () => {
-  const { showGarage } = await import('/src/menu/garage.ts');
-  showGarage(window.__game.menu, () => {});
-});
+// TEST MODE, then the first category, track and setup button each time, until GARAGE shows
+const garage = async (page) => {
+  await page.locator('#menu button', { hasText: /^TEST MODE/ }).first().click();
+  for (let hop = 0; hop < 5; hop++) {
+    await page.waitForTimeout(900);
+    const found = page.locator('#menu button', { hasText: /GARAGE/ });
+    if (await found.count()) {
+      await found.first().click();
+      return;
+    }
+    await page.locator('#menu button:not(:has-text("BACK")):not(:has-text("◀"))').first().click();
+  }
+};
 const press = async (page, text) => {
   await page.locator('#menu button', { hasText: text }).first().click();
   await page.waitForTimeout(900);
