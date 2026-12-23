@@ -22,6 +22,9 @@
 // RAC3R_LAUNCH=rx[,key=value...]          extra launch options (rx: an RX race - the joker's lap
 //                                         panel line; a bare key is true, a number a number)
 // RAC3R_VIEW=390x844                      the portrait phone (default 844x390)
+// RAC3R_FLAT=1                           no driving: the ground painted FLAT by the CPU painters
+//                                         (renderer.debugFlat round the start, and the thumbnail),
+//                                         the paths the GPU ground does not run
 // RAC3R_AT=x,y                            put the player car there before the run (a test ground)
 // --only also takes any other level id (a stage, a test ground): its run is as the circuits'.
 // Not covered: the menu screens, the desktop (pc) input mode.
@@ -63,6 +66,28 @@ const isPartial = () => !!onlyList() || !!SHARD;
 const CPU_RASTER_ARGS = [
   '--disable-gpu', '--disable-accelerated-2d-canvas', '--disable-gpu-rasterization',
 ];
+
+/**
+ * The CPU painters' flat pictures of a level: its ground round the player car and its thumbnail
+ * (the zone, lane, ribbon, patch and cover painters the GPU ground does not run).
+ * @param {import('playwright').Page} page the page
+ * @param {string[]} errors the page errors
+ * @param {string} id level id
+ * @returns {Promise<{name: string, png: Buffer}[]>} the captures
+ */
+async function flatShots(page, errors, id) {
+  const flat = await page.evaluate(() => {
+    const game = window.__game, car = game.car, half = [60, 40];
+    const out = game.renderer.debugFlat(car.x - half[0], car.y - half[1], car.x + half[0],
+      car.y + half[1], 4);
+    return { w: out.w, h: out.h, data: out.data };
+  });
+  const thumb = await page.evaluate(() => window.__game.renderer.thumbnail(512).toDataURL());
+  await page.context().close();
+  if (errors.length) throw new Error(`${id}: page error: ${errors[0]}`);
+  return [{ name: 'flat', png: Buffer.from(Uint8Array.from(flat.data)) },
+    { name: 'thumb', png: Buffer.from(thumb.split(',')[1], 'base64') }];
+}
 
 /**
  * Page side: put the player car at a spot, standing, and the camera on it.
@@ -144,6 +169,7 @@ async function runLevel(browser, base, id, endless) {
   // the game's restart arms the start with a real setTimeout: let it fire before stepping
   await page.waitForTimeout(SETTLE_MS);
   if (process.env.RAC3R_AT) await page.evaluate(placeCar, process.env.RAC3R_AT.split(',').map(Number));
+  if (process.env.RAC3R_FLAT) return flatShots(page, errors, id);
   await page.evaluate(installDriver);
   const shots = [];
   let done = 0;
