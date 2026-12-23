@@ -34,10 +34,11 @@ export const STAGES = ['download', 'evaluate', 'world', 'menu', 'level', 'ready'
 export type BootStage = typeof STAGES[number];
 // a stage's bar goes most of the way (EASE_REACH of the travel) in the ms the stage took last time
 // (at least STAGE_MIN_MS). A stage that runs longer shows the bar closing on its end: a share of
-// what is left each second (TAIL_CLOSE_PER_SECOND), but at least TAIL_FLOOR_PIXELS_PER_SECOND until
-// it is within TAIL_END_ZONE of the stage's width of the end, then the share alone: it keeps
-// moving and never reaches the end before the stage's mark. The curve covers TAIL_MS after the
-// expected time, sampled every TAIL_STEP_MS.
+// what is left each second (TAIL_CLOSE_PER_SECOND). Through all of it the bar moves at
+// TAIL_FLOOR_PIXELS_PER_SECOND at the least until it is within TAIL_END_ZONE of the stage's
+// width of the end, then closes the share of what is left each second alone: it keeps moving and
+// never reaches the end before the stage's mark. The curve covers TAIL_MS after the expected
+// time, sampled every TAIL_STEP_MS.
 const STAGE_MIN_MS = 1500;
 const EASE_REACH = 0.7;
 const TAIL_CLOSE_PER_SECOND = 0.25;
@@ -103,39 +104,43 @@ interface StageEase {
 }
 
 /**
- * What is left of the travel after the expected time, as a share of the whole travel,
- * a number of seconds on: it closes by a share a second, by the floor's speed at the least while
- * far from the end.
+ * The share of the travel the bar has made ms into the ease: the catch-up, then the way to
+ * EASE_REACH by the expected time, then a share of what is left each second; never less than the
+ * floor's line, and past it the share of what is left of the end zone each second.
  * @param ease the ease
- * @param seconds s after the expected time
- * @returns the share of the travel still to go
+ * @param atMs ms into the ease
+ * @returns the share of the travel made, 0..1
  */
-function leftAfter(ease: StageEase, seconds: number): number {
-  const first = ease.travel * (1 - EASE_REACH);
-  const lastFloorAt = Math.max(0, (first - ease.endZone) / ease.floorSpeed);
-  if (seconds > lastFloorAt) {
-    const atZone = Math.min(first, ease.endZone);
-    return atZone * (1 - TAIL_CLOSE_PER_SECOND) ** (seconds - lastFloorAt) / ease.travel;
-  }
-  const byFloor = first - ease.floorSpeed * seconds;
-  return Math.min(first * (1 - TAIL_CLOSE_PER_SECOND) ** seconds, byFloor) / ease.travel;
+function madeAt(ease: StageEase, atMs: number): number {
+  const lead = Math.max(0.05, Math.min(EASE_REACH - 0.1, ease.behind));
+  const half = (lead + EASE_REACH) / 2;
+  const into = atMs / ease.expectedMs;
+  const between = (low: number, high: number, start: number, finish: number) =>
+    low + (high - low) * (into - start) / (finish - start);
+  let planned = between(0, lead, 0, CATCH_UP_TIME);
+  if (into >= 1) {
+    planned = EASE_REACH + (1 - EASE_REACH)
+      * (1 - (1 - TAIL_CLOSE_PER_SECOND) ** ((atMs - ease.expectedMs) / 1000));
+  } else if (into >= 0.5) planned = between(half, EASE_REACH, 0.5, 1);
+  else if (into >= CATCH_UP_TIME) planned = between(lead, half, CATCH_UP_TIME, 0.5);
+  const seconds = atMs / 1000;
+  const floorEnds = Math.max(0, (ease.travel - ease.endZone) / ease.floorSpeed);
+  const floor = seconds <= floorEnds ? ease.floorSpeed * seconds / ease.travel
+    : 1 - ease.endZone * (1 - TAIL_CLOSE_PER_SECOND) ** (seconds - floorEnds) / ease.travel;
+  return Math.max(planned, floor);
 }
 
 /**
- * The curve of a stage's ease: quick first when the bar is behind where the stage starts (to catch
- * up), slower toward the stage's expected end, then the tail that keeps closing on the end.
+ * The curve of a stage's ease as a CSS timing function, sampled every TAIL_STEP_MS.
  * @param ease the ease
- * @returns a CSS timing function
+ * @returns the curve
  */
 function stageCurve(ease: StageEase): string {
-  const lead = Math.max(0.05, Math.min(EASE_REACH - 0.1, ease.behind));
   const totalMs = ease.expectedMs + TAIL_MS;
-  const percent = (atMs: number) => (atMs / totalMs * 100).toFixed(2);
-  const stops = [`0`, `${lead.toFixed(3)} ${percent(ease.expectedMs * CATCH_UP_TIME)}%`,
-    `${((lead + EASE_REACH) / 2).toFixed(3)} ${percent(ease.expectedMs * 0.5)}%`];
-  for (let tailMs = 0; tailMs <= TAIL_MS; tailMs += TAIL_STEP_MS)
-    stops.push(`${(1 - leftAfter(ease, tailMs / 1000)).toFixed(5)} `
-      + `${percent(ease.expectedMs + tailMs)}%`);
+  const times = [ease.expectedMs * CATCH_UP_TIME, ease.expectedMs * 0.5, ease.expectedMs];
+  for (let atMs = 0; atMs <= totalMs; atMs += TAIL_STEP_MS) times.push(atMs);
+  const stops = times.sort((one, two) => one - two).filter((atMs) => atMs <= totalMs)
+    .map((atMs) => `${madeAt(ease, atMs).toFixed(5)} ${(atMs / totalMs * 100).toFixed(2)}%`);
   return `linear(${stops.join(', ')})`;
 }
 
