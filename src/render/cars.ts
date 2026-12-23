@@ -671,10 +671,12 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
  */
 function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   const { pixelCar, faceCache } = carsCtx;
+  // (the key is of the car as drawn: its looks hold the stickers)
+  const carSpec = drawnSpec(spec);
   const key = 'wheels:' + spec.id + spec.paint + spec.trim + (spec.third || '') + (spec.rim || '')
-    + (spec.num || 0) + (spec.looks || '') + treadKey(spec.tyre);
+    + (spec.num || 0) + (carSpec.looks || '') + treadKey(spec.tyre);
   if (faceCache.has(key)) return faceCache.get(key);
-  const carSpec = drawnSpec(spec), sprite = pixelCar(carSpec);
+  const sprite = pixelCar(carSpec);
   const halfWidth = wheelMetrics(carSpec, sprite).halfWidth;
   const padY = Math.max(0, Math.ceil(halfWidth + 4 - sprite.Wp / 2)),
     canvas = trackCanvas(document.createElement('canvas'));
