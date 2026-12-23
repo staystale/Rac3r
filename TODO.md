@@ -28,7 +28,7 @@ OWNER OPEN / ASK AGAIN:
 - Stickers: fixes for live preview + rolled door stickers SERVED 38cf734f - owner to re-test.
 - Steeper water shine, traffic snap-back fix: not yet commented by owner.
 - ITCH: NOT YET (owner 12-23) - after payouts/labels/fixes; ASK every time.
-NEXT QUEUE (plan each first, owner OK before building): sponsor deals (Story stickers + sponsor bonuses), roadworks with signs, car batch 19, F1 pace Imola/Zandvroom, traffic at 300%, PASS ROUND making the passed switches default (hashes move), liquid squares 0.75 m only if ever needed for speed.
+NEXT QUEUE (plan each first, owner OK before building): NEXT STORY EVENTS - GM4 drafting docs/specs/story-events-next.md from past decisions (worker/storyplan); sponsor deals LATER (owner 12-23) unless needed; roadworks with signs, car batch 19, F1 pace Imola/Zandvroom, traffic at 300%, PASS ROUND making the passed switches default (hashes move), liquid squares 0.75 m only if ever needed for speed.
 NOT MERGED ON PURPOSE: worker/edges ?cutcheck (no case it changes a result).
 RULES REMINDERS: plan every task and give workers the plan; read CI after every push; workers one PC job at a time; low-memory kills are never restarted without the owner's OK.
 
