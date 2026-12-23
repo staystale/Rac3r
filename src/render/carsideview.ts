@@ -26,7 +26,7 @@ const MARGIN_PX = 2;
  */
 function paintDoor(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
   size: { length: number; height: number }, flipped: boolean): void {
-  const brandId = stickersInLooks(spec.looks).doors, image = brandId
+  const brandId = stickersInLooks(spec.looks)[flipped ? 'doorL' : 'doorR'], image = brandId
     ? sponsorImage(brandId, 'sticker') : null;
   const profile = profileOf(spec);
   if (!image || profile.open) return;

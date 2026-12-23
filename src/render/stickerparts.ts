@@ -5,15 +5,16 @@ import { sponsorImage } from '../sponsors.ts';
 import { stickersInLooks } from '../stickers.ts';
 
 /**
- * Lays the car's DOORS sticker on a flat door's panel, shrunk to fit, never enlarged.
+ * Lays the car's door sticker on a flat door's panel, shrunk to fit, never enlarged.
  * @param ctx the door's canvas
  * @param looks the car's looks (they hold its stickers)
  * @param panel the door's panel: its left and top px, width and height
+ * @param side 0 the left door, 1 the right (its own side's sticker)
  */
 export function paintDoorPart(ctx: CanvasRenderingContext2D, looks: string | undefined,
-  panel: [number, number, number, number]): void {
+  panel: [number, number, number, number], side: number): void {
   const [left, top, panelWide, panelHigh] = panel;
-  const brandId = stickersInLooks(looks).doors, image = brandId
+  const brandId = stickersInLooks(looks)[side ? 'doorR' : 'doorL'], image = brandId
     ? sponsorImage(brandId, 'sticker') : null;
   if (!image) return;
   const fit = Math.min(1, panelWide / image.naturalWidth, panelHigh / image.naturalHeight);

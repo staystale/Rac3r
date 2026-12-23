@@ -9,10 +9,10 @@ mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
 const want = (name) => part === 'all' || part === name;
 const CAR = 'hatch-rwd';
-const WORN = { bonnet: 'castrait', roof: 'gulp', boot: 'moanster', windscreen: 'spum',
-  doors: 'fjord' };
+const WORN = { bonnet: 'castrait', boot: 'moanster', windscreen: 'spum', doorL: 'fjord',
+  doorR: 'gulp' };
 const PROFILE = { active: CAR, livery: { [CAR]: { paint: '#2f6fd0', trim: '#f0f0ea',
-  stickers: WORN } } };
+  num: 27, stickers: WORN } } };
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
@@ -63,9 +63,9 @@ if (want('menu')) {
       await press(page, new RegExp('^' + view));
       await page.screenshot({ path: `${OUT}stickers-${view.toLowerCase()}-${width}x${height}.png` });
     }
-    await press(page, /^DOORS/);
+    await press(page, /^LEFT DOOR/);
     await press(page, /^TOP/);
-    await page.screenshot({ path: `${OUT}stickers-doors-${width}x${height}.png` });
+    await page.screenshot({ path: `${OUT}stickers-door-${width}x${height}.png` });
     await press(page, /BACK/);
     await press(page, /^PAINT/);
     await press(page, /^LEFT/);
@@ -110,9 +110,10 @@ if (want('race')) {
     const spec = drawnSpec(window.__game.car.spec), sprite = window.__game.renderer.pixelCar(spec);
     const scale = 8, sheet = document.createElement('canvas');
     const pieces = [['car', sprite.c], ['door', flatPart(spec, 'door', 0, 1)],
+      ['doorR', flatPart(spec, 'door', 1, 1)],
       ['bonnet', cutPart(sprite, partRegion(spec, sprite, 'bonnet', 0), 1)],
       ['boot', cutPart(sprite, partRegion(spec, sprite, 'boot', 0), 1)]];
-    sheet.width = 4 * 300;
+    sheet.width = 5 * 300;
     sheet.height = 200;
     const ctx = sheet.getContext('2d');
     ctx.imageSmoothingEnabled = false;

@@ -27,14 +27,21 @@ const SMALL_BUTTON = 'min-width:0;min-height:40px;padding:4px 2px;font-size:11px
 // the sticker's picture on the screen, art px (22 x 16 at most) x this
 const THUMB_SCALE = 4;
 
+/** A row of the spot list: a spot, or BOTH DOORS (the two doors set together). */
+type Pick = { id: StickerSpot | 'both'; name: string };
+
 /**
- * The spots a car has: an open-wheeler has no windscreen and no doors.
+ * The spots a car has: an open-wheeler has no windscreen and no doors; a car with doors also
+ * has BOTH DOORS, a shortcut that sets the same sticker on each.
  * @param carId the car
- * @returns the spots
+ * @returns the rows
  */
-const spotsOf = (carId: string): { id: StickerSpot; name: string }[] =>
-  STICKER_SPOTS.filter((spot) => !PROFILES[carId]?.open
-    || spot.id === 'bonnet' || spot.id === 'roof' || spot.id === 'boot');
+function spotsOf(carId: string): Pick[] {
+  const open = !!PROFILES[carId]?.open;
+  const rows: Pick[] = STICKER_SPOTS.filter((spot) => !open
+    || spot.id === 'bonnet' || spot.id === 'boot');
+  return open ? rows : [...rows, { id: 'both', name: 'BOTH DOORS' }];
+}
 
 /**
  * The STICKERS screen of a garage car.
@@ -69,7 +76,12 @@ function editStickers(menu: Menu, editor: Editor): void {
   const { carId, brands, panel } = editor, spots = spotsOf(carId);
   const saved = (menu.profile.livery || {})[carId] || {};
   const worn: CarStickers = cleanStickers(saved.stickers);
-  const state = { spot: spots[0].id, tier: 0 };
+  const state: { spot: Pick['id']; tier: number } = { spot: spots[0].id, tier: 0 };
+  // (the spots a pick sets: BOTH DOORS is the two doors)
+  const targets = (): StickerSpot[] => (state.spot === 'both' ? ['doorL', 'doorR']
+    : [state.spot]);
+  const brandAt = (pick: Pick['id']): string | undefined => (pick === 'both'
+    ? (worn.doorL === worn.doorR ? worn.doorL : undefined) : worn[pick]);
   // (two columns on a wide screen, as the paint shop: the car and its swatch left, the choices
   // and the buttons right; one stack on a tall one)
   const { body, left, right } = addTwoColumns(panel);
@@ -97,11 +109,13 @@ function editStickers(menu: Menu, editor: Editor): void {
   // (the spot's sticker; NONE first, then the tier's brands)
   const options = (): (SponsorBrand | null)[] => [null, ...inTier()];
   const current = (): number => Math.max(0, options().findIndex(
-    (brand) => (brand ? brand.id : undefined) === worn[state.spot]));
+    (brand) => (brand ? brand.id : undefined) === brandAt(state.spot)));
   function stepBrand(step: number): void {
     const list = options(), next = (current() + step + list.length) % list.length;
-    if (list[next]) worn[state.spot] = list[next]!.id;
-    else delete worn[state.spot];
+    for (const spot of targets()) {
+      if (list[next]) worn[spot] = list[next]!.id;
+      else delete worn[spot];
+    }
     refresh();
   }
   function stepTier(step: number): void {
@@ -110,14 +124,16 @@ function editStickers(menu: Menu, editor: Editor): void {
   }
   function refresh(): void {
     spotButtons.forEach((button, index) => {
-      const brand = brandOf(worn[spots[index].id] || '');
+      const mixed = spots[index].id === 'both' && worn.doorL !== worn.doorR;
+      const brand = brandOf(brandAt(spots[index].id) || '');
       button.style.outline = spots[index].id === state.spot ? '3px solid ' + MENU_COL.pick : 'none';
       button.innerHTML = spots[index].name + `<br><span style="font-size:9px;color:#9fdc8a">${
-        brand ? brand.name : '&nbsp;'}</span>`;
+        mixed ? 'DIFFERENT' : brand ? brand.name : '&nbsp;'}</span>`;
     });
     tierValue.textContent = TIER_NAMES[state.tier][1];
-    const brand = brandOf(worn[state.spot] || '');
-    brandValue.textContent = brand ? brand.name : 'NONE';
+    const brand = brandOf(brandAt(state.spot) || '');
+    brandValue.textContent = brand ? brand.name : worn.doorL !== worn.doorR && state.spot === 'both'
+      ? 'DIFFERENT' : 'NONE';
     drawThumb(thumb, brand ? sponsorImage(brand.id, 'sticker') : null);
     view.show({ ...saved, stickers: { ...worn }, num: 0 });
   }

@@ -730,8 +730,11 @@ check('costs: the loan share of the pay is in the preview and nothing is paid tw
 T.setStickersOn(true);
 const worn = { bonnet: 'castrait', roof: 'gulp', doors: 'fjord', windscreen: 'nope', hat: 'ron' };
 const looksText = T.stickerLooks(worn);
-check('stickers: unknown spots and brands are dropped, one brand a spot, the looks round trip',
-  JSON.stringify(T.cleanStickers(worn)) === '{"bonnet":"castrait","roof":"gulp","doors":"fjord"}'
+check('stickers: unknown spots and brands are dropped, a roof sticker too, an old doors sticker '
+  + 'is on both doors, each door keeps its own, the looks round trip',
+  JSON.stringify(T.cleanStickers(worn)) === '{"bonnet":"castrait","doorL":"fjord","doorR":"fjord"}'
+  && JSON.stringify(T.cleanStickers({ doors: 'fjord', doorL: 'gulp' }))
+    === '{"doorL":"gulp","doorR":"fjord"}'
   && JSON.stringify(T.stickersInLooks(looksText)) === JSON.stringify(T.cleanStickers(worn))
   && T.stickerLooks({}) === '' && T.stickerLooks(undefined) === '');
 check('stickers: adding them to the looks twice changes nothing; none leaves the looks alone',
