@@ -59,6 +59,13 @@ export const TOW_BODIES: TowBody[] = [
     drawbarM: 1.0, widthM: 1.5, trackM: 1.4, massKg: 600, noseShare: 0.1, cgM: 0.65, axles: 1,
     axleSpreadM: 0, brakes: 'none', corneringPerLoad: 9, hitchMaxDeg: 70, drawAheadM: 0.5,
     paint: '#9aa0a8', stripe: '#9aa0a8' },
+  // a 4.5 m boat on its trailer: 1.1 t laden (EST: about 450 kg of boat and outboard on a 250 kg
+  // trailer with gear and fuel), one braked axle (overrun), a long drawbar, a high centre of
+  // gravity (1.0 m: the hull sits on the bunks)
+  { id: 'boat-trailer', name: 'BOAT · 4.5 M ON A TRAILER', look: 'boat', bodyM: 4.5, drawbarM: 1.3,
+    widthM: 2.0, trackM: 1.8, massKg: 1100, noseShare: 0.07, cgM: 1.0, axles: 1, axleSpreadM: 0,
+    brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.65, paint: '#e9edf0',
+    stripe: '#2d5f9a' },
 ];
 
 /**
