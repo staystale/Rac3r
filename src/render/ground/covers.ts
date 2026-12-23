@@ -150,7 +150,7 @@ export function drawPatches(groundCtx: GroundCtx) {
     const list = all === LEVEL.allPatches ? patchesInView(groundCtx, all) : all;
     for (const patch of list) paintPatch(groundCtx, patch);
   }
-  // (?flylive: the hedges of the countryside beyond the floor)
+  // (?flylive, ?openedge: the hedges of the countryside beyond the floor)
   if (isCountryOn()) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
       for (const patch of cell.bushes) paintPatch(groundCtx, patch);

@@ -3,7 +3,7 @@
 import { FLOOR, FX0, FX1, FY0, FY1, GRID } from "../../world/bounds.ts";
 import { ZONES, LEVEL } from "../../world/state.ts";
 import { COL } from "../../world/colours.ts";
-import type { Zone } from "../../world/types.ts";
+import type { Surface, Zone } from "../../world/types.ts";
 import type { SurfaceArt } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
 import { paintLayers, artBase, surfaceTexture, fillSurface } from "./art.ts";
@@ -13,6 +13,9 @@ import { blockCentre } from "../../world/fieldblocks.ts";
 import type { GroundPatch } from "../glpaint.ts";
 import { countryBase, eachCountryCell, isCountryOn } from "../../world/countryside.ts";
 import type { Box } from "../../world/countryside.ts";
+
+// m a band rectangle reaches over the floor's edge when painted
+const BAND_BLEED_M = 0.4, BAND_EDGE_TOLERANCE_M = 1e-6;
 
 // the lab floor's glow pool: its colour at the world origin and at FLOOR_GLOW_REACH x FLOOR
 const LAB_GLOW_INNER = 'rgba(255,252,246,0.55)', LAB_GLOW_OUTER = 'rgba(226,226,234,0)';
@@ -62,7 +65,7 @@ export function drawFloor(groundCtx: GroundCtx) {
   view.ctx.fillStyle = COL.outside;
   view.ctx.fillRect(0, 0, view.W, view.H);
   const ppm = PPMz();
-  const base = countryBase();
+  const base = isViewOnFloor(groundCtx) ? null : countryBase();
   if (base) paintPlainZone(groundCtx, base, "grass", groundCtx.SURFACE_ART.grass!);
 
   // the floor RECTANGLE (S-B): FX0..FX1 x FY0..FY1, the square +-FLOOR on every level without
@@ -152,9 +155,10 @@ function paintFloorGrid(groundCtx: GroundCtx) {
  * @param groundCtx the shared ground painter context
  */
 export function drawZones(groundCtx: GroundCtx) {
-  // (?flylive: the countryside beyond the floor, under the level's own zones)
-  if (isCountryOn()) {
+  // (?flylive, ?openedge: the countryside beyond the floor, under the level's own zones)
+  if (isCountryOn() && !isViewOnFloor(groundCtx)) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
+      paintBand(groundCtx, cell.band);
       for (const zone of cell.zones) paintZone(groundCtx, zone);
     });
   }
@@ -162,6 +166,18 @@ export function drawZones(groundCtx: GroundCtx) {
   // A soft seam where the quarters meet, so the join reads as a real transition and not a UI
   // edge.
   if (LEVEL.seams) paintSeams(groundCtx);
+}
+
+/**
+ * Whether the view lies wholly on the floor: the countryside under it is painted over, so it is
+ * not painted.
+ *
+ * @param groundCtx the shared ground painter context
+ * @returns true when no countryside can show
+ */
+function isViewOnFloor(groundCtx: GroundCtx): boolean {
+  const box = viewBox(groundCtx);
+  return box.x0 >= FX0 && box.x1 <= FX1 && box.y0 >= FY0 && box.y1 <= FY1;
 }
 
 /**
@@ -202,6 +218,76 @@ function paintZone(groundCtx: GroundCtx, zone: Zone) {
   if (zone.rounded) paintRoundedZone(groundCtx, zone, artId, art);
   else if (zone.rot) paintRotatedZone(groundCtx, zone, artId, art);
   else paintPlainZone(groundCtx, zone, artId, art);
+}
+
+/**
+ * Paints the floor's own ground carried on past its edge (world/countryband.ts): the rectangles
+ * of a cell of one surface in one traced path and one fill (the GPU lists them as patches).
+ *
+ * @param groundCtx the shared ground painter context
+ * @param band the cell's band zones (a few surfaces)
+ */
+function paintBand(groundCtx: GroundCtx, band: Zone[]) {
+  if (!band.length || groundCtx.view.fillsOnGpu) return;
+  const surfaces = new Set<Surface>();
+  for (const zone of band) surfaces.add(zone.surface);
+  for (const surface of surfaces) {
+    paintBandSurface(groundCtx, band.filter((zone) => zone.surface === surface));
+  }
+}
+
+/**
+ * A band zone's rectangle: where it meets the floor's edge it reaches BAND_BLEED_M over it, so
+ * no hairline of the ground under shows between the two.
+ *
+ * @param zone the band zone
+ * @returns its sides, m
+ */
+function bledBand(zone: Zone) {
+  let left = zone.x - zone.w / 2, top = zone.y - zone.h / 2;
+  let right = left + zone.w, bottom = top + zone.h;
+  const meets = (side: number, floorEdge: number) => Math.abs(side - floorEdge)
+    < BAND_EDGE_TOLERANCE_M;
+  if (meets(left, FX1)) left -= BAND_BLEED_M;
+  if (meets(right, FX0)) right += BAND_BLEED_M;
+  if (meets(top, FY1)) top -= BAND_BLEED_M;
+  if (meets(bottom, FY0)) bottom += BAND_BLEED_M;
+  return { left, top, right, bottom };
+}
+
+/**
+ * One surface's band rectangles in one path and one fill.
+ *
+ * @param groundCtx the shared ground painter context
+ * @param zones the zones, all of one surface
+ */
+function paintBandSurface(groundCtx: GroundCtx, zones: Zone[]) {
+  const { view, PPMz, toScreenX, toScreenY } = groundCtx;
+  const artId = zoneArtId(zones[0]), art = groundCtx.SURFACE_ART[artId];
+  // (the lab's own surface has no art: it is the floor's colour)
+  if (art === undefined) return;
+  const ppm = PPMz(), shown = viewBox(groundCtx);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  view.ctx.beginPath();
+  for (const zone of zones) {
+    const { left, top, right, bottom } = bledBand(zone);
+    if (left > shown.x1 || right < shown.x0 || top > shown.y1 || bottom < shown.y0) continue;
+    view.ctx.rect(toScreenX(left), toScreenY(top), (right - left) * ppm, (bottom - top) * ppm);
+    minX = Math.min(minX, left);
+    minY = Math.min(minY, top);
+    maxX = Math.max(maxX, right);
+    maxY = Math.max(maxY, bottom);
+  }
+  if (minX > maxX) return;
+  if (!art) {
+    view.ctx.save();
+    view.ctx.fillStyle = COL.floor;
+    view.ctx.fill();
+    view.ctx.restore();
+    return;
+  }
+  fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(zones[0], artId),
+    box: [minX, minY, maxX, maxY] });
 }
 
 /**
@@ -508,6 +594,29 @@ function zonePatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], coun
 }
 
 /**
+ * A band zone (the floor's own ground past its edge) as a GPU patch: as any zone, or in the floor's
+ * colour where the surface has no art (the lab's).
+ *
+ * @param groundCtx the shared ground painter context
+ * @param zone the band zone
+ * @param list the patch list
+ * @param count how many are in use
+ * @returns how many are in use after it
+ */
+function bandPatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], count: number) {
+  const artId = zoneArtId(zone), art = groundCtx.SURFACE_ART[artId];
+  if (art === undefined) return count;
+  if (!isZoneOnScreen(groundCtx, zone, PATCH_MARGIN_M * groundCtx.PPMz())) return count;
+  const { left, top, right, bottom } = bledBand(zone);
+  const patch = nextPatch(list, count++);
+  Object.assign(patch, { x: (left + right) / 2, y: (top + bottom) / 2, w: right - left,
+    h: bottom - top, rot: 0, radius: 0 });
+  if (art) setPatchSurface(groundCtx, patch, art.base, zoneLayersId(zone, artId));
+  else Object.assign(patch, { base: COL.floor, texture: null });
+  return count;
+}
+
+/**
  * The dried blocks of a ploughed field (world/fieldblocks.ts), each a patch over
  * the field with its dried look; the blocks still muddy are the field's own patch.
  *
@@ -541,11 +650,12 @@ function blockPatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], cou
  */
 export function listGroundPatches(groundCtx: GroundCtx, list: GroundPatch[]) {
   let count = 0;
-  const base = countryBase();
+  const base = isViewOnFloor(groundCtx) ? null : countryBase();
   if (base) count = zonePatches(groundCtx, base, list, count);
   floorPatch(groundCtx, nextPatch(list, count++));
   if (base) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
+      for (const zone of cell.band) count = bandPatches(groundCtx, zone, list, count);
       for (const zone of cell.zones) count = zonePatches(groundCtx, zone, list, count);
     });
   }

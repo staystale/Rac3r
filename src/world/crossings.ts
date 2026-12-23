@@ -18,6 +18,10 @@ import { worldSeconds } from "./worldclock.ts";
 import { LEVEL } from "./state.ts";
 import { lineLength } from "./venuegeo.ts";
 import { fenceClamp, obstacleClamp } from "./obstacles.ts";
+import { isNearOpenEdge } from "./openedge.ts";
+
+// m inside the floor edge from which the countryside's trees can reach a car (?openedge)
+const NEAR_EDGE_M = 30;
 import { steepClamp, landingClamp } from "../physics/steepground.ts";
 import { outOfWallReach } from "./reachfield.ts";
 import { hasOpenWheels, wheelReach } from "../physics/openwheel.ts";
@@ -51,7 +55,7 @@ export function clampWorld(car: CarBody, dt: number): void {
   fenceClamp(car);
   // (world/reachfield.ts) no wall within the car's reach this step - their clamps would leave
   // it untouched
-  if (!wallsOutOfReach(car, dt)) {
+  if (!wallsOutOfReach(car, dt) || isNearOpenEdge(car.x, car.y, NEAR_EDGE_M)) {
     obstacleClamp(car);
     barrierClamp(car);
     solidClamp(car);

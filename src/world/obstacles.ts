@@ -2,7 +2,8 @@
 // pit walls, towers as boxes): the clamps world/crossings.ts clampWorld runs for a car on the
 // ground, before the barriers and solids (world/barriers.ts).
 import { LEVEL } from "./state.ts";
-import { FX1, FX0, FY1, FY0, RUNOFF_W } from "./bounds.ts";
+import { FX1, FX0, FY1, FY0 } from "./bounds.ts";
+import { carStopM } from "./openedge.ts";
 import { noteHit } from "../physics/punctures.ts";
 import type { CarBody, Obstacle } from "./types.ts";
 
@@ -13,10 +14,11 @@ import type { CarBody, Obstacle } from "./types.ts";
 export function fenceClamp(car: CarBody): void {
   const spec = car.spec;
   const reach = Math.max(spec.wid, spec.len) * 0.48;
-  // per side (S-B: the floor is a rectangle): the fence is RUNOFF_W past each floor edge
+  // per side (S-B: the floor is a rectangle): the fence is carStopM past each floor edge
+  const stopM = carStopM();
   for (const axis of ['x', 'y'] as const) {
-    const lower = (axis === 'x' ? FX0 : FY0) - RUNOFF_W + reach,
-      upper = (axis === 'x' ? FX1 : FY1) + RUNOFF_W - reach;
+    const lower = (axis === 'x' ? FX0 : FY0) - stopM + reach,
+      upper = (axis === 'x' ? FX1 : FY1) + stopM - reach;
     if (car[axis] > upper || car[axis] < lower) {
       const sgn = car[axis] > upper ? 1 : -1;
       car[axis] = sgn > 0 ? upper : lower;

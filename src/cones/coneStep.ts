@@ -1,7 +1,8 @@
 // cones/coneStep.ts: one simulation step of the loose objects: motion by mode (roll, flip,
 // wobble, flat slide), spin, the floor, the cars' hits, then the object-object collisions.
 import { STONE_KINDS } from './stones.ts';
-import { FX0, FX1, FY0, FY1, RUNOFF_W } from "../world/bounds.ts";
+import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
+import { objectStopM } from "../world/openedge.ts";
 import { BROKEN, DRAG, REST_V, SLEEP_V, SPIN_DRAG, TUMBLE_AHEAD_M,
   TUMBLE_EASE, TUMBLE_GUST, TUMBLE_SPINUP_S } from "./coneConsts.ts";
 import { hitWalls } from "./coneWalls.ts";
@@ -161,9 +162,9 @@ const FENCE_E = 0.35;
  * @param obj the object
  */
 function fenceStop(obj: Loose) {
-  const reach = obj.r || 0.3;
-  const lowX = FX0 - RUNOFF_W + reach, highX = FX1 + RUNOFF_W - reach,
-      lowY = FY0 - RUNOFF_W + reach, highY = FY1 + RUNOFF_W - reach;
+  const reach = obj.r || 0.3, stopM = objectStopM();
+  const lowX = FX0 - stopM + reach, highX = FX1 + stopM - reach,
+      lowY = FY0 - stopM + reach, highY = FY1 + stopM - reach;
   if (obj.x < lowX || obj.x > highX) {
     if (obj.vx * (obj.x > highX ? 1 : -1) > 0) obj.vx *= -FENCE_E;
     obj.x = obj.x > highX ? highX : lowX;

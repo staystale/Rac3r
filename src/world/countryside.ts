@@ -15,7 +15,10 @@ import { SURFACES } from './surfaces.ts';
 import { seededRng } from './blend.ts';
 import { seeded } from './levels/tcgeo.ts';
 import { FIX } from '../core/fixes.ts';
-import { layPiece, outsidePiece, zoneOf } from './countryfields.ts';
+import { layPiece, outsideAll, zoneOf } from './countryfields.ts';
+import { hasOpenEdge } from './openedge.ts';
+import { levelGroundBoxes } from './countrykeep.ts';
+import { BAND_REACH_M, bandZonesIn } from './countryband.ts';
 import type { Box, CountryCell } from './countryfields.ts';
 import type { Zone } from './types.ts';
 
@@ -26,7 +29,8 @@ export type { Box, CountryCell };
 export const COUNTRY_MARGIN_M = 700;
 // m between the field lines on average; each line moves up to a quarter of it either way
 const PITCH_M = 150, JITTER = 0.8;
-// m the first fields keep from the floor's edge: the run-off, its fence and a gap
+// m the first fields keep from the floor's edge: the run-off, its fence and a gap (?openedge: the
+// fields start at the floor's edge)
 const KEEP_OFF_M = RUNOFF_W + 10;
 // m of ground between two fields (their hedges stand in it), and past a lane's edge
 const GAP_M = 8, LANE_GAP_M = 14;
@@ -42,15 +46,16 @@ interface CountrySide {
   level: unknown;
   floor: Box;
   ring: Box;
-  keep: Box;
+  keep: Box[];
   seed: number;
   base: Zone;
   cells: Map<number, CountryCell | null>;
 }
 let side: CountrySide | null = null;
 
-/** @returns true when the countryside is drawn: ?flylive, not on the endless road */
-export const isCountryOn = (): boolean => FIX.flylive && !!LEVEL && !LEVEL.endless;
+/** @returns true when the countryside is drawn: ?flylive or ?openedge, not on the endless road */
+export const isCountryOn = (): boolean => (FIX.flylive || FIX.openedge) && !!LEVEL
+  && !LEVEL.endless;
 
 /**
  * Lays the countryside of the level now up (again when the level or its floor changed).
@@ -65,7 +70,7 @@ function current(): CountrySide | null {
     x1: FX1 + metres, y1: FY1 + metres });
   const ring = grow(COUNTRY_MARGIN_M);
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring,
-    keep: grow(KEEP_OFF_M),
+    keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
     seed: seededRng(LEVEL.id + ':country')() * 1000, cells: new Map(),
     base: { x: (ring.x0 + ring.x1) / 2, y: (ring.y0 + ring.y1) / 2, w: ring.x1 - ring.x0,
       h: ring.y1 - ring.y0, surface: SURFACES.grass } };
@@ -116,7 +121,7 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   const inset = (isLaneLine: boolean) => (isLaneLine ? LANE_GAP_M : GAP_M) / 2;
   const laneRows = [isLane(codeY, row), isLane(codeY, row + 1)];
   const laneCols = [isLane(codeX, col), isLane(codeX, col + 1)];
-  const result: CountryCell = { zones: [], bushes: [], trees: [] };
+  const result: CountryCell = { zones: [], bushes: [], trees: [], band: [] };
   layPiece({ x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
     y0: Math.max(cell.y0 + inset(laneRows[0]), ring.y0),
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
@@ -127,11 +132,30 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   if (laneCols[1]) lanes.push({ x0: cell.x1 - LANE_M / 2, x1: cell.x1 + LANE_M / 2, y0: cell.y0,
     y1: cell.y1 });
   for (const lane of lanes) {
-    const piece = outsidePiece({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
+    const piece = outsideAll({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
       x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, MIN_LANE_M);
     if (piece) result.zones.push(zoneOf(piece, SURFACES.tarmac, null));
   }
-  return result.zones.length ? result : null;
+  if (hasOpenEdge()) result.band = bandZonesIn(cell);
+  return result.zones.length || result.band.length ? result : null;
+}
+
+/**
+ * One cell of the lattice, laid when first asked for (the cache is cleared when full).
+ * @param ground the countryside
+ * @param col the cell's column
+ * @param row the cell's row
+ * @returns the cell, or null when nothing of it is left
+ */
+function cellOf(ground: CountrySide, col: number, row: number): CountryCell | null {
+  const { cells } = ground, key = (col + 4096) * 8192 + row + 4096;
+  let cell = cells.get(key);
+  if (cell === undefined) {
+    if (cells.size >= CACHE_CELLS) cells.clear();
+    cell = layCell(ground, col, row);
+    cells.set(key, cell);
+  }
+  return cell;
 }
 
 /**
@@ -142,7 +166,7 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
 export function eachCountryCell(box: Box, visit: (cell: CountryCell) => void): void {
   const ground = current();
   if (!ground) return;
-  const { ring, cells, seed } = ground;
+  const { ring, seed } = ground;
   if (box.x1 < ring.x0 || box.x0 > ring.x1 || box.y1 < ring.y0 || box.y0 > ring.y1) return;
   const reach = Math.ceil(JITTER / 2) + 1;
   const col0 = Math.floor(Math.max(box.x0, ring.x0) / PITCH_M) - reach;
@@ -153,14 +177,53 @@ export function eachCountryCell(box: Box, visit: (cell: CountryCell) => void): v
     if (lineAt(seed, col + 1) < box.x0 || lineAt(seed, col) > box.x1) continue;
     for (let row = row0; row <= row1; row++) {
       if (lineAt(seed + 77, row + 1) < box.y0 || lineAt(seed + 77, row) > box.y1) continue;
-      const key = (col + 4096) * 8192 + row + 4096;
-      let cell = cells.get(key);
-      if (cell === undefined) {
-        if (cells.size >= CACHE_CELLS) cells.clear();
-        cell = layCell(ground, col, row);
-        cells.set(key, cell);
-      }
+      const cell = cellOf(ground, col, row);
       if (cell) visit(cell);
     }
   }
+}
+
+// m of a lane laid over the next cell (half its width: layCell lays it along the cell's edge line)
+export const COUNTRY_LANE_SPILL_M = LANE_M / 2;
+
+/** The lattice cell round a point: what is laid in it and its box, m. */
+export interface CellAt { cell: CountryCell | null; x0: number; y0: number; x1: number; y1: number }
+const lastFound: CellAt = { cell: null, x0: 0, y0: 0, x1: -1, y1: -1 };
+let lastGround: CountrySide | null = null;
+
+/**
+ * The lattice line (index) that a coordinate lies between: the lines move up to 0.4 pitch.
+ * @param code the level's seed + the axis
+ * @param place the coordinate, m
+ * @returns the index of the cell's low line
+ */
+function lineBelow(code: number, place: number): number {
+  let index = Math.floor(place / PITCH_M) - 1;
+  while (lineAt(code, index + 1) <= place) index++;
+  return index;
+}
+
+/**
+ * The countryside cell under a point (laid when first asked for, from the countryside's cache),
+ * for the ground physics. The last answer is kept: wheels ask again and again from one cell.
+ * @param x world x, m
+ * @param y world y, m
+ * @param out where to put the answer (the shared one by default: it is the kept last answer)
+ * @returns the cell, or null off the countryside or outside its ring
+ */
+export function countryCellAt(x: number, y: number, out: CellAt = lastFound): CellAt | null {
+  const ground = current();
+  if (!ground) return null;
+  if (out === lastFound && lastGround === ground && x >= out.x0 && x < out.x1 && y >= out.y0
+    && y < out.y1) return out;
+  const { ring, seed } = ground;
+  if (x < ring.x0 || x > ring.x1 || y < ring.y0 || y > ring.y1) return null;
+  const col = lineBelow(seed, x), row = lineBelow(seed + 77, y);
+  out.cell = cellOf(ground, col, row);
+  out.x0 = lineAt(seed, col);
+  out.x1 = lineAt(seed, col + 1);
+  out.y0 = lineAt(seed + 77, row);
+  out.y1 = lineAt(seed + 77, row + 1);
+  if (out === lastFound) lastGround = ground;
+  return out;
 }

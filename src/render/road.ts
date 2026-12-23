@@ -2,6 +2,7 @@
 // floor-edge kerb, slip roads, joker arrows and the marks layer. createRoad builds one context
 // (view, camera, projection helpers) and hands it to the module-level painters below.
 import { FX0, FX1, FY0, FY1, KERB_W } from "../world/bounds.ts";
+import { hasOpenEdge } from "../world/openedge.ts";
 import { PAINT, BOARDS, LEVEL } from "../world/state.ts";
 import { COL } from "../world/colours.ts";
 import { showsGroundWords } from "../sponsorboards.ts";
@@ -583,7 +584,7 @@ function runForSide(ctx: RoadCtx, i: number, callback: Parameters<ForSide>[1]) {
  */
 function drawKerb(ctx: RoadCtx) {
   const { view, cam } = ctx;
-  if (LEVEL.endless) return;
+  if (LEVEL.endless || hasOpenEdge()) return;
   for (let i = 0; i < 4; i++) runForSide(ctx, i, (pxPerM, edgeDist, halfLen) => {
     const inner = edgeDist - KERB_W;
     // hazard blocks across the FULL width of the strip, so the thing you drive over is what you

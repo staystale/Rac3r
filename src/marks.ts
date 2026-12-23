@@ -24,6 +24,7 @@ import {
 } from './marktiles.ts';
 import { type MarkWheel, type MarkCar, listWheels } from './markwheels.ts';
 import { FIX } from './core/fixes.ts';
+import { hasOpenEdge } from './world/openedge.ts';
 import { type MarkTracks, createMarkTracks, FAR_MARK_STEP_M } from './marktrack.ts';
 
 export type { MarkWheel };
@@ -108,6 +109,8 @@ function toPx(worldX: number, worldY: number) {
  * @returns true when it fits
  */
 function levelFitsLayer() {
+  // (?openedge: the marks go past the old fence, so every level is marked in tiles)
+  if (hasOpenEdge()) return false;
   return -FX0 + RUNOFF_W <= MARK_EXTENT && FX1 + RUNOFF_W <= MARK_EXTENT
     && -FY0 + RUNOFF_W <= MARK_EXTENT && FY1 + RUNOFF_W <= MARK_EXTENT;
 }
