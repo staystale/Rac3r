@@ -337,10 +337,10 @@ function paintSheen(
   // extended past the view by a band's width: a square-cut diagonal band ending exactly at a
   // TILE edge left a visible notch at every tile seam (photographed on the lab ice
   // sheet)
-  const vx0 = Math.max(minX - wid * 2, cam.x - view.W / 2 / ppm - wid * 2),
-    vx1 = Math.min(maxX + wid * 2, cam.x + view.W / 2 / ppm + wid * 2);
-  const vy0 = Math.max(minY - wid * 2, cam.y - view.H / 2 / ppm - wid * 2),
-    vy1 = Math.min(maxY + wid * 2, cam.y + view.H / 2 / ppm + wid * 2);
+  const vx0 = Math.max(minX, cam.x - view.W / 2 / ppm - wid * 2),
+    vx1 = Math.min(maxX, cam.x + view.W / 2 / ppm + wid * 2);
+  const vy0 = Math.max(minY, cam.y - view.H / 2 / ppm),
+    vy1 = Math.min(maxY, cam.y + view.H / 2 / ppm);
   if (vx1 <= vx0 || vy1 <= vy0) return;
   view.ctx.strokeStyle = col;
   view.ctx.lineWidth = Math.max(1, wid * ppm);
