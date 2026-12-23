@@ -622,6 +622,9 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   canvas.width = sprite.c.width + 4;
   canvas.height = sprite.c.height + padY * 2;
   const gctx = canvas.getContext('2d')!, midX = canvas.width / 2, midY = canvas.height / 2;
+  // (the arms are drawn on whole pixels: on the half pixel an odd-sized sprite's centre is, a
+  // one px line smears to two pale half-strength lines)
+  const armsX = Math.floor(midX), armsY = Math.floor(midY);
   for (const [axleX, side] of [
     [carSpec.lf, -1], [carSpec.lf, 1], [-carSpec.lr, -1], [-carSpec.lr, 1],
   ]) {
@@ -630,7 +633,7 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
       x = Math.round(midX + axleX * SPRITE_PPM), y = Math.round(midY + side * axleHalf);
     if (isBare(carSpec)) {
       gctx.save();
-      gctx.translate(midX, midY);
+      gctx.translate(armsX, armsY);
       drawWishbones(gctx, carSpec, axleX, side, 0, axleHalf);
       gctx.restore();
     }
