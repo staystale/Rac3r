@@ -1,6 +1,6 @@
 // _waterzoom.mjs - ONE SPOT AT THREE ZOOMS (scratch): the alley's water lane, or any level's spot.
 // OUT=<dir> [LEVEL=bowling-alley LANE=water | LEVEL=<id> AT=x,y|puddle] [RAIN=1] [ZOOMS=0.35,0.6,1]
-// [EXTRA=...]   (AT=puddle: the level's biggest water cover; RAIN=1: the level in rain)
+// [EXTRA=steepsheen=1]   (AT=puddle: the level's biggest water cover; RAIN=1: the level in rain)
 // node tools/scratch/_waterzoom.mjs [WxH]   (prints each picture as "IMG name base64")
 import fs from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -17,7 +17,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', (error) => console.log('PAGE ERROR', error.message));
   await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&loadscreen=0`
-    + '&testgrounds2=1&night=0' + (process.env.EXTRA || ''), { timeout: 120000 });
+    + '&testgrounds2=1&night=0' + (process.env.EXTRA ? '&' + process.env.EXTRA : ''), { timeout: 120000 });
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
   await page.evaluate(([id, rain]) => window.__game.launch(id, 'hatch-fwd', { ai: 0, laps: 1, ...(rain ? { weather: { mode: 'rain', season: 3, seed: 3 } } : {}) }), [level, !!process.env.RAIN]);
   await page.waitForTimeout(6000);
