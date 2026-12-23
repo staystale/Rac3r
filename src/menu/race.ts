@@ -345,7 +345,7 @@ function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
  */
 function highwayVerdict(flow: ResultsFlow, racers: ResultRow[]): string {
   const you = racers.find((racer) => racer.player), solo = racers.length < 2;
-  if (flow.endWhy === 'busted') return 'BUSTED';
+  if (flow.endWhy === 'busted') return 'BUSTED · THE RUN ENDS UNPAID';
   if (flow.endWhy === 'finish' && you) return solo ? 'FINISHED IN ' + formatRaceTime(you.done
     ?? flow.t) : 'FINISHED P' + you.pos + ' OF ' + racers.length;
   if (flow.endWhy === 'time' && you) return solo ? 'TIME UP · ' + formatKm(you.dist!)
