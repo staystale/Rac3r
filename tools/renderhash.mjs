@@ -28,6 +28,7 @@
 // RAC3R_SHORT=1                          one capture (2 s), no damaged one
 // --dump                                  also print every capture as "PNG <name> <base64>" (a PC
 //                                         run's pictures come back through its output)
+// RAC3R_AT=bush                          put the player car in the first big bush of the level
 // RAC3R_AT=x,y                            put the player car there before the run (a test ground)
 // --only also takes any other level id (a stage, a test ground): its run is as the circuits'.
 // Not covered: the menu screens, the desktop (pc) input mode.
@@ -99,8 +100,11 @@ async function flatShots(page, errors, id) {
  * @param {number[]} spot x and y, m
  * @returns {void}
  */
-function placeCar([x, y]) {
+function placeCar(spot) {
   const game = window.__game;
+  // 'bush': the middle of the first big bush of the level
+  const bush = spot === 'bush' ? (game.level._bushes || []).find((patch) => patch.w >= 3) : null;
+  const [x, y] = bush ? [bush.x, bush.y] : spot;
   Object.assign(game.car, { x, y, vx: 0, vy: 0 });
   game.renderer.snap(game.car);
 }
@@ -173,7 +177,10 @@ async function runLevel(browser, base, id, endless) {
     ...LAUNCH_OPTS }]);
   // the game's restart arms the start with a real setTimeout: let it fire before stepping
   await page.waitForTimeout(SETTLE_MS);
-  if (process.env.RAC3R_AT) await page.evaluate(placeCar, process.env.RAC3R_AT.split(',').map(Number));
+  if (process.env.RAC3R_AT) {
+    const at = process.env.RAC3R_AT;
+    await page.evaluate(placeCar, at === 'bush' ? at : at.split(',').map(Number));
+  }
   if (process.env.RAC3R_FLAT) return flatShots(page, errors, id);
   await page.evaluate(installDriver);
   const shots = [];
