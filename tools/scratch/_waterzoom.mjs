@@ -1,5 +1,6 @@
 // _waterzoom.mjs - ONE SPOT AT THREE ZOOMS (scratch): the alley's water lane, or any level's spot.
-// OUT=<dir> [LEVEL=bowling-alley LANE=water | LEVEL=<id> AT=x,y] [ZOOMS=0.35,0.6,1] [EXTRA=...]
+// OUT=<dir> [LEVEL=bowling-alley LANE=water | LEVEL=<id> AT=x,y|puddle] [RAIN=1] [ZOOMS=0.35,0.6,1]
+// [EXTRA=...]   (AT=puddle: the level's biggest water cover; RAIN=1: the level in rain)
 // node tools/scratch/_waterzoom.mjs [WxH]   (prints each picture as "IMG name base64")
 import fs from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -18,20 +19,26 @@ try {
   await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&loadscreen=0`
     + '&testgrounds2=1&night=0' + (process.env.EXTRA || ''), { timeout: 120000 });
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
-  await page.evaluate((id) => window.__game.launch(id, 'hatch-fwd', { ai: 0, laps: 1 }), level);
+  await page.evaluate(([id, rain]) => window.__game.launch(id, 'hatch-fwd', { ai: 0, laps: 1, ...(rain ? { weather: { mode: 'rain', season: 3, seed: 3 } } : {}) }), [level, !!process.env.RAIN]);
   await page.waitForTimeout(6000);
   await page.mouse.click(WIDTH / 2, HEIGHT / 2);
-  const at = process.env.AT ? process.env.AT.split(',').map(Number) : null;
-  await page.evaluate(async ([spot, laneId]) => {
+  const wantPuddle = process.env.AT === 'puddle';
+  const at = process.env.AT && !wantPuddle ? process.env.AT.split(',').map(Number) : null;
+  await page.evaluate(async ([spot, laneId, wantPuddle]) => {
     let [x, y] = spot || [0, 0];
-    if (!spot) {
+    if (!spot && wantPuddle) {
+      const { LEVEL } = await import('/src/world/state.ts');
+      const water = LEVEL.covers.filter((cover) => cover.water)
+        .sort((first, second) => second.w * second.h - first.w * first.h)[0];
+      x = water.x; y = water.y;
+    } else if (!spot) {
       const { ALLEY_LANES } = await import('/src/world/levels/testgrounds-alley.ts');
       x = 100; y = ALLEY_LANES.find((one) => one.id === laneId).y;
     }
     const game = window.__game;
     Object.assign(game.car, { x, y, heading: 0, vx: 0, vy: 0, yawRate: 0 });
     game.renderer.snap?.(game.car);
-  }, [at, lane]);
+  }, [at, lane, wantPuddle]);
   for (const zoom of zooms) {
     await page.evaluate((value) => window.__game.renderer.debugZoom(value), zoom);
     await page.waitForTimeout(2500);
