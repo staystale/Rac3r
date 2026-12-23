@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
 const want = (name) => part === 'all' || part === name;
 const CAR = 'hatch-rwd';
-const DOORS = { doorL: 'fjord', doorR: 'gulp' };
+const DOORS = { doorL: 'nissun', doorR: 'fjord' };
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
@@ -55,6 +55,24 @@ if (want('editor')) {
     await page.screenshot({ path: `${OUT}editor-left-${width}x${height}.png` });
     await context.close();
   }
+}
+
+if (want('sides')) {
+  // the editor's LEFT and RIGHT views with a text sticker on each door (portrait, dpr 3)
+  const { page, context } = await open(390, 844, DOORS, 3);
+  await page.locator('#menu button', { hasText: /^TEST MODE/ }).first().click();
+  for (let hop = 0; hop < 5; hop++) {
+    await page.waitForTimeout(900);
+    if (await page.locator('#menu button', { hasText: /GARAGE/ }).count()) break;
+    await page.locator('#menu button:not(:has-text("BACK")):not(:has-text("◀"))').first().click();
+  }
+  await press(page, /GARAGE/);
+  await press(page, /^STICKERS/);
+  for (const view of ['LEFT', 'RIGHT']) {
+    await press(page, new RegExp('^' + view + '$'));
+    await page.locator('#menu canvas.lift').screenshot({ path: `${OUT}side-${view.toLowerCase()}.png` });
+  }
+  await context.close();
 }
 
 if (want('setup')) {
