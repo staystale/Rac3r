@@ -1,6 +1,7 @@
-// _liquidframe.mjs - MEASURE ONLY: ms of the game's own frame work (the rAF callbacks) on a wet
-// level in rain, with a wheel wearing wet cells every frame: 40 liquid cells passed a frame (water
-// puddle and oil), laid again as they clear, so the field's mask loop has dirty cells all the time.
+// _liquidframe.mjs - MEASURE ONLY: ms of the game's own frame work (its rAF callback; the wear
+// driver below runs outside the timing) on a wet level in rain, with a wheel wearing wet cells
+// every frame: 40 liquid cells passed a frame (water puddle and oil), laid again as they clear, so
+// the field's mask loop has dirty cells all the time.
 // ?oneliquid on or off by EXTRA. CPU=4 (the phone stand-in, default). Prints median / p95 / mean of
 // 600 frames. node tools/scratch/_liquidframe.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -14,6 +15,7 @@ try {
   await page.addInitScript(() => {
     const raf = window.requestAnimationFrame.bind(window);
     window.__work = [];
+    window.__rawRaf = raf;
     window.requestAnimationFrame = (callback) => raf((time) => {
       const began = performance.now();
       try { callback(time); } finally { window.__work.push(performance.now() - began); }
@@ -57,7 +59,7 @@ try {
         if (cell && cell.cover) passCell(cell, 18);
       }
       frame++;
-      requestAnimationFrame(tick);
+      window.__rawRaf(tick);
     };
     window.__work.length = 0;
     tick();
