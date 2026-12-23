@@ -64,7 +64,7 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
 export function addCostButtons(menu: Menu, panel: HTMLElement, costs: StoryCosts,
   ways: CostWays): void {
   const settled = costs.settlement(), row = addElement(panel, 'div', '', 'row');
-  const accept = addButton(menu, row, settled.owed ? 'ACCEPT · CAR LOCKED ▶' : 'ACCEPT ▶', () => {
+  const accept = addButton(menu, row, 'ACCEPT ▶', () => {
     stopResultsPulse();
     costs.accept();
     ways.leave();

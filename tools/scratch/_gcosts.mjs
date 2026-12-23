@@ -296,7 +296,7 @@ async function cantPay() {
   await startRun(page, 24);
   const text = await finishAndResults(page);
   check(`${TAG} cannot pay: the lock is said, BARCLUNKS is offered`, /CANNOT PAY/.test(text)
-    && /CAR LOCKED/.test(text) && /BARCLUNKS/.test(text));
+    && /STAYS LOCKED/.test(text) && /ACCEPT ▶/.test(text) && /BARCLUNKS/.test(text));
   if (MODE === 'loan') return loan(page);
   await press(page, /^ACCEPT/);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
