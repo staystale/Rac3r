@@ -11,6 +11,8 @@ import { FIX } from "../../core/fixes.ts";
 import { paintAs } from "../../world/coverfield.ts";
 import { blockCentre } from "../../world/fieldblocks.ts";
 import type { GroundPatch } from "../glpaint.ts";
+import { countryBase, eachCountryCell, isCountryOn } from "../../world/countryside.ts";
+import type { Box } from "../../world/countryside.ts";
 
 // the lab floor's glow pool: its colour at the world origin and at FLOOR_GLOW_REACH x FLOOR
 const LAB_GLOW_INNER = 'rgba(255,252,246,0.55)', LAB_GLOW_OUTER = 'rgba(226,226,234,0)';
@@ -60,6 +62,8 @@ export function drawFloor(groundCtx: GroundCtx) {
   view.ctx.fillStyle = COL.outside;
   view.ctx.fillRect(0, 0, view.W, view.H);
   const ppm = PPMz();
+  const base = countryBase();
+  if (base) paintPlainZone(groundCtx, base, "grass", groundCtx.SURFACE_ART.grass!);
 
   // the floor RECTANGLE (S-B): FX0..FX1 x FY0..FY1, the square +-FLOOR on every level without
   // bounds
@@ -148,28 +152,56 @@ function paintFloorGrid(groundCtx: GroundCtx) {
  * @param groundCtx the shared ground painter context
  */
 export function drawZones(groundCtx: GroundCtx) {
-  const { SURFACE_ART } = groundCtx;
-  for (let i = ZONES.length - 1; i >= 0; i--) {
-    const zone = ZONES[i];
-    // zone.art: drawn as another look (a wheat field drives as long grass)
-    const artId = zoneArtId(zone), art = SURFACE_ART[artId];
-    if (!art) continue;
-    if (!isZoneOnScreen(groundCtx, zone)) continue;
-    // a real outline is painted in the tiles whatever paints the other fills
-    if (zone.poly) { paintOutlinedZone(groundCtx, zone, artId, art); continue; }
-    // the GPU painted the fills: only the rims and labels lie over them
-    if (groundCtx.view.fillsOnGpu) {
-      if (zone.rounded) paintRoundedZoneRim(groundCtx, zone);
-      else if (!zone.rot && zone.boxed) paintBoxedZoneLabel(groundCtx, zone);
-      continue;
-    }
-    if (zone.rounded) paintRoundedZone(groundCtx, zone, artId, art);
-    else if (zone.rot) paintRotatedZone(groundCtx, zone, artId, art);
-    else paintPlainZone(groundCtx, zone, artId, art);
+  // (?flylive: the countryside beyond the floor, under the level's own zones)
+  if (isCountryOn()) {
+    eachCountryCell(viewBox(groundCtx), (cell) => {
+      for (const zone of cell.zones) paintZone(groundCtx, zone);
+    });
   }
+  for (let i = ZONES.length - 1; i >= 0; i--) paintZone(groundCtx, ZONES[i]);
   // A soft seam where the quarters meet, so the join reads as a real transition and not a UI
   // edge.
   if (LEVEL.seams) paintSeams(groundCtx);
+}
+
+/**
+ * The world rectangle the view shows.
+ *
+ * @param groundCtx the shared ground painter context
+ * @returns the box, m
+ */
+export function viewBox(groundCtx: GroundCtx): Box {
+  const { view, cam, PPMz } = groundCtx;
+  const halfW = view.W / 2 / PPMz(), halfH = view.H / 2 / PPMz();
+  return { x0: cam.x - halfW, y0: cam.y - halfH, x1: cam.x + halfW, y1: cam.y + halfH };
+}
+
+/**
+ * Paints one zone: its fill (unless the GPU paints it), rim and label.
+ *
+ * @param groundCtx the shared ground painter context
+ * @param zone the zone
+ */
+function paintZone(groundCtx: GroundCtx, zone: Zone) {
+  const { SURFACE_ART } = groundCtx;
+  // zone.art: drawn as another look (a wheat field drives as long grass)
+  const artId = zoneArtId(zone), art = SURFACE_ART[artId];
+  if (!art) return;
+  if (!isZoneOnScreen(groundCtx, zone)) return;
+  // a real outline is painted in the tiles whatever paints the other fills
+  if (zone.poly) {
+    paintOutlinedZone(groundCtx, zone, artId, art);
+    return;
+  }
+  // the GPU painted the fills: only the rims and labels lie over them
+  if (groundCtx.view.fillsOnGpu) {
+    if (zone.rounded) paintRoundedZoneRim(groundCtx, zone);
+    else if (!zone.rot && zone.boxed) paintBoxedZoneLabel(groundCtx, zone);
+    return;
+  }
+  if (zone.rounded) paintRoundedZone(groundCtx, zone, artId, art);
+  else if (zone.rot) paintRotatedZone(groundCtx, zone, artId, art);
+  else paintPlainZone(groundCtx, zone, artId, art);
 }
 
 /**
@@ -509,7 +541,14 @@ function blockPatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], cou
  */
 export function listGroundPatches(groundCtx: GroundCtx, list: GroundPatch[]) {
   let count = 0;
+  const base = countryBase();
+  if (base) count = zonePatches(groundCtx, base, list, count);
   floorPatch(groundCtx, nextPatch(list, count++));
+  if (base) {
+    eachCountryCell(viewBox(groundCtx), (cell) => {
+      for (const zone of cell.zones) count = zonePatches(groundCtx, zone, list, count);
+    });
+  }
   for (let i = ZONES.length - 1; i >= 0; i--) count = zonePatches(groundCtx, ZONES[i], list, count);
   return count;
 }

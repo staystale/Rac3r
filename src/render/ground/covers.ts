@@ -10,6 +10,8 @@ import type {
 import type { GroundCtx, ViewRect } from "./types.ts";
 import { artBase, clipLayers, fillSurface } from "./art.ts";
 import { drawGroundField } from "./fieldpaint.ts";
+import { viewBox } from "./zones.ts";
+import { eachCountryCell, isCountryOn } from "../../world/countryside.ts";
 import { castBushShadow, lightBushTop, shadeBushSide } from "./bushes.ts";
 
 // COVERS — snow, ice and puddles lying ON any surface (LEVEL.covers, lab.ts).
@@ -142,36 +144,51 @@ function patchesInView(groundCtx: GroundCtx, list: Patch[]): Patch[] {
 export function drawPatches(groundCtx: GroundCtx) {
   // (the level's ground field first: the patches lie over it)
   drawGroundField(groundCtx);
-  const { view, PPMz, toScreenX, toScreenY } = groundCtx;
   // random spots + blend patches (lab.ts prepareLevel)
   const all = LEVEL.allPatches || LEVEL.patches;
-  if (!all || !all.length) return;
-  const list = all === LEVEL.allPatches ? patchesInView(groundCtx, all) : all;
-  const ppm = PPMz();
-  for (const patch of list) {
-    const reach = Math.max(patch.w, patch.h) / 2;
-    if (
-      toScreenX(patch.x + reach) < 0 || toScreenX(patch.x - reach) > view.W ||
-      toScreenY(patch.y + reach) < 0 || toScreenY(patch.y - reach) > view.H
-    ) continue;
-    if (patch.bush) castBushShadow(view.ctx, patch,
-      { x: toScreenX(patch.x - patch.w / 2), y: toScreenY(patch.y - patch.h / 2) }, ppm);
-    view.ctx.beginPath();
-    if (patch.sq) view.ctx.rect(
-      toScreenX(patch.x - patch.w / 2), toScreenY(patch.y - patch.h / 2), patch.w * ppm,
-        patch.h * ppm
-    );
-    else view.ctx.ellipse(
-      toScreenX(patch.x), toScreenY(patch.y), (patch.w / 2) * ppm, (patch.h / 2) * ppm,
-      patch.rot || 0, 0, Math.PI * 2
-    );
-    const artId = patch.art || patch.surface.id;
-    fillSurface(groundCtx, {
-      base: artBase(groundCtx, artId, '#6b5644'), layersId: artId,
-      box: [patch.x - reach, patch.y - reach, patch.x + reach, patch.y + reach],
-      around: patch.bush ? (paint) => paintBush(view.ctx, patch, ppm, paint) : undefined,
+  if (all && all.length) {
+    const list = all === LEVEL.allPatches ? patchesInView(groundCtx, all) : all;
+    for (const patch of list) paintPatch(groundCtx, patch);
+  }
+  // (?flylive: the hedges of the countryside beyond the floor)
+  if (isCountryOn()) {
+    eachCountryCell(viewBox(groundCtx), (cell) => {
+      for (const patch of cell.bushes) paintPatch(groundCtx, patch);
     });
   }
+}
+
+/**
+ * Paints one patch of another surface (a bush: its shadow, volume and leaves) when on screen.
+ *
+ * @param groundCtx the shared ground painter context
+ * @param patch the patch
+ */
+function paintPatch(groundCtx: GroundCtx, patch: Patch) {
+  const { view, PPMz, toScreenX, toScreenY } = groundCtx;
+  const ppm = PPMz();
+  const reach = Math.max(patch.w, patch.h) / 2;
+  if (
+    toScreenX(patch.x + reach) < 0 || toScreenX(patch.x - reach) > view.W ||
+    toScreenY(patch.y + reach) < 0 || toScreenY(patch.y - reach) > view.H
+  ) return;
+  if (patch.bush) castBushShadow(view.ctx, patch,
+    { x: toScreenX(patch.x - patch.w / 2), y: toScreenY(patch.y - patch.h / 2) }, ppm);
+  view.ctx.beginPath();
+  if (patch.sq) view.ctx.rect(
+    toScreenX(patch.x - patch.w / 2), toScreenY(patch.y - patch.h / 2), patch.w * ppm,
+      patch.h * ppm
+  );
+  else view.ctx.ellipse(
+    toScreenX(patch.x), toScreenY(patch.y), (patch.w / 2) * ppm, (patch.h / 2) * ppm,
+    patch.rot || 0, 0, Math.PI * 2
+  );
+  const artId = patch.art || patch.surface.id;
+  fillSurface(groundCtx, {
+    base: artBase(groundCtx, artId, '#6b5644'), layersId: artId,
+    box: [patch.x - reach, patch.y - reach, patch.x + reach, patch.y + reach],
+    around: patch.bush ? (paint) => paintBush(view.ctx, patch, ppm, paint) : undefined,
+  });
 }
 
 /**

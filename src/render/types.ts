@@ -3,6 +3,7 @@ import type { PitBox } from '../world/pitlane.ts';
 import type { Level, Spray } from "../world/types.ts";
 import type { Spec } from "../cars.ts";
 import type { Car } from "../vehicle.ts";
+import type { OverviewJob } from './overviewjob.ts';
 
 // The shared view object render.ts creates.
 export interface View {
@@ -33,6 +34,8 @@ export interface Overview {
   y0: number;
   x1: number;
   y1: number;
+  // (?flylive) a coarser picture of the floor and the countryside round it, painted under this one
+  under?: Overview;
 }
 
 // The level fly-in: time so far, the level centre, the start zoom and the overview picture.
@@ -58,6 +61,8 @@ export interface OvCache {
 export interface CamState {
   fly: Fly | null;
   ovCache: OvCache | null;
+  // (?flylive) the overview being painted a band at a time (render/overviewjob.ts)
+  ovJob?: OverviewJob | null;
   vZoom: number | null;
   pinZoom: number | null;
   // the menu race: the car framed as on a circuit - no road-ahead lead on the highway (owner 11-07:
@@ -399,6 +404,8 @@ export interface TileState {
   lastStep: number | null;
   drawnN: number;
   standIn: boolean;
+  /** this frame drew the lift's flat overview (the flag above keeps the last tile frame's) */
+  fromOverview: boolean;
 }
 
 // How many tiles one frame may still paint (n), and the time budget of tileBudget.

@@ -44,6 +44,10 @@ import {
   drawWreck, drawGasStation, drawCanopy, drawServices, drawShack,
 } from './props/desertjunk.ts';
 import { propsNear, screenBox } from './propgrid.ts';
+import { eachCountryCell, isCountryOn } from '../world/countryside.ts';
+import { FLY_HANDOVER } from './camera.ts';
+import { drawFarTree, farLook } from './trees.ts';
+import type { FarLook } from './trees.ts';
 import { notePropDrawn, notePropsWalked } from '../ui/gpustat.ts';
 
 /** the drawer of each prop kind (a kind with no entry is only positioned) */
@@ -146,6 +150,17 @@ function drawPropList(propCtx: PropCtx, overhead = false) {
   drawLeaves(propCtx, ppm, overhead);
   // the street lights: standing heads hang above the cars, fallen posts lie under them
   drawStreetLights(propCtx, ppm, overhead);
+  // (?flylive: the trees of the countryside beyond the floor)
+  if (isCountryOn()) {
+    const box = screenBox(propCtx.view, propCtx.toScreenX, propCtx.toScreenY, SCREEN_PAD_PX);
+    const isFar = propCtx.view.zoom < FLY_HANDOVER, look = isFar ? farLook() : null;
+    eachCountryCell({ x0: box.left, y0: box.top, x1: box.right, y1: box.bottom }, (cell) => {
+      for (const tree of cell.trees) {
+        if (!look) drawListedProp(propCtx, tree, ppm, overhead);
+        else if (overhead) drawFarTreeOn(propCtx, tree, ppm, look);
+      }
+    });
+  }
   if (!PROPS || !PROPS.length) return;
   // the endless road changes its props as it goes (highway/*.ts): it walks the whole list
   const near = LEVEL.endless ? null : propsNear(PROPS, screenBox(propCtx.view,
@@ -154,6 +169,20 @@ function drawPropList(propCtx: PropCtx, overhead = false) {
   notePropsWalked(near ? near.length : PROPS.length);
   if (near) for (const idx of near) drawListedProp(propCtx, PROPS[idx], ppm, overhead);
   else for (const prop of PROPS) drawListedProp(propCtx, prop, ppm, overhead);
+}
+
+/**
+ * Draws a countryside tree for the far view (zoomed out under the tiles' hand-over): two squares.
+ * @param propCtx the view, camera and painter helpers
+ * @param tree the tree
+ * @param ppm pixels per metre
+ * @param look the season and the snow
+ */
+function drawFarTreeOn(propCtx: PropCtx, tree: Prop, ppm: number, look: FarLook) {
+  const { view, toScreenX, toScreenY } = propCtx;
+  const x = toScreenX(tree.x), y = toScreenY(tree.y), size = (tree.s || 4) * ppm;
+  if (x < -size || x > view.W + size || y < -size || y > view.H + size) return;
+  drawFarTree(view.ctx, x, y, size, tree, look);
 }
 
 /**

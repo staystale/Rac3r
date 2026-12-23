@@ -431,10 +431,14 @@ export const TEST_LIST: TestEntry[] = [
     try: 'STORY: the camera lifts off the live menu race and zooms out, then at the top the view '
       + 'glides on and melts into your home below it - the same time of day and weather - and the '
       + 'camera comes down onto your caravan. MAIN MENU flies back the same way to the track you '
-      + 'left. Try it at night and in rain, both ways up, a few times.',
+      + 'left. Beyond every level is farmland now (fields of grass and crops, hedges, woods, the '
+      + 'odd lane) in place of the grey nothing. Try it at night and in rain, both ways up, a few '
+      + 'times.',
     wrong: 'A stutter or freeze at the moment the view melts from one place to the other, a jump, '
       + 'the old view stopping dead before it fades, a grey or black edge, blur, a loading pause, '
-      + 'the day or the weather changing on the way, anything different without the switch.',
+      + 'blocky blurred ground tiles before the landing sharpens, the day or the weather changing '
+      + 'on the way, the countryside in a race looking odd at the edge, anything different without '
+      + 'the switch.',
   },
   {
     id: 'flyclouds',
