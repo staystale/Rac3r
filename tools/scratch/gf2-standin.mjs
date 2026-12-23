@@ -113,7 +113,9 @@ for (const night of NIGHTS) for (const rate of RATES) for (let repeat = 1; repea
     null, { timeout: 120000 });
   await page.waitForTimeout(FLY_MS);
   const back = await stats(page, toMenu, toMenu + FLY_MS * 2);
-  const prep = await page.evaluate(async () => ({ ...(await import('/src/render/landing.ts')).FLY_PREP_STATS }));
+  // (a build without the readying has no stats)
+  const prep = await page.evaluate(async () => import('/src/render/landing.ts')
+    .then((module) => ({ ...module.FLY_PREP_STATS })).catch(() => null));
   console.log(`night ${night} CPU x${rate} run ${repeat} ${WIDTH}x${HEIGHT} prep ${JSON.stringify(prep)}\n  ${TRACK} -> home ${JSON.stringify(home)}`
     + `\n  home -> ${TRACK} ${JSON.stringify(back)}`);
   await context.close();
