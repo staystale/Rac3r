@@ -19,7 +19,7 @@ export const FLY_PREP_STATS = {
 interface LandingCtx {
   setLanding: (isOn: boolean) => void;
   FLY_HANDOVER: number;
-  planFly: (views: { x: number; y: number; zoom: number }[]) => number;
+  planFly: (views: { x: number; y: number; zoom: number }[], isLagged: boolean) => number;
   paintPlan: (most: number) => boolean;
   uploadPlan: (most: number) => boolean;
   warmOverview: (bands: number) => boolean;
@@ -43,7 +43,7 @@ export function landingHelpers(ctx: LandingCtx) {
       // (a view wider than the tiles' hand-over is planned at the hand-over: the widest the tiles
       // draw, which holds every wider frame's tiles)
       return ctx.planFly(views.map((place) => ({ ...place,
-        zoom: Math.max(place.zoom, ctx.FLY_HANDOVER) })));
+        zoom: Math.max(place.zoom, ctx.FLY_HANDOVER) })), true);
     },
     /**
      * Does a slice of the work: half of it on the overview's bands, a quarter on painting tiles

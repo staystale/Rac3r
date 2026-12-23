@@ -4,7 +4,7 @@
 // and the loading screen's PLAN: every tile the fly-in will show, on its path at the real
 // screen's size, painted and uploaded behind the bar (game/loading.ts).
 import {
-  DENSITY_STEPS, lowestZoomOf, stepForZoom, wantedStep, zoomOfStep,
+  COARSER_LAG, DENSITY_STEPS, lowestZoomOf, stepForZoom, wantedStep, zoomOfStep,
 } from "./tilesSteps.ts";
 import type { GroundSink } from "./glground.ts";
 import { flyViewAt } from "./camera.ts";
@@ -213,16 +213,23 @@ export function flyPathViews(fly: Fly, car: CamCar, handover: number) {
  * (the camera then leads the car and keeps it out from under the HUD).
  * @param tcx the tiles
  * @param views the path's views (centre, zoom), the landing last
+ * @param isLagged also the finer step the drawing still holds at a view just past a step's limit
+ *   (the Story fly's zoom moves through the steps fast: ?flylive)
  * @returns how many tiles the plan holds
  */
-export function planFly(tcx: DensityTiles, views: { x: number; y: number; zoom: number }[]) {
+export function planFly(tcx: DensityTiles, views: { x: number; y: number; zoom: number }[],
+  isLagged = false) {
   const keys = new Set<string>();
   views.forEach((view, index) => {
-    const step = stepForZoom(view.zoom);
     const ring = index === views.length - 1 ? 1 : 0;
-    const range = viewTiles(tcx, step, view.x, view.y, view.zoom, ring);
-    for (let i = range.i0; i <= range.i1; i++)
-      for (let j = range.j0; j <= range.j1; j++) keys.add(step + '|' + i + '|' + j);
+    const steps = new Set([stepForZoom(view.zoom)]);
+    // (COARSER_LAG: a coarser step is drawn only once the zoom is this far inside it)
+    if (isLagged) steps.add(stepForZoom(view.zoom * COARSER_LAG));
+    for (const step of steps) {
+      const range = viewTiles(tcx, step, view.x, view.y, view.zoom, ring);
+      for (let i = range.i0; i <= range.i1; i++)
+        for (let j = range.j0; j <= range.j1; j++) keys.add(step + '|' + i + '|' + j);
+    }
   });
   density.plan = [...keys];
   density.drawn = null;

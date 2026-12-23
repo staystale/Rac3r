@@ -10,7 +10,7 @@ export const DENSITY_STEPS = [0, -2, -3];
 // the zoom must be this much inside a coarser step's range before it is drawn (x zoom), and this
 // near a finer step's limit for the finer one to be readied (/ zoom): a gap between the two, so
 // the speed zoom wandering at a limit never flips the step back and forth
-const COARSER_LAG = 1.1, FINER_EARLY = 0.95;
+export const COARSER_LAG = 1.1, FINER_EARLY = 0.95;
 
 /**
  * The zoom of a step.

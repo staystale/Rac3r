@@ -543,9 +543,9 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
      * @param views the fly-in's views from the hand-over on (centre, m; zoom), the landing last
      * @returns how many tiles the plan holds
      */
-    planFly: (views: { x: number; y: number; zoom: number }[]) => {
+    planFly: (views: { x: number; y: number; zoom: number }[], isLagged = false) => {
       resetOnChange(tcx);
-      return planFly(tcx, views);
+      return planFly(tcx, views, isLagged);
     },
     paintPlan: (most: number) => paintPlan(tcx, ops, most),
     uploadPlan: (most: number) => {
