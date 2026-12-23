@@ -5,8 +5,22 @@
   {
    "s": 98,
    "clip": "n00",
-   "durS": 3.33,
-   "text": "RIGHT 5 DON'T CUT INTO RIGHT 4 KEEP IN 100"
+   "durS": 3.05,
+   "text": "RIGHT 5 DON'T CUT INTO RIGHT 4 KEEP IN 100",
+   "parts": [
+    {
+     "s": 98,
+     "clip": "n00p0",
+     "durS": 1.05,
+     "text": "RIGHT 5 DON'T CUT"
+    },
+    {
+     "s": 124,
+     "clip": "n00p1",
+     "durS": 2.06,
+     "text": "INTO RIGHT 4 KEEP IN 100"
+    }
+   ]
   },
   {
    "s": 252,
@@ -17,43 +31,85 @@
   {
    "s": 460,
    "clip": "n02",
-   "durS": 1.05,
+   "durS": 0.94,
    "text": "FLAT RIGHT 70"
   },
   {
    "s": 546,
    "clip": "n03",
-   "durS": 2.33,
-   "text": "FLAT LEFT DON'T CUT AND RIGHT 5 KEEP IN"
+   "durS": 2.17,
+   "text": "FLAT LEFT DON'T CUT AND RIGHT 5 KEEP IN",
+   "parts": [
+    {
+     "s": 546,
+     "clip": "n03p0",
+     "durS": 1.03,
+     "text": "FLAT LEFT DON'T CUT"
+    },
+    {
+     "s": 594,
+     "clip": "n03p1",
+     "durS": 1.18,
+     "text": "AND RIGHT 5 KEEP IN"
+    }
+   ]
   },
   {
    "s": 646,
    "clip": "n04",
-   "durS": 2.55,
-   "text": "LEFT 4 KEEP IN INTO RIGHT 4 KEEP IN"
+   "durS": 2.11,
+   "text": "LEFT 4 KEEP IN INTO RIGHT 4 KEEP IN",
+   "parts": [
+    {
+     "s": 646,
+     "clip": "n04p0",
+     "durS": 1.0,
+     "text": "LEFT 4 KEEP IN"
+    },
+    {
+     "s": 704,
+     "clip": "n04p1",
+     "durS": 1.2,
+     "text": "INTO RIGHT 4 KEEP IN"
+    }
+   ]
   },
   {
    "s": 768,
    "clip": "n05",
-   "durS": 2.32,
+   "durS": 1.9,
    "text": "LEFT 4 LONG DON'T CUT 400"
   },
   {
    "s": 1258,
    "clip": "n06",
-   "durS": 3.93,
-   "text": "FLAT LEFT LONG KEEP IN AND FLAT RIGHT KEEP IN 1000"
+   "durS": 3.56,
+   "text": "FLAT LEFT LONG KEEP IN AND FLAT RIGHT KEEP IN 1000",
+   "parts": [
+    {
+     "s": 1258,
+     "clip": "n06p0",
+     "durS": 1.43,
+     "text": "FLAT LEFT LONG KEEP IN"
+    },
+    {
+     "s": 1362,
+     "clip": "n06p1",
+     "durS": 2.03,
+     "text": "AND FLAT RIGHT KEEP IN 1000"
+    }
+   ]
   },
   {
    "s": 2292,
    "clip": "n07",
-   "durS": 1.73,
+   "durS": 1.49,
    "text": "CAUTION CHICANE 250"
   },
   {
    "s": 2550,
    "clip": "n08",
-   "durS": 1.15,
+   "durS": 1.02,
    "text": "FLAT OVER FINISH"
   }
  ]
