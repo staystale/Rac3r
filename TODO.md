@@ -23,9 +23,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GL: oil/fuel/milk small squares MERGED 20ce5b51 (?oneliquid); now the alley WATER lane, scenery water and rain puddles the same way, + simhash + mask timing. On done: REMIND owner re itch (ask).
 - GC: water sheen jump = tile-density-step phase drift; make world phase identical across steps (all ground).
 - GE: Slidden Hill reset far back (5 spots, on/off openedge).
-- GB: honest loading bar - asymptotic tail (<=1 s stand), itch-build + ?bundle=0 + fetch-fail start checks.
+- GB: honest loading bar cb598fa8 (never parks, 1.4-1.6 s stand only at 97%); last try 3 px/s floor, then merge.
 - GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
-- GH: sticker editor ?stickers (test: any; story: deals; on thrown panels; TOP/LEFT/RIGHT shared with PAINT).
+- GH: sticker editor ?stickers MERGED 99db7c72; now landscape layout polish (no scroll). Owner asked: sticker size, one door sticker both sides, FRONT/BACK views.
 - GV2: ?realtyres - 0.70 m track tyres with detail, thrown wheel keeps on-car size, RIMS on fitted tyre, tread by tyre kind.
 - GT2 (worker/drunk): DRUNK DRIVERS scale slight/very/asleep, fair (no own crashes), picker label.
 - GF2: countryside BY BIOME round each level, blending to green fields (plan + 4 sample levels first).
