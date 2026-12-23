@@ -49,7 +49,8 @@ const kmOf = (code: string): number => +code.slice(2) || 5;
 type Span = [number, number, number];
 
 // the lengths on offer by rep (owner 12-23: usually 3-10 km, rarely above 10, 1-20 possible,
-// shorter early in a career, 20 km late and very rare): a row applies from its rep up to the next row's. Weights are per
+// shorter early in a career, 20 km late and very rare): a row applies from its rep up to the
+// next row's. Weights are per
 // km of the span. A PROPOSAL.
 const LENGTH_ROWS: { rep: number; spans: Span[] }[] = [
   { rep: 0, spans: [[1, 2, 2], [3, 6, 20], [7, 8, 6]] },
@@ -283,7 +284,9 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
   const seed = Math.imul(key + 1, 0x9e3779b1) ^ Math.imul(finished + 1, 0x85ebca6b);
   const random = seededRandom(seed >>> 0);
   const pool = MOODS.filter((each) => each.isNight === now.isNight);
-  const turn = key + finished * 7;
+  // (the window steps 4 names along the list - a step that shares no factor with the lists'
+  // 21 and 9 - and a slot is one name beyond the last, so the three on offer differ)
+  const turn = window * 4 + slot + finished * 7;
   const mood = pool[((turn % pool.length) + pool.length) % pool.length];
   const lengths = lengthsAt(save.rep);
   let pick = random() * lengths.reduce((sum, [, weight]) => sum + weight, 0);
@@ -329,7 +332,8 @@ export interface RunPay { paid: number; loanShare: number; rep: number }
 /**
  * Pays a finished run: the pay as a BARCLUNKS line "Highway run - NAME" less the loan's share of
  * it while a loan is held (story/bank.ts payFromPrize: one system with every other prize), the
- * rep onto the save; the offer is used up (the next in its slot is offered at once), the first run marked
+ * rep onto the save; the offer is used up (the next in its slot is offered at once), the first
+ * run marked
  * done. Resets are free. A run not finished pays nothing and costs
  * nothing: this is never called for it.
  * @param save the save, changed in place

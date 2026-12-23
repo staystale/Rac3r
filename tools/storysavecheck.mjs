@@ -536,9 +536,9 @@ check('highway: every name is short enough for its bank line and unique, 30 of t
 const seenNames = new Set(), pays = [], lengthCount = {};
 let nightPay = 0, nightN = 0, dayPay = 0, dayN = 0, inBand = true;
 // (the versions follow the game clock: a night version only at night, a day version by day)
-for (let day = 0; day < 1200; day++) {
-  const now = day % 2 ? { hour: 23.5, isNight: true } : H.MIDDAY;
-  const version = H.versionOf(noon + (day >> 1) * WINDOW, (day >> 1) % 3, runner, now);
+for (let day = 0; day < 3600; day++) {
+  const now = day % 2 ? { hour: 23.5, isNight: true } : H.MIDDAY, at = day >> 1;
+  const version = H.versionOf(noon + (at / 3 | 0) * WINDOW, at % 3, runner, now);
   seenNames.add(version.name);
   pays.push(version.pay);
   lengthCount[version.km] = (lengthCount[version.km] ?? 0) + 1;
