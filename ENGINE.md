@@ -703,8 +703,10 @@ enters it (`await bootStage('world' | 'menu' | 'level')`, 'ready' in `endBootBar
 frame be drawn, as a bar change made by a script that then runs for seconds reaches the compositor
 only with a frame) and the bar eases on the
 compositor toward the stage's end (97 % of it): 70 % of the way in the stage's last ms (1.5 s at
-least), then a creep of 0.5 % of the bar a second for as long as the stage runs, catching up first if
-the bar is behind the stage's start, never going back (`easeTo`). 'ready' follows the warm-up frames left. So the bar moves with the real work and
+least), then a tail that closes 25 % of what is left each second (at least 2 px a second until
+within 1 % of the stage's width of the end, sampled as a `linear()` curve of 60 s), so a stage that
+runs long keeps moving and never reaches the end before its mark; the bar first catches up if it
+is behind the stage's start, and never goes back (`easeTo`). 'ready' follows the warm-up frames left. So the bar moves with the real work and
 never parks. When `main.ts` is done (`endBootBar`)
 the code takes the screen over (`loadscreen.ts takeBootScreen`: the loading screen's own
 controls) and the bar goes on through the menu's wait - its first frame drawn, then the fonts its text
