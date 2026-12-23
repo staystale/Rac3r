@@ -35,7 +35,8 @@ const TABLE: Partial<Record<TimingClass, { stock: number; fitted: number }>> = {
 };
 
 /**
- * The class of the conditions: the loose cover on the most of the road, else wet, else dry.
+ * The class of the conditions: the loose cover on the most of the road (mud and sand are the deep
+ * loose class), else wet, else dry.
  * @param conditions the ground along the road and the track's temperature
  * @returns the class
  */
@@ -47,7 +48,7 @@ export function timingClassOf(conditions: TyreConditions): TimingClass {
   }
   if ((shares.ice || 0) >= COVER_SHARE) return 'ice';
   if ((shares.snow || 0) >= COVER_SHARE) return 'snow';
-  if ((shares.mud || 0) >= COVER_SHARE) return 'mud';
+  if ((shares.mud || 0) + (shares.sand || 0) >= COVER_SHARE) return 'mud';
   return WEATHER.wetness >= WET_FROM ? 'wet' : 'dry';
 }
 
