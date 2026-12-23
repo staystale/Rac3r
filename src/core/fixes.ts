@@ -373,6 +373,11 @@ export const FIX = {
   // ai/stagetiming.ts), not plan x 1.05; the same ratio starts the field's own (raceflow.ts
   // fieldRatio) and gives way to it as driven cars finish; off, as before
   stagetiming: atLoad('stagetiming'),
+  // ?ailongcall=1 (owner 12-23): a chained pace-note call whose later parts are more than 8 s
+  // ahead at your speed (a slow car on ice) is read as its near parts now, each from its own clip
+  // (notes.json `parts`), and the far parts as calls of their own when due
+  // (game/codriver.ts queueCall); off, a call is read whole as before
+  ailongcall: atLoad('ailongcall'),
   // ?soundvariants=1 (owner 12-22): sounds vary - every material's hit has 2 or more recordings
   // picked at random (crashmaterials.ts VARIANT_LAYER_KEYS), the car's light / medium / heavy crash
   // and the tyre thud 3 / 3 / 3 / 3, the ice's two speed bands a second recording each, an animal's

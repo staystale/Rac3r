@@ -13,6 +13,18 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'ailongcall',
+    added: '2026-12-23',
+    name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',
+    where: 'Test mode: open the link with ?ailongcall=1 on the end (needs the part clips in '
+      + 'assets/codriver, listed in docs/specs/pacenotes-partclips.txt); Ikeaflatpack in SNOW',
+    try: 'Drive slowly (under 15 km/h on the ice). A call like "SQUARE RIGHT AND JUMP AND HAIRPIN '
+      + 'LEFT AND OVER CREST" is now read in pieces: the first corners as you reach them, the '
+      + 'jump, hairpin and crest each when they are about 3 s away.',
+    wrong: 'A far corner read long before you get to it, a corner never read, two pieces '
+      + 'talking over each other, or any change at normal speed or without the switch.',
+  },
+  {
     id: 'stagetiming',
     added: '2026-12-23',
     name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
@@ -38,6 +50,8 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
       + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
       + 'all without the switch.',
+  },
+  {
     id: 'codriverreact',
     added: '2026-12-22',
     name: 'The co-drivers react to a crash and now and then complain (?codriverreact=1)',
