@@ -28,7 +28,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GH: sticker editor ?stickers (test: any; story: deals; on thrown panels; TOP/LEFT/RIGHT shared with PAINT).
 - GV2: ?realtyres - 0.70 m track tyres with detail, thrown wheel keeps on-car size, RIMS on fitted tyre, tread by tyre kind.
 - GF2: countryside BY BIOME round each level, blending to green fields (plan + 4 sample levels first).
-- OWNER PASSED 12-23: edgeless (?openedge), co-driver lines, caravan look (tilt fix pending his re-test).
+- OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
 
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
 - SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
