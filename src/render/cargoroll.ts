@@ -266,24 +266,8 @@ function caravanSide(paint: Paint, frame: Frame, stripe: number): void {
   paint(frame.len - 2, rowOf(frame, 1.15), 2, 2, 0xe2a02c);
 }
 
-/**
- * Paints a cargo trailer's own side over the base side picture (render/carprofile.ts
- * paintSideProfile): the load's look from the side, the trailer's wheels left as they are.
- * @param spec the car as drawn (its cargo)
- * @param img the side picture's pixels
- * @param lengthPx the picture's body length, px
- * @param heightPx its height, px
- * @param scale px a metre
- */
-export function paintCargoSide(spec: RenderCarSpec, img: ImageData, lengthPx: number,
-  heightPx: number, scale: number): void {
-  const paint = painterOf(img), frame: Frame = { len: lengthPx, hig: heightPx, scale };
-  if (spec.cargo && isPieceLoad(spec.cargo)) {
-    deckBand(paint, frame, 0x5a5f69);
-    return;
-  }
-  // (the wheels are painted last by the caller's own pass: nothing here covers them - the deck's
-  // band is above the tyres)
+/** A cargo trailer's side by its cargo id. */
+function paintNamedCargo(paint: Paint, frame: Frame, spec: RenderCarSpec): void {
   switch (spec.cargo) {
     case 'tanker-fuel': barrel(paint, frame, 'fuel'); break;
     case 'tanker-milk': barrel(paint, frame, 'milk'); break;
@@ -300,4 +284,23 @@ export function paintCargoSide(spec: RenderCarSpec, img: ImageData, lengthPx: nu
     case 'caravan': caravanSide(paint, frame, colourNumber(spec.trim || '#2f7d8c')); break;
     default: break;
   }
+}
+
+/**
+ * Paints a cargo trailer's own side over the base side picture (render/carprofile.ts
+ * paintSideProfile): the load's look from the side, the trailer's wheels left as they are.
+ * @param spec the car as drawn (its cargo)
+ * @param img the side picture's pixels
+ * @param lengthPx the picture's body length, px
+ * @param heightPx its height, px
+ * @param scale px a metre
+ */
+export function paintCargoSide(spec: RenderCarSpec, img: ImageData, lengthPx: number,
+  heightPx: number, scale: number): void {
+  const paint = painterOf(img), frame: Frame = { len: lengthPx, hig: heightPx, scale };
+  if (spec.cargo && isPieceLoad(spec.cargo)) {
+    deckBand(paint, frame, 0x5a5f69);
+    return;
+  }
+  paintNamedCargo(paint, frame, spec);
 }
