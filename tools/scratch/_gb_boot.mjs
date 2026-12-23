@@ -52,6 +52,24 @@ async function barSeries(browser, frames, well) {
 }
 
 /**
+ * The stretches over 1 s in which the drawn bar did not move by a pixel and a half.
+ * @param {number[][]} bar [ms, share] a frame
+ * @param {number} pixel one pixel of the bar as a share
+ * @returns {number[][]} [from ms, to ms, share] a stretch
+ */
+function gaps(bar, pixel) {
+  const found = [];
+  let mark = bar[0];
+  for (const row of bar) {
+    if (row[1] >= mark[1] + pixel * 1.5) {
+      if (row[0] - mark[0] > 1000) found.push([mark[0], row[0], mark[1]]);
+      mark = row;
+    }
+  }
+  return found;
+}
+
+/**
  * One page load in the given context, timed.
  * @param {import('playwright').BrowserContext} context the context (keeps localStorage)
  * @param {string} url the page
@@ -104,7 +122,7 @@ async function load(context, url, label) {
   // (up to the full bar, or the frame where the bar is replaced by the tap button)
   const full = seen.findIndex((row, index) => row[1] >= 0.99
     || (index && row[1] < seen[index - 1][1] - 0.3));
-  const bar = seen.slice(0, full < 0 ? undefined : full + 1);
+  const bar = full < 0 ? seen : seen.slice(0, seen[full][1] >= 0.99 ? full + 1 : full);
   // longest time the drawn bar stood within 1 px of where it is, until it first reached the full
   // bar, and the biggest step back
   const pixel = 1 / (well ? well.width : 250);
@@ -116,6 +134,7 @@ async function load(context, url, label) {
       if (bar[before][1] <= row[1] - pixel * 1.5) lower = before;
     stall = Math.max(stall, row[0] - (lower < 0 ? 0 : bar[lower][0]));
   });
+  console.log(label, 'GAPS', JSON.stringify(gaps(bar, pixel)));
   console.log(label, 'FRAMES', frames.length, 'SERIES', JSON.stringify(bar.filter((row, index) =>
     index % Math.max(1, Math.floor(bar.length / 40)) === 0)));
   const kept = await page.evaluate(() => localStorage.getItem('rac3r.bootbar')).catch(() => null);

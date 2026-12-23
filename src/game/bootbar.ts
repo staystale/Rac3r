@@ -36,8 +36,8 @@ export type BootStage = typeof STAGES[number];
 // (at least STAGE_MIN_MS), then on at CREEP_PER_SECOND of the whole bar a second for as long as
 // the stage lasts (its last width), so a stage that runs long still shows the bar moving
 const STAGE_MIN_MS = 1500;
-const EASE_REACH = 0.85;
-const CREEP_PER_SECOND = 0.004;
+const EASE_REACH = 0.7;
+const CREEP_PER_SECOND = 0.005;
 // the share of a stage's own width the bar stops short of its end (the end is the stage's mark)
 const STAGE_SHORT = 0.03;
 // the share of the stage's expected time in which the bar catches up when it is behind the
