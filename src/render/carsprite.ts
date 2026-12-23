@@ -14,7 +14,7 @@ import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { paintColourParts } from './colourparts.ts';
 import { paintLPlates } from './lplates.ts';
-import { paintBonnetSticker } from './stickers.ts';
+import { paintStickers } from './stickers.ts';
 import { paintCaravanSprite } from './caravansprite.ts';
 
 // A sprite per car, GENERATED on an integer grid in the reference style
@@ -595,14 +595,9 @@ const BATCH_NUM_SPOTS: Record<string, number[]> = {
     skyline25: [0.38, 2],
 };
 
-/**
- * Paints the race number panel where each body has room, when the livery has a number.
- * @param spr the painting context
- */
-function paintRaceNumber(spr: SpriteCtx): void {
-  const { NUM, kind, along } = spr;
-  if (!NUM) return;
-  const numSpot = {
+/** Where a body's race number goes: [share of its length it is centred on, px a digit pixel]. */
+function numberSpotOf(kind: string): number[] {
+  return {
     ...BATCH_NUM_SPOTS,
     mini: [0.43, 2], lambo: [0.84, 1], mikra: [0.37, 2], kit: [0.385, 2], rxcar: [0.36, 2],
     drift: [0.405, 2], track: [0.76, 1],
@@ -677,7 +672,21 @@ function paintRaceNumber(spr: SpriteCtx): void {
     proto: [0.24, 2], lmp1: [0.24, 2],
   }[kind] || BATCH17_SPOTS[kind] || BATCH18_SPOTS[kind]
     || [0.365, 2];
-  numPanel(spr, along(numSpot[0]), numSpot[1]);
+}
+
+/** The px from the tail a two-digit race number covers (stickers keep clear of it). */
+export function numberRange(kind: string, lengthPx: number): [number, number] {
+  const [share, scale] = numberSpotOf(kind), half = (9 * scale + 2) / 2 + 1;
+  return [Math.round(share * lengthPx - half), Math.round(share * lengthPx + half)];
+}
+
+/**
+ * Paints the race number panel where each body has room, when the livery has a number.
+ * @param spr the painting context
+ */
+function paintRaceNumber(spr: SpriteCtx): void {
+  const numSpot = numberSpotOf(spr.kind);
+  if (spr.NUM) numPanel(spr, spr.along(numSpot[0]), numSpot[1]);
 }
 
 // A POLICE CAR's livery: the Battenberg check's squares along the flanks, px (~0.35 m:
@@ -757,7 +766,7 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
   paintColourParts(spr);
   if (!look?.bare) shadeSprite(spr);
   paintUpgradeParts(spr);
-  paintBonnetSticker(spr);
+  paintStickers(spr);
   paintRaceNumber(spr);
   paintPolice(spr);
   if (hasLook(spr.spec, ',learner,')) paintLPlates(spr, hasLook(spr.spec, ',learnersign,'));

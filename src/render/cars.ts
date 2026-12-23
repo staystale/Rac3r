@@ -6,6 +6,7 @@ import {
   partRegion, cutPart, flatPart, withoutParts, isBare, drawnBit,
 } from "./carparts.ts";
 import { SPRITE_PPM } from "./shared.ts";
+import { drawTread, treadKey } from "./treadlook.ts";
 import { hidesLamp } from './riglamps.ts';
 import { DAYLIGHT } from "../world/daylight.ts";
 import { REVERSE_LAMP, isReversing } from "./reverselights.ts";
@@ -27,6 +28,8 @@ import { learnerLooks, storyPlayerLooks, wearsLPlates } from './lplates.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { withSampleSticker } from './stickers.ts';
+import { withStickerLooks } from '../stickers.ts';
+import { sideView } from './carsideview.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { wheelRows } from './axlerows.ts';
 import type {
@@ -85,7 +88,9 @@ function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
  * @returns the spec to draw
  */
 export function drawnSpec<T extends RenderCarSpec>(spec: T): T {
-  return { ...spec, ...realShape(String(spec.id).split('#')[0], spec.len) };
+  // (its stickers ride in its looks: a part knocked off it is cut from the stickered sprite)
+  return { ...spec, ...realShape(String(spec.id).split('#')[0], spec.len),
+    looks: withStickerLooks(spec.looks, spec.stickers) };
 }
 
 /**
@@ -101,6 +106,8 @@ function drawnCarSpec(car: RenderCar): RenderCarSpec {
   if (story !== null) shown.looks = story;
   else if (wearsLPlates()) shown.looks = learnerLooks(car.spec, isPlayersCar(car));
   if (isPlayersCar(car)) shown.looks = withSampleSticker(shown.looks);
+  // (the story and learner looks above replace the looks: the stickers go back on)
+  shown.looks = withStickerLooks(shown.looks, shown.stickers);
   return shown;
 }
 
@@ -202,6 +209,7 @@ function drawCarWheel(
     view.ctx.restore();
     return;
   }
+  if (drawTread(view.ctx, spec.tyre, tyreLen, tyreWid, 0, 0)) { view.ctx.restore(); return; }
   view.ctx.fillStyle = '#16171c';
   view.ctx.fillRect(-tyreLen / 2, -tyreWid / 2, tyreLen, tyreWid);
   view.ctx.fillStyle = '#3a3d47';
@@ -664,7 +672,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
 function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   const { pixelCar, faceCache } = carsCtx;
   const key = 'wheels:' + spec.id + spec.paint + spec.trim + (spec.third || '') + (spec.rim || '')
-    + (spec.num || 0) + (spec.looks || '');
+    + (spec.num || 0) + (spec.looks || '') + treadKey(spec.tyre);
   if (faceCache.has(key)) return faceCache.get(key);
   const carSpec = drawnSpec(spec), sprite = pixelCar(carSpec);
   const halfWidth = wheelMetrics(carSpec, sprite).halfWidth;
@@ -688,6 +696,7 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
       drawWishbones(gctx, carSpec, axleX, side, 0, axleHalf);
       gctx.restore();
     }
+    if (drawTread(gctx, carSpec.tyre, tyreLen, tyreWid, x, y)) continue;
     gctx.fillStyle = '#16171c';
     gctx.fillRect(x - tyreLen / 2, y - tyreWid / 2, tyreLen, tyreWid);
     gctx.fillStyle = '#3a3d47';
@@ -780,6 +789,9 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
       return picture;
     },
     pixelCarWithWheels: (spec: RenderCarSpec) => pixelCarWithWheels(carsCtx, spec),
+    // the car from a flank, for the garage's preview (render/carsideview.ts)
+    sideView: (spec: RenderCarSpec, flank: 'left' | 'right') => sideView(drawnSpec(spec),
+      carsCtx.pixelCar(drawnSpec(spec)), flank),
     carPart: (cone: RenderCone) => carPart(carsCtx, cone),
   };
 }

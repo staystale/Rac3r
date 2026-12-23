@@ -106,7 +106,7 @@ function texel(img: ImageData, x: number, y: number): number {
  * @param plus the +y side
  * @returns the colours per column
  */
-function accentsOf(top: ImageData, length: number, plus: boolean): SideAccents {
+export function accentsOf(top: ImageData, length: number, plus: boolean): SideAccents {
   const accents = { top: new Int32Array(length).fill(-1), waist: new Int32Array(length).fill(-1) },
     middle = Math.round(top.height / 2 - 0.5);
   for (let x = 0; x < length; x++) {

@@ -224,6 +224,11 @@ export const FIX = {
   // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left (still
   // built); off, the fly as it was
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
+  // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
+  // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
+  // and on the lift), only those from sponsor deals in Story (none yet); off, nothing shows
+  stickers: atLoad('stickers'),
   // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
   // JCBEE; sponsors.ts): the STYLE
   // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and
@@ -382,6 +387,14 @@ export const FIX = {
   // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
   // as it was
   tyrebrand: atLoad('tyrebrand'),
+  // ?realtyres=1 (owner 12-23: a wheel that comes off looks small beside the track's tyres): every
+  // tyre lying on its side - wall, stack, loose tyre - is a real 0.70 m across and its contact
+  // radius is its drawn one (core/tyresize.ts); the wall generators lay them 0.75 m apart; a
+  // thrown wheel keeps exactly its size on the car, drawn by the same painter with its rim, its
+  // spokes, its tread and its fitted tyre's brand strip, and the RIMS screen shows that wheel;
+  // each tyre kind has its own tread, on mounted wheels and lying tyres (render/treadlook.ts); off,
+  // as it was
+  realtyres: atLoad('realtyres'),
   // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
   // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
   // track temperature, from the player's own tyre list and fit rules, within a budget and with an

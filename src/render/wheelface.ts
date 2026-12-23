@@ -5,6 +5,8 @@
 // (render/objects.ts) and the garage's RIMS screen (menu/garage.ts).
 
 import { paintBrandArc } from './tyrebrand.ts';
+import { paintTreadRing, treadBand } from './treadlook.ts';
+import type { TreadKind } from './treadlook.ts';
 
 // the patterns beside STEEL ('' - the loose tyre's look as it always was; owner: "I'm ok with our
 // current steel look but just some others is good too")
@@ -73,6 +75,24 @@ function spokes(ctx: CanvasRenderingContext2D, size: number, angles: number[],
 }
 
 /**
+ * Draws the tyre of a wheel lying flat: the rubber's tread edge (with its tread under
+ * ?realtyres), the sidewall and the brand's arc along it.
+ * @param ctx the canvas
+ * @param size the grid's side, px
+ * @param geo the face
+ * @param look the brand colour, the tread and the rubber's two colours
+ */
+function drawTyreRing(ctx: CanvasRenderingContext2D, size: number, geo: WheelGeo,
+  look: { brand?: string; tread?: TreadKind; rubber: readonly [string, string] }): void {
+  const { outer, rimR } = geo, { brand, tread, rubber } = look;
+  disc(ctx, size, outer, rubber[0]);
+  disc(ctx, size, outer - (tread ? treadBand(tread, outer) : Math.max(0.9, outer * 0.12)),
+    rubber[1]);
+  if (tread) paintTreadRing(ctx, size, outer, tread);
+  if (brand) paintBrandArc(ctx, size, (rimR + outer) / 2, brand);
+}
+
+/**
  * Draws a wheel lying flat: the round tyre, its sidewall, the rim in its colour, a spoke pattern
  * inside it (or STEEL: the dark hub), the round hole the ground shows through.
  * @param ctx the canvas
@@ -81,15 +101,16 @@ function spokes(ctx: CanvasRenderingContext2D, size: number, angles: number[],
  * @param pattern a SPOKES name ('' = steel)
  * @param geo the face (OLD_WHEEL, or realWheel)
  * @param brand ?tyrebrand: the tyre's brand colour, drawn as an arc along the sidewall
+ * @param tread ?realtyres: the tyre's tread, drawn round its edge (none: the plain ring)
+ * @param rubber the tread edge's and the sidewall's colours (a worn tyre's are paler)
  */
 export function drawWheelFace(ctx: CanvasRenderingContext2D, size: number, rim = STOCK_RIM,
-  pattern = '', geo: WheelGeo = OLD_WHEEL, brand?: string): void {
+  pattern = '', geo: WheelGeo = OLD_WHEEL, brand?: string, tread?: TreadKind,
+  rubber: readonly [string, string] = [TYRE, WALL]): void {
   const around = (count: number, turn = 0) =>
     Array.from({ length: count }, (_unused, i) => turn + i * 2 * Math.PI / count - Math.PI / 2);
-  const { outer, rimR } = geo, inner = rimR * 0.8, hole = Math.max(0.8, rimR * 0.32);
-  disc(ctx, size, outer, TYRE);
-  disc(ctx, size, outer - Math.max(0.9, outer * 0.12), WALL);
-  if (brand) paintBrandArc(ctx, size, (rimR + outer) / 2, brand);
+  const { rimR } = geo, inner = rimR * 0.8, hole = Math.max(0.8, rimR * 0.32);
+  drawTyreRing(ctx, size, geo, { brand, tread, rubber });
   disc(ctx, size, rimR, rim);
   if (pattern === 'mesh') {
     // a mesh wheel (cross-spoke): a checker of holes inside the rim

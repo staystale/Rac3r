@@ -1,6 +1,7 @@
 import type { Loose } from './coneTypes.ts';
 import { STONE_KINDS } from './stones.ts';
 import { hash2d } from '../core/random.ts';
+import { FLAT_RADIUS_M } from "../core/tyresize.ts";
 // cones/coneConsts.ts: the tuning constants, the roadside debris table and the tyre-stack burst
 // shared by the cone, tyre and loose-object simulation (cones.ts and the files beside this one).
 
@@ -59,7 +60,7 @@ export function heightenStack(stack: Loose): void {
   const tyres = 1 + Math.floor(stackHash(Math.round(stack.x * 10), Math.round(stack.y * 10))
     * 4);
   if (tyres === 1) {
-    stack.kind = 'tyre'; stack.mode = 'flat'; stack.mass = 12; stack.r = 0.42;
+    stack.kind = 'tyre'; stack.mode = 'flat'; stack.mass = 12; stack.r = FLAT_RADIUS_M;
     return;
   }
   stack.tyres = tyres;
@@ -88,7 +89,7 @@ function burstTyreStack(stack: Loose, out: Loose[]): void {
   stack.kind = 'tyre';
   stack.mode = 'roll';
   stack.mass = 12;
-  stack.r = 0.42;
+  stack.r = FLAT_RADIUS_M;
   stack.down = 0;
   stack.tyres = undefined;
   const baseAng = Math.atan2(stack.vy, stack.vx);
@@ -96,7 +97,7 @@ function burstTyreStack(stack: Loose, out: Loose[]): void {
   const angL = baseAng + 0.55, angR = baseAng - 0.55;
   // _s: the road distance it belongs to (streamed levels drop it with that stretch of road)
   const common = {
-    kind: 'tyre', hx: stack.hx, hy: stack.hy, moved: true, mass: 12, r: 0.42, hitCount: 1,
+    kind: 'tyre', hx: stack.hx, hy: stack.hy, moved: true, mass: 12, r: FLAT_RADIUS_M, hitCount: 1,
         wobblePhase: 0, wobbleAmp: 0, rollDist: 0, _s: stack._s, brand: stack.brand
   };
   out.push({ ...common, mode: 'flip', x: stack.x + Math.cos(angL) * 0.45, y: stack.y

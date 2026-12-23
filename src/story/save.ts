@@ -84,8 +84,9 @@ export interface StorySave {
   pick?: string;   // ?storyhub: the model the Story garage stands at home (Test mode's is apart)
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
-  hw?: { day: number; done: number };   // ?storymoney: highway runs finished on that Story day
+  hw?: { done: number[] };   // ?storymoney: the highway offers finished (story/highwayrun.ts key)
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
+  stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -252,14 +253,16 @@ function toSpum(value: unknown): StorySave['spum'] {
 }
 
 /**
- * The highway runs finished today from anything.
+ * The highway offers finished, from anything (an old save's day count is dropped).
  * @param value the parsed record
  * @returns the record, or undefined
  */
 function toHw(value: unknown): StorySave['hw'] {
   if (!value || typeof value !== 'object') return undefined;
-  const data = value as Record<string, unknown>;
-  return { day: toCount(data.day), done: Math.min(toCount(data.done), MAX_LIST) };
+  const done = (value as Record<string, unknown>).done;
+  if (!Array.isArray(done)) return undefined;
+  return { done: done.filter((key): key is number => Number.isInteger(key) && key >= 0)
+    .slice(-MAX_LIST) };
 }
 
 /**
@@ -394,6 +397,7 @@ export function sanitise(raw: unknown): StorySave | null {
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
   const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
+  const stickers = toIds(data.stickers);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -402,7 +406,8 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
+    ...(stickers.length ? { stickers } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

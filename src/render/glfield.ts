@@ -12,6 +12,8 @@
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
 import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
 import { liquidLooksGlsl } from "./liquidglsl.ts";
+import { isPartlyWiped, pieceStands } from "../world/liquids.ts";
+import { FIX } from "../core/fixes.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -318,6 +320,20 @@ function ownedCode(cell: WearCell): number {
 }
 
 /**
+ * The mask code of one small square of a wear cell: with ?oneliquid a liquid cell is drawn as
+ * the small squares of it that are still there (world/liquids.ts), the rest shows the ground.
+ * @param cell the wear cell, or undefined
+ * @param code the cell's mask code
+ * @param index the square in the cell, row by row
+ * @returns the code
+ */
+function pieceCode(cell: WearCell | undefined, code: number, index: number): number {
+  const isLiquid = code === FORCED_CODE ? cell?.cover === 'wet'
+    : code === OIL_CODE || code === FUEL_CODE || code === MILK_CODE;
+  return FIX.oneliquid && cell && isLiquid && !pieceStands(cell, index) ? 255 : code;
+}
+
+/**
  * The mask code of a ground surface by its frost kind: mud, thick mud, else 0.
  * @param surfaceId the ground surface id
  * @returns the code
@@ -424,14 +440,38 @@ function maskWornCells(grid: FieldGrid, chunkX: number, chunkY: number) {
       if (cell && cellOwned(cell)) {
         const code = ownedCode(cell);
         if (code !== 255) grid.owned = true;
-        maskCellSquares(grid, cellX, cellY, firstSq, code);
+        maskCellSquares(grid, cellX, cellY, firstSq, code, cell);
       }
       else if (cell && grid.frosty) {
         maskCellSquares(grid, cellX, cellY, firstSq, mudCode(cell.base));
       }
+      if (cell && isPartlyWiped(cell) && !cellOwned(cell)) maskWipedSquares(grid, cell, firstSq);
     }
   }
 }
+
+/**
+ * Hides the small squares a tyre has taken off the field's own water in a cell (?oneliquid): the
+ * ground shows there, the rest of the cell is still the field's water.
+ * @param grid the grid
+ * @param cell the part wiped wear cell
+ * @param firstSq the chunk's first square
+ */
+function maskWipedSquares(grid: FieldGrid, cell: WearCell, firstSq: { x: number; y: number }) {
+  grid.owned = true;
+  for (let index = 0; index < CELL_SQ * CELL_SQ; index++) {
+    if (!wipedPiece(cell, index)) continue;
+    const sqX = cell.cx * CELL_SQ + index % CELL_SQ - firstSq.x;
+    const sqY = cell.cy * CELL_SQ + Math.floor(index / CELL_SQ) - firstSq.y;
+    if (sqX >= 0 && sqX < CHUNK_SQ && sqY >= 0 && sqY < CHUNK_SQ) {
+      grid.maskPixels[sqY * CHUNK_SQ + sqX] = 255;
+    }
+  }
+}
+
+/** Whether a tyre has taken small square `index` (row by row) off a cell's water (?oneliquid). */
+const wipedPiece = (cell: WearCell, index: number): boolean =>
+  FIX.oneliquid && cell.cover === 'wet' && !pieceStands(cell, index);
 
 /**
  * Masks one wear cell's squares in the chunk being computed: 255 (the tiles show it), or a mud
@@ -443,7 +483,7 @@ function maskWornCells(grid: FieldGrid, chunkX: number, chunkY: number) {
  * @param code 255, or the mud code of the cell's ground (0: none)
  */
 function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
-    firstSq: { x: number; y: number }, code: number) {
+    firstSq: { x: number; y: number }, code: number, liquid?: WearCell) {
   for (let row = 0; row < CELL_SQ; row++) {
     for (let col = 0; col < CELL_SQ; col++) {
       const sqX = cellX * CELL_SQ + col - firstSq.x, sqY = cellY * CELL_SQ + row - firstSq.y;
@@ -451,7 +491,7 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
       const keep = code < FORCED_CODE && grid.maskPixels[index] > 0
         && grid.maskPixels[index] < MUD_CODE;
       if (sqX >= 0 && sqX < CHUNK_SQ && sqY >= 0 && sqY < CHUNK_SQ && !keep) {
-        grid.maskPixels[index] = code;
+        grid.maskPixels[index] = pieceCode(liquid, code, row * CELL_SQ + col);
       }
     }
   }
@@ -599,7 +639,9 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
   if (cell && cellOwned(cell)) {
     const code = ownedCode(cell);
     if (code !== 255) grid.owned = true;
-    cellMask.fill(code);
+    for (let index = 0; index < cellMask.length; index++) {
+      cellMask[index] = pieceCode(cell, code, index);
+    }
   }
   else {
     for (let row = 0; row < CELL_SQ; row++) {
@@ -607,7 +649,9 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
         const x = (sqX + col + 0.5) * FIELD_SQ, y = (sqY + row + 0.5) * FIELD_SQ;
         const code = squareCode(x, y);
         const ground = cell ? cell.base : groundSurfaceAt(x, y).id;
-        cellMask[row * CELL_SQ + col] = code || !grid.frosty ? code : mudCode(ground);
+        const index = row * CELL_SQ + col;
+        cellMask[index] = cell && wipedPiece(cell, index) ? 255
+          : code || !grid.frosty ? code : mudCode(ground);
       }
     }
   }

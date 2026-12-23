@@ -20,7 +20,8 @@ import {
   ICE_MELT_SHARE, WEATHER, weatherRandom, weatherRuns,
 } from "./weather.ts";
 import { hotTyreShare } from "../physics/tyrecool.ts";
-import { liquidDries } from "./liquids.ts";
+import { fadePiece, liquidDries } from "./liquids.ts";
+import { FIX } from "../core/fixes.ts";
 import { wearMap, wearDirty, WEAR_CELL, getCell, layersAt, wearKey } from "./wear.ts";
 import { crackMeltFactor, isCracked, spreadCracks } from "./icecrack.ts";
 import {
@@ -284,6 +285,7 @@ function freezeCellWater(cell: WearCell, trackC: number, seconds: number): boole
  */
 function dryCellWater(cell: WearCell, trackC: number, seconds: number): boolean {
   if (!tyresWater(cell) || !liquidDries('wet', trackC, seconds, weatherRandom)) return false;
+  if (FIX.oneliquid && !fadePiece(cell)) return false;
   cell.cover = null;
   cell.dry = 0;
   cell.current = cell.base;

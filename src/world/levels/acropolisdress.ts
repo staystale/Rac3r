@@ -6,6 +6,7 @@
 import { lcg } from '../../core/random.ts';
 import { querySubtrack } from '../tyrewall.ts';
 import type { Cone, Prop, Subtrack } from '../types.ts';
+import { STACK_RADIUS_M } from "../../core/tyresize.ts";
 
 // m along between two tries each side; the chances a try puts an olive tree / a boulder / a loose
 // stone; the band past the road's edge (the first EDGE_GAP_M bare); sizes (s, m)
@@ -20,7 +21,8 @@ const WALL_STEP_M = 1.5, WALL_OFF_M = 7, WALL_LONG_M = 55, WALL_EVERY_M = 300, W
 // board) is taken as DRESS_REACH_M across; a loose object keeps CLEAR_M past a prop's edge
 const WALL_TURN_RAD = 0.5, WALL_TURN_SPAN_M = 40, DRESS_REACH_M = 6, CLEAR_M = 0.4;
 // loose objects' discs (m), as the audit takes them: two closer than OVERLAP_K of both radii go
-const DISC_M: Record<string, number> = { bale: 0.8, tyrestack: 0.48, cone: 0.2 }, OVERLAP_K = 0.95;
+const DISC_M: Record<string, number> = { bale: 0.8, tyrestack: STACK_RADIUS_M, cone: 0.2 };
+const OVERLAP_K = 0.95;
 
 /**
  * Whether a point is clear of the road's edge and of the props already placed.
