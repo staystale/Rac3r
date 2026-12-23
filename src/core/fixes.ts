@@ -374,4 +374,15 @@ export const FIX = {
   // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
   // and the artic's trailer is as it was
   towing: atLoad('towing'),
+  // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
+  // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
+  // track temperature, from the player's own tyre list and fit rules, within a budget and with an
+  // error that follow its skill (ai/tyrechoice.ts); the speed plan of every road reads the fitted
+  // tyre per surface (ai/line.ts profileOf), stages as circuits do with ?wideline; off, as before
+  aityres: atLoad('aityres'),
+  // ?stagetiming=1 (owner 12-23, option B): a stage car home before your green gets its time from
+  // the driven / plan ratio MEASURED for the stage's conditions (dry, wet, mud, snow, ice:
+  // ai/stagetiming.ts), not plan x 1.05; the same ratio starts the field's own (raceflow.ts
+  // fieldRatio) and gives way to it as driven cars finish; off, as before
+  stagetiming: atLoad('stagetiming'),
 };

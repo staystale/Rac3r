@@ -11,7 +11,8 @@
 // its corner at its own speed (never counted under MIN_SPEED_MS: from a standing start a call is
 // not read a car-length before the corner). Due calls QUEUE: never two at once, and a call is
 // DROPPED, never played late, when its corner is under MIN_USEFUL_S away or passed by the time
-// its turn comes. A restart or reset (the car back up the stage) re-arms the calls ahead.
+// its turn comes. A restart or reset (the car back up the stage) re-arms the calls ahead. The
+// FIRST call waits for the start line: it is read as the car crosses it, not during the lights.
 import { LEVEL } from '../world/state.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, CODRIVER_STAGES, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
@@ -118,6 +119,8 @@ export function quietCoDriver(): void {
  * @param speed the car's speed, m/s
  */
 function queueDue(progress: number, speed: number): void {
+  // (the first call is read as the car crosses the start line, not during the lights)
+  if (nextCall === 0 && progress < 0) return;
   const lead = LEAD_S[CODRIVER.timing] * Math.max(speed, MIN_SPEED_MS);
   while (nextCall < calls.length && calls[nextCall].s - progress <= lead) {
     if (calls[nextCall].s >= progress) queue.push(nextCall);

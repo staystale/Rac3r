@@ -29,7 +29,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
   - HIGHWAY RUN COSTS (worker GR, plan first): the repair bill (agreed: wrecked part 40 % of its upgrade price at the car's level, light damage in proportion), speeding fines, getting busted by police (a bust loses big sponsors and rep) - none charged today.
   - TYRE STACKS outside the home: worker GT2 Part A, not merged yet.
   - SOUND AUDIT (worker GS): every object you can hit has a sound; variants (surfaces 2-3, others 2+, random pick, menu 1); owner hears new sounds first.
-  - STAGE FAIRNESS (worker GA report, worker/stagecheck ace3020e; asked the owner): AI never fits tyres for the weather; cars home before your green are plan x 1.05 (never meet snow/ice) - unfair in snow; DNF label = 2 x a computed winner; BUG late starters past slot 8 never start (stagequeue.ts/grid.ts gridPos); BUG first pace note read during the start lights (codriver.ts queueDue) - owner said at the line; long chained calls early at slow speed; one dry car stuck at Ikeaflatpack 1737 m (trace).
+  - STAGE FAIRNESS (worker GA report, worker/stagecheck ace3020e; asked the owner): AI never fits tyres for the weather; cars home before your green are plan x 1.05 (never meet snow/ice) - unfair in snow; DNF label = 2 x a computed winner; (BUGS late starters past slot 8 and the first pace note: FIXED, NOTES STAGE FIXES A + B); long chained calls early at slow speed; one dry car stuck at Ikeaflatpack 1737 m (trace).
   - DAKAR SALT PANS: the small salt pans on every Dakar stage are CONCRETE ground (dakarfield.ts), only dakar-6's dried lake is salt: ask the owner.
 
 ## 00. OVERNIGHT 12-21/22 (foreman) - merged, served, open

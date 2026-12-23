@@ -1,4 +1,5 @@
 import type { JokerRule } from './world/types.ts';
+import { stageTimingNow } from './ai/stagetiming.ts';
 // raceflow.ts — AI STAGE 4: HOW A RACE ENDS. Pure bookkeeping on the sim step; main.ts
 // feeds it, hud.ts draws the flag, menu.ts shows the podium + results.
 //
@@ -228,15 +229,27 @@ export const STAGE_PLAN_RATIO = 1.05;
 const FIELD_RATIO_MIN = 3, FIELD_RATIO_SHARE = 0.15;
 
 /**
- * The ratio of driven to planned time the field of this stage is running at, from the
- * cars that drove (finished from the line, or past FIELD_RATIO_SHARE of the stage), each without
- * its own skill part; the median. A car with no run of its own is projected at it, so a stage whose
- * plan is off for every car (open desert) is not off for the unstarted ones too.
+ * The measured ratio moved toward the live field's median by the share the cars that drove carry
+ * (n / (n + FIELD_RATIO_MIN)).
+ * @param samples the driven cars' ratios
+ * @param measured the ratio measured for the conditions
+ * @returns the ratio
+ */
+function blendedRatio(samples: number[], measured: number): number {
+  if (!samples.length) return measured;
+  samples.sort((one, two) => one - two);
+  const weight = samples.length / (samples.length + FIELD_RATIO_MIN);
+  return measured + (samples[samples.length >> 1] - measured) * weight;
+}
+
+/**
+ * The driven to planned time ratios the cars that drove show (finished from the line, or past
+ * FIELD_RATIO_SHARE of the stage), each without its own skill part.
  * @param flow the race flow
  * @param finish the stage's length, m
- * @returns the ratio (STAGE_PLAN_RATIO until FIELD_RATIO_MIN cars have shown theirs)
+ * @returns the ratios
  */
-function fieldRatio(flow: RaceFlow, finish: number): number {
+function ratioSamples(flow: RaceFlow, finish: number): number[] {
   const samples: number[] = [];
   for (const entry of flow.entries) {
     const car = entry.car, plan = car._predRaw;
@@ -249,6 +262,22 @@ function fieldRatio(flow: RaceFlow, finish: number): number {
     }
     if (ratio > 0) samples.push(ratio / (car._skillK ?? 1));
   }
+  return samples;
+}
+
+/**
+ * The ratio of driven to planned time the field of this stage is running at: the median of the
+ * cars that drove, STAGE_PLAN_RATIO until FIELD_RATIO_MIN have; a car with no run of its own is
+ * projected at it. With ?stagetiming the ratio measured for the conditions starts it and gives way
+ * to the live field's as cars show theirs.
+ * @param flow the race flow
+ * @param finish the stage's length, m
+ * @returns the ratio
+ */
+function fieldRatio(flow: RaceFlow, finish: number): number {
+  const samples = ratioSamples(flow, finish);
+  const measured = stageTimingNow()?.ratio;
+  if (measured !== undefined) return blendedRatio(samples, measured);
   if (samples.length < FIELD_RATIO_MIN) return STAGE_PLAN_RATIO;
   samples.sort((one, two) => one - two);
   return samples[samples.length >> 1];
