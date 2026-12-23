@@ -361,6 +361,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
   },
   {
+    id: 'stickers',
+    added: '2026-12-23',
+    name: 'Sticker editor: sponsor and maker stickers on your car, and a view switch',
+    where: 'Test link + &stickers=1: a track, GARAGE, STICKERS (beside PAINT and RIMS); PAINT has '
+      + 'the same view buttons; Story: &story=1&storyhub=1, GARAGE, STICKERS',
+    try: 'TEST garage: pick a spot (BONNET, ROOF, BOOT / WING, WINDSCREEN STRIP, DOORS), step '
+      + 'TYPE and BRAND (NONE first): the sticker shows on the lift as you go. TOP / LEFT / RIGHT '
+      + 'turn the car round: DOORS shows on both sides, paint and rims in every view. TRY keeps '
+      + 'it for that car, then race: the stickers are on the car; a door or bonnet knocked off '
+      + 'carries its sticker. STORY garage: STICKERS says they come from sponsor deals.',
+    wrong: 'A sticker off the car or over the glass, the preview not changing with the view, a '
+      + 'sticker lost on TRY, a sticker missing from a part that came off, text overlapping or '
+      + 'off the screen, anything different without the switch.',
+  },
+  {
     id: 'storyhub',
     added: '2026-12-22',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, and the fly there over real scenery',
@@ -420,21 +435,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'not a flat grey. Every other lane and every other level looks as without the switch.',
     wrong: 'The kerb lane still flat, a lane other than the kerb changing, a seam at the lane\'s '
       + 'edge, anything different without the switch.',
-  },
-  {
-    id: 'openedge',
-    added: '2026-12-22',
-    name: 'Open level edges',
-    where: 'Test link + &openedge=1: any level; the lab, the bowling alley, the rough patch, the '
-      + 'crash bench and your home too',
-    try: 'Drive off the edge of any level: no kerb, no gravel run-off, no fence. The floor\'s own '
-      + 'ground (grass, dirt, sand...) carries on in a ragged band and gives way to fields; a '
-      + 'road or slab just ends at the edge. Cross the fields (each feels like its crop), the '
-      + 'lanes (tarmac), a hedge (drags like a bush), a tree trunk (solid). 250 m out the car is '
-      + 'put back as if you pressed RESET; loose cones stop there. The circuits own walls stay.',
-    wrong: 'A wall, kerb or fence at the edge, a field that drives like the wrong ground, a hedge '
-      + 'or tree you pass through (or a tree with an invisible wide wall), a reset that comes too '
-      + 'early or not at all, a stutter at the edge, anything different without the switch.',
   },
   {
     id: 'flylive',

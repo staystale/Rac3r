@@ -6,6 +6,7 @@
 // damaged slightly").
 import { SPRITE_PPM } from "./shared.ts";
 import { spriteToWork } from "./spritepixels.ts";
+import { paintDoorPart } from './stickerparts.ts';
 import { shade } from "../render.ts";   // hoisted, only called at draw time (no cycle)
 import { bitsOf, doorAt, doorShape, doorsOf, type CarBits } from "../carbits.ts";
 
@@ -348,6 +349,7 @@ function flatDoor(spec: RenderCarSpec, corner: number): FlatCanvas {
   block(1, Math.round(tall * 0.62), wide - 2, 1, dark);
   block(1, Math.round(tall * 0.75), wide - 2, 1, spec.third || dark);
   block(front ? wide - 6 : 3, glassH + 2, 3, 1, CHROME);
+  paintDoorPart(flat.ctx, spec.looks, [2, glassH + 1, wide - 4, tall - glassH - 3]);
   return flat;
 }
 

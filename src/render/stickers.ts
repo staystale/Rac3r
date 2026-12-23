@@ -1,17 +1,20 @@
-// render/stickers.ts - SPONSOR STICKERS on a car's sprite (sponsors.ts holds the pictures). The
-// style sample: with ?stickersample=N the player's car wears brand N's sticker on its bonnet. The
-// brand rides in the car's looks (',sticker:id,'), so the sprite cache keeps one sprite per
-// sticker; the other spots (roof, boot, windscreen strip, doors) come after the style is approved.
+// render/stickers.ts - SPONSOR AND MAKER STICKERS on a car's sprite (sponsors.ts holds the
+// pictures, stickers.ts the spots and what a car wears). The brands ride in the car's looks
+// (',stk:spot:brand,'), so the sprite cache keeps one sprite per set of stickers. The style sample
+// (?stickersample=N) puts brand N on the player's bonnet; the sticker editor (?stickers) puts one
+// brand on each spot of the player's car (menu/stickershop.ts).
 import { FIX } from '../core/fixes.ts';
 import { SPONSOR_BRANDS, sponsorImage } from '../sponsors.ts';
+import { STICKER_SPOTS, stickersInLooks } from '../stickers.ts';
+import { spotRects } from './stickerspots.ts';
+import type { StickerSpot } from '../stickers.ts';
+import type { SpotRect } from './stickerspots.ts';
 import type { SpriteCtx } from './carsprite.ts';
 
-const LOOK_PREFIX = ',sticker:';
-// art px between the bonnet's front edge and the car's nose (the bumper line and the grille)
-const NOSE_GAP_PX = 2;
-// where the bonnet starts, as a share of the car's length (render/carsprite.ts paintHatch: its
-// shut line; the hatchback's bonnet is then 18 px long and 23 px across)
-const BONNET_FROM = 0.70;
+// the sprite canvas has a 2 px margin round the art grid (render/carsprite.ts block)
+const MARGIN_PX = 2;
+// a sticker is not drawn smaller than this, px along and across
+const LEAST_PX = 2;
 
 /**
  * A car's looks with the sample sticker added (unchanged when the sample is off).
@@ -20,34 +23,86 @@ const BONNET_FROM = 0.70;
  */
 export function withSampleSticker(looks: string | undefined): string | undefined {
   const brand = FIX.stickersample ? SPONSOR_BRANDS[FIX.stickersample - 1] : null;
-  return brand ? (looks || '') + LOOK_PREFIX + brand.id + ',' : looks;
+  return brand ? (looks || '') + ',stk:bonnet:' + brand.id + ',' : looks;
 }
 
 /**
- * Lays the car's sticker on its bonnet, turned a quarter so that it reads ACROSS the car: the
- * sticker's top is towards the windscreen and its bottom towards the nose (the owner's way round),
- * so it is upright when the car points DOWN the screen. The sticker's width runs across the car,
- * its height along the bonnet, centred on it; drawn after the shading so it keeps its own colours.
+ * Draws a picture scaled down to fit (never up), with smoothing only while it shrinks.
+ * @param spr the painting context
+ * @param image the sticker
+ * @param place the art grid px of its top left (turned: of the box it fills) and its drawn width
+ *   and height as the picture is (turned: its width runs across the car)
+ * @param turned the quarter turn that makes it read across the car (top towards the windscreen)
+ */
+function drawSticker(spr: SpriteCtx, image: HTMLImageElement,
+  place: { left: number; top: number; wide: number; high: number }, turned: boolean): void {
+  const { ctx } = spr, { left, top, wide, high } = place;
+  ctx.save();
+  ctx.imageSmoothingEnabled = wide < image.naturalWidth || high < image.naturalHeight;
+  ctx.imageSmoothingQuality = 'high';
+  if (turned) {
+    // (the exact quarter turn: a sticker row v lands in column left + v, a sticker column u in
+    // row top + wide - 1 - u)
+    ctx.setTransform(0, -1, 1, 0, MARGIN_PX + left, MARGIN_PX + top + wide);
+    ctx.drawImage(image, 0, 0, wide, high);
+  } else {
+    ctx.drawImage(image, MARGIN_PX + left, MARGIN_PX + top, wide, high);
+  }
+  ctx.restore();
+}
+
+/**
+ * A sticker lying across a spot: turned a quarter so that it reads ACROSS the car (its top towards
+ * the windscreen, upright when the car points down the screen), centred, as big as its own size
+ * allows and no bigger than the room.
+ * @param spr the painting context
+ * @param image the sticker
+ * @param rect the spot's room
+ */
+function layAcross(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): void {
+  const roomAlong = rect.end - rect.start, roomAcross = rect.bottom - rect.top + 1;
+  // (the sticker's width runs across the car, its height along it)
+  const scale = Math.min(1, roomAlong / image.naturalHeight, roomAcross / image.naturalWidth);
+  const high = Math.round(image.naturalHeight * scale);
+  const wide = Math.round(image.naturalWidth * scale);
+  if (high < LEAST_PX || wide < LEAST_PX) return;
+  const left = Math.round((rect.start + rect.end - high) / 2);
+  const top = Math.floor(spr.mid - wide / 2 + 0.5);
+  drawSticker(spr, image, { left, top, wide, high }, true);
+}
+
+/**
+ * The same sticker on both doors, reading along the car, scaled to its flank band.
+ * @param spr the painting context
+ * @param image the sticker
+ * @param rect the doors' room (its two bands)
+ */
+function layOnDoors(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): void {
+  for (const [from, upto] of rect.bands ?? []) {
+    const roomAlong = rect.end - rect.start, roomAcross = upto - from + 1;
+    const scale = Math.min(1, roomAlong / image.naturalWidth, roomAcross / image.naturalHeight);
+    const wide = Math.round(image.naturalWidth * scale);
+    const high = Math.round(image.naturalHeight * scale);
+    if (wide < LEAST_PX || high < 1) continue;
+    drawSticker(spr, image, { left: Math.round((rect.start + rect.end - wide) / 2),
+      top: Math.round(from), wide, high }, false);
+  }
+}
+
+/**
+ * Lays the car's stickers on it, after the shading so they keep their own colours: one brand a
+ * spot (bonnet, roof, boot or wing, windscreen strip, both doors).
  * @param spr the painting context
  */
-export function paintBonnetSticker(spr: SpriteCtx): void {
-  const looks = spr.spec.looks || '';
-  const start = looks.indexOf(LOOK_PREFIX);
-  if (start < 0) return;
-  const brandId = looks.slice(start + LOOK_PREFIX.length, looks.indexOf(',', start + 1));
-  const image = sponsorImage(brandId, 'sticker');
-  if (!image) return;
-  // (a die-cut sticker is as big as its shape, up to STICKER_PX)
-  const along = image.naturalHeight, across = image.naturalWidth;
-  const bonnetStart = Math.round(spr.lengthPx * BONNET_FROM);
-  const bonnetEnd = spr.lengthPx - NOSE_GAP_PX;
-  const left = Math.round((bonnetStart + bonnetEnd - along) / 2);
-  const top = Math.floor(spr.mid - across / 2 + 0.5);
-  // (the sprite canvas has a 2 px margin round the art grid; the matrix is the exact quarter turn:
-  // a sticker row v lands in column left + v, a sticker column u in row top + across - 1 - u)
-  spr.ctx.save();
-  spr.ctx.imageSmoothingEnabled = false;
-  spr.ctx.setTransform(0, -1, 1, 0, 2 + left, 2 + top + across);
-  spr.ctx.drawImage(image, 0, 0);
-  spr.ctx.restore();
+export function paintStickers(spr: SpriteCtx): void {
+  const worn = stickersInLooks(spr.spec.looks);
+  if (!STICKER_SPOTS.some((spot) => worn[spot.id])) return;
+  const rects = spotRects(spr);
+  for (const { id } of STICKER_SPOTS) {
+    const brandId = worn[id as StickerSpot], rect = rects[id as StickerSpot];
+    const image = brandId ? sponsorImage(brandId, 'sticker') : null;
+    if (!image || !rect) continue;
+    if (id === 'doors') layOnDoors(spr, image, rect);
+    else layAcross(spr, image, rect);
+  }
 }

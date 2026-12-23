@@ -509,7 +509,7 @@ const pxPerM = (spec: RenderCarSpec) => (spec.len * SPRITE_PPM) / profileOf(spec
  * @param share 0 tail .. 1 nose
  * @returns m up
  */
-function roofAt(roof: [number, number][], share: number): number {
+export function roofAt(roof: [number, number][], share: number): number {
   for (let i = 1; i < roof.length; i++) if (share <= roof[i][0]) {
     const [from, low] = roof[i - 1], [upto, high] = roof[i];
     return low + (high - low) * (share - from) / Math.max(1e-6, upto - from);

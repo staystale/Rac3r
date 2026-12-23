@@ -10,6 +10,7 @@ import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
+import { storyLivery } from '../story/stickerdeals.ts';
 import { storyDay } from '../story/storyday.ts';
 import { clockNow } from '../story/hwclock.ts';
 import { hourText } from '../world/clock.ts';
@@ -79,7 +80,7 @@ function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
   menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery, ai: 0,
     traffic: version.traffic, litter: version.litter, finish: version.finishCode,
     time: version.isFirst ? version.hour : null, levels: car.levels, tyre: setOnCar(car).tyre,
-    livery: (menu.profile.livery || {})[car.carId],
+    livery: storyLivery((menu.profile.livery || {})[car.carId], storyStore().save) ?? undefined,
     story: { carUid: car.id, version } });
 }
 

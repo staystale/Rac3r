@@ -27,6 +27,8 @@ import { learnerLooks, storyPlayerLooks, wearsLPlates } from './lplates.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { withSampleSticker } from './stickers.ts';
+import { withStickerLooks } from '../stickers.ts';
+import { sideView } from './carsideview.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { wheelRows } from './axlerows.ts';
 import type {
@@ -85,7 +87,9 @@ function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
  * @returns the spec to draw
  */
 export function drawnSpec<T extends RenderCarSpec>(spec: T): T {
-  return { ...spec, ...realShape(String(spec.id).split('#')[0], spec.len) };
+  // (its stickers ride in its looks: a part knocked off it is cut from the stickered sprite)
+  return { ...spec, ...realShape(String(spec.id).split('#')[0], spec.len),
+    looks: withStickerLooks(spec.looks, spec.stickers) };
 }
 
 /**
@@ -101,6 +105,8 @@ function drawnCarSpec(car: RenderCar): RenderCarSpec {
   if (story !== null) shown.looks = story;
   else if (wearsLPlates()) shown.looks = learnerLooks(car.spec, isPlayersCar(car));
   if (isPlayersCar(car)) shown.looks = withSampleSticker(shown.looks);
+  // (the story and learner looks above replace the looks: the stickers go back on)
+  shown.looks = withStickerLooks(shown.looks, shown.stickers);
   return shown;
 }
 
@@ -780,6 +786,9 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
       return picture;
     },
     pixelCarWithWheels: (spec: RenderCarSpec) => pixelCarWithWheels(carsCtx, spec),
+    // the car from a flank, for the garage's preview (render/carsideview.ts)
+    sideView: (spec: RenderCarSpec, flank: 'left' | 'right') => sideView(drawnSpec(spec),
+      carsCtx.pixelCar(drawnSpec(spec)), flank),
     carPart: (cone: RenderCone) => carPart(carsCtx, cone),
   };
 }
