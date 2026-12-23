@@ -43,7 +43,11 @@ const SQUARE_M = 0.5, SIDE = 3, PIECES = SIDE * SIDE, FULL = (1 << PIECES) - 1;
 // a cell's small squares left, a bit each (bits 0-8), and which liquid they are of (bits 9-10)
 const PIECES_OF = new WeakMap<WearCell, number>();
 // what each wheel of a car carries: the liquid, how much of a load (0 .. 1), the square it was in
-const WHEELS = new WeakMap<object, { kind: string; load: number; square: number }[]>();
+interface Wheel { kind: string; load: number; square: number; x: number; y: number }
+const WHEELS = new WeakMap<object, Wheel[]>();
+// a wheel that jumps further than this between two points (a teleport, a reset) drops its load,
+// as wear.ts stepWear drops its path
+const JUMP_M = 3;
 // water's share of its cell gone a second per C of track (20 C: ~15 min), rain's dilution a second
 // at rain 1 (~10 min)
 const DRY_PER_S_PER_C = 1 / (900 * 20), DILUTE_PER_S = 1 / 600;
@@ -204,7 +208,7 @@ function laySquare(kind: string, x: number, y: number): void {
  * @param index the small square in it
  * @param tyreC the tyre's temperature, C
  */
-function rollOver(wheel: { kind: string; load: number }, cell: WearCell, index: number,
+function rollOver(wheel: Wheel, cell: WearCell, index: number,
     tyreC: number): void {
   const kind = cell.cover!, rule = LIQUID[kind];
   const chance = rule.rainTyre && isRainTyre() ? 1
@@ -228,7 +232,10 @@ export function liquidTrack(x: number, y: number, tyreC: number): void {
   if (!car) return;
   let wheels = WHEELS.get(car);
   if (!wheels) WHEELS.set(car, wheels = []);
-  const wheel = wheels[PASS.tyre] ||= { kind: '', load: 0, square: NaN };
+  const wheel = wheels[PASS.tyre] ||= { kind: '', load: 0, square: NaN, x, y };
+  if (Math.hypot(x - wheel.x, y - wheel.y) > JUMP_M) wheel.load = 0;
+  wheel.x = x;
+  wheel.y = y;
   const square = Math.floor(x / SQUARE_M) * 1e6 + Math.floor(y / SQUARE_M);
   if (wheel.square === square) return;
   wheel.square = square;
