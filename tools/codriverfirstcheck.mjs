@@ -7,7 +7,7 @@
 //   reset        RESET RESET_FRAMES frames after a call starts: with the switch on the reset line
 //                is said once the call has ended (the corner being far enough) and then the call
 //                again; with SWITCH=0 there is no second call (the car went back under 20 m)
-//   cutcall:N    CALL TIMING LATE; a big hit (random seed N) while the next call is 2.1 s from its
+//   cutcall:N    CALL TIMING LATE; a big hit (random seed N) while the next call is 2.0 s from its
 //                corner: when the reaction would leave under 0.8 s the call cuts it off
 //   STAGE=sweaty-lamb SCENES=crash,reset RESET_FRAMES=30 SWITCH=1 node tools/codriverfirstcheck.mjs
 import { startServer, launchBrowser } from './lib/browser.mjs';
@@ -54,7 +54,7 @@ async function playScene({ scene, seed, stage, resetFrames }) {
   if (scene === 'cutcall') {
     const next = notes[row.call + 1], dmg = await import('/src/damage.ts');
     const left = () => (next.s - game.car._prog) / Math.max(Math.hypot(game.car.vx, game.car.vy), 15);
-    while (left() > 2.1 && game.stage.state === 'running') rt.step(1);
+    while (left() > 2.02 && game.stage.state === 'running') rt.step(1);
     rt.seed(seed);
     resetNote = `hit at ${(performance.now() / 1000).toFixed(2)}s, call ${row.call + 1} corner `
       + `${left().toFixed(2)} s ahead`;
