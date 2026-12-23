@@ -20,7 +20,7 @@ import { FIX } from '../core/fixes.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, CODRIVER_STAGES, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
 import { game, shared } from './state.ts';
-import { reactionHolds, noteRoutineVoice, driverResets, requestResetLine }
+import { reactionHolds, reactionYields, noteRoutineVoice, driverResets, requestResetLine }
   from './codriverreact.ts';
 
 /**
@@ -205,8 +205,13 @@ function queueDue(progress: number, speed: number): void {
  * @param levelId the level
  */
 function playNext(progress: number, speed: number, nowS: number, levelId: string): void {
-  // (a crash reaction is speaking: the queue waits, and a call gone stale is dropped below)
-  if (reactionHolds(nowS)) return;
+  // (a crash reaction is speaking: the queue waits, and a call gone stale is dropped below;
+  // ?codriverfirst: unless the call cannot wait for it, then the reaction is cut)
+  if (reactionHolds(nowS)) {
+    const head = queue[0];
+    const left = head ? (head.call.s - progress) / Math.max(speed, MIN_SPEED_MS) : Infinity;
+    if (nowS < freeAtS || !reactionYields(nowS, left, MIN_USEFUL_S)) return;
+  }
   while (queue.length && nowS >= freeAtS) {
     const item = queue.shift()!, { call, index } = item;
     const left = (call.s - progress) / Math.max(speed, MIN_SPEED_MS);

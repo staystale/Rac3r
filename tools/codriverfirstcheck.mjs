@@ -7,6 +7,8 @@
 //   reset        RESET RESET_FRAMES frames after a call starts: with the switch on the reset line
 //                is said once the call has ended (the corner being far enough) and then the call
 //                again; with SWITCH=0 there is no second call (the car went back under 20 m)
+//   cutcall:N    CALL TIMING LATE; a big hit (random seed N) while the next call is 2.1 s from its
+//                corner: when the reaction would leave under 0.8 s the call cuts it off
 //   STAGE=sweaty-lamb SCENES=crash,reset RESET_FRAMES=30 SWITCH=1 node tools/codriverfirstcheck.mjs
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { openPage } from './lib/determinism.mjs';
@@ -21,7 +23,10 @@ const EXTRA = '&codriverreact=1' + (SWITCH ? '&codriverfirst=1' : '') + '&skip=w
  * @param {{scene: string, stage: string, resetFrames: number}} args
  * @returns {Promise<object>} the time-ordered lines
  */
-async function playScene({ scene, stage, resetFrames }) {
+async function playScene({ scene, seed, stage, resetFrames }) {
+  if (scene === 'cutcall') {
+    await (await import('/src/core/codriver.ts')).setCoDriverTiming('LATE');
+  }
   // (the demo driver takes the car over the line and on until a call, not the first, plays)
   const driveToCall = async () => {
     const game = window.__game, rt = window.__rt;
@@ -46,7 +51,16 @@ async function playScene({ scene, stage, resetFrames }) {
   if (!row) return { lines: ['no call played'] };
   const note = notes[row.call], reactFrom = react.length;
   let resetNote = '';
-  if (scene === 'crash') {
+  if (scene === 'cutcall') {
+    const next = notes[row.call + 1], dmg = await import('/src/damage.ts');
+    const left = () => (next.s - game.car._prog) / Math.max(Math.hypot(game.car.vx, game.car.vy), 15);
+    while (left() > 2.1 && game.stage.state === 'running') rt.step(1);
+    rt.seed(seed);
+    resetNote = `hit at ${(performance.now() / 1000).toFixed(2)}s, call ${row.call + 1} corner `
+      + `${left().toFixed(2)} s ahead`;
+    dmg.hit(game.car, Math.cos(game.car.heading) * 30, Math.sin(game.car.heading) * 30);
+    rt.step(300);
+  } else if (scene === 'crash') {
     const dmg = await import('/src/damage.ts');
     dmg.hit(game.car, Math.cos(game.car.heading) * 30, Math.sin(game.car.heading) * 30);
     rt.step(480);
@@ -76,6 +90,7 @@ const browser = await launchBrowser({ args: ['--disable-gpu',
 let bad = 0;
 try {
   for (const scene of SCENES) {
+    const [name, seed] = scene.split(':');
     const errors = [];
     const page = await openPage(browser, srv.url, STAGE, errors, EXTRA, 1);
     await page.evaluate(() => {
@@ -84,7 +99,7 @@ try {
     });
     await page.evaluate(([id]) => window.__game.launch(id, 'rally-4x4', { ai: 0 }), [STAGE]);
     await page.waitForTimeout(4000);
-    const result = await page.evaluate(playScene, { scene, stage: STAGE, resetFrames: RESET_FRAMES });
+    const result = await page.evaluate(playScene, { scene: name, seed: Number(seed || 1), stage: STAGE, resetFrames: RESET_FRAMES });
     console.log(`== ${scene} on ${STAGE}, ?codriverfirst ${SWITCH ? 'on' : 'off'}, errors: `
       + `${errors.length ? errors.join(' | ') : 'none'}`);
     for (const line of result.lines) console.log('  ', line);
