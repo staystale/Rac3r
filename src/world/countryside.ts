@@ -17,12 +17,13 @@ import { seeded } from './levels/tcgeo.ts';
 import { FIX } from '../core/fixes.ts';
 import { layPiece, outsideAll, zoneOf } from './countryfields.ts';
 import { biomeOf, GROUNDS } from './countrybiome.ts';
+import { groundSurface } from './countrybiomefields.ts';
 import type { Biome } from './countrybiome.ts';
 import { hasOpenEdge } from './openedge.ts';
 import { levelGroundBoxes } from './countrykeep.ts';
 import { BAND_REACH_M, bandZonesIn } from './countryband.ts';
 import type { BiomePick, Box, CountryCell } from './countryfields.ts';
-import type { Surface, Zone } from './types.ts';
+import type { Zone } from './types.ts';
 
 export type { Box, CountryCell };
 
@@ -141,7 +142,7 @@ function layBiomeFill(ground: CountrySide, cell: Box, result: CountryCell): void
     x1: Math.min(cell.x1, ring.x1), y1: Math.min(cell.y1, ring.y1) }, keep, MIN_LANE_M);
   if (!box) return;
   const [surface, art] = GROUNDS[biome!.base];
-  result.zones.push(zoneOf(box, (SURFACES as Record<string, Surface>)[surface], art));
+  result.zones.push(zoneOf(box, groundSurface(surface), art));
 }
 
 /**
@@ -178,8 +179,7 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
     const piece = outsideAll({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
       x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, MIN_LANE_M);
     if (piece) {
-      const surface = isBiomeCell ? (SURFACES as Record<string, Surface>)[biome!.lane]
-        : SURFACES.tarmac;
+      const surface = isBiomeCell ? groundSurface(biome!.lane) : SURFACES.tarmac;
       result.zones.push(zoneOf(piece, surface, null));
     }
   }

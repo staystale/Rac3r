@@ -25,9 +25,23 @@ const WALL_SCALE = 1.5, WALL_THICKNESS = 0.7;
 // m a grove's first row stands inside its edge
 const GROUNDS_EDGE_M = 6;
 
+// snow and packed snow are painted as what lies under them (the ground field draws their cover,
+// which the countryside has none of): given themselves as that, they are painted as snow
+const OWN_SNOW: Record<string, Surface> = {
+  snow: { ...SURFACES.snow, under: 'snow' },
+  packedSnow: { ...SURFACES.packedSnow, under: 'packedSnow' },
+};
+
+/**
+ * The surface of a ground kind.
+ * @param surfaceId the surface's id
+ * @returns the surface
+ */
+export const groundSurface = (surfaceId: string): Surface =>
+  OWN_SNOW[surfaceId] ?? (SURFACES as Record<string, Surface>)[surfaceId];
+
 /** The surface of a ground kind. */
-const surfaceOf = (ground: string): Surface =>
-  (SURFACES as Record<string, Surface>)[GROUNDS[ground][0]];
+const surfaceOf = (ground: string): Surface => groundSurface(GROUNDS[ground][0]);
 
 /**
  * A tree of the biome: a scrub bush of the dry lands, or a pine.
@@ -117,7 +131,7 @@ export function layBiomePiece(piece: Box, biome: Biome, rnd: () => number,
     const [surface, art] = GROUNDS[biome.wood.ground];
     const tree = biome.wood.fir ? { fir: true } : { pal: 'dry' };
     layWood(piece, isSmall ? COPSE_STEP_M : WOOD_STEP_M, rnd, cell,
-      { surface: (SURFACES as Record<string, Surface>)[surface], art, tree });
+      { surface: groundSurface(surface), art, tree });
     return;
   }
   if (!isSmall && rnd() < biome.grove) {
@@ -125,7 +139,7 @@ export function layBiomePiece(piece: Box, biome: Biome, rnd: () => number,
     return;
   }
   const ground = pickW(rnd, biome.grounds), [surface, art] = GROUNDS[ground];
-  cell.zones.push(zoneOf(piece, (SURFACES as Record<string, Surface>)[surface], art));
+  cell.zones.push(zoneOf(piece, groundSurface(surface), art));
   scatterTrees(piece, biome, rnd, cell);
   if (rnd() < biome.rocks) layOutcrop(piece, biome, rnd, cell);
   if (biome.walled.includes(ground)) layWall(piece, rnd, cell);
