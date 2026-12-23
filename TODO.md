@@ -19,14 +19,14 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## OWNER AWAY 12-23 ~14:00 for a few hours: on return ONE nice link with everything merged and checked + what to test and what to look for + any questions. Link must include: stickers (all fixes), highway list fit, tyre follow-ups (house stacks, litter, speed), liquids all small squares (scenery water + puddles), GF2 wider blend/no desert bushes/biome list/fly fixes, caravan, TRAFFIC (snap-back merged + GT2 drunk drivers), + anything else that passes in time (drunk, street races, resetrejoin, codriver, steepsheen). Then the itch reminder (ask).
 
 ## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
-- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). CHECK fm76b PASSED at 49dfac4f (hashes same, verify OK, fmload none).
+- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). fm77 PASSED at a4d5c4a7 (hashes, verify, fmload all switches, menucheck, thumbcheck, storysavecheck). Top-up check needed after GV2 polish + GR + GD merges.
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
 - GM4: DONE - snap-back, run lengths, 3 offers, readable + landscape list (464cc7fc). Idle.
 - GL: ALL liquids small squares MERGED (oil/fuel/milk 20ce5b51; scenery water + rain puddles efe2e54b). ITCH REMINDER due on owner return (ask).
 - GC: ?steepsheen - water sheen at 45 deg (owner chose a), measure spread x4 smaller, renderhash, pictures.
 - GE: reset not changed by openedge; the long throwback is the old shortcut hold (drivenspot.ts). Owner chose (a): ?resetrejoin; + report how shortcuts are treated today.
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
-- GR (worker/runcosts fe1575ad): street races menus, spec limits, settlement built; NOT merged: switch to GM4 shared offers/lengths, headless AI measure 3/10/20 rivals, frame cost, outside-car click-through.
+- GR: street races MERGED f4213793 (shared offers/lengths, spec limits, getaway-in-front pays 1st). Big fields crowded (17-19 of 20 AI hit), 20 rivals p95 x3 spikes - phone decides. In the link behind ?streetraces.
 - GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
 - GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
 - GT2: DRUNK DRIVERS MERGED 0ec8ffd8 (asleep hit ~1 per 100 drifts, small sample - tell owner).
