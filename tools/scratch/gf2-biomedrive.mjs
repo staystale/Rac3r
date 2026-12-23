@@ -99,12 +99,25 @@ for (const spec of CASES) {
     'ground there', sample.surface.id, 'mu', sample.surface.mu];
   if (kind === 'wall') line.push('bush?', bushAt(target.x, target.y));
   if (kind === 'rock') {
-    const car = makeCar('hatch-rwd');
-    reset(car, target.x - 14, target.y, 0);
-    car.vx = 18;
-    const nearest = drive(car, GAS, 4, target);
-    line.push('nearest the car came, m', nearest.toFixed(2), 'car x past the rock, m',
-      (car.x - target.x).toFixed(2));
+    // the car aimed through the rock's centre from 14 m, then the same run 15 m to the side
+    for (const aside of [0, 15]) {
+      const car = makeCar('hatch-rwd');
+      reset(car, target.x - 14, target.y + aside, 0);
+      car.vx = 18;
+      let contact = null, nearest = Infinity;
+      for (let tick = 0; tick < 480; tick++) {
+        drive(car, GAS, 1 / 120);
+        nearest = Math.min(nearest, Math.hypot(car.x - target.x, car.y - target.y));
+        if (!contact && car.vx < 12) {
+          contact = { at: (tick / 120).toFixed(2), dist: Math.hypot(car.x - target.x,
+            car.y - target.y).toFixed(2) };
+        }
+      }
+      line.push('| aside', aside, 'm: speed fell below 12 m/s (18 at start)',
+        contact ? 'at ' + contact.at + ' s, ' + contact.dist + ' m from the centre' : 'never',
+        'nearest', nearest.toFixed(2), 'speed after 4 s', Math.hypot(car.vx, car.vy).toFixed(1),
+        'car x past the rock', (car.x - target.x).toFixed(1));
+    }
   } else {
     // (a run-in on the ground, then a hard stop on it; three lines side by side, in case a trunk
     // or a rock is in the way of one)
