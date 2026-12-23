@@ -360,6 +360,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'never breaking, anything different without the switch.',
   },
   {
+    id: 'oneliquid',
+    added: '2026-12-22',
+    name: 'Water, oil, fuel and milk: one system',
+    where: 'Test link + &testgrounds2=1&oneliquid=1: the Surface Bowling Alley, the WATER, OIL, '
+      + 'FUEL and MILK lanes (or a spill on the highway)',
+    try: 'Drive over each lane a few times: all four are wiped the same way, by chance a pass - '
+      + 'water in about 3, oil, fuel and milk in about 16, as before - and a wheel through any '
+      + 'of them throws spray and leaves its wet mark. Untouched, fuel dries quickest, water and '
+      + 'milk at water\'s pace, oil barely; in rain none dries and the spills thin out slowly. '
+      + 'All four look alike (the same sheen streaks).',
+    wrong: 'A liquid wiped much quicker or slower than before, no spray or mark on one of them, '
+      + 'milk washed off within seconds of rain, a look that differs between the four, anything '
+      + 'different without the switch.',
+  },
+  {
     id: 'fluidcool',
     added: '2026-12-22',
     name: 'Oil, fuel and milk cool your tyres, as water does',
