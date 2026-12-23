@@ -60,7 +60,7 @@ B: HEAD + \`
   if(f>0.5){
     int c = 0;
     ivec2 base = ivec2(floor(m/(SQ*3.) - 0.5));
-    for(int dy=0;dy<2;dy++) for(int dx=0;dx<2;dx++){ ivec2 q=base+ivec2(dx,dy); if(q.x>=0&&q.y>=0&&q.x<${CW}&&q.y<${CH}) c=max(c,int(texelFetch(maskTex,q,0).r*255.+.5)); }
+    for(int dy=0;dy<2;dy++) for(int dx=0;dx<2;dx++){ ivec2 q=base+ivec2(dx,dy); if(q.x>=0&&q.y>=0&&q.x<\${CW}&&q.y<\${CH}) c=max(c,int(texelFetch(maskTex,q,0).r*255.+.5)); }
     if(c>0){ look = lookOf(c, f<0.62, sq, 0.5); look.a *= smoothstep(0.5,0.53,f); }
   }
   colour = vec4(mix(road.rgb, look.rgb, look.a), 1.);
