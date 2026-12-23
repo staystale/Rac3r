@@ -10,6 +10,9 @@ import type { PropCtx } from './types.ts';
 // m: the banner hangs this far past the beam's middle line, and the shadow it throws falls this
 // far off it
 const HANG_M = 1.5;
+// a footbridge panel: the emblem fills this share of its depth, and stands this share of the span
+// either side of the middle
+const PANEL_FILL = 0.85, PANEL_SPREAD = 0.2;
 
 /**
  * Draws the banner a gantry carries (the gantry's frame: x across the road).
@@ -34,7 +37,8 @@ export function drawGantryBanner(propCtx: PropCtx, prop: Prop, ppm: number): voi
 }
 
 /**
- * Draws the sponsor picture on a footbridge's panel, as deep as the panel.
+ * Draws the sponsor's compact emblem on a footbridge's panel, as deep as the panel less a rim,
+ * twice along a long span, upright whichever way the road runs.
  * @param propCtx the view and painter helpers
  * @param prop the footbridge (sponsor: the brand's id)
  * @param ppm pixels per metre
@@ -42,12 +46,15 @@ export function drawGantryBanner(propCtx: PropCtx, prop: Prop, ppm: number): voi
  */
 export function drawFootbridgeBanner(propCtx: PropCtx, prop: Prop, ppm: number,
   halfDeepM: number): void {
-  const picture = prop.sponsor ? sponsorImage(prop.sponsor, 'board') : null;
-  if (!picture) return;
+  const emblem = prop.sponsor ? sponsorImage(prop.sponsor, 'sticker') : null;
+  if (!emblem) return;
   const { ctx } = propCtx.view;
-  const height = halfDeepM * 2 * ppm, width = height * picture.width / picture.height;
+  const height = halfDeepM * 2 * ppm * PANEL_FILL, width = height * emblem.width / emblem.height;
+  const spread = (prop.wid || 27) * PANEL_SPREAD;
   ctx.save();
   if (Math.cos(prop.rot || 0) < 0) ctx.rotate(Math.PI);
-  ctx.drawImage(picture, -width / 2, -height / 2, width, height);
+  for (const offset of [-spread, spread]) {
+    ctx.drawImage(emblem, offset * ppm - width / 2, -height / 2, width, height);
+  }
   ctx.restore();
 }

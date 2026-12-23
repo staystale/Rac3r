@@ -11,6 +11,9 @@ import { sponsorImage } from '../../sponsors.ts';
 import type { Point, Prop } from '../../world/types.ts';
 import type { PropCtx } from './types.ts';
 
+// the share of a garage fascia's depth its sponsor emblem fills
+const EMBLEM_SHARE = 0.85;
+
 // a grandstand's seat tiers in turn, where its venue sets none of its own (Prop.seats)
 const STAND_SEATS: [string, string] = ['#423d35', '#585246'];
 
@@ -28,7 +31,7 @@ function drawGarageBannerText(propCtx: PropCtx, prop: Prop, ppm: number) {
   const bannerH = 0.9 * ppm;
   // (?trackdressing: the sponsor's picture along the fascia; ?stagesigns: no written name)
   const brandId = FIX.trackdressing ? sponsorIdOfLabel(prop.brand || 'KUM TYRES') : null;
-  const picture = brandId ? sponsorImage(brandId, 'board') : null;
+  const picture = brandId ? sponsorImage(brandId, 'sticker') : null;
   const isWritten = !picture && showsPlainLabels(LEVEL);
   if (bannerH >= 8 && (picture || isWritten)) {
     view.ctx.fillStyle = '#ffffff';
@@ -49,8 +52,8 @@ function drawGarageBannerText(propCtx: PropCtx, prop: Prop, ppm: number) {
         toScreenY((frontPt[1] + bannerPt[1]) / 2));
       view.ctx.rotate(ang);
       if (picture) {
-        const width = bannerH * picture.width / picture.height;
-        view.ctx.drawImage(picture, -width / 2, -bannerH / 2, width, bannerH);
+        const deep = bannerH * EMBLEM_SHARE, width = deep * picture.width / picture.height;
+        view.ctx.drawImage(picture, -width / 2, -deep / 2, width, deep);
       } else view.ctx.fillText(prop.brand || 'KUM TYRES', 0, 1, 6 * 2.5 * ppm * 0.85);
       view.ctx.restore();
     }

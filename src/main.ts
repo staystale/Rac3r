@@ -229,7 +229,9 @@ if (FIX.soundtest) mountSoundTest();
 // ?stickersample=N / ?sponsorboards / ?trackdressing: the sponsor pictures are decoded before the
 // first frame
 if (FIX.stickersample || FIX.sponsorboards || FIX.trackdressing) {
-  await loadSponsorArt({ stickers: !!FIX.stickersample, onlyApproved: !FIX.stickersample });
+  // (?trackdressing also needs the compact emblems: footbridge panels, garage fascias)
+  await loadSponsorArt({ stickers: !!FIX.stickersample || FIX.trackdressing,
+    onlyApproved: !FIX.stickersample });
 }
 shared.input = createInput(shared.canvas, {
   mode: shared.settings.inputMode,
