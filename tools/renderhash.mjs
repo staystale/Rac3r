@@ -28,6 +28,8 @@
 // RAC3R_SHORT=1                          one capture (2 s), no damaged one
 // --dump                                  also print every capture as "PNG <name> <base64>" (a PC
 //                                         run's pictures come back through its output)
+// RAC3R_AT=bushrun                       the car one bush's width west of it, rolling at it (14 m/s)
+// RAC3R_AT=bush                          put the player car in the first big bush of the level
 // RAC3R_AT=x,y                            put the player car there before the run (a test ground)
 // --only also takes any other level id (a stage, a test ground): its run is as the circuits'.
 // Not covered: the menu screens, the desktop (pc) input mode.
@@ -48,7 +50,10 @@ addHighwayLevel();
 const SAVE_FILE = fileURLToPath(new URL('./.renderhash', import.meta.url));
 const SEED = 0x5eed;
 // RAC3R_SHORT=1: the first capture only, no damaged one (a standing test ground)
-const FRAMES = process.env.RAC3R_SHORT ? [['t02', 120]]
+// RAC3R_SHOT=10,30: the frames of those captures instead (after the car is put)
+const FRAMES = process.env.RAC3R_SHOT
+  ? process.env.RAC3R_SHOT.split(',').map((frame) => ['f' + frame, Number(frame)])
+  : process.env.RAC3R_SHORT ? [['t02', 120]]
   : [['t02', 120], ['t08', 480], ['t14', 840], ['t20', 1200]];
 const STAGE_IDS = ['gen-forest-medium-mixed-1001', 'stage-sahara-sandpants'];
 const HIGHWAY_OPTS = { traffic: 1, litter: 1.5 };
@@ -99,9 +104,14 @@ async function flatShots(page, errors, id) {
  * @param {number[]} spot x and y, m
  * @returns {void}
  */
-function placeCar([x, y]) {
+function placeCar(spot) {
   const game = window.__game;
-  Object.assign(game.car, { x, y, vx: 0, vy: 0 });
+  // 'bush': the middle of the first big bush of the level
+  const isBush = typeof spot === 'string';
+  const bush = isBush ? (game.level._bushes || []).find((patch) => patch.w >= 3) : null;
+  const run = spot === 'bushrun';
+  const [x, y] = bush ? [bush.x - (run ? bush.w : 0), bush.y] : spot;
+  Object.assign(game.car, { x, y, vx: run ? 14 : 0, vy: 0, heading: run ? 0 : game.car.heading });
   game.renderer.snap(game.car);
 }
 
@@ -173,9 +183,15 @@ async function runLevel(browser, base, id, endless) {
     ...LAUNCH_OPTS }]);
   // the game's restart arms the start with a real setTimeout: let it fire before stepping
   await page.waitForTimeout(SETTLE_MS);
-  if (process.env.RAC3R_AT) await page.evaluate(placeCar, process.env.RAC3R_AT.split(',').map(Number));
+  if (process.env.RAC3R_AT) {
+    const at = process.env.RAC3R_AT;
+    // (bushrun: after the start, the car rolls into the bush from the west)
+    if (at === 'bushrun') await page.evaluate(() => window.__rt.step(200));
+    await page.evaluate(placeCar, at.startsWith('bush') ? at : at.split(',').map(Number));
+  }
   if (process.env.RAC3R_FLAT) return flatShots(page, errors, id);
-  await page.evaluate(installDriver);
+  // (a car put at a spot stays there)
+  if (!process.env.RAC3R_AT) await page.evaluate(installDriver);
   const shots = [];
   let done = 0;
   for (const [name, frame] of FRAMES) {

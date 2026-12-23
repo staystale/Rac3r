@@ -5,103 +5,299 @@
   {
    "s": 68,
    "clip": "n00",
-   "durS": 1.75,
-   "text": "SQUARE RIGHT AND HAIRPIN LEFT 40"
+   "durS": 1.72,
+   "text": "SQUARE RIGHT AND HAIRPIN LEFT 40",
+   "parts": [
+    {
+     "s": 68,
+     "clip": "n00p0",
+     "durS": 0.76,
+     "text": "SQUARE RIGHT"
+    },
+    {
+     "s": 116,
+     "clip": "n00p1",
+     "durS": 1.13,
+     "text": "AND HAIRPIN LEFT 40"
+    }
+   ]
   },
   {
    "s": 194,
    "clip": "n01",
-   "durS": 1.5,
+   "durS": 1.24,
    "text": "HAIRPIN RIGHT 120"
   },
   {
    "s": 358,
    "clip": "n02",
-   "durS": 2.24,
-   "text": "LEFT 3 DON'T CUT CAUTION AND SQUARE RIGHT"
+   "durS": 1.97,
+   "text": "LEFT 3 DON'T CUT CAUTION AND SQUARE RIGHT",
+   "parts": [
+    {
+     "s": 358,
+     "clip": "n02p0",
+     "durS": 1.31,
+     "text": "LEFT 3 DON'T CUT CAUTION"
+    },
+    {
+     "s": 426,
+     "clip": "n02p1",
+     "durS": 0.85,
+     "text": "AND SQUARE RIGHT"
+    }
+   ]
   },
   {
    "s": 474,
    "clip": "n03",
-   "durS": 2.56,
-   "text": "HAIRPIN LEFT KEEP IN AND RIGHT 3 DON'T CUT"
+   "durS": 2.27,
+   "text": "HAIRPIN LEFT KEEP IN AND RIGHT 3 DON'T CUT",
+   "parts": [
+    {
+     "s": 474,
+     "clip": "n03p0",
+     "durS": 1.12,
+     "text": "HAIRPIN LEFT KEEP IN"
+    },
+    {
+     "s": 522,
+     "clip": "n03p1",
+     "durS": 1.08,
+     "text": "AND RIGHT 3 DON'T CUT"
+    }
+   ]
   },
   {
    "s": 588,
    "clip": "n04",
-   "durS": 1.09,
+   "durS": 0.99,
    "text": "HAIRPIN LEFT 40"
   },
   {
    "s": 666,
    "clip": "n05",
-   "durS": 1.68,
-   "text": "SQUARE RIGHT AND SQUARE LEFT"
+   "durS": 1.47,
+   "text": "SQUARE RIGHT AND SQUARE LEFT",
+   "parts": [
+    {
+     "s": 666,
+     "clip": "n05p0",
+     "durS": 0.76,
+     "text": "SQUARE RIGHT"
+    },
+    {
+     "s": 714,
+     "clip": "n05p1",
+     "durS": 0.92,
+     "text": "AND SQUARE LEFT"
+    }
+   ]
   },
   {
    "s": 762,
    "clip": "n06",
-   "durS": 1.58,
-   "text": "HAIRPIN RIGHT AND RIGHT 3"
+   "durS": 1.31,
+   "text": "HAIRPIN RIGHT AND RIGHT 3",
+   "parts": [
+    {
+     "s": 762,
+     "clip": "n06p0",
+     "durS": 0.77,
+     "text": "HAIRPIN RIGHT"
+    },
+    {
+     "s": 818,
+     "clip": "n06p1",
+     "durS": 0.77,
+     "text": "AND RIGHT 3"
+    }
+   ]
   },
   {
    "s": 858,
    "clip": "n07",
-   "durS": 2.43,
-   "text": "HAIRPIN LEFT DON'T CUT AND SQUARE RIGHT DON'T CUT"
+   "durS": 2.31,
+   "text": "HAIRPIN LEFT DON'T CUT AND SQUARE RIGHT DON'T CUT",
+   "parts": [
+    {
+     "s": 858,
+     "clip": "n07p0",
+     "durS": 1.08,
+     "text": "HAIRPIN LEFT DON'T CUT"
+    },
+    {
+     "s": 936,
+     "clip": "n07p1",
+     "durS": 1.17,
+     "text": "AND SQUARE RIGHT DON'T CUT"
+    }
+   ]
   },
   {
    "s": 970,
    "clip": "n08",
-   "durS": 1.93,
-   "text": "LEFT 3 DON'T CUT AND SQUARE RIGHT"
+   "durS": 1.7,
+   "text": "LEFT 3 DON'T CUT AND SQUARE RIGHT",
+   "parts": [
+    {
+     "s": 970,
+     "clip": "n08p0",
+     "durS": 0.93,
+     "text": "LEFT 3 DON'T CUT"
+    },
+    {
+     "s": 1030,
+     "clip": "n08p1",
+     "durS": 0.85,
+     "text": "AND SQUARE RIGHT"
+    }
+   ]
   },
   {
    "s": 1072,
    "clip": "n09",
-   "durS": 1.46,
-   "text": "HAIRPIN LEFT AND RIGHT 3"
+   "durS": 1.25,
+   "text": "HAIRPIN LEFT AND RIGHT 3",
+   "parts": [
+    {
+     "s": 1072,
+     "clip": "n09p0",
+     "durS": 0.78,
+     "text": "HAIRPIN LEFT"
+    },
+    {
+     "s": 1124,
+     "clip": "n09p1",
+     "durS": 0.77,
+     "text": "AND RIGHT 3"
+    }
+   ]
   },
   {
    "s": 1192,
    "clip": "n10",
-   "durS": 2.18,
-   "text": "HAIRPIN LEFT KEEP IN AND SQUARE RIGHT"
+   "durS": 1.91,
+   "text": "HAIRPIN LEFT KEEP IN AND SQUARE RIGHT",
+   "parts": [
+    {
+     "s": 1192,
+     "clip": "n10p0",
+     "durS": 1.12,
+     "text": "HAIRPIN LEFT KEEP IN"
+    },
+    {
+     "s": 1266,
+     "clip": "n10p1",
+     "durS": 0.85,
+     "text": "AND SQUARE RIGHT"
+    }
+   ]
   },
   {
    "s": 1308,
    "clip": "n11",
-   "durS": 1.97,
-   "text": "SQUARE RIGHT DON'T CUT AND HAIRPIN LEFT"
+   "durS": 1.87,
+   "text": "SQUARE RIGHT DON'T CUT AND HAIRPIN LEFT",
+   "parts": [
+    {
+     "s": 1308,
+     "clip": "n11p0",
+     "durS": 1.12,
+     "text": "SQUARE RIGHT DON'T CUT"
+    },
+    {
+     "s": 1360,
+     "clip": "n11p1",
+     "durS": 0.92,
+     "text": "AND HAIRPIN LEFT"
+    }
+   ]
   },
   {
    "s": 1416,
    "clip": "n12",
-   "durS": 1.5,
-   "text": "LEFT 4 INTO RIGHT 3"
+   "durS": 1.21,
+   "text": "LEFT 4 INTO RIGHT 3",
+   "parts": [
+    {
+     "s": 1416,
+     "clip": "n12p0",
+     "durS": 0.67,
+     "text": "LEFT 4"
+    },
+    {
+     "s": 1464,
+     "clip": "n12p1",
+     "durS": 0.86,
+     "text": "INTO RIGHT 3"
+    }
+   ]
   },
   {
    "s": 1530,
    "clip": "n13",
-   "durS": 2.09,
-   "text": "HAIRPIN LEFT AND HAIRPIN RIGHT KEEP IN"
+   "durS": 1.86,
+   "text": "HAIRPIN LEFT AND HAIRPIN RIGHT KEEP IN",
+   "parts": [
+    {
+     "s": 1530,
+     "clip": "n13p0",
+     "durS": 0.78,
+     "text": "HAIRPIN LEFT"
+    },
+    {
+     "s": 1604,
+     "clip": "n13p1",
+     "durS": 1.26,
+     "text": "AND HAIRPIN RIGHT KEEP IN"
+    }
+   ]
   },
   {
    "s": 1664,
    "clip": "n14",
-   "durS": 2.12,
-   "text": "RIGHT 3 KEEP IN AND SQUARE RIGHT 50"
+   "durS": 2.1,
+   "text": "RIGHT 3 KEEP IN AND SQUARE RIGHT 50",
+   "parts": [
+    {
+     "s": 1664,
+     "clip": "n14p0",
+     "durS": 1.01,
+     "text": "RIGHT 3 KEEP IN"
+    },
+    {
+     "s": 1718,
+     "clip": "n14p1",
+     "durS": 1.16,
+     "text": "AND SQUARE RIGHT 50"
+    }
+   ]
   },
   {
    "s": 1794,
    "clip": "n15",
-   "durS": 2.66,
-   "text": "RIGHT 3 LONG AND HAIRPIN LEFT KEEP IN 40"
+   "durS": 2.49,
+   "text": "RIGHT 3 LONG AND HAIRPIN LEFT KEEP IN 40",
+   "parts": [
+    {
+     "s": 1794,
+     "clip": "n15p0",
+     "durS": 0.86,
+     "text": "RIGHT 3 LONG"
+    },
+    {
+     "s": 1874,
+     "clip": "n15p1",
+     "durS": 1.72,
+     "text": "AND HAIRPIN LEFT KEEP IN 40"
+    }
+   ]
   },
   {
    "s": 1954,
    "clip": "n16",
-   "durS": 1.59,
+   "durS": 1.35,
    "text": "HAIRPIN RIGHT DIP TO FINISH"
   }
  ]

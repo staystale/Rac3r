@@ -20,6 +20,8 @@ export interface Profile {
   tyres?: Record<string, string>;   // the tyre fitted per car id (cars.ts TYRES)
   // the trailer per tractor unit (physics/trailer.ts TRAILER_CHOICES)
   trailers?: Record<string, string>;
+  // the towed body per car that is no tractor (?towing; physics/towbodies.ts): none = nothing
+  towing?: Record<string, string>;
   tyreWear?: Record<string, number[]>;   // that set's wear per car, FL FR RL RR, 0..1
   livery?: Record<string, Livery>;   // paint shop choices per car
   // the TEST garage's upgrade levels per car (carlevels.ts; none = the car's stock;

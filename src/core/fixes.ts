@@ -363,6 +363,10 @@ export const FIX = {
   // rounded one painted that look's base colour under its own surface's pattern (the alley's kerb
   // lane: concrete colour, no pattern); off, as it was (render/ground/zones.ts zoneLayersId)
   zoneart: atLoad('zoneart'),
+  // ?bushlane=1 (owner 12-23: the alley's bush lane "basic bush issue"): a ZONE of the bush surface
+  // (the Surface Bowling Alley's bush lane) has its leaves over the car as a level's bushes do -
+  // a car in it is covered (render/bushtufts.ts); off, only the bushes the level plans have them
+  bushlane: atLoad('bushlane'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)

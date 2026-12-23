@@ -402,6 +402,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'different without the switch.',
   },
   {
+    id: 'bushlane',
+    added: '2026-12-23',
+    name: 'The bush lane covers your car with leaves',
+    where: 'Test link + &testgrounds2=1&bushlane=1: the Surface Bowling Alley, the BUSH lane',
+    try: 'Drive into the bush lane: a few leaf squares lie over the car, as in a bush beside a '
+      + 'road; they go where your tyres flatten the ground.',
+    wrong: 'The car still clear of leaves in the lane, a bush beside a road changing, leaves '
+      + 'drawn outside the lane, anything different without the switch.',
+  },
+  {
     id: 'zoneart',
     added: '2026-12-22',
     name: 'The alley\'s kerb lane has the concrete pattern, as its colour',
