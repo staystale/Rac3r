@@ -221,8 +221,22 @@
   {
    "s": 1524,
    "clip": "n14",
-   "durS": 0.92,
-   "text": "LEFT 4 70"
+   "durS": 2.28,
+   "text": "LEFT 4 INTO RIGHT 4 KEEP IN 40",
+   "parts": [
+    {
+     "s": 1524,
+     "clip": "n14p0",
+     "durS": 0.72,
+     "text": "LEFT 4"
+    },
+    {
+     "s": 1560,
+     "clip": "n14p1",
+     "durS": 1.66,
+     "text": "INTO RIGHT 4 KEEP IN 40"
+    }
+   ]
   },
   {
    "s": 1622,

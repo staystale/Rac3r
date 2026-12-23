@@ -1,7 +1,7 @@
 # PACE NOTES - Col de Turnip 1: Moo-linet (turini-1), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 28 calls, 40 corners, 2 point notes over 2997 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":10,"3":13,"4":5,"6":5,"square":4,"hairpin":1}; apex-speed bands 1:2 2:15 3:14 4:4 5:1 6:4
+# A number at the end of a call is the distance to the next call. 28 calls, 41 corners, 2 point notes over 2997 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":10,"3":13,"4":6,"6":5,"square":4,"hairpin":1}; apex-speed bands 1:2 2:15 3:14 4:5 5:1 6:4
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0026 m  RIGHT 4 DON'T CUT 40
@@ -23,7 +23,7 @@
 1624 m  LEFT 4 DON'T CUT AND LEFT 3 KEEP IN 30
 1700 m  RIGHT 3 DON'T CUT AND LEFT 2 30
 1798 m  LEFT 1 INTO FLAT RIGHT 40
-1900 m  FLAT RIGHT DON'T CUT 80
+1900 m  FLAT RIGHT DON'T CUT AND LEFT 4 50
 2016 m  RIGHT 2 DON'T CUT 120
 2150 m  SQUARE LEFT KEEP IN CAUTION 70
 2244 m  FLAT RIGHT DON'T CUT INTO LEFT 4

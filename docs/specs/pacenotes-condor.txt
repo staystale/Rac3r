@@ -1,7 +1,7 @@
 # PACE NOTES - El Condor-Blimey (condor), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 26 calls, 45 corners, 1 point notes over 2601 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"1":13,"2":9,"3":5,"4":7,"5":2,"square":7,"hairpin":2}; apex-speed bands 1:16 2:11 3:10 4:6 5:2 6:0
+# A number at the end of a call is the distance to the next call. 26 calls, 46 corners, 1 point notes over 2601 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":13,"2":9,"3":6,"4":7,"5":2,"square":7,"hairpin":2}; apex-speed bands 1:16 2:11 3:11 4:6 5:2 6:0
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0006 m  RIGHT 5 50
@@ -9,7 +9,7 @@
 0134 m  RIGHT 2 INTO LEFT 1 DON'T CUT
 0210 m  LEFT 2 KEEP IN INTO SQUARE RIGHT
 0284 m  LEFT 1 AND RIGHT 2 70
-0422 m  LEFT 4 DON'T CUT 70
+0422 m  LEFT 4 DON'T CUT AND LEFT 3 CAUTION 30
 0514 m  RIGHT 4 KEEP IN AND LEFT 3 OPENS DON'T CUT
 0626 m  RIGHT 4 40
 0704 m  HAIRPIN LEFT AND RIGHT 1 60

@@ -91,8 +91,22 @@
   {
    "s": 422,
    "clip": "n05",
-   "durS": 1.41,
-   "text": "LEFT 4 DON'T CUT 70"
+   "durS": 2.41,
+   "text": "LEFT 4 DON'T CUT AND LEFT 3 CAUTION 30",
+   "parts": [
+    {
+     "s": 422,
+     "clip": "n05p0",
+     "durS": 1.04,
+     "text": "LEFT 4 DON'T CUT"
+    },
+    {
+     "s": 468,
+     "clip": "n05p1",
+     "durS": 1.27,
+     "text": "AND LEFT 3 CAUTION 30"
+    }
+   ]
   },
   {
    "s": 514,

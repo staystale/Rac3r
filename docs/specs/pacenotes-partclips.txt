@@ -1,12 +1,3 @@
-# PART CLIPS for ?ailongcall (game/codriver.ts queueCall). Made by tools/scratch/ga-partclips.mjs from
-# tools/pacenotes.mjs (the same calls and order as assets/codriver/<stage>/notes.json).
-# For every call of two or more parts the toolchain renders one mp3 per part, named
-# <call clip>p<part number> (n14p0.mp3, n14p1.mp3 ...), in the call's folder, from the part's words
-# (the words after the link are as spoken in the whole call; spoken() as for the calls), and adds to
-# that call in notes.json:
-#   "parts": [ { "s": <start m>, "clip": "n14p0", "durS": <s>, "text": "SQUARE RIGHT" }, ... ]
-# parts[0].s is the call's own s. A call of one part needs no clips and no "parts". The whole-call
-# clip stays (it is read whenever every part is near).
 # part clips for ?ailongcall: <stage> <call clip> p<k> <start m> <text>; a call of one part needs none
 acropolis n00 p0 6 RIGHT 3
 acropolis n00 p1 66 AND LEFT 3 70
@@ -15,19 +6,21 @@ acropolis n01 p1 194 AND RIGHT 5 40
 acropolis n02 p0 254 FLAT LEFT TIGHTENS
 acropolis n02 p1 292 INTO RIGHT 4 30
 acropolis n03 p0 338 RIGHT 5
-acropolis n03 p1 394 AND LEFT 5 60
-acropolis n06 p0 678 RIGHT 5
-acropolis n06 p1 716 AND LEFT 5 70
-acropolis n08 p0 878 LEFT 5
-acropolis n08 p1 942 AND RIGHT 4 KEEP IN 80
-acropolis n09 p0 1036 LEFT 2
-acropolis n09 p1 1094 AND RIGHT 1
-acropolis n13 p0 1528 RIGHT 2
-acropolis n13 p1 1594 AND LEFT 4 KEEP IN
-acropolis n17 p0 1904 RIGHT 3
-acropolis n17 p1 1954 AND RIGHT 3 80
-acropolis n19 p0 2261 DIP
-acropolis n19 p1 2289 TO FINISH
+acropolis n03 p1 394 AND LEFT 5 30
+acropolis n04 p0 444 LEFT 4
+acropolis n04 p1 470 INTO RIGHT 4 40
+acropolis n07 p0 678 RIGHT 5
+acropolis n07 p1 716 AND LEFT 5 70
+acropolis n09 p0 878 LEFT 5
+acropolis n09 p1 942 AND RIGHT 4 KEEP IN 80
+acropolis n10 p0 1036 LEFT 2
+acropolis n10 p1 1094 AND RIGHT 1
+acropolis n14 p0 1528 RIGHT 2
+acropolis n14 p1 1594 AND LEFT 4 KEEP IN
+acropolis n18 p0 1904 RIGHT 3
+acropolis n18 p1 1954 AND RIGHT 3 80
+acropolis n20 p0 2261 DIP
+acropolis n20 p1 2289 TO FINISH
 condor n01 p0 66 RIGHT 5
 condor n01 p1 102 AND RIGHT 4
 condor n02 p0 134 RIGHT 2
@@ -36,6 +29,8 @@ condor n03 p0 210 LEFT 2 KEEP IN
 condor n03 p1 238 INTO SQUARE RIGHT
 condor n04 p0 284 LEFT 1
 condor n04 p1 342 AND RIGHT 2 70
+condor n05 p0 422 LEFT 4 DON'T CUT
+condor n05 p1 468 AND LEFT 3 CAUTION 30
 condor n06 p0 514 RIGHT 4 KEEP IN
 condor n06 p1 566 AND LEFT 3 OPENS DON'T CUT
 condor n08 p0 704 HAIRPIN LEFT
@@ -107,44 +102,50 @@ corsica n22 p1 2092 INTO LEFT 4 DON'T CUT CAUTION 100
 croatia n00 p0 0 LEFT 4
 croatia n00 p1 30 INTO RIGHT 4
 croatia n02 p0 230 CAUTION TARMAC
-croatia n02 p1 242 INTO TARMAC 80
-croatia n03 p0 330 CAUTION TARMAC
-croatia n03 p1 340 INTO TARMAC 70
-croatia n04 p0 406 FLAT RIGHT KEEP IN
-croatia n04 p1 444 AND FLAT LEFT 150
-croatia n05 p0 606 FLAT RIGHT
-croatia n05 p1 640 AND CAUTION TARMAC
-croatia n06 p0 650 FLAT LEFT KEEP IN CAUTION TARMAC
-croatia n06 p1 724 AND RIGHT 5 KEEP IN
-croatia n10 p0 1090 CAUTION TARMAC
-croatia n10 p1 1102 INTO TARMAC 40
-croatia n11 p0 1142 FLAT RIGHT
-croatia n11 p1 1180 AND CAUTION TARMAC
-croatia n12 p0 1190 CAUTION TARMAC
-croatia n12 p1 1218 AND FLAT LEFT
-croatia n16 p0 1648 FLAT RIGHT DON'T CUT
-croatia n16 p1 1684 AND FLAT LEFT DON'T CUT
-croatia n17 p0 1734 FLAT RIGHT
-croatia n17 p1 1766 AND FLAT RIGHT
-croatia n19 p0 1890 RIGHT 4 KEEP IN
-croatia n19 p1 1938 AND LEFT 3
+croatia n02 p1 242 INTO TARMAC
+croatia n04 p0 330 CAUTION TARMAC
+croatia n04 p1 340 INTO TARMAC 70
+croatia n05 p0 406 FLAT RIGHT KEEP IN
+croatia n05 p1 444 AND FLAT LEFT 150
+croatia n06 p0 606 FLAT RIGHT
+croatia n06 p1 640 AND CAUTION TARMAC
+croatia n07 p0 650 FLAT LEFT KEEP IN CAUTION TARMAC
+croatia n07 p1 724 AND RIGHT 5 KEEP IN
+croatia n11 p0 1090 CAUTION TARMAC
+croatia n11 p1 1102 INTO TARMAC 40
+croatia n12 p0 1142 FLAT RIGHT
+croatia n12 p1 1180 AND CAUTION TARMAC
+croatia n13 p0 1190 CAUTION TARMAC
+croatia n13 p1 1218 AND FLAT LEFT
+croatia n18 p0 1648 FLAT RIGHT DON'T CUT
+croatia n18 p1 1684 AND FLAT LEFT DON'T CUT
+croatia n19 p0 1734 FLAT RIGHT
+croatia n19 p1 1766 AND FLAT RIGHT
+croatia n21 p0 1890 RIGHT 4 KEEP IN
+croatia n21 p1 1938 AND LEFT 3
 estonia n05 p0 642 JUMP
-estonia n05 p1 648 INTO FLAT LEFT KEEP IN 120
-estonia n07 p0 1002 JUMP
-estonia n07 p1 1030 AND FLAT LEFT KEEP IN
-estonia n07 p2 1098 AND FLAT LEFT
-estonia n10 p0 1372 FLAT RIGHT
-estonia n10 p1 1408 AND LEFT 5 100
-estonia n11 p0 1522 FLAT RIGHT TIGHTENS TO 4 KEEP IN JUMP
-estonia n11 p1 1584 INTO LEFT 4 LONG TIGHTENS CAUTION 70
-estonia n12 p0 1706 LEFT 4
-estonia n12 p1 1740 AND RIGHT 3 DON'T CUT CAUTION 50
-estonia n13 p0 1802 SQUARE LEFT
-estonia n13 p1 1848 AND RIGHT 5 TIGHTENS TO 3 30
-estonia n15 p0 2010 RIGHT 3 DON'T CUT CAUTION
-estonia n15 p1 2054 AND RIGHT 1 120
-estonia n17 p0 2253 JUMP
-estonia n17 p1 2276 AND LEFT 4 60
+estonia n05 p1 648 INTO FLAT LEFT KEEP IN 70
+estonia n06 p0 748 LEFT 5
+estonia n06 p1 798 AND FLAT RIGHT DON'T CUT 200
+estonia n07 p0 992 FLAT RIGHT
+estonia n07 p1 1002 INTO JUMP
+estonia n07 p2 1030 AND FLAT LEFT KEEP IN 40
+estonia n08 p0 1098 FLAT LEFT
+estonia n08 p1 1142 AND RIGHT 5 30
+estonia n09 p0 1198 LEFT 5 DON'T CUT
+estonia n09 p1 1248 AND RIGHT 5
+estonia n11 p0 1372 FLAT RIGHT
+estonia n11 p1 1408 AND LEFT 5 100
+estonia n12 p0 1522 FLAT RIGHT TIGHTENS TO 4 KEEP IN JUMP
+estonia n12 p1 1584 INTO LEFT 4 LONG TIGHTENS CAUTION 70
+estonia n13 p0 1706 LEFT 4
+estonia n13 p1 1740 AND RIGHT 3 DON'T CUT CAUTION 50
+estonia n14 p0 1802 SQUARE LEFT
+estonia n14 p1 1848 AND RIGHT 5 TIGHTENS TO 3 30
+estonia n16 p0 2010 RIGHT 3 DON'T CUT CAUTION
+estonia n16 p1 2054 AND RIGHT 1 120
+estonia n18 p0 2253 JUMP
+estonia n18 p1 2276 AND LEFT 4 60
 fafe n00 p0 22 LEFT 2
 fafe n00 p1 52 AND LEFT 1 100
 fafe n01 p0 174 LEFT 4
@@ -202,21 +203,21 @@ japan n03 p1 426 AND LEFT 4
 japan n04 p0 458 RIGHT 3 DON'T CUT
 japan n04 p1 488 INTO RIGHT 3
 japan n07 p0 680 FLAT RIGHT
-japan n07 p1 760 AND LEFT 4 CAUTION 200
-japan n08 p0 966 FLAT RIGHT DON'T CUT
-japan n08 p1 996 INTO FLAT LEFT 40
-japan n09 p0 1056 LEFT 4
-japan n09 p1 1102 INTO RIGHT 3 CAUTION 80
-japan n11 p0 1280 LEFT 1
-japan n11 p1 1308 INTO RIGHT 2
-japan n14 p0 1510 RIGHT 4
-japan n14 p1 1558 AND LEFT 2 50
-japan n17 p0 1838 RIGHT 1
-japan n17 p1 1888 AND LEFT 5 DON'T CUT 50
-japan n18 p0 1958 FLAT RIGHT
-japan n18 p1 2000 AND RIGHT 5 60
-japan n20 p0 2152 FLAT LEFT
-japan n20 p1 2222 AND FLAT RIGHT TIGHTENS TO 4 250
+japan n07 p1 760 AND LEFT 4 CAUTION 120
+japan n09 p0 966 FLAT RIGHT DON'T CUT
+japan n09 p1 996 INTO FLAT LEFT 40
+japan n10 p0 1056 LEFT 4
+japan n10 p1 1102 INTO RIGHT 3 CAUTION 80
+japan n12 p0 1280 LEFT 1
+japan n12 p1 1308 INTO RIGHT 2
+japan n15 p0 1510 RIGHT 4
+japan n15 p1 1558 AND LEFT 2 50
+japan n19 p0 1838 RIGHT 1
+japan n19 p1 1888 AND LEFT 5 DON'T CUT 50
+japan n20 p0 1958 FLAT RIGHT
+japan n20 p1 2000 AND RIGHT 5 60
+japan n22 p0 2152 FLAT LEFT
+japan n22 p1 2222 AND FLAT RIGHT TIGHTENS TO 4 250
 killder n01 p0 367 JUMP
 killder n01 p1 406 AND LONG RIGHT 1 DON'T CUT 80
 killder n02 p0 570 LEFT 4 LONG DON'T CUT
@@ -226,13 +227,15 @@ killder n03 p1 876 AND LEFT 4 VERY LONG DON'T CUT 50
 killder n05 p0 1104 RIGHT 5 VERY LONG TIGHTENS TO 3 KEEP IN
 killder n05 p1 1256 AND HAIRPIN LEFT KEEP IN 120
 killder n06 p0 1436 JUMP
-killder n06 p1 1448 INTO RIGHT 5 80
-killder n08 p0 1632 LEFT 5 VERY LONG TIGHTENS TO 3 KEEP IN CAUTION
-killder n08 p1 1776 INTO RIGHT 2
-killder n09 p0 1820 SQUARE LEFT
-killder n09 p1 1866 AND RIGHT 2 KEEP IN
-killder n10 p0 1912 LEFT 4
-killder n10 p1 1946 TO FINISH
+killder n06 p1 1448 INTO RIGHT 5
+killder n06 p2 1510 AND FLAT LEFT DON'T CUT
+killder n06 p3 1558 AND JUMP 70
+killder n07 p0 1632 LEFT 5 VERY LONG TIGHTENS TO 3 KEEP IN CAUTION
+killder n07 p1 1776 INTO RIGHT 2
+killder n08 p0 1820 SQUARE LEFT
+killder n08 p1 1866 AND RIGHT 2 KEEP IN
+killder n09 p0 1912 LEFT 4
+killder n09 p1 1946 TO FINISH
 mexico n02 p0 292 RIGHT 4 KEEP IN
 mexico n02 p1 324 AND RIGHT 3 KEEP IN
 mexico n03 p0 356 LEFT 2
@@ -241,26 +244,26 @@ mexico n04 p0 438 SQUARE LEFT
 mexico n04 p1 462 INTO SQUARE LEFT 30
 mexico n05 p0 510 LEFT 1
 mexico n05 p1 550 AND RIGHT 1 KEEP IN 70
-mexico n07 p0 792 FLAT RIGHT
-mexico n07 p1 842 AND LEFT 4 DON'T CUT CAUTION
-mexico n08 p0 904 LEFT 2
-mexico n08 p1 938 AND RIGHT 2
-mexico n12 p0 1192 SQUARE LEFT DON'T CUT
-mexico n12 p1 1234 AND HAIRPIN LEFT
-mexico n15 p0 1408 HAIRPIN RIGHT
-mexico n15 p1 1438 INTO LEFT 1 KEEP IN
-mexico n16 p0 1474 SQUARE RIGHT KEEP IN
-mexico n16 p1 1522 AND LEFT 1
-mexico n18 p0 1642 LEFT 1
-mexico n18 p1 1688 AND SQUARE LEFT
-mexico n19 p0 1720 SQUARE RIGHT DON'T CUT
-mexico n19 p1 1768 INTO LEFT 2
-mexico n21 p0 1888 RIGHT 3
-mexico n21 p1 1942 AND HAIRPIN RIGHT
-mexico n23 p0 2040 RIGHT 3
-mexico n23 p1 2070 AND RIGHT 3 50
-mexico n24 p0 2136 RIGHT 1
-mexico n24 p1 2188 AND LEFT 1 30
+mexico n08 p0 792 FLAT RIGHT
+mexico n08 p1 842 AND LEFT 4 DON'T CUT CAUTION
+mexico n09 p0 904 LEFT 2
+mexico n09 p1 938 AND RIGHT 2
+mexico n13 p0 1192 SQUARE LEFT DON'T CUT
+mexico n13 p1 1234 AND HAIRPIN LEFT
+mexico n16 p0 1408 HAIRPIN RIGHT
+mexico n16 p1 1438 INTO LEFT 1 KEEP IN
+mexico n17 p0 1474 SQUARE RIGHT KEEP IN
+mexico n17 p1 1522 AND LEFT 1
+mexico n19 p0 1642 LEFT 1
+mexico n19 p1 1688 AND SQUARE LEFT
+mexico n20 p0 1720 SQUARE RIGHT DON'T CUT
+mexico n20 p1 1768 INTO LEFT 2
+mexico n22 p0 1888 RIGHT 3
+mexico n22 p1 1942 AND HAIRPIN RIGHT
+mexico n24 p0 2040 RIGHT 3
+mexico n24 p1 2070 AND RIGHT 3 50
+mexico n25 p0 2136 RIGHT 1
+mexico n25 p1 2188 AND LEFT 1 30
 ouninpohja n01 p0 76 LEFT 4
 ouninpohja n01 p1 118 AND LEFT 2
 ouninpohja n02 p0 154 RIGHT 3 TIGHTENS
@@ -272,24 +275,24 @@ ouninpohja n05 p1 654 AND RIGHT 3 CAUTION 30
 ouninpohja n12 p0 1884 FLAT LEFT
 ouninpohja n12 p1 1958 AND FLAT LEFT 50
 ouninpohja n13 p0 2046 RIGHT 4 LONG KEEP IN CAUTION JUMP
-ouninpohja n13 p1 2144 AND LEFT 3 100
-ouninpohja n14 p0 2270 RIGHT 3 TIGHTENS
-ouninpohja n14 p1 2334 AND LEFT 3 KEEP IN
-ouninpohja n15 p0 2366 LEFT 3 DON'T CUT
-ouninpohja n15 p1 2450 AND RIGHT 4 OPENS DON'T CUT 30
-ouninpohja n16 p0 2516 LEFT 5 OPENS KEEP IN
-ouninpohja n16 p1 2566 AND RIGHT 3 OPENS DON'T CUT CAUTION
-ouninpohja n17 p0 2616 LEFT 2
-ouninpohja n17 p1 2654 AND LEFT 3 250
-ouninpohja n18 p0 2908 LEFT 4 DON'T CUT
-ouninpohja n18 p1 2950 AND LEFT 4 OPENS 30
-ouninpohja n19 p0 3018 FLAT LEFT
-ouninpohja n19 p1 3048 INTO FLAT LEFT
-ouninpohja n20 p0 3090 FLAT RIGHT LONG DON'T CUT
-ouninpohja n20 p1 3186 AND FLAT LEFT KEEP IN
-ouninpohja n20 p2 3199 INTO JUMP 60
-ouninpohja n21 p0 3262 FLAT RIGHT
-ouninpohja n21 p1 3284 INTO LEFT 5 30
+ouninpohja n13 p1 2144 AND LEFT 3
+ouninpohja n15 p0 2270 RIGHT 3 TIGHTENS
+ouninpohja n15 p1 2334 AND LEFT 3 KEEP IN
+ouninpohja n16 p0 2366 LEFT 3 DON'T CUT
+ouninpohja n16 p1 2450 AND RIGHT 4 OPENS DON'T CUT 30
+ouninpohja n17 p0 2516 LEFT 5 OPENS KEEP IN
+ouninpohja n17 p1 2566 AND RIGHT 3 OPENS DON'T CUT CAUTION
+ouninpohja n18 p0 2616 LEFT 2
+ouninpohja n18 p1 2654 AND LEFT 3 250
+ouninpohja n19 p0 2908 LEFT 4 DON'T CUT
+ouninpohja n19 p1 2950 AND LEFT 4 OPENS 30
+ouninpohja n20 p0 3018 FLAT LEFT
+ouninpohja n20 p1 3048 INTO FLAT LEFT
+ouninpohja n21 p0 3090 FLAT RIGHT LONG DON'T CUT
+ouninpohja n21 p1 3186 AND FLAT LEFT KEEP IN
+ouninpohja n21 p2 3199 INTO JUMP 60
+ouninpohja n22 p0 3262 FLAT RIGHT
+ouninpohja n22 p1 3284 INTO LEFT 5 30
 panzer n00 p0 98 RIGHT 5 DON'T CUT
 panzer n00 p1 124 INTO RIGHT 4 KEEP IN 100
 panzer n03 p0 546 FLAT LEFT DON'T CUT
@@ -297,41 +300,45 @@ panzer n03 p1 594 AND RIGHT 5 KEEP IN
 panzer n04 p0 646 LEFT 4 KEEP IN
 panzer n04 p1 704 INTO RIGHT 4 KEEP IN
 panzer n06 p0 1258 FLAT LEFT LONG KEEP IN
-panzer n06 p1 1362 AND FLAT RIGHT KEEP IN 1000
+panzer n06 p1 1362 AND FLAT RIGHT KEEP IN 400
 safari n00 p0 306 LEFT 5 KEEP IN
 safari n00 p1 334 INTO LEFT 4 70
 safari n04 p0 712 RIGHT 5
 safari n04 p1 752 AND LEFT 5 40
 safari n05 p0 806 RIGHT 4
-safari n05 p1 858 AND LEFT 4 DON'T CUT 60
-safari n06 p0 932 RIGHT 5
-safari n06 p1 962 INTO LEFT 4 80
-safari n09 p0 1454 FLAT LEFT
-safari n09 p1 1512 AND FLAT RIGHT
-safari n12 p0 1860 FLAT RIGHT
-safari n12 p1 1908 AND FLAT RIGHT
-safari n15 p0 2094 SQUARE RIGHT CAUTION
-safari n15 p1 2150 AND LEFT 3 30
-safari n16 p0 2196 LEFT 5
-safari n16 p1 2232 AND LEFT 4
-safari n17 p0 2270 RIGHT 3
-safari n17 p1 2320 AND LEFT 1 60
-safari n18 p0 2396 RIGHT 1 KEEP IN
-safari n18 p1 2426 INTO LEFT 4 CAUTION WATER
-safari n20 p0 2554 RIGHT 1 OPENS DON'T CUT
-safari n20 p1 2594 INTO LEFT 4 150
-safari n23 p0 2906 LEFT 3
-safari n23 p1 2926 INTO SQUARE RIGHT DON'T CUT
-safari n24 p0 2976 LEFT 1
-safari n24 p1 3044 AND LEFT 5 80
-safari n25 p0 3138 SQUARE LEFT
-safari n25 p1 3164 INTO LEFT 1 KEEP IN
-safari n27 p0 3306 RIGHT 3 KEEP IN
-safari n27 p1 3342 AND SQUARE LEFT 80
+safari n05 p1 858 AND LEFT 4 DON'T CUT
+safari n06 p0 902 RIGHT 5
+safari n06 p1 932 AND RIGHT 5
+safari n09 p0 1292 CAUTION WATER
+safari n09 p1 1334 AND FLAT RIGHT 100
+safari n10 p0 1454 FLAT LEFT
+safari n10 p1 1512 AND FLAT RIGHT
+safari n13 p0 1860 FLAT RIGHT
+safari n13 p1 1908 AND FLAT RIGHT
+safari n16 p0 2094 SQUARE RIGHT CAUTION
+safari n16 p1 2150 AND LEFT 3 30
+safari n17 p0 2196 LEFT 5
+safari n17 p1 2232 AND LEFT 4
+safari n18 p0 2270 RIGHT 3
+safari n18 p1 2320 AND LEFT 1 60
+safari n19 p0 2396 RIGHT 1 KEEP IN
+safari n19 p1 2426 INTO LEFT 4 CAUTION WATER
+safari n21 p0 2554 RIGHT 1 OPENS DON'T CUT
+safari n21 p1 2594 INTO LEFT 4 30
+safari n25 p0 2906 LEFT 3
+safari n25 p1 2926 INTO SQUARE RIGHT DON'T CUT
+safari n26 p0 2976 LEFT 1
+safari n26 p1 3044 AND LEFT 5 80
+safari n27 p0 3138 SQUARE LEFT
+safari n27 p1 3164 INTO LEFT 1 KEEP IN
+safari n29 p0 3306 RIGHT 3 KEEP IN
+safari n29 p1 3342 AND SQUARE LEFT 80
 sardinia n01 p0 118 LEFT 3 CAUTION
 sardinia n01 p1 174 AND LEFT 4
 sardinia n03 p0 282 LEFT 4
 sardinia n03 p1 336 AND RIGHT 3 80
+sardinia n04 p0 440 FLAT LEFT
+sardinia n04 p1 470 AND FLAT LEFT 100
 sardinia n05 p0 580 FLAT RIGHT DON'T CUT
 sardinia n05 p1 614 AND LEFT 5 300
 sardinia n06 p0 922 FLAT LEFT
@@ -344,26 +351,30 @@ sardinia n11 p0 1456 LEFT 4
 sardinia n11 p1 1496 AND RIGHT 3
 sardinia n13 p0 1666 LEFT 2
 sardinia n13 p1 1714 AND RIGHT 2 50
-sardinia n17 p0 2072 LEFT 5 KEEP IN
-sardinia n17 p1 2102 INTO RIGHT 4
-sardinia n19 p0 2244 FLAT LEFT
-sardinia n19 p1 2280 AND FLAT RIGHT 40
-sardinia n21 p0 2428 RIGHT 4
-sardinia n21 p1 2462 AND RIGHT 3 DON'T CUT
-sardinia n23 p0 2574 RIGHT 3
-sardinia n23 p1 2594 INTO LEFT 2 KEEP IN
-sardinia n24 p0 2632 RIGHT 4
-sardinia n24 p1 2670 AND LEFT 4 KEEP IN
-sardinia n26 p0 2820 LEFT 4 DON'T CUT
-sardinia n26 p1 2848 INTO LEFT 2 DON'T CUT 40
-sardinia n27 p0 2906 RIGHT 2 OPENS KEEP IN
-sardinia n27 p1 2970 AND LEFT 2 40
-sardinia n28 p0 3028 RIGHT 4
-sardinia n28 p1 3072 AND LEFT 2
-sardinia n30 p0 3218 LEFT 2
-sardinia n30 p1 3256 AND RIGHT 4 120
-sardinia n31 p0 3394 RIGHT 3 KEEP IN
-sardinia n31 p1 3452 AND LEFT 4 DON'T CUT 50
+sardinia n15 p0 1834 FLAT RIGHT
+sardinia n15 p1 1876 AND LEFT 5 30
+sardinia n16 p0 1924 FLAT LEFT
+sardinia n16 p1 1962 AND LEFT 5 KEEP IN
+sardinia n18 p0 2072 LEFT 5 KEEP IN
+sardinia n18 p1 2102 INTO RIGHT 4
+sardinia n20 p0 2244 FLAT LEFT
+sardinia n20 p1 2280 AND FLAT RIGHT 40
+sardinia n22 p0 2428 RIGHT 4
+sardinia n22 p1 2462 AND RIGHT 3 DON'T CUT
+sardinia n24 p0 2574 RIGHT 3
+sardinia n24 p1 2594 INTO LEFT 2 KEEP IN
+sardinia n25 p0 2632 RIGHT 4
+sardinia n25 p1 2670 AND LEFT 4 KEEP IN
+sardinia n27 p0 2820 LEFT 4 DON'T CUT
+sardinia n27 p1 2848 INTO LEFT 2 DON'T CUT 40
+sardinia n28 p0 2906 RIGHT 2 OPENS KEEP IN
+sardinia n28 p1 2970 AND LEFT 2 40
+sardinia n29 p0 3028 RIGHT 4
+sardinia n29 p1 3072 AND LEFT 2
+sardinia n31 p0 3218 LEFT 2
+sardinia n31 p1 3256 AND RIGHT 4 120
+sardinia n32 p0 3394 RIGHT 3 KEEP IN
+sardinia n32 p1 3452 AND LEFT 4 DON'T CUT 50
 stage-brrrmeatballen n00 p0 4 LEFT 2
 stage-brrrmeatballen n00 p1 68 INTO SQUARE LEFT
 stage-brrrmeatballen n01 p0 124 RIGHT 3 DON'T CUT
@@ -398,7 +409,9 @@ stage-col-de-fromage n02 p1 354 AND SQUARE RIGHT
 stage-col-de-fromage n03 p0 400 HAIRPIN LEFT
 stage-col-de-fromage n03 p1 458 AND LEFT 4 LONG
 stage-col-de-fromage n05 p0 696 SQUARE LEFT
-stage-col-de-fromage n05 p1 726 INTO RIGHT 3 LONG DON'T CUT 80
+stage-col-de-fromage n05 p1 726 INTO RIGHT 3 LONG DON'T CUT 30
+stage-col-de-fromage n06 p0 824 RIGHT 4 DON'T CUT
+stage-col-de-fromage n06 p1 878 AND SQUARE LEFT KEEP IN OVER CREST 40
 stage-col-de-fromage n08 p0 1086 SQUARE RIGHT
 stage-col-de-fromage n08 p1 1130 INTO SQUARE LEFT
 stage-col-de-fromage n09 p0 1178 HAIRPIN RIGHT DON'T CUT
@@ -455,6 +468,8 @@ stage-llanfairsheepdip n12 p0 1294 LEFT 4
 stage-llanfairsheepdip n12 p1 1340 INTO SQUARE LEFT 60
 stage-llanfairsheepdip n13 p0 1436 LEFT 2
 stage-llanfairsheepdip n13 p1 1476 INTO RIGHT 5
+stage-llanfairsheepdip n14 p0 1524 LEFT 4
+stage-llanfairsheepdip n14 p1 1560 INTO RIGHT 4 KEEP IN 40
 stage-llanfairsheepdip n17 p0 1850 RIGHT 1 KEEP IN
 stage-llanfairsheepdip n17 p1 1900 AND RIGHT 4
 stage-llanfairsheepdip n18 p0 1948 RIGHT 4 DON'T CUT CAUTION CHICANE
@@ -561,6 +576,8 @@ sweaty-lamb n03 p0 310 LEFT 3
 sweaty-lamb n03 p1 344 INTO RIGHT 5 CAUTION WATER 50
 sweaty-lamb n04 p0 422 LEFT 4 VERY LONG TIGHTENS DON'T CUT
 sweaty-lamb n04 p1 558 AND CAUTION CHICANE
+sweaty-lamb n07 p0 924 VERY LONG LEFT 3 TIGHTENS TO 1 DON'T CUT
+sweaty-lamb n07 p1 1094 AND RIGHT 5 70
 sweaty-lamb n08 p0 1181 JUMP
 sweaty-lamb n08 p1 1200 AND LEFT 3 KEEP IN CAUTION
 sweaty-lamb n08 p2 1248 INTO SQUARE RIGHT 70
@@ -588,6 +605,8 @@ turini-1 n17 p0 1700 RIGHT 3 DON'T CUT
 turini-1 n17 p1 1742 AND LEFT 2 30
 turini-1 n18 p0 1798 LEFT 1
 turini-1 n18 p1 1842 INTO FLAT RIGHT 40
+turini-1 n19 p0 1900 FLAT RIGHT DON'T CUT
+turini-1 n19 p1 1956 AND LEFT 4 50
 turini-1 n22 p0 2244 FLAT RIGHT DON'T CUT
 turini-1 n22 p1 2266 INTO LEFT 4
 turini-1 n23 p0 2298 RIGHT 3 TIGHTENS
@@ -619,17 +638,17 @@ turini-2 n15 p1 1828 AND LEFT 2 40
 turini-2 n16 p0 1900 RIGHT 3
 turini-2 n16 p1 1952 AND FLAT LEFT
 turini-2 n17 p0 1978 RIGHT 5
-turini-2 n17 p1 2036 AND RIGHT 2 DON'T CUT 80
-turini-2 n20 p0 2422 RIGHT 4 DON'T CUT
-turini-2 n20 p1 2468 AND RIGHT 2 DON'T CUT 30
-turini-2 n21 p0 2530 LEFT 5
-turini-2 n21 p1 2570 AND RIGHT 5 30
-turini-2 n23 p0 2698 LEFT 3 CAUTION
-turini-2 n23 p1 2732 INTO RIGHT 3 KEEP IN 40
-turini-2 n25 p0 2870 SQUARE RIGHT DON'T CUT
-turini-2 n25 p1 2916 AND SQUARE LEFT 60
-turini-2 n26 p0 2994 LEFT 5
-turini-2 n26 p1 3024 TO FINISH
+turini-2 n17 p1 2036 AND RIGHT 2 DON'T CUT
+turini-2 n21 p0 2422 RIGHT 4 DON'T CUT
+turini-2 n21 p1 2468 AND RIGHT 2 DON'T CUT 30
+turini-2 n22 p0 2530 LEFT 5
+turini-2 n22 p1 2570 AND RIGHT 5 30
+turini-2 n24 p0 2698 LEFT 3 CAUTION
+turini-2 n24 p1 2732 INTO RIGHT 3 KEEP IN 40
+turini-2 n26 p0 2870 SQUARE RIGHT DON'T CUT
+turini-2 n26 p1 2916 AND SQUARE LEFT 60
+turini-2 n27 p0 2994 LEFT 5
+turini-2 n27 p1 3024 TO FINISH
 whaanga n00 p0 70 LEFT 5
 whaanga n00 p1 120 AND RIGHT 4 30
 whaanga n01 p0 166 LEFT 5
@@ -664,4 +683,4 @@ whaanga n20 p0 2086 LEFT 2
 whaanga n20 p1 2132 AND SQUARE RIGHT
 whaanga n21 p0 2168 LEFT 2
 whaanga n21 p1 2216 AND RIGHT 2 250
-# 536 calls, 323 of two or more parts, 656 part clips
+# 549 calls, 336 of two or more parts, 684 part clips

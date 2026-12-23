@@ -83,8 +83,8 @@
   {
    "s": 1258,
    "clip": "n06",
-   "durS": 3.56,
-   "text": "FLAT LEFT LONG KEEP IN AND FLAT RIGHT KEEP IN 1000",
+   "durS": 3.68,
+   "text": "FLAT LEFT LONG KEEP IN AND FLAT RIGHT KEEP IN 400",
    "parts": [
     {
      "s": 1258,
@@ -95,20 +95,32 @@
     {
      "s": 1362,
      "clip": "n06p1",
-     "durS": 2.03,
-     "text": "AND FLAT RIGHT KEEP IN 1000"
+     "durS": 1.98,
+     "text": "AND FLAT RIGHT KEEP IN 400"
     }
    ]
   },
   {
-   "s": 2292,
+   "s": 1740,
    "clip": "n07",
+   "durS": 1.08,
+   "text": "FLAT LEFT 250"
+  },
+  {
+   "s": 2020,
+   "clip": "n08",
+   "durS": 1.17,
+   "text": "FLAT RIGHT 250"
+  },
+  {
+   "s": 2292,
+   "clip": "n09",
    "durS": 1.49,
    "text": "CAUTION CHICANE 250"
   },
   {
    "s": 2550,
-   "clip": "n08",
+   "clip": "n10",
    "durS": 1.02,
    "text": "FLAT OVER FINISH"
   }

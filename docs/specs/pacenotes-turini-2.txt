@@ -1,7 +1,7 @@
 # PACE NOTES - Col de Turnip 2: Hairpin Hullabaloo (turini-2), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 27 calls, 44 corners, 1 point notes over 3044 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"2":13,"3":9,"4":7,"5":5,"6":3,"square":5,"hairpin":2}; apex-speed bands 1:5 2:15 3:9 4:7 5:6 6:2
+# A number at the end of a call is the distance to the next call. 28 calls, 45 corners, 1 point notes over 3044 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"2":13,"3":9,"4":7,"5":6,"6":3,"square":5,"hairpin":2}; apex-speed bands 1:5 2:15 3:9 4:7 5:7 6:2
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0044 m  LEFT 2 LONG KEEP IN 200
@@ -21,7 +21,8 @@
 1698 m  RIGHT 5 60
 1768 m  LEFT 3 CAUTION AND LEFT 2 40
 1900 m  RIGHT 3 AND FLAT LEFT
-1978 m  RIGHT 5 AND RIGHT 2 DON'T CUT 80
+1978 m  RIGHT 5 AND RIGHT 2 DON'T CUT
+2088 m  RIGHT 5 50
 2150 m  LEFT 2 DON'T CUT 150
 2314 m  HAIRPIN LEFT DON'T CUT 80
 2422 m  RIGHT 4 DON'T CUT AND RIGHT 2 DON'T CUT 30

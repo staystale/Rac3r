@@ -259,8 +259,22 @@
   {
    "s": 1900,
    "clip": "n19",
-   "durS": 1.37,
-   "text": "FLAT RIGHT DON'T CUT 80"
+   "durS": 1.99,
+   "text": "FLAT RIGHT DON'T CUT AND LEFT 4 50",
+   "parts": [
+    {
+     "s": 1900,
+     "clip": "n19p0",
+     "durS": 1.07,
+     "text": "FLAT RIGHT DON'T CUT"
+    },
+    {
+     "s": 1956,
+     "clip": "n19p1",
+     "durS": 1.11,
+     "text": "AND LEFT 4 50"
+    }
+   ]
   },
   {
    "s": 2016,
