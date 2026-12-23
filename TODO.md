@@ -8,6 +8,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
 - SLOW START: owner sees the loading bar stall at ~40 % on the full link; _boottime.mjs measuring each switch's start-up cost (foreman).
 - F1-08 'white line': the rim-scrape mark (metalscrape.ts MARK_GOUGE, a pale line laid behind a wheel on its rim on hard ground) - MORNING: ask the owner whether that tyre was flat / wheel on its rim; options leave / tone the gouge down; F1-08 sound = Formula Won's (done, worker/hubfix); loan limit to rep 1000 (done; early limits tighter, told the owner).
+- STREET RACES plan ready (docs/specs/story-street-races.md, GH): MORNING questions 1-9 in the doc; already answered by agreed rules: quitting and RESTART are free (fee refunded), losing is free.
 - LIQUIDS ?oneliquid built (GL); draw shape by measured cost + pictures; simhash on the PC.
 - EDGELESS ?openedge checkpoint 2 (GE): every level, the 250 m reset, fields as real ground, marks via tiles.
 - STORY FLY v2 pre-paint (GF2), SURFACE DRAWING step 1 pixel-identical (GU), CONTAINER spin + alley water zoom (GC), HIGHWAY COSTS proofs (GR), STAGE FIXES (GA: late starters, first call, aityres, stagetiming B), HIGHWAY TRAFFIC items 1-4 (GM4), SPONSOR DRESSING rollout to every track (GV2).
