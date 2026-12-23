@@ -224,6 +224,11 @@ export const FIX = {
   // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left (still
   // built); off, the fly as it was
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
+  // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
+  // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
+  // and on the lift), only those from sponsor deals in Story (none yet); off, nothing shows
+  stickers: atLoad('stickers'),
   // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
   // JCBEE; sponsors.ts): the STYLE
   // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and

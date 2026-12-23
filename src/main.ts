@@ -29,6 +29,7 @@ import { createAudio } from './audio.ts';
 import { FIX } from './core/fixes.ts';
 import { loadSponsorArt } from './sponsors.ts';
 import { withSampleSticker } from './render/stickers.ts';
+import { setStickersOn } from './stickers.ts';
 import { mountSoundTest } from './audiosoundtest.ts';
 import { createGuide } from './guide.ts';
 import { createMenu } from './menu.ts';
@@ -229,9 +230,10 @@ game.audio = shared.audio;
 if (FIX.soundtest) mountSoundTest();
 // ?stickersample=N / ?sponsorboards / ?trackdressing: the sponsor pictures are decoded before the
 // first frame
-if (FIX.stickersample || FIX.sponsorboards || FIX.trackdressing) {
+setStickersOn(!!FIX.stickers);
+if (FIX.stickersample || FIX.stickers || FIX.sponsorboards || FIX.trackdressing) {
   // (?trackdressing also needs the compact emblems: footbridge panels, garage fascias)
-  await loadSponsorArt({ stickers: !!FIX.stickersample || FIX.trackdressing,
+  await loadSponsorArt({ stickers: !!FIX.stickersample || FIX.stickers || FIX.trackdressing,
     onlyApproved: !FIX.stickersample });
 }
 shared.input = createInput(shared.canvas, {
@@ -312,6 +314,7 @@ shared.menu = shared.MENU
       vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle,
       up: () => !!shared.hub && LEVEL.id === 'storyhub',
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
+      carSide: (carId, livery, flank) => shared.renderer.sideView(garageSpec(carId, livery), flank),
       carSprite: (x, livery, wheels) => (typeof x === 'string'
         ? shared.renderer.pixelCarWithWheels(garageSpec(x, livery ?? null)) : wheels
           ? shared.renderer.pixelCarWithWheels(x) : shared.renderer.pixelCar(x))! }) : null;

@@ -361,6 +361,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
   },
   {
+    id: 'stickers',
+    added: '2026-12-23',
+    name: 'Sticker editor: sponsor and maker stickers on your car, and a view switch',
+    where: 'Test link + &stickers=1: a track, GARAGE, STICKERS (beside PAINT and RIMS); PAINT has '
+      + 'the same view buttons; Story: &story=1&storyhub=1, GARAGE, STICKERS',
+    try: 'TEST garage: pick a spot (BONNET, ROOF, BOOT / WING, WINDSCREEN STRIP, DOORS), step '
+      + 'TYPE and BRAND (NONE first): the sticker shows on the lift as you go. TOP / LEFT / RIGHT '
+      + 'turn the car round: DOORS shows on both sides, paint and rims in every view. TRY keeps '
+      + 'it for that car, then race: the stickers are on the car; a door or bonnet knocked off '
+      + 'carries its sticker. STORY garage: STICKERS says they come from sponsor deals.',
+    wrong: 'A sticker off the car or over the glass, the preview not changing with the view, a '
+      + 'sticker lost on TRY, a sticker missing from a part that came off, text overlapping or '
+      + 'off the screen, anything different without the switch.',
+  },
+  {
     id: 'storyhub',
     added: '2026-12-22',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, and the fly there over real scenery',

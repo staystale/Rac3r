@@ -1,0 +1,142 @@
+// menu/stickershop.ts - THE STICKER EDITOR (?stickers; owner 12-22): STICKERS beside RIMS
+// in the paint menu of both garages. A car wears one sticker a spot (BONNET, ROOF, BOOT / WING,
+// WINDSCREEN STRIP, DOORS), shown on the lift as you go; TRY keeps it per car in the profile, as
+// paint is kept, and it is worn in races. TEST garage: any approved sponsor or maker sticker.
+// STORY garage: only those a sponsor deal has given you (story/stickerdeals.ts), none yet.
+import { addButton, addElement, addPane, addStepRow } from './widgets.ts';
+import { addCarView } from './carview.ts';
+import { MENU_COL } from './palette.ts';
+import { saveProfile } from './profile.ts';
+import { storyStore } from '../story/store.ts';
+import { unlockedBrands } from '../story/stickerdeals.ts';
+import { ROSTER } from '../cars.ts';
+import { sponsorImage } from '../sponsors.ts';
+import { PROFILES } from '../render/carprofile.ts';
+import { STICKER_SPOTS, brandOf, cleanStickers, wearableBrands } from '../stickers.ts';
+import { trackCanvas } from '../core/memorybudget.ts';
+import type { Menu } from '../menu.ts';
+import type { SponsorBrand, SponsorTier } from '../sponsors.ts';
+import type { CarStickers, StickerSpot } from '../stickers.ts';
+
+// the tiers' words, in the order the filter steps through them (ALL first)
+const TIER_NAMES: [SponsorTier | '', string][] = [['', 'ALL'], ['local', 'LOCAL'],
+  ['national', 'NATIONAL'], ['big', 'BIG'], ['top', 'TOP'], ['maker', 'CAR MAKERS'],
+  ['tyre', 'TYRES']];
+// the sticker's picture on the screen, art px (22 x 16 at most) x this
+const THUMB_SCALE = 4;
+
+/**
+ * The spots a car has: an open-wheeler has no windscreen and no doors.
+ * @param carId the car
+ * @returns the spots
+ */
+const spotsOf = (carId: string): { id: StickerSpot; name: string }[] =>
+  STICKER_SPOTS.filter((spot) => !PROFILES[carId]?.open
+    || spot.id === 'bonnet' || spot.id === 'roof' || spot.id === 'boot');
+
+/**
+ * The STICKERS screen of a garage car.
+ * @param menu the menu context
+ * @param carId the car
+ * @param back the garage again
+ */
+export function showStickerShop(menu: Menu, carId: string, back: () => void): void {
+  const inStory = !!menu.storyCar;
+  const brands = inStory ? unlockedBrands(storyStore().save) : wearableBrands();
+  const car = ROSTER.find((row) => row.id === carId)!, panel = addPane(menu, true);
+  addElement(panel, 'h2', 'STICKERS · ' + car.name);
+  if (inStory && !brands.length) {
+    addElement(panel, 'div', 'STICKERS COME FROM SPONSOR DEALS. YOU HAVE NONE YET.', 'sub');
+    addButton(menu, panel, '◀ BACK', back);
+    return;
+  }
+  addElement(panel, 'div', inStory ? 'ONLY STICKERS FROM YOUR SPONSOR DEALS'
+    : 'ANY APPROVED STICKER · ONE A SPOT', 'sub');
+  editStickers(menu, { carId, brands, panel, back });
+}
+
+/** What the editor works on. */
+interface Editor { carId: string; brands: SponsorBrand[]; panel: HTMLElement; back: () => void }
+
+/**
+ * The editor's body: the lift, the spots, the brand picker, TRY and BACK.
+ * @param menu the menu context
+ * @param editor the car, the brands it may wear, the pane and where BACK goes
+ */
+function editStickers(menu: Menu, editor: Editor): void {
+  const { carId, brands, panel } = editor, spots = spotsOf(carId);
+  const saved = (menu.profile.livery || {})[carId] || {};
+  const worn: CarStickers = cleanStickers(saved.stickers);
+  const state = { spot: spots[0].id, tier: 0 };
+  const view = addCarView(menu, panel, carId);
+  const spotRow = addElement(panel, 'div', '', 'row');
+  const spotButtons = spots.map((spot) => addButton(menu, spotRow, spot.name, () => {
+    state.spot = spot.id;
+    refresh();
+  }, 'cat'));
+  const box = addElement(panel, 'div', '', 'picker');
+  const tierValue = addStepRow(menu, box, 'TYPE', MENU_COL.good, () => stepTier(-1),
+    () => stepTier(1));
+  const brandValue = addStepRow(menu, box, 'BRAND', MENU_COL.accent, () => stepBrand(-1),
+    () => stepBrand(1));
+  const thumb = trackCanvas(document.createElement('canvas'));
+  thumb.style.cssText = 'image-rendering:pixelated;align-self:center;margin:6px auto;'
+    + 'background:#23262e;border:2px solid #000';
+  panel.appendChild(thumb);
+  const inTier = () => brands.filter((brand) => !TIER_NAMES[state.tier][0]
+    || brand.tier === TIER_NAMES[state.tier][0]);
+  // (the spot's sticker; NONE first, then the tier's brands)
+  const options = (): (SponsorBrand | null)[] => [null, ...inTier()];
+  const current = (): number => Math.max(0, options().findIndex(
+    (brand) => (brand ? brand.id : undefined) === worn[state.spot]));
+  function stepBrand(step: number): void {
+    const list = options(), next = (current() + step + list.length) % list.length;
+    if (list[next]) worn[state.spot] = list[next]!.id;
+    else delete worn[state.spot];
+    refresh();
+  }
+  function stepTier(step: number): void {
+    state.tier = (state.tier + step + TIER_NAMES.length) % TIER_NAMES.length;
+    refresh();
+  }
+  function refresh(): void {
+    spotButtons.forEach((button, index) => {
+      const brand = brandOf(worn[spots[index].id] || '');
+      button.style.outline = spots[index].id === state.spot ? '3px solid ' + MENU_COL.pick : 'none';
+      button.innerHTML = spots[index].name + `<span class="tag" style="color:#9fdc8a">${
+        brand ? brand.name.slice(0, 12) : ''}</span>`;
+    });
+    tierValue.textContent = TIER_NAMES[state.tier][1];
+    const brand = brandOf(worn[state.spot] || '');
+    brandValue.textContent = brand ? brand.name : 'NONE';
+    drawThumb(thumb, brand ? sponsorImage(brand.id, 'sticker') : null);
+    view.show({ ...saved, stickers: { ...worn }, num: 0 });
+  }
+  const buttonRow = addElement(panel, 'div', '', 'row');
+  addButton(menu, buttonRow, 'CLEAR ALL', () => {
+    for (const spot of STICKER_SPOTS) delete worn[spot.id];
+    refresh();
+  });
+  addButton(menu, buttonRow, 'TRY ✓', () => {
+    menu.profile.livery = menu.profile.livery || {};
+    menu.profile.livery[carId] = { ...saved, stickers: { ...worn } };
+    saveProfile(menu.profile);
+    editor.back();
+  }, 'go');
+  addButton(menu, panel, '◀ BACK', editor.back);
+  refresh();
+}
+
+/**
+ * The sticker's own picture, enlarged without smoothing.
+ * @param canvas the picture's canvas
+ * @param image the sticker, or null (none: an empty box)
+ */
+function drawThumb(canvas: HTMLCanvasElement, image: HTMLImageElement | null): void {
+  const wide = image ? image.naturalWidth : 22, high = image ? image.naturalHeight : 16;
+  canvas.width = wide * THUMB_SCALE;
+  canvas.height = high * THUMB_SCALE;
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  if (image) ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+}

@@ -1,6 +1,7 @@
 import { LEVELS } from '../world/levels/index.ts';
 import { ROSTER } from '../cars.ts';
 import type { CarLevels } from '../carlevels.ts';
+import type { CarStickers } from '../stickers.ts';
 
 const KEY = 'carsim.profile.v1';
 
@@ -9,6 +10,7 @@ const KEY = 'carsim.profile.v1';
 // render/wheelface.ts)
 export interface Livery {
   paint?: string; trim?: string; third?: string; rims?: string; spokes?: string; num?: number;
+  stickers?: CarStickers;   // ?stickers: a brand id by spot (stickers.ts)
 }
 
 /** The player profile, as saved on the device. */

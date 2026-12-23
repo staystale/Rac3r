@@ -782,7 +782,7 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     },
     get standInFrame() { return tileState.standIn; },
     pixelCar,                           // for tools/spritesheet.mjs
-    pixelCarWithWheels: ctx.pixelCarWithWheels,   // for the garage
+    pixelCarWithWheels: ctx.pixelCarWithWheels, sideView: ctx.sideView,   // for the garage
     get tileCount() { return ctx.tiles.size; }, ...makeDebugTools(ctx), ...loadingHelpers(ctx),
   };
 }
