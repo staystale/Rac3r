@@ -59,9 +59,18 @@ const HORSEBOX_PROFILE: CarProfile = { len: 3.4, glass: [0, 0],
   windows: [[0.2, 0.3, 1.65, 2.05], [0.42, 0.52, 1.65, 2.05], [0.9, 0.96, 1.6, 2.1]],
   roof: [[0, 0.55], [0.012, 2.15], [0.05, 2.3], [0.84, 2.3], [0.93, 2.2], [0.985, 1.9], [1, 1.1]] };
 
+/**
+ * The small box trailer from the side (physics/towbodies.ts: 2.4 m long): the floor 0.45 m up,
+ * steel sides to 0.95 m, a tarp heap at the nose end, no glass.
+ */
+const BOXTRAILER_PROFILE: CarProfile = { len: 2.4, glass: [0, 0], windows: [],
+  roof: [[0, 0.45], [0.01, 0.95], [0.5, 0.95], [0.56, 1.15], [0.9, 1.15], [0.95, 0.95],
+    [0.99, 0.95], [1, 0.6]] };
+
 /** Each cargo's roof line (the curtainsider's own is the plain trailer's). */
 const PROFILES: Record<string, CarProfile> = {
   caravan: CARAVAN_PROFILE,
+  boxtrailer: BOXTRAILER_PROFILE,
   horsebox: HORSEBOX_PROFILE,
   'flatbed-pipes': loaded(0.07, 0.92, 2.7),
   'flatbed-pallets': loaded(0.06, 0.93, 3.0),
@@ -85,7 +94,8 @@ const ROUND: Record<string, number> = {
   'flatbed-pipes': 0.35, 'flatbed-pallets': 0.08, 'flatbed-container': 0.04, box: 0.05,
   'tanker-fuel': 0.95, 'tanker-milk': 0.95, 'tanker-oil': 0.95, 'haulage-logs': 0.3,
   'military-tarp': 0.55,
-  'transporter-loaded': 0.1, 'transporter-empty': 0.1, caravan: 0.12, horsebox: 0.1,
+  'transporter-loaded': 0.1, 'transporter-empty': 0.1, caravan: 0.12,
+  horsebox: 0.1, boxtrailer: 0.05,
 };
 
 /**
@@ -319,9 +329,32 @@ function horseboxSide(paint: Paint, frame: Frame, stripe: number): void {
   paint(frame.len - 2, rowOf(frame, 1.35), 2, 2, 0xe2a02c);
 }
 
+/**
+ * The small box trailer's side: galvanised panel with its ribs, the top rail, the corner posts,
+ * the mudguard over the one wheel and the tail lamp.
+ * @param paint the painter
+ * @param frame the measures
+ */
+function boxtrailerSide(paint: Paint, frame: Frame): void {
+  const { scale } = frame;
+  paint(0, rowOf(frame, 0.95), frame.len, scale * 0.5, 0x8d939c);
+  for (let rib = 1; rib < 8; rib++) {
+    paint(colOf(frame, rib / 8), rowOf(frame, 0.95), 1, scale * 0.5, 0x6d737c);
+  }
+  paint(0, rowOf(frame, 0.95), frame.len, 2, 0xc9ced6);
+  paint(0, rowOf(frame, 0.45) - 1, frame.len, 2, 0x2f3238);
+  // (the mudguard over the one wheel, 0.4 of the length from the tail)
+  const guard = colOf(frame, 0.4) - scale * 0.42;
+  paint(guard, rowOf(frame, 0.78), scale * 0.84, scale * 0.12, 0x3b4048);
+  paint(guard + 2, rowOf(frame, 0.66), scale * 0.8, scale * 0.2, 0x14151a);
+  paint(0, rowOf(frame, 0.8), 2, 3, 0xc8342a);
+  paint(frame.len - 2, rowOf(frame, 0.8), 2, 2, 0xe2a02c);
+}
+
 /** The towed bodies' sides (physics/towbodies.ts looks), each with its stripe's own default. */
 const TOW_SIDES: Record<string, [(paint: Paint, frame: Frame, stripe: number) => void, string]> = {
   caravan: [caravanSide, '#2f7d8c'], horsebox: [horseboxSide, '#2c4f7a'],
+  boxtrailer: [boxtrailerSide, '#9aa0a8'],
 };
 
 /** A cargo trailer's side by its cargo id. */

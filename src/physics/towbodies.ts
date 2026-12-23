@@ -52,6 +52,13 @@ export const TOW_BODIES: TowBody[] = [
     drawbarM: 1.1, widthM: 1.95, trackM: 1.7, massKg: 1700, noseShare: 0.07, cgM: 1.3, axles: 2,
     axleSpreadM: 1.1, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.55,
     paint: '#e4e6e8', stripe: '#2c4f7a' },
+  // a small open box (cage) trailer: 600 kg laden (EST: about 180 kg empty and 420 kg of load,
+  // under the 750 kg a car may pull without trailer brakes), one axle, no brakes, the ball
+  // carrying 10 % (the guides say 5-7 % for a caravan, more for a light trailer), a low load
+  { id: 'box-trailer', name: 'BOX TRAILER · SMALL, UNBRAKED', look: 'boxtrailer', bodyM: 2.4,
+    drawbarM: 1.0, widthM: 1.5, trackM: 1.4, massKg: 600, noseShare: 0.1, cgM: 0.65, axles: 1,
+    axleSpreadM: 0, brakes: 'none', corneringPerLoad: 9, hitchMaxDeg: 70, drawAheadM: 0.5,
+    paint: '#9aa0a8', stripe: '#9aa0a8' },
 ];
 
 /**
