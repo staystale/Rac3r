@@ -186,8 +186,10 @@ async function accept() {
   check(`${TAG} nothing moved before ACCEPT`, (await saved(page)).money === before.money);
   const pay = money(text, 'PAID');
   const after = money(text, 'MONEY AFTER');
-  check(`${TAG} PAID £${pay} - repairs - fines = money after £${after}`,
-    after === before.money + pay - bill - fines);
+  const allFines = [...text.matchAll(/FINE · [A-Z0-9 ]+ -£([0-9,]+)/g)].reduce((sum, hit) =>
+    sum + Number(hit[1].replace(/,/g, '')), 0);
+  check(`${TAG} PAID £${pay} - repairs - every fine = money after £${after}`,
+    after === before.money + pay - bill - allFines);
   if (MODE === 'retry') return retry(page, before);
   await press(page, /^ACCEPT/);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
