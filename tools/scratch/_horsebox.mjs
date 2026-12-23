@@ -129,6 +129,9 @@ for (const [width, height] of [[844, 390]]) {
     }, degrees);
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}horsebox-${name}-${width}x${height}.png` });
+    // (the horse box and the car's tail, enlarged: the whole picture is small at game zoom)
+    await page.screenshot({ path: `${OUT}horsebox-${name}-close.png`,
+      clip: { x: 235, y: 145, width: 190, height: 110 } });
     console.log('shot', name);
   }
   await context.close();

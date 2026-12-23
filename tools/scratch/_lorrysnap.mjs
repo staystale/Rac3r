@@ -6,6 +6,8 @@
 // its pin, rolling, wrecked, lane change. Nothing in the game is changed.
 // node tools/scratch/_lorrysnap.mjs   SECS=120 SPEED=110 SEEDS=1,2,3 PRESETS=motorway,dual,walled
 import { makeCar, PHYSICS_STEP_SECONDS as dt } from '../../src/vehicle.ts';
+import { carContact, carContacts } from '../../src/contact.ts';
+import { hit } from '../../src/damage.ts';
 import * as L from '../../src/lab.ts';
 import * as H from '../../src/highway.ts';
 import { createTraffic } from '../../src/traffic.ts';
@@ -19,12 +21,35 @@ const PRESETS = (process.env.PRESETS || 'motorway,dual,walled').split(',');
 const STYLE = process.env.STYLE || 'Mrig';
 // rad/s of spin a hit puts on a trailer (KICK=1.5: a car glancing a lorry's trailer)
 const KICK = +(process.env.KICK || 0);
+// RAM=1: the player (still placed on the road, as above) is also a body in the contact pass: it
+// comes up alongside the nearest rig and sideswipes its trailer (contacts resolved as game/sim.ts
+// does), then drives on - the case a hit's spin comes from
+const RAM = process.env.RAM === '1';
 const JUMP_DEG = +(process.env.JUMP_DEG || 20);
 // m a trailer moves in one step (110 km/h is 0.25 m) before it counts as put somewhere new
 const TELEPORT_M = 3;
 const VIEW_AHEAD = 100, VIEW_BEHIND = 35, VIEW_SIDE = 30;
+// m the sideswiper's centre is from the trailer's (a car 1.8 m and a trailer 2.55 m wide touch
+// under 2.2), and the sideways speed it moves at
+const OVERLAP_M = +(process.env.OVERLAP_M || 1.5), RAM_RATE = 1.5;
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const deg = (rad) => (rad * 57.2958).toFixed(1);
+
+/**
+ * The sideswiping player's lane offset: beside the lorries, then across so that its body overlaps
+ * the nearest rig's trailer as it comes alongside (a glancing hit), then back.
+ */
+function ramOffset(tr, geo, pS, now) {
+  const rig = tr.list.filter((slot) => slot.rig && slot.car.trailer && !slot.parked
+    && slot.s > pS - 30 && slot.s < pS + 200).sort((one, two) => one.s - two.s)[0];
+  let aim = geo.centres[1] ?? geo.centres[0];
+  if (rig) {
+    const length = rig.car.trailer.spec.lf + rig.car.trailer.spec.len;
+    const gap = pS - rig.s;   // + : the player is ahead of the cab
+    if (gap < 12 && gap > -length - 6) aim = rig.off + OVERLAP_M;
+  }
+  return now + Math.max(-RAM_RATE * dt, Math.min(RAM_RATE * dt, aim - now));
+}
 
 /** One run; returns { steps, rigSteps, rigs, events, carriedHitch } */
 function run(preset, seed) {
@@ -35,9 +60,10 @@ function run(preset, seed) {
   L.LEVELS.push(lv);
   L.setLevel(lv.id);
   const geo = H.laneGeo(lv._cfg), me = makeCar('saloon-rwd');
+  let rammed = new Set();
   const tr = createTraffic({ rnd });
   let pS = H.roadFrame(lv, lv.spawn.x, lv.spawn.y, null).s;
-  const pOff = geo.centres[Math.floor(geo.centres.length / 2)];
+  let pOff = geo.centres[Math.floor(geo.centres.length / 2)];
   const place = () => {
     const pose = H.roadPose(lv, pS, pOff);
     Object.assign(me, { x: pose.x, y: pose.y, heading: pose.h, vx: Math.cos(pose.h) * SPEED,
@@ -50,21 +76,32 @@ function run(preset, seed) {
     return !frame || Math.abs(frame.off - pOff) < VIEW_SIDE;
   };
   place();
+  if (RAM) pOff = geo.centres[1] ?? pOff;
+  place();
   H.stepHighway(lv, me);
   tr.reset(lv, 1, trafficStyleOf(STYLE));
-  // (a load thrown clear by a hit would need the world's loose objects: not made here, so its
-  // pieces are dropped - the heading is what is measured)
-  const stepRig = (car, brake, step) => {
-    if (car.trailer.load) car.trailer.load.out.length = 0;
-    stepRigTrailer(car, brake, step, { cones: null, traffic: tr, rnd });
-  };
-  const out = { steps: 0, rigSteps: 0, rigs: new Set(), events: [], handover: [], teleports: 0, kicked: 0 };
+  // (a load thrown clear lands in a bare list of loose objects: only the heading is measured)
+  const loose = { list: [], add(item) { this.list.push(item); } };
+  const stepRig = (car, brake, step) => stepRigTrailer(car, brake, step,
+    { cones: loose, traffic: tr, rnd });
+  const out = { steps: 0, rigSteps: 0, rigs: new Set(), events: [], handover: [], teleports: 0, kicked: 0, trace: [] };
   const last = new Map();   // slot -> { heading, phys, hitch }
   for (let t = 0; t < SECS; t += dt) {
     pS += SPEED * dt;
+    if (RAM) pOff = ramOffset(tr, geo, pS, pOff);
     place();
     H.stepHighway(lv, me);
     tr.step(dt, { player: me, others: [], visible: vis, stepRig });
+    if (RAM) {
+      const all = [me, ...tr.cars], startVel = all.map((car) => [car.vx, car.vy]);
+      for (const slot of tr.list) {
+        const body = slot.rig && slot.car.trailer;
+        if (body && (carContact(me, body) || carContact(me, slot.car))) rammed.add(slot);
+      }
+      carContacts(all);
+      all.forEach((car, at) => hit(car, startVel[at][0], startVel[at][1]));
+      if (Math.round(t / dt) % 600 === 0) out.trace.push(`${t.toFixed(0)}s off ${H.roadFrame(lv, me.x, me.y, null).off.toFixed(1)} v ${(Math.hypot(me.vx, me.vy) * 3.6).toFixed(0)}`);
+    }
     out.steps++;
     for (const slot of tr.list) {
       const trailer = slot.rig && slot.car.trailer;
@@ -101,6 +138,7 @@ function run(preset, seed) {
       last.set(slot, { x: trailer.x, y: trailer.y, heading: trailer.heading, phys: slot.phys, hitch });
     }
   }
+  out.rammed = rammed.size;
   return out;
 }
 
@@ -110,6 +148,7 @@ for (const preset of PRESETS) for (const seed of SEEDS) {
   teleports += out.teleports; kicked += out.kicked; steps += out.steps; rigSteps += out.rigSteps; rigs += out.rigs.size;
   for (const event of out.events) events.push({ preset, seed, ...event });
   handover.push(...out.handover.map((item) => ({ preset, seed, ...item })));
+  if (RAM) console.log(`  player: ${out.trace.join(' | ')}; rigs touched ${out.rammed}`);
   console.log(`${preset} seed ${seed}: ${out.rigs.size} rigs, ${out.rigSteps} rig-steps, `
     + `${out.events.length} jumps over ${JUMP_DEG} deg, ${out.handover.length} real->carried `
     + `handovers`);
