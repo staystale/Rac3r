@@ -42,14 +42,14 @@ try {
     await page.locator('#menu button', { hasText: 'TRAFFIC MIX' }).evaluate((el) => el.scrollIntoView(
       { block: 'center' }));
     await page.screenshot({ path: `${OUT}pick-start-${WIDTH}x${HEIGHT}.png` });
-    await tap('TRAFFIC MIX'); await tap('TRAFFIC MIX');
+    for (let step = 0; step < 3; step++) await tap('TRAFFIC MIX');
     for (let step = 0; step < 4; step++) await tap('TRAFFIC DRIVING');
     const after = await page.locator('#menu button', { hasText: 'TRAFFIC ' }).allTextContents();
     console.log('after: ' + after.join(' | '));
     check(`${WIDTH}x${HEIGHT} the buttons step`, after.join('|').includes('MORE BUSES')
       && after.join('|').includes('DRIFTING'));
     await page.screenshot({ path: `${OUT}pick-set-${WIDTH}x${HEIGHT}.png` });
-    await page.locator('#menu button.go, #menu button', { hasText: /START|GO|DRIVE/ }).first().click();
+    await page.locator('#menu button.go, #menu button', { hasText: 'LAUNCH' }).first().click();
     await page.waitForFunction("window.__game.level && window.__game.level.endless", null,
       { timeout: 300000 });
     await page.waitForTimeout(4000);
