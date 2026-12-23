@@ -26,7 +26,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GC: ?steepsheen - water sheen at 45 deg (owner chose a), measure spread x4 smaller, renderhash, pictures.
 - GE: reset not changed by openedge; the long throwback is the old shortcut hold (drivenspot.ts). Owner chose (a): ?resetrejoin; + report how shortcuts are treated today.
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
-- GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
+- GR (worker/runcosts fe1575ad): street races menus, spec limits, settlement built; NOT merged: switch to GM4 shared offers/lengths, headless AI measure 3/10/20 rivals, frame cost, outside-car click-through.
 - GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
 - GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
 - GT2: DRUNK DRIVERS MERGED 0ec8ffd8 (asleep hit ~1 per 100 drifts, small sample - tell owner).
