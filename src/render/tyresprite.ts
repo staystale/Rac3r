@@ -83,6 +83,8 @@ const REAL_SIZE_PX = faceSize(REAL_GEO), REAL_OUTER_PX = REAL_GEO.outer;
 
 // the rack stack's steel centre: light, so a small stack reads as a tyre round a bright rim
 const RACK_STEEL = '#a6acb8';
+// a rack stack this many px across or fewer is drawn as the plain tiny disc
+const TINY_STACK_PX = 9;
 
 // the rubber's two colours (tread edge, sidewall) at each wear level: new, worn, nearly gone
 // (greyer and paler as the rubber fades)
@@ -159,8 +161,29 @@ function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
 function scaledRealStack(make: MakeSprite, cone: RenderCone, pxPerSpritePx: number): ObjSprite {
   const geo = realWheel(TYRE_DIA_M, TYRE_DIA_M * TYRE_RIM_SHARE, SPRITE_PPM * pxPerSpritePx);
   const size = Math.max(5, faceSize(geo));
+  if (size <= TINY_STACK_PX) return tinyRealStack(make, cone, size);
   return make('rack-real|' + size + '|' + realKey(true, cone), size,
     (ctx) => paintRealTyre(ctx, size, geo, true, cone, true));
+}
+
+/**
+ * ?realtyres: a rack stack only a few pixels across: a dark ring, a whole light steel centre
+ * and one pixel of the brand colour on the ring (a wheel face has no room at this size).
+ * @param make the sprite cache
+ * @param cone the stack (its wear and brand)
+ * @param size the pixels across
+ * @returns the sprite
+ */
+function tinyRealStack(make: MakeSprite, cone: RenderCone, size: number): ObjSprite {
+  const worn = wearLevel(cone.wear), brand = cone.brand;
+  return make('rack-tiny|' + size + '|' + worn + (brand ? '|' + brand : ''), size, (ctx) => {
+    const half = size / 2;
+    paintDisc(ctx, size, half, WORN_RUBBER[worn][0]);
+    paintDisc(ctx, size, half - 1, WORN_RUBBER[worn][1]);
+    paintDisc(ctx, size, half - 1.6, RACK_STEEL);
+    ctx.fillStyle = brand ? toneBrand(brand, '#2a2c33') : '#f2c94c';
+    ctx.fillRect(Math.round(half), 1, 1, 1);
+  });
 }
 
 /**
