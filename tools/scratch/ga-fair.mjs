@@ -112,6 +112,9 @@ try {
         k: c._projK ? +c._projK.toFixed(3) : null, skill: c._traits ? +c._traits.skill.toFixed(2) : null,
         start: e.start, time: e.finish != null ? +e.time.toFixed(1) : null, prog: Math.round(c._prog ?? -1),
         ratio: e.finish != null && c._predRaw ? +(e.time / c._predRaw).toFixed(3) : null,
+        // the unfinished car's pace so far: its time on the stage / its plan's time to where it is
+        rnow: e.finish == null && c._predAt && e.start != null && c._prog > 50
+          ? +((f.t - e.start) / c._predAt(Math.min(c._prog, FIN))).toFixed(2) : null,
         off: s ? +s.off.toFixed(1) : 0, still: s ? +s.still.toFixed(1) : 0, roll: s ? +s.roll.toFixed(1) : 0,
         dmgMax: s ? +s.dmgMax.toFixed(2) : 0, bill: Math.round(c.dmgBill || 0), resets: s ? s.resets : [],
       };
