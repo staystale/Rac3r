@@ -13,7 +13,9 @@ import type { Driver } from '../ai/policeHeat.ts';
 import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { LEVEL } from '../world/state.ts';
 import { doReset } from './session.ts';
-import { game, hwLevel } from './state.ts';
+import { FIX } from '../core/fixes.ts';
+import { endStoryRunAs, noteStoryFine } from '../story/storyrun.ts';
+import { game, hwFlow, hwLevel } from './state.ts';
 import type { AiEntry } from './state.ts';
 import type { TrafficCar } from '../ai/types.ts';
 
@@ -135,7 +137,22 @@ function bustPlayer(stars: number) {
   // (the card is the news: a notice from before the reset - BACK TO THE ROAD, pushed off it -
   // would stay up 2.2 s over the reset car)
   game.notice = null;
-  doReset();
+  if (FIX.storycosts && hwFlow()?.state === 'racing') endRunBusted(stars, fine);
+  else doReset();
+}
+
+/**
+ * BUSTED with ?storycosts: the run ends unpaid, with no restart (Story and Test alike); a Story
+ * run's bill gets the fine and the rep it loses is shown on the results.
+ * @param stars the heat when you were caught, 1-3
+ * @param fine the fine, £
+ */
+function endRunBusted(stars: number, fine: number) {
+  noteStoryFine({ kind: 'bust', what: 'BUSTED ' + stars + (stars > 1 ? ' STARS' : ' STAR'),
+    amount: fine, stars });
+  endStoryRunAs('busted', game.car);
+  game.flowDoneAt = performance.now();
+  hwFlow()!.end!('busted');
 }
 
 /**

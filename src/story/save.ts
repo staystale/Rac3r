@@ -44,6 +44,8 @@ export type ConditionId = typeof CONDITION_IDS[number];
 
 /** A set of tyres: which tyre, and the wear of each (FL FR RL RR, 0-1). */
 export interface TyreSet { tyre: string; wear: number[] }
+// pounds: the most a car's owed repairs may read, and the parts it keeps hurt shares of
+const OWED_TOP = 10_000_000, HURT_PARTS = 4;
 // the most sets a pasted code may put on the rack: the biggest home's (story/homes.ts)
 const RACK_GUARD = 100;
 
@@ -54,6 +56,9 @@ const RACK_GUARD = 100;
  */
 export interface OwnedCar {
   id: string; carId: string; condition: ConditionId; levels: CarLevels; set?: TyreSet;
+  /** ?storycosts: pounds still owed for repairs and fines (the car is locked), and which parts
+   * were hurt (engine, body, suspension, quality: 0-1) */
+  owed?: number; hurt?: number[];
 }
 
 /**
@@ -268,6 +273,20 @@ const setField = (value: unknown): { set?: TyreSet } => {
 };
 
 /**
+ * The repairs a car still owes, from anything: nothing unless a positive sum was owed.
+ * @param data the parsed car
+ * @returns the fields
+ */
+function owedField(data: Record<string, unknown>): { owed?: number; hurt?: number[] } {
+  const owed = typeof data.owed === 'number' && data.owed > 0 ? Math.min(OWED_TOP,
+    Math.round(data.owed)) : 0;
+  if (!owed) return {};
+  const hurt = (Array.isArray(data.hurt) ? data.hurt : []).slice(0, HURT_PARTS)
+    .map((part) => (typeof part === 'number' ? Math.min(1, Math.max(0, part)) : 0));
+  return { owed, hurt };
+}
+
+/**
  * The shared tyre rack from anything: at most RACK_GUARD sets, the newest kept.
  * @param value the parsed rack
  * @returns the sets, oldest first
@@ -305,7 +324,7 @@ function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
     if (!carUid || used.has(carUid)) carUid = freshCarId(used);
     used.add(carUid);
     cars.push({ id: carUid, carId, ...toCondition(carId, isOld ? oldFleet[carId] : data),
-      ...setField(data.set) });
+      ...setField(data.set), ...owedField(data) });
   }
   return cars;
 }
