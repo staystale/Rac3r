@@ -94,6 +94,23 @@ const RESET_FADE_S = 0.25;
 export const CRASH_LOG: CrashLogEntry[] = [];
 
 /**
+ * What the crash banks hold (the silence check, tools/soundsilence.mjs reads it).
+ * @returns the load state and, per decoded file, its length (s) and peak
+ */
+export function crashBankDebug(): { state: string; files: Record<string, [number, number]> } {
+  const files: Record<string, [number, number]> = {};
+  const describe = (name: string, buffer: AudioBuffer) => {
+    const data = buffer.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+    files[name] = [buffer.duration, peak];
+  };
+  for (const [key, buffer] of Object.entries(BANK)) describe('crash:' + key, buffer);
+  for (const [key, buffer] of Object.entries(LAYER_BANK)) describe('layer:' + key, buffer);
+  return { state: bankState, files };
+}
+
+/**
  * Loads the crash files once (the manifest's crash keys).
  * @param ctx the audio context
  * @returns when they are loaded
