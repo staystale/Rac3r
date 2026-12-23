@@ -56,6 +56,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GitHub checks failed every push since 12-20 (menucheck MAIN MENU at 844x390; thumbcheck storyhub thumbnail). Worker GQ on it (worker/menufix). READ EVERY CI RESULT after a push from now on.
 
 ## REMINDER FOR THE OWNER (12-23)
+- Owner 12-23 evening: NO ITCH yet - payouts, labels, sticker fixes etc. first. Ask again after.
+- ASK AGAIN later: drunk drivers stronger (b)?
 - When water, fuel, milk and oil all look the same as they wipe off and spread (the SMALL-SQUARE style, worker GL), REMIND the owner about pushing to itch, and ASK first (never push without his yes).
 
 ## 000. 12-22 DAY (foreman) - running and next
