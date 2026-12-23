@@ -8,6 +8,7 @@
 import { shade } from '../render.ts';
 import { SPRITE_PPM } from './shared.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { paintHorseBody } from './horseboxsprite.ts';
 import type { CarSprite, RenderCarSpec } from './types.ts';
 
 const GLASS = '#15171d', GLASS_HI = '#3d4658', STEEL = '#3b4048', STEEL_HI = '#6b7380',
@@ -16,7 +17,7 @@ const GLASS = '#15171d', GLASS_HI = '#3d4658', STEEL = '#3b4048', STEEL_HI = '#6
   FAN_FRAME = '#8d939d', FAN = '#cfd3d9';
 
 /** The painting helpers over one canvas: a block on the art grid (x from the rear, y a side). */
-interface Pen {
+export interface Pen {
   block: (x: number, y: number, width: number, height: number, col: string) => void;
   clear: (x: number, y: number) => void;
 }
@@ -140,6 +141,9 @@ export function paintCaravanSprite(spec: RenderCarSpec): CarSprite {
     clear: (x, y) => ctx.clearRect(2 + x, 2 + y, 1, 1),
   };
   paintDrawbar(pen, bodyPx, barPx, Math.round((widthPx - 1) / 2));
-  paintBody(pen, bodyPx, widthPx, { paint: spec.paint, stripe: spec.trim });
+  const look = (spec as RenderCarSpec & { tow: { look?: string } }).tow.look;
+  // (each towed body paints its own roof; the drawbar is the same A-frame)
+  const body = look === 'horsebox' ? paintHorseBody : paintBody;
+  body(pen, bodyPx, widthPx, { paint: spec.paint, stripe: spec.trim });
   return { c: canvas, Lp: bodyPx + barPx, Wp: widthPx };
 }

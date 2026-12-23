@@ -18,8 +18,12 @@ const REVERSE_MPS = 4 / 3.6;
 const SPEEDS_KPH = [50, 70, 80, 90, 100, 110, 120];
 const nose = process.env.NOSE ? Number(process.env.NOSE) : null;
 const corner = process.env.CA ? Number(process.env.CA) : null;
-if (nose !== null) TOW_BODIES[0].noseShare = nose;
-if (corner !== null) TOW_BODIES[0].corneringPerLoad = corner;
+// BODY=horsebox-two: another body's row (default the caravan's)
+const BODY = process.env.BODY || 'caravan-single';
+const row = TOW_BODIES.find((body) => body.id === BODY);
+console.log(`BODY ${row.name}: ${row.massKg} kg, nose ${row.noseShare}, ${row.axles} axle(s), ${row.brakes} brakes`);
+if (nose !== null) row.noseShare = nose;
+if (corner !== null) row.corneringPerLoad = corner;
 
 const drive = (steer, throttle, brake = 0, reverse = 0) => ({ steer, throttle, brake,
   handbrake: 0, reverse });
@@ -33,7 +37,7 @@ function rig(carId, towing = true, brakes = null) {
   reset(car, 0, 0, 0);
   car.surface = SURFACES.tarmac;
   if (towing) {
-    const body = attachTowBody(car, 'caravan-single');
+    const body = attachTowBody(car, BODY);
     body.surface = SURFACES.tarmac;
     if (brakes) body.spec.tow.brakes = brakes;
   }

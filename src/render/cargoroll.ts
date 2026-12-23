@@ -50,9 +50,19 @@ const CARAVAN_PROFILE: CarProfile = { len: 3.95, glass: [0, 0],
   windows: [[0.12, 0.3, 1.55, 2.1], [0.45, 0.62, 1.55, 2.1], [0.89, 0.97, 1.6, 2.15]],
   roof: [[0, 0.45], [0.012, 2.3], [0.04, 2.5], [0.93, 2.5], [0.985, 2.3], [1, 1.2]] };
 
+/**
+ * The two-horse box from the side (physics/towbodies.ts: 3.4 m long): the floor 0.55 m up, a roof
+ * 2.3 m high rounding off at the tail and the nose, the horses' small high windows and the tack
+ * room's window.
+ */
+const HORSEBOX_PROFILE: CarProfile = { len: 3.4, glass: [0, 0],
+  windows: [[0.2, 0.3, 1.65, 2.05], [0.42, 0.52, 1.65, 2.05], [0.9, 0.96, 1.6, 2.1]],
+  roof: [[0, 0.55], [0.012, 2.15], [0.05, 2.3], [0.84, 2.3], [0.93, 2.2], [0.985, 1.9], [1, 1.1]] };
+
 /** Each cargo's roof line (the curtainsider's own is the plain trailer's). */
 const PROFILES: Record<string, CarProfile> = {
   caravan: CARAVAN_PROFILE,
+  horsebox: HORSEBOX_PROFILE,
   'flatbed-pipes': loaded(0.07, 0.92, 2.7),
   'flatbed-pallets': loaded(0.06, 0.93, 3.0),
   'flatbed-container': loaded(0.04, 0.95, 3.85),
@@ -75,7 +85,7 @@ const ROUND: Record<string, number> = {
   'flatbed-pipes': 0.35, 'flatbed-pallets': 0.08, 'flatbed-container': 0.04, box: 0.05,
   'tanker-fuel': 0.95, 'tanker-milk': 0.95, 'tanker-oil': 0.95, 'haulage-logs': 0.3,
   'military-tarp': 0.55,
-  'transporter-loaded': 0.1, 'transporter-empty': 0.1, caravan: 0.12,
+  'transporter-loaded': 0.1, 'transporter-empty': 0.1, caravan: 0.12, horsebox: 0.1,
 };
 
 /**
@@ -266,8 +276,61 @@ function caravanSide(paint: Paint, frame: Frame, stripe: number): void {
   paint(frame.len - 2, rowOf(frame, 1.15), 2, 2, 0xe2a02c);
 }
 
+/**
+ * The horse box's side: the dark kick board with its two wheel arches and the tyres' tops, the
+ * stripe, the rear ramp's hinge seam, the horses' window bars, the tack room's door and handle.
+ * @param paint the painter
+ * @param frame the measures
+ * @param stripe the stripe colour
+ */
+function horseboxSide(paint: Paint, frame: Frame, stripe: number): void {
+  const { scale } = frame, metre = (share: number) => share * frame.len;
+  paint(0, rowOf(frame, 1.05), frame.len, scale * 0.5, 0x555b65);
+  paint(0, rowOf(frame, 1.05) + scale * 0.5, frame.len, 1, 0x2a2d34);
+  // the wheel arches (the axles 1.1 m apart, behind the middle by the nose share's lever)
+  for (const share of [0.276, 0.6]) {
+    const left = metre(share) - scale * 0.42;
+    paint(left, rowOf(frame, 0.95), scale * 0.84, scale * 0.42, 0x1c1e23);
+    paint(left + scale * 0.1, rowOf(frame, 0.8), scale * 0.64, scale * 0.27, 0x14151a);
+    paint(left + scale * 0.32, rowOf(frame, 0.7), scale * 0.2, scale * 0.12, 0x6b7380);
+  }
+  paint(colOf(frame, 0.02), rowOf(frame, 1.85), colOf(frame, 0.96), Math.max(2, scale * 0.1),
+    stripe);
+  paint(0, rowOf(frame, 2.3), colOf(frame, 0.95), 1, 0xf6f4ec);
+  // the rear ramp's seam and hinge
+  paint(colOf(frame, 0.045), rowOf(frame, 2.2), 1, rowOf(frame, 0.6) - rowOf(frame, 2.2), 0x6d727a);
+  paint(colOf(frame, 0.045), rowOf(frame, 1.2), 3, 2, 0xcbd0d6);
+  // bars across the horses' windows
+  for (const [from, upto] of [[0.2, 0.3], [0.42, 0.52]]) {
+    for (let bar = 0; bar < 3; bar++) {
+      paint(colOf(frame, from + (upto - from) * (bar + 0.5) / 3), rowOf(frame, 2.05), 1,
+        scale * 0.4, 0x9aa0aa);
+    }
+  }
+  // the tack room's door and handle
+  const door = colOf(frame, 0.72), wide = colOf(frame, 0.12), top = rowOf(frame, 2.05);
+  const tall = rowOf(frame, 0.75) - top;
+  paint(door, top, wide, 1, 0x7d838c);
+  paint(door, top + tall, wide, 1, 0x7d838c);
+  paint(door, top, 1, tall, 0x7d838c);
+  paint(door + wide - 1, top, 1, tall, 0x7d838c);
+  paint(door + wide - 4, rowOf(frame, 1.4), 2, 3, 0xcbd0d6);
+  paint(0, rowOf(frame, 1.35), 2, 3, 0xc8342a);
+  paint(frame.len - 2, rowOf(frame, 1.35), 2, 2, 0xe2a02c);
+}
+
+/** The towed bodies' sides (physics/towbodies.ts looks), each with its stripe's own default. */
+const TOW_SIDES: Record<string, [(paint: Paint, frame: Frame, stripe: number) => void, string]> = {
+  caravan: [caravanSide, '#2f7d8c'], horsebox: [horseboxSide, '#2c4f7a'],
+};
+
 /** A cargo trailer's side by its cargo id. */
 function paintNamedCargo(paint: Paint, frame: Frame, spec: RenderCarSpec): void {
+  const tow = TOW_SIDES[spec.cargo ?? ''];
+  if (tow) {
+    tow[0](paint, frame, colourNumber(spec.trim || tow[1]));
+    return;
+  }
   switch (spec.cargo) {
     case 'tanker-fuel': barrel(paint, frame, 'fuel'); break;
     case 'tanker-milk': barrel(paint, frame, 'milk'); break;
@@ -281,7 +344,6 @@ function paintNamedCargo(paint: Paint, frame: Frame, spec: RenderCarSpec): void 
     // (the cars are the load's own pieces, drawn on the rolled body)
     case 'transporter-loaded': transporter(paint, frame, true); break;
     case 'transporter-empty': transporter(paint, frame, false); break;
-    case 'caravan': caravanSide(paint, frame, colourNumber(spec.trim || '#2f7d8c')); break;
     default: break;
   }
 }

@@ -15,6 +15,8 @@ export type TowBrakes = 'none' | 'overrun' | 'ebs';
 /** One towed body. */
 export interface TowBody {
   id: string; name: string;
+  // which look draws it (render/caravansprite.ts, render/cargoroll.ts: the roll profile's key)
+  look: string;
   // m: the body's length (without the drawbar), the drawbar to the coupling's tip, the width
   bodyM: number; drawbarM: number; widthM: number;
   // m between the tyres' middles
@@ -39,10 +41,17 @@ export interface TowBody {
 
 /** The first row: the sample's single-axle touring caravan (art/sample 12-23: 4.85 x 2.14 m). */
 export const TOW_BODIES: TowBody[] = [
-  { id: 'caravan-single', name: 'TOURING CARAVAN · SINGLE AXLE', bodyM: 3.95, drawbarM: 0.95,
+  { id: 'caravan-single', name: 'TOURING CARAVAN · SINGLE AXLE', look: 'caravan',
+    bodyM: 3.95, drawbarM: 0.95,
     widthM: 2.14, trackM: 1.8, massKg: 900, noseShare: 0.065, cgM: 1.15, axles: 1,
     axleSpreadM: 0, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65,
     drawAheadM: 0.475, paint: '#ece9df', stripe: '#2f7d8c' },
+  // a two-horse trailer: 1.7 t laden (EST: about 0.7 t empty, 1.0 t for two horses), tandem axle,
+  // overrun brakes, a tall body (centre of gravity 1.3 m), the ball carrying 7 %
+  { id: 'horsebox-two', name: 'HORSE BOX · TWO HORSE', look: 'horsebox', bodyM: 3.4,
+    drawbarM: 1.1, widthM: 1.95, trackM: 1.7, massKg: 1700, noseShare: 0.07, cgM: 1.3, axles: 2,
+    axleSpreadM: 1.1, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.55,
+    paint: '#e4e6e8', stripe: '#2c4f7a' },
 ];
 
 /**
@@ -56,8 +65,8 @@ export const towBodyOf = (bodyId: string): TowBody | undefined =>
 /** The towing part of a spec: what physics/trailer.ts and world/wheels.ts read of a towed body. */
 export interface TowFields {
   axles: number; spreadM: number; brakes: TowBrakes; hitchMaxDeg: number; drawAheadM: number;
-  // the body's own id (its row)
-  body: string;
+  // the body's own id (its row) and its look
+  body: string; look: string;
 }
 
 /**
@@ -78,13 +87,13 @@ export function towSpec(body: TowBody): Spec {
   const axleLoadN = body.massKg * 9.81 * (1 - body.noseShare);
   Object.assign(out, { id: 'tow-' + body.id, name: body.name, mass: body.massKg,
     lf: pinAheadM, lr: axleBehindM, len: body.bodyM, wid: body.widthM, trackWidth: body.trackM,
-    cg: body.cgM, mu: 0.9, paint: body.paint, trim: body.stripe, cargo: 'caravan', rideH: 0.45,
+    cg: body.cgM, mu: 0.9, paint: body.paint, trim: body.stripe, cargo: body.look, rideH: 0.45,
     caR: body.corneringPerLoad * axleLoadN, caF: body.corneringPerLoad * axleLoadN,
     dragC: dragOf(0.9, body.widthM * 2.5),
     L: pinAheadM + axleBehindM,
     Izz: body.massKg * (body.bodyM ** 2 + body.widthM ** 2) / 12 * 1.1 });
   out.tow = { axles: body.axles, spreadM: body.axleSpreadM, brakes: body.brakes,
-    hitchMaxDeg: body.hitchMaxDeg, drawAheadM: body.drawAheadM, body: body.id };
+    hitchMaxDeg: body.hitchMaxDeg, drawAheadM: body.drawAheadM, body: body.id, look: body.look };
   return out;
 }
 
