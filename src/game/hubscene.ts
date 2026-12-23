@@ -572,7 +572,7 @@ function flyOutLive(way: number, arrived: () => void): void {
 // its views painted and uploaded) while the hand-over's picture still glides over it: ms of work
 // in a frame, and the longest the picture is held for it past its glide (the fly's own length is
 // the glide's: handover.ts GLIDE_MS)
-const PREP_SLICE_MS = 14, PREP_SLICE_MAX_MS = 120, PREP_CAP_MS = 1100, PREP_ESTIMATE_MS = 600;
+const PREP_SLICE_MS = 30, PREP_CAP_MS = 1400, PREP_ESTIMATE_MS = 600;
 // the views of the landing planned for its tiles: samples along the way down, and the seconds
 // ahead the moving camera car may be by then (the prep's wait, then the landing)
 const LAND_SAMPLES = 12, CAR_AHEAD_S = [0.4, 1.0, 1.8];
@@ -585,8 +585,9 @@ const LEAD_S = 0.35;
 
 /**
  * Readies the ground of a fly's views before the camera reaches them: their tiles painted and
- * uploaded and the level's overview painted, a slice of a frame at a time (the slice is half a
- * slow frame, so a slow device is not starved), until it is done or the cap; then calls on.
+ * uploaded and the level's overview painted, a slice at a time from timers, not frames (the old
+ * level's picture glides on the compositor meanwhile, so the page may be busy), until it is done
+ * or the cap; then calls on.
  * @param views the views (centre, m; zoom)
  * @param capMs the longest the readying may take (at the fly's real speed), ms
  * @param each called each frame before its slice (the lift is held in place)
@@ -596,15 +597,11 @@ function readyViews(views: { x: number; y: number; zoom: number }[], capMs: numb
   each: () => void, then: () => void): void {
   const began = performance.now(), prep = shared.renderer.flyPrep;
   prep.begin(views);
-  let before = began;
   const step = () => {
     each();
-    const now = performance.now();
-    const isLeft = prep.step(Math.min(PREP_SLICE_MAX_MS, Math.max(PREP_SLICE_MS,
-      (now - before) / 2)));
-    before = now;
+    const isLeft = prep.step(PREP_SLICE_MS);
     if (isLeft && performance.now() - began < capMs * FLY_SLOW) {
-      requestAnimationFrame(step);
+      setTimeout(step, 0);
       return;
     }
     prep.finish(performance.now() - began, isLeft);
