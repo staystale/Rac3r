@@ -9,12 +9,32 @@ const [WIDTH, HEIGHT] = (process.argv[2] || '844x390').split('x').map(Number);
 const SECONDS = Number(process.env.SECONDS || 12);
 const levels = (process.env.LEVELS || 'lab').split(',');
 const HOME = 'storyhub';
+// PROFILE=1 also prints the 12 functions with the most self time in each run's window
+const PROFILE = !!process.env.PROFILE;
+const MODES = (process.env.MODES || 'edge,inside').split(',');
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--enable-precise-memory-info'] });
 
 /** Percentile of a sorted list. */
 const percentile = (sorted, share) => sorted[Math.min(sorted.length - 1,
   Math.floor(sorted.length * share))];
+
+/** The functions with the most self time in a CPU profile, as text rows. */
+function topSelf(profile) {
+  const byId = new Map(profile.nodes.map((node) => [node.id, node]));
+  const micros = new Map();
+  profile.samples.forEach((id, index) => {
+    micros.set(id, (micros.get(id) || 0) + (profile.timeDeltas[index] || 0));
+  });
+  const byName = new Map();
+  for (const [id, time] of micros) {
+    const frame = byId.get(id).callFrame;
+    const name = `${frame.functionName || '(anon)'} ${frame.url.replace(/^.*\/(src|tools)\//, '$1/')}:${frame.lineNumber + 1}`;
+    byName.set(name, (byName.get(name) || 0) + time);
+  }
+  return [...byName].sort((one, two) => two[1] - one[1]).slice(0, 12)
+    .map(([name, time]) => `${(time / 1000).toFixed(0).padStart(6)} ms  ${name}`);
+}
 
 /** One run: a fresh page, the level launched, the car driven along the edge or inside. */
 async function run(level, query, mode) {
@@ -38,6 +58,11 @@ async function run(level, query, mode) {
   await page.evaluate((id) => window.__game.launch(id, 'hatch-fwd', { ai: 0, laps: 1 }), level);
   await page.waitForTimeout(8000);
   await page.mouse.click(WIDTH / 2, HEIGHT / 2);
+  const session = PROFILE ? await context.newCDPSession(page) : null;
+  if (session) {
+    await session.send('Profiler.enable');
+    await session.send('Profiler.start');
+  }
   const result = await page.evaluate(async ([seconds, where]) => {
     const bounds = await import('/src/world/bounds.ts');
     const budget = await import('/src/core/memorybudget.ts');
@@ -62,6 +87,11 @@ async function run(level, query, mode) {
     return { frames: work.length, heldMb: budget.heldMb(), canvases: budget.canvasCount(),
       heapMb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null, work };
   }, [SECONDS, mode]);
+  if (session) {
+    const { profile } = await session.send('Profiler.stop');
+    console.log('PROFILE ' + level + ' ' + (query || 'off') + ' ' + mode + '\n'
+      + topSelf(profile).map((row) => '  ' + row).join('\n'));
+  }
   await context.close();
   const work = result.work;
   const mean = work.reduce((sum, value) => sum + value, 0) / (work.length || 1);
@@ -73,7 +103,7 @@ async function run(level, query, mode) {
 }
 
 for (const level of levels) {
-  for (const mode of ['edge', 'inside']) {
+  for (const mode of MODES) {
     for (const query of ['', '&openedge=1']) {
       try {
         await run(level, query, mode);
