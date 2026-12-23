@@ -78,11 +78,12 @@ function carAhead(car: GameCar): boolean {
  */
 export function queueInput(entry: AiEntry, want: CarInput): CarInput | null {
   const car = entry.car;
-  // (a car queued past the run-up, off the road, has no progress yet - read straight back from
-  // your start spot: the run-up and the queue past it are straight)
-  const prog = car._prog ?? startSpotProg() - Math.hypot(car.x - LEVEL.spawn.x,
-    car.y - LEVEL.spawn.y);
-  if ((car._slot ?? 0) <= 0 || prog == null) return null;
+  // (a car queued past the run-up stands off the road with no progress, and is placed on the line
+  // at its own green - startFromLine: creeping to a spot on the straight line back from yours, it
+  // pushed on against a tyre wall or the bank with its wheels spinning until its front tyres wore
+  // out and burst, 100 s before its green: tools/scratch/ga-trace.mjs WATCHLEAK)
+  const prog = car._prog;
+  if ((car._slot ?? 0) <= 0 || prog === undefined) return null;
   const toGo = queueSpot(car) - prog, speed = Math.hypot(car.vx, car.vy);
   if (toGo < QUEUE_STOP_M || carAhead(car))
     return { steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 };

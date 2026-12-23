@@ -369,6 +369,22 @@ export const FIX = {
   // loose tyre, a thrown wheel lying flat (render/tyrebrand.ts); mounted wheels stay plain; off,
   // as it was
   tyrebrand: atLoad('tyrebrand'),
+  // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
+  // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
+  // track temperature, from the player's own tyre list and fit rules, within a budget and with an
+  // error that follow its skill (ai/tyrechoice.ts); the speed plan of every road reads the fitted
+  // tyre per surface (ai/line.ts profileOf), stages as circuits do with ?wideline; off, as before
+  aityres: atLoad('aityres'),
+  // ?stagetiming=1 (owner 12-23, option B): a stage car home before your green gets its time from
+  // the driven / plan ratio MEASURED for the stage's conditions (dry, wet, mud, snow, ice:
+  // ai/stagetiming.ts), not plan x 1.05; the same ratio starts the field's own (raceflow.ts
+  // fieldRatio) and gives way to it as driven cars finish; off, as before
+  stagetiming: atLoad('stagetiming'),
+  // ?ailongcall=1 (owner 12-23): a chained pace-note call whose later parts are more than 8 s
+  // ahead at your speed (a slow car on ice) is read as its near parts now, each from its own clip
+  // (notes.json `parts`), and the far parts as calls of their own when due
+  // (game/codriver.ts queueCall); off, a call is read whole as before
+  ailongcall: atLoad('ailongcall'),
   // ?soundvariants=1 (owner 12-22): sounds vary - every material's hit has 2 or more recordings
   // picked at random (crashmaterials.ts VARIANT_LAYER_KEYS), the car's light / medium / heavy crash
   // and the tyre thud 3 / 3 / 3 / 3, the ice's two speed bands a second recording each, an animal's
@@ -381,15 +397,4 @@ export const FIX = {
   // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
   // and the artic's trailer is as it was
   towing: atLoad('towing'),
-  // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
-  // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
-  // track temperature, from the player's own tyre list and fit rules, within a budget and with an
-  // error that follow its skill (ai/tyrechoice.ts); the speed plan of every road reads the fitted
-  // tyre per surface (ai/line.ts profileOf), stages as circuits do with ?wideline; off, as before
-  aityres: atLoad('aityres'),
-  // ?stagetiming=1 (owner 12-23, option B): a stage car home before your green gets its time from
-  // the driven / plan ratio MEASURED for the stage's conditions (dry, wet, mud, snow, ice:
-  // ai/stagetiming.ts), not plan x 1.05; the same ratio starts the field's own (raceflow.ts
-  // fieldRatio) and gives way to it as driven cars finish; off, as before
-  stagetiming: atLoad('stagetiming'),
 };

@@ -46,6 +46,23 @@ import { aiTrailers, mendAiRig, stepRigTrailer } from './rigstep.ts';
 // half off), nose RESET_ANG deg back toward the road — as doReset does for you. No record (never on
 // the road yet): the nearest centreline point, as before.
 /**
+ * Where across the road a put-back AI car is set and how its nose is turned: half on the edge it
+ * left by, turned back toward the road (as your reset does); on a stage's stuck put-back on the
+ * centre line, nose along the road (a car set back on the edge it came off sat there and was put
+ * back again, 76 times: tools/scratch/ga-trace.mjs).
+ * @param width the road's width, m
+ * @param side the edge it left by, -1 or 1
+ * @param ang the turn back toward the road, radians
+ * @param behind it is the stuck put-back
+ * @returns the offset across (m), the nose turn (radians) and the offset recorded as last on road
+ */
+function putBackPlace(width: number, side: number, ang: number, behind: boolean) {
+  const centred = !!LEVEL.stage && behind;
+  return { across: centred ? 0 : side * width / 2, turn: centred ? 0 : -side * ang,
+    off: centred ? 0 : side * (width / 2 - 0.5) };
+}
+
+/**
  * Puts an AI car back on the road, mended, its hazards on.
  * @param entry the AI entry
  * @param behind the stuck put-back (the highway's off-road one; the crash, roll and
@@ -97,11 +114,12 @@ export function aiReset(entry: HurtEntry, behind = false) {
       entry.hurtWait = null;
       return;
     }
-    if (behind) dist = freeLapSpot(car, sub, dist, side * sub.width / 2, -side * ang);
-    const point = onTrack(sub, dist, side * sub.width / 2, {});
-    reset(car, point.x, point.y, point.rot - side * ang);
-    car._lastOn = { dist: dist, off: side * (sub.width / 2 - 0.5) };
-    restartDriven(car, dist, side * (sub.width / 2 - 0.5));
+    const place = putBackPlace(sub.width, side, ang, behind);
+    if (behind) dist = freeLapSpot(car, sub, dist, place.across, place.turn);
+    const point = onTrack(sub, dist, place.across, {});
+    reset(car, point.x, point.y, point.rot + place.turn);
+    car._lastOn = { dist: dist, off: place.off };
+    restartDriven(car, dist, place.off);
   } else {
     const nearest = trackSpotOf(sub, car.x, car.y, car)!;   // a circuit has points
     reset(car, nearest.x, nearest.y, nearest.heading);

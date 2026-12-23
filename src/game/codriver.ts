@@ -14,18 +14,27 @@
 // its turn comes. A restart or reset (the car back up the stage) re-arms the calls ahead. The
 // FIRST call waits for the start line: it is read as the car crosses it, not during the lights.
 import { LEVEL } from '../world/state.ts';
+import { FIX } from '../core/fixes.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, CODRIVER_STAGES, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
 import { game, shared } from './state.ts';
 import { reactionHolds, noteRoutineVoice } from './codriverreact.ts';
 
-/** One call of a stage: where it starts (m), its clip and how long it runs (s). */
-interface Call { s: number; clip: string; durS: number; text: string }
+/**
+ * One call of a stage: where it starts (m), its clip and how long it runs (s); with ?ailongcall
+ * the clips of its parts too, each part starting at its own first corner.
+ */
+interface Call { s: number; clip: string; durS: number; text: string; parts?: Call[] }
+/** A call waiting to be read: its clip, and the call it belongs to (the log's number). */
+interface Spoken { call: Call; index: number }
 
 // m/s: the speed a call's lead is counted at, at least (54 km/h)
 const MIN_SPEED_MS = 15;
 // s: a call with less than this before its corner is too late to act on: dropped
 const MIN_USEFUL_S = 0.8;
+// s (?ailongcall): a part of a chained call further ahead than this at your speed is not read with
+// the call, but as a call of its own when its corner is due
+const FAR_S = 8;
 // s of quiet after a clip before the next starts
 const GAP_S = 0.25;
 // m the car's progress must fall to count as a restart or a reset
@@ -50,22 +59,24 @@ let nextTryS = 0;
 // the next call not yet due, the queue of due ones, when the voice is free again (s), the last
 // progress seen
 let nextCall = 0;
-const queue: number[] = [];
+const queue: Spoken[] = [];
+// (?ailongcall) the parts of a chained call that were too far ahead to read with it
+const deferred: Spoken[] = [];
 let freeAtS = 0;
 let lastProgress = -Infinity;
 
 /**
  * Notes a call's fate.
- * @param index the call
+ * @param item the call (or part of one)
  * @param what what happened
  * @param progress the car's progress, m
  * @param speed the car's speed, m/s
  * @param why the reason, for a drop
  */
-function logCall(index: number, what: CallLog['what'], progress: number, speed: number,
+function logCall(item: Spoken, what: CallLog['what'], progress: number, speed: number,
   why?: string): void {
-  CODRIVER_LOG.push({ atS: +(performance.now() / 1000).toFixed(2), call: index,
-    text: calls[index].text, what, aheadM: +(calls[index].s - progress).toFixed(1),
+  CODRIVER_LOG.push({ atS: +(performance.now() / 1000).toFixed(2), call: item.index,
+    text: item.call.text, what, aheadM: +(item.call.s - progress).toFixed(1),
     speedMs: +speed.toFixed(1), ...(why ? { why } : {}) });
   if (CODRIVER_LOG.length > LOG_MAX) CODRIVER_LOG.shift();
 }
@@ -81,7 +92,12 @@ function ensureLoaded(levelId: string, nowS: number): void {
   const base = `${CLIPS_BASE}${levelId}/`;
   fetch(base + 'notes.json').then((reply) => reply.json()).then((data: { notes: Call[] }) => {
     const files: Record<string, string> = {};
-    for (const note of data.notes) files[eventOf(levelId, note.clip)] = note.clip + '.mp3';
+    for (const note of data.notes) {
+      files[eventOf(levelId, note.clip)] = note.clip + '.mp3';
+      for (const part of FIX.ailongcall ? note.parts ?? [] : []) {
+        files[eventOf(levelId, part.clip)] = part.clip + '.mp3';
+      }
+    }
     const loading = loadSfxClips(base, files, 0);
     if (!loading) return;
     loadedFor = levelId;
@@ -98,6 +114,7 @@ function ensureLoaded(levelId: string, nowS: number): void {
  */
 function resetCalls(progress: number): void {
   queue.length = 0;
+  deferred.length = 0;
   nextCall = calls.findIndex((call) => call.s > progress);
   if (nextCall < 0) nextCall = calls.length;
   freeAtS = 0;
@@ -107,10 +124,33 @@ function resetCalls(progress: number): void {
  * Silences the voice and empties the queue (a pause, a held start, the menu).
  */
 export function quietCoDriver(): void {
-  if (!queue.length && freeAtS === 0) return;
+  if (!queue.length && !deferred.length && freeAtS === 0) return;
   queue.length = 0;
+  deferred.length = 0;
   freeAtS = 0;
   stopSfx((event) => event.startsWith('codriver-'), 0.05);
+}
+
+/**
+ * Queues a call that is due. With ?ailongcall a chained call whose later parts are far ahead at
+ * your speed is read as its near parts now (each its own clip) and the far ones when due.
+ * @param index the call's number
+ * @param progress the car's progress, m
+ * @param speed the car's speed, m/s
+ */
+function queueCall(index: number, progress: number, speed: number): void {
+  const call = calls[index], parts = FIX.ailongcall ? call.parts : undefined;
+  if (!parts || parts.length < 2) {
+    queue.push({ call, index });
+    return;
+  }
+  const reach = FAR_S * Math.max(speed, MIN_SPEED_MS);
+  const near = parts.filter((part, place) => place === 0 || part.s - progress <= reach).length;
+  if (near === parts.length) {
+    queue.push({ call, index });
+    return;
+  }
+  parts.forEach((part, place) => (place < near ? queue : deferred).push({ call: part, index }));
 }
 
 /**
@@ -123,9 +163,14 @@ function queueDue(progress: number, speed: number): void {
   if (nextCall === 0 && progress < 0) return;
   const lead = LEAD_S[CODRIVER.timing] * Math.max(speed, MIN_SPEED_MS);
   while (nextCall < calls.length && calls[nextCall].s - progress <= lead) {
-    if (calls[nextCall].s >= progress) queue.push(nextCall);
-    else logCall(nextCall, 'drop', progress, speed, 'passed');
+    if (calls[nextCall].s >= progress) queueCall(nextCall, progress, speed);
+    else logCall({ call: calls[nextCall], index: nextCall }, 'drop', progress, speed, 'passed');
     nextCall++;
+  }
+  // (?ailongcall: a deferred part whose own corner is now due)
+  for (const item of deferred.filter((each) => each.call.s - progress <= lead)) {
+    deferred.splice(deferred.indexOf(item), 1);
+    queue.push(item);
   }
 }
 
@@ -140,20 +185,20 @@ function playNext(progress: number, speed: number, nowS: number, levelId: string
   // (a crash reaction is speaking: the queue waits, and a call gone stale is dropped below)
   if (reactionHolds(nowS)) return;
   while (queue.length && nowS >= freeAtS) {
-    const index = queue.shift()!, call = calls[index];
+    const item = queue.shift()!, { call, index } = item;
     const left = (call.s - progress) / Math.max(speed, MIN_SPEED_MS);
     // (the stage's first call is read as you cross the start line however close its corner is:
     // owner 12-22; only a passed corner drops it)
     if (left < 0 || (left < MIN_USEFUL_S && index > 0)) {
-      logCall(index, 'drop', progress, speed, left < 0 ? 'passed' : 'too late');
+      logCall(item, 'drop', progress, speed, left < 0 ? 'passed' : 'too late');
       continue;
     }
     if (CODRIVER.muted) {
-      logCall(index, 'muted', progress, speed);
+      logCall(item, 'muted', progress, speed);
       continue;
     }
     sfx(eventOf(levelId, call.clip), { gainDb: coDriverGainDb() });
-    logCall(index, 'play', progress, speed);
+    logCall(item, 'play', progress, speed);
     freeAtS = nowS + call.durS + GAP_S;
     noteRoutineVoice(freeAtS);
   }

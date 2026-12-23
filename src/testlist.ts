@@ -13,6 +13,45 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'ailongcall',
+    added: '2026-12-23',
+    name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',
+    where: 'Test mode: open the link with ?ailongcall=1 on the end (needs the part clips in '
+      + 'assets/codriver, listed in docs/specs/pacenotes-partclips.txt); Ikeaflatpack in SNOW',
+    try: 'Drive slowly (under 15 km/h on the ice). A call like "SQUARE RIGHT AND JUMP AND HAIRPIN '
+      + 'LEFT AND OVER CREST" is now read in pieces: the first corners as you reach them, the '
+      + 'jump, hairpin and crest each when they are about 3 s away.',
+    wrong: 'A far corner read long before you get to it, a corner never read, two pieces '
+      + 'talking over each other, or any change at normal speed or without the switch.',
+  },
+  {
+    id: 'stagetiming',
+    added: '2026-12-23',
+    name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
+    where: 'Test mode: open the link with ?stagetiming=1 on the end (with ?aityres=1 too); a '
+      + 'stage in SNOW (Ikeaflatpack), STAGGERED, VS AI with 20 cars, REALISH',
+    try: 'Finish the stage and read the results: the cars that started before you are no longer '
+      + 'all quicker than every car behind you by a wide gap on a bad-weather stage; on a dry '
+      + 'stage the table reads about as before.',
+    wrong: 'Cars that started before you finishing in about the same time in heavy snow as in '
+      + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
+      + 'stage.',
+  },
+  {
+    id: 'aityres',
+    added: '2026-12-23',
+    name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
+    where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
+      + 'RAIN on any stage), VS AI with 10 or more cars, REALISH',
+    try: 'Look at the AI cars (the results show their cars; a stage shows how they cope): on snow '
+      + 'and ice most of the field now finish; the fast drivers run snow or ice tyres, the slow '
+      + 'ones sometimes stay on road tyres or pick the wrong ones and get stuck; in rain the wet '
+      + 'tyres appear; on a dry road nothing changes.',
+    wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
+      + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
+      + 'all without the switch.',
+  },
+  {
     id: 'codriverreact',
     added: '2026-12-22',
     name: 'The co-drivers react to a crash and now and then complain (?codriverreact=1)',
@@ -41,33 +80,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The same sound every time, a rail ring on a head-on hit, any hit with no sound at '
       + 'all, a new sound far louder or quieter than the old ones, a click or gap in the tarmac '
       + 'or ice loop, or any change on the plain link.',
-  },
-  {
-    id: 'stagetiming',
-    added: '2026-12-23',
-    name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
-    where: 'Test mode: open the link with ?stagetiming=1 on the end (with ?aityres=1 too); a '
-      + 'stage in SNOW (Ikeaflatpack), STAGGERED, VS AI with 20 cars, REALISH',
-    try: 'Finish the stage and read the results: the cars that started before you are no longer '
-      + 'all quicker than every car behind you by a wide gap on a bad-weather stage; on a dry '
-      + 'stage the table reads about as before.',
-    wrong: 'Cars that started before you finishing in about the same time in heavy snow as in '
-      + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
-      + 'stage.',
-  },
-  {
-    id: 'aityres',
-    added: '2026-12-23',
-    name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
-    where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
-      + 'RAIN on any stage), VS AI with 10 or more cars, REALISH',
-    try: 'Look at the AI cars (the results show their cars; a stage shows how they cope): on snow '
-      + 'and ice most of the field now finish; the fast drivers run snow or ice tyres, the slow '
-      + 'ones sometimes stay on road tyres or pick the wrong ones and get stuck; in rain the wet '
-      + 'tyres appear; on a dry road nothing changes.',
-    wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
-      + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
-      + 'all without the switch.',
   },
   {
     id: 'raceownstats',
