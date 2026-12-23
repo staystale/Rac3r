@@ -3,7 +3,8 @@
 // and RESET pressed (game.reset = doReset), then it drives on. Logged per place: the road distance
 // it stopped at, the road distance it is put at, and the way back along the road between them (m,
 // + = behind), the offset from the centre line and how far off the road it stopped.
-// A second run per level steers the car 40 m off the road into the open country first (OFFROAD=1).
+// OFFROAD=1: before each reset the car is stopped, turned square away from the road and driven
+// straight out 25 m into the open ground.
 // LEVELS=slidden-hill,brands-snatch,stage-llanfairsheepdip QUERY="&openedge=1" node tools/scratch/_resetspots.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage } from '../lib/determinism.mjs';
@@ -41,20 +42,29 @@ for (const id of (process.env.LEVELS || 'slidden-hill').split(',')) {
         last = now;
       }
       if (offRoad) {
-        // (the car is steered across the open ground 40 m from the road)
+        // (stopped on the road, turned square away from it, driven straight out 25 m)
+        game.input.update = () => stop;
+        window.__rt.step(120);
         const hit = lab.querySubtrack(sub, game.car.x, game.car.y);
-        const sign = hit.side === 'left' ? 1 : -1;
-        const normal = [-Math.sin(game.car.heading), Math.cos(game.car.heading)];
-        game.input.update = () => ({ steer: -0.5 * sign, throttle: 0.5, brake: 0, handbrake: 0,
-          reverse: 0, shiftUp: false, shiftDown: false });
-        for (let i = 0; i < 40 && lab.querySubtrack(sub, game.car.x, game.car.y).dist < 40; i++) {
-          window.__rt.step(30);
+        const centre = lab.onTrack(sub, hit.trackDist, 0, {});
+        const across = lab.onTrack(sub, hit.trackDist, 1, {});
+        let normalX = across.x - centre.x, normalY = across.y - centre.y;
+        const sign = ((game.car.x - centre.x) * normalX + (game.car.y - centre.y) * normalY) < 0
+          ? -1 : 1;
+        normalX *= sign;
+        normalY *= sign;
+        game.car.heading = Math.atan2(normalY, normalX);
+        game.input.update = () => ({ steer: 0, throttle: 0.7, brake: 0, handbrake: 0, reverse: 0,
+          shiftUp: false, shiftDown: false });
+        for (let i = 0; i < 60 && lab.querySubtrack(sub, game.car.x, game.car.y).dist < 25; i++) {
+          window.__rt.step(15);
         }
-        void normal;
       }
       game.input.update = () => stop;
       window.__rt.step(150);
       const before = lab.querySubtrack(sub, game.car.x, game.car.y);
+      const record = game.car._driven ? { dist: Math.round(game.car._driven.dist),
+        sinceM: Math.round(game.car._driven.sinceM), held: !!game.car._driven.held } : null;
       game.reset();
       window.__rt.step(12);
       const after = lab.querySubtrack(sub, game.car.x, game.car.y);
@@ -62,7 +72,7 @@ for (const id of (process.env.LEVELS || 'slidden-hill').split(',')) {
       if (back < -total / 2) back += total;
       if (back > total / 2) back -= total;
       out.push({ stoppedAt: Math.round(before.trackDist), putAt: Math.round(after.trackDist),
-        backM: Math.round(back), offsetM: +after.dist.toFixed(1), wasOffM: +before.dist.toFixed(1) });
+        backM: Math.round(back), offsetM: +after.dist.toFixed(1), wasOffM: +before.dist.toFixed(1), record });
       game.input.update = drive;
       const here = lab.querySubtrack(sub, game.car.x, game.car.y).trackDist;
       last = here;
