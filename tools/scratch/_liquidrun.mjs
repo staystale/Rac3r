@@ -46,13 +46,19 @@ try {
     }
     return { laneY, spots };
   });
-  const run = (x0, y, seconds) => page.evaluate(([startX, laneY]) => {
-    const car = window.__game.car;
-    Object.assign(car, { x: startX, y: laneY, heading: 0, vx: 8, vy: 0, yawRate: 0 });
-  }, [x0, y]).then(() => page.waitForTimeout(seconds * 1000));
+  // a run: the car starts 5 m before a block at 11 m/s and is let go until it is 14 m on (the
+  // software-GL page runs slow, so it waits for the place, not for a time)
+  const run = async (x0, y) => {
+    await page.evaluate(([startX, laneY]) => {
+      const car = window.__game.car;
+      Object.assign(car, { x: startX, y: laneY, heading: 0, vx: 11, vy: 0, yawRate: 0 });
+    }, [x0, y]);
+    await page.waitForFunction((target) => window.__game.car.x > target, x0 + 19,
+      { timeout: 60000 }).catch(() => console.log('run did not reach', x0 + 19));
+  };
   for (let round = 1; round <= 3; round++) {
     for (const [kind, x0, dy] of runs.spots) {
-      await run(x0 - 5, runs.laneY + dy, 2.6);
+      await run(x0 - 5, runs.laneY + dy);
     }
     if (round === 1 || round === 3) {
       await page.evaluate(([laneY]) => {
