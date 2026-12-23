@@ -319,8 +319,18 @@ function horseboxSide(paint: Paint, frame: Frame, stripe: number): void {
   paint(frame.len - 2, rowOf(frame, 1.35), 2, 2, 0xe2a02c);
 }
 
+/** The towed bodies' sides (physics/towbodies.ts looks), each with its stripe's own default. */
+const TOW_SIDES: Record<string, [(paint: Paint, frame: Frame, stripe: number) => void, string]> = {
+  caravan: [caravanSide, '#2f7d8c'], horsebox: [horseboxSide, '#2c4f7a'],
+};
+
 /** A cargo trailer's side by its cargo id. */
 function paintNamedCargo(paint: Paint, frame: Frame, spec: RenderCarSpec): void {
+  const tow = TOW_SIDES[spec.cargo ?? ''];
+  if (tow) {
+    tow[0](paint, frame, colourNumber(spec.trim || tow[1]));
+    return;
+  }
   switch (spec.cargo) {
     case 'tanker-fuel': barrel(paint, frame, 'fuel'); break;
     case 'tanker-milk': barrel(paint, frame, 'milk'); break;
@@ -334,8 +344,6 @@ function paintNamedCargo(paint: Paint, frame: Frame, spec: RenderCarSpec): void 
     // (the cars are the load's own pieces, drawn on the rolled body)
     case 'transporter-loaded': transporter(paint, frame, true); break;
     case 'transporter-empty': transporter(paint, frame, false); break;
-    case 'caravan': caravanSide(paint, frame, colourNumber(spec.trim || '#2f7d8c')); break;
-    case 'horsebox': horseboxSide(paint, frame, colourNumber(spec.trim || '#2c4f7a')); break;
     default: break;
   }
 }
