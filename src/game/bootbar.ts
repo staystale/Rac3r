@@ -55,6 +55,8 @@ const CATCH_UP_TIME = 0.1;
 // (measured: the first frame after the tap was a 2.3-2.8 s task at CPU x4 without them), and the
 // ms the bar waits for them at the most
 const WARM_FRAMES = 40, WARM_MAX_MS = 6000;
+// the share of the bar the warm-up frames' count must be ahead of the bar to start its ease again
+const WARM_STEP = 0.02;
 
 /** The boot bar as the page left it, taken over by the code (null until the first mark). */
 interface BootBar {
@@ -89,17 +91,6 @@ function takenBar(): BootBar | null {
  */
 function shownShare(fill: HTMLElement): number {
   return new DOMMatrix(getComputedStyle(fill).transform).a;
-}
-
-/**
- * Eases the bar to a share unless it is already past it: never back.
- * @param boot the bar
- * @param share the share to reach, 0..1
- * @param overMs ms to take
- * @param curve the timing curve
- */
-function easeTo(boot: BootBar, share: number, overMs: number, curve = 'linear'): void {
-  if (share > shownShare(boot.fill)) boot.screen.progress(share, overMs, curve);
 }
 
 /** What the curve of a stage's ease is made from. */
@@ -174,16 +165,29 @@ export async function bootStage(stage: BootStage): Promise<void> {
   if (!boot) return;
   const index = STAGES.indexOf(stage);
   boot.entered[index] = performance.now();
-  const from = boot.cum[index - 1] ?? 0;
-  const end = boot.cum[index] - (boot.cum[index] - from) * STAGE_SHORT;
+  if (easeStage(boot, index, boot.cum[index - 1] ?? 0)) await frameDrawn();
+}
+
+/**
+ * Starts a stage's ease: the bar is brought to where the stage is known to have reached if it is
+ * behind, and closes on the stage's end from there. One long ease, not many short ones: a short
+ * one that ends while the page is busy would leave the bar standing.
+ * @param boot the bar
+ * @param index the stage's place in STAGES
+ * @param reached the share the stage is known to have reached (its start at first)
+ * @returns whether the bar was set moving
+ */
+function easeStage(boot: BootBar, index: number, reached: number): boolean {
+  const stageFrom = boot.cum[index - 1] ?? 0;
+  const end = boot.cum[index] - (boot.cum[index] - stageFrom) * STAGE_SHORT;
   const now = shownShare(boot.fill);
-  if (end <= now) return;
+  if (end <= now) return false;
   const expectedMs = Math.max(STAGE_MIN_MS, boot.ms[index]);
-  const curve = stageCurve({ behind: (from - now) / (end - now), expectedMs, travel: end - now,
+  const curve = stageCurve({ behind: (reached - now) / (end - now), expectedMs, travel: end - now,
     floorSpeed: TAIL_FLOOR_PIXELS_PER_SECOND / Math.max(1, boot.fill.parentElement!.clientWidth),
-    endZone: TAIL_END_ZONE * (boot.cum[index] - from) });
+    endZone: TAIL_END_ZONE * (boot.cum[index] - stageFrom) });
   boot.screen.progress(end, expectedMs + TAIL_MS, curve);
-  await frameDrawn();
+  return true;
 }
 
 /**
@@ -197,10 +201,12 @@ function warmed(cap: Promise<unknown>, boot: BootBar): Promise<unknown> {
   if (!shared.tapGate) return Promise.resolve();
   const done = new Promise<void>((resolve) => {
     const began = performance.now();
-    const readyFrom = boot.cum[STAGES.indexOf('ready') - 1];
+    const ready = STAGES.indexOf('ready');
     const check = () => {
       const counted = 1 - Math.max(0, shared.tapWarmFrames) / WARM_FRAMES;
-      easeTo(boot, readyFrom + (1 - readyFrom) * (1 - STAGE_SHORT) * counted, 400);
+      const reached = boot.cum[ready - 1] + (1 - boot.cum[ready - 1]) * (1 - STAGE_SHORT) * counted;
+      // (the frames counted ahead of the bar by a visible step: the ease starts again from there)
+      if (reached > shownShare(boot.fill) + WARM_STEP) easeStage(boot, ready, reached);
       if (shared.tapWarmFrames <= 0 || performance.now() - began > WARM_MAX_MS) resolve();
       else setTimeout(check, 50);
     };
