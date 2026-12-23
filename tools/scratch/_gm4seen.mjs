@@ -1,7 +1,7 @@
 // _gm4seen.mjs - does the Test highway's TRAFFIC MIX / DRIVING choice reach the cars on the road?
 // The owner's flow (?hwtraffic=1&trafficlife=1): TEST MODE, ENDLESS ROADS, a road, the pickers,
 // LAUNCH; the player holds the throttle; every second the traffic is read - the vehicles and the
-// drivers near the player (within 100 m along the road), counted once each over SECONDS s.
+// drivers on your side of the road, counted once each over SECONDS s.
 // GM4_MIX and GM4_DRIVING pick (a preset name, or none); GM4_SECONDS (default 60).
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -53,11 +53,12 @@ try {
       const playerS = window.__game.level._hw.q.s;
       for (const slot of window.__game.traffic.list) {
         if (slot.parked || !slot.car || (slot.dir ?? 1) < 0 || slot.police) continue;
-        if (Math.abs(slot.s - playerS) > 100) continue;
+        const near = Math.abs(slot.s - playerS) <= 100;
         if (!ids.has(slot.car)) {
           ids.set(slot.car, next++);
           const vehicle = (slot.car.spec.id || '').split('#')[0];
           out.total++;
+          if (near) out.near = (out.near ?? 0) + 1;
           out.vehicles[vehicle] = (out.vehicles[vehicle] ?? 0) + 1;
           if (BUS.includes(vehicle)) out.buses = (out.buses ?? 0) + 1;
         }
@@ -69,8 +70,8 @@ try {
     return out;
   }, SECONDS);
   await page.keyboard.up('ArrowUp');
-  console.log(`MIX ${MIX || "TODAY'S"} DRIVING ${DRIVING || "TODAY'S"}: style ${seen.style}; cars near `
-    + `the player over ${SECONDS} s: ${seen.total}; buses ${seen.buses ?? 0}; drifters `
+  console.log(`MIX ${MIX || "TODAY'S"} DRIVING ${DRIVING || "TODAY'S"}: style ${seen.style}; cars on `
+    + `the road over ${SECONDS} s: ${seen.total} on your side of the road (${seen.near ?? 0} came within 100 m); buses ${seen.buses ?? 0}; drifters `
     + `${seen.quirk.drift}; wobblers ${seen.quirk.wobble}`);
   console.log('vehicles: ' + JSON.stringify(seen.vehicles));
   console.log('page errors: ' + (errors.length ? errors.join(' | ') : 'none'));
