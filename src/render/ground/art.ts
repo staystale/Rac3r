@@ -35,6 +35,16 @@ export function makeSurfaceArt(): Record<string, SurfaceArt | null> {
 }
 
 /**
+ * A sheen layer at 45 degrees, the same way up (its width, spacing and colour as they were).
+ * @param layer an art layer
+ * @returns the layer, its slope 1 or -1 when it is a sheen
+ */
+function steepSheen(layer: ArtLayer): ArtLayer {
+  const [kind, colour, gap, wid, slope] = layer;
+  return kind === 'sheen' ? [kind, colour, gap, wid, Math.sign(slope)] : layer;
+}
+
+/**
  * ONE PUDDLE LOOK (owner: "we seem to have two types of puddle - there should only
  * be one"): the wet tarmac's blue blobs (puddles drawn inside the wet look, so a weather puddle
  * held puddles of its own) go, and 'puddle' is the water a puddle shows over its own ground (its
@@ -47,7 +57,11 @@ function addPuddleLook(SURFACE_ART: Record<string, SurfaceArt | null>) {
   const wet = SURFACE_ART.wet!;
   const layers = wet.layers.filter((layer) => layer[0] !== 'blobs');
   SURFACE_ART.wet = { ...wet, layers };
-  SURFACE_ART.puddle = { base: wet.base, layers: layers.filter((layer) => layer[0] !== 'grain') };
+  const puddle = layers.filter((layer) => layer[0] !== 'grain');
+  // ?steepsheen: the water's sheen lines at 45 degrees (a line this steep moves about a pixel as
+  // the picture scales, not four: a long shallow one seemed to slide along a lane as you zoom)
+  SURFACE_ART.puddle = { base: wet.base,
+    layers: FIX.steepsheen ? puddle.map(steepSheen) : puddle };
 }
 
 /**

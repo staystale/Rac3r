@@ -422,4 +422,9 @@ export const FIX = {
   // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
   // and the artic's trailer is as it was
   towing: atLoad('towing'),
+  // ?steepsheen=1 (owner 12-23): the sheen lines of standing water (a level's water, a weather
+  // puddle: art.ts addPuddleLook) lie at 45 degrees, not 14: a shallow line moved four pixels
+  // along a lane for each pixel of the picture's resampling, so it seemed to slide as you zoom;
+  // the band width, spacing and colours as they were; off, as it was
+  steepsheen: atLoad('steepsheen'),
 };

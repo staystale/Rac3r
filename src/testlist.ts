@@ -12,6 +12,10 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'steepsheen', added: '2026-12-23', name: 'Steeper water sheen (?steepsheen=1)',
+    where: 'Alley WATER lane (test grounds 2) or a rainy level, + &steepsheen=1',
+    try: 'Zoom in and out over the water: the shine streaks (45 degrees) stay put.',
+    wrong: 'Streaks sliding as you zoom, a change on dry ground, anything with the switch off.' },
   {
     id: 'honestbar',
     added: '2026-12-23',
@@ -100,9 +104,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'WRC car from the start), take ENGINE down a level, then race VS AI: the field is 4WD '
       + 'turbo cars, back to WRC when ENGINE goes up again.',
     wrong: 'Any race version showing the road car\'s power instead of its own, a power that drops '
-      + 'when ENGINE goes up, a WRC car left in WRC with '
-      + 'ENGINE or BODY under its spec, or any other car that reads differently from the plain '
-      + 'link.',
+      + 'when ENGINE goes up, a WRC car left in WRC with ENGINE or BODY under its spec, or any '
+      + 'other car that reads differently from the plain link.',
   },
   {
     id: 'gt3class',
@@ -256,12 +259,11 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &story=1&storyhub=1&storybank=1&flogger=1: STORY, then BUY & SELL '
       + 'on the home (or tap the empty pitch)',
     try: 'One advert at a time: the car, price, condition, time left, its figures and the five '
-      + 'levels with what is fitted or worn. Swipe left or press PASS to skip, swipe '
-      + 'right or press SAVE to keep it (SAVED lists them). BUY shows the sums; with too '
-      + 'little money it says so and points at BARCLUNKS LOANS. Confirm: the car stands on your '
-      + 'pitch and BANK has a '
-      + '"Flogger - car" line. Come back later: the adverts stay the same until they end '
-      + '(SOLD or TAKEN DOWN) and new ones replace them. The save code keeps your car.',
+      + 'levels with what is fitted or worn. Swipe left or press PASS to skip, swipe right or '
+      + 'press SAVE to keep it (SAVED lists them). BUY shows the sums; with too little money it '
+      + 'says so and points at BARCLUNKS LOANS. Confirm: the car stands on your pitch and BANK has '
+      + 'a "Flogger - car" line. Come back later: the adverts stay the same until they end (SOLD '
+      + 'or TAKEN DOWN) and new ones replace them. The save code keeps your car.',
     wrong: 'A swipe that jams the page scroll or fires by accident, text cut off or overlapping on '
       + 'a phone either way up, a button under 44 px, money not matching the sums, no BANK line, '
       + 'the car missing from the pitch, the adverts changing on every visit, anything different '
@@ -312,24 +314,23 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Pick a level above the fitted one: the button reads BUY LEVEL n with the price and the '
       + 'line shows your money. Buy it: the money drops by that price, the part stays on the car '
       + 'after you leave and after a reload, and BANK lists it (ENGINE level 6 - the car). Pick a '
-      + 'level below the fitted one: SELL BACK pays half of what it cost, also in the BANK list. '
-      + 'A level you cannot afford is greyed with its price. TYRES: no TRY - the button BUYS the '
-      + 'set you look at (at least £30), and the set it replaces goes on YOUR TYRE RACK, shared '
-      + 'by all your cars (20 sets in the caravan). FIT puts a rack set back for free; SELL '
-      + 'sells it to SPUM for half its price x the tread left; a full rack sells the oldest '
-      + '(BANK: Auto-sold to SPUM). SPUM PART-WORN in the SPUM tyres opens today\'s 4 used sets '
-      + '(tread bar, price, NO FIT where it does not suit); buying one fits it. The stock '
-      + 'changes at your midnight. THE RACK AT HOME: every set on the rack stands outside your '
-      + 'home as a stack of 4 tyres (tidy rows between the car and the caravan; TYRE RACK '
-      + 'shows them): buy, fit or '
-      + 'sell a set and the stacks follow at once; a worn set is greyer. The Test garage is still '
-      + 'free. HIGHWAY RUN: STORY, EVENTS, '
-      + 'HIGHWAY RUN (needs the driving licence and a car): the first one is JUST SURVIVE 5 '
-      + 'KILOMETRES; after it a new version each day (name and mood, length, road, scenery, '
-      + 'traffic, litter, night or day, the pay and the rep shown first; city and desert sceneries '
-      + 'open at rep 30 and 80). START RUN drives it in YOUR car with its parts, its tyres and '
-      + 'their wear. Finish the length: PAID (BANK: Highway run - NAME) and REP +2 to +6; resets '
-      + 'are free; the tyre wear stays on your car. Leaving early pays nothing and costs nothing.',
+      + 'level below the fitted one: SELL BACK pays half of what it cost, also in the BANK list. A '
+      + 'level you cannot afford is greyed with its price. TYRES: no TRY - the button BUYS the set '
+      + 'you look at (at least £30), and the set it replaces goes on YOUR TYRE RACK, shared by all '
+      + 'your cars (20 sets in the caravan). FIT puts a rack set back for free; SELL sells it to '
+      + 'SPUM for half its price x the tread left; a full rack sells the oldest (BANK: Auto-sold '
+      + 'to SPUM). SPUM PART-WORN in the SPUM tyres opens today\'s 4 used sets (tread bar, price, '
+      + 'NO FIT where it does not suit); buying one fits it. The stock changes at your midnight. '
+      + 'THE RACK AT HOME: every set on the rack stands outside your home as a stack of 4 tyres '
+      + '(tidy rows between the car and the caravan; TYRE RACK shows them): buy, fit or sell a set '
+      + 'and the stacks follow at once; a worn set is greyer. The Test garage is still free. '
+      + 'HIGHWAY RUN: STORY, EVENTS, HIGHWAY RUN (needs the driving licence and a car): the first '
+      + 'one is JUST SURVIVE 5 KILOMETRES; after it a new version each day (name and mood, length, '
+      + 'road, scenery, traffic, litter, night or day, the pay and the rep shown first; city and '
+      + 'desert sceneries open at rep 30 and 80). START RUN drives it in YOUR car with its parts, '
+      + 'its tyres and their wear. Finish the length: PAID (BANK: Highway run - NAME) and REP +2 '
+      + 'to +6; resets are free; the tyre wear stays on your car. Leaving early pays nothing and '
+      + 'costs nothing.',
     wrong: 'A price that does not match the one the Test garage shows, money that does not '
       + 'match the BANK list, a part or tyre set that is gone after leaving, a rack that does '
       + 'not add up, SPUM stock that changes on a reload, debt from a purchase, text cut off '
@@ -388,20 +389,18 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-22',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, and the fly there over real scenery',
     where: 'Test link + &story=1&storyhub=1: STORY (start a new one, then it lands at home)',
-    try: 'STORY: the menu pieces slide off the screen one after another while the menu race '
-      + 'zooms out and flies off, blurring; the race track runs on into real game scenery seen '
-      + 'from high up (one of four at random: race circuits, a town and harbour, the desert, '
-      + 'forest stages) that travels past while the home loads; then fields and hedgerows and '
-      + 'the camera comes down on your home, the blur clearing, and the home menu rocks in. Try '
-      + 'it a few times to see each scenery. Look at the park, the rows '
-      + 'of caravans, the lamps at night. EVENTS > LICENCES holds the Test Centre missions; '
-      + 'GARAGE zooms in (add &hubcar=hatch-rwd to see a car parked); BUY & SELL and BANK say '
-      + 'they come next; MORE has the save code, restart and homes (the NEXT '
-      + 'HOME bar is only on the HOMES screen, with the rep each home opens at: 0, 200, 400, '
-      + '600, 800, 1,000; the home '
-      + 'screen has the plain caption, no white arrow and no TAP YOUR CAR hint); MAIN MENU '
-      + '(in the home, or '
-      + 'in an event pause menu) does the same move back to the menu race.',
+    try: 'STORY: the menu pieces slide off the screen one after another while the menu race zooms '
+      + 'out and flies off, blurring; the race track runs on into real game scenery seen from high '
+      + 'up (one of four at random: race circuits, a town and harbour, the desert, forest stages) '
+      + 'that travels past while the home loads; then fields and hedgerows and the camera comes '
+      + 'down on your home, the blur clearing, and the home menu rocks in. Try it a few times to '
+      + 'see each scenery. Look at the park, the rows of caravans, the lamps at night. EVENTS > '
+      + 'LICENCES holds the Test Centre missions; GARAGE zooms in (add &hubcar=hatch-rwd to see a '
+      + 'car parked); BUY & SELL and BANK say they come next; MORE has the save code, restart and '
+      + 'homes (the NEXT HOME bar is only on the HOMES screen, with the rep each home opens at: 0, '
+      + '200, 400, 600, 800, 1,000; the home screen has the plain caption, no white arrow and no '
+      + 'TAP YOUR CAR hint); MAIN MENU (in the home, or in an event pause menu) does the same move '
+      + 'back to the menu race.',
     wrong: 'A loading screen, the old level and the new one showing one after the other, the '
       + 'scenery freezing or stuttering while the level loads, a grey gap or a fence at the edge '
       + 'of the race track, the scenery moving at a different speed from the track, a stutter, '
@@ -790,9 +789,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'FINES (each as its card) and REP; ACCEPT pays in and takes the rest out (BARCLUNKS lines) '
       + 'and the car comes back whole; RETRY drops the attempt. Get BUSTED: the run ends unpaid '
       + 'with no RETRY (in Test too). Leaving from the pause menu is free: no results, nothing '
-      + 'charged. With '
-      + 'too little money ACCEPT locks that car (EVENTS says CAR DAMAGED) and the garage shows '
-      + 'DAMAGED with REPAIR; another car still races.',
+      + 'charged. With too little money ACCEPT locks that car (EVENTS says CAR DAMAGED) and the '
+      + 'garage shows DAMAGED with REPAIR; another car still races.',
     wrong: 'Money moving before ACCEPT, a bill that does not match the cards, a bust that lets you '
       + 'retry or carries on, money below zero, a REPAIR button on a car that owes nothing, '
       + 'anything different with the switch off.',
