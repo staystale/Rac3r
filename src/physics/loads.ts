@@ -110,7 +110,8 @@ function axleVerticalForces(car: Car, carSpec: Spec, mass: number, gravity: numb
   // (a trailer's front weight on the fifth wheel, 0.5 m ahead of the rear axle -
   // physics/trailer.ts hitchLoad, N; 0 on every other car)
   const hitch = (car as { hitchLoad?: number }).hitchLoad || 0;
-  const hitchF = hitch * 0.5 / carSpec.L, hitchR = hitch - hitchF;
+  const hitchAhead = (car as { hitchAheadM?: number }).hitchAheadM ?? 0.5;
+  const hitchF = hitch * hitchAhead / carSpec.L, hitchR = hitch - hitchF;
   const FzF = Math.max(0,
       (((mass * gravity * carSpec.lr) / carSpec.L - car.transfer + FdownF + hitchF) * loadKF)
           * (car.bankLoadFactor || 1));
