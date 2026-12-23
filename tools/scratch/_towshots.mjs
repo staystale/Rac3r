@@ -31,13 +31,19 @@ if (want('garage')) {
     const { page, context } = await open('&menu=1&loadscreen=0', width, height);
     await page.waitForFunction('window.__game.menu', null, { timeout: 120000 });
     await page.waitForTimeout(2000);
-    await page.evaluate((id) => {
-      const menu = window.__game.menu;
-      menu.profile.active = id;
+    // (the garage's own TOWING row, built on a menu pane over the real menu style: the garage
+    // itself sits behind four screens of the track picker)
+    await page.evaluate(async (id) => {
+      const widgets = await import('/src/menu/widgets.ts'), row = await import('/src/menu/towrow.ts');
+      const root = document.getElementById('menu');
+      root.className = '';
+      const menu = { api: {}, root, profile: window.__game.menu.profile, thumbs: null, openedAt: 0 };
       menu.profile.towing = { [id]: 'caravan-single' };
+      const panel = widgets.addPane(menu, true);
+      widgets.addElement(panel, 'h2', 'GARAGE');
+      widgets.addElement(panel, 'div', id.toUpperCase(), 'sub');
+      row.addTowRow(menu, panel, () => id);
     }, carId);
-    // (the main menu's GARAGE button opens the Test garage on the car picked)
-    await page.locator('#menu button', { hasText: /GARAGE/ }).first().click();
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}garage-${carId}-${width}x${height}.png` });
     console.log('garage', carId, width, height);
