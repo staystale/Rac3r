@@ -5,6 +5,8 @@
 // node tools/scratch/_waterstreaks.mjs [extra query]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
+// WINDOW=94,99 prints, per zoom, the row's brightness at 0.25 m steps over that world x range
+const WINDOW = process.env.WINDOW ? process.env.WINDOW.split(',').map(Number) : null;
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 },
@@ -27,7 +29,7 @@ try {
   for (let zoom = 0.3; zoom < 1.25; zoom += 0.05) {
     await page.evaluate((value) => window.__game.renderer.debugZoom(value), zoom);
     await page.waitForTimeout(1500);
-    const line = await page.evaluate((y) => {
+    const line = await page.evaluate(([y, win]) => {
       const render = window.__game.renderer;
       const canvas = [...document.querySelectorAll('canvas')].sort((first, second) =>
         second.width * second.height - first.width * first.height)[0];
@@ -57,8 +59,16 @@ try {
         const world = render.cam.x + (px / scale - render.W / 2) / render.PPM;
         if (Math.abs(world - 100) < 25) hits.push(world.toFixed(2));
       }
+      if (win) {
+        const out = [];
+        for (let world = win[0]; world <= win[1]; world += 0.25) {
+          const px = Math.round((render.toScreenX(world)) * scale);
+          out.push(smooth[px]);
+        }
+        return out.map((v) => Math.round(v)).join(" ");
+      }
       return `ppm ${render.PPM.toFixed(1)} cam.x ${render.cam.x.toFixed(2)} | ${hits.join(' ')}`;
-    }, laneY);
+    }, [laneY, WINDOW]);
     console.log(zoom.toFixed(2), line);
   }
   await context.close();
