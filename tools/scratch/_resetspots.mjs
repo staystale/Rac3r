@@ -1,80 +1,59 @@
-// _resetspots.mjs - EVERY RESET ON THE ENDLESS ROADS LANDS ON OUR HARD SHOULDER (owner 11-09:
-// "reset still can leave me on the opposite carriage way ! All resets should put the player or ai
-// back on the hard shoulder for highways", "there is some forced resets for off road and wrong way
-// make sure they also reset to a approved reset point"): the autopilot drives each road to 500 m,
-// then each way a reset comes - the R key from the other carriageway (or the oncoming lane), R
-// from 40 m off the road, the off-road guard (90 m off), the wrong-way guard - and where it put
-// the car: across the road against the hard shoulder (past the road edge: in a lay-by, ?laybys=1),
-// how far back, its heading off the road's; a phone-size photo after each R.
-// [ROADS=motorway,dual,walled,canyon] [QUERY=laybys=1] node tools/scratch/_resetspots.mjs
-import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
-const roads = (process.env.ROADS || 'motorway,interstate,dual,walled,canyon').split(',');
-const query = process.env.QUERY ?? 'laybys=1';
+// _resetspots.mjs - WHERE RESET PUTS THE PLAYER: for each level the car is put on the road at 5
+// places round the lap, driven by the demo driver for DRIVE_S seconds, stopped, and RESET pressed
+// (game.reset = doReset). Logged: the road distance it was at, the road distance it is put at, the
+// distance back along the road between them (m, + = behind), and the offset from the centre line.
+// LEVELS=slidden-hill,brands-snatch,stage-llanfairsheepdip QUERY="&openedge=1" node tools/scratch/_resetspots.mjs
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const DRIVE_S = Number(process.env.DRIVE_S || 6);
 const server = await startServer();
-const browser = await launchBrowser();
-try {
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+for (const level of (process.env.LEVELS || 'slidden-hill').split(',')) {
+  const context = await browser.newContext({ viewport: { width: 844, height: 390 },
+    isMobile: true, hasTouch: true });
+  const page = await context.newPage();
   const errors = [];
-  for (const road of roads) {
-    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
-    page.on('pageerror', (err) => errors.push(err.message));
-    await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&rules=0&noaudio=1&autopilot=1&${query}`);
-    await page.mouse.click(422, 195);
-    await page.waitForTimeout(800);
-    await page.evaluate((kind) => window.__game.launch('highway', 'hatch-rwd', { ai: 0, road: kind }),
-      road);
-    const lines = [];
-    for (const how of ['R, the other side', 'R, 40 m off', 'guard, 90 m off', 'guard, wrong way']) {
-      for (let waited = 0; waited < 80; waited++) {
-        if (await page.evaluate(() => (window.__game.level._hw?.q?.s ?? 0) > 500)) break;
-        await page.waitForTimeout(500);
-      }
-      // moved across the road from where it is (the road's right: + off)
-      let moved = null;
-      // (the road frame is null for a step after a put-back)
-      for (let waited = 0; waited < 30 && !moved; waited++) moved = await page.waitForTimeout(100)
-        .then(() => page.evaluate((kind) => {
-        const game = window.__game, level = game.level, q = level._hw.q, car = game.car;
-        if (!q) return null;
-        const geo = level._hw.geo, far = geo.oncoming.length ? geo.oncoming[0] : geo.hw - 1;
-        const to = kind.startsWith('R, the other') ? far : kind.startsWith('R, 40') ? geo.hw + 40
-          : kind.startsWith('guard, 90') ? geo.hw + 90 : null;
-        game.notice = null;
-        if (to === null) { level._hw.best = q.s + 300; return { from: q.off, s: q.s + 300 }; }
-        const by = to - q.off;
-        car.x += -q.dy * by; car.y += q.dx * by;
-        return { from: +to.toFixed(1), s: kind.startsWith('guard') ? level._hw.best : q.s };
-      }, how));
-      if (how.startsWith('R')) {
-        await page.waitForTimeout(150);
-        await page.keyboard.press('r');
-      }
-      let res = null;
-      for (let waited = 0; waited < 40 && !res; waited++) {
-        await page.waitForTimeout(100);
-        res = await page.evaluate(() => {
-          const game = window.__game, level = game.level, q = level._hw.q, car = game.car;
-          if (!q) return null;
-          const geo = level._hw.geo, cfg = level._cfg;
-          const off = q.off, head = Math.atan2(q.dy, q.dx) - car.heading;
-          return { off: +off.toFixed(2), s: q.s, edge: -geo.hw, shoulder: [-geo.hw, -geo.hw + cfg.shoulder]
-            .map((value) => +value.toFixed(2)), lane: +geo.centres[0].toFixed(2),
-          turned: Math.round(Math.abs(Math.atan2(Math.sin(head), Math.cos(head))) * 180 / Math.PI),
-          why: game.notice?.text ?? '-' };
-        });
-        if (res && how.startsWith('guard') && res.why === '-') res = null;
-      }
-      const where = res && res.off < res.edge - 0.3 ? 'IN A LAY-BY' : 'on the road';
-      lines.push(`  ${how.padEnd(17)} from ${String(moved.from).padStart(6)}: `
-        + (res ? `-> ${res.off} ${where} (edge ${res.edge.toFixed(2)}, shoulder `
-          + `${res.shoulder.join('..')}), ${Math.round(moved.s - res.s)} m back, ${res.turned} deg`
-          + ` off the road's way, "${res.why}"` : 'no reset seen'));
-      if (how.startsWith('R, the')) await page.screenshot({ path:
-        `tools/scratch/_resetspot-${road}-390.png`, clip: { x: 227, y: 0, width: 390, height: 390 } });
-      await page.waitForTimeout(1500);
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&loadscreen=0&night=0`
+    + (process.env.QUERY || ''), { timeout: 120000 });
+  await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
+  await page.evaluate((id) => window.__game.launch(id, 'hatch-fwd', { ai: 0, laps: 3 }), level);
+  await page.waitForTimeout(6000);
+  await page.mouse.click(422, 195);
+  const rows = await page.evaluate(async (driveSeconds) => {
+    const lab = await import('/src/lab.ts');
+    const { createAutoDriver } = await import('/src/ai/autodrive.ts');
+    const game = window.__game, sub = game.level.subtrack, total = sub.totalDist;
+    const driver = createAutoDriver(sub);
+    game.input.update = () => driver.drive(game.car);
+    const out = [];
+    for (const share of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      const point = lab.onTrack(sub, share * total, 0, {});
+      Object.assign(game.car, { x: point.x, y: point.y, heading: point.rot,
+        vx: Math.cos(point.rot) * 12, vy: Math.sin(point.rot) * 12, yawRate: 0 });
+      game.renderer.snap?.(game.car);
+      driver.relocate?.();
+      await new Promise((resolve) => setTimeout(resolve, driveSeconds * 1000));
+      game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0,
+        shiftUp: false, shiftDown: false });
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const before = lab.querySubtrack(sub, game.car.x, game.car.y);
+      game.reset();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      const after = lab.querySubtrack(sub, game.car.x, game.car.y);
+      let back = before.trackDist - after.trackDist;
+      if (back < -total / 2) back += total;
+      if (back > total / 2) back -= total;
+      out.push({ share, beforeM: Math.round(before.trackDist), afterM: Math.round(after.trackDist),
+        backM: Math.round(back), offsetM: +after.dist.toFixed(1),
+        wasOffM: +before.dist.toFixed(1) });
+      game.input.update = () => driver.drive(game.car);
     }
-    console.log(road + ':\n' + lines.join('\n'));
-    await page.close();
-  }
-  console.log(errors.length ? 'ERRORS ' + [...new Set(errors)].slice(0, 3).join(' | ')
-    : 'errors none');
-} finally { await browser.close(); server.stop(); }
+    return out;
+  }, DRIVE_S);
+  console.log('RESETSPOTS', level, process.env.QUERY || 'off', JSON.stringify(rows),
+    'page errors', errors.length);
+  await context.close();
+}
+await browser.close();
+process.exit(0);
