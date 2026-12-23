@@ -2,9 +2,9 @@
 // owner 12-23: "the rear of the trailer seemed to wiggle / jump / glitch and then carry on
 // normally"). A highway rig is real physics only near a real car (ai/trafficStep.ts assignPhys) and
 // is carried along its lane line otherwise. Carried, its trailer was put straight behind the cab
-// every step (physics/trailer.ts lineUpTrailer): leaving real physics with the trailer a few degrees
-// off the cab's line (up to 4.8 on a bend: tools/scratch/_lorrysnap.mjs) snapped it straight in one
-// step, and coming back it started with no turn rate and the cab's speed at the cab's pin, not its
+// every step (physics/trailer.ts lineUpTrailer): leaving real physics with the trailer a few
+// degrees off the cab's line (up to 4.8 on a bend: tools/scratch/_lorrysnap.mjs) snapped it straight
+// in one step, and coming back it started with no turn rate and the cab's speed at the cab's pin, not its
 // own. Now a trailer handed to the carry keeps its angle and eases it (about 1 s) to the angle it
 // holds on the cab's path - the steady hitch angle of a turn at the cab's speed and yaw rate - and
 // is carried with its own turn rate and the speed at its pin matched to the cab's, so real
@@ -41,7 +41,7 @@ export function steadyHitch(tractor: Tractor, trailer: Trailer): number {
   const pinToAxle = trailer.spec.lf + trailer.spec.lr;
   const axleR = Math.sqrt(Math.max(0, pinR * pinR - pinToAxle * pinToAxle));
   const angle = Math.atan2(pinToAxle, axleR) - Math.atan2(FIFTH_WHEEL_AHEAD, rearR);
-  // (the trailer's nose lags the cab's turn: a left turn, the heading rising, gives a negative angle)
+  // (the trailer lags the cab's turn: a left turn, the heading rising, gives a negative angle)
   return -Math.sign(yaw) * angle;
 }
 
