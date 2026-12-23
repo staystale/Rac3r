@@ -26,6 +26,19 @@ try {
     if (process.env.EMIT) console.log(`PNG ${name}-${WIDTH}x${HEIGHT}.png ${png.toString('base64')}`);
     console.log('saved', name);
   };
+  // an event's rain: the weather's plan runs and the cover field deals its starting water
+  await page.evaluate(async () => {
+    const weather = await import('/src/world/weather.ts');
+    const { resetCoverField, FIELD } = await import('/src/world/coverfield.ts');
+    const { clearWear } = await import('/src/world/wear.ts');
+    weather.startWeather({ mode: 'rain', season: 2, seed: 7 });
+    weather.setWetness(0.8);
+    weather.setRain(0.6);
+    resetCoverField();
+    FIELD.water = 0.5;
+    clearWear();
+  });
+  await page.waitForTimeout(2000);
   // the first run of 4 wet cells in a row of 3 on the lane, and an oil block 5 cells beyond it
   const where = await page.evaluate(async () => {
     const { ALLEY_LANES } = await import('/src/world/levels/testgrounds-alley.ts');
