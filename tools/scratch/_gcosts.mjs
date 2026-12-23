@@ -385,6 +385,24 @@ async function street() {
   await toHub(page);
   const before = await saved(page);
   await startRun(page, Number(process.env.GC_SPEED || 40));
+  // (proof only: the rivals' places are forced, so the ladder is read at a known place - the first
+  // GC_PLACE-1 rivals are kept just ahead of you, the rest 300 m behind)
+  await page.evaluate(async (place) => {
+    const road = await import('/src/highway.ts');
+    const game = window.__game;
+    window.__force = setInterval(() => {
+      const car = game.car, frame = road.roadFrame(game.level, car.x, car.y, null);
+      if (!frame || game.flow.state === 'done') return;
+      game.ai.forEach((entry, i) => {
+        const ahead = i < place - 1, gap = ahead ? 70 + 10 * i : -300;
+        entry.car.x = car.x + frame.dx * gap - frame.dy * 3.5;
+        entry.car.y = car.y + frame.dy * gap + frame.dx * 3.5;
+        entry.car.heading = car.heading;
+        entry.car.vx = car.vx * (ahead ? 1.02 : 0.9);
+        entry.car.vy = car.vy * (ahead ? 1.02 : 0.9);
+      });
+    }, 250);
+  }, Number(process.env.GC_PLACE || 2));
   const panelText = panelSeen;
   const text = await finishAndResults(page);
   const place = /FINISHED P([0-9]+) OF ([0-9]+)/.exec(text);
