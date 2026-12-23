@@ -31,7 +31,7 @@ import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { stepIndicatorCancel } from './indicator.ts';
 import { shared, game } from './state.ts';
-import { endStoryRunAs, noteStoryFine, settleStoryRun } from '../story/storyrun.ts';
+import { endStoryRunAs, noteStoryFine, settleStoryRun, storyEndOf } from '../story/storyrun.ts';
 import { setCrowdScene } from '../audiocrowdwind.ts';
 import { crowdSceneNow } from './crowdscene.ts';
 import { stepAIInjury } from './ai.ts';
@@ -492,6 +492,16 @@ export function stepRunningOrder() {
 }
 
 /**
+ * A highway race has just ended: a Story run over its line is paid at once (not when the table
+ * opens), and its end and place go on its costs (?storycosts).
+ */
+function noteStoryRaceEnd() {
+  const flow = hwFlow(), place = flow?.myPlace ?? 0;
+  if (flow?.endWhy === 'finish') settleStoryRun();
+  endStoryRunAs(storyEndOf(flow?.endWhy, place), game.car, place);
+}
+
+/**
  * Race flow for one sim step: the running order, then the flow state machine (finish, and the
  * highway end countdowns on the notice line).
  */
@@ -502,10 +512,7 @@ export function stepRaceFlow() {
     game.flow.step!(PHYSICS_STEP_SECONDS);   // (set as the flow is made)
     if (was !== 'done' && game.flow.state === 'done') {
       game.flowDoneAt = performance.now();
-      // (a Story highway run over its line is paid at once, not when the table opens)
-      if (hwFlow()?.endWhy === 'finish') settleStoryRun();
-      endStoryRunAs(hwFlow()?.endWhy === 'finish' ? 'finish' : 'crashout', game.car,
-        hwFlow()?.myPlace ?? 0);
+      noteStoryRaceEnd();
     }
     // the HIGHWAY's END COUNTDOWNS on the notice line (requirement: an AI reaching the edge of the
     // screen ahead starts a countdown)

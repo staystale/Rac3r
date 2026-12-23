@@ -6,7 +6,8 @@
 import { autoSave, storyStore } from './store.ts';
 import { payRun } from './highwayrun.ts';
 import { FIX } from '../core/fixes.ts';
-import { acceptRun, newLedger, noteDamage, noteFine, settlementOf } from './runcosts.ts';
+import { acceptRun, endOf, newLedger, noteDamage, noteFine, settlementOf } from './runcosts.ts';
+import { isStreet } from './streetrace.ts';
 import type { Fine, RunEnd, RunLedger, Settlement } from './runcosts.ts';
 import type { DamageRead } from './repairbill.ts';
 import { setOnCar } from './tyrebuy.ts';
@@ -128,6 +129,16 @@ export function endStoryRunAs(end: RunEnd, damage: DamageRead, place = 0): void 
   current.ledger.place = place;
   current.ended = end;
 }
+
+/**
+ * How the highway flow's ending counts for the run under way (a street race you lead out of sight
+ * is a win).
+ * @param why the flow's ending
+ * @param place your place at the end, 1-based
+ * @returns the run's end
+ */
+export const storyEndOf = (why: string | undefined, place: number): RunEnd => endOf(why, place,
+  !!current && isStreet(current.version));
 
 /** @returns the settlement the results show now (money moves on ACCEPT), or null */
 export function storySettlement(): Settlement | null {

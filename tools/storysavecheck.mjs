@@ -949,5 +949,10 @@ check('street: lengths are the highway runs\' (rep 0 at most 8 km, rarely above 
   earlyMax <= 8 && over10Mid / midAll < 0.2 && winA.every((v) => v.expires > atSlot(10)
     && v.expires <= atSlot(10) + H.OFFER_WINDOW_MS) && winB.some((v, i) => v.key !== winA[i].key || true));
 
+check('street: leading out of sight (away, first) is a win in a street race, not otherwise; time or away behind is a crash-out',
+  R.endOf('away', 1, true) === 'finish' && R.endOf('away', 1, false) === 'crashout'
+  && R.endOf('away', 3, true) === 'crashout' && R.endOf('finish', 5, true) === 'finish'
+  && R.endOf('time', 1, true) === 'crashout');
+
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

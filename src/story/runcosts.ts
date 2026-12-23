@@ -20,6 +20,19 @@ const FINES_LISTED = 40;
 /** How a run ended: over the line, busted, or crashed out (the clock or the getaway). */
 export type RunEnd = 'finish' | 'busted' | 'crashout';
 
+/**
+ * How a flow's ending counts: over the line is a finish; in a street race, leading so far that the
+ * rest are left behind ("you got away", first place) is a win too; anything else is a crash-out.
+ * @param why the highway flow's ending ('finish', 'time', 'away')
+ * @param place your place at the end, 1-based
+ * @param isStreetRace the run is a street race
+ * @returns the run's end
+ */
+export function endOf(why: string | undefined, place: number, isStreetRace: boolean): RunEnd {
+  return why === 'finish' || (isStreetRace && why === 'away' && place === 1) ? 'finish'
+    : 'crashout';
+}
+
 /** One fine, as its card said it: what it was and the pounds. */
 export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; stars?: number }
 
