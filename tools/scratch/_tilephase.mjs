@@ -23,11 +23,15 @@ try {
     const game = window.__game, render = game.renderer, laneY = ALLEY_LANES.find((one) => one.id === 'water').y;
     Object.assign(game.car, { x: 100, y: laneY, heading: 0, vx: 0, vy: 0, yawRate: 0 });
     render.snap?.(game.car);
-    render.debugZoom(1);
-    await new Promise((done) => setTimeout(done, 4000));
-    render.debugZoom(1);
-    await new Promise((done) => setTimeout(done, 1500));
-    const viewPPM = render.PPM, y = laneY - 2.5, out = [];
+    // (the zoom is pinned at 1 once it has stopped moving: the camera eases to it, slowly at 10 fps)
+    let before = -1;
+    for (let tries = 0; tries < 30 && render.PPM !== before; tries++) {
+      before = render.PPM;
+      render.debugZoom(1);
+      await new Promise((done) => setTimeout(done, 2000));
+    }
+    const viewPPM = render.PPM, // px per metre at zoom 1
+       y = laneY - 2.5, out = [];
     for (const step of [0, -2, -3]) {
       const zoom = Math.pow(2, step / 2), cache = new Map(), probe = render.debugTile(step, 0, 0);
       const line = [];
@@ -44,7 +48,7 @@ try {
       const some = [...cache.values()][0];
       let opaque = 0;
       for (let k = 3; k < some.data.length; k += 4) if (some.data[k]) opaque++;
-      out.push(`step ${step} size ${probe.w} tw ${(probe.w / render.dpr / (viewPPM * zoom)).toFixed(2)} opaque ${opaque} laneY ${laneY} | ${line.join(' ')}`);
+      out.push(`step ${step} ppm ${viewPPM.toFixed(2)} size ${probe.w} tw ${(probe.w / render.dpr / (viewPPM * zoom)).toFixed(2)} opaque ${opaque} laneY ${laneY} | ${line.join(' ')}`);
     }
     return out;
   }, WINDOW);
