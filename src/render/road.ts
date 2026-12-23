@@ -14,6 +14,7 @@ import { underRoadOver } from "../world/trackunder.ts";
 import { clipOutside, isGhostInPass, skewedUnders } from "./cutclip.ts";
 import type { RibbonPass } from "./cutclip.ts";
 import { strokeRoadDashes } from "./lanedash.ts";
+import type { SurfaceFill } from "./ground/art.ts";
 import { drawYourBox } from "./pitbox.ts";
 import type { Prop } from "../world/types.ts";
 import type { Cam, ForSide, RenderMarks, RoadGame, View } from "./types.ts";
@@ -23,7 +24,7 @@ interface RoadHelpers {
   PPMz: () => number;
   toScreenX: (wx: number) => number;
   toScreenY: (wy: number) => number;
-  paintLayers: (id: string, x0: number, y0: number, x1: number, y1: number) => void;
+  fillSurface: (fill: SurfaceFill) => void;
   artBase: (id: string, fallback: string) => string;
 }
 
@@ -116,16 +117,11 @@ function traceLanePieces(
  * @param viewBox the view's world box
  */
 function fillLanePattern(ctx: RoadCtx, surfaceId: string, box: WorldBox, viewBox: ViewBox) {
-  const { view, toScreenX, toScreenY, paintLayers, artBase } = ctx;
+  const { fillSurface, artBase } = ctx;
   const { bx0, by0, bx1, by1 } = box;
   const { vx0, vx1, vy0, vy1 } = viewBox;
-  view.ctx.fillStyle = artBase(surfaceId, COL.tarmac); view.ctx.fill('nonzero');
-  view.ctx.save();
-  view.ctx.clip('nonzero');
-  view.ctx.translate(toScreenX(0), toScreenY(0));
-  paintLayers(surfaceId, Math.max(bx0, vx0), Math.max(by0, vy0), Math.min(bx1, vx1), Math.min(
-      by1, vy1));
-  view.ctx.restore();
+  fillSurface({ base: artBase(surfaceId, COL.tarmac), layersId: surfaceId,
+    box: [Math.max(bx0, vx0), Math.max(by0, vy0), Math.min(bx1, vx1), Math.min(by1, vy1)] });
 }
 
 /**
@@ -237,9 +233,8 @@ function findSectorCut(sub: Sub, pts: SubPts, count: number, i: number) {
  * @param span the span to draw
  */
 function drawRibbonSpan(ctx: RoadCtx, sub: Sub, spans: RibbonSpan[], span: RibbonSpan) {
-  const { view, toScreenX, toScreenY, paintLayers, artBase } = ctx;
+  const { view, toScreenX, toScreenY, fillSurface, artBase } = ctx;
   const pts = sub.pts, count = pts.length, halfW = sub.width / 2;
-  view.ctx.fillStyle = artBase(span.surface, COL.tarmac);
   let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
   for (let i = span.start; i <= span.end; i++) {
     const point = pts[((i % count) + count) % count];
@@ -267,13 +262,9 @@ function drawRibbonSpan(ctx: RoadCtx, sub: Sub, spans: RibbonSpan[], span: Ribbo
       toScreenY(point.y - point.ny * halfW));
   }
   view.ctx.closePath();
-  view.ctx.fill();
   // the surface's pattern, clipped to this span
-  view.ctx.save();
-  view.ctx.clip();
-  view.ctx.translate(toScreenX(0), toScreenY(0));
-  paintLayers(span.surface, bx0, by0, bx1, by1);
-  view.ctx.restore();
+  fillSurface({ base: artBase(span.surface, COL.tarmac), layersId: span.surface,
+    box: [bx0, by0, bx1, by1] });
 }
 
 /**
