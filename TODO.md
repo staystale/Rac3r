@@ -31,7 +31,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
 - GT2: DRUNK DRIVERS MERGED 0ec8ffd8 (asleep hit ~1 per 100 drifts, small sample - tell owner).
 - GD: co-driver MERGED 246d826b (?codriverfirst: directions first, re-call after RESET, reset line). Reset clips on _listen/codriver-reset.html for the owner. Cut rule MERGED. The 4 "uncalled" bends were audit false alarms (lead-in arcs). Kink calls MERGED (549 calls, 0 missing clips).
-- GF2: biome part 1 MERGED 02508337 (wider blend, no desert bushes, owner list). Now: edge band follows the biome (green stripe in Dakar) PRIO=1 for the link; then sharpness, drive test, frame time.
+- GF2: biome merged (02508337, a4d5c4a7: no green stripe). Part 2: rocks solid, surfaces right, live pictures OK; ring-picture sharpening dropped (+3-8 MB, no gain); frame cost inconclusive (noisy PC). Floor overview at 3.7 m/px is blocky at zoom 0.1 - a separate memory question.
 - OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
 
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
