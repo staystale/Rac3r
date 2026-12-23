@@ -21,7 +21,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
 - GM4 (worker/hwrun?): traffic style reaches cars but too weak (owner asked: x100 buses / 70% drift 1.4 m 6 s / 70% hesitant 25% dip - awaiting answer); snap-back FIXED 7ed22670 (simhash pending); then run lengths 3-12 km, 3 offers, quit/re-race free.
 - GL: oil/fuel/milk small squares MERGED 20ce5b51 (?oneliquid); now the alley WATER lane, scenery water and rain puddles the same way, + simhash + mask timing. On done: REMIND owner re itch (ask).
-- GC: water sheen jump = tile-density-step phase drift; make world phase identical across steps (all ground).
+- GC: ?steepsheen - water sheen at 45 deg (owner chose a), measure spread x4 smaller, renderhash, pictures.
 - GE: Slidden Hill reset far back (5 spots, on/off openedge).
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
 - GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
