@@ -18,7 +18,8 @@ for (const id of (process.env.LEVELS || 'slidden-hill').split(',')) {
       '&noaudio=1&skip=world,ground,car' + (process.env.QUERY || ''));
     await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
     await page.evaluate(([level, launchMode]) => window.__game.launch(level, 'hatch-fwd',
-      { ai: 0, laps: 3, ...(launchMode === 'rx' ? { rx: true } : {}) }), [id, mode]);
+      { ai: launchMode === 'race' ? 1 : 0, laps: 3,
+      ...(launchMode === 'rx' ? { rx: true } : {}) }), [id, mode]);
     await page.waitForTimeout(400);
     const row = await page.evaluate(async (cutAtAll) => {
       const lab = await import('/src/lab.ts');
@@ -53,13 +54,17 @@ for (const id of (process.env.LEVELS || 'slidden-hill').split(',')) {
           watch();
         }
       }
+      const afterCut = { prog: Math.round(game.car._prog ?? NaN), at: Math.round(where()),
+        offM: +lab.querySubtrack(sub, game.car.x, game.car.y).dist.toFixed(1) };
       const startLap = lapNow();
       while (lapNow() < startLap + 1 && frames < 60 * 400) { window.__rt.step(6); frames += 6; watch(); }
       const entry = mine();
       return { cut: cutAtAll ? best : null, flow: game.flow ? game.flow.state : 'none (no race flow: cuts are not judged)',
         lapsDone: lapNow(), lapTimes: entry ? entry.laps.map((time) => +time.toFixed(1)) : null,
         finish: entry ? entry.finish : null, penaltyS: game.car._cutPen || 0,
-        cuts: game.car._cuts || 0, cutLog: game.car._cutLog || [], notices };
+        cuts: game.car._cuts || 0, cutLog: game.car._cutLog || [], notices, afterCut,
+        end: { prog: Math.round(game.car._prog ?? NaN), at: Math.round(where()),
+          speed: Math.round(Math.hypot(game.car.vx, game.car.vy)) } };
     }, doCut);
     console.log('CUTRULE', id, mode, doCut ? 'with a shortcut' : 'no shortcut', JSON.stringify(row),
       'page errors', errors.length);
