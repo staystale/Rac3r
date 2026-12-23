@@ -13,7 +13,9 @@ const HOME = 'storyhub';
 const PROFILE = !!process.env.PROFILE;
 const MODES = (process.env.MODES || 'edge,inside').split(',');
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--enable-precise-memory-info'] });
+// GPU=1: the browser's own graphics (the GPU ground painter, as a phone), else software
+const browser = await launchBrowser({ args: [...(process.env.GPU ? [] : ['--disable-gpu']),
+  '--enable-precise-memory-info'] });
 
 /** Percentile of a sorted list. */
 const percentile = (sorted, share) => sorted[Math.min(sorted.length - 1,
