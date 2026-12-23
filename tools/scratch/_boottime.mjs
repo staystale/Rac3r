@@ -11,8 +11,9 @@ const FULL = 'story=1&storyhub=1&storybank=1&storymoney=1&flylive=1&flogger=1&li
   + '&saltsplit=1&stagesigns=1&trackdressing=1&tyrebrand=1&fieldbase=1&soundvariants=1'
   + '&codriverreact=1';
 const without = (name) => FULL.split('&').filter((part) => !part.startsWith(name + '=')).join('&');
-const CASES = [['plain', ''], ['full', FULL], ['-soundvariants', without('soundvariants')],
-  ['-codriverreact', without('codriverreact')], ['-flylive', without('flylive')]];
+const CASES = process.env.TOP ? [['full', FULL]] : [['plain', ''], ['full', FULL],
+  ['-soundvariants', without('soundvariants')], ['-codriverreact', without('codriverreact')],
+  ['-flylive', without('flylive')]];
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   for (const [name, query] of CASES) {
@@ -23,10 +24,12 @@ try {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const errors = [];
     let bytes = 0, files = 0, soundBytes = 0;
+    const sizes = [];
     page.on('response', async (response) => {
       const body = await response.body().catch(() => null);
       if (!body) return;
       bytes += body.length; files++;
+      sizes.push([body.length, response.url().replace(server.url, '')]);
       if (/\/assets\/sound\//.test(response.url())) soundBytes += body.length;
     });
     page.on('pageerror', (error) => errors.push(error.message));
@@ -41,6 +44,17 @@ try {
     })).then(() => Date.now() - start).catch(() => -1);
     console.log(JSON.stringify({ name, gameMs, drawnMs, files, mb: +(bytes / 1e6).toFixed(1),
       soundMb: +(soundBytes / 1e6).toFixed(1), errors: errors.slice(0, 2) }));
+    if (process.env.TOP) {
+      const byDir = {};
+      for (const [size, url] of sizes) {
+        const dir = url.split('?')[0].split('/').slice(0, 3).join('/');
+        byDir[dir] = (byDir[dir] || 0) + size;
+      }
+      console.log('TOP', JSON.stringify(Object.entries(byDir).sort((a, b) => b[1] - a[1]).slice(0, 12)
+        .map(([dir, size]) => [dir, +(size / 1e6).toFixed(2)])));
+      console.log('BIG', JSON.stringify(sizes.sort((a, b) => b[0] - a[0]).slice(0, 12)
+        .map(([size, url]) => [url, +(size / 1e6).toFixed(2)])));
+    }
     await context.close();
   }
 } finally {
