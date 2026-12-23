@@ -80,7 +80,7 @@ for (const level of LEVELS) for (const [width, height] of SIZES) for (const nigh
     await hold(page, centreFor(side, floor, car), zoom, mode, mode === 'ov' ? 2500 : 7000);
     const memAfter = await heldMb(page);
     const name = `${level}-${side}-z${zoom}-${mode}-n${night}${WEATHER ? '-w' : ''}-${width}x${height}`;
-    await page.screenshot({ path: `${OUT}${name}.png` });
+    await page.screenshot({ path: `${OUT}${name}.png`, timeout: 120000 });
     const stand = await page.evaluate(() => !!window.__game.renderer.standInFrame);
     console.log('shot', name, 'standIn', stand, 'MB', memBefore.toFixed(1), '->',
       memAfter.toFixed(1), JSON.stringify(floor));
