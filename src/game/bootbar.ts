@@ -42,8 +42,8 @@ export type BootStage = typeof STAGES[number];
 const STAGE_MIN_MS = 1500;
 const EASE_REACH = 0.7;
 const TAIL_CLOSE_PER_SECOND = 0.25;
-const TAIL_FLOOR_PIXELS_PER_SECOND = 2;
-const TAIL_END_ZONE = 0.01;
+const TAIL_FLOOR_PIXELS_PER_SECOND = 3;
+const TAIL_END_ZONE = 0.003;
 const TAIL_MS = 60000;
 const TAIL_STEP_MS = 500;
 // the share of a stage's own width the bar stops short of its end (the end is the stage's mark)
