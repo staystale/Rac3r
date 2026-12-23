@@ -8,7 +8,6 @@
 // the owner. No DOM: node tests it (tools/storysavecheck.mjs).
 import { addPayment, payFromPrize } from './bank.ts';
 import { seededRandom } from './storyday.ts';
-import type { StoryDay } from './storyday.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
 /** The id kept in the save's done list once the first run is finished. */
@@ -49,16 +48,17 @@ const kmOf = (code: string): number => +code.slice(2) || 5;
 /** The share of the offers each span of lengths gets, from a rep on: [from km, to km, weight]. */
 type Span = [number, number, number];
 
-// the lengths on offer by rep (owner 12-23: usually 3-12 km, 1-20 possible, shorter early in a
-// career, 20 km late and rare): a row applies from its rep up to the next row's. Weights are per
+// the lengths on offer by rep (owner 12-23: usually 3-10 km, rarely above 10, 1-20 possible,
+// shorter early in a career, 20 km late and very rare): a row applies from its rep up to the next row's. Weights are per
 // km of the span. A PROPOSAL.
 const LENGTH_ROWS: { rep: number; spans: Span[] }[] = [
   { rep: 0, spans: [[1, 2, 2], [3, 6, 20], [7, 8, 6]] },
-  { rep: 30, spans: [[1, 2, 2], [3, 6, 14], [7, 12, 9]] },
-  { rep: 60, spans: [[1, 2, 2], [3, 6, 12], [7, 12, 10], [13, 16, 1.5]] },
-  { rep: 150, spans: [[1, 2, 2], [3, 6, 10], [7, 12, 10], [13, 16, 2], [17, 19, 1.5]] },
-  { rep: 300, spans: [[1, 2, 2], [3, 6, 10], [7, 12, 10], [13, 16, 2], [17, 19, 1.5],
-    [20, 20, 1]] },
+  { rep: 30, spans: [[1, 2, 2], [3, 6, 14], [7, 10, 9], [11, 12, 1.5]] },
+  { rep: 60, spans: [[1, 2, 2], [3, 6, 12], [7, 10, 10], [11, 12, 2], [13, 16, 1]] },
+  { rep: 150, spans: [[1, 2, 2], [3, 6, 10], [7, 10, 10], [11, 12, 2], [13, 16, 1.2],
+    [17, 19, 0.6]] },
+  { rep: 300, spans: [[1, 2, 2], [3, 6, 10], [7, 10, 10], [11, 12, 2], [13, 16, 1.2],
+    [17, 19, 0.6], [20, 20, 0.3]] },
 ];
 
 /**
@@ -197,7 +197,8 @@ export const MIDDAY: ClockNow = { hour: 12, isNight: false };
 /** One highway run on offer. */
 export interface HighwayVersion {
   isFirst: boolean;   // the fixed first run after the driving test
-  day: number;   // the Story day it is offered on (a finished version is replaced by the next)
+  key: number;   // which offer it is (OFFER_SLOTS a window and the slot): finished ones are listed
+  expires: number;   // ms since 1970 it times out (0: never); not finishing it keeps it till then
   name: string; mood: string;
   finishCode: string; km: number;   // the highway's finish code (highway/finish.ts), and its km
   road: string; scenery: string;   // the road type and its scenery (highway/presets.ts)
@@ -253,22 +254,36 @@ export function repOf(spec: { traffic: number; litter: number; isNight: boolean 
 const between = (random: () => number, band: [number, number]): number =>
   Math.round((band[0] + random() * (band[1] - band[0])) * 10) / 10;
 
+// OFFERS: up to OFFER_SLOTS runs at once on the card; each slot turns over every OFFER_WINDOW_MS,
+// the slots staggered by a third of it so a new run comes about every 80 minutes (a PROPOSAL; the
+// owner 12-23: up to 3 offers, refreshed more often, quit one and it stays till it times out).
+export const OFFER_SLOTS = 3;
+export const OFFER_WINDOW_MS = 4 * 3600000;
+const OFFER_STAGGER_MS = OFFER_WINDOW_MS / OFFER_SLOTS;
+// the finished offers kept in the save (older ones are past their window)
+const DONE_KEPT = 12;
+
 /**
- * Today's version: the name from the day's turn in the list of versions that suit the time of
- * day by the game clock (night versions at night, day versions by day), the rest drawn from the
- * day's seed. The run starts at the live clock time, so the night pay is the clock's.
- * @param today the Story day
- * @param save the save (difficulty and rep set the pay)
+ * One slot's run: the name from the slot's turn in the list of versions that suit the time of day
+ * by the game clock (night versions at night, day versions by day), the rest drawn from the
+ * offer's own seed; the same all window and across a reload. A finished run is gone and the next
+ * in line takes its place at once. The run starts at the live clock time, so the night pay is the
+ * clock's.
+ * @param nowMs the time, ms since 1970
+ * @param slot which of the OFFER_SLOTS
+ * @param save the save (difficulty and rep set the pay; the finished offers)
  * @param now the game clock now
  * @returns the version
  */
-export function versionOf(today: StoryDay, save: StorySave, now: ClockNow = MIDDAY):
-HighwayVersion {
-  const finished = save.hw && save.hw.day === today.day ? save.hw.done : 0;
-  // (each version finished today is gone: the next in line takes its place, from the day's seed)
-  const random = seededRandom((today.seed ^ Math.imul(finished, 0x9e3779b1)) >>> 0);
-  const turn = today.day + finished;
+export function versionOf(nowMs: number, slot: number, save: StorySave,
+  now: ClockNow = MIDDAY): HighwayVersion {
+  const window = Math.floor((nowMs + slot * OFFER_STAGGER_MS) / OFFER_WINDOW_MS);
+  const key = window * OFFER_SLOTS + slot;
+  const finished = (save.hw?.done ?? []).filter((each) => each === key).length;
+  const seed = Math.imul(key + 1, 0x9e3779b1) ^ Math.imul(finished + 1, 0x85ebca6b);
+  const random = seededRandom(seed >>> 0);
   const pool = MOODS.filter((each) => each.isNight === now.isNight);
+  const turn = key + finished * 7;
   const mood = pool[((turn % pool.length) + pool.length) % pool.length];
   const lengths = lengthsAt(save.rep);
   let pick = random() * lengths.reduce((sum, [, weight]) => sum + weight, 0);
@@ -282,31 +297,30 @@ HighwayVersion {
   const road = ROADS[Math.floor(random() * ROADS.length)];
   const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
   const scenery = open[Math.floor(random() * open.length)][0];
-  return { isFirst: false, day: today.day, name: mood.name, mood: mood.mood,
-    finishCode: codeOf(distance),
-    km: distance, road, scenery, traffic: spec.traffic, litter: spec.litter,
-    isNight: now.isNight, hour: now.hour, style: mood.style ?? '',
-    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
+  return { isFirst: false, key, expires: (window + 1) * OFFER_WINDOW_MS - slot * OFFER_STAGGER_MS,
+    name: mood.name, mood: mood.mood, finishCode: codeOf(distance), km: distance, road, scenery,
+    traffic: spec.traffic, litter: spec.litter, isNight: now.isNight, hour: now.hour,
+    style: mood.style ?? '', pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
 }
 
 /**
- * The run on offer now: the fixed first run until the first one is finished (it comes with the
- * driving licence), then today's version.
- * @param today the Story day
+ * The runs on offer now: the fixed first run alone until the first one is finished (it comes with
+ * the driving licence), then OFFER_SLOTS versions.
+ * @param nowMs the time, ms since 1970
  * @param save the save
  * @param now the game clock now
- * @returns the version
+ * @returns the runs, the soonest to time out first
  */
-export function offerNow(today: StoryDay, save: StorySave, now: ClockNow = MIDDAY):
-HighwayVersion {
+export function offersNow(nowMs: number, save: StorySave, now: ClockNow = MIDDAY):
+HighwayVersion[] {
   if (!save.licences.includes('driving') || save.done.includes(FIRST_RUN_ID)) {
-    return versionOf(today, save, now);
+    return Array.from({ length: OFFER_SLOTS }, (unused, slot) => versionOf(nowMs, slot, save, now))
+      .sort((first, second) => first.expires - second.expires);
   }
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };
-  return { isFirst: true, day: today.day, ...FIRST_RUN, style: '',
-    pay: payOf(spec, save.diff, save.rep),
-    rep: repOf(spec) };
+  return [{ isFirst: true, key: -1, expires: 0, ...FIRST_RUN, style: '',
+    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) }];
 }
 
 /** What a finished run gave: the money paid and the rep gained. */
@@ -315,7 +329,7 @@ export interface RunPay { paid: number; loanShare: number; rep: number }
 /**
  * Pays a finished run: the pay as a BARCLUNKS line "Highway run - NAME" less the loan's share of
  * it while a loan is held (story/bank.ts payFromPrize: one system with every other prize), the
- * rep onto the save; the version is used up (the next is offered at once), the first run marked
+ * rep onto the save; the offer is used up (the next in its slot is offered at once), the first run marked
  * done. Resets are free. A run not finished pays nothing and costs
  * nothing: this is never called for it.
  * @param save the save, changed in place
@@ -330,8 +344,7 @@ export function payRun(save: StorySave, version: HighwayVersion): RunPay {
   if (version.isFirst) {
     if (!save.done.includes(FIRST_RUN_ID)) save.done.push(FIRST_RUN_ID);
   } else {
-    save.hw = { day: version.day, done: (save.hw && save.hw.day === version.day ? save.hw.done : 0)
-      + 1 };
+    save.hw = { done: [...(save.hw?.done ?? []), version.key].slice(-DONE_KEPT) };
   }
   return { paid: kept, loanShare: version.pay - kept, rep: version.rep };
 }
