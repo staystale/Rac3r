@@ -26,7 +26,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - He continues testing the rest.
 
 ## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
-- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). fm77 PASSED at a4d5c4a7 (hashes, verify, fmload all switches, menucheck, thumbcheck, storysavecheck). fm79 PASSED at 6846e5a5 (all switches) - SERVED. Next top-up after GV2 polish, GC steepsheen, GE cutcheck, GF2 revert, resetrejoin.
+- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). fm77 PASSED at a4d5c4a7 (hashes, verify, fmload all switches, menucheck, thumbcheck, storysavecheck). fm80 PASSED at 38cf734f (sticker live preview + rolled door stickers) - SERVED. Next top-up after GV2 polish, GC steepsheen, GE cutcheck, GF2 revert, resetrejoin.
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
 - GM4: DONE - snap-back, run lengths, 3 offers, readable + landscape list (464cc7fc). Idle.
 - GL: ALL liquids small squares MERGED (oil/fuel/milk 20ce5b51; scenery water + rain puddles efe2e54b). ITCH REMINDER due on owner return (ask).
@@ -34,9 +34,10 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GE: ?resetrejoin MERGED 9ceb0ba3. ?cutcheck NOT merged: the slidden-hill "hole" was a test-script error - the existing off-road cut judging already counts that shortcut (+100 s); no case where cutcheck changes a result (worker/edges 0a3bcb09 kept unmerged). Idle.
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
 - GR: street races MERGED f4213793 (shared offers/lengths, spec limits, getaway-in-front pays 1st). Big fields crowded (17-19 of 20 AI hit), 20 rivals p95 x3 spikes - phone decides. In the link behind ?streetraces.
+- GR NOW: career difficulty ramp + field labels + shared payouts (report first: AI dial variation, ramp table, payout tables, label thresholds).
 - GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
 - GV2: ?realtyres COMPLETE, MERGED b841dac4 (hub stacks round with light centre, bare tyres smooth, litter one size, walls in place, +0.05 ms).
-- GT2: drunk merged. NOW: trailer list proposal (5-6 bodies, one sample sprite) + LORRY TRAILER SNAP diagnosis (report only).
+- GT2 NOW: ?rigease (lorry trailer handover wiggle) PRIO=1, then the six trailers one at a time (owner sees each), then ?towtraffic.
 - GD: co-driver MERGED 246d826b (?codriverfirst: directions first, re-call after RESET, reset line). Reset clips on _listen/codriver-reset.html for the owner. Cut rule MERGED. The 4 "uncalled" bends were audit false alarms (lead-in arcs). Kink calls MERGED (549 calls, 0 missing clips).
 - GF2: biome merged (02508337, a4d5c4a7: no green stripe). Part 2: rocks solid, surfaces right, live pictures OK; ring-picture sharpening dropped (+3-8 MB, no gain); frame cost inconclusive (noisy PC). Floor overview at 3.7 m/px is blocky at zoom 0.1 - a separate memory question.
 - OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
@@ -56,6 +57,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GitHub checks failed every push since 12-20 (menucheck MAIN MENU at 844x390; thumbcheck storyhub thumbnail). Worker GQ on it (worker/menufix). READ EVERY CI RESULT after a push from now on.
 
 ## REMINDER FOR THE OWNER (12-23)
+- Owner 12-23 evening: NO ITCH yet - payouts, labels, sticker fixes etc. first. Ask again after.
+- ASK AGAIN later: drunk drivers stronger (b)?
 - When water, fuel, milk and oil all look the same as they wipe off and spread (the SMALL-SQUARE style, worker GL), REMIND the owner about pushing to itch, and ASK first (never push without his yes).
 
 ## 000. 12-22 DAY (foreman) - running and next
