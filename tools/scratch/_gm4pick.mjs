@@ -30,6 +30,11 @@ try {
     console.log('buttons: ' + (await page.locator('#menu button').allTextContents()).join(' | '));
     await page.locator('#menu button.card').first().click();
     await page.waitForTimeout(1200);
+    console.log('buttons: ' + (await page.locator('#menu button').allTextContents()).join(' | '));
+    if (!(await page.locator('#menu button', { hasText: 'TRAFFIC MIX' }).count())) {
+      await page.locator('#menu button.card').first().click();
+      await page.waitForTimeout(1200);
+    }
     const rows = await page.locator('#menu button', { hasText: 'TRAFFIC ' }).allTextContents();
     console.log('rows: ' + rows.join(' | '));
     check(`${WIDTH}x${HEIGHT} the two pickers are there`, rows.some((r) => r.startsWith('TRAFFIC MIX'))
