@@ -84,7 +84,7 @@ async function shoot(name, test, ms) {
     }
     await page.waitForTimeout(40);
   }
-  console.log(`${name}: NOT SEEN`);
+  console.log(`${name}: NOT SEEN, last ${JSON.stringify(await look())}`);
   return false;
 }
 
@@ -95,6 +95,10 @@ await page.evaluate(() => {
   const quirk = window.__pick && window.__pick.quirk;
   if (quirk) quirk.sleep.until = quirk.clock + 1;
 });
+for (let second = 0; second < 4; second++) {
+  await page.waitForTimeout(1000);
+  console.log('asleep at', second, JSON.stringify(await look()));
+}
 await shoot('asleep-mid-drift', (state) => state.phase === 'drift' && Math.abs(state.sleepDev) > 0.9, 15000);
 await shoot('asleep-jerk-back', (state) => state.phase === 'jerk', 8000);
 // the crash: a staged one, as it is rare on its own (about 1 drift in 100) - a car is put alongside
@@ -108,8 +112,12 @@ for (let attempt = 0; attempt < 6 && !crashed; attempt++) {
     const game = window.__game, sleeper = window.__pick, level = game.level;
     const road = await import('/src/highway.ts');
     const other = game.traffic.list.find((slot) => slot !== sleeper && !slot.parked && !slot.rig
-      && Math.abs(slot.lane - sleeper.lane) === 1 && slot.phys);
+      && (slot.dir ?? 1) > 0);
     if (!other) return null;
+    // (put in the next lane over, a lane width 3.4 m)
+    const side = sleeper.lane > 0 ? -1 : 1;
+    other.lane = other.laneT = sleeper.lane + side;
+    other.laneOff = sleeper.laneOff + side * 3.4;
     const pose = road.roadPose(level, sleeper.s - 0.5, other.laneOff);
     const speed = Math.hypot(sleeper.car.vx, sleeper.car.vy);
     Object.assign(other.car, { x: pose.x, y: pose.y, heading: pose.h, vx: Math.cos(pose.h) * speed,
