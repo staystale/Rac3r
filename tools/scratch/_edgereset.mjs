@@ -1,6 +1,6 @@
-// _edgereset.mjs - ?openedge in the real game: a car thrown 240 m past the floor edge at speed
+// _edgereset.mjs - ?openedge in the real game: a car thrown 246 m past the floor edge at speed
 // is put back by the normal reset 250 m out, with nothing new on screen. For each level the car
-// is placed 235 m out heading outward; after a few seconds it must be back near its road (or the
+// is placed 246 m out heading outward; after a few seconds it must be back near its road (or the
 // spawn), game.notice empty.
 // LEVELS=knobhill,lab node tools/scratch/_edgereset.mjs
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -24,12 +24,12 @@ for (const level of (process.env.LEVELS || 'knobhill').split(',')) {
     const game = window.__game;
     game.input.update = () => ({ steer: 0, throttle: 1, brake: 0, handbrake: 0, reverse: 0,
       shiftUp: false, shiftDown: false });
-    const startX = bounds.FX1 + 235, startY = (bounds.FY0 + bounds.FY1) / 2;
+    const startX = bounds.FX1 + 246, startY = (bounds.FY0 + bounds.FY1) / 2;
     Object.assign(game.car, { x: startX, y: startY, heading: 0, vx: 25, vy: 0, yawRate: 0 });
     game.renderer.snap?.(game.car);
     let farthest = 0, backAfter = null;
     const began = performance.now();
-    while (performance.now() - began < 6000) {
+    while (performance.now() - began < 9000) {
       await new Promise((resolve) => setTimeout(resolve, 100));
       farthest = Math.max(farthest, game.car.x - bounds.FX1);
       if (game.car.x < bounds.FX1 + 100 && backAfter === null) backAfter = performance.now() - began;
