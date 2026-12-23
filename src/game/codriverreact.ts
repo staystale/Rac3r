@@ -13,7 +13,9 @@
 // PRIORITY: a reaction wins over a routine call (the routine's clip is cut off and its next
 // call waits: reactionHolds). With ?codriverfirst the routine call wins instead: its clip is never
 // cut, a reaction waits until it (and its gap) is over, and a call that is due is read before a
-// waiting reaction. A TIP is cut off by any bigger reaction; the others wait their
+// waiting reaction; a call that cannot wait for a reaction (reactionYields: under MIN_USEFUL_S
+// would be left before its corner) cuts the reaction off.
+// A TIP is cut off by any bigger reaction; the others wait their
 // turn (a wreck does not talk over a roll); never two at once. A complaint is the lowest: only
 // in a quiet spell, never close to a crash. An event waits HOLD_S for the voice and is dropped,
 // never said late. A reaction that has been said takes the smaller ones of the same crash with
@@ -123,6 +125,28 @@ export function reactionHolds(nowS: number): boolean {
   if (!FIX.codriverreact) return false;
   const dueAtS = RUN.due.reset;
   return nowS < RUN.endS || (dueAtS !== undefined && nowS <= dueAtS + HOLD_S.reset);
+}
+
+/**
+ * ?codriverfirst: a routine call that cannot wait for the reaction (its corner would be less than
+ * minUsefulS away when the reaction ends) cuts it off, and takes the pending reset line with it.
+ * @param nowS the clock, s
+ * @param leftS the seconds before the call's corner at the car's speed
+ * @param minUsefulS the least time before a corner a call is still worth reading, s
+ * @returns true when nothing holds the call any more
+ */
+export function reactionYields(nowS: number, leftS: number, minUsefulS: number): boolean {
+  if (!FIX.codriverfirst || !reactionHolds(nowS)) return false;
+  const waitS = Math.max(RUN.endS - nowS, 0);
+  if (leftS - waitS >= minUsefulS) return false;
+  delete RUN.due.reset;
+  if (waitS > 0) {
+    stopSfx((event) => event.startsWith('codriverreact-'), 0.05);
+    note(RUN.playing, null, 'cut', 'cut by a call', 0);
+    RUN.endS = 0;
+    RUN.playing = '';
+  }
+  return true;
 }
 
 // how many times the player has pressed RESET (the co-drivers watch it)
