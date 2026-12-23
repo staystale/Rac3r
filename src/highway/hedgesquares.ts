@@ -31,6 +31,8 @@ const MIXED_CHANCE = 0.1;
 const TRUNK_CLEAR_M = 1.6;
 // the kinds of bush (render/ground/art.ts addBushLooks)
 const BUSH_LOOKS = ['bush', 'bushOlive', 'bushTeal'];
+// the look of a dry stone wall's squares (the gravel's)
+const WALL_ART = 'gravel';
 
 
 /**
@@ -53,10 +55,11 @@ function fieldPoint(plot: FieldPlot, along: number, across: number): [number, nu
  * @param trunks the hedgerow trees' places, m
  * @param scale the squares' size and spacing, 1 as the highway's
  * @param thickness the squares' size alone, 1 as the highway's (a thicker hedge, the same spacing)
+ * @param isWall dry stone, not bushes: grey squares of gravel that are not bushes
  * @returns the hedge's bushes
  */
 export function hedgeSquares(plot: FieldPlot, trunks: { x: number; y: number }[],
-  scale = 1, thickness = 1): Patch[] {
+  scale = 1, thickness = 1, isWall = false): Patch[] {
   const rnd = seededRng('hedge' + plot.fieldId);
   const halfL = plot.fieldLen / 2 + BAND_M / 2, halfD = plot.depth / 2 + BAND_M / 2;
   const gateAt = (rnd() - 0.5) * (plot.fieldLen - 2 * GATE_M);
@@ -77,11 +80,11 @@ export function hedgeSquares(plot: FieldPlot, trunks: { x: number; y: number }[]
       if (trunks.some((tree) => Math.hypot(tree.x - x, tree.y - y) < TRUNK_CLEAR_M)) continue;
       const art = rnd() < MIXED_CHANCE ? BUSH_LOOKS[Math.floor(rnd() * BUSH_LOOKS.length)] : own;
       const side = (SIDE_MIN_M + rnd() * SIDE_SPREAD_M) * scale * thickness;
-      addHedgeSquare(added, plot, x, y, side, art);
+      addHedgeSquare(added, plot, x, y, side, isWall ? WALL_ART : art, isWall);
       if (rnd() < BULGE_CHANCE) {
         const out = (rnd() - 0.5) * 1.4 * scale;
         addHedgeSquare(added, plot, x + plot.nx * plot.side * out, y + plot.ny * plot.side * out,
-          SIDE_MIN_M * (0.5 + rnd() * 0.2) * scale * thickness, art);
+          SIDE_MIN_M * (0.5 + rnd() * 0.2) * scale * thickness, isWall ? WALL_ART : art, isWall);
       }
     }
   }
@@ -95,12 +98,14 @@ export function hedgeSquares(plot: FieldPlot, trunks: { x: number; y: number }[]
  * @param x world x, m
  * @param y world y, m
  * @param side the square's side, m
- * @param art its kind of bush
+ * @param art its kind of bush (a wall: the gravel's look)
+ * @param isWall a dry stone square
  */
 function addHedgeSquare(added: Patch[], plot: FieldPlot, x: number, y: number, side: number,
-  art: string) {
-  const bush: HedgeBush = { x, y, w: side, h: side, sq: true, surface: SURFACES.bush, bush: true,
-    art, field: plot.fieldId, _s: plot.dist };
+  art: string, isWall = false) {
+  const bush: HedgeBush = { x, y, w: side, h: side, sq: true,
+    surface: isWall ? SURFACES.gravel : SURFACES.bush, bush: !isWall, art, field: plot.fieldId,
+    _s: plot.dist };
   added.push(bush);
 }
 

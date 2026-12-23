@@ -13,7 +13,8 @@ const SIZES = (process.env.SIZES || '440x746,844x390').split(',').map((one) => o
 const NIGHTS = (process.env.NIGHTS || '0,0.9').split(',');
 const SIDES = (process.env.SIDE || 'east').split(',');
 const MODES = (process.env.MODES || 'ov').split(',');
-const ZOOM = Number(process.env.ZOOM) || 0.1;
+const ZOOMS = (process.env.ZOOMS || process.env.ZOOM || '0.1').split(',').map(Number);
+const EXTRA = process.env.EXTRA || '';
 const WEATHER = process.env.WEATHER || '';
 const base = '&story=1&storyhub=1&flylive=1&menu=0&loadscreen=0';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
@@ -33,7 +34,7 @@ async function open(level, width, height, night) {
   const page = await context.newPage();
   page.on('pageerror', (err) => errors.push(`${level} ${width}x${height}: ${err}`));
   await gotoGame(page, `http://localhost:${process.env.CHECK_PORT || '8090'}/?touch=1&level=${level}`
-    + `${base}&night=${night}${WEATHER}`);
+    + `${base}&night=${night}${WEATHER}${EXTRA}`);
   await page.touchscreen.tap(width / 2, height / 2);
   await page.waitForTimeout(4000);
   // (the menu and the HUD are taken off the picture)
@@ -73,12 +74,12 @@ async function hold(page, centre, zoom, mode, settleMs) {
 for (const level of LEVELS) for (const [width, height] of SIZES) for (const night of NIGHTS) {
   const { page, context, floor } = await open(level, width, height, night);
   const car = await page.evaluate(() => ({ x: window.__game.car.x, y: window.__game.car.y }));
-  for (const side of SIDES) for (const mode of MODES) {
-    const zoom = side === 'wide' ? 0.012 : ZOOM;
+  for (const side of SIDES) for (const mode of MODES) for (const zoomAsked of ZOOMS) {
+    const zoom = side === 'wide' ? 0.012 : zoomAsked;
     const memBefore = await heldMb(page);
     await hold(page, centreFor(side, floor, car), zoom, mode, mode === 'ov' ? 2500 : 7000);
     const memAfter = await heldMb(page);
-    const name = `${level}-${side}-${mode}-n${night}${WEATHER ? '-w' : ''}-${width}x${height}`;
+    const name = `${level}-${side}-z${zoom}-${mode}-n${night}${WEATHER ? '-w' : ''}-${width}x${height}`;
     await page.screenshot({ path: `${OUT}${name}.png` });
     const stand = await page.evaluate(() => !!window.__game.renderer.standInFrame);
     console.log('shot', name, 'standIn', stand, 'MB', memBefore.toFixed(1), '->',

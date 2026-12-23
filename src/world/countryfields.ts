@@ -8,6 +8,8 @@ import { SURFACES } from './surfaces.ts';
 import { FIELD_SURF, HEDGE_W, pickW } from '../highway/fieldkinds.ts';
 import { hedgeSquares } from '../highway/hedgesquares.ts';
 import type { FieldPlot } from '../highway/hedgesquares.ts';
+import { layBiomePiece } from './countrybiomefields.ts';
+import type { Biome } from './countrybiome.ts';
 import type { Patch, Prop, Surface, Zone } from './types.ts';
 
 /** A rectangle, m. */
@@ -169,34 +171,51 @@ function layCrop(field: Field, rnd: () => number, cell: CountryCell): void {
   cell.bushes.push(...hedgeSquares(plot, own, HEDGE_SCALE, HEDGE_THICKNESS));
 }
 
+/** What a wood is on and made of: its floor and the fields of a tree prop it adds. */
+export interface WoodLook { surface: Surface; art: string | null; tree: Partial<Prop> }
+// the UK's wood: long grass in the hedgerow look
+const GREEN_WOOD: WoodLook = { surface: SURFACES.grassLong, art: 'hedgerow', tree: {} };
+
 /**
- * Lays a wood (or a copse): long grass in the hedgerow look under trees on a loose grid, the
- * trees of mixed sizes, fewer toward the edge so the edge is ragged.
+ * Lays a wood (or a copse): a floor under trees on a loose grid, the trees of mixed sizes,
+ * fewer toward the edge so the edge is ragged.
  * @param box the ground
  * @param step m between the trees
  * @param rnd the random stream
  * @param cell the cell (added to)
+ * @param look the floor and the trees' own fields
  */
-function layWood(box: Box, step: number, rnd: () => number, cell: CountryCell): void {
-  cell.zones.push(zoneOf(box, SURFACES.grassLong, 'hedgerow'));
+export function layWood(box: Box, step: number, rnd: () => number, cell: CountryCell,
+  look: WoodLook = GREEN_WOOD): void {
+  cell.zones.push(zoneOf(box, look.surface, look.art));
   for (let x = box.x0 + step / 2; x < box.x1; x += step) {
     for (let y = box.y0 + step / 2; y < box.y1; y += step) {
       const edge = Math.min(x - box.x0, box.x1 - x, y - box.y0, box.y1 - y);
       if (rnd() < RAGGED_EDGE - edge / RAGGED_REACH_M) continue;
       cell.trees.push({ kind: 'tree', x: x + (rnd() - 0.5) * 2 * STRAY_M,
         y: y + (rnd() - 0.5) * 2 * STRAY_M, s: TREE_MIN_M + rnd() * TREE_MORE_M,
-        seed: Math.floor(rnd() * 1000) });
+        seed: Math.floor(rnd() * 1000), ...look.tree });
     }
   }
 }
 
+/** Chooses the biome of a piece (null: the UK's green fields). */
+export type BiomePick = (piece: Box, rnd: () => number) => Biome | null;
+
 /**
- * Lays one piece that is not split: a wood, a copse, or a field (turned now and then).
+ * Lays one piece that is not split: a biome's land, a wood, a copse, or a field (turned now and
+ * then).
  * @param piece the ground
  * @param rnd the random stream
  * @param cell the cell (added to)
+ * @param pick the biome of the piece, or none (green)
  */
-function layLeaf(piece: Box, rnd: () => number, cell: CountryCell): void {
+function layLeaf(piece: Box, rnd: () => number, cell: CountryCell, pick: BiomePick | null): void {
+  const biome = pick ? pick(piece, rnd) : null;
+  if (biome) {
+    layBiomePiece(piece, biome, rnd, cell);
+    return;
+  }
   const wide = piece.x1 - piece.x0, high = piece.y1 - piece.y0, least = Math.min(wide, high);
   const isSmall = least < SMALL_M;
   if (rnd() < (isSmall ? COPSE_CHANCE : WOOD_CHANCE)) {
@@ -223,20 +242,21 @@ function layLeaf(piece: Box, rnd: () => number, cell: CountryCell): void {
  * @param keep the boxes to stay out of
  * @param rnd the random stream
  * @param cell the cell (added to)
+ * @param pick the biome of a piece, or none (green)
  * @param chance the chance this piece is split
  */
 export function layPiece(piece: Box, keep: Box[], rnd: () => number, cell: CountryCell,
-  chance = SPLIT_CHANCE): void {
+  pick: BiomePick | null = null, chance = SPLIT_CHANCE): void {
   const wide = piece.x1 - piece.x0, high = piece.y1 - piece.y0;
   if (Math.max(wide, high) >= SPLIT_MIN_M && rnd() < chance) {
     const isAcross = wide >= high, share = SPLIT_FROM + rnd() * (SPLIT_TO - SPLIT_FROM);
     const cut = isAcross ? piece.x0 + wide * share : piece.y0 + high * share;
     const first = isAcross ? { ...piece, x1: cut - GAP_M / 2 } : { ...piece, y1: cut - GAP_M / 2 };
     const second = isAcross ? { ...piece, x0: cut + GAP_M / 2 } : { ...piece, y0: cut + GAP_M / 2 };
-    layPiece(first, keep, rnd, cell, SPLIT_AGAIN);
-    layPiece(second, keep, rnd, cell, SPLIT_AGAIN);
+    layPiece(first, keep, rnd, cell, pick, SPLIT_AGAIN);
+    layPiece(second, keep, rnd, cell, pick, SPLIT_AGAIN);
     return;
   }
   const left = outsideAll(piece, keep, MIN_FIELD_M);
-  if (left) layLeaf(left, rnd, cell);
+  if (left) layLeaf(left, rnd, cell, pick);
 }

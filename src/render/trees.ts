@@ -63,6 +63,7 @@ function isSnowy(): boolean {
  */
 function kindOf(prop: Prop): 'scrub' | 'fir' | 'leafy' {
   if (prop.pal === 'dry') return 'scrub';
+  if (prop.fir) return 'fir';
   return seedShare(prop, 1) < firShareNow() ? 'fir' : 'leafy';
 }
 
