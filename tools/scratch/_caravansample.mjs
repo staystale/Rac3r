@@ -113,7 +113,8 @@ const data = await page.evaluate(async (carId) => {
   const caravan = paintCaravan({ bodyM: 3.95, drawbarM: 0.8, widM: 2.15, paint: '#ece9df',
     stripe: '#2f7d8c' });
   // ---- a roster car for scale (the garage's sprite, wheels and all) ----
-  const seen = window.__game.menu.api.carSprite(carId);
+  const cars = await import('/src/cars.ts');
+  const seen = window.__game.renderer.pixelCarWithWheels(cars.spec(carId));
   const carCanvas = seen.c || seen;
   // ---- the sheet ----
   const sheet = document.createElement('canvas');
