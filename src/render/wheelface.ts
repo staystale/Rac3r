@@ -13,6 +13,8 @@ import type { TreadKind } from './treadlook.ts';
 export const SPOKES = ['five', 'mesh', 'split', 'dish'];
 // the rim a car without its own colour has (the old loose tyre's grey)
 export const STOCK_RIM = '#6b6f7a';
+// the steel centre of a small lying tyre: this share of the rim's radius
+const STEEL_CENTRE_SHARE = 0.85;
 // the loose tyre's own colours (render/objects.ts tyreSprite)
 const TYRE = '#0f1014', WALL = '#2a2c33', HUB = '#1d1f25';
 
@@ -47,7 +49,8 @@ export const faceSize = (geo: WheelGeo) => (Math.ceil(geo.outer * 2) + 2) | 1;
  * @param radius px
  * @param col the colour, or null to clear
  */
-function disc(ctx: CanvasRenderingContext2D, size: number, radius: number, col: string | null) {
+export function paintDisc(ctx: CanvasRenderingContext2D, size: number, radius: number,
+  col: string | null) {
   if (col) ctx.fillStyle = col;
   const mid = (size - 1) / 2, reach = radius * radius + radius * 0.6;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
@@ -85,8 +88,8 @@ function spokes(ctx: CanvasRenderingContext2D, size: number, angles: number[],
 function drawTyreRing(ctx: CanvasRenderingContext2D, size: number, geo: WheelGeo,
   look: { brand?: string; tread?: TreadKind; rubber: readonly [string, string] }): void {
   const { outer, rimR } = geo, { brand, tread, rubber } = look;
-  disc(ctx, size, outer, rubber[0]);
-  disc(ctx, size, outer - (tread ? treadBand(tread, outer) : Math.max(0.9, outer * 0.12)),
+  paintDisc(ctx, size, outer, rubber[0]);
+  paintDisc(ctx, size, outer - (tread ? treadBand(tread, outer) : Math.max(0.9, outer * 0.12)),
     rubber[1]);
   if (tread) paintTreadRing(ctx, size, outer, tread);
   if (brand) paintBrandArc(ctx, size, (rimR + outer) / 2, brand);
@@ -111,7 +114,7 @@ export function drawWheelFace(ctx: CanvasRenderingContext2D, size: number, rim =
     Array.from({ length: count }, (_unused, i) => turn + i * 2 * Math.PI / count - Math.PI / 2);
   const { rimR } = geo, inner = rimR * 0.8, hole = Math.max(0.8, rimR * 0.32);
   drawTyreRing(ctx, size, geo, { brand, tread, rubber });
-  disc(ctx, size, rimR, rim);
+  paintDisc(ctx, size, rimR, rim);
   if (pattern === 'mesh') {
     // a mesh wheel (cross-spoke): a checker of holes inside the rim
     const mid = (size - 1) / 2;
@@ -123,9 +126,23 @@ export function drawWheelFace(ctx: CanvasRenderingContext2D, size: number, rim =
   } else if (SPOKES.includes(pattern)) {
     // spokes over the dark barrel inside the rim ring (a deep dish: a wide lip, short spokes)
     const reach = pattern === 'dish' ? rimR * 0.62 : inner;
-    disc(ctx, size, reach, HUB);
+    paintDisc(ctx, size, reach, HUB);
     const arms = pattern === 'split' ? [...around(5, -0.2), ...around(5, 0.2)] : around(5);
     spokes(ctx, size, arms, [hole, reach], rim);
-  } else disc(ctx, size, rimR * 0.71, HUB);
-  disc(ctx, size, hole, null);
+  } else paintDisc(ctx, size, rimR * 0.71, HUB);
+  paintDisc(ctx, size, hole, null);
+}
+
+/**
+ * Repaints a lying tyre's middle as a light steel disc with a small hole, so a small face reads
+ * as a round tyre round a bright rim (the home rack's stacks, a few pixels across).
+ * @param ctx the canvas
+ * @param size the grid's side, px
+ * @param geo the face
+ * @param col the steel colour
+ */
+export function paintSteelCentre(ctx: CanvasRenderingContext2D, size: number, geo: WheelGeo,
+  col: string): void {
+  paintDisc(ctx, size, geo.rimR * STEEL_CENTRE_SHARE, col);
+  paintDisc(ctx, size, Math.max(0.8, geo.rimR * 0.28), null);
 }
