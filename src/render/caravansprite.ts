@@ -10,6 +10,7 @@ import { SPRITE_PPM } from './shared.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { paintBoatBody } from './boatsprite.ts';
 import { paintBoxBody } from './boxtrailersprite.ts';
+import { paintCarFlatBody } from './carflatsprite.ts';
 import { paintHorseBody } from './horseboxsprite.ts';
 import type { CarSprite, RenderCarSpec } from './types.ts';
 
@@ -106,7 +107,7 @@ function paintBody(pen: Pen, bodyPx: number, widthPx: number,
 type BodyPainter = (pen: Pen, bodyPx: number, widthPx: number,
   colours: { paint: string; stripe: string }) => void;
 const BODY_PAINTERS: Record<string, BodyPainter> = { horsebox: paintHorseBody,
-  boxtrailer: paintBoxBody, boat: paintBoatBody };
+  boxtrailer: paintBoxBody, boat: paintBoatBody, carflat: paintCarFlatBody };
 
 /**
  * Draws the drawbar and coupling flat, in a context at the body's middle turned to its heading
