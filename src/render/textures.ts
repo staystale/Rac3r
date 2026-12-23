@@ -96,25 +96,12 @@ function ripples(gfx: Gfx, period: number, ppm: number, layer: ArtLayer) {
   gfx.stroke();
 }
 
-/** m: the repeat distance of every texture (its T px at TEX_PPM). */
-export const TEX_PERIOD_M = Math.round(TEX_M * TEX_PPM) / TEX_PPM;
-
-/**
- * The sheen's lines: the line spacing divides the period, and the slope is nudged so a shift of
- * one period moves a line by a whole number of spacings. Lines lie at y = line * cell + slope * x.
- * @param period the repeat distance, m
- * @param spacing the wanted line spacing, m
- * @param slope0 the wanted slope
- * @returns the spacing and slope that repeat
- */
-export function sheenGrid(period: number, spacing: number, slope0: number) {
-  const { cell } = grid(period, spacing);
-  return { cell, slope: Math.round(slope0 * period / cell) * cell / period };
-}
-
+// sheen: the line spacing divides the period, and the slope is nudged so a shift of one period
+// moves a line by a whole number of spacings
 function sheen(gfx: Gfx, period: number, ppm: number, layer: ArtLayer) {
   const gap = num(layer, 2), wid = num(layer, 3), slope0 = num(layer, 4);
-  const { cell, slope } = sheenGrid(period, gap, slope0);
+  const { cell } = grid(period, gap);
+  const slope = Math.round(slope0 * period / cell) * cell / period;
   const left = -wid * 2, right = period + wid * 2;
   const low = Math.min(slope * left, slope * right), high = Math.max(slope * left, slope * right);
   gfx.strokeStyle = layer[1]; gfx.lineWidth = Math.max(1, wid * ppm); gfx.beginPath();
