@@ -35,7 +35,7 @@ function addCostLine(panel: HTMLElement, name: string, value: string, good: bool
  * @param settled the settlement
  */
 export function addCostLines(panel: HTMLElement, settled: Settlement): void {
-  const verdict = settled.end === 'busted' ? 'BUSTED: THE RUN ENDS UNPAID'
+  const verdict = settled.end === 'busted' ? 'THE RUN ENDS UNPAID'
     : settled.end === 'crashout' ? 'THE RUN DID NOT FINISH: NO PAY' : '';
   if (verdict) addElement(panel, 'div', verdict, 'sub');
   const kept = settled.pay - settled.loanShare;

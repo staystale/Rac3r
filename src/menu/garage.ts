@@ -214,6 +214,9 @@ export function showGarage(menu: Menu, back?: () => void) {
   addElement(panel, 'div', menu.storyCar ? (FIX.storymoney ? 'YOUR CARS · PARTS COST MONEY'
     : 'YOUR CARS · TRYING A PART IS FREE')
     : 'TEST GARAGE · free to try', 'sub');
+  // (?storycosts: a car that owes repairs says DAMAGED at the top, with its REPAIR button)
+  const showRepair = addRepairRow(menu, panel, () => garageCarId(menu), () => showGarage(menu));
+  showRepair();
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)
   // (landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)
@@ -244,8 +247,6 @@ export function showGarage(menu: Menu, back?: () => void) {
     addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
   } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   const showTrailer = addTrailerRow(menu, panel);
-  const showRepair = addRepairRow(menu, panel, () => garageCarId(menu), () => showGarage(menu));
-  showRepair();
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing
   const row = addElement(panel, 'div', '', 'row');
   const select = addButton(menu, row, 'SELECT ✓', () => {
