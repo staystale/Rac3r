@@ -12,7 +12,7 @@ let browser;
 try {
   browser = await launchBrowser();
   const errors = [];
-  const page = await openPage(browser, srv.url, level, errors, '&skip=world,ground,car');
+  const page = await openPage(browser, srv.url, level, errors, '&skip=world,ground,car' + (process.env.QUERY || ''));
   await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
   const opts = { ai: Number(ai), diff: Number(diff), car, aiCars: 'class',
     time: process.env.HOUR ? Number(process.env.HOUR) : undefined,
