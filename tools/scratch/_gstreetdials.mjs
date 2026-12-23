@@ -77,6 +77,13 @@ try {
       if (!base && now.t >= 1) base = now;
       if (base && now.t >= seconds) break;
     }
+    if (process.env.GD_CAPS && SEED === SEEDS[0]) {
+      // (what holds each rival's speed: plan x pace, the cap it is held to, the speed it has)
+      console.log(dial + '=' + value + ' caps ' + (await page.evaluate(() => window.__game.ai
+        .map((entry) => { const st = entry.drv.state, car = entry.car; return [car._hwf?.v, st.vPlan, st.vT,
+          st.capBinds ? 'held' : 'free'].map((x) => (typeof x === 'number' ? x.toFixed(1) : x)).join('/'); })
+        .join(' '))) + ' (speed/plan/target/held)');
+    }
     const gone = now.s.map((value, i) => value - base.s[i]).sort((first, second) => second - first);
     const median = gone[Math.floor(gone.length / 2)];
     const hurt = now.hits.filter((count) => count > 0).length;
