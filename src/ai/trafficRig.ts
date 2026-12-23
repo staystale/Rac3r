@@ -62,7 +62,7 @@ function movingCount(ctx: TrafficCtx): { live: number; rigs: number } {
   for (const slot of ctx.list) {
     if (slot.parked || Math.hypot(slot.car.vx, slot.car.vy) < MOVING_MS) continue;
     live++;
-    if (slot.rig) rigs++;
+    if (slot.rig && !slot.tow) rigs++;
   }
   return { live, rigs };
 }
@@ -192,7 +192,7 @@ export function steerRigAsk(ctx: TrafficCtx, dt: number,
     if (!vis(slot.car.x, slot.car.y, slot.s) && !(trailer && vis(trailer.x, trailer.y, slot.s)))
       continue;
     screen++;
-    if (slot.rig) rigs++;
+    if (slot.rig && !slot.tow) rigs++;
   }
   const keep = Math.exp(-dt / SHARE_TAU_S);
   ctx.rigScreenS = (ctx.rigScreenS ?? 0) * keep + screen * dt;

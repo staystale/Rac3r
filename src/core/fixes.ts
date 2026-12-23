@@ -454,6 +454,10 @@ export const FIX = {
   // its pin matched to the cab's, and is drawn between its steps (ai/trafficRigEase.ts); off, it is
   // lined up straight behind the cab every carried step
   rigease: atLoad('rigease'),
+  // ?towtraffic=1 (owner 12-23; needs ?towing): now and then a pickup, van or 4x4 of the highway
+  // traffic tows one of the towed bodies at 88 km/h (ai/trafficTow.ts); off, no one tows and no
+  // extra dice are rolled
+  towtraffic: atLoad('towtraffic'),
   // ?steepsheen=1 (owner 12-23): the sheen lines of standing water (a level's water, a weather
   // puddle: art.ts addPuddleLook) lie at 45 degrees, not 14: a shallow line moved four pixels
   // along a lane for each pixel of the picture's resampling, so it seemed to slide as you zoom;

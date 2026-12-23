@@ -15,6 +15,11 @@ import { carContact } from '../src/contact.ts';
 import { trafficStyleOf } from '../src/ai/trafficStyle.ts';
 // the levels importing these modules used to add (task 078 made it explicit)
 H.addHighwayLevel();
+// TOWTRAFFIC=1: pickups, vans and 4x4s tow (ai/trafficTow.ts)
+if (process.env.TOWTRAFFIC === '1') {
+  const { FIX } = await import('../src/core/fixes.ts');
+  FIX.towing = FIX.towtraffic = true;
+}
 const DENS = +(process.argv[2] || 1), PH = +(process.argv[3] || 60);
 let fails = 0; const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fails++; };
 // the VIEW, as main.ts gives it: the treadmill camera puts you ~3/4 down the screen. Worst case = zoomed right out in portrait
