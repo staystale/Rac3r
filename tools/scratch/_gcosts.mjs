@@ -17,13 +17,15 @@ const MODE = process.env.GC_MODE || 'accept';
 const [WIDTH, HEIGHT] = (process.env.GC_SIZE || '390x844').split('x').map(Number);
 const TAG = `${MODE}-${WIDTH}x${HEIGHT}`;
 const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&menu=1'
-  + '&loadscreen=0&night=0&noaudio=1' + (MODE === 'busted' ? '&police=1' : '');
+  + '&loadscreen=0&night=0&noaudio=1' + (MODE === 'busted' ? '&police=1' : '')
+  + (MODE === 'street' ? '&streetraces=1' : '');
 const LEVELS = { engine: 6, body: 4, suspension: 4, drivetrain: 4, quality: 8 };
 const MONEY = MODE === 'cantpay' || MODE === 'loan' ? 40 : 6000;
 const REP = 20;
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
+let panelSeen = '';
 let bad = 0;
 const check = (name, ok, extra = '') => {
   console.log((ok ? 'ok   ' : 'FAIL ') + name + extra);
@@ -68,10 +70,22 @@ async function toHub(page) {
 async function startRun(page, metresPerSecond) {
   await press(page, /^EVENTS/);
   await page.waitForTimeout(900);
-  await press(page, /HIGHWAY RUN/);
-  await page.waitForTimeout(800);
-  await shot(page, 'prerun');
-  await press(page, /START RUN/);
+  if (MODE === 'street') {
+    await press(page, /STREET RACES/);
+    await page.waitForTimeout(800);
+    await shot(page, 'offers');
+    await press(page, /RIVALS/);
+    await page.waitForTimeout(800);
+    await shot(page, 'prerun');
+    panelSeen = await menuText(page);
+    console.log(`${TAG} panel: ${panelSeen}`);
+    await press(page, /START RACE/);
+  } else {
+    await press(page, /HIGHWAY RUN/);
+    await page.waitForTimeout(800);
+    await shot(page, 'prerun');
+    await press(page, /START RUN/);
+  }
   await page.waitForFunction("window.__game.flow && window.__game.start && window.__game.level"
     + " && window.__game.level.id === 'highway'", null, { timeout: 300000 });
   await page.waitForTimeout(3000);
@@ -365,8 +379,36 @@ async function loan(page) {
   await page.context().close();
 }
 
+/** A street race: the fee, the place, the pay by the ladder, the rep, the offer used up. */
+async function street() {
+  const page = await open();
+  await toHub(page);
+  const before = await saved(page);
+  await startRun(page, 24);
+  const panelText = panelSeen;
+  const text = await finishAndResults(page);
+  const place = /FINISHED P([0-9]+) OF ([0-9]+)/.exec(text);
+  check(`${TAG} the results name the place: ${place && place[0]}`, !!place);
+  const prizes = [...panelText.matchAll(/([123]): £([0-9,]+)/g)].map((hit) => Number(hit[2].replace(/,/g, '')));
+  const fee = Number((/ENTRY FEE £([0-9,]+)/.exec(panelText) || [])[1]?.replace(/,/g, ''));
+  const paid = money(text, 'PAID'), mid = await saved(page);
+  check(`${TAG} the fee £${fee} was taken at the start (£${before.money} -> £${mid.money}) with its bank line`,
+    fee > 0 && mid.money === before.money - fee && mid.payments[0].what.startsWith('Street race fee'));
+  const spot = place ? Number(place[1]) : 0;
+  check(`${TAG} PAID £${paid} fits place ${spot} (the ladder starts ${prizes.join(', ')})`,
+    spot > 3 ? paid <= prizes[2] : spot > 0 && paid === prizes[spot - 1]);
+  await press(page, /^ACCEPT/);
+  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
+  const now = await saved(page), bill = money(text, 'REPAIRS') ?? 0;
+  check(`${TAG} money £${mid.money} -> £${now.money} (+£${paid} -£${bill} repairs); offer used up`,
+    now.money === mid.money + paid - bill && now.street && now.street.done.length === 1);
+  console.log(`${TAG} rep ${before.rep} -> ${now.rep}: ${text.match(/REP [-+][0-9]+/)}`);
+  await page.context().close();
+}
+
 try {
-  if (MODE === 'accept' || MODE === 'retry') await accept();
+  if (MODE === 'street') await street();
+  else if (MODE === 'accept' || MODE === 'retry') await accept();
   else if (MODE === 'busted') await busted();
   else if (MODE === 'quit') await quit();
   else await cantPay();

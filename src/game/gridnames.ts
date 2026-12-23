@@ -1,7 +1,8 @@
 // game/gridnames.ts - deals the AI field its driver names (?names): a shuffle of drivernames.ts by
 // the race's seed, so a seed always gives the same field its same names and no name twice.
 import { lcg } from '../core/random.ts';
-import { DRIVER_NAMES } from '../drivernames.ts';
+import { FIX } from '../core/fixes.ts';
+import { DRIVER_NAMES, STREET_NAMES } from '../drivernames.ts';
 import type { GameCar } from './state.ts';
 
 /**
@@ -12,9 +13,12 @@ import type { GameCar } from './state.ts';
  * @returns the names, in grid order
  */
 export function dealDriverNames(count: number, seed: number): string[] {
-  const rnd = lcg((seed * 13 + 7) >>> 0), pool = [...DRIVER_NAMES], out: string[] = [];
+  const rnd = lcg((seed * 13 + 7) >>> 0), out: string[] = [];
+  // (?streetraces: the everyday street names join the pool)
+  const all = FIX.streetraces ? [...DRIVER_NAMES, ...STREET_NAMES] : [...DRIVER_NAMES];
+  const pool = [...all];
   for (let i = 0; i < count; i++) {
-    if (!pool.length) pool.push(...DRIVER_NAMES);
+    if (!pool.length) pool.push(...all);
     out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
   }
   return out;

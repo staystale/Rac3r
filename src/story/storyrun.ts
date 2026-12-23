@@ -120,10 +120,12 @@ export function noteStoryFine(fine: Fine): boolean {
  * ?storycosts: the run is over (once): its last damage goes on the bill and its results can show.
  * @param end how it ended
  * @param damage the car's damage fields
+ * @param place a street race's finishing place, 1-based (0: none)
  */
-export function endStoryRunAs(end: RunEnd, damage: DamageRead): void {
+export function endStoryRunAs(end: RunEnd, damage: DamageRead, place = 0): void {
   if (!FIX.storycosts || !current || current.ended) return;
   noteStoryDamage(damage);
+  current.ledger.place = place;
   current.ended = end;
 }
 

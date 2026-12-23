@@ -39,7 +39,7 @@ const TRAFFIC_TOP = 1.5, LITTER_TOP = 3;
 // the share of the base that a full slider adds, and night adds (heavier traffic pays more)
 const TRAFFIC_PAY = 0.25, LITTER_PAY = 0.1, NIGHT_PAY = 0.1;
 // easier difficulties pay slightly more, harder ones slightly less (owner 12-21)
-const DIFF_PAY: Record<StoryDiff, number> = { mobile: 1.1, game: 1.05, realish: 1, rich: 0.95,
+export const DIFF_PAY: Record<StoryDiff, number> = { mobile: 1.1, game: 1.05, realish: 1, rich: 0.95,
   real: 0.9 };
 
 /** A version's character: its name and mood, and the bands its traffic and litter come from. */

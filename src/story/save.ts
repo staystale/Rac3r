@@ -44,6 +44,8 @@ export type ConditionId = typeof CONDITION_IDS[number];
 
 /** A set of tyres: which tyre, and the wear of each (FL FR RL RR, 0-1). */
 export interface TyreSet { tyre: string; wear: number[] }
+// the most street offers a slot's record keeps (finished, paid)
+const STREET_KEPT = 40;
 // pounds: the most a car's owed repairs may read, and the parts it keeps hurt shares of
 const OWED_TOP = 10_000_000, HURT_PARTS = 4;
 // the most sets a pasted code may put on the rack: the biggest home's (story/homes.ts)
@@ -85,6 +87,8 @@ export interface StorySave {
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
   hw?: { day: number; done: number };   // ?storymoney: highway runs finished on that Story day
+  // ?streetraces: the offer slot and the street races finished and paid in it (story/streetrace.ts)
+  street?: { slot: number; done: number[]; paid: number[] };
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
 }
 
@@ -263,6 +267,19 @@ function toHw(value: unknown): StorySave['hw'] {
 }
 
 /**
+ * The street races of the current offer slot from anything.
+ * @param value the parsed record
+ * @returns the record, or undefined
+ */
+function toStreet(value: unknown): StorySave['street'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const keys = (list: unknown): number[] => (Array.isArray(list) ? list : []).filter(
+    (key): key is number => Number.isInteger(key) && key >= 0 && key < 1000).slice(-STREET_KEPT);
+  return { slot: toCount(data.slot), done: keys(data.done), paid: keys(data.paid) };
+}
+
+/**
  * The set on a car as a field to spread into it (none when there is none).
  * @param value the parsed set
  * @returns the field
@@ -394,6 +411,7 @@ export function sanitise(raw: unknown): StorySave | null {
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
   const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
+  const street = toStreet(data.street);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -402,7 +420,8 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
+    ...(street ? { street } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

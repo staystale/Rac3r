@@ -14,6 +14,8 @@ import { storyDay } from '../src/story/storyday.ts';
 import * as H from '../src/story/highwayrun.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
+import * as T from '../src/story/streetrace.ts';
+import { tuneOf } from '../src/ai/tune.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
@@ -722,6 +724,101 @@ const ledgerL = R.newLedger();
 const settledL = R.settlementOf(loaned.made, loaned.version, ledgerL, 'finish');
 check('costs: the loan share of the pay is in the preview and nothing is paid twice',
   settledL.loanShare === B.loanCut(loaned.made, loaned.version.pay) && settledL.loanShare > 0);
+
+// ?streetraces: the offers, the ladder, the fee, rep by place, the AI's dials, paying by place
+const streetSave = (diff, rep) => {
+  const made = S.newSave(diff);
+  made.licences = ['driving'];
+  made.rep = rep;
+  made.money = 3000;
+  return made;
+};
+const NIGHT = { hour: 23, isNight: true }, DAYNOW = { hour: 12, isNight: false };
+const streetRows = [];
+let feeOk = true, ladderOk = true, lastOk = true, fieldOk = true, repOk = true, nameOk = true;
+for (const diff of ['mobile', 'game', 'realish', 'rich', 'real']) {
+  for (const rep of [0, 100, 300, 600, 1000]) {
+    const made = streetSave(diff, rep);
+    for (let slot = 100; slot < 108; slot++) {
+      for (const version of T.streetOffers(slot, made, slot % 2 ? NIGHT : DAYNOW)) {
+        const share = version.fee / version.pay;
+        feeOk &&= share >= 0.09 && share <= 0.16 && version.fee >= 10;
+        ladderOk &&= version.ladder.every((p, i) => i === 0 || p <= version.ladder[i - 1])
+          && version.ladder.length === version.paidPlaces && version.ladder[0] === version.pay;
+        lastOk &&= version.paidPlaces === 1 || version.ladder[version.paidPlaces - 1] <= Math.max(5,
+          version.pay * 0.1);
+        fieldOk &&= version.rivals >= 3 && version.rivals <= 20 && version.paidPlaces <= version.rivals + 1;
+        repOk &&= version.repLadder.length === version.rivals + 1 && version.repLadder.at(-1) === -1
+          && version.repLadder.every((r, i) => i === 0 || r <= version.repLadder[i - 1]);
+        nameOk &&= version.name.length <= H.NAME_MAX;
+        if (slot === 100) streetRows.push(diff + ' rep ' + rep + ': ' + version.name + ' ' + version.rivals
+          + ' rivals ' + version.km + 'km ' + version.paidKind + ' win £' + version.pay + ' fee £'
+          + version.fee + ' last £' + version.ladder.at(-1) + ' ' + version.tier);
+      }
+    }
+  }
+}
+console.log(streetRows.filter((_, i) => i % 3 === 0).join('\n'));
+check('street: the fee is 10-15% of the winner\'s prize and at least £10; the ladder falls from the prize; '
+  + 'the last paid place is under a tenth of it', feeOk && ladderOk && lastOk);
+check('street: 3-20 rivals, never more paid places than cars, rep falls by place to -1 for last, '
+  + 'every name fits the bank line', fieldOk && repOk && nameOk);
+const streetA = streetSave('game', 20);
+const slotNow = 5000;
+const offersA = T.streetOffers(slotNow, streetA, DAYNOW);
+check('street: three offers, the same in a slot, a slot later others; names differ in a slot',
+  offersA.length === 3 && JSON.stringify(offersA) === JSON.stringify(T.streetOffers(slotNow, streetA,
+    DAYNOW)) && JSON.stringify(T.streetOffers(slotNow + 1, streetA, DAYNOW)) !== JSON.stringify(offersA)
+  && T.streetOffers(slotNow + 1, streetA, DAYNOW).length === 3);
+let seenLong = 0, seenAll = 0, seenRivals = new Set();
+for (let slot = 0; slot < 300; slot++) for (const v of T.streetOffers(slot, streetA, DAYNOW)) {
+  seenAll++;
+  if (v.km > 10) seenLong++;
+  seenRivals.add(v.rivals);
+}
+console.log('street: long (20 km) share ' + (seenLong / seenAll).toFixed(3) + ', rivals seen ' + [...seenRivals].sort((x, y) => x - y).join(','));
+check('street: 20 km is rare and the whole 3-20 band of rivals turns up', seenLong / seenAll < 0.12
+  && seenRivals.has(3) && seenRivals.has(20));
+const feeSave = streetSave('game', 20), offerF = T.streetOffers(slotNow, feeSave, DAYNOW)[0];
+const moneyF = feeSave.money;
+check('street: the fee is taken once (a BANK line); a second start is free; with too little money it is refused',
+  T.takeFee(feeSave, offerF) && feeSave.money === moneyF - offerF.fee && T.takeFee(feeSave, offerF)
+  && feeSave.money === moneyF - offerF.fee && feeSave.payments[0].what.startsWith('Street race fee')
+  && (() => {
+    const poor = streetSave('game', 20);
+    poor.money = offerF.fee - 1;
+    return !T.takeFee(poor, offerF) && poor.money === offerF.fee - 1;
+  })());
+const paySave = streetSave('game', 20), offerP = T.streetOffers(slotNow, paySave, DAYNOW)[0];
+const moneyP = paySave.money, repP = paySave.rep;
+const gotP = T.payStreet(paySave, offerP, 2);
+check('street: 2nd place pays its rung, the rep of the table, a BANK line, and the offer is used up',
+  gotP.paid === (offerP.ladder[1] ?? 0) && paySave.money === moneyP + gotP.paid
+  && paySave.rep === repP + offerP.repLadder[1]
+  && !T.streetOffers(slotNow, paySave, DAYNOW).some((v) => v.key === offerP.key)
+  && T.streetOffers(slotNow, paySave, DAYNOW).length === 3);
+const beyondSave = streetSave('game', 20), beyond = T.streetOffers(slotNow, beyondSave, DAYNOW)[0];
+const lastGot = T.payStreet(beyondSave, beyond, beyond.rivals + 1);
+check('street: last place pays nothing (past the paid places) and costs 1 rep', lastGot.paid === 0
+  && beyondSave.rep === 19);
+check('street: the rivals\' skill rises with rep but stays under the 0.1 step between difficulties',
+  [0, 1, 2, 3, 4].every((d) => T.streetTune(d, 1000).skill - tuneOf(d).skill > 0.07
+    && T.streetTune(d, 1000).skill - tuneOf(d).skill < 0.1 && T.streetTune(d, 0).skill === tuneOf(d).skill));
+check('street: the save keeps the slot record through the code', (() => {
+  const keep = streetSave('game', 20);
+  keep.street = { slot: 7, done: [1, 4], paid: [4] };
+  const back = S.decodeSave(S.encodeSave(keep)).save;
+  return JSON.stringify(back.street) === JSON.stringify(keep.street);
+})());
+const settleStreet = streetSave('game', 20);
+const offerS = T.streetOffers(slotNow, settleStreet, DAYNOW)[0];
+const ledgerS = R.newLedger();
+ledgerS.place = 1;
+const settledS = R.settlementOf(settleStreet, offerS, ledgerS, 'finish');
+const crashedS = R.settlementOf(settleStreet, offerS, ledgerS, 'crashout');
+check('street: a finish settles by place (prize, rep), a crash-out pays and gives nothing',
+  settledS.pay === offerS.ladder[0] && settledS.rep === offerS.repLadder[0] && crashedS.pay === 0
+  && crashedS.rep === 0);
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

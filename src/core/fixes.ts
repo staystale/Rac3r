@@ -295,6 +295,12 @@ export const FIX = {
   // unpaid with no restart, Story and Test alike. Off: pay at the finish, fines in dollars,
   // a bust resets the car and the run goes on
   storycosts: atLoad('storycosts'),
+  // ?streetraces=1 (needs ?storymoney=1 and ?storycosts=1; owner 12-23; docs/specs/
+  // story-street-races.md): EVENTS gets STREET RACES, up to three offers against 3-20 rivals with
+  // a once-paid entry fee, prizes by place down to a declared last paid place, rep by place; the
+  // results settle through the ?storycosts screen (story/streetrace.ts, menu/storystreet.ts); the
+  // AI racers also get everyday made-up names (drivernames.ts). Off, nothing changes
+  streetraces: atLoad('streetraces') && atLoad('storymoney') && atLoad('storycosts'),
   // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
   // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was

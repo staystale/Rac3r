@@ -6,6 +6,7 @@
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
+import { isStreet, payStreet } from './streetrace.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
 import type { DamageRead } from './repairbill.ts';
 import type { HighwayVersion } from './highwayrun.ts';
@@ -23,10 +24,14 @@ export type RunEnd = 'finish' | 'busted' | 'crashout';
 export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; stars?: number }
 
 /** What a run has cost so far: the repair bill, the parts hurt, the fines, the stars of a bust. */
-export interface RunLedger { repairs: number; hurt: number[]; fines: Fine[]; stars: number }
+export interface RunLedger {
+  repairs: number; hurt: number[]; fines: Fine[]; stars: number;
+  place: number;   // a street race's finishing place, 1-based (0: none)
+}
 
 /** @returns a ledger with nothing on it */
-export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0 });
+export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0,
+  place: 0 });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -70,8 +75,12 @@ export interface Settlement {
  */
 export function settlementOf(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   end: RunEnd): Settlement {
-  const pay = end === 'finish' ? version.pay : 0, loanShare = loanCut(save, pay);
-  const rep = end === 'finish' ? version.rep : end === 'busted'
+  const street = isStreet(version) ? version : null;
+  const prize = street ? street.ladder[ledger.place - 1] ?? 0 : version.pay;
+  const pay = end === 'finish' ? prize : 0, loanShare = loanCut(save, pay);
+  const winRep = street ? street.repLadder[Math.min(street.repLadder.length, ledger.place) - 1]
+    ?? 0 : version.rep;
+  const rep = end === 'finish' ? winRep : end === 'busted'
     ? -BUST_REP[Math.min(3, Math.max(1, ledger.stars)) - 1] : 0;
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
@@ -104,7 +113,10 @@ function payOut(save: StorySave, what: string, amount: number): void {
 export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
-  if (end === 'finish') payRun(save, version);
+  if (end === 'finish') {
+    if (isStreet(version)) payStreet(save, version, ledger.place);
+    else payRun(save, version);
+  }
   else save.rep = Math.max(0, save.rep + settled.rep);
   if (settled.owed && car) {
     car.owed = (car.owed ?? 0) + settled.owed;

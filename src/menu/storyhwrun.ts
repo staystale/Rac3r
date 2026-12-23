@@ -34,7 +34,7 @@ function offer(): HighwayVersion | null {
 }
 
 /** @returns the car you would drive: the one at home, as you own it */
-function carToDrive(): OwnedCar | undefined {
+export function carToDrive(): OwnedCar | undefined {
   const save = storyStore().save, model = homeCar();
   return save && model ? ownedOfModel(save, model) : undefined;
 }
@@ -62,7 +62,7 @@ export function addHighwayCard(menu: Menu, panel: HTMLElement, back: () => void)
  * @param name the left words
  * @param value the right words
  */
-function addFact(box: HTMLElement, name: string, value: string): void {
+export function addFact(box: HTMLElement, name: string, value: string): void {
   const row = addElement(box, 'div', '', 'prow');
   addElement(row, 'div', name).style.cssText = 'flex:1;font-size:12px';
   addElement(row, 'div', value).style.cssText = 'font-size:12px;color:' + MENU_COL.good;
