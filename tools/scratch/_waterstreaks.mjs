@@ -38,18 +38,24 @@ try {
       const scale = canvas.width / render.W;
       const row = Math.round(render.toScreenY(y - 2.5) * scale);
       const data = gfx.getImageData(0, row, canvas.width, 1).data;
+      // brightness along the row, smoothed over 1.5 px; a streak is a local peak well above the
+      // row's median (the base water), cut at the lane
+      const lum = [];
+      for (let px = 0; px < canvas.width; px++) {
+        lum.push(data[px * 4] + data[px * 4 + 1] + data[px * 4 + 2]);
+      }
+      const smooth = lum.map((_, px) => {
+        let sum = 0, count = 0;
+        for (let k = -1; k <= 1; k++) if (lum[px + k] !== undefined) { sum += lum[px + k]; count++; }
+        return sum / count;
+      });
+      const median = [...smooth].sort((first, second) => first - second)[smooth.length >> 1];
       const hits = [];
-      let start = -1;
-      for (let px = 0; px <= canvas.width; px++) {
-        const light = px < canvas.width && data[px * 4] >= 78 && data[px * 4 + 2] >= 118
-          && data[px * 4 + 2] < 140;
-        if (light && start < 0) start = px;
-        if (!light && start >= 0) {
-          const mid = (start + px) / 2 / scale;
-          const world = render.cam.x + (mid - render.W / 2) / render.PPM;
-          if (Math.abs(world - 100) < 25) hits.push(world.toFixed(2));
-          start = -1;
-        }
+      for (let px = 2; px < canvas.width - 2; px++) {
+        if (smooth[px] < median + 8 || smooth[px] < smooth[px - 1] || smooth[px] < smooth[px + 1]
+          || smooth[px] <= smooth[px - 2] || smooth[px] <= smooth[px + 2]) continue;
+        const world = render.cam.x + (px / scale - render.W / 2) / render.PPM;
+        if (Math.abs(world - 100) < 25) hits.push(world.toFixed(2));
       }
       return `ppm ${render.PPM.toFixed(1)} cam.x ${render.cam.x.toFixed(2)} | ${hits.join(' ')}`;
     }, laneY);
