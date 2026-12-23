@@ -10,6 +10,8 @@
 import { makeCar, reset } from '../vehicle.ts';
 import { roadPose } from '../highway.ts';
 import { attachTrailer, lineUpTrailer, type Tractor } from '../physics/trailer.ts';
+import { FIX } from '../core/fixes.ts';
+import { carryTrailer, releaseTrailer } from './trafficRigEase.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { dirOf, gearFor, lanesOf, roomAt, setSpeed } from './trafficSpawn.ts';
 import type { TrafficCar, TrafficVehicle } from './types.ts';
@@ -155,7 +157,8 @@ export function trailerHurt(slot: TrafficCar): boolean {
 
 /**
  * One step of every live rig's trailer: a real car's by the real step (game/rigstep.ts), a
- * carried one's lined up behind its cab (it wakes already in place).
+ * carried one's lined up behind its cab (it wakes already in place) - with ?rigease its angle
+ * kept and eased to the cab's path (ai/trafficRigEase.ts).
  * @param ctx the traffic
  * @param dt the step, s
  * @param stepRig the real step (the player's too), none: the trailers are only lined up
@@ -166,7 +169,10 @@ export function stepRigs(ctx: TrafficCtx, dt: number,
     if (slot.parked || !slot.rig) continue;
     const tractor = slot.car as unknown as Tractor, trailer = tractor.trailer;
     if (!trailer) continue;
-    if (slot.phys && stepRig) stepRig(tractor, slot.car.brakeLight || 0, dt);
+    if (slot.phys && stepRig) {
+      stepRig(tractor, slot.car.brakeLight || 0, dt);
+      if (FIX.rigease) releaseTrailer(trailer);
+    } else if (FIX.rigease) carryTrailer(tractor, trailer, dt);
     else lineUpTrailer(tractor, trailer);
   }
 }
