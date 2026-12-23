@@ -104,8 +104,18 @@ export const hasOwnWheelWear = (car: { spec: object }): boolean =>
  * @param axle 0, 1, 2 (the front axle of the group first)
  * @returns m
  */
-export const trailerAxleX = (spec: { lr: number }, axle: number): number =>
-  -spec.lr + (1 - axle) * TRAILER_AXLE_SPREAD_M;
+export const trailerAxleX = (spec: { lr: number; tow?: { axles: number; spreadM: number } },
+  axle: number): number => (spec.tow
+  ? -spec.lr + ((spec.tow.axles - 1) / 2 - axle) * spec.tow.spreadM
+  : -spec.lr + (1 - axle) * TRAILER_AXLE_SPREAD_M);
+
+/**
+ * How many wheels a trailer body has: its axles' two each (an artic's trailer: six).
+ * @param spec the trailer's spec
+ * @returns the count
+ */
+export const trailerWheelCount = (spec: { lr: number; tow?: { axles: number } }): number =>
+  spec.tow ? spec.tow.axles * 2 : TRAILER_WHEELS;
 
 /**
  * Half the distance between a trailer's wheels, m: where they are DRAWN (render/cars.ts

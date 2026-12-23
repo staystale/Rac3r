@@ -360,4 +360,8 @@ export const FIX = {
   // glancing hit on a barrier, a straight hit plays the car's crash alone (crashtable.ts
   // CRASH_GLANCE); off, as it was
   soundvariants: atLoad('soundvariants'),
+  // ?towing=1 (NOTES "OWNER 12-22 TOWING"; physics only so far, no menu): any car can tow a body
+  // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
+  // and the artic's trailer is as it was
+  towing: atLoad('towing'),
 };
