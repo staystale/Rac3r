@@ -27,6 +27,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
 - GH: sticker editor ?stickers (test: any; story: deals; on thrown panels; TOP/LEFT/RIGHT shared with PAINT).
 - GV2: ?realtyres - 0.70 m track tyres with detail, thrown wheel keeps on-car size, RIMS on fitted tyre, tread by tyre kind.
+- GT2 (worker/drunk): DRUNK DRIVERS scale slight/very/asleep, fair (no own crashes), picker label.
 - GF2: countryside BY BIOME round each level, blending to green fields (plan + 4 sample levels first).
 - OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
 
