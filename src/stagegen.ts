@@ -29,6 +29,10 @@ import type { ThemeSpec, RoadPt, Grow, Part, Cand, Laid, Dress } from './world/s
 import type {
   Prop, Subtrack, Level, Point, Bump, CurvedKerb, Surface, Sector,
 } from './world/types.ts';
+import { tyreStep } from "./core/tyresize.ts";
+// m: a tyre wall's tyres are laid this far apart (?realtyres: a tyre and its gap)
+const WALL_STEP_M = tyreStep(0.95);
+
 
 
 export const THEMES: Record<string, ThemeSpec> = {
@@ -470,9 +474,9 @@ function dressCornerOutside(dress: Dress, corner: CurvedKerb, out: number, sharp
  */
 function dressSharpCorner(dress: Dress, turn: number, mid: number, out: number) {
   const { rand, kit, sub, halfWidth, props, cones, barriers } = dress;
-  for (let shift = -10; shift <= 10; shift += 0.95) for (const row of Math.abs(turn) > 2.4
+  for (let shift = -10; shift <= 10; shift += WALL_STEP_M) for (const row of Math.abs(turn) > 2.4
       ? [0, 1] : [0]) {
-    const pos = kit.at(mid + shift, out * (halfWidth + 4 + row * 0.95));
+    const pos = kit.at(mid + shift, out * (halfWidth + 4 + row * WALL_STEP_M));
     if (kit.clear(pos.x, pos.y, 0.5)) cones.push({ x: pos.x, y: pos.y, kind: 'tyrestack' });
   }
   barriers.push({ kind: 'line', col: '#e23b2e',
@@ -542,8 +546,8 @@ export function dressStageStartFinish(dress: Dress) {
     kit.prop(FIN - 25 + flagIdx * 5, -(halfWidth + 3),
         { kind: 'flag', col: ['#2b56b5', '#f2f2f2'][flagIdx % 2] }));
   for (const [dist, back] of [[endD - 1, -1], [runD + 1, 1]]) for (const row of [0,
-      1]) for (let lateral = -halfWidth - 1; lateral <= halfWidth + 1; lateral += 0.95) {
-    const pos = kit.at(dist + back * row * 0.95, lateral);
+      1]) for (let lateral = -halfWidth - 1; lateral <= halfWidth + 1; lateral += WALL_STEP_M) {
+    const pos = kit.at(dist + back * row * WALL_STEP_M, lateral);
     cones.push({ x: pos.x, y: pos.y, kind: 'tyrestack' });
   }
 }

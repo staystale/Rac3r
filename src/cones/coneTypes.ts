@@ -30,6 +30,7 @@ export interface Loose {
   tyres?: number;   // a tyre stack's height in tyres (coneConsts.ts heightenStack)
   wear?: number;   // a tyre stack's wear 0..1 (LevelObj)
   brand?: string;   // ?tyrebrand: the brand's colour a tyre carries (render/tyrebrand.ts)
+  tread?: string;   // ?realtyres: a thrown wheel's tread kind (render/treadlook.ts)
   rack?: number;   // the rack set a home's stack stands for (game/hubrack.ts)
   picked?: boolean;   // the stack the TYRE RACK looks at (marked in the scene)
   // the crowd it moves in this step, its index there and the spot it is filed by

@@ -280,6 +280,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'different without the switch.',
   },
   {
+    id: 'realtyres',
+    added: '2026-12-23',
+    name: 'Real tyres: car-size track tyres, a thrown wheel its own size, a tread per tyre',
+    where: 'Any link + &realtyres=1 (&tyrebrand=1 too): a circuit, a crash, the garage RIMS',
+    try: 'Walls a car tyre across; a torn-off wheel its on-car size; mud, snow tyres big blocks.',
+    wrong: 'A gap in a wall, a wheel bigger or smaller than on the car, a change when off.',
+  },
+  {
     id: 'stickersample',
     added: '2026-12-21',
     name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',
@@ -413,26 +421,18 @@ export const TEST_LIST: TestEntry[] = [
     id: 'oneliquid',
     added: '2026-12-22',
     name: 'Water, oil, fuel and milk: one system',
-    where: 'Test link + &testgrounds2=1&oneliquid=1: the Surface Bowling Alley, the WATER, OIL, '
-      + 'FUEL and MILK lanes (or a spill on the highway)',
-    try: 'Drive over each lane a few times: all four are wiped the same way, by chance a pass - '
-      + 'water in about 3, oil, fuel and milk in about 16, as before - and a wheel through any '
-      + 'of them throws spray and leaves its wet mark. Untouched, fuel dries quickest, water and '
-      + 'milk at water\'s pace, oil barely; in rain none dries and the spills thin out slowly. '
-      + 'All four look alike (the same sheen streaks).',
-    wrong: 'A liquid wiped much quicker or slower than before, no spray or mark on one of them, '
-      + 'milk washed off within seconds of rain, a look that differs between the four, anything '
-      + 'different without the switch.',
+    where: 'Test link + &testgrounds2=1&oneliquid=1: the Bowling Alley liquid lanes, or a spill',
+    try: 'Drive each lane a few times: all four clear in small squares, a few a pass '
+      + '(water ~3 passes, the rest ~16); each sprays and marks; fuel dries quickest, oil slowest.',
+    wrong: 'One liquid clearing in big blocks or at a new rate, no spray, any change when off.',
   },
   {
     id: 'bushlane',
     added: '2026-12-23',
     name: 'The bush lane covers your car with leaves',
     where: 'Test link + &testgrounds2=1&bushlane=1: the Surface Bowling Alley, the BUSH lane',
-    try: 'Drive into the bush lane: a few leaf squares lie over the car, as in a bush beside a '
-      + 'road; they go where your tyres flatten the ground.',
-    wrong: 'The car still clear of leaves in the lane, a bush beside a road changing, leaves '
-      + 'drawn outside the lane, anything different without the switch.',
+    try: 'Drive into the bush lane: leaf squares lie over the car, gone where tyres flatten.',
+    wrong: 'No leaves over the car, roadside bushes changed, any change without the switch.',
   },
   {
     id: 'zoneart',

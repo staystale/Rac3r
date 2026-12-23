@@ -20,6 +20,7 @@ import { EDGE_ARMCO, EDGE_BARRIERS, EDGE_CATCH, EDGE_NONE, EDGE_WOOD, FENCE_KIND
   fillGaps, growRuns, kindRuns, railEdge, woodOnOpen } from "./venuefences.ts";
 import type { VenueSpec } from "./venue.ts";
 import type { Barrier, Cone, Point, Subtrack, TrackPoint, Zone } from "./types.ts";
+import { tyreStep } from "../core/tyresize.ts";
 
 // m past the road's edge the Armco stands where there is no trap (the run-off: grass)
 export const RUNOFF_M = 5;
@@ -74,7 +75,7 @@ const END_ROAD_M = 4;
 // m in front of the Armco of its two tyre rows behind a trap, and the second row's stagger
 const TYRE_ROWS: [number, number][] = [[1.4, 0], [2.35, 0.475]];
 // m between a row's tyres (a tyre stack's width: touching)
-const TYRE_STEP_M = 0.95;
+const TYRE_STEP_M = tyreStep(0.95);
 // (owner 11-09 on Sillystone: "a lot of crashes"; passed 11-09): a catch fence stands back,
 // CATCH_RUNOFF_M past the road's edge - twice the Armco's run-off - or FENCE_GAP_M in front of
 // whatever stands nearer (a stand, a building, a lane, another stretch's run-off), never nearer
