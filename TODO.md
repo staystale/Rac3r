@@ -19,13 +19,13 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
 - MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). CHECK fm76b PASSED at 49dfac4f (hashes same, verify OK, fmload none).
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
-- GM4 (worker/hwrun?): traffic style reaches cars but too weak (owner asked: x100 buses / 70% drift 1.4 m 6 s / 70% hesitant 25% dip - awaiting answer); snap-back FIXED 7ed22670 (simhash pending); then run lengths 3-12 km, 3 offers, quit/re-race free.
+- GM4: snap-back fix + run lengths + 3 offers MERGED 00cc60db; now the pale list text. Owner asked: refresh 4 h a slot (a new run ~every 80 min)?
 - GL: oil/fuel/milk small squares MERGED 20ce5b51 (?oneliquid); now the alley WATER lane, scenery water and rain puddles the same way, + simhash + mask timing. On done: REMIND owner re itch (ask).
 - GC: ?steepsheen - water sheen at 45 deg (owner chose a), measure spread x4 smaller, renderhash, pictures.
 - GE: Slidden Hill reset far back (5 spots, on/off openedge).
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
 - GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
-- GH: sticker editor ?stickers MERGED 99db7c72; now landscape layout polish (no scroll). Owner asked: sticker size, one door sticker both sides, FRONT/BACK views.
+- GH: stickers polish b0ba954e (no roof, L/R/both doors, landscape fit) - NOT merged yet: proving the race number still shows (my review). Link HELD until stickers 100%.
 - GV2: ?realtyres - 0.70 m track tyres with detail, thrown wheel keeps on-car size, RIMS on fitted tyre, tread by tyre kind.
 - GT2 (worker/drunk): DRUNK DRIVERS scale slight/very/asleep, fair (no own crashes), picker label.
 - GF2 (worker/fly2 33c17274): biome countryside built (desert/dry/mountain/snow, UK unchanged); next: wider blend 300-1100 m, sharp ring picture, live + drive tests, checks. Owner asked about unclear levels.
