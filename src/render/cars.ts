@@ -552,6 +552,14 @@ function drawRoofFlaps(ctx: CanvasRenderingContext2D, raised: number, sprite: Ca
 }
 
 /**
+ * How far ahead of its centre of gravity a towed body's sprite is drawn, sprite px (0: any other).
+ * @param spec the body as drawn
+ * @returns px
+ */
+const towAheadPx = (spec: RenderCarSpec): number =>
+  ((spec as { tow?: { drawAheadM: number } }).tow?.drawAheadM ?? 0) * SPRITE_PPM;
+
+/**
  * Draw one car: shadow, wheels (by their air), body and lamps (or the rolled faces).
  * @param carsCtx the shared view and helpers
  * @param car the car
@@ -588,16 +596,20 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
     view.ctx.restore();
     return;
   }
+  // (a towed body's sprite sits ahead of its centre of gravity by half its drawbar)
+  const aheadPx = towAheadPx(spec);
   view.ctx.globalAlpha = shadow.alpha;
-  view.ctx.drawImage(silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff, -sprite.Wp / 2 - 2 + shOff);
+  view.ctx.drawImage(silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff + aheadPx,
+    -sprite.Wp / 2 - 2 + shOff);
   view.ctx.globalAlpha = 1;
   // the wheels show their own air (render/tyrelook.ts: squashed, flat, on the rim)
   drawCarWheels(carsCtx, car, sprite, lost, hurt);
   // (a hanging exhaust under the body, its end on the road - render/hanging.ts)
   if (car.exhaustHang) drawHangingExhaust(view.ctx, spec, sprite);
-  view.ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2, -sprite.Wp / 2 - 2);
+  view.ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2 + aheadPx, -sprite.Wp / 2 - 2);
   drawDeckCars(carsCtx, car);   // a loaded transporter's cars
   if (car.flaps) drawRoofFlaps(view.ctx, car.flaps, sprite);
+  view.ctx.translate(aheadPx, 0);
   drawCarLamps(carsCtx, car, sprite);
   view.ctx.restore();
 }
