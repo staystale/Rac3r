@@ -59,7 +59,7 @@ if (want('sheet')) {
       doorR: 'gulp' };
     const bonnetOnly = { bonnet: 'castrait' };
     const jobs = [['f1t-honder', all, 'F1 NOSE NUMBER'], ['fent-942', all, 'TRUCK 0.78 NUMBER'],
-      ['f1t-honder', bonnetOnly, 'F1 BONNET ONLY: THE NUMBER TRIMS IT']];
+      ['fent-942', bonnetOnly, 'TRUCK BONNET ONLY: THE NUMBER TRIMS IT']];
     const canvas = document.createElement('canvas');
     canvas.width = 1800;
     canvas.height = jobs.length * 320;

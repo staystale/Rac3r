@@ -1,9 +1,10 @@
 // render/stickerspots.ts - WHERE A CAR'S STICKERS GO (stickers.ts spots), found from the car's own
 // roof line (render/carprofile.ts: its height along its length, tail 0 to nose 1) and the width of
 // its painted body, so every car has them without a table of its own: the bonnet is the low stretch
-// ahead of the windscreen, the roof the top of the roof line, the windscreen strip the slope
-// between them, the boot the low stretch behind the rear screen, the doors the flanks beside the
-// glass. An open-wheeler has its nose (bonnet), engine cover (roof) and rear wing (boot) only.
+// ahead of the windscreen, the windscreen strip the slope between it and the roof, the boot the
+// low stretch behind the rear screen, the doors the flanks beside the glass (there is no roof
+// spot: the race number sits there). An open-wheeler has its engine cover (bonnet) and rear wing
+// (boot) only.
 import { profileOf, roofAt } from './carprofile.ts';
 import type { StickerSpot } from '../stickers.ts';
 import { numberRange } from './carsprite.ts';
@@ -66,7 +67,8 @@ export function spotRects(spr: SpriteCtx): Partial<Record<StickerSpot, SpotRect>
     return { start, end, top, bottom };
   };
   if (profile.open) {
-    return avoidNumber(spr, { bonnet: room(0.62, 1, NOSE_GAP_PX + 2), boot: room(0, 0.07) });
+    // (the nose is only a few px wide: the bonnet spot is the engine cover behind the cockpit)
+    return avoidNumber(spr, { bonnet: room(0.14, 0.5), boot: room(0, 0.07) });
   }
   const heights = Array.from({ length: STEPS + 1 }, (unused, step) =>
     roofAt(profile.roof, step / STEPS));
