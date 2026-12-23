@@ -42,7 +42,7 @@ async function openHome(width, height, count, query) {
   await context.addInitScript((store) => {
     localStorage.setItem('carsim.story.v1', JSON.stringify(store));
     const raf = window.requestAnimationFrame.bind(window);
-    window.__work = [];
+    window.__work = []; window.__seen = {}; const draw = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (img, ...a) { if (img.width > 4 && img.width < 45 && a.length === 4) { const m = this.getTransform(); const k = img.width + '>' + a[2].toFixed(2) + ' tf ' + m.a.toFixed(2) + ' cv ' + this.canvas.width; window.__seen[k] = (window.__seen[k] || 0) + 1; } return draw.call(this, img, ...a); };
     window.requestAnimationFrame = (cb) => raf((now) => {
       const began = performance.now();
       try { cb(now); } finally { window.__work.push(performance.now() - began); }
@@ -76,7 +76,7 @@ const info = await page.evaluate(() => {
   const list = window.__game.cones.list.filter((obj) => obj.rack !== undefined);
   const first = list[0];
   const { _g, ...plain } = first;
-  return JSON.stringify(plain);
+  return JSON.stringify(window.__seen);
 });
 console.log(info);
 await browser.close(); server.stop();
