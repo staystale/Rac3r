@@ -6,6 +6,7 @@
 import { SPRITE_PPM } from './shared.ts';
 import { tyreBox } from './cars.ts';
 import { heightsPx, paintSideProfile, profileOf } from './carprofile.ts';
+import type { ProfilePicture } from './carprofile.ts';
 import { accentsOf } from './rollbody.ts';
 import { sponsorImage } from '../sponsors.ts';
 import { shrunkSticker } from './stickershrink.ts';
@@ -91,6 +92,46 @@ function wheelsOver(ctx: CanvasRenderingContext2D, original: HTMLCanvasElement,
 }
 
 /**
+ * A side picture with the flank's door sticker on it and the wheels over the sticker.
+ * @param spec the car as drawn
+ * @param picture the side picture as the profile painted it
+ * @param flank which flank it is
+ * @returns the canvas
+ */
+function dressedCanvas(spec: RenderCarSpec, picture: ProfilePicture, flank: Flank):
+  HTMLCanvasElement {
+  const flat = document.createElement('canvas');
+  flat.width = picture.img.width;
+  flat.height = picture.img.height;
+  flat.getContext('2d')!.putImageData(picture.img, 0, 0);
+  const size = { length: picture.Lp, height: picture.Hp };
+  const dressed = document.createElement('canvas');
+  dressed.width = flat.width;
+  dressed.height = flat.height;
+  const dress = dressed.getContext('2d', { willReadFrequently: true })!;
+  dress.drawImage(flat, 0, 0);
+  paintDoor(dress, spec, size, flank);
+  wheelsOver(dress, flat, spec, size);
+  return dressed;
+}
+
+/**
+ * A side picture for the ROLLED car (render/rollbody.ts): the same flank picture, door sticker and
+ * wheels over it, as pixels, the nose to the right.
+ * @param spec the car as drawn
+ * @param picture the side picture as the profile painted it
+ * @param flank which flank it is
+ * @returns the picture with its stickers
+ */
+export function dressedSide(spec: RenderCarSpec, picture: ProfilePicture, flank: Flank):
+  ProfilePicture {
+  if (!stickersInLooks(spec.looks).doorL && !stickersInLooks(spec.looks).doorR) return picture;
+  const dressed = dressedCanvas(spec, picture, flank);
+  return { ...picture, img: dressed.getContext('2d')!.getImageData(0, 0, dressed.width,
+    dressed.height) };
+}
+
+/**
  * The car from the side, nose to the right (the right flank) or to the left (the left).
  * @param spec the car as drawn (render/cars.ts drawnSpec)
  * @param top its top sprite (its colours along the flank)
@@ -102,24 +143,12 @@ export function sideView(spec: RenderCarSpec, top: CarSprite,
   const canvasTop = top.c as HTMLCanvasElement;
   const pixels = canvasTop.getContext('2d')!.getImageData(0, 0, canvasTop.width, canvasTop.height);
   const picture = paintSideProfile(spec, accentsOf(pixels, top.Lp, flank === 'right'));
-  const flat = document.createElement('canvas');
-  flat.width = picture.img.width;
-  flat.height = picture.img.height;
-  flat.getContext('2d')!.putImageData(picture.img, 0, 0);
-  // (the door sticker goes on the picture as drawn, the wheels over it, then the left flank is
-  // the picture turned round)
-  const size = { length: picture.Lp, height: picture.Hp };
-  const dressed = document.createElement('canvas');
-  dressed.width = flat.width;
-  dressed.height = flat.height;
-  const dress = dressed.getContext('2d')!;
-  dress.drawImage(flat, 0, 0);
-  paintDoor(dress, spec, size, flank);
-  wheelsOver(dress, flat, spec, size);
+  // (the left flank is the dressed picture turned round)
+  const dressed = dressedCanvas(spec, picture, flank);
   if (flank === 'right') return { c: dressed };
   const out = document.createElement('canvas');
-  out.width = flat.width;
-  out.height = flat.height;
+  out.width = dressed.width;
+  out.height = dressed.height;
   const ctx = out.getContext('2d')!;
   ctx.translate(out.width, 0);
   ctx.scale(-1, 1);

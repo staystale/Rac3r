@@ -23,6 +23,7 @@ import { rollShapeOf } from '../physics/rollshape.ts';
 import { cargoRound, hasCargoRoll } from './cargoroll.ts';
 import { carveSide, crushPixels } from './cardamage.ts';
 import { armKinkPx } from './carcorners.ts';
+import { dressedSide } from './carsideview.ts';
 import { heightsPx, paintSideProfile, paintUnderProfile, profileOf } from './carprofile.ts';
 import type { CarProfile, ProfilePicture, SideAccents } from './carprofile.ts';
 import { tyreBox } from './cars.ts';
@@ -129,12 +130,12 @@ export function accentsOf(top: ImageData, length: number, plus: boolean): SideAc
  */
 function picturesOf(spec: RenderCarSpec, clean: CarSprite): Pictures {
   const key = `${spec.id}|${spec.paint}|${spec.trim}|${spec.third}|${spec.rim}|${spec.num}|${
-    clean.Wp}${hasCargoRoll(spec) ? '|' + spec.cargo : ''}`;
+    clean.Wp}|${spec.looks || ''}${hasCargoRoll(spec) ? '|' + spec.cargo : ''}`;
   let pictures = PICTURES.get(key);
   if (!pictures) {
     const top = spritePixels(clean.c);
-    pictures = { sides: [false, true].map((plus) =>
-      paintSideProfile(spec, accentsOf(top, clean.Lp, plus))),
+    pictures = { sides: [false, true].map((plus) => dressedSide(spec,
+      paintSideProfile(spec, accentsOf(top, clean.Lp, plus)), plus ? 'right' : 'left')),
     under: paintUnderProfile(spec, clean.Wp) };
     PICTURES.set(key, pictures);
   }
