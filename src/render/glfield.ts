@@ -11,7 +11,7 @@
 // water, packed snow), whose own levels are tried before the weather's; a bare
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
 import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
-import { liquidLooksGlsl, poolGlsl } from "./liquidglsl.ts";
+import { liquidLooksGlsl } from "./liquidglsl.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -237,7 +237,6 @@ vec4 crackedLook(vec4 look, float crack, ivec2 square, vec2 inSq) {
   float line = 1.0 - edge / width;
   return vec4(mix(frosted, vec3(0.97, 1.0, 1.0), 0.85 * line), mix(look.a, 0.85, line));
 }
-${poolGlsl(CELL_SQ, { water: FORCED_CODE, oil: OIL_CODE, fuel: FUEL_CODE, milk: MILK_CODE })}
 void main() {
   vec2 device = vec2(gl_FragCoord.x, canvasHeight - gl_FragCoord.y);
   vec2 fromCamera = (device - cameraPx) / devPerMetre;
@@ -245,16 +244,6 @@ void main() {
   vec2 inSq = (fromCamera + camInSq) / SQ - vec2(square - camSq);
   float depth, other;
   int kind = kindOf(square, depth);
-  float blob = 1.0;
-  bool pool = false;
-  if (ROUND) {
-    int liquid = liquidBlob(square, inSq, blob);
-    if (liquid > 0 && blob > 0.5) {
-      kind = liquid;
-      depth = RIM_DEPTH * 0.5;
-      pool = true;
-    } else if (liquidAt(square) > 0) discard;
-  }
   float edgeHere = edgeFlag;
   if (kind <= 0) discard;
   if (kind == 6) {
@@ -265,8 +254,7 @@ void main() {
   }
   // the rim: where a neighbour is bare ground (not another cover, not the tiles' own); deep in a
   // patch (the level well above the catch) no neighbour can be, and the reads are skipped
-  bool rim = pool ? blob < ROUND_RIM
-    : depth < RIM_DEPTH && (kindOf(square + ivec2(1, 0), other) == 0
+  bool rim = depth < RIM_DEPTH && (kindOf(square + ivec2(1, 0), other) == 0
     || kindOf(square - ivec2(1, 0), other) == 0
     || kindOf(square + ivec2(0, 1), other) == 0
     || kindOf(square - ivec2(0, 1), other) == 0);
@@ -275,7 +263,6 @@ void main() {
   float sheen = fract(float(square.x + square.y) * 0.083) < 0.12 ? 1.0 : 0.0;
   edgeFlag = edgeHere;
   vec4 look = lookOf(kind, rim, thick, sheen, square);
-  if (pool) look.a *= smoothstep(0.5, 0.54, blob);
   float crack = crackOf(square);
   if (crack > 0.0 && !rim) {
     look = crackedLook(look, crack, square, inSq);
