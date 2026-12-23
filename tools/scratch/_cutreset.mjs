@@ -5,7 +5,7 @@
 // further on than the car drove, so for RELEASE_M of road after it the record stays where the car
 // left: a reset then goes back to where it left. This drives the centre line, cuts straight
 // across to the nearest far stretch of the road and drives on 60 m, then reads the record.
-// node tools/scratch/_cutreset.mjs [level]
+// RESETREJOIN=1 node tools/scratch/_cutreset.mjs [level]   (?resetrejoin on)
 import * as L from '../../src/lab.ts';
 import { noteDriven } from '../../src/game/drivenspot.ts';
 
@@ -35,9 +35,15 @@ const steps = Math.ceil(best.gap / 0.5);
 for (let i = 1; i <= steps; i++) {
   place({ x: start.x + (target.x - start.x) * i / steps, y: start.y + (target.y - start.y) * i / steps });
 }
-const report = (label) => console.log('CUT', id, label, 'record at', Math.round(car._driven.dist),
-  'held', !!car._driven.held, 'car at road', Math.round(
-    L.querySubtrack(sub, car.x, car.y).trackDist));
+const report = (label) => {
+  const place = L.querySubtrack(sub, car.x, car.y).trackDist;
+  let back = place - car._driven.dist;
+  if (back < -total / 2) back += total;
+  if (back > total / 2) back -= total;
+  console.log('CUT', id, process.env.RESETREJOIN ? 'resetrejoin' : 'as before', label,
+    'record at', Math.round(car._driven.dist), 'held', !!car._driven.held,
+    'car at road', Math.round(place), '=> a reset goes back', Math.round(back), 'm');
+};
 report(`left the road at ${leftAt}, crossed ${best.gap.toFixed(0)} m, rejoined ${best.ahead} m on:`);
 for (let dist = best.from + best.ahead; dist < best.from + best.ahead + 150; dist += 0.5) {
   place(at(dist));

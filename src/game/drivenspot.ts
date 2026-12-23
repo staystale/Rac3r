@@ -14,6 +14,7 @@ import { queriesAt, querySubtrack } from '../world/tyrewall.ts';
 import { inTrackUnderpass, queryLevelOf } from '../world/trackunder.ts';
 import { onGround } from '../world/crossinggeo.ts';
 import { atGradeCrossing } from '../world/gradecross.ts';
+import { FIX } from '../core/fixes.ts';
 import type { Level, Subtrack } from '../world/types.ts';
 
 // m: how much further behind the record than the car has driven its own place may lie and still be
@@ -25,6 +26,9 @@ const DRIVEN_SLACK_M = 8;
 // off it (the race's own cut that is put back, game/order.ts CUT_RESET: a smaller cut passes); the
 // road driven after which a held record takes the car's place again
 const FOLLOW_STEP_M = 3, REJOIN_SLACK_M = 25, RELEASE_M = 100;
+// ?resetrejoin: the road driven since coming back on it (a brush across a verge resets the count)
+// after which a held record follows the car again, wherever it rejoined
+const REJOIN_CONFIRM_M = 25;
 
 /**
  * A car's record: where it was last on the road it drove to, and what it has driven since; its
@@ -110,7 +114,7 @@ function followDriven(sub: Subtrack, rec: DrivenRecord,
     noteBack(sub, rec, last, place.dist, smooth);
     const ahead = lapAhead(sub, rec.dist, place.dist);
     const near = ahead >= -FOLLOW_STEP_M && ahead <= rec.sinceM + REJOIN_SLACK_M;
-    if (!near && (rec.heldRoadM < RELEASE_M || !cameBackNear(rec))) return rec;
+    if (!near && !isReleased(rec)) return rec;
   }
   rec.dist = place.dist;
   rec.off = place.off;
@@ -120,6 +124,17 @@ function followDriven(sub: Subtrack, rec: DrivenRecord,
   rec.backAhead = undefined;
   return rec;
 }
+
+/**
+ * Whether a held record that does not lie near the car's place is let go: ?resetrejoin, once
+ * the car has driven REJOIN_CONFIRM_M of road since it came back on it; else after RELEASE_M of
+ * road, and only if it came back near the record.
+ * @param rec the held record
+ * @returns true when the record takes the car's place
+ */
+const isReleased = (rec: DrivenRecord): boolean => (FIX.resetrejoin
+  ? (rec.heldRoadM ?? 0) >= REJOIN_CONFIRM_M
+  : (rec.heldRoadM ?? 0) >= RELEASE_M && cameBackNear(rec));
 
 /**
  * A held record: where the car came back on the road (its lap distance from the

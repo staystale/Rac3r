@@ -13,6 +13,12 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'resetrejoin', added: '2026-12-23', name: 'RESET follows you after a shortcut',
+    where: 'Test mode link + &resetrejoin=1: Slidden Hill or Brands',
+    try: 'Cut across the grass to a far part of the track, drive 30 m, press RESET.',
+    wrong: 'You go back to where you left the track, not just behind where you are.',
+  },
+  {
     id: 'honestbar',
     added: '2026-12-23',
     name: 'The loading bar moves with the real work and never stops',

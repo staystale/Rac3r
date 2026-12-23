@@ -418,6 +418,11 @@ export const FIX = {
   // stop there); the marks go in tiles. The tracks' own Armco, walls and traps stay. Off, the box
   // as it was (world/openedge.ts)
   openedge: atLoad('openedge'),
+  // ?resetrejoin=1 (owner 12-23): back on the road after a time off it (a shortcut, a long trip
+  // across the country), the reset's record follows the car again after 25 m of road, so a reset
+  // goes back to where you last were on the road, not to where you left it (game/drivenspot.ts);
+  // off, the record is held until the car has driven round to it
+  resetrejoin: atLoad('resetrejoin'),
   // ?towing=1 (NOTES "OWNER 12-22 TOWING"; physics only so far, no menu): any car can tow a body
   // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
   // and the artic's trailer is as it was
