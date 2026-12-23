@@ -17,7 +17,7 @@ const context = await browser.newContext({ viewport: { width: 1000, height: 700 
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (err) => errors.push(String(err)));
-await page.goto(`${server.url}/?touch=1&guide=0`);
+await page.goto(`${server.url}/?touch=1&guide=0&menu=1&loadscreen=0`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
 await page.waitForTimeout(2000);
 
