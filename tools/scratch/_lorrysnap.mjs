@@ -84,7 +84,7 @@ function run(preset, seed) {
   const loose = { list: [], add(item) { this.list.push(item); } };
   const stepRig = (car, brake, step) => stepRigTrailer(car, brake, step,
     { cones: loose, traffic: tr, rnd });
-  const out = { steps: 0, rigSteps: 0, rigs: new Set(), events: [], handover: [], teleports: 0, kicked: 0, trace: [] };
+  const out = { steps: 0, rigSteps: 0, rigs: new Set(), events: [], handover: [], teleports: 0, kicked: 0, trace: [], maxHitch: 0 };
   const last = new Map();   // slot -> { heading, phys, hitch }
   for (let t = 0; t < SECS; t += dt) {
     pS += SPEED * dt;
@@ -119,6 +119,7 @@ function run(preset, seed) {
       }
       out.rigs.add(slot);
       const hitch = wrap(trailer.heading - slot.car.heading), before = last.get(slot);
+      if (slot.phys) out.maxHitch = Math.max(out.maxHitch, Math.abs(hitch));
       // (a rig put somewhere new - a recycle - moves metres in a step: not a snap)
       const moved = before ? Math.hypot(trailer.x - before.x, trailer.y - before.y) : 0;
       if (before && moved > TELEPORT_M) out.teleports++;
@@ -142,10 +143,10 @@ function run(preset, seed) {
   return out;
 }
 
-let kicked = 0, teleports = 0, steps = 0, rigSteps = 0, rigs = 0, events = [], handover = [];
+let maxHitch = 0, kicked = 0, teleports = 0, steps = 0, rigSteps = 0, rigs = 0, events = [], handover = [];
 for (const preset of PRESETS) for (const seed of SEEDS) {
   const out = run(preset, seed);
-  teleports += out.teleports; kicked += out.kicked; steps += out.steps; rigSteps += out.rigSteps; rigs += out.rigs.size;
+  maxHitch = Math.max(maxHitch, out.maxHitch); teleports += out.teleports; kicked += out.kicked; steps += out.steps; rigSteps += out.rigSteps; rigs += out.rigs.size;
   for (const event of out.events) events.push({ preset, seed, ...event });
   handover.push(...out.handover.map((item) => ({ preset, seed, ...item })));
   if (RAM) console.log(`  player: ${out.trace.join(' | ')}; rigs touched ${out.rammed}`);
@@ -153,7 +154,9 @@ for (const preset of PRESETS) for (const seed of SEEDS) {
     + `${out.events.length} jumps over ${JUMP_DEG} deg, ${out.handover.length} real->carried `
     + `handovers`);
 }
-console.log(`kicked rigs: ${kicked}`);
+console.log(`kicked rigs: ${kicked}; the biggest hitch angle of a real-physics rig: ${deg(maxHitch)} deg`);
+for (const item of handover.sort((one, two) => two.wasHitch - one.wasHitch).slice(0, 5)) console.log(
+  `  handover: ${item.preset} seed ${item.seed} t ${item.t.toFixed(1)}: hitch ${deg(item.wasHitch)} deg -> ${deg(item.nowHitch)}, in view ${item.inView}`);
 console.log(`recycled rigs (put somewhere new, not counted): ${teleports}`);
 console.log(`total: ${rigs} rigs, ${rigSteps} rig-steps, ${events.length} jumps over ${JUMP_DEG} deg `
   + `(${events.filter((event) => event.inView).length} in view)`);
