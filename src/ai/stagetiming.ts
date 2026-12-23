@@ -22,16 +22,25 @@ export interface StageTiming { cls: TimingClass; ratio: number }
 const COVER_SHARE = 0.25, WET_FROM = 0.3;
 
 // MEASURED (tools/scratch/ga-fair.mjs: Ikeaflatpack, the Pugoat 206 class field, REALISH, 20 AI, 11
-// cars from the line): the median driven / plan of those that finished. Snow on stock tyres:
-// 1 of 16 finished, so the figure is the 3.0 cap (a car over 2 x the winner is a DNF anyway); snow
-// with ?aityres fitted tyres: 6 of 11 finished (ratios 1.90-2.64); heavy rain (wetness 0.88): 4 of
-// 11 (1.22-2.04); dry: 10 of 11 (1.08-1.11). Ice is read as snow; mud has no row (not measured:
-// the one ratio of raceflow.ts); wet is measured on stock tyres only
+// cars from the line): the median driven / plan of those that finished. Snow on stock tyres: 1 of
+// 16 finished, so the figure is the 3.0 cap (a car over 2 x the winner is a DNF anyway); snow with
+// ?aityres fitted tyres: 6 of 11 finished (ratios 1.90-2.64); heavy rain (wetness 0.88): 4 of 11
+// (1.22-2.04); dry gravel: Ikeaflatpack 1.10, Sahara Sandpants 1.12 (11 of 11 finished). Ice is
+// read as snow. Mud has no row: no rally stage starts on mud or sand (heavy rain on 7 stages still
+// classes wet), so a mud stage falls back to the one ratio of raceflow.ts. Wet is measured on
+// stock tyres only
 const TABLE: Partial<Record<TimingClass, { stock: number; fitted: number }>> = {
-  dry: { stock: 1.09, fitted: 1.09 },
+  dry: { stock: 1.1, fitted: 1.1 },
   wet: { stock: 1.83, fitted: 1.83 },
   snow: { stock: 3, fitted: 2.1 },
   ice: { stock: 3, fitted: 2.1 },
+};
+
+// MEASURED per stage where one is far off its class (the same field and method): Col de Fromage's
+// dry tarmac (13-31 percent hairpin hills: 3 cars of 11 wrecked, 12-32 s off the road each,
+// 1.29-1.48, median 1.39)
+const STAGE_TABLE: Record<string, Partial<Record<TimingClass, number>>> = {
+  'stage-col-de-fromage': { dry: 1.39 },
 };
 
 /**
@@ -63,9 +72,9 @@ let current: StageTiming | null = null;
 export function armStageTiming(): StageTiming | null {
   const conditions = FIX.stagetiming && LEVEL.stage && !LEVEL.dakar ? tyreConditions() : null;
   if (!conditions) return current = null;
-  const cls = timingClassOf(conditions), row = TABLE[cls];
+  const cls = timingClassOf(conditions), row = TABLE[cls], own = STAGE_TABLE[LEVEL.id]?.[cls];
   if (!row) return current = null;
-  return current = { cls, ratio: FIX.aityres ? row.fitted : row.stock };
+  return current = { cls, ratio: own ?? (FIX.aityres ? row.fitted : row.stock) };
 }
 
 /** @returns the timing of the stage being driven (null: the one ratio of raceflow.ts) */
