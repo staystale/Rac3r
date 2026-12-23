@@ -16,6 +16,20 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
 
+## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
+- MERGED, NOT YET SERVED: GU ?bushlane (6b77a351), GT2 caravan tilt look + drawbar always (65712ecb). Next link waits for GQ's menu answer.
+- GQ (worker/menufix): CI menucheck MAIN MENU at 844x390 + storyhub thumbnail, failing since 12-20. Real bug or stale check, then fix.
+- GM4 (worker/hwrun?): traffic style reaches cars but too weak (owner asked: x100 buses / 70% drift 1.4 m 6 s / 70% hesitant 25% dip - awaiting answer); snap-back FIXED 7ed22670 (simhash pending); then run lengths 3-12 km, 3 offers, quit/re-race free.
+- GL: oil/fuel/milk in water's SMALL squares, wiped/rained away piece by piece (?oneliquid). On done: REMIND owner re itch (ask).
+- GC: water sheen jump = tile-density-step phase drift; make world phase identical across steps (all ground).
+- GE: Slidden Hill reset far back (5 spots, on/off openedge).
+- GB: honest loading bar - asymptotic tail (<=1 s stand), itch-build + ?bundle=0 + fetch-fail start checks.
+- GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
+- GH: sticker editor ?stickers (test: any; story: deals; on thrown panels; TOP/LEFT/RIGHT shared with PAINT).
+- GV2: ?realtyres - 0.70 m track tyres with detail, thrown wheel keeps on-car size, RIMS on fitted tyre, tread by tyre kind.
+- GF2: countryside BY BIOME round each level, blending to green fields (plan + 4 sample levels first).
+- OWNER PASSED 12-23: edgeless (?openedge), co-driver lines, caravan look (tilt fix pending his re-test).
+
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
 - SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
 - SLOW START (GB report, worker/bootload): the phone loads ONE bundle (__bundle.js, 1.6 MB gzip; venue data 0.5 MB of it), not the 35 MB module path my first test measured (correction told to the owner). The 40 % stall is the boot bar's guess (share from the last load, parks at ~0.45) while the MENU RACE's level + AI line build (5-12 s at CPU x4: covers/patches 1.3 s, line smoothing 2.2 s); the bundle is re-downloaded every load (no-store). MORNING ASK: (A) bar keeps moving honestly; (B) serve.mjs: ETag/no-cache (repeat load ~0) + brotli (-23 %) - needs the owner's OK (his server); (C) lazy venue data (-32..46 % bundle, bigger change); also whether to make the menu race build lighter/later.
