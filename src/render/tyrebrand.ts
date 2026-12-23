@@ -66,7 +66,9 @@ export function paintBrandArc(ctx: CanvasRenderingContext2D, size: number, radiu
   brand: string): void {
   const mid = (size - 1) / 2;
   ctx.fillStyle = toneBrand(brand, '#2a2c33');
-  for (let angle = ARC_FROM; angle <= ARC_TO; angle += ARC_STEP) {
+  // (a bigger face has a longer arc: a step the width of a pixel, as the old radii had at 0.1)
+  const step = Math.min(ARC_STEP, 0.7 / radius);
+  for (let angle = ARC_FROM; angle <= ARC_TO; angle += step) {
     ctx.fillRect(Math.round(mid + Math.cos(angle) * radius),
       Math.round(mid + Math.sin(angle) * radius), 1, 1);
   }
