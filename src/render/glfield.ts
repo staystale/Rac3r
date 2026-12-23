@@ -10,8 +10,8 @@
 // carries each square's LEVEL AREA (1..4, coverfield.ts AREA_KINDS: the level's own snow, ice,
 // water, packed snow), whose own levels are tried before the weather's; a bare
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
-import { GLASS_LOOK, LIQUID_LOOKS, STAIN_LOOK, glslList } from "./coverlooks.ts";
-import { FIX } from "../core/fixes.ts";
+import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
+import { liquidLooksGlsl, poolGlsl } from "./liquidglsl.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -39,6 +39,8 @@ const CHUNK_M = CHUNK_SQ * FIELD_SQ;
 const CHUNK_BUDGET_MS = 2;
 // squares per wear cell side (a wear cell is 1.5 m, a square 0.5 m: they share the grid)
 const CELL_SQ = Math.round(WEAR_CELL / FIELD_SQ);
+// a cell's tyre-made cover is drawn as its code: FORCED_CODE (water) + its index in FORCED_COVERS
+const FORCED_CODE = 7;
 // a cell's cracked ice (world/icecrack.ts): CRACK_CODE + its crack step - 1 (11..14); a cell's
 // oil (world/oil.ts): OIL_CODE, drawn as kind 5; its glass (world/debris.ts): GLASS_CODE, kind 6
 const CRACK_CODE = 11, OIL_CODE = CRACK_CODE + CRACK_STEPS, GLASS_CODE = OIL_CODE + 1;
@@ -56,15 +58,6 @@ const MILK_STAIN_CODE = FUEL_STAIN_CODE + 1;
  */
 const stainGlsl = (look: { body: number[]; alpha: number; rim: number }): string =>
   `vec4(vec3(${glslList(look.body)}), rim ? ${glslList([look.rim])} : ${glslList([look.alpha])})`;
-
-/**
- * The four liquids' colours of one kind as a GLSL vector list.
- * @param type the GLSL type, vec3 or vec4
- * @param field the look's colour: body, sheen or rim
- * @returns "vecN(..), vecN(..), ..."
- */
-const liquidVecs = (type: 'vec3' | 'vec4', field: 'body' | 'sheen' | 'rim'): string =>
-  LIQUID_LOOKS.map((look) => `${type}(${glslList(look[field])})`).join(', ');
 
 // a full-screen quad without vertex data
 const VERTEX = `#version 300 es
@@ -149,20 +142,7 @@ int kindOf(ivec2 square, out float depth) {
   depth = frostLevel - catchValue.r;
   return 2;
 }
-// the four liquids' looks, one branch: water, oil, fuel, milk (render/coverlooks.ts); the
-// diagonal streaks lie on all four with ?oneliquid, on the three spills as before without it
-const float WATER_STREAK = ${FIX.oneliquid ? '1.0' : '0.0'};
-const vec3 LIQUID_BODY[4] = vec3[4](${liquidVecs('vec3', 'body')});
-const vec3 LIQUID_SHEEN[4] = vec3[4](${liquidVecs('vec3', 'sheen')});
-const vec4 LIQUID_RIM[4] = vec4[4](${liquidVecs('vec4', 'rim')});
-const float LIQUID_SHARE[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.sheenShare))});
-const float LIQUID_ALPHA[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.alpha))});
-const float LIQUID_THICK[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.thickAlpha))});
-const float LIQUID_STREAK[4] = float[4](WATER_STREAK, 1.0, 1.0, 1.0);
-// the liquid a field kind is (water 1, oil 5, fuel 7, milk 8), or -1
-int liquidOf(int kind) {
-  return kind == 1 ? 0 : kind == 5 ? 1 : kind == 7 ? 2 : kind == 8 ? 3 : -1;
-}
+${liquidLooksGlsl()}
 // each cover's look (owner: ice, water and packed snow looked too alike): water dark and clear,
 // ice a glassy cyan with shine streaks, packed snow a neutral grey-white with a fine grain per
 // square, fresh snow white; oil black with a dark purple sheen and edges (owner), the ice's
@@ -257,23 +237,36 @@ vec4 crackedLook(vec4 look, float crack, ivec2 square, vec2 inSq) {
   float line = 1.0 - edge / width;
   return vec4(mix(frosted, vec3(0.97, 1.0, 1.0), 0.85 * line), mix(look.a, 0.85, line));
 }
+${poolGlsl(CELL_SQ, { water: FORCED_CODE, oil: OIL_CODE, fuel: FUEL_CODE, milk: MILK_CODE })}
 void main() {
   vec2 device = vec2(gl_FragCoord.x, canvasHeight - gl_FragCoord.y);
   vec2 fromCamera = (device - cameraPx) / devPerMetre;
   ivec2 square = camSq + ivec2(floor((fromCamera + camInSq) / SQ));
+  vec2 inSq = (fromCamera + camInSq) / SQ - vec2(square - camSq);
   float depth, other;
   int kind = kindOf(square, depth);
+  float blob = 1.0;
+  bool pool = false;
+  if (ROUND) {
+    int liquid = liquidBlob(square, inSq, blob);
+    if (liquid > 0 && blob > 0.5) {
+      kind = liquid;
+      depth = RIM_DEPTH * 0.5;
+      pool = true;
+    } else if (liquidAt(square) > 0) discard;
+  }
   float edgeHere = edgeFlag;
   if (kind <= 0) discard;
   if (kind == 6) {
-    vec4 speck = glassLook(square, (fromCamera + camInSq) / SQ - vec2(square - camSq));
+    vec4 speck = glassLook(square, inSq);
     if (speck.a <= 0.0) discard;
     colour = vec4(speck.rgb * speck.a, speck.a);
     return;
   }
   // the rim: where a neighbour is bare ground (not another cover, not the tiles' own); deep in a
   // patch (the level well above the catch) no neighbour can be, and the reads are skipped
-  bool rim = depth < RIM_DEPTH && (kindOf(square + ivec2(1, 0), other) == 0
+  bool rim = pool ? blob < ROUND_RIM
+    : depth < RIM_DEPTH && (kindOf(square + ivec2(1, 0), other) == 0
     || kindOf(square - ivec2(1, 0), other) == 0
     || kindOf(square + ivec2(0, 1), other) == 0
     || kindOf(square - ivec2(0, 1), other) == 0);
@@ -282,9 +275,9 @@ void main() {
   float sheen = fract(float(square.x + square.y) * 0.083) < 0.12 ? 1.0 : 0.0;
   edgeFlag = edgeHere;
   vec4 look = lookOf(kind, rim, thick, sheen, square);
+  if (pool) look.a *= smoothstep(0.5, 0.54, blob);
   float crack = crackOf(square);
   if (crack > 0.0 && !rim) {
-    vec2 inSq = (fromCamera + camInSq) / SQ - vec2(square - camSq);
     look = crackedLook(look, crack, square, inSq);
   }
   colour = vec4(look.rgb * look.a, look.a);
@@ -314,7 +307,7 @@ interface FieldGrid {
 // the mask codes of bare mud and thick mud (after the level areas' 1..4)
 const MUD_CODE = 5, THICK_MUD_CODE = 6;
 // a cell's tyre-made cover, drawn as is: FORCED_CODE + its index in FORCED_COVERS
-const FORCED_CODE = 7, FORCED_COVERS = ['wet', 'ice', 'snow', 'packedSnow'];
+const FORCED_COVERS = ['wet', 'ice', 'snow', 'packedSnow'];
 
 /**
  * The mask code of a wear cell: its tyre-made cover drawn by the field, else 255
