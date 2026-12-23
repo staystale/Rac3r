@@ -182,9 +182,11 @@ export const farLook = (): FarLook => ({ season: seasonNow(), snowy: isSnowy() }
 
 /**
  * Draws a tree for a view far out (the Story fly's peak, where a tree is a few px and hundreds
- * are on the screen): its shadow and one square of its canopy, no branches or snow caps.
+ * are on the screen): its shadow, its canopy and a small lit square, three fills, no branches or
+ * snow caps. In autumn the canopy takes the palette's darker two shades, so a wood does not
+ * speckle red over the fields from high up.
  * MEASURED (PC, the thickest wood at the peak, a frame's draw calls): the whole trees 25 ms at
- * CPU x1 and 87 at x4, these 2 and 3.
+ * CPU x1 and 87 at x4, the two-square ones 2 and 3.
  * @param ctx the canvas (screen px)
  * @param x the tree's screen x
  * @param y the tree's screen y
@@ -198,8 +200,13 @@ export function drawFarTree(ctx: CanvasRenderingContext2D, x: number, y: number,
   ctx.fillStyle = 'rgba(10,12,16,0.32)';
   ctx.fillRect(left + 0.25 * size, top + 0.35 * size, size, size);
   const isBareNow = kindOf(prop) === 'leafy' && look.season === 0;
-  ctx.fillStyle = isBareNow ? BARK : look.snowy ? SNOW : canopyColours(prop, look.season)[1];
+  const colours = canopyColours(prop, look.season);
+  const isAutumn = look.season === 3 && kindOf(prop) === 'leafy';
+  ctx.fillStyle = isBareNow ? BARK : look.snowy ? SNOW : colours[isAutumn ? 0 : 1];
   ctx.fillRect(left, top, size, size);
+  if (isBareNow) return;
+  ctx.fillStyle = look.snowy ? '#ffffff' : colours[isAutumn ? 1 : 2];
+  ctx.fillRect(left + 0.2 * size, top + 0.18 * size, 0.3 * size, 0.3 * size);
 }
 
 // THE CANOPY WALK BY THE PROP GRID: every leafy (not bare) or fir canopy near the light map added

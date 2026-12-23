@@ -754,7 +754,7 @@ Stored light: tyre id + 4 wear figures (54 bytes JSON a set). Story events do no
   0; before it painted the lot at once: worst frame 3333 ms at CPU x4); before the climb its tiles
   (the views down to the tiles' hand-over zoom) and before the landing its overview and tiles are
   painted and uploaded from timers while the hand-over picture glides over the new level (slice
-  30 ms, cap 1.4 s; the tiles' lagged step planned too), then the fade and the landing run.
+  30 ms, cap 3 s (the climb's 1 s); the tiles' lagged step planned too), then the fade and the landing run.
   MEASURED (PC, loaded: 4-6 frames a second even idle, so only the counts mean anything; CPU x1,
   monza <-> home, 440x746, 3 runs a leg, frames flagged standInFrame and not under the picture):
   old fly (round300) day 7, night 16 stand-in frames (22 of 23 on the way to the home); new fly
@@ -762,7 +762,8 @@ Stored light: tyre id + 4 wear figures (54 bytes JSON a set). Story events do no
   readying capped: 11-42 of ~63 tiles unpainted at the landing; one more frame at zoom 1 before
   a lift-off is the menu race's own tile pop). Zero needs a quiet PC and a phone.
   TREES at the peak: the thickest wood 25 ms a frame at CPU x1 (87 at x4); in the far view (under
-  the tiles' hand-over zoom) the countryside's trees are two squares: 2 ms (2-3 at x4).
+  the tiles' hand-over zoom) the countryside's trees are three fills (shadow, canopy, a lit square; autumn takes the darker
+  two shades): 2 ms (2-3 at x4 with two squares; the third fill not re-measured).
   - MERGING PARALLEL WORKERS (12-22): two workers appending to the same tables (cars, tracks)
   conflict on every shared list; keep-both resolves most, but check list ends, closing brackets
   and duplicate keys by hand (tsc found each), and give each worker its OWN new file names up front.

@@ -601,14 +601,14 @@ function flyOutLive(way: number, arrived: () => void): void {
 // its views painted and uploaded) while the hand-over's picture still glides over it: ms of work
 // in a frame, and the longest the picture is held for it past its glide (the fly's own length is
 // the glide's: handover.ts GLIDE_MS)
-const PREP_SLICE_MS = 30, PREP_CAP_MS = 1400, PREP_ESTIMATE_MS = 600;
+const PREP_SLICE_MS = 30, PREP_CAP_MS = 3000, PREP_ESTIMATE_MS = 600;
 // the views of the landing planned for its tiles: samples along the way down, and the seconds
 // ahead the moving camera car may be by then (the prep's wait, then the landing)
 const LAND_SAMPLES = 12, CAR_AHEAD_S = [0.4, 1.0, 1.8];
 // the climb: the share of its way (by the lift's easing) the views are planned for - the zoom is
 // under the tiles' hand-over by then - the seconds ahead the car may be, and the longest it is
 // waited for
-const CLIMB_SHARE = 0.6, CLIMB_AHEAD_S = [0.1, 0.4, 0.8], CLIMB_PREP_CAP_MS = 450;
+const CLIMB_SHARE = 0.6, CLIMB_AHEAD_S = [0.1, 0.4, 0.8], CLIMB_PREP_CAP_MS = 1000;
 // s of the camera's look ahead of a moving car (render/camera.ts followCar: 0.35 s x the zoom)
 const LEAD_S = 0.35;
 
