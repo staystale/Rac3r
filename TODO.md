@@ -18,7 +18,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 ## 00000. HANDOVER 12-23 END OF DAY (foreman) - resume from here
 SERVED NOW: 38cf734f on the tunnel (link = the 12-23 evening link in this chat: all switches incl. stickers, realtyres, steepsheen, resetrejoin, codriverfirst, streetraces). Checks fm80 passed at 38cf734f. Branch foreman/round300 pushed to origin at 6846e5a5 era; push again (routine) and READ the CI result.
-RUNNING (2 workers):
+RUNNING (4 workers): GH left-door sticker mirrored fix (PRIO=1); GL one liquid wipe rule by tyre track (PRIO=1);
 - GT2 (worker/trailers): 1) ?rigease - lorry trailer "wiggle/jump then normal" = physics<->carried handover (trafficRig.ts lineUpTrailer snap up to ~8 deg; carried->physics start pose) - fix both ways + smooth carried trailers, measure tail jump per step before/after; PRIO=1. 2) Six trailers one at a time behind ?towing, owner sees each: horse box (approved; fix vents/plain tilt/tandem axle), small box, boat, flatbed+car, livestock, tipper; then ?towtraffic (rare, vans/pickups/4x4s).
 - GR (worker/runcosts): REPORT FIRST, no build: career difficulty RAMP (chosen difficulty = ceiling, start well below), field LABELS from the real field (ROOKIES..PROS x CLEAN/ROUGH/DIRTY, 10-20), shared PAYOUTS story/payout.ts (early all-but-last flat, mid top half, late top third top-heavy, podium +25/10/5 %, sponsor hook). Then my OK, then build.
 IDLE: GU GM4 GL GC GE GB GQ GH GV2 GF2 GD GS GA FC2.
