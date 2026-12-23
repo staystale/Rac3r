@@ -50,7 +50,7 @@ const data = await page.evaluate(async (carId) => {
       block(axleX - 4, y === -2 ? -2 : widthPx + 1, 8, 1, TREAD);
     }
     // the A-frame drawbar: two bars from the body's front corners to the coupling head
-    const tipX = lengthPx - 3, barY = [Math.round(mid) - 8, Math.round(mid) + 8];
+    const tipX = lengthPx - 3, barY = [Math.round(mid) - 12, Math.round(mid) + 12];
     for (const startY of barY) {
       const steps = tipX - bodyPx;
       for (let i = 0; i <= steps; i++) {
@@ -62,10 +62,9 @@ const data = await page.evaluate(async (carId) => {
     // the coupling head, a gas locker on the frame and the jockey wheel
     block(tipX - 1, Math.round(mid) - 2, 4, 5, STEEL);
     block(tipX, Math.round(mid) - 1, 2, 3, STEEL_HI);
-    block(bodyPx, Math.round(mid) - 5, 7, 11, '#4a5360');
-    block(bodyPx + 1, Math.round(mid) - 4, 5, 9, '#8b98a5');
-    block(bodyPx + 3, Math.round(mid) - 4, 1, 9, '#6f7c89');
-    block(bodyPx + 9, Math.round(mid) - 3, 3, 2, TYRE);
+    block(bodyPx + 1, Math.round(mid) - 3, 5, 7, '#4a5360');
+    block(bodyPx + 2, Math.round(mid) - 2, 3, 5, '#8b98a5');
+    block(bodyPx + 9, Math.round(mid) - 2, 3, 2, TYRE);
     block(bodyPx + 9, Math.round(mid) + 1, 3, 2, TYRE);
     block(bodyPx + 10, Math.round(mid) - 1, 1, 2, STEEL_HI);
     // the body: outline, fill, rounded corners (the nose more), top light, bottom shade
@@ -110,7 +109,7 @@ const data = await page.evaluate(async (carId) => {
     for (const y of [1, widthPx - 2]) block(bodyPx - 6, y, 2, 1, AMBER);
     return canvas;
   }
-  const caravan = paintCaravan({ bodyM: 3.95, drawbarM: 0.8, widM: 2.15, paint: '#ece9df',
+  const caravan = paintCaravan({ bodyM: 3.95, drawbarM: 0.95, widM: 2.15, paint: '#ece9df',
     stripe: '#2f7d8c' });
   // ---- a roster car for scale (the garage's sprite, wheels and all) ----
   const cars = await import('/src/cars.ts');
@@ -119,17 +118,17 @@ const data = await page.evaluate(async (carId) => {
   // ---- the sheet ----
   const sheet = document.createElement('canvas');
   sheet.width = 1000;
-  sheet.height = 520;
+  sheet.height = 560;
   const ctx = sheet.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#7d8f6a';
-  ctx.fillRect(0, 0, 1000, 520);
+  ctx.fillRect(0, 0, 1000, 560);
   ctx.fillStyle = '#22262d';
   ctx.font = '14px sans-serif';
   const row = (top, scale, label) => {
     ctx.fillStyle = '#10131a';
     ctx.fillText(label, 10, top + 14);
-    const gap = Math.round(-1 * scale);
+    const gap = Math.round(-5 * scale);
     const caravanW = caravan.width * scale, carW = carCanvas.width * scale;
     const x0 = 20;
     ctx.drawImage(caravan, x0, top + 24, caravanW, caravan.height * scale);
@@ -138,13 +137,13 @@ const data = await page.evaluate(async (carId) => {
     return carW + caravanW;
   };
   row(0, 2, 'game size (2 screen px a sprite px): caravan hitched to ' + carId);
-  row(100, 6, 'enlarged 6x');
+  row(120, 6, 'enlarged 6x');
   // the caravan alone, big
-  ctx.drawImage(caravan, 20, 380, caravan.width * 1, caravan.height * 1);
+  ctx.drawImage(caravan, 20, 420, caravan.width * 1, caravan.height * 1);
   ctx.fillStyle = '#10131a';
   ctx.fillText('1x: ' + caravan.width + ' x ' + caravan.height + ' px = '
     + (caravan.width / PPM).toFixed(2) + ' x ' + (caravan.height / PPM).toFixed(2)
-    + ' m incl. 2 px margin; the car is ' + carCanvas.width + ' x ' + carCanvas.height + ' px', 130, 410);
+    + ' m incl. 2 px margin; the car is ' + carCanvas.width + ' x ' + carCanvas.height + ' px', 130, 450);
   return sheet.toDataURL('image/png');
 }, CAR);
 writeFileSync(`${OUT}sheet.png`, Buffer.from(data.split(',')[1], 'base64'));
