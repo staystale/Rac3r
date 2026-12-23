@@ -39,7 +39,10 @@ try {
           py = Math.min(size - 1, Math.floor((y / tw - j) * size)), at = (py * size + px) * 4;
         line.push(tile.data[at] + tile.data[at + 1] + tile.data[at + 2]);
       }
-      out.push(`step ${step} | ${line.join(' ')}`);
+      const some = [...cache.values()][0];
+      let opaque = 0;
+      for (let k = 3; k < some.data.length; k += 4) if (some.data[k]) opaque++;
+      out.push(`step ${step} size ${probe.w} tw ${(probe.w / render.dpr / (viewPPM * zoom)).toFixed(2)} opaque ${opaque} laneY ${laneY} | ${line.join(' ')}`);
     }
     return out;
   }, WINDOW);
