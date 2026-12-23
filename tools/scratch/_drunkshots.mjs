@@ -15,7 +15,7 @@ const context = await browser.newContext({ viewport: { width: 844, height: 390 }
   deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await context.newPage();
 page.on('pageerror', (err) => errors.push(String(err)));
-await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&hwtraffic=1&road=${PRESET}`);
+await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&hwtraffic=1&hw=${PRESET}`);
 await page.waitForFunction('window.__game', null, { timeout: 240000 });
 await page.touchscreen.tap(400, 200);
 await page.waitForTimeout(1500);
@@ -33,13 +33,26 @@ await page.evaluate(() => {
 await page.waitForTimeout(8000);
 
 /** Makes the chosen car (ahead of the player, on its way, moving) drunk at a level; returns ok. */
-const make = (level, sideMost) => page.evaluate(async ([want, edge]) => {
+const make = async (level, sideMost) => {
+  for (let tries = 0; tries < 30; tries++) {
+    const made = await tryMake(level, sideMost);
+    if (made) return made;
+    await page.waitForTimeout(1000);
+  }
+  console.log('no car to make: ' + JSON.stringify(await page.evaluate(() => ({
+    level: window.__game.level && window.__game.level.id,
+    live: window.__game.traffic.list.length, first: window.__game.traffic.list.slice(0, 2).map(
+      (slot) => ({ s: slot.s, off: slot.off, phys: slot.phys, dir: slot.dir, lane: slot.lane,
+        parked: slot.parked })), me: window.__game.car && window.__game.car.x }))));
+  return null;
+};
+const tryMake = (level, sideMost) => page.evaluate(async ([want, edge]) => {
   const quirk = await import('/src/ai/trafficQuirk.ts');
   const game = window.__game, me = game.car, list = game.traffic.list;
   const frame = (await import('/src/highway.ts')).roadFrame;
   const here = frame(game.level, me.x, me.y, null);
   const near = list.filter((slot) => !slot.parked && (slot.dir ?? 1) > 0 && slot.laneT === slot.lane
-    && !slot.rig && !slot.wreck && slot.phys && slot.s - here.s > 8 && slot.s - here.s < 40);
+    && !slot.rig && !slot.wreck && slot.s - here.s > 8 && slot.s - here.s < 60);
   if (!near.length) return null;
   const pick = edge ? near.sort((first, second) => second.laneOff - first.laneOff)[0] : near[0];
   const mix = want === 'asleep' ? [0, 0, 1] : want === 'very' ? [0, 1, 0] : [1, 0, 0];
@@ -78,7 +91,10 @@ async function shoot(name, test, ms) {
 console.log('very', JSON.stringify(await make('very', false)));
 await shoot('very-over-the-line', (state) => Math.abs(state.dev) > 1.3 && state.lanes[0] === state.lanes[2], 25000);
 console.log('asleep', JSON.stringify(await make('asleep', false)));
-await page.evaluate(() => { const sleep = window.__pick.quirk.sleep; sleep.until = window.__pick.quirk.clock + 1; });
+await page.evaluate(() => {
+  const quirk = window.__pick && window.__pick.quirk;
+  if (quirk) quirk.sleep.until = quirk.clock + 1;
+});
 await shoot('asleep-mid-drift', (state) => state.phase === 'drift' && Math.abs(state.sleepDev) > 0.9, 15000);
 await shoot('asleep-jerk-back', (state) => state.phase === 'jerk', 8000);
 // the crash: a staged one, as it is rare on its own (about 1 drift in 100) - a car is put alongside
