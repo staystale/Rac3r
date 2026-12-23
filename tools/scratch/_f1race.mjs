@@ -18,9 +18,13 @@ await page.goto(`${server.url}/?guide=0&menu=0&level=knobhill&car=${CAR}&noaudio
 await page.waitForFunction('window.__game', null, { timeout: 120000 });
 await page.waitForTimeout(3000);
 await page.keyboard.down('ArrowUp');
-for (let shot = 0; shot < 8; shot++) {
+// (the start: wait until the car is moving, 40 s at the most)
+await page.waitForFunction(
+  () => Math.hypot(window.__game.car.vx, window.__game.car.vy) > 8, null, { timeout: 40000 })
+  .catch(() => console.log('the car never moved'));
+for (let shot = 0; shot < 10; shot++) {
   await page.keyboard.down('ArrowLeft');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(350);
   await page.screenshot({ path: `${OUT}${CAR}-${shot}.png`,
     clip: { x: 322, y: 95, width: 200, height: 200 } });
   const state = await page.evaluate(() => {
