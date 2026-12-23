@@ -15,6 +15,11 @@ import { carContact } from '../src/contact.ts';
 import { trafficStyleOf } from '../src/ai/trafficStyle.ts';
 // the levels importing these modules used to add (task 078 made it explicit)
 H.addHighwayLevel();
+// TOWTRAFFIC=1: pickups, vans and 4x4s tow (ai/trafficTow.ts)
+if (process.env.TOWTRAFFIC === '1') {
+  const { FIX } = await import('../src/core/fixes.ts');
+  FIX.towing = FIX.towtraffic = true;
+}
 const DENS = +(process.argv[2] || 1), PH = +(process.argv[3] || 60);
 let fails = 0; const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) fails++; };
 // the VIEW, as main.ts gives it: the treadmill camera puts you ~3/4 down the screen. Worst case = zoomed right out in portrait
@@ -31,6 +36,8 @@ for (const preset of ['motorway', 'interstate', 'dual', 'walled',
   place(); H.stepHighway(lv, me); tr.reset(lv, DENS, trafficStyleOf(process.env.STYLE || ''));
   const vis = (x, y, s) => { const ds = s - pS; if (ds < -VIEW_BEHIND || ds > VIEW_AHEAD) return false; const f = H.roadFrame(lv, x, y, s); return !f || Math.abs(f.off - pOff) < VIEW_SIDE; };
   const inView = (c) => { const f = H.roadFrame(lv, c.x, c.y, c._tS); c._tS = f && f.s; return f && vis(c.x, c.y, f.s); };
+  // (the towing cars and their trailers, TOWTRAFFIC=1: what they are in of the contacts and the off-road steps)
+  const towBodies = new Set(); let towContacts = 0, towOff = 0;
   let theirSide = 0, theirSteps = 0, theirV = 0;
   let contacts = 0, contactCars = new Set(), popIn = 0, popOut = 0, offRoad = 0, lanes = 0, ms = 0, n = 0, minLive = Infinity, maxLive = 0, vSum = 0, vN = 0, wrecks = 0;
   let prev = new Map(tr.cars.map((c) => [c, inView(c)]));
@@ -44,7 +51,7 @@ for (const preset of ['motorway', 'interstate', 'dual', 'walled',
       const t0 = performance.now(); tr.step(PHYSICS_STEP_SECONDS, { player: me, others: [], visible: vis }); ms += performance.now() - t0; n++;
       // traffic vs traffic (resolved, as main.ts does with carContacts) — every touch counted
       const cs = tr.cars;
-      for (let i = 0; i < cs.length; i++) for (let k = i + 1; k < cs.length; k++) if (cs[i].trailer !== cs[k] && cs[k].trailer !== cs[i] && carContact(cs[i], cs[k])) { contacts++;
+      for (let i = 0; i < cs.length; i++) for (let k = i + 1; k < cs.length; k++) if (cs[i].trailer !== cs[k] && cs[k].trailer !== cs[i] && carContact(cs[i], cs[k])) { contacts++; if (towBodies.has(cs[i]) || towBodies.has(cs[k])) towContacts++;
         if (process.env.TFDBG && !contactCars.has(cs[i])) { const d = (c) => { const tt = tr.list.find((q) => q.car === c); return `s ${(tt.s - pS).toFixed(1)} off ${tt.off.toFixed(2)} lane ${tt.lane}->${tt.laneT} laneOff ${tt.laneOff.toFixed(2)} v ${(tt.vAl * 3.6).toFixed(0)} want ${(tt.vWant * 3.6).toFixed(0)} ind ${tt.indT.toFixed(2)} kin ${!!tt.kin}`; };
           console.log(`    CONTACT ${name} t ${t.toFixed(1)}: A ${d(cs[i])} | B ${d(cs[k])}`); }
         contactCars.add(cs[i]); contactCars.add(cs[k]); }
@@ -54,7 +61,8 @@ for (const preset of ['motorway', 'interstate', 'dual', 'walled',
       for (const [c, iv] of prev) if (!now.has(c) && iv) popOut++;
       prev = now;
       for (const tt of tr.list) if (!tt.parked && (tt.dir ?? 1) < 0) { theirSteps++; theirV += tt.vAl; if (tt.off < geo.oppL) theirSide++; }
-      for (const tt of tr.list) if (!tt.parked) { if (Math.abs(tt.off) > geo.hw + 0.3) { offRoad++; if (process.env.TFDBG && !tt._dbgOff) { tt._dbgOff = 1; console.log(`    OFF ${name} t ${t.toFixed(1)}: s ${(tt.s - pS).toFixed(1)} off ${tt.off.toFixed(2)} laneOff ${tt.laneOff.toFixed(2)} lane ${tt.lane}->${tt.laneT} v ${(tt.vAl * 3.6).toFixed(0)} phys ${tt.phys} kin ${tt.kin} wreck ${tt.wreck} quirk ${tt.quirk?.kind ?? '-'} rig ${!!tt.rig} dir ${tt.dir ?? 1} heading-err ${(Math.atan2(tt.car.vy, tt.car.vx) * 57.3).toFixed(0)} | player off ${pOff.toFixed(2)}`); } }
+      towBodies.clear(); for (const tt of tr.list) if (tt.tow && !tt.parked) { towBodies.add(tt.car); towBodies.add(tt.car.trailer); }
+      for (const tt of tr.list) if (!tt.parked) { if (Math.abs(tt.off) > geo.hw + 0.3) { offRoad++; if (tt.tow) towOff++; if (process.env.TFDBG && !tt._dbgOff) { tt._dbgOff = 1; console.log(`    OFF ${name} t ${t.toFixed(1)}: s ${(tt.s - pS).toFixed(1)} off ${tt.off.toFixed(2)} laneOff ${tt.laneOff.toFixed(2)} lane ${tt.lane}->${tt.laneT} v ${(tt.vAl * 3.6).toFixed(0)} phys ${tt.phys} kin ${tt.kin} wreck ${tt.wreck} quirk ${tt.quirk?.kind ?? '-'} rig ${!!tt.rig} dir ${tt.dir ?? 1} heading-err ${(Math.atan2(tt.car.vy, tt.car.vx) * 57.3).toFixed(0)} | player off ${pOff.toFixed(2)}`); } }
         if (tt.wreck) { wrecks++; if (process.env.TFDBG && !tt._dbgW) { tt._dbgW = 1; console.log(`    WRECK ${name} t ${t.toFixed(1)}: s ${(tt.s - pS).toFixed(1)} off ${tt.off.toFixed(2)} dmg ${tt.car.dmg.map((d) => d.toFixed(2))} roll ${!!(tt.car.roll && tt.car.roll.phase !== 'none')} v ${(Math.hypot(tt.car.vx, tt.car.vy) * 3.6).toFixed(0)}`); } } vSum += Math.hypot(tt.car.vx, tt.car.vy); vN++; }
       if (Math.round(t / PHYSICS_STEP_SECONDS) % 120 === 0) lanes = tr.list.reduce((a, tt) => a + (tt.laneT !== tt.lane ? 1 : 0), lanes);
     }
@@ -65,6 +73,7 @@ for (const preset of ['motorway', 'interstate', 'dual', 'walled',
   }
   const st = tr.stats();
   console.log(`${preset} @ density ${DENS}: ${C.length} lanes, ${st.want} cars | live ${minLive}-${maxLive} | avg traffic speed ${(vSum / Math.max(1, vN) * 3.6).toFixed(0)} km/h | lane-change samples ${lanes} | ${(ms / n * 1000).toFixed(0)} us/step`);
+  if (process.env.TOWTRAFFIC === '1') console.log(`${preset}: towing cars were in ${towContacts} of the ${contacts} contact steps and ${towOff} of the ${offRoad} off-road steps`);
   check(contacts === 0, `${preset}: traffic never hits traffic (${contacts} contact steps, ${contactCars.size} cars)`);
   check(popIn === 0 && popOut === 0, `${preset}: no car appears / vanishes in view (in ${popIn}, out ${popOut})`);
   check(offRoad === 0, `${preset}: traffic stays on the carriageway (${offRoad} car-steps off)`);
