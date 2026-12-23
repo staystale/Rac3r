@@ -4,6 +4,14 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
+## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
+- SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
+- SLOW START: owner sees the loading bar stall at ~40 % on the full link; _boottime.mjs measuring each switch's start-up cost (foreman).
+- F1-08 white line under the body (GH, from the owner's screenshot); F1-08 sound = Formula Won's (done, worker/hubfix); loan limit to rep 1000 (done; early limits tighter, told the owner).
+- LIQUIDS ?oneliquid built (GL); draw shape by measured cost + pictures; simhash on the PC.
+- EDGELESS ?openedge checkpoint 2 (GE): every level, the 250 m reset, fields as real ground, marks via tiles.
+- STORY FLY v2 pre-paint (GF2), SURFACE DRAWING step 1 pixel-identical (GU), CONTAINER spin + alley water zoom (GC), HIGHWAY COSTS proofs (GR), STAGE FIXES (GA: late starters, first call, aityres, stagetiming B), HIGHWAY TRAFFIC items 1-4 (GM4), SPONSOR DRESSING rollout to every track (GV2).
+
 ## 000. 12-22 DAY (foreman) - running and next
 - SOUND VARIETY (worker GS, worker/soundaudit, ?soundvariants): wired and baked; under test. Mud beds passed and wired. Not yet varied: the vehicle kinds' layer (car, truck, caravan, banger, parkedcar, plane, container, pipe, engine: 1 layer + the 3 tier crashes), bale-hit, ~35 single sfx (lights, toggles, countdown, thunder, engine death, starts, airbrake, reverse beep, ...), crash scrape, rim, squeals, rain, shots, beds, tyre/liquid sounds, 'sand' and 'line' kinds (see `SOUNDVARIANTS=1 node tools/soundcoverage.mjs`).
 - OPEN LEVEL EDGES (?openedge, worker GE, worker/edges): checkpoint 1 audit (every level: road-to-fence distance, fence contacts, verdict; every system that reads the edge), then the box off, countryside as real ground, 250 m reset. NOTES "OPEN LEVEL EDGES".
