@@ -40,6 +40,19 @@ function drive(x0, x1, y, tyreC = 18) {
   for (let x = x0; x <= x1; x += 0.25) L.recordWearAt(x, y, null, (clockMs += 30), tyreC);
 }
 const at = find('tarmac');
+/** The west end of a strip of bare tarmac, `wide` m along x and `tall` m across, at its middle row. */
+function findStrip(wide, tall) {
+  for (let gx = -260; gx < 260; gx += WEAR_CELL) for (let gy = -260; gy < 260; gy += WEAR_CELL) {
+    let ok = true;
+    for (let x = 0; x < wide && ok; x += WEAR_CELL) for (let y = 0; y < tall && ok; y += WEAR_CELL) {
+      L.clearWear();
+      const cell = getCell(Math.floor((gx + x) / WEAR_CELL), Math.floor((gy + y) / WEAR_CELL), true);
+      ok = !!cell && cell.base === 'tarmac' && !cell.cover && !cell.fixed;
+    }
+    if (ok) return [gx, gy + tall / 2];
+  }
+  return null;
+}
 console.log('1. PASSES until the small square under the wheel is clear (mean of 400)');
 for (const kind of KINDS) for (const tyreC of [18, 120]) {
   let sum = 0;
@@ -72,5 +85,39 @@ for (const kind of KINDS) {
     far += last; most = Math.max(most, last); squares += count;
   }
   console.log(`  ${kind.padEnd(4)}: last square ${(far / trials).toFixed(2)} m past the end on average (most ${most.toFixed(2)} m), ${(squares / trials).toFixed(2)} squares laid`);
+}
+console.log('3. TRAIL COLOURS: the four blocks as the pictures lay them (water, oil / fuel, milk in two rows), ONE car driven through each block in turn, 3 rounds, teleported between runs; every liquid square must be the liquid driven through there (top row: water in the west half, fuel in the east; bottom: oil, milk)');
+{
+  const rowOf = { wet: 0, fuel: 0, oil: 1, milk: 1 };
+  L.clearWear();
+  const spots = [['wet', 5, -2.8], ['oil', 5, 2.8], ['fuel', 23, -2.8], ['milk', 23, 2.8]];
+  const strip = findStrip(46, 14);
+  console.log('  tarmac strip at', strip && strip.join(','));
+  const base = strip[1], west = strip[0];
+  L.clearWear();
+  for (const [kind, x0, dy] of spots) for (let col = 0; col < 5; col++) for (let row = 0; row < 2; row++) {
+    lay(west + x0 + (col + 0.5) * WEAR_CELL, base + dy + (row - 0.5) * WEAR_CELL, kind);
+  }
+  const car = { vx: 10, vy: 0 };
+  for (let round = 0; round < 3; round++) for (const [kind, x0, dy] of spots) {
+    notePass(car, 0, 0.3, 0);
+    clockMs += 1000;
+    for (let x = west + x0 - 5; x <= west + x0 + 12; x += 0.25) L.recordWearAt(x, base + dy, null, (clockMs += 30), 18);
+  }
+  let squares = 0, wrong = 0;
+  const spread = {};
+  for (const cell of wearMap.values()) {
+    if (!cell.cover || !(cell.cover in rowOf)) continue;
+    for (let i = 0; i < 9; i++) {
+      const sx = cell.cx * WEAR_CELL + (i % 3) * 0.5 + 0.25, sy = cell.cy * WEAR_CELL + Math.floor(i / 3) * 0.5 + 0.25;
+      if (liquidCoverAt(cell, sx, sy) !== cell.cover) continue;
+      squares++;
+      const where = cell.cover + (sy > base ? ' bottom' : ' top');
+      spread[where] = (spread[where] || 0) + 1;
+      const want = sy > base ? (sx < west + 23 ? 'oil' : 'milk') : (sx < west + 23 ? 'wet' : 'fuel');
+      if (cell.cover !== want) wrong++;
+    }
+  }
+  console.log(`  ${squares} liquid squares, ${wrong} of another liquid than was driven through there`, JSON.stringify(spread));
 }
 process.exit(0);
