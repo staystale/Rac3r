@@ -320,15 +320,26 @@ export const classLabel = (carClass: CarClass): string =>
  */
 export function classMates(carId: string, levels?: CarLevels | null,
   pick?: string | null): string[] {
+  const carClass = racingClassOf(carId, levels, pick);
+  return carClass ? [...carClass.cars, ...(carClass.builds || [])] : [roadIdOf(carId)];
+}
+
+/**
+ * The class a car races in (the one classMates deals from).
+ * @param carId the roster id
+ * @param levels its levels (its class by them), or none
+ * @param pick ?buildlist: the version the player picked - a build key, or null for the road car
+ * @returns the class, or undefined for a car the table lacks
+ */
+export function racingClassOf(carId: string, levels?: CarLevels | null,
+  pick?: string | null): CarClass | undefined {
   const base = roadIdOf(carId);
   const picked = pick === undefined ? undefined
     : pick ? pickedClassAt(pick, levels) : carClassOf(base);
-  if (picked) return [...picked.cars, ...(picked.builds || [])];
+  if (picked) return picked;
   // (a road version at its race levels races its race class, builds and all)
   const build = levels ? buildClassAt(base, levels) : null;
-  if (build) return [...build.cars, ...(build.builds || [])];
-  const carClass = carClassOf(base);
-  return carClass ? [...carClass.cars, ...(carClass.builds || [])] : [base];
+  return build ?? carClassOf(base);
 }
 
 // each series' band by spec, built once

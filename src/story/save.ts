@@ -44,6 +44,8 @@ export type ConditionId = typeof CONDITION_IDS[number];
 
 /** A set of tyres: which tyre, and the wear of each (FL FR RL RR, 0-1). */
 export interface TyreSet { tyre: string; wear: number[] }
+// the most street offers a slot's record keeps (finished, paid)
+const STREET_KEPT = 40;
 // pounds: the most a car's owed repairs may read, and the parts it keeps hurt shares of
 const OWED_TOP = 10_000_000, HURT_PARTS = 4;
 // the most sets a pasted code may put on the rack: the biggest home's (story/homes.ts)
@@ -85,6 +87,8 @@ export interface StorySave {
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
   hw?: { done: number[] };   // ?storymoney: the highway offers finished (story/highwayrun.ts key)
+  // ?streetraces: the street offers finished and paid (story/streetrace.ts key)
+  street?: { done: number[]; paid: number[] };
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
   stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
 }
@@ -266,6 +270,19 @@ function toHw(value: unknown): StorySave['hw'] {
 }
 
 /**
+ * The street offers finished and paid from anything.
+ * @param value the parsed record
+ * @returns the record, or undefined
+ */
+function toStreet(value: unknown): StorySave['street'] {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const keys = (list: unknown): number[] => (Array.isArray(list) ? list : []).filter(
+    (key): key is number => Number.isInteger(key) && key >= 0).slice(-STREET_KEPT);
+  return { done: keys(data.done), paid: keys(data.paid) };
+}
+
+/**
  * The set on a car as a field to spread into it (none when there is none).
  * @param value the parsed set
  * @returns the field
@@ -397,7 +414,6 @@ export function sanitise(raw: unknown): StorySave | null {
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
   const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
-  const stickers = toIds(data.stickers);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -406,8 +422,17 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
-    ...(stickers.length ? { stickers } : {}) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}), ...laterFields(data) };
+}
+
+/**
+ * The save's later optional fields from anything: the street offers, the stickers.
+ * @param data the parsed save
+ * @returns the fields that are present
+ */
+function laterFields(data: Record<string, unknown>): Pick<StorySave, 'street' | 'stickers'> {
+  const street = toStreet(data.street), stickers = toIds(data.stickers);
+  return { ...(street ? { street } : {}), ...(stickers.length ? { stickers } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

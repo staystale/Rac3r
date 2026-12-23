@@ -9,6 +9,7 @@ import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
 import { HOMES, nextHome } from '../story/homes.ts';
 import { addStrip } from './storystrip.ts';
+import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
@@ -93,8 +94,10 @@ export function showEvents(menu: Menu, ways: HomeWays): void {
     + ' DONE', () => showLicences(menu, ways), 'cat go');
   const held = !!storyStore().save?.licences.includes('driving');
   if (FIX.storymoney) addHighwayCard(menu, panel, () => showEvents(menu, ways));
-  for (const [name, note, needs] of GROUPS.filter(([group]) => !(FIX.storymoney
-    && group === 'HIGHWAY RUNS'))) {
+  if (FIX.streetraces) addStreetCard(menu, panel, () => showEvents(menu, ways));
+  const built = (group: string) => (FIX.storymoney && group === 'HIGHWAY RUNS')
+    || (FIX.streetraces && group === 'STREET RACES');
+  for (const [name, note, needs] of GROUPS.filter(([group]) => !built(group))) {
     const reason = needs === 'DRIVING' ? (held ? 'COMING NEXT' : 'NEEDS LICENCE') : 'NEEDS '
       + needs.replace('REP + CAR SPEC', 'REP + CAR SPEC');
     rowButton(menu, panel, name, note, () => undefined, 'cat', reason);

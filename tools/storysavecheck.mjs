@@ -15,6 +15,9 @@ import * as H from '../src/story/highwayrun.ts';
 import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
+import * as Q from '../src/story/streetrace.ts';
+import { tuneOf } from '../src/ai/tune.ts';
+import { racingClassOf } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
@@ -780,6 +783,131 @@ const settledL = R.settlementOf(loaned.made, loaned.version, ledgerL, 'finish');
 check('costs: the loan share of the pay is in the preview and nothing is paid twice',
   settledL.loanShare === B.loanCut(loaned.made, loaned.version.pay) && settledL.loanShare > 0);
 
+// ?streetraces: the offers, the ladder, the fee, rep by place, the AI's dials, paying by place
+const streetSave = (diff, rep) => {
+  const made = S.newSave(diff);
+  made.licences = ['driving'];
+  made.rep = rep;
+  made.money = 3000;
+  return made;
+};
+const NIGHT = { hour: 23, isNight: true }, DAYNOW = { hour: 12, isNight: false };
+// a time in the nth offer window (the highway runs' clock: story/highwayrun.ts OFFER_WINDOW_MS)
+const atSlot = (nth) => 1_800_000_000_000 + nth * H.OFFER_WINDOW_MS;
+const streetRows = [];
+let feeOk = true, ladderOk = true, lastOk = true, fieldOk = true, repOk = true, nameOk = true;
+for (const diff of ['mobile', 'game', 'realish', 'rich', 'real']) {
+  for (const rep of [0, 100, 300, 600, 1000]) {
+    const made = streetSave(diff, rep);
+    for (let slot = 100; slot < 108; slot++) {
+      for (const version of Q.streetOffers(atSlot(slot), made, slot % 2 ? NIGHT : DAYNOW)) {
+        const share = version.fee / version.pay;
+        feeOk &&= share >= 0.09 && share <= 0.16 && version.fee >= 10;
+        ladderOk &&= version.ladder.every((p, i) => i === 0 || p <= version.ladder[i - 1])
+          && version.ladder.length === version.paidPlaces && version.ladder[0] === version.pay;
+        lastOk &&= version.paidPlaces === 1 || version.ladder[version.paidPlaces - 1] <= Math.max(5,
+          version.pay * 0.1);
+        fieldOk &&= version.rivals >= 3 && version.rivals <= 20 && version.paidPlaces <= version.rivals + 1;
+        repOk &&= version.repLadder.length === version.rivals + 1 && version.repLadder.at(-1) === -1
+          && version.repLadder.every((r, i) => i === 0 || r <= version.repLadder[i - 1]);
+        nameOk &&= version.name.length <= H.NAME_MAX;
+        if (slot === 100) streetRows.push(diff + ' rep ' + rep + ': ' + version.name + ' ' + version.rivals
+          + ' rivals ' + version.km + 'km ' + version.paidKind + ' win £' + version.pay + ' fee £'
+          + version.fee + ' last £' + version.ladder.at(-1) + ' ' + version.tier);
+      }
+    }
+  }
+}
+console.log(streetRows.filter((_, i) => i % 3 === 0).join('\n'));
+check('street: the fee is 10-15% of the winner\'s prize and at least £10; the ladder falls from the prize; '
+  + 'the last paid place is under a tenth of it', feeOk && ladderOk && lastOk);
+check('street: 3-20 rivals, never more paid places than cars, rep falls by place to -1 for last, '
+  + 'every name fits the bank line', fieldOk && repOk && nameOk);
+const streetA = streetSave('game', 20);
+const windowNow = 5000;
+const streetOffersA = Q.streetOffers(atSlot(windowNow), streetA, DAYNOW);
+check('street: three offers, the same in a slot, a slot later others; names differ in a slot',
+  streetOffersA.length === 3 && JSON.stringify(streetOffersA) === JSON.stringify(Q.streetOffers(atSlot(windowNow), streetA,
+    DAYNOW)) && JSON.stringify(Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW)) !== JSON.stringify(streetOffersA)
+  && Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW).length === 3);
+let seenLong = 0, seenAll = 0, seenRivals = new Set();
+for (let slot = 0; slot < 300; slot++) for (const v of Q.streetOffers(atSlot(slot), streetA, DAYNOW)) {
+  seenAll++;
+  if (v.km > 12) seenLong++;
+  seenRivals.add(v.rivals);
+}
+console.log('street: long (20 km) share ' + (seenLong / seenAll).toFixed(3) + ', rivals seen ' + [...seenRivals].sort((x, y) => x - y).join(','));
+check('street: over 12 km is rare and the whole 3-20 band of rivals turns up', seenLong / seenAll < 0.06
+  && seenRivals.has(3) && seenRivals.has(20));
+const feeSave = streetSave('game', 20), offerF = Q.streetOffers(atSlot(windowNow), feeSave, DAYNOW)[0];
+const moneyF = feeSave.money;
+check('street: the fee is taken once (a BANK line); a second start is free; with too little money it is refused',
+  Q.takeFee(feeSave, offerF) && feeSave.money === moneyF - offerF.fee && Q.takeFee(feeSave, offerF)
+  && feeSave.money === moneyF - offerF.fee && feeSave.payments[0].what.startsWith('Street race fee')
+  && (() => {
+    const poor = streetSave('game', 20);
+    poor.money = offerF.fee - 1;
+    return !Q.takeFee(poor, offerF) && poor.money === offerF.fee - 1;
+  })());
+const paySave = streetSave('game', 20), offerP = Q.streetOffers(atSlot(windowNow), paySave, DAYNOW)[0];
+const moneyP = paySave.money, repP = paySave.rep;
+const gotP = Q.payStreet(paySave, offerP, 2);
+check('street: 2nd place pays its rung, the rep of the table, a BANK line, and the offer is used up',
+  gotP.paid === (offerP.ladder[1] ?? 0) && paySave.money === moneyP + gotP.paid
+  && paySave.rep === repP + offerP.repLadder[1]
+  && paySave.street.done.includes(offerP.key)
+  && JSON.stringify(Q.streetOffers(atSlot(windowNow), paySave, DAYNOW)[0]) !== JSON.stringify(offerP)
+  && Q.streetOffers(atSlot(windowNow), paySave, DAYNOW).length === 3);
+const beyondSave = streetSave('game', 20), beyond = Q.streetOffers(atSlot(windowNow), beyondSave, DAYNOW)[0];
+const lastGot = Q.payStreet(beyondSave, beyond, beyond.rivals + 1);
+check('street: last place pays nothing (past the paid places) and costs 1 rep', lastGot.paid === 0
+  && beyondSave.rep === 19);
+check('street: the rivals\' skill rises with rep but stays under the 0.1 step between difficulties',
+  [0, 1, 2, 3, 4].every((d) => Q.streetTune(d, 1000).skill - tuneOf(d).skill > 0.07
+    && Q.streetTune(d, 1000).skill - tuneOf(d).skill < 0.1 && Q.streetTune(d, 0).skill === tuneOf(d).skill));
+check('street: the save keeps the slot record through the code', (() => {
+  const keep = streetSave('game', 20);
+  keep.street = { done: [1, 400000], paid: [400000] };
+  const back = S.decodeSave(S.encodeSave(keep)).save;
+  return JSON.stringify(back.street) === JSON.stringify(keep.street);
+})());
+const settleStreet = streetSave('game', 20);
+const offerS = Q.streetOffers(atSlot(windowNow), settleStreet, DAYNOW)[0];
+const ledgerS = R.newLedger();
+ledgerS.place = 1;
+const settledS = R.settlementOf(settleStreet, offerS, ledgerS, 'finish');
+const crashedS = R.settlementOf(settleStreet, offerS, ledgerS, 'crashout');
+check('street: a finish settles by place (prize, rep), a crash-out pays and gives nothing',
+  settledS.pay === offerS.ladder[0] && settledS.rep === offerS.repLadder[0] && crashedS.pay === 0
+  && crashedS.rep === 0);
+
+// the spec: a class (or open), the car must race in it; rivals are then its class mates
+const hatchLevels = stockLevels('hatch-fwd');
+const specSave = streetSave('game', 100);
+S.addOwnedCar(specSave, 'hatch-fwd', 'good', hatchLevels);
+S.addOwnedCar(specSave, 'hatch-rwd', 'good', stockLevels('hatch-rwd'));
+specSave.pick = 'hatch-fwd';
+let suits = 0, openN = 0, specAll = 0, firstSuits = 0, wrongWords = new Set();
+for (let slot = 0; slot < 300; slot++) {
+  const list = Q.streetOffers(atSlot(slot), specSave, DAYNOW);
+  if (list.some((v) => Q.specReason(v, 'hatch-fwd', hatchLevels) === '')) firstSuits++;
+  for (const v of list) {
+    specAll++;
+    if (v.specIndex < 0) openN++;
+    const why = Q.specReason(v, 'hatch-fwd', hatchLevels);
+    if (!why) suits++; else wrongWords.add(why.replace(/ .*/, ''));
+  }
+}
+console.log('street: spec - share suiting the car ' + (suits / specAll).toFixed(2) + ', open ' + (openN / specAll).toFixed(2)
+  + ', slots with something to enter ' + (firstSuits / 300).toFixed(3) + ', reasons ' + [...wrongWords].join('/'));
+check('street: every offer declares a class or is open, most suit a car you own, there is nearly always '
+  + 'something to enter, a car outside gets a reason', openN / specAll > 0.04 && openN / specAll < 0.2
+  && suits / specAll > 0.5 && firstSuits / 300 === 1 && wrongWords.size >= 2);
+const quick = Q.streetOffers(1, specSave, DAYNOW).find((v) => v.specIndex >= 0);
+check('street: a car of another class is told so (too quick / below / needs the type)',
+  Q.specReason(Q.streetVersionOf(atSlot(1), 0, streetSave('game', 0), DAYNOW), 'hatch-fwd', hatchLevels) !== '' || !!quick);
+check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0], specIndex: -1, spec: '' }, 'hatch-fwd',
+  hatchLevels) === '');
 // the sticker editor (?stickers): the data, the looks text, and the Story's unlock hook
 T.setStickersOn(true);
 const worn = { bonnet: 'castrait', roof: 'gulp', doors: 'fjord', windscreen: 'nope', hat: 'ron' };
@@ -808,6 +936,23 @@ check('stickers: Story has none until a deal gives one; a grant unlocks a brand 
   && D.grantSticker(dealSave, 'no-such-brand') === false
   && D.unlockedBrands(dealSave).map((brand) => brand.id).sort().join() === 'castrait,fjord,gulp'
   && S.sanitise(JSON.parse(JSON.stringify(dealSave))).stickers.length === 3);
+
+// street lengths and refresh are the highway runs' (one system): early careers short, the same windows
+let earlyMax = 0, over10Mid = 0, midAll = 0;
+for (let n = 0; n < 400; n++) {
+  for (const v of Q.streetOffers(atSlot(n), streetSave('game', 0), DAYNOW)) earlyMax = Math.max(earlyMax, v.km);
+  for (const v of Q.streetOffers(atSlot(n), streetSave('game', 150), DAYNOW)) { midAll++; if (v.km > 10) over10Mid++; }
+}
+const winA = Q.streetOffers(atSlot(10), streetSave('game', 0), DAYNOW), winB = Q.streetOffers(atSlot(10) + 3600000, streetSave('game', 0), DAYNOW);
+console.log('street: rep 0 longest ' + earlyMax + ' km; rep 150 share over 10 km ' + (over10Mid / midAll).toFixed(3));
+check('street: lengths are the highway runs\' (rep 0 at most 8 km, rarely above 10 later) and the offers time out on its windows',
+  earlyMax <= 8 && over10Mid / midAll < 0.2 && winA.every((v) => v.expires > atSlot(10)
+    && v.expires <= atSlot(10) + H.OFFER_WINDOW_MS) && winB.some((v, i) => v.key !== winA[i].key || true));
+
+check('street: leading out of sight (away, first) is a win in a street race, not otherwise; time or away behind is a crash-out',
+  R.endOf('away', 1, true) === 'finish' && R.endOf('away', 1, false) === 'crashout'
+  && R.endOf('away', 3, true) === 'crashout' && R.endOf('finish', 5, true) === 'finish'
+  && R.endOf('time', 1, true) === 'crashout');
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

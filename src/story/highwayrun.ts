@@ -78,8 +78,8 @@ const TRAFFIC_TOP = 1.5, LITTER_TOP = 3;
 // the share of the base that a full slider adds, and night adds (heavier traffic pays more)
 const TRAFFIC_PAY = 0.25, LITTER_PAY = 0.1, NIGHT_PAY = 0.1;
 // easier difficulties pay slightly more, harder ones slightly less (owner 12-21)
-const DIFF_PAY: Record<StoryDiff, number> = { mobile: 1.1, game: 1.05, realish: 1, rich: 0.95,
-  real: 0.9 };
+export const DIFF_PAY: Record<StoryDiff, number> = { mobile: 1.1, game: 1.05, realish: 1,
+  rich: 0.95, real: 0.9 };
 
 /** A version's character: its name and mood, and the bands its traffic and litter come from. */
 export interface Mood {
@@ -265,6 +265,32 @@ const OFFER_STAGGER_MS = OFFER_WINDOW_MS / OFFER_SLOTS;
 const DONE_KEPT = 12;
 
 /**
+ * When an offer slot's current offer is: its window, its key (the window's OFFER_SLOTS and the
+ * slot) and when it times out - one clock for the highway runs and the street races.
+ * @param nowMs the time, ms since 1970
+ * @param slot which of the OFFER_SLOTS
+ * @returns the window number, the offer's key and its timeout, ms since 1970
+ */
+export function offerTiming(nowMs: number, slot: number): { window: number; key: number;
+  expires: number } {
+  const window = Math.floor((nowMs + slot * OFFER_STAGGER_MS) / OFFER_WINDOW_MS);
+  return { window, key: window * OFFER_SLOTS + slot,
+    expires: (window + 1) * OFFER_WINDOW_MS - slot * OFFER_STAGGER_MS };
+}
+
+/**
+ * A length drawn from the lengths on offer at a rep, by their weights.
+ * @param random the seeded source
+ * @param rep the player's rep
+ * @returns whole km
+ */
+export function pickLength(random: () => number, rep: number): number {
+  const lengths = lengthsAt(rep);
+  let pick = random() * lengths.reduce((sum, [, weight]) => sum + weight, 0);
+  return (lengths.find(([, weight]) => (pick -= weight) < 0) ?? lengths[0])[0];
+}
+
+/**
  * One slot's run: the name from the slot's turn in the list of versions that suit the time of day
  * by the game clock (night versions at night, day versions by day), the rest drawn from the
  * offer's own seed; the same all window and across a reload. A finished run is gone and the next
@@ -278,8 +304,7 @@ const DONE_KEPT = 12;
  */
 export function versionOf(nowMs: number, slot: number, save: StorySave,
   now: ClockNow = MIDDAY): HighwayVersion {
-  const window = Math.floor((nowMs + slot * OFFER_STAGGER_MS) / OFFER_WINDOW_MS);
-  const key = window * OFFER_SLOTS + slot;
+  const { window, key, expires } = offerTiming(nowMs, slot);
   const finished = (save.hw?.done ?? []).filter((each) => each === key).length;
   const seed = Math.imul(key + 1, 0x9e3779b1) ^ Math.imul(finished + 1, 0x85ebca6b);
   const random = seededRandom(seed >>> 0);
@@ -288,9 +313,7 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
   // 21 and 9 - and a slot is one name beyond the last, so the three on offer differ)
   const turn = window * 4 + slot + finished * 7;
   const mood = pool[((turn % pool.length) + pool.length) % pool.length];
-  const lengths = lengthsAt(save.rep);
-  let pick = random() * lengths.reduce((sum, [, weight]) => sum + weight, 0);
-  const [distance] = lengths.find(([, weight]) => (pick -= weight) < 0) ?? lengths[0];
+  const distance = pickLength(random, save.rep);
   const extra = ROAD_EXTRAS[mood.extra ?? ''] ?? {};
   const drawn = { traffic: between(random, mood.traffic), litter: between(random, mood.litter) };
   const spec = { code: codeOf(distance), isNight: now.isNight,
@@ -300,7 +323,7 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
   const road = ROADS[Math.floor(random() * ROADS.length)];
   const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
   const scenery = open[Math.floor(random() * open.length)][0];
-  return { isFirst: false, key, expires: (window + 1) * OFFER_WINDOW_MS - slot * OFFER_STAGGER_MS,
+  return { isFirst: false, key, expires,
     name: mood.name, mood: mood.mood, finishCode: codeOf(distance), km: distance, road, scenery,
     traffic: spec.traffic, litter: spec.litter, isNight: now.isNight, hour: now.hour,
     style: mood.style ?? '', pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
