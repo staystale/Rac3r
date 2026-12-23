@@ -2,7 +2,8 @@
 # game/codriverreact.ts). One line a phrase: idea, then the words. Several phrases of one idea are
 # its variants (picked at random, never the same twice running). Voice: vctk-p243 speaker 81, as the pace
 # notes (tools/pacevoice-render.py --phrases). tip: the car starts to tip; roll: it rolls over;
-# hit: a big hit; wrecked: the car cannot go on; complaintdakar / complaintrally: now and then.
+# hit: a big hit; wrecked: the car cannot go on; complaintdakar / complaintrally: now and then;
+# reset: the player's RESET (?codriverfirst), said before the calls are read again.
 tip  Whoa, whoa, whoa.
 tip  Easy, easy, easy.
 tip  Whoa, steady, steady.
@@ -40,3 +41,11 @@ complaintrally  It's freezing in here.
 complaintrally  Mind my teeth, it's bumpy.
 complaintrally  Remind me why we do this for fun.
 complaintrally  I've lost the feeling in my toes.
+reset  Like magic.
+reset  Good as new.
+reset  Brand new.
+reset  As if nothing happened.
+reset  Who needs a mechanic, honestly.
+reset  Back in one piece.
+reset  Insurance need never know.
+reset  Nothing to see here.

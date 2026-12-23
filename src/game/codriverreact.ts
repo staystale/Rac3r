@@ -11,12 +11,19 @@
 // master volume and the CO-DRIVER mute apply.
 //
 // PRIORITY: a reaction wins over a routine call (the routine's clip is cut off and its next
-// call waits: reactionHolds). A TIP is cut off by any bigger reaction; the others wait their
+// call waits: reactionHolds). With ?codriverfirst the routine call wins instead: its clip is never
+// cut, a reaction waits until it (and its gap) is over, and a call that is due is read before a
+// waiting reaction. A TIP is cut off by any bigger reaction; the others wait their
 // turn (a wreck does not talk over a roll); never two at once. A complaint is the lowest: only
 // in a quiet spell, never close to a crash. An event waits HOLD_S for the voice and is dropped,
 // never said late. A reaction that has been said takes the smaller ones of the same crash with
 // it (a wreck is not also a hit), and a wreck is said after a roll, not over it. A cooldown per
 // idea keeps it from nagging.
+//
+// THE RESET LINE (?codriverfirst): after the player's RESET (noteDriverReset, from doReset) the
+// co-driver says one short line ("like magic", "good as new"), the idea 'reset': it is said
+// before the re-armed calls (the routine calls wait for it: reactionHolds), after a crash
+// reaction, and is dropped when it would be late.
 import { LEVEL } from '../world/state.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { tooInjured } from '../damage.ts';
@@ -42,9 +49,9 @@ const RETRY_S = 1;
 // the ideas, biggest first: the one that wins when several are due, and cuts a smaller one off
 const PRIORITY = ['wrecked', 'roll', 'hit', 'tip', 'complaint'];
 // how long a due event waits for the voice before it is dropped (s); a wreck waits out a roll
-const HOLD_S: Record<string, number> = { wrecked: 8, roll: 2.5, hit: 2.5, tip: 2.5 };
+const HOLD_S: Record<string, number> = { wrecked: 8, roll: 2.5, hit: 2.5, tip: 2.5, reset: 3 };
 // s before an idea may be said again
-const COOLDOWN_S: Record<string, number> = { wrecked: 20, roll: 12, hit: 10, tip: 12 };
+const COOLDOWN_S: Record<string, number> = { wrecked: 20, roll: 12, hit: 10, tip: 12, reset: 0 };
 // a tip must last this long to be one (s): a lean that rights itself at once is not called
 const TIP_MIN_S = 0.1;
 // the repair bill one impact must add to be a big hit (GBP): a head-on impact of about 30 km/h
@@ -113,7 +120,34 @@ function coDriverKind(): 'dakar' | 'rally' | null {
  * @returns true while a reaction runs
  */
 export function reactionHolds(nowS: number): boolean {
-  return FIX.codriverreact && nowS < RUN.endS;
+  if (!FIX.codriverreact) return false;
+  const dueAtS = RUN.due.reset;
+  return nowS < RUN.endS || (dueAtS !== undefined && nowS <= dueAtS + HOLD_S.reset);
+}
+
+// how many times the player has pressed RESET (the co-drivers watch it)
+let resets = 0;
+
+/**
+ * The player's RESET (game/session.ts doReset): the co-drivers re-arm and say their line.
+ */
+export function noteDriverReset(): void {
+  if (FIX.codriverfirst) resets++;
+}
+
+/**
+ * How many resets there have been; a co-driver that saw fewer re-arms.
+ * @returns the count
+ */
+export const driverResets = (): number => resets;
+
+/**
+ * Asks for the reset line: said as soon as the voice is free, before the calls that follow, unless
+ * it would be late.
+ * @param nowS the clock, s
+ */
+export function requestResetLine(nowS: number): void {
+  if (FIX.codriverfirst && isReady) RUN.due.reset = nowS;
 }
 
 /**
@@ -141,6 +175,8 @@ export function noteRoutineVoice(endS: number): void {
  * Silences a reaction (a pause, the menu).
  */
 export function quietCoDriverReact(): void {
+  // (a routine clip the pause cut off no longer holds a reaction back)
+  if (FIX.codriverfirst) RUN.routineEndS = 0;
   if (RUN.endS === 0) return;
   RUN.endS = 0;
   RUN.playing = '';
@@ -227,9 +263,11 @@ function say(idea: string, group: string, nowS: number): void {
   const phrase = variants[chosen];
   const speed = Math.hypot(game.car.vx, game.car.vy);
   RUN.lastSaid[idea] = nowS;
-  for (const smaller of PRIORITY.slice(PRIORITY.indexOf(idea))) delete RUN.due[smaller];
+  const rank = PRIORITY.indexOf(idea);
+  if (rank >= 0) for (const smaller of PRIORITY.slice(rank)) delete RUN.due[smaller];
+  delete RUN.due[idea];
   if (idea === 'complaint') RUN.complained++;
-  else RUN.lastCrashS = nowS;
+  else if (idea !== 'reset') RUN.lastCrashS = nowS;
   if (CODRIVER.muted) {
     note(group, phrase, 'muted', idea, speed);
     return;
@@ -238,7 +276,8 @@ function say(idea: string, group: string, nowS: number): void {
     stopSfx((event) => event.startsWith('codriverreact-'), 0.05);
     note(RUN.playing, null, 'cut', 'cut by ' + idea, speed);
   }
-  if (idea !== 'complaint') {
+  // (?codriverfirst: a routine call is never cut)
+  if (idea !== 'complaint' && !FIX.codriverfirst) {
     stopSfx((event) => event.startsWith('codriver-') || event.startsWith('dakarvoice-'), 0.05);
   }
   sfx('codriverreact-' + phrase.clip, { gainDb: coDriverGainDb() });
@@ -253,7 +292,7 @@ function say(idea: string, group: string, nowS: number): void {
  * @param kind the co-driver
  */
 function pick(nowS: number, kind: 'dakar' | 'rally'): void {
-  for (const idea of ['wrecked', 'roll', 'hit', 'tip']) {
+  for (const idea of ['wrecked', 'roll', 'hit', 'tip', 'reset']) {
     const dueAtS = RUN.due[idea];
     if (dueAtS === undefined) continue;
     if (nowS > dueAtS + HOLD_S[idea]) {
@@ -262,8 +301,10 @@ function pick(nowS: number, kind: 'dakar' | 'rally'): void {
       continue;
     }
     if (idea === 'wrecked' && RUN.wasRolling) continue;
-    // (only a tip is cut off: a bigger crash does not talk over a roll or a hit)
-    const busy = nowS < RUN.endS && RUN.playing !== 'tip';
+    // (only a tip is cut off, and not by the reset line: a bigger crash does not talk over a roll
+    // or a hit; ?codriverfirst: nor over a routine call, which is never cut)
+    const busy = (nowS < RUN.endS && (RUN.playing !== 'tip' || idea === 'reset'))
+      || (FIX.codriverfirst && nowS < RUN.routineEndS);
     if (busy || nowS - (RUN.lastSaid[idea] ?? -1e9) < COOLDOWN_S[idea]) continue;
     say(idea, idea, nowS);
     return;

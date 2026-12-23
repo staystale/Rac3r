@@ -6,15 +6,15 @@ import { SPONSOR_BRANDS } from './sponsors.ts';
 import type { SponsorBrand } from './sponsors.ts';
 
 /** A place on a car that wears one sticker. */
-export type StickerSpot = 'bonnet' | 'roof' | 'boot' | 'windscreen' | 'doors';
+export type StickerSpot = 'bonnet' | 'boot' | 'windscreen' | 'doorL' | 'doorR';
 
 /** The spots, in the order the editor lists them, with their words (an open car: see spotsOf). */
 export const STICKER_SPOTS: { id: StickerSpot; name: string }[] = [
   { id: 'bonnet', name: 'BONNET' },
-  { id: 'roof', name: 'ROOF' },
   { id: 'boot', name: 'BOOT / WING' },
   { id: 'windscreen', name: 'WINDSCREEN STRIP' },
-  { id: 'doors', name: 'DOORS' },
+  { id: 'doorL', name: 'LEFT DOOR' },
+  { id: 'doorR', name: 'RIGHT DOOR' },
 ];
 
 /** What a car wears: a brand id by spot. */
@@ -39,15 +39,20 @@ export const brandOf = (brandId: string): SponsorBrand | undefined =>
   SPONSOR_BRANDS.find((brand) => brand.id === brandId);
 
 /**
- * What of a stored set can be worn: known spots, approved brands, one a spot.
+ * What of a stored set can be worn: known spots, approved brands, one a spot. A set from before
+ * the doors were two spots (doors) wears the sticker on both; one from when there was a roof spot
+ * loses it (the race number sits there).
  * @param stickers the stored set (anything)
  * @returns the clean set
  */
 export function cleanStickers(stickers: unknown): CarStickers {
   const out: CarStickers = {};
   if (!stickers || typeof stickers !== 'object') return out;
+  const stored = { ...(stickers as Record<string, unknown>) };
+  if (stored.doors) stored.doorL = stored.doorL ?? stored.doors;
+  if (stored.doors) stored.doorR = stored.doorR ?? stored.doors;
   for (const spot of STICKER_SPOTS) {
-    const brandId = (stickers as Record<string, unknown>)[spot.id];
+    const brandId = stored[spot.id];
     if (typeof brandId === 'string' && wearableBrands().some((brand) => brand.id === brandId)) {
       out[spot.id] = brandId;
     }

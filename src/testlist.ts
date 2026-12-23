@@ -62,17 +62,17 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'codriverreact',
     added: '2026-12-22',
-    name: 'The co-drivers react to a crash and now and then complain (?codriverreact=1)',
-    where: 'Test mode: the link + ?codriverreact=1 (for a Dakar stage also &dakarvoice=1); a rally '
-      + 'stage with pace notes or a Dakar stage',
-    try: 'Slide the car sideways on gravel or sand until it tips, then rolls: "whoa, whoa" as it '
-      + 'lifts, "oh God" as it goes over. Hit a wall hard: "that hurt". Wreck the car: "that\'s '
-      + 'toast". Drive on: now and then a complaint (sand in his eyes; mud on the windscreen). '
-      + 'SETTINGS, CO-DRIVER has a VOLUME slider (75 % is a little louder than before, 50 % the '
-      + 'old level) and MUTE.',
-    wrong: 'A reaction on a plain corner or a light scrape, two voices at once, a reaction read '
-      + 'late (the car already still), the same phrase twice running, a complaint just after a '
-      + 'crash or in the middle of a pace note, anything different with the switch off.',
+    name: 'The co-drivers react to a crash, complain, put directions first (?codriverfirst=1)',
+    where: 'Test mode: the link + ?codriverreact=1 (Dakar also &dakarvoice=1) and, for the '
+      + 'directions, &codriverfirst=1; a rally stage with pace notes or a Dakar stage',
+    try: 'Slide sideways until the car tips, rolls: "whoa, whoa", "oh God". Hit a wall hard: "that '
+      + 'hurt". Wreck it: "that\'s toast". Now and then a complaint (sand, mud). SETTINGS, '
+      + 'CO-DRIVER: VOLUME slider (75 %, 50 % the old level) and MUTE. With codriverfirst: crash '
+      + 'as a call is read - the call is finished, the reaction after it. RESET before a corner: '
+      + 'a line ("like magic"), then that corner is called again.',
+    wrong: 'A reaction on a plain corner, two voices at once, a call cut off or not called again '
+      + 'after RESET, the same phrase twice running, a complaint just after a crash or inside a '
+      + 'call, anything different with the switch off.',
   },
   {
     id: 'soundvariants',
@@ -355,10 +355,10 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &hwtraffic=1: TEST MODE, a highway, setup',
     try: 'Under the TRAFFIC and LITTER sliders are two buttons, TRAFFIC MIX and TRAFFIC DRIVING; '
       + 'a tap steps to the next choice. MIX: TODAY\'S, MORE VANS, MORE LORRIES, MORE BUSES, MORE '
-      + 'QUICK CARS. DRIVING: TODAY\'S, SLOW AND STEADY, FAST, SUDDEN LANE CHANGES, DRIFTING (some '
-      + 'cars weave slowly across their lane, slower than the rest), HESITANT (uneven speed, a '
-      + 'short slow-down now and then, late lane changes). Start and watch the road: the choice '
-      + 'shows in who is on it and how they drive. The racing AI is not changed.',
+      + 'QUICK CARS. DRIVING: TODAY\'S, SLOW AND STEADY, FAST, SUDDEN LANE CHANGES, DRUNK '
+      + 'DRIVERS (slightly drunk weave a little; very drunk weave wide over the lines; asleep '
+      + 'drift aside, jerk back, may hit what is there), HESITANT (uneven speed, late lane '
+      + 'changes). Watch the road: the choice shows in who is on it and how they drive.',
     wrong: 'A button that does nothing, text cut off or overlapping on a phone either way up, a '
       + 'drifting car you cannot read or avoid, traffic crashing into itself, any change with '
       + 'both on TODAY\'S or without the switch.',
@@ -382,10 +382,10 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Sticker editor: sponsor and maker stickers on your car, and a view switch',
     where: 'Test link + &stickers=1: a track, GARAGE, STICKERS (beside PAINT and RIMS); PAINT has '
       + 'the same view buttons; Story: &story=1&storyhub=1, GARAGE, STICKERS',
-    try: 'TEST garage: pick a spot (BONNET, ROOF, BOOT / WING, WINDSCREEN STRIP, DOORS), step '
-      + 'TYPE and BRAND (NONE first): the sticker shows on the lift as you go. TOP / LEFT / RIGHT '
-      + 'turn the car round: DOORS shows on both sides, paint and rims in every view. TRY keeps '
-      + 'it for that car, then race: the stickers are on the car; a door or bonnet knocked off '
+    try: 'TEST garage: pick a spot (BONNET, BOOT / WING, WINDSCREEN STRIP, LEFT or RIGHT DOOR, '
+      + 'BOTH DOORS), step TYPE and BRAND (NONE first): it shows on the lift as you go; none is '
+      + 'ever on the race number. TOP / LEFT / RIGHT turn the car round: each door shows on its '
+      + 'own side (F1: PODS). TRY, then race: stickers on the car; a door or bonnet knocked off '
       + 'carries its sticker. STORY garage: STICKERS says they come from sponsor deals.',
     wrong: 'A sticker off the car or over the glass, the preview not changing with the view, a '
       + 'sticker lost on TRY, a sticker missing from a part that came off, text overlapping or '

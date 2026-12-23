@@ -125,6 +125,9 @@ async function offerMode() {
   check(`${TAG} the list shows all three runs with length, pay and time left`,
     wantDay0.every((each) => list.includes(each.name) && list.includes(each.km + ' KM')
       && list.includes('£' + each.pay)) && (list.match(/LEFT/g) || []).length === 3);
+  const reach = await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((el) => el.textContent.includes('BACK') || el.textContent.includes('LEFT')).map((el) => Math.round(el.getBoundingClientRect().bottom)));
+  check(`${TAG} the three runs and BACK all fit on the screen (bottoms ${reach.join(',')} of ${HEIGHT})`,
+    reach.length === 4 && reach.every((bottom) => bottom <= HEIGHT));
   const overlapList = await overlapFound(page);
   check(`${TAG} text overlap in the list`, overlapList.length === 0, ' ' + overlapList.join(' | '));
   await page.locator('#menu button', { hasText: wantDay0[0].name }).first().click();
@@ -139,7 +142,7 @@ async function offerMode() {
   check(`${TAG} text overlap pre-run day 0`, overlap0.length === 0, ' ' + overlap0.join(' | '));
   await press(page, /BACK/);
   await page.waitForTimeout(500);
-  check(`${TAG} BACK goes to the list`, (await page.locator('#menu').innerText()).includes('PICK ONE'));
+  check(`${TAG} BACK goes to the list`, (await page.locator('#menu').innerText()).includes('TIMES OUT'));
   await toHub(page);
   await toEvents(page);
   check(`${TAG} same card after a reload`, (await cardText(page)) === day0);

@@ -209,8 +209,10 @@ function paintOverview(
   return { c: canvas, x0: left, y0: top, x1: right, y1: bottom };
 }
 
-// px across the countryside's picture under the lift's overview (?flylive): its fields are coarse
-const RING_PX = 1024;
+// THE COUNTRYSIDE'S PICTURE under the lift's overview (?flylive): the overview's rectangle and this
+// many m all round it (the fly reaches a few hundred m past where the car is), at the overview's
+// own m a pixel when the picture then holds at most RING_PIXELS px (6 MB), else coarser
+const RING_REACH_M = 400, RING_PIXELS = 1.5e6;
 
 /**
  * The overview kept for the level now, when it is still good (the layout is the one painted, the
@@ -224,6 +226,22 @@ function keptOverview(ctx: CameraCtx): Overview | null {
   const isGood = cache && cache.level === LEVEL && cache.layout === layout
     && (!LEVEL.endless || Math.abs(roadS0() - cache.s0) < OV_REPAINT);
   return isGood ? cache.ov : null;
+}
+
+/**
+ * The countryside's picture round an overview: its rectangle and size.
+ * @param rect the overview's rectangle [left, top, right, bottom], m
+ * @returns the picture's rectangle and width in px
+ */
+function ringPicture(rect: number[]): { rect: [number, number, number, number]; size: number } {
+  const [left, top, right, bottom] = rect, size = 1024;
+  const grown: [number, number, number, number] = [left - RING_REACH_M, top - RING_REACH_M,
+    right + RING_REACH_M, bottom + RING_REACH_M];
+  const wide = grown[2] - grown[0], high = grown[3] - grown[1];
+  // (the overview's px a metre, so the countryside is as sharp as the level; held to the budget)
+  const ownWidth = wide / ((right - left) / size);
+  const held = Math.sqrt(RING_PIXELS * wide / high);
+  return { rect: grown, size: Math.max(256, Math.min(ownWidth, held)) };
 }
 
 /**
@@ -241,12 +259,12 @@ function warmOverview(ctx: CameraCtx, bands: number): boolean {
   let job = camState.ovJob;
   if (!job || job.level !== LEVEL || job.layout !== layout) {
     meterEvent('overview');
-    const ring = LEVEL.endless ? null : countryRing();
+    const isRing = !LEVEL.endless && !!countryRing();
     const [left, top, right, bottom] = levelBounds();
     const rects: { rect: [number, number, number, number]; size: number }[] = [
       { rect: [left, top, right, bottom], size: LEVEL.endless ? 512 : 1024 }];
     // (?flylive: the floor and the countryside round it, coarse, under the sharp picture)
-    if (ring) rects.push({ rect: [ring.x0, ring.y0, ring.x1, ring.y1], size: RING_PX });
+    if (isRing) rects.push(ringPicture([left, top, right, bottom]));
     job = camState.ovJob = startOverviewJob({ level: LEVEL, layout, s0: roadS0() }, rects,
       OVERVIEW_MAX_PX);
   }

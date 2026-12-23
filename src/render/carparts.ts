@@ -349,7 +349,7 @@ function flatDoor(spec: RenderCarSpec, corner: number): FlatCanvas {
   block(1, Math.round(tall * 0.62), wide - 2, 1, dark);
   block(1, Math.round(tall * 0.75), wide - 2, 1, spec.third || dark);
   block(front ? wide - 6 : 3, glassH + 2, 3, 1, CHROME);
-  paintDoorPart(flat.ctx, spec.looks, [2, glassH + 1, wide - 4, tall - glassH - 3]);
+  paintDoorPart(flat.ctx, spec.looks, [2, glassH + 1, wide - 4, tall - glassH - 3], corner % 2);
   return flat;
 }
 

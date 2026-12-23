@@ -66,6 +66,13 @@ export function pieceStands(cell: WearCell, index: number): boolean {
 }
 
 /**
+ * Whether a liquid cell has lost some of its small squares but not all.
+ * @param cell the liquid cell
+ * @returns true when it is part wiped
+ */
+export const isPartlyWiped = (cell: WearCell): boolean => squaresLeft(cell) !== FULL;
+
+/**
  * The small squares a liquid cell has left, a bit each; all of them when its `pieces` are another
  * liquid's (PIECES_OF).
  * @param cell the liquid cell

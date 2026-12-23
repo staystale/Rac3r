@@ -7,6 +7,7 @@ import { FIX } from '../core/fixes.ts';
 import { SPONSOR_BRANDS, sponsorImage } from '../sponsors.ts';
 import { STICKER_SPOTS, stickersInLooks } from '../stickers.ts';
 import { spotRects } from './stickerspots.ts';
+import { shrunkSticker } from './stickershrink.ts';
 import type { StickerSpot } from '../stickers.ts';
 import type { SpotRect } from './stickerspots.ts';
 import type { SpriteCtx } from './carsprite.ts';
@@ -38,15 +39,15 @@ function drawSticker(spr: SpriteCtx, image: HTMLImageElement,
   place: { left: number; top: number; wide: number; high: number }, turned: boolean): void {
   const { ctx } = spr, { left, top, wide, high } = place;
   ctx.save();
-  ctx.imageSmoothingEnabled = wide < image.naturalWidth || high < image.naturalHeight;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
+  const picture = shrunkSticker(image, wide, high);
   if (turned) {
     // (the exact quarter turn: a sticker row v lands in column left + v, a sticker column u in
     // row top + wide - 1 - u)
     ctx.setTransform(0, -1, 1, 0, MARGIN_PX + left, MARGIN_PX + top + wide);
-    ctx.drawImage(image, 0, 0, wide, high);
+    ctx.drawImage(picture, 0, 0, wide, high);
   } else {
-    ctx.drawImage(image, MARGIN_PX + left, MARGIN_PX + top, wide, high);
+    ctx.drawImage(picture, MARGIN_PX + left, MARGIN_PX + top, wide, high);
   }
   ctx.restore();
 }
@@ -72,13 +73,13 @@ function layAcross(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): voi
 }
 
 /**
- * The same sticker on both doors, reading along the car, scaled to its flank band.
+ * A sticker on one door, reading along the car, scaled to its flank band.
  * @param spr the painting context
  * @param image the sticker
- * @param rect the doors' room (its two bands)
+ * @param rect the door's room (its band)
  */
-function layOnDoors(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): void {
-  for (const [from, upto] of rect.bands ?? []) {
+function layOnDoor(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): void {
+  for (const [from, upto] of rect.band ? [rect.band] : []) {
     const roomAlong = rect.end - rect.start, roomAcross = upto - from + 1;
     const scale = Math.min(1, roomAlong / image.naturalWidth, roomAcross / image.naturalHeight);
     const wide = Math.round(image.naturalWidth * scale);
@@ -91,7 +92,7 @@ function layOnDoors(spr: SpriteCtx, image: HTMLImageElement, rect: SpotRect): vo
 
 /**
  * Lays the car's stickers on it, after the shading so they keep their own colours: one brand a
- * spot (bonnet, roof, boot or wing, windscreen strip, both doors).
+ * spot (bonnet, boot or wing, windscreen strip, each door).
  * @param spr the painting context
  */
 export function paintStickers(spr: SpriteCtx): void {
@@ -102,7 +103,7 @@ export function paintStickers(spr: SpriteCtx): void {
     const brandId = worn[id as StickerSpot], rect = rects[id as StickerSpot];
     const image = brandId ? sponsorImage(brandId, 'sticker') : null;
     if (!image || !rect) continue;
-    if (id === 'doors') layOnDoors(spr, image, rect);
+    if (rect.band) layOnDoor(spr, image, rect);
     else layAcross(spr, image, rect);
   }
 }

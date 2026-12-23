@@ -20,7 +20,8 @@ import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { game, shared } from './state.ts';
-import { reactionHolds, noteRoutineVoice, reactionOwnsDamage } from './codriverreact.ts';
+import { reactionHolds, noteRoutineVoice, reactionOwnsDamage, driverResets, requestResetLine }
+  from './codriverreact.ts';
 import { gateBook, nextGateHeading } from './gates.ts';
 
 /** One phrase: its idea (what it says), its clip, how long it runs (s) and its words. */
@@ -77,14 +78,28 @@ let nextTryS = 0;
 const RUN = { level: null as unknown, called: new Set<string>(),
   lastSaid: {} as Record<string, number>, turn: {} as Record<string, number>, freeAtS: 0,
   lastEndS: -1e9, offSince: -1, offFor: 0, offSaid: 0,
-  wasOffS: -1e9, missed: 0, bill: 0, event: {} as Record<string, number> };
+  wasOffS: -1e9, missed: 0, bill: 0, event: {} as Record<string, number>, seenResets: 0 };
 const hit: SubtrackHit = { dist: 0, side: 'left', trackDist: 0, seg: null };
 
 /** Forgets what was told (a new level, a restart). */
 function resetRun(): void {
   Object.assign(RUN, { level: LEVEL, called: new Set<string>(), lastSaid: {}, turn: {}, freeAtS: 0,
     lastEndS: -1e9, offSince: -1, offFor: 0, offSaid: 0, wasOffS: -1e9, missed: 0,
-    bill: game.car.dmgBill || 0, event: {} });
+    bill: game.car.dmgBill || 0, event: {}, seenResets: driverResets() });
+}
+
+/**
+ * The player's RESET (?codriverfirst): the gates and landmarks still ahead are called again, the
+ * first without waiting out the gap, and the reset line is asked for.
+ * @param nowS the clock, s
+ */
+function recallAfterReset(nowS: number): void {
+  for (const key of RUN.called) {
+    if (/^(gate|lastgate|dunes|rocks)\d/.test(key)) RUN.called.delete(key);
+  }
+  for (const idea of ['gate', 'lastgate', 'dunes', 'rocks']) delete RUN.lastSaid[idea];
+  if (nowS >= RUN.freeAtS) RUN.lastEndS = -1e9;
+  requestResetLine(nowS);
 }
 
 /**
@@ -278,6 +293,10 @@ export function stepDakarVoice(): void {
   if (RUN.level !== LEVEL || game.stage.state === 'ready') resetRun();
   if (game.stage.state === 'ready') return;
   watch(nowS);
+  if (driverResets() !== RUN.seenResets) {
+    RUN.seenResets = driverResets();
+    if (game.stage.state === 'running') recallAfterReset(nowS);
+  }
   if (nowS < RUN.freeAtS || nowS - RUN.lastEndS < GLOBAL_GAP_S || reactionHolds(nowS)) return;
   const speed = Math.hypot(game.car.vx, game.car.vy);
   const lookM = LEAD_S[CODRIVER.timing] * AHEAD_K * Math.max(speed, MIN_SPEED_MS);

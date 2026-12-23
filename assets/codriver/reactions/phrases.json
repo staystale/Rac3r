@@ -148,7 +148,7 @@
   {
    "idea": "complaintdakar",
    "clip": "p24",
-   "durS": 1.0,
+   "durS": 1,
    "text": "Sand in my eyes again."
   },
   {
@@ -222,6 +222,54 @@
    "clip": "p36",
    "durS": 1.42,
    "text": "I've lost the feeling in my toes."
+  },
+  {
+   "idea": "reset",
+   "clip": "p37",
+   "durS": 0.78,
+   "text": "Like magic."
+  },
+  {
+   "idea": "reset",
+   "clip": "p38",
+   "durS": 0.64,
+   "text": "Good as new."
+  },
+  {
+   "idea": "reset",
+   "clip": "p39",
+   "durS": 0.56,
+   "text": "Brand new."
+  },
+  {
+   "idea": "reset",
+   "clip": "p40",
+   "durS": 1.05,
+   "text": "As if nothing happened."
+  },
+  {
+   "idea": "reset",
+   "clip": "p41",
+   "durS": 1.46,
+   "text": "Who needs a mechanic, honestly."
+  },
+  {
+   "idea": "reset",
+   "clip": "p42",
+   "durS": 0.82,
+   "text": "Back in one piece."
+  },
+  {
+   "idea": "reset",
+   "clip": "p43",
+   "durS": 1.16,
+   "text": "Insurance need never know."
+  },
+  {
+   "idea": "reset",
+   "clip": "p44",
+   "durS": 0.97,
+   "text": "Nothing to see here."
   }
  ]
 }

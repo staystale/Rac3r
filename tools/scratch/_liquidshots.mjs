@@ -38,7 +38,7 @@ try {
     const { ALLEY_LANES } = await import('/src/world/levels/testgrounds-alley.ts');
     return ALLEY_LANES.find((lane) => lane.id === laneId)?.y;
   }, id);
-  for (const id of ['water', 'oil', 'fuel', 'milk']) {
+  for (const id of (process.env.LANES || 'water,oil,fuel,milk').split(',')) {
     const y = await laneY(id);
     await put(150, y - 1.4);
     await save(`lane-${id}-parked`);
@@ -52,7 +52,7 @@ try {
     await save(`lane-${id}-after-3-runs`);
   }
   const roadY = await laneY('tarmac');
-  for (const kind of ['oil', 'fuel', 'milk', 'water']) {
+  for (const kind of (process.env.SPILLS ?? 'oil,fuel,milk,water').split(',').filter(Boolean)) {
     await page.evaluate(async ([kindId, laneY0]) => {
       const { spillOil } = await import('/src/world/oil.ts');
       const { getCell, WEAR_CELL } = await import('/src/world/wear.ts');

@@ -8,7 +8,7 @@
 import { edgeOut } from './bounds.ts';
 import { hasOpenEdge } from './openedge.ts';
 import { SURFACES } from './surfaces.ts';
-import { countryCellAt, COUNTRY_LANE_SPILL_M } from './countryside.ts';
+import { countryBase, countryCellAt, COUNTRY_LANE_SPILL_M } from './countryside.ts';
 import type { CellAt, CountryCell } from './countryside.ts';
 import { surfaceInZone } from './zones.ts';
 import { bandSurfaceAt } from './countryband.ts';
@@ -116,7 +116,8 @@ export function countrySurfaceAt(x: number, y: number): Surface {
     const lane = left ? surfaceInCell(left.cell, x, y) : null;
     if (lane) return lane;
   }
-  return SURFACES.grass;
+  // (the ground under the whole countryside: grass, or the biome's base)
+  return countryBase()?.surface ?? SURFACES.grass;
 }
 
 /**

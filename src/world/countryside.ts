@@ -9,17 +9,20 @@
 // cells; a cell is laid when asked for (the view, or the overview's whole rectangle), kept in a
 // small cache, and cut back from the floor, its run-off and its fence. The cost follows the view,
 // not the size of the ring.
-import { FX0, FX1, FY0, FY1, RUNOFF_W } from './bounds.ts';
+import { FX0, FX1, FY0, FY1, RUNOFF_W, edgeOut } from './bounds.ts';
 import { LEVEL } from './state.ts';
 import { SURFACES } from './surfaces.ts';
 import { seededRng } from './blend.ts';
 import { seeded } from './levels/tcgeo.ts';
 import { FIX } from '../core/fixes.ts';
 import { layPiece, outsideAll, zoneOf } from './countryfields.ts';
+import { biomeOf, GROUNDS } from './countrybiome.ts';
+import { groundSurface } from './countrybiomefields.ts';
+import type { Biome } from './countrybiome.ts';
 import { hasOpenEdge } from './openedge.ts';
 import { levelGroundBoxes } from './countrykeep.ts';
 import { BAND_REACH_M, bandZonesIn } from './countryband.ts';
-import type { Box, CountryCell } from './countryfields.ts';
+import type { BiomePick, Box, CountryCell } from './countryfields.ts';
 import type { Zone } from './types.ts';
 
 export type { Box, CountryCell };
@@ -40,6 +43,11 @@ const LANE_M = 6, LANE_SHARE = 0.22;
 const MIN_LANE_M = 12;
 // the cells kept (a view takes a few; the overview lays every cell once)
 const CACHE_CELLS = 240;
+// ?openedge: the biome is whole out to this far past the floor's edge, m, and gone (the neutral
+// green fields) by the second: between, each piece is the biome with a chance that falls
+const BIOME_WHOLE_M = 300, BIOME_GONE_M = 1100;
+// m the countryside of a biome level reaches (the green fields have the last of it)
+const BIOME_MARGIN_M = 1200;
 
 /** The countryside of one level. */
 interface CountrySide {
@@ -48,6 +56,7 @@ interface CountrySide {
   ring: Box;
   keep: Box[];
   seed: number;
+  biome: Biome | null;
   base: Zone;
   cells: Map<number, CountryCell | null>;
 }
@@ -61,6 +70,18 @@ export const isCountryOn = (): boolean => (FIX.flylive || FIX.openedge) && !!LEV
  * Lays the countryside of the level now up (again when the level or its floor changed).
  * @returns the countryside, or null off
  */
+/**
+ * The ground under the whole countryside: grass, or on a biome level the biome's base ground (it
+ * shows through the floor's dithered edge band and wherever no cell lays a fill).
+ * @param ring the countryside's outer rectangle
+ * @param biome the level's biome, or null
+ * @returns the zone
+ */
+function baseZone(ring: Box, biome: Biome | null): Zone {
+  const [surface, art] = biome ? GROUNDS[biome.base] : ['grass', null];
+  return zoneOf(ring, biome ? groundSurface(surface!) : SURFACES.grass, art);
+}
+
 function current(): CountrySide | null {
   if (!isCountryOn()) return null;
   const same = side && side.level === LEVEL && side.floor.x0 === FX0 && side.floor.x1 === FX1
@@ -68,12 +89,13 @@ function current(): CountrySide | null {
   if (same) return side;
   const grow = (metres: number): Box => ({ x0: FX0 - metres, y0: FY0 - metres,
     x1: FX1 + metres, y1: FY1 + metres });
-  const ring = grow(COUNTRY_MARGIN_M);
+  const biome = hasOpenEdge() ? biomeOf(LEVEL) : null;
+  const ring = grow(biome ? BIOME_MARGIN_M : COUNTRY_MARGIN_M);
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring,
     keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
     seed: seededRng(LEVEL.id + ':country')() * 1000, cells: new Map(),
-    base: { x: (ring.x0 + ring.x1) / 2, y: (ring.y0 + ring.y1) / 2, w: ring.x1 - ring.x0,
-      h: ring.y1 - ring.y0, surface: SURFACES.grass } };
+    biome,
+    base: baseZone(ring, biome) };
   return side;
 }
 
@@ -106,6 +128,38 @@ const isLane = (code: number, index: number): boolean =>
   seeded(code + index * 9.13 + 400) < LANE_SHARE;
 
 /**
+ * The chance a piece is the neutral green fields, not the biome: 0 near the floor, 1 far out.
+ * @param x world x, m
+ * @param y world y, m
+ * @returns the chance
+ */
+const greenChance = (x: number, y: number): number =>
+  Math.max(0, Math.min(1, (edgeOut(x, y) - BIOME_WHOLE_M) / (BIOME_GONE_M - BIOME_WHOLE_M)));
+
+/**
+ * The biome of a piece: the level's, or (with a chance that grows with its distance) none.
+ * @param biome the level's biome
+ * @returns the choice
+ */
+const biomePick = (biome: Biome): BiomePick => (piece, rnd) =>
+  (rnd() < greenChance((piece.x0 + piece.x1) / 2, (piece.y0 + piece.y1) / 2) ? null : biome);
+
+/**
+ * The biome's ground under a whole cell (the pieces and the gaps between them lie on it).
+ * @param ground the countryside
+ * @param cell the cell's box, m
+ * @param result the cell (added to)
+ */
+function layBiomeFill(ground: CountrySide, cell: Box, result: CountryCell): void {
+  const { ring, keep, biome } = ground;
+  const box = outsideAll({ x0: Math.max(cell.x0, ring.x0), y0: Math.max(cell.y0, ring.y0),
+    x1: Math.min(cell.x1, ring.x1), y1: Math.min(cell.y1, ring.y1) }, keep, MIN_LANE_M);
+  if (!box) return;
+  const [surface, art] = GROUNDS[biome!.base];
+  result.zones.push(zoneOf(box, groundSurface(surface), art));
+}
+
+/**
  * Lays one cell of the lattice: its field (inset from the lines, more where a lane runs along
  * its side) and the lanes along its south and east lines, all cut back from the floor.
  * @param ground the countryside
@@ -122,10 +176,14 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   const laneRows = [isLane(codeY, row), isLane(codeY, row + 1)];
   const laneCols = [isLane(codeX, col), isLane(codeX, col + 1)];
   const result: CountryCell = { zones: [], bushes: [], trees: [], band: [] };
+  const { biome } = ground, isBiomeCell = !!biome
+    && rnd() >= greenChance((cell.x0 + cell.x1) / 2, (cell.y0 + cell.y1) / 2);
+  if (isBiomeCell) layBiomeFill(ground, cell, result);
   layPiece({ x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
     y0: Math.max(cell.y0 + inset(laneRows[0]), ring.y0),
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
-    y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) }, keep, rnd, result);
+    y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) }, keep, rnd, result,
+    biome ? biomePick(biome) : null);
   const lanes: Box[] = [];
   if (laneRows[1]) lanes.push({ x0: cell.x0, x1: cell.x1, y0: cell.y1 - LANE_M / 2,
     y1: cell.y1 + LANE_M / 2 });
@@ -134,7 +192,10 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   for (const lane of lanes) {
     const piece = outsideAll({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
       x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, MIN_LANE_M);
-    if (piece) result.zones.push(zoneOf(piece, SURFACES.tarmac, null));
+    if (piece) {
+      const surface = isBiomeCell ? groundSurface(biome!.lane) : SURFACES.tarmac;
+      result.zones.push(zoneOf(piece, surface, null));
+    }
   }
   if (hasOpenEdge()) result.band = bandZonesIn(cell);
   return result.zones.length || result.band.length ? result : null;
