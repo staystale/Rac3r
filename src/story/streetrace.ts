@@ -205,8 +205,8 @@ export function lengthKm(random: () => number, rep: number): number {
 }
 
 /**
- * The class an offer is limited to: every third offer is one of a car you own's, the rest mostly so
- * too, sometimes any class, sometimes open (none).
+ * The class an offer is limited to: every third offer is the class of the car at home, the rest
+ * mostly one of a car you own's, sometimes any class, sometimes open (none).
  * @param random the seeded source
  * @param save the save (its cars)
  * @param key the offer's place in the chain
@@ -217,7 +217,9 @@ function drawSpec(random: () => number, save: StorySave, key: number): CarClass 
     .filter((each): each is CarClass => !!each))];
   const roll = random(), pick = random(), other = random();
   const owned = () => mine[Math.floor(pick * mine.length)];
-  if (mine.length && key % 3 === 0) return owned();
+  // (the first of every three suits the car at home - the model the Story garage stands there)
+  const home = save.owned.find((car) => car.carId === save.pick) ?? save.owned[0];
+  if (home && key % 3 === 0) return racingClassOf(home.carId, home.levels) ?? owned();
   if (roll >= 1 - OPEN_SHARE) return null;
   return mine.length && roll < OWNED_SHARE ? owned()
     : CAR_CLASSES[Math.floor(other * CAR_CLASSES.length)];

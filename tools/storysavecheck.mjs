@@ -825,6 +825,8 @@ check('street: a finish settles by place (prize, rep), a crash-out pays and give
 const hatchLevels = stockLevels('hatch-fwd');
 const specSave = streetSave('game', 100);
 S.addOwnedCar(specSave, 'hatch-fwd', 'good', hatchLevels);
+S.addOwnedCar(specSave, 'hatch-rwd', 'good', stockLevels('hatch-rwd'));
+specSave.pick = 'hatch-fwd';
 let suits = 0, openN = 0, specAll = 0, firstSuits = 0, wrongWords = new Set();
 for (let slot = 0; slot < 300; slot++) {
   const list = T.streetOffers(slot, specSave, DAYNOW);
@@ -840,7 +842,7 @@ console.log('street: spec - share suiting the car ' + (suits / specAll).toFixed(
   + ', slots with something to enter ' + (firstSuits / 300).toFixed(3) + ', reasons ' + [...wrongWords].join('/'));
 check('street: every offer declares a class or is open, most suit a car you own, there is nearly always '
   + 'something to enter, a car outside gets a reason', openN / specAll > 0.04 && openN / specAll < 0.2
-  && suits / specAll > 0.5 && firstSuits / 300 > 0.97 && wrongWords.size >= 2);
+  && suits / specAll > 0.5 && firstSuits / 300 === 1 && wrongWords.size >= 2);
 const quick = T.streetOffers(1, specSave, DAYNOW).find((v) => v.specIndex >= 0);
 check('street: a car of another class is told so (too quick / below / needs the type)',
   T.specReason(T.streetVersionOf(1, 0, streetSave('game', 0), DAYNOW), 'hatch-fwd', hatchLevels) !== '' || !!quick);
