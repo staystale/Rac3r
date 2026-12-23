@@ -693,12 +693,19 @@ the bar - over the boot screen (its look copied there in plain CSS from `menu/lo
 the code has not loaded). Its words use their own copies of the
 menu's faces (VT323, Press Start 2P with Silkscreen's digits) with `font-display: block`: the pane
 and the bar show at once, the words when their faces have loaded (a face slower than ~3 s shows a
-monospace stand-in until it comes). The bar eases on the compositor toward the code's share of the
-whole wait, over the time the code took on this device the last time (`localStorage
-rac3r.bootbar`, written by `game/bootbar.ts`; 3 s the first time), so it moves while the bundle
-downloads and while `main.ts` builds the world and the menu. When `main.ts` is done (`endBootBar`)
+monospace stand-in until it comes). The bar is the start's six stages (`bootbar.ts STAGES`: bundle download, evaluate, world, menu, level, ready), each
+a share of the bar from the ms it took on this device the last time (`localStorage rac3r.bootbar`
+`{ms:[6]}`, at least 4 % a stage; a guess the first time; index.html computes the shares and leaves
+them on #bootbar as data-cum / data-ms). The download is read by hand (index.html's module
+script: fetch of /__bundle.js, run from a blob; the bytes so far over the size it had last time,
+`rac3r.bundlebytes`, move the bar up to 97 % of its share); then `main.ts` marks each stage as it
+enters it (`bootStage('world' | 'menu' | 'level')`, 'ready' in `endBootBar`) and the bar eases on the
+compositor toward the stage's end (97 % of it) over 4x its last ms (3 s at least) on a curve that
+slows but keeps going for 4x the stage's last time, catching up first if it is behind the stage's start, never going back
+(`easeTo`). 'ready' follows the warm-up frames left. So the bar moves with the real work and
+never parks. When `main.ts` is done (`endBootBar`)
 the code takes the screen over (`loadscreen.ts takeBootScreen`: the loading screen's own
-controls) and eases on through the menu's wait - its first frame drawn, then the fonts its text
+controls) and the bar goes on through the menu's wait - its first frame drawn, then the fonts its text
 asked for (a cap of 8 s) - then the bar fills, flashes blue twice and fades into the menu
 (`loading.ts flashThenHide`, the loading screen's own ending). The logo and the track thumbnails
 are not waited for: the menu never waited for them, and holding for them made the menu later

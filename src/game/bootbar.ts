@@ -1,46 +1,143 @@
 // game/bootbar.ts - THE BOOT BAR: the loading screen at the page's first
 // load. The page puts it up before the code has loaded (index.html #bootbar: the pane, LOADING, the
-// game's name, the bar) and eases the bar toward the code's share over the time the code took on
-// this device the last time (or a guess), on the compositor, so it moves while the code downloads
-// and while main.ts builds the world and the menu. When main.ts is done this takes the screen
-// over (menu/loadscreen.ts takeBootScreen) and eases on through the rest of the menu's wait -
-// its first frame drawn, then the fonts its text asked for - then the bar fills, flashes blue (two
-// blinks) and, with the tap gate (the default), is replaced by ONE TAP TO START button and fades
-// into the menu after the tap (game/tapstart.ts); without it the bar fades into the menu as the
+// game's name, the bar) and moves it by the bundle's bytes. The start is six stages (STAGES), each
+// with its share of the bar from the ms it took on this device the last time (or a guess): main.ts
+// marks each one as it enters it (bootStage) and the bar eases, on the compositor, toward the end
+// of the stage it is in, slower and slower but never stopping, so it keeps moving through the
+// work however long it takes; a stage that ends brings the bar to its end share at once, a stage
+// the bar passed through quickly never sends it back. The last stage, the menu's wait - its first
+// frame drawn, then the fonts its text asked for, the warm-up frames counted - ends at the full
+// bar, which flashes blue (two blinks) and, with the tap gate (the default), is replaced by ONE
+// TAP TO START button and fades into the menu after the tap (game/tapstart.ts); without it the
+// bar fades into the menu as the
 // loading screen does (loading.ts flashThenHide). The logo
 // and the track thumbnails are not waited for (the menu never has: MEASURED, holding for them made
 // the menu later - tools/scratch/_bootbar.mjs, TODO.md). The menu race behind it runs as it would
 // without it. Both stages' times are kept for the next load's pacing.
 import { takeBootScreen } from '../menu/loadscreen.ts';
 import { artReady } from '../menu/artcache.ts';
-import { CREEP_SHARE, flashThenHide } from './loading.ts';
+import { flashThenHide } from './loading.ts';
 import { shared } from './state.ts';
 import { askForTap } from './tapstart.ts';
+import type { LoadScreen } from '../menu/loadscreen.ts';
 
 // where the stages' times are kept between loads (index.html reads it before the code runs)
 const STORE_KEY = 'rac3r.bootbar';
 // ms the menu may take to be ready before the bar ends anyway: a font that never comes must not
 // leave the screen up
 const READY_MAX_MS = 8000;
-// the code's share of the bar, and ms the menu's wait is thought to take, when the page set none
-const CODE_SHARE_FALLBACK = 0.8;
-const READY_FALLBACK_MS = 600;
+// the start's stages in order (the page enters the first two; main.ts marks the rest): the bundle's
+// download, its evaluation, the world and renderer, the menu's making, the menu level and its
+// field (enterMenu), the menu's wait
+export const STAGES = ['download', 'evaluate', 'world', 'menu', 'level', 'ready'] as const;
+export type BootStage = typeof STAGES[number];
+// a stage's bar eases toward its end over this many times the ms it took last time (at least
+// STAGE_EASE_MIN_MS), along a curve that is quick first and slow after
+const STAGE_EASE_TIMES = 4;
+const STAGE_EASE_MIN_MS = 3000;
+// the share of a stage's own width the bar stops short of its end (the end is the stage's mark)
+const STAGE_SHORT = 0.03;
+// the share of its time in which the bar catches up when
+// it is behind the stage start
+const CATCH_UP_TIME = 0.08;
 
 // frames of the race behind the menu run under the loading bar before the tap gate holds it
 // (measured: the first frame after the tap was a 2.3-2.8 s task at CPU x4 without them), and the
 // ms the bar waits for them at the most
 const WARM_FRAMES = 40, WARM_MAX_MS = 6000;
 
+/** The boot bar as the page left it, taken over by the code (null until the first mark). */
+interface BootBar {
+  screen: LoadScreen;
+  root: HTMLElement;
+  fill: HTMLElement;
+  cum: number[];   // each stage's end, as a share of the bar
+  ms: number[];   // ms each stage took the last time
+  entered: number[];   // performance.now() each stage was entered, by stage
+}
+let bar: BootBar | null = null;
+
 /**
- * Resolves once the warm-up frames have run (or WARM_MAX_MS, or the cap).
+ * The bar taken over once (nothing when the page put none up: the test tools).
+ * @returns the bar, or null
+ */
+function takenBar(): BootBar | null {
+  if (bar) return bar;
+  const screen = takeBootScreen();
+  const root = document.getElementById('bootbar');
+  if (!screen || !root) return null;
+  bar = { screen, root, fill: root.querySelector('.fill') as HTMLElement,
+    cum: JSON.parse(root.dataset.cum || '[]'), ms: JSON.parse(root.dataset.ms || '[]'),
+    entered: [] };
+  return bar;
+}
+
+/**
+ * Where the bar is drawn now, 0..1 (a transition in flight read as it stands).
+ * @param fill the bar's fill
+ * @returns the share
+ */
+function shownShare(fill: HTMLElement): number {
+  return new DOMMatrix(getComputedStyle(fill).transform).a;
+}
+
+/**
+ * Eases the bar to a share unless it is already past it: never back.
+ * @param boot the bar
+ * @param share the share to reach, 0..1
+ * @param overMs ms to take
+ * @param curve the timing curve
+ */
+function easeTo(boot: BootBar, share: number, overMs: number, curve = 'linear'): void {
+  if (share > shownShare(boot.fill)) boot.screen.progress(share, overMs, curve);
+}
+
+/**
+ * The curve of a stage's ease: quick first when the bar is behind where the stage starts (to catch
+ * up), then slower and slower toward the end.
+ * @param behind the share of the way to the stage's end that is the bar's catching up, 0..1
+ * @returns a CSS timing function
+ */
+function stageCurve(behind: number): string {
+  const lead = Math.max(0.05, Math.min(0.9, behind));
+  const reached = (part: number) => (lead + (1 - lead) * part).toFixed(3);
+  return `linear(0, ${lead.toFixed(3)} ${CATCH_UP_TIME * 100}%, ${reached(0.5)} 40%, `
+    + `${reached(0.8)} 70%, 1)`;
+}
+
+/**
+ * The start has entered a stage: the bar is brought to the stage's start if it is behind, and
+ * eases on toward the stage's end for as long as the stage takes.
+ * @param stage the stage entered
+ */
+export function bootStage(stage: BootStage): void {
+  const boot = takenBar();
+  if (!boot) return;
+  const index = STAGES.indexOf(stage);
+  boot.entered[index] = performance.now();
+  const from = boot.cum[index - 1] ?? 0;
+  const end = boot.cum[index] - (boot.cum[index] - from) * STAGE_SHORT;
+  const now = shownShare(boot.fill);
+  if (end <= now) return;
+  const overMs = Math.max(STAGE_EASE_MIN_MS, boot.ms[index] * STAGE_EASE_TIMES);
+  boot.screen.progress(end, overMs, stageCurve((from - now) / (end - now)));
+}
+
+/**
+ * Resolves once the warm-up frames have run (or WARM_MAX_MS, or the cap); the bar follows the
+ * frames left.
  * @param cap the ready cap
+ * @param boot the bar
  * @returns the promise
  */
-function warmed(cap: Promise<unknown>): Promise<unknown> {
+function warmed(cap: Promise<unknown>, boot: BootBar): Promise<unknown> {
   if (!shared.tapGate) return Promise.resolve();
   const done = new Promise<void>((resolve) => {
     const began = performance.now();
+    const readyFrom = boot.cum[STAGES.indexOf('ready') - 1];
     const check = () => {
+      const counted = 1 - Math.max(0, shared.tapWarmFrames) / WARM_FRAMES;
+      easeTo(boot, readyFrom + (1 - readyFrom) * (1 - STAGE_SHORT) * counted, 400);
       if (shared.tapWarmFrames <= 0 || performance.now() - began > WARM_MAX_MS) resolve();
       else setTimeout(check, 50);
     };
@@ -67,14 +164,18 @@ function menuReady(): Promise<unknown> {
 }
 
 /**
- * Keeps the two stages' times for the next load's pacing (nothing if storage is refused).
- * @param codeMs ms from the page opening to the code's work done
- * @param readyMs ms the menu then took to be ready
+ * Keeps each stage's ms for the next load's shares (nothing if storage is refused).
+ * @param boot the bar
+ * @param endMs performance.now() at the end of the last stage
  */
-function keepTimes(codeMs: number, readyMs: number): void {
+function keepTimes(boot: BootBar, endMs: number): void {
+  const starts = [0, Number(boot.root.dataset.dlMs) || 0,
+    ...boot.entered.slice(2), endMs];
+  const stages = starts.slice(0, STAGES.length)
+    .map((began, index) => Math.round(starts[index + 1] - began));
+  if (!stages.every((took) => took > 0)) return;
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify({ codeMs: Math.round(codeMs),
-      readyMs: Math.round(readyMs) }));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ ms: stages }));
   } catch {
     // (paced by the guesses next time)
   }
@@ -87,13 +188,10 @@ function keepTimes(codeMs: number, readyMs: number): void {
  *   tap
  */
 export function endBootBar(hasMenu: boolean): void {
-  const screen = takeBootScreen();
-  if (!screen) return;
-  const root = document.getElementById('bootbar')!;
-  const codeMs = performance.now();
-  const codeShare = Number(root.dataset.share) || CODE_SHARE_FALLBACK;
-  const readyGuessMs = Number(root.dataset.readyMs) || READY_FALLBACK_MS;
-  screen.progress(codeShare + (1 - codeShare) * CREEP_SHARE, readyGuessMs);
+  bootStage('ready');
+  const boot = takenBar();
+  if (!boot) return;
+  const { screen, root } = boot;
   const cap = new Promise((resolve) => setTimeout(resolve, READY_MAX_MS));
   // (the owner's design 12-07: the first load done, the screen asks for ONE tap before the menu and
   // its race start - the sound's first gesture, with nothing else running: a tap that lags was
@@ -104,9 +202,9 @@ export function endBootBar(hasMenu: boolean): void {
   }
   // (the hand-made pictures are read before the bar ends - menu/artcache.ts)
   const menuAndArt = Promise.all([hasMenu ? menuReady() : Promise.resolve(), artReady()]);
-  Promise.race([menuAndArt, cap]).then(() => warmed(cap))
+  Promise.race([menuAndArt, cap]).then(() => warmed(cap, boot))
     .then(() => {
-      if (hasMenu) keepTimes(codeMs, performance.now() - codeMs);
+      if (hasMenu) keepTimes(boot, performance.now());
       // (with the gate the page itself asks for the tap: the menu's button in the bar's place,
       // then the page fades over the menu - game/tapstart.ts)
       if (shared.tapGate) {

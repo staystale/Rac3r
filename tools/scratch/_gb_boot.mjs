@@ -50,8 +50,17 @@ async function load(context, url, label) {
       if (state.game && gameAt < 0) gameAt = now;
       if (state.tap && tapAt < 0) { tapAt = now; break; }
     }
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
+  const bar = samples.filter((row) => row[1] >= 0);
+  let stall = 0, back = 0, runFrom = 0;
+  bar.forEach((row, index) => {
+    if (index && row[1] < bar[index - 1][1]) back = Math.max(back, bar[index - 1][1] - row[1]);
+    if (index && row[1] > bar[index - 1][1] + 0.0005) runFrom = row[0];
+    stall = Math.max(stall, row[0] - runFrom);
+  });
+  console.log(label, 'BARCHECK', JSON.stringify({ longestStillMs: stall, maxBack: +back.toFixed(3),
+    last: bar.length ? bar[bar.length - 1] : null }));
   const bundle = done.find((row) => row[1] === '/__bundle.js');
   const bytes = done.reduce((sum, row) => sum + row[2], 0);
   const byKind = {};
@@ -65,7 +74,7 @@ async function load(context, url, label) {
     gameMs: gameAt, tapMs: tapAt, files: done.length, totalKB: Math.round(bytes / 1000),
     byKindKB: Object.fromEntries(Object.entries(byKind).map(([k, v]) => [k, Math.round(v / 1000)])),
     errors: errors.slice(0, 2) }));
-  console.log(label, 'BAR', JSON.stringify(samples.filter((row, i) => i % 4 === 0)));
+  console.log(label, 'BAR', JSON.stringify(samples.filter((row, i) => i % 5 === 0)));
   console.log(label, 'LAST', JSON.stringify(done.slice(-6)));
   await page.close();
 }
