@@ -24,7 +24,9 @@ try {
     Object.assign(game.car, { x: 100, y: laneY, heading: 0, vx: 0, vy: 0, yawRate: 0 });
     render.snap?.(game.car);
     render.debugZoom(1);
-    await new Promise((done) => setTimeout(done, 1000));
+    await new Promise((done) => setTimeout(done, 4000));
+    render.debugZoom(1);
+    await new Promise((done) => setTimeout(done, 1500));
     const viewPPM = render.PPM, y = laneY - 2.5, out = [];
     for (const step of [0, -2, -3]) {
       const zoom = Math.pow(2, step / 2), cache = new Map(), probe = render.debugTile(step, 0, 0);
