@@ -24,6 +24,15 @@ await page.evaluate(async () => {
   game.launch('highway', 'hatch-fwd', { ai: 0, laps: 0, trafficStyle: 'Ddrift', traffic: 1 });
   // the player is placed 12 m behind the car being watched, in its lane, at its speed (so the
   // camera has the car in view and the player is no part of the picture's story), hands off
+  // (the pictures want the longest drift, 5 s: it is the one that goes furthest)
+  setInterval(() => {
+    const quirk = window.__pick && window.__pick.quirk;
+    if (quirk && quirk.level === 'asleep' && quirk.sleep.phase === 'drift'
+      && quirk.sleep.since !== quirk.forced) {
+      quirk.forced = quirk.sleep.since;
+      quirk.sleep.until = quirk.sleep.since + 5;
+    }
+  }, 30);
   game.input.update = () => {
     const slot = window.__pick, me = game.car;
     if (slot && me) {
@@ -104,7 +113,7 @@ for (let second = 0; second < 4; second++) {
   await page.waitForTimeout(1000);
   console.log('asleep at', second, JSON.stringify(await look()));
 }
-await shoot('asleep-mid-drift', (state) => state.phase === 'drift' && Math.abs(state.sleepDev) > 0.9, 15000);
+await shoot('asleep-mid-drift', (state) => state.phase === 'drift' && Math.abs(state.sleepDev) > 1.4, 15000);
 await shoot('asleep-jerk-back', (state) => state.phase === 'jerk', 8000);
 // the crash: a staged one, as it is rare on its own (about 1 drift in 100) - a car is put alongside
 // the sleeper (same speed, the next lane over) and the sleeper drifts toward it
@@ -119,10 +128,10 @@ for (let attempt = 0; attempt < 6 && !crashed; attempt++) {
     const other = game.traffic.list.find((slot) => slot !== sleeper && !slot.parked && !slot.rig
       && (slot.dir ?? 1) > 0);
     if (!other) return null;
-    // (put in the next lane over, a lane width 3.4 m)
+    // (put in the next lane over, but nearer than a lane width, 2.7 m: the traffic's own spacing)
     const side = sleeper.lane > 0 ? -1 : 1;
     other.lane = other.laneT = sleeper.lane + side;
-    other.laneOff = sleeper.laneOff + side * 3.4;
+    other.laneOff = sleeper.laneOff + side * 2.7;
     const pose = road.roadPose(level, sleeper.s - 0.5, other.laneOff);
     const speed = Math.hypot(sleeper.car.vx, sleeper.car.vy);
     Object.assign(other.car, { x: pose.x, y: pose.y, heading: pose.h, vx: Math.cos(pose.h) * speed,
