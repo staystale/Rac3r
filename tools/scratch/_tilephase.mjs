@@ -27,10 +27,10 @@ try {
     await new Promise((done) => setTimeout(done, 1000));
     const viewPPM = render.PPM, y = laneY - 2.5, out = [];
     for (const step of [0, -2, -3]) {
-      const zoom = Math.pow(2, step / 2), cache = new Map();
+      const zoom = Math.pow(2, step / 2), cache = new Map(), probe = render.debugTile(step, 0, 0);
       const line = [];
       for (let x = win[0]; x <= win[1]; x += 0.25) {
-        const probe = render.debugTile(step, 0, 0), size = probe.w;
+        const size = probe.w;
         const tw = size / render.dpr / (viewPPM * zoom);
         const i = Math.floor(x / tw), j = Math.floor(y / tw), key = i + '|' + j;
         if (!cache.has(key)) cache.set(key, render.debugTile(step, i, j));
