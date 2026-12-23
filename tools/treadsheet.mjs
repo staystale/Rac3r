@@ -32,9 +32,9 @@ try {
       g.imageSmoothingEnabled = false;
       g.fillStyle = '#3d3f48'; g.fillRect(0, 0, 210, 70);
       // the car from above: a body and four wheels (a 4.0 m hatch)
-      g.fillStyle = '#c8302c'; g.fillRect(8, 15, Math.round(4 * PPM) - 8, Math.round(1.7 * PPM) - 8 + 8);
+      g.fillStyle = '#c8302c'; g.fillRect(8, 17, Math.round(4 * PPM) - 8, Math.round(1.55 * PPM) - 6);
       const len = Math.round(hatch.dia * PPM), wid = Math.max(2, Math.round(hatch.wid * PPM));
-      for (const [ax, ay] of [[0.9, -0.0], [0.9, 1.55], [3.0, 0.0], [3.0, 1.55]]) {
+      for (const [ax, ay] of [[0.9, 0.0], [0.9, 1.6], [3.0, 0.0], [3.0, 1.6]]) {
         g.drawImage(tread.treadStrip(kind, len, wid), 8 + Math.round(ax * PPM) - 3, 12 + Math.round(ay * PPM));
       }
       const face = canvas(wheel.faceSize(lying), wheel.faceSize(lying));

@@ -12,8 +12,8 @@ const server = await startServer(), browser = await launchBrowser({ args: ['--di
 const VARIANTS = ['', '&realtyres=1'];
 // ms: the level build and the fly-in; the start lights; the thrown wheel's settle
 const LOAD_WAIT_MS = 5000, START_WAIT_MS = 6500, SETTLE_MS = 2500;
-// Spa's tyre wall by the road: its x, y (m) and how far before it, along the road, the car stands
-const WALL_AT = [-62, 152, 6];
+// Spa's tyre wall by the road: its x, y (m); the car stands this far from it, towards the road
+const WALL_AT = [-62, 152, 3];
 
 /** Puts two pictures side by side in one PNG. */
 async function pair(name, shots, width, height) {
@@ -44,8 +44,11 @@ async function gameShots(variant) {
   for (const [zoom, throwWheel] of [[1, true], [2, false]]) {
     await page.evaluate(async ([at, value, spawn]) => {
       const game = window.__game, tw = await import('/src/world/tyrewall.ts');
-      const dist = tw.querySubtrack(game.level.subtrack, at[0], at[1]).trackDist - at[2];
-      const pose = tw.onTrack(game.level.subtrack, dist, 0, {});
+      const hit = tw.querySubtrack(game.level.subtrack, at[0], at[1]);
+      const road = tw.onTrack(game.level.subtrack, hit.trackDist, 0, {});
+      const away = Math.hypot(at[0] - road.x, at[1] - road.y) || 1;
+      const pose = { x: at[0] + (road.x - at[0]) / away * at[2],
+        y: at[1] + (road.y - at[1]) / away * at[2], rot: road.rot };
       Object.assign(game.car, { x: pose.x, y: pose.y, heading: pose.rot, vx: 0, vy: 0, yawRate: 0 });
       game.renderer.debugZoom(value);
       if (spawn) game.car.wheelSpawn = [0];
