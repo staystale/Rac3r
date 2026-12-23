@@ -576,7 +576,7 @@ function flyOutLive(way: number, arrived: () => void): void {
   cruise = height * LIVE_CRUISE;
   const startY = shared.renderer.cam.y;
   let offset = 0, before = 0, speed = 0, isAtEdge = false;
-  runClock(LIFT_MS * FLY_SLOW, (share) => {
+  const climb = () => runClock(LIFT_MS * FLY_SLOW, (share) => {
     const time = share * LIFT_MS, zoom = zoomTo(base, smooth(share));
     speed = cruise * share * share;
     offset -= way * speed * ((time - before) / 1000) / (basePpm() * zoom);
@@ -585,35 +585,74 @@ function flyOutLive(way: number, arrived: () => void): void {
     isAtEdge = isWorldEdgeShown({ x: shared.renderer.cam.x, y: startY + offset },
       basePpm() * zoom);
   }, () => {
+    shared.renderer.flyPrep.end();
     startHandOver(shared.canvas, { way, speed }, FLY_SLOW);
     arrived();
   }, () => !isAtEdge);
+  // (the zooms down to the tiles' hand-over are over tiles: those of the coarser steps are
+  // painted first, over where the camera is - it has moved a few metres by then)
+  const climbAt = (share: number) => ({ offset: 0,
+    zoom: zoomTo(base, smooth(share * CLIMB_SHARE)) });
+  const views = viewsAlong(climbAt, CLIMB_AHEAD_S);
+  readyViews(views, CLIMB_PREP_CAP_MS, () => undefined, climb);
 }
 
 // THE LIVE FLY's landing is readied before it starts (the level's overview painted, the tiles of
 // its views painted and uploaded) while the hand-over's picture still glides over it: ms of work
 // in a frame, and the longest the picture is held for it past its glide (the fly's own length is
 // the glide's: handover.ts GLIDE_MS)
-const PREP_SLICE_MS = 14, PREP_SLICE_MAX_MS = 120, PREP_CAP_MS = 1100, PREP_ESTIMATE_MS = 600;
+const PREP_SLICE_MS = 30, PREP_CAP_MS = 3000, PREP_ESTIMATE_MS = 600;
 // the views of the landing planned for its tiles: samples along the way down, and the seconds
 // ahead the moving camera car may be by then (the prep's wait, then the landing)
 const LAND_SAMPLES = 12, CAR_AHEAD_S = [0.4, 1.0, 1.8];
+// the climb: the share of its way (by the lift's easing) the views are planned for - the zoom is
+// under the tiles' hand-over by then - the seconds ahead the car may be, and the longest it is
+// waited for
+const CLIMB_SHARE = 0.6, CLIMB_AHEAD_S = [0.1, 0.4, 0.8], CLIMB_PREP_CAP_MS = 1000;
 // s of the camera's look ahead of a moving car (render/camera.ts followCar: 0.35 s x the zoom)
 const LEAD_S = 0.35;
 
 /**
- * The views the landing passes at the tiles' zooms, for planning their tiles: over the held view
- * of the home, or round where the menu race's car will be.
- * @param place the landing's camera at each share of the way (centre offset north, zoom)
+ * Readies the ground of a fly's views before the camera reaches them: their tiles painted and
+ * uploaded and the level's overview painted, a slice at a time from timers, not frames (the old
+ * level's picture glides on the compositor meanwhile, so the page may be busy), until it is done
+ * or the cap; then calls on.
+ * @param views the views (centre, m; zoom)
+ * @param capMs the longest the readying may take (at the fly's real speed), ms
+ * @param each called each frame before its slice (the lift is held in place)
+ * @param then called when the readying is over
+ */
+function readyViews(views: { x: number; y: number; zoom: number }[], capMs: number,
+  each: () => void, then: () => void): void {
+  const began = performance.now(), prep = shared.renderer.flyPrep;
+  prep.begin(views);
+  const step = () => {
+    each();
+    const isLeft = prep.step(PREP_SLICE_MS);
+    if (isLeft && performance.now() - began < capMs * FLY_SLOW) {
+      setTimeout(step, 0);
+      return;
+    }
+    prep.finish(performance.now() - began, isLeft);
+    then();
+  };
+  step();
+}
+
+/**
+ * The views a fly's camera passes, for planning their tiles: over the held view of the home, or
+ * round where the menu race's car will be.
+ * @param place the camera at each share of the way (centre offset north, zoom)
+ * @param ahead the seconds ahead of now the moving car may be by then
  * @returns the views (centre, m; zoom)
  */
-function landingViews(place: (share: number) => { offset: number; zoom: number }) {
+function viewsAlong(place: (share: number) => { offset: number; zoom: number },
+  ahead: number[]) {
   const views: { x: number; y: number; zoom: number }[] = [];
   const car = game.car, held = current;
   for (let sample = 0; sample <= LAND_SAMPLES; sample++) {
     const { offset, zoom } = place(sample / LAND_SAMPLES);
-    const ahead = held ? [0] : CAR_AHEAD_S;
-    for (const seconds of ahead) {
+    for (const seconds of held ? [0] : ahead) {
       views.push(held ? { x: held.x, y: held.y + offset, zoom }
         : { x: car.x + car.vx * (seconds + LEAD_S * zoom), y: car.y + car.vy * (seconds
           + LEAD_S * zoom) + offset, zoom });
@@ -646,31 +685,14 @@ function flyInLive(way: number): number {
   const land = () => {
     fadeHandOver(FLY_SLOW);
     runClock(LAND_MS * FLY_SLOW, place, () => {
-      shared.renderer.landing.end();
+      shared.renderer.flyPrep.end();
       clearLift();
     });
   };
   // (two frames of the new level drawn under the picture, then its landing readied a slice a
   // frame, then the picture fades and the landing runs)
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    const began = performance.now();
-    shared.renderer.landing.begin(landingViews(pathAt));
-    let before = began;
-    const ready = () => {
-      place(0);
-      // (a slow frame gives the readying a bigger slice: half of it)
-      const now = performance.now();
-      const isLeft = shared.renderer.landing.step(Math.min(PREP_SLICE_MAX_MS,
-        Math.max(PREP_SLICE_MS, (now - before) / 2)));
-      before = now;
-      const isInTime = performance.now() - began < PREP_CAP_MS * FLY_SLOW;
-      if (isLeft && isInTime) requestAnimationFrame(ready);
-      else {
-        shared.renderer.landing.finish(performance.now() - began, isLeft);
-        land();
-      }
-    };
-    ready();
+    readyViews(viewsAlong(pathAt, CAR_AHEAD_S), PREP_CAP_MS, () => place(0), land);
   }));
   return (PREP_ESTIMATE_MS + ROCK_AT * LAND_MS + 50) * FLY_SLOW;
 }

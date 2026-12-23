@@ -12,6 +12,8 @@ import { HOMES } from '../src/story/homes.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';
 import * as H from '../src/story/highwayrun.ts';
+import * as R from '../src/story/runcosts.ts';
+import * as K from '../src/story/repairbill.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
@@ -629,6 +631,94 @@ loanRun.loanShare === Math.floor(runDue.pay * 40 / 100) && loanRun.paid === runD
   && owing.loan.owed === owedBefore - loanRun.loanShare
   && owing.payments[0].amount + owing.payments[1].amount === loanRun.paid
   && owing.payments[0].what.startsWith('Highway run'));
+
+// ?storycosts: the repair bill, the fines, ACCEPT, RETRY, busted, the locked car
+const WRECKED = { dmg: [1, 1, 1, 1], engSeized: true, wheelOff: [true, true, true, true],
+  partsOff: 15, glassOut: 15 };
+const costSave = () => {
+  const made = S.newSave('game');
+  made.licences = ['driving'];
+  made.done = [H.FIRST_RUN_ID];
+  const car = S.addOwnedCar(made, 'hatch-fwd', 'good', { ...stockHatch, engine: 6, body: 4 });
+  return { made, car, version: H.offerNow(dayA, made) };
+};
+const wholeBill = K.repairCost('hatch-fwd', { ...stockHatch, engine: 6, body: 4 }, K.hurtOf(WRECKED));
+const enginePrice = stepPrice('hatch-fwd', 'engine', 6);
+check('costs: a whole car costs nothing; a stock part a wreck costs the base; a wrecked part 40% '
+  + 'of its price at the level (engine level 6 over stock 5: ' + Math.round(0.4 * enginePrice) + '), light '
+  + 'damage in proportion',
+K.repairCost('hatch-fwd', stockHatch, K.hurtOf({})) === 0
+  && K.repairCost('hatch-fwd', stockHatch, [0, 0, 0, 1]) === K.BASE_PART_GBP
+  && Math.abs(K.repairCost('hatch-fwd', { ...stockHatch, engine: 6 }, [1, 0, 0, 0])
+    - Math.round(Math.max(K.BASE_PART_GBP, 0.4 * enginePrice) / 5) * 5) <= 5
+  && Math.abs(K.repairCost('hatch-fwd', { ...stockHatch, engine: 6 }, [0.5, 0, 0, 0]) * 2
+    - K.repairCost('hatch-fwd', { ...stockHatch, engine: 6 }, [1, 0, 0, 0])) <= 5
+  && wholeBill > K.repairCost('hatch-fwd', stockHatch, K.hurtOf(WRECKED)));
+const accepted = costSave();
+const ledgerA = R.newLedger();
+R.noteDamage(ledgerA, accepted.car, WRECKED);
+R.noteFine(ledgerA, { kind: 'camera', what: 'SPEED CAMERA 94 MPH', amount: 340 });
+accepted.made.money = 5000;
+const moneyA = accepted.made.money;
+const settledA = R.settlementOf(accepted.made, accepted.version, ledgerA, 'finish');
+check('costs: the results preview moves nothing; PAID, REPAIRS, FINES, REP, money after',
+  accepted.made.money === moneyA && settledA.pay === accepted.version.pay
+  && settledA.repairs === wholeBill && settledA.fineTotal === 340 && settledA.owed === 0
+  && settledA.after === moneyA + settledA.pay - wholeBill - 340);
+R.acceptRun(accepted.made, accepted.version, ledgerA, accepted.car, 'finish');
+check('costs: ACCEPT pays the run in and takes repairs and the fine out as bank lines, the car '
+  + 'comes back whole, the version is used up',
+accepted.made.money === settledA.after && !R.isLocked(accepted.car)
+  && accepted.made.payments.some((line) => line.what === 'Repairs' && line.amount === -wholeBill)
+  && accepted.made.payments.some((line) => line.what === 'Speeding fine' && line.amount === -340)
+  && accepted.made.hw.done === 1);
+const retried = costSave();
+retried.made.money = 5000;
+const ledgerR = R.newLedger();
+R.noteDamage(ledgerR, retried.car, WRECKED);
+const moneyR = retried.made.money, repR = retried.made.rep;
+check('costs: RETRY drops the attempt: no pay, damage, fines or rep (nothing was moved)',
+  retried.made.money === moneyR && retried.made.rep === repR && (retried.made.payments ?? []).length === 0
+  && R.newLedger().repairs === 0 && R.newLedger().fines.length === 0);
+const bust = costSave();
+bust.made.money = 5000;
+bust.made.rep = 20;
+const ledgerB = R.newLedger();
+R.noteFine(ledgerB, { kind: 'bust', what: 'BUSTED 2 STARS', amount: 1000, stars: 2 });
+const settledB = R.acceptRun(bust.made, bust.version, ledgerB, bust.car, 'busted');
+check('costs: a bust is unpaid, costs the fine and 6 rep at 2 stars, and does not use the run up',
+  settledB.pay === 0 && bust.made.money === 4000 && bust.made.rep === 14 && !bust.made.hw
+  && bust.made.payments[0].what === 'BUSTED 2 STARS'
+  && R.BUST_REP.join() === '3,6,10');
+const broke = costSave();
+broke.made.money = 100;
+const ledgerC = R.newLedger();
+R.noteDamage(ledgerC, broke.car, WRECKED);
+R.noteFine(ledgerC, { kind: 'camera', what: 'SPEED CAMERA 80 MPH', amount: 200 });
+const settledC = R.acceptRun(broke.made, broke.version, ledgerC, broke.car, 'crashout');
+check('costs: when it cannot be paid nothing is taken, the car keeps the sum owed and is locked, '
+  + 'money never goes below zero, another car is not locked',
+settledC.owed === wholeBill + 200 && broke.made.money === 100 && broke.car.owed === wholeBill + 200
+  && R.isLocked(broke.car) && broke.car.hurt.some((part) => part > 0)
+  && !R.isLocked(S.addOwnedCar(broke.made, 'hatch-fwd', 'good', stockHatch)));
+const savedBack = S.decodeSave(S.encodeSave(broke.made)).save;
+check('costs: the owed sum and hurt parts survive the save code',
+  savedBack.owed === undefined && savedBack.owned[0].owed === wholeBill + 200
+  && savedBack.owned[0].hurt.length === 4);
+check('costs: REPAIR pays only when the money covers it, writes the bank line, unlocks the car',
+  !R.repairOwed(broke.made, broke.car) && R.isLocked(broke.car)
+  && (() => {
+    broke.made.money = wholeBill + 500;
+    return R.repairOwed(broke.made, broke.car);
+  })() && !R.isLocked(broke.car) && broke.made.money === 300
+  && broke.made.payments[0].what === 'Repairs - outstanding' && broke.car.hurt === undefined);
+const loaned = costSave();
+loaned.made.money = 0;
+B.takeLoan(loaned.made, 'short');
+const ledgerL = R.newLedger();
+const settledL = R.settlementOf(loaned.made, loaned.version, ledgerL, 'finish');
+check('costs: the loan share of the pay is in the preview and nothing is paid twice',
+  settledL.loanShare === B.loanCut(loaned.made, loaned.version.pay) && settledL.loanShare > 0);
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

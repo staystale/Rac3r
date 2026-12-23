@@ -43,6 +43,33 @@ export const TEST_LIST: TestEntry[] = [
       + 'or ice loop, or any change on the plain link.',
   },
   {
+    id: 'stagetiming',
+    added: '2026-12-23',
+    name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
+    where: 'Test mode: open the link with ?stagetiming=1 on the end (with ?aityres=1 too); a '
+      + 'stage in SNOW (Ikeaflatpack), STAGGERED, VS AI with 20 cars, REALISH',
+    try: 'Finish the stage and read the results: the cars that started before you are no longer '
+      + 'all quicker than every car behind you by a wide gap on a bad-weather stage; on a dry '
+      + 'stage the table reads about as before.',
+    wrong: 'Cars that started before you finishing in about the same time in heavy snow as in '
+      + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
+      + 'stage.',
+  },
+  {
+    id: 'aityres',
+    added: '2026-12-23',
+    name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
+    where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
+      + 'RAIN on any stage), VS AI with 10 or more cars, REALISH',
+    try: 'Look at the AI cars (the results show their cars; a stage shows how they cope): on snow '
+      + 'and ice most of the field now finish; the fast drivers run snow or ice tyres, the slow '
+      + 'ones sometimes stay on road tyres or pick the wrong ones and get stuck; in rain the wet '
+      + 'tyres appear; on a dry road nothing changes.',
+    wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
+      + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
+      + 'all without the switch.',
+  },
+  {
     id: 'raceownstats',
     added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',
@@ -420,10 +447,14 @@ export const TEST_LIST: TestEntry[] = [
     try: 'STORY: the camera lifts off the live menu race and zooms out, then at the top the view '
       + 'glides on and melts into your home below it - the same time of day and weather - and the '
       + 'camera comes down onto your caravan. MAIN MENU flies back the same way to the track you '
-      + 'left. Try it at night and in rain, both ways up, a few times.',
+      + 'left. Beyond every level is farmland now (fields of grass and crops, hedges, woods, the '
+      + 'odd lane) in place of the grey nothing. Try it at night and in rain, both ways up, a few '
+      + 'times.',
     wrong: 'A stutter or freeze at the moment the view melts from one place to the other, a jump, '
       + 'the old view stopping dead before it fades, a grey or black edge, blur, a loading pause, '
-      + 'the day or the weather changing on the way, anything different without the switch.',
+      + 'blocky blurred ground tiles before the landing sharpens, the day or the weather changing '
+      + 'on the way, the countryside in a race looking odd at the edge, anything different without '
+      + 'the switch.',
   },
   {
     id: 'flyclouds',
@@ -744,5 +775,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'only: the owner decides if it goes on.',
     wrong: 'A colour on a mounted wheel, an arc too faint to find on a lying tyre, a frame-rate '
       + 'drop in a race, anything different without the switch.',
+  },
+  {
+    id: 'storycosts',
+    name: 'Story run costs: repairs, fines, busted (?storycosts)',
+    added: '2026-12-22',
+    where: 'Story link + &storycosts=1 (with storymoney): EVENTS, HIGHWAY RUN, START RUN',
+    try: 'Crash the car, pass a speed camera over 70 mph, finish: the results list PAID, REPAIRS, '
+      + 'FINES (each as its card) and REP; ACCEPT pays in and takes the rest out (BARCLUNKS lines) '
+      + 'and the car comes back whole; RETRY drops the attempt. Get BUSTED: the run ends unpaid '
+      + 'with no RETRY (in Test too). Leaving from the pause menu is free: no results, nothing '
+      + 'charged. With '
+      + 'too little money ACCEPT locks that car (EVENTS says CAR DAMAGED) and the garage shows '
+      + 'DAMAGED with REPAIR; another car still races.',
+    wrong: 'Money moving before ACCEPT, a bill that does not match the cards, a bust that lets you '
+      + 'retry or carries on, money below zero, a REPAIR button on a car that owes nothing, '
+      + 'anything different with the switch off.',
   },
 ];

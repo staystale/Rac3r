@@ -5,6 +5,10 @@
 // Story one. No DOM: node tests it (tools/storysavecheck.mjs).
 import { autoSave, storyStore } from './store.ts';
 import { payRun } from './highwayrun.ts';
+import { FIX } from '../core/fixes.ts';
+import { acceptRun, newLedger, noteDamage, noteFine, settlementOf } from './runcosts.ts';
+import type { Fine, RunEnd, RunLedger, Settlement } from './runcosts.ts';
+import type { DamageRead } from './repairbill.ts';
 import { setOnCar } from './tyrebuy.ts';
 import type { HighwayVersion, RunPay } from './highwayrun.ts';
 import type { OwnedCar } from './save.ts';
@@ -13,6 +17,9 @@ import type { OwnedCar } from './save.ts';
 export interface StoryRun {
   carUid: string; version: HighwayVersion;
   paid: RunPay | null;   // what this run paid, once it was finished
+  ledger: RunLedger;   // ?storycosts: the repair bill and fines so far
+  ended: RunEnd | null;   // ?storycosts: how it ended, once it has (its results are shown)
+  accepted: boolean;   // ?storycosts: ACCEPT was pressed (the money has moved)
 }
 
 /** What a launch says about the Story event it starts (game/state.ts LaunchOpts.story). */
@@ -25,7 +32,8 @@ let current: StoryRun | null = null;
  * @param launch the event, or null
  */
 export function beginStoryRun(launch: StoryLaunch | null): void {
-  current = launch ? { ...launch, paid: null } : null;
+  current = launch ? { ...launch, paid: null, ledger: newLedger(), ended: null,
+    accepted: false } : null;
 }
 
 /** The event is over (the player left it): nothing is out any more. */
@@ -38,7 +46,11 @@ export const storyRunNow = (): StoryRun | null => current;
 
 /** The event starts over (RESTART): it is a fresh run, to be paid again on its finish. */
 export function noteStoryRestart(): void {
-  if (current) current.paid = null;
+  if (!current) return;
+  current.paid = null;
+  current.ledger = newLedger();
+  current.ended = null;
+  current.accepted = false;
 }
 
 /** @returns the owned car out in the event, or undefined */
@@ -76,9 +88,62 @@ export function keepStoryTyreWear(wear: number[]): boolean {
  */
 export function settleStoryRun(): RunPay | null {
   const save = storyStore().save;
-  if (!current || !save) return null;
+  if (!current || !save || FIX.storycosts) return null;
   if (current.paid) return current.paid;
   current.paid = payRun(save, current.version);
   autoSave();
   return current.paid;
+}
+
+/**
+ * ?storycosts: the damage the car has now goes on the run's bill (a reset mends it, so each
+ * reset and the end add what is hurt then).
+ * @param damage the car's damage fields
+ */
+export function noteStoryDamage(damage: DamageRead): void {
+  const car = carOut();
+  if (FIX.storycosts && current && car && !current.ended) noteDamage(current.ledger, car, damage);
+}
+
+/**
+ * ?storycosts: a fine, as its card said it.
+ * @param fine the fine
+ * @returns it went on a Story run's bill
+ */
+export function noteStoryFine(fine: Fine): boolean {
+  if (!FIX.storycosts || !current || current.ended) return false;
+  noteFine(current.ledger, fine);
+  return true;
+}
+
+/**
+ * ?storycosts: the run is over (once): its last damage goes on the bill and its results can show.
+ * @param end how it ended
+ * @param damage the car's damage fields
+ */
+export function endStoryRunAs(end: RunEnd, damage: DamageRead): void {
+  if (!FIX.storycosts || !current || current.ended) return;
+  noteStoryDamage(damage);
+  current.ended = end;
+}
+
+/** @returns the settlement the results show now (money moves on ACCEPT), or null */
+export function storySettlement(): Settlement | null {
+  const save = storyStore().save;
+  return FIX.storycosts && current?.ended && save
+    ? settlementOf(save, current.version, current.ledger, current.ended) : null;
+}
+
+/**
+ * ACCEPT: the run's pay, bill and fines move once; the car is whole or, when it cannot be paid
+ * for, locked with what it owes.
+ * @returns the settlement as paid, or null (nothing to accept, or already accepted)
+ */
+export function acceptStoryRun(): Settlement | null {
+  const save = storyStore().save;
+  if (!FIX.storycosts || !current?.ended || current.accepted || !save) return null;
+  current.accepted = true;
+  const settled = acceptRun(save, current.version, current.ledger, carOut(), current.ended);
+  autoSave();
+  return settled;
 }

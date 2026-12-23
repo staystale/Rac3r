@@ -86,13 +86,13 @@ export function isBare(prop: Prop): boolean {
 /**
  * A tree's three canopy shades now, dark to light.
  * @param prop the tree
+ * @param season the season (the one now)
  * @returns the colours
  */
-function canopyColours(prop: Prop): string[] {
+function canopyColours(prop: Prop, season = seasonNow()): string[] {
   const kind = kindOf(prop);
   if (kind === 'scrub') return SCRUB[seedShare(prop, 2) < 0.5 ? 0 : 1];
   if (kind === 'fir') return FIR;
-  const season = seasonNow();
   if (season === 1) return LEAFY_SPRING;
   if (season === 3) return LEAFY_AUTUMN[Math.floor(seedShare(prop, 3) * LEAFY_AUTUMN.length)];
   return LEAFY_SUMMER;
@@ -172,6 +172,41 @@ export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: 
   square(0.12, 0.1, 0.62, snowy ? SNOW : colours[1]);
   if (snowy) square(0.42, 0.42, 0.32, colours[1]);
   square(0.2, 0.18, 0.3, snowy ? '#ffffff' : colours[2]);
+}
+
+/** What a far view draws every tree with: the season and the snow, looked up once a frame. */
+export interface FarLook { season: number; snowy: boolean }
+
+/** @returns the season and the snow now, for drawFarTree */
+export const farLook = (): FarLook => ({ season: seasonNow(), snowy: isSnowy() });
+
+/**
+ * Draws a tree for a view far out (the Story fly's peak, where a tree is a few px and hundreds
+ * are on the screen): its shadow, its canopy and a small lit square, three fills, no branches or
+ * snow caps. In autumn the canopy takes the palette's darker two shades, so a wood does not
+ * speckle red over the fields from high up.
+ * MEASURED (PC, the thickest wood at the peak, a frame's draw calls): the whole trees 25 ms at
+ * CPU x1 and 87 at x4, the two-square ones 2 and 3.
+ * @param ctx the canvas (screen px)
+ * @param x the tree's screen x
+ * @param y the tree's screen y
+ * @param size its canopy's side, px
+ * @param prop the tree
+ * @param look the season and the snow
+ */
+export function drawFarTree(ctx: CanvasRenderingContext2D, x: number, y: number, size: number,
+  prop: Prop, look: FarLook): void {
+  const left = x - size / 2, top = y - size / 2;
+  ctx.fillStyle = 'rgba(10,12,16,0.32)';
+  ctx.fillRect(left + 0.25 * size, top + 0.35 * size, size, size);
+  const isBareNow = kindOf(prop) === 'leafy' && look.season === 0;
+  const colours = canopyColours(prop, look.season);
+  const isAutumn = look.season === 3 && kindOf(prop) === 'leafy';
+  ctx.fillStyle = isBareNow ? BARK : look.snowy ? SNOW : colours[isAutumn ? 0 : 1];
+  ctx.fillRect(left, top, size, size);
+  if (isBareNow) return;
+  ctx.fillStyle = look.snowy ? '#ffffff' : colours[isAutumn ? 1 : 2];
+  ctx.fillRect(left + 0.2 * size, top + 0.18 * size, 0.3 * size, 0.3 * size);
 }
 
 // THE CANOPY WALK BY THE PROP GRID: every leafy (not bare) or fir canopy near the light map added

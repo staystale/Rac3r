@@ -44,7 +44,7 @@ import { shared, game } from './state.ts';
 import { noteMissionReset, startMission } from '../missions/engine.ts';
 import { noteDriftReset, startDriftQual } from './driftqual.ts';
 import { noteCarReset } from '../audiocrash.ts';
-import { keepStoryTyreWear, noteStoryRestart, storyRunNow, storyTyreWear }
+import { keepStoryTyreWear, noteStoryDamage, noteStoryRestart, storyRunNow, storyTyreWear }
   from '../story/storyrun.ts';
 import { trafficStyleOf } from '../ai/trafficStyle.ts';
 import { flushRaceSounds } from './crashsounds.ts';
@@ -319,6 +319,8 @@ export function doReset() {
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;
   hazardsAfterReset(game.car);
+  // (a Story run's bill takes what is hurt now: the reset mends it for free)
+  noteStoryDamage(game.car);
   repair(game.car);   // DAMAGE: RESET mends the car (user); the repair bill keeps counting
   // (its trailer too, the same way - it is lined up behind the car again by
   // physics/trailer.ts hitchTrailer)

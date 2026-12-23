@@ -30,7 +30,7 @@ export interface HwFlow {
   flags: number[]; results: HwRow[] | null;
   cd: number | null; cdKind: string | null; cdHold: boolean; myPlace: number | null | undefined;
   // order / step / end: set right after the object is made
-  order?: () => number; step?: (dt: number) => void; end?: () => void;
+  order?: () => number; step?: (dt: number) => void; end?: (why?: string) => void;
   endT?: number; lostT?: number; cdLeft?: number | null; cdOffAt?: number;
   edge?: number | null; nearT?: number;
   // the finish (s: its road distance), and how the race ended ('finish' over the

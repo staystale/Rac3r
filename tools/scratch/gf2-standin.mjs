@@ -72,7 +72,11 @@ const logFrames = (page) => page.evaluate(() => {
   let last = performance.now();
   const loop = (now) => {
     const renderer = window.__game.renderer;
-    window.__sf.push([now, now - last, renderer.standInFrame ? 1 : 0, renderer.drawnZoom ?? -1]);
+    // (the hand-over's picture over the screen, whole: what is drawn under it is not seen)
+    const picture = document.querySelector('body > canvas[style*="z-index: 15"]');
+    const covered = !!picture && +getComputedStyle(picture).opacity > 0.98;
+    window.__sf.push([now, now - last, renderer.standInFrame && !renderer.tileStats.fromOverview ? 1 : 0,
+      renderer.drawnZoom ?? -1, covered ? 1 : 0]);
     last = now;
     requestAnimationFrame(loop);
   };
@@ -84,11 +88,11 @@ const stats = (page, from, until) => page.evaluate(([t0, t1, handover]) => {
   const slow = window.__sf.filter(([now, gap]) => now >= t0 && now <= t1 && gap > 150)
     .map(([now, gap, , zoom]) => [Math.round(now - t0), Math.round(gap), +zoom.toFixed(2)]);
   const rows = window.__sf.filter(([now]) => now >= t0 && now <= t1);
-  const standIn = rows.filter((row) => row[2]);
+  const standIn = rows.filter((row) => row[2] && !row[4]);
+  const hidden = rows.filter((row) => row[2] && row[4]).length;
   const overview = rows.filter((row) => row[3] >= 0 && row[3] < handover);
   const gaps = rows.map((row) => row[1]).sort((one, two) => two - one);
-  return { frames: rows.length, standInFrames: standIn.length,
-    standInUnder28: standIn.filter((row) => row[3] < handover).length,
+  return { frames: rows.length, standInFrames: standIn.length, standInHidden: hidden,
     standInAt: standIn.slice(0, 6).map((row) => [Math.round(row[0] - t0), +row[3].toFixed(2)]),
     overviewFrames: overview.length, worst: Math.round(gaps[0] || 0),
     over50: gaps.filter((gap) => gap > 50).length, slowAt: slow.slice(0, 8) };
@@ -109,7 +113,9 @@ for (const night of NIGHTS) for (const rate of RATES) for (let repeat = 1; repea
     null, { timeout: 120000 });
   await page.waitForTimeout(FLY_MS);
   const back = await stats(page, toMenu, toMenu + FLY_MS * 2);
-  const prep = await page.evaluate(async () => ({ ...(await import('/src/render/landing.ts')).FLY_PREP_STATS }));
+  // (a build without the readying has no stats)
+  const prep = await page.evaluate(async () => import('/src/render/landing.ts')
+    .then((module) => ({ ...module.FLY_PREP_STATS })).catch(() => null));
   console.log(`night ${night} CPU x${rate} run ${repeat} ${WIDTH}x${HEIGHT} prep ${JSON.stringify(prep)}\n  ${TRACK} -> home ${JSON.stringify(home)}`
     + `\n  home -> ${TRACK} ${JSON.stringify(back)}`);
   await context.close();

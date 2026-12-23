@@ -143,7 +143,7 @@ export function createHwFlow(
     if (flow.finish?.s != null && !finishLine) paintFinishLine(lv, flow.finish.s);
     stepFlow(ctx, dt);
   };
-  flow.end = () => endRace(ctx);
+  flow.end = (why?: string) => endRace(ctx, why);
   return flow;
 }
 

@@ -469,8 +469,9 @@ function drawGround(tcx: TilesCtx, wallDt = 0, car: CamCar | null = null) {
   // the fly-in's planned tiles kept until it lands
   keepPlan(tcx, sink, fly ?? (tcx.state.landing ? true : null));
   const overview = tcx.helpers.getOverview();
-  if (overview && view.zoom < tcx.helpers.FLY_HANDOVER) {
-    drawFlyOverview(tcx, sink, overview, car);
+  tcx.state.fromOverview = !!overview && view.zoom < tcx.helpers.FLY_HANDOVER;
+  if (tcx.state.fromOverview) {
+    drawFlyOverview(tcx, sink, overview!, car);
     return;
   }
   drawDensity(tcx, tcx.ops, sink, tileBudget(), fly, ZOOM_MIN);
@@ -501,6 +502,7 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
     lastStep: null,
     drawnN: 0,                  // art px per tile the last frame was DRAWN at (tools/hwwobble.mjs)
     standIn: false,             // this frame had tiles in view still to paint (tools: pop-in)
+    fromOverview: false,        // this frame drew the lift's overview, not tiles (tools)
     tileLevel: null, tileDpr: 0, tilePPM: 0, tileLayout: 0, tileTint: null,
     paletteLUT: null,           // the pixel-mode palette lookup, built on first use
     grassRef: null,
@@ -541,9 +543,9 @@ export function createTiles(view: View, cam: Cam, settings: Settings, helpers: T
      * @param views the fly-in's views from the hand-over on (centre, m; zoom), the landing last
      * @returns how many tiles the plan holds
      */
-    planFly: (views: { x: number; y: number; zoom: number }[]) => {
+    planFly: (views: { x: number; y: number; zoom: number }[], isLagged = false) => {
       resetOnChange(tcx);
-      return planFly(tcx, views);
+      return planFly(tcx, views, isLagged);
     },
     paintPlan: (most: number) => paintPlan(tcx, ops, most),
     uploadPlan: (most: number) => {

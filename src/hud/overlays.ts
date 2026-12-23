@@ -3,6 +3,7 @@
 
 import { drawHudPanel, drawHudLabel } from './widgets.ts';
 import { HUDCOL } from './hudpalette.ts';
+import { fineMark } from './heat.ts';
 import type { HudState, HudFlow, HudStart, HudGame } from './hudtypes.ts';
 
 /**
@@ -159,8 +160,9 @@ export function drawHudCamera(ctx: CanvasRenderingContext2D, game: HudGame, widt
   drawHudLabel(ctx, `${caught.kmh} km/h  (${caught.mph} mph)`, x + boxWidth / 2,
     y + fontSize * 2.05,
     { size: Math.round(fontSize * 0.85), weight: 700, align: 'center', col: '#ffffff' });
-  drawHudLabel(ctx, `FINE -$${caught.fine}`
-    + ((game.camCount || 0) > 1 ? `  \u00b7  ${game.camCount} CAUGHT, -$${game.camFines}` : ''), x
+  const total = (game.camCount || 0) > 1
+    ? `  \u00b7  ${game.camCount} CAUGHT, -${fineMark()}${game.camFines}` : '';
+  drawHudLabel(ctx, `FINE -${fineMark()}${caught.fine}` + total, x
     + boxWidth / 2, y + fontSize * 3.0,
     { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: HUDCOL.fine,
     maxW: boxWidth - 10 });

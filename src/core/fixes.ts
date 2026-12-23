@@ -288,6 +288,13 @@ export const FIX = {
   // tyres for free as it was and EVENTS shows the locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
+  // ?storycosts=1 (owner 12-22; with ?storymoney the Story highway run's results settle on
+  // ACCEPT: PAID in, REPAIRS and FINES out as BANK lines, the car whole; RETRY = the attempt never
+  // happened; a car you cannot pay for keeps its owed repairs and is locked until repaired in the
+  // garage; fines show in pounds; story/runcosts.ts, story/repairbill.ts). BUSTED ends the run
+  // unpaid with no restart, Story and Test alike. Off: pay at the finish, fines in dollars,
+  // a bust resets the car and the run goes on
+  storycosts: atLoad('storycosts'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
   // SELL opens FLOGGER, a parody used-car site: a swiped stack of adverts (a random car, condition,
   // spec and price, each with a shelf life: it ends and a new one replaces it), a SAVED list, and a
@@ -381,4 +388,15 @@ export const FIX = {
   // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
   // and the artic's trailer is as it was
   towing: atLoad('towing'),
+  // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
+  // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
+  // track temperature, from the player's own tyre list and fit rules, within a budget and with an
+  // error that follow its skill (ai/tyrechoice.ts); the speed plan of every road reads the fitted
+  // tyre per surface (ai/line.ts profileOf), stages as circuits do with ?wideline; off, as before
+  aityres: atLoad('aityres'),
+  // ?stagetiming=1 (owner 12-23, option B): a stage car home before your green gets its time from
+  // the driven / plan ratio MEASURED for the stage's conditions (dry, wet, mud, snow, ice:
+  // ai/stagetiming.ts), not plan x 1.05; the same ratio starts the field's own (raceflow.ts
+  // fieldRatio) and gives way to it as driven cars finish; off, as before
+  stagetiming: atLoad('stagetiming'),
 };

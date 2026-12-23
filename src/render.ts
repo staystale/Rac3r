@@ -749,7 +749,7 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     get W() { return view.W; }, get H() { return view.H; }, get dpr() { return view.dpr; },
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
     resize: () => resizeRenderer(ctx), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
-    setLift: ctx.setLift, landing: landingHelpers(ctx),
+    setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
     frame: (game: RenderGame, wallDt: number, wallT: number) =>
       drawFrame(ctx, game, wallDt, wallT),
     snap(car: CamCar) {

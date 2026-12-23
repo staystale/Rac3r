@@ -1,0 +1,139 @@
+// story/runcosts.ts - WHAT A STORY RUN COSTS (?storycosts; owner 12-22): the ledger a run keeps
+// (its repair bill, its fines, how it ended), the settlement the RESULTS screen shows (PAID,
+// REPAIRS, FINES, REP) and ACCEPT, which moves the money: the pay in, the bill and fines out as
+// BANK lines, the car whole. What cannot be paid stays on the car as OUTSTANDING repairs and locks
+// that car (not the others) until the garage's REPAIR pays it. RETRY just drops the ledger. Money
+// never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
+import { loanCut, moveMoney } from './bank.ts';
+import { payRun } from './highwayrun.ts';
+import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
+import type { DamageRead } from './repairbill.ts';
+import type { HighwayVersion } from './highwayrun.ts';
+import type { OwnedCar, StorySave } from './save.ts';
+
+// rep lost for a bust at 1, 2 and 3 stars
+export const BUST_REP = [3, 6, 10];
+// the most fines a ledger lists (a long run past a gantry a second time adds to the last one)
+const FINES_LISTED = 40;
+
+/** How a run ended: over the line, busted, or crashed out (the clock or the getaway). */
+export type RunEnd = 'finish' | 'busted' | 'crashout';
+
+/** One fine, as its card said it: what it was and the pounds. */
+export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; stars?: number }
+
+/** What a run has cost so far: the repair bill, the parts hurt, the fines, the stars of a bust. */
+export interface RunLedger { repairs: number; hurt: number[]; fines: Fine[]; stars: number }
+
+/** @returns a ledger with nothing on it */
+export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0 });
+
+/**
+ * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
+ * end): what is hurt now, priced at the car's levels.
+ * @param ledger the run's ledger, changed in place
+ * @param car the owned car out
+ * @param damage the car's damage fields
+ */
+export function noteDamage(ledger: RunLedger, car: OwnedCar, damage: DamageRead): void {
+  const hurt = hurtOf(damage);
+  ledger.repairs += repairCost(car.carId, car.levels, hurt);
+  ledger.hurt = mostHurt(ledger.hurt, hurt);
+}
+
+/**
+ * Writes a fine on the ledger.
+ * @param ledger the run's ledger, changed in place
+ * @param fine the fine
+ */
+export function noteFine(ledger: RunLedger, fine: Fine): void {
+  if (ledger.fines.length < FINES_LISTED) ledger.fines.push(fine);
+  else ledger.fines[FINES_LISTED - 1].amount += fine.amount;
+  if (fine.kind === 'bust') ledger.stars = Math.max(fine.stars ?? 1, ledger.stars);
+}
+
+/** What the results show and ACCEPT does: every figure in pounds. */
+export interface Settlement {
+  end: RunEnd; pay: number; loanShare: number; rep: number; repairs: number; fines: Fine[];
+  fineTotal: number;
+  owed: number;   // what cannot be paid: the car is locked for it (0: it is paid)
+  after: number;   // the money left once it is paid (or the money kept when it cannot be)
+}
+
+/**
+ * The settlement of a run, worked out and nothing changed.
+ * @param save the save
+ * @param version the run
+ * @param ledger the ledger
+ * @param end how it ended
+ * @returns the settlement
+ */
+export function settlementOf(save: StorySave, version: HighwayVersion, ledger: RunLedger,
+  end: RunEnd): Settlement {
+  const pay = end === 'finish' ? version.pay : 0, loanShare = loanCut(save, pay);
+  const rep = end === 'finish' ? version.rep : end === 'busted'
+    ? -BUST_REP[Math.min(3, Math.max(1, ledger.stars)) - 1] : 0;
+  const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
+  const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
+  const owed = cost > money ? cost : 0;
+  return { end, pay, loanShare, rep, repairs: ledger.repairs, fines: ledger.fines, fineTotal,
+    owed, after: owed ? money : money - cost };
+}
+
+/**
+ * Pays one line out of the bank, when there is anything to pay.
+ * @param save the save, changed in place
+ * @param what the words
+ * @param amount pounds (positive: it goes out)
+ */
+function payOut(save: StorySave, what: string, amount: number): void {
+  if (amount > 0) moveMoney(save, what, -amount);
+}
+
+/**
+ * ACCEPT: the pay in (a finished run only: it is used up), the rep, then the fines and the repairs
+ * out as BANK lines; when the money cannot cover them none is taken and the car keeps the sum as
+ * OUTSTANDING repairs (locked).
+ * @param save the save, changed in place
+ * @param version the run
+ * @param ledger the ledger
+ * @param car the owned car out (its owed sum and hurt parts are set here)
+ * @param end how it ended
+ * @returns the settlement as it was paid
+ */
+export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunLedger,
+  car: OwnedCar | undefined, end: RunEnd): Settlement {
+  const settled = settlementOf(save, version, ledger, end);
+  if (end === 'finish') payRun(save, version);
+  else save.rep = Math.max(0, save.rep + settled.rep);
+  if (settled.owed && car) {
+    car.owed = (car.owed ?? 0) + settled.owed;
+    car.hurt = mostHurt(car.hurt, ledger.hurt);
+    return settled;
+  }
+  const cameras = ledger.fines.filter((fine) => fine.kind === 'camera');
+  payOut(save, cameras.length > 1 ? 'Speeding fines x' + cameras.length : 'Speeding fine',
+    cameras.reduce((sum, fine) => sum + fine.amount, 0));
+  for (const fine of ledger.fines.filter((each) => each.kind === 'bust'))
+    payOut(save, fine.what, fine.amount);
+  payOut(save, 'Repairs', ledger.repairs);
+  return settled;
+}
+
+/** @returns the car cannot race until its owed repairs are paid */
+export const isLocked = (car: OwnedCar | undefined): boolean => !!car && (car.owed ?? 0) > 0;
+
+/**
+ * The garage's REPAIR: pays what the car owes, when the money covers it.
+ * @param save the save, changed in place
+ * @param car the owned car
+ * @returns it was paid
+ */
+export function repairOwed(save: StorySave, car: OwnedCar): boolean {
+  const owed = car.owed ?? 0;
+  if (owed <= 0 || save.money < owed) return false;
+  moveMoney(save, 'Repairs - outstanding', -owed);
+  delete car.owed;
+  delete car.hurt;
+  return true;
+}
