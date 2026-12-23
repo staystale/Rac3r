@@ -141,27 +141,33 @@ function draw(o, canvas, ppm, offs) {
   gl.uniform2f(gl.getUniformLocation(prog, 'offs'), offs[0], offs[1]);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
+const GLC = document.createElement('canvas');   // one GL context for everything
 window.sheet = () => {
-  const root = document.getElementById('sheet'); root.style.cssText = 'display:grid;grid-template-columns:repeat(4,' + CW * 1.5 * PPM / 1.5 + 'px)';
-  const cells = scene();
+  const root = document.getElementById('sheet'); root.style.cssText = 'display:grid;grid-template-columns:repeat(4,auto)';
+  const cells = scene(), w = Math.round(CW * 1.5 * PPM), h = Math.round(CH * 1.5 * PPM);
   for (const v of ['A', 'B', 'C']) for (let k = 1; k <= 4; k++) {
-    const c = document.createElement('canvas'); c.width = Math.round(CW * 1.5 * PPM); c.height = Math.round(CH * 1.5 * PPM);
-    root.appendChild(c); draw(make(c, v, k, cells), c, PPM, [0, 0]);
+    GLC.width = w; GLC.height = h;
+    draw(make(GLC, v, k, cells), GLC, PPM, [0, 0]);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(GLC, 0, 0);
+    root.appendChild(c);
   }
 };
-// timing: 2532 x 1170 (844 x 390 at 3x) with liquid over every square (the worst case), 90 frames
+// timing: liquid over every square (the worst case); 30 draws then one pixel read (the read waits
+// for the GPU), five times; the median of those, ms a frame
 window.time = (variant, width = 2532, height = 1170) => {
-  const c = document.createElement('canvas'); c.width = width; c.height = height; document.body.appendChild(c);
-  const full = new Uint8Array(CW * CH).fill(1);
-  const o = make(c, variant, 2, full);
-  const px = Math.max(width, height) / (CW * 1.5), t = [];
-  for (let n = 0; n < 130; n++) {
-    const t0 = performance.now(); draw(o, c, px, [0, 0]); o.gl.finish();
-    if (n >= 10) t.push(performance.now() - t0);
+  GLC.width = width; GLC.height = height;
+  const o = make(GLC, variant, 2, new Uint8Array(CW * CH).fill(1));
+  const px = Math.max(width, height) / (CW * 1.5), per = [], pixel = new Uint8Array(4);
+  for (let batch = 0; batch < 8; batch++) {
+    const t0 = performance.now();
+    for (let n = 0; n < 30; n++) draw(o, GLC, px, [0, 0]);
+    o.gl.readPixels(0, 0, 1, 1, o.gl.RGBA, o.gl.UNSIGNED_BYTE, pixel);
+    if (batch >= 2) per.push((performance.now() - t0) / 30);
   }
-  t.sort((a, b) => a - b);
+  per.sort((x, y) => x - y);
   const info = o.gl.getExtension('WEBGL_debug_renderer_info');
-  return { variant, size: width + 'x' + height, median: t[60], p90: t[108], gpu: info ? o.gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '?' };
+  return { variant, size: width + 'x' + height, msPerFrame: +per[3].toFixed(3), gpu: info ? o.gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '?' };
 };
 </script>`;
 const browser = await launchBrowser();
@@ -175,7 +181,6 @@ try {
   if (process.env.EMIT) console.log(`PNG mock-sheet-ABC-x-water-oil-fuel-milk.png ${png.toString('base64')}`);
   for (const [w, h] of [[2532, 1170], [1170, 2532]]) {
     for (const v of ['A', 'B', 'C']) console.log(JSON.stringify(await page.evaluate(([x, a, b]) => window.time(x, a, b), [v, w, h])));
-    await page.evaluate(() => { for (const c of document.querySelectorAll('canvas')) if (c.width >= 1170) c.remove(); });
   }
 } finally { await browser.close(); }
 process.exit(0);
