@@ -1,6 +1,6 @@
 // _waterzoom.mjs - ONE SPOT AT THREE ZOOMS (scratch): the alley's water lane, or any level's spot.
 // OUT=<dir> [LEVEL=bowling-alley LANE=water | LEVEL=<id> AT=x,y] [ZOOMS=0.35,0.6,1] [EXTRA=...]
-// node tools/scratch/_waterzoom.mjs [WxH]
+// node tools/scratch/_waterzoom.mjs [WxH]   (prints each picture as "IMG name base64")
 import fs from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -35,9 +35,10 @@ try {
   for (const zoom of zooms) {
     await page.evaluate((value) => window.__game.renderer.debugZoom(value), zoom);
     await page.waitForTimeout(2500);
-    const name = `${level}-${process.env.TAG || 'x'}-z${zoom}-${WIDTH}x${HEIGHT}.png`;
-    fs.writeFileSync(`${out}/${name}`, await page.screenshot());
-    console.log('saved', name);
+    const name = `${level}-z${zoom}-${WIDTH}x${HEIGHT}.jpg`;
+    const shot = await page.screenshot({ type: 'jpeg', quality: 80 });
+    fs.writeFileSync(`${out}/${name}`, shot);
+    console.log('IMG', name, shot.toString('base64'));
   }
   await context.close();
 } finally {
