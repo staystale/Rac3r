@@ -12,8 +12,11 @@ import * as L from '../../src/lab.ts';
 import * as H from '../../src/highway.ts';
 import { createTraffic } from '../../src/traffic.ts';
 import { trafficStyleOf } from '../../src/ai/trafficStyle.ts';
+import { FIX } from '../../src/core/fixes.ts';
 import { stepRigTrailer } from '../../src/game/rigstep.ts';
 H.addHighwayLevel();
+// RIGEASE=1: ?rigease on (ai/trafficRigEase.ts)
+FIX.rigease = process.env.RIGEASE === '1';
 
 const SECS = +(process.env.SECS || 120), SPEED = +(process.env.SPEED || 110) / 3.6;
 const SEEDS = (process.env.SEEDS || '1,2,3').split(',').map(Number);
@@ -28,10 +31,13 @@ const RAM = process.env.RAM === '1';
 const JUMP_DEG = +(process.env.JUMP_DEG || 20);
 // m a trailer moves in one step (110 km/h is 0.25 m) before it counts as put somewhere new
 const TELEPORT_M = 3;
+// steps after a handover whose biggest tail jump is taken (0.5 s)
+const WINDOW = 60;
 const VIEW_AHEAD = 100, VIEW_BEHIND = 35, VIEW_SIDE = 30;
 // m the sideswiper's centre is from the trailer's (a car 1.8 m and a trailer 2.55 m wide touch
 // under 2.2), and the sideways speed it moves at
 const OVERLAP_M = +(process.env.OVERLAP_M || 1.5), RAM_RATE = 1.5;
+const cm = (metres) => (metres * 100).toFixed(1) + ' cm';
 const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 const deg = (rad) => (rad * 57.2958).toFixed(1);
 
@@ -84,7 +90,8 @@ function run(preset, seed) {
   const loose = { list: [], add(item) { this.list.push(item); } };
   const stepRig = (car, brake, step) => stepRigTrailer(car, brake, step,
     { cones: loose, traffic: tr, rnd });
-  const out = { steps: 0, rigSteps: 0, rigs: new Set(), events: [], handover: [], teleports: 0, kicked: 0, trace: [], maxHitch: 0 };
+  const out = { steps: 0, rigSteps: 0, rigs: new Set(), events: [], handover: [], teleports: 0, kicked: 0, trace: [], maxHitch: 0, steps2: [], windows: [],
+    calm: { real: [], carried: [] } };
   const last = new Map();   // slot -> { heading, phys, hitch }
   for (let t = 0; t < SECS; t += dt) {
     pS += SPEED * dt;
@@ -136,16 +143,35 @@ function run(preset, seed) {
           wreck: !!slot.wreck, lanes: `${slot.lane}>${slot.laneT}`,
           kmh: +(Math.hypot(slot.car.vx, slot.car.vy) * 3.6).toFixed(0) });
       }
-      last.set(slot, { x: trailer.x, y: trailer.y, heading: trailer.heading, phys: slot.phys, hitch });
+      // THE TAIL'S JUMP: where the trailer's tail is from its cab, and how much that change differs
+      // from the step before's (a smooth turn changes it steadily; a snap is a spike of metres)
+      const tailX = trailer.x - Math.cos(trailer.heading) * trailer.spec.len / 2 - slot.car.x;
+      const tailY = trailer.y - Math.sin(trailer.heading) * trailer.spec.len / 2 - slot.car.y;
+      const stepX = before ? tailX - before.tailX : 0, stepY = before ? tailY - before.tailY : 0;
+      if (before && !(moved > TELEPORT_M)) {
+        const jump = before.stepX === undefined ? 0 : Math.hypot(stepX - before.stepX, stepY - before.stepY);
+        out.steps2.push(jump);
+        if (process.env.DBG && jump > 0.3) console.log(`  big step t ${t.toFixed(2)} ${preset} seed ${seed}: jump ${cm(jump)}, phys ${before.phys}>${slot.phys}, trailer heading ${deg(wrap(trailer.heading - before.heading))}, cab heading ${deg(wrap(slot.car.heading - before.cabH))}, cab moved ${(Math.hypot(slot.car.x - before.cabX, slot.car.y - before.cabY)).toFixed(2)} m, hitch ${deg(before.hitch)}>${deg(hitch)}`);
+        if (before.phys && !slot.phys) slot.win = { dir: 'real->carried', left: WINDOW, max: 0 };
+        if (!before.phys && slot.phys) slot.win = { dir: 'carried->real', left: WINDOW, max: 0 };
+        if (slot.win) {
+          slot.win.max = Math.max(slot.win.max, jump);
+          if (--slot.win.left <= 0) { out.windows.push(slot.win); slot.win = null; }
+        } else out.calm[slot.phys ? 'real' : 'carried'].push(jump);
+      }
+      last.set(slot, { cabH: slot.car.heading, cabX: slot.car.x, cabY: slot.car.y, tailX, tailY, stepX: moved > TELEPORT_M ? undefined : stepX,
+        stepY: moved > TELEPORT_M ? undefined : stepY, x: trailer.x, y: trailer.y, heading: trailer.heading, phys: slot.phys, hitch });
     }
   }
   out.rammed = rammed.size;
   return out;
 }
 
+const windows = [], calm = { real: [], carried: [] };
 let maxHitch = 0, kicked = 0, teleports = 0, steps = 0, rigSteps = 0, rigs = 0, events = [], handover = [];
 for (const preset of PRESETS) for (const seed of SEEDS) {
   const out = run(preset, seed);
+  windows.push(...out.windows); calm.real.push(...out.calm.real); calm.carried.push(...out.calm.carried);
   maxHitch = Math.max(maxHitch, out.maxHitch); teleports += out.teleports; kicked += out.kicked; steps += out.steps; rigSteps += out.rigSteps; rigs += out.rigs.size;
   for (const event of out.events) events.push({ preset, seed, ...event });
   handover.push(...out.handover.map((item) => ({ preset, seed, ...item })));
@@ -154,6 +180,13 @@ for (const preset of PRESETS) for (const seed of SEEDS) {
     + `${out.events.length} jumps over ${JUMP_DEG} deg, ${out.handover.length} real->carried `
     + `handovers`);
 }
+const pct = (list, share) => (list.length ? [...list].sort((one, two) => one - two)[Math.min(list.length - 1, Math.floor(list.length * share))] : 0);
+for (const dir of ['real->carried', 'carried->real']) {
+  const maxes = windows.filter((item) => item.dir === dir).map((item) => item.max);
+  console.log(`TAIL JUMP, the 0.5 s after a ${dir} handover: ${maxes.length} handovers, biggest ${cm(maxes.reduce((big, value) => Math.max(big, value), 0))}, p95 ${cm(pct(maxes, 0.95))}, median ${cm(pct(maxes, 0.5))}`);
+}
+for (const mode of ['real', 'carried']) console.log(`TAIL JUMP, other steps, rig ${mode}: biggest ${cm(calm[mode].reduce((big, value) => Math.max(big, value), 0))}, p95 ${cm(pct(calm[mode], 0.95))}`);
+console.log(`rigease: ${FIX.rigease}`);
 console.log(`kicked rigs: ${kicked}; the biggest hitch angle of a real-physics rig: ${deg(maxHitch)} deg`);
 for (const item of handover.sort((one, two) => two.wasHitch - one.wasHitch).slice(0, 5)) console.log(
   `  handover: ${item.preset} seed ${item.seed} t ${item.t.toFixed(1)}: hitch ${deg(item.wasHitch)} deg -> ${deg(item.nowHitch)}, in view ${item.inView}`);
@@ -164,5 +197,5 @@ for (const event of events.slice(0, 25)) console.log('  ' + JSON.stringify(event
 const big = handover.filter((item) => item.wasHitch > 0.35), some = handover.filter(
   (item) => item.wasHitch > 0.05);
 console.log(`real->carried handovers: ${handover.length}, hitch over 3 deg: ${some.length}, over 20 deg: `
-  + `${big.length}; biggest ${handover.length ? deg(Math.max(...handover.map((item) => item.wasHitch))) : 0} deg`);
+  + `${big.length}; biggest ${handover.length ? deg(handover.reduce((big, item) => Math.max(big, item.wasHitch), 0)) : 0} deg`);
 process.exit(0);

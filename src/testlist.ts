@@ -347,6 +347,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
   },
   {
+    id: 'rigease',
+    added: '2026-12-23',
+    name: 'Highway lorries: the trailer no longer jumps when it is handed over',
+    where: 'Test link + &rigease=1: TEST MODE, a highway (a bendy one: TWISTY), TRAFFIC MIX: MORE '
+      + 'LORRIES',
+    try: 'Drive among the lorries and watch the trailers of those near you, and of those you pass '
+      + 'and leave behind, on a bend and on the straight: the trailer follows its cab smoothly, '
+      + 'the tail does not twitch or jump as a lorry comes close to you or drops away.',
+    wrong: 'A trailer tail that jumps sideways or twitches as you come up on a lorry or leave it, '
+      + 'a trailer that sways after it was steady, anything different with the switch off.',
+  },
+  {
     id: 'stickers',
     added: '2026-12-23',
     name: 'Sticker editor: sponsor and maker stickers on your car, and a view switch',

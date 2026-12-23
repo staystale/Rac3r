@@ -129,7 +129,7 @@ export function towedBodies(car: unknown): Trailer[] {
   return trailer ? [trailer] : [];
 }
 // m the fifth wheel sits ahead of the tractor's rear axle
-const FIFTH_WHEEL_AHEAD = 0.5;
+export const FIFTH_WHEEL_AHEAD = 0.5;
 const GRAVITY = 9.81;
 // rad the hitch angle stops at (the cab against the trailer's front)
 const HITCH_MAX = 85 * Math.PI / 180;
