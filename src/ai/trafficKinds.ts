@@ -14,7 +14,7 @@ import { SPEEDER_KMH, SPEEDER_SHARE, makeSpeeder } from './trafficSpeeder.ts';
 import { makePolice, policeShare } from './trafficPolice.ts';
 import type { TrafficCar } from './types.ts';
 import { RIG_SPEED, makeRig, rigShare } from './trafficRig.ts';
-import { DRIFT_SLOW_KMH, newQuirk } from './trafficQuirk.ts';
+import { DRIFT_SLOW_KMH, VERY_SLOW_KMH, newQuirk } from './trafficQuirk.ts';
 
 // km/h a cruising car does on the whole (ai/trafficSpawn.ts cruise: 90-110)
 const CRUISE_KMH = 100;
@@ -69,8 +69,10 @@ export function applyKind(ctx: TrafficCtx, slot: TrafficCar, kind: Kind) {
   else if (kind === 'rig') makeRig(ctx, slot);
   else if (kind === 'police') makePolice(ctx, slot);
   else if (kind === 'drift' || kind === 'wobble') {
-    slot.quirk = newQuirk(ctx.rnd, kind);
-    if (kind === 'drift') slot.vWant -= DRIFT_SLOW_KMH / 3.6;
+    slot.quirk = newQuirk(ctx.rnd, kind, ctx.style.driving.drunkMix);
+    if (kind === 'drift') {
+      slot.vWant -= (slot.quirk.level === 'very' ? VERY_SLOW_KMH : DRIFT_SLOW_KMH) / 3.6;
+    }
     setSpeed(slot, slot.vWant);
   } else if (kind === 'fast') {
     const { fastKmh } = ctx.style.driving;
