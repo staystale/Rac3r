@@ -17,20 +17,6 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Zoom in and out over the water: the shine streaks (45 degrees) stay put.',
     wrong: 'Streaks sliding as you zoom, a change on dry ground, anything with the switch off.' },
   {
-    id: 'resetrejoin', added: '2026-12-23', name: 'RESET follows you after a shortcut',
-    where: 'Test mode link + &resetrejoin=1: Slidden Hill or Brands',
-    try: 'Cut across the grass to a far part of the track, drive 30 m, press RESET.',
-    wrong: 'You go back to where you left the track, not just behind where you are.',
-  },
-  {
-    id: 'honestbar',
-    added: '2026-12-23',
-    name: 'The loading bar moves with the real work and never stops',
-    where: 'Open the game link fresh (close the tab first); once more after it has loaded once',
-    try: 'Watch the LOADING bar from the first paint to TAP TO START, on the tunnel and on Wi-Fi.',
-    wrong: 'The bar stops over a second, goes back, jumps from low to full, or no start.',
-  },
-  {
     id: 'ailongcall',
     added: '2026-12-23',
     name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',
@@ -68,21 +54,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
       + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
       + 'all without the switch.',
-  },
-  {
-    id: 'codriverreact',
-    added: '2026-12-22',
-    name: 'The co-drivers react to a crash, complain, put directions first (?codriverfirst=1)',
-    where: 'Test mode: the link + ?codriverreact=1 (Dakar also &dakarvoice=1) and, for the '
-      + 'directions, &codriverfirst=1; a rally stage with pace notes or a Dakar stage',
-    try: 'Slide sideways until the car tips, rolls: "whoa, whoa", "oh God". Hit a wall hard: "that '
-      + 'hurt". Wreck it: "that\'s toast". Now and then a complaint (sand, mud). SETTINGS, '
-      + 'CO-DRIVER: VOLUME slider (75 %, 50 % the old level) and MUTE. With codriverfirst: crash '
-      + 'as a call is read - the call is finished, the reaction after it. RESET before a corner: '
-      + 'a line ("like magic"), then that corner is called again.',
-    wrong: 'A reaction on a plain corner, two voices at once, a call cut off or not called again '
-      + 'after RESET, the same phrase twice running, a complaint just after a crash or inside a '
-      + 'call, anything different with the switch off.',
   },
   {
     id: 'soundvariants',
@@ -288,14 +259,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'different without the switch.',
   },
   {
-    id: 'realtyres',
-    added: '2026-12-23',
-    name: 'Real tyres: car-size track tyres, a thrown wheel its own size, a tread per tyre',
-    where: 'Any link + &realtyres=1 (&tyrebrand=1 too): a circuit, a crash, the garage RIMS',
-    try: 'Walls a car tyre across; a torn-off wheel its on-car size; mud, snow tyres big blocks.',
-    wrong: 'A gap in a wall, a wheel bigger or smaller than on the car, a change when off.',
-  },
-  {
     id: 'stickersample',
     added: '2026-12-21',
     name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',
@@ -421,23 +384,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'the menu pieces fading instead of sliding, the move too short to follow, '
       + 'text overlapping or off the screen, the car '
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
-  },
-  {
-    id: 'oneliquid',
-    added: '2026-12-22',
-    name: 'Water, oil, fuel and milk: one system',
-    where: 'Test link + &testgrounds2=1&oneliquid=1: the Bowling Alley liquid lanes, or a spill',
-    try: 'Drive each lane a few times: all four clear in small squares, a few a pass '
-      + '(water ~3 passes, the rest ~16); each sprays and marks; fuel dries quickest, oil slowest.',
-    wrong: 'One liquid clearing in big blocks or at a new rate, no spray, any change when off.',
-  },
-  {
-    id: 'bushlane',
-    added: '2026-12-23',
-    name: 'The bush lane covers your car with leaves',
-    where: 'Test link + &testgrounds2=1&bushlane=1: the Surface Bowling Alley, the BUSH lane',
-    try: 'Drive into the bush lane: leaf squares lie over the car, gone where tyres flatten.',
-    wrong: 'No leaves over the car, roadside bushes changed, any change without the switch.',
   },
   {
     id: 'zoneart',
