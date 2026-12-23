@@ -47,7 +47,8 @@ function addPuddleLook(SURFACE_ART: Record<string, SurfaceArt | null>) {
   const wet = SURFACE_ART.wet!;
   const layers = wet.layers.filter((layer) => layer[0] !== 'blobs');
   SURFACE_ART.wet = { ...wet, layers };
-  SURFACE_ART.puddle = { base: wet.base, layers: layers.filter((layer) => layer[0] !== 'grain') };
+  SURFACE_ART.puddle = { base: wet.base, live: true,
+    layers: layers.filter((layer) => layer[0] !== 'grain') };
 }
 
 /**
@@ -323,7 +324,7 @@ export function paintLayers(
   if (view.noPatterns) return;
   const art = SURFACE_ART[artId];
   if (!art) return;
-  if (paintTextured(groundCtx, artId, art, [minX, minY, maxX, maxY])) return;
+  if (!art.live && paintTextured(groundCtx, artId, art, [minX, minY, maxX, maxY])) return;
   for (const layer of art.layers) PRIM[layer[0]](layer, minX, minY, maxX, maxY);
 }
 
@@ -452,7 +453,7 @@ export function warmBladeTextures(groundCtx: GroundCtx) {
  */
 export function warmNextTexture(groundCtx: GroundCtx) {
   for (const [name, art] of Object.entries(groundCtx.SURFACE_ART)) {
-    if (!art || groundCtx.textures.has(textureKey(name))) continue;
+    if (!art || art.live || groundCtx.textures.has(textureKey(name))) continue;
     surfaceTexture(groundCtx, name, art).getContext('2d')!.getImageData(0, 0, 1, 1);
     return true;
   }

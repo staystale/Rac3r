@@ -158,6 +158,9 @@ export type ArtLayer = [string, string, ...number[]];
 export interface SurfaceArt {
   base: string;
   layers: ArtLayer[];
+  // painted as lines in world metres at the zoom drawn, not as the texture: the texture's
+  // thin lines drop out and move as it scales (water's sheen)
+  live?: boolean;
 }
 
 // One pattern painter of PRIM: draws a layer over a world rectangle.

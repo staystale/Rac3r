@@ -2,6 +2,7 @@
 // (stones, blades, stripes, ripples, blobs, cracks, sheen) that surface art is made of.
 import type { ArtLayer, PrimFn } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
+import { TEX_PERIOD_M, sheenGrid } from "../textures.ts";
 
 // most marks one pattern layer may place in one call (see speckle)
 const MARKS_MAX = 30000;
@@ -330,7 +331,9 @@ function paintSheen(
   groundCtx: GroundCtx, layer: ArtLayer, minX: number, minY: number, maxX: number, maxY: number
 ) {
   const { view, cam, PPMz } = groundCtx;
-  const [, col, spacing, wid, slope] = layer, ppm = PPMz();
+  const [, col, gap, wid, slope0] = layer, ppm = PPMz();
+  // the lines the texture draws (textures.ts sheen), so a live sheen is the same water
+  const { cell: spacing, slope } = sheenGrid(TEX_PERIOD_M, gap, slope0);
   // extended past the view by a band's width: a square-cut diagonal band ending exactly at a
   // TILE edge left a visible notch at every tile seam (photographed on the lab ice
   // sheet)
