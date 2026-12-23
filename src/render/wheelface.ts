@@ -15,6 +15,8 @@ export const SPOKES = ['five', 'mesh', 'split', 'dish'];
 export const STOCK_RIM = '#6b6f7a';
 // the steel centre of a small lying tyre: this share of the rim's radius
 const STEEL_CENTRE_SHARE = 0.85;
+// a rim this small (px) keeps its steel whole, no hole
+const SMALL_RIM_PX = 2.6;
 // the loose tyre's own colours (render/objects.ts tyreSprite)
 const TYRE = '#0f1014', WALL = '#2a2c33', HUB = '#1d1f25';
 
@@ -144,5 +146,5 @@ export function drawWheelFace(ctx: CanvasRenderingContext2D, size: number, rim =
 export function paintSteelCentre(ctx: CanvasRenderingContext2D, size: number, geo: WheelGeo,
   col: string): void {
   paintDisc(ctx, size, geo.rimR * STEEL_CENTRE_SHARE, col);
-  paintDisc(ctx, size, Math.max(0.8, geo.rimR * 0.28), null);
+  if (geo.rimR > SMALL_RIM_PX) paintDisc(ctx, size, geo.rimR * 0.28, null);
 }
