@@ -6,19 +6,21 @@
 // rival have got from where they started (the mean over GD_SEEDS seeds), the spread between first and last, the rivals that were
 // hit (and the hits), and the rivals slower than half the leader's distance (broken or stuck).
 // GD_RUNS="skill:0.2,skill:0.4,pace:0.2" GD_SECONDS=70 node tools/scratch/_gstreetdials.mjs
+// (GD_LEVEL=a circuit track measures lap progress; GD_CEIL=difficulty row; dial ramp:REP = the career ramp)
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 
 const runs = (process.env.GD_RUNS || 'skill:0.5').split(',').map((each) => each.split(':'));
 const rivals = Number(process.env.GD_RIVALS || 8), seconds = Number(process.env.GD_SECONDS || 70);
 const STEP = 60, SEEDS = [0x5eed, 0x1111, 0x2222, 0x3333].slice(0, Number(process.env.GD_SEEDS || 3));
+const level = process.env.GD_LEVEL || 'highway', ceil = Number(process.env.GD_CEIL ?? 1);
+const onRoad = level === 'highway';
 const traffic = Number(process.env.GD_TRAFFIC ?? 0.4);
 
 /** Page side: every rival's road distance now. */
 function distances() {
   const game = window.__game;
-  return { t: game.flow ? game.flow.t : 0, s: game.ai.map((entry) => (entry.car._hwf
-    ? entry.car._hwf.s : 0)), hits: game.ai.map((entry) => entry.car.dmgHits || 0) };
+  return { t: game.flow ? game.flow.t : 0, s: game.ai.map((entry) => entry.car._hwf?.s ?? entry.car._prog ?? 0), hits: game.ai.map((entry) => entry.car.dmgHits || 0) };
 }
 
 const server = await startServer();
@@ -28,8 +30,8 @@ try {
   for (const [dial, value] of runs) {
     const totals = { leader: 0, median: 0, last: 0, hurt: 0, hits: 0 };
     for (const SEED of SEEDS) {
-    const page = await openPage(browser, server.url, 'highway', errors,
-      '&skip=world,ground,car&autopilot=1');
+    const page = await openPage(browser, server.url, level, errors,
+      onRoad ? '&skip=world,ground,car&autopilot=1' : '');
     await page.evaluate(() => {
       dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
       window.__rt.step(10);
@@ -38,15 +40,28 @@ try {
     await page.evaluate(async (arg) => {
       const tune = await import('/src/ai/tune.ts');
       // (dial 'diff': the DIFFICULTY row itself - pace, line, wander, mistakes - with its preset)
-      const row = arg.dial === 'diff' ? arg.value : 1;
+      const row = arg.dial === 'diff' ? arg.value : arg.ceil;
       const dials = { ...tune.tuneOf(row), custom: true };
-      if (arg.dial !== 'none' && arg.dial !== 'diff') dials[arg.dial] = arg.value;
-      window.__game.launch('highway', 'hatch-fwd', { ai: arg.rivals, diff: row, aiCars: 'class',
-        aiTune: dials, road: 'motorway', scenery: 'countryside', traffic: arg.traffic, litter: 0.3,
-        finish: 'km20' });
-    }, { dial, value: Number(value), rivals, traffic });
+      if (arg.dial === 'ramp') {
+        // (dial 'ramp': the career ramp at rep = value, from the FLOOR row to the ceiling row at 1000)
+        const traits = await import('/src/ai/traits.ts');
+        const share = Math.min(1, arg.value / 1000), top = { ...traits.DIFFICULTIES[row] };
+        const floor = { pace: 0.70, lineQ: 0.40, wander: 2.6, mistake: 0.30, slip: 0.20 };
+        for (const key of Object.keys(floor)) {
+          traits.DIFFICULTIES[row][key] = floor[key] + (top[key] - floor[key]) * share;
+        }
+        const low = { skill: 0.12 + 0.06 * row, pace: 0.3, mistakes: 0.85, aggression: 0.25, risk: 0.3 };
+        for (const key of Object.keys(low)) dials[key] = low[key] + (dials[key] - low[key]) * share;
+      } else if (arg.dial !== 'none' && arg.dial !== 'diff') dials[arg.dial] = arg.value;
+      const opts = { ai: arg.rivals, diff: row, aiCars: 'class', aiTune: dials };
+      if (arg.onRoad) {
+        Object.assign(opts, { road: 'motorway', scenery: 'countryside', traffic: arg.traffic,
+          litter: 0.3, finish: 'km20' });
+      } else Object.assign(opts, { laps: 9 });
+      window.__game.launch(arg.level, 'hatch-fwd', opts);
+    }, { dial, value: Number(value), rivals, traffic, ceil, level, onRoad });
     await page.waitForTimeout(SETTLE_MS);
-    await page.evaluate(() => window.__game.setAutopilot(true));
+    if (onRoad) await page.evaluate(() => window.__game.setAutopilot(true));
     let base = null, now = null;
     for (let at = 0; at < seconds + 5; at++) {
       await page.evaluate((count) => window.__rt.step(count), STEP);
