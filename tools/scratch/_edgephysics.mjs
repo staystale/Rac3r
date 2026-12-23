@@ -9,6 +9,7 @@ import { clampWorld } from '../../src/world/crossings.ts';
 import { isPastResetLine, OPEN_EDGE_RESET_M } from '../../src/world/openedge.ts';
 import { eachCountryCell } from '../../src/world/countryside.ts';
 import { bushAt } from '../../src/world/wear.ts';
+import { isBandPoint } from '../../src/world/countryband.ts';
 
 const id = process.argv[2] || 'knobhill';
 L.setLevel(id);
@@ -100,5 +101,29 @@ if (trunk) {
   }
   console.log('C trunk at', trunk.x.toFixed(0), trunk.y.toFixed(0), 'nearest the car came, m',
     nearest.toFixed(2), 'car x after 6 s relative to trunk', (driver.x - trunk.x).toFixed(2));
+}
+// D the band: what is painted (the cells' band zones) is what drives (isBandPoint)
+{
+  const zones = [];
+  eachCountryCell({ x0: L.FX0 - 60, y0: L.FY0 - 60, x1: L.FX1 + 60, y1: L.FY1 + 60 }, (cell) => {
+    for (const zone of cell.band) zones.push(zone);
+  });
+  const inZone = (x, y) => zones.some((zone) => Math.abs(x - zone.x) <= zone.w / 2
+    && Math.abs(y - zone.y) <= zone.h / 2);
+  let agree = 0, differ = 0, bandPoints = 0;
+  for (let x = L.FX0 - 45; x <= L.FX1 + 45; x += 1.7) {
+    for (const y of [L.FY0 - 30.37, L.FY1 + 30.37, midY - 33, midY + 11]) {
+      if (L.edgeOut(x, y) <= 0) continue;
+      const painted = inZone(x, y), drives = isBandPoint(x, y);
+      if (painted === drives) agree++;
+      else {
+        differ++;
+        if (differ <= 6) console.log('  differ at', x.toFixed(1), y.toFixed(1), 'painted', painted);
+      }
+      if (drives) bandPoints++;
+    }
+  }
+  console.log('D band zones', zones.length, 'points', agree + differ, 'in band', bandPoints,
+    'painted vs driven differ', differ);
 }
 process.exit(0);

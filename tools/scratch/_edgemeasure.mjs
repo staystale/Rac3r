@@ -48,9 +48,17 @@ async function run(level, query, mode) {
   await page.addInitScript(() => {
     const raf = window.requestAnimationFrame.bind(window);
     window.__work = [];
+    window.__tiles = [];
     window.requestAnimationFrame = (callback) => raf((time) => {
       const began = performance.now();
-      try { callback(time); } finally { window.__work.push(performance.now() - began); }
+      const renderer = window.__game && window.__game.renderer;
+      const paintedBefore = renderer ? renderer.groundRenders : 0;
+      const tileMsBefore = renderer ? renderer.tileMs : 0;
+      try { callback(time); } finally {
+        window.__work.push(performance.now() - began);
+        window.__tiles.push(renderer ? [renderer.groundRenders - paintedBefore,
+          renderer.tileMs - tileMsBefore] : [0, 0]);
+      }
     });
   });
   const home = level === HOME ? '&story=1&storyhub=1' : '';
@@ -80,13 +88,26 @@ async function run(level, query, mode) {
       shiftUp: false, shiftDown: false });
     place();
     window.__work.length = 0;
+    window.__tiles.length = 0;
     const started = performance.now();
     while (performance.now() - started < seconds * 1000) {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       place();
     }
+    // (the frames over 30 ms: how many painted a ground tile and the tile ms in them)
+    let spikes = 0, spikeTiles = 0, spikeTileMs = 0, tileFrames = 0, tileMsAll = 0;
+    window.__work.forEach((ms, index) => {
+      const [painted, tileMs] = window.__tiles[index] || [0, 0];
+      tileMsAll += tileMs;
+      if (painted) tileFrames++;
+      if (ms > 30) {
+        spikes++;
+        if (painted) spikeTiles++;
+        spikeTileMs += tileMs;
+      }
+    });
     const work = window.__work.slice().sort((one, two) => one - two);
-    return { frames: work.length, heldMb: budget.heldMb(), canvases: budget.canvasCount(),
+    return { spikes, spikeTiles, spikeTileMs, tileFrames, tileMsAll, frames: work.length, heldMb: budget.heldMb(), canvases: budget.canvasCount(),
       heapMb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null, work };
   }, [SECONDS, mode]);
   if (session) {
@@ -101,6 +122,9 @@ async function run(level, query, mode) {
     meanMs: +mean.toFixed(2), p50Ms: +percentile(work, 0.5).toFixed(2),
     p95Ms: +percentile(work, 0.95).toFixed(2), heldMb: +result.heldMb.toFixed(1),
     canvases: result.canvases, heapMb: result.heapMb && +result.heapMb.toFixed(1),
+    spikes: result.spikes, spikesWithTile: result.spikeTiles,
+    spikeTileMs: Math.round(result.spikeTileMs), tileFrames: result.tileFrames,
+    tileMs: Math.round(result.tileMsAll),
     errors: errors.length ? errors.slice(0, 2) : 0 }));
 }
 

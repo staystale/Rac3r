@@ -34,7 +34,7 @@ export interface GroundField { spec: FieldSpec; surfaceAt(x: number, y: number):
   idAt(x: number, y: number): string | null }
 
 /** A hash of three ints to 0..1. */
-function hash3(colX: number, rowY: number, salt: number): number {
+export function hash3(colX: number, rowY: number, salt: number): number {
   let mix = Math.imul(colX, 374761393) ^ Math.imul(rowY, 668265263) ^ Math.imul(salt, 2147483647);
   mix = Math.imul(mix ^ (mix >>> 13), 1274126177);
   return ((mix ^ (mix >>> 16)) >>> 0) / 4294967296;
@@ -51,7 +51,8 @@ function valueNoise(x: number, y: number, salt: number): number {
 }
 
 /** Fractal noise: octaves of value noise, each half the size and weight, 0..1 (centred 0.5). */
-function fractal(x: number, y: number, scaleM: number, octaves: number, salt: number): number {
+export function fractal(x: number, y: number, scaleM: number, octaves: number,
+  salt: number): number {
   let sum = 0, weight = 0, size = scaleM, amp = 1;
   for (let octave = 0; octave < octaves; octave++) {
     sum += valueNoise(x / size, y / size, salt + octave * 101) * amp;

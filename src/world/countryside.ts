@@ -18,6 +18,7 @@ import { FIX } from '../core/fixes.ts';
 import { layPiece, outsideAll, zoneOf } from './countryfields.ts';
 import { hasOpenEdge } from './openedge.ts';
 import { levelGroundBoxes } from './countrykeep.ts';
+import { BAND_REACH_M, bandZonesIn } from './countryband.ts';
 import type { Box, CountryCell } from './countryfields.ts';
 import type { Zone } from './types.ts';
 
@@ -69,7 +70,7 @@ function current(): CountrySide | null {
     x1: FX1 + metres, y1: FY1 + metres });
   const ring = grow(COUNTRY_MARGIN_M);
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring,
-    keep: hasOpenEdge() ? [grow(0), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
+    keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
     seed: seededRng(LEVEL.id + ':country')() * 1000, cells: new Map(),
     base: { x: (ring.x0 + ring.x1) / 2, y: (ring.y0 + ring.y1) / 2, w: ring.x1 - ring.x0,
       h: ring.y1 - ring.y0, surface: SURFACES.grass } };
@@ -120,7 +121,7 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   const inset = (isLaneLine: boolean) => (isLaneLine ? LANE_GAP_M : GAP_M) / 2;
   const laneRows = [isLane(codeY, row), isLane(codeY, row + 1)];
   const laneCols = [isLane(codeX, col), isLane(codeX, col + 1)];
-  const result: CountryCell = { zones: [], bushes: [], trees: [] };
+  const result: CountryCell = { zones: [], bushes: [], trees: [], band: [] };
   layPiece({ x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
     y0: Math.max(cell.y0 + inset(laneRows[0]), ring.y0),
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
@@ -135,7 +136,8 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
       x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, MIN_LANE_M);
     if (piece) result.zones.push(zoneOf(piece, SURFACES.tarmac, null));
   }
-  return result.zones.length ? result : null;
+  if (hasOpenEdge()) result.band = bandZonesIn(cell);
+  return result.zones.length || result.band.length ? result : null;
 }
 
 /**

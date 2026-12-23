@@ -155,6 +155,7 @@ export function drawZones(groundCtx: GroundCtx) {
   // (?flylive, ?openedge: the countryside beyond the floor, under the level's own zones)
   if (isCountryOn() && !isViewOnFloor(groundCtx)) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
+      for (const zone of cell.band) paintZone(groundCtx, zone);
       for (const zone of cell.zones) paintZone(groundCtx, zone);
     });
   }
@@ -558,6 +559,7 @@ export function listGroundPatches(groundCtx: GroundCtx, list: GroundPatch[]) {
   floorPatch(groundCtx, nextPatch(list, count++));
   if (base) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
+      for (const zone of cell.band) count = zonePatches(groundCtx, zone, list, count);
       for (const zone of cell.zones) count = zonePatches(groundCtx, zone, list, count);
     });
   }
