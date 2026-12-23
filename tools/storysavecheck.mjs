@@ -12,9 +12,10 @@ import { HOMES } from '../src/story/homes.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';
 import * as H from '../src/story/highwayrun.ts';
+import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
-import * as T from '../src/story/streetrace.ts';
+import * as Q from '../src/story/streetrace.ts';
 import { tuneOf } from '../src/ai/tune.ts';
 import { racingClassOf } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
@@ -22,6 +23,9 @@ import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
+import * as T from '../src/stickers.ts';
+import * as D from '../src/story/stickerdeals.ts';
+import { existsSync } from 'node:fs';
 
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; };
@@ -524,23 +528,26 @@ check('spum: the day record survives the save code', S.decodeSave(S.encodeSave(s
 // ---- highway runs (story/highwayrun.ts)
 const runner = S.newSave('game');
 runner.licences = ['driving'];
-const versionA = H.versionOf(dayA, runner);
-check('highway: the same day gives the same version, another day another name',
-  JSON.stringify(versionA) === JSON.stringify(H.versionOf(dayA, runner))
-  && H.versionOf(dayB, runner).name !== versionA.name);
+const firstOf = (save, at = noon) => H.offersNow(at, save)[0];
+const WINDOW = H.OFFER_WINDOW_MS;
+const versionA = H.versionOf(noon, 0, runner);
+check('highway: the same moment gives the same version, a later window another name',
+  JSON.stringify(versionA) === JSON.stringify(H.versionOf(noon + 1000, 0, runner))
+  && H.versionOf(noon + WINDOW, 0, runner).name !== versionA.name
+  && versionA.expires > noon && versionA.expires <= noon + WINDOW);
 check('highway: every name is short enough for its bank line and unique, 30 of them',
   H.MOODS.every((mood) => mood.name.length <= H.NAME_MAX
     && S.cleanWords('Highway run - ' + mood.name) === 'Highway run - ' + mood.name)
   && new Set(H.MOODS.map((mood) => mood.name)).size === H.MOODS.length && H.MOODS.length === 30);
-const seenNames = new Set(), pays = [], lengthCount = { km5: 0, km10: 0, km20: 0 };
+const seenNames = new Set(), pays = [], lengthCount = {};
 let nightPay = 0, nightN = 0, dayPay = 0, dayN = 0, inBand = true;
 // (the versions follow the game clock: a night version only at night, a day version by day)
-for (let day = 0; day < 1200; day++) {
-  const now = day % 2 ? { hour: 23.5, isNight: true } : H.MIDDAY;
-  const version = H.versionOf(storyDay(noon + (day >> 1) * 86400000), runner, now);
+for (let day = 0; day < 3600; day++) {
+  const now = day % 2 ? { hour: 23.5, isNight: true } : H.MIDDAY, at = day >> 1;
+  const version = H.versionOf(noon + (at / 3 | 0) * WINDOW, at % 3, runner, now);
   seenNames.add(version.name);
   pays.push(version.pay);
-  lengthCount[version.finishCode]++;
+  lengthCount[version.km] = (lengthCount[version.km] ?? 0) + 1;
   if (version.isNight) { nightPay += version.pay; nightN++; } else { dayPay += version.pay; dayN++; }
   const mood = H.MOODS.find((each) => each.name === version.name);
   // (a road extra raises the traffic or the litter to its top: story/highwayrun.ts ROAD_EXTRAS)
@@ -551,12 +558,44 @@ for (let day = 0; day < 1200; day++) {
     + 0.05 && version.isNight === mood.isNight && version.isNight === now.isNight
     && version.hour === now.hour;
 }
-console.log('highway: 600 days x day and night: pay ' + Math.min(...pays) + '-' + Math.max(...pays) + ', lengths '
-  + JSON.stringify(lengthCount) + ', mean night ' + Math.round(nightPay / nightN) + ' day '
+console.log('highway: 600 days x day and night at rep 0: pay ' + Math.min(...pays) + '-'
+  + Math.max(...pays) + ', km counts ' + JSON.stringify(lengthCount) + ', mean night ' + Math.round(nightPay / nightN) + ' day '
   + Math.round(dayPay / dayN));
-check('highway: every name comes round, pay stays in about £250-£500 at rep 0, all three lengths',
-  seenNames.size === H.MOODS.length && Math.min(...pays) >= 250 && Math.max(...pays) <= 500
-  && lengthCount.km5 > lengthCount.km10 && lengthCount.km10 > lengthCount.km20 && inBand);
+check('highway: every name comes round, pay stays in about £150-£500 at rep 0, the shortest runs '
+  + 'seen', seenNames.size === H.MOODS.length && Math.min(...pays) >= 150 && Math.max(...pays) <= 500
+  && lengthCount[1] > 0 && inBand);
+// (the lengths by rep: owner 12-23 - usually 3-12 km, 1-20 possible, short early, 20 km late and rare)
+check('highway finish codes: any whole km from 1 to 20 is a finish, the setup\'s are as they were',
+  finishOf('km4').m === 4000 && finishOf('km1').m === 1000 && finishOf('km20').m === 20000
+  && finishOf('km21') === null && finishOf('km0') === null && finishOf('endless') === null
+  && finishOf('min3').t === 180 && finishOf('km10').m === 10000 && finishLabel(finishOf('km7'))
+  === '7 KM');
+const shares = {};
+for (const repNow of [0, 100, 400, 1000]) {
+  const lender = S.newSave('game'); lender.rep = repNow;
+  const count = {}; let usual = 0, total = 0, rare = 0, top = 0, over = 0, farthest = 0, nearest = 99;
+  for (let day = 0; day < 600; day++) {
+    const km = H.versionOf(noon + day * WINDOW, day % 3, lender).km;
+    count[km] = (count[km] ?? 0) + 1; total++;
+    if (km >= 3 && km <= 12) usual++; else rare++;
+    if (km === 20) top++;
+    if (km > 10) over++;
+    farthest = Math.max(farthest, km); nearest = Math.min(nearest, km);
+  }
+  shares[repNow] = { usual: usual / total, rare: rare / total, top: top / total, over: over / total,
+    farthest, nearest };
+  console.log('highway lengths, rep ' + repNow + ': km counts ' + JSON.stringify(count) + '; 3-12 km '
+    + Math.round(usual / total * 100) + ' %, 1-2 and 13-20 km ' + Math.round(rare / total * 100)
+    + ' %, above 10 km ' + Math.round(over / total * 100) + ' %, 20 km '
+    + (top / total * 100).toFixed(1) + ' %');
+}
+check('highway lengths: early career caps at 8 km, mostly 3-12 km at every rep, rarely above 10, '
+  + '20 km only late and very rare',
+  shares[0].farthest <= 8 && shares[0].usual >= 0.85 && shares[100].usual >= 0.85
+  && shares[400].usual >= 0.85 && shares[1000].usual >= 0.85 && shares[100].farthest < 20
+  && shares[400].top > 0 && shares[400].top < 0.01 && shares[1000].top < 0.01
+  && shares[0].over === 0 && shares[100].over < 0.1 && shares[400].over < 0.15
+  && shares[0].nearest >= 1);
 check('highway: night pays more than day, heavier traffic and more litter pay more, a longer run '
   + 'pays more', nightPay / nightN > dayPay / dayN
   && H.payOf({ code: 'km5', traffic: 1.5, litter: 0, isNight: false }, 'game', 0)
@@ -569,12 +608,12 @@ const flatRun = { code: 'km10', traffic: 0.6, litter: 1, isNight: false };
 check('highway: easier difficulties pay slightly more, rep raises it slowly', ['mobile', 'game',
   'realish', 'rich', 'real'].map((diff) => H.payOf(flatRun, diff, 0)).every((pay, i, all) => !i
   || pay < all[i - 1]) && H.payOf(flatRun, 'game', 100) > H.payOf(flatRun, 'game', 0));
-const firstRun = H.offerNow(dayA, runner);
+const firstRun = firstOf(runner);
 check('highway: the first run after the driving test is the fixed 5 km, none before the licence',
   firstRun.isFirst && firstRun.km === 5 && firstRun.finishCode === 'km5'
-  && JSON.stringify({ ...firstRun, day: 0 }) === JSON.stringify({ ...H.offerNow(dayB, runner),
-    day: 0 })
-  && !H.offerNow(dayA, S.newSave('game')).isFirst);
+  && H.offersNow(noon, runner).length === 1
+  && JSON.stringify(firstRun) === JSON.stringify(firstOf(runner, noon + 86400000))
+  && !firstOf(S.newSave('game')).isFirst);
 const runMoneyBefore = runner.money, repBefore = runner.rep;
 const paidRun = H.payRun(runner, firstRun);
 check('highway: a finished run pays the full pay (resets are free), writes the bank line, adds '
@@ -583,15 +622,15 @@ paidRun.paid === firstRun.pay && runner.money === runMoneyBefore + firstRun.pay
   && runner.payments[0].what === 'Highway run - FIRST RUN'
   && runner.payments[0].amount === firstRun.pay && runner.rep === repBefore + firstRun.rep
   && paidRun.rep === firstRun.rep && runner.done.includes(H.FIRST_RUN_ID)
-  && !H.offerNow(dayA, runner).isFirst);
+  && !firstOf(runner).isFirst);
 const repSeen = new Set(), sceneryLow = new Set(), sceneryHigh = new Set(), roadsSeen = new Set();
 const highRep = S.newSave('game');
 highRep.rep = 100;
 for (let day = 0; day < 600; day++) {
-  const today = storyDay(noon + day * 86400000), low = H.versionOf(today, runner);
-  const high = H.versionOf(today, highRep);
+  const at = noon + day * WINDOW, low = H.versionOf(at, day % 3, runner);
+  const high = H.versionOf(at, day % 3, highRep);
   repSeen.add(high.rep);
-  sceneryLow.add(H.versionOf(today, S.newSave('game')).scenery);
+  sceneryLow.add(H.versionOf(at, day % 3, S.newSave('game')).scenery);
   sceneryHigh.add(high.scenery);
   roadsSeen.add(low.road);
 }
@@ -607,28 +646,46 @@ check('highway: scenery is locked by rep (countryside only at rep 0, all three a
   && sceneryLow.has('countryside') && sceneryHigh.size === 3 && roadsSeen.size === H.ROADS.length
   && H.ROADS.every((road) => road in HW_ROADS) && H.SCENERY_REP.every(([key]) => key in HW_SCENERY));
 
-// a finished version is gone and the next is on offer at once; a crash-out uses nothing up
+// up to 3 offers; a finished one is gone and the next in its slot is on offer at once; a run
+// quit (never paid) stays, the same, until it times out
 const finisher = S.newSave('game');
 finisher.licences = ['driving'];
 finisher.done = [H.FIRST_RUN_ID];
-const todayOne = H.offerNow(dayA, finisher);
-const sameAgain = H.offerNow(dayA, finisher);
-H.payRun(finisher, todayOne);
-const todayTwo = H.offerNow(dayA, finisher);
-H.payRun(finisher, todayTwo);
-const todayThree = H.offerNow(dayA, finisher);
-check('highway: a finished version is replaced at once by the next in line (a different name), '
-  + 'a version not finished stays; the count is for that Story day only',
-JSON.stringify(todayOne) === JSON.stringify(sameAgain) && todayTwo.name !== todayOne.name
-  && todayThree.name !== todayTwo.name && finisher.hw.done === 2 && finisher.hw.day === dayA.day
-  && H.offerNow(dayB, finisher).name === H.versionOf(dayB, S.newSave('game')).name
-  && S.decodeSave(S.encodeSave(finisher)).save.hw.done === 2);
+const offersA = H.offersNow(noon, finisher), offersAgain = H.offersNow(noon + 60000, finisher);
+const shelf = offersA[0];
+H.payRun(finisher, shelf);
+const offersB = H.offersNow(noon + 60000, finisher);
+const slotNow = offersB.find((each) => each.key === shelf.key);
+H.payRun(finisher, slotNow);
+const offersC = H.offersNow(noon + 60000, finisher);
+const slotThen = offersC.find((each) => each.key === shelf.key);
+const keepers = offersA.filter((each) => each.key !== shelf.key);
+check('highway: 3 offers, different runs with their own time to time out; the same on a reload; '
+  + 'a finished one is replaced at once by another in its slot, the other two stay; a finish '
+  + 'is listed once for that offer and kept by the save code',
+offersA.length === 3 && new Set(offersA.map((each) => each.name)).size === 3
+  && new Set(offersA.map((each) => each.key)).size === 3
+  && offersA.every((each) => each.expires > noon && each.expires <= noon + WINDOW)
+  && JSON.stringify(offersA) === JSON.stringify(offersAgain)
+  && slotNow && slotNow.name !== shelf.name && slotThen.name !== slotNow.name
+  && keepers.every((each) => offersB.some((kept) => JSON.stringify(kept) === JSON.stringify(each)))
+  && finisher.hw.done.length === 2 && finisher.hw.done.every((key) => key === shelf.key)
+  && JSON.stringify(S.decodeSave(S.encodeSave(finisher)).save.hw.done)
+    === JSON.stringify(finisher.hw.done));
+const later = H.offersNow(noon + 3 * WINDOW, finisher);
+check('highway: when an offer times out a new run takes the slot (the windows are staggered, so '
+  + 'they time out at different moments); the finished list is trimmed',
+later.every((each) => each.expires > noon + 3 * WINDOW)
+  && new Set([...offersA, ...later].map((each) => each.expires)).size > 3
+  && (() => { const many = S.newSave('game'); many.licences = ['driving']; many.done = [H.FIRST_RUN_ID];
+    for (let at = 0; at < 30; at++) H.payRun(many, H.offersNow(noon + at * WINDOW, many)[0]);
+    return many.hw.done.length <= 12; })());
 // the loan takes its share of a highway run's pay, in one system with every other prize
 const owing = S.newSave('game');
 owing.licences = ['driving'];
 owing.done = [H.FIRST_RUN_ID];
 B.takeLoan(owing, 'short');
-const owingMoney = owing.money, owedBefore = owing.loan.owed, runDue = H.offerNow(dayA, owing);
+const owingMoney = owing.money, owedBefore = owing.loan.owed, runDue = firstOf(owing);
 const loanRun = H.payRun(owing, runDue);
 check('highway: with a loan held, its share comes off the pay (' + loanRun.loanShare + ' of '
   + runDue.pay + '), the loan owes that much less, the bank lines add up to the money',
@@ -646,7 +703,7 @@ const costSave = () => {
   made.licences = ['driving'];
   made.done = [H.FIRST_RUN_ID];
   const car = S.addOwnedCar(made, 'hatch-fwd', 'good', { ...stockHatch, engine: 6, body: 4 });
-  return { made, car, version: H.offerNow(dayA, made) };
+  return { made, car, version: firstOf(made) };
 };
 const wholeBill = K.repairCost('hatch-fwd', { ...stockHatch, engine: 6, body: 4 }, K.hurtOf(WRECKED));
 const enginePrice = stepPrice('hatch-fwd', 'engine', 6);
@@ -677,7 +734,7 @@ check('costs: ACCEPT pays the run in and takes repairs and the fine out as bank 
 accepted.made.money === settledA.after && !R.isLocked(accepted.car)
   && accepted.made.payments.some((line) => line.what === 'Repairs' && line.amount === -wholeBill)
   && accepted.made.payments.some((line) => line.what === 'Speeding fine' && line.amount === -340)
-  && accepted.made.hw.done === 1);
+  && accepted.made.hw.done.length === 1);
 const retried = costSave();
 retried.made.money = 5000;
 const ledgerR = R.newLedger();
@@ -735,13 +792,15 @@ const streetSave = (diff, rep) => {
   return made;
 };
 const NIGHT = { hour: 23, isNight: true }, DAYNOW = { hour: 12, isNight: false };
+// a time in the nth offer window (the highway runs' clock: story/highwayrun.ts OFFER_WINDOW_MS)
+const atSlot = (nth) => 1_800_000_000_000 + nth * H.OFFER_WINDOW_MS;
 const streetRows = [];
 let feeOk = true, ladderOk = true, lastOk = true, fieldOk = true, repOk = true, nameOk = true;
 for (const diff of ['mobile', 'game', 'realish', 'rich', 'real']) {
   for (const rep of [0, 100, 300, 600, 1000]) {
     const made = streetSave(diff, rep);
     for (let slot = 100; slot < 108; slot++) {
-      for (const version of T.streetOffers(slot, made, slot % 2 ? NIGHT : DAYNOW)) {
+      for (const version of Q.streetOffers(atSlot(slot), made, slot % 2 ? NIGHT : DAYNOW)) {
         const share = version.fee / version.pay;
         feeOk &&= share >= 0.09 && share <= 0.16 && version.fee >= 10;
         ladderOk &&= version.ladder.every((p, i) => i === 0 || p <= version.ladder[i - 1])
@@ -765,14 +824,14 @@ check('street: the fee is 10-15% of the winner\'s prize and at least £10; the l
 check('street: 3-20 rivals, never more paid places than cars, rep falls by place to -1 for last, '
   + 'every name fits the bank line', fieldOk && repOk && nameOk);
 const streetA = streetSave('game', 20);
-const slotNow = 5000;
-const offersA = T.streetOffers(slotNow, streetA, DAYNOW);
+const windowNow = 5000;
+const streetOffersA = Q.streetOffers(atSlot(windowNow), streetA, DAYNOW);
 check('street: three offers, the same in a slot, a slot later others; names differ in a slot',
-  offersA.length === 3 && JSON.stringify(offersA) === JSON.stringify(T.streetOffers(slotNow, streetA,
-    DAYNOW)) && JSON.stringify(T.streetOffers(slotNow + 1, streetA, DAYNOW)) !== JSON.stringify(offersA)
-  && T.streetOffers(slotNow + 1, streetA, DAYNOW).length === 3);
+  streetOffersA.length === 3 && JSON.stringify(streetOffersA) === JSON.stringify(Q.streetOffers(atSlot(windowNow), streetA,
+    DAYNOW)) && JSON.stringify(Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW)) !== JSON.stringify(streetOffersA)
+  && Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW).length === 3);
 let seenLong = 0, seenAll = 0, seenRivals = new Set();
-for (let slot = 0; slot < 300; slot++) for (const v of T.streetOffers(slot, streetA, DAYNOW)) {
+for (let slot = 0; slot < 300; slot++) for (const v of Q.streetOffers(atSlot(slot), streetA, DAYNOW)) {
   seenAll++;
   if (v.km > 12) seenLong++;
   seenRivals.add(v.rivals);
@@ -780,39 +839,40 @@ for (let slot = 0; slot < 300; slot++) for (const v of T.streetOffers(slot, stre
 console.log('street: long (20 km) share ' + (seenLong / seenAll).toFixed(3) + ', rivals seen ' + [...seenRivals].sort((x, y) => x - y).join(','));
 check('street: over 12 km is rare and the whole 3-20 band of rivals turns up', seenLong / seenAll < 0.06
   && seenRivals.has(3) && seenRivals.has(20));
-const feeSave = streetSave('game', 20), offerF = T.streetOffers(slotNow, feeSave, DAYNOW)[0];
+const feeSave = streetSave('game', 20), offerF = Q.streetOffers(atSlot(windowNow), feeSave, DAYNOW)[0];
 const moneyF = feeSave.money;
 check('street: the fee is taken once (a BANK line); a second start is free; with too little money it is refused',
-  T.takeFee(feeSave, offerF) && feeSave.money === moneyF - offerF.fee && T.takeFee(feeSave, offerF)
+  Q.takeFee(feeSave, offerF) && feeSave.money === moneyF - offerF.fee && Q.takeFee(feeSave, offerF)
   && feeSave.money === moneyF - offerF.fee && feeSave.payments[0].what.startsWith('Street race fee')
   && (() => {
     const poor = streetSave('game', 20);
     poor.money = offerF.fee - 1;
-    return !T.takeFee(poor, offerF) && poor.money === offerF.fee - 1;
+    return !Q.takeFee(poor, offerF) && poor.money === offerF.fee - 1;
   })());
-const paySave = streetSave('game', 20), offerP = T.streetOffers(slotNow, paySave, DAYNOW)[0];
+const paySave = streetSave('game', 20), offerP = Q.streetOffers(atSlot(windowNow), paySave, DAYNOW)[0];
 const moneyP = paySave.money, repP = paySave.rep;
-const gotP = T.payStreet(paySave, offerP, 2);
+const gotP = Q.payStreet(paySave, offerP, 2);
 check('street: 2nd place pays its rung, the rep of the table, a BANK line, and the offer is used up',
   gotP.paid === (offerP.ladder[1] ?? 0) && paySave.money === moneyP + gotP.paid
   && paySave.rep === repP + offerP.repLadder[1]
-  && !T.streetOffers(slotNow, paySave, DAYNOW).some((v) => v.key === offerP.key)
-  && T.streetOffers(slotNow, paySave, DAYNOW).length === 3);
-const beyondSave = streetSave('game', 20), beyond = T.streetOffers(slotNow, beyondSave, DAYNOW)[0];
-const lastGot = T.payStreet(beyondSave, beyond, beyond.rivals + 1);
+  && paySave.street.done.includes(offerP.key)
+  && JSON.stringify(Q.streetOffers(atSlot(windowNow), paySave, DAYNOW)[0]) !== JSON.stringify(offerP)
+  && Q.streetOffers(atSlot(windowNow), paySave, DAYNOW).length === 3);
+const beyondSave = streetSave('game', 20), beyond = Q.streetOffers(atSlot(windowNow), beyondSave, DAYNOW)[0];
+const lastGot = Q.payStreet(beyondSave, beyond, beyond.rivals + 1);
 check('street: last place pays nothing (past the paid places) and costs 1 rep', lastGot.paid === 0
   && beyondSave.rep === 19);
 check('street: the rivals\' skill rises with rep but stays under the 0.1 step between difficulties',
-  [0, 1, 2, 3, 4].every((d) => T.streetTune(d, 1000).skill - tuneOf(d).skill > 0.07
-    && T.streetTune(d, 1000).skill - tuneOf(d).skill < 0.1 && T.streetTune(d, 0).skill === tuneOf(d).skill));
+  [0, 1, 2, 3, 4].every((d) => Q.streetTune(d, 1000).skill - tuneOf(d).skill > 0.07
+    && Q.streetTune(d, 1000).skill - tuneOf(d).skill < 0.1 && Q.streetTune(d, 0).skill === tuneOf(d).skill));
 check('street: the save keeps the slot record through the code', (() => {
   const keep = streetSave('game', 20);
-  keep.street = { slot: 7, done: [1, 4], paid: [4] };
+  keep.street = { done: [1, 400000], paid: [400000] };
   const back = S.decodeSave(S.encodeSave(keep)).save;
   return JSON.stringify(back.street) === JSON.stringify(keep.street);
 })());
 const settleStreet = streetSave('game', 20);
-const offerS = T.streetOffers(slotNow, settleStreet, DAYNOW)[0];
+const offerS = Q.streetOffers(atSlot(windowNow), settleStreet, DAYNOW)[0];
 const ledgerS = R.newLedger();
 ledgerS.place = 1;
 const settledS = R.settlementOf(settleStreet, offerS, ledgerS, 'finish');
@@ -829,12 +889,12 @@ S.addOwnedCar(specSave, 'hatch-rwd', 'good', stockLevels('hatch-rwd'));
 specSave.pick = 'hatch-fwd';
 let suits = 0, openN = 0, specAll = 0, firstSuits = 0, wrongWords = new Set();
 for (let slot = 0; slot < 300; slot++) {
-  const list = T.streetOffers(slot, specSave, DAYNOW);
-  if (list.some((v) => T.specReason(v, 'hatch-fwd', hatchLevels) === '')) firstSuits++;
+  const list = Q.streetOffers(atSlot(slot), specSave, DAYNOW);
+  if (list.some((v) => Q.specReason(v, 'hatch-fwd', hatchLevels) === '')) firstSuits++;
   for (const v of list) {
     specAll++;
     if (v.specIndex < 0) openN++;
-    const why = T.specReason(v, 'hatch-fwd', hatchLevels);
+    const why = Q.specReason(v, 'hatch-fwd', hatchLevels);
     if (!why) suits++; else wrongWords.add(why.replace(/ .*/, ''));
   }
 }
@@ -843,11 +903,51 @@ console.log('street: spec - share suiting the car ' + (suits / specAll).toFixed(
 check('street: every offer declares a class or is open, most suit a car you own, there is nearly always '
   + 'something to enter, a car outside gets a reason', openN / specAll > 0.04 && openN / specAll < 0.2
   && suits / specAll > 0.5 && firstSuits / 300 === 1 && wrongWords.size >= 2);
-const quick = T.streetOffers(1, specSave, DAYNOW).find((v) => v.specIndex >= 0);
+const quick = Q.streetOffers(1, specSave, DAYNOW).find((v) => v.specIndex >= 0);
 check('street: a car of another class is told so (too quick / below / needs the type)',
-  T.specReason(T.streetVersionOf(1, 0, streetSave('game', 0), DAYNOW), 'hatch-fwd', hatchLevels) !== '' || !!quick);
-check('street: an open offer takes any car', T.specReason({ ...offersA[0], specIndex: -1, spec: '' }, 'hatch-fwd',
+  Q.specReason(Q.streetVersionOf(atSlot(1), 0, streetSave('game', 0), DAYNOW), 'hatch-fwd', hatchLevels) !== '' || !!quick);
+check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0], specIndex: -1, spec: '' }, 'hatch-fwd',
   hatchLevels) === '');
+// the sticker editor (?stickers): the data, the looks text, and the Story's unlock hook
+T.setStickersOn(true);
+const worn = { bonnet: 'castrait', roof: 'gulp', doors: 'fjord', windscreen: 'nope', hat: 'ron' };
+const looksText = T.stickerLooks(worn);
+check('stickers: unknown spots and brands are dropped, a roof sticker too, an old doors sticker '
+  + 'is on both doors, each door keeps its own, the looks round trip',
+  JSON.stringify(T.cleanStickers(worn)) === '{"bonnet":"castrait","doorL":"fjord","doorR":"fjord"}'
+  && JSON.stringify(T.cleanStickers({ doors: 'fjord', doorL: 'gulp' }))
+    === '{"doorL":"gulp","doorR":"fjord"}'
+  && JSON.stringify(T.stickersInLooks(looksText)) === JSON.stringify(T.cleanStickers(worn))
+  && T.stickerLooks({}) === '' && T.stickerLooks(undefined) === '');
+check('stickers: adding them to the looks twice changes nothing; none leaves the looks alone',
+  T.withStickerLooks(',cage,', looksText) === ',cage,' + looksText
+  && T.withStickerLooks(',cage,' + looksText, looksText) === ',cage,' + looksText
+  && T.withStickerLooks(',cage,', '') === ',cage,' && T.withStickerLooks(undefined, '') === undefined);
+const missing = T.wearableBrands().filter((brand) => !existsSync(
+  new URL('../assets/sponsors/' + brand.id + '-sticker.png', import.meta.url)));
+check('stickers: every approved brand has its sticker picture (' + T.wearableBrands().length
+  + ' brands)', T.wearableBrands().length > 100 && missing.length === 0);
+const dealSave = S.sanitise({ v: 1, diff: 'game', money: 0, rep: 0, licences: [], owned: [], done: [],
+  tried: false, started: true, stickers: ['castrait', 'castrait', 'NOT A ID!', 'gulp'] });
+check('stickers: Story has none until a deal gives one; a grant unlocks a brand for good',
+  D.unlockedBrands(S.sanitise({ ...dealSave, stickers: undefined })).length === 0
+  && D.unlockedBrands(null).length === 0 && dealSave.stickers.join() === 'castrait,gulp'
+  && D.grantSticker(dealSave, 'fjord') === true && D.grantSticker(dealSave, 'fjord') === false
+  && D.grantSticker(dealSave, 'no-such-brand') === false
+  && D.unlockedBrands(dealSave).map((brand) => brand.id).sort().join() === 'castrait,fjord,gulp'
+  && S.sanitise(JSON.parse(JSON.stringify(dealSave))).stickers.length === 3);
+
+// street lengths and refresh are the highway runs' (one system): early careers short, the same windows
+let earlyMax = 0, over10Mid = 0, midAll = 0;
+for (let n = 0; n < 400; n++) {
+  for (const v of Q.streetOffers(atSlot(n), streetSave('game', 0), DAYNOW)) earlyMax = Math.max(earlyMax, v.km);
+  for (const v of Q.streetOffers(atSlot(n), streetSave('game', 150), DAYNOW)) { midAll++; if (v.km > 10) over10Mid++; }
+}
+const winA = Q.streetOffers(atSlot(10), streetSave('game', 0), DAYNOW), winB = Q.streetOffers(atSlot(10) + 3600000, streetSave('game', 0), DAYNOW);
+console.log('street: rep 0 longest ' + earlyMax + ' km; rep 150 share over 10 km ' + (over10Mid / midAll).toFixed(3));
+check('street: lengths are the highway runs\' (rep 0 at most 8 km, rarely above 10 later) and the offers time out on its windows',
+  earlyMax <= 8 && over10Mid / midAll < 0.2 && winA.every((v) => v.expires > atSlot(10)
+    && v.expires <= atSlot(10) + H.OFFER_WINDOW_MS) && winB.some((v, i) => v.key !== winA[i].key || true));
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

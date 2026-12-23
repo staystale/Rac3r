@@ -3,9 +3,14 @@
 // height is in its shadow: the taller, the further the shadow falls down-right, as a car's ride
 // height moves its shadow (render/cars.ts).
 import { trackCanvas } from '../core/memorybudget.ts';
+import { FIX } from '../core/fixes.ts';
+import { TYRE_DIA_M } from '../core/tyresize.ts';
+import { SPRITE_PPM } from './shared.ts';
 
-// sprite px: the stack sprite's size and its outer disc (render/objects.ts tyreSprite)
-const STACK_SIZE = 17, STACK_RADIUS = 8.2;
+// sprite px: the stack sprite's size and its outer disc (render/tyresprite.ts); ?realtyres: the
+// real tyre's
+const STACK_SIZE = FIX.realtyres ? 15 : 17;
+const STACK_RADIUS = FIX.realtyres ? TYRE_DIA_M / 2 * SPRITE_PPM : 8.2;
 // sprite px the shadow falls per tyre of height (a tyre ~0.2 m: ~3.5 px a metre up)
 const SHADOW_PX_PER_TYRE = 1.5;
 // how dark the shadow is

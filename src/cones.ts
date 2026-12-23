@@ -16,6 +16,7 @@ import { CONE_R, DEBRIS, TOPPLES, heightenStack } from "./cones/coneConsts.ts";
 import { stoneOverChance } from './cones/stones.ts';
 import type { ConesCtx, Loose, LevelObj, ConeCar, TapeSection } from './cones/coneTypes.ts';
 import { spec } from "./cars.ts";
+import { FLAT_RADIUS_M, STACK_RADIUS_M } from "./core/tyresize.ts";
 
 export { DEBRIS };
 
@@ -44,8 +45,8 @@ function radiusOf(levelObj: LevelObj) {
   return debris ? debris.r : levelObj.kind === 'sheep' ? 0.55
       : levelObj.kind === 'cow' ? 1.0 : levelObj.kind === 'tapepost' ? 0.15 : levelObj.kind
       === 'banger' ? 2.1 : levelObj.kind === 'caravan' ? 2.4 : levelObj.kind === 'podium'
-      ? 1.7 : levelObj.kind === 'bale' ? 0.8 : levelObj.kind === 'tyrestack' ? 0.48
-      : levelObj.kind === 'tyre' ? 0.42 : levelObj.kind === 'chevron' ? 1.1 : levelObj.kind
+      ? 1.7 : levelObj.kind === 'bale' ? 0.8 : levelObj.kind === 'tyrestack' ? STACK_RADIUS_M
+      : levelObj.kind === 'tyre' ? FLAT_RADIUS_M : levelObj.kind === 'chevron' ? 1.1 : levelObj.kind
       === 'flag' ? 0.35 : CONE_R * 1.35;
 }
 
@@ -202,7 +203,7 @@ export function createCones({ objectHits = true }: { objectHits?: boolean } = {}
     // a loose object made during play (DAMAGE: a torn-off wheel) — a rolling tyre with everything
     // the list's tyres carry
     add(extra: Partial<Loose> & { x: number; y: number; vx: number; vy: number }) {
-      ctx.list.push({ kind: 'tyre', mode: 'roll', mass: 12, r: 0.42, hx: extra.x,
+      ctx.list.push({ kind: 'tyre', mode: 'roll', mass: 12, r: FLAT_RADIUS_M, hx: extra.x,
         hy: extra.y, moved: true, hitCount: 1, down: 0, ang: 0, spin: 0,
       flipPhase: 0, flipSpeed: 0, wobblePhase: 0, wobbleAmp: 0, rollDist: 0, ...extra,
         _n: ctx.nextN++ });

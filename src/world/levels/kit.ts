@@ -4,6 +4,10 @@ import { autoKerbs } from "../subtrack.ts";
 import { FLOOR } from "../bounds.ts";
 import { onTrack, querySubtrack } from "../tyrewall.ts";
 import type { Subtrack, Lane, Point, Prop, Bump, Cone, TrackKit } from "../types.ts";
+import { tyreStep } from "../../core/tyresize.ts";
+// m: a tyre wall's tyres are laid this far apart (?realtyres: a tyre and its gap)
+const WALL_STEP_M = tyreStep(0.95);
+
 export const ss01 = (x: number): number => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 // TRACK KIT (written for Castle Kum after doing Thruston endY hand): decorate a traced
@@ -142,7 +146,7 @@ export function rxDress(
     for (const offset of [-1, 0, 1])
       for (const row of [0, 1]) {
         const point = smoothOnTrack(
-          sub, mid + offset * 0.95, -outS * (halfWidth + 2.5 + row * 0.95));
+          sub, mid + offset * WALL_STEP_M, -outS * (halfWidth + 2.5 + row * WALL_STEP_M));
         add({ x: point.x, y: point.y, kind: 'tyrestack' });
       }
   }

@@ -1,6 +1,7 @@
 import { LEVELS } from '../world/levels/index.ts';
 import { ROSTER } from '../cars.ts';
 import type { CarLevels } from '../carlevels.ts';
+import type { CarStickers } from '../stickers.ts';
 
 const KEY = 'carsim.profile.v1';
 
@@ -9,6 +10,7 @@ const KEY = 'carsim.profile.v1';
 // render/wheelface.ts)
 export interface Livery {
   paint?: string; trim?: string; third?: string; rims?: string; spokes?: string; num?: number;
+  stickers?: CarStickers;   // ?stickers: a brand id by spot (stickers.ts)
 }
 
 /** The player profile, as saved on the device. */
@@ -20,6 +22,8 @@ export interface Profile {
   tyres?: Record<string, string>;   // the tyre fitted per car id (cars.ts TYRES)
   // the trailer per tractor unit (physics/trailer.ts TRAILER_CHOICES)
   trailers?: Record<string, string>;
+  // the towed body per car that is no tractor (?towing; physics/towbodies.ts): none = nothing
+  towing?: Record<string, string>;
   tyreWear?: Record<string, number[]>;   // that set's wear per car, FL FR RL RR, 0..1
   livery?: Record<string, Livery>;   // paint shop choices per car
   // the TEST garage's upgrade levels per car (carlevels.ts; none = the car's stock;

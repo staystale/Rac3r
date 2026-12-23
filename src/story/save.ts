@@ -86,10 +86,11 @@ export interface StorySave {
   pick?: string;   // ?storyhub: the model the Story garage stands at home (Test mode's is apart)
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
-  hw?: { day: number; done: number };   // ?storymoney: highway runs finished on that Story day
-  // ?streetraces: the offer slot and the street races finished and paid in it (story/streetrace.ts)
-  street?: { slot: number; done: number[]; paid: number[] };
+  hw?: { done: number[] };   // ?storymoney: the highway offers finished (story/highwayrun.ts key)
+  // ?streetraces: the street offers finished and paid (story/streetrace.ts key)
+  street?: { done: number[]; paid: number[] };
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
+  stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -256,18 +257,20 @@ function toSpum(value: unknown): StorySave['spum'] {
 }
 
 /**
- * The highway runs finished today from anything.
+ * The highway offers finished, from anything (an old save's day count is dropped).
  * @param value the parsed record
  * @returns the record, or undefined
  */
 function toHw(value: unknown): StorySave['hw'] {
   if (!value || typeof value !== 'object') return undefined;
-  const data = value as Record<string, unknown>;
-  return { day: toCount(data.day), done: Math.min(toCount(data.done), MAX_LIST) };
+  const done = (value as Record<string, unknown>).done;
+  if (!Array.isArray(done)) return undefined;
+  return { done: done.filter((key): key is number => Number.isInteger(key) && key >= 0)
+    .slice(-MAX_LIST) };
 }
 
 /**
- * The street races of the current offer slot from anything.
+ * The street offers finished and paid from anything.
  * @param value the parsed record
  * @returns the record, or undefined
  */
@@ -275,8 +278,8 @@ function toStreet(value: unknown): StorySave['street'] {
   if (!value || typeof value !== 'object') return undefined;
   const data = value as Record<string, unknown>;
   const keys = (list: unknown): number[] => (Array.isArray(list) ? list : []).filter(
-    (key): key is number => Number.isInteger(key) && key >= 0 && key < 1000).slice(-STREET_KEPT);
-  return { slot: toCount(data.slot), done: keys(data.done), paid: keys(data.paid) };
+    (key): key is number => Number.isInteger(key) && key >= 0).slice(-STREET_KEPT);
+  return { done: keys(data.done), paid: keys(data.paid) };
 }
 
 /**
@@ -411,7 +414,6 @@ export function sanitise(raw: unknown): StorySave | null {
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
   const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
-  const street = toStreet(data.street);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -420,8 +422,17 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
-    ...(street ? { street } : {}) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}), ...laterFields(data) };
+}
+
+/**
+ * The save's later optional fields from anything: the street offers, the stickers.
+ * @param data the parsed save
+ * @returns the fields that are present
+ */
+function laterFields(data: Record<string, unknown>): Pick<StorySave, 'street' | 'stickers'> {
+  const street = toStreet(data.street), stickers = toIds(data.stickers);
+  return { ...(street ? { street } : {}), ...(stickers.length ? { stickers } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

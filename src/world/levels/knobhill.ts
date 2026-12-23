@@ -8,6 +8,13 @@ import { openSmooth, jokerArrow, jokerApproach } from "./slidden-hill.ts";
 import { trackKit, rxDress, jokerBales } from "./kit.ts";
 import { RX_BUSHES } from "./bushes.ts";
 import type { Point, Lane, Trap, Cone, Prop, Barrier, Bump, Subtrack } from "../types.ts";
+import { tyreStep } from "../../core/tyresize.ts";
+import { FIX } from '../../core/fixes.ts';
+// m: a tyre wall's tyres are laid this far apart (?realtyres: a tyre and its gap)
+const WALL_STEP_M = tyreStep(0.95);
+// m: a trap's second row stands this far behind the first (2.35 m out in all)
+const SECOND_ROW_M = FIX.realtyres ? 1.4 + WALL_STEP_M : 2.35;
+
 // =============================================================================================
 // KNOBHILL — parody of Knockhill (Fife), the rallycross layout. Built. Decisions (user):
 // the TARMAC CIRCUIT + an INFIELD DIRT section (~40 % dirt like the real RX lap: 1.4 km, 39 %
@@ -85,7 +92,7 @@ function buildKhTraps(sub: Subtrack, halfWidth: number, traps: Trap[], cones: Co
     const out = kerb.side === 'left' ? -1 : 1;
     if (isDirt(kerb.startDist) && isDirt(kerb.endDist)) {
       for (const [x, y] of alongTrack(sub, kerb.startDist - 5, kerb.endDist + 15,
-        out * (halfWidth + 4), 0.95)) cones.push({ x, y, kind: 'tyrestack' });
+        out * (halfWidth + 4), WALL_STEP_M)) cones.push({ x, y, kind: 'tyrestack' });
       continue;
     }
     traps.push({ out, d0: kerb.startDist - 5, d1: kerb.endDist + 30,
@@ -125,8 +132,11 @@ function buildKhTrapWalls(
     for (const run of runs(alongTrack(sub, trap.d0, trap.d1, offset, 2))) barriers.push(
       { kind: 'armco', pts: run });
     for (const [rowOffset, shift] of [[offset - trap.out * 1.4, 0],
-      [offset - trap.out * 2.35, 0.475]]) for (const [x, y] of alongTrack(sub, trap.d0 + shift,
-      trap.d1, rowOffset, 0.95)) if (!nearRoad(x, y)) cones.push({ x, y, kind: 'tyrestack' });
+      [offset - trap.out * SECOND_ROW_M, WALL_STEP_M / 2]]) {
+      for (const [x, y] of alongTrack(sub, trap.d0 + shift, trap.d1, rowOffset, WALL_STEP_M)) {
+        if (!nearRoad(x, y)) cones.push({ x, y, kind: 'tyrestack' });
+      }
+    }
   }
 }
 // footprint check, as Brands (props on the road were a real bug there)

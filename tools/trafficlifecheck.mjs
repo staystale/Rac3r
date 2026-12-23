@@ -2,7 +2,8 @@
 // clock (trafficLife.ts) and the two odd drivers (trafficQuirk.ts). node tools/trafficlifecheck.mjs
 import { DEFAULT_TRAFFIC_STYLE as BASE, trafficStyleOf, mixed } from '../src/ai/trafficStyle.ts';
 import { HOURS, lifeStyle } from '../src/ai/trafficLife.ts';
-import { WEAVE_M, WEAVE_PERIOD_S, newQuirk, paceOf, stepQuirk, weaveOff }
+import { ASLEEP_RATE_MPS, VERY_WIDTH_M, WEAVE_M, WEAVE_PERIOD_S, clampOff, newQuirk, paceOf,
+  stepQuirk, weaveOff }
   from '../src/ai/trafficQuirk.ts';
 
 let bad = 0;
@@ -46,7 +47,7 @@ const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294
 const open = { minOff: -20, maxOff: 20, ents: [] };
 let widest = 0, fastest = 0, slowest = 9, quickest = 0;
 for (let car = 0; car < 200; car++) {
-  const drift = { quirk: newQuirk(rnd, 'drift'), lane: 1, laneT: 1, laneOff: 0 };
+  const drift = { quirk: newQuirk(rnd, 'drift', [1, 0, 0]), lane: 1, laneT: 1, laneOff: 0 };
   const wobble = { quirk: newQuirk(rnd, 'wobble'), lane: 1, laneT: 1, s: 0, off: 0 };
   let last = weaveOff(drift, open);
   for (let step = 0; step < 6000; step++) {
@@ -64,14 +65,14 @@ console.log('drifter: widest ' + widest.toFixed(2) + ' m, fastest ' + fastest.to
 check('a drifter swings no wider than ' + WEAVE_M + ' m and slower than a lane change (0.9 m/s)',
   widest <= WEAVE_M + 1e-9 && fastest < 0.9 && WEAVE_PERIOD_S >= 8);
 check('a wobbler keeps 0.75-1.1 of its speed', slowest > 0.75 && quickest < 1.11);
-const changing = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 1, laneOff: 0 };
+const changing = { quirk: newQuirk(rnd, 'drift', [1, 0, 0]), lane: 0, laneT: 1, laneOff: 0 };
 stepQuirk(changing, 3);
 check('no weave while changing lane', weaveOff(changing, open) === 0);
 // fair: a drifter near the edge never goes nearer it, and not toward a car alongside
 let nearest = 9, nearCar = 9, queued = 9;
 for (let car = 0; car < 100; car++) {
-  const edge = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
-  const beside = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
+  const edge = { quirk: newQuirk(rnd, 'drift', [1, 0, 0]), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
+  const beside = { quirk: newQuirk(rnd, 'drift', [1, 0, 0]), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
   const other = { car: {}, s: 3, off: 3.2 };
   const behind = { quirk: newQuirk(rnd, 'wobble'), s: 100, off: 0, dir: 1 };
   for (let step = 0; step < 4000; step++) {
@@ -86,5 +87,68 @@ for (let car = 0; car < 100; car++) {
 check('a drifter keeps 0.8 m in from the edge and 2.6 m from a car alongside',
   nearest >= 0.8 - 1e-9 && nearCar >= 2.6 - 1e-9);
 check('a wobbler never slows below its speed with a car close behind', queued >= 1);
+// THE DRUNK LEVELS: very - wide, over the lane line, fair; asleep - still, then a steady drift,
+// the jerk back and the brake dab, and not fair: it goes on past the edge and the car alongside
+const mixOf = (draws, mix) => draws.map((draw) => newQuirk(() => draw, 'drift', mix).level);
+check('the level follows the mix: slight 0.6, very 0.3, asleep 0.1',
+  mixOf([0.1, 0.65, 0.95], [0.6, 0.3, 0.1]).join() === 'slight,very,asleep');
+const lateStyle = lifeStyle(BASE, 23, 1), smallStyle = lifeStyle(BASE, 3, 1);
+const dayStyle = lifeStyle(BASE, 12, 1);
+check('22-02 very up, 02-05 asleep up, the day\'s the default mix',
+  lateStyle.driving.drunkMix.join() === '0.45,0.45,0.1'
+  && smallStyle.driving.drunkMix.join() === '0.4,0.3,0.3'
+  && dayStyle.driving.drunkMix.join() === BASE.driving.drunkMix.join()
+  && lifeStyle(BASE, 1, 1).driving.drunkMix.join() === '0.45,0.45,0.1'
+  && lifeStyle(BASE, 2.5, 1).driving.drunkMix.join() === '0.4,0.3,0.3');
+let veryWide = 0, veryFast = 0, veryNear = 9, veryCar = 9;
+for (let car = 0; car < 100; car++) {
+  const very = { quirk: newQuirk(rnd, 'drift', [0, 1, 0]), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
+  const other = { car: {}, s: 3, off: 3.2 };
+  let before = weaveOff(very, open);
+  for (let step = 0; step < 4000; step++) {
+    stepQuirk(very, 0.05);
+    const open2 = weaveOff(very, open);
+    veryWide = Math.max(veryWide, Math.abs(open2));
+    veryFast = Math.max(veryFast, Math.abs(open2 - before) / 0.05);
+    before = open2;
+    veryNear = Math.min(veryNear, very.laneOff + weaveOff(very, { minOff: -1.5, maxOff: 20, ents: [] })
+      + 1.5);
+    veryCar = Math.min(veryCar, other.off - weaveOff(very, { minOff: -20, maxOff: 20, ents: [other] }));
+  }
+}
+console.log('very drunk: widest ' + veryWide.toFixed(2) + ' m, fastest ' + veryFast.toFixed(2) + ' m/s');
+check('very drunk: wider than a lane line\'s 1.0 m, within ' + VERY_WIDTH_M[1] + ' m, fair at the edge and alongside',
+  veryWide > WEAVE_M && veryWide <= VERY_WIDTH_M[1] + 1e-9 && veryNear >= 0.8 - 1e-9
+  && veryCar >= 2.6 - 1e-9);
+let sleepWide = 0, sleepRate = 0, jerkBack = 9, dabbed = 0, episodes = 0, gaps = [];
+for (let car = 0; car < 60; car++) {
+  const sleeper = { quirk: newQuirk(rnd, 'drift', [0, 0, 1]), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
+  let last = 0, phase = 'quiet', since = 0, jerkAt = -1, lastEnd = 0;
+  for (let step = 0; step < 6000; step++) {
+    stepQuirk(sleeper, 0.05);
+    const now = weaveOff(sleeper, { minOff: -1.5, maxOff: 1.5, ents: [] }), p = sleeper.quirk.sleep.phase;
+    sleepWide = Math.max(sleepWide, Math.abs(now));
+    if (p === 'drift') sleepRate = Math.max(sleepRate, Math.abs(now - last) / 0.05);
+    if (p === 'jerk' && phase === 'drift') jerkAt = sleeper.quirk.clock;
+    if (p === 'quiet' && phase === 'jerk') jerkBack = Math.min(jerkBack, 9) && Math.min(jerkBack,
+      sleeper.quirk.clock - jerkAt);
+    if (p === 'drift' && phase === 'quiet') { episodes++; if (lastEnd) gaps.push(sleeper.quirk.clock - lastEnd); }
+    if (p === 'quiet' && phase === 'jerk') lastEnd = sleeper.quirk.clock;
+    if (p === 'jerk' && paceOf(sleeper, []) === 0.8) dabbed++;
+    phase = p; last = now;
+  }
+}
+console.log('asleep: ' + episodes + ' drifts, widest ' + sleepWide.toFixed(2) + ' m, drift ' + sleepRate.toFixed(2)
+  + ' m/s, jerk back ' + jerkBack.toFixed(2) + ' s, quiet between ' + Math.min(...gaps).toFixed(0) + '-'
+  + Math.max(...gaps).toFixed(0) + ' s');
+check('asleep: a steady drift at ' + ASLEEP_RATE_MPS + ' m/s, up to ~1.75 m, back in 0.6 s with a dab',
+  Math.abs(sleepRate - ASLEEP_RATE_MPS) < 0.02 && sleepWide > 1.0 && sleepWide <= 1.8
+  && Math.abs(jerkBack - 0.6) < 0.1 && dabbed > 0);
+check('asleep: waits 15-40 s between drifts', Math.min(...gaps) >= 15 - 0.2 && Math.max(...gaps) <= 40 + 0.2);
+const dozing = { quirk: newQuirk(rnd, 'drift', [0, 0, 1]), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
+dozing.quirk.sleep.phase = 'drift';
+check('asleep: not held to the lane limits while it drifts, held again when awake',
+  clampOff(dozing, { minOff: -1.5, maxOff: 1.5 }, 4) > 1.5 && clampOff({ ...dozing, quirk:
+    newQuirk(rnd, 'drift', [1, 0, 0]) }, { minOff: -1.5, maxOff: 1.5 }, 4) === 1.5);
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

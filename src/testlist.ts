@@ -13,6 +13,14 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'honestbar',
+    added: '2026-12-23',
+    name: 'The loading bar moves with the real work and never stops',
+    where: 'Open the game link fresh (close the tab first); once more after it has loaded once',
+    try: 'Watch the LOADING bar from the first paint to TAP TO START, on the tunnel and on Wi-Fi.',
+    wrong: 'The bar stops over a second, goes back, jumps from low to full, or no start.',
+  },
+  {
     id: 'ailongcall',
     added: '2026-12-23',
     name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',
@@ -272,6 +280,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'different without the switch.',
   },
   {
+    id: 'realtyres',
+    added: '2026-12-23',
+    name: 'Real tyres: car-size track tyres, a thrown wheel its own size, a tread per tyre',
+    where: 'Any link + &realtyres=1 (&tyrebrand=1 too): a circuit, a crash, the garage RIMS',
+    try: 'Walls a car tyre across; a torn-off wheel its on-car size; mud, snow tyres big blocks.',
+    wrong: 'A gap in a wall, a wheel bigger or smaller than on the car, a change when off.',
+  },
+  {
     id: 'stickersample',
     added: '2026-12-21',
     name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',
@@ -339,10 +355,10 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &hwtraffic=1: TEST MODE, a highway, setup',
     try: 'Under the TRAFFIC and LITTER sliders are two buttons, TRAFFIC MIX and TRAFFIC DRIVING; '
       + 'a tap steps to the next choice. MIX: TODAY\'S, MORE VANS, MORE LORRIES, MORE BUSES, MORE '
-      + 'QUICK CARS. DRIVING: TODAY\'S, SLOW AND STEADY, FAST, SUDDEN LANE CHANGES, DRIFTING (some '
-      + 'cars weave slowly across their lane, slower than the rest), HESITANT (uneven speed, a '
-      + 'short slow-down now and then, late lane changes). Start and watch the road: the choice '
-      + 'shows in who is on it and how they drive. The racing AI is not changed.',
+      + 'QUICK CARS. DRIVING: TODAY\'S, SLOW AND STEADY, FAST, SUDDEN LANE CHANGES, DRUNK '
+      + 'DRIVERS (slightly drunk weave a little; very drunk weave wide over the lines; asleep '
+      + 'drift aside, jerk back, may hit what is there), HESITANT (uneven speed, late lane '
+      + 'changes). Watch the road: the choice shows in who is on it and how they drive.',
     wrong: 'A button that does nothing, text cut off or overlapping on a phone either way up, a '
       + 'drifting car you cannot read or avoid, traffic crashing into itself, any change with '
       + 'both on TODAY\'S or without the switch.',
@@ -359,6 +375,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'should look like today\'s most of the time.',
     wrong: 'A different road without the switch, a drifter that cannot be seen or passed, '
       + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
+  },
+  {
+    id: 'stickers',
+    added: '2026-12-23',
+    name: 'Sticker editor: sponsor and maker stickers on your car, and a view switch',
+    where: 'Test link + &stickers=1: a track, GARAGE, STICKERS (beside PAINT and RIMS); PAINT has '
+      + 'the same view buttons; Story: &story=1&storyhub=1, GARAGE, STICKERS',
+    try: 'TEST garage: pick a spot (BONNET, BOOT / WING, WINDSCREEN STRIP, LEFT or RIGHT DOOR, '
+      + 'BOTH DOORS), step TYPE and BRAND (NONE first): it shows on the lift as you go; none is '
+      + 'ever on the race number. TOP / LEFT / RIGHT turn the car round: each door shows on its '
+      + 'own side (F1: PODS). TRY, then race: stickers on the car; a door or bonnet knocked off '
+      + 'carries its sticker. STORY garage: STICKERS says they come from sponsor deals.',
+    wrong: 'A sticker off the car or over the glass, the preview not changing with the view, a '
+      + 'sticker lost on TRY, a sticker missing from a part that came off, text overlapping or '
+      + 'off the screen, anything different without the switch.',
   },
   {
     id: 'storyhub',
@@ -390,16 +421,18 @@ export const TEST_LIST: TestEntry[] = [
     id: 'oneliquid',
     added: '2026-12-22',
     name: 'Water, oil, fuel and milk: one system',
-    where: 'Test link + &testgrounds2=1&oneliquid=1: the Surface Bowling Alley, the WATER, OIL, '
-      + 'FUEL and MILK lanes (or a spill on the highway)',
-    try: 'Drive over each lane a few times: all four are wiped the same way, by chance a pass - '
-      + 'water in about 3, oil, fuel and milk in about 16, as before - and a wheel through any '
-      + 'of them throws spray and leaves its wet mark. Untouched, fuel dries quickest, water and '
-      + 'milk at water\'s pace, oil barely; in rain none dries and the spills thin out slowly. '
-      + 'All four look alike (the same sheen streaks).',
-    wrong: 'A liquid wiped much quicker or slower than before, no spray or mark on one of them, '
-      + 'milk washed off within seconds of rain, a look that differs between the four, anything '
-      + 'different without the switch.',
+    where: 'Test link + &testgrounds2=1&oneliquid=1: the Bowling Alley liquid lanes, or a spill',
+    try: 'Drive each lane a few times: all four clear in small squares, a few a pass '
+      + '(water ~3 passes, the rest ~16); each sprays and marks; fuel dries quickest, oil slowest.',
+    wrong: 'One liquid clearing in big blocks or at a new rate, no spray, any change when off.',
+  },
+  {
+    id: 'bushlane',
+    added: '2026-12-23',
+    name: 'The bush lane covers your car with leaves',
+    where: 'Test link + &testgrounds2=1&bushlane=1: the Surface Bowling Alley, the BUSH lane',
+    try: 'Drive into the bush lane: leaf squares lie over the car, gone where tyres flatten.',
+    wrong: 'No leaves over the car, roadside bushes changed, any change without the switch.',
   },
   {
     id: 'zoneart',
@@ -410,21 +443,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'not a flat grey. Every other lane and every other level looks as without the switch.',
     wrong: 'The kerb lane still flat, a lane other than the kerb changing, a seam at the lane\'s '
       + 'edge, anything different without the switch.',
-  },
-  {
-    id: 'openedge',
-    added: '2026-12-22',
-    name: 'Open level edges',
-    where: 'Test link + &openedge=1: any level; the lab, the bowling alley, the rough patch, the '
-      + 'crash bench and your home too',
-    try: 'Drive off the edge of any level: no kerb, no gravel run-off, no fence. The floor\'s own '
-      + 'ground (grass, dirt, sand...) carries on in a ragged band and gives way to fields; a '
-      + 'road or slab just ends at the edge. Cross the fields (each feels like its crop), the '
-      + 'lanes (tarmac), a hedge (drags like a bush), a tree trunk (solid). 250 m out the car is '
-      + 'put back as if you pressed RESET; loose cones stop there. The circuits own walls stay.',
-    wrong: 'A wall, kerb or fence at the edge, a field that drives like the wrong ground, a hedge '
-      + 'or tree you pass through (or a tree with an invisible wide wall), a reset that comes too '
-      + 'early or not at all, a stutter at the edge, anything different without the switch.',
   },
   {
     id: 'flylive',

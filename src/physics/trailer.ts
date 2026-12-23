@@ -25,7 +25,7 @@ import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 import {
-  trailerAxleX, trailerHalfTrack, trailerWheelCount, type WheelSeen,
+  TRAILER_WHEELS, trailerAxleX, trailerHalfTrack, trailerWheelCount, type WheelSeen,
 } from '../world/wheels.ts';
 
 /**
@@ -50,6 +50,9 @@ export type Tractor = Car & { trailer?: Trailer | null; hitchLoad?: number;
   // m the hitch is ahead of the rear axle for the car's axle loads (a tow ball: behind it, < 0);
   // unset: an artic's fifth wheel
   hitchAheadM?: number;
+  // the towed body (physics/towbodies.ts row) a car that is no tractor pulls on its ball: set by
+  // the garage's TOWING row at a launch (chooseTow), null/unset: none
+  towBody?: string | null;
   // the garage's TRAILER row (TRAILER_CHOICES id) the next trailer is built from
   trailerChoice?: string };
 
@@ -90,6 +93,20 @@ export function chooseTrailer(car: Tractor, choice: string | undefined): void {
     car.trailer = undefined;
   }
 }
+/**
+ * A launch's towed body for a car that is no tractor (?towing; the garage's TOWING row): none, or
+ * a body row hitched at the first step (hitchTrailer).
+ * @param car the player's car
+ * @param bodyId the garage's choice (physics/towbodies.ts row id; none set: nothing)
+ */
+export function chooseTow(car: Tractor, bodyId: string | undefined): void {
+  if (isTractorId(car.spec.id)) return;
+  const wanted = FIX.towing && bodyId && towBodyOf(bodyId) ? bodyId : null;
+  if ((car.towBody ?? null) === wanted) return;
+  car.towBody = wanted;
+  car.trailer = undefined;
+}
+
 /**
  * The tip point (m/s2) of the trailer a tractor tows or will tow, null for a car without one.
  * @param car the car
@@ -243,11 +260,23 @@ export function lineUpTrailer(car: Car, trailer: Trailer): void {
  */
 export function rigExtents(car: Tractor, towing: boolean): { front: number; rear: number } {
   const half = car.spec.len / 2;
-  if (!towing || car.trailer === null || !isTractorId(car.spec.id))
+  if (!towing || car.trailer === null || !(isTractorId(car.spec.id) || car.towBody))
     return { front: half, rear: half };
-  const trailer = trailerSpec((car as Tractor).trailerChoice);
-  const pinBack = car.spec.lr - FIFTH_WHEEL_AHEAD;
+  const { trailer, pinBack } = towedOf(car);
   return { front: half, rear: Math.max(half, pinBack + trailer.lf + trailer.len / 2) };
+}
+
+/**
+ * The body a car will tow and where its pin is behind the car's middle, m: an artic's trailer on
+ * its fifth wheel, or a towed body (?towing) on its ball.
+ * @param car the car
+ * @returns the body's spec and the pin's place
+ */
+function towedOf(car: Car): { trailer: Spec; pinBack: number } {
+  const tow = (car as Tractor).towBody ? towBodyOf((car as Tractor).towBody!) : undefined;
+  if (tow) return { trailer: towSpec(tow), pinBack: car.spec.lr + towBallBehindAxleM(car.spec) };
+  return { trailer: trailerSpec((car as Tractor).trailerChoice),
+    pinBack: car.spec.lr - FIFTH_WHEEL_AHEAD };
 }
 
 /**
@@ -257,9 +286,8 @@ export function rigExtents(car: Tractor, towing: boolean): { front: number; rear
  * @returns the lengths
  */
 export function rigGeometry(car: Car) {
-  const trailer = trailerSpec((car as Tractor).trailerChoice);
-  return { pinBack: car.spec.lr - FIFTH_WHEEL_AHEAD, lf: trailer.lf, wheelbase: trailer.L!,
-    len: trailer.len, wid: trailer.wid };
+  const { trailer, pinBack } = towedOf(car);
+  return { pinBack, lf: trailer.lf, wheelbase: trailer.L!, len: trailer.len, wid: trailer.wid };
 }
 
 /**
@@ -268,8 +296,8 @@ export function rigGeometry(car: Car) {
  * @returns m behind its middle, its length and width
  */
 export function trailerBehind(car: Car): { back: number; len: number; wid: number } {
-  const trailer = trailerSpec((car as Tractor).trailerChoice);
-  return { back: car.spec.lr - FIFTH_WHEEL_AHEAD + trailer.lf, len: trailer.len,
+  const { trailer, pinBack } = towedOf(car);
+  return { back: pinBack + trailer.lf, len: trailer.len,
     wid: trailer.wid };
 }
 
@@ -279,6 +307,7 @@ export function trailerBehind(car: Car): { back: number; len: number; wid: numbe
  * @returns its trailer, or null
  */
 export function attachTrailer(car: Tractor): Trailer | null {
+  if (car.towBody) return attachTowBody(car, car.towBody);
   if (!isTractorId(car.spec.id)) return null;
   const trailer = makeCar(TRACTOR_ID) as Trailer;
   trailer.spec = trailerSpec(car.trailerChoice);
@@ -298,8 +327,9 @@ export function attachTrailer(car: Tractor): Trailer | null {
  * @returns true when the trailer was made again
  */
 export function refitTrailer(car: Tractor): boolean {
-  if (!isTractorId(car.spec.id) || car.trailerChoice === 'none'
-    || car.trailer === null) return false;
+  const isTow = !!car.towBody;
+  if (!isTow && (!isTractorId(car.spec.id) || car.trailerChoice === 'none')) return false;
+  if (car.trailer === null) return false;
   const old = car.trailer;
   const fresh = attachTrailer(car);
   if (fresh && old) {
@@ -353,7 +383,9 @@ function sixWheelForces(trailer: Trailer, load: number, slip: number, axleSlipSp
   const spec = trailer.spec, under = trailer.wheelSurf, half = trailerHalfTrack(spec);
   const wheels = trailerWheelCount(spec);
   const share = load / wheels, demand = -spec.caR * slip / wheels;
-  const slips = trailer.wheelSlip || (trailer.wheelSlip = new Array(wheels).fill(0));
+  // (always six long: the wheel marks read six - a body with fewer leaves the rest at 0)
+  const slips = trailer.wheelSlip
+    || (trailer.wheelSlip = new Array(TRAILER_WHEELS).fill(0));
   let lateral = 0, braking = 0, yaw = 0, fastest = 0;
   for (let i = 0; i < wheels; i++) {
     const wheelMu = under && under.length === wheels && under[i].mu !== undefined

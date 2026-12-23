@@ -11,8 +11,7 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
 import { hourText } from '../world/clock.ts';
 import { litterWords, trafficWords } from '../story/highwayrun.ts';
-import { specReason, stateAt, streetOffers, streetSlot, streetTune, takeFee }
-  from '../story/streetrace.ts';
+import { specReason, stateOf, streetOffers, streetTune, takeFee } from '../story/streetrace.ts';
 import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { ROSTER } from '../cars.ts';
@@ -28,7 +27,7 @@ const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];
 /** @returns the offers standing now (none without a save) */
 function offers(): StreetVersion[] {
   const save = storyStore().save;
-  return save ? streetOffers(streetSlot(), save, clockNow()) : [];
+  return save ? streetOffers(Date.now(), save, clockNow()) : [];
 }
 
 /**
@@ -148,7 +147,7 @@ export function showStreetRace(menu: Menu, version: StreetVersion, back: () => v
     addButton(menu, panel, '◀ BACK', back);
     return;
   }
-  const paid = stateAt(save, version.slot).paid.includes(version.key);
+  const paid = stateOf(save).paid.includes(version.key);
   const facts = addElement(panel, 'div', '', 'picker');
   // (a short wide screen: the facts in two columns, so START RACE stays near)
   if (window.innerWidth > window.innerHeight) facts.style.cssText = 'display:grid;'

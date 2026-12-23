@@ -17,6 +17,8 @@ import type { CarStat } from '../ai/types.ts';
 import type { Livery } from './profile.ts';
 import type { RosterRow, Tyre } from '../cars.ts';
 import { saveProfile } from './profile.ts';
+import { fittedBrandColour } from '../render/tyrebrand.ts';
+import { treadOf } from '../render/treadlook.ts';
 import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
@@ -34,6 +36,10 @@ import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRAILER_CHOICES, isTractorId } from '../physics/trailer.ts';
 import { showUpgrades } from './upgrades.ts';
+import { addTowRow } from './towrow.ts';
+import { showStickerShop } from './stickershop.ts';
+import { addCarView, addTwoColumns } from './carview.ts';
+import { storyLivery } from '../story/stickerdeals.ts';
 import { addStatSections } from './statsections.ts';
 import {
   pickerFamily, familyTypes, typeText, listingsOf, seriesOf,
@@ -232,13 +238,16 @@ export function showGarage(menu: Menu, back?: () => void) {
   const stats = addElement(right, 'div', '', '');
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!;
-    drawLift(lift, menu.api.carSprite(car.id, (menu.profile.livery || {})[car.id]));
+    const worn = (menu.profile.livery || {})[car.id];
+    drawLift(lift, menu.api.carSprite(car.id, menu.storyCar ? storyLivery(worn,
+      storyStore().save) : worn));
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
   // (the looks together - PAINT then RIMS - then the tyres together; owner 12-22)
   const showPaintLock = addPaintButton(menu, buttonRow);
   const showRimsLock = addPaintButton(menu, buttonRow, true);
+  addStickersButton(menu, buttonRow);
   // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
   // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
   if (FIX.storymoney && menu.storyCar) {
@@ -247,6 +256,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
   } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   const showTrailer = addTrailerRow(menu, panel);
+  const showTowing = addTowRow(menu, panel, () => garageCarId(menu));
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing
   const row = addElement(panel, 'div', '', 'row');
   const select = addButton(menu, row, 'SELECT ✓', () => {
@@ -268,12 +278,24 @@ export function showGarage(menu: Menu, back?: () => void) {
     showStats();
     showSelect();
     showTrailer();
+    showTowing();
     showRepair();
     showPaintLock();
     showRimsLock();
     return car;
   }, {
     get: () => session.viewing, set: (carId) => { session.viewing = carId; } });
+}
+
+/**
+ * ?stickers: the STICKERS button, beside RIMS in both garages.
+ * @param menu the menu context
+ * @param buttonRow the garage's looks row
+ */
+function addStickersButton(menu: Menu, buttonRow: HTMLElement): void {
+  if (!FIX.stickers) return;
+  addButton(menu, buttonRow, 'STICKERS', () => showStickerShop(menu, garageCarId(menu),
+    () => showGarage(menu)));
 }
 
 /**
@@ -356,24 +378,22 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     spokes: '', num: 0 };
   const cur: ShopLivery = { ...stockLivery, ...((menu.profile.livery || {})[carId] || {}) };
   addElement(panel, 'h2', (rimsMode ? 'RIMS · ' : 'PAINT · ') + car.name);
-  const box = addElement(panel, 'div', '', 'garage'), left = addElement(box, 'div', ''),
-    right = addElement(box, 'div', '');
-  const lift = rimsMode ? null : trackCanvas(document.createElement('canvas'));
-  if (lift) {
-    lift.className = 'lift';
-    lift.width = 360;
-    lift.height = 150;
-    left.appendChild(lift);
-  }
+  const { left, right } = addTwoColumns(panel);
+  // (the lift with its TOP / LEFT / RIGHT views: menu/carview.ts, shared with the sticker editor)
+  const view = rimsMode ? null : addCarView(menu, left, carId);
   const rows: [keyof ShopLivery, HTMLButtonElement[]][] = [];
   const geo = wheelGeo(carId), wheel = rimsMode ? wheelPreview(left, geo) : null;
+  // (?realtyres: the rim is shown on the tyre FITTED, its brand strip and tread, ?tyrebrand or not)
+  const fitted = fittedTyre(car, tyreSetOf(menu, carId).tyre);
+  const brand = FIX.realtyres ? fittedBrandColour(fitted) ?? undefined : undefined;
+  const tread = FIX.realtyres ? treadOf(fitted) : undefined;
   const showLivery = () => {
-    if (lift) drawLift(lift, menu.api.carSprite(carId, { ...cur, num: 0 }));
+    if (view) view.show({ ...cur, num: 0 });
     if (wheel) {
       const wctx = wheel.getContext('2d')!;
       wctx.clearRect(0, 0, wheel.width, wheel.height);
       drawWheelFace(wctx, wheel.width, rimColour(cur.rims) || stock.rim || STOCK_RIM, cur.spokes,
-        geo);
+        geo, brand, tread);
     }
     for (const [field, list] of rows) for (const button of list) button.style.outline =
       button.dataset.c === cur[field] ? '3px solid ' + MENU_COL.pick : 'none';
@@ -398,7 +418,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     row('SECOND', 'trim', picks);
     row('THIRD', 'third', picks);
   }
-  const buttonRow = addElement(panel, 'div', '', 'row');
+  const buttonRow = addElement(left, 'div', '', 'row o3');
   addButton(menu, buttonRow, 'STOCK', () => {
     Object.assign(cur, rimsMode ? { rims: '', spokes: '' } : { ...stockLivery, rims: cur.rims,
       spokes: cur.spokes });
@@ -412,7 +432,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   }, 'go');
   // BUY (keeps it for story) comes with story mode's money - shown, greyed
   addButton(menu, buttonRow, 'BUY', () => {}, '', true, 'STORY');
-  addButton(menu, panel, '◀ BACK', () => showGarage(menu));
+  addButton(menu, left, '◀ BACK', () => showGarage(menu), 'o3');
   showLivery();
 }
 

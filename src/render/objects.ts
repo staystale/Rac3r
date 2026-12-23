@@ -10,6 +10,7 @@ import { drawCrestBoard, SIGN_SIZE_K } from './crestsign.ts';
 import { drawKeepLeftPost } from './keepleftpost.ts';
 import { drawStackShadow } from "./stackshadow.ts";
 import { pdisc, tyreSprite } from "./tyresprite.ts";
+import type { TreadKind } from "./treadlook.ts";
 import { drawRackStack } from "./rackstack.ts";
 import type { ObjSprite } from "./tyresprite.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
@@ -119,9 +120,11 @@ function lyingWheelSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite {
   const geo = cone.wheelD && cone.rimD ? realWheel(cone.wheelD, cone.rimD, SPRITE_PPM)
     : OLD_WHEEL;
   return objSprite(env, 'wheel-flat|' + cone.rimCol + '|' + (cone.spokes || '') + '|'
-    + (cone.wheelD || 0) + '|' + (cone.rimD || 0) + (cone.brand ? '|' + cone.brand : ''),
+    + (cone.wheelD || 0) + '|' + (cone.rimD || 0) + (cone.brand ? '|' + cone.brand : '')
+    + (cone.tread ? '|' + cone.tread : ''),
     geo === OLD_WHEEL ? 17 : faceSize(geo),
-    (ctx, size) => drawWheelFace(ctx, size, cone.rimCol, cone.spokes, geo, cone.brand));
+    (ctx, size) => drawWheelFace(ctx, size, cone.rimCol, cone.spokes, geo, cone.brand,
+      cone.tread as TreadKind | undefined));
 }
 
 /**

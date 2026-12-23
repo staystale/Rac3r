@@ -2,7 +2,7 @@ import { THEMES } from '../stagegen.ts';
 
 // the stage themes by key (stagegen.ts is JavaScript)
 const THEME_NAMES = THEMES as Record<string, { name: string }>;
-import { saveProfile } from './profile.ts';
+import { saveProfile, type Profile } from './profile.ts';
 import { pickOpts, pickedCls } from './buildpick.ts';
 import { addPane, addButton, addElement } from './widgets.ts';
 import { sfx } from '../audiosfx.ts';
@@ -142,6 +142,10 @@ const isLearnerSite = (level: Level): boolean => !!level.learners;
  * @param state the setup state
  * @returns the options
  */
+/** @returns the towed body the garage's TOWING row chose for the active car (none: undefined) */
+const towChoiceOf = (profile: Profile): string | undefined =>
+  (profile.towing || {})[profile.active];
+
 const learnerOpts = (menu: Menu, level: Level, state: SetupState): { learners?: number } => (
   isLearnerSite(level) ? { learners: state.learners ?? menu.profile.tcTraffic
     ?? TRAFFIC_SHARE_MID } : {});
@@ -411,7 +415,8 @@ function addLaunchButtons(menu: Menu, panel: HTMLElement, level: Level, state: S
         laps: state.opponents || state.rxRace ? (isStage(level) ? 1 : state.laps) : 0,
         livery: (profile.livery || {})[profile.active],
         tyre: (profile.tyres || {})[profile.active],
-        trailer: (profile.trailers || {})[profile.active], ghost: ghostOnOf(state),
+        trailer: (profile.trailers || {})[profile.active],
+        tow: towChoiceOf(profile), ghost: ghostOnOf(state),
         levels: (profile.levels || {})[profile.active],
         ...pickOpts(profile, profile.active),
         pits: pitsOnOf(state, level, pickedCls(profile, profile.active)) });

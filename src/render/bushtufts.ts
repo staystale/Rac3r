@@ -4,7 +4,10 @@
 // an empty bush they are just more of its leaves; a car pushing through shows leaves over its
 // body, partly hidden. A tuft goes with the ground under it: once its cell is flattened (wear.ts:
 // no longer 'bush') it is not drawn.
-import { LEVEL } from '../world/state.ts';
+import { LEVEL, ZONES } from '../world/state.ts';
+import { FIX } from '../core/fixes.ts';
+import { SURFACES } from '../world/surfaces.ts';
+import type { Zone } from '../world/types.ts';
 import { WEAR_CELL, wearKey, wearMap } from '../world/wear.ts';
 import { BUSH_LOOKS } from './ground/bushes.ts';
 import type { Patch } from '../world/types.ts';
@@ -27,6 +30,36 @@ const TUFT_MIN = 0.16, TUFT_MAX = 0.28;
 const TUFT_INSET = 0.12;
 
 const tuftsOf = new WeakMap<Patch, Tuft[]>();
+
+// m: the side of the squares a bush ZONE is cut into (a level's bush clumps are 1.8 to 3.2 m)
+const ZONE_SQUARE_M = 3;
+const squaresOf = new WeakMap<Zone, Patch[]>();
+
+/**
+ * The squares a zone of the bush surface is cut into, each a bush for its tufts (?bushlane): the
+ * tufts come from the same rule as a planned bush's. Not physical patches: the ground under them is
+ * the zone's own.
+ * @param zone the bush zone
+ * @returns the squares, in the zone's frame turned to the world
+ */
+function zoneSquares(zone: Zone): Patch[] {
+  let squares = squaresOf.get(zone);
+  if (squares) return squares;
+  squares = [];
+  const columns = Math.max(1, Math.round(zone.w / ZONE_SQUARE_M)),
+    rows = Math.max(1, Math.round(zone.h / ZONE_SQUARE_M));
+  const sideX = zone.w / columns, sideY = zone.h / rows, side = Math.min(sideX, sideY);
+  const cos = Math.cos(zone.rot || 0), sin = Math.sin(zone.rot || 0);
+  for (let column = 0; column < columns; column++) {
+    for (let row = 0; row < rows; row++) {
+      const localX = (column + 0.5) * sideX - zone.w / 2, localY = (row + 0.5) * sideY - zone.h / 2;
+      squares.push({ x: zone.x + localX * cos - localY * sin, y: zone.y + localX * sin
+        + localY * cos, w: side, h: side, surface: SURFACES.bush, sq: true });
+    }
+  }
+  squaresOf.set(zone, squares);
+  return squares;
+}
 
 /**
  * A bush's 0..1 share from its position (stable per bush and salt).
@@ -66,8 +99,20 @@ function makeTufts(patch: Patch): Tuft[] {
  * @param ppm px a metre
  */
 export function drawBushTufts(propCtx: PropCtx, ppm: number): void {
-  const list = LEVEL._bushes;
-  if (!list || !list.length) return;
+  if (LEVEL._bushes && LEVEL._bushes.length) drawTuftsOf(propCtx, ppm, LEVEL._bushes);
+  if (!FIX.bushlane) return;
+  for (const zone of ZONES) {
+    if (zone.surface.id === 'bush' && !zone.poly) drawTuftsOf(propCtx, ppm, zoneSquares(zone));
+  }
+}
+
+/**
+ * Draws the tufts of the bushes of a list that are on screen.
+ * @param propCtx the props painter context
+ * @param ppm px a metre
+ * @param list the bushes (patches)
+ */
+function drawTuftsOf(propCtx: PropCtx, ppm: number, list: Patch[]): void {
   const { view, toScreenX, toScreenY } = propCtx;
   for (const patch of list) {
     const screenX = toScreenX(patch.x), screenY = toScreenY(patch.y), reach = patch.w * ppm;

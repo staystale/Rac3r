@@ -29,6 +29,7 @@ import { createAudio } from './audio.ts';
 import { FIX } from './core/fixes.ts';
 import { loadSponsorArt } from './sponsors.ts';
 import { withSampleSticker } from './render/stickers.ts';
+import { setStickersOn } from './stickers.ts';
 import { mountSoundTest } from './audiosoundtest.ts';
 import { createGuide } from './guide.ts';
 import { createMenu } from './menu.ts';
@@ -64,11 +65,13 @@ import { warmTransit } from './game/transit.ts';
 import { pickStack } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
 import { loop } from './game/loop.ts';
-import { endBootBar } from './game/bootbar.ts';
+import { bootStage, endBootBar } from './game/bootbar.ts';
 import { MAX_AI } from './core/settings.ts';
 import { levelsOf } from './carlevels.ts';
 import { looksOf } from './upgradelooks.ts';
 import { levelsStoreOf } from './menu/storycars.ts';
+// the boot bar: the bundle is evaluated, the world is next (game/bootbar.ts)
+await bootStage('world');
 // build the world, in this order: the hand-made levels (load.ts), then the levels added after them
 initWorld();
 addStageLevels();
@@ -229,9 +232,10 @@ game.audio = shared.audio;
 if (FIX.soundtest) mountSoundTest();
 // ?stickersample=N / ?sponsorboards / ?trackdressing: the sponsor pictures are decoded before the
 // first frame
-if (FIX.stickersample || FIX.sponsorboards || FIX.trackdressing) {
+setStickersOn(!!FIX.stickers);
+if (FIX.stickersample || FIX.stickers || FIX.sponsorboards || FIX.trackdressing) {
   // (?trackdressing also needs the compact emblems: footbridge panels, garage fascias)
-  await loadSponsorArt({ stickers: !!FIX.stickersample || FIX.trackdressing,
+  await loadSponsorArt({ stickers: !!FIX.stickersample || FIX.stickers || FIX.trackdressing,
     onlyApproved: !FIX.stickersample });
 }
 shared.input = createInput(shared.canvas, {
@@ -300,6 +304,7 @@ function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
     ? (levelsStoreOf(shared.menu.profile) || {})[carId] : undefined)));
   return spec;
 }
+await bootStage('menu');
 shared.menu = shared.MENU
   ? createMenu({ thumbs: paintThumbs, launch,
     daytime: CLOCK.isOn, dev: shared.DEV,
@@ -312,6 +317,7 @@ shared.menu = shared.MENU
       vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle,
       up: () => !!shared.hub && LEVEL.id === 'storyhub',
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
+      carSide: (carId, livery, flank) => shared.renderer.sideView(garageSpec(carId, livery), flank),
       carSprite: (x, livery, wheels) => (typeof x === 'string'
         ? shared.renderer.pixelCarWithWheels(garageSpec(x, livery ?? null)) : wheels
           ? shared.renderer.pixelCarWithWheels(x) : shared.renderer.pixelCar(x))! }) : null;
@@ -331,6 +337,7 @@ if (shared.MENU) {
   }
   // (?storyhub: the fly's transit strip picked and loaded, in a quiet moment of the menu)
   if (FIX.storyhub) setTimeout(warmTransit, 6000);
+  await bootStage('level');
   enterMenu();
   shared.menu!.show();
   // the sounds of the race behind the menu start coming in now, before any tap (audioprefetch.ts)

@@ -5,6 +5,7 @@ import { centreStep } from "./centreStep.ts";
 import { querySubtrack } from "../world/tyrewall.ts";
 import { BARRIER_HALF } from "../world/barriers.ts";
 import type { Level } from "../world/types.ts";
+import { FLAT_RADIUS_M, STACK_RADIUS_M } from "../core/tyresize.ts";
 
 // THE KERBS - beside a kerb the line may come to KERB_LINE_M m of the road's edge (the
 // car's middle: ~0.3 m of wheel on the kerb), not LINE_MARGIN (the kerbs lie outside the edge, so
@@ -94,7 +95,7 @@ export function coneLimits(ctx: LineCtx, low: Float64Array, high: Float64Array) 
     const hit = querySubtrack(sub, obj.x, obj.y);
     if (!(hit.dist < halfWidth + 0.5) || hit.seg == null) continue;
     const radius = obj.kind === 'bale' ? 0.8
-        : obj.kind === 'tyrestack' ? 0.48 : obj.kind === 'tyre' ? 0.42 : 0.3,
+        : obj.kind === 'tyrestack' ? STACK_RADIUS_M : obj.kind === 'tyre' ? FLAT_RADIUS_M : 0.3,
       segIdx = hit.seg,
       stepM = centreStep(sub, count);
     for (let shift = -Math.ceil((radius + 2) / stepM);

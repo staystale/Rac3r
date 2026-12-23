@@ -46,6 +46,12 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
   // the car is picked in the garage now (from setup; SELECT comes back here)
   await tap('GARAGE'); await tap('▶'); await tap('SELECT'); await tap('LAUNCH');
   await waitFor('the session', () => window.__game.mode === 'session' && !!window.__game.hudLayout().help);
+  // the loading screen takes every touch while it is up, and the fly-in plays after it: the pause
+  // chip answers only once both are over
+  await waitFor('the loading screen and fly-in over', () => {
+    const screen = document.getElementById('loadscreen');
+    return !window.__game.renderer.flying && (!screen || screen.className === 'gone');
+  });
   await p.waitForTimeout(1500); await shot('4-session');
   const sess = await p.evaluate(() => ({ mode: window.__game.mode, level: window.__game.level.id, car: window.__game.car.spec.id }));
   const L = await p.evaluate(() => window.__game.hudLayout());

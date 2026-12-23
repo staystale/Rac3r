@@ -82,10 +82,12 @@
   <div class="well"><div class="fill"></div></div></div></div>
 </template>
 <script>
-  // the boot bar up before the first paint, its bar easing (on the compositor, so it
-  // moves while the code downloads and runs) toward the code's share of the whole wait, over the
-  // time the code took here the last time (game/bootbar.ts keeps it), else a guess; the share and
-  // the menu's own wait left on the screen for the code to carry on from
+  // the boot bar up before the first paint. The bar is the start's six stages (download, evaluate,
+  // world, menu, level, ready), each with its share of the bar from the ms it took here the last
+  // time (game/bootbar.ts keeps them), else a guess; the shares left on the screen for the code
+  // to carry on from. The download moves it by the bytes that have come (the module script
+  // below); each stage after it eases (on the compositor, so it moves while the page is busy)
+  // toward its own end until the code marks the next.
   // (not for the test tools - navigator.webdriver, as the bundle below: they click to start at once,
   // and the bar would take that click; tools/scratch/_bootbarshots.mjs hides the flag to see it)
   (() => {
@@ -97,12 +99,18 @@
     } catch {
       last = null;
     }
-    const codeMs = Math.max(200, Number(last && last.codeMs) || 3000);
-    const readyMs = Math.max(100, Number(last && last.readyMs) || 600);
-    const share = Math.min(0.95, Math.max(0.5, codeMs / (codeMs + readyMs)));
+    const guessMs = [1900, 900, 3300, 900, 4400, 4000];
+    const keptMs = last && Array.isArray(last.ms) && last.ms.length === guessMs.length
+      && last.ms.every((ms) => ms > 0) ? last.ms : guessMs;
+    const totalMs = keptMs.reduce((sum, ms) => sum + ms, 0);
+    // (a stage is at least 4 % of the bar, so it never flickers past)
+    const raw = keptMs.map((ms) => Math.max(0.04, ms / totalMs));
+    const rawTotal = raw.reduce((sum, part) => sum + part, 0);
+    let end = 0;
+    const cum = raw.map((part) => (end += part / rawTotal));
     const bar = document.getElementById('bootbar'), fill = bar.querySelector('.fill');
-    bar.dataset.share = share;
-    bar.dataset.readyMs = readyMs;
+    bar.dataset.cum = JSON.stringify(cum);
+    bar.dataset.ms = JSON.stringify(keptMs);
     // (the logo faded in once it has come; the words only after 3 s, or if it fails)
     const logo = bar.querySelector('.logo'), name = bar.querySelector('.name');
     const showLogo = () => {
@@ -117,8 +125,9 @@
     }
     // (the empty bar laid out first, so it eases from empty; 0.9: loading.ts CREEP_SHARE)
     void fill.offsetWidth;
-    fill.style.transition = 'transform ' + Math.round(codeMs) + 'ms ease-out';
-    fill.style.transform = 'scaleX(' + share * 0.9 + ')';
+    // (until the first bytes come: a slow start toward a tenth of the download's share)
+    fill.style.transition = 'transform ' + Math.round(keptMs[0]) + 'ms linear';
+    fill.style.transform = 'scaleX(' + cum[0] * 0.1 + ')';
   })();
 </script>
 <script>
@@ -139,10 +148,52 @@
   // the game as ONE file the test server builds (serve.mjs /__bundle.js) instead of ~160 modules
   // (default since 2026-10-17, owner approved; ?bundle=0 = the modules); the test tools
   // (navigator.webdriver) always load the modules. The itch.io build replaces both paths with its
-  // own bundle (tools/build.mjs).
+  // own bundle (tools/build.mjs). The bundle is read by hand so the boot bar can follow its bytes
+  // (the size it had the last time, kept here, is the total), then run from a blob.
   const bundled = new URLSearchParams(location.search).get('bundle') !== '0'
     && !navigator.webdriver;
-  import(bundled ? './__bundle.js' : './src/main.ts').catch((err) => {
+  const bar = document.getElementById('bootbar');
+  const fill = bar && bar.querySelector('.fill');
+  const cum = bar ? JSON.parse(bar.dataset.cum) : [];
+  const ms = bar ? JSON.parse(bar.dataset.ms) : [];
+  // the bar's share of the download so far, never back
+  let shown = 0;
+  const showDownload = (share, overMs) => {
+    if (!fill || share <= shown) return;
+    shown = share;
+    fill.style.transition = 'transform ' + Math.round(overMs) + 'ms linear';
+    fill.style.transform = 'scaleX(' + share + ')';
+  };
+  async function readBundle() {
+    const kept = Number(localStorage.getItem('rac3r.bundlebytes')) || 4800000;
+    const reply = await fetch('./__bundle.js');
+    if (!reply.ok || !reply.body) throw new Error('bundle ' + reply.status);
+    const reader = reply.body.getReader();
+    const parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      got += value.length;
+      // (up to 97 % of the download's share by the bytes: the last of it is the end of the file)
+      if (cum.length) showDownload(cum[0] * Math.min(0.97, got / kept), 1200);
+    }
+    try { localStorage.setItem('rac3r.bundlebytes', String(got)); } catch { /* (not kept) */ }
+    return URL.createObjectURL(new Blob(parts, { type: 'text/javascript' }));
+  }
+  async function loadCode() {
+    if (!bundled) return import('./src/main.ts');
+    const url = await readBundle().catch(() => './__bundle.js');
+    if (bar) {
+      // (the download done: the evaluating stage eases on from here, over three times its last ms)
+      bar.dataset.dlMs = Math.round(performance.now());
+      fill.style.transition = 'transform ' + Math.round(ms[1] * 3) + 'ms linear';
+      fill.style.transform = 'scaleX(' + (cum[0] + (cum[1] - cum[0]) * 0.9) + ')';
+    }
+    return import(url);
+  }
+  loadCode().catch((err) => {
     // (the boot bar taken down, so the error shows)
     const bootBar = document.getElementById('bootbar');
     if (bootBar) bootBar.remove();

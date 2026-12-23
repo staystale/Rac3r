@@ -5,7 +5,7 @@ import { finishJingleOf } from './moresounds.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
 import { pitsOn } from './pitstop.ts';
-import { chooseTrailer, type Tractor } from '../physics/trailer.ts';
+import { chooseTow, chooseTrailer, type Tractor } from '../physics/trailer.ts';
 import { createCones } from '../cones.ts';
 import { rulesSeen } from '../guide.ts';
 import { dueSheet, missionById, missionKey, setMission, sheetShown } from '../missions/engine.ts';
@@ -431,6 +431,8 @@ function launchSession(carId: string, opts: LaunchOpts) {
   applyTyre(game.car.spec, opts.tyre ?? '');   // (none: the stock set)
   // (a tractor's trailer, the garage's TRAILER row)
   chooseTrailer(game.car as Tractor, opts.trailer);
+  // (any other car's towed body, the garage's TOWING row: ?towing)
+  chooseTow(game.car as Tractor, opts.tow);
   // the garage's levels on the car's mods (carlevels.ts; none saved: its stock), through the race
   // version picked (none: the car's first)
   const version = opts.build ?? carId;

@@ -5,116 +5,276 @@
   {
    "s": 24,
    "clip": "n00",
-   "durS": 3.19,
-   "text": "SQUARE LEFT KEEP IN INTO SQUARE RIGHT DON'T CUT AND JUMP"
+   "durS": 2.87,
+   "text": "SQUARE LEFT KEEP IN INTO SQUARE RIGHT DON'T CUT AND JUMP",
+   "parts": [
+    {
+     "s": 24,
+     "clip": "n00p0",
+     "durS": 1.09,
+     "text": "SQUARE LEFT KEEP IN"
+    },
+    {
+     "s": 70,
+     "clip": "n00p1",
+     "durS": 1.32,
+     "text": "INTO SQUARE RIGHT DON'T CUT"
+    },
+    {
+     "s": 129,
+     "clip": "n00p2",
+     "durS": 0.54,
+     "text": "AND JUMP"
+    }
+   ]
   },
   {
    "s": 150,
    "clip": "n01",
-   "durS": 2.4,
-   "text": "LEFT 3 DON'T CUT INTO SQUARE LEFT DON'T CUT"
+   "durS": 2.17,
+   "text": "LEFT 3 DON'T CUT INTO SQUARE LEFT DON'T CUT",
+   "parts": [
+    {
+     "s": 150,
+     "clip": "n01p0",
+     "durS": 1.03,
+     "text": "LEFT 3 DON'T CUT"
+    },
+    {
+     "s": 202,
+     "clip": "n01p1",
+     "durS": 1.37,
+     "text": "INTO SQUARE LEFT DON'T CUT"
+    }
+   ]
   },
   {
    "s": 244,
    "clip": "n02",
-   "durS": 2.7,
-   "text": "SQUARE RIGHT CAUTION WATER INTO SQUARE RIGHT KEEP IN"
+   "durS": 2.71,
+   "text": "SQUARE RIGHT CAUTION WATER INTO SQUARE RIGHT KEEP IN",
+   "parts": [
+    {
+     "s": 244,
+     "clip": "n02p0",
+     "durS": 1.36,
+     "text": "SQUARE RIGHT CAUTION WATER"
+    },
+    {
+     "s": 282,
+     "clip": "n02p1",
+     "durS": 1.45,
+     "text": "INTO SQUARE RIGHT KEEP IN"
+    }
+   ]
   },
   {
    "s": 330,
    "clip": "n03",
-   "durS": 1.2,
+   "durS": 0.97,
    "text": "HAIRPIN LEFT 40"
   },
   {
    "s": 416,
    "clip": "n04",
-   "durS": 1.75,
-   "text": "SQUARE RIGHT AND SQUARE RIGHT"
+   "durS": 1.39,
+   "text": "SQUARE RIGHT AND SQUARE RIGHT",
+   "parts": [
+    {
+     "s": 416,
+     "clip": "n04p0",
+     "durS": 0.74,
+     "text": "SQUARE RIGHT"
+    },
+    {
+     "s": 466,
+     "clip": "n04p1",
+     "durS": 0.87,
+     "text": "AND SQUARE RIGHT"
+    }
+   ]
   },
   {
    "s": 500,
    "clip": "n05",
-   "durS": 2.14,
-   "text": "HAIRPIN LEFT DON'T CUT AND SQUARE RIGHT"
+   "durS": 1.73,
+   "text": "HAIRPIN LEFT DON'T CUT AND SQUARE RIGHT",
+   "parts": [
+    {
+     "s": 500,
+     "clip": "n05p0",
+     "durS": 1.09,
+     "text": "HAIRPIN LEFT DON'T CUT"
+    },
+    {
+     "s": 566,
+     "clip": "n05p1",
+     "durS": 0.87,
+     "text": "AND SQUARE RIGHT"
+    }
+   ]
   },
   {
    "s": 606,
    "clip": "n06",
-   "durS": 2.36,
-   "text": "SQUARE LEFT KEEP IN AND HAIRPIN RIGHT 70"
+   "durS": 2.31,
+   "text": "SQUARE LEFT KEEP IN AND HAIRPIN RIGHT 70",
+   "parts": [
+    {
+     "s": 606,
+     "clip": "n06p0",
+     "durS": 1.09,
+     "text": "SQUARE LEFT KEEP IN"
+    },
+    {
+     "s": 646,
+     "clip": "n06p1",
+     "durS": 1.28,
+     "text": "AND HAIRPIN RIGHT 70"
+    }
+   ]
   },
   {
    "s": 746,
    "clip": "n07",
-   "durS": 2.04,
+   "durS": 1.89,
    "text": "SQUARE RIGHT OVER CREST 50"
   },
   {
    "s": 828,
    "clip": "n08",
-   "durS": 1.99,
+   "durS": 1.8,
    "text": "RIGHT 3 KEEP IN 200"
   },
   {
    "s": 1048,
    "clip": "n09",
-   "durS": 1.02,
+   "durS": 0.74,
    "text": "JUMP 80"
   },
   {
    "s": 1128,
    "clip": "n10",
-   "durS": 1.79,
+   "durS": 1.8,
    "text": "SQUARE RIGHT KEEP IN 60"
   },
   {
    "s": 1210,
    "clip": "n11",
-   "durS": 2.14,
-   "text": "LEFT 2 INTO RIGHT 3 KEEP IN"
+   "durS": 1.62,
+   "text": "LEFT 2 INTO RIGHT 3 KEEP IN",
+   "parts": [
+    {
+     "s": 1210,
+     "clip": "n11p0",
+     "durS": 0.67,
+     "text": "LEFT 2"
+    },
+    {
+     "s": 1244,
+     "clip": "n11p1",
+     "durS": 1.17,
+     "text": "INTO RIGHT 3 KEEP IN"
+    }
+   ]
   },
   {
    "s": 1294,
    "clip": "n12",
-   "durS": 1.87,
-   "text": "LEFT 4 INTO SQUARE LEFT 60"
+   "durS": 1.74,
+   "text": "LEFT 4 INTO SQUARE LEFT 60",
+   "parts": [
+    {
+     "s": 1294,
+     "clip": "n12p0",
+     "durS": 0.72,
+     "text": "LEFT 4"
+    },
+    {
+     "s": 1340,
+     "clip": "n12p1",
+     "durS": 1.28,
+     "text": "INTO SQUARE LEFT 60"
+    }
+   ]
   },
   {
    "s": 1436,
    "clip": "n13",
-   "durS": 1.71,
-   "text": "LEFT 2 INTO RIGHT 5"
+   "durS": 1.24,
+   "text": "LEFT 2 INTO RIGHT 5",
+   "parts": [
+    {
+     "s": 1436,
+     "clip": "n13p0",
+     "durS": 0.67,
+     "text": "LEFT 2"
+    },
+    {
+     "s": 1476,
+     "clip": "n13p1",
+     "durS": 0.95,
+     "text": "INTO RIGHT 5"
+    }
+   ]
   },
   {
    "s": 1524,
    "clip": "n14",
-   "durS": 1.22,
+   "durS": 0.92,
    "text": "LEFT 4 70"
   },
   {
    "s": 1622,
    "clip": "n15",
-   "durS": 3.1,
+   "durS": 2.82,
    "text": "LEFT 4 LONG OPENS DON'T CUT JUMP 60"
   },
   {
    "s": 1768,
    "clip": "n16",
-   "durS": 1.16,
+   "durS": 0.93,
    "text": "RIGHT 4 50"
   },
   {
    "s": 1850,
    "clip": "n17",
-   "durS": 2.12,
-   "text": "RIGHT 1 KEEP IN AND RIGHT 4"
+   "durS": 1.66,
+   "text": "RIGHT 1 KEEP IN AND RIGHT 4",
+   "parts": [
+    {
+     "s": 1850,
+     "clip": "n17p0",
+     "durS": 1.18,
+     "text": "RIGHT 1 KEEP IN"
+    },
+    {
+     "s": 1900,
+     "clip": "n17p1",
+     "durS": 0.87,
+     "text": "AND RIGHT 4"
+    }
+   ]
   },
   {
    "s": 1948,
    "clip": "n18",
-   "durS": 2.55,
-   "text": "RIGHT 4 DON'T CUT CAUTION CHICANE TO FINISH"
+   "durS": 2.66,
+   "text": "RIGHT 4 DON'T CUT CAUTION CHICANE TO FINISH",
+   "parts": [
+    {
+     "s": 1948,
+     "clip": "n18p0",
+     "durS": 1.89,
+     "text": "RIGHT 4 DON'T CUT CAUTION CHICANE"
+    },
+    {
+     "s": 1998,
+     "clip": "n18p1",
+     "durS": 0.71,
+     "text": "TO FINISH"
+    }
+   ]
   }
  ]
 }

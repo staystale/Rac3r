@@ -6,6 +6,13 @@ import { prepBumps } from "../terrain.ts";
 import { onTrack, querySubtrack } from "../tyrewall.ts";
 import { trackKit } from "./kit.ts";
 import type { Point, Sector, Lane, Cone, Prop, Subtrack } from "../types.ts";
+import { tyreStep } from "../../core/tyresize.ts";
+import { FIX } from '../../core/fixes.ts';
+// m: a tyre wall's tyres are laid this far apart (?realtyres: a tyre and its gap)
+const WALL_STEP_M = tyreStep(0.95);
+// m: the wall's back row stands this far inside the armco (2 m: the front row 1 m)
+const BACK_ROW_M = FIX.realtyres ? 1 + WALL_STEP_M : 2;
+
 // =============================================================================================
 // SLIDDEN HILL — parody of Lydden Hill (Kent), the rallycross circuit. Built. Decisions
 //: loose sections = HARD DIRT + gravel patches (the dirt inclusion table), JOKER
@@ -257,6 +264,7 @@ export const SH_PROPS: Prop[] = [
   prop.kind === 'gantry' || prop.kind === 'truck' || prop.kind === 'block' || SH_KIT.clear(prop.x,
   prop.y, prop.kind === 'tree' ? 12 : 3));
 export const SH_TYREWALL = SH_ARMCO.flatMap(([startDist, endDist, off]) =>
-  [[off - Math.sign(off) * 2, 0], [off - Math.sign(off) * 1, 0.475]].flatMap(([lateral, stagger]) =>
+  [[off - Math.sign(off) * BACK_ROW_M, 0], [off - Math.sign(off) * 1, WALL_STEP_M / 2]]
+  .flatMap(([lateral, stagger]) =>
   alongTrack(SH_SUBTRACK, startDist + stagger, endDist, lateral,
-  0.95).map(([x, y]) => ({ x, y, kind: 'tyrestack' }))));
+  WALL_STEP_M).map(([x, y]) => ({ x, y, kind: 'tyrestack' }))));

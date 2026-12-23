@@ -9,15 +9,17 @@ const OUT = process.argv[3] || new URL('./f1race/', import.meta.url).pathname
 mkdirSync(OUT, { recursive: true });
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
-const context = await browser.newContext({ viewport: { width: 844, height: 390 },
-  deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+// DPR=3 SIZE=390x844: the phone's screen (default 844x390 at dpr 2)
+const [WIDE, HIGH] = (process.env.SIZE || '844x390').split('x').map(Number);
+const context = await browser.newContext({ viewport: { width: WIDE, height: HIGH },
+  deviceScaleFactor: Number(process.env.DPR) || 2, isMobile: true, hasTouch: true });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (err) => errors.push(String(err)));
 await page.goto(`${server.url}/?guide=0&menu=0&touch=1&level=knobhill&car=${CAR}&noaudio=1`);
 await page.waitForFunction('window.__game', null, { timeout: 120000 });
 await page.waitForTimeout(3000);
-await page.touchscreen.tap(422, 195);
+await page.touchscreen.tap(WIDE / 2, HIGH / 2);
 await page.waitForTimeout(1500);
 await page.keyboard.down('ArrowUp');
 // (the start: wait until the car is moving, 40 s at the most)
@@ -38,7 +40,7 @@ for (let shot = 0; shot < 10; shot++) {
   await page.keyboard.down(shot % 2 ? 'ArrowLeft' : 'ArrowRight');
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${OUT}${CAR}-${shot}.png`,
-    clip: { x: 322, y: 95, width: 200, height: 200 } });
+    clip: { x: WIDE / 2 - 100, y: HIGH / 2 - 100, width: 200, height: 200 } });
   const state = await page.evaluate(() => {
     const car = window.__game.car;
     return [car.heading.toFixed(2), Math.hypot(car.vx, car.vy).toFixed(1), car.delta.toFixed(2),

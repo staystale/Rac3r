@@ -12,16 +12,44 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - REGRESSION (owner 12-23 morning): bushes no longer drawn OVER the car, only under (served 89fad5b4). Worker GU bisecting 1a490cb4..HEAD (suspects: fillSurface bush patches, GF2 props/trees layers, edgeless band). The renderhash proofs had no car-inside-a-bush view.
 
+- TRAFFIC (owner 12-23): picked styles show no visible difference, even in Test (GM4 checking the style reaches the cars, counting on-screen buses/drifters, proposing a visible strength for the owner); traffic cars that lose control get snapped straight back into their lane IN VIEW - only off-screen or once at rest.
+
+- STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
+
+## OWNER AWAY 12-23 ~14:00 for a few hours: on return ONE nice link with everything merged and checked + what to test and what to look for + any questions. Link must include: stickers (all fixes), highway list fit, tyre follow-ups (house stacks, litter, speed), liquids all small squares (scenery water + puddles), GF2 wider blend/no desert bushes/biome list/fly fixes, caravan, TRAFFIC (snap-back merged + GT2 drunk drivers), + anything else that passes in time (drunk, street races, resetrejoin, codriver, steepsheen). Then the itch reminder (ask).
+
+## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
+- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). CHECK fm76b PASSED at 49dfac4f (hashes same, verify OK, fmload none).
+- GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
+- GM4: DONE - snap-back, run lengths, 3 offers, readable + landscape list (464cc7fc). Idle.
+- GL: ALL liquids small squares MERGED (oil/fuel/milk 20ce5b51; scenery water + rain puddles efe2e54b). ITCH REMINDER due on owner return (ask).
+- GC: ?steepsheen - water sheen at 45 deg (owner chose a), measure spread x4 smaller, renderhash, pictures.
+- GE: reset not changed by openedge; the long throwback is the old shortcut hold (drivenspot.ts). Owner chose (a): ?resetrejoin; + report how shortcuts are treated today.
+- GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
+- GR (worker/runcosts fe1575ad): street races menus, spec limits, settlement built; NOT merged: switch to GM4 shared offers/lengths, headless AI measure 3/10/20 rivals, frame cost, outside-car click-through.
+- GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
+- GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
+- GT2: DRUNK DRIVERS MERGED 0ec8ffd8 (asleep hit ~1 per 100 drifts, small sample - tell owner).
+- GD (worker/codriver2): co-driver audit (every corner called), directions first, re-call after reset, reset lines (owner listens first).
+- GF2: biome part 1 MERGED 02508337 (wider blend, no desert bushes, owner list). Now: edge band follows the biome (green stripe in Dakar) PRIO=1 for the link; then sharpness, drive test, frame time.
+- OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
+
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
 - SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
 - SLOW START (GB report, worker/bootload): the phone loads ONE bundle (__bundle.js, 1.6 MB gzip; venue data 0.5 MB of it), not the 35 MB module path my first test measured (correction told to the owner). The 40 % stall is the boot bar's guess (share from the last load, parks at ~0.45) while the MENU RACE's level + AI line build (5-12 s at CPU x4: covers/patches 1.3 s, line smoothing 2.2 s); the bundle is re-downloaded every load (no-store). MORNING ASK: (A) bar keeps moving honestly; (B) serve.mjs: ETag/no-cache (repeat load ~0) + brotli (-23 %) - needs the owner's OK (his server); (C) lazy venue data (-32..46 % bundle, bigger change); also whether to make the menu race build lighter/later.
-- F1-08 'white line': the rim-scrape mark (metalscrape.ts MARK_GOUGE, a pale line laid behind a wheel on its rim on hard ground) - MORNING: ask the owner whether that tyre was flat / wheel on its rim; options leave / tone the gouge down; F1-08 sound = Formula Won's (done, worker/hubfix); loan limit to rep 1000 (done; early limits tighter, told the owner).
+- F1-08 line: CLOSED by the owner 12-23 (cannot reproduce; the garage lift's half-pixel arm blur was found and fixed, merged af201f4d).
 - ALLEY WATER 'jumps with zoom' (GC): no tint/edge/tile change with zoom (19-zoom colour sweep); only the diagonal sheen streaks sweep across the 520 m uniform strip as you zoom - MORNING: ask the owner what jumps (pinch or speed zoom, which part); option: no sheen on that lane.
 - CO-DRIVER (merged 6ee09a5e): 12 new lines on _listen/codriver.html (A-F) + dot-fix check (G); VOLUME slider default 75 % = +3.5 dB (100 % = +6 dB, 2x) - owner to listen; MORNING: re-trim the pace-note clips' 0.06-0.34 s hiss lead-in (moves call timing) yes/no.
 - STREET RACES plan ready (docs/specs/story-street-races.md, GH): MORNING questions 1-9 in the doc; already answered by agreed rules: quitting and RESTART are free (fee refunded), losing is free.
 - LIQUIDS ?oneliquid built (GL); draw shape by measured cost + pictures; simhash on the PC.
 - EDGELESS ?openedge checkpoint 2 (GE): every level, the 250 m reset, fields as real ground, marks via tiles.
 - STORY FLY v2 pre-paint (GF2), SURFACE DRAWING step 1 pixel-identical (GU), CONTAINER spin + alley water zoom (GC), HIGHWAY COSTS proofs (GR), STAGE FIXES (GA: late starters, first call, aityres, stagetiming B), HIGHWAY TRAFFIC items 1-4 (GM4), SPONSOR DRESSING rollout to every track (GV2).
+
+## CI (12-23)
+- GitHub checks failed every push since 12-20 (menucheck MAIN MENU at 844x390; thumbcheck storyhub thumbnail). Worker GQ on it (worker/menufix). READ EVERY CI RESULT after a push from now on.
+
+## REMINDER FOR THE OWNER (12-23)
+- When water, fuel, milk and oil all look the same as they wipe off and spread (the SMALL-SQUARE style, worker GL), REMIND the owner about pushing to itch, and ASK first (never push without his yes).
 
 ## 000. 12-22 DAY (foreman) - running and next
 - SOUND VARIETY (worker GS, worker/soundaudit, ?soundvariants): wired and baked; under test. Mud beds passed and wired. Not yet varied: the vehicle kinds' layer (car, truck, caravan, banger, parkedcar, plane, container, pipe, engine: 1 layer + the 3 tier crashes), bale-hit, ~35 single sfx (lights, toggles, countdown, thunder, engine death, starts, airbrake, reverse beep, ...), crash scrape, rim, squeals, rain, shots, beds, tyre/liquid sounds, 'sand' and 'line' kinds (see `SOUNDVARIANTS=1 node tools/soundcoverage.mjs`).
