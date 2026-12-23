@@ -27,6 +27,8 @@ const LEAFY_AUTUMN = [['#8a4a1c', '#b0662a', '#d08a3a'], ['#7a2e1e', '#9a3e26', 
 const FIR = ['#1f4a32', '#2a5c3e', '#3a704c'];
 const SCRUB = [['#5b5a2e', '#6f6d38', '#8a8646'], ['#64552c', '#786a36', '#948548']];
 const BARK = '#4a3a2c', SNOW = '#e8eef4';
+// the desert's low scrub (pal 'pale'): pale tan, dry
+const PALE_SCRUB = ['#a08c5c', '#b8a572', '#d0c192'];
 
 /**
  * A tree's 0..1 share from its seed (stable per tree).
@@ -62,7 +64,7 @@ function isSnowy(): boolean {
  * @returns scrub (desert), fir or leafy
  */
 function kindOf(prop: Prop): 'scrub' | 'fir' | 'leafy' {
-  if (prop.pal === 'dry') return 'scrub';
+  if (prop.pal === 'dry' || prop.pal === 'pale') return 'scrub';
   if (prop.fir) return 'fir';
   return seedShare(prop, 1) < firShareNow() ? 'fir' : 'leafy';
 }
@@ -92,7 +94,9 @@ export function isBare(prop: Prop): boolean {
  */
 function canopyColours(prop: Prop, season = seasonNow()): string[] {
   const kind = kindOf(prop);
-  if (kind === 'scrub') return SCRUB[seedShare(prop, 2) < 0.5 ? 0 : 1];
+  if (kind === 'scrub') {
+    return prop.pal === 'pale' ? PALE_SCRUB : SCRUB[seedShare(prop, 2) < 0.5 ? 0 : 1];
+  }
   if (kind === 'fir') return FIR;
   if (season === 1) return LEAFY_SPRING;
   if (season === 3) return LEAFY_AUTUMN[Math.floor(seedShare(prop, 3) * LEAFY_AUTUMN.length)];

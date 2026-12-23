@@ -46,10 +46,10 @@ const NO_WALL: string[] = [];
 export const BIOMES: Record<Exclude<BiomeId, 'green'>, Biome> = {
   desert: { id: 'desert', base: 'sand',
     grounds: [['sand', 0.45], ['dirt', 0.2], ['gravel', 0.2], ['dryGrass', 0.15]], wood: null,
-    grove: 0, scrub: 3, rocks: 0.3, rockPal: 'red', walled: NO_WALL, lane: 'dirt' },
+    grove: 0, scrub: 2, rocks: 0.3, rockPal: 'red', walled: NO_WALL, lane: 'dirt' },
   dry: { id: 'dry', base: 'dryGrass',
-    grounds: [['dryGrass', 0.38], ['dirt', 0.14], ['gravel', 0.1], ['meadow', 0.12],
-      ['turned', 0.14]],
+    grounds: [['dryGrass', 0.46], ['dirt', 0.16], ['gravel', 0.12], ['meadow', 0.03],
+      ['turned', 0.16]],
     wood: { share: 0.08, fir: false, ground: 'dryGrass' }, grove: 0.14, scrub: 2, rocks: 0.12,
     rockPal: undefined, walled: ['dryGrass', 'turned', 'meadow'], lane: 'gravel' },
   mountain: { id: 'mountain', base: 'gravel',
@@ -63,15 +63,14 @@ export const BIOMES: Record<Exclude<BiomeId, 'green'>, Biome> = {
 };
 
 // the levels the climate, theme and ground say too little about (the UK's green is the default:
-// 'warm' covers Monaco and Estonia alike). Not sure and guessed: the dry ones other than Sardinia
-// and the Acropolis (Corsica, Croatia, Mexico, Condor, Safari), the green ones (Fafe, Whaanga,
-// Estonia, Japan, Bathurst, Dieatona, the 'warm' circuits and stadiums).
+// 'warm' covers Monaco and Estonia alike): the owner's list. The Acropolis and Sardinia are dry
+// by their climate and base ground, the generated stages by their themes.
 const BIOME_OF: Record<string, BiomeId> = {
-  sardinia: 'dry', acropolis: 'dry', corsica: 'dry', croatia: 'dry', mexico: 'dry', condor: 'dry',
-  safari: 'dry', yasmarina: 'desert', 'spikes-peak': 'mountain', fafe: 'green',
-  whaanga: 'green', estonia: 'green', japan: 'green', moanaco: 'green', bathurst: 'green',
-  dieatona: 'green', nitrousnook: 'green', xgayms: 'green', 'sst-lalively': 'green',
-  'sst-nitrousnook': 'green',
+  moanaco: 'dry', bathurst: 'dry', corsica: 'dry', croatia: 'dry', mexico: 'dry', condor: 'dry',
+  safari: 'dry', sardinia: 'dry', acropolis: 'dry', yasmarina: 'desert', 'turini-1': 'snow',
+  'turini-2': 'snow', 'spikes-peak': 'mountain', dieatona: 'green', 'dieatona-road': 'green',
+  nitrousnook: 'green', 'sst-nitrousnook': 'green', xgayms: 'green', 'sst-lalively': 'green',
+  lalively: 'green', fafe: 'green', whaanga: 'green', estonia: 'green', japan: 'green',
 };
 // a generated stage's theme
 const BIOME_OF_THEME: Record<string, BiomeId> = { desert: 'desert', alpine: 'mountain',

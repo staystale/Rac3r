@@ -45,7 +45,9 @@ const MIN_LANE_M = 12;
 const CACHE_CELLS = 240;
 // ?openedge: the biome is whole out to this far past the floor's edge, m, and gone (the neutral
 // green fields) by the second: between, each piece is the biome with a chance that falls
-const BIOME_WHOLE_M = 250, BIOME_GONE_M = 700;
+const BIOME_WHOLE_M = 300, BIOME_GONE_M = 1100;
+// m the countryside of a biome level reaches (the green fields have the last of it)
+const BIOME_MARGIN_M = 1200;
 
 /** The countryside of one level. */
 interface CountrySide {
@@ -75,11 +77,12 @@ function current(): CountrySide | null {
   if (same) return side;
   const grow = (metres: number): Box => ({ x0: FX0 - metres, y0: FY0 - metres,
     x1: FX1 + metres, y1: FY1 + metres });
-  const ring = grow(COUNTRY_MARGIN_M);
+  const biome = hasOpenEdge() ? biomeOf(LEVEL) : null;
+  const ring = grow(biome ? BIOME_MARGIN_M : COUNTRY_MARGIN_M);
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring,
     keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
     seed: seededRng(LEVEL.id + ':country')() * 1000, cells: new Map(),
-    biome: hasOpenEdge() ? biomeOf(LEVEL) : null,
+    biome,
     base: { x: (ring.x0 + ring.x1) / 2, y: (ring.y0 + ring.y1) / 2, w: ring.x1 - ring.x0,
       h: ring.y1 - ring.y0, surface: SURFACES.grass } };
   return side;

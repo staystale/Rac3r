@@ -18,6 +18,8 @@ const SMALL_M = 60;
 const WOOD_STEP_M = 9, COPSE_STEP_M = 7, GROVE_STEP_M = 9;
 // scrub and pine sizes, m: the least and the spread
 const SCRUB_MIN_M = 3.5, SCRUB_MORE_M = 2.5;
+// the desert's scrub: low and small, pale tan (pal 'pale')
+const PALE_MIN_M = 1.6, PALE_MORE_M = 1.4;
 // rocks of an outcrop: how many at least and more, the radius they lie in, their sizes, m
 const ROCKS_MIN = 3, ROCKS_MORE = 5, OUTCROP_M = 10, ROCK_MIN_M = 2.5, ROCK_MORE_M = 4;
 // the wall's squares: bigger and further apart than a hedge's, and thinner (they are stone)
@@ -53,6 +55,10 @@ const surfaceOf = (ground: string): Surface => groundSurface(GROUNDS[ground][0])
  */
 function biomeTree(biome: Biome, x: number, y: number, rnd: () => number): Prop {
   const isPine = biome.id === 'mountain' || biome.id === 'snow';
+  if (biome.id === 'desert') {
+    return { kind: 'tree', x, y, s: PALE_MIN_M + rnd() * PALE_MORE_M,
+      seed: Math.floor(rnd() * 1000), pal: 'pale' };
+  }
   return { kind: 'tree', x, y, s: SCRUB_MIN_M + rnd() * SCRUB_MORE_M + (isPine ? 3 : 0),
     seed: Math.floor(rnd() * 1000), ...(isPine ? { fir: true } : { pal: 'dry' }) };
 }
