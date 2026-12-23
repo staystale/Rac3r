@@ -6,6 +6,8 @@ import {
   partRegion, cutPart, flatPart, withoutParts, isBare, drawnBit,
 } from "./carparts.ts";
 import { SPRITE_PPM } from "./shared.ts";
+import { FIX } from "../core/fixes.ts";
+import { treadOf, treadStrip } from "./treadlook.ts";
 import { hidesLamp } from './riglamps.ts';
 import { DAYLIGHT } from "../world/daylight.ts";
 import { REVERSE_LAMP, isReversing } from "./reverselights.ts";
@@ -198,6 +200,13 @@ function drawCarWheel(
   const { len: tyreLen, wid: tyreWid } = tyreBox(spec, axleX < 0);
   // a soft tyre squashes by its air, a rim shows bare (render/tyrelook.ts)
   if (air && drawTyreByPressure(view.ctx, tyreLen, tyreWid, air.pressure, air.isOnRim, air.turn)) {
+    view.ctx.restore();
+    return;
+  }
+  if (FIX.realtyres) {
+    // (the fitted tyre's tread, kept per kind and size: render/treadlook.ts)
+    view.ctx.drawImage(treadStrip(treadOf(spec.tyre), tyreLen, tyreWid), Math.round(-tyreLen / 2),
+      Math.round(-tyreWid / 2));
     view.ctx.restore();
     return;
   }
@@ -625,7 +634,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
 function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   const { pixelCar, faceCache } = carsCtx;
   const key = 'wheels:' + spec.id + spec.paint + spec.trim + (spec.third || '') + (spec.rim || '')
-    + (spec.num || 0) + (spec.looks || '');
+    + (spec.num || 0) + (spec.looks || '') + (FIX.realtyres ? treadOf(spec.tyre) : '');
   if (faceCache.has(key)) return faceCache.get(key);
   const carSpec = drawnSpec(spec), sprite = pixelCar(carSpec);
   const halfWidth = wheelMetrics(carSpec, sprite).halfWidth;
@@ -648,6 +657,11 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
       gctx.translate(armsX, armsY);
       drawWishbones(gctx, carSpec, axleX, side, 0, axleHalf);
       gctx.restore();
+    }
+    if (FIX.realtyres) {
+      gctx.drawImage(treadStrip(treadOf(carSpec.tyre), tyreLen, tyreWid),
+        Math.round(x - tyreLen / 2), Math.round(y - tyreWid / 2));
+      continue;
     }
     gctx.fillStyle = '#16171c';
     gctx.fillRect(x - tyreLen / 2, y - tyreWid / 2, tyreLen, tyreWid);

@@ -247,7 +247,7 @@ export type RenderCarSpec =
   Pick<Spec, 'id' | 'paint' | 'trim' | 'kind' | 'lf' | 'lr' | 'len' | 'wid'>
   // num: the livery
   & Partial<Pick<Spec, 'num' | 'trackWidth' | 'trackR' | 'wheelR' | 'rideH' | 'rim' | 'third'
-    | 'drive' | 'police' | 'mass' | 'looks' | 'cargo'>>
+    | 'drive' | 'police' | 'mass' | 'looks' | 'cargo' | 'tyre'>>
   & { noWing?: boolean };   // its rear wing / spoiler knocked off (render/carparts.ts)
 
 // What the car layers read of a CAR (vehicle.ts Car + what damage.ts / roll.ts / the render
@@ -326,6 +326,7 @@ export interface RenderCone {
   rack?: number;   // the rack set a home's stack stands for (drawn on whole device pixels)
   picked?: boolean;   // the stack the TYRE RACK looks at: ringed
   brand?: string;   // ?tyrebrand: its brand's colour (render/tyrebrand.ts)
+  tread?: string;   // ?realtyres: its tread kind (render/treadlook.ts)
   fade?: number;   // a crashed car's part fading out, 1 .. 0
 }
 

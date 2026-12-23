@@ -272,6 +272,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'different without the switch.',
   },
   {
+    id: 'realtyres',
+    added: '2026-12-23',
+    name: 'Real tyres: car-size track tyres, a thrown wheel its own size, a tread per tyre',
+    where: 'Any link + &realtyres=1 (&tyrebrand=1 too): a circuit, a crash, the garage RIMS',
+    try: 'Walls a car tyre across; a torn-off wheel its on-car size; mud, snow tyres big blocks.',
+    wrong: 'A gap in a wall, a wheel bigger or smaller than on the car, a change when off.',
+  },
+  {
     id: 'stickersample',
     added: '2026-12-21',
     name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',

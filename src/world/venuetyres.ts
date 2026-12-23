@@ -16,9 +16,10 @@ import { HALF_ROAD, evenly } from "./venuegeo.ts";
 import { onLanes, placeAll } from "./venuesite.ts";
 import type { Site } from "./venuesite.ts";
 import type { Cone, Point } from "./types.ts";
+import { tyreStep } from "../core/tyresize.ts";
 
 // m between a mapped wall's stacks (a stack's width: touching)
-const STACK_EVERY_M = 1;
+const STACK_EVERY_M = tyreStep(1);
 // m within which a mapped tyre wall's stack stands on the edge's own rows (a stack's width)
 const MAP_WALL_CLEAR_M = 1;
 // tidied: m from the edge's rows within which a mapped wall is the same wall (the edge lays its

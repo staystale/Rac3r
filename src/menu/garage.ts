@@ -17,6 +17,8 @@ import type { CarStat } from '../ai/types.ts';
 import type { Livery } from './profile.ts';
 import type { RosterRow, Tyre } from '../cars.ts';
 import { saveProfile } from './profile.ts';
+import { fittedBrandColour } from '../render/tyrebrand.ts';
+import { treadOf } from '../render/treadlook.ts';
 import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
@@ -370,13 +372,17 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   }
   const rows: [keyof ShopLivery, HTMLButtonElement[]][] = [];
   const geo = wheelGeo(carId), wheel = rimsMode ? wheelPreview(left, geo) : null;
+  // (?realtyres: the rim is shown on the tyre FITTED, its brand strip and tread, ?tyrebrand or not)
+  const fitted = fittedTyre(car, tyreSetOf(menu, carId).tyre);
+  const brand = FIX.realtyres ? fittedBrandColour(fitted) ?? undefined : undefined;
+  const tread = FIX.realtyres ? treadOf(fitted) : undefined;
   const showLivery = () => {
     if (lift) drawLift(lift, menu.api.carSprite(carId, { ...cur, num: 0 }));
     if (wheel) {
       const wctx = wheel.getContext('2d')!;
       wctx.clearRect(0, 0, wheel.width, wheel.height);
       drawWheelFace(wctx, wheel.width, rimColour(cur.rims) || stock.rim || STOCK_RIM, cur.spokes,
-        geo);
+        geo, brand, tread);
     }
     for (const [field, list] of rows) for (const button of list) button.style.outline =
       button.dataset.c === cur[field] ? '3px solid ' + MENU_COL.pick : 'none';

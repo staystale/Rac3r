@@ -5,6 +5,10 @@ import { prepBumps } from "../terrain.ts";
 import { onTrack } from "../tyrewall.ts";
 import { trackKit } from "./kit.ts";
 import type { Point, Cover, Lane, Cone, Prop, Paint, Barrier } from "../types.ts";
+import { tyreStep } from "../../core/tyresize.ts";
+// m: a tyre wall's tyres are laid this far apart (?realtyres: a tyre and its gap)
+const WALL_STEP_M = tyreStep(0.95);
+
 // =============================================================================================
 // KILLDER — parody of the Kielder Forest rally stages (Northumberland). Built. DECIDED
 // (requirement: FAST + FLOWING; LIBERAL with hay bales, tyres, cones, flags and other event
@@ -114,8 +118,8 @@ for (const kerb of autoKerbs(KD_SUBTRACK, { maxR: 70, exitR: 0, minTurn: 18, mer
 }
 // tyre walls: the outside of the two junction hairpins and the square (3 rows deep)
 for (const [dist, side] of [[KD_C.hp1, 1], [KD_C.hp2, -1], [KD_C.sq, 1]]) for (let along =
-  -12; along <= 12; along += 0.95) for (const row of [0, 1, 2]) {
-  const pos = KD_KIT.at(dist + along, side * (8 + row * 0.95));
+  -12; along <= 12; along += WALL_STEP_M) for (const row of [0, 1, 2]) {
+  const pos = KD_KIT.at(dist + along, side * (8 + row * WALL_STEP_M));
   if (KD_KIT.clear(pos.x, pos.y, 0.5)) KD_CONES.push({ x: pos.x, y: pos.y, kind: 'tyrestack' });
 }
 // cones down the middle of the start and finish straights' run-in, and loose tyres at the stop

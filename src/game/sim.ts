@@ -1,7 +1,9 @@
 // sim.ts — The per-step world: car physics, highway, audio and contact stepping.
 import { STOCK_RIM } from '../render/wheelface.ts';
 import { TYRE_LOOK } from '../carpaint.ts';
-import { brandColourOf } from '../render/tyrebrand.ts';
+import { brandColourOf, fittedBrandColour } from '../render/tyrebrand.ts';
+import { treadOf } from '../render/treadlook.ts';
+import { FIX } from '../core/fixes.ts';
 import { realScale } from '../carreal.ts';
 import { hwLevel, hwFlow } from './state.ts';
 import { step, reset, assertFinite, PHYSICS_STEP_SECONDS } from '../vehicle.ts';
@@ -621,22 +623,26 @@ export function stepLooseCones(tcars: TrafficVehicle[]) {
  * @param spec the car's spec
  * @param spec.rim its rim colour
  * @param spec.spokes its spoke pattern
- * @param spec.tyre its tyre (?tyrebrand: the loose wheel carries its brand)
+ * @param spec.tyre its tyre (?tyrebrand: the loose wheel carries its brand; ?realtyres: always,
+ *   with its tread)
  * @param spec.id its car
  * @param spec.len its length, m
  * @param corner the wheel (0, 1 front)
  * @returns the loose wheel's rim fields, or none
  */
 function looseRim(spec: { id: string; len: number; rim?: string; spokes?: string;
-  tyre?: { brand: string } | null }, corner: number) {
+  tyre?: { brand: string; id: string } | null }, corner: number) {
   // (its real tyre and rim - carpaint.ts TYRE_LOOK)
   const base = String(spec.id).split('#')[0], real = TYRE_LOOK[base];
   // (to the car's own scale - carreal.ts realScale)
   const scale = realScale(base, spec.len);
-  const brand = brandColourOf(spec.tyre);
+  const brand = FIX.realtyres ? fittedBrandColour(spec.tyre) : brandColourOf(spec.tyre);
+  // (?realtyres: its contact is its drawn size, and its tread is its tyre's)
+  const realOnly = FIX.realtyres && real
+    ? { r: real.dia * scale / 2, tread: treadOf(spec.tyre) } : {};
   return { rimCol: spec.rim || STOCK_RIM, spokes: spec.spokes || '', ...(brand ? { brand } : {}),
     ...(real ? { wheelD: real.dia * scale, rimD: real.rim * scale,
-      tyreW: (corner < 2 ? real.wF : real.wR) * scale } : {}) };
+      tyreW: (corner < 2 ? real.wF : real.wR) * scale } : {}), ...realOnly };
 }
 
 /**
