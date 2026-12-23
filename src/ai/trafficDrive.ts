@@ -89,7 +89,7 @@ export function driveOne(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
   // (asked over with the lane on its left taken alongside, it eases off to drop in
   // behind - ai/trafficYield.ts)
   // (and one that cannot get across to its exit in time eases off for a gap - 1 with no trip)
-  const vTarget = target.vTarget * yieldSlowing(slot) * tripSlowing(slot) * paceOf(slot);
+  const vTarget = target.vTarget * yieldSlowing(slot) * tripSlowing(slot) * paceOf(slot, env.ents);
   // ---- LOD (MEASURED, tools/_tfprof: applyGround alone is ~17 us per car-step,
   // 18 cars = 0.57 ms a step = a phone frame's budget gone): a car OUT OF VIEW and > PHYS_NEAR
   // m from every real car (you, the AI) is KINEMATIC — the same decisions, then carried

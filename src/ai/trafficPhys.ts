@@ -51,7 +51,7 @@ function takeOverFromPhysics(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): 
  * @returns the offset, m
  */
 function carriedOffset(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): number {
-  const line = Math.max(env.minOff, Math.min(env.maxOff, slot.laneOff + weaveOff(slot)));
+  const line = Math.max(env.minOff, Math.min(env.maxOff, slot.laneOff + weaveOff(slot, env)));
   if (slot.kOff == null) return line;
   const maxStep = latOf(ctx, slot) * env.dt;
   return slot.kOff + Math.max(-maxStep, Math.min(maxStep, line - slot.kOff));
@@ -113,7 +113,7 @@ function physicsInput(
   // PURE PURSUIT on the lane line (+ the lean), kept inside the carriageway
   // (+ its edge toward the hard shoulder, moving over - ai/trafficYield.ts)
   const offT = Math.max(env.minOff, Math.min(env.maxOff, slot.laneOff + slot.bias
-    + (slot.edge ?? 0) + weaveOff(slot))),
+    + (slot.edge ?? 0) + weaveOff(slot, env))),
     lookAhead = Math.max(10, Math.min(32, 8 + 0.5 * speed)),
     target = roadPose(ctx.level!, slot.s + (slot.dir ?? 1) * lookAhead, offT);
   return pursuitInput(car, target, speed, vTarget, slot.vAl, brakeX);

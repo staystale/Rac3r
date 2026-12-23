@@ -43,18 +43,19 @@ check('the hours table runs from 0 and rises', HOURS[0].from === 0
 // the odd drivers: a drifter's swing stays inside WEAVE_M and is slower than a lane change
 let seed = 7;
 const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+const open = { minOff: -20, maxOff: 20, ents: [] };
 let widest = 0, fastest = 0, slowest = 9, quickest = 0;
 for (let car = 0; car < 200; car++) {
-  const drift = { quirk: newQuirk(rnd, 'drift'), lane: 1, laneT: 1 };
-  const wobble = { quirk: newQuirk(rnd, 'wobble'), lane: 1, laneT: 1 };
-  let last = weaveOff(drift);
+  const drift = { quirk: newQuirk(rnd, 'drift'), lane: 1, laneT: 1, laneOff: 0 };
+  const wobble = { quirk: newQuirk(rnd, 'wobble'), lane: 1, laneT: 1, s: 0, off: 0 };
+  let last = weaveOff(drift, open);
   for (let step = 0; step < 6000; step++) {
     stepQuirk(drift, 0.05); stepQuirk(wobble, 0.05);
-    const now = weaveOff(drift);
+    const now = weaveOff(drift, open);
     widest = Math.max(widest, Math.abs(now));
     fastest = Math.max(fastest, Math.abs(now - last) / 0.05);
     last = now;
-    const pace = paceOf(wobble);
+    const pace = paceOf(wobble, []);
     slowest = Math.min(slowest, pace); quickest = Math.max(quickest, pace);
   }
 }
@@ -62,9 +63,28 @@ console.log('drifter: widest ' + widest.toFixed(2) + ' m, fastest ' + fastest.to
   + ' m/s; wobbler pace ' + slowest.toFixed(2) + '-' + quickest.toFixed(2));
 check('a drifter swings no wider than ' + WEAVE_M + ' m and slower than a lane change (0.9 m/s)',
   widest <= WEAVE_M + 1e-9 && fastest < 0.9 && WEAVE_PERIOD_S >= 8);
-check('a wobbler keeps 0.6-1.1 of its speed', slowest > 0.6 && quickest < 1.11);
-const changing = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 1 };
+check('a wobbler keeps 0.75-1.1 of its speed', slowest > 0.75 && quickest < 1.11);
+const changing = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 1, laneOff: 0 };
 stepQuirk(changing, 3);
-check('no weave while changing lane', weaveOff(changing) === 0);
+check('no weave while changing lane', weaveOff(changing, open) === 0);
+// fair: a drifter near the edge never goes nearer it, and not toward a car alongside
+let nearest = 9, nearCar = 9, queued = 9;
+for (let car = 0; car < 100; car++) {
+  const edge = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
+  const beside = { quirk: newQuirk(rnd, 'drift'), lane: 0, laneT: 0, laneOff: 0, s: 0, off: 0 };
+  const other = { car: {}, s: 3, off: 3.2 };
+  const behind = { quirk: newQuirk(rnd, 'wobble'), s: 100, off: 0, dir: 1 };
+  for (let step = 0; step < 4000; step++) {
+    stepQuirk(edge, 0.05); stepQuirk(beside, 0.05); stepQuirk(behind, 0.05);
+    nearest = Math.min(nearest, edge.laneOff + weaveOff(edge, { minOff: -1.5, maxOff: 20, ents: [] })
+      + 1.5);
+    nearCar = Math.min(nearCar, other.off - (beside.laneOff + weaveOff(beside,
+      { minOff: -20, maxOff: 20, ents: [other] })));
+    queued = Math.min(queued, paceOf(behind, [{ car: {}, s: 80, off: 0 }]));
+  }
+}
+check('a drifter keeps 0.8 m in from the edge and 2.6 m from a car alongside',
+  nearest >= 0.8 - 1e-9 && nearCar >= 2.6 - 1e-9);
+check('a wobbler never slows below its speed with a car close behind', queued >= 1);
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);
