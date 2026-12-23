@@ -11,14 +11,17 @@
 // its corner at its own speed (never counted under MIN_SPEED_MS: from a standing start a call is
 // not read a car-length before the corner). Due calls QUEUE: never two at once, and a call is
 // DROPPED, never played late, when its corner is under MIN_USEFUL_S away or passed by the time
-// its turn comes. A restart or reset (the car back up the stage) re-arms the calls ahead. The
-// FIRST call waits for the start line: it is read as the car crosses it, not during the lights.
+// its turn comes. A restart or reset (the car back up the stage) re-arms the calls ahead; with
+// ?codriverfirst the player's RESET always does, however short the way back, and the co-driver says
+// its reset line first (game/codriverreact.ts). The FIRST call waits for the start line: it is read
+// as the car crosses it, not during the lights.
 import { LEVEL } from '../world/state.ts';
 import { FIX } from '../core/fixes.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, CODRIVER_STAGES, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
 import { game, shared } from './state.ts';
-import { reactionHolds, noteRoutineVoice } from './codriverreact.ts';
+import { reactionHolds, noteRoutineVoice, driverResets, requestResetLine }
+  from './codriverreact.ts';
 
 /**
  * One call of a stage: where it starts (m), its clip and how long it runs (s); with ?ailongcall
@@ -37,6 +40,9 @@ const MIN_USEFUL_S = 0.8;
 const FAR_S = 8;
 // s of quiet after a clip before the next starts
 const GAP_S = 0.25;
+// s a reset line needs before the corner of the first call after it: the longest line (1.6 s), the
+// gap and the least useful time; with less, the call goes first
+const RESET_ROOM_S = 1.6 + GAP_S + MIN_USEFUL_S;
 // m the car's progress must fall to count as a restart or a reset
 const RESTART_M = 20;
 // s between tries to load the clips (the audio is not up yet, or the files failed)
@@ -64,6 +70,8 @@ const queue: Spoken[] = [];
 const deferred: Spoken[] = [];
 let freeAtS = 0;
 let lastProgress = -Infinity;
+// how many resets the co-driver has seen
+let seenResets = 0;
 
 /**
  * Notes a call's fate.
@@ -111,13 +119,28 @@ function ensureLoaded(levelId: string, nowS: number): void {
 /**
  * Re-arms the calls from a progress: the ones ahead are due again, the queue is emptied.
  * @param progress the car's progress along the stage, m
+ * @param keepVoice true when a clip that is playing is left to end (the reset)
  */
-function resetCalls(progress: number): void {
+function resetCalls(progress: number, keepVoice = false): void {
   queue.length = 0;
   deferred.length = 0;
   nextCall = calls.findIndex((call) => call.s > progress);
   if (nextCall < 0) nextCall = calls.length;
-  freeAtS = 0;
+  if (!keepVoice) freeAtS = 0;
+}
+
+/**
+ * The player's RESET: the calls for the corners still ahead are due again, and the reset line is
+ * asked for unless the first of them is too close to wait for it.
+ * @param progress the car's progress, m
+ * @param speed the car's speed, m/s
+ * @param nowS the clock, s
+ */
+function recallAfterReset(progress: number, speed: number, nowS: number): void {
+  resetCalls(progress, true);
+  const first = calls[nextCall];
+  const left = first ? (first.s - progress) / Math.max(speed, MIN_SPEED_MS) : Infinity;
+  if (left > RESET_ROOM_S) requestResetLine(nowS);
 }
 
 /**
@@ -212,14 +235,18 @@ export function stepCoDriver(): void {
   const levelId = LEVEL.id;
   const progress = game.car._prog;
   if (shared.mode !== 'session' || !CODRIVER_STAGES.has(levelId) || progress === undefined) {
+    seenResets = driverResets();
     return;
   }
   const nowS = performance.now() / 1000;
   ensureLoaded(levelId, nowS);
   if (loadedFor !== levelId || !isReady) return;
-  if (progress < lastProgress - RESTART_M) resetCalls(progress);
-  lastProgress = progress;
   const speed = Math.hypot(game.car.vx, game.car.vy);
+  if (driverResets() !== seenResets && game.stage.state === 'running') {
+    recallAfterReset(progress, speed, nowS);
+  } else if (progress < lastProgress - RESTART_M) resetCalls(progress);
+  seenResets = driverResets();
+  lastProgress = progress;
   queueDue(progress, speed);
   playNext(progress, speed, nowS, levelId);
 }

@@ -62,17 +62,17 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'codriverreact',
     added: '2026-12-22',
-    name: 'The co-drivers react to a crash and now and then complain (?codriverreact=1)',
-    where: 'Test mode: the link + ?codriverreact=1 (for a Dakar stage also &dakarvoice=1); a rally '
-      + 'stage with pace notes or a Dakar stage',
-    try: 'Slide the car sideways on gravel or sand until it tips, then rolls: "whoa, whoa" as it '
-      + 'lifts, "oh God" as it goes over. Hit a wall hard: "that hurt". Wreck the car: "that\'s '
-      + 'toast". Drive on: now and then a complaint (sand in his eyes; mud on the windscreen). '
-      + 'SETTINGS, CO-DRIVER has a VOLUME slider (75 % is a little louder than before, 50 % the '
-      + 'old level) and MUTE.',
-    wrong: 'A reaction on a plain corner or a light scrape, two voices at once, a reaction read '
-      + 'late (the car already still), the same phrase twice running, a complaint just after a '
-      + 'crash or in the middle of a pace note, anything different with the switch off.',
+    name: 'The co-drivers react to a crash, complain, put directions first (?codriverfirst=1)',
+    where: 'Test mode: the link + ?codriverreact=1 (Dakar also &dakarvoice=1) and, for the '
+      + 'directions, &codriverfirst=1; a rally stage with pace notes or a Dakar stage',
+    try: 'Slide sideways until the car tips, rolls: "whoa, whoa", "oh God". Hit a wall hard: "that '
+      + 'hurt". Wreck it: "that\'s toast". Now and then a complaint (sand, mud). SETTINGS, '
+      + 'CO-DRIVER: VOLUME slider (75 %, 50 % the old level) and MUTE. With codriverfirst: crash '
+      + 'as a call is read - the call is finished, the reaction after it. RESET before a corner: '
+      + 'a line ("like magic"), then that corner is called again.',
+    wrong: 'A reaction on a plain corner, two voices at once, a call cut off or not called again '
+      + 'after RESET, the same phrase twice running, a complaint just after a crash or inside a '
+      + 'call, anything different with the switch off.',
   },
   {
     id: 'soundvariants',

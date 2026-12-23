@@ -309,9 +309,11 @@ export function stepMoreSounds(): void {
     quietCoDriverReact();
     return;
   }
-  stepCoDriverReact();
+  // (?codriverfirst: the routine voices go before a reaction that is waiting)
+  if (!FIX.codriverfirst) stepCoDriverReact();
   stepCoDriver();
   stepDakarVoice();
+  if (FIX.codriverfirst) stepCoDriverReact();
   const nowS = performance.now() / 1000;
   followSfx(game.car.x, game.car.y);
   stepHandbrake();
