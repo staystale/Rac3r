@@ -10,13 +10,15 @@ mkdirSync(OUT, { recursive: true });
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const context = await browser.newContext({ viewport: { width: 844, height: 390 },
-  deviceScaleFactor: 2 });
+  deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (err) => errors.push(String(err)));
-await page.goto(`${server.url}/?guide=0&menu=0&level=knobhill&car=${CAR}&noaudio=1`);
+await page.goto(`${server.url}/?guide=0&menu=0&touch=1&level=knobhill&car=${CAR}&noaudio=1`);
 await page.waitForFunction('window.__game', null, { timeout: 120000 });
 await page.waitForTimeout(3000);
+await page.touchscreen.tap(422, 195);
+await page.waitForTimeout(1500);
 await page.keyboard.down('ArrowUp');
 // (the start: wait until the car is moving, 40 s at the most)
 await page.waitForFunction(
