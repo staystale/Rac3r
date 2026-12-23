@@ -8,6 +8,7 @@ import { tyreBox } from './cars.ts';
 import { heightsPx, paintSideProfile, profileOf } from './carprofile.ts';
 import { accentsOf } from './rollbody.ts';
 import { sponsorImage } from '../sponsors.ts';
+import { shrunkSticker } from './stickershrink.ts';
 import { stickersInLooks } from '../stickers.ts';
 import type { CarSprite, RenderCarSpec } from './types.ts';
 
@@ -61,10 +62,9 @@ function paintDoor(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
   if (drawW < 2 || drawH < 2) return;
   const x = left + (wide - drawW) / 2;
   ctx.save();
-  ctx.imageSmoothingEnabled = fit < 1;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image, Math.round(MARGIN_PX + x), Math.round(MARGIN_PX + top + (high - drawH) / 2),
-    drawW, drawH);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(shrunkSticker(image, drawW, drawH), Math.round(MARGIN_PX + x),
+    Math.round(MARGIN_PX + top + (high - drawH) / 2), drawW, drawH);
   ctx.restore();
 }
 

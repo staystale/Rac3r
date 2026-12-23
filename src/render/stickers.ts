@@ -7,6 +7,7 @@ import { FIX } from '../core/fixes.ts';
 import { SPONSOR_BRANDS, sponsorImage } from '../sponsors.ts';
 import { STICKER_SPOTS, stickersInLooks } from '../stickers.ts';
 import { spotRects } from './stickerspots.ts';
+import { shrunkSticker } from './stickershrink.ts';
 import type { StickerSpot } from '../stickers.ts';
 import type { SpotRect } from './stickerspots.ts';
 import type { SpriteCtx } from './carsprite.ts';
@@ -38,15 +39,15 @@ function drawSticker(spr: SpriteCtx, image: HTMLImageElement,
   place: { left: number; top: number; wide: number; high: number }, turned: boolean): void {
   const { ctx } = spr, { left, top, wide, high } = place;
   ctx.save();
-  ctx.imageSmoothingEnabled = wide < image.naturalWidth || high < image.naturalHeight;
-  ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = false;
+  const picture = shrunkSticker(image, wide, high);
   if (turned) {
     // (the exact quarter turn: a sticker row v lands in column left + v, a sticker column u in
     // row top + wide - 1 - u)
     ctx.setTransform(0, -1, 1, 0, MARGIN_PX + left, MARGIN_PX + top + wide);
-    ctx.drawImage(image, 0, 0, wide, high);
+    ctx.drawImage(picture, 0, 0, wide, high);
   } else {
-    ctx.drawImage(image, MARGIN_PX + left, MARGIN_PX + top, wide, high);
+    ctx.drawImage(picture, MARGIN_PX + left, MARGIN_PX + top, wide, high);
   }
   ctx.restore();
 }
