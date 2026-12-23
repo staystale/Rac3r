@@ -12,9 +12,7 @@ const FULL = 'story=1&storyhub=1&storybank=1&storymoney=1&flylive=1&flogger=1&li
   + '&codriverreact=1';
 const without = (name) => FULL.split('&').filter((part) => !part.startsWith(name + '=')).join('&');
 const CASES = [['plain', ''], ['full', FULL], ['-soundvariants', without('soundvariants')],
-  ['-flylive', without('flylive')], ['-storyhub', without('storyhub')],
-  ['-trackdressing', without('trackdressing')], ['-tyrebrand', without('tyrebrand')],
-  ['-codriverreact', without('codriverreact')]];
+  ['-codriverreact', without('codriverreact')], ['-flylive', without('flylive')]];
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   for (const [name, query] of CASES) {
@@ -24,6 +22,13 @@ try {
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const errors = [];
+    let bytes = 0, files = 0, soundBytes = 0;
+    page.on('response', async (response) => {
+      const body = await response.body().catch(() => null);
+      if (!body) return;
+      bytes += body.length; files++;
+      if (/\/assets\/sound\//.test(response.url())) soundBytes += body.length;
+    });
     page.on('pageerror', (error) => errors.push(error.message));
     const start = Date.now();
     await page.goto(`${server.url}/?${query}`, { timeout: 180000 });
@@ -34,7 +39,8 @@ try {
       const tick = () => (++frames >= 30 ? done(performance.now()) : requestAnimationFrame(tick));
       requestAnimationFrame(tick);
     })).then(() => Date.now() - start).catch(() => -1);
-    console.log(JSON.stringify({ name, gameMs, drawnMs, errors: errors.slice(0, 2) }));
+    console.log(JSON.stringify({ name, gameMs, drawnMs, files, mb: +(bytes / 1e6).toFixed(1),
+      soundMb: +(soundBytes / 1e6).toFixed(1), errors: errors.slice(0, 2) }));
     await context.close();
   }
 } finally {
