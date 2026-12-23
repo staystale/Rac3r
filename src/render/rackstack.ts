@@ -1,6 +1,6 @@
 // render/rackstack.ts - a HOME'S RACK STACK drawn round at its exact size on the screen, on whole
-// pixels of the buffer it is drawn into (the stack sprite resampled at a fractional size made some stacks of a row look
-// different from the others and the rows wobble).
+// pixels of the buffer it is drawn into (the stack sprite resampled at a fractional size made
+// some stacks of a row look different from the others and the rows wobble).
 import { FIX } from "../core/fixes.ts";
 import { drawStackShadow } from './stackshadow.ts';
 import { roundStackSprite } from './tyresprite.ts';
