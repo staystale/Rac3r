@@ -2,10 +2,10 @@
 // The owner's flow (?hwtraffic=1&trafficlife=1): TEST MODE, ENDLESS ROADS, a road, the pickers,
 // LAUNCH; the player holds the throttle; every second the traffic is read - the vehicles and the
 // drivers near the player (within 100 m along the road), counted once each over SECONDS s.
-// GM4_STYLE=<mix>|<driving> picks (a preset name or none); GM4_SECONDS (default 60).
+// GM4_MIX and GM4_DRIVING pick (a preset name, or none); GM4_SECONDS (default 60).
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
-const [MIX, DRIVING] = (process.env.GM4_STYLE || '|').split('|');
+const MIX = process.env.GM4_MIX || '', DRIVING = process.env.GM4_DRIVING || '';
 const SECONDS = +(process.env.GM4_SECONDS || 60);
 const MIX_LABEL = { '': "TODAY'S", Mvan: 'MORE VANS', Mrig: 'MORE LORRIES', Mbus: 'MORE BUSES',
   Mquick: 'MORE QUICK CARS' };
