@@ -727,7 +727,30 @@ Stored light: tyre id + 4 wear figures (54 bytes JSON a set). Story events do no
   and the void while lifting off). FRAME TIME on the PC: only with nothing else on it (with the
   workers' browsers running even the idle menu read 100-150 ms); A/B of the fields on a quiet PC:
   same within noise (one 1.27 s spike at x4 CPU did not repeat).
-- MERGING PARALLEL WORKERS (12-22): two workers appending to the same tables (cars, tracks)
+- THE STORY FLY'S COUNTRYSIDE AND READYING (12-22/23, worker GF2, ?flylive; src/world/countryside.ts,
+  countryfields.ts, render/overviewjob.ts, render/landing.ts, game/hubscene.ts; docs in the testlist
+  'flylive'): beyond every level's floor, farmland instead of grey - a lattice of field lines
+  (jittered, seeded by the level id) cut into fields (the highway's kinds, border and hedge squares:
+  highway/fieldkinds.ts, hedgesquares.ts; some split in two, some turned, mostly greens, rare
+  rapeseed / plough), woods, copses and the odd lane, 700 m past the floor. DRAWN ONLY: nothing is a
+  zone, patch or prop of the level (cells are laid on demand from the view and kept, 240 at most);
+  the ground patches, the bush painter and the props painter take them in. The lift's overview is
+  two pictures: the sharp level one as before and a coarse ring one under it (1024 px wide; 4-6 MB;
+  2048 looked no different at the peak). READYING: the overview is painted a 256 px band a frame
+  while the menu race or the home idles (the first lift frame found it done in every run: lateLifts
+  0; before it painted the lot at once: worst frame 3333 ms at CPU x4); before the climb its tiles
+  (the views down to the tiles' hand-over zoom) and before the landing its overview and tiles are
+  painted and uploaded from timers while the hand-over picture glides over the new level (slice
+  30 ms, cap 1.4 s; the tiles' lagged step planned too), then the fade and the landing run.
+  MEASURED (PC, loaded: 4-6 frames a second even idle, so only the counts mean anything; CPU x1,
+  monza <-> home, 440x746, 3 runs a leg, frames flagged standInFrame and not under the picture):
+  old fly (round300) day 7, night 16 stand-in frames (22 of 23 on the way to the home); new fly
+  day 3, night 4 (4 on the way to the home at zoom 0.28-0.34, 3 on the way back at 0.16-0.17, the
+  readying capped: 11-42 of ~63 tiles unpainted at the landing; one more frame at zoom 1 before
+  a lift-off is the menu race's own tile pop). Zero needs a quiet PC and a phone.
+  TREES at the peak: the thickest wood 25 ms a frame at CPU x1 (87 at x4); in the far view (under
+  the tiles' hand-over zoom) the countryside's trees are two squares: 2 ms (2-3 at x4).
+  - MERGING PARALLEL WORKERS (12-22): two workers appending to the same tables (cars, tracks)
   conflict on every shared list; keep-both resolves most, but check list ends, closing brackets
   and duplicate keys by hand (tsc found each), and give each worker its OWN new file names up front.
 

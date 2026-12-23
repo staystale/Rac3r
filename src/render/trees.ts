@@ -183,8 +183,8 @@ export const farLook = (): FarLook => ({ season: seasonNow(), snowy: isSnowy() }
 /**
  * Draws a tree for a view far out (the Story fly's peak, where a tree is a few px and hundreds
  * are on the screen): its shadow and one square of its canopy, no branches or snow caps.
- * MEASURED (PC, CPU x1, the thickest wood at the peak): the whole tree 25 ms a frame, this far
- * one a third of that.
+ * MEASURED (PC, the thickest wood at the peak, a frame's draw calls): the whole trees 25 ms at
+ * CPU x1 and 87 at x4, these 2 and 3.
  * @param ctx the canvas (screen px)
  * @param x the tree's screen x
  * @param y the tree's screen y
