@@ -49,11 +49,14 @@ const where = await page.evaluate(async () => {
   const lab = await import('/src/lab.ts');
   const game = window.__game, sub = game.level.subtrack;
   const before = lab.querySubtrack(sub, game.car.x, game.car.y);
+  const record = game.car._driven ? { dist: Math.round(game.car._driven.dist),
+    sinceM: Math.round(game.car._driven.sinceM), held: !!game.car._driven.held } : null;
+  const joker = game.lastOnJoker ? Math.round(game.lastOnJoker.along) : null;
   game.reset();
   await new Promise((resolve) => setTimeout(resolve, 1200));
   const after = lab.querySubtrack(sub, game.car.x, game.car.y);
   return { before: Math.round(before.trackDist), offM: +before.dist.toFixed(1),
-    after: Math.round(after.trackDist) };
+    after: Math.round(after.trackDist), record, lastOnJoker: joker, lap: Math.round(sub.totalDist) };
 });
 fs.writeFileSync(`${out}/${level}-after-${WIDTH}x${HEIGHT}.png`, await page.screenshot());
 console.log('RESETSHOT', level, JSON.stringify(where));
