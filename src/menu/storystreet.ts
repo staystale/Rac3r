@@ -66,7 +66,7 @@ export function addStreetCard(menu: Menu, panel: HTMLElement, back: () => void):
  * @param back EVENTS again
  */
 export function showStreetOffers(menu: Menu, back: () => void): void {
-  const panel = pane(menu);
+  const panel = pane(menu, true);
   addElement(panel, 'h2', 'STREET RACES');
   addElement(panel, 'div', 'PICK ONE. THE FEE IS PAID ONCE; THE OFFERS CHANGE EVERY FEW HOURS.',
     'sub');
@@ -140,7 +140,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
  * @param back the list again
  */
 export function showStreetRace(menu: Menu, version: StreetVersion, back: () => void): void {
-  const panel = pane(menu), save = storyStore().save, car = carToDrive();
+  const panel = pane(menu, true), save = storyStore().save, car = carToDrive();
   addElement(panel, 'h2', version.name);
   addElement(panel, 'div', version.mood, 'sub');
   if (!save || !car) {
@@ -149,7 +149,11 @@ export function showStreetRace(menu: Menu, version: StreetVersion, back: () => v
     return;
   }
   const paid = stateAt(save, version.slot).paid.includes(version.key);
-  addRaceFacts(addElement(panel, 'div', '', 'picker'), version, car, paid);
+  const facts = addElement(panel, 'div', '', 'picker');
+  // (a short wide screen: the facts in two columns, so START RACE stays near)
+  if (window.innerWidth > window.innerHeight) facts.style.cssText = 'display:grid;'
+    + 'grid-template-columns:1fr 1fr;column-gap:20px;row-gap:4px';
+  addRaceFacts(facts, version, car, paid);
   addElement(panel, 'div', 'THE FEE IS PAID ONCE, NO REFUND. QUITTING KEEPS THE OFFER. IF THEY '
     + 'GET AWAY THE RACE ENDS UNPAID: RESTART INSTEAD. DAMAGE AND FINES COST.', 'sub');
   const blocked = isLocked(car) ? 'CAR DAMAGED' : !paid && save.money < version.fee

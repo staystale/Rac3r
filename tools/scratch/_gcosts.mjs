@@ -82,6 +82,10 @@ async function startRun(page, metresPerSecond) {
     await open.nth(counts.indexOf(Math.min(...counts))).click();
     await page.waitForTimeout(800);
     await shot(page, 'prerun');
+    if (process.env.GC_MENUS) {
+      await browser.close();
+      process.exit(0);
+    }
     panelSeen = await menuText(page);
     console.log(`${TAG} panel: ${panelSeen}`);
     await press(page, /START RACE/);
