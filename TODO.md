@@ -27,7 +27,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GE: reset not changed by openedge; the long throwback is the old shortcut hold (drivenspot.ts). Owner chose (a): ?resetrejoin; + report how shortcuts are treated today.
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
 - GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
-- GH: stickers polish b0ba954e (no roof, L/R/both doors, landscape fit) - NOT merged yet: proving the race number still shows (my review). Link HELD until stickers 100%.
+- GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
 - GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
 - GT2 (worker/drunk): DRUNK DRIVERS scale slight/very/asleep, fair (no own crashes), picker label.
 - GD (worker/codriver2): co-driver audit (every corner called), directions first, re-call after reset, reset lines (owner listens first).

@@ -385,8 +385,7 @@ export const TEST_LIST: TestEntry[] = [
     try: 'TEST garage: pick a spot (BONNET, BOOT / WING, WINDSCREEN STRIP, LEFT or RIGHT DOOR, '
       + 'BOTH DOORS), step TYPE and BRAND (NONE first): it shows on the lift as you go; none is '
       + 'ever on the race number. TOP / LEFT / RIGHT turn the car round: each door shows on its '
-      + 'own side, paint and rims in every view. TRY keeps '
-      + 'it for that car, then race: the stickers are on the car; a door or bonnet knocked off '
+      + 'own side (F1: PODS). TRY, then race: stickers on the car; a door or bonnet knocked off '
       + 'carries its sticker. STORY garage: STICKERS says they come from sponsor deals.',
     wrong: 'A sticker off the car or over the glass, the preview not changing with the view, a '
       + 'sticker lost on TRY, a sticker missing from a part that came off, text overlapping or '
