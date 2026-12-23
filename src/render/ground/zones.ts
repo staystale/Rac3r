@@ -228,7 +228,8 @@ function paintBand(groundCtx: GroundCtx, band: Zone[]) {
   if (!band.length || groundCtx.view.fillsOnGpu) return;
   const { view, PPMz, toScreenX, toScreenY } = groundCtx;
   const artId = zoneArtId(band[0]), art = groundCtx.SURFACE_ART[artId];
-  if (!art) return;
+  // (the lab's own surface has no art: it is the floor's colour)
+  if (art === undefined) return;
   const ppm = PPMz(), shown = viewBox(groundCtx);
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   view.ctx.beginPath();
@@ -243,6 +244,13 @@ function paintBand(groundCtx: GroundCtx, band: Zone[]) {
     maxY = Math.max(maxY, top + zone.h);
   }
   if (minX > maxX) return;
+  if (!art) {
+    view.ctx.save();
+    view.ctx.fillStyle = COL.floor;
+    view.ctx.fill();
+    view.ctx.restore();
+    return;
+  }
   fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(band[0], artId),
     box: [minX, minY, maxX, maxY] });
 }
@@ -551,6 +559,27 @@ function zonePatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], coun
 }
 
 /**
+ * A band zone (the floor's own ground past its edge) as a GPU patch: as any zone, or in the floor's
+ * colour where the surface has no art (the lab's).
+ *
+ * @param groundCtx the shared ground painter context
+ * @param zone the band zone
+ * @param list the patch list
+ * @param count how many are in use
+ * @returns how many are in use after it
+ */
+function bandPatches(groundCtx: GroundCtx, zone: Zone, list: GroundPatch[], count: number) {
+  if (groundCtx.SURFACE_ART[zoneArtId(zone)] !== null) {
+    return zonePatches(groundCtx, zone, list, count);
+  }
+  if (!isZoneOnScreen(groundCtx, zone, PATCH_MARGIN_M * groundCtx.PPMz())) return count;
+  const patch = nextPatch(list, count++);
+  Object.assign(patch, { x: zone.x, y: zone.y, w: zone.w, h: zone.h, rot: 0, radius: 0,
+    base: COL.floor, texture: null });
+  return count;
+}
+
+/**
  * The dried blocks of a ploughed field (world/fieldblocks.ts), each a patch over
  * the field with its dried look; the blocks still muddy are the field's own patch.
  *
@@ -589,7 +618,7 @@ export function listGroundPatches(groundCtx: GroundCtx, list: GroundPatch[]) {
   floorPatch(groundCtx, nextPatch(list, count++));
   if (base) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
-      for (const zone of cell.band) count = zonePatches(groundCtx, zone, list, count);
+      for (const zone of cell.band) count = bandPatches(groundCtx, zone, list, count);
       for (const zone of cell.zones) count = zonePatches(groundCtx, zone, list, count);
     });
   }
