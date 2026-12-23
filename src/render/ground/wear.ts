@@ -14,14 +14,9 @@ import { paintLayers, artBase, fillSurface } from "./art.ts";
 import { puddleWater } from "./covers.ts";
 import { cellCoverOnGpu, fieldLaysCell } from "../../world/coverfield.ts";
 import { paintDeckCovers } from "./deckcovers.ts";
-import { FIX } from "../../core/fixes.ts";
 
 // the group key of worn cells that are now standing water over a ground
 const PUDDLE_KEY = 'puddle|';
-// the group key of scenery water the tyres wiped (?oneliquid): drawn as round pools
-const WIPED_KEY = 'wiped|';
-// a wiped cell's rounded corner, a share of its side
-const POOL_ROUND = 0.4;
 
 // Dynamic surface wear patches: grass worn to short grass, dirt, and mud Drawn ON TOP OF the
 // track ribbon and ground, but UNDER the kerbs and marks! TWO PASSES around the covers. MEASURED
@@ -92,14 +87,12 @@ function groupWornCells(groundCtx: GroundCtx, cells: Iterable<WearCell>, pass: s
     if (px1 < 0 || px0 > view.W || py1 < 0 || py0 > view.H) continue;
     // cell.current! : set right after the cell is made; water is the wet surface art, the same
     // look as a wet zone and a puddle
-    const wiped = isWipedWater(cell, shows, pass);
-    const groupKey = groupKeyOf(cell, shows, wiped);
+    const groupKey = shows === 'wet' ? PUDDLE_KEY + cell.base : shows;
     let group = groups.get(groupKey);
     if (!group) groups.set(groupKey, (group = {
       r: [], bx0: Infinity, by0: Infinity, bx1: -Infinity, by1: -Infinity,
     }));
     group.r.push(px0, py0, px1 - px0, py1 - py0);
-    if (wiped) (group.cells ||= []).push(cell);
     // world bbox of the group, so its pattern is painted over these cells only. MEASURED
     // painting each group across the whole view (clip-only) cost the lab panels run
     // 236 -> 192 frames.
@@ -108,48 +101,7 @@ function groupWornCells(groundCtx: GroundCtx, cells: Iterable<WearCell>, pass: s
     group.by0 = Math.min(group.by0, cell.cy * WEAR_CELL);
     group.by1 = Math.max(group.by1, (cell.cy + 1) * WEAR_CELL);
   }
-  for (const group of groups.values()) group.pool = group.cells && poolCorners(group.cells);
   return groups;
-}
-
-/**
- * Whether a cell is scenery water the tyres wiped (?oneliquid): it shows the ground it has become
- * over the water the tiles painted.
- * @param cell the cell
- * @param shows what it shows now
- * @param pass 'base', 'cover' or null (a deck)
- * @returns true for wiped water, drawn as a round pool
- */
-function isWipedWater(cell: WearCell, shows: string, pass: string | null): boolean {
-  return FIX.oneliquid && pass === 'cover' && cell.orig === 'wet' && shows !== 'wet';
-}
-
-/**
- * The group a worn cell is painted in: by what it shows.
- * @param cell the cell
- * @param shows what it shows now
- * @param wiped whether it is wiped scenery water
- * @returns the group key
- */
-function groupKeyOf(cell: WearCell, shows: string, wiped: boolean): string {
-  if (shows === 'wet') return PUDDLE_KEY + cell.base;
-  return wiped ? WIPED_KEY + shows : shows;
-}
-
-/**
- * The corners of wiped cells that round off: a corner with no wiped neighbour on either side of it
- * (so neighbouring cells join into one pool).
- * @param cells the wiped cells
- * @returns per cell a bit mask: 1 top left, 2 top right, 4 bottom right, 8 bottom left
- */
-function poolCorners(cells: { cx: number; cy: number }[]): number[] {
-  const has = new Set(cells.map((cell) => cell.cx + ',' + cell.cy));
-  return cells.map(({ cx, cy }) => {
-    const north = has.has(cx + ',' + (cy - 1)), south = has.has(cx + ',' + (cy + 1));
-    const west = has.has((cx - 1) + ',' + cy), east = has.has((cx + 1) + ',' + cy);
-    return (north || west ? 0 : 1) | (north || east ? 0 : 2) | (south || east ? 0 : 4)
-      | (south || west ? 0 : 8);
-  });
 }
 
 /**
@@ -182,21 +134,12 @@ export function drawDeckWear(groundCtx: GroundCtx, cells: WearCell[], shiftCells
 function paintWearGroup(groundCtx: GroundCtx, groupKey: string, group: WearGroup) {
   // standing water: the ground under it, then the one puddle look over it
   const water = groupKey.startsWith(PUDDLE_KEY) ? groupKey.slice(PUDDLE_KEY.length) : null;
-  const rects = group.r, artId = water ?? groupKey.replace(WIPED_KEY, '');
+  const rects = group.r, artId = water ?? groupKey;
   const ctx = groundCtx.view.ctx;
   ctx.beginPath();
-  // one pixel-art square per cell, so worn ground reads as the stepped ruts of the art; a wiped
-  // liquid's cells (?oneliquid: group.pool) round their outer corners into one pool
+  // one pixel-art square per cell, so worn ground reads as the stepped ruts of the art
   for (let i = 0; i < rects.length; i += 4) {
-    const corners = group.pool ? group.pool[i / 4] : 0;
-    if (!corners || !ctx.roundRect) {
-      ctx.rect(rects[i], rects[i + 1], rects[i + 2], rects[i + 3]);
-      continue;
-    }
-    const radius = rects[i + 2] * POOL_ROUND;
-    ctx.roundRect(rects[i], rects[i + 1], rects[i + 2], rects[i + 3],
-      [corners & 1 ? radius : 0, corners & 2 ? radius : 0, corners & 4 ? radius : 0,
-        corners & 8 ? radius : 0]);
+    ctx.rect(rects[i], rects[i + 1], rects[i + 2], rects[i + 3]);
   }
   fillSurface(groundCtx, {
     base: artBase(groundCtx, artId, '#6b5644'), layersId: artId,
