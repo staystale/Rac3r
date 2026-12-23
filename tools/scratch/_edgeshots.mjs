@@ -1,12 +1,12 @@
 // _edgeshots.mjs - ?openedge pictures: the car parked at a spot of a level (default: on the floor's
-// east edge) with the switch on, at one size. OUT=<dir> SHOTS="lab,storyhub,blightyrx@-244,524"
+// east edge) with the switch on, at one size. OUT=<dir> SHOTS="lab;storyhub;blightyrx@-244,524"
 // SWITCH=0 for the box as it was. node tools/scratch/_edgeshots.mjs 844x390
 import fs from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const [WIDTH, HEIGHT] = (process.argv[2] || '844x390').split('x').map(Number);
 const out = process.env.OUT || 'tools/scratch/edgeshots';
-const shots = (process.env.SHOTS || 'lab').split(',');
+const shots = (process.env.SHOTS || 'lab').split(';');
 const query = process.env.SWITCH === '0' ? '' : '&openedge=1';
 fs.mkdirSync(out, { recursive: true });
 const server = await startServer();
