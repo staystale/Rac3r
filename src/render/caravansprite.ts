@@ -97,6 +97,28 @@ function paintBody(pen: Pen, bodyPx: number, widthPx: number,
 }
 
 /**
+ * Draws the drawbar and coupling flat, in a context at the body's middle turned to its heading
+ * (1 unit a sprite px): the A-frame from the body's front corners to the pin, whatever the body's
+ * tilt - so the hitch always shows and stays on the car's ball (or lies where the pin let go).
+ * @param ctx the context, at the body's centre of gravity, turned, scaled to sprite px
+ * @param spec the towed body's spec (len, wid: the body; tow.drawAheadM: half the drawbar, m)
+ */
+export function drawFlatDrawbar(ctx: CanvasRenderingContext2D, spec: RenderCarSpec): void {
+  const tow = (spec as RenderCarSpec & { tow: { drawAheadM: number } }).tow;
+  const bodyPx = Math.round(spec.len * SPRITE_PPM), barPx = Math.round(2 * tow.drawAheadM
+    * SPRITE_PPM), mid = Math.round((Math.round(spec.wid * SPRITE_PPM) | 1) / 2 - 0.5);
+  const pen: Pen = {
+    block: (x, y, width, height, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(x) - bodyPx / 2, Math.round(y) - mid, Math.round(width),
+        Math.round(height));
+    },
+    clear: () => undefined,
+  };
+  paintDrawbar(pen, bodyPx, barPx, mid);
+}
+
+/**
  * The caravan's sprite: its body and drawbar on one canvas.
  * @param spec the towed body's spec (len, wid: the body; tow.drawAheadM: half the drawbar, m)
  * @returns the sprite, body plus drawbar long

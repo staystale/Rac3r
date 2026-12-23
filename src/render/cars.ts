@@ -33,6 +33,7 @@ import type {
   Cam, CarSprite, RenderCar, RenderCarSpec, RenderCone, SilCanvas, View,
 } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { drawFlatDrawbar } from './caravansprite.ts';
 import { clipToBodyColumns } from './armtuck.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
@@ -559,6 +560,46 @@ function drawRoofFlaps(ctx: CanvasRenderingContext2D, raised: number, sprite: Ca
 const towAheadPx = (spec: RenderCarSpec): number =>
   ((spec as { tow?: { drawAheadM: number } }).tow?.drawAheadM ?? 0) * SPRITE_PPM;
 
+// a towed body's sprite without its drawbar, per sprite (for the rolled body)
+const BODY_ONLY = new WeakMap<object, CarSprite>();
+
+/**
+ * A towed body's sprite cut to its body (the drawbar is drawn apart when it rolls).
+ * @param spec the body as drawn
+ * @param sprite its whole sprite
+ * @returns the body alone, its centre the body's centre of gravity
+ */
+function towBodySprite(spec: RenderCarSpec, sprite: CarSprite): CarSprite {
+  const kept = BODY_ONLY.get(sprite.c);
+  if (kept) return kept;
+  const bodyPx = Math.round(spec.len * SPRITE_PPM), canvas = trackCanvas(
+    document.createElement('canvas'));
+  canvas.width = bodyPx + 4;
+  canvas.height = sprite.c.height;
+  canvas.getContext('2d')!.drawImage(sprite.c, 0, 0);
+  const out = { c: canvas as CarSprite['c'], Lp: bodyPx, Wp: sprite.Wp };
+  BODY_ONLY.set(sprite.c, out);
+  return out;
+}
+
+/**
+ * A rolled or tipping car, as a body in its real shape (render/rollbody.ts); a towed body's body
+ * alone, its drawbar drawn flat after it so it always shows whole, at the ball.
+ * @param carsCtx the shared view and helpers
+ * @param car the car
+ * @param spec the car as drawn
+ * @param sprites its sprite and its clean one
+ * @param shOff px the shadow is offset
+ */
+function drawRolledCar(carsCtx: CarsContext, car: RenderCar, spec: RenderCarSpec,
+  sprites: [CarSprite, CarSprite], shOff: number) {
+  const isTow = !!(spec as { tow?: object }).tow;
+  drawRolledBody(carsCtx.view.ctx, car, spec, isTow
+    ? [towBodySprite(spec, sprites[0]), towBodySprite(spec, sprites[1])] : sprites, shOff);
+  if (isTow) drawFlatDrawbar(carsCtx.view.ctx, spec);
+  drawDeckCars(carsCtx, car);
+}
+
 /**
  * Draw one car: shadow, wheels (by their air), body and lamps (or the rolled faces).
  * @param carsCtx the shared view and helpers
@@ -590,9 +631,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   const shadow = shadowLook(spec), shOff = shadow.offsetPx + (car.pitLift || 0) * 2;
   notePlayerDraw(car, sprite.c, toScreenX(car.x), toScreenY(car.y), heading, PPMz(), shadow.alpha);
   if (car.roll && car.roll.phi) {
-    // rolled: as a body in its real shape (render/rollbody.ts)
-    drawRolledBody(view.ctx, car, spec, [sprite, sp0], shOff);
-    drawDeckCars(carsCtx, car);
+    drawRolledCar(carsCtx, car, spec, [sprite, sp0], shOff);
     view.ctx.restore();
     return;
   }
