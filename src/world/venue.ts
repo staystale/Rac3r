@@ -26,7 +26,7 @@ import { VENUE_ROAD_M, distToLine, isNearLine, kerbOut, lineLength, pointAlong }
   from "./venuegeo.ts";
 import { laneBehindPole, laneSpawn, venueJoker, venueStartLane } from "./venuejoker.ts";
 import { insideKerb, insideLine, nearWater } from "./venueoval.ts";
-import { STACK_RADIUS_M, tyreStep } from "../core/tyresize.ts";
+import { STACK_RADIUS_M } from "../core/tyresize.ts";
 import type { Barrier, Bump, Camber, Cone, Cover, Lane, Level, Paint, Point, Subtrack }
   from "./types.ts";
 
@@ -585,9 +585,6 @@ export function tidyLoose(cones: Cone[], barriers: Barrier[], sub: Subtrack,
   return kept;
 }
 
-// m: the closing rows' tyres are laid this far apart (?realtyres: a tyre and its gap)
-const CLOSURE_STEP_M = tyreStep(0.95);
-
 /**
  * The tyre row across an unraced piece: the first place along it from CLOSE_IN_M where every
  * tyre stands CLOSE_CLEAR_M clear of the raced road, its kerb included (where the two part at a
@@ -611,7 +608,7 @@ function closureRow(line: Point[], sub: Subtrack, half: number, laid: Cone[]): C
     const spot = pointAlong(line, along);
     if (!spot) return null;
     const row: Cone[] = [];
-    for (let across = -half + 0.5; across <= half - 0.5; across += CLOSURE_STEP_M)
+    for (let across = -half + 0.5; across <= half - 0.5; across += 0.95)
       row.push({ x: spot.x + spot.nx * across, y: spot.y + spot.ny * across, kind: 'tyrestack' });
     return row;
   };

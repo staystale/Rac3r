@@ -1,6 +1,7 @@
 // render/rackstack.ts - a HOME'S RACK STACK drawn round at its exact size on the screen, on whole
-// device pixels (the stack sprite resampled at a fractional size made some stacks of a row look
-// different from the others and the rows wobble).
+// pixels of the buffer it is drawn into (the stack sprite resampled at a fractional size made
+// some stacks of a row look different from the others and the rows wobble).
+import { FIX } from "../core/fixes.ts";
 import { drawStackShadow } from './stackshadow.ts';
 import { roundStackSprite } from './tyresprite.ts';
 import type { MakeSprite } from './tyresprite.ts';
@@ -20,15 +21,17 @@ const PICK_RING = '#ffd23a', PICK_RING_PX = 2, PICK_GAP_PX = 3;
  */
 export function drawRackStack(view: { ctx: CanvasRenderingContext2D; dpr: number }, unit: number,
   cone: RenderCone, make: MakeSprite): boolean {
-  const sprite = roundStackSprite(make, cone, unit * view.dpr);
+  // ?realtyres: the context's own scale (the world is drawn at the art buffer's resolution)
+  const grid = FIX.realtyres ? view.ctx.getTransform().a || 1 : view.dpr;
+  const sprite = roundStackSprite(make, cone, unit * grid);
   if (cone.tyres) drawStackShadow(view.ctx, unit, cone.tyres);
-  const side = sprite.size / view.dpr;
+  const side = sprite.size / grid;
   view.ctx.drawImage(sprite.c, -side / 2, -side / 2, side, side);
   if (cone.picked) {
     view.ctx.strokeStyle = PICK_RING;
-    view.ctx.lineWidth = PICK_RING_PX / view.dpr;
+    view.ctx.lineWidth = PICK_RING_PX / grid;
     view.ctx.beginPath();
-    view.ctx.arc(0, 0, side / 2 + PICK_GAP_PX / view.dpr, 0, Math.PI * 2);
+    view.ctx.arc(0, 0, side / 2 + PICK_GAP_PX / grid, 0, Math.PI * 2);
     view.ctx.stroke();
   }
   return true;

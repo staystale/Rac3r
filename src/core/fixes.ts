@@ -402,7 +402,7 @@ export const FIX = {
   tyrebrand: atLoad('tyrebrand'),
   // ?realtyres=1 (owner 12-23: a wheel that comes off looks small beside the track's tyres): every
   // tyre lying on its side - wall, stack, loose tyre - is a real 0.70 m across and its contact
-  // radius is its drawn one (core/tyresize.ts); the wall generators lay them 0.75 m apart; a
+  // radius is its drawn one (core/tyresize.ts); walls keep their places; a
   // thrown wheel keeps exactly its size on the car, drawn by the same painter with its rim, its
   // spokes, its tread and its fitted tyre's brand strip, and the RIMS screen shows that wheel;
   // each tyre kind has its own tread, on mounted wheels and lying tyres (render/treadlook.ts); off,

@@ -3,7 +3,10 @@
 import { SPRITE_PPM } from "./shared.ts";
 import { FIX } from "../core/fixes.ts";
 import { TYRE_DIA_M, TYRE_RIM_SHARE } from "../core/tyresize.ts";
-import { STOCK_RIM, drawWheelFace, faceSize, realWheel } from "./wheelface.ts";
+import {
+  STOCK_RIM, drawWheelFace, faceSize, paintDisc, paintSteelCentre, realWheel,
+} from "./wheelface.ts";
+import type { WheelGeo } from "./wheelface.ts";
 import { treadStrip } from "./treadlook.ts";
 import type { TreadKind } from "./treadlook.ts";
 import { paintBrandArc, toneBrand } from "./tyrebrand.ts";
@@ -37,28 +40,51 @@ export function pdisc(ctx: CanvasRenderingContext2D, size: number, radius: numbe
  * @returns the sprite
  */
 function bareTyreSprite(make: MakeSprite, stack: boolean): ObjSprite {
-  // (?realtyres: the same rings at the real tyre's size)
-  const grow = FIX.realtyres ? REAL_OUTER_PX / (stack ? 8.2 : 7.2) : 1;
-  const side = FIX.realtyres ? REAL_SIZE_PX : 17;
-  return make((stack ? 'tyre-stack-bare' : 'tyre-flat-bare') + (FIX.realtyres ? '|real' : ''),
-    side, (ctx, size) => {
-      pdisc(ctx, size, (stack ? 8.2 : 7.2) * grow, '#0f1014');
-      pdisc(ctx, size, (stack ? 7.2 : 6.3) * grow, '#2a2c33');
-      pdisc(ctx, size, (stack ? 5.6 : 4.8) * grow, '#1d1f25');
-      ctx.globalCompositeOperation = 'destination-out';
-      pdisc(ctx, size, (stack ? 4.6 : 3.9) * grow, '#000');
-      ctx.globalCompositeOperation = 'source-over';
-      if (stack) {
-        ctx.fillStyle = '#4a4e58';
-        const first = Math.round(4 * grow), last = Math.round(13 * grow);
-        for (let x = first; x < last; x++) ctx.fillRect(x, Math.round(2 * grow), 1, 1);
-      }
+  if (FIX.realtyres) return realBareSprite(make, stack);
+  return make(stack ? 'tyre-stack-bare' : 'tyre-flat-bare', 17, (ctx, size) => {
+    pdisc(ctx, size, stack ? 8.2 : 7.2, '#0f1014');
+    pdisc(ctx, size, stack ? 7.2 : 6.3, '#2a2c33');
+    pdisc(ctx, size, stack ? 5.6 : 4.8, '#1d1f25');
+    ctx.globalCompositeOperation = 'destination-out';
+    pdisc(ctx, size, stack ? 4.6 : 3.9, '#000');
+    ctx.globalCompositeOperation = 'source-over';
+    if (stack) {
+      ctx.fillStyle = '#4a4e58';
+      for (let x = 4; x < 13; x++) ctx.fillRect(x, 2, 1, 1);
+    }
+  });
+}
+
+/**
+ * ?realtyres: a bare tyre (no wheel in it) at the real size: three smooth rings, each a pixel
+ * wide, round the hole the ground shows through; a stack's top tyre has its glint.
+ * @param make the sprite cache
+ * @param stack a stack of them
+ * @returns the sprite
+ */
+function realBareSprite(make: MakeSprite, stack: boolean): ObjSprite {
+  return make((stack ? 'tyre-stack-bare' : 'tyre-flat-bare') + '|real', REAL_SIZE_PX,
+    (ctx, size) => {
+      const outer = REAL_OUTER_PX;
+      paintDisc(ctx, size, outer, '#0f1014');
+      paintDisc(ctx, size, outer - 1, '#2a2c33');
+      paintDisc(ctx, size, outer - 2, '#1d1f25');
+      paintDisc(ctx, size, outer - 2.9, null);
+      if (!stack) return;
+      ctx.fillStyle = '#4a4e58';
+      const mid = (size - 1) / 2;
+      for (let x = -2; x <= 2; x++) ctx.fillRect(Math.round(mid + x), 1, 1, 1);
     });
 }
 
 // ?realtyres: the lying tyre's face (the same painter as a thrown wheel's), its size in px
 const REAL_GEO = realWheel(TYRE_DIA_M, TYRE_DIA_M * TYRE_RIM_SHARE, SPRITE_PPM);
 const REAL_SIZE_PX = faceSize(REAL_GEO), REAL_OUTER_PX = REAL_GEO.outer;
+
+// the rack stack's steel centre: light, so a small stack reads as a tyre round a bright rim
+const RACK_STEEL = '#a6acb8';
+// a rack stack this many px across or fewer is drawn as the plain tiny disc
+const TINY_STACK_PX = 9;
 
 // the rubber's two colours (tread edge, sidewall) at each wear level: new, worn, nearly gone
 // (greyer and paler as the rubber fades)
@@ -125,6 +151,45 @@ function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
 }
 
 /**
+ * ?realtyres: a home's rack stack is the track tyres' own lying-tyre sprite, scaled by whole
+ * device pixels with hard pixels, so every stack of a row is the same and it matches the track.
+ * @param make the sprite cache
+ * @param cone the stack (its wear, brand and tread)
+ * @param pxPerSpritePx device px one sprite px covers on screen
+ * @returns the sprite, a whole number of device px across
+ */
+function scaledRealStack(make: MakeSprite, cone: RenderCone, pxPerSpritePx: number): ObjSprite {
+  const geo = realWheel(TYRE_DIA_M, TYRE_DIA_M * TYRE_RIM_SHARE, SPRITE_PPM * pxPerSpritePx);
+  const size = Math.max(5, faceSize(geo));
+  if (size <= TINY_STACK_PX) return tinyRealStack(make, cone, size, geo.outer);
+  return make('rack-real|' + size + '|' + realKey(true, cone), size,
+    (ctx) => paintRealTyre(ctx, size, geo, true, cone, true));
+}
+
+/**
+ * ?realtyres: a rack stack only a few pixels across: a dark ring, a whole light steel centre
+ * and one pixel of the brand colour on the ring (a wheel face has no room at this size).
+ * @param make the sprite cache
+ * @param cone the stack (its wear and brand)
+ * @param size the pixels across the grid
+ * @param outer the tyre's own radius, px
+ * @returns the sprite
+ */
+function tinyRealStack(make: MakeSprite, cone: RenderCone, size: number,
+  outer: number): ObjSprite {
+  const worn = wearLevel(cone.wear), brand = cone.brand;
+  const key = 'rack-tiny|' + size + '|' + outer.toFixed(1) + '|' + worn + (brand || '');
+  return make(key, size, (ctx) => {
+    const half = Math.max(2.5, outer), mid = (size - 1) / 2;
+    paintDisc(ctx, size, half, WORN_RUBBER[worn][0]);
+    paintDisc(ctx, size, half - 1, WORN_RUBBER[worn][1]);
+    paintDisc(ctx, size, half - 1.6, RACK_STEEL);
+    ctx.fillStyle = brand ? toneBrand(brand, '#2a2c33') : '#f2c94c';
+    ctx.fillRect(Math.round(mid + half * 0.4), Math.round(mid - half) + 1, 1, 1);
+  });
+}
+
+/**
  * A tyre stack drawn round at its exact size on screen (a home's rack stack): the same rings as
  * the stack sprite - dark tread rim, sidewall, lighter hub, the hole - painted with arcs at the
  * device pixels it will cover, so no resampling makes one stack differ from another.
@@ -135,6 +200,7 @@ function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
  */
 export function roundStackSprite(make: MakeSprite, cone: RenderCone,
   pxPerSpritePx: number): ObjSprite {
+  if (FIX.realtyres) return scaledRealStack(make, cone, pxPerSpritePx);
   const worn = wearLevel(cone.wear), brand = cone.brand;
   const half = Math.max(2, Math.round(8.5 * pxPerSpritePx));
   const key = 'rack-stack|' + half + '|' + worn + (brand ? '|' + brand : '');
@@ -171,6 +237,17 @@ export function roundStackSprite(make: MakeSprite, cone: RenderCone,
 }
 
 /**
+ * The cache key of a real-size lying tyre or stack.
+ * @param stack a stack (else a tyre)
+ * @param cone the tyre (its wear, brand, tread)
+ * @returns the key
+ */
+function realKey(stack: boolean, cone?: RenderCone): string {
+  return 'real-' + (stack ? 'stack' : 'flat') + '|' + wearLevel(cone?.wear) + '|'
+    + ((cone?.tread as TreadKind | undefined) ?? 'road') + (cone?.brand ? '|' + cone.brand : '');
+}
+
+/**
  * ?realtyres: a tyre or stack lying on its side at the real size, by the thrown wheel's own
  * painter: tread ring, sidewall, the brand's arc, the steel rim and its hub, the hole.
  * @param make the sprite cache
@@ -179,24 +256,36 @@ export function roundStackSprite(make: MakeSprite, cone: RenderCone,
  * @returns the sprite
  */
 function realLyingSprite(make: MakeSprite, stack: boolean, cone?: RenderCone): ObjSprite {
-  const worn = wearLevel(cone?.wear), brand = cone?.brand;
-  const tread = (cone?.tread as TreadKind | undefined) ?? 'road';
-  const key = 'real-' + (stack ? 'stack' : 'flat') + '|' + worn + '|' + tread
-    + (brand ? '|' + brand : '');
-  return make(key, REAL_SIZE_PX, (ctx, size) => {
-    drawWheelFace(ctx, size, STOCK_RIM, '', REAL_GEO, brand, tread, WORN_RUBBER[worn] as
-      [string, string]);
-    if (!stack) return;
-    const mid = (size - 1) / 2;
-    ctx.fillStyle = '#4a4e58';
-    const top = Math.round(mid - REAL_OUTER_PX + 0.6);
-    for (let x = -3; x <= 3; x++) ctx.fillRect(Math.round(mid + x), top, 1, 1);
-    if (!brand) {
-      ctx.fillStyle = '#f2c94c';
-      ctx.fillRect(Math.round(mid + REAL_OUTER_PX * 0.6),
-        Math.round(mid - REAL_OUTER_PX * 0.3), 1, 2);
-    }
-  });
+  return make(realKey(stack, cone), REAL_SIZE_PX,
+    (ctx, size) => paintRealTyre(ctx, size, REAL_GEO, stack, cone));
+}
+
+/**
+ * Paints a real-size lying tyre on a grid, at any scale: the thrown wheel's painter.
+ * @param ctx the sprite's context
+ * @param size the grid's side, px
+ * @param geo the face (radii in px)
+ * @param stack a stack (the glint on its top tyre and the sponsor fleck)
+ * @param cone the tyre (its wear, brand, tread)
+ */
+function paintRealTyre(ctx: CanvasRenderingContext2D, size: number, geo: WheelGeo,
+  stack: boolean, cone?: RenderCone, isSteelCentre = false): void {
+  const brand = cone?.brand, tread = (cone?.tread as TreadKind | undefined) ?? 'road';
+  drawWheelFace(ctx, size, STOCK_RIM, '', geo, brand, tread, WORN_RUBBER[wearLevel(cone?.wear)] as
+    [string, string]);
+  if (isSteelCentre) paintSteelCentre(ctx, size, geo, RACK_STEEL);
+  if (!stack) return;
+  const mid = (size - 1) / 2, wide = Math.max(1, Math.round(geo.outer / 6));
+  ctx.fillStyle = '#4a4e58';
+  const top = Math.round(mid - geo.outer + 0.6);
+  for (let x = -Math.round(geo.outer / 2); x <= Math.round(geo.outer / 2); x++) {
+    ctx.fillRect(Math.round(mid + x), top, 1, wide);
+  }
+  if (!brand) {
+    ctx.fillStyle = '#f2c94c';
+    ctx.fillRect(Math.round(mid + geo.outer * 0.6), Math.round(mid - geo.outer * 0.3), wide,
+      2 * wide);
+  }
 }
 
 /**

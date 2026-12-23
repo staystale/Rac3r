@@ -64,6 +64,7 @@ export type LevelObj = Cone & {
   tyres?: number;   // a tyre stack's own height in tyres (else its place picks 1-4)
   wear?: number;   // a tyre stack's wear 0 (new) .. 1 (gone)
   brand?: string;   // ?tyrebrand: the brand's colour the stack carries
+  tread?: string;   // ?realtyres: a home stack's tread kind (render/treadlook.ts)
   rack?: number;   // the rack set a home's stack stands for (game/hubrack.ts)
   picked?: boolean;   // the stack the TYRE RACK looks at
 };
