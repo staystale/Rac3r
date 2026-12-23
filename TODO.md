@@ -30,7 +30,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
 - GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
 - GT2: DRUNK DRIVERS MERGED 0ec8ffd8 (asleep hit ~1 per 100 drifts, small sample - tell owner).
-- GD (worker/codriver2): co-driver audit (every corner called), directions first, re-call after reset, reset lines (owner listens first).
+- GD: co-driver MERGED 246d826b (?codriverfirst: directions first, re-call after RESET, reset line). Reset clips on _listen/codriver-reset.html for the owner. Next: call cuts a reaction when needed; 4 uncalled bends proposal (sweaty-lamb 1654, turini-1 2098, turini-2 2264, safari 3260). Audit: 26 stages with notes, 536 calls, 0 missing clips; 673/677 bends called.
 - GF2: biome part 1 MERGED 02508337 (wider blend, no desert bushes, owner list). Now: edge band follows the biome (green stripe in Dakar) PRIO=1 for the link; then sharpness, drive test, frame time.
 - OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
 
