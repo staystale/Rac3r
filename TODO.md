@@ -17,7 +17,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
 
 ## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
-- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check).
+- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). CHECK fm76b PASSED at 49dfac4f (hashes same, verify OK, fmload none).
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
 - GM4 (worker/hwrun?): traffic style reaches cars but too weak (owner asked: x100 buses / 70% drift 1.4 m 6 s / 70% hesitant 25% dip - awaiting answer); snap-back FIXED 7ed22670 (simhash pending); then run lengths 3-12 km, 3 offers, quit/re-race free.
 - GL: oil/fuel/milk small squares MERGED 20ce5b51 (?oneliquid); now the alley WATER lane, scenery water and rain puddles the same way, + simhash + mask timing. On done: REMIND owner re itch (ask).
