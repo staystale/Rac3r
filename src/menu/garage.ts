@@ -36,7 +36,7 @@ import { TRAILER_CHOICES, isTractorId } from '../physics/trailer.ts';
 import { showUpgrades } from './upgrades.ts';
 import { addTowRow } from './towrow.ts';
 import { showStickerShop } from './stickershop.ts';
-import { addCarView } from './carview.ts';
+import { addCarView, addTwoColumns } from './carview.ts';
 import { storyLivery } from '../story/stickerdeals.ts';
 import { addStatSections } from './statsections.ts';
 import {
@@ -376,8 +376,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     spokes: '', num: 0 };
   const cur: ShopLivery = { ...stockLivery, ...((menu.profile.livery || {})[carId] || {}) };
   addElement(panel, 'h2', (rimsMode ? 'RIMS · ' : 'PAINT · ') + car.name);
-  const box = addElement(panel, 'div', '', 'garage'), left = addElement(box, 'div', ''),
-    right = addElement(box, 'div', '');
+  const { left, right } = addTwoColumns(panel);
   // (the lift with its TOP / LEFT / RIGHT views: menu/carview.ts, shared with the sticker editor)
   const view = rimsMode ? null : addCarView(menu, left, carId);
   const rows: [keyof ShopLivery, HTMLButtonElement[]][] = [];
@@ -413,7 +412,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     row('SECOND', 'trim', picks);
     row('THIRD', 'third', picks);
   }
-  const buttonRow = addElement(panel, 'div', '', 'row');
+  const buttonRow = addElement(left, 'div', '', 'row o3');
   addButton(menu, buttonRow, 'STOCK', () => {
     Object.assign(cur, rimsMode ? { rims: '', spokes: '' } : { ...stockLivery, rims: cur.rims,
       spokes: cur.spokes });
@@ -427,7 +426,7 @@ function showPaintShop(menu: Menu, rimsMode = false) {
   }, 'go');
   // BUY (keeps it for story) comes with story mode's money - shown, greyed
   addButton(menu, buttonRow, 'BUY', () => {}, '', true, 'STORY');
-  addButton(menu, panel, '◀ BACK', () => showGarage(menu));
+  addButton(menu, left, '◀ BACK', () => showGarage(menu), 'o3');
   showLivery();
 }
 

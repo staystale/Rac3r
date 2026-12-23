@@ -4,7 +4,7 @@
 // paint is kept, and it is worn in races. TEST garage: any approved sponsor or maker sticker.
 // STORY garage: only those a sponsor deal has given you (story/stickerdeals.ts), none yet.
 import { addButton, addElement, addPane, addStepRow } from './widgets.ts';
-import { addCarView } from './carview.ts';
+import { addCarView, addTwoColumns } from './carview.ts';
 import { MENU_COL } from './palette.ts';
 import { saveProfile } from './profile.ts';
 import { storyStore } from '../story/store.ts';
@@ -70,9 +70,10 @@ function editStickers(menu: Menu, editor: Editor): void {
   const saved = (menu.profile.livery || {})[carId] || {};
   const worn: CarStickers = cleanStickers(saved.stickers);
   const state = { spot: spots[0].id, tier: 0 };
-  // (two columns on a wide screen, as the paint shop: the car left, the choices right)
-  const body = addElement(panel, 'div', '', 'garage'), left = addElement(body, 'div', '');
-  const right = addElement(body, 'div', '');
+  // (two columns on a wide screen, as the paint shop: the car and its swatch left, the choices
+  // and the buttons right; one stack on a tall one)
+  const { body, left, right } = addTwoColumns(panel);
+  body.classList.add('stk');
   const view = addCarView(menu, left, carId);
   const spotRow = addElement(right, 'div', '');
   spotRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px';
@@ -89,7 +90,8 @@ function editStickers(menu: Menu, editor: Editor): void {
   const thumb = trackCanvas(document.createElement('canvas'));
   thumb.style.cssText = 'image-rendering:pixelated;align-self:center;margin:6px auto;'
     + 'background:#23262e;border:2px solid #000';
-  right.appendChild(thumb);
+  thumb.classList.add('o3');
+  left.appendChild(thumb);
   const inTier = () => brands.filter((brand) => !TIER_NAMES[state.tier][0]
     || brand.tier === TIER_NAMES[state.tier][0]);
   // (the spot's sticker; NONE first, then the tier's brands)
@@ -119,7 +121,7 @@ function editStickers(menu: Menu, editor: Editor): void {
     drawThumb(thumb, brand ? sponsorImage(brand.id, 'sticker') : null);
     view.show({ ...saved, stickers: { ...worn }, num: 0 });
   }
-  const buttonRow = addElement(panel, 'div', '', 'row');
+  const buttonRow = addElement(right, 'div', '', 'row o4');
   addButton(menu, buttonRow, 'CLEAR ALL', () => {
     for (const spot of STICKER_SPOTS) delete worn[spot.id];
     refresh();
@@ -130,7 +132,7 @@ function editStickers(menu: Menu, editor: Editor): void {
     saveProfile(menu.profile);
     editor.back();
   }, 'go');
-  addButton(menu, panel, '◀ BACK', editor.back);
+  addButton(menu, buttonRow, '◀ BACK', editor.back);
   refresh();
 }
 
