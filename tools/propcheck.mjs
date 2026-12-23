@@ -8,11 +8,12 @@
 // rings, each its own radius) and every other light's. node tools/propcheck.mjs
 import * as L from '../src/lab.ts';
 import { planLamps, cornerTyres } from '../src/world/lampplan.ts';
+import { FLAT_RADIUS_M, STACK_RADIUS_M } from '../src/core/tyresize.ts';
 
 // m: a pylon's drawn footprint round its foot (render/props/buildings.ts drawPylon: its base 0.9 m, its heads to 0.75 m, its shadow);
 // a street light's post; a loose object's radius by kind (cones.ts radiusOf), else LOOSE_M
 const LAMP_FLOOD_M = 1.2, LAMP_STREET_M = 0.3, LOOSE_M = 0.5;
-const LOOSE_R = { tyrestack: 0.48, tyre: 0.42, flag: 0.35, bale: 0.8, cone: 0.27, caravan: 2.4, podium: 1.7, banger: 2.1 };
+const LOOSE_R = { tyrestack: STACK_RADIUS_M, tyre: FLAT_RADIUS_M, flag: 0.35, bale: 0.8, cone: 0.27, caravan: 2.4, podium: 1.7, banger: 2.1 };
 
 /** Every light of the current level with its footprint radius. */
 function levelLights() {

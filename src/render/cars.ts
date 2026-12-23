@@ -6,6 +6,7 @@ import {
   partRegion, cutPart, flatPart, withoutParts, isBare, drawnBit,
 } from "./carparts.ts";
 import { SPRITE_PPM } from "./shared.ts";
+import { drawTread, treadKey } from "./treadlook.ts";
 import { hidesLamp } from './riglamps.ts';
 import { DAYLIGHT } from "../world/daylight.ts";
 import { REVERSE_LAMP, isReversing } from "./reverselights.ts";
@@ -208,6 +209,7 @@ function drawCarWheel(
     view.ctx.restore();
     return;
   }
+  if (drawTread(view.ctx, spec.tyre, tyreLen, tyreWid, 0, 0)) { view.ctx.restore(); return; }
   view.ctx.fillStyle = '#16171c';
   view.ctx.fillRect(-tyreLen / 2, -tyreWid / 2, tyreLen, tyreWid);
   view.ctx.fillStyle = '#3a3d47';
@@ -670,7 +672,7 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
 function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   const { pixelCar, faceCache } = carsCtx;
   const key = 'wheels:' + spec.id + spec.paint + spec.trim + (spec.third || '') + (spec.rim || '')
-    + (spec.num || 0) + (spec.looks || '');
+    + (spec.num || 0) + (spec.looks || '') + treadKey(spec.tyre);
   if (faceCache.has(key)) return faceCache.get(key);
   const carSpec = drawnSpec(spec), sprite = pixelCar(carSpec);
   const halfWidth = wheelMetrics(carSpec, sprite).halfWidth;
@@ -694,6 +696,7 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
       drawWishbones(gctx, carSpec, axleX, side, 0, axleHalf);
       gctx.restore();
     }
+    if (drawTread(gctx, carSpec.tyre, tyreLen, tyreWid, x, y)) continue;
     gctx.fillStyle = '#16171c';
     gctx.fillRect(x - tyreLen / 2, y - tyreWid / 2, tyreLen, tyreWid);
     gctx.fillStyle = '#3a3d47';

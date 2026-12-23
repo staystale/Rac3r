@@ -23,6 +23,16 @@ const tints = new Map<string, Map<string, string>>();
  */
 export function brandColourOf(tyre: { brand: string } | null | undefined): string | null {
   if (!FIX.tyrebrand) return null;
+  return fittedBrandColour(tyre);
+}
+
+/**
+ * The brand colour of a tyre whatever ?tyrebrand says (a thrown wheel and the RIMS screen under
+ * ?realtyres show the fitted tyre's).
+ * @param tyre the tyre (null or none: the stock set)
+ * @returns the brand's colour
+ */
+export function fittedBrandColour(tyre: { brand: string } | null | undefined): string | null {
   return BRAND_COLOUR.get(tyre ? tyre.brand : STOCK_BRAND) ?? null;
 }
 

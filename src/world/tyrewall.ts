@@ -5,6 +5,7 @@ import { qsHintSub, qsHint } from "./wear.ts";
 import type {
   Cone, Point, Prop, SubSeg, Subtrack, SubtrackHit, TrackPoint, TyreWallOptions, ClearBox,
 } from "./types.ts";
+import { tyreStep } from "../core/tyresize.ts";
 
 // ---------------------------------------------------------------------------------------------
 // OUTER TYRE WALL (requirement: add a tyre wall around the stock car and grass track circuits;
@@ -24,7 +25,7 @@ import type {
 // part of the circuit is also dropped, so a tight hairpin cannot throw part of the wall onto
 // another bit of road.
 export function outerTyreWall(
-  subtrack: Subtrack, { margin = 3, spacing = 1.0, clear = [] }: TyreWallOptions = {},
+  subtrack: Subtrack, { margin = 3, spacing = tyreStep(1.0), clear = [] }: TyreWallOptions = {},
 ): Cone[] {
   const pts = subtrack.pts, halfW = subtrack.width / 2;
   let centroidX = 0, centroidY = 0;
