@@ -7,6 +7,7 @@ import type { Zone } from "../../world/types.ts";
 import type { SurfaceArt } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
 import { paintLayers, artBase, surfaceTexture, fillSurface } from "./art.ts";
+import { FIX } from "../../core/fixes.ts";
 import { paintAs } from "../../world/coverfield.ts";
 import { blockCentre } from "../../world/fieldblocks.ts";
 import type { GroundPatch } from "../glpaint.ts";
@@ -38,13 +39,14 @@ const zoneArtId = (zone: Zone) => {
 
 /**
  * The art whose pattern layers a zone is painted with, the one rule for the CPU painters and the
- * GPU patches: an outlined or rotated zone uses its art id, the others their surface's own.
+ * GPU patches: an outlined or rotated zone uses its art id, the others their surface's own
+ * (?zoneart: every zone its art id).
  * @param zone the zone
  * @param artId the zone's art id (zoneArtId)
  * @returns the SURFACE_ART key of the layers
  */
 const zoneLayersId = (zone: Zone, artId: string) =>
-  zone.poly || (zone.rot && !zone.rounded) ? artId : zoneSurfaceId(zone);
+  FIX.zoneart || zone.poly || (zone.rot && !zone.rounded) ? artId : zoneSurfaceId(zone);
 
 /**
  * Paints the floor: the outside colour, then the level base surface or the lab floor.
