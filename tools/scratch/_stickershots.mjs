@@ -97,7 +97,7 @@ if (want('story')) {
 if (want('race')) {
   const { page, context } = await open(844, 390, '&menu=1');
   await page.evaluate(([carId, livery]) => {
-    window.__game.menu.api.launch('knobhill', carId, { livery });
+    window.__game.launch('knobhill', carId, { livery });
   }, [CAR, PROFILE.livery[CAR]]);
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'knobhill'", null,
     { timeout: 120000 });
