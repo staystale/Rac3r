@@ -15,7 +15,7 @@ import type { TyreConditions } from './tyrechoice.ts';
 /** The classes of conditions, as the ground and the weather class them. */
 export type TimingClass = 'dry' | 'wet' | 'mud' | 'snow' | 'ice';
 /** What the class measured: the driven / plan ratio of the cars that finished from the line. */
-export interface StageTiming { cls: TimingClass; ratio: number }
+export interface StageTiming { cls: TimingClass; ratio: number; grows: boolean }
 
 // the share of the road a loose cover must lie on to class the stage by it, and the wetness (0..1)
 // from which a stage is wet
@@ -35,6 +35,11 @@ const TABLE: Partial<Record<TimingClass, { stock: number; fitted: number }>> = {
   snow: { stock: 3, fitted: 2.1 },
   ice: { stock: 3, fitted: 2.1 },
 };
+
+// SNOW'S ICE BUILDING (measured, Ikeaflatpack snow with ?aityres: the cars that started first ran
+// 1.8-2.1 x plan, those that started later 2.1-2.6): the snow ratio is the table's x SNOW_FIRST for
+// the first car away, rising to x SNOW_LATE from the SNOW_FULL_AT-th car on
+const SNOW_FIRST = 0.9, SNOW_LATE = 1.14, SNOW_FULL_AT = 10;
 
 // MEASURED per stage where one is far off its class (the same field and method): Col de Fromage's
 // dry tarmac (13-31 percent hairpin hills: 3 cars of 11 wrecked, 12-32 s off the road each,
@@ -74,7 +79,22 @@ export function armStageTiming(): StageTiming | null {
   if (!conditions) return current = null;
   const cls = timingClassOf(conditions), row = TABLE[cls], own = STAGE_TABLE[LEVEL.id]?.[cls];
   if (!row) return current = null;
-  return current = { cls, ratio: own ?? (FIX.aityres ? row.fitted : row.stock) };
+  const snowy = cls === 'snow' || cls === 'ice';
+  return current = { cls, ratio: own ?? (FIX.aityres ? row.fitted : row.stock),
+    grows: snowy && FIX.aityres && own === undefined };
+}
+
+/**
+ * The ratio for the car that starts in a place: the measured ratio, in snow growing with the cars
+ * that went before it (the ice they made).
+ * @param timing the stage's timing
+ * @param order how many cars start before it (0 = the first car away)
+ * @returns the ratio
+ */
+export function ratioAtStart(timing: StageTiming, order: number): number {
+  if (!timing.grows) return timing.ratio;
+  const share = Math.max(0, Math.min(1, order / SNOW_FULL_AT));
+  return timing.ratio * (SNOW_FIRST + (SNOW_LATE - SNOW_FIRST) * share);
 }
 
 /** @returns the timing of the stage being driven (null: the one ratio of raceflow.ts) */

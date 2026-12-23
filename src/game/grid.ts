@@ -39,7 +39,7 @@ import { resolveBuild, roadIdOf } from '../raceversions.ts';
 import { stockToughness } from '../carchassis.ts';
 import { aiBuildFor } from './aiupgrades.ts';
 import { conditionTyreFitter } from '../ai/tyrechoice.ts';
-import { armStageTiming, stageTimingNow } from '../ai/stagetiming.ts';
+import { armStageTiming, ratioAtStart, stageTimingNow } from '../ai/stagetiming.ts';
 import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './driftdeal.ts';
 import { dealDriverNames, giveDriverName } from './gridnames.ts';
 
@@ -284,11 +284,13 @@ function skillFactor(skill: number): number {
 /**
  * The driven / planned time a stage driver is expected to run at, from its skill.
  * @param skill its skill, 0..1
+ * @param order how many cars start before it
  * @returns the factor on its plan
  */
-function drivenRatio(skill: number): number {
+function drivenRatio(skill: number, order: number): number {
   // (?stagetiming: the ratio measured for the stage's conditions - ai/stagetiming.ts)
-  return (stageTimingNow()?.ratio ?? STAGE_PLAN_RATIO) * skillFactor(skill);
+  const timing = stageTimingNow();
+  return (timing ? ratioAtStart(timing, order) : STAGE_PLAN_RATIO) * skillFactor(skill);
 }
 
 /**
@@ -309,7 +311,7 @@ function placeStageCar(car: GameCar, pace: number, rel: number,
   const headS = -rel * STAGE_GAP_S - 4 * START_STEP;
   // (its own measured driven / planned ratio, by its skill, for all of: placed at its driven pace,
   // not the prediction's; its result at home; its fallback projection)
-  const driven = drivenRatio(skill);
+  const driven = drivenRatio(skill, rel + shared.gridSlot);
   // (home where its placement is past the finish)
   const home = rel < 0 && homeAt * driven <= headS;
   // a car with no run to read (home before your green, not started, under 5 % of the stage when
