@@ -41,7 +41,8 @@ export async function startServer() {
 
 /** Extra page-link settings from the RAC3R_QUERY environment variable ("skip=world,ground"), as "&..." or "". */
 export function extraQuery() {
-  const extra = (process.env.RAC3R_QUERY || "").replace(/^[?&]+/, "");
+  // (a comma stands for & in the value: a cmd.exe line cannot carry one)
+  const extra = (process.env.RAC3R_QUERY || "").replace(/^[?&]+/, "").replace(/,/g, "&");
   return extra ? "&" + extra : "";
 }
 

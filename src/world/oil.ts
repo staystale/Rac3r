@@ -18,7 +18,7 @@ import { noteLiquid } from "../liquidqueue.ts";
 import { isLiquidCover } from "./wet.ts";
 import { WEATHER, weatherRuns } from "./weather.ts";
 import { FIX } from "../core/fixes.ts";
-import { liquidDiluted, liquidDries } from "./liquids.ts";
+import { fadePiece, liquidDiluted, liquidDries } from "./liquids.ts";
 import { clearStain, isStain, setSoaked, soakedFor } from "./soak.ts";
 import type { WearCell } from "./types.ts";
 
@@ -268,8 +268,9 @@ function dropLiquid(cell: WearCell): void {
 function fadesAway(cell: WearCell): boolean {
   if (FIX.oneliquid) {
     const kind = cell.cover!;
-    if (WEATHER.rain > 0) return liquidDiluted(kind, SPREAD_TICK_S);
-    return weatherRuns() && liquidDries(kind, WEATHER.trackC, SPREAD_TICK_S);
+    const gone = WEATHER.rain > 0 ? liquidDiluted(kind, SPREAD_TICK_S)
+      : weatherRuns() && liquidDries(kind, WEATHER.trackC, SPREAD_TICK_S);
+    return gone && fadePiece(cell);
   }
   return cell.cover === 'milk' && WEATHER.rain > MILK_RAIN && Math.random() < MILK_WASH;
 }

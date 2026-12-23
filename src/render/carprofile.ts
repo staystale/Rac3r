@@ -509,7 +509,7 @@ const pxPerM = (spec: RenderCarSpec) => (spec.len * SPRITE_PPM) / profileOf(spec
  * @param share 0 tail .. 1 nose
  * @returns m up
  */
-function roofAt(roof: [number, number][], share: number): number {
+export function roofAt(roof: [number, number][], share: number): number {
   for (let i = 1; i < roof.length; i++) if (share <= roof[i][0]) {
     const [from, low] = roof[i - 1], [upto, high] = roof[i];
     return low + (high - low) * (share - from) / Math.max(1e-6, upto - from);
@@ -683,6 +683,8 @@ function accentColumn(rect: (x: number, y: number, wide: number, tall: number,
 function sideWheels(spec: RenderCarSpec, rect: (x: number, y: number, wide: number, tall: number,
   col: string | number) => void, lengthPx: number, heightPx: number) {
   for (const [axle, rear] of [[spec.lf, false], [-spec.lr, true]] as [number, boolean][]) {
+    // (a towed body has only its axle: its front is the drawbar's pin)
+    if (!rear && (spec as { tow?: object }).tow) continue;
     const dia = tyreBox(spec, rear).len, mid = lengthPx / 2 + axle * SPRITE_PPM;
     // round: each column the circle's chord, the rim a smaller circle in it
     for (let x = Math.floor(mid - dia / 2); x <= mid + dia / 2; x++) {
@@ -765,6 +767,7 @@ function underTyres(rect: (x: number, y: number, w: number, h: number, col: stri
   spec: RenderCarSpec, place: UnderPlace, state?: UnderState): void {
   const { frontAxle, rearAxle, mid, track } = place;
   for (const [axle, rear] of [[frontAxle, false], [rearAxle, true]] as [number, boolean][]) {
+    if (!rear && (spec as { tow?: object }).tow) continue;
     const { len, wid } = tyreBox(spec, rear);
     for (const side of [-1, 1]) {
       if (state?.wheelOff?.[(rear ? 2 : 0) + (side > 0 ? 1 : 0)]) continue;

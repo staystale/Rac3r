@@ -190,31 +190,61 @@ def phrases(base, speaker, spec, out_dir):
     print(f"dakar voice: {len(notes)} clips, {total / 1024:.0f} KB")
 
 
+def part_rows(level_id):
+    """The part clips of a stage (docs/specs/pacenotes-partclips.txt, for ?ailongcall): per call
+    clip name, its parts as (part number, start m, words), in order."""
+    found = {}
+    path = REPO / "docs" / "specs" / "pacenotes-partclips.txt"
+    for row in path.read_text().splitlines():
+        if row.startswith("#") or not row.strip():
+            continue
+        stage, clip, part, start, words = row.split(None, 4)
+        if stage == level_id:
+            found.setdefault(clip, []).append((int(part[1:]), int(start), words.strip()))
+    return {clip: sorted(parts) for clip, parts in found.items()}
+
+
 def clips(base, speaker, level_id, out_dir):
     """One mp3 per call of a stage's pace-note list, plus notes.json (where each call starts and how
-    long it runs) - what the game's co-driver plays (src/game/codriver.ts)."""
+    long it runs) - what the game's co-driver plays (src/game/codriver.ts). A call of two or more
+    parts also gets one mp3 per part (<call clip>p<k>) and a "parts" list in its note."""
     import json
     source = REPO / "docs" / "specs" / f"pacenotes-{level_id}.txt"
     rows = [(int(row[:4]), row[8:].strip()) for row in source.read_text().splitlines()
             if re.match(r"\d{4} m", row)]
+    parts = part_rows(level_id)
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("n*.*"):
         old.unlink()
     spoken_rows = [spoken(call) for _, call in rows]
-    made = render_all(base, sorted(set(spoken_rows)), speaker, out_dir / "_piper")
+    spoken_parts = [spoken(words) for plist in parts.values() for _, _, words in plist]
+    made = render_all(base, sorted(set(spoken_rows + spoken_parts)), speaker, out_dir / "_piper")
     (out_dir / "_piper").rmdir()
     notes, total = [], 0
-    for index, ((dist, call), text) in enumerate(zip(rows, spoken_rows)):
-        sig, rate = made[text]
-        pcm = clip_pcm(sig, rate)
-        name = f"n{index:02d}"
+
+    def write(name, text):
+        nonlocal total
+        pcm = clip_pcm(*made[text])
         data = encode_mp3(pcm)
         (out_dir / f"{name}.mp3").write_bytes(data)
-        notes.append({"s": dist, "clip": name, "durS": round(len(pcm) / CLIP_RATE, 2), "text": call})
         total += len(data)
+        return round(len(pcm) / CLIP_RATE, 2)
+
+    for index, ((dist, call), text) in enumerate(zip(rows, spoken_rows)):
+        name = f"n{index:02d}"
+        note = {"s": dist, "clip": name, "durS": write(name, text), "text": call}
+        if name in parts:
+            note["parts"] = [{"s": start, "clip": f"{name}p{k}",
+                              "durS": write(f"{name}p{k}", spoken(words)), "text": words}
+                             for k, start, words in parts[name]]
+        notes.append(note)
+    missing = set(parts) - {note["clip"] for note in notes}
+    if missing:
+        raise SystemExit(f"{level_id}: part clips name calls that do not exist: {sorted(missing)}")
     (out_dir / "notes.json").write_text(json.dumps({"level": level_id, "voice": Path(base).name,
         "notes": notes}, indent=1) + "\n", newline="\n")
-    print(f"{level_id}: {len(notes)} clips, {total / 1024:.0f} KB")
+    print(f"{level_id}: {len(notes)} calls, {sum(len(p) for p in parts.values())} part clips, "
+          f"{total / 1024:.0f} KB")
 
 
 def main():

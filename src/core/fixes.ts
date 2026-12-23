@@ -224,6 +224,11 @@ export const FIX = {
   // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left (still
   // built); off, the fly as it was
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
+  // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
+  // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
+  // and on the lift), only those from sponsor deals in Story (none yet); off, nothing shows
+  stickers: atLoad('stickers'),
   // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
   // JCBEE; sponsors.ts): the STYLE
   // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and
@@ -363,6 +368,10 @@ export const FIX = {
   // rounded one painted that look's base colour under its own surface's pattern (the alley's kerb
   // lane: concrete colour, no pattern); off, as it was (render/ground/zones.ts zoneLayersId)
   zoneart: atLoad('zoneart'),
+  // ?bushlane=1 (owner 12-23: the alley's bush lane "basic bush issue"): a ZONE of the bush surface
+  // (the Surface Bowling Alley's bush lane) has its leaves over the car as a level's bushes do -
+  // a car in it is covered (render/bushtufts.ts); off, only the bushes the level plans have them
+  bushlane: atLoad('bushlane'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)

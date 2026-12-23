@@ -16,6 +16,16 @@ export type WheelRow = [axleX: number, side: number, steer: number, corner: numb
  * @returns its wheels
  */
 export function wheelRows(spec: RenderCarSpec, steer: number): WheelRow[] {
+  const tow = (spec as { tow?: { axles: number; spreadM: number } }).tow;
+  if (tow) {
+    // (a towed body: its axles, two wheels each, about its axle place)
+    const rows: WheelRow[] = [];
+    for (let axle = 0; axle < tow.axles; axle++) {
+      const along = -spec.lr + ((tow.axles - 1) / 2 - axle) * tow.spreadM;
+      rows.push([along, -1, 0, 2], [along, 1, 0, 3]);
+    }
+    return rows;
+  }
   if (spec.kind === 'trailer') {
     const rows: WheelRow[] = [];
     for (const shift of [-TRAILER_AXLE_SPREAD_M, 0, TRAILER_AXLE_SPREAD_M])

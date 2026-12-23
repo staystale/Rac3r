@@ -5,164 +5,416 @@
   {
    "s": 44,
    "clip": "n00",
-   "durS": 2.43,
+   "durS": 2.1,
    "text": "LEFT 2 LONG KEEP IN 200"
   },
   {
    "s": 308,
    "clip": "n01",
-   "durS": 2.64,
+   "durS": 2.5,
    "text": "RIGHT 3 VERY LONG CAUTION 150"
   },
   {
    "s": 554,
    "clip": "n02",
-   "durS": 1.86,
+   "durS": 1.85,
    "text": "LEFT 2 KEEP IN 100"
   },
   {
    "s": 674,
    "clip": "n03",
-   "durS": 2.3,
-   "text": "LEFT 2 INTO RIGHT 3 DON'T CUT CAUTION 40"
+   "durS": 2.45,
+   "text": "LEFT 2 INTO RIGHT 3 DON'T CUT CAUTION 40",
+   "parts": [
+    {
+     "s": 674,
+     "clip": "n03p0",
+     "durS": 0.62,
+     "text": "LEFT 2"
+    },
+    {
+     "s": 704,
+     "clip": "n03p1",
+     "durS": 2.08,
+     "text": "INTO RIGHT 3 DON'T CUT CAUTION 40"
+    }
+   ]
   },
   {
    "s": 754,
    "clip": "n04",
-   "durS": 1.93,
-   "text": "RIGHT 4 DON'T CUT AND LEFT 2 30"
+   "durS": 1.8,
+   "text": "RIGHT 4 DON'T CUT AND LEFT 2 30",
+   "parts": [
+    {
+     "s": 754,
+     "clip": "n04p0",
+     "durS": 1.05,
+     "text": "RIGHT 4 DON'T CUT"
+    },
+    {
+     "s": 828,
+     "clip": "n04p1",
+     "durS": 1.11,
+     "text": "AND LEFT 2 30"
+    }
+   ]
   },
   {
    "s": 886,
    "clip": "n05",
-   "durS": 1.79,
-   "text": "LEFT 4 DON'T CUT AND LEFT 4"
+   "durS": 1.6,
+   "text": "LEFT 4 DON'T CUT AND LEFT 4",
+   "parts": [
+    {
+     "s": 886,
+     "clip": "n05p0",
+     "durS": 0.96,
+     "text": "LEFT 4 DON'T CUT"
+    },
+    {
+     "s": 924,
+     "clip": "n05p1",
+     "durS": 0.85,
+     "text": "AND LEFT 4"
+    }
+   ]
   },
   {
    "s": 958,
    "clip": "n06",
-   "durS": 2.59,
-   "text": "RIGHT 3 KEEP IN AND RIGHT 2 DON'T CUT 30"
+   "durS": 2.48,
+   "text": "RIGHT 3 KEEP IN AND RIGHT 2 DON'T CUT 30",
+   "parts": [
+    {
+     "s": 958,
+     "clip": "n06p0",
+     "durS": 1.04,
+     "text": "RIGHT 3 KEEP IN"
+    },
+    {
+     "s": 1010,
+     "clip": "n06p1",
+     "durS": 1.38,
+     "text": "AND RIGHT 2 DON'T CUT 30"
+    }
+   ]
   },
   {
    "s": 1062,
    "clip": "n07",
    "durS": 1.38,
-   "text": "SQUARE RIGHT INTO LEFT 2"
+   "text": "SQUARE RIGHT INTO LEFT 2",
+   "parts": [
+    {
+     "s": 1062,
+     "clip": "n07p0",
+     "durS": 0.75,
+     "text": "SQUARE RIGHT"
+    },
+    {
+     "s": 1100,
+     "clip": "n07p1",
+     "durS": 0.87,
+     "text": "INTO LEFT 2"
+    }
+   ]
   },
   {
    "s": 1144,
    "clip": "n08",
-   "durS": 1.25,
-   "text": "SQUARE RIGHT AND LEFT 3"
+   "durS": 1.22,
+   "text": "SQUARE RIGHT AND LEFT 3",
+   "parts": [
+    {
+     "s": 1144,
+     "clip": "n08p0",
+     "durS": 0.75,
+     "text": "SQUARE RIGHT"
+    },
+    {
+     "s": 1192,
+     "clip": "n08p1",
+     "durS": 0.83,
+     "text": "AND LEFT 3"
+    }
+   ]
   },
   {
    "s": 1224,
    "clip": "n09",
-   "durS": 2.2,
-   "text": "LEFT 4 AND SQUARE LEFT DON'T CUT 30"
+   "durS": 1.8,
+   "text": "LEFT 4 AND SQUARE LEFT DON'T CUT 30",
+   "parts": [
+    {
+     "s": 1224,
+     "clip": "n09p0",
+     "durS": 0.67,
+     "text": "LEFT 4"
+    },
+    {
+     "s": 1278,
+     "clip": "n09p1",
+     "durS": 1.42,
+     "text": "AND SQUARE LEFT DON'T CUT 30"
+    }
+   ]
   },
   {
    "s": 1326,
    "clip": "n10",
-   "durS": 2.07,
-   "text": "RIGHT 2 DON'T CUT AND RIGHT 2 DON'T CUT"
+   "durS": 1.89,
+   "text": "RIGHT 2 DON'T CUT AND RIGHT 2 DON'T CUT",
+   "parts": [
+    {
+     "s": 1326,
+     "clip": "n10p0",
+     "durS": 0.96,
+     "text": "RIGHT 2 DON'T CUT"
+    },
+    {
+     "s": 1392,
+     "clip": "n10p1",
+     "durS": 1.2,
+     "text": "AND RIGHT 2 DON'T CUT"
+    }
+   ]
   },
   {
    "s": 1422,
    "clip": "n11",
-   "durS": 1.78,
-   "text": "RIGHT 4 AND RIGHT 4 40"
+   "durS": 1.54,
+   "text": "RIGHT 4 AND RIGHT 4 40",
+   "parts": [
+    {
+     "s": 1422,
+     "clip": "n11p0",
+     "durS": 0.69,
+     "text": "RIGHT 4"
+    },
+    {
+     "s": 1466,
+     "clip": "n11p1",
+     "durS": 1.1,
+     "text": "AND RIGHT 4 40"
+    }
+   ]
   },
   {
    "s": 1528,
    "clip": "n12",
-   "durS": 1.68,
+   "durS": 1.51,
    "text": "HAIRPIN LEFT DON'T CUT 40"
   },
   {
    "s": 1598,
    "clip": "n13",
-   "durS": 3.11,
-   "text": "FLAT LEFT KEEP IN INTO FLAT RIGHT TIGHTENS KEEP IN 30"
+   "durS": 3.06,
+   "text": "FLAT LEFT KEEP IN INTO FLAT RIGHT TIGHTENS KEEP IN 30",
+   "parts": [
+    {
+     "s": 1598,
+     "clip": "n13p0",
+     "durS": 1.07,
+     "text": "FLAT LEFT KEEP IN"
+    },
+    {
+     "s": 1624,
+     "clip": "n13p1",
+     "durS": 1.91,
+     "text": "INTO FLAT RIGHT TIGHTENS KEEP IN 30"
+    }
+   ]
   },
   {
    "s": 1698,
    "clip": "n14",
-   "durS": 1.21,
+   "durS": 1.09,
    "text": "RIGHT 5 60"
   },
   {
    "s": 1768,
    "clip": "n15",
-   "durS": 2.04,
-   "text": "LEFT 3 CAUTION AND LEFT 2 40"
+   "durS": 1.7,
+   "text": "LEFT 3 CAUTION AND LEFT 2 40",
+   "parts": [
+    {
+     "s": 1768,
+     "clip": "n15p0",
+     "durS": 0.89,
+     "text": "LEFT 3 CAUTION"
+    },
+    {
+     "s": 1828,
+     "clip": "n15p1",
+     "durS": 1.04,
+     "text": "AND LEFT 2 40"
+    }
+   ]
   },
   {
    "s": 1900,
    "clip": "n16",
-   "durS": 1.56,
-   "text": "RIGHT 3 AND FLAT LEFT"
+   "durS": 1.15,
+   "text": "RIGHT 3 AND FLAT LEFT",
+   "parts": [
+    {
+     "s": 1900,
+     "clip": "n16p0",
+     "durS": 0.6,
+     "text": "RIGHT 3"
+    },
+    {
+     "s": 1952,
+     "clip": "n16p1",
+     "durS": 0.9,
+     "text": "AND FLAT LEFT"
+    }
+   ]
   },
   {
    "s": 1978,
    "clip": "n17",
-   "durS": 2.18,
-   "text": "RIGHT 5 AND RIGHT 2 DON'T CUT 80"
+   "durS": 1.86,
+   "text": "RIGHT 5 AND RIGHT 2 DON'T CUT 80",
+   "parts": [
+    {
+     "s": 1978,
+     "clip": "n17p0",
+     "durS": 0.77,
+     "text": "RIGHT 5"
+    },
+    {
+     "s": 2036,
+     "clip": "n17p1",
+     "durS": 1.38,
+     "text": "AND RIGHT 2 DON'T CUT 80"
+    }
+   ]
   },
   {
    "s": 2150,
    "clip": "n18",
-   "durS": 1.61,
+   "durS": 1.62,
    "text": "LEFT 2 DON'T CUT 150"
   },
   {
    "s": 2314,
    "clip": "n19",
-   "durS": 1.7,
+   "durS": 1.39,
    "text": "HAIRPIN LEFT DON'T CUT 80"
   },
   {
    "s": 2422,
    "clip": "n20",
-   "durS": 2.26,
-   "text": "RIGHT 4 DON'T CUT AND RIGHT 2 DON'T CUT 30"
+   "durS": 2.23,
+   "text": "RIGHT 4 DON'T CUT AND RIGHT 2 DON'T CUT 30",
+   "parts": [
+    {
+     "s": 2422,
+     "clip": "n20p0",
+     "durS": 1.05,
+     "text": "RIGHT 4 DON'T CUT"
+    },
+    {
+     "s": 2468,
+     "clip": "n20p1",
+     "durS": 1.38,
+     "text": "AND RIGHT 2 DON'T CUT 30"
+    }
+   ]
   },
   {
    "s": 2530,
    "clip": "n21",
-   "durS": 1.83,
-   "text": "LEFT 5 AND RIGHT 5 30"
+   "durS": 1.66,
+   "text": "LEFT 5 AND RIGHT 5 30",
+   "parts": [
+    {
+     "s": 2530,
+     "clip": "n21p0",
+     "durS": 0.82,
+     "text": "LEFT 5"
+    },
+    {
+     "s": 2570,
+     "clip": "n21p1",
+     "durS": 1.21,
+     "text": "AND RIGHT 5 30"
+    }
+   ]
   },
   {
    "s": 2620,
    "clip": "n22",
-   "durS": 1.48,
+   "durS": 1.42,
    "text": "RIGHT 2 DON'T CUT 60"
   },
   {
    "s": 2698,
    "clip": "n23",
-   "durS": 2.94,
-   "text": "LEFT 3 CAUTION INTO RIGHT 3 KEEP IN 40"
+   "durS": 2.72,
+   "text": "LEFT 3 CAUTION INTO RIGHT 3 KEEP IN 40",
+   "parts": [
+    {
+     "s": 2698,
+     "clip": "n23p0",
+     "durS": 0.89,
+     "text": "LEFT 3 CAUTION"
+    },
+    {
+     "s": 2732,
+     "clip": "n23p1",
+     "durS": 1.73,
+     "text": "INTO RIGHT 3 KEEP IN 40"
+    }
+   ]
   },
   {
    "s": 2794,
    "clip": "n24",
-   "durS": 1.8,
+   "durS": 1.45,
    "text": "LEFT 3 CAUTION 50"
   },
   {
    "s": 2870,
    "clip": "n25",
-   "durS": 2.43,
-   "text": "SQUARE RIGHT DON'T CUT AND SQUARE LEFT 60"
+   "durS": 2.1,
+   "text": "SQUARE RIGHT DON'T CUT AND SQUARE LEFT 60",
+   "parts": [
+    {
+     "s": 2870,
+     "clip": "n25p0",
+     "durS": 1.12,
+     "text": "SQUARE RIGHT DON'T CUT"
+    },
+    {
+     "s": 2916,
+     "clip": "n25p1",
+     "durS": 1.18,
+     "text": "AND SQUARE LEFT 60"
+    }
+   ]
   },
   {
    "s": 2994,
    "clip": "n26",
-   "durS": 1.16,
-   "text": "LEFT 5 TO FINISH"
+   "durS": 1.18,
+   "text": "LEFT 5 TO FINISH",
+   "parts": [
+    {
+     "s": 2994,
+     "clip": "n26p0",
+     "durS": 0.82,
+     "text": "LEFT 5"
+    },
+    {
+     "s": 3024,
+     "clip": "n26p1",
+     "durS": 0.73,
+     "text": "TO FINISH"
+    }
+   ]
   }
  ]
 }

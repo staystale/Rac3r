@@ -14,7 +14,8 @@ import { bindStoryCars, homeCar } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { startHome } from '../story/homes.ts';
-import { markBackedOut } from '../story/store.ts';
+import { markBackedOut, storyStore } from '../story/store.ts';
+import { storyLivery } from '../story/stickerdeals.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 
@@ -93,7 +94,8 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
   const fromOutside = !hub.up() && flies;
   const enter = () => {
     menu.root.innerHTML = '';
-    hub.enter(car, car ? (menu.profile.livery || {})[car] ?? null : null, () => {
+    const livery = car ? storyLivery((menu.profile.livery || {})[car], storyStore().save) : null;
+    hub.enter(car, livery, () => {
       shown = car;
       menu.root.className = '';
       then();

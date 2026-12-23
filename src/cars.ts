@@ -21,6 +21,7 @@ import { addTyres2, factorySetsAreReference } from './tyres2.ts';
 import { DRIFT_S13 } from './newcars23.ts';
 import { roadOr } from './roadrows.ts';
 import type { MakerId } from './makers.ts';
+import { stickerLooks, type CarStickers } from './stickers.ts';
 export const GRAVITY = 9.81;
 
 // mods — THE ONLY SEAM between the game layer and the physics (CLAUDE.md rule 6). Every entry
@@ -414,6 +415,7 @@ export function applyTyre(carSpec: Spec, tyreId: string): Spec {
 }
 export function applyLivery(carSpec: Spec, livery: {
   paint?: string; trim?: string; third?: string; rims?: string; spokes?: string; num?: number;
+  stickers?: CarStickers;
 } | null,
 ): Spec {
   const stock = stockPaint(String(carSpec.id));
@@ -424,6 +426,7 @@ export function applyLivery(carSpec: Spec, livery: {
   carSpec.third = (livery && livery.third) || stock.third;
   carSpec.rim = rimColour(livery?.rims) || stock.rim;
   carSpec.spokes = (livery && livery.spokes) || '';
+  carSpec.stickers = stickerLooks(livery?.stickers);
   return carSpec;
 }
 
@@ -774,6 +777,7 @@ factorySetsAreReference(TYRES, ROSTER);
 // What spec(id) returns: SHARED + the row + L and Izz (+ what applyTyre / applyLivery set).
 export type Spec = typeof SHARED & RosterRow
   & { L: number; Izz: number; tyre?: Tyre | null; num?: number;
+    stickers?: string;   // its stickers as looks text (stickers.ts)
     // a police car's roof number: its livery (ai/trafficPolice.ts, render/carsprite.ts)
     police?: number;
     // its visible upgrades (upgradelooks.ts looksOf: ',cage,flares,'; none: '')
