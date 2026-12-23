@@ -18,7 +18,7 @@ const [WIDTH, HEIGHT] = (process.env.GC_SIZE || '390x844').split('x').map(Number
 const TAG = `${MODE}-${WIDTH}x${HEIGHT}`;
 const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&menu=1'
   + '&loadscreen=0&night=0&noaudio=1' + (MODE === 'busted' ? '&police=1' : '')
-  + (MODE === 'street' ? '&streetraces=1' : '');
+  + (MODE === 'street' || MODE === 'outside' ? '&streetraces=1' : '');
 const LEVELS = { engine: 6, body: 4, suspension: 4, drivetrain: 4, quality: 8 };
 const MONEY = MODE === 'cantpay' || MODE === 'loan' ? 40 : 6000;
 const REP = 20;
@@ -434,8 +434,40 @@ async function street() {
   await page.context().close();
 }
 
+/** An offer the car is outside of cannot be started; one it fits opens its panel. */
+async function outside() {
+  const page = await open();
+  await toHub(page);
+  const before = await saved(page);
+  await press(page, /^EVENTS/);
+  await page.waitForTimeout(900);
+  await press(page, /STREET RACES/);
+  await page.waitForTimeout(800);
+  await shot(page, 'offers');
+  const list = await menuText(page);
+  console.log(`${TAG} offers: ${list}`);
+  const locked = page.locator('#menu button.is-locked', { hasText: /RIVALS/ });
+  const count = await locked.count();
+  check(`${TAG} ${count} offer(s) are greyed with a reason`, count >= 1
+    && /BELOW THE CLASS|TOO QUICK FOR THIS CLASS|NEEDS /.test(list));
+  await locked.first().click({ force: true });
+  await page.waitForTimeout(1000);
+  await shot(page, 'outside-tapped');
+  const after = await menuText(page);
+  check(`${TAG} tapping it opens nothing: still the list, no START RACE`,
+    /STREET RACES/.test(after) && !/START RACE/.test(after));
+  check(`${TAG} no fee was taken`, (await saved(page)).money === before.money);
+  await page.locator('#menu button:not(.is-locked)', { hasText: /RIVALS/ }).first().click();
+  await page.waitForTimeout(800);
+  const fits = await page.locator('#menu button', { hasText: /START RACE/ });
+  check(`${TAG} an offer the car fits opens its panel with START RACE enabled`,
+    await fits.count() === 1 && !(await fits.first().getAttribute('class') || '').includes('is-locked'));
+  await page.context().close();
+}
+
 try {
-  if (MODE === 'street') await street();
+  if (MODE === 'outside') await outside();
+  else if (MODE === 'street') await street();
   else if (MODE === 'accept' || MODE === 'retry') await accept();
   else if (MODE === 'busted') await busted();
   else if (MODE === 'quit') await quit();
