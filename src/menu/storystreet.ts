@@ -11,7 +11,8 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
 import { hourText } from '../world/clock.ts';
 import { litterWords, trafficWords } from '../story/highwayrun.ts';
-import { stateAt, streetOffers, streetSlot, streetTune, takeFee } from '../story/streetrace.ts';
+import { specReason, stateAt, streetOffers, streetSlot, streetTune, takeFee }
+  from '../story/streetrace.ts';
 import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { ROSTER } from '../cars.ts';
@@ -69,10 +70,16 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
   addElement(panel, 'h2', 'STREET RACES');
   addElement(panel, 'div', 'PICK ONE. THE FEE IS PAID ONCE; THE OFFERS CHANGE EVERY FEW HOURS.',
     'sub');
-  for (const version of offers()) {
-    rowButton(menu, panel, version.name, version.rivals + ' RIVALS · ' + version.km + ' KM · '
-      + paidWords(version) + ' · FEE ' + pounds(version.fee) + ' · WIN ' + pounds(version.pay),
-    () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go');
+  const car = carToDrive(), list = offers();
+  const reasons = list.map((version) => (car ? specReason(version, car.carId, car.levels) : ''));
+  if (car && reasons.every((why) => why)) addElement(panel, 'div', 'NO OFFER FITS THIS CAR: PICK '
+    + 'ANOTHER OF YOUR CARS IN THE GARAGE', 'sub');
+  for (const version of list) {
+    const why = reasons[list.indexOf(version)];
+    rowButton(menu, panel, version.name, (version.spec || 'OPEN CLASS') + ' · ' + version.rivals
+      + ' RIVALS · ' + version.km + ' KM · ' + paidWords(version) + ' · FEE ' + pounds(version.fee)
+      + ' · WIN ' + pounds(version.pay),
+    () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go', why);
   }
   addButton(menu, panel, '◀ BACK', back);
 }
@@ -91,12 +98,39 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   hideMenu(menu);
   menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery,
-    ai: version.rivals, diff, aiCars: version.above ? 'classup' : 'class',
+    ai: version.rivals, diff, aiCars: 'class',
     aiTune: streetTune(diff, save.rep),
     traffic: version.traffic, litter: version.litter, finish: version.finishCode, time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: (menu.profile.livery || {})[car.carId], story: { carUid: car.id, version } });
   return true;
+}
+
+/**
+ * The facts of a race: the field, class, road, declared prizes, fee and rep.
+ * @param box the facts list
+ * @param version the race
+ * @param car the car you would race
+ * @param paid the fee was paid for this offer already
+ */
+function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, paid: boolean) {
+  const row = ROSTER.find((each) => each.id === car.carId);
+  addFact(box, 'CAR', row ? row.name : car.carId);
+  addFact(box, 'RIVALS', version.rivals + ' · ' + version.tier);
+  addFact(box, 'CLASS', version.spec || 'OPEN');
+  addFact(box, 'LENGTH', version.km + ' KM');
+  addFact(box, 'ROAD', (HW_ROADS[version.road]?.name ?? version.road) + ' · '
+    + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
+  addFact(box, 'TRAFFIC', trafficWords(version.traffic) + ' · LITTER ' + litterWords(
+    version.litter));
+  addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
+  addFact(box, 'PAID PLACES', paidWords(version));
+  addFact(box, 'PRIZES', version.ladder.slice(0, 3).map((prize, i) => (i + 1) + ': '
+    + pounds(prize)).join('  ') + (version.paidPlaces > 3 ? '  ... LAST PAID: '
+    + pounds(version.ladder[version.paidPlaces - 1]) : ''));
+  addFact(box, 'ENTRY FEE', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
+  addFact(box, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
+    version.repLadder.length - 1]);
 }
 
 /**
@@ -114,25 +148,8 @@ export function showStreetRace(menu: Menu, version: StreetVersion, back: () => v
     addButton(menu, panel, '◀ BACK', back);
     return;
   }
-  const row = ROSTER.find((each) => each.id === car.carId);
-  const box = addElement(panel, 'div', '', 'picker');
-  addFact(box, 'CAR', row ? row.name : car.carId);
-  addFact(box, 'RIVALS', version.rivals + ' · ' + version.tier + (version.above ? ' · A CLASS ABOVE'
-    : ' · YOUR CLASS'));
-  addFact(box, 'LENGTH', version.km + ' KM');
-  addFact(box, 'ROAD', (HW_ROADS[version.road]?.name ?? version.road) + ' · '
-    + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
-  addFact(box, 'TRAFFIC', trafficWords(version.traffic) + ' · LITTER ' + litterWords(
-    version.litter));
-  addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
-  addFact(box, 'PAID PLACES', paidWords(version));
-  addFact(box, 'PRIZES', version.ladder.slice(0, 3).map((prize, i) => (i + 1) + ': '
-    + pounds(prize)).join('  ') + (version.paidPlaces > 3 ? '  ... LAST PAID: '
-    + pounds(version.ladder[version.paidPlaces - 1]) : ''));
   const paid = stateAt(save, version.slot).paid.includes(version.key);
-  addFact(box, 'ENTRY FEE', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
-  addFact(box, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
-    version.repLadder.length - 1]);
+  addRaceFacts(addElement(panel, 'div', '', 'picker'), version, car, paid);
   addElement(panel, 'div', 'THE FEE IS PAID ONCE, NO REFUND. QUITTING KEEPS THE OFFER. IF THEY '
     + 'GET AWAY THE RACE ENDS UNPAID: RESTART INSTEAD. DAMAGE AND FINES COST.', 'sub');
   const blocked = isLocked(car) ? 'CAR DAMAGED' : !paid && save.money < version.fee

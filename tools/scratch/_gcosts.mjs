@@ -74,7 +74,8 @@ async function startRun(page, metresPerSecond) {
     await press(page, /STREET RACES/);
     await page.waitForTimeout(800);
     await shot(page, 'offers');
-    await press(page, /RIVALS/);
+    console.log(`${TAG} offers: ${await menuText(page)}`);
+    await page.locator('#menu button:not(.is-locked)', { hasText: /RIVALS/ }).first().click();
     await page.waitForTimeout(800);
     await shot(page, 'prerun');
     panelSeen = await menuText(page);

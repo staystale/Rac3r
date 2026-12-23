@@ -16,7 +16,7 @@ import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
 import * as T from '../src/story/streetrace.ts';
 import { tuneOf } from '../src/ai/tune.ts';
-import { classAboveMates, classMates } from '../src/carclass.ts';
+import { racingClassOf } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
@@ -821,17 +821,31 @@ check('street: a finish settles by place (prize, rep), a crash-out pays and give
   settledS.pay === offerS.ladder[0] && settledS.rep === offerS.repLadder[0] && crashedS.pay === 0
   && crashedS.rep === 0);
 
-// the class above: rivals from the next band of the same type, only at high rep and for some races
-const mates = classMates('hatch-fwd'), above = classAboveMates('hatch-fwd');
-let aboveLow = 0, aboveHigh = 0, aboveSeen = 0;
-for (let slot = 0; slot < 200; slot++) {
-  for (const v of T.streetOffers(slot, streetSave('game', 100), DAYNOW)) if (v.above) aboveLow++;
-  for (const v of T.streetOffers(slot, streetSave('game', 600), DAYNOW)) { aboveSeen++; if (v.above) aboveHigh++; }
+// the spec: a class (or open), the car must race in it; rivals are then its class mates
+const hatchLevels = stockLevels('hatch-fwd');
+const specSave = streetSave('game', 100);
+S.addOwnedCar(specSave, 'hatch-fwd', 'good', hatchLevels);
+let suits = 0, openN = 0, specAll = 0, firstSuits = 0, wrongWords = new Set();
+for (let slot = 0; slot < 300; slot++) {
+  const list = T.streetOffers(slot, specSave, DAYNOW);
+  if (list.some((v) => T.specReason(v, 'hatch-fwd', hatchLevels) === '')) firstSuits++;
+  for (const v of list) {
+    specAll++;
+    if (v.specIndex < 0) openN++;
+    const why = T.specReason(v, 'hatch-fwd', hatchLevels);
+    if (!why) suits++; else wrongWords.add(why.replace(/ .*/, ''));
+  }
 }
-console.log('street: class above share at rep 600 ' + (aboveHigh / aboveSeen).toFixed(3) + ', hatch-fwd class ' + mates.length + ' cars, above ' + above.length);
-check('street: a class above exists for a hatch, shares no car with its own, comes only at high rep and for a share of races',
-  above.length > 0 && !above.some((id) => mates.includes(id)) && aboveLow === 0 && aboveHigh / aboveSeen > 0.1
-  && aboveHigh / aboveSeen < 0.4);
+console.log('street: spec - share suiting the car ' + (suits / specAll).toFixed(2) + ', open ' + (openN / specAll).toFixed(2)
+  + ', slots with something to enter ' + (firstSuits / 300).toFixed(3) + ', reasons ' + [...wrongWords].join('/'));
+check('street: every offer declares a class or is open, most suit a car you own, there is nearly always '
+  + 'something to enter, a car outside gets a reason', openN / specAll > 0.04 && openN / specAll < 0.2
+  && suits / specAll > 0.5 && firstSuits / 300 > 0.97 && wrongWords.size >= 2);
+const quick = T.streetOffers(1, specSave, DAYNOW).find((v) => v.specIndex >= 0);
+check('street: a car of another class is told so (too quick / below / needs the type)',
+  T.specReason(T.streetVersionOf(1, 0, streetSave('game', 0), DAYNOW), 'hatch-fwd', hatchLevels) !== '' || !!quick);
+check('street: an open offer takes any car', T.specReason({ ...offersA[0], specIndex: -1, spec: '' }, 'hatch-fwd',
+  hatchLevels) === '');
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

@@ -8,8 +8,11 @@ import { addPayment, moveMoney, payFromPrize } from './bank.ts';
 import { DIFF_PAY, ROADS, SCENERY_REP, NAME_MAX } from './highwayrun.ts';
 import { seededRandom } from './storyday.ts';
 import { tuneOf } from '../ai/tune.ts';
+import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
+import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { ClockNow, HighwayVersion, RunPay } from './highwayrun.ts';
+import type { CarLevels } from '../carlevels.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
 // offers on the card, and the hours an offer slot lasts (the chain of offers renews with it)
@@ -23,8 +26,6 @@ const PRIZE_FLAT = 300, PRIZE_PER_KM = 35;
 // the share of the base each extra rival over RIVALS_MIN adds
 const FIELD_PAY = 0.08;
 const NIGHT_PAY = 0.1;
-// the winner's prize is this much more against the class above
-const ABOVE_PAY = 1.2;
 // the rep that adds one whole base prize (as the highway's pay grows)
 const REP_PER_BASE = 1000;
 // the entry fee's share of the winner's prize, by version (10-15 %), at least this many pounds
@@ -33,8 +34,9 @@ const FEE_LOW = 0.1, FEE_HIGH = 0.15, FEE_MIN = 10;
 const LAST_PAID_SHARE = 0.08;
 // pounds: prizes and fees round to this
 const MONEY_ROUND = 5;
-// the rep from which a race may have rivals from the class above, and the share that do
-const ABOVE_FROM_REP = 300, ABOVE_SHARE = 0.25;
+// the shares of offers whose class is one of a car you own's, any class, or open (owner 12-23:
+// mostly a class, there should usually be something you can enter)
+const OWNED_SHARE = 0.6, OPEN_SHARE = 0.12;
 // the longest a common length may be at a rep (the career starts short), km
 const CAP_AT = [[0, 6], [30, 8], [100, 10]];
 // the share of races that are very short (1-2 km), a little long (11-12 km) and very long (13-20)
@@ -90,7 +92,8 @@ export interface StreetVersion extends HighwayVersion {
   ladder: number[];   // pounds by place, for the paid places
   fee: number;   // the entry fee, pounds (paid once)
   tier: string;   // ROOKIES / LOCALS / HOT SHOTS / HARD MEN
-  above: boolean;   // the rivals are the class above yours (high rep only)
+  spec: string;   // the class a car must be in to enter (its label), or '' for an OPEN race
+  specIndex: number;   // that class's place in the class table (-1: open)
   skill: number;   // the rivals' SKILL dial (ai/tune.ts)
   repLadder: number[];   // rep by place, for every place of the field
 }
@@ -202,6 +205,42 @@ export function lengthKm(random: () => number, rep: number): number {
 }
 
 /**
+ * The class an offer is limited to: every third offer is one of a car you own's, the rest mostly so
+ * too, sometimes any class, sometimes open (none).
+ * @param random the seeded source
+ * @param save the save (its cars)
+ * @param key the offer's place in the chain
+ * @returns the class, or null for an open race
+ */
+function drawSpec(random: () => number, save: StorySave, key: number): CarClass | null {
+  const mine = [...new Set(save.owned.map((car) => racingClassOf(car.carId, car.levels))
+    .filter((each): each is CarClass => !!each))];
+  const roll = random(), pick = random(), other = random();
+  const owned = () => mine[Math.floor(pick * mine.length)];
+  if (mine.length && key % 3 === 0) return owned();
+  if (roll >= 1 - OPEN_SHARE) return null;
+  return mine.length && roll < OWNED_SHARE ? owned()
+    : CAR_CLASSES[Math.floor(other * CAR_CLASSES.length)];
+}
+
+/**
+ * Whether a car may enter an offer: any car in an open race, else it must race in the offer's
+ * class. A car outside says why: too quick, below the class, or the wrong type.
+ * @param version the offer
+ * @param carId the car's model
+ * @param levels the car's levels
+ * @returns '' (it fits) or the reason in words
+ */
+export function specReason(version: StreetVersion, carId: string, levels: CarLevels): string {
+  if (version.specIndex < 0) return '';
+  const own = racingClassOf(carId, levels), want = CAR_CLASSES[version.specIndex];
+  if (own === want) return '';
+  if (!own || own.family !== want.family || own.type !== want.type) return 'NEEDS ' + version.spec;
+  return CAR_CLASSES.indexOf(own) > version.specIndex ? 'TOO QUICK FOR THIS CLASS'
+    : 'BELOW THE CLASS';
+}
+
+/**
  * One offer of a slot's chain, drawn from the slot's seed and its place in the chain.
  * @param slot the offer slot
  * @param key the offer's place in the chain
@@ -223,11 +262,11 @@ StreetVersion {
   const road = ROADS[Math.floor(random() * ROADS.length)];
   const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
   const scenery = open[Math.floor(random() * open.length)][0];
-  const above = save.rep >= ABOVE_FROM_REP && random() < ABOVE_SHARE;
+  const specClass = drawSpec(random, save, key);
   const spread = 0.9 + 0.2 * random(), feeShare = FEE_LOW + (FEE_HIGH - FEE_LOW) * random();
   const prize = Math.round((PRIZE_FLAT + PRIZE_PER_KM * length) * (1 + FIELD_PAY * (rivals
     - RIVALS_MIN)) * (now.isNight ? 1 + NIGHT_PAY : 1) * DIFF_PAY[save.diff]
-    * (above ? ABOVE_PAY : 1) * (1 + Math.max(0, save.rep) / REP_PER_BASE) * spread
+    * (1 + Math.max(0, save.rep) / REP_PER_BASE) * spread
     / MONEY_ROUND) * MONEY_ROUND;
   const diff = Math.max(0, DIFFS.indexOf(save.diff));
   const skill = streetTune(diff, save.rep).skill;
@@ -239,7 +278,8 @@ StreetVersion {
     isNight: now.isNight, hour: now.hour, style: '', pay: prize, rep: repLadder[0],
     street: true, key, slot, rivals, paidKind, paidPlaces, ladder: ladderOf(prize, paidPlaces),
     fee: Math.max(FEE_MIN, Math.round(prize * feeShare / MONEY_ROUND) * MONEY_ROUND),
-    tier: tierOf(skill), above, skill, repLadder };
+    tier: tierOf(skill), spec: specClass ? classLabel(specClass) : '',
+    specIndex: specClass ? CAR_CLASSES.indexOf(specClass) : -1, skill, repLadder };
 }
 
 /**
