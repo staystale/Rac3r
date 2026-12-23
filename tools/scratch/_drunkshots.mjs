@@ -19,15 +19,21 @@ await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&hwtraffic
 await page.waitForFunction('window.__game', null, { timeout: 240000 });
 await page.touchscreen.tap(400, 200);
 await page.waitForTimeout(1500);
-await page.evaluate(() => {
-  const game = window.__game;
+await page.evaluate(async () => {
+  const game = window.__game, road = await import('/src/highway.ts');
   game.launch('highway', 'hatch-fwd', { ai: 0, laps: 0, trafficStyle: 'Ddrift', traffic: 1 });
-  // the player cruises at the pace of the car it follows (set below), hands off
-  window.__follow = 25;
+  // the player is placed 12 m behind the car being watched, in its lane, at its speed (so the
+  // camera has the car in view and the player is no part of the picture's story), hands off
   game.input.update = () => {
-    const speed = game.car.t ? game.car.t.vLong : 0, want = window.__follow;
-    return { steer: 0, throttle: speed < want ? 0.6 : 0, brake: speed > want + 2 ? 0.4 : 0,
-      handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false };
+    const slot = window.__pick, me = game.car;
+    if (slot && me) {
+      const pose = road.roadPose(game.level, slot.s - 12, slot.laneOff);
+      const speed = slot.vAl;
+      Object.assign(me, { x: pose.x, y: pose.y, heading: pose.h, vx: Math.cos(pose.h) * speed,
+        vy: Math.sin(pose.h) * speed });
+    }
+    return { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, shiftUp: false,
+      shiftDown: false };
   };
 });
 await page.waitForTimeout(8000);
@@ -58,7 +64,6 @@ const tryMake = (level, sideMost) => page.evaluate(async ([want, edge]) => {
   const mix = want === 'asleep' ? [0, 0, 1] : want === 'very' ? [0, 1, 0] : [1, 0, 0];
   pick.quirk = quirk.newQuirk(Math.random, 'drift', mix);
   window.__pick = pick;
-  window.__follow = pick.vAl;
   return { lane: pick.lane, laneOff: pick.laneOff, v: pick.vAl };
 }, [level, sideMost]);
 
