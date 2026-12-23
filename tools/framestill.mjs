@@ -23,8 +23,10 @@ async function work(query) {
       try { cb(now); } finally { window.__work.push(performance.now() - began); }
     });
   });
-  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&loadscreen=0&level=spa&ai=5${query}${extra}`);
-  await page.waitForFunction('window.__game', null, { timeout: 120000 });
+  await page.goto(`${server.url}/?touch=1&guide=0&menu=0&rules=0&noaudio=1&loadscreen=0${query}${extra}`);
+  await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
+  await page.evaluate(() => window.__game.launch('spa', 'rally-4x4',
+    { ai: 5, laps: 1, weather: { mode: 'dry', season: 2 }, time: 13 }));
   await page.waitForTimeout(5000);
   await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
   await page.waitForTimeout(6500);

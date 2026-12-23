@@ -134,7 +134,7 @@ function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
  */
 function scaledRealStack(make: MakeSprite, cone: RenderCone, pxPerSpritePx: number): ObjSprite {
   const base = realLyingSprite(make, true, cone);
-  const side = Math.max(base.size, Math.round(base.size * pxPerSpritePx));
+  const side = Math.max(2, Math.round(base.size * pxPerSpritePx));
   return make('rack-real|' + side + '|' + realKey(true, cone), side, (ctx) => {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(base.c, 0, 0, side, side);

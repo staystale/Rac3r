@@ -12,7 +12,8 @@ const server = await startServer(), browser = await launchBrowser({ args: ['--di
 
 /** One page's row of sprites, as a PNG data URL. */
 async function row(query) {
-  const page = await (await browser.newContext({ viewport: { width: 900, height: 400 } })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: 844, height: 390 },
+    isMobile: true, hasTouch: true })).newPage();
   page.on('pageerror', (error) => console.log('PAGE ERROR', error.message));
   await page.goto(server.url + '/?touch=1&guide=0&menu=0&noaudio=1&tyrebrand=1' + query);
   await page.waitForFunction('window.__game', null, { timeout: 120000 });
