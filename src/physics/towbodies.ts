@@ -66,6 +66,13 @@ export const TOW_BODIES: TowBody[] = [
     widthM: 2.0, trackM: 1.8, massKg: 1100, noseShare: 0.07, cgM: 1.0, axles: 1, axleSpreadM: 0,
     brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.65, paint: '#e9edf0',
     stripe: '#2d5f9a' },
+  // a tilt-bed car trailer with a small hatchback strapped on: 1.6 t laden (EST: about 500 kg
+  // of trailer and 1.1 t of car), tandem axle, overrun brakes, a long drawbar, a low deck with the
+  // car's weight on it (centre of gravity 0.85 m)
+  { id: 'car-flatbed', name: 'CAR TRAILER · FLATBED WITH A CAR', look: 'carflat', bodyM: 4.6,
+    drawbarM: 1.5, widthM: 2.1, trackM: 1.9, massKg: 1600, noseShare: 0.07, cgM: 0.85, axles: 2,
+    axleSpreadM: 0.9, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.75,
+    paint: '#4a4f58', stripe: '#b83a2e' },
 ];
 
 /**

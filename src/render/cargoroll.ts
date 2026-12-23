@@ -75,9 +75,18 @@ const BOXTRAILER_PROFILE: CarProfile = { len: 2.4, glass: [0, 0], windows: [],
 const BOAT_PROFILE: CarProfile = { len: 4.5, glass: [0, 0], windows: [[0.46, 0.52, 1.35, 1.7]],
   roof: [[0, 0.7], [0.012, 1.35], [0.5, 1.3], [0.8, 1.45], [0.95, 1.55], [1, 1.1]] };
 
+/**
+ * The car trailer with its hatchback from the side (physics/towbodies.ts: 4.6 m long): the deck
+ * 0.5 m up, the car's bonnet, glasshouse and tail rising to 1.45 m.
+ */
+const CARFLAT_PROFILE: CarProfile = { len: 4.6, glass: [0, 0], windows: [[0.45, 0.62, 1.2, 1.4]],
+  roof: [[0, 0.5], [0.012, 0.62], [0.1, 0.62], [0.16, 1.0], [0.3, 1.25], [0.4, 1.45],
+    [0.65, 1.45], [0.76, 1.2], [0.92, 0.9], [0.97, 0.62], [1, 0.5]] };
+
 /** Each cargo's roof line (the curtainsider's own is the plain trailer's). */
 const PROFILES: Record<string, CarProfile> = {
   caravan: CARAVAN_PROFILE,
+  carflat: CARFLAT_PROFILE,
   boat: BOAT_PROFILE,
   boxtrailer: BOXTRAILER_PROFILE,
   horsebox: HORSEBOX_PROFILE,
@@ -105,6 +114,7 @@ const ROUND: Record<string, number> = {
   'military-tarp': 0.55,
   'transporter-loaded': 0.1, 'transporter-empty': 0.1, caravan: 0.12,
   horsebox: 0.1, boxtrailer: 0.05, boat: 0.45,
+  carflat: 0.1,
 };
 
 /**
@@ -384,10 +394,41 @@ function boatSide(paint: Paint, frame: Frame, stripe: number): void {
   paint(0, rowOf(frame, 0.62), 2, 3, 0xc8342a);
 }
 
+/**
+ * The car trailer's side: the low steel deck with its fender and the tilt-bed's wheels, and the
+ * red hatchback's side: body, glass, door line, wheels, a strap over the roof.
+ * @param paint the painter
+ * @param frame the measures
+ * @param stripe the car's colour
+ */
+function carflatSide(paint: Paint, frame: Frame, stripe: number): void {
+  const { scale } = frame;
+  paint(0, rowOf(frame, 0.62), frame.len, scale * 0.12, 0x6d737c);
+  paint(0, rowOf(frame, 0.5), frame.len, scale * 0.12, 0x2f3238);
+  // the car: its body band, the glass above it, the door line, the wheels
+  paint(colOf(frame, 0.1), rowOf(frame, 1.15), colOf(frame, 0.86), scale * 0.5, stripe);
+  paint(colOf(frame, 0.3), rowOf(frame, 1.4), colOf(frame, 0.36), scale * 0.25, 0x1d2733);
+  paint(colOf(frame, 0.48), rowOf(frame, 1.15), 1, scale * 0.5, 0x6d2a22);
+  for (const share of [0.22, 0.78]) {
+    paint(colOf(frame, share) - scale * 0.28, rowOf(frame, 0.9), scale * 0.56, scale * 0.56,
+      0x16171c);
+    paint(colOf(frame, share) - scale * 0.1, rowOf(frame, 0.72), scale * 0.2, scale * 0.2,
+      0x6b7380);
+  }
+  paint(colOf(frame, 0.34), rowOf(frame, 1.45), 2, scale * 1.0, 0xe0b834);
+  // the trailer's fender over its axles
+  for (const share of [0.3, 0.46]) {
+    paint(colOf(frame, share) - scale * 0.4, rowOf(frame, 0.62), scale * 0.8, scale * 0.12,
+      0x3b4048);
+  }
+  paint(0, rowOf(frame, 0.55), 2, 3, 0xc8342a);
+}
+
 /** The towed bodies' sides (physics/towbodies.ts looks), each with its stripe's own default. */
 const TOW_SIDES: Record<string, [(paint: Paint, frame: Frame, stripe: number) => void, string]> = {
   caravan: [caravanSide, '#2f7d8c'], horsebox: [horseboxSide, '#2c4f7a'],
   boxtrailer: [boxtrailerSide, '#9aa0a8'], boat: [boatSide, '#2d5f9a'],
+  carflat: [carflatSide, '#b83a2e'],
 };
 
 /** A cargo trailer's side by its cargo id. */
