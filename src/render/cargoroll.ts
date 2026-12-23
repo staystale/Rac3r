@@ -41,8 +41,18 @@ function loaded(from: number, upto: number, high: number, slope = 0): CarProfile
 export const CURTAIN_PROFILE: CarProfile = { len: 13.6, waist: 1.25, glass: [0, 0], windows: [],
   roof: [[0, 1.25], [0.01, 4.0], [0.99, 4.0], [1, 1.25]] };
 
+/**
+ * The touring caravan's body from the side (the drawbar is drawn apart: render/caravansprite.ts):
+ * the floor 0.45 m up, the roof 2.5 m, the rounded nose and tail, its side windows and the
+ * panoramic front window (physics/towbodies.ts: 3.95 m long).
+ */
+const CARAVAN_PROFILE: CarProfile = { len: 3.95, glass: [0, 0],
+  windows: [[0.12, 0.3, 1.55, 2.1], [0.45, 0.62, 1.55, 2.1], [0.89, 0.97, 1.6, 2.15]],
+  roof: [[0, 0.45], [0.012, 2.3], [0.04, 2.5], [0.93, 2.5], [0.985, 2.3], [1, 1.2]] };
+
 /** Each cargo's roof line (the curtainsider's own is the plain trailer's). */
 const PROFILES: Record<string, CarProfile> = {
+  caravan: CARAVAN_PROFILE,
   'flatbed-pipes': loaded(0.07, 0.92, 2.7),
   'flatbed-pallets': loaded(0.06, 0.93, 3.0),
   'flatbed-container': loaded(0.04, 0.95, 3.85),
@@ -65,7 +75,7 @@ const ROUND: Record<string, number> = {
   'flatbed-pipes': 0.35, 'flatbed-pallets': 0.08, 'flatbed-container': 0.04, box: 0.05,
   'tanker-fuel': 0.95, 'tanker-milk': 0.95, 'tanker-oil': 0.95, 'haulage-logs': 0.3,
   'military-tarp': 0.55,
-  'transporter-loaded': 0.1, 'transporter-empty': 0.1,
+  'transporter-loaded': 0.1, 'transporter-empty': 0.1, caravan: 0.12,
 };
 
 /**
@@ -237,6 +247,25 @@ function transporter(paint: Paint, frame: Frame, withCars: boolean): void {
   deckBand(paint, frame, 0x5a5f69);
 }
 
+/** A touring caravan's side: the skirt, the stripe, the door, the roof rail and the lamps. */
+function caravanSide(paint: Paint, frame: Frame, stripe: number): void {
+  const { scale } = frame, skirt = rowOf(frame, 0.8);
+  paint(0, skirt, frame.len, scale * 0.35, 0x5f646c);
+  paint(0, skirt + scale * 0.35, frame.len, 1, 0x2a2d34);
+  paint(colOf(frame, 0.04), rowOf(frame, 1.45), colOf(frame, 0.9), Math.max(2, scale * 0.12),
+    stripe);
+  paint(0, rowOf(frame, 2.5), colOf(frame, 0.95), 1, 0xf6f4ec);
+  const left = colOf(frame, 0.66), wide = colOf(frame, 0.09), top = rowOf(frame, 2.15);
+  const tall = rowOf(frame, 0.85) - top;
+  paint(left, top, wide, 1, 0x9a9890);
+  paint(left, top + tall, wide, 1, 0x9a9890);
+  paint(left, top, 1, tall, 0x9a9890);
+  paint(left + wide - 1, top, 1, tall, 0x9a9890);
+  paint(left + wide - 4, rowOf(frame, 1.45), 2, 3, 0xcbd0d6);
+  paint(0, rowOf(frame, 1.15), 2, 3, 0xc8342a);
+  paint(frame.len - 2, rowOf(frame, 1.15), 2, 2, 0xe2a02c);
+}
+
 /**
  * Paints a cargo trailer's own side over the base side picture (render/carprofile.ts
  * paintSideProfile): the load's look from the side, the trailer's wheels left as they are.
@@ -268,6 +297,7 @@ export function paintCargoSide(spec: RenderCarSpec, img: ImageData, lengthPx: nu
     // (the cars are the load's own pieces, drawn on the rolled body)
     case 'transporter-loaded': transporter(paint, frame, true); break;
     case 'transporter-empty': transporter(paint, frame, false); break;
+    case 'caravan': caravanSide(paint, frame, colourNumber(spec.trim || '#2f7d8c')); break;
     default: break;
   }
 }

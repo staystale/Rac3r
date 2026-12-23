@@ -78,7 +78,7 @@ export function towSpec(body: TowBody): Spec {
   const axleLoadN = body.massKg * 9.81 * (1 - body.noseShare);
   Object.assign(out, { id: 'tow-' + body.id, name: body.name, mass: body.massKg,
     lf: pinAheadM, lr: axleBehindM, len: body.bodyM, wid: body.widthM, trackWidth: body.trackM,
-    cg: body.cgM, mu: 0.9, paint: body.paint, trim: body.stripe,
+    cg: body.cgM, mu: 0.9, paint: body.paint, trim: body.stripe, cargo: 'caravan', rideH: 0.45,
     caR: body.corneringPerLoad * axleLoadN, caF: body.corneringPerLoad * axleLoadN,
     dragC: dragOf(0.9, body.widthM * 2.5),
     L: pinAheadM + axleBehindM,

@@ -1,7 +1,7 @@
 // _towshots.mjs - ?towing: the caravan on the real game. Pictures: the Test garage's TOWING row
 // (the advice line for a hatch, a Jimny and a supercar), the caravan behind a hatch on a circuit
 // and on the highway, a tight turn; and the hitch angle / pin gap while driving.
-// node tools/scratch/_towshots.mjs [garage | circuit | highway | turn]  -> tools/scratch/tow-shots/
+// node tools/scratch/_towshots.mjs [garage | circuit | highway | turn | tilt]  -> tools/scratch/tow-shots/
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -63,6 +63,8 @@ async function race(levelId, width, height, drive) {
     game.input.update = () => {
       const speed = game.car.t ? game.car.t.vLong : 0;
       const wantSpeed = mode === 'turn' ? 8 : 22;
+      if (mode === 'park') return { steer: 0, throttle: 0, brake: 1, handbrake: 1, reverse: 0,
+        shiftUp: false, shiftDown: false };
       return { steer: mode === 'turn' ? 0.8 : 0, throttle: speed < wantSpeed ? 0.7 : 0.1,
         brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false };
     };
@@ -98,6 +100,34 @@ if (want('turn')) {
   await page.screenshot({ path: `${OUT}turn-844x390.png` });
   console.log('tight turn:', await stats(page));
   await context.close();
+}
+if (want('tilt')) {
+  // the caravan held at 0, 30, 60, 90 degrees of tilt and upside down, parked; and with the pin
+  // broken at 60 degrees, the car driven on
+  for (const [width, height] of [[844, 390], [390, 844]]) {
+    const { page, context } = await race('test-track', width, height, 'park');
+    for (const [name, degrees, broken] of [['0', 0], ['30', 30], ['60', 60], ['90', 90],
+      ['180', 180], ['60-pinfree', 60, true]]) {
+      await page.evaluate(([deg, free]) => {
+        const body = window.__game.car.trailer;
+        const phi = deg * Math.PI / 180;
+        const phase = deg === 0 ? 'none' : deg < 80 ? 'tipping' : deg < 120 ? 'side' : 'roof';
+        Object.defineProperty(body, 'roll', { configurable: true,
+          get: () => (deg ? { phase, phi, w: 0 } : null), set: () => undefined });
+        if (free) body.pinFree = true;
+      }, [degrees, !!broken]);
+      if (broken) {
+        await page.evaluate(() => {
+          window.__game.input.update = () => ({ steer: 0, throttle: 0.8, brake: 0, handbrake: 0,
+            reverse: 0, shiftUp: false, shiftDown: false });
+        });
+      }
+      await page.waitForTimeout(broken ? 3500 : 1200);
+      await page.screenshot({ path: `${OUT}tilt-${name}-${width}x${height}.png` });
+      console.log('tilt', name, width, height);
+    }
+    await context.close();
+  }
 }
 console.log('page errors:', errors.length ? errors.join(' | ') : 'none');
 console.log('pictures in', OUT);
