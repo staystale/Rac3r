@@ -21,15 +21,17 @@ export interface StageTiming { cls: TimingClass; ratio: number }
 // from which a stage is wet
 const COVER_SHARE = 0.25, WET_FROM = 0.3;
 
-// MEASURED (tools/scratch/ga-fair.mjs: Ikeaflatpack and Col de Fromage, the Pugoat 206 class
-// field, REALISH, 20 AI, the median driven / plan time of the cars that left the line); the ratio
-// of the cars that were fitted tyres by ?aityres is in `fitted`
-const TABLE: Record<TimingClass, { stock: number; fitted: number }> = {
+// MEASURED (tools/scratch/ga-fair.mjs: Ikeaflatpack, the Pugoat 206 class field, REALISH, 20 AI, 11
+// cars from the line): the median driven / plan of those that finished. Snow on stock tyres:
+// 1 of 16 finished, so the figure is the 3.0 cap (a car over 2 x the winner is a DNF anyway); snow
+// with ?aityres fitted tyres: 6 of 11 finished (ratios 1.90-2.64); heavy rain (wetness 0.88): 4 of
+// 11 (1.22-2.04); dry: 10 of 11 (1.08-1.11). Ice is read as snow; mud has no row (not measured:
+// the one ratio of raceflow.ts); wet is measured on stock tyres only
+const TABLE: Partial<Record<TimingClass, { stock: number; fitted: number }>> = {
   dry: { stock: 1.09, fitted: 1.09 },
-  wet: { stock: 1.09, fitted: 1.09 },
-  mud: { stock: 1.09, fitted: 1.09 },
-  snow: { stock: 1.09, fitted: 1.09 },
-  ice: { stock: 1.09, fitted: 1.09 },
+  wet: { stock: 1.83, fitted: 1.83 },
+  snow: { stock: 3, fitted: 2.1 },
+  ice: { stock: 3, fitted: 2.1 },
 };
 
 /**
@@ -61,6 +63,7 @@ export function armStageTiming(): StageTiming | null {
   const conditions = FIX.stagetiming && LEVEL.stage && !LEVEL.dakar ? tyreConditions() : null;
   if (!conditions) return current = null;
   const cls = timingClassOf(conditions), row = TABLE[cls];
+  if (!row) return current = null;
   return current = { cls, ratio: FIX.aityres ? row.fitted : row.stock };
 }
 
