@@ -31,16 +31,17 @@ const THUMB_SCALE = 4;
 type Pick = { id: StickerSpot | 'both'; name: string };
 
 /**
- * The spots a car has: an open-wheeler has no windscreen and no doors; a car with doors also
- * has BOTH DOORS, a shortcut that sets the same sticker on each.
+ * The spots a car has: an open-wheeler has no windscreen and its doors are pods (LEFT POD, RIGHT
+ * POD, BOTH PODS); a shortcut sets the same sticker on both.
  * @param carId the car
  * @returns the rows
  */
 function spotsOf(carId: string): Pick[] {
-  const open = !!PROFILES[carId]?.open;
-  const rows: Pick[] = STICKER_SPOTS.filter((spot) => !open
-    || spot.id === 'bonnet' || spot.id === 'boot');
-  return open ? rows : [...rows, { id: 'both', name: 'BOTH DOORS' }];
+  const rows: Pick[] = STICKER_SPOTS.map((spot) => ({ ...spot }));
+  // (an open-wheeler has no windscreen: its doors are its sidepods)
+  if (!PROFILES[carId]?.open) return [...rows, { id: 'both', name: 'BOTH DOORS' }];
+  return [...rows.filter((spot) => spot.id !== 'windscreen').map((spot) => ({ ...spot,
+    name: spot.name.replace('DOOR', 'POD') })), { id: 'both', name: 'BOTH PODS' }];
 }
 
 /**

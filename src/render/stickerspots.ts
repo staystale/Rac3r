@@ -15,6 +15,8 @@ export interface SpotRect {
   start: number; end: number; top: number; bottom: number;
   // a door: its flank band (top..bottom)
   band?: [number, number];
+  // how far the spot may move along when the race number is in its way (start, end)
+  reach?: [number, number];
 }
 
 // the sprite canvas's margin round the art grid, px (render/carsprite.ts block)
@@ -25,6 +27,8 @@ const STEPS = 200;
 const ROOF_BAND_M = 0.07, GLASS_BAND_M = 0.04;
 // art px kept clear at the nose and the tail, and between a spot and the body's edge
 const NOSE_GAP_PX = 2, EDGE_PX = 2;
+// an open-wheeler's sidepods, the stretch of its length the pod stickers lie on (its doors)
+const POD_SHARES: [number, number] = [0.3, 0.58];
 // share of a half width that the door's band starts at (the flank beside the glass)
 const DOOR_FROM = 0.6;
 
@@ -68,7 +72,10 @@ export function spotRects(spr: SpriteCtx): Partial<Record<StickerSpot, SpotRect>
   };
   if (profile.open) {
     // (the nose is only a few px wide: the bonnet spot is the engine cover behind the cockpit)
-    return avoidNumber(spr, { bonnet: room(0.14, 0.5), boot: room(0, 0.07) });
+    const pods = doorBands(spr, widths, POD_SHARES);
+    return avoidNumber(spr, { bonnet: room(0.14, 0.5), boot: room(0, 0.07),
+      doorL: { ...room(...POD_SHARES), band: pods[0] },
+      doorR: { ...room(...POD_SHARES), band: pods[1] } });
   }
   const heights = Array.from({ length: STEPS + 1 }, (unused, step) =>
     roofAt(profile.roof, step / STEPS));
@@ -89,8 +96,10 @@ export function spotRects(spr: SpriteCtx): Partial<Record<StickerSpot, SpotRect>
     boot: room(0.03, Math.max(0.06, bootTo)),
     doorL: { ...flank, band: bands[0] }, doorR: { ...flank, band: bands[1] },
   };
+  spots.boot!.reach = [spots.boot!.start, Math.round(roofFrom * lengthPx)];
   if (bonnetFrom > roofTo) {
     spots.bonnet = room(bonnetFrom, 1, NOSE_GAP_PX);
+    spots.bonnet.reach = [Math.round(roofTo * lengthPx), spots.bonnet.end];
     spots.windscreen = room(roofTo, bonnetFrom);
   }
   return avoidNumber(spr, spots);
@@ -99,7 +108,9 @@ export function spotRects(spr: SpriteCtx): Partial<Record<StickerSpot, SpotRect>
 /**
  * Takes the race number's place out of every spot's room: a sticker never covers the number (it
  * sits where the car's number panel goes, a two-digit one reserved even when the car has none yet,
- * so the lift and the race agree). A spot it cuts in two keeps its longer part.
+ * so the lift and the race agree). A spot the number is in the way of goes to the LONGER free
+ * stretch either side of it, within the spot's reach (a bonnet back to the end of the roof), so
+ * it is never a sliver.
  * @param spr the painting context
  * @param spots the rooms
  * @returns the rooms
@@ -110,9 +121,9 @@ function avoidNumber(spr: SpriteCtx, spots: Partial<Record<StickerSpot, SpotRect
   for (const spot of Object.keys(spots) as StickerSpot[]) {
     const rect = spots[spot]!;
     if (rect.band || rect.end <= from || rect.start >= upto) continue;
-    const before = from - rect.start, after = rect.end - upto;
-    if (before >= after) rect.end = from;
-    else rect.start = upto;
+    const [low, high] = rect.reach ?? [rect.start, rect.end];
+    if (from - low >= high - upto) [rect.start, rect.end] = [low, from];
+    else [rect.start, rect.end] = [upto, high];
   }
   return spots;
 }

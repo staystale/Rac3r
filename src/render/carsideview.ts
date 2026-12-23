@@ -4,7 +4,8 @@
 // the right flank with the nose to the right, the left flank turned round, and the DOORS sticker on
 // the door panel. The top view is the car's own sprite (render/cars.ts pixelCarWithWheels).
 import { SPRITE_PPM } from './shared.ts';
-import { paintSideProfile, profileOf } from './carprofile.ts';
+import { tyreBox } from './cars.ts';
+import { heightsPx, paintSideProfile, profileOf } from './carprofile.ts';
 import { accentsOf } from './rollbody.ts';
 import { sponsorImage } from '../sponsors.ts';
 import { stickersInLooks } from '../stickers.ts';
@@ -17,23 +18,44 @@ export type Flank = 'left' | 'right';
 const MARGIN_PX = 2;
 
 /**
+ * The panel a side picture's door (an open car's sidepod) sticker lies on: its left and width
+ * along, its top and height down, px (without the margin); a car's door is between the glass's
+ * ends from the waist to the sill, a pod between the wheels from the sill to the pod's top.
+ * @param spec the car as drawn
+ * @param size the picture: its length and height
+ * @returns the panel
+ */
+function doorPanel(spec: RenderCarSpec, size: { length: number; height: number }):
+  { left: number; wide: number; top: number; high: number } {
+  const profile = profileOf(spec), scale = (spec.len * SPRITE_PPM) / profile.len;
+  const sill = Math.max(1, (spec.rideH ?? 0.13) * scale);
+  if (profile.open) {
+    const rear = size.length / 2 - spec.lr * SPRITE_PPM + tyreBox(spec, true).len / 2 + 1;
+    const front = size.length / 2 + spec.lf * SPRITE_PPM - tyreBox(spec, false).len / 2 - 1;
+    const lowest = Math.min(...Array.from(heightsPx(spec)).slice(Math.round(rear),
+      Math.round(front)));
+    return { left: rear, wide: front - rear, top: size.height - lowest + 1,
+      high: lowest - sill - 2 };
+  }
+  const glass = profile.glass ?? [0.3, 0.6], waist = (profile.waist ?? 0.9) * scale;
+  return { left: glass[0] * size.length, wide: (glass[1] - glass[0]) * size.length,
+    top: size.height - waist + 1, high: waist - sill - 2 };
+}
+
+/**
  * The DOORS sticker on a side picture's door panel: between the glass's ends along, and from the
  * waist down to the sill, shrunk to fit, never enlarged.
  * @param ctx the picture's canvas
  * @param spec the car as drawn (its looks hold the stickers)
  * @param size the picture: its length and height without the margin
- * @param flipped the picture was turned round (the left flank)
+ * @param flank the flank (its own door's sticker)
  */
 function paintDoor(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
-  size: { length: number; height: number }, flipped: boolean): void {
-  const brandId = stickersInLooks(spec.looks)[flipped ? 'doorL' : 'doorR'], image = brandId
+  size: { length: number; height: number }, flank: Flank): void {
+  const brandId = stickersInLooks(spec.looks)[flank === 'left' ? 'doorL' : 'doorR'], image = brandId
     ? sponsorImage(brandId, 'sticker') : null;
-  const profile = profileOf(spec);
-  if (!image || profile.open) return;
-  const scale = (spec.len * SPRITE_PPM) / profile.len, glass = profile.glass ?? [0.3, 0.6];
-  const waist = (profile.waist ?? 0.9) * scale, sill = Math.max(1, (spec.rideH ?? 0.13) * scale);
-  const left = glass[0] * size.length, wide = (glass[1] - glass[0]) * size.length;
-  const top = size.height - waist + 1, high = waist - sill - 2;
+  if (!image) return;
+  const { left, wide, top, high } = doorPanel(spec, size);
   const fit = Math.min(1, wide / image.naturalWidth, high / image.naturalHeight);
   const drawW = Math.round(image.naturalWidth * fit), drawH = Math.round(image.naturalHeight * fit);
   if (drawW < 2 || drawH < 2) return;
@@ -41,10 +63,31 @@ function paintDoor(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
   ctx.save();
   ctx.imageSmoothingEnabled = fit < 1;
   ctx.imageSmoothingQuality = 'high';
-  const atX = flipped ? size.length + 2 * MARGIN_PX - (MARGIN_PX + x + drawW) : MARGIN_PX + x;
-  ctx.drawImage(image, Math.round(atX), Math.round(MARGIN_PX + top + (high - drawH) / 2), drawW,
-    drawH);
+  ctx.drawImage(image, Math.round(MARGIN_PX + x), Math.round(MARGIN_PX + top + (high - drawH) / 2),
+    drawW, drawH);
   ctx.restore();
+}
+
+/**
+ * Puts the wheels back over the picture: a sticker partly behind a wheel is hidden by it (the
+ * wheels stand out past the body, a tractor's most).
+ * @param ctx the picture's canvas, with the stickers on
+ * @param original the picture as the profile painted it, wheels included
+ * @param spec the car as drawn
+ * @param size the picture: its length and height without the margin
+ */
+function wheelsOver(ctx: CanvasRenderingContext2D, original: HTMLCanvasElement,
+  spec: RenderCarSpec, size: { length: number; height: number }): void {
+  for (const [axle, rear] of [[spec.lf, false], [-spec.lr, true]] as [number, boolean][]) {
+    const dia = tyreBox(spec, rear).len;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(MARGIN_PX + size.length / 2 + axle * SPRITE_PPM, MARGIN_PX + size.height - dia / 2,
+      dia / 2 + 0.6, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(original, 0, 0);
+    ctx.restore();
+  }
 }
 
 /**
@@ -63,16 +106,23 @@ export function sideView(spec: RenderCarSpec, top: CarSprite,
   flat.width = picture.img.width;
   flat.height = picture.img.height;
   flat.getContext('2d')!.putImageData(picture.img, 0, 0);
+  // (the door sticker goes on the picture as drawn, the wheels over it, then the left flank is
+  // the picture turned round)
+  const size = { length: picture.Lp, height: picture.Hp };
+  const dressed = document.createElement('canvas');
+  dressed.width = flat.width;
+  dressed.height = flat.height;
+  const dress = dressed.getContext('2d')!;
+  dress.drawImage(flat, 0, 0);
+  paintDoor(dress, spec, size, flank);
+  wheelsOver(dress, flat, spec, size);
+  if (flank === 'right') return { c: dressed };
   const out = document.createElement('canvas');
   out.width = flat.width;
   out.height = flat.height;
   const ctx = out.getContext('2d')!;
-  if (flank === 'left') {
-    ctx.translate(out.width, 0);
-    ctx.scale(-1, 1);
-  }
-  ctx.drawImage(flat, 0, 0);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  paintDoor(ctx, spec, { length: picture.Lp, height: picture.Hp }, flank === 'left');
+  ctx.translate(out.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(dressed, 0, 0);
   return { c: out };
 }
