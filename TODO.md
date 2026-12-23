@@ -26,7 +26,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - He continues testing the rest.
 
 ## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
-- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). fm77 PASSED at a4d5c4a7 (hashes, verify, fmload all switches, menucheck, thumbcheck, storysavecheck). fm79 PASSED at 6846e5a5 (all switches) - SERVED. Next top-up after GV2 polish, GC steepsheen, GE cutcheck, GF2 revert, resetrejoin.
+- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). fm77 PASSED at a4d5c4a7 (hashes, verify, fmload all switches, menucheck, thumbcheck, storysavecheck). fm80 PASSED at 38cf734f (sticker live preview + rolled door stickers) - SERVED. Next top-up after GV2 polish, GC steepsheen, GE cutcheck, GF2 revert, resetrejoin.
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
 - GM4: DONE - snap-back, run lengths, 3 offers, readable + landscape list (464cc7fc). Idle.
 - GL: ALL liquids small squares MERGED (oil/fuel/milk 20ce5b51; scenery water + rain puddles efe2e54b). ITCH REMINDER due on owner return (ask).
