@@ -128,7 +128,7 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   for (const version of list) {
     rowButton(menu, panel, version.name, version.km + ' KM · ' + pounds(version.pay) + ' · '
       + timeLeft(version.expires) + ' LEFT', () => showRunPanel(menu, version,
-      () => showHighwayRun(menu, back)), 'cat go');
+      () => showHighwayRun(menu, back)), 'cat go pick');
   }
   addButton(menu, panel, '◀ BACK', back);
 }

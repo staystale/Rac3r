@@ -14,6 +14,8 @@
 //   PRESS    a pressed button turns electric blue and blinks twice before it acts (owner 11-03)
 // The fonts ship with the game (assets/fonts, SIL Open Font License).
 
+import { MENU_COL } from './palette.ts';
+
 const FONT = 'assets/fonts/';
 
 // ms a press blinks (twice) before it acts: a menu button (widgets.ts), the loading bar when done
@@ -106,6 +108,8 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 #menu .res .adv { color: #ffc23a; }
 #menu .podium .step { background: ${DULL}; color: #ff7a2a; font-family: R3Head, monospace; }
 #menu .cat.passed .nm, #menu .cat.passed .k { color: #4fd8ff; }
+/* a list of offers on orange rows: the second line in the button's own dark ink */
+#menu .cat.pick .k { color: ${MENU_COL.button.hot.ink}; opacity: 1; font-size: 14px; }
 #menu .test .nm { color: #4fd8ff; } #menu .test .ln b { color: #ff7a2a; font-size: 15px; }
 #menu .lift { background: #17141b; }
 #menu .logo { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto;
