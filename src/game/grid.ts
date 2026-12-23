@@ -39,6 +39,7 @@ import { resolveBuild, roadIdOf } from '../raceversions.ts';
 import { stockToughness } from '../carchassis.ts';
 import { aiBuildFor } from './aiupgrades.ts';
 import { conditionTyreFitter } from '../ai/tyrechoice.ts';
+import { armStageTiming, stageTimingNow } from '../ai/stagetiming.ts';
 import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './driftdeal.ts';
 import { dealDriverNames, giveDriverName } from './gridnames.ts';
 
@@ -286,7 +287,8 @@ function skillFactor(skill: number): number {
  * @returns the factor on its plan
  */
 function drivenRatio(skill: number): number {
-  return STAGE_PLAN_RATIO * skillFactor(skill);
+  // (?stagetiming: the ratio measured for the stage's conditions - ai/stagetiming.ts)
+  return (stageTimingNow()?.ratio ?? STAGE_PLAN_RATIO) * skillFactor(skill);
 }
 
 /**
@@ -510,6 +512,8 @@ export function spawnAI(count: number = racerCount()) {
     aiRigExtents(ids, trailers));
   // (?aityres: the ground and the temperature each driver judges its tyres on)
   const fitTyre = conditionTyreFitter();
+  // (?stagetiming: after the field's tyres, whose numbers its ratio follows)
+  armStageTiming();
   for (let i = 0; i < count; i++) {
     const car = makeCar(ids[i]) as GameCar, [paint, trim] = AI_LIVERIES[i % AI_LIVERIES.length];
     // own sprite (cached by id), same physics

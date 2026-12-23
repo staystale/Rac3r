@@ -13,6 +13,19 @@ export interface TestEntry {
 
 export const TEST_LIST: TestEntry[] = [
   {
+    id: 'stagetiming',
+    added: '2026-12-23',
+    name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
+    where: 'Test mode: open the link with ?stagetiming=1 on the end (with ?aityres=1 too); a '
+      + 'stage in SNOW (Ikeaflatpack), STAGGERED, VS AI with 20 cars, REALISH',
+    try: 'Finish the stage and read the results: the cars that started before you are no longer '
+      + 'all quicker than every car behind you by a wide gap on a bad-weather stage; on a dry '
+      + 'stage the table reads about as before.',
+    wrong: 'Cars that started before you finishing in about the same time in heavy snow as in '
+      + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
+      + 'stage.',
+  },
+  {
     id: 'aityres',
     added: '2026-12-23',
     name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',

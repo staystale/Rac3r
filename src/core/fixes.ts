@@ -348,4 +348,9 @@ export const FIX = {
   // error that follow its skill (ai/tyrechoice.ts); the speed plan of every road reads the fitted
   // tyre per surface (ai/line.ts profileOf), stages as circuits do with ?wideline; off, as before
   aityres: atLoad('aityres'),
+  // ?stagetiming=1 (owner 12-23, option B): a stage car home before your green gets its time from
+  // the driven / plan ratio MEASURED for the stage's conditions (dry, wet, mud, snow, ice:
+  // ai/stagetiming.ts), not plan x 1.05; the same ratio starts the field's own (raceflow.ts
+  // fieldRatio) and gives way to it as driven cars finish; off, as before
+  stagetiming: atLoad('stagetiming'),
 };

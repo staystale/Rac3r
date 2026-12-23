@@ -37,7 +37,12 @@ try {
     }, [Number(slot), Number(process.env.BURN || 0) + tries, opts, level, car]);
     await page.waitForTimeout(SETTLE_MS);
   }
-  console.log('launches', tries, 'track C', cold.toFixed(1));
+  const cls = await page.evaluate(async () => {
+    const tc = await import('/src/ai/tyrechoice.ts'), st = await import('/src/ai/stagetiming.ts');
+    const conditions = tc.tyreConditions();
+    return conditions ? st.timingClassOf(conditions) : null;
+  });
+  console.log('launches', tries, 'track C', cold.toFixed(1), 'timing class', cls);
   // AITYRE=<tyre id>: every AI car on the road is fitted that tyre (a what-if: no game rule does it)
   if (process.env.AITYRE) {
     await page.evaluate(async (tyreId) => {
@@ -77,7 +82,7 @@ try {
             const dm = c.dmg ? c.dmg.reduce((a, b) => a + b, 0) / 4 : 0;
             s.resets.push({ t: +(f.t).toFixed(1), prog: Math.round(s.prev.prog), jump: +jump.toFixed(1), v: +s.prev.v.toFixed(1),
               dmg: +s.prev.dmg.toFixed(2), maxd: +s.prev.maxd.toFixed(2), roll: s.prev.roll, off: s.prev.off, still: +s.prev.stillFor.toFixed(1),
-              flat: s.prev.flat, wheel: s.prev.wheel, seized: s.prev.seized, dmgResets: c._dmgResets || 0 });
+              flat: s.prev.flat, wheel: s.prev.wheel, seized: s.prev.seized, tp: s.prev.tp, dmgResets: c._dmgResets || 0 });
             s.prev.stillFor = 0;
           }
         }
@@ -94,7 +99,7 @@ try {
         const was = s.prev;
         s.prev = { x: c.x, y: c.y, prog, v: speed, dmg: dmgs.reduce((a, b) => a + b, 0) / 4, maxd: Math.max(...dmgs),
           roll: rolling, off: isOff, flat: (c.onRim || []).some(Boolean) ? 1 : 0, wheel: (c.wheelOff || []).some(Boolean) ? 1 : 0,
-          seized: !!c.engSeized, stillFor: speed < 1.5 ? (was ? was.stillFor : 0) + dt : 0 };
+          seized: !!c.engSeized, tp: (c.tyreP || []).map((x) => +x.toFixed(2)), stillFor: speed < 1.5 ? (was ? was.stillFor : 0) + dt : 0 };
       }
       if (f.entries.every((e) => e.finish != null)) break;
     }
