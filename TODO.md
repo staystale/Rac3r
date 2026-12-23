@@ -21,7 +21,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 ## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
 - MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). CHECK fm76b PASSED at 49dfac4f (hashes same, verify OK, fmload none).
 - GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
-- GM4: snap-back fix + run lengths + 3 offers MERGED 00cc60db; now the pale list text. Owner asked: refresh 4 h a slot (a new run ~every 80 min)?
+- GM4: DONE - snap-back, run lengths, 3 offers, readable + landscape list (464cc7fc). Idle.
 - GL: ALL liquids small squares MERGED (oil/fuel/milk 20ce5b51; scenery water + rain puddles efe2e54b). ITCH REMINDER due on owner return (ask).
 - GC: ?steepsheen - water sheen at 45 deg (owner chose a), measure spread x4 smaller, renderhash, pictures.
 - GE: reset not changed by openedge; the long throwback is the old shortcut hold (drivenspot.ts). Owner chose (a): ?resetrejoin; + report how shortcuts are treated today.
