@@ -173,11 +173,11 @@ async function accept() {
   const page = await open();
   await toHub(page);
   const before = await saved(page);
-  await startRun(page, 33);
+  await startRun(page, Number(process.env.GC_SPEED || 33));
   const text = await finishAndResults(page);
   const bill = money(text, 'REPAIRS'), camera = await page.evaluate(() => window.__game.camFines
     || 0);
-  const fines = [...text.matchAll(/FINE · [A-Z0-9 ]+ -£([0-9,]+)/g)].reduce((sum, hit) =>
+  const fines = [...text.matchAll(/FINE · SPEED CAMERA [0-9]+ MPH -£([0-9,]+)/g)].reduce((sum, hit) =>
     sum + Number(hit[1].replace(/,/g, '')), 0);
   check(`${TAG} REPAIRS £${bill} covers both damage states (expected at least `
     + `£${expectedBill()})`, bill !== null && bill >= expectedBill());
