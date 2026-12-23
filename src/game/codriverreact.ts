@@ -14,7 +14,8 @@
 // call waits: reactionHolds). With ?codriverfirst the routine call wins instead: its clip is never
 // cut, a reaction waits until it (and its gap) is over, and a call that is due is read before a
 // waiting reaction; a call that cannot wait for a reaction (reactionYields: under MIN_USEFUL_S
-// would be left before its corner) cuts the reaction off. A TIP is cut off by any bigger reaction; the others wait their
+// would be left before its corner) cuts the reaction off.
+// A TIP is cut off by any bigger reaction; the others wait their
 // turn (a wreck does not talk over a roll); never two at once. A complaint is the lowest: only
 // in a quiet spell, never close to a crash. An event waits HOLD_S for the voice and is dropped,
 // never said late. A reaction that has been said takes the smaller ones of the same crash with
