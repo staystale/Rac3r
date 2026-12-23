@@ -155,7 +155,7 @@ export function drawZones(groundCtx: GroundCtx) {
   // (?flylive, ?openedge: the countryside beyond the floor, under the level's own zones)
   if (isCountryOn() && !isViewOnFloor(groundCtx)) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
-      for (const zone of cell.band) paintZone(groundCtx, zone);
+      paintBand(groundCtx, cell.band);
       for (const zone of cell.zones) paintZone(groundCtx, zone);
     });
   }
@@ -215,6 +215,36 @@ function paintZone(groundCtx: GroundCtx, zone: Zone) {
   if (zone.rounded) paintRoundedZone(groundCtx, zone, artId, art);
   else if (zone.rot) paintRotatedZone(groundCtx, zone, artId, art);
   else paintPlainZone(groundCtx, zone, artId, art);
+}
+
+/**
+ * Paints the floor's own ground carried on past its edge (world/countryband.ts): all the
+ * rectangles of a cell in one traced path and one fill (the GPU lists them as patches).
+ *
+ * @param groundCtx the shared ground painter context
+ * @param band the cell's band zones (all of one surface)
+ */
+function paintBand(groundCtx: GroundCtx, band: Zone[]) {
+  if (!band.length || groundCtx.view.fillsOnGpu) return;
+  const { view, PPMz, toScreenX, toScreenY } = groundCtx;
+  const artId = zoneArtId(band[0]), art = groundCtx.SURFACE_ART[artId];
+  if (!art) return;
+  const ppm = PPMz(), shown = viewBox(groundCtx);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  view.ctx.beginPath();
+  for (const zone of band) {
+    const left = zone.x - zone.w / 2, top = zone.y - zone.h / 2;
+    if (left > shown.x1 || left + zone.w < shown.x0 || top > shown.y1
+      || top + zone.h < shown.y0) continue;
+    view.ctx.rect(toScreenX(left), toScreenY(top), zone.w * ppm, zone.h * ppm);
+    minX = Math.min(minX, left);
+    minY = Math.min(minY, top);
+    maxX = Math.max(maxX, left + zone.w);
+    maxY = Math.max(maxY, top + zone.h);
+  }
+  if (minX > maxX) return;
+  fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(band[0], artId),
+    box: [minX, minY, maxX, maxY] });
 }
 
 /**

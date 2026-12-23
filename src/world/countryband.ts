@@ -16,13 +16,13 @@ import type { Zone } from './types.ts';
 export const BAND_CELL_M = 3;
 // cells: the least a row goes solid, the noise's share on top of it, and the cells past that
 // which are dithered (a hash with a chance that falls cell by cell)
-const SOLID_MIN = 3, SOLID_SPAN = 6, DITHER_CELLS = 3;
+const SOLID_MIN = 3, SOLID_SPAN = 6, DITHER_CELLS = 4;
 // the chance the first dithered cell is base; it falls to 0 over DITHER_CELLS
-const DITHER_CHANCE = 0.7;
+const DITHER_CHANCE = 0.75;
 // m: the noise's feature size along the edge, and its octaves
 const NOISE_M = 70, NOISE_OCTAVES = 2;
-// m: the widest the band can be (a solid row of SOLID_MIN + SOLID_SPAN + 1 cells and the dither)
-export const BAND_REACH_M = (SOLID_MIN + SOLID_SPAN + 1 + DITHER_CELLS) * BAND_CELL_M;
+// m: the widest the band can be (a solid row of SOLID_MIN + SOLID_SPAN cells and the dither)
+export const BAND_REACH_M = (SOLID_MIN + SOLID_SPAN + DITHER_CELLS) * BAND_CELL_M;
 // sides: east, west, south, north; then the four corners
 const SIDES = 4;
 
@@ -40,7 +40,7 @@ function levelSalt(): number {
 }
 
 /**
- * How many cells of a row go solid base (3 to 10): noise along the edge and a roll per row.
+ * How many cells of a row go solid base (3 to 8): noise along the edge.
  * @param side 0..3 the side, 4..7 a corner
  * @param row the row's index along the side
  * @returns the cells
@@ -48,8 +48,7 @@ function levelSalt(): number {
 function solidCells(side: number, row: number): number {
   const salt = levelSalt();
   const noise = fractal(row * BAND_CELL_M, side * 1000, NOISE_M, NOISE_OCTAVES, salt);
-  const jitter = hash3(row, side, salt) < 0.5 ? 0 : 1;
-  return SOLID_MIN + Math.floor(noise * SOLID_SPAN) + jitter;
+  return SOLID_MIN + Math.floor(noise * SOLID_SPAN);
 }
 
 /**
@@ -105,32 +104,43 @@ const isOver = (piece: Box, box: Box): boolean => piece.x1 > box.x0 && piece.x0 
   && piece.y1 > box.y0 && piece.y0 < box.y1;
 
 /**
- * The zones of one row: the solid run as one rectangle, then each dithered cell that is base.
+ * The zones of the rows of one side that lie in a box: rows of the same length make one
+ * rectangle, then each dithered cell that is base is a square.
  * @param side 0..3 the side
- * @param row the row's index along the side
+ * @param rows the first and last row's index along the side
  * @param box the cell's box, m (only what lies in it is made)
  * @param out the zones (added to)
  */
-function rowZones(side: number, row: number, box: Box, out: Zone[]): void {
+function sideZones(side: number, rows: [number, number], box: Box, out: Zone[]): void {
   const isEast = side === 0, isSouth = side === 2, isSide = side < 2;
-  const solid = solidCells(side, row);
-  const along0 = (isSide ? FY0 : FX0) + row * BAND_CELL_M;
+  const origin = isSide ? FY0 : FX0;
   const edge = side === 0 ? FX1 : side === 1 ? FX0 : side === 2 ? FY1 : FY0;
   const sign = isEast || isSouth ? 1 : -1;
-  const place = (fromStep: number, steps: number): Box => {
-    const near = edge + sign * fromStep * BAND_CELL_M, far = edge + sign * (fromStep + steps)
-      * BAND_CELL_M;
+  // the cells from step to step + steps out, over rows first..last
+  const place = (first: number, last: number, step: number, steps: number): Box => {
+    const near = edge + sign * step * BAND_CELL_M;
+    const far = edge + sign * (step + steps) * BAND_CELL_M;
     const low = Math.min(near, far), high = Math.max(near, far);
-    return isSide ? { x0: low, x1: high, y0: along0, y1: along0 + BAND_CELL_M }
-      : { x0: along0, x1: along0 + BAND_CELL_M, y0: low, y1: high };
+    const start = origin + first * BAND_CELL_M, end = origin + (last + 1) * BAND_CELL_M;
+    return isSide ? { x0: low, x1: high, y0: start, y1: end }
+      : { x0: start, x1: end, y0: low, y1: high };
   };
   const take = (piece: Box) => {
     if (isOver(piece, box)) out.push(zoneOf(piece, LEVEL.base!, null));
   };
-  take(place(0, solid));
-  for (let step = solid; step < solid + DITHER_CELLS; step++) {
-    if (isBaseCell(side, row, step)) take(place(step, 1));
+  let runFrom = rows[0], runSolid = solidCells(side, rows[0]);
+  for (let row = rows[0]; row <= rows[1]; row++) {
+    const solid = solidCells(side, row);
+    if (solid !== runSolid) {
+      take(place(runFrom, row - 1, 0, runSolid));
+      runFrom = row;
+      runSolid = solid;
+    }
+    for (let step = solid; step < solid + DITHER_CELLS; step++) {
+      if (isBaseCell(side, row, step)) take(place(row, row, step, 1));
+    }
   }
+  take(place(runFrom, rows[1], 0, runSolid));
 }
 
 /**
@@ -151,9 +161,8 @@ export function bandZonesIn(box: Box): Zone[] {
     const isSide = side < 2;
     const [first, last] = isSide ? rowsOf(box.y0, box.y1, FY0) : rowsOf(box.x0, box.x1, FX0);
     const length = isSide ? FY1 - FY0 : FX1 - FX0;
-    for (let row = first; row <= last && row * BAND_CELL_M < length; row++) {
-      rowZones(side, row, box, out);
-    }
+    const lastRow = Math.min(last, Math.ceil(length / BAND_CELL_M) - 1);
+    if (lastRow >= first) sideZones(side, [first, lastRow], box, out);
   }
   cornerZones(box, out);
   return out;
