@@ -34,6 +34,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GE: ?resetrejoin MERGED 9ceb0ba3. ?cutcheck NOT merged: the slidden-hill "hole" was a test-script error - the existing off-road cut judging already counts that shortcut (+100 s); no case where cutcheck changes a result (worker/edges 0a3bcb09 kept unmerged). Idle.
 - GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
 - GR: street races MERGED f4213793 (shared offers/lengths, spec limits, getaway-in-front pays 1st). Big fields crowded (17-19 of 20 AI hit), 20 rivals p95 x3 spikes - phone decides. In the link behind ?streetraces.
+- GR NOW: career difficulty ramp + field labels + shared payouts (report first: AI dial variation, ramp table, payout tables, label thresholds).
 - GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
 - GV2: ?realtyres COMPLETE, MERGED b841dac4 (hub stacks round with light centre, bare tyres smooth, litter one size, walls in place, +0.05 ms).
 - GT2: drunk merged. NOW: trailer list proposal (5-6 bodies, one sample sprite) + LORRY TRAILER SNAP diagnosis (report only).
