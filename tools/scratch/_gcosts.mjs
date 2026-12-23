@@ -384,7 +384,7 @@ async function street() {
   const page = await open();
   await toHub(page);
   const before = await saved(page);
-  await startRun(page, 24);
+  await startRun(page, Number(process.env.GC_SPEED || 40));
   const panelText = panelSeen;
   const text = await finishAndResults(page);
   const place = /FINISHED P([0-9]+) OF ([0-9]+)/.exec(text);
