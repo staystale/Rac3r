@@ -185,7 +185,7 @@ export interface Prop {
   blue?: boolean;
   bars?: number;
   n?: number;
-  snow?: boolean; pal?: string;
+  snow?: boolean; pal?: string; fir?: boolean;   // fir: a fir whatever its seed says (countrybiome)
   carries?: string;
   boat?: boolean;   // highway.ts bridges: a river bridge with a boat
   roadHw?: number;   // highway.ts river bridges

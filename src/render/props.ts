@@ -156,7 +156,7 @@ function drawPropList(propCtx: PropCtx, overhead = false) {
     const isFar = propCtx.view.zoom < FLY_HANDOVER, look = isFar ? farLook() : null;
     eachCountryCell({ x0: box.left, y0: box.top, x1: box.right, y1: box.bottom }, (cell) => {
       for (const tree of cell.trees) {
-        if (!look) drawListedProp(propCtx, tree, ppm, overhead);
+        if (!look || tree.kind !== 'tree') drawListedProp(propCtx, tree, ppm, overhead);
         else if (overhead) drawFarTreeOn(propCtx, tree, ppm, look);
       }
     });
