@@ -39,9 +39,26 @@ try {
     const wear = await import('/src/world/wear.ts'), tw = await import('/src/world/tyrewall.ts');
     const terrain = await import('/src/world/terrain.ts');
     const out = [], slow = new Map();
-    const watch = JSON.parse(watchJson);
+    const watch = JSON.parse(watchJson), leaks = new Map();
     for (let frame = 0; frame < maxT * 60 && out.length < maxLines; frame++) {
       window.__rt.step(1);
+      // WATCHLEAK: the moment any tyre of any car starts to lose air
+      if (watch && watch.leak) {
+        for (const e of f.entries) {
+          const c = e.car, lk = c.tyreLeak;
+          if (!lk) continue;
+          const was = leaks.get(c) || [0, 0, 0, 0];
+          for (let k = 0; k < 4; k++) {
+            if (lk[k] > 0 && !(was[k] > 0)) {
+              out.push({ leak: 1, t: +f.t.toFixed(1), id: c.spec.id, rel: c._slot, corner: k, rate: +lk[k].toFixed(3),
+                v: +Math.hypot(c.vx, c.vy).toFixed(2), prog: Math.round(c._prog ?? -999), tyreT: (c.tyreT || []).map((x) => Math.round(x)).join(','),
+                wear: (c.tyreWear || []).map((x) => +x.toFixed(3)).join(','), dmg: (c.dmg || []).map((x) => +x.toFixed(2)).join(','),
+                fault: c.mods && c.mods.faultRate, start: e.start });
+            }
+          }
+          leaks.set(c, [...lk]);
+        }
+      }
       // WATCHREL (min rel) between WATCHFROM and WATCHTO s of race time: every 3 s one line per watched car
       if (watch && f.t >= watch.from && f.t <= watch.to && frame % 180 === 0) {
         for (const e of f.entries) {
@@ -80,7 +97,7 @@ try {
       }
     }
     return out;
-  }, [Number(process.env.MAXT || 700), Number(process.env.MAXLINES || 40), process.env.WATCHREL ? JSON.stringify({ rel: Number(process.env.WATCHREL), from: Number(process.env.WATCHFROM || 0), to: Number(process.env.WATCHTO || 9999) }) : 'null']);
+  }, [Number(process.env.MAXT || 700), Number(process.env.MAXLINES || 40), process.env.WATCHREL || process.env.WATCHLEAK ? JSON.stringify({ rel: Number(process.env.WATCHREL || 99), from: Number(process.env.WATCHFROM || 0), to: Number(process.env.WATCHTO || 9999), leak: !!process.env.WATCHLEAK }) : 'null']);
   for (const l of lines) console.log(JSON.stringify(l));
   await page.context().close();
 } finally { await browser?.close(); srv.stop(); }
