@@ -75,7 +75,11 @@ async function startRun(page, metresPerSecond) {
     await page.waitForTimeout(800);
     await shot(page, 'offers');
     console.log(`${TAG} offers: ${await menuText(page)}`);
-    await page.locator('#menu button:not(.is-locked)', { hasText: /RIVALS/ }).first().click();
+    // (the enterable offer with the fewest rivals: a short field keeps the proof run short)
+    const open = page.locator('#menu button:not(.is-locked)', { hasText: /RIVALS/ });
+    const texts = await open.allInnerTexts();
+    const counts = texts.map((text) => Number((/([0-9]+) RIVALS/.exec(text) || [])[1] || 99));
+    await open.nth(counts.indexOf(Math.min(...counts))).click();
     await page.waitForTimeout(800);
     await shot(page, 'prerun');
     panelSeen = await menuText(page);
@@ -395,9 +399,10 @@ async function street() {
       const car = game.car, frame = road.roadFrame(game.level, car.x, car.y, null);
       if (!frame || game.flow.state === 'done') return;
       game.ai.forEach((entry, i) => {
-        const ahead = i < place - 1, gap = ahead ? 70 + 10 * i : -300;
-        entry.car.x = car.x + frame.dx * gap - frame.dy * 3.5;
-        entry.car.y = car.y + frame.dy * gap + frame.dx * 3.5;
+        const ahead = i < place - 1, gap = ahead ? 70 + 10 * i : -300 - 14 * i;
+        const side = i % 2 ? 3.5 : -3.5;
+        entry.car.x = car.x + frame.dx * gap - frame.dy * side;
+        entry.car.y = car.y + frame.dy * gap + frame.dx * side;
         entry.car.heading = car.heading;
         entry.car.vx = car.vx * (ahead ? 1.02 : 0.9);
         entry.car.vy = car.vy * (ahead ? 1.02 : 0.9);
