@@ -182,7 +182,8 @@ async function runLevel(browser, base, id, endless) {
     await page.evaluate(placeCar, at === 'bush' ? at : at.split(',').map(Number));
   }
   if (process.env.RAC3R_FLAT) return flatShots(page, errors, id);
-  await page.evaluate(installDriver);
+  // (a car put at a spot stays there)
+  if (!process.env.RAC3R_AT) await page.evaluate(installDriver);
   const shots = [];
   let done = 0;
   for (const [name, frame] of FRAMES) {
