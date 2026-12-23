@@ -17,7 +17,7 @@ import type { WearCell } from "./types.ts";
 
 /** One liquid's own numbers. */
 interface LiquidRule {
-  wipe: number;      // the chance a cold tyre's pass clears the cell (1 / the passes it takes)
+  wipe: number;      // the small squares a cold tyre's pass takes off a cell, on average
   hot: number;       // more wipe at full tyre heat, x (1 + hot)
   rainTyre: boolean; // a rain tyre clears it in one pass
   evap: number;      // evaporation against water's (1)
@@ -27,11 +27,20 @@ interface LiquidRule {
 // numbers before the four shared it, measured: tools/scratch/_liquidaudit.mjs). evap: fuel
 // evaporates fastest, oil barely, milk like water. Rain feeds water, so it never dilutes it.
 export const LIQUID: Record<string, LiquidRule> = {
-  wet: { wipe: 0.38, hot: 0.4, rainTyre: true, evap: 1, dilute: 0 },
-  oil: { wipe: 0.0625, hot: 0, rainTyre: false, evap: 0.1, dilute: 1 },
-  fuel: { wipe: 0.0625, hot: 0, rainTyre: false, evap: 3, dilute: 1 },
-  milk: { wipe: 0.0625, hot: 0, rainTyre: false, evap: 1, dilute: 1 },
+  wet: { wipe: 4.2, hot: 0.4, rainTyre: true, evap: 1, dilute: 0 },
+  oil: { wipe: 0.58, hot: 0, rainTyre: false, evap: 0.1, dilute: 1 },
+  fuel: { wipe: 0.58, hot: 0, rainTyre: false, evap: 3, dilute: 1 },
+  milk: { wipe: 0.58, hot: 0, rainTyre: false, evap: 1, dilute: 1 },
 };
+// A LIQUID CELL IS 3 x 3 SMALL SQUARES (the field's 0.5 m squares, as water's rain puddles are):
+// a pass, the heat and the rain take them away a few at a time, the cell goes with the last
+// (a wear cell's 1.5 m over the field's 0.5 m: render/glfield.ts CELL_SQ)
+const SIDE = 3, PIECES = SIDE * SIDE, FULL = (1 << PIECES) - 1;
+// a cell's small squares left, a bit each (bits 0-8), and which liquid they are of (bits 9-10)
+const PIECES_OF = new WeakMap<WearCell, number>();
+// a pass takes PASS_LOW .. PASS_LOW + PASS_SPAN times a liquid's average number of squares, so
+// the passes a cell takes vary (water: 2 to 4)
+const PASS_LOW = 0.2, PASS_SPAN = 1.6;
 // a spill smeared on ahead of a pass that did not wipe it; the generations a laid water cell has
 const SMEAR = 0.19, WATER_GEN = 3;
 // water's share of its cell gone a second per C of track (20 C: ~15 min), rain's dilution a second
@@ -47,10 +56,71 @@ export const isLiquid = (cover: string | null | undefined): boolean =>
   !!cover && cover in LIQUID;
 
 /**
+ * Whether a small square of a liquid cell is still there (the field's mask: render/glfield.ts).
+ * @param cell the liquid cell
+ * @param index the square, row by row, 0 .. 8
+ * @returns true when it is
+ */
+export function pieceStands(cell: WearCell, index: number): boolean {
+  return (squaresLeft(cell) >> index & 1) === 1;
+}
+
+/**
+ * The small squares a liquid cell has left, a bit each; all of them when its `pieces` are another
+ * liquid's (PIECES_OF).
+ * @param cell the liquid cell
+ * @returns the bits
+ */
+function squaresLeft(cell: WearCell): number {
+  const pieces = PIECES_OF.get(cell);
+  const tag = pieces === undefined ? -1 : pieces >> PIECES;
+  return tag === Object.keys(LIQUID).indexOf(cell.cover!) ? pieces! & FULL : FULL;
+}
+
+/** How many bits of a number are set. */
+const bitCount = (bits: number): number => {
+  let count = 0;
+  for (let rest = bits; rest; rest &= rest - 1) count++;
+  return count;
+};
+
+/**
+ * Takes small squares off a liquid cell, chosen at random among those left.
+ * @param cell the liquid cell (changed in place)
+ * @param count how many
+ * @returns true when none are left (the cell is cleared)
+ */
+function takePieces(cell: WearCell, count: number): boolean {
+  let left = squaresLeft(cell);
+  for (let taken = 0; taken < count && left; taken++) {
+    let skip = Math.floor(Math.random() * bitCount(left));
+    for (let index = 0; index < PIECES; index++) {
+      if (!(left >> index & 1) || skip-- > 0) continue;
+      left &= ~(1 << index);
+      break;
+    }
+  }
+  if (left) PIECES_OF.set(cell, left | Object.keys(LIQUID).indexOf(cell.cover!) << PIECES);
+  else PIECES_OF.delete(cell);
+  if (left) wearDirty.push(cell);
+  return !left;
+}
+
+/**
+ * A tick's evaporation or dilution takes one small square, or none.
+ * @param cell the liquid cell
+ * @returns true when it was the last (the cell is cleared)
+ */
+export function fadePiece(cell: WearCell): boolean {
+  return takePieces(cell, 1);
+}
+
+/**
  * Takes a liquid off a cell (the cell's ground shows; water on soft ground leaves it churned).
  * @param cell the wear cell (changed in place)
  */
 export function wipeCell(cell: WearCell): void {
+  PIECES_OF.delete(cell);
   if (cell.cover === 'wet') cell.base = WATER_MIX[cell.base] || cell.base;
   cell.cover = null;
   cell.oilGen = 0;
@@ -98,9 +168,11 @@ function layWater(cell: WearCell | null, gen: number): void {
  */
 export function liquidPass(cell: WearCell, tyreC: number): void {
   const rule = LIQUID[cell.cover!];
-  const chance = rule.rainTyre && isRainTyre() ? 1
-    : rule.wipe * (1 + rule.hot * hotTyreShare(tyreC));
-  if (Math.random() < chance) {
+  // a pass takes between a fifth and nine tenths more than its average of squares, by chance
+  const share = rule.rainTyre && isRainTyre() ? PIECES
+    : rule.wipe * (1 + rule.hot * hotTyreShare(tyreC)) * (PASS_LOW + PASS_SPAN * Math.random());
+  const count = Math.floor(share) + (Math.random() < share % 1 ? 1 : 0);
+  if (count > 0 && takePieces(cell, count)) {
     wipeCell(cell);
     return;
   }
@@ -129,7 +201,8 @@ export function liquidDries(
   kind: string, trackC: number, seconds: number, random: () => number = Math.random,
 ): boolean {
   if (WEATHER.rain > 0) return false;
-  return random() < trackC * DRY_PER_S_PER_C * LIQUID[kind].evap * seconds;
+  const share = LIQUID[kind].evap * (FIX.oneliquid ? PIECES : 1);
+  return random() < trackC * DRY_PER_S_PER_C * share * seconds;
 }
 
 /**
@@ -140,5 +213,5 @@ export function liquidDries(
  * @returns true when it thinned away
  */
 export function liquidDiluted(kind: string, seconds: number): boolean {
-  return Math.random() < WEATHER.rain * DILUTE_PER_S * LIQUID[kind].dilute * seconds;
+  return Math.random() < WEATHER.rain * DILUTE_PER_S * LIQUID[kind].dilute * seconds * PIECES;
 }

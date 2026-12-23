@@ -86,6 +86,7 @@ export interface StorySave {
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
   hw?: { day: number; done: number };   // ?storymoney: highway runs finished on that Story day
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
+  stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -394,6 +395,7 @@ export function sanitise(raw: unknown): StorySave | null {
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
   const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
+  const stickers = toIds(data.stickers);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
@@ -402,7 +404,8 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
+    ...(stickers.length ? { stickers } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

@@ -33,7 +33,8 @@ let slotBacks: number[] | null = null;
  * @returns towing
  */
 export function isTowing(car: Car): boolean {
-  return isTractorId(car.spec.id) && (car as Tractor).trailer !== null;
+  const rig = car as Tractor;
+  return (isTractorId(car.spec.id) || !!rig.towBody) && rig.trailer !== null;
 }
 
 /**

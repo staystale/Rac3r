@@ -180,9 +180,6 @@ export interface RoadGame {
 // The worn cells of one surface for one drawWear pass: rects as x, y, w, h, and their world box.
 export interface WearGroup {
   r: number[];
-  /** wiped scenery water (?oneliquid): the cells in rect order, then each rect's rounded corners */
-  cells?: { cx: number; cy: number }[];
-  pool?: number[];
   bx0: number;
   by0: number;
   bx1: number;
@@ -250,7 +247,7 @@ export type RenderCarSpec =
   Pick<Spec, 'id' | 'paint' | 'trim' | 'kind' | 'lf' | 'lr' | 'len' | 'wid'>
   // num: the livery
   & Partial<Pick<Spec, 'num' | 'trackWidth' | 'trackR' | 'wheelR' | 'rideH' | 'rim' | 'third'
-    | 'drive' | 'police' | 'mass' | 'looks' | 'cargo'>>
+    | 'drive' | 'police' | 'mass' | 'looks' | 'cargo' | 'stickers'>>
   & { noWing?: boolean };   // its rear wing / spoiler knocked off (render/carparts.ts)
 
 // What the car layers read of a CAR (vehicle.ts Car + what damage.ts / roll.ts / the render

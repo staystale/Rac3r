@@ -19,6 +19,9 @@ import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
 import { BLOCK_WHOLE } from '../src/nameblock.ts';
+import * as T from '../src/stickers.ts';
+import * as D from '../src/story/stickerdeals.ts';
+import { existsSync } from 'node:fs';
 
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; };
@@ -722,6 +725,32 @@ const ledgerL = R.newLedger();
 const settledL = R.settlementOf(loaned.made, loaned.version, ledgerL, 'finish');
 check('costs: the loan share of the pay is in the preview and nothing is paid twice',
   settledL.loanShare === B.loanCut(loaned.made, loaned.version.pay) && settledL.loanShare > 0);
+
+// the sticker editor (?stickers): the data, the looks text, and the Story's unlock hook
+T.setStickersOn(true);
+const worn = { bonnet: 'castrait', roof: 'gulp', doors: 'fjord', windscreen: 'nope', hat: 'ron' };
+const looksText = T.stickerLooks(worn);
+check('stickers: unknown spots and brands are dropped, one brand a spot, the looks round trip',
+  JSON.stringify(T.cleanStickers(worn)) === '{"bonnet":"castrait","roof":"gulp","doors":"fjord"}'
+  && JSON.stringify(T.stickersInLooks(looksText)) === JSON.stringify(T.cleanStickers(worn))
+  && T.stickerLooks({}) === '' && T.stickerLooks(undefined) === '');
+check('stickers: adding them to the looks twice changes nothing; none leaves the looks alone',
+  T.withStickerLooks(',cage,', looksText) === ',cage,' + looksText
+  && T.withStickerLooks(',cage,' + looksText, looksText) === ',cage,' + looksText
+  && T.withStickerLooks(',cage,', '') === ',cage,' && T.withStickerLooks(undefined, '') === undefined);
+const missing = T.wearableBrands().filter((brand) => !existsSync(
+  new URL('../assets/sponsors/' + brand.id + '-sticker.png', import.meta.url)));
+check('stickers: every approved brand has its sticker picture (' + T.wearableBrands().length
+  + ' brands)', T.wearableBrands().length > 100 && missing.length === 0);
+const dealSave = S.sanitise({ v: 1, diff: 'game', money: 0, rep: 0, licences: [], owned: [], done: [],
+  tried: false, started: true, stickers: ['castrait', 'castrait', 'NOT A ID!', 'gulp'] });
+check('stickers: Story has none until a deal gives one; a grant unlocks a brand for good',
+  D.unlockedBrands(S.sanitise({ ...dealSave, stickers: undefined })).length === 0
+  && D.unlockedBrands(null).length === 0 && dealSave.stickers.join() === 'castrait,gulp'
+  && D.grantSticker(dealSave, 'fjord') === true && D.grantSticker(dealSave, 'fjord') === false
+  && D.grantSticker(dealSave, 'no-such-brand') === false
+  && D.unlockedBrands(dealSave).map((brand) => brand.id).sort().join() === 'castrait,fjord,gulp'
+  && S.sanitise(JSON.parse(JSON.stringify(dealSave))).stickers.length === 3);
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

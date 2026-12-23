@@ -24,6 +24,8 @@ export interface TowBody {
   // height of the centre of gravity, m
   massKg: number; noseShare: number; cgM: number;
   axles: number; axleSpreadM: number; brakes: TowBrakes;
+  // the roof colour and the stripe's
+  paint: string; stripe: string;
   // the tyres' cornering stiffness as a multiple of their load, 1/rad (EST: passenger tyres give
   // 8-12; a caravan's are 185/65 R14 and 195/70 R14)
   corneringPerLoad: number;
@@ -40,7 +42,7 @@ export const TOW_BODIES: TowBody[] = [
   { id: 'caravan-single', name: 'TOURING CARAVAN · SINGLE AXLE', bodyM: 3.95, drawbarM: 0.95,
     widthM: 2.14, trackM: 1.8, massKg: 900, noseShare: 0.065, cgM: 1.15, axles: 1,
     axleSpreadM: 0, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65,
-    drawAheadM: 0.475 },
+    drawAheadM: 0.475, paint: '#ece9df', stripe: '#2f7d8c' },
 ];
 
 /**
@@ -66,7 +68,8 @@ export interface TowFields {
 export function towSpec(body: TowBody): Spec {
   const out = { ...rowSpec('scanyah-r450'), ...SCANYAH_TRAILER, fullBox: true,
     ...PAINT_STOCK[SCANYAH_TRAILER.id] } as Spec & { tow?: TowFields };
-  const lengthM = body.bodyM + body.drawbarM;
+  // the box (len, wid) is the body only: the drawbar is drawn (render/caravansprite.ts) but not a
+  // collision edge, and the sprite sits drawAheadM ahead of the centre of gravity
   // the pin (the drawbar's tip) is lf (pinAheadM) ahead of the centre of gravity (the body's
   // middle); the axle is lr (axleBehindM) behind it, set so the ball carries noseShare of the
   // weight: share = lr / (lf + lr)
@@ -74,8 +77,8 @@ export function towSpec(body: TowBody): Spec {
   const axleBehindM = body.noseShare * pinAheadM / (1 - body.noseShare);
   const axleLoadN = body.massKg * 9.81 * (1 - body.noseShare);
   Object.assign(out, { id: 'tow-' + body.id, name: body.name, mass: body.massKg,
-    lf: pinAheadM, lr: axleBehindM, len: lengthM, wid: body.widthM, trackWidth: body.trackM,
-    cg: body.cgM, mu: 0.9,
+    lf: pinAheadM, lr: axleBehindM, len: body.bodyM, wid: body.widthM, trackWidth: body.trackM,
+    cg: body.cgM, mu: 0.9, paint: body.paint, trim: body.stripe, cargo: 'caravan', rideH: 0.45,
     caR: body.corneringPerLoad * axleLoadN, caF: body.corneringPerLoad * axleLoadN,
     dragC: dragOf(0.9, body.widthM * 2.5),
     L: pinAheadM + axleBehindM,

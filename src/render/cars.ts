@@ -27,12 +27,15 @@ import { learnerLooks, storyPlayerLooks, wearsLPlates } from './lplates.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { withSampleSticker } from './stickers.ts';
+import { withStickerLooks } from '../stickers.ts';
+import { sideView } from './carsideview.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { wheelRows } from './axlerows.ts';
 import type {
   Cam, CarSprite, RenderCar, RenderCarSpec, RenderCone, SilCanvas, View,
 } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
+import { drawFlatDrawbar } from './caravansprite.ts';
 import { clipToBodyColumns } from './armtuck.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { shadowLook } from './upgradeparts.ts';
@@ -84,7 +87,9 @@ function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
  * @returns the spec to draw
  */
 export function drawnSpec<T extends RenderCarSpec>(spec: T): T {
-  return { ...spec, ...realShape(String(spec.id).split('#')[0], spec.len) };
+  // (its stickers ride in its looks: a part knocked off it is cut from the stickered sprite)
+  return { ...spec, ...realShape(String(spec.id).split('#')[0], spec.len),
+    looks: withStickerLooks(spec.looks, spec.stickers) };
 }
 
 /**
@@ -100,6 +105,8 @@ function drawnCarSpec(car: RenderCar): RenderCarSpec {
   if (story !== null) shown.looks = story;
   else if (wearsLPlates()) shown.looks = learnerLooks(car.spec, isPlayersCar(car));
   if (isPlayersCar(car)) shown.looks = withSampleSticker(shown.looks);
+  // (the story and learner looks above replace the looks: the stickers go back on)
+  shown.looks = withStickerLooks(shown.looks, shown.stickers);
   return shown;
 }
 
@@ -552,6 +559,54 @@ function drawRoofFlaps(ctx: CanvasRenderingContext2D, raised: number, sprite: Ca
 }
 
 /**
+ * How far ahead of its centre of gravity a towed body's sprite is drawn, sprite px (0: any other).
+ * @param spec the body as drawn
+ * @returns px
+ */
+const towAheadPx = (spec: RenderCarSpec): number =>
+  ((spec as { tow?: { drawAheadM: number } }).tow?.drawAheadM ?? 0) * SPRITE_PPM;
+
+// a towed body's sprite without its drawbar, per sprite (for the rolled body)
+const BODY_ONLY = new WeakMap<object, CarSprite>();
+
+/**
+ * A towed body's sprite cut to its body (the drawbar is drawn apart when it rolls).
+ * @param spec the body as drawn
+ * @param sprite its whole sprite
+ * @returns the body alone, its centre the body's centre of gravity
+ */
+function towBodySprite(spec: RenderCarSpec, sprite: CarSprite): CarSprite {
+  const kept = BODY_ONLY.get(sprite.c);
+  if (kept) return kept;
+  const bodyPx = Math.round(spec.len * SPRITE_PPM), canvas = trackCanvas(
+    document.createElement('canvas'));
+  canvas.width = bodyPx + 4;
+  canvas.height = sprite.c.height;
+  canvas.getContext('2d')!.drawImage(sprite.c, 0, 0);
+  const out = { c: canvas as CarSprite['c'], Lp: bodyPx, Wp: sprite.Wp };
+  BODY_ONLY.set(sprite.c, out);
+  return out;
+}
+
+/**
+ * A rolled or tipping car, as a body in its real shape (render/rollbody.ts); a towed body's body
+ * alone, its drawbar drawn flat after it so it always shows whole, at the ball.
+ * @param carsCtx the shared view and helpers
+ * @param car the car
+ * @param spec the car as drawn
+ * @param sprites its sprite and its clean one
+ * @param shOff px the shadow is offset
+ */
+function drawRolledCar(carsCtx: CarsContext, car: RenderCar, spec: RenderCarSpec,
+  sprites: [CarSprite, CarSprite], shOff: number) {
+  const isTow = !!(spec as { tow?: object }).tow;
+  drawRolledBody(carsCtx.view.ctx, car, spec, isTow
+    ? [towBodySprite(spec, sprites[0]), towBodySprite(spec, sprites[1])] : sprites, shOff);
+  if (isTow) drawFlatDrawbar(carsCtx.view.ctx, spec);
+  drawDeckCars(carsCtx, car);
+}
+
+/**
  * Draw one car: shadow, wheels (by their air), body and lamps (or the rolled faces).
  * @param carsCtx the shared view and helpers
  * @param car the car
@@ -582,22 +637,24 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   const shadow = shadowLook(spec), shOff = shadow.offsetPx + (car.pitLift || 0) * 2;
   notePlayerDraw(car, sprite.c, toScreenX(car.x), toScreenY(car.y), heading, PPMz(), shadow.alpha);
   if (car.roll && car.roll.phi) {
-    // rolled: as a body in its real shape (render/rollbody.ts)
-    drawRolledBody(view.ctx, car, spec, [sprite, sp0], shOff);
-    drawDeckCars(carsCtx, car);
+    drawRolledCar(carsCtx, car, spec, [sprite, sp0], shOff);
     view.ctx.restore();
     return;
   }
+  // (a towed body's sprite sits ahead of its centre of gravity by half its drawbar)
+  const aheadPx = towAheadPx(spec);
   view.ctx.globalAlpha = shadow.alpha;
-  view.ctx.drawImage(silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff, -sprite.Wp / 2 - 2 + shOff);
+  view.ctx.drawImage(silhouette(sprite.c), -sprite.Lp / 2 - 2 + shOff + aheadPx,
+    -sprite.Wp / 2 - 2 + shOff);
   view.ctx.globalAlpha = 1;
   // the wheels show their own air (render/tyrelook.ts: squashed, flat, on the rim)
   drawCarWheels(carsCtx, car, sprite, lost, hurt);
   // (a hanging exhaust under the body, its end on the road - render/hanging.ts)
   if (car.exhaustHang) drawHangingExhaust(view.ctx, spec, sprite);
-  view.ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2, -sprite.Wp / 2 - 2);
+  view.ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2 + aheadPx, -sprite.Wp / 2 - 2);
   drawDeckCars(carsCtx, car);   // a loaded transporter's cars
   if (car.flaps) drawRoofFlaps(view.ctx, car.flaps, sprite);
+  view.ctx.translate(aheadPx, 0);
   drawCarLamps(carsCtx, car, sprite);
   view.ctx.restore();
 }
@@ -622,6 +679,9 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   canvas.width = sprite.c.width + 4;
   canvas.height = sprite.c.height + padY * 2;
   const gctx = canvas.getContext('2d')!, midX = canvas.width / 2, midY = canvas.height / 2;
+  // (the arms are drawn on whole pixels: on the half pixel an odd-sized sprite's centre is, a
+  // one px line smears to two pale half-strength lines)
+  const armsX = Math.floor(midX), armsY = Math.floor(midY);
   for (const [axleX, side] of [
     [carSpec.lf, -1], [carSpec.lf, 1], [-carSpec.lr, -1], [-carSpec.lr, 1],
   ]) {
@@ -630,7 +690,7 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
       x = Math.round(midX + axleX * SPRITE_PPM), y = Math.round(midY + side * axleHalf);
     if (isBare(carSpec)) {
       gctx.save();
-      gctx.translate(midX, midY);
+      gctx.translate(armsX, armsY);
       drawWishbones(gctx, carSpec, axleX, side, 0, axleHalf);
       gctx.restore();
     }
@@ -726,6 +786,9 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
       return picture;
     },
     pixelCarWithWheels: (spec: RenderCarSpec) => pixelCarWithWheels(carsCtx, spec),
+    // the car from a flank, for the garage's preview (render/carsideview.ts)
+    sideView: (spec: RenderCarSpec, flank: 'left' | 'right') => sideView(drawnSpec(spec),
+      carsCtx.pixelCar(drawnSpec(spec)), flank),
     carPart: (cone: RenderCone) => carPart(carsCtx, cone),
   };
 }
