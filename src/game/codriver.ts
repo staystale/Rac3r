@@ -14,7 +14,7 @@
 // its turn comes. A restart or reset (the car back up the stage) re-arms the calls ahead.
 import { LEVEL } from '../world/state.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
-import { CODRIVER, CODRIVER_STAGES, LEAD_S } from '../core/codriver.ts';
+import { CODRIVER, CODRIVER_STAGES, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
 import { game, shared } from './state.ts';
 import { reactionHolds, noteRoutineVoice } from './codriverreact.ts';
 
@@ -149,7 +149,7 @@ function playNext(progress: number, speed: number, nowS: number, levelId: string
       logCall(index, 'muted', progress, speed);
       continue;
     }
-    sfx(eventOf(levelId, call.clip));
+    sfx(eventOf(levelId, call.clip), { gainDb: coDriverGainDb() });
     logCall(index, 'play', progress, speed);
     freeAtS = nowS + call.durS + GAP_S;
     noteRoutineVoice(freeAtS);

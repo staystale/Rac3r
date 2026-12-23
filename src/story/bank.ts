@@ -7,8 +7,8 @@ import { MAX_PAYMENTS, START_MONEY, cleanWords } from './save.ts';
 
 // pounds: the most a loan limit is (at the top rep), and the limit at rep 0
 export const LIMIT_TOP = 100000, LIMIT_START = 2000;
-// the rep that earns the top limit (the mansion's, story/homes.ts: 95, plus a little)
-export const LIMIT_REP = 100;
+// the rep that earns the top limit: the end game, where the mansion opens (story/homes.ts)
+export const LIMIT_REP = 1000;
 // pounds: limits are rounded to this
 const LIMIT_ROUND = 100;
 
@@ -31,7 +31,7 @@ export const TERMS: Term[] = [
 
 /**
  * The loan limit rep earns: £2,000 at rep 0, rising on a curve (slow at first, faster later) to
- * £100,000 at rep 100.
+ * £100,000 at rep 1,000.
  * @param rep the player's rep
  * @returns pounds
  */

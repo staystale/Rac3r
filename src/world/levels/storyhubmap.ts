@@ -65,8 +65,6 @@ export const ISLAND_Y = { north: -SITE.y1 + CARAVAN_OFF_M, south: SITE.y1 - CARA
 export const islandRowX = (): number[] => Array.from({ length: 7 }, (unused, i) =>
   -56 + PITCH_GAP_M * i);
 
-// the JOKER ARROW on the site road in front of your pitch, pointing the way out (tap: EVENTS)
-export const EXIT_ARROW = { x: 44, y: SITE.y1, rot: 0, len: 10 };
 
 // m: the tyre rack's stacks stand on a grid this far apart (a stack is 0.96 m across: a gap
 // this wide lets each read as its own stack from the home's height), the first row this far

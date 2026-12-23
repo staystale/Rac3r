@@ -8,7 +8,7 @@ import type {
   Cover, CoverCells, CoverId, MergedCover, Patch,
 } from "../../world/types.ts";
 import type { GroundCtx, ViewRect } from "./types.ts";
-import { paintLayers, artBase } from "./art.ts";
+import { artBase, clipLayers, fillSurface } from "./art.ts";
 import { drawGroundField } from "./fieldpaint.ts";
 import { viewBox } from "./zones.ts";
 import { eachCountryCell, isCountryOn } from "../../world/countryside.ts";
@@ -150,7 +150,7 @@ export function drawPatches(groundCtx: GroundCtx) {
     const list = all === LEVEL.allPatches ? patchesInView(groundCtx, all) : all;
     for (const patch of list) paintPatch(groundCtx, patch);
   }
-  // (?flylive: the hedges of the countryside beyond the floor)
+  // (?flylive, ?openedge: the hedges of the countryside beyond the floor)
   if (isCountryOn()) {
     eachCountryCell(viewBox(groundCtx), (cell) => {
       for (const patch of cell.bushes) paintPatch(groundCtx, patch);
@@ -174,7 +174,6 @@ function paintPatch(groundCtx: GroundCtx, patch: Patch) {
   ) return;
   if (patch.bush) castBushShadow(view.ctx, patch,
     { x: toScreenX(patch.x - patch.w / 2), y: toScreenY(patch.y - patch.h / 2) }, ppm);
-  view.ctx.save();
   view.ctx.beginPath();
   if (patch.sq) view.ctx.rect(
     toScreenX(patch.x - patch.w / 2), toScreenY(patch.y - patch.h / 2), patch.w * ppm,
@@ -185,32 +184,27 @@ function paintPatch(groundCtx: GroundCtx, patch: Patch) {
     patch.rot || 0, 0, Math.PI * 2
   );
   const artId = patch.art || patch.surface.id;
-  view.ctx.fillStyle = artBase(groundCtx, artId, '#6b5644');
-  view.ctx.fill();
-  view.ctx.clip();
-  view.ctx.translate(toScreenX(0), toScreenY(0));
-  paintPatchInside(groundCtx, patch, artId, reach, ppm);
-  view.ctx.restore();
+  fillSurface(groundCtx, {
+    base: artBase(groundCtx, artId, '#6b5644'), layersId: artId,
+    box: [patch.x - reach, patch.y - reach, patch.x + reach, patch.y + reach],
+    around: patch.bush ? (paint) => paintBush(view.ctx, patch, ppm, paint) : undefined,
+  });
 }
 
 /**
- * Paints a patch's pattern layers inside its clip (origin at the world's); a bush gets its lit
- * squares under them and its shaded side over them (ground/bushes.ts).
+ * Paints a bush inside its clip (origin at the world's): its lit squares under the pattern layers
+ * and its shaded side over them (ground/bushes.ts).
  *
- * @param groundCtx the shared ground painter context
- * @param patch the patch
- * @param artId the look it is painted with
- * @param reach its half size, m
+ * @param ctx the canvas
+ * @param patch the bush
  * @param ppm px a metre
+ * @param paint paints the pattern layers
  */
-function paintPatchInside(groundCtx: GroundCtx, patch: Patch, artId: string, reach: number,
-  ppm: number) {
-  const ctx = groundCtx.view.ctx;
-  if (patch.bush) lightBushTop(ctx, patch, ppm);
-  paintLayers(
-    groundCtx, artId, patch.x - reach, patch.y - reach, patch.x + reach, patch.y + reach
-  );
-  if (patch.bush) shadeBushSide(ctx, patch, ppm);
+function paintBush(ctx: CanvasRenderingContext2D, patch: Patch, ppm: number,
+  paint: () => void) {
+  lightBushTop(ctx, patch, ppm);
+  paint();
+  shadeBushSide(ctx, patch, ppm);
 }
 
 // MERGED COVERS (requirement: puddles, streams or bodies of water should CONNECT together if
@@ -408,19 +402,14 @@ function cellsByGround(grp: MergedCover, vis: number[]): Map<string, number[]> {
 function paintPuddleCover(
   groundCtx: GroundCtx, grp: MergedCover, vis: number[], viewRect: ViewRect, box: number[]
 ) {
-  const { view, toScreenX, toScreenY } = groundCtx;
-  const [bx0, by0, bx1, by1] = box;
+  const { view } = groundCtx;
   for (const [base, cells] of cellsByGround(grp, vis)) {
     pathCells(groundCtx, grp, cells);
     view.ctx.fillStyle = puddleWater(base);
     view.ctx.fill();
   }
   pathCells(groundCtx, grp, vis);
-  view.ctx.save();
-  view.ctx.clip();
-  view.ctx.translate(toScreenX(0), toScreenY(0));
-  paintLayers(groundCtx, 'puddle', bx0, by0, bx1, by1);
-  view.ctx.restore();
+  clipLayers(groundCtx, { layersId: 'puddle', box });
   pathCells(groundCtx, grp, filterCellsInView(grp, grp.rim, viewRect));
   view.ctx.fillStyle = 'rgba(30,40,58,0.30)';
   view.ctx.fill();
@@ -438,16 +427,11 @@ function paintPuddleCover(
 function paintSolidCover(
   groundCtx: GroundCtx, grp: MergedCover, vis: number[], viewRect: ViewRect, box: number[]
 ) {
-  const { view, toScreenX, toScreenY } = groundCtx;
-  const [bx0, by0, bx1, by1] = box;
+  const { view } = groundCtx;
   pathCells(groundCtx, grp, vis);
-  view.ctx.fillStyle = artBase(groundCtx, grp.kind, '#ffffff');
-  view.ctx.fill();
-  view.ctx.save();
-  view.ctx.clip();
-  view.ctx.translate(toScreenX(0), toScreenY(0));
-  paintLayers(groundCtx, grp.kind, bx0, by0, bx1, by1);
-  view.ctx.restore();
+  fillSurface(groundCtx, {
+    base: artBase(groundCtx, grp.kind, '#ffffff'), layersId: grp.kind, box,
+  });
   pathCells(groundCtx, grp, filterCellsInView(grp, grp.rim, viewRect));
   view.ctx.fillStyle = grp.kind === 'snow'
     ? 'rgba(160,180,205,0.55)' : 'rgba(255,255,255,0.55)';

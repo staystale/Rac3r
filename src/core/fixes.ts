@@ -261,7 +261,10 @@ export const FIX = {
   // says a reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a
   // short complaint now and then (sand in his eyes; mud on the windscreen); clips in
   // assets/codriver/reactions/ (game/codriverreact.ts); a reaction cuts a routine call off; the
-  // CO-DRIVER mute applies and nothing is drawn; off, the co-drivers as they were
+  // CO-DRIVER mute applies and nothing is drawn; the CO-DRIVER screen gets a VOLUME slider
+  // (every co-driver clip, default 75 %); the Dakar "taking damage" phrase stays for light
+  // damage only (a big hit or a roll is the crash reaction's: one voice a hit); off, the
+  // co-drivers as they were
   codriverreact: atLoad('codriverreact'),
   // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
   // pixels as before the smoothing, for the before / after pictures
@@ -322,6 +325,11 @@ export const FIX = {
   // own rate"): a tyre on a liquid cools toward the air - milk 0.17, fuel 0.10, oil 0.08 1/s, as
   // wet ground's 0.18 (world/wet.ts liquidSurface); off, liquids only cost grip, as before
   fluidcool: atLoad('fluidcool'),
+  // ?oneliquid=1 (owner 12-22: "water, milk, fuel and oil: one system, always the same"): the four
+  // liquids share one wipe rule (a chance a pass clears the cell, each liquid's own: water ~2.6
+  // passes, the others ~16), one drying rule (fuel quickest, oil barely), rain thinning the spilled
+  // ones slowly, spray and tyre marks for all, one look in the field's shader (world/liquids.ts)
+  oneliquid: atLoad('oneliquid'),
   // ?saltsplit=1 (owner 12-22: "only ever different surfaces if they look and behave different"):
   // SALT CRUST whiter and saltier, a pass harder to break, mostly to dirt; SALT LAKE the cracked
   // playa look, a touch less grip, mostly to mud (sometimes dirt or gravel) - the alley's lane and
@@ -334,6 +342,11 @@ export const FIX = {
   // colour, then its texture marks (render/ground/fieldpaint.ts); sand, gravel, dirt and mud keep
   // their look (owner); off, only the marks, over the level's base ground
   fieldbase: atLoad('fieldbase'),
+  // ?zoneart=1 (owner 12-22: one surface-drawing system): a zone drawn as another look (zone.art)
+  // paints that look's pattern in EVERY shape, as a rotated or outlined one does; a plain or
+  // rounded one painted that look's base colour under its own surface's pattern (the alley's kerb
+  // lane: concrete colour, no pattern); off, as it was (render/ground/zones.ts zoneLayersId)
+  zoneart: atLoad('zoneart'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
@@ -364,4 +377,8 @@ export const FIX = {
   // stop there); the marks go in tiles. The tracks' own Armco, walls and traps stay. Off, the box
   // as it was (world/openedge.ts)
   openedge: atLoad('openedge'),
+  // ?towing=1 (NOTES "OWNER 12-22 TOWING"; physics only so far, no menu): any car can tow a body
+  // on a ball (physics/towbodies.ts, physics/trailer.ts attachTowBody); off, no body can be hitched
+  // and the artic's trailer is as it was
+  towing: atLoad('towing'),
 };

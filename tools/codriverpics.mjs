@@ -1,4 +1,4 @@
-// codriverpics.mjs - THE CO-DRIVER'S MENUS, PHOTOGRAPHED (?codriver=1): the pause menu on Sweaty Lamb
+// codriverpics.mjs - THE CO-DRIVER'S MENUS, PHOTOGRAPHED (?codriverreact=1): the pause menu on Sweaty Lamb
 // (the sound row), the CO-DRIVER screen opened from the pause menu, and from SETTINGS in the main
 // menu, at both phone sizes. Pictures go to shots/look/codriver-*.png. node tools/codriverpics.mjs
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ try {
       return made;
     };
     let page = await open();
-    const url = `${srv.url}/?touch=1&guide=0&menu=1&level=lab&codriver=1&loadscreen=0`;
+    const url = `${srv.url}/?touch=1&guide=0&menu=1&level=lab&codriverreact=1&loadscreen=0`;
     await page.goto(url);
     await page.waitForFunction('window.__game', null, { timeout: 120000 });
     await page.waitForSelector('#menu button', { timeout: 120000 });
@@ -48,12 +48,20 @@ try {
     console.log(tag, 'CO-DRIVER (pause)', await press(page, '^CO-DRIVER'));
     await page.waitForTimeout(900);
     await page.screenshot({ path: `shots/look/codriver-screen-pause-${tag}.png` });
-    await press(page, '^MUTED');
+    await press(page, '^MUTE');
     await press(page, '^EARLY');
     await page.waitForTimeout(400);
     await page.screenshot({ path: `shots/look/codriver-screen-set-${tag}.png` });
     const kept = await page.evaluate(() => localStorage.getItem('rac3r.codriver'));
     console.log(tag, 'remembered:', kept);
+    // the gain every clip plays with at some slider places (dB; 50 % is the level as it was)
+    console.log(tag, 'gain dB at 0 / 25 / 50 / 75 / 100 %:', await page.evaluate(async () => {
+      const mod = await import('/src/core/codriver.ts');
+      return [0, 0.25, 0.5, 0.75, 1].map((vol) => {
+        mod.setCoDriverVolume(vol);
+        return +mod.coDriverGainDb().toFixed(2);
+      });
+    }));
     await page.context().close();
   }
   console.log('page errors:', errors.length ? errors.join(' | ') : 'none');

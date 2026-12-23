@@ -36,6 +36,8 @@ async function playScene({ scene, speeds, seeds, frames }) {
   const react = await import('/src/game/codriverreact.ts');
   const { LEVEL } = await import('/src/world/state.ts');
   const log = react.CODRIVERREACT_LOG, from = log.length;
+  const dlog = (await import('/src/game/dakarvoice.ts')).DAKARVOICE_LOG;
+  let dfrom = dlog.length;
   // (the clips load on real timers: one step asks for them, a real wait lets them come in)
   rt.step(1);
   await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -81,8 +83,11 @@ async function playScene({ scene, speeds, seeds, frames }) {
     seen.peakKmh = Math.round(seen.peakKmh);
     return seen;
   };
-  const said = (since) => log.slice(since).filter((row) => row.what !== 'drop')
-    .map((row) => `${row.atS}s ${row.idea}:${row.what} "${row.text}" [${row.why}]`);
+  // (the Dakar co-driver's own light-damage phrase is listed too: one voice a hit)
+  const said = (since) => [...log.slice(since).filter((row) => row.what !== 'drop')
+    .map((row) => `${row.atS}s ${row.idea}:${row.what} "${row.text}" [${row.why}]`),
+  ...dlog.slice(dfrom).filter((row) => row.idea === 'damage')
+    .map((row) => `${row.atS}s dakar-${row.idea}:${row.what} "${row.text}"`)];
   const rows = [{ what: `stage state ${game.stage.state}` }];
   if (scene === 'normal') {
     for (let done = 0; done < frames && game.stage.state !== 'done'; done += 60) rt.step(60);
@@ -97,6 +102,7 @@ async function playScene({ scene, speeds, seeds, frames }) {
       rt.step(1800);
       rt.seed(seed * 7919);
       const since = log.length;
+      dfrom = dlog.length;
       place(start.x, start.y, start.h, 0, speed);
       const seen = sample(300);
       rows.push({ what: `${scene} slide ${speed} m/s seed ${seed}`, seen, said: said(since) });
@@ -113,6 +119,7 @@ async function playScene({ scene, speeds, seeds, frames }) {
       rt.step(1800);
       const len = best || 1, ux = (start.x - near.x) / len, uy = (start.y - near.y) / len;
       const since = log.length;
+      dfrom = dlog.length;
       place(near.x + ux * 40, near.y + uy * 40, Math.atan2(-uy, -ux), speed, 0);
       const seen = sample(360);
       rows.push({ what: `wall ${speed} m/s`, seen, said: said(since) });
@@ -121,7 +128,10 @@ async function playScene({ scene, speeds, seeds, frames }) {
     const heading = start.h;
     for (const speed of scene === 'hits' ? speeds : [30, 30, 30, 30, 30, 30, 30, 30]) {
       rt.step(scene === 'hits' ? 1800 : 150);
-      if (scene === 'hits' || !car.dmg) place(start.x, start.y, heading, 0, 0);
+      // (a mended car keeps its bill and hit count, as RESET does: the counters only grow)
+      if (scene === 'hits') dmg.repair(car);
+      else if (!car.dmg) place(start.x, start.y, heading, 0, 0);
+      dfrom = dlog.length;
       const since = log.length, bill0 = car.dmgBill || 0, hits0 = car.dmgHits || 0;
       const vx0 = Math.cos(heading) * speed, vy0 = Math.sin(heading) * speed;
       car.vx = 0;
@@ -129,7 +139,7 @@ async function playScene({ scene, speeds, seeds, frames }) {
       dmg.hit(car, vx0, vy0);
       const injured = dmg.tooInjured(car);
       rt.step(240);
-      rows.push({ what: `${scene} impact ${speed} m/s`, bill: Math.round((car.dmgBill || 0) - bill0),
+      rows.push({ what: `${scene} impact ${speed} m/s (stage ${game.stage.state})`, bill: Math.round((car.dmgBill || 0) - bill0),
         hits: (car.dmgHits || 0) - hits0, injured, said: said(since) });
       if (scene === 'wreck' && injured) break;
     }

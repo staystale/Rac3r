@@ -180,6 +180,9 @@ export interface RoadGame {
 // The worn cells of one surface for one drawWear pass: rects as x, y, w, h, and their world box.
 export interface WearGroup {
   r: number[];
+  /** wiped scenery water (?oneliquid): the cells in rect order, then each rect's rounded corners */
+  cells?: { cx: number; cy: number }[];
+  pool?: number[];
   bx0: number;
   by0: number;
   bx1: number;

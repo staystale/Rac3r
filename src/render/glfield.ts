@@ -10,9 +10,8 @@
 // carries each square's LEVEL AREA (1..4, coverfield.ts AREA_KINDS: the level's own snow, ice,
 // water, packed snow), whose own levels are tried before the weather's; a bare
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
-import {
-  FUEL_LOOK, GLASS_LOOK, MILK_LOOK, OIL_LOOK, STAIN_LOOK, WATER_LOOK, glslList,
-} from "./coverlooks.ts";
+import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
+import { liquidLooksGlsl, poolGlsl } from "./liquidglsl.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -40,6 +39,8 @@ const CHUNK_M = CHUNK_SQ * FIELD_SQ;
 const CHUNK_BUDGET_MS = 2;
 // squares per wear cell side (a wear cell is 1.5 m, a square 0.5 m: they share the grid)
 const CELL_SQ = Math.round(WEAR_CELL / FIELD_SQ);
+// a cell's tyre-made cover is drawn as its code: FORCED_CODE (water) + its index in FORCED_COVERS
+const FORCED_CODE = 7;
 // a cell's cracked ice (world/icecrack.ts): CRACK_CODE + its crack step - 1 (11..14); a cell's
 // oil (world/oil.ts): OIL_CODE, drawn as kind 5; its glass (world/debris.ts): GLASS_CODE, kind 6
 const CRACK_CODE = 11, OIL_CODE = CRACK_CODE + CRACK_STEPS, GLASS_CODE = OIL_CODE + 1;
@@ -141,6 +142,7 @@ int kindOf(ivec2 square, out float depth) {
   depth = frostLevel - catchValue.r;
   return 2;
 }
+${liquidLooksGlsl()}
 // each cover's look (owner: ice, water and packed snow looked too alike): water dark and clear,
 // ice a glassy cyan with shine streaks, packed snow a neutral grey-white with a fine grain per
 // square, fresh snow white; oil black with a dark purple sheen and edges (owner), the ice's
@@ -149,32 +151,13 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
   if (kind == 9) return ${stainGlsl(STAIN_LOOK.oil)};
   if (kind == 10) return ${stainGlsl(STAIN_LOOK.fuel)};
   if (kind == 11) return ${stainGlsl(STAIN_LOOK.milk)};
-  if (kind == 5) {
+  int liquid = liquidOf(kind);
+  if (liquid >= 0) {
     float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
-    return rim ? vec4(${glslList(OIL_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(OIL_LOOK.body)}), vec3(${glslList(OIL_LOOK.sheen)}),
-        max(sheen, streak) * ${glslList([OIL_LOOK.sheenShare])}),
-        ${glslList([OIL_LOOK.alpha])} + ${glslList([OIL_LOOK.thickAlpha])} * thick);
-  }
-  if (kind == 7) {
-    float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
-    return rim ? vec4(${glslList(FUEL_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(FUEL_LOOK.body)}), vec3(${glslList(FUEL_LOOK.sheen)}),
-        max(sheen, streak) * ${glslList([FUEL_LOOK.sheenShare])}),
-        ${glslList([FUEL_LOOK.alpha])} + ${glslList([FUEL_LOOK.thickAlpha])} * thick);
-  }
-  if (kind == 8) {
-    float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
-    return rim ? vec4(${glslList(MILK_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(MILK_LOOK.body)}), vec3(${glslList(MILK_LOOK.sheen)}),
-        max(sheen, streak) * ${glslList([MILK_LOOK.sheenShare])}),
-        ${glslList([MILK_LOOK.alpha])} + ${glslList([MILK_LOOK.thickAlpha])} * thick);
-  }
-  if (kind == 1) {
-    return rim ? vec4(${glslList(WATER_LOOK.rim)})
-      : vec4(mix(vec3(${glslList(WATER_LOOK.body)}), vec3(${glslList(WATER_LOOK.sheen)}),
-        sheen * ${glslList([WATER_LOOK.sheenShare])}),
-        ${glslList([WATER_LOOK.alpha])} + ${glslList([WATER_LOOK.thickAlpha])} * thick);
+    return rim ? LIQUID_RIM[liquid]
+      : vec4(mix(LIQUID_BODY[liquid], LIQUID_SHEEN[liquid],
+        max(sheen, streak * LIQUID_STREAK[liquid]) * LIQUID_SHARE[liquid]),
+        LIQUID_ALPHA[liquid] + LIQUID_THICK[liquid] * thick);
   }
   if (kind == 2) {
     float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
@@ -254,23 +237,36 @@ vec4 crackedLook(vec4 look, float crack, ivec2 square, vec2 inSq) {
   float line = 1.0 - edge / width;
   return vec4(mix(frosted, vec3(0.97, 1.0, 1.0), 0.85 * line), mix(look.a, 0.85, line));
 }
+${poolGlsl(CELL_SQ, { water: FORCED_CODE, oil: OIL_CODE, fuel: FUEL_CODE, milk: MILK_CODE })}
 void main() {
   vec2 device = vec2(gl_FragCoord.x, canvasHeight - gl_FragCoord.y);
   vec2 fromCamera = (device - cameraPx) / devPerMetre;
   ivec2 square = camSq + ivec2(floor((fromCamera + camInSq) / SQ));
+  vec2 inSq = (fromCamera + camInSq) / SQ - vec2(square - camSq);
   float depth, other;
   int kind = kindOf(square, depth);
+  float blob = 1.0;
+  bool pool = false;
+  if (ROUND) {
+    int liquid = liquidBlob(square, inSq, blob);
+    if (liquid > 0 && blob > 0.5) {
+      kind = liquid;
+      depth = RIM_DEPTH * 0.5;
+      pool = true;
+    } else if (liquidAt(square) > 0) discard;
+  }
   float edgeHere = edgeFlag;
   if (kind <= 0) discard;
   if (kind == 6) {
-    vec4 speck = glassLook(square, (fromCamera + camInSq) / SQ - vec2(square - camSq));
+    vec4 speck = glassLook(square, inSq);
     if (speck.a <= 0.0) discard;
     colour = vec4(speck.rgb * speck.a, speck.a);
     return;
   }
   // the rim: where a neighbour is bare ground (not another cover, not the tiles' own); deep in a
   // patch (the level well above the catch) no neighbour can be, and the reads are skipped
-  bool rim = depth < RIM_DEPTH && (kindOf(square + ivec2(1, 0), other) == 0
+  bool rim = pool ? blob < ROUND_RIM
+    : depth < RIM_DEPTH && (kindOf(square + ivec2(1, 0), other) == 0
     || kindOf(square - ivec2(1, 0), other) == 0
     || kindOf(square + ivec2(0, 1), other) == 0
     || kindOf(square - ivec2(0, 1), other) == 0);
@@ -279,9 +275,9 @@ void main() {
   float sheen = fract(float(square.x + square.y) * 0.083) < 0.12 ? 1.0 : 0.0;
   edgeFlag = edgeHere;
   vec4 look = lookOf(kind, rim, thick, sheen, square);
+  if (pool) look.a *= smoothstep(0.5, 0.54, blob);
   float crack = crackOf(square);
   if (crack > 0.0 && !rim) {
-    vec2 inSq = (fromCamera + camInSq) / SQ - vec2(square - camSq);
     look = crackedLook(look, crack, square, inSq);
   }
   colour = vec4(look.rgb * look.a, look.a);
@@ -311,7 +307,7 @@ interface FieldGrid {
 // the mask codes of bare mud and thick mud (after the level areas' 1..4)
 const MUD_CODE = 5, THICK_MUD_CODE = 6;
 // a cell's tyre-made cover, drawn as is: FORCED_CODE + its index in FORCED_COVERS
-const FORCED_CODE = 7, FORCED_COVERS = ['wet', 'ice', 'snow', 'packedSnow'];
+const FORCED_COVERS = ['wet', 'ice', 'snow', 'packedSnow'];
 
 /**
  * The mask code of a wear cell: its tyre-made cover drawn by the field, else 255

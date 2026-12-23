@@ -4,152 +4,224 @@
   {
    "idea": "tip",
    "clip": "p00",
-   "durS": 1.3,
+   "durS": 0.87,
    "text": "Whoa, whoa, whoa."
   },
   {
    "idea": "tip",
    "clip": "p01",
-   "durS": 1.69,
+   "durS": 1.19,
    "text": "Easy, easy, easy."
   },
   {
    "idea": "tip",
    "clip": "p02",
-   "durS": 1.64,
+   "durS": 1.36,
    "text": "Whoa, steady, steady."
   },
   {
    "idea": "tip",
    "clip": "p03",
-   "durS": 1.59,
+   "durS": 1.31,
    "text": "Careful, careful, we're up."
   },
   {
-   "idea": "roll",
+   "idea": "tip",
    "clip": "p04",
-   "durS": 0.8,
-   "text": "Oh God."
+   "durS": 0.93,
+   "text": "That's a bit lively."
   },
   {
-   "idea": "roll",
+   "idea": "tip",
    "clip": "p05",
-   "durS": 1.5,
-   "text": "Oh no, here we go."
+   "durS": 1.33,
+   "text": "Two wheels is plenty, thanks."
   },
   {
    "idea": "roll",
    "clip": "p06",
-   "durS": 1.13,
-   "text": "We're going over."
+   "durS": 0.56,
+   "text": "Oh God."
   },
   {
    "idea": "roll",
    "clip": "p07",
-   "durS": 1.01,
+   "durS": 1.03,
+   "text": "Oh no, here we go."
+  },
+  {
+   "idea": "roll",
+   "clip": "p08",
+   "durS": 0.78,
+   "text": "We're going over."
+  },
+  {
+   "idea": "roll",
+   "clip": "p09",
+   "durS": 0.83,
    "text": "Oh my days."
   },
   {
+   "idea": "roll",
+   "clip": "p10",
+   "durS": 1.4,
+   "text": "Well, that's the roof dented."
+  },
+  {
+   "idea": "roll",
+   "clip": "p11",
+   "durS": 1.19,
+   "text": "And we're upside down. Lovely."
+  },
+  {
    "idea": "hit",
-   "clip": "p08",
-   "durS": 0.84,
+   "clip": "p12",
+   "durS": 0.69,
    "text": "That hurt."
   },
   {
    "idea": "hit",
-   "clip": "p09",
-   "durS": 1.1,
+   "clip": "p13",
+   "durS": 0.75,
    "text": "Ow, that hurt."
   },
   {
    "idea": "hit",
-   "clip": "p10",
-   "durS": 1.57,
+   "clip": "p14",
+   "durS": 1.32,
    "text": "Blimey, that was a big one."
   },
   {
    "idea": "hit",
-   "clip": "p11",
-   "durS": 1.66,
+   "clip": "p15",
+   "durS": 1.09,
    "text": "Ooh, that's going to cost us."
   },
   {
+   "idea": "hit",
+   "clip": "p16",
+   "durS": 0.99,
+   "text": "Well, that'll buff out."
+  },
+  {
+   "idea": "hit",
+   "clip": "p17",
+   "durS": 1.21,
+   "text": "I felt that in my fillings."
+  },
+  {
    "idea": "wrecked",
-   "clip": "p12",
-   "durS": 1.2,
+   "clip": "p18",
+   "durS": 0.72,
    "text": "That's toast."
   },
   {
    "idea": "wrecked",
-   "clip": "p13",
-   "durS": 1.35,
+   "clip": "p19",
+   "durS": 1.22,
    "text": "That's toast, we're done."
   },
   {
    "idea": "wrecked",
-   "clip": "p14",
-   "durS": 1.24,
+   "clip": "p20",
+   "durS": 0.98,
    "text": "We're out of the race."
   },
   {
    "idea": "wrecked",
-   "clip": "p15",
-   "durS": 1.86,
+   "clip": "p21",
+   "durS": 1.33,
    "text": "Car's wrecked, that's us finished."
   },
   {
+   "idea": "wrecked",
+   "clip": "p22",
+   "durS": 1.21,
+   "text": "Right, that's the end of that."
+  },
+  {
+   "idea": "wrecked",
+   "clip": "p23",
+   "durS": 1.01,
+   "text": "We'll be walking, then."
+  },
+  {
    "idea": "complaintdakar",
-   "clip": "p16",
-   "durS": 1.58,
+   "clip": "p24",
+   "durS": 1.0,
    "text": "Sand in my eyes again."
   },
   {
    "idea": "complaintdakar",
-   "clip": "p17",
-   "durS": 1.42,
+   "clip": "p25",
+   "durS": 1.21,
    "text": "I've got dust in my eyes."
   },
   {
    "idea": "complaintdakar",
-   "clip": "p18",
-   "durS": 1.31,
+   "clip": "p26",
+   "durS": 1.03,
    "text": "It's like an oven in here."
   },
   {
    "idea": "complaintdakar",
-   "clip": "p19",
-   "durS": 1.97,
+   "clip": "p27",
+   "durS": 1.48,
    "text": "Every bump, I bite my tongue."
   },
   {
    "idea": "complaintdakar",
-   "clip": "p20",
-   "durS": 1.15,
+   "clip": "p28",
+   "durS": 0.93,
    "text": "I'm parched, mate."
   },
   {
-   "idea": "complaintrally",
-   "clip": "p21",
+   "idea": "complaintdakar",
+   "clip": "p29",
    "durS": 1.46,
+   "text": "Remind me why I said yes to this."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p30",
+   "durS": 1.55,
+   "text": "Sand in places I didn't know I had."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p31",
+   "durS": 1.23,
    "text": "Mud all over the windscreen."
   },
   {
    "idea": "complaintrally",
-   "clip": "p22",
-   "durS": 2.04,
+   "clip": "p32",
+   "durS": 1.49,
    "text": "I can't see a thing through this mud."
   },
   {
    "idea": "complaintrally",
-   "clip": "p23",
-   "durS": 1.25,
+   "clip": "p33",
+   "durS": 0.94,
    "text": "It's freezing in here."
   },
   {
    "idea": "complaintrally",
-   "clip": "p24",
-   "durS": 1.75,
+   "clip": "p34",
+   "durS": 1.4,
    "text": "Mind my teeth, it's bumpy."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p35",
+   "durS": 1.69,
+   "text": "Remind me why we do this for fun."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p36",
+   "durS": 1.42,
+   "text": "I've lost the feeling in my toes."
   }
  ]
 }
