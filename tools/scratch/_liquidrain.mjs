@@ -56,7 +56,7 @@ try {
         spillOil((cx + 5 + dx + 0.5) * WEAR_CELL, (cy0 + dy + 0.5) * WEAR_CELL, 1, 'oil');
       }
       const car = window.__game.car;
-      Object.assign(car, { x: (cx + 4) * WEAR_CELL, y: (cy0 + 3) * WEAR_CELL + 4.6, heading: 0, vx: 0,
+      Object.assign(car, { x: (cx + 4.5) * WEAR_CELL, y: (cy0 + 3) * WEAR_CELL + 2.4, heading: 0, vx: 0,
         vy: 0, yawRate: 0 });
       window.__game.renderer.snap?.(car);
       return { cx, cy0 };
