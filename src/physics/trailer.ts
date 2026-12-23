@@ -17,18 +17,23 @@ import { spec as rowSpec, type Spec } from '../cars.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
+import { FIX } from '../core/fixes.ts';
+import { OVERRUN_LEVER, isTowBody, towBallBehindAxleM, towBodyOf, towSpec, type TowFields }
+  from './towbodies.ts';
 import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import type { DamageCar } from '../damage.ts';
 import { buildLoad, hasLoad, type CargoLoad } from './cargoloose.ts';
 import {
-  TRAILER_WHEELS, trailerAxleX, trailerHalfTrack, type WheelSeen,
+  trailerAxleX, trailerHalfTrack, trailerWheelCount, type WheelSeen,
 } from '../world/wheels.ts';
 
 /**
  * A trailer: a car body stepped here, whether its pin still holds, and the pin's gap (m).
  */
 export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
+  // a towed body's push on its car at the last step, N (physics/towbodies.ts)
+  towPush?: number;
   // it has been clear of its own cab since it broke free (contact.ts)
   cabClear?: boolean;
   // a tanker's litres left and its leak's rate (world/tankspill.ts)
@@ -42,6 +47,9 @@ export type Trailer = Car & { pinFree?: boolean; pinGap?: number;
   resetPose?: { x: number; y: number; heading: number } | null };
 /** A tractor that may tow one. */
 export type Tractor = Car & { trailer?: Trailer | null; hitchLoad?: number;
+  // m the hitch is ahead of the rear axle for the car's axle loads (a tow ball: behind it, < 0);
+  // unset: an artic's fifth wheel
+  hitchAheadM?: number;
   // the garage's TRAILER row (TRAILER_CHOICES id) the next trailer is built from
   trailerChoice?: string };
 
@@ -169,8 +177,10 @@ export function mirrorLamps(car: Tractor): void {
  * @param car the tractor
  * @returns its offset from the tractor's middle and the point
  */
-function tractorPin(car: Car) {
-  const along = -(car.spec.lr - FIFTH_WHEEL_AHEAD), cosH = Math.cos(car.heading),
+function tractorPin(car: Car, trailer?: Trailer) {
+  // (a towed body hangs on a ball behind the rear axle, an artic's on its fifth wheel ahead of it)
+  const along = trailer?.spec && isTowBody(trailer) ? -(car.spec.lr + towBallBehindAxleM(car.spec))
+    : -(car.spec.lr - FIFTH_WHEEL_AHEAD), cosH = Math.cos(car.heading),
     sinH = Math.sin(car.heading);
   const offX = cosH * along, offY = sinH * along;
   return { rx: offX, ry: offY, x: car.x + offX, y: car.y + offY };
@@ -194,7 +204,7 @@ function trailerPin(trailer: Car) {
  * @param trailer its trailer
  */
 export function holdOnPin(car: Car, trailer: Trailer): void {
-  const pin = tractorPin(car), own = trailerPin(trailer);
+  const pin = tractorPin(car, trailer), own = trailerPin(trailer);
   trailer.x += pin.x - own.x;
   trailer.y += pin.y - own.y;
   trailer.vx = car.vx;
@@ -207,7 +217,7 @@ export function holdOnPin(car: Car, trailer: Trailer): void {
  * @param trailer its trailer
  */
 export function lineUpTrailer(car: Car, trailer: Trailer): void {
-  const pin = tractorPin(car), placed = trailer.resetPose;
+  const pin = tractorPin(car, trailer), placed = trailer.resetPose;
   trailer.resetPose = null;
   // (a reset's pose following the road - game/rigreset.ts - else straight behind)
   trailer.heading = placed ? placed.heading : car.heading;
@@ -316,6 +326,9 @@ export function hitchTrailer(car: Tractor): Trailer | null {
   return car.trailer;
 }
 
+// the impulse (N s) the joint gave the tractor in the sweeps of this step: summed by stepTrailer
+// for a towed body's overrun brake (the trailer pushing the car is a forward impulse on it)
+const JOINT_IMPULSE = { x: 0, y: 0 };
 // the axle group's forces of the last step (the tools read them): sideways and
 // braking N, and the yaw moment N m of all its wheels
 export const TRAILER_FORCES = { lateral: 0, braking: 0, yaw: 0 };
@@ -338,11 +351,12 @@ const MARK_FROM = 0.9, MARK_FULL = 1.1;
 function sixWheelForces(trailer: Trailer, load: number, slip: number, axleSlipSpeed: number,
   pedal: number): void {
   const spec = trailer.spec, under = trailer.wheelSurf, half = trailerHalfTrack(spec);
-  const share = load / TRAILER_WHEELS, demand = -spec.caR * slip / TRAILER_WHEELS;
-  const slips = trailer.wheelSlip || (trailer.wheelSlip = new Array(TRAILER_WHEELS).fill(0));
+  const wheels = trailerWheelCount(spec);
+  const share = load / wheels, demand = -spec.caR * slip / wheels;
+  const slips = trailer.wheelSlip || (trailer.wheelSlip = new Array(wheels).fill(0));
   let lateral = 0, braking = 0, yaw = 0, fastest = 0;
-  for (let i = 0; i < TRAILER_WHEELS; i++) {
-    const wheelMu = under && under.length === TRAILER_WHEELS && under[i].mu !== undefined
+  for (let i = 0; i < wheels; i++) {
+    const wheelMu = under && under.length === wheels && under[i].mu !== undefined
       ? under[i].mu! : trailer.surface?.mu ?? 1;
     const grip = spec.mu * wheelMu * share;
     const side = i & 1 ? -1 : 1;
@@ -404,7 +418,7 @@ function stepBody(trailer: Trailer, brake: number, dt: number): void {
  * @returns the impulse's size, N s
  */
 function jointSweep(car: Car, trailer: Trailer, dt: number): number {
-  const pinA = tractorPin(car), pinB = trailerPin(trailer);
+  const pinA = tractorPin(car, trailer), pinB = trailerPin(trailer);
   const massA = car.spec.mass * (car.mods?.mass ?? 1), inertiaA = car.spec.Izz;
   const massB = trailer.spec.mass, inertiaB = trailer.spec.Izz;
   const relX = car.vx - car.yawRate * pinA.ry - (trailer.vx - trailer.yawRate * pinB.ry)
@@ -419,6 +433,8 @@ function jointSweep(car: Car, trailer: Trailer, dt: number): number {
   if (!(Math.abs(det) > 1e-12)) return 0;
   const impX = -(k22 * relX - k12 * relY) / det, impY = -(-k12 * relX + k11 * relY) / det;
   car.vx += impX / massA; car.vy += impY / massA;
+  JOINT_IMPULSE.x += impX;
+  JOINT_IMPULSE.y += impY;
   car.yawRate += (pinA.rx * impY - pinA.ry * impX) / inertiaA;
   trailer.vx -= impX / massB; trailer.vy -= impY / massB;
   trailer.yawRate -= (pinB.rx * impY - pinB.ry * impX) / inertiaB;
@@ -436,7 +452,8 @@ function jointSweep(car: Car, trailer: Trailer, dt: number): number {
 function hitchStop(car: Car, trailer: Trailer, dt: number): void {
   const angle = Math.atan2(Math.sin(trailer.heading - car.heading),
     Math.cos(trailer.heading - car.heading));
-  const over = Math.abs(angle) - HITCH_MAX;
+  const tow = (trailer.spec as { tow?: TowFields }).tow;
+  const over = Math.abs(angle) - (tow ? tow.hitchMaxDeg * Math.PI / 180 : HITCH_MAX);
   if (over <= 0) return;
   const side = Math.sign(angle);
   const folding = (trailer.yawRate - car.yawRate) * side + JOINT_BETA / dt * over;
@@ -457,6 +474,53 @@ function wasReset(car: Car): boolean {
 }
 
 /**
+ * The brake pedal a towed body brakes on: none, the car's pedal (EBS), or its overrun - the
+ * push on the coupling of the last step (its weight pressing on the car as the car slows) times
+ * the lever, as a share of what its tyres can hold.
+ * @param trailer the towed body
+ * @param brake the tractor's brake pedal, 0..1
+ * @returns the pedal, 0..1
+ */
+function towPedal(trailer: Trailer, brake: number): number {
+  const tow = (trailer.spec as { tow?: TowFields }).tow!;
+  if (tow.brakes === 'none') return 0;
+  if (tow.brakes === 'ebs') return brake;
+  const spec = trailer.spec, holdN = spec.mu * spec.mass * GRAVITY * spec.lf / (spec.lf + spec.lr);
+  return Math.min(1, OVERRUN_LEVER * Math.max(0, trailer.towPush ?? 0) / holdN);
+}
+
+/**
+ * A towed body's push on its car this step (N, forward on the car: the weight pressing on the
+ * ball under braking) from the joint's impulse, and where its ball is for the car's axle loads.
+ * @param car the tractor
+ * @param trailer the towed body
+ * @param dt the step, s
+ */
+function noteTowPush(car: Tractor, trailer: Trailer, dt: number): void {
+  trailer.towPush = (JOINT_IMPULSE.x * Math.cos(trailer.heading)
+    + JOINT_IMPULSE.y * Math.sin(trailer.heading)) / dt;
+  car.hitchAheadM = -towBallBehindAxleM(car.spec);
+}
+
+/**
+ * Hitches a towed body (?towing) to a car, lined up behind it at rest.
+ * @param car the car that tows
+ * @param bodyId the body's row (physics/towbodies.ts)
+ * @returns the body, or null (the switch is off, or no such row)
+ */
+export function attachTowBody(car: Tractor, bodyId: string): Trailer | null {
+  const body = FIX.towing ? towBodyOf(bodyId) : undefined;
+  if (!body) return null;
+  const trailer = makeCar(TRACTOR_ID) as Trailer;
+  const spec = towSpec(body);
+  (spec as Spec & { tipGive?: number }).tipGive = trailerTipGive(spec);
+  trailer.spec = spec;
+  car.trailer = trailer;
+  lineUpTrailer(car, trailer);
+  return trailer;
+}
+
+/**
  * One step of a tractor's trailer, after the tractor's own step: its body moved by its
  * forces, then the joint and the hitch stop (unless the pin has broken), and its weight on the
  * fifth wheel for the tractor's next step.
@@ -468,20 +532,24 @@ export function stepTrailer(car: Tractor, brake: number, dt: number): void {
   const trailer = car.trailer;
   if (!trailer) return;
   if (wasReset(car)) lineUpTrailer(car, trailer);
-  stepBody(trailer, trailer.pinFree ? 0 : brake, dt);
+  const isTow = isTowBody(trailer);
+  stepBody(trailer, trailer.pinFree ? 0 : isTow ? towPedal(trailer, brake) : brake, dt);
   car.hitchLoad = 0;
   if (trailer.pinFree) return;
   let impulse = 0;
+  JOINT_IMPULSE.x = 0;
+  JOINT_IMPULSE.y = 0;
   for (let pass = 0; pass < JOINT_PASSES; pass++) {
     hitchStop(car, trailer, dt);
     impulse += jointSweep(car, trailer, dt);
   }
-  if (impulse > PIN_BREAK_DV * trailer.spec.mass) {
+  if (isTow) noteTowPush(car, trailer, dt);
+  else if (impulse > PIN_BREAK_DV * trailer.spec.mass) {
     trailer.pinFree = true;
     return;
   }
-  trailer.pinGap = Math.hypot(tractorPin(car).x - trailerPin(trailer).x,
-    tractorPin(car).y - trailerPin(trailer).y);
+  trailer.pinGap = Math.hypot(tractorPin(car, trailer).x - trailerPin(trailer).x,
+    tractorPin(car, trailer).y - trailerPin(trailer).y);
   car.hitchLoad = trailer.spec.mass * GRAVITY * trailer.spec.lr
     / (trailer.spec.lf + trailer.spec.lr);
 }

@@ -3,6 +3,8 @@
 // changed only on the CO-DRIVER screen (menu/settingscodriver.ts: SETTINGS and the pause menu).
 // The voice is voice only: nothing is drawn.
 
+import { FIX } from './fixes.ts';
+
 const KEY = 'rac3r.codriver';
 
 /**
@@ -28,8 +30,15 @@ export type CallTiming = (typeof CALL_TIMINGS)[number];
 // co-driver reads about 3 s ahead); LATE 2.0 is the last moment a call can still be used
 export const LEAD_S: Record<CallTiming, number> = { EARLY: 4.0, NORMAL: 3.0, LATE: 2.0 };
 
+// The VOLUME (?codriverreact): the slider's 0..1 maps to a gain of 2 x the slider, so 50 % is the
+// co-driver's level as it was (the clips are levelled at -17 dB speech RMS, peaks at -3 dBFS, and
+// play at 0 dB into the CAR group), 100 % is +6 dB, 0 is silent. The master limiter (audiogroups.ts
+// LIMITER) catches the peaks above -6 dBFS. The default is 75 % (+3.5 dB).
+export const VOLUME_DEFAULT = 0.75;
+
 /** The settings. */
-export const CODRIVER = { muted: false, timing: 'NORMAL' as CallTiming };
+export const CODRIVER = { muted: false, timing: 'NORMAL' as CallTiming,
+  volume: VOLUME_DEFAULT };
 
 /** Reads the saved settings (private windows: the defaults). */
 function load(): void {
@@ -39,6 +48,9 @@ function load(): void {
     if (!saved) return;
     CODRIVER.muted = saved.muted === true;
     if (CALL_TIMINGS.includes(saved.timing as CallTiming)) CODRIVER.timing = saved.timing!;
+    if (typeof saved.volume === 'number' && saved.volume >= 0 && saved.volume <= 1) {
+      CODRIVER.volume = saved.volume;
+    }
   } catch { /* no storage: the defaults */ }
 }
 
@@ -65,6 +77,24 @@ export function setCoDriverMuted(muted: boolean): void {
 export function setCoDriverTiming(timing: CallTiming): void {
   CODRIVER.timing = timing;
   save();
+}
+
+/**
+ * Sets the volume and remembers it.
+ * @param volume the slider, 0 to 1
+ */
+export function setCoDriverVolume(volume: number): void {
+  CODRIVER.volume = Math.max(0, Math.min(1, volume));
+  save();
+}
+
+/**
+ * The gain every co-driver clip is played with (pace notes, reactions, Dakar phrases).
+ * @returns dB added to the clip's own level; 0 (as it was) without ?codriverreact
+ */
+export function coDriverGainDb(): number {
+  if (!FIX.codriverreact) return 0;
+  return 20 * Math.log10(Math.max(CODRIVER.volume, 1e-3) * 2);
 }
 
 load();

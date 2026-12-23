@@ -1,6 +1,6 @@
 // story/homes.ts - THE HOMES TABLE (?storyhub; docs/specs/story-hub.md): each home, the rep it
 // needs and the cars it holds, in one small table the hub's caption and its NEXT HOME bar read. The
-// numbers are examples (owner 12-21): change them here and the hub follows. Pure data.
+// rep steps are the owner's (late and rare): change them here and the hub follows. Pure data.
 import { ROSTER } from '../cars.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { TRACTOR_IDS } from '../physics/trailer.ts';
@@ -19,15 +19,15 @@ export const HOMES: Home[] = [
   { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14',
     rep: 0, cars: 1, rack: 20 },
   { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY',
-    rep: 15, cars: 1, rack: 30 },
+    rep: 200, cars: 1, rack: 30 },
   { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE',
-    rep: 35, cars: 2, rack: 40 },
+    rep: 400, cars: 2, rack: 40 },
   { id: 'semi', name: 'SEMI WITH A DRIVE', caption: 'SEMI WITH A DRIVE',
-    rep: 55, cars: 2, rack: 50 },
+    rep: 600, cars: 2, rack: 50 },
   { id: 'detached', name: 'DETACHED + GARAGE', caption: 'DETACHED + GARAGE',
-    rep: 75, cars: 4, rack: 75 },
+    rep: 800, cars: 4, rack: 75 },
   { id: 'mansion', name: 'MANSION + GATES', caption: 'MANSION + GATES',
-    rep: 95, cars: 8, rack: 100 },
+    rep: 1000, cars: 8, rack: 100 },
 ];
 
 /**

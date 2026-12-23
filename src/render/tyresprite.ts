@@ -60,6 +60,25 @@ const WORN_FROM = [0.25, 0.6];
 const wearLevel = (wear: number | undefined): number =>
   wear === undefined ? 0 : WORN_FROM.filter((from) => wear >= from).length;
 
+// the sprite keys made, by brand then wear and kind (no key is built again each frame)
+const KEYS = new Map<string, string[]>();
+
+/**
+ * The cache key of a tyre or stack sprite.
+ * @param stack a stack (else a tyre lying flat)
+ * @param worn the wear level
+ * @param brand the brand colour, if it has one
+ * @returns the key
+ */
+function spriteKey(stack: boolean, worn: number, brand?: string): string {
+  const brandKey = brand ?? '';
+  let row = KEYS.get(brandKey);
+  if (!row) KEYS.set(brandKey, row = []);
+  const slot = worn * 2 + (stack ? 1 : 0);
+  return row[slot] ??= (stack ? 'tyre-stack' : 'tyre-flat') + (worn ? '|worn' + worn : '')
+    + (brand ? '|' + brand : '');
+}
+
 /**
  * The sprite of a tyre on its tread (a car's wheel at its real diameter and width).
  * @param make the sprite cache
@@ -143,8 +162,7 @@ export function tyreSprite(make: MakeSprite, mode: string, cone?: RenderCone): O
   const worn = wearLevel(cone?.wear);
   const rubber = WORN_RUBBER[worn];
   const brand = cone?.brand;
-  const key = (stack ? 'tyre-stack' : 'tyre-flat') + (worn ? '|worn' + worn : '')
-    + (brand ? '|' + brand : '');
+  const key = spriteKey(stack, worn, brand);
   return make(key, 17, (ctx, size) => {
     pdisc(ctx, size, stack ? 8.2 : 7.2, rubber[0]);
     pdisc(ctx, size, stack ? 7.2 : 6.3, rubber[1]);

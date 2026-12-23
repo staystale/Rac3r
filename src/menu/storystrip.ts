@@ -59,6 +59,7 @@ pointer-events: auto; }
 #menu .hcap { position: absolute; z-index: 2; pointer-events: none; padding: 5px 8px; \
 background: rgba(20,22,27,.88); border: 2px solid #000; display: flex; flex-direction: column; \
 gap: 4px; font-size: 13px; color: #f6eee6; letter-spacing: .08em; }
+#menu .hcap.hnext { position: static; margin: 8px 0; }
 #menu .hcap .hbar { height: 8px; background: #241c23; border: 2px solid #000; }
 #menu .hcap .hbar i { display: block; height: 100%; background: #4fd8ff; }
 #menu .hcap .hrow { display: flex; justify-content: space-between; gap: 12px; \

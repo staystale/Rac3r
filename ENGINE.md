@@ -1542,6 +1542,9 @@ in the sprite, so the garage, the race and the AI Pickantos show them. Colours: 
   heights and bands (drawn by `glshade.ts`).
 - `render/ground/` paints into tiles: `art.ts` the per-surface art table, `prims.ts` pattern primitives,
   `zones.ts`, `covers.ts` (puddles, snow), `wear.ts` (worn cells, bumps, runoff).
+  ONE SURFACE FILL: every zone, lane, ribbon span, patch, worn group and snow cover traces its own
+  shape and calls `art.ts fillSurface` (base colour, clip, pattern layers over a world box; `clipLayers`
+  is the clip-and-layers tail alone); `zones.ts zoneLayersId` is the one rule for a zone's layers.
 - `render/textures.ts`: each surface's pattern is painted once at `TEX_PPM` (the car sprites' pixel
   size), seamless, and filled scaled to the zoom.
 - Layers drawn each frame over the tiles: `road.ts` (lanes, kerbs, paint, slip roads), `marks.ts`,
@@ -2363,3 +2366,6 @@ in R3Small. The save's optional `card` = `{ helmet, visor, day }` (day = whole g
 and carried by the save code. The sheet after the test has COLLECT YOUR LICENCE (picker, DONE back to
 the sheet); ACCOLADES has a DRIVING LICENCE box (locked line before, card and CHANGE HELMET after).
 A licence held from before the switch gets a card dated today on first view. Off: nothing differs.
+
+
+?SOUNDVARIANTS (12-22, worker GS; src/core/fixes.ts): off, nothing changes (the sounds' random stream too). On: `crashmaterials.ts` VARIANT_LAYER_KEYS adds recordings to MATERIAL_LAYER (new materials concrete, plastic, paper, cloth, metal, carpart; more for rail, wood, hut, rocks, glass, roll), VARIANT_KIND_MATERIAL gives the kinds that had no sound a material (arch, butte, hoodoo, shack, footbridge, gate, yacht, wreck, podium, gasstation, canopy, services, mirror, straw..., tarp, windsock, car parts), wood's tree mixes already hold their leaves (`LayerSpec.mixed`); `crashtable.ts` CRASH_VARIANT_KEYS / CRASH_VARIANT_TRIM_DB give the car's light, medium, heavy crash and the tyre thud 3 recordings each (`audiocrash.ts pickCrashKey`), CRASH_GLANCE / isGlancingHit make the rail layer play for a glancing hit only (`damage.ts glanceOf` -> `CrashNote.glance` -> `CrashEvent.glance` -> `playHitLayer`); `audioroad.ts` / `audiosurfaceset.ts` take the manifest's roadfx.variantsMore (ice per speed band, mud beds, tarmac rolls as a varied loop); `game/moresounds.ts` picks an animal's call at random per hit. Files: tools/soundvariantsbake.mjs.

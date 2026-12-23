@@ -30,6 +30,13 @@ export function buyState(save: StorySave, car: OwnedCar, tyreId: string):
   return { words: `${isSame ? 'NEW SET' : 'BUY'} ${pounds(price)} ▶`, locked: false };
 }
 
+/** @returns the rack's heading: how many sets it holds of the home's size */
+const rackHeading = (sets: number): string =>
+  `YOUR TYRE RACK · ${sets} OF ${startHome().rack} SETS`;
+
+/** The TYRE RACK's selection: the rack place selected (none: null) and what a tap on a row does. */
+export interface RackPick { selected: number | null; onPick: (index: number) => void }
+
 /**
  * One rack row: the set's name and wear, FIT (free) and SELL (its share of the price).
  * @param menu the menu context
@@ -39,12 +46,21 @@ export function buyState(save: StorySave, car: OwnedCar, tyreId: string):
  * @param place.carId the model looked at
  * @param place.index the rack place (0 is the oldest)
  * @param repaint redraws the shop's rack and buy button
+ * @param pick the TYRE RACK's selection: a tap on the row selects its set (none: the shop's rows)
  */
 function addRackRow(menu: Menu, host: HTMLElement,
-  place: { save: StorySave; carId: string; index: number }, repaint: () => void): void {
+  place: { save: StorySave; carId: string; index: number }, repaint: () => void,
+  pick?: RackPick): void {
   const { save, carId, index } = place, set = save.rack![index];
   const tyre = tyreOf(set.tyre), row = addElement(host, 'div', '');
-  row.style.cssText = 'display:flex;align-items:center;gap:5px;margin:3px 0';
+  row.style.cssText = 'display:flex;align-items:center;gap:5px;margin:3px 0;padding:2px 4px'
+    + (pick?.selected === index ? ';outline:2px solid #ffd23a;background:rgba(255,210,58,.12)'
+      : '');
+  if (pick) {
+    row.addEventListener('click', (event) => {
+      if (!(event.target as HTMLElement).closest('button')) pick.onPick(index);
+    });
+  }
   const label = addElement(row, 'div', `${tyre.name.toUpperCase()} · `
     + `${Math.round(meanWear(set) * 100)}% WORN`, 'sub');
   label.style.cssText += ';flex:1;min-width:0;opacity:1';
@@ -75,17 +91,21 @@ function done(repaint: () => void): void {
  * @param shop.save the save
  * @param shop.carId the model looked at
  * @param repaint redraws the shop's rack and buy button
+ * @param pick the TYRE RACK's selection (none: the shop's rack, rows not selectable)
  */
 export function paintRack(menu: Menu, host: HTMLElement,
-  shop: { save: StorySave; carId: string }, repaint: () => void): void {
+  shop: { save: StorySave; carId: string }, repaint: () => void, pick?: RackPick): void {
   host.innerHTML = '';
   const rack = shop.save.rack ?? [];
-  addElement(host, 'div', `YOUR TYRE RACK · ${rack.length} OF ${startHome().rack} SETS`, 'sub')
-    .style.cssText += ';margin-top:8px;opacity:1';
+  // (the TYRE RACK screen keeps this heading fixed above the list: it is not drawn here)
+  if (!pick) {
+    addElement(host, 'div', rackHeading(rack.length), 'sub').style.cssText
+      += ';margin-top:8px;opacity:1';
+  }
   if (!rack.length) addElement(host, 'div', 'EMPTY: A SET YOU REPLACE LANDS HERE', 'sub');
   // (newest first: the oldest, last in the list, is the first to be sold when it is full)
   for (let index = rack.length - 1; index >= 0; index--) {
-    addRackRow(menu, host, { save: shop.save, carId: shop.carId, index }, repaint);
+    addRackRow(menu, host, { save: shop.save, carId: shop.carId, index }, repaint, pick);
   }
 }
 
@@ -100,19 +120,31 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   const save = storyStore().save, panel = addPane(menu, true);
   const car = ROSTER.find((row) => row.id === carId)!;
   addElement(panel, 'h2', 'TYRE RACK · ' + car.name);
-  const onCar = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
+  const onCar = addElement(panel, 'div', '', 'sub');
+  // (a gap under the header block, then the rack's heading kept fixed above the scrolling list)
+  onCar.style.marginBottom = '14px';
+  const heading = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
+  heading.style.cssText += ';opacity:1;letter-spacing:.1em;margin-bottom:6px';
   const hub = menu.api.hub;
-  // (the scene behind frames the vehicle and the stacks in the part of the screen the panel
-  // leaves free; the list of sets scrolls inside a panel kept to PANEL_SHARE of the screen, so
-  // the view keeps the rest at any rack size)
+  // the rack place selected (none: the view is on the vehicle and the set fitted)
+  let selected: number | null = null;
+  // (the scene behind looks at the selected stack, or the vehicle, in the part of the screen the
+  // panel leaves free; the list of sets scrolls inside a panel kept to PANEL_SHARE of the screen
+  // in portrait, or the hub's left column in landscape, so the view keeps the rest)
   const frame = () => {
     if (!hub || !save) return;
     const screen = hub.size();
-    rackHost.style.maxHeight = '';
     rackHost.style.overflowY = 'auto';
-    const fixedPx = panel.offsetHeight - rackHost.offsetHeight;
-    rackHost.style.maxHeight = Math.max(MIN_LIST_PX, screen.h * PANEL_SHARE - fixedPx) + 'px';
-    hub.frameRack(freeBeside(panel.getBoundingClientRect(), screen), save.rack?.length ?? 0);
+    if (screen.w > screen.h) sideColumn(panel, rackHost);
+    else {
+      rackHost.style.maxHeight = '';
+      const fixedPx = panel.offsetHeight - rackHost.offsetHeight;
+      rackHost.style.maxHeight = Math.max(MIN_LIST_PX, screen.h * PANEL_SHARE - fixedPx) + 'px';
+    }
+    const area = freeBeside(panel.getBoundingClientRect(), screen);
+    hub.pickStack(selected);
+    if (selected === null) hub.focusCar(area);
+    else hub.focusStack(selected, save.rack?.length ?? 0, area);
   };
   const repaint = () => {
     const owned = save ? ownedOfModel(save, carId) : undefined;
@@ -123,11 +155,22 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
     const set = setOnCar(owned);
     onCar.textContent = 'ON THE CAR: ' + tyreOf(set.tyre).name.toUpperCase() + ' · '
       + Math.round(meanWear(set) * 100) + '% WORN';
-    paintRack(menu, rackHost, { save, carId }, repaint);
+    // (a fit or a sale changes the rack: the view goes back to the vehicle)
+    const changed = () => {
+      selected = null;
+      repaint();
+    };
+    const pick = { selected, onPick: (index: number) => {
+      selected = index;
+      repaint();
+    } };
+    heading.textContent = rackHeading(save.rack?.length ?? 0);
+    paintRack(menu, rackHost, { save, carId }, changed, pick);
     frame();
   };
   addButton(menu, panel, '◀ GARAGE', () => {
-    hub?.frameCar();
+    hub?.pickStack(null);
+    hub?.focusCar();
     back();
   });
   repaint();
@@ -136,6 +179,22 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
 // the share of the screen's height the TYRE RACK panel may take, and the least its list is given
 // (px)
 const PANEL_SHARE = 0.6, MIN_LIST_PX = 90;
+
+// the hub's menu column width in landscape: min(300px, 38vw) (storystrip.ts)
+const COLUMN_PX = 300, COLUMN_VW = 0.38;
+
+/**
+ * Landscape: the panel becomes the hub's left menu column (the full height, the list scrolling)
+ * and the scene shows on the right.
+ * @param panel the panel
+ * @param list the list of sets (it takes the height left)
+ */
+function sideColumn(panel: HTMLElement, list: HTMLElement): void {
+  Object.assign(panel.style, { position: 'absolute', left: '0', top: '0',
+    bottom: '0', margin: '0', boxSizing: 'border-box', display: 'flex', flexDirection: 'column',
+    width: `min(${COLUMN_PX}px, ${COLUMN_VW * 100}vw)` });
+  Object.assign(list.style, { flex: '1 1 auto', minHeight: '0', maxHeight: 'none' });
+}
 
 /**
  * The biggest part of the screen a panel leaves free (above, below, left or right of it).

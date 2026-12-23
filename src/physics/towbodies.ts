@@ -1,0 +1,113 @@
+// physics/towbodies.ts - THE TOWED BODIES (?towing; NOTES "OWNER 12-22 TOWING"): what a car can
+// tow on a ball, one row per body, each a trailer body of physics/trailer.ts (the same point
+// joint, tyres, tip and load code as the artic's trailer) with its own wheel count, axle place,
+// brakes and nose weight. A row gives its real size and mass; the physics figures follow from it
+// (towSpec): the centre of gravity is the body's middle, the drawbar's tip is the pin, the axle
+// sits behind the middle by the lever that puts the NOSE share of the weight on the ball.
+import { spec as rowSpec, type Spec } from '../cars.ts';
+import { dragOf } from '../realcars.ts';
+import { SCANYAH_TRAILER } from '../newcars.ts';
+import { PAINT_STOCK } from '../carpaint.ts';
+
+/** How a towed body brakes: none, by its own overrun (push on the coupling), or on the pedal. */
+export type TowBrakes = 'none' | 'overrun' | 'ebs';
+
+/** One towed body. */
+export interface TowBody {
+  id: string; name: string;
+  // m: the body's length (without the drawbar), the drawbar to the coupling's tip, the width
+  bodyM: number; drawbarM: number; widthM: number;
+  // m between the tyres' middles
+  trackM: number;
+  // kg all up (EST: a touring caravan's real figure: MTPLM 1,000-1,300 kg, 750-950 kg laden for
+  // a weekend), the share of it the ball carries (the guides say 5-7 %, a car's ceiling 7 %), the
+  // height of the centre of gravity, m
+  massKg: number; noseShare: number; cgM: number;
+  axles: number; axleSpreadM: number; brakes: TowBrakes;
+  // the tyres' cornering stiffness as a multiple of their load, 1/rad (EST: passenger tyres give
+  // 8-12; a caravan's are 185/65 R14 and 195/70 R14)
+  corneringPerLoad: number;
+  // rad the coupling folds to at most before the drawbar meets the car (EST: a caravan's A-frame
+  // against the car's rear: 60-70 degrees)
+  hitchMaxDeg: number;
+  // m the drawn body's middle is ahead of the centre of gravity (the sprite is drawn about its
+  // middle, the physics about the centre of gravity)
+  drawAheadM: number;
+}
+
+/** The first row: the sample's single-axle touring caravan (art/sample 12-23: 4.85 x 2.14 m). */
+export const TOW_BODIES: TowBody[] = [
+  { id: 'caravan-single', name: 'TOURING CARAVAN · SINGLE AXLE', bodyM: 3.95, drawbarM: 0.95,
+    widthM: 2.14, trackM: 1.8, massKg: 900, noseShare: 0.065, cgM: 1.15, axles: 1,
+    axleSpreadM: 0, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65,
+    drawAheadM: 0.475 },
+];
+
+/**
+ * A row by id.
+ * @param bodyId the body
+ * @returns the row, or undefined
+ */
+export const towBodyOf = (bodyId: string): TowBody | undefined =>
+  TOW_BODIES.find((row) => row.id === bodyId);
+
+/** The towing part of a spec: what physics/trailer.ts and world/wheels.ts read of a towed body. */
+export interface TowFields {
+  axles: number; spreadM: number; brakes: TowBrakes; hitchMaxDeg: number; drawAheadM: number;
+  // the body's own id (its row)
+  body: string;
+}
+
+/**
+ * The spec a towed body is stepped with (a trailer body: kind 'trailer').
+ * @param body the row
+ * @returns the spec
+ */
+export function towSpec(body: TowBody): Spec {
+  const out = { ...rowSpec('scanyah-r450'), ...SCANYAH_TRAILER, fullBox: true,
+    ...PAINT_STOCK[SCANYAH_TRAILER.id] } as Spec & { tow?: TowFields };
+  const lengthM = body.bodyM + body.drawbarM;
+  // the pin (the drawbar's tip) is lf (pinAheadM) ahead of the centre of gravity (the body's
+  // middle); the axle is lr (axleBehindM) behind it, set so the ball carries noseShare of the
+  // weight: share = lr / (lf + lr)
+  const pinAheadM = body.bodyM / 2 + body.drawbarM;
+  const axleBehindM = body.noseShare * pinAheadM / (1 - body.noseShare);
+  const axleLoadN = body.massKg * 9.81 * (1 - body.noseShare);
+  Object.assign(out, { id: 'tow-' + body.id, name: body.name, mass: body.massKg,
+    lf: pinAheadM, lr: axleBehindM, len: lengthM, wid: body.widthM, trackWidth: body.trackM,
+    cg: body.cgM, mu: 0.9,
+    caR: body.corneringPerLoad * axleLoadN, caF: body.corneringPerLoad * axleLoadN,
+    dragC: dragOf(0.9, body.widthM * 2.5),
+    L: pinAheadM + axleBehindM,
+    Izz: body.massKg * (body.bodyM ** 2 + body.widthM ** 2) / 12 * 1.1 });
+  out.tow = { axles: body.axles, spreadM: body.axleSpreadM, brakes: body.brakes,
+    hitchMaxDeg: body.hitchMaxDeg, drawAheadM: body.drawAheadM, body: body.id };
+  return out;
+}
+
+/**
+ * Whether a trailer body is a towed body on a ball (not an artic's trailer on a fifth wheel).
+ * @param trailer the trailer body
+ * @returns true for a towed body
+ */
+export const isTowBody = (trailer: { spec: object }): boolean =>
+  !!(trailer.spec as { tow?: TowFields }).tow;
+
+// the tow ball's place behind a car's rear axle: its rear overhang (EST 0.19 of the length: a
+// hatchback's is about 0.75 m, an estate's 0.85 m) and the ball's 0.12 m beyond the bumper
+const OVERHANG_SHARE = 0.19, BALL_BEYOND_BUMPER_M = 0.12;
+
+/**
+ * Where the tow ball sits behind a car's rear axle, m.
+ * @param spec the car's spec
+ * @returns m
+ */
+export const towBallBehindAxleM = (spec: { len: number }): number =>
+  OVERHANG_SHARE * spec.len + BALL_BEYOND_BUMPER_M;
+
+/**
+ * What the overrun brake does with the push on the coupling (the trailer's weight pressing on the
+ * car as it slows): a lever that multiplies it. EST: real overrun couplings are rated for about
+ * a 3 to 6 ratio from the push to the brake force.
+ */
+export const OVERRUN_LEVER = 4;

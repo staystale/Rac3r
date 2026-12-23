@@ -339,7 +339,7 @@ if (want('cover')) {
 }
 
 if (want('taps')) {
-  // the taps on the scene: the joker arrow opens EVENTS, the vehicle opens the garage
+  // the tap on the scene: the vehicle opens the garage
   const { page, context } = await open(390, 844, base + '&night=0&hubcar=hatch-rwd');
   await tapStory(page);
   await atHome(page);
@@ -348,19 +348,34 @@ if (want('taps')) {
     const rect = el.getBoundingClientRect();
     return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2, w: rect.width, h: rect.height };
   }));
-  console.log('tap zones (car, arrow):', JSON.stringify(zones.map((z) => [Math.round(z.x), Math.round(z.y), z.w, z.h])));
+  console.log('tap zones (car):', JSON.stringify(zones.map((z) => [Math.round(z.x), Math.round(z.y), z.w, z.h])));
   await page.screenshot({ path: `${OUT}taps-home.png` });
-  await page.touchscreen.tap(zones[1].x, zones[1].y);
-  await page.waitForTimeout(600);
-  console.log('arrow tap opens:', await page.evaluate(() => document.querySelector('#menu h2')?.textContent));
-  await page.screenshot({ path: `${OUT}taps-arrow.png` });
-  await page.locator('#menu button', { hasText: /BACK/ }).last().click();
-  await page.waitForTimeout(800);
   await page.touchscreen.tap(zones[0].x, zones[0].y);
   await page.waitForTimeout(1500);
   console.log('car tap opens the garage:', await page.evaluate(() => !!document.querySelector('#menu canvas')), await page.evaluate(() => document.querySelector('#menu h2')?.textContent));
   await page.screenshot({ path: `${OUT}taps-car.png` });
   await context.close();
+}
+
+if (want('homes')) {
+  // the home screen (plain caption, no bar, no arrow) and MORE > HOMES (the NEXT HOME bar)
+  for (const [width, height] of SIZES) {
+    const { page, context } = await open(width, height, base + '&night=0&hubcar=hatch-rwd');
+    await tapStory(page);
+    await atHome(page);
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}hub-${width}x${height}.png` });
+    console.log('caption bar on the home screen:', await page.evaluate(
+      () => document.querySelectorAll('#menu .hcap .hbar').length));
+    await page.locator('#menu button', { hasText: /^MORE/ }).first().click();
+    await page.locator('#menu button', { hasText: /^HOMES/ }).first().click();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}homes-${width}x${height}.png` });
+    console.log('homes rows:', await page.evaluate(() => [...document.querySelectorAll(
+      '#menu .hcap span, #menu button')].map((el) => el.textContent.replace(/\s+/g, ' ').trim())
+      .join(' | ')));
+    await context.close();
+  }
 }
 
 if (want('sheet')) {

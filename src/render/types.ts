@@ -175,6 +175,9 @@ export interface RoadGame {
 // The worn cells of one surface for one drawWear pass: rects as x, y, w, h, and their world box.
 export interface WearGroup {
   r: number[];
+  /** wiped scenery water (?oneliquid): the cells in rect order, then each rect's rounded corners */
+  cells?: { cx: number; cy: number }[];
+  pool?: number[];
   bx0: number;
   by0: number;
   bx1: number;
@@ -319,6 +322,7 @@ export interface RenderCone {
   tyres?: number;   // a tyre stack's height in tyres: render/stackshadow.ts
   wear?: number;   // a tyre stack's wear 0..1: render/tyresprite.ts greys worn rubber
   rack?: number;   // the rack set a home's stack stands for (drawn on whole device pixels)
+  picked?: boolean;   // the stack the TYRE RACK looks at: ringed
   brand?: string;   // ?tyrebrand: its brand's colour (render/tyrebrand.ts)
   fade?: number;   // a crashed car's part fading out, 1 .. 0
 }

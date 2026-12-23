@@ -4,6 +4,8 @@
 // the manifest's `crash` (tools/soundbake.mjs bakes them from tools/sounds/rec/), so pointing a
 // tier at another recording is a bake change plus a key here.
 
+import { FIX } from './core/fixes.ts';
+
 /** One weight tier: sizes from..to (m/s) play the file `key`, gain rising across the range. */
 export interface CrashTier {
   name: string; from: number; to: number; key: string; gain: [number, number];
@@ -130,3 +132,51 @@ export const CRASH_PARTS = {
   // before one driven over, then the nearest
   perSecond: 8, burst: 4,
 };
+
+// ?soundvariants: the extra recordings of the car's crash tiers and the tyre thud, each a key of
+// the
+// manifest's `crash` (tools/lib/variantbake.mjs). A hit picks one of [the tier's own key, these] at
+// random; the baked files are level-matched to the tier's own, and CRASH_VARIANT_TRIM_DB is the dB
+// they still lack where the file's peak (-1 dBFS) stopped the match (light-B 4.3, light-C 5.9,
+// medium 1.6 and 1.4 dB; light is held to +3 so a top-of-tier hit stays under full scale)
+export const CRASH_VARIANT_KEYS: Record<string, string[]> = {
+  light: ['light-B', 'light-C'], medium: ['medium-B', 'medium-C'],
+  heavy: ['heavy-B', 'heavy-C'], tyre: ['tyre-B', 'tyre-C'],
+};
+export const CRASH_VARIANT_TRIM_DB: Record<string, number> = { 'light-B': 3, 'light-C': 3,
+  'medium-B': 1.6, 'medium-C': 1.4 };
+
+/**
+ * The files a crash tier or the tyre thud may play: its own, and its variants with the switch.
+ * @param key the tier's own key (a key of the manifest's crash)
+ * @returns the keys to pick from
+ */
+export function crashKeysOf(key: string): string[] {
+  return FIX.soundvariants ? [key, ...(CRASH_VARIANT_KEYS[key] ?? [])] : [key];
+}
+
+// A HIT ON A RAIL (?soundvariants; owner 12-22: the rail's sound is for scraping down it at speed,
+// a straight hit is the car's crash alone): a barrier of the rail material (armco, fence,
+// catchfence) plays its layer only when the hit is a GLANCE: its angle to the barrier, from
+// atan(speed into it / speed along it), at most maxAngleDeg, and the speed along it at least
+// minAlongMs (m/s; 6 is 22 km/h)
+export const CRASH_GLANCE = { maxAngleDeg: 25, minAlongMs: 6 };
+
+/**
+ * Whether a hit glances along a barrier (a scrape) rather than meeting it head on.
+ * @param intoMs the speed into the barrier before the hit, m/s
+ * @param alongMs the speed along it, m/s
+ * @returns true for a glance
+ */
+export function isGlancingHit(intoMs: number, alongMs: number): boolean {
+  return alongMs >= CRASH_GLANCE.minAlongMs
+    && intoMs <= alongMs * Math.tan(CRASH_GLANCE.maxAngleDeg * Math.PI / 180);
+}
+
+// ?soundvariants: the solid kinds that had no sound are hard things a car scrapes along (a hull, a
+// canopy, a bridge, a rock arch); a podium is a loose soft one (SCRAPE_HARD_KINDS / SOFT above)
+if (FIX.soundvariants) {
+  SCRAPE_HARD_KINDS.push('arch', 'butte', 'hoodoo', 'shack', 'footbridge', 'gate', 'yacht', 'wreck',
+    'gasstation', 'canopy', 'services');
+  SCRAPE_SOFT_KINDS.push('podium');
+}

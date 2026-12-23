@@ -1,0 +1,227 @@
+{
+ "voice": "en_GB-vctk-medium",
+ "phrases": [
+  {
+   "idea": "tip",
+   "clip": "p00",
+   "durS": 0.87,
+   "text": "Whoa, whoa, whoa."
+  },
+  {
+   "idea": "tip",
+   "clip": "p01",
+   "durS": 1.19,
+   "text": "Easy, easy, easy."
+  },
+  {
+   "idea": "tip",
+   "clip": "p02",
+   "durS": 1.36,
+   "text": "Whoa, steady, steady."
+  },
+  {
+   "idea": "tip",
+   "clip": "p03",
+   "durS": 1.31,
+   "text": "Careful, careful, we're up."
+  },
+  {
+   "idea": "tip",
+   "clip": "p04",
+   "durS": 0.93,
+   "text": "That's a bit lively."
+  },
+  {
+   "idea": "tip",
+   "clip": "p05",
+   "durS": 1.33,
+   "text": "Two wheels is plenty, thanks."
+  },
+  {
+   "idea": "roll",
+   "clip": "p06",
+   "durS": 0.56,
+   "text": "Oh God."
+  },
+  {
+   "idea": "roll",
+   "clip": "p07",
+   "durS": 1.03,
+   "text": "Oh no, here we go."
+  },
+  {
+   "idea": "roll",
+   "clip": "p08",
+   "durS": 0.78,
+   "text": "We're going over."
+  },
+  {
+   "idea": "roll",
+   "clip": "p09",
+   "durS": 0.83,
+   "text": "Oh my days."
+  },
+  {
+   "idea": "roll",
+   "clip": "p10",
+   "durS": 1.4,
+   "text": "Well, that's the roof dented."
+  },
+  {
+   "idea": "roll",
+   "clip": "p11",
+   "durS": 1.19,
+   "text": "And we're upside down. Lovely."
+  },
+  {
+   "idea": "hit",
+   "clip": "p12",
+   "durS": 0.69,
+   "text": "That hurt."
+  },
+  {
+   "idea": "hit",
+   "clip": "p13",
+   "durS": 0.75,
+   "text": "Ow, that hurt."
+  },
+  {
+   "idea": "hit",
+   "clip": "p14",
+   "durS": 1.32,
+   "text": "Blimey, that was a big one."
+  },
+  {
+   "idea": "hit",
+   "clip": "p15",
+   "durS": 1.09,
+   "text": "Ooh, that's going to cost us."
+  },
+  {
+   "idea": "hit",
+   "clip": "p16",
+   "durS": 0.99,
+   "text": "Well, that'll buff out."
+  },
+  {
+   "idea": "hit",
+   "clip": "p17",
+   "durS": 1.21,
+   "text": "I felt that in my fillings."
+  },
+  {
+   "idea": "wrecked",
+   "clip": "p18",
+   "durS": 0.72,
+   "text": "That's toast."
+  },
+  {
+   "idea": "wrecked",
+   "clip": "p19",
+   "durS": 1.22,
+   "text": "That's toast, we're done."
+  },
+  {
+   "idea": "wrecked",
+   "clip": "p20",
+   "durS": 0.98,
+   "text": "We're out of the race."
+  },
+  {
+   "idea": "wrecked",
+   "clip": "p21",
+   "durS": 1.33,
+   "text": "Car's wrecked, that's us finished."
+  },
+  {
+   "idea": "wrecked",
+   "clip": "p22",
+   "durS": 1.21,
+   "text": "Right, that's the end of that."
+  },
+  {
+   "idea": "wrecked",
+   "clip": "p23",
+   "durS": 1.01,
+   "text": "We'll be walking, then."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p24",
+   "durS": 1.0,
+   "text": "Sand in my eyes again."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p25",
+   "durS": 1.21,
+   "text": "I've got dust in my eyes."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p26",
+   "durS": 1.03,
+   "text": "It's like an oven in here."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p27",
+   "durS": 1.48,
+   "text": "Every bump, I bite my tongue."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p28",
+   "durS": 0.93,
+   "text": "I'm parched, mate."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p29",
+   "durS": 1.46,
+   "text": "Remind me why I said yes to this."
+  },
+  {
+   "idea": "complaintdakar",
+   "clip": "p30",
+   "durS": 1.55,
+   "text": "Sand in places I didn't know I had."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p31",
+   "durS": 1.23,
+   "text": "Mud all over the windscreen."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p32",
+   "durS": 1.49,
+   "text": "I can't see a thing through this mud."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p33",
+   "durS": 0.94,
+   "text": "It's freezing in here."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p34",
+   "durS": 1.4,
+   "text": "Mind my teeth, it's bumpy."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p35",
+   "durS": 1.69,
+   "text": "Remind me why we do this for fun."
+  },
+  {
+   "idea": "complaintrally",
+   "clip": "p36",
+   "durS": 1.42,
+   "text": "I've lost the feeling in my toes."
+  }
+ ]
+}

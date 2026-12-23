@@ -13,8 +13,9 @@ import { audioRandom } from './audiorandom.ts';
 import { sirenNearness } from './audiosiren.ts';
 import { crashDb, gainAt, scrapeDb } from './audiodistance.ts';
 import { CRASH_TIERS, CRASH_TYRE, CRASH_PITCH_MIN, CRASH_PITCH_SIZE, CRASH_SCRAPE,
-  CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER,
-  CRASH_FADE_S } from './crashtable.ts';
+  CRASH_PARTS, PART_KINDS, PART_TIERS, MAX_CRASH_VOICES, CRASH_MASTER, CRASH_FADE_S,
+  CRASH_VARIANT_KEYS, CRASH_VARIANT_TRIM_DB, crashKeysOf, isGlancingHit } from './crashtable.ts';
+import { FIX } from './core/fixes.ts';
 import { CRASH_LOOSE_KINDS, LAYER_FADE_S, LAYER_FROM, LAYER_TO, LAYER_TRIM, MATERIAL_LAYER,
   materialOf } from './crashmaterials.ts';
 import type { MaterialId } from './crashmaterials.ts';
@@ -47,6 +48,9 @@ export interface PartCause { kind: string; why: 'off' | 'hit' | 'over'; closing:
 /** One crash to play: how big, what it hit, and how far from you (m; 0 for your own car). */
 export interface CrashEvent { size: number; kind: string | null; isWheelHit: boolean;
   isKnock?: boolean; isOwn: boolean; distanceM: number; part?: PartCause;
+  // the speed into the thing hit and along it before the hit, m/s (damage.ts): a rail's layer
+  // plays only for a glancing hit (?soundvariants)
+  glance?: { intoMs: number; alongMs: number };
   // where it happened, m, and the cars it belongs to (its voices stop when all are
   // gone from the race); a part or a loose object's hit has no cars
   x?: number; y?: number; cars?: readonly object[];
@@ -90,37 +94,78 @@ const RESET_FADE_S = 0.25;
 export const CRASH_LOG: CrashLogEntry[] = [];
 
 /**
- * Loads the crash files once (the manifest's crash keys).
+ * What the crash banks hold (the silence check, tools/soundsilence.mjs reads it).
+ * @returns the load state and, per decoded file, its length (s) and peak
+ */
+export function crashBankDebug(): { state: string; files: Record<string, [number, number]> } {
+  const files: Record<string, [number, number]> = {};
+  const describe = (name: string, buffer: AudioBuffer) => {
+    const data = buffer.getChannelData(0);
+    let peak = 0;
+    for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
+    files[name] = [buffer.duration, peak];
+  };
+  for (const [key, buffer] of Object.entries(BANK)) describe('crash:' + key, buffer);
+  for (const [key, buffer] of Object.entries(LAYER_BANK)) describe('layer:' + key, buffer);
+  return { state: bankState, files };
+}
+
+// a bank's files that failed to load are asked for again this many times, this many seconds apart
+// (a phone on a tunnel loses a file now and then; one lost file must not silence every crash)
+const LOAD_TRIES = 4, LOAD_RETRY_S = 4;
+
+/**
+ * Loads the crash files (the manifest's crash keys and the layers the material table names). A file
+ * that fails is asked for again later; the bank is READY once the tiers' own files are in, the
+ * variants and layers that are not yet in are left out of the picks until they come.
  * @param ctx the audio context
- * @returns when they are loaded
+ * @returns when the first pass is done
  */
 export function loadCrashBank(ctx: BaseAudioContext): Promise<void> {
   bankState = 'loading';
-  return fetchManifest(SOUND_BASE).then(async (man) => {
+  return loadCrashPass(ctx, 1);
+}
+
+/** One pass of the crash bank's load: the files not yet in. */
+async function loadCrashPass(ctx: BaseAudioContext, pass: number): Promise<void> {
+  let missed = 0;
+  try {
+    const man = await fetchManifest(SOUND_BASE);
     const files = man.crash as Record<string, string>;
-    await Promise.all(Object.entries(files).map(async ([key, rel]) => {
-      BANK[key] = await grabSound(ctx, SOUND_BASE, rel);
-    }));
+    // (the keys the tables name, and with ?soundvariants the extra recordings of the tiers)
+    const base = [...CRASH_TIERS.map((tier) => tier.key), CRASH_TYRE.key, CRASH_SCRAPE.key,
+      ...Object.values(PART_TIERS).map((tier) => tier.key)];
+    const wanted = new Set([...base,
+      ...(FIX.soundvariants ? Object.values(CRASH_VARIANT_KEYS).flat() : [])]);
+    const jobs = Object.entries(files).filter(([key]) => wanted.has(key) && !BANK[key])
+      .map(async ([key, rel]) => { BANK[key] = await grabSound(ctx, SOUND_BASE, rel); });
+    missed += (await Promise.allSettled(jobs)).filter((one) => one.status === 'rejected').length;
     // (the layers: the recordings the material table names; the others are never fetched)
     // (a material's companions and its rare extra too: a tree's leaves, a bush's plywood)
-    await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) =>
+    missed += await loadLayerKeys(ctx, Object.values(MATERIAL_LAYER).flatMap((layer) =>
       [...layer.keys, ...(layer.plus ?? []), ...(layer.rare ? [layer.rare.key] : [])]));
-    bankState = 'ready';
-  }).catch(() => { bankState = 'failed'; });
+    if (base.every((key) => !files[key] || BANK[key])) bankState = 'ready';
+  } catch { missed++; }
+  if (missed && pass < LOAD_TRIES) {
+    await new Promise((resolve) => setTimeout(resolve, LOAD_RETRY_S * 1000));
+    return loadCrashPass(ctx, pass + 1);
+  }
+  if (bankState !== 'ready') bankState = 'failed';
 }
 
 /**
  * Loads layer recordings by their manifest keys (the ones the material table names; a tool loads
- * the candidates it plays).
+ * the candidates it plays). One that fails to load does not stop the others.
  * @param ctx the audio context
  * @param keys the keys of the manifest's `layers`
- * @returns when they are loaded
+ * @returns how many files failed
  */
-export async function loadLayerKeys(ctx: BaseAudioContext, keys: string[]): Promise<void> {
+export async function loadLayerKeys(ctx: BaseAudioContext, keys: string[]): Promise<number> {
   const man = await fetchManifest(SOUND_BASE);
   const files = (man.layers ?? {}) as Record<string, string>;
-  await Promise.all([...new Set(keys)].filter((key) => files[key] && !LAYER_BANK[key])
-    .map(async (key) => { LAYER_BANK[key] = await grabSound(ctx, SOUND_BASE, files[key]); }));
+  const jobs = [...new Set(keys)].filter((key) => files[key] && !LAYER_BANK[key])
+    .map(async (key) => { LAYER_BANK[key] = await grabSound(ctx, SOUND_BASE, files[key]); });
+  return (await Promise.allSettled(jobs)).filter((one) => one.status === 'rejected').length;
 }
 
 // (the layers' random picks: audiorandom.ts, never the sim's Math.random)
@@ -139,11 +184,28 @@ export function pickLayer(material: MaterialId, size: number, forceKey?: string,
   { key: string; gain: number } | null {
   const spec = MATERIAL_LAYER[material];
   if (!spec || size < LAYER_FROM || (!forceKey && !spec.keys.length)) return null;
-  const key = forceKey ?? spec.keys[Math.floor(layerRandom() * spec.keys.length)];
+  // (only recordings that are in: a lost file is never the pick)
+  const loaded = spec.keys.filter((one) => LAYER_BANK[one]);
+  const pool = loaded.length ? loaded : spec.keys;
+  const key = forceKey ?? pool[Math.floor(layerRandom() * pool.length)];
   const across = Math.max(0, Math.min(1, (size - LAYER_FROM) / (LAYER_TO - LAYER_FROM)));
   const [low, high] = spec.gain;
   return { key, gain: (low + (high - low) * across) * (LAYER_TRIM[key] ?? 1)
     * 10 ** (trimDb / 20) };
+}
+
+/**
+ * One of a tier's recordings at random (its own and, with ?soundvariants, its variants), and the
+ * trim that matches the variant to the tier's own.
+ * @param base the tier's key (a key of the manifest's crash)
+ * @returns the key and the gain it adds
+ */
+function pickCrashKey(base: string): { key: string; trim: number } {
+  const loaded = crashKeysOf(base).filter((one) => BANK[one]);
+  const keys = loaded.length ? loaded : crashKeysOf(base);
+  // (one key: no draw, so the sounds' random stream is as it was with the switch off)
+  const key = keys.length === 1 ? keys[0] : keys[Math.floor(layerRandom() * keys.length)];
+  return { key, trim: 10 ** ((CRASH_VARIANT_TRIM_DB[key] ?? 0) / 20) };
 }
 
 /**
@@ -165,14 +227,16 @@ export function pickCrash(size: number, kind: string | null, isWheelHit: boolean
     if (size < CRASH_TYRE.from) return null;
     const [low, high] = CRASH_TYRE.gain;
     const knock = isKnock ? CRASH_TYRE.knockGain : 1;
-    return { key: CRASH_TYRE.key, gain: knock * 10 ** (trimDb / 20) * (low + (high - low)
+    const { key, trim } = pickCrashKey(CRASH_TYRE.key);
+    return { key, gain: trim * knock * 10 ** (trimDb / 20) * (low + (high - low)
       * across(CRASH_TYRE.from, CRASH_TYRE.to)), rate, tier: isKnock ? 'tyre-knock' : 'tyre' };
   }
   let tier = CRASH_TIERS[0];
   for (const candidate of CRASH_TIERS) if (size >= candidate.from) tier = candidate;
   if (size < tier.from) return null;
   const [low, high] = tier.gain;
-  return { key: tier.key, gain: low + (high - low) * across(tier.from, tier.to), rate,
+  const { key, trim } = pickCrashKey(tier.key);
+  return { key, gain: trim * (low + (high - low) * across(tier.from, tier.to)), rate,
     tier: tier.name };
 }
 
@@ -481,7 +545,7 @@ function playLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
 function playLayerExtras(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent,
   material: MaterialId, pick: { key: string; gain: number }, level: number): void {
   const spec = MATERIAL_LAYER[material];
-  const extras = [...(spec.plus ?? [])];
+  const extras = [...(spec.mixed?.includes(pick.key) ? [] : spec.plus ?? [])];
   if (spec.rare && event.size >= spec.rare.from && layerRandom() < spec.rare.chance) {
     extras.push(spec.rare.key);
   }
@@ -518,7 +582,14 @@ function playHitLayer(ctx: BaseAudioContext, out: AudioNode, event: CrashEvent):
   if (event.part || event.isWheelHit || !event.kind || event.noLayer
     || CRASH_LOOSE_KINDS.has(event.kind)) return;
   const material = materialOf(event.kind, event.size);
-  if (material !== 'none') playLayer(ctx, out, event, material);
+  if (material === 'none') return;
+  // (?soundvariants: a rail's sound is the scrape of a glancing hit; straight on, the car's crash)
+  if (FIX.soundvariants && material === 'rail' && !(event.glance
+    && isGlancingHit(event.glance.intoMs, event.glance.alongMs))) {
+    noteReportSound('layer', material, event.size, 'straight');
+    return;
+  }
+  playLayer(ctx, out, event, material);
 }
 
 /** One car sliding on a hard thing this frame. */
