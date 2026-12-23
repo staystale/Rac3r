@@ -12,7 +12,7 @@ const out = process.env.OUT || 'wheelsheet.png';
 const diameter = Number(process.env.DIA_M || 0.75);
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
-  const page = await (await browser.newContext({ viewport: { width: 1700, height: 1500 } })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: 1500, height: 1100 } })).newPage();
   page.on('pageerror', (error) => console.log('PAGE ERROR', error.message));
   await page.goto(server.url + '/?touch=1&guide=0&menu=0&noaudio=1&tyrebrand=1');
   await page.waitForFunction('window.__game', null, { timeout: 120000 });
@@ -80,15 +80,15 @@ try {
     };
     const sheet = document.createElement('div');
     sheet.id = 'sheet';
-    sheet.style.cssText = 'background:#17141b;color:#fff;font:14px sans-serif;padding:10px;width:1680px';
-    document.body.innerHTML = ''; document.body.appendChild(sheet);
+    sheet.style.cssText = 'position:absolute;left:0;top:0;z-index:99999;background:#17141b;color:#fff;font:13px sans-serif;padding:10px;width:1480px';
+    document.body.appendChild(sheet);
     const cell = (title, variant) => {
-      const box = document.createElement('div'); box.style.cssText = 'display:inline-block;vertical-align:top;margin:6px';
-      const label = document.createElement('div'); label.textContent = title; box.appendChild(label);
+      const box = document.createElement('div'); box.style.cssText = 'display:inline-block;vertical-align:top;margin:6px;width:700px';
+      const label = document.createElement('div'); label.textContent = title; label.style.cssText = 'height:34px'; box.appendChild(label);
       const base = scene(variant);
       const far = canvas(base.width * 0.6, base.height * 0.6); far.getContext('2d').imageSmoothingEnabled = false;
       far.getContext('2d').drawImage(base, 0, 0, far.width, far.height);
-      for (const [element, k, note] of [[far, 2.4, 'game zoom 0.6 (shown 2.4x)'], [base, 3, 'close, zoom 1.0 (3x)']]) {
+      for (const [element, k, note] of [[far, 2.4, 'game zoom 0.6 (shown 2.4x)'], [base, 2.2, 'close, zoom 1.0 (shown 2.2x)']]) {
         const wrap = document.createElement('div'); wrap.textContent = note; box.appendChild(wrap);
         element.style.cssText = `width:${element.width * k}px;height:${element.height * k}px;image-rendering:pixelated;display:block`;
         box.appendChild(element);
