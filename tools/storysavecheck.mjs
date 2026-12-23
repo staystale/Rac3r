@@ -531,8 +531,10 @@ check('highway: every name is short enough for its bank line and unique, 30 of t
   && new Set(H.MOODS.map((mood) => mood.name)).size === H.MOODS.length && H.MOODS.length === 30);
 const seenNames = new Set(), pays = [], lengthCount = { km5: 0, km10: 0, km20: 0 };
 let nightPay = 0, nightN = 0, dayPay = 0, dayN = 0, inBand = true;
-for (let day = 0; day < 600; day++) {
-  const version = H.versionOf(storyDay(noon + day * 86400000), runner);
+// (the versions follow the game clock: a night version only at night, a day version by day)
+for (let day = 0; day < 1200; day++) {
+  const now = day % 2 ? { hour: 23.5, isNight: true } : H.MIDDAY;
+  const version = H.versionOf(storyDay(noon + (day >> 1) * 86400000), runner, now);
   seenNames.add(version.name);
   pays.push(version.pay);
   lengthCount[version.finishCode]++;
@@ -543,9 +545,10 @@ for (let day = 0; day < 600; day++) {
   inBand = inBand && version.traffic >= mood.traffic[0] - 0.05 && version.traffic
     <= Math.max(mood.traffic[1], raised.traffic ?? 0) + 0.05 && version.litter
     >= mood.litter[0] - 0.05 && version.litter <= Math.max(mood.litter[1], raised.litter ?? 0)
-    + 0.05 && version.isNight === mood.isNight && version.hour >= 0 && version.hour <= 23;
+    + 0.05 && version.isNight === mood.isNight && version.isNight === now.isNight
+    && version.hour === now.hour;
 }
-console.log('highway: 600 days: pay ' + Math.min(...pays) + '-' + Math.max(...pays) + ', lengths '
+console.log('highway: 600 days x day and night: pay ' + Math.min(...pays) + '-' + Math.max(...pays) + ', lengths '
   + JSON.stringify(lengthCount) + ', mean night ' + Math.round(nightPay / nightN) + ' day '
   + Math.round(dayPay / dayN));
 check('highway: every name comes round, pay stays in about £250-£500 at rep 0, all three lengths',

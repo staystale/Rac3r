@@ -84,6 +84,7 @@ export interface LaunchOpts {
   ai?: number; diff?: number; aiCars?: string;   // opponents, their difficulty, their cars
   rx?: boolean; laps?: number;   // the RX race; laps (0 = practice)
   road?: string | null; traffic?: number; litter?: number;   // the endless highway
+  trafficStyle?: string;   // its traffic's presets joined by '+' (ai/trafficStyle.ts)
   learners?: number;   // the Test Centre's learner traffic, 0..1
   scenery?: string | null;   // its scenery (?hwpick=1: highway/presets.ts HW_SCENERY)
   finish?: string | null;   // its finish's code (highway/finish.ts; null: endless)
@@ -247,6 +248,7 @@ export interface Shared {
   hwFinish?: string | null;   // the highway's finish code (highway/finish.ts)
   aiTune?: AiTune | null;   // the dials of this session's field
   trafficDensity: number;
+  trafficStyle?: string;   // the highway traffic's presets joined by '+' (ai/trafficStyle.ts)
   // the Test Centre's learner traffic, 0..1 (the setup's TRAFFIC slider; unset: the
   // middle)
   learnerShare?: number;

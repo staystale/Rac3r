@@ -46,7 +46,7 @@ const DIFF_PAY: Record<StoryDiff, number> = { mobile: 1.1, game: 1.05, realish: 
 export interface Mood {
   name: string; mood: string; isNight: boolean;
   traffic: [number, number]; litter: [number, number];
-  style?: string;   // the traffic's style (ai/trafficStyle.ts TRAFFIC_STYLES), none = today's
+  style?: string;   // the traffic's style (ai/trafficStyle.ts TRAFFIC_PRESETS), none = today's
   extra?: 'litter' | 'cones' | 'town';   // a road extra: see ROAD_EXTRAS
 }
 
@@ -74,7 +74,8 @@ export const MOODS: Mood[] = [
     traffic: [0.8, 1.2], litter: [0.5, 1],
     style: 'Dslow' },
   { name: 'LAST TRAIN HOME', mood: 'EVERYONE IS TIRED, SOME ARE ASLEEP', isNight: true,
-    traffic: [0.3, 0.6], litter: [0.5, 1.5] },
+    traffic: [0.3, 0.6], litter: [0.5, 1.5],
+    style: 'Ddrift' },
   { name: 'BANK HOLIDAY CRAWL', mood: 'EVERYBODY LEFT AT ONCE', isNight: false,
     traffic: [1.2, 1.5], litter: [1, 2],
     extra: 'town' },
@@ -96,7 +97,7 @@ export const MOODS: Mood[] = [
     traffic: [1.0, 1.4], litter: [0.5, 1.5] },
   { name: 'POST-PUB DRIVERS', mood: 'CLOSING TIME, EVERY LANE AT ONCE', isNight: true,
     traffic: [0.5, 0.9], litter: [1, 2],
-    style: 'Dsudden' },
+    style: 'Ddrift' },
   { name: 'MARKET DAY', mood: 'TRACTORS, VANS AND A GOAT', isNight: false,
     traffic: [0.7, 1.1], litter: [1, 2],
     style: 'Mvan' },
@@ -110,7 +111,8 @@ export const MOODS: Mood[] = [
     traffic: [1.1, 1.5], litter: [1, 2],
     style: 'Mbus' },
   { name: 'GRAVEYARD SHIFT', mood: 'TIRED NURSES AND TIRED VANS', isNight: true,
-    traffic: [0.2, 0.5], litter: [0.5, 1] },
+    traffic: [0.2, 0.5], litter: [0.5, 1],
+    style: 'Ddrift' },
   { name: 'SEASIDE RUSH', mood: 'THE SUN IS OUT, SENSE IS NOT', isNight: false,
     traffic: [1.0, 1.4], litter: [0.5, 1.5] },
   { name: 'FESTIVAL TRAFFIC', mood: 'TENTS ON EVERY ROOF', isNight: false,
@@ -120,7 +122,7 @@ export const MOODS: Mood[] = [
     style: 'Dfast', extra: 'town' },
   { name: 'LEARNER DRIVERS', mood: 'L PLATES AS FAR AS YOU CAN SEE', isNight: false,
     traffic: [0.6, 1.0], litter: [0, 0.5],
-    style: 'Dsudden' },
+    style: 'Dwobble' },
   { name: 'MIDNIGHT MOVERS', mood: 'A SOFA ON EVERY SECOND VAN', isNight: true,
     traffic: [0.5, 0.9], litter: [2, 3],
     style: 'Mvan', extra: 'litter' },
@@ -140,7 +142,7 @@ export const MOODS: Mood[] = [
     style: 'Mquick' },
   { name: 'THE LONG WAY ROUND', mood: 'NOBODY KNOWS THE WAY', isNight: false,
     traffic: [0.4, 0.7], litter: [0, 1],
-    style: 'Dslow' },
+    style: 'Dwobble' },
 ];
 
 // the roads a version may be on (highway/presets.ts HW_ROADS), all open from the start
@@ -149,8 +151,10 @@ export const ROADS = ['motorway', 'interstate', 'dual', 'walled', 'twisty'];
 export const SCENERY_REP: [string, number][] = [['countryside', 0], ['stockholm', 30],
   ['canyon', 80]];
 
-// the start hours (0-23) a night run and a day run begin at
-const NIGHT_HOURS = [22, 23, 0, 1, 2], DAY_HOURS = [9, 10, 11, 12, 13, 14, 15, 16];
+/** The game clock as the offer reads it: the hour (0-24) and whether it is dark. */
+export interface ClockNow { hour: number; isNight: boolean }
+// no clock (the node tests, the clock off): midday
+export const MIDDAY: ClockNow = { hour: 12, isNight: false };
 
 /** One highway run on offer. */
 export interface HighwayVersion {
@@ -160,7 +164,7 @@ export interface HighwayVersion {
   finishCode: string; km: number;   // the highway's finish code (highway/finish.ts), and its km
   road: string; scenery: string;   // the road type and its scenery (highway/presets.ts)
   traffic: number; litter: number;   // the highway's sliders (traffic 0-1.5, litter 0-3)
-  isNight: boolean; hour: number;   // the start hour the event's clock begins at
+  isNight: boolean; hour: number;   // dark by the game clock when offered; the hour then
   style: string;   // the traffic's style ('' = today's: ai/trafficStyle.ts)
   pay: number;   // pounds for finishing
   rep: number;   // the rep a finish gives
@@ -212,26 +216,29 @@ const between = (random: () => number, band: [number, number]): number =>
   Math.round((band[0] + random() * (band[1] - band[0])) * 10) / 10;
 
 /**
- * Today's version: the name from the day's turn in the list, the rest drawn from the day's seed.
+ * Today's version: the name from the day's turn in the list of versions that suit the time of
+ * day by the game clock (night versions at night, day versions by day), the rest drawn from the
+ * day's seed. The run starts at the live clock time, so the night pay is the clock's.
  * @param today the Story day
  * @param save the save (difficulty and rep set the pay)
+ * @param now the game clock now
  * @returns the version
  */
-export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
+export function versionOf(today: StoryDay, save: StorySave, now: ClockNow = MIDDAY):
+HighwayVersion {
   const finished = save.hw && save.hw.day === today.day ? save.hw.done : 0;
   // (each version finished today is gone: the next in line takes its place, from the day's seed)
   const random = seededRandom((today.seed ^ Math.imul(finished, 0x9e3779b1)) >>> 0);
   const turn = today.day + finished;
-  const mood = MOODS[((turn % MOODS.length) + MOODS.length) % MOODS.length];
+  const pool = MOODS.filter((each) => each.isNight === now.isNight);
+  const mood = pool[((turn % pool.length) + pool.length) % pool.length];
   let pick = random() * LENGTHS.reduce((sum, length) => sum + length.weight, 0);
   const length = LENGTHS.find((each) => (pick -= each.weight) < 0) ?? LENGTHS[0];
-  const hours = mood.isNight ? NIGHT_HOURS : DAY_HOURS;
   const extra = ROAD_EXTRAS[mood.extra ?? ''] ?? {};
   const drawn = { traffic: between(random, mood.traffic), litter: between(random, mood.litter) };
-  const spec = { code: length.code, isNight: mood.isNight,
+  const spec = { code: length.code, isNight: now.isNight,
     traffic: Math.max(drawn.traffic, extra.traffic ?? 0),
     litter: Math.max(drawn.litter, extra.litter ?? 0) };
-  const hour = hours[Math.floor(random() * hours.length)];
   // (the road and its scenery after the rest: the scenery from those open at this rep)
   const road = ROADS[Math.floor(random() * ROADS.length)];
   const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
@@ -239,8 +246,8 @@ export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
   return { isFirst: false, day: today.day, name: mood.name, mood: mood.mood,
     finishCode: length.code,
     km: length.km, road, scenery, traffic: spec.traffic, litter: spec.litter,
-    isNight: mood.isNight, hour, style: mood.style ?? '', pay: payOf(spec, save.diff, save.rep),
-    rep: repOf(spec) };
+    isNight: now.isNight, hour: now.hour, style: mood.style ?? '',
+    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
 }
 
 /**
@@ -248,11 +255,13 @@ export function versionOf(today: StoryDay, save: StorySave): HighwayVersion {
  * driving licence), then today's version.
  * @param today the Story day
  * @param save the save
+ * @param now the game clock now
  * @returns the version
  */
-export function offerNow(today: StoryDay, save: StorySave): HighwayVersion {
+export function offerNow(today: StoryDay, save: StorySave, now: ClockNow = MIDDAY):
+HighwayVersion {
   if (!save.licences.includes('driving') || save.done.includes(FIRST_RUN_ID)) {
-    return versionOf(today, save);
+    return versionOf(today, save, now);
   }
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };

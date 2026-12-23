@@ -1,6 +1,7 @@
 // ai/trafficStep.ts: one physics step of the highway traffic: everyone in road coordinates,
 // recycling the cars that are out of view, the physics / kinematic choice, and driving each car.
 import { roadFrame, roadSpan } from "../highway.ts";
+import { stepLife } from "./trafficLife.ts";
 import { stepBridgeCars } from "./trafficBridge.ts";
 import { rolling } from "../roll.ts";
 import { tooInjured } from "../damage.ts";
@@ -431,6 +432,7 @@ export function stepTraffic(ctx: TrafficCtx, dt: number, args: StepArgs) {
   if (parkBrokenCars(ctx)) rebuildCars(ctx);
   const playerS = level._hw.q.s;
   const vis = args.visible || ((x, y, dist) => dist - playerS > -90 && dist - playerS < 270);
+  stepLife(ctx);
   steerRigAsk(ctx, dt, vis);
   const ents = collectEnts(ctx, args);
   noteStuckCars(ctx, ents, dt);

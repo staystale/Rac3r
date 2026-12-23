@@ -4,7 +4,7 @@ Only what still needs looking at: what is on the phone now, what is being built,
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
 
-- PASSED 12-22 (owner, phone): ?saltsplit and ?fluidcool - testlist entries removed 12-23; the switches still to be made the default in a pass round (hashes move then).
+- PASSED 12-22 (owner, phone): ?trackdressing and ?stagesigns (sponsor boards pass, old boards gone) - testlist entries removed 12-23; ?saltsplit and ?fluidcool - testlist entries removed 12-23; the switches still to be made the default in a pass round (hashes move then).
 
 - 12-23 NIGHT: two background checks were KILLED FOR LOW MEMORY on the laptop (verify at the testlist trim; the full check fm73 at 798f91a9 = edgeless polish). Not restarted (rule). SERVED = 89fad5b4 (fully checked). 146e7005..798f91a9 (edgeless + testlist trim) merged but UNCHECKED - ask the owner before re-running.
 

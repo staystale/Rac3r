@@ -95,7 +95,8 @@ export function fresh(
     car, lane, laneT: lane, laneOff: off, bias: 0,
     vWant: cruise(ctx, lane, lanes.length), s: dist, off, vAl: speed,
     ind: 0, indT: 0, think: ctx.rnd() * 0.3, keepLeftT: 0, wreck: false, deadT: 0,
-    parked: false, kOff: null, kin: false, phys: true, dir, quick: false, racer: null, broke: null,
+    parked: false, kOff: null, kin: false, phys: true, dir, quick: false, quirk: null,
+    racer: null, broke: null,
     police: null, rig: false,
   });
   // (a new car has no trip - ai/trafficTrips.ts)

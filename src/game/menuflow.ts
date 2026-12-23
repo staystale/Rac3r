@@ -317,6 +317,15 @@ const learnerShareOf = (value?: number): number | undefined => (value == null ? 
   : Math.max(0, Math.min(1, +value)));
 
 /**
+ * The highway traffic's presets a launch asks for: the setup's (?hwtraffic), else the Story
+ * version's, else none (today's traffic).
+ * @param opts the launch options
+ * @returns the presets joined by '+'
+ */
+const trafficStyleOfLaunch = (opts: LaunchOpts): string =>
+  opts.trafficStyle ?? opts.story?.version.style ?? '';
+
+/**
  * Applies the setup options of a launch (road, AI, race, traffic, litter) before the restart.
  * @param levelId the level to launch
  * @param opts the launch options
@@ -333,6 +342,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   shared.aiTune = opts.aiTune || null;
   shared.raceLaps = Math.max(0, Math.min(10, (opts.laps ?? 0) | 0));
   shared.hwFinish = opts.finish ?? null;
+  shared.trafficStyle = trafficStyleOfLaunch(opts);
   shared.pitsOn = !!opts.pits;
   shared.ghostOn = !!opts.ghost;
   // WEATHER (setup): the plan and the seed its random stream starts from, so a restart
