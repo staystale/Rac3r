@@ -21,9 +21,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 async function serveDist() {
   const port = Number(process.env.DIST_PORT || 8195);
   const server = createServer(async (req, res) => {
-    const path = new URL(req.url, 'http://x').pathname;
+    const asked = new URL(req.url, 'http://x').pathname;
+    const path = asked === '/' ? '/index.html' : asked;
     try {
-      const body = await readFile(join('dist', path === '/' ? 'index.html' : path));
+      const body = await readFile(join('dist', path));
       res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' });
       res.end(body);
     } catch {
