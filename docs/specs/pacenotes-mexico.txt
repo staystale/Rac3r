@@ -1,7 +1,7 @@
 # PACE NOTES - Guanajuato Guacamole (mexico), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 27 calls, 40 corners, 2 point notes over 2530 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"1":9,"2":10,"3":4,"4":3,"6":1,"square":8,"hairpin":5}; apex-speed bands 1:20 2:12 3:4 4:3 5:0 6:1
+# A number at the end of a call is the distance to the next call. 28 calls, 41 corners, 2 point notes over 2530 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":9,"2":10,"3":4,"4":3,"6":2,"square":8,"hairpin":5}; apex-speed bands 1:20 2:12 3:4 4:3 5:0 6:2
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0068 m  SQUARE LEFT DON'T CUT 100
@@ -10,7 +10,8 @@
 0356 m  LEFT 2 INTO RIGHT 2 40
 0438 m  SQUARE LEFT INTO SQUARE LEFT 30
 0510 m  LEFT 1 AND RIGHT 1 KEEP IN 70
-0634 m  RIGHT 4 DON'T CUT 150
+0634 m  RIGHT 4 DON'T CUT 50
+0696 m  FLAT RIGHT KEEP IN 80
 0792 m  FLAT RIGHT AND LEFT 4 DON'T CUT CAUTION
 0904 m  LEFT 2 AND RIGHT 2
 0992 m  LEFT 2 50

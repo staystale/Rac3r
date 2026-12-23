@@ -17,17 +17,15 @@ for (const stage of [...CODRIVER_STAGES].sort()) {
   const run = spawnSync(process.execPath, ['tools/pacenotes.mjs', stage, `--txt=${dir}/${stage}.txt`, `--json=${json}`],
     { encoding: 'utf8' });
   if (run.status !== 0 || !fs.existsSync(json)) { console.log(`# ${stage}: pacenotes failed: ${(run.stderr || '').slice(0, 120)}`); continue; }
-  const shipped = JSON.parse(fs.readFileSync(`assets/codriver/${stage}/notes.json`, 'utf8')).notes;
   const made = JSON.parse(fs.readFileSync(json, 'utf8')).calls;
-  if (made.length !== shipped.length) { console.log(`# ${stage}: ${made.length} calls made, ${shipped.length} shipped: not the same notes`); continue; }
+  // (the clip of call number N is nNN, as tools/pacevoice-render.py --clips names them)
   made.forEach((call, index) => {
     calls++;
     if (call.parts.length < 2) return;
     parted++;
-    if (Math.round(call.s) !== shipped[index].s) console.log(`# ${stage} ${shipped[index].clip}: starts at ${Math.round(call.s)}, shipped ${shipped[index].s}`);
     call.parts.forEach((part, k) => {
       partsTotal++;
-      console.log(`${stage} ${shipped[index].clip} p${k} ${Math.round(part.s)} ${part.text}`);
+      console.log(`${stage} n${String(index).padStart(2, '0')} p${k} ${Math.round(part.s)} ${part.text}`);
     });
   });
 }

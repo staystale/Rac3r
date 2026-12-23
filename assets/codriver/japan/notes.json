@@ -103,8 +103,8 @@
   {
    "s": 680,
    "clip": "n07",
-   "durS": 2.1,
-   "text": "FLAT RIGHT AND LEFT 4 CAUTION 200",
+   "durS": 2.31,
+   "text": "FLAT RIGHT AND LEFT 4 CAUTION 120",
    "parts": [
     {
      "s": 680,
@@ -115,26 +115,32 @@
     {
      "s": 760,
      "clip": "n07p1",
-     "durS": 1.8,
-     "text": "AND LEFT 4 CAUTION 200"
+     "durS": 1.72,
+     "text": "AND LEFT 4 CAUTION 120"
     }
    ]
   },
   {
-   "s": 966,
+   "s": 898,
    "clip": "n08",
+   "durS": 0.95,
+   "text": "FLAT LEFT 50"
+  },
+  {
+   "s": 966,
+   "clip": "n09",
    "durS": 2.0,
    "text": "FLAT RIGHT DON'T CUT INTO FLAT LEFT 40",
    "parts": [
     {
      "s": 966,
-     "clip": "n08p0",
+     "clip": "n09p0",
      "durS": 0.92,
      "text": "FLAT RIGHT DON'T CUT"
     },
     {
      "s": 996,
-     "clip": "n08p1",
+     "clip": "n09p1",
      "durS": 1.17,
      "text": "INTO FLAT LEFT 40"
     }
@@ -142,19 +148,19 @@
   },
   {
    "s": 1056,
-   "clip": "n09",
+   "clip": "n10",
    "durS": 1.85,
    "text": "LEFT 4 INTO RIGHT 3 CAUTION 80",
    "parts": [
     {
      "s": 1056,
-     "clip": "n09p0",
+     "clip": "n10p0",
      "durS": 0.7,
      "text": "LEFT 4"
     },
     {
      "s": 1102,
-     "clip": "n09p1",
+     "clip": "n10p1",
      "durS": 1.43,
      "text": "INTO RIGHT 3 CAUTION 80"
     }
@@ -162,25 +168,25 @@
   },
   {
    "s": 1228,
-   "clip": "n10",
+   "clip": "n11",
    "durS": 1.53,
    "text": "LEFT 1 KEEP IN 40"
   },
   {
    "s": 1280,
-   "clip": "n11",
+   "clip": "n12",
    "durS": 1.18,
    "text": "LEFT 1 INTO RIGHT 2",
    "parts": [
     {
      "s": 1280,
-     "clip": "n11p0",
+     "clip": "n12p0",
      "durS": 0.61,
      "text": "LEFT 1"
     },
     {
      "s": 1308,
-     "clip": "n11p1",
+     "clip": "n12p1",
      "durS": 0.85,
      "text": "INTO RIGHT 2"
     }
@@ -188,31 +194,31 @@
   },
   {
    "s": 1356,
-   "clip": "n12",
+   "clip": "n13",
    "durS": 0.95,
    "text": "FLAT LEFT 50"
   },
   {
    "s": 1440,
-   "clip": "n13",
+   "clip": "n14",
    "durS": 1.02,
    "text": "LEFT 5 50"
   },
   {
    "s": 1510,
-   "clip": "n14",
+   "clip": "n15",
    "durS": 1.44,
    "text": "RIGHT 4 AND LEFT 2 50",
    "parts": [
     {
      "s": 1510,
-     "clip": "n14p0",
+     "clip": "n15p0",
      "durS": 0.67,
      "text": "RIGHT 4"
     },
     {
      "s": 1558,
-     "clip": "n14p1",
+     "clip": "n15p1",
      "durS": 1.03,
      "text": "AND LEFT 2 50"
     }
@@ -220,31 +226,37 @@
   },
   {
    "s": 1628,
-   "clip": "n15",
-   "durS": 1.77,
-   "text": "LEFT 4 KEEP IN 120"
+   "clip": "n16",
+   "durS": 1.54,
+   "text": "LEFT 4 KEEP IN 50"
+  },
+  {
+   "s": 1696,
+   "clip": "n17",
+   "durS": 1.04,
+   "text": "LEFT 5 60"
   },
   {
    "s": 1776,
-   "clip": "n16",
+   "clip": "n18",
    "durS": 0.91,
    "text": "RIGHT 3 50"
   },
   {
    "s": 1838,
-   "clip": "n17",
+   "clip": "n19",
    "durS": 1.96,
    "text": "RIGHT 1 AND LEFT 5 DON'T CUT 50",
    "parts": [
     {
      "s": 1838,
-     "clip": "n17p0",
+     "clip": "n19p0",
      "durS": 0.58,
      "text": "RIGHT 1"
     },
     {
      "s": 1888,
-     "clip": "n17p1",
+     "clip": "n19p1",
      "durS": 1.58,
      "text": "AND LEFT 5 DON'T CUT 50"
     }
@@ -252,19 +264,19 @@
   },
   {
    "s": 1958,
-   "clip": "n18",
+   "clip": "n20",
    "durS": 1.7,
    "text": "FLAT RIGHT AND RIGHT 5 60",
    "parts": [
     {
      "s": 1958,
-     "clip": "n18p0",
+     "clip": "n20p0",
      "durS": 0.7,
      "text": "FLAT RIGHT"
     },
     {
      "s": 2000,
-     "clip": "n18p1",
+     "clip": "n20p1",
      "durS": 1.22,
      "text": "AND RIGHT 5 60"
     }
@@ -272,25 +284,25 @@
   },
   {
    "s": 2080,
-   "clip": "n19",
+   "clip": "n21",
    "durS": 0.97,
    "text": "RIGHT 5 50"
   },
   {
    "s": 2152,
-   "clip": "n20",
+   "clip": "n22",
    "durS": 2.47,
    "text": "FLAT LEFT AND FLAT RIGHT TIGHTENS TO 4 250",
    "parts": [
     {
      "s": 2152,
-     "clip": "n20p0",
+     "clip": "n22p0",
      "durS": 0.69,
      "text": "FLAT LEFT"
     },
     {
      "s": 2222,
-     "clip": "n20p1",
+     "clip": "n22p1",
      "durS": 2.11,
      "text": "AND FLAT RIGHT TIGHTENS TO 4 250"
     }
@@ -298,7 +310,7 @@
   },
   {
    "s": 2481,
-   "clip": "n21",
+   "clip": "n23",
    "durS": 0.71,
    "text": "TO FINISH"
   }

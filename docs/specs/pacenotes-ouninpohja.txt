@@ -1,7 +1,7 @@
 # PACE NOTES - Ouninpoohja (ouninpohja), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 26 calls, 39 corners, 4 point notes over 4002 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"2":3,"3":11,"4":9,"5":3,"6":13}; apex-speed bands 1:0 2:5 3:9 4:10 5:4 6:11
+# A number at the end of a call is the distance to the next call. 27 calls, 40 corners, 4 point notes over 4002 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"2":3,"3":11,"4":10,"5":3,"6":13}; apex-speed bands 1:0 2:5 3:9 4:11 5:4 6:11
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0000 m  RIGHT 3 50
@@ -17,7 +17,8 @@
 1300 m  FLAT RIGHT 400
 1676 m  FLAT LEFT 200
 1884 m  FLAT LEFT AND FLAT LEFT 50
-2046 m  RIGHT 4 LONG KEEP IN CAUTION JUMP AND LEFT 3 100
+2046 m  RIGHT 4 LONG KEEP IN CAUTION JUMP AND LEFT 3
+2188 m  LEFT 4 70
 2270 m  RIGHT 3 TIGHTENS AND LEFT 3 KEEP IN
 2366 m  LEFT 3 DON'T CUT AND RIGHT 4 OPENS DON'T CUT 30
 2516 m  LEFT 5 OPENS KEEP IN AND RIGHT 3 OPENS DON'T CUT CAUTION

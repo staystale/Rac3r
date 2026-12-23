@@ -1,14 +1,15 @@
 # PACE NOTES - Acropolis Anchovy (acropolis), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 20 calls, 28 corners, 3 point notes over 2309 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":2,"3":6,"4":6,"5":9,"6":3}; apex-speed bands 1:2 2:2 3:6 4:6 5:10 6:2
+# A number at the end of a call is the distance to the next call. 21 calls, 30 corners, 3 point notes over 2309 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":2,"2":2,"3":6,"4":7,"5":10,"6":3}; apex-speed bands 1:2 2:2 3:6 4:7 5:11 6:2
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0006 m  RIGHT 3 AND LEFT 3 70
 0152 m  LEFT 5 AND RIGHT 5 40
 0254 m  FLAT LEFT TIGHTENS INTO RIGHT 4 30
-0338 m  RIGHT 5 AND LEFT 5 60
-0470 m  RIGHT 4 120
+0338 m  RIGHT 5 AND LEFT 5 30
+0444 m  LEFT 4 INTO RIGHT 4 40
+0528 m  LEFT 5 60
 0606 m  FLAT RIGHT 50
 0678 m  RIGHT 5 AND LEFT 5 70
 0800 m  LEFT 3 KEEP IN 60

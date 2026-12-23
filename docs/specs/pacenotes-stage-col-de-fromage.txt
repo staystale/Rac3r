@@ -1,7 +1,7 @@
 # PACE NOTES - Col de Fromage (stage-col-de-fromage), made by tools/pacenotes.mjs, one rule for every stage.
 # Speed plan: rally-4x4 (ai/line.ts profileOf). Distance = metres from the start line to where the call's first corner begins.
-# A number at the end of a call is the distance to the next call. 15 calls, 24 corners, 2 point notes over 2018 m.
-# Corner grades by apex speed (shown grade after TIGHTENS): {"1":1,"2":3,"3":3,"4":2,"5":1,"square":8,"hairpin":6}; apex-speed bands 1:7 2:11 3:3 4:2 5:1 6:0
+# A number at the end of a call is the distance to the next call. 15 calls, 25 corners, 2 point notes over 2018 m.
+# Corner grades by apex speed (shown grade after TIGHTENS): {"1":1,"2":3,"3":3,"4":3,"5":1,"square":8,"hairpin":6}; apex-speed bands 1:7 2:11 3:3 4:3 5:1 6:0
 # Bands (km/h): 6>=115 5>=95 4>=75 3>=58 2>=44 1>=0; hairpin >=125 deg and <45 km/h.
 
 0014 m  SQUARE RIGHT 200
@@ -9,8 +9,8 @@
 0316 m  RIGHT 3 DON'T CUT AND SQUARE RIGHT
 0400 m  HAIRPIN LEFT AND LEFT 4 LONG
 0528 m  RIGHT 4 DON'T CUT 150
-0696 m  SQUARE LEFT INTO RIGHT 3 LONG DON'T CUT 80
-0878 m  SQUARE LEFT KEEP IN OVER CREST 40
+0696 m  SQUARE LEFT INTO RIGHT 3 LONG DON'T CUT 30
+0824 m  RIGHT 4 DON'T CUT AND SQUARE LEFT KEEP IN OVER CREST 40
 0948 m  HAIRPIN RIGHT DON'T CUT 100
 1086 m  SQUARE RIGHT INTO SQUARE LEFT
 1178 m  HAIRPIN RIGHT DON'T CUT INTO LEFT 2 LONG

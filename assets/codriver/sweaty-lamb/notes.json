@@ -117,8 +117,22 @@
   {
    "s": 924,
    "clip": "n07",
-   "durS": 3.05,
-   "text": "VERY LONG LEFT 3 TIGHTENS TO 1 DON'T CUT 120"
+   "durS": 3.7,
+   "text": "VERY LONG LEFT 3 TIGHTENS TO 1 DON'T CUT AND RIGHT 5 70",
+   "parts": [
+    {
+     "s": 924,
+     "clip": "n07p0",
+     "durS": 2.32,
+     "text": "VERY LONG LEFT 3 TIGHTENS TO 1 DON'T CUT"
+    },
+    {
+     "s": 1094,
+     "clip": "n07p1",
+     "durS": 1.18,
+     "text": "AND RIGHT 5 70"
+    }
+   ]
   },
   {
    "s": 1181,

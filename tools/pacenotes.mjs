@@ -39,7 +39,7 @@ const SQUARE_MIN_DEG = 70, SQUARE_MAX_DEG = 115, SQUARE_LEN_M = 36, SQUARE_MAX_K
 // corners: the road is a bend where its radius is below this (m); a run under MIN_DEG is not called,
 // unless it is slow enough to need a grade of 4 or less
 const VALLEY_K = 0.55, PEAK_M = 20, EDGE_K = 0.3;
-const BEND_R = 130, MIN_DEG = 14, MERGE_GAP_M = 14;
+const BEND_R = 130, MIN_DEG = 10, MERGE_GAP_M = 14;
 // LONG / VERY LONG: the corner's length (m) over its bend
 const LONG_M = 55, VERY_LONG_M = 100;
 // TIGHTENS / OPENS: the far third's radius against the near third's, and the grades it must cost

@@ -153,8 +153,8 @@
   {
    "s": 2046,
    "clip": "n13",
-   "durS": 4.03,
-   "text": "RIGHT 4 LONG KEEP IN CAUTION JUMP AND LEFT 3 100",
+   "durS": 2.95,
+   "text": "RIGHT 4 LONG KEEP IN CAUTION JUMP AND LEFT 3",
    "parts": [
     {
      "s": 2046,
@@ -165,26 +165,32 @@
     {
      "s": 2144,
      "clip": "n13p1",
-     "durS": 1.23,
-     "text": "AND LEFT 3 100"
+     "durS": 0.75,
+     "text": "AND LEFT 3"
     }
    ]
   },
   {
-   "s": 2270,
+   "s": 2188,
    "clip": "n14",
+   "durS": 1.06,
+   "text": "LEFT 4 70"
+  },
+  {
+   "s": 2270,
+   "clip": "n15",
    "durS": 2.31,
    "text": "RIGHT 3 TIGHTENS AND LEFT 3 KEEP IN",
    "parts": [
     {
      "s": 2270,
-     "clip": "n14p0",
+     "clip": "n15p0",
      "durS": 1.16,
      "text": "RIGHT 3 TIGHTENS"
     },
     {
      "s": 2334,
-     "clip": "n14p1",
+     "clip": "n15p1",
      "durS": 1.26,
      "text": "AND LEFT 3 KEEP IN"
     }
@@ -192,19 +198,19 @@
   },
   {
    "s": 2366,
-   "clip": "n15",
+   "clip": "n16",
    "durS": 2.87,
    "text": "LEFT 3 DON'T CUT AND RIGHT 4 OPENS DON'T CUT 30",
    "parts": [
     {
      "s": 2366,
-     "clip": "n15p0",
+     "clip": "n16p0",
      "durS": 1.04,
      "text": "LEFT 3 DON'T CUT"
     },
     {
      "s": 2450,
-     "clip": "n15p1",
+     "clip": "n16p1",
      "durS": 1.87,
      "text": "AND RIGHT 4 OPENS DON'T CUT 30"
     }
@@ -212,19 +218,19 @@
   },
   {
    "s": 2516,
-   "clip": "n16",
+   "clip": "n17",
    "durS": 3.83,
    "text": "LEFT 5 OPENS KEEP IN AND RIGHT 3 OPENS DON'T CUT CAUTION",
    "parts": [
     {
      "s": 2516,
-     "clip": "n16p0",
+     "clip": "n17p0",
      "durS": 1.36,
      "text": "LEFT 5 OPENS KEEP IN"
     },
     {
      "s": 2566,
-     "clip": "n16p1",
+     "clip": "n17p1",
      "durS": 1.77,
      "text": "AND RIGHT 3 OPENS DON'T CUT CAUTION"
     }
@@ -232,19 +238,19 @@
   },
   {
    "s": 2616,
-   "clip": "n17",
+   "clip": "n18",
    "durS": 1.6,
    "text": "LEFT 2 AND LEFT 3 250",
    "parts": [
     {
      "s": 2616,
-     "clip": "n17p0",
+     "clip": "n18p0",
      "durS": 0.6,
      "text": "LEFT 2"
     },
     {
      "s": 2654,
-     "clip": "n17p1",
+     "clip": "n18p1",
      "durS": 1.2,
      "text": "AND LEFT 3 250"
     }
@@ -252,19 +258,19 @@
   },
   {
    "s": 2908,
-   "clip": "n18",
+   "clip": "n19",
    "durS": 2.4,
    "text": "LEFT 4 DON'T CUT AND LEFT 4 OPENS 30",
    "parts": [
     {
      "s": 2908,
-     "clip": "n18p0",
+     "clip": "n19p0",
      "durS": 0.97,
      "text": "LEFT 4 DON'T CUT"
     },
     {
      "s": 2950,
-     "clip": "n18p1",
+     "clip": "n19p1",
      "durS": 1.47,
      "text": "AND LEFT 4 OPENS 30"
     }
@@ -272,19 +278,19 @@
   },
   {
    "s": 3018,
-   "clip": "n19",
+   "clip": "n20",
    "durS": 1.29,
    "text": "FLAT LEFT INTO FLAT LEFT",
    "parts": [
     {
      "s": 3018,
-     "clip": "n19p0",
+     "clip": "n20p0",
      "durS": 0.68,
      "text": "FLAT LEFT"
     },
     {
      "s": 3048,
-     "clip": "n19p1",
+     "clip": "n20p1",
      "durS": 0.95,
      "text": "INTO FLAT LEFT"
     }
@@ -292,25 +298,25 @@
   },
   {
    "s": 3090,
-   "clip": "n20",
+   "clip": "n21",
    "durS": 4.07,
    "text": "FLAT RIGHT LONG DON'T CUT AND FLAT LEFT KEEP IN INTO JUMP 60",
    "parts": [
     {
      "s": 3090,
-     "clip": "n20p0",
+     "clip": "n21p0",
      "durS": 1.44,
      "text": "FLAT RIGHT LONG DON'T CUT"
     },
     {
      "s": 3186,
-     "clip": "n20p1",
+     "clip": "n21p1",
      "durS": 1.22,
      "text": "AND FLAT LEFT KEEP IN"
     },
     {
      "s": 3199,
-     "clip": "n20p2",
+     "clip": "n21p2",
      "durS": 1.03,
      "text": "INTO JUMP 60"
     }
@@ -318,19 +324,19 @@
   },
   {
    "s": 3262,
-   "clip": "n21",
+   "clip": "n22",
    "durS": 1.74,
    "text": "FLAT RIGHT INTO LEFT 5 30",
    "parts": [
     {
      "s": 3262,
-     "clip": "n21p0",
+     "clip": "n22p0",
      "durS": 0.64,
      "text": "FLAT RIGHT"
     },
     {
      "s": 3284,
-     "clip": "n21p1",
+     "clip": "n22p1",
      "durS": 1.19,
      "text": "INTO LEFT 5 30"
     }
@@ -338,25 +344,25 @@
   },
   {
    "s": 3334,
-   "clip": "n22",
+   "clip": "n23",
    "durS": 1.11,
    "text": "RIGHT 4 100"
   },
   {
    "s": 3452,
-   "clip": "n23",
+   "clip": "n24",
    "durS": 1.36,
    "text": "RIGHT 4 DON'T CUT 70"
   },
   {
    "s": 3542,
-   "clip": "n24",
+   "clip": "n25",
    "durS": 2.14,
    "text": "RIGHT 3 CAUTION CHICANE 400"
   },
   {
    "s": 3982,
-   "clip": "n25",
+   "clip": "n26",
    "durS": 0.71,
    "text": "TO FINISH"
   }

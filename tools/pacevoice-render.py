@@ -204,31 +204,57 @@ def part_rows(level_id):
     return {clip: sorted(parts) for clip, parts in found.items()}
 
 
+def kept_clips(out_dir):
+    """The clips a stage's folder already holds, by their spoken words: (mp3 bytes, seconds). A call
+    whose words did not change keeps its clip when the calls are renumbered (Piper never says the
+    same words twice the same way, so a re-render would change a clip that was already approved)."""
+    import json
+    path = out_dir / "notes.json"
+    found = {}
+    if not path.exists():
+        return found
+    for note in json.loads(path.read_text())["notes"]:
+        for item in [note, *note.get("parts", [])]:
+            file = out_dir / f"{item['clip']}.mp3"
+            if file.exists():
+                found.setdefault(spoken(item["text"]), (file.read_bytes(), item["durS"]))
+    return found
+
+
 def clips(base, speaker, level_id, out_dir):
     """One mp3 per call of a stage's pace-note list, plus notes.json (where each call starts and how
     long it runs) - what the game's co-driver plays (src/game/codriver.ts). A call of two or more
-    parts also gets one mp3 per part (<call clip>p<k>) and a "parts" list in its note."""
+    parts also gets one mp3 per part (<call clip>p<k>) and a "parts" list in its note. Calls (and
+    parts) whose words are already in the folder keep that clip; only the others are rendered.
+    Delete notes.json first to render them all."""
     import json
     source = REPO / "docs" / "specs" / f"pacenotes-{level_id}.txt"
     rows = [(int(row[:4]), row[8:].strip()) for row in source.read_text().splitlines()
             if re.match(r"\d{4} m", row)]
     parts = part_rows(level_id)
     out_dir.mkdir(parents=True, exist_ok=True)
+    kept = kept_clips(out_dir)
     for old in out_dir.glob("n*.*"):
         old.unlink()
     spoken_rows = [spoken(call) for _, call in rows]
     spoken_parts = [spoken(words) for plist in parts.values() for _, _, words in plist]
-    made = render_all(base, sorted(set(spoken_rows + spoken_parts)), speaker, out_dir / "_piper")
-    (out_dir / "_piper").rmdir()
+    fresh = sorted(set(spoken_rows + spoken_parts) - set(kept))
+    made = {}
+    if fresh:
+        made = render_all(base, fresh, speaker, out_dir / "_piper")
+        (out_dir / "_piper").rmdir()
     notes, total = [], 0
 
     def write(name, text):
         nonlocal total
-        pcm = clip_pcm(*made[text])
-        data = encode_mp3(pcm)
+        if text in kept:
+            data, seconds = kept[text]
+        else:
+            pcm = clip_pcm(*made[text])
+            data, seconds = encode_mp3(pcm), round(len(pcm) / CLIP_RATE, 2)
         (out_dir / f"{name}.mp3").write_bytes(data)
         total += len(data)
-        return round(len(pcm) / CLIP_RATE, 2)
+        return seconds
 
     for index, ((dist, call), text) in enumerate(zip(rows, spoken_rows)):
         name = f"n{index:02d}"
@@ -244,7 +270,7 @@ def clips(base, speaker, level_id, out_dir):
     (out_dir / "notes.json").write_text(json.dumps({"level": level_id, "voice": Path(base).name,
         "notes": notes}, indent=1) + "\n", newline="\n")
     print(f"{level_id}: {len(notes)} calls, {sum(len(p) for p in parts.values())} part clips, "
-          f"{total / 1024:.0f} KB")
+          f"{total / 1024:.0f} KB, {len(fresh)} rendered, {len(set(spoken_rows + spoken_parts) & set(kept))} kept")
 
 
 def main():
