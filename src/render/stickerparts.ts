@@ -2,6 +2,7 @@
 // sticker on a door lying flat. (The bonnet and boot are cut from the stickered sprite, so their
 // stickers come with them.) Pure picture work, no spots to find.
 import { sponsorImage } from '../sponsors.ts';
+import { shrunkSticker } from './stickershrink.ts';
 import { stickersInLooks } from '../stickers.ts';
 
 /**
@@ -21,9 +22,8 @@ export function paintDoorPart(ctx: CanvasRenderingContext2D, looks: string | und
   const wide = Math.round(image.naturalWidth * fit), high = Math.round(image.naturalHeight * fit);
   if (wide < 2 || high < 2) return;
   ctx.save();
-  ctx.imageSmoothingEnabled = fit < 1;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image, Math.round(left + (panelWide - wide) / 2),
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(shrunkSticker(image, wide, high), Math.round(left + (panelWide - wide) / 2),
     Math.round(top + (panelHigh - high) / 2), wide, high);
   ctx.restore();
 }
