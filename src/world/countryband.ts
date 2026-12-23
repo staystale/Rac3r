@@ -1,6 +1,7 @@
 // world/countryband.ts - WHERE THE FLOOR'S OWN GROUND CARRIES ON (?openedge): a ragged band, up
 // to BAND_REACH_M wide, just outside the floor where the countryside takes the floor's base
-// surface (tall grass stays tall grass) before it gives way to the fields, so the floor's edge
+// ground at that edge (the base: tall grass stays tall grass; where zones meet the edge, their
+// surface: the lab's sand and tarmac) before it gives way to the fields, so the floor's edge
 // is not a ruler line. It is the ground field's idea (world/groundfield.ts): a grid of cells
 // (BAND_CELL_M), noise deciding how far each row of cells goes and a hash dithering the cells at
 // its end. The same function paints (cell zones, bandZonesIn) and drives (isBandPoint), so what
@@ -10,7 +11,8 @@ import { LEVEL } from './state.ts';
 import { fractal, hash3 } from './groundfield.ts';
 import { zoneOf } from './countryfields.ts';
 import type { Box } from './countryfields.ts';
-import type { Zone } from './types.ts';
+import { zoneAt } from './zones.ts';
+import type { Surface, Zone } from './types.ts';
 
 // m: a cell of the band (the dither's grain; the rows' height)
 export const BAND_CELL_M = 3;
@@ -25,6 +27,8 @@ const NOISE_M = 70, NOISE_OCTAVES = 2;
 export const BAND_REACH_M = (SOLID_MIN + SOLID_SPAN + DITHER_CELLS) * BAND_CELL_M;
 // sides: east, west, south, north; then the four corners
 const SIDES = 4;
+// m inside the floor's edge where the floor's own ground is read
+const INSET_M = 0.05;
 
 let saltId = '', saltValue = 0;
 /** The noise salt of the level (a number from its id), kept while the level stays. */
@@ -49,6 +53,49 @@ function solidCells(side: number, row: number): number {
   const salt = levelSalt();
   const noise = fractal(row * BAND_CELL_M, side * 1000, NOISE_M, NOISE_OCTAVES, salt);
   return SOLID_MIN + Math.floor(noise * SOLID_SPAN);
+}
+
+const rowSurfaces = new Map<number, Surface>();
+let surfacesOf: object | null = null;
+
+/**
+ * Where a row meets the floor's edge, just inside it (a corner's: at the corner).
+ * @param side 0..3 the side, 4..7 a corner
+ * @param row the row's index along the side
+ * @returns [x, y], m
+ */
+function edgePoint(side: number, row: number): [number, number] {
+  const along = (side < 2 ? FY0 : FX0) + (row + 0.5) * BAND_CELL_M;
+  if (side === 0) return [FX1 - INSET_M, along];
+  if (side === 1) return [FX0 + INSET_M, along];
+  if (side === 2) return [along, FY1 - INSET_M];
+  if (side === 3) return [along, FY0 + INSET_M];
+  const corner = side - SIDES;
+  const atX = (corner & 1) ? FX1 - INSET_M : FX0 + INSET_M;
+  const atY = (corner & 2) ? FY1 - INSET_M : FY0 + INSET_M;
+  return [atX, atY];
+}
+
+/**
+ * The floor's own ground where a row meets the floor's edge (the level's ground just inside it,
+ * at the row's middle).
+ * @param side 0..3 the side, 4..7 a corner
+ * @param row the row's index along the side
+ * @returns the surface
+ */
+function edgeSurface(side: number, row: number): Surface {
+  if (surfacesOf !== LEVEL) {
+    rowSurfaces.clear();
+    surfacesOf = LEVEL;
+  }
+  const key = side * 1000003 + row;
+  let surface = rowSurfaces.get(key);
+  if (!surface) {
+    const [atX, atY] = edgePoint(side, row);
+    surface = zoneAt(atX, atY);
+    rowSurfaces.set(key, surface);
+  }
+  return surface;
 }
 
 /**
@@ -76,22 +123,28 @@ function isBaseCell(side: number, row: number, step: number): boolean {
 const pastSpan = (place: number, low: number, high: number): number =>
   place > high ? place - high : place < low ? low - place : 0;
 
-/**
- * Whether a point is in the band (the floor's ground carried on past its edge).
- * @param x world x, m
- * @param y world y, m
- * @returns true when the point is band ground
- */
-export function isBandPoint(x: number, y: number): boolean {
+export function bandSurfaceAt(x: number, y: number): Surface | null {
   const outX = pastSpan(x, FX0, FX1), outY = pastSpan(y, FY0, FY1);
-  if (outX >= BAND_REACH_M || outY >= BAND_REACH_M || (!outX && !outY)) return false;
-  const stepX = Math.floor(outX / BAND_CELL_M), stepY = Math.floor(outY / BAND_CELL_M);
-  if (outX && outY) {
-    const cells = solidCells(SIDES + (x > FX1 ? 1 : 0) + (y > FY1 ? 2 : 0), 0);
-    return stepX < cells && stepY < cells;
-  }
-  if (outX) return isBaseCell(x > FX1 ? 0 : 1, Math.floor((y - FY0) / BAND_CELL_M), stepX);
-  return isBaseCell(y > FY1 ? 2 : 3, Math.floor((x - FX0) / BAND_CELL_M), stepY);
+  if (outX >= BAND_REACH_M || outY >= BAND_REACH_M || (!outX && !outY)) return null;
+  if (outX && outY) return cornerSurfaceAt(x > FX1 ? 1 : 0, y > FY1 ? 1 : 0, outX, outY);
+  const side = outX ? (x > FX1 ? 0 : 1) : (y > FY1 ? 2 : 3);
+  const row = Math.floor(outX ? (y - FY0) / BAND_CELL_M : (x - FX0) / BAND_CELL_M);
+  const step = Math.floor((outX || outY) / BAND_CELL_M);
+  return isBaseCell(side, row, step) ? edgeSurface(side, row) : null;
+}
+
+/**
+ * The floor's own ground at a point past a corner of the floor.
+ * @param east 1 past the east edge, 0 past the west
+ * @param south 1 past the south edge, 0 past the north
+ * @param outX m past the x edge
+ * @param outY m past the y edge
+ * @returns the surface, or null where the point is not in the corner's block
+ */
+function cornerSurfaceAt(east: number, south: number, outX: number, outY: number): Surface | null {
+  const corner = SIDES + east + south * 2, cells = solidCells(corner, 0);
+  const isIn = Math.floor(outX / BAND_CELL_M) < cells && Math.floor(outY / BAND_CELL_M) < cells;
+  return isIn ? edgeSurface(corner, 0) : null;
 }
 
 /**
@@ -125,22 +178,24 @@ function sideZones(side: number, rows: [number, number], box: Box, out: Zone[]):
     return isSide ? { x0: low, x1: high, y0: start, y1: end }
       : { x0: start, x1: end, y0: low, y1: high };
   };
-  const take = (piece: Box) => {
-    if (isOver(piece, box)) out.push(zoneOf(piece, LEVEL.base!, null));
+  const take = (piece: Box, surface: Surface) => {
+    if (isOver(piece, box)) out.push(zoneOf(piece, surface, null));
   };
   let runFrom = rows[0], runSolid = solidCells(side, rows[0]);
+  let runSurface = edgeSurface(side, rows[0]);
   for (let row = rows[0]; row <= rows[1]; row++) {
-    const solid = solidCells(side, row);
-    if (solid !== runSolid) {
-      take(place(runFrom, row - 1, 0, runSolid));
+    const solid = solidCells(side, row), surface = edgeSurface(side, row);
+    if (solid !== runSolid || surface !== runSurface) {
+      take(place(runFrom, row - 1, 0, runSolid), runSurface);
       runFrom = row;
       runSolid = solid;
+      runSurface = surface;
     }
     for (let step = solid; step < solid + DITHER_CELLS; step++) {
-      if (isBaseCell(side, row, step)) take(place(row, row, step, 1));
+      if (isBaseCell(side, row, step)) take(place(row, row, step, 1), surface);
     }
   }
-  take(place(runFrom, rows[1], 0, runSolid));
+  take(place(runFrom, rows[1], 0, runSolid), runSurface);
 }
 
 /**
@@ -179,6 +234,6 @@ function cornerZones(box: Box, out: Zone[]): void {
     const size = solidCells(SIDES + corner, 0) * BAND_CELL_M;
     const west = isEast ? FX1 : FX0 - size, north = isSouth ? FY1 : FY0 - size;
     const piece = { x0: west, y0: north, x1: west + size, y1: north + size };
-    if (isOver(piece, box)) out.push(zoneOf(piece, LEVEL.base!, null));
+    if (isOver(piece, box)) out.push(zoneOf(piece, edgeSurface(SIDES + corner, 0), null));
   }
 }

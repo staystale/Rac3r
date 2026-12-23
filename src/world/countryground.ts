@@ -11,8 +11,7 @@ import { SURFACES } from './surfaces.ts';
 import { countryCellAt, COUNTRY_LANE_SPILL_M } from './countryside.ts';
 import type { CellAt, CountryCell } from './countryside.ts';
 import { surfaceInZone } from './zones.ts';
-import { isBandPoint } from './countryband.ts';
-import { LEVEL } from './state.ts';
+import { bandSurfaceAt } from './countryband.ts';
 import { solidsFromProps } from './barriers.ts';
 import type { Patch, Solid, Surface } from './types.ts';
 
@@ -100,7 +99,8 @@ function surfaceInCell(cell: CountryCell | null, x: number, y: number): Surface 
  */
 export function countrySurfaceAt(x: number, y: number): Surface {
   // (the floor's own ground carried on past its edge)
-  if (isBandPoint(x, y)) return LEVEL.base!;
+  const band = bandSurfaceAt(x, y);
+  if (band) return band;
   const hit = countryCellAt(x, y);
   if (!hit) return SURFACES.grass;
   const own = surfaceInCell(hit.cell, x, y);

@@ -3,7 +3,7 @@
 import { FLOOR, FX0, FX1, FY0, FY1, GRID } from "../../world/bounds.ts";
 import { ZONES, LEVEL } from "../../world/state.ts";
 import { COL } from "../../world/colours.ts";
-import type { Zone } from "../../world/types.ts";
+import type { Surface, Zone } from "../../world/types.ts";
 import type { SurfaceArt } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
 import { paintLayers, artBase, surfaceTexture, fillSurface } from "./art.ts";
@@ -218,22 +218,36 @@ function paintZone(groundCtx: GroundCtx, zone: Zone) {
 }
 
 /**
- * Paints the floor's own ground carried on past its edge (world/countryband.ts): all the
- * rectangles of a cell in one traced path and one fill (the GPU lists them as patches).
+ * Paints the floor's own ground carried on past its edge (world/countryband.ts): the rectangles
+ * of a cell of one surface in one traced path and one fill (the GPU lists them as patches).
  *
  * @param groundCtx the shared ground painter context
- * @param band the cell's band zones (all of one surface)
+ * @param band the cell's band zones (a few surfaces)
  */
 function paintBand(groundCtx: GroundCtx, band: Zone[]) {
   if (!band.length || groundCtx.view.fillsOnGpu) return;
+  const surfaces = new Set<Surface>();
+  for (const zone of band) surfaces.add(zone.surface);
+  for (const surface of surfaces) {
+    paintBandSurface(groundCtx, band.filter((zone) => zone.surface === surface));
+  }
+}
+
+/**
+ * One surface's band rectangles in one path and one fill.
+ *
+ * @param groundCtx the shared ground painter context
+ * @param zones the zones, all of one surface
+ */
+function paintBandSurface(groundCtx: GroundCtx, zones: Zone[]) {
   const { view, PPMz, toScreenX, toScreenY } = groundCtx;
-  const artId = zoneArtId(band[0]), art = groundCtx.SURFACE_ART[artId];
+  const artId = zoneArtId(zones[0]), art = groundCtx.SURFACE_ART[artId];
   // (the lab's own surface has no art: it is the floor's colour)
   if (art === undefined) return;
   const ppm = PPMz(), shown = viewBox(groundCtx);
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   view.ctx.beginPath();
-  for (const zone of band) {
+  for (const zone of zones) {
     const left = zone.x - zone.w / 2, top = zone.y - zone.h / 2;
     if (left > shown.x1 || left + zone.w < shown.x0 || top > shown.y1
       || top + zone.h < shown.y0) continue;
@@ -251,7 +265,7 @@ function paintBand(groundCtx: GroundCtx, band: Zone[]) {
     view.ctx.restore();
     return;
   }
-  fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(band[0], artId),
+  fillSurface(groundCtx, { base: art.base, layersId: zoneLayersId(zones[0], artId),
     box: [minX, minY, maxX, maxY] });
 }
 
