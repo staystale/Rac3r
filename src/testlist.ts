@@ -779,4 +779,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'retry or carries on, money below zero, a REPAIR button on a car that owes nothing, '
       + 'anything different with the switch off.',
   },
+  {
+    id: 'streetraces',
+    name: 'Story street races (?streetraces)',
+    added: '2026-12-23',
+    where: 'Story link + &storymoney=1&storycosts=1&streetraces=1: EVENTS, STREET RACES',
+    try: 'Up to three offers (rivals, km, paid places, fee, win). Open one: the field and tier, '
+      + 'the declared paid places and prizes, the fee (paid once; quitting keeps the offer, a '
+      + 're-race is free), rep by place. START RACE: the rivals are your class (at high rep '
+      + 'sometimes the one above); finish: the results screen shows your place, PAID by the '
+      + 'ladder, REPAIRS, FINES, REP; ACCEPT moves the money. If the rivals get away it ends '
+      + 'unpaid: RETRY starts again.',
+    wrong: 'A prize that does not match the declared ladder, the fee taken twice for one offer, '
+      + 'rivals of a very different class, a race that never ends, names that are real drivers, '
+      + 'anything different with the switch off.',
+  },
 ];

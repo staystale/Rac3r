@@ -16,6 +16,7 @@ import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
 import * as T from '../src/story/streetrace.ts';
 import { tuneOf } from '../src/ai/tune.ts';
+import { classAboveMates, classMates } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
 import { stockLevels } from '../src/carlevels.ts';
 import { stepPrice } from '../src/upgradeprice.ts';
@@ -773,11 +774,11 @@ check('street: three offers, the same in a slot, a slot later others; names diff
 let seenLong = 0, seenAll = 0, seenRivals = new Set();
 for (let slot = 0; slot < 300; slot++) for (const v of T.streetOffers(slot, streetA, DAYNOW)) {
   seenAll++;
-  if (v.km > 10) seenLong++;
+  if (v.km > 12) seenLong++;
   seenRivals.add(v.rivals);
 }
 console.log('street: long (20 km) share ' + (seenLong / seenAll).toFixed(3) + ', rivals seen ' + [...seenRivals].sort((x, y) => x - y).join(','));
-check('street: 20 km is rare and the whole 3-20 band of rivals turns up', seenLong / seenAll < 0.12
+check('street: over 12 km is rare and the whole 3-20 band of rivals turns up', seenLong / seenAll < 0.06
   && seenRivals.has(3) && seenRivals.has(20));
 const feeSave = streetSave('game', 20), offerF = T.streetOffers(slotNow, feeSave, DAYNOW)[0];
 const moneyF = feeSave.money;
@@ -819,6 +820,18 @@ const crashedS = R.settlementOf(settleStreet, offerS, ledgerS, 'crashout');
 check('street: a finish settles by place (prize, rep), a crash-out pays and gives nothing',
   settledS.pay === offerS.ladder[0] && settledS.rep === offerS.repLadder[0] && crashedS.pay === 0
   && crashedS.rep === 0);
+
+// the class above: rivals from the next band of the same type, only at high rep and for some races
+const mates = classMates('hatch-fwd'), above = classAboveMates('hatch-fwd');
+let aboveLow = 0, aboveHigh = 0, aboveSeen = 0;
+for (let slot = 0; slot < 200; slot++) {
+  for (const v of T.streetOffers(slot, streetSave('game', 100), DAYNOW)) if (v.above) aboveLow++;
+  for (const v of T.streetOffers(slot, streetSave('game', 600), DAYNOW)) { aboveSeen++; if (v.above) aboveHigh++; }
+}
+console.log('street: class above share at rep 600 ' + (aboveHigh / aboveSeen).toFixed(3) + ', hatch-fwd class ' + mates.length + ' cars, above ' + above.length);
+check('street: a class above exists for a hatch, shares no car with its own, comes only at high rep and for a share of races',
+  above.length > 0 && !above.some((id) => mates.includes(id)) && aboveLow === 0 && aboveHigh / aboveSeen > 0.1
+  && aboveHigh / aboveSeen < 0.4);
 
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

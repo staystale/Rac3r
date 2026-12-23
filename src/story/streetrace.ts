@@ -5,7 +5,7 @@
 // Every number and name here is a PROPOSAL for the owner. No DOM: node tests it
 // (tools/storysavecheck.mjs).
 import { addPayment, moveMoney, payFromPrize } from './bank.ts';
-import { DIFF_PAY, ROADS, SCENERY_REP, LENGTHS, NAME_MAX } from './highwayrun.ts';
+import { DIFF_PAY, ROADS, SCENERY_REP, NAME_MAX } from './highwayrun.ts';
 import { seededRandom } from './storyday.ts';
 import { tuneOf } from '../ai/tune.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -17,11 +17,14 @@ export const OFFERS = 3;
 export const SLOT_HOURS = 3;
 // the rivals a race may have
 export const RIVALS_MIN = 3, RIVALS_MAX = 20;
-// pounds: the winner's prize base by length code, before the field, night, difficulty and rep
-const PRIZE_BASE: Record<string, number> = { km5: 450, km10: 650, km20: 800 };
+// pounds: the winner's prize base is PRIZE_FLAT plus PRIZE_PER_KM a km, before the field, night,
+// difficulty and rep
+const PRIZE_FLAT = 300, PRIZE_PER_KM = 35;
 // the share of the base each extra rival over RIVALS_MIN adds
 const FIELD_PAY = 0.08;
 const NIGHT_PAY = 0.1;
+// the winner's prize is this much more against the class above
+const ABOVE_PAY = 1.2;
 // the rep that adds one whole base prize (as the highway's pay grows)
 const REP_PER_BASE = 1000;
 // the entry fee's share of the winner's prize, by version (10-15 %), at least this many pounds
@@ -30,8 +33,12 @@ const FEE_LOW = 0.1, FEE_HIGH = 0.15, FEE_MIN = 10;
 const LAST_PAID_SHARE = 0.08;
 // pounds: prizes and fees round to this
 const MONEY_ROUND = 5;
-// the weights of the lengths: street races rarely go past 10 km (owner 12-23)
-const LENGTH_WEIGHT: Record<string, number> = { km5: 55, km10: 38, km20: 7 };
+// the rep from which a race may have rivals from the class above, and the share that do
+const ABOVE_FROM_REP = 300, ABOVE_SHARE = 0.25;
+// the longest a common length may be at a rep (the career starts short), km
+const CAP_AT = [[0, 6], [30, 8], [100, 10]];
+// the share of races that are very short (1-2 km), a little long (11-12 km) and very long (13-20)
+const SHORT_SHARE = 0.03, LONG_SHARE = 0.05, FAR_SHARE = 0.02;
 
 /** A street race's character: its name and mood. */
 interface StreetMood { name: string; mood: string }
@@ -83,6 +90,7 @@ export interface StreetVersion extends HighwayVersion {
   ladder: number[];   // pounds by place, for the paid places
   fee: number;   // the entry fee, pounds (paid once)
   tier: string;   // ROOKIES / LOCALS / HOT SHOTS / HARD MEN
+  above: boolean;   // the rivals are the class above yours (high rep only)
   skill: number;   // the rivals' SKILL dial (ai/tune.ts)
   repLadder: number[];   // rep by place, for every place of the field
 }
@@ -178,6 +186,22 @@ export const placesOf = (kind: PaidKind, field: number): number => kind === 'top
   ? Math.min(3, field) : kind === 'half' ? Math.ceil(field / 2) : field;
 
 /**
+ * A race's length: mostly 3 km up to the rep's cap (6, 8 or 10), rarely 1-2 or 11-12, very rarely
+ * 13-20 (owner 12-23: mostly 3-12 km and rarely above 10; the career starts shorter).
+ * @param random the seeded source
+ * @param rep the player's rep
+ * @returns whole km, 1-20
+ */
+export function lengthKm(random: () => number, rep: number): number {
+  const roll = random(), spot = random();
+  if (roll < SHORT_SHARE) return 1 + Math.floor(spot * 2);
+  if (roll < SHORT_SHARE + LONG_SHARE) return 11 + Math.floor(spot * 2);
+  if (roll < SHORT_SHARE + LONG_SHARE + FAR_SHARE) return 13 + Math.floor(spot * 8);
+  const cap = CAP_AT.filter(([need]) => rep >= need).at(-1)![1];
+  return 3 + Math.floor(spot ** 1.3 * (cap - 2));
+}
+
+/**
  * One offer of a slot's chain, drawn from the slot's seed and its place in the chain.
  * @param slot the offer slot
  * @param key the offer's place in the chain
@@ -190,8 +214,7 @@ StreetVersion {
   const random = seededRandom((Math.imul(slot + 1, 0x9e3779b1) ^ Math.imul(key + 7, 0x85ebca6b))
     >>> 0);
   const mood = STREET_MOODS[Math.floor(random() * STREET_MOODS.length)];
-  let pick = random() * LENGTHS.reduce((sum, each) => sum + (LENGTH_WEIGHT[each.code] ?? 0), 0);
-  const length = LENGTHS.find((each) => (pick -= LENGTH_WEIGHT[each.code] ?? 0) < 0) ?? LENGTHS[0];
+  const length = lengthKm(random, save.rep);
   const rivals = RIVALS_MIN + Math.floor(random() ** 1.6 * (RIVALS_MAX - RIVALS_MIN + 1));
   const field = rivals + 1, kindPick = random();
   const paidKind: PaidKind = kindPick < 0.35 ? 'top3' : kindPick < 0.7 ? 'half' : 'all';
@@ -200,21 +223,23 @@ StreetVersion {
   const road = ROADS[Math.floor(random() * ROADS.length)];
   const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
   const scenery = open[Math.floor(random() * open.length)][0];
+  const above = save.rep >= ABOVE_FROM_REP && random() < ABOVE_SHARE;
   const spread = 0.9 + 0.2 * random(), feeShare = FEE_LOW + (FEE_HIGH - FEE_LOW) * random();
-  const prize = Math.round((PRIZE_BASE[length.code] ?? 450) * (1 + FIELD_PAY * (rivals
+  const prize = Math.round((PRIZE_FLAT + PRIZE_PER_KM * length) * (1 + FIELD_PAY * (rivals
     - RIVALS_MIN)) * (now.isNight ? 1 + NIGHT_PAY : 1) * DIFF_PAY[save.diff]
-    * (1 + Math.max(0, save.rep) / REP_PER_BASE) * spread / MONEY_ROUND) * MONEY_ROUND;
+    * (above ? ABOVE_PAY : 1) * (1 + Math.max(0, save.rep) / REP_PER_BASE) * spread
+    / MONEY_ROUND) * MONEY_ROUND;
   const diff = Math.max(0, DIFFS.indexOf(save.diff));
   const skill = streetTune(diff, save.rep).skill;
   const hardness = Math.min(1, (rivals - RIVALS_MIN) / (RIVALS_MAX - RIVALS_MIN) * 0.5
     + traffic / 0.8 * 0.25 + (now.isNight ? 0.25 : 0));
   const repLadder = Array.from({ length: field }, (unused, i) => repAt(i + 1, field, hardness));
   return { isFirst: false, day: slot, name: mood.name.slice(0, NAME_MAX), mood: mood.mood,
-    finishCode: length.code, km: length.km, road, scenery, traffic, litter,
+    finishCode: 'km' + length, km: length, road, scenery, traffic, litter,
     isNight: now.isNight, hour: now.hour, style: '', pay: prize, rep: repLadder[0],
     street: true, key, slot, rivals, paidKind, paidPlaces, ladder: ladderOf(prize, paidPlaces),
     fee: Math.max(FEE_MIN, Math.round(prize * feeShare / MONEY_ROUND) * MONEY_ROUND),
-    tier: tierOf(skill), skill, repLadder };
+    tier: tierOf(skill), above, skill, repLadder };
 }
 
 /**

@@ -28,7 +28,17 @@ export const HW_FINISHES: HwFinishChoice[] = [
  * @returns the finish, or null (endless)
  */
 export const finishOf = (code?: string | null): HwFinish | null =>
-  HW_FINISHES.find((choice) => choice.code === code)?.finish ?? null;
+  HW_FINISHES.find((choice) => choice.code === code)?.finish ?? kmFinishOf(code);
+
+/**
+ * A distance by its code "kmN" (any whole km, 1-20: the Story street races' lengths).
+ * @param code the code
+ * @returns the finish, or null
+ */
+function kmFinishOf(code?: string | null): HwFinish | null {
+  const found = /^km(\d{1,2})$/.exec(code ?? '');
+  return found && +found[1] >= 1 && +found[1] <= 20 ? { m: +found[1] * 1000 } : null;
+}
 
 /**
  * A finish in words, for the results: "10 KM", "5 MIN"; "" for endless.

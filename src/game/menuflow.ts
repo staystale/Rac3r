@@ -326,6 +326,14 @@ const trafficStyleOfLaunch = (opts: LaunchOpts): string =>
   opts.trafficStyle ?? opts.story?.version.style ?? '';
 
 /**
+ * The AI field's car mode of a launch: its class, the class above (?streetraces), or the same car.
+ * @param aiCars the launch's choice
+ * @returns the mode
+ */
+const aiCarModeOf = (aiCars?: string): string => aiCars === 'class' || aiCars === 'classup'
+  ? aiCars : 'same';
+
+/**
  * Applies the setup options of a launch (road, AI, race, traffic, litter) before the restart.
  * @param levelId the level to launch
  * @param opts the launch options
@@ -338,7 +346,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   if (opts.diff != null) shared.aiDiff = Math.max(0, Math.min(4, opts.diff | 0));
   refreshMinimap();   // the minimap's default follows the difficulty mode
   shared.race.on = !!opts.rx;
-  shared.aiCarMode = opts.aiCars === 'class' ? 'class' : 'same';
+  shared.aiCarMode = aiCarModeOf(opts.aiCars);
   shared.aiTune = opts.aiTune || null;
   shared.raceLaps = Math.max(0, Math.min(10, (opts.laps ?? 0) | 0));
   shared.hwFinish = opts.finish ?? null;

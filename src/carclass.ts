@@ -320,15 +320,43 @@ export const classLabel = (carClass: CarClass): string =>
  */
 export function classMates(carId: string, levels?: CarLevels | null,
   pick?: string | null): string[] {
+  const carClass = racingClassOf(carId, levels, pick);
+  return carClass ? [...carClass.cars, ...(carClass.builds || [])] : [roadIdOf(carId)];
+}
+
+/**
+ * The class a car races in (the one classMates deals from).
+ * @param carId the roster id
+ * @param levels its levels (its class by them), or none
+ * @param pick ?buildlist: the version the player picked - a build key, or null for the road car
+ * @returns the class, or undefined for a car the table lacks
+ */
+function racingClassOf(carId: string, levels?: CarLevels | null, pick?: string | null):
+CarClass | undefined {
   const base = roadIdOf(carId);
   const picked = pick === undefined ? undefined
     : pick ? pickedClassAt(pick, levels) : carClassOf(base);
-  if (picked) return [...picked.cars, ...(picked.builds || [])];
+  if (picked) return picked;
   // (a road version at its race levels races its race class, builds and all)
   const build = levels ? buildClassAt(base, levels) : null;
-  if (build) return [...build.cars, ...(build.builds || [])];
-  const carClass = carClassOf(base);
-  return carClass ? [...carClass.cars, ...(carClass.builds || [])] : [base];
+  return build ?? carClassOf(base);
+}
+
+/**
+ * The cars of the class ABOVE a car's: the next class of the same family and type in the table
+ * (a bigger engine band), none when it is the top one (the Story street races, at high rep).
+ * @param carId the roster id
+ * @param levels its levels (its class by them), or none
+ * @param pick ?buildlist: the version the player picked, or null for the road car
+ * @returns roster ids and build keys, empty when there is no class above
+ */
+export function classAboveMates(carId: string, levels?: CarLevels | null,
+  pick?: string | null): string[] {
+  const own = racingClassOf(carId, levels, pick);
+  if (!own) return [];
+  const above = CAR_CLASSES.slice(CAR_CLASSES.indexOf(own) + 1).find((each) =>
+    each.family === own.family && each.type === own.type && each.cars.length > 0);
+  return above ? [...above.cars, ...(above.builds || [])] : [];
 }
 
 // each series' band by spec, built once

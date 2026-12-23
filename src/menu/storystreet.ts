@@ -91,7 +91,8 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   hideMenu(menu);
   menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery,
-    ai: version.rivals, diff, aiCars: 'class', aiTune: streetTune(diff, save.rep),
+    ai: version.rivals, diff, aiCars: version.above ? 'classup' : 'class',
+    aiTune: streetTune(diff, save.rep),
     traffic: version.traffic, litter: version.litter, finish: version.finishCode, time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: (menu.profile.livery || {})[car.carId], story: { carUid: car.id, version } });
@@ -116,7 +117,8 @@ export function showStreetRace(menu: Menu, version: StreetVersion, back: () => v
   const row = ROSTER.find((each) => each.id === car.carId);
   const box = addElement(panel, 'div', '', 'picker');
   addFact(box, 'CAR', row ? row.name : car.carId);
-  addFact(box, 'RIVALS', version.rivals + ' · ' + version.tier + ' · YOUR CLASS');
+  addFact(box, 'RIVALS', version.rivals + ' · ' + version.tier + (version.above ? ' · A CLASS ABOVE'
+    : ' · YOUR CLASS'));
   addFact(box, 'LENGTH', version.km + ' KM');
   addFact(box, 'ROAD', (HW_ROADS[version.road]?.name ?? version.road) + ' · '
     + (HW_SCENERY[version.scenery]?.name ?? version.scenery));

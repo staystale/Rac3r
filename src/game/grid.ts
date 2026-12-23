@@ -29,7 +29,8 @@ import type { Point } from '../world/types.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
-import { classMates, buildClassAt, carNameAt, fieldHasBuilds } from '../carclass.ts';
+import { classAboveMates, classMates, buildClassAt, carNameAt, fieldHasBuilds }
+  from '../carclass.ts';
 import { levelsOf, faultMods, levelMods, rallyLevels } from '../carlevels.ts';
 import { levelSpecOf } from '../levelspec.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -230,10 +231,15 @@ export function gridColumn(slot: number) {
 export function aiCarIds(count: number, seed: number) {
   const base = String(game.car.spec.id).split('#')[0],
     myCar = ROSTER.find((entry) => entry.id === base);
-  if (shared.aiCarMode !== 'class' || !myCar || !myCar.cls) return Array(count).fill(base);
+  if ((shared.aiCarMode !== 'class' && shared.aiCarMode !== 'classup') || !myCar || !myCar.cls) {
+    return Array(count).fill(base);
+  }
   // your class only (carclass.ts), never borrowed from another; a one-car class is a one-make
   // field (the class your levels put your car in)
-  const pool = classMates(base, game.car.levels, game.car.build);
+  // (?streetraces: sometimes the class above, when there is one)
+  const above = shared.aiCarMode === 'classup'
+    ? classAboveMates(base, game.car.levels, game.car.build) : [];
+  const pool = above.length ? above : classMates(base, game.car.levels, game.car.build);
   const rnd = lcg(seed >>> 0);
   const out = [];
   while (out.length < count) {
