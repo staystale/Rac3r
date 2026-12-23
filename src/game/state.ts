@@ -91,6 +91,7 @@ export interface LaunchOpts {
   weather?: { mode: WeatherMode; season: number }; time?: number | null;   // the conditions
   livery?: { paint?: string; trim?: string; num?: number } | null; tyre?: string;   // garage
   trailer?: string;   // a tractor's trailer (the garage's TRAILER row)
+  tow?: string;   // any other car's towed body (the garage's TOWING row, ?towing)
   levels?: Partial<CarLevels>;   // the car's upgrade levels (none: its stock)
   build?: string | null;   // ?buildlist: the race version the player picked, or null: the road car
   pits?: boolean;   // ?pitstops: the setup's PIT STOPS

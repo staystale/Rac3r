@@ -34,6 +34,7 @@ import { MENU_COL } from './palette.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 import { TRAILER_CHOICES, isTractorId } from '../physics/trailer.ts';
 import { showUpgrades } from './upgrades.ts';
+import { addTowRow } from './towrow.ts';
 import { addStatSections } from './statsections.ts';
 import {
   pickerFamily, familyTypes, typeText, listingsOf, seriesOf,
@@ -247,6 +248,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
   } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
   const showTrailer = addTrailerRow(menu, panel);
+  const showTowing = addTowRow(menu, panel, () => garageCarId(menu));
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing
   const row = addElement(panel, 'div', '', 'row');
   const select = addButton(menu, row, 'SELECT ✓', () => {
@@ -268,6 +270,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     showStats();
     showSelect();
     showTrailer();
+    showTowing();
     showRepair();
     showPaintLock();
     showRimsLock();

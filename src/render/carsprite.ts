@@ -15,6 +15,7 @@ import { hasLook } from '../upgradelooks.ts';
 import { paintColourParts } from './colourparts.ts';
 import { paintLPlates } from './lplates.ts';
 import { paintBonnetSticker } from './stickers.ts';
+import { paintCaravanSprite } from './caravansprite.ts';
 
 // A sprite per car, GENERATED on an integer grid in the reference style
 // (art/reference/car-ref-*.jpg):
@@ -739,6 +740,8 @@ function paintPolice(spr: SpriteCtx): void {
  * @returns the sprite: canvas and its pixel length and width
  */
 function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
+  // (a towed body: its own picture, drawbar and all - render/caravansprite.ts)
+  if ((shownSpec as { tow?: object }).tow) return paintCaravanSprite(shownSpec);
   // (QUALITY's worn look: the paint faded - upgradelooks.ts)
   const spec = hasLook(shownSpec, ',faded,') ? fadedSpec(shownSpec) : shownSpec;
   // (the redrawn bodies paint their own lamps; a bare one has no closed shell; a wide
