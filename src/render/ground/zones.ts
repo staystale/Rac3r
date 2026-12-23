@@ -66,7 +66,10 @@ export function drawFloor(groundCtx: GroundCtx) {
   view.ctx.fillRect(0, 0, view.W, view.H);
   const ppm = PPMz();
   const base = isViewOnFloor(groundCtx) ? null : countryBase();
-  if (base) paintPlainZone(groundCtx, base, "grass", groundCtx.SURFACE_ART.grass!);
+  if (base) {
+    const baseArt = zoneArtId(base);
+    paintPlainZone(groundCtx, base, baseArt, groundCtx.SURFACE_ART[baseArt]!);
+  }
 
   // the floor RECTANGLE (S-B): FX0..FX1 x FY0..FY1, the square +-FLOOR on every level without
   // bounds

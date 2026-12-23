@@ -70,6 +70,18 @@ export const isCountryOn = (): boolean => (FIX.flylive || FIX.openedge) && !!LEV
  * Lays the countryside of the level now up (again when the level or its floor changed).
  * @returns the countryside, or null off
  */
+/**
+ * The ground under the whole countryside: grass, or on a biome level the biome's base ground (it
+ * shows through the floor's dithered edge band and wherever no cell lays a fill).
+ * @param ring the countryside's outer rectangle
+ * @param biome the level's biome, or null
+ * @returns the zone
+ */
+function baseZone(ring: Box, biome: Biome | null): Zone {
+  const [surface, art] = biome ? GROUNDS[biome.base] : ['grass', null];
+  return zoneOf(ring, biome ? groundSurface(surface!) : SURFACES.grass, art);
+}
+
 function current(): CountrySide | null {
   if (!isCountryOn()) return null;
   const same = side && side.level === LEVEL && side.floor.x0 === FX0 && side.floor.x1 === FX1
@@ -83,8 +95,7 @@ function current(): CountrySide | null {
     keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
     seed: seededRng(LEVEL.id + ':country')() * 1000, cells: new Map(),
     biome,
-    base: { x: (ring.x0 + ring.x1) / 2, y: (ring.y0 + ring.y1) / 2, w: ring.x1 - ring.x0,
-      h: ring.y1 - ring.y0, surface: SURFACES.grass } };
+    base: baseZone(ring, biome) };
   return side;
 }
 

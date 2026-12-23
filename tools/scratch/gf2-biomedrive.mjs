@@ -37,12 +37,25 @@ function find(kind) {
       // (the last laid: the piece on the cell's fill)
       const zone = cell.zones.filter((one) => one.surface.id === kind && one.w > 40
         && one.h > 40 && one.x > box.x0 && one.x < box.x1 && one.y > box.y0
-        && one.y < box.y1).pop();
+        && one.y < box.y1 && isClear(one.x - 9, one.y, 40)).pop();
       if (zone) hit = { x: zone.x, y: zone.y, what: kind + ' zone ' + zone.w.toFixed(0) + 'x'
         + zone.h.toFixed(0) };
     }
   });
   return hit;
+}
+
+/** Whether no tree or rock lies within 6 m of a straight run east of x0 over len m at y. */
+function isClear(x0, y, len) {
+  let clear = true;
+  eachCountryCell({ x0: x0 - 10, y0: y - 10, x1: x0 + len + 10, y1: y + 10 }, (cell) => {
+    for (const tree of cell.trees) {
+      if (Math.abs(tree.y - y) < 6 + tree.s / 2 && tree.x > x0 - 6 && tree.x < x0 + len + 6) {
+        clear = false;
+      }
+    }
+  });
+  return clear;
 }
 
 /** The surface ids under the four wheels of a car. */
@@ -93,16 +106,20 @@ for (const spec of CASES) {
     line.push('nearest the car came, m', nearest.toFixed(2), 'car x past the rock, m',
       (car.x - target.x).toFixed(2));
   } else {
-    // (a run-in on the ground, then a hard stop on it)
-    const car = makeCar('hatch-rwd');
-    reset(car, target.x - 9, target.y, 0);
-    car.vx = 15;
-    drive(car, GAS, 0.6);
-    line.push('car', car.surface ? car.surface.id : '?', 'wheels', wheels(car).join('/'));
-    const before = Math.hypot(car.vx, car.vy);
-    drive(car, BRAKE, 1);
-    line.push('speed', before.toFixed(1), '-> after a 1 s hard brake',
-      Math.hypot(car.vx, car.vy).toFixed(1));
+    // (a run-in on the ground, then a hard stop on it; three lines side by side, in case a trunk
+    // or a rock is in the way of one)
+    for (const across of [0, 12, -12, 25, -25, 40, -40].filter((one) => isClear(target.x - 9,
+      target.y + one, 40)).slice(0, 2)) {
+      const car = makeCar('hatch-rwd');
+      reset(car, target.x - 9, target.y + across, 0);
+      car.vx = 15;
+      drive(car, GAS, 0.6);
+      const ran = Math.hypot(car.vx, car.vy);
+      const wheelIds = wheels(car).join('/');
+      drive(car, BRAKE, 1);
+      line.push('| line ' + across + ': car', car.surface ? car.surface.id : '?', 'wheels', wheelIds,
+        'speed', ran.toFixed(1), '-> 1 s hard brake', Math.hypot(car.vx, car.vy).toFixed(1));
+    }
   }
   console.log(line.join(' '));
 }
