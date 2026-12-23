@@ -20,7 +20,7 @@
 import { LEVEL } from '../world/state.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { tooInjured } from '../damage.ts';
-import { CODRIVER, CODRIVER_STAGES } from '../core/codriver.ts';
+import { CODRIVER, CODRIVER_STAGES, coDriverGainDb } from '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { isTipping } from '../physics/tip.ts';
 import { rolling } from '../roll.ts';
@@ -241,7 +241,7 @@ function say(idea: string, group: string, nowS: number): void {
   if (idea !== 'complaint') {
     stopSfx((event) => event.startsWith('codriver-') || event.startsWith('dakarvoice-'), 0.05);
   }
-  sfx('codriverreact-' + phrase.clip);
+  sfx('codriverreact-' + phrase.clip, { gainDb: coDriverGainDb() });
   RUN.playing = idea;
   RUN.endS = nowS + phrase.durS;
   note(group, phrase, 'play', idea, speed);

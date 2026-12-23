@@ -17,7 +17,7 @@ import { LEVEL } from '../world/state.ts';
 import { querySubtrackInto } from '../world/tyrewall.ts';
 import type { SubtrackHit } from '../world/types.ts';
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
-import { CODRIVER, LEAD_S } from '../core/codriver.ts';
+import { CODRIVER, LEAD_S, coDriverGainDb } from '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { game, shared } from './state.ts';
 import { reactionHolds, noteRoutineVoice, reactionOwnsDamage } from './codriverreact.ts';
@@ -308,7 +308,7 @@ function say(due: Due, idea: string, nowS: number, speed: number): void {
   delete RUN.event[idea];
   const muted = CODRIVER.muted;
   if (!muted) {
-    sfx('dakarvoice-' + phrase.clip);
+    sfx('dakarvoice-' + phrase.clip, { gainDb: coDriverGainDb() });
     RUN.freeAtS = nowS + phrase.durS;
     RUN.lastEndS = RUN.freeAtS;
     noteRoutineVoice(RUN.freeAtS);

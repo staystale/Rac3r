@@ -254,7 +254,8 @@ export const FIX = {
   // says a reaction as the car starts to tip, rolls over, takes a big hit or is wrecked, and a
   // short complaint now and then (sand in his eyes; mud on the windscreen); clips in
   // assets/codriver/reactions/ (game/codriverreact.ts); a reaction cuts a routine call off; the
-  // CO-DRIVER mute applies and nothing is drawn; the Dakar "taking damage" phrase stays for light
+  // CO-DRIVER mute applies and nothing is drawn; the CO-DRIVER screen gets a VOLUME slider
+  // (every co-driver clip, default 75 %); the Dakar "taking damage" phrase stays for light
   // damage only (a big hit or a roll is the crash reaction's: one voice a hit); off, the
   // co-drivers as they were
   codriverreact: atLoad('codriverreact'),

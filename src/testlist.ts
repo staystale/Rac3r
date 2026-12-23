@@ -21,7 +21,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Slide the car sideways on gravel or sand until it tips, then rolls: "whoa, whoa" as it '
       + 'lifts, "oh God" as it goes over. Hit a wall hard: "that hurt". Wreck the car: "that\'s '
       + 'toast". Drive on: now and then a complaint (sand in his eyes; mud on the windscreen). '
-      + 'Mute in SETTINGS, CO-DRIVER silences them all.',
+      + 'SETTINGS, CO-DRIVER has a VOLUME slider (75 % is a little louder than before, 50 % the '
+      + 'old level) and MUTE.',
     wrong: 'A reaction on a plain corner or a light scrape, two voices at once, a reaction read '
       + 'late (the car already still), the same phrase twice running, a complaint just after a '
       + 'crash or in the middle of a pace note, anything different with the switch off.',
