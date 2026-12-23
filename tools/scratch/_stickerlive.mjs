@@ -10,7 +10,7 @@ mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
 const want = (name) => part === 'all' || part === name;
 const CAR = 'hatch-rwd';
-const DOORS = { doorL: 'nissun', doorR: 'fjord' };
+const DOORS = { doorL: 'ron', doorR: 'spum' };
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];
