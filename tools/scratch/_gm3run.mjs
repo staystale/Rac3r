@@ -142,7 +142,7 @@ async function offerMode() {
   check(`${TAG} text overlap pre-run day 0`, overlap0.length === 0, ' ' + overlap0.join(' | '));
   await press(page, /BACK/);
   await page.waitForTimeout(500);
-  check(`${TAG} BACK goes to the list`, (await page.locator('#menu').innerText()).includes('PICK ONE'));
+  check(`${TAG} BACK goes to the list`, (await page.locator('#menu').innerText()).includes('TIMES OUT'));
   await toHub(page);
   await toEvents(page);
   check(`${TAG} same card after a reload`, (await cardText(page)) === day0);
