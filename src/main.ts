@@ -70,7 +70,7 @@ import { levelsOf } from './carlevels.ts';
 import { looksOf } from './upgradelooks.ts';
 import { levelsStoreOf } from './menu/storycars.ts';
 // the boot bar: the bundle is evaluated, the world is next (game/bootbar.ts)
-bootStage('world');
+await bootStage('world');
 // build the world, in this order: the hand-made levels (load.ts), then the levels added after them
 initWorld();
 addStageLevels();
@@ -302,7 +302,7 @@ function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
     ? (levelsStoreOf(shared.menu.profile) || {})[carId] : undefined)));
   return spec;
 }
-bootStage('menu');
+await bootStage('menu');
 shared.menu = shared.MENU
   ? createMenu({ thumbs: paintThumbs, launch,
     daytime: CLOCK.isOn, dev: shared.DEV,
@@ -334,7 +334,7 @@ if (shared.MENU) {
   }
   // (?storyhub: the fly's transit strip picked and loaded, in a quiet moment of the menu)
   if (FIX.storyhub) setTimeout(warmTransit, 6000);
-  bootStage('level');
+  await bootStage('level');
   enterMenu();
   shared.menu!.show();
   // the sounds of the race behind the menu start coming in now, before any tap (audioprefetch.ts)

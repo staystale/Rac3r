@@ -101,7 +101,9 @@ async function load(context, url, label) {
   }
   await cdp.send('Page.stopScreencast').catch(() => undefined);
   const seen = well ? await barSeries(context.browser(), frames, well) : [];
-  const full = seen.findIndex((row) => row[1] >= 0.99);
+  // (up to the full bar, or the frame where the bar is replaced by the tap button)
+  const full = seen.findIndex((row, index) => row[1] >= 0.99
+    || (index && row[1] < seen[index - 1][1] - 0.3));
   const bar = seen.slice(0, full < 0 ? undefined : full + 1);
   // longest time the drawn bar stood within 1 px of where it is, until it first reached the full
   // bar, and the biggest step back

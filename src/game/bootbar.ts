@@ -112,12 +112,28 @@ function stageCurve(behind: number, expectedMs: number, totalMs: number): string
     + `${point(EASE_REACH, 1)}, 1)`;
 }
 
+// ms after which the page is let on though no frame has been drawn (a page in the background)
+const FRAME_WAIT_MAX_MS = 150;
+
+/**
+ * Resolves once a frame has been drawn, or FRAME_WAIT_MAX_MS: a style change made by a script that
+ * then runs for seconds reaches the compositor only when a frame is drawn, so the start waits for
+ * one after it moves the bar.
+ * @returns the promise
+ */
+function frameDrawn(): Promise<unknown> {
+  return Promise.race([nextFrameDrawn(),
+    new Promise((resolve) => setTimeout(resolve, FRAME_WAIT_MAX_MS))]);
+}
+
 /**
  * The start has entered a stage: the bar is brought to the stage's start if it is behind, and
- * eases on toward the stage's end for as long as the stage takes.
+ * eases on toward the stage's end for as long as the stage takes. Resolves once the bar has been
+ * drawn so (at once with no bar: the test tools).
  * @param stage the stage entered
+ * @returns the promise
  */
-export function bootStage(stage: BootStage): void {
+export async function bootStage(stage: BootStage): Promise<void> {
   const boot = takenBar();
   if (!boot) return;
   const index = STAGES.indexOf(stage);
@@ -130,6 +146,7 @@ export function bootStage(stage: BootStage): void {
   const creepMs = (end - now) * (1 - EASE_REACH) / CREEP_PER_SECOND * 1000;
   const totalMs = expectedMs + creepMs;
   boot.screen.progress(end, totalMs, stageCurve((from - now) / (end - now), expectedMs, totalMs));
+  await frameDrawn();
 }
 
 /**
@@ -197,7 +214,7 @@ function keepTimes(boot: BootBar, endMs: number): void {
  *   tap
  */
 export function endBootBar(hasMenu: boolean): void {
-  bootStage('ready');
+  void bootStage('ready');
   const boot = takenBar();
   if (!boot) return;
   const { screen, root } = boot;

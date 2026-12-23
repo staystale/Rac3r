@@ -699,7 +699,9 @@ a share of the bar from the ms it took on this device the last time (`localStora
 them on #bootbar as data-cum / data-ms). The download is read by hand (index.html's module
 script: fetch of /__bundle.js, run from a blob; the bytes so far over the size it had last time,
 `rac3r.bundlebytes`, move the bar up to 97 % of its share); then `main.ts` marks each stage as it
-enters it (`bootStage('world' | 'menu' | 'level')`, 'ready' in `endBootBar`) and the bar eases on the
+enters it (`await bootStage('world' | 'menu' | 'level')`, 'ready' in `endBootBar`; the await lets one
+frame be drawn, as a bar change made by a script that then runs for seconds reaches the compositor
+only with a frame) and the bar eases on the
 compositor toward the stage's end (97 % of it): 85 % of the way in the stage's last ms (1.5 s at
 least), then a creep of 0.4 % of the bar a second for as long as the stage runs, catching up first if
 the bar is behind the stage's start, never going back (`easeTo`). 'ready' follows the warm-up frames left. So the bar moves with the real work and

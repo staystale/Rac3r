@@ -99,7 +99,7 @@
     } catch {
       last = null;
     }
-    const guessMs = [3000, 600, 1500, 800, 2500, 1500];
+    const guessMs = [1900, 900, 3300, 900, 4400, 4000];
     const keptMs = last && Array.isArray(last.ms) && last.ms.length === guessMs.length
       && last.ms.every((ms) => ms > 0) ? last.ms : guessMs;
     const totalMs = keptMs.reduce((sum, ms) => sum + ms, 0);
