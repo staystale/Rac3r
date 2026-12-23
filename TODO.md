@@ -29,9 +29,9 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - GR (worker/runcosts): street races ?streetraces S3-S6 + SPEC LIMITS (NOTES 12-23), shared length rule once GM4 lands.
 - GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
 - GV2: ?realtyres MERGED (0.70 m tyres, walls 0.75 m, thrown wheel on-car size, RIMS on fitted tyre, tread by kind). Open: home rack stacks still old size; frame cost (bench step 6.65 -> 7.79 ms).
-- GT2 (worker/drunk): DRUNK DRIVERS scale slight/very/asleep, fair (no own crashes), picker label.
+- GT2: DRUNK DRIVERS MERGED 0ec8ffd8 (asleep hit ~1 per 100 drifts, small sample - tell owner).
 - GD (worker/codriver2): co-driver audit (every corner called), directions first, re-call after reset, reset lines (owner listens first).
-- GF2 (worker/fly2 33c17274): biome countryside built (desert/dry/mountain/snow, UK unchanged); next: wider blend 300-1100 m, sharp ring picture, live + drive tests, checks. Owner asked about unclear levels.
+- GF2: biome part 1 MERGED 02508337 (wider blend, no desert bushes, owner list). Now: edge band follows the biome (green stripe in Dakar) PRIO=1 for the link; then sharpness, drive test, frame time.
 - OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
 
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
