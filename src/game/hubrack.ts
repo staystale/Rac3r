@@ -8,7 +8,8 @@ import { rackSpots } from '../world/levels/storyhubmap.ts';
 import { LEVEL } from '../world/state.ts';
 import { meanWear } from '../story/tyrebuy.ts';
 import { tyreOf } from '../cars.ts';
-import { brandColourOf } from '../render/tyrebrand.ts';
+import { brandColourOf, fittedBrandColour } from '../render/tyrebrand.ts';
+import { treadOf } from '../render/treadlook.ts';
 import { storyStore, watchStore } from '../story/store.ts';
 import { game, shared } from './state.ts';
 import type { LevelObj } from '../cones/coneTypes.ts';
@@ -34,7 +35,11 @@ function wantedStacks(): LevelObj[] {
   const spots = rackSpots(sets.length);
   return sets.map((set, i): LevelObj => ({ kind: 'tyrestack', x: spots[i][0], y: spots[i][1],
     rot: 0, tyres: HOME_STACK_TYRES, wear: meanWear(set), rack: i, picked: i === pickedSet,
-    brand: brandColourOf(tyreOf(set.tyre)) ?? undefined }));
+    // (?realtyres: the rack's tyres are the track tyres' size, with the set's own brand strip
+    // and tread whether ?tyrebrand is on or not)
+    ...(FIX.realtyres ? { brand: fittedBrandColour(tyreOf(set.tyre)) ?? undefined,
+      tread: treadOf(tyreOf(set.tyre)) }
+      : { brand: brandColourOf(tyreOf(set.tyre)) ?? undefined }) }));
 }
 
 /**
@@ -47,7 +52,8 @@ export function syncHomeRack(): void {
   const have = game.cones.list.filter((obj) => obj.rack !== undefined);
   const same = have.length === want.length && want.every((stack, i) => have[i].x === stack.x
     && have[i].y === stack.y && have[i].wear === stack.wear
-    && have[i].brand === stack.brand && !!have[i].picked === stack.picked);
+    && have[i].brand === stack.brand && have[i].tread === stack.tread
+    && !!have[i].picked === stack.picked);
   if (same) return;
   game.cones.cull((obj) => obj.rack === undefined);
   game.cones.spawn(want);

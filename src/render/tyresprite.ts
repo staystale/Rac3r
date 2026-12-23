@@ -125,6 +125,23 @@ function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
 }
 
 /**
+ * ?realtyres: a home's rack stack is the track tyres' own lying-tyre sprite, scaled by whole
+ * device pixels with hard pixels, so every stack of a row is the same and it matches the track.
+ * @param make the sprite cache
+ * @param cone the stack (its wear, brand and tread)
+ * @param pxPerSpritePx device px one sprite px covers on screen
+ * @returns the sprite, a whole number of device px across
+ */
+function scaledRealStack(make: MakeSprite, cone: RenderCone, pxPerSpritePx: number): ObjSprite {
+  const base = realLyingSprite(make, true, cone);
+  const side = Math.max(base.size, Math.round(base.size * pxPerSpritePx));
+  return make('rack-real|' + side + '|' + realKey(true, cone), side, (ctx) => {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(base.c, 0, 0, side, side);
+  });
+}
+
+/**
  * A tyre stack drawn round at its exact size on screen (a home's rack stack): the same rings as
  * the stack sprite - dark tread rim, sidewall, lighter hub, the hole - painted with arcs at the
  * device pixels it will cover, so no resampling makes one stack differ from another.
@@ -135,6 +152,7 @@ function rollingSprite(make: MakeSprite, cone?: RenderCone): ObjSprite {
  */
 export function roundStackSprite(make: MakeSprite, cone: RenderCone,
   pxPerSpritePx: number): ObjSprite {
+  if (FIX.realtyres) return scaledRealStack(make, cone, pxPerSpritePx);
   const worn = wearLevel(cone.wear), brand = cone.brand;
   const half = Math.max(2, Math.round(8.5 * pxPerSpritePx));
   const key = 'rack-stack|' + half + '|' + worn + (brand ? '|' + brand : '');
@@ -171,6 +189,17 @@ export function roundStackSprite(make: MakeSprite, cone: RenderCone,
 }
 
 /**
+ * The cache key of a real-size lying tyre or stack.
+ * @param stack a stack (else a tyre)
+ * @param cone the tyre (its wear, brand, tread)
+ * @returns the key
+ */
+function realKey(stack: boolean, cone?: RenderCone): string {
+  return 'real-' + (stack ? 'stack' : 'flat') + '|' + wearLevel(cone?.wear) + '|'
+    + ((cone?.tread as TreadKind | undefined) ?? 'road') + (cone?.brand ? '|' + cone.brand : '');
+}
+
+/**
  * ?realtyres: a tyre or stack lying on its side at the real size, by the thrown wheel's own
  * painter: tread ring, sidewall, the brand's arc, the steel rim and its hub, the hole.
  * @param make the sprite cache
@@ -181,9 +210,7 @@ export function roundStackSprite(make: MakeSprite, cone: RenderCone,
 function realLyingSprite(make: MakeSprite, stack: boolean, cone?: RenderCone): ObjSprite {
   const worn = wearLevel(cone?.wear), brand = cone?.brand;
   const tread = (cone?.tread as TreadKind | undefined) ?? 'road';
-  const key = 'real-' + (stack ? 'stack' : 'flat') + '|' + worn + '|' + tread
-    + (brand ? '|' + brand : '');
-  return make(key, REAL_SIZE_PX, (ctx, size) => {
+  return make(realKey(stack, cone), REAL_SIZE_PX, (ctx, size) => {
     drawWheelFace(ctx, size, STOCK_RIM, '', REAL_GEO, brand, tread, WORN_RUBBER[worn] as
       [string, string]);
     if (!stack) return;

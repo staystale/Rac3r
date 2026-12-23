@@ -93,6 +93,7 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     paint: levelObj.paint, bare: levelObj.bare, face: levelObj.face,
     num: levelObj.num, tyres: levelObj.tyres, wear: levelObj.wear, rack: levelObj.rack,
     brand: levelObj.brand ?? lyingBrand(levelObj), picked: levelObj.picked,
+    tread: levelObj.tread,
     // (a placed part or scrap car looks like its car: render/cars.ts carPart, objectsProps.ts)
     ...(levelObj.carId ? { carSpec: spec(levelObj.carId), cutKind: levelObj.kind, cutCorner: 0 }
       : {}),
