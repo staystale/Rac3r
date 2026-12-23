@@ -31,12 +31,13 @@ if (want('garage')) {
     const { page, context } = await open('&menu=1&loadscreen=0', width, height);
     await page.waitForFunction('window.__game.menu', null, { timeout: 120000 });
     await page.waitForTimeout(2000);
-    await page.evaluate(async (id) => {
-      const menu = window.__game.menu, garage = await import('/src/menu/garage.ts');
+    await page.evaluate((id) => {
+      const menu = window.__game.menu;
       menu.profile.active = id;
       menu.profile.towing = { [id]: 'caravan-single' };
-      garage.showGarage(menu);
     }, carId);
+    // (the main menu's GARAGE button opens the Test garage on the car picked)
+    await page.locator('#menu button', { hasText: /GARAGE/ }).first().click();
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}garage-${carId}-${width}x${height}.png` });
     console.log('garage', carId, width, height);
