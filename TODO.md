@@ -6,6 +6,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - PASSED 12-22 (owner, phone): ?saltsplit and ?fluidcool - testlist entries removed 12-23; the switches still to be made the default in a pass round (hashes move then).
 
+- 12-23 NIGHT: two background checks were KILLED FOR LOW MEMORY on the laptop (verify at the testlist trim; the full check fm73 at 798f91a9 = edgeless polish). Not restarted (rule). SERVED = 89fad5b4 (fully checked). 146e7005..798f91a9 (edgeless + testlist trim) merged but UNCHECKED - ask the owner before re-running.
+
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
 - SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
 - SLOW START (GB report, worker/bootload): the phone loads ONE bundle (__bundle.js, 1.6 MB gzip; venue data 0.5 MB of it), not the 35 MB module path my first test measured (correction told to the owner). The 40 % stall is the boot bar's guess (share from the last load, parks at ~0.45) while the MENU RACE's level + AI line build (5-12 s at CPU x4: covers/patches 1.3 s, line smoothing 2.2 s); the bundle is re-downloaded every load (no-store). MORNING ASK: (A) bar keeps moving honestly; (B) serve.mjs: ETag/no-cache (repeat load ~0) + brotli (-23 %) - needs the owner's OK (his server); (C) lazy venue data (-32..46 % bundle, bigger change); also whether to make the menu race build lighter/later.
