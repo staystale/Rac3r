@@ -17,13 +17,13 @@ try {
       paint(element.getContext('2d'), size);
       return { c: element, size };
     };
-    const scales = [0.8, 1.22, 2, 3];
+    const scales = [0.8, 1.22, 1.8, 2.5];
     const sheet = document.createElement('canvas');
     sheet.width = 4 * 60; sheet.height = 60;
     const g = sheet.getContext('2d');
     g.fillStyle = '#b8b4aa'; g.fillRect(0, 0, sheet.width, sheet.height);
     const sizes = scales.map((scale, index) => {
-      const sprite = sprites.roundStackSprite(make, { wear: 0.3, brand: '#e0301e', tyres: 4 }, scale);
+      const sprite = sprites.roundStackSprite(make, { wear: 0.4875, brand: '#9aa0aa', tread: 'road', tyres: 4, rack: 0 }, scale);
       g.drawImage(sprite.c, index * 60 + 4, 4);
       return `${scale}: ${sprite.size}px`;
     });
