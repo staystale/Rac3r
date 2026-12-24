@@ -40,10 +40,12 @@ export function rampTune(diff: number, rep: number, key: number): AiTune {
     aggression: lerp(FLOOR_AGGRESSION, ceiling.aggression), risk: lerp(FLOOR_RISK, ceiling.risk) };
 }
 
-// the field's skill words by the drivers' mean skill, and its style words by their mean aggression
-const SKILL_WORDS: [number, string][] = [[0.2, 'ROOKIES'], [0.3, 'WEEKENDERS'], [0.42, 'LOCALS'],
-  [0.54, 'REGULARS'], [0.66, 'HOT SHOTS'], [0.78, 'VETERANS'], [Infinity, 'PROS']];
+// the field's skill words by its place on its own difficulty's ramp (equal sevenths), and its
+// style words by the drivers' mean aggression
+const SKILL_WORDS = ['ROOKIES', 'WEEKENDERS', 'LOCALS', 'REGULARS', 'HOT SHOTS', 'VETERANS',
+  'PROS'];
 const STYLE_WORDS: [number, string][] = [[0.35, 'CLEAN'], [0.55, 'ROUGH'], [Infinity, 'DIRTY']];
+type Driver = ReturnType<typeof aiTraits>;
 
 /** The words of a field: its skill, and its style. */
 export interface FieldWords { skill: string; style: string }
@@ -52,18 +54,26 @@ const wordOf = (table: [number, string][], value: number): string => (table.find
   value < under) ?? table[table.length - 1])[1];
 
 /**
- * The words of the field the dials will deal: the mean skill and aggression of its real drivers.
+ * The words of the field the dials will deal: the skill word from where the real drivers' mean
+ * skill sits between the same deal at rep 0 and at rep 1000; the style word from their mean
+ * aggression.
  * @param diff the difficulty row it is dealt on, 0..4
  * @param tune the dials
  * @param rivals the cars against you
- * @param seed the deal's seed
+ * @param seed the deal's seed, also the event key the ramp varies from
  * @returns the words
  */
 export function fieldWords(diff: number, tune: AiTune, rivals: number, seed: number): FieldWords {
-  const drivers = Array.from({ length: rivals }, (unused, i) => aiTraits(diff, i, rivals, seed,
-    tune));
-  const mean = (read: (driver: typeof drivers[number]) => number) => drivers.reduce((sum,
-    driver) => sum + read(driver), 0) / Math.max(1, drivers.length);
-  return { skill: wordOf(SKILL_WORDS, mean((driver) => driver.skill)),
-    style: wordOf(STYLE_WORDS, mean((driver) => driver.aggression)) };
+  const meanOf = (dials: AiTune, read: (driver: Driver) => number) => {
+    const drivers = Array.from({ length: rivals }, (unused, i) => aiTraits(diff, i, rivals, seed,
+      dials));
+    return drivers.reduce((sum, driver) => sum + read(driver), 0) / Math.max(1, drivers.length);
+  };
+  const skillOf = (driver: Driver) => driver.skill;
+  const low = meanOf(rampTune(diff, 0, seed), skillOf);
+  const span = meanOf(rampTune(diff, REP_CEILING, seed), skillOf) - low;
+  const share = span > 0 ? Math.min(1, Math.max(0, (meanOf(tune, skillOf) - low) / span)) : 0;
+  const rank = Math.min(SKILL_WORDS.length - 1, Math.floor(share * SKILL_WORDS.length));
+  return { skill: SKILL_WORDS[rank],
+    style: wordOf(STYLE_WORDS, meanOf(tune, (driver) => driver.aggression)) };
 }
