@@ -143,3 +143,13 @@ deals (story/stickerdeals.ts) and the rep tiers (LOCAL, NATIONAL, BIG, TOP) are 
     rallycross, national rallies, touring cars; GT from 500; Pikes Peak around 500 or a bit after.
     600-800 WRC and Dakar. 800-1000 F1, more Dakar, full WRC championships, high-end track races
     in seriously tuned road cars. Pad out hill climbs, tracks and maybe cars for the progression.
+12. EVENTS TABLE ANSWERS (owner 12-24, on docs/specs/story-events-table.md section 7):
+    ARDS TEST CAR: not your own car - you are GIVEN a sporty car above what you can afford,
+    mid-to-high range, one you won't drive for a while (a fast parody saloon/coupe); maybe a small
+    hire fee on the day or per track (to confirm). SEASON 2 FEE: half. BRACKETS: slightly wider car
+    brackets, ideally 7-20 car grids, especially early (more cars = less likely to come last).
+    HILL CLIMBS work like rally events: rivals' cars appear on the hill ahead of you if they
+    started ahead (as Test mode hill climbs and rallies do now), placed by time against that field,
+    so prizes and rep work as normal. CAREER FEEL: for about the first 20 races you are a little
+    underpowered - your first cars are stock or sub-stock, the rivals stock or with some upgrades
+    (game/aiupgrades.ts within the event's spec) - so you feel the progression as you upgrade.
