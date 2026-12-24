@@ -9,7 +9,7 @@ import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
 import { fallAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
-import { addStrip, ensureHubStyle } from './storystrip.ts';
+import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
 import { bindStoryCars, homeCar } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
@@ -23,7 +23,7 @@ import type { HomeWays } from './storyscreens.ts';
 export interface HomeMore { code: () => void; restart: () => void }
 
 // px: the caption's height (it sits under the scene's free area), the strip's
-const CAPTION_PX = 58, STRIP_PX = 54;
+const CAPTION_PX = 58;
 
 // px: the tap laid over the scene on your vehicle
 const TAP_CAR = { w: 130, h: 80 };
@@ -123,7 +123,7 @@ function addCaption(menu: Menu): HTMLElement {
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   hint: HTMLElement | null; tap: HTMLElement }): void {
-  const size = menu.api.hub!.size(), landscape = size.w > size.h;
+  const size = menu.api.hub!.size(), landscape = size.w > size.h, STRIP_PX = stripHeight(landscape);
   // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
   const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
     top: pieces.menuBox.offsetTop };
@@ -159,7 +159,8 @@ function renderHome(menu: Menu): void {
     hub.zoomOut();
     comeHome(menu, () => renderHome(menu));
   }));
-  rowButton(menu, menuBox, 'EVENTS', eventsNext(), () => showEvents(menu, way), 'cat go big');
+  rowButton(menu, menuBox, 'EVENTS', eventsNext(), () => showEvents(menu, way),
+    'cat go big pick');
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   const shop = () => (FIX.flogger ? showFlogger(menu, way) : showNext(menu, 'BUY & SELL',
