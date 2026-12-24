@@ -301,9 +301,9 @@ function drawEffects(ctx: RenderCtx, game: RenderGame, wallDt: number) {
     ctx.addSmoke(car, game.marks, wallDt, true);
   }
   sprayTanker(ctx.addTankSpray, game.car, wallDt);
+  const trailers = effectTrailers(game.car);   // (no engine: no exhaust or smoke)
   const effectCars = [
-    game.car,
-    ...effectTrailers(game.car),
+    game.car, ...trailers,
     ...(game.ai || []).map((rival) => rival.car),
     ...(game.traffic
       ? game.traffic.cars.filter((vehicle) => vehicle.dmg
@@ -312,7 +312,7 @@ function drawEffects(ctx: RenderCtx, game: RenderGame, wallDt: number) {
   ].filter(onGround);
   ctx.setAirCars(effectCars);   // the cars stirring the air (render/airflow.ts)
   for (const car of effectCars) {
-    ctx.addEngineSmoke(car, wallDt, car !== game.car);   // not yours: AI or traffic (?aipuffs)
+    if (!trailers.includes(car as never)) ctx.addEngineSmoke(car, wallDt, car !== game.car);
     ctx.addChips(car);
     ctx.addSparks(car, wallDt);
   }
