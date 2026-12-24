@@ -332,6 +332,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'live clock time and the night pay is the clock\'s.',
   },
   {
+    id: 'storyevents',
+    added: '2026-12-24',
+    name: 'Story highway runs and street races: countryside motorways first, the rest with rep',
+    where: 'Test link + &story=1&storyhub=1&storymoney=1&storyevents=1: STORY, EVENTS',
+    try: 'Look at the HIGHWAY RUN and STREET RACE offers over a few days or reps. The first run is '
+      + 'still the countryside motorway. At rep 0 every offer is COUNTRYSIDE, mostly MOTORWAY with '
+      + 'some INTERSTATE. DUAL C/WAY joins at rep 100, WALLED and SINGLE LANE at 150, GETAWAY '
+      + 'STOCKHOLM at 300, DEAF VALLEY at 500. No banner: the offers just widen.',
+    wrong: 'A single lane, walled or city offer at rep 0, a different first run, an offer that '
+      + 'changes on a reload, anything different without the switch.',
+  },
+  {
     id: 'hwtraffic',
     added: '2026-12-22',
     name: 'Test highway: TRAFFIC MIX and TRAFFIC DRIVING pickers',

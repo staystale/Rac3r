@@ -6,7 +6,7 @@
 // Every number and name here is a PROPOSAL for the owner. No DOM: node tests it
 // (tools/storysavecheck.mjs).
 import { addPayment, moveMoney, payFromPrize } from './bank.ts';
-import { DIFF_PAY, OFFER_SLOTS, ROADS, SCENERY_REP, NAME_MAX, codeOf, offerTiming, pickLength }
+import { DIFF_PAY, OFFER_SLOTS, NAME_MAX, codeOf, offerTiming, pickLength, pickRoadScenery }
   from './highwayrun.ts';
 import { seededRandom } from './storyday.ts';
 import { tuneOf } from '../ai/tune.ts';
@@ -265,9 +265,7 @@ StreetVersion {
   const paidKind: PaidKind = kindPick < 0.35 ? 'top3' : kindPick < 0.7 ? 'half' : 'all';
   const paidPlaces = placesOf(paidKind, field);
   const traffic = Math.round(random() * 8) / 10, litter = Math.round(random() * 10) / 10;
-  const road = ROADS[Math.floor(random() * ROADS.length)];
-  const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
-  const scenery = open[Math.floor(random() * open.length)][0];
+  const { road, scenery } = pickRoadScenery(random, save.rep);
   const specClass = drawSpec(random, save, key);
   const spread = 0.9 + 0.2 * random(), feeShare = FEE_LOW + (FEE_HIGH - FEE_LOW) * random();
   const prize = Math.round((PRIZE_FLAT + PRIZE_PER_KM * length) * (1 + FIELD_PAY * (rivals

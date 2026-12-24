@@ -8,6 +8,7 @@
 // the owner. No DOM: node tests it (tools/storysavecheck.mjs).
 import { addPayment, payFromPrize } from './bank.ts';
 import { seededRandom } from './storyday.ts';
+import { FIX } from '../core/fixes.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
 /** The id kept in the save's done list once the first run is finished. */
@@ -198,6 +199,45 @@ export const ROADS = ['motorway', 'interstate', 'dual', 'walled', 'twisty'];
 export const SCENERY_REP: [string, number][] = [['countryside', 0], ['stockholm', 30],
   ['canyon', 80]];
 
+// THE HIGHWAY LADDER (?storyevents; owner 12-24: countryside motorways first, single lane harder
+// so later, Stockholm and the far scenery much later; no banner, the offers just widen): each
+// road and scenery as [key, the rep it opens at, its weight once open]. All a PROPOSAL.
+export const ROAD_REP: [string, number, number][] = [['motorway', 0, 10], ['interstate', 0, 2],
+  ['dual', 100, 4], ['walled', 150, 4], ['twisty', 150, 4]];
+export const SCENERY_LADDER: [string, number, number][] = [['countryside', 0, 10],
+  ['stockholm', 300, 3], ['canyon', 500, 3]];
+
+/**
+ * One key from a ladder, by weight, among those open at a rep.
+ * @param ladder the keys with the rep that opens each and the weight once open
+ * @param rep the player's rep
+ * @param roll a random number, 0 up to 1
+ * @returns the key
+ */
+export function pickRung(ladder: [string, number, number][], rep: number, roll: number): string {
+  const open = ladder.filter(([, need]) => rep >= need);
+  let pick = roll * open.reduce((sum, [, , weight]) => sum + weight, 0);
+  return (open.find(([, , weight]) => (pick -= weight) < 0) ?? open[0])[0];
+}
+
+/**
+ * An offer's road and scenery (two draws, in this order). With ?storyevents the ladders above;
+ * without, every road evenly and the sceneries open at SCENERY_REP evenly.
+ * @param random the seeded source
+ * @param rep the player's rep
+ * @returns the road and scenery keys
+ */
+export function pickRoadScenery(random: () => number, rep: number): { road: string;
+  scenery: string } {
+  if (FIX.storyevents) {
+    return { road: pickRung(ROAD_REP, rep, random()),
+      scenery: pickRung(SCENERY_LADDER, rep, random()) };
+  }
+  const road = ROADS[Math.floor(random() * ROADS.length)];
+  const open = SCENERY_REP.filter(([, need]) => rep >= need);
+  return { road, scenery: open[Math.floor(random() * open.length)][0] };
+}
+
 /** The game clock as the offer reads it: the hour (0-24) and whether it is dark. */
 export interface ClockNow { hour: number; isNight: boolean }
 // no clock (the node tests, the clock off): midday
@@ -328,10 +368,8 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
   const spec = { code: codeOf(distance), isNight: now.isNight,
     traffic: Math.max(drawn.traffic, extra.traffic ?? 0),
     litter: Math.max(drawn.litter, extra.litter ?? 0) };
-  // (the road and its scenery after the rest: the scenery from those open at this rep)
-  const road = ROADS[Math.floor(random() * ROADS.length)];
-  const open = SCENERY_REP.filter(([, need]) => save.rep >= need);
-  const scenery = open[Math.floor(random() * open.length)][0];
+  // (the road and its scenery after the rest)
+  const { road, scenery } = pickRoadScenery(random, save.rep);
   return { isFirst: false, key, expires,
     name: mood.name, mood: mood.mood, finishCode: codeOf(distance), km: distance, road, scenery,
     traffic: spec.traffic, litter: spec.litter, isNight: now.isNight, hour: now.hour,

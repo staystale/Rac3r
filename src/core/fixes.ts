@@ -290,6 +290,11 @@ export const FIX = {
   // EARLY) and LOANS (the limit set by rep, three terms stated up front) (story/bank.ts,
   // menu/storybank.ts); the strip's LOAN figure shows what is owed; off, the "comes next" screen
   storybank: atLoad('storybank') && atLoad('storyhub') && atLoad('story'),
+  // ?storyevents=1 (needs ?story=1; owner 12-24; docs/specs/story-events-next.md item 11): the
+  // Story highway runs and street races draw their road and scenery from the rep ladder
+  // (story/highwayrun.ts ROAD_REP, SCENERY_LADDER): countryside motorways first, the rest widen
+  // with rep, no banner; off, every road evenly and the sceneries of SCENERY_REP
+  storyevents: atLoad('storyevents') && atLoad('story'),
   // ?storymoney=1 (needs ?storybank=1; owner 12-22; docs/specs/upgrades.md "Prices"): in
   // Story the garage BUYS: a part costs the agreed upgrade price from your money (greyed with its
   // price when you cannot pay), is kept on the owned car and is a BARCLUNKS line; taking a part
