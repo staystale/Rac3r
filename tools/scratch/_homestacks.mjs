@@ -119,6 +119,24 @@ if (part === 'rack') {
   }
 }
 
+if (part === 'compare') {
+  // the rack beside a trackside stack (a loose stack with no rack place) at the same zoom
+  const { page, context } = await openHome(844, 390, 5, '&night=0&hubcar=' + CAR);
+  await page.evaluate(() => {
+    const first = window.__game.cones.list.find((obj) => obj.rack !== undefined);
+    // beside the row by world coordinates: one plain and one with the first stack's brand
+    window.__game.cones.spawn([
+      { kind: 'tyrestack', x: first.x + 4.5, y: first.y, rot: 0, tyres: 4 },
+      { kind: 'tyrestack', x: first.x + 6, y: first.y, rot: 0, tyres: 4, brand: first.brand }]);
+  });
+  await page.waitForTimeout(1500);
+  const [cx, cy, cw, ch] = (process.env.CLIP || '0,0,844,390').split(',').map(Number);
+  await page.screenshot({ path: `${OUT}compare${EXTRA.replace(/\W/g, '')}.png`,
+    clip: { x: cx, y: cy, width: cw, height: ch } });
+  console.log('compare', JSON.stringify(await stacksAt(page)));
+  await context.close();
+}
+
 if (want('cost')) {
   // the rAF callbacks' own time (ms a frame), 0 sets then 20 sets, alternating, CPU x CPU
   const rows = {};

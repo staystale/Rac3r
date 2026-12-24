@@ -13,10 +13,6 @@ import type { TreadKind } from './treadlook.ts';
 export const SPOKES = ['five', 'mesh', 'split', 'dish'];
 // the rim a car without its own colour has (the old loose tyre's grey)
 export const STOCK_RIM = '#6b6f7a';
-// the steel centre of a small lying tyre: this share of the rim's radius
-const STEEL_CENTRE_SHARE = 0.85;
-// a rim this small (px) keeps its steel whole, no hole
-const SMALL_RIM_PX = 2.6;
 // the loose tyre's own colours (render/objects.ts tyreSprite)
 const TYRE = '#0f1014', WALL = '#2a2c33', HUB = '#1d1f25';
 
@@ -133,18 +129,4 @@ export function drawWheelFace(ctx: CanvasRenderingContext2D, size: number, rim =
     spokes(ctx, size, arms, [hole, reach], rim);
   } else paintDisc(ctx, size, rimR * 0.71, HUB);
   paintDisc(ctx, size, hole, null);
-}
-
-/**
- * Repaints a lying tyre's middle as a light steel disc with a small hole, so a small face reads
- * as a round tyre round a bright rim (the home rack's stacks, a few pixels across).
- * @param ctx the canvas
- * @param size the grid's side, px
- * @param geo the face
- * @param col the steel colour
- */
-export function paintSteelCentre(ctx: CanvasRenderingContext2D, size: number, geo: WheelGeo,
-  col: string): void {
-  paintDisc(ctx, size, geo.rimR * STEEL_CENTRE_SHARE, col);
-  if (geo.rimR > SMALL_RIM_PX) paintDisc(ctx, size, geo.rimR * 0.28, null);
 }

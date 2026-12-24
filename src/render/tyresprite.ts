@@ -4,7 +4,7 @@ import { SPRITE_PPM } from "./shared.ts";
 import { FIX } from "../core/fixes.ts";
 import { TYRE_DIA_M, TYRE_RIM_SHARE } from "../core/tyresize.ts";
 import {
-  STOCK_RIM, drawWheelFace, faceSize, paintDisc, paintSteelCentre, realWheel,
+  STOCK_RIM, drawWheelFace, faceSize, paintDisc, realWheel,
 } from "./wheelface.ts";
 import type { WheelGeo } from "./wheelface.ts";
 import { treadStrip } from "./treadlook.ts";
@@ -81,8 +81,6 @@ function realBareSprite(make: MakeSprite, stack: boolean): ObjSprite {
 const REAL_GEO = realWheel(TYRE_DIA_M, TYRE_DIA_M * TYRE_RIM_SHARE, SPRITE_PPM);
 const REAL_SIZE_PX = faceSize(REAL_GEO), REAL_OUTER_PX = REAL_GEO.outer;
 
-// the rack stack's steel centre: light, so a small stack reads as a tyre round a bright rim
-const RACK_STEEL = '#a6acb8';
 // a rack stack this many px across or fewer is drawn as the plain tiny disc
 const TINY_STACK_PX = 9;
 
@@ -163,12 +161,12 @@ function scaledRealStack(make: MakeSprite, cone: RenderCone, pxPerSpritePx: numb
   const size = Math.max(5, faceSize(geo));
   if (size <= TINY_STACK_PX) return tinyRealStack(make, cone, size, geo.outer);
   return make('rack-real|' + size + '|' + realKey(true, cone), size,
-    (ctx) => paintRealTyre(ctx, size, geo, true, cone, true));
+    (ctx) => paintRealTyre(ctx, size, geo, true, cone));
 }
 
 /**
- * ?realtyres: a rack stack only a few pixels across: a dark ring, a whole light steel centre
- * and one pixel of the brand colour on the ring (a wheel face has no room at this size).
+ * ?realtyres: a rack stack only a few pixels across: the face painter's colours (the rubber's
+ * two, the stock rim) and the brand's arc on the sidewall (a full face has no room at this size).
  * @param make the sprite cache
  * @param cone the stack (its wear and brand)
  * @param size the pixels across the grid
@@ -183,9 +181,12 @@ function tinyRealStack(make: MakeSprite, cone: RenderCone, size: number,
     const half = Math.max(2.5, outer), mid = (size - 1) / 2;
     paintDisc(ctx, size, half, WORN_RUBBER[worn][0]);
     paintDisc(ctx, size, half - 1, WORN_RUBBER[worn][1]);
-    paintDisc(ctx, size, half - 1.6, RACK_STEEL);
-    ctx.fillStyle = brand ? toneBrand(brand, '#2a2c33') : '#f2c94c';
-    ctx.fillRect(Math.round(mid + half * 0.4), Math.round(mid - half) + 1, 1, 1);
+    paintDisc(ctx, size, half - 1.6, STOCK_RIM);
+    if (brand) paintBrandArc(ctx, size, half - 0.8, brand);
+    else {
+      ctx.fillStyle = '#f2c94c';
+      ctx.fillRect(Math.round(mid + half * 0.4), Math.round(mid - half) + 1, 1, 1);
+    }
   });
 }
 
@@ -269,11 +270,10 @@ function realLyingSprite(make: MakeSprite, stack: boolean, cone?: RenderCone): O
  * @param cone the tyre (its wear, brand, tread)
  */
 function paintRealTyre(ctx: CanvasRenderingContext2D, size: number, geo: WheelGeo,
-  stack: boolean, cone?: RenderCone, isSteelCentre = false): void {
+  stack: boolean, cone?: RenderCone): void {
   const brand = cone?.brand, tread = (cone?.tread as TreadKind | undefined) ?? 'road';
   drawWheelFace(ctx, size, STOCK_RIM, '', geo, brand, tread, WORN_RUBBER[wearLevel(cone?.wear)] as
     [string, string]);
-  if (isSteelCentre) paintSteelCentre(ctx, size, geo, RACK_STEEL);
   if (!stack) return;
   const mid = (size - 1) / 2, wide = Math.max(1, Math.round(geo.outer / 6));
   ctx.fillStyle = '#4a4e58';
