@@ -37,8 +37,8 @@ function offers(): StreetVersion[] {
  */
 function paidWords(version: StreetVersion): string {
   const field = version.rivals + 1;
-  return version.paidKind === 'all' ? 'ALL ' + field + ' PAID' : (version.paidKind === 'top3'
-    ? 'TOP 3' : 'TOP ' + version.paidPlaces) + ' OF ' + field;
+  return version.paidKind === 'all' ? 'ALL PAID' : (version.paidKind === 'top3'
+    ? 'TOP 3' : 'TOP ' + version.paidPlaces) + ' OF ' + field + ' PAID';
 }
 
 /**
@@ -75,10 +75,11 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
     + 'ANOTHER OF YOUR CARS IN THE GARAGE', 'sub');
   for (const version of list) {
     const why = reasons[list.indexOf(version)];
-    rowButton(menu, panel, version.name, (version.spec || 'OPEN CLASS') + ' · ' + version.rivals
-      + ' RIVALS · ' + version.km + ' KM · ' + paidWords(version) + ' · FEE ' + pounds(version.fee)
-      + ' · WIN ' + pounds(version.pay),
-    () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go', why);
+    // (two short lines: the race, then the money)
+    rowButton(menu, panel, version.name, version.rivals + ' RIVALS · ' + version.km + ' KM · '
+      + (version.spec || 'OPEN') + ' CLASS\nWIN ' + pounds(version.pay) + ' · ' + paidWords(version)
+      + ' · ENTRY ' + pounds(version.fee),
+    () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
   }
   addButton(menu, panel, '◀ BACK', back);
 }
@@ -127,7 +128,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
   addFact(box, 'PRIZES', version.ladder.slice(0, 3).map((prize, i) => (i + 1) + ': '
     + pounds(prize)).join('  ') + (version.paidPlaces > 3 ? '  ... LAST PAID: '
     + pounds(version.ladder[version.paidPlaces - 1]) : ''));
-  addFact(box, 'ENTRY FEE', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
+  addFact(box, 'ENTRY', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
   addFact(box, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
     version.repLadder.length - 1]);
 }

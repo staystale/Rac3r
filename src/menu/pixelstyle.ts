@@ -109,7 +109,8 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 #menu .podium .step { background: ${DULL}; color: #ff7a2a; font-family: R3Head, monospace; }
 #menu .cat.passed .nm, #menu .cat.passed .k { color: #4fd8ff; }
 /* a list of offers on orange rows: the second line in the button's own dark ink */
-#menu .cat.pick .k { color: ${MENU_COL.button.hot.ink}; opacity: 1; font-size: 14px; }
+#menu .cat.pick .k { color: ${MENU_COL.button.hot.ink}; opacity: 1; font-size: 14px;
+  white-space: pre-line; }
 #menu .test .nm { color: #4fd8ff; } #menu .test .ln b { color: #ff7a2a; font-size: 15px; }
 #menu .lift { background: #17141b; }
 #menu .logo { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto;
