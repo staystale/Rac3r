@@ -16,6 +16,8 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
 
+## MORNING 12-24 FOR THE OWNER: served a45c75b3. NEW to test: ?hudrig camera (car+trailer clear of controls, centred on highways), Story home 2nd row (alarm clock + name), DRIVERS row on run/race panels (styles really used), landscape pre-run fit, street race fixes (HUD gap, last = -1 rep, readable cards), ?careerramp (ramp, labels, payouts - proven to ACCEPT: rep 0 win £625, rep 1000 win £62,500). Link = previous + &hudrig=1&careerramp=1. QUESTIONS: drunk strength (remind); hub clock still at home - should time pass at home?; early 9-car win £720 vs his ~£500; GAME top field tops at HOT SHOTS (PROS only on Real); highway time bonus tiers (+25/50/100 %); Story events 10 Qs; itch (not yet).
+
 ## OWNER ASLEEP 12-24 ~00:50 - work overnight; DuckDuckGo CLOSED 02:31 as OK-d (graceful close ignored; stopped by its main PID 17868; free RAM 1.6 GB after); morning: one link + test notes + questions (REMIND drunk drivers testing; hub clock stands still at home (game clock runs only while driving) - should time pass at home?; time bonus tiers, Story events 10 Qs, drunk strength, payout table with new prize scale, camera result)
 
 ## 00000. HANDOVER 12-23 END OF DAY (foreman) - resume from here
