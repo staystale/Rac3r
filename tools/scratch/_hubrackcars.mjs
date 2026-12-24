@@ -10,8 +10,8 @@ const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homec
   + '&storybank=1&menu=1&loadscreen=0&noaudio=1';
 const TYRES = ['pre-spun', 'all-season', 'mud-plugger', 'road-sport', 'semi-slick'];
 const levels = { engine: 5, body: 3, suspension: 4, drivetrain: 4, quality: 8 };
-const MODELS = ['hatch-fwd', 'hatch-rwd', 'road', 'rally', 'rx', 'drift', 'offroad', 'oval', 'single',
-  'lab'];
+const MODELS = ['hatch-fwd', 'hatch-rwd', 'saloon-rwd', 'wrz-awd', 'estate-4x4', 'muscle-rwd',
+  'rally-4x4', 'track-rwd', 'mini-fwd', 'seven-420r'];
 const storeOf = (count) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 20000, rep: 4,
   licences: ['driving'], done: ['tc5', 'hw-first'], tried: true, started: true,
   owned: MODELS.slice(0, count).map((carId, index) => ({ id: 'c' + index,
@@ -28,7 +28,7 @@ const press = async (page, text) => {
 };
 
 try {
-  for (const count of [2, 10]) for (const [width, height] of [[390, 844], [844, 390]]) {
+  for (const count of [10]) for (const [width, height] of [[390, 844], [844, 390]]) {
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
       hasTouch: true });
     await context.addInitScript((arg) => {
