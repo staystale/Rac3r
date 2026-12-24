@@ -6,7 +6,7 @@ import { isFpsShown } from './fpstoggle.ts';
 import { loadLine, type CargoLoad } from '../physics/cargoloose.ts';
 import { engineDeathText } from '../physics/enginedeath.ts';
 import { HUDCOL } from './hudpalette.ts';
-import { MARGIN, drawHudPanel, drawHudLabel, drawHudRound } from './widgets.ts';
+import { MARGIN, drawHudPanel, drawHudLabel, drawHudRound, drawHudRow } from './widgets.ts';
 import type { HudState, HudCar, HudGame } from './hudtypes.ts';
 import type { HudRects } from './layout.ts';
 import { HEAT_ROW_H } from './layout.ts';
@@ -144,10 +144,8 @@ export function drawHudFps(ctx: CanvasRenderingContext2D, game: HudGame, rects: 
       col = (value: number) => (value < 30 ? HUDCOL.fpsLow : value < 50 ? HUDCOL.fpsMid
         : HUDCOL.fpsOk);
     drawHudPanel(ctx, fpsRect, { fill: HUDCOL.stripFill });
-    drawHudLabel(ctx, Math.round(game.fps) + ' FPS', fpsRect.x + 8, fpsRect.y + fpsRect.h / 2,
-      { size: 10, weight: 800, col: col(game.fps) });
-    drawHudLabel(ctx, 'LOW ' + Math.round(fpsLow), fpsRect.x + fpsRect.w - 8,
-      fpsRect.y + fpsRect.h / 2,
-      { size: 10, weight: 800, align: 'right', col: col(fpsLow) });
+    drawHudRow(ctx, fpsRect, fpsRect.y + fpsRect.h / 2,
+      { text: Math.round(game.fps) + ' FPS', style: { size: 10, weight: 800, col: col(game.fps) } },
+      { text: 'LOW ' + Math.round(fpsLow), style: { size: 10, weight: 800, col: col(fpsLow) } });
   }
 }

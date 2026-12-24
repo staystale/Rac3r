@@ -76,6 +76,16 @@ async function label() {
     await context.close();
   }
 }
+async function lights() {
+  for (const [name, size] of [['up', { width: 390, height: 844 }], ['wide', { width: 844, height: 390 }], ['small', { width: 360, height: 640 }]]) {
+    const { context, page } = await open({ owned: [{ id: 'c1', carId: 'hatch-fwd', condition: 'good', levels: LV(4) }] }, size);
+    await home(page); await tap(page, /^EVENTS/); await tap(page, /HIGHWAY RUN/);
+    if (!(await page.locator('#menu button:visible', { hasText: 'START RUN' }).count())) { await page.locator('#menu button.cat:visible').first().click(); await page.waitForTimeout(1000); }
+    await tap(page, /START RUN/, 0);
+    await page.waitForFunction(() => window.__game.start?.on && !window.__game.start.green && window.__game.mode === 'session' && !document.querySelector('#menu')?.innerText, null, { timeout: 60000 }).catch(() => {});
+    await page.waitForTimeout(6000); await shot(page, 'l-' + name); await context.close();
+  }
+}
 async function sellOwing() {
   const { context, page } = await open({ money: 0, owned: [
     { id: 'c2', carId: 'hatch-fwd', condition: 'fair', levels: LV(3), owed: 900, hurt: [1, 1, 1, 1] }] });
@@ -178,7 +188,7 @@ async function race() {
   await shot(page, 'c3-end'); console.log('RACE END:', await text(page));
   await context.close();
 }
-const all = { money, sellOwing, strip, run, street, race, twins, label };
+const all = { money, sellOwing, strip, run, street, race, twins, label, lights };
 for (const job of jobs.length ? jobs : Object.keys(all)) {
   console.log('\n=== ' + job);
   try { await all[job](); } catch (err) { console.log('STOPPED', job, String(err).slice(0, 400)); }

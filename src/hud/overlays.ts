@@ -5,6 +5,10 @@ import { drawHudPanel, drawHudLabel } from './widgets.ts';
 import { HUDCOL } from './hudpalette.ts';
 import { fineMark } from './heat.ts';
 import type { HudState, HudFlow, HudStart, HudGame } from './hudtypes.ts';
+import type { HudRect } from './widgets.ts';
+
+// css px: the start lights' distance under the top-right column
+const LIGHTS_GAP_PX = 8;
 
 /**
  * Draw the TUNE panel: rows, +/- buttons, tyre HUD toggle and reset.
@@ -63,13 +67,15 @@ function startLightsText(start: HudStart, green: boolean, litCount: number) {
  * @param game
  * @param width
  * @param height
+ * @param column the lowest box of the top-right column: the lights go under it where they would
+ * cover the column
  * @returns {void}
  */
 // START LIGHTS: three big lights at the top-centre, reds one per second with 3-2-1, then all
 // GREEN + GO! (held 1.2 s, then gone). Squares with a dark rim (pixel style), a glow when lit.
 // Rolling start: "ROLLING START" under red until the green.
 export function drawHudLights(ctx: CanvasRenderingContext2D, game: HudGame, width: number,
-  height: number) {
+  height: number, column: HudRect) {
   const start = game.start;
   if (!start || !start.on) return;
   const sinceGreen = start.green ? start.t - start.tGreen : -1;
@@ -82,7 +88,9 @@ export function drawHudLights(ctx: CanvasRenderingContext2D, game: HudGame, widt
   const lightSize = Math.round(Math.min(width, height) * 0.11),
     gap = Math.round(lightSize * 0.35), boxWidth = 3 * lightSize + 2 * gap + 2 * gap,
     boxHeight = lightSize + 2 * gap;
-  const boxX = Math.round(width / 2 - boxWidth / 2), boxY = Math.round(height * 0.2);
+  const boxX = Math.round(width / 2 - boxWidth / 2), place = Math.round(height * 0.2);
+  const boxY = boxX + boxWidth > column.x
+    ? Math.max(place, column.y + column.h + LIGHTS_GAP_PX) : place;
   drawHudPanel(ctx, { x: boxX, y: boxY, w: boxWidth, h: boxHeight },
     { fill: HUDCOL.cardFill, stroke: HUDCOL.cardEdge });
   drawHudLightSquares(ctx, { x: boxX, y: boxY, gap, size: lightSize }, green, litCount);

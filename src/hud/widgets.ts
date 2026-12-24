@@ -13,7 +13,9 @@ export const DIAGRAM_H = 50;      // css px: the tyre / damage diagram under the
 export interface HudRect { x: number; y: number; w: number; h: number; label?: string }
 /** A HUD label's style. */
 export interface LabelStyle { size?: number; col?: string; align?: 'left' | 'center' | 'right';
-  weight?: number; maxW?: number }
+  weight?: number; maxW?: number;
+  /** drawn instead when the text cannot fit maxW even at the smallest size */
+  short?: string }
 /** What a top-row button reads of the audio (it greys MUTE). */
 interface MuteAudio { muted: boolean; volume: number }
 
@@ -24,9 +26,9 @@ interface MuteAudio { muted: boolean; volume: number }
  */
 export function fmtTime(seconds: number): string {
   if (!seconds || seconds <= 0) return '0:00.00';
-  const minutes = Math.floor(seconds / 60);
-  const sec = Math.floor(seconds % 60);
-  const centis = Math.floor((seconds % 1) * 100);
+  // (rounded once, to whole hundredths: every screen shows a time the same)
+  const total = Math.round(seconds * 100), centis = total % 100;
+  const minutes = Math.floor(total / 6000), sec = Math.floor(total / 100) % 60;
   return `${minutes}:${String(sec).padStart(2, '0')}.${String(centis).padStart(2, '0')}`;
 }
 
@@ -128,22 +130,63 @@ export function drawHudPanel(ctx: CanvasRenderingContext2D, rect: HudRect,
  * @param text the text
  * @param x where, css px
  * @param y its middle, css px
- * @param style size, col, align, weight, maxW
+ * @param style size, col, align, weight, maxW, short
  */
 // maxW: shrink the font until the text fits (long car names: "Lamburghini Hurrikan" ran into TUNE
 // and the drive tag)
 export function drawHudLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
-  { size = 12, col = HUDCOL.value, align = 'left', weight = 600, maxW = 0 }: LabelStyle =
-  {}): void {
+  style: LabelStyle = {}): void {
+  const { col = HUDCOL.value, align = 'left', weight = 600, maxW = 0, short } = style;
+  let { size = 12 } = style;
   ctx.fillStyle = col;
   ctx.font = `${weight} ${size}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
   if (maxW) while (size > 7 && ctx.measureText(text).width > maxW) {
     size -= 0.5;
     ctx.font = `${weight} ${size}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
   }
+  if (short && maxW && ctx.measureText(text).width > maxW) {
+    drawHudLabel(ctx, short, x, y, { ...style, short: undefined });
+    return;
+  }
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.fillText(text, x, y);
+}
+
+/** One end of a panel's row: its text and how it is drawn. */
+export interface RowText { text: string; style: LabelStyle }
+
+// px: a panel's text inset from its sides, and the least gap between a row's two texts
+const ROW_INSET = 8, ROW_GAP = 6;
+
+/**
+ * The width a row's left text may take beside its right one.
+ * @param ctx the HUD context
+ * @param rect the panel
+ * @param right the row's right text (empty: none)
+ * @returns px
+ */
+export function rowRoom(ctx: CanvasRenderingContext2D, rect: HudRect, right: RowText): number {
+  const { size = 12, weight = 600 } = right.style, whole = rect.w - 2 * ROW_INSET;
+  if (!right.text) return whole;
+  ctx.font = `${weight} ${size}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
+  return Math.max(1, whole - ctx.measureText(right.text).width - ROW_GAP);
+}
+
+/**
+ * A panel's row: a text at each end that never touch - the right one (the figure) keeps its size,
+ * the left one shrinks when it must.
+ * @param ctx the HUD context
+ * @param rect the panel
+ * @param y the row's middle, css px
+ * @param left the text at the left
+ * @param right the text at the right
+ */
+export function drawHudRow(ctx: CanvasRenderingContext2D, rect: HudRect, y: number, left: RowText,
+  right: RowText): void {
+  drawHudLabel(ctx, left.text, rect.x + ROW_INSET, y,
+    { ...left.style, maxW: rowRoom(ctx, rect, right) });
+  drawHudLabel(ctx, right.text, rect.x + rect.w - ROW_INSET, y, { ...right.style, align: 'right' });
 }
 
 /**

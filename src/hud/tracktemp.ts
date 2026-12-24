@@ -10,6 +10,8 @@ import { drawHudLabel, drawHudPanel, type HudRect } from './widgets.ts';
 import { modeSetting, setModeSetting } from './minimap.ts';
 import { COMPACT_TEMP_W } from './hudfit.ts';
 
+// css px: the compact chip's text inset from its sides
+const COMPACT_INSET = 5;
 const TRACK_TEMP_KEY = 'rac3r.tracktemp.';
 // C: the bands of the gauge's colour - ice forms below FREEZE_C, cool to COOL_C, normal to
 // WARM_C, warm (tyres overheat sooner) to HOT_C, then hot
@@ -93,10 +95,13 @@ export function drawHudTrackTemp(ctx: CanvasRenderingContext2D, state: { tempF: 
   drawHudPanel(ctx, rect, { fill: HUDCOL.stripFill });
   // (landscape, hud/hudfit.ts: a compact chip - the temperature alone, no TRACK, no bar)
   const compact = rect.w <= COMPACT_TEMP_W;
-  drawHudLabel(ctx, (compact ? '' : 'TRACK ') + formatTemp(celsius, state.tempF), rect.x + 8,
-    rect.y + rect.h / 2, { size: 10, weight: 800, col: colour });
+  const text = (compact ? '' : 'TRACK ') + formatTemp(celsius, state.tempF);
+  drawHudLabel(ctx, text, rect.x + (compact ? COMPACT_INSET : 8), rect.y + rect.h / 2,
+    { size: 10, weight: 800, col: colour, maxW: rect.w - (compact ? 2 * COMPACT_INSET : 16) });
   if (compact) return;
-  const barX = rect.x + 76, barW = rect.w - 84, barY = rect.y + rect.h / 2 - 2;
+  // (the bar starts after the text, however wide the phone's font draws it)
+  const barX = Math.max(rect.x + 76, rect.x + 8 + ctx.measureText(text).width + 6);
+  const barW = Math.max(4, rect.x + rect.w - 8 - barX), barY = rect.y + rect.h / 2 - 2;
   const share = Math.max(0, Math.min(1, (celsius - BAR_LOW_C) / (BAR_HIGH_C - BAR_LOW_C)));
   ctx.fillStyle = HUDCOL.gaugeWell;
   ctx.fillRect(barX, barY, barW, 4);

@@ -161,9 +161,10 @@ export function createHud() {
     state.lowLever = hasLowRange(game.car);
     try {
       state.drawLightsLater = () => {
-        drawHudLights(ctx, game, width, height);
+        drawHudLights(ctx, game, width, height, rects.fps);
         // (?pitstops: the stop's GO - the start lights' - and the pit limiter's light)
-        if (game.pitGo) drawHudLights(ctx, { ...game, start: game.pitGo }, width, height);
+        if (game.pitGo) drawHudLights(ctx, { ...game, start: game.pitGo }, width, height,
+          rects.fps);
         if (game.pitLimiter) drawPitLimiter(ctx, width, height, !!game.pitGo, limiterRoom(rects));
         drawHudNotice(ctx, game, width, height);
         drawHudCamera(ctx, game, width, height);

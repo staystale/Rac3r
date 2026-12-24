@@ -1,5 +1,14 @@
 # RAC3R - open work
 
+## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
+
+- [ ] Strip a cheap Flogger car, sell the shell: money is lost (testlist storyfixes)
+- [ ] An upgrade left on a car raises the SELL offer by less than it cost
+- [ ] A damaged car's repair bill comes off the SELL offer
+- [ ] Two cars of one model: the garage button, and the next race uses the one picked
+- [ ] The home says RAIN until the rain stops
+- [ ] HUD boxes, start lights and the one finish time (testlist hudtext)
+
 Only what still needs looking at: what is on the phone now, what is being built, what is open.
 Finished work (passed, defaulted, dropped, superseded, with its measured numbers and the owner's
 verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons are in `NOTES.md`.
@@ -30,7 +39,6 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - TRACK DAYS + HUB TAPS (owner 12-24, plan agreed in chat, build after the roundup): tapping the TYRE RACK on the home opens it; tapping the ROAD opens TRACK DAYS, also the TOP row of EVENTS. Track days feel like Test mode but with your Story cars: tracks open by rep/licence, ALL test tracks (Bowling Alley, test grounds etc.) open from the start; a track picked -> a setup page: live (world) weather, SOLO (ghosts on, optional) or OPEN TRACK (AI in your class, rolling start, endless: a car pits after ~3 laps and vanishes, a new one joins; no race, no result); the page shows the track price (varies per track, more at famous ones) and its TRACK DAY BADGE once done, which also shows in Test mode when earned in Story. Reuse: ghosts (menu/ghostrow), rolling start, pits, accolades, the costs screen (damage + wear billed), the events table (trackday row), the world weather.
 - SPONSOR DEALS (owner 12-24: queue for future work; the design is already agreed - read NOTES OWNER 12-21 SPONSORS, STORY PRIZES, SPONSOR ART ROUND 2, OWNER 12-23 "sponsors later", docs/specs/story-events-next.md section 4 and story/stickerdeals.ts before planning): tiers LOCAL / NATIONAL / BIG / TOP by rep, SPUM the starter sponsor, conditional deals (tyre brands, GO COMPARED clean finish, MOANSTER show, dodgy dealers street races), exclusivity, deals for N events, stickers on the car from deals only, works bonus from car makers, championship + podium bonus hook (story/payout.ts sponsorBonus), sponsor liveries later.
 - CHEAP CARS for DYEHATSU, LUNCHIA, LARDER, CHEVVY, TESLUR, JAGWAR, LOTUSS (owner 12-24): the list to the owner before any are made.
-- SMALL DISPLAY FAULTS from the 12-24 play test (docs/roundup-2026-12-24.md): start lights over the HUD in portrait, 0.01 s time mismatch, -£0 repairs: owner to say.
 - PORSCHES in car batch 19 (road cars + a one-make cup).
 
 ## ROUNDUP PASS (owner 12-24, queued): once today's work is in and solid and NOTHING is changing (workers idle), the FOREMAN himself (not a worker, not juggling) reads the whole game code plus our conversations and writes: (1) a reusable CODE MAP - the hierarchy of systems, files, switches and where things live, so nobody gets lost; (2) a PLAN / PROGRESS CHECK - done, in progress, still to do, with the owner decisions; (3) an IDEA WRANGLE - future ideas and workflows kept tight; (4) GAP FILLS and BUG CATCHES found on the way. Show the owner, then keep the map current. OWNER 12-24 ADD: a GAME DATABASE / BIBLE the owner can view and edit on his laptop (his friend suggested Notion): cars, tracks, events, sponsors, tyres, switches, with what each is for in game and what we call it in chat; source of docs, player tips and future features. DECIDED: NOTION holds the game DATA tables (code stays code); the owner edits there; NO automatic sync - on "pull the Notion changes" the foreman fetches, shows the exact diff, validates (ranges, ids, nothing required empty, knock-on effects), applies to the data files, runs the checks and ships it in a bundle. Owner to connect Notion (connector or an integration key kept outside the repo). Sponsors first.

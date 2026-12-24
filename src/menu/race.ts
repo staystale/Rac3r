@@ -179,16 +179,6 @@ function showTesting(menu: Menu, act: PauseActions) {
 }
 
 /**
- * Formats a race time as m:ss.ss.
- * @param time seconds
- * @returns the formatted time
- */
-function formatRaceTime(time: number) {
-  const mins = Math.floor(time / 60), x = time - mins * 60;
-  return mins + ':' + (x < 10 ? '0' : '') + x.toFixed(2);
-}
-
-/**
  * The HIGHWAY race distance (highwayrace.js): how far up the road a car got.
  * @param metres distance in metres
  * @returns the distance in km
@@ -284,7 +274,7 @@ export function addRacerCells(grid: HTMLElement, racer: ResultRow, cls: string, 
 function addHighwayRow(menu: Menu, grid: HTMLElement, racer: ResultRow, withRepair: boolean) {
   const cls = racer.player ? 'me' : '', over = racer.done != null;
   addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, NAME_CAP));
-  addElement(grid, 'div', over ? formatRaceTime(racer.done!) : formatKm(racer.dist!), cls);
+  addElement(grid, 'div', over ? fmtTime(racer.done!) : formatKm(racer.dist!), cls);
   addElement(grid, 'div', racer.pos === 1 ? '' : over ? '+' + racer.gap!.toFixed(2)
     : '-' + Math.round(racer.gapM!) + ' m', cls);
   if (withRepair) addElement(grid, 'div', racer.bill ? '£' + racer.bill.toLocaleString('en-GB')
@@ -300,10 +290,12 @@ function addHighwayRow(menu: Menu, grid: HTMLElement, racer: ResultRow, withRepa
  */
 function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   const racers = flow.results, toLine = !!flow.finish?.m;
+  // (alone the race is over when you are: your own time, not the step it was noticed in)
+  const solo = racers.length < 2 && flow.endWhy === 'finish' ? racers[0] : undefined;
   const panel = addPane(menu, true);
   addElement(panel, 'h2', 'RESULTS');
   addElement(panel, 'div', act.name + ' · ROLLING START · ' + (flow.finish ? finishLabel(
-    flow.finish) + ' · ' : '') + formatRaceTime(flow.endT || flow.t), 'sub');
+    flow.finish) + ' · ' : '') + fmtTime(solo?.done ?? (flow.endT || flow.t)), 'sub');
   const grid = addElement(panel, 'div', '', 'res');
   // (?storycosts: the one REPAIRS total is under the table, so no column of the old bill)
   const heads = ['POS', 'CAR', toLine ? 'FINISH' : 'DISTANCE', 'GAP'];
@@ -350,7 +342,7 @@ function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
 function highwayVerdict(flow: ResultsFlow, racers: ResultRow[]): string {
   const you = racers.find((racer) => racer.player), solo = racers.length < 2;
   if (flow.endWhy === 'busted') return 'BUSTED · THE RUN ENDS UNPAID';
-  if (flow.endWhy === 'finish' && you) return solo ? 'FINISHED IN ' + formatRaceTime(you.done
+  if (flow.endWhy === 'finish' && you) return solo ? 'FINISHED IN ' + fmtTime(you.done
     ?? flow.t) : 'FINISHED P' + you.pos + ' OF ' + racers.length;
   if (flow.endWhy === 'time' && you) return solo ? 'TIME UP · ' + formatKm(you.dist!)
     : 'TIME UP · P' + you.pos + ' OF ' + racers.length;
@@ -395,7 +387,7 @@ interface PenColumn { head: string; text: (racer: ResultRow) => string; pen?: bo
  * @returns the columns after POS and CAR
  */
 function penaltyColumns(racers: ResultRow[], narrow: boolean): PenColumn[] {
-  const fmt = formatRaceTime, cols: PenColumn[] = [
+  const fmt = fmtTime, cols: PenColumn[] = [
     { head: 'TIME', text: (racer) => racer.dnf ? 'DNF'
       : (racer.est ? '~' : '') + fmt(racer.time!) },
     { head: 'PEN', pen: true, text: (racer) => racer.penalty ? '+' + racer.penalty + ' s' : '-' },
@@ -474,7 +466,7 @@ function addPodiumStep(menu: Menu, pod: HTMLElement, flow: ResultsFlow, racer: R
   col.appendChild(canvas);
   addElement(col, 'div', racerLabel(racer, menu.profile, NAME_CAP_WIDE, true));
   addElement(col, 'div', flow.highway ? formatKm(racer.dist!) : racer.dnf ? 'DNF'
-    : (racer.est ? '~' : '') + formatRaceTime(racer.total));
+    : (racer.est ? '~' : '') + fmtTime(racer.total));
   const stepEl = addElement(col, 'div', String(racer.pos), 'step');
   stepEl.style.height = hgt + 'px';
 }

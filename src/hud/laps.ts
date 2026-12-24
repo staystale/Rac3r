@@ -5,11 +5,11 @@ import { LEVEL } from '../world/state.ts';
 import { HUDCOL } from './hudpalette.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { driftHud } from '../game/driftqual.ts';
-import { fmtTime, drawHudPanel, drawHudLabel, LAP_ROW_H } from './widgets.ts';
+import { fmtTime, drawHudPanel, drawHudLabel, drawHudRow, rowRoom, LAP_ROW_H } from './widgets.ts';
 import type { DriftHud } from '../game/driftqual.ts';
 import type { HudRace, HudStage, HudGame } from './hudtypes.ts';
 import type { HudRects } from './layout.ts';
-import type { HudRect } from './widgets.ts';
+import type { HudRect, RowText } from './widgets.ts';
 
 /**
  * How far a highway run has got, m: past the green line when a race flow is running (the one
@@ -22,22 +22,22 @@ function runDistance(game: HudGame): number {
   return flow && flow.highway && flow.runM != null ? flow.runM : game.hwDist || 0;
 }
 
-// the gap line's font (as drawHudLabel sets it) and the place's, for measuring
+// the first line's label, at the left
+const HEAD_STYLE = { size: 11, weight: 700, col: HUDCOL.label };
+// the gap line's font (as drawHudLabel sets it), for measuring
 const GAP_FONT = '700 9px ui-sans-serif, system-ui, -apple-system, sans-serif';
-const PLACE_FONT = '800 11px ui-sans-serif, system-ui, -apple-system, sans-serif';
 
-/**
- * The width of the place text (P12/13) the lap panel draws at the right of its second line.
- * @param ctx the HUD context
- * @param game the game
- * @returns px, 0 when no place is drawn
- */
-function placeWidth(ctx: CanvasRenderingContext2D, game: HudGame): number {
+/** The place (P12/13) at the right of the lap panel's second line (empty: none is drawn). */
+function placeText(game: HudGame): RowText {
   const field = fieldSize(game);
-  if (field <= 1 || !game.position) return 0;
-  ctx.font = PLACE_FONT;
-  return ctx.measureText(`P${game.position}/${field}`).width;
+  return { text: field > 1 && game.position ? `P${game.position}/${field}` : '',
+    style: { size: 11, weight: 800, align: 'right',
+      col: game.position === 1 ? HUDCOL.gold : HUDCOL.live } };
 }
+
+/** The width the lap panel's second line may take beside the place, px. */
+const secondLineRoom = (ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudRect): number =>
+  rowRoom(ctx, lapRect, placeText(game));
 
 /**
  * The gap line of a VS AI highway race: the distance to the nearest car ahead, else the lead over
@@ -72,19 +72,18 @@ function gapText(ctx: CanvasRenderingContext2D, game: HudGame, myS: number,
  * @returns {void}
  */
 export function drawHudLapEndless(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudRect) {
-  const top = finishLine(game) || { label: 'DISTANCE',
+  const top = finishLine(game) || { label: 'DISTANCE', short: 'DIST',
     value: (runDistance(game) / 1000).toFixed(2) + ' KM' };
-  drawHudLabel(ctx, top.label, lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: HUDCOL.label });
-  drawHudLabel(ctx, top.value, lapRect.x + lapRect.w - 8,
-    lapRect.y + 13, { size: 11, weight: 700, align: 'right', col: HUDCOL.value });
+  drawHudRow(ctx, lapRect, lapRect.y + 13, { text: top.label,
+    style: { ...HEAD_STYLE, short: top.short } },
+    { text: top.value, style: { size: 11, weight: 700, col: HUDCOL.value } });
   // in a VS AI race the second line is the gap to the car ahead (or your lead over the one
   // behind) instead of your best; a solo run with a finish its time (a distance) or
   // how far it has got (a time)
   const flow = game.flow, player = flow && flow.highway && game.car._hwf;
   if (soloFinishLine(ctx, game, lapRect)) return;
   if (player && game.ai && game.ai.length) {
-    const room = lapRect.w - 16 - placeWidth(ctx, game) - 6;
+    const room = secondLineRoom(ctx, game, lapRect);
     const { txt, ahead } = gapText(ctx, game, player.s, room);
     drawHudLabel(ctx, txt, lapRect.x + 8, lapRect.y + 26,
       { size: 9, weight: 700, col: ahead ? HUDCOL.dim : HUDCOL.live, maxW: room });
@@ -115,7 +114,7 @@ function soloFinishLine(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: H
  * @param game the game
  * @returns the label and its value, or null (endless)
  */
-function finishLine(game: HudGame): { label: string; value: string } | null {
+function finishLine(game: HudGame): { label: string; short?: string; value: string } | null {
   const flow = game.flow, finish = flow && flow.highway ? flow.finish : null;
   if (!flow || !finish) return null;
   if (finish.m) return { label: 'TO GO', value: (Math.max(0, finish.m - runDistance(game))
@@ -150,16 +149,16 @@ function bestBlink(flashedAtMs?: number): string | null {
  * @returns {void}
  */
 export function drawHudLapStage(ctx: CanvasRenderingContext2D, stage: HudStage, lapRect: HudRect,
-  bestFlashAt?: number) {
+  game: HudGame) {
+  const bestFlashAt = game.bestFlashAt;
   const run = stage.state === 'running', done = stage.state === 'done';
-  drawHudLabel(ctx, done ? 'FINISH' : 'STAGE', lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: HUDCOL.label });
-  drawHudLabel(ctx, fmtTime(done ? stage.last : run ? stage.t : 0), lapRect.x + lapRect.w - 8,
-    lapRect.y + 13, { size: 11, weight: done ? 700 : 600, align: 'right', col: HUDCOL.value });
+  drawHudRow(ctx, lapRect, lapRect.y + 13, { text: done ? 'FINISH' : 'STAGE', style: HEAD_STYLE },
+    { text: fmtTime(done ? stage.last : run ? stage.t : 0),
+      style: { size: 11, weight: done ? 700 : 600, col: HUDCOL.value } });
   const newBest = done && stage.best === stage.last;
   drawHudLabel(ctx, newBest ? 'NEW BEST' : stage.best != null ? `BEST ${fmtTime(stage.best)}`
     : stage.state === 'ready' ? 'CROSS THE LINE' : 'BEST --:--.--', lapRect.x + 8, lapRect.y
-    + 26, { size: 9, weight: newBest ? 700 : 600,
+    + 26, { size: 9, weight: newBest ? 700 : 600, maxW: secondLineRoom(ctx, game, lapRect),
     col: bestBlink(bestFlashAt) ?? (newBest ? HUDCOL.live : HUDCOL.dim) });
 }
 
@@ -196,11 +195,11 @@ export function lapJokerRowShown(game: HudGame): boolean {
  * The joker line's place in the lap panel: the second row, or the third in a race with rivals.
  * @param game the game
  * @param lapRect the lap panel rectangle
- * @returns the line's y (its middle) and the most width it may take, css px (0: any)
+ * @returns the line's y (its middle) and the most width it may take, css px
  */
 function jokerLineAt(game: HudGame, lapRect: HudRect) {
   const ownRow = lapJokerRowShown(game);
-  return { y: lapRect.y + 26 + (ownRow ? LAP_ROW_H : 0), maxW: ownRow ? lapRect.w - 16 : 0 };
+  return { y: lapRect.y + 26 + (ownRow ? LAP_ROW_H : 0), maxW: lapRect.w - 16 };
 }
 
 /**
@@ -213,10 +212,8 @@ function jokerLineAt(game: HudGame, lapRect: HudRect) {
  */
 function drawHudLapJokerDone(ctx: CanvasRenderingContext2D, game: HudGame, race: HudRace,
   lapRect: HudRect) {
-  drawHudLabel(ctx, 'FINISH', lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: HUDCOL.label });
-  drawHudLabel(ctx, fmtTime(race.total), lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 700, align: 'right', col: HUDCOL.value });
+  drawHudRow(ctx, lapRect, lapRect.y + 13, { text: 'FINISH', style: HEAD_STYLE },
+    { text: fmtTime(race.total), style: { size: 11, weight: 700, col: HUDCOL.value } });
   const line = jokerLineAt(game, lapRect);
   drawHudLabel(ctx, !race.penalty ? 'JOKER DONE' : race.jokers === 0
     ? `+${race.penalty} s NO JOKER` : `+${race.penalty} s EXTRA JOKER`, lapRect.x + 8, line.y,
@@ -314,10 +311,9 @@ function drawCueLine(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudR
  */
 function drawHudLapJokerLive(ctx: CanvasRenderingContext2D, game: HudGame, race: HudRace,
   lapRect: HudRect, lapNum: number) {
-  drawHudLabel(ctx, `LAP ${Math.min(lapNum, race.laps)}/${race.laps}`, lapRect.x + 8, lapRect.y
-    + 13, { size: 11, weight: 700, col: HUDCOL.label });
-  drawHudLabel(ctx, fmtTime(race.t), lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 600, align: 'right', col: HUDCOL.value });
+  drawHudRow(ctx, lapRect, lapRect.y + 13,
+    { text: `LAP ${Math.min(lapNum, race.laps)}/${race.laps}`, style: HEAD_STYLE },
+    { text: fmtTime(race.t), style: { size: 11, weight: 600, col: HUDCOL.value } });
   // approaching the joker turn-off without it done: the line FLASHES "JOKER >" (the
   // approach arrow's distance, lab.ts jokerApproach)
   const cue = { name: 'JOKER', done: !!race.joker, times: race.jokers,
@@ -337,17 +333,16 @@ function drawHudLapJokerLive(ctx: CanvasRenderingContext2D, game: HudGame, race:
 export function drawHudLapRace(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudRect,
   lapNum: number) {
   const flow = game.flow, player = flow && flow.entries.find((entry) => entry.player);
-  drawHudLabel(ctx, player
-    ? (player.finish != null ? 'FINISH'
+  drawHudRow(ctx, lapRect, lapRect.y + 13, { text: player ? (player.finish != null ? 'FINISH'
     : `LAP ${Math.min(flow.laps, player.lapDone! + 1)}/${flow.laps}`) : `LAP ${lapNum}`,
-    lapRect.x + 8, lapRect.y + 13, { size: 11, weight: 700, col: HUDCOL.label });
-  drawHudLabel(ctx,
-    fmtTime(player ? (player.finish != null ? player.finish : flow.t) : game.lap.lapTime),
-    lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 600, align: 'right', col: HUDCOL.value });
-  const bestTxt = game.lap.bestTime ? `BEST ${fmtTime(game.lap.bestTime)}` : 'BEST --:--.--';
+  style: HEAD_STYLE },
+  { text: fmtTime(player ? (player.finish != null ? player.finish : flow.t) : game.lap.lapTime),
+    style: { size: 11, weight: 600, col: HUDCOL.value } });
+  const bestTime = game.lap.bestTime ? fmtTime(game.lap.bestTime) : '--:--.--';
+  const bestTxt = 'BEST ' + bestTime;
   drawHudLabel(ctx, bestTxt, lapRect.x + 8, lapRect.y + 26,
-    { size: 9, weight: 600, col: bestBlink(game.bestFlashAt) ?? HUDCOL.dim });
+    { size: 9, weight: 600, col: bestBlink(game.bestFlashAt) ?? HUDCOL.dim,
+      maxW: secondLineRoom(ctx, game, lapRect), short: bestTime });
   // (?pitstops: the compulsory stop's line - the joker's, PIT for JOKER)
   if (game.pitCue) drawPitCue(ctx, game, lapRect, !!player && player.finish != null);
 }
@@ -398,14 +393,12 @@ function fieldSize(game: HudGame): number {
 function drawHudLapDrift(ctx: CanvasRenderingContext2D, drift: DriftHud, lapRect: HudRect) {
   // (a tandem battle: LEAD or CHASE, and the battle and its run under)
   const head = drift.battle ? drift.battle.role : `RUN ${drift.run}/${drift.runs}`;
-  drawHudLabel(ctx, head, lapRect.x + 8, lapRect.y + 13,
-    { size: 11, weight: 700, col: HUDCOL.label });
-  drawHudLabel(ctx, `${drift.score} PTS`, lapRect.x + lapRect.w - 8, lapRect.y + 13,
-    { size: 11, weight: 800, align: 'right', col: HUDCOL.value });
+  drawHudRow(ctx, lapRect, lapRect.y + 13, { text: head, style: HEAD_STYLE },
+    { text: `${drift.score} PTS`, style: { size: 11, weight: 800, col: HUDCOL.value } });
   const under = drift.battle ? `BATTLE ${drift.battle.n} · RUN ${drift.run}/${drift.runs}`
     : drift.best === null ? 'BEST --' : `BEST ${drift.best} PTS`;
   drawHudLabel(ctx, under, lapRect.x + 8, lapRect.y + 26, { size: 9, weight: 600,
-    col: HUDCOL.dim });
+    col: HUDCOL.dim, maxW: lapRect.w - 16 });
 }
 
 /**
@@ -425,15 +418,13 @@ export function drawHudLapTimer(ctx: CanvasRenderingContext2D, game: HudGame, re
       drawHudLapDrift(ctx, drift, lapRect);
       return;
     }
-    const field = fieldSize(game);
-    if (field > 1 && game.position) drawHudLabel(ctx, `P${game.position}/${field}`, lapRect.x
-      + lapRect.w - 8, lapRect.y + 26,
-      { size: 11, weight: 800, align: 'right',
-        col: game.position === 1 ? HUDCOL.gold : HUDCOL.live });
+    const place = placeText(game);
+    if (place.text) drawHudLabel(ctx, place.text, lapRect.x + lapRect.w - 8, lapRect.y + 26,
+      place.style);
     const lapNum = Math.max(1, game.lap.lap || 1);
     const race = game.race, stage = game.stage;
     if (LEVEL.endless) drawHudLapEndless(ctx, game, lapRect);
-    else if (LEVEL.stage && stage) drawHudLapStage(ctx, stage, lapRect, game.bestFlashAt);
+    else if (LEVEL.stage && stage) drawHudLapStage(ctx, stage, lapRect, game);
     else if (race && race.on && LEVEL.joker) {
       drawHudLapJoker(ctx, game, race, lapRect, lapNum);
     } else drawHudLapRace(ctx, game, lapRect, lapNum);

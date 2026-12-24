@@ -762,6 +762,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'YOU OWN 2 OF THESE, NEXT brings the other forward for parts, tyres, paint, repair and '
       + 'the next race. The home says RAIN until the rain stops.',
     wrong: 'Money made without racing, a part or repair on the wrong car, DRY in the rain.' },
+  { id: 'hudtext', added: '2026-12-24', name: 'HUD boxes: no text on text, one finish time',
+    where: 'Any race or highway run, phone upright and sideways',
+    try: 'The start lights sit under the top-right boxes; LAP, BEST, place, DISTANCE, TRACK and '
+      + 'FPS never touch; the results show one time everywhere, and £0 with nothing to repair.',
+    wrong: 'Text over text or out of its box, two different times for one finish.' },
   { id: 'worldweather', added: '2026-12-24', name: 'One world weather (?worldweather)',
     where: 'Story link + &worldweather=1: the home, then HIGHWAY RUN or STREET RACES at home',
     try: 'The hub shows the weather of the moment; a run starts in it and carries on as the '
