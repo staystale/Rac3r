@@ -202,15 +202,35 @@ export function fitsEvent(event: StoryEvent, carId: string, levels: CarLevels): 
   return !!own && event.bands.includes(bandKeyOf(own));
 }
 
+// a band's engine size in a label: "up to 1.2 L", "1.3-1.4 L", "over 2.0 L"
+const SIZE_WORDS = /(up to |over )?(\d\.\d)(?:-(\d\.\d))? L/;
+
 /**
- * The bracket in words for a card ("HATCH UP TO 1.2 L TO 1.3-1.4 L").
+ * The bracket in words for a card: one type over a joined size ("HATCH UP TO 1.4 L"), else the
+ * band names joined ("HATCH 1.5-1.6 L + SPORT").
  * @param event the event
  * @returns the words, capitals
  */
 export function bracketWords(event: StoryEvent): string {
-  const labels = bandClassesOf(event).map((each) => classLabel(each).toUpperCase());
-  if (!labels.length) return 'ANY CAR';
-  return labels.length === 1 ? labels[0] : labels[0] + ' TO ' + labels[labels.length - 1];
+  const classes = bandClassesOf(event);
+  if (!classes.length) return 'ANY CAR';
+  const labels = classes.map((each) => classLabel(each).toUpperCase());
+  if (event.roadCars) return labels[0] + ' · UPGRADED ROAD CARS';
+  if (labels.length === 1) return labels[0];
+  const sizes = classes.map((each) => SIZE_WORDS.exec(each.band));
+  const oneType = classes.every((each) => each.type === classes[0].type
+    && each.family === classes[0].family);
+  const plain = classes.every((each, index) => sizes[index] && each.band === sizes[index][0]
+    && sizes[index][1] !== 'over ');
+  if (oneType && plain) {
+    const parts = sizes as RegExpExecArray[];
+    const low = parts.some((part) => part[1] === 'up to ') ? 'UP TO ' : parts[0][2];
+    const high = parts[parts.length - 1][3] ?? parts[parts.length - 1][2];
+    return classes[0].type.toUpperCase() + ' ' + (low === 'UP TO ' ? low + high : low + '-'
+      + high) + ' L';
+  }
+  return labels.map((label, index) => (index && classes[index].type === classes[index - 1].type
+    ? label.slice(classes[index].type.length + 1) : label)).join(' + ');
 }
 
 /**

@@ -104,9 +104,26 @@ export function addEventCards(menu: Menu, panel: HTMLElement, back: () => void):
     const list = EVENTS.filter((each) => group.kinds.includes(each.kind));
     const reasons = list.map((each) => lockReasonOf(each, licences, rep));
     const locked = reasons.every((why) => why) ? reasons[0] : '';
-    rowButton(menu, panel, group.name, groupNoteOf(group, list, rep, licences),
-      () => showEventGroup(menu, group, list, back), 'cat go', locked);
+    eventRow(menu, panel, group.name, groupNoteOf(group, list, rep, licences),
+      () => showEventGroup(menu, group, list, back), locked);
   }
+}
+
+/**
+ * An event row: the card, a locked one with its reason as the last line of its own text (a
+ * narrow phone would put the tag over the lines).
+ * @param menu the menu context
+ * @param panel the pane
+ * @param name the title
+ * @param note the lines
+ * @param onClick what a tap does
+ * @param locked the reason, or ''
+ */
+function eventRow(menu: Menu, panel: HTMLElement, name: string, note: string,
+  onClick: () => void, locked: string): void {
+  const card = rowButton(menu, panel, name, note, onClick, 'cat go', locked);
+  const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
+  if (tag && text) text.appendChild(tag);
 }
 
 /**
@@ -121,9 +138,9 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
   addElement(panel, 'h2', group.name);
   addElement(panel, 'div', group.what + '. PICK ONE FOR ITS FULL CONDITIONS.', 'sub');
   for (const event of list) {
-    rowButton(menu, panel, event.name, eventNoteOf(event, rep),
+    eventRow(menu, panel, event.name, eventNoteOf(event, rep),
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
-      'cat go', lockReasonOf(event, save?.licences ?? [], rep));
+      lockReasonOf(event, save?.licences ?? [], rep));
   }
   addButton(menu, panel, '◀ BACK', back);
 }
@@ -173,8 +190,11 @@ export function showEventDetail(menu: Menu, event: StoryEvent, back: () => void)
   const panel = pane(menu, true), save = storyStore().save, car = carToDrive();
   addElement(panel, 'h2', event.name);
   addElement(panel, 'div', event.mood, 'sub');
+  // (a short wide screen: BACK stays in view above the facts)
+  const compact = isCompactMenu();
+  if (compact) addButton(menu, panel, '◀ BACK', back);
   const facts = addElement(panel, 'div', '', 'picker');
-  if (isCompactMenu()) fitShortScreen(panel, facts);
+  if (compact) fitShortScreen(panel, facts);
   addRoundFacts(facts, event);
   addFact(facts, 'BRACKET', bracketWords(event) + (event.bands.length ? ' · '
     + poolOf(event).length + ' CARS' : ''));
@@ -186,5 +206,5 @@ export function showEventDetail(menu: Menu, event: StoryEvent, back: () => void)
   }
   addMoneyFacts(facts, event, save?.rep ?? 0);
   addElement(panel, 'div', 'STARTING AN EVENT COMES IN A LATER STEP.', 'sub');
-  addButton(menu, panel, '◀ BACK', back);
+  if (!compact) addButton(menu, panel, '◀ BACK', back);
 }
