@@ -499,7 +499,7 @@ export const FIX = {
   steepsheen: atLoad('steepsheen'),
   // ?drunk2=1 (owner 12-24: "I don't see many lane weavers, but I did see people fully fall
   // asleep"): the drunk drivers' gradient rebalanced (ai/trafficQuirk.ts): a slight weave is wider
-  // (0.9-1.3 m), a very drunk one wider again (1.5-2.0 m) and more common, falling asleep rarer
+  // (0.8-1.1 m), a very drunk one wider again (1.5-2.0 m) and more common, falling asleep rarer
   // (5 % by day, 8-12 % at night); off, as it was
   drunk2: atLoad('drunk2'),
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home

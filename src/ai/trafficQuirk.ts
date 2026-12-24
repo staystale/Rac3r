@@ -58,7 +58,7 @@ const VERY_SWING = 0.15, OVER_EVERY_S = [20, 40], OVER_RATE = 2;
 export const ASLEEP_RATE_MPS = 0.35, ASLEEP_DRIFT_S = [3, 5], ASLEEP_WAIT_S = [15, 40];
 const ASLEEP_JERK_S = 0.6, DAB_PACE = 0.8, DAB_S = 1, ASLEEP_REACH_M = 4;
 // ?drunk2: a slight weave's width (m) and period (s) ranges, and the very drunk's width
-const SLIGHT2_WIDTH_M = [0.9, 1.3], SLIGHT2_PERIOD_S = [7, 10], VERY2_WIDTH_M = [1.5, 2.0];
+const SLIGHT2_WIDTH_M = [0.8, 1.1], SLIGHT2_PERIOD_S = [7, 10], VERY2_WIDTH_M = [1.5, 2.0];
 const WIDEST_M = FIX.drunk2 ? VERY2_WIDTH_M[1] : VERY_WIDTH_M[1];
 /** The levels' shares: slight, very, asleep (ai/trafficLife.ts shifts it by hour). */
 export const DRUNK_MIX: [number, number, number] = FIX.drunk2 ? [0.5, 0.45, 0.05]
