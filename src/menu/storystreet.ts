@@ -3,9 +3,9 @@
 // tier, length, road, the declared paid places and their prizes, the entry fee, rep by place) with
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';
-import { FIX } from '../core/fixes.ts';
 import { hideMenu } from '../menu.ts';
-import { addDriversFact, addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
+import { addDriversFact, addFact, addGoRow, carToDrive, fitOfferList, fitShortScreen,
+  offerGrid } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
@@ -43,31 +43,24 @@ function paidWords(version: StreetVersion): string {
     + ' PAID';
 }
 
-// the most characters the race line takes on a phone's card before it would wrap
-const RACE_LINE_CHARS = 37;
-
 /**
- * The race line of an offer's card: the field, the length and the class (the word CLASS only
- * while the line still fits one line).
  * @param version the race
- * @returns the line
+ * @returns the class a car must be in, in capitals ("OPEN" for any)
  */
-function raceLine(version: StreetVersion): string {
-  const base = version.rivals + ' RIVALS · ' + version.km + ' KM · ' + (version.spec || 'OPEN');
-  return base.length + 6 <= RACE_LINE_CHARS ? base + ' CLASS' : base;
+function specWords(version: StreetVersion): string {
+  return (version.spec || 'OPEN').toUpperCase();
 }
 
 /**
- * An offer card's lines: the race, the money, with ?careerramp the entry and the field's words
- * on a line of their own (the prizes there run to six figures).
+ * An offer card's lines, one fact each: the field and its paid places, the length, the class,
+ * the entry fee and the winner's prize.
  * @param version the race
  * @returns the lines, one per \n
  */
 function cardNote(version: StreetVersion): string {
-  const win = 'WIN ' + pounds(version.pay) + ' · ' + paidWords(version);
-  const entry = 'ENTRY ' + pounds(version.fee);
-  return raceLine(version) + '\n' + (FIX.careerramp ? win + '\n' + entry + ' · ' + version.tier
-    : win + ' · ' + entry);
+  return [version.rivals + ' RIVALS · ' + paidWords(version),
+    version.km + ' KM · ' + specWords(version) + ' CLASS', 'ENTRY ' + pounds(version.fee),
+    'WIN ' + pounds(version.pay)].join('\n');
 }
 
 /**
@@ -95,6 +88,7 @@ export function addStreetCard(menu: Menu, panel: HTMLElement, back: () => void):
  */
 export function showStreetOffers(menu: Menu, back: () => void): void {
   const panel = pane(menu, true);
+  fitOfferList(panel);
   addElement(panel, 'h2', 'STREET RACES');
   addElement(panel, 'div', 'PICK ONE. THE FEE IS PAID ONCE; THE OFFERS CHANGE EVERY FEW HOURS.',
     'sub');
@@ -102,9 +96,10 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
   const reasons = list.map((version) => (car ? specReason(version, car.carId, car.levels) : ''));
   if (car && reasons.every((why) => why)) addElement(panel, 'div', 'NO OFFER FITS THIS CAR: PICK '
     + 'ANOTHER OF YOUR CARS IN THE GARAGE', 'sub');
+  const grid = offerGrid(panel, list.length);
   for (const version of list) {
     const why = reasons[list.indexOf(version)];
-    const card = rowButton(menu, panel, version.name, cardNote(version),
+    const card = rowButton(menu, grid, version.name, cardNote(version),
     () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
     // (a locked card's reason is its own last line, not a tag beside the text)
     const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
@@ -136,6 +131,21 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
 }
 
 /**
+ * The exact prizes: first place and the last paid place (on a short wide screen's narrow column
+ * the last place goes without its words).
+ * @param version the race
+ * @returns e.g. "1ST £1,000 · LAST PAID (P11) £285"
+ */
+function prizeWords(version: StreetVersion): string {
+  const first = '1ST ' + pounds(version.ladder[0]);
+  if (version.paidPlaces < 2) return first;
+  const place = 'P' + version.paidPlaces, prize = pounds(version.ladder[version.paidPlaces - 1]);
+  // (the last place's words stay together: a narrow phone wraps them whole)
+  const last = isCompactMenu() ? place + ' ' + prize : 'LAST PAID (' + place + ') ' + prize;
+  return first + ' · ' + last.replace(/ /g, '\u00a0');
+}
+
+/**
  * The facts of a race: the field, class, road, declared prizes, fee and rep.
  * @param box the facts list
  * @param version the race
@@ -146,7 +156,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
   const row = ROSTER.find((each) => each.id === car.carId);
   addFact(box, 'CAR', row ? row.name : car.carId);
   addFact(box, 'RIVALS', version.rivals + ' · ' + version.tier);
-  addFact(box, 'CLASS', version.spec || 'OPEN');
+  addFact(box, 'CLASS', specWords(version));
   addFact(box, 'LENGTH', version.km + ' KM');
   addFact(box, 'ROAD', (HW_ROADS[version.road]?.name ?? version.road) + ' · '
     + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
@@ -155,9 +165,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
   addDriversFact(box, version);
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
   addFact(box, 'PAID PLACES', paidWords(version));
-  addFact(box, 'PRIZES', version.ladder.slice(0, 3).map((prize, i) => (i + 1) + ': '
-    + pounds(prize)).join('  ') + (version.paidPlaces > 3 ? '  ... LAST PAID: '
-    + pounds(version.ladder[version.paidPlaces - 1]) : ''));
+  addFact(box, 'PRIZES', prizeWords(version));
   addFact(box, 'ENTRY', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
   addFact(box, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
     version.repLadder.length - 1]);

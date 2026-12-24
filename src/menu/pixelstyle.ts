@@ -111,8 +111,10 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 /* orange rows (offer lists, the EVENTS rows): the second line in the button's own dark ink;
    a locked row keeps its grey */
 #menu .cat.pick .k, #menu .cat.go:not(.is-locked) .k {
-  color: ${MENU_COL.button.hot.ink}; opacity: 1; }
-#menu .cat.pick .k { font-size: 14px; white-space: pre-line; }
+  color: ${MENU_COL.button.hot.ink}; opacity: 1; white-space: pre-line; }
+#menu .cat.pick .k { font-size: 14px; }
+/* the orange face's dark lower edge takes the bottom of a tall row: room for the last line */
+#menu .cat.pick:not(.big) { padding-bottom: 16px; }
 #menu .cat.pick .tx .tag { display: block; margin: 0; font-size: 14px;
   color: ${MENU_COL.button.hot.ink}; }
 #menu .test .nm { color: #4fd8ff; } #menu .test .ln b { color: #ff7a2a; font-size: 15px; }

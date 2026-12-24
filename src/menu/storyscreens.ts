@@ -54,22 +54,16 @@ export function rowButton(menu: Menu, parent: HTMLElement, name: string, note: s
   return button;
 }
 
-// a space a line never breaks at
-const NO_BREAK = '\u00a0';
-
 /**
- * The count line of an EVENTS row: how many are on offer and what they pay.
+ * The count lines of an EVENTS row: how many are on offer, and the best first prize among them.
  * @param count how many offers stand
  * @param noun one of them, singular ("RUN")
- * @param pays what each pays, pounds
- * @returns e.g. "3 RUNS ON OFFER · £260 TO £900", or "1 RACE ON OFFER · £990"
+ * @param pays what each pays the winner, pounds
+ * @returns e.g. "3 RUNS ON OFFER" and "TOP PRIZE £900", one per \n
  */
 export function offerCount(count: number, noun: string, pays: number[]): string {
-  const low = Math.min(...pays), high = Math.max(...pays);
-  // the pay range never breaks inside itself: a narrow phone wraps it whole to the next line
-  const range = low === high ? pounds(low)
-    : pounds(low) + NO_BREAK + 'TO' + NO_BREAK + pounds(high);
-  return count + ' ' + noun + (count === 1 ? '' : 'S') + ' ON OFFER · ' + range;
+  return count + ' ' + noun + (count === 1 ? '' : 'S') + ' ON OFFER\nTOP PRIZE '
+    + pounds(Math.max(...pays));
 }
 
 /** How many of the driving licence's missions are passed, and how many there are. */
