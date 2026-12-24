@@ -23,6 +23,7 @@ for (let round = 0; round < ROUNDS; round++) for (const count of COUNTS) {
   await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
     JSON.stringify(store)), storeOf(count));
   const page = await context.newPage();
+  page.setDefaultTimeout(120000);
   await page.goto(`${server.url}/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1`
     + '&menu=1&loadscreen=0&night=0');
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
