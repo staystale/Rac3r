@@ -266,6 +266,8 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
     shared.aiCount = 0;
     shared.demo = null;
     shared.hub = true;
+    // (?worldweather: the hub starts in the world's weather, as an event at home does)
+    shared.weatherPlan = worldPlan('storyhub', true) ?? shared.weatherPlan;
   };
   if (loadScreenOn() && LEVEL.id !== 'storyhub') {
     runLoading('HOME', [
@@ -327,15 +329,16 @@ const trafficStyleOfLaunch = (opts: LaunchOpts): string =>
   opts.trafficStyle ?? (FIX.hwtraffic ? opts.story?.version.style : undefined) ?? '';
 
 /**
- * ?worldweather: the weather plan of a Story event at home (the UK climate): the world's weather
- * at the game clock, which the event starts in and follows. Abroad, Test mode, or no clock: none.
- * @param levelId the level to launch
- * @param opts the launch options
+ * ?worldweather: the weather plan of a Story place at home (the UK climate): the world's weather
+ * at the game clock, which the event or the hub starts in and follows. Abroad, Test mode, or no
+ * clock: none.
+ * @param levelId the level
+ * @param isStory true for a Story event or the Story hub
  * @returns the plan, or null
  */
-function worldPlan(levelId: string, opts: LaunchOpts): WeatherPlan | null {
+function worldPlan(levelId: string, isStory: boolean): WeatherPlan | null {
   const level = LEVELS.find((item) => item.id === levelId);
-  if (!FIX.worldweather || !opts.story || !CLOCK.isOn || !level || climateOf(level) !== 'north')
+  if (!FIX.worldweather || !isStory || !CLOCK.isOn || !level || climateOf(level) !== 'north')
     return null;
   return { mode: 'season', season: calendarAt(CLOCK.globalS).season, followWorld: true,
     seed: Math.floor(Math.random() * 2147483646) + 1 };
@@ -368,7 +371,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   // (a Dakar stage starts at its own hour - the dawn start - unless the setup picked one)
   startEventClock(opts.time ?? LEVELS.find((item) => item.id === levelId)?.hour ?? null);
   shared.weatherPlan = opts.weather ? { mode: opts.weather.mode, season: opts.weather.season,
-    seed: Math.floor(Math.random() * 2147483646) + 1 } : worldPlan(levelId, opts);
+    seed: Math.floor(Math.random() * 2147483646) + 1 } : worldPlan(levelId, !!opts.story);
   shared.learnerShare = learnerShareOf(opts.learners);
   if (opts.traffic != null) shared.trafficDensity = Math.max(0, Math.min(1.5, +opts.traffic));
   {

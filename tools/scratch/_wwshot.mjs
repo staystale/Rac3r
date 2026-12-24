@@ -47,6 +47,14 @@ await press(/^STORY$/);
 await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
   + "&& document.querySelector('.hmenu')", null, { timeout: 300000 });
 await page.waitForTimeout(2000);
+const weatherNow = () => page.evaluate(async () => {
+  const weather = await import('/src/world/weather.ts');
+  return JSON.stringify({ kind: weather.WEATHER.kind, rain: weather.WEATHER.rain,
+    tempC: weather.WEATHER.tempC, trackC: weather.WEATHER.trackC,
+    wetness: weather.WEATHER.wetness });
+});
+console.log('hub: ' + await weatherNow());
+await page.screenshot({ path: `${OUT}rainhub-${WIDTH}x${HEIGHT}.png` });
 await press(/^EVENTS/);
 await page.waitForTimeout(900);
 await press(/HIGHWAY RUN/);
