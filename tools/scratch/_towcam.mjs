@@ -42,7 +42,7 @@ for (const body of BODIES) {
       stats.seen++;
       if (rig) stats.rigs++;
       stats.fastest = Math.max(stats.fastest, game.car.t ? game.car.t.vLong : 0);
-      if (rig && game.car.t && game.car.t.vLong > 5) {
+      if (rig && game.car.t && game.car.t.vLong > 3) {
         let margin = 9, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
         for (const [x, y] of rig) {
           const sx = view.toScreenX(x), sy = view.toScreenY(y);
@@ -59,7 +59,7 @@ for (const body of BODIES) {
     };
     requestAnimationFrame(sample);
   }, [body, lorry]);
-  await page.waitForTimeout(16000);
+  await page.waitForTimeout(45000);
   const out = await page.evaluate(() => {
     const stats = window.__camstats, off = stats.offsets;
     const mean = (index) => off.reduce((sum, row) => sum + row[index], 0) / Math.max(1, off.length);
