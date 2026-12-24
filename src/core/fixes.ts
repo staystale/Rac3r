@@ -309,6 +309,13 @@ export const FIX = {
   // tyres for free as it was and EVENTS shows the locked row
   storymoney: atLoad('storymoney') && atLoad('storybank') && atLoad('storyhub')
     && atLoad('story'),
+  // ?storypaint=1 (needs ?storyhub=1; owner 12-24): each Story car keeps its OWN paint, trim,
+  // third colour, rims and spokes on the OwnedCar (story/save.ts), apart from Test mode's
+  // profile.livery, which it never reads or writes: a bought car starts in its own colours, a save
+  // from before takes the shared paint once; the race number and the stickers stay as they were
+  // (menu/storycars.ts storyDress, the garage's paint shop, the hub and the runs); off, Story
+  // shares Test mode's paint
+  storypaint: atLoad('storypaint') && atLoad('storyhub') && atLoad('story'),
   // ?storycosts=1 (owner 12-22; with ?storymoney the Story highway run's results settle on
   // ACCEPT: PAID in, REPAIRS and FINES out as BANK lines, the car whole; RETRY = the attempt never
   // happened; a car you cannot pay for keeps its owed repairs and is locked until repaired in the

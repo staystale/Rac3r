@@ -6,7 +6,8 @@
 import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
-import { homeModel, ownedModels } from '../story/save.ts';
+import { PAINT_KEYS, homeModel, ownedModels } from '../story/save.ts';
+import type { OwnedCar, OwnedPaint } from '../story/save.ts';
 import { startHome } from '../story/homes.ts';
 import { storyLivery } from '../story/stickerdeals.ts';
 import type { Menu } from '../menu.ts';
@@ -114,9 +115,53 @@ export function homeLineup(menu: Menu): { cars: LineupCar[]; current: number } {
   const places = startHome().cars, pick = homeCar();
   const cars = mine.map((car) => ({ carId: car.carId, key: car.id,
     uses: car.uses ?? 0,
-    livery: storyLivery((menu.profile.livery || {})[car.carId], save) }));
+    livery: storyDress(menu, car.carId, car.id) }));
   const found = mine.findIndex((car) => car.carId === pick);
   const current = Math.min(found, places - 1);
   if (found > current && current >= 0) [cars[found], cars[current]] = [cars[current], cars[found]];
   return { cars: cars.slice(0, places), current };
+}
+
+/**
+ * A car's own paint in Story (?storypaint): what the car holds; a save from before has none, so
+ * it takes the profile's paint for its model, once.
+ * @param menu the menu context
+ * @param car the owned car
+ * @returns its paint
+ */
+export function paintOfOwned(menu: Menu, car: OwnedCar): OwnedPaint {
+  if (!car.paint) {
+    const shared = (menu.profile.livery || {})[car.carId] || {};
+    car.paint = Object.fromEntries(PAINT_KEYS.filter((key) => shared[key] !== undefined)
+      .map((key) => [key, shared[key]]));
+  }
+  return car.paint;
+}
+
+/**
+ * The car Story paints for a model: the one with that id, else the first of the model.
+ * @param carId the model
+ * @param uid the owned car's id, if known
+ * @returns the owned car (none: not owned, or ?storypaint off)
+ */
+export function paintedCarOf(carId: string, uid?: string): OwnedCar | undefined {
+  const owned = FIX.storypaint ? storyStore().save?.owned : undefined;
+  return owned?.find((car) => (uid ? car.id === uid : car.carId === carId));
+}
+
+/**
+ * A car's livery as Story dresses it: its own paint and stickers (?storypaint; else the
+ * profile's, shared with the Test garage, its stickers filtered to the deals Story has).
+ * @param menu the menu context
+ * @param carId the model
+ * @param uid the owned car's id, if known
+ * @returns the livery, or null for the car's own colours
+ */
+export function storyDress(menu: Menu, carId: string, uid?: string): Livery | null {
+  const shared = (menu.profile.livery || {})[carId], car = paintedCarOf(carId, uid);
+  if (!car) return storyLivery(shared, storyStore().save);
+  const base: Livery = { ...shared };
+  for (const key of PAINT_KEYS) delete base[key];
+  delete base.stickers;
+  return storyLivery({ ...base, ...paintOfOwned(menu, car) }, storyStore().save);
 }

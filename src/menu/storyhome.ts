@@ -10,12 +10,11 @@ import { showBank } from './storybank.ts';
 import { fallAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { bindStoryCars, homeCar, homeLineup, levelsStoreOf } from './storycars.ts';
+import { bindStoryCars, homeCar, homeLineup, levelsStoreOf, storyDress } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { startHome } from '../story/homes.ts';
-import { markBackedOut, storyStore } from '../story/store.ts';
-import { storyLivery } from '../story/stickerdeals.ts';
+import { markBackedOut } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 
@@ -98,7 +97,7 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
   const fromOutside = !hub.up() && flies;
   const enter = () => {
     menu.root.innerHTML = '';
-    const livery = car ? storyLivery((menu.profile.livery || {})[car], storyStore().save) : null;
+    const livery = car ? storyDress(menu, car) : null;
     hub.enter(car, livery, car ? levelsStoreOf(menu.profile)?.[car] : undefined, () => {
       shown = car;
       standCars(menu);

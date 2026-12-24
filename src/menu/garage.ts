@@ -22,7 +22,10 @@ import { treadOf } from '../render/treadlook.ts';
 import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
-import { activeCarOf, levelsStoreOf, tyreSetOf } from './storycars.ts';
+import {
+  activeCarOf, levelsStoreOf, paintOfOwned, paintedCarOf, storyDress, tyreSetOf,
+} from './storycars.ts';
+import { PAINT_KEYS } from '../story/save.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
 import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
@@ -39,7 +42,6 @@ import { showUpgrades } from './upgrades.ts';
 import { addTowRow } from './towrow.ts';
 import { showStickerShop } from './stickershop.ts';
 import { addCarView, addTwoColumns } from './carview.ts';
-import { storyLivery } from '../story/stickerdeals.ts';
 import { addStatSections } from './statsections.ts';
 import {
   pickerFamily, familyTypes, typeText, listingsOf, seriesOf,
@@ -238,9 +240,8 @@ export function showGarage(menu: Menu, back?: () => void) {
   const stats = addElement(right, 'div', '', '');
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!;
-    const worn = (menu.profile.livery || {})[car.id];
-    drawLift(lift, menu.api.carSprite(car.id, menu.storyCar ? storyLivery(worn,
-      storyStore().save) : worn));
+    const worn = menu.storyCar ? storyDress(menu, car.id) : (menu.profile.livery || {})[car.id];
+    drawLift(lift, menu.api.carSprite(car.id, worn));
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');
@@ -386,7 +387,10 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     car = ROSTER.find((x) => x.id === carId)!, stock = stockPaint(carId);
   const stockLivery = { paint: stock.paint, trim: stock.trim, third: stock.third, rims: '',
     spokes: '', num: 0 };
-  const cur: ShopLivery = { ...stockLivery, ...((menu.profile.livery || {})[carId] || {}) };
+  // (?storypaint: in Story the car's own paint, kept on the owned car, not the profile's)
+  const owned = menu.storyCar ? paintedCarOf(carId) : undefined;
+  const cur: ShopLivery = { ...stockLivery,
+    ...((owned ? storyDress(menu, carId) : (menu.profile.livery || {})[carId]) || {}) };
   addElement(panel, 'h2', (rimsMode ? 'RIMS · ' : 'PAINT · ') + car.name);
   const { left, right } = addTwoColumns(panel);
   // (the lift with its TOP / LEFT / RIGHT views: menu/carview.ts, shared with the sticker editor)
@@ -435,9 +439,15 @@ function showPaintShop(menu: Menu, rimsMode = false) {
     showLivery();
   });
   addButton(menu, buttonRow, 'TRY ✓', () => {
-    menu.profile.livery = menu.profile.livery || {};
-    menu.profile.livery[carId] = { ...cur };
-    saveProfile(menu.profile);
+    if (owned) {
+      owned.paint = { ...Object.fromEntries(PAINT_KEYS.map((key) => [key, cur[key]])),
+        stickers: paintOfOwned(menu, owned).stickers };
+      autoSave();
+    } else {
+      menu.profile.livery = menu.profile.livery || {};
+      menu.profile.livery[carId] = { ...cur };
+      saveProfile(menu.profile);
+    }
     showGarage(menu);
   }, 'go');
   // BUY (keeps it for story) comes with story mode's money - shown, greyed

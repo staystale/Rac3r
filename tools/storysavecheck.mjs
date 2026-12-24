@@ -1106,5 +1106,51 @@ check('hwbonus: the results settlement carries the time, target and bonus inside
     + (tilted * 180 / Math.PI).toFixed(1) + ' deg; tails stop at y ' + deepest.toFixed(2)
     + ' (the rack starts 44.3)', overlaps === 0 && unplaced === 0 && deepest < 44.3);
 }
+
+{
+  // ?storypaint (run with STORYPAINT=1 STORYHUB=1 STORY=1): a Story car's paint and stickers are its
+  // own, apart from Test mode's profile.livery, both ways
+  const paintSave = S.newSave('game');
+  S.addOwnedCar(paintSave, 'hatch-rwd', 'good', stockLevels('hatch-rwd'));
+  const fresh = paintSave.owned[0];
+  check('paint: a bought car starts with its own colours (an empty paint)',
+    JSON.stringify(fresh.paint) === '{}');
+  fresh.paint = { paint: '#aa0000', trim: '#00aa00', rims: '#cccccc', spokes: 'mesh',
+    stickers: { doorL: 'spum', hood: 'nope-brand' } };
+  const kept = S.decodeSave(S.encodeSave(paintSave, { name: 'Ann', raceNum: 7 }));
+  const keptCar = 'save' in kept ? kept.save.owned[0] : null;
+  check('paint: its colours and stickers survive the code', !!keptCar
+    && keptCar.paint.paint === '#aa0000' && keptCar.paint.spokes === 'mesh'
+    && keptCar.paint.stickers.doorL === 'spum');
+  check('paint: a sticker from no brand is dropped', !!keptCar && !keptCar.paint.stickers.hood);
+  const junk = S.decodeSave(forge({ ...JSON.parse(JSON.stringify(paintSave)),
+    owned: [{ ...paintSave.owned[0], paint: { paint: 'x'.repeat(40), trim: 5, rims: '' } }] }));
+  check('paint: a long or odd colour is left out', 'save' in junk
+    && junk.save.owned[0].paint.paint === undefined && junk.save.owned[0].paint.trim === undefined);
+  const cars = await import('../src/menu/storycars.ts');
+  const { storyStore } = await import('../src/story/store.ts');
+  storyStore().save = paintSave;
+  const testPaint = { 'hatch-rwd': { paint: '#0000ff', rims: '#111111', stickers: { doorR: 'spum' } } };
+  const menu = { profile: { livery: testPaint } };
+  const dressed = cars.storyDress(menu, 'hatch-rwd', fresh.id);
+  check('paint: Story dresses the car in its own paint, not Test\'s', dressed.paint === '#aa0000'
+    && dressed.rims === '#cccccc');
+  check('paint: no Test sticker in Story, only the car\'s own (deal-unlocked) ones',
+    !dressed.stickers.doorR);
+  fresh.paint = { ...fresh.paint, paint: '#ffff00' };
+  check('paint: a Story change leaves the Test profile alone', testPaint['hatch-rwd'].paint
+    === '#0000ff');
+  testPaint['hatch-rwd'].paint = '#00ffff';
+  check('paint: a Test change leaves the Story car alone', cars.storyDress(menu, 'hatch-rwd',
+    fresh.id).paint === '#ffff00');
+  const oldCar = { id: 'c9', carId: 'hatch-rwd', condition: 'good', levels: stockLevels('hatch-rwd') };
+  paintSave.owned.push(oldCar);
+  const moved = cars.storyDress(menu, 'hatch-rwd', 'c9');
+  check('paint: a car from before takes the shared paint once, and no Test stickers',
+    moved.paint === '#00ffff' && !moved.stickers.doorR && !!oldCar.paint);
+  testPaint['hatch-rwd'].paint = '#abcdef';
+  check('paint: then it is the Story car\'s own', cars.storyDress(menu, 'hatch-rwd', 'c9').paint
+    === '#00ffff');
+}
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

@@ -2,7 +2,10 @@
 // out, paste back) and the main-menu GATE. Pure: no DOM, nothing read from the page, so node can
 // test it (tools/storysavecheck.mjs). The storage key is its own, apart from the Test mode profile.
 // docs/specs/story-stage1.md.
+import { FIX } from '../core/fixes.ts';
 import { checkName } from '../namefilter.ts';
+import { cleanStickers } from '../stickers.ts';
+import type { CarStickers } from '../stickers.ts';
 import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 
@@ -63,6 +66,15 @@ export interface OwnedCar {
   owed?: number; hurt?: number[];
   /** ?homecars: how many events it was taken out for (its parked look changes with each) */
   uses?: number;
+  /** ?storypaint: its own paint (menu/storycars.ts storyDress): none saved yet = not taken from
+   * the profile yet, {} = the car's own colours */
+  paint?: OwnedPaint;
+}
+
+/** The colours of one owned car: body, second, third, rims (empty = stock) and the spokes. */
+export interface OwnedPaint {
+  paint?: string; trim?: string; third?: string; rims?: string; spokes?: string;
+  stickers?: CarStickers;   // its own stickers (empty until a Story sponsor deal gives some)
 }
 
 /**
@@ -308,6 +320,22 @@ function usesField(data: Record<string, unknown>): { uses?: number } {
 }
 
 /**
+ * An owned car's paint from anything: each colour a short text, else left out.
+ * @param data the parsed car
+ * @returns the field (none: nothing saved)
+ */
+function paintField(data: Record<string, unknown>): { paint?: OwnedPaint } {
+  if (!data.paint || typeof data.paint !== 'object') return {};
+  const raw = data.paint as Record<string, unknown>, paint: OwnedPaint = {};
+  for (const key of PAINT_KEYS) {
+    const value = raw[key];
+    if (typeof value === 'string' && value.length <= PAINT_TEXT_MAX) paint[key] = value;
+  }
+  if (raw.stickers) paint.stickers = cleanStickers(raw.stickers);
+  return { paint };
+}
+
+/**
  * The repairs a car still owes, from anything: nothing unless a positive sum was owed.
  * @param data the parsed car
  * @returns the fields
@@ -333,6 +361,9 @@ const toRack = (value: unknown): TyreSet[] => (Array.isArray(value) ? value : []
 const MAX_OWNED = 500;
 // the most uses a car counts (the saved number stays small)
 const USES_TOP = 99999;
+// the colours an owned car keeps (OwnedPaint), each a short text: a #rrggbb, empty, or a spoke name
+export const PAINT_KEYS = ['paint', 'trim', 'third', 'rims', 'spokes'] as const;
+const PAINT_TEXT_MAX = 16;
 
 /** @returns a car id not in the set ('c1', 'c2' ...) */
 function freshCarId(used: Set<string>): string {
@@ -361,7 +392,8 @@ function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
     if (!carUid || used.has(carUid)) carUid = freshCarId(used);
     used.add(carUid);
     cars.push({ id: carUid, carId, ...toCondition(carId, isOld ? oldFleet[carId] : data),
-      ...setField(data.set), ...owedField(data), ...usesField(data) });
+      ...setField(data.set), ...owedField(data), ...usesField(data),
+      ...paintField(data) });
   }
   return cars;
 }
@@ -377,7 +409,7 @@ function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
 export function addOwnedCar(save: StorySave, carId: string, condition: ConditionId,
   levels: CarLevels): OwnedCar {
   const car = { id: freshCarId(new Set(save.owned.map((each) => each.id))), carId, condition,
-    levels: { ...levels } };
+    levels: { ...levels }, ...(FIX.storypaint ? { paint: {} } : {}) };
   save.owned.push(car);
   return car;
 }

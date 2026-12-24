@@ -7,7 +7,8 @@ import { addButton, addElement, addPane, addStepRow } from './widgets.ts';
 import { addCarView, addTwoColumns } from './carview.ts';
 import { MENU_COL } from './palette.ts';
 import { saveProfile } from './profile.ts';
-import { storyStore } from '../story/store.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { paintOfOwned, paintedCarOf } from './storycars.ts';
 import { unlockedBrands } from '../story/stickerdeals.ts';
 import { ROSTER } from '../cars.ts';
 import { sponsorImage } from '../sponsors.ts';
@@ -69,14 +70,35 @@ export function showStickerShop(menu: Menu, carId: string, back: () => void): vo
 interface Editor { carId: string; brands: SponsorBrand[]; panel: HTMLElement; back: () => void }
 
 /**
+ * Keeps the stickers picked: on the owned car in Story (?storypaint), else on the profile.
+ * @param menu the menu context
+ * @param carId the model
+ * @param worn the stickers to keep
+ */
+function keepStickers(menu: Menu, carId: string, worn: CarStickers): void {
+  const owned = menu.storyCar ? paintedCarOf(carId) : undefined;
+  if (owned) {
+    owned.paint = { ...paintOfOwned(menu, owned), stickers: { ...worn } };
+    autoSave();
+    return;
+  }
+  menu.profile.livery = menu.profile.livery || {};
+  menu.profile.livery[carId] = { ...menu.profile.livery[carId], stickers: { ...worn } };
+  saveProfile(menu.profile);
+}
+
+/**
  * The editor's body: the lift, the spots, the brand picker, TRY and BACK.
  * @param menu the menu context
  * @param editor the car, the brands it may wear, the pane and where BACK goes
  */
 function editStickers(menu: Menu, editor: Editor): void {
   const { carId, brands, panel } = editor, spots = spotsOf(carId);
-  const saved = (menu.profile.livery || {})[carId] || {};
-  const worn: CarStickers = cleanStickers(saved.stickers);
+  const shared = (menu.profile.livery || {})[carId] || {};
+  const owned = menu.storyCar ? paintedCarOf(carId) : undefined;   // (?storypaint: its own)
+  const saved = owned ? { ...shared, ...paintOfOwned(menu, owned) } : shared;
+  const worn: CarStickers = cleanStickers(owned ? paintOfOwned(menu, owned).stickers
+    : saved.stickers);
   const state: { spot: Pick['id']; tier: number } = { spot: spots[0].id, tier: 0 };
   // (the spots a pick sets: BOTH DOORS is the two doors)
   const targets = (): StickerSpot[] => (state.spot === 'both' ? ['doorL', 'doorR']
@@ -144,9 +166,7 @@ function editStickers(menu: Menu, editor: Editor): void {
     refresh();
   });
   addButton(menu, buttonRow, 'TRY ✓', () => {
-    menu.profile.livery = menu.profile.livery || {};
-    menu.profile.livery[carId] = { ...saved, stickers: { ...worn } };
-    saveProfile(menu.profile);
+    keepStickers(menu, carId, worn);
     editor.back();
   }, 'go');
   addButton(menu, buttonRow, '◀ BACK', editor.back);
