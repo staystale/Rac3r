@@ -50,6 +50,14 @@ export const brandAt = (dist: number, seed: number): Brand =>
   BRANDS[Math.floor(hash01(dist + 7.7, seed) * BRANDS.length) % BRANDS.length];
 
 /**
+ * The road's hand for turning a station to face it: a right-hand road is mirrored (pointAt's
+ * offsets take its hand), so its props turn the other way; 1 with the switch off.
+ * @param level the highway level
+ * @returns 1 (left-hand) or -1
+ */
+const stationHand = (level: HwLevel) => (FIX.stationfix ? level._hw.hand ?? 1 : 1);
+
+/**
  * The station's shop, pumps and canopy round its middle, facing the road; the shop kept clear of
  * the scenery.
  * @param level the highway level
@@ -61,9 +69,7 @@ export const brandAt = (dist: number, seed: number): Brand =>
  */
 function stationProps(level: HwLevel, pose: HwPose, shop: HwPose, side: number, brand: Brand,
   dist: number) {
-  // (a right-hand road is mirrored: pointAt's offsets take its hand)
-  const hand = FIX.stationfix ? level._hw.hand ?? 1 : 1;
-  const rot = pose.rot + (side * hand < 0 ? Math.PI : 0);
+  const rot = pose.rot + (side * stationHand(level) < 0 ? Math.PI : 0);
   level.props.push({ kind: 'gasstation', x: pose.x, y: pose.y, rot, brand: brand.name,
     _s: dist } as Prop, { kind: 'canopy', x: pose.x, y: pose.y, rot, brand: brand.name,
     _s: dist } as Prop);
@@ -168,7 +174,8 @@ export function layServices(level: HwLevel, i: number, sideOff: number,
   stationProps(level, pointAt(i, -(edge + STATION_OUT_M)), pointAt(i, -(edge + STATION_OUT_M
     + SHOP_M)), -1, brand, dist);
   const hallIdx = Math.min(last, i + HALL_AHEAD), hall = pointAt(hallIdx, -(edge + HALL_OUT_M));
-  level.props.push({ kind: 'services', x: hall.x, y: hall.y, rot: hall.rot + Math.PI,
+  const hallRot = hall.rot + (stationHand(level) < 0 ? 0 : Math.PI);
+  level.props.push({ kind: 'services', x: hall.x, y: hall.y, rot: hallRot,
     label: services.name, brand: brand.name, _s: dist } as Prop);
   const boardIdx = Math.max(0, i - YARD_BACK - 2), board = pointAt(boardIdx, -(edge + 3));
   if (isSignClear(board.x, board.y))
