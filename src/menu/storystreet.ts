@@ -4,7 +4,8 @@
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { addDriversFact, addFact, carToDrive } from './storyhwrun.ts';
+import { addDriversFact, addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
+import { isCompactMenu } from './panelrow.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -163,16 +164,16 @@ export function showStreetRace(menu: Menu, version: StreetVersion, back: () => v
     return;
   }
   const paid = stateOf(save).paid.includes(version.key);
-  const facts = addElement(panel, 'div', '', 'picker');
-  // (a short wide screen: the facts in two columns, so START RACE stays near)
-  if (window.innerWidth > window.innerHeight) facts.style.cssText = 'display:grid;'
-    + 'grid-template-columns:1fr 1fr;column-gap:20px;row-gap:4px';
+  const facts = addElement(panel, 'div', '', 'picker'), compact = isCompactMenu();
+  // (a short wide screen: the facts in two columns and the buttons side by side, so START RACE
+  // and BACK stay in view)
+  if (compact) fitShortScreen(panel, facts);
   addRaceFacts(facts, version, car, paid);
-  addElement(panel, 'div', 'THE FEE IS PAID ONCE, NO REFUND. QUITTING KEEPS THE OFFER. IF THEY '
-    + 'GET AWAY THE RACE ENDS UNPAID: RESTART INSTEAD. DAMAGE AND FINES COST.', 'sub');
+  addElement(panel, 'div', compact ? 'THE FEE IS PAID ONCE. QUITTING KEEPS THE OFFER.'
+    : 'THE FEE IS PAID ONCE, NO REFUND. QUITTING KEEPS THE OFFER. IF THEY GET AWAY THE RACE '
+    + 'ENDS UNPAID: RESTART INSTEAD. DAMAGE AND FINES COST.', 'sub');
   const blocked = isLocked(car) ? 'CAR DAMAGED' : !paid && save.money < version.fee
     ? 'NEED ' + pounds(version.fee - save.money) : '';
-  addButton(menu, panel, 'START RACE ▶', () => startRace(menu, version, car), 'go', !!blocked,
-    blocked);
-  addButton(menu, panel, '◀ BACK', back);
+  addGoRow(menu, panel, { text: 'START RACE ▶', run: () => startRace(menu, version, car), blocked },
+    back);
 }

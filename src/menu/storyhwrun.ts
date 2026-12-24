@@ -102,6 +102,31 @@ export function addFact(box: HTMLElement, name: string, value: string): void {
 }
 
 /**
+ * A pre-run panel on a short wide screen: tighter spacing, the facts in two columns.
+ * @param panel the pane
+ * @param facts the facts list
+ */
+export function fitShortScreen(panel: HTMLElement, facts: HTMLElement): void {
+  panel.style.cssText += ';gap:6px;padding:10px';
+  facts.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;column-gap:20px;row-gap:3px';
+}
+
+/**
+ * The go button and BACK: stacked, or side by side on a short wide screen (both in view).
+ * @param menu the menu context
+ * @param panel the pane
+ * @param action the go button: its words, what it does, and (when it cannot be pressed) why not
+ * @param back where BACK goes
+ */
+export function addGoRow(menu: Menu, panel: HTMLElement,
+  action: { text: string; run: () => void; blocked?: string }, back: () => void): void {
+  const row = isCompactMenu() ? addElement(panel, 'div', '') : panel;
+  if (row !== panel) row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  addButton(menu, row, action.text, action.run, 'go', !!action.blocked, action.blocked);
+  addButton(menu, row, '◀ BACK', back);
+}
+
+/**
  * Launches the run in the owned car.
  * @param menu the menu context
  * @param version the run
@@ -152,13 +177,30 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
 }
 
 /**
+ * The line of rules under a pre-run panel's facts (short on a short wide screen).
+ * @param version the run
+ * @param compact a short wide screen
+ * @returns the words
+ */
+function ruleWords(version: HighwayVersion, compact: boolean): string {
+  const first = 'NO ENTRY FEE. ' + (version.isFirst ? 'JUST SURVIVE. ' : '');
+  if (compact) return first + 'RESETS ARE FREE. DAMAGE AND FINES COST.';
+  if (!FIX.storycosts) {
+    return first + 'RESETS ARE FREE. CRASH OUT OR GIVE UP: NO PAY, NO COST. YOUR TYRES KEEP THEIR '
+      + 'WEAR.';
+  }
+  return first + 'RESETS ARE FREE; DAMAGE AND FINES COST, SHOWN ON THE RESULTS. BUSTED: THE RUN '
+    + 'ENDS UNPAID. YOUR TYRES KEEP THEIR WEAR.';
+}
+
+/**
  * The pre-run panel: what the run is, what it pays, and START RUN.
  * @param menu the menu context
  * @param version the run
  * @param back where BACK goes
  */
 function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): void {
-  const panel = pane(menu), car = carToDrive();
+  const compact = isCompactMenu(), panel = pane(menu, compact), car = carToDrive();
   addElement(panel, 'h2', 'HIGHWAY RUN');
   if (car && FIX.storycosts && isLocked(car)) {
     addElement(panel, 'h2', 'HIGHWAY RUN');
@@ -174,6 +216,7 @@ function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): vo
   }
   addElement(panel, 'div', version.name + ' · ' + version.mood, 'sub');
   const box = addElement(panel, 'div', '', 'picker');
+  if (compact) fitShortScreen(panel, box);
   const row = ROSTER.find((each) => each.id === car.carId);
   addFact(box, 'CAR', row ? row.name : car.carId);
   addFact(box, 'LENGTH', version.km + ' KM');
@@ -186,11 +229,6 @@ function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): vo
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
   addFact(box, 'REP FOR A FINISH', '+' + version.rep);
   if (version.expires) addFact(box, 'OFFER ENDS IN', timeLeft(version.expires));
-  addElement(panel, 'div', 'NO ENTRY FEE. ' + (version.isFirst ? 'JUST SURVIVE. ' : '')
-    + (FIX.storycosts ? 'RESETS ARE FREE; DAMAGE AND FINES COST, SHOWN ON THE RESULTS. BUSTED: THE'
-      + ' RUN ENDS UNPAID. YOUR TYRES KEEP THEIR WEAR.'
-      : 'RESETS ARE FREE. CRASH OUT OR GIVE UP: NO PAY, NO COST. YOUR TYRES KEEP THEIR WEAR.'),
-  'sub');
-  addButton(menu, panel, 'START RUN ▶', () => startRun(menu, version, car), 'go');
-  addButton(menu, panel, '◀ BACK', back);
+  addElement(panel, 'div', ruleWords(version, compact), 'sub');
+  addGoRow(menu, panel, { text: 'START RUN ▶', run: () => startRun(menu, version, car) }, back);
 }

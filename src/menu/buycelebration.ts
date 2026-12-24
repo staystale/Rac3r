@@ -7,7 +7,7 @@
 // rock-in (menu/fly.ts), the strip, the upgrade sound. ?flyslow=N slows it all down N times.
 import { MENU_COL } from './palette.ts';
 import { rockIn } from './fly.ts';
-import { poundsShort, setStripValue } from './storystrip.ts';
+import { poundsShort, setStripValue, stripHeight } from './storystrip.ts';
 import { sfx } from '../audiosfx.ts';
 import type { Menu } from '../menu.ts';
 
@@ -28,14 +28,12 @@ const FLOG = MENU_COL.flogger;
 const STAMP_MS = 300, LIFT_MS = 600, POOF_MS = 800, DROP_MS = 350, LAND_MS = 650;
 // the confetti: how many pieces (fixed: nothing is made per frame), how long they fly, ms
 const PIECES = 70, CONFETTI_MS = 1500;
-// px: the strip's height, kept clear of the backdrop so MONEY stays in view
-const STRIP_PX = 54;
 // how big the car is in the middle: the most of the screen's width and height it takes
 const BIG_WIDTH = 0.7, BIG_HEIGHT = 0.3;
 
 const CSS = `
 .buyfx { position: fixed; inset: 0; z-index: 60; touch-action: none; }
-.buyfx .back { position: absolute; left: 0; right: 0; bottom: 0; top: ${STRIP_PX}px; \
+.buyfx .back { position: absolute; left: 0; right: 0; bottom: 0; top: var(--strip, 63px); \
 background: #17141b; opacity: 0; }
 .buyfx canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; \
 transform-origin: 50% 50%; }
@@ -233,6 +231,8 @@ export async function celebratePurchase(menu: Menu, buy: Purchase): Promise<void
   const hub = menu.api.hub!, run = new Run(hub.flySlow);
   const layer = document.createElement('div');
   layer.className = 'buyfx';
+  // (the home's strip, both rows, is kept clear of the backdrop: MONEY and the clock stay in view)
+  layer.style.setProperty('--strip', stripHeight(innerWidth > innerHeight) + 'px');
   document.body.appendChild(layer);
   layer.addEventListener('pointerdown', () => run.skip());
   await stampSold(run, layer, buy);

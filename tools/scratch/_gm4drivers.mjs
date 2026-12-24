@@ -7,7 +7,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = new URL('./gm4-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
-const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&hwtraffic=1&trafficlife=1&menu=1'
+const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&hwtraffic=1&trafficlife=1&storycosts=1&streetraces=1&menu=1'
   + '&loadscreen=0&noaudio=1';
 const SECONDS = +(process.env.GM4_SECONDS || 45), DAY_S = 86400;
 const server = await startServer();
@@ -20,6 +20,18 @@ const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 1000, 
   licences: ['driving'], owned: [{ id: 'c1', carId: 'hatch-fwd', condition: 'good',
     levels: { engine: 5, body: 3, suspension: 4, drivetrain: 4, quality: 8 } }],
   done: ['tc5', 'hw-first'], tried: true, started: true } };
+
+/**
+ * Whether START and BACK are inside the screen.
+ * @param page the page
+ * @param height the screen's height
+ * @returns both are in view
+ */
+const onScreen = (page, height) => page.evaluate((limit) => ['START', 'BACK'].every((word) => {
+  const button = [...document.querySelectorAll('#menu button')].find((el) =>
+    el.textContent.includes(word));
+  return button && button.getBoundingClientRect().bottom <= limit;
+}), height);
 
 /**
  * Opens the Story home at 23:15 and EVENTS > HIGHWAY RUNS.
@@ -65,9 +77,30 @@ try {
       check(`${width}x${height} ${name}: the panel has a DRIVERS row`, !!drivers);
       if (drivers && /DRUNK|TIRED/.test(drivers[1])) drunk = drunk ?? name;
       await page.screenshot({ path: `${OUT}drivers-${width}x${height}-${at + 1}.png` });
+      check(`${width}x${height} ${name}: START RUN and BACK are both on the screen`,
+        await onScreen(page, height));
       await page.locator('#menu button', { hasText: 'BACK' }).first().click();
       await page.waitForTimeout(600);
     }
+    await page.locator('#menu button', { hasText: 'BACK' }).first().click();
+    await page.waitForTimeout(600);
+    await page.locator('#menu button', { hasText: 'STREET RACE' }).first().click();
+    await page.waitForTimeout(900);
+    const races = await page.locator('#menu button.cat .nm').allTextContents();
+    console.log(`${width}x${height} street races: ${races.join(' | ')}`);
+    if (races.length) {
+      await page.locator('#menu button.cat', { hasText: races[0] }).first().click();
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${OUT}street-${width}x${height}.png` });
+      check(`${width}x${height} street race panel: START RACE and BACK are both on the screen`,
+        await onScreen(page, height));
+      await page.locator('#menu button', { hasText: 'BACK' }).first().click();
+      await page.waitForTimeout(600);
+    }
+    await page.locator('#menu button', { hasText: 'BACK' }).first().click();
+    await page.waitForTimeout(600);
+    await page.locator('#menu button', { hasText: 'HIGHWAY RUN' }).first().click();
+    await page.waitForTimeout(900);
     if (width === 844) {
       // the run: START the drunk-driver one (else the first) and read the traffic
       const pick = drunk ?? names[0];
