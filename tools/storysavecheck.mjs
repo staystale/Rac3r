@@ -456,6 +456,17 @@ check('tyres: a rack set goes back on for free, the set it replaces takes its pl
   Y.fitFromRack(tyreSave, 'hatch-fwd', 1) && tyreSave.money === cashBefore
   && tyreSave.payments.length === lineCount && tyreSave.owned[0].set.tyre === 'all-season'
   && tyreSave.rack.length === 2 && tyreSave.rack[1].tyre === 'road-sport');
+const twoCars = S.newSave('game');
+S.addOwnedCar(twoCars, 'hatch-fwd', 'good', stockHatch);
+S.addOwnedCar(twoCars, 'hatch-rwd', 'good', stockHatch);
+twoCars.money = 100000;
+Y.buySet(twoCars, 'hatch-fwd', 'road-sport');
+const rackPick = twoCars.rack[0], secondTyre = Y.setOnCar(twoCars.owned[1]).tyre;
+const cashTwo = twoCars.money, firstTyre = twoCars.owned[0].set.tyre;
+check('tyres: a rack set fits the second car for free, the first car keeps its set',
+  Y.fitFromRack(twoCars, 'hatch-rwd', 0) && twoCars.money === cashTwo
+  && twoCars.owned[1].set === rackPick && twoCars.owned[0].set.tyre === firstTyre
+  && twoCars.rack.length === 1 && twoCars.rack[0].tyre === secondTyre);
 const sellMoney = tyreSave.money, sold0 = Y.sellFromRack(tyreSave, 0);
 check('tyres: selling a rack set pays and writes a line (' + sold0 + ')', sold0 > 0
   && tyreSave.money === sellMoney + sold0 && tyreSave.rack.length === 1

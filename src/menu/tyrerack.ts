@@ -9,7 +9,11 @@ import { UNWORN, fitFromRack, meanWear, sellFromRack, setPrice, setValue, setOnC
 import { autoSave, storyStore } from '../story/store.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { sfx } from '../audiosfx.ts';
-import { addButton, addElement, addPane } from './widgets.ts';
+import { addButton, addElement, addPane, addStepRow } from './widgets.ts';
+import { addCarTaps, followView, placeCarTaps } from './homecartaps.ts';
+import { switchHomeCar } from './storycars.ts';
+import { MENU_COL } from './palette.ts';
+import { FIX } from '../core/fixes.ts';
 import { pounds } from './storystrip.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
@@ -118,14 +122,26 @@ export function paintRack(menu: Menu, host: HTMLElement,
  */
 export function showTyreRack(menu: Menu, carId: string, back: () => void): void {
   const save = storyStore().save, panel = addPane(menu, true);
-  const car = ROSTER.find((row) => row.id === carId)!;
-  addElement(panel, 'h2', 'TYRE RACK · ' + car.name);
+  const car = ROSTER.find((row) => row.id === carId)!, hub = menu.api.hub;
+  const garageCars = menu.storyOwned ?? [];
+  // (with two or more cars the rack changes tyres on all of them: the car is switched here, by
+  // the stepper or - ?homecars - a tap on a parked car; it becomes the car at home)
+  const switchTo = (next: string) => {
+    if (next === carId) return;
+    switchHomeCar(menu, next);
+    showTyreRack(menu, next, back);
+  };
+  addElement(panel, 'h2', 'TYRE RACK' + (garageCars.length > 1 ? '' : ' · ' + car.name));
+  if (garageCars.length > 1) addCarStepper(menu, panel, { cars: garageCars, carId, switchTo });
+  if (FIX.homecars && hub && garageCars.length > 1) {
+    const taps = addCarTaps(menu, switchTo);
+    followView(menu, panel, () => placeCarTaps(menu, taps));
+  }
   const onCar = addElement(panel, 'div', '', 'sub');
   // (a gap under the header block, then the rack's heading kept fixed above the scrolling list)
   onCar.style.marginBottom = '14px';
   const heading = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
   heading.style.cssText += ';opacity:1;letter-spacing:.1em;margin-bottom:6px';
-  const hub = menu.api.hub;
   // the rack place selected (none: no stack is marked)
   let selected: number | null = null;
   // (the scene behind frames the whole rack, the selected stack marked, in the part of the
@@ -173,6 +189,24 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
     back();
   });
   repaint();
+}
+
+/**
+ * The car stepper under the TYRE RACK's header: ◀ and ▶ walk your cars, the middle names one.
+ * @param menu the menu context
+ * @param panel the panel
+ * @param cars the models you own, the car shown and what switching to another does
+ * @param cars.cars the models you own
+ * @param cars.carId the car shown
+ * @param cars.switchTo shows another car
+ */
+function addCarStepper(menu: Menu, panel: HTMLElement,
+  cars: { cars: string[]; carId: string; switchTo: (carId: string) => void }): void {
+  const box = addElement(panel, 'div', '', 'picker'), count = cars.cars.length;
+  const step = (way: number) => () => cars.switchTo(cars.cars[(cars.cars.indexOf(cars.carId)
+    + way + count) % count]);
+  const value = addStepRow(menu, box, 'CAR', MENU_COL.good, step(-1), step(1));
+  value.textContent = ROSTER.find((row) => row.id === cars.carId)!.name.toUpperCase();
 }
 
 // the share of the screen's height the TYRE RACK panel may take, and the least its list is given

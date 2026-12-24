@@ -98,6 +98,34 @@ export function tyreSetOf(menu: Menu, carId: string): { tyre?: string; wear?: nu
   return { tyre: (menu.profile.tyres || {})[carId], wear: (menu.profile.tyreWear || {})[carId] };
 }
 
+// the vehicle the home's scene shows now (undefined: the scene is not up)
+let sceneCar: string | null | undefined;
+
+/** @returns the vehicle the home's scene shows now (undefined: the scene is not up) */
+export const shownCar = (): string | null | undefined => sceneCar;
+
+/** @param carId the vehicle the home's scene now shows (undefined: the scene is gone) */
+export function setShownCar(carId: string | null | undefined): void {
+  sceneCar = carId;
+}
+
+/**
+ * Makes another of your cars the one at home: the pick is kept, the garage looks at it, and (with
+ * ?homecars) the scene moves the running engine, puffs and lights to it.
+ * @param menu the menu context
+ * @param carId the model
+ */
+export function switchHomeCar(menu: Menu, carId: string): void {
+  if (!menu.storyCar || menu.storyCar.get() === carId) return;
+  menu.storyCar.set(carId);
+  if (menu.garage) menu.garage.viewing = carId;
+  const hub = menu.api.hub;
+  if (!FIX.homecars || !hub?.up()) return;
+  const lineup = homeLineup(menu);
+  sceneCar = carId;
+  hub.park(lineup.cars, lineup.current);
+}
+
 /** A car at home as the scene gets it: its model, paint, and what its wonkiness comes from. */
 export interface LineupCar { carId: string; livery: Livery | null; key: string; uses: number }
 
