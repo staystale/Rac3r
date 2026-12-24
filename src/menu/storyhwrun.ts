@@ -8,6 +8,7 @@ import { hideMenu } from '../menu.ts';
 import { homeCar } from './storycars.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { isCompactMenu } from './panelrow.ts';
+import { driversWords } from '../ai/trafficStyle.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
@@ -76,6 +77,16 @@ export function addHighwayCard(menu: Menu, panel: HTMLElement, back: () => void)
     : FIX.storycosts && isLocked(carToDrive()) ? 'CAR DAMAGED' : '';
   const note = list.length && hasLicence ? cardNote(list) : 'SOLO · NO ENTRY FEE · ALWAYS PAYS';
   rowButton(menu, panel, 'HIGHWAY RUN', note, () => showHighwayRun(menu, back), 'cat go', reason);
+}
+
+/**
+ * The DRIVERS line of a pre-run panel: who is on the road and how they drive, in plain words
+ * (?hwtraffic).
+ * @param box the list
+ * @param version the run
+ */
+export function addDriversFact(box: HTMLElement, version: HighwayVersion): void {
+  if (FIX.hwtraffic) addFact(box, 'DRIVERS', version.drivers ?? driversWords(version.style));
 }
 
 /**
@@ -170,6 +181,7 @@ function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): vo
     + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
   addFact(box, 'TRAFFIC', trafficWords(version.traffic));
   addFact(box, 'LITTER', litterWords(version.litter));
+  addDriversFact(box, version);
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
   addFact(box, 'REP FOR A FINISH', '+' + version.rep);

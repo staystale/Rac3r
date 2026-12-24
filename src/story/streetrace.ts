@@ -40,39 +40,39 @@ const MONEY_ROUND = 5;
 const OWNED_SHARE = 0.6, OPEN_SHARE = 0.12;
 
 /** A street race's character: its name and mood. */
-interface StreetMood { name: string; mood: string }
+interface StreetMood { name: string; mood: string; style?: string }
 
 // the names offered, in a chain by the slot's seed; short for the bank line "Street race - NAME"
 export const STREET_MOODS: StreetMood[] = [
   { name: 'DOCKSIDE DASH', mood: 'LAST ONE HOME BUYS THE CHIPS' },
-  { name: 'TAXI RANK RUMBLE', mood: 'THE FARE CAN WAIT' },
-  { name: 'SUNDAY SPEEDERS', mood: 'CHURCH IS OUT, ENGINES ARE ON' },
+  { name: 'TAXI RANK RUMBLE', mood: 'THE FARE CAN WAIT', style: 'Dsudden' },
+  { name: 'SUNDAY SPEEDERS', mood: 'CHURCH IS OUT, ENGINES ARE ON', style: 'Dfast' },
   { name: 'THE CHIP SHOP RUN', mood: 'WINNER ORDERS FIRST' },
-  { name: 'BYPASS BOYS', mood: 'THE ONLY ROAD WITHOUT A ROUNDABOUT' },
+  { name: 'BYPASS BOYS', mood: 'THE ONLY ROAD WITHOUT A ROUNDABOUT', style: 'Dfast' },
   { name: 'RETAIL PARK RACE', mood: 'ALL THE CAR PARKS ARE EMPTY' },
-  { name: 'NIGHT SHIFT SHOWDOWN', mood: 'NOBODY ELSE IS AWAKE' },
-  { name: 'BOOT SALE BLAST', mood: 'EVERYTHING MUST GO, FAST' },
-  { name: 'ESTATE AGENTS CUP', mood: 'LOCATION, LOCATION, ACCELERATION' },
-  { name: 'THE LATE LATE RACE', mood: 'ONE MORE BEFORE LAST ORDERS' },
+  { name: 'NIGHT SHIFT SHOWDOWN', mood: 'NOBODY ELSE IS AWAKE', style: 'Ddrift' },
+  { name: 'BOOT SALE BLAST', mood: 'EVERYTHING MUST GO, FAST', style: 'Mvan' },
+  { name: 'ESTATE AGENTS CUP', mood: 'LOCATION, LOCATION, ACCELERATION', style: 'Dfast' },
+  { name: 'THE LATE LATE RACE', mood: 'ONE MORE BEFORE LAST ORDERS', style: 'Ddrift' },
   { name: 'SCRAPYARD SPRINT', mood: 'BRING THE ONE YOU CAN AFFORD TO LOSE' },
   { name: 'LAY-BY LEGENDS', mood: 'MEET WHERE THE BURGER VAN IS' },
-  { name: 'ROUNDABOUT RIOT', mood: 'FIRST EXIT, ALWAYS' },
+  { name: 'ROUNDABOUT RIOT', mood: 'FIRST EXIT, ALWAYS', style: 'Dsudden' },
   { name: 'GARAGE FORECOURT', mood: 'ONLY THE BRAVE FILL UP' },
-  { name: 'COMMUTER CUP', mood: 'THE BOSS WILL UNDERSTAND' },
-  { name: 'PUB CAR PARK DUEL', mood: 'ORANGE JUICE ONLY, HONEST' },
+  { name: 'COMMUTER CUP', mood: 'THE BOSS WILL UNDERSTAND', style: 'Dfast' },
+  { name: 'PUB CAR PARK DUEL', mood: 'ORANGE JUICE ONLY, HONEST', style: 'Ddrift' },
   { name: 'CORNER SHOP CHASE', mood: 'LAST ONE THERE PAYS FOR THE MILK' },
-  { name: 'LEARNER NIGHTMARE', mood: 'NO L PLATES ALLOWED' },
+  { name: 'LEARNER NIGHTMARE', mood: 'NO L PLATES ALLOWED', style: 'Dfast' },
   { name: 'THE DUAL DERBY', mood: 'TWO LANES, ONE WINNER' },
-  { name: 'WET WEDNESDAY', mood: 'THE ROAD IS A LITTLE SHINY' },
+  { name: 'WET WEDNESDAY', mood: 'THE ROAD IS A LITTLE SHINY', style: 'Dslow' },
   { name: 'ESTUARY ESCAPE', mood: 'THE BRIDGE IS THE FINISH' },
-  { name: 'CAR BOOT CLASSIC', mood: 'ENTRY IS A FIVER AND A DREAM' },
-  { name: 'MIDNIGHT MEETUP', mood: 'FOLLOW THE ONE WITH THE EXHAUST' },
-  { name: 'PORTSIDE PRIZE', mood: 'CONTAINERS AS FAR AS YOU CAN SEE' },
+  { name: 'CAR BOOT CLASSIC', mood: 'ENTRY IS A FIVER AND A DREAM', style: 'Dslow' },
+  { name: 'MIDNIGHT MEETUP', mood: 'FOLLOW THE ONE WITH THE EXHAUST', style: 'Mquick+Dfast' },
+  { name: 'PORTSIDE PRIZE', mood: 'CONTAINERS AS FAR AS YOU CAN SEE', style: 'Mrig' },
   { name: 'BARGAIN BASEMENT', mood: 'CHEAP CARS, DEAR PRIDE' },
   { name: 'THE LOCAL HEROES', mood: 'EVERYONE KNOWS EVERYONE' },
   { name: 'FISH AND CHIP CUP', mood: 'SALT, VINEGAR, THROTTLE' },
-  { name: 'FACTORY GATE GP', mood: 'THE SHIFT ENDED FIVE MINUTES AGO' },
-  { name: 'BUS LANE BANDITS', mood: 'KEEP LEFT, GO FASTER' },
+  { name: 'FACTORY GATE GP', mood: 'THE SHIFT ENDED FIVE MINUTES AGO', style: 'Dfast' },
+  { name: 'BUS LANE BANDITS', mood: 'KEEP LEFT, GO FASTER', style: 'Mbus' },
   { name: 'HIGH STREET HUSTLE', mood: 'WINNER GETS BRAGGING RIGHTS' },
 ];
 
@@ -245,7 +245,7 @@ StreetVersion {
   const repLadder = Array.from({ length: field }, (unused, i) => repAt(i + 1, field, hardness));
   return { isFirst: false, key, expires, name: mood.name.slice(0, NAME_MAX), mood: mood.mood,
     finishCode: codeOf(length), km: length, road, scenery, traffic, litter,
-    isNight: now.isNight, hour: now.hour, style: '', pay: prize, rep: repLadder[0],
+    isNight: now.isNight, hour: now.hour, style: mood.style ?? '', pay: prize, rep: repLadder[0],
     street: true, rivals, paidKind, paidPlaces, ladder: ladderOf(prize, paidPlaces),
     fee: Math.max(FEE_MIN, Math.round(prize * feeShare / MONEY_ROUND) * MONEY_ROUND),
     tier: tierOf(skill), spec: specClass ? classLabel(specClass) : '',
