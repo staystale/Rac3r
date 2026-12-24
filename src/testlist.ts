@@ -12,10 +12,6 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
-  { id: 'steepsheen', added: '2026-12-23', name: 'Steeper water sheen (?steepsheen=1)',
-    where: 'Alley WATER lane (test grounds 2) or a rainy level, + &steepsheen=1',
-    try: 'Zoom in and out over the water: the shine streaks (45 degrees) stay put.',
-    wrong: 'Streaks sliding as you zoom, a change on dry ground, anything with the switch off.' },
   {
     id: 'ailongcall',
     added: '2026-12-23',
@@ -358,46 +354,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Any part of the car or its trailer under a button, a panel or a pedal, a car that '
       + 'sits to one side on the highway, the view jerking or zooming oddly as a bend comes, '
       + 'anything different with the switch off.',
-  },
-  {
-    id: 'towtraffic',
-    added: '2026-12-23',
-    name: 'Highway traffic that tows: pickups, vans and 4x4s with a trailer',
-    where: 'Test link + &towing=1&towtraffic=1: TEST MODE, a highway; drive a few minutes',
-    try: 'Now and then (about one vehicle in 25) a pickup, van or 4x4 ahead of you pulls a '
-      + 'caravan, a horse box, a boat or a small box trailer at about 88 km/h: you come up on it, '
-      + 'pass it, and it behaves like the lorries (it stays in its lane, the trailer follows it '
-      + 'round bends).',
-    wrong: 'A trailer that jumps or swings out on its own, a vehicle with the wrong or no trailer, '
-      + 'towing vehicles in clumps, traffic crashing into itself, anything different with either '
-      + 'switch off.',
-  },
-  {
-    id: 'rigease',
-    added: '2026-12-23',
-    name: 'Highway lorries: the trailer no longer jumps when it is handed over',
-    where: 'Test link + &rigease=1: TEST MODE, a highway (a bendy one: TWISTY), TRAFFIC MIX: MORE '
-      + 'LORRIES',
-    try: 'Drive among the lorries and watch the trailers of those near you, and of those you pass '
-      + 'and leave behind, on a bend and on the straight: the trailer follows its cab smoothly, '
-      + 'the tail does not twitch or jump as a lorry comes close to you or drops away.',
-    wrong: 'A trailer tail that jumps sideways or twitches as you come up on a lorry or leave it, '
-      + 'a trailer that sways after it was steady, anything different with the switch off.',
-  },
-  {
-    id: 'stickers',
-    added: '2026-12-23',
-    name: 'Sticker editor: sponsor and maker stickers on your car, and a view switch',
-    where: 'Test link + &stickers=1: a track, GARAGE, STICKERS (beside PAINT and RIMS); PAINT has '
-      + 'the same view buttons; Story: &story=1&storyhub=1, GARAGE, STICKERS',
-    try: 'TEST garage: pick a spot (BONNET, BOOT / WING, WINDSCREEN STRIP, LEFT or RIGHT DOOR, '
-      + 'BOTH DOORS), step TYPE and BRAND (NONE first): it shows on the lift as you go; none is '
-      + 'ever on the race number. TOP / LEFT / RIGHT turn the car round: each door shows on its '
-      + 'own side (F1: PODS). TRY, then race: stickers on the car; a door or bonnet knocked off '
-      + 'carries its sticker. STORY garage: STICKERS says they come from sponsor deals.',
-    wrong: 'A sticker off the car or over the glass, the preview not changing with the view, a '
-      + 'sticker lost on TRY, a sticker missing from a part that came off, text overlapping or '
-      + 'off the screen, anything different without the switch.',
   },
   {
     id: 'storyhub',
