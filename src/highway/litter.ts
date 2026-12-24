@@ -1,7 +1,9 @@
 // highway litter: the roadside debris, verge litter, tyre stacks, cone tapers and loose objects.
 // Split out of highway.ts.
 import { STEP } from "./presets.ts";
-import type { DressCtx } from './hwtypes.ts';
+import { roadFrame } from './road.ts';
+import { bayOut, isGarageSlipBeside } from './laybys.ts';
+import type { DressCtx, HwLevel } from './hwtypes.ts';
 import type { LevelObj } from '../cones/coneTypes.ts';
 import { insidePolygon } from '../world/zones.ts';
 import { cityStretchAt } from './cityplan.ts';
@@ -229,6 +231,25 @@ function layConeTaper(ctx: DressCtx, loot: Loot, i: number, dist: number) {
     }
 }
 
+// m a loose object keeps past a garage's slip road
+const SLIP_CLEAR_M = 0.8;
+
+/**
+ * Whether a loose object would lie on a garage's slip road out (highway/laybys.ts).
+ * @param level the highway level
+ * @param spot where it would lie
+ * @param spot.x world x, m
+ * @param spot.y world y, m
+ * @param dist its road distance, m
+ * @returns on it
+ */
+function isOnGarageSlip(level: HwLevel, spot: { x: number; y: number }, dist: number): boolean {
+  if (!isGarageSlipBeside(level, dist, dist)) return false;
+  const frame = roadFrame(level, spot.x, spot.y, dist);
+  return !!frame && frame.off < 0
+    && -frame.off < level._hw.geo.hw + bayOut(level, frame.s) + SLIP_CLEAR_M;
+}
+
 /**
  * LOOSE ROADSIDE (requirement: as it's open sided, be LITTERED with TYRES and CONES and have
  * appropriate CHEVRON signs for the corners): knockable cones.ts objects into `loose` (the level's
@@ -250,7 +271,8 @@ export function layLooseRoadside(ctx: DressCtx) {
         const placed = desert ? desertLitter(obj, looseRand) : city
           ? cityLitter(obj, looseRand, cityStretchAt(dist, state.seed).kind) : obj;
         if (!placed || ((desert || city) && !ctx.clear(placed.x, placed.y, 0.8))
-          || (desert && isOnRock(level.barriers, placed.x, placed.y, dist))) return obj;
+          || (desert && isOnRock(level.barriers, placed.x, placed.y, dist))
+          || isOnGarageSlip(level, placed, dist)) return obj;
         placed._s = dist;
         loose.push(placed);
         return placed;
