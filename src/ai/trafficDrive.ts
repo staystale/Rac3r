@@ -105,5 +105,5 @@ export function driveOne(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
   // (edging over for someone: its left indicator on)
   if ((slot.edge ?? 0) < -EDGE_SIGNAL_M) car.indicator = -handOf(ctx);
   // (leaving at the slip ahead: its left indicator on)
-  signalTrip(slot);
+  signalTrip(slot, handOf(ctx));
 }

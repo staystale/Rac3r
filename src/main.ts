@@ -34,6 +34,7 @@ import { mountSoundTest } from './audiosoundtest.ts';
 import { createGuide } from './guide.ts';
 import { createMenu } from './menu.ts';
 import { genStage, installStage, addStageLevels } from './stagegen.ts';
+import { inStandardFloor } from './world/bounds.ts';
 import { addHighwayLevel } from './highway.ts';
 
 import { createTraffic } from './traffic.ts';
@@ -309,7 +310,9 @@ await bootStage('menu');
 shared.menu = shared.MENU
   ? createMenu({ thumbs: paintThumbs, launch,
     daytime: CLOCK.isOn, dev: shared.DEV,
-    genStage: (options) => installStage(genStage(options)),
+    genStage: (options) => installStage(
+      // (in the standard world, whatever level is current)
+      inStandardFloor(() => genStage(options))),
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
     hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,

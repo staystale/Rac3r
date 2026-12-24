@@ -348,7 +348,8 @@ export function takeFee(save: StorySave, version: StreetVersion): boolean {
 
 /**
  * Pays a finished street race by the place: the prize of that place (less a loan's share), a BANK
- * line, the rep by place (never taking rep below 0), the offer used up.
+ * line, the rep by place (never taking rep below 0), the offer used up (the one that
+ * takes its place is a new one: its own fee, dealt at your rep now).
  * @param save the save, changed in place
  * @param version the race
  * @param place the place you finished in, 1-based
@@ -362,6 +363,9 @@ export function payStreet(save: StorySave, version: StreetVersion, place: number
   const rep = version.repLadder[Math.max(0, Math.min(version.repLadder.length, place) - 1)] ?? 0;
   save.rep = Math.max(0, save.rep + rep);
   const state = stateOf(save);
-  save.street = { ...state, done: [...state.done, version.key].slice(-STATE_KEPT) };
+  const dealt = state.dealt?.filter((unused, index, all) =>
+    all[index - index % 2] !== version.key);
+  save.street = { ...state, done: [...state.done, version.key].slice(-STATE_KEPT),
+    paid: state.paid.filter((key) => key !== version.key), ...(dealt ? { dealt } : {}) };
   return { paid: kept, loanShare: prize - kept, rep };
 }

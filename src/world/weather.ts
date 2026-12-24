@@ -232,6 +232,9 @@ export function weatherSeason(): number | null { return RUN.plan ? RUN.plan.seas
 const RUN = {
   plan: null as WeatherPlan | null,
   random: (() => 0) as () => number,
+  // the ground's own chances (a cell freezing, a puddle melting): how many are drawn hangs on where
+  // the cars drive, so they never touch the weather's stream
+  groundRandom: (() => 0) as () => number,
   baseAirC: 18,
   nextChangeS: 0,
   targetRain: 0,
@@ -272,11 +275,11 @@ export function setRain(rain: number): void {
   WEATHER.rain = Math.max(0, Math.min(1, rain));
 }
 
-/** The event's seeded random stream (puddles.ts deals the start's puddles from it: a restart
+/** The ground's seeded random stream (puddles.ts deals the start's puddles from it: a restart
  * replays them). */
 export function weatherRandom(): number {
   if (!RUN.plan) return 1;
-  return RUN.random();
+  return RUN.groundRandom();
 }
 
 /** The wetness as a fraction in whole steps (what the surfaces are built at). */
@@ -356,6 +359,7 @@ export function startWeather(plan: WeatherPlan | null): void {
   // the seed mixed first: an LCG's first draws follow its seed closely (seeds 11, 22, 33 dealt the
   // same first weather)
   RUN.random = lcg(Math.imul(plan.seed, 2654435761) >>> 0);
+  RUN.groundRandom = lcg(Math.imul(plan.seed ^ 0x5bd1e995, 2654435761) >>> 0);
   RUN.random();
   WEATHER.season = localSeason(plan.season);
   if (plan.followWorld) {

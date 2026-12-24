@@ -20,7 +20,7 @@ import { SLIP_WIDTH_M, curveBetween } from '../highway/junctions.ts';
 import { RING_R, ringCentre } from '../highway/ringgeo.ts';
 import { DECK_ROAD_HI, DECK_ROAD_LO } from '../world/crossinggeo.ts';
 import { LANE_OFF_M } from './trafficBridge.ts';
-import { geo } from './trafficCtx.ts';
+import { geo, handOf } from './trafficCtx.ts';
 import type { TrafficCtx, VisFn } from './trafficCtx.ts';
 import { inPullInReach, pastPullIn, pullIn, stationsOf } from './trafficFuel.ts';
 import type { Station } from './trafficFuel.ts';
@@ -404,8 +404,8 @@ function driveOnPath(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, speed: nu
     path.stopShort = null;
   }
   const done = drivePath(ctx, slot, env, speed, path);
-  slot.car.indicator = trip.kind === 'exit' ? (path.along < LEAD_M + INTO_SLIP_M ? -1 : 0)
-    : trip.committed ? 1 : 0;
+  slot.car.indicator = handOf(ctx) * (trip.kind === 'exit'
+    ? (path.along < LEAD_M + INTO_SLIP_M ? -1 : 0) : trip.committed ? 1 : 0);
   if (trip.kind !== 'join' || !done || !trip.committed) return;
   trip.path = null;
   trip.merge = { s0: slot.s, fromOff: slot.off };
@@ -437,7 +437,7 @@ function driveMerge(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, speed: num
     slot.kOff = off;
     carryKinematic(ctx, slot, across, vTarget, 0);
   } else drivePhysics(ctx, slot, across, speed, vTarget, 0);
-  slot.car.indicator = share < 1 ? 1 : 0;
+  slot.car.indicator = share < 1 ? handOf(ctx) : 0;
   if (share < 1) return;
   slot.trip = null;
   slot.laneOff = lane;
@@ -476,14 +476,15 @@ export function driveTrip(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv,
 }
 
 /**
- * A car leaving, still on the road: its left indicator on from SIGNAL_M before the slip, once in
- * the nearside lane.
+ * A car leaving, still on the road: its near side indicator on from SIGNAL_M before the slip, once
+ * in the nearside lane.
  * @param slot the car
+ * @param hand 1, or -1 on a right-hand road
  */
-export function signalTrip(slot: TrafficCar) {
+export function signalTrip(slot: TrafficCar, hand: number) {
   const trip = slot.trip;
   if (trip && trip.kind === 'exit' && !trip.path && slot.lane === 0 && slot.laneT === 0
-    && trip.at - slot.s < SIGNAL_M) slot.car.indicator = -1;
+    && trip.at - slot.s < SIGNAL_M) slot.car.indicator = -hand;
 }
 
 /**

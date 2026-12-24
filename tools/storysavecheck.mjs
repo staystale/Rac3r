@@ -962,6 +962,15 @@ check('street: 2nd place pays its rung, the rep of the table, a BANK line, and t
   && paySave.street.done.includes(offerP.key)
   && JSON.stringify(Q.streetOffers(atSlot(windowNow), paySave, DAYNOW)[0]) !== JSON.stringify(offerP)
   && Q.streetOffers(atSlot(windowNow), paySave, DAYNOW).length === 3);
+{
+  const winSave = streetSave('game', 20), entered = Q.streetOffers(atSlot(windowNow), winSave, DAYNOW)[0];
+  Q.takeFee(winSave, entered);
+  Q.payStreet(winSave, entered, 1);
+  const next = Q.streetOffers(atSlot(windowNow), winSave, DAYNOW).find((each) => each.key === entered.key);
+  const before = winSave.money;
+  check('street: the race that takes a finished one\'s place has its own fee, at your rep now', !!next
+    && Q.takeFee(winSave, next) && winSave.money === before - next.fee && next.rampRep === winSave.rep);
+}
 const beyondSave = streetSave('game', 20), beyond = Q.streetOffers(atSlot(windowNow), beyondSave, DAYNOW)[0];
 const lastGot = Q.payStreet(beyondSave, beyond, beyond.rivals + 1);
 check('street: last place pays nothing (past the paid places) and costs 1 rep', lastGot.paid === 0
