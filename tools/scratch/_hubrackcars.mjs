@@ -59,9 +59,12 @@ try {
     await page.addStyleTag({ content: '#menu .htap { outline: 2px solid #ff00ff !important; }' });
     await page.waitForTimeout(500);
     console.log(size, 'car 1', JSON.stringify(await state()));
-    console.log(size, 'CLEAR?', JSON.stringify(await page.evaluate(() => {
-      const hub = window.__game.menu.api.hub, panel = document.querySelector('#menu .pane')
-        .getBoundingClientRect(), screen = hub.size();
+    console.log(size, 'CLEAR?', JSON.stringify(await page.evaluate(async () => {
+      const scene = await import('/src/game/hubscene.ts');
+      const parked = await import('/src/game/hubcars.ts');
+      const hub = { screenAt: scene.screenAt, carsOnScreen: parked.homeCarsOnScreen };
+      const panel = document.querySelector('#menu .pane').getBoundingClientRect();
+      const screen = { w: innerWidth, h: innerHeight };
       const hits = (box) => box.left < panel.right && panel.left < box.right && box.top < panel.bottom
         && panel.top < box.bottom;
       const cars = hub.carsOnScreen().filter(Boolean).map((box) => ({ left: box.x - box.w / 2,
