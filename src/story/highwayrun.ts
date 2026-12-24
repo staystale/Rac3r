@@ -202,24 +202,32 @@ export const SCENERY_REP: [string, number][] = [['countryside', 0], ['stockholm'
 
 // THE HIGHWAY LADDER (?storyevents; owner 12-24: the wide interstate first, then motorway; walled,
 // then single lane and dual (the hardest) later; Stockholm and the far scenery much later; no
-// banner, the offers just widen): each
-// road and scenery as [key, the rep it opens at, its weight once open]. All a PROPOSAL.
-export const ROAD_REP: [string, number, number][] = [['interstate', 0, 10], ['motorway', 0, 4],
-  ['walled', 150, 4], ['dual', 250, 4], ['twisty', 250, 4]];
-export const SCENERY_LADDER: [string, number, number][] = [['countryside', 0, 10],
-  ['stockholm', 300, 3], ['canyon', 500, 3]];
+// banner, the offers just widen). Nothing is locked: each road and scenery is
+// [key, the rep it opens at, its weight once open, the share of that weight it already has below
+// its rep]. All a PROPOSAL.
+type Rung = [string, number, number, number];
+export const ROAD_REP: Rung[] = [['interstate', 0, 10, 1], ['motorway', 0, 4, 1],
+  ['walled', 150, 4, 0.3], ['dual', 250, 4, 0.3], ['twisty', 250, 4, 0.1]];
+export const SCENERY_LADDER: Rung[] = [['countryside', 0, 10, 1], ['stockholm', 300, 3, 0.15],
+  ['canyon', 500, 3, 0.1]];
+// a road or scenery that came up before its rep is GENTLE: the traffic and litter sliders stop
+// here until the rep gets there (a PROPOSAL)
+const GENTLE_TRAFFIC = 0.5, GENTLE_LITTER = 0.5;
 
 /**
- * One key from a ladder, by weight, among those open at a rep.
- * @param ladder the keys with the rep that opens each and the weight once open
+ * One key from a ladder, by weight (below its rep a key has only its early share).
+ * @param ladder the keys with the rep that opens each, the weight and the early share
  * @param rep the player's rep
  * @param roll a random number, 0 up to 1
- * @returns the key
+ * @returns the key and whether it is ahead of the rep
  */
-export function pickRung(ladder: [string, number, number][], rep: number, roll: number): string {
-  const open = ladder.filter(([, need]) => rep >= need);
-  let pick = roll * open.reduce((sum, [, , weight]) => sum + weight, 0);
-  return (open.find(([, , weight]) => (pick -= weight) < 0) ?? open[0])[0];
+export function pickRung(ladder: Rung[], rep: number, roll: number): { key: string;
+  isAhead: boolean } {
+  const weightOf = ([, need, weight, early]: Rung): number => (rep >= need ? weight
+    : weight * early);
+  let pick = roll * ladder.reduce((sum, rung) => sum + weightOf(rung), 0);
+  const rung = ladder.find((each) => (pick -= weightOf(each)) < 0) ?? ladder[0];
+  return { key: rung[0], isAhead: rep < rung[1] };
 }
 
 /**
@@ -227,17 +235,33 @@ export function pickRung(ladder: [string, number, number][], rep: number, roll: 
  * without, every road evenly and the sceneries open at SCENERY_REP evenly.
  * @param random the seeded source
  * @param rep the player's rep
- * @returns the road and scenery keys
+ * @returns the road and scenery keys, and whether either is ahead of the rep
  */
 export function pickRoadScenery(random: () => number, rep: number): { road: string;
-  scenery: string } {
+  scenery: string; isAhead: boolean } {
   if (FIX.storyevents) {
-    return { road: pickRung(ROAD_REP, rep, random()),
-      scenery: pickRung(SCENERY_LADDER, rep, random()) };
+    const road = pickRung(ROAD_REP, rep, random());
+    const scenery = pickRung(SCENERY_LADDER, rep, random());
+    return { road: road.key, scenery: scenery.key, isAhead: road.isAhead || scenery.isAhead };
   }
   const road = ROADS[Math.floor(random() * ROADS.length)];
   const open = SCENERY_REP.filter(([, need]) => rep >= need);
-  return { road, scenery: open[Math.floor(random() * open.length)][0] };
+  return { road, scenery: open[Math.floor(random() * open.length)][0], isAhead: false };
+}
+
+/**
+ * The sliders of an offer on a road or scenery ahead of the rep: held low.
+ * @param sliders the traffic and litter drawn
+ * @param sliders.traffic the traffic slider
+ * @param sliders.litter the litter slider
+ * @param isAhead the road or scenery is ahead of the rep
+ * @returns the traffic and litter to use
+ */
+export function gentleOf(sliders: { traffic: number; litter: number }, isAhead: boolean):
+{ traffic: number; litter: number } {
+  if (!isAhead) return sliders;
+  return { traffic: Math.min(sliders.traffic, GENTLE_TRAFFIC),
+    litter: Math.min(sliders.litter, GENTLE_LITTER) };
 }
 
 /** The game clock as the offer reads it: the hour (0-24) and whether it is dark. */
@@ -396,11 +420,11 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
   const distance = pickLength(random, save.rep);
   const extra = ROAD_EXTRAS[mood.extra ?? ''] ?? {};
   const drawn = { traffic: between(random, mood.traffic), litter: between(random, mood.litter) };
-  const spec = { code: codeOf(distance), isNight: now.isNight,
+  // (the road and its scenery after the rest; one ahead of the rep keeps the sliders low)
+  const { road, scenery, isAhead } = pickRoadScenery(random, save.rep);
+  const spec = { code: codeOf(distance), isNight: now.isNight, ...gentleOf({
     traffic: Math.max(drawn.traffic, extra.traffic ?? 0),
-    litter: Math.max(drawn.litter, extra.litter ?? 0) };
-  // (the road and its scenery after the rest)
-  const { road, scenery } = pickRoadScenery(random, save.rep);
+    litter: Math.max(drawn.litter, extra.litter ?? 0) }, isAhead) };
   return { isFirst: false, key, expires,
     name: mood.name, mood: mood.mood, finishCode: codeOf(distance), km: distance, road, scenery,
     traffic: spec.traffic, litter: spec.litter, isNight: now.isNight, hour: now.hour,
@@ -425,9 +449,10 @@ HighwayVersion[] {
   }
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };
-  return [{ isFirst: true, key: -1, expires: 0, ...FIRST_RUN, style: '',
+  const firstRoad = FIX.storyevents ? 'interstate' : FIRST_RUN.road;
+  return [{ isFirst: true, key: -1, expires: 0, ...FIRST_RUN, road: firstRoad, style: '',
     pay: payOf(spec, save.diff, save.rep), rep: repOf(spec),
-    ...targetField({ km: FIRST_RUN.km, traffic: FIRST_RUN.traffic, road: FIRST_RUN.road,
+    ...targetField({ km: FIRST_RUN.km, traffic: FIRST_RUN.traffic, road: firstRoad,
       isNight: false }) }];
 }
 

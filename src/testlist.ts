@@ -341,14 +341,17 @@ export const TEST_LIST: TestEntry[] = [
   {
     id: 'storyevents',
     added: '2026-12-24',
-    name: 'Story highway runs and street races: countryside motorways first, the rest with rep',
+    name: 'Story highway runs and street races: interstate first, the rest widen with rep',
     where: 'Test link + &story=1&storyhub=1&storymoney=1&storyevents=1: STORY, EVENTS',
     try: 'Look at the HIGHWAY RUN and STREET RACE offers over a few days or reps. The first run is '
-      + 'still the countryside motorway. At rep 0 every offer is COUNTRYSIDE, mostly MOTORWAY with '
-      + 'some INTERSTATE. DUAL C/WAY joins at rep 100, WALLED and SINGLE LANE at 150, GETAWAY '
-      + 'STOCKHOLM at 300, DEAF VALLEY at 500. No banner: the offers just widen.',
-    wrong: 'A single lane, walled or city offer at rep 0, a different first run, an offer that '
-      + 'changes on a reload, anything different without the switch.',
+      + 'now the countryside INTERSTATE (5 km, light traffic). Early offers are mostly INTERSTATE, '
+      + 'some MOTORWAY, nearly all COUNTRYSIDE. WALLED comes properly at rep 150, DUAL C/WAY and '
+      + 'SINGLE LANE at 250, GETAWAY STOCKHOLM at 300, DEAF VALLEY at 500. Nothing is locked: a '
+      + 'harder road or scenery can turn up early but rarely, and then the run is GENTLE '
+      + '(traffic and '
+      + 'litter held to 0.5 at most). No banner.',
+    wrong: 'An early hard run that is NOT gentle, often seen, a different first run, an offer '
+      + 'that changes on a reload, anything different without the switch.',
   },
   {
     id: 'hwtraffic',
