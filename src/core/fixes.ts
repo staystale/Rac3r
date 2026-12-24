@@ -293,7 +293,10 @@ export const FIX = {
   // ?storyevents=1 (needs ?story=1; owner 12-24; docs/specs/story-events-next.md item 11): the
   // Story highway runs and street races draw their road and scenery from the rep ladder
   // (story/highwayrun.ts ROAD_REP, SCENERY_LADDER): countryside motorways first, the rest widen
-  // with rep, no banner; off, every road evenly and the sceneries of SCENERY_REP
+  // with rep, no banner; off, every road evenly and the sceneries of SCENERY_REP. The same switch
+  // also puts the fixed events in EVENTS (story/events.ts, menu/storyevents.ts; docs/specs/
+  // story-events-table.md) and holds a street race to the car classes your rep has opened
+  // (story/eventladder.ts); those parts need ?storymoney=1 and ?storycosts=1
   storyevents: atLoad('storyevents') && atLoad('story'),
   // ?storymoney=1 (needs ?storybank=1; owner 12-22; docs/specs/upgrades.md "Prices"): in
   // Story the garage BUYS: a part costs the agreed upgrade price from your money (greyed with its
@@ -343,12 +346,6 @@ export const FIX = {
   // offer card) and the shared PAYOUT rule (story/payout.ts). Off, or without paceCeil, nothing
   // changes
   careerramp: atLoad('careerramp'),
-  // ?storyevents=1 (needs ?storymoney=1 and ?storycosts=1; owner 12-24, docs/specs/
-  // story-events-table.md): EVENTS lists the fixed events (track day, starters, circuit
-  // championships) as cards with their bracket, fee, prizes and lock (story/events.ts), and a
-  // street race may only ask for a car class your rep has opened on the unlock ladder
-  // (story/eventladder.ts). No event starts yet. Off, nothing changes
-  storyevents: atLoad('storyevents') && atLoad('storymoney') && atLoad('storycosts'),
   // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
   // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was

@@ -319,15 +319,14 @@ export const TEST_LIST: TestEntry[] = [
   },
   {
     id: 'storyevents',
-    added: '2026-12-24',
-    name: 'Story highway runs and street races: interstate first, the rest widen with rep',
-    where: 'Test link + &story=1&storyhub=1&storymoney=1&storyevents=1: STORY, EVENTS',
-    try: 'Look at the offers over a few days or reps. The first run is the countryside INTERSTATE. '
-      + 'Early offers: mostly INTERSTATE, some MOTORWAY. WALLED from 150, DUAL C/WAY and SINGLE '
-      + 'LANE from 250, STOCKHOLM from 300, DEAF VALLEY from 500. A harder one can turn up early '
-      + '(about 8 in 100 at rep 0) and is then GENTLE: traffic and litter 0.5 at most, calm mood.',
-    wrong: 'An early hard run with heavy traffic or litter or a busy mood, a different first run, '
-      + 'an offer that changes on a reload, anything different without the switch.',
+    added: '2026-12-24', name: 'Story roads by rep, street race classes, the events list',
+    where: 'Test link + &story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&storyevents=1',
+    try: 'First run: the countryside INTERSTATE. Early offers mostly INTERSTATE, some MOTORWAY; '
+      + 'WALLED from 150, DUAL and SINGLE LANE from 250, STOCKHOLM 300, DEAF VALLEY 500 (a rare '
+      + 'early one is GENTLE). Street races ask only for classes your rep opened. EVENTS has a '
+      + 'row per type: open one, then an event for its conditions; nothing starts yet.',
+    wrong: 'An early hard run with heavy traffic, GT or F1 asked at low rep, clipped event text, '
+      + 'an offer changing on a reload, anything different without the switch.',
   },
   {
     id: 'hwtraffic',
@@ -739,19 +738,6 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A prize that does not match the declared ladder, the fee taken twice for one offer, '
       + 'rivals of a very different class, a race that never ends, names that are real drivers, '
       + 'anything different with the switch off.',
-  },
-  {
-    id: 'storyevents',
-    name: 'Story events: the fixed list (?storyevents)',
-    added: '2026-12-24',
-    where: 'Story link + &story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&careerramp=1'
-      + '&storyevents=1: EVENTS',
-    try: 'One row per type (TRACK DAY, GRASS TRACK, HILL CLIMBS ... CIRCUIT RACING): events open '
-      + 'and the top prize. Open one: its events, a fact a line; open an event: rounds, bracket, '
-      + 'field, entry, 1st and last paid prize. Circuits say NEEDS ARDS RACE LICENCE. Street '
-      + 'races never ask for GT or F1 at low rep.',
-    wrong: 'Cramped or clipped text, a row that opens a locked event, any START (none yet), a '
-      + 'street race asking for a class you cannot reach, anything different with the switch off.',
   },
   {
     id: 'careerramp',
