@@ -51,8 +51,8 @@ async function toList(width, height) {
 }
 
 try {
-  let drunk = null;
   for (const [width, height] of [[390, 844], [844, 390]]) {
+    let drunk = null;
     const page = await toList(width, height);
     const names = await page.locator('#menu button.cat .nm').allTextContents();
     console.log(`${width}x${height} offers: ${names.join(' | ')}`);
