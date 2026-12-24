@@ -50,7 +50,8 @@ function placeWidth(ctx: CanvasRenderingContext2D, game: HudGame): number {
  */
 function gapText(ctx: CanvasRenderingContext2D, game: HudGame, myS: number,
   room: number): { txt: string; ahead: boolean } {
-  const gaps = game.ai.map((rival) => (rival.car._hwf ? rival.car._hwf.s - myS : -Infinity));
+  const gaps = (game.ai ?? []).map((rival) => (rival.car._hwf ? rival.car._hwf.s - myS
+    : -Infinity));
   const ahead = gaps.filter((gap) => gap > 0), behind = gaps.filter((gap) => gap <= 0
     && isFinite(gap));
   const metres = (value: number) => Math.round(value).toLocaleString('en-GB');
