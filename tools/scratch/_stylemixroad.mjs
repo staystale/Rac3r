@@ -34,7 +34,7 @@ try {
       const got = await page.evaluate(([view, classes]) => {
         const game = window.__game, car = game.car, out = { van: 0, rig: 0, bus: 0, quick: 0,
           other: 0 };
-        for (const slot of game.traffic.list || []) {
+        for (const slot of game.traffic.list || game.traffic._ctx?.list || []) {
           if (slot.parked || slot.wreck || (slot.dir ?? 1) < 0 || slot.tow) continue;
           if (Math.hypot(slot.car.x - car.x, slot.car.y - car.y) > view) continue;
           const id = String(slot.car.spec.id).split('#')[0];
