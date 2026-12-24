@@ -250,6 +250,15 @@ export function pickRoadScenery(random: () => number, rep: number): { road: stri
 }
 
 /**
+ * Whether a version's mood suits a gentle run: no road extra, and traffic and litter bands that
+ * start under the caps.
+ * @param mood the version's character
+ * @returns true when it fits
+ */
+export const isGentleMood = (mood: Mood): boolean => !mood.extra
+  && mood.traffic[0] <= GENTLE_TRAFFIC && mood.litter[0] <= GENTLE_LITTER;
+
+/**
  * The sliders of an offer on a road or scenery ahead of the rep: held low.
  * @param sliders the traffic and litter drawn
  * @param sliders.traffic the traffic slider
@@ -412,16 +421,19 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
   const finished = (save.hw?.done ?? []).filter((each) => each === key).length;
   const seed = Math.imul(key + 1, 0x9e3779b1) ^ Math.imul(finished + 1, 0x85ebca6b);
   const random = seededRandom(seed >>> 0);
-  const pool = MOODS.filter((each) => each.isNight === now.isNight);
+  const distance = pickLength(random, save.rep);
+  // (?storyevents draws the road and scenery here, so a gentle run's mood can be one that fits;
+  // off, they come after the rest as they always did)
+  const placed = FIX.storyevents ? pickRoadScenery(random, save.rep) : null;
+  const pool = MOODS.filter((each) => each.isNight === now.isNight
+    && (!placed?.isAhead || isGentleMood(each)));
   // (the window steps 4 names along the list - a step that shares no factor with the lists'
   // 21 and 9 - and a slot is one name beyond the last, so the three on offer differ)
   const turn = window * 4 + slot + finished * 7;
   const mood = pool[((turn % pool.length) + pool.length) % pool.length];
-  const distance = pickLength(random, save.rep);
   const extra = ROAD_EXTRAS[mood.extra ?? ''] ?? {};
   const drawn = { traffic: between(random, mood.traffic), litter: between(random, mood.litter) };
-  // (the road and its scenery after the rest; one ahead of the rep keeps the sliders low)
-  const { road, scenery, isAhead } = pickRoadScenery(random, save.rep);
+  const { road, scenery, isAhead } = placed ?? pickRoadScenery(random, save.rep);
   const spec = { code: codeOf(distance), isNight: now.isNight, ...gentleOf({
     traffic: Math.max(drawn.traffic, extra.traffic ?? 0),
     litter: Math.max(drawn.litter, extra.litter ?? 0) }, isAhead) };
