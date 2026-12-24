@@ -3,7 +3,8 @@
 // board and a flag inside a rock. The last pass of a level (world/load.ts finishLevel) moves the
 // small ones the least that clears the big ones, never nearer the road. What is left:
 // tools/overlapcheck.mjs.
-import { looseRadius } from '../cones/looseradius.ts';
+import { looseFootprint, looseRadius } from '../cones/looseradius.ts';
+import type { Disc } from '../cones/looseradius.ts';
 import { solidsFromProps } from './barriers.ts';
 import { querySubtrack } from './tyrewall.ts';
 import type { Cone, Level, Solid, Subtrack } from './types.ts';
@@ -13,8 +14,9 @@ import type { Cone, Level, Solid, Subtrack } from './types.ts';
 const MOVE_ORDER = ['stone', 'chevron', 'tapepost', 'flag', 'cone', 'tyre'];
 // m two things may be into each other unmoved (it does not show); the clearance a moved one gets
 const TOUCH_M = 0.25, CLEAR_M = 0.05;
-// m: the farthest a thing moves, and the step of the search; places tried round each ring
-const MOVE_MAX_M = 2.5, MOVE_STEP_M = 0.25, RING_PLACES = 16;
+// m: the farthest a thing moves (a bend board, 5 m wide, a little more), and the step of the
+// search; places tried round each ring
+const MOVE_MAX_M = 2.5, BOARD_MAX_M = 4, MOVE_STEP_M = 0.25, RING_PLACES = 16;
 // m: the grid's cell (wider than the two largest radii together)
 const CELL_M = 6;
 
@@ -83,8 +85,13 @@ function isOnTape(laid: Laid, x: number, y: number, reachM: number): boolean {
   });
 }
 
+/** Whether one of a footprint's discs is within a gap of one of another's. */
+const isTouching = (mine: Disc[], theirs: Disc[], slackM: number): boolean => mine.some((disc) =>
+  theirs.some((other) => Math.hypot(other.x - disc.x, other.y - disc.y)
+    < disc.radius + other.radius - slackM));
+
 /**
- * Whether a thing at a place stands in another: one of another kind, or a solid.
+ * Whether a thing at a place stands in another: one of another kind, a solid, or (a board) a tape.
  * @param laid what is laid
  * @param thing the thing
  * @param x the place, m
@@ -95,18 +102,20 @@ function isOnTape(laid: Laid, x: number, y: number, reachM: number): boolean {
  */
 function isStandingIn(laid: Laid, thing: Cone, x: number, y: number, slackM: number,
   isMove: boolean): boolean {
-  const radius = looseRadius(thing.kind);
-  if (thing.kind === 'chevron' && isOnTape(laid, x, y, radius - slackM)) return true;
-  const boxGapM = isMove ? Math.min(radius, 0.5) : 0;
+  const mine = looseFootprint(thing.kind, x, y, thing.rot);
+  // (any crossing of the tape shows: no slack)
+  if (thing.kind === 'chevron' && mine.some((disc) =>
+    isOnTape(laid, disc.x, disc.y, disc.radius - Math.min(0, slackM)))) return true;
+  const boxGapM = isMove ? Math.min(looseRadius(thing.kind), 0.5) : 0;
   if (laid.boxes.get(cellOf(x, y))?.some((solid) => isInBox(solid, x, y, boxGapM))) return true;
+  // (standing where it was laid, only what does not move before it is in its way)
+  const isInWay = (other: Cone): boolean => other !== thing && (isMove
+    || (other.kind !== thing.kind && moveRank(other.kind) >= moveRank(thing.kind)));
   for (let col = -CELL_M; col <= CELL_M; col += CELL_M) {
     for (let row = -CELL_M; row <= CELL_M; row += CELL_M) {
-      for (const other of laid.cells.get(cellOf(x + col, y + row)) ?? []) {
-        if (other === thing || (!isMove && (other.kind === thing.kind
-          || moveRank(other.kind) < moveRank(thing.kind)))) continue;
-        const reach = radius + looseRadius(other.kind) - slackM;
-        if (Math.hypot(other.x - x, other.y - y) < reach) return true;
-      }
+      const near = laid.cells.get(cellOf(x + col, y + row));
+      if (near?.some((other) => isInWay(other) && isTouching(mine,
+        looseFootprint(other.kind, other.x, other.y, other.rot), slackM))) return true;
     }
   }
   return false;
@@ -116,11 +125,12 @@ function isStandingIn(laid: Laid, thing: Cone, x: number, y: number, slackM: num
  * The nearest place a thing stands clear, no nearer the road (nor a lane) than it was.
  * @param laid what is laid
  * @param thing the thing
- * @returns the place, or null with none within MOVE_MAX_M
+ * @returns the place, or null with none near enough
  */
 function clearPlace(laid: Laid, thing: Cone): { x: number; y: number } | null {
   const wasOff = querySubtrack(laid.road, thing.x, thing.y).dist;
-  for (let ring = MOVE_STEP_M; ring <= MOVE_MAX_M; ring += MOVE_STEP_M) {
+  const farthest = thing.kind === 'chevron' ? BOARD_MAX_M : MOVE_MAX_M;
+  for (let ring = MOVE_STEP_M; ring <= farthest; ring += MOVE_STEP_M) {
     for (let place = 0; place < RING_PLACES; place++) {
       const angle = place * 2 * Math.PI / RING_PLACES;
       const x = thing.x + Math.cos(angle) * ring, y = thing.y + Math.sin(angle) * ring;

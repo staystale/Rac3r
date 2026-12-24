@@ -16,3 +16,24 @@ const RADIUS_M: Record<string, number> = { sheep: 0.55, cow: 1.0, tapepost: 0.15
 export function looseRadius(kind: string | undefined): number {
   return DEBRIS[kind || '']?.r ?? RADIUS_M[kind || ''] ?? CONE_R * 1.35;
 }
+
+// a bend board as it is drawn, 5.1 m by 0.8 m (render/objects.ts drawChevron): discs along it, m
+// from its middle, and their radius
+const BOARD_AT_M = [-2.05, -1.03, 0, 1.03, 2.05], BOARD_DISC_M = 0.55;
+
+/** A round part of what a loose object covers. */
+export interface Disc { x: number; y: number; radius: number }
+
+/**
+ * What a loose object covers on the ground, as discs: one, or a bend board's row of them.
+ * @param kind its kind
+ * @param x where it stands, m
+ * @param y where it stands, m
+ * @param rot its angle, rad
+ * @returns the discs
+ */
+export function looseFootprint(kind: string | undefined, x: number, y: number, rot = 0): Disc[] {
+  if (kind !== 'chevron') return [{ x, y, radius: looseRadius(kind) }];
+  return BOARD_AT_M.map((along) => ({ x: x + Math.cos(rot) * along, y: y + Math.sin(rot) * along,
+    radius: BOARD_DISC_M }));
+}
