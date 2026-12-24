@@ -310,12 +310,14 @@ function aimAt(kind: WeatherKind): void {
 }
 
 /** Points the sky and the temperatures at the world's weather (they ease there). */
-function aimAtWorld(world: WorldWeather): void {
+function aimAtWorld(world: WorldWeather): ReturnType<typeof newsOf> {
+  const was = WEATHER.kind;
   WEATHER.kind = world.kind;
   RUN.targetRain = world.rain;
   RUN.targetSnow = world.snow;
   RUN.targetAirC = world.tempC;
   RUN.targetTrackC = world.trackC;
+  return was === world.kind ? null : newsOf(was, world.kind);
 }
 
 /** Starts in the world's weather as it is now: its sky, its temperatures and its wet ground. */
@@ -387,6 +389,17 @@ function changeWeather(): { text: string; good: boolean } | null {
   const was = WEATHER.kind, next = dealKind(plan.season);
   if (next === was) return null;
   aimAt(next);
+  return newsOf(was, next);
+}
+
+/**
+ * The news for the HUD when the weather changes from one kind to another (a banner only where the
+ * HUD shows them today).
+ * @param was the kind it was
+ * @param next the kind it is
+ * @returns the news, or null
+ */
+function newsOf(was: WeatherKind, next: WeatherKind): { text: string; good: boolean } | null {
   if (KINDS[next].rain > KINDS[was].rain) {
     return { text: next === 'heavy' ? 'HEAVY RAIN' : 'RAIN STARTING', good: false };
   }
@@ -429,7 +442,7 @@ export function stepWeather(dt: number): { text: string; good: boolean } | null 
   RUN.sinceSunS += dt;
   if (RUN.sinceSunS >= SUN_EVERY_S) {
     RUN.sinceSunS = 0;
-    if (plan.followWorld) aimAtWorld(worldNow(CLOCK.globalS));
+    if (plan.followWorld) news = aimAtWorld(worldNow(CLOCK.globalS));
     else aimTemps();
   }
   WEATHER.tempC = ease(WEATHER.tempC, RUN.targetAirC, TEMP_EASE, dt);
