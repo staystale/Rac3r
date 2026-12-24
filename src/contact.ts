@@ -115,6 +115,21 @@ const centreOffOf = (foot: Foot | null) => foot ? (foot.high + foot.low) / 2 : 0
 const AXIS = { x: 0, y: 0 };
 
 /**
+ * Whether two upright bodies are too far apart to touch at any angle: a cheap test before the
+ * boxes are turned (most pairs of a full road or grid). A rolled body is left to the full test.
+ * @param first one body
+ * @param second the other
+ * @returns they cannot touch
+ */
+function isFarApart(first: ContactCar, second: ContactCar): boolean {
+  if (first.roll || second.roll) return false;
+  // (half length + half width is never less than the box's half diagonal)
+  const reach = (first.spec.len + first.spec.wid + second.spec.len + second.spec.wid) / 2,
+    dx = second.x - first.x, dy = second.y - first.y;
+  return dx * dx + dy * dy > reach * reach;
+}
+
+/**
  * How deep two bodies overlap along the axis of least overlap (the separating-axis test), that
  * axis left in AXIS; 0 for bodies apart.
  * @param firstCar one body
@@ -122,6 +137,7 @@ const AXIS = { x: 0, y: 0 };
  * @returns m, 0 when apart
  */
 function overlapDepth(firstCar: ContactCar, secondCar: ContactCar): number {
+  if (isFarApart(firstCar, secondCar)) return 0;
   // no allocation per call (memory diet: plain locals, no axes objects)
   const aCos = Math.cos(firstCar.heading), aSin = Math.sin(firstCar.heading),
     aHl = firstCar.spec.len * boxK(firstCar), footA = rolledFoot(firstCar as FootBody),
@@ -239,10 +255,11 @@ export function carContacts(cars: (ContactCar & WheelCar & HitNoter)[]): number 
       // (a tractor and its trailer on their pin: the joint holds them, not a contact)
       if (!pinned(cars[i], cars[other]) && isSound(cars[other])
         && !stillOverPin(cars[i], cars[other]))
-      // both always run (a body touch does not skip the wheels); a car on a bridge or in a
-      // tunnel touches only the cars on it (world/crossings.ts)
-      if (sameLevel(cars[i], cars[other]) && !apartInAir(cars[i], cars[other])
-        && [carContact(cars[i], cars[other]), wheelContacts(cars[i], cars[other])].some(Boolean)) {
+      // (a car on a bridge or in a tunnel touches only the cars on it: world/crossings.ts)
+      if (sameLevel(cars[i], cars[other]) && !apartInAir(cars[i], cars[other])) {
+        // both always run: a body touch does not skip the wheels
+        const isBodyHit = carContact(cars[i], cars[other]);
+        if (!wheelContacts(cars[i], cars[other]) && !isBodyHit) continue;
         count++;
         noteHit(cars[i], 'car');
         noteHit(cars[other], 'car');
