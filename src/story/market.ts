@@ -12,6 +12,7 @@ import { CAR_CLASSES } from '../carclass.ts';
 import { CAR_VALUES } from '../carvalues.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVEL_MAX, LEVEL_MIN, STAT_NAMES, stockLevels } from '../carlevels.ts';
+import { FIX } from '../core/fixes.ts';
 import { moveMoney } from './bank.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { addOwnedCar } from './save.ts';
@@ -23,6 +24,11 @@ interface ConditionSpec {
   price: [number, number];   // the share of the car's USED price (car-values.md), low and high
   quality: [number, number];   // QUALITY levels from the car's stock, low and high (worn: minus)
 }
+
+// ?customlock: BODY levels off the car's stock by condition, low and high (a worn body keeps the
+// looks - PAINT, STICKERS - locked until it is upgraded); the better conditions keep their stock
+const BODY_WEAR: Partial<Record<ConditionId, [number, number]>> = { tired: [-2, -1],
+  fair: [-1, 0] };
 
 /** The conditions, worst first. USED is the middle of the whole range (the doc's "typical"). */
 export const CONDITION_SPEC: Record<ConditionId, ConditionSpec> = {
@@ -158,6 +164,11 @@ function levelsFor(site: Site, carId: string, condition: ConditionId, roll: () =
     } else if (condition === 'tired' && wearChance < 0.35) {
       levels[stat] = Math.max(LEVEL_MIN, stock[stat] - 1);
     }
+  }
+  const bodyWear = FIX.customlock ? BODY_WEAR[condition] : undefined;
+  if (bodyWear) {
+    levels.body = Math.max(LEVEL_MIN, Math.min(levels.body, stock.body + whole(bodyWear[0],
+      bodyWear[1], roll())));
   }
   return levels;
 }

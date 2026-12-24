@@ -247,7 +247,7 @@ export function showGarage(menu: Menu, back?: () => void) {
   // (the looks together - PAINT then RIMS - then the tyres together; owner 12-22)
   const showPaintLock = addPaintButton(menu, buttonRow);
   const showRimsLock = addPaintButton(menu, buttonRow, true);
-  addStickersButton(menu, buttonRow);
+  const showStickersLock = addStickersButton(menu, buttonRow);
   // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
   // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
   if (FIX.storymoney && menu.storyCar) {
@@ -282,6 +282,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     showRepair();
     showPaintLock();
     showRimsLock();
+    showStickersLock();
     return car;
   }, {
     get: () => session.viewing, set: (carId) => { session.viewing = carId; } });
@@ -291,11 +292,20 @@ export function showGarage(menu: Menu, back?: () => void) {
  * ?stickers: the STICKERS button, beside RIMS in both garages.
  * @param menu the menu context
  * @param buttonRow the garage's looks row
+ * @returns shows the lock for the car being viewed (?customlock)
  */
-function addStickersButton(menu: Menu, buttonRow: HTMLElement): void {
-  if (!FIX.stickers) return;
-  addButton(menu, buttonRow, 'STICKERS', () => showStickerShop(menu, garageCarId(menu),
-    () => showGarage(menu)));
+function addStickersButton(menu: Menu, buttonRow: HTMLElement): () => void {
+  if (!FIX.stickers) return () => undefined;
+  const button = addButton(menu, buttonRow, 'STICKERS', () => showStickerShop(menu,
+    garageCarId(menu), () => showGarage(menu)));
+  return () => {
+    // (?customlock: behind the PAINT lock - no stickers on a car you cannot paint)
+    if (!FIX.customlock) return;
+    const carId = garageCarId(menu);
+    const reason = paintLockReason(carId, (levelsStoreOf(menu.profile) || {})[carId]);
+    lockButton(button, !!reason);
+    button.innerHTML = 'STICKERS' + (reason ? `<span class="tag">${reason}</span>` : '');
+  };
 }
 
 /**

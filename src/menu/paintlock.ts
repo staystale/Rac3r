@@ -4,10 +4,12 @@
 // TEST mode as in Story. Below them PAINT is greyed with what it needs. No banner. RIMS the same,
 // lower (owner 12-02: "locked but easier to unlock"). A livery painted before a downgrade stays.
 import { levelsOf, type CarLevels } from '../carlevels.ts';
+import { FIX } from '../core/fixes.ts';
 
 // the least QUALITY and BODY PAINT needs (owner's ranges: QUALITY 4-5, BODY 3-4)
 export const PAINT_MIN_QUALITY = 5;
-export const PAINT_MIN_BODY = 3;
+// (?customlock: BODY 4 - nearly every car starts at BODY 3, so one body upgrade opens it)
+export const PAINT_MIN_BODY = FIX.customlock ? 4 : 3;
 // the least QUALITY and BODY RIMS need (lower than PAINT's)
 export const RIMS_MIN_QUALITY = 3;
 export const RIMS_MIN_BODY = 2;

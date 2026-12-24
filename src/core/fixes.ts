@@ -229,6 +229,10 @@ export const FIX = {
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
   // and on the lift), only those from sponsor deals in Story (none yet); off, nothing shows
   stickers: atLoad('stickers'),
+  // ?customlock=1 (owner 12-24): PAINT needs BODY 4 (QUALITY 5 as before), STICKERS sit behind
+  // the same lock as PAINT, and Flogger's worn cars come with worn BODY as well as QUALITY, so a
+  // car's looks are something you upgrade to. Off, nothing changes
+  customlock: atLoad('customlock'),
   // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
   // JCBEE; sponsors.ts): the STYLE
   // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and

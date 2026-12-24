@@ -12,6 +12,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
+    where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
+    try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '
+      + 'TIRED and FAIR Flogger cars come with a worn BODY too (looks locked until upgraded).',
+    wrong: 'Stickers open while PAINT is locked, a lock that stays after the upgrade, a '
+      + 'change to engine or price, anything different with the switch off.' },
   { id: 'homeclock', added: '2026-12-24', name: 'The clock runs at home (?homeclock=1)',
     where: 'Test link + &story=1&storyhub=1&homeclock=1: STORY, your home',
     try: 'Stay on the home: the home strip clock moves one game minute every 2.5 seconds and the '
