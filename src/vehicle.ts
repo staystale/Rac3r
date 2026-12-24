@@ -21,7 +21,7 @@ import { steerFrontWheels, runPowertrain } from './physics/powertrain.ts';
 import { updateTyreTemps } from './physics/tyreheat.ts';
 import { WEATHER } from './world/weather.ts';
 import type { AxleOutcome } from './physics/tyreheat.ts';
-import { ALPHA_PEAK_MIN, ploughingForces, type AxleTick } from './physics/tyres.ts';
+import { ploughingForces, type AxleTick } from './physics/tyres.ts';
 import { computeWheelForces } from './physics/wheelspin.ts';
 
 // What step reads from the input: steer -1..1, pedals 0..1, handbrake (on/off or 0..1), manual
@@ -81,13 +81,12 @@ export interface Car {
   // ABS: the level that let go, dumping, how many releases
   absMem?: number[]; absDump?: boolean[]; absPulses?: number;
   FyFlag: number; FyRlag: number;
-  revLatch: boolean; gearLock: number;
+  gearLock: number;
   zF: number; zvF: number; zR: number; zvR: number;
   groundF: number; groundVF: number; groundR: number; groundVR: number;
   z: number; loadK: number; air: number;
-  brakeArmed: boolean; slipFPrev: number; aPeakFPrev: number;
-  align: number; clutch: number; transfer: number;
-  spec0: Spec; reverseTimer: number; autoBox: boolean;
+  brakeArmed: boolean; clutch: number; transfer: number;
+  spec0: Spec; autoBox: boolean;
   t: CarTelemetry;
   // added by reset, which makeCar calls right after building the literal
   wheelSpin: number; tyreT: number[]; groundInit: boolean;
@@ -160,16 +159,9 @@ export const TUNE = {
   // lose 10-35% over their working range, so 0.35 is inside the honest band. Grip costs 0.01 g.
   // how much grip a tyre loses as it is loaded. 0 = the old, wrong, linear model
   loadSens: 0.35,
-  steerHeadroom: 1.75,  // how far past the grip-limited steer angle the player is allowed
   slideAt: 1.30,        // x aPeak before an axle counts as SLIDING (marks, squeal, overlay)
   yawDamp: 1.15,        // 1/s, opposes yaw IN EXCESS of what the steering asked for
   transferTau: 0.18,    // s, suspension time constant for longitudinal load transfer
-  reverseSteer: 0.62,   // steering lock multiplier in reverse
-  // 0.90 — SWEPT,. Handbrake at 28 m/s with the lock HELD: 0.00 and 0.55 both spun all
-  // five cars backwards; 0.75 fixed four of five; 0.90 fixed all five (worst 76 deg, none
-  // backwards) and left ordinary cornering yaw UNCHANGED at 0.343 rad/s. It costs nothing in normal
-  // driving.
-  selfAlign: 0.90,      // how much lock the front gives back once past its grip peak (0 = none)
   handbrakeForce: 1.15, // rear brake demand as a multiple of rear grip. >1 locks; below 1 it only
                         // drags, so this is a real STRENGTH rather than an on/off switch.
 };
@@ -261,16 +253,11 @@ export function tyreGrip(temp: number, carSpec: Spec) {
   if (temp <= peak) return 0.97 + 0.03 * (temp - warm) / (peak - warm);
   if (temp <= tooHot) return 1;
   return Math.max(TYRE_HOT_FLOOR, 1 - (temp - tooHot) * 0.0015);
-}          // bump stop: the most vertical load a landing can produce
+}
 export const AIR_DENSITY = 1.225;     // kg/m^3
 const CY_SIDE = 1.0;           // sideforce coefficient with the flank to the wind
 // rad/s band over which yaw damping fades in — NEVER make this a hard switch
 const YAW_DAMP_BAND = 0.30;
-
-// MEASURED (requirement: the rear wheels seem to fight turning too much now). At 1.35 the cap
-// allowed 14.8 deg of lock at 20 m/s where the old hand-tuned falloff allowed 22 — a third less
-// authority to rotate the car, which read as understeer. 1.75 restores the authority while still
-// being derived from the grip limit rather than guessed.
 
 // Lateral force from slip angle. Continuous everywhere. Initial slope is (pi/2)*D/aPeak = Ca, so
 // small-slip behaviour is unchanged; the difference is entirely at and beyond the limit. The
@@ -313,7 +300,6 @@ export function makeCar(carId: string, mods = defaultMods()) {
     aLongPrev: 0,          // last step's longitudinal accel, for weight transfer
     // lagged friction-circle scale, per axle hysteresis latches, so the spin state cannot chatter
     FyFlag: 0, FyRlag: 0,  // lateral force lagged by the tyre relaxation length
-    revLatch: false,       // edge-detect on the reverse control
     gearLock: 0,           // s of lockout after a forward/reverse change, so the box cannot hunt
     // vertical: one spring per axle (body height + rate)
     zF: 0, zvF: 0, zR: 0, zvR: 0,
@@ -322,12 +308,9 @@ export function makeCar(carId: string, mods = defaultMods()) {
     z: 0, loadK: 1, air: 0,                       // derived readouts for the HUD and the renderer
     // false once a brake press has been held while moving — see reverse logic
     brakeArmed: true,
-    // last step's front slip and its peak, for self-aligning torque
-    slipFPrev: 0, aPeakFPrev: 0.12,
-    align: 1, clutch: 1,   // smoothed self-align factor, and clutch take-up 0..1
+    clutch: 1,             // clutch take-up 0..1
     transfer: 0,           // N of longitudinal load transfer, lagged through the suspension
     spec0: { ...carSpec },       // pristine copy, so the debug panel can restore it
-    reverseTimer: 0,
     autoBox: true,
     // telemetry — read by the dev overlay, the bench and the marks layer. Never drives physics.
     t: {
@@ -369,15 +352,12 @@ export function reset(car: Car, x = 0, y = 0, heading = -Math.PI / 2) {
   car.yawRate = 0; car.delta = 0; car.engineOff = false;   // (a reset starts the engine)
   car.rpm = car.spec.idleRpm;
   car.gear = 1; car.shiftTimer = 0;
-  car.aLongPrev = 0; car.reverseTimer = 0; car.transfer = 0;
+  car.aLongPrev = 0; car.transfer = 0;
   car.wheelSpin = 0;
   car.wU = undefined; car.absP = undefined;
   // a cold start (user): at the track's temperature (weather.ts; 18 C with no weather)
   const startC = WEATHER.trackC;
   car.tyreT = [startC, startC, startC, startC];
-  car.slipFPrev = 0;
-  car.aPeakFPrev = 0.12;
-  car.align = 1;
   car.clutch = 1;
   car.brakeArmed = true;
   car.gearLock = 0;
@@ -393,7 +373,6 @@ export function reset(car: Car, x = 0, y = 0, heading = -Math.PI / 2) {
   car.groundInit = false;
   car.loadK = 1;
   car.air = 0;
-  car.revLatch = false;
   car.FyFlag = 0;
   car.FyRlag = 0;
   const telemetry = car.t as Record<string, number | boolean | undefined>;
@@ -618,13 +597,9 @@ function writeTelemetry(car: Car, carSpec: Spec, tick: AxleTick, axles: AxleOutc
   //      patch's slip velocity, which is exactly what the marks layer and the squeal need. Do not
   //      re-derive it here; two derivations of one quantity is how they drift apart.
   const telem = car.t;
-  const muBase = tick.axle ? tick.axle[0].muBase : tick.muBase;
   const { frontAxle, rearAxle, lockedF, lockedR, FzF, FzR } = axles;
   telem.vLong = vLong; telem.vLat = vLat;
   telem.slipF = slipF; telem.slipR = slipR;
-  car.slipFPrev = slipF;
-  car.aPeakFPrev = Math.max(ALPHA_PEAK_MIN,
-      (muBase * FzF * car.mods.gripLat / (carSpec.caF * car.mods.gripLat)) * TUNE.alphaPeakK);
   telem.FzF = FzF; telem.FzR = FzR;
   // per-axle suspension load: which END is light is the story
   telem.loadKF = loadKF; telem.loadKR = loadKR;

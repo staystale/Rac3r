@@ -176,7 +176,12 @@ function rideRoll(car: RollCar, rnd: () => number): boolean {
 
 // call each sim step while the car is on its wheels (after vehicle.step)
 export function tripCheck(car: RollCar, dt: number, rnd: () => number = Math.random) {
-  if (rolling(car) || car.roll?.phase === TIP_PHASE) return false;
+  if (rolling(car) || car.roll?.phase === TIP_PHASE) {
+    // (a hit taken now is over: kept, it rolled the car once it was back on its wheels)
+    car._sideKick = null;
+    car._rideUp = null;
+    return false;
+  }
   // per-car cg (cars.js)
   const spec = car.spec, ssf = (spec.trackWidth || 1.5) / (2 * (spec.cg || spec.cgH || 0.52)),
     stability = ssf / SSF_REF;
@@ -259,6 +264,8 @@ function tripGround(car: RollCar, vLat: number, stability: number, rnd: () => nu
 export function stepRoll(car: RollCar, dt: number, onHit: RollHit) {
   const state = car.roll!, surface = car.surface || {}, gravity = 9.81,
     speed = Math.hypot(car.vx, car.vy);
+  // (what a hit left pending is over: it must not start another roll after this one)
+  clearPendingRoll(car as PendingRoll);
   if (state.phase === 'rolling' && spinStep(car, state, dt, onHit)) return;
   rollFall(car, dt);
   slopePull(car, dt);

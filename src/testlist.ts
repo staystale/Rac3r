@@ -767,6 +767,10 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The start lights sit under the top-right boxes; LAP, BEST, place, DISTANCE, TRACK and '
       + 'FPS never touch; the results show one time everywhere, and £0 with nothing to repair.',
     wrong: 'Text over text or out of its box, two different times for one finish.' },
+  { id: 'rollonce', added: '2026-12-24', name: 'No second flip out of nowhere',
+    where: 'Any race or highway run: roll the car or tip it onto two wheels beside a wall or a car',
+    try: 'Once it is back on its wheels it stays there until something hits it or it slides again.',
+    wrong: 'It lands on its wheels, then flips again with nothing touching it.' },
   { id: 'worldweather', added: '2026-12-24', name: 'One world weather (?worldweather)',
     where: 'Story link + &worldweather=1: the home, then HIGHWAY RUN or STREET RACES at home',
     try: 'The hub shows the weather of the moment; a run starts in it and carries on as the '

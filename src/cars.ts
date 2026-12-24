@@ -109,9 +109,9 @@ const SHARED = {
   trackWidth: 1.5,
   tyreWidth: 0.20,
   // Fraction of peak grip a fully-sliding tyre retains. 0.75 -> 0.88 -> 1.00. The last step came
-  // from the user tuning it by hand and is worth more than it looks: at 1.00, FmaxSlide ==
-  // FmaxRoll, so the rolling and sliding laws agree in MAGNITUDE and the 2.8x force step at
-  // breakaway that caused the track-car judder simply stops existing.
+  // from the user tuning it by hand and is worth more than it looks: at 1.00 the sliding grip is
+  // the rolling grip, so the two laws agree in MAGNITUDE and the 2.8x force step at breakaway
+  // that caused the track-car judder simply stops existing.
   slideGrip: 0.85,
   shiftTime: 0.25,
   // in g of demand at full pedal; A7 turns this into newtons. MEASURED: at 1.0 the front

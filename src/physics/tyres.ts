@@ -83,15 +83,13 @@ export function axleGrip(
   // gripT: tyre temperature, hard surfaces only
   const muEff = Math.max(muBase * 0.35, muL) * gripT;
   const FmaxRoll = muEff * axleLoad * car.mods.gripLong * longK;
-  const FmaxSlide = muEff * carSpec.slideGrip * (carSpec.tyre && carSpec.tyre.slide || 1)
-      * axleLoad * car.mods.gripLong * longK;
   
   // SECOND AERO FIX: Cornering stiffness (Ca) must scale with vertical load.
   // The peak slip angle is (Fmax / Ca). If Fmax triples due to downforce but Ca stays fixed,
   // the peak slip angle moves from 7 degrees to 21 degrees. You would never reach the peak grip
   // unless you were drifting an F1 car. Scaling Ca with load keeps the peak angle realistic.
   const caEff = cornering * loadRatio;
-  return { muEff, FmaxRoll, FmaxSlide, caEff };
+  return { muEff, FmaxRoll, caEff };
 }
 
 /**

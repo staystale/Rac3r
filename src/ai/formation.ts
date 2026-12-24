@@ -45,9 +45,9 @@ export function placeInFormation(car: Car, pose: { x: number; y: number; h: numb
   car.vx = Math.cos(pose.h) * speedMps; car.vy = Math.sin(pose.h) * speedMps;
   car.yawRate = 0; car.delta = 0; car.wheelSpin = 0;
   car.wU = undefined; car.absP = undefined;
-  car.slipFPrev = 0; car.aPeakFPrev = 0.12; car.align = 1; car.clutch = 1; car.brakeArmed = true;
-  car.gearLock = 0; car.shiftTimer = 0; car.aLongPrev = 0; car.reverseTimer = 0; car.transfer = 0;
-  car.revLatch = false; car.FyFlag = 0; car.FyRlag = 0; car.throttleUsed = 0;
+  car.clutch = 1; car.brakeArmed = true;
+  car.gearLock = 0; car.shiftTimer = 0; car.aLongPrev = 0; car.transfer = 0;
+  car.FyFlag = 0; car.FyRlag = 0; car.throttleUsed = 0;
   // (the body rides the ground it is on: applyGround's first-step branch, wear.ts, sets the
   // springs' heights to it and their speeds to 0 - a car carried over a banking otherwise kept the
   // height it was placed at, and its first real step read the whole difference as a bump)

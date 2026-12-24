@@ -64,15 +64,10 @@ function row(label) {
   );
 }
 
-const base = { selfAlign: TUNE.selfAlign, yawDamp: TUNE.yawDamp, highSlipFade: TUNE.highSlipFade, loadSens: TUNE.loadSens };
+const base = { yawDamp: TUNE.yawDamp, loadSens: TUNE.loadSens };
 const set = (o) => Object.assign(TUNE, base, o);
 
 set({}); row('as shipped');
-set({ highSlipFade: 0 }); row('  highSlipFade OFF');
-set({ selfAlign: 0 }); row('  selfAlign OFF');
 set({ yawDamp: 0 }); row('  yawDamp OFF');
 set({ loadSens: 0.15 }); row('  loadSens 0.35 -> 0.15');
-set({ highSlipFade: 0, loadSens: 0.15 }); row('  highSlipFade OFF + loadSens 0.15');
-set({ highSlipFade: 0, loadSens: 0.15, selfAlign: 0 }); row('  ...and selfAlign OFF');
-set({ highSlipFade: 0, loadSens: 0.15, selfAlign: 0, yawDamp: 0 }); row('  ...and yawDamp OFF (nothing left)');
 set({});
