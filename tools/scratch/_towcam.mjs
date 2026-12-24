@@ -35,11 +35,14 @@ for (const body of BODIES) {
       return { steer: 0.3, throttle: speed < 12 ? 0.6 : 0.05, brake: 0, handbrake: 0,
         reverse: 0, shiftUp: false, shiftDown: false };
     };
-    const stats = { frames: 0, minMargin: 9, sumMargin: 0, worst: null, offsets: [] };
+    const stats = { seen: 0, rigs: 0, fastest: 0, frames: 0, minMargin: 9, sumMargin: 0, worst: null, offsets: [] };
     window.__camstats = stats;
     const sample = () => {
       const rig = longcam.longRig(game.car), view = game.renderer, W = innerWidth, H = innerHeight;
-      if (rig && game.car.t && game.car.t.vLong > 8) {
+      stats.seen++;
+      if (rig) stats.rigs++;
+      stats.fastest = Math.max(stats.fastest, game.car.t ? game.car.t.vLong : 0);
+      if (rig && game.car.t && game.car.t.vLong > 5) {
         let margin = 9, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
         for (const [x, y] of rig) {
           const sx = view.toScreenX(x), sy = view.toScreenY(y);
@@ -56,13 +59,13 @@ for (const body of BODIES) {
     };
     requestAnimationFrame(sample);
   }, [body, lorry]);
-  await page.waitForTimeout(14000);
+  await page.waitForTimeout(16000);
   const out = await page.evaluate(() => {
     const stats = window.__camstats, off = stats.offsets;
     const mean = (index) => off.reduce((sum, row) => sum + row[index], 0) / Math.max(1, off.length);
     const worstX = off.reduce((big, row) => Math.max(big, Math.abs(row[0])), 0);
     const worstY = off.reduce((big, row) => Math.max(big, Math.abs(row[1])), 0);
-    return { frames: stats.frames, minMargin: stats.minMargin, meanMargin: stats.sumMargin
+    return { seen: stats.seen, rigs: stats.rigs, fastest: stats.fastest, frames: stats.frames, minMargin: stats.minMargin, meanMargin: stats.sumMargin
       / Math.max(1, stats.frames), meanOffX: mean(0), meanOffY: mean(1), worstX, worstY,
     zoom: window.__game.renderer.zoom };
   });

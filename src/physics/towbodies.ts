@@ -4,7 +4,7 @@
 // brakes and nose weight. A row gives its real size and mass; the physics figures follow from it
 // (towSpec): the centre of gravity is the body's middle, the drawbar's tip is the pin, the axle
 // sits behind the middle by the lever that puts the NOSE share of the weight on the ball.
-import { CAR_IDS, spec as rowSpec, type Spec } from '../cars.ts';
+import { spec as rowSpec, type Spec } from '../cars.ts';
 import { dragOf } from '../realcars.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { PAINT_STOCK } from '../carpaint.ts';
@@ -17,6 +17,8 @@ export interface TowBody {
   id: string; name: string;
   // which look draws it (render/caravansprite.ts, render/cargoroll.ts: the roll profile's key)
   look: string;
+  // its cargo id when it carries a load of its own (physics/loadcars.ts: a car trailer's car)
+  cargo?: string;
   // m: the body's length (without the drawbar), the drawbar to the coupling's tip, the width
   bodyM: number; drawbarM: number; widthM: number;
   // m between the tyres' middles
@@ -69,7 +71,8 @@ export const TOW_BODIES: TowBody[] = [
   // a tilt-bed car trailer with a small hatchback strapped on: 1.6 t laden (EST: about 500 kg
   // of trailer and 1.1 t of car), tandem axle, overrun brakes, a long drawbar, a low deck with the
   // car's weight on it (centre of gravity 0.85 m)
-  { id: 'car-flatbed', name: 'CAR TRAILER · FLATBED WITH A CAR', look: 'carflat', bodyM: 4.6,
+  { id: 'car-flatbed', name: 'CAR TRAILER · FLATBED WITH A CAR', look: 'carflat',
+    cargo: 'transporter-trailer-loaded', bodyM: 4.6,
     drawbarM: 1.5, widthM: 2.1, trackM: 1.9, massKg: 1600, noseShare: 0.07, cgM: 0.85, axles: 2,
     axleSpreadM: 0.9, brakes: 'overrun', corneringPerLoad: 9, hitchMaxDeg: 65, drawAheadM: 0.75,
     paint: '#4a4f58', stripe: '#b83a2e' },
@@ -120,7 +123,8 @@ export function towSpec(body: TowBody): Spec {
   const axleLoadN = body.massKg * 9.81 * (1 - body.noseShare);
   Object.assign(out, { id: 'tow-' + body.id, name: body.name, mass: body.massKg,
     lf: pinAheadM, lr: axleBehindM, len: body.bodyM, wid: body.widthM, trackWidth: body.trackM,
-    cg: body.cgM, mu: 0.9, paint: body.paint, trim: body.stripe, cargo: body.look, rideH: 0.45,
+    cg: body.cgM, mu: 0.9, paint: body.paint, trim: body.stripe, cargo: body.cargo ?? body.look,
+    rideH: 0.45,
     caR: body.corneringPerLoad * axleLoadN, caF: body.corneringPerLoad * axleLoadN,
     dragC: dragOf(0.9, body.widthM * 2.5),
     L: pinAheadM + axleBehindM,
@@ -156,23 +160,3 @@ export const towBallBehindAxleM = (spec: { len: number }): number =>
  * a 3 to 6 ratio from the push to the brake force.
  */
 export const OVERRUN_LEVER = 4;
-
-// the road cars a car trailer can carry: a short, narrow one (a hatchback or smaller fits its
-// 4.6 x 2.1 m deck with room at the head and tail)
-const DECK_CAR_MAX_LEN_M = 3.95, DECK_CAR_MAX_WID_M = 1.78;
-let deckCars: string[] | null = null;
-
-/**
- * A roster road car for a car trailer's deck: picked at random, kept by the trailer.
- * @param body the body's row
- * @param rnd the random source
- * @returns the car's id, or undefined (not a car trailer)
- */
-export function deckCarFor(body: TowBody, rnd: () => number = Math.random): string | undefined {
-  if (body.look !== 'carflat') return undefined;
-  deckCars ??= CAR_IDS.filter((carId) => {
-    const row = rowSpec(carId);
-    return row.cls === 'road' && row.len <= DECK_CAR_MAX_LEN_M && row.wid <= DECK_CAR_MAX_WID_M;
-  });
-  return deckCars[Math.floor(rnd() * deckCars.length)];
-}

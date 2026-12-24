@@ -8,7 +8,7 @@
 // popping up beside the trailer. No physics engine: the slide is one number a piece.
 import { ROLLING_RESISTANCE } from '../cars.ts';
 import type { LoadBody, LoadPiece } from './cargoloose.ts';
-import { DECK_CAR_HEIGHT_M, DECK_FLOOR_M, TRANSPORTER_HEIGHT_M } from './loadcars.ts';
+import { DECK_CAR_HEIGHT_M, DECK_FLOOR_M, bodyHeightOf } from './loadcars.ts';
 
 const GRAVITY = 9.81;
 // deck friction by kind (steel on timber / wrapped pallets / tyres on a ramp); pipes and logs roll.
@@ -256,7 +256,7 @@ function stopAtEnds(lane: LoadPiece[], half: number, closedRear: boolean,
 export function rowOf(piece: LoadPiece, lean: number): number {
   const out = (piece.cross ?? 0) * (piece.side ?? 1);
   if (!piece.deck) return piece.across + out;
-  const middle = DECK_FLOOR_M[piece.deck] + (DECK_CAR_HEIGHT_M - TRANSPORTER_HEIGHT_M) / 2;
+  const middle = DECK_FLOOR_M[piece.deck] + (DECK_CAR_HEIGHT_M - bodyHeightOf(piece.deck)) / 2;
   return piece.across * Math.cos(lean) + middle * Math.sin(lean) + out;
 }
 
@@ -272,7 +272,7 @@ function spinOut(piece: LoadPiece, body: DeckBody): number {
   const rate = Math.abs(body.roll?.w ?? 0);
   if (piece.kind !== 'car' || !piece.deck || rate < CAR_FREE_W) return 0;
   const height = Math.abs(DECK_FLOOR_M[piece.deck]
-    + (DECK_CAR_HEIGHT_M - TRANSPORTER_HEIGHT_M) / 2);
+    + (DECK_CAR_HEIGHT_M - bodyHeightOf(piece.deck)) / 2);
   return Math.min(ACCEL_MAX, rate * rate * height);
 }
 
@@ -298,7 +298,7 @@ function slideAcross(piece: LoadPiece, lean: number, slope: number, body: DeckBo
   if (accel > 0 || speed > 0) piece.vc = Math.max(0, speed + accel * dt);
   piece.cross = (piece.cross ?? 0) + (piece.vc ?? 0) * dt;
   // (a car lies in the body's height, the rest across the deck)
-  const edge = (piece.deck ? TRANSPORTER_HEIGHT_M : body.spec.wid) / 2 + SIDE_OVER_M;
+  const edge = (piece.deck ? bodyHeightOf(piece.deck) : body.spec.wid) / 2 + SIDE_OVER_M;
   return Math.abs(rowOf(piece, lean)) >= edge;
 }
 
