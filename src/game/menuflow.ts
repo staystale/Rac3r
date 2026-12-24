@@ -240,13 +240,19 @@ function leaveRace() {
  * driver and no field. Back from here to the main menu is enterMenu as ever.
  * @param carId the vehicle that stands at home (null: an empty pitch)
  * @param livery its paint (the garage's)
+ * @param levels its own upgrade levels (Story's, not Test mode's)
  * @param done called when the scene is up
  */
 export function enterHub(carId: string | null, livery: Parameters<typeof applyLivery>[1],
-  done: () => void) {
+  levels: Parameters<typeof levelsOf>[1], done: () => void) {
   const place = () => {
     if (carId && game.car.spec.id !== carId) selectCar(carId);
-    if (carId) applyLivery(game.car.spec, livery);
+    if (carId) {
+      applyLivery(game.car.spec, livery);
+      game.car.spec.looks = looksOf(carId, levelsOf(carId, levels));
+    }
+    // (Story owns no trailer: a Test mode launch's towed body does not follow the car home)
+    chooseTow(game.car as Tractor, undefined);
     // (after the restart's own field set-up, queued before this)
     setTimeout(() => {
       standVehicle(!!carId, (x, y, heading) => {

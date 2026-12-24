@@ -23,6 +23,7 @@ import type { MissionActions } from './menu/missionsheet.ts';
 import type { MissionSheet } from './missions/types.ts';
 import type { Profile, Livery } from './menu/profile.ts';
 import type { Spec } from './cars.ts';
+import type { CarLevels } from './carlevels.ts';
 import { showPitMenu } from './menu/pitmenu.ts';
 import type { PitPick, PitView } from './menu/pitmenu.ts';
 import type { PauseActions, ResultsActions, ResultsFlow } from './menu/menutypes.ts';
@@ -49,7 +50,8 @@ export interface MenuApi {
 
 /** What the Story home screens ask of the game: the scene up, its view held, the garage zoom. */
 export interface HubApi {
-  enter: (carId: string | null, livery: Livery | null, done: () => void) => void;
+  enter: (carId: string | null, livery: Livery | null,
+    levels: Partial<CarLevels> | undefined, done: () => void) => void;
   hold: (area: { x: number; y: number; w: number; h: number }) => void;
   zoomIn: (done: () => void) => void;
   zoomOut: () => void;

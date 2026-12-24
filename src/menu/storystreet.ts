@@ -15,6 +15,7 @@ import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetOffers, streetTune, takeFee } from '../story/streetrace.ts';
 import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
+import { storyLivery } from '../story/stickerdeals.ts';
 import { ROSTER } from '../cars.ts';
 import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import type { Menu } from '../menu.ts';
@@ -125,7 +126,8 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
     aiTune: version.tune ?? streetTune(diff, save.rep),
     traffic: version.traffic, litter: version.litter, finish: version.finishCode, time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
-    livery: (menu.profile.livery || {})[car.carId], story: { carUid: car.id, version } });
+    livery: storyLivery((menu.profile.livery || {})[car.carId], save) ?? undefined,
+    story: { carUid: car.id, version } });
   return true;
 }
 
