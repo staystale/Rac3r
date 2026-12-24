@@ -152,8 +152,7 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
     return;
   }
   const compact = isCompactMenu(), panel = pane(menu, compact);
-  // (a short screen: the three runs side by side and tighter spacing, so BACK stays in view)
-  if (compact) panel.style.cssText += ';gap:6px;padding:10px';
+  fitOfferList(panel);
   addElement(panel, 'h2', 'HIGHWAY RUNS');
   if (!list.length || !carToDrive()) {
     addElement(panel, 'div', 'YOU NEED A CAR AND YOUR DRIVING LICENCE', 'sub');
@@ -163,15 +162,34 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   const rule = 'A RUN YOU QUIT STAYS TILL IT TIMES OUT; ONE YOU FINISH IS GONE';
   addElement(panel, 'div', compact ? rule + '.' : 'PICK ONE. ' + rule + ' AND A NEW ONE COMES.',
     'sub');
-  const grid = addElement(panel, 'div', '');
-  grid.style.cssText = 'display:grid;gap:6px;grid-template-columns:repeat('
-    + (compact ? list.length : 1) + ',minmax(0,1fr))';
+  const grid = offerGrid(panel, list.length);
   for (const version of list) {
     rowButton(menu, grid, version.name, [version.km + ' KM', 'PAYS ' + pounds(version.pay),
       timeLeft(version.expires) + ' LEFT'].join('\n'), () => showRunPanel(menu, version,
       () => showHighwayRun(menu, back)), 'cat go pick');
   }
   addButton(menu, panel, '◀ BACK', back);
+}
+
+/**
+ * A list of offers on a short wide screen: tighter spacing, so BACK stays in view.
+ * @param panel the pane
+ */
+export function fitOfferList(panel: HTMLElement): void {
+  if (isCompactMenu()) panel.style.cssText += ';gap:6px;padding:10px';
+}
+
+/**
+ * The box the offer buttons go in: a column, or on a short wide screen side by side.
+ * @param panel the pane
+ * @param count how many offers
+ * @returns the box
+ */
+export function offerGrid(panel: HTMLElement, count: number): HTMLElement {
+  const grid = addElement(panel, 'div', '');
+  grid.style.cssText = 'display:grid;gap:6px;grid-template-columns:repeat('
+    + (isCompactMenu() ? count : 1) + ',minmax(0,1fr))';
+  return grid;
 }
 
 /**

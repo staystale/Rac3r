@@ -4,7 +4,8 @@
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { addDriversFact, addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
+import { addDriversFact, addFact, addGoRow, carToDrive, fitOfferList, fitShortScreen,
+  offerGrid } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
@@ -43,6 +44,14 @@ function paidWords(version: StreetVersion): string {
 }
 
 /**
+ * @param version the race
+ * @returns the class a car must be in, in capitals ("OPEN" for any)
+ */
+function specWords(version: StreetVersion): string {
+  return (version.spec || 'OPEN').toUpperCase();
+}
+
+/**
  * An offer card's lines, one fact each: the field and its paid places, the length, the class,
  * the entry fee and the winner's prize.
  * @param version the race
@@ -50,7 +59,7 @@ function paidWords(version: StreetVersion): string {
  */
 function cardNote(version: StreetVersion): string {
   return [version.rivals + ' RIVALS · ' + paidWords(version),
-    version.km + ' KM · ' + (version.spec || 'OPEN') + ' CLASS', 'ENTRY ' + pounds(version.fee),
+    version.km + ' KM · ' + specWords(version) + ' CLASS', 'ENTRY ' + pounds(version.fee),
     'WIN ' + pounds(version.pay)].join('\n');
 }
 
@@ -79,6 +88,7 @@ export function addStreetCard(menu: Menu, panel: HTMLElement, back: () => void):
  */
 export function showStreetOffers(menu: Menu, back: () => void): void {
   const panel = pane(menu, true);
+  fitOfferList(panel);
   addElement(panel, 'h2', 'STREET RACES');
   addElement(panel, 'div', 'PICK ONE. THE FEE IS PAID ONCE; THE OFFERS CHANGE EVERY FEW HOURS.',
     'sub');
@@ -86,9 +96,10 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
   const reasons = list.map((version) => (car ? specReason(version, car.carId, car.levels) : ''));
   if (car && reasons.every((why) => why)) addElement(panel, 'div', 'NO OFFER FITS THIS CAR: PICK '
     + 'ANOTHER OF YOUR CARS IN THE GARAGE', 'sub');
+  const grid = offerGrid(panel, list.length);
   for (const version of list) {
     const why = reasons[list.indexOf(version)];
-    const card = rowButton(menu, panel, version.name, cardNote(version),
+    const card = rowButton(menu, grid, version.name, cardNote(version),
     () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
     // (a locked card's reason is its own last line, not a tag beside the text)
     const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
@@ -145,7 +156,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
   const row = ROSTER.find((each) => each.id === car.carId);
   addFact(box, 'CAR', row ? row.name : car.carId);
   addFact(box, 'RIVALS', version.rivals + ' · ' + version.tier);
-  addFact(box, 'CLASS', version.spec || 'OPEN');
+  addFact(box, 'CLASS', specWords(version));
   addFact(box, 'LENGTH', version.km + ' KM');
   addFact(box, 'ROAD', (HW_ROADS[version.road]?.name ?? version.road) + ' · '
     + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
