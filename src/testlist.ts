@@ -12,10 +12,6 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
-  { id: 'tyresym', added: '2026-12-24', name: 'Even tyres on the garage lift (?tyresym=1)',
-    where: 'Any link + &tyresym=1: GARAGE, look at any car on the lift',
-    try: 'The tyres stick out the same on both sides (they stuck out 1 px more at the bottom).',
-    wrong: 'Tyres poking out more on one side, anything different with the switch off.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
     try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '
@@ -28,14 +24,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'shop behind the pumps, and the road runs past them.',
     wrong: 'A shop, canopy or pumps on the road or in the way, or anything different with the '
       + 'switch off.' },
-  { id: 'hwbonus', added: '2026-12-24', name: 'Highway run time bonus (?hwbonus=1)',
-    where: 'Test link + &story=1&storyhub=1&storymoney=1&storycosts=1&hwtraffic=1&hwbonus=1: '
-      + 'STORY, EVENTS, HIGHWAY RUN',
-    try: 'The panel shows a TARGET time. Finish under it: +25 % of the pay; 10 % under +50 %; '
-      + '20 % under +100 %. The results show your TIME, the target and the TIME BONUS; the bank '
-      + 'has its own line "Time bonus - NAME".',
-    wrong: 'A bonus on a street race, a bonus at or over the target, a missing bank line, the '
-      + 'loan not taking its share of the bonus, anything with the switch off.' },
   {
     id: 'ailongcall',
     added: '2026-12-23',
@@ -772,19 +760,9 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The hub shows the weather of the moment; a run starts in it and carries on as the '
       + 'clock runs. Abroad venues and Test mode keep their own.',
     wrong: 'A dry start in a rainy spell, weather that jumps mid-run, any change switched off.' },
-  { id: 'hubweather', added: '2026-12-24', name: 'Weather on the home clock (?worldweather)',
-    where: 'Story link + &homeclock=1&worldweather=1: the home strip clock; PAUSE in a run',
-    try: 'A weather line under the day (e.g. RAIN 7\u00b0C) that follows the clock; the pause '
-      + 'clock in a run started from home shows the same.',
-    wrong: 'Run weather unlike home, a clock line cut off or crowding the strip.' },
   { id: 'drunk2', added: '2026-12-24', name: 'Drunk drivers: more weaving (?drunk2=1)',
     where: 'Test link + &drunk2=1: TEST MODE, a highway, DRIVING: DRUNK DRIVERS',
     try: 'Drive a few minutes by day and night: cars weave clearly in lane, some swing wide; '
       + 'only now and then one drifts off asleep (rare by day).',
     wrong: 'No weavers for minutes, a weaver running you off the road, sleepers common by day.' },
-  { id: 'homecars', added: '2026-12-24', name: 'Your cars parked outside home (?homecars)',
-    where: 'Story link + &homecars=1: the home',
-    try: 'Every car you own stands outside the caravan, nose out, a little wonky; the selected '
-      + 'one idles with lights on. Tap any car: it opens in the GARAGE. Full home: NO SPACE.',
-    wrong: 'Cars overlapping each other, the deck or the caravan, a tap opening another car.' },
 ];
