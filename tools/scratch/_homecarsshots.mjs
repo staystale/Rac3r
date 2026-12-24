@@ -68,6 +68,18 @@ for (const [width, height] of [[390, 844], [844, 390]]) for (const count of COUN
       () => window.__game.car.spec.id), 'garage open', await page.evaluate(
       () => !!document.querySelector('#menu .garage, #menu .gscreen, #menu [class*=garage]')));
     await page.screenshot({ path: `${OUT}tap-car3-${width}x${height}.png` });
+    // BACK from the garage: the view eases back; the tap boxes must follow it
+    await page.locator('#menu button', { hasText: /BACK/ }).first().click();
+    for (const wait of [150, 400, 2500]) {
+      await page.waitForTimeout(wait);
+      console.log('after BACK +' + wait + ' ms: first tap vs car', await page.evaluate(() => {
+        const box = document.querySelectorAll('#menu .htap')[2].getBoundingClientRect();
+        const car = window.__game.car, shown = window.__game.renderer;
+        return JSON.stringify({ tap: [Math.round(box.x + box.width / 2),
+          Math.round(box.y + box.height / 2)], car: [Math.round(shown.toScreenX(car.x)),
+          Math.round(shown.toScreenY(car.y))] });
+      }));
+    }
   }
   await context.close();
 }
