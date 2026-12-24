@@ -25,6 +25,7 @@ export interface SmokeCar {
   spec: { kind?: string; len: number; wid: number; redline?: number; id?: string; looks?: string };
   partLost?: string;
   throttleUsed?: number;
+  exhaustFloor?: number;   // ?homecars: the least cold share the exhaust shows at (0..1)
   engineOff?: boolean;   // parked, engine off (ai/standing.ts): no exhaust, backfires or pops
   // backfires so far (the sound's pops: audionew.ts counts them)
   backfires?: number;
@@ -346,7 +347,7 @@ function backfire(puffAt: PuffAt, car: SmokeCar) {
  */
 function emitExhaust(puffAt: PuffAt, car: SmokeCar, wallDt: number) {
   const spot = EXHAUST_SPOTS[car.spec.kind || ''] || DEFAULT_SPOT;
-  const cold = coldShare(), throttle = car.throttleUsed || 0;
+  const cold = Math.max(coldShare(), car.exhaustFloor ?? 0), throttle = car.throttleUsed || 0;
   car._exDebt = (car._exDebt || 0) + EXHAUST_RATE * cold * (0.3 + throttle) * wallDt;
   if (car._exDebt > 4) car._exDebt = 4;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);

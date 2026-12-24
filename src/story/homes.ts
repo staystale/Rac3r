@@ -16,12 +16,12 @@ export interface Home {
 }
 
 // PROPOSAL (cars): what physically fits at about 30 square metres a car with its aisle (the
-// caravan: one row of twelve along the hardstanding's north edge; flat 16 street bays; terrace
-// 24; semi 36 on the drive and the front; detached 60 and mansion 100 on a court). The rack
-// sizes are as agreed.
+// caravan: one row of ten along the hardstanding's north edge, clear of the caravan's decking;
+// flat 16 street bays; terrace 24; semi 36 on the drive and the front; detached 60 and mansion
+// 100 on a court). The rack sizes are as agreed.
 export const HOMES: Home[] = [
   { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14',
-    rep: 0, cars: 12, rack: 20 },
+    rep: 0, cars: 10, rack: 20 },
   { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY',
     rep: 200, cars: 16, rack: 30 },
   { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE',

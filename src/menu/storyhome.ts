@@ -146,9 +146,10 @@ function placeCarTaps(menu: Menu, taps: HTMLElement[]): void {
   const boxes = menu.api.hub!.carsOnScreen();
   taps.forEach((zone, index) => {
     const box = boxes[index];
+    zone.hidden = !box;
     if (!box) return;
-    const room = Math.min(...boxes.filter((other, spot) => spot !== index
-      && Math.abs(other.y - box.y) < box.h).map((other) => Math.abs(other.x - box.x)));
+    const room = Math.min(...boxes.filter((other, spot) => other && spot !== index
+      && Math.abs(other.y - box.y) < box.h).map((other) => Math.abs(other!.x - box.x)));
     placeTap(zone, box, { w: Math.max(box.w, Math.min(TOUCH_PX, room)),
       h: Math.max(box.h, TOUCH_PX) });
   });

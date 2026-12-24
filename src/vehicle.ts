@@ -107,7 +107,7 @@ export interface Car {
   dragMul?: number; hbAfter?: number;
   wakeDown?: number;   // physics/wake.ts: the downforce kept in another car's dirty air
   // set by step: the throttle the engine works at, 0..1 (engine heat, exhaust)
-  throttleUsed?: number; engineOff?: boolean;   // engineOff: ai/standing.ts, parked
+  throttleUsed?: number; engineOff?: boolean; exhaustFloor?: number;   // standing.ts, ?homecars
   // set by damage.ts
   wreck?: CarWreck;
   wheelOff?: boolean[];

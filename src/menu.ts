@@ -74,7 +74,7 @@ export interface HubApi {
   // ?homecars: stands your cars outside the home (the one at home, by its index, in its place)
   // and tells where each is on the screen (game/hubcars.ts)
   park: (cars: HomeCar[], current: number) => void;
-  carsOnScreen: () => { x: number; y: number; w: number; h: number }[];
+  carsOnScreen: () => ({ x: number; y: number; w: number; h: number } | null)[];
   size: () => { w: number; h: number };   // the screen, css px
 }
 

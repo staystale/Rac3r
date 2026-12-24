@@ -1073,29 +1073,38 @@ const settled = R.settlementOf(settleSave, timed, settleLedger, 'finish');
 check('hwbonus: the results settlement carries the time, target and bonus inside the pay',
   settled.bonus === 200 && settled.pay === 400 && settled.timeS === 79 && settled.targetS === 100
   && R.settlementOf(settleSave, timed, settleLedger, 'crashout').bonus === 0);
-// the yard: the caravan's twelve cars never overlap (the boxes round their turned footprints), for
-// many wonky draws, the longest ones included, and keep clear of the rack's first row
+// the yard: the caravan's ten cars never overlap each other, the caravan or its decking (the boxes
+// round their turned footprints), for many wonky draws, and their tails stay clear of the rack
 {
-  const yard = homeYard(), boxes = (cars, uses) => parkInYard(cars.map((row, i) => ({
-    lengthM: row.len, widthM: row.wid, key: 'c' + i, uses })), yard).map((spot, i) => {
+  const yard = homeYard(), boxOf = (car, spot) => {
     const cos = Math.abs(Math.cos(spot.heading)), sin = Math.abs(Math.sin(spot.heading));
-    const halfX = (cars[i].len * cos + cars[i].wid * sin) / 2;
-    const halfY = (cars[i].len * sin + cars[i].wid * cos) / 2;
+    const halfX = (car.len * cos + car.wid * sin) / 2, halfY = (car.len * sin + car.wid * cos) / 2;
     return { x0: spot.x - halfX, x1: spot.x + halfX, y0: spot.y - halfY, y1: spot.y + halfY };
-  });
+  };
+  const hits = (one, two) => one.x0 < two.x1 && two.x0 < one.x1 && one.y0 < two.y1 && two.y0 < one.y1;
   const small = ROSTER.filter((row) => row.len < 5.6 && row.wid < 2.1);
-  let overlaps = 0, deepest = 0;
+  let overlaps = 0, unplaced = 0, deepest = 0, tilted = 0;
   for (let uses = 0; uses < 300; uses++) {
-    const cars = Array.from({ length: 12 }, (unused, i) => small[(uses * 7 + i * 13) % small.length]);
-    const placed = boxes(cars, uses);
-    deepest = Math.max(deepest, ...placed.map((box) => box.y1));
+    const cars = Array.from({ length: HOMES[0].cars }, (unused, i) =>
+      small[(uses * 7 + i * 13) % small.length]);
+    const spots = parkInYard(cars.map((row, i) => ({ lengthM: row.len, widthM: row.wid,
+      key: 'c' + i, uses })), yard);
+    const placed = spots.map((spot, i) => (spot ? boxOf(cars[i], spot) : null));
+    unplaced += placed.filter((box) => !box).length;
+    for (const box of placed.filter(Boolean)) {
+      deepest = Math.max(deepest, box.y1);
+      for (const out of yard.keepOut) if (hits(box, out)) overlaps++;
+    }
+    tilted = Math.max(tilted, ...spots.filter(Boolean).map((spot) => Math.abs(
+      spot.heading + Math.PI / 2)));
     placed.forEach((box, i) => placed.forEach((other, j) => {
-      if (i < j && box.x0 < other.x1 && other.x0 < box.x1 && box.y0 < other.y1
-        && other.y0 < box.y1) overlaps++;
+      if (i < j && box && other && hits(box, other)) overlaps++;
     }));
   }
-  check('yard: 300 draws of 12 cars, no two overlap (' + overlaps + '); tails stop at y '
-    + deepest.toFixed(2) + ' (the rack starts 44.3)', overlaps === 0 && deepest < 44.3);
+  check('yard: 300 draws of ' + HOMES[0].cars + ' cars: all placed (' + unplaced + ' not), no overlap '
+    + 'with each other, the caravan or its decking (' + overlaps + '); worst tilt '
+    + (tilted * 180 / Math.PI).toFixed(1) + ' deg; tails stop at y ' + deepest.toFixed(2)
+    + ' (the rack starts 44.3)', overlaps === 0 && unplaced === 0 && deepest < 44.3);
 }
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

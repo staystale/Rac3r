@@ -22,6 +22,8 @@ export interface HomeCar { carId: string; livery: Livery | null; key: string; us
 
 // m: a trailer's kingpin sits this far in over the tractor's rear (story/homes.ts)
 const KINGPIN_OVERLAP_M = 1;
+// the least cold share the car at home's exhaust shows at, so a few puffs show on a mild day
+const HOME_EXHAUST_SHARE = 0.35;
 // m: the room left beyond a rig's tail
 const RIG_TAIL_ROOM_M = 1;
 
@@ -29,7 +31,7 @@ const RIG_TAIL_ROOM_M = 1;
 interface Placed { x: number; y: number; heading: number; lengthM: number; widthM: number }
 
 // where each car stands now, in the order they were given (the car at home: its own, live)
-let standing: Placed[] = [];
+let standing: (Placed | null)[] = [];
 let current = -1;
 
 /** @returns how long the rig at home is, m (0: the car at home is not a rig) */
@@ -62,17 +64,23 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
   const shown = cars.slice(0, startHome().cars);
   const places = parkInYard(shown.map((car) => ({ ...sizeOf(car.carId), key: car.key,
     uses: car.uses })), yard);
-  if (!rigM) {
-    reset(game.car, places[atHome].x, places[atHome].y, places[atHome].heading);
+  const mineAt = places[atHome];
+  if (!rigM && mineAt) {
+    reset(game.car, mineAt.x, mineAt.y, mineAt.heading);
     shared.renderer.snap?.(game.car);
   }
   // (the car at home is the one with its engine running: exhaust, lights, idle voice)
   parkCar(game.car, { request: true }, 'hub');
+  game.car.exhaustFloor = HOME_EXHAUST_SHARE;
   wakeCar(game.car, { request: true });
-  standing = places.map((place, index) => ({ ...place, ...sizeOf(shown[index].carId) }));
-  game.traffic.parkHome(shown.flatMap((car, index) => (index === atHome ? []
-    : [{ bay: { ...places[index], len: 0, wid: 0, kind: 'forward' as const, lot: 'home',
-      carId: car.carId }, livery: car.livery }])));
+  standing = places.map((place, index) => (place ? { ...place, ...sizeOf(shown[index].carId) }
+    : null));
+  game.traffic.parkHome(shown.flatMap((car, index) => {
+    const place = places[index];
+    return index === atHome || !place ? []
+      : [{ bay: { ...place, len: 0, wid: 0, kind: 'forward' as const, lot: 'home',
+        carId: car.carId }, livery: car.livery }];
+  }));
 }
 
 /**
@@ -81,8 +89,9 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
  * cars were given.
  * @returns the boxes' middles and sizes
  */
-export function homeCarsOnScreen(): { x: number; y: number; w: number; h: number }[] {
+export function homeCarsOnScreen(): ({ x: number; y: number; w: number; h: number } | null)[] {
   return standing.map((place, index) => {
+    if (!place) return null;
     const pose = index === current && game.car ? { x: game.car.x, y: game.car.y,
       heading: game.car.heading } : place;
     const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);

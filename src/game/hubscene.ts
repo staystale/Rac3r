@@ -235,6 +235,7 @@ export function endHub(): void {
   isCloseUp = false;
   free = null;
   put(null);
+  game.car.exhaustFloor = undefined;
   releaseCar(game.car);
 }
 

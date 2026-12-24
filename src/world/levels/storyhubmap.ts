@@ -5,6 +5,7 @@
 // row's east end, sized from the longest vehicle you can buy (story/homes.ts).
 import { pitchRoomM } from '../../story/homes.ts';
 import { arcPoints, lineSteps } from './tcgeo.ts';
+import type { KeepOut, Yard } from '../../story/yardpark.ts';
 import type { Point } from '../types.ts';
 
 // the site road: the centre line's rectangle (m), its corner radius and width, the point gap
@@ -94,15 +95,32 @@ export function rackSpots(count: number): Point[] {
 // m: the yard the cars stand in: a row along the hardstanding's north edge, this deep (the
 // longest car that stands nose out, with its slack), the cars' tails on the row's south line
 // (clear of the rack stacks' first row); a car stands this far in from the pad's ends
-const YARD = { deepM: 6.2, endGapM: 0.5 };
+const YARD = { deepM: 6.7, endGapM: 0.5 };
+// m: your caravan's decking and steps as drawn (render/props/parkbits.ts drawStatic: boards 4.8 m
+// wide, 2.4 m out from the door wall, steps another 0.7 m on its middle 1.4 m), the door side north
+const DECK = { halfWideM: 2.4, outM: 3.1 };
 
 /**
- * The yard the cars outside your home stand in: where its rows run and where their tails line
- * up. A home with another plot gives its own (story/yardpark.ts parks the cars in it).
- * @returns the east and west ends of a row and its tail line, m
+ * What the cars must keep clear of on your pitch: the caravan and its decking and steps.
+ * @returns the boxes, m
  */
-export function homeYard(): { eastX: number; westX: number; rearY: number } {
+function pitchKeepOut(): KeepOut[] {
+  const { x, y } = myPitch().caravan;
+  return [{ x0: x - STATIC.long / 2, x1: x + STATIC.long / 2, y0: y - STATIC.wide / 2,
+    y1: y + STATIC.wide / 2 },
+  { x0: x - DECK.halfWideM, x1: x + DECK.halfWideM, y0: y - STATIC.wide / 2 - DECK.outM,
+    y1: y - STATIC.wide / 2 }];
+}
+
+/**
+ * The yard the cars outside your home stand in: where its row runs, where the cars' tails line
+ * up and what they keep clear of. A home with another plot gives its own (story/yardpark.ts
+ * parks the cars in it).
+ * @returns the yard
+ */
+export function homeYard(): Yard {
   const pad = myPitch().pad;
   return { eastX: pad.x + pad.w / 2 - YARD.endGapM, westX: pad.x - pad.w / 2 + YARD.endGapM,
-    rearY: pad.y - pad.h / 2 + YARD.deepM };
+    rearY: pad.y - pad.h / 2 + YARD.deepM, rowDeepM: YARD.deepM, rows: 1,
+    keepOut: pitchKeepOut() };
 }

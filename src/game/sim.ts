@@ -238,7 +238,11 @@ function updateFieldHeadlights() {
   }
   for (const car of game.traffic.cars) car.lightsOn = fieldLights && !car.engineOff;
   // the car the menu's demo drives runs its lights as the field does (no one to press LIGHTS)
-  if (shared.mode === 'menu') game.car.lightsOn = fieldLights && !game.car.engineOff;
+  // (?homecars: the car at home keeps its lights on by day too, so you see which is selected)
+  const isHomeLit = !!FIX.homecars && !!shared.hub;
+  if (shared.mode === 'menu') {
+    game.car.lightsOn = (fieldLights || isHomeLit) && !game.car.engineOff;
+  }
   // RAIN LIGHTS: every racer's rear rain light is on while it rains (road traffic has none)
   const raining = WEATHER.rain > 0;
   game.car.rainLight = raining;
