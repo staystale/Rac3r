@@ -32,7 +32,7 @@ try {
     let samples = 0, best = 0;
     for (let t = 0; t < SECONDS; t += 0.5) {
       const got = await page.evaluate(([view, classes]) => {
-        const game = window.__game, car = game.car, out = { van: 0, rig: 0, bus: 0, quick: 0,
+        const game = window.__game, car = game.car, out = { shown: 0, van: 0, rig: 0, bus: 0, quick: 0,
           other: 0 };
         for (const slot of game.traffic.list || game.traffic._ctx?.list || []) {
           if (slot.parked || slot.wreck || (slot.dir ?? 1) < 0 || slot.tow) continue;
@@ -41,13 +41,14 @@ try {
           const name = slot.rig ? 'rig' : Object.keys(classes).find((key) =>
             classes[key].includes(id)) || 'other';
           out[name]++;
+          if (name === 'bus' && Math.hypot(slot.car.x - car.x, slot.car.y - car.y) < 70) out.shown++;
         }
         return out;
       }, [VIEW, CLASSES]);
       for (const key of Object.keys(sum)) sum[key] += got[key];
       samples++;
-      if (process.env.SHOT && mode === '1' && preset === 'Mbus' && t > 10 && got.bus > best) {
-        best = got.bus;
+      if (process.env.SHOT && mode === '1' && preset === 'Mbus' && t > 10 && got.shown > best) {
+        best = got.shown;
         await page.screenshot({ path: `${process.env.SHOT}/stylemix-${ROAD}-buses.png` });
       }
       await page.waitForTimeout(500);
