@@ -794,4 +794,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'during a run, a different weather after RETRY at the same game time, any change with '
       + 'the switch off.',
   },
+  {
+    id: 'hubweather',
+    name: 'Weather on the home clock (?worldweather)',
+    added: '2026-12-24',
+    where: 'Story link + &story=1&storyhub=1&homeclock=1&worldweather=1: the clock on the home '
+      + 'strip; PAUSE in a run started from home',
+    try: 'The alarm clock has a weather line under the day: DRY, RAIN, HEAVY RAIN, SNOW, HOT or '
+      + 'SCORCHING and the air temperature, e.g. RAIN 7\u00b0C. It follows the game clock. At '
+      + 'night with a moon the season and day share one line. The pause clock in a run shows '
+      + 'the same weather the home had.',
+    wrong: 'A different weather in the run than at home, a clock line cut off or crowding the '
+      + 'tiles, a strip taller than before, any weather line with the switch off.',
+  },
 ];

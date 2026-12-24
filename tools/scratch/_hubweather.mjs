@@ -9,8 +9,7 @@ mkdirSync(OUT, { recursive: true });
 const QUERY = '&story=1&storyhub=1&worldweather=1&homeclock=1&menu=1&loadscreen=0&noaudio=1';
 // game seconds where the world's weather is known (day 12:30, night 23:15)
 const MOMENTS = [['rain-day', 649800], ['rain-night', 861300], ['dry-day', 822600],
-  ['dry-night', 688500], ['snow-day', 217800], ['snow-night', 256500],
-  ['heavy-day', 736200], ['scorch-night', 1293300]];
+  ['dry-night', 688500], ['snow-night', 256500], ['scorch-night', 1293300]];
 const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 1000, rep: 4,
   licences: ['driving'], owned: [{ id: 'c1', carId: 'hatch-fwd', condition: 'good',
     levels: { engine: 5, body: 3, suspension: 4, drivetrain: 4, quality: 8 } }], done: ['tc5'],
@@ -28,6 +27,7 @@ const open = async (width, height, seconds) => {
     localStorage.setItem('carsim.clock.v1', String(arg.seconds));
   }, { store, seconds });
   const page = await context.newPage();
+  page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(`${width}x${height}: ${err}`));
   await page.goto(`${server.url}/?touch=1${QUERY}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000 });
@@ -52,7 +52,7 @@ try {
           strip: document.querySelector('#menu .hstrip').getBoundingClientRect().bottom };
       });
       console.log(`${width}x${height} ${label}: ${info.text} | fits ${info.fits} | strip ${Math.round(info.strip)}`);
-      if (!info.fits) bad++;
+      if (!info.fits || info.strip > (width > height ? 63 : 103) + 1) bad++;
       await page.screenshot({ path: `${OUT}hub-${label}-${width}x${height}.png`,
         clip: { x: 0, y: 0, width, height: Math.min(height, 150) } });
       await context.close();

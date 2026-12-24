@@ -95,10 +95,13 @@ function makeClock(): HTMLElement | null {
   clock.appendChild(digits);
   const side = document.createElement('div');
   side.className = 'side';
-  const lines = [SEASON_NAMES[when.season], 'DAY ' + (when.dayInSeason + 1)];
-  const sky = weatherLine();
+  const season = SEASON_NAMES[when.season], day = 'DAY ' + (when.dayInSeason + 1);
+  const sky = weatherLine(), moon = isNight && moonName(when.moon);
+  // four lines are too tall for the home strip: with the weather and the moon, the season and
+  // the day share a line
+  const lines = sky && moon ? [season + ' ' + day] : [season, day];
   if (sky) lines.push(sky);
-  if (isNight && moonName(when.moon)) lines.push('● ' + moonName(when.moon));
+  if (moon) lines.push('● ' + moon);
   lines.forEach((text, index) => {
     const line = document.createElement(index ? 'span' : 'b');
     line.textContent = text;
