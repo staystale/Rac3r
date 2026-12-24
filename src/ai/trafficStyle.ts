@@ -63,6 +63,21 @@ export const DRIVING_CHOICES: [string, string][] = [['TODAY\'S', ''],
   ['SLOW AND STEADY', 'Dslow'], ['FAST', 'Dfast'], ['SUDDEN LANE CHANGES', 'Dsudden'],
   ['DRUNK DRIVERS', 'Ddrift'], ['HESITANT', 'Dwobble']];
 
+// the plain words for each preset: who is on the road and how they drive
+const PRESET_WORDS: Record<string, string> = { Mvan: 'LOTS OF VANS', Mrig: 'LOTS OF LORRIES',
+  Mbus: 'LOTS OF BUSES', Mquick: 'QUICK CARS', Dslow: 'SLOW AND STEADY', Dfast: 'FAST',
+  Dsudden: 'SUDDEN LANE CHANGES', Ddrift: 'DRUNK DRIVERS', Dwobble: 'HESITANT' };
+
+/**
+ * The drivers of a style in plain words, for a panel.
+ * @param names the presets joined by '+' ('' = today's traffic)
+ * @returns the words, e.g. "DRUNK DRIVERS" or "LOTS OF VANS · FAST"; "NORMAL" for today's
+ */
+export function driversWords(names: string): string {
+  const words = names.split('+').map((name) => PRESET_WORDS[name]).filter(Boolean);
+  return words.length ? words.join(' · ') : 'NORMAL';
+}
+
 /**
  * A style from presets.
  * @param names the presets' names joined by '+' ('' = today's traffic); later ones win

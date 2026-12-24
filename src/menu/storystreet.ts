@@ -4,7 +4,7 @@
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { addFact, carToDrive } from './storyhwrun.ts';
+import { addDriversFact, addFact, carToDrive } from './storyhwrun.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -136,6 +136,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
     + (HW_SCENERY[version.scenery]?.name ?? version.scenery));
   addFact(box, 'TRAFFIC', trafficWords(version.traffic) + ' · LITTER ' + litterWords(
     version.litter));
+  addDriversFact(box, version);
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
   addFact(box, 'PAID PLACES', paidWords(version));
   addFact(box, 'PRIZES', version.ladder.slice(0, 3).map((prize, i) => (i + 1) + ': '

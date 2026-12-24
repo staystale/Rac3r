@@ -323,7 +323,7 @@ const learnerShareOf = (value?: number): number | undefined => (value == null ? 
  * @returns the presets joined by '+'
  */
 const trafficStyleOfLaunch = (opts: LaunchOpts): string =>
-  opts.trafficStyle ?? opts.story?.version.style ?? '';
+  opts.trafficStyle ?? (FIX.hwtraffic ? opts.story?.version.style : undefined) ?? '';
 
 /**
  * Applies the setup options of a launch (road, AI, race, traffic, litter) before the restart.

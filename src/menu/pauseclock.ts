@@ -58,11 +58,11 @@ function makeColon(): SVGSVGElement {
 }
 
 /**
- * Adds the alarm clock to a row of the pause menu (nothing without the game clock).
- * @param row the row it joins (the SOUND row, beside MUTE)
+ * The alarm clock as an element, read from the event's game clock.
+ * @returns the clock, or null without the game clock
  */
-export function addPauseClock(row: HTMLElement): void {
-  if (!CLOCK.isOn) return;
+function makeClock(): HTMLElement | null {
+  if (!CLOCK.isOn) return null;
   const when = calendarAt(CLOCK.eventS);
   const isNight = DAYLIGHT.darkness >= HEADLIGHTS_ON_DARKNESS;
   const clock = document.createElement('div');
@@ -84,5 +84,40 @@ export function addPauseClock(row: HTMLElement): void {
     side.appendChild(line);
   });
   clock.appendChild(side);
-  row.appendChild(clock);
+  return clock;
+}
+
+/**
+ * Adds the alarm clock to a row of the pause menu (nothing without the game clock).
+ * @param row the row it joins (the SOUND row, beside MUTE)
+ */
+export function addPauseClock(row: HTMLElement): void {
+  const clock = makeClock();
+  if (clock) row.appendChild(clock);
+}
+
+// ms between a live clock's redraws
+const LIVE_MS = 1000;
+
+/**
+ * Adds the same alarm clock somewhere that stays on screen (the Story home), redrawn every
+ * second from the game clock until it leaves the page.
+ * @param parent where it goes
+ * @param cls a class for its place (the strip's tile or the caption's row)
+ */
+export function addLiveClock(parent: HTMLElement, cls = ''): void {
+  let clock = makeClock();
+  if (!clock) return;
+  if (cls) clock.classList.add(cls);
+  parent.appendChild(clock);
+  const timer = setInterval(() => {
+    const next = makeClock();
+    if (!clock || !clock.isConnected || !next) {
+      clearInterval(timer);
+      return;
+    }
+    if (cls) next.classList.add(cls);
+    clock.replaceWith(next);
+    clock = next;
+  }, LIVE_MS);
 }
