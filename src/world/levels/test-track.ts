@@ -15,10 +15,10 @@ const TT_APEXES: Point[] = [
 ];
 
 const TT_CURVED_KERBS: CurvedKerb[] = [
-  // Turn 1 Apex inside (Right / -nx)
-  { side: 'right', startDist: 180, endDist: 280, width: 2.4, h: 0.11 },
-  // Turn 1 Exit outside (Left / +nx)
-  { side: 'left', startDist: 285, endDist: 345, width: 2.4, h: 0.11 },
+  // Turn 1 Apex inside (Left / +nx)
+  { side: 'left', startDist: 180, endDist: 280, width: 2.4, h: 0.11 },
+  // Turn 1 Exit outside (Right / -nx)
+  { side: 'right', startDist: 285, endDist: 345, width: 2.4, h: 0.11 },
   // Turn 2 Chicane Entry 1 apex (Left / +nx)
   { side: 'left', startDist: 365, endDist: 415, width: 2.4, h: 0.11 },
   // Turn 2 Chicane Flick 2 apex (Right / -nx)

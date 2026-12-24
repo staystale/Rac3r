@@ -16,8 +16,8 @@ import type { Level } from '../types.ts';
 
 // the spectators: m along the road, side (+1 the left), m past the edge, m long - outside Pardon
 // and the Esses
-const PRESCOT_CROWDS: [number, number, number, number][] = [[500, -1, 12, 10],
-  [770, -1, 12, 9]];
+const PRESCOT_CROWDS: [number, number, number, number][] = [[500, 1, 12, 10],
+  [770, 1, 12, 9]];
 
 /**
  * Builds PRESCOT FREE (on first use: world/load.ts buildLevel).
