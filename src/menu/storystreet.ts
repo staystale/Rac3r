@@ -57,6 +57,19 @@ function raceLine(version: StreetVersion): string {
 }
 
 /**
+ * An offer card's lines: the race, the money, with ?careerramp the entry and the field's words
+ * on a line of their own (the prizes there run to six figures).
+ * @param version the race
+ * @returns the lines, one per \n
+ */
+function cardNote(version: StreetVersion): string {
+  const win = 'WIN ' + pounds(version.pay) + ' · ' + paidWords(version);
+  const entry = 'ENTRY ' + pounds(version.fee);
+  return raceLine(version) + '\n' + (FIX.careerramp ? win + '\n' + entry + ' · ' + version.tier
+    : win + ' · ' + entry);
+}
+
+/**
  * The STREET RACES card in EVENTS: the first offer's name and winner's prize; locked with the
  * reason until you hold the driving licence and a car that owes nothing.
  * @param menu the menu context
@@ -90,13 +103,9 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
     + 'ANOTHER OF YOUR CARS IN THE GARAGE', 'sub');
   for (const version of list) {
     const why = reasons[list.indexOf(version)];
-    // (short lines: the race, the money, with ?careerramp the field's words)
-    const card = rowButton(menu, panel, version.name, raceLine(version) + '\nWIN '
-      + pounds(version.pay)
-      + ' · ' + paidWords(version) + ' · ENTRY ' + pounds(version.fee)
-      + (FIX.careerramp ? '\n' + version.tier : ''),
+    const card = rowButton(menu, panel, version.name, cardNote(version),
     () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
-    // (a locked card's reason is its own third line, not a tag beside the text)
+    // (a locked card's reason is its own last line, not a tag beside the text)
     const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
     if (tag && text) text.appendChild(tag);
   }
