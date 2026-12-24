@@ -7,6 +7,10 @@ in git, open work in `TODO.md`. Write a handover document only when the owner as
 
 ## Owner rules
 
+- PHYSICS ANSWERS (owner 12-24): hills act on towed trailers as they do on the car (physics/trailer.ts);
+  the slipstream works right up to bumper to bumper (physics/wake.ts); slow punctures stay as they are ("that's
+  how they're meant to work"): do not report or change them as a fault.
+
 - MAPPED OBJECTS OUTSIDE THE FLOOR ARE NOT PLACED (owner 12-08, Pembreezy RX tyre wall: "C looks good"): cones.ts resetCones drops any loose object standing outside the world's floor; the loose objects' floor is the world's, nothing widens it.
 
 - AI HANDBRAKE TURNS (`?aihandbrake`, owner 12-15: "the handbrake is an essential tool"; worker DO; docs/specs/ai-tuning.md step 7, ENGINE.md "THE HANDBRAKE TURN"): the AI already had an R < 25 fixed pull; ON, a bend the grip holds under 9.5 m/s (turn over 100 deg, grippy ground) is taken at 1.6 x that speed with a straight-line brake, a skill-timed pull ended by the yaw rate the bend needs, then countersteer and throttle. MEASURED on the PC suite (23 cases, seeds 1+2, d0-4): only corsica and turini-2 change (turini-2 176.7 -> 172.9 s, off road 10.5 -> 5.5 s; corsica dry 151.6 -> 149.2, rain 162.1 -> 161.0; the pulled bends 8-10 % faster; worse: corsica rain hits 18 -> 22, put-backs 7 -> 9, one d0 roll on turini-2); all circuits, fafe, sardinia, estonia, dakar, nook, killder identical. The plan boost WITHOUT the pull is better still (turini-2 171.9 s, off road 3.2, no d0 incidents): the plan is too cautious at R < 10, the pull adds nothing over it - foreman to decide. worldhash and simhash SAME with it off.
