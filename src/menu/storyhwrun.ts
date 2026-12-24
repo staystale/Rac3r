@@ -300,7 +300,6 @@ function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): vo
   const compact = isCompactMenu(), panel = pane(menu, compact), car = carToDrive();
   addElement(panel, 'h2', 'HIGHWAY RUN');
   if (car && FIX.storycosts && isLocked(car)) {
-    addElement(panel, 'h2', 'HIGHWAY RUN');
     addElement(panel, 'div',
       'THIS CAR OWES REPAIRS: REPAIR IT IN THE GARAGE, OR PICK ANOTHER CAR', 'sub');
     addButton(menu, panel, '◀ BACK', back);

@@ -248,6 +248,16 @@ function countChevronImpacts(ctx: ConesCtx, obj: Loose) {
 }
 
 /**
+ * The front tyre on the side of the car an object is.
+ * @param car the car
+ * @param relX the object's x from the car, m
+ * @param relY its y
+ * @returns the tyre's index
+ */
+const frontTyreBy = (car: ConeCar, relX: number, relY: number): 0 | 1 =>
+  (-Math.sin(car.heading) * relX + Math.cos(car.heading) * relY > 0 ? 0 : 1);
+
+/**
  * What a car drives over rather than hits: a burst bale's straw, broken debris (a broken pallet's
  * nails may puncture a tyre, once a second at most), a tarp, a crash part or fence shred when this
  * meeting's roll says so (world/debris.ts: dragged a little), a flattened chevron or flag.
@@ -264,7 +274,7 @@ function drivenOver(ctx: ConesCtx, obj: Loose, car: ConeCar, relX: number, relY:
     obj._nailT = ctx.clock;
     // nails and debris let a tyre down slowly (damage.ts applyBurst)
     if (debrisPunctures(obj.kind, 0, false, punctureScale(car))) {
-      car.burstTyre = 0;
+      car.burstTyre = frontTyreBy(car, relX, relY);
       car.burstSlow = true;
     }
   }
@@ -527,7 +537,7 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   breakDebris(ctx, obj, rel);
   // hitting debris hard may puncture the front tyre on that side (a stone: once a distinct hit,
   // cones/stones.ts)
-  const tyre = -Math.sin(car.heading) * relX + Math.cos(car.heading) * relY > 0 ? 0 : 1;
+  const tyre = frontTyreBy(car, relX, relY);
   if (!STONE_KINDS[obj.kind] && debrisPunctures(obj.kind, rel, !!DEBRIS[obj.kind],
       punctureScale(car))) {
     car.burstTyre = tyre;

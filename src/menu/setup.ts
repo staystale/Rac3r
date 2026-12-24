@@ -135,6 +135,10 @@ function addTrafficSliders(menu: Menu, panel: HTMLElement, level: Level, state: 
  */
 const isLearnerSite = (level: Level): boolean => !!level.learners;
 
+/** @returns the towed body the garage's TOWING row chose for the active car (none: undefined) */
+const towChoiceOf = (profile: Profile): string | undefined =>
+  (profile.towing || {})[profile.active];
+
 /**
  * The launch options of the Test Centre's traffic slider (none on another level).
  * @param menu the menu context
@@ -142,10 +146,6 @@ const isLearnerSite = (level: Level): boolean => !!level.learners;
  * @param state the setup state
  * @returns the options
  */
-/** @returns the towed body the garage's TOWING row chose for the active car (none: undefined) */
-const towChoiceOf = (profile: Profile): string | undefined =>
-  (profile.towing || {})[profile.active];
-
 const learnerOpts = (menu: Menu, level: Level, state: SetupState): { learners?: number } => (
   isLearnerSite(level) ? { learners: state.learners ?? menu.profile.tcTraffic
     ?? TRAFFIC_SHARE_MID } : {});

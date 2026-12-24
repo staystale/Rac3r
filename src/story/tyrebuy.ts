@@ -7,6 +7,7 @@
 import { ROSTER, fittedTyre, tyreOf } from '../cars.ts';
 import { moveMoney } from './bank.ts';
 import { startHome } from './homes.ts';
+import { carOfModel } from './save.ts';
 import type { OwnedCar, StorySave, TyreSet } from './save.ts';
 
 // the share of its price (by tread left) a used set sells for; a PROPOSAL, less than it cost
@@ -49,10 +50,6 @@ export function setOnCar(car: OwnedCar): TyreSet {
     : { tyre: row ? fittedTyre(row).id : 'pre-spun', wear: [0, 0, 0, 0] };
 }
 
-/** The first car you own of a model (the one the garage shows). */
-const carOf = (save: StorySave, carId: string): OwnedCar | undefined =>
-  save.owned.find((car) => car.carId === carId);
-
 /** The words of a payment: the tyre's name, kept short for the list. */
 const nameOf = (set: TyreSet): string => tyreOf(set.tyre).name;
 
@@ -82,7 +79,7 @@ function rackSet(save: StorySave, set: TyreSet): void {
  */
 export function fitNewSet(save: StorySave, carId: string,
   deal: { set: TyreSet; price: number; words: string }): number | null {
-  const car = carOf(save, carId);
+  const car = carOfModel(save, carId);
   if (!car || deal.price > save.money) return null;
   const old = setOnCar(car);
   if (old.tyre === deal.set.tyre && meanWear(old) <= UNWORN && meanWear(deal.set) <= UNWORN) {
@@ -114,7 +111,7 @@ export const buySet = (save: StorySave, carId: string, tyreId: string): number |
  * @returns it was fitted
  */
 export function fitFromRack(save: StorySave, carId: string, index: number): boolean {
-  const car = carOf(save, carId), pick = save.rack?.[index];
+  const car = carOfModel(save, carId), pick = save.rack?.[index];
   if (!car || !pick) return false;
   const old = setOnCar(car);
   save.rack!.splice(index, 1);

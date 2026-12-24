@@ -115,9 +115,7 @@ function finishStageEntry(flow: RaceFlow, entry: FlowEntry) {
   entry.finish = flow.t;
   entry.time = entry.finish - entry.start!;
   entry.lapDone = 1;
-  if (entry.player || flow.firstHome == null) {
-    if (flow.firstHome == null) flow.firstHome = flow.t;
-  }
+  if (flow.firstHome == null) flow.firstHome = flow.t;
   if (entry.player) flow.flags.push(flow.t);
 }
 
@@ -403,7 +401,7 @@ function estimateFinish(state: FlowState, entry: FlowEntry) {
   // (its own run's pace over the whole race, the old estimate where the run is short)
   estT = projectedTime(flow.t, prog / Math.max(1, laps * total), estT);
   if (joker && (entry.car._jokers || 0) === 0 && left > JOKER_LEFT * total) {
-    extra = entry.car._cutPen || 0;
+    extra -= joker.penalty;
     // (the venue's measured cost, below 0 where its joker is the shorter way)
     estT += joker.estCost ?? JOKER_EST_S;
   }

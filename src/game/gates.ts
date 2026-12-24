@@ -9,6 +9,7 @@ import { sfx } from '../audiosfx.ts';
 import { FIX } from '../core/fixes.ts';
 import { trackPointNear } from '../world/subtrack.ts';
 import { LEVEL } from '../world/state.ts';
+import { keepStageBest } from './rules.ts';
 import { game } from './state.ts';
 
 // a step longer than this is a reset or a put-back, not driving through a gate
@@ -82,7 +83,8 @@ export function gatePoleBlink(x: number, y: number): 0 | 1 | null {
 }
 
 /**
- * Charges missed gates: seconds on the stage and a line on the notice card.
+ * Charges missed gates: seconds on the stage and on your race result, as a track cut's
+ * (game/order.ts penaliseCut), and a line on the notice card.
  * @param count how many were missed
  */
 function charge(count: number): void {
@@ -90,6 +92,7 @@ function charge(count: number): void {
   const penalty = count * LEVEL.dakar.penaltyS;
   BOOK.missed += count;
   game.stage.pen += penalty;
+  game.car._cutPen = (game.car._cutPen || 0) + penalty;
   game.notice = { text: (count > 1 ? count + ' GATES MISSED +' : 'GATE MISSED +') + penalty + ' s',
     at: performance.now() };
 }
@@ -110,6 +113,7 @@ export function stepGates(): void {
       const owed = data.gates.length - BOOK.next;
       charge(owed);
       if (owed > 0 && stage.last != null) stage.last += owed * data.penaltyS;
+      keepStageBest(stage);
     }
     return;
   }

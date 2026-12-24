@@ -20,6 +20,9 @@ import { markBackedOut } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 
+// the Story home's screen-turned listener, one at a time
+let homeRefit: (() => void) | null = null;
+
 /** What story.ts gives the home: its two screens that are not the home's own. */
 export interface HomeMore { code: () => void; restart: () => void }
 
@@ -191,5 +194,8 @@ function renderHome(menu: Menu): void {
     if (menuBox.isConnected) fit(menu, pieces);
     else removeEventListener('resize', refit);
   };
+  // (the last home screen's is off at once, not at the next turn of the screen)
+  if (homeRefit) removeEventListener('resize', homeRefit);
+  homeRefit = refit;
   addEventListener('resize', refit);
 }

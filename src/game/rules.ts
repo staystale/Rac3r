@@ -50,6 +50,14 @@ function startStageClock(game: Game, crossedStart: boolean) {
   stage.pen = 0;
 }
 /**
+ * Keeps a finished run's time as the best when it is, its penalties in it.
+ * @param stage the stage timer
+ */
+export function keepStageBest(stage: { last: number | null; best: number | null }): void {
+  if (stage.last != null && (stage.best == null || stage.last < stage.best))
+    stage.best = stage.last;
+}
+/**
  * Steps the point-to-point stage timer: start line, running, finish line.
  * @param game the game state
  * @param dt the step in seconds
@@ -70,7 +78,8 @@ export function stepStage(game: Game, dt: number) {
   if (prev < stageDef.finish && dist >= stageDef.finish && dist - prev < 30) {
     stage.state = 'done';
     stage.last = stage.t + (stage.pen || 0);
-    if (stage.best == null || stage.t < stage.best) stage.best = stage.t;
+    // (a Dakar stage's once its missed gates are charged: game/gates.ts)
+    if (!LEVEL.dakar) keepStageBest(stage);
   }
 }
 // JOKER DETECTION = A LINE, not a circle (requirement: Joker lane detection needs to be wider on

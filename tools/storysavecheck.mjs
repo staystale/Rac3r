@@ -447,6 +447,8 @@ check('home car: the pick when owned, else the first', S.homeModel(homePick) ===
   U.fitPart(twins, { carId: 'hatch-fwd', stat: 'engine', chosen: low.engine + 1, carName: 'x' });
   check('twins: a part goes on the one brought forward only', two.levels.engine === low.engine + 1
     && one.levels.engine === low.engine);
+  Y.buySet(twins, 'hatch-fwd', 'semi-slick');
+  check('twins: new tyres go on the one brought forward only', !!two.set && !one.set);
   check('twins: the pick survives the save code', S.carOfModel(S.decodeSave(
     S.encodeSave(twins)).save, 'hatch-fwd').id === two.id);
   V.sellCar(twins, two.id, 'x');

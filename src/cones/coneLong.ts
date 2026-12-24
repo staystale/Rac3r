@@ -58,8 +58,9 @@ export function twoBodyHit(obj: Loose, car: ConeCar, hit: TouchHit, restitution:
   inertia: number): number {
   const { wnx, wny, nearX, nearY, pvx, pvy } = hit;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  const leverX = car.x + nearX * cosH - nearY * sinH - obj.x;
-  const leverY = car.y + nearX * sinH + nearY * cosH - obj.y;
+  // (the touching point from the car's middle, turned into the world as the normal is)
+  const carArmX = nearX * cosH - nearY * sinH, carArmY = nearX * sinH + nearY * cosH;
+  const leverX = car.x + carArmX - obj.x, leverY = car.y + carArmY - obj.y;
   const arm = leverX * wny - leverY * wnx;
   const spins = inertia > 0;
   const touchVx = spins ? obj.vx - obj.spin * leverY : obj.vx;
@@ -77,7 +78,7 @@ export function twoBodyHit(obj: Loose, car: ConeCar, hit: TouchHit, restitution:
     const carSpeedChange = impulse / carKg;
     car.vx -= wnx * carSpeedChange;
     car.vy -= wny * carSpeedChange;
-    car.yawRate -= (nearX * wny - nearY * wnx) * (carSpeedChange / (car.spec.len * 0.5));
+    car.yawRate -= (carArmX * wny - carArmY * wnx) * (carSpeedChange / (car.spec.len * 0.5));
   }
   return Math.hypot(obj.vx, obj.vy);
 }
