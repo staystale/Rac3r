@@ -12,6 +12,19 @@ import type { Prop } from './types.ts';
 /** The start lights now: a start under way, how many reds lit (0-3), the green lit. */
 export const START_LIGHTS = { on: false, reds: 0, green: false };
 
+/** The gantry's lap board: the lap you are on, and of how many (0: none named; lap 0: dark). */
+export const GANTRY_LAP = { lap: 0, laps: 0 };
+
+/**
+ * Sets the gantry's lap board (one sim step: game/order.ts).
+ * @param lap your lap, from 1 (0: a dark board)
+ * @param laps the race's laps, 0 with none
+ */
+export function setGantryLap(lap: number, laps: number): void {
+  GANTRY_LAP.lap = lap;
+  GANTRY_LAP.laps = laps;
+}
+
 // m: a gantry this near the start line is its start gantry
 const START_GANTRY_M = 30;
 const START_GANTRY = new WeakMap<Prop, boolean>();

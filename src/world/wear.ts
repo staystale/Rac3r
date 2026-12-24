@@ -1,4 +1,5 @@
 // wear.ts - the SURFACE DEGRADATION & WEAR MAP (below).
+import { clearWearSteps, isNewWearStep } from './wearstep.ts';
 import { LEVEL } from "./state.ts";
 import { FIX } from "../core/fixes.ts";
 import { axleGroundStep } from "../physics/axlegrip.ts";
@@ -119,6 +120,7 @@ export let wearEpoch = 0;
 export function clearWear(): void {
   wearMap.clear();
   wearClock = 0;
+  clearWearSteps();
   wearDirty.length = 0;
   wearEpoch++;          // tells the renderer every baked tile is out of date
   clearDeckCells();
@@ -580,7 +582,7 @@ export function sweepWheel(car: CarBody, tyre: number, prevWheel: { x: number; y
 
 // carWheels order is FL, FR, RL, RR (L = +lateral), the tyres' index too (0..3).
 export function stepWear(car: CarBody, dt: number, shiftX = 0): void {
-  wearClock += dt;
+  if (isNewWearStep(car)) wearClock += dt;
   if (Math.hypot(car.vx, car.vy) < 0.6 || hasOwnWheelWear(car)) return;
   const curr = carWheels(car);
   // on a bridge or in a tunnel the wheels wear its own ground (world/deckwear.ts)

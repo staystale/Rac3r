@@ -13,7 +13,7 @@ import { onGround } from "../world/crossinggeo.ts";
 import { STAGE_GAP_S } from './grid.ts';
 import { armRollGrid } from './rollgrid.ts';
 import { stagePosition } from './stagepos.ts';
-import { setStartLights } from '../world/startlights.ts';
+import { setGantryLap, setStartLights } from '../world/startlights.ts';
 import type { RaceFlow } from '../raceflow.ts';
 import { shared, game } from './state.ts';
 import { firstFree, lapAhead, lapStepBack } from './resetspot.ts';
@@ -96,8 +96,24 @@ function stepStartLights() {
   setStartLights(true, reds, isGreen);
 }
 
+/** The gantry's lap board: your lap as the lap panel has it (hud/laps.ts), dark on a stage. */
+function stepGantryLap(): void {
+  if (LEVEL.stage || LEVEL.endless) {
+    setGantryLap(0, 0);
+    return;
+  }
+  const flow = game.flow, lap = Math.max(1, shared.lapState.lap);
+  if (flow) {
+    const mine = flow.entries.find((entry) => entry.player);
+    const done = (mine as { lapDone?: number } | undefined)?.lapDone ?? 0;
+    setGantryLap(Math.min(flow.laps, done + 1), flow.laps);
+  } else if (shared.race.on) setGantryLap(Math.min(lap, shared.race.laps), shared.race.laps);
+  else setGantryLap(lap, 0);
+}
+
 export function stepStart(dt: number) {
   stepStartLights();
+  stepGantryLap();
   // the clock keeps running after green so the HUD can take the lights away 1.2 s later
   // (requirement: race start lights don't vanish — it stopped at green)
   const startState = game.start;

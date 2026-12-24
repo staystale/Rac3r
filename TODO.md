@@ -7,6 +7,7 @@
 - [ ] A damaged car's repair bill comes off the SELL offer
 - [ ] Two cars of one model: the garage button, and the next race uses the one picked
 - [ ] The home says RAIN until the rain stops
+- [ ] REFURB FIXES (built 12-24, testlist refurbfix): the gantry's lap, square hits, Stockholm's lamps and arrows, used tyres nearly worthless, F1 pit stop compulsory in rain too, dry lines last longer in a wet race
 - [ ] HITS (?hitpoint, built 12-24, owner's OK): rub along a lorry near its tail (you slide, no spin); hit a car on its rear wheel from the side (it spins, you hardly turn).
 - [ ] GARAGE SLIP ROAD (?garageslip, built 12-24, owner's OK): dual carriageway garages only. Look passed from the photo; drive it on the phone.
 - [ ] THE OTHER SIDE OF THE ROAD (?bothways, built 12-24, owner's OK): on a motorway the traffic past the barrier overtakes, changes lane and has fast, drunk, hesitant and towing drivers; in Deaf Valley the cars coming at you stay on their side.

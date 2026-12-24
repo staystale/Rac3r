@@ -524,8 +524,8 @@ check('tyres: the same unworn set again is refused', Y.buySet(tyreSave, 'hatch-f
   'all-season') === null);
 tyreSave.owned[0].set.wear = [0.4, 0.4, 0.4, 0.4];
 const wornValue = Y.setValue(tyreSave.owned[0].set);
-moneyAt('a set 40% worn sells for half its price x 0.6', Math.round(Y.setPrice('all-season')
-  * 0.5 * 0.6 / 5) * 5, wornValue);
+moneyAt('a set 40% worn sells for its small share x 0.6', Math.max(5, Math.round(
+  Y.setPrice('all-season') * Y.TYRE_SELL_SHARE * 0.6 / 5) * 5), wornValue);
 Y.buySet(tyreSave, 'hatch-fwd', 'road-sport');
 check('tyres: the worn set went to the rack with its wear', tyreSave.rack[1].tyre === 'all-season'
   && tyreSave.rack[1].wear[0] === 0.4 && tyreSave.rack.length === 2);

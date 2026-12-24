@@ -224,12 +224,20 @@ export function roadFilesInOrder(man: { roadfx?: unknown }): string[] {
     ...variantFiles(files)];
 }
 
+// after a file fails: how many times the load is tried in all, and the wait between, s (what is
+// in already is kept and plays on)
+const LOAD_TRIES = 4, LOAD_RETRY_S = 5;
+// counts the audio's resets: a retry waiting from before one is dropped
+let loadEra = 0;
+
 /**
- * Loads the files once (the manifest's roadfx).
+ * Loads the files (the manifest's roadfx); again a little later when one fails.
  * @param ctx the context
+ * @param pass which try this is, from 1
  */
-function loadRoad(ctx: AudioContext): void {
-  state = 'loading';
+function loadRoad(ctx: AudioContext, pass = 1): void {
+  if (state !== 'ready') state = 'loading';
+  const era = loadEra;
   // (the one loader, audiosamples.ts: the bytes may be in already, fetched before the first tap)
   const grab = (rel: string, priority: number = DECODE_PRIORITY.rest) =>
     grabSound(ctx, SOUND_BASE, rel, priority);
@@ -253,7 +261,10 @@ function loadRoad(ctx: AudioContext): void {
       Promise.all(more.mud.map(grab)), grab(more.stone.ping), grab(more.stone.thud),
       Promise.all(Object.values(extraFilesOf(files)).map((list) => Promise.all(list.map(grab))))])
       : null;
-    const bank: RoadBank = { squeal: [], roll: null, bumpFront: null, bumpRear: null, gravel: null,
+    // (a group that fails while an earlier one is waited for is caught below, in its turn)
+    for (const group of [core, ground, cold, extra]) group?.catch(() => {});
+    const bank: RoadBank = bankLoaded ?? { squeal: [], roll: null, bumpFront: null,
+      bumpRear: null, gravel: null,
       grass: null, snow: [], ice: [], more: null };
     bankLoaded = bank;
     [bank.squeal, bank.roll] = await core;
@@ -265,7 +276,12 @@ function loadRoad(ctx: AudioContext): void {
       bank.more = { gravel, dirt, grass, snow, sand, mud, ping, thud,
         extra: { ice, mudBed, roll } };
     }
-  }).catch(() => { state = 'failed'; });
+  }).catch(() => {
+    if (era !== loadEra) return;
+    if (pass < LOAD_TRIES) {
+      setTimeout(() => { if (era === loadEra) loadRoad(ctx, pass + 1); }, LOAD_RETRY_S * 1000);
+    } else if (state !== 'ready') state = 'failed';
+  });
 }
 
 /**
@@ -697,6 +713,7 @@ export function updateRainSound(ctx: AudioContext, out: AudioNode, intensity: nu
 }
 
 onAudioReset(() => {
+  loadEra++;
   road = null;
   state = 'idle';
   bankLoaded = null;

@@ -11,7 +11,9 @@ import { carOfModel } from './save.ts';
 import type { OwnedCar, StorySave, TyreSet } from './save.ts';
 
 // the share of its price (by tread left) a used set sells for; a PROPOSAL, less than it cost
-export const TYRE_SELL_SHARE = 0.5;
+// (the owner: used tyres are never worth much; at 0.03 no car's own set sells for the 30 pounds of
+// the cheapest set, so swapping tyres never makes money)
+export const TYRE_SELL_SHARE = 0.03;
 // pounds: the least any set costs (the free-fun tyres: "about 30 quid"); sells round to this
 export const FREE_SET_PRICE = 30;
 const SELL_ROUND = 5;
@@ -32,11 +34,12 @@ export const meanWear = (set: TyreSet): number =>
 /**
  * What a used set sells for: its price x the share x the tread left.
  * @param set the set
- * @returns pounds (0 once worn out)
+ * @returns pounds: SELL_ROUND at the least with tread left, 0 once worn out
  */
 export function setValue(set: TyreSet): number {
+  if (meanWear(set) >= 1) return 0;
   const raw = setPrice(set.tyre) * TYRE_SELL_SHARE * (1 - meanWear(set));
-  return Math.round(raw / SELL_ROUND) * SELL_ROUND;
+  return Math.max(SELL_ROUND, Math.round(raw / SELL_ROUND) * SELL_ROUND);
 }
 
 /**

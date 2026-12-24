@@ -11,7 +11,6 @@ import { REFUEL_L_PER_S, addFuel, fillForRace, fuelView, needsRefuel, refuelLitr
   from './fuel.ts';
 import type { RefuelPick } from './fuel.ts';
 import { LEVEL } from '../world/state.ts';
-import { WEATHER } from '../world/weather.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
   from '../world/pitlane.ts';
@@ -76,12 +75,12 @@ export const pitsOn = () => !!shared.pitsOn && !!(LEVEL as PitLevel).pits
   && !LEVEL.endless;
 
 /**
- * Whether this race has the compulsory stop: an F1 race (a single-seater, with laps), dry at the
- * start.
+ * Whether this race has the compulsory stop: an F1 race (a single-seater, with laps),
+ * whatever the weather.
  * @returns compulsory
  */
 export const pitRule = () => pitsOn() && rowOf(game.car)?.cls === 'single'
-  && (shared.raceLaps || 0) > 0 && !(WEATHER.rain > 0);
+  && (shared.raceLaps || 0) > 0;
 
 /**
  * A car's roster row.

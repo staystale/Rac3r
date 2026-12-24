@@ -94,12 +94,19 @@ export const LIQUID_LOG: LiquidLogEntry[] = [];
 const BANK: Record<string, AudioBuffer> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 
+// after a file fails: how many times the load is tried in all, and the wait between, s
+const LOAD_TRIES = 4, LOAD_RETRY_S = 5;
+// counts the audio's resets: a retry waiting from before one is dropped
+let loadEra = 0;
+
 /**
- * Loads the files once.
+ * Loads the files; again a little later when one fails.
  * @param ctx the context
+ * @param pass which try this is, from 1
  */
-function loadBank(ctx: BaseAudioContext): void {
+function loadBank(ctx: BaseAudioContext, pass = 1): void {
   bankState = 'loading';
+  const era = loadEra;
   fetchManifest(SOUND_BASE).then(async (man) => {
     const files = man.tyreliquid;
     if (!files) throw new Error('no tyreliquid in the manifest');
@@ -107,7 +114,12 @@ function loadBank(ctx: BaseAudioContext): void {
       BANK[key] = await grabSound(ctx, SOUND_BASE, rel);
     }));
     bankState = 'ready';
-  }).catch(() => { bankState = 'failed'; });
+  }).catch(() => {
+    if (era !== loadEra) return;
+    if (pass < LOAD_TRIES) {
+      setTimeout(() => { if (era === loadEra) loadBank(ctx, pass + 1); }, LOAD_RETRY_S * 1000);
+    } else bankState = 'failed';
+  });
 }
 
 /**
@@ -329,6 +341,7 @@ export function flushLiquids(fadeS: number): void {
 }
 
 onAudioReset(() => {
+  loadEra++;
   SHOTS.length = 0;
   TYRE_VOICES.clear();
   LIQUID_VOICES.clear();

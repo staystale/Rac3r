@@ -1,7 +1,7 @@
 // The pit-lane buildings and trackside structures: garage rows, grandstand, official box,
 // gantry, pit wall and pylon.
 import { LEVEL } from '../../world/state.ts';
-import { isStartGantry, litPods } from '../../world/startlights.ts';
+import { GANTRY_LAP, isStartGantry, litPods } from '../../world/startlights.ts';
 import { PENNANTS } from '../../world/colours.ts';
 import { lampOfProp, lampsLit } from '../../world/lamps.ts';
 import { drawGantryBanner } from './gantrybanner.ts';
@@ -365,7 +365,9 @@ export function drawGantry(propCtx: PropCtx, prop: Prop, ppm: number) {
   view.ctx.font = `700 ${Math.round(0.32 * ppm)}px ui-monospace, monospace`;
   view.ctx.textAlign = 'center';
   view.ctx.textBaseline = 'middle';
-  view.ctx.fillText('LAP 1', podMid, -0.32 * ppm);
+  // (your lap now, as the lap panel's; dark where there are no laps)
+  const { lap, laps } = GANTRY_LAP;
+  if (lap) view.ctx.fillText(laps ? `LAP ${lap}/${laps}` : `LAP ${lap}`, podMid, -0.32 * ppm);
 }
 
 /**
