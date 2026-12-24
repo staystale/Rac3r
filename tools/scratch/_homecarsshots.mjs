@@ -9,7 +9,7 @@ import { stockLevels } from '../../src/carlevels.ts';
 
 const OUT = (process.argv[2] || 'homecars') + '/';
 const COUNTS = (process.argv[3] || '1,6,12').split(',').map(Number);
-const MIX = process.argv[4] === 'mix';
+const MIX = process.argv[4] === 'mix', NIGHT = process.argv[4] === 'night' ? 1 : 0;
 mkdirSync(OUT, { recursive: true });
 // real cars of the roster that fit a space (not a bus or a truck), spread over the list
 const CARS = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6 && stockLevels(row.id))
@@ -36,7 +36,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) for (const count of COUN
   page.on('pageerror', (err) => errors.push(`${count} ${width}: ${err}`));
   page.on('console', (msg) => msg.type() === 'error' && console.log('console:', msg.text()));
   await page.goto(`${server.url}/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1`
-    + '&menu=1&loadscreen=0&night=0');
+    + `&menu=1&loadscreen=0&night=${NIGHT}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
@@ -53,10 +53,22 @@ for (const [width, height] of [[390, 844], [844, 390]]) for (const count of COUN
     });
     const car = game.car, truth = renderer.toScreenX && [Math.round(renderer.toScreenX(car.x)),
       Math.round(renderer.toScreenY(car.y))];
-    return { taps, truth, parked: game.traffic.parked.length, cars: game.traffic.cars.length };
+    return { taps, truth, parked: game.traffic.parked.length, cars: game.traffic.cars.length,
+      carOff: car.engineOff, parkedOff: game.traffic.parked.filter((e) => e.isHome)
+        .every((e) => e.car.engineOff), lights: car.lightsOn };
   });
   console.log(`${width}x${height} cars=${count}`, JSON.stringify(report));
   await page.screenshot({ path: `${OUT}home-${MIX ? 'mix-' : ''}${count}-${width}x${height}.png` });
+  if (count === 6 && width === 390) {
+    // a tap on the third car opens THAT car in the garage
+    const want = storeOf(count).save.owned[2].carId;
+    await page.locator('#menu .htap').nth(2).click();
+    await page.waitForTimeout(2500);
+    console.log('tap on car 3:', want, 'player car now', await page.evaluate(
+      () => window.__game.car.spec.id), 'garage open', await page.evaluate(
+      () => !!document.querySelector('#menu .garage, #menu .gscreen, #menu [class*=garage]')));
+    await page.screenshot({ path: `${OUT}tap-car3-${width}x${height}.png` });
+  }
   await context.close();
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
