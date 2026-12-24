@@ -776,22 +776,19 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A bigger field paying the winner less, the same words at rep 0 and 1000, a field '
       + 'faster at rep 0 than at 1000, any change with the switch off.',
   },
-  {
-    id: 'worldweather',
-    name: 'One world weather (?worldweather)',
-    added: '2026-12-24',
-    where: 'Story link + &story=1&storyhub=1&storymoney=1&streetraces=1&worldweather=1: EVENTS, '
-      + 'HIGHWAY RUN or STREET RACES at home',
-    try: 'The home hub shows the weather of that moment; a run started from it begins in the '
-      + 'same and carries on from it as the game clock runs: rain at home, rain in the run, a wet '
-      + 'road. Abroad venues and Test mode have their own as before.',
-    wrong: 'A dry sunny start in the middle of a rainy spell, weather that jumps or flickers '
-      + 'during a run, a different weather after RETRY at the same game time, any change with '
-      + 'the switch off.',
-  },
+  { id: 'worldweather', added: '2026-12-24', name: 'One world weather (?worldweather)',
+    where: 'Story link + &worldweather=1: the home, then HIGHWAY RUN or STREET RACES at home',
+    try: 'The hub shows the weather of the moment; a run starts in it and carries on as the '
+      + 'clock runs. Abroad venues and Test mode keep their own.',
+    wrong: 'A dry start in a rainy spell, weather that jumps mid-run, any change switched off.' },
   { id: 'hubweather', added: '2026-12-24', name: 'Weather on the home clock (?worldweather)',
     where: 'Story link + &homeclock=1&worldweather=1: the home strip clock; PAUSE in a run',
     try: 'A weather line under the day (e.g. RAIN 7\u00b0C) that follows the clock; the pause '
       + 'clock in a run started from home shows the same.',
     wrong: 'Run weather unlike home, a clock line cut off or crowding the strip.' },
+  { id: 'drunk2', added: '2026-12-24', name: 'Drunk drivers: more weaving (?drunk2=1)',
+    where: 'Test link + &drunk2=1: TEST MODE, a highway, DRIVING: DRUNK DRIVERS',
+    try: 'Drive a few minutes by day and night: cars weave clearly in lane, some swing wide; '
+      + 'only now and then one drifts off asleep (rare by day).',
+    wrong: 'No weavers for minutes, a weaver running you off the road, sleepers common by day.' },
 ];

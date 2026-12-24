@@ -9,6 +9,10 @@
 // FAST=1: an asleep car's wait between drifts is 4-7 s while it is near enough to be real (more
 // drifts per run; each drift is the same)
 // DBG=1: print each drunk car's first contact
+// LEVELS=day,night: the real mix of noon and of 03:00 (ai/trafficLife.ts), and what the player SEES
+// of it (VIEW_*_M of road on screen at 100 km/h): drunk cars entering view, asleep drifts begun
+// in view, and the share of the time a weave of 0.5 m or more is on screen, per minute driven
+// (DRUNK2=1 for the rebalanced gradient)
 // LEVELS=slight,very,asleep (the widest is the car's place off its lane line, which also holds the
 // traffic's lean away from a car and its edging over: not the weave alone)
 import { makeCar, PHYSICS_STEP_SECONDS as dt } from '../src/vehicle.ts';
@@ -17,6 +21,7 @@ import * as H from '../src/highway.ts';
 import { createTraffic } from '../src/traffic.ts';
 import { carContact } from '../src/contact.ts';
 import { trafficStyleOf } from '../src/ai/trafficStyle.ts';
+import { lifeStyle } from '../src/ai/trafficLife.ts';
 H.addHighwayLevel();
 
 const SECS = +(process.env.SECS || 60), SPEED = +(process.env.SPEED || 100) / 3.6;
@@ -24,7 +29,12 @@ const SEEDS = (process.env.SEEDS || '1,2,3').split(',').map(Number);
 const PRESETS = (process.env.PRESETS || 'motorway,dual,walled').split(',');
 const SHARE = +(process.env.SHARE || 0.5);
 const LEVELS = (process.env.LEVELS || 'slight,very,asleep').split(',');
-const MIXES = { slight: [1, 0, 0], very: [0, 1, 0], asleep: [0, 0, 1] };
+const BASE_STYLE = trafficStyleOf('Ddrift');
+const MIXES = { slight: [1, 0, 0], very: [0, 1, 0], asleep: [0, 0, 1],
+  day: lifeStyle(BASE_STYLE, 12, 1).driving.drunkMix, night: lifeStyle(BASE_STYLE, 3, 1).driving.drunkMix };
+// the screen at 100 km/h on a phone: 87 m of road long, 40 m across; and what a weave must be to
+// be seen, m
+const VIEW_LONG_M = 43.5, VIEW_ACROSS_M = 20, SEEN_M = 0.5;
 // s after the jerk that a hit still counts as that drift's
 const AFTER_S = 3;
 // a car further than this from its line is being placed or changing lane, not weaving
@@ -64,11 +74,15 @@ function run(preset, seed, level) {
   place();
   H.stepHighway(lv, me);
   tr.reset(lv, 1, style);
+  const onScreen = { entered: { slight: 0, very: 0, asleep: 0 }, drifts: 0, seenSteps: 0, steps: 0 };
+  const entered = new Set();
   const seen = new Map();   // car -> { widest, heading, headMax, touched, hits, hitBarrier }
   const episodes = [];      // { car, until, hit }
   let contactSteps = 0;
   const heading = new Map(), hits = new Map(), phase = new Map();
   for (let t = 0; t < SECS; t += dt) {
+    let seenNow = false;
+    onScreen.steps++;
     pS += SPEED * dt;
     place();
     H.stepHighway(lv, me);
@@ -97,6 +111,10 @@ function run(preset, seed, level) {
       const away = Math.abs(slot.off - slot.laneOff);
       if (slot.laneT !== slot.lane) slot.calmFrom = t + CALM_S;
       if (slot.laneT === slot.lane && away < SETTLED_M && t > 3 && t > (slot.calmFrom ?? 0)) row.widest = Math.max(row.widest, away);
+      const inView = Math.abs(slot.s - pS) < VIEW_LONG_M && Math.abs(slot.off - pOff) < VIEW_ACROSS_M;
+      if (inView && !entered.has(car)) onScreen.entered[quirk.level]++;
+      if (inView) entered.add(car);
+      if (inView && quirk.level !== 'asleep' && slot.laneT === slot.lane && away >= SEEN_M) seenNow = true;
       const last = heading.get(car);
       if (last !== undefined && slot.phys) row.headMax = Math.max(row.headMax, Math.abs(wrap(car.heading - last)));
       heading.set(car, car.heading);
@@ -118,6 +136,7 @@ function run(preset, seed, level) {
       else if (hitNow) row.barrier++;
       if (quirk.level === 'asleep') {
         const was = phase.get(car) ?? 'quiet', now = quirk.sleep.phase;
+        if (was === 'quiet' && now === 'drift' && inView) onScreen.drifts++;
         if (was === 'quiet' && now === 'drift' && slot.phys) episodes.push({ car,
           until: Infinity, hit: false, kind: '' });
         if (was !== 'quiet' && now === 'quiet') for (const ep of episodes) if (ep.car === car
@@ -127,17 +146,22 @@ function run(preset, seed, level) {
           && !ep.hit) { ep.hit = true; ep.kind = byCar ? 'car' : 'barrier'; }
       }
     }
+    if (seenNow) onScreen.seenSteps++;
   }
-  return { cars: seen.size, rows: [...seen.values()], episodes, contactSteps };
+  return { onScreen, cars: seen.size, rows: [...seen.values()], episodes, contactSteps };
 }
 
 let bad = 0;
 for (const level of LEVELS) {
   let all = 0, cars = 0, widest = 0, headMax = 0, byCar = 0, barrier = 0, episodes = 0, hitEpisodes = 0;
-  const kinds = { car: 0, barrier: 0 };
+  const kinds = { car: 0, barrier: 0 }, screen = { slight: 0, very: 0, asleep: 0, drifts: 0, seen: 0, steps: 0 };
   for (const preset of PRESETS) for (const seed of SEEDS) {
     const out = run(preset, seed, level);
     cars += out.cars;
+    for (const key of ['slight', 'very', 'asleep']) screen[key] += out.onScreen.entered[key];
+    screen.drifts += out.onScreen.drifts;
+    screen.seen += out.onScreen.seenSteps;
+    screen.steps += out.onScreen.steps;
     all += out.contactSteps;
     for (const row of out.rows) {
       widest = Math.max(widest, row.widest);
@@ -151,7 +175,11 @@ for (const level of LEVELS) {
   console.log(`${level.padEnd(7)}: ${cars} drunk cars, widest ${widest.toFixed(2)} m off its lane line, `
     + `biggest heading change ${(headMax * 57.3).toFixed(2)} deg a step, touched a car in ${byCar} car-steps and a barrier in `
     + `${barrier} (all traffic contact steps: ${all})` + (level === 'asleep' ? `; ${episodes} drifts, ${hitEpisodes} ended in a hit (${kinds.car} car, ${kinds.barrier} barrier) = ${(100 * hitEpisodes / Math.max(1, episodes)).toFixed(1)} per 100` : ''));
-  if (level !== 'asleep' && byCar + barrier > 0) bad++;
+  if (level in { day: 1, night: 1 }) {
+    const min = screen.steps * dt / 60, per = (n) => (n / min).toFixed(2);
+    console.log(`  ${level} per minute on screen: ${per(screen.slight)} slight, ${per(screen.very)} very, ${per(screen.asleep)} asleep cars; `
+      + `${per(screen.drifts)} asleep drifts begun; a weave of ${SEEN_M} m or more on screen ${(100 * screen.seen / screen.steps).toFixed(0)} % of the time`);
+  } else if (level !== 'asleep' && byCar + barrier > 0) bad++;
 }
 console.log(bad ? 'FAIL: a fair level touched something' : 'fair levels touched nothing');
 process.exit(bad ? 1 : 0);

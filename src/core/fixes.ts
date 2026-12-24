@@ -497,6 +497,11 @@ export const FIX = {
   // along a lane for each pixel of the picture's resampling, so it seemed to slide as you zoom;
   // the band width, spacing and colours as they were; off, as it was
   steepsheen: atLoad('steepsheen'),
+  // ?drunk2=1 (owner 12-24: "I don't see many lane weavers, but I did see people fully fall
+  // asleep"): the drunk drivers' gradient rebalanced (ai/trafficQuirk.ts): a slight weave is wider
+  // (0.9-1.3 m), a very drunk one wider again (1.5-2.0 m) and more common, falling asleep rarer
+  // (5 % by day, 8-12 % at night); off, as it was
+  drunk2: atLoad('drunk2'),
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main
   // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event

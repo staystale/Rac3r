@@ -14,6 +14,7 @@
 // wakes, so a barrier or a car within reach is really hit (the existing physics does the rest). A
 // car in the middle of a lane change does not weave.
 import { hash2d } from '../core/random.ts';
+import { FIX } from '../core/fixes.ts';
 import type { TrafficCar, TrafficEnt } from './types.ts';
 import type { DriveEnv } from './trafficLane.ts';
 
@@ -56,8 +57,12 @@ const VERY_SWING = 0.15, OVER_EVERY_S = [20, 40], OVER_RATE = 2;
 // brake dab (its pace and length, s) and how far past the carriageway's lane limits it may go (m)
 export const ASLEEP_RATE_MPS = 0.35, ASLEEP_DRIFT_S = [3, 5], ASLEEP_WAIT_S = [15, 40];
 const ASLEEP_JERK_S = 0.6, DAB_PACE = 0.8, DAB_S = 1, ASLEEP_REACH_M = 4;
-/** The levels' shares: slight, very, asleep (today's mix; ai/trafficLife.ts shifts it by hour). */
-export const DRUNK_MIX: [number, number, number] = [0.6, 0.3, 0.1];
+// ?drunk2: a slight weave's width (m) and period (s) ranges, and the very drunk's width
+const SLIGHT2_WIDTH_M = [0.9, 1.3], SLIGHT2_PERIOD_S = [7, 10], VERY2_WIDTH_M = [1.5, 2.0];
+const WIDEST_M = FIX.drunk2 ? VERY2_WIDTH_M[1] : VERY_WIDTH_M[1];
+/** The levels' shares: slight, very, asleep (ai/trafficLife.ts shifts it by hour). */
+export const DRUNK_MIX: [number, number, number] = FIX.drunk2 ? [0.5, 0.45, 0.05]
+  : [0.6, 0.3, 0.1];
 const LEVELS: DrunkLevel[] = ['slight', 'very', 'asleep'];
 const rollOf = hash2d(0xd7a2);
 // a wobbler's speed swing (a share of its speed) and its swing, s; a slow-down: how much of the
@@ -80,8 +85,10 @@ export function newQuirk(rnd: () => number, kind: Quirk['kind'],
   mix: [number, number, number] = DRUNK_MIX): Quirk {
   const level = kind === 'drift' ? levelOf(rnd(), mix) : 'slight';
   const very = level === 'very', phase = rnd() * 2 * Math.PI;
-  const [lowW, highW] = very ? VERY_WIDTH_M : [0.6, WEAVE_M];
-  const [lowP, highP] = very ? VERY_PERIOD_S : [WEAVE_PERIOD_S, WEAVE_PERIOD_S + 4];
+  const [lowW, highW] = very ? (FIX.drunk2 ? VERY2_WIDTH_M : VERY_WIDTH_M)
+    : (FIX.drunk2 ? SLIGHT2_WIDTH_M : [0.6, WEAVE_M]);
+  const [lowP, highP] = very ? VERY_PERIOD_S
+    : (FIX.drunk2 ? SLIGHT2_PERIOD_S : [WEAVE_PERIOD_S, WEAVE_PERIOD_S + 4]);
   const quirk: Quirk = { kind, level, clock: 0, phase, angle: phase,
     period: lowP + rnd() * (highP - lowP), width: lowW + rnd() * (highW - lowW),
     dipAt: DIP_EVERY_S[0] + rnd() * (DIP_EVERY_S[1] - DIP_EVERY_S[0]),
@@ -207,7 +214,7 @@ export function weaveOff(slot: TrafficCar, env: DriveEnv): number {
   for (const ent of env.ents) {
     const gap = ent.off - slot.laneOff;
     if (ent.car === slot.car || Math.abs(ent.s - slot.s) > ALONGSIDE_S_M || Math.abs(gap) < 1.5
-      || Math.abs(gap) > ALONGSIDE_M + VERY_WIDTH_M[1]) continue;
+      || Math.abs(gap) > ALONGSIDE_M + WIDEST_M) continue;
     wide = gap > 0 ? Math.min(wide, Math.max(0, gap - ALONGSIDE_M))
       : Math.max(wide, Math.min(0, gap + ALONGSIDE_M));
   }

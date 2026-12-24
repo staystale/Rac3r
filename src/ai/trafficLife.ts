@@ -21,8 +21,9 @@ interface HourRow {
 
 // the drunk levels' shares late in the evening (the very drunk up) and in the small hours (the
 // asleep up)
-const LATE_MIX: [number, number, number] = [0.45, 0.45, 0.1];
-const SMALL_HOURS_MIX: [number, number, number] = [0.4, 0.3, 0.3];
+const LATE_MIX: [number, number, number] = FIX.drunk2 ? [0.4, 0.5, 0.1] : [0.45, 0.45, 0.1];
+const SMALL_HOURS_MIX: [number, number, number] = FIX.drunk2 ? [0.35, 0.53, 0.12]
+  : [0.4, 0.3, 0.3];
 
 // the hours of the day, in order
 export const HOURS: HourRow[] = [
