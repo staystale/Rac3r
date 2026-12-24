@@ -2,7 +2,7 @@
 // 100 km/h down ROAD for SECONDS with each style preset, with ?stylemix off and on; every half
 // second the vehicles of YOUR way within VIEW m (parked and wrecks left out; a rig counts once) by
 // class, and the shares over the run. [SHOT=dir] saves the picture with the most buses.
-// [ROAD=motorway] [SECONDS=70] [PRESETS=,Mvan,Mrig,Mbus,Mquick] [MODES=0,1] [SHOT=dir]
+// [ROAD=motorway] [TRAFFIC=0.6] [SECONDS=70] [PRESETS=,Mvan,Mrig,Mbus,Mquick] [MODES=0,1] [SHOT=dir]
 // node tools/scratch/_stylemixroad.mjs
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 const ROAD = process.env.ROAD || 'motorway', SECONDS = +(process.env.SECONDS || 70), VIEW = 150;
@@ -26,7 +26,7 @@ try {
     await page.mouse.click(422, 195);
     await page.waitForTimeout(800);
     await page.evaluate(([road, style]) => window.__game.launch('highway', 'hatch-rwd',
-      { ai: 0, road, scenery: 'countryside', traffic: 0.6, trafficStyle: style }), [ROAD, preset]);
+      { ai: 0, road, scenery: 'countryside', traffic: +(process.env.TRAFFIC || 0.6), trafficStyle: style }), [ROAD, preset]);
     await page.waitForTimeout(2000);
     const sum = { van: 0, rig: 0, bus: 0, quick: 0, other: 0 };
     let samples = 0, best = -1;
