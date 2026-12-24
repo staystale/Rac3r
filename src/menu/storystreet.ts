@@ -120,6 +120,20 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
 }
 
 /**
+ * The exact prizes: first place and the last paid place (on a short wide screen's narrow column
+ * the last place goes without its words, so no price sits alone on a line).
+ * @param version the race
+ * @returns e.g. "1ST £1,000 · LAST PAID (P11) £285"
+ */
+function prizeWords(version: StreetVersion): string {
+  const first = '1ST ' + pounds(version.ladder[0]);
+  if (version.paidPlaces < 2) return first;
+  const place = 'P' + version.paidPlaces, prize = pounds(version.ladder[version.paidPlaces - 1]);
+  return first + (isCompactMenu() ? ' · ' + place + ' ' + prize
+    : ' · LAST PAID (' + place + ') ' + prize);
+}
+
+/**
  * The facts of a race: the field, class, road, declared prizes, fee and rep.
  * @param box the facts list
  * @param version the race
@@ -139,9 +153,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
   addDriversFact(box, version);
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
   addFact(box, 'PAID PLACES', paidWords(version));
-  addFact(box, 'PRIZES', '1ST ' + pounds(version.ladder[0]) + (version.paidPlaces > 1
-    ? ' · LAST PAID (P' + version.paidPlaces + ') ' + pounds(version.ladder[version.paidPlaces - 1])
-    : ''));
+  addFact(box, 'PRIZES', prizeWords(version));
   addFact(box, 'ENTRY', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
   addFact(box, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
     version.repLadder.length - 1]);
