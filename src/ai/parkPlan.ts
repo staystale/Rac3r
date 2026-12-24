@@ -23,7 +23,7 @@ export const POINT_M = 0.5, LEAD_M = 6;
 // m the bay's row is looked for across, and the m past the last bay the aisle is entered at
 const ROW_TOL_M = 0.6;
 export const ENTRY_PAST_M = 9;
-// rad: the angle a reverse turn is stopped at, tried in turn; m the first reverse is straight
+// degrees a reverse turn is stopped at, tried in turn; m the first reverse is straight
 const REVERSE_TURNS_DEG = [25, 35, 45, 55, 65];
 // (back out straight until the nose is clear of the neighbours' front corners: the bay's front edge
 // is 2.75 m from its middle, the car's nose 2 m from its own)
