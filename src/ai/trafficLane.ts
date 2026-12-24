@@ -15,6 +15,7 @@ export interface DriveEnv {
   laneCount: number;
   minOff: number;
   maxOff: number;
+  overrun?: number;   // m past minOff a weaving driver may swing, onto a hard shoulder
 }
 
 /** The car ahead in my path (my lane line, or where I am now while crossing). */

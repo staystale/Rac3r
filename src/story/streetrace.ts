@@ -11,6 +11,7 @@ import { DIFF_PAY, OFFER_SLOTS, NAME_MAX, codeOf, offerTiming, pickLength, pickR
   from './highwayrun.ts';
 import { seededRandom } from './storyday.ts';
 import { tuneOf } from '../ai/tune.ts';
+import { areDrunksOut } from '../ai/trafficLife.ts';
 import { FIX } from '../core/fixes.ts';
 import { rampTune, fieldWords } from './careerramp.ts';
 import { payoutOf } from './payout.ts';
@@ -254,6 +255,18 @@ export function specReason(version: StreetVersion, carId: string, levels: CarLev
 }
 
 /**
+ * The race's character: the one drawn, or the next in the list that suits the hour (no drunk
+ * drivers in the hours that have none: ai/trafficLife.ts).
+ * @param drawn the place drawn in STREET_MOODS
+ * @param hour the game clock's hour, 0-24
+ * @returns the name and mood
+ */
+export function moodFrom(drawn: number, hour: number): StreetMood {
+  const inTurn = [...STREET_MOODS.slice(drawn), ...STREET_MOODS.slice(0, drawn)];
+  return inTurn.find((each) => each.style !== 'Ddrift' || areDrunksOut(hour)) ?? inTurn[0];
+}
+
+/**
  * One slot's race: drawn from the offer's own seed (its key and how many times it was finished).
  * @param nowMs the time, ms since 1970
  * @param slot which of the OFFER_SLOTS
@@ -267,7 +280,7 @@ StreetVersion {
   const finished = stateOf(save).done.filter((each) => each === key).length;
   const random = seededRandom((Math.imul(key + 7, 0xc2b2ae35) ^ Math.imul(finished + 1,
     0x85ebca6b)) >>> 0);
-  const mood = STREET_MOODS[Math.floor(random() * STREET_MOODS.length)];
+  const mood = moodFrom(Math.floor(random() * STREET_MOODS.length), now.hour);
   const length = pickLength(random, save.rep);
   const rivals = RIVALS_MIN + Math.floor(random() ** 1.6 * (RIVALS_MAX - RIVALS_MIN + 1));
   const field = rivals + 1, kindPick = random();

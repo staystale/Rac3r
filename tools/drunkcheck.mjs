@@ -125,7 +125,11 @@ function run(preset, seed, level) {
         slot.dbg = true;
         const partner = tr.cars.find((o) => o !== car && carContact(o, car));
         const owner = tr.list.find((o) => o.car === partner || o.trailer === partner);
-        const here = H.roadFrame(lv, car.x, car.y, null), there = H.roadFrame(lv, partner.x, partner.y, null);
+        const here = H.roadFrame(lv, car.x, car.y, null);
+        // the player's own car, or a pair the hit has already pushed apart
+        if (!partner) console.log(`  contact ${preset} t ${t.toFixed(1)} ${quirk.level}: no traffic partner now, off `
+          + `${here.off.toFixed(2)} weave ${(slot.off - slot.laneOff).toFixed(2)} v ${(slot.vAl * 3.6).toFixed(0)}`);
+        const there = partner ? H.roadFrame(lv, partner.x, partner.y, null) : here;
         console.log(`  contact ${preset} t ${t.toFixed(1)} ${quirk.level}: ds ${(there.s - here.s).toFixed(1)} `
           + `dOff ${(there.off - here.off).toFixed(2)} weave ${(slot.off - slot.laneOff).toFixed(2)} `
           + `v ${(slot.vAl * 3.6).toFixed(0)}/${owner && (owner.vAl * 3.6).toFixed(0)} lanes ${slot.lane}>${slot.laneT} `

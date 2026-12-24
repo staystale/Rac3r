@@ -1,6 +1,6 @@
 // ai/trafficPhys.ts: how a highway traffic car is moved once it has decided: carried along its
 // lane line (kinematic, out of view) or driven by the same physics as every car.
-import { clampOff, weaveOff } from "./trafficQuirk.ts";
+import { clampOff, clampWeave, weaveOff } from "./trafficQuirk.ts";
 import { handOf, latOf } from "./trafficCtx.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import type { DriveEnv } from "./trafficLane.ts";
@@ -30,7 +30,7 @@ import type { DriveInput, TrafficCar, TrafficVehicle } from "./types.ts";
  * @param env the step's road
  */
 function takeOverFromPhysics(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): void {
-  slot.kOff = Math.max(env.minOff, Math.min(env.maxOff, slot.off));
+  slot.kOff = clampWeave(slot, env, slot.off);
   if (slot.laneT !== slot.lane) return;
   let nearest = slot.lane;
   env.centres.forEach((centre, lane) => {

@@ -26,6 +26,7 @@ import { POLICE_PHYS_M, mayWait, stepAngry, stepPolice } from "./trafficPolice.t
 import { SIGHT_M } from "./policeHeat.ts";
 import { mayPlaceAtPump } from "./trafficFuel.ts";
 import { findLead } from "./trafficLane.ts";
+import { shoulderOverrun } from "./trafficQuirk.ts";
 import { hasLeft, isOffOnTrip, mayJoin } from "./trafficTrips.ts";
 
 /** The inputs of a step: you, the AI cars and the renderer's screen test. */
@@ -390,7 +391,8 @@ function driveEnvs(ctx: TrafficCtx, dt: number, ents: TrafficEnt[]): [DriveEnv, 
   const farEdge = geom.median == null ? geom.hw : geom.hw - shoulder;
   return [
     { dt, ents, centres: geom.own, laneCount: geom.own.length,
-      minOff: -geom.hw + shoulder + 1.0, maxOff: geom.ownR - 1.0 },
+      minOff: -geom.hw + shoulder + 1.0, maxOff: geom.ownR - 1.0,
+      overrun: shoulderOverrun(shoulder) },
     { dt, ents, centres: geom.oncoming, laneCount: geom.oncoming.length,
       minOff: geom.oppL + 1.0, maxOff: farEdge - 1.0 },
   ];

@@ -72,9 +72,13 @@ export interface Driver {
 /** A driver with heat, as the chase reads it (ai/trafficPolice.ts): its car, road s, stars. */
 export interface Suspect { car: HeatCar; s: number; stars: number; isYou: boolean }
 
-/** One step's input: the driver, the road, the traffic's slots and cars, its police, the orders. */
+/**
+ * One step's input: the driver, every driver, the road, the traffic's slots and cars, its police,
+ * the orders.
+ */
 export interface HeatInput {
-  dt: number; driver: Driver; level: HwLevel; slots: TrafficCar[]; cars: TrafficVehicle[];
+  dt: number; driver: Driver; drivers: Driver[];
+  level: HwLevel; slots: TrafficCar[]; cars: TrafficVehicle[];
   police: TrafficCar[]; orders: PoliceOrders;
 }
 
@@ -225,18 +229,29 @@ function changedLaneUnsignalled(heat: Heat, input: HeatInput): boolean {
 function crashedIntoTraffic(input: HeatInput): boolean {
   if (!input.driver.touched) return false;
   const car = input.driver.car;
-  let nearest: TrafficCar | null = null, best = Infinity;
-  for (const slot of input.slots) {
-    if (slot.parked || slot.car === car) continue;
-    const gap = Math.hypot(slot.car.x - car.x, slot.car.y - car.y);
-    if (gap < best) {
-      best = gap;
-      nearest = slot;
-    }
-  }
-  if (!nearest) return true;
-  if (nearest.police?.target === car) return false;
-  const other = nearest.car, gap = best || 1;
+  let other: AiCar | null = null, gap = Infinity, isAfterYou = false;
+  const look = (each: AiCar, isChaser: boolean) => {
+    const away = each === car ? Infinity : Math.hypot(each.x - car.x, each.y - car.y);
+    if (away >= gap) return;
+    gap = away;
+    other = each;
+    isAfterYou = isChaser;
+  };
+  for (const slot of input.slots)
+    if (!slot.parked) look(slot.car, slot.police?.target === car);
+  // (you and the racing rivals are no traffic slots; a traffic driver seen twice is no nearer)
+  for (const each of input.drivers) look(each.car, false);
+  return other ? !isAfterYou && ranInto(car, other, gap || 1) : true;
+}
+
+/**
+ * Whether a car moves toward another faster than the other toward it.
+ * @param car the car
+ * @param other the other
+ * @param gap m between their middles
+ * @returns true when it does
+ */
+function ranInto(car: AiCar, other: AiCar, gap: number): boolean {
   const toX = (other.x - car.x) / gap, toY = (other.y - car.y) / gap;
   return car.vx * toX + car.vy * toY > -(other.vx * toX + other.vy * toY);
 }
@@ -343,7 +358,7 @@ export function stepHeats(orders: PoliceOrders, drivers: Driver[], road: { dt: n
   // (an angry driver chasing as police do is no police car to the heat)
   for (const slot of road.slots)
     if (!slot.parked && slot.police && !slot.police.angry) POLICE_NOW.push(slot);
-  Object.assign(INPUT, road, { police: POLICE_NOW, orders });
+  Object.assign(INPUT, road, { police: POLICE_NOW, orders, drivers });
   let total = 0;
   for (const driver of drivers) {
     let heat = orders.heats.get(driver.car);

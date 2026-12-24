@@ -6,7 +6,7 @@ import * as L from '../../src/lab.ts';
 import * as H from '../../src/highway.ts';
 import { createTraffic } from '../../src/traffic.ts';
 import { trafficStyleOf } from '../../src/ai/trafficStyle.ts';
-import { weaveOff } from '../../src/ai/trafficQuirk.ts';
+import { weaveOff, shoulderOverrun } from '../../src/ai/trafficQuirk.ts';
 import { geo } from '../../src/ai/trafficCtx.ts';
 H.addHighwayLevel();
 const dt = 1 / 30, SECS = +(process.env.SECS || 90), SPEED = 100 / 3.6;
@@ -27,7 +27,7 @@ for (const preset of PRESETS) for (const level of ['slight', 'very']) {
       pS += SPEED * dt; place(); H.stepHighway(lv, me);
       tr.step(dt, { player: me, others: [], visible: (x, y, s) => s - pS > -35 && s - pS < 100 });
       const ents = tr.list.filter((slot) => !slot.parked).map((slot) => ({ car: slot.car, s: slot.s, off: slot.off, v: 0 }));
-      const env = { ents, minOff: -geom.hw + cfg.shoulder + 1, maxOff: geom.ownR - 1 };
+      const env = { ents, minOff: -geom.hw + cfg.shoulder + 1, maxOff: geom.ownR - 1, overrun: shoulderOverrun?.(cfg.shoulder) };
       for (const slot of tr.list) { const quirk = slot.quirk;
         if (!quirk || quirk.kind !== 'drift' || slot.parked || (slot.dir ?? 1) < 0 || slot.laneT !== slot.lane) continue;
         const ask = level === 'very' ? quirk.width * Math.sin(quirk.angle) : quirk.width * Math.sin(2 * Math.PI * quirk.clock / quirk.period + quirk.phase);

@@ -9,8 +9,9 @@
 //           15 %, now and then one swing back at twice the rate, VERY_SLOW_KMH slower;
 //   ASLEEP  holds its line, then every 15-40 s drifts steadily to one side at ASLEEP_RATE_MPS for
 //           3-5 s, then jerks back in ASLEEP_JERK_S with a brake dab.
-// Slight and very are FAIR: kept EDGE_KEEP_M in from the carriageway's edge and ALONGSIDE_M from a
-// car alongside, so they never crash on their own. A car asleep is NOT: its drift goes on until it
+// Slight and very are FAIR: kept EDGE_KEEP_M in from the carriageway's edge (or, with ?drunk2 and
+// a hard shoulder, about a metre over its line) and ALONGSIDE_M from a car alongside, so they never
+// crash on their own. A car asleep is NOT: its drift goes on until it
 // wakes, so a barrier or a car within reach is really hit (the existing physics does the rest). A
 // car in the middle of a lane change does not weave.
 import { hash2d } from '../core/random.ts';
@@ -72,6 +73,13 @@ const WOBBLE_SWING = 0.1, WOBBLE_PERIOD_S = 9, DIP_KEEPS = 0.85, DIP_S = 4, DIP_
 // the edge, and this far from a car alongside (within ALONGSIDE_S_M along the road)
 const QUEUE_BEHIND_M = 40, EDGE_KEEP_M = 0.8, ALONGSIDE_M = 2.6, ALONGSIDE_S_M = 14;
 const DIP_EVERY_S = [18, 40];
+// ?drunk2: m of hard shoulder a road needs before a weave may cross its line, and m past the lane
+// limit (a metre inside the line) a car's middle may then go: its side about a metre over the line,
+// two or more from the barrier. Without it a left lane's weave only ever swung right (half of it
+// was cut: tools/scratch/_weaveroom.mjs)
+const OVERRUN_SHOULDER_M = 2.5, OVERRUN_M = 1.1;
+// s of closing on a slower or stopped car ahead within which a weave already keeps clear of it
+const CLOSING_S = 3;
 // how many times later a wobbler decides on a lane
 export const WOBBLE_LATE = 3;
 
@@ -182,6 +190,34 @@ const isSleeping = (slot: TrafficCar): boolean =>
   slot.quirk?.level === 'asleep' && slot.quirk.sleep.phase !== 'quiet';
 
 /**
+ * How far past the lane limit a weave may swing on this road.
+ * @param shoulder the road's hard shoulder, m wide
+ * @returns m, 0 with none to swing onto
+ */
+export const shoulderOverrun = (shoulder: number): number =>
+  FIX.drunk2 && shoulder >= OVERRUN_SHOULDER_M ? OVERRUN_M : 0;
+
+/**
+ * How far onto the hard shoulder this car may swing now: a slight or very drunk one keeping its
+ * lane, not one already moved over for you.
+ * @param slot the car
+ * @param env the step's road
+ * @returns m past the lane limit
+ */
+const overrunOf = (slot: TrafficCar, env: DriveEnv): number => slot.quirk?.kind === 'drift'
+  && slot.quirk.level !== 'asleep' && slot.laneT === slot.lane && !slot.edge ? env.overrun ?? 0 : 0;
+
+/**
+ * An offset held to the carriageway, and to the shoulder a weaving car may be on.
+ * @param slot the car
+ * @param env the step's road
+ * @param off the offset, m
+ * @returns the offset, m
+ */
+export const clampWeave = (slot: TrafficCar, env: DriveEnv, off: number): number =>
+  Math.max(env.minOff - overrunOf(slot, env), Math.min(env.maxOff, off));
+
+/**
  * A line offset held to the carriageway: its lane limits, and a car drifting asleep may go past
  * them (it hits what is there).
  * @param slot the car
@@ -191,7 +227,23 @@ const isSleeping = (slot: TrafficCar): boolean =>
  */
 export function clampOff(slot: TrafficCar, env: DriveEnv, off: number): number {
   const reach = isSleeping(slot) ? ASLEEP_REACH_M : 0;
-  return Math.max(env.minOff - reach, Math.min(env.maxOff + reach, off));
+  return Math.max(env.minOff - Math.max(reach, overrunOf(slot, env)),
+    Math.min(env.maxOff + reach, off));
+}
+
+/**
+ * Whether someone on the road is near enough along it for a weave to keep clear of: alongside, or
+ * (where a weave may use the hard shoulder, where cars stand) ahead and being closed on.
+ * @param slot the weaving car
+ * @param ent the other
+ * @param env the step's road
+ * @returns near
+ */
+function isNearAlong(slot: TrafficCar, ent: TrafficEnt, env: DriveEnv): boolean {
+  const ahead = ent.s - slot.s;
+  if (Math.abs(ahead) <= ALONGSIDE_S_M) return true;
+  return !!env.overrun && ahead > 0
+    && ahead < ALONGSIDE_S_M + Math.max(0, slot.vAl - ent.v) * CLOSING_S;
 }
 
 /**
@@ -208,12 +260,13 @@ export function weaveOff(slot: TrafficCar, env: DriveEnv): number {
   if (quirk.level === 'asleep') return quirk.sleep.dev;
   let wide = quirk.level === 'very' ? quirk.width * Math.sin(quirk.angle)
     : quirk.width * Math.sin(2 * Math.PI * quirk.clock / quirk.period + quirk.phase);
-  const low = Math.min(0, env.minOff + EDGE_KEEP_M - slot.laneOff),
+  const over = overrunOf(slot, env),
+    low = Math.min(0, env.minOff + (over ? -over : EDGE_KEEP_M) - slot.laneOff),
     high = Math.max(0, env.maxOff - EDGE_KEEP_M - slot.laneOff);
   wide = Math.max(low, Math.min(high, wide));
   for (const ent of env.ents) {
     const gap = ent.off - slot.laneOff;
-    if (ent.car === slot.car || Math.abs(ent.s - slot.s) > ALONGSIDE_S_M || Math.abs(gap) < 1.5
+    if (ent.car === slot.car || !isNearAlong(slot, ent, env) || Math.abs(gap) < 1.5
       || Math.abs(gap) > ALONGSIDE_M + WIDEST_M) continue;
     wide = gap > 0 ? Math.min(wide, Math.max(0, gap - ALONGSIDE_M))
       : Math.max(wide, Math.min(0, gap + ALONGSIDE_M));

@@ -198,7 +198,7 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Buy the same model twice: two cars. GARAGE lists only your Story cars, each at the '
       + 'levels it was advertised with. SELL shows an offer by condition; confirm once: BANK has a '
       + '"Flogger sale" line and the car goes. TEST DRIVE: the endless highway in that car, wreck '
-      + 'it, HOME comes back to the advert, nothing kept. £50,000 and £123K fit the strip.',
+      + 'it, HOME comes back to the advert, nothing kept.',
     wrong: 'Test mode\'s car in the Story garage, money not matching, a sold car still at home, a '
       + 'test drive that costs money, wears tyres or changes your car, a clipped strip.',
   },
@@ -788,9 +788,9 @@ export const TEST_LIST: TestEntry[] = [
       + 'together.' },
   { id: 'drunk2', added: '2026-12-24', name: 'Drunk drivers: more weaving (?drunk2=1)',
     where: 'Test link + &drunk2=1: TEST MODE, a highway, DRIVING: DRUNK DRIVERS',
-    try: 'Drive a few minutes by day and night: cars weave clearly in lane, some swing wide; '
-      + 'only now and then one drifts off asleep (rare by day).',
-    wrong: 'No weavers for minutes, a weaver running you off the road, sleepers common by day.' },
+    try: 'Drive a few minutes: cars weave clearly, some over the lane lines and, on a motorway, a '
+      + 'wheel over the hard shoulder line; now and then one drifts off asleep.',
+    wrong: 'No weavers for minutes, a weaver that hits the barrier or a stopped car.' },
   { id: 'stylemix', added: '2026-12-24', name: 'LOTS OF buses, vans, lorries (?stylemix=1)',
     where: 'Test link + &hwtraffic=1&stylemix=1: TEST MODE, a highway, TRAFFIC MIX: MORE BUSES',
     try: 'Drive a few minutes on your side of the road: about a third of the vehicles are buses '
