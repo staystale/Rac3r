@@ -15,7 +15,7 @@ export interface DriveEnv {
   laneCount: number;
   minOff: number;
   maxOff: number;
-  overrun?: number;   // m past minOff a weaving driver may swing, onto a hard shoulder
+  overrun?: number;   // m past its nearside limit a weaving driver may swing, onto a hard shoulder
 }
 
 /** The car ahead in my path (my lane line, or where I am now while crossing). */
@@ -51,7 +51,7 @@ function laneClear(slot: TrafficCar, env: DriveEnv, laneNo: number) {
     if (ent.car === slot.car
       || (Math.abs(ent.off - env.centres[laneNo]) > 2.4 && !(ent.t && ent.t.laneT === laneNo)))
       continue;
-    const ahead = ent.s - slot.s, rel = slot.vAl - ent.v;
+    const dir = slot.dir ?? 1, ahead = dir * (ent.s - slot.s), rel = slot.vAl - dir * ent.v;
     if (ahead < 14 + Math.max(0, rel) * 3 && ahead > -(12 + Math.max(0, -rel) * CROSS_T))
       return false;
   }
@@ -85,8 +85,8 @@ function heldLane(slot: TrafficCar, env: DriveEnv): number | null | undefined {
 function slowIn(slot: TrafficCar, env: DriveEnv, laneNo: number) {
   for (const ent of env.ents) {
     if (ent.car === slot.car || Math.abs(ent.off - env.centres[laneNo]) > 2.0) continue;
-    const ahead = ent.s - slot.s;
-    if (ahead > 0 && ahead < 70 && ent.v < slot.vWant - 2) return true;
+    const dir = slot.dir ?? 1, ahead = dir * (ent.s - slot.s);
+    if (ahead > 0 && ahead < 70 && dir * ent.v < slot.vWant - 2) return true;
   }
   return false;
 }
@@ -106,6 +106,16 @@ function overtakeLane(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
 }
 
 /**
+ * Whether the car ahead holds a car up: slower than it wants to go, and near.
+ * @param slot the car
+ * @param lead the car ahead, or null
+ * @param gap m to it
+ * @returns held up
+ */
+const isHeldUp = (slot: TrafficCar, lead: TrafficEnt | null, gap: number): boolean =>
+  !!lead && (slot.dir ?? 1) * lead.v < slot.vWant - 3 && gap < (slot.racer ? SPEEDER_LOOK_M : 45);
+
+/**
  * Pick a lane to move to (or none): move over, overtake, keep left, or now and then
  * for no reason.
  */
@@ -115,7 +125,7 @@ function chooseLane(
   const rnd = ctx.rnd;
   const held = heldLane(slot, env);
   if (held !== undefined) return held;
-  const blocked = lead && lead.v < slot.vWant - 3 && gap < (slot.racer ? SPEEDER_LOOK_M : 45);
+  const blocked = isHeldUp(slot, lead, gap);
   let goLane: number | null = null;
   if (blocked) goLane = overtakeLane(ctx, slot, env);
   else if (slot.lane > 0 && slot.keepLeftT > 8 && laneClear(slot, env, slot.lane - 1)

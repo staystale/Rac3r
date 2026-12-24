@@ -24,9 +24,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'shop behind the pumps, and the road runs past them.',
     wrong: 'A shop, canopy or pumps on the road or in the way, or anything different with the '
       + 'switch off.' },
-  {
-    id: 'ailongcall',
-    added: '2026-12-23',
+  { id: 'ailongcall', added: '2026-12-23',
     name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',
     where: 'Test mode: open the link with ?ailongcall=1 on the end (needs the part clips in '
       + 'assets/codriver, listed in docs/specs/pacenotes-partclips.txt); Ikeaflatpack in SNOW',
@@ -36,9 +34,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A far corner read long before you get to it, a corner never read, two pieces '
       + 'talking over each other, or any change at normal speed or without the switch.',
   },
-  {
-    id: 'stagetiming',
-    added: '2026-12-23',
+  { id: 'stagetiming', added: '2026-12-23',
     name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
     where: 'Test mode: open the link with ?stagetiming=1 on the end (with ?aityres=1 too); a '
       + 'stage in SNOW (Ikeaflatpack), STAGGERED, VS AI with 20 cars, REALISH',
@@ -49,9 +45,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
       + 'stage.',
   },
-  {
-    id: 'aityres',
-    added: '2026-12-23',
+  { id: 'aityres', added: '2026-12-23',
     name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
     where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
       + 'RAIN on any stage), VS AI with 10 or more cars, REALISH',
@@ -63,9 +57,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
       + 'all without the switch.',
   },
-  {
-    id: 'soundvariants',
-    added: '2026-12-22',
+  { id: 'soundvariants', added: '2026-12-22',
     name: 'Sounds vary: every material has 2 or more hits, a rail only scrapes (?soundvariants=1)',
     where: 'Test mode: open the link with ?soundvariants=1 on the end; the TEST GROUNDS alley, '
       + 'or any race with Armco, a tree, walls, tyres and ice',
@@ -78,9 +70,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'all, a new sound far louder or quieter than the old ones, a click or gap in the tarmac '
       + 'or ice loop, or any change on the plain link.',
   },
-  {
-    id: 'raceownstats',
-    added: '2026-12-22',
+  { id: 'raceownstats', added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',
     where: 'Test mode: open the link with ?raceownstats=1 on the end; GARAGE, the Macaren 720S '
       + 'GT3, then UPGRADES, ENGINE',
@@ -92,9 +82,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'when ENGINE goes up, a WRC car left in WRC with ENGINE or BODY under its spec, or any '
       + 'other car that reads differently from the plain link.',
   },
-  {
-    id: 'gt3class',
-    added: '2026-12-22',
+  { id: 'gt3class', added: '2026-12-22',
     name: 'GT3 cars: seven more in the gt / GT3 class (batch 18 chunk 4a), twelve in all',
     where: 'Test mode: GARAGE, CLASS GT, TYPE GT3 (twelve cars); the four new road twins and the '
       + '911 GT3 / M4 Competition in CLASS ROAD',
@@ -106,9 +94,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'classes, a car far off the others in pace, or any older car that drives or looks '
       + 'different.',
   },
-  {
-    id: 'rxsupercars',
-    added: '2026-12-22',
+  { id: 'rxsupercars', added: '2026-12-22',
     name: 'RX Supercars: seven more in rx / Supercar (batch 18 chunk 4b), seven new road twins',
     where: 'Test mode: GARAGE, CLASS RX, TYPE SUPERCAR (twelve cars); the seven road twins in '
       + 'CLASS ROAD (Hatch / Saloon)',
@@ -121,9 +107,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'and the other RX cars, a mixed-class RX field, or any older car that drives or looks '
       + 'different.',
   },
-  {
-    id: 'interlagos',
-    added: '2026-12-22',
+  { id: 'interlagos', added: '2026-12-22',
     name: 'Interlagoon: the Interlagos Grand Prix circuit (Sao Paulo) at 1/2 (2.2 km), hilly, '
       + 'anticlockwise, gravel at the slow corners',
     where: 'Test link + &interlagos=1: TRACK SELECT, F1 CIRCUITS, Interlagoon',
@@ -135,9 +119,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, buildings or trees on the road, the pit lane not joining the track, the climb '
       + 'or the drop looking wrong, anything different with the switch off.',
   },
-  {
-    id: 'imola',
-    added: '2026-12-22',
+  { id: 'imola', added: '2026-12-22',
     name: 'Imolasses: the Imola Grand Prix circuit (Italy) at 1/2 (2.5 km), up and down hill, '
       + 'anticlockwise, the river and the park beside it, gravel at the corners',
     where: 'Test link + &imola=1: TRACK SELECT, F1 CIRCUITS, Imolasses',
@@ -149,9 +131,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, buildings or trees on the road, the pit lane not joining the track, the climb '
       + 'or the drop looking wrong, anything different with the switch off.',
   },
-  {
-    id: 'btccclass',
-    added: '2026-12-22',
+  { id: 'btccclass', added: '2026-12-22',
     name: 'BTCC cars: eight more in touring / BTCC (batch 18 chunk 3); the WRC cars quicker',
     where: 'Test mode: GARAGE, CLASS TOURING, TYPE BTCC (twelve cars); the six new road twins and '
       + 'the Corolla GR Sport in CLASS ROAD; RALLY / WRC for the WRC change',
@@ -164,9 +144,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'is slower than a Rally2 car, a BTCC field of mixed classes, or any older car that drives '
       + 'or looks different.',
   },
-  {
-    id: 'rally2class',
-    added: '2026-12-22',
+  { id: 'rally2class', added: '2026-12-22',
     name: 'Rally2 / Group A cars: eight more in the 4WD TURBO class (batch 18 chunk 2)',
     where: 'Test mode: GARAGE, CLASS RALLY, TYPE 4WD TURBO (twelve cars); the three new road twins '
       + 'in CLASS ROAD (Subaroo Impreza Turbo 2000, Fjord Escourt RS Cosworth, Folksvagon Pollo '
@@ -181,18 +159,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'cars are known to be a little slower at the moment: say if it reads wrong), or any '
       + 'older car that drives or looks different.',
   },
-  {
-    id: 'hwnonum',
-    added: '2026-12-21',
+  { id: 'hwnonum', added: '2026-12-21',
     name: 'Highway AI wear no race numbers',
     where: 'Test link + &hwnonum=1: a HIGHWAY race with AI',
     try: 'Race on the highway: the AI cars have no race number on them, the same as your car. On '
       + 'a circuit or stage the AI still wear their numbers.',
     wrong: 'A number on an AI car on the highway, or numbers missing in an organised race.',
   },
-  {
-    id: 'flogger2',
-    added: '2026-12-21',
+  { id: 'flogger2', added: '2026-12-21',
     name: 'Flogger step 2: own several cars, SELL, TEST DRIVE',
     where: 'Test link + &story=1&storyhub=1&storybank=1&flogger=1: STORY, BUY & SELL',
     try: 'Buy the same model twice: two cars. GARAGE lists only your Story cars, each at the '
@@ -202,9 +176,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Test mode\'s car in the Story garage, money not matching, a sold car still at home, a '
       + 'test drive that costs money, wears tyres or changes your car, a clipped strip.',
   },
-  {
-    id: 'wrcclass',
-    added: '2026-12-21',
+  { id: 'wrcclass', added: '2026-12-21',
     name: 'The WRC class: twelve WRC cars (batch 18 chunk 1), six with new road twins',
     where: 'Test mode: GARAGE, CLASS RALLY, TYPE WRC (twelve cars), or the six road twins in '
       + 'CLASS ROAD (Citrone See4 VTS, Mitsubushy Lanced Evo IX, Skode Flabia vRS, Fjord Focust '
@@ -219,9 +191,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'a WRC car that is slower than a Rally2 car, a pick that jumps to another version of the '
       + 'car, a pit or fuel change, or any older car that drives or looks different.',
   },
-  {
-    id: 'testgrounds2',
-    added: '2026-12-21',
+  { id: 'testgrounds2', added: '2026-12-21',
     name: 'Bigger test grounds: every surface and object in the Bowling Alley, a huge Rough Patch',
     where: 'Test link + &testgrounds2=1: TEST MODE > TEST GROUNDS > SURFACE BOWLING ALLEY and '
       + 'THE ROUGH PATCH',
@@ -232,9 +202,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A surface or kind with no lane, a label on the wrong thing, a sign that does not '
       + 'match the hill, a solid in the way of a lane, the level slow or stuttering.',
   },
-  {
-    id: 'flogger',
-    added: '2026-12-21',
+  { id: 'flogger', added: '2026-12-21',
     name: 'Story FLOGGER: buy a used car from the swiped adverts',
     where: 'Test link + &story=1&storyhub=1&storybank=1&flogger=1: STORY, then BUY & SELL '
       + 'on the home (or tap the empty pitch)',
@@ -249,9 +217,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the car missing from the pitch, the adverts changing on every visit, anything different '
       + 'without the switch.',
   },
-  {
-    id: 'sponsorboards',
-    added: '2026-12-21',
+  { id: 'sponsorboards', added: '2026-12-21',
     name: 'Sponsor boards: the trackside adverts show the approved sponsors\' board art',
     where: 'Any link + &sponsorboards=1: a rally stage, a circuit with a venue, the endless road',
     try: 'Drive past the boards (tyre brands, fuel stations, sponsors). Each shows a sponsor\'s '
@@ -261,9 +227,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'changes between visits, speckle on a slanted board, a slower frame rate, anything '
       + 'different without the switch.',
   },
-  {
-    id: 'stickersample',
-    added: '2026-12-21',
+  { id: 'stickersample', added: '2026-12-21',
     name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',
     where: 'Any link + &stickersample=1 to 8 (CASTRAIT, MOANSTER, SPUM, HONEST RON\'S, FJORD, '
       + 'NISSUN, LAMBURGHINI, JCBEE): pick a track with boards',
@@ -272,9 +236,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A sticker you cannot read at the real size, a board blurrier than the old one, '
       + 'anything different without the switch.',
   },
-  {
-    id: 'storybank',
-    added: '2026-12-21',
+  { id: 'storybank', added: '2026-12-21',
     name: 'Story bank: BARCLUNKS, your payments and loans',
     where: 'Test link + &story=1&storyhub=1&storybank=1: STORY, then BANK on the home',
     try: 'BANK opens BARCLUNKS: your balance, your payments (the Story start money first), a '
@@ -286,9 +248,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'loan figure in the strip not matching, two loans at once, anything that looks like a '
       + 'real bank, anything different without the switch.',
   },
-  {
-    id: 'storymoney',
-    added: '2026-12-22',
+  { id: 'storymoney', added: '2026-12-22',
     name: 'Story garage buys: parts and tyres cost money, are kept on the car, sell back',
     where: 'Test link + &story=1&storyhub=1&storybank=1&storymoney=1: STORY, GARAGE, UPGRADES',
     try: 'Pick a level above the fitted one: the button reads BUY LEVEL n with the price and the '
@@ -324,9 +284,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'An early hard run with heavy traffic, GT or F1 asked at low rep, clipped event text, '
       + 'an offer changing on a reload, anything different without the switch.',
   },
-  {
-    id: 'hwtraffic',
-    added: '2026-12-22',
+  { id: 'hwtraffic', added: '2026-12-22',
     name: 'Test highway: TRAFFIC MIX and TRAFFIC DRIVING pickers',
     where: 'Test link + &hwtraffic=1: TEST MODE, a highway, setup',
     try: 'Under the TRAFFIC and LITTER sliders are two buttons, TRAFFIC MIX and TRAFFIC DRIVING; '
@@ -339,9 +297,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'drifting car you cannot read or avoid, traffic crashing into itself, any change with '
       + 'both on TODAY\'S or without the switch.',
   },
-  {
-    id: 'trafficlife',
-    added: '2026-12-22',
+  { id: 'trafficlife', added: '2026-12-22',
     name: 'Highway traffic shifts with the hour and the season',
     where: 'Test link + &trafficlife=1: any highway (START HOUR in the setup picks the time)',
     try: 'Drive a highway at 02:00 and at 13:00. Late at night and in the early hours a few cars '
@@ -352,9 +308,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A different road without the switch, a drifter that cannot be seen or passed, '
       + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
   },
-  {
-    id: 'hudrig',
-    added: '2026-12-24',
+  { id: 'hudrig', added: '2026-12-24',
     name: 'Camera: your car and its trailer kept clear of the buttons, centred on the highway',
     where: 'Test link + &hudrig=1&towing=1: TEST MODE, a highway, then a circuit; towing in the '
       + 'garage; try a phone upright and on its side',
@@ -365,9 +319,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'sits to one side on the highway, the view jerking or zooming oddly as a bend comes, '
       + 'anything different with the switch off.',
   },
-  {
-    id: 'storyhub',
-    added: '2026-12-22',
+  { id: 'storyhub', added: '2026-12-22',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, and the fly there over real scenery',
     where: 'Test link + &story=1&storyhub=1: STORY (start a new one, then it lands at home)',
     try: 'STORY: the menu pieces slide off the screen one after another while the menu race zooms '
@@ -389,9 +341,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'text overlapping or off the screen, the car '
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
-  {
-    id: 'zoneart',
-    added: '2026-12-22',
+  { id: 'zoneart', added: '2026-12-22',
     name: 'The alley\'s kerb lane has the concrete pattern, as its colour',
     where: 'Test link + &testgrounds2=1&zoneart=1: the Surface Bowling Alley, the KERB lane',
     try: 'The kerb lane is painted as concrete: pale slabs with faint joints and a fine grain, '
@@ -399,9 +349,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The kerb lane still flat, a lane other than the kerb changing, a seam at the lane\'s '
       + 'edge, anything different without the switch.',
   },
-  {
-    id: 'flylive',
-    added: '2026-12-22',
+  { id: 'flylive', added: '2026-12-22',
     name: 'The Story fly over the live game',
     where: 'Test link + &story=1&storyhub=1&flylive=1: STORY, then MAIN MENU from the home',
     try: 'STORY: the camera lifts off the live menu race and zooms out, then at the top the view '
@@ -416,9 +364,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'on the way, the countryside in a race looking odd at the edge, anything different without '
       + 'the switch.',
   },
-  {
-    id: 'flyclouds',
-    added: '2026-12-22',
+  { id: 'flyclouds', added: '2026-12-22',
     name: 'The Story fly through cloud',
     where: 'Test link + &story=1&storyhub=1&flyclouds=1: STORY, then MAIN MENU from the home '
       + '(add &transit=motorsport, town, desert or country to pick the scenery)',
@@ -433,9 +379,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the cloud still covers the view, the fly feeling too long, anything different without '
       + 'the switch.',
   },
-  {
-    id: 'compassfinish',
-    added: '2026-12-21',
+  { id: 'compassfinish', added: '2026-12-21',
     name: 'Dakar compass: after the last gate it points to the finish line',
     where: 'Test link + &compassfinish=1: any Dakar stage',
     try: 'Drive through every gate; once the last one is passed, the compass needle turns to '
@@ -444,9 +388,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The needle gone or frozen after the last gate, pointing somewhere other than the '
       + 'finish, still showing after the finish, or a gate skipped by the needle.',
   },
-  {
-    id: 'albertpark',
-    added: '2026-12-21',
+  { id: 'albertpark', added: '2026-12-21',
     name: 'Albert Spark: the Albert Park street circuit round the lake at 1/2 (2.6 km), walls '
       + 'close to the road, gravel at the slow corners',
     where: 'Test link + &albertpark=1: TRACK SELECT, F1 CIRCUITS, Albert Spark',
@@ -458,9 +400,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, trees or stands on the road, the lake across the road, the pit lane not joining '
       + 'the track, anything different with the switch off.',
   },
-  {
-    id: 'hwcards',
-    added: '2026-12-20',
+  { id: 'hwcards', added: '2026-12-20',
     name: 'Endless roads: all 15 road cards are hand-made pictures, no painted fallback',
     where: 'Test link + &hwcards=1: TEST MODE > ENDLESS ROADS, open each of the 3 sceneries; also '
       + 'once with the phone offline after the first load if you can',
@@ -472,9 +412,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'its name (picture failed), a flash of a painted road before the picture, a different '
       + 'card size or shifted text, anything different with the switch off.',
   },
-  {
-    id: 'pitsall',
-    added: '2026-12-22',
+  { id: 'pitsall', added: '2026-12-22',
     name: 'Pit stops for a long bus or rig (box rule, boxes it lies across, portrait menu)',
     where: 'Test link + &pitsall=1: a venue with a pit lane (Brands Snatch), PIT STOPS: ON, '
       + '5 laps, in a Mershady Citarro, a Skool bus or a Routemonster',
@@ -488,9 +426,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the menu opening while the bus is still well short of the box or in the lane behind '
       + 'it, any change for a hatch, a truck or a rig, anything different with the switch off.',
   },
-  {
-    id: 'wideline',
-    added: '2026-12-20',
+  { id: 'wideline', added: '2026-12-20',
     name: 'AI that pushes: wide lines, later braking by skill, push moments (circuits and stages)',
     where: 'Test link + &wideline=1: Sillystone from the grid (the pole car down the start '
       + 'straight into the left bend at its end), then Thruston, Moanaco, a tarmac stage and an '
@@ -512,9 +448,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'different from the dry (no pushes in the wet), the highway lanes or a drift event '
       + 'looking different, anything different with the switch off.',
   },
-  {
-    id: 'licacc',
-    added: '2026-12-21',
+  { id: 'licacc', added: '2026-12-21',
     name: 'The driving licence card in ACCOLADES, with helmet colours',
     where: 'Test link + &story=1&licacc=1: STORY, DRIVING TEST, then SETTINGS > ACCOLADES',
     try: 'Before the licence, ACCOLADES shows DRIVING LICENCE: LOCKED, PASS THE DRIVING TEST. Pass '
@@ -525,9 +459,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'no card after the licence, a wrong or empty name, a blurry card, colours that do not '
       + 'stay, text outside the card, anything shown without &licacc=1.',
   },
-  {
-    id: 'story',
-    added: '2026-12-21',
+  { id: 'story', added: '2026-12-21',
     name: 'Story, stage 1: its own save, the start, the save code and the Test mode gate',
     where: 'Test link + &story=1: the main menu',
     try: 'TEST MODE is greyed. Tap STORY: pick a difficulty (each shows its start money), CONFIRM '
@@ -549,9 +481,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'difficulty changeable without a restart, a code that breaks the game when pasted wrong '
       + '(it should only say why), your name or number lost, Test mode records mixed with Story.',
   },
-  {
-    id: 'linevary',
-    added: '2026-12-17',
+  { id: 'linevary', added: '2026-12-17',
     name: 'Laid tracks follow where the AI really drives: a few close lines and the odd off, and '
       + 'they are in place before the fly-in',
     where: 'Test link + &tracks=1&linevary=1: a Dakar stage (the salt lake, Dakar 6), Ouninpohja, '
@@ -564,9 +494,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'marks appearing late as you arrive, a clearly longer loading screen, anything different '
       + 'in how the cars drive, tracks on a circuit.',
   },
-  {
-    id: 'tracks',
-    added: '2026-12-17',
+  { id: 'tracks', added: '2026-12-17',
     name: 'Tyre tracks as one system: every car\'s tracks are there when you arrive and change '
       + 'the ground',
     where: 'Test link + &tracks=1: any rally stage (Ouninpohja, a Dakar stage) as a stage with '
@@ -583,9 +511,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'where cars are now, a stutter as you near the cars, a rut that behaves '
       + 'differently from your own, or anything different with the switch off.',
   },
-  {
-    id: 'tcmissions2',
-    added: '2026-12-16',
+  { id: 'tcmissions2', added: '2026-12-16',
     name: 'Test Centre: the missions get harder, and the full TEST (mission 5)',
     where: 'Test link + &tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
     try: 'The list is now 1 pull away, 2 the lap, 3 the cone slalom, 4 parking, 5 THE TEST. '
@@ -611,9 +537,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'reason on the sheet, the sheet text overlapping or cut off, or anything different with '
       + 'the switch off.',
   },
-  {
-    id: 'tcexaminer',
-    added: '2026-12-16',
+  { id: 'tcexaminer', added: '2026-12-16',
     name: 'Test Centre: the examiner speaks, UK road paint, and keeping left is tested',
     where: 'Test link + &tcmissions2=1&tcexaminer=1: TEST GROUNDS, '
       + 'TEST CENTRE, MISSIONS, 5 (THE TEST)',
@@ -628,9 +552,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'a wrong turn, a signal minor you did not earn, a box over the road or a control, a line '
       + 'wrong for where you are, a box gone too soon, any change with the switch off.',
   },
-  {
-    id: 'tclayout4',
-    added: '2026-12-20',
+  { id: 'tclayout4', added: '2026-12-20',
     name: 'Test Centre round 4: ring roundabouts head-on, west crossroads, hammerheads, UK paint',
     where: 'Test link + &tcmissions2=1&tcexaminer=1&tclayout4=1: TEST GROUNDS, TEST CENTRE',
     try: 'DRIVE THE RING: each of its four roundabouts (west, north, east, south) is now a normal '
@@ -648,9 +570,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'hammerhead, a marking that is not what the UK uses, a mission route that no longer '
       + 'works, or anything different with the switch off.',
   },
-  {
-    id: 'redbullring',
-    added: '2026-12-22',
+  { id: 'redbullring', added: '2026-12-22',
     name: 'Red Bullock Ring: the Red Bull Ring GP circuit (Spielberg) at 1/2 (2.2 km), the '
       + 'steep climb to the Remus hairpin and the long way down',
     where: 'Test link + &redbullring=1: TRACK SELECT, F1 CIRCUITS, Red Bullock Ring',
@@ -662,9 +582,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, trees or stands on the road, the pit lane not joining the track, a hill that '
       + 'throws the car or the camera, anything different with the switch off.',
   },
-  {
-    id: 'zandvoort',
-    added: '2026-12-22',
+  { id: 'zandvoort', added: '2026-12-22',
     name: 'Zandvroom: the Circuit Zandvoort GP circuit (the Netherlands) at 1/2 (2.1 km), in the '
       + 'dunes, with the two banked corners',
     where: 'Test link + &zandvoort=1: TRACK SELECT, F1 CIRCUITS, Zandvroom',
@@ -676,9 +594,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, trees or stands on the road, the pit lane not joining the track, a banked corner '
       + 'that throws the car or the camera, anything different with the switch off.',
   },
-  {
-    id: 'montreal',
-    added: '2026-12-22',
+  { id: 'montreal', added: '2026-12-22',
     name: 'Notre-Dam: the Circuit Gilles Villeneuve GP circuit (Montreal, Canada) at 1/2 (2.2 km), '
       + 'a flat island circuit with the rowing basin beside the back straight',
     where: 'Test link + &montreal=1: TRACK SELECT, F1 CIRCUITS, Notre-Dam',
@@ -691,9 +607,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'lap, trees or stands on the road, the pit lane not joining the track, water on the road '
       + 'or across a corner, the hairpin cut short, anything different with the switch off.',
   },
-  {
-    id: 'tyrebrand',
-    added: '2026-12-22',
+  { id: 'tyrebrand', added: '2026-12-22',
     name: 'Tyre branding SAMPLES: a tyre lying on its side shows its brand (?tyrebrand=1)',
     where: 'Test link + &tyrebrand=1: a wheel torn off in a race, and with &story=1&storyhub=1&'
       + 'storybank=1&storymoney=1 your home (the tyre stacks)',
@@ -786,6 +700,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'the side: it spins round, you hardly turn.',
     wrong: 'A light rub that spins you, a hard side hit that turns nobody, cars sticking '
       + 'together.' },
+  { id: 'bothways', added: '2026-12-24', name: 'The other side of the road (?bothways=1)',
+    where: 'Test link + &bothways=1: TEST MODE, a highway: MOTORWAY, then Deaf Valley',
+    try: 'Watch the traffic past the barrier: it overtakes and changes lane, with fast, drunk, '
+      + 'hesitant and towing drivers. In Deaf Valley the cars coming at you stay on their side.',
+    wrong: 'Cars across there driving through each other, one coming over onto your side, or the '
+      + 'game running slower with it on.' },
   { id: 'drunk2', added: '2026-12-24', name: 'Drunk drivers: more weaving (?drunk2=1)',
     where: 'Test link + &drunk2=1: TEST MODE, a highway, DRIVING: DRUNK DRIVERS',
     try: 'Drive a few minutes: cars weave clearly, some over the lane lines and, on a motorway, a '

@@ -36,6 +36,7 @@ import { seatRacer } from './trafficSpeeder.ts';
 import type { AiCar, DriveInput, TrafficCar, TrafficEnt, TrafficVehicle } from './types.ts';
 import { boxGap } from './policeHeat.ts';
 import type { Heat, Suspect } from './policeHeat.ts';
+import { copMix, copSends } from './policeMix.ts';
 import { wakeWaiting } from './policeWake.ts';
 import { parkCar, releaseCar, standingInput } from './standing.ts';
 
@@ -43,26 +44,6 @@ import { parkCar, releaseCar, standingInput } from './standing.ts';
 // tools/scratch/_police.mjs survey: at 1 / 30 an oncoming police car every 0.3-0.8 km - you sped
 // past one every minute)
 const POLICE_SHARE = 1 / 60, DUE_SHARE = 1 / 15;
-// THE POLICE BY SCENERY (owner 11-21: "too many police on the other levels - countryside nearly
-// none, Deaf Valley some, Stockholm the most, at today's level"; the shares passed, and the
-// chases a heat sends scaled too): every police chance above and below times its scenery's share
-// (the road's theme; none: the countryside)
-const COP_MIX: Record<string, number> = { countryside: 0.1, canyon: 0.4, city: 1 };
-
-/**
- * The police's share on this road, by its scenery (COP_MIX).
- * @param ctx the traffic
- * @returns 0..1
- */
-const copMix = (ctx: TrafficCtx): number => COP_MIX[ctx.level?._cfg?.theme ?? 'countryside'] ?? 1;
-
-/**
- * Whether a chaser due to be sent from behind is sent: by its scenery's share (owner 11-21:
- * "scale the heat-sent chases by the same shares").
- * @param ctx the traffic
- * @returns it is
- */
-const copSends = (ctx: TrafficCtx): boolean => ctx.rnd() < copMix(ctx);
 // m of road you drive between two chances of a police car of our way placed ahead, the chance
 // each time and while police are due, and m ahead it is placed (out of sight)
 const PLACE_EVERY_M = 400, PLACE_CHANCE = 0.35, DUE_PLACE_CHANCE = 0.7;
@@ -147,6 +128,8 @@ export interface PoliceOrders {
   stars: number; dueUntil: number; owed: number;
   sendT: number; heats: Map<object, Heat>; suspects: Suspect[]; nextPlaceS: number | null;
   stillT: number;
+  // the roll for the chaser owed now (null: not rolled yet), and one refused since you stopped
+  isGranted: boolean | null; isRefused: boolean;
   sent: number; joined: number; vanished: number; dealt: number; waiting: number; placed: number;
 }
 
@@ -157,7 +140,8 @@ export interface PoliceOrders {
  */
 export function ordersOf(ctx: TrafficCtx): PoliceOrders {
   return (ctx.police ||= { stars: 0, dueUntil: -Infinity, owed: 0, sendT: 0, heats: new Map(),
-    suspects: [], nextPlaceS: null, stillT: 0, sent: 0, joined: 0, vanished: 0, dealt: 0,
+    suspects: [], nextPlaceS: null, stillT: 0,
+    isGranted: null, isRefused: false, sent: 0, joined: 0, vanished: 0, dealt: 0,
     waiting: 0, placed: 0 });
 }
 
@@ -610,9 +594,35 @@ function placeAhead(ctx: TrafficCtx, ents: TrafficEnt[], vis: VisFn): boolean {
 function oweOneBehind(ctx: TrafficCtx, dt: number, player: AiCar, chasers: TrafficCar[]) {
   const orders = ordersOf(ctx), playerS = ctx.level!._hw.q!.s;
   orders.stillT = Math.hypot(player.vx, player.vy) < STILL_MS ? orders.stillT + dt : 0;
-  if (orders.stillT > STILL_RESEND_S && orders.suspects.some((each) => each.car === player)
+  if (!orders.stillT) orders.isRefused = false;
+  if (orders.stillT > STILL_RESEND_S && !orders.isRefused
+    && orders.suspects.some((each) => each.car === player)
     && !chasers.some((slot) => slot.police!.target === player && slot.s < playerS))
     orders.owed = Math.max(orders.owed, 1);
+}
+
+/**
+ * The chaser owed now: rolled for once by the scenery's share - refused, it is owed no more;
+ * granted, it is sent as soon as there is room.
+ * @param ctx the traffic
+ * @param chasers the chasers (added to)
+ * @param road everyone on the road and the screen test
+ * @param road.ents everyone on the road
+ * @param road.vis the screen test
+ * @param after the driver it is sent after
+ * @returns true when one was sent
+ */
+function sendOwed(ctx: TrafficCtx, chasers: TrafficCar[],
+  road: { ents: TrafficEnt[]; vis: VisFn }, after: Suspect): boolean {
+  const orders = ordersOf(ctx);
+  orders.isGranted ??= copSends(ctx);
+  const sent = orders.isGranted ? sendChaser(ctx, road.ents, road.vis, after) : null;
+  if (orders.isGranted && !sent) return false;
+  if (!orders.isGranted) orders.isRefused = true;
+  orders.isGranted = null;
+  orders.owed--;
+  if (sent) chasers.push(sent);
+  return !!sent;
 }
 
 /**
@@ -648,13 +658,9 @@ function runChase(ctx: TrafficCtx, dt: number, player: AiCar & { crossing?: numb
     || Math.abs(each.s - playerS) < Math.abs(best.s - playerS) ? each : best), null);
   if (orders.owed > 0 && orders.sendT <= 0 && nearest) {
     orders.sendT = SEND_GAP_S;
-    const sent = copSends(ctx) ? sendChaser(ctx, road.ents, road.vis, nearest) : null;
-    if (sent) {
-      chasers.push(sent);
-      orders.owed--;
-      changed = true;
-    }
+    changed = sendOwed(ctx, chasers, road, nearest) || changed;
   }
+  if (!orders.owed) orders.isGranted = null;
   const seats = new Map<object, number>();
   for (const slot of chasers) {
     const mine = pickTarget(ctx, slot, dt);

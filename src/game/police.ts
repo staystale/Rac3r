@@ -79,6 +79,8 @@ function collectDrivers(): number {
       camera: false, kind: 'ai', owner: entry });
   for (const slot of game.traffic.list) {
     if (slot.parked || slot.police) continue;
+    // (police chase our way only: a speeder on the other carriageway is out of their reach)
+    if (FIX.bothways && (slot.dir ?? 1) < 0) continue;
     driverAt(count++, { car: slot.car, frame: slot, isYou: false, camera: false,
       kind: 'traffic', owner: slot });
   }

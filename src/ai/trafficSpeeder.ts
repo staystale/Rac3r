@@ -29,7 +29,9 @@ const SPEEDER_DIFF = 1, SPEEDER_AGG = 0.9;
  * @param slot the car
  */
 export function makeSpeeder(ctx: TrafficCtx, slot: TrafficCar) {
-  seatRacer(ctx, slot, SPEEDER_DIFF, SPEEDER_AGG);
+  // (the other way's never comes near a real car: no racing driver to pay for)
+  if ((slot.dir ?? 1) > 0) seatRacer(ctx, slot, SPEEDER_DIFF, SPEEDER_AGG);
+  slot.quick = true;
   slot.vWant = (SPEEDER_KMH[0] + ctx.rnd() * (SPEEDER_KMH[1] - SPEEDER_KMH[0])) / 3.6;
   setSpeed(slot, slot.vWant);
 }

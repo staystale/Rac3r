@@ -360,6 +360,10 @@ export const FIX = {
   // hours, more lorries by day, more vans on the commute (ai/trafficLife.ts); off, the traffic is
   // as it was
   trafficlife: atLoad('trafficlife'),
+  // ?bothways=1: the other way's traffic drives as ours does - past a central reservation it
+  // changes lane and overtakes, with every kind of driver (speeders with no racing driver); with
+  // none it keeps its lane: hesitant, quick and drunk drivers, none asleep (ai/trafficKinds.ts)
+  bothways: atLoad('bothways'),
   // ?flogger=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 4): the home's BUY &
   // SELL opens FLOGGER, a parody used-car site: a swiped stack of adverts (a random car, condition,
   // spec and price, each with a shelf life: it ends and a new one replaces it), a SAVED list, and a

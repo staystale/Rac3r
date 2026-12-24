@@ -39,6 +39,11 @@ const TAPER_M = 37, ACROSS_M = 10;
 const IN_MS = 8, SLOW_MS2 = 2.5, STOP_MS2 = 3, AWAY_MS2 = 2;
 // m of the nearside lane behind it (and ahead) that must be clear for it to pull out
 const CLEAR_BEHIND_M = 70, CLEAR_AHEAD_M = 20, CLEAR_ACROSS_M = 2.4;
+// s of the speed between them a car coming up behind must still have in hand as it joins, and m
+const CLOSING_S = 3, JOIN_GAP_M = 15;
+// s from the pump to the lane (its start, then the forecourt's length pulling away), and m/s there
+const JOIN_S = START_S + Math.sqrt(2 * TAPER_M / AWAY_MS2), JOIN_MS = Math.sqrt(2 * TAPER_M
+  * AWAY_MS2);
 
 /** The roadside stations on our side: each one's middle's road s and its offset, m. */
 export interface Station { s: number; off: number }
@@ -137,14 +142,19 @@ export function mayPlaceAtPump(ctx: TrafficCtx, slot: TrafficCar, ents: TrafficE
 
 /**
  * Whether the nearside lane is clear for a car pulling out: no one in it from CLEAR_BEHIND_M
- * behind to CLEAR_AHEAD_M ahead.
+ * behind to CLEAR_AHEAD_M ahead, nor coming up too fast to follow it as it joins.
  * @param slot the car
  * @param env the step's road
  * @returns clear
  */
-const laneFree = (slot: TrafficCar, env: DriveEnv) => !env.ents.some((ent) => ent.car !== slot.car
-  && Math.abs(ent.off - env.centres[0]) < CLEAR_ACROSS_M && ent.s - slot.s > -CLEAR_BEHIND_M
-  && ent.s - slot.s < CLEAR_AHEAD_M);
+const laneFree = (slot: TrafficCar, env: DriveEnv) => !env.ents.some((ent) => {
+  if (ent.car === slot.car || Math.abs(ent.off - env.centres[0]) >= CLEAR_ACROSS_M) return false;
+  const gap = ent.s - slot.s;
+  if (gap > -CLEAR_BEHIND_M) return gap < CLEAR_AHEAD_M;
+  // (where it will be, from where this car joins, by then)
+  const then = gap + ent.v * JOIN_S - TAPER_M;
+  return then < CLEAR_AHEAD_M && then > -(JOIN_GAP_M + Math.max(0, ent.v - JOIN_MS) * CLOSING_S);
+});
 
 /**
  * A share 0..1 eased (smoothstep).
@@ -177,15 +187,6 @@ function stepStop(slot: TrafficCar, env: DriveEnv): boolean {
     stop.v = 0;
     // (parked at the end of this step, once: until then it waits)
     if (isStanding(slot.car) && tickStanding(slot.car, env.dt, laneFree(slot, env)) === 'driving') {
-      stop.out = true;
-      stop.stopped = false;
-    }
-    return false;
-  }
-  if (stop.stopped) {
-    stop.v = 0;
-    stop.wait = (stop.wait ?? 0) - env.dt;
-    if (stop.wait <= 0 && laneFree(slot, env)) {
       stop.out = true;
       stop.stopped = false;
     }

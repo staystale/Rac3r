@@ -844,11 +844,11 @@ every `FLASH_GAP_S` (4 s) x the same; `game/flashes.ts wallFlash` sends it throu
 (`noteFlash`) with a working headlight and shows it 0.3 s (its lights the other way,
 `isWallFlashing`, `game/sim.ts`); `WALL_FLASHES` counts what the car ahead did.
 
-THE POLICE BY SCENERY (passed 11-22; `ai/trafficPolice.ts COP_MIX`): every police chance - the
+THE POLICE BY SCENERY (passed 11-22; `ai/policeMix.ts COP_MIX`): every police chance - the
 share of the cars put back that are police (1/60, 1/15 while police are due: over 70 mph or a
 camera) and a police car placed ahead every 400 m (0.35, 0.7 due) - times the road's scenery's
 share: the countryside 0.1, Deaf Valley 0.4, Stockholm 1 (today's; passed by the owner), and a
-chaser due to be sent from behind a driver with heat is sent only at that share (`copSends`). `tools/scratch/_police.mjs` PART=survey (KMH, SCENERIES).
+chaser due to be sent from behind a driver with heat is sent only at that share, rolled once a star (`copSends`, `trafficPolice.ts sendOwed`). `tools/scratch/_police.mjs` PART=survey (KMH, SCENERIES).
 
 THE WAITING POLICE WAKE (passed 11-15; `ai/policeWake.ts
 wakeWaiting`, from `ai/trafficPolice.ts runChase` while any driver has stars): a police car of our

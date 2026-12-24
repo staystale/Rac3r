@@ -19,10 +19,13 @@ import { makeCar, PHYSICS_STEP_SECONDS as dt } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
 import * as H from '../src/highway.ts';
 import { createTraffic } from '../src/traffic.ts';
-import { carContact } from '../src/contact.ts';
+import { carContact as touch } from '../src/contact.ts';
+import { sameLevel } from '../src/world/crossinggeo.ts';
 import { trafficStyleOf } from '../src/ai/trafficStyle.ts';
 import { lifeStyle } from '../src/ai/trafficLife.ts';
 H.addHighwayLevel();
+// (a car on a bridge over the road touches nothing below it)
+const carContact = (first, second) => sameLevel(first, second) && touch(first, second);
 
 const SECS = +(process.env.SECS || 60), SPEED = +(process.env.SPEED || 100) / 3.6;
 const SEEDS = (process.env.SEEDS || '1,2,3').split(',').map(Number);

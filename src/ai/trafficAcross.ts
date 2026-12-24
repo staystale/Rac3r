@@ -14,15 +14,15 @@ function abortCross(slot: TrafficCar, env: DriveEnv) {
   const car = slot.car, centres = env.centres;
   for (const ent of env.ents) {
     if (ent.car === car) continue;
-    const ahead = ent.s - slot.s, lat = ent.off - slot.laneOff;
+    const dir = slot.dir ?? 1, ahead = dir * (ent.s - slot.s), lat = ent.off - slot.laneOff;
     if (Math.sign(lat) !== Math.sign(centres[slot.laneT] - slot.laneOff)
       || Math.abs(lat) > 2.7) continue;
     if (ahead < car.spec.len + 3
-      && ahead > -(car.spec.len + 3 + Math.max(0, ent.v - slot.vAl) * 1.5)) {
+      && ahead > -(car.spec.len + 3 + Math.max(0, dir * ent.v - slot.vAl) * 1.5)) {
       const back = slot.lane;
       slot.lane = slot.laneT;
       slot.laneT = back;
-      slot.ind = Math.sign(centres[back] - slot.laneOff);
+      slot.ind = dir * Math.sign(centres[back] - slot.laneOff);
       break;
     }
   }

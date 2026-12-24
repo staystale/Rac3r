@@ -394,7 +394,8 @@ function driveEnvs(ctx: TrafficCtx, dt: number, ents: TrafficEnt[]): [DriveEnv, 
       minOff: -geom.hw + shoulder + 1.0, maxOff: geom.ownR - 1.0,
       overrun: shoulderOverrun(shoulder) },
     { dt, ents, centres: geom.oncoming, laneCount: geom.oncoming.length,
-      minOff: geom.oppL + 1.0, maxOff: farEdge - 1.0 },
+      minOff: geom.oppL + 1.0, maxOff: farEdge - 1.0,
+      overrun: geom.median == null ? 0 : shoulderOverrun(shoulder) },
   ];
 }
 

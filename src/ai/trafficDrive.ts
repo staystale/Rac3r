@@ -1,7 +1,8 @@
 // ai/trafficDrive.ts: one highway traffic car's step: the lane decisions, the lean away from
 // you and the speed to hold; then it is carried (kinematic) or driven by the real physics.
-import { SPEEDER_HEADWAY, handOf } from "./trafficCtx.ts";
+import { SPEEDER_HEADWAY, geo, handOf } from "./trafficCtx.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
+import { FIX } from "../core/fixes.ts";
 import { crossLanes, leanAway } from "./trafficAcross.ts";
 import { findLead, laneDecisions } from "./trafficLane.ts";
 import type { DriveEnv } from "./trafficLane.ts";
@@ -76,13 +77,17 @@ export function driveOne(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
     return;
   }
   const { lead, gap } = findLead(slot, env.ents);
-  // (the other way's traffic keeps its lane)
+  // (the other way's traffic changes lane as ours does past a central reservation, and keeps its
+  // lane on a road with none)
   if ((slot.dir ?? 1) > 0) {
     laneDecisions(ctx, slot, env, lead, gap);
     crossLanes(ctx, slot, env);
     leanAway(slot, env);
     // (in the nearside lane, edged toward the hard shoulder - ai/trafficYield.ts)
     env = edgeOver(slot, env, ctx.level!._cfg.shoulder, isYielding(slot, env));
+  } else if (FIX.bothways && geo(ctx).median != null) {
+    laneDecisions(ctx, slot, env, lead, gap);
+    crossLanes(ctx, slot, env);
   }
   stepQuirk(slot, env.dt);
   const target = speedTarget(ctx, slot, lead, gap), brakeX = target.brakeX;

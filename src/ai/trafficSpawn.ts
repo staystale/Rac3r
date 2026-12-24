@@ -98,6 +98,8 @@ export function fresh(
     parked: false, kOff: null, kin: false, phys: true, dir, quick: false, quirk: null,
     racer: null, broke: null,
     police: null, rig: false,
+    // (nor the last car's flashes, its moving over or its time stuck)
+    yieldT: 0, edge: 0, flashBy: undefined, stuckGoT: 0,
   });
   // (a new car has no trip - ai/trafficTrips.ts)
   if (slot.trip) slot.trip = null;

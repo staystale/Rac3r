@@ -8,6 +8,7 @@
 // tools/scratch/_trafficsides.mjs, you at ~100 km/h for 120 s: dealt only as a car you passed was
 // put back, and kept behind only while catching you up, no one came past at the traffic's own
 // speed (you passed no one, so no one was put back).
+import { geo } from './trafficCtx.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { setSpeed } from './trafficSpawn.ts';
 import { SPEEDER_KMH, SPEEDER_SHARE, makeSpeeder } from './trafficSpeeder.ts';
@@ -27,7 +28,8 @@ export type Kind = 'cruise' | 'fast' | 'speeder' | 'police' | 'rig' | 'drift' | 
 
 /**
  * The driver a car joining the road is: now and then the police, either way
- * (ai/trafficPolice.ts policeShare); the other way's every other one cruise.
+ * (ai/trafficPolice.ts policeShare); the other way's every other one cruise, or with ?bothways
+ * be any of ours.
  * @param ctx the traffic
  * @param dir its way (+1 yours)
  * @returns its kind
@@ -36,8 +38,9 @@ export function dealKind(ctx: TrafficCtx, dir: number): Kind {
   if (ctx.rnd() < policeShare(ctx)) return 'police';
   // (now and then a lorry, either way - ai/trafficRig.ts)
   if (ctx.rnd() < rigShare(ctx)) return 'rig';
-  if (dir < 0) return 'cruise';
-  if (ctx.rnd() < SPEEDER_SHARE) return 'speeder';
+  if (dir < 0 && !FIX.bothways) return 'cruise';
+  // (none coming at you on a road with no central reservation)
+  if ((dir > 0 || geo(ctx).median != null) && ctx.rnd() < SPEEDER_SHARE) return 'speeder';
   const { driftShare, wobbleShare } = ctx.style.driving;
   if (ctx.rnd() < ctx.style.driving.fastShare) return 'fast';
   // (the odd drivers: no dice rolled for a style without them, so today's rolls are kept)
@@ -63,6 +66,16 @@ export function kindSpeed(ctx: TrafficCtx, kind: Kind): number {
 }
 
 /**
+ * The drunk drivers' levels without the asleep.
+ * @param ctx the traffic
+ * @returns the shares slight, very, asleep
+ */
+function awakeOnly(ctx: TrafficCtx): [number, number, number] {
+  const [slight, very] = ctx.style.driving.drunkMix;
+  return [slight, very, 0];
+}
+
+/**
  * A car just placed made its kind: a quicker driver's cruise raised to the style's fastKmh and
  * put moving at
  * it; a speeder's racing driver; a police car (cruising); a cruising car as it is.
@@ -71,12 +84,14 @@ export function kindSpeed(ctx: TrafficCtx, kind: Kind): number {
  * @param kind the driver
  */
 export function applyKind(ctx: TrafficCtx, slot: TrafficCar, kind: Kind) {
+  // (the other way's drunk drivers with no central reservation: none asleep, coming at you)
+  const isFacing = (slot.dir ?? 1) < 0 && geo(ctx).median == null;
   if (kind === 'speeder') makeSpeeder(ctx, slot);
   else if (kind === 'rig') makeRig(ctx, slot);
   else if (kind === 'tower') makeTower(ctx, slot);
   else if (kind === 'police') makePolice(ctx, slot);
   else if (kind === 'drift' || kind === 'wobble') {
-    slot.quirk = newQuirk(ctx.rnd, kind, ctx.style.driving.drunkMix);
+    slot.quirk = newQuirk(ctx.rnd, kind, isFacing ? awakeOnly(ctx) : ctx.style.driving.drunkMix);
     if (kind === 'drift') {
       slot.vWant -= (slot.quirk.level === 'very' ? VERY_SLOW_KMH : DRIFT_SLOW_KMH) / 3.6;
     }

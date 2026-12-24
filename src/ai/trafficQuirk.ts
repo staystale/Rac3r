@@ -207,6 +207,12 @@ export const shoulderOverrun = (shoulder: number): number =>
 const overrunOf = (slot: TrafficCar, env: DriveEnv): number => slot.quirk?.kind === 'drift'
   && slot.quirk.level !== 'asleep' && slot.laneT === slot.lane && !slot.edge ? env.overrun ?? 0 : 0;
 
+/** That shoulder is at our way's low offsets, and at the other way's high ones. */
+const overLow = (slot: TrafficCar, env: DriveEnv): number =>
+  (slot.dir ?? 1) > 0 ? overrunOf(slot, env) : 0;
+const overHigh = (slot: TrafficCar, env: DriveEnv): number =>
+  (slot.dir ?? 1) > 0 ? 0 : overrunOf(slot, env);
+
 /**
  * An offset held to the carriageway, and to the shoulder a weaving car may be on.
  * @param slot the car
@@ -215,7 +221,7 @@ const overrunOf = (slot: TrafficCar, env: DriveEnv): number => slot.quirk?.kind 
  * @returns the offset, m
  */
 export const clampWeave = (slot: TrafficCar, env: DriveEnv, off: number): number =>
-  Math.max(env.minOff - overrunOf(slot, env), Math.min(env.maxOff, off));
+  Math.max(env.minOff - overLow(slot, env), Math.min(env.maxOff + overHigh(slot, env), off));
 
 /**
  * A line offset held to the carriageway: its lane limits, and a car drifting asleep may go past
@@ -227,8 +233,8 @@ export const clampWeave = (slot: TrafficCar, env: DriveEnv, off: number): number
  */
 export function clampOff(slot: TrafficCar, env: DriveEnv, off: number): number {
   const reach = isSleeping(slot) ? ASLEEP_REACH_M : 0;
-  return Math.max(env.minOff - Math.max(reach, overrunOf(slot, env)),
-    Math.min(env.maxOff + reach, off));
+  return Math.max(env.minOff - Math.max(reach, overLow(slot, env)),
+    Math.min(env.maxOff + Math.max(reach, overHigh(slot, env)), off));
 }
 
 /**
@@ -240,10 +246,10 @@ export function clampOff(slot: TrafficCar, env: DriveEnv, off: number): number {
  * @returns near
  */
 function isNearAlong(slot: TrafficCar, ent: TrafficEnt, env: DriveEnv): boolean {
-  const ahead = ent.s - slot.s;
+  const dir = slot.dir ?? 1, ahead = dir * (ent.s - slot.s);
   if (Math.abs(ahead) <= ALONGSIDE_S_M) return true;
   return !!env.overrun && ahead > 0
-    && ahead < ALONGSIDE_S_M + Math.max(0, slot.vAl - ent.v) * CLOSING_S;
+    && ahead < ALONGSIDE_S_M + Math.max(0, slot.vAl - dir * ent.v) * CLOSING_S;
 }
 
 /**
@@ -260,9 +266,9 @@ export function weaveOff(slot: TrafficCar, env: DriveEnv): number {
   if (quirk.level === 'asleep') return quirk.sleep.dev;
   let wide = quirk.level === 'very' ? quirk.width * Math.sin(quirk.angle)
     : quirk.width * Math.sin(2 * Math.PI * quirk.clock / quirk.period + quirk.phase);
-  const over = overrunOf(slot, env),
-    low = Math.min(0, env.minOff + (over ? -over : EDGE_KEEP_M) - slot.laneOff),
-    high = Math.max(0, env.maxOff - EDGE_KEEP_M - slot.laneOff);
+  const lowOver = overLow(slot, env), highOver = overHigh(slot, env),
+    low = Math.min(0, env.minOff - (lowOver || -EDGE_KEEP_M) - slot.laneOff),
+    high = Math.max(0, env.maxOff + (highOver || -EDGE_KEEP_M) - slot.laneOff);
   wide = Math.max(low, Math.min(high, wide));
   for (const ent of env.ents) {
     const gap = ent.off - slot.laneOff;
