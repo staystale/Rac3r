@@ -283,3 +283,8 @@ two smaller classes. 4. RX Lites: add similar cars from across classes. 5. touri
 plus some one-make cups (Clio Cup, Yaris, Ka) on smaller tracks. 6. only F2 and F1: no F3 / F4 /
 Ford classes. 7. parody names. 8. web reads for car figures allowed (generic User-Agent). The cars
 and the new names approved.
+
+## OWNER 12-24 ADDITION: PORSCHES
+At least one PORSCHE among the ARDS test car choices (the road `porch-911-992` exists, plus `porch-gt3r` GT and `porch-962c` proto);
+a couple more PORSCHE ROAD CARS; and a PORSCHE ONE-MAKE CUP (the real cup championship) as a touring one-make class - cup cars as race
+versions of a Porch road car where one exists (the cheap route). Plan them in the touring one-make cups chunk.
