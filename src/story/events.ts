@@ -1,5 +1,5 @@
 // story/events.ts - THE SHARED EVENTS TABLE (?storyevents; owner 12-24; docs/specs/
-// story-events-table.md): the 18 FIXED events of the first list as data - kind, venues and
+// story-events-table.md): the FIXED events of the first list as data - kind, venues and
 // rounds, the car bracket (adjacent class bands of one type), rivals, the driver mix, licence,
 // rep lock - and what they derive: the pool, the laps, the fee and the prizes (story/payout.ts,
 // the one pay rule). Data and pure lookups only: no DOM, no save. Nothing starts from here yet.

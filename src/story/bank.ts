@@ -131,9 +131,9 @@ export function loanCut(save: StorySave, prize: number): number {
 }
 
 /**
- * Takes the loan's share from a prize (one call per event paid). Not wired into results yet:
- * Story events pay no prizes. The share is never more than what is owed; one event of the term is
- * used up; a loan paid in full goes away. Past the term (left 0) the share still comes.
+ * Takes the loan's share from a prize (one call per event paid). The share is never more than
+ * what is owed; one event of the term is used up; a loan paid in full goes away. Past the term
+ * (left 0) the share still comes.
  * @param save the save, changed in place (the money is NOT added: the caller adds what is kept)
  * @param prize pounds won
  * @returns what the player keeps of it
