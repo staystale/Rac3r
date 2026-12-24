@@ -51,6 +51,11 @@ interface Tandem extends BracketState {
 
 let tandem: Tandem | null = null;
 
+/** Forgets the last bracket: a new qualifying begins. */
+export function clearTandem(): void {
+  tandem = null;
+}
+
 /** @returns the battle after the last decided one, or null */
 function nextBattle(state: Tandem): Battle | null {
   return state.flat.find((each) => each.winner < 0 && each.a >= 0 && each.b >= 0) ?? null;

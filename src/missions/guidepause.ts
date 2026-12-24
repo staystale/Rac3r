@@ -13,7 +13,12 @@ let isSilenced = false;
 
 /** Silences the game's sounds while a mission's card is up, and brings them back after it. */
 export function syncInstructionSilence(): void {
-  if (!FIX.tcmissions2 || shared.paused) return;
+  if (!FIX.tcmissions2) return;
+  // (the pause menu brings the sound back as it closes: a card still up is silenced again then)
+  if (shared.paused) {
+    isSilenced = false;
+    return;
+  }
   const wantSilence = missionRunning() && shared.guide.active;
   if (wantSilence === isSilenced) return;
   isSilenced = wantSilence;

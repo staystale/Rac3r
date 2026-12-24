@@ -11,7 +11,7 @@ import { isLongBox } from './coneLong.ts';
 import { stepTape } from "./coneTape.ts";
 import { keepsSliding, slideOnGround } from './coneGround.ts';
 import { notePartSlide, setSoundClock } from '../crashqueue.ts';
-import { OBJ_CELL, cellKey, collideObjects } from "./coneGrid.ts";
+import { OBJ_CELL, cellKey, collideObjects, fileAtRest } from "./coneGrid.ts";
 import { joinAwake, sleepRested, stillAtRest, wakeIfStirred } from "./coneSleep.ts";
 import type { ConesCtx, Loose, ConeCar } from './coneTypes.ts';
 
@@ -176,6 +176,15 @@ function fenceStop(obj: Loose) {
 }
 
 /**
+ * Files an object that was only pushed aside, given no speed, where it is now, so it can sleep.
+ * @param ctx the cones context
+ * @param obj the object
+ */
+function fileIfOnlyPushed(ctx: ConesCtx, obj: Loose): void {
+  if (!obj.vx && !obj.vy) fileAtRest(ctx, obj);
+}
+
+/**
  * Move one object for the step and test it against every car if it is moving.
  * @param ctx the cones context
  * @param obj the object
@@ -208,6 +217,7 @@ function stepObject(ctx: ConesCtx, obj: Loose, cars: ConeCar[], dt: number, newT
     for (let carIndex = 0; carIndex < cars.length; carIndex++)
       hitByCar(ctx, obj, cars[carIndex], newTyres);
     obj._restX = undefined;
+    fileIfOnlyPushed(ctx, obj);
   } else { obj._restX = obj.x; obj._restY = obj.y; obj._restCk = obj._ck; }
 }
 

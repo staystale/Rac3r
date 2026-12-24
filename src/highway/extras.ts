@@ -110,16 +110,17 @@ function addSlipSigns(level: HwLevel, i: number, pointAt: (i: number, off: numbe
  * @param start the slip's first point {x, y, rot}
  * @param len slip length in metres
  * @param away degrees off the motorway at the end
+ * @param hand 1, or -1 on a right-hand road (its slips turn off the other way)
  * @returns the line, a point every 10 m
  */
-function slipCentreline(start: HwPose, len: number, away: number): Point[] {
+function slipCentreline(start: HwPose, len: number, away: number, hand: number): Point[] {
   let x = start.x,
     y = start.y,
     heading = start.rot;
   const line: Point[] = [[x, y]];
   for (let along = 10; along <= len; along += 10) {
     heading =
-      start.rot -
+      start.rot - hand *
       ((SLIP_DEG * Math.min(1, along / 60) +
         (away - SLIP_DEG) * ease((along - 80) / Math.max(1, len - 80))) *
         Math.PI) /
@@ -226,8 +227,9 @@ function buildSlip(level: HwLevel, i: number, dist: number, pointAt: (i: number,
   const len = type === 'long' ? SLIP_LONG[0] + rand() * (SLIP_LONG[1] - SLIP_LONG[0]) : SLIP_LEN;
   // degrees off the motorway at the end: a long one bends away, off screen
   const away = type === "long" ? 18 + rand() * 22 : SLIP_DEG;
-  const start = pointAt(i, -halfWidth), rot = start.rot - SLIP_DEG * Math.PI / 180;
-  const line = slipCentreline(start, len, away);
+  const start = pointAt(i, -halfWidth), hand = state.hand ?? 1;
+  const rot = start.rot - hand * SLIP_DEG * Math.PI / 180;
+  const line = slipCentreline(start, len, away, hand);
   const [x, y] = line[line.length - 1];
   const prop = mark({
     kind: "slip",

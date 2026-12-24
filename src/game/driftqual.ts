@@ -10,8 +10,8 @@ import { finishRun, newRun, readDriftCar, stepRun } from '../ai/driftRun.ts';
 import { splitOf } from '../ai/driftJudge.ts';
 import { startHeld } from './order.ts';
 import { readyPlayerCar } from './driftstart.ts';
-import { noteTandemReset, startTandem, stepTandem, stepTandemRun, tandemHud, tandemInfo }
-  from './tandem.ts';
+import { clearTandem, noteTandemReset, startTandem, stepTandem, stepTandemRun, tandemHud,
+  tandemInfo } from './tandem.ts';
 import { holdRace, loadingNow } from './loading.ts';
 import { startAiRun, stepAiRunFor } from './driftsim.ts';
 import { noteFieldBest } from './driftdeal.ts';
@@ -84,6 +84,7 @@ function rowOf(car: AiEntry['car'], player: boolean): ResultRow {
  */
 export function startDriftQual(): void {
   qual = null;
+  clearTandem();
   if (!driftQualOn()) return;
   const field = game.ai.splice(0), spawn = LEVEL.spawn;
   game.poleCar = null;

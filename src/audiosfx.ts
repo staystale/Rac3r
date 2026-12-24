@@ -12,6 +12,7 @@
 // 'money' / 'buy' / the story trophy where the results screen, the shop and the trophies get code.
 // The MENU family (tap, back, toggle, confirm, reset) plays from menu/widgets.ts addButton by the
 // button's label (menuSoundOf), as the press flashes; sliders have no sound.
+import { onAudioReset } from './audioreset.ts';
 import { audioRandom } from './audiorandom.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
@@ -326,6 +327,10 @@ export async function loadSfxBank(ctx: BaseAudioContext, bank: SfxBank = new Map
 /** The started one-shots still playing, oldest first (the list is capped at STARTED_MAX). */
 const STARTED: StartedVoice[] = [];
 const STARTED_MAX = 32;
+// (a replaced context's never end: let go of them)
+onAudioReset(() => {
+  STARTED.length = 0;
+});
 // s a followed level takes to settle (no zipper noise)
 const FOLLOW_TC_S = 0.05;
 

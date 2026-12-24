@@ -103,7 +103,7 @@ function recallAfterReset(nowS: number): void {
 }
 
 /**
- * Loads the phrases and clips (once per level object; again after a failed try).
+ * Loads the phrases and clips (once a visit to the page; again after a failed try).
  * @param nowS the clock, s
  */
 function ensureLoaded(nowS: number): void {

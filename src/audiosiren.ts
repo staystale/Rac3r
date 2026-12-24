@@ -72,6 +72,25 @@ export function buildSirenVoice(ctx: BaseAudioContext, out: AudioNode, loop: Aud
   return { carrier, tone: voiceTone, level, pan, isSounding: false };
 }
 
+// the live voices and their context (one page listener, whichever context plays)
+let liveSirens: { ctx: BaseAudioContext; voices: SirenVoice[] } | null = null;
+let isListening = false;
+
+/**
+ * Keeps these voices as the ones that go quiet when the page is hidden.
+ * @param ctx their audio context
+ * @param voices the voices
+ */
+function quietWhenHidden(ctx: BaseAudioContext, voices: SirenVoice[]): void {
+  liveSirens = { ctx, voices };
+  if (isListening || typeof document === 'undefined') return;
+  isListening = true;
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden || !liveSirens) return;
+    for (const voice of liveSirens.voices) silenceSiren(voice, liveSirens.ctx.currentTime);
+  });
+}
+
 /**
  * Builds the siren voices (SIREN_VOICES), silent, each starting a third of the loop on from the
  * last so two are never in step; in a page, they fall silent while it is hidden (no frame runs
@@ -87,12 +106,7 @@ export function buildSirens(ctx: BaseAudioContext, out: AudioNode,
   for (let i = 0; i < SIREN_VOICES; i++) {
     voices.push(buildSirenVoice(ctx, out, loop, i * loop.duration / 3));
   }
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) return;
-      for (const voice of voices) silenceSiren(voice, ctx.currentTime);
-    });
-  }
+  quietWhenHidden(ctx, voices);
   return voices;
 }
 

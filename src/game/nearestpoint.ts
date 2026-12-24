@@ -2,7 +2,8 @@
 // recovery tracking (game/session.ts) read every point of the lap every sim step - on SPIKES
 // PEAK's 12 km of points 0.5-0.8 ms a frame (tools/scratch/_spikesperf.mjs). The same answer as
 // that scan: the nearest by squared distance, the lowest index among equals; rings of cells
-// searched outward until no unsearched cell can hold a nearer point.
+// searched outward until no unsearched cell can hold a nearer point. Far from the lap the rings
+// hold more cells than the lap has points: there every point is read instead.
 import type { Subtrack } from '../world/types.ts';
 
 // m: a cell of the point grid
@@ -39,6 +40,25 @@ function gridOf(sub: Subtrack) {
 }
 
 /**
+ * The nearest point by reading every one: the quicker way for a place far from the lap.
+ * @param pts the lap's points
+ * @param x world x, m
+ * @param y world y, m
+ * @returns its index and squared distance, m^2
+ */
+function scanPoints(pts: Subtrack['pts'], x: number, y: number) {
+  let best = -1, bestD2 = Infinity;
+  for (let index = 0; index < pts.length; index++) {
+    const dist2 = (x - pts[index].x) ** 2 + (y - pts[index].y) ** 2;
+    if (dist2 < bestD2) {
+      bestD2 = dist2;
+      best = index;
+    }
+  }
+  return { index: best, dist2: bestD2 };
+}
+
+/**
  * The lap's point nearest a place: the one with the least squared distance, the lowest index
  * among equals (as a scan of every point in order).
  * @param sub the lap
@@ -64,6 +84,8 @@ export function nearestPointIndex(sub: Subtrack, x: number, y: number) {
     }
   };
   for (let ring = 0; ring <= most; ring++) {
+    // (the cells searched so far: a square of rings)
+    if ((2 * ring - 1) ** 2 > pts.length && ring > 1) return scanPoints(pts, x, y);
     for (let step = -ring; step <= ring; step++) {
       look(col + step, row - ring);
       if (ring) look(col + step, row + ring);

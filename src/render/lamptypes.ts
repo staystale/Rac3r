@@ -8,7 +8,7 @@
 /** A vehicle's headlights: lamps across (share of half its width), reach and half spread (m). */
 export interface LampType { across: number; reachM: number; halfM: number }
 
-// a car's: the shared beam's reach and spread (render/light.ts BEAM_REACH_M, BEAM_HALF_M), its
+// a car's: the shared beam's reach and spread, its
 // lamps near the nose's corners
 const CAR: LampType = { across: 0.74, reachM: 32, halfM: 9 };
 // by kind (cars.ts spec.kind): high mounted and far on the big ones, small and short on the tractor

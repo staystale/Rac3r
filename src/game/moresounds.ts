@@ -31,7 +31,6 @@ import type { Prop } from '../world/types.ts';
 // (J1). Sporty is the car's class (carclass.ts): a rally, RX or drift family; a sports,
 // lightweight, supercar, muscle or kit car, or a racing formula; or a hot band (" Sport": the hot
 // hatches and saloons)
-// saloons)
 const SPORTY_FAMILIES = new Set(['rally', 'rx', 'drift']);
 const SPORTY_TYPES = new Set(['Sports', 'Lightweight', 'Supercar', 'Muscle', 'Kit car', 'Group B',
   'Group C', '4WD turbo', 'Super 1600', 'RX Lites', 'GT3', 'BTCC', 'F1', 'F2', 'LMP1']);

@@ -19,9 +19,9 @@ import type { HeftBody } from '../audiorollheft.ts';
 import { isSirenQuiet } from './sirens.ts';
 import { noteReportSound } from '../reportsound.ts';
 
-// ms and m within which two notes are one collision (both cars note it): the louder is heard
+// ms and m within which two notes are one collision (both cars note it): the first is heard
 const SAME_HIT_MS = 120, SAME_HIT_M = 6;
-// the recent impacts heard: [ms, x, y, size]
+// the recent impacts heard: [ms, x, y]
 const RECENT: number[][] = [];
 // the frame's lists (reused)
 const EVENTS: CrashEvent[] = [];

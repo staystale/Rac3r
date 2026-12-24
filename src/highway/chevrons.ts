@@ -63,6 +63,8 @@ export function layRoadChevron(ctx: DressCtx, addLoose: (obj: LevelObj, dist: nu
   const dir = Math.sign(curv), side = -dir;
   if (isInBay(ctx, dist, side)) return;
   const pos = pointAt(i, side * (halfWidth + BOARD_OUT_M));
-  addLoose({ kind: 'chevron', x: pos.x, y: pos.y, rot: pos.rot + (dir * Math.PI) / 2,
+  // (the arrows the way the road turns: a right-hand road's bends are mirrored)
+  const turn = dir * (ctx.state.hand ?? 1);
+  addLoose({ kind: 'chevron', x: pos.x, y: pos.y, rot: pos.rot + (turn * Math.PI) / 2,
     paint: COL.signWhite }, dist);
 }

@@ -38,11 +38,6 @@ import { trackCanvas } from '../core/memorybudget.ts';
 // the night's dark at darkness 1 this opaque (the darkest patches still show the track's shape
 // faintly); its colour is the sky's (world/daylight.ts: blue-black, or a sunrise / sunset)
 const NIGHT_ALPHA = 0.9;
-// a car's headlight beam as the light's reach reckons it (the beams themselves are each
-// vehicle's own: render/lamptypes.ts): start ahead of the centre, reach, half spread, m
-const BEAM_START_M = 1.8, BEAM_REACH_M = 32, BEAM_HALF_M = 9;
-// a headlight's sideways offset from the centre line, m, as the light's reach reckons it
-const LAMP_SIDE_M = 0.7;
 // how much of the dark one headlight rubs out at its brightest (two overlap to ~0.84)
 const BEAM_STRENGTH = 0.6;
 // a lamp's glow at night: its radius, m, and its strength at darkness 1; a tail light's share of
@@ -433,6 +428,17 @@ interface LampPasses {
 }
 
 /**
+ * How far a vehicle's own headlight beams reach from its centre: from its nose, to their far
+ * corners (render/lamptypes.ts).
+ * @param car the car
+ * @returns m
+ */
+function beamReachM(car: RenderCar): number {
+  const own = lampTypeOf(car.spec.kind);
+  return Math.hypot(car.spec.len / 2 + own.reachM, own.across * car.spec.wid / 2 + own.halfM);
+}
+
+/**
  * Rubs a car's headlight beams out of the dark (a broken lamp has none).
  * @param painter the light map and the mapping
  * @param beam the beam picture
@@ -446,7 +452,7 @@ function drawBeams(painter: PoolPainter, beam: HTMLCanvasElement, car: RenderCar
   // the car's own lamps - at its nose, its reach and spread (render/lamptypes.ts)
   const own = lampTypeOf(car.spec.kind);
   const reach = own.reachM * scale;
-  if (!painter.isNear(artX(car.x), artY(car.y), reach)) return;
+  if (!painter.isNear(artX(car.x), artY(car.y), beamReachM(car) * scale)) return;
   const along = reach / PICTURE_PX;
   const across = (2 * own.halfM * scale) / PICTURE_PX;
   const startM = car.spec.len / 2;
@@ -524,11 +530,10 @@ function drawReverseBeams(painter: PoolPainter, beam: HTMLCanvasElement, car: Re
  */
 function carLightReachM(car: RenderCar): number {
   const halfLen = car.spec.len / 2, halfWid = car.spec.wid / 2;
-  const beams = Math.hypot(BEAM_START_M + BEAM_REACH_M, LAMP_SIDE_M + BEAM_HALF_M);
   const reversing = Math.hypot(halfLen + REVERSE_BEAM_REACH_M, halfWid + REVERSE_BEAM_HALF_M);
   const glows = Math.hypot(halfLen, halfWid) + 1
     + Math.max(GLOW_M, BAR_GLOW_M, FLASHER_GLOW_M, BRAKE_GLOW_M);
-  return Math.max(beams, reversing, glows);
+  return Math.max(beamReachM(car), reversing, glows);
 }
 
 /**

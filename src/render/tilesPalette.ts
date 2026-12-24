@@ -50,7 +50,6 @@ function collectPalette(helpers: PaletteHelpers, withUi = true) {
     const tint = parseCol(helpers.PUDDLE_TINT[surfaceId]); if (tint) pal.push(over(base, tint));
   }
   if (!withUi) return pal;
-  if (!withUi) return pal;
   for (const value of Object.values(COL)) {
     const colour = parseCol(value);
     if (colour && colour[3] >= 0.999) pal.push(colour.slice(0, 3));

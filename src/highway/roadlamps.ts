@@ -29,7 +29,7 @@ const NEAR_ALONG_M = 40, NEAR_POINTS = 60;
 /** The parts of highway/dress.ts's dress context the lamps use. */
 interface DressContext {
   level: { lamps: Prop[]; props: Prop[]; _cfg?: { oncoming?: string } };
-  state: { keep: KeepRect[] };
+  state: { keep: KeepRect[]; hand?: number };
   halfWidth: number;
   road: { x: number; y: number; s: number; sideOff?: number }[];
   firstIdx: number;
@@ -95,8 +95,10 @@ export function layRoadLamps(ctx: DressContext): void {
     if (!isClearOfRoad(ctx, i, pos.x, pos.y) || blocked(state.keep, pos.x, pos.y, ROAD_CLEAR_M))
       continue;
     if (!isClearOfScenery(level.props, dist, pos.x, pos.y)) continue;
-    // the arm reaches back across the post's offset, toward the road
-    const armX = side * Math.sin(pos.rot), armY = -side * Math.cos(pos.rot);
+    // the arm reaches back across the post's offset, toward the road (a right-hand road's offsets
+    // are mirrored: hwtypes.ts HwState.hand)
+    const across = side * (state.hand ?? 1);
+    const armX = across * Math.sin(pos.rot), armY = -across * Math.cos(pos.rot);
     level.lamps.push({ kind: 'streetlight', x: pos.x, y: pos.y, rot: Math.atan2(armY, armX),
       _s: dist });
   }

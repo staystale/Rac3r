@@ -93,7 +93,8 @@ function recordStep(): void {
       run.rec ??= newTape(carId);
       recordTape(run.rec, stage.t, pose);
     } else if (stage.state === 'done' && run.rec) {
-      finishTape(run.rec, stage.t);
+      // (its penalties in it, as the BEST time's: game/rules.ts keepStageBest)
+      finishTape(run.rec, stage.last ?? stage.t);
       run.rec = null;
     } else run.rec = null;
     return;
