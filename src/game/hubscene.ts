@@ -186,32 +186,32 @@ export function snapOnVehicle(): boolean {
 /** @returns how long your vehicle is on the screen now (css px) */
 export const vehicleLengthPx = (): number => game.car.spec.len * basePpm() * (current?.zoom ?? 1);
 
-// the zoom the TYRE RACK looks at one stack with (a stack fills about a fifth of the free part)
-const STACK_ZOOM = 2.6;
+// TYRE RACK: the metres kept clear around the rack's stacks, and the closest the view comes
+const RACK_PAD_M = 2.5, RACK_ZOOM_MAX = 2;
 
 /**
- * TYRE RACK (in the garage): eases the view to one stack of the rack, big, in the free part of
- * the screen.
- * @param index the rack place (0 is the oldest)
+ * TYRE RACK (in the garage): eases the view to the whole rack - every stack in view - in the free
+ * part of the screen, zooming out only as far as that needs.
  * @param sets how many sets the rack holds
  * @param area the part of the screen the panel leaves free
  */
-export function focusStack(index: number, sets: number, area: Free): void {
-  const spot = rackSpots(Math.max(1, sets))[index];
-  if (!spot) return;
-  const screen = { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H };
-  ease(current ?? viewAt(game.car, GARAGE_ZOOM, screen),
-    viewAt({ x: spot[0], y: spot[1] }, STACK_ZOOM, area), () => undefined);
+export function frameRack(sets: number, area: Free): void {
+  const spots = rackSpots(Math.max(1, sets)), columns = spots.map((spot) => spot[0]);
+  const rows = spots.map((spot) => spot[1]), ppm = basePpm();
+  const width = Math.max(...columns) - Math.min(...columns) + 2 * RACK_PAD_M;
+  const height = Math.max(...rows) - Math.min(...rows) + 2 * RACK_PAD_M;
+  const zoom = Math.max(ZOOM_MIN, Math.min(RACK_ZOOM_MAX, area.w / (ppm * width),
+    area.h / (ppm * height)));
+  const middle = { x: (Math.max(...columns) + Math.min(...columns)) / 2,
+    y: (Math.max(...rows) + Math.min(...rows)) / 2 };
+  ease(current ?? viewAt(game.car, GARAGE_ZOOM, { x: 0, y: 0, w: shared.renderer.W,
+    h: shared.renderer.H }), viewAt(middle, zoom, area), () => undefined);
 }
 
-/**
- * Eases the view back on the vehicle, as the garage holds it (TYRE RACK: in the part of the
- * screen the panel leaves free; left: the whole screen).
- * @param area the free part of the screen (none: the whole screen)
- */
-export function focusCar(area?: Free): void {
+/** Eases the view back on the vehicle, as the garage holds it (the whole screen). */
+export function focusCar(): void {
   const car = game.car, screen = { x: 0, y: 0, w: shared.renderer.W, h: shared.renderer.H };
-  ease(current ?? viewAt(car, GARAGE_ZOOM, screen), viewAt(car, GARAGE_ZOOM, area ?? screen),
+  ease(current ?? viewAt(car, GARAGE_ZOOM, screen), viewAt(car, GARAGE_ZOOM, screen),
     () => undefined);
 }
 

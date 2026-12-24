@@ -126,11 +126,11 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   const heading = addElement(panel, 'div', '', 'sub'), rackHost = addElement(panel, 'div', '');
   heading.style.cssText += ';opacity:1;letter-spacing:.1em;margin-bottom:6px';
   const hub = menu.api.hub;
-  // the rack place selected (none: the view is on the vehicle and the set fitted)
+  // the rack place selected (none: no stack is marked)
   let selected: number | null = null;
-  // (the scene behind looks at the selected stack, or the vehicle, in the part of the screen the
-  // panel leaves free; the list of sets scrolls inside a panel kept to PANEL_SHARE of the screen
-  // in portrait, or the hub's left column in landscape, so the view keeps the rest)
+  // (the scene behind frames the whole rack, the selected stack marked, in the part of the
+  // screen the panel leaves free; the list of sets scrolls inside a panel kept to PANEL_SHARE of
+  // the screen in portrait, or the hub's left column in landscape, so the view keeps the rest)
   const frame = () => {
     if (!hub || !save) return;
     const screen = hub.size();
@@ -143,8 +143,7 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
     }
     const area = freeBeside(panel.getBoundingClientRect(), screen);
     hub.pickStack(selected);
-    if (selected === null) hub.focusCar(area);
-    else hub.focusStack(selected, save.rack?.length ?? 0, area);
+    hub.frameRack(save.rack?.length ?? 0, area);
   };
   const repaint = () => {
     const owned = save ? ownedOfModel(save, carId) : undefined;
@@ -155,7 +154,7 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
     const set = setOnCar(owned);
     onCar.textContent = 'ON THE CAR: ' + tyreOf(set.tyre).name.toUpperCase() + ' · '
       + Math.round(meanWear(set) * 100) + '% WORN';
-    // (a fit or a sale changes the rack: the view goes back to the vehicle)
+    // (a fit or a sale changes the rack: no stack stays marked)
     const changed = () => {
       selected = null;
       repaint();

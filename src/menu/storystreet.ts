@@ -4,14 +4,13 @@
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { addDriversFact, addFact, addGoRow, carToDrive, fitOfferList, fitShortScreen,
-  offerGrid } from './storyhwrun.ts';
+import { addDriversFact, addFact, addGoRow, addLiveFact, carToDrive, fitOfferList,
+  fitShortScreen, offerGrid, showOfferEnded, timeOfDayWords, watchOffer } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
-import { hourText } from '../world/clock.ts';
 import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetOffers, streetTune, takeFee } from '../story/streetrace.ts';
 import { isLocked } from '../story/runcosts.ts';
@@ -163,7 +162,7 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
   addFact(box, 'TRAFFIC', trafficWords(version.traffic) + ' · LITTER ' + litterWords(
     version.litter));
   addDriversFact(box, version);
-  addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
+  addLiveFact(box, 'TIME OF DAY', () => timeOfDayWords(version));
   addFact(box, 'PAID PLACES', paidWords(version));
   addFact(box, 'PRIZES', prizeWords(version));
   addFact(box, 'ENTRY', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
@@ -192,6 +191,8 @@ export function showStreetRace(menu: Menu, version: StreetVersion, back: () => v
   // and BACK stay in view)
   if (compact) fitShortScreen(panel, facts);
   addRaceFacts(facts, version, car, paid);
+  watchOffer(facts, version, offers, (next) => showStreetRace(menu, next, back),
+    () => showOfferEnded(menu, back, true));
   addElement(panel, 'div', compact ? 'THE FEE IS PAID ONCE. QUITTING KEEPS THE OFFER.'
     : 'THE FEE IS PAID ONCE, NO REFUND. QUITTING KEEPS THE OFFER. IF THEY GET AWAY THE RACE '
     + 'ENDS UNPAID: RESTART INSTEAD. DAMAGE AND FINES COST.', 'sub');

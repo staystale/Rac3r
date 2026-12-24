@@ -63,11 +63,10 @@ export interface HubApi {
   leave: () => void;   // the hub ends and the main menu's race comes back
   vehicleAt: () => { x: number; y: number };   // where your vehicle is on screen
   vehicleLengthPx: () => number;   // how long it is on screen
-  // TYRE RACK: the view looks at one stack (big, in the free rectangle) or at the vehicle, and the
-  // stack looked at is marked in the scene
-  focusStack: (index: number, sets: number,
-    area: { x: number; y: number; w: number; h: number }) => void;
-  focusCar: (area?: { x: number; y: number; w: number; h: number }) => void;
+  // TYRE RACK: the view frames the whole rack in the free rectangle (focusCar: back on the
+  // vehicle), and the stack looked at is marked in the scene
+  frameRack: (sets: number, area: { x: number; y: number; w: number; h: number }) => void;
+  focusCar: () => void;
   pickStack: (index: number | null) => void;
   snapClose: () => boolean;   // the view jumps close in on it (zoomOut eases it back)
   screenAt: (worldX: number, worldY: number) => { x: number; y: number };

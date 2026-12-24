@@ -120,8 +120,18 @@ export function addPauseClock(row: HTMLElement): void {
   if (clock) row.appendChild(clock);
 }
 
-// ms between a live clock's redraws
+// ms between a live display's redraws
 const LIVE_MS = 1000;
+
+/**
+ * Runs a redraw every second until it says it is done (its element has left the page).
+ * @param tick the redraw; false stops the timer
+ */
+export function everySecond(tick: () => boolean): void {
+  const timer = setInterval(() => {
+    if (!tick()) clearInterval(timer);
+  }, LIVE_MS);
+}
 
 /**
  * Adds the same alarm clock somewhere that stays on screen (the Story home), redrawn every
@@ -134,14 +144,12 @@ export function addLiveClock(parent: HTMLElement, cls = ''): void {
   if (!clock) return;
   if (cls) clock.classList.add(cls);
   parent.appendChild(clock);
-  const timer = setInterval(() => {
+  everySecond(() => {
     const next = makeClock();
-    if (!clock || !clock.isConnected || !next) {
-      clearInterval(timer);
-      return;
-    }
+    if (!clock || !clock.isConnected || !next) return false;
     if (cls) next.classList.add(cls);
     clock.replaceWith(next);
     clock = next;
-  }, LIVE_MS);
+    return true;
+  });
 }

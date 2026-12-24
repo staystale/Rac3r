@@ -5,6 +5,7 @@
 // you go; resets are free (every Story event: only damage costs).
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
+import { everySecond } from './pauseclock.ts';
 import { homeCar } from './storycars.ts';
 import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { isCompactMenu } from './panelrow.ts';
@@ -39,11 +40,13 @@ function offers(): HighwayVersion[] {
 /**
  * Time left on an offer in words.
  * @param expires when it times out, ms since 1970
- * @returns e.g. "3H 20M"
+ * @returns e.g. "3H 20M 05S"
  */
-function timeLeft(expires: number): string {
-  const minutes = Math.max(0, Math.ceil((expires - Date.now()) / 60000));
-  return Math.floor(minutes / 60) + 'H ' + String(minutes % 60).padStart(2, '0') + 'M';
+export function timeLeft(expires: number): string {
+  const seconds = Math.max(0, Math.ceil((expires - Date.now()) / 1000));
+  const two = (value: number) => String(value).padStart(2, '0');
+  return Math.floor(seconds / 3600) + 'H ' + two(Math.floor(seconds / 60) % 60) + 'M '
+    + two(seconds % 60) + 'S';
 }
 
 /** @returns the car you would drive: the one at home, as you own it */
@@ -94,10 +97,77 @@ export function addDriversFact(box: HTMLElement, version: HighwayVersion): void 
  * @param name the left words
  * @param value the right words
  */
-export function addFact(box: HTMLElement, name: string, value: string): void {
+export function addFact(box: HTMLElement, name: string, value: string): HTMLElement {
   const row = addElement(box, 'div', '', 'prow');
   addElement(row, 'div', name).style.cssText = 'flex:1;font-size:12px';
-  addElement(row, 'div', value).style.cssText = 'font-size:12px;color:' + MENU_COL.good;
+  const words = addElement(row, 'div', value);
+  words.style.cssText = 'font-size:12px;color:' + MENU_COL.good;
+  return words;
+}
+
+/**
+ * A fact whose words are read again every second while it is on the page.
+ * @param box the list
+ * @param name the left words
+ * @param words the right words, now
+ */
+export function addLiveFact(box: HTMLElement, name: string, words: () => string): void {
+  const value = addFact(box, name, words());
+  everySecond(() => {
+    if (value.isConnected) value.textContent = words();
+    return value.isConnected;
+  });
+}
+
+/**
+ * The time of day of a run: the game clock's hour now (a run starts at the live time), and
+ * whether it is dark; the fixed first run keeps its own.
+ * @param version the run (or race)
+ * @returns e.g. "DAY 16:45"
+ */
+export function timeOfDayWords(version: { isFirst: boolean; hour: number; isNight: boolean }):
+string {
+  const now = version.isFirst ? version : clockNow();
+  return (now.isNight ? 'NIGHT ' : 'DAY ') + hourText(now.hour);
+}
+
+/**
+ * Keeps an offer's panel true while it is open: when the offer times out, or the day turns to
+ * night (or back), which changes the run and its pay, the panel is drawn again - from the offer's
+ * fresh version, or as ended.
+ * @param anchor an element of the panel (the timer stops when it leaves the page)
+ * @param version the offer shown
+ * @param fresh the offers standing now
+ * @param redraw draws the panel for a version
+ * @param ended draws the offer-ended panel
+ */
+export function watchOffer<V extends { key: number; expires: number; isFirst: boolean;
+  isNight: boolean }>(anchor: HTMLElement, version: V, fresh: () => V[], redraw: (next: V) => void,
+  ended: () => void): void {
+  everySecond(() => {
+    if (!anchor.isConnected) return false;
+    if (version.isFirst) return true;
+    if (version.expires && Date.now() >= version.expires) ended();
+    else if (clockNow().isNight !== version.isNight) {
+      const next = fresh().find((each) => each.key === version.key);
+      if (next) redraw(next);
+      else ended();
+    } else return true;
+    return false;
+  });
+}
+
+/**
+ * The panel for an offer that has timed out.
+ * @param menu the menu context
+ * @param back where BACK goes
+ * @param wide a wide pane
+ */
+export function showOfferEnded(menu: Menu, back: () => void, wide: boolean): void {
+  const panel = pane(menu, wide);
+  addElement(panel, 'h2', 'OFFER ENDED');
+  addElement(panel, 'div', 'THIS OFFER HAS ENDED. NEW ONES ARE ON OFFER', 'sub');
+  addButton(menu, panel, '◀ BACK', back);
 }
 
 /**
@@ -165,9 +235,20 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
     'sub');
   const grid = offerGrid(panel, list.length);
   for (const version of list) {
-    rowButton(menu, grid, version.name, [version.km + ' KM', 'PAYS ' + pounds(version.pay),
-      timeLeft(version.expires) + ' LEFT'].join('\n'), () => showRunPanel(menu, version,
+    const words = () => [version.km + ' KM', 'PAYS ' + pounds(version.pay),
+      timeLeft(version.expires) + ' LEFT'].join('\n');
+    const card = rowButton(menu, grid, version.name, words(), () => showRunPanel(menu, version,
       () => showHighwayRun(menu, back)), 'cat go pick');
+    const note = card.querySelector('.k');
+    everySecond(() => {
+      if (!card.isConnected || !note) return false;
+      if (Date.now() < version.expires && clockNow().isNight === version.isNight) {
+        note.textContent = words();
+        return true;
+      }
+      showHighwayRun(menu, back);
+      return false;
+    });
   }
   addButton(menu, panel, '◀ BACK', back);
 }
@@ -242,11 +323,13 @@ function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): vo
   addFact(box, 'TRAFFIC', trafficWords(version.traffic));
   addFact(box, 'LITTER', litterWords(version.litter));
   addDriversFact(box, version);
-  addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
+  addLiveFact(box, 'TIME OF DAY', () => timeOfDayWords(version));
   if (version.target) addFact(box, 'TARGET', clockText(version.target));
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
   addFact(box, 'REP FOR A FINISH', '+' + version.rep);
-  if (version.expires) addFact(box, 'OFFER ENDS IN', timeLeft(version.expires));
+  if (version.expires) addLiveFact(box, 'OFFER ENDS IN', () => timeLeft(version.expires));
+  watchOffer(box, version, offers, (next) => showRunPanel(menu, next, back),
+    () => showOfferEnded(menu, back, compact));
   addElement(panel, 'div', ruleWords(version, compact), 'sub');
   addGoRow(menu, panel, { text: 'START RUN ▶', run: () => startRun(menu, version, car) }, back);
 }
