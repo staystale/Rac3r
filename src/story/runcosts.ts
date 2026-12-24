@@ -6,6 +6,7 @@
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
+import { bonusOf } from './hwbonus.ts';
 import { isStreet, payStreet } from './streetrace.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
 import type { DamageRead } from './repairbill.ts';
@@ -40,11 +41,12 @@ export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; s
 export interface RunLedger {
   repairs: number; hurt: number[]; fines: Fine[]; stars: number;
   place: number;   // a street race's finishing place, 1-based (0: none)
+  timeS: number;   // ?hwbonus: the finish time from the green, seconds (0: not timed)
 }
 
 /** @returns a ledger with nothing on it */
 export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0,
-  place: 0 });
+  place: 0, timeS: 0 });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -72,10 +74,28 @@ export function noteFine(ledger: RunLedger, fine: Fine): void {
 
 /** What the results show and ACCEPT does: every figure in pounds. */
 export interface Settlement {
-  end: RunEnd; pay: number; loanShare: number; rep: number; repairs: number; fines: Fine[];
+  end: RunEnd; pay: number; loanShare: number; rep: number;
+  // ?hwbonus: the time bonus (already inside pay), the finish time and the target; 0 when none
+  bonus: number; timeS: number; targetS: number;
+  repairs: number; fines: Fine[];
   fineTotal: number;
   owed: number;   // what cannot be paid: the car is locked for it (0: it is paid)
   after: number;   // the money left once it is paid (or the money kept when it cannot be)
+}
+
+/**
+ * ?hwbonus: a finished solo highway run's time, target and bonus (zeros for anything else).
+ * @param version the run
+ * @param ledger the ledger
+ * @param end how it ended
+ * @param prize the run's pay, pounds
+ * @returns the bonus, the finish time and the target
+ */
+function timingOf(version: HighwayVersion, ledger: RunLedger, end: RunEnd, prize: number):
+{ bonus: number; timeS: number; targetS: number } {
+  const targetS = !isStreet(version) && end === 'finish' ? version.target ?? 0 : 0;
+  return { bonus: bonusOf(prize, ledger.timeS, targetS), timeS: targetS ? ledger.timeS : 0,
+    targetS };
 }
 
 /**
@@ -90,7 +110,9 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   end: RunEnd): Settlement {
   const street = isStreet(version) ? version : null;
   const prize = street ? street.ladder[ledger.place - 1] ?? 0 : version.pay;
-  const pay = end === 'finish' ? prize : 0, loanShare = loanCut(save, pay);
+  const timing = timingOf(version, ledger, end, prize);
+  const bonus = timing.bonus;
+  const pay = end === 'finish' ? prize + bonus : 0, loanShare = loanCut(save, pay);
   const winRep = street ? street.repLadder[Math.min(street.repLadder.length, ledger.place) - 1]
     ?? 0 : version.rep;
   // (a street race the rivals got away from you in is a last place: no pay, the last place's rep)
@@ -100,7 +122,8 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;
-  return { end, pay, loanShare, rep, repairs: ledger.repairs, fines: ledger.fines, fineTotal,
+  return { end, pay, loanShare, rep, ...timing,
+    repairs: ledger.repairs, fines: ledger.fines, fineTotal,
     owed, after: owed ? money : money - cost };
 }
 
@@ -130,7 +153,7 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   const settled = settlementOf(save, version, ledger, end);
   if (end === 'finish') {
     if (isStreet(version)) payStreet(save, version, ledger.place);
-    else payRun(save, version);
+    else payRun(save, version, ledger.timeS);
   }
   else save.rep = Math.max(0, save.rep + settled.rep);
   if (settled.owed && car) {

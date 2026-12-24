@@ -501,4 +501,9 @@ export const FIX = {
   // right-hand road (GETAWAY STOCKHOLM, mirrored) the shop stands behind the forecourt, not on the
   // carriageway; off, they are turned as for a left-hand road
   stationfix: atLoad('stationfix'),
+  // ?hwbonus=1 (owner 12-24: a time bonus): each solo Story highway run has a TARGET TIME (shown on
+  // its panel, story/highwayrun.ts targetOf) and a finish under it adds +25 % of the pay, +50 % at
+  // 10 % or more under it, +100 % at 20 % or more under, as its own bank line "Time bonus - NAME"
+  // (story/hwbonus.ts); street races keep their place pay; off, as before
+  hwbonus: atLoad('hwbonus'),
 };

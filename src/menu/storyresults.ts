@@ -6,6 +6,8 @@
 import { addButton, addElement } from './widgets.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
+import { fmtTime } from '../hud/widgets.ts';
+import { clockText } from '../story/hwbonus.ts';
 import { stopResultsPulse } from './resultspulse.ts';
 import { showBank } from './storybank.ts';
 import type { Menu } from '../menu.ts';
@@ -31,6 +33,17 @@ function addCostLine(panel: HTMLElement, name: string, value: string, good: bool
 }
 
 /**
+ * ?hwbonus: the finish time against the target, and the time bonus when it was earned.
+ * @param box the lines
+ * @param settled the settlement
+ */
+function addTimeLines(box: HTMLElement, settled: Settlement): void {
+  addCostLine(box, 'TIME · TARGET ' + clockText(settled.targetS), fmtTime(settled.timeS),
+    settled.bonus > 0);
+  if (settled.bonus > 0) addCostLine(box, 'TIME BONUS', '+' + pounds(settled.bonus), true);
+}
+
+/**
  * The lines of a settlement: PAID, REPAIRS, FINES, REP, then what is left or what cannot be paid.
  * @param panel the pane
  * @param settled the settlement
@@ -45,6 +58,7 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
   const kept = settled.pay - settled.loanShare;
   addCostLine(box, 'PAID', pounds(kept) + (settled.loanShare ? ' (LOAN TOOK '
     + pounds(settled.loanShare) + ')' : ''), true);
+  if (settled.targetS) addTimeLines(box, settled);
   addCostLine(box, 'REPAIRS', '-' + pounds(settled.repairs), false);
   for (const fine of settled.fines) addCostLine(box, 'FINE · ' + fine.what,
     '-' + pounds(fine.amount), false);

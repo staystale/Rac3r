@@ -770,6 +770,8 @@ Stored light: tyre id + 4 wear figures (54 bytes JSON a set). Story events do no
 
 - HOME CLOCK (?homeclock, owner 12-24: time should pass at home): the game clock (world/clock.ts) also runs on the Story home screens (game/loop.ts: the hub scene is up), same rate (1 game day = 1 real hour) and 10 s saves; the main menu, Test mode and settings stay frozen. Proof: tools/scratch/_homeclock.mjs.
 
+- HIGHWAY TIME BONUS (?hwbonus, owner 12-24: +25 % for beating the target time, +50 % at 10 % or more under, +100 % at 20 % or more under): solo Story highway runs only (street races keep their place pay). Target seconds = (14 + km x 19.5 / 0.65) x traffic band (LIGHT 1, MEDIUM 1.05, HEAVY 1.12, PACKED 1.2) x road (motorway, interstate 1; dual, walled 1.1; twisty 1.6) x night 1.1, rounded (story/highwayrun.ts targetOf; all PROPOSALS: the owner tunes them). Measured: the AI bot drives 5 km in about 114 s on a motorway (tools/scratch/_hwtarget.mjs), the owner's own runs 157-215 s, so the pace is 0.65 of the bot. Time = flow.t from the green to the line (ledger.timeS). Paid in payRun: the pay and the bonus go through payFromPrize as one prize (the loan takes its share of both, one event of its term) with two bank lines (Highway run - NAME, Time bonus - NAME); the panel has a TARGET row; the results show TIME, TARGET and TIME BONUS. Not chased: the bot does not finish twisty roads or some heavy dual/walled runs, and the difficulty does not change the bot in that harness.
+
 ## Measured lessons
 
 - THE STORY FLY OVER REAL SCENERY (12-22, foreman): strips photographed from the game

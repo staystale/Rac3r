@@ -91,9 +91,17 @@ export function settleStoryRun(): RunPay | null {
   const save = storyStore().save;
   if (!current || !save || FIX.storycosts) return null;
   if (current.paid) return current.paid;
-  current.paid = payRun(save, current.version);
+  current.paid = payRun(save, current.version, current.ledger.timeS);
   autoSave();
   return current.paid;
+}
+
+/**
+ * ?hwbonus: the finish time of the run under way (before it is paid).
+ * @param seconds from the green to the line
+ */
+export function noteStoryTime(seconds: number): void {
+  if (current) current.ledger.timeS = seconds;
 }
 
 /**

@@ -28,6 +28,7 @@ import { BLOCK_WHOLE } from '../src/nameblock.ts';
 import * as T from '../src/stickers.ts';
 import * as D from '../src/story/stickerdeals.ts';
 import { existsSync } from 'node:fs';
+import * as W from '../src/story/hwbonus.ts';
 
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; };
@@ -1017,5 +1018,48 @@ const dealtSave = S.sanitise({ ...dealSave, street: { done: [], paid: [4], dealt
 check('ramp: the rep an offer was entered at is kept in the save (pairs), and read back',
   JSON.stringify(dealtSave.street.dealt) === '[4,300]' && Q.rampRepOf(dealtSave, 4) === 300
   && Q.rampRepOf(dealtSave, 5) === dealtSave.rep);
+
+// the time bonus (?hwbonus): the tiers at and either side of each edge, the target formula, the
+// bank line and the loan's one share of pay and bonus together
+const edge = (time) => W.bonusOf(1000, time, 100);
+check('hwbonus: tiers - under the target +25 %, at 0.9 of it +50 %, at 0.8 of it +100 %; the edges',
+  edge(100) === 0 && edge(99.99) === 250 && edge(90.01) === 250 && edge(90) === 500
+  && edge(80.01) === 500 && edge(80) === 1000 && edge(10) === 1000 && edge(0) === 0
+  && W.bonusOf(1000, 50, 0) === 0 && W.clockText(172) === '2:52');
+const target5 = H.targetOf({ km: 5, traffic: 0.5, road: 'motorway', isNight: false });
+check('hwbonus: target - 5 km, medium traffic, day, motorway is 172 s; each band, road and night '
+  + 'only lengthen it', target5 === 172
+  && H.targetOf({ km: 5, traffic: 0.2, road: 'motorway', isNight: false }) === 164
+  && H.targetOf({ km: 5, traffic: 1.0, road: 'motorway', isNight: false }) === 184
+  && H.targetOf({ km: 5, traffic: 1.4, road: 'motorway', isNight: false }) === 197
+  && H.targetOf({ km: 5, traffic: 0.5, road: 'twisty', isNight: false }) === 276
+  && H.targetOf({ km: 5, traffic: 0.5, road: 'dual', isNight: true }) === 208);
+const timed = { ...firstOf(runner), name: 'FIRST RUN', target: 100, pay: 200, isFirst: false,
+  key: 9001 };
+const bonusSave = S.newSave('game');
+const bonusPaid = H.payRun(bonusSave, timed, 85);
+check('hwbonus: a finish at 0.85 of the target pays +50 % as its own bank line, rep once',
+  bonusPaid.bonus === 100 && bonusPaid.paid === 300 && bonusPaid.timeS === 85
+  && bonusPaid.targetS === 100 && bonusSave.payments[0].what === 'Time bonus - FIRST RUN'
+  && bonusSave.payments[0].amount === 100 && bonusSave.payments[1].what === 'Highway run - FIRST RUN'
+  && bonusSave.money === S.newSave('game').money + 300);
+const loanSave = S.newSave('game');
+loanSave.loan = { owed: 1000, share: 50, left: 3, rate: 0 };
+const loanPaid = H.payRun(loanSave, { ...timed, key: 9002 }, 70);
+check('hwbonus: the loan takes its share of pay and bonus together, one event of its term',
+  loanPaid.bonus === 200 && loanPaid.loanShare === 200 && loanPaid.paid === 200
+  && loanSave.loan.left === 2 && loanSave.loan.owed === 800);
+const lateSave = S.newSave('game');
+check('hwbonus: a late finish, or no target, pays the plain pay with no extra line',
+  H.payRun(lateSave, { ...timed, key: 9003 }, 120).paid === 200 && lateSave.payments[0].what
+  === 'Highway run - FIRST RUN' && H.payRun(lateSave, { ...timed, target: undefined, key: 9004 },
+    10).bonus === undefined);
+const settleSave = S.newSave('game');
+const settleLedger = R.newLedger();
+settleLedger.timeS = 79;
+const settled = R.settlementOf(settleSave, timed, settleLedger, 'finish');
+check('hwbonus: the results settlement carries the time, target and bonus inside the pay',
+  settled.bonus === 200 && settled.pay === 400 && settled.timeS === 79 && settled.targetS === 100
+  && R.settlementOf(settleSave, timed, settleLedger, 'crashout').bonus === 0);
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

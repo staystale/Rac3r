@@ -31,7 +31,8 @@ import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { stepIndicatorCancel } from './indicator.ts';
 import { shared, game } from './state.ts';
-import { endStoryRunAs, noteStoryFine, settleStoryRun, storyEndOf } from '../story/storyrun.ts';
+import { endStoryRunAs, noteStoryFine, noteStoryTime, settleStoryRun, storyEndOf }
+  from '../story/storyrun.ts';
 import { setCrowdScene } from '../audiocrowdwind.ts';
 import { crowdSceneNow } from './crowdscene.ts';
 import { stepAIInjury } from './ai.ts';
@@ -497,7 +498,11 @@ export function stepRunningOrder() {
  */
 function noteStoryRaceEnd() {
   const flow = hwFlow(), place = flow?.myPlace ?? 0;
-  if (flow?.endWhy === 'finish') settleStoryRun();
+  const mine = flow?.results?.find((row) => row.player);
+  if (flow?.endWhy === 'finish') {
+    noteStoryTime(mine?.done ?? 0);
+    settleStoryRun();
+  }
   endStoryRunAs(storyEndOf(flow?.endWhy, place), game.car, place);
 }
 

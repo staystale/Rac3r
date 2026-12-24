@@ -24,6 +24,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'shop behind the pumps, and the road runs past them.',
     wrong: 'A shop, canopy or pumps on the road or in the way, or anything different with the '
       + 'switch off.' },
+  { id: 'hwbonus', added: '2026-12-24', name: 'Highway run time bonus (?hwbonus=1)',
+    where: 'Test link + &story=1&storyhub=1&storymoney=1&storycosts=1&hwtraffic=1&hwbonus=1: '
+      + 'STORY, EVENTS, HIGHWAY RUN',
+    try: 'The panel shows a TARGET time. Finish under it: +25 % of the pay; 10 % under +50 %; '
+      + '20 % under +100 %. The results show your TIME, the target and the TIME BONUS; the bank '
+      + 'has its own line "Time bonus - NAME".',
+    wrong: 'A bonus on a street race, a bonus at or over the target, a missing bank line, the '
+      + 'loan not taking its share of the bonus, anything with the switch off.' },
   { id: 'homeclock', added: '2026-12-24', name: 'The clock runs at home (?homeclock=1)',
     where: 'Test link + &story=1&storyhub=1&homeclock=1: STORY, your home',
     try: 'Stay on the home: the home strip clock moves one game minute every 2.5 seconds and the '

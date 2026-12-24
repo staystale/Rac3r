@@ -18,6 +18,8 @@ import { showDakarMap } from './dakarmap.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 import { racerLabel } from './racername.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
+import { clockText } from '../story/hwbonus.ts';
+import { fmtTime } from '../hud/widgets.ts';
 
 // the most letters of a name on a narrow screen: with a BEST column, or without one
 export const NAME_CAP = 7, NAME_CAP_WIDE = 10;
@@ -240,6 +242,8 @@ export function addResultsButtons(menu: Menu, panel: HTMLElement, act: ResultsAc
 function addPayLines(panel: HTMLElement, story: NonNullable<ResultsActions['story']>) {
   const pay = story.pay, money = (amount: number) => '£' + amount.toLocaleString('en-GB');
   addElement(panel, 'div', 'HIGHWAY RUN · ' + story.name + ' · PAID ' + money(pay.paid), 'sub');
+  if (pay.targetS) addElement(panel, 'div', 'TIME ' + fmtTime(pay.timeS ?? 0) + ' · TARGET '
+    + clockText(pay.targetS) + (pay.bonus ? ' · TIME BONUS +' + money(pay.bonus) : ''), 'sub');
   if (pay.loanShare) addElement(panel, 'div', 'THE LOAN TOOK ' + money(pay.loanShare), 'sub');
   addElement(panel, 'div', 'REP +' + pay.rep, 'sub');
 }

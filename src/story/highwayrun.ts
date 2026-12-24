@@ -8,6 +8,7 @@
 // the owner. No DOM: node tests it (tools/storysavecheck.mjs).
 import { addPayment, payFromPrize } from './bank.ts';
 import { seededRandom } from './storyday.ts';
+import { bonusOf } from './hwbonus.ts';
 import { FIX } from '../core/fixes.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
@@ -258,12 +259,41 @@ export interface HighwayVersion {
   drivers?: string;   // the words for the drivers on the panel, where the style's own do not fit
   pay: number;   // pounds for finishing
   rep: number;   // the rep a finish gives
+  target?: number;   // ?hwbonus: the target time, seconds; beating it adds a bonus to the pay
 }
 
 /** The fixed first run: just survive 5 km, light traffic, by day. */
 const FIRST_RUN = { name: 'FIRST RUN', mood: 'JUST SURVIVE 5 KILOMETRES', finishCode: 'km5',
   road: 'motorway', scenery: 'countryside', km: 5, traffic: 0.4, litter: 0.5, isNight: false,
   hour: 11 };
+
+// THE TARGET TIME (?hwbonus): the start's seconds from the green to up to speed, the seconds a km
+// takes the bot driving the road clean (19.5), and the share of the bot's pace a player is
+// expected to keep (0.65: the owner's own runs took 0.55 to 0.7 of it); then a factor for how
+// slow the traffic band, the road and the night make a run. A PROPOSAL; measured with
+// tools/scratch/_hwtarget.mjs.
+const START_S = 14, BOT_S_PER_KM = 19.5, PACE = 0.65;
+const TRAFFIC_FACTOR: Record<string, number> = { LIGHT: 1, MEDIUM: 1.05, HEAVY: 1.12,
+  PACKED: 1.2 };
+const ROAD_FACTOR: Record<string, number> = { motorway: 1, interstate: 1, dual: 1.1, walled: 1.1,
+  twisty: 1.6 };
+const NIGHT_FACTOR = 1.1;
+
+/**
+ * A run's target time.
+ * @param spec its length, traffic, road and whether it is at night
+ * @param spec.km the length, km
+ * @param spec.traffic the traffic slider
+ * @param spec.road the road type (ROADS)
+ * @param spec.isNight a night run
+ * @returns whole seconds
+ */
+export function targetOf(spec: { km: number; traffic: number; road: string; isNight: boolean }):
+number {
+  const raw = (START_S + spec.km * BOT_S_PER_KM / PACE) * TRAFFIC_FACTOR[trafficWords(
+    spec.traffic)] * (ROAD_FACTOR[spec.road] ?? 1) * (spec.isNight ? NIGHT_FACTOR : 1);
+  return Math.round(raw);
+}
 
 /**
  * What a run pays: the length's base, more for heavier traffic, more litter and night, then the
@@ -375,7 +405,8 @@ export function versionOf(nowMs: number, slot: number, save: StorySave,
     name: mood.name, mood: mood.mood, finishCode: codeOf(distance), km: distance, road, scenery,
     traffic: spec.traffic, litter: spec.litter, isNight: now.isNight, hour: now.hour,
     style: mood.style ?? '', ...(mood.drivers ? { drivers: mood.drivers } : {}),
-    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) };
+    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec),
+    ...targetField({ km: distance, traffic: spec.traffic, road, isNight: now.isNight }) };
 }
 
 /**
@@ -395,11 +426,31 @@ HighwayVersion[] {
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };
   return [{ isFirst: true, key: -1, expires: 0, ...FIRST_RUN, style: '',
-    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec) }];
+    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec),
+    ...targetField({ km: FIRST_RUN.km, traffic: FIRST_RUN.traffic, road: FIRST_RUN.road,
+      isNight: false }) }];
 }
 
-/** What a finished run gave: the money paid and the rep gained. */
-export interface RunPay { paid: number; loanShare: number; rep: number }
+/**
+ * The version field for a run's target time: none while ?hwbonus is off.
+ * @param spec the run (see targetOf)
+ * @param spec.km the length, km
+ * @param spec.traffic the traffic slider
+ * @param spec.road the road type
+ * @param spec.isNight a night run
+ * @returns the field, or nothing
+ */
+const targetField = (spec: { km: number; traffic: number; road: string; isNight: boolean }):
+{ target?: number } => (FIX.hwbonus ? { target: targetOf(spec) } : {});
+
+/**
+ * What a finished run gave: the money paid (the bonus with it) and the rep gained; the finish
+ * time, the target and the bonus (0 when there was none).
+ */
+export interface RunPay {
+  paid: number; loanShare: number; rep: number;
+  bonus?: number; timeS?: number; targetS?: number;
+}
 
 /**
  * Pays a finished run: the pay as a BARCLUNKS line "Highway run - NAME" less the loan's share of
@@ -408,13 +459,18 @@ export interface RunPay { paid: number; loanShare: number; rep: number }
  * run marked
  * done. Resets are free. A run not finished pays nothing and costs
  * nothing: this is never called for it.
+ * With ?hwbonus a finish under the run's target time adds the time bonus (story/hwbonus.ts), its
+ * own bank line, and the loan takes its share of pay and bonus together (one event of its term).
  * @param save the save, changed in place
  * @param version the run
+ * @param timeS the finish time from the green, seconds (0: not timed)
  * @returns what was paid and gained
  */
-export function payRun(save: StorySave, version: HighwayVersion): RunPay {
-  const kept = payFromPrize(save, version.pay);
+export function payRun(save: StorySave, version: HighwayVersion, timeS = 0): RunPay {
+  const bonus = bonusOf(version.pay, timeS, version.target ?? 0);
+  const kept = payFromPrize(save, version.pay + bonus);
   if (version.pay > 0) addPayment(save, `Highway run - ${version.name}`, version.pay);
+  if (bonus > 0) addPayment(save, `Time bonus - ${version.name}`, bonus);
   save.money += kept;
   save.rep += version.rep;
   if (version.isFirst) {
@@ -422,7 +478,8 @@ export function payRun(save: StorySave, version: HighwayVersion): RunPay {
   } else {
     save.hw = { done: [...(save.hw?.done ?? []), version.key].slice(-DONE_KEPT) };
   }
-  return { paid: kept, loanShare: version.pay - kept, rep: version.rep };
+  return { paid: kept, loanShare: version.pay + bonus - kept, rep: version.rep,
+    ...(version.target ? { bonus, timeS, targetS: version.target } : {}) };
 }
 
 const TRAFFIC_WORDS = [[0.35, 'LIGHT'], [0.8, 'MEDIUM'], [1.15, 'HEAVY'], [9, 'PACKED']] as const;

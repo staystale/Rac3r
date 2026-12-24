@@ -14,6 +14,7 @@ import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
 import { storyLivery } from '../story/stickerdeals.ts';
 import { clockNow } from '../story/hwclock.ts';
+import { clockText } from '../story/hwbonus.ts';
 import { hourText } from '../world/clock.ts';
 import { litterWords, offersNow, trafficWords } from '../story/highwayrun.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
@@ -242,6 +243,7 @@ function showRunPanel(menu: Menu, version: HighwayVersion, back: () => void): vo
   addFact(box, 'LITTER', litterWords(version.litter));
   addDriversFact(box, version);
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
+  if (version.target) addFact(box, 'TARGET', clockText(version.target));
   addFact(box, 'PAYS WHEN YOU FINISH', pounds(version.pay));
   addFact(box, 'REP FOR A FINISH', '+' + version.rep);
   if (version.expires) addFact(box, 'OFFER ENDS IN', timeLeft(version.expires));
