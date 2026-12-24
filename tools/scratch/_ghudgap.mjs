@@ -22,17 +22,18 @@ try {
     aiCars: 'class', road: 'motorway', scenery: 'countryside', traffic: 0, litter: 0,
     finish: 'km5' }));
   await page.waitForTimeout(SETTLE_MS);
-  await page.evaluate(() => window.__rt.step(300));
-  const cases = [['near', 20, 247], ['long', 20, 1234], ['behind', 21, -88]];
-  for (const [name, place, gap] of cases) {
-    await page.evaluate(([pos, far]) => {
-      const game = window.__game, mine = game.car._hwf.s;
-      Object.defineProperty(game, 'position', { get: () => pos, set() {}, configurable: true });
-      game.ai.forEach((entry, i) => { if (entry.car._hwf) entry.car._hwf.s = mine + far + i * 3; });
-      window.__rt.step(1);
-    }, [place, gap]);
+  // (you stand still: the field drives away, the gap to the nearest car ahead grows)
+  await page.evaluate(() => Object.defineProperty(window.__game, 'position',
+    { get: () => 20, set() {}, configurable: true }));
+  let at = 0;
+  for (const [name, second] of [['early', 8], ['mid', 25], ['long', 55]]) {
+    for (; at < second; at++) await page.evaluate(() => window.__rt.step(60));
     await page.screenshot({ path: `tools/scratch/ghud-shots/gap-${size}-${name}.png` });
-    console.log('shot ' + name + ' ' + size);
+    console.log('shot ' + name + ' ' + size + ' gap text: ' + await page.evaluate(() => {
+      const mine = window.__game.car._hwf.s;
+      const ahead = window.__game.ai.map((entry) => entry.car._hwf.s - mine).filter((gap) => gap > 0);
+      return ahead.length ? Math.round(Math.min(...ahead)) + ' m' : 'none ahead';
+    }));
   }
 } catch (err) { console.log('FAIL ' + err); }
 console.log('page errors: ' + (errors.length ? errors.slice(0, 3).join(' | ') : 'none'));
