@@ -1,6 +1,6 @@
 // _gm5bonus.mjs - ?hwbonus: pictures of the pre-run panel's TARGET row and the results' TIME /
-// TIME BONUS lines at 844x390 and 390x844. The finish is forced: the player's time is set to 0.85
-// of the target and the flow ended as 'finish'. node tools/scratch/_gm5bonus.mjs
+// TIME BONUS lines at 844x390 and 390x844. The finish is forced: the flow's clock is set to 0.85
+// of the target and its finish line moved to the car, so the next step ends it as a finish. node tools/scratch/_gm5bonus.mjs
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
@@ -50,8 +50,8 @@ for (const [width, height] of [[844, 390], [390, 844]]) {
     const run = (await import('/src/story/storyrun.ts')).storyRunNow();
     const flow = (await import('/src/game/state.ts')).hwFlow();
     if (!run || !flow) return 'no run or flow';
-    flow.entries.find((entry) => entry.player).doneT = run.version.target * 0.85;
-    flow.end('finish');
+    flow.t = run.version.target * 0.85;
+    flow.finish.s = 0;
     return 'target ' + run.version.target;
   });
   console.log(`${width}x${height} forced: ${forced}`);
