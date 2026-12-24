@@ -5,7 +5,7 @@ import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const OUT = new URL('./out/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
-const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&streetraces=1&menu=1&loadscreen=0'
+const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&streetraces=1&menu=1&loadscreen=0'
   + '&noaudio=1';
 const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 1000, rep: 4,
   licences: ['driving'], owned: [{ id: 'c1', carId: 'hatch-fwd', condition: 'good',
