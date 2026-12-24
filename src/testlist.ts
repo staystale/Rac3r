@@ -775,7 +775,8 @@ export const TEST_LIST: TestEntry[] = [
     added: '2026-12-24',
     where: 'Story link + &storymoney=1&storycosts=1&streetraces=1&careerramp=1: EVENTS, '
       + 'STREET RACES',
-    try: 'Each offer card has a third line with the field in words (ROOKIES .. PROS, then CLEAN, '
+    try: 'Each offer card has a third line with the field in words (on EVERY difficulty ROOKIES at '
+      + 'rep 0 up to PROS at rep 1000, then CLEAN, '
       + 'ROUGH or DIRTY). At rep 0 the rivals are slow and sloppy; at rep 1000 they are your '
       + 'chosen difficulty. The prizes follow the rep: about 500 for a win at rep 0, 5,000 at '
       + '500, 50,000 at 1000; early nearly all places pay, late the top third, with a podium '
