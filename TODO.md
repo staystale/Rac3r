@@ -8,6 +8,8 @@
 - [ ] Two cars of one model: the garage button, and the next race uses the one picked
 - [ ] The home says RAIN until the rain stops
 - [ ] DRUNK DRIVERS: retest the stronger weaving (?drunk2, built 12-24 after he saw few weavers; on the link): 5 min on a highway by day, 5 at night, DRIVING set to DRUNK DRIVERS. Then ask: strong enough?
+- [ ] TRAILERS ON HILLS: slower up, pushed on down, the brake holds it when stopped
+- [ ] SLIPSTREAM: works close behind a lorry, bus or van as it does behind a car
 - [ ] ROLLING: back on its wheels, the car no longer flips again with nothing touching it
 - [ ] HUD boxes, start lights and the one finish time (testlist hudtext)
 

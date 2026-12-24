@@ -30,6 +30,10 @@
 import { BATCH17_WAKE } from '../cars17tables.ts';
 import { BATCH18_WAKE } from '../cars18tables.ts';
 
+// THE GAP is bumper to bumper - the follower's nose to the tail in front, a hitched trailer's tail
+// for a rig - so a long lorry's wake starts at its tail. It is written as the distance between two
+// REF_LEN cars' middles with that gap, which is what the figures below were measured in.
+const REF_LEN = 4.5;
 const DRAFT_V = 12, DRAFT_MAX = 0.45, NOSE_GAP = 3;
 const WAKE_LEN = 28, WAKE_V = 30, WAKE_WID_REF = 1.8;
 const WAKE_DECAY = 0.25;
@@ -176,27 +180,34 @@ interface WakeCar {
   x: number; y: number; vx: number; vy: number; heading: number;
   spec: { wid: number; len?: number; id?: string };
   dragMul?: number; wakeDown?: number;
+  trailer?: (WakeCar & { pinFree?: boolean }) | null;
 }
+
+// a car that is in nobody's wake (shared: not to be changed)
+const NO_WAKE = { along: 0, across: 0, gap: Infinity };
 
 /**
  * Where one car sits in another's wake.
  * @param car the car behind (maybe)
  * @param other the car in front (maybe)
  * @returns closeness along the wake (1 at the tail, decaying) and across it (0: not in it),
- *   and the gap ahead, m
+ *   and the gap ahead, m (as between two REF_LEN cars' middles)
  */
 function inWake(car: WakeCar, other: WakeCar): { along: number; across: number; gap: number } {
-  const none = { along: 0, across: 0, gap: Infinity };
   const speed = Math.hypot(other.vx, other.vy);
-  if (other === car || speed < DRAFT_V) return none;
+  if (other === car || speed < DRAFT_V) return NO_WAKE;
+  // what makes the wake's tail: a rig's trailer while its pin holds
+  const last = other.trailer && !other.trailer.pinFree ? other.trailer : other;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
-  const relX = other.x - car.x, relY = other.y - car.y, gap = relX * cosH + relY * sinH;
-  const align = Math.cos(other.heading) * cosH + Math.sin(other.heading) * sinH;
-  const wid = other.spec.wid || WAKE_WID_REF;
+  const relX = last.x - car.x, relY = last.y - car.y;
+  const gap = relX * cosH + relY * sinH + REF_LEN
+    - ((last.spec.len || REF_LEN) + (car.spec.len || REF_LEN)) / 2;
+  const align = Math.cos(last.heading) * cosH + Math.sin(last.heading) * sinH;
+  const wid = last.spec.wid || WAKE_WID_REF;
   const len = WAKE_LEN * Math.min(1.6, Math.max(0.6, speed / WAKE_V))
     * Math.sqrt(wid / WAKE_WID_REF);
   const lateral = Math.abs(-relX * sinH + relY * cosH);
-  if (gap < NOSE_GAP || gap > len || align < 0.9 || lateral > wid) return none;
+  if (gap < NOSE_GAP || gap > len || align < 0.9 || lateral > wid) return NO_WAKE;
   return { along: Math.exp(-(gap - NOSE_GAP) / (WAKE_DECAY * len)), across: 1 - lateral / wid,
     gap };
 }

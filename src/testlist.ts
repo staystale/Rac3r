@@ -767,6 +767,15 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The start lights sit under the top-right boxes; LAP, BEST, place, DISTANCE, TRACK and '
       + 'FPS never touch; the results show one time everywhere, and £0 with nothing to repair.',
     wrong: 'Text over text or out of its box, two different times for one finish.' },
+  { id: 'trailhill', added: '2026-12-24', name: 'Trailers pull on hills',
+    where: 'A lorry with a loaded trailer, or a car towing, on a hilly road or the hill climb',
+    try: 'Uphill it is slower and rolls back if you let go; downhill it pushes you on. The brake '
+      + 'holds it when stopped.',
+    wrong: 'It creeps with the brake held, or the trailer jumps, folds or comes off on a hill.' },
+  { id: 'wakegap', added: '2026-12-24', name: 'Slipstream from the back of the vehicle ahead',
+    where: 'A race against lorries, buses or vans, then one against ordinary cars',
+    try: 'Tuck in close behind a long vehicle: you gain speed as you do behind a car.',
+    wrong: 'No gain close behind a bus, or ordinary racing feels different.' },
   { id: 'rollonce', added: '2026-12-24', name: 'No second flip out of nowhere',
     where: 'Any race or highway run: roll the car or tip it onto two wheels beside a wall or a car',
     try: 'Once it is back on its wheels it stays there until something hits it or it slides again.',

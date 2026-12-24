@@ -142,6 +142,8 @@ const JOINT_PASSES = 3, JOINT_BETA = 0.2;
 // the trailer's rolling resistance (its tyres' share of its axle load) and its brakes' share of
 // its axle's grip at a full pedal (EBS: short of locking)
 const ROLL_RES = 0.006, BRAKE_SHARE = 0.9;
+// m/s along itself below which a trailer is standing: its brakes hold it against the hill's pull
+const STANDING_MPS = 0.1;
 
 /**
  * The trailer's full spec: its row (newcars.ts SCANYAH_TRAILER) and its paint parts over a spec's
@@ -409,6 +411,23 @@ function sixWheelForces(trailer: Trailer, load: number, slip: number, axleSlipSp
 }
 
 /**
+ * The brakes' pedal, signed against the travel; standing, against the hill's pull and only as much
+ * as it takes to hold it.
+ * @param trailer the trailer
+ * @param brake the pedal, 0..1
+ * @param vLong its speed along itself, m/s
+ * @param load the axle group's load, N
+ * @returns the share of the wheels' grip, -1..1
+ */
+function signedPedal(trailer: Trailer, brake: number, vLong: number, load: number): number {
+  const most = brake * BRAKE_SHARE;
+  if (Math.abs(vLong) > STANDING_MPS) return -Math.sign(vLong) * most;
+  const hold = trailer.spec.mu * (trailer.surface?.mu ?? 1) * load;
+  if (!(hold > 0)) return 0;
+  return Math.max(-most, Math.min(most, -(trailer.slopeLong || 0) / hold));
+}
+
+/**
  * The trailer's own forces for one step - its axle group's sideways grip (cornering stiffness x
  * slip, capped by its grip x load), its brakes on the tractor's pedal, rolling resistance and drag
  * - and its body moved by them.
@@ -426,13 +445,14 @@ function stepBody(trailer: Trailer, brake: number, dt: number): void {
   const slip = Math.atan2(vLat - trailer.yawRate * spec.lr, Math.max(1, Math.abs(vLong)));
   const rolling = Math.abs(vLong) > 0.05 ? -Math.sign(vLong) * ROLL_RES * load : 0;
   // (each wheel on its own ground)
-  sixWheelForces(trailer, load, slip, vLat - trailer.yawRate * spec.lr, Math.abs(vLong) > 0.1
-    ? -Math.sign(vLong) * brake * BRAKE_SHARE : 0);
+  sixWheelForces(trailer, load, slip, vLat - trailer.yawRate * spec.lr,
+    signedPedal(trailer, brake, vLong, load));
   const lateral = TRAILER_FORCES.lateral, braking = TRAILER_FORCES.braking,
     yawMoment = TRAILER_FORCES.yaw;
   // the ground under it pulls it as it pulls a car (world/wear.ts applySlopeForces)
   const pull = trailer.slopeLat || 0, pullYaw = trailer.slopeYaw || 0;
-  const longitudinal = rolling + braking - spec.dragC * vLong * Math.abs(vLong);
+  const longitudinal = rolling + braking - spec.dragC * vLong * Math.abs(vLong)
+    + (trailer.slopeLong || 0);
   trailer.vx += (longitudinal * cosH - (lateral + pull) * sinH) / mass * dt;
   trailer.vy += (longitudinal * sinH + (lateral + pull) * cosH) / mass * dt;
   trailer.yawRate += (yawMoment + pullYaw) / spec.Izz * dt;
