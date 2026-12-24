@@ -113,6 +113,8 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 #menu .cat.pick .k, #menu .cat.go:not(.is-locked) .k {
   color: ${MENU_COL.button.hot.ink}; opacity: 1; white-space: pre-line; }
 #menu .cat.pick .k { font-size: 14px; }
+/* the orange face's dark lower edge takes the bottom of a tall row: room for the last line */
+#menu .cat.pick { padding-bottom: 16px; }
 #menu .cat.pick .tx .tag { display: block; margin: 0; font-size: 14px;
   color: ${MENU_COL.button.hot.ink}; }
 #menu .test .nm { color: #4fd8ff; } #menu .test .ln b { color: #ff7a2a; font-size: 15px; }
