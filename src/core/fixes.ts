@@ -343,6 +343,12 @@ export const FIX = {
   // offer card) and the shared PAYOUT rule (story/payout.ts). Off, or without paceCeil, nothing
   // changes
   careerramp: atLoad('careerramp'),
+  // ?storyevents=1 (needs ?storymoney=1 and ?storycosts=1; owner 12-24, docs/specs/
+  // story-events-table.md): EVENTS lists the fixed events (track day, starters, circuit
+  // championships) as cards with their bracket, fee, prizes and lock (story/events.ts), and a
+  // street race may only ask for a car class your rep has opened on the unlock ladder
+  // (story/eventladder.ts). No event starts yet. Off, nothing changes
+  storyevents: atLoad('storyevents') && atLoad('storymoney') && atLoad('storycosts'),
   // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
   // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was

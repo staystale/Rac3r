@@ -11,6 +11,7 @@ import { HOMES, nextHome } from '../story/homes.ts';
 import { addStrip, pounds } from './storystrip.ts';
 import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
+import { EVENT_GROUP_NAMES, addEventCards } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission } from '../missions/types.ts';
@@ -107,8 +108,10 @@ export function showEvents(menu: Menu, ways: HomeWays): void {
   const held = !!storyStore().save?.licences.includes('driving');
   if (FIX.storymoney) addHighwayCard(menu, panel, () => showEvents(menu, ways));
   if (FIX.streetraces) addStreetCard(menu, panel, () => showEvents(menu, ways));
+  if (FIX.storyevents) addEventCards(menu, panel, () => showEvents(menu, ways));
   const built = (group: string) => (FIX.storymoney && group === 'HIGHWAY RUNS')
-    || (FIX.streetraces && group === 'STREET RACES');
+    || (FIX.streetraces && group === 'STREET RACES')
+    || (FIX.storyevents && EVENT_GROUP_NAMES.includes(group));
   for (const [name, note, needs] of GROUPS.filter(([group]) => !built(group))) {
     const reason = needs === 'DRIVING' ? (held ? 'COMING NEXT' : 'NEEDS LICENCE') : 'NEEDS '
       + needs.replace('REP + CAR SPEC', 'REP + CAR SPEC');

@@ -14,6 +14,7 @@ import { tuneOf } from '../ai/tune.ts';
 import { FIX } from '../core/fixes.ts';
 import { rampTune, fieldWords } from './careerramp.ts';
 import { payoutOf } from './payout.ts';
+import { isClassOpen } from './eventladder.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -216,16 +217,22 @@ export const placesOf = (kind: PaidKind, field: number): number => kind === 'top
  * @returns the class, or null for an open race
  */
 function drawSpec(random: () => number, save: StorySave, key: number): CarClass | null {
+  // (?storyevents: only the classes your rep has opened on the unlock ladder, eventladder.ts)
+  const isOpen = (carClass: CarClass | undefined): carClass is CarClass => !!carClass
+    && (!FIX.storyevents || isClassOpen(carClass, save.rep));
   const mine = [...new Set(save.owned.map((car) => racingClassOf(car.carId, car.levels))
-    .filter((each): each is CarClass => !!each))];
+    .filter(isOpen))];
   const roll = random(), pick = random(), other = random();
   const owned = () => mine[Math.floor(pick * mine.length)];
   // (the first of every three suits the car at home - the model the Story garage stands there)
   const home = save.owned.find((car) => car.carId === save.pick) ?? save.owned[0];
-  if (home && key % 3 === 0) return racingClassOf(home.carId, home.levels) ?? owned();
+  const homeClass = home ? racingClassOf(home.carId, home.levels) : undefined;
+  if (home && key % 3 === 0 && (!FIX.storyevents || isOpen(homeClass))) {
+    return homeClass ?? owned();
+  }
   if (roll >= 1 - OPEN_SHARE) return null;
-  return mine.length && roll < OWNED_SHARE ? owned()
-    : CAR_CLASSES[Math.floor(other * CAR_CLASSES.length)];
+  const any = FIX.storyevents ? CAR_CLASSES.filter(isOpen) : CAR_CLASSES;
+  return mine.length && roll < OWNED_SHARE ? owned() : any[Math.floor(other * any.length)];
 }
 
 /**

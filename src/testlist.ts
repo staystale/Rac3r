@@ -741,6 +741,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'anything different with the switch off.',
   },
   {
+    id: 'storyevents',
+    name: 'Story events: the fixed list (?storyevents)',
+    added: '2026-12-24',
+    where: 'Story link + &story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&careerramp=1'
+      + '&storyevents=1: EVENTS',
+    try: 'One row per type (TRACK DAY, GRASS TRACK, HILL CLIMBS ... CIRCUIT RACING): events open '
+      + 'and the top prize. Open one: its events, a fact a line; open an event: rounds, bracket, '
+      + 'field, entry, 1st and last paid prize. Circuits say NEEDS ARDS RACE LICENCE. Street '
+      + 'races never ask for GT or F1 at low rep.',
+    wrong: 'Cramped or clipped text, a row that opens a locked event, any START (none yet), a '
+      + 'street race asking for a class you cannot reach, anything different with the switch off.',
+  },
+  {
     id: 'careerramp',
     name: 'Career ramp, field words, shared payout (?careerramp)',
     added: '2026-12-24',
