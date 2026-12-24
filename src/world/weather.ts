@@ -17,6 +17,8 @@
 import { calendarAt, CLOCK, levelClimate, localSeason, sunShareNow } from "./clock.ts";
 import type { Climate } from "./clock.ts";
 import { lcg } from "../core/random.ts";
+import { weatherAt, worldNow } from "./worldweather.ts";
+import type { WorldWeather } from "./worldweather.ts";
 
 /** the steps wetness is read in: 0 = dry .. WET_BANDS = soaked */
 export const WET_BANDS = 10;
@@ -94,7 +96,8 @@ const hasWinter = (climate: Climate) =>
 
 // Each kind: how hard it rains / snows, what it does to the air (C), and what the sun adds to the
 // track surface (C; a sunny summer track runs 10-20 C above the air, a wet one near it).
-const KINDS: Record<WeatherKind, { rain: number; snow: number; airC: number; sunC: number }> = {
+export const KINDS: Record<WeatherKind,
+  { rain: number; snow: number; airC: number; sunC: number }> = {
   dry: { rain: 0, snow: 0, airC: 0, sunC: 8 },
   rain: { rain: 0.45, snow: 0, airC: -2, sunC: 1 },
   heavy: { rain: 1, snow: 0, airC: -3, sunC: 0 },
@@ -108,7 +111,8 @@ const KINDS: Record<WeatherKind, { rain: number; snow: number; airC: number; sun
 // warms the track WINTER_SUN of its usual (not on a hot day: hot whatever the season); every ice
 // melts at ICE_MELT_SHARE of snow's rate (a level's ice was half gone in 8 s at 12 C, snow in 7
 // min)
-const WINTER_COLD_AIR_C: [number, number] = [-4, 7], WINTER_SUN = 0.25;
+const WINTER_COLD_AIR_C: [number, number] = [-4, 7];
+export const WINTER_SUN = 0.25;
 // the south: the UK's rows turned over (clock.ts localSeason), with a winter that rarely snows
 // (Bathurst: frosts, snow now and then, not a quarter of the days)
 const SOUTH_WINTER: Row = { chance: { ...SEASONS[0].chance, snow: 0.05, dry: 0.60 },
@@ -138,7 +142,7 @@ const SNOWY_SNOW_K = 4, SNOWY_AIR_C = -5;
  * @param isSnowy true at a snowy level
  * @returns the chances (summing to 1) and the air range, C
  */
-function seasonOdds(season: number, isSnowy: boolean, climate: Climate = levelClimate()) {
+export function seasonOdds(season: number, isSnowy: boolean, climate: Climate = levelClimate()) {
   // a local climate's own row; the south uses the UK's, turned over; north = the UK
   const rows = CLIMATE_ROWS[climate], local = localSeason(season, climate);
   const south = climate === 'south' && local === 0 ? SOUTH_WINTER : null;
@@ -155,10 +159,10 @@ function seasonOdds(season: number, isSnowy: boolean, climate: Climate = levelCl
 }
 
 // the least air temperature (C) of a hot and a very hot day
-const HOT_AIR_MIN_C: Partial<Record<WeatherKind, number>> = { hot: 24, superhot: 32 };
+export const HOT_AIR_MIN_C: Partial<Record<WeatherKind, number>> = { hot: 24, superhot: 32 };
 
 // wetness a second at rain 1 (heavy rain soaks the track in about a minute)
-const SOAK_PER_S = 1 / 60;
+export const SOAK_PER_S = 1 / 60;
 // a melting coat's soak as a rain of this much (coverfield.ts setMeltSoak; 0 when nothing melts)
 let meltSoak = 0;
 
@@ -172,7 +176,7 @@ export function setMeltSoak(rainLike: number): void {
 }
 // wetness a second a dry spell takes off per C of track temperature (20 C: ~9 min to dry a soaked
 // track; a 45 C summer track ~4 min; a 10 C winter one ~18 min)
-const DRY_PER_S_PER_C = 1 / (600 * 18);
+export const DRY_PER_S_PER_C = 1 / (600 * 18);
 // how fast the rain / snow and the temperatures move to a new weather (1/s): a shower builds over
 // ~15 s, the temperature over ~1 min
 const SKY_EASE = 1 / 15, TEMP_EASE = 1 / 60;
@@ -187,7 +191,8 @@ const STAY_CHANCE = 0.45;
 // up as it gets dark): the sun's heat on the track follows the clock's sun (clock.ts sunShareNow:
 // none at night, all of it at noon) and the air swings this much either side of its day's value,
 // C (night to midday); sampled every SUN_EVERY_S of sim time
-const AIR_DAY_SWING_C = 2.5, SUN_EVERY_S = 1;
+export const AIR_DAY_SWING_C = 2.5;
+const SUN_EVERY_S = 1;
 // a dry start this soon after rain (chance, and how wet it still is)
 const DRYING_START_CHANCE = 0.3, DRYING_START_WET: [number, number] = [0.2, 0.55];
 
@@ -200,6 +205,8 @@ export interface WeatherPlan {
   seed: number;
   /** a snowy level (a snow-themed stage): its theme biases the odds */
   snowy?: boolean;
+  /** ?worldweather: the weather is the world's (worldweather.ts) at the game clock */
+  followWorld?: boolean;
 }
 
 // MELTING (owner: snow and ice should melt in anything but the cold, faster when hot; every level
@@ -302,6 +309,26 @@ function aimAt(kind: WeatherKind): void {
   aimTemps();
 }
 
+/** Points the sky and the temperatures at the world's weather (they ease there). */
+function aimAtWorld(world: WorldWeather): void {
+  WEATHER.kind = world.kind;
+  RUN.targetRain = world.rain;
+  RUN.targetSnow = world.snow;
+  RUN.targetAirC = world.tempC;
+  RUN.targetTrackC = world.trackC;
+}
+
+/** Starts in the world's weather as it is now: its sky, its temperatures and its wet ground. */
+function startInWorld(): void {
+  const world = weatherAt(CLOCK.globalS);
+  aimAtWorld(world);
+  WEATHER.rain = RUN.frontRain = world.rain;
+  WEATHER.snow = RUN.frontSnow = world.snow;
+  WEATHER.tempC = world.tempC;
+  WEATHER.trackC = world.trackC;
+  setWetness(world.wetness);
+}
+
 /** The fixed kind a mode asks for, or null (SEASON: dealt by the season). */
 function fixedKind(mode: WeatherMode): WeatherKind | null {
   return mode === 'season' ? null : mode;
@@ -329,6 +356,10 @@ export function startWeather(plan: WeatherPlan | null): void {
   RUN.random = lcg(Math.imul(plan.seed, 2654435761) >>> 0);
   RUN.random();
   WEATHER.season = localSeason(plan.season);
+  if (plan.followWorld) {
+    startInWorld();
+    return;
+  }
   const [lowC, highC] = seasonOdds(plan.season, !!plan.snowy).airC;
   RUN.baseAirC = lowC + (highC - lowC) * RUN.random();
   aimAt(fixedKind(plan.mode) || dealKind(plan.season));
@@ -390,7 +421,7 @@ export function stepWeather(dt: number): { text: string; good: boolean } | null 
   const plan = RUN.plan;
   if (!plan) return null;
   let news = null;
-  if (plan.mode === 'season') {
+  if (plan.mode === 'season' && !plan.followWorld) {
     RUN.nextChangeS -= dt;
     if (RUN.nextChangeS <= 0) news = changeWeather();
   }
@@ -398,7 +429,8 @@ export function stepWeather(dt: number): { text: string; good: boolean } | null 
   RUN.sinceSunS += dt;
   if (RUN.sinceSunS >= SUN_EVERY_S) {
     RUN.sinceSunS = 0;
-    aimTemps();
+    if (plan.followWorld) aimAtWorld(worldNow(CLOCK.globalS));
+    else aimTemps();
   }
   WEATHER.tempC = ease(WEATHER.tempC, RUN.targetAirC, TEMP_EASE, dt);
   WEATHER.trackC = ease(WEATHER.trackC, RUN.targetTrackC, TEMP_EASE, dt);

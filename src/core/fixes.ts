@@ -313,6 +313,12 @@ export const FIX = {
   // results settle through the ?storycosts screen (story/streetrace.ts, menu/storystreet.ts); the
   // AI racers also get everyday made-up names (drivernames.ts). Off, nothing changes
   streetraces: atLoad('streetraces') && atLoad('storymoney') && atLoad('storycosts'),
+  // ?worldweather=1 (needs ?story=1; owner 12-24, "one consistent time / weather that changes and
+  // progresses"): the UK weather is one function of the game clock (world/worldweather.ts: spells
+  // of six game hours dealt from the season's odds, easing in); a Story event at home starts in it
+  // and follows it as the clock runs. Abroad venues and Test mode keep their own; off, nothing
+  // changes
+  worldweather: atLoad('worldweather') && atLoad('story'),
   // ?careerramp=1 (owner 12-23 career difficulty ramp): a road driver whose pace is under its
   // difficulty's (traits.paceCeil, set by the ramp only) has its speed plan held to a share of
   // what a car reaches on the open road (ai/driverPedals.ts roadPaceCap), so a beginner field is

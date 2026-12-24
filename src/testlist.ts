@@ -784,4 +784,17 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A bigger field paying the winner less, the same words at rep 0 and 1000, a field '
       + 'faster at rep 0 than at 1000, any change with the switch off.',
   },
+  {
+    id: 'worldweather',
+    name: 'One world weather (?worldweather)',
+    added: '2026-12-24',
+    where: 'Story link + &story=1&storyhub=1&storymoney=1&streetraces=1&worldweather=1: EVENTS, '
+      + 'HIGHWAY RUN or STREET RACES at home',
+    try: 'The run starts in the weather of that moment and carries on from it as the game clock '
+      + 'runs: a run that starts in rain has a wet road and rain; later runs on the same day '
+      + 'continue the same weather. Abroad venues and Test mode have their own as before.',
+    wrong: 'A dry sunny start in the middle of a rainy spell, weather that jumps or flickers '
+      + 'during a run, a different weather after RETRY at the same game time, any change with '
+      + 'the switch off.',
+  },
 ];
