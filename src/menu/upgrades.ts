@@ -20,7 +20,7 @@ import { upgradePrice } from '../upgradeprice.ts';
 import { FIX } from '../core/fixes.ts';
 import { sfx } from '../audiosfx.ts';
 import { levelsStoreOf, setLevelsOf } from './storycars.ts';
-import { fitPart, partQuote } from '../story/upgradebuy.ts';
+import { fitPart, ownedOfModel, partQuote } from '../story/upgradebuy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
 import type { PartQuote } from '../story/upgradebuy.ts';
@@ -216,11 +216,14 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
   const levelLine = addElement(panel, 'div', '', 'sub');
   // (?storymoney in a Story garage: the part is bought or sold on the owned car)
   const save = FIX.storymoney && menu.storyCar ? storyStore().save : null;
+  const mine = save ? ownedOfModel(save, carId) : undefined;
+  const quoteNow = (): PartQuote => (mine ? partQuote(mine, stat, chosen)
+    : { kind: 'none', pounds: 0 });
   // (a sale asks twice: the first tap warns what goes and what it pays, the second sells)
   let isArmed = false;
   const { goButton } = addActionPair(menu, panel, '', () => {
-    const quote = save ? partQuote(carId, stat, now[stat], chosen) : null;
-    if (quote?.kind === 'sell' && !isArmed) {
+    const quote = quoteNow();
+    if (quote.kind === 'sell' && !isArmed) {
       isArmed = true;
       goButton.textContent = `TAP AGAIN · SELL ${now[stat]}-${chosen} · +${pounds(quote.pounds)}`
         + ' · SLOWER CAR';
@@ -244,10 +247,10 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
     table.innerHTML = tableMarkup(menu, carId, info, { now, chosen: { ...now, [stat]: chosen } },
       () => { if (table.isConnected) paint(); });
     levelLine.innerHTML = `LEVEL ${chosen}` + (chosen === stock[stat] ? ' · STOCK' : '')
-      + (save ? moneyMarkup(partQuote(carId, stat, now[stat], chosen), save.money)
+      + (save ? moneyMarkup(quoteNow(), save.money)
         : priceMarkup(carId, stat, now[stat], chosen));
     if (save) {
-      const quote = partQuote(carId, stat, now[stat], chosen);
+      const quote = quoteNow();
       goButton.textContent = buyWords(quote, { chosen, fitted: now[stat] }, save.money);
       lockButton(goButton as HTMLButtonElement, quote.kind === 'none'
         || (quote.kind === 'buy' && quote.pounds > save.money));

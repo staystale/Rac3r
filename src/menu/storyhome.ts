@@ -178,8 +178,8 @@ function renderHome(menu: Menu): void {
     'hhint');
   const tap = addButton(menu, menu.root, '', car ? garage : shop, 'htap');
   // (?homecars: every parked car has its own tap, so the one on your car's spot goes)
-  const carTaps = FIX.homecars && car ? addCarTaps(menu, (carId) => {
-    switchHomeCar(menu, carId);
+  const carTaps = FIX.homecars && car ? addCarTaps(menu, (carId, uid) => {
+    switchHomeCar(menu, carId, uid);
     garage();
   }) : [];
   if (carTaps.length) tap.remove();

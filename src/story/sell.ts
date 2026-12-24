@@ -1,25 +1,22 @@
 // story/sell.ts - SELLING A CAR on Flogger (?flogger): a buyer pays less than an advert asks, by
-// the car's condition. Every number is a PROPOSAL for the owner to change. No DOM, no clock: node
-// tests it (tools/storysavecheck.mjs).
+// the car's condition, its parts and the repairs it owes (story/carworth.ts holds the
+// numbers). No DOM, no clock: node tests it (tools/storysavecheck.mjs).
 import { moveMoney } from './bank.ts';
-import { valueOfCar } from './market.ts';
-import type { ConditionId, OwnedCar, StorySave } from './save.ts';
+import { standingOffer } from './carworth.ts';
+import type { OwnedCar, StorySave } from './save.ts';
 
-/** The share of the car's worth a Flogger buyer pays, by condition: the worse it is, the lower. */
-export const SELL_SHARE: Record<ConditionId, number> = {
-  tired: 0.6, fair: 0.67, good: 0.73, tidy: 0.8 };
+/** Rounds an offer to the nearest £10 (£50 from £3,000, £100 from £10,000). */
+export function roundOffer(pounds: number): number {
+  const step = pounds < 3000 ? 10 : pounds < 10000 ? 50 : 100;
+  return Math.round(pounds / step) * step;
+}
 
 /**
- * What a buyer offers for a car: its worth on Flogger (USED price by condition and fitted
- * parts) times the condition's share, to the nearest £10 (£50 over £3,000, £100 over £10,000).
+ * What a buyer offers for a car as it stands.
  * @param car the car
  * @returns pounds (0: no buyer for this car)
  */
-export function offerFor(car: OwnedCar): number {
-  const worth = valueOfCar(car.carId, car.condition, car.levels);
-  const step = worth < 3000 ? 10 : worth < 10000 ? 50 : 100;
-  return Math.round(worth * SELL_SHARE[car.condition] / step) * step;
-}
+export const offerFor = (car: OwnedCar): number => roundOffer(standingOffer(car));
 
 /**
  * Sells a car: the offer arrives through the bank (a BARCLUNKS line) and the car leaves.
@@ -35,5 +32,6 @@ export function sellCar(save: StorySave, carInstanceId: string, carName: string)
   // (the make and model only: the line is cut at 32 characters and sits beside the amount)
   moveMoney(save, 'Flogger sale - ' + carName.split(' ').slice(0, 2).join(' '), offer);
   save.owned = save.owned.filter((each) => each.id !== car.id);
+  if (save.front) save.front = save.front.filter((each) => each !== car.id);
   return offer;
 }

@@ -31,6 +31,7 @@ import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
 import { buySet, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
+import { addCopyRow } from './garagecopies.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
 import type { StorySave } from '../story/save.ts';
@@ -225,6 +226,8 @@ export function showGarage(menu: Menu, back?: () => void) {
   // (?storycosts: a car that owes repairs says DAMAGED at the top, with its REPAIR button)
   const showRepair = addRepairRow(menu, panel, () => garageCarId(menu), () => showGarage(menu));
   showRepair();
+  const showCopies = addCopyRow(menu, panel, () => garageCarId(menu), () => showGarage(menu));
+  showCopies();
   // on a landscape screen the picker's column takes more of the width, so a long car name fits its
   // row (menu/style.ts .garage.widepick)
   // (landscape lays the stat panels under the car, two columns - menu/style.ts .upgr)
@@ -281,6 +284,7 @@ export function showGarage(menu: Menu, back?: () => void) {
     showTrailer();
     showTowing();
     showRepair();
+    showCopies();
     showPaintLock();
     showRimsLock();
     showStickersLock();

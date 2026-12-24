@@ -4,7 +4,7 @@
 // shows; the clock stands still while paused) and glows once it is dark enough for headlights.
 import { CLOCK, calendarAt, hourText, moonName } from '../world/clock.ts';
 import { DAYLIGHT, HEADLIGHTS_ON_DARKNESS } from '../world/daylight.ts';
-import { SEASON_NAMES, WEATHER, weatherRuns } from '../world/weather.ts';
+import { KINDS, SEASON_NAMES, WEATHER, weatherRuns } from '../world/weather.ts';
 import type { WeatherKind } from '../world/weather.ts';
 import { worldNow } from '../world/worldweather.ts';
 import { FIX } from '../core/fixes.ts';
@@ -65,6 +65,26 @@ const WEATHER_WORDS: Record<WeatherKind, string> = {
   dry: 'DRY', rain: 'RAIN', heavy: 'HEAVY RAIN', snow: 'SNOW', hot: 'HOT', superhot: 'SCORCHING',
 };
 
+// rain or snow lighter than this share of a downpour is not called rain or snow
+const FALLING_MIN = 0.05;
+
+/**
+ * The kind of weather the player sees: a spell's kind changes at once but the sky eases over, so
+ * the old rain is still RAIN until it stops, and a new one is not until it falls.
+ * @param now the weather
+ * @param now.kind the spell's kind
+ * @param now.rain how hard it rains, 0-1
+ * @param now.snow how hard it snows, 0-1
+ * @returns the kind to name
+ */
+function skyKind(now: { kind: WeatherKind; rain: number; snow: number }): WeatherKind {
+  const isRaining = now.rain >= FALLING_MIN, isSnowing = now.snow >= FALLING_MIN;
+  if (!isRaining && !isSnowing) return KINDS[now.kind].rain || KINDS[now.kind].snow ? 'dry'
+    : now.kind;
+  if (isSnowing && (!isRaining || now.kind === 'snow')) return 'snow';
+  return now.kind === 'heavy' ? 'heavy' : 'rain';
+}
+
 /**
  * The weather line of the clock (?worldweather): the running event's own weather in a race, else
  * the world's at the game clock (the race follows the world, so they agree).
@@ -73,7 +93,7 @@ const WEATHER_WORDS: Record<WeatherKind, string> = {
 function weatherLine(): string | null {
   if (!FIX.worldweather) return null;
   const now = weatherRuns() ? WEATHER : worldNow(CLOCK.globalS);
-  return WEATHER_WORDS[now.kind] + ' ' + formatTemp(now.tempC, false);
+  return WEATHER_WORDS[skyKind(now)] + ' ' + formatTemp(now.tempC, false);
 }
 
 /**

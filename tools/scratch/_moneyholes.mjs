@@ -14,16 +14,16 @@ for (let seed = 1; seed <= 60; seed++) for (let day = 0; day < 5; day++)
   ads.push(...market.listingsAt('flogger', { seed: seed * 7919, bought: [], saved: [] },
     1767225600 + 86400 * (20 + day)));
 const rows = ads.map((ad) => {
-  const car = { id: 'a', carId: ad.carId, condition: ad.condition, levels: { ...ad.levels } };
+  const car = { id: 'a', carId: ad.carId, condition: ad.condition, levels: { ...ad.levels }, came: STAT_NAMES.map((s) => ad.levels[s]) };
   const whole = sell.offerFor(car);
   let strip = 0;
-  for (const stat of STAT_NAMES) strip += parts.partQuote(ad.carId, stat, ad.levels[stat], LEVEL_MIN).pounds;
+  for (const stat of STAT_NAMES) strip += parts.partQuote(car, stat, LEVEL_MIN).pounds;
   const set = tyres.setValue(tyres.setOnCar(car));
   const bare = sell.offerFor({ ...car, levels: Object.fromEntries(STAT_NAMES.map((s) => [s, LEVEL_MIN])) });
   // best single level bought then sold with the car
   let flip = -Infinity, flipWords = '';
   for (const stat of STAT_NAMES) for (let to = ad.levels[stat] + 1; to <= LEVEL_MAX; to++) {
-    const cost = parts.partQuote(ad.carId, stat, ad.levels[stat], to).pounds;
+    const cost = parts.partQuote(car, stat, to).pounds;
     const gain = sell.offerFor({ ...car, levels: { ...car.levels, [stat]: to } }) - whole - cost;
     if (gain > flip) { flip = gain; flipWords = `${stat} ${ad.levels[stat]}->${to} cost ${cost}`; }
   }

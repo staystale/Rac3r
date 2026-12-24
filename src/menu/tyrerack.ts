@@ -126,9 +126,9 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   const garageCars = menu.storyOwned ?? [];
   // (with two or more cars the rack changes tyres on all of them: the car is switched here, by
   // the stepper or - ?homecars - a tap on a parked car; it becomes the car at home)
-  const switchTo = (next: string) => {
-    if (next === carId) return;
-    switchHomeCar(menu, next);
+  const switchTo = (next: string, uid?: string) => {
+    if (next === carId && (!uid || !save || ownedOfModel(save, next)?.id === uid)) return;
+    switchHomeCar(menu, next, uid);
     showTyreRack(menu, next, back);
   };
   addElement(panel, 'h2', 'TYRE RACK' + (garageCars.length > 1 ? '' : ' · ' + car.name));

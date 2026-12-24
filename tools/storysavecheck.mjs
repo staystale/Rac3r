@@ -5,6 +5,7 @@ import * as S from '../src/story/save.ts';
 import * as B from '../src/story/bank.ts';
 import * as M from '../src/story/market.ts';
 import * as V from '../src/story/sell.ts';
+import * as Worth from '../src/story/carworth.ts';
 import * as U from '../src/story/upgradebuy.ts';
 import * as Y from '../src/story/tyrebuy.ts';
 import { TYRES } from '../src/cars.ts';
@@ -357,8 +358,8 @@ check('sell: the offer is below the advert price, above nothing (' + offer + ' f
   + forSale.price + ')', offer > 0 && offer < forSale.price);
 for (const car of [firstCar, secondCar]) {
   const worth = M.valueOfCar(car.carId, car.condition, car.levels);
-  check('sell: ' + car.condition + ' pays ' + V.SELL_SHARE[car.condition] + ' of its worth',
-    Math.abs(V.offerFor(car) - worth * V.SELL_SHARE[car.condition]) <= 100);
+  check('sell: ' + car.condition + ' pays ' + Worth.SELL_SHARE[car.condition] + ' of its worth',
+    Math.abs(V.offerFor(car) - worth * Worth.SELL_SHARE[car.condition]) <= 100);
 }
 const moneyBefore = seller.money;
 check('sell: paid through the bank, the car leaves, the other stays', V.sellCar(seller,
@@ -377,6 +378,81 @@ homePick.pick = 'c-d';
 check('home car: the pick when owned, else the first', S.homeModel(homePick) === 'c-d'
   && S.homeModel({ ...homePick, pick: 'zz' }) === 'a-b' && S.homeModel(S.newSave('game')) === null
   && S.decodeSave(S.encodeSave(homePick)).save.pick === 'c-d');
+
+// no money from a car without racing it: stripped, half stripped or upgraded, then sold (every
+// part on its own and all of them, over many adverts), and a car's repairs come off its price
+{
+  const adverts = [];
+  for (let seed = 1; seed <= 20; seed++) {
+    for (let day = 0; day < 5; day++) {
+      adverts.push(...M.listingsAt('flogger', { seed: seed * 7919, bought: [], saved: [] },
+        NOW + 86400 * day));
+    }
+  }
+  const buy = (advert) => {
+    const save = S.newSave('game');
+    save.money = 1e9;
+    return { save, car: S.addOwnedCar(save, advert.carId, advert.condition, advert.levels) };
+  };
+  const stats = Object.keys(adverts[0].levels);
+  // (what is made by changing the parts to these levels and selling, over selling it as bought)
+  const gainOf = (advert, change) => {
+    const { save, car } = buy(advert), whole = V.offerFor(car);
+    for (const stat of stats) {
+      U.fitPart(save, { carId: advert.carId, stat, chosen: change(stat, car.levels[stat]),
+        carName: 'x' });
+    }
+    return { gain: save.money - 1e9 + V.offerFor(car) - whole, whole, shell: V.offerFor(car) };
+  };
+  const strips = adverts.map((advert) => ({ advert, ...gainOf(advert, () => 1) }));
+  check('worth: a stripped car pays less than the car sold whole (' + adverts.length
+    + ' adverts)', strips.every(({ gain }) => gain < 0));
+  check('worth: a shell is worth under half the car', strips.every(({ shell, whole }) =>
+    shell < whole / 2));
+  let bestGain = -Infinity;
+  for (const advert of adverts) {
+    for (const one of stats) {
+      for (const by of [-9, -2, -1, 1, 2, 9]) {
+        const { gain } = gainOf(advert, (stat, level) => (stat === one
+          ? Math.max(1, Math.min(10, level + by)) : level));
+        bestGain = Math.max(bestGain, gain);
+      }
+    }
+  }
+  // (an offer is rounded to £10, £50 or £100: a part of no worth can gain a rounding)
+  check('worth: no single part changed gains more than a rounding (best ' + bestGain + ')',
+    bestGain <= 50);
+  const { save, car } = buy(adverts[0]), sound = V.offerFor(car);
+  car.owed = Math.round(sound / 3);
+  const hurt = V.offerFor(car);
+  check('worth: the repairs owed come off the offer (' + sound + ' to ' + hurt + ')',
+    Math.abs(sound - car.owed - hurt) <= 100);
+  car.owed = sound * 5;
+  check('worth: owing more than it is worth it goes for scrap', V.offerFor(car) > 0
+    && V.offerFor(car) < sound / 5);
+  car.owed = undefined;
+  car.came = [7, 7, 7, 7, 7];
+  check('worth: the levels it came with survive the save code',
+    S.decodeSave(S.encodeSave(save)).save.owned[0].came?.join() === '7,7,7,7,7');
+}
+
+// two of one model: the one brought forward is the one used, and it is kept
+{
+  const twins = S.newSave('game'), low = stockLevels('hatch-fwd');
+  const one = S.addOwnedCar(twins, 'hatch-fwd', 'good', low);
+  const two = S.addOwnedCar(twins, 'hatch-fwd', 'tired', low);
+  twins.money = 50000;
+  check('twins: the first bought is used', S.carOfModel(twins, 'hatch-fwd') === one);
+  S.bringForward(twins, two);
+  U.fitPart(twins, { carId: 'hatch-fwd', stat: 'engine', chosen: low.engine + 1, carName: 'x' });
+  check('twins: a part goes on the one brought forward only', two.levels.engine === low.engine + 1
+    && one.levels.engine === low.engine);
+  check('twins: the pick survives the save code', S.carOfModel(S.decodeSave(
+    S.encodeSave(twins)).save, 'hatch-fwd').id === two.id);
+  V.sellCar(twins, two.id, 'x');
+  check('twins: with it sold the other is used', S.carOfModel(twins, 'hatch-fwd') === one
+    && !twins.front.length);
+}
 
 // buying and selling parts (?storymoney)
 const parts = S.newSave('game');

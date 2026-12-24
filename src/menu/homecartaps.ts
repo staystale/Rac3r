@@ -18,12 +18,12 @@ export function placeTap(zone: HTMLElement, spot: { x: number; y: number },
 /**
  * A tap zone on every car standing outside.
  * @param menu the menu context
- * @param onTap what a tap on a car does, given its model
+ * @param onTap what a tap on a car does, given its model and its own id
  * @returns the zones, in the order the cars stand
  */
-export function addCarTaps(menu: Menu, onTap: (carId: string) => void): HTMLElement[] {
+export function addCarTaps(menu: Menu, onTap: (carId: string, uid: string) => void): HTMLElement[] {
   return homeLineup(menu).cars.map((car) => addButton(menu, menu.root, '',
-    () => onTap(car.carId), 'htap'));
+    () => onTap(car.carId, car.key), 'htap'));
 }
 
 /** @returns whether two rectangles share any area */

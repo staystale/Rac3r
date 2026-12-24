@@ -61,6 +61,9 @@ const RACK_GUARD = 100;
  */
 export interface OwnedCar {
   id: string; carId: string; condition: ConditionId; levels: CarLevels; set?: TyreSet;
+  /** the levels it was bought with, in STAT_NAMES order (short: it is in the save code), when
+   * they are not its model's stock (story/carworth.ts) */
+  came?: number[];
   /** ?storycosts: pounds still owed for repairs and fines (the car is locked), and which parts
    * were hurt (engine, body, suspension, quality: 0-1) */
   owed?: number; hurt?: number[];
@@ -97,6 +100,8 @@ export interface StorySave {
   card?: LicenceCard;   // ?licacc: the driving licence's helmet picks and the day it was earned
   loan?: StoryLoan;   // ?storybank: the one loan held, if any
   payments?: Payment[];   // ?storybank: the bank's payments, newest first (the last 30)
+  // the car brought forward of a model you own more than once: car ids, at most one a model
+  front?: string[];
   pick?: string;   // ?storyhub: the model the Story garage stands at home (Test mode's is apart)
   market?: MarketState;   // ?flogger: the selling sites' adverts (a seed and the clock)
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
@@ -230,14 +235,28 @@ const toLevel = (level: unknown): number => (typeof level === 'number' && Number
  * @param value the parsed value (may be anything)
  * @returns the condition and levels
  */
-function toCondition(carId: string, value: unknown): Pick<OwnedCar, 'condition' | 'levels'> {
+function toCondition(carId: string, value: unknown):
+  Pick<OwnedCar, 'condition' | 'levels' | 'came'> {
   const data = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
-  const raw = (data.levels && typeof data.levels === 'object' ? data.levels : {}) as
-    Record<string, unknown>;
-  const stock = stockLevels(carId);
-  const levels = {} as CarLevels;
+  const came: unknown[] = Array.isArray(data.came) ? data.came : [];
+  const bought = Object.fromEntries(STAT_NAMES.map((stat, i) => [stat, came[i]]));
+  return { condition: CONDITION_IDS.find((each) => each === data.condition) ?? 'good',
+    levels: toLevels(carId, data.levels), ...cameField(carId, toLevels(carId, bought)) };
+}
+
+/** A car's levels from anything: a missing or bad one is the model's stock. */
+function toLevels(carId: string, value: unknown): CarLevels {
+  const raw = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const stock = stockLevels(carId), levels = {} as CarLevels;
   for (const stat of STAT_NAMES) levels[stat] = toLevel(raw[stat]) || stock?.[stat] || 5;
-  return { condition: CONDITION_IDS.find((each) => each === data.condition) ?? 'good', levels };
+  return levels;
+}
+
+/** The levels a car was bought with, kept only when they are not its model's stock. */
+function cameField(carId: string, levels: CarLevels): { came?: number[] } {
+  const stock = stockLevels(carId);
+  return stock && STAT_NAMES.some((stat) => levels[stat] !== stock[stat])
+    ? { came: STAT_NAMES.map((stat) => levels[stat]) } : {};
 }
 
 /**
@@ -409,9 +428,30 @@ function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
 export function addOwnedCar(save: StorySave, carId: string, condition: ConditionId,
   levels: CarLevels): OwnedCar {
   const car = { id: freshCarId(new Set(save.owned.map((each) => each.id))), carId, condition,
-    levels: { ...levels }, ...(FIX.storypaint ? { paint: {} } : {}) };
+    levels: { ...levels }, ...cameField(carId, levels), ...(FIX.storypaint ? { paint: {} } : {}) };
   save.owned.push(car);
   return car;
+}
+
+/**
+ * Your car of a model: the one brought forward, else the first bought.
+ * @param save the save
+ * @param carId the model
+ * @returns the owned car, or undefined
+ */
+export function carOfModel(save: StorySave, carId: string): OwnedCar | undefined {
+  const cars = save.owned.filter((car) => car.carId === carId);
+  return cars.find((car) => save.front?.includes(car.id)) ?? cars[0];
+}
+
+/**
+ * Brings a car forward: it is the one of its model the garage, the home and a race use.
+ * @param save the save, changed in place
+ * @param car the owned car
+ */
+export function bringForward(save: StorySave, car: OwnedCar): void {
+  const others = save.owned.filter((each) => each.carId === car.carId).map((each) => each.id);
+  save.front = [...(save.front ?? []).filter((each) => !others.includes(each)), car.id];
 }
 
 /** @returns the models you own, each once, in the order bought */
@@ -471,17 +511,23 @@ export function sanitise(raw: unknown): StorySave | null {
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
     ...(market ? { market } : {}), ...(rack.length ? { rack } : {}),
-    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}), ...laterFields(data) };
+    ...(spum ? { spum } : {}), ...(runsToday ? { hw: runsToday } : {}),
+    ...laterFields(data, owned) };
 }
 
 /**
- * The save's later optional fields from anything: the street offers, the stickers.
+ * The save's later optional fields from anything: the street offers, the stickers, the cars
+ * brought forward.
  * @param data the parsed save
+ * @param owned its cars
  * @returns the fields that are present
  */
-function laterFields(data: Record<string, unknown>): Pick<StorySave, 'street' | 'stickers'> {
+function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
+  Pick<StorySave, 'street' | 'stickers' | 'front'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
-  return { ...(street ? { street } : {}), ...(stickers.length ? { stickers } : {}) };
+  const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
+  return { ...(front.length ? { front } : {}),
+    ...(street ? { street } : {}), ...(stickers.length ? { stickers } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

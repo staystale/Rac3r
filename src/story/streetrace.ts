@@ -20,6 +20,7 @@ import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { ClockNow, HighwayVersion, RunPay } from './highwayrun.ts';
 import type { CarLevels } from '../carlevels.ts';
+import { carOfModel } from './save.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
 // the offers finished or paid kept in the save
@@ -225,7 +226,7 @@ function drawSpec(random: () => number, save: StorySave, key: number): CarClass 
   const roll = random(), pick = random(), other = random();
   const owned = () => mine[Math.floor(pick * mine.length)];
   // (the first of every three suits the car at home - the model the Story garage stands there)
-  const home = save.owned.find((car) => car.carId === save.pick) ?? save.owned[0];
+  const home = (save.pick ? carOfModel(save, save.pick) : undefined) ?? save.owned[0];
   const homeClass = home ? racingClassOf(home.carId, home.levels) : undefined;
   if (home && key % 3 === 0 && (!FIX.storyevents || isOpen(homeClass))) {
     return homeClass ?? owned();

@@ -18,7 +18,9 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, listingByKey, listingsAt, marketOf, timeLeftText }
   from '../story/market.ts';
 import { ROSTER } from '../cars.ts';
-import { offerFor, sellCar } from '../story/sell.ts';
+import { offerFor, roundOffer, sellCar } from '../story/sell.ts';
+import { repairedOffer } from '../story/carworth.ts';
+import { bringForward } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 import type { Listing } from '../story/market.ts';
@@ -229,6 +231,7 @@ function confirmBuy(menu: Menu, ways: HomeWays, listing: Listing): void {
   }
   // (the newest car stands at home)
   save.pick = listing.carId;
+  bringForward(save, save.owned[save.owned.length - 1]);
   autoSave();
   passed.clear();
   const goHome = () => (menu.homeBack ? menu.homeBack('home') : ways.home());
@@ -258,7 +261,8 @@ function startTestDrive(menu: Menu, listing: Listing, back: () => void): void {
 }
 
 /** A car's name for a row, with its condition and what a buyer offers. */
-const sellNote = (car: OwnedCar): string => CONDITION_SPEC[car.condition].name + ' · OFFER '
+const sellNote = (car: OwnedCar): string => CONDITION_SPEC[car.condition].name
+  + (car.owed ? ' · DAMAGED' : '') + ' · OFFER '
   + pounds(offerFor(car));
 
 /**
@@ -286,6 +290,10 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar): void {
   addElement(box, 'span', carNameOf(car.carId), 'fname');
   addElement(box, 'span', CONDITION_SPEC[car.condition].name, 'fslogan');
   const offer = offerFor(car), money = saveOf().money;
+  if (car.owed) {
+    sumLine(box, 'REPAIRED IT IS WORTH', pounds(roundOffer(repairedOffer(car))));
+    sumLine(box, 'REPAIRS IT OWES', pounds(car.owed));
+  }
   sumLine(box, 'OFFER', pounds(offer));
   sumLine(box, 'YOU HAVE', pounds(money));
   sumLine(box, 'YOU SELL FOR ' + pounds(offer) + ', YOU HAVE', pounds(money + offer), 'big');

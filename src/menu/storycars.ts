@@ -6,7 +6,7 @@
 import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
-import { PAINT_KEYS, homeModel, ownedModels } from '../story/save.ts';
+import { PAINT_KEYS, bringForward, carOfModel, homeModel, ownedModels } from '../story/save.ts';
 import type { OwnedCar, OwnedPaint } from '../story/save.ts';
 import { startHome } from '../story/homes.ts';
 import { storyLivery } from '../story/stickerdeals.ts';
@@ -33,8 +33,8 @@ export function homeCar(): string | null {
 }
 
 /**
- * Binds the menu to Story's cars: the garage's list, the car at home, and the levels (the first
- * car of each model you own, as it is now; a TRY in the garage lasts until you are home again).
+ * Binds the menu to Story's cars: the garage's list, the car at home, and the levels (your
+ * car of each model, the one brought forward; a TRY in the garage lasts until you are home again).
  * @param menu the menu context
  */
 export function bindStoryCars(menu: Menu): void {
@@ -46,7 +46,28 @@ export function bindStoryCars(menu: Menu): void {
     autoSave();
   } };
   levelsHeld = {};
-  for (const car of storyStore().save?.owned ?? []) levelsHeld[car.carId] ??= { ...car.levels };
+  const save = storyStore().save;
+  for (const model of save ? ownedModels(save) : []) {
+    levelsHeld[model] = { ...carOfModel(save!, model)!.levels };
+  }
+}
+
+/**
+ * Brings one of your cars forward of the others of its model: the garage, the home and the next
+ * race use it.
+ * @param menu the menu context
+ * @param car the owned car
+ */
+export function showCopy(menu: Menu, car: OwnedCar): void {
+  const save = storyStore().save;
+  if (!save || carOfModel(save, car.carId)?.id === car.id) return;
+  bringForward(save, car);
+  if (levelsHeld) levelsHeld[car.carId] = { ...car.levels };
+  autoSave();
+  const hub = menu.api.hub;
+  if (!FIX.homecars || !hub?.up() || homeCar() !== car.carId) return;
+  const lineup = homeLineup(menu);
+  hub.park(lineup.cars, lineup.current);
 }
 
 /** Lets go of Story's cars (Story is left: Test mode's own car and levels are back in use). */
@@ -114,8 +135,11 @@ export function setShownCar(carId: string | null | undefined): void {
  * ?homecars) the scene moves the running engine, puffs and lights to it.
  * @param menu the menu context
  * @param carId the model
+ * @param uid which of your cars of the model (none: the one brought forward)
  */
-export function switchHomeCar(menu: Menu, carId: string): void {
+export function switchHomeCar(menu: Menu, carId: string, uid?: string): void {
+  const picked = storyStore().save?.owned.find((car) => car.id === uid);
+  if (picked) showCopy(menu, picked);
   if (!menu.storyCar || menu.storyCar.get() === carId) return;
   menu.storyCar.set(carId);
   if (menu.garage) menu.garage.viewing = carId;
@@ -131,8 +155,8 @@ export interface LineupCar { carId: string; livery: Livery | null; key: string; 
 
 /**
  * The cars standing outside the home (?homecars): every car you own in the order bought, each in
- * the paint and stickers of its model, as many as the home holds; the car at home is the first
- * of its model (when that one is past the last place it takes the last place's).
+ * the paint and stickers of its model, as many as the home holds; the car at home is the one
+ * of its model brought forward (past the last place it takes the last place's).
  * @param menu the menu context
  * @returns the cars and which of them is at home (-1: none)
  */
@@ -144,7 +168,8 @@ export function homeLineup(menu: Menu): { cars: LineupCar[]; current: number } {
   const cars = mine.map((car) => ({ carId: car.carId, key: car.id,
     uses: car.uses ?? 0,
     livery: storyDress(menu, car.carId, car.id) }));
-  const found = mine.findIndex((car) => car.carId === pick);
+  const home = save && pick ? carOfModel(save, pick)?.id : undefined;
+  const found = mine.findIndex((car) => (home ? car.id === home : car.carId === pick));
   const current = Math.min(found, places - 1);
   if (found > current && current >= 0) [cars[found], cars[current]] = [cars[current], cars[found]];
   return { cars: cars.slice(0, places), current };
@@ -167,14 +192,15 @@ export function paintOfOwned(menu: Menu, car: OwnedCar): OwnedPaint {
 }
 
 /**
- * The car Story paints for a model: the one with that id, else the first of the model.
+ * The car Story paints for a model: the one with that id, else the one brought forward.
  * @param carId the model
  * @param uid the owned car's id, if known
  * @returns the owned car (none: not owned, or ?storypaint off)
  */
 export function paintedCarOf(carId: string, uid?: string): OwnedCar | undefined {
-  const owned = FIX.storypaint ? storyStore().save?.owned : undefined;
-  return owned?.find((car) => (uid ? car.id === uid : car.carId === carId));
+  const save = FIX.storypaint ? storyStore().save : undefined;
+  if (!save) return undefined;
+  return uid ? save.owned.find((car) => car.id === uid) : carOfModel(save, carId);
 }
 
 /**

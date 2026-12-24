@@ -299,7 +299,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Pick a level above the fitted one: the button reads BUY LEVEL n with the price and the '
       + 'line shows your money. Buy it: the money drops by that price, the part stays on the car '
       + 'after you leave and after a reload, and BANK lists it (ENGINE level 6 - the car). Pick a '
-      + 'level below the fitted one: SELL BACK pays half of what it cost, also in the BANK list. A '
+      + 'level below the fitted one: SELL BACK pays half of what it cost (less for a part the '
+      + 'car came with). A '
       + 'level you cannot afford is greyed with its price. TYRES: no TRY - the button BUYS the set '
       + 'you look at (at least £30), and the set it replaces goes on YOUR TYRE RACK, shared by all '
       + 'your cars (20 sets in the caravan). FIT puts a rack set back for free; SELL sells it to '
@@ -754,6 +755,13 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A bigger field paying the winner less, the same words at rep 0 and 1000, a field '
       + 'faster at rep 0 than at 1000, any change with the switch off.',
   },
+  { id: 'storyfixes', added: '2026-12-24', name: 'Story fixes: car prices, two of one model',
+    where: 'Story link: BUY & SELL, GARAGE, the home',
+    try: 'Sell every part of a car, then the car: you lose money. A bought part adds to the '
+      + 'offer, repairs owed come off it (scrap at the least). Buy two of one model: GARAGE has '
+      + 'YOU OWN 2 OF THESE, NEXT brings the other forward for parts, tyres, paint, repair and '
+      + 'the next race. The home says RAIN until the rain stops.',
+    wrong: 'Money made without racing, a part or repair on the wrong car, DRY in the rain.' },
   { id: 'worldweather', added: '2026-12-24', name: 'One world weather (?worldweather)',
     where: 'Story link + &worldweather=1: the home, then HIGHWAY RUN or STREET RACES at home',
     try: 'The hub shows the weather of the moment; a run starts in it and carries on as the '

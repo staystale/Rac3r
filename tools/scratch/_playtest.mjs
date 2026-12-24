@@ -14,12 +14,13 @@ const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] })
 const LV = (n) => ({ engine: n, body: n, suspension: n, drivetrain: n, quality: n });
 const base = { v: 1, diff: 'game', money: 3000, rep: 4, licences: ['driving'], owned: [],
   done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] } };
-async function open(save, size = { width: 390, height: 844 }) {
+async function open(save, size = { width: 390, height: 844 }, clockAt = undefined) {
   const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
+  if (clockAt) await context.addInitScript((at) => { window.__clockAt = at; }, clockAt);
   await context.addInitScript((arg) => {
     if (localStorage.getItem('carsim.story.v1')) return;
     localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
-    localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
+    localStorage.setItem('carsim.clock.v1', String(window.__clockAt ?? 9 * 86400 + 12 * 3600));
   }, { ...base, ...save });
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err), (err.stack || '').split('\n')[1]); });
@@ -53,6 +54,27 @@ async function money() {
   const pips = await page.evaluate(() => [...document.querySelectorAll('#menu button, #menu [class*=pip]')].map((b) => b.className + ':' + b.innerText.trim()).slice(0, 40).join(' | '));
   console.log('pips:', pips);
   await context.close();
+}
+async function twins() {
+  const { context, page } = await open({ money: 5000, owned: [
+    { id: 'c1', carId: 'hatch-fwd', condition: 'good', levels: LV(4), paint: { paint: '#d02020' } },
+    { id: 'c2', carId: 'hatch-fwd', condition: 'tired', levels: LV(2), owed: 900, hurt: [1, 1, 1, 1], paint: { paint: '#2050d0' } }] });
+  await home(page); await shot(page, 't1-home');
+  await tap(page, /^GARAGE/, 2500); await shot(page, 't2-first'); console.log('FIRST:', await text(page));
+  await tap(page, /YOU OWN 2/, 2000); await shot(page, 't3-second'); console.log('SECOND:', await text(page));
+  await tap(page, /^REPAIR/, 2000); await tap(page, /UPGRADE/, 1500); await tap(page, /^BUY LEVEL/, 2000);
+  await shot(page, 't4-upgraded'); console.log('AFTER:', await text(page));
+  const after = await saved(page); console.log('SAVE:', after.money, JSON.stringify(after.owned), JSON.stringify(after.front));
+  await tap(page, /BACK/, 3000); await shot(page, 't5-home');
+  await context.close();
+}
+async function label() {
+  for (const [name, at] of [['rain ending (world kind dry, rain 0.34)', 821700], ['rain over', 821700 + 3600]]) {
+    const { context, page } = await open({}, undefined, at);
+    await home(page); await shot(page, 'w-' + at);
+    console.log(name + ':', await page.evaluate(() => document.querySelector('.hclock').innerText.replace(/\s+/g, ' ')));
+    await context.close();
+  }
 }
 async function sellOwing() {
   const { context, page } = await open({ money: 0, owned: [
@@ -156,7 +178,7 @@ async function race() {
   await shot(page, 'c3-end'); console.log('RACE END:', await text(page));
   await context.close();
 }
-const all = { money, sellOwing, strip, run, street, race };
+const all = { money, sellOwing, strip, run, street, race, twins, label };
 for (const job of jobs.length ? jobs : Object.keys(all)) {
   console.log('\n=== ' + job);
   try { await all[job](); } catch (err) { console.log('STOPPED', job, String(err).slice(0, 400)); }
