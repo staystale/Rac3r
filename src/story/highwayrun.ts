@@ -199,11 +199,12 @@ export const ROADS = ['motorway', 'interstate', 'dual', 'walled', 'twisty'];
 export const SCENERY_REP: [string, number][] = [['countryside', 0], ['stockholm', 30],
   ['canyon', 80]];
 
-// THE HIGHWAY LADDER (?storyevents; owner 12-24: countryside motorways first, single lane harder
-// so later, Stockholm and the far scenery much later; no banner, the offers just widen): each
+// THE HIGHWAY LADDER (?storyevents; owner 12-24: the wide interstate first, then motorway; walled,
+// then single lane and dual (the hardest) later; Stockholm and the far scenery much later; no
+// banner, the offers just widen): each
 // road and scenery as [key, the rep it opens at, its weight once open]. All a PROPOSAL.
-export const ROAD_REP: [string, number, number][] = [['motorway', 0, 10], ['interstate', 0, 2],
-  ['dual', 100, 4], ['walled', 150, 4], ['twisty', 150, 4]];
+export const ROAD_REP: [string, number, number][] = [['interstate', 0, 10], ['motorway', 0, 4],
+  ['walled', 150, 4], ['dual', 250, 4], ['twisty', 250, 4]];
 export const SCENERY_LADDER: [string, number, number][] = [['countryside', 0, 10],
   ['stockholm', 300, 3], ['canyon', 500, 3]];
 
