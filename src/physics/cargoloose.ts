@@ -7,7 +7,7 @@
 // The state is readable from a script (trailer.load) and on ?dev=1 (loadLine). Without the switch
 // nothing here is built or read.
 import { CARGO_CHOICES } from './cargo.ts';
-import { TRANSPORTER_CARS } from './loadcars.ts';
+import { TRANSPORTER_CARS, trailerDeckCar, type DeckName } from './loadcars.ts';
 import { CAR_FREE_W, fitLengths, isRoundLoad, laneOf, leanOf, newDeckState, stepDeck,
   type DeckBody, type DeckState } from './cargodeck.ts';
 
@@ -18,7 +18,7 @@ export const BARE_SUFFIX = ':bare';
 export interface LoadPiece {
   kind: string; along: number; across: number; kg: number; damage: number; aboard: boolean;
   // a transporter's car: its roster id and deck (physics/loadcars.ts)
-  carId?: string; deck?: 'upper' | 'lower';
+  carId?: string; deck?: DeckName;
   // the speed it leaves with, m/s (the trailer's before the hit; none: the trailer's now)
   vx?: number; vy?: number;
   // s until it goes (the straps broke: pieces leave over the next second or so), none: held
@@ -113,7 +113,12 @@ const LAYOUTS: Record<string, Layout> = {
   'haulage-logs': { kind: 'log', count: 12, rows: 3, loadKg: 22000 },
   'military-tarp': { kind: 'crate', count: 10, rows: 2, loadKg: 12000 },
   'transporter-loaded': { kind: 'car', count: 6, rows: 2, loadKg: 10400 },
+  // the car trailer's one car (physics/towbodies.ts: 1,100 kg of the trailer's 1,600)
+  'transporter-trailer-loaded': { kind: 'car', count: 1, rows: 1, loadKg: 1100 },
 };
+
+// m the car on a car trailer sits ahead of the deck's middle (the loading ramps are at the tail)
+const TRAILER_CAR_ALONG_M = 0.2;
 
 // the cargo ids already reported as unknown
 const REPORTED = new Set<string>();
@@ -153,6 +158,7 @@ export function hasLoad(cargo: string | undefined): boolean {
 function bareCargo(cargo: string | undefined): string | undefined {
   if (!cargo || cargo.endsWith(BARE_SUFFIX)) return cargo;
   if (cargo === 'transporter-loaded') return 'transporter-empty';
+  if (cargo === 'transporter-trailer-loaded') return 'transporter-trailer-empty';
   return /^(flatbed|haulage|military)/.test(cargo) ? cargo + BARE_SUFFIX : cargo;
 }
 
@@ -188,6 +194,12 @@ export function buildLoad(spec: LoadBody['spec']): CargoLoad {
       across: 0, kg: layout.loadKg / TRANSPORTER_CARS.length, damage: 0, aboard: true,
       strap: 1, len: 0, slide: 0, carId: entry.id,
       deck: entry.deck })), layout.loadKg, choice?.cgM);
+  }
+  if (spec.cargo === 'transporter-trailer-loaded') {
+    // (a car trailer's one car: a random roster car, its own for the life of the trailer)
+    return stateOf(spec, [{ kind: 'car', along: TRAILER_CAR_ALONG_M, across: 0, kg: layout.loadKg,
+      damage: 0, aboard: true, strap: 1, len: 0, slide: 0, carId: trailerDeckCar(),
+      deck: 'flat' }], layout.loadKg, choice?.cgM);
   }
   for (let index = 0; index < layout.count; index++) {
     const column = Math.floor(index / layout.rows), row = index % layout.rows;

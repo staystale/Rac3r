@@ -1,6 +1,6 @@
 // The CARS layer of the renderer: drawPixelCar and the garage lift sprite.
 import { TYRE_LOOK } from "../carpaint.ts";
-import { drawDeckCars, drawTowedCar } from './deckcars.ts';
+import { drawDeckCars } from './deckcars.ts';
 import { realScale, realShape } from "../carreal.ts";
 import {
   partRegion, cutPart, flatPart, withoutParts, isBare, drawnBit,
@@ -655,7 +655,6 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   if (car.exhaustHang) drawHangingExhaust(view.ctx, spec, sprite);
   view.ctx.drawImage(sprite.c, -sprite.Lp / 2 - 2 + aheadPx, -sprite.Wp / 2 - 2);
   drawDeckCars(carsCtx, car);   // a loaded transporter's cars
-  drawTowedCar(carsCtx, car);
   if (car.flaps) drawRoofFlaps(view.ctx, car.flaps, sprite);
   view.ctx.translate(aheadPx, 0);
   drawCarLamps(carsCtx, car, sprite);
