@@ -15,7 +15,8 @@ for (const query of queries) {
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1&guide=0&menu=0&level=highway&car=saloon-rwd&hw=twisty${query}`);
   await page.waitForFunction('window.__game', null, { timeout: 120000 });
-  await page.waitForTimeout(3000);
+  await page.touchscreen.tap(422, 195);
+  await page.waitForTimeout(3500);
   const found = await page.evaluate(async () => {
     const game = window.__game, hw = await import('/src/highway.ts'), level = game.level;
     hw.setHighwayPreset(level, 'twisty', 'stockholm');
