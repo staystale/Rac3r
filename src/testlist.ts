@@ -12,6 +12,10 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'tyresym', added: '2026-12-24', name: 'Even tyres on the garage lift (?tyresym=1)',
+    where: 'Any link + &tyresym=1: GARAGE, look at any car on the lift',
+    try: 'The tyres stick out the same on both sides (they stuck out 1 px more at the bottom).',
+    wrong: 'Tyres poking out more on one side, anything different with the switch off.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
     try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '
