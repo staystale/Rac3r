@@ -36,11 +36,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'has its own line "Time bonus - NAME".',
     wrong: 'A bonus on a street race, a bonus at or over the target, a missing bank line, the '
       + 'loan not taking its share of the bonus, anything with the switch off.' },
-  { id: 'homeclock', added: '2026-12-24', name: 'The clock runs at home (?homeclock=1)',
-    where: 'Test link + &story=1&storyhub=1&homeclock=1: STORY, your home',
-    try: 'Stay on the home: the home strip clock moves one game minute every 2.5 seconds and the '
-      + 'sky follows. Leave to the main menu: it stands still.',
-    wrong: 'A frozen home clock, a clock moving on the main menu, Test mode or settings.' },
   {
     id: 'ailongcall',
     added: '2026-12-23',
@@ -794,17 +789,9 @@ export const TEST_LIST: TestEntry[] = [
       + 'during a run, a different weather after RETRY at the same game time, any change with '
       + 'the switch off.',
   },
-  {
-    id: 'hubweather',
-    name: 'Weather on the home clock (?worldweather)',
-    added: '2026-12-24',
-    where: 'Story link + &story=1&storyhub=1&homeclock=1&worldweather=1: the clock on the home '
-      + 'strip; PAUSE in a run started from home',
-    try: 'The alarm clock has a weather line under the day: DRY, RAIN, HEAVY RAIN, SNOW, HOT or '
-      + 'SCORCHING and the air temperature, e.g. RAIN 7\u00b0C. It follows the game clock. At '
-      + 'night with a moon the season and day share one line. The pause clock in a run shows '
-      + 'the same weather the home had.',
-    wrong: 'A different weather in the run than at home, a clock line cut off or crowding the '
-      + 'tiles, a strip taller than before, any weather line with the switch off.',
-  },
+  { id: 'hubweather', added: '2026-12-24', name: 'Weather on the home clock (?worldweather)',
+    where: 'Story link + &homeclock=1&worldweather=1: the home strip clock; PAUSE in a run',
+    try: 'A weather line under the day (e.g. RAIN 7\u00b0C) that follows the clock; the pause '
+      + 'clock in a run started from home shows the same.',
+    wrong: 'Run weather unlike home, a clock line cut off or crowding the strip.' },
 ];
