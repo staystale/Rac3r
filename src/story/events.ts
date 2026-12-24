@@ -206,8 +206,8 @@ export function fitsEvent(event: StoryEvent, carId: string, levels: CarLevels): 
 const SIZE_WORDS = /(up to |over )?(\d\.\d)(?:-(\d\.\d))? L/;
 
 /**
- * The bracket in words for a card: one type over a joined size ("HATCH UP TO 1.4 L"), else the
- * band names joined ("HATCH 1.5-1.6 L + SPORT").
+ * The bracket in words for a card: one type over a joined size ("HATCH UP TO 1.4 L"), one type
+ * and size in several tiers ("CITY + HATCH UP TO 1.2 L"), else the band names joined.
  * @param event the event
  * @returns the words, capitals
  */
@@ -228,6 +228,13 @@ export function bracketWords(event: StoryEvent): string {
     const high = parts[parts.length - 1][3] ?? parts[parts.length - 1][2];
     return classes[0].type.toUpperCase() + ' ' + (low === 'UP TO ' ? low + high : low + '-'
       + high) + ' L';
+  }
+  const size = sizes[0]?.[0], tiers = classes.map((each, index) => sizes[index]
+    ? each.band.slice((sizes[index] as RegExpExecArray)[0].length).trim() : '');
+  if (oneType && size && classes.every((each, index) => sizes[index]?.[0] === size
+    && each.band.startsWith(size))) {
+    return tiers.map((tier) => tier.toUpperCase() || classes[0].type.toUpperCase()).join(' + ')
+      + ' ' + size.toUpperCase();
   }
   return labels.map((label, index) => (index && classes[index].type === classes[index - 1].type
     ? label.slice(classes[index].type.length + 1) : label)).join(' + ');

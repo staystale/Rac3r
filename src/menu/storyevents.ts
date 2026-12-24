@@ -154,7 +154,7 @@ function addRoundFacts(box: HTMLElement, event: StoryEvent): void {
   event.venues.forEach((venueId, index) => {
     const length = LAP_METRES[venueId], laps = lapsOf(event, venueId);
     const how = laps > 1 ? laps + ' LAPS' : 'ONE RUN';
-    addFact(box, 'ROUND ' + (index + 1) + ' · ' + venueName(venueId), (length
+    addFact(box, 'ROUND ' + (index + 1), venueName(venueId) + ' · ' + (length
       ? Math.round(length) + ' M · ' : '') + how);
   });
 }
@@ -170,10 +170,10 @@ function addMoneyFacts(box: HTMLElement, event: StoryEvent, rep: number): void {
   if (money.pay) {
     const ladder = money.pay.ladder;
     addFact(box, 'ENTRY', pounds(money.fee) + ' ONCE FOR THE SERIES');
-    addFact(box, 'PRIZE A ROUND', '1ST ' + pounds(ladder[0]) + ' · LAST PAID (PLACE '
+    addFact(box, 'PRIZE', 'A ROUND: 1ST ' + pounds(ladder[0]) + ' · LAST PAID (PLACE '
       + ladder.length + ') ' + pounds(ladder[ladder.length - 1]));
     addFact(box, 'PAID PLACES', money.pay.paid + ' OF ' + money.field);
-    if (event.venues.length > 1) addFact(box, 'SERIES BONUS', pounds(money.bonus)
+    if (event.venues.length > 1) addFact(box, 'BONUS', pounds(money.bonus)
       + ' ON THE LAST ROUND');
   } else addFact(box, 'ENTRY AND PRIZE', 'NONE');
   addFact(box, 'OPENS', (event.licence === 'ards' ? 'ARDS LICENCE · ' : 'DRIVING LICENCE · ')
