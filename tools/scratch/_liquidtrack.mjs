@@ -10,7 +10,7 @@ import * as L from '../../src/lab.ts';
 import { WEATHER, setWetness, setRain, startWeather } from '../../src/world/weather.ts';
 import { notePass } from '../../src/world/pass.ts';
 import { spillOil } from '../../src/world/oil.ts';
-import { liquidCoverAt } from '../../src/world/liquids.ts';
+import { liquidCoverAt, liquidIsThin } from '../../src/world/liquids.ts';
 import { wearMap, getCell, WEAR_CELL } from '../../src/world/wear.ts';
 
 startWeather({ mode: 'dry', season: 2, seed: 1 });
@@ -65,6 +65,18 @@ for (const kind of KINDS) for (const tyreC of [18, 120]) {
     sum += passes;
   }
   console.log(`  ${kind.padEnd(4)} tyre ${String(tyreC).padStart(3)}C: ${(sum / 400).toFixed(2)} passes`);
+}
+console.log('1b. TRACK FROM THE FIRST PASS: squares under the wheel thinned or gone after ONE pass (of 400)');
+for (const kind of KINDS) {
+  let shown = 0;
+  for (let trial = 0; trial < 400; trial++) {
+    L.clearWear();
+    lay(at[0], at[1], kind);
+    const cell = getCell(Math.floor(at[0] / WEAR_CELL), Math.floor(at[1] / WEAR_CELL), true);
+    drive(at[0] - 1.2, at[0] + 1.2, at[1]);
+    if (liquidIsThin(cell, at[0], at[1]) || liquidCoverAt(cell, at[0], at[1]) === null) shown++;
+  }
+  console.log(`  ${kind.padEnd(4)}: ${shown} of 400`);
 }
 console.log('2. SMEAR: a wheel out of a 5-cell block onto dry tarmac (mean of 300; m from the block end)');
 for (const kind of KINDS) {
