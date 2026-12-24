@@ -19,7 +19,7 @@ import { game, hwFlow, hwLevel } from './state.ts';
 import type { AiEntry } from './state.ts';
 import type { TrafficCar } from '../ai/types.ts';
 
-// $ a bust's fine at 1, 2, 3 stars (a speed camera's is $100 + $10 a mph over)
+// $ a bust's fine at 1, 2, 3 stars (a speed camera's: highway.ts)
 const BUST_FINE = [500, 1000, 2000];
 // m/s a car's speed must change in a car-to-car contact for it to count as running into a car (a
 // door rub is not a crash)

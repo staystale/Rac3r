@@ -4,8 +4,7 @@
 // (ai/trafficPolice.ts putWaiting: a forecourt, a lay-by, the hard shoulder) that a driver with
 // heat passes - level with it or past it, within its sight (JOIN_M) on its level - pulls out
 // WAKE_S later and joins the chase, whatever chasers the stars have already sent, up to the most
-// there may be (MAX_CHASERS). Without the switch a waiting car joins only while a star's chaser
-// is still owed (joinBySight), so with one star and its chaser out it stays put. Speeding past
+// there may be (MAX_CHASERS). Speeding past
 // one with no stars gives a star already, as any police car within SPEED_NEAR_M sees it
 // (ai/policeHeat.ts speedOffences): a star, then it wakes.
 import { sameLevel } from '../world/crossinggeo.ts';

@@ -182,7 +182,7 @@ function trafficStep(drv: Drv, car: AiCar, ctx: DriveCtx, path: AiPath, nearIdx:
   // then round the OUTSIDE for the switch-back; brake later (K_BRAKE + ATK_KB) and push a
   // little. Ends past the apex, once ahead, if it drops back or after 7 s. DEFENCE: a car
   // closing behind with a corner coming -> a defensive driver (chance = defence) moves over to
-  // COVER THE INSIDE once, and pays for the tighter line (3 % slower in the corner).
+  // COVER THE INSIDE once, and pays for the tighter line (off the line into a corner, below).
   if (path === main) {
     ({ vMul, dodgeT, conflict, prof } = racecraftStep(drv, car, path, nearIdx, idx, speed, dt,
         lineOff, latLim, latT, myLat, cars, vMul, dodgeT, conflict, prof));

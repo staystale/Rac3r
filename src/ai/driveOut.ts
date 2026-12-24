@@ -5,7 +5,7 @@ import { blockerOf, carBehind, roomOf } from "./revRoom.ts";
 import type { Blocker } from "./revRoom.ts";
 import type { AiCar, DriveCtx, DriveOutState } from "./types.ts";
 
-// Nearly still for STUCK_T s after the green, wanting to go (nose in a wall, beached, tangled)
+// Nearly still for STUCK_T s, wanting to go (nose in a wall, beached, tangled)
 // -> REVERSE ~1-1.5 s with the wheel turned to swing the nose back toward the road direction
 // roadH; three tries inside 15 s and still stuck -> state.giveUp (the game puts a stuck car back
 // by its own watch, game/aistuck.ts; tools/aifieldcheck.mjs reads giveUp). Returns the reversing

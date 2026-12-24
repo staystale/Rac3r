@@ -14,7 +14,7 @@ import type { TrafficCtx } from './trafficCtx.ts';
 import { dirOf, gearFor, roomAt, setSpeed } from './trafficSpawn.ts';
 import type { TrafficCar, TrafficVehicle } from './types.ts';
 
-/** The share of cars joining the road on your way that tow (rare: lorries are about 5 %). */
+/** The share of cars joining the road on your way that tow (rare: half the lorries, trafficRig.ts). */
 export const TOW_SHARE = 0.04;
 /** km/h a towing car does (EST: the UK limit for a car with a trailer is 60 mph, 97 km/h). */
 export const TOW_SPEED_KMH = 88;

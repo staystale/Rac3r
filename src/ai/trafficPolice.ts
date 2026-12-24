@@ -111,7 +111,7 @@ const STILL_MS = 2;
 // s you must have been stopped before a chaser ahead of you, out of sight, is sent round behind
 const STILL_RESEND_S = 2;
 // m: a police car of our way within this of you joins a chase (it sees you: ai/policeHeat.ts
-// SIGHT_M); one sent comes from this far behind you (out of sight on screen)
+// SIGHT_M); one sent starts CHASE_BEHIND behind you (out of sight on screen)
 export const JOIN_M = 200;
 // s between two tries to send a chaser; the most chasers at once
 const SEND_GAP_S = 1;
