@@ -2,6 +2,8 @@ import { noteHit, type HitNoter } from './physics/punctures.ts';
 import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
 import { rolledFoot, type Foot, type FootBody } from './physics/rollfoot.ts';
+import { findContactPoint, type GroundBox } from './physics/contactpoint.ts';
+import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
 // uses for props). On overlap: the two are pushed apart along the axis of least overlap, split
@@ -173,6 +175,27 @@ function overlapDepth(firstCar: ContactCar, secondCar: ContactCar): number {
   return best;
 }
 
+// the point the last hit landed on and the pair's boxes (reused: no allocation per hit)
+const POINT = { x: 0, y: 0 };
+const BOX_A: GroundBox = { x: 0, y: 0, heading: 0, halfLen: 0, halfWid: 0 };
+const BOX_B: GroundBox = { x: 0, y: 0, heading: 0, halfLen: 0, halfWid: 0 };
+
+/**
+ * A body's box as the contact test turns it (a rolled trailer's footprint sits off its middle).
+ * @param car the body
+ * @param box filled in
+ * @returns the box
+ */
+function boxOf(car: ContactCar, box: GroundBox): GroundBox {
+  const foot = rolledFoot(car as FootBody), off = centreOffOf(foot);
+  box.x = car.x - Math.sin(car.heading) * off;
+  box.y = car.y + Math.cos(car.heading) * off;
+  box.heading = car.heading;
+  box.halfLen = car.spec.len * boxK(car);
+  box.halfWid = halfWidthOf(car, foot);
+  return box;
+}
+
 /**
  * One pair of cars: pushed apart and given the jolt of a hit if they overlap.
  * @param firstCar one car
@@ -183,6 +206,9 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
   const best = overlapDepth(firstCar, secondCar);
   if (best <= 0) return false;
   const nx = AXIS.x, ny = AXIS.y;
+  // (where they touch, found while they still overlap)
+  const isFound = FIX.hitpoint && findContactPoint(boxOf(firstCar, BOX_A),
+    boxOf(secondCar, BOX_B), POINT);
   const massA = firstCar.spec.mass, massB = secondCar.spec.mass,
     invMassSum = 1 / massA + 1 / massB;
   // separate, split by mass (the lighter car moves more)
@@ -190,8 +216,9 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
   firstCar.y -= ny * best * (1 / massA) / invMassSum;
   secondCar.x += nx * best * (1 / massB) / invMassSum;
   secondCar.y += ny * best * (1 / massB) / invMassSum;
-  // contact point: halfway between the two centres, moved onto the contact line
-  const contactX = (firstCar.x + secondCar.x) / 2, contactY = (firstCar.y + secondCar.y) / 2;
+  // contact point: where they touch, else halfway between the two centres
+  const contactX = isFound ? POINT.x : (firstCar.x + secondCar.x) / 2,
+    contactY = isFound ? POINT.y : (firstCar.y + secondCar.y) / 2;
   const rax = contactX - firstCar.x, ray = contactY - firstCar.y,
     rbx = contactX - secondCar.x, rby = contactY - secondCar.y;
   // point velocities (v + w x r)

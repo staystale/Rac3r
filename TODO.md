@@ -7,6 +7,7 @@
 - [ ] A damaged car's repair bill comes off the SELL offer
 - [ ] Two cars of one model: the garage button, and the next race uses the one picked
 - [ ] The home says RAIN until the rain stops
+- [ ] HITS (?hitpoint, built 12-24, owner's OK): rub along a lorry near its tail (you slide, no spin); hit a car on its rear wheel from the side (it spins, you hardly turn).
 - [ ] DRUNK DRIVERS: retest the stronger weaving (?drunk2, built 12-24 after he saw few weavers; on the link): 5 min on a highway by day, 5 at night, DRIVING set to DRUNK DRIVERS. Then ask: strong enough?
 - [ ] TRAILERS ON HILLS: slower up, pushed on down, the brake holds it when stopped
 - [ ] SLIPSTREAM: works close behind a lorry, bus or van as it does behind a car

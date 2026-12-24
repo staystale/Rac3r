@@ -537,4 +537,7 @@ export const FIX = {
   // a car when the home is full is refused, "NO SPACE · SELL A CAR OR MOVE HOME"
   // (story/market.ts buyListing; game/hubcars.ts); off, the one vehicle on the pitch as it was
   homecars: atLoad('homecars') && atLoad('storyhub') && atLoad('story'),
+  // ?hitpoint=1: a car-to-car hit turns both cars from where they really touch (physics/
+  // contactpoint.ts); off, from halfway between their middles, which is metres out beside a lorry
+  hitpoint: atLoad('hitpoint'),
 };
