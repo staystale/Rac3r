@@ -702,10 +702,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'together.' },
   { id: 'refurbfix', added: '2026-12-24', name: 'Refurb fixes',
     where: 'TEST MODE: a race of 3+ laps; a highway run in GETAWAY STOCKHOLM',
-    try: 'The start gantry shows your lap. Hit a barrel or crate square on: the car stays straight. '
+    try: 'The start gantry shows your lap. Hit a barrel or crate square on: the car is straight. '
       + 'In Stockholm the lamps reach over the road and the bend arrows point round the bend. '
       + 'Story: a used tyre set sells for only a few pounds.',
-    wrong: 'A wrong lap on the gantry, a spin from a straight hit, tyres worth swapping for money.' },
+    wrong: 'A wrong lap on the gantry, a spin from a straight hit, a profit on tyre swaps.' },
   { id: 'garageslip', added: '2026-12-24', name: 'Garage slip road (?garageslip=1)',
     where: 'Test link + &garageslip=1: TEST MODE, a highway: DUAL C/WAY',
     try: 'Pass a petrol station: past it a slip road runs beside the road, its line broken. Cars '
