@@ -22,18 +22,27 @@ try {
     aiCars: 'class', road: 'motorway', scenery: 'countryside', traffic: 0, litter: 0,
     finish: 'km5' }));
   await page.waitForTimeout(SETTLE_MS);
-  // (you stand still: the field drives away, the gap to the nearest car ahead grows)
   await page.evaluate(() => Object.defineProperty(window.__game, 'position',
     { get: () => 20, set() {}, configurable: true }));
-  let at = 0;
-  for (const [name, second] of [['early', 8], ['mid', 25], ['long', 55]]) {
-    for (; at < second; at++) await page.evaluate(() => window.__rt.step(60));
+  await page.evaluate(() => window.__rt.step(120));
+  // (for the one frame the panel is drawn, every rival reads as `far` m up the road: +247 M ahead,
+  // +1,234 M ahead, or 88 m behind - then each rival is put back)
+  for (const [name, far] of [['near', 247], ['long', 1234], ['huge', 12345], ['behind', -88]]) {
+    await page.evaluate((gap) => {
+      const game = window.__game, mine = game.car._hwf.s;
+      game.__saved = game.ai.map((entry) => entry.car._hwf);
+      game.ai.forEach((entry, i) => {
+        Object.defineProperty(entry.car, '_hwf', { get: () => ({ ...game.__saved[i], s: mine + gap
+          + i * 3 }), set() {}, configurable: true });
+      });
+      window.__rt.step(1);
+      game.ai.forEach((entry, i) => {
+        delete entry.car._hwf;
+        entry.car._hwf = game.__saved[i];
+      });
+    }, far);
     await page.screenshot({ path: `tools/scratch/ghud-shots/gap-${size}-${name}.png` });
-    console.log('shot ' + name + ' ' + size + ' gap text: ' + await page.evaluate(() => {
-      const mine = window.__game.car._hwf.s;
-      const ahead = window.__game.ai.map((entry) => entry.car._hwf.s - mine).filter((gap) => gap > 0);
-      return ahead.length ? Math.round(Math.min(...ahead)) + ' m' : 'none ahead';
-    }));
+    console.log('shot ' + name + ' ' + size);
   }
 } catch (err) { console.log('FAIL ' + err); }
 console.log('page errors: ' + (errors.length ? errors.slice(0, 3).join(' | ') : 'none'));
