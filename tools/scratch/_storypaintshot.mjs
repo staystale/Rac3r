@@ -27,7 +27,7 @@ const open = async (query) => {
   const page = await context.newPage();
   page.on('pageerror', (err) => errors.push(String(err)));
   await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&night=0${query}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
+  await page.waitForFunction('window.__game', null, { timeout: 240000 });
   await page.waitForTimeout(2500);
   return page;
 };
