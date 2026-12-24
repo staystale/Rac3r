@@ -350,6 +350,11 @@ export const FIX = {
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
   // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was
   hwtraffic: atLoad('hwtraffic'),
+  // ?stylemix=1 (owner 12-24 "a lot of buses should be a lot of buses"): a traffic style that says
+  // LOTS OF / MORE of a class (vans, lorries, buses, quick cars) deals that class a target share of
+  // the new vehicles (ai/trafficStyle.ts STYLE_SHARE) instead of a blind weight multiplier; off,
+  // the multipliers as they were
+  stylemix: atLoad('stylemix'),
   // ?trafficlife=1 (owner 12-22 "traffic mods"): the highway traffic shifts a little with the game
   // clock's hour and the season - drifting and hesitant drivers late at night and in the early
   // hours, more lorries by day, more vans on the commute (ai/trafficLife.ts); off, the traffic is

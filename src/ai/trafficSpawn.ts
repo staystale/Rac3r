@@ -110,9 +110,11 @@ export function fresh(
  * @returns the car (not placed)
  */
 export function newTrafficVehicle(ctx: TrafficCtx): TrafficVehicle {
-  const ids = mixed(VEH, ctx.style.mix).filter(([candId]) =>
+  // (the table of what can be dealt now is mixed, so a style's class share is of that)
+  const dealable = VEH.filter(([candId]) =>
     ROSTER.some((entry) => entry.id === candId)
       && inService(candId)),
+    ids = mixed(dealable, ctx.style.mix),
     [vehId] = pick(ctx, ids), paintIdx = PAINTS.indexOf(pick(ctx, PAINTS)),
     [paint, trim] = PAINTS[paintIdx];
   const car: TrafficVehicle = makeCar(vehId);

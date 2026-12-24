@@ -3,6 +3,7 @@
 // today's traffic exactly (every number below is the constant it replaced); a Story highway run
 // hands the traffic another (story/highwayrun.ts), every other mode keeps the default.
 // The preset numbers are PROPOSALS for the owner.
+import { FIX } from '../core/fixes.ts';
 import { DRUNK_MIX } from './trafficQuirk.ts';
 
 /** The weight multipliers by class (1 = as the roster has it); the rig's scales its share. */
@@ -91,16 +92,43 @@ export function trafficStyleOf(names: string): TrafficStyle {
   DEFAULT_TRAFFIC_STYLE);
 }
 
+// ?stylemix: a class a style asks for (its multiplier at least FOCUS_MIX; the hour's and the
+// season's shifts stay under it) is dealt as this share of the new vehicles. PROPOSALS for the
+// owner: about a third, so a LOTS OF BUSES road shows several buses at once
+const FOCUS_MIX = 2;
+export const STYLE_SHARE: TrafficMix = { van: 0.35, rig: 0.35, bus: 0.35, quick: 0.35 };
+
+/**
+ * The share of new vehicles a style deals a class, when it asks for the class by name.
+ * @param mix the style's mix
+ * @param cls the class
+ * @returns 0..1, or null when the class is only weighted (or ?stylemix is off)
+ */
+export function styleShare(mix: TrafficMix, cls: keyof TrafficMix): number | null {
+  return FIX.stylemix && mix[cls] >= FOCUS_MIX ? STYLE_SHARE[cls] : null;
+}
+
 /**
  * The weights of a vehicle table with the style's class multipliers applied; the table itself
- * when every multiplier is 1.
+ * when every multiplier is 1. With ?stylemix a class the style asks for by name is scaled to its
+ * STYLE_SHARE of the table's weight instead.
  * @param table the vehicles and their weights
  * @param mix the style's mix
  * @returns the table to pick from
  */
 export function mixed(table: [string, number][], mix: TrafficMix): [string, number][] {
   if (mix.van === 1 && mix.bus === 1 && mix.quick === 1) return table;
-  const times = (vehId: string) => VAN_IDS.includes(vehId) ? mix.van
-    : BUS_IDS.includes(vehId) ? mix.bus : QUICK_IDS.includes(vehId) ? mix.quick : 1;
+  const classOf = (vehId: string): 'van' | 'bus' | 'quick' | null => VAN_IDS.includes(vehId)
+    ? 'van' : BUS_IDS.includes(vehId) ? 'bus' : QUICK_IDS.includes(vehId) ? 'quick' : null;
+  const total = (cls: string) => table.reduce(
+    (sum, [vehId, weight]) => sum + (classOf(vehId) === cls ? weight : 0), 0);
+  const all = table.reduce((sum, [, weight]) => sum + weight, 0);
+  const times = (vehId: string) => {
+    const cls = classOf(vehId);
+    if (!cls) return 1;
+    const share = styleShare(mix, cls), own = total(cls);
+    if (share === null || own <= 0 || own >= all) return mix[cls];
+    return share * (all - own) / ((1 - share) * own);
+  };
   return table.map(([vehId, weight]) => [vehId, weight * times(vehId)]);
 }
