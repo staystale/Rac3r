@@ -16,7 +16,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
 
-## OWNER ASLEEP 12-24 ~00:50 - work overnight; morning: one link + test notes + questions (REMIND drunk drivers testing; time bonus tiers, Story events 10 Qs, drunk strength, payout table with new prize scale, camera result)
+## OWNER ASLEEP 12-24 ~00:50 - work overnight; OWNER OK: close DuckDuckGo on the laptop AFTER 02:30 (graceful close, by its PIDs) to free memory; morning: one link + test notes + questions (REMIND drunk drivers testing; time bonus tiers, Story events 10 Qs, drunk strength, payout table with new prize scale, camera result)
 
 ## 00000. HANDOVER 12-23 END OF DAY (foreman) - resume from here
 SERVED NOW: f70ba962 (fm85 OK: + trailer spray fix, water trail back, car trailer via transporter cargo). Before: 59152cdd (fm84 OK: + liquids track from first pass). Before: af73c209 (fm83 verify+fmload OK: + livestock, tipper, real car on car trailer). Before: 82929676 (fm82b: verify + fmload all switches OK; worldhash same; simhash not re-run - full job hit the PC 15-min limit): + box trailer, boat, car trailer, ?towtraffic. Was: 38cf734f on the tunnel (link = the 12-23 evening link in this chat: all switches incl. stickers, realtyres, steepsheen, resetrejoin, codriverfirst, streetraces). Checks fm80 passed at 38cf734f. Branch foreman/round300 pushed to origin at 6846e5a5 era; push again (routine) and READ the CI result.
