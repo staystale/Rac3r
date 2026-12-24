@@ -20,6 +20,8 @@ export function looseRadius(kind: string | undefined): number {
 // a bend board as it is drawn, 5.1 m by 0.8 m (render/objects.ts drawChevron): discs along it, m
 // from its middle, and their radius
 const BOARD_AT_M = [-2.05, -1.03, 0, 1.03, 2.05], BOARD_DISC_M = 0.55;
+// a flag's cloth round its pole as it is drawn, m
+const FLAG_CLOTH_M = 1.1;
 
 /** A round part of what a loose object covers. */
 export interface Disc { x: number; y: number; radius: number }
@@ -33,6 +35,7 @@ export interface Disc { x: number; y: number; radius: number }
  * @returns the discs
  */
 export function looseFootprint(kind: string | undefined, x: number, y: number, rot = 0): Disc[] {
+  if (kind === 'flag') return [{ x, y, radius: FLAG_CLOTH_M }];
   if (kind !== 'chevron') return [{ x, y, radius: looseRadius(kind) }];
   return BOARD_AT_M.map((along) => ({ x: x + Math.cos(rot) * along, y: y + Math.sin(rot) * along,
     radius: BOARD_DISC_M }));
