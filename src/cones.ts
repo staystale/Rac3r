@@ -12,11 +12,12 @@ import { FX0, FX1, FY0, FY1 } from "./world/bounds.ts";
 import { fileAtRest, rebuildRestGrid } from "./cones/coneGrid.ts";
 import { stepCones } from "./cones/coneStep.ts";
 import { joinAwake, wakeAll } from "./cones/coneSleep.ts";
-import { CONE_R, DEBRIS, TOPPLES, heightenStack } from "./cones/coneConsts.ts";
+import { DEBRIS, TOPPLES, heightenStack } from "./cones/coneConsts.ts";
+import { looseRadius } from './cones/looseradius.ts';
 import { stoneOverChance } from './cones/stones.ts';
 import type { ConesCtx, Loose, LevelObj, ConeCar, TapeSection } from './cones/coneTypes.ts';
 import { spec } from "./cars.ts";
-import { FLAT_RADIUS_M, STACK_RADIUS_M } from "./core/tyresize.ts";
+import { FLAT_RADIUS_M } from "./core/tyresize.ts";
 
 export { DEBRIS };
 
@@ -33,21 +34,6 @@ function massOf(levelObj: LevelObj) {
       ? 900 : levelObj.kind === 'bale' ? 250 : levelObj.kind === 'tyrestack' ? 38
       : levelObj.kind === 'tyre' ? 12 : levelObj.kind === 'chevron' ? 45 : levelObj.kind
       === 'flag' ? 12 : 2;
-}
-
-/**
- * The radius of a level object by kind.
- * @param levelObj the level object
- * @returns metres
- */
-function radiusOf(levelObj: LevelObj) {
-  const debris = DEBRIS[levelObj.kind || ''];
-  return debris ? debris.r : levelObj.kind === 'sheep' ? 0.55
-      : levelObj.kind === 'cow' ? 1.0 : levelObj.kind === 'tapepost' ? 0.15 : levelObj.kind
-      === 'banger' ? 2.1 : levelObj.kind === 'caravan' ? 2.4 : levelObj.kind === 'podium'
-      ? 1.7 : levelObj.kind === 'bale' ? 0.8 : levelObj.kind === 'tyrestack' ? STACK_RADIUS_M
-      : levelObj.kind === 'tyre' ? FLAT_RADIUS_M : levelObj.kind === 'chevron' ? 1.1 : levelObj.kind
-      === 'flag' ? 0.35 : CONE_R * 1.35;
 }
 
 /**
@@ -87,7 +73,7 @@ function liveAsPlaced(levelObj: LevelObj): Loose {
     x: levelObj.x, y: levelObj.y, hx: levelObj.x, hy: levelObj.y,
     vx: 0, vy: 0, ang: levelObj.rot || 0, spin: 0, down: 0, moved: false,
     mass: massOf(levelObj),
-    r: radiusOf(levelObj),
+    r: looseRadius(levelObj.kind),
     // field: a highway field's animals go when the field is cleared
     col: levelObj.col, tape: levelObj.tape, idx: levelObj.idx, field: levelObj.field,
     paint: levelObj.paint, bare: levelObj.bare, face: levelObj.face,

@@ -1,0 +1,156 @@
+// world/spaceout.ts - NO DRESSING STANDS IN OTHER DRESSING. A level's bales, boards, tape, flags
+// and stones are laid by passes that do not know each other's, so a tape post could stand in a bend
+// board and a flag inside a rock. The last pass of a level (world/load.ts finishLevel) moves the
+// small ones the least that clears the big ones, never nearer the road. What is left:
+// tools/overlapcheck.mjs.
+import { looseRadius } from '../cones/looseradius.ts';
+import { solidsFromProps } from './barriers.ts';
+import { querySubtrack } from './tyrewall.ts';
+import type { Cone, Level, Solid, Subtrack } from './types.ts';
+
+// what moves, the lightest first; every other kind stays where it was laid
+const MOVE_ORDER = ['stone', 'tapepost', 'flag', 'cone', 'tyre', 'chevron'];
+// m two things may be into each other unmoved (it does not show); the clearance a moved one gets
+const TOUCH_M = 0.25, CLEAR_M = 0.05;
+// m: the farthest a thing moves, and the step of the search; places tried round each ring
+const MOVE_MAX_M = 2.5, MOVE_STEP_M = 0.25, RING_PLACES = 16;
+// m: the grid's cell (wider than the two largest radii together)
+const CELL_M = 6;
+
+/** What the pass works on. */
+interface Laid {
+  road: Subtrack; cells: Map<string, Cone[]>; boxes: Map<string, Solid[]>;
+  isOnLane: (x: number, y: number) => boolean;
+}
+
+/** The cell of a place. */
+const cellOf = (x: number, y: number): string =>
+  Math.floor(x / CELL_M) + ',' + Math.floor(y / CELL_M);
+
+/** How early a kind moves: its place in MOVE_ORDER, past the end when it never does. */
+function moveRank(kind: string | undefined): number {
+  const name = /^stone/.test(kind || '') ? 'stone' : kind || 'cone';
+  const rank = MOVE_ORDER.indexOf(name);
+  return rank < 0 ? MOVE_ORDER.length : rank;
+}
+
+/** Puts a thing in its cell. */
+function fileIn<Thing>(cells: Map<string, Thing[]>, key: string, thing: Thing): void {
+  const held = cells.get(key);
+  if (held) held.push(thing); else cells.set(key, [thing]);
+}
+
+/** Files a solid in every cell its box may reach. */
+function fileBox(boxes: Map<string, Solid[]>, solid: Solid): void {
+  const reach = Math.hypot(solid.w, solid.h) / 2 + 1;
+  for (let x = Math.floor((solid.x - reach) / CELL_M); x <= (solid.x + reach) / CELL_M; x++) {
+    for (let y = Math.floor((solid.y - reach) / CELL_M); y <= (solid.y + reach) / CELL_M; y++) {
+      fileIn(boxes, x + ',' + y, solid);
+    }
+  }
+}
+
+/** Whether a place is inside a solid's box, or within gapM of it. */
+function isInBox(solid: Solid, x: number, y: number, gapM: number): boolean {
+  const cos = Math.cos(solid.rot || 0), sin = Math.sin(solid.rot || 0);
+  const deltaX = x - solid.x, deltaY = y - solid.y;
+  return Math.abs(deltaX * cos + deltaY * sin) < solid.w / 2 + gapM
+    && Math.abs(deltaY * cos - deltaX * sin) < solid.h / 2 + gapM;
+}
+
+/**
+ * Whether a thing at a place stands in another: one of another kind, or a solid.
+ * @param laid what is laid
+ * @param thing the thing
+ * @param x the place, m
+ * @param y the place, m
+ * @param slackM m it may be into another loose thing (below 0: a gap is asked for)
+ * @param isMove a new place for it: clear of its own kind too, and of a solid's edge
+ * @returns true when it does
+ */
+function isStandingIn(laid: Laid, thing: Cone, x: number, y: number, slackM: number,
+  isMove: boolean): boolean {
+  const radius = looseRadius(thing.kind);
+  for (const solid of laid.boxes.get(cellOf(x, y)) ?? []) {
+    if (isInBox(solid, x, y, isMove ? Math.min(radius, 0.5) : 0)) return true;
+  }
+  for (let col = -CELL_M; col <= CELL_M; col += CELL_M) {
+    for (let row = -CELL_M; row <= CELL_M; row += CELL_M) {
+      for (const other of laid.cells.get(cellOf(x + col, y + row)) ?? []) {
+        if (other === thing || (!isMove && (other.kind === thing.kind
+          || moveRank(other.kind) < moveRank(thing.kind)))) continue;
+        const reach = radius + looseRadius(other.kind) - slackM;
+        if (Math.hypot(other.x - x, other.y - y) < reach) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * The nearest place a thing stands clear, no nearer the road (nor a lane) than it was.
+ * @param laid what is laid
+ * @param thing the thing
+ * @returns the place, or null with none within MOVE_MAX_M
+ */
+function clearPlace(laid: Laid, thing: Cone): { x: number; y: number } | null {
+  const wasOff = querySubtrack(laid.road, thing.x, thing.y).dist;
+  for (let ring = MOVE_STEP_M; ring <= MOVE_MAX_M; ring += MOVE_STEP_M) {
+    for (let place = 0; place < RING_PLACES; place++) {
+      const angle = place * 2 * Math.PI / RING_PLACES;
+      const x = thing.x + Math.cos(angle) * ring, y = thing.y + Math.sin(angle) * ring;
+      if (isStandingIn(laid, thing, x, y, -CLEAR_M, true)) continue;
+      if (querySubtrack(laid.road, x, y).dist >= wasOff && !laid.isOnLane(x, y)) return { x, y };
+    }
+  }
+  return null;
+}
+
+/** Takes a thing out of its cell. */
+function takeOut(laid: Laid, thing: Cone): void {
+  const cell = laid.cells.get(cellOf(thing.x, thing.y))!;
+  cell.splice(cell.indexOf(thing), 1);
+}
+
+/** The level's things and solids in their cells. */
+function layOut(level: Level, things: Cone[], isOnLane: Laid['isOnLane']): Laid {
+  const laid: Laid = { road: level.subtrack!, cells: new Map(), boxes: new Map(), isOnLane };
+  for (const thing of things) fileIn(laid.cells, cellOf(thing.x, thing.y), thing);
+  for (const solid of [...(level.solids || []), ...solidsFromProps(level.props || [])]) {
+    fileBox(laid.boxes, solid);
+  }
+  return laid;
+}
+
+/**
+ * Moves a level's small dressing out of its other dressing; a stone with nowhere to go is dropped.
+ * @param level the level (its cones change)
+ * @param isOnLane whether a place is on one of its lanes
+ * @returns how many moved, were dropped, and stay as they were with no place found
+ */
+export function spaceOutDressing(level: Level, isOnLane: (x: number, y: number) => boolean):
+  { moved: number; dropped: number; left: number } {
+  const sum = { moved: 0, dropped: 0, left: 0 };
+  if (level.endless || !level.subtrack || !level.cones?.length) return sum;
+  // (copies: a level's own lists are shared with its source file)
+  const things = level.cones.map((cone) => ({ ...cone }));
+  const laid = layOut(level, things, isOnLane), dropped = new Set<Cone>();
+  const movers = things.filter((thing) => moveRank(thing.kind) < MOVE_ORDER.length)
+    .sort((one, two) => moveRank(one.kind) - moveRank(two.kind));
+  for (const thing of movers) {
+    if (!isStandingIn(laid, thing, thing.x, thing.y, TOUCH_M, false)) continue;
+    const spot = clearPlace(laid, thing);
+    if (spot) {
+      takeOut(laid, thing);
+      Object.assign(thing, spot);
+      fileIn(laid.cells, cellOf(thing.x, thing.y), thing);
+      sum.moved++;
+    } else if (/^stone/.test(thing.kind || '')) {
+      takeOut(laid, thing);
+      dropped.add(thing);
+      sum.dropped++;
+    } else sum.left++;
+  }
+  if (sum.moved || sum.dropped) level.cones = things.filter((thing) => !dropped.has(thing));
+  return sum;
+}

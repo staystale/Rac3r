@@ -2,6 +2,7 @@ import { BASE_FLOOR, inStandardFloor, setFloor, setRect } from "./bounds.ts";
 import { cutTapeAtSolids, tooTightForTape } from './tapefair.ts';
 import { looseSmallRocks } from './looserocks.ts';
 import { addSmallStones, moveStonesOffSolids } from './morestones.ts';
+import { spaceOutDressing } from './spaceout.ts';
 import { crestSignPass } from './crestsigns.ts';
 import { trackDressingPass } from './trackdressing.ts';
 import { menuCatOf } from './levels/category.ts';
@@ -286,8 +287,11 @@ export function finishLevel(level: Level): Level {
   knockPass(level);
   // (no stone inside a solid prop, whoever laid it)
   moveStonesOffSolids(level);
-  // (last: it keeps clear of everything the passes above laid)
+  // (it keeps clear of everything the passes above laid)
   addSmallStones(level);
+  // (last: what still stands in something else is moved out of it)
+  const roads = (level.lanes || []).filter((lane: Lane) => lane.out == null);
+  spaceOutDressing(level, (x, y) => isOnRoadLane(roads, x, y));
   return level;
 }
 // the floor rectangle of the current level (S-B): LEVEL.bounds, else the square +-FLOOR

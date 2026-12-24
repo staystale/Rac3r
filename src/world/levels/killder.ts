@@ -112,11 +112,17 @@ for (const kerb of autoKerbs(KD_SUBTRACK, { maxR: 70, exitR: 0, minTurn: 18, mer
     KD_KIT.prop(mid - 10 + flagIdx * 10, out * 12.5,
     { kind: 'flag', col: KD_FLAGC[(flagIdx + (mid | 0)) % KD_FLAGC.length] }));
 }
-// tyre walls: the outside of the two junction hairpins and the square (3 rows deep)
-for (const [dist, side] of [[KD_C.hp1, 1], [KD_C.hp2, -1], [KD_C.sq, 1]]) for (let along =
+// tyre walls: the outside of the two junction hairpins and the square, 3 rows deep behind the
+// bales, a gap left round a chevron board or a flag
+for (const [dist, side] of [[KD_C.hp1, -1], [KD_C.hp2, 1], [KD_C.sq, -1]]) for (let along =
   -12; along <= 12; along += 0.95) for (const row of [0, 1, 2]) {
-  const pos = KD_KIT.at(dist + along, side * (8 + row * 0.95));
-  if (KD_KIT.clear(pos.x, pos.y, 0.5)) KD_CONES.push({ x: pos.x, y: pos.y, kind: 'tyrestack' });
+  const pos = KD_KIT.at(dist + along, side * (8.8 + row * 0.95));
+  const isFree = KD_DRESS.every((prop) => Math.hypot(prop.x - pos.x, prop.y - pos.y) > 1.1)
+    && KD_CONES.every((obj) => obj.kind === 'tyrestack'
+      || Math.hypot(obj.x - pos.x, obj.y - pos.y) > 1.1);
+  if (isFree && KD_KIT.clear(pos.x, pos.y, 0.5)) {
+    KD_CONES.push({ x: pos.x, y: pos.y, kind: 'tyrestack' });
+  }
 }
 // cones down the middle of the start and finish straights' run-in, and loose tyres at the stop
 // zone
