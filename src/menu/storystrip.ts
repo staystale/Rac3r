@@ -37,11 +37,11 @@ export function setStripValue(cell: HTMLElement, text: string): void {
 }
 
 // the strip's height, px: two rows upright, one row on its side (the scene starts below it)
-export const stripHeight = (isLandscape: boolean): number => (isLandscape ? 63 : 106);
+export const stripHeight = (isLandscape: boolean): number => (isLandscape ? 63 : 103);
 
 // the hub's layout (the colours are the pixel menu's: menu/palette.ts, pixelstyle.ts)
 export const HUB_CSS = `
-#menu.hub { padding-top: 106px; box-sizing: border-box; }
+#menu.hub { padding-top: 103px; box-sizing: border-box; }
 #menu.hub .pane > button { flex: none; }
 #menu .hstrip { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; \
 gap: 6px; padding: 6px; box-sizing: border-box; z-index: 2; pointer-events: none; }
@@ -59,6 +59,7 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 border: 0; box-shadow: none; gap: 6px; }
 #menu .hcell.hclock .pclock svg { width: 11px; height: 19px; }
 #menu .hcell.hclock .pclock svg.colon { width: 4px; }
+#menu .hcell.hname .hk { display: none; }
 #menu .hcell.hname { flex-direction: row; align-items: center; gap: 8px; padding-top: 2px;
 padding-bottom: 3px; }
 #menu .hcell .hv.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -86,6 +87,7 @@ box-shadow: none; padding: 0; pointer-events: auto; cursor: pointer; }
   #menu.hub { padding-top: 63px; }
   #menu .hstrip { flex-wrap: nowrap; }
   #menu .hstrip .hcell, #menu .hstrip .hcell.hclock, #menu .hstrip .hcell.hname { flex: 1; }
+  #menu .hcell.hname .hk { display: block; }
   #menu .hcell.hname { flex-direction: column; align-items: stretch; gap: 1px; padding-top: 4px; }
   #menu .hmenu { top: 63px; right: auto; width: min(300px, 38vw); grid-template-columns: 1fr; \
 overflow-y: auto; }
