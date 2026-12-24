@@ -137,7 +137,7 @@ deals (story/stickerdeals.ts) and the rep tiers (LOCAL, NATIONAL, BIG, TOP) are 
 11. UNLOCK LADDER (owner 12-24, replaces the rep numbers in section 3): ANY REP highway runs and
     street races (street races scale with rep - late on GT/F1/expensive cars you must own).
     0 rep track days, grass track, small hill climbs, ADVANCED licence. 20 rep the ARDS licence
-    test; ARDS opens road-car circuit championships (many) and club rallycross (TO CONFIRM).
+    test; ARDS opens road-car circuit championships (many) and CLUB rallycross (really low-powered cars on some rallycross tracks; 300 = larger and faster road cars; 400-500 = actual rallycross cars).
     100 bigger hill climbs, more club tracks and cars (championships asking for cars you could not
     afford on day one). 150 local rallies. 300 proper rallies and rallycross. 400-500 higher
     rallycross, national rallies, touring cars; GT from 500; Pikes Peak around 500 or a bit after.
