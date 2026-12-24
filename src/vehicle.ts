@@ -434,7 +434,10 @@ function stabilityControl(car: Car, carSpec: Spec, tick: AxleTick, handbrakeRaw:
     // hatch RWD nearly undrivable): against the pure kinematic v.tan(delta)/L every road car
     // "understeered" in EVERY corner, so the aid ran 65% of a lap (3 of 4 s in a gentle
     // corner) cutting the engine and nudging the car.
-    const Kus = (mass / carSpec.L) * (carSpec.lr / carSpec.caF - carSpec.lf / carSpec.caR);
+    // (a tail-happy car's K is below 0: past a speed the sum under yawRef went through 0 and the aid
+    // steered against the driver, the MACLAREN 720S from 99 km/h - it counts as neutral)
+    const Kus = Math.max(0, (mass / carSpec.L)
+      * (carSpec.lr / carSpec.caF - carSpec.lf / carSpec.caR));
     const yawCap = (muBase * gravity) / Math.max(5, vLongAbs);
     const yawRef = clamp((vLong * Math.tan(delta)) / (carSpec.L + Kus * vLong * vLong), -yawCap,
         yawCap);
