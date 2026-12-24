@@ -431,6 +431,11 @@ export const FIX = {
   // each tyre kind has its own tread, on mounted wheels and lying tyres (render/treadlook.ts); off,
   // as it was
   realtyres: atLoad('realtyres'),
+  // ?tyresym=1 (owner 12-24: the tyres showed on one side of the car only): the garage lift
+  // draws its wheels as mirror images about the body's middle (render/wheelrows.ts), not each
+  // centre rounded on its own half pixel (the bottom tyres stuck out a pixel more, every car);
+  // off, as it was
+  tyresym: atLoad('tyresym'),
   // ?aityres=1 (owner 12-22: the AI should fit tyres for the conditions): each AI driver fits the
   // tyre it judges best for the road's surfaces now (snow, ice, mud, damp, tarmac, gravel) and the
   // track temperature, from the player's own tyre list and fit rules, within a budget and with an

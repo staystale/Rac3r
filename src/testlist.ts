@@ -790,4 +790,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'during a run, a different weather after RETRY at the same game time, any change with '
       + 'the switch off.',
   },
+  {
+    id: 'tyresym',
+    name: 'Tyres even on both sides in the garage (?tyresym)',
+    added: '2026-12-24',
+    where: 'Garage link + &tyresym=1: any car on the lift, top view',
+    try: 'The tyres stick out of the body by the same amount on the top and the bottom edge, on '
+      + 'both axles. Check a few cars, an estate and a van included.',
+    wrong: 'Tyres showing more on one edge than the other, wheels moved or resized, any change '
+      + 'with the switch off, any change in a race.',
+  },
 ];

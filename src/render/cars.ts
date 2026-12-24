@@ -6,6 +6,7 @@ import {
   partRegion, cutPart, flatPart, withoutParts, isBare, drawnBit,
 } from "./carparts.ts";
 import { SPRITE_PPM } from "./shared.ts";
+import { liftTyreY } from "./wheelrows.ts";
 import { drawTread, treadKey } from "./treadlook.ts";
 import { hidesLamp } from './riglamps.ts';
 import { DAYLIGHT } from "../world/daylight.ts";
@@ -691,7 +692,7 @@ function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
   ]) {
     const axleHalf = wheelMetrics(carSpec, sprite, axleX < 0).halfWidth;
     const { len: tyreLen, wid: tyreWid } = tyreBox(carSpec, axleX < 0),
-      x = Math.round(midX + axleX * SPRITE_PPM), y = Math.round(midY + side * axleHalf);
+      x = Math.round(midX + axleX * SPRITE_PPM), y = liftTyreY(midY, side, axleHalf, tyreWid);
     if (isBare(carSpec)) {
       gctx.save();
       gctx.translate(armsX, armsY);

@@ -95,6 +95,7 @@ const checks = [
   ["world weather", "tools/worldweathercheck.mjs", []],
   // (no station on the carriageway: with ?stationfix on, until it is the default)
   ["stations by road", "tools/hwstationcheck.mjs", ["5", "4"], { STATIONFIX: "1" }],
+  ["tyre symmetry", "tools/tyresymcheck.mjs", []],
 ];
 const failedChecks = checks.filter(([name, script, args, env]) => !runPart(name, script, args, env))
   .map(([name]) => name);
