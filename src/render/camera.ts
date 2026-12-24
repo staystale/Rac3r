@@ -7,8 +7,9 @@ import { LOOKAHEAD, ZOOM_MIN } from "../render.ts";
 import type { Cam, CamCar, CamState, Fly, Overview, TileBudget, View } from "./types.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 import { keptFlyPicture } from './flypicture.ts';
-import { followPush, hudClearPush } from './hudclear.ts';
-import { isReversing, leadForRig, longRig, pushLimits, rigZoom } from './longcam.ts';
+import { followPush, freeArea, hudClearPush } from './hudclear.ts';
+import { fitBox, isReversing, leadForRig, longRig, pushLimits, rigZoom, type Area }
+  from './longcam.ts';
 import type { ClearRect, PushAxis } from './hudclear.ts';
 import { countryRing } from '../world/countryside.ts';
 import { FIX } from '../core/fixes.ts';
@@ -94,6 +95,20 @@ const FLY_PREFETCH = 2, OVERVIEW_PX = 2048;
 const OVERVIEW_MAX_PX = 4096;
 
 /**
+ * The part of the screen the rig is kept in with ?hudrig: the HUD's free area (the screen less its
+ * panels and the touch controls), or none (the switch is off, the fly-in or the menu's view).
+ * @param ctx camera context
+ * @returns the free area, css px, or null
+ */
+function hudArea(ctx: CameraCtx): Area | null {
+  const { view, camState } = ctx;
+  if (!FIX.hudrig || !ctx.keepout || camState.fly || camState.menuView || camState.scene) {
+    return null;
+  }
+  return freeArea(ctx.keepout(view.W, view.H), view.W, view.H);
+}
+
+/**
  * Camera follows with a lead in the direction of travel, smoothed on the WALL CLOCK (rule 5 -
  * this is something the player watches, so it must not run on sim time).
  * @param ctx camera context
@@ -136,7 +151,7 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
   if (rig) {
     const goal = leadForRig({ x: leadX, y: leadY },
       car as CamCar & { heading: number }, rig, { W: view.W, H: view.H, ppm: PPMz() },
-      camState.reversing);
+      camState.reversing, hudArea(ctx));
     leadX = goal.x;
     leadY = goal.y;
   }
@@ -383,7 +398,7 @@ function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   const want = speed > 1 ? view.W / (view.PPM * speed * lookahead) : 1;
   // (a long vehicle's fit is a second ceiling on the target, eased by the same spring)
   const rig = longRig(car);
-  const ceiling = rig ? rigZoom(rig, view, camState.reversing === true) : 1;
+  const ceiling = rig ? rigZoom(rig, view, camState.reversing === true, hudArea(ctx)) : 1;
   const target = Math.max(ZOOM_MIN, Math.min(1, want, ceiling));
   springZoom(ctx, target, wallDt);
 }
@@ -447,6 +462,25 @@ function springZoom(ctx: CameraCtx, target: number, wallDt: number) {
 }
 
 /**
+ * A set of world points as a box on the screen.
+ * @param points the corners, world m
+ * @param cam the camera
+ * @param view the view
+ * @param ppm pixels per metre now
+ * @returns the box's centre and half extents, css px
+ */
+function screenBoxOf(points: [number, number][], cam: Cam, view: View, ppm: number) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [worldX, worldY] of points) {
+    const x = (worldX - cam.x) * ppm + view.W / 2, y = (worldY - cam.y) * ppm + view.H / 2;
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  return { centreX: (minX + maxX) / 2, centreY: (minY + maxY) / 2, halfX: (maxX - minX) / 2,
+    halfY: (maxY - minY) / 2 };
+}
+
+/**
  * The car kept out from under the HUD: after the follow and the zoom, the camera
  * moves just enough that the car's box on screen (its length x width at its heading) clears
  * every HUD piece (render/hudclear.ts), moved toward that with its speed changing smoothly
@@ -465,9 +499,19 @@ function clearHud(ctx: CameraCtx, car: ClearCar, wallDt: number) {
   const ppm = ctx.PPMz(), cos = Math.abs(Math.cos(car.heading)),
     sin = Math.abs(Math.sin(car.heading)), halfLen = car.spec.len / 2 * ppm,
     halfWid = car.spec.wid / 2 * ppm;
-  const [wantRight, wantDown] = hudClearPush({ centreX: (car.x - cam.x) * ppm + view.W / 2,
+  let box = { centreX: (car.x - cam.x) * ppm + view.W / 2,
     centreY: (car.y - cam.y) * ppm + view.H / 2, halfX: cos * halfLen + sin * halfWid,
-    halfY: sin * halfLen + cos * halfWid }, rects, view.W, view.H);
+    halfY: sin * halfLen + cos * halfWid };
+  // ?hudrig: the whole rig is kept clear, and on the highway centred in the free area
+  const area = hudArea(ctx);
+  let centring = 0;
+  if (area) {
+    box = screenBoxOf(fitBox(car), cam, view, ppm);
+    if (LEVEL.endless && LEVEL._hw) centring = (area.x0 + area.x1) / 2 - box.centreX;
+    box.centreX += centring;
+  }
+  const [pushRight, wantDown] = hudClearPush(box, rects, view.W, view.H);
+  const wantRight = pushRight + centring;
   // (the HUD's push never takes the long vehicle's rig off the screen)
   const rig = longRig(car);
   const limits = rig ? pushLimits(rig, cam, view, ppm) : null;

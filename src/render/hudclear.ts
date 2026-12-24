@@ -149,21 +149,21 @@ let freeFor: number[] = [];
 export function freeArea(rects: ClearRect[], width: number, height: number): FreeArea {
   const key: number[] = [width, height];
   for (const rect of rects) key.push(rect.x, rect.y, rect.w, rect.h);
-  if (key.length === freeFor.length && key.every((value, at) => value === freeFor[at])) {
+  if (key.length === freeFor.length && key.every((value, index) => value === freeFor[index])) {
     return freeKept;
   }
   freeFor = key;
-  const xs = new Set<number>([0, width]), ys = new Set<number>([0, height]);
+  const xEdges = new Set<number>([0, width]), yEdges = new Set<number>([0, height]);
   for (const rect of rects) {
     for (const edge of [rect.x - CLEAR_MARGIN, rect.x + rect.w + CLEAR_MARGIN]) {
-      xs.add(Math.max(0, Math.min(width, edge)));
+      xEdges.add(Math.max(0, Math.min(width, edge)));
     }
     for (const edge of [rect.y - CLEAR_MARGIN, rect.y + rect.h + CLEAR_MARGIN]) {
-      ys.add(Math.max(0, Math.min(height, edge)));
+      yEdges.add(Math.max(0, Math.min(height, edge)));
     }
   }
-  const xList = [...xs].sort((one, two) => one - two);
-  const yList = [...ys].sort((one, two) => one - two);
+  const xList = [...xEdges].sort((one, two) => one - two);
+  const yList = [...yEdges].sort((one, two) => one - two);
   let best: FreeArea = { x0: 0, y0: 0, x1: width, y1: height }, bestArea = -1;
   for (let left = 0; left < xList.length; left++) for (let right = left + 1; right < xList.length;
     right++) for (let top = 0; top < yList.length; top++) {
