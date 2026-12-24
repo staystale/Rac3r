@@ -90,8 +90,8 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
   for (const version of list) {
     const why = reasons[list.indexOf(version)];
     // (two short lines: the race, then the money)
-    rowButton(menu, panel, version.name, raceLine(version) + '\nWIN ' + pounds(version.pay) + ' · ' + paidWords(version)
-      + ' · ENTRY ' + pounds(version.fee),
+    rowButton(menu, panel, version.name, raceLine(version) + '\nWIN ' + pounds(version.pay)
+      + ' · ' + paidWords(version) + ' · ENTRY ' + pounds(version.fee),
     () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
   }
   addButton(menu, panel, '◀ BACK', back);
