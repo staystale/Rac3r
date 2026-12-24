@@ -23,8 +23,10 @@ await page.evaluate(() => window.__game.launch('highway', 'hatch-rwd',
   { ai: 0, laps: 0, traffic: 0, tow: 'boat-trailer' }));
 await page.waitForTimeout(4000);
 console.log('test launch', JSON.stringify(await tows()));
-await page.evaluate(() => new Promise((done) => window.__game.menu.api.hub.enter('hatch-rwd',
-  null, undefined, done)));
+await page.evaluate(async () => {
+  const flow = await import('/src/game/menuflow.ts');
+  await new Promise((done) => flow.enterHub('hatch-rwd', null, undefined, done));
+});
 await page.waitForTimeout(3000);
 console.log('story hub', JSON.stringify(await tows()));
 await page.screenshot({ path: `${OUT}/hub.png` });
