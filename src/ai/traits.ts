@@ -111,6 +111,16 @@ function wideBrakeShare(skill: number, aggression: number): number {
 const unit = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
+ * The difficulty row a field rides on: the difficulty's own, or the career ramp's (?careerramp).
+ * @param diff the difficulty, 0..4
+ * @param tune the dials
+ * @returns the row
+ */
+function rowOf(diff: number, tune: AiTune): Difficulty {
+  return FIX.careerramp && tune.row ? { ...DIFFICULTIES[diff], ...tune.row } : DIFFICULTIES[diff];
+}
+
+/**
  * One AI's traits from the field's dials (ai/tune.ts) - the dial is the field's
  * centre, the persona and chance its own place round it, scaled by SPREAD.
  * @param diffIndex the difficulty, 0..4 (pace, line, mistakes)
@@ -120,7 +130,7 @@ const unit = (value: number) => Math.max(0, Math.min(1, value));
  * @returns the traits
  */
 function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): Traits {
-  const diff = Math.max(0, Math.min(4, diffIndex | 0)), difficulty = DIFFICULTIES[diff];
+  const diff = Math.max(0, Math.min(4, diffIndex | 0)), difficulty = rowOf(diff, tune);
   let rngState = (seed * 48271 + i * 7919 + 13) % 2147483647 || 1;
   const rnd = () => {
     rngState = (rngState * 16807) % 2147483647;

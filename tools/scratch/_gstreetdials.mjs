@@ -45,16 +45,9 @@ try {
       const row = arg.dial === 'diff' ? arg.value : arg.ceil;
       const dials = { ...tune.tuneOf(row), custom: true };
       if (arg.dial === 'ramp') {
-        // (dial 'ramp': the career ramp at rep = value, from the FLOOR row to the ceiling row at 1000)
-        const traits = await import('/src/ai/traits.ts');
-        const share = Math.min(1, arg.value / 1000), top = { ...traits.DIFFICULTIES[row] };
-        const floor = { pace: 0.70, lineQ: 0.40, wander: 2.6, mistake: 0.30, slip: 0.20 };
-        for (const key of Object.keys(floor)) {
-          traits.DIFFICULTIES[row][key] = floor[key] + (top[key] - floor[key]) * share;
-        }
-        const low = { skill: 0.12 + 0.06 * row, pace: 0.3, mistakes: 0.85, aggression: 0.25, risk: 0.3 };
-        dials.ceilPace = top.pace;
-        for (const key of Object.keys(low)) dials[key] = low[key] + (dials[key] - low[key]) * share;
+        // (dial 'ramp': the career ramp at rep = value, the game's own story/careerramp.ts)
+        const ramp = await import('/src/story/careerramp.ts');
+        Object.assign(dials, ramp.rampTune(row, arg.value, 5));
       } else if (arg.dial !== 'none' && arg.dial !== 'diff') dials[arg.dial] = arg.value;
       const opts = { ai: arg.rivals, diff: row, aiCars: 'class', aiTune: dials };
       if (arg.onRoad) {

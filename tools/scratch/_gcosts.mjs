@@ -15,13 +15,14 @@ const OUT = new URL('./gcosts-shots/', import.meta.url).pathname.replace(/^\/([A
 mkdirSync(OUT, { recursive: true });
 const MODE = process.env.GC_MODE || 'accept';
 const [WIDTH, HEIGHT] = (process.env.GC_SIZE || '390x844').split('x').map(Number);
-const TAG = `${MODE}-${WIDTH}x${HEIGHT}`;
+const TAG = `${MODE}-${WIDTH}x${HEIGHT}` + (process.env.GC_REP ? '-rep' + process.env.GC_REP : '');
 const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&menu=1'
   + '&loadscreen=0&night=0&noaudio=1' + (MODE === 'busted' ? '&police=1' : '')
-  + (MODE === 'street' || MODE === 'outside' ? '&streetraces=1' : '');
+  + (MODE === 'street' || MODE === 'outside' ? '&streetraces=1' : '')
+  + (process.env.GC_RAMP ? '&careerramp=1' : '');
 const LEVELS = { engine: 6, body: 4, suspension: 4, drivetrain: 4, quality: 8 };
 const MONEY = MODE === 'cantpay' || MODE === 'loan' ? 40 : 6000;
-const REP = 20;
+const REP = Number(process.env.GC_REP || 20);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 const errors = [];

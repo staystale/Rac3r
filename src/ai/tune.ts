@@ -8,11 +8,16 @@
 // (ai/line.ts K_CORNER, K_BRAKE) - x paceOf(pace).
 
 
+/** A difficulty row's own dials (ai/traits.ts DIFFICULTIES), which the career ramp moves. */
+export interface RowDials { pace: number; lineQ: number; wander: number; mistake: number;
+  slip: number }
+
 /** The field's AI dials, each 0..1; custom once a dial moved off the difficulty's preset. */
 export interface AiTune {
   skill: number; spread: number; risk: number; aggression: number; defence: number;
   mistakes: number; custom?: boolean;
   pace?: number;   // absent (dials kept before PACE): 0.5
+  row?: RowDials;   // ?careerramp: the difficulty row's dials this field rides on
   ceilPace?: number;   // ?careerramp: the chosen difficulty's base pace (the ramp's ceiling)
 }
 
@@ -64,7 +69,8 @@ export function tuneOf(diff: number): AiTune {
 }
 
 /** The dials as the panel shows them: key, name, what it does. */
-export const TUNE_DIALS: [keyof Omit<AiTune, 'custom'>, string, string][] = [
+export const TUNE_DIALS: [Exclude<keyof AiTune, 'custom' | 'row' | 'ceilPace'>, string,
+  string][] = [
   ['skill', 'SKILL', 'PACE, LINE, REACTION, DODGING, FEWER ERRORS'],
   ['spread', 'SPREAD', 'HOW DIFFERENT THE DRIVERS ARE: ALL ALIKE .. ROOKIES WITH PROS'],
   ['risk', 'RISK', 'LATER BRAKING, FASTER ENTRIES - QUICKER; A WEAK DRIVER CRASHES MORE FOR IT'],

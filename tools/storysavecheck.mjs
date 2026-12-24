@@ -16,6 +16,8 @@ import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
 import * as Q from '../src/story/streetrace.ts';
+import * as Pay from '../src/story/payout.ts';
+import * as Ramp from '../src/story/careerramp.ts';
 import { tuneOf } from '../src/ai/tune.ts';
 import { racingClassOf } from '../src/carclass.ts';
 import { HW_ROADS, HW_SCENERY } from '../src/highway/presets.ts';
@@ -959,5 +961,61 @@ check('street: leading out of sight (away, first) is a win in a street race, not
   && R.endOf('away', 3, true) === 'crashout' && R.endOf('finish', 5, true) === 'finish'
   && R.endOf('time', 1, true) === 'crashout');
 
+// ---- ?careerramp: the shared payout, the ramp and the field's words
+const payTable = [[0, 4, '1215:3'], [0, 20, '9540:19'], [250, 10, '11820:9'], [500, 4, '7750:2'],
+  [500, 20, '53800:10'], [750, 10, '59150:4'], [1000, 4, '77500:2'], [1000, 10, '187000:4'],
+  [1000, 20, '456100:7']];
+check('payout: the table at rep 0 / 250 / 500 / 750 / 1000 (total:paid places)', payTable.every(
+  ([rep, cars, want]) => {
+    const pay = Pay.payoutOf(rep, cars);
+    return pay.ladder.reduce((sum, each) => sum + each, 0) + ':' + pay.paid === want;
+  }));
+let neverLess = true, risesWithRep = true;
+for (const rep of [0, 100, 250, 400, 500, 700, 800, 1000]) {
+  let before = 0;
+  for (let cars = 4; cars <= 21; cars++) {
+    const win = Pay.payoutOf(rep, cars).ladder[0];
+    if (win < before) neverLess = false;
+    before = win;
+  }
+}
+for (let cars = 4; cars <= 21; cars++) {
+  let before = [0, 0];
+  for (const rep of [0, 100, 250, 400, 500, 700, 800, 1000]) {
+    const pay = Pay.payoutOf(rep, cars), total = pay.ladder.reduce((sum, each) => sum + each, 0);
+    if (pay.ladder[0] < before[0] || total < before[1]) risesWithRep = false;
+    before = [pay.ladder[0], total];
+  }
+}
+check('payout: a bigger field never pays the winner less (every rep)', neverLess);
+check('payout: the win and the total rise with rep at every field size', risesWithRep);
+check('payout: early pays all but last, mid the top half, late the top third; podium +25/10/5 %',
+  Pay.payoutOf(0, 10).paid === 9 && Pay.payoutOf(500, 10).paid === 5 && Pay.payoutOf(1000, 10).paid
+  === 4 && Pay.payoutOf(1000, 4).ladder[0] === 62500 && Pay.sponsorBonus(1, 50000) === 0);
+const wordsAt = (diff, rep) => {
+  const tune = Ramp.rampTune(diff, rep, 5);
+  const words = Ramp.fieldWords(diff, tune, 12, 5);
+  return words.skill + ' ' + words.style;
+};
+const labels = [0, 500, 1000].map((rep) => wordsAt(1, rep));
+console.log('ramp labels GAME rep 0 / 500 / 1000: ' + labels.join(' | '));
+const ranks = ['ROOKIES', 'WEEKENDERS', 'LOCALS', 'REGULARS', 'HOT SHOTS', 'VETERANS', 'PROS'];
+const rankOf = (text) => ranks.indexOf(text.split(' ')[0] === 'HOT' ? 'HOT SHOTS' : text.split(' ')[0]);
+check('ramp: GAME rep 0 is a beginner field, rep 1000 a harder one, each step never easier',
+  rankOf(labels[0]) <= 1 && rankOf(labels[0]) < rankOf(labels[2]) && rankOf(labels[0])
+  <= rankOf(labels[1]) && rankOf(labels[1]) <= rankOf(labels[2]));
+const skillAt = (diff, rep) => Ramp.rampTune(diff, rep, 5).skill;
+check('ramp: at rep 1000 the field is the chosen difficulty (skill within the event variation)',
+  [0, 1, 2, 3, 4].every((diff) => Math.abs(skillAt(diff, 1000) - tuneOf(diff).skill) <= 0.051));
+check('ramp: the ceiling row holds at rep 1000, the floor row at rep 0',
+  Math.abs(Ramp.rampTune(2, 1000, 5).row.pace - 0.91) < 1e-9 && Ramp.rampTune(2, 0, 5).row.pace
+  === 0.7 && Ramp.rampTune(2, 1000, 5).ceilPace === 0.91);
+check('ramp: each event varies a little (two keys differ, both inside 0.05 of the curve)',
+  Ramp.rampTune(1, 500, 3).skill !== Ramp.rampTune(1, 500, 4).skill
+  && Math.abs(Ramp.rampTune(1, 500, 3).skill - Ramp.rampTune(1, 500, 4).skill) <= 0.1);
+const dealtSave = S.sanitise({ ...dealSave, street: { done: [], paid: [4], dealt: [4, 300, 9] } });
+check('ramp: the rep an offer was entered at is kept in the save (pairs), and read back',
+  JSON.stringify(dealtSave.street.dealt) === '[4,300]' && Q.rampRepOf(dealtSave, 4) === 300
+  && Q.rampRepOf(dealtSave, 5) === dealtSave.rep);
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);
