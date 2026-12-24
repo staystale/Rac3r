@@ -25,7 +25,9 @@ await page.waitForTimeout(4000);
 console.log('test launch', JSON.stringify(await tows()));
 await page.evaluate(async () => {
   const flow = await import('/src/game/menuflow.ts');
-  await new Promise((done) => flow.enterHub('hatch-rwd', null, undefined, done));
+  // (the hub's signature gained a levels argument: both builds are driven)
+  await new Promise((done) => (flow.enterHub.length === 3 ? flow.enterHub('hatch-rwd', null, done)
+    : flow.enterHub('hatch-rwd', null, undefined, done)));
 });
 await page.waitForTimeout(3000);
 console.log('story hub', JSON.stringify(await tows()));
