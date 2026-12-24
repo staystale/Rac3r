@@ -18,15 +18,21 @@ export interface DriveEnv {
   overrun?: number;   // m past its nearside limit a weaving driver may swing, onto a hard shoulder
 }
 
+// m ahead a car looks for one to follow, the least; a fast one as far as it needs to stop behind a
+// standing queue: REACT_S of its speed, then braking at STOP_MS2 (MEASURED, trafficcheck dual: at
+// 90-178 km/h 110 m was too late)
+const LOOK_M = 110, REACT_S = 1.1, STOP_MS2 = 6.5;
+
 /** The car ahead in my path (my lane line, or where I am now while crossing). */
 export function findLead(slot: TrafficCar, ents: TrafficEnt[]) {
   const car = slot.car;
   let lead: TrafficEnt | null = null, gap = Infinity;
+  const look = Math.max(LOOK_M, slot.vAl * REACT_S + slot.vAl ** 2 / (2 * STOP_MS2));
   for (const ent of ents) {
     if (ent.car === car) continue;
     // (ahead its own way: the other way's traffic looks down the road)
     const ahead = (slot.dir ?? 1) * (ent.s - slot.s);
-    if (ahead <= 0 || ahead > 110) continue;
+    if (ahead <= 0 || ahead > look) continue;
     if (Math.min(Math.abs(ent.off - slot.laneOff), Math.abs(ent.off - slot.off)) > 2.3) continue;
     const bumperGap = ahead - (car.spec.len + ent.car.spec.len) / 2;
     if (bumperGap < gap) {
