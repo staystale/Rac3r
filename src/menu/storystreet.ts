@@ -7,7 +7,7 @@ import { FIX } from '../core/fixes.ts';
 import { hideMenu } from '../menu.ts';
 import { addDriversFact, addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
-import { pane, rowButton } from './storyscreens.ts';
+import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
@@ -71,19 +71,19 @@ function cardNote(version: StreetVersion): string {
 }
 
 /**
- * The STREET RACES card in EVENTS: the first offer's name and winner's prize; locked with the
+ * The STREET RACES card in EVENTS: how many offers stand and the winners' prizes; locked with the
  * reason until you hold the driving licence and a car that owes nothing.
  * @param menu the menu context
  * @param panel the EVENTS pane
  * @param back EVENTS again (where BACK goes)
  */
 export function addStreetCard(menu: Menu, panel: HTMLElement, back: () => void): void {
-  const save = storyStore().save, first = offers()[0];
+  const save = storyStore().save, list = offers();
   const hasLicence = !!save?.licences.includes('driving'), car = carToDrive();
   const reason = !hasLicence ? 'NEEDS LICENCE' : !car ? 'NEEDS A CAR' : isLocked(car)
     ? 'CAR DAMAGED' : '';
-  const note = first && hasLicence ? first.rivals + ' RIVALS · ' + paidWords(first) + ' · '
-    + pounds(first.pay) : 'ENTRY FEE · PRIZES BY PLACE';
+  const note = list.length && hasLicence ? offerCount(list.length, 'RACE',
+    list.map((each) => each.pay)) : 'ENTRY FEE · PRIZES BY PLACE';
   rowButton(menu, panel, 'STREET RACES', note, () => showStreetOffers(menu, back), 'cat go',
     reason);
 }

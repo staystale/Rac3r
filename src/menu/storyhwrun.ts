@@ -6,7 +6,7 @@
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { homeCar } from './storycars.ts';
-import { pane, rowButton } from './storyscreens.ts';
+import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { driversWords } from '../ai/trafficStyle.ts';
 import { pounds } from './storystrip.ts';
@@ -58,9 +58,7 @@ export function carToDrive(): OwnedCar | undefined {
  */
 function cardNote(list: HighwayVersion[]): string {
   if (list.length === 1) return list[0].name + ' · ' + list[0].km + ' KM · ' + pounds(list[0].pay);
-  const pays = list.map((each) => each.pay);
-  return list.length + ' RUNS ON OFFER · ' + pounds(Math.min(...pays)) + ' TO '
-    + pounds(Math.max(...pays));
+  return offerCount(list.length, 'RUN', list.map((each) => each.pay));
 }
 
 /**

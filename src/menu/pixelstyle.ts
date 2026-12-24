@@ -108,9 +108,11 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 #menu .res .adv { color: #ffc23a; }
 #menu .podium .step { background: ${DULL}; color: #ff7a2a; font-family: R3Head, monospace; }
 #menu .cat.passed .nm, #menu .cat.passed .k { color: #4fd8ff; }
-/* a list of offers on orange rows: the second line in the button's own dark ink */
-#menu .cat.pick .k { color: ${MENU_COL.button.hot.ink}; opacity: 1; font-size: 14px;
-  white-space: pre-line; }
+/* orange rows (offer lists, the EVENTS rows): the second line in the button's own dark ink;
+   a locked row keeps its grey */
+#menu .cat.pick .k, #menu .cat.go:not(.is-locked) .k {
+  color: ${MENU_COL.button.hot.ink}; opacity: 1; }
+#menu .cat.pick .k { font-size: 14px; white-space: pre-line; }
 #menu .cat.pick .tx .tag { display: block; margin: 0; font-size: 14px;
   color: ${MENU_COL.button.hot.ink}; }
 #menu .test .nm { color: #4fd8ff; } #menu .test .ln b { color: #ff7a2a; font-size: 15px; }

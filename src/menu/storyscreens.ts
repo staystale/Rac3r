@@ -8,7 +8,7 @@ import { missionsOf } from '../missions/engine.ts';
 import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
 import { HOMES, nextHome } from '../story/homes.ts';
-import { addStrip } from './storystrip.ts';
+import { addStrip, pounds } from './storystrip.ts';
 import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { FIX } from '../core/fixes.ts';
@@ -52,6 +52,19 @@ export function rowButton(menu: Menu, parent: HTMLElement, name: string, note: s
   addElement(text, 'span', note, 'k');
   button.insertBefore(text, button.firstChild);
   return button;
+}
+
+/**
+ * The count line of an EVENTS row: how many are on offer and what they pay.
+ * @param count how many offers stand
+ * @param noun one of them, singular ("RUN")
+ * @param pays what each pays, pounds
+ * @returns e.g. "3 RUNS ON OFFER · £260 TO £900", or "1 RACE ON OFFER · £990"
+ */
+export function offerCount(count: number, noun: string, pays: number[]): string {
+  const low = Math.min(...pays), high = Math.max(...pays);
+  return count + ' ' + noun + (count === 1 ? '' : 'S') + ' ON OFFER · ' + pounds(low)
+    + (count === 1 ? '' : ' TO ' + pounds(high));
 }
 
 /** How many of the driving licence's missions are passed, and how many there are. */
