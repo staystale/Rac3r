@@ -14,6 +14,9 @@ export const WATER_BEDS: Record<string, { file: string; gainDb: number }> = {
 };
 // s: the level follows its target with this time constant; s of silence after which a voice goes
 const FOLLOW_TC_S = 0.15, IDLE_FREE_S = 3;
+// s without a call after which a bed fades by itself (a car up on a bridge or in a tunnel makes no
+// spray, so nothing sets its level)
+const UNSET_S = 0.3;
 // below this level a bed is silent
 const QUIET = 0.01;
 
@@ -55,8 +58,10 @@ export function createWaterBeds(ctx: BaseAudioContext, out: AudioNode,
         voices.set(kind, voice);
       }
       if (level >= QUIET) voice.lastLoudAt = now;
-      voice.gain.gain.setTargetAtTime(level < QUIET ? 0 : level * 10 ** (bed.gainDb / 20), now,
-        FOLLOW_TC_S);
+      const gain = voice.gain.gain;
+      gain.cancelScheduledValues(now);
+      gain.setTargetAtTime(level < QUIET ? 0 : level * 10 ** (bed.gainDb / 20), now, FOLLOW_TC_S);
+      gain.setTargetAtTime(0, now + UNSET_S, FOLLOW_TC_S);
       if (now - voice.lastLoudAt > IDLE_FREE_S) {
         voice.source.stop();
         voice.source.disconnect();

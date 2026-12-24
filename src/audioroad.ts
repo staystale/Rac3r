@@ -15,6 +15,7 @@ import { audioRandom } from './audiorandom.ts';
 import { FIX } from './core/fixes.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
+import { loadWithRetry } from './audioretry.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { stepVaried, variedVoiceCount } from './audiosurfacevar.ts';
@@ -224,25 +225,19 @@ export function roadFilesInOrder(man: { roadfx?: unknown }): string[] {
     ...variantFiles(files)];
 }
 
-// after a file fails: how many times the load is tried in all, and the wait between, s (what is
-// in already is kept and plays on)
-const LOAD_TRIES = 4, LOAD_RETRY_S = 5;
-// counts the audio's resets: a retry waiting from before one is dropped
-let loadEra = 0;
-
 /**
- * Loads the files (the manifest's roadfx); again a little later when one fails.
+ * Loads the files (the manifest's roadfx); again a little later when one fails (what is in
+ * already is kept and plays on).
  * @param ctx the context
- * @param pass which try this is, from 1
  */
-function loadRoad(ctx: AudioContext, pass = 1): void {
+function loadRoad(ctx: AudioContext): void {
   if (state !== 'ready') state = 'loading';
-  const era = loadEra;
   // (the one loader, audiosamples.ts: the bytes may be in already, fetched before the first tap)
-  const grab = (rel: string, priority: number = DECODE_PRIORITY.rest) =>
+  const grabAt = (rel: string, priority: number) =>
     grabSound(ctx, SOUND_BASE, rel, priority);
-  const grabNow = (rel: string) => grab(rel, DECODE_PRIORITY.road);
-  fetchManifest(SOUND_BASE).then(async (man) => {
+  const grab = (rel: string) => grabAt(rel, DECODE_PRIORITY.rest);
+  const grabNow = (rel: string) => grabAt(rel, DECODE_PRIORITY.road);
+  loadWithRetry(() => fetchManifest(SOUND_BASE).then(async (man) => {
     const files = man.roadfx as RoadFiles;
     const [rainLoopLight, rainLoopHeavy] =
       await Promise.all([grabNow(files.rain.light), grabNow(files.rain.heavy)]);
@@ -276,12 +271,7 @@ function loadRoad(ctx: AudioContext, pass = 1): void {
       bank.more = { gravel, dirt, grass, snow, sand, mud, ping, thud,
         extra: { ice, mudBed, roll } };
     }
-  }).catch(() => {
-    if (era !== loadEra) return;
-    if (pass < LOAD_TRIES) {
-      setTimeout(() => { if (era === loadEra) loadRoad(ctx, pass + 1); }, LOAD_RETRY_S * 1000);
-    } else if (state !== 'ready') state = 'failed';
-  });
+  })).catch(() => { if (state !== 'ready') state = 'failed'; });
 }
 
 /**
@@ -713,7 +703,6 @@ export function updateRainSound(ctx: AudioContext, out: AudioNode, intensity: nu
 }
 
 onAudioReset(() => {
-  loadEra++;
   road = null;
   state = 'idle';
   bankLoaded = null;

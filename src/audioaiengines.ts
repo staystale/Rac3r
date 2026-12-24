@@ -376,9 +376,11 @@ function stepVoice(ctx: AudioContext, out: AudioNode, candidate: EngineCandidate
  * @param now audio clock time
  */
 export function silenceAiEngines(now: number): void {
+  const frameS = Math.max(0, Math.min(0.1, now - lastNow));
+  lastNow = now;
   for (const [car, voice] of VOICES) {
     voice.fade.gain.setTargetAtTime(0, now, FADE_OUT_S / 3);
-    voice.leavingS += 0.1;
+    voice.leavingS += frameS || 0.016;
     if (voice.leavingS > FREE_AFTER_S) { freeVoice(now, voice); VOICES.delete(car); }
   }
 }

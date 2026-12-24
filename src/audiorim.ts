@@ -9,6 +9,7 @@
 // nothing. A voice's level follows speed with a quick fade in and out, so a loop never clicks.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
+import { loadWithRetry } from './audioretry.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { slipDemandOf, soundSurfaceId, surfaceSound } from './audioroad.ts';
 import type { RoadCar } from './audioroad.ts';
@@ -175,7 +176,8 @@ export function updateRimSounds(ctx: AudioContext, out: AudioNode, car: RimCar,
   now: number): void {
   if (bank === null) {
     bank = 'loading';
-    loadRimBank(ctx).then((loaded) => { bank = loaded; }).catch(() => { bank = 'failed'; });
+    loadWithRetry(() => loadRimBank(ctx)).then((loaded) => { bank = loaded; })
+      .catch(() => { bank = 'failed'; });
   }
   if (bank === 'loading' || bank === 'failed') return;
   if (!voices || voicesCtx !== ctx) {

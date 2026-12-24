@@ -243,29 +243,49 @@ function boughtAtOf(market: MarketState, key: string): number | null {
   return entry ? Number(entry.slice(key.length + 1)) : null;
 }
 
-/**
- * Walks a slot's chain of adverts until one fits.
- * @param site the site
- * @param market the market state
- * @param slot the slot
- * @param stop true for the advert wanted
- * @returns the advert
- */
-function walkSlot(site: Site, market: MarketState, slot: number,
-  stop: (listing: Listing, number: number) => boolean): Listing {
-  // (each slot starts part-way through its first advert, so the slots do not all end together)
-  let startS = EPOCH_S - lcg(seedOf(market.seed, slot, 99999))() * site.lifeHours[1] * HOUR_S;
-  let listing: Listing | null = null;
-  for (let number = 0; number < MAX_WALK; number++) {
-    const drawn = drawListing(site, market.seed, slot, number);
-    const soldAt = boughtAtOf(market, drawn.key);
-    const endS = soldAt !== null ? Math.max(startS, Math.min(soldAt, startS + drawn.lifeS))
-      : startS + drawn.lifeS;
-    listing = { ...drawn, startS, endS };
-    if (stop(listing, number)) return listing;
-    startS = endS;
+/** A slot's chain of adverts so far: when each one starts, s since 1970 (an advert's end is the
+ * next one's start), for one seed and one list of what was bought. */
+interface Chain { seed: number; bought: readonly string[]; starts: number[] }
+// each slot's chain, kept between calls: a page of adverts asks for every slot at each repaint, and
+// a walk from the epoch is hundreds of adverts long, longer every day (MEASURED: 19 ms a repaint)
+const CHAINS = new Map<string, Chain>();
+
+/** A slot's chain, a new one when the seed or what was bought has changed. */
+function chainOf(site: Site, market: MarketState, slot: number): Chain {
+  const name = site.id + '.' + slot;
+  let chain = CHAINS.get(name);
+  if (!chain || chain.seed !== market.seed || chain.bought !== market.bought) {
+    // (each slot starts part-way through its first advert, so the slots do not all end together)
+    chain = { seed: market.seed, bought: market.bought, starts: [EPOCH_S
+      - lcg(seedOf(market.seed, slot, 99999))() * site.lifeHours[1] * HOUR_S] };
+    CHAINS.set(name, chain);
   }
-  return listing!;
+  return chain;
+}
+
+/** One advert of a chain whose start is known; the next one's start joins the chain. */
+function advertOf(site: Site, market: MarketState, slot: number, number: number): Listing {
+  const { starts } = chainOf(site, market, slot), startS = starts[number];
+  const drawn = drawListing(site, market.seed, slot, number);
+  let endS = starts[number + 1];
+  if (endS === undefined) {
+    const soldAt = boughtAtOf(market, drawn.key);
+    endS = soldAt !== null ? Math.max(startS, Math.min(soldAt, startS + drawn.lifeS))
+      : startS + drawn.lifeS;
+    starts.push(endS);
+  }
+  return { ...drawn, startS, endS };
+}
+
+/** The advert up in a slot at a time. */
+function advertAt(site: Site, market: MarketState, slot: number, nowS: number): Listing {
+  const { starts } = chainOf(site, market, slot);
+  while (starts[starts.length - 1] <= nowS && starts.length < MAX_WALK) {
+    advertOf(site, market, slot, starts.length - 1);
+  }
+  let number = starts.length - 1;
+  while (number > 0 && starts[number] > nowS) number--;
+  return advertOf(site, market, slot, number);
 }
 
 /**
@@ -277,8 +297,8 @@ function walkSlot(site: Site, market: MarketState, slot: number,
  */
 export function listingsAt(siteId: string, market: MarketState, nowS: number): Listing[] {
   const site = SITES[siteId];
-  return Array.from({ length: site.count }, (_unused, slot) => walkSlot(site, market, slot,
-    (listing) => nowS < listing.endS));
+  return Array.from({ length: site.count }, (_unused, slot) =>
+    advertAt(site, market, slot, nowS));
 }
 
 /**
@@ -291,8 +311,10 @@ export function listingsAt(siteId: string, market: MarketState, nowS: number): L
 export function listingByKey(siteId: string, market: MarketState, key: string): Listing | null {
   const site = SITES[siteId], [slotText, numberText] = key.split('.');
   const slot = Number(slotText), want = Number(numberText);
-  if (!(slot >= 0 && slot < site.count && want >= 0)) return null;
-  const found = walkSlot(site, market, slot, (_listing, number) => number === want);
+  if (!(slot >= 0 && slot < site.count && want >= 0 && want < MAX_WALK)) return null;
+  const { starts } = chainOf(site, market, slot);
+  while (starts.length <= want) advertOf(site, market, slot, starts.length - 1);
+  const found = advertOf(site, market, slot, want);
   return found.key === key ? found : null;
 }
 

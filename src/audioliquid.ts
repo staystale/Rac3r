@@ -12,6 +12,7 @@
 //    the leak's rate (one liquid voice a car, the louder of the two). At most LIQUID.maxLeakLoops.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
+import { loadWithRetry } from './audioretry.ts';
 import { crashNearness } from './audiocrash.ts';
 import { fadeAndStop } from './audiofade.ts';
 import type { LiquidKind } from './liquidqueue.ts';
@@ -94,32 +95,19 @@ export const LIQUID_LOG: LiquidLogEntry[] = [];
 const BANK: Record<string, AudioBuffer> = {};
 let bankState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 
-// after a file fails: how many times the load is tried in all, and the wait between, s
-const LOAD_TRIES = 4, LOAD_RETRY_S = 5;
-// counts the audio's resets: a retry waiting from before one is dropped
-let loadEra = 0;
-
 /**
  * Loads the files; again a little later when one fails.
  * @param ctx the context
- * @param pass which try this is, from 1
  */
-function loadBank(ctx: BaseAudioContext, pass = 1): void {
+function loadBank(ctx: BaseAudioContext): void {
   bankState = 'loading';
-  const era = loadEra;
-  fetchManifest(SOUND_BASE).then(async (man) => {
+  loadWithRetry(() => fetchManifest(SOUND_BASE).then(async (man) => {
     const files = man.tyreliquid;
     if (!files) throw new Error('no tyreliquid in the manifest');
     await Promise.all(Object.entries(files).map(async ([key, rel]) => {
       BANK[key] = await grabSound(ctx, SOUND_BASE, rel);
     }));
-    bankState = 'ready';
-  }).catch(() => {
-    if (era !== loadEra) return;
-    if (pass < LOAD_TRIES) {
-      setTimeout(() => { if (era === loadEra) loadBank(ctx, pass + 1); }, LOAD_RETRY_S * 1000);
-    } else bankState = 'failed';
-  });
+  })).then(() => { bankState = 'ready'; }, () => { bankState = 'failed'; });
 }
 
 /**
@@ -341,7 +329,6 @@ export function flushLiquids(fadeS: number): void {
 }
 
 onAudioReset(() => {
-  loadEra++;
   SHOTS.length = 0;
   TYRE_VOICES.clear();
   LIQUID_VOICES.clear();

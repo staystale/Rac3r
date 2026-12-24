@@ -14,6 +14,7 @@ import { emitWater } from './watersplash.ts';
 import type { WaterPuff } from './watersplash.ts';
 import type { RenderWheel } from './types.ts';
 import type { ParticleCtx } from './particles.ts';
+import { isTrailerBody } from '../world/wheels.ts';
 import { setWaterBed, sfx, sfxRandom } from '../audiosfx.ts';
 
 // m/s: the bow wave's speed (watersplash.ts SLOW_MPS)
@@ -56,11 +57,13 @@ const unit = (value: number) => Math.min(1, Math.max(0, value));
  * @param car.vx velocity x, m/s
  * @param car.vy velocity y, m/s
  * @param car.heading rad
+ * @param car.spec its spec (a trailer's says so)
  * @param wheels its four wheels
  * @param wallDt wall-clock frame time, s
  */
 export function emitWaterAndSound(put: WaterPuff, ctx: ParticleCtx,
-  car: { x: number; y: number; vx: number; vy: number; heading: number }, wheels: RenderWheel[],
+  car: Parameters<typeof emitWater>[1] & { spec: object },
+  wheels: RenderWheel[],
   wallDt: number): void {
   const cam = ctx.cam, isOther = ctx.state.aiThrowing;
   const distM = Math.hypot(car.x - cam.x, car.y - cam.y);
@@ -68,7 +71,8 @@ export function emitWaterAndSound(put: WaterPuff, ctx: ParticleCtx,
     sfx('puddle', { variant: Math.floor(sfxRandom() * 2), distM: isOther ? distM : 0,
       gainDb: -SPEED_DB * (1 - full) });
   });
-  if (isOther) return;
+  // (the wade is your car's own: its trailer splashes, but shares none of the wade's state)
+  if (isOther || isTrailerBody(car)) return;
   const speed = Math.hypot(car.vx, car.vy);
   wadeS = wheelsIn >= 2 ? wadeS + wallDt : 0;
   fordedS = Math.max(fordedS, wadeS);

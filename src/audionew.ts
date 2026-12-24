@@ -4,6 +4,7 @@
 // from the car, and plays the one-shots from what the sim already computes (gear change, a lift
 // with boost, the backfires enginesmoke.ts counts).
 import { onAudioReset } from './audioreset.ts';
+import { loadWithRetry } from './audioretry.ts';
 import { createSampleVoice, fetchManifest, grabSound, loadBank, newTriggers, stepTriggers,
   toneOfCar } from './audiosamples.ts';
 import type { SampleBank, SampleVoice, TriggerState } from './audiosamples.ts';
@@ -63,8 +64,8 @@ export function bankOf(ctx: AudioContext, family: FamilyId, variant: string): Sa
   if (held && held !== 'loading' && held !== 'failed') return held;
   if (held) return null;
   banks.set(key, 'loading');
-  fetchManifest(SOUND_BASE)
-    .then((man) => loadBank(ctx, man, family, variant, SOUND_BASE))
+  loadWithRetry(() => fetchManifest(SOUND_BASE)
+    .then((man) => loadBank(ctx, man, family, variant, SOUND_BASE)))
     .then((bank) => { banks.set(key, bank); })
     .catch(() => { banks.set(key, 'failed'); });
   return null;
@@ -147,14 +148,14 @@ let sirenLoop: AudioBuffer | 'loading' | 'failed' | null = null;
 /**
  * The police siren's baked loop: loaded on first ask.
  * @param ctx the audio context
- * @returns the loop, or null while it loads (or if it failed: the siren then stays generated)
+ * @returns the loop, null while it loads, 'failed' once every try has (no siren then)
  */
 export function sirenLoopOf(ctx: AudioContext): AudioBuffer | 'failed' | null {
   if (sirenLoop === 'loading') return null;
   if (sirenLoop) return sirenLoop;
   sirenLoop = 'loading';
-  fetchManifest(SOUND_BASE)
-    .then((man) => grabSound(ctx, SOUND_BASE, man.siren.file))
+  loadWithRetry(() => fetchManifest(SOUND_BASE)
+    .then((man) => grabSound(ctx, SOUND_BASE, man.siren.file)))
     .then((buffer) => { sirenLoop = buffer; })
     .catch(() => { sirenLoop = 'failed'; });
   return null;

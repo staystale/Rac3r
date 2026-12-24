@@ -13,6 +13,7 @@
 //    speed.
 import { fetchManifest, grabSound } from './audiosamples.ts';
 import { onAudioReset } from './audioreset.ts';
+import { loadWithRetry } from './audioretry.ts';
 import { SOUND_BASE } from './audionew.ts';
 import { CROWD_DB, CROWD_NEAR_M, gainAt } from './audiodistance.ts';
 
@@ -98,19 +99,19 @@ let loadState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
 let voices: Voices | null = null;
 
 /**
- * Loads the two files once.
+ * Loads the two files; again a little later when one fails.
  * @param ctx the context
  */
 function load(ctx: BaseAudioContext): void {
   loadState = 'loading';
-  fetchManifest(SOUND_BASE).then(async (man) => {
+  loadWithRetry(() => fetchManifest(SOUND_BASE).then(async (man) => {
     const files = man.crowdwind;
     if (!files) throw new Error('no crowdwind in the manifest');
     const [crowd, wind] = await Promise.all([grabSound(ctx, SOUND_BASE, files.crowd),
       grabSound(ctx, SOUND_BASE, files.wind)]);
     bank = { crowd, wind };
     loadState = 'ready';
-  }).catch(() => { loadState = 'failed'; });
+  })).catch(() => { loadState = 'failed'; });
 }
 
 /**

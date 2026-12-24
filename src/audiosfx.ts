@@ -15,6 +15,7 @@
 import { onAudioReset } from './audioreset.ts';
 import { audioRandom } from './audiorandom.ts';
 import { fetchManifest, grabSound } from './audiosamples.ts';
+import { loadWithRetry } from './audioretry.ts';
 import { DECODE_PRIORITY } from './audiodecode.ts';
 import { fadeAndStop } from './audiofade.ts';
 import { createWaterBeds } from './audiowaterbed.ts';
@@ -306,19 +307,19 @@ export async function sfxFilesOf(): Promise<Record<string, string>> {
 /**
  * Loads every sfx file (a few seconds of sound, decoded once). The menu family's files go first
  * and each file joins the bank as it is decoded (the first taps are heard), and one file that
- * fails does not take the others with it.
+ * fails does not take the others with it: it joins on a later try.
  * @param ctx the context
  * @param bank the bank to fill (a new one by default)
  * @returns the bank (empty when the manifest has no sfx list)
  */
 export async function loadSfxBank(ctx: BaseAudioContext, bank: SfxBank = new Map()):
   Promise<SfxBank> {
-  const files = Object.entries(await sfxFilesOf())
+  const files = Object.entries(await loadWithRetry(sfxFilesOf))
     .sort(([one], [two]) => Number(two.startsWith('menu-')) - Number(one.startsWith('menu-')));
   await Promise.all(files.map(async ([name, rel]) => {
     try {
       const priority = name.startsWith('menu-') ? DECODE_PRIORITY.menu : DECODE_PRIORITY.rest;
-      bank.set(name, await grabSound(ctx, SOUND_BASE, rel, priority));
+      bank.set(name, await loadWithRetry(() => grabSound(ctx, SOUND_BASE, rel, priority)));
     } catch { /* this one stays silent */ }
   }));
   return bank;
@@ -568,7 +569,8 @@ SfxPlayer {
     async load(base, files) {
       await Promise.all(Object.entries(files).map(async ([name, rel]) => {
         try {
-          bank.set(name, await grabSound(ctx, base, rel, DECODE_PRIORITY.rest));
+          bank.set(name, await loadWithRetry(() =>
+            grabSound(ctx, base, rel, DECODE_PRIORITY.rest)));
         } catch { /* this one stays silent */ }
       }));
     },
