@@ -10,6 +10,7 @@ page.on('pageerror', (err) => console.log('ERROR', err.message));
 const snap = (name) => page.screenshot({ path: `tools/scratch/playtest/rf-${name}.png` });
 try {
   await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&rules=0&noaudio=1`);
+  await page.mouse.click(430, 430);   // (the tap that starts the game)
   await page.waitForTimeout(800);
   await page.evaluate(() => window.__game.launch('naffcar', 'hatch-rwd', { ai: 3, laps: 5 }));
   await page.waitForTimeout(6000);
