@@ -40,7 +40,7 @@ for (const seed of (process.env.SEEDS || '1,2,3').split(',').map(Number)) {
     if (step % 4) continue;
     for (const slot of tr.list) {
       if (slot.broke?.at != null && slot.broke.out) { const was = left.get(slot.car) ?? { wait: 0 }; if (slot.vAl < 1 && slot.s - slot.broke.at > 60) was.wait += DT * 4; was.v = slot.vAl; was.past = slot.s - slot.broke.at; left.set(slot.car, was); }
-      else if (left.has(slot.car)) { const was = left.get(slot.car); left.delete(slot.car); if (was.past < 25) continue; done++; sum += was.v; least = Math.min(least, was.v); if (was.v < 14) slow++; if (was.wait > 8) stuck++; }
+      else if (left.has(slot.car)) { const was = left.get(slot.car); left.delete(slot.car); if (was.past < 25) continue; console.log(`  joined ${(was.v * 3.6).toFixed(0)} km/h, ${was.past.toFixed(0)} m past, ${tr.cars.includes(slot.car) ? slot.car.spec.id : "GONE"}${slot.broke ? " still stopping" : ""}, wanting ${(slot.vWant * 3.6).toFixed(0)}`); done++; sum += was.v; least = Math.min(least, was.v); if (was.v < 14) slow++; if (was.wait > 8) stuck++; }
     }
     for (const slot of tr.list) if (slot.broke?.at != null) for (const other of tr.cars) if (other !== slot.car && other !== slot.car.trailer && Math.abs(other.x - slot.car.x) < 12 && sameLevel(other, slot.car) && carContact(slot.car, other)) touches++;
   }
