@@ -764,4 +764,10 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive a few minutes by day and night: cars weave clearly in lane, some swing wide; '
       + 'only now and then one drifts off asleep (rare by day).',
     wrong: 'No weavers for minutes, a weaver running you off the road, sleepers common by day.' },
+  { id: 'stylemix', added: '2026-12-24', name: 'LOTS OF buses, vans, lorries (?stylemix=1)',
+    where: 'Test link + &hwtraffic=1&stylemix=1: TEST MODE, a highway, TRAFFIC MIX: MORE BUSES',
+    try: 'Drive a few minutes on your side of the road: about a third of the vehicles are buses '
+      + '(several at once). Try MORE VANS, MORE LORRIES and MORE QUICK CARS the same way.',
+    wrong: 'Only one or two buses on your side, a bus right in your lane with no gap, any change '
+      + 'switched off.' },
 ];
