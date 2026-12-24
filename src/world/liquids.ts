@@ -49,6 +49,9 @@ const PIECES_OF = new WeakMap<WearCell, number>();
 // what each wheel of a car carries: the liquid, how much of a load (0 .. 1), the square it was in
 interface Wheel { kind: string; load: number; square: number; x: number; y: number }
 const WHEELS = new WeakMap<object, Wheel[]>();
+// a trailer's wheels share two tyre indexes (wear.ts sweepWheel), so each keeps its own memory by
+// the record of cells it has been over (wheels.ts WheelSeen)
+const SEEN_WHEELS = new WeakMap<object, Wheel>();
 // a wheel that jumps further than this between two points (a teleport, a reset) drops its load,
 // as wear.ts stepWear drops its path
 const JUMP_M = 3;
@@ -230,7 +233,10 @@ function laySquare(kind: string, x: number, y: number): void {
   const cell = getCell(Math.floor(x / WEAR_CELL), Math.floor(y / WEAR_CELL), true);
   if (!cell || cell.fixed || (cell.cover && cell.cover !== kind) || isStain(cell)) return;
   if (cell.cover === kind) {
-    keepSquares(cell, withLevel(squaresLeft(cell), squareOf(cell, x, y), FULL_LEVEL));
+    const index = squareOf(cell, x, y);
+    if (!pieceLevel(cell, index)) {
+      keepSquares(cell, withLevel(squaresLeft(cell), index, THIN_LEVEL));
+    }
     return;
   }
   if (kind === 'wet') {
@@ -238,7 +244,7 @@ function laySquare(kind: string, x: number, y: number): void {
       current: 'wet' });
     wearDirty.push(cell);
   } else if (!spillOil(x, y, 1, kind) || isStain(cell) || cell.cover !== kind) return;
-  keepSquares(cell, FULL_LEVEL << squareOf(cell, x, y) * LEVEL_BITS);
+  keepSquares(cell, THIN_LEVEL << squareOf(cell, x, y) * LEVEL_BITS);
 }
 
 /**
@@ -253,9 +259,32 @@ function rollOver(wheel: Wheel, cell: WearCell, index: number, tyreC: number): v
   const rain = rule.rainTyre && isRainTyre();
   const clears = rain || pieceLevel(cell, index) === THIN_LEVEL
     && Math.random() < rule.wipe * (1 + rule.hot * hotTyreShare(tyreC));
-  const level = clears ? 0 : THIN_LEVEL;
-  if (keepSquares(cell, withLevel(squaresLeft(cell), index, level))) wipeCell(cell);
-  Object.assign(wheel, { kind, load: 1 });
+  const was = pieceLevel(cell, index);
+  const left = withLevel(squaresLeft(cell), index, clears ? 0 : THIN_LEVEL);
+  if (keepSquares(cell, left)) wipeCell(cell);
+  // (only the liquid itself loads a wheel: a thinned or laid square is a film already rolled)
+  if (was === FULL_LEVEL) Object.assign(wheel, { kind, load: 1 });
+}
+
+/**
+ * The memory of the wheel passing now: a trailer's by its own record of cells, a car's by car
+ * and tyre.
+ * @param x the wheel's x, m
+ * @param y the wheel's y, m
+ * @param seen the wheel's record of cells (a trailer's), or null
+ * @returns the wheel's memory, or null when no wheel is passing
+ */
+function wheelOf(x: number, y: number, seen: object | null): Wheel | null {
+  const fresh = (): Wheel => ({ kind: '', load: 0, square: NaN, x, y });
+  if (seen) {
+    if (!SEEN_WHEELS.has(seen)) SEEN_WHEELS.set(seen, fresh());
+    return SEEN_WHEELS.get(seen)!;
+  }
+  const car = PASS.car;
+  if (!car) return null;
+  let wheels = WHEELS.get(car);
+  if (!wheels) WHEELS.set(car, wheels = []);
+  return wheels[PASS.tyre] ||= fresh();
 }
 
 /**
@@ -266,13 +295,11 @@ function rollOver(wheel: Wheel, cell: WearCell, index: number, tyreC: number): v
  * @param x the wheel's x, m
  * @param y the wheel's y, m
  * @param tyreC the tyre's temperature, C
+ * @param seen the wheel's record of cells (a trailer's), or null
  */
-export function liquidTrack(x: number, y: number, tyreC: number): void {
-  const car = PASS.car;
-  if (!car) return;
-  let wheels = WHEELS.get(car);
-  if (!wheels) WHEELS.set(car, wheels = []);
-  const wheel = wheels[PASS.tyre] ||= { kind: '', load: 0, square: NaN, x, y };
+export function liquidTrack(x: number, y: number, tyreC: number, seen: object | null = null): void {
+  const wheel = wheelOf(x, y, seen);
+  if (!wheel) return;
   if (Math.hypot(x - wheel.x, y - wheel.y) > JUMP_M) wheel.load = 0;
   wheel.x = x;
   wheel.y = y;
