@@ -532,7 +532,7 @@ export const bumpWearClock = (seconds: number): void => { wearClock += seconds; 
  */
 function recordWearPoint(x: number, y: number, simTime: number, tyreT = 0,
   sliding = false, metal = false, seen: WheelSeen | null = null): boolean {
-  if (FIX.oneliquid) liquidTrack(x, y, tyreT);
+  if (FIX.oneliquid) liquidTrack(x, y, tyreT, seen);
   const cellI = Math.floor(x / WEAR_CELL), cellJ = Math.floor(y / WEAR_CELL);
   const cell = getCell(cellI, cellJ);
   if (!cell) return false;

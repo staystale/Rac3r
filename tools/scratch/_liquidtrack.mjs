@@ -11,7 +11,8 @@ import { WEATHER, setWetness, setRain, startWeather } from '../../src/world/weat
 import { notePass } from '../../src/world/pass.ts';
 import { spillOil } from '../../src/world/oil.ts';
 import { liquidCoverAt, liquidIsThin } from '../../src/world/liquids.ts';
-import { wearMap, getCell, WEAR_CELL } from '../../src/world/wear.ts';
+import { wearMap, getCell, WEAR_CELL, sweepWheel } from '../../src/world/wear.ts';
+import { makeWheelSeen } from '../../src/world/wheels.ts';
 
 startWeather({ mode: 'dry', season: 2, seed: 1 });
 WEATHER.trackC = 20; WEATHER.tempC = 20; setWetness(0); setRain(0);
@@ -131,5 +132,29 @@ console.log('3. TRAIL COLOURS: the four blocks as the pictures lay them (water, 
     }
   }
   console.log(`  ${squares} liquid squares, ${wrong} of another liquid than was driven through there`, JSON.stringify(spread));
+}
+console.log('4. A TRAILER: six wheels on three axles 1.3 m apart (the way world/trailwear.ts sweeps them, two tyre indexes shared) through a 5-cell block onto dry tarmac; the trail must end within one wheel smear plus the wheelbase (2.6 m) (100 trials)');
+{
+  const AXLES = [0, -1.3, -2.6], SIDES = [-0.9, 0.9];
+  const strip = findStrip(46, 8), west = strip[0], base = strip[1], endX = west + 3 + 7.5;
+  for (const kind of KINDS) {
+    let total = 0, most = 0;
+    for (let trial = 0; trial < 100; trial++) {
+      L.clearWear();
+      for (let col = 0; col < 5; col++) for (let row = -1; row <= 1; row++) lay(west + 3 + (col + 0.5) * WEAR_CELL, base + row * WEAR_CELL, kind);
+      const trailer = { vx: 8, vy: 0, x: 0, y: 0, heading: 0, spec: { tyre: null }, tyreT: [18, 18, 18, 18] };
+      const seen = makeWheelSeen();
+      for (let cx = west; cx < west + 40; cx += 0.1) for (let i = 0; i < 6; i++) {
+        sweepWheel(trailer, 2 + (i & 1), { x: cx - 0.1 + AXLES[i >> 1], y: base + SIDES[i & 1] }, { x: cx + AXLES[i >> 1], y: base + SIDES[i & 1] }, 0, 0.0125, seen[i]);
+      }
+      let last = 0;
+      for (const cell of wearMap.values()) if (cell.cover === kind) for (let i = 0; i < 9; i++) {
+        const sx = cell.cx * WEAR_CELL + (i % 3) * 0.5 + 0.25, sy = cell.cy * WEAR_CELL + Math.floor(i / 3) * 0.5 + 0.25;
+        if (sx > endX && liquidCoverAt(cell, sx, sy) === kind) { total++; last = Math.max(last, sx - endX); }
+      }
+      most = Math.max(most, last);
+    }
+    console.log(`  ${kind.padEnd(4)}: ${(total / 100).toFixed(1)} squares laid past the block, farthest ${most.toFixed(1)} m`);
+  }
 }
 process.exit(0);
