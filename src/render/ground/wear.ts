@@ -15,10 +15,12 @@ import { puddleWater } from "./covers.ts";
 import { cellCoverOnGpu, fieldLaysCell } from "../../world/coverfield.ts";
 import { paintDeckCovers } from "./deckcovers.ts";
 import { FIX } from "../../core/fixes.ts";
-import { isPartlyWiped, pieceStands } from "../../world/liquids.ts";
+import { isPartlyWiped, pieceLevel } from "../../world/liquids.ts";
 
 // the group key of worn cells that are now standing water over a ground
 const PUDDLE_KEY = 'puddle|';
+// the group key of ground shown through scenery water a tyre thinned (?oneliquid): half strength
+const THIN_KEY = 'thin|';
 
 // Dynamic surface wear patches: grass worn to short grass, dirt, and mud Drawn ON TOP OF the
 // track ribbon and ground, but UNDER the kerbs and marks! TWO PASSES around the covers. MEASURED
@@ -80,8 +82,11 @@ function groupWornCells(groundCtx: GroundCtx, cells: Iterable<WearCell>, pass: s
   // handful of draw calls.
   const groups = new Map<string, WearGroup>();
   for (const cell of cells) {
-    const partly = isPartlyWipedScenery(cell, pass);
-    const shows = partly ? cell.base : shownAs(cell, pass);
+    if (isPartlyWipedScenery(cell, pass)) {
+      addWipedSquares(groups, cell, groundCtx);
+      continue;
+    }
+    const shows = shownAs(cell, pass);
     if (!shows) continue;
     const px0 = Math.round(toScreenX(cell.cx * WEAR_CELL)),
       py0 = Math.round(toScreenY(cell.cy * WEAR_CELL));
@@ -91,21 +96,31 @@ function groupWornCells(groundCtx: GroundCtx, cells: Iterable<WearCell>, pass: s
     // cell.current! : set right after the cell is made; water is the wet surface art, the same
     // look as a wet zone and a puddle
     const groupKey = shows === 'wet' ? PUDDLE_KEY + cell.base : shows;
-    let group = groups.get(groupKey);
-    if (!group) groups.set(groupKey, (group = {
-      r: [], bx0: Infinity, by0: Infinity, bx1: -Infinity, by1: -Infinity,
-    }));
-    if (partly) pushWipedSquares(group, cell, groundCtx);
-    else group.r.push(px0, py0, px1 - px0, py1 - py0);
-    // world bbox of the group, so its pattern is painted over these cells only. MEASURED
-    // painting each group across the whole view (clip-only) cost the lab panels run
-    // 236 -> 192 frames.
-    group.bx0 = Math.min(group.bx0, cell.cx * WEAR_CELL);
-    group.bx1 = Math.max(group.bx1, (cell.cx + 1) * WEAR_CELL);
-    group.by0 = Math.min(group.by0, cell.cy * WEAR_CELL);
-    group.by1 = Math.max(group.by1, (cell.cy + 1) * WEAR_CELL);
+    const group = groupOf(groups, groupKey, cell);
+    group.r.push(px0, py0, px1 - px0, py1 - py0);
   }
   return groups;
+}
+
+/**
+ * The group of a surface, made when new, its world bounding box grown over a cell. The box lets the
+ * group's pattern be painted over its cells only. MEASURED painting each group across the whole
+ * view (clip-only) cost the lab panels run 236 -> 192 frames.
+ * @param groups the groups so far
+ * @param key the surface's group key
+ * @param cell the cell the group now covers
+ * @returns the group
+ */
+function groupOf(groups: Map<string, WearGroup>, key: string, cell: WearCell): WearGroup {
+  let group = groups.get(key);
+  if (!group) groups.set(key, (group = {
+    r: [], bx0: Infinity, by0: Infinity, bx1: -Infinity, by1: -Infinity,
+  }));
+  group.bx0 = Math.min(group.bx0, cell.cx * WEAR_CELL);
+  group.bx1 = Math.max(group.bx1, (cell.cx + 1) * WEAR_CELL);
+  group.by0 = Math.min(group.by0, cell.cy * WEAR_CELL);
+  group.by1 = Math.max(group.by1, (cell.cy + 1) * WEAR_CELL);
+  return group;
 }
 
 /**
@@ -121,15 +136,19 @@ function isPartlyWipedScenery(cell: WearCell, pass: string | null): boolean {
 }
 
 /**
- * Adds the screen rectangles of a part wiped cell's missing small squares to a group.
- * @param group the group of the ground the cell shows
+ * Adds a part wiped scenery-water cell's small squares to the groups of the ground it shows:
+ * the squares taken off show it whole, the thinned ones through the water (THIN_KEY, half).
+ * @param groups the groups
  * @param cell the part wiped cell
  * @param groundCtx the shared ground painter context
  */
-function pushWipedSquares(group: WearGroup, cell: WearCell, groundCtx: GroundCtx): void {
+function addWipedSquares(groups: Map<string, WearGroup>, cell: WearCell,
+    groundCtx: GroundCtx): void {
   const { toScreenX, toScreenY } = groundCtx, unit = WEAR_CELL / 3;
   for (let index = 0; index < 9; index++) {
-    if (pieceStands(cell, index)) continue;
+    const level = pieceLevel(cell, index);
+    if (level > 1) continue;
+    const group = groupOf(groups, (level ? THIN_KEY : '') + cell.base, cell);
     const left = cell.cx * WEAR_CELL + index % 3 * unit;
     const top = cell.cy * WEAR_CELL + Math.floor(index / 3) * unit;
     const px0 = Math.round(toScreenX(left)), py0 = Math.round(toScreenY(top));
@@ -168,13 +187,15 @@ export function drawDeckWear(groundCtx: GroundCtx, cells: WearCell[], shiftCells
 function paintWearGroup(groundCtx: GroundCtx, groupKey: string, group: WearGroup) {
   // standing water: the ground under it, then the one puddle look over it
   const water = groupKey.startsWith(PUDDLE_KEY) ? groupKey.slice(PUDDLE_KEY.length) : null;
-  const rects = group.r, artId = water ?? groupKey;
+  const thin = groupKey.startsWith(THIN_KEY);
+  const rects = group.r, artId = water ?? groupKey.replace(THIN_KEY, '');
   const ctx = groundCtx.view.ctx;
   ctx.beginPath();
   // one pixel-art square per cell, so worn ground reads as the stepped ruts of the art
   for (let i = 0; i < rects.length; i += 4) {
     ctx.rect(rects[i], rects[i + 1], rects[i + 2], rects[i + 3]);
   }
+  ctx.globalAlpha = thin ? 0.5 : 1;
   fillSurface(groundCtx, {
     base: artBase(groundCtx, artId, '#6b5644'), layersId: artId,
     box: [group.bx0, group.by0, group.bx1, group.by1],
@@ -183,6 +204,7 @@ function paintWearGroup(groundCtx: GroundCtx, groupKey: string, group: WearGroup
       paintPuddleOver(groundCtx, water, group);
     } : undefined,
   });
+  ctx.globalAlpha = 1;
 }
 
 /**

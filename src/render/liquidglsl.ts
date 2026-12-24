@@ -27,8 +27,11 @@ const float LIQUID_SHARE[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => loo
 const float LIQUID_ALPHA[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.alpha))});
 const float LIQUID_THICK[4] = float[4](${glslList(LIQUID_LOOKS.map((look) => look.thickAlpha))});
 const float LIQUID_STREAK[4] = float[4](WATER_STREAK, 1.0, 1.0, 1.0);
-// the liquid a field kind is (water 1, oil 5, fuel 7, milk 8), or -1
+// how much of a liquid shows in a square a tyre thinned
+const float THIN_SHOW = 0.5;
+// the liquid a field kind is (water 1, oil 5, fuel 7, milk 8; thinned 12 .. 15), or -1
 int liquidOf(int kind) {
+  if (kind >= 12) return kind - 12;
   return kind == 1 ? 0 : kind == 5 ? 1 : kind == 7 ? 2 : kind == 8 ? 3 : -1;
 }`;
 }

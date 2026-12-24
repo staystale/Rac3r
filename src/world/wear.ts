@@ -6,7 +6,9 @@ import { bellyDepth } from "./belly.ts";
 import { SURFACES, type SurfaceId } from "./surfaces.ts";
 import { dampSurface, puddleSurface, liquidSurface, isLiquidCover, cellDamp, dryCellLine,
   surfaceById } from "./wet.ts";
-import { liquidCoverAt, liquidTrack, passLiquidCell } from "./liquids.ts";
+import {
+  liquidCoverAt, liquidIsThin, liquidTrack, passLiquidCell, thinnedGrip,
+} from "./liquids.ts";
 import { passGlassCell } from "./debris.ts";
 import { notePass } from "./pass.ts";
 import { WEATHER } from "./weather.ts";
@@ -434,7 +436,9 @@ export function getWornSurface(x: number, y: number): Surface | null {
   const layer = !cover || cover === 'glass' ? wornLayer(cell.base, cell.orig) : null;
   if (layer) return dampSurface(layer, damp);
   const surface = surfaceOf(cell.base, cover, cell.standing, damp);
-  return crackedIce(surface, cell);
+  const thin = liquidIsThin(cell, x, y);
+  const felt = thin ? thinnedGrip(surfaceOf(cell.base, null, false, damp), surface) : surface;
+  return crackedIce(felt, cell);
 }
 
 // THE GROUND under a point: its height in metres and what it grips like. Everything about the

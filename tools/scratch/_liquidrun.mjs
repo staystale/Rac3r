@@ -60,7 +60,7 @@ try {
     for (const [kind, x0, dy] of runs.spots) {
       await run(x0 - 5, runs.laneY + dy);
     }
-    if (round === 1 || round === 3) {
+    {
       await page.evaluate(([laneY]) => {
         const car = window.__game.car;
         Object.assign(car, { x: -195, y: laneY, heading: 0, vx: 0, vy: 0, yawRate: 0 });

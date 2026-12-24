@@ -12,8 +12,8 @@
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
 import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
 import { liquidLooksGlsl } from "./liquidglsl.ts";
-import { isPartlyWiped, pieceStands } from "../world/liquids.ts";
-import { FIX } from "../core/fixes.ts";
+import { isPartlyWiped } from "../world/liquids.ts";
+import { pieceCode, waterPieceCode } from "./liquidmask.ts";
 import { LEVEL } from "../world/state.ts";
 import { querySubtrackInto } from "../world/tyrewall.ts";
 import type { SubtrackHit } from "../world/types.ts";
@@ -51,6 +51,10 @@ const FUEL_CODE = GLASS_CODE + 1, MILK_CODE = FUEL_CODE + 1;
 // a liquid soaked into soft ground (?fluidsoak): oil, fuel, milk stains, kinds 9, 10, 11
 const OIL_STAIN_CODE = MILK_CODE + 1, FUEL_STAIN_CODE = OIL_STAIN_CODE + 1;
 const MILK_STAIN_CODE = FUEL_STAIN_CODE + 1;
+// a tyre-thinned square of a liquid (?oneliquid): water, oil, fuel, milk, kinds 12 .. 15
+const THIN_CODE = MILK_STAIN_CODE + 1;
+// the mask codes of water, oil, fuel and milk cells, in the order of their thinned codes
+const LIQUID_CODES = [FORCED_CODE, OIL_CODE, FUEL_CODE, MILK_CODE];
 
 /**
  * A stain's look as a GLSL vec4 of the square: its body, at the alpha of its rim where a square's
@@ -127,6 +131,7 @@ int kindOf(ivec2 square, out float depth) {
     if (code == ${OIL_STAIN_CODE}) return 9;
     if (code == ${FUEL_STAIN_CODE}) return 10;
     if (code == ${MILK_STAIN_CODE}) return 11;
+    if (code >= ${THIN_CODE} && code < ${THIN_CODE + 4}) return 12 + code - ${THIN_CODE};
     return code == 7 ? 1 : code == 8 ? 2 : code == 9 ? 3 : code == 10 ? 4 : 2;
   }
   vec3 catchRgb = texelFetch(catchTex, slot, 0).rgb;
@@ -156,10 +161,13 @@ vec4 lookOf(int kind, bool rim, float thick, float sheen, ivec2 square) {
   int liquid = liquidOf(kind);
   if (liquid >= 0) {
     float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
-    return rim ? LIQUID_RIM[liquid]
+    vec4 liquidLook = rim ? LIQUID_RIM[liquid]
       : vec4(mix(LIQUID_BODY[liquid], LIQUID_SHEEN[liquid],
         max(sheen, streak * LIQUID_STREAK[liquid]) * LIQUID_SHARE[liquid]),
         LIQUID_ALPHA[liquid] + LIQUID_THICK[liquid] * thick);
+    // (a square a tyre thinned, kinds 12 .. 15, shows the ground through it)
+    if (kind >= 12) liquidLook.a *= THIN_SHOW;
+    return liquidLook;
   }
   if (kind == 2) {
     float streak = fract(float(square.x + square.y) * 0.027) < 0.1 ? 1.0 : 0.0;
@@ -320,20 +328,6 @@ function ownedCode(cell: WearCell): number {
 }
 
 /**
- * The mask code of one small square of a wear cell: with ?oneliquid a liquid cell is drawn as
- * the small squares of it that are still there (world/liquids.ts), the rest shows the ground.
- * @param cell the wear cell, or undefined
- * @param code the cell's mask code
- * @param index the square in the cell, row by row
- * @returns the code
- */
-function pieceCode(cell: WearCell | undefined, code: number, index: number): number {
-  const isLiquid = code === FORCED_CODE ? cell?.cover === 'wet'
-    : code === OIL_CODE || code === FUEL_CODE || code === MILK_CODE;
-  return FIX.oneliquid && cell && isLiquid && !pieceStands(cell, index) ? 255 : code;
-}
-
-/**
  * The mask code of a ground surface by its frost kind: mud, thick mud, else 0.
  * @param surfaceId the ground surface id
  * @returns the code
@@ -460,18 +454,15 @@ function maskWornCells(grid: FieldGrid, chunkX: number, chunkY: number) {
 function maskWipedSquares(grid: FieldGrid, cell: WearCell, firstSq: { x: number; y: number }) {
   grid.owned = true;
   for (let index = 0; index < CELL_SQ * CELL_SQ; index++) {
-    if (!wipedPiece(cell, index)) continue;
+    const piece = waterPieceCode(cell, index, THIN_CODE);
+    if (piece < 0) continue;
     const sqX = cell.cx * CELL_SQ + index % CELL_SQ - firstSq.x;
     const sqY = cell.cy * CELL_SQ + Math.floor(index / CELL_SQ) - firstSq.y;
     if (sqX >= 0 && sqX < CHUNK_SQ && sqY >= 0 && sqY < CHUNK_SQ) {
-      grid.maskPixels[sqY * CHUNK_SQ + sqX] = 255;
+      grid.maskPixels[sqY * CHUNK_SQ + sqX] = piece;
     }
   }
 }
-
-/** Whether a tyre has taken small square `index` (row by row) off a cell's water (?oneliquid). */
-const wipedPiece = (cell: WearCell, index: number): boolean =>
-  FIX.oneliquid && cell.cover === 'wet' && !pieceStands(cell, index);
 
 /**
  * Masks one wear cell's squares in the chunk being computed: 255 (the tiles show it), or a mud
@@ -491,7 +482,8 @@ function maskCellSquares(grid: FieldGrid, cellX: number, cellY: number,
       const keep = code < FORCED_CODE && grid.maskPixels[index] > 0
         && grid.maskPixels[index] < MUD_CODE;
       if (sqX >= 0 && sqX < CHUNK_SQ && sqY >= 0 && sqY < CHUNK_SQ && !keep) {
-        grid.maskPixels[index] = pieceCode(liquid, code, row * CELL_SQ + col);
+        const square = row * CELL_SQ + col;
+        grid.maskPixels[index] = pieceCode(liquid, code, square, LIQUID_CODES, THIN_CODE);
       }
     }
   }
@@ -640,7 +632,7 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
     const code = ownedCode(cell);
     if (code !== 255) grid.owned = true;
     for (let index = 0; index < cellMask.length; index++) {
-      cellMask[index] = pieceCode(cell, code, index);
+      cellMask[index] = pieceCode(cell, code, index, LIQUID_CODES, THIN_CODE);
     }
   }
   else {
@@ -650,8 +642,8 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
         const code = squareCode(x, y);
         const ground = cell ? cell.base : groundSurfaceAt(x, y).id;
         const index = row * CELL_SQ + col;
-        cellMask[index] = cell && wipedPiece(cell, index) ? 255
-          : code || !grid.frosty ? code : mudCode(ground);
+        const piece = cell ? waterPieceCode(cell, index, THIN_CODE) : -1;
+        cellMask[index] = piece >= 0 ? piece : code || !grid.frosty ? code : mudCode(ground);
       }
     }
   }
