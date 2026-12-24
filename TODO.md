@@ -16,31 +16,21 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 
 - STICKER EDITOR (owner 12-23 go): worker GH, ?stickers - Test: any approved sticker on any spot; Story: from sponsor deals only (deals not built yet: hooks + rules plan).
 
-## OWNER AWAY 12-23 ~14:00 for a few hours: on return ONE nice link with everything merged and checked + what to test and what to look for + any questions. Link must include: stickers (all fixes), highway list fit, tyre follow-ups (house stacks, litter, speed), liquids all small squares (scenery water + puddles), GF2 wider blend/no desert bushes/biome list/fly fixes, caravan, TRAFFIC (snap-back merged + GT2 drunk drivers), + anything else that passes in time (drunk, street races, resetrejoin, codriver, steepsheen). Then the itch reminder (ask).
-
-## OWNER PHONE TEST 12-23 19:00 (served 6846e5a5)
-- Stickers work; thrown parts carry them. GAPS (GH): editor/pre-race preview not updating live (TOP view); rolled car shows no door stickers.
-- Liquids look correct (PASS look).
-- Drunk drivers OK, but he saw mostly ASLEEP ones, few subtle slight/very - asked whether to make slight/very more visible.
-- Lorry trailers sometimes SNAP AROUND (he thinks old issue) - to investigate (plan first).
-- He continues testing the rest.
-
-## 00000. 12-23 DAY - WHO IS ON WHAT (foreman keeps this current; a restart resumes from here)
-- MERGED, NOT YET SERVED: bushlane, caravan tilt, oneliquid small squares, stickers, honest bar. OWNER: NO NEW LINK until the sticker tool works 100% (GH: no roof, L/R/both doors, landscape fit, number check). fm77 PASSED at a4d5c4a7 (hashes, verify, fmload all switches, menucheck, thumbcheck, storysavecheck). fm80 PASSED at 38cf734f (sticker live preview + rolled door stickers) - SERVED. Next top-up after GV2 polish, GC steepsheen, GE cutcheck, GF2 revert, resetrejoin.
-- GQ: CI menucheck (stale check, loading screen since 12-20, no player bug) + storyhub thumb MERGED; CI should pass next push.
-- GM4: DONE - snap-back, run lengths, 3 offers, readable + landscape list (464cc7fc). Idle.
-- GL: ALL liquids small squares MERGED (oil/fuel/milk 20ce5b51; scenery water + rain puddles efe2e54b). ITCH REMINDER due on owner return (ask).
-- GC: ?steepsheen MERGED 69da5f09 (slide 0.26 -> 0.09 m; streaks 4x denser, 6 m apart). Idle.
-- GE: ?resetrejoin MERGED 9ceb0ba3. ?cutcheck NOT merged: the slidden-hill "hole" was a test-script error - the existing off-road cut judging already counts that shortcut (+100 s); no case where cutcheck changes a result (worker/edges 0a3bcb09 kept unmerged). Idle.
-- GB: honest loading bar MERGED 976931aa (cb598fa8 content; the 3 px/s floor did not help, dropped).
-- GR: street races MERGED f4213793 (shared offers/lengths, spec limits, getaway-in-front pays 1st). Big fields crowded (17-19 of 20 AI hit), 20 rivals p95 x3 spikes - phone decides. In the link behind ?streetraces.
-- GR NOW: career difficulty ramp + field labels + shared payouts (report first: AI dial variation, ramp table, payout tables, label thresholds).
-- GH: stickers COMPLETE, MERGED 6c94dcb9 (no roof, number-safe, L/R/both doors + F1 pods, wheels over side stickers, landscape fit). Tractor bonnet sticker small at the nose (geometry). Pod stickers tiny/soft.
-- GV2: ?realtyres COMPLETE, MERGED b841dac4 (hub stacks round with light centre, bare tyres smooth, litter one size, walls in place, +0.05 ms).
-- GT2: drunk merged. NOW: trailer list proposal (5-6 bodies, one sample sprite) + LORRY TRAILER SNAP diagnosis (report only).
-- GD: co-driver MERGED 246d826b (?codriverfirst: directions first, re-call after RESET, reset line). Reset clips on _listen/codriver-reset.html for the owner. Cut rule MERGED. The 4 "uncalled" bends were audit false alarms (lead-in arcs). Kink calls MERGED (549 calls, 0 missing clips).
-- GF2: biome merged (02508337, a4d5c4a7: no green stripe). Part 2: rocks solid, surfaces right, live pictures OK; ring-picture sharpening dropped (+3-8 MB, no gain); frame cost inconclusive (noisy PC). Floor overview at 3.7 m/px is blocky at zoom 0.1 - a separate memory question.
-- OWNER PASSED 12-23: edgeless (?openedge), co-driver lines. Caravan tilt picture: owner "looks better" - not passed, re-test on the next link.
+## 00000. HANDOVER 12-23 END OF DAY (foreman) - resume from here
+SERVED NOW: 59152cdd (fm84 OK: + liquids track from first pass). Before: af73c209 (fm83 verify+fmload OK: + livestock, tipper, real car on car trailer). Before: 82929676 (fm82b: verify + fmload all switches OK; worldhash same; simhash not re-run - full job hit the PC 15-min limit): + box trailer, boat, car trailer, ?towtraffic. Was: 38cf734f on the tunnel (link = the 12-23 evening link in this chat: all switches incl. stickers, realtyres, steepsheen, resetrejoin, codriverfirst, streetraces). Checks fm80 passed at 38cf734f. Branch foreman/round300 pushed to origin at 6846e5a5 era; push again (routine) and READ the CI result.
+RUNNING (4 workers): GH left-door sticker mirrored fix (PRIO=1); GL one wipe + one spread rule MERGED ce3ccf1d (oil smears ~6 m, milk ~4, fuel ~2, water ~1);
+- GT2: ALL SIX TRAILERS + towtraffic MERGED (3754585b). Known: tipped car-trailer shows a painted red car side (not the picked car); car mass not added. Was: 2) Six trailers one at a time behind ?towing, owner sees each: horse box (approved; fix vents/plain tilt/tandem axle), small box, boat, flatbed+car, livestock, tipper; then ?towtraffic (rare, vans/pickups/4x4s).
+- GR (worker/runcosts): step-1 report in (dials barely move highway races; mistakes no effect on highway; row 4 slower?). Decided: ramp end rep 1000; lever = difficulty-row interpolation from a floor row; payout winner = anchor x field factor, floored, late 4-car capped 2x; labels OK. Follow-up: row lever does NOT change highway races (speed capped elsewhere) - GR tracing the cap; road test hung, redoing as 6 short runs; row 4 slow = queues in traffic (wander 0.12); payouts redo so totals rise early<mid<late. Then show owner. ORIGINAL: career difficulty RAMP (chosen difficulty = ceiling, start well below), field LABELS from the real field (ROOKIES..PROS x CLEAN/ROUGH/DIRTY, 10-20), shared PAYOUTS story/payout.ts (early all-but-last flat, mid top half, late top third top-heavy, podium +25/10/5 %, sponsor hook). Then my OK, then build.
+IDLE: GU GM4 GL GC GE GB GQ GH GV2 GF2 GD GS GA FC2.
+OWNER PASSED 12-23 (make default in a pass round later): caravan/towing, oneliquid, realtyres, highway runs, street races ("seem good"), resetrejoin, openedge + biomes, co-driver (react, first, kinks, reset lines), bushlane, honest loading bar, edgeless; liquids look.
+OWNER OPEN / ASK AGAIN:
+- Drunk drivers: few soft weaves seen - ASK AGAIN after more testing whether to make slight/very stronger (option b).
+- Stickers: fixes for live preview + rolled door stickers SERVED 38cf734f - owner to re-test.
+- Steeper water shine, traffic snap-back fix: not yet commented by owner.
+- ITCH: NOT YET (owner 12-23) - after payouts/labels/fixes; ASK every time.
+NEXT QUEUE (plan each first, owner OK before building): NEXT STORY EVENTS - GM4 drafting docs/specs/story-events-next.md from past decisions (worker/storyplan); sponsor deals LATER (owner 12-23) unless needed; roadworks with signs, car batch 19, F1 pace Imola/Zandvroom, traffic at 300%, PASS ROUND making the passed switches default (hashes move), liquid squares 0.75 m only if ever needed for speed.
+NOT MERGED ON PURPOSE: worker/edges ?cutcheck (no case it changes a result).
+RULES REMINDERS: plan every task and give workers the plan; read CI after every push; workers one PC job at a time; low-memory kills are never restarted without the owner's OK.
 
 ## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
 - SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).

@@ -453,6 +453,8 @@ export interface TrafficCar {
   stuckGoT?: number;   // s standing stuck, not on purpose and not queued
   // a rig (ai/trafficRig.ts): its car's trailer is stepped and drawn with it
   rig?: boolean;
+  // a pickup, van or 4x4 towing a body on its ball (ai/trafficTow.ts): a rig that is not a lorry
+  tow?: boolean;
   parked: boolean;
   kOff: number | null;
   kin: boolean;

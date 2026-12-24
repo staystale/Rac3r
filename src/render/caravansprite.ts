@@ -8,6 +8,12 @@
 import { shade } from '../render.ts';
 import { SPRITE_PPM } from './shared.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { paintBoatBody } from './boatsprite.ts';
+import { paintBoxBody } from './boxtrailersprite.ts';
+import { paintCarFlatBody } from './carflatsprite.ts';
+import { paintHorseBody } from './horseboxsprite.ts';
+import { paintLivestockBody } from './livestocksprite.ts';
+import { paintTipperBody } from './tippersprite.ts';
 import type { CarSprite, RenderCarSpec } from './types.ts';
 
 const GLASS = '#15171d', GLASS_HI = '#3d4658', STEEL = '#3b4048', STEEL_HI = '#6b7380',
@@ -16,7 +22,7 @@ const GLASS = '#15171d', GLASS_HI = '#3d4658', STEEL = '#3b4048', STEEL_HI = '#6
   FAN_FRAME = '#8d939d', FAN = '#cfd3d9';
 
 /** The painting helpers over one canvas: a block on the art grid (x from the rear, y a side). */
-interface Pen {
+export interface Pen {
   block: (x: number, y: number, width: number, height: number, col: string) => void;
   clear: (x: number, y: number) => void;
 }
@@ -27,8 +33,10 @@ interface Pen {
  * @param bodyPx the body's length, px
  * @param barPx the drawbar's length, px
  * @param mid the centre row
+ * @param locker the caravan's gas locker and jockey wheel (the other bodies have a bare frame)
  */
-function paintDrawbar(pen: Pen, bodyPx: number, barPx: number, mid: number): void {
+function paintDrawbar(pen: Pen, bodyPx: number, barPx: number, mid: number,
+  locker = true): void {
   const { block } = pen, tipX = bodyPx + barPx - 3, steps = tipX - bodyPx;
   for (const startY of [mid - 12, mid + 12]) {
     for (let i = 0; i <= steps; i++) {
@@ -39,6 +47,7 @@ function paintDrawbar(pen: Pen, bodyPx: number, barPx: number, mid: number): voi
   }
   block(tipX - 1, mid - 2, 4, 5, STEEL);
   block(tipX, mid - 1, 2, 3, STEEL_HI);
+  if (!locker) return;
   block(bodyPx + 1, mid - 3, 5, 7, LOCKER);
   block(bodyPx + 2, mid - 2, 3, 5, LOCKER_HI);
   block(bodyPx + 9, mid - 2, 3, 2, TYRE);
@@ -96,6 +105,13 @@ function paintBody(pen: Pen, bodyPx: number, widthPx: number,
   for (const y of [1, widthPx - 2]) block(bodyPx - 6, y, 2, 1, AMBER);
 }
 
+// each towed body's painter by its look (the caravan's own is paintBody)
+type BodyPainter = (pen: Pen, bodyPx: number, widthPx: number,
+  colours: { paint: string; stripe: string }) => void;
+const BODY_PAINTERS: Record<string, BodyPainter> = { horsebox: paintHorseBody,
+  boxtrailer: paintBoxBody, boat: paintBoatBody, carflat: paintCarFlatBody,
+  livestock: paintLivestockBody, tipper: paintTipperBody };
+
 /**
  * Draws the drawbar and coupling flat, in a context at the body's middle turned to its heading
  * (1 unit a sprite px): the A-frame from the body's front corners to the pin, whatever the body's
@@ -104,7 +120,7 @@ function paintBody(pen: Pen, bodyPx: number, widthPx: number,
  * @param spec the towed body's spec (len, wid: the body; tow.drawAheadM: half the drawbar, m)
  */
 export function drawFlatDrawbar(ctx: CanvasRenderingContext2D, spec: RenderCarSpec): void {
-  const tow = (spec as RenderCarSpec & { tow: { drawAheadM: number } }).tow;
+  const tow = (spec as RenderCarSpec & { tow: { drawAheadM: number; look?: string } }).tow;
   const bodyPx = Math.round(spec.len * SPRITE_PPM), barPx = Math.round(2 * tow.drawAheadM
     * SPRITE_PPM), mid = Math.round((Math.round(spec.wid * SPRITE_PPM) | 1) / 2 - 0.5);
   const pen: Pen = {
@@ -115,7 +131,7 @@ export function drawFlatDrawbar(ctx: CanvasRenderingContext2D, spec: RenderCarSp
     },
     clear: () => undefined,
   };
-  paintDrawbar(pen, bodyPx, barPx, mid);
+  paintDrawbar(pen, bodyPx, barPx, mid, tow.look === 'caravan');
 }
 
 /**
@@ -139,7 +155,10 @@ export function paintCaravanSprite(spec: RenderCarSpec): CarSprite {
     },
     clear: (x, y) => ctx.clearRect(2 + x, 2 + y, 1, 1),
   };
-  paintDrawbar(pen, bodyPx, barPx, Math.round((widthPx - 1) / 2));
-  paintBody(pen, bodyPx, widthPx, { paint: spec.paint, stripe: spec.trim });
+  const look = (spec as RenderCarSpec & { tow: { look?: string } }).tow.look;
+  paintDrawbar(pen, bodyPx, barPx, Math.round((widthPx - 1) / 2), look === 'caravan');
+  // (each towed body paints its own roof; the drawbar is the same A-frame)
+  const body = BODY_PAINTERS[look ?? ''] ?? paintBody;
+  body(pen, bodyPx, widthPx, { paint: spec.paint, stripe: spec.trim });
   return { c: canvas, Lp: bodyPx + barPx, Wp: widthPx };
 }

@@ -347,6 +347,31 @@ export const TEST_LIST: TestEntry[] = [
       + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
   },
   {
+    id: 'towtraffic',
+    added: '2026-12-23',
+    name: 'Highway traffic that tows: pickups, vans and 4x4s with a trailer',
+    where: 'Test link + &towing=1&towtraffic=1: TEST MODE, a highway; drive a few minutes',
+    try: 'Now and then (about one vehicle in 25) a pickup, van or 4x4 ahead of you pulls a '
+      + 'caravan, a horse box, a boat or a small box trailer at about 88 km/h: you come up on it, '
+      + 'pass it, and it behaves like the lorries (it stays in its lane, the trailer follows it '
+      + 'round bends).',
+    wrong: 'A trailer that jumps or swings out on its own, a vehicle with the wrong or no trailer, '
+      + 'towing vehicles in clumps, traffic crashing into itself, anything different with either '
+      + 'switch off.',
+  },
+  {
+    id: 'rigease',
+    added: '2026-12-23',
+    name: 'Highway lorries: the trailer no longer jumps when it is handed over',
+    where: 'Test link + &rigease=1: TEST MODE, a highway (a bendy one: TWISTY), TRAFFIC MIX: MORE '
+      + 'LORRIES',
+    try: 'Drive among the lorries and watch the trailers of those near you, and of those you pass '
+      + 'and leave behind, on a bend and on the straight: the trailer follows its cab smoothly, '
+      + 'the tail does not twitch or jump as a lorry comes close to you or drops away.',
+    wrong: 'A trailer tail that jumps sideways or twitches as you come up on a lorry or leave it, '
+      + 'a trailer that sways after it was steady, anything different with the switch off.',
+  },
+  {
     id: 'stickers',
     added: '2026-12-23',
     name: 'Sticker editor: sponsor and maker stickers on your car, and a view switch',

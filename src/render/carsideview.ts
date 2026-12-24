@@ -18,6 +18,8 @@ export type Flank = 'left' | 'right';
 
 // px of the side picture's margin (carprofile.ts pictureOf), and the door's inset
 const MARGIN_PX = 2;
+/** A side picture's size without its margin, and whether it is turned round (the left flank). */
+interface PictureSize { length: number; height: number; turned?: boolean }
 
 /**
  * The panel a side picture's door (an open car's sidepod) sticker lies on: its left and width
@@ -53,7 +55,7 @@ function doorPanel(spec: RenderCarSpec, size: { length: number; height: number }
  * @param flank the flank (its own door's sticker)
  */
 function paintDoor(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
-  size: { length: number; height: number }, flank: Flank): void {
+  size: PictureSize, flank: Flank): void {
   const brandId = stickersInLooks(spec.looks)[flank === 'left' ? 'doorL' : 'doorR'], image = brandId
     ? sponsorImage(brandId, 'sticker') : null;
   if (!image) return;
@@ -64,7 +66,9 @@ function paintDoor(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
   const x = left + (wide - drawW) / 2;
   ctx.save();
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(shrunkSticker(image, drawW, drawH), Math.round(MARGIN_PX + x),
+  // (a picture turned round has its place mirrored, the sticker itself never is)
+  const atX = size.turned ? size.length + 2 * MARGIN_PX - (MARGIN_PX + x + drawW) : MARGIN_PX + x;
+  ctx.drawImage(shrunkSticker(image, drawW, drawH), Math.round(atX),
     Math.round(MARGIN_PX + top + (high - drawH) / 2), drawW, drawH);
   ctx.restore();
 }
@@ -78,17 +82,34 @@ function paintDoor(ctx: CanvasRenderingContext2D, spec: RenderCarSpec,
  * @param size the picture: its length and height without the margin
  */
 function wheelsOver(ctx: CanvasRenderingContext2D, original: HTMLCanvasElement,
-  spec: RenderCarSpec, size: { length: number; height: number }): void {
+  spec: RenderCarSpec, size: PictureSize): void {
   for (const [axle, rear] of [[spec.lf, false], [-spec.lr, true]] as [number, boolean][]) {
     const dia = tyreBox(spec, rear).len;
     ctx.save();
     ctx.beginPath();
-    ctx.arc(MARGIN_PX + size.length / 2 + axle * SPRITE_PPM, MARGIN_PX + size.height - dia / 2,
-      dia / 2 + 0.6, 0, Math.PI * 2);
+    const centre = size.length / 2 + axle * SPRITE_PPM;
+    ctx.arc(size.turned ? size.length + MARGIN_PX - centre : MARGIN_PX + centre,
+      MARGIN_PX + size.height - dia / 2, dia / 2 + 0.6, 0, Math.PI * 2);
     ctx.clip();
     ctx.drawImage(original, 0, 0);
     ctx.restore();
   }
+}
+
+/**
+ * A picture turned round left to right.
+ * @param canvas the picture
+ * @returns the turned picture
+ */
+function turnedRound(canvas: HTMLCanvasElement): HTMLCanvasElement {
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = canvas.height;
+  const ctx = out.getContext('2d')!;
+  ctx.translate(out.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(canvas, 0, 0);
+  return out;
 }
 
 /**
@@ -98,13 +119,15 @@ function wheelsOver(ctx: CanvasRenderingContext2D, original: HTMLCanvasElement,
  * @param flank which flank it is
  * @returns the canvas
  */
-function dressedCanvas(spec: RenderCarSpec, picture: ProfilePicture, flank: Flank):
-  HTMLCanvasElement {
-  const flat = document.createElement('canvas');
-  flat.width = picture.img.width;
-  flat.height = picture.img.height;
-  flat.getContext('2d')!.putImageData(picture.img, 0, 0);
-  const size = { length: picture.Lp, height: picture.Hp };
+function dressedCanvas(spec: RenderCarSpec, picture: ProfilePicture, flank: Flank,
+  turned = false): HTMLCanvasElement {
+  const plain = document.createElement('canvas');
+  plain.width = picture.img.width;
+  plain.height = picture.img.height;
+  plain.getContext('2d')!.putImageData(picture.img, 0, 0);
+  // (a turned picture is the body turned round FIRST, the sticker laid on it the right way round)
+  const flat = turned ? turnedRound(plain) : plain;
+  const size: PictureSize = { length: picture.Lp, height: picture.Hp, turned };
   const dressed = document.createElement('canvas');
   dressed.width = flat.width;
   dressed.height = flat.height;
@@ -143,15 +166,6 @@ export function sideView(spec: RenderCarSpec, top: CarSprite,
   const canvasTop = top.c as HTMLCanvasElement;
   const pixels = canvasTop.getContext('2d')!.getImageData(0, 0, canvasTop.width, canvasTop.height);
   const picture = paintSideProfile(spec, accentsOf(pixels, top.Lp, flank === 'right'));
-  // (the left flank is the dressed picture turned round)
-  const dressed = dressedCanvas(spec, picture, flank);
-  if (flank === 'right') return { c: dressed };
-  const out = document.createElement('canvas');
-  out.width = dressed.width;
-  out.height = dressed.height;
-  const ctx = out.getContext('2d')!;
-  ctx.translate(out.width, 0);
-  ctx.scale(-1, 1);
-  ctx.drawImage(dressed, 0, 0);
-  return { c: out };
+  // (the left flank is the body picture turned round, its sticker laid on afterwards)
+  return { c: dressedCanvas(spec, picture, flank, flank === 'left') };
 }

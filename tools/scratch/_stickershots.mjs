@@ -9,8 +9,8 @@ mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
 const want = (name) => part === 'all' || part === name;
 const CAR = 'hatch-rwd';
-const WORN = { bonnet: 'castrait', boot: 'moanster', windscreen: 'spum', doorL: 'fjord',
-  doorR: 'gulp' };
+const WORN = { bonnet: 'castrait', boot: 'moanster', windscreen: 'spum', doorL: 'ron',
+  doorR: 'spum' };
 const PROFILE = { active: CAR, livery: { [CAR]: { paint: '#2f6fd0', trim: '#f0f0ea',
   num: 27, stickers: WORN } } };
 const server = await startServer();

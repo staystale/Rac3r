@@ -18,8 +18,8 @@ import { SCANYAH_TRAILER } from '../newcars.ts';
 import { PAINT_STOCK } from '../carpaint.ts';
 import { trailerTipGive } from './trailroll.ts';
 import { FIX } from '../core/fixes.ts';
-import { OVERRUN_LEVER, isTowBody, towBallBehindAxleM, towBodyOf, towSpec, type TowFields }
-  from './towbodies.ts';
+import { OVERRUN_LEVER, deckCarFor, isTowBody, towBallBehindAxleM, towBodyOf, towSpec,
+  type TowFields } from './towbodies.ts';
 import { tipPoint } from './tip.ts';
 import { CARGO_CHOICES, REFERENCE_TIP_GIVE, cargoOf } from './cargo.ts';
 import type { DamageCar } from '../damage.ts';
@@ -129,7 +129,7 @@ export function towedBodies(car: unknown): Trailer[] {
   return trailer ? [trailer] : [];
 }
 // m the fifth wheel sits ahead of the tractor's rear axle
-const FIFTH_WHEEL_AHEAD = 0.5;
+export const FIFTH_WHEEL_AHEAD = 0.5;
 const GRAVITY = 9.81;
 // rad the hitch angle stops at (the cab against the trailer's front)
 const HITCH_MAX = 85 * Math.PI / 180;
@@ -335,6 +335,9 @@ export function refitTrailer(car: Tractor): boolean {
   if (fresh && old) {
     Object.assign(fresh, { dmgBill: (old as DamageCar).dmgBill,
       dmgHits: (old as DamageCar).dmgHits });
+    // (a car trailer keeps the car it carries)
+    const kept = (old as Trailer & { deckCar?: string }).deckCar;
+    if (kept) (fresh as Trailer & { deckCar?: string }).deckCar = kept;
     // (what the ground under it said last: a frame may be drawn before its first step - the
     // renderer reads trailer.surface.hard)
     fresh.surface = old.surface ?? car.surface;
@@ -547,6 +550,8 @@ export function attachTowBody(car: Tractor, bodyId: string): Trailer | null {
   const spec = towSpec(body);
   (spec as Spec & { tipGive?: number }).tipGive = trailerTipGive(spec);
   trailer.spec = spec;
+  // (a car trailer's car: a roster car drawn over its deck, render/deckcars.ts)
+  (trailer as Trailer & { deckCar?: string }).deckCar = deckCarFor(body);
   car.trailer = trailer;
   lineUpTrailer(car, trailer);
   return trailer;

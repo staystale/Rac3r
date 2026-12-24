@@ -14,13 +14,16 @@ import { SPEEDER_KMH, SPEEDER_SHARE, makeSpeeder } from './trafficSpeeder.ts';
 import { makePolice, policeShare } from './trafficPolice.ts';
 import type { TrafficCar } from './types.ts';
 import { RIG_SPEED, makeRig, rigShare } from './trafficRig.ts';
+import { FIX } from '../core/fixes.ts';
+import { TOW_SHARE, TOW_SPEED_KMH, makeTower } from './trafficTow.ts';
 import { DRIFT_SLOW_KMH, VERY_SLOW_KMH, newQuirk } from './trafficQuirk.ts';
 
 // km/h a cruising car does on the whole (ai/trafficSpawn.ts cruise: 90-110)
 const CRUISE_KMH = 100;
 
 /** A driver: cruising, a quicker one, a speeder, the police. */
-export type Kind = 'cruise' | 'fast' | 'speeder' | 'police' | 'rig' | 'drift' | 'wobble';
+export type Kind = 'cruise' | 'fast' | 'speeder' | 'police' | 'rig' | 'drift' | 'wobble'
+  | 'tower';
 
 /**
  * The driver a car joining the road is: now and then the police, either way
@@ -40,6 +43,8 @@ export function dealKind(ctx: TrafficCtx, dir: number): Kind {
   // (the odd drivers: no dice rolled for a style without them, so today's rolls are kept)
   if (driftShare > 0 && ctx.rnd() < driftShare) return 'drift';
   if (wobbleShare > 0 && ctx.rnd() < wobbleShare) return 'wobble';
+  // (a pickup, van or 4x4 with a trailer: no dice rolled with the switch off)
+  if (FIX.towtraffic && ctx.rnd() < TOW_SHARE) return 'tower';
   return 'cruise';
 }
 
@@ -51,6 +56,7 @@ export function dealKind(ctx: TrafficCtx, dir: number): Kind {
  */
 export function kindSpeed(ctx: TrafficCtx, kind: Kind): number {
   if (kind === 'rig') return RIG_SPEED;
+  if (kind === 'tower') return TOW_SPEED_KMH / 3.6;
   const [low, high] = kind === 'speeder' ? SPEEDER_KMH : kind === 'fast' ? ctx.style.driving.fastKmh
     : [CRUISE_KMH, CRUISE_KMH];
   return (low + high) / 2 / 3.6;
@@ -67,6 +73,7 @@ export function kindSpeed(ctx: TrafficCtx, kind: Kind): number {
 export function applyKind(ctx: TrafficCtx, slot: TrafficCar, kind: Kind) {
   if (kind === 'speeder') makeSpeeder(ctx, slot);
   else if (kind === 'rig') makeRig(ctx, slot);
+  else if (kind === 'tower') makeTower(ctx, slot);
   else if (kind === 'police') makePolice(ctx, slot);
   else if (kind === 'drift' || kind === 'wobble') {
     slot.quirk = newQuirk(ctx.rnd, kind, ctx.style.driving.drunkMix);
