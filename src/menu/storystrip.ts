@@ -60,6 +60,7 @@ border: 0; box-shadow: none; gap: 6px; }
 #menu .hcell.hclock .pclock svg { width: 11px; height: 19px; }
 #menu .hcell.hclock .pclock svg.colon { width: 4px; }
 #menu .hcell .hv.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu .hcell .hv.nm.sm { font-size: 12px; padding-top: 4px; letter-spacing: .02em; }
 #menu .hmenu { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px; \
 box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; \
 background: rgba(20,22,27,.94); border-top: 2px solid #3a2a2c; z-index: 2; \
@@ -124,7 +125,7 @@ export function addStrip(menu: Menu): HTMLElement {
   if (name) {
     const box = addElement(strip, 'div', '', 'hcell hname');
     addElement(box, 'span', 'NAME', 'hk');
-    addElement(box, 'span', name, 'hv nm');
+    setStripValue(addElement(box, 'span', '', 'hv nm'), name);
   }
   return strip;
 }

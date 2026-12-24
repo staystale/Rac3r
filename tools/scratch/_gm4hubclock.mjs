@@ -44,7 +44,7 @@ try {
         const info = await page.evaluate(() => {
           const tiles = [...document.querySelectorAll('#menu .hstrip .hcell')].map((el) => {
             const box = el.getBoundingClientRect();
-            return { text: el.innerText.replace(/\s+/g, ' '), left: box.left, right: box.right,
+            return { text: el.innerText.replace(/\s+/g, ' '), height: Math.round(box.height), left: box.left, right: box.right,
               top: box.top, bottom: box.bottom, clip: el.scrollWidth > el.clientWidth + 1 };
           });
           const name = document.querySelector('#menu .hname .hv');
@@ -55,7 +55,7 @@ try {
             eventsInk: getComputedStyle(events.querySelector('.k')).color,
             night: !!document.querySelector('.hclock .pclock.night') };
         });
-        console.log(`${tag}: strip bottom ${Math.round(info.strip)} px; tiles ${info.tiles.map((t) => t.text).join(' | ')}`);
+        console.log(`${tag}: strip bottom ${Math.round(info.strip)} px; tiles ${info.tiles.map((t) => t.text + ' (' + t.height + ')').join(' | ')}`);
         const overlap = info.tiles.some((one, at) => info.tiles.some((two, other) => other > at
           && Math.min(one.right, two.right) - Math.max(one.left, two.left) > 1
           && Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top) > 1));
@@ -66,10 +66,14 @@ try {
         check(`${tag}: EVENTS sub-text in the dark ink (${info.eventsInk})`,
           info.eventsInk === 'rgb(26, 6, 4)');
         if (name === 'G' && label === 'day') {
-          await page.waitForTimeout(8000);
+          // (the clock stands still at home: it runs while you drive; so move it by hand)
+          await page.evaluate(async () => {
+            (await import('/src/world/clock.ts')).CLOCK.eventS += 1800;
+          });
+          await page.waitForTimeout(2500);
           const later = await page.locator('.hclock .pclock').getAttribute('aria-label');
-          console.log(`${tag}: clock ${first} then ${later} 8 s later`);
-          check(`${tag}: the clock moves on live`, later !== first);
+          console.log(`${tag}: clock ${first}, then ${later} after the game clock moved 30 min`);
+          check(`${tag}: the tile follows the game clock live`, later !== first);
         }
         await context.close();
       }
