@@ -61,7 +61,7 @@ import {
 } from './game/menuflow.ts';
 import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, frameRack, focusCar,
   vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt } from './game/hubscene.ts';
-import { parkHomeCars, homeCarsOnScreen } from './game/hubcars.ts';
+import { parkHomeCars, homeCarsOnScreen, homeCarCorners } from './game/hubcars.ts';
 import { warmTransit } from './game/transit.ts';
 import { pickStack } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
@@ -313,7 +313,10 @@ shared.menu = shared.MENU
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
     hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,
-      zoomOut: zoomBack, frameRack, focusCar, pickStack, leave: () => enterMenu(true), flyOut,
+      zoomOut: zoomBack, focusCar,
+      frameRack: (sets, area) => frameRack(sets, area,
+        homeCarCorners().flatMap((corners) => corners ?? [])),
+      pickStack, leave: () => enterMenu(true), flyOut,
       flyIn, flySlow: FLY_SLOW,
       vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle, park: parkHomeCars,
       carsOnScreen: homeCarsOnScreen,

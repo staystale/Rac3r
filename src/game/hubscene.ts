@@ -187,25 +187,26 @@ export function snapOnVehicle(): boolean {
 export const vehicleLengthPx = (): number => game.car.spec.len * basePpm() * (current?.zoom ?? 1);
 
 // TYRE RACK: the metres kept clear around the rack's stacks, and the closest the view comes
-const RACK_PAD_M = 2.5, RACK_ZOOM_MAX = 2;
+const RACK_PAD_M = 2, RACK_ZOOM_MAX = 2;
 
 /**
- * TYRE RACK (in the garage): eases the view to the whole rack - every stack in view - in the free
- * part of the screen, zooming out only as far as that needs.
+ * TYRE RACK (in the garage): eases the view to the whole rack and the parked cars - every stack
+ * and car in view - in the free part of the screen, zooming out only as far as that needs.
  * @param sets how many sets the rack holds
  * @param area the part of the screen the panel leaves free
+ * @param cars the corners of the parked cars, m
  */
-export function frameRack(sets: number, area: Free): void {
-  const spots = rackSpots(Math.max(1, sets)), columns = spots.map((spot) => spot[0]);
-  const rows = spots.map((spot) => spot[1]), ppm = basePpm();
-  const width = Math.max(...columns) - Math.min(...columns) + 2 * RACK_PAD_M;
-  const height = Math.max(...rows) - Math.min(...rows) + 2 * RACK_PAD_M;
-  const zoom = Math.max(ZOOM_MIN, Math.min(RACK_ZOOM_MAX, area.w / (ppm * width),
-    area.h / (ppm * height)));
-  const middle = { x: (Math.max(...columns) + Math.min(...columns)) / 2,
-    y: (Math.max(...rows) + Math.min(...rows)) / 2 };
+export function frameRack(sets: number, area: Free, cars: { x: number; y: number }[]): void {
+  const points = [...rackSpots(Math.max(1, sets)).map((spot) => ({ x: spot[0], y: spot[1] })),
+    ...cars], ppm = basePpm();
+  const columns = points.map((spot) => spot.x), rows = points.map((spot) => spot.y);
+  const west = Math.min(...columns) - RACK_PAD_M, east = Math.max(...columns) + RACK_PAD_M;
+  const north = Math.min(...rows) - RACK_PAD_M, south = Math.max(...rows) + RACK_PAD_M;
+  const zoom = Math.max(FLOOR_ZOOM, Math.min(RACK_ZOOM_MAX, area.w / (ppm * (east - west)),
+    area.h / (ppm * (south - north))));
   ease(current ?? viewAt(game.car, GARAGE_ZOOM, { x: 0, y: 0, w: shared.renderer.W,
-    h: shared.renderer.H }), viewAt(middle, zoom, area), () => undefined);
+    h: shared.renderer.H }), viewAt({ x: (west + east) / 2, y: (north + south) / 2 }, zoom, area),
+  () => undefined);
 }
 
 /** Eases the view back on the vehicle, as the garage holds it (the whole screen). */

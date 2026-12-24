@@ -84,20 +84,31 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
 }
 
 /**
- * Where each car at home is on the screen now: the box round its footprint (the corners of its
- * length and width, turned to its heading, through the hub camera), css px, in the order the
- * cars were given.
- * @returns the boxes' middles and sizes
+ * The four corners of every car at home in the world (the corners of its length and width, turned
+ * to its heading), m, in the order the cars were given.
+ * @returns the corners of each car (none for a car not shown)
  */
-export function homeCarsOnScreen(): ({ x: number; y: number; w: number; h: number } | null)[] {
+export function homeCarCorners(): ({ x: number; y: number }[] | null)[] {
   return standing.map((place, index) => {
     if (!place) return null;
     const pose = index === current && game.car ? { x: game.car.x, y: game.car.y,
       heading: game.car.heading } : place;
     const cos = Math.cos(pose.heading), sin = Math.sin(pose.heading);
-    const corners = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([along, across]) => screenAt(
-      pose.x + (along * place.lengthM * cos - across * place.widthM * sin) / 2,
-      pose.y + (along * place.lengthM * sin + across * place.widthM * cos) / 2));
+    return [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([along, across]) => ({
+      x: pose.x + (along * place.lengthM * cos - across * place.widthM * sin) / 2,
+      y: pose.y + (along * place.lengthM * sin + across * place.widthM * cos) / 2 }));
+  });
+}
+
+/**
+ * Where each car at home is on the screen now: the box round its footprint through the hub
+ * camera, css px, in the order the cars were given.
+ * @returns the boxes' middles and sizes
+ */
+export function homeCarsOnScreen(): ({ x: number; y: number; w: number; h: number } | null)[] {
+  return homeCarCorners().map((worldCorners) => {
+    if (!worldCorners) return null;
+    const corners = worldCorners.map((corner) => screenAt(corner.x, corner.y));
     const screenXs = corners.map((corner) => corner.x);
     const screenYs = corners.map((corner) => corner.y);
     const left = Math.min(...screenXs), top = Math.min(...screenYs);

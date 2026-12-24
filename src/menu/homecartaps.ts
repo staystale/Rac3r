@@ -26,11 +26,18 @@ export function addCarTaps(menu: Menu, onTap: (carId: string) => void): HTMLElem
     () => onTap(car.carId), 'htap'));
 }
 
+/** @returns whether two rectangles share any area */
+const overlaps = (one: DOMRect, other: DOMRect): boolean => one.left < other.right
+  && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
+
 /**
  * Lays the car taps over the cars: each is the box round its car's footprint, grown to the least
  * touch size across the car only as far as the next car beside it allows (so no two overlap).
+ * @param menu the menu context
+ * @param taps the zones, in the order the cars stand
+ * @param panel a panel no tap may sit under (a zone that would touches it is left off)
  */
-export function placeCarTaps(menu: Menu, taps: HTMLElement[]): void {
+export function placeCarTaps(menu: Menu, taps: HTMLElement[], panel?: HTMLElement): void {
   const boxes = menu.api.hub!.carsOnScreen();
   taps.forEach((zone, index) => {
     const box = boxes[index];
@@ -40,6 +47,7 @@ export function placeCarTaps(menu: Menu, taps: HTMLElement[]): void {
       && Math.abs(other.y - box.y) < box.h).map((other) => Math.abs(other!.x - box.x)));
     placeTap(zone, box, { w: Math.max(box.w, Math.min(TOUCH_PX, room)),
       h: Math.max(box.h, TOUCH_PX) });
+    if (panel) zone.hidden = overlaps(zone.getBoundingClientRect(), panel.getBoundingClientRect());
   });
 }
 

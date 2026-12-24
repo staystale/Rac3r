@@ -135,7 +135,7 @@ export function showTyreRack(menu: Menu, carId: string, back: () => void): void 
   if (garageCars.length > 1) addCarStepper(menu, panel, { cars: garageCars, carId, switchTo });
   if (FIX.homecars && hub && garageCars.length > 1) {
     const taps = addCarTaps(menu, switchTo);
-    followView(menu, panel, () => placeCarTaps(menu, taps));
+    followView(menu, panel, () => placeCarTaps(menu, taps, panel));
   }
   const onCar = addElement(panel, 'div', '', 'sub');
   // (a gap under the header block, then the rack's heading kept fixed above the scrolling list)
