@@ -1027,13 +1027,13 @@ check('hwbonus: tiers - under the target +25 %, at 0.9 of it +50 %, at 0.8 of it
   && edge(80.01) === 500 && edge(80) === 1000 && edge(10) === 1000 && edge(0) === 0
   && W.bonusOf(1000, 50, 0) === 0 && W.clockText(172) === '2:52');
 const target5 = H.targetOf({ km: 5, traffic: 0.5, road: 'motorway', isNight: false });
-check('hwbonus: target - 5 km, medium traffic, day, motorway is 172 s; each band, road and night '
-  + 'only lengthen it', target5 === 172
-  && H.targetOf({ km: 5, traffic: 0.2, road: 'motorway', isNight: false }) === 164
-  && H.targetOf({ km: 5, traffic: 1.0, road: 'motorway', isNight: false }) === 184
-  && H.targetOf({ km: 5, traffic: 1.4, road: 'motorway', isNight: false }) === 197
-  && H.targetOf({ km: 5, traffic: 0.5, road: 'twisty', isNight: false }) === 276
-  && H.targetOf({ km: 5, traffic: 0.5, road: 'dual', isNight: true }) === 208);
+check('hwbonus: target - 5 km, medium traffic, day, motorway is 161 s; each band, road and night '
+  + 'only lengthen it', target5 === 161
+  && H.targetOf({ km: 5, traffic: 0.2, road: 'motorway', isNight: false }) === 153
+  && H.targetOf({ km: 5, traffic: 1.0, road: 'motorway', isNight: false }) === 172
+  && H.targetOf({ km: 5, traffic: 1.4, road: 'motorway', isNight: false }) === 184
+  && H.targetOf({ km: 5, traffic: 0.5, road: 'twisty', isNight: false }) === 258
+  && H.targetOf({ km: 5, traffic: 0.5, road: 'dual', isNight: true }) === 195);
 const timed = { ...firstOf(runner), name: 'FIRST RUN', target: 100, pay: 200, isFirst: false,
   key: 9001 };
 const bonusSave = S.newSave('game');

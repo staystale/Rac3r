@@ -269,10 +269,10 @@ const FIRST_RUN = { name: 'FIRST RUN', mood: 'JUST SURVIVE 5 KILOMETRES', finish
 
 // THE TARGET TIME (?hwbonus): the start's seconds from the green to up to speed, the seconds a km
 // takes the bot driving the road clean (19.5), and the share of the bot's pace a player is
-// expected to keep (0.65: the owner's own runs took 0.55 to 0.7 of it); then a factor for how
+// expected to keep (0.7: the owner's own runs took 0.55 to 0.7 of it); then a factor for how
 // slow the traffic band, the road and the night make a run. A PROPOSAL; measured with
 // tools/scratch/_hwtarget.mjs.
-const START_S = 14, BOT_S_PER_KM = 19.5, PACE = 0.65;
+const START_S = 14, BOT_S_PER_KM = 19.5, PACE = 0.7;
 const TRAFFIC_FACTOR: Record<string, number> = { LIGHT: 1, MEDIUM: 1.05, HEAVY: 1.12,
   PACKED: 1.2 };
 const ROAD_FACTOR: Record<string, number> = { motorway: 1, interstate: 1, dual: 1.1, walled: 1.1,
