@@ -29,9 +29,10 @@ function load(): void {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<typeof STEER_FEEL>
       | null;
     if (saved) {
-      STEER_FEEL.curve = clamp01(saved.curve);
-      STEER_FEEL.throw = clamp01(saved.throw);
-      STEER_FEEL.size = clamp01(saved.size);
+      // (one an older save does not have keeps its preset)
+      for (const key of ['curve', 'throw', 'size'] as const) {
+        if (Number.isFinite(saved[key])) STEER_FEEL[key] = clamp01(saved[key]);
+      }
     }
   } catch { /* no storage: defaults */ }
 }

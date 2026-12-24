@@ -250,6 +250,14 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   rx7: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
   chaser: { pipes: [[-0.5, 0.3]] },
   skyline25: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  // the GT3 cars: as their road twins'
+  amggt3: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] }, s720gt3: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  arr8lms: { pipes: [[-0.5, -0.1], [-0.5, 0.1]] },
+  contigt3: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  f488gt3: { pipes: [[-0.5, -0.2], [-0.5, 0.2]] }, nsxgt3: { pipes: [[-0.5, -0.2], [-0.5, 0.2]] },
+  z06gt3: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] },
+  // the stock cars' side pipes, ahead of the rear wheels (EST)
+  stock: { pipes: [[-0.2, -0.5], [-0.2, 0.5]] },
   ess2000: { pipes: [[-0.5, 0.3]] }, roadstar: { pipes: [[-0.5, 0.3]] },
 };
 const DEFAULT_SPOT = EXHAUST_SPOTS.hatch;

@@ -43,7 +43,7 @@ interface ParticleState {
   sprayDebt: number;
   smokeDebt: number;
   // each car's own fractional remainders (AI cars near you throw too)
-  carDebts: Map<object, [number, number]>;
+  carDebts: WeakMap<object, [number, number]>;
   // the car throwing now is an AI car (its puffs are let go of first: makeRoom)
   aiThrowing: boolean;
   // PAINT CHIPS: capped, oldest dropped (§4)
@@ -734,7 +734,7 @@ function renderPuffs(ctx: ParticleCtx, wallDt: number, puffs: Puff[] = ctx.state
  * @param byAi an AI car (its puffs marked: makeRoom)
  */
 function withCarDebts(state: ParticleState, car: object, emit: () => void, byAi = false): void {
-  const debts = state.carDebts.get(car) || [0, 0];
+  const debts = state.carDebts.get(car) ?? [0, 0];
   [state.sprayDebt, state.smokeDebt] = debts;
   state.aiThrowing = byAi;
   emit();
@@ -765,7 +765,7 @@ function nearView(ctx: ParticleCtx, car: { x: number; y: number }): boolean {
 export function createParticles(view: View, cam: Cam, helpers: ParticleHelpers) {
   const { PPMz, toScreenX, toScreenY } = helpers;
   const state: ParticleState = { puffs: [], overPuffs: [], airCars: [],
-    sprayDebt: 0, smokeDebt: 0, carDebts: new Map(), aiThrowing: false,
+    sprayDebt: 0, smokeDebt: 0, carDebts: new WeakMap(), aiThrowing: false,
     chips: [], sparks: [] };
   const ctx: ParticleCtx = { view, cam, PPMz, toScreenX, toScreenY, state };
   const puffAt: PuffAt = (x, y, vx, vy, look, scale) => emitPuff(ctx, x, y, vx, vy, look, scale);

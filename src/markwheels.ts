@@ -21,6 +21,7 @@ export interface MarkWheel {
   spray?: Spray | null; heat: number;
   liquid?: string | null; under?: string;   // standing liquid under it (render/watersplash.ts)
   front: boolean;   // on the front axle (render/tyresmoke.ts)
+  slot: number;   // its own number on the body, 0..5: the same when another wheel is gone
 }
 
 /** What the marks read of a car. */
@@ -175,7 +176,7 @@ export function listWheels(car: MarkCar): MarkWheel[] {
       liquid: gone ? null : liquidIdOf(ground),
       under: ground.under,
       heat: car.tyreT ? car.tyreT[(along > 0 ? 0 : 2) + (side > 0 ? 0 : 1)] : 60,
-      front: along > 0,
+      front: along > 0, slot,
     });
   }
   return out;

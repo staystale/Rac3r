@@ -33,6 +33,10 @@ const HOLD_SHARE = 1.15;
 const GLIDE_S = 0.03, FADE_IN_S = 0.06, FADE_OUT_S = 0.15, FREE_AFTER_S = 0.4;
 const TONE_GLIDE_S = 0.05;
 
+// the audio clock at the last frame, and the longest step one frame counts for, s
+let lastNow = 0;
+const MAX_FRAME_S = 0.1;
+
 /** One voice: four loops (one per kind of slide) into a low-pass and a fade. */
 interface SquealSlot {
   car: RoadCar | null; loops: GainNode[]; sources: AudioBufferSourceNode[]; tone: BiquadFilterNode;
@@ -164,6 +168,8 @@ function takeNewcomers(voices: SquealSlot[], frame: EngineFrame): void {
  */
 export function updateAiSqueals(ctx: AudioContext, out: AudioNode, frame: EngineFrame,
   now: number): void {
+  const frameS = Math.max(0, Math.min(MAX_FRAME_S, now - lastNow));
+  lastNow = now;
   const buffers = squealBuffers();
   if (!buffers) return;
   if (!slots || slotsCtx !== ctx) {
@@ -180,7 +186,7 @@ export function updateAiSqueals(ctx: AudioContext, out: AudioNode, frame: Engine
       continue;
     }
     slot.fade.gain.setTargetAtTime(0, now, FADE_OUT_S / 3);
-    slot.leavingS += 1 / 60;
+    slot.leavingS += frameS;
     slot.level = 0;
     if (slot.leavingS > FREE_AFTER_S) slot.car = null;
   }

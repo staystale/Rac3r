@@ -70,13 +70,8 @@ function bushAt(x: number, y: number): Patch | null {
  * @returns the point, or null
  */
 function bodyInBush(car: LeafCar): { x: number; y: number } | null {
-  const reach = car.spec.len;
-  let near = false;
-  for (const patch of LEVEL._bushes || []) {
-    if (Math.abs(car.x - patch.x) < patch.w / 2 + reach && Math.abs(car.y - patch.y)
-      < patch.w / 2 + reach) { near = true; break; }
-  }
-  if (!near) return null;
+  // (the ground under each point is a grid query: thousands of hedge squares cost nothing)
+  if (!LEVEL._bushes?.length) return null;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   const halfL = car.spec.len / 2, halfW = car.spec.wid / 2;
   for (const [along, side] of BODY_POINTS) {

@@ -99,6 +99,7 @@ export interface RenderWheel {
   heat: number;
   slip: number;
   front?: boolean;   // on the front axle
+  slot?: number;   // its own number on the body (markwheels.ts)
   spray?: Spray | null;   // what the ground under this wheel throws (marks.ts)
   liquid?: string | null;   // 'puddle' or 'oil': standing liquid under it (render/watersplash.ts)
   under?: string;   // the dry ground under that liquid

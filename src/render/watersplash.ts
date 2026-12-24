@@ -57,6 +57,9 @@ export type WaterSound = (full: number) => void;
 
 /** The wheels' leftover emissions between frames, per car. */
 const DEBTS = new WeakMap<object, number[]>();
+// a body's leftovers: 4 the rings', 5 the bow's metres, 6 the puffs made; then by wheel (a
+// trailer has six) the drops', and the s it still counts as in liquid (HOLD_S after the last)
+const DROPS_AT = 10, HOLD_AT = 20, DEBT_SLOTS = 26;
 
 /**
  * How many puffs a car has thrown into liquid so far (for the tools).
@@ -287,32 +290,32 @@ sound?: WaterSound): number {
   if (speed < 1) return 0;
   const full = Math.min(1, speed / FULL_MPS), fast = speed >= SLOW_MPS;
   let debts = DEBTS.get(car);
-  if (!debts) { debts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; DEBTS.set(car, debts); }
+  if (!debts) { debts = new Array(DEBT_SLOTS).fill(0) as number[]; DEBTS.set(car, debts); }
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   let bow: RenderWheel | null = null, wheelsIn = 0;
   wheels.forEach((wheel, index) => {
+    const slot = wheel.slot ?? index, drops = DROPS_AT + slot, hold = HOLD_AT + slot;
     // (a wheel with no place - not a number - throws nothing)
     const liquid = Number.isFinite(wheel.x + wheel.y) ? liquidOf(wheel) : null;
-    // (debts 7..10: the s a wheel still counts as in liquid: HOLD_S after its last frame in it)
     if (!liquid) {
-      debts[7 + index] = Math.max(0, debts[7 + index] - wallDt);
-      if (debts[7 + index] > 0) wheelsIn++;
+      debts[hold] = Math.max(0, debts[hold] - wallDt);
+      if (debts[hold] > 0) wheelsIn++;
       return;
     }
     wheelsIn++;
     const rgb = liquid.rgb, crest = crestOf(liquid);
     if (wheel.front) bow = wheel;
     // the splash's sound starts on the frame its first droplets do
-    const entered = !debts[7 + index];
-    debts[7 + index] = HOLD_S;
+    const entered = !debts[hold];
+    debts[hold] = HOLD_S;
     if (!fast) return;
     if (entered && sound) sound(full);
     // outward across the car: the wheel's side of the car's middle line
     const side = Math.sign((wheel.x - car.x) * -sinH + (wheel.y - car.y) * cosH) || 1;
     const outX = -sinH * side, outY = cosH * side;
-    debts[index] += (DROPS_PER_S * full) * wallDt;
-    while (debts[index] >= 1) {
-      debts[index]--;
+    debts[drops] += (DROPS_PER_S * full) * wallDt;
+    while (debts[drops] >= 1) {
+      debts[drops]--;
       const puff = put(wheel.x, wheel.y, { rgb: dropRgb(liquid, crest), size: 0.13, lift: 0,
         life: 0.5, grow: 0.04, air: 0.15 }, 0, 0, 0);
       if (!puff) continue;
