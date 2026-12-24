@@ -192,6 +192,26 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   placeCarTaps(menu, pieces.carTaps);
 }
 
+/**
+ * Calls fit on the first frame and then on every frame the scene's view differs from the last
+ * fit's (two world points through the camera: a pan or a zoom changes them), until the menu goes.
+ */
+function followView(menu: Menu, menuBox: HTMLElement, fitNow: () => void): void {
+  const hub = menu.api.hub!;
+  let seen = '';
+  const frame = () => {
+    if (!menuBox.isConnected) return;
+    const origin = hub.screenAt(0, 0), unit = hub.screenAt(1, 0);
+    const view = [origin.x, origin.y, unit.x].map((value) => value.toFixed(1)).join();
+    if (view !== seen) {
+      seen = view;
+      fitNow();
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 /** Renders the home's screen. */
 function renderHome(menu: Menu): void {
   ensureHubStyle();
@@ -226,8 +246,9 @@ function renderHome(menu: Menu): void {
   const carTaps = FIX.homecars && car ? addCarTaps(menu, garage) : [];
   if (carTaps.length) tap.remove();
   const pieces = { menuBox, cap, hint, tap, carTaps };
-  // (after the layout: the boxes are measured, and again when the screen turns)
-  requestAnimationFrame(() => fit(menu, pieces));
+  // (after the layout: the boxes are measured, again whenever the camera moves - the view eases
+  // back from the garage after this screen is up - and again when the screen turns)
+  followView(menu, menuBox, () => fit(menu, pieces));
   const refit = () => {
     if (menuBox.isConnected) fit(menu, pieces);
     else removeEventListener('resize', refit);
