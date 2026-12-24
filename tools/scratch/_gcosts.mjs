@@ -418,7 +418,7 @@ async function street() {
   const place = /FINISHED P([0-9]+) OF ([0-9]+)/.exec(text);
   check(`${TAG} the results name the place: ${place && place[0]}`, !!place);
   const prizes = [...panelText.matchAll(/([123]): £([0-9,]+)/g)].map((hit) => Number(hit[2].replace(/,/g, '')));
-  const fee = Number((/ENTRY FEE £([0-9,]+)/.exec(panelText) || [])[1]?.replace(/,/g, ''));
+  const fee = Number((/ENTRY\D{0,4}£([0-9,]+)/.exec(panelText) || [])[1]?.replace(/,/g, ''));
   const paid = money(text, 'PAID'), mid = await saved(page);
   check(`${TAG} the fee £${fee} was taken at the start (£${before.money} -> £${mid.money}) with its bank line`,
     fee > 0 && mid.money === before.money - fee && mid.payments[0].what.startsWith('Street race fee'));

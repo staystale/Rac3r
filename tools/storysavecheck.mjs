@@ -876,7 +876,12 @@ const offerS = Q.streetOffers(atSlot(windowNow), settleStreet, DAYNOW)[0];
 const ledgerS = R.newLedger();
 ledgerS.place = 1;
 const settledS = R.settlementOf(settleStreet, offerS, ledgerS, 'finish');
-const crashedS = R.settlementOf(settleStreet, offerS, ledgerS, 'crashout');
+const crashedS = R.settlementOf(settleStreet, offerS, R.newLedger(), 'crashout');
+const lastLedger = { ...ledgerS, place: offerS.repLadder.length };
+const lastS = R.settlementOf(settleStreet, offerS, lastLedger, 'crashout');
+check('a street race the rivals got away from: no pay, the last place rep (-1 scaled)',
+  lastS.pay === 0 && lastS.rep === offerS.repLadder[offerS.repLadder.length - 1]
+  && lastS.rep < 0);
 check('street: a finish settles by place (prize, rep), a crash-out pays and gives nothing',
   settledS.pay === offerS.ladder[0] && settledS.rep === offerS.repLadder[0] && crashedS.pay === 0
   && crashedS.rep === 0);

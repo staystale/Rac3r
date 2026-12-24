@@ -22,6 +22,48 @@ function runDistance(game: HudGame): number {
   return flow && flow.highway && flow.runM != null ? flow.runM : game.hwDist || 0;
 }
 
+// the gap line's font (as drawHudLabel sets it) and the place's, for measuring
+const GAP_FONT = '700 9px ui-sans-serif, system-ui, -apple-system, sans-serif';
+const PLACE_FONT = '800 11px ui-sans-serif, system-ui, -apple-system, sans-serif';
+
+/**
+ * The width of the place text (P12/13) the lap panel draws at the right of its second line.
+ * @param ctx the HUD context
+ * @param game the game
+ * @returns px, 0 when no place is drawn
+ */
+function placeWidth(ctx: CanvasRenderingContext2D, game: HudGame): number {
+  const field = fieldSize(game);
+  if (field <= 1 || !game.position) return 0;
+  ctx.font = PLACE_FONT;
+  return ctx.measureText(`P${game.position}/${field}`).width;
+}
+
+/**
+ * The gap line of a VS AI highway race: the distance to the nearest car ahead, else the lead over
+ * the one behind. The words give way to the number when the place beside it leaves no room.
+ * @param ctx the HUD context
+ * @param game the game
+ * @param myS the player's distance along the road, m
+ * @param room the width the line may take, px
+ * @returns the text, and whether a car is ahead
+ */
+function gapText(ctx: CanvasRenderingContext2D, game: HudGame, myS: number,
+  room: number): { txt: string; ahead: boolean } {
+  const gaps = (game.ai ?? []).map((rival) => (rival.car._hwf ? rival.car._hwf.s - myS
+    : -Infinity));
+  const ahead = gaps.filter((gap) => gap > 0), behind = gaps.filter((gap) => gap <= 0
+    && isFinite(gap));
+  const metres = (value: number) => Math.round(value).toLocaleString('en-GB');
+  if (!ahead.length && !behind.length) return { txt: '', ahead: false };
+  const num = ahead.length ? metres(Math.min(...ahead)) : metres(-Math.max(...behind));
+  const full = ahead.length ? 'AHEAD +' + num + ' M' : 'LEAD ' + num + ' M';
+  ctx.font = GAP_FONT;
+  const fits = ctx.measureText(full).width <= room;
+  return { txt: fits ? full : ahead.length ? '+' + num + ' M' : num + ' M',
+    ahead: ahead.length > 0 };
+}
+
 /**
  * HIGHWAY TO HULL lap panel: how far you have got, and your best.
  * @param ctx
@@ -42,13 +84,10 @@ export function drawHudLapEndless(ctx: CanvasRenderingContext2D, game: HudGame, 
   const flow = game.flow, player = flow && flow.highway && game.car._hwf;
   if (soloFinishLine(ctx, game, lapRect)) return;
   if (player && game.ai && game.ai.length) {
-    const gaps = game.ai.map((rival) => (rival.car._hwf ? rival.car._hwf.s - player.s
-      : -Infinity)), ahead = gaps.filter((gap) => gap > 0),
-      behind = gaps.filter((gap) => gap <= 0 && isFinite(gap));
-    const txt = ahead.length ? 'AHEAD +' + Math.round(Math.min(...ahead)) + ' M'
-      : behind.length ? 'LEAD ' + Math.round(-Math.max(...behind)) + ' M' : '';
+    const room = lapRect.w - 16 - placeWidth(ctx, game) - 6;
+    const { txt, ahead } = gapText(ctx, game, player.s, room);
     drawHudLabel(ctx, txt, lapRect.x + 8, lapRect.y + 26,
-      { size: 9, weight: 700, col: ahead.length ? HUDCOL.dim : HUDCOL.live });
+      { size: 9, weight: 700, col: ahead ? HUDCOL.dim : HUDCOL.live, maxW: room });
   } else drawHudLabel(ctx, 'BEST ' + ((game.hwBest || 0) / 1000).toFixed(2) + ' KM', lapRect.x + 8,
     lapRect.y + 26, { size: 9, weight: 600, col: HUDCOL.dim });
 }

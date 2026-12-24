@@ -13,6 +13,7 @@ export interface AiTune {
   skill: number; spread: number; risk: number; aggression: number; defence: number;
   mistakes: number; custom?: boolean;
   pace?: number;   // absent (dials kept before PACE): 0.5
+  ceilPace?: number;   // ?careerramp: the chosen difficulty's base pace (the ramp's ceiling)
 }
 
 // the speed plan's grip x this at PACE 0 and at PACE 1 (0.5 = x1). MEASURED (bug 9, _aislip): the

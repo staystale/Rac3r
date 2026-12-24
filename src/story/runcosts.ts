@@ -93,8 +93,10 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const pay = end === 'finish' ? prize : 0, loanShare = loanCut(save, pay);
   const winRep = street ? street.repLadder[Math.min(street.repLadder.length, ledger.place) - 1]
     ?? 0 : version.rep;
+  // (a street race the rivals got away from you in is a last place: no pay, the last place's rep)
+  const lastRep = street && ledger.place > 0 ? street.repLadder[street.repLadder.length - 1] : 0;
   const rep = end === 'finish' ? winRep : end === 'busted'
-    ? -BUST_REP[Math.min(3, Math.max(1, ledger.stars)) - 1] : 0;
+    ? -BUST_REP[Math.min(3, Math.max(1, ledger.stars)) - 1] : lastRep;
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;

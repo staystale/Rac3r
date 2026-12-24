@@ -313,6 +313,11 @@ export const FIX = {
   // results settle through the ?storycosts screen (story/streetrace.ts, menu/storystreet.ts); the
   // AI racers also get everyday made-up names (drivernames.ts). Off, nothing changes
   streetraces: atLoad('streetraces') && atLoad('storymoney') && atLoad('storycosts'),
+  // ?careerramp=1 (owner 12-23 career difficulty ramp): a road driver whose pace is under its
+  // difficulty's (traits.paceCeil, set by the ramp only) has its speed plan held to a share of
+  // what a car reaches on the open road (ai/driverPedals.ts roadPaceCap), so a beginner field is
+  // visibly slower. Off, or without paceCeil, nothing changes
+  careerramp: atLoad('careerramp'),
   // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
   // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was

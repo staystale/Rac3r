@@ -184,6 +184,22 @@ function liftedBrake(drv: Drv, speed: number, brake: number, thrForce: boolean, 
     looseUnder).brake);
 }
 
+// the speed a car reaches on the open road, m/s (measured: rivals 40..49 at plans of 42..62)
+const ROAD_REACH_MPS = 49;
+
+/**
+ * ?careerramp: the most a road driver under its ceiling pace plans, so a beginner field is held
+ * below what the cars reach.
+ * @param traits the driver's traits
+ * @param roadRead whether the driver is on a road path
+ * @returns the cap, m/s (Infinity: none)
+ */
+function roadPaceCap(traits: Drv['traits'], roadRead: boolean | undefined): number {
+  const ceil = traits.paceCeil;
+  return FIX.careerramp && roadRead && ceil && traits.pace < ceil
+    ? ROAD_REACH_MPS * traits.pace / ceil : Infinity;
+}
+
 /** SPEED, throttle, brake and the handbrake turn: the controls the driver returns. */
 export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, dt: number, prof: ReturnType<typeof profileOf>,
@@ -199,7 +215,8 @@ export function pedalStep(drv: Drv, car: AiCar, path: AiPath, nearIdx: number,
     scale.aim);
   // (the speed wanted before any car holds it: the highway's gap picker, the tools)
   const felt = feltSpeedFactor(state, traits, car, speed, !!drifting, dt);
-  state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap);
+  state.vPlan = Math.min(targetSpeed * traits.pace * push * vMul * felt, jCap,
+    roadPaceCap(traits, state.roadRead));
   targetSpeed = Math.min(state.vPlan, followCap);
   state.vTPrev = state.vT;
   state.vT = targetSpeed;
