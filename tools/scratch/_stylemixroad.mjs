@@ -5,7 +5,7 @@
 // [ROAD=motorway] [TRAFFIC=0.6] [SECONDS=70] [PRESETS=,Mvan,Mrig,Mbus,Mquick] [MODES=0,1] [SHOT=dir]
 // node tools/scratch/_stylemixroad.mjs
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
-const ROAD = process.env.ROAD || 'motorway', SECONDS = +(process.env.SECONDS || 70), VIEW = 150;
+const TRAFFIC = +(process.env.TRAFFIC || 0.6), ROAD = process.env.ROAD || 'motorway', SECONDS = +(process.env.SECONDS || 70), VIEW = 150;
 const PRESETS = (process.env.PRESETS ?? ',Mvan,Mrig,Mbus,Mquick').split(','),
   MODES = (process.env.MODES || '0,1').split(',');
 const CLASSES = {
@@ -25,8 +25,8 @@ try {
       + `&stylemix=${mode}`);
     await page.mouse.click(422, 195);
     await page.waitForTimeout(800);
-    await page.evaluate(([road, style]) => window.__game.launch('highway', 'hatch-rwd',
-      { ai: 0, road, scenery: 'countryside', traffic: +(process.env.TRAFFIC || 0.6), trafficStyle: style }), [ROAD, preset]);
+    await page.evaluate(([road, style, traffic]) => window.__game.launch('highway', 'hatch-rwd',
+      { ai: 0, road, scenery: 'countryside', traffic, trafficStyle: style }), [ROAD, preset, TRAFFIC]);
     await page.waitForTimeout(2000);
     const sum = { van: 0, rig: 0, bus: 0, quick: 0, other: 0 };
     let samples = 0, best = -1;
