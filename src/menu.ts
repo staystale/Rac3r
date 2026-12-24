@@ -9,6 +9,7 @@
 // main.ts owns the game; this file only asks it to do things through `api`: api.thumbs -> {
 // levelId: canvas } (painted once, cached) api.launch(level, car) start a Test Mode session
 // api.carSprite(id) -> canvas of the generated pixel car
+import type { HomeCar } from './game/hubcars.ts';
 import { CSS } from './menu/style.ts';
 import { MENU_PIXEL_CSS } from './menu/pixelstyle.ts';
 import { loadProfile } from './menu/profile.ts';
@@ -70,6 +71,10 @@ export interface HubApi {
   pickStack: (index: number | null) => void;
   snapClose: () => boolean;   // the view jumps close in on it (zoomOut eases it back)
   screenAt: (worldX: number, worldY: number) => { x: number; y: number };
+  // ?homecars: stands your cars outside the home (the one at home, by its index, in its place)
+  // and tells where each is on the screen (game/hubcars.ts)
+  park: (cars: HomeCar[], current: number) => void;
+  carsOnScreen: () => { x: number; y: number; w: number; h: number }[];
   size: () => { w: number; h: number };   // the screen, css px
 }
 

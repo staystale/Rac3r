@@ -5,8 +5,10 @@
 // them, where it sits asleep (not stepped) until something moves it; then it is stepped as any
 // car, handbrake on, on its own tyres, until it has stood still for SLEEP_AFTER_S again.
 import { reset } from "../vehicle.ts";
+import { applyLivery } from "../cars.ts";
 import { parkCar, standingInput } from "./standing.ts";
 import type { Bay } from "../world/bays.ts";
+import type { Livery } from "../menu/profile.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
 import { stepTrafficBody } from "./trafficPhys.ts";
 import { roadCar } from "./trafficDrop.ts";
@@ -22,6 +24,7 @@ export interface ParkedCar {
   calmT: number;      // s it has stood still since it was last moved
   homeX: number;      // where it was put to sleep, m
   homeY: number;
+  isHome?: boolean;   // a car of YOUR home (?homecars): always among the traffic, drawn
 }
 
 // m: a mover this near wakes a parked car into the contact pass (a car at 60 m/s covers 12 m in
@@ -82,7 +85,7 @@ export function stepParked(ctx: TrafficCtx, dt: number, movers: { x: number; y: 
   let changed = false;
   for (const entry of list) {
     if (entry.live) stepLive(entry, dt);
-    if (!looking) continue;
+    if (!looking || entry.isHome) continue;
     const near = movers.some((mover) => Math.hypot(mover.x - entry.car.x, mover.y - entry.car.y)
       < WAKE_M);
     if (near !== entry.live && (near || entry.asleep)) {
@@ -114,4 +117,26 @@ function stepLive(entry: ParkedCar, dt: number): void {
     entry.homeX = entry.car.x;
     entry.homeY = entry.car.y;
   }
+}
+
+/** A car standing at home: the bay it stands in and the paint, livery and stickers it wears. */
+export interface HomeStand { bay: Bay; livery: Livery | null }
+
+/**
+ * Stands the cars of your home outside it (?homecars): the home's earlier cars leave, each new
+ * one is a real car in its own livery, parked and asleep, drawn whether or not anyone is near.
+ * @param ctx the traffic
+ * @param stands the cars, each with its bay (the bay's carId is the model)
+ */
+export function parkHome(ctx: TrafficCtx, stands: HomeStand[]): void {
+  ctx.parked = (ctx.parked ?? []).filter((entry) => !entry.isHome);
+  for (const stand of stands) {
+    const car = roadCar(stand.bay.carId!);
+    car.spec = applyLivery({ ...car.spec }, stand.livery);
+    parkOne(ctx, stand.bay, car);
+    const entry = ctx.parked[ctx.parked.length - 1];
+    entry.live = true;
+    entry.isHome = true;
+  }
+  rebuildCars(ctx);
 }

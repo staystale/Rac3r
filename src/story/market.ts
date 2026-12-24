@@ -316,7 +316,7 @@ export function timeLeftText(listing: Listing, nowS: number): string {
 }
 
 /** Why a purchase did not go through. */
-export type BuyWhy = 'money' | 'gone';
+export type BuyWhy = 'money' | 'gone' | 'space';
 
 /**
  * Buys an advert: the money goes (with its BARCLUNKS line), the car joins the save with its
@@ -325,11 +325,14 @@ export type BuyWhy = 'money' | 'gone';
  * @param listing the advert
  * @param nowS seconds since 1970 now
  * @param carName the car's name for the payment line
+ * @param room how many cars the home holds (none given: no limit); the ONE place a full home
+ *   refuses a car, whichever way it was found
  * @returns null when bought, else why not
  */
 export function buyListing(save: StorySave, listing: Listing, nowS: number,
-  carName: string): BuyWhy | null {
+  carName: string, room = Infinity): BuyWhy | null {
   if (nowS >= listing.endS || !save.market) return 'gone';
+  if (save.owned.length >= room) return 'space';
   if (save.money < listing.price) return 'money';
   // (the make and model only: the line is cut at 32 characters and sits beside the amount)
   const shortName = carName.split(' ').slice(0, 2).join(' ');

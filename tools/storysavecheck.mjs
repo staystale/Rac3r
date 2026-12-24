@@ -9,6 +9,9 @@ import * as U from '../src/story/upgradebuy.ts';
 import * as Y from '../src/story/tyrebuy.ts';
 import { TYRES } from '../src/cars.ts';
 import { HOMES } from '../src/story/homes.ts';
+import { parkInYard } from '../src/story/yardpark.ts';
+import { homeYard } from '../src/world/levels/storyhubmap.ts';
+import { ROSTER } from '../src/cars.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';
 import * as H from '../src/story/highwayrun.ts';
@@ -289,6 +292,13 @@ check('buy: the same model twice is allowed, two cars, own levels', M.buyListing
   NOW + 1, 'x') === null && buyer.owned.length === 2 && buyer.owned[0].carId === buyer.owned[1].carId
   && buyer.owned[0].id !== buyer.owned[1].id && buyer.owned[1].levels.body === 9
   && buyer.owned[0].levels.body === cheap.levels.body);
+// a full home refuses the car, in the one place (money and cars unchanged)
+const roomy = buyer.owned.length, moneyNow = buyer.money;
+check('buy: a full home refuses ("space"), nothing moves', M.buyListing(buyer, dear, NOW + 1, 'x',
+  roomy) === 'space' && buyer.owned.length === roomy && buyer.money === moneyNow);
+check('buy: one place left is enough', M.buyListing(buyer, dear, NOW + 1, 'Other', roomy + 1)
+  === null && buyer.owned.length === roomy + 1);
+buyer.owned.pop();
 buyMarket.saved = [dear.key];
 buyer.money = 999999;
 M.buyListing(buyer, dear, NOW + 1, 'Another');
@@ -297,6 +307,8 @@ const buyBack = S.decodeSave(S.encodeSave(buyer, { name: 'PLAYER', raceNum: 7 })
 check('buy: car, condition, market and line round trip through the code', 'save' in buyBack
   && JSON.stringify(buyBack.save) === JSON.stringify(S.sanitise(buyer)) && buyBack.save.owned.length === 3
   && buyBack.save.owned[1].levels.body === 9 && buyBack.save.market.seed === 4242);
+check('home: every car owned has places in the homes table (' + HOMES.map((home) => home.cars)
+  .join(' ') + ')', HOMES.every((home, i) => home.cars > 0 && (!i || home.cars >= HOMES[i - 1].cars)));
 check('buy: the code is short (' + S.encodeSave(buyer).length + ' for three cars)',
   S.encodeSave(buyer).length < 1500);
 const many = S.newSave('game');
@@ -1061,5 +1073,29 @@ const settled = R.settlementOf(settleSave, timed, settleLedger, 'finish');
 check('hwbonus: the results settlement carries the time, target and bonus inside the pay',
   settled.bonus === 200 && settled.pay === 400 && settled.timeS === 79 && settled.targetS === 100
   && R.settlementOf(settleSave, timed, settleLedger, 'crashout').bonus === 0);
+// the yard: the caravan's twelve cars never overlap (the boxes round their turned footprints), for
+// many wonky draws, the longest ones included, and keep clear of the rack's first row
+{
+  const yard = homeYard(), boxes = (cars, uses) => parkInYard(cars.map((row, i) => ({
+    lengthM: row.len, widthM: row.wid, key: 'c' + i, uses })), yard).map((spot, i) => {
+    const cos = Math.abs(Math.cos(spot.heading)), sin = Math.abs(Math.sin(spot.heading));
+    const halfX = (cars[i].len * cos + cars[i].wid * sin) / 2;
+    const halfY = (cars[i].len * sin + cars[i].wid * cos) / 2;
+    return { x0: spot.x - halfX, x1: spot.x + halfX, y0: spot.y - halfY, y1: spot.y + halfY };
+  });
+  const small = ROSTER.filter((row) => row.len < 5.6 && row.wid < 2.1);
+  let overlaps = 0, deepest = 0;
+  for (let uses = 0; uses < 300; uses++) {
+    const cars = Array.from({ length: 12 }, (unused, i) => small[(uses * 7 + i * 13) % small.length]);
+    const placed = boxes(cars, uses);
+    deepest = Math.max(deepest, ...placed.map((box) => box.y1));
+    placed.forEach((box, i) => placed.forEach((other, j) => {
+      if (i < j && box.x0 < other.x1 && other.x0 < box.x1 && box.y0 < other.y1
+        && other.y0 < box.y1) overlaps++;
+    }));
+  }
+  check('yard: 300 draws of 12 cars, no two overlap (' + overlaps + '); tails stop at y '
+    + deepest.toFixed(2) + ' (the rack starts 44.3)', overlaps === 0 && deepest < 44.3);
+}
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);

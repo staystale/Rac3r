@@ -516,4 +516,10 @@ export const FIX = {
   // 10 % or more under it, +100 % at 20 % or more under, as its own bank line "Time bonus - NAME"
   // (story/hwbonus.ts); street races keep their place pay; off, as before
   hwbonus: atLoad('hwbonus'),
+  // ?homecars=1 (needs ?storyhub=1; owner 12-24): every car you own is parked outside your home,
+  // in its own paint, livery and stickers, nose out, as many as the home holds (story/homes.ts;
+  // the better homes paint bays); a tap on any parked car opens that car in the garage; buying
+  // a car when the home is full is refused, "NO SPACE · SELL A CAR OR MOVE HOME"
+  // (story/market.ts buyListing; game/hubcars.ts); off, the one vehicle on the pitch as it was
+  homecars: atLoad('homecars') && atLoad('storyhub') && atLoad('story'),
 };

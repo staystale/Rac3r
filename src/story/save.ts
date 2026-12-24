@@ -61,6 +61,8 @@ export interface OwnedCar {
   /** ?storycosts: pounds still owed for repairs and fines (the car is locked), and which parts
    * were hurt (engine, body, suspension, quality: 0-1) */
   owed?: number; hurt?: number[];
+  /** ?homecars: how many events it was taken out for (its parked look changes with each) */
+  uses?: number;
 }
 
 /**
@@ -296,6 +298,16 @@ const setField = (value: unknown): { set?: TyreSet } => {
 };
 
 /**
+ * The times a car was used, from anything: nothing unless a positive whole number.
+ * @param data the parsed car
+ * @returns the field
+ */
+function usesField(data: Record<string, unknown>): { uses?: number } {
+  const uses = typeof data.uses === 'number' ? Math.min(USES_TOP, Math.floor(data.uses)) : 0;
+  return uses > 0 ? { uses } : {};
+}
+
+/**
  * The repairs a car still owes, from anything: nothing unless a positive sum was owed.
  * @param data the parsed car
  * @returns the fields
@@ -319,6 +331,8 @@ const toRack = (value: unknown): TyreSet[] => (Array.isArray(value) ? value : []
 
 // the most cars a save holds: a guard so a pasted code cannot be made huge, not a play limit
 const MAX_OWNED = 500;
+// the most uses a car counts (the saved number stays small)
+const USES_TOP = 99999;
 
 /** @returns a car id not in the set ('c1', 'c2' ...) */
 function freshCarId(used: Set<string>): string {
@@ -347,7 +361,7 @@ function toOwned(value: unknown, fleet: unknown): OwnedCar[] {
     if (!carUid || used.has(carUid)) carUid = freshCarId(used);
     used.add(carUid);
     cars.push({ id: carUid, carId, ...toCondition(carId, isOld ? oldFleet[carId] : data),
-      ...setField(data.set), ...owedField(data) });
+      ...setField(data.set), ...owedField(data), ...usesField(data) });
   }
   return cars;
 }

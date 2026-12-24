@@ -7,9 +7,11 @@ import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { homeModel, ownedModels } from '../story/save.ts';
+import { startHome } from '../story/homes.ts';
+import { storyLivery } from '../story/stickerdeals.ts';
 import type { Menu } from '../menu.ts';
 import type { CarLevels } from '../carlevels.ts';
-import type { Profile } from './profile.ts';
+import type { Livery, Profile } from './profile.ts';
 
 // the levels the cars you own carry while Story is up, by model (null: Test mode's profile's)
 let levelsHeld: Record<string, Partial<CarLevels>> | null = null;
@@ -93,4 +95,28 @@ export function tyreSetOf(menu: Menu, carId: string): { tyre?: string; wear?: nu
   if (save) return { tyre: ownedOfModel(save, carId)?.set?.tyre,
     wear: ownedOfModel(save, carId)?.set?.wear };
   return { tyre: (menu.profile.tyres || {})[carId], wear: (menu.profile.tyreWear || {})[carId] };
+}
+
+/** A car at home as the scene gets it: its model, paint, and what its wonkiness comes from. */
+export interface LineupCar { carId: string; livery: Livery | null; key: string; uses: number }
+
+/**
+ * The cars standing outside the home (?homecars): every car you own in the order bought, each in
+ * the paint and stickers of its model, as many as the home holds; the car at home is the first
+ * of its model (when that one is past the last place it takes the last place's).
+ * @param menu the menu context
+ * @returns the cars and which of them is at home (-1: none)
+ */
+export function homeLineup(menu: Menu): { cars: LineupCar[]; current: number } {
+  const save = storyStore().save, owned = save?.owned ?? [];
+  const mine: { id: string; carId: string; uses?: number }[] = owned.length ? owned
+    : ownedCars().map((carId) => ({ id: carId, carId }));
+  const places = startHome().cars, pick = homeCar();
+  const cars = mine.map((car) => ({ carId: car.carId, key: car.id,
+    uses: car.uses ?? 0,
+    livery: storyLivery((menu.profile.livery || {})[car.carId], save) }));
+  const found = mine.findIndex((car) => car.carId === pick);
+  const current = Math.min(found, places - 1);
+  if (found > current && current >= 0) [cars[found], cars[current]] = [cars[current], cars[found]];
+  return { cars: cars.slice(0, places), current };
 }

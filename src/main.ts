@@ -61,6 +61,7 @@ import {
 } from './game/menuflow.ts';
 import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, focusStack, focusCar,
   vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt } from './game/hubscene.ts';
+import { parkHomeCars, homeCarsOnScreen } from './game/hubcars.ts';
 import { warmTransit } from './game/transit.ts';
 import { pickStack } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
@@ -314,7 +315,8 @@ shared.menu = shared.MENU
     hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,
       zoomOut: zoomBack, focusStack, focusCar, pickStack, leave: () => enterMenu(true), flyOut,
       flyIn, flySlow: FLY_SLOW,
-      vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle,
+      vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle, park: parkHomeCars,
+      carsOnScreen: homeCarsOnScreen,
       up: () => !!shared.hub && LEVEL.id === 'storyhub',
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
       carSide: (carId, livery, flank) => shared.renderer.sideView(garageSpec(carId, livery), flank),

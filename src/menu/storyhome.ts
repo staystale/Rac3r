@@ -10,7 +10,7 @@ import { showBank } from './storybank.ts';
 import { fallAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { bindStoryCars, homeCar } from './storycars.ts';
+import { bindStoryCars, homeCar, homeLineup } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { startHome } from '../story/homes.ts';
@@ -24,6 +24,9 @@ export interface HomeMore { code: () => void; restart: () => void }
 
 // px: the caption's height (it sits under the scene's free area), the strip's
 const CAPTION_PX = 58;
+
+// px: the least a parked car's tap is, along the car, and across it where no car is beside it
+const TOUCH_PX = 44;
 
 // px: the tap laid over the scene on your vehicle
 const TAP_CAR = { w: 130, h: 80 };
@@ -87,6 +90,7 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
   const hub = menu.api.hub!, car = homeCar();
   bindStoryCars(menu);
   if (hub.up() && shown === car) {
+    standCars(menu);
     then();
     return;
   }
@@ -97,6 +101,7 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
     const livery = car ? storyLivery((menu.profile.livery || {})[car], storyStore().save) : null;
     hub.enter(car, livery, () => {
       shown = car;
+      standCars(menu);
       menu.root.className = '';
       then();
       if (fromOutside) rockIn(menu.root, hub.flyIn(1), hub.flySlow);
@@ -106,6 +111,47 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
     fallAway(menu.root, hub.flySlow);
     hub.flyOut(1, enter);
   } else enter();
+}
+
+/** ?homecars: stands every car you own outside the home (the one at home in its place). */
+function standCars(menu: Menu): void {
+  if (!FIX.homecars) return;
+  const lineup = homeLineup(menu);
+  if (lineup.current >= 0) menu.api.hub!.park(lineup.cars, lineup.current);
+}
+
+/**
+ * ?homecars: a tap zone on every car standing outside, each opening ITS car in the garage.
+ * @param menu the menu context
+ * @param open opens the garage on the car at home
+ * @returns the zones, in the order the cars stand
+ */
+function addCarTaps(menu: Menu, open: () => void): HTMLElement[] {
+  const lineup = homeLineup(menu), hub = menu.api.hub!;
+  return lineup.cars.map((car, index) => addButton(menu, menu.root, '', () => {
+    if (car.carId !== lineup.cars[lineup.current].carId) {
+      menu.storyCar!.set(car.carId);
+      shown = car.carId;
+      hub.park(lineup.cars, index);
+    }
+    open();
+  }, 'htap'));
+}
+
+/**
+ * Lays the car taps over the cars: each is the box round its car's footprint, grown to the least
+ * touch size across the car only as far as the next car beside it allows (so no two overlap).
+ */
+function placeCarTaps(menu: Menu, taps: HTMLElement[]): void {
+  const boxes = menu.api.hub!.carsOnScreen();
+  taps.forEach((zone, index) => {
+    const box = boxes[index];
+    if (!box) return;
+    const room = Math.min(...boxes.filter((other, spot) => spot !== index
+      && Math.abs(other.y - box.y) < box.h).map((other) => Math.abs(other.x - box.x)));
+    placeTap(zone, box, { w: Math.max(box.w, Math.min(TOUCH_PX, room)),
+      h: Math.max(box.h, TOUCH_PX) });
+  });
 }
 
 /** The caption under the scene: the home. */
@@ -122,7 +168,7 @@ function addCaption(menu: Menu): HTMLElement {
  * @param pieces the menu, the caption and the hint
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
-  hint: HTMLElement | null; tap: HTMLElement }): void {
+  hint: HTMLElement | null; tap: HTMLElement; carTaps: HTMLElement[] }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h, STRIP_PX = stripHeight(landscape);
   // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
   const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
@@ -143,6 +189,7 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   // the tap on the scene: your vehicle (the empty pitch: the shop)
   const hub = menu.api.hub!, spot = shown ? hub.vehicleAt() : middle;
   placeTap(pieces.tap, spot, TAP_CAR);
+  placeCarTaps(menu, pieces.carTaps);
 }
 
 /** Renders the home's screen. */
@@ -175,7 +222,10 @@ function renderHome(menu: Menu): void {
   const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: BUY & SELL',
     'hhint');
   const tap = addButton(menu, menu.root, '', car ? garage : shop, 'htap');
-  const pieces = { menuBox, cap, hint, tap };
+  // (?homecars: every parked car has its own tap, so the one on your car's spot goes)
+  const carTaps = FIX.homecars && car ? addCarTaps(menu, garage) : [];
+  if (carTaps.length) tap.remove();
+  const pieces = { menuBox, cap, hint, tap, carTaps };
   // (after the layout: the boxes are measured, and again when the screen turns)
   requestAnimationFrame(() => fit(menu, pieces));
   const refit = () => {

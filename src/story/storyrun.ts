@@ -33,6 +33,9 @@ let current: StoryRun | null = null;
  * @param launch the event, or null
  */
 export function beginStoryRun(launch: StoryLaunch | null): void {
+  const save = storyStore().save;
+  const car = launch && save ? save.owned.find((each) => each.id === launch.carUid) : undefined;
+  if (car && FIX.homecars) car.uses = (car.uses ?? 0) + 1;
   current = launch ? { ...launch, paid: null, ledger: newLedger(), ended: null,
     accepted: false } : null;
 }

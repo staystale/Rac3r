@@ -90,3 +90,19 @@ export function rackSpots(count: number): Point[] {
   return Array.from({ length: count }, (unused, i) => [startX - (i % cols) * RACK.gapM,
     mine.y + RACK.firstRowM + Math.floor(i / cols) * RACK.gapM]);
 }
+
+// m: the yard the cars stand in: a row along the hardstanding's north edge, this deep (the
+// longest car that stands nose out, with its slack), the cars' tails on the row's south line
+// (clear of the rack stacks' first row); a car stands this far in from the pad's ends
+const YARD = { deepM: 6.2, endGapM: 0.5 };
+
+/**
+ * The yard the cars outside your home stand in: where its rows run and where their tails line
+ * up. A home with another plot gives its own (story/yardpark.ts parks the cars in it).
+ * @returns the east and west ends of a row and its tail line, m
+ */
+export function homeYard(): { eastX: number; westX: number; rearY: number } {
+  const pad = myPitch().pad;
+  return { eastX: pad.x + pad.w / 2 - YARD.endGapM, westX: pad.x - pad.w / 2 + YARD.endGapM,
+    rearY: pad.y - pad.h / 2 + YARD.deepM };
+}

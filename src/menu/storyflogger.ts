@@ -12,6 +12,7 @@ import { attachSwipe, carNameOf, drawAdvert, ensureFloggerStyle } from './storya
 import { showLoans } from './storybank.ts';
 import { celebratePurchase } from './buycelebration.ts';
 import { hideMenu } from '../menu.ts';
+import { startHome } from '../story/homes.ts';
 import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, listingByKey, listingsAt, marketOf, timeLeftText }
@@ -208,15 +209,20 @@ function showBuy(menu: Menu, ways: HomeWays, listing: Listing, back: () => void)
   if (shortBy > 0 && !isGone && FIX.storybank) {
     addButton(menu, buttons, 'BARCLUNKS LOANS ▶', () => showLoans(menu, ways), 'fb-saved');
   }
-  const canBuy = !isGone && shortBy <= 0;
-  addButton(menu, buttons, 'BUY FOR ' + pounds(listing.price), () => confirmBuy(menu, ways,
-    listing), 'go fb-buy', !canBuy);
+  const isFull = save.owned.length >= carRoom();
+  const canBuy = !isGone && shortBy <= 0 && !isFull;
+  addButton(menu, buttons, isFull ? 'NO SPACE · SELL A CAR OR MOVE HOME'
+    : 'BUY FOR ' + pounds(listing.price), () => confirmBuy(menu, ways, listing), 'go fb-buy',
+    !canBuy);
 }
+
+/** @returns how many cars the home holds (?homecars; without it, no limit) */
+const carRoom = (): number => (FIX.homecars ? startHome().cars : Infinity);
 
 /** Buys it (once): the money goes, the car is yours and the purchase moment takes you home. */
 function confirmBuy(menu: Menu, ways: HomeWays, listing: Listing): void {
   const save = saveOf(), oldMoney = save.money;
-  const why = buyListing(save, listing, nowSeconds(), roadName(listing.carId));
+  const why = buyListing(save, listing, nowSeconds(), roadName(listing.carId), carRoom());
   if (why) {
     showBuy(menu, ways, listing, () => showFlogger(menu, ways));
     return;

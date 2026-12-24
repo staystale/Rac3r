@@ -11,23 +11,27 @@ export interface Home {
   name: string;
   caption: string;   // the line under the scene: what it is and where
   rep: number;       // the rep it opens at (0: the start home)
-  cars: number;      // the cars it holds (the first home holds one)
+  cars: number;      // the cars it holds outside (?homecars; PROPOSALS: the owner may change)
   rack: number;      // the tyre sets its rack holds (?storymoney; PROPOSALS: the owner may change)
 }
 
+// PROPOSAL (cars): what physically fits at about 30 square metres a car with its aisle (the
+// caravan: one row of twelve along the hardstanding's north edge; flat 16 street bays; terrace
+// 24; semi 36 on the drive and the front; detached 60 and mansion 100 on a court). The rack
+// sizes are as agreed.
 export const HOMES: Home[] = [
   { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14',
-    rep: 0, cars: 1, rack: 20 },
+    rep: 0, cars: 12, rack: 20 },
   { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY',
-    rep: 200, cars: 1, rack: 30 },
+    rep: 200, cars: 16, rack: 30 },
   { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE',
-    rep: 400, cars: 2, rack: 40 },
+    rep: 400, cars: 24, rack: 40 },
   { id: 'semi', name: 'SEMI WITH A DRIVE', caption: 'SEMI WITH A DRIVE',
-    rep: 600, cars: 2, rack: 50 },
+    rep: 600, cars: 36, rack: 50 },
   { id: 'detached', name: 'DETACHED + GARAGE', caption: 'DETACHED + GARAGE',
-    rep: 800, cars: 4, rack: 75 },
+    rep: 800, cars: 60, rack: 75 },
   { id: 'mansion', name: 'MANSION + GATES', caption: 'MANSION + GATES',
-    rep: 1000, cars: 8, rack: 100 },
+    rep: 1000, cars: 100, rack: 100 },
 ];
 
 /**

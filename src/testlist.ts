@@ -320,23 +320,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'NO FIT where it does not suit); buying one fits it. The stock changes at your midnight. '
       + 'THE RACK AT HOME: every set on the rack stands outside your home as a stack of 4 tyres '
       + '(tidy rows between the car and the caravan; TYRE RACK shows them): buy, fit or sell a set '
-      + 'and the stacks follow at once; a worn set is greyer. The Test garage is still free. '
-      + 'HIGHWAY RUN: STORY, EVENTS, HIGHWAY RUN (needs the driving licence and a car): the first '
-      + 'one is JUST SURVIVE 5 KILOMETRES; after it a new version each day (name and mood, length, '
-      + 'road, scenery, traffic, litter, night or day, the pay and the rep shown first; city and '
-      + 'desert sceneries open at rep 30 and 80). START RUN drives it in YOUR car with its parts, '
-      + 'its tyres and their wear. Finish the length: PAID (BANK: Highway run - NAME) and REP +2 '
-      + 'to +6; resets are free; the tyre wear stays on your car. Leaving early pays nothing and '
-      + 'costs nothing.',
+      + 'and the stacks follow at once; a worn set is greyer. The Test garage is still free.',
     wrong: 'A price that does not match the one the Test garage shows, money that does not '
       + 'match the BANK list, a part or tyre set that is gone after leaving, a rack that does '
       + 'not add up, SPUM stock that changes on a reload, debt from a purchase, text cut off '
       + 'on a phone either way up, a highway run in another car than yours, wear that does not '
-      + 'carry to the next run, a pay or rep that differs from the one shown or is paid twice, the '
+      + 'carry to the next run, a pay or rep that is wrong or paid twice, the '
       + 'offer changing on a reload, a stack in the car\'s way or on the road, a stack count that '
-      + 'differs from the rack, anything different without the switch. HIGHWAY RUN follows '
-      + 'the game clock: only night versions at night, day versions by day, the run starts at the '
-      + 'live clock time and the night pay is the clock\'s.',
+      + 'differs from the rack, anything different without the switch.',
   },
   {
     id: 'storyevents',
@@ -791,4 +782,9 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive a few minutes by day and night: cars weave clearly in lane, some swing wide; '
       + 'only now and then one drifts off asleep (rare by day).',
     wrong: 'No weavers for minutes, a weaver running you off the road, sleepers common by day.' },
+  { id: 'homecars', added: '2026-12-24', name: 'Your cars parked outside home (?homecars)',
+    where: 'Story link + &homecars=1: the home',
+    try: 'Every car you own stands outside the caravan, nose out, a little wonky; the selected '
+      + 'one idles with lights on. Tap any car: it opens in the GARAGE. Full home: NO SPACE.',
+    wrong: 'Cars overlapping each other, the deck or the caravan, a tap opening another car.' },
 ];

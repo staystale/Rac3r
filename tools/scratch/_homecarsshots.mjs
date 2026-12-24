@@ -1,0 +1,63 @@
+// _homecarsshots.mjs - the Story home with N parked cars (?homecars): pictures with every tap area
+// outlined over its car, and where each tap box sits against the car's true place on the screen.
+// node tools/scratch/_homecarsshots.mjs <out dir> [counts, e.g. 1,6,12] [mix]
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { ROSTER } from '../../src/cars.ts';
+import { CAR_VALUES } from '../../src/carvalues.ts';
+import { stockLevels } from '../../src/carlevels.ts';
+
+const OUT = (process.argv[2] || 'homecars') + '/';
+const COUNTS = (process.argv[3] || '1,6,12').split(',').map(Number);
+const MIX = process.argv[4] === 'mix';
+mkdirSync(OUT, { recursive: true });
+// real cars of the roster that fit a space (not a bus or a truck), spread over the list
+const CARS = ROSTER.filter((row) => CAR_VALUES[row.id] && row.len < 5.6 && stockLevels(row.id))
+  .filter((row, index) => index % 17 === 3).map((row) => row.id);
+const BUS = 'skool-bus';
+const storeOf = (count) => {
+  const ids = Array.from({ length: count }, (unused, i) => CARS[i % CARS.length]);
+  if (MIX && count > 3) ids[2] = BUS;
+  return { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 90000, rep: 4, licences: [],
+    owned: ids.map((carId, i) => ({ id: 'c' + (i + 1), carId, condition: 'fair',
+      levels: stockLevels(carId), uses: i * 3 })), done: ['tc1', 'tc2'], tried: true,
+    started: true } };
+};
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu'] });
+const errors = [];
+for (const [width, height] of [[390, 844], [844, 390]]) for (const count of COUNTS) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2,
+    isMobile: true, hasTouch: true });
+  await context.addInitScript((store) => localStorage.setItem('carsim.story.v1',
+    JSON.stringify(store)), storeOf(count));
+  const page = await context.newPage();
+  page.on('pageerror', (err) => errors.push(`${count} ${width}: ${err}`));
+  await page.goto(`${server.url}/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1`
+    + '&menu=1&loadscreen=0&night=0');
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.waitForTimeout(2000);
+  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
+    + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+  await page.waitForTimeout(4000);
+  await page.addStyleTag({ content: '#menu .htap { outline: 2px solid #ff2d55 !important; }' });
+  const report = await page.evaluate(() => {
+    const game = window.__game, renderer = game.renderer;
+    const taps = [...document.querySelectorAll('#menu .htap')].map((zone) => {
+      const box = zone.getBoundingClientRect();
+      return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2),
+        Math.round(box.width), Math.round(box.height)];
+    });
+    const car = game.car, truth = renderer.toScreenX && [Math.round(renderer.toScreenX(car.x)),
+      Math.round(renderer.toScreenY(car.y))];
+    return { taps, truth, parked: game.traffic.parked.length, cars: game.traffic.cars.length };
+  });
+  console.log(`${width}x${height} cars=${count}`, JSON.stringify(report));
+  await page.screenshot({ path: `${OUT}home-${MIX ? 'mix-' : ''}${count}-${width}x${height}.png` });
+  await context.close();
+}
+console.log(errors.length ? 'PAGE ERRORS ' + errors.join(' | ') : 'page errors: none');
+await browser.close();
+server.stop?.();
+process.exit(0);
