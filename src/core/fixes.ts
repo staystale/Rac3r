@@ -491,4 +491,9 @@ export const FIX = {
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main
   // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event
   homeclock: atLoad('homeclock'),
+  // ?stationfix=1 (petrol stations and garages across the road on Stockholm's single
+  // lane): a station's shop and pumps are turned to face the road by the road's hand, so on a
+  // right-hand road (GETAWAY STOCKHOLM, mirrored) the shop stands behind the forecourt, not on the
+  // carriageway; off, they are turned as for a left-hand road
+  stationfix: atLoad('stationfix'),
 };

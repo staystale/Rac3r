@@ -35,8 +35,9 @@ for (const file of files) {
 
 console.log(`syntax: ${files.length} files, ${failed} failed`);
 
-function runPart(label, script, args) {
-  const r = spawnSync(process.execPath, [`${root}${script}`, ...args], { cwd: root, encoding: "utf8" });
+function runPart(label, script, args, env = {}) {
+  const r = spawnSync(process.execPath, [`${root}${script}`, ...args], { cwd: root, encoding: "utf8",
+    env: { ...process.env, ...env } });
   const out = `${r.stdout || ""}${r.stderr || ""}${r.error ? String(r.error) : ""}`.trimEnd();
   if (out) console.log(out);
   const ok = r.status === 0;
@@ -92,8 +93,10 @@ const checks = [
   ["test grounds", "tools/testgroundscheck.mjs", []],
   ["towing limits", "tools/towlimitscheck.mjs", []],
   ["world weather", "tools/worldweathercheck.mjs", []],
+  // (no station on the carriageway: with ?stationfix on, until it is the default)
+  ["stations by road", "tools/hwstationcheck.mjs", ["5", "4"], { STATIONFIX: "1" }],
 ];
-const failedChecks = checks.filter(([name, script, args]) => !runPart(name, script, args))
+const failedChecks = checks.filter(([name, script, args, env]) => !runPart(name, script, args, env))
   .map(([name]) => name);
 
 const parts = [];

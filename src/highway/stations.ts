@@ -14,6 +14,7 @@ import { BRANDS, SERVICE_NAMES } from '../world/stationbrands.ts';
 import type { Brand } from '../world/stationbrands.ts';
 import { keepOut } from './cuts.ts';
 import { STEP } from './presets.ts';
+import { FIX } from '../core/fixes.ts';
 import type { DressCtx, HwLevel, HwPose } from './hwtypes.ts';
 import type { Point, Prop } from '../world/types.ts';
 
@@ -60,7 +61,9 @@ export const brandAt = (dist: number, seed: number): Brand =>
  */
 function stationProps(level: HwLevel, pose: HwPose, shop: HwPose, side: number, brand: Brand,
   dist: number) {
-  const rot = pose.rot + (side < 0 ? Math.PI : 0);
+  // (a right-hand road is mirrored: pointAt's offsets take its hand)
+  const hand = FIX.stationfix ? level._hw.hand ?? 1 : 1;
+  const rot = pose.rot + (side * hand < 0 ? Math.PI : 0);
   level.props.push({ kind: 'gasstation', x: pose.x, y: pose.y, rot, brand: brand.name,
     _s: dist } as Prop, { kind: 'canopy', x: pose.x, y: pose.y, rot, brand: brand.name,
     _s: dist } as Prop);

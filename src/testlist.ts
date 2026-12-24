@@ -18,6 +18,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'TIRED and FAIR Flogger cars come with a worn BODY too (looks locked until upgraded).',
     wrong: 'Stickers open while PAINT is locked, a lock that stays after the upgrade, a '
       + 'change to engine or price, anything different with the switch off.' },
+  { id: 'stationfix', added: '2026-12-24', name: 'Petrol stations beside the road (?stationfix=1)',
+    where: 'Test link + &stationfix=1: HIGHWAY, GETAWAY STOCKHOLM, SINGLE LANE or DUAL C/WAY',
+    try: 'Drive past a petrol station: forecourt, pumps and shop stand beside the road, the '
+      + 'shop behind the pumps, and the road runs past them.',
+    wrong: 'A shop, canopy or pumps on the road or in the way, or anything different with the '
+      + 'switch off.' },
   { id: 'homeclock', added: '2026-12-24', name: 'The clock runs at home (?homeclock=1)',
     where: 'Test link + &story=1&storyhub=1&homeclock=1: STORY, your home',
     try: 'Stay on the home: the home strip clock moves one game minute every 2.5 seconds and the '
