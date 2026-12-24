@@ -41,6 +41,20 @@ function paidWords(version: StreetVersion): string {
     ? 'TOP 3' : 'TOP ' + version.paidPlaces) + ' OF ' + field + ' PAID';
 }
 
+// the most characters the race line takes on a phone's card before it would wrap
+const RACE_LINE_CHARS = 37;
+
+/**
+ * The race line of an offer's card: the field, the length and the class (the word CLASS only
+ * while the line still fits one line).
+ * @param version the race
+ * @returns the line
+ */
+function raceLine(version: StreetVersion): string {
+  const base = version.rivals + ' RIVALS · ' + version.km + ' KM · ' + (version.spec || 'OPEN');
+  return base.length + 6 <= RACE_LINE_CHARS ? base + ' CLASS' : base;
+}
+
 /**
  * The STREET RACES card in EVENTS: the first offer's name and winner's prize; locked with the
  * reason until you hold the driving licence and a car that owes nothing.
@@ -76,8 +90,7 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
   for (const version of list) {
     const why = reasons[list.indexOf(version)];
     // (two short lines: the race, then the money)
-    rowButton(menu, panel, version.name, version.rivals + ' RIVALS · ' + version.km + ' KM · '
-      + (version.spec || 'OPEN') + ' CLASS\nWIN ' + pounds(version.pay) + ' · ' + paidWords(version)
+    rowButton(menu, panel, version.name, raceLine(version) + '\nWIN ' + pounds(version.pay) + ' · ' + paidWords(version)
       + ' · ENTRY ' + pounds(version.fee),
     () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
   }
