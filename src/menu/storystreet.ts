@@ -121,7 +121,7 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
 
 /**
  * The exact prizes: first place and the last paid place (on a short wide screen's narrow column
- * the last place goes without its words, so no price sits alone on a line).
+ * the last place goes without its words).
  * @param version the race
  * @returns e.g. "1ST £1,000 · LAST PAID (P11) £285"
  */
@@ -129,8 +129,9 @@ function prizeWords(version: StreetVersion): string {
   const first = '1ST ' + pounds(version.ladder[0]);
   if (version.paidPlaces < 2) return first;
   const place = 'P' + version.paidPlaces, prize = pounds(version.ladder[version.paidPlaces - 1]);
-  return first + (isCompactMenu() ? ' · ' + place + ' ' + prize
-    : ' · LAST PAID (' + place + ') ' + prize);
+  // (the last place's words stay together: a narrow phone wraps them whole)
+  const last = isCompactMenu() ? place + ' ' + prize : 'LAST PAID (' + place + ') ' + prize;
+  return first + ' · ' + last.replace(/ /g, '\u00a0');
 }
 
 /**
