@@ -683,15 +683,15 @@ export interface Subtrack {
   grid: Map<number, number[]>;
   ghost?: { d0: number; d1: number };   // ghostSegment
   noLines?: boolean;   // stagegen.ts
-  laneDash?: number[];   // highway.ts
-  laneSolid?: number[];   // highway.ts
+  laneDash?: number[];   // highway.ts, laneSolid too; edgeBreaks: road m the edge line is dashed
+  laneSolid?: number[];
+  edgeBreaks?: { from: number; till: number; side: number }[];
   sBase?: number;   // highway.ts
   _camber?: Float32Array;   // terrain.ts camberHeightAt
   _camberCfg?: Camber;   // terrain.ts camberHeightAt
   layoutId?: number;   // highway.ts, grass-track.js: a new value means cached ground is stale
   // the stretches that pass under another stretch, m along, and where along the road over it they
-  // cross (world/trackunder.ts)
-  // (spare: m the cut is wider than its own, a venue's crossover that asks: VenueSpec.crossover)
+  // cross (world/trackunder.ts; spare: m the cut is wider, as VenueSpec.crossover asks)
   under?: { d0: number; d1: number; over?: number; overHalf?: number; cut?: number;
     spare?: number }[];
 }

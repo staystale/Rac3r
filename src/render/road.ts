@@ -268,6 +268,20 @@ function drawRibbonSpan(ctx: RoadCtx, sub: Sub, spans: RibbonSpan[], span: Ribbo
     box: [bx0, by0, bx1, by1] });
 }
 
+// the surfaces with no painted edge line
+const UNLINED = new Set(['dirt', 'mud', 'grass', 'grassShort']);
+
+/**
+ * Whether the road has a painted edge line at a distance: by its surface, never on the ghost.
+ * @param sub the subtrack
+ * @param dist m along it
+ * @returns it has
+ */
+function hasEdgeLine(sub: Sub, dist: number): boolean {
+  const sec = sub.sectorAt ? sub.sectorAt(dist) : null;
+  return !UNLINED.has(sec?.surface?.id ?? '') && ribbonSurfaceAt(sub, dist) !== 'ghost';
+}
+
 /**
  * Strokes one white outer boundary line of the ribbon (continuous along tarmac/broken/
  * racetarmac, omitted on dirt/mud/grass).
@@ -277,15 +291,14 @@ function drawRibbonSpan(ctx: RoadCtx, sub: Sub, spans: RibbonSpan[], span: Ribbo
  */
 function strokeRibbonEdge(ctx: RoadCtx, sub: Sub, side: number) {
   const { view, toScreenX, toScreenY } = ctx;
-  const pts = sub.pts, count = pts.length, halfW = sub.width / 2;
+  const pts = sub.pts, count = pts.length, halfW = sub.width / 2, base = sub.sBase || 0;
+  const breaks = sub.edgeBreaks?.filter((stretch) => stretch.side === side) ?? [];
   view.ctx.beginPath();
   let drawing = false;
   for (let i = 0; i <= count; i++) {
     const point = pts[i % count];
-    const sec = sub.sectorAt ? sub.sectorAt(point.dist) : null;
-    const sId = sec && sec.surface ? sec.surface.id : '';
-    if (sId === 'dirt' || sId === 'mud' || sId === 'grass' || sId === 'grassShort' ||
-        ribbonSurfaceAt(sub, point.dist) === 'ghost' || sub.noLines) {
+    if (sub.noLines || !hasEdgeLine(sub, point.dist)
+        || breaks.some((each) => base + point.dist > each.from && base + point.dist < each.till)) {
       drawing = false;
       continue;
     }
@@ -299,6 +312,9 @@ function strokeRibbonEdge(ctx: RoadCtx, sub: Sub, side: number) {
     }
   }
   view.ctx.stroke();
+  // (beside a slip road joining: broken)
+  for (const stretch of breaks) strokeRoadDashes({ ctx: view.ctx, toScreenX, toScreenY }, sub,
+    side * (halfW - 0.2), stretch);
 }
 
 /**

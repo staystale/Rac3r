@@ -26,8 +26,10 @@ export interface DashPainter {
  * @param painter the canvas and helpers
  * @param sub the road's subtrack
  * @param off the line's lateral offset, m
+ * @param only only between these road distances, m (none: the whole road)
  */
-export function strokeRoadDashes(painter: DashPainter, sub: Subtrack, off: number) {
+export function strokeRoadDashes(painter: DashPainter, sub: Subtrack, off: number,
+  only?: { from: number; till: number }) {
   const { ctx, toScreenX, toScreenY } = painter;
   const pts = sub.pts, ghost = sub.ghost, base = sub.sBase || 0;
   ctx.beginPath();
@@ -35,7 +37,7 @@ export function strokeRoadDashes(painter: DashPainter, sub: Subtrack, off: numbe
     const prev = pts[i - 1], point = pts[i];
     if (ghost && point.dist >= ghost.d0) break;
     const from = base + prev.dist, span = point.dist - prev.dist;
-    if (span <= 0) continue;
+    if (span <= 0 || (only && (from < only.from || from > only.till))) continue;
     const prevX = prev.x + prev.nx * off, prevY = prev.y + prev.ny * off;
     const deltaX = point.x + point.nx * off - prevX, deltaY = point.y + point.ny * off - prevY;
     // every dash that overlaps this piece of road

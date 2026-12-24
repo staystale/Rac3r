@@ -19,7 +19,7 @@
 // steering. LANES are config (HW_PRESETS): a UK motorway, a wide interstate, a skinny dual
 // carriageway — the same generator for later flavour levels.
 import { climbOf } from './highway/hillgrade.ts';
-import { bayOut, bayBehind } from "./highway/laybys.ts";
+import { bayOut, bayBehind, slipEdgeBreaks } from "./highway/laybys.ts";
 import { pruneHedges, resetHedges } from "./highway/hedges.ts";
 import { readSettings } from "./core/settings.ts";
 import { createSubtrack, ghostSegment } from "./world/subtrack.ts";
@@ -90,6 +90,7 @@ function rebuild(level: HwLevel) {
   sub.laneDash = state.geo.dashes;
   sub.laneSolid = state.geo.solid;
   sub.sBase = road[0].s;
+  sub.edgeBreaks = slipEdgeBreaks(level, road[0].s, road[road.length - 1].s);
   // a new ROAD TYPE on the same seed is a different road: layoutId tells render.ts its cached
   // ground tiles are out of date
   sub.layoutId = level._layout || 0;

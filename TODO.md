@@ -8,6 +8,7 @@
 - [ ] Two cars of one model: the garage button, and the next race uses the one picked
 - [ ] The home says RAIN until the rain stops
 - [ ] HITS (?hitpoint, built 12-24, owner's OK): rub along a lorry near its tail (you slide, no spin); hit a car on its rear wheel from the side (it spins, you hardly turn).
+- [ ] GARAGE SLIP ROAD (?garageslip, built 12-24, owner's OK): dual carriageway garages only. Picture to the owner first.
 - [ ] THE OTHER SIDE OF THE ROAD (?bothways, built 12-24, owner's OK): on a motorway the traffic past the barrier overtakes, changes lane and has fast, drunk, hesitant and towing drivers; in Deaf Valley the cars coming at you stay on their side.
 - [ ] DRUNK DRIVERS: retest the stronger weaving (?drunk2, built 12-24 after he saw few weavers; on the link): 5 min on a motorway by day, 5 at night, DRIVING set to DRUNK DRIVERS; in the left lane they now cross the hard shoulder line. Then ask: strong enough?
 - [ ] TRAILERS ON HILLS: slower up, pushed on down, the brake holds it when stopped

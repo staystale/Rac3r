@@ -16,7 +16,7 @@ import { keepOut } from './cuts.ts';
 import { hash01, layStation } from './stations.ts';
 import { STEP } from './presets.ts';
 import { FIX } from '../core/fixes.ts';
-import type { Point, Prop } from '../world/types.ts';
+import type { Point } from '../world/types.ts';
 import { cityOpenSpan } from './cityplan.ts';
 import type { DressCtx, HwLevel } from './hwtypes.ts';
 
@@ -47,8 +47,8 @@ const STATION_HALF_M = STATION_FLAT_M / 2 + STATION_TAPER_M;
 // GAP_MIN less a station's half)
 const SLIP_WIDE_M = 4.2, SLIP_RUN_M = 105, SLIP_END_M = 45;
 const SLIP_FAR_M = STATION_HALF_M + SLIP_RUN_M + SLIP_END_M;
-// m past the station's middle its lane runs to, and the broken line beside it
-const SLIP_LINE_TILL_M = STATION_HALF_M + SLIP_RUN_M;
+// m past the station's middle its lane runs to
+const SLIP_LANE_TILL_M = STATION_HALF_M + SLIP_RUN_M;
 
 /**
  * A road side's lay-bys: their middles so far (ascending), which are laid, which are stations
@@ -93,7 +93,7 @@ const slipsOn = (level: HwLevel, side: number) => FIX.garageslip && side < 0
  */
 export const stationSlip = (level: HwLevel):
   { laneTill: number; end: number; wide: number } | null => (laybysOn(level) && slipsOn(level, -1)
-  ? { laneTill: SLIP_LINE_TILL_M, end: SLIP_FAR_M, wide: SLIP_WIDE_M } : null);
+  ? { laneTill: SLIP_LANE_TILL_M, end: SLIP_FAR_M, wide: SLIP_WIDE_M } : null);
 
 /**
  * The m either side of a lay-by's middle it can reach on a road side.
@@ -306,7 +306,6 @@ export function layLaybys(ctx: DressCtx) {
         run.push(i);
       }
       concrete = isYard;
-      if (here.station) slipLine(ctx, i, side, road[i].s - here.mid);
       // (a station's shop, pumps and canopy at its middle - highway/stations.ts)
       if (here.station && i >= firstIdx && isPointAt(road[i].s, here.mid))
         layStation(ctx, i, side, STATION_HALF_M);
@@ -339,21 +338,19 @@ const isOnSlip = (level: HwLevel, side: number, past: number) => past > STATION_
 const isPointAt = (pointS: number, dist: number) => pointS <= dist && dist < pointS + STEP;
 
 /**
- * One dash of the broken line between the road's nearside lane and a station's slip road, every
- * other road point along its lane.
- * @param ctx the dress context
- * @param i the road point
- * @param side -1 / +1
- * @param past m past the station's middle
+ * The stretches of our road edge beside the garages' slip roads, where its line is broken
+ * (render/road.ts).
+ * @param level the highway level
+ * @param from road distance, m
+ * @param till road distance, m
+ * @returns each stretch, m along the road and its side; undefined: none
  */
-function slipLine(ctx: DressCtx, i: number, side: number, past: number) {
-  if (!isOnSlip(ctx.level, side, past) || past > SLIP_LINE_TILL_M || i < ctx.firstIdx
-    || Math.round(ctx.road[i].s / STEP) % 2 || i + 1 >= ctx.road.length) return;
-  const from = ctx.pointAt(i, side * ctx.halfWidth),
-    next = ctx.pointAt(i + 1, side * ctx.halfWidth);
-  // (a slip road's line, no wider than itself: one stroke)
-  ctx.level.props.push({ kind: 'slip', line: [[from.x, from.y], [next.x, next.y]], w: 0.6,
-    nose: false, x: from.x, y: from.y, _s: ctx.road[i].s } as unknown as Prop);
+export function slipEdgeBreaks(level: HwLevel, from: number, till: number) {
+  if (!stationSlip(level)) return undefined;
+  const plan = planTo(level, till, -1);
+  return plan.mids.filter((mid, i) => plan.station[i] && plan.open[i] && mid < till
+    && mid + SLIP_FAR_M > from).map((mid) => ({ from: mid + STATION_HALF_M,
+    till: mid + SLIP_FAR_M, side: -1 }));
 }
 
 /**

@@ -700,6 +700,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'the side: it spins round, you hardly turn.',
     wrong: 'A light rub that spins you, a hard side hit that turns nobody, cars sticking '
       + 'together.' },
+  { id: 'garageslip', added: '2026-12-24', name: 'Garage slip road (?garageslip=1)',
+    where: 'Test link + &garageslip=1: TEST MODE, a highway: DUAL C/WAY',
+    try: 'Pass a petrol station: past it a slip road runs beside the road, its line broken. Cars '
+      + 'leaving the pumps speed up along it, indicating, and join in a gap. Drive it yourself.',
+    wrong: 'A car pulling out in front of you at walking pace, a sign or barrier on the slip '
+      + 'road, or an off-road countdown while you are on it.' },
   { id: 'bothways', added: '2026-12-24', name: 'The other side of the road (?bothways=1)',
     where: 'Test link + &bothways=1: TEST MODE, a highway: MOTORWAY, then Deaf Valley',
     try: 'Watch the traffic past the barrier: it overtakes and changes lane, with fast, drunk, '

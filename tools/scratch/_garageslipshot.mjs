@@ -18,17 +18,19 @@ try {
     for (const [name, past, out] of [['forecourt', 15, 2.5], ['slip', 85, 2.1], ['end', 160, 1.4]]) {
       const got = await page.evaluate(async ({ past, out }) => {
         const game = window.__game, level = game.level, car = game.car;
-        const { roadPose, rehome, stepHighway } = await import('/src/highway.ts');
+        const { roadPose, rehome } = await import('/src/highway.ts');
         let prop = null;
         // (along the road until the first garage is laid)
         for (let hop = 0; hop < 60; hop++) {
           prop = level.props.find((item) => item.kind === 'gasstation' && item.brand);
           if (prop) break;
-          const pose = roadPose(level, level._hw.q.s + 60, -3);
+          const pose = roadPose(level, (level._hw.q?.s ?? 300) + 60, -3);
           Object.assign(car, { x: pose.x, y: pose.y, heading: pose.h, vx: 0, vy: 0 });
           await new Promise((done) => setTimeout(done, 120));
         }
         if (!prop) return 'no garage';
+        // (the road past it dressed too before it is looked at)
+        for (const back of [20, 60]) { const near = roadPose(level, prop._s - back, -3); Object.assign(car, { x: near.x, y: near.y, heading: near.h, vx: 0, vy: 0 }); await new Promise((done) => setTimeout(done, 300)); }
         const pose = roadPose(level, prop._s + past, -(level._hw.geo.hw + out));
         Object.assign(car, { x: pose.x, y: pose.y, heading: pose.h, vx: 0, vy: 0, yawRate: 0 });
         rehome(level, prop._s + past);
