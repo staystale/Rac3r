@@ -128,3 +128,71 @@ export function hudClearPush(box: ClearBox, rects: ClearRect[], width: number,
   }
   return [moved[0], moved[1]];
 }
+
+/** The free area: the largest rectangle of the screen no HUD piece reaches into, css px. */
+export interface FreeArea { x0: number; y0: number; x1: number; y1: number }
+
+// the free area last worked out, and the screen and pieces it was for (the HUD's layout changes
+// rarely: on a resize, a panel opening - so it is worked out then, not every frame)
+let freeKept: FreeArea = { x0: 0, y0: 0, x1: 0, y1: 0 };
+let freeFor: number[] = [];
+
+/**
+ * The largest empty rectangle between the HUD pieces: where a car (and its trailer) can sit with
+ * nothing of the HUD or the touch controls over it. The edges that can bound it are the screen's
+ * and each piece's (with the clearance margin), so every candidate rectangle is tried.
+ * @param rects the HUD pieces (a layout that leaves nothing free gives the whole screen)
+ * @param width the screen's width, css px
+ * @param height the screen's height, css px
+ * @returns the rectangle (the same object while the layout is unchanged)
+ */
+export function freeArea(rects: ClearRect[], width: number, height: number): FreeArea {
+  const key: number[] = [width, height];
+  for (const rect of rects) key.push(rect.x, rect.y, rect.w, rect.h);
+  if (key.length === freeFor.length && key.every((value, index) => value === freeFor[index])) {
+    return freeKept;
+  }
+  freeFor = key;
+  const xEdges = new Set<number>([0, width]), yEdges = new Set<number>([0, height]);
+  for (const rect of rects) {
+    for (const edge of [rect.x - CLEAR_MARGIN, rect.x + rect.w + CLEAR_MARGIN]) {
+      xEdges.add(Math.max(0, Math.min(width, edge)));
+    }
+    for (const edge of [rect.y - CLEAR_MARGIN, rect.y + rect.h + CLEAR_MARGIN]) {
+      yEdges.add(Math.max(0, Math.min(height, edge)));
+    }
+  }
+  const xList = [...xEdges].sort((one, two) => one - two);
+  const yList = [...yEdges].sort((one, two) => one - two);
+  let best: FreeArea = { x0: 0, y0: 0, x1: width, y1: height }, bestArea = -1;
+  for (let left = 0; left < xList.length; left++) for (let right = left + 1; right < xList.length;
+    right++) for (let top = 0; top < yList.length; top++) {
+    for (let bottom = top + 1; bottom < yList.length; bottom++) {
+      const area = (xList[right] - xList[left]) * (yList[bottom] - yList[top]);
+      if (area <= bestArea || isCovered(rects, xList[left], yList[top], xList[right],
+        yList[bottom])) continue;
+      bestArea = area;
+      best = { x0: xList[left], y0: yList[top], x1: xList[right], y1: yList[bottom] };
+    }
+  }
+  freeKept = best;
+  return best;
+}
+
+/**
+ * Whether any HUD piece (with its margin) reaches into a rectangle.
+ * @param rects the pieces
+ * @param left the rectangle's left, px
+ * @param top its top
+ * @param right its right
+ * @param bottom its bottom
+ * @returns true when one does
+ */
+function isCovered(rects: ClearRect[], left: number, top: number, right: number,
+  bottom: number): boolean {
+  for (const rect of rects) {
+    if (rect.x - CLEAR_MARGIN < right && rect.x + rect.w + CLEAR_MARGIN > left
+      && rect.y - CLEAR_MARGIN < bottom && rect.y + rect.h + CLEAR_MARGIN > top) return true;
+  }
+  return false;
+}

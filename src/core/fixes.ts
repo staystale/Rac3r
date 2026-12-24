@@ -463,6 +463,12 @@ export const FIX = {
   // traffic tows one of the towed bodies at 88 km/h (ai/trafficTow.ts); off, no one tows and no
   // extra dice are rolled
   towtraffic: atLoad('towtraffic'),
+  // ?hudrig=1 (owner 12-24: "HUD / controls covering the player's car / trailer; not centred
+  // horizontally"): the camera keeps the car and its hitched body - the whole rig - inside the
+  // HUD's free area (render/hudclear.ts freeArea: the screen less the panels and the touch
+  // controls), fits a rig's zoom and look-ahead to that area, and on the highway centres it
+  // horizontally in it; off, the push clears only the car's own box and a rig is held in the screen
+  hudrig: atLoad('hudrig'),
   // ?steepsheen=1 (owner 12-23): the sheen lines of standing water (a level's water, a weather
   // puddle: art.ts addPuddleLook) lie at 45 degrees, not 14: a shallow line moved four pixels
   // along a lane for each pixel of the picture's resampling, so it seemed to slide as you zoom;

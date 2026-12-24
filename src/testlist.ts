@@ -347,6 +347,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'traffic crashing into itself, the racing AI changed, lorries or odd drivers in a clump.',
   },
   {
+    id: 'hudrig',
+    added: '2026-12-24',
+    name: 'Camera: your car and its trailer kept clear of the buttons, centred on the highway',
+    where: 'Test link + &hudrig=1&towing=1: TEST MODE, a highway, then a circuit; towing in the '
+      + 'garage; try a phone upright and on its side',
+    try: 'Drive with a caravan or a trailer, and without: on the highway the car and its trailer '
+      + 'sit in the middle between the buttons and the pedals, never under them, through the '
+      + 'bends too; on a circuit they stay clear of the buttons and the pedals as you steer.',
+    wrong: 'Any part of the car or its trailer under a button, a panel or a pedal, a car that '
+      + 'sits to one side on the highway, the view jerking or zooming oddly as a bend comes, '
+      + 'anything different with the switch off.',
+  },
+  {
     id: 'towtraffic',
     added: '2026-12-23',
     name: 'Highway traffic that tows: pickups, vans and 4x4s with a trailer',

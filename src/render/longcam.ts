@@ -32,6 +32,32 @@ const REVERSE_ON_MPS = 0.5, REVERSE_OFF_MPS = 0.3;
 /** The rig's box corners, world m. */
 export type Rig = [number, number][];
 
+/** The part of the screen a rig is kept in, css px (the HUD's free area; none: the screen). */
+export interface Area { x0: number; y0: number; x1: number; y1: number }
+
+/**
+ * The size of the part of the screen a rig is fitted to, and how far its middle is from the
+ * screen's, css px.
+ * @param screen the view's width and height
+ * @param area the free area, or none
+ * @returns its width and height, and its middle's offset from the screen's middle
+ */
+function roomOf(screen: { W: number; H: number }, area?: Area | null) {
+  if (!area) return { wide: screen.W, tall: screen.H, shiftX: 0, shiftY: 0 };
+  return { wide: area.x1 - area.x0, tall: area.y1 - area.y0,
+    shiftX: (area.x0 + area.x1) / 2 - screen.W / 2,
+    shiftY: (area.y0 + area.y1) / 2 - screen.H / 2 };
+}
+
+/**
+ * The box the camera keeps on screen for a car: its whole rig, or the car's own box.
+ * @param car the followed car
+ * @returns the corners, world m
+ */
+export function fitBox(car: unknown): Rig {
+  return longRig(car) ?? corners(car as Body);
+}
+
 /**
  * The corners of a body's box.
  * @param body the body
@@ -72,14 +98,15 @@ function extent(rig: Rig): { minX: number; maxX: number; minY: number; maxY: num
  * @param rig the rig's corners
  * @param screen the view's width and height (css px) and its pixels per metre at zoom 1
  * @param reversing the car goes backwards (room is made for the rear)
+ * @param area the part of the screen to fit it in (none: all of it)
  * @returns the zoom target ceiling
  */
 export function rigZoom(rig: Rig, screen: { W: number; H: number; PPM: number },
-  reversing: boolean): number {
-  const box = extent(rig);
+  reversing: boolean, area?: Area | null): number {
+  const box = extent(rig), room = roomOf(screen, area);
   const wide = Math.max(box.maxX - box.minX, 0.1), tall = Math.max(box.maxY - box.minY, 0.1);
-  const fit = Math.min(screen.W * (1 - 2 * MARGIN) / (screen.PPM * wide),
-    screen.H * (1 - 2 * MARGIN) / (screen.PPM * tall));
+  const fit = Math.min(room.wide * (1 - 2 * MARGIN) / (screen.PPM * wide),
+    room.tall * (1 - 2 * MARGIN) / (screen.PPM * tall));
   return fit * FIT_HEADROOM * (1 - (reversing ? REVERSE_ZOOM : 0));
 }
 
@@ -105,21 +132,24 @@ export function isReversing(car: unknown, was: boolean): boolean {
  * @param rig the rig's corners
  * @param screen the view's width and height (css px) and the pixels per metre now
  * @param reversing the car goes backwards
+ * @param area the part of the screen to keep the rig in (none: all of it)
  * @returns the look-ahead to ease toward
  */
 export function leadForRig(lead: { x: number; y: number }, car: { x: number; y: number;
   heading: number }, rig: Rig, screen: { W: number; H: number; ppm: number },
-reversing: boolean): { x: number; y: number } {
-  const box = extent(rig);
-  const halfW = screen.W / screen.ppm / 2 * (1 - 2 * MARGIN);
-  const halfH = screen.H / screen.ppm / 2 * (1 - 2 * MARGIN);
-  // the camera's place (relative to the car) keeping each side of the rig inside the view
-  const range = (min: number, max: number, half: number, carPos: number) => {
-    const low = max - half - carPos, high = min + half - carPos;
+reversing: boolean, area?: Area | null): { x: number; y: number } {
+  const box = extent(rig), room = roomOf(screen, area);
+  const halfW = room.wide / screen.ppm / 2 * (1 - 2 * MARGIN);
+  const halfH = room.tall / screen.ppm / 2 * (1 - 2 * MARGIN);
+  const shiftX = room.shiftX / screen.ppm, shiftY = room.shiftY / screen.ppm;
+  // the camera's place (relative to the car) keeping each side of the rig inside the view's room
+  // (the area's middle is shift m from the screen's: the world there is the camera's plus shift)
+  const range = (min: number, max: number, half: number, carPos: number, shift: number) => {
+    const low = max - half - shift - carPos, high = min + half - shift - carPos;
     return low <= high ? [low, high] : [(low + high) / 2, (low + high) / 2];
   };
-  const [lowX, highX] = range(box.minX, box.maxX, halfW, car.x);
-  const [lowY, highY] = range(box.minY, box.maxY, halfH, car.y);
+  const [lowX, highX] = range(box.minX, box.maxX, halfW, car.x, shiftX);
+  const [lowY, highY] = range(box.minY, box.maxY, halfH, car.y, shiftY);
   let goalX = lead.x, goalY = lead.y;
   if (reversing) {
     // the room left on each side, and the rear (behind the cab) is where it is spent
