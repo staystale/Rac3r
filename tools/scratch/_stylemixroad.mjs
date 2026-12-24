@@ -29,7 +29,7 @@ try {
       { ai: 0, road, scenery: 'countryside', traffic, trafficStyle: style }), [ROAD, preset, TRAFFIC]);
     await page.waitForTimeout(2000);
     const sum = { van: 0, rig: 0, bus: 0, quick: 0, other: 0 };
-    let samples = 0, best = -1;
+    let samples = 0, best = 0;
     for (let t = 0; t < SECONDS; t += 0.5) {
       const got = await page.evaluate(([view, classes]) => {
         const game = window.__game, car = game.car, out = { van: 0, rig: 0, bus: 0, quick: 0,
@@ -46,7 +46,7 @@ try {
       }, [VIEW, CLASSES]);
       for (const key of Object.keys(sum)) sum[key] += got[key];
       samples++;
-      if (process.env.SHOT && mode === '1' && preset === 'Mbus' && got.bus > best) {
+      if (process.env.SHOT && mode === '1' && preset === 'Mbus' && t > 10 && got.bus > best) {
         best = got.bus;
         await page.screenshot({ path: `${process.env.SHOT}/stylemix-${ROAD}-buses.png` });
       }
