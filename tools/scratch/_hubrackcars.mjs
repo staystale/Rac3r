@@ -95,6 +95,8 @@ try {
     await context.close();
   }
   console.log('page errors: ' + errors.length + ' ' + errors.join(' ; '));
+} catch (err) {
+  console.log('SCRIPT ERROR', err);
 } finally {
   await browser.close();
   process.exit(0);
