@@ -111,3 +111,26 @@ deals (story/stickerdeals.ts) and the rep tiers (LOCAL, NATIONAL, BIG, TOP) are 
    new cars; the batches land for step 5.
 10. The unlock rep numbers and the ramp bands above: use as a start, tune from the phone test?
     Rec: yes.
+
+## 6. OWNER ANSWERS 12-24 (these override the recommendations above)
+
+1. CHAMPIONSHIPS ARE FIXED EVENTS: e.g. amateurs in cheap hatches around one UK circuit, or a
+   championship of that around a few tracks; the same again for other car brackets with a
+   different mix of tracks and track lengths. DRIVER BEHAVIOUR is set PER EVENT by what the event
+   is meant to be (locals, aggressive, pros, amateurs, or mixes across the grid) - on top of the
+   story difficulty, and still a gradient through the career so things slowly get harder.
+2. ENTRY FEE once for the series; prize money still paid per race.
+3. MANY EVENTS OPEN AT ONCE, none compulsory; if you don't own a suitable car, come back later
+   when you can afford one.
+4. CHAMPIONSHIP BONUS yes (1.5 x a win at that tier, on the last round); sponsors pay a
+   championship bonus too.
+5. ARDS: field average x 1.15 OK; maybe 3 test circuits rather than 5.
+6. NEXT SEASON (a re-run of an event you already raced and accepted): prize money about 50 %;
+   rep from an event is claimed ONCE - on a re-run only a small rep gain, and only if you place
+   better than before.
+7. TEAM SEATS: you don't buy the car, but you still pay repairs. After championships/events teams
+   offer their cars slightly cheap as DIRECT OFFERS to you; other teams' cars also show up on
+   the Flogger and other selling platforms (more platforms to build).
+8. TRACK DAYS bill damage; no fee, no prize.
+9. Starter events before the missing car batches: OK.
+10. Unlock rep numbers: re-asked in plain words.
