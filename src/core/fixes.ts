@@ -531,6 +531,10 @@ export const FIX = {
   // right-hand road (GETAWAY STOCKHOLM, mirrored) the shop stands behind the forecourt, not on the
   // carriageway; off, they are turned as for a left-hand road
   stationfix: atLoad('stationfix'),
+  // ?garageslip=1: the dual carriageway's roadside garages have a slip road out - a lane beside the
+  // road the cars leaving build speed along before they join (highway/laybys.ts SLIP_RUN_M,
+  // ai/trafficFuel.ts); off, a lay-by's taper
+  garageslip: atLoad('garageslip'),
   // ?hwbonus=1 (owner 12-24: a time bonus): each solo Story highway run has a TARGET TIME (shown on
   // its panel, story/highwayrun.ts targetOf) and a finish under it adds +25 % of the pay, +50 % at
   // 10 % or more under it, +100 % at 20 % or more under, as its own bank line "Time bonus - NAME"

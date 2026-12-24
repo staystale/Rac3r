@@ -15,7 +15,8 @@ import { byStation } from './desertplan.ts';
 import { keepOut } from './cuts.ts';
 import { hash01, layStation } from './stations.ts';
 import { STEP } from './presets.ts';
-import type { Point } from '../world/types.ts';
+import { FIX } from '../core/fixes.ts';
+import type { Point, Prop } from '../world/types.ts';
 import { cityOpenSpan } from './cityplan.ts';
 import type { DressCtx, HwLevel } from './hwtypes.ts';
 
@@ -40,6 +41,14 @@ const STATION_EVERY = [2000, 3000], STATION_FIRST_M = 500;
 const FAR_STATION_M = 1200;
 const STATION_FLAT_M = 34, STATION_TAPER_M = 20, STATION_DEEP_M = 28, STATION_RESET_M = 2.5;
 const STATION_HALF_M = STATION_FLAT_M / 2 + STATION_TAPER_M;
+// a station's SLIP ROAD OUT (?garageslip): past the forecourt's taper a lane SLIP_WIDE_M wide for
+// SLIP_RUN_M (a car pulling away at 2 m/s^2 reaches about 85 km/h along it), then SLIP_END_M
+// narrowing to the road; its far end from the station's middle, m (short of the next lay-by:
+// GAP_MIN less a station's half)
+const SLIP_WIDE_M = 4.2, SLIP_RUN_M = 105, SLIP_END_M = 45;
+const SLIP_FAR_M = STATION_HALF_M + SLIP_RUN_M + SLIP_END_M;
+// m past the station's middle its lane runs to, and the broken line beside it
+const SLIP_LINE_TILL_M = STATION_HALF_M + SLIP_RUN_M;
 
 /**
  * A road side's lay-bys: their middles so far (ascending), which are laid, which are stations
@@ -69,6 +78,24 @@ const stationsOn = (level: HwLevel, side: number) => level._cfg.theme !== 'canyo
   && !level._cfg.walls && (side < 0 || level._cfg.oncoming === 'lane');
 
 /**
+ * Whether a road's stations have a slip road out: our side of a road with a central reservation.
+ * @param level the highway level
+ * @param side -1 / +1
+ * @returns true when they do
+ */
+const slipsOn = (level: HwLevel, side: number) => FIX.garageslip && side < 0
+  && stationsOn(level, side) && level._cfg.oncoming === 'carriageway';
+
+/**
+ * How far past its middle the slip road out of a road's stations ends.
+ * @param level the highway level
+ * @returns m its lane runs to and m it is gone by, or null: no slip roads
+ */
+export const stationSlip = (level: HwLevel):
+  { laneTill: number; end: number; wide: number } | null => (laybysOn(level) && slipsOn(level, -1)
+  ? { laneTill: SLIP_LINE_TILL_M, end: SLIP_FAR_M, wide: SLIP_WIDE_M } : null);
+
+/**
  * The m either side of a lay-by's middle it can reach on a road side.
  * @param level the highway level
  * @param side -1 / +1
@@ -76,6 +103,32 @@ const stationsOn = (level: HwLevel, side: number) => level._cfg.theme !== 'canyo
  */
 const reachOf = (level: HwLevel, side: number) => (stationsOn(level, side)
   ? Math.max(HALF_M, STATION_HALF_M) : HALF_M);
+
+/**
+ * Whether a lay-by's ground is open at a middle: not over Deaf Valley's gorge or by its station,
+ * not on the city's water, tunnels, cuttings or embankments.
+ * @param level the highway level
+ * @param mid its middle, m
+ * @param side -1 / +1
+ * @returns open
+ */
+function isOpenAt(level: HwLevel, mid: number, side: number): boolean {
+  const seed = level._hw.seed, theme = level._cfg.theme;
+  if (theme === 'city') return cityOpenSpan(mid - STATION_HALF_M, mid + STATION_HALF_M, seed);
+  return theme !== 'canyon' || [-HALF_M, 0, HALF_M].every((along) => !gorgeAt(mid + along, side,
+    seed) && !byStation(mid + along, side, seed));
+}
+
+/**
+ * Whether a station at a middle has open ground for its slip road out (none on this road: yes).
+ * @param level the highway level
+ * @param mid its middle, m
+ * @param side -1 / +1
+ * @returns room
+ */
+const hasSlipRoom = (level: HwLevel, mid: number, side: number): boolean =>
+  level._cfg.theme !== 'city' || !slipsOn(level, side)
+    || cityOpenSpan(mid, mid + SLIP_FAR_M, level._hw.seed);
 
 /**
  * A road side's plan of lay-bys, laid out to past a road distance.
@@ -86,8 +139,8 @@ const reachOf = (level: HwLevel, side: number) => (stationsOn(level, side)
  */
 function planTo(level: HwLevel, dist: number, side: number): Plan {
   const seed = level._hw.seed, canyon = level._cfg.theme === 'canyon',
-    city = level._cfg.theme === 'city', stations = stationsOn(level, side),
-    key = `${seed}:${level._cfg.theme ?? ''}:${side}:${stations}`;
+    stations = stationsOn(level, side),
+    key = `${seed}:${level._cfg.theme ?? ''}:${side}:${stations}:${slipsOn(level, side)}`;
   let plan = PLANS.get(key);
   if (!plan) PLANS.set(key, plan = { mids: [], open: [], station: [],
     lastStation: STATION_FIRST_M + (side < 0 ? 0 : FAR_STATION_M) - STATION_EVERY[0],
@@ -99,14 +152,13 @@ function planTo(level: HwLevel, dist: number, side: number): Plan {
     // (none over a gorge falling away on that side: Deaf Valley's high road; none by a petrol
     // station - MEASURED, _desertroom.mjs: their keep-out stopped 2 stations in 3)
     // (the city's: none off its water, tunnels, cuttings or embankments - a station's reach)
-    const open = city ? cityOpenSpan(mid - STATION_HALF_M, mid + STATION_HALF_M, seed)
-      : !canyon || [-HALF_M, 0, HALF_M].every((along) => !gorgeAt(mid + along, side,
-        seed) && !byStation(mid + along, side, seed));
+    const open = isOpenAt(level, mid, side);
     plan.mids.push(mid);
     plan.open.push(open);
     // (a station when the last is far enough behind - its gap by the road's seed)
     const station = stations && open && mid - plan.lastStation >= STATION_EVERY[0]
-      + hash01(mid + side * 101, seed) * (STATION_EVERY[1] - STATION_EVERY[0]);
+      + hash01(mid + side * 101, seed) * (STATION_EVERY[1] - STATION_EVERY[0])
+      && hasSlipRoom(level, mid, side);
     if (station) plan.lastStation = mid;
     plan.station.push(station);
     // (Deaf Valley's oftener - CANYON_GAP)
@@ -132,6 +184,21 @@ function lastAtOrBefore(mids: number[], dist: number): number {
 }
 
 /**
+ * Whether a station's slip road out runs along any of a stretch of our side (an exit, its signs or
+ * a river's parapets are laid clear of it).
+ * @param level the highway level
+ * @param from road distance, m
+ * @param till road distance, m
+ * @returns one does
+ */
+export function isGarageSlipBeside(level: HwLevel, from: number, till: number): boolean {
+  if (!stationSlip(level)) return false;
+  const plan = planTo(level, till, -1);
+  return plan.mids.some((mid, i) => plan.station[i] && plan.open[i] && mid - STATION_HALF_M < till
+    && mid + SLIP_FAR_M > from);
+}
+
+/**
  * The extra tarmac on a side at a road distance: DEEP_M in a lay-by's flat, tapering in and out.
  * @param level the highway level
  * @param dist road distance, m
@@ -140,6 +207,22 @@ function lastAtOrBefore(mids: number[], dist: number): number {
  */
 export function bayOut(level: HwLevel, dist: number, side = -1): number {
   return bayHere(level, dist, side)?.out ?? 0;
+}
+
+/**
+ * The tarmac past the road's edge ahead of a station's middle with a slip road out: the forecourt,
+ * tapering to the slip's lane, the lane, narrowing to the road.
+ * @param from m past the station's middle
+ * @param deep the forecourt's depth, m
+ * @returns m past the road edge
+ */
+function slipOut(from: number, deep: number): number {
+  if (from <= STATION_FLAT_M / 2) return deep;
+  if (from <= STATION_HALF_M) {
+    const frac = 1 - (from - STATION_FLAT_M / 2) / STATION_TAPER_M;
+    return SLIP_WIDE_M + (deep - SLIP_WIDE_M) * frac * frac * (3 - 2 * frac);
+  }
+  return SLIP_WIDE_M * Math.min(1, Math.max(0, (SLIP_FAR_M - from) / SLIP_END_M));
 }
 
 /**
@@ -161,6 +244,10 @@ export function bayHere(level: HwLevel, dist: number, side = -1): { out: number;
   const station = plan.station[i], mid = plan.mids[i], from = Math.abs(dist - mid);
   const [flat, taper, deep] = station ? [STATION_FLAT_M, STATION_TAPER_M, STATION_DEEP_M]
     : [FLAT_M, TAPER_M, DEEP_M];
+  if (station && dist > mid && slipsOn(level, side)) {
+    const slip = slipOut(from, deep);
+    return slip > 0 ? { out: slip, mid, station } : null;
+  }
   if (from > flat / 2 + taper) return null;
   if (from <= flat / 2) return { out: deep, mid, station };
   const frac = 1 - (from - flat / 2) / taper;
@@ -212,9 +299,16 @@ export function layLaybys(ctx: DressCtx) {
       const here = bayHere(level, road[i].s, side), out = here ? here.out : 0;
       if (!here || out <= 0.05) { flush(); continue; }
       run.push(i);
-      concrete = here.station;
+      const isYard = here.station && !isOnSlip(level, side, road[i].s - here.mid);
+      // (the forecourt's concrete ends where the slip's tarmac begins, at a shared point)
+      if (isYard !== concrete && run.length > 1) {
+        flush();
+        run.push(i);
+      }
+      concrete = isYard;
+      if (here.station) slipLine(ctx, i, side, road[i].s - here.mid);
       // (a station's shop, pumps and canopy at its middle - highway/stations.ts)
-      if (here.station && i >= firstIdx && road[i].s <= here.mid && here.mid < road[i].s + STEP)
+      if (here.station && i >= firstIdx && isPointAt(road[i].s, here.mid))
         layStation(ctx, i, side, STATION_HALF_M);
       if ((i - firstIdx) % 3 === 0) {
         const pos = pointAt(i, side * (halfWidth + out / 2));
@@ -224,6 +318,42 @@ export function layLaybys(ctx: DressCtx) {
     }
     flush();
   }
+}
+
+/**
+ * Whether a point past a station's middle is on its slip road, past the forecourt.
+ * @param level the highway level
+ * @param side -1 / +1
+ * @param past m past the station's middle
+ * @returns on it
+ */
+const isOnSlip = (level: HwLevel, side: number, past: number) => past > STATION_HALF_M
+  && slipsOn(level, side);
+
+/**
+ * Whether a spot is at a road point: from it up to the next.
+ * @param pointS the point's road distance, m
+ * @param dist the spot's, m
+ * @returns at it
+ */
+const isPointAt = (pointS: number, dist: number) => pointS <= dist && dist < pointS + STEP;
+
+/**
+ * One dash of the broken line between the road's nearside lane and a station's slip road, every
+ * other road point along its lane.
+ * @param ctx the dress context
+ * @param i the road point
+ * @param side -1 / +1
+ * @param past m past the station's middle
+ */
+function slipLine(ctx: DressCtx, i: number, side: number, past: number) {
+  if (!isOnSlip(ctx.level, side, past) || past > SLIP_LINE_TILL_M || i < ctx.firstIdx
+    || Math.round(ctx.road[i].s / STEP) % 2 || i + 1 >= ctx.road.length) return;
+  const from = ctx.pointAt(i, side * ctx.halfWidth),
+    next = ctx.pointAt(i + 1, side * ctx.halfWidth);
+  // (a slip road's line, no wider than itself: one stroke)
+  ctx.level.props.push({ kind: 'slip', line: [[from.x, from.y], [next.x, next.y]], w: 0.6,
+    nose: false, x: from.x, y: from.y, _s: ctx.road[i].s } as unknown as Prop);
 }
 
 /**

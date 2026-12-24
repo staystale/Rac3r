@@ -396,7 +396,8 @@ export function highwayGuard(level: HwLevel, car: HwCar, dt: number) {
     state.offT = 0;
     state.warn = null;
     state.tookExit = false;
-    return exitTaken ? "EXIT TAKEN — BACK TO THE MOTORWAY" : "OFF THE MOTORWAY — RESET";
+    const road = level.roadType === 'motorway' ? 'MOTORWAY' : 'ROAD';
+    return exitTaken ? `EXIT TAKEN — BACK TO THE ${road}` : `OFF THE ${road} — RESET`;
   }
   return null;
 }

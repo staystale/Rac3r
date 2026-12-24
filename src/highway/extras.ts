@@ -8,7 +8,7 @@ import { blocked, isSignClear, keepOut, addCut, sideStep, approaches, river, SLI
   SLIP_DEG, SLIP_W, PIER, SLIP_LONG, SIDE_RUN } from "./cuts.ts";
 import type { Prop, Point, Lane } from '../world/types.ts';
 import type { HwPoint, HwPose, HwState, HwLevel, Stamp, Bridge } from './hwtypes.ts';
-import { laybysOn } from './laybys.ts';
+import { isGarageSlipBeside, laybysOn } from './laybys.ts';
 import { layServices, newServices, servicesDue as yardDue, servicesOut } from './stations.ts';
 import { SIDE_OUT } from './cuts.ts';
 import { gorgeAt } from './gorge.ts';
@@ -657,7 +657,7 @@ export function extras(level: HwLevel, i: number, dist: number, pointAt: (i: num
   }
   // OFF-SLIP: needs 60 m of straight before (signs) and 150 m after; never while the side road is
   // running
-  if (slipDue(state, road, i, dist)) {
+  if (slipDue(state, road, i, dist) && !isGarageSlipBeside(level, dist - 190, dist + 60)) {
     buildSlip(level, i, dist, pointAt, mark);
     return;
   }
@@ -665,8 +665,9 @@ export function extras(level: HwLevel, i: number, dist: number, pointAt: (i: num
   // beside the motorway.
   // (a few of the bridges a junction - laid back over the road just dressed, its
   // on-slip joining here: the road ahead is not built yet)
-  if (bridgeDue(state, road, i, dist) && tryJunction(level, i, pointAt, mark)) return;
-  if (bridgeDue(state, road, i, dist)) {
+  if (bridgeDue(state, road, i, dist) && !isGarageSlipBeside(level, dist - 340, dist + 40)
+    && tryJunction(level, i, pointAt, mark)) return;
+  if (bridgeDue(state, road, i, dist) && !isGarageSlipBeside(level, dist - 40, dist + 40)) {
     buildBridge(level, i, dist, pointAt, mark);
     return;
   }

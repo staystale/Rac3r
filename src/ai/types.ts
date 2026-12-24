@@ -498,7 +498,10 @@ export interface TrafficRacer {
 export interface TrafficBroke { stopOff: number; v: number; off: number; stopped: boolean;
   // a stop for fuel (ai/trafficFuel.ts) - the pumps' road s, s left there,
   // pulling out
-  at?: number; wait?: number; out?: boolean }
+  at?: number; wait?: number; out?: boolean;
+  // joining from the garage's slip road (ai/trafficGarageSlip.ts): m past the station it began,
+  // m of road it takes
+  joinAt?: number; joinM?: number }
 
 // Everyone on the road in road coordinates (stepTraffic): along, sideways, speed along.
 export interface TrafficEnt {

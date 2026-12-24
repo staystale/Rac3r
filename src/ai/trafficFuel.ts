@@ -17,6 +17,7 @@ import { carryKinematic, drivePhysics } from './trafficPhys.ts';
 import { cruise, setSpeed } from './trafficSpawn.ts';
 import { roadsideFree } from './trafficBreak.ts';
 import type { TrafficCar, TrafficEnt } from './types.ts';
+import { slipAhead, stepSlip } from './trafficGarageSlip.ts';
 import { START_S, isStanding, parkCar, standingInput, tickStanding } from './standing.ts';
 
 // of the cars put back ahead by a station, the share already at its pumps
@@ -170,12 +171,15 @@ const eased = (share: number) => {
  * A fuel stop's offset and speed for the step: in - slowing to IN_MS by the forecourt, eased across
  * it, braking to the pump; at the pump - waiting, then out once the lane is clear; out - pulling
  * away, eased back across into the nearside lane, done there.
+ * @param ctx the traffic
  * @param slot the car (its broke: the stop)
  * @param env the step's road
  * @returns true when it is back in the lane (the stop over)
  */
-function stepStop(slot: TrafficCar, env: DriveEnv): boolean {
+function stepStop(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): boolean {
   const stop = slot.broke!, toGo = stop.at! - slot.s, lane = env.centres[0];
+  const slip = slipAhead(ctx, stop);
+  if (stop.out && slip) return stepSlip(slot, env, slip);
   if (stop.out) {
     const share = eased((-toGo - ACROSS_M) / (TAPER_M - ACROSS_M));
     stop.off = stop.stopOff + (lane - stop.stopOff) * share;
@@ -183,10 +187,12 @@ function stepStop(slot: TrafficCar, env: DriveEnv): boolean {
     return share >= 1;
   }
   if (stop.stopped) {
-    // (its engine is off; the timer wakes it once the lane is clear, then 1 s to start)
+    // (its engine is off; the timer wakes it once the lane is clear - with a slip road out at once:
+    // it looks as it joins - then 1 s to start)
     stop.v = 0;
     // (parked at the end of this step, once: until then it waits)
-    if (isStanding(slot.car) && tickStanding(slot.car, env.dt, laneFree(slot, env)) === 'driving') {
+    if (isStanding(slot.car) && tickStanding(slot.car, env.dt, !!slip || laneFree(slot, env))
+      === 'driving') {
       stop.out = true;
       stop.stopped = false;
     }
@@ -211,7 +217,7 @@ function stepStop(slot: TrafficCar, env: DriveEnv): boolean {
  * @param speed its speed, m/s
  */
 export function driveFuelStop(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, speed: number) {
-  const stop = slot.broke!, done = stepStop(slot, env);
+  const stop = slot.broke!, done = stepStop(ctx, slot, env);
   slot.laneOff = stop.off;
   slot.laneT = slot.lane;
   slot.bias = 0;
