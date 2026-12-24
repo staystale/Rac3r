@@ -155,6 +155,7 @@ function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): 
     power: skill < 0.5 ? 1 - (1 - WEAK_POWER) * (0.5 - skill) / 0.5 : 1,
     // (the PACE dial, the whole field's speed plan - ai/tune.ts)
     paceK: paceOf(tune.pace ?? 0.5),
+    ...(FIX.careerramp && tune.ceilPace ? { paceCeil: tune.ceilPace } : {}),
     seed: rngState,
   };
 }

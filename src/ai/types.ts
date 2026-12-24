@@ -44,6 +44,7 @@ export interface Traits {
   brakeGain?: number;
   // (?wideline) the skill share 0..1 (0 at skill 0.3, 1 at 1.0)
   brakeShare?: number;
+  paceCeil?: number;   // ?careerramp: the ceiling difficulty's base pace (ai/driverPedals.ts)
   paceK?: number;    // its speed plan's corner and braking grip x this (ai/tune.ts PACE)
   power?: number;    // its engine power share (a weak driver gives a little away)
 }

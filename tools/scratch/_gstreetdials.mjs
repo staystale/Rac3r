@@ -32,7 +32,8 @@ try {
     const totals = { leader: 0, median: 0, last: 0, hurt: 0, hits: 0 };
     for (const SEED of SEEDS) {
     const page = await openPage(browser, server.url, level, errors,
-      onRoad ? '&skip=world,ground,car&autopilot=1' : '&skip=world,ground,car');
+      (onRoad ? '&skip=world,ground,car&autopilot=1' : '&skip=world,ground,car')
+      + (process.env.GD_NOCAP ? '' : '&careerramp=1'));
     await page.evaluate(() => {
       dispatchEvent(new KeyboardEvent('keydown', { key: 'x' }));
       window.__rt.step(10);
@@ -52,6 +53,7 @@ try {
           traits.DIFFICULTIES[row][key] = floor[key] + (top[key] - floor[key]) * share;
         }
         const low = { skill: 0.12 + 0.06 * row, pace: 0.3, mistakes: 0.85, aggression: 0.25, risk: 0.3 };
+        dials.ceilPace = top.pace;
         for (const key of Object.keys(low)) dials[key] = low[key] + (dials[key] - low[key]) * share;
       } else if (arg.dial !== 'none' && arg.dial !== 'diff') dials[arg.dial] = arg.value;
       const opts = { ai: arg.rivals, diff: row, aiCars: 'class', aiTune: dials };

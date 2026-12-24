@@ -731,4 +731,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'rivals of a very different class, a race that never ends, names that are real drivers, '
       + 'anything different with the switch off.',
   },
+  {
+    id: 'careerramp',
+    name: 'Career ramp: road pace cap (?careerramp)',
+    added: '2026-12-24',
+    where: 'tools/scratch/_gstreetdials.mjs (the ramp dial); no menu yet',
+    try: 'A road field whose traits carry a ceiling pace above its own is held to a share of what '
+      + 'a car reaches: at the floor row the median distance in 60 s is visibly lower and the '
+      + 'field more spread than at the ceiling row.',
+    wrong: 'Any change with the switch off, or at the ceiling row (it must race as before).',
+  },
 ];
