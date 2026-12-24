@@ -1118,9 +1118,9 @@ check('hwbonus: the results settlement carries the time, target and bonus inside
     + ' (the rack starts 44.3)', overlaps === 0 && unplaced === 0 && deepest < 44.3);
 }
 
-{
-  // ?storypaint (run with STORYPAINT=1 STORYHUB=1 STORY=1): a Story car's paint and stickers are its
-  // own, apart from Test mode's profile.livery, both ways
+// ?storypaint (only with STORYPAINT=1 STORYHUB=1 STORY=1, as the switch needs them): a Story car's
+// paint and stickers are its own, apart from Test mode's profile.livery, both ways
+if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.env.STORY === '1') {
   const paintSave = S.newSave('game');
   S.addOwnedCar(paintSave, 'hatch-rwd', 'good', stockLevels('hatch-rwd'));
   const fresh = paintSave.owned[0];
