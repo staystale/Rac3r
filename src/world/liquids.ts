@@ -41,8 +41,9 @@ export const LIQUID: Record<string, LiquidRule> = {
 // a tyre, the heat and the rain take them away one at a time, the cell goes with the last
 // (a wear cell's 1.5 m over the field's 0.5 m: render/glfield.ts CELL_SQ)
 const SQUARE_M = 0.5, SIDE = 3, PIECES = SIDE * SIDE;
-// each small square is full (2), thinned by a tyre (1) or gone (0)
-const FULL_LEVEL = 2, THIN_LEVEL = 1, LEVEL_BITS = 2, LEVEL_MASK = 3;
+// each small square is full (2), thinned by a tyre (1) or gone (0), or LAID (3) by a wheel's trail:
+// it looks full but loads no wheel
+const FULL_LEVEL = 2, THIN_LEVEL = 1, LAID_LEVEL = 3, LEVEL_BITS = 2, LEVEL_MASK = 3;
 const FULL = 0x2AAAA, TAG_SHIFT = PIECES * LEVEL_BITS;
 // a cell's small squares, 2 bits each (bits 0-17), and which liquid they are of (bits 18-19)
 const PIECES_OF = new WeakMap<WearCell, number>();
@@ -235,7 +236,7 @@ function laySquare(kind: string, x: number, y: number): void {
   if (cell.cover === kind) {
     const index = squareOf(cell, x, y);
     if (!pieceLevel(cell, index)) {
-      keepSquares(cell, withLevel(squaresLeft(cell), index, THIN_LEVEL));
+      keepSquares(cell, withLevel(squaresLeft(cell), index, LAID_LEVEL));
     }
     return;
   }
@@ -244,7 +245,7 @@ function laySquare(kind: string, x: number, y: number): void {
       current: 'wet' });
     wearDirty.push(cell);
   } else if (!spillOil(x, y, 1, kind) || isStain(cell) || cell.cover !== kind) return;
-  keepSquares(cell, THIN_LEVEL << squareOf(cell, x, y) * LEVEL_BITS);
+  keepSquares(cell, LAID_LEVEL << squareOf(cell, x, y) * LEVEL_BITS);
 }
 
 /**
