@@ -1147,7 +1147,7 @@ check('hwbonus: the results settlement carries the time, target and bonus inside
   paintSave.owned.push(oldCar);
   const moved = cars.storyDress(menu, 'hatch-rwd', 'c9');
   check('paint: a car from before takes the shared paint once, and no Test stickers',
-    moved.paint === '#00ffff' && !moved.stickers.doorR && !!oldCar.paint);
+    moved.paint === '#00ffff' && !moved.stickers?.doorR && !!oldCar.paint);
   testPaint['hatch-rwd'].paint = '#abcdef';
   check('paint: then it is the Story car\'s own', cars.storyDress(menu, 'hatch-rwd', 'c9').paint
     === '#00ffff');
