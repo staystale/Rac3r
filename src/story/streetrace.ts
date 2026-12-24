@@ -10,6 +10,9 @@ import { DIFF_PAY, OFFER_SLOTS, ROADS, SCENERY_REP, NAME_MAX, codeOf, offerTimin
   from './highwayrun.ts';
 import { seededRandom } from './storyday.ts';
 import { tuneOf } from '../ai/tune.ts';
+import { FIX } from '../core/fixes.ts';
+import { rampTune, fieldWords } from './careerramp.ts';
+import { payoutOf } from './payout.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -90,6 +93,8 @@ export interface StreetVersion extends HighwayVersion {
   spec: string;   // the class a car must be in to enter (its label), or '' for an OPEN race
   specIndex: number;   // that class's place in the class table (-1: open)
   skill: number;   // the rivals' SKILL dial (ai/tune.ts)
+  rampRep: number;   // the rep its field and pay were dealt at (?careerramp)
+  tune?: AiTune;   // ?careerramp: the field's dials, the career ramp's
   repLadder: number[];   // rep by place, for every place of the field
 }
 
@@ -101,10 +106,41 @@ export const isStreet = (version: HighwayVersion): version is StreetVersion =>
   (version as StreetVersion).street === true;
 
 /** What the save keeps of the street races: the offers finished and paid, by key. */
-export interface StreetState { done: number[]; paid: number[] }
+export interface StreetState { done: number[]; paid: number[]; dealt?: number[] }
 
 /** @returns the save's street record, empty when it has none */
 export const stateOf = (save: StorySave): StreetState => save.street ?? { done: [], paid: [] };
+
+/**
+ * The rep an offer's field was dealt at: the rep it was entered at (kept, so a race you paid for
+ * keeps its field as your rep rises), else your rep now.
+ * @param save the save
+ * @param key the offer's key
+ * @returns rep
+ */
+export function rampRepOf(save: StorySave, key: number): number {
+  const dealt = stateOf(save).dealt ?? [];
+  for (let index = 0; index + 1 < dealt.length; index += 2) {
+    if (dealt[index] === key) return dealt[index + 1];
+  }
+  return save.rep;
+}
+
+/**
+ * ?careerramp: an offer's field, words and pay from the career ramp and the shared payout rule.
+ * @param save the save
+ * @param key the offer's key
+ * @param diff the difficulty, 0..4
+ * @param rivals the cars against you
+ * @returns the fields it changes
+ */
+function rampPart(save: StorySave, key: number, diff: number, rivals: number) {
+  const rampRep = rampRepOf(save, key), tune = rampTune(diff, rampRep, key);
+  const words = fieldWords(diff, tune, rivals, key), pay = payoutOf(rampRep, rivals + 1);
+  return { rampRep, tune, skill: tune.skill, tier: words.skill + ' · ' + words.style,
+    paidPlaces: pay.paid, paidKind: (pay.paid >= rivals + 1 ? 'all' : 'half') as PaidKind,
+    ladder: pay.ladder, pay: pay.ladder[0] };
+}
 
 /**
  * The prize ladder: the winner's prize, falling steadily to LAST_PAID_SHARE of it at the last paid
@@ -243,13 +279,19 @@ StreetVersion {
   const hardness = Math.min(1, (rivals - RIVALS_MIN) / (RIVALS_MAX - RIVALS_MIN) * 0.5
     + traffic / 0.8 * 0.25 + (now.isNight ? 0.25 : 0));
   const repLadder = Array.from({ length: field }, (unused, i) => repAt(i + 1, field, hardness));
-  return { isFirst: false, key, expires, name: mood.name.slice(0, NAME_MAX), mood: mood.mood,
+  const made: StreetVersion = { isFirst: false, key, expires, name: mood.name.slice(0, NAME_MAX),
+    mood: mood.mood,
     finishCode: codeOf(length), km: length, road, scenery, traffic, litter,
     isNight: now.isNight, hour: now.hour, style: '', pay: prize, rep: repLadder[0],
     street: true, rivals, paidKind, paidPlaces, ladder: ladderOf(prize, paidPlaces),
     fee: Math.max(FEE_MIN, Math.round(prize * feeShare / MONEY_ROUND) * MONEY_ROUND),
     tier: tierOf(skill), spec: specClass ? classLabel(specClass) : '',
-    specIndex: specClass ? CAR_CLASSES.indexOf(specClass) : -1, skill, repLadder };
+    specIndex: specClass ? CAR_CLASSES.indexOf(specClass) : -1, skill, repLadder,
+    rampRep: save.rep };
+  if (!FIX.careerramp) return made;
+  const ramped = { ...made, ...rampPart(save, key, diff, rivals) };
+  return { ...ramped, fee: Math.max(FEE_MIN, Math.round(ramped.pay * feeShare / MONEY_ROUND)
+    * MONEY_ROUND) };
 }
 
 /**
@@ -276,7 +318,10 @@ export function takeFee(save: StorySave, version: StreetVersion): boolean {
   if (state.paid.includes(version.key)) return true;
   if (save.money < version.fee) return false;
   moveMoney(save, `Street race fee - ${version.name}`, -version.fee);
-  save.street = { ...state, paid: [...state.paid, version.key].slice(-STATE_KEPT) };
+  const dealt = FIX.careerramp ? [...(state.dealt ?? []), version.key, version.rampRep]
+    .slice(-STATE_KEPT * 2) : state.dealt;
+  save.street = { ...state, paid: [...state.paid, version.key].slice(-STATE_KEPT),
+    ...(dealt ? { dealt } : {}) };
   return true;
 }
 

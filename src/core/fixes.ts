@@ -316,7 +316,10 @@ export const FIX = {
   // ?careerramp=1 (owner 12-23 career difficulty ramp): a road driver whose pace is under its
   // difficulty's (traits.paceCeil, set by the ramp only) has its speed plan held to a share of
   // what a car reaches on the open road (ai/driverPedals.ts roadPaceCap), so a beginner field is
-  // visibly slower. Off, or without paceCeil, nothing changes
+  // visibly slower. With it the Story street races also get the CAREER RAMP (story/careerramp.ts:
+  // rivals from a beginner floor to the chosen difficulty by rep/1000, the field's words on the
+  // offer card) and the shared PAYOUT rule (story/payout.ts). Off, or without paceCeil, nothing
+  // changes
   careerramp: atLoad('careerramp'),
   // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same

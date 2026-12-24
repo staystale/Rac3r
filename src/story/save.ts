@@ -88,7 +88,7 @@ export interface StorySave {
   spum?: { day: number; bought: number[] };   // ?storymoney: today's part-worns already bought
   hw?: { done: number[] };   // ?storymoney: the highway offers finished (story/highwayrun.ts key)
   // ?streetraces: the street offers finished and paid (story/streetrace.ts key)
-  street?: { done: number[]; paid: number[] };
+  street?: { done: number[]; paid: number[]; dealt?: number[] };
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
   stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
 }
@@ -279,7 +279,10 @@ function toStreet(value: unknown): StorySave['street'] {
   const data = value as Record<string, unknown>;
   const keys = (list: unknown): number[] => (Array.isArray(list) ? list : []).filter(
     (key): key is number => Number.isInteger(key) && key >= 0).slice(-STREET_KEPT);
-  return { done: keys(data.done), paid: keys(data.paid) };
+  // (dealt: offer key, then the rep its field was dealt at, in pairs)
+  const dealt = keys(data.dealt);
+  return { done: keys(data.done), paid: keys(data.paid),
+    ...(dealt.length >= 2 ? { dealt: dealt.slice(0, dealt.length - (dealt.length % 2)) } : {}) };
 }
 
 /**

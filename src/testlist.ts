@@ -758,12 +758,16 @@ export const TEST_LIST: TestEntry[] = [
   },
   {
     id: 'careerramp',
-    name: 'Career ramp: road pace cap (?careerramp)',
+    name: 'Career ramp, field words, shared payout (?careerramp)',
     added: '2026-12-24',
-    where: 'tools/scratch/_gstreetdials.mjs (the ramp dial); no menu yet',
-    try: 'A road field whose traits carry a ceiling pace above its own is held to a share of what '
-      + 'a car reaches: at the floor row the median distance in 60 s is visibly lower and the '
-      + 'field more spread than at the ceiling row.',
-    wrong: 'Any change with the switch off, or at the ceiling row (it must race as before).',
+    where: 'Story link + &storymoney=1&storycosts=1&streetraces=1&careerramp=1: EVENTS, '
+      + 'STREET RACES',
+    try: 'Each offer card has a third line with the field in words (ROOKIES .. PROS, then CLEAN, '
+      + 'ROUGH or DIRTY). At rep 0 the rivals are slow and sloppy; at rep 1000 they are your '
+      + 'chosen difficulty. The prizes follow the rep: about 500 for a win at rep 0, 5,000 at '
+      + '500, 50,000 at 1000; early nearly all places pay, late the top third, with a podium '
+      + 'bonus. A race you paid the entry for keeps its field when your rep rises.',
+    wrong: 'A bigger field paying the winner less, the same words at rep 0 and 1000, a field '
+      + 'faster at rep 0 than at 1000, any change with the switch off.',
   },
 ];

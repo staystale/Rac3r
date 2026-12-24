@@ -3,6 +3,7 @@
 // tier, length, road, the declared paid places and their prizes, the entry fee, rep by place) with
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';
+import { FIX } from '../core/fixes.ts';
 import { hideMenu } from '../menu.ts';
 import { addFact, carToDrive } from './storyhwrun.ts';
 import { pane, rowButton } from './storyscreens.ts';
@@ -37,8 +38,8 @@ function offers(): StreetVersion[] {
  */
 function paidWords(version: StreetVersion): string {
   const field = version.rivals + 1;
-  return version.paidKind === 'all' ? 'ALL PAID' : (version.paidKind === 'top3'
-    ? 'TOP 3' : 'TOP ' + version.paidPlaces) + ' OF ' + field + ' PAID';
+  return version.paidPlaces >= field ? 'ALL PAID' : 'TOP ' + version.paidPlaces + ' OF ' + field
+    + ' PAID';
 }
 
 // the most characters the race line takes on a phone's card before it would wrap
@@ -89,10 +90,15 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
     + 'ANOTHER OF YOUR CARS IN THE GARAGE', 'sub');
   for (const version of list) {
     const why = reasons[list.indexOf(version)];
-    // (two short lines: the race, then the money)
-    rowButton(menu, panel, version.name, raceLine(version) + '\nWIN ' + pounds(version.pay)
-      + ' · ' + paidWords(version) + ' · ENTRY ' + pounds(version.fee),
+    // (short lines: the race, the money, with ?careerramp the field's words)
+    const card = rowButton(menu, panel, version.name, raceLine(version) + '\nWIN '
+      + pounds(version.pay)
+      + ' · ' + paidWords(version) + ' · ENTRY ' + pounds(version.fee)
+      + (FIX.careerramp ? '\n' + version.tier : ''),
     () => showStreetRace(menu, version, () => showStreetOffers(menu, back)), 'cat go pick', why);
+    // (a locked card's reason is its own third line, not a tag beside the text)
+    const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
+    if (tag && text) text.appendChild(tag);
   }
   addButton(menu, panel, '◀ BACK', back);
 }
@@ -112,7 +118,7 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
   hideMenu(menu);
   menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery,
     ai: version.rivals, diff, aiCars: 'class',
-    aiTune: streetTune(diff, save.rep),
+    aiTune: version.tune ?? streetTune(diff, save.rep),
     traffic: version.traffic, litter: version.litter, finish: version.finishCode, time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: (menu.profile.livery || {})[car.carId], story: { carUid: car.id, version } });
