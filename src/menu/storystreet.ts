@@ -3,7 +3,6 @@
 // tier, length, road, the declared paid places and their prizes, the entry fee, rep by place) with
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';
-import { FIX } from '../core/fixes.ts';
 import { hideMenu } from '../menu.ts';
 import { addDriversFact, addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
@@ -43,31 +42,16 @@ function paidWords(version: StreetVersion): string {
     + ' PAID';
 }
 
-// the most characters the race line takes on a phone's card before it would wrap
-const RACE_LINE_CHARS = 37;
-
 /**
- * The race line of an offer's card: the field, the length and the class (the word CLASS only
- * while the line still fits one line).
- * @param version the race
- * @returns the line
- */
-function raceLine(version: StreetVersion): string {
-  const base = version.rivals + ' RIVALS · ' + version.km + ' KM · ' + (version.spec || 'OPEN');
-  return base.length + 6 <= RACE_LINE_CHARS ? base + ' CLASS' : base;
-}
-
-/**
- * An offer card's lines: the race, the money, with ?careerramp the entry and the field's words
- * on a line of their own (the prizes there run to six figures).
+ * An offer card's lines, one fact each: the field and its paid places, the length, the class,
+ * the entry fee and the winner's prize.
  * @param version the race
  * @returns the lines, one per \n
  */
 function cardNote(version: StreetVersion): string {
-  const win = 'WIN ' + pounds(version.pay) + ' · ' + paidWords(version);
-  const entry = 'ENTRY ' + pounds(version.fee);
-  return raceLine(version) + '\n' + (FIX.careerramp ? win + '\n' + entry + ' · ' + version.tier
-    : win + ' · ' + entry);
+  return [version.rivals + ' RIVALS · ' + paidWords(version),
+    version.km + ' KM · ' + (version.spec || 'OPEN') + ' CLASS', 'ENTRY ' + pounds(version.fee),
+    'WIN ' + pounds(version.pay)].join('\n');
 }
 
 /**
@@ -155,9 +139,9 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
   addDriversFact(box, version);
   addFact(box, 'TIME OF DAY', (version.isNight ? 'NIGHT ' : 'DAY ') + hourText(version.hour));
   addFact(box, 'PAID PLACES', paidWords(version));
-  addFact(box, 'PRIZES', version.ladder.slice(0, 3).map((prize, i) => (i + 1) + ': '
-    + pounds(prize)).join('  ') + (version.paidPlaces > 3 ? '  ... LAST PAID: '
-    + pounds(version.ladder[version.paidPlaces - 1]) : ''));
+  addFact(box, 'PRIZES', '1ST ' + pounds(version.ladder[0]) + (version.paidPlaces > 1
+    ? ' · LAST PAID (P' + version.paidPlaces + ') ' + pounds(version.ladder[version.paidPlaces - 1])
+    : ''));
   addFact(box, 'ENTRY', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee));
   addFact(box, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
     version.repLadder.length - 1]);

@@ -167,8 +167,8 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   grid.style.cssText = 'display:grid;gap:6px;grid-template-columns:repeat('
     + (compact ? list.length : 1) + ',minmax(0,1fr))';
   for (const version of list) {
-    rowButton(menu, grid, version.name, version.km + ' KM · ' + pounds(version.pay) + ' · '
-      + timeLeft(version.expires) + ' LEFT', () => showRunPanel(menu, version,
+    rowButton(menu, grid, version.name, [version.km + ' KM', 'PAYS ' + pounds(version.pay),
+      timeLeft(version.expires) + ' LEFT'].join('\n'), () => showRunPanel(menu, version,
       () => showHighwayRun(menu, back)), 'cat go pick');
   }
   addButton(menu, panel, '◀ BACK', back);
