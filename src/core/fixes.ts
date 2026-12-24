@@ -483,4 +483,8 @@ export const FIX = {
   // along a lane for each pixel of the picture's resampling, so it seemed to slide as you zoom;
   // the band width, spacing and colours as they were; off, as it was
   steepsheen: atLoad('steepsheen'),
+  // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
+  // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main
+  // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event
+  homeclock: atLoad('homeclock'),
 };

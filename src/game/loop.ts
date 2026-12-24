@@ -190,7 +190,9 @@ function stepRestOfWorld(inp: CarInput) {
   if (news && shared.aiDiff === MOBILE_MODE)
     game.notice = { text: news.text, good: news.good, at: performance.now() };
   // the game clock: runs in an event, the sky follows it
-  stepClock(PHYSICS_STEP_SECONDS, shared.mode === 'session', WEATHER.rain);
+  // (?homeclock: it runs on the Story home screens too)
+  const atHome = FIX.homeclock && !!shared.hub && LEVEL.id === 'storyhub';
+  stepClock(PHYSICS_STEP_SECONDS, shared.mode === 'session' || atHome, WEATHER.rain);
   stepPuddles(PHYSICS_STEP_SECONDS);
   stepCoverField(PHYSICS_STEP_SECONDS);
   // oil next to water runs into it (world/oil.ts)

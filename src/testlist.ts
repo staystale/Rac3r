@@ -12,6 +12,11 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'homeclock', added: '2026-12-24', name: 'The clock runs at home (?homeclock=1)',
+    where: 'Test link + &story=1&storyhub=1&homeclock=1: STORY, your home',
+    try: 'Stay on the home: the home strip clock moves one game minute every 2.5 seconds and the '
+      + 'sky follows. Leave to the main menu: it stands still.',
+    wrong: 'A frozen home clock, a clock moving on the main menu, Test mode or settings.' },
   {
     id: 'ailongcall',
     added: '2026-12-23',
