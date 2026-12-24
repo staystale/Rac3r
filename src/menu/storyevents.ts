@@ -146,6 +146,18 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
 }
 
 /**
+ * One fact row whose label stays on one line (the value wraps instead).
+ * @param box the facts list
+ * @param name the label
+ * @param value the words
+ */
+function addEventFact(box: HTMLElement, name: string, value: string): void {
+  const label = addFact(box, name, value).previousElementSibling as HTMLElement;
+  label.style.whiteSpace = 'nowrap';
+  label.style.flexShrink = '0';
+}
+
+/**
  * The facts of the rounds: each round's venue and its laps.
  * @param box the facts list
  * @param event the event
@@ -154,7 +166,7 @@ function addRoundFacts(box: HTMLElement, event: StoryEvent): void {
   event.venues.forEach((venueId, index) => {
     const length = LAP_METRES[venueId], laps = lapsOf(event, venueId);
     const how = laps > 1 ? laps + ' LAPS' : 'ONE RUN';
-    addFact(box, 'ROUND ' + (index + 1), venueName(venueId) + ' · ' + (length
+    addEventFact(box, 'ROUND ' + (index + 1), venueName(venueId) + ' · ' + (length
       ? Math.round(length) + ' M · ' : '') + how);
   });
 }
@@ -169,14 +181,14 @@ function addMoneyFacts(box: HTMLElement, event: StoryEvent, rep: number): void {
   const money = eventMoney(event, rep);
   if (money.pay) {
     const ladder = money.pay.ladder;
-    addFact(box, 'ENTRY', pounds(money.fee) + ' ONCE FOR THE SERIES');
-    addFact(box, 'PRIZE', 'A ROUND: 1ST ' + pounds(ladder[0]) + ' · LAST PAID (PLACE '
+    addEventFact(box, 'ENTRY', pounds(money.fee) + ' ONCE FOR THE SERIES');
+    addEventFact(box, 'PRIZE', 'A ROUND: 1ST ' + pounds(ladder[0]) + ' · LAST PAID (PLACE '
       + ladder.length + ') ' + pounds(ladder[ladder.length - 1]));
-    addFact(box, 'PAID PLACES', money.pay.paid + ' OF ' + money.field);
-    if (event.venues.length > 1) addFact(box, 'BONUS', pounds(money.bonus)
+    addEventFact(box, 'PAID PLACES', money.pay.paid + ' OF ' + money.field);
+    if (event.venues.length > 1) addEventFact(box, 'BONUS', pounds(money.bonus)
       + ' ON THE LAST ROUND');
-  } else addFact(box, 'ENTRY AND PRIZE', 'NONE');
-  addFact(box, 'OPENS', (event.licence === 'ards' ? 'ARDS LICENCE · ' : 'DRIVING LICENCE · ')
+  } else addEventFact(box, 'ENTRY AND PRIZE', 'NONE');
+  addEventFact(box, 'OPENS', (event.licence === 'ards' ? 'ARDS LICENCE · ' : 'DRIVING LICENCE · ')
     + 'REP ' + event.rep);
 }
 
@@ -196,12 +208,12 @@ export function showEventDetail(menu: Menu, event: StoryEvent, back: () => void)
   const facts = addElement(panel, 'div', '', 'picker');
   if (compact) fitShortScreen(panel, facts);
   addRoundFacts(facts, event);
-  addFact(facts, 'BRACKET', bracketWords(event) + (event.bands.length ? ' · '
+  addEventFact(facts, 'BRACKET', bracketWords(event) + (event.bands.length ? ' · '
     + poolOf(event).length + ' CARS' : ''));
-  if (event.rivals) addFact(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  if (event.rivals) addEventFact(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
   if (car) {
     const row = ROSTER.find((each) => each.id === car.carId);
-    addFact(facts, 'YOUR CAR', (row ? row.name : car.carId) + ' · ' + (!event.bands.length
+    addEventFact(facts, 'YOUR CAR', (row ? row.name : car.carId) + ' · ' + (!event.bands.length
       || fitsEvent(event, car.carId, car.levels) ? 'FITS' : 'NOT IN THIS BRACKET'));
   }
   addMoneyFacts(facts, event, save?.rep ?? 0);
