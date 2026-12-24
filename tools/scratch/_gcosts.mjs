@@ -21,7 +21,7 @@ const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&menu=1'
   + (MODE === 'street' || MODE === 'outside' ? '&streetraces=1' : '')
   + (process.env.GC_RAMP ? '&careerramp=1' : '');
 const LEVELS = { engine: 6, body: 4, suspension: 4, drivetrain: 4, quality: 8 };
-const MONEY = MODE === 'cantpay' || MODE === 'loan' ? 40 : 6000;
+const MONEY = Number(process.env.GC_MONEY) || (MODE === 'cantpay' || MODE === 'loan' ? 40 : 6000);
 const REP = Number(process.env.GC_REP || 20);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
