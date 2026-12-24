@@ -33,68 +33,74 @@ the real `payoutOf`: rep 0, 5 cars: £645 a win; rep 30, 12 cars: £890 (11 paid
 120, 15 cars: £1,450. A 4-round series dealt at rep 30: fee about £710, wins £3,560. Start money
 is £900-£3,000 (save.ts:15), so the first series suit only a cheap car.
 
-## 2. The first event list (steps 2-4): 18 events, wider brackets
+## 2. The first event list (steps 2-4): 19 events, wider brackets, similar-spec pools
 
 Notation: `LOCALS +2 AGGRESSIVE` = the rest LOCALS plus 2 AGGRESSIVE (kinds: section 3). BRACKET =
-adjacent bands of one type; the count is natives + builds (classMates), measured. The grid is
-min(rivals wanted, count - 1): the player's own model is EXCLUDED from the rivals (see the code
-gap below), so no repeat while rivals <= count - 1, up to RIVALS_MAX 20 (streetrace.ts:26).
-Spread = 0-100 km/h range in seconds of the bracket's cars (classcheck).
+adjacent bands of one type. POOL (owner 12-24: similar-spec cars race each other): the bracket's
+cars whose stock kW/t is within +-20 % of the bracket's median (`POOL_SPREAD`, events.ts), shown
+as kept/raw cars with the kW/t range; a car with no figure stays. The grid is min(rivals, pool - 1):
+the player's own model is EXCLUDED (code gap below). Checked in tools/storyeventscheck.mjs.
 
 STEP 2, TRACK DAY
-1. `trackday`: any owned car, any open venue, no bracket, no field; no fee, no prize; damage billed
+1. `trackday`: any owned car, any open venue, no field; no fee, no prize; damage billed
    (runcosts.ts); rep 0; +1 rep the first time per venue (a venue-id list in the save).
 
 STEP 3, STARTERS (driving licence; rep per the ladder)
-2. `mud-monday` MUD MONDAY AUTOGRASS: `grass-track` x3 (443 m); Hatch up to 1.4 L (1.2 L + 1.3-1.4
-   L) 21 cars, spread 8.4-17.3 s; AMATEURS +2 DIRTY; rep 0.
-3. `banger-bash` BANGER BASH: `grass-track` x2; Hatch City + up to 1.2 L, 19 cars; AMATEURS +1 DIRTY;
-   rep 0. SPREAD 9.2-36.4 s: the City cars (`citrone-2cv` `fyat-126` `trabunt-601` `fyat-500f`
-   `renolt-four`) would be last; cap the pool by kW/t (open point 3).
+2. `mud-monday` MUD MONDAY AUTOGRASS: `grass-track` x3 (443 m); Hatch up to 1.4 L; pool 15/21 (46-65
+   kW/t); 14 rivals; AMATEURS +2 DIRTY; rep 0.
+3. `banger-bash` BANGER BASH: `grass-track` x2; Hatch City + up to 1.2 L; pool 11/19 (42-60 kW/t:
+   the spread rule drops the City cars `citrone-2cv` `fyat-126` `trabunt-601` `fyat-500f` `renolt-
+   four` at 25-36 kW/t); 10 rivals; AMATEURS +1 DIRTY; rep 0.
 4. `squalls-sprint` SQUALLS SPRINT: `shelsley-squalls` (912 m), `prescot-free` (1032 m); Hatch
-   1.3-1.6 L, 13 cars (8.4-13.8 s); LOCALS +2 AMATEURS; rep 0. Stage start, section 8.
-5. `hilltop-hustle` HILLTOP HUSTLE: same two hills; Sports up to 2.0 L (`smurt-roadstar`
-   `honder-s800` + 1.5-1.6 L 4 + 2.0 L 6 e.g. `silica-st205`), 12 cars (5.9-14 s); LOCALS +2
-   AGGRESSIVE; rep 0.
+   1.3-1.6 L; pool 12/13 (56-78); 8 rivals; LOCALS +2 AMATEURS; rep 0. Stage start, section 8.
+5. `hilltop-hustle` HILLTOP HUSTLE: same hills; Sports up to 2.0 L (`smurt-roadstar` `honder-s800`
+   `mxfiver-na` `silica-st205` ...); pool 6/12 (100-139): 5 rivals, a 6-car grid, the one flagged
+   exception to 7-20; LOCALS +2 AGGRESSIVE; rep 0.
 6. `sheep-stages` SHEEP STAGES: `stage-llanfairsheepdip`, `stage-pen-y-cowpatt`, `sweaty-lamb`
-   (1.8-2.0 km); Hatch 1.5-1.6 L + Sport, 13 cars (6.9-11.7 s); LOCALS +2 AMATEURS; rep 150.
+   (1.8-2.0 km); Hatch 1.5-1.6 L + Sport; pool 11/13 (63-94); 9 rivals; LOCALS +2 AMATEURS; rep 150.
 7. `forest-fastlane` FOREST FAST LANE: `killder`, `stage-pen-y-cowpatt`, `sweaty-lamb`; Hatch
-   1.7-2.0 L, 21 cars (5.8-10 s); LOCALS +2 AGGRESSIVE; rep 150.
-8. `folk-friday` FOLK FRIDAY CROSS: `knobhill` (930 m), `croughedrx` (1255 m), `blightyrx` (1429
-   m); Estate 1.5-2.0 L (5+1+4 = 10) + Folkrace builds (`volvoh-240folk:folk` `sarb-900folk:folk`
-   `volvoh-740folk:folk` `folks-passatt20:folk`) = 14 cars, cheap family cars; AMATEURS +1 DIRTY;
-   ARDS + rep 20 (CLUB rallycross: low-powered cars). Estates are not the Folkrace type: an
-   exception to flag (open point 3).
-9. `club-cross-cup` CLUB CROSS CUP: `knobhill`, `slidden-hill` (1136 m), `pembreezyrx` (2045 m);
-   Hatch up to 1.4 L, 21 cars; AMATEURS +2 AGGRESSIVE; ARDS + rep 20 (CLUB tier).
-   (RX Lites, `olsbugs-rxlite`, one-make, 210 kW/t, is the 400-500 tier, not here.)
-10. `car-park-cup` CAR PARK CUP: `testcentre`; a skill event (cones, parking), no field; rep 0.
-11. `minimart-slide` MINIMART SLIDE: `ebisoo` (706 m) x2; drift Pro (8 builds, e.g. `drift-s13`),
-    judged by drift score (ai/driftScore.ts); rep 0 (the owner ladder is silent: open point 5).
+   1.7-2.0 L; pool 14/21 (84-122); 12 rivals; LOCALS +2 AGGRESSIVE; rep 150.
+8. `club-cross-cup` CLUB CROSS CUP: `knobhill` (930 m), `slidden-hill` (1136 m), `pembreezyrx`
+   (2045 m); Hatch up to 1.4 L; pool 15/21 (46-65); 14 rivals; AMATEURS +2 AGGRESSIVE; ARDS +
+   rep 20 (CLUB tier: low-powered cars). RX Lites (`olsbugs-rxlite`, 210 kW/t) is the 400-500 tier.
+9. FOLK RACE, a TYPE of its own (owner 12-24: replaces the old folk-friday; early cheap
+   rallycross with UPGRADED ROAD CARS classed as folk race, on real club rallycross tracks):
+   the class band is 68-87 kW/t, front or rear drive (the 4 builds `volvoh-240folk:folk`
+   `sarb-900folk:folk` `volvoh-740folk:folk` `folks-passatt20:folk`). PROPOSED road cars, each
+   below the band at stock and able to reach it (checked with `canReachBand`): `seat-ibiza`
+   `honder-jass` `darcia-sandyro` `nissun-mikra13` `fjord-fiestah` `fjord-kar` `madza-free`
+   `fjord-fokuss` `larder-kalina` `ashtray-j` `pugoat-306est` `darcia-loggan` `ordi-a4`
+   `volvoh-240folk` `volvoh-740folk` (53-67 kW/t at stock; 19 cars with the builds). Tracks:
+   a. `folk-friday` FOLK FRIDAY CROSS: `knobhill`, `croughedrx` (1255 m), `blightyrx` (1429 m);
+      12 rivals; AMATEURS +1 DIRTY; ARDS + rep 20.
+   b. `folk-sunday-cup` FOLK SUNDAY CUP: `slidden-hill`, `pembreezyrx`, `knobhill`; 14 rivals;
+      LOCALS +2 DIRTY; rep 100. All existing tracks; no new track is asked for.
+10. PARKING and DRIFT: open at rep 0 but CHALLENGING (owner 12-24): time-limited parking
+    challenges (Test Centre, `testcentre`) and drift events (`ebisoo`, drift Pro builds), a set
+    or required car. The owner approves EACH challenge, so step 1 lists `parking-challenges` and
+    `drift-events` as COMING cards with nothing defined (no names, venues or prizes invented).
 
 STEP 4, CIRCUIT CHAMPIONSHIPS (ARDS opens at rep 20; dearer-car series rep 100; fee once)
-12. `cheap-hatch-cup` CHEAP HATCH CUP: ONE circuit, `croughed-club` x4 (955 m); Hatch up to 1.4 L,
-    21 cars; AMATEURS +2 AGGRESSIVE; ARDS. (The owner's own example.)
-13. `supermini-series` SUPERMINI SERIES: `cadwallop-club` (1171 m), `snotterton-100` (786 m),
-    `dongington-national` (1599 m); Hatch 1.3-1.6 L, 13 cars; LOCALS +2 AGGRESSIVE; ARDS.
-14. `hot-hatch-trophy` HOT HATCH TROPHY: `brands-snatch-indy` (974 m), `snotterton-200` (1600 m),
-    `castle-cum` (1485 m), `thruston` (1892 m); Hatch 1.7-2.0 L, 21 cars; LOCALS +3 AGGRESSIVE +1
-    PROS; ARDS.
-15. `saloon-series` TIN-TOP SERIES: `dongington`, `sillystone-national`, `cadwallop`, `croughed`,
-    `pembreezy`; Saloon 2.0 L + over 2.0 L, 17 cars (6.2-11.2 s); LOCALS +3 DIRTY; rep 100.
-16. `big-hatch-challenge` BIG HATCH CHALLENGE: `brands-snatch` (1959 m), `sillystone` (2946 m),
-    `oultonpork` (2155 m), `anglesleazy` (1689 m); Hatch over 2.0 L, 15 cars (4.7-7.9 s); PROS +3
+11. `cheap-hatch-cup` CHEAP HATCH CUP: ONE circuit, `croughed-club` x4 (955 m); Hatch up to 1.4 L;
+    pool 15/21; 14 rivals; AMATEURS +2 AGGRESSIVE; ARDS. (The owner's own example.)
+12. `supermini-series` SUPERMINI SERIES: `cadwallop-club` (1171 m), `snotterton-100` (786 m),
+    `dongington-national` (1599 m); Hatch 1.3-1.6 L; pool 12/13; 9 rivals; LOCALS +2 AGGRESSIVE.
+13. `hot-hatch-trophy` HOT HATCH TROPHY: `brands-snatch-indy` (974 m), `snotterton-200` (1600 m),
+    `castle-cum` (1485 m), `thruston` (1892 m); Hatch 1.7-2.0 L; pool 14/21 (84-122); 12 rivals;
+    LOCALS +3 AGGRESSIVE +1 PROS; ARDS.
+14. `saloon-series` TIN-TOP SERIES: `dongington`, `sillystone-national`, `cadwallop`, `croughed`,
+    `pembreezy`; Saloon 2.0 L + over 2.0 L; pool 10/17 (76-100); 9 rivals; LOCALS +3 DIRTY; rep 100.
+15. `big-hatch-challenge` BIG HATCH CHALLENGE: `brands-snatch` (1959 m), `sillystone` (2946 m),
+    `oultonpork` (2155 m), `anglesleazy` (1689 m); Hatch over 2.0 L; pool 11/15; 10 rivals; PROS +3
     AGGRESSIVE +2 HOTHEADS; rep 100.
-17. `badge-sports-cup` BADGE SPORTS CUP: `goodwoody`, `oultonpork-island`, `snotterton`,
-    `dongington`; Sports 2.0 L + over 2.0 L, 15 cars (5-9.1 s); PROS +2 HOTHEADS; rep 100.
-18. `van-cup` VAN CUP (comic relief): `oultonpork-fosters`, `malarkey`, `blighty`,
+16. `badge-sports-cup` BADGE SPORTS CUP: `goodwoody`, `oultonpork-island`, `snotterton`,
+    `dongington`; Sports 2.0 L + over 2.0 L; pool 12/15; 10 rivals; PROS +2 HOTHEADS; rep 100.
+17. `van-cup` VAN CUP (comic relief): `oultonpork-fosters`, `malarkey`, `blighty`,
     `anglesleazy-national`; Van, 9 cars (`transfit-custom` `transfit-van` `transfit-swb`
     `transfit-lwb` `sprintah-w906` `vee-dub-transporta` `citrone-berlingoh` `vaxhaul-vivarro`
-    `fjord-connectt`); LOCALS +3 AMATEURS; ARDS.
+    `fjord-connectt`); 8 rivals; LOCALS +3 AMATEURS; ARDS.
+FUTURE (no data): a PORSCHE ONE-MAKE championship (owner 12-24), its cup cars come in a car batch.
 
-BRACKETS STILL THIN (alone; none used above, by design): Lightweight 4, Muscle 4, SUV 4 and 4,
-Estate over 2.0 L 4, Sports 1.5-1.6 L 4, Hatch 1.3-1.4 Sport 6, Sports 2.0 L 6 (the last in event
-17's 15), and every rally and rx class (0-4 natives, builds 2-12). Pad them or pool them.
 CODE GAP: `aiCarIds` (game/grid.ts:230-248) deals ONE class (`classMates`), keeps the player's
 own model in the pool, then repeats once it is used. Needs: a pool of several classes
 (`shared.aiPool`) and the own model removed. One function; it is the only dealer.
@@ -159,12 +165,14 @@ average best lap of a normal AI field x 1.15, measured offline with tools/aifiel
 prints each car's best lap) in the GIVEN car's class, stored as generated data like laplengths.ts;
 (c) the GIVEN car (owner answer 12): driven like a test drive (storyflogger.ts:250: a car you do
 not own, with its own levels, `testDrive: true`), so nothing enters the garage.
-THE GIVEN CAR (candidates; prices are used-market, good condition, carvalues.ts via `valueOfCar`):
-1. `wrz-awd` Subaroo WRZ, Saloon over 2.0 L Sport, £12,600: four-wheel drive, forgiving for a
-   clean lap. RECOMMENDED. 2. `bmv-em5` BMV Em5 E39, same class, £14,700: rear drive, a step harder.
-3. `nissun-skylane` Skylane 25GT-T, Sports over 2.0 L, £29,400: a coupe, the highest, a real
-   handful. All sit far above start money (£900-£3,000). HIRE FEE proposal: £50 once per test day
-   (about 2-5 % of start money); a crash or reset restarts free; no damage bill on the hired car.
+THE GIVEN CAR (candidates; used-market prices, good condition, `valueOfCar`; the owner picks):
+`wrz-awd` Subaroo WRZ, Saloon over 2.0 L Sport, £12,600, 138 kW/t, four-wheel drive, forgiving for a
+clean lap (my pick); `bmv-em5` BMV Em5 E39, £14,700, 164 kW/t, rear drive; `nissun-skylane` Skylane
+25GT-T coupe, £29,400, 142 kW/t; `porch-911-992` the Porsche (road Supercar), £189,000, 261 kW/t:
+the owner wants one among the candidates; the quickest by far, so the reference time must come from
+a field in the same class. All sit far above start money (£900-£3,000). The ARDS FEE is a plain
+LICENCE FEE like any other event or licence (owner 12-24; amount for the owner, proposal £50),
+not a hire fee; a crash or reset restarts free; damage to the given car is not billed.
 THE THREE CIRCUITS: `brands-snatch-indy` (974 m, shortest), `castle-cum` (1485 m, mid), `thruston`
 (1892 m, longest): all UK CIRCUIT (menu/tracks.ts:23-40). I did not inspect corner variety; the
 lap measurement and the owner's drive decide. Pass = all three, one clean lap each, any order.
@@ -206,11 +214,12 @@ Dakar stages, Estates, SUVs, Lightweight, Muscle, Sports 1.5-1.6 L.
 Taken: ARDS car GIVEN (section 5); season-2 fee half (section 4); wider brackets (section 2);
 hill climbs as stages (section 8); career feel (section 9).
 Open, each with a recommendation:
-3. BRACKET EDGES: `banger-bash` (City against 1.2 L) and `folk-friday` (estates with Folkrace
-   builds). Rec: filter a pool by kW/t (`specAt` seriesspec.ts:66 exists), and allow a cross-type
-   pool only for Folkrace.
-4. LAPS PER ROUND: no number exists. Rec: the table sets it from lap length, the owner tunes by phone.
-5. DRIFT and PARKING: the ladder says nothing. Rec: 0 rep (the advanced licence's own events).
+3. THE POOL SPREAD: +-20 % of the bracket's median stock kW/t (`POOL_SPREAD`) leaves
+   `hilltop-hustle` with 6 cars (a 6-car grid, flagged in the check). Rec: keep 20 %; widen
+   the hill climb's bracket or accept six.
+4. LAPS PER ROUND: about 3-4 minutes, laps by track length (confirmed); the numbers (210 s at 22
+   m/s, 2-10 laps) are a placeholder until measured lap times replace them.
+5. PARKING and DRIFT: COMING cards until the owner approves each challenge (nothing invented).
 6. LAST-PLACE FEEL: with the brackets wider and rivals at stock to +2, how often does the stock
    player finish last? Rec: measure it (section 9) and let the owner set the target.
 
@@ -251,6 +260,12 @@ MID-PACK is NOT to be guessed. HOW TO MEASURE (no browser, headless, one level p
    `croughed-club`, `thruston`, `sillystone`. Report the rank as a number of cars (for example "7th
    of 14"), and compare with a TIRED car (QUALITY -3). The owner then picks the target; I set none.
 Human feel stays a phone test.
+PLAYER HEADROOM (owner 12-24, `specOf` in events.ts): per limited stat (ENGINE, BODY) the event has
+a `top` and an `aiTop` = top - 2. The player may go to `top` and still fit the class; the rivals
+draw stock..`aiTop`, and only `AI_TOP_CHANCE` (10 %) of them draw into the top two levels. The
+derived numbers (strongest stock car + 1 = aiTop; top = aiTop + 2, cap 10): cheap hatches engine
+top 6 (4) body 7 (5); hot hatch 8 (6) / 7 (5); Hatch over 2.0 L 10 (8) / 8 (6); vans 6 (4) / 6 (4).
+A folk race has no such rule: its class band (68-87 kW/t) sets the road cars' upgrade.
 
 ## 10. STEP 0 BUILD PLAN (switch `?storyevents`, needs `?storymoney` and `?storycosts`, as
 `streetraces` core/fixes.ts:315). One worker each; each step ends with something the owner sees.
@@ -274,15 +289,13 @@ Human feel stays a phone test.
 6. STAGE EVENTS. Hill climbs and local rallies (section 8): deterministic slot, place from the stage
    order. SEES: `squalls-sprint` with rivals already up the hill ahead of you.
 7. ARDS. The given car (test-drive launch, storyflogger.ts:250), the 3 reference times (generated
-   data), the clean-lap judge, the hire fee, `ards` into `licences`. SEES: pass the test, circuits
+   data), the clean-lap judge, the licence fee, `ards` into `licences`. SEES: pass the test, circuits
    open. (Steps 3-6 test with ARDS pre-granted behind the switch.)
 8. THE REST OF THE LIST. Track days, club rallycross, parking and drift rows, and the series
    bonus on the last round. SEES: every step-2-to-4 event in EVENTS.
 
-## 11. Checks run (worktree root; no PC job, no browser)
+## 11. Checks run (worktree root; no browser)
 
-Scratch scripts via `node --experimental-strip-types`: carclass.ts (CAR_CLASSES, classLabel,
-classMates), world/levels/index.ts + category.ts + laplengths.ts + stagegen.ts (`addStageLevels`),
-story/payout.ts, careerramp.ts, streetrace.ts, story/market.ts (`valueOfCar`), carlevels.ts
-(`stockLevels`); `node tools/classcheck.mjs`. Every backticked id was run through an id-check
-script against LEVELS, ROSTER and the class lists (unmatched were only my new event ids and fields).
+Scratch scripts via `node --experimental-strip-types` on carclass.ts, world/levels, stagegen.ts, story/payout.ts,
+careerramp.ts, streetrace.ts, story/market.ts, seriesspec.ts, carlevels.ts; `node tools/classcheck.mjs`;
+`node tools/storyeventscheck.mjs` (ids, pools, spread, folk cars, level rule, ladder, street ceiling).

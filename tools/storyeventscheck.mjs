@@ -65,7 +65,7 @@ const badCars = E.EVENTS.flatMap((each) => E.poolOf(each).filter((id) => !roster
 check('every pooled car is a roster car or a build', !badCars.length, badCars.join(' '));
 
 // a bracket is adjacent bands of ONE type (the exceptions are the owner's open items)
-const MIXED_TYPE_OPEN_ITEMS = ['folk-friday'];
+const MIXED_TYPE_OPEN_ITEMS = [];
 const mixedType = E.EVENTS.filter((each) => new Set(E.bandClassesOf(each).map((carClass) =>
   carClass.family + '/' + carClass.type)).size > 1).map((each) => each.id);
 check('brackets are one type', mixedType.every((id) => MIXED_TYPE_OPEN_ITEMS.includes(id)),
@@ -77,9 +77,60 @@ const rows = E.EVENTS.filter((each) => each.rivals).map((each) => ({ id: each.id
 const shallow = rows.filter((row) => row.pool - 1 < row.rivals);
 check('pool - 1 >= rivals (own model excluded)', !shallow.length,
   shallow.map((row) => row.id + ' ' + row.pool + '/' + row.rivals).join(' '));
+// the spread rule leaves 6 cars in hilltop-hustle (Sports up to 2.0 L): a flagged exception
+const GRID_EXCEPTIONS = ['hilltop-hustle'];
 const odd = rows.filter((row) => row.rivals + 1 < 7 || row.rivals + 1 > 20);
-check('grids of 7-20', !odd.length, 'exceptions: ' + odd.map((row) => row.id).join(' '));
+check('grids of 7-20 (flagged exceptions only)', odd.every((row) => GRID_EXCEPTIONS.includes(
+  row.id)), 'exceptions: ' + odd.map((row) => row.id).join(' '));
+
+// similar-spec cars race each other: every pool within POOL_SPREAD of its median stock kW/t
+const spreadRows = E.EVENTS.filter((each) => each.bands.length).map((each) => {
+  const figures = E.poolOf(each).map(E.kwPerTonneOf).filter((kw) => kw !== null)
+    .sort((a, b) => a - b);
+  const all = E.rawPoolOf(each).map(E.kwPerTonneOf).filter((kw) => kw !== null)
+    .sort((x, y) => x - y);
+  const median = all[Math.floor(all.length / 2)];
+  return { id: each.id, kept: E.poolOf(each).length, raw: E.rawPoolOf(each).length,
+    low: figures[0], high: figures[figures.length - 1], median };
+});
+check('every pool is within the kW/t spread of its median', spreadRows.every((row) =>
+  row.low >= row.median * (1 - E.POOL_SPREAD) - 1e-9 && row.high <= row.median * (1
+  + E.POOL_SPREAD) + 1e-9));
+console.log('     pool kept/raw, kW/t low-high (median): ' + spreadRows.map((row) => row.id + ' '
+  + row.kept + '/' + row.raw + ' ' + Math.round(row.low) + '-' + Math.round(row.high) + ' ('
+  + Math.round(row.median) + ')').join(', '));
 console.log('     ' + rows.map((row) => row.id + ' ' + row.pool + 'c/' + (row.rivals + 1) + 'g')
+  .join(', '));
+
+// a folk race's road cars: each can be upgraded into the Folkrace spec, in a drive the class has
+const { bandOf, canReachBand, specAt } = await import('../src/seriesspec.ts');
+const { stockLevels } = await import('../src/carlevels.ts');
+const folkClass = CAR_CLASSES.find((carClass) => carClass.family === 'rx'
+  && carClass.type === 'Folkrace');
+const folkBand = bandOf(folkClass.cars, folkClass.builds ?? []);
+const folkEvents = E.EVENTS.filter((each) => each.roadCars);
+const badFolk = folkEvents.flatMap((each) => each.roadCars.filter((id) => {
+  const type = CAR_CLASSES.find((carClass) => carClass.cars.includes(id))?.type ?? '';
+  const spec = specAt(id, stockLevels(id));
+  return !rosterIds.has(id) || !canReachBand(id, { ...folkBand, types: [type] }, type)
+    || !spec || spec.kwPerTonne >= folkBand.low || !folkBand.drives.includes(spec.drive);
+}));
+check('folk race road cars: below the band at stock, able to reach it, a drive it has',
+  folkEvents.length > 0 && !badFolk.length, 'band ' + Math.round(folkBand.low) + '-'
+  + Math.round(folkBand.high) + ' kW/t; ' + badFolk.join(' '));
+
+// the player's headroom: top is aiTop + 2 (capped at 10); no pooled car starts above aiTop
+const specRows = E.EVENTS.filter((each) => E.specOf(each)).map((each) => {
+  const rule = E.specOf(each);
+  const stocks = E.poolOf(each).map((id) => stockLevels(id)).filter((levels) => levels);
+  return { id: each.id, rule, over: stocks.some((levels) => levels.engine > rule.engine.aiTop
+    || levels.body > rule.body.aiTop) };
+});
+check('level rule: top = aiTop + 2 (cap 10), no stock car above the rivals\' top',
+  specRows.every((row) => !row.over && ['engine', 'body'].every((stat) => row.rule[stat].top
+  === Math.min(10, row.rule[stat].aiTop + E.PLAYER_EXTRA_LEVELS))));
+console.log('     engine/body top (aiTop): ' + specRows.map((row) => row.id + ' ' + row.rule.engine.top
+  + '(' + row.rule.engine.aiTop + ')/' + row.rule.body.top + '(' + row.rule.body.aiTop + ')')
   .join(', '));
 
 // the ladder

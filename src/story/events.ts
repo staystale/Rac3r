@@ -6,17 +6,20 @@
 // node tests it (tools/storyeventscheck.mjs).
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
+import { stockLevels } from '../carlevels.ts';
+import { roadIdOf } from '../raceversions.ts';
+import { specAt } from '../seriesspec.ts';
 import { payoutOf } from './payout.ts';
 import {
-  DRIFT_REP_PLACEHOLDER, RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_START, bandKeyOf,
+  RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
 import type { CarClass } from '../carclass.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Payout } from './payout.ts';
 
 /** What an event is. */
-export type EventKind = 'trackday' | 'grass' | 'hill' | 'rally' | 'rx' | 'skill' | 'drift'
-  | 'circuit';
+export type EventKind = 'trackday' | 'grass' | 'hill' | 'rally' | 'rx' | 'folk' | 'skill'
+  | 'drift' | 'circuit';
 
 /** The driver kinds a grid is dealt from (their dials come with the mixes step). */
 export type DriverKind = 'AMATEURS' | 'LOCALS' | 'AGGRESSIVE' | 'DIRTY' | 'PROS' | 'HOTHEADS'
@@ -34,11 +37,13 @@ export interface StoryEvent {
   mix: DriverMix;
   licence: 'driving' | 'ards';
   rep: number;   // the rep it opens at
+  roadCars?: string[];   // road cars raced UPGRADED to the bracket's spec (a folk race's field)
+  coming?: boolean;   // listed, but no challenge is defined yet (the owner approves each one)
 }
 
-// OPEN (owner asked 12-24): banger-bash pools City cars with 1.2 L hatches whose 0-100 times
-// differ by 27 s. null = no cap; a kW/t ceiling for the pool is the owner's call.
-export const BANGER_KW_PER_TONNE_CAP: number | null = null;
+// similar-spec cars race each other (owner 12-24): a bracket's pool keeps the cars whose stock
+// kW/t is within this share of the pool's median (PROPOSAL: 20 %); a car with no figure stays in
+export const POOL_SPREAD = 0.2;
 
 // the lap lengths of a round are set so a round takes about this long at this average speed
 // (PLACEHOLDER from a typical club-circuit average, to be replaced by measured lap times; the
@@ -54,6 +59,13 @@ const HATCH_TO_14 = ['road/Hatch up to 1.2 L', 'road/Hatch 1.3-1.4 L'];
 const HATCH_13_16 = ['road/Hatch 1.3-1.4 L', 'road/Hatch 1.5-1.6 L'];
 const HATCH_17_20 = ['road/Hatch 1.7-1.9 L', 'road/Hatch 2.0 L'];
 const SPORTS_20_UP = ['road/Sports 2.0 L', 'road/Sports over 2.0 L'];
+// FOLK RACE (owner 12-24): cheap ROAD cars upgraded into the Folkrace spec (68-87 kW/t, front or
+// rear drive; seriesspec.ts bandOf of the class), not only its 4 dedicated builds. PROPOSED road
+// cars, each below the band at stock and able to reach it (canReachBand): small and family hatches,
+// three estates and the two Volvos the builds come from
+const FOLK_ROAD_CARS = ['seat-ibiza', 'honder-jass', 'darcia-sandyro', 'nissun-mikra13',
+  'fjord-fiestah', 'fjord-kar', 'madza-free', 'fjord-fokuss', 'larder-kalina', 'ashtray-j',
+  'pugoat-306est', 'darcia-loggan', 'ordi-a4', 'volvoh-240folk', 'volvoh-740folk'];
 const mix = (base: DriverKind, ...extra: [DriverKind, number][]): DriverMix => ({ base, extra });
 const times = (venue: string, count: number): string[] => Array(count).fill(venue);
 
@@ -67,14 +79,14 @@ export const EVENTS: StoryEvent[] = [
     mix: mix('AMATEURS', ['DIRTY', 2]), licence: 'driving', rep: RUNG_START },
   { id: 'banger-bash', name: 'BANGER BASH', mood: 'BRING THE ONE YOU CAN AFFORD TO LOSE',
     kind: 'grass', venues: times('grass-track', 2),
-    bands: ['road/Hatch up to 1.2 L City', 'road/Hatch up to 1.2 L'], rivals: 12,
+    bands: ['road/Hatch up to 1.2 L City', 'road/Hatch up to 1.2 L'], rivals: 10,
     mix: mix('AMATEURS', ['DIRTY', 1]), licence: 'driving', rep: RUNG_START },
   { id: 'squalls-sprint', name: 'SQUALLS SPRINT', mood: 'UP THE HILL BEFORE THE RAIN',
     kind: 'hill', venues: ['shelsley-squalls', 'prescot-free'], bands: HATCH_13_16, rivals: 8,
     mix: mix('LOCALS', ['AMATEURS', 2]), licence: 'driving', rep: RUNG_START },
   { id: 'hilltop-hustle', name: 'HILLTOP HUSTLE', mood: 'SMALL SPORTS CARS, STEEP LANES',
     kind: 'hill', venues: ['shelsley-squalls', 'prescot-free'],
-    bands: ['road/Sports up to 1.2 L', 'road/Sports 1.5-1.6 L', 'road/Sports 2.0 L'], rivals: 9,
+    bands: ['road/Sports up to 1.2 L', 'road/Sports 1.5-1.6 L', 'road/Sports 2.0 L'], rivals: 5,
     mix: mix('LOCALS', ['AGGRESSIVE', 2]), licence: 'driving', rep: RUNG_START },
   { id: 'sheep-stages', name: 'SHEEP STAGES', mood: 'THE FLOCK HAS RIGHT OF WAY', kind: 'rally',
     venues: ['stage-llanfairsheepdip', 'stage-pen-y-cowpatt', 'sweaty-lamb'],
@@ -82,24 +94,25 @@ export const EVENTS: StoryEvent[] = [
     mix: mix('LOCALS', ['AMATEURS', 2]), licence: 'driving', rep: RUNG_LOCAL },
   { id: 'forest-fastlane', name: 'FOREST FAST LANE', mood: 'TREES: MANY. BRAKES: FEW',
     kind: 'rally', venues: ['killder', 'stage-pen-y-cowpatt', 'sweaty-lamb'], bands: HATCH_17_20,
-    rivals: 14, mix: mix('LOCALS', ['AGGRESSIVE', 2]), licence: 'driving', rep: RUNG_LOCAL },
-  // OPEN (owner asked 12-24): the estates are not the Folkrace type; whether a cross-type pool is
-  // allowed here is the owner's call
-  { id: 'folk-friday', name: 'FOLK FRIDAY CROSS', mood: 'FAMILY CARS, FULL SEND', kind: 'rx',
-    venues: ['knobhill', 'croughedrx', 'blightyrx'],
-    bands: ['road/Estate 1.5-1.6 L', 'road/Estate 1.7-1.9 L', 'road/Estate 2.0 L',
-      'rx/Folkrace'], rivals: 10, mix: mix('AMATEURS', ['DIRTY', 1]), licence: 'ards',
+    rivals: 12, mix: mix('LOCALS', ['AGGRESSIVE', 2]), licence: 'driving', rep: RUNG_LOCAL },
+  { id: 'folk-friday', name: 'FOLK FRIDAY CROSS', mood: 'FAMILY CARS, FULL SEND', kind: 'folk',
+    venues: ['knobhill', 'croughedrx', 'blightyrx'], bands: ['rx/Folkrace'],
+    roadCars: FOLK_ROAD_CARS, rivals: 12, mix: mix('AMATEURS', ['DIRTY', 1]), licence: 'ards',
     rep: RUNG_ARDS },
+  { id: 'folk-sunday-cup', name: 'FOLK SUNDAY CUP', mood: 'THE ROAST CAN WAIT', kind: 'folk',
+    venues: ['slidden-hill', 'pembreezyrx', 'knobhill'], bands: ['rx/Folkrace'],
+    roadCars: FOLK_ROAD_CARS, rivals: 14, mix: mix('LOCALS', ['DIRTY', 2]), licence: 'ards',
+    rep: RUNG_BIG },
   { id: 'club-cross-cup', name: 'CLUB CROSS CUP', mood: 'LITTLE CARS, BIG SPRAY', kind: 'rx',
     venues: ['knobhill', 'slidden-hill', 'pembreezyrx'], bands: HATCH_TO_14, rivals: 14,
     mix: mix('AMATEURS', ['AGGRESSIVE', 2]), licence: 'ards', rep: RUNG_ARDS },
-  // OPEN (owner asked 12-24): the ladder is silent on parking and drift; rep is the placeholder
-  { id: 'car-park-cup', name: 'CAR PARK CUP', mood: 'MIND THE TROLLEYS', kind: 'skill',
-    venues: ['testcentre'], bands: [], rivals: 0, mix: mix('LOCALS'), licence: 'driving',
-    rep: DRIFT_REP_PLACEHOLDER },
-  { id: 'minimart-slide', name: 'MINIMART SLIDE', mood: 'SIDEWAYS PAST THE SANDWICHES',
-    kind: 'drift', venues: times('ebisoo', 2), bands: ['drift/Pro'], rivals: 0,
-    mix: mix('LOCALS'), licence: 'driving', rep: DRIFT_REP_PLACEHOLDER },
+  // PARKING AND DRIFT open at rep 0 but are CHALLENGES the owner approves one by one (Test Centre
+  // parking, time-limited, a set car): listed as COMING with nothing defined
+  { id: 'parking-challenges', name: 'PARKING CHALLENGES', mood: '', kind: 'skill', venues: [],
+    bands: [], rivals: 0, mix: mix('LOCALS'), licence: 'driving', rep: RUNG_START,
+    coming: true },
+  { id: 'drift-events', name: 'DRIFT EVENTS', mood: '', kind: 'drift', venues: [], bands: [],
+    rivals: 0, mix: mix('LOCALS'), licence: 'driving', rep: RUNG_START, coming: true },
   { id: 'cheap-hatch-cup', name: 'CHEAP HATCH CUP', mood: 'FOUR ROUNDS, ONE CIRCUIT, NO EXCUSES',
     kind: 'circuit', venues: times('croughed-club', 4), bands: HATCH_TO_14, rivals: 14,
     mix: mix('AMATEURS', ['AGGRESSIVE', 2]), licence: 'ards', rep: RUNG_ARDS },
@@ -109,16 +122,16 @@ export const EVENTS: StoryEvent[] = [
     rep: RUNG_ARDS },
   { id: 'hot-hatch-trophy', name: 'HOT HATCH TROPHY', mood: 'EVERYONE KNOWS A GUY WHO HAS ONE',
     kind: 'circuit', venues: ['brands-snatch-indy', 'snotterton-200', 'castle-cum', 'thruston'],
-    bands: HATCH_17_20, rivals: 14, mix: mix('LOCALS', ['AGGRESSIVE', 3], ['PROS', 1]),
+    bands: HATCH_17_20, rivals: 12, mix: mix('LOCALS', ['AGGRESSIVE', 3], ['PROS', 1]),
     licence: 'ards', rep: RUNG_ARDS },
   { id: 'saloon-series', name: 'TIN-TOP SERIES', mood: 'FOUR DOORS, ZERO MERCY', kind: 'circuit',
     venues: ['dongington', 'sillystone-national', 'cadwallop', 'croughed', 'pembreezy'],
-    bands: ['road/Saloon 2.0 L', 'road/Saloon over 2.0 L'], rivals: 12,
+    bands: ['road/Saloon 2.0 L', 'road/Saloon over 2.0 L'], rivals: 9,
     mix: mix('LOCALS', ['DIRTY', 3]), licence: 'ards', rep: RUNG_BIG },
   { id: 'big-hatch-challenge', name: 'BIG HATCH CHALLENGE',
     mood: 'BIGGER ENGINE, SAME SHOPPING BAG',
     kind: 'circuit', venues: ['brands-snatch', 'sillystone', 'oultonpork', 'anglesleazy'],
-    bands: ['road/Hatch over 2.0 L'], rivals: 12,
+    bands: ['road/Hatch over 2.0 L'], rivals: 10,
     mix: mix('PROS', ['AGGRESSIVE', 3], ['HOTHEADS', 2]), licence: 'ards', rep: RUNG_BIG },
   { id: 'badge-sports-cup', name: 'BADGE SPORTS CUP', mood: 'THE BADGE IS DOING MOST OF THE WORK',
     kind: 'circuit', venues: ['goodwoody', 'oultonpork-island', 'snotterton', 'dongington'],
@@ -141,13 +154,40 @@ export function bandClassesOf(event: StoryEvent): CarClass[] {
 }
 
 /**
- * The cars an event's grid is dealt from: its bracket's natives and builds, each once.
+ * A car's stock power to weight.
+ * @param carId a roster id or build key
+ * @returns kW per tonne, or null when the car has no figure
+ */
+export function kwPerTonneOf(carId: string): number | null {
+  const levels = stockLevels(roadIdOf(carId));
+  return levels ? (specAt(roadIdOf(carId), levels)?.kwPerTonne ?? null) : null;
+}
+
+/**
+ * The cars of an event's bracket, each once, before the spread rule.
+ * @param event the event
+ * @returns roster ids and build keys
+ */
+export function rawPoolOf(event: StoryEvent): string[] {
+  return [...new Set([...bandClassesOf(event).flatMap((each) => [...each.cars,
+    ...(each.builds ?? [])]), ...(event.roadCars ?? [])])];
+}
+
+/**
+ * The cars an event's grid is dealt from: the bracket's, within POOL_SPREAD of the median stock
+ * kW/t (so similar-spec cars race each other); a car with no figure stays.
  * @param event the event
  * @returns roster ids and build keys
  */
 export function poolOf(event: StoryEvent): string[] {
-  return [...new Set(bandClassesOf(event).flatMap((each) => [...each.cars,
-    ...(each.builds ?? [])]))];
+  if (event.roadCars) return rawPoolOf(event);
+  const raw = rawPoolOf(event), figures = raw.map(kwPerTonneOf);
+  const sorted = figures.filter((each): each is number => each !== null)
+    .sort((low, high) => low - high);
+  if (!sorted.length) return raw;
+  const median = sorted[Math.floor(sorted.length / 2)];
+  return raw.filter((_id, index) => figures[index] === null
+    || Math.abs((figures[index] as number) - median) <= POOL_SPREAD * median);
 }
 
 /**
@@ -215,6 +255,7 @@ export function eventMoney(event: StoryEvent, rep: number): EventMoney {
  * @returns the reason: the licence first, then the rep
  */
 export function lockReasonOf(event: StoryEvent, licences: readonly string[], rep: number): string {
+  if (event.coming) return 'COMING';
   if (!licences.includes('driving')) return 'NEEDS LICENCE';
   if (!licences.includes(event.licence)) return 'NEEDS ARDS RACE LICENCE';
   return rep >= event.rep ? '' : 'REP ' + event.rep;
@@ -227,3 +268,32 @@ export function lockReasonOf(event: StoryEvent, licences: readonly string[], rep
  */
 export const mixWords = (driverMix: DriverMix): string => [driverMix.base,
   ...driverMix.extra.map(([kind, count]) => '+' + count + ' ' + kind)].join(' ');
+
+/** One limited stat's levels: the player's top, and the top the rivals usually stop at. */
+export interface StatTop { top: number; aiTop: number }
+
+// PLAYER HEADROOM (owner 12-24): the player may go this many levels above the rivals' usual top
+// and still fit the class; the rivals draw up to aiTop, and only this share of them (rarely) draw
+// up into the player's two levels
+export const PLAYER_EXTRA_LEVELS = 2, AI_TOP_CHANCE = 0.1;
+// the rivals' usual top is this many levels over the strongest stock car of the pool
+const AI_ABOVE_STOCK = 1;
+const STAT_LEVEL_MAX = 10;
+
+/**
+ * An event's level rule for ENGINE and BODY: per stat the player's top and the rivals' usual top.
+ * Not for a road-car field (folk race): its class spec sets the upgrade.
+ * @param event the event
+ * @returns the rule, or null for an event with no field or a road-car field
+ */
+export function specOf(event: StoryEvent): Record<'engine' | 'body', StatTop> | null {
+  if (!event.rivals || event.roadCars) return null;
+  const stocks = poolOf(event).map((carId) => stockLevels(roadIdOf(carId)))
+    .filter((levels) => !!levels);
+  const rule = (stat: 'engine' | 'body'): StatTop => {
+    const aiTop = Math.min(STAT_LEVEL_MAX, Math.max(...stocks.map((levels) => levels![stat]))
+      + AI_ABOVE_STOCK);
+    return { top: Math.min(STAT_LEVEL_MAX, aiTop + PLAYER_EXTRA_LEVELS), aiTop };
+  };
+  return { engine: rule('engine'), body: rule('body') };
+}

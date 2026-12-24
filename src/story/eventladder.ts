@@ -27,10 +27,6 @@ const [RUNG_START, RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_REGIONAL, RUNG_NATIONAL
 export { RUNG_START, RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_REGIONAL, RUNG_NATIONAL, RUNG_GT,
   RUNG_WRC, RUNG_TOP };
 
-// OPEN (owner asked 12-24): the ladder is silent on drift cars and on parking and drift events.
-// Placeholder: open from the start, like the advanced licence's skill events.
-export const DRIFT_REP_PLACEHOLDER = RUNG_START;
-
 // the rep a class opens at: first match by family, then type ('*' = any type). The owner's rungs
 // are GT 500, F1 800, WRC and Dakar 600+, rallycross club 20 / proper 300 / higher 400, touring
 // 400, local rally 150, regional and national rally 300-400; the rest (supercars, trucks, ovals,
@@ -55,7 +51,7 @@ export const CLASS_RUNGS: [string, string, number][] = [
   ['offroad', '*', RUNG_REGIONAL],
   ['proto', '*', RUNG_TOP],
   ['single', '*', RUNG_TOP],
-  ['drift', '*', DRIFT_REP_PLACEHOLDER],
+  ['drift', '*', RUNG_START],
 ];
 
 /**

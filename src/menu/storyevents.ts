@@ -27,6 +27,7 @@ const GROUPS: EventGroup[] = [
   { name: 'HILL CLIMBS', kinds: ['hill'], what: 'SMALL ENGLISH HILLS' },
   { name: 'LOCAL RALLIES', kinds: ['rally'], what: 'SHORT FOREST STAGES' },
   { name: 'CLUB RALLYCROSS', kinds: ['rx'], what: 'LOW-POWERED CARS' },
+  { name: 'FOLK RACE', kinds: ['folk'], what: 'UPGRADED ROAD CARS, CHEAP RALLYCROSS' },
   { name: 'PARKING · DRIFT', kinds: ['skill', 'drift'], what: 'SKILL EVENTS' },
   { name: 'CIRCUIT RACING', kinds: ['circuit'], what: 'ROAD-CAR CHAMPIONSHIPS' },
 ];
@@ -64,6 +65,7 @@ function roundsLine(event: StoryEvent): string {
  * @returns the lines, one per \n
  */
 export function eventNoteOf(event: StoryEvent, rep: number): string {
+  if (event.coming) return 'COMING';
   const money = eventMoney(event, rep), lines = [roundsLine(event), bracketWords(event)];
   if (event.rivals) lines.push(event.rivals + ' RIVALS · ' + mixWords(event.mix));
   if (!money.pay) {
@@ -82,6 +84,7 @@ export function eventNoteOf(event: StoryEvent, rep: number): string {
  */
 function groupNoteOf(group: EventGroup, list: StoryEvent[], rep: number,
   licences: readonly string[]): string {
+  if (list.every((each) => each.coming)) return 'COMING\nCHALLENGES ONE BY ONE';
   const open = list.filter((each) => !lockReasonOf(each, licences, rep)).length;
   const top = Math.max(0, ...list.map((each) => eventMoney(each, rep).pay?.ladder[0] ?? 0));
   return list.length + (list.length === 1 ? ' EVENT' : ' EVENTS') + ' · ' + open + ' OPEN\n'
