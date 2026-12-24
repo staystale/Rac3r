@@ -207,9 +207,9 @@ export const SCENERY_REP: [string, number][] = [['countryside', 0], ['stockholm'
 // its rep]. All a PROPOSAL.
 type Rung = [string, number, number, number];
 export const ROAD_REP: Rung[] = [['interstate', 0, 10, 1], ['motorway', 0, 4, 1],
-  ['walled', 150, 4, 0.3], ['dual', 250, 4, 0.3], ['twisty', 250, 4, 0.1]];
-export const SCENERY_LADDER: Rung[] = [['countryside', 0, 10, 1], ['stockholm', 300, 3, 0.15],
-  ['canyon', 500, 3, 0.1]];
+  ['walled', 150, 4, 0.1], ['dual', 250, 4, 0.08], ['twisty', 250, 4, 0.03]];
+export const SCENERY_LADDER: Rung[] = [['countryside', 0, 10, 1], ['stockholm', 300, 3, 0.04],
+  ['canyon', 500, 3, 0.02]];
 // a road or scenery that came up before its rep is GENTLE: the traffic and litter sliders stop
 // here until the rep gets there (a PROPOSAL)
 const GENTLE_TRAFFIC = 0.5, GENTLE_LITTER = 0.5;
@@ -461,11 +461,10 @@ HighwayVersion[] {
   }
   const spec = { code: FIRST_RUN.finishCode, traffic: FIRST_RUN.traffic,
     litter: FIRST_RUN.litter, isNight: false };
-  const firstRoad = FIX.storyevents ? 'interstate' : FIRST_RUN.road;
-  return [{ isFirst: true, key: -1, expires: 0, ...FIRST_RUN, road: firstRoad, style: '',
+  const road = FIX.storyevents ? 'interstate' : FIRST_RUN.road;
+  return [{ isFirst: true, key: -1, expires: 0, ...FIRST_RUN, road, style: '',
     pay: payOf(spec, save.diff, save.rep), rep: repOf(spec),
-    ...targetField({ km: FIRST_RUN.km, traffic: FIRST_RUN.traffic, road: firstRoad,
-      isNight: false }) }];
+    ...targetField({ km: FIRST_RUN.km, traffic: FIRST_RUN.traffic, road, isNight: false }) }];
 }
 
 /**
