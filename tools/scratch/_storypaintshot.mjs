@@ -40,7 +40,9 @@ await page.evaluate(async (carId) => {
   localStorage.setItem('carsim.profile.v1', JSON.stringify(raw));
   window.__game.launch('highway', carId, { ai: 0, laps: 0, traffic: 0, livery: raw.livery[carId] });
 }, CAR);
-await page.waitForTimeout(5000);
+await page.waitForTimeout(3000);
+await page.touchscreen.tap(400, 200);
+await page.waitForTimeout(4000);
 await page.screenshot({ path: `${OUT}/test.png` });
 console.log('test mode shot');
 await page.close();
