@@ -4,7 +4,11 @@
 // shows; the clock stands still while paused) and glows once it is dark enough for headlights.
 import { CLOCK, calendarAt, hourText, moonName } from '../world/clock.ts';
 import { DAYLIGHT, HEADLIGHTS_ON_DARKNESS } from '../world/daylight.ts';
-import { SEASON_NAMES } from '../world/weather.ts';
+import { SEASON_NAMES, WEATHER, weatherRuns } from '../world/weather.ts';
+import type { WeatherKind } from '../world/weather.ts';
+import { worldNow } from '../world/worldweather.ts';
+import { FIX } from '../core/fixes.ts';
+import { formatTemp } from '../hud/tracktemp.ts';
 
 // the seven segments a-g in a 12 x 20 box, as polygons with pointed ends
 const SEGMENT_POINTS: Record<string, string> = {
@@ -57,6 +61,21 @@ function makeColon(): SVGSVGElement {
   return svg;
 }
 
+const WEATHER_WORDS: Record<WeatherKind, string> = {
+  dry: 'DRY', rain: 'RAIN', heavy: 'HEAVY RAIN', snow: 'SNOW', hot: 'HOT', superhot: 'SCORCHING',
+};
+
+/**
+ * The weather line of the clock (?worldweather): the running event's own weather in a race, else
+ * the world's at the game clock (the race follows the world, so they agree).
+ * @returns the word and the air temperature, or null with the switch off
+ */
+function weatherLine(): string | null {
+  if (!FIX.worldweather) return null;
+  const now = weatherRuns() ? WEATHER : worldNow(CLOCK.globalS);
+  return WEATHER_WORDS[now.kind] + ' ' + formatTemp(now.tempC, false);
+}
+
 /**
  * The alarm clock as an element, read from the event's game clock.
  * @returns the clock, or null without the game clock
@@ -77,6 +96,8 @@ function makeClock(): HTMLElement | null {
   const side = document.createElement('div');
   side.className = 'side';
   const lines = [SEASON_NAMES[when.season], 'DAY ' + (when.dayInSeason + 1)];
+  const sky = weatherLine();
+  if (sky) lines.push(sky);
   if (isNight && moonName(when.moon)) lines.push('● ' + moonName(when.moon));
   lines.forEach((text, index) => {
     const line = document.createElement(index ? 'span' : 'b');
