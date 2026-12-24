@@ -1,6 +1,6 @@
 // overlapcheck.mjs - TRACK DRESSING STANDING IN OTHER DRESSING, on every level: two loose objects of
 // different kinds (bales in a tyre wall), and a loose object inside a solid (a cone in a hut), by
-// their own sizes, more than OVER_M into each other. A stack's own row is one kind and not told.
+// their own sizes, and strung tape through a bend board or a tyre stack, more than OVER_M into each other. A stack's own row is one kind and not told.
 // node tools/overlapcheck.mjs [level]   LIST=1: every pair
 import * as L from '../src/lab.ts';
 import { createCones } from '../src/cones.ts';
@@ -30,6 +30,17 @@ for (const { id, endless } of L.LEVELS) {
       if (over > OVER_M && Math.max(alongX, alongY) < 0) found.push([obj.kind + ' in ' + box.kind, obj.x, obj.y, over]);
     }
   });
+  const posts = loose.filter((obj) => obj.kind === 'tapepost');
+  for (let i = 1; i < posts.length; i++) {
+    const from = posts[i - 1], till = posts[i];
+    if (from.tape !== till.tape || till.idx !== from.idx + 1) continue;
+    const runX = till.x - from.x, runY = till.y - from.y, lenSq = runX * runX + runY * runY || 1;
+    for (const obj of loose) if (obj.kind === 'chevron' || obj.kind === 'tyrestack') {
+      const along = Math.max(0, Math.min(1, ((obj.x - from.x) * runX + (obj.y - from.y) * runY) / lenSq));
+      const over = obj.r - Math.hypot(obj.x - from.x - along * runX, obj.y - from.y - along * runY);
+      if (over > OVER_M) found.push(['tape through ' + obj.kind, obj.x, obj.y, over]);
+    }
+  }
   if (!found.length) continue;
   total += found.length;
   const sums = {};

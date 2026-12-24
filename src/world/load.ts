@@ -222,6 +222,8 @@ function collectTapeRuns(level: Level, subtrack: Subtrack): Point[][] {
   }
   return runs;
 }
+// m: a tape post this near a tyre stack is left out
+const TAPE_WALL_M = 1.6;
 function tapePass(level: Level): void {
   if (!level.subtrack || !(level.stage || level.joker)) return;
   // (a hill climb is not a rally stage - no tape at its corners)
@@ -236,13 +238,18 @@ function tapePass(level: Level): void {
   const roads = (level.lanes || []).filter((lane: Lane) => lane.out == null);
   const posts: Cone[] = [];
   const solids = [...(level.solids || []), ...solidsFromProps(level.props || [])];
+  // (no tape through a tyre wall: the wall does its work there)
+  const walls = (level.cones || []).filter((cone) => cone.kind === 'tyrestack');
+  const isAtWall = (x: number, y: number) => walls.some((tyre) =>
+    Math.hypot(tyre.x - x, tyre.y - y) < TAPE_WALL_M);
   // (this level's runs from 0, not on from every level's taped before it)
   tapeId = 0;
   for (const pts of runs) {
     const runId = tapeId++, run: Cone[] = [];
     pts.forEach(([x, y]: Point, i: number) => {
       if (querySubtrack(level.subtrack!, x, y).dist > halfWidth + 1.5 && !isOnRoadLane(roads, x, y)
-        && isOnFloor(level, x, y)) run.push({ x, y, kind: 'tapepost', tape: runId, idx: i });
+        && isOnFloor(level, x, y) && !isAtWall(x, y))
+        run.push({ x, y, kind: 'tapepost', tape: runId, idx: i });
     });
     // (the fair rule: the tape never runs through or over a solid prop - the run is cut there)
     posts.push(...cutTapeAtSolids(run, solids));

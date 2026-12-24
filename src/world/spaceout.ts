@@ -8,8 +8,9 @@ import { solidsFromProps } from './barriers.ts';
 import { querySubtrack } from './tyrewall.ts';
 import type { Cone, Level, Solid, Subtrack } from './types.ts';
 
-// what moves, the lightest first; every other kind stays where it was laid
-const MOVE_ORDER = ['stone', 'tapepost', 'flag', 'cone', 'tyre', 'chevron'];
+// what moves, in turn (a board before the tape, whose line it would break); every other kind stays
+// where it was laid
+const MOVE_ORDER = ['stone', 'chevron', 'tapepost', 'flag', 'cone', 'tyre'];
 // m two things may be into each other unmoved (it does not show); the clearance a moved one gets
 const TOUCH_M = 0.25, CLEAR_M = 0.05;
 // m: the farthest a thing moves, and the step of the search; places tried round each ring
@@ -21,6 +22,7 @@ const CELL_M = 6;
 interface Laid {
   road: Subtrack; cells: Map<string, Cone[]>; boxes: Map<string, Solid[]>;
   isOnLane: (x: number, y: number) => boolean;
+  tape: Map<string, [Cone, Cone][]>;   // each strung length, in the cells round its middle
 }
 
 /** The cell of a place. */
@@ -58,6 +60,29 @@ function isInBox(solid: Solid, x: number, y: number, gapM: number): boolean {
     && Math.abs(deltaY * cos - deltaX * sin) < solid.h / 2 + gapM;
 }
 
+/** Files the strung lengths of tape: two posts next to each other on one run. */
+function fileTape(things: Cone[]): Laid['tape'] {
+  const tape: Laid['tape'] = new Map(), posts = things.filter((thing) => thing.kind === 'tapepost');
+  for (let i = 1; i < posts.length; i++) {
+    const from = posts[i - 1], till = posts[i];
+    if (from.tape !== till.tape || till.idx !== (from.idx ?? 0) + 1) continue;
+    const midX = (from.x + till.x) / 2, midY = (from.y + till.y) / 2;
+    for (let col = -1; col <= 1; col++) for (let row = -1; row <= 1; row++) {
+      fileIn(tape, cellOf(midX + col * CELL_M, midY + row * CELL_M), [from, till]);
+    }
+  }
+  return tape;
+}
+
+/** Whether a strung tape passes within reachM of a place. */
+function isOnTape(laid: Laid, x: number, y: number, reachM: number): boolean {
+  return (laid.tape.get(cellOf(x, y)) ?? []).some(([from, till]) => {
+    const runX = till.x - from.x, runY = till.y - from.y, lenSq = runX * runX + runY * runY || 1;
+    const along = Math.max(0, Math.min(1, ((x - from.x) * runX + (y - from.y) * runY) / lenSq));
+    return Math.hypot(x - from.x - along * runX, y - from.y - along * runY) < reachM;
+  });
+}
+
 /**
  * Whether a thing at a place stands in another: one of another kind, or a solid.
  * @param laid what is laid
@@ -71,9 +96,9 @@ function isInBox(solid: Solid, x: number, y: number, gapM: number): boolean {
 function isStandingIn(laid: Laid, thing: Cone, x: number, y: number, slackM: number,
   isMove: boolean): boolean {
   const radius = looseRadius(thing.kind);
-  for (const solid of laid.boxes.get(cellOf(x, y)) ?? []) {
-    if (isInBox(solid, x, y, isMove ? Math.min(radius, 0.5) : 0)) return true;
-  }
+  if (thing.kind === 'chevron' && isOnTape(laid, x, y, radius - slackM)) return true;
+  const boxGapM = isMove ? Math.min(radius, 0.5) : 0;
+  if (laid.boxes.get(cellOf(x, y))?.some((solid) => isInBox(solid, x, y, boxGapM))) return true;
   for (let col = -CELL_M; col <= CELL_M; col += CELL_M) {
     for (let row = -CELL_M; row <= CELL_M; row += CELL_M) {
       for (const other of laid.cells.get(cellOf(x + col, y + row)) ?? []) {
@@ -114,7 +139,8 @@ function takeOut(laid: Laid, thing: Cone): void {
 
 /** The level's things and solids in their cells. */
 function layOut(level: Level, things: Cone[], isOnLane: Laid['isOnLane']): Laid {
-  const laid: Laid = { road: level.subtrack!, cells: new Map(), boxes: new Map(), isOnLane };
+  const laid: Laid = { road: level.subtrack!, cells: new Map(), boxes: new Map(), isOnLane,
+    tape: fileTape(things) };
   for (const thing of things) fileIn(laid.cells, cellOf(thing.x, thing.y), thing);
   for (const solid of [...(level.solids || []), ...solidsFromProps(level.props || [])]) {
     fileBox(laid.boxes, solid);
