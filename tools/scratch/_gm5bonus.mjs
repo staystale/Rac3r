@@ -1,6 +1,7 @@
 // _gm5bonus.mjs - ?hwbonus: pictures of the pre-run panel's TARGET row and the results' TIME /
 // TIME BONUS lines at 844x390 and 390x844. The finish is forced: the flow's clock is set to 0.85
-// of the target and its finish line moved to the car, so the next step ends it as a finish. node tools/scratch/_gm5bonus.mjs
+// of the target and its finish line moved to the car, so the next step ends it as a finish.
+// node tools/scratch/_gm5bonus.mjs
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
