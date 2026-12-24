@@ -62,6 +62,8 @@ try {
         check(`${tag}: tiles do not overlap or clip`, !overlap && info.tiles.every((t) => !t.clip));
         check(`${tag}: the whole name shows`, info.tiles.some((t) => t.text.includes(name.toUpperCase()))
           && info.nameClipped === false);
+        check(`${tag}: the strip is no taller than its room (${Math.round(info.strip)} px)`,
+          info.strip <= (width > height ? 63 : 106) + 1);
         check(`${tag}: night glow follows the clock`, info.night === (label === 'night'));
         check(`${tag}: EVENTS sub-text in the dark ink (${info.eventsInk})`,
           info.eventsInk === 'rgb(26, 6, 4)');
