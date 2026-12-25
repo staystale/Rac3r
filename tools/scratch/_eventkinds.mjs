@@ -153,11 +153,11 @@ if (event.kind === 'trackday') {
   console.log('START money', was.money, 'rep', was.rep);
   await tap(/START ROUND 1/, 500);
   await inSession();
-  // (START PLACE: the cars standing further up the road than you, plus one)
-  const slot = await page.evaluate(() => ({ place: 1 + window.__game.ai.filter((other) => {
-    const { car } = window.__game;
+  // (START PLACE, null if a position is missing: the cars standing further up the road than you, plus one)
+  const slot = await page.evaluate(() => ({ place: 1 + window.__game.ai.filter((entry) => {
+    const { car } = window.__game, other = entry.car;
     return (other.x - car.x) * Math.cos(car.heading) + (other.y - car.y) * Math.sin(car.heading) > 0;
-  }).length,
+  }).length, x: Math.round(window.__game.car.x), first: window.__game.ai[0]?.car?.x,
     ai: window.__game.ai.length, done: (window.__game.aiDone ?? []).length,
     laps: window.__game.flow?.laps }));
   console.log('GRID', JSON.stringify(slot));
