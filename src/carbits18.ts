@@ -26,6 +26,9 @@ export const BATCH18_DOORS: Record<string, CarDoors> = {
   'emgee-six': { doors: FOUR, mirrors: PAINT },
   'mershady-aye': { doors: FOUR, mirrors: PAINT },
   'corolla-gr': { doors: FOUR, mirrors: PAINT },
+  'pugoat-107': { doors: TWO, mirrors: PAINT },
+  'citrone-c1': { doors: TWO, mirrors: PAINT },
+  'renolt-twingo1': { doors: TWO, mirrors: PAINT },
   'bentlee-contigt': { doors: TWO, mirrors: PAINT },
   'freeari-488': { doors: TWO, mirrors: PAINT },
   'honder-nsx': { doors: TWO, mirrors: PAINT },
@@ -85,6 +88,10 @@ export const BATCH18_BITS: Record<string, CarBits> = {
   'doge-dartt': { ...RX_FRONT, mount: 'trans' },
   'subaroo-wrxsti': { ...RX_FRONT, layout: 'flat', mount: 'long' },
   'renolt-meggarnrs': { ...RX_FRONT, mount: 'trans' }, 'ordi-aye1': { ...RX_FRONT, mount: 'trans' },
+  // the club rally cars' small engines across the nose
+  'pugoat-107': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
+  'citrone-c1': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
+  'renolt-twingo1': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */

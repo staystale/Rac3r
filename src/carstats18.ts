@@ -90,4 +90,13 @@ export const BATCH18_STATS: Record<string, CarStat> = {
   "ordi-aye1": { "topKph": 208, "zeroTo100": 8.4, "brake100": 43.4,
     "gripG": 1.05, "massKg": 1125, "drive": "FWD",
     "aids": { "abs": true, "tcs": true } },
+  "pugoat-107": { "topKph": 159, "zeroTo100": 13, "brake100": 44.2,
+    "gripG": 0.96, "massKg": 805, "drive": "FWD",
+    "aids": { "abs": true, "tcs": false } },
+  "citrone-c1": { "topKph": 158, "zeroTo100": 13.4, "brake100": 44.2,
+    "gripG": 0.96, "massKg": 830, "drive": "FWD",
+    "aids": { "abs": true, "tcs": false } },
+  "renolt-twingo1": { "topKph": 149, "zeroTo100": 15.2, "brake100": 49.2,
+    "gripG": 0.93, "massKg": 855, "drive": "FWD",
+    "aids": { "abs": false, "tcs": false } },
 };

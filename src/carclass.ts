@@ -117,11 +117,12 @@ const ALL_CLASSES: CarClass[] = [
       'mershady-unimug'] },
   { family: 'rally', type: 'Rally', band: UP_TO_12,
     cars: ['mikra-r1', 'sixcento-kit:rally',
-      'sharade-gtti:rally'] },
+      'sharade-gtti:rally', 'toyoter-aygoh:rally', 'pugoat-107:rally', 'citrone-c1:rally',
+      'renolt-twingo1:rally'] },
   // R2 / Rally4: the Adam's 1.6 and the 208's 1.2 turbo race alike (by pace)
   { family: 'rally', type: 'Rally4 / R2', band: '',
     cars: ['adumb-r2:rally', 'pugoat-208r4:rally', 'renolt-twingo:rally',
-      'fiester-mk7:rally'] },
+      'fiester-mk7:rally', 'flabia-r5:rally', 'citrone-c2s16:rally', 'swiff-s1600:rally'] },
   { family: 'rally', type: 'Kit car', band: B15_16,
     cars: ['saxo-kit', 'pumah-s1600:kit',
       'swiff-s1600:kit', 'pugoat-206:kit'] },
@@ -261,6 +262,10 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'hiyundai-velostar': ['Hatch', B15_16 + SPORT], 'doge-dartt': ['Saloon', OVER_20],
   'subaroo-wrxsti': ['Saloon', OVER_20 + SPORT], 'renolt-meggarnrs': ['Hatch', B17_19],
   'ordi-aye1': ['Hatch', B13_14],
+  // the club rally cars' road twins (batch 19 chunk 5)
+  'toyoter-aygoh': ['Hatch', UP_TO_12], 'pugoat-107': ['Hatch', UP_TO_12],
+  'citrone-c1': ['Hatch', UP_TO_12],
+  'renolt-twingo1': ['Hatch', UP_TO_12],
 };
 
 /**
