@@ -763,3 +763,29 @@ was not made here ("outside a slide, steer as now").
 `tools/scratch/dr-qrun.mjs` (one table cell with the line RMS vs his profile, phases of the error; Math.random seeded), `dr-qtab.mjs` (the table), `dr-pc.sh` (a table
 on the PC with the gains as base64), `dr-q1.sh` / `dr-q4.sh` (laptop quick cells: 16 / 64 runs), `dr-diag.mjs` (a per-step dump of one run through a stretch),
 `dr-phase.mjs` (the error by phase), `dr-tandemall.mjs` (the tandem, law off / on), `dr-frame.mjs` (an in-game 844x390 frame).
+
+## 16. Two more drift tracks (?moredrift; owner 12-25: "we needed more drift tracks")
+
+Behind `?moredrift` (src/core/fixes.ts); off, the track list is as it was (`LEVELS` holds 95 levels either way
+without it; Ebisoo Minimart's built data is byte for byte the same after the refactor below, checked with
+`tools/scratch/n25-snap.mjs`). Both tracks are in the DRIFT category with the drift event's ask (`angle` 0.5,
+zones, clip rings, cones, outer zones) and NO `profile` or `mistakes` (those are the owner's recordings of
+Ebisoo): the AI reads its fallback (`ai/driftEvent.ts ownerTargets` returns nothing without a profile; the
+slide plan and the event's angle steer it, the round-5 controller). Shared code: `world/levels/driftmarks.ts`
+(the layout walker, the armco, the ring/cone/zone laying: Ebisoo's, moved out unchanged).
+- MAYHEM SPORTSLAND (`meihan-drift.ts`, id `mayhem-drift`): a parody of Meihan Sportsland (Nara). OpenStreetMap
+  has no way for the venue (searched by name and by sport over the Nara region), so the road is data in
+  Ebisoo's segment style, laid by hand from the venue's published character (a straight to turn in on, a long
+  wall-ride into the first corner, a long left sweeper held through); the radii, lengths and the rest are EST.
+  Counter-clockwise, 12 m, 663.5 m a lap, a concrete wall on the first bend's outside, 4 scored bends. The first
+  and fourth straights are solved so the loop closes (`tools/scratch/n25-close.mjs`).
+- SLIDDEN HILL DRIFT (`slidden-drift.ts`, id `slidden-drift`): Slidden Hill's traced road, banks, tyre walls,
+  paddock and trees, the whole lap on tarmac (no gravel, no joker), 14 m, 1136.3 m, 4 scored bends (Paddock Hill,
+  Devil's Elbow, North Bend, the foot of Hairy Hill; bends under 40 deg are not scored).
+Measured (`tools/scratch/n25-drift-table.mjs`, the Drift Pro field at its race levels, 8 AI x 2 runs x seeds 3, 5, 7 = 48
+runs a difficulty 0 / 2 / 4, no profile on any of the three so the tracks are alike, Math.random seeded per cell: a
+rerun is the same table). Finished of 48: Ebisoo 28 / 27 / 22, Mayhem 33 / 27 / 33, Slidden Hill Drift 17 / 35 / 30;
+drift share of run time 6.8 to 9.0 % on Ebisoo, 4.0 to 8.1 % Mayhem, 5.3 to 7.5 % Slidden; spins 0 / 3 / 5, 0 / 0 / 2,
+1 / 0 / 0; mean points of all runs 2.2 / 5.0 / 8.4, 11.5 / 11.9 / 19.7, 6.6 / 13.8 / 16.1. Slidden Hill Drift's low-skill
+runs go off most (30 of 48 at difficulty 0, the hill and the long lap); the tandem pair runs (`n25-tandem.mjs`, difficulty 2,
+8 AI, seeds 3, 5, 7: 48 pair runs a track) both finish in 27 (Ebisoo), 36 (Mayhem) and 30 (Slidden) of 48.

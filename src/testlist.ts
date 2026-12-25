@@ -740,4 +740,13 @@ export const TEST_LIST: TestEntry[] = [
       + '(several at once). Try MORE VANS, MORE LORRIES and MORE QUICK CARS the same way.',
     wrong: 'Only one or two buses on your side, a bus right in your lane with no gap, any change '
       + 'switched off.' },
+  { id: 'moredrift', added: '2026-12-25', name: 'Two more drift tracks (?moredrift=1)',
+    where: 'Test link + &moredrift=1: TRACK SELECT, DRIFT: Mayhem Sportsland, Slidden Hill Drift',
+    try: 'Mayhem Sportsland: a short Japanese course, 660 m, a long concrete wall on the '
+      + 'outside of the first corner and a long left sweeper held through. Slidden Hill Drift: '
+      + 'the hill and banks of Slidden Hill on tarmac, 1.1 km, four scored bends. Drift each '
+      + 'lap, then run a qualifying with the AI: the rings and cones sit inside each apex.',
+    wrong: 'A barrier or prop on the road, a ring or cones off the inside of a bend, a car '
+      + 'stuck at the same spot every run, Ebisoo Minimart or Slidden Hill changed, anything '
+      + 'different with the switch off.' },
 ];
