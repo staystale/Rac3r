@@ -24,8 +24,9 @@ export const ZANDVROOM = 'Zandvroom';
 // THE BANKING (real: about 18 degrees in the two banked corners, Hugenholtzbocht - a left - and
 // Arie Luyendykbocht - a right), always toward the inside of the bend (side: the way it turns), in
 // RAMP_STEP_M steps over the ramps (world/terrain.ts camberTable smooths only over +-6 points; a
-// 7 m outer edge rising over 30 m is a launch at speed). Game lap metres from tools/scratch/
-// gk-pieces.mjs: Hugenholtzbocht 572-639, Arie Luyendykbocht 1997 to the line (2130).
+// 7 m outer edge rising over 30 m is a launch at speed). Game lap metres, where the built
+// road turns: Hugenholtzbocht 572-639, Arie Luyendykbocht 1800-1950 (the straight to the line, at
+// 2130, is flat).
 const RAMP_STEP_M = 10;
 type Section = NonNullable<Camber['sections']>[number];
 const bank = (from: number, until: number, deg: number, side: 1 | -1): Section[] =>
@@ -42,7 +43,7 @@ const ramp = (from: number, until: number, fromDeg: number, toDeg: number,
 // (the other corners and the straights keep the venues' default camber: 3 degrees, a 2 % crown)
 const BANKING: Camber = { maxDeg: 3, refR: 70, crown: 0.02, edge: 12, sections: [
   ...ramp(520, 570, 0, 18, -1), ...bank(570, 640, 18, -1), ...ramp(640, 690, 18, 0, -1),
-  ...ramp(1950, 2000, 0, 18, 1), ...bank(2000, 2080, 18, 1), ...ramp(2080, 2130, 18, 0, 1),
+  ...ramp(1780, 1830, 0, 18, 1), ...bank(1830, 1940, 18, 1), ...ramp(1940, 1990, 18, 0, 1),
 ] };
 
 export const ZANDVOORT_SPEC: VenueSpec = {

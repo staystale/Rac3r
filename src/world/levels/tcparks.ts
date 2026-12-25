@@ -75,8 +75,8 @@ const elmRun = (startY: number, count: number, west: boolean): BayRow => ({
   alongRad: WAY.south, intoRad: west ? WAY.west : WAY.east,
   count, stepM: PAR_STEP_M, depthM: PAR_DEPTH_M, headingRad: west ? WAY.north : WAY.south });
 export const ELM_ROAD: BayRow[] = [
-  elmRun(14, 8, true), elmRun(94, 8, true), elmRun(150, 4, true),
-  elmRun(14, 8, false), elmRun(94, 8, false), elmRun(150, 4, false),
+  elmRun(14, 8, true), elmRun(94, 8, true), elmRun(150, 3, true),
+  elmRun(14, 8, false), elmRun(94, 8, false), elmRun(150, 3, false),
 ];
 
 /** Every row of the level. */

@@ -12,7 +12,7 @@
 //     a coned reverse box); the HILL START on the cross road's east leg (a table bump whose
 //     steepest 8 % is the painted stop box);
 //   - south-west: the wet SKID PAN (80 m wide) on its tarmac apron;
-//   - west: a residential loop (Oak Close: two T-junctions, a mini roundabout) and Elm Road (40
+//   - west: a residential loop (Oak Close: two T-junctions, a mini roundabout) and Elm Road (38
 //     parallel bays); east: a dual carriageway with two slip roads and a turn-round roundabout at
 //     each end.
 // Bays are data (Level.bays: rect, heading, kind, lot; painted from the same rows); nothing reads
