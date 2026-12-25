@@ -175,6 +175,26 @@ async function street() {
   await shot(page, 'x2-card'); console.log('STREET CARD:', await text(page));
   await context.close();
 }
+async function streetrun() {
+  // a street race raced to its results: the place, the prize, the fee, rep
+  const { context, page } = await open({ owned: [{ id: 'c1', carId: 'hatch-fwd', condition: 'good', levels: LV(4) }] }, { width: 844, height: 390 });
+  await home(page); await tap(page, /^EVENTS/); await tap(page, /STREET RACES/);
+  const rows = page.locator('#menu button.cat:visible'), count = await rows.count();
+  for (let i = 0; i < count; i++) { if (/NEEDS/.test(await rows.nth(i).innerText())) continue; await rows.nth(i).click(); await page.waitForTimeout(900); break; }
+  console.log('CARD:', await text(page)); const before = await saved(page);
+  await tap(page, /START RACE/, 9000); await shot(page, 'x3-start'); await drive(page);
+  for (let step = 0; step < 150; step++) {
+    await page.waitForTimeout(10000);
+    if (step === 3) await shot(page, 'x4-racing');
+    if (step % 6 === 0) console.log(step * 10 + ' s', await page.evaluate(() => JSON.stringify({ sim: Math.round(window.__sim), resets: window.__resets, kmh: Math.round(Math.hypot(window.__game.car.vx, window.__game.car.vy) * 3.6) })));
+    if (/ACCEPT|RESULT/.test(await text(page))) break;
+  }
+  await shot(page, 'x5-end'); console.log('END:', await text(page));
+  if (await page.locator('#menu button:visible', { hasText: 'ACCEPT' }).count()) await tap(page, /ACCEPT/, 5000);
+  const after = await saved(page); await shot(page, 'x6-after');
+  console.log('money', before.money, '->', after.money, 'rep', before.rep, '->', after.rep, JSON.stringify(after.payments));
+  await context.close();
+}
 async function zand() { await race('zandvoort'); }
 async function race(track = 'brands-snatch-indy') {
   const { context, page } = await open({}, { width: 844, height: 390 });
@@ -190,7 +210,7 @@ async function race(track = 'brands-snatch-indy') {
   await shot(page, 'c3-end'); console.log('RACE END:', await text(page));
   await context.close();
 }
-const all = { money, sellOwing, strip, run, street, race, zand, twins, label, lights };
+const all = { money, sellOwing, strip, run, street, streetrun, race, zand, twins, label, lights };
 for (const job of jobs.length ? jobs : Object.keys(all)) {
   console.log('\n=== ' + job);
   try { await all[job](); } catch (err) { console.log('STOPPED', job, String(err).slice(0, 400)); }
