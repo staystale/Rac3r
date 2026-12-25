@@ -127,10 +127,12 @@ if (kind === 'ards') {
   await shot('4-result');
 } else {
   // wait for a car to stand in its box, then park the player beside the lane for the picture
+  // (the picture does not wait 3 laps of a slow software-GL page: every car is due now)
+  await page.evaluate(() => window.__game.ai.forEach((one) => { one.car._otAt = 0; }));
   const t0 = Date.now();
   let inPits = 0;
   while (Date.now() - t0 < 420000 && !inPits) {
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(700);
     inPits = (await state()).inPits;
   }
   console.log('A CAR IN THE PITS', inPits);
