@@ -14,10 +14,11 @@ import type { Menu } from '../menu.ts';
 // ms: the card's thump in, the dim behind it
 const THUMP_MS = 320, DIM_MS = 200;
 const CSS = `
-#menu .mstone { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center;
-  justify-content: center; padding: 16px; background: rgba(0,0,0,.72); }
+#menu .mstone { position: fixed; inset: 0; z-index: 60; pointer-events: auto; display: flex;
+  align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.72); }
 #menu .mstone > canvas { position: absolute; inset: 0; pointer-events: none; }
-#menu .mstone .mcard { width: min(420px, 100%); box-sizing: border-box; padding: 20px;
+/* (the confetti falls behind the card, never over its words) */
+#menu .mstone .mcard { position: relative; z-index: 1; width: min(420px, 100%); box-sizing: border-box; padding: 20px;
   text-align: center; background: ${MENU_COL.pane}; border: 4px solid ${MENU_COL.title};
   box-shadow: inset 0 0 0 2px ${MENU_COL.edge}, 6px 6px 0 #000; }
 #menu .mstone h2 { font-size: 20px; margin: 0 0 14px; }

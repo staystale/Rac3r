@@ -71,6 +71,7 @@ for (const [tag, size] of [['up', { width: 390, height: 844 }], ['wide', { width
       await row(/BACK TO THE GARAGE/, 60);
       await page.waitForTimeout(230);
       await shot('5-pop-early');
+      if (!await page.evaluate(() => document.querySelector('.mstone'))) console.log('NO POP-UP', rep);
       await page.waitForTimeout(1600);
       await rows('POP-UP');
       await shot('6-pop');

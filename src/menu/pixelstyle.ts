@@ -116,6 +116,12 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
   color: ${MENU_COL.button.hot.ink}; opacity: 1; }
 #menu .cat.pick .k, #menu .cat.go .k { white-space: pre-line; }
 #menu .cat.go .tx .tag { display: block; margin: 0; font-size: 14px; }
+/* Story's greyed-out rows and START: really grey, the reason bright enough to read */
+#menu.hub button.go.is-locked, #menu.hub button.go.is-locked:active { opacity: 1;
+  background: ${DULL}; color: #8a7d78; text-shadow: none;
+  box-shadow: inset 2px 0 0 #3a2a2c, inset -2px 0 0 #120e12, 4px 4px 0 #000; }
+#menu.hub button.go.is-locked .k { color: #8a7d78; }
+#menu.hub button.go.is-locked .tag { color: ${MENU_COL.gold}; }
 #menu .cat.go:not(.is-locked) .tx .tag { color: ${MENU_COL.button.hot.ink}; }
 #menu .cat.pick .k { font-size: 14px; }
 /* the orange face's dark lower edge takes the bottom of a tall row: room for the last line */

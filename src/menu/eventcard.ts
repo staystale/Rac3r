@@ -77,6 +77,18 @@ export const suitableCars = (event: StoryEvent, owned: readonly OwnedCar[]): Own
   owned.filter((car) => !event.bands.length || fitsEvent(event, car.carId, car.levels));
 
 /**
+ * How the car picked now stands with an event, for the card's YOUR CAR line.
+ * @param event the event
+ * @param car the car picked now
+ * @param owned the cars in the garage
+ * @returns the words
+ */
+function carWords(event: StoryEvent, car: OwnedCar, owned: readonly OwnedCar[]): string {
+  const reason = carReason(event, car), suited = suitableCars(event, owned);
+  return !reason ? 'FITS' : suited.length && !suited.includes(car) ? 'NOT FOR THIS EVENT' : reason;
+}
+
+/**
  * Why START is greyed for the car picked now: as carReason, but naming the car to pick when
  * another one in the garage suits the event.
  * @param event the event
@@ -265,8 +277,7 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void):
   addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
   addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
-  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · ' + (carReason(event, car)
-    || 'FITS') : 'NONE');
+  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · ' + carWords(event, car, save.owned) : 'NONE');
   addMoney(facts, save, event);
   if (!compact) addGo(menu, panel, info, back);
 }
