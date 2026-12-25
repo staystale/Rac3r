@@ -26,8 +26,9 @@ import type { StripSize } from '../render/flyview.ts';
 import type { FieldLayer } from './fieldlayer.ts';
 import type { FieldPath } from './fieldpath.ts';
 
-// strips past the one on the screen before the level is changed, and kept while it is readied
-const STRIPS_AHEAD = 4, STRIPS_KEPT = 2;
+// strips past the one on the screen before the level is changed: at least so many, and so many s of
+// flight (a turned phone's strips are short); and those kept while the level is readied
+const STRIPS_AHEAD = 4, STRIPS_AHEAD_S = 4, STRIPS_KEPT = 2;
 // screens of ground sheets kept ahead of the live camera, and those the climb starts with
 const SHEETS_AHEAD = 2;
 // ms of work: between two live frames, under the layer; the longest the climb waits for its tiles
@@ -354,6 +355,10 @@ function holdCruise(one: Trip): void {
     one.path.ground(), { shareX: 0, shareY: 0, south: 0 });
 }
 
+/** @returns how many strips are kept in hand past the one on the screen */
+const stripsAhead = ({ speed, plan, size }: Trip): number =>
+  Math.max(STRIPS_AHEAD, Math.ceil(STRIPS_AHEAD_S * speed * plan.slow / size.stepM));
+
 /** @returns the metres at which strips from an index on cover the whole screen */
 const coveredFrom = (one: Trip, index: number): number =>
   (index - 0.5) * one.size.stepM + one.size.highM / 2;
@@ -363,7 +368,7 @@ function stepCruise(one: Trip, dt: number): void {
   one.metres += liveMetres(one, one.speed * dt / 1000, dt);
   holdCruise(one);
   const inHand = one.nextStrip - Math.floor(one.metres / one.size.stepM + 0.5);
-  if (one.metres < coveredFrom(one, one.firstStrip) || inHand <= STRIPS_AHEAD) return;
+  if (one.metres < coveredFrom(one, one.firstStrip) || inHand <= stripsAhead(one)) return;
   one.layer.start(one.metres);
   shared.flyCovers = shared.flyHold = true;
   setPhase(one, 'leaving');
@@ -510,7 +515,7 @@ function workLive(one: Trip): boolean {
   const here = Math.floor(one.metres / one.size.stepM + 0.5);
   if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
   if (one.phase === 'over') return false;
-  return one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_AHEAD + 1 && paintStrip(one);
+  return one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one) + 1 && paintStrip(one);
 }
 
 /** The climb's tiles, and the sheets its top and its first metres show. */
@@ -525,7 +530,7 @@ function workJoined(one: Trip, here: number): boolean {
   const { size } = one, needed = Math.max(one.takeOver, one.layer.placeNow())
     + size.highM * (0.5 + TAKE_OVER_ROOM);
   if (one.nextStrip * size.stepM < needed
-    && one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_AHEAD) return paintStrip(one);
+    && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
   return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2);
 }
