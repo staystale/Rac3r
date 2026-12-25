@@ -168,6 +168,9 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
     capF = Math.min(capF, capF * (1 - prec) + prec * Math.sqrt(
         leadSpeed * leadSpeed + 2 * brakeDecel * Math.max(0, fwd - gapF)));
   }
+  // (a driver with a headway to keep gives back what it has closed: slower than the car ahead
+  // by what it is short of the gap, so it never settles bumper to bumper)
+  if (traits.followGap && fwd < gapF) capF = Math.min(capF, vAlong - (gapF - fwd) * KEEP_GAP_GAIN);
   // no way round - keep a speed I can still match it by while it brakes
   if (env.dec) {
     const brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (carSurfMu(car) || 1);
@@ -175,6 +178,9 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
   }
   return capF;
 }
+
+// m/s slower per m a driver with a headway to keep is short of it
+const KEEP_GAP_GAIN = 0.8;
 
 // m between two cars' middles side by side (a hatch: 0.6 m between their sides; AI tune tried 2.2
 // and the contact rose: tools/scratch/_aibase.mjs, 4 seeds)
@@ -494,7 +500,8 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     lineOff: number, latT: number, startK: number, latLim: number, myLat: number) {
   const { traits, state } = drv;
   const clear = 2.3 - 0.4 * traits.aggression, gapF = (
-      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec);
+      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec)
+    + (traits.followGap ?? 0) * Math.max(speed, 0);
   const env: CarsEnv = {
     car, path, nearIdx, idx, speed, prec, prof, lineOff, latT, startK, latLim, myLat, clear, gapF
   };
