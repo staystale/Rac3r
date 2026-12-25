@@ -54,7 +54,7 @@ try {
     const total = level.subtrack.totalDist;
     const out = { level: level.id, car: game.car.spec.id, ai: game.ai.length, pits: !!pits,
       jumps: 0, aiContacts: 0, pitContacts: 0, vanishNear: 0, appearNear: 0, swapsNearInBox: 0,
-      log: [], minPassM: 1e9, minPassAt: 0, passes: 0, heldS: 0, lapTimes: [], moved: false,
+      log: [], hard: [], minPassM: 1e9, minPassAt: 0, passes: 0, heldS: 0, lapTimes: [], moved: false,
       carsSeen: new Set(), pageT: 0 };
     const ids = new Map(), last = new Map(), touch = new Map(), episodes = [], side = new Map();
     let nextId = 1, lastLap = game.lap.lap, lapStart = 0, movedAt = -1;
@@ -93,7 +93,11 @@ try {
           touch.set(key, fresh);
           episodes.push(fresh);
           if (inPits && out.log.length < 12) out.log.push([+now.toFixed(1), +rel.toFixed(1), Math.round(one.x), Math.round(one.y), +Math.hypot(one.vx, one.vy).toFixed(1), +Math.hypot(two.vx, two.vy).toFixed(1)]);
-        } else { episode.last = now; episode.worst = Math.max(episode.worst, rel); }
+        } else {
+          episode.last = now;
+          if (rel > 3 && episode.worst <= 3 && out.hard.length < 14) out.hard.push([+now.toFixed(1), +rel.toFixed(1), Math.round(one.x), Math.round(one.y), +Math.hypot(one.vx, one.vy).toFixed(1), +Math.hypot(two.vx, two.vy).toFixed(1), !!pits && onPitLane(level, one.x, one.y), Math.round(Math.hypot(one.x - you.x, one.y - you.y))]);
+          episode.worst = Math.max(episode.worst, rel);
+        }
       }
       // the pass as you leave the pits: the closest an AI car gets in the 40 s after you move
       if (movedAt >= 0 && now - movedAt < 40) for (const each of cars) {
