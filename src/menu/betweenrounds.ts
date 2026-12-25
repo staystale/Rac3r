@@ -114,7 +114,9 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
     if (car) startRound(menu, event, car);
   }, 'go', !!blocked, blocked);
   const grid = addElement(panel, 'div', '');
-  grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
+  // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
+  const columns = isCompactMenu() ? (car && isLocked(car) ? 4 : 3) : 2;
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + columns + ',1fr);gap:8px';
   if (!car) return;
   addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
   addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, ways.again));
@@ -126,7 +128,7 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
     lockButton(repair, save.money < owed);
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
-  if (!isLocked(car)) bail.style.gridColumn = '1 / -1';
+  if (!isLocked(car) && columns === 2) bail.style.gridColumn = '1 / -1';
 }
 
 /**

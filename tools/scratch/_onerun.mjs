@@ -181,7 +181,7 @@ await tap(/BAIL OUT/, 1500);
 console.log('BAIL QUESTION:', await text());
 await shot('7-bail-question');
 if (bail) {
-  await tap(/^BAIL OUT$/, 3000);
+  await page.locator('.mstone button', { hasText: /^BAIL OUT$/ }).click(); await page.waitForTimeout(3000);
   const now = await saved();
   console.log('BAILED; money', before.money, '->', now.money, 'event', JSON.stringify(now.events[eventId]),
     'done', JSON.stringify(now.done));
