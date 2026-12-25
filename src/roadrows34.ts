@@ -95,7 +95,7 @@ const METRO_6R4_ROAD = {
     front: 0.58, len: 3.657, wid: 1.836, wheelbase: 2.391, trackWidth: 1.52, drive: 0.35,
     tyre: [225, 50], kw: 186, kwAt: 6500, nm: 300, nmFrom: 3500, nmTo: 5500, redline: 7500,
     gears: [3.3, 2.1, 1.5, 1.15, 0.85], finalDrive: 5.26, cd: 0.4, area: 1.9, mu: 1.1,
-    paint: '#e8e8e8',
+    paint: '#9aa0a8',
   }),
   cyl: 6,
   aids: NO_AIDS,

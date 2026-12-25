@@ -1,7 +1,7 @@
 // render/newcarlooks34.ts - CAR BATCH 19 CHUNK 7's bodies from above (newcars34.ts, roadrows34.ts):
 // the road twins of the new 2.0 kit cars and Group B cars, each its own painter in the original
 // pixel style, built from the earlier batches' helpers (render/newcarlooks.ts planBody;
-// render/rxcarlooks.ts rxPlan, hatchCabin and the RX kit; render/beginnerlooks.ts roundPlan). The
+// render/rxcarlooks.ts rxPlan, hatchCabin and the RX kit; render/rxcarlooks.ts flares). The
 // two kit-car hatches differ by their lamps and tails (the Ibiza's slim angular lamps and strip
 // tail lamp, the Escort's long wrapped lamps and big roof spoiler); the Group B cars are wide
 // by design, so their arches are flared at every level and the wing, scoop and louvres come by
@@ -12,7 +12,6 @@ import { CHR, HEAD, TAIL, type SpriteCtx } from './carsprite.ts';
 import { INK, MESH, inside, planBody } from './newcarlooks.ts';
 import { SHADE_SOFT, SHINE } from './newcarlooks2.ts';
 import { flareOf, hatchCabin, roofScoop, rxFlares, rxPlan, rxWing } from './rxcarlooks.ts';
-import { roundPlan } from './beginnerlooks.ts';
 
 type Look = [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }];
 
@@ -30,6 +29,20 @@ function wedgePlan(share: number, flare: number, hips: number): number {
   const arch = Math.max(rear, front * (1 - hips));
   const tail = share < 0.03 ? 0.9 + 0.1 * Math.sqrt(share / 0.03) : 1;
   const nose = share > 0.93 ? Math.sqrt(1 - 0.4 * ((share - 0.93) / 0.07) ** 2) : 1;
+  return (1 - flare + flare * arch) * tail * nose;
+}
+
+/**
+ * The Escort's egg-shaped plan, a half width at a share of its length (0 tail, 1 nose): the
+ * nose and the tail both round off over a long run, the arches flared out by `flare`.
+ * @param share along the car, 0..1
+ * @param flare how far in the body sits between the arches, 0..1 of the half
+ * @returns the half width, 0..1
+ */
+function eggPlan(share: number, flare: number): number {
+  const arch = Math.max(inside(share, 0.08, 0.3, 0.05), inside(share, 0.68, 0.9, 0.05));
+  const tail = share < 0.16 ? 0.78 + 0.22 * Math.sqrt(share / 0.16) : 1;
+  const nose = share > 0.7 ? 0.62 + 0.38 * Math.sqrt((1 - share) / 0.3) : 1;
   return (1 - flare + flare * arch) * tail * nose;
 }
 
@@ -65,11 +78,7 @@ function paintIbiza6k(spr: SpriteCtx): void {
  */
 function paintEscortZ(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, trim, block, along } = spr;
-  planBody(spr, (x) => {
-    const share = x / (len - 1);
-    return mid * (flareOf(spr, 0.08) > 0 ? rxPlan(share, 0.08, 0.5)
-      : roundPlan(share, 0.04, 0.16, 0.3));
-  });
+  planBody(spr, (x) => mid * eggPlan(x / (len - 1), Math.max(0.04, flareOf(spr, 0.1))));
   rxFlares(spr);
   hatchCabin(spr, { rear: 0.1, roofFrom: 0.19, roofTo: 0.52, screenTo: 0.68, half: 0.66 },
     spr.roofShade);
@@ -179,8 +188,9 @@ function paintBx4tc(spr: SpriteCtx): void {
   planBody(spr, (x) => mid * wedgePlan(x / (len - 1), 0.08, 0));
   hatchCabin(spr, { rear: 0.04, roofFrom: 0.13, roofTo: 0.44, screenTo: 0.58, half: 0.66 },
     spr.roofShade);
-  block(along(0.7), mid - 5, along(0.14), 11, INK);
-  block(along(0.7), mid - 5, along(0.14), 1, SHINE);
+  block(along(0.7), mid - 3, along(0.1), 7, INK);
+  block(along(0.7), mid - 3, along(0.1), 1, SHINE);
+  for (const y of [mid - 6, mid + 6]) block(along(0.62), y, along(0.3), 1, SHADE_SOFT);
   for (const y of [1, wid - 4]) block(len - 7, y, 6, 3, HEAD);
   block(len - 3, 5, 3, wid - 10, MESH);
   block(len - 3, mid - 1, 3, 3, CHR);
