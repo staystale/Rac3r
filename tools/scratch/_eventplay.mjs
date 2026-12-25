@@ -21,6 +21,13 @@ const LV = { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 };
 const save = { v: 1, diff: 'game', money: 3000, rep: 30, licences: ['driving'],
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: LV }],
   done: ['tc5', 'hw-first'], tried: true, started: true, market: { seed: 4242, bought: [], saved: [] } };
+// RESUME=1: starts with three rounds of the series already accepted (the figures of a played series)
+if (process.env.RESUME) {
+  save.money = 4050;
+  save.rep = 46;
+  save.events = { 'cheap-hatch-cup': { season: 1, paid: true, dealt: 30, places: [10, 2, 4], pts: [6, 15, 12],
+    best: [10, 2, 4], bonus: false, rv: [40, 46, 38, 14, 21, 35, 24, 7, 29, 14, 24, 15, 11, 18] } };
+}
 const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;
@@ -84,7 +91,7 @@ console.log('CARD BEFORE:', await text());
 let was = await saved();
 console.log('START money', was.money, 'rep', was.rep);
 const rounds = Number(process.argv[3]) || (wide ? 1 : 4);
-for (let round = 1; round <= rounds; round++) {
+for (let round = process.env.RESUME ? 4 : 1; round <= rounds; round++) {
   await tap(new RegExp('START ROUND ' + round), 500);
   await raceRound('r' + round);
   if (round === 2 && !wide) {
