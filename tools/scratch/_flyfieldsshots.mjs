@@ -319,7 +319,13 @@ async function safety(size, seed, label) {
     await tap(page, way);
     await phaseIs(page, name);
     await page.setViewportSize({ width: size[1], height: size[0] });
-    await page.waitForTimeout(5000);
+    const turnedAt = Date.now();
+    await page.waitForFunction(() => !window.__game.renderer.flyView.stats.phase
+      && !document.querySelector('body > div[style*="z-index: 15"]')
+      && window.__game.renderer.drawnZoom > 0.25, null, { timeout: 40000 })
+      .then(() => console.log('landed', Date.now() - turnedAt, 'ms after the turn'),
+        () => console.log('NOT LANDED 40 s after the turn'));
+    await page.waitForTimeout(1500);
     const now = await stats(page);
     console.log(`turned in ${name}, way ${way}: at ${now.level}, phase "${now.phase}", broken off `
       + `${now.dropped}, zoom ${now.zoom?.toFixed(2)}, layer left ${await page.evaluate(() =>
