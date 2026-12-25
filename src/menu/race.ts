@@ -419,7 +419,7 @@ function penaltyColumns(racers: ResultRow[], narrow: boolean, withRepair: boolea
 function pointsColumns(series: Series | undefined): PenColumn[] {
   if (!series) return [];
   return [
-    { head: 'PTS', text: (racer) => racer.dnf ? '0' : '+' + (series.roundPts[racer.pos] ?? 0) },
+    { head: 'PTS', text: (racer) => racer.dnf ? '0' : String(series.roundPts[racer.pos] ?? 0) },
     { head: 'SEASON', text: (racer) => racer.dnf ? '-'
       : String(series.seasonPts[racer.pos] ?? 0) },
   ];

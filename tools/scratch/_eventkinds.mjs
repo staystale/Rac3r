@@ -149,6 +149,10 @@ if (event.kind === 'trackday') {
 } else {
   await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   await shot('1-card');
+  await page.evaluate(() => [...document.querySelectorAll('#menu button')].find((one) =>
+    one.textContent.includes('MORE INFO'))?.click());
+  await page.waitForTimeout(400);
+  await shot('1-more');
   console.log('CARD BEFORE:', await text());
   const was = await saved();
   console.log('START money', was.money, 'rep', was.rep);

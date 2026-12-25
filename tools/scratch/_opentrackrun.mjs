@@ -83,12 +83,12 @@ const drive = () => page.evaluate(async () => {
         window.__near = { along: +(-(dx * cos + dy * sin)).toFixed(1),
           across: +(dx * sin - dy * cos).toFixed(1), you: +Math.hypot(you.vx, you.vy).toFixed(1),
           ai: +Math.hypot(one.car.vx, one.car.vy).toFixed(1), joining: !!you.joining,
-          why: one.drv.state.followWhy, lap: +(game.lap.time || 0).toFixed(1) };
+          why: one.drv.state.followWhy, lap: +(game.lap.lapTime || 0).toFixed(1) };
       }
     }
     // (OFF_S: the car put 9 m to the side of where it is for so many seconds, once, on lap 2)
-    const off = window.__off, now = game.lap.lap * 1000 + (game.lap.time || 0);
-    if (off && !off.from && game.lap.lap === 2 && game.lap.time > 12) {
+    const off = window.__off, now = game.lap.lap * 1000 + (game.lap.lapTime || 0);
+    if (off && !off.from && game.lap.lap === 2 && game.lap.lapTime > 12) {
       off.from = now;
       off.dx = -Math.sin(you.heading) * 9;
       off.dy = Math.cos(you.heading) * 9;

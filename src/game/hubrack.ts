@@ -37,6 +37,26 @@ export function pickStack(index: number | null): void {
 }
 
 /**
+ * ?tyrescreens: raises one stack off the ground and turns it, and lets the one raised before down.
+ * The stacks' shadows fall the way the cars' do, so each takes the car at home's heading.
+ * @param index the stack's place (none: all down)
+ * @param startMs when it starts to rise, wall clock
+ */
+export function liftStack(index: number | null, startMs: number): void {
+  for (const stack of game.cones.list) {
+    if (stack.rack === undefined) continue;
+    stack.ang = game.car.heading;
+    if (stack.rack === index) {
+      stack.liftAt ??= startMs;
+      stack.dropAt = undefined;
+    } else if (stack.liftAt !== undefined) {
+      stack.dropAt = performance.now();
+      stack.liftAt = undefined;
+    }
+  }
+}
+
+/**
  * ?tyrescreens: the stacks at home show these sets (the shop's choice) in place of the rack, until
  * called with null (every way out of the screen does).
  * @param sets the sets to show, or null for the real rack
@@ -61,7 +81,8 @@ function wantedStacks(): LevelObj[] {
   const sets = shownSets ?? storyStore().save?.rack ?? [];
   const spots = rackSpots(sets.length);
   return sets.map((set, i): LevelObj => ({ kind: 'tyrestack', x: spots[i][0], y: spots[i][1],
-    rot: 0, tyres: HOME_STACK_TYRES, wear: meanWear(set), rack: i,
+    rot: FIX.tyrescreens ? game.car.heading : 0, tyres: HOME_STACK_TYRES,
+    wear: meanWear(set), rack: i,
     picked: !FIX.tyrescreens && i === pickedSet,
     // (?realtyres: the rack's tyres are the track tyres' size, with the set's own brand strip
     // and tread whether ?tyrebrand is on or not)

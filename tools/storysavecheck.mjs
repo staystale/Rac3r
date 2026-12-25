@@ -1479,11 +1479,11 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
       climber.rep = rep;
       told.push(MS.takeMilestone(climber, true)?.rep ?? 0);
     };
-    [99, 100, 90, 120, 400, 401].forEach(step);
+    [99, 100, 390, 400, 90, 401].forEach(step);
     const jumper = mk(0, 700), first = MS.takeMilestone(jumper, true)?.rep;
-    return told.join() === '0,100,0,0,400,0' && first === 400
+    return told.join() === '0,0,0,400,0,0' && first === 400
       && MS.takeMilestone(jumper, true) === null
-      && MS.takeMilestone(mk(0, 700), false)?.rep === 100;
+      && MS.takeMilestone(mk(0, 700), false) === null;
   })());
   // a DNF, a skipped round
   const odd = mk();

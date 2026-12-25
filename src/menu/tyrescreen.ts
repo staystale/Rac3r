@@ -12,11 +12,11 @@ import { storyDay } from '../story/storyday.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { boughtToday, todaysStock } from '../story/spum.ts';
 import { sellFromRack, setPrice } from '../story/tyrebuy.ts';
-import { homeLineup, switchHomeCar, tyreSetOf } from './storycars.ts';
+import { homeLineup, switchHomeCar } from './storycars.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
 import { fillBottom } from './tyrebottom.ts';
 import { topBandHtml } from './tyrebars.ts';
-import { baseEntries, brandsOf, narrow, onTheCar, rivalOf } from './tyredata.ts';
+import { baseEntries, brandsOf, narrow } from './tyredata.ts';
 import { addFlickerLayer } from './tyreflicker.ts';
 import { FLOOR_PAGE, paintTestFloor } from './tyrefloor.ts';
 import { createStoryMiddle } from './tyremiddle.ts';
@@ -69,10 +69,6 @@ function listOf(screen: Screen): TyreEntry[] {
   return list;
 }
 
-/** @returns the set the car is on now */
-const currentSet = (screen: Screen): TyreEntry => onTheCar(screen.carId, screen.save,
-  tyreSetOf(screen.menu, screen.carId));
-
 /** Plays the flicker for what has been picked, when it is new (or when a tap asks). */
 function pick(screen: Screen, picked: { outline: () => () => FlickerShape; key: string;
   isCar?: boolean }, isForced: boolean): void {
@@ -84,7 +80,7 @@ function pick(screen: Screen, picked: { outline: () => () => FlickerShape; key: 
 
 /** @returns the bottom band's view */
 function bottomView(screen: Screen, list: TyreEntry[]): BottomView {
-  const entry = list[screen.index], rival = rivalOf(screen, screen.carId, currentSet(screen));
+  const entry = list[screen.index];
   const brand = TYRE_BRANDS.find((each) => each.id === screen.brand), isTall = isTallNow();
   const buttons = actionButtons({ menu: screen.menu, save: screen.save, mode: screen.mode,
     carId: screen.carId }, entry);
@@ -97,7 +93,6 @@ function bottomView(screen: Screen, list: TyreEntry[]): BottomView {
       colour: brand ? brand.col : '#f6eee6' },
     step: { top: entry ? `${screen.index + 1} OF ${list.length}` : '0 TYRES',
       words: entry ? tyreOf(entry.tyre).name.toUpperCase() : '-' },
-    vsWords: rival.words, vsShort: rival.short, canPin: !!entry,
     action: { ...buttons[0], extra: buttons[1] } };
 }
 
@@ -114,7 +109,6 @@ function paintTop(screen: Screen, list: TyreEntry[]): void {
   screen.top.className = 'tpn top ' + shapeOf(isTallNow());
   screen.top.innerHTML = topBandHtml({ mode: screen.mode, carName: car.name.toUpperCase(),
     money: screen.save ? screen.save.money : null, entry,
-    rival: rivalOf(screen, screen.carId, currentSet(screen)),
     fits: !entry || tyreFits(tyreOf(entry.tyre), car), price: priceHere(screen, entry),
     isSold: !!entry && screen.mode === 'used'
       && boughtToday(screen.save!, storyDay()).includes(entry.place!),
@@ -137,6 +131,7 @@ function paintHome(screen: Screen, list: TyreEntry[], isForced: boolean): void {
     pick(screen, { key: [screen.mode, entry.rackIndex ?? '', entry.tyre, entry.place ?? '']
       .join(), outline: () => middle.stackOutline(stack) }, isForced);
   }
+  middle.lift(entry ? stack : null);
   const current = homeLineup(screen.menu).current;
   if (current >= 0) {
     pick(screen, { key: screen.mode + screen.carId, isCar: true,
@@ -202,17 +197,6 @@ function makeCalls(screen: Screen, leave: () => void): BottomCalls {
       if (count) screen.index = (screen.index + way + count) % count;
       redraw();
     },
-    vs: () => {
-      const order: TyreChoice['vs'][] = screen.pin ? ['car', 'stock', 'pin'] : ['car', 'stock'];
-      screen.vs = order[(order.indexOf(screen.vs) + 1) % order.length];
-      redraw();
-    },
-    pin: () => {
-      const entry = listOf(screen)[screen.index];
-      if (!entry) return;
-      Object.assign(screen, { pin: { tyre: entry.tyre, wear: [...entry.wear] }, vs: 'pin' });
-      redraw();
-    },
     act: () => {
       const entry = listOf(screen)[screen.index];
       if (entry && runAction(context(), entry)) changed(screen, calls);
@@ -272,7 +256,7 @@ export function showTyreScreen(menu: Menu, options: TyreScreenOptions): void {
   const top = addElement(menu.root, 'div', '', 'tpn top');
   const bottom = addElement(menu.root, 'div', '', 'tpn bot');
   const screen: Screen = { menu, save, mode: options.mode, carId: options.carId, condition: 'all',
-    brand: 'all', index: 0, vs: 'car', pin: null, top, bottom, floorCanvas, floor: null,
+    brand: 'all', index: 0, top, bottom, floorCanvas, floor: null,
     middle: null, flicker: addFlickerLayer(menu.root, () => bottom.isConnected),
     keys: { tyre: '', car: '', shown: '' } };
   const turned = () => (bottom.isConnected ? draw(screen, calls) : removeEventListener('resize',
