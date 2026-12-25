@@ -20,6 +20,7 @@ import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
 import * as Q from '../src/story/streetrace.ts';
+import { startSlotByRep } from '../src/story/gridplace.ts';
 import { racesNow, rivalBuilds } from '../src/story/elusive.ts';
 import { FIX } from '../src/core/fixes.ts';
 import * as Pay from '../src/story/payout.ts';
@@ -1056,6 +1057,16 @@ check('street: a car of another class is told so (too quick / below / needs the 
   Q.specReason(Q.streetVersionOf(atSlot(1), 0, streetSave('game', 0), DAYNOW), 'hatch-fwd', hatchLevels) !== '' || !!quick);
 check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0], specIndex: -1, spec: '' }, 'hatch-fwd',
   hatchLevels) === '');
+// ?repgrid: the start slot by rep, front to back over the career
+{
+  const range = (rep) => { const all = Array.from({ length: 300 }, (each, i) => startSlotByRep(rep, 15, i * 31 + 7) + 1);
+    return [Math.min(...all), Math.max(...all)]; };
+  const table = [0, 100, 300, 500, 700, 900, 1000, 1500].map((rep) => [rep, ...range(rep)]);
+  console.log('grid of 16, start place by rep (from-to):', table.map(([rep, low, high]) => `${rep}: ${low}-${high}`).join(', '));
+  check('repgrid: front at rep 0, always last from 1000, further back in between', table[0][2] === 1 && table[6][1] === 16
+    && table[7][1] === 16 && table.every((row, i) => !i || row[1] >= table[i - 1][1]));
+  check('repgrid: the same race gives the same slot', startSlotByRep(400, 11, 99) === startSlotByRep(400, 11, 99));
+}
 // ?elusive: MIDNIGHT MEETUP on every night, 23:45-00:15 only, always in the list, paid double
 {
   const wasOn = [FIX.elusive, FIX.careerramp];
