@@ -147,7 +147,7 @@ function carFlash(){const f=el.querySelector('.carfl');if(!f)return;const v=st.v
 // only what has just been picked blinks
 const last={};
 // ms lit, dark, lit, dark ...: each blink shorter than the one before, so it speeds up as it goes out
-const FLICKER=[60,42,45,33,34,30,25,20,17,17,17];
+const FLICKER=[34,25,25,17,17,17,17,17,17];
 function flicker(f){if(!f)return;const t0=performance.now();(function step(now){let left=Math.max(0,now-t0),n=0;while(n<FLICKER.length&&left>=FLICKER[n])left-=FLICKER[n++];
  f.style.opacity=n<FLICKER.length&&n%2===0?1:0;if(n<FLICKER.length)requestAnimationFrame(step)})(t0)}
 function blink(){const it=list()[st.i],now={tyre:it?[st.mode,it.k??'',it.id].join():'',car:st.mode+st.car};
