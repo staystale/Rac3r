@@ -394,6 +394,11 @@ export const FIX = {
   // (the Surface Bowling Alley's bush lane) has its leaves over the car as a level's bushes do -
   // a car in it is covered (render/bushtufts.ts); off, only the bushes the level plans have them
   bushlane: atLoad('bushlane'),
+  // ?moredrift=1 (owner 12-25: "we needed more drift tracks"): two more drift tracks beside
+  // Ebisoo Minimart, in the DRIFT category: MAYHEM SPORTSLAND, a short Japanese drift course laid
+  // by hand (world/levels/meihan-drift.ts), and SLIDDEN HILL DRIFT, the tarmac of Slidden Hill
+  // with scoring zones (world/levels/slidden-drift.ts); off, the track list is as it was
+  moredrift: atLoad('moredrift'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)

@@ -51,6 +51,7 @@ export const LAP_METRES: Record<string, number> = {
   'lemans': 6812.2,
   'malarkey': 1085.2,
   'malarkey-oval': 833.7,
+  'mayhem-drift': 663.5,
   'mexico': 2520.0,
   'moanaco': 1629.2,
   'montreal': 2178.3,

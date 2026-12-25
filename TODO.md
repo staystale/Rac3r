@@ -2,6 +2,7 @@
 
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
+- [ ] MORE DRIFT TRACKS (?moredrift, built 12-25, testlist moredrift): Mayhem Sportsland (a short Japanese course, hand-laid: OSM has no way for the venue) and Slidden Hill Drift (Slidden's tarmac with four scored bends) beside Ebisoo Minimart
 - [ ] Strip a cheap Flogger car, sell the shell: money is lost (testlist storyfixes)
 - [ ] An upgrade left on a car raises the SELL offer by less than it cost
 - [ ] A damaged car's repair bill comes off the SELL offer

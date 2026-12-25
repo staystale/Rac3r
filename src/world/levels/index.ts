@@ -82,6 +82,7 @@ import { buildPrescot } from "./prescot.ts";
 import { dakarStageLevels, DAKAR_STAGES } from "../../dakar.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { EBISOO_LEVEL } from "./drifttrack.ts";
+import { MAYHEM_LEVEL } from "./meihan-drift.ts";
 import { buildFafe, FAFE_KM_M, FAFE_NAME } from "./fafe.ts";
 import { buildPanzer, PANZER_KM_M, PANZER_NAME } from "./panzer.ts";
 import { buildCondor, CONDOR_KM_M, CONDOR_NAME } from "./condor.ts";
@@ -505,5 +506,6 @@ LEVELS.push({ id: 'croatia', name: CROATIA_NAME, _lap: () => CROATIA_KM_M,
   _build: buildCroatia } as Level);
 // THE DRIFT TRACK (drifttrack.ts)
 LEVELS.push(EBISOO_LEVEL);
+if (FIX.moredrift) LEVELS.push(MAYHEM_LEVEL);
 LEVELS.push({ id: 'estonia', name: ESTONIA_NAME, _lap: () => ESTONIA_KM_M,
   _build: buildEstonia } as Level);
