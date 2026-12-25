@@ -127,4 +127,4 @@ for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${f.drv.tr
 { const best = field.map((f) => f.laps.length ? Math.min(...f.laps.slice(f.laps.length > 1 ? 1 : 0)) : NaN).filter(isFinite).sort((a, b) => a - b);
   const all = field.flatMap((f) => f.laps.slice(1)).sort((a, b) => a - b);
   const med = all.length ? all[Math.floor(all.length / 2)] : NaN;
-  console.log('JSON ' + JSON.stringify({ seed, best: best[0], bestMed: best[Math.floor(best.length / 2)], medLap: med, passes, contactEvents: events, contactPerCar: events * 2 / N, contactS: touchT, offShare: field.reduce((a, f) => a + f.off, 0) / (N * t), incidents: inc.off + inc.spin + inc.hit + inc.reset, resets: field.reduce((a, f) => a + f.resets, 0), raceS: t })); }
+  console.log('JSON ' + JSON.stringify({ seed, best: best[0], bestMed: best[Math.floor(best.length / 2)], medLap: med, passes, contactEvents: events, contactPerCar: events * 2 / N, contactS: touchT, offShare: field.reduce((a, f) => a + f.off, 0) / (N * t), incidents: inc.off + inc.spin + inc.hit + inc.reset, noseTail: kinds.noseTail, side: kinds.side, resets: field.reduce((a, f) => a + f.resets, 0), raceS: t })); }

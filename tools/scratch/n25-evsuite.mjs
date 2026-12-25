@@ -16,5 +16,5 @@ const run = (j) => new Promise((res) => execFile('node', ['tools/scratch/n25-evf
 for (let i = 0; i < jobs.length; i += 3) await Promise.all(jobs.slice(i, i + 3).map(run));
 const mean = (a, k) => a.reduce((x, r) => x + r[k], 0) / a.length, f = (v, d = 2) => v.toFixed(d);
 console.log(`${id} on ${LEVEL} diff ${process.env.DIFF || 2} ${N} cars, ${seeds.length} seeds x ${reps}`);
-console.log('config'.padEnd(14) + 'best lap  med-best  med lap  passes  contacts/car  off share  incidents  resets');
-for (const l of Object.keys(out)) { const a = out[l]; console.log(l.padEnd(14) + [f(mean(a, 'best')), f(mean(a, 'bestMed')), f(mean(a, 'medLap')), f(mean(a, 'passes'), 1), f(mean(a, 'contactPerCar'), 1), f(mean(a, 'offShare') * 100, 1) + '%', f(mean(a, 'incidents'), 1), f(mean(a, 'resets'), 1)].map((x) => x.padEnd(10)).join('')); }
+console.log('config'.padEnd(14) + 'best lap  med-best  med lap  passes  contacts/car  off share  incidents  resets  nose-tail  side');
+for (const l of Object.keys(out)) { const a = out[l]; console.log(l.padEnd(14) + [f(mean(a, 'best')), f(mean(a, 'bestMed')), f(mean(a, 'medLap')), f(mean(a, 'passes'), 1), f(mean(a, 'contactPerCar'), 1), f(mean(a, 'offShare') * 100, 1) + '%', f(mean(a, 'incidents'), 1), f(mean(a, 'resets'), 1), f(mean(a, 'noseTail'), 0), f(mean(a, 'side'), 0)].map((x) => x.padEnd(10)).join('')); }
