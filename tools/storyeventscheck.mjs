@@ -208,7 +208,11 @@ for (const event of startable) {
     const place = 1 + (round % 3), paidBefore = save.money;
     RC.acceptRun(save, version(round), ledger(place), save.owned[0], 'finish');
     const again = save.money;
-    RC.acceptRun(save, version(round), ledger(1), save.owned[0], 'finish');
+    // (the last round's season is over, so only an earlier round can be accepted twice here; the
+    // game's own accepted flag stops it on the last)
+    if (round < event.venues.length - 1) {
+      RC.acceptRun(save, version(round), ledger(1), save.owned[0], 'finish');
+    }
     ok = ok && save.events[event.id].places[round] === place && again > paidBefore - 1
       && save.money === again;
   }
