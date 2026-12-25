@@ -26,6 +26,7 @@ import { BATCH18_RALLY2 } from './newcars27.ts';
 import { BATCH18_BTCC } from './newcars28.ts';
 import { BATCH18_GT3 } from './newcars29.ts';
 import { BATCH19_RALLY } from './newcars31.ts';
+import { BATCH19B_RALLY } from './newcars33.ts';
 import { BATCH18_RX } from './newcars30.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
 import { BATCH18_ENGINES, BATCH18_LEVELS } from './cars18tables.ts';
@@ -455,7 +456,7 @@ export function rallyLevels(ref: string): CarLevels | null {
 const raceRows = (): RosterRow[] => [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY,
   ...BATCH14_RALLY, ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY,
   ...BATCH18_RALLY, ...BATCH18_RALLY2, ...BATCH18_BTCC,
-  ...BATCH18_GT3, ...BATCH18_RX, ...BATCH19_RALLY];
+  ...BATCH18_GT3, ...BATCH18_RX, ...BATCH19_RALLY, ...BATCH19B_RALLY];
 
 /**
  * A race version's row: the row whose id is its key, or (a car's first version) its road id.

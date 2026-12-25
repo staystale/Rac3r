@@ -14,7 +14,7 @@ import { dragOf, realCurve, tyreR } from './realcars.ts';
 import { roadOr } from './roadrows.ts';
 
 /** What differs from car to car; the rest (no aids, brakes, springs, glass) is common. */
-interface RallyOwn {
+export interface RallyOwn {
   maker: MakerId; id: string; name: string; kind: string; cyl: number; mass: number;
   wheelbase: number; frontWeight: number; len: number; wid: number; trackWidth: number;
   tyre: [number, number, number]; kw: number; kwAt: number; nm: number; nmFrom: number;
@@ -28,7 +28,7 @@ interface RallyOwn {
  * @param own the car's own figures
  * @returns the row
  */
-function rallyRow(own: RallyOwn): RosterRow {
+export function rallyRow(own: RallyOwn): RosterRow {
   const [width, aspect, rimIn] = own.tyre;
   return {
     id: own.id, name: own.name, kind: own.kind, cls: 'rally', maker: own.maker, rimIn,

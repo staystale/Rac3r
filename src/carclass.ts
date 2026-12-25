@@ -122,10 +122,13 @@ const ALL_CLASSES: CarClass[] = [
   // R2 / Rally4: the Adam's 1.6 and the 208's 1.2 turbo race alike (by pace)
   { family: 'rally', type: 'Rally4 / R2', band: '',
     cars: ['adumb-r2:rally', 'pugoat-208r4:rally', 'renolt-twingo:rally',
-      'fiester-mk7:rally', 'flabia-r5:rally', 'citrone-c2s16:rally', 'swiff-s1600:rally'] },
+      'fiester-mk7:rally', 'flabia-r5:rally', 'citrone-c2s16:rally', 'swiff-s1600:rally',
+      'renolt-cleo5:rally', 'coarsa-f:rally', 'pugoat-208gti:rally', 'citrone-ds3rx:rally',
+      'fyat-500abarth:rally'] },
   { family: 'rally', type: 'Kit car', band: B15_16,
     cars: ['saxo-kit', 'pumah-s1600:kit',
-      'swiff-s1600:kit', 'pugoat-206:kit'] },
+      'swiff-s1600:kit', 'pugoat-206:kit', 'renolt-cleo2:kit', 'coarsa-c:kit',
+      'fyat-puntos16:kit'] },
   { family: 'rally', type: 'Kit car', band: B20,
     cars: ['kit-2l', 'meggarn-maxi:kit',
       'coupay-kit:kit', 'citrone-xsarah:kit'] },
@@ -266,6 +269,9 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'toyoter-aygoh': ['Hatch', UP_TO_12], 'pugoat-107': ['Hatch', UP_TO_12],
   'citrone-c1': ['Hatch', UP_TO_12],
   'renolt-twingo1': ['Hatch', UP_TO_12],
+  // the Rally4 / R3T cars' road twins and the Clio II's kit car (batch 19 chunk 6)
+  'renolt-cleo5': ['Hatch', B13_14], 'coarsa-f': ['Hatch', UP_TO_12],
+  'fyat-500abarth': ['Hatch', B13_14 + SPORT], 'renolt-cleo2': ['Hatch', B15_16],
 };
 
 /**

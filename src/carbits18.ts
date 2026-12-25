@@ -29,6 +29,10 @@ export const BATCH18_DOORS: Record<string, CarDoors> = {
   'pugoat-107': { doors: TWO, mirrors: PAINT },
   'citrone-c1': { doors: TWO, mirrors: PAINT },
   'renolt-twingo1': { doors: TWO, mirrors: PAINT },
+  'renolt-cleo5': { doors: FOUR, mirrors: PAINT },
+  'coarsa-f': { doors: FOUR, mirrors: PAINT },
+  'fyat-500abarth': { doors: TWO, mirrors: PAINT },
+  'renolt-cleo2': { doors: TWO, mirrors: PAINT },
   'bentlee-contigt': { doors: TWO, mirrors: PAINT },
   'freeari-488': { doors: TWO, mirrors: PAINT },
   'honder-nsx': { doors: TWO, mirrors: PAINT },
@@ -92,6 +96,11 @@ export const BATCH18_BITS: Record<string, CarBits> = {
   'pugoat-107': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
   'citrone-c1': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
   'renolt-twingo1': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  // the Rally4 / R3T cars' engines across the nose
+  'renolt-cleo5': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'coarsa-f': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
+  'fyat-500abarth': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'renolt-cleo2': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */
@@ -100,4 +109,5 @@ export const BATCH18_BOLTED: string[] = [
   'imprezah-gc8', 'escourt-cossie', 'pollo-gti6c', 'bmv-g20', 'civvic-tourer', 'levvorg-gt',
   'avensiss-t27', 'emgee-six', 'mershady-aye', 'bentlee-contigt', 'freeari-488', 'honder-nsx',
   'chevvy-z06', 'pugoat-208gti', 'focust-rs3', 'hiyundai-velostar', 'doge-dartt',
-  'subaroo-wrxsti', 'renolt-meggarnrs', 'ordi-aye1'];
+  'subaroo-wrxsti', 'renolt-meggarnrs', 'ordi-aye1', 'renolt-cleo5', 'coarsa-f',
+  'fyat-500abarth', 'renolt-cleo2'];

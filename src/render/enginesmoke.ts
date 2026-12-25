@@ -225,6 +225,8 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   aye1: { pipes: [[-0.5, 0.3]] },
   pugoat107: { pipes: [[-0.5, 0.3]] }, c1: { pipes: [[-0.5, 0.3]] },
   twingo1: { pipes: [[-0.5, 0.3]] },
+  cleo5: { pipes: [[-0.5, 0.3]] }, coarsaf: { pipes: [[-0.5, 0.3]] },
+  abarth500: { pipes: [[-0.5, 0.3]] }, cleo2: { pipes: [[-0.5, 0.3]] },
   s800: { pipes: [[-0.5, 0.3]] },
   p962: { pipes: [[-0.45, -0.08], [-0.45, 0.08]] },
   m787b: { pipes: [[-0.5, -0.08], [-0.5, 0.08]] },

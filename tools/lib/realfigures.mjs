@@ -508,4 +508,12 @@ export const REAL_FIGURES = {
     zeroTo100: 14.2, note: 'READ: 68 PS (50 kW) at 6,000, 830 kg minimum kerb, 3,435 mm; RECALL: 160 km/h, 14.2 s; ratios EST' },
   'renolt-twingo1': { real: 'Renault Twingo I 1.2 (1993-2007, 5MT, FWD); club rally build: the Twin\'Cup car, ~58 kW EST', topKph: 150,
     zeroTo100: 14.7, note: 'READ: 58 PS (43 kW) at 5,250, 855 kg; RECALL: 150 km/h, 14.7 s; ratios EST' },
+  'renolt-cleo5': { real: 'Renault Clio V 1.3 TCe 130 (2019-, 6MT, FWD); Rally4 build: Clio Rally4 1.3 turbo 160 kW, 1,080 kg', topKph: 200,
+    zeroTo100: 9.0, note: 'READ: 96 kW (130 PS), 240 Nm, 1,248 kg, 200 km/h, 9.0 s; Rally4 160 kW / 350 Nm / 1,080 kg; ratios EST' },
+  'coarsa-f': { real: 'Opel Corsa F 1.2 Turbo 100 (2019-, 6MT, FWD); Rally4 build: Corsa Rally4 1.2 turbo 158 kW, 1,080 kg', topKph: 188,
+    zeroTo100: 10.8, note: 'READ: 74 kW (100 PS), 205 Nm, 4,060 mm, 188 km/h, 10.8 s (9.9 on another listing); 1,090 kg (1,194 on another); Rally4 158 kW / 290 Nm; ratios EST' },
+  'fyat-500abarth': { real: 'Abarth 500 1.4 T-Jet 135 (2008-14, 5MT, FWD); R3T build: Abarth 500 R3T 1.4 turbo 132 kW, 1,080 kg', topKph: 205,
+    zeroTo100: 7.9, note: 'READ: 99 kW (135 hp) at 5,500, 206 Nm at 3,000, 1,035 kg, 205 km/h, 7.9 s; R3T 180 hp / 300 Nm / 1,080 kg; ratios EST' },
+  'renolt-cleo2': { real: 'Renault Clio II 1.6 16V (Phase II, 2001-05, 5MT, FWD); S1600 build: Clio S1600 1.6 NA 162 kW, ~1,000 kg', topKph: 193,
+    zeroTo100: 9.6, note: 'READ: 79 kW (107 PS) at 5,750, 148 Nm, 1,020 kg (995-1,040), 193 km/h, 9.6 s; S1600 220 hp at 8,750 / 200 Nm; ratios EST' },
 };
