@@ -418,11 +418,6 @@ export const FIX = {
   // colour, then its texture marks (render/ground/fieldpaint.ts); sand, gravel, dirt and mud keep
   // their look (owner); off, only the marks, over the level's base ground
   fieldbase: atLoad('fieldbase'),
-  // ?zoneart=1 (owner 12-22: one surface-drawing system): a zone drawn as another look (zone.art)
-  // paints that look's pattern in EVERY shape, as a rotated or outlined one does; a plain or
-  // rounded one painted that look's base colour under its own surface's pattern (the alley's kerb
-  // lane: concrete colour, no pattern); off, as it was (render/ground/zones.ts zoneLayersId)
-  zoneart: atLoad('zoneart'),
   // ?bushlane=1 (owner 12-23: the alley's bush lane "basic bush issue"): a ZONE of the bush surface
   // (the Surface Bowling Alley's bush lane) has its leaves over the car as a level's bushes do -
   // a car in it is covered (render/bushtufts.ts); off, only the bushes the level plans have them

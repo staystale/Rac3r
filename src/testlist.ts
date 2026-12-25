@@ -227,15 +227,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'changes between visits, speckle on a slanted board, a slower frame rate, anything '
       + 'different without the switch.',
   },
-  { id: 'stickersample', added: '2026-12-21',
-    name: 'Sponsor artwork style sample: eight parody brands as car stickers and trackside boards',
-    where: 'Any link + &stickersample=1 to 8 (CASTRAIT, MOANSTER, SPUM, HONEST RON\'S, FJORD, '
-      + 'NISSUN, LAMBURGHINI, JCBEE): pick a track with boards',
-    try: 'Your car wears the sticker on its bonnet (zoom in the garage too). The sponsor boards '
-      + 'show the four brand pictures. Say yes or no to the style.',
-    wrong: 'A sticker you cannot read at the real size, a board blurrier than the old one, '
-      + 'anything different without the switch.',
-  },
   { id: 'storybank', added: '2026-12-21',
     name: 'Story bank: BARCLUNKS, your payments and loans',
     where: 'Test link + &story=1&storyhub=1&storybank=1: STORY, then BANK on the home',
@@ -341,14 +332,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'text overlapping or off the screen, the car '
       + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
   },
-  { id: 'zoneart', added: '2026-12-22',
-    name: 'The alley\'s kerb lane has the concrete pattern, as its colour',
-    where: 'Test link + &testgrounds2=1&zoneart=1: the Surface Bowling Alley, the KERB lane',
-    try: 'The kerb lane is painted as concrete: pale slabs with faint joints and a fine grain, '
-      + 'not a flat grey. Every other lane and every other level looks as without the switch.',
-    wrong: 'The kerb lane still flat, a lane other than the kerb changing, a seam at the lane\'s '
-      + 'edge, anything different without the switch.',
-  },
   { id: 'flylive', added: '2026-12-22',
     name: 'The Story fly over the live game',
     where: 'Test link + &story=1&storyhub=1&flylive=1: STORY, then MAIN MENU from the home',
@@ -362,21 +345,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'the old view stopping dead before it fades, a grey or black edge, blur, a loading pause, '
       + 'blocky blurred ground tiles before the landing sharpens, the day or the weather changing '
       + 'on the way, the countryside in a race looking odd at the edge, anything different without '
-      + 'the switch.',
-  },
-  { id: 'flyclouds', added: '2026-12-22',
-    name: 'The Story fly through cloud',
-    where: 'Test link + &story=1&storyhub=1&flyclouds=1: STORY, then MAIN MENU from the home '
-      + '(add &transit=motorsport, town, desert or country to pick the scenery)',
-    try: 'STORY: the camera climbs, clouds drift in and then a cloud bank fills the screen; '
-      + 'out the other side you cruise over sharp real scenery with clouds passing below you '
-      + '(a band of low cloud now and then, with its shadow); then into cloud again and down '
-      + 'through it onto your home, the home menu coming in as the cloud clears. MAIN MENU does '
-      + 'the same back to the menu race. Try both ways up and every scenery.',
-    wrong: 'A black or grey edge, a seam or straight line across the scenery, blurry scenery, '
-      + 'the old level and the new one showing side by side, the clouds stopping or stuttering '
-      + 'while the level loads, a cloud edge that is a straight line, the menu showing while '
-      + 'the cloud still covers the view, the fly feeling too long, anything different without '
       + 'the switch.',
   },
   { id: 'compassfinish', added: '2026-12-21',

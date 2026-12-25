@@ -44,14 +44,13 @@ const zoneArtId = (zone: Zone) => {
 
 /**
  * The art whose pattern layers a zone is painted with, the one rule for the CPU painters and the
- * GPU patches: an outlined or rotated zone uses its art id, the others their surface's own
- * (?zoneart: every zone its art id).
+ * GPU patches: an outlined or rotated zone uses its art id, the others their surface's own.
  * @param zone the zone
  * @param artId the zone's art id (zoneArtId)
  * @returns the SURFACE_ART key of the layers
  */
 const zoneLayersId = (zone: Zone, artId: string) =>
-  FIX.zoneart || zone.poly || (zone.rot && !zone.rounded) ? artId : zoneSurfaceId(zone);
+  zone.poly || (zone.rot && !zone.rounded) ? artId : zoneSurfaceId(zone);
 
 /**
  * Paints the floor: the outside colour, then the level base surface or the lab floor.
