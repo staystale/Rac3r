@@ -561,6 +561,10 @@ export const FIX = {
   // cars on a two-way road slow and keep in to their own side; aggressive drivers lean to speeding
   // up, drunk, hesitant and sleeping ones react late or not at all; off, as before
   moveover: atLoad('moveover'),
+  // ?ardstest=1 (needs ?story and ?storyhub): LICENCES > ARDS RACE LICENCE opens at rep 20 with the
+  // driving licence: one clean lap under time at each of three circuits in a lent car; passing all
+  // three awards the licence (missions/ardsdata.ts, story/ards.ts); off, the row stays locked
+  ardstest: atLoad('ardstest'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf

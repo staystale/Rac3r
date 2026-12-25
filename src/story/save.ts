@@ -507,10 +507,15 @@ export function sanitise(raw: unknown): StorySave | null {
   const card = toCard(data.card), loan = toLoan(data.loan), payments = toPayments(data.payments);
   const owned = toOwned(data.owned, data.fleet), market = toMarket(data.market);
   const rack = toRack(data.rack), spum = toSpum(data.spum), runsToday = toHw(data.hw);
+  // (the ARDS licence needs the driving one; no other id of the test is kept)
+  const held = toIds(data.licences, LICENCES);
+  const licences = held.includes('driving') ? held : held.filter((one) => one !== 'ards');
+  const done = toIds(data.done).filter((one) => !one.startsWith('ards')
+    || ARDS_PARTS.includes(one) || one === ARDS_FEE_MARK);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
   return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
-    licences: toIds(data.licences, LICENCES), owned, done: toIds(data.done),
+    licences, owned, done,
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
     ...(payments.length ? { payments } : {}), ...(pick ? { pick } : {}),
@@ -538,6 +543,9 @@ function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
 
 /** The mission whose pass earns the driving licence: the driving test. */
 export const DRIVING_TEST_ID = 'tc5';
+
+// ?ardstest: the ARDS test's three parts and the mark that its fee is paid (all in save.done)
+export const ARDS_PARTS = ['ards1', 'ards2', 'ards3'], ARDS_FEE_MARK = 'ards-fee';
 
 /**
  * Records a passed mission in the save; the driving test also earns the driving licence. A

@@ -3,6 +3,7 @@
 import { FIX } from '../core/fixes.ts';
 import { CLOCK, DAY_S } from '../world/clock.ts';
 import { emptyStore, gateOf, readStore, recordMissionPass, writeStore } from './save.ts';
+import { earnArds } from './ards.ts';
 import type { Gate, LicenceCard, StorySave, StoryStore } from './save.ts';
 
 let held: StoryStore | null = null;
@@ -71,16 +72,17 @@ function gameDay(): number {
 
 /**
  * A mission was passed (?story, with a Story save): it is written down, and the driving test
- * earns the driving licence.
+ * earns the driving licence, the third ARDS circuit the ARDS licence.
  * @param missionId the mission
- * @returns the licence was earned just now
+ * @returns a licence was earned just now
  */
 export function recordPass(missionId: string): boolean {
   const save = FIX.story ? storyStore().save : null;
   if (!save) return false;
   const isEarned = recordMissionPass(save, missionId, FIX.licacc ? gameDay() : null);
+  const isArds = earnArds(save, missionId);
   autoSave();
-  return isEarned;
+  return isEarned || isArds;
 }
 
 /**
