@@ -4,6 +4,7 @@
 // rep lock - and what they derive: the pool, the laps, the fee and the prizes (story/payout.ts,
 // the one pay rule). Data and pure lookups only: no DOM, no save. Nothing starts from here yet.
 // node tests it (tools/storyeventscheck.mjs).
+import { FIX } from '../core/fixes.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import { stockLevels } from '../carlevels.ts';
@@ -284,7 +285,7 @@ export function eventMoney(event: StoryEvent, rep: number): EventMoney {
 export function lockReasonOf(event: StoryEvent, licences: readonly string[], rep: number): string {
   if (event.coming) return 'COMING';
   if (!licences.includes('driving')) return 'NEEDS LICENCE';
-  if (!licences.includes(event.licence)) return 'NEEDS ARDS RACE LICENCE';
+  if (!licences.includes(event.licence) && !(FIX.ards && event.licence === 'ards')) return 'NEEDS ARDS RACE LICENCE';
   return rep >= event.rep ? '' : 'REP ' + event.rep;
 }
 

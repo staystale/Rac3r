@@ -1,0 +1,80 @@
+// story/eventsave.ts - WHAT THE SAVE KEEPS OF THE STORY CHAMPIONSHIPS (?storyevents; docs/specs/
+// story-events-table.md section 4): one record per event id with the season, whether this
+// season's fee is paid, the rep the field was dealt at, each round's place and RAC3R points, the
+// best place ever per round (rep is earned once), whether the series bonus was taken, and the
+// rivals' season points by driver. Parsed defensively from anything (an old save has none; a
+// pasted code may hold anything), every list capped. No DOM: node tests it
+// (tools/storysavecheck.mjs).
+
+/** One championship in the save. */
+export interface EventRecord {
+  season: number;   // 1 on first entry, 2+ on a re-run
+  paid: boolean;   // this season's fee is taken
+  dealt: number;   // the rep the field and the pay were dealt at (set when the fee was paid)
+  places: number[];   // this season by round: the place, 0 = skipped or did not finish
+  pts: number[];   // this season by round: RAC3R points (0 for a skipped round)
+  best: number[];   // the best place EVER by round (0 = never finished it)
+  bonus: boolean;   // this season's series bonus is taken (or forfeited)
+  rv: number[];   // the rivals' season points by driver slot
+}
+
+// the most events a save keeps a record of, rounds an event may have, rivals a field may have
+export const EVENTS_KEPT = 60, ROUNDS_KEPT = 12, RIVALS_KEPT = 24;
+// the largest season, place and points a record may hold (a pasted code cannot hold more)
+const SEASON_MAX = 999, PLACE_MAX = 99, POINTS_MAX = 99999, REP_MAX = 99999999;
+const ID_SHAPE = /^[a-z0-9-]{1,40}$/;
+
+/**
+ * A list of whole numbers from anything: junk dropped, each clamped, the list capped.
+ * @param value the parsed list
+ * @param top the largest number kept
+ * @param cap the most numbers kept
+ * @returns the numbers
+ */
+function toNumbers(value: unknown, top: number, cap: number): number[] {
+  return (Array.isArray(value) ? value : []).filter((each): each is number =>
+    Number.isInteger(each) && each >= 0).slice(0, cap).map((each) => Math.min(top, each));
+}
+
+/**
+ * One championship's record from anything.
+ * @param value the parsed record
+ * @returns the record, or undefined when it is not one
+ */
+function toRecord(value: unknown): EventRecord | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const data = value as Record<string, unknown>;
+  const season = Number.isInteger(data.season) ? Math.max(1, Math.min(SEASON_MAX,
+    data.season as number)) : 1;
+  const places = toNumbers(data.places, PLACE_MAX, ROUNDS_KEPT);
+  return { season, paid: data.paid === true,
+    dealt: toNumbers([data.dealt], REP_MAX, 1)[0] ?? 0, places,
+    pts: toNumbers(data.pts, POINTS_MAX, ROUNDS_KEPT).slice(0, places.length),
+    best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
+    rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT) };
+}
+
+/**
+ * The championship records from anything: only well-formed ids, at most EVENTS_KEPT.
+ * @param value the parsed field
+ * @returns the records, or undefined when there are none
+ */
+export function toEvents(value: unknown): Record<string, EventRecord> | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const out: Record<string, EventRecord> = {};
+  for (const [id, each] of Object.entries(value as Record<string, unknown>)) {
+    if (Object.keys(out).length >= EVENTS_KEPT) break;
+    const record = ID_SHAPE.test(id) ? toRecord(each) : undefined;
+    if (record) out[id] = record;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/**
+ * A fresh season's record (the best places carry over).
+ * @param season the season, 1 or more
+ * @param best the best place ever by round, from the season before
+ * @returns the record, the fee not yet paid
+ */
+export const freshRecord = (season: number, best: number[] = []): EventRecord => ({
+  season, paid: false, dealt: 0, places: [], pts: [], best: [...best], bonus: false, rv: [] });

@@ -516,4 +516,8 @@ export const FIX = {
   // ?hitpoint=1: a car-to-car hit turns both cars from where they really touch (physics/
   // contactpoint.ts); off, from halfway between their middles, which is metres out beside a lorry
   hitpoint: atLoad('hitpoint'),
+  // ?ards=1 (TEST ONLY, needs ?storyevents=1; the ARDS licence is not built yet): the events'
+  // lock treats the ARDS race licence as held, so the circuit championships can be raced in a
+  // normal save; the rep locks and every other lock are unchanged; off, ARDS is never held
+  ards: atLoad('ards'),
 };

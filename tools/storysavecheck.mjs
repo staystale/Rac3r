@@ -1258,5 +1258,126 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
   check('paint: then it is the Story car\'s own', cars.storyDress(menu, 'hatch-rwd', 'c9').paint
     === '#00ffff');
 }
+
+// ?storyevents: the championship record, the fee once, the ladder per round, the series bonus once,
+// season 2 at half, rep only for a better place, points, a DNF, a skipped round, a broken save
+{
+  const EV = await import('../src/story/eventrun.ts');
+  const ES = await import('../src/story/eventsave.ts');
+  const { EVENTS } = await import('../src/story/events.ts');
+  const cup = EVENTS.find((each) => each.id === 'cheap-hatch-cup');
+  const rounds = cup.venues.length, field = cup.rivals + 1;
+  const mk = (money = 5000, rep = 30) => {
+    const made = S.newSave('game');
+    made.money = money;
+    made.rep = rep;
+    made.licences = ['driving', 'ards'];
+    return made;
+  };
+  const rivalsAt = (place) => Array.from({ length: cup.rivals }, (unused, slot) =>
+    slot + 1 < place ? slot + 1 : slot + 2);
+  check('events: points 1 per car beaten + 1, +2 a win, +1 second, none for a DNF',
+    EV.pointsOf(1, 20) === 22 && EV.pointsOf(2, 20) === 20 && EV.pointsOf(3, 20) === 18
+    && EV.pointsOf(20, 20) === 1 && EV.pointsOf(0, 20) === 0);
+  const one = mk(), fee1 = EV.seasonFeeOf(cup, one.rep, 1), before = one.money;
+  check('events: the fee is taken once per series (a BANK line), a second start is free',
+    EV.takeEventFee(one, cup) && one.money === before - fee1 && EV.takeEventFee(one, cup)
+    && one.money === before - fee1 && one.payments[0].amount === -fee1);
+  check('events: too little money refuses the fee and changes nothing', (() => {
+    const poor = mk(fee1 - 1);
+    return !EV.takeEventFee(poor, cup) && poor.money === fee1 - 1 && !poor.events;
+  })());
+  const dealt = one.events[cup.id].dealt, ladder = Pay.payoutOf(dealt, field).ladder;
+  const bonus = EV.planRound(one, cup, rounds - 1, 1).bonus;
+  const paidRounds = [];
+  for (let round = 0; round < rounds; round++) {
+    const place = [1, 3, 2, 1][round], money = one.money, rep = one.rep;
+    const got = EV.payEvent(one, cup, round, place, rivalsAt(place));
+    paidRounds.push(got);
+    const wantPrize = ladder[place - 1] + (round === rounds - 1 ? bonus : 0);
+    check('events: season 1 round ' + (round + 1) + ' pays the ladder of P' + place
+      + (round === rounds - 1 ? ' and the bonus' : ''), got.paid === wantPrize
+      && one.money === money + wantPrize && one.rep >= rep);
+  }
+  const rec = one.events[cup.id];
+  check('events: places, points and best are kept; the id goes into done on the last round',
+    JSON.stringify(rec.places) === '[1,3,2,1]' && rec.pts.length === 4
+    && rec.pts[0] === EV.pointsOf(1, field) && JSON.stringify(rec.best) === '[1,3,2,1]'
+    && one.done.includes(cup.id) && rec.bonus && EV.isSeasonDone(rec, cup));
+  check('events: the series bonus is 1.5 x the first prize and comes once',
+    bonus === Math.round(ladder[0] * 1.5 / 5) * 5 && paidRounds.slice(0, 3).every((got) =>
+      got.bonus === 0) && paidRounds[3].bonus === bonus);
+  const st = EV.standingOf(rec, cup);
+  check('events: the standing counts rivals with more points', st.rank >= 1 && st.rank <= field
+    && st.points === rec.pts.reduce((sum, each) => sum + each, 0) && st.leader >= st.points);
+  // season 2: half
+  const repAfter = one.rep, cash = one.money;
+  const fee2 = EV.seasonFeeOf(cup, one.rep, 2);
+  check('events: season 2 fee is half', fee2 === Math.round(EV.seasonFeeOf(cup, one.rep, 1) / 2
+    / 5) * 5 && EV.nextSeasonOf(one, cup).season === 2);
+  EV.takeEventFee(one, cup);
+  check('events: the fee of season 2 is taken and a new season starts, best kept',
+    one.money === cash - fee2 && one.events[cup.id].season === 2
+    && one.events[cup.id].places.length === 0 && one.events[cup.id].best.join() === '1,3,2,1');
+  const half = EV.payEvent(one, cup, 0, 1, rivalsAt(1));
+  const dealt2 = one.events[cup.id].dealt, ladder2 = Pay.payoutOf(dealt2, field).ladder;
+  check('events: season 2 round pays half the ladder', half.paid === Math.round(ladder2[0] / 2
+    / 5) * 5);
+  check('events: rep only for a better place: a P1 repeat gives none, P3 -> P2 gives the gain',
+    half.rep === 0 && one.rep === repAfter && (() => {
+      const second = EV.payEvent(one, cup, 1, 2, rivalsAt(2));
+      const full = EV.planRound(one, cup, 1, 2);
+      return second.rep > 0 && full.rep === 0 && one.events[cup.id].best[1] === 2;
+    })());
+  // a DNF, a skipped round
+  const odd = mk();
+  EV.takeEventFee(odd, cup);
+  const moneyOdd = odd.money, repOdd = odd.rep;
+  const dnf = EV.payEvent(odd, cup, 0, 0, rivalsAt(1));
+  check('events: a DNF pays nothing, gives no rep and scores 0', dnf.paid === 0 && dnf.rep === 0
+    && dnf.points === 0 && odd.money === moneyOdd && odd.rep === repOdd
+    && odd.events[cup.id].places[0] === 0 && odd.events[cup.id].best[0] === 0);
+  EV.payEvent(odd, cup, 3, 1, rivalsAt(1));
+  const skipped = odd.events[cup.id];
+  check('events: a skipped round scores 0 and the bonus is paid on the last round once',
+    skipped.places.join() === '0,0,0,1' && skipped.pts.slice(0, 3).every((each) => each === 0)
+    && skipped.bonus && odd.done.includes(cup.id));
+  check('events: a DNF on the last round forfeits the bonus', (() => {
+    const lost = mk();
+    EV.takeEventFee(lost, cup);
+    const out = EV.payEvent(lost, cup, 3, 0, rivalsAt(1));
+    return out.bonus === 0 && lost.events[cup.id].bonus;
+  })());
+  check('events: a loan takes its share of a prize', (() => {
+    const loaned2 = mk();
+    B.takeLoan(loaned2, 'short');
+    EV.takeEventFee(loaned2, cup);
+    const got = EV.payEvent(loaned2, cup, 0, 1, rivalsAt(1));
+    return got.loanShare > 0 && got.paid + got.loanShare === ladder[0];
+  })());
+  check('events: the same event, season and round deal the same seed, others another',
+    EV.dealSeedOf('a', 1, 0) === EV.dealSeedOf('a', 1, 0) && EV.dealSeedOf('a', 1, 0)
+    !== EV.dealSeedOf('a', 1, 1) && EV.dealSeedOf('a', 1, 0) !== EV.dealSeedOf('a', 2, 0));
+  // the save code and a broken save
+  const coded = S.decodeSave(S.encodeSave(one));
+  check('events: the record survives the save code', 'save' in coded
+    && JSON.stringify(coded.save.events) === JSON.stringify(one.events));
+  const oldSave = JSON.parse(JSON.stringify(S.newSave('game')));
+  check('events: an old save has none and loads unchanged', !('events' in S.sanitise(oldSave)));
+  const junk = S.sanitise({ ...JSON.parse(JSON.stringify(mk())), events: {
+    'cheap-hatch-cup': { season: -4, paid: 'yes', dealt: 'x', places: [1, 'a', -2, 5.5, 3,
+      ...Array(40).fill(2)], pts: 'no', best: [999], bonus: 1, rv: Array(100).fill(1e12) },
+    'Bad Id!': { season: 1 }, 'x': 'not a record', 'y': null, 'z-list': [1, 2] } });
+  const kept = junk.events['cheap-hatch-cup'];
+  check('events: a broken record is cleaned: whole numbers, capped lists, bad ids dropped',
+    Object.keys(junk.events).length === 2 && kept.season === 1 && kept.paid === false
+    && kept.dealt === 0 && kept.places.length === ES.ROUNDS_KEPT && kept.places.every(
+      (each) => Number.isInteger(each) && each >= 0) && kept.pts.length === 0
+    && kept.best[0] === 99 && kept.bonus === false && kept.rv.length === ES.RIVALS_KEPT
+    && kept.rv.every((each) => each <= 99999));
+  check('events: a list or a string as the field is ignored', !('events' in S.sanitise({
+    ...JSON.parse(JSON.stringify(mk())), events: [1, 2] })) && !('events' in S.sanitise({
+    ...JSON.parse(JSON.stringify(mk())), events: 'x' })));
+}
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);
