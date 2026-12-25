@@ -746,5 +746,6 @@ export const TEST_LIST: TestEntry[] = [
       + 'conditions, brand, tyre, VS, buy / fit / sell / try. Tap a car or a stack: a short white '
       + 'flicker round it, nothing over it. MY RACK / SHOP / USED TODAY switch in place.',
     wrong: 'Text cut off or overlapping, a button too small, a car or stack under a panel, a '
-      + 'blue box or ring over a tap, the shop leaving the wrong stacks at home, money wrong.' },
+      + 'blue box or ring over a tap, the shop leaving the wrong stacks at home, money wrong. '
+      + 'HOME: tap the yard stacks (flicker, then the rack; BACK to home); a car tap flickers.' },
 ];

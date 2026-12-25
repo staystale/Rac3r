@@ -332,6 +332,63 @@ try {
     await shot(page, 'wb-static');
     await page.context().close();
   }
+  if (part === 'hub') {
+    const page = await open(browser, server, store, 1);
+    await press(page, /^STORY$/);
+    await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
+      + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+    await page.waitForTimeout(4000);
+    const zones = () => page.evaluate(() => [...document.querySelectorAll('#menu .htap')].map((z) => {
+      const r = z.getBoundingClientRect(), c = getComputedStyle(z);
+      return { label: z.getAttribute('aria-label'), hidden: z.hidden, x: r.x + r.width / 2,
+        y: r.y + r.height / 2, w: Math.round(r.width), h: Math.round(r.height),
+        bg: c.backgroundColor, shadow: c.boxShadow, outline: c.outlineStyle };
+    }));
+    const list = await zones();
+    say('hub zones', JSON.stringify(list.map((z) => [z.label, z.hidden, z.w, z.h, z.bg, z.shadow])));
+    await shot(page, 'hub-rest-' + carCount);
+    const car = list.find((z) => !z.hidden && !z.label && z.w > 10 && z.w < 400);
+    const stack = list.find((z) => z.label === 'Tyre rack' && !z.hidden);
+    say('car zone', JSON.stringify(car), 'stack zone', JSON.stringify(stack));
+    if (car) {
+      await page.mouse.move(car.x, car.y);
+      await page.mouse.down();
+      await page.waitForTimeout(120);
+      const held = (await zones()).find((z) => Math.abs(z.x - car.x) < 1 && Math.abs(z.y - car.y) < 1);
+      say('car zone while pressed: bg', held?.bg, 'shadow', held?.shadow, 'outline', held?.outline);
+      await shot(page, 'hub-press-' + carCount);
+      await page.mouse.move(5, 5);
+      await page.mouse.up();
+      await page.waitForTimeout(500);
+    }
+    if (stack) {
+      await page.touchscreen.tap(stack.x, stack.y);
+      const began = Date.now();
+      await page.waitForSelector('.tpn.bot button', { timeout: 20000 });
+      say('stack tap -> tyre screen after', Date.now() - began, 'ms (from the tap call)');
+      await page.waitForTimeout(2500);
+      await shot(page, 'hub-rack-' + carCount);
+      await page.evaluate(() => [...document.querySelectorAll('.tpn.bot button')].find((b) =>
+        /BACK/.test(b.innerText)).click());
+      await page.waitForTimeout(3500);
+      say('back from the rack: home hub menu present', await page.evaluate(() =>
+        !!document.querySelector('.hmenu')));
+    } else say('no stack zone');
+    const again = await zones();
+    const car2 = again.find((z) => !z.hidden && !z.label && z.w > 10 && z.w < 400);
+    if (car2) {
+      await page.evaluate(async () => {
+        (await import('/src/menu/tyreflicker.ts')).FLICKER_MS[0] = 4000;
+      });
+      await page.touchscreen.tap(car2.x, car2.y);
+      await page.waitForTimeout(700);
+      await shot(page, 'hub-flicker-' + carCount);
+      await page.waitForTimeout(4500);
+      say('car tap -> garage open:', await page.evaluate(() => /GARAGE/.test(
+        document.querySelector('#menu')?.innerText ?? '') && !document.querySelector('.hmenu')));
+    }
+    await page.context().close();
+  }
   if (part === 'savesame') {
     const page = await open(browser, server, store);
     await toGarage(page);
