@@ -9,7 +9,7 @@ import {
   EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
 } from '../story/events.ts';
 import {
-  RUNG_GT, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
+  RUNG_ARDS, RUNG_GT, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
 } from '../story/eventladder.ts';
 import { finishesOf, recordOf } from '../story/eventrun.ts';
 import { addTrophy } from './trophy.ts';
@@ -22,7 +22,7 @@ import type { StoryEvent } from '../story/events.ts';
 /** A type of event: its row in EVENTS and the kinds of events it holds. */
 interface EventGroup { name: string; kinds: StoryEvent['kind'][]; what: string }
 
-// the types, in the EVENTS order; their names replace the locked placeholder rows of the same name
+// the types (EVENTS lists them by the rep they open at; this order where two open together); their names replace the locked placeholder rows of the same name
 const GROUPS: EventGroup[] = [
   { name: 'TRACK DAY', kinds: ['trackday'], what: 'ANY CAR, ANY OPEN TRACK' },
   { name: 'GRASS TRACK', kinds: ['grass'], what: 'CHEAP CARS · MUD' },
@@ -51,6 +51,27 @@ const LATER: [string, string, number][] = [
   ['DAKAR', 'ACROSS THE DESERT', RUNG_WRC],
   ['F1 · PROTOTYPES', 'THE TOP OF THE LADDER', RUNG_TOP],
 ];
+
+/**
+ * The rep an event can first be entered at: its own, or the ARDS licence's when it needs one.
+ * @param event the event
+ * @returns rep
+ */
+const opensAt = (event: StoryEvent): number =>
+  Math.max(event.rep, event.licence === 'ards' ? RUNG_ARDS : 0);
+
+/**
+ * A type's events, the ones you can enter first at the top.
+ * @param group the type
+ * @returns its events
+ */
+const eventsOf = (group: EventGroup): StoryEvent[] =>
+  EVENTS.filter((each) => group.kinds.includes(each.kind)).sort((one, two) =>
+    opensAt(one) - opensAt(two));
+
+/** @returns the types, the ones that open first at the top (owner 12-25) */
+const groupsByRep = (): EventGroup[] => [...GROUPS].sort((one, two) =>
+  opensAt(eventsOf(one)[0]) - opensAt(eventsOf(two)[0]));
 
 /**
  * A venue's name for a card.
@@ -116,8 +137,8 @@ function groupNoteOf(group: EventGroup, list: StoryEvent[], rep: number,
  */
 export function addEventCards(menu: Menu, panel: HTMLElement, back: () => void): void {
   const save = storyStore().save, rep = save?.rep ?? 0, licences = save?.licences ?? [];
-  for (const group of GROUPS) {
-    const list = EVENTS.filter((each) => group.kinds.includes(each.kind));
+  for (const group of groupsByRep()) {
+    const list = eventsOf(group);
     const reasons = list.map((each) => lockReasonOf(each, licences, rep));
     const locked = reasons.every((why) => why) ? reasons[0] : '';
     eventRow(menu, panel, group.name, groupNoteOf(group, list, rep, licences),
@@ -185,7 +206,7 @@ export function openEventCard(menu: Menu, eventId: string, back: () => void): vo
     back();
     return;
   }
-  const list = EVENTS.filter((each) => group.kinds.includes(each.kind));
+  const list = eventsOf(group);
   showEventDetail(menu, event, () => showEventGroup(menu, group, list, back));
 }
 
