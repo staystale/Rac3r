@@ -1,3 +1,8 @@
+// world/levels/kit.ts - THE TRACK KIT a traced circuit is dressed with: trackKit (props, banks and
+// loose objects placed by distance along the lap and an offset from it, kept off the road, the
+// given lanes and the floor's edge), laneIndex (its fast "is this point on a lane?" test), and the
+// two rallycross dressers, rxDress (bales and tyre stacks round the corners) and jokerBales (the
+// bales between the joker lane and the main road).
 import { parkMiller } from "../../core/random.ts";
 import { alongTrack, smoothOnTrack } from "../barriers.ts";
 import { autoKerbs } from "../subtrack.ts";
@@ -5,10 +10,9 @@ import { FLOOR } from "../bounds.ts";
 import { onTrack, querySubtrack } from "../tyrewall.ts";
 import type { Subtrack, Lane, Point, Prop, Bump, Cone, TrackKit } from "../types.ts";
 
-// TRACK KIT (written for Castle Kum after doing Thruston by hand): decorate a traced
-// circuit by DISTANCE + OFFSET (+ = right of travel; on a clockwise lap that is the INSIDE).
-// Everything generated is filtered off the road, off the given lanes and inside the floor — the
-// Thruston lesson: an outside offset on the inside of a left-hander lands on the track.
+// Decorating by DISTANCE + OFFSET: + is right of travel, which on a clockwise lap is the INSIDE, so
+// everything generated is filtered off the road, off the given lanes and inside the floor (an
+// outside offset on the inside of a left-hander lands on the track).
 // LANE INDEX. onLane is asked for every sample of every prop, bank and tree while a level is
 // built, and it walked every segment of every lane. MEASURED (first load, CPU x4): Brands GP alone
 // spent 0.94 s in it. The segments now sit in LANE_CELL m cells and a query checks only the cells
@@ -59,6 +63,14 @@ function laneIndex(lanes: Lane[]): (x: number, y: number, pad: number) => boolea
   };
 }
 
+/**
+ * The track kit of a lap: placement helpers that keep what they place clear of the road, the lanes
+ * and the floor's edge.
+ * @param sub the lap
+ * @param seed the seed of the kit's random numbers
+ * @param lanes the lanes to keep clear (pit lanes, traps)
+ * @returns the kit
+ */
 export function trackKit(sub: Subtrack, seed: number, lanes: Lane[] = []): TrackKit {
   const rnd = parkMiller(seed);
   const pointAt = (dist: number, off: number) => smoothOnTrack(sub, dist, off);

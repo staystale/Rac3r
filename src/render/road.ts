@@ -58,10 +58,10 @@ interface WorldBox {
 }
 
 // ---------------------------------------------------------------- lanes (pit lanes, access
-// roads) — lab.ts laneAt Drawn PIECE BY PIECE — each segment's rectangle plus a disc at every
-// point — which is exactly the set lab.ts laneAt calls lane (distance to the polyline <= half
-// width). The first cut (one polygon, averaged normals) pinched at taxiway corners and so
-// disagreed with the physics there. The pattern is world-anchored, so pieces join without a seam.
+// roads) — drawn PIECE BY PIECE: each segment's rectangle plus a disc at every point, which is
+// exactly the set world/zones.ts laneAt calls lane (distance to the polyline <= half width), so
+// the drawing and the physics agree at taxiway corners (one polygon with averaged normals
+// pinched there). The pattern is world-anchored, so pieces join without a seam.
 
 /**
  * Traces the pieces (quad plus an end disc each) of one lane that touch the view into the
@@ -143,18 +143,18 @@ function drawLanes(ctx: RoadCtx) {
   }
 }
 
-// -------------------------------------------- circuit ribbon & curved corner kerbs
+// -------------------------------------------------------------- circuit ribbon & lane dashes
+
+// which part of the road a ribbon pass draws (render/cutclip.ts)
+let ribbonPass: RibbonPass = 'all';
 
 /**
  * The surface id at a distance along the track; 'ghost' on a point-to-point stage's invisible
- * return segment (lab.ts ghostSegment): never drawn.
+ * return segment (world/subtrack.ts ghostSegment): never drawn.
  * @param sub the subtrack
  * @param dist the distance along the track
  * @returns the surface id
  */
-// which part of the road a ribbon pass draws (render/cutclip.ts)
-let ribbonPass: RibbonPass = 'all';
-
 function ribbonSurfaceAt(sub: Sub, dist: number) {
   if (sub.ghost && dist >= sub.ghost.d0 && dist < sub.ghost.d1) return 'ghost';
   // (nor the road below a crossover under the ground: the road over it shows whole)
@@ -360,8 +360,8 @@ function drawRibbonPass(ctx: RoadCtx, sub: Sub, pxPerM: number) {
     drawRibbonSpan(ctx, sub, spans, span);
   }
 
-  // 2. White outer boundary lines (continuous along tarmac/broken/racetarmac, omitted on
-  // dirt/mud/grass)
+  // 2. White outer boundary lines (continuous along the tarmac surfaces; omitted on dirt, mud
+  // and grass, where the level has noLines, on the ghost segment and beside a slip road's break)
   view.ctx.strokeStyle = 'rgba(255,255,255,0.72)';
   view.ctx.lineWidth = Math.max(1, 0.22 * pxPerM);
   strokeRibbonEdge(ctx, sub, 1);

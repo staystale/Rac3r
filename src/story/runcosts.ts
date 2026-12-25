@@ -68,13 +68,32 @@ export function noteDamage(ledger: RunLedger, car: OwnedCar, damage: DamageRead)
 }
 
 /**
+ * Adds a fine to a full list without mixing kinds: it goes into the last line of its own kind; when
+ * there is none (all lines are the other kind) it takes the last line's place and the sum that
+ * line held moves to the line before it, so each line still says what it is and no pound is lost.
+ * @param fines the full list, changed in place
+ * @param fine the fine
+ */
+function foldFine(fines: Fine[], fine: Fine): void {
+  let sameKind = fines.length - 1;
+  while (sameKind >= 0 && fines[sameKind].kind !== fine.kind) sameKind--;
+  if (sameKind >= 0) {
+    fines[sameKind].amount += fine.amount;
+    return;
+  }
+  const last = fines.length - 1;
+  fines[last - 1].amount += fines[last].amount;
+  fines[last] = fine;
+}
+
+/**
  * Writes a fine on the ledger.
  * @param ledger the run's ledger, changed in place
  * @param fine the fine
  */
 export function noteFine(ledger: RunLedger, fine: Fine): void {
   if (ledger.fines.length < FINES_LISTED) ledger.fines.push(fine);
-  else ledger.fines[FINES_LISTED - 1].amount += fine.amount;
+  else foldFine(ledger.fines, fine);
   if (fine.kind === 'bust') ledger.stars = Math.max(fine.stars ?? 1, ledger.stars);
 }
 

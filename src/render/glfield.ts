@@ -5,11 +5,15 @@
 // compared with the levels per screen pixel, so the coat grows and shrinks with no ground
 // repainting: a frame costs one texture read per pixel. A MASK texture keeps the field off what
 // the tiles show instead: the level's own covers (zones, LEVEL.covers) and the wear cells the
-// tyres changed (cleared, packed, polished). Squares whose chunk is not computed yet show no
+// tyres changed (cleared, packed, polished); and it carries, by code, the cells whose cover the
+// field itself draws: the tyres' water, ice, snow and packed snow, cracked ice, oil, fuel, milk
+// and glass, a liquid's stain on soft ground (?fluidsoak) and a square a tyre thinned
+// (?oneliquid). Squares whose chunk is not computed yet show no
 // field (masked) until it is, within CHUNK_BUDGET_MS a frame, the view first. The mask also
-// carries each square's LEVEL AREA (1..4, coverfield.ts AREA_KINDS: the level's own snow, ice,
-// water, packed snow), whose own levels are tried before the weather's; a bare
+// carries each square's LEVEL AREA (1..4, coverfield.ts AREA_KINDS: the level's own water, snow,
+// ice, packed snow), whose own levels are tried before the weather's; a bare
 // square of mud (5) or thick mud (6) is ice where the frost reaches (coverfield.ts FROST).
+// Each kind's look is in coverlooks.ts.
 import { GLASS_LOOK, STAIN_LOOK, glslList } from "./coverlooks.ts";
 import { liquidLooksGlsl } from "./liquidglsl.ts";
 import { isPartlyWiped } from "../world/liquids.ts";

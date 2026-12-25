@@ -1,7 +1,8 @@
-// render/paintcull.ts - the painted marks' CULL (?markcull=1): a level holds hundreds of paint
-// marks (the Test Centre 171 dashes), and drawPaint stroked every one every frame, on screen or
-// not. Each mark's world box is worked out once per level; a frame then skips a mark whose box is
-// wholly off the view. A mark that touches the view is stroked exactly as before.
+// render/paintcull.ts - the painted marks' CULL: a level holds hundreds of paint marks (the Test
+// Centre 171 dashes), and stroking every one every frame, on screen or not, cost frame time. Each
+// mark's world box is worked out once per level; a frame then skips a mark whose box is wholly off
+// the view (render/road.ts drawPaint). A mark that touches the view is stroked exactly as without
+// the cull.
 import type { Paint } from '../world/types.ts';
 
 // numbers a mark's box takes in the bounds array: minX, minY, maxX, maxY (m)

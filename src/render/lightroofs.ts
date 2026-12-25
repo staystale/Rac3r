@@ -11,6 +11,7 @@ import { GAS_CANOPY, GAS_SHOP, SHACK_M } from '../world/desertjunk.ts';
 import { SERVICES_HALL } from '../world/stationbrands.ts';
 import { archShape } from '../world/formations.ts';
 import { isOnLevel, traceDecks } from './lightdecks.ts';
+import { propsMatching } from './overheadprops.ts';
 import type { CarLevel, DeckMapping } from './lightdecks.ts';
 import type { Prop } from '../world/types.ts';
 import { rigOf } from './riglamps.ts';
@@ -59,6 +60,9 @@ function roofBox(prop: Prop): RoofBox | null {
   const sized = SIZED_ROOFS[prop.kind];
   return sized ? sized(prop) : FIXED_ROOFS[prop.kind] || null;
 }
+
+const hasRoof = (prop: Prop): boolean => roofBox(prop) !== null || prop.kind === 'arch'
+  || prop.kind === 'garagerow';
 
 /**
  * Adds a pit garage row's roof (its front and back lines, world m) to the path.
@@ -143,7 +147,7 @@ function traceArchSpan(ctx: CanvasRenderingContext2D, map: DeckMapping, prop: Pr
 function traceRoofs(ctx: CanvasRenderingContext2D, map: DeckMapping): number {
   if (!PROPS) return 0;
   let count = 0;
-  for (const prop of PROPS) {
+  for (const prop of propsMatching(hasRoof)) {
     const box = roofBox(prop);
     if (box) {
       if (traceRoofBox(ctx, map, prop, box)) count++;
