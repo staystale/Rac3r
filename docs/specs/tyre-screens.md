@@ -34,3 +34,6 @@ data line filled by hand or read its code: the layout, sizes, words and the flic
 ## What a tyre is for
 One data table beside the tyres (more than one is allowed), as the mock-up's FOR table; a check
 fails when a tyre in TYRES has no entry.
+
+## The home hub
+- With the switch on, the home hub's tap zones show nothing at rest, hovered, focused or pressed (a thin white outline for keyboard focus only); a tap on a car plays the flicker and then does what it did (the garage), a tap on the tyre stacks standing in the yard (one zone over the group, at least 44 px each way, under the car zones) plays a ring flicker round them and opens the TYRE RACK; BACK from it returns to the home hub.

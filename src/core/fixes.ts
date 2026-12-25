@@ -558,4 +558,9 @@ export const FIX = {
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
   evlaps: numberAtLoad('evlaps'),
+  // ?tyrescreens=1 (owner 12-25; docs/specs/tyre-screens.md): ONE tyre screen for the Story TYRE
+  // RACK, the Story BUY TYRES shop (with SPUM's USED TODAY) and Test's TYRES: the stats at the top,
+  // the home scene (Test: a plain garage floor) in the middle, the buttons at the bottom
+  // (menu/tyrescreen.ts); a pick flickers white (menu/tyreflicker.ts); off, the old screens
+  tyrescreens: atLoad('tyrescreens'),
 };

@@ -27,8 +27,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'ordinary road car too: it may enter.',
     wrong: 'Points for a clean lap with no slides, or a well drifted run scoring little.' },
   {
-    id: 'climbdriftcars',
-    added: '2026-12-25',
+    id: 'climbdriftcars', added: '2026-12-25',
     name: 'Batch 19: hill climb Unlimited ten cars, Drift Pro twelve, seven new cars',
     where: 'Test mode: GARAGE, CLASS HILL CLIMB, TYPE UNLIMITED; CLASS DRIFT, TYPE PRO; the new '
       + 'road cars in CLASS ROAD (GT86, S14, RX-8 in Sports, S550 in Muscle, Escoodo in SUV)',
@@ -38,21 +37,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'RX-8 and Mustung RTR D. Run the drift event (qualifying) with them in the field.',
     wrong: 'A car out of the pixel style, a hill climb car with no big wing at its race levels, a '
       + 'drift car that cannot hold a drift, a car far off the others in pace, or any older car '
-      + 'that drives or looks different.',
-  },
+      + 'that drives or looks different.' },
   {
-    id: 'getawaylead',
-    added: '2026-12-25',
+    id: 'getawaylead', added: '2026-12-25',
     name: 'Winning early on the highway needs a bigger lead (150 m)',
     where: 'Any highway race against AI: Story STREET RACES, or Test mode, HIGHWAY, VS AI',
     try: 'Pull away from everyone: the green PULLING AWAY count starts only once the nearest rival '
       + 'is 150 m behind (before: as soon as they were off the screen).',
     wrong: 'The count starting while a rival is just off the screen, or never starting when you '
-      + 'are far ahead. Say if 150 m is still too easy or too hard.',
-  },
+      + 'are far ahead. Say if 150 m is still too easy or too hard.' },
   {
-    id: 'rallyclubcars',
-    added: '2026-12-25',
+    id: 'rallyclubcars', added: '2026-12-25',
     name: 'New rally cars: Junior Rally, Rally4 / R2, Kit car, Group B (23 cars)',
     where: 'Test mode: GARAGE, CLASS RALLY, TYPE JUNIOR RALLY (four cars), RALLY4 / R2 (twelve), '
       + 'KIT CAR 1.5-1.6 L (seven), KIT CAR 2.0 L (eight), GROUP B (nine); the new road cars in '
@@ -61,8 +56,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'Race a rally in one with VS AI, AI CARS: CLASS.',
     wrong: 'A car out of the pixel style or hard to tell from its class mates, a car far slower '
       + 'or faster than its class, a field with a car from another class, or any older car that '
-      + 'drives or looks different.',
-  },
+      + 'drives or looks different.' },
   { id: 'moreclimbs', added: '2026-12-25', name: 'More road hill climbs (?moreclimbs=1)',
     where: 'Test link + &moreclimbs=1: TEST MODE, HILL CLIMBS',
     try: 'Four new climbs: Gurston Frown (a short drop, then up; open downland), Hairwood Hill '
@@ -98,8 +92,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'LEFT AND OVER CREST" is now read in pieces: the first corners as you reach them, the '
       + 'jump, hairpin and crest each when they are about 3 s away.',
     wrong: 'A far corner read long before you get to it, a corner never read, two pieces '
-      + 'talking over each other, or any change at normal speed or without the switch.',
-  },
+      + 'talking over each other, or any change at normal speed or without the switch.' },
   { id: 'stagetiming', added: '2026-12-23',
     name: 'Stage cars home before your green are timed from measured conditions (?stagetiming=1)',
     where: 'Test mode: open the link with ?stagetiming=1 on the end (with ?aityres=1 too); a '
@@ -109,8 +102,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'stage the table reads about as before.',
     wrong: 'Cars that started before you finishing in about the same time in heavy snow as in '
       + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
-      + 'stage.',
-  },
+      + 'stage.' },
   { id: 'aityres', added: '2026-12-23',
     name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
     where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
@@ -121,8 +113,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'tyres appear; on a dry road nothing changes.',
     wrong: 'The whole field on the same tyre whatever the skill, a car on snow tyres in a dry '
       + 'summer race, a stage car stuck on the first hill in snow every time, or any change at '
-      + 'all without the switch.',
-  },
+      + 'all without the switch.' },
   { id: 'soundvariants', added: '2026-12-22',
     name: 'Sounds vary: every material has 2 or more hits, a rail only scrapes (?soundvariants=1)',
     where: 'Test mode: open the link with ?soundvariants=1 on the end; the TEST GROUNDS alley, '
@@ -134,8 +125,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'recording. A sheep or cow hit calls differently each time.',
     wrong: 'The same sound every time, a rail ring on a head-on hit, any hit with no sound at '
       + 'all, a new sound far louder or quieter than the old ones, a click or gap in the tarmac '
-      + 'or ice loop, or any change on the plain link.',
-  },
+      + 'or ice loop, or any change on the plain link.' },
   { id: 'raceownstats', added: '2026-12-22',
     name: 'Race versions have their own stats; part-built ones race a class down (?raceownstats=1)',
     where: 'Test mode: open the link with ?raceownstats=1 on the end; GARAGE, the Macaren 720S '
@@ -146,8 +136,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'turbo cars, back to WRC when ENGINE goes up again.',
     wrong: 'Any race version showing the road car\'s power instead of its own, a power that drops '
       + 'when ENGINE goes up, a WRC car left in WRC with ENGINE or BODY under its spec, or any '
-      + 'other car that reads differently from the plain link.',
-  },
+      + 'other car that reads differently from the plain link.' },
   { id: 'gt3class', added: '2026-12-22',
     name: 'GT3 cars: seven more in the gt / GT3 class (batch 18 chunk 4a), twelve in all',
     where: 'Test mode: GARAGE, CLASS GT, TYPE GT3 (twelve cars); the four new road twins and the '
@@ -158,8 +147,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'others (its road car is stronger than its GT3 version): say if it reads wrong.',
     wrong: 'A car out of the pixel style, a class with a non-GT3 car in it, a field of mixed '
       + 'classes, a car far off the others in pace, or any older car that drives or looks '
-      + 'different.',
-  },
+      + 'different.' },
   { id: 'rxsupercars', added: '2026-12-22',
     name: 'RX Supercars: seven more in rx / Supercar (batch 18 chunk 4b), seven new road twins',
     where: 'Test mode: GARAGE, CLASS RX, TYPE SUPERCAR (twelve cars); the seven road twins in '
@@ -171,8 +159,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'Doge Dartt GT, Subaroo WRX STI, Renolt Meggarn Arr-Ess and Ordi Aye1.',
     wrong: 'A car out of the pixel style, a Supercar a lot slower or faster than the Fiester RX '
       + 'and the other RX cars, a mixed-class RX field, or any older car that drives or looks '
-      + 'different.',
-  },
+      + 'different.' },
   { id: 'interlagos', added: '2026-12-22',
     name: 'Interlagoon: the Interlagos Grand Prix circuit (Sao Paulo) at 1/2 (2.2 km), hilly, '
       + 'anticlockwise, gravel at the slow corners',
@@ -183,8 +170,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'with the AI. Look at the stands, the catch fences and the hill.',
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, buildings or trees on the road, the pit lane not joining the track, the climb '
-      + 'or the drop looking wrong, anything different with the switch off.',
-  },
+      + 'or the drop looking wrong, anything different with the switch off.' },
   { id: 'imola', added: '2026-12-22',
     name: 'Imolasses: the Imola Grand Prix circuit (Italy) at 1/2 (2.5 km), up and down hill, '
       + 'anticlockwise, the river and the park beside it, gravel at the corners',
@@ -195,8 +181,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'stands, the gravel, the river and the trees in the park.',
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, buildings or trees on the road, the pit lane not joining the track, the climb '
-      + 'or the drop looking wrong, anything different with the switch off.',
-  },
+      + 'or the drop looking wrong, anything different with the switch off.' },
   { id: 'btccclass', added: '2026-12-22',
     name: 'BTCC cars: eight more in touring / BTCC (batch 18 chunk 3); the WRC cars quicker',
     where: 'Test mode: GARAGE, CLASS TOURING, TYPE BTCC (twelve cars); the six new road twins and '
@@ -208,8 +193,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'rally stage).',
     wrong: 'A car out of the pixel style, a class with a non-touring car in it, a WRC car that '
       + 'is slower than a Rally2 car, a BTCC field of mixed classes, or any older car that drives '
-      + 'or looks different.',
-  },
+      + 'or looks different.' },
   { id: 'rally2class', added: '2026-12-22',
     name: 'Rally2 / Group A cars: eight more in the 4WD TURBO class (batch 18 chunk 2)',
     where: 'Test mode: GARAGE, CLASS RALLY, TYPE 4WD TURBO (twelve cars); the three new road twins '
@@ -223,8 +207,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car that looks like another or out of the game\'s pixel style, a field of mixed '
       + 'classes, a pick that jumps to another version, a WRC car slower than these (the WRC '
       + 'cars are known to be a little slower at the moment: say if it reads wrong), or any '
-      + 'older car that drives or looks different.',
-  },
+      + 'older car that drives or looks different.' },
   { id: 'hwnonum', added: '2026-12-21',
     name: 'Highway AI wear no race numbers',
     where: 'Test link + &hwnonum=1: a HIGHWAY race with AI',
@@ -797,4 +780,12 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A barrier or prop on the road, a ring or cones off the inside of a bend, a car '
       + 'stuck at the same spot every run, Ebisoo Minimart or Slidden Hill changed, anything '
       + 'different with the switch off.' },
+  { id: 'tyrescreens', added: '2026-12-25', name: 'The new tyre screens (?tyrescreens=1)',
+    where: 'Story link + &tyrescreens=1: GARAGE, TYRE RACK or BUY TYRES; Test: GARAGE, TYRES',
+    try: 'Top: figures and nine grip bars. Middle: your home (Test: a garage floor). Bottom: '
+      + 'conditions, brand, tyre, VS, buy / fit / sell / try. Tap a car or a stack: a short white '
+      + 'flicker round it, nothing over it. MY RACK / SHOP / USED TODAY switch in place.',
+    wrong: 'Text cut off or overlapping, a button too small, a car or stack under a panel, a '
+      + 'blue box or ring over a tap, the shop leaving the wrong stacks at home, money wrong. '
+      + 'HOME: tap the yard stacks (flicker, then the rack; BACK to home); a car tap flickers.' },
 ];
