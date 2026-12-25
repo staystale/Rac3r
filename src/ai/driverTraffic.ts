@@ -15,6 +15,7 @@ import { blockOn, boxedLane, gapLine, seeCar } from "./gapPick.ts";
 import {
   isTrafficSeen, movingOver, noteOption, notePick, sideOption, type OptionMine,
 } from "./wallShoulder.ts";
+import { headwayCap } from "./headway.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
@@ -175,6 +176,10 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
   }
   return capF;
 }
+
+// m more room an open track driver leaves a car it goes round
+const PASS_ROOM_M = 0.8;
+const passRoomOf = (traits: { followGap?: number }): number => (traits.followGap ? PASS_ROOM_M : 0);
 
 // m between two cars' middles side by side (a hatch: 0.6 m between their sides; AI tune tried 2.2
 // and the contact rose: tools/scratch/_aibase.mjs, 4 seeds)
@@ -488,13 +493,26 @@ function gapLook(skill: number) {
 }
 
 
+/**
+ * Whether a car ahead is inside the headway a driver keeps (open track drivers only).
+ * @param traits the driver's traits (followGap)
+ * @param traits.followGap s of headway, none: 0
+ * @param fwd m ahead
+ * @param gapM the gap it keeps, m
+ * @returns true when inside it
+ */
+const insideHeadway = (traits: { followGap?: number }, fwd: number, gapM: number): boolean =>
+  !!traits.followGap && fwd > 0 && fwd < gapM;
+
 /** Reads the cars around: who leads, who threatens, who is alongside; the dodge and gap cap. */
 export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, prec: number, prof: ReturnType<typeof profileOf>,
     lineOff: number, latT: number, startK: number, latLim: number, myLat: number) {
   const { traits, state } = drv;
-  const clear = 2.3 - 0.4 * traits.aggression, gapF = (
-      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec);
+  // (an open track driver passes with more room: +PASS_ROOM_M)
+  const clear = 2.3 - 0.4 * traits.aggression + passRoomOf(traits), gapF = (
+      6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec)
+    + (traits.followGap ?? 0) * Math.max(speed, 0);
   const env: CarsEnv = {
     car, path, nearIdx, idx, speed, prec, prof, lineOff, latT, startK, latLim, myLat, clear, gapF
   };
@@ -526,7 +544,9 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     // pass, MEASURED circuit fields 118 -> 83 passes)
     const attacked = state.atk && other === state.atk.car;
     // (a car going about my speed, not yet close, is raced - not read as in my way)
-    if (racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
+    // (a driver with a headway to keep reads a car inside it as in its way, at any speed)
+    if (!insideHeadway(traits, fwd, env.gapF)
+      && racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
       noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
       continue;
     }
@@ -536,6 +556,9 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     }
     noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
     if (halted) noteStopped(acc, other, { fwd, otherLat, vAlong }, envO);
+    // (behind where I really am, not where I plan to be: ai/headway.ts)
+    capFor(acc, headwayCap(traits, env, other, { fwd, otherLat, vAlong, pathH: point.h, halted }),
+      'headway');
     reactTo(drv, acc, [env, envO], { fwd, otherLat, vAlong, closeIdx, attacked: !!attacked,
       halted });
   }

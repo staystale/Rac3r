@@ -27,6 +27,8 @@ export interface Difficulty {
 // What aiTraits returns: one AI's personality, dealt on top of its difficulty.
 export interface Traits {
   diff: string;
+  // ?opentrack: s of headway kept behind a car it follows, on top of the usual gap (none: 0)
+  followGap?: number;
   persona: string;
   skill: number;
   prec: number;

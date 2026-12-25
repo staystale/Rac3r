@@ -6,6 +6,9 @@ import type { RacingLine } from "./types.ts";
 
 const YIELD = 0.05;          // speed given up to a car alongside on the inside (x 1.2 - defence)
 
+// (?opentrack drivers never attack: they go round a car only where there is room)
+const attackAllowed = (traits: Traits): boolean => !debugValue("NOATK") && !traits.followGap;
+
 export function createAttackSteps(
   state: CircuitState, line: RacingLine, traits: Traits, rnd: () => number,
 ) {
@@ -59,7 +62,7 @@ export function createAttackSteps(
         nextDist > 15 && nextDist < 140 && lead.vAlong < speed + 2
       && state.behindT > Math.max(0.15, 0.6 - 0.5 * traits.aggression)) {
       state.atkCorner = nextCorner;
-      if (!debugValue("NOATK") && rnd() < 0.6 + 0.4 * traits.aggression) {
+      if (attackAllowed(traits) && rnd() < 0.6 + 0.4 * traits.aggression) {
         const turn = line.corners[nextCorner].turn, leadAbs = lineOff + lead.oc;
         const attackSide = Math.sign(leadAbs) === turn && Math.abs(leadAbs) > 0.4 * latLim ?
             -turn : turn;
@@ -92,7 +95,7 @@ export function createRaceMoves(
         state.behindT > Math.max(0.3, 1 - 0.7 * traits.aggression)
       && state.t - (state.towT || -99) > 4) {
       state.towT = state.t;
-      if (!debugValue("NOATK") && rnd() < 0.6 + 0.4 * traits.aggression) {
+      if (attackAllowed(traits) && rnd() < 0.6 + 0.4 * traits.aggression) {
         const leadAbs = lineOff + lead.oc, ahead = turnAhead || 1;
         const passSide = Math.abs(leadAbs) > 0.3 * latLim ? -Math.sign(leadAbs) : ahead;
         state.atk = {

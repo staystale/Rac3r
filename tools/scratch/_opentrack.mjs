@@ -8,7 +8,7 @@
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 
-const [level = 'thruston', car = 'hatch-rwd', minutes = '10', seed = '7', pace = '0.5'] =
+const [level = 'thruston', car = 'hatch-rwd', minutes = '10', seed = '7', pace = '0.5', share = '1'] =
   process.argv.slice(2);
 const off = !!process.env.OFF;
 const server = await startServer();
@@ -25,7 +25,7 @@ try {
       aiTune: openTuneOf(1), testDrive: true, time: 12 });
   }, [level, car]);
   await page.waitForTimeout(SETTLE_MS);
-  const stats = await page.evaluate(async ([mins, playerPace]) => {
+  const stats = await page.evaluate(async ([mins, playerPace, playerShare]) => {
     const game = window.__game;
     const { createAIDriver } = await import('/src/ai/circuit.ts');
     const { aiTraits } = await import('/src/ai/traits.ts');
@@ -47,15 +47,24 @@ try {
         boxI: driver.state.i };
     }
     let drive = true;
-    game.input.update = (dt) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0,
-      ...(drive ? driver.drive(game.car, Math.max(dt, 1 / 120), { cars: game.ai.map((one) => one.car),
-        hold: false, lap: 1, laps: 99, pits: { on: !!pits, compulsory: false } }) : {}),
-      reverse: 0, shiftUp: false, shiftDown: false });
+    // (a slower human: over `playerShare` of the driver's target speed it lifts and brakes a little)
+    game.input.update = (dt) => {
+      const want = drive ? driver.drive(game.car, Math.max(dt, 1 / 120), {
+        cars: game.ai.map((one) => one.car), hold: false, lap: 1, laps: 99,
+        pits: { on: !!pits, compulsory: false } }) : {};
+      if (playerShare < 1 && Math.hypot(game.car.vx, game.car.vy) > playerShare * driver.state.vT) {
+        want.throttle = 0;
+        want.brake = Math.max(want.brake || 0, 0.15);
+      }
+      return { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...want, reverse: 0, shiftUp: false,
+        shiftDown: false };
+    };
     const total = level.subtrack.totalDist;
     const out = { level: level.id, car: game.car.spec.id, ai: game.ai.length, pits: !!pits,
       jumps: 0, aiContacts: 0, pitContacts: 0, vanishNear: 0, appearNear: 0, swapsNearInBox: 0,
       log: [], hard: [], minPassM: 1e9, minPassAt: 0, passes: 0, heldS: 0, lapTimes: [], moved: false,
-      carsSeen: new Set(), pageT: 0 };
+      carsSeen: new Set(), pageT: 0, you: [], aiLaps: [] };
+    const lapAt = new Map();
     const ids = new Map(), last = new Map(), touch = new Map(), episodes = [], side = new Map();
     let nextId = 1, lastLap = game.lap.lap, lapStart = 0, movedAt = -1;
     const idOf = (obj) => { if (!ids.has(obj)) ids.set(obj, nextId++); return ids.get(obj); };
@@ -99,6 +108,32 @@ try {
           episode.worst = Math.max(episode.worst, rel);
         }
       }
+      // contacts with YOU: who comes from where, how fast (positions in your frame)
+      for (const each of cars) {
+        if (Math.hypot(each.x - you.x, each.y - you.y) > 7) continue;
+        const key = 'you:' + idOf(each), episode = touch.get(key);
+        if (!carContact(you, each)) continue;
+        if (episode && now - episode.last <= 1) { episode.last = now; continue; }
+        touch.set(key, { last: now });
+        const cos = Math.cos(you.heading), sin = Math.sin(you.heading), dx = each.x - you.x, dy = each.y - you.y;
+        const along = dx * cos + dy * sin, across = -dx * sin + dy * cos, dist = Math.hypot(dx, dy) || 1;
+        const closing = -((each.vx - you.vx) * dx + (each.vy - you.vy) * dy) / dist;
+        out.you.push({ t: +now.toFixed(1), sinceMove: movedAt < 0 ? -1 : +(now - movedAt).toFixed(1),
+          who: along < -1 ? 'AI BEHIND hit you' : along > 1 ? 'you hit AI ahead' : 'side',
+          along: +along.toFixed(1), across: +across.toFixed(1), closing: +closing.toFixed(1),
+          you: +speed.toFixed(1), ai: +Math.hypot(each.vx, each.vy).toFixed(1),
+          lane: !!pits && onPitLane(level, you.x, you.y), model: each.spec.id.split('#')[0],
+          drv: (() => { const st = game.ai.find((one) => one.car === each)?.drv; return st && { gap: st.traits.followGap, follow: st.state.follow, why: st.state.followWhy, vT: +(st.state.vT || 0).toFixed(1), atk: !!st.state.atk }; })() });
+      }
+      for (const each of cars) {
+        if (each._prog === undefined) continue;
+        const lapNo = Math.floor(each._prog / total), mark = lapAt.get(each);
+        if (mark === undefined) lapAt.set(each, { lapNo, t: now });
+        else if (lapNo > mark.lapNo) {
+          if (now - mark.t < 200 && mark.t > 0) out.aiLaps.push(+(now - mark.t).toFixed(1));
+          lapAt.set(each, { lapNo, t: now });
+        }
+      }
       // the pass as you leave the pits: the closest an AI car gets in the 40 s after you move
       if (movedAt >= 0 && now - movedAt < 40) for (const each of cars) {
         const gap = Math.hypot(each.x - you.x, each.y - you.y);
@@ -118,6 +153,9 @@ try {
         lastLap = game.lap.lap;
       }
     }
+    out.aiLapMedian = out.aiLaps.length ? out.aiLaps.slice().sort((a, b) => a - b)[out.aiLaps.length >> 1] : 0;
+    out.aiLapMin = out.aiLaps.length ? Math.min(...out.aiLaps) : 0;
+    out.aiLapN = out.aiLaps.length; delete out.aiLaps;
     out.aiContacts = episodes.length;
     out.pitContacts = episodes.filter((one) => one.inPits).length;
     out.hardContacts = episodes.filter((one) => one.worst > 3).length;
@@ -130,7 +168,7 @@ try {
     out.playerDamageHits = game.car.dmgHits || 0;
     out.laneLimit = total;
     return out;
-  }, [+minutes, +pace]);
+  }, [+minutes, +pace, +share]);
   console.log(JSON.stringify(stats));
   console.log('page errors:', errors.length, errors.slice(0, 3).join(' | '));
 } finally {

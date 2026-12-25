@@ -510,6 +510,9 @@ const dealSeedNow = (): number => shared.dealSeed ?? 1 + Math.floor(Math.random(
  */
 const startSlotOf = (count: number): number => shared.fixedSlot != null
   ? Math.max(0, Math.min(count, shared.fixedSlot)) : drawGridSlot(count);
+// s of headway an open track's driver keeps behind the car it follows
+const OPEN_HEADWAY_S = 0.5;
+
 /** A dealt field: what makeRacer builds each car from. */
 export interface FieldDeal {
   count: number; seed: number; dealt: string[]; ids: string[]; nums: number[];
@@ -547,7 +550,10 @@ export function makeRacer(deal: FieldDeal, i: number) {
   giveDriverName(car, driverNames[i]);
   // the field from the AI DRIVERS dials (the difficulty's preset unless moved)
   const tune = shared.aiTune || tuneOf(shared.aiDiff);
-  const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune));
+  const traits = aiTraits(shared.aiDiff, i, count, seed, tune);
+  // (?opentrack: a track day's driver keeps a headway behind the car it follows)
+  if (shared.openTrack) traits.followGap = OPEN_HEADWAY_S;
+  const drv = createAIDriver(LEVEL, traits);
   // (its own levels when the race's event has a spec, before its fuel -
   // game/aiupgrades.ts; a road version in a rally class at its rally build)
   const levels = rallyBuild(car, ids[i], dealt[i], rallyField, aiBuildFor(car, ids[i], seed, i));
