@@ -697,9 +697,17 @@ check('highway lengths: early career caps at 8 km, mostly 3-12 km at every rep, 
   + '20 km only late and very rare',
   shares[0].farthest <= 8 && shares[0].usual >= 0.85 && shares[100].usual >= 0.85
   && shares[400].usual >= 0.85 && shares[1000].usual >= 0.85 && shares[100].farthest < 20
-  && shares[400].top > 0 && shares[400].top < 0.01 && shares[1000].top < 0.01
+  && shares[400].top === 0 && shares[1000].top > 0 && shares[1000].top < 0.01
   && shares[0].over === 0 && shares[100].over < 0.1 && shares[400].over < 0.15
   && shares[0].nearest >= 1);
+const shortShare = (rep) => {
+  const kms = H.lengthsAt(rep, Q.STREET_LENGTHS);
+  const sum = (list) => list.reduce((all, [, weight]) => all + weight, 0);
+  return sum(kms.filter(([km]) => km >= 3 && km <= 6)) / sum(kms);
+};
+check('street race lengths: at least 9 in 10 are 3-6 km below rep 400, over half always',
+  [0, 100, 399].every((rep) => shortShare(rep) >= 0.9) && shortShare(400) > 0.5
+  && shortShare(1000) > 0.5);
 check('highway: night pays more than day, heavier traffic and more litter pay more, a longer run '
   + 'pays more', nightPay / nightN > dayPay / dayN
   && H.payOf({ code: 'km5', traffic: 1.5, litter: 0, isNight: false }, 'game', 0)

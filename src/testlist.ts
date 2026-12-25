@@ -700,6 +700,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'the side: it spins round, you hardly turn.',
     wrong: 'A light rub that spins you, a hard side hit that turns nobody, cars sticking '
       + 'together.' },
+  { id: 'runlengths', added: '2026-12-25', name: 'Shorter street races and runs',
+    where: 'Story: EVENTS, STREET RACES and HIGHWAY RUN',
+    try: 'Look at the lengths on offer over a few days: street races are mostly 3 to 6 km, and '
+      + 'highway runs stay short for longer too.',
+    wrong: 'Several 7 to 10 km street races on offer at a low rep.' },
   { id: 'refurbfix3', added: '2026-12-25', name: 'Refurb fixes, batch 3',
     where: 'TEST MODE: Zandvroom Free; any highway at night; a race with crashes',
     try: 'Zandvroom: the last corner is banked and the straight after it is flat. At night, make '

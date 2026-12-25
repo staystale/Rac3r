@@ -7,6 +7,7 @@
 - [ ] A damaged car's repair bill comes off the SELL offer
 - [ ] Two cars of one model: the garage button, and the next race uses the one picked
 - [ ] The home says RAIN until the rain stops
+- [ ] RUN LENGTHS (built 12-25, testlist runlengths): street races mostly 3-6 km, highway runs grow longer more slowly
 - [ ] REFURB BATCH 3 (built 12-25, testlist refurbfix3): Zandvroom's banking on the last corner, dark petrol station roofs, knocked-off wings gone, 25 new tips
 - [ ] LAP LINES (built 12-25, testlist lapline): Test Track and Test Centre count the lap on the painted line
 - [ ] REFURB BATCH 2 (built 12-25, testlist refurbfix2): Killder's tyre walls, no tape or flags through bend boards on stages, ford sounds with a trailer, Flogger quicker

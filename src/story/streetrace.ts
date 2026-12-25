@@ -1,7 +1,7 @@
 // story/streetrace.ts - STORY STREET RACES (?streetraces; owner 12-23; docs/specs/
 // story-street-races.md): you against 3-20 rivals on the highway, an ENTRY FEE paid once, prizes
-// by place down to a declared last paid place, rep by place. The offers, their refresh and their
-// lengths are the highway runs' (story/highwayrun.ts: OFFER_SLOTS, OFFER_WINDOW_MS, lengthsAt); an
+// by place down to a declared last paid place, rep by place. The offers, their refresh are
+// the highway runs' (story/highwayrun.ts: OFFER_SLOTS, OFFER_WINDOW_MS); an
 // offer you finish is replaced at once, and quitting one keeps it till it times out.
 // Every number and name here is a PROPOSAL for the owner. No DOM: node tests it
 // (tools/storysavecheck.mjs).
@@ -19,7 +19,7 @@ import { isClassOpen } from './eventladder.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
-import type { ClockNow, HighwayVersion, RunPay } from './highwayrun.ts';
+import type { ClockNow, HighwayVersion, LengthRow, RunPay } from './highwayrun.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { carOfModel } from './save.ts';
 import type { StoryDiff, StorySave } from './save.ts';
@@ -36,6 +36,13 @@ const FIELD_PAY = 0.08;
 const NIGHT_PAY = 0.1;
 // the rep that adds one whole base prize (as the highway's pay grows)
 const REP_PER_BASE = 1000;
+// km: the lengths by rep, [from, until, weight of each km] (the owner's rule: mostly 3-6 km to
+// start; the longer ones come with rep, and stay the fewer)
+export const STREET_LENGTHS: LengthRow[] = [
+  { rep: 0, spans: [[2, 2, 1], [3, 6, 6], [7, 8, 0.6]] },
+  { rep: 400, spans: [[2, 2, 1], [3, 6, 6], [7, 10, 2.5]] },
+  { rep: 800, spans: [[2, 2, 1], [3, 6, 6], [7, 10, 4], [11, 12, 1], [13, 16, 0.4]] },
+];
 // the entry fee's share of the winner's prize, by version (10-15 %), at least this many pounds
 const FEE_LOW = 0.1, FEE_HIGH = 0.15, FEE_MIN = 10;
 // the share of the winner's prize the last PAID place gets ("very little", owner 12-23)
@@ -281,7 +288,7 @@ StreetVersion {
   const random = seededRandom((Math.imul(key + 7, 0xc2b2ae35) ^ Math.imul(finished + 1,
     0x85ebca6b)) >>> 0);
   const mood = moodFrom(Math.floor(random() * STREET_MOODS.length), now.hour);
-  const length = pickLength(random, save.rep);
+  const length = pickLength(random, save.rep, STREET_LENGTHS);
   const rivals = RIVALS_MIN + Math.floor(random() ** 1.6 * (RIVALS_MAX - RIVALS_MIN + 1));
   const field = rivals + 1, kindPick = random();
   const paidKind: PaidKind = kindPick < 0.35 ? 'top3' : kindPick < 0.7 ? 'half' : 'all';
