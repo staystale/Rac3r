@@ -306,6 +306,14 @@ Chunk 11 and the drift cars (batch 19: the new road twins and the pure hill clim
 | norma-m20 | Norma M20 FC (hill climb prototype) | £180,000 (parts dear) |
 | osella-pa30 | Osella PA30 (hill climb prototype) | £260,000 (parts dear) |
 
+Chunk 5 (batch 19: the club rally cars' road twins, same notes, every figure [E] or read as marked in roadrows31.ts; the price is the game's: CAR_VALUES and ROAD_VALUES):
+
+| id | Car (as a road car) | Used | Its rally car |
+|---|---|---|---|
+| pugoat-107 | Peugeot 107 1.0 (2005-14) | £2,500 (parts cheap) | 107 R1 (Junior / J1000) |
+| citrone-c1 | Citroen C1 1.0 (2005-14) | £2,500 (parts cheap) | C1 R1 (J1000) |
+| renolt-twingo1 | Renault Twingo I 1.2 (1993-2007) | £1,200 (parts cheap) | Twingo 1.2 R1 (Twin'Cup) |
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.

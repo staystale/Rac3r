@@ -227,6 +227,8 @@ export const EXHAUST_SPOTS: Record<string, { pipes: Pipe[]; up?: boolean }> = {
   rx8: { pipes: [[-0.5, -0.35], [-0.5, -0.15], [-0.5, 0.15], [-0.5, 0.35]] },
   s550: { pipes: [[-0.5, -0.3], [-0.5, 0.3]] }, escoodo: { pipes: [[-0.5, 0.3]] },
   normam20: { pipes: [[-0.45, -0.08], [-0.45, 0.08]] }, osellapa: { pipes: [[-0.45, 0]] },
+  pugoat107: { pipes: [[-0.5, 0.3]] }, c1: { pipes: [[-0.5, 0.3]] },
+  twingo1: { pipes: [[-0.5, 0.3]] },
   s800: { pipes: [[-0.5, 0.3]] },
   p962: { pipes: [[-0.45, -0.08], [-0.45, 0.08]] },
   m787b: { pipes: [[-0.5, -0.08], [-0.5, 0.08]] },

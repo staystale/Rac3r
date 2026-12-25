@@ -10,15 +10,16 @@ import type { Point, Prop, Subtrack } from '../types.ts';
 /** A sign: a place, its words, its width, and whether it is an information (blue) sign. */
 type SignSpec = [number, number, string, number, boolean];
 
-// the signs: x, y, words, board width m, blue; each stands 3 m or more off the road's edge
+// the signs: x, y, words, board width m, blue; each stands 3 m or more off the road's edge, a
+// STOP on the left of the driver who reads it
 const SIGNS: SignSpec[] = [
   [-70, -173, 'TEST CENTRE', 9, true], [-85, -156, '30', 2, false], [120, -156, '30', 2, false],
   [-112, -75, 'CAR PARK A', 7, true], [60, -153, 'CAR PARK B', 7, true],
   [190, -108, 'SHOP PARKING', 8, true], [30, 50, 'PARK STREET', 8, true],
   [-90, 28, 'SKID PAN', 6, false], [55, 76, 'CONES', 5, false],
   [57, -12, 'HILL START 1 IN 12', 11, false], [-52, -9, 'ZEBRA', 4, false],
-  [-92, -152, 'STOP', 3.2, false], [-143, -11, 'STOP', 3.2, false], [12, -128, 'STOP', 3.2, false],
-  [190, -98, 'STOP', 3.2, false], [10, 72, 'STOP', 3.2, false], [190, 72, 'STOP', 3.2, false],
+  [-108, -152, 'STOP', 3.2, false], [-143, -11, 'STOP', 3.2, false], [12, -128, 'STOP', 3.2, false],
+  [190, -98, 'STOP', 3.2, false], [10, 72, 'STOP', 3.2, false], [190, 52, 'STOP', 3.2, false],
   [-248, -40, 'OAK CLOSE', 6, true], [218, 30, 'SLIP ROAD', 6, true],
   [225, 120, 'DUAL CARRIAGEWAY', 12, true],
 ];

@@ -36,6 +36,10 @@ export const BATCH18_TYRES = byId<Tyre>([
   ['pugoat-208gti', RX_TYRE], ['focust-rs3', RX_TYRE], ['hiyundai-velostar', RX_TYRE],
   ['doge-dartt', RX_TYRE], ['subaroo-wrxsti', RX_TYRE], ['renolt-meggarnrs', RX_TYRE],
   ['ordi-aye1', RX_TYRE],
+  // the club rally cars' 165/65 R14 and R13 gravel sets
+  ['pugoat-107', { wF: 0.165, wR: 0.165, dia: 0.57, rim: 0.356 }],
+  ['citrone-c1', { wF: 0.165, wR: 0.165, dia: 0.57, rim: 0.356 }],
+  ['renolt-twingo1', { wF: 0.165, wR: 0.165, dia: 0.545, rim: 0.33 }],
 ]);
 
 /**
@@ -73,6 +77,9 @@ export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
   ['subaroo-wrxsti', { used: 22000, parts: 'dear' }],
   ['renolt-meggarnrs', { used: 21000 }],
   ['ordi-aye1', { used: 5000 }],
+  ['pugoat-107', { used: 2500, parts: 'cheap' }],
+  ['citrone-c1', { used: 2500, parts: 'cheap' }],
+  ['renolt-twingo1', { used: 1200, parts: 'cheap' }],
 ]);
 
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
@@ -108,6 +115,9 @@ export const BATCH18_ENGINES = byId<Engine>([
   ['subaroo-wrxsti', [2.5, 'turbo']],
   ['renolt-meggarnrs', [1.8, 'turbo']],
   ['ordi-aye1', [1.4, 'turbo']],
+  ['pugoat-107', [1.0, 'na']],
+  ['citrone-c1', [1.0, 'na']],
+  ['renolt-twingo1', [1.15, 'na']],
 ]);
 
 /** Roll shapes (physics/rollshape.ts). */
@@ -142,6 +152,9 @@ export const BATCH18_ROLL = byId<{ round: number; side: number }>([
   ['subaroo-wrxsti', { round: 0.45, side: 0.45 }],
   ['renolt-meggarnrs', { round: 0.5, side: 0.45 }],
   ['ordi-aye1', { round: 0.5, side: 0.45 }],
+  ['pugoat-107', { round: 0.5, side: 0.5 }],
+  ['citrone-c1', { round: 0.5, side: 0.5 }],
+  ['renolt-twingo1', { round: 0.5, side: 0.5 }],
 ]);
 
 /** Side air (physics/wake.ts SIDE_AIR). */
@@ -158,6 +171,7 @@ export const BATCH18_WAKE = byId<number>([
   ['pugoat-208gti', 0.65], ['focust-rs3', 0.65], ['hiyundai-velostar', 0.65],
   ['doge-dartt', 0.65], ['subaroo-wrxsti', 0.65], ['renolt-meggarnrs', 0.65],
   ['ordi-aye1', 0.65],
+  ['pugoat-107', 0.4], ['citrone-c1', 0.4], ['renolt-twingo1', 0.4],
 ]);
 
 // the rally pairs' turbo with anti-lag (the i20 N Rally2's, physics/turbo.ts), the Fabia's diesel

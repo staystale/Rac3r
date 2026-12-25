@@ -194,8 +194,11 @@ function addPaintButton(menu: Menu, buttonRow: HTMLElement, isRims = false): () 
  * @param repaint redraws them
  */
 function addGarageSections(menu: Menu, parent: HTMLElement, carId: string, repaint: () => void) {
+  // (a measurement may end after the garage was left: nothing to redraw then)
   addStatSections(menu, parent, carId, { open: (stat) => showUpgrades(menu, carId,
-    () => showGarage(menu), stat), repaint });
+    () => showGarage(menu), stat), repaint: () => {
+    if (parent.isConnected) repaint();
+  } });
 }
 
 /** Which car a picker moves: get the id, set a new one. */

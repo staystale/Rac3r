@@ -125,8 +125,8 @@ const NORMA_STYLE: ProtoStyle = { pods: [[0.1, 0.38], [0.7, 0.97]], podGain: 0.1
 const OSELLA_STYLE: ProtoStyle = { pods: [[0.1, 0.4], [0.68, 0.97]], podGain: 0.12,
   canopy: [0.44, 0.68], half: 0.3, hasFin: false, hasIntake: false, hasStripe: true };
 
-/** Batch 19's bodies by id (render/carlooks.ts LOOKS takes them). */
-export const BATCH19_LOOKS: Look[] = [
+/** Batch 19 chunk 11 and drift: bodies by id (render/carlooks.ts LOOKS takes them). */
+export const LOOKS32: Look[] = [
   ['toyoter-gt86', { paint: withDriftKit(paintGt86), bare: true }] as Look,
   ['sylvya-s14', { paint: withDriftKit(paintSylvya14), bare: true }] as Look,
   ['madza-rx8', { paint: withDriftKit(paintRx8), bare: true }] as Look,

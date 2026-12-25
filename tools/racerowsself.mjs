@@ -90,9 +90,11 @@ function addSecondVersion() {
 
 /** The second version through the chain, the first untouched. */
 function secondVersion() {
-  const firstKey = 'flabia-r5:r5', { key, wrc } = addSecondVersion();
+  // (the Flabia may already hold later versions: the new one goes after all of them)
+  const firstKey = 'flabia-r5:r5', before = versions.buildKeysOf('flabia-r5');
+  const { key, wrc } = addSecondVersion();
   const road = ROSTER.find((row) => row.id === 'flabia-r5');
-  check('two versions listed in order', same(versions.buildKeysOf('flabia-r5'), [firstKey, key]));
+  check('two versions listed in order', same(versions.buildKeysOf('flabia-r5'), [...before, key]));
   check('the bare id is still the first', versions.defaultBuildOf('flabia-r5') === firstKey
     && same(carlevels.rallyLevels('flabia-r5'), carlevels.rallyLevels(firstKey)));
   check('own levels', same(Object.values(carlevels.rallyLevels(key)), [8, 8, 8, 8, 8])

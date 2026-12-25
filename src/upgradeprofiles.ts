@@ -99,7 +99,8 @@ export const ASSIGNED: Record<string, string> = {
   ...assign('EVERY', `seat-ibiza coarsa-c yawris-xp90 honder-jass darcia-sandyro kiya-seed
     madza-free fjord-fiestah fjord-fokuss nissun-mikra13 ashtray-j fjord-kar renolt-cleo12
     kiya-pickanto toyoter-aygoh fiester-mk7 pollo-6r sixcento-kit flabia-r5 larder-kalina
-    cashcow-j11 sportsage-ql nissun-jook darcia-loggan pugoat-406est pugoat-306est`),
+    cashcow-j11 sportsage-ql nissun-jook darcia-loggan pugoat-406est pugoat-306est
+    pugoat-107 citrone-c1 renolt-twingo1`),
   ...assign('EVERYD', 'ordi-a4 octayevia-mk3 fyat-tiposw'),
   ...assign('OLD', `citrone-2cv fyat-126 trabunt-601 fyat-500f renolt-four fyat-uno11
     fyat-pandah4x4`),
