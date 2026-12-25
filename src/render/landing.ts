@@ -13,6 +13,9 @@ export const FLY_PREP_STATS = {
   overviewLeft: false, // the new level's overview was not painted when it started
   prepMs: 0,         // ms the landing waited for its readying
   isCapped: false,   // it started at the cap, not when ready
+  overviewMs: 0,     // ms of work the last landing's overview, tiles and uploads took
+  tilesMs: 0,
+  uploadsMs: 0,
 };
 
 /** What the landing's helpers read of the renderer. */
@@ -33,6 +36,7 @@ interface LandingCtx {
  */
 export function landingHelpers(ctx: LandingCtx) {
   return {
+    stats: FLY_PREP_STATS,
     /**
      * Plans the tiles of the fly's views (at the tiles' zooms) and keeps them.
      * @param views the views (centre, m; zoom)
@@ -40,6 +44,7 @@ export function landingHelpers(ctx: LandingCtx) {
      */
     begin(views: { x: number; y: number; zoom: number }[]): number {
       ctx.setLanding(true);
+      Object.assign(FLY_PREP_STATS, { overviewMs: 0, tilesMs: 0, uploadsMs: 0 });
       // (a view wider than the tiles' hand-over is planned at the hand-over: the widest the tiles
       // draw, which holds every wider frame's tiles)
       return ctx.planFly(views.map((place) => ({ ...place,
@@ -52,17 +57,22 @@ export function landingHelpers(ctx: LandingCtx) {
      * @returns true while some work is left
      */
     step(sliceMs: number): boolean {
-      const half = sliceMs / 2, overviewUntil = performance.now() + half;
+      const began = performance.now(), half = sliceMs / 2, overviewUntil = began + half;
       let isOverviewLeft = !ctx.warmOverview(1);
       while (isOverviewLeft && performance.now() < overviewUntil) {
         isOverviewLeft = !ctx.warmOverview(1);
       }
-      const tilesUntil = performance.now() + half / 2, uploadsUntil = tilesUntil + half / 2;
+      const tilesFrom = performance.now(), tilesUntil = tilesFrom + half / 2;
+      const uploadsUntil = tilesUntil + half / 2;
       let isPaintLeft = ctx.paintPlan(1);
       while (isPaintLeft && performance.now() < tilesUntil) isPaintLeft = ctx.paintPlan(1);
       // (the uploads: one at least, then while the slice lasts)
+      const uploadsFrom = performance.now();
       let isUploadLeft = ctx.uploadPlan(1);
       while (isUploadLeft && performance.now() < uploadsUntil) isUploadLeft = ctx.uploadPlan(1);
+      FLY_PREP_STATS.overviewMs += tilesFrom - began;
+      FLY_PREP_STATS.tilesMs += uploadsFrom - tilesFrom;
+      FLY_PREP_STATS.uploadsMs += performance.now() - uploadsFrom;
       return isOverviewLeft || isPaintLeft || isUploadLeft;
     },
     /**
