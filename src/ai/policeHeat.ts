@@ -13,6 +13,7 @@
 // the next DUE_M of road (more of the cars put back are police). ESCAPE: no chaser within SIGHT_M
 // of you, on your level, for ESCAPE_S - the heat clears and they give up. BUSTED: a chaser within
 // BUST_GAP_M of you (box to box) while you are under BUST_STILL_MS, for BUST_S.
+import { FIX } from '../core/fixes.ts';
 import { sameLevel } from '../world/crossinggeo.ts';
 import { tooInjured } from '../damage.ts';
 import type { PoliceOrders } from './trafficPolice.ts';
@@ -40,6 +41,9 @@ export { FLASH_S };
 const LANE_IN_M = 1.2;
 // a pile-up: PILE_CARS cars within PILE_NEAR_M of you hurt (their mean damage up PILE_HURT)
 // inside PILE_S, you having hit one in that time
+// ?moveover: m off its line a drunk is seen weaving at, the s of it that get it noticed, and how
+// fast that fades while it is back on its line (a share of the time)
+const WEAVE_OFF_M = 0.7, WEAVE_SEEN_S = 3, WEAVE_FADE = 0.2;
 const PILE_CARS = 3, PILE_NEAR_M = 60, PILE_HURT = 0.02, PILE_S = 6;
 // the most stars
 const MAX_STARS = 3;
@@ -57,6 +61,7 @@ export interface Heat {
   lane: number; indAt: Record<number, number>; touchAt: number;
   hurt: WeakMap<object, number>; pile: { car: object; at: number }[];
   sees: boolean; offences: string[];
+  weaveT?: number;   // ?moveover: s a drunk has been seen off its line (fades while it is on it)
 }
 
 /**
@@ -283,6 +288,27 @@ function pileUp(heat: Heat, input: HeatInput): boolean {
 }
 
 /**
+ * ?moveover: a drunk or sleeping traffic driver weaving within sight of a police car long enough
+ * to be noticed (owner 12-25: the police go for drunk drivers). Its weave stays inside its lane,
+ * so the lane offence never sees it. Only traffic: nobody else is judged by it.
+ * @param heat the driver's heat
+ * @param input the step's input
+ * @param isNear a police car is within WITNESS_M
+ * @returns it has just been noticed
+ */
+function weavesDrunk(heat: Heat, input: HeatInput, isNear: boolean): boolean {
+  if (!FIX.moveover || input.driver.kind !== 'traffic') return false;
+  const slot = input.driver.owner as TrafficCar;
+  if (slot.quirk?.kind !== 'drift' || slot.police) return false;
+  const isOff = isNear && slot.laneT === slot.lane
+    && Math.abs(slot.off - slot.laneOff) > WEAVE_OFF_M;
+  heat.weaveT = Math.max(0, (heat.weaveT ?? 0) + (isOff ? input.dt : -input.dt * WEAVE_FADE));
+  if (heat.weaveT < WEAVE_SEEN_S) return false;
+  heat.weaveT = 0;
+  return true;
+}
+
+/**
  * Every offence of the step.
  * @param heat the heat
  * @param input the step's input
@@ -294,6 +320,7 @@ function noteOffences(heat: Heat, input: HeatInput) {
   const near = witnessed(input, WITNESS_M);
   if (flashed(heat, !!input.driver.car.lightsOn) && near) heatAtLeast(heat, 1, 'flash');
   if (changedLaneUnsignalled(heat, input) && near) heatAtLeast(heat, 1, 'lane');
+  if (weavesDrunk(heat, input, near)) heatAtLeast(heat, 1, 'weaving');
   if (crash && near) raiseHeat(heat, 'crash');
   if (pileUp(heat, input)) raiseHeat(heat, 'pileup');
 }
