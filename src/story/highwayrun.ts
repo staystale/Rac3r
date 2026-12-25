@@ -117,7 +117,7 @@ export const MOODS: Mood[] = [
     traffic: [0.2, 0.4], litter: [0, 0.5] },
   { name: 'CARAVAN CONVOY', mood: 'HOLIDAYMAKERS, ALL IN A ROW', isNight: false,
     traffic: [0.8, 1.2], litter: [0.5, 1],
-    style: 'Dslow' },
+    style: 'Mcaravan+Dslow' },
   { name: 'LAST TRAIN HOME', mood: 'EVERYONE IS TIRED, SOME ARE ASLEEP', isNight: true,
     traffic: [0.3, 0.6], litter: [0.5, 1.5],
     style: 'Ddrift', drivers: 'TIRED, SOME ASLEEP' },

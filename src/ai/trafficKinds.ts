@@ -16,7 +16,7 @@ import { makePolice, policeShare } from './trafficPolice.ts';
 import type { TrafficCar } from './types.ts';
 import { RIG_SPEED, makeRig, rigShare } from './trafficRig.ts';
 import { FIX } from '../core/fixes.ts';
-import { TOW_SHARE, TOW_SPEED_KMH, makeTower } from './trafficTow.ts';
+import { TOW_SPEED_KMH, makeTower, towShareOf } from './trafficTow.ts';
 import { DRIFT_SLOW_KMH, VERY_SLOW_KMH, newQuirk } from './trafficQuirk.ts';
 
 // km/h a cruising car does on the whole (ai/trafficSpawn.ts cruise: 90-110)
@@ -47,7 +47,8 @@ export function dealKind(ctx: TrafficCtx, dir: number): Kind {
   if (driftShare > 0 && ctx.rnd() < driftShare) return 'drift';
   if (wobbleShare > 0 && ctx.rnd() < wobbleShare) return 'wobble';
   // (a pickup, van or 4x4 with a trailer: no dice rolled with the switch off)
-  if (FIX.towtraffic && ctx.rnd() < TOW_SHARE) return 'tower';
+  const towShare = towShareOf(ctx);
+  if (towShare > 0 && ctx.rnd() < towShare) return 'tower';
   return 'cruise';
 }
 

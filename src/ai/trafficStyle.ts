@@ -6,8 +6,10 @@
 import { FIX } from '../core/fixes.ts';
 import { DRUNK_MIX } from './trafficQuirk.ts';
 
-/** The weight multipliers by class (1 = as the roster has it); the rig's scales its share. */
-export interface TrafficMix { van: number; rig: number; bus: number; quick: number }
+/** The weight multipliers by class (1 = as the roster has it); the rig's scales its share, and
+ * the caravans' asks for cars towing caravans (ai/trafficTow.ts). */
+export interface TrafficMix { van: number; rig: number; bus: number; quick: number;
+  caravan: number }
 
 /** How the traffic drives. */
 export interface TrafficDriving {
@@ -27,7 +29,7 @@ export interface TrafficDriving {
 export interface TrafficStyle { mix: TrafficMix; driving: TrafficDriving }
 
 export const DEFAULT_TRAFFIC_STYLE: TrafficStyle = {
-  mix: { van: 1, rig: 1, bus: 1, quick: 1 },
+  mix: { van: 1, rig: 1, bus: 1, quick: 1, caravan: 1 },
   driving: { cruiseKmh: 0, fastShare: 0.2, fastKmh: [125, 150], headway: 1.1, gap0: 5,
     laneChange: 0.004, overtake: 0.3, indicateS: 1.3, latV: 0.9,
     driftShare: 0, wobbleShare: 0, drunkMix: DRUNK_MIX },
@@ -48,6 +50,7 @@ export const TRAFFIC_PRESETS: Record<string, Preset> = {
   Mvan: { mix: { van: 6 } },
   Mrig: { mix: { rig: 2.5 } },
   Mbus: { mix: { bus: 30 } },
+  Mcaravan: { mix: { caravan: 8 } },
   Mquick: { mix: { quick: 8 }, driving: { fastShare: 0.35 } },
   Dslow: { driving: { cruiseKmh: -15, fastShare: 0.05, headway: 1.6, overtake: 0.15 } },
   Dfast: { driving: { cruiseKmh: 10, fastShare: 0.4, fastKmh: [135, 165], headway: 0.8,
@@ -66,8 +69,9 @@ export const DRIVING_CHOICES: [string, string][] = [['TODAY\'S', ''],
 
 // the plain words for each preset: who is on the road and how they drive
 const PRESET_WORDS: Record<string, string> = { Mvan: 'LOTS OF VANS', Mrig: 'LOTS OF LORRIES',
-  Mbus: 'LOTS OF BUSES', Mquick: 'QUICK CARS', Dslow: 'SLOW AND STEADY', Dfast: 'FAST',
-  Dsudden: 'SUDDEN LANE CHANGES', Ddrift: 'DRUNK DRIVERS', Dwobble: 'HESITANT' };
+  Mbus: 'LOTS OF BUSES', Mquick: 'QUICK CARS', Mcaravan: 'LOTS OF CARAVANS',
+  Dslow: 'SLOW AND STEADY', Dfast: 'FAST', Dsudden: 'SUDDEN LANE CHANGES',
+  Ddrift: 'DRUNK DRIVERS', Dwobble: 'HESITANT' };
 
 /**
  * The drivers of a style in plain words, for a panel.
@@ -96,7 +100,8 @@ export function trafficStyleOf(names: string): TrafficStyle {
 // season's shifts stay under it) is dealt as this share of the new vehicles. PROPOSALS for the
 // owner: about a third, so a LOTS OF BUSES road shows several buses at once
 const FOCUS_MIX = 2;
-export const STYLE_SHARE: TrafficMix = { van: 0.35, rig: 0.35, bus: 0.35, quick: 0.35 };
+export const STYLE_SHARE: TrafficMix = { van: 0.35, rig: 0.35, bus: 0.35, quick: 0.35,
+  caravan: 0.35 };
 
 /**
  * The share of new vehicles a style deals a class, when it asks for the class by name.

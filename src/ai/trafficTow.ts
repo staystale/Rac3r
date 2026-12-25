@@ -10,6 +10,7 @@ import { attachTowBody } from '../physics/trailer.ts';
 import { TOW_BODIES, type TowBody } from '../physics/towbodies.ts';
 import { towLimitOf } from '../towlimits.ts';
 import { makeCar, reset } from '../vehicle.ts';
+import { styleShare } from './trafficStyle.ts';
 import type { TrafficCtx } from './trafficCtx.ts';
 import { dirOf, gearFor, roomAt, setSpeed } from './trafficSpawn.ts';
 import type { TrafficCar, TrafficVehicle } from './types.ts';
@@ -29,13 +30,15 @@ const LOOK_WEIGHT: Record<string, number> = { caravan: 3, boxtrailer: 3, horsebo
 /**
  * The bodies a car may pull, with their weights: its limit, braked or not by the body's brakes.
  * @param carId the car
+ * @param look only bodies of this look (none given: all)
  * @returns [body, weight] rows
  */
-function allowedBodies(carId: string): [TowBody, number][] {
+function allowedBodies(carId: string, look?: string): [TowBody, number][] {
   const limit = towLimitOf(carId);
   if (!limit) return [];
-  return TOW_BODIES.filter((body) => body.massKg <= (body.brakes === 'none' ? limit.unbrakedKg
-    : limit.brakedKg)).map((body) => [body, LOOK_WEIGHT[body.look] ?? 1]);
+  return TOW_BODIES.filter((body) => (!look || body.look === look) && body.massKg
+    <= (body.brakes === 'none' ? limit.unbrakedKg : limit.brakedKg))
+    .map((body) => [body, LOOK_WEIGHT[body.look] ?? 1]);
 }
 
 /**
@@ -49,6 +52,17 @@ function hasRoom(ctx: TrafficCtx, slot: TrafficCar): boolean {
   return roomAt(ctx, others, slot.s, slot.lane, ROOM_AHEAD_M, ROOM_BEHIND_M, dirOf(slot));
 }
 
+/** @returns the traffic's style asks for caravans by name */
+const isCaravanRoad = (ctx: TrafficCtx): boolean => styleShare(ctx.style.mix, 'caravan') !== null;
+
+/**
+ * The share of cars joining the road that tow: more on a road that asks for caravans.
+ * @param ctx the traffic
+ * @returns 0..1
+ */
+export const towShareOf = (ctx: TrafficCtx): number => (FIX.towtraffic
+  ? styleShare(ctx.style.mix, 'caravan') ?? TOW_SHARE : 0);
+
 /**
  * A slot just placed made a towing car: its car replaced by a pickup, van or 4x4 with a body on
  * its ball, in the lane it was put in - only where there is room and the switches are on.
@@ -58,7 +72,8 @@ function hasRoom(ctx: TrafficCtx, slot: TrafficCar): boolean {
  */
 export function makeTower(ctx: TrafficCtx, slot: TrafficCar): boolean {
   if (!ctx.level || !FIX.towing || !hasRoom(ctx, slot)) return false;
-  const carId = TOWERS[Math.floor(ctx.rnd() * TOWERS.length)], rows = allowedBodies(carId);
+  const carId = TOWERS[Math.floor(ctx.rnd() * TOWERS.length)], 
+    rows = allowedBodies(carId, isCaravanRoad(ctx) ? 'caravan' : undefined);
   const total = rows.reduce((sum, row) => sum + row[1], 0);
   if (!total) return false;
   let pick = ctx.rnd() * total, body = rows[0][0];
