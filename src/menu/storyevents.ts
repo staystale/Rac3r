@@ -8,6 +8,9 @@ import { storyStore } from '../story/store.ts';
 import {
   EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
 } from '../story/events.ts';
+import {
+  RUNG_GT, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
+} from '../story/eventladder.ts';
 import { finishesOf, recordOf } from '../story/eventrun.ts';
 import { addTrophy } from './trophy.ts';
 import { showSeriesCard } from './eventcard.ts';
@@ -33,7 +36,21 @@ const GROUPS: EventGroup[] = [
 
 /** The EVENTS rows these cards replace (the locked placeholders), by name. */
 export const EVENT_GROUP_NAMES = ['HILL CLIMBS', 'GRASS TRACK', 'PARKING · DRIFT',
-  'CIRCUIT RACING'];
+  'CIRCUIT RACING', 'UP THE LADDER'];
+
+// the second stage of the career (owner 12-25): its events are in the list from the start, greyed
+// out, each with the rep it opens at (story/eventladder.ts). None has a race built yet
+const LATER: [string, string, number][] = [
+  ['REGIONAL RALLIES', 'LONGER STAGES, QUICKER CARS', RUNG_REGIONAL],
+  ['BIG RALLYCROSS', 'PROPER RALLYCROSS CARS', RUNG_REGIONAL],
+  ['NATIONAL RALLIES', 'THE BEST IN THE COUNTRY', RUNG_NATIONAL],
+  ['TOURING CARS', 'DOOR TO DOOR ON THE BIG CIRCUITS', RUNG_NATIONAL],
+  ['GT RACING', 'GT CARS ON FAMOUS TRACKS', RUNG_GT],
+  ['SPIKES PEAK', 'THE BIG HILL CLIMB', RUNG_GT],
+  ['WORLD RALLY', 'STAGES ALL OVER THE WORLD', RUNG_WRC],
+  ['DAKAR', 'ACROSS THE DESERT', RUNG_WRC],
+  ['F1 · PROTOTYPES', 'THE TOP OF THE LADDER', RUNG_TOP],
+];
 
 /**
  * A venue's name for a card.
@@ -105,6 +122,10 @@ export function addEventCards(menu: Menu, panel: HTMLElement, back: () => void):
     const locked = reasons.every((why) => why) ? reasons[0] : '';
     eventRow(menu, panel, group.name, groupNoteOf(group, list, rep, licences),
       () => showEventGroup(menu, group, list, back), locked);
+  }
+  for (const [name, what, needs] of LATER) {
+    eventRow(menu, panel, name, what, () => undefined, rep < needs ? 'NEEDS REP ' + needs
+      : 'COMING');
   }
 }
 

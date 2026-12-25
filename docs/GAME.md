@@ -60,6 +60,10 @@ owner set.)
 - PAY FOLLOWS THE FIELD. Early on more of the field is paid; later fewer places are, the top more.
 - PEOPLE KNOW YOU. At the start you are put at the front of the grid, as a noob; by the end you are
   pretty much always at the back, whatever your last results. Qualifying overrides it (12-25).
+- TWO CLIMBS. Rookies start at the front and pros at the back, twice over: the lower events first,
+  then the ladder (touring cars, GT, world rally, F1), greyed out in the list until your rep opens
+  it, where you are the new face at the front again. By the late career you start near the back in
+  everything (12-25).
 - NOT ONE LINE. There is always a choice of what to do next, and every race is a little different.
 - MOMENTS. Some events are only on for a short time (Midnight Meetup): rarer, harder, better paid
   (12-25).
