@@ -11,7 +11,7 @@
 - [ ] EVENTS THAT START NOW (testlist storyevents): grass track, hill climb, rally, rallycross, folk race, track day
 - [ ] ROLL CAGE WEIGHT (testlist cageweight): BODY 4 and up on a Pollo 6R
 - [ ] TRAFFIC MAKES WAY (testlist moveover): a police chase on a motorway, a dual carriageway and the single-lane road; police after a weaving drunk
-- [ ] EVENTS MENU (testlist storyevents): by rep, greyed bigger events, NO SUITABLE CAR, the cups; the MOVING UP pop-up at 100 rep
+- [ ] EVENTS MENU (testlist storyevents): by rep, greyed bigger events, NO SUITABLE CAR, the cups
 - [ ] GRID PLACES (testlist repgrid): the front at low rep, near the back by 400; street races nearer the front again at 400
 - [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
 - [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
