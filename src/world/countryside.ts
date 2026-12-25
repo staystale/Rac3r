@@ -25,9 +25,10 @@ import { layPiece, outsideAll, zoneOf } from './countryfields.ts';
 import { biomeOf, GROUNDS } from './countrybiome.ts';
 import { groundSurface } from './countrybiomefields.ts';
 import type { Biome } from './countrybiome.ts';
-import { hasOpenEdge } from './openedge.ts';
+import { hasEdgeBand, hasOpenEdge } from './openedge.ts';
 import { levelGroundBoxes } from './countrykeep.ts';
 import { BAND_REACH_M, bandZonesIn } from './countryband.ts';
+import { HEDGE_W } from '../highway/fieldkinds.ts';
 import type { BiomePick, Box, CountryCell } from './countryfields.ts';
 import type { Zone } from './types.ts';
 
@@ -126,6 +127,18 @@ function frameNow(): LandFrame {
   return { seed: seededRng(LEVEL.id + ':country')() * 1000, offX: 0, offY: 0 };
 }
 
+/**
+ * What the fields of the level now up are cut back from: an open edge's band (a park in fields has
+ * none: the outermost field's hedge stands at its lawn) and the level's own ground past its floor,
+ * or the run-off and its fence.
+ * @param grow the floor's box grown by so many metres
+ * @returns the boxes
+ */
+function keepOut(grow: (metres: number) => Box): Box[] {
+  if (!hasOpenEdge()) return [grow(KEEP_OFF_M)];
+  return [grow(hasEdgeBand() ? BAND_REACH_M : HEDGE_W), ...levelGroundBoxes(grow(0))];
+}
+
 function current(): CountrySide | null {
   if (painted) return painted;
   if (!isCountryOn()) return null;
@@ -140,7 +153,7 @@ function current(): CountrySide | null {
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring, near,
     rowFrom: -Infinity, rowTo: Infinity, other: null, isAtFloor: true, ...frameNow(),
     firShare: FIX.flyfields ? LEVEL.firShare ?? FIR_SHARE : undefined,
-    keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
+    keep: keepOut(grow),
     cells: new Map(), biome,
     base: baseZone(ring, biome) };
   return side;
@@ -260,7 +273,7 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   if (laneCols[1]) lanes.push({ x0: cell.x1 - LANE_M / 2, x1: cell.x1 + LANE_M / 2, y0: cell.y0,
     y1: cell.y1 });
   layLanes(ground, lanes, isBiomeCell, result);
-  if (hasOpenEdge() && ground.isAtFloor) result.band = bandZonesIn(cell);
+  if (hasEdgeBand() && ground.isAtFloor) result.band = bandZonesIn(cell);
   return result.zones.length || result.band.length ? result : null;
 }
 

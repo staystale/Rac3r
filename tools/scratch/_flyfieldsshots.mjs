@@ -23,7 +23,15 @@ const browser = await launchBrowser({ args: env.GPU ? [] : ['--disable-gpu'] });
 const errors = [];
 
 /** Before the page's own scripts: the save, the seeded dice. */
-function prepare([store, seed]) {
+function prepare([store, seed, levelId]) {
+  // (LEVEL: the menu's own pick, menuflow.ts menuLevel, has that level alone to choose from, so
+  // the fly back lands on it too)
+  const { filter } = Array.prototype;
+  if (levelId) Array.prototype.filter = function pick(test, self) {
+    const found = filter.call(this, test, self);
+    if (!found.length || !/MENU_CATS/.test(String(test))) return found;
+    return filter.call(this, (level) => level.id === levelId);
+  };
   localStorage.setItem('carsim.story.v1', JSON.stringify(store));
   let state = seed;
   Math.random = () => {
@@ -149,7 +157,7 @@ function arm() {
 async function open(size, seed, query) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] },
     isMobile: true, hasTouch: true, deviceScaleFactor: Number(env.DPR) || 2 });
-  await context.addInitScript(prepare, [STORE, seed]);
+  await context.addInitScript(prepare, [STORE, seed, env.LEVEL || '']);
   const page = await context.newPage();
   page.on('pageerror', (err) => errors.push(`${size}: ${err.stack || err}`));
   if (CPU > 1) {
@@ -160,11 +168,6 @@ async function open(size, seed, query) {
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
   await page.waitForTimeout(6000);
   await page.evaluate(() => { window.__game.menu.profile.name = 'RIDER'; });
-  // LEVEL=id: another level behind the menu
-  if (env.LEVEL) {
-    await page.evaluate((id) => window.__game.selectLevel(id), env.LEVEL);
-    await page.waitForTimeout(4000);
-  }
   await page.evaluate(arm);
   return { page, context };
 }

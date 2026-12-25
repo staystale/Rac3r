@@ -6,7 +6,7 @@
 import { pitchRoomM } from '../../story/homes.ts';
 import { arcPoints, lineSteps } from './tcgeo.ts';
 import type { KeepOut, Yard } from '../../story/yardpark.ts';
-import type { Point } from '../types.ts';
+import type { Point, Rect } from '../types.ts';
 
 // the site road: the centre line's rectangle (m), its corner radius and width, the point gap
 export const SITE = { x0: -70, x1: 76, y0: -34, y1: 34, cornerM: 9, widthM: 5.5, stepM: 1.5 };
@@ -18,6 +18,11 @@ export const PUBLIC = { x: 190, halfM: 690, widthM: 7 };
 // well past the park: the Story fly comes down from the south over fields, and the camera starts
 // its landing several hundred metres short of the home)
 export const FLOOR_HALF_X_M = 230, FLOOR_HALF_Y_M = 700;
+// ?flyfields: the endless fields come up to the park, so the floor is the park's own lawn, just
+// past its tree line (m); the public road is one of the land's lanes, m east (x): past what the
+// fly's highest view shows on the widest phone, so its ends never come into view
+export const PARK_FLOOR: Rect = { x0: -100, x1: 114, y0: -84, y1: 84 };
+export const FAR_PUBLIC_X_M = 230;
 
 // m: a pitch's rows. A front strip (the vehicle's) lies next to the road, the caravan behind it
 export const FRONT_OFF_M = 7;   // the front strip's middle, off the road's centre line
