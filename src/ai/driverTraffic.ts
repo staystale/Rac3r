@@ -533,7 +533,9 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     // pass, MEASURED circuit fields 118 -> 83 passes)
     const attacked = state.atk && other === state.atk.car;
     // (a car going about my speed, not yet close, is raced - not read as in my way)
-    if (racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
+    // (a driver with a headway to keep reads a car inside it as in its way, at any speed)
+    const keepsGap = !!traits.followGap && fwd > 0 && fwd < env.gapF;
+    if (!keepsGap && racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
       noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
       continue;
     }
