@@ -53,26 +53,30 @@ const MONEY_ROUND = 5;
 // mostly a class, there should usually be something you can enter)
 const OWNED_SHARE = 0.6, OPEN_SHARE = 0.12;
 
-/** A street race's character: its name and mood. */
-interface StreetMood { name: string; mood: string; style?: string }
+/** A street race's character: its name and mood, and for one named after a time of day the hours
+ * it is offered, [from, until] (past midnight when from is the later). */
+interface StreetMood { name: string; mood: string; style?: string; hours?: [number, number] }
 
 // the names offered, in a chain by the slot's seed; short for the bank line "Street race - NAME"
 export const STREET_MOODS: StreetMood[] = [
   { name: 'DOCKSIDE DASH', mood: 'LAST ONE HOME BUYS THE CHIPS' },
   { name: 'TAXI RANK RUMBLE', mood: 'THE FARE CAN WAIT', style: 'Dsudden' },
-  { name: 'SUNDAY SPEEDERS', mood: 'CHURCH IS OUT, ENGINES ARE ON', style: 'Dfast' },
+  { name: 'SUNDAY SPEEDERS', mood: 'CHURCH IS OUT, ENGINES ARE ON', style: 'Dfast',
+    hours: [9, 18] },
   { name: 'THE CHIP SHOP RUN', mood: 'WINNER ORDERS FIRST' },
   { name: 'BYPASS BOYS', mood: 'THE ONLY ROAD WITHOUT A ROUNDABOUT', style: 'Dfast' },
   { name: 'RETAIL PARK RACE', mood: 'ALL THE CAR PARKS ARE EMPTY' },
-  { name: 'NIGHT SHIFT SHOWDOWN', mood: 'NOBODY ELSE IS AWAKE', style: 'Ddrift' },
+  { name: 'NIGHT SHIFT SHOWDOWN', mood: 'NOBODY ELSE IS AWAKE', style: 'Ddrift',
+    hours: [22, 5] },
   { name: 'BOOT SALE BLAST', mood: 'EVERYTHING MUST GO, FAST', style: 'Mvan' },
   { name: 'ESTATE AGENTS CUP', mood: 'LOCATION, LOCATION, ACCELERATION', style: 'Dfast' },
-  { name: 'THE LATE LATE RACE', mood: 'ONE MORE BEFORE LAST ORDERS', style: 'Ddrift' },
+  { name: 'THE LATE LATE RACE', mood: 'ONE MORE BEFORE LAST ORDERS', style: 'Ddrift',
+    hours: [21, 2] },
   { name: 'SCRAPYARD SPRINT', mood: 'BRING THE ONE YOU CAN AFFORD TO LOSE' },
   { name: 'LAY-BY LEGENDS', mood: 'MEET WHERE THE BURGER VAN IS' },
   { name: 'ROUNDABOUT RIOT', mood: 'FIRST EXIT, ALWAYS', style: 'Dsudden' },
   { name: 'GARAGE FORECOURT', mood: 'ONLY THE BRAVE FILL UP' },
-  { name: 'COMMUTER CUP', mood: 'THE BOSS WILL UNDERSTAND', style: 'Dfast' },
+  { name: 'COMMUTER CUP', mood: 'THE BOSS WILL UNDERSTAND', style: 'Dfast', hours: [6, 19] },
   { name: 'PUB CAR PARK DUEL', mood: 'ORANGE JUICE ONLY, HONEST', style: 'Ddrift' },
   { name: 'CORNER SHOP CHASE', mood: 'LAST ONE THERE PAYS FOR THE MILK' },
   { name: 'LEARNER NIGHTMARE', mood: 'NO L PLATES ALLOWED', style: 'Dfast' },
@@ -80,7 +84,8 @@ export const STREET_MOODS: StreetMood[] = [
   { name: 'WET WEDNESDAY', mood: 'THE ROAD IS A LITTLE SHINY', style: 'Dslow' },
   { name: 'ESTUARY ESCAPE', mood: 'THE BRIDGE IS THE FINISH' },
   { name: 'CAR BOOT CLASSIC', mood: 'ENTRY IS A FIVER AND A DREAM', style: 'Dslow' },
-  { name: 'MIDNIGHT MEETUP', mood: 'FOLLOW THE ONE WITH THE EXHAUST', style: 'Mquick+Dfast' },
+  { name: 'MIDNIGHT MEETUP', mood: 'FOLLOW THE ONE WITH THE EXHAUST', style: 'Mquick+Dfast',
+    hours: [23, 2] },
   { name: 'PORTSIDE PRIZE', mood: 'CONTAINERS AS FAR AS YOU CAN SEE', style: 'Mrig' },
   { name: 'BARGAIN BASEMENT', mood: 'CHEAP CARS, DEAR PRIDE' },
   { name: 'THE LOCAL HEROES', mood: 'EVERYONE KNOWS EVERYONE' },
@@ -262,15 +267,25 @@ export function specReason(version: StreetVersion, carId: string, levels: CarLev
 }
 
 /**
- * The race's character: the one drawn, or the next in the list that suits the hour (no drunk
- * drivers in the hours that have none: ai/trafficLife.ts).
+ * Whether an hour is inside a stretch of the day.
+ * @param hour 0-24
+ * @param hours [from, until], past midnight when from is the later
+ * @returns true inside it
+ */
+const isWithin = (hour: number, [from, until]: [number, number]): boolean => (from <= until
+  ? hour >= from && hour < until : hour >= from || hour < until);
+
+/**
+ * The race's character: the one drawn, or the next in the list that suits the hour (its own hours;
+ * no drunk drivers in the hours that have none: ai/trafficLife.ts).
  * @param drawn the place drawn in STREET_MOODS
  * @param hour the game clock's hour, 0-24
  * @returns the name and mood
  */
 export function moodFrom(drawn: number, hour: number): StreetMood {
   const inTurn = [...STREET_MOODS.slice(drawn), ...STREET_MOODS.slice(0, drawn)];
-  return inTurn.find((each) => each.style !== 'Ddrift' || areDrunksOut(hour)) ?? inTurn[0];
+  return inTurn.find((each) => (!each.hours || isWithin(hour, each.hours))
+    && (each.style !== 'Ddrift' || areDrunksOut(hour))) ?? inTurn[0];
 }
 
 /**
