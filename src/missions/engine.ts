@@ -206,7 +206,8 @@ function finish(why: MissionWhy): void {
   // as the lessons before it are optional, passing it ticks them all)
   const isLicence = why === 'done' && recordPass(run.mission.id);
   const lap = shared.lapState;
-  run.lapS = why === 'done' && lap.lastTime !== null ? lap.lastTime : lap.lapTime;
+  const isLapDone = why === 'done' || why === 'slow';
+  run.lapS = isLapDone && lap.lastTime !== null ? lap.lastTime : lap.lapTime;
   shared.cutsJudged = false;
   if (why === 'done' && run.mission.id === DRIVING_TEST_ID) {
     for (const lesson of missionsOf(run.mission.levelId)) recordPass(lesson.id);

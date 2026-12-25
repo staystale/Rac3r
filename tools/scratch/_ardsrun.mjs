@@ -62,7 +62,7 @@ async function tap(words, wait = 1200) {
 const drive = () => page.evaluate(async () => {
   const game = window.__game, { createAIDriver } = await import('/src/ai/circuit.ts');
   const { aiTraits } = await import('/src/ai/traits.ts');
-  const driver = createAIDriver(game.level, aiTraits(1, 0, 6, 7));
+  const driver = createAIDriver(game.level, aiTraits(2, 0, 6, 99));
   game.input.update = (dt) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0,
     ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: [], hold: false }), reverse: 0,
     shiftUp: false, shiftDown: false });
