@@ -128,6 +128,13 @@ const layoutProblems = (page) => page.evaluate(async () => {
 });
 
 
+const menuHash = (page) => page.evaluate(async () => {
+  const bytes = new TextEncoder().encode(document.querySelector('#menu').outerHTML);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16)
+    + ' len ' + bytes.length;
+});
+
 /** Goes from the main menu to Test's TYRES screen (a track's setup has the GARAGE). */
 async function toTestTyres(page) {
   await press(page, /^TEST MODE/);
@@ -288,9 +295,11 @@ try {
       await press(page, /TYRE RACK/);
       await page.waitForTimeout(2500);
       await shot(page, 'off-rack');
+      say('off-rack menu markup hash', await menuHash(page));
       await press(page, /GARAGE/);
       await press(page, /BUY TYRES/);
       await shot(page, 'off-shop');
+      say('off-shop menu markup hash', await menuHash(page));
     } else {
       await press(page, /TYRE RACK/);
       await page.waitForTimeout(2500);
