@@ -304,7 +304,7 @@ export const RULES: Record<string, GuideCard[]> = {
     },
     {
       title: 'THE COUNTDOWNS',
-      text: () => 'All rivals off the bottom: PULLING AWAY counts down — hold them off and you '
+      text: () => 'All rivals 150 m behind: PULLING AWAY counts down — hold them off and you '
         + 'win. Race freely while anyone is still with you. Only when you are LAST and even the '
         + 'slowest rival is off the TOP: CATCH THEM counts down (15 s) — get it back on screen '
         + 'or the race is over. Closing in on it holds the clock (CLOSING IN).',

@@ -117,7 +117,10 @@ const ALL_CLASSES: CarClass[] = [
       'mershady-unimug'] },
   { family: 'rally', type: 'Rally', band: UP_TO_12,
     cars: ['mikra-r1', 'sixcento-kit:rally',
-      'sharade-gtti:rally', 'toyoter-aygoh:rally', 'pugoat-107:rally', 'citrone-c1:rally',
+      'sharade-gtti:rally'] },
+  // the near-standard club cars (J1000, Twin'Cup): 9.5 s to 100, the R1 cars above 6.7-8.5
+  { family: 'rally', type: 'Junior rally', band: UP_TO_12,
+    cars: ['toyoter-aygoh:rally', 'pugoat-107:rally', 'citrone-c1:rally',
       'renolt-twingo1:rally'] },
   // R2 / Rally4: the Adam's 1.6 and the 208's 1.2 turbo race alike (by pace)
   { family: 'rally', type: 'Rally4 / R2', band: '',

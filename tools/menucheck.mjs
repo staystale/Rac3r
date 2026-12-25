@@ -22,7 +22,8 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
     // a press blinks 160 ms before its screen opens, and a new screen ignores taps for GHOST_MS
     // (350): 600 ms clears both
     await p.waitForTimeout(600);
-    const button = p.locator('#menu button', { hasText: txt }).first();
+    // (:visible: the garage keeps a hidden NEXT button for a second copy of a model)
+    const button = p.locator('#menu button:visible', { hasText: txt }).first();
     await button.waitFor({ state: 'visible', timeout: STEP_MS }).catch(() => {
       throw new Error(W + 'x' + H + ': the ' + txt + ' button never showed');
     });

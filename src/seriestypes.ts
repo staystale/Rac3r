@@ -11,6 +11,7 @@ export const SERIES_TYPES: Record<string, string[]> = {
   // R1 club, Rally4 / R2, Kit car, Super 1600, the 4WD turbos: hatchbacks (a small saloon where
   // the real class takes one: the Kit car and R2 allow them)
   'rally/Rally up to 1.2 L': ['Hatch'],
+  'rally/Junior rally up to 1.2 L': ['Hatch'],
   'rally/Rally4 / R2': ['Hatch', 'Saloon'],
   'rally/Kit car 1.5-1.6 L': ['Hatch', 'Saloon'],
   'rally/Kit car 2.0 L': ['Hatch', 'Saloon', 'Sports'],

@@ -1918,7 +1918,8 @@ game: `tools/scratch/_wrongwaygame.mjs`.
 THE HIGHWAY RACE'S END (`highwayrace.ts createHwFlow`, `ai/hwFlow.ts`, `ai/hwFlowStep.ts`): places
 by road distance (each car's road frame, its last one while it has none). CATCH THEM - you last and
 the slowest rival off screen ahead: HW_CATCH 15 s (refilled while closing, held near the edge), at 0
-the race ends. PULLING AWAY (the getaway) - every rival over 5 m behind you and off screen: HW_COUNT
+the race ends. PULLING AWAY (the getaway) - every rival over 150 m behind you
+(`ai/hwFlow.ts` GETAWAY_LEAD_M) and off screen: HW_COUNT
 8 s, at 0 the race ends and you have won. A finish (`highway/finish.ts`): over the line (your road
 distance past it) or the clock out ends it, whichever comes first with the getaway. The getaway's
 count (the default since 11-15) runs only while your car's middle is inside
