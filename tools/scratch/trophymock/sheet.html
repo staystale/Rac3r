@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="/"><title>trophies</title>
+<style>body{margin:0;background:#17141b;color:#f6eee6;font:14px monospace;padding:10px}
+.row{display:flex;align-items:flex-end;gap:14px;margin:8px 0;padding:8px;background:#0c0b10;border:2px solid #3a2018}
+.row b{width:120px;color:#ff7a2a}.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sm{display:flex;gap:8px;align-items:flex-end}.gray{filter:grayscale(1)}</style></head><body>
+<div id="o"></div>
+<script type="module">
+import { trophyCanvas } from '/tools/scratch/trophymock/paint.mjs';
+import { KINDS, NAMES } from '/tools/scratch/trophymock/design.mjs';
+const o = document.getElementById('o');
+const gray = location.search.includes('gray');
+for (const kind of KINDS) {
+  const row = document.createElement('div'); row.className = 'row' + (gray ? ' gray' : '');
+  row.innerHTML = '<b>' + kind.toUpperCase() + '<br>' + NAMES[kind] + '</b>';
+  for (const place of [3, 2, 1]) {
+    const cell = document.createElement('div'); cell.className = 'cell';
+    cell.appendChild(trophyCanvas(kind, place, 'big'));
+    const sm = document.createElement('div'); sm.className = 'sm';
+    sm.appendChild(trophyCanvas(kind, place, 'small', 2)); sm.appendChild(trophyCanvas(kind, place, 'small', 4));
+    cell.appendChild(sm); row.appendChild(cell);
+  }
+  o.appendChild(row);
+}
+document.title = 'ready';
+</script></body></html>

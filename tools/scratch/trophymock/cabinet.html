@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>cabinet</title></head><body>
+<script type="module">
+import { startMenu, el } from '/tools/scratch/trophymock/menu.mjs';
+import { trophyCanvas } from '/tools/scratch/trophymock/paint.mjs';
+const menu = startMenu(`
+.shelf{flex:none;display:flex;gap:4px;align-items:flex-end;justify-content:space-around;background:#0c0b10;
+  padding:8px 4px 0;margin-top:6px;border:2px solid #000;border-bottom:0}
+.plank{flex:none;margin-top:-10px;height:10px;background:#4a3440;border:2px solid #000;box-shadow:inset 0 3px 0 #7a5868,inset 0 -3px 0 #2a1c24;margin-bottom:2px}
+.tc{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+.tc .nm{font-family:R3Small,monospace;font-size:15px;line-height:1;color:#f6eee6;text-transform:none;letter-spacing:.02em}
+.tc .pl{font-family:R3Head,monospace;font-size:12px;color:#ffc23a}
+.tc.empty canvas{filter:brightness(.28) saturate(0);opacity:.7}
+.tc.empty .nm{color:#7a6d68}.tc.empty .pl{color:#5a4e4a}
+.tc.fill{visibility:hidden}
+.kind{font-family:R3Head,monospace;font-size:13px;color:#ff7a2a;margin-top:6px}
+.tot{display:flex;gap:10px;font-family:R3Head,monospace;font-size:13px}
+.tot span{padding:2px 6px;border:2px solid #000;background:#17141b;color:#f6eee6}
+.tc canvas{margin-bottom:2px}
+`);
+const GROUPS = [
+  ['GRASS TRACK', 'grass', [['MUD MONDAY', 1], ['BANGER BASH', 3]]],
+  ['HILL CLIMBS', 'hill', [['SQUALLS SPRINT', 2], ['HILLTOP HUSTLE', 0]]],
+  ['RALLIES', 'rally', [['SHEEP STAGES', 0], ['FOREST FAST LANE', 0]]],
+  ['RALLYCROSS', 'rx', [['CLUB CROSS CUP', 1]]],
+  ['FOLK RACE', 'folk', [['FOLK FRIDAY', 2], ['FOLK SUNDAY CUP', 0]]],
+  ['CIRCUIT RACING', 'circuit', [['CHEAP HATCH CUP', 1], ['SUPERMINI SERIES', 3], ['HOT HATCH TROPHY', 2],
+    ['TIN-TOP SERIES', 0], ['BIG HATCH', 0], ['BADGE SPORTS', 0], ['VAN CUP', 0]]],
+  ['STREET RACES', 'street', [['STREET RACES', 1]]],
+];
+const wide = innerWidth > 600, cols = wide ? 6 : 3, scale = wide ? 3 : 3;
+const pane = el(menu, 'div', '', 'pane'); pane.style.width = wide ? 'min(720px, calc(100% - 24px))' : 'min(380px, calc(100% - 24px))';
+if (!wide) pane.style.margin = '8px';
+el(pane, 'h2', 'TROPHY CABINET');
+let won = 0, total = 0, gold = 0;
+GROUPS.forEach((g) => g[2].forEach(([, p]) => { total++; if (p) won++; if (p === 1) gold++; }));
+el(pane, 'div', 'BEST FINISH IN EACH EVENT. TAP A TROPHY FOR ITS EVENT.', 'sub');
+const tot = el(pane, 'div', '', 'tot');
+el(tot, 'span', won + ' / ' + total + ' WON'); el(tot, 'span', gold + ' GOLD');
+for (const [title, kind, list] of GROUPS) {
+  el(pane, 'div', title, 'kind');
+  for (let i = 0; i < list.length; i += cols) {
+    const shelf = el(pane, 'div', '', 'shelf');
+    const chunk = list.slice(i, i + cols);
+    for (const [name, place] of chunk) {
+      const cell = el(shelf, 'div', '', 'tc' + (place ? '' : ' empty'));
+      cell.appendChild(trophyCanvas(kind, place || 3, 'big', scale));
+      el(cell, 'div', name, 'nm'); el(cell, 'div', place ? 'BEST P' + place : 'NOT YET', 'pl');
+    }
+    while (chunk.length < Math.min(cols, list.length) ) { el(shelf, 'div', '', 'tc fill'); chunk.push(0); }
+    el(pane, 'div', '', 'plank');
+  }
+}
+const back = el(pane, 'button', '◀ BACK');
+document.title = 'ready';
+</script></body></html>

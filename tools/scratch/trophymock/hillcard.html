@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>hillcard</title></head><body>
+<script type="module">
+import { startMenu, el } from '/tools/scratch/trophymock/menu.mjs';
+import { trophyCanvas } from '/tools/scratch/trophymock/paint.mjs';
+const menu = startMenu(`.hd{display:flex;gap:10px;align-items:flex-end;justify-content:space-between}
+.big{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:R3Head,monospace;font-size:12px;color:#ffc23a}
+.prow canvas{margin-left:8px;vertical-align:middle}`);
+const wide = innerWidth > 600;
+const pane = el(menu, 'div', '', 'pane'); pane.style.width = 'min(720px, calc(100% - 24px))';
+if (!wide) pane.style.margin = '8px';
+const hd = el(pane, 'div', '', 'hd'), left = el(hd, 'div');
+el(left, 'h2', 'SQUALLS SPRINT'); el(left, 'div', 'UP THE HILL BEFORE THE RAIN', 'sub');
+const bigBox = el(hd, 'div', '', 'big');
+bigBox.appendChild(trophyCanvas('hill', 2, 'big', wide ? 2 : 3)); el(bigBox, 'div', 'BEST P2');
+const facts = el(pane, 'div', '', 'picker');
+const row = (a, b) => { const r = el(facts, 'div', '', 'prow'); el(r, 'div', a).style.cssText = 'flex:1;font-size:12px;white-space:nowrap';
+  const v = el(r, 'div', b); v.style.cssText = 'font-size:12px;color:#4fd8ff'; return v; };
+row('ROUND 1', 'SHELSLEY SQUALLS · 1 RUN · P2'); row('ROUND 2', 'PRESCOT FREE · 1 RUN · NEXT');
+row('STANDING', '2ND · 9 PTS');
+const best = row('YOUR BEST', 'P2 · LAST TIME P3'); best.style.cssText += ';display:flex;align-items:center;justify-content:flex-end;gap:0'; best.appendChild(trophyCanvas('hill', 2, 'small', 2));
+row('YOUR CAR', 'SIDECAR 1.6 · READY');
+el(pane, 'button', 'MORE INFO ▼');
+el(pane, 'button', 'START ROUND 2 ▶', 'go'); el(pane, 'button', '◀ BACK');
+document.title = 'ready';
+</script></body></html>
