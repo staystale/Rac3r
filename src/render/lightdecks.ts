@@ -5,6 +5,7 @@
 // light a deck. The start gantries are open trusses, so light passes them.
 import { LEVEL, PROPS } from '../world/state.ts';
 import { overheadDeck } from './props/bridges.ts';
+import { propsMatching } from './overheadprops.ts';
 import { lampsLit } from '../world/lamps.ts';
 import { drawPool } from './lamppools.ts';
 import type { PoolPainter } from './lamppools.ts';
@@ -20,6 +21,9 @@ export interface DeckMapping {
   isNear: (x: number, y: number, reach: number) => boolean;
 }
 
+const hasDeck = (prop: Prop): boolean => overheadDeck(prop) !== null;
+const isSlat = (prop: Prop): boolean => prop.kind === 'slat';
+
 /**
  * Adds every deck on the light map to the context's current path, as a closed quad each.
  * @param ctx the light map's context (identity transform)
@@ -29,7 +33,7 @@ export interface DeckMapping {
 export function traceDecks(ctx: CanvasRenderingContext2D, map: DeckMapping): number {
   if (!PROPS) return 0;
   let count = 0;
-  for (const prop of PROPS) {
+  for (const prop of propsMatching(hasDeck)) {
     const deck = overheadDeck(prop);
     if (deck && traceQuad(ctx, map, prop, deck)) count++;
   }
@@ -81,7 +85,7 @@ export function darkenCovers(pools: PoolPainter, darkFill: string): void {
   ctx.globalAlpha = 1;
   ctx.beginPath();
   let count = 0;
-  for (const prop of PROPS) {
+  for (const prop of propsMatching(isSlat)) {
     if (prop.kind === 'slat' && traceQuad(ctx, pools, prop, { halfLength: prop.w! / 2,
       halfWidth: prop.h! / 2 })) count++;
   }
@@ -200,7 +204,7 @@ export function rubCoverLamps(pools: PoolPainter): void {
   if (!PROPS || !lampsLit()) return;
   const size = 2 * COVER_LAMP_M * pools.artPerMetre();
   pools.lightCtx.globalAlpha = COVER_LAMP_ALPHA;
-  for (const prop of PROPS) {
+  for (const prop of propsMatching(isSlat)) {
     if (prop.kind !== 'slat') continue;
     const gap = prop.wid ? prop.wid - prop.w! : SLAT_GAP_M, ahead = prop.w! / 2 + gap / 2;
     const gapX = prop.x + Math.cos(prop.rot || 0) * ahead,
