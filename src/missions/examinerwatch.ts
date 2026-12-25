@@ -17,8 +17,8 @@ import type { ExaminerLine, ExaminerRoute } from './types.ts';
 const DUE_S = 2, REMIND_S = 4;
 // m: back within this share of offM, a lost car is on the way again
 const BACK_SHARE = 0.6;
-const SIGNAL_SAY = 'REMEMBER TO SIGNAL.';
-const SPEED_SAY = 'WATCH YOUR SPEED.';
+export const SIGNAL_SAY = 'REMEMBER TO SIGNAL.';
+export const SPEED_SAY = 'WATCH YOUR SPEED.';
 
 /** What the examiner keeps over a run. */
 export interface ExaminerState {

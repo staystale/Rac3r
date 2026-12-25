@@ -1,0 +1,118 @@
+// missions/instructorglue.ts - THE INSTRUCTOR IN THE GAME (?instructor=1): reads the car and the
+// field each so often, hands the cue logic (missions/instructor.ts) a sample, and gives the engine
+// the line for the examiner's box (title INSTRUCTOR). It also tells the voice what every mission's
+// box shows (missions/instructorvoice.ts). Watches only: nothing here writes to the car.
+import { game, shared } from '../game/state.ts';
+import { LEVEL } from '../world/state.ts';
+import { onPitLane } from '../world/pitlane.ts';
+import type { PitLevel } from '../world/pitlane.ts';
+import { sfxRandom } from '../audiosfx.ts';
+import { readingMs } from '../guideexaminer.ts';
+import { createInstructor } from './instructor.ts';
+import type { CueSample, NearCar } from './instructor.ts';
+import type { CueIdea } from './instructorlines.ts';
+import { isOffGround, makePlanReader, slipDegOf } from './instructorplan.ts';
+import type { PlanReader } from './instructorplan.ts';
+import { voiceLine } from './instructorvoice.ts';
+import type { Mission, MissionWhy } from './types.ts';
+
+// s between the samples handed to the cue logic (the logic itself ticks at 10 Hz)
+const SAMPLE_S = 0.1;
+// m: cars further than this are not looked at
+const NEAR_M = 30;
+// wheels on loose ground before the car counts as off the road
+const OFF_WHEELS = 2;
+// m: how far past the edge an off-road car is taken to be (the logic only asks if it is off)
+const OFF_ASSUMED_M = 1;
+// ms in a second
+const MS_PER_S = 1000;
+
+const instructor = createInstructor(sfxRandom, (text) => readingMs(text) / MS_PER_S);
+let reader: PlanReader | null = null;
+let readerKey = '';
+let sinceS = 0;
+let result: CueIdea | null = null;
+
+/** @returns the cars near the player, in the player's frame */
+function nearCars(): NearCar[] {
+  const player = game.car, cosH = Math.cos(player.heading), sinH = Math.sin(player.heading);
+  const out: NearCar[] = [];
+  game.ai.forEach((entry, slot) => {
+    const deltaX = entry.car.x - player.x, deltaY = entry.car.y - player.y;
+    if (Math.abs(deltaX) > NEAR_M || Math.abs(deltaY) > NEAR_M) return;
+    out.push({ id: slot, alongM: deltaX * cosH + deltaY * sinH,
+      lateralM: -deltaX * sinH + deltaY * cosH });
+  });
+  return out;
+}
+
+/** @returns the sample of the car now (the plan read at its place) */
+function sampleNow(dt: number): CueSample | null {
+  const car = game.car;
+  if (!reader) return null;
+  const speedMps = Math.hypot(car.vx, car.vy);
+  const slip = slipDegOf(car.vx, car.vy, car.heading);
+  const grounds = (car.wheelSurf ?? []) as { id?: string }[];
+  const offWheels = grounds.filter((ground) => isOffGround(ground?.id)).length;
+  const pedals = game.in;
+  return { dt, speedMps, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
+    wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
+    offRoadM: offWheels >= OFF_WHEELS ? OFF_ASSUMED_M : 0, plan: reader.at(car.x, car.y),
+    cars: nearCars(), isLapStarted: shared.lapState.started };
+}
+
+/**
+ * A run begins (startMission): the plan is read for the lent car, and a failed lap's line is
+ * ready to be said first.
+ * @param mission the mission
+ */
+export function beginInstructor(mission: Mission): void {
+  if (!mission.lent) return;
+  const key = LEVEL.id + ':' + game.car.spec.id;
+  if (key !== readerKey) {
+    reader = makePlanReader(LEVEL, game.car.spec as never);
+    readerKey = key;
+  }
+  const level = LEVEL as PitLevel;
+  const isInPits = level.pits !== undefined && onPitLane(level, game.car.x, game.car.y);
+  instructor.begin({ fromPits: isInPits, result });
+  result = null;
+  sinceS = 0;
+}
+
+/**
+ * A lap ended: a failed one is told at the start of the next.
+ * @param mission the mission
+ * @param why why it ended
+ */
+export function endInstructor(mission: Mission, why: MissionWhy): void {
+  if (!mission.lent) return;
+  const ideas: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
+    slow: 'failSlow' };
+  result = ideas[why] ?? null;
+}
+
+/**
+ * One sim step: feeds the cue logic and tells the voice what the box shows.
+ * @param mission the running mission
+ * @param dt the step, s
+ * @param examinerSay what the teacher or the examiner's box says now (null for none)
+ */
+export function stepInstructor(mission: Mission, dt: number, examinerSay: string | null): void {
+  const nowS = performance.now() / MS_PER_S;
+  if (!mission.lent) {
+    if (examinerSay) voiceLine(mission.teacher ? 'teacher' : 'examiner', examinerSay, nowS);
+    else voiceLine('examiner', null, nowS);
+    return;
+  }
+  sinceS += dt;
+  if (sinceS >= SAMPLE_S) {
+    const sample = sampleNow(sinceS);
+    if (sample) instructor.step(sample);
+    sinceS = 0;
+  }
+  voiceLine('instructor', instructor.line(), nowS);
+}
+
+/** @returns what the instructor says now, or null */
+export const instructorLine = (): string | null => instructor.line();

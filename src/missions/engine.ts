@@ -20,6 +20,8 @@ import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
+import { beginInstructor, endInstructor, instructorLine, stepInstructor }
+  from './instructorglue.ts';
 import type { ExaminerState } from './examinerwatch.ts';
 import type { SignalState } from './signals.ts';
 import { keepFailed, keepFailValue, keepMinorTexts, newKeepState, stepKeepLeft }
@@ -120,6 +122,7 @@ export function startMission(): void {
   }
   shared.cutsJudged = !!mission.rules.cuts;
   run = newRun(mission);
+  if (FIX.instructor) beginInstructor(mission);
   const setting = shared.settings.rules;
   const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
   if (FIX.tcmissions2 && again && !mission.lent && wantsCards) shared.rulesPending = mission.id;
@@ -213,6 +216,7 @@ function finish(why: MissionWhy): void {
     for (const lesson of missionsOf(run.mission.levelId)) recordPass(lesson.id);
   }
   run.sheet = makeSheet(run, why, isLicence);
+  if (FIX.instructor) endInstructor(run.mission, why);
   run.doneAt = performance.now();
 }
 
@@ -440,6 +444,7 @@ export function stepMission(dt: number): void {
   const broken = brokenRule(active)
     ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
   if (FIX.tcexaminer && active.mission.watch) stepWatch(active, active.mission.watch, dt);
+  if (FIX.instructor) stepInstructor(active.mission, dt, active.exam.say);
   if (broken) finish(broken);
   else if (goalMet(active)) finish(isLapTooSlow(active) ? 'slow' : 'done');
   else hint(active);
@@ -661,12 +666,14 @@ function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionShe
  */
 export function examinerLine(): string | null {
   const active = run;
+  if (FIX.instructor && active && !active.sheet && active.mission.lent) return instructorLine();
   if (!FIX.tcexaminer || !active || active.sheet || !active.mission.examiner) return null;
   return active.exam.say;
 }
 
 /** @returns the box's title: TEACHER in lessons 1 to 4, EXAMINER in the test (?tcexaminer) */
-export const examinerTitle = (): string => (run?.mission.teacher ? 'TEACHER' : 'EXAMINER');
+export const examinerTitle = (): string => (run?.mission.lent ? 'INSTRUCTOR'
+  : run?.mission.teacher ? 'TEACHER' : 'EXAMINER');
 
 /** @returns the keeping-left numbers of the run (tools): m left of the centre line, the longest
  * spells over the line and on the wrong side, the minors so far */
