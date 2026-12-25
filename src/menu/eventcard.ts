@@ -184,16 +184,19 @@ function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
  * @param box the facts list
  * @param event the event
  * @param record the season's record
+ * @param isMore the lengths and laps too
  */
-function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
+  isMore: boolean): void {
   event.venues.forEach((venueId, index) => {
     const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
     const done = index < record.places.length, place = record.places[index];
-    const where = venueName(venueId) + ' · ' + (length ? Math.round(length) + ' M · ' : '')
+    const size = ' · ' + (length ? Math.round(length) + ' M · ' : '')
       + (laps > 1 ? laps + ' LAPS' : event.kind === 'hill' || event.kind === 'rally' ? 'ONE RUN'
       : '1 LAP');
-    const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + ' · ' + record.pts[index]
-      + ' PTS' : index === record.places.length ? ' · NEXT' : '';
+    const where = venueName(venueId) + (isMore ? size : '');
+    const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + (isMore ? ' · ' + record.pts[index]
+      + ' PTS' : '') : index === record.places.length ? ' · NEXT' : '';
     addRow(box, 'ROUND ' + (index + 1), where + result);
   });
 }
@@ -204,10 +207,14 @@ function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord): vo
  * @param box the facts list
  * @param event the event
  * @param record the event's record
+ * @param isMore the last finish and the times too
  */
-function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord,
+  isMore: boolean): void {
   const { top, last } = finishesOf(record, event);
-  if (top) addTrophy(addRow(box, 'YOUR BEST', 'P' + top + ' · LAST TIME P' + last), top, 2);
+  if (top) addTrophy(addRow(box, 'YOUR BEST', 'P' + top
+    + (isMore ? ' · LAST TIME P' + last : '')), top, 2);
+  if (!isMore) return;
   record.times?.forEach((time, index) => {
     if (time) addRow(box, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
   });
@@ -218,12 +225,14 @@ function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord): void
  * @param box the facts list
  * @param event the event
  * @param record the season's record
+ * @param isMore the field's size and the leader too
  */
-function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord,
+  isMore: boolean): void {
   if (!record.places.length) return;
   const standing = standingOf(record, event);
-  addRow(box, 'STANDING', 'P' + standing.rank + ' OF ' + (event.rivals + 1) + ' · '
-    + standing.points + ' PTS · LEADER ' + standing.leader);
+  addRow(box, 'STANDING', 'P' + standing.rank + (isMore ? ' OF ' + (event.rivals + 1) : '')
+    + ' · ' + standing.points + ' PTS' + (isMore ? ' · LEADER ' + standing.leader : ''));
 }
 
 /**
@@ -231,9 +240,15 @@ function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord): 
  * @param box the facts list
  * @param save the save
  * @param event the event
+ * @param isMore every paid place and the bonus too
  */
-function addMoney(box: HTMLElement, save: StorySave, event: StoryEvent): void {
+function addMoney(box: HTMLElement, save: StorySave, event: StoryEvent, isMore: boolean): void {
   const money = cardMoneyOf(save, event);
+  if (!isMore) {
+    addRow(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
+    addRow(box, 'WIN', pounds(money.first) + ' A ROUND');
+    return;
+  }
   addRow(box, 'ENTRY', money.paid ? 'PAID FOR THIS SEASON' : pounds(money.fee)
     + ' ONCE FOR THE SERIES');
   addRow(box, 'PRIZE', 'A ROUND: 1ST ' + pounds(money.first) + ' · P' + money.places + ' '
@@ -253,12 +268,14 @@ function seasonWords(record: EventRecord, isNewSeason: boolean): string {
 }
 
 /**
- * The series card of a circuit championship.
+ * The series card of a championship: what you need to choose, and the rest under MORE INFO.
  * @param menu the menu context
  * @param event the event
  * @param back EVENTS again
+ * @param isMore everything is shown
  */
-export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void): void {
+export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void,
+  isMore = false): void {
   const save = storyStore().save, car = carToDrive(), compact = isCompactMenu();
   const panel = pane(menu, true);
   addElement(panel, 'h2', event.name);
@@ -269,28 +286,35 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void):
   }
   const old = recordOf(save, event.id), record = nextSeasonOf(save, event);
   const isNewSeason = !!old && old.season < record.season;
-  addElement(panel, 'div', seasonWords(record, isNewSeason), 'sub');
-  const info = { save, event, car, record, isNewSeason };
+  if (isMore || record.season > 1) {
+    addElement(panel, 'div', seasonWords(record, isNewSeason), 'sub');
+  }
+  const info = { save, event, car, record, isNewSeason, isMore };
   // (a short wide screen: START and BACK above the facts, so they stay in view)
   if (compact) addGo(menu, panel, info, back);
   const facts = addElement(panel, 'div', '', 'picker');
   if (compact) fitShortScreen(panel, facts);
-  addRounds(facts, event, isNewSeason ? old! : record);
-  addStanding(facts, event, isNewSeason ? old! : record);
-  if (old) addPast(facts, event, old);
-  addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
-  addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  const shown = isNewSeason ? old! : record;
+  addRounds(facts, event, shown, isMore);
+  if (isMore || !isNewSeason) addStanding(facts, event, shown, isMore);
+  if (old) addPast(facts, event, old, isMore);
+  if (isMore) {
+    addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
+    addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  }
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
   addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
     + carWords(event, car, save.owned) : 'NONE');
-  addMoney(facts, save, event);
+  addMoney(facts, save, event, isMore);
+  addButton(menu, panel, isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+    () => showSeriesCard(menu, event, back, !isMore));
   if (!compact) addGo(menu, panel, info, back);
 }
 
 /** What the go button needs. */
 interface GoInfo {
   save: StorySave; event: StoryEvent; car: OwnedCar | undefined; record: EventRecord;
-  isNewSeason: boolean;
+  isNewSeason: boolean; isMore: boolean;
 }
 
 /**
@@ -307,7 +331,7 @@ function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): 
   const blocked = locked || startReason(event, car, save.owned)
     || (!money.paid && save.money < money.fee
     ? 'NEED ' + pounds(money.fee - save.money) : '');
-  if (!isCompactMenu()) {
+  if (info.isMore && !isCompactMenu()) {
     addElement(panel, 'div', 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND '
       + 'NEVER HAPPENED. REPAIRS ARE SETTLED WHEN YOU ACCEPT A ROUND; BETWEEN ROUNDS YOU MAY '
       + 'REPAIR OR UPGRADE.', 'sub');

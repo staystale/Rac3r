@@ -32,7 +32,8 @@ function pickCar() {
 }
 const car = pickCar();
 console.log('EVENT', eventId, 'CAR', JSON.stringify(car));
-const UP = { width: 390, height: 844 }, WIDE = { width: 844, height: 390 };
+// (upright as a phone's browser with its bars leaves it)
+const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + (withArds ? 'ards ' : '') + 'storypaint hwbonus homeclock worldweather').split(' ')
   .map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0' + extraQuery();

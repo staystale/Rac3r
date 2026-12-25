@@ -10,7 +10,8 @@ import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const OUT = new URL('./opentrack/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const kind = process.argv[2] || 'track', trackName = process.argv[3] || 'THRUSTON';
-const UP = { width: 390, height: 844 }, WIDE = { width: 844, height: 390 };
+// (upright as a phone's browser with its bars leaves it)
+const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'ardstest opentrack storypaint hwbonus homeclock worldweather').split(' ')
   .map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0' + extraQuery();
@@ -85,6 +86,22 @@ const drive = () => page.evaluate(async () => {
           why: one.drv.state.followWhy, lap: +(game.lap.time || 0).toFixed(1) };
       }
     }
+    // (OFF_S: the car put 9 m to the side of where it is for so many seconds, once, on lap 2)
+    const off = window.__off, now = game.lap.lap * 1000 + (game.lap.time || 0);
+    if (off && !off.from && game.lap.lap === 2 && game.lap.time > 12) {
+      off.from = now;
+      off.dx = -Math.sin(you.heading) * 9;
+      off.dy = Math.cos(you.heading) * 9;
+      you.x += off.dx;
+      you.y += off.dy;
+    } else if (off?.from && !off.isBack) {
+      off.ground = [...(you.wheelSurf || [])].map((one) => one?.id).join('/');
+      if (now - off.from > off.s) {
+        off.isBack = true;
+        you.x -= off.dx;
+        you.y -= off.dy;
+      }
+    }
     requestAnimationFrame(watch);
   };
   watch();
@@ -101,7 +118,7 @@ async function inSession() {
 }
 const state = () => page.evaluate(() => {
   const game = window.__game;
-  return { near: window.__near, cones: game.coneTally, conesOut: game.cones.list.filter((one) => one.kind === 'cone')
+  return { off: window.__off, near: window.__near, cones: game.coneTally, conesOut: game.cones.list.filter((one) => one.kind === 'cone')
     .length, conesDown: game.cones.knocked, ai: game.ai.length, open: game.openTrack, lap: game.lap.lap, last: game.lap.lastTime,
     start: game.start.on, flow: !!game.flow,
     inPits: game.ai.filter((one) => one.drv.state.pit?.phase === 'stopped').length };
@@ -128,6 +145,7 @@ if (kind === 'ards') {
 await inSession();
 console.log('IN THE BOX', JSON.stringify(await state()));
 await shot('1-in-the-box');
+if (process.env.OFF_S) await page.evaluate((s) => { window.__off = { s }; }, +process.env.OFF_S);
 await drive();
 await page.waitForTimeout(6000);
 await shot('2-joining');
