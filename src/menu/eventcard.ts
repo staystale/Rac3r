@@ -144,7 +144,8 @@ function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord): vo
     const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
     const done = index < record.places.length, place = record.places[index];
     const where = venueName(venueId) + ' · ' + (length ? Math.round(length) + ' M · ' : '')
-      + (laps > 1 ? laps + ' LAPS' : event.kind === 'circuit' ? '1 LAP' : 'ONE RUN');
+      + (laps > 1 ? laps + ' LAPS' : event.kind === 'hill' || event.kind === 'rally' ? 'ONE RUN'
+      : '1 LAP');
     const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + ' · ' + record.pts[index]
       + ' PTS' : index === record.places.length ? ' · NEXT' : '';
     addRow(box, 'ROUND ' + (index + 1), where + result);
