@@ -68,6 +68,32 @@ function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
 }
 
 /**
+ * The cars that suit an event.
+ * @param event the event
+ * @param owned the cars in the garage
+ * @returns the ones in its bracket (every car when it has none)
+ */
+export const suitableCars = (event: StoryEvent, owned: readonly OwnedCar[]): OwnedCar[] =>
+  owned.filter((car) => !event.bands.length || fitsEvent(event, car.carId, car.levels));
+
+/**
+ * Why START is greyed for the car picked now: as carReason, but naming the car to pick when
+ * another one in the garage suits the event.
+ * @param event the event
+ * @param car the car picked now
+ * @param owned the cars in the garage
+ * @returns the reason, or ''
+ */
+function startReason(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
+string {
+  const other = suitableCars(event, owned).find((each) => !isLocked(each));
+  const suits = !!car && fitsEvent(event, car.carId, car.levels);
+  if (suits || !other) return carReason(event, car);
+  const name = ROSTER.find((each) => each.id === other.carId)?.name ?? other.carId;
+  return 'PICK YOUR ' + name.toUpperCase() + ' IN THE GARAGE';
+}
+
+/**
  * The AI dials of a round: the career ramp's (?careerramp) or the street races' plain rise, at
  * the rep the field was dealt at.
  * @param diff the difficulty, 0..4
@@ -262,7 +288,8 @@ function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): 
   const { save, event, car, record } = info, round = record.places.length;
   const money = cardMoneyOf(save, event);
   const locked = lockReasonOf(event, save.licences, save.rep);
-  const blocked = locked || carReason(event, car) || (!money.paid && save.money < money.fee
+  const blocked = locked || startReason(event, car, save.owned)
+    || (!money.paid && save.money < money.fee
     ? 'NEED ' + pounds(money.fee - save.money) : '');
   if (!isCompactMenu()) {
     addElement(panel, 'div', 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND '

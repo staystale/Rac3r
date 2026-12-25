@@ -7,6 +7,7 @@ import { addElement, addButton } from './widgets.ts';
 import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
+import { showMilestone } from './milestonecard.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
@@ -44,7 +45,10 @@ let held: { menu: Menu; more: HomeMore; out: () => void } | null = null;
 /** Where each screen's BACK goes. */
 function ways(menu: Menu): HomeWays {
   const mine = held!;
-  return { home: () => renderHome(menu), code: mine.more.code, restart: mine.more.restart };
+  return { home: () => {
+    renderHome(menu);
+    showMilestone(menu);
+  }, code: mine.more.code, restart: mine.more.restart };
 }
 
 /**
@@ -77,10 +81,14 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     menu.testDriveBack = null;
     const card = menu.eventCard;
     menu.eventCard = null;
-    comeHome(menu, advert ?? (() => (dest === 'licences'
-      ? showLicences(menu, ways(menu)) : dest === 'event' && card
-        ? openEventCard(menu, card, () => showEvents(menu, ways(menu))) : renderHome(menu))),
-    false);
+    comeHome(menu, () => {
+      if (advert) advert();
+      else if (dest === 'licences') showLicences(menu, ways(menu));
+      else if (dest === 'event' && card) {
+        openEventCard(menu, card, () => showEvents(menu, ways(menu)));
+      } else renderHome(menu);
+      showMilestone(menu);
+    }, false);
   };
   comeHome(menu, () => renderHome(menu));
 }

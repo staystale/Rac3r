@@ -558,6 +558,12 @@ export const FIX = {
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
   evlaps: numberAtLoad('evlaps'),
+  // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
+  // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
+  repgrid: atLoad('repgrid'),
+  // ?milestones=1 (owner 12-25): a pop-up in the Story menus tells a step up in the career, once
+  // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
+  milestones: atLoad('milestones'),
   // ?cageweight=1 (owner 12-25): a race version's extra weight comes in from BODY 4, where the roll
   // cage goes in and shows, step by step to the race level, and the cage stiffens the car a little
   // (upgradevariety.ts massAt, carchassis.ts); off, all of it lands at the race level

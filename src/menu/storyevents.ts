@@ -13,22 +13,24 @@ import {
 } from '../story/eventladder.ts';
 import { finishesOf, recordOf } from '../story/eventrun.ts';
 import { addTrophy } from './trophy.ts';
-import { showSeriesCard } from './eventcard.ts';
+import { showSeriesCard, suitableCars } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
+import type { StorySave } from '../story/save.ts';
 
 /** A type of event: its row in EVENTS and the kinds of events it holds. */
 interface EventGroup { name: string; kinds: StoryEvent['kind'][]; what: string }
 
-// the types (EVENTS lists them by the rep they open at; this order where two open together); their names replace the locked placeholder rows of the same name
+// the types (EVENTS lists them by the rep they open at; this order where two open together);
+// their names replace the locked placeholder rows of the same name
 const GROUPS: EventGroup[] = [
   { name: 'TRACK DAY', kinds: ['trackday'], what: 'ANY CAR, ANY OPEN TRACK' },
   { name: 'GRASS TRACK', kinds: ['grass'], what: 'CHEAP CARS · MUD' },
   { name: 'HILL CLIMBS', kinds: ['hill'], what: 'SMALL ENGLISH HILLS' },
-  { name: 'LOCAL RALLIES', kinds: ['rally'], what: 'SHORT FOREST STAGES' },
-  { name: 'CLUB RALLYCROSS', kinds: ['rx'], what: 'LOW-POWERED CARS' },
+  { name: 'RALLIES', kinds: ['rally'], what: 'LOCAL FOREST STAGES FIRST' },
+  { name: 'RALLYCROSS', kinds: ['rx'], what: 'CLUB RACES FIRST' },
   { name: 'FOLK RACE', kinds: ['folk'], what: 'UPGRADED ROAD CARS, CHEAP RALLYCROSS' },
   { name: 'PARKING · DRIFT', kinds: ['skill', 'drift'], what: 'SKILL EVENTS' },
   { name: 'CIRCUIT RACING', kinds: ['circuit'], what: 'ROAD-CAR CHAMPIONSHIPS' },
@@ -40,17 +42,49 @@ export const EVENT_GROUP_NAMES = ['HILL CLIMBS', 'GRASS TRACK', 'PARKING · DRIF
 
 // the second stage of the career (owner 12-25): its events are in the list from the start, greyed
 // out, each with the rep it opens at (story/eventladder.ts). None has a race built yet
-const LATER: [string, string, number][] = [
-  ['REGIONAL RALLIES', 'LONGER STAGES, QUICKER CARS', RUNG_REGIONAL],
-  ['BIG RALLYCROSS', 'PROPER RALLYCROSS CARS', RUNG_REGIONAL],
-  ['NATIONAL RALLIES', 'THE BEST IN THE COUNTRY', RUNG_NATIONAL],
-  ['TOURING CARS', 'DOOR TO DOOR ON THE BIG CIRCUITS', RUNG_NATIONAL],
-  ['GT RACING', 'GT CARS ON FAMOUS TRACKS', RUNG_GT],
-  ['SPIKES PEAK', 'THE BIG HILL CLIMB', RUNG_GT],
-  ['WORLD RALLY', 'STAGES ALL OVER THE WORLD', RUNG_WRC],
-  ['DAKAR', 'ACROSS THE DESERT', RUNG_WRC],
-  ['F1 · PROTOTYPES', 'THE TOP OF THE LADDER', RUNG_TOP],
+// (`group`: the type it is listed inside; none = a row of its own in EVENTS)
+const LATER: { name: string; what: string; rep: number; group?: string }[] = [
+  { name: 'REGIONAL RALLIES', what: 'LONGER STAGES, QUICKER CARS', rep: RUNG_REGIONAL,
+    group: 'RALLIES' },
+  { name: 'PRO RALLYCROSS', what: 'PROPER RALLYCROSS CARS', rep: RUNG_REGIONAL,
+    group: 'RALLYCROSS' },
+  { name: 'NATIONAL RALLIES', what: 'THE BEST IN THE COUNTRY', rep: RUNG_NATIONAL,
+    group: 'RALLIES' },
+  { name: 'TOURING CARS', what: 'DOOR TO DOOR ON THE BIG CIRCUITS', rep: RUNG_NATIONAL },
+  { name: 'GT RACING', what: 'GT CARS ON FAMOUS TRACKS', rep: RUNG_GT },
+  { name: 'SPIKES PEAK', what: 'THE BIG HILL CLIMB', rep: RUNG_GT, group: 'HILL CLIMBS' },
+  { name: 'WORLD RALLY', what: 'STAGES ALL OVER THE WORLD', rep: RUNG_WRC, group: 'RALLIES' },
+  { name: 'DAKAR', what: 'ACROSS THE DESERT', rep: RUNG_WRC },
+  { name: 'F1 · PROTOTYPES', what: 'THE TOP OF THE LADDER', rep: RUNG_TOP },
 ];
+
+/**
+ * The greyed-out events still to come, each with what it waits for.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param rep the player's rep
+ * @param group the type they belong inside; none = EVENTS' own rows
+ */
+function addLater(menu: Menu, panel: HTMLElement, rep: number, group?: string): void {
+  for (const each of LATER.filter((row) => row.group === group)) {
+    eventRow(menu, panel, each.name, each.what, () => undefined, rep < each.rep
+      ? 'NEEDS REP ' + each.rep : 'COMING');
+  }
+}
+
+/**
+ * Why an event cannot be entered: the licence, the rep, then no car in the garage that suits it
+ * (owner 12-25; which car is picked is the card's business).
+ * @param event the event
+ * @param save the save
+ * @returns the reason, or ''
+ */
+function closedReason(event: StoryEvent, save: StorySave | null | undefined): string {
+  const reason = lockReasonOf(event, save?.licences ?? [], save?.rep ?? 0);
+  if (reason) return reason;
+  return suitableCars(event, save?.owned ?? []).length ? '' : event.bands.length
+    ? 'NO CAR FOR THIS IN YOUR GARAGE' : 'NEEDS A CAR';
+}
 
 /**
  * The rep an event can first be entered at: its own, or the ARDS licence's when it needs one.
@@ -115,14 +149,14 @@ export function eventNoteOf(event: StoryEvent, rep: number): string {
  * A group row's lines (the short mode): what it is, how many are open, the top first prize.
  * @param group the type
  * @param list its events
- * @param rep the player's rep
- * @param licences the licences held
+ * @param save the save
  * @returns the lines, one per \n
  */
-function groupNoteOf(group: EventGroup, list: StoryEvent[], rep: number,
-  licences: readonly string[]): string {
+function groupNoteOf(group: EventGroup, list: StoryEvent[],
+  save: StorySave | null | undefined): string {
+  const rep = save?.rep ?? 0;
   if (list.every((each) => each.coming)) return 'COMING\nCHALLENGES ONE BY ONE';
-  const open = list.filter((each) => !lockReasonOf(each, licences, rep)).length;
+  const open = list.filter((each) => !closedReason(each, save)).length;
   const top = Math.max(0, ...list.map((each) => eventMoney(each, rep).pay?.ladder[0] ?? 0));
   return list.length + (list.length === 1 ? ' EVENT' : ' EVENTS') + ' · ' + open + ' OPEN\n'
     + (top ? 'TOP PRIZE ' + pounds(top) : 'NO PRIZE');
@@ -141,13 +175,10 @@ export function addEventCards(menu: Menu, panel: HTMLElement, back: () => void):
     const list = eventsOf(group);
     const reasons = list.map((each) => lockReasonOf(each, licences, rep));
     const locked = reasons.every((why) => why) ? reasons[0] : '';
-    eventRow(menu, panel, group.name, groupNoteOf(group, list, rep, licences),
+    eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
       () => showEventGroup(menu, group, list, back), locked);
   }
-  for (const [name, what, needs] of LATER) {
-    eventRow(menu, panel, name, what, () => undefined, rep < needs ? 'NEEDS REP ' + needs
-      : 'COMING');
-  }
+  addLater(menu, panel, rep);
 }
 
 /**
@@ -187,9 +218,10 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
       + ' · LAST TIME P' + past.last : '');
     const row = eventRow(menu, panel, event.name, note,
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
-      lockReasonOf(event, save?.licences ?? [], rep));
+      closedReason(event, save));
     addTrophy(row, past.top, 4);
   }
+  addLater(menu, panel, rep, group.name);
   addButton(menu, panel, '◀ BACK', back);
 }
 

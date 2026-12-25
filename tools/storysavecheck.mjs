@@ -1342,6 +1342,7 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
 {
   const EV = await import('../src/story/eventrun.ts');
   const ES = await import('../src/story/eventsave.ts');
+  const MS = await import('../src/story/milestones.ts');
   const { EVENTS } = await import('../src/story/events.ts');
   const cup = EVENTS.find((each) => each.id === 'cheap-hatch-cup');
   const rounds = cup.venues.length, field = cup.rivals + 1;
@@ -1454,6 +1455,18 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
     };
     return run(0, 40) === undefined && run(3, 52.4)[0] === 52400 && run(5, 60)[0] === 52400
       && run(2, 50.1)[0] === 50100;
+  })());
+  check('milestones: each is told once, a big jump tells only the highest', (() => {
+    const climber = mk(0, 99), told = [];
+    const step = (rep) => {
+      climber.rep = rep;
+      told.push(MS.takeMilestone(climber, true)?.rep ?? 0);
+    };
+    [99, 100, 90, 120, 400, 401].forEach(step);
+    const jumper = mk(0, 700), first = MS.takeMilestone(jumper, true)?.rep;
+    return told.join() === '0,100,0,0,400,0' && first === 400
+      && MS.takeMilestone(jumper, true) === null
+      && MS.takeMilestone(mk(0, 700), false)?.rep === 100;
   })());
   // a DNF, a skipped round
   const odd = mk();

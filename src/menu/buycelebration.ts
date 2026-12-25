@@ -56,7 +56,7 @@ function ensureStyle(): void {
 type Frames = Parameters<Element['animate']>[0];
 
 /** One run of the sequence: its clock, its animations, and the tap that skips them. */
-class Run {
+export class Run {
   skipped = false;
   private running: Animation[] = [];
   private waiting: (() => void)[] = [];
@@ -111,7 +111,7 @@ function countTo(run: Run, from: number, target: number, durationMs: number,
 }
 
 /** The confetti: a fixed set of pieces thrown up from a point and let fall; one canvas. */
-function burst(run: Run, layer: HTMLElement, from: { x: number; y: number },
+export function burst(run: Run, layer: HTMLElement, from: { x: number; y: number },
   colours: string[]): void {
   const canvas = document.createElement('canvas');
   canvas.className = 'fx';
