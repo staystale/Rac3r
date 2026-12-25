@@ -155,11 +155,11 @@ async function toTestTyres(page) {
 /** Steps through every tyre of the list on the stepper, collecting the layout problems. */
 async function stepAll(page, label) {
   const found = new Map();
-  const count = Number((await page.evaluate(() => document.querySelector(
-    '.tpn.bot .st:last-of-type .s')?.innerText ?? '')).split(' OF ')[1] || 0);
+  const count = Number((await page.evaluate(() => document.querySelectorAll(
+    '.tpn.bot .st')[1]?.querySelector('.s')?.innerText ?? '')).split(' OF ')[1] || 0);
   for (let n = 0; n < Math.max(1, count); n++) {
     for (const problem of await layoutProblems(page)) found.set(problem, (found.get(problem) || 0) + 1);
-    await press(page, /^▶$/, '#menu .tpn.bot .st:last-of-type button:last-child');
+    await arrow(page, 1, 1);
   }
   say(label, 'tyres stepped', count, 'problems', found.size, JSON.stringify([...found.keys()]));
 }
@@ -180,7 +180,7 @@ async function flickerRuns(page) {
     };
     requestAnimationFrame(loop);
   });
-  await press(page, /^▶$/, '#menu .tpn.bot .st:last-of-type button:last-child');
+  await arrow(page, 1, 1);
   await page.waitForTimeout(1500);
   const frames = await page.evaluate(() => window.__fl);
   const runs = [];
@@ -394,8 +394,7 @@ try {
       say('stack tap -> tyre screen after', Date.now() - began, 'ms (from the tap call)');
       await page.waitForTimeout(2500);
       await shot(page, 'hub-rack-' + carCount);
-      await page.evaluate(() => [...document.querySelectorAll('.tpn.bot button')].find((b) =>
-        /BACK/.test(b.innerText)).click());
+      await page.evaluate(() => [...document.querySelectorAll('.tpn.bot button')].pop().click());
       await page.waitForTimeout(3500);
       say('back from the rack: home hub menu present', await page.evaluate(() =>
         !!document.querySelector('.hmenu')));
