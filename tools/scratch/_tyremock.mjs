@@ -52,17 +52,19 @@ try {
     for (const [name, picked] of [['plain', null], ['pick', 5]]) {
       await page.evaluate(async ({ free, index }) => {
         document.querySelector('#menu').style.visibility = 'hidden';
-        const { shared } = await import('/src/game/state.ts');
-        window.__game.menu.api.hub.pickStack(index);
-        window.__game.menu.api.hub.frameRack(8, free);
-        window.__shared = shared;
+        const rack = await import('/src/game/hubrack.ts');
+        const scene = await import('/src/game/hubscene.ts');
+        const parked = await import('/src/game/hubcars.ts');
+        rack.pickStack(index);
+        const cars = parked.homeCarCorners().filter(Boolean).flat();
+        scene.frameRack(8, free, cars.length ? cars : [window.__game.car]);
       }, { free: area, index: picked });
       await page.waitForTimeout(3000);
       await shot(page, 'scene-' + name + '-' + tag);
     }
-    await page.evaluate(() => {
-      window.__game.menu.api.hub.pickStack(null);
-      window.__game.menu.api.hub.focusCar();
+    await page.evaluate(async () => {
+      (await import('/src/game/hubrack.ts')).pickStack(null);
+      (await import('/src/game/hubscene.ts')).focusCar();
     });
     await page.waitForTimeout(2500);
     await shot(page, 'scene-car-' + tag);
