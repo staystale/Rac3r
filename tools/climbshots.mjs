@@ -1,6 +1,6 @@
 // climbshots.mjs - A HILL CLIMB'S PICTURES FROM THE REAL GAME at phone size (844x390): the car put
 // on the road at the start line, at its two sharpest corners and at the finish, then the whole
-// map (the menu's thumbnail painter) and the map zoomed right out, as PNGs.
+// map (the menu's thumbnail painter), as PNGs.
 //   OUT=<folder> node tools/climbshots.mjs <levelId> [extra query, e.g. &moreclimbs=1]
 import fs from 'node:fs';
 import { startServer, launchBrowser } from './lib/browser.mjs';
@@ -11,7 +11,7 @@ fs.mkdirSync(out, { recursive: true });
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 // ms: the level build and the fly-in, then the settle after the car is moved; the camera zoom
 // pinned to about a moving car's at 100 km/h
-const LOAD_WAIT_MS = 6000, SETTLE_MS = 1500, ZOOM = 0.6, MAP_ZOOM = 0.04;
+const LOAD_WAIT_MS = 6000, SETTLE_MS = 1500, ZOOM = 0.6;
 
 /** In the page: the road distances of the start, the two sharpest corners and the finish. */
 function spotsOf() {
@@ -61,17 +61,13 @@ try {
     await page.screenshot({ path: `${out}/${levelId}-${names[index]}.png` });
     console.log('saved', `${levelId}-${names[index]}.png`);
   }
-  // (the whole map: the menu's thumbnail painter, then the game's camera pulled right out)
+  // (the whole map: the menu's thumbnail painter)
   const url = await page.evaluate(() => {
     window.__game.selectLevel(window.__game.level.id);
     return window.__game.renderer.thumbnail(960).toDataURL();
   });
   fs.writeFileSync(`${out}/${levelId}-map.png`, Buffer.from(url.split(',')[1], 'base64'));
-  await page.evaluate((value) => window.__game.renderer.debugZoom(value), MAP_ZOOM);
-  await page.evaluate(placeCar, spots[2]);
-  await page.waitForTimeout(SETTLE_MS);
-  await page.screenshot({ path: `${out}/${levelId}-zoomout.png` });
-  console.log('saved map and zoomout');
+  console.log('saved map');
   await context.close();
 } finally {
   await browser.close();
