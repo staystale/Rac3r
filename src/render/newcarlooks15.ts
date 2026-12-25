@@ -55,9 +55,11 @@ function nextGenSlab(spr: SpriteCtx, body: NextGenBody): void {
  */
 function nextGenTail(spr: SpriteCtx, plates: number): void {
   const { widthPx: wid, outline, third, block } = spr;
-  block(-1, 1, 3, wid - 2, outline);
-  block(0, 2, 1, wid - 4, third);
-  if (plates) for (const y of [1, wid - 2]) block(-1, y, plates, 1, INK);
+  if (!spr.spec.noWing) {   // (not once knocked off)
+    block(-1, 1, 3, wid - 2, outline);
+    block(0, 2, 1, wid - 4, third);
+    if (plates) for (const y of [1, wid - 2]) block(-1, y, plates, 1, INK);
+  }
   block(2, 4, 1, wid - 8, SHADE_SOFT);
 }
 

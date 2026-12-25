@@ -69,6 +69,7 @@ export function mudFlaps(spr: SpriteCtx): void {
  */
 export function rearWing(spr: SpriteCtx, x: number, depth: number, col: string): void {
   // (a road version's by its BODY level - a small one with the lip, a big one 8)
+  if (spr.spec.noWing) return;   // (knocked off)
   if (!showsRacePart(spr.spec, depth >= 3 ? ',wing,' : ',lip,')) return;
   const { widthPx: wid, block } = spr;
   block(x, 2, depth, wid - 4, col);

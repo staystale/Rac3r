@@ -47,10 +47,12 @@ function paintEvo9(spr: SpriteCtx): void {
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.03, 0.05, 0.07));
   rallyCabin(spr, { rear: 0.12, roof: 0.22, roofEnd: 0.54, screen: 0.68, half: 0.66,
     roofTrim: false });
-  block(along(0.03), 2, 3, wid - 4, third);
-  block(along(0.03), 2, 3, 1, SHINE);
-  block(along(0.03), wid - 3, 3, 1, SHADE_SOFT);
-  for (const y of [1, wid - 2]) block(along(0.03), y, 3, 1, INK);
+  if (!spr.spec.noWing) {   // (not once knocked off)
+    block(along(0.03), 2, 3, wid - 4, third);
+    block(along(0.03), 2, 3, 1, SHINE);
+    block(along(0.03), wid - 3, 3, 1, SHADE_SOFT);
+    for (const y of [1, wid - 2]) block(along(0.03), y, 3, 1, INK);
+  }
   for (const y of [mid - 7, mid + 5]) block(along(0.8), y, 4, 3, MESH);
   for (const y of [2, wid - 6]) block(len - 5, y, 4, 4, HEAD);
   block(len - 3, 4, 3, wid - 8, INK);
@@ -179,10 +181,12 @@ function paintEscosworth(spr: SpriteCtx): void {
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.04, 0.07, 0.09));
   hatchCabin(spr, { rear: 0.06, roofFrom: 0.16, roofTo: 0.5, screenTo: 0.66, half: 0.66 },
     spr.roofShade);
-  block(0, 1, 5, wid - 2, third);
-  block(0, 1, 5, 1, SHINE);
-  block(2, 1, 1, wid - 2, INK);
-  for (const y of [0, wid - 1]) block(0, y, 6, 1, INK);
+  if (!spr.spec.noWing) {   // (not once knocked off)
+    block(0, 1, 5, wid - 2, third);
+    block(0, 1, 5, 1, SHINE);
+    block(2, 1, 1, wid - 2, INK);
+    for (const y of [0, wid - 1]) block(0, y, 6, 1, INK);
+  }
   for (const y of [mid - 7, mid + 5]) block(along(0.78), y, 4, 2, MESH);
   for (const y of [2, wid - 6]) block(len - 6, y, 5, 4, HEAD);
   block(len - 3, mid - 5, 3, 11, INK);

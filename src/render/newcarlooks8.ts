@@ -80,12 +80,13 @@ export function paintSoopra(spr: SpriteCtx): void {
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.07, 0.1, 0.12));
   hatchCabin(spr, { rear: 0.16, roofFrom: 0.27, roofTo: 0.48, screenTo: 0.62, half: 0.6 },
     roof2);
-  // the wing: a plane on its end plates
-  block(0, 1, 4, wid - 2, outline);
-  block(1, 2, 2, wid - 4, third);
-  const plate = third;
-  block(0, 1, 5, 1, plate);
-  block(0, wid - 2, 5, 1, plate);
+  // the wing: a plane on its end plates (not once knocked off)
+  if (!spr.spec.noWing) {
+    block(0, 1, 4, wid - 2, outline);
+    block(1, 2, 2, wid - 4, third);
+    block(0, 1, 5, 1, third);
+    block(0, wid - 2, 5, 1, third);
+  }
   for (const y of [mid - 5, mid + 4]) block(along(0.68), y, along(0.1), 2, INK);
   for (const y of [2, wid - 6]) block(len - 5, y, 4, 3, HEAD);
   block(len - 2, mid - 4, 1, 9, MESH);
