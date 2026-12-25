@@ -18,7 +18,8 @@ export function startLapAt(road: Subtrack, lineX: number, lineY: number): Subtra
     const gap = Math.hypot(point.x - lineX, point.y - lineY);
     if (gap < bestGap) [first, bestGap] = [point, gap];
   }
-  const start = road.pts.indexOf(first), points = road.pts.map((point): Point => [point.x, point.y]);
+  const start = road.pts.indexOf(first);
+  const points = road.pts.map((point): Point => [point.x, point.y]);
   const fromLine = (dist: number) => (dist - first.dist + road.totalDist) % road.totalDist;
   const moved = <Part extends { startDist: number; endDist: number }>(part: Part): Part =>
     ({ ...part, startDist: fromLine(part.startDist), endDist: fromLine(part.endDist) });
