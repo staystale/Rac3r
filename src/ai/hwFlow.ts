@@ -87,6 +87,10 @@ export function atFinish(ctx: HwCtx): boolean {
   return true;
 }
 
+// m: PULLING AWAY counts only with every rival at least this far behind along the road, and off
+// the screen (a wide phone sees only about 70 m back)
+const GETAWAY_LEAD_M = 150;
+
 /**
  * Which countdown is due: 'ahead' (CATCH THEM), 'behind' (PULLING AWAY) or null.
  * CATCH THEM only when you are LAST and even the SLOWEST rival is off screen ahead (user,
@@ -99,7 +103,7 @@ export function dueKind(ctx: HwCtx, myS: number, rivals: HwEntry[], top: HwEntry
   const visible = ctx.visible;
   return rivals.every((entry) =>
     sOf(entry) > myS + 5) && !visible(top.car) ? 'ahead' : rivals.every((entry) =>
-    sOf(entry) < myS - 5 && !visible(entry.car)) ? 'behind' : null;
+    sOf(entry) < myS - GETAWAY_LEAD_M && !visible(entry.car)) ? 'behind' : null;
 }
 
 /**
