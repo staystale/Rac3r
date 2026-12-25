@@ -66,7 +66,6 @@ async function raceRound(label) {
     await page.waitForTimeout(5000);
     const now = await text();
     if (/ACCEPT/.test(now)) break;
-    if (/RESULTS ▶/.test(now)) await tap(/RESULTS ▶/, 1500);
   }
   await page.waitForTimeout(800);
   await shot(label + '-results');
