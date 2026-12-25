@@ -334,8 +334,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'an offer changing on a reload, anything different without the switch.',
   },
   { id: 'moveover', added: '2026-12-25', name: 'Traffic makes way for police',
-    where: 'Test link + &moveover=1, any highway, 2 stars', try: 'Cars ahead of the police ease off '
-      + 'or speed up for a gap on the left, or tuck in; oncoming cars keep in. Police chase drunks.',
+    where: 'Test link + &moveover=1, any highway, 2 stars', try: 'Cars ahead of police ease off '
+      + 'or speed up for a gap on the left or tuck in; oncoming cars keep in. They chase drunks.',
     wrong: 'A car cutting into another or off the road, drunks making way early.' },
   { id: 'hwtraffic', added: '2026-12-22',
     name: 'Test highway: TRAFFIC MIX and TRAFFIC DRIVING pickers',
