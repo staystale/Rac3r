@@ -34,8 +34,12 @@ const SHEETS_AHEAD = 2;
 const LIVE_SLICE_MS = 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
 // s ahead of now the follow camera's place is guessed for the climb's line
 const LINE_AHEAD_S = 0.8;
-// ms the new level's light comes in over the same fields; a trip broken off fades away in
-const LOOK_FADE_MS = 700, DROP_FADE_MS = 380;
+// ms the new level's light comes in over the same fields, and the least of it when the join is near
+// (it is over before the join shows: past it the old strips have other fields); a trip broken off
+// fades away in
+const LOOK_FADE_MS = 700, LOOK_FADE_LEAST_MS = 250, DROP_FADE_MS = 380;
+// s from the join being laid to that fade, as reckoned for the join's place
+const LOOK_WAIT_S = 0.3;
 // s of flight before the first strip in the new level's light; s of the old strips that must be
 // left for the landing to be readied before more strips are painted
 const LOOK_AHEAD_S = 0.4, READY_SPARE_S = 1.8;
@@ -115,6 +119,8 @@ interface Trip {
   isPrepLeft: boolean;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
   oldReach: number;
+  /** m along the trip where the two lands meet */
+  joinAt: number;
   isJoined: boolean;
   isPumping: boolean;
   isBroken: boolean;
@@ -150,10 +156,10 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     layer: createFieldLayer({ size, way: plan.way, speed }, flyView), phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
-    oldReach: 0, isJoined: false,
+    oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
-    stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, mostStripMb: 0, mostSheetMb: 0,
+    stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
     sideSlackM: Infinity, phase: 'ready' });
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);
@@ -382,7 +388,7 @@ function stepCovered(one: Trip, dt: number): void {
   const place = layer.placeNow();
   if (one.phase === 'look' && place >= coveredFrom(one, one.firstStrip)
     && one.nextStrip - place / one.size.stepM > STRIPS_KEPT) {
-    layer.showLook(LOOK_FADE_MS * one.plan.slow);
+    layer.showLook(lookFadeMs(one, place));
     setPhase(one, 'joining');
   }
   if (one.phase !== 'joining' || layer.isFading() || place < one.takeOver
@@ -392,6 +398,13 @@ function stepCovered(one: Trip, dt: number): void {
   shared.flyCovers = false;
   // (from here on the land is the level's own: the same fields)
   holdCruise(one);
+}
+
+/** @returns ms for the new look to come in: over before the join is on the screen */
+function lookFadeMs(one: Trip, place: number): number {
+  const left = (one.joinAt - one.size.highM / 2 - place) / one.speed * 1000, { slow } = one.plan;
+  if (left < LOOK_FADE_LEAST_MS * slow) shared.renderer.flyView.stats.lateLooks++;
+  return Math.max(LOOK_FADE_LEAST_MS * slow, Math.min(LOOK_FADE_MS * slow, left));
 }
 
 /** @returns true when the ground sheets the live camera needs from a place on are painted */
@@ -564,8 +577,8 @@ function nearestPair(mine: LandLine[], theirs: LandLine[]): [LandLine, LandLine]
 }
 
 /**
- * The land flown over is joined to the new level's own: past the strips painted so far, and past
- * the old look's, which still show the land flown over while the new look fades in over them.
+ * The land flown over is joined to the new level's own: past the strips painted so far, and off
+ * the screen till the new look is in (the old strips show the land flown over to their end).
  */
 function layJoin(one: Trip): void {
   const { path, size, plan, home } = one, { way } = plan, land = landNow()!, leg = path.leg();
@@ -573,7 +586,10 @@ function layJoin(one: Trip): void {
   // (where both are plain green fields: a dry or snowy level's own ground reaches further)
   const greenFrom = one.landFrom.biome
     ? Math.abs(leg.y0 - (way > 0 ? leg.land!.floor.y0 : leg.land!.floor.y1)) + BIOME_GONE_M : 0;
-  const painted = Math.max((one.nextStrip - 0.5) * size.stepM, one.oldReach + size.highM / 2);
+  const lookAt = Math.max(one.layer.placeNow(), coveredFrom(one, one.firstStrip))
+    + one.speed * plan.slow * (LOOK_WAIT_S + LOOK_FADE_MS / 1000);
+  const painted = Math.max((one.nextStrip - 0.5) * size.stepM,
+    Math.min(one.oldReach, lookAt) + size.highM / 2);
   const mine = linesFrom(leg.land!, lineFrom(Math.max(greenFrom, painted + CLEAR_M)), way,
     JOIN_LINES);
   // (far enough before the view for the take-over and the landing)
@@ -584,6 +600,7 @@ function layJoin(one: Trip): void {
   const [first, second] = nearestPair(mine, theirs);
   path.enter({ x: leg.x, y0: leg.y0 + second.y - first.y,
     land: joinedLand(leg.land!, first, land, second, way), viewY: home.y });
+  one.joinAt = path.metresAt(second.y);
   one.homeMetres = path.metresAt(home.y);
   one.takeOver = path.metresAt(second.y) + size.highM / 2 + CLEAR_M;
 }
