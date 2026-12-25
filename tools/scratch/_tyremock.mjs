@@ -19,7 +19,14 @@ const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 4200, 
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 600000);
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 const press = async (page, text) => {
-  await page.locator('#menu button:visible', { hasText: text }).first().click();
+  const button = page.locator('#menu button:visible', { hasText: text }).first();
+  try {
+    await button.click({ timeout: 8000 });
+  } catch (err) {
+    console.log('FORCED', String(text), (await page.locator('#menu').innerText()).slice(0, 300));
+    await shot(page, 'stuck');
+    await button.evaluate((el) => el.click());
+  }
   await page.waitForTimeout(1800);
 };
 const shot = (page, name) => page.screenshot({ path: OUT + name + '.png' });
