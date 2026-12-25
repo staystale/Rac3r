@@ -137,7 +137,7 @@ console.log('ON THE LAP', JSON.stringify(await state()));
 if (kind === 'ards') {
   const t0 = Date.now();
   let frame = 0;
-  while (Date.now() - t0 < 600000) {
+  while (Date.now() - t0 < Number(process.env.MAX_MS || 600000)) {
     await page.waitForTimeout(3000);
     // (FRAMES=n: a picture every 3 s, the first n: the cones, the traffic, the instructor)
     if (frame < Number(process.env.FRAMES || 0)) {
