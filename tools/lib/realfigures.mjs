@@ -502,4 +502,10 @@ export const REAL_FIGURES = {
     zeroTo100: 5.8, note: 'RECALL (no page opened): 205 kW, 1,430 kg; ratios EST' },
   'ordi-aye1': { real: 'Audi A1 1.4 TFSI 140 (8X, 2010-18, 6MT, FWD); RX build: A1 quattro EKS RX 2.0 turbo ~440 kW, 1,300 kg', topKph: 210,
     zeroTo100: 8.2, note: 'RECALL (no page opened): 103 kW, 1,125 kg; ratios EST' },
+  'pugoat-107': { real: 'Peugeot 107 1.0 (2005-14, 5MT, FWD); club rally build: the English Junior / J1000 107, ~62 kW EST', topKph: 157,
+    zeroTo100: 13.5, note: 'READ: 69 PS (50.7 kW) at 6,000; RECALL: 805 kg, 157 km/h, 13.5 s; ratios EST' },
+  'citrone-c1': { real: 'Citroen C1 1.0 (2005-14, 5MT, FWD); club rally build: the J1000 C1, ~62 kW EST', topKph: 160,
+    zeroTo100: 14.2, note: 'READ: 68 PS (50 kW) at 6,000, 830 kg minimum kerb, 3,435 mm; RECALL: 160 km/h, 14.2 s; ratios EST' },
+  'renolt-twingo1': { real: 'Renault Twingo I 1.2 (1993-2007, 5MT, FWD); club rally build: the Twin\'Cup car, ~58 kW EST', topKph: 150,
+    zeroTo100: 14.7, note: 'READ: 58 PS (43 kW) at 5,250, 855 kg; RECALL: 150 km/h, 14.7 s; ratios EST' },
 };

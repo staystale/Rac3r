@@ -294,6 +294,14 @@ Chunk 4b (the RX Supercars' road twins, same notes, every figure [E]; the price 
 | renolt-meggarnrs | Renault Megane IV RS 280 (2018-) | £21,000 | Megane RS RX |
 | ordi-aye1 | Audi A1 1.4 TFSI 140 (8X, 2010-18) | £5,000 | A1 quattro EKS RX |
 
+Chunk 5 (batch 19: the club rally cars' road twins, same notes, every figure [E] or read as marked in roadrows31.ts; the price is the game's: CAR_VALUES and ROAD_VALUES):
+
+| id | Car (as a road car) | Used | Its rally car |
+|---|---|---|---|
+| pugoat-107 | Peugeot 107 1.0 (2005-14) | £2,500 (parts cheap) | 107 R1 (Junior / J1000) |
+| citrone-c1 | Citroen C1 1.0 (2005-14) | £2,500 (parts cheap) | C1 R1 (J1000) |
+| renolt-twingo1 | Renault Twingo I 1.2 (1993-2007) | £1,200 (parts cheap) | Twingo 1.2 R1 (Twin'Cup) |
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.
