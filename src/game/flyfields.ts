@@ -563,15 +563,19 @@ function nearestPair(mine: LandLine[], theirs: LandLine[]): [LandLine, LandLine]
   return best;
 }
 
-/** The land flown over is joined to the new level's own, past the strips painted so far. */
+/**
+ * The land flown over is joined to the new level's own: past the strips painted so far, and past
+ * the old look's, which still show the land flown over while the new look fades in over them.
+ */
 function layJoin(one: Trip): void {
   const { path, size, plan, home } = one, { way } = plan, land = landNow()!, leg = path.leg();
   const lineFrom = (metres: number) => path.placeAt(metres).y;
   // (where both are plain green fields: a dry or snowy level's own ground reaches further)
   const greenFrom = one.landFrom.biome
     ? Math.abs(leg.y0 - (way > 0 ? leg.land!.floor.y0 : leg.land!.floor.y1)) + BIOME_GONE_M : 0;
-  const mine = linesFrom(leg.land!, lineFrom(Math.max(greenFrom,
-    (one.nextStrip - 0.5) * size.stepM + CLEAR_M)), way, JOIN_LINES);
+  const painted = Math.max((one.nextStrip - 0.5) * size.stepM, one.oldReach + size.highM / 2);
+  const mine = linesFrom(leg.land!, lineFrom(Math.max(greenFrom, painted + CLEAR_M)), way,
+    JOIN_LINES);
   // (far enough before the view for the take-over and the landing)
   const clear = land.biome ? BIOME_GONE_M : JOIN_CLEAR_M;
   const least = home.y + way * (one.landing[TRAVEL_STEPS] + size.highM + CLEAR_M);
