@@ -21,13 +21,14 @@ import { SURFACES } from './surfaces.ts';
 import { seededRng } from './blend.ts';
 import { seeded } from './levels/tcgeo.ts';
 import { FIX } from '../core/fixes.ts';
-import { layPiece, outsideAll, zoneOf } from './countryfields.ts';
+import { layPiece, MIN_FIELD_M, outsideAll, outsideParts, zoneOf } from './countryfields.ts';
 import { biomeOf, GROUNDS } from './countrybiome.ts';
 import { groundSurface } from './countrybiomefields.ts';
 import type { Biome } from './countrybiome.ts';
-import { hasOpenEdge } from './openedge.ts';
+import { hasEdgeBand, hasOpenEdge } from './openedge.ts';
 import { levelGroundBoxes } from './countrykeep.ts';
 import { BAND_REACH_M, bandZonesIn } from './countryband.ts';
+import { HEDGE_W } from '../highway/fieldkinds.ts';
 import type { BiomePick, Box, CountryCell } from './countryfields.ts';
 import type { Zone } from './types.ts';
 
@@ -79,6 +80,8 @@ interface CountrySide extends LandFrame {
   firShare: number | undefined;
   /** its floor is the level's now up: the floor's own ground carries on past its edge */
   isAtFloor: boolean;
+  /** its fields come right up to it (Level.isParkInFields): no ground left bare, no lane cut */
+  isPark: boolean;
   keep: Box[];
   biome: Biome | null;
   base: Zone;
@@ -126,6 +129,18 @@ function frameNow(): LandFrame {
   return { seed: seededRng(LEVEL.id + ':country')() * 1000, offX: 0, offY: 0 };
 }
 
+/**
+ * What the fields of the level now up are cut back from: an open edge's band (a park in fields has
+ * none: the outermost field's hedge stands at its lawn) and the level's own ground past its floor,
+ * or the run-off and its fence.
+ * @param grow the floor's box grown by so many metres
+ * @returns the boxes
+ */
+function keepOut(grow: (metres: number) => Box): Box[] {
+  if (!hasOpenEdge()) return [grow(KEEP_OFF_M)];
+  return [grow(hasEdgeBand() ? BAND_REACH_M : HEDGE_W), ...levelGroundBoxes(grow(0))];
+}
+
 function current(): CountrySide | null {
   if (painted) return painted;
   if (!isCountryOn()) return null;
@@ -138,9 +153,10 @@ function current(): CountrySide | null {
   const near = grow(biome ? BIOME_MARGIN_M : COUNTRY_MARGIN_M);
   const ring = FIX.flyfields ? grow(ENDLESS_MARGIN_M) : near;
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring, near,
-    rowFrom: -Infinity, rowTo: Infinity, other: null, isAtFloor: true, ...frameNow(),
+    rowFrom: -Infinity, rowTo: Infinity, other: null, isAtFloor: true,
+    isPark: !!LEVEL.isParkInFields, ...frameNow(),
     firShare: FIX.flyfields ? LEVEL.firShare ?? FIR_SHARE : undefined,
-    keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
+    keep: keepOut(grow),
     cells: new Map(), biome,
     base: baseZone(ring, biome) };
   return side;
@@ -227,6 +243,25 @@ function layFill(ground: CountrySide, cell: Box, result: CountryCell, isBiome: b
 }
 
 /**
+ * Lays the fields of a cell: on the largest piece of it outside the level's ground, or round a park
+ * on all of it.
+ * @param ground the countryside
+ * @param field the cell inside its lines, m
+ * @param rnd the cell's random stream
+ * @param result the cell (added to)
+ */
+function layFields(ground: CountrySide, field: Box, rnd: () => number, result: CountryCell): void {
+  const { keep, biome } = ground, pick = biome ? biomePick(biome, ground.floor) : null;
+  if (!ground.isPark) {
+    layPiece(field, keep, rnd, result, pick);
+    return;
+  }
+  for (const part of outsideParts(field, keep, MIN_FIELD_M, GAP_M)) {
+    layPiece(part, [], rnd, result, pick);
+  }
+}
+
+/**
  * Lays one cell of the lattice: its field (inset from the lines, more where a lane runs along
  * its side) and the lanes along its south and east lines, all cut back from the floor.
  * @param ground the countryside
@@ -235,7 +270,7 @@ function layFill(ground: CountrySide, cell: Box, result: CountryCell, isBiome: b
  * @returns the cell, or null when nothing of it is left
  */
 function layCell(ground: CountrySide, col: number, row: number): CountryCell | null {
-  const { seed, ring, keep } = ground, codeX = seed, codeY = seed + 77;
+  const { seed, ring } = ground, codeX = seed, codeY = seed + 77;
   const cell: Box = { x0: colLine(ground, col), y0: rowLine(ground, row),
     x1: colLine(ground, col + 1), y1: rowLine(ground, row + 1) };
   const rnd = seededRng(`${seed}:${col},${row}`);
@@ -246,11 +281,11 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   const { biome } = ground, isBiomeCell = !!biome
     && rnd() >= greenChance(ground.floor, (cell.x0 + cell.x1) / 2, (cell.y0 + cell.y1) / 2);
   if (isBiomeCell || (biome && FIX.flyfields)) layFill(ground, cell, result, isBiomeCell);
-  layPiece({ x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
+  const field: Box = { x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
     y0: Math.max(cell.y0 + inset(laneRows[0]), ring.y0),
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
-    y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) }, keep, rnd, result,
-    biome ? biomePick(biome, ground.floor) : null);
+    y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) };
+  layFields(ground, field, rnd, result);
   if (ground.firShare !== undefined) {
     for (const tree of result.trees) tree.firShare = ground.firShare;
   }
@@ -260,17 +295,21 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
   if (laneCols[1]) lanes.push({ x0: cell.x1 - LANE_M / 2, x1: cell.x1 + LANE_M / 2, y0: cell.y0,
     y1: cell.y1 });
   layLanes(ground, lanes, isBiomeCell, result);
-  if (hasOpenEdge() && ground.isAtFloor) result.band = bandZonesIn(cell);
+  if (hasEdgeBand() && ground.isAtFloor) result.band = bandZonesIn(cell);
   return result.zones.length || result.band.length ? result : null;
 }
 
-/** Lays the lanes along a cell's south and east lines, cut back from the floor. */
+/**
+ * Lays the lanes along a cell's south and east lines, cut back from the floor (a park's run up to
+ * its lawn and over its own road).
+ */
 function layLanes(ground: CountrySide, lanes: Box[], isBiomeCell: boolean,
   result: CountryCell): void {
-  const { ring, keep, biome } = ground;
+  const { ring, biome, isPark } = ground, keep = isPark ? [ground.keep[0]] : ground.keep;
+  const least = isPark ? LANE_M / 2 : MIN_LANE_M;
   for (const lane of lanes) {
     const piece = outsideAll({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
-      x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, MIN_LANE_M);
+      x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, least);
     if (piece) {
       const surface = isBiomeCell ? groundSurface(biome!.lane) : SURFACES.tarmac;
       result.zones.push(zoneOf(piece, surface, null));

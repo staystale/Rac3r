@@ -12,8 +12,9 @@ import { prepBumps } from '../terrain.ts';
 import { lineSteps } from './tcgeo.ts';
 import { fieldHedgeBeds, fieldTrees, fieldZones, hedgeBeds, neighbourBays, parkLamps, parkProps }
   from './storyhubdress.ts';
-import { FLOOR_HALF_X_M, FLOOR_HALF_Y_M, EXIT, PUBLIC, SITE, ISLAND_Y, myPitch,
-  siteRoad, southRowX, northRowX, islandRowX } from './storyhubmap.ts';
+import { FAR_EXIT_X_M, FLOOR_HALF_X_M, FLOOR_HALF_Y_M, PARK_FLOOR, EXIT, PUBLIC,
+  SITE, ISLAND_Y, myPitch, siteRoad, southRowX, northRowX, islandRowX } from './storyhubmap.ts';
+import { FIX } from '../../core/fixes.ts';
 import type { Level, Lane, Paint, Zone, Cover, Barrier } from '../types.ts';
 
 /** The level's name. */
@@ -28,8 +29,11 @@ const KERB_COLOUR = '#c4c7cc';
 const box = (x: number, y: number, width: number, height: number): Paint =>
   ({ kind: 'box', x, y, w: width, h: height, lw: 0.14, tone: 0.8 });
 
-/** The roads other than the site road: the exit and the public road. */
+/** The roads other than the site road: the exit and (not with ?flyfields) the public road. */
 function lanes(): Lane[] {
+  // (one straight piece: the fields are cut back from each of its pieces in turn)
+  if (FIX.flyfields) return [{ pts: [[EXIT.fromX, EXIT.y], [FAR_EXIT_X_M, EXIT.y]],
+    width: EXIT.widthM, surface: SURFACES.tarmac }];
   return [
     { pts: lineSteps([EXIT.fromX, EXIT.y], [PUBLIC.x, EXIT.y], 2), width: EXIT.widthM,
       surface: SURFACES.tarmac },
@@ -48,8 +52,23 @@ function zones(): Zone[] {
     ...northRowX().map((x) => pad(x, SITE.y0 - (mine.caravan.y - SITE.y1))),
     ...islandRowX().flatMap((x) => [pad(x, ISLAND_Y.north), pad(x, ISLAND_Y.south)]),
     { x: mine.pad.x, y: mine.pad.y, w: mine.pad.w, h: mine.pad.h, surface: SURFACES.concrete },
-    ...fieldZones(),
+    ...(FIX.flyfields ? [] : fieldZones()),
   ];
+}
+
+/**
+ * The ground the level lies on: the park and the farmland the older fly lands over, or
+ * (?flyfields) the park alone, its edge open to the countryside's fields.
+ * @returns the level's floor fields
+ */
+function ground(): Pick<Level, 'bounds' | 'floor' | 'isParkInFields'> {
+  if (FIX.flyfields) {
+    const { x0, x1, y0, y1 } = PARK_FLOOR;
+    return { bounds: PARK_FLOOR, floor: Math.max(-x0, x1, -y0, y1), isParkInFields: true };
+  }
+  return {
+    bounds: { x0: -FLOOR_HALF_X_M, x1: FLOOR_HALF_X_M, y0: -FLOOR_HALF_Y_M, y1: FLOOR_HALF_Y_M },
+    floor: Math.max(FLOOR_HALF_X_M, FLOOR_HALF_Y_M) };
 }
 
 /** The kerbs: a pale kerb line round every pitch's hardstanding and yours. */
@@ -84,7 +103,7 @@ export function buildStoryHub(): Level {
   const road = createSubtrack(siteRoad(), SITE.widthM, [], [], true);
   road.noLines = true;
   const mine = myPitch();
-  const props = [...parkProps(), ...fieldTrees()];
+  const props = [...parkProps(), ...(FIX.flyfields ? [] : fieldTrees())];
   return {
     id: 'storyhub', name: STORY_HUB_NAME, base: SURFACES.grassShort, subtrack: road,
     lanes: lanes(), zones: zones(), bumps: prepBumps([{ kind: 'table', x: -20, y: SITE.y1,
@@ -94,9 +113,8 @@ export function buildStoryHub(): Level {
     solids: solidsFromProps(props.map((prop) => (prop.kind === 'static' ? { ...prop, kind: 'block' }
       : prop))), barriers: kerbs(), lamps: parkLamps(), bays: neighbourBays(),
     bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
-      beds: [...hedgeBeds(), ...fieldHedgeBeds()] },
+      beds: [...hedgeBeds(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },
     spawn: { x: mine.noseX - 3, y: mine.y, heading: 0 },
-    bounds: { x0: -FLOOR_HALF_X_M, x1: FLOOR_HALF_X_M, y0: -FLOOR_HALF_Y_M, y1: FLOOR_HALF_Y_M },
-    floor: Math.max(FLOOR_HALF_X_M, FLOOR_HALF_Y_M),
+    ...ground(),
   };
 }

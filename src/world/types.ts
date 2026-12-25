@@ -568,8 +568,8 @@ export interface Level {
   // the share of its trees that are firs, 0..1, picked by each tree's seed (render/trees.ts; the
   // game's mix when unset)
   firShare?: number;
-  bounds?: Rect;
-  floor?: number;
+  bounds?: Rect; floor?: number;
+  isParkInFields?: boolean;   // the countryside comes up to its floor (world/openedge.ts)
   subtrack?: Subtrack;
   lanes?: Lane[];
   base?: Surface;

@@ -6,7 +6,7 @@
 // cars, not the ring: the cell is laid once (the countryside's cache) and its bush grid and
 // trunks are made the first time a wheel or a body asks for them.
 import { edgeOut } from './bounds.ts';
-import { hasOpenEdge } from './openedge.ts';
+import { hasEdgeBand, hasOpenEdge } from './openedge.ts';
 import { SURFACES } from './surfaces.ts';
 import { countryBase, countryCellAt, COUNTRY_LANE_SPILL_M } from './countryside.ts';
 import type { CellAt, CountryCell } from './countryside.ts';
@@ -99,7 +99,7 @@ function surfaceInCell(cell: CountryCell | null, x: number, y: number): Surface 
  */
 export function countrySurfaceAt(x: number, y: number): Surface {
   // (the floor's own ground carried on past its edge)
-  const band = bandSurfaceAt(x, y);
+  const band = hasEdgeBand() ? bandSurfaceAt(x, y) : null;
   if (band) return band;
   const hit = countryCellAt(x, y);
   if (!hit) return SURFACES.grass;

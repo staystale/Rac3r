@@ -14,8 +14,18 @@ export const OPEN_EDGE_RESET_M = 250;
 // m past the reset line where any other car is held (a backstop: the player is reset first)
 const BACKSTOP_M = 5;
 
-/** @returns true when the level's edge is open (the switch, and not the endless road) */
-export const hasOpenEdge = (): boolean => FIX.openedge && !!LEVEL && !LEVEL.endless;
+/**
+ * @returns true when the level's edge is open (the switch, or a level that lies open in the
+ * fields, and not the endless road)
+ */
+export const hasOpenEdge = (): boolean => !!LEVEL && !LEVEL.endless
+  && (FIX.openedge || !!LEVEL.isParkInFields);
+
+/**
+ * @returns true when the floor's own ground runs on raggedly past its open edge
+ * (world/countryband.ts); a park in fields ends at their hedges
+ */
+export const hasEdgeBand = (): boolean => hasOpenEdge() && !LEVEL.isParkInFields;
 
 /** @returns the m past the floor edge where a car is held: the run-off's fence, or the backstop */
 export const carStopM = (): number => (hasOpenEdge() ? OPEN_EDGE_RESET_M + BACKSTOP_M : RUNOFF_W);
