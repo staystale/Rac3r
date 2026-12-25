@@ -66,8 +66,8 @@ export const narrow = (entries: TyreEntry[], condition: string, brand: string): 
 
 /** @returns the brands with something in the condition, 'all' first, in the shop's order */
 export const brandsOf = (entries: TyreEntry[], condition: string): string[] =>
-  ['all', ...TYRE_BRANDS.map((brand) => brand.id).filter((id) => entries.some((entry) =>
-    isForCondition(entry.tyre, condition) && tyreOf(entry.tyre).brand === id))];
+  ['all', ...TYRE_BRANDS.map((brand) => brand.id).filter((brandId) => entries.some((entry) =>
+    isForCondition(entry.tyre, condition) && tyreOf(entry.tyre).brand === brandId))];
 
 /**
  * The set the car is on now: Story's owned car's set, Test's profile set.

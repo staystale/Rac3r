@@ -1,35 +1,34 @@
-// menu/tyrescreen.ts - THE TYRE SCREEN (?tyrescreens): one screen for the Story TYRE RACK, the Story
-// BUY TYRES shop (with SPUM's USED TODAY) and Test's TYRES. Figures on top (menu/tyrebars.ts), the
+// menu/tyrescreen.ts - THE TYRE SCREEN (?tyrescreens): one screen for the Story TYRE RACK, the
+// Story BUY TYRES shop (with SPUM's USED TODAY) and Test's TYRES. Figures on top
+// (menu/tyrebars.ts), the
 // scene in the middle (menu/tyremiddle.ts at home, menu/tyrefloor.ts in Test), the buttons at the
-// bottom (menu/tyrebottom.ts). Story never tries, Test never buys. Every money rule is the old
-// screens' own (story/tyrebuy.ts, story/spum.ts): this file only asks. A pick flickers
-// (menu/tyreflicker.ts).
+// bottom (menu/tyrebottom.ts). Story never tries, Test never buys; the money is the old screens'
+// own (menu/tyreactions.ts). A pick flickers (menu/tyreflicker.ts).
 import { ROSTER, TYRE_BRANDS, tyreFits, tyreOf } from '../cars.ts';
 import { sfx } from '../audiosfx.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { startHome } from '../story/homes.ts';
 import { storyDay } from '../story/storyday.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
-import { buyPartWorn, boughtToday, todaysStock } from '../story/spum.ts';
-import { buySet, fitFromRack, sellFromRack, setPrice, setValue } from '../story/tyrebuy.ts';
-import { saveProfile } from './profile.ts';
-import { buyState } from './tyrerack.ts';
+import { boughtToday, todaysStock } from '../story/spum.ts';
+import { sellFromRack, setPrice } from '../story/tyrebuy.ts';
 import { homeLineup, switchHomeCar, tyreSetOf } from './storycars.ts';
-import { pounds } from './storystrip.ts';
+import { actionButtons, runAction } from './tyreactions.ts';
 import { fillBottom } from './tyrebottom.ts';
 import { topBandHtml } from './tyrebars.ts';
-import { baseEntries, brandsOf, meanOf, narrow, onTheCar, rivalOf } from './tyredata.ts';
+import { baseEntries, brandsOf, narrow, onTheCar, rivalOf } from './tyredata.ts';
 import { addFlickerLayer } from './tyreflicker.ts';
 import { FLOOR_PAGE, paintTestFloor } from './tyrefloor.ts';
 import { createStoryMiddle } from './tyremiddle.ts';
 import { ensureTyreStyle } from './tyrestyle.ts';
 import { addElement } from './widgets.ts';
-import type { FlickerShape } from './tyreflicker.ts';
+import type { FlickerLayer, FlickerShape } from './tyreflicker.ts';
 import type { Floor } from './tyrefloor.ts';
 import type { StoryMiddle } from './tyremiddle.ts';
 import type { BottomCalls, BottomView } from './tyrebottom.ts';
 import type { TyreChoice, TyreEntry, TyreMode } from './tyredata.ts';
 import type { Menu } from '../menu.ts';
+import type { StorySave } from '../story/save.ts';
 
 /** How the tyre screen is opened. */
 export interface TyreScreenOptions {
@@ -38,14 +37,224 @@ export interface TyreScreenOptions {
   back: () => void;
 }
 
-// a set with less wear than this counts as new (the garage's ON THE CAR line)
-const NEW_SET_WEAR = 0.02;
+// the conditions with their own button (ALL is always open)
+const CONDITION_IDS = ['dry', 'wet', 'gravel', 'mud', 'sand', 'snow', 'mix'];
 
-/** The screen's own state. */
-interface Looking extends TyreChoice {
+/** Everything one open tyre screen holds. */
+interface Screen extends TyreChoice {
+  menu: Menu;
+  save: StorySave | null;
   mode: TyreMode;
   carId: string;
   index: number;
+  top: HTMLElement;
+  bottom: HTMLElement;
+  flicker: FlickerLayer;
+  floorCanvas: HTMLCanvasElement | null;
+  floor: Floor | null;
+  middle: StoryMiddle | null;
+  keys: { tyre: string; car: string; shown: string };
+}
+
+const isTallNow = (): boolean => innerWidth <= innerHeight;
+
+/** @returns the screen's own entries before narrowing */
+const entriesOf = (screen: Screen): TyreEntry[] => baseEntries(screen.mode,
+  { carId: screen.carId, save: screen.save });
+
+/** @returns the narrowed list, the index kept inside it */
+function listOf(screen: Screen): TyreEntry[] {
+  const list = narrow(entriesOf(screen), screen.condition, screen.brand);
+  screen.index = list.length ? Math.min(screen.index, list.length - 1) : 0;
+  return list;
+}
+
+/** @returns the set the car is on now */
+const currentSet = (screen: Screen): TyreEntry => onTheCar(screen.carId, screen.save,
+  tyreSetOf(screen.menu, screen.carId));
+
+/** Plays the flicker for what has been picked, when it is new (or when a tap asks). */
+function pick(screen: Screen, picked: { outline: () => () => FlickerShape; key: string;
+  isCar?: boolean }, isForced: boolean): void {
+  const slot = picked.isCar ? 'car' : 'tyre';
+  if (screen.keys[slot] === picked.key && !isForced) return;
+  screen.keys[slot] = picked.key;
+  screen.flicker.play(picked.outline());
+}
+
+/** @returns the bottom band's view */
+function bottomView(screen: Screen, list: TyreEntry[]): BottomView {
+  const entry = list[screen.index], rival = rivalOf(screen, screen.carId, currentSet(screen));
+  const brand = TYRE_BRANDS.find((each) => each.id === screen.brand), isTall = isTallNow();
+  const buttons = actionButtons({ menu: screen.menu, save: screen.save, mode: screen.mode,
+    carId: screen.carId }, entry);
+  return { isTall, mode: screen.mode, isStory: !!screen.save,
+    rackWords: `${isTall ? 'MY RACK' : 'RACK'} ${screen.save?.rack?.length ?? 0}/`
+      + startHome().rack,
+    condition: screen.condition,
+    enabled: CONDITION_IDS.filter((cond) => narrow(entriesOf(screen), cond, 'all').length > 0),
+    brand: { words: brand ? brand.name : isTall ? 'ALL BRANDS' : 'ALL',
+      colour: brand ? brand.col : '#f6eee6' },
+    step: { top: entry ? `${screen.index + 1} OF ${list.length}` : '0 TYRES',
+      words: entry ? tyreOf(entry.tyre).name.toUpperCase() : '-' },
+    vsWords: rival.words, vsShort: rival.short, canPin: !!entry,
+    action: { ...buttons[0], extra: buttons[1] } };
+}
+
+/** @returns the pounds a set costs here: SPUM's asking price today, or the new price */
+function priceHere(screen: Screen, entry: TyreEntry | undefined): number {
+  if (!entry) return 0;
+  return screen.mode === 'used' ? todaysStock(storyDay().seed)[entry.place!].price
+    : setPrice(entry.tyre);
+}
+
+/** Paints the top band. */
+function paintTop(screen: Screen, list: TyreEntry[]): void {
+  const entry = list[screen.index] ?? null, car = ROSTER.find((row) => row.id === screen.carId)!;
+  screen.top.className = 'tpn top ' + (isTallNow() ? 'tall' : 'wide');
+  screen.top.innerHTML = topBandHtml({ mode: screen.mode, carName: car.name.toUpperCase(),
+    money: screen.save ? screen.save.money : null, entry,
+    rival: rivalOf(screen, screen.carId, currentSet(screen)),
+    fits: !entry || tyreFits(tyreOf(entry.tyre), car), price: priceHere(screen, entry),
+    isSold: !!entry && screen.mode === 'used'
+      && boughtToday(screen.save!, storyDay()).includes(entry.place!),
+    isTall: isTallNow() });
+}
+
+/** The Story middle: the stacks for the list, the frame, the flicker for the pick. */
+function paintHome(screen: Screen, list: TyreEntry[], isForced: boolean): void {
+  const middle = screen.middle!, entry = list[screen.index], rack = screen.save?.rack ?? [];
+  const isRack = screen.mode === 'rack';
+  const shown = isRack ? 'rack|' + rack.map((set) => set.tyre).join()
+    : screen.mode + '|' + list.map((each) => each.tyre + each.wear.join('/')).join();
+  if (shown !== screen.keys.shown) {
+    screen.keys.shown = shown;
+    middle.show(isRack ? null : list.map((each) => ({ tyre: each.tyre, wear: each.wear })),
+      isRack ? rack.length : list.length);
+  } else middle.reframe();
+  const stack = isRack ? entry?.rackIndex ?? -1 : screen.index;
+  if (entry) {
+    pick(screen, { key: [screen.mode, entry.rackIndex ?? '', entry.tyre, entry.place ?? '']
+      .join(), outline: () => middle.stackOutline(stack) }, isForced);
+  }
+  const current = homeLineup(screen.menu).current;
+  if (current >= 0) {
+    pick(screen, { key: screen.mode + screen.carId, isCar: true,
+      outline: () => middle.carOutline(current) }, false);
+  }
+}
+
+/** Test's middle: the plain floor with the car and this page of tyres. */
+function paintFloor(screen: Screen, list: TyreEntry[], isForced: boolean): void {
+  const canvas = screen.floorCanvas!, entry = list[screen.index];
+  const above = screen.top.getBoundingClientRect(), below = screen.bottom.getBoundingClientRect();
+  const page = Math.floor(screen.index / FLOOR_PAGE) * FLOOR_PAGE;
+  const livery = screen.menu.profile.livery?.[screen.carId] ?? null;
+  const floor = paintTestFloor(canvas, new DOMRect(0, above.bottom, innerWidth,
+    below.top - above.bottom), { car: screen.menu.api.carSprite(screen.carId, livery),
+    stacks: list.slice(page, page + FLOOR_PAGE) });
+  screen.floor = floor;
+  if (entry) {
+    pick(screen, { key: 'test,' + entry.tyre, outline: () => floor.ringOf(screen.index - page) },
+      isForced);
+  }
+}
+
+/** Repaints the whole screen from its state. */
+function draw(screen: Screen, calls: BottomCalls, isForced = false): void {
+  const list = listOf(screen);
+  paintTop(screen, list);
+  fillBottom(screen.menu, screen.bottom, bottomView(screen, list), calls);
+  if (screen.middle) paintHome(screen, list, isForced);
+  else if (screen.floorCanvas) paintFloor(screen, list, isForced);
+}
+
+/** A change was made: kept at once, with the wheel-gun sound, and the screen repaints. */
+function changed(screen: Screen, calls: BottomCalls): void {
+  if (screen.save) autoSave();
+  sfx('upgrade');
+  draw(screen, calls, true);
+}
+
+/** @returns the buttons' calls */
+function makeCalls(screen: Screen, leave: () => void): BottomCalls {
+  const redraw = () => draw(screen, calls);
+  const context = () => ({ menu: screen.menu, save: screen.save, mode: screen.mode,
+    carId: screen.carId });
+  const calls: BottomCalls = {
+    tab: (mode) => {
+      Object.assign(screen, { mode, condition: 'all', brand: 'all', index: 0 });
+      redraw();
+    },
+    condition: (cond) => {
+      Object.assign(screen, { condition: cond, index: 0 });
+      if (!brandsOf(entriesOf(screen), cond).includes(screen.brand)) screen.brand = 'all';
+      redraw();
+    },
+    brand: (way) => {
+      const brands = brandsOf(entriesOf(screen), screen.condition);
+      screen.brand = brands[(brands.indexOf(screen.brand) + way + brands.length) % brands.length];
+      screen.index = 0;
+      redraw();
+    },
+    step: (way) => {
+      const count = listOf(screen).length;
+      if (count) screen.index = (screen.index + way + count) % count;
+      redraw();
+    },
+    vs: () => {
+      const order: TyreChoice['vs'][] = screen.pin ? ['car', 'stock', 'pin'] : ['car', 'stock'];
+      screen.vs = order[(order.indexOf(screen.vs) + 1) % order.length];
+      redraw();
+    },
+    pin: () => {
+      const entry = listOf(screen)[screen.index];
+      if (!entry) return;
+      Object.assign(screen, { pin: { tyre: entry.tyre, wear: [...entry.wear] }, vs: 'pin' });
+      redraw();
+    },
+    act: () => {
+      const entry = listOf(screen)[screen.index];
+      if (entry && runAction(context(), entry)) changed(screen, calls);
+    },
+    extra: () => {
+      const entry = listOf(screen)[screen.index];
+      if (entry && sellFromRack(screen.save!, entry.rackIndex!) !== null) changed(screen, calls);
+    },
+    back: leave,
+  };
+  return calls;
+}
+
+/** What a tap on a stack does: look at that tyre (the rack opens its filters to find it). */
+function tapStack(screen: Screen, calls: BottomCalls, stack: number): void {
+  const all = entriesOf(screen);
+  if (screen.mode !== 'rack') screen.index = stack;
+  else {
+    let found = narrow(all, screen.condition, screen.brand).findIndex((entry) =>
+      entry.rackIndex === stack);
+    if (found < 0) {
+      Object.assign(screen, { condition: 'all', brand: 'all' });
+      found = all.findIndex((entry) => entry.rackIndex === stack);
+    }
+    screen.index = Math.max(0, found);
+  }
+  draw(screen, calls, true);
+}
+
+/** What a tap on a car does: it becomes the car at home and the one the tyres are for. */
+function tapCar(screen: Screen, calls: BottomCalls, carId: string, uid: string): void {
+  if (carId !== screen.carId || ownedOfModel(screen.save!, carId)?.id !== uid) {
+    switchHomeCar(screen.menu, carId, uid);
+    screen.carId = carId;
+    if (!narrow(entriesOf(screen), screen.condition, 'all').length) screen.condition = 'all';
+    if (!brandsOf(entriesOf(screen), screen.condition).includes(screen.brand)) {
+      screen.brand = 'all';
+    }
+    screen.middle!.retapCars();
+  }
+  screen.keys.car = '';
+  draw(screen, calls, true);
 }
 
 /**
@@ -58,259 +267,34 @@ export function showTyreScreen(menu: Menu, options: TyreScreenOptions): void {
   menu.openedAt = performance.now();
   menu.root.innerHTML = '';
   const save = options.mode !== 'test' ? storyStore().save : null;
-  const hub = menu.api.hub, isStory = !!save;
-  const look: Looking = { mode: options.mode, carId: options.carId, condition: 'all',
-    brand: 'all', index: 0, vs: 'car', pin: null };
   const floorCanvas = options.mode === 'test' ? addElement(menu.root, 'canvas', '', 'tfloor') as
     HTMLCanvasElement : null;
   const top = addElement(menu.root, 'div', '', 'tpn top');
   const bottom = addElement(menu.root, 'div', '', 'tpn bot');
-  const flicker = addFlickerLayer(menu.root, () => bottom.isConnected);
-  const keys = { tyre: '', car: '', shown: '' };
-  let floor: Floor | null = null, middle: StoryMiddle | null = null;
-  const carName = () => ROSTER.find((row) => row.id === look.carId)!.name.toUpperCase();
-  const currentSet = (): TyreEntry => onTheCar(look.carId, save, tyreSetOf(menu, look.carId));
-  const entries = () => baseEntries(look.mode, { carId: look.carId, save });
-  const sync = (): TyreEntry[] => {
-    const list = narrow(entries(), look.condition, look.brand);
-    look.index = list.length ? Math.min(look.index, list.length - 1) : 0;
-    return list;
+  const screen: Screen = { menu, save, mode: options.mode, carId: options.carId, condition: 'all',
+    brand: 'all', index: 0, vs: 'car', pin: null, top, bottom, floorCanvas, floor: null,
+    middle: null, flicker: addFlickerLayer(menu.root, () => bottom.isConnected),
+    keys: { tyre: '', car: '', shown: '' } };
+  const turned = () => (bottom.isConnected ? draw(screen, calls) : removeEventListener('resize',
+    turned));
+  const leave = () => {
+    screen.middle?.end();
+    removeEventListener('resize', turned);
+    if (save) menu.api.hub?.focusCar();
+    options.back();
   };
-
-  /** Plays the flicker for what has been picked, when it is new (or when a tap asks). */
-  const pick = (picked: { outline: () => () => FlickerShape; key: string; car?: boolean },
-    isForced: boolean) => {
-    const slot = picked.car ? 'car' : 'tyre';
-    if (keys[slot] === picked.key && !isForced) return;
-    keys[slot] = picked.key;
-    flicker.play(picked.outline());
-  };
-
-  const act = (change: () => unknown): void => {
-    const result = change();
-    if (result === null || result === false) return;
-    autoSave();
-    sfx('upgrade');
-    draw(true);
-  };
-
-  const rackSet = (entry: TyreEntry) => ({ tyre: entry.tyre, wear: entry.wear });
-
-  const actionOf = (entry: TyreEntry | undefined): BottomView['action'] => {
-    const car = ROSTER.find((row) => row.id === look.carId)!;
-    if (!entry) return { words: '-', locked: true };
-    const fits = tyreFits(tyreOf(entry.tyre), car);
-    if (look.mode === 'rack') {
-      const value = setValue(rackSet(entry));
-      return { words: fits ? 'FIT ✓' : 'NO FIT', locked: !fits,
-        extra: { words: value > 0 ? `SELL ${pounds(value)}` : 'WORN OUT', locked: value <= 0 } };
-    }
-    if (look.mode === 'test') {
-      const fitted = onTheCar(look.carId, null, tyreSetOf(menu, look.carId));
-      const same = fitted.tyre === entry.tyre;
-      const worn = Math.max(0, ...fitted.wear);
-      return { words: !same ? 'TRY ✓' : worn > NEW_SET_WEAR ? 'NEW SET ✓' : 'ON THE CAR ✓',
-        locked: false };
-    }
-    if (look.mode === 'used') {
-      const offer = todaysStock(storyDay().seed)[entry.place!];
-      const isSold = boughtToday(save!, storyDay()).includes(entry.place!);
-      const isTooDear = offer.price > save!.money;
-      return { words: isSold ? 'SOLD' : !fits ? 'NO FIT' : isTooDear ? 'TOO DEAR'
-        : `BUY ${pounds(offer.price)}`, locked: isSold || !fits || isTooDear };
-    }
-    const owned = ownedOfModel(save!, look.carId)!;
-    const state = buyState(save!, owned, entry.tyre);
-    return { words: state.locked ? (state.words.includes('TOO DEAR') ? 'TOO DEAR'
-      : state.words) : state.words.replace(' ▶', ''), locked: state.locked };
-  };
-
-  const doAction = (entry: TyreEntry | undefined): void => {
-    if (!entry) return;
-    if (look.mode === 'test') {
-      menu.profile.tyres = menu.profile.tyres || {};
-      menu.profile.tyres[look.carId] = entry.tyre;
-      // TYRE WEAR: fitting is a NEW set - the only way to fresh tyres
-      menu.profile.tyreWear = menu.profile.tyreWear || {};
-      menu.profile.tyreWear[look.carId] = [0, 0, 0, 0];
-      saveProfile(menu.profile);
-      sfx('upgrade');
-      draw(true);
-      return;
-    }
-    const sale = look.mode === 'rack' ? () => fitFromRack(save!, look.carId, entry.rackIndex!)
-      : look.mode === 'used' ? () => buyPartWorn(save!, look.carId, storyDay(), entry.place!)
-        : () => buySet(save!, look.carId, entry.tyre);
-    act(sale);
-  };
-
-  const bottomView = (list: TyreEntry[]): BottomView => {
-    const entry = list[look.index], rival = rivalOf(look, look.carId, currentSet());
-    const brand = TYRE_BRANDS.find((each) => each.id === look.brand);
-    const isTall = innerWidth <= innerHeight;
-    return { isTall, mode: look.mode, isStory,
-      rackWords: `${isTall ? 'MY RACK' : 'RACK'} ${save?.rack?.length ?? 0}/${startHome().rack}`,
-      condition: look.condition,
-      enabled: ['dry', 'wet', 'gravel', 'mud', 'sand', 'snow', 'mix'].filter((id) =>
-        narrow(entries(), id, 'all').length > 0),
-      brand: { words: brand ? brand.name : isTall ? 'ALL BRANDS' : 'ALL',
-        colour: brand ? brand.col : '#f6eee6' },
-      step: { top: entry ? `${look.index + 1} OF ${list.length}` : '0 TYRES',
-        words: entry ? tyreOf(entry.tyre).name.toUpperCase() : '-' },
-      vsWords: rival.words, vsShort: rival.short, canPin: !!entry,
-      action: actionOf(entry) };
-  };
-
-  const topModel = (list: TyreEntry[]) => {
-    const entry = list[look.index] ?? null, rival = rivalOf(look, look.carId, currentSet());
-    const car = ROSTER.find((row) => row.id === look.carId)!;
-    const price = entry ? (look.mode === 'used' ? todaysStock(storyDay().seed)[entry.place!].price
-      : setPrice(entry.tyre)) : 0;
-    return { mode: look.mode, carName: carName(), money: save ? save.money : null, entry,
-      rival, fits: !entry || tyreFits(tyreOf(entry.tyre), car), price,
-      isSold: !!entry && look.mode === 'used'
-        && boughtToday(save!, storyDay()).includes(entry.place!),
-      isTall: innerWidth <= innerHeight };
-  };
-
-  const calls: BottomCalls = {
-    tab: (mode) => {
-      look.mode = mode;
-      look.condition = 'all';
-      look.brand = 'all';
-      look.index = 0;
-      draw();
-    },
-    condition: (id) => {
-      look.condition = id;
-      look.index = 0;
-      if (!brandsOf(entries(), id).includes(look.brand)) look.brand = 'all';
-      draw();
-    },
-    brand: (way) => {
-      const brands = brandsOf(entries(), look.condition);
-      look.brand = brands[(brands.indexOf(look.brand) + way + brands.length) % brands.length];
-      look.index = 0;
-      draw();
-    },
-    step: (way) => {
-      const count = sync().length;
-      if (count) look.index = (look.index + way + count) % count;
-      draw();
-    },
-    vs: () => {
-      const order: TyreChoice['vs'][] = look.pin ? ['car', 'stock', 'pin'] : ['car', 'stock'];
-      look.vs = order[(order.indexOf(look.vs) + 1) % order.length];
-      draw();
-    },
-    pin: () => {
-      const entry = sync()[look.index];
-      if (!entry) return;
-      look.pin = { tyre: entry.tyre, wear: [...entry.wear] };
-      look.vs = 'pin';
-      draw();
-    },
-    act: () => doAction(sync()[look.index]),
-    extra: () => {
-      const entry = sync()[look.index];
-      if (entry) act(() => sellFromRack(save!, entry.rackIndex!));
-    },
-    back: () => {
-      middle?.end();
-      removeEventListener('resize', turned);
-      if (isStory) hub?.focusCar();
-      options.back();
-    },
-  };
-
-  /** Everything that follows the list: the stacks at home, the floor, the flicker. */
-  const paintMiddle = (list: TyreEntry[], isForced: boolean): void => {
-    const entry = list[look.index];
-    const stackIndex = look.mode === 'rack' ? entry?.rackIndex ?? -1 : look.index;
-    if (middle) {
-      const shown = look.mode === 'rack' ? 'rack|' + (save?.rack?.length ?? 0)
-        + (save?.rack ?? []).map((set) => set.tyre).join()
-        : look.mode + '|' + list.map((each) => each.tyre + each.wear.join('/')).join();
-      if (shown !== keys.shown) {
-        keys.shown = shown;
-        middle.show(look.mode === 'rack' ? null : list.map(rackSet),
-          look.mode === 'rack' ? save?.rack?.length ?? 0 : list.length);
-      } else middle.reframe();
-      if (entry) {
-        pick({ key: [look.mode, entry.rackIndex ?? '', entry.tyre, entry.place ?? ''].join(),
-          outline: () => middle!.stackOutline(stackIndex) }, isForced);
-      }
-      const current = homeLineup(menu).current;
-      if (current >= 0) {
-        pick({ key: look.mode + look.carId, car: true,
-          outline: () => middle!.carOutline(current) }, false);
-      }
-      return;
-    }
-    if (!floorCanvas) return;
-    const area = new DOMRect(0, top.getBoundingClientRect().bottom, innerWidth,
-      bottom.getBoundingClientRect().top - top.getBoundingClientRect().bottom);
-    const page = Math.floor(look.index / FLOOR_PAGE) * FLOOR_PAGE;
-    floor = paintTestFloor(floorCanvas, area, { car: menu.api.carSprite(look.carId,
-      menu.profile.livery?.[look.carId] ?? null), stacks: list.slice(page, page + FLOOR_PAGE) });
-    if (entry) {
-      pick({ key: ['test', entry.tyre].join(), outline: () => floor!.ringOf(look.index - page) },
-        isForced);
-    }
-  };
-
-  const draw = (isForced = false): void => {
-    const list = sync();
-    const isTall = innerWidth <= innerHeight;
-    top.className = 'tpn top ' + (isTall ? 'tall' : 'wide');
-    top.innerHTML = topBandHtml(topModel(list));
-    fillBottom(menu, bottom, bottomView(list), calls);
-    paintMiddle(list, isForced);
-  };
-
-  const turned = () => {
-    if (!bottom.isConnected) removeEventListener('resize', turned);
-    else draw();
-  };
+  const calls = makeCalls(screen, leave);
   addEventListener('resize', turned);
-  if (floorCanvas) {
-    floorCanvas.addEventListener('click', (event) => {
-      const picked = floor?.pickAt(event.clientX, event.clientY) ?? -1;
-      if (picked < 0) return;
-      look.index = Math.floor(look.index / FLOOR_PAGE) * FLOOR_PAGE + picked;
-      draw(true);
-    });
+  floorCanvas?.addEventListener('click', (event) => {
+    const picked = screen.floor?.pickAt(event.clientX, event.clientY) ?? -1;
+    if (picked < 0) return;
+    screen.index = Math.floor(screen.index / FLOOR_PAGE) * FLOOR_PAGE + picked;
+    draw(screen, calls, true);
+  });
+  if (save && menu.api.hub) {
+    screen.middle = createStoryMiddle(menu, { top, bottom }, {
+      onCar: (carId, uid) => tapCar(screen, calls, carId, uid),
+      onStack: (stack) => tapStack(screen, calls, stack) });
   }
-  if (isStory && hub) {
-    middle = createStoryMiddle(menu, { top, bottom }, {
-      onCar: (carId, uid) => {
-        const owned = ownedOfModel(save!, carId);
-        if (carId !== look.carId || (uid && owned?.id !== uid)) {
-          switchHomeCar(menu, carId, uid);
-          look.carId = carId;
-          if (!narrow(entries(), look.condition, 'all').length) look.condition = 'all';
-          if (!brandsOf(entries(), look.condition).includes(look.brand)) look.brand = 'all';
-          middle!.retapCars();
-        }
-        keys.car = '';
-        draw(true);
-      },
-      onStack: (index) => {
-        const all = entries();
-        if (look.mode !== 'rack') look.index = index;
-        else {
-          let at = narrow(all, look.condition, look.brand).findIndex((entry) =>
-            entry.rackIndex === index);
-          if (at < 0) {
-            look.condition = 'all';
-            look.brand = 'all';
-            at = all.findIndex((entry) => entry.rackIndex === index);
-          }
-          look.index = Math.max(0, at);
-        }
-        draw(true);
-      },
-    });
-  }
-  draw();
+  draw(screen, calls);
 }

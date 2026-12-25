@@ -67,16 +67,16 @@ function paintCar(ctx: CanvasRenderingContext2D, car: { c: HTMLCanvasElement },
 }
 
 /** Draws one stack standing at a place, its sprite whole device pixels across. */
-function paintStack(ctx: CanvasRenderingContext2D, entry: TyreEntry, at: Standing): void {
+function paintStack(ctx: CanvasRenderingContext2D, entry: TyreEntry, spot: Standing): void {
   const tyre = tyreOf(entry.tyre), look = stackLook(tyre);
   const sprite = tyreSprite(make, 'stack', { x: 0, y: 0, kind: 'tyrestack', down: 0, ang: 0,
     hx: 0, hy: 0, wear: meanOf(entry.wear), brand: look.brand, tread: look.tread });
   ctx.fillStyle = 'rgba(0,0,0,.35)';
   ctx.beginPath();
-  ctx.arc(at.x + 4, at.y + 5, at.radius, 0, Math.PI * 2);
+  ctx.arc(spot.x + 4, spot.y + 5, spot.radius, 0, Math.PI * 2);
   ctx.fill();
-  const side = at.radius * 2;
-  ctx.drawImage(sprite.c, at.x - at.radius, at.y - at.radius, side, side);
+  const side = spot.radius * 2;
+  ctx.drawImage(sprite.c, spot.x - spot.radius, spot.y - spot.radius, side, side);
 }
 
 /**

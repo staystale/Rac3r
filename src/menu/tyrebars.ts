@@ -91,7 +91,7 @@ function headHtml(model: TopModel): string {
 function nameHtml(model: TopModel): string {
   const entry = model.entry!, tyre = tyreOf(entry.tyre);
   const brand = TYRE_BRANDS.find((each) => each.id === tyre.brand)!;
-  const uses = usesOf(tyre.id).map((id) => USE_WORDS[id]).join(', ');
+  const uses = usesOf(tyre.id).map((use) => USE_WORDS[use]).join(', ');
   const worn = model.mode === 'used' ? ` · ${Math.round(meanOf(entry.wear) * 100)}% WORN` : '';
   const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
   const noFit = model.fits ? '' : ' <span class="dn">· NO FIT</span>';
@@ -117,7 +117,7 @@ export function topBandHtml(model: TopModel): string {
     return `<div>${headHtml(model)}<div class="ttl" style="margin-top:8px">NO TYRES HERE</div>`
       + `<p class="s">${why}</p></div>`;
   }
-  const uses = usesOf(model.entry.tyre), best = uses.flatMap((id) => USE_SURFACES[id] ?? []);
+  const uses = usesOf(model.entry.tyre), best = uses.flatMap((use) => USE_SURFACES[use] ?? []);
   return nameHtml(model) + `<div class="bars">${barsHtml(model, best)}</div>`
     + `<div class="fx">${figuresHtml(model)}</div>`;
 }

@@ -75,7 +75,8 @@ const TYRE_CSS = `
 #menu .tpn .st { display: flex; align-items: center; gap: 6px; background: #17141b;
   box-shadow: inset 0 0 0 2px #3a2018; padding: 3px; }
 #menu .tpn .st button { flex: 0 0 48px; font-size: 18px; }
-#menu .tpn .st > div { flex: 1; text-align: center; min-width: 0; font-size: 14px; line-height: 1.15; }
+#menu .tpn .st > div { flex: 1; text-align: center; min-width: 0; font-size: 14px;
+  line-height: 1.15; }
 #menu .tpn.wide .st { gap: 2px; }
 #menu .tpn.wide .st button { flex: 0 0 36px; }
 #menu .tpn.wide .st > div { font-size: 12px; overflow: hidden; white-space: nowrap; }
@@ -83,8 +84,8 @@ const TYRE_CSS = `
 /* a tap zone over a car or a stack shows NOTHING: not at rest, not while pressed (the menu
    button's blue press face is for buttons) */
 #menu .htap.tytap { min-height: 0; }
-#menu .htap.tytap:active, #menu .htap.tytap.hit { background: transparent; box-shadow: none; animation: none;
-  filter: none; }
+#menu .htap.tytap:active, #menu .htap.tytap.hit { background: transparent;
+  box-shadow: none; animation: none; filter: none; }
 `;
 
 let isStyled = false;

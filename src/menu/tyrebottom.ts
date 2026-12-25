@@ -98,11 +98,12 @@ export function fillBottom(menu: Menu, host: HTMLElement, view: BottomView,
   host.innerHTML = '';
   host.className = 'tpn bot ' + (view.isTall ? 'tall' : 'wide');
   const compare = (parent: HTMLElement) => {
-    const vs = addButton(menu, parent, `VS ${view.isTall ? view.vsWords : view.vsShort}`, calls.vs);
+    const words = view.isTall ? view.vsWords : view.vsShort;
+    const versus = addButton(menu, parent, `VS ${words}`, calls.vs);
     const pin = addButton(menu, parent, view.isTall ? 'COMPARE THIS' : 'VS THIS', calls.pin, '',
       !view.canPin);
     if (!view.isTall) {
-      vs.style.flex = '0 0 68px';
+      versus.style.flex = '0 0 68px';
       pin.style.flex = '0 0 64px';
     }
   };

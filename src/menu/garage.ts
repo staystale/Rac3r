@@ -212,6 +212,25 @@ interface CarSlot { get: () => string; set: (carId: string) => void }
 const garageCarId = (menu: Menu) => (menu.garage ? menu.garage.viewing : activeCarOf(menu));
 
 /**
+ * The garage's tyre buttons. Story with ?storymoney: TYRE RACK - the set on the car and the rack -
+ * and BUY TYRES, the shop; in Test one TYRES button: one way into each screen, never two buttons
+ * for one thing. With ?tyrescreens all open the one tyre screen (menu/tyrescreen.ts).
+ * @param menu the menu context
+ * @param buttonRow where they go
+ */
+function addTyreButtons(menu: Menu, buttonRow: HTMLElement): void {
+  const openTyres = (mode: 'rack' | 'shop' | 'test') => () => showTyreScreen(menu,
+    { mode, carId: garageCarId(menu), back: () => showGarage(menu) });
+  if (FIX.storymoney && menu.storyCar) {
+    addButton(menu, buttonRow, 'TYRE RACK', FIX.tyrescreens ? openTyres('rack')
+      : () => showTyreRack(menu, garageCarId(menu), () => showGarage(menu)));
+    addButton(menu, buttonRow, 'BUY TYRES', FIX.tyrescreens ? openTyres('shop')
+      : () => showTyreShop(menu));
+  } else addButton(menu, buttonRow, 'TYRES', FIX.tyrescreens ? openTyres('test')
+    : () => showTyreShop(menu));
+}
+
+/**
  * GARAGE (spec §3; user chose: the TOP-DOWN car on a workshop LIFT). Browse owned cars, measured
  * stats.
  * @param menu the menu context
@@ -256,18 +275,7 @@ export function showGarage(menu: Menu, back?: () => void) {
   const showPaintLock = addPaintButton(menu, buttonRow);
   const showRimsLock = addPaintButton(menu, buttonRow, true);
   const showStickersLock = addStickersButton(menu, buttonRow);
-  // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
-  // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
-  // (?tyrescreens: all three open the one tyre screen, menu/tyrescreen.ts)
-  const openTyres = (mode: 'rack' | 'shop' | 'test') => () => showTyreScreen(menu,
-    { mode, carId: garageCarId(menu), back: () => showGarage(menu) });
-  if (FIX.storymoney && menu.storyCar) {
-    addButton(menu, buttonRow, 'TYRE RACK', FIX.tyrescreens ? openTyres('rack')
-      : () => showTyreRack(menu, garageCarId(menu), () => showGarage(menu)));
-    addButton(menu, buttonRow, 'BUY TYRES', FIX.tyrescreens ? openTyres('shop')
-      : () => showTyreShop(menu));
-  } else addButton(menu, buttonRow, 'TYRES', FIX.tyrescreens ? openTyres('test')
-    : () => showTyreShop(menu));
+  addTyreButtons(menu, buttonRow);
   const showTrailer = addTrailerRow(menu, panel);
   const showTowing = addTowRow(menu, panel, () => garageCarId(menu));
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing

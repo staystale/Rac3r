@@ -1,8 +1,9 @@
 // menu/tyremiddle.ts - THE TYRE SCREEN'S MIDDLE IN STORY (?tyrescreens): the home scene as the hub
 // frames it (game/hubscene.ts frameRack), cars parked and tyre stacks in rows, in the band the two
 // panels leave free; a tap zone on every car and every stack (menu/homecartaps.ts), laid over them
-// and shown as NOTHING; the sets the stacks show - the rack's, or the shop's choice (game/hubrack.ts
-// showSets) - put back the moment the screen goes, whatever the way out. The save is never touched.
+// and shown as NOTHING; the sets the stacks show - the rack's, or the shop's choice
+// (game/hubrack.ts showSets) - put back the moment the screen goes, whatever the way out. The
+// save is never touched.
 import { FIX } from '../core/fixes.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
 import { rackSpots } from '../world/levels/storyhubmap.ts';

@@ -2,7 +2,7 @@
 // a car or a tyre stack, blinks in a chunky white pixel outline - nothing inside it - five hard
 // on / off blinks that speed up as they go out, then it is gone. Never a fade, and the phone's
 // Reduce Motion setting does not change it (it is a flash, not a movement). It follows the
-// thing it outlines frame by frame (the camera may still be easing), timed on requestAnimationFrame.
+// thing it outlines frame by frame (the camera may still be easing), on requestAnimationFrame.
 
 /** A screen point, css px. */
 export interface Spot { x: number; y: number }
@@ -10,7 +10,8 @@ export interface Spot { x: number; y: number }
 /** What is outlined, in screen css px: a car's corners (in order round it) or a ring. */
 export type FlickerShape = { corners: Spot[] } | { ring: Spot; radius: number } | null;
 
-// ms, lit then dark then lit ...: each blink shorter than the one before; 17 ms is one frame at 60 Hz
+// ms, lit then dark then lit ...: each blink shorter than the one before; 17 ms is one frame
+// at 60 Hz
 export const FLICKER_MS = [34, 25, 25, 17, 17, 17, 17, 17, 17];
 // css px: one chunk of the outline (the canvas is drawn at 1/CHUNK and shown CHUNK times bigger)
 const CHUNK_PX = 3;
@@ -18,7 +19,10 @@ const CHUNK_PX = 3;
 const OUTSET_PX = 5;
 
 /** A flicker layer: one canvas over the screen that outlines. */
-export interface FlickerLayer { canvas: HTMLCanvasElement; play: (shape: () => FlickerShape) => void }
+export interface FlickerLayer {
+  canvas: HTMLCanvasElement;
+  play: (shape: () => FlickerShape) => void;
+}
 
 /**
  * @returns whether the blink at this time is lit: the n-th phase, lit on the even ones, none
@@ -37,12 +41,13 @@ export function isLit(elapsedMs: number): boolean {
 export const flickerLengthMs = (): number => FLICKER_MS.reduce((sum, each) => sum + each, 0);
 
 /** Fills the pixels of a line between two points (in chunk cells). */
-function plotLine(ctx: CanvasRenderingContext2D, from: Spot, to: Spot): void {
-  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y))));
+function plotLine(ctx: CanvasRenderingContext2D, from: Spot, end: Spot): void {
+  const reach = Math.max(Math.abs(end.x - from.x), Math.abs(end.y - from.y));
+  const steps = Math.max(1, Math.ceil(reach));
   for (let step = 0; step <= steps; step++) {
     const along = step / steps;
-    ctx.fillRect(Math.round(from.x + (to.x - from.x) * along - 0.5),
-      Math.round(from.y + (to.y - from.y) * along - 0.5), 1, 1);
+    ctx.fillRect(Math.round(from.x + (end.x - from.x) * along - 0.5),
+      Math.round(from.y + (end.y - from.y) * along - 0.5), 1, 1);
   }
 }
 
