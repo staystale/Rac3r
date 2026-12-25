@@ -84,6 +84,8 @@ for (const [W, H] of [[844, 390], [390, 844]]) {
   if (hasTesting) { await tap('TESTING'); await shot('10-testing'); }
   console.log(W + 'x' + H, 'demo', JSON.stringify(demo), '| session', JSON.stringify(sess), '| pause', pz.paused, 'sim frozen', pz.sim === pz2, '| errors', errs.length ? errs.slice(0, 3).join(' || ') : 'none');
   if (errs.length) process.exitCode = 1;
+  // (one game at a time: the first size left running slows the second one's load past its limit)
+  await p.context().close();
 }
 await b.close();
 } catch (error) {
