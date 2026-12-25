@@ -104,8 +104,10 @@ export function atLoad(name: string): boolean {
 export const FIX = {
   // ?moreclimbs=1 (owner 12-25, more road hill climbs): three more English hill climbs at full
   // size, traced from OpenStreetMap - GURSTON FROWN (Wiltshire, 968 m, starts downhill), HAIRWOOD
-  // HILL (Yorkshire, 1,432 m) and LOTION PARK (Shropshire, 1,346 m) - listed under HILL CLIMBS
-  // (world/levels/gurston.ts, harewood.ts, loton.ts); off, the three the game has
+  // HILL (Yorkshire, 1,432 m) and LOTION PARK (Shropshire, 1,346 m) - and one long European climb
+  // at half size, LES DANGLERS (Saint-Ursanne - Les Rangiers, Switzerland, 2.6 km of the real 5.2)
+  // - listed under HILL CLIMBS (world/levels/gurston.ts, harewood.ts, loton.ts, rangiers.ts); off,
+  // the three the game has
   moreclimbs: atLoad('moreclimbs'),
   // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (Melbourne, Australia) at 1/2
   // of real length - the street circuit round the lake (5.278 km): the pit straight on Aughtie

@@ -1,5 +1,5 @@
 // tools/thumbart/scenes3.mjs - hill climbs, the drift track and the Test Centre: Spikes Peak,
-// Shelsley, Prescot, Gurston, Hairwood, Lotion Park, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
+// Shelsley, Prescot, Gurston, Hairwood, Lotion Park, Les Danglers, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
 import {
   newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, crowd, bale, cone,
   RIM,
@@ -242,5 +242,24 @@ export function drawLoton() {
   ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, () => 4);
   for (let i = 0; i < 4; i++) bale(pic, 86 + (i > 1 ? 1 : 0), 45 + i * 3);
   crowd(pic, 36, 49, 12, 2);
+  return pic;
+}
+
+/**
+ * Les Danglers: a Jura mountain road - dark spruce woods either side, a long sweeping climb up a
+ * green slope to a col, hairpins ringed with bales.
+ * @returns the picture
+ */
+export function drawRangiers() {
+  const pic = newPicture();
+  skyBands(pic, ['#7aa8d8', '#9cc4e8', '#c4dcf0'], [9, 18, 26]);
+  cloud(pic, 64, 6, 18);
+  hill(pic, [[0, 30], [30, 22], [66, 18], [96, 24]], '#3a5e3a', '#4e7a48', 60);
+  for (const x of [4, 12, 20, 30, 40, 54, 66, 76, 86, 92]) pine(pic, x, 32 - (x % 7), 7);
+  hill(pic, [[0, 38], [40, 34], [96, 36]], '#5a9a48', '#78b860', 60);
+  const road = [[8, 58], [40, 54], [74, 50], [60, 46], [30, 44], [42, 40], [70, 37], [88, 32]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, (y) => (y > 44 ? 4 : 3));
+  for (let i = 0; i < 3; i++) bale(pic, 77, 46 + i * 3);
+  crowd(pic, 34, 50, 12, 2);
   return pic;
 }

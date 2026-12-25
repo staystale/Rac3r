@@ -35,7 +35,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   'dakar-5': 'rally',
   'dakar-6': 'rally',
   'shelsley-squalls': 'rally', 'prescot-free': 'rally', 'gurston-frown': 'rally',
-  'hairwood-hill': 'rally', 'lotion-park': 'rally', knobhill: 'rx',
+  'hairwood-hill': 'rally', 'lotion-park': 'rally', 'les-danglers': 'rally', knobhill: 'rx',
   'slidden-hill': 'rx',
   wobbly: 'rx',
   'sst-lalively': 'rx', 'sst-nitrousnook': 'rx', 'sst-wobbly': 'rx', 'sst-birdsmess': 'rx',
@@ -86,7 +86,7 @@ const LISTED_UNDER: Record<string, string> = { 'test-track': 'test', spa: 'world
   montreal: 'world',
   bathurst: 'world', moanaco: 'world', 'spikes-peak': 'hillclimb',
   'shelsley-squalls': 'hillclimb', 'prescot-free': 'hillclimb', 'gurston-frown': 'hillclimb',
-  'hairwood-hill': 'hillclimb', 'lotion-park': 'hillclimb',
+  'hairwood-hill': 'hillclimb', 'lotion-park': 'hillclimb', 'les-danglers': 'hillclimb',
   'sst-lalively': 'sst', 'sst-nitrousnook': 'sst', 'sst-wobbly': 'sst',
   'sst-birdsmess': 'sst', 'sst-brands-indy': 'sst' };
 

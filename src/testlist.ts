@@ -14,9 +14,9 @@ export interface TestEntry {
 export const TEST_LIST: TestEntry[] = [
   { id: 'moreclimbs', added: '2026-12-25', name: 'More road hill climbs (?moreclimbs=1)',
     where: 'Test link + &moreclimbs=1: TEST MODE, HILL CLIMBS',
-    try: 'Three new climbs: Gurston Frown (a short drop, then up; open downland), '
-      + 'Hairwood Hill (long and twisty, parkland) and Lotion Park (a dip mid-way, '
-      + 'parkland). Drive each: line, bales, crowds, finish.',
+    try: 'Four new climbs: Gurston Frown (a short drop, then up; open downland), Hairwood Hill '
+      + '(long and twisty, parkland), Lotion Park (a dip mid-way, parkland), Les Danglers (the '
+      + 'Swiss climb, 2.6 km, woods, four hairpins). Drive each: line, bales, crowds, finish.',
     wrong: 'A road that kinks or folds, a tree or bale on the road, a cliff in the ground, a '
       + 'start or finish line off the road, a card with no picture or a wrong length.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',

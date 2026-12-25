@@ -20,6 +20,7 @@ import { hillClimbOf } from '../../highway/hillground.ts';
 import { SHELSLEY_RISE, SHELSLEY_ROAD } from './venues/shelsley.ts';
 import { hillRoadOf, riseAlong, straightOn } from './spikes.ts';
 import { fitClimbRoad } from './climbcurves.ts';
+import { flattenHairpinRise } from './hairpinrise.ts';
 import { shelsleyEdges, shelsleyFarWoods, shelsleyTrees, VALLEY_WOODS } from './shelsleydress.ts';
 import type { ClimbWoods } from './shelsleydress.ts';
 import type { Level, Point, Prop, Subtrack } from '../types.ts';
@@ -81,6 +82,9 @@ export interface WoodedClimb {
   crowds?: [number, number, number, number][];
   // how wooded the country is (the valley's, Shelsley's own, when left out)
   woods?: ClimbWoods;
+  // a mountain road with hairpins: no climb inside a hairpin, its legs meeting at one height
+  // (hairpinrise.ts, as Spikes Peak)
+  hairpinRise?: boolean;
 }
 
 /**
@@ -100,7 +104,9 @@ export function buildShelsley(): Level {
  */
 export function buildWoodedClimb(climb: WoodedClimb): Level {
   // (the road fitted as curves from the trace - world/levels/climbcurves.ts)
-  const { road, rises } = fitClimbRoad(climb.road, climb.rises);
+  const fitted = fitClimbRoad(climb.road, climb.rises);
+  const road = fitted.road;
+  const rises = climb.hairpinRise ? flattenHairpinRise(road, fitted.rises) : fitted.rises;
   const count = road.length;
   const stop = clearOfCourse(straightOn(road[count - 1], road[count - 2],
     SHELSLEY_OUT_OF_SIGHT_M), road, 'finish');

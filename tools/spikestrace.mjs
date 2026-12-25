@@ -20,16 +20,36 @@
 //      every OUT_M game m and its rise there.
 // Reports the course, the turns, the grades, every hairpin before / after, and the closest two
 // parts of the road come (centre to centre, parts over APART_M apart along it).
-//   node tools/spikestrace.mjs [--fetch] [--dry]
+//   node tools/spikestrace.mjs [--fetch] [--dry] [--venue rangiers]
+// --venue rangiers (?moreclimbs): the Saint-Ursanne - Les Rangiers climb (Switzerland, 5.2 km) the
+// same way - its ways chained from the col (RANGIERS: tools/venues/rangiers.osm.json, fetched by
+// way id), heights EU-DEM 25 m - at half scale; no short course is cut from it.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
-const OSM = 'tools/venues/spikes.osm.json', ELEV = 'tools/venues/spikes.elev.json';
-const OUT = 'src/world/levels/venues/spikes.ts';
+// the venues: Pikes Peak (the default) and the Rangiers climb (?moreclimbs); `ways`: the ways to
+// chain from the summit down, in order (else every way in the file, from the end nearest the
+// summit); `dem`: the Open Topo Data dataset the heights come from
+const VENUES = {
+  spikes: { osm: 'tools/venues/spikes.osm.json', elev: 'tools/venues/spikes.elev.json',
+    out: 'src/world/levels/venues/spikes.ts', summit: [38.8405, -105.0442], courseM: 19988,
+    dem: 'ned10m', name: 'SPIKES', title: "SPIKES PEAK'S ROAD",
+    real: 'The real Pikes Peak Highway race course', source: 'USGS 3DEP' },
+  rangiers: { osm: 'tools/venues/rangiers.osm.json', elev: 'tools/venues/rangiers.elev.json',
+    out: 'src/world/levels/venues/rangiers.ts', summit: [47.38482, 7.21915], courseM: 5200,
+    dem: 'eudem25m', name: 'RANGIERS', title: "THE RANGIERS CLIMB'S ROAD",
+    real: 'The real Saint-Ursanne - Les Rangiers course', source: 'EU-DEM 25 m',
+    ways: [1222949008, 590825945, 1222949009, 186613713, 1222949010, 1222949011,
+      590825946, 57687562, 1222949012, 1421149623, 24746347, 57687666, 833047252, 24632246,
+      24632245, 37436533, 245436641] },
+};
+const VENUE = VENUES[process.argv.includes('--venue') ? process.argv[process.argv.indexOf('--venue')
+  + 1] : 'spikes'];
+const OSM = VENUE.osm, ELEV = VENUE.elev, OUT = VENUE.out;
 // the summit (the road's top end is the way end nearest it), lat/lon
-const SUMMIT = [38.8405, -105.0442];
-// real m: the heights' sample spacing; the race course (12.42 miles, the event's own figure); the
-// fine resample the geometry is worked on
-const STEP_M = 20, COURSE_M = 19988, FINE_M = 2;
+const SUMMIT = VENUE.summit;
+// real m: the heights' sample spacing; the race course (Pikes Peak: 12.42 miles, the event's own
+// figure); the fine resample the geometry is worked on
+const STEP_M = 20, COURSE_M = VENUE.courseM, FINE_M = 2;
 // game m per real m (owner 11-22: half scale)
 const SCALE = 0.5;
 // game m: the road's width (the twisty road's two 3.5 m lanes and 0.6 m shoulders:
@@ -50,6 +70,25 @@ const toLocal = (lat, lon, origin) => [(lon - origin[1]) * RAD * EARTH_M
 
 /** Chains the OSM ways end to end from the one nearest the summit (top -> down). */
 function chainRoad(osm) {
+  if (VENUE.ways) {
+    // (the ways named, summit first, each turned to carry on from the one before)
+    const pts = [];
+    for (const id of VENUE.ways) {
+      let geom = osm.elements.find((el) => el.id === id).geometry.map((pt) => [pt.lat, pt.lon]);
+      if (pts.length) {
+        const tail = pts[pts.length - 1];
+        const far = (pt) => Math.hypot(...toLocal(pt[0], pt[1], tail));
+        if (far(geom[geom.length - 1]) < far(geom[0])) geom = geom.reverse();
+        pts.push(...geom.slice(1));
+      } else {
+        // (the first way turned to start at the summit)
+        const near = (pt) => Math.hypot(...toLocal(pt[0], pt[1], SUMMIT));
+        if (near(geom[geom.length - 1]) < near(geom[0])) geom = geom.reverse();
+        pts.push(...geom);
+      }
+    }
+    return pts;
+  }
   const ways = osm.elements.filter((el) => el.type === 'way');
   const ends = new Map();
   for (const way of ways) for (const node of [way.nodes[0], way.nodes[way.nodes.length - 1]]) {
@@ -230,19 +269,19 @@ async function heightsOf(samples) {
   if (existsSync(ELEV) && !process.argv.includes('--fetch')) {
     const saved = JSON.parse(readFileSync(ELEV, 'utf8'));
     if (saved.points.length === samples.length) return saved.points.map((pt) => pt.h);
-    throw new Error('spikes.elev.json does not match the course: run with --fetch');
+    throw new Error(ELEV + ' does not match the course: run with --fetch');
   }
   const heights = [];
   for (let i = 0; i < samples.length; i += 100) {
     const locs = samples.slice(i, i + 100).map((pt) => `${pt[0].toFixed(6)},${pt[1].toFixed(6)}`)
       .join('|');
-    const body = await (await fetch(`https://api.opentopodata.org/v1/ned10m?locations=${locs}`))
+    const body = await (await fetch(`https://api.opentopodata.org/v1/${VENUE.dem}?locations=${locs}`))
       .json();
     if (body.status !== 'OK') throw new Error('opentopodata: ' + JSON.stringify(body).slice(0, 200));
     heights.push(...body.results.map((row) => row.elevation));
     await new Promise((done) => setTimeout(done, 1100));
   }
-  writeFileSync(ELEV, JSON.stringify({ source: 'USGS 3DEP (ned10m) via Open Topo Data, '
+  writeFileSync(ELEV, JSON.stringify({ source: `${VENUE.source} (${VENUE.dem}) via Open Topo Data, `
     + 'api.opentopodata.org', fetched: new Date().toISOString().slice(0, 10), stepM: STEP_M,
   fromSummit: true, points: samples.map((pt, i) => ({ lat: +pt[0].toFixed(6),
     lon: +pt[1].toFixed(6), h: heights[i] })) }) + '\n');
@@ -321,11 +360,12 @@ const wrapItems = (items) => {
   return lines.join('\n');
 };
 const header = [
-  "// world/levels/venues/spikes.ts - SPIKES PEAK'S ROAD (GENERATED by tools/spikestrace.mjs: do not",
-  `// edit by hand). The real Pikes Peak Highway race course (${report.course.realKm} km, start ->`,
+  `// world/levels/venues/${VENUE.name.toLowerCase()}.ts - ${VENUE.title} (GENERATED by`,
+  '// tools/spikestrace.mjs: do not edit by hand).',
+  `// ${VENUE.real} (${report.course.realKm} km, start ->`,
   `// summit) at half scale, game m, x east, y south, every ${OUT_M} m; the hairpins as tight as`,
   `// the real ones, only those whose ${ROAD_M} m road would fold (under ${FOLD_R} m) pushed apart`,
-  '// as a whole. Road: (c) OpenStreetMap contributors, ODbL. Heights: USGS 3DEP via Open Topo Data',
+  `// as a whole. Road: (c) OpenStreetMap contributors, ODbL. Heights: ${VENUE.source} via Open Topo Data`,
   `// (smoothed, halved with the length: the real grades). ${report.course.gameKm} km, rise`,
   `// ${report.course.riseGameM} m (mean ${report.course.meanGrade} %).`,
 ].join('\n');
@@ -334,12 +374,12 @@ if (!isDry) {
     "import type { Point } from '../../types.ts';",
     '',
     "/** The road's centre line, start -> summit (game m). */",
-    'export const SPIKES_ROAD: Point[] = [',
+    `export const ${VENUE.name}_ROAD: Point[] = [`,
     wrapItems(out.map(([x, y]) => `[${fmt(x)}, ${fmt(y)}]`)),
     '];',
     '',
-    "/** The road's rise above the start at each point of SPIKES_ROAD (m). */",
-    'export const SPIKES_RISE: number[] = [',
+    `/** The road's rise above the start at each point of ${VENUE.name}_ROAD (m). */`,
+    `export const ${VENUE.name}_RISE: number[] = [`,
     wrapItems(rises.map(fmt)),
     '];',
     ''].join('\n'));
@@ -354,11 +394,12 @@ if (!isDry) {
 // the next stretch turned whole to carry on from the bend; its rise at the mean of the grades
 // either side. Written to src/world/levels/venues/spikes5.ts (SPIKES5_ROAD, SPIKES5_RISE).
 const SHORT_OUT = 'src/world/levels/venues/spikes5.ts';
+const SHORT_COURSE = VENUE.name === 'SPIKES';
 // game m along the half-scale course: each stretch kept
 const SHORT_STRETCHES = [[0, 1950], [5300, 7050], [8650, 9990]];
 // m: each connecting bend's radius; deg it turns (- one way, + the other; screen frame, y down)
 const SHORT_BEND_R = 45, SHORT_BEND_DEG = [-60, 60];
-{
+if (SHORT_COURSE) {
   const riseOfPath = path.map((pt, i) => riseAt(i / (path.length - 1)));
   const headingAt = (pts, i) => Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]);
   let road = [], rise = [];

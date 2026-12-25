@@ -82,6 +82,7 @@ import { buildPrescot } from "./prescot.ts";
 import { buildGurston } from "./gurston.ts";
 import { buildHarewood } from "./harewood.ts";
 import { buildLoton } from "./loton.ts";
+import { buildRangiers } from "./rangiers.ts";
 import { dakarStageLevels, DAKAR_STAGES } from "../../dakar.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { EBISOO_LEVEL } from "./drifttrack.ts";
@@ -231,11 +232,13 @@ export const LEVELS: Level[] = [
   // PRESCOT FREE, the second English hill climb (prescot.ts), built on first use
   { id: 'prescot-free', name: 'Prescot Free', _build: buildPrescot } as Level,
   // ?moreclimbs=1: GURSTON FROWN, HAIRWOOD HILL and LOTION PARK, three more English hill climbs
-  // (gurston.ts, harewood.ts, loton.ts), built on first use
+  // (gurston.ts, harewood.ts, loton.ts), and LES DANGLERS, the Swiss championship climb at half
+  // size (rangiers.ts), built on first use
   ...(FIX.moreclimbs ? [
     { id: 'gurston-frown', name: 'Gurston Frown', _build: buildGurston } as Level,
     { id: 'hairwood-hill', name: 'Hairwood Hill', _build: buildHarewood } as Level,
     { id: 'lotion-park', name: 'Lotion Park', _build: buildLoton } as Level,
+    { id: 'les-danglers', name: 'Les Danglers', _build: buildRangiers } as Level,
   ] : []),
   {
     id: 'slidden-hill', name: 'Slidden Hill',
