@@ -186,6 +186,9 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void):
   const old = recordOf(save, event.id), record = nextSeasonOf(save, event);
   const isNewSeason = !!old && old.season < record.season;
   addElement(panel, 'div', seasonWords(record, isNewSeason), 'sub');
+  const info = { save, event, car, record, isNewSeason };
+  // (a short wide screen: START and BACK above the facts, so they stay in view)
+  if (compact) addGo(menu, panel, info, back);
   const facts = addElement(panel, 'div', '', 'picker');
   if (compact) fitShortScreen(panel, facts);
   addRounds(facts, event, isNewSeason ? old! : record);
@@ -196,7 +199,7 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void):
   addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · ' + (carReason(event, car)
     || 'FITS') : 'NONE');
   addMoney(facts, save, event);
-  addGo(menu, panel, { save, event, car, record, isNewSeason }, back);
+  if (!compact) addGo(menu, panel, info, back);
 }
 
 /** What the go button needs. */
@@ -218,9 +221,11 @@ function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): 
   const locked = lockReasonOf(event, save.licences, save.rep);
   const blocked = locked || carReason(event, car) || (!money.paid && save.money < money.fee
     ? 'NEED ' + pounds(money.fee - save.money) : '');
-  addElement(panel, 'div', isCompactMenu() ? 'THE FEE IS PAID ONCE. RESTART KEEPS THE ROUND.'
-    : 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND NEVER HAPPENED. REPAIRS '
-    + 'ARE SETTLED WHEN YOU ACCEPT A ROUND; BETWEEN ROUNDS YOU MAY REPAIR OR UPGRADE.', 'sub');
+  if (!isCompactMenu()) {
+    addElement(panel, 'div', 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND '
+      + 'NEVER HAPPENED. REPAIRS ARE SETTLED WHEN YOU ACCEPT A ROUND; BETWEEN ROUNDS YOU MAY '
+      + 'REPAIR OR UPGRADE.', 'sub');
+  }
   addGoRow(menu, panel, { text: (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
     + 'START ROUND ' + (round + 1) + ' ▶',
   run: () => {

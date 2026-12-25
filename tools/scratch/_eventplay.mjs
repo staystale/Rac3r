@@ -41,7 +41,7 @@ await page.waitForFunction('window.__game && window.__game.menu', null, { timeou
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 900));
 const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1')).save);
-const shot = (name) => page.screenshot({ path: OUT + mode + '-' + name + '.png' });
+const shot = (name) => page.screenshot({ path: OUT + mode + (process.env.TAG || '') + '-' + name + '.png' });
 async function tap(words, wait = 1200) {
   try {
     await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000, noWaitAfter: true });
@@ -90,7 +90,7 @@ await shot('card-before');
 console.log('CARD BEFORE:', await text());
 let was = await saved();
 console.log('START money', was.money, 'rep', was.rep);
-const rounds = Number(process.argv[3]) || (wide ? 1 : 4);
+const rounds = process.argv[3] === '0' ? 0 : Number(process.argv[3]) || (wide ? 1 : 4);
 for (let round = process.env.RESUME ? 4 : 1; round <= rounds; round++) {
   await tap(new RegExp('START ROUND ' + round), 500);
   await raceRound('r' + round);
