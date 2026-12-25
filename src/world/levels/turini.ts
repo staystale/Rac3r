@@ -1,14 +1,16 @@
-// world/levels/turini.ts - COL DE TURINI (one famous WRC stage remade from
-// the map data as the venues are; the Monte-Carlo Rally's night stage). The real Route de Turini
-// (D 2566) from Moulinet up to the col, at half scale (the owner's rule for road stages): ~6 km,
-// 21 hairpins, a climb of ~390 m. The road is traced (tools/turinitrace.mjs -> venues/turini.ts:
-// the same way as Spikes Peak's) and laid as Spikes Peak is: a point-to-point stage (a run-up,
-// the start line, the finish at the col, a stop zone, the loop closed by one ghost segment), the
-// ground rising with the road and falling away beside it (highway/hillground.ts), the road fitted
-// as curves (climbcurves.ts). Dressed as the Alpes-Maritimes: firs, the rock cut, a village at
-// the start, spectators at the hairpins, stones. NO snow or ice is drawn -
-// the weather lays it (Level.snowy biases the plan to snow, as the snow stages; the owner's
-// rule). A NIGHT stage (Level.hour 20.5, when the setup picks no hour and the day clock is on).
+// world/levels/turini.ts - THE BUILDER OF COL DE TURNIP 1 AND 2 (Col de Turini, the Monte-Carlo
+// Rally's night stage, remade from the map data as the venues are): buildTuriniFrom lays one stage
+// from a TuriniSpec (turinirework.ts: the two stages' roads, their rise, run-up, village choice
+// and dressing seed). The road is the real Route de Turini (D 2566) from Moulinet up to the col,
+// at half scale (the owner's rule for road stages), traced (tools/turinitrace.mjs ->
+// venues/turini.ts) and reshaped (venues/turini-rework.ts). Each stage is laid as Spikes Peak is:
+// a point-to-point stage (a run-up, the start line, the finish, a stop zone, the loop closed by
+// one ghost segment), the ground rising with the road and falling away beside it
+// (highway/hillground.ts), the road fitted as curves (climbcurves.ts). Dressed as the
+// Alpes-Maritimes: firs, the rock cut, a village at the start of the first stage, spectators at the
+// hairpins, stones. NO snow or ice is drawn - the weather lays it (Level.snowy biases the plan to
+// snow, as the snow stages; the owner's rule). A NIGHT stage (Level.hour 20.5, when the setup
+// picks no hour and the day clock is on).
 // WHAT IT IS MEANT TO FAIL YOU AT: the hairpins on a narrow road, and ice
 // and snow in the shade (the weather).
 import { createSubtrack, ghostSegment } from '../subtrack.ts';
@@ -38,6 +40,7 @@ const TURINI_HOUR = 20.5;
  * The loose objects that do not lie inside a solid prop (a fir, a rock of the cut, a house).
  * @param cones the loose objects
  * @param props the props
+ * @param sub the stage's road
  * @returns the ones clear of every solid prop
  */
 function awayFromProps(cones: Cone[], props: Prop[], sub: Subtrack): Cone[] {

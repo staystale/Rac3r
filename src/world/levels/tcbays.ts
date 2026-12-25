@@ -1,6 +1,8 @@
 // world/levels/tcbays.ts - THE TEST CENTRE'S PARKING BAYS AS DATA (testcentre.ts): each row of
-// bays is one line of numbers; the bay list (Level.bays), the painted lines and the parked cars
-// are all made from it, so "move that row" is a number change.
+// bays is one line of numbers (BayRow); the bay list (Level.bays: baysOf), the painted lines and
+// the one-way aisles' arrows (paintOf) are made from it, and fillBays names the roster car that
+// stands in some of the bays (the game parks it there when a session starts,
+// ai/trafficParked.ts), so "move that row" is a number change.
 // The AI drivers park by Level.bays (ai/parkPick.ts, parkRoute.ts).
 import { seeded } from './tcgeo.ts';
 import type { Bay, BayKind } from '../bays.ts';

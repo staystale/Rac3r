@@ -1,4 +1,4 @@
-// DECKS OVER THE LIGHT: the decks of the overhead props (a bridge over the motorway, a footbridge),
+// DECKS OVER THE LIGHT: the decks of the overhead props (a bridge, a footbridge, a tunnel's slats),
 // drawn above the cars, which a car's light from below must not reach: a beam or lamp glow under a
 // deck lights the road up to the deck's edge and on past it, never the deck's top (the night
 // layer, render/light.ts, puts the dark back over them). Lamps hang above: their pools still

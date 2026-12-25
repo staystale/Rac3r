@@ -1,5 +1,5 @@
-// The shader program builder for the GPU layers (glground.ts; glpaint.ts and glshade.ts still
-// build their own: fold them in).
+// The shader program builder every GPU layer shares (glground.ts, glpaint.ts, glshade.ts,
+// glfield.ts), and the GLSL they share for wet ground.
 
 /**
  * Compiles and links a WebGL2 shader program.
