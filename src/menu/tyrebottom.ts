@@ -1,6 +1,6 @@
 // menu/tyrebottom.ts - THE TYRE SCREEN'S BOTTOM BAND (?tyrescreens): MY RACK / SHOP / USED TODAY
-// (Story), the conditions, the brand stepper, the tyre stepper, VS and COMPARE THIS, the action
-// and BACK. They are the menu's own buttons (menu/widgets.ts addButton); the band only lays them
+// (Story), the conditions, the brand stepper, the tyre stepper, the action and BACK.
+// They are the menu's own buttons (menu/widgets.ts addButton); the band only lays them
 // out, in two shapes (portrait, landscape).
 import { USE_CONDITIONS } from '../tyreuse.ts';
 import { addButton, addElement } from './widgets.ts';
@@ -18,9 +18,6 @@ export interface BottomView {
   enabled: string[];   // the conditions with something in them
   brand: { words: string; colour: string };
   step: { top: string; words: string };   // "3 OF 12" and the tyre's name
-  vsWords: string;   // ON THE CAR, FACTORY SET, YOUR PICK
-  vsShort: string;   // CAR, FACT., PICK (landscape)
-  canPin: boolean;
   action: { words: string; locked: boolean; extra?: { words: string; locked: boolean } };
 }
 
@@ -30,8 +27,6 @@ export interface BottomCalls {
   condition: (id: string) => void;
   brand: (way: number) => void;
   step: (way: number) => void;
-  vs: () => void;
-  pin: () => void;
   act: () => void;
   extra: () => void;
   back: () => void;
@@ -100,25 +95,12 @@ export function fillBottom(menu: Menu, host: HTMLElement, view: BottomView,
   calls: BottomCalls): void {
   host.innerHTML = '';
   host.className = 'tpn bot ' + shapeOf(view.isTall);
-  const compare = (parent: HTMLElement) => {
-    const words = view.isTall ? view.vsWords : view.vsShort;
-    const versus = addButton(menu, parent, `VS ${words}`, calls.vs);
-    const pin = addButton(menu, parent, view.isTall ? 'COMPARE THIS' : 'VS THIS', calls.pin, '',
-      !view.canPin);
-    if (!view.isTall) {
-      versus.style.flex = '0 0 62px';
-      versus.classList.add('vsbtn');
-      pin.style.flex = '0 0 76px';
-      pin.classList.add('vsbtn');
-    }
-  };
   if (view.isTall) {
     if (view.isStory) addTabs(menu, host, view, calls);
     addConditions(menu, host, view, calls);
     addStepper(menu, host, 'brand', { top: 'BRAND', words: view.brand.words,
       colour: view.brand.colour }, calls.brand);
     addStepper(menu, host, 'tyre', view.step, calls.step);
-    compare(addElement(host, 'div', '', 'row'));
     addActions(menu, addElement(host, 'div', '', 'row'), view, calls);
     return;
   }
@@ -140,6 +122,5 @@ export function fillBottom(menu: Menu, host: HTMLElement, view: BottomView,
   addStepper(menu, stepBox, 'tyre', view.step, calls.step);
   const rest = addElement(second, 'div', '', 'row');
   rest.style.cssText = 'align-items:center;gap:6px';
-  compare(rest);
   addActions(menu, rest, view, calls);
 }

@@ -161,7 +161,7 @@ export function showLicences(menu: Menu, ways: HomeWays): void {
     sub: 'IN THE SCHOOL CAR AT THE TEST CENTRE. RESTARTS ARE FREE.',
     extra: (panelEl) => {
       rowButton(menu, panelEl, 'ADVANCED LICENCE', 'NIGHT · WET · HANDBRAKE · OPTIONAL',
-        () => undefined, 'cat', 'AFTER THE DRIVING LICENCE');
+        () => undefined, 'cat', 'COMING SOON');
       addArdsRow(menu, panelEl, () => showLicences(menu, ways));
     },
   });

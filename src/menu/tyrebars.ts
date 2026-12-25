@@ -1,7 +1,7 @@
 // menu/tyrebars.ts - THE TYRE SCREEN'S TOP BAND (?tyrescreens): the screen's name, the car and the
-// money, the tyre's brand and name, what it is for, its note, the tyre compared with, nine grip
-// bars (the white line is the compared tyre, blue better, red worse), then WEARS, PUNCTURES, BEST
-// HEAT and PRICE or WORN. Returns markup; the numbers are the game's own (cars.ts, tyredata.ts).
+// money, the tyre's brand and name, what it is for, its note, nine grip bars marked 0 to 100 (blue
+// on the surfaces it is made for), then WEARS, PUNCTURES, BEST HEAT and PRICE or WORN. Returns
+// markup; the numbers are the game's own (cars.ts, tyredata.ts).
 import { TYRE_BRANDS, TYRE_SURFS, tyreOf } from '../cars.ts';
 import { USE_SURFACES, USE_WORDS, usesOf } from '../tyreuse.ts';
 import { MENU_COL } from './palette.ts';
@@ -15,7 +15,6 @@ export interface TopModel {
   carName: string;
   money: number | null;   // Story's money (none in Test)
   entry: TyreEntry | null;   // the tyre looked at (none: nothing in this list)
-  rival: { entry: TyreEntry; words: string };
   fits: boolean;
   price: number;   // pounds: the set's price here (shop, used)
   isSold: boolean;
@@ -24,39 +23,29 @@ export interface TopModel {
 
 // the grip bars' scale: this grip is the empty end, and this many grip multipliers fill the track
 const BAR_FROM = 0.4, BAR_SPAN = 1.4;
-// a share under this is "the same" (the bars' colour, the arrows)
-const SAME = 0.005;
 
 const TITLES: Record<TyreMode, string> = { rack: 'TYRE RACK', shop: 'TYRE SHOP',
   used: 'USED TODAY', test: 'TYRES' };
 
-/** @returns the class of a difference: up (better), dn (worse), eq */
-const toneOf = (diff: number, good = 1): string => (Math.abs(diff) < SAME ? 'eq'
-  : diff * good > 0 ? 'up' : 'dn');
-
-/** @returns the bar's fill width, per cent */
+/** @returns the grip's mark, 0 to 100: the bar's fill, per cent */
 const widthOf = (grip: number): number => Math.max(2, Math.min(100, (grip - BAR_FROM)
   / BAR_SPAN * 100));
 
 /** @returns the nine bars' markup */
 function barsHtml(model: TopModel, best: number[]): string {
-  const grips = gripsNow(model.entry!), against = gripsNow(model.rival.entry);
+  const grips = gripsNow(model.entry!);
   return TYRE_SURFS.map(([, words], index) => {
-    const diff = grips[index] / against[index] - 1, percent = Math.round(diff * 100);
-    const fill = diff > SAME ? MENU_COL.good : diff < -SAME ? MENU_COL.bad : MENU_COL.dim;
-    return `<div class="bar${best.includes(index) ? ' best' : ''}"><span class="l">${words}</span>`
-      + `<span class="v ${toneOf(diff)}">${percent > 0 ? '+' : ''}${percent}%</span>`
-      + `<div class="trk"><i style="width:${widthOf(grips[index])}%;background:${fill}"></i>`
-      + `<b style="left:${widthOf(against[index])}%"></b></div></div>`;
+    const mark = Math.round(widthOf(grips[index])), isBest = best.includes(index);
+    return `<div class="bar${isBest ? ' best' : ''}"><span class="l">${words}</span>`
+      + `<span class="v ${isBest ? 'up' : 'eq'}">${mark}</span><div class="trk">`
+      + `<i style="width:${mark}%;background:${isBest ? MENU_COL.good : MENU_COL.dim}"></i>`
+      + `</div></div>`;
   }).join('');
 }
 
-/** @returns a cell that says better or worse with an arrow, or the plain word when the same */
-function compared(words: string, now: number, against: number, good: number): string {
-  const diff = now - against, tone = toneOf(diff, good);
-  const mark = tone === 'up' ? ' ▲' : tone === 'dn' ? ' ▼' : '';
-  return `<b class="${tone}">${words}${mark}</b>`;
-}
+/** @returns a cell with a rate's word: blue where it is good news, red where it is bad */
+const rated = (words: string, rate: number): string =>
+  `<b class="${rate < 0.9 ? 'up' : rate > 1.1 ? 'dn' : 'eq'}">${words}</b>`;
 
 /** @returns SLOW, NORMAL or FAST: how fast a tyre wears (Tyre.wearK) */
 const wearWord = (rate: number): string => (rate < 0.9 ? 'SLOW' : rate > 1.1 ? 'FAST' : 'NORMAL');
@@ -67,14 +56,14 @@ const punctWord = (rate: number): string => (rate < 0.9 ? 'RARE' : rate > 1.1 ? 
 
 /** @returns the four figures under the bars */
 function figuresHtml(model: TopModel): string {
-  const tyre = tyreOf(model.entry!.tyre), other = tyreOf(model.rival.entry.tyre);
+  const tyre = tyreOf(model.entry!.tyre);
   const rate = tyre.wearK ?? 1, punct = tyre.punct ?? 1;
   const heat = tyre.opt ?? [65, 110];
   const last = model.mode === 'shop' || model.mode === 'used'
     ? ['PRICE', `<b class="gold">${pounds(model.price)}</b>`]
     : ['WORN', `<b>${Math.round(meanOf(model.entry!.wear) * 100)}%</b>`];
-  return [['WEARS', compared(wearWord(rate), rate, other.wearK ?? 1, -1)],
-    ['PUNCTURES', compared(punctWord(punct), punct, other.punct ?? 1, -1)],
+  return [['WEARS', rated(wearWord(rate), rate)],
+    ['PUNCTURES', rated(punctWord(punct), punct)],
     ['BEST HEAT', `<b>${heat[0]}-${heat[1]}°</b>`], last]
     .map(([name, value]) => `<div><span class="s">${name}</span>${value}</div>`).join('');
 }
@@ -87,7 +76,7 @@ function headHtml(model: TopModel): string {
     + `<span class="s for">${model.carName}</span>${money}</div>`;
 }
 
-/** @returns the name block: head, brand and name, what it is for, the note, the comparison */
+/** @returns the name block: head, brand and name, what it is for, the note */
 function nameHtml(model: TopModel): string {
   const entry = model.entry!, tyre = tyreOf(entry.tyre);
   const brand = TYRE_BRANDS.find((each) => each.id === tyre.brand)!;
@@ -96,14 +85,11 @@ function nameHtml(model: TopModel): string {
     ? ' · ' + Math.round(meanOf(entry.wear) * 100) + '% WORN' : '';
   const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
   const noFit = model.fits ? '' : ' <span class="dn">· NO FIT</span>';
-  const rival = model.rival.entry, rivalWorn = meanOf(rival.wear);
   return `<div>${headHtml(model)}<div class="nm"><span class="br" style="background:${brand.col}">`
     + `${brand.name}</span><span>${tyre.name.toUpperCase()}</span></div>`
     + `<div class="s"><span class="for">FOR ${uses}</span>${worn}${noFit}${sold}</div>`
     + (model.isTall ? `<div class="s note" style="min-height:19px">${tyre.note ?? ''}</div>` : '')
-    + `<div class="vs s"><span class="tick"></span>`
-    + `${model.isTall ? model.rival.words + ': ' : 'VS '}${tyreOf(rival.tyre).name.toUpperCase()}`
-    + `${rivalWorn > 0 ? ' ' + Math.round(rivalWorn * 100) + '% WORN' : ''}</div></div>`;
+    + '</div>';
 }
 
 /**

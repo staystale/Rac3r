@@ -32,7 +32,7 @@ await context.addInitScript((arg) => {
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
 await page.goto(`${server.url}/?touch=1${LINK}`);
-await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
   .replace(/\s+/g, ' ').slice(0, 1200));
@@ -83,12 +83,12 @@ const drive = () => page.evaluate(async () => {
         window.__near = { along: +(-(dx * cos + dy * sin)).toFixed(1),
           across: +(dx * sin - dy * cos).toFixed(1), you: +Math.hypot(you.vx, you.vy).toFixed(1),
           ai: +Math.hypot(one.car.vx, one.car.vy).toFixed(1), joining: !!you.joining,
-          why: one.drv.state.followWhy, lap: +(game.lap.time || 0).toFixed(1) };
+          why: one.drv.state.followWhy, lap: +(game.lap.lapTime || 0).toFixed(1) };
       }
     }
     // (OFF_S: the car put 9 m to the side of where it is for so many seconds, once, on lap 2)
-    const off = window.__off, now = game.lap.lap * 1000 + (game.lap.time || 0);
-    if (off && !off.from && game.lap.lap === 2 && game.lap.time > 12) {
+    const off = window.__off, now = game.lap.lap * 1000 + (game.lap.lapTime || 0);
+    if (off && !off.from && game.lap.lap === 2 && game.lap.lapTime > 12) {
       off.from = now;
       off.dx = -Math.sin(you.heading) * 9;
       off.dy = Math.cos(you.heading) * 9;
@@ -124,7 +124,7 @@ const state = () => page.evaluate(() => {
     inPits: game.ai.filter((one) => one.drv.state.pit?.phase === 'stopped').length };
 });
 await tap(/^STORY$/);
-await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
+await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 400000 });
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/);
 if (kind === 'ards') {

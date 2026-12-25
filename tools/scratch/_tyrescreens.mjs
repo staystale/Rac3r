@@ -81,14 +81,14 @@ async function open(browser, server, store, scale = 2) {
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); say('PAGE ERROR', String(err)); });
   await page.goto(`${server.url}/?touch=1${QUERY}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   return page;
 }
 const toGarage = async (page) => {
   await press(page, /^STORY$/);
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
-    + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+    + "&& document.querySelector('.hmenu')", null, { timeout: 400000 });
   await page.waitForTimeout(3000);
   await press(page, /^GARAGE/);
 };
@@ -235,8 +235,6 @@ async function flows(page) {
   say('bottom buttons', (await buttons(page)).join(' / '));
   await logNow(page, 'rack: open');
   say('rack: a set that fits found', await until(page, /^FIT ✓/));
-  await step(page, 'rack: compare this', () => press(page, /COMPARE|VS THIS/, '#menu .tpn.bot button'));
-  await step(page, 'rack: vs (cycle)', () => press(page, /^VS /, '#menu .tpn.bot button'));
   await step(page, 'rack: fit', () => press(page, /^FIT ✓/, '#menu .tpn.bot button.go'));
   await step(page, 'rack: sell', () => press(page, /^SELL/, '#menu .tpn.bot button'));
   const zones = await tapZone(page, 5);
@@ -274,7 +272,6 @@ async function flows(page) {
 /** Test: TRY, compare, a condition. */
 async function testFlows(page) {
   await logNow(page, 'test: open');
-  await step(page, 'test: compare this', () => press(page, /COMPARE|VS THIS/, '#menu .tpn.bot button'));
   await step(page, 'test: step', () => arrow(page, 1, 1));
   await step(page, 'test: try', () => press(page, /TRY|NEW SET/, '#menu .tpn.bot button.go'));
   const profile = await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem(
@@ -306,6 +303,13 @@ try {
       await press(page, /TYRE RACK/);
       await page.waitForTimeout(2500);
       if (part === 'shots') {
+        // the lift: the pick moved on, then a picture every 120 ms
+        await arrow(page, 1, 1);
+        await arrow(page, 1, 1);
+        for (let frame = 0; frame < 6; frame++) {
+          await shot(page, 'lift' + frame);
+          await page.waitForTimeout(120);
+        }
         await shot(page, 'rack');
         await press(page, /^SHOP/, '#menu .tpn.bot button');
         await page.waitForTimeout(2500);
@@ -365,7 +369,7 @@ try {
     const page = await open(browser, server, store, 1);
     await press(page, /^STORY$/);
     await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
-      + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+      + "&& document.querySelector('.hmenu')", null, { timeout: 400000 });
     await page.waitForTimeout(4000);
     const zones = () => page.evaluate(() => [...document.querySelectorAll('#menu .htap')].map((z) => {
       const r = z.getBoundingClientRect(), c = getComputedStyle(z);

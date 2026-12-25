@@ -22,12 +22,10 @@ export interface TyreEntry {
   place?: number;   // SPUM's place today (0-3)
 }
 
-/** What narrows and compares: the screen's choices. */
+/** What narrows the list: the screen's choices. */
 export interface TyreChoice {
   condition: string;
   brand: string;
-  vs: 'car' | 'stock' | 'pin';
-  pin: TyreEntry | null;
 }
 
 /** The mean of a set's four tyres' wear (0 new .. 1 gone). */
@@ -87,26 +85,6 @@ export function onTheCar(carId: string, save: StorySave | null,
   }
   const row = ROSTER.find((each) => each.id === carId)!;
   return { tyre: fittedTyre(row, testSet.tyre).id, wear: testSet.wear ?? [0, 0, 0, 0] };
-}
-
-/**
- * The set the grip bars are compared with.
- * @param choice the screen's choices
- * @param carId the model
- * @param onCar the set on the car
- * @returns the set and the words that name it
- */
-export function rivalOf(choice: TyreChoice, carId: string, onCar: TyreEntry):
-  { entry: TyreEntry; words: string; short: string } {
-  if (choice.vs === 'pin' && choice.pin) {
-    return { entry: choice.pin, words: 'YOUR PICK', short: 'PICK' };
-  }
-  if (choice.vs === 'stock') {
-    const row = ROSTER.find((each) => each.id === carId)!;
-    return { entry: { tyre: fittedTyre(row).id, wear: [0, 0, 0, 0] }, words: 'FACTORY SET',
-      short: 'FACT.' };
-  }
-  return { entry: onCar, words: 'ON THE CAR', short: 'CAR' };
 }
 
 /**

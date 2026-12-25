@@ -16,6 +16,10 @@ const SHADOW_PX_PER_TYRE = 1.5;
 // how dark the shadow is
 const SHADOW_ALPHA = 0.35;
 
+// a car's shadow (render/cars.ts, cardamage.ts silhouette): its colour, how dark, and how far it
+// falls along and across the car, sprite px
+const CAR_SHADOW = '#14121c', CAR_ALPHA = 0.3, CAR_OFFSET_PX = 3;
+
 let shadowSprite: HTMLCanvasElement | null = null;
 
 /**
@@ -47,5 +51,27 @@ export function drawStackShadow(ctx: CanvasRenderingContext2D, unit: number, tyr
   ctx.globalAlpha = SHADOW_ALPHA;
   ctx.drawImage(shadowDisc(), (offset - STACK_SIZE / 2) * unit, (offset - STACK_SIZE / 2) * unit,
     size, size);
+  ctx.globalAlpha = 1;
+}
+
+/**
+ * Draws a home rack stack's shadow as the cars parked beside it have theirs: the same colour,
+ * darkness and way; further off the higher the stack is raised.
+ * @param ctx the screen context, at the stack's middle
+ * @param look the shadow's size and place
+ * @param look.radius the stack's radius, screen px
+ * @param look.unit screen px per sprite px
+ * @param look.heading the way the parked cars face, rad
+ * @param look.raisedPx how far the stack is raised, sprite px
+ */
+export function drawRackShadow(ctx: CanvasRenderingContext2D,
+  look: { radius: number; unit: number; heading: number; raisedPx: number }): void {
+  const fall = (CAR_OFFSET_PX + look.raisedPx) * look.unit;
+  const cos = Math.cos(look.heading), sin = Math.sin(look.heading);
+  ctx.globalAlpha = CAR_ALPHA;
+  ctx.fillStyle = CAR_SHADOW;
+  ctx.beginPath();
+  ctx.arc(fall * (cos - sin), fall * (sin + cos), look.radius, 0, Math.PI * 2);
+  ctx.fill();
   ctx.globalAlpha = 1;
 }

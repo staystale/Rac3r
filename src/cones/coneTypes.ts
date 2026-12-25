@@ -34,6 +34,8 @@ export interface Loose {
   tread?: string;   // ?realtyres: a thrown wheel's tread kind (render/treadlook.ts)
   rack?: number;   // the rack set a home's stack stands for (game/hubrack.ts)
   picked?: boolean;   // the stack the TYRE RACK looks at (marked in the scene)
+  liftAt?: number;   // a rack stack picked: raised and turning from this time (wall clock, ms)
+  dropAt?: number;   // ... and let down again from this time
   // the crowd it moves in this step, its index there and the spot it is filed by
   _cs?: number; _ci?: number; _sx?: number; _sy?: number;
   _restX?: number; _restY?: number; _restCk?: number;   // its spot + cell when last at rest

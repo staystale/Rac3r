@@ -8,9 +8,10 @@ import { FIX } from '../core/fixes.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
 import { rackSpots } from '../world/levels/storyhubmap.ts';
 import { homeCarCorners } from '../game/hubcars.ts';
-import { showSets } from '../game/hubrack.ts';
+import { liftStack, showSets } from '../game/hubrack.ts';
 import { addCarTaps, addStackTaps, followView, placeCarTaps, placeStackTaps } from
   './homecartaps.ts';
+import { flickerLengthMs } from './tyreflicker.ts';
 import type { FlickerShape } from './tyreflicker.ts';
 import type { Menu } from '../menu.ts';
 import type { TyreSet } from '../story/save.ts';
@@ -33,6 +34,8 @@ export interface StoryMiddle {
   carOutline: (index: number) => () => FlickerShape;
   /** @returns the outline of the stack at this place */
   stackOutline: (index: number) => () => FlickerShape;
+  /** Raises and turns the stack at this place (none: all down) once the flicker is over. */
+  lift: (index: number | null) => void;
   /** Puts the real rack back and takes the taps off (the screen is going). */
   end: () => void;
 }
@@ -130,6 +133,7 @@ export function createStoryMiddle(menu: Menu, bands: { top: HTMLElement; bottom:
   const end = () => {
     if (isOver) return;
     isOver = true;
+    liftStack(null, 0);
     showSets(null);
     carZones.forEach((zone) => zone.remove());
     stackZones.forEach((zone) => zone.remove());
@@ -152,6 +156,7 @@ export function createStoryMiddle(menu: Menu, bands: { top: HTMLElement; bottom:
     },
     carOutline: (index) => carOutline(menu, index),
     stackOutline: (index) => stackRing(menu, { index, count: stackCount }),
+    lift: (index) => liftStack(index, performance.now() + flickerLengthMs()),
     end,
   };
 }
