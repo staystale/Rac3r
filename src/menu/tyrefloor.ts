@@ -50,19 +50,24 @@ function paintFloor(ctx: CanvasRenderingContext2D, area: DOMRect): void {
   }
 }
 
-/** Draws the car sprite on the floor, whole pixels, nose up (portrait) or to the right. */
+/**
+ * Draws the car sprite on the floor, on whole pixels, its long side along the box's long side
+ * (nose up in portrait, nose to the right in landscape).
+ */
 function paintCar(ctx: CanvasRenderingContext2D, car: { c: HTMLCanvasElement },
   box: { x: number; y: number; w: number; h: number }, isTall: boolean): void {
-  const length = isTall ? box.h : box.w, across = isTall ? box.w : box.h;
-  const scale = Math.max(1, Math.floor(Math.min(length / car.c.width, across / car.c.height)));
+  const isNoseUp = car.c.height >= car.c.width;
+  const turned = isNoseUp !== isTall;
+  const spriteW = turned ? car.c.height : car.c.width;
+  const spriteH = turned ? car.c.width : car.c.height;
+  const scale = Math.max(1, Math.floor(Math.min(box.w / spriteW, box.h / spriteH)));
   ctx.save();
   ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
-  if (isTall) ctx.rotate(-Math.PI / 2);
+  if (turned) ctx.rotate(isTall ? -Math.PI / 2 : Math.PI / 2);
+  const width = car.c.width * scale, height = car.c.height * scale;
   ctx.fillStyle = 'rgba(0,0,0,.35)';
-  ctx.fillRect(-car.c.width * scale / 2 + 4, -car.c.height * scale / 2 + 6,
-    car.c.width * scale, car.c.height * scale);
-  ctx.drawImage(car.c, -car.c.width * scale / 2, -car.c.height * scale / 2,
-    car.c.width * scale, car.c.height * scale);
+  ctx.fillRect(-width / 2 + 4, -height / 2 + 6, width, height);
+  ctx.drawImage(car.c, -width / 2, -height / 2, width, height);
   ctx.restore();
 }
 
@@ -97,7 +102,6 @@ export function paintTestFloor(canvas: HTMLCanvasElement, area: DOMRect,
   const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   ctx.save();
-  ctx.translate(-0, 0);
   ctx.fillStyle = '#2c2a31';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.translate(area.left, area.top);
