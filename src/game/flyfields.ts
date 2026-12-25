@@ -36,8 +36,9 @@ const LIVE_SLICE_MS = 6, COVER_SLICE_MS = 30, CLIMB_CAP_MS = 1000;
 const LINE_AHEAD_S = 0.8;
 // ms the new level's light comes in over the same fields; a trip broken off fades away in
 const LOOK_FADE_MS = 700, DROP_FADE_MS = 380;
-// s of flight before the first strip in the new level's light
-const LOOK_AHEAD_S = 0.4;
+// s of flight before the first strip in the new level's light; s of the old strips that must be
+// left for the landing to be readied before more strips are painted
+const LOOK_AHEAD_S = 0.4, READY_SPARE_S = 1.8;
 // m: past a floor's edge the land is whole (hedges, crowns, the floor's edge band)
 const CLEAR_M = 20, JOIN_CLEAR_M = 150;
 // m from a level the fields are painted at while neither level is near, and how far along the
@@ -47,6 +48,9 @@ const STUDIO_M = 25000, FURTHER_M = 8000;
 const JOIN_LINES = 12;
 // s the live camera takes to slow when the ground ahead of it is not painted yet
 const HOLD_S = 0.5;
+// screens of strips past the place the live camera takes over at (the layer must not slow there;
+// more than STRIPS_KEPT with the half screen under the camera, or the new look never comes in)
+const TAKE_OVER_ROOM = 2;
 const FRAME_MAX_MS = 100;
 
 /** A view: its centre, m. */
@@ -74,8 +78,7 @@ export interface FieldsPlan {
   view: () => Spot;
 }
 
-type Phase = 'ready' | 'climb' | 'cruise' | 'leaving' | 'look' | 'readying' | 'joining' | 'over'
-  | 'landing';
+type Phase = 'ready' | 'climb' | 'cruise' | 'leaving' | 'look' | 'joining' | 'over' | 'landing';
 
 /** A trip under way. */
 interface Trip {
@@ -106,6 +109,9 @@ interface Trip {
   takeOver: number;
   landing: number[];
   isPrepLeft: boolean;
+  /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
+  oldReach: number;
+  isJoined: boolean;
   isPumping: boolean;
   isBroken: boolean;
   isUncovering: boolean;
@@ -145,6 +151,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     layer: createFieldLayer({ size, way: plan.way, speed }, flyView), phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
+    oldReach: 0, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, mostStripMb: 0, mostSheetMb: 0,
@@ -182,7 +189,8 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   path.enter({ x, y0: leg.y0 + dy, land: studio });
   // the first strip of the new look: a little ahead, but before the end of the strips in hand
   const { layer } = one, ahead = layer.placeNow() + one.speed * LOOK_AHEAD_S;
-  const atMost = Math.floor((layer.reach() - size.highM / 2) / size.stepM + 0.5);
+  one.oldReach = layer.reach();
+  const atMost = Math.floor((one.oldReach - size.highM / 2) / size.stepM + 0.5);
   one.firstStrip = one.nextStrip = Math.min(atMost, Math.ceil(ahead / size.stepM));
   layer.beginLook();
   setPhase(one, 'look');
@@ -354,9 +362,10 @@ function stepCovered(one: Trip, dt: number): void {
   if (one.phase === 'look' && place >= coveredFrom(one, one.firstStrip)
     && one.nextStrip - place / one.size.stepM > STRIPS_KEPT) {
     layer.showLook(LOOK_FADE_MS * one.plan.slow);
-    setPhase(one, 'readying');
+    setPhase(one, 'joining');
   }
-  if (one.phase !== 'joining' || place < one.takeOver || !isGroundAhead(one, place)) return;
+  if (one.phase !== 'joining' || layer.isFading() || place < one.takeOver
+    || !isGroundAhead(one, place)) return;
   one.metres = place;
   one.isUncovering = true;
   shared.flyCovers = false;
@@ -441,20 +450,32 @@ function pump(one: Trip): void {
 function work(one: Trip): boolean {
   if (one.phase === 'ready') return workReady(one);
   if (one.phase === 'leaving' || one.phase === 'landing') return false;
-  const here = Math.floor((isLive(one) ? one.metres : one.layer.placeNow()) / one.size.stepM + 0.5);
-  if (isLive(one)) {
-    for (let ahead = 0; ahead <= SHEETS_AHEAD; ahead++) {
-      if (one.path.isWhole(here + ahead)) continue;
-      one.path.paint(here + ahead);
-      return true;
-    }
-    if (one.phase !== 'cruise' && one.phase !== 'climb') return false;
+  if (isLive(one)) return workLive(one);
+  const here = Math.floor(one.layer.placeNow() / one.size.stepM + 0.5);
+  if (one.isJoined) return workJoined(one, here);
+  const isShort = one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_KEPT + 1;
+  // (the first strip of the new look, then the landing while the old strips last, then the rest)
+  const isSpare = one.phase === 'look' && one.nextStrip > one.firstStrip
+    && one.oldReach - one.layer.placeNow() > READY_SPARE_S * one.speed * one.plan.slow;
+  return isShort && !isSpare ? paintStrip(one) : workReadying(one);
+}
+
+/** Paints the first ground sheet missing among so many from a place on; false: none is. */
+function paintAhead(one: Trip, first: number, count: number): boolean {
+  for (let index = first; index < first + count; index++) {
+    if (one.path.isWhole(index)) continue;
+    one.path.paint(index);
+    return true;
   }
-  if (one.phase === 'joining') return workJoined(one, here);
-  const wanted = isLive(one) ? STRIPS_AHEAD + 1 : STRIPS_KEPT + 1;
-  const first = Math.max(here, one.firstStrip);
-  if (one.nextStrip - first <= wanted) return paintStrip(one);
-  return one.phase === 'readying' && !one.layer.isFading() && workReadying(one);
+  return false;
+}
+
+/** Between live frames: the ground ahead, then (over the level left) the first strips. */
+function workLive(one: Trip): boolean {
+  const here = Math.floor(one.metres / one.size.stepM + 0.5);
+  if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
+  if (one.phase === 'over') return false;
+  return one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_AHEAD + 1 && paintStrip(one);
 }
 
 /** The climb's tiles, and the sheets its top and its first metres show. */
@@ -467,16 +488,12 @@ function workReady(one: Trip): boolean {
 
 /** Past the join: the strips to where the live camera takes over, and the ground it needs. */
 function workJoined(one: Trip, here: number): boolean {
-  const { size, path } = one, room = one.speed * 2;
-  if (one.nextStrip * size.stepM < Math.max(one.takeOver, one.layer.placeNow())
-    + size.highM / 2 + room) return paintStrip(one);
-  const first = Math.max(here, Math.floor(one.takeOver / size.stepM + 0.5));
-  for (let ahead = 0; ahead <= SHEETS_AHEAD + 1; ahead++) {
-    if (path.isWhole(first + ahead)) continue;
-    path.paint(first + ahead);
-    return true;
-  }
-  return false;
+  const { size } = one, needed = Math.max(one.takeOver, one.layer.placeNow())
+    + size.highM * (0.5 + TAKE_OVER_ROOM);
+  if (one.nextStrip * size.stepM < needed
+    && one.nextStrip - Math.max(here, one.firstStrip) <= STRIPS_AHEAD) return paintStrip(one);
+  const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
+  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2);
 }
 
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
@@ -509,6 +526,7 @@ function workReadying(one: Trip): boolean {
   if (flyPrep.step(COVER_SLICE_MS)) return true;
   flyPrep.finish(one.phaseMs, false);
   layJoin(one);
+  one.isJoined = true;
   return true;
 }
 
@@ -543,5 +561,4 @@ function layJoin(one: Trip): void {
     land: joinedLand(leg.land!, first, land, second, way) });
   one.homeMetres = path.metresAt(home.y);
   one.takeOver = path.metresAt(second.y) + size.highM / 2 + CLEAR_M;
-  setPhase(one, 'joining');
 }

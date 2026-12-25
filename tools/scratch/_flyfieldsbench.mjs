@@ -63,8 +63,39 @@ function arm() {
   })).observe(document.body, { childList: true });
 }
 
+/** PROFILE=1: what ran in the longest task after the level change: the time under each function. */
+function printLongest(profile, origin, tasks, swapAt) {
+  const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0];
+  const nodes = new Map(profile.nodes.map((node) => [node.id, node])), parents = new Map();
+  for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
+  const under = new Map();
+  let now = 0;
+  profile.samples.forEach((id, index) => {
+    now += profile.timeDeltas[index] / 1000;
+    const at = origin + now;
+    if (at < start || at > start + long) return;
+    const seen = new Set();
+    for (let each = id; each; each = parents.get(each)) {
+      const { functionName: name, lineNumber } = nodes.get(each).callFrame, key = `${name}:${lineNumber}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      under.set(key, (under.get(key) || 0) + profile.timeDeltas[index] / 1000);
+    }
+  });
+  console.log(`  longest task after the swap: ${long} ms at ${start}; under it: `
+    + [...under].sort((one, two) => two[1] - one[1]).slice(0, 34)
+      .map(([name, ms]) => `${name} ${Math.round(ms)}`).join(', '));
+}
+
 /** Presses a button, waits until the fly is over, prints what it cost. */
-async function fly(page, label, button) {
+async function fly(page, label, button, client) {
+  let origin = 0;
+  if (process.env.PROFILE) {
+    await client.send('Profiler.enable');
+    await client.send('Profiler.setSamplingInterval', { interval: 1000 });
+    await client.send('Profiler.start');
+    origin = await page.evaluate(() => performance.now());
+  }
   await page.evaluate(() => { Object.assign(window.__log, { frames: [], tasks: [], marks: [] }); });
   await page.locator('#menu button', { hasText: button }).first().click();
   await page.waitForTimeout(1500);
@@ -78,6 +109,10 @@ async function fly(page, label, button) {
   const gaps = frames.filter(([now]) => now >= from && now <= until).map((row) => row[1])
     .sort((one, two) => one - two);
   const swapAt = marks.find((one) => one[1] === 'level')[0];
+  if (process.env.PROFILE) {
+    const { profile } = await client.send('Profiler.stop');
+    printLongest(profile, origin, tasks, swapAt);
+  }
   const swap = tasks.filter(([start, long]) => start <= swapAt && start + long >= swapAt - 400);
   console.log(`${label}: ${until - from} ms, ${gaps.length} frames, median `
     + `${Math.round(gaps[gaps.length >> 1])}, p95 ${Math.round(gaps[Math.floor(gaps.length * 0.95)])}, `
@@ -108,9 +143,9 @@ for (const seed of SEEDS) for (const [width, height] of SIZES) {
   await page.evaluate(arm);
   const track = await page.evaluate(() => window.__game.level.id);
   const label = `x${CPU} ${width}x${height} seed ${seed} ${track}`;
-  await fly(page, label + ' STORY', /^STORY$/);
+  await fly(page, label + ' STORY', /^STORY$/, client);
   await page.waitForTimeout(4000);
-  await fly(page, label + ' MAIN MENU', /MAIN MENU/);
+  await fly(page, label + ' MAIN MENU', /MAIN MENU/, client);
   await context.close();
 }
 console.log(errors.length ? 'PAGE ERRORS ' + errors.join('\n') : 'page errors: 0');

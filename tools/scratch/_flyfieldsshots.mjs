@@ -228,9 +228,18 @@ async function report(page, label) {
 
 /** Screenshots back to back until the fly is over; those far from a change of phase thinned out. */
 async function film(page) {
-  const shots = [];
+  const shots = [], began = Date.now(), most = (Number(env.FILM_S) || 240) * 1000;
+  let last = '';
   for (let isOn = true; isOn;) {
     const now = await stats(page);
+    if (now.phase !== last) {
+      last = now.phase;
+      console.log(`  film ${Date.now() - began} ms, ${shots.length} shots: ${last} ${Math.round(now.metres)} m`);
+    }
+    if (Date.now() - began > most) {
+      console.log('FILM NOT OVER ' + JSON.stringify(now));
+      break;
+    }
     shots.push({ ...now, picture: await page.screenshot({ type: 'jpeg', quality: 80 }) });
     isOn = !!now.phase || shots.length < 5;
   }
@@ -281,7 +290,7 @@ const phaseIs = (page, name) => page.waitForFunction((wanted) =>
 async function safety(size, seed, label) {
   const { page, context } = await open(size, seed, '');
   await tap(page, 1);
-  for (const name of ['cruise', 'readying', 'over']) {
+  for (const name of ['cruise', 'joining', 'over']) {
     await phaseIs(page, name);
     for (const part2 of [0.35, 0.6, 0.8]) await page.touchscreen.tap(size[0] / 2, size[1] * part2);
   }
@@ -291,7 +300,7 @@ async function safety(size, seed, label) {
     await page.evaluate(() => !!document.querySelector('.hmenu')));
   await report(page, label + '-taps');
   await tap(page, -1);
-  await phaseIs(page, 'readying');
+  await phaseIs(page, 'joining');
   const hide = (isHidden) => page.evaluate((value) => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
     document.dispatchEvent(new Event('visibilitychange'));
