@@ -1,5 +1,6 @@
-// tools/thumbart/scenes3.mjs - hill climbs, the drift track and the Test Centre: Spikes Peak,
-// Shelsley, Prescot, Gurston, Hairwood, Lotion Park, Les Danglers, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
+// tools/thumbart/scenes3.mjs - hill climbs, the drift tracks and the Test Centre: Spikes Peak,
+// Shelsley, Prescot, Gurston, Hairwood, Lotion Park, Les Danglers, Slidden Hill, Ebisoo, Mayhem,
+// Test Centre. 96 x 60 px, flat colour, few elements.
 import {
   newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, crowd, bale, cone,
   RIM,
@@ -144,6 +145,47 @@ export function drawEbisoo() {
 }
 
 /**
+ * Mayhem Sportsland: a floodlit drift course at dusk, the long concrete wall the cars slide along,
+ * scraped with tyre marks, and smoke still hanging over the bend.
+ * @returns the picture
+ */
+export function drawMayhem() {
+  const pic = newPicture();
+  skyBands(pic, ['#2a2450', '#5a3468', '#a8486a', '#ee8656'], [8, 16, 23, 30]);
+  hill(pic, [[0, 27], [22, 23], [46, 28], [70, 22], [96, 26]], '#3a2c50', '#54406a', 60);
+  // the grandstand: a roof, the crowd under it
+  pic.outlined((layer) => layer.rect(8, 22, 34, 3, '#d8d4c8'), RIM);
+  pic.rect(10, 25, 30, 9, '#2a2434');
+  crowd(pic, 12, 30, 13, 2);
+  crowd(pic, 11, 34, 14, 2);
+  // two floodlight masts, lit
+  for (const mast of [52, 86]) {
+    pic.rect(mast, 12, 1, 24, '#17121d');
+    pic.outlined((layer) => layer.rect(mast - 3, 9, 7, 3, '#fff4c0'), RIM);
+  }
+  hill(pic, [[0, 35], [96, 35]], '#4e6a46', '#6a8858', 60);
+  // the bend sweeping from the left round to the front right
+  const road = [[4, 42], [44, 42], [68, 44], [80, 49], [78, 57]];
+  ribbon(pic, road, { road: '#383c48', edge: null, rim: '#e8e8e0' }, (y) => (y > 46 ? 10 : 8));
+  // the wall on its outside: pale concrete, a dark top gap, tyre scrapes
+  const wall = [[0, 36], [46, 36], [72, 38], [88, 44], [91, 58]];
+  pic.path(wall, RIM, 5);
+  pic.path(wall, '#c8c4b8', 3);
+  for (const [x, y, wide] of [[30, 36, 9], [48, 37, 8], [63, 38, 7]]) {
+    pic.rect(x, y, wide, 1, '#4a4650');
+  }
+  // drift lines, and the smoke they left
+  pic.path([[10, 41], [44, 41], [66, 43], [76, 48]], '#1e2028', 1);
+  pic.path([[8, 44], [44, 44], [63, 46], [72, 50]], '#1e2028', 1);
+  for (const [x, y, size] of [[58, 40, 4], [63, 38, 5], [69, 41, 4], [74, 45, 3]]) {
+    pic.ellipse(x, y, size, size, '#b8b0c4');
+    pic.ellipse(x - 1, y - 1, size - 1, size - 1, '#dcd6e2');
+  }
+  for (const [x, y] of [[40, 53], [48, 54], [56, 56]]) cone(pic, x, y);
+  return pic;
+}
+
+/**
  * The Test Centre: a learner site on a grey morning, cones, bay lines, a zebra crossing and beacon.
  * @returns the picture
  */
@@ -255,7 +297,10 @@ export function drawRangiers() {
   skyBands(pic, ['#7aa8d8', '#9cc4e8', '#c4dcf0'], [9, 18, 26]);
   cloud(pic, 64, 6, 18);
   hill(pic, [[0, 30], [30, 22], [66, 18], [96, 24]], '#3a5e3a', '#4e7a48', 60);
-  for (const x of [4, 12, 20, 30, 40, 54, 66, 76, 86, 92]) pine(pic, x, 32 - (x % 7), 7);
+  const spruce = { body: '#1c4034', dark: '#122c24', lit: '#346a54', tip: null };
+  for (const x of [4, 12, 20, 30, 40, 54, 66, 76, 86, 92]) {
+    pine(pic, x, 37 - (x % 4), 1 + (x % 3 ? 1 : 0), spruce);
+  }
   hill(pic, [[0, 38], [40, 34], [96, 36]], '#5a9a48', '#78b860', 60);
   const road = [[8, 58], [40, 54], [74, 50], [60, 46], [30, 44], [42, 40], [70, 37], [88, 32]];
   ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, (y) => (y > 44 ? 4 : 3));

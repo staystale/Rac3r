@@ -42,6 +42,7 @@ export const PICTURES = {
   'les-danglers': three.drawRangiers,
   'slidden-hill': three.drawSliddenHill,
   'ebisoo': three.drawEbisoo,
+  'mayhem-drift': three.drawMayhem,
   'testcentre': three.drawTestCentre,
   'lab': four.drawLab,
   'bowling-alley': four.drawBowlingAlley,
@@ -59,5 +60,7 @@ export const PICTURES = {
 
 export const ALSO = {
   'turini-2': ['turini-1'],
+  // the drift layout of the same tarmac
+  'slidden-hill': ['slidden-drift'],
   'dakar-1': ['dakar-2', 'dakar-3', 'dakar-4', 'dakar-5', 'dakar-6'],
 };

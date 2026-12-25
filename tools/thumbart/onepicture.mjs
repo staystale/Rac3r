@@ -13,6 +13,8 @@ export const SAME_TRACK = {
   'dakar-5': 'dakar', 'dakar-6': 'dakar',
   // the Wembley tracks: one design, the oval image (owner 12-16)
   wobbly: 'wobbly', 'sst-wobbly': 'wobbly', oldwobbly: 'wobbly',
+  // Slidden Hill's rallycross and drift layouts
+  'slidden-hill': 'slidden', 'slidden-drift': 'slidden',
   // the Knobhill menu entry and its circuit
   knobhill: 'knobhill', 'knobhill-circuit': 'knobhill',
 };
