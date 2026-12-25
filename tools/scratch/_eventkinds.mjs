@@ -5,7 +5,7 @@
 // Pictures at 390x844 and 844x390 of the card, the grid, the results and the card after go to
 // tools/scratch/eventkinds/.   CHECK_PORT=8191 node tools/scratch/_eventkinds.mjs EVENTID [ards]
 import { mkdirSync } from 'node:fs';
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const OUT = new URL('./eventkinds/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const eventId = process.argv[2] || 'mud-monday', withArds = process.argv[3] === 'ards';
@@ -35,7 +35,7 @@ console.log('EVENT', eventId, 'CAR', JSON.stringify(car));
 const UP = { width: 390, height: 844 }, WIDE = { width: 844, height: 390 };
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + (withArds ? 'ards ' : '') + 'storypaint hwbonus homeclock worldweather').split(' ')
-  .map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0';
+  .map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0' + extraQuery();
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1500000);
 const server = await startServer();
@@ -44,7 +44,7 @@ const save = { v: 1, diff: 'game', money: 20000, rep: Math.max(30, event.rep), l
   ? ['driving'] : ['driving'], owned: [{ id: 'c1', carId: car.carId, condition: 'good',
     levels: car.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
   market: { seed: 4242, bought: [], saved: [] } };
-const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true });
+const context = await browser.newContext({ viewport: process.env.HELD_WIDE ? WIDE : UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;
   localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
@@ -60,6 +60,12 @@ const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerTe
 const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1')).save);
 // a picture at both sizes, then back to the phone-upright one
 async function shot(name) {
+  if (process.env.HELD_WIDE) {
+    console.log(name, 'buttons on screen:', await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((el) => el.offsetParent)
+      .map((el) => `${el.innerText.replace(/\s+/g, ' ').slice(0, 24)} ${Math.round(el.getBoundingClientRect().top)}-${Math.round(el.getBoundingClientRect().bottom)}`).join(' | ')));
+    await page.screenshot({ path: OUT + eventId + '-held-' + name + '.png' });
+    return;
+  }
   for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
     await page.setViewportSize(size);
     await page.waitForTimeout(700);
