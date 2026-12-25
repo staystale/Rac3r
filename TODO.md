@@ -7,6 +7,8 @@
 - [ ] MIDNIGHT MEETUP (testlist elusive): 23:45 to 00:15 on the game clock, first in the list, double pay
 - [ ] EVENTS THAT START NOW (testlist storyevents): grass track, hill climb, rally, rallycross, folk race, track day
 - [ ] ROLL CAGE WEIGHT (testlist cageweight): BODY 4 and up on a Pollo 6R
+- [ ] TRAFFIC MAKES WAY (testlist moveover): a police chase on a motorway, a dual carriageway and the single-lane road; police after a weaving drunk
+- [ ] EVENTS MENU (testlist storyevents): by rep, greyed bigger events, NO SUITABLE CAR, the cups; the MOVING UP pop-up at 100 rep
 - [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
 - [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
 - [ ] STORY CHAMPIONSHIPS (testlist storyevents, needs ards=1 on the link until the ARDS test is built): enter a series, race it round by round
