@@ -11,9 +11,9 @@ export const WEIGHTS = { line: 25, angle: 25, style: 50 };
 // style's parts, shares of its weight: speed, commitment (the share of the run spent drifting),
 // smoothness (no hunting of the angle)
 const STYLE_SHARE = { speed: 0.4, commit: 0.3, smooth: 0.3 };
-// the deductions (points): a zone STRAIGHTENED (the angle dropped inside it at speed), a SWING (a
-// spin begun and caught), a second of WHEEL OFF the course, a CLIP MARKER hit (the car on the
-// cones)
+// the deductions (percent of what the run earned): a zone STRAIGHTENED (the angle dropped inside
+// it at speed), a SWING (a spin begun and caught), a second of WHEEL OFF the course, a CLIP MARKER
+// hit (the car on the cones)
 export const DEDUCT = { straighten: 3, swing: 5, offPerS: 1, offMax: 10, marker: 2 };
 // the angle (rad) and speed (m/s, 30 km/h: the course's bends are R 22 to 40 m) from which the
 // car counts as drifting
@@ -113,15 +113,17 @@ interface Read {
 
 /**
  * Advances the stage pointer: a stage ends when the car's place has passed it; in the order only.
+ * Only a drifting car clips a stage: driven round with grip, the right line earns nothing.
  * @param judge the reading
  * @param read the car
+ * @param sliding the car is drifting
  */
-function stageStep(judge: Judge, read: Read): void {
+function stageStep(judge: Judge, read: Read, sliding: boolean): void {
   const stages = judge.stages!;
   if (judge.stage >= stages.length) return;
   const stage = stages[judge.stage], gap = lapGap(read.along, stage.at, read.lap);
   if (Math.abs(gap) <= STAGE_WINDOW_M) {
-    stage.best = Math.min(stage.best, Math.abs(read.lateral - stage.lateral));
+    if (sliding) stage.best = Math.min(stage.best, Math.abs(read.lateral - stage.lateral));
   } else if (gap > STAGE_WINDOW_M) {
     stage.done = true;
     judge.stage++;
@@ -173,7 +175,7 @@ export function judgeStep(judge: Judge, event: DriftEvent, read: Read, dt: numbe
   if (read.spun && !judge.wasSpun) judge.swings++;
   judge.wasSpun = read.spun;
   if ((read.edgeM ?? -1) > 0) judge.offS += dt;
-  stageStep(judge, read);
+  stageStep(judge, read, sliding);
   zoneStep(judge, event, read, dt, sliding);
   if (sliding) {
     judge.slideS += dt;
@@ -212,14 +214,19 @@ export function splitOf(judge: Judge, event: DriftEvent): Split {
   const commit = Math.min(1, judge.slideS / Math.max(1, judge.timeS) / FULL_SHARE);
   const rate = judge.slideS > 0 ? judge.roughSum / judge.slideS : 0;
   const smooth = judge.slideS > 0 ? falloff(rate / 1, SMOOTH_FROM, SMOOTH_TO) : 0;
-  const style = STYLE_SHARE.speed * speed + STYLE_SHARE.commit * commit
-    + STYLE_SHARE.smooth * smooth;
+  // (speed and smoothness are read while drifting: they pay by how much of the run that was, so one
+  // short slide does not earn them for the lap)
+  const style = commit * (STYLE_SHARE.speed * speed + STYLE_SHARE.commit
+    + STYLE_SHARE.smooth * smooth);
   const line = WEIGHTS.line * lineSum / count, angle = WEIGHTS.angle * angleSum / count;
   const styled = WEIGHTS.style * style;
-  const deduct = DEDUCT.straighten * judge.zones.filter((zone) => zone.straight).length
+  const faults = DEDUCT.straighten * judge.zones.filter((zone) => zone.straight).length
     + DEDUCT.marker * judge.zones.filter((zone) => zone.marker).length
     + DEDUCT.swing * judge.swings + Math.min(DEDUCT.offMax, DEDUCT.offPerS * judge.offS);
-  const total = Math.max(0, Math.min(100, line + angle + styled - deduct));
+  // (a fault costs a share of what the slides earned: it can never wipe out a run that did drift)
+  const earned = line + angle + styled;
+  const deduct = earned * Math.min(100, faults) / 100;
+  const total = Math.max(0, Math.min(100, earned - deduct));
   return { line: Math.round(line), angle: Math.round(angle), style: Math.round(styled),
     deduct: Math.round(deduct), total: Math.round(total) };
 }

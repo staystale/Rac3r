@@ -12,6 +12,11 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'driftscore', added: '2026-12-25', name: 'Drift events: only sliding scores',
+    where: 'Test mode, DRIFT: any of the drift tracks',
+    try: 'Drive a run gripping round neatly, then one with real slides through the bends. Try an '
+      + 'ordinary road car too: it may enter.',
+    wrong: 'Points for a clean lap with no slides, or a well drifted run scoring next to nothing.' },
   {
     id: 'getawaylead',
     added: '2026-12-25',

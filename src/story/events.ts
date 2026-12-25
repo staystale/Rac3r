@@ -51,8 +51,11 @@ export const POOL_SPREAD = 0.2;
 // owner tunes by phone); a stage kind runs its one pass
 const ROUND_SECONDS = 210, ROUND_SPEED_METRES_PER_SECOND = 22;
 const LAPS_MIN = 2, LAPS_MAX = 10;
-// the series fee: this share of the first-place total, rounded to MONEY_STEP, at least FEE_MIN
-const FEE_SHARE = 0.2, MONEY_STEP = 5, FEE_MIN = 10;
+// the series fee: a share of the first-place total that climbs with rep, from the first at rep 0 to
+// the second at FEE_REP_TOP (cheap to enter early, dear late), rounded to MONEY_STEP, at least
+// FEE_MIN
+const FEE_SHARE_START = 0.08, FEE_SHARE_TOP = 0.25, FEE_REP_TOP = 1000;
+const MONEY_STEP = 5, FEE_MIN = 10;
 // the series bonus on the last round, as a multiple of the first prize (owner 12-24)
 const BONUS_TIMES = 1.5;
 
@@ -260,6 +263,16 @@ export function lapsOf(event: StoryEvent, venueId: string): number {
 export interface EventMoney { field: number; pay: Payout | null; fee: number; bonus: number }
 
 /**
+ * The entry fee as a share of a series' first-place total.
+ * @param rep the rep the event is dealt at
+ * @returns FEE_SHARE_START at rep 0, climbing evenly to FEE_SHARE_TOP
+ */
+function feeShareAt(rep: number): number {
+  const climbed = Math.max(0, Math.min(1, rep / FEE_REP_TOP));
+  return FEE_SHARE_START + (FEE_SHARE_TOP - FEE_SHARE_START) * climbed;
+}
+
+/**
  * An event's money: the one payout rule at the rep it opens at or the rep you have, the series
  * fee once, the series bonus on the last round.
  * @param event the event
@@ -268,9 +281,10 @@ export interface EventMoney { field: number; pay: Payout | null; fee: number; bo
  */
 export function eventMoney(event: StoryEvent, rep: number): EventMoney {
   if (!event.rivals) return { field: 0, pay: null, fee: 0, bonus: 0 };
-  const pay = payoutOf(Math.max(rep, event.rep), event.rivals + 1), first = pay.ladder[0];
+  const dealt = Math.max(rep, event.rep);
+  const pay = payoutOf(dealt, event.rivals + 1), first = pay.ladder[0];
   const total = first * Math.max(1, event.venues.length);
-  const fee = Math.max(FEE_MIN, Math.round(total * FEE_SHARE / MONEY_STEP) * MONEY_STEP);
+  const fee = Math.max(FEE_MIN, Math.round(total * feeShareAt(dealt) / MONEY_STEP) * MONEY_STEP);
   return { field: event.rivals + 1, pay, fee, bonus: Math.round(first * BONUS_TIMES
     / MONEY_STEP) * MONEY_STEP };
 }
