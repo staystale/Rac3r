@@ -1,5 +1,6 @@
 // ai/trafficPhys.ts: how a highway traffic car is moved once it has decided: carried along its
 // lane line (kinematic, out of view) or driven by the same physics as every car.
+import { FIX } from "../core/fixes.ts";
 import { clampOff, clampWeave, weaveOff } from "./trafficQuirk.ts";
 import { handOf, latOf } from "./trafficCtx.ts";
 import type { TrafficCtx } from "./trafficCtx.ts";
@@ -51,7 +52,9 @@ function takeOverFromPhysics(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): 
  * @returns the offset, m
  */
 function carriedOffset(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv): number {
-  const line = clampOff(slot, env, slot.laneOff + weaveOff(slot, env));
+  // (?moveover: its edge too - a tuck in for an emergency vehicle)
+  const line = clampOff(slot, env, slot.laneOff + weaveOff(slot, env)
+    + (FIX.moveover ? slot.edge ?? 0 : 0));
   if (slot.kOff == null) return line;
   const maxStep = latOf(ctx, slot) * env.dt;
   return slot.kOff + Math.max(-maxStep, Math.min(maxStep, line - slot.kOff));

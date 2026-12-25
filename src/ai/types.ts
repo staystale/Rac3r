@@ -475,6 +475,9 @@ export interface TrafficCar {
   // hard shoulder (ai/trafficYield.ts)
   yieldT?: number;
   edge?: number;
+  // ?moveover: what it does for a gap on its left (1 speeds up, -1 eases off), s to its next choice
+  wayMode?: number;
+  wayT?: number;
   // when each driver flashed it - you, a racer (sim s, the last 20 s)
   flashBy?: Map<object, number[]>;
   // the station (its road s) it has passed or chosen (one roll a station)

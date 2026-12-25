@@ -10,7 +10,7 @@ import { paceOf, stepQuirk } from "./trafficQuirk.ts";
 import { carryKinematic, drivePhysics } from "./trafficPhys.ts";
 import { driveBroken, mayBreak } from "./trafficBreak.ts";
 import { driveSpeeder } from "./trafficSpeeder.ts";
-import { edgeOver, isYielding, yieldSlowing } from "./trafficYield.ts";
+import { edgeOver, isYielding, tuckOncoming, wayPace, yieldSlowing } from "./trafficYield.ts";
 import { driveFuelStop } from "./trafficFuel.ts";
 import { drivePolice } from "./trafficPolice.ts";
 import { driveTrip, signalTrip, tripSlowing } from "./trafficTrips.ts";
@@ -25,8 +25,9 @@ const MEET_T = 3, MEET_BRAKE = 0.5, MEET_EDGE_M = 0.8;
 const EDGE_SIGNAL_M = 0.3;
 
 /** SPEED: cruise, or follow the car ahead; hard braking when a collision is close. */
-function speedTarget(ctx: TrafficCtx, slot: TrafficCar, lead: TrafficEnt | null, gap: number) {
-  let vTarget = slot.vWant, brakeX = 0;
+function speedTarget(ctx: TrafficCtx, slot: TrafficCar, lead: TrafficEnt | null, gap: number,
+  boost = 1) {
+  let vTarget = slot.vWant * boost, brakeX = 0;
   const dir = slot.dir ?? 1;
   if (dir < 0) slot.bias = 0;
   if (lead && dir < 0 && dir * lead.v < 0) {
@@ -56,6 +57,35 @@ function speedTarget(ctx: TrafficCtx, slot: TrafficCar, lead: TrafficEnt | null,
   return { vTarget, brakeX };
 }
 
+/**
+ * The lane decisions of a car's step (the other way's traffic changes lane as ours does past a
+ * central reservation, and keeps its lane on a road with none).
+ * @param ctx the traffic
+ * @param slot the car
+ * @param env the step's road
+ * @param lead the car ahead, or null
+ * @param gap m to it
+ * @returns the road it drives on this step
+ */
+function stepLanes(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv, lead: TrafficEnt | null,
+  gap: number): DriveEnv {
+  if ((slot.dir ?? 1) > 0) {
+    laneDecisions(ctx, slot, env, lead, gap);
+    crossLanes(ctx, slot, env);
+    leanAway(slot, env);
+    // (in the nearside lane, edged toward the hard shoulder - ai/trafficYield.ts)
+    return edgeOver(slot, env, ctx.level!._cfg.shoulder, isYielding(slot, env));
+  }
+  if (FIX.bothways && geo(ctx).median != null) {
+    laneDecisions(ctx, slot, env, lead, gap);
+    crossLanes(ctx, slot, env);
+  } else if (FIX.moveover && geo(ctx).median == null) {
+    // (a two-way road's oncoming car keeps in to its own side for an emergency vehicle coming)
+    tuckOncoming(slot, env);
+  }
+  return env;
+}
+
 /** One traffic car's step: decide (lane, lean, speed), then carry it or drive it. */
 export function driveOne(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
   const car = slot.car;
@@ -77,24 +107,17 @@ export function driveOne(ctx: TrafficCtx, slot: TrafficCar, env: DriveEnv) {
     return;
   }
   const { lead, gap } = findLead(slot, env.ents);
-  // (the other way's traffic changes lane as ours does past a central reservation, and keeps its
-  // lane on a road with none)
-  if ((slot.dir ?? 1) > 0) {
-    laneDecisions(ctx, slot, env, lead, gap);
-    crossLanes(ctx, slot, env);
-    leanAway(slot, env);
-    // (in the nearside lane, edged toward the hard shoulder - ai/trafficYield.ts)
-    env = edgeOver(slot, env, ctx.level!._cfg.shoulder, isYielding(slot, env));
-  } else if (FIX.bothways && geo(ctx).median != null) {
-    laneDecisions(ctx, slot, env, lead, gap);
-    crossLanes(ctx, slot, env);
-  }
+  env = stepLanes(ctx, slot, env, lead, gap);
   stepQuirk(slot, env.dt);
-  const target = speedTarget(ctx, slot, lead, gap), brakeX = target.brakeX;
+  // (an emergency vehicle behind: a gap on its left by speeding up or easing off,
+  // ai/trafficYield.ts)
+  const way = FIX.moveover ? wayPace(ctx, slot, env, lead, gap) : null;
+  const target = speedTarget(ctx, slot, lead, gap, way ? way.boost : 1), brakeX = target.brakeX;
   // (asked over with the lane on its left taken alongside, it eases off to drop in
   // behind - ai/trafficYield.ts)
   // (and one that cannot get across to its exit in time eases off for a gap - 1 with no trip)
-  const vTarget = target.vTarget * yieldSlowing(slot) * tripSlowing(slot) * paceOf(slot, env.ents);
+  const slowing = way ? Math.min(way.ease, yieldSlowing(slot)) : yieldSlowing(slot);
+  const vTarget = target.vTarget * slowing * tripSlowing(slot) * paceOf(slot, env.ents);
   // ---- LOD (MEASURED, tools/_tfprof: applyGround alone is ~17 us per car-step,
   // 18 cars = 0.57 ms a step = a phone frame's budget gone): a car OUT OF VIEW and > PHYS_NEAR
   // m from every real car (you, the AI) is KINEMATIC — the same decisions, then carried

@@ -554,6 +554,13 @@ export const FIX = {
   // lock treats the ARDS race licence as held, so the circuit championships can be raced in a
   // normal save; the rep locks and every other lock are unchanged; off, ARDS is never held
   ards: atLoad('ards'),
+  // ?moveover=1: traffic makes way for a chasing police car better (ai/trafficYield.ts; ready for
+  // ambulances and fire engines): a car in its lane with no gap on its left speeds up or eases off
+  // for one, whichever is sooner; one in a nearside lane with little or no hard shoulder slows and
+  // tucks to its nearside; the distance they notice it at grows with its closing speed; oncoming
+  // cars on a two-way road slow and keep in to their own side; aggressive drivers lean to speeding
+  // up, drunk, hesitant and sleeping ones react late or not at all; off, as before
+  moveover: atLoad('moveover'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
