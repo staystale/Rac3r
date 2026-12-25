@@ -343,6 +343,21 @@ try {
     });
     await page.waitForTimeout(800);
     await shot(page, 'wb-static');
+    for (const [tag, rule] of [['willchange', 'will-change:transform'],
+      ['translate', 'transform:translateZ(0)'], ['isolate', 'isolation:isolate;contain:paint']]) {
+      await page.evaluate((css) => {
+        const foot = [...document.querySelectorAll('#menu .row')].find((r) => r.querySelector('.go'));
+        foot.style.position = 'sticky';
+        foot.dataset.was = foot.style.cssText;
+        foot.style.cssText += ';' + css;
+      }, rule);
+      await page.waitForTimeout(800);
+      await shot(page, 'wb-' + tag);
+      await page.evaluate(() => {
+        const foot = [...document.querySelectorAll('#menu .row')].find((r) => r.querySelector('.go'));
+        foot.style.cssText = foot.dataset.was;
+      });
+    }
     await page.context().close();
   }
   if (part === 'hub') {
