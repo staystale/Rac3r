@@ -494,6 +494,17 @@ function gapLook(skill: number) {
 }
 
 
+/**
+ * Whether a car ahead is inside the headway a driver keeps (open track drivers only).
+ * @param traits the driver's traits (followGap)
+ * @param traits.followGap s of headway, none: 0
+ * @param fwd m ahead
+ * @param gapM the gap it keeps, m
+ * @returns true when inside it
+ */
+const insideHeadway = (traits: { followGap?: number }, fwd: number, gapM: number): boolean =>
+  !!traits.followGap && fwd > 0 && fwd < gapM;
+
 /** Reads the cars around: who leads, who threatens, who is alongside; the dodge and gap cap. */
 export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, nearIdx: number,
     idx: (pos: number) => number, speed: number, prec: number, prof: ReturnType<typeof profileOf>,
@@ -534,8 +545,8 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     const attacked = state.atk && other === state.atk.car;
     // (a car going about my speed, not yet close, is raced - not read as in my way)
     // (a driver with a headway to keep reads a car inside it as in its way, at any speed)
-    const keepsGap = !!traits.followGap && fwd > 0 && fwd < env.gapF;
-    if (!keepsGap && racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
+    if (!insideHeadway(traits, fwd, env.gapF)
+      && racedPast(car, speed, { fwd, vAlong, dec, halted, attacked: !!attacked })) {
       noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
       continue;
     }
