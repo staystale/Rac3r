@@ -675,7 +675,7 @@ check('highway finish codes: any whole km from 1 to 20 is a finish, the setup\'s
   && finishOf('min3').t === 180 && finishOf('km10').m === 10000 && finishLabel(finishOf('km7'))
   === '7 KM');
 const shares = {};
-for (const repNow of [0, 100, 400, 1000]) {
+for (const repNow of [0, 100, 400, 999, 1000]) {
   const lender = S.newSave('game'); lender.rep = repNow;
   const count = {}; let usual = 0, total = 0, rare = 0, top = 0, over = 0, farthest = 0, nearest = 99;
   for (let day = 0; day < 600; day++) {
@@ -697,7 +697,7 @@ check('highway lengths: early career caps at 8 km, mostly 3-12 km at every rep, 
   + '20 km only late and very rare',
   shares[0].farthest <= 8 && shares[0].usual >= 0.85 && shares[100].usual >= 0.85
   && shares[400].usual >= 0.85 && shares[1000].usual >= 0.85 && shares[100].farthest < 20
-  && shares[400].top === 0 && shares[1000].top > 0 && shares[1000].top < 0.01
+  && shares[400].top === 0 && shares[999].top === 0 && shares[1000].top > 0 && shares[1000].top < 0.01
   && shares[0].over === 0 && shares[100].over < 0.1 && shares[400].over < 0.15
   && shares[0].nearest >= 1);
 const shortShare = (rep) => {

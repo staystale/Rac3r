@@ -53,16 +53,15 @@ type Span = [number, number, number];
 export interface LengthRow { rep: number; spans: Span[] }
 
 // the lengths on offer by rep (owner 12-23: usually 3-10 km, rarely above 10, 1-20 possible,
-// shorter early in a career, 20 km late and very rare): a row applies from its rep up to the
-// next row's. Weights are per
-// km of the span. A PROPOSAL.
+// shorter early in a career, 20 km the longest, only at the top rep and very rare): a row
+// applies from its rep up to the next row's. Weights are per km of the span.
 const LENGTH_ROWS: LengthRow[] = [
   { rep: 0, spans: [[1, 2, 2], [3, 6, 20], [7, 8, 6]] },
   { rep: 150, spans: [[1, 2, 2], [3, 6, 14], [7, 10, 9], [11, 12, 1.5]] },
   { rep: 300, spans: [[1, 2, 2], [3, 6, 12], [7, 10, 10], [11, 12, 2], [13, 16, 1]] },
   { rep: 500, spans: [[1, 2, 2], [3, 6, 10], [7, 10, 10], [11, 12, 2], [13, 16, 1.2],
     [17, 19, 0.6]] },
-  { rep: 800, spans: [[1, 2, 2], [3, 6, 10], [7, 10, 10], [11, 12, 2], [13, 16, 1.2],
+  { rep: 1000, spans: [[1, 2, 2], [3, 6, 10], [7, 10, 10], [11, 12, 2], [13, 16, 1.2],
     [17, 19, 0.6], [20, 20, 0.3]] },
 ];
 
