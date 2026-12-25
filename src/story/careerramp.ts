@@ -22,11 +22,12 @@ const EVENT_VARY = 0.05;
  * @param diff the owner's difficulty, 0 (mobile) .. 4 (real): the ceiling
  * @param rep the rep the event was set up at
  * @param key the event's key (the variation is drawn from it)
+ * @param start the share of the way the field is at rep 0 (0: the plain line, rep / 1000)
  * @returns the dials, with the row they ride on and the ceiling's pace
  */
-export function rampTune(diff: number, rep: number, key: number): AiTune {
+export function rampTune(diff: number, rep: number, key: number, start = 0): AiTune {
   const ceiling = tuneOf(diff), top = DIFFICULTIES[Math.max(0, Math.min(4, diff | 0))];
-  const share = Math.min(1, Math.max(0, rep) / REP_CEILING);
+  const plain = Math.min(1, Math.max(0, rep) / REP_CEILING), share = start + (1 - start) * plain;
   const lerp = (floor: number, goal: number) => floor + (goal - floor) * share;
   const vary = (salt: number) => (((Math.imul(key + salt, 0x9e3779b1) >>> 8) % 1000) / 1000 - 0.5)
     * 2 * EVENT_VARY;

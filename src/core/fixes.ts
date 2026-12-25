@@ -112,6 +112,20 @@ function numberAtLoad(name: string): number {
   return Math.max(0, Math.floor(Number(text) || 0));
 }
 
+/**
+ * A decimal read as the page loads (?name=0.3, or NAME=0.3 for the node tools).
+ * @param name the parameter
+ * @param fallback the value when it is absent or not a number
+ * @returns the number
+ */
+function decimalAtLoad(name: string, fallback: number): number {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const text = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  const value = text === null || text === undefined || text === '' ? NaN : Number(text);
+  return Number.isFinite(value) ? value : fallback;
+}
+
 /** The switches under test, all off on the plain link. */
 export const FIX = {
   // ?moreclimbs=1 (owner 12-25, more road hill climbs): three more English hill climbs at full
@@ -347,6 +361,15 @@ export const FIX = {
   // offer card) and the shared PAYOUT rule (story/payout.ts). Off, or without paceCeil, nothing
   // changes
   careerramp: atLoad('careerramp'),
+  // ?eventmix=1 (needs ?careerramp; owner 12-24, driver behaviour set per event): each driver of a
+  // Story event's field gets a KIND from the event's mix (AMATEURS, LOCALS, AGGRESSIVE, DIRTY, ...:
+  // small offsets on the ramp's dials, story/eventmix.ts), drawn from the event, season and round;
+  // off, the mix is only the words on the card
+  eventmix: atLoad('eventmix') && atLoad('careerramp'),
+  // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
+  // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
+  // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000
+  eventramp: Math.max(0.1, Math.min(1, decimalAtLoad('eventramp', 0.1))),
   // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
   // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was
