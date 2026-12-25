@@ -2,6 +2,7 @@
 
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
+- [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
 - [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
 - [ ] STORY CHAMPIONSHIPS (testlist storyevents, needs ards=1 on the link until the ARDS test is built): enter a series, race it round by round
 - [ ] MORE ROAD HILL CLIMBS (?moreclimbs, on the link 12-25): Gurston Frown, Hairwood Hill, Lotion Park, Les Danglers

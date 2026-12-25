@@ -95,6 +95,8 @@ export const MENU_PIXEL_CSS = MENU_FACES + `
 #menu .picker, #menu .test { background: #17141b; box-shadow: inset 0 0 0 2px #3a2018; }
 #menu .picker .val { font-size: 14px; } #menu .picker .val.car { font-size: 17px; }
 #menu .card .nm, #menu .cat .nm { font-size: 15px; }
+#menu .grid .sect { grid-column: 1 / -1; font-family: R3Head, monospace; font-weight: 700;
+  font-size: 15px; color: #ff7a2a; border-bottom: 2px solid #3a2018; padding: 8px 0 4px; }
 #menu .cat .n { color: #ff7a2a; } #menu .cat.on .n { color: #1a0604; }
 #menu .stats { font-family: R3Small, monospace; font-weight: 400; font-size: 20px; gap: 2px 12px;
   align-items: baseline; }

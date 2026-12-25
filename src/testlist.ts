@@ -12,6 +12,11 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'listorder', added: '2026-12-25', name: 'Tracks and cars listed in order',
+    where: 'TEST MODE: each track type; GARAGE: step the CAR arrow through a class',
+    try: 'Tracks: small and local at the top, big and foreign at the bottom, under headings. '
+      + 'Cars: slowest to quickest inside each class.',
+    wrong: 'A track or car missing, or one that feels in the wrong place.' },
   { id: 'driftscore', added: '2026-12-25', name: 'Drift events: only sliding scores',
     where: 'Test mode, DRIFT: any of the drift tracks',
     try: 'Drive a run gripping round neatly, then one with real slides through the bends. Try an '

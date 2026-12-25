@@ -1,5 +1,6 @@
 import { LEVELS } from '../world/levels/index.ts';
 import { catOf, menuCatOf, menuLapOf } from '../world/levels/category.ts';
+import { inTrackOrder, sectionsOf } from './listorder.ts';
 import { buildLevel } from '../world/load.ts';
 import { trackPointNear } from '../world/subtrack.ts';
 import { CAR_CLASSES, carClassOf } from '../carclass.ts';
@@ -41,6 +42,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'anglesleazy-national': 'UK CIRCUIT · NATIONAL', 'anglesleazy-club': 'UK CIRCUIT · CLUB',
   goodwoody: 'UK CIRCUIT', croughed: 'UK CIRCUIT', 'croughed-club': 'UK CIRCUIT · CLUB',
   pembreezy: 'UK CIRCUIT', blighty: 'UK CIRCUIT · OUTER', blightyrx: 'RALLYCROSS',
+  croughedrx: 'RALLYCROSS', pembreezyrx: 'RALLYCROSS', holyjeez: 'RALLYCROSS',
   spa: 'WORLD CIRCUIT · GP', monza: 'WORLD CIRCUIT · GP',
   nordschlep: 'WORLD CIRCUIT · NORDSCHLEP', lemans: 'WORLD CIRCUIT · 24 MINUTES',
   suzuka: 'WORLD CIRCUIT · GP', yasmarina: 'WORLD CIRCUIT · GP', hockenheim: 'WORLD CIRCUIT · GP',
@@ -208,7 +210,7 @@ const inCat = (level: Level, catId: string) => {
  * @returns its levels
  */
 function levelsOfCat(catId: string): Level[] {
-  return LEVELS.filter((entry) => inCat(entry, catId));
+  return inTrackOrder(catId, LEVELS.filter((entry) => inCat(entry, catId)));
 }
 
 /**
@@ -370,8 +372,7 @@ function addLength(button: HTMLElement, levels: Level[]) {
  */
 function layoutsOf(level: Level, cat: string): Level[] {
   if (!level.venue) return [level];
-  return LEVELS.filter((entry) => entry.venue === level.venue
-    && inCat(entry, cat));
+  return levelsOfCat(cat).filter((entry) => entry.venue === level.venue);
 }
 
 /**
@@ -430,12 +431,15 @@ export function showTrackList(menu: Menu, cat: string) {
       !== cur.gen![key])) menu.api.genStage(savedGen);
   }
   const grid = addElement(panel, 'div', '', 'grid'), venues = new Set<string>();
-  for (const level of LEVELS.filter((entry) => inCat(entry, cat))) {
-    const layouts = layoutsOf(level, cat);
-    if (layouts.length < 2) addTrackCard(menu, grid, level);
-    else if (!venues.has(level.venue!)) {
-      venues.add(level.venue!);
-      addVenueCard(menu, grid, cat, layouts);
+  for (const section of sectionsOf(cat, levelsOfCat(cat))) {
+    if (section.name) addElement(grid, 'div', section.name, 'sect');
+    for (const level of section.levels) {
+      const layouts = layoutsOf(level, cat);
+      if (layouts.length < 2) addTrackCard(menu, grid, level);
+      else if (!venues.has(level.venue!)) {
+        venues.add(level.venue!);
+        addVenueCard(menu, grid, cat, layouts);
+      }
     }
   }
   const row = addElement(panel, 'div', '', 'row');
@@ -454,8 +458,9 @@ export function showLayoutList(menu: Menu, cat: string, venue: string) {
   addElement(panel, 'div', 'CHOOSE A LAYOUT', 'sub');
   menu.thumbs = menu.api.thumbs();
   const grid = addElement(panel, 'div', '', 'grid');
-  for (const level of LEVELS.filter((entry) => entry.venue === venue
-    && inCat(entry, cat))) addTrackCard(menu, grid, level);
+  for (const level of levelsOfCat(cat).filter((entry) => entry.venue === venue)) {
+    addTrackCard(menu, grid, level);
+  }
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, '◀ TRACKS', () => showTrackList(menu, cat));
 }

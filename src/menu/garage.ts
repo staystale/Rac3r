@@ -48,6 +48,7 @@ import {
   pickerFamily, familyTypes, typeText, listingsOf, seriesOf,
   classLabel as seriesLabel,
 } from '../carclass.ts';
+import { inCarOrder } from './listorder.ts';
 import { rallyLevels } from '../carlevels.ts';
 import { atRaceLevels, pickedBuild, setBuildPicked, pickedName } from './buildpick.ts';
 import { buildKeysOf } from '../raceversions.ts';
@@ -101,8 +102,8 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   const startSeries = picked ? seriesOf(picked) : undefined;
   let filterClass = startSeries ? startSeries.family : pickerFamily(cur()),
     filterSub = startSeries ? seriesLabel(startSeries) : 'ALL';
-  const entries = () => owned().flatMap((car) => listingsOf(car, filterClass, filterSub)
-    .map((build) => ({ car, build })));
+  const entries = () => inCarOrder(owned().flatMap((car) => listingsOf(car, filterClass, filterSub)
+    .map((build) => ({ car, build }))));
   const here = (entry: PickEntry) => entry.car.id === pickCar.get() && entry.build === picked;
   const choose = (entry: PickEntry) => {
     pickCar.set(entry.car.id);
