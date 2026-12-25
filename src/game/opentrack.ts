@@ -17,6 +17,7 @@ import { catOf } from '../world/levels/category.ts';
 import { onTrackSmooth } from '../world/tyrewall.ts';
 import { LEVEL } from '../world/state.ts';
 import { dealFieldAgain, makeRacer } from './grid.ts';
+import { stepPitJoins } from './pitjoin.ts';
 import { shared, game } from './state.ts';
 import type { AiCar } from '../ai/types.ts';
 import type { PitCtx, PitState } from '../ai/driverPits.ts';
@@ -303,4 +304,5 @@ function stepBoxSwap(entry: AiEntry, pit: PitState | undefined,
  */
 export function stepOpenTrack(isSeen: (x: number, y: number) => boolean, dt: number): void {
   for (const entry of game.ai) stepEntry(entry, isSeen, dt);
+  stepPitJoins(LEVEL as PitLevel, dt);
 }

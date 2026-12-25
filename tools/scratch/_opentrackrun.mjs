@@ -72,6 +72,22 @@ const drive = () => page.evaluate(async () => {
       boxI: driver.state.i };
   }
   window.__hold = false;
+  // (who the player touches first, how fast, and where)
+  const watch = () => {
+    const you = game.car;
+    for (const one of game.ai) {
+      const dx = you.x - one.car.x, dy = you.y - one.car.y;
+      if (!window.__touch && Math.hypot(dx, dy) < 5.2) {
+        const cos = Math.cos(you.heading), sin = Math.sin(you.heading);
+        window.__near = { along: +(-(dx * cos + dy * sin)).toFixed(1),
+          across: +(dx * sin - dy * cos).toFixed(1), you: +Math.hypot(you.vx, you.vy).toFixed(1),
+          ai: +Math.hypot(one.car.vx, one.car.vy).toFixed(1), joining: !!you.joining,
+          why: one.drv.state.followWhy, lap: +(game.lap.time || 0).toFixed(1) };
+      }
+    }
+    requestAnimationFrame(watch);
+  };
+  watch();
   game.input.update = (dt) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0,
     ...(window.__hold ? {} : driver.drive(game.car, Math.max(dt, 1 / 120), {
       cars: game.ai.map((one) => one.car), hold: false, lap: 1, laps: 99,
@@ -85,7 +101,7 @@ async function inSession() {
 }
 const state = () => page.evaluate(() => {
   const game = window.__game;
-  return { cones: game.coneTally, conesOut: game.cones.list.filter((one) => one.kind === 'cone')
+  return { near: window.__near, cones: game.coneTally, conesOut: game.cones.list.filter((one) => one.kind === 'cone')
     .length, conesDown: game.cones.knocked, ai: game.ai.length, open: game.openTrack, lap: game.lap.lap, last: game.lap.lastTime,
     start: game.start.on, flow: !!game.flow,
     inPits: game.ai.filter((one) => one.drv.state.pit?.phase === 'stopped').length };
