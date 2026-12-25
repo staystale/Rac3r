@@ -303,8 +303,8 @@ Chunk 11 and the drift cars (batch 19: the new road twins and the pure hill clim
 | madza-rx8 | Mazda RX-8 (2003-12) | £5,000 (parts dear) |
 | mustung-s550 | Ford Mustang GT 5.0 (S550, 2015-17) | £26,000 |
 | suzooki-escoodo | Suzuki Escudo / Grand Vitara 2.0 (2005-) | £4,500 (parts cheap) |
-| norma-m20 | Norma M20 FC (hill climb prototype) | £180,000 (parts dear) |
-| osella-pa30 | Osella PA30 (hill climb prototype) | £260,000 (parts dear) |
+| normal-m20 | Normal M20 (real: Norma M20 FC, hill climb prototype) | £180,000 (parts dear) |
+| ohsella-pa30 | Oh-Sella PA30 (real: Osella PA30, hill climb prototype) | £260,000 (parts dear) |
 
 Chunk 5 (batch 19: the club rally cars' road twins, same notes, every figure [E] or read as marked in roadrows31.ts; the price is the game's: CAR_VALUES and ROAD_VALUES):
 

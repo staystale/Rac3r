@@ -11,7 +11,7 @@ type Tyre = { wF: number; wR: number; dia: number; rim: number };
 const SLICK_30 = { wF: 0.3, wR: 0.3, dia: 0.66, rim: 0.457 };
 
 /** Tyres as drawn (carpaint.ts TYRE_LOOK): the pure cars'. */
-export const CARS32_TYRES = byId<Tyre>([['norma-m20', SLICK_30], ['osella-pa30', SLICK_30]]);
+export const CARS32_TYRES = byId<Tyre>([['normal-m20', SLICK_30], ['ohsella-pa30', SLICK_30]]);
 
 /** Values (carvalues.ts CAR_VALUES), the game's prices. */
 export const CARS32_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
@@ -20,14 +20,14 @@ export const CARS32_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
   ['madza-rx8', { used: 5000, parts: 'dear' }],
   ['mustung-s550', { used: 26000 }],
   ['suzooki-escoodo', { used: 4500, parts: 'cheap' }],
-  ['norma-m20', { used: 180000, parts: 'dear' }],
-  ['osella-pa30', { used: 260000, parts: 'dear' }],
+  ['normal-m20', { used: 180000, parts: 'dear' }],
+  ['ohsella-pa30', { used: 260000, parts: 'dear' }],
 ]);
 
 /** Upgrade levels [E, B, S, D, Q] (carlevels.ts STOCK_LEVELS): the pure cars'. */
 export const CARS32_LEVELS = byId<number[]>([
-  ['norma-m20', [8, 9, 9, 8, 8]],
-  ['osella-pa30', [8, 9, 9, 8, 8]],
+  ['normal-m20', [8, 9, 9, 8, 8]],
+  ['ohsella-pa30', [8, 9, 9, 8, 8]],
 ]);
 
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
@@ -38,8 +38,8 @@ export const CARS32_ENGINES = byId<Engine>([
   ['madza-rx8', [1.3, 'na']],
   ['mustung-s550', [5.0, 'na']],
   ['suzooki-escoodo', [2.0, 'na']],
-  ['norma-m20', [2.0, 'turbo']],
-  ['osella-pa30', [3.0, 'na']],
+  ['normal-m20', [2.0, 'turbo']],
+  ['ohsella-pa30', [3.0, 'na']],
 ]);
 
 /** Roll shapes (physics/rollshape.ts). */
@@ -49,18 +49,18 @@ export const CARS32_ROLL = byId<{ round: number; side: number }>([
   ['madza-rx8', { round: 0.5, side: 0.55 }],
   ['mustung-s550', { round: 0.45, side: 0.6 }],
   ['suzooki-escoodo', { round: 0.4, side: 0.85 }],
-  ['norma-m20', { round: 0.5, side: 0.15 }],
-  ['osella-pa30', { round: 0.5, side: 0.15 }],
+  ['normal-m20', { round: 0.5, side: 0.15 }],
+  ['ohsella-pa30', { round: 0.5, side: 0.15 }],
 ]);
 
 /** Side air (physics/wake.ts SIDE_AIR). */
 export const CARS32_WAKE = byId<number>([
   ['toyoter-gt86', 0.55], ['sylvya-s14', 0.55], ['madza-rx8', 0.55], ['mustung-s550', 0.65],
-  ['suzooki-escoodo', 0.7], ['norma-m20', 0.4], ['osella-pa30', 0.4],
+  ['suzooki-escoodo', 0.7], ['normal-m20', 0.4], ['ohsella-pa30', 0.4],
 ]);
 
-/** Turbos (physics/turbo.ts TURBO): the S14's as the S15's, the Norma's a race four's. */
+/** Turbos (physics/turbo.ts TURBO): the S14's as the S15's, the Normal's a race four's. */
 export const CARS32_TURBO = byId<{ spoolS: number; naShare: number }>([
   ['sylvya-s14', { spoolS: 0.6, naShare: 0.5 }],
-  ['norma-m20', { spoolS: 0.5, naShare: 0.5 }],
+  ['normal-m20', { spoolS: 0.5, naShare: 0.5 }],
 ]);

@@ -15,8 +15,8 @@ export const CARS32_DOORS: Record<string, CarDoors> = {
   'madza-rx8': { doors: FOUR, mirrors: PAINT },
   'mustung-s550': { doors: TWO, mirrors: PAINT },
   'suzooki-escoodo': { doors: TWO, mirrors: PAINT },
-  'norma-m20': CANOPY,
-  'osella-pa30': CANOPY,
+  'normal-m20': CANOPY,
+  'ohsella-pa30': CANOPY,
 };
 
 // the common front-engined body: bonnet, boot, a pipe on the right
@@ -35,10 +35,10 @@ export const CARS32_BITS: Record<string, CarBits> = {
     mount: 'long' },
   'mustung-s550': { ...FRONT, pipes: 2, pipesAt: 'centre', cyl: 8, layout: 'v', mount: 'long' },
   'suzooki-escoodo': { ...FRONT, cyl: 4, layout: 'inline', mount: 'long' },
-  'norma-m20': { ...PROTO, cyl: 4, layout: 'inline' },
-  'osella-pa30': { ...PROTO, cyl: 8, layout: 'v' },
+  'normal-m20': { ...PROTO, cyl: 4, layout: 'inline' },
+  'ohsella-pa30': { ...PROTO, cyl: 8, layout: 'v' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off. */
 export const CARS32_BOLTED: string[] = ['toyoter-gt86', 'sylvya-s14', 'madza-rx8',
-  'mustung-s550', 'suzooki-escoodo', 'norma-m20', 'osella-pa30'];
+  'mustung-s550', 'suzooki-escoodo', 'normal-m20', 'ohsella-pa30'];

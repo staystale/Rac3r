@@ -3,7 +3,7 @@
 // rallyLevels, rallyBuildSpec) reached by levels into the class (raceversions.ts key '<road
 // id>:<series>'); a pure car has its own row. HILL CLIMB (cls hillclimb): the Peugeot 405 T16 and
 // Audi Sport Quattro S1 E2 on roster road cars, the 208 T16, Evo and Escort Cosworth as second
-// versions, the Suzuki Escudo on a new road twin (roadrows32.ts), the Norma M20 and Osella PA30
+// versions, the Suzuki Escudo on a new road twin (roadrows32.ts), the Normal M20 and Oh-Sella PA30
 // pure cars. DRIFT PRO: four new road cars (roadrows32.ts) each with its drift build. Marks: READ =
 // a page was read this chunk, RECALL = remembered, EST = a guess the comment says why. The
 // hill climb rows' gearing is the E36 Peak's six speeds with the final drive set so the top gear
@@ -163,8 +163,8 @@ function protoRow(own: ProtoOwn): RosterRow {
 // K20 turbo four ~450 hp (335 kW), 610 kg with its seat, four-wheel drive from 2016, a Sadev
 // six-speed sequential (READ: Wikipedia, Topspeed; one sheet lists 540 kg). EST: 7,500 (the
 // limit 8,500), the torque 500 Nm, 4.2 x 1.9 m on 2.5, 45 / 55, the wings, 235 km/h top.
-const NORMA_M20: RosterRow = protoRow({
-  id: 'norma-m20', name: 'Norma M20 Climb', kind: 'normam20', maker: 'norma',
+const NORMAL_M20: RosterRow = protoRow({
+  id: 'normal-m20', name: 'Normal M20 Climb', kind: 'normalm20', maker: 'normal',
   mass: 610, wheelbase: 2.5, lfShare: 0.55, len: 4.2, wid: 1.9, drive: 0.5,
   kw: 335, kwAt: 7500, nm: 500, nmFrom: 4500, nmTo: 6000, redline: 8500, cyl: 4,
   gears: [2.9, 2.1, 1.65, 1.35, 1.14, 1], paint: '#16181d', trim: '#f2c200',
@@ -174,8 +174,8 @@ const NORMA_M20: RosterRow = protoRow({
 // KV) V8 naturally aspirated, over 450 hp (340 kW), 575 kg, rear-wheel drive, a Sadev SL-75
 // six-speed sequential, 4.5 x 2.0 m on 2.64 (READ: Wikipedia). EST: 8,200 for the power peak,
 // the limit 9,000, the torque 420 Nm, 44 / 56, the wings, 235 km/h top.
-const OSELLA_PA30: RosterRow = protoRow({
-  id: 'osella-pa30', name: 'Osella PA30 Climb', kind: 'osellapa', maker: 'osella',
+const OHSELLA_PA30: RosterRow = protoRow({
+  id: 'ohsella-pa30', name: 'Oh-Sella PA30 Climb', kind: 'ohsellapa', maker: 'ohsella',
   mass: 575, wheelbase: 2.64, lfShare: 0.56, len: 4.5, wid: 2, drive: 0,
   kw: 340, kwAt: 8200, nm: 420, nmFrom: 5500, nmTo: 7000, redline: 9000, cyl: 8,
   gears: [2.7, 1.95, 1.55, 1.28, 1.1, 0.97], paint: '#c8102e', trim: '#f0f0ea',
@@ -245,7 +245,7 @@ const MUSTANG_DRIFT: RosterRow = {
 };
 
 /** Batch 19's pure cars (not road versions): the two hill climb prototypes. */
-export const BATCH19_CARS: RosterRow[] = [NORMA_M20, OSELLA_PA30];
+export const BATCH19_CARS: RosterRow[] = [NORMAL_M20, OHSELLA_PA30];
 
 /** Batch 19's race rows, all of them (carlevels.ts rallyRowOf reads a version's). */
 export const BATCH19_RACE: RosterRow[] = [P405_CLIMB, S1E2_CLIMB, P208_CLIMB, EVO_CLIMB,

@@ -98,8 +98,8 @@ export const COLOUR_TABLE: Record<string, CarParts> = {
   "madza-rx8": [["sills"], ["wing"]],
   "mustung-s550": [["bumpers", "sills"], ["wing"]],
   "suzooki-escoodo": [["bumpers", "sills"], ["wing"]],
-  "norma-m20": [["sills"], ["wing"]],
-  "osella-pa30": [["sills"], ["wing"]],
+  "normal-m20": [["sills"], ["wing"]],
+  "ohsella-pa30": [["sills"], ["wing"]],
   // the RX cars: the second colour on the flares and the roof, the third on the wing
   "pugoat-208gti": [["roof", "flares"], ["wing"]],
   "focust-rs3": [["flares", "roof"], ["wing"]],

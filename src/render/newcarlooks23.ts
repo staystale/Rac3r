@@ -1,8 +1,8 @@
 // render/newcarlooks23.ts - CAR BATCH 19's BODIES from above (newcars32.ts, roadrows32.ts): the
 // four new drift cars' road bodies (GT86, S14, RX-8, Mustang S550), each its own painter under
 // the DRIFT KIT by the car's levels (newcarlooks20.ts withDriftKit), the Suzooki Escoodo under
-// the track kit (flares and wing by level, newcarlooks19.ts trackKit), and the Norma M20 and
-// Osella PA30 hill climb prototypes (newcarlooks16.ts paintProto). The hill climb versions of
+// the track kit (flares and wing by level, newcarlooks19.ts trackKit), and the Normal M20 and
+// Oh-Sella PA30 hill climb prototypes (newcarlooks16.ts paintProto). The hill climb versions of
 // the roster cars are those cars' own painters: their wing and flares come by level.
 import { CHR, HEAD, TAIL, type SpriteCtx } from './carsprite.ts';
 import { INK, MESH, planBody } from './newcarlooks.ts';
@@ -119,10 +119,11 @@ function paintEscoodo(spr: SpriteCtx): void {
   trackKit(spr);
 }
 
-// the prototypes' styles: the Norma's short canopy under its roof intake, the Osella's open cockpit
-const NORMA_STYLE: ProtoStyle = { pods: [[0.1, 0.38], [0.7, 0.97]], podGain: 0.1,
+// the prototypes' styles: the Normal's short canopy under its roof intake, the Oh-Sella's open
+// cockpit
+const NORMAL_STYLE: ProtoStyle = { pods: [[0.1, 0.38], [0.7, 0.97]], podGain: 0.1,
   canopy: [0.42, 0.66], half: 0.28, hasFin: false, hasIntake: true, hasStripe: true };
-const OSELLA_STYLE: ProtoStyle = { pods: [[0.1, 0.4], [0.68, 0.97]], podGain: 0.12,
+const OHSELLA_STYLE: ProtoStyle = { pods: [[0.1, 0.4], [0.68, 0.97]], podGain: 0.12,
   canopy: [0.44, 0.68], half: 0.3, hasFin: false, hasIntake: false, hasStripe: true };
 
 /** Batch 19 chunk 11 and drift: bodies by id (render/carlooks.ts LOOKS takes them). */
@@ -132,8 +133,8 @@ export const LOOKS32: Look[] = [
   ['madza-rx8', { paint: withDriftKit(paintRx8), bare: true }] as Look,
   ['mustung-s550', { paint: withDriftKit(paintMustangS550), bare: true }] as Look,
   ['suzooki-escoodo', { paint: paintEscoodo, bare: true }] as Look,
-  ['norma-m20',
-    { paint: (spr: SpriteCtx) => paintProto(spr, NORMA_STYLE), bare: true }] as Look,
-  ['osella-pa30',
-    { paint: (spr: SpriteCtx) => paintProto(spr, OSELLA_STYLE), bare: true }] as Look,
+  ['normal-m20',
+    { paint: (spr: SpriteCtx) => paintProto(spr, NORMAL_STYLE), bare: true }] as Look,
+  ['ohsella-pa30',
+    { paint: (spr: SpriteCtx) => paintProto(spr, OHSELLA_STYLE), bare: true }] as Look,
 ];

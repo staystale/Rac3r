@@ -208,7 +208,7 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['rebelion-r13', 'ordi-r18',
       'pugoat-908', 'ordi-r10'] },
   { family: 'hillclimb', type: 'Unlimited', band: '',
-    cars: ['bmv-e36peak', 'folks-idr', 'norma-m20', 'osella-pa30',
+    cars: ['bmv-e36peak', 'folks-idr', 'normal-m20', 'ohsella-pa30',
       'pugoat-405mi16:climb', 'ordi-kwattro:climb', 'pugoat-208r4:climb', 'lanced-evo9:climb',
       'escourt-cossie:climb', 'suzooki-escoodo:climb'] },
 ];

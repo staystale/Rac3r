@@ -27,8 +27,8 @@ export const CARS32_PROFILES: Record<string, CarProfile> = {
   'suzooki-escoodo': { len: 3.98, waist: 1.05, glass: [0.1, 0.72],
     roof: [[0, 0.9], [0.02, 1.3], [0.08, 1.62], [0.2, 1.7], [0.6, 1.72], [0.72, 1.3],
       [0.95, 1.08], [1, 0.8]] },
-  'norma-m20': { len: 4.2, waist: 0.68, glass: [0.42, 0.66], roof: CLIMB_ROOF(1.0) },
-  'osella-pa30': { len: 4.5, waist: 0.68, glass: [0.44, 0.68], roof: CLIMB_ROOF(0.96) },
+  'normal-m20': { len: 4.2, waist: 0.68, glass: [0.42, 0.66], roof: CLIMB_ROOF(1.0) },
+  'ohsella-pa30': { len: 4.5, waist: 0.68, glass: [0.44, 0.68], roof: CLIMB_ROOF(0.96) },
 };
 
 /** The crest lines by roster id (carshade.ts; null: the painter shades it). */
@@ -36,12 +36,12 @@ export const CARS32_SHADE: Record<string, Line[] | null> = {
   'toyoter-gt86': null, 'sylvya-s14': null, 'madza-rx8': null,
   'mustung-s550': crestsOf([0.22, 0.5], [0.68, 0.96]),
   'suzooki-escoodo': crestsOf([0.2, 0.6], [0.74, 0.95]),
-  'norma-m20': null, 'osella-pa30': null,
+  'normal-m20': null, 'ohsella-pa30': null,
 };
 
 /** Where the race number panel sits on batch 19's bodies by kind (share of the length, side
  * count; carsprite.ts paintRaceNumber). */
 export const CARS32_SPOTS: Record<string, number[]> = {
   gt86: [0.38, 2], sylvya14: [0.38, 2], rx8: [0.38, 2], s550: [0.4, 2], escoodo: [0.4, 2],
-  normam20: [0.24, 2], osellapa: [0.24, 2],
+  normalm20: [0.24, 2], ohsellapa: [0.24, 2],
 };

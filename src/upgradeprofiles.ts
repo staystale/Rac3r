@@ -112,7 +112,7 @@ export const ASSIGNED: Record<string, string> = {
     mershady-unimug routemonster skool-bus adl-enviro400 mershady-citarro jondear-8r410`),
   ...assign('R9', `track-rwd f2-rwd ts010 rebelion-r13 bmv-e36peak jagwar-xjr9 sowber-c9 ordi-r18
     pugoat-908 f1t-freeari f1t-maclaren f1t-sowber f1t-renolt f1t-toyoter f1t-rossa porch-962c
-    madza-787b ordi-r10 folks-idr norma-m20 osella-pa30`),
+    madza-787b ordi-r10 folks-idr normal-m20 ohsella-pa30`),
   ...assign('R8', `naffcar rally-4x4 drift-s13 porch-gt3r bmv-m4gt3 rx-super effing-tt
     chevvy-silverardo stadyum-sst1 stadyum-sst2 f1t-bullock f1t-willums f1t-honder f1t-indya
     toyoter-tundratt`),
