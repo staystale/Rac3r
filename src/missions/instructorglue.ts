@@ -25,9 +25,9 @@ const OFF_WHEELS = 2;
 // m: how far past the edge an off-road car is taken to be (the logic only asks if it is off)
 const OFF_ASSUMED_M = 1;
 // ms in a second
-const MS = 1000;
+const MS_PER_S = 1000;
 
-const instructor = createInstructor(sfxRandom, (text) => readingMs(text) / MS);
+const instructor = createInstructor(sfxRandom, (text) => readingMs(text) / MS_PER_S);
 let reader: PlanReader | null = null;
 let readerKey = '';
 let sinceS = 0;
@@ -35,12 +35,12 @@ let result: CueIdea | null = null;
 
 /** @returns the cars near the player, in the player's frame */
 function nearCars(): NearCar[] {
-  const me = game.car, cosH = Math.cos(me.heading), sinH = Math.sin(me.heading);
+  const player = game.car, cosH = Math.cos(player.heading), sinH = Math.sin(player.heading);
   const out: NearCar[] = [];
-  game.ai.forEach((entry, id) => {
-    const deltaX = entry.car.x - me.x, deltaY = entry.car.y - me.y;
+  game.ai.forEach((entry, slot) => {
+    const deltaX = entry.car.x - player.x, deltaY = entry.car.y - player.y;
     if (Math.abs(deltaX) > NEAR_M || Math.abs(deltaY) > NEAR_M) return;
-    out.push({ id, alongM: deltaX * cosH + deltaY * sinH,
+    out.push({ id: slot, alongM: deltaX * cosH + deltaY * sinH,
       lateralM: -deltaX * sinH + deltaY * cosH });
   });
   return out;
@@ -99,7 +99,7 @@ export function endInstructor(mission: Mission, why: MissionWhy): void {
  * @param examinerSay what the teacher or the examiner's box says now (null for none)
  */
 export function stepInstructor(mission: Mission, dt: number, examinerSay: string | null): void {
-  const nowS = performance.now() / MS;
+  const nowS = performance.now() / MS_PER_S;
   if (!mission.lent) {
     if (examinerSay) voiceLine(mission.teacher ? 'teacher' : 'examiner', examinerSay, nowS);
     else voiceLine('examiner', null, nowS);

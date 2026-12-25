@@ -59,9 +59,9 @@ function ensureLoaded(nowS: number): void {
  * @param text the written line
  */
 function play(role: VoiceRole, text: string): void {
-  const id = clipIdOf(text);
-  if (!clips.has(role + '/' + id) || CODRIVER.muted) return;
-  sfx(EVENT_PREFIX + role + '-' + id, { gainDb: coDriverGainDb() });
+  const clipId = clipIdOf(text);
+  if (!clips.has(role + '/' + clipId) || CODRIVER.muted) return;
+  sfx(EVENT_PREFIX + role + '-' + clipId, { gainDb: coDriverGainDb() });
 }
 
 /**

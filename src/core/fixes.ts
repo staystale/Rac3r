@@ -565,8 +565,8 @@ export const FIX = {
   // driving licence: one clean lap under time at each of three circuits in a lent car; passing all
   // three awards the licence (missions/ardsdata.ts, story/ards.ts); off, the row stays locked
   ardstest: atLoad('ardstest'),
-  // ?instructor=1 (owner 12-25, the ARDS test): an INSTRUCTOR in the teacher's box gives short advice
-  // on your driving against the AI's speed plan (missions/instructor.ts); and every teacher,
+  // ?instructor=1 (owner 12-25, the ARDS test): an INSTRUCTOR in the teacher's box gives short
+  // advice on your driving against the AI's speed plan (missions/instructor.ts); and every teacher,
   // examiner and instructor line plays a voice clip when assets/instructor lists one; advice only
   instructor: atLoad('instructor'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps

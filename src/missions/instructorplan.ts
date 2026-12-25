@@ -58,7 +58,7 @@ export function makePlanReader(level: Level, spec: AiCar['spec']): PlanReader {
     }
     return nearestIdx(line.pts, x, y);
   };
-  const at = (x: number, y: number): PlanView => {
+  const readAt = (x: number, y: number): PlanView => {
     last = find(x, y);
     view.index = last;
     view.planMps = prof[last];
@@ -76,7 +76,7 @@ export function makePlanReader(level: Level, spec: AiCar['spec']): PlanReader {
     view.minAheadM = lowAt * line.sp;
     return view;
   };
-  return { at, count };
+  return { at: readAt, count };
 }
 
 // the surfaces that are off the road for a circuit car (wheels on them = wheels off)

@@ -784,9 +784,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'a time that feels unfair, clipped text, START off the screen sideways.' },
   { id: 'instructor', added: '2026-12-25', name: 'The ARDS instructor (?instructor=1)',
     where: 'The ardstest link + &instructor=1: any of the three ARDS laps',
-    try: 'An INSTRUCTOR box (the same box as the teacher) gives short advice: slow down for a corner, brake '
-      + 'earlier / later, keep the pace up, back on the throttle, gentle on the throttle, ease back '
-      + 'on, a rare "nice and smooth", and the retry line after a failed lap. Gone after a read.',
+    try: 'An INSTRUCTOR box (the same box as the teacher) gives short advice: slow down for a '
+      + 'corner, brake earlier / later, keep the pace up, back on the throttle, gentle on the '
+      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth", and the retry line '
+      + 'after a failed lap. Gone after a read.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
 ];
