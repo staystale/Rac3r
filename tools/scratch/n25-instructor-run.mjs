@@ -118,6 +118,8 @@ async function watch(tag) {
     if (!seen.has(tag + line)) {
       seen.add(tag + line);
       const n = [...seen].filter((one) => one.startsWith(tag)).length;
+      // (the box is drawn by the next frame: wait for it, the game is slow here)
+      await page.waitForTimeout(700);
       if (n <= 6) await page.screenshot({ path: OUT + tag + '-' + n + '.png' });
     }
   }
