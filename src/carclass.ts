@@ -135,7 +135,8 @@ const ALL_CLASSES: CarClass[] = [
       'fyat-puntos16:kit'] },
   { family: 'rally', type: 'Kit car', band: B20,
     cars: ['kit-2l', 'meggarn-maxi:kit',
-      'coupay-kit:kit', 'citrone-xsarah:kit'] },
+      'coupay-kit:kit', 'citrone-xsarah:kit', 'seat-ibiza6k:kit', 'renolt-cleo12:kit',
+      'pugoat-106:kit', 'escourt-rs2000z:kit'] },
   // the four-wheel-drive turbos (R5 / Rally2, Group A) race within ~10 % of each other
   { family: 'rally', type: '4WD turbo', band: '',
     cars: ['flabia-r5:r5', 'delta-integrale:r5', 'hiyundai-i20n:r5',
@@ -150,7 +151,8 @@ const ALL_CLASSES: CarClass[] = [
       'yawris-gr:wrc', 'lanced-evo9:wrc', 'flabia-vrs:wrc', 'minnie-countryman:wrc'] },
   { family: 'rally', type: 'Group B', band: '',
     cars: ['rally-4x4', 'lunchia-037:groupb', 'vaxhaul-manta400:groupb',
-      'fjord-rs200:groupb', 'renolt-cinqt2:groupb'] },
+      'fjord-rs200:groupb', 'renolt-cinqt2:groupb', 'delta-s4:groupb', 'pugoat-205t16:groupb',
+      'emgee-6r4:groupb', 'citrone-bx4tc:groupb'] },
   { family: 'rx', type: 'Supercar', band: '',
     cars: ['rx-super', 'ordi-s1rx:rxsuper', 'citrone-ds3rx:rxsuper',
       'volvoh-c30rx:rxsuper', 'pollo-6r:rxsuper', 'pugoat-208gti:rxsuper',
@@ -284,6 +286,12 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   // the Rally4 / R3T cars' road twins and the Clio II's kit car (batch 19 chunk 6)
   'renolt-cleo5': ['Hatch', B13_14], 'coarsa-f': ['Hatch', UP_TO_12],
   'fyat-500abarth': ['Hatch', B13_14 + SPORT], 'renolt-cleo2': ['Hatch', B15_16],
+  // the 2.0 kit cars and the Group B cars: the roster's 106 and Clio I carry a kit-car version,
+  // the six new road twins (batch 19 chunk 7)
+  'pugoat-106': ['Hatch', UP_TO_12], 'renolt-cleo12': ['Hatch', UP_TO_12],
+  'seat-ibiza6k': ['Hatch', B20], 'escourt-rs2000z': ['Hatch', B20],
+  'delta-s4': ['Sports', OVER_20], 'pugoat-205t16': ['Hatch', B17_19],
+  'emgee-6r4': ['Sports', OVER_20], 'citrone-bx4tc': ['Hatch', OVER_20],
 };
 
 /**

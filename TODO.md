@@ -5,7 +5,9 @@
 - [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
 - [ ] STORY CHAMPIONSHIPS (testlist storyevents, needs ards=1 on the link until the ARDS test is built): enter a series, race it round by round
 - [ ] MORE ROAD HILL CLIMBS (?moreclimbs, on the link 12-25): Gurston Frown, Hairwood Hill, Lotion Park, Les Danglers
-- [ ] CLUB RALLY CARS (on the link 12-25, testlist rallyclubcars and rallyclubcars2): JUNIOR RALLY, RALLY4 / R2, KIT CAR 1.5-1.6 L
+- [ ] KIT CARS AND GROUP B (testlist rallyclubcars): Ibeefa, Cleo Maxi, 106 Maxi, Escourt kit cars; Delta S4, 205 T16, Metrow 6R4, Bee-Ex 4TC
+- [ ] HILL CLIMB AND DRIFT CARS (testlist climbdriftcars): 8 more Unlimited hill climb cars, 4 more Drift Pro cars
+- [ ] CLUB RALLY CARS (on the link 12-25, testlist rallyclubcars): JUNIOR RALLY, RALLY4 / R2, KIT CAR 1.5-1.6 L
 - [ ] WINNING EARLY on the highway needs a 150 m lead (testlist getawaylead)
 - [ ] MORE DRIFT TRACKS (?moredrift, built 12-25, testlist moredrift): Mayhem Sportsland (a short Japanese course, hand-laid: OSM has no way for the venue) and Slidden Hill Drift (Slidden's tarmac with four scored bends) beside Ebisoo Minimart
 - [ ] Strip a cheap Flogger car, sell the shell: money is lost (testlist storyfixes)

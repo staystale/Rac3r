@@ -27,6 +27,7 @@ import { BATCH18_BTCC } from './newcars28.ts';
 import { BATCH18_GT3 } from './newcars29.ts';
 import { BATCH19_RALLY } from './newcars31.ts';
 import { BATCH19B_RALLY } from './newcars33.ts';
+import { BATCH19C_RALLY } from './newcars34.ts';
 import { BATCH18_RX } from './newcars30.ts';
 import { BATCH19_RACE } from './newcars32.ts';
 import { BATCH17_LEVELS, BATCH17_ENGINES } from './cars17tables.ts';
@@ -457,7 +458,8 @@ export function rallyLevels(ref: string): CarLevels | null {
 const raceRows = (): RosterRow[] => [...BATCH3_RALLY, ...BATCH4_RALLY, ...BATCH13_RALLY,
   ...BATCH14_RALLY, ...BATCH15_RALLY, ...BATCH16_RALLY, ...BATCH17_RALLY,
   ...BATCH18_RALLY, ...BATCH18_RALLY2, ...BATCH18_BTCC,
-  ...BATCH18_GT3, ...BATCH18_RX, ...BATCH19_RALLY, ...BATCH19B_RALLY, ...BATCH19_RACE];
+  ...BATCH18_GT3, ...BATCH18_RX, ...BATCH19_RALLY, ...BATCH19B_RALLY, ...BATCH19_RACE,
+  ...BATCH19C_RALLY];
 
 /**
  * A race version's row: the row whose id is its key, or (a car's first version) its road id.
@@ -486,7 +488,20 @@ export function hasRallyBox(carId: string, drivetrain: number): boolean {
 
 /** What a road version's rally build changes on its spec: the gearbox, final drive and drive. */
 export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>
-  & Partial<Pick<RosterRow, 'aeroK' | 'downforceF' | 'downforceR'>> & DriftSpec;
+  & Partial<Pick<RosterRow, 'aeroK' | 'downforceF' | 'downforceR'>> & DriftSpec
+  & { noTurbo: boolean };
+
+/**
+ * Whether a race version runs a naturally aspirated race engine on a turbo road car's body: from
+ * the race ENGINE level it has no turbo lag (physics/turbo.ts).
+ * @param ref a build key, a roster id or "id#n"
+ * @param levels its levels (none: its stock)
+ * @param rally the race version's own levels
+ * @returns true without the road turbo's lag
+ */
+function runsNaEngine(ref: string, levels: CarLevels | null, rally: CarLevels): boolean {
+  return !!levels && levels.engine >= rally.engine && !!raceVersionOf(ref)?.noTurbo;
+}
 
 /**
  * (owner 12-02): A road version's gearbox at its levels - from its race version's
@@ -512,7 +527,8 @@ export function rallyBuildSpec(ref: string, levels: CarLevels | null): RallyBuil
   const aero = levels && levels.body >= rally.body ? raceAeroOf(ref, rallyRow) : null;
   // (a drift build's lock, rear axle, aids and yaw inertia - driftspec.ts)
   const drift = driftSpecOf(road, rallyRow, rally, levels);
-  return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, ...aero, ...drift };
+  const noTurbo = runsNaEngine(ref, levels, rally);
+  return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, noTurbo, ...aero, ...drift };
 }
 
 /**

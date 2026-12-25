@@ -45,6 +45,9 @@ export const BATCH18_TYRES = byId<Tyre>([
   ['coarsa-f', { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 }],
   ['fyat-500abarth', { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 }],
   ['renolt-cleo2', { wF: 0.195, wR: 0.195, dia: 0.6345, rim: 0.381 }],
+  // the 2.0 kit cars' and Group B cars' 205/65 R15 gravel set (batch 19 chunk 7)
+  ['seat-ibiza6k', GRAVEL], ['escourt-rs2000z', GRAVEL], ['delta-s4', GRAVEL],
+  ['pugoat-205t16', GRAVEL], ['emgee-6r4', GRAVEL], ['citrone-bx4tc', GRAVEL],
 ]);
 
 /**
@@ -89,6 +92,12 @@ export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
   ['coarsa-f', { used: 11500 }],
   ['fyat-500abarth', { used: 6500 }],
   ['renolt-cleo2', { used: 1500, parts: 'cheap' }],
+  ['seat-ibiza6k', { used: 3500 }],
+  ['escourt-rs2000z', { used: 6000 }],
+  ['delta-s4', { used: 450000, parts: 'dear' }],
+  ['pugoat-205t16', { used: 350000, parts: 'dear' }],
+  ['emgee-6r4', { used: 130000, parts: 'dear' }],
+  ['citrone-bx4tc', { used: 150000, parts: 'dear' }],
 ]);
 
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
@@ -131,6 +140,9 @@ export const BATCH18_ENGINES = byId<Engine>([
   ['coarsa-f', [1.2, 'turbo']],
   ['fyat-500abarth', [1.4, 'turbo']],
   ['renolt-cleo2', [1.6, 'na']],
+  ['seat-ibiza6k', [2.0, 'na']], ['escourt-rs2000z', [2.0, 'na']],
+  ['delta-s4', [1.76, 'turbo']], ['pugoat-205t16', [1.78, 'turbo']],
+  ['emgee-6r4', [3.0, 'na']], ['citrone-bx4tc', [2.14, 'turbo']],
 ]);
 
 /** Roll shapes (physics/rollshape.ts). */
@@ -172,6 +184,9 @@ export const BATCH18_ROLL = byId<{ round: number; side: number }>([
   ['coarsa-f', { round: 0.5, side: 0.45 }],
   ['fyat-500abarth', { round: 0.5, side: 0.5 }],
   ['renolt-cleo2', { round: 0.5, side: 0.5 }],
+  ['seat-ibiza6k', { round: 0.5, side: 0.5 }], ['escourt-rs2000z', { round: 0.55, side: 0.5 }],
+  ['delta-s4', { round: 0.55, side: 0.45 }], ['pugoat-205t16', { round: 0.55, side: 0.45 }],
+  ['emgee-6r4', { round: 0.5, side: 0.45 }], ['citrone-bx4tc', { round: 0.5, side: 0.55 }],
 ]);
 
 /** Side air (physics/wake.ts SIDE_AIR). */
@@ -191,6 +206,8 @@ export const BATCH18_WAKE = byId<number>([
   ['pugoat-107', 0.4], ['citrone-c1', 0.4], ['renolt-twingo1', 0.4],
   ['renolt-cleo5', 0.55], ['coarsa-f', 0.55], ['fyat-500abarth', 0.4],
   ['renolt-cleo2', 0.45],
+  ['seat-ibiza6k', 0.45], ['escourt-rs2000z', 0.5], ['delta-s4', 0.45],
+  ['pugoat-205t16', 0.4], ['emgee-6r4', 0.4], ['citrone-bx4tc', 0.5],
 ]);
 
 // the rally pairs' turbo with anti-lag (the i20 N Rally2's, physics/turbo.ts), the Fabia's diesel
@@ -220,6 +237,11 @@ export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: b
   ['subaroo-wrxsti', RX_TURBO], ['renolt-meggarnrs', RX_TURBO], ['ordi-aye1', RX_TURBO],
   // the Rally4 / R3T cars' road twins: modern small petrol turbos
   ['renolt-cleo5', PETROL_TURBO], ['coarsa-f', PETROL_TURBO], ['fyat-500abarth', PETROL_TURBO],
+  // the Group B turbos on anti-lag (EST, as the other Group B cars'): the S4's supercharger
+  // fills the low revs, the T16's and the 4TC's single turbos are laggier
+  ['delta-s4', { spoolS: 0.6, naShare: 0.55, antiLag: true }],
+  ['pugoat-205t16', { spoolS: 0.9, naShare: 0.4, antiLag: true }],
+  ['citrone-bx4tc', { spoolS: 1.0, naShare: 0.45, antiLag: true }],
 ]);
 
 /** Upgrade levels [E, B, S, D, Q] (carlevels.ts STOCK_LEVELS): the plain Corolla GR Sport's. */

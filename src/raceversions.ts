@@ -8,8 +8,12 @@
 // so a car with one version is named the same either way.
 
 /** A race version: its spec tag, its race levels [E, B, S, D, Q] and whether it takes its race
- * row's drive where the road car's differs (a road car converted at the race DRIVETRAIN level). */
-export interface RaceVersion { tag: string; levels: number[]; takesRaceDrive?: boolean }
+ * row's drive where the road car's differs (a road car converted at the race DRIVETRAIN level).
+ * noTurbo: its race engine is naturally aspirated where the road car's is turbocharged (a road
+ * turbo's lag, physics/turbo.ts, is then off from the race ENGINE level). */
+export interface RaceVersion {
+  tag: string; levels: number[]; takesRaceDrive?: boolean; noTurbo?: boolean;
+}
 
 // the key's separator; no road id or AI "id#n" holds it
 const SEPARATOR = ':';
@@ -119,18 +123,27 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'pugoat-107:rally': { tag: 'R1', levels: [5, 5, 6, 6, 8] },
   'citrone-c1:rally': { tag: 'R1', levels: [5, 5, 6, 6, 8] },
   'renolt-twingo1:rally': { tag: 'R1', levels: [5, 5, 6, 6, 8] },
-  'flabia-r5:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  'flabia-r5:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8], noTurbo: true },
   'citrone-c2s16:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
   'swiff-s1600:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
   // batch 19 chunk 6: the Rally4 / R2 / R3T cars and the Super 1600 kit cars (newcars33.ts)
   'renolt-cleo5:rally': { tag: 'RALLY4', levels: [6, 6, 7, 6, 8] },
   'coarsa-f:rally': { tag: 'RALLY4', levels: [6, 6, 7, 6, 8] },
-  'pugoat-208gti:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  'pugoat-208gti:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8], noTurbo: true },
   'citrone-ds3rx:rally': { tag: 'R3', levels: [6, 6, 7, 6, 8] },
   'fyat-500abarth:rally': { tag: 'R3', levels: [6, 6, 7, 6, 8] },
   'renolt-cleo2:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
   'coarsa-c:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
   'fyat-puntos16:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  // batch 19 chunk 7: the 2.0 kit cars and the Group B cars (newcars34.ts)
+  'seat-ibiza6k:kit': { tag: 'KIT CAR', levels: [7, 7, 8, 7, 8] },
+  'renolt-cleo12:kit': { tag: 'MAXI', levels: [7, 7, 8, 7, 8] },
+  'pugoat-106:kit': { tag: 'MAXI', levels: [7, 7, 8, 7, 8] },
+  'escourt-rs2000z:kit': { tag: 'KIT CAR', levels: [7, 7, 8, 7, 8] },
+  'delta-s4:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
+  'pugoat-205t16:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
+  'emgee-6r4:groupb': { tag: 'GROUP B', levels: [7, 8, 8, 8, 8] },
+  'citrone-bx4tc:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
 };
 
 /**

@@ -35,6 +35,12 @@ export const BATCH18_DOORS: Record<string, CarDoors> = {
   'coarsa-f': { doors: FOUR, mirrors: PAINT },
   'fyat-500abarth': { doors: TWO, mirrors: PAINT },
   'renolt-cleo2': { doors: TWO, mirrors: PAINT },
+  'seat-ibiza6k': { doors: TWO, mirrors: PAINT },
+  'escourt-rs2000z': { doors: TWO, mirrors: PAINT },
+  'delta-s4': { doors: TWO, mirrors: PAINT },
+  'pugoat-205t16': { doors: TWO, mirrors: PAINT },
+  'emgee-6r4': { doors: TWO, mirrors: PAINT },
+  'citrone-bx4tc': { doors: FOUR, mirrors: PAINT },
   'bentlee-contigt': { doors: TWO, mirrors: PAINT },
   'freeari-488': { doors: TWO, mirrors: PAINT },
   'honder-nsx': { doors: TWO, mirrors: PAINT },
@@ -104,6 +110,14 @@ export const BATCH18_BITS: Record<string, CarBits> = {
   'coarsa-f': { ...FRONT, cyl: 3, layout: 'inline', mount: 'trans' },
   'fyat-500abarth': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'renolt-cleo2': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  // the 2.0 kit cars' fours across the nose; the Group B cars' engines behind the seats (the
+  // 4TC's ahead of the axle, along the car)
+  'seat-ibiza6k': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'escourt-rs2000z': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
+  'delta-s4': { ...MID, cyl: 4, layout: 'inline' },
+  'pugoat-205t16': { ...MID, cyl: 4, layout: 'inline' },
+  'emgee-6r4': { ...MID, cyl: 6 },
+  'citrone-bx4tc': { ...FRONT, cyl: 4, layout: 'inline', mount: 'long' },
 };
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */
@@ -114,4 +128,5 @@ export const BATCH18_BOLTED: string[] = [
   'avensiss-t27', 'emgee-six', 'mershady-aye', 'bentlee-contigt', 'freeari-488', 'honder-nsx',
   'chevvy-z06', 'pugoat-208gti', 'focust-rs3', 'hiyundai-velostar', 'doge-dartt',
   'subaroo-wrxsti', 'renolt-meggarnrs', 'ordi-aye1', 'renolt-cleo5', 'coarsa-f',
-  'fyat-500abarth', 'renolt-cleo2'];
+  'fyat-500abarth', 'renolt-cleo2', 'seat-ibiza6k', 'escourt-rs2000z', 'delta-s4',
+  'pugoat-205t16', 'emgee-6r4', 'citrone-bx4tc'];

@@ -42,30 +42,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'are far ahead. Say if 150 m is still too easy or too hard.',
   },
   {
-    id: 'rallyclubcars2',
-    added: '2026-12-25',
-    name: 'Rally4 / R2 and Kit car: eight more (batch 19 chunk 6)',
-    where: 'Test mode: GARAGE, CLASS RALLY, TYPE RALLY4 / R2 (twelve cars) and KIT CAR 1.5-1.6 L '
-      + '(seven); the four new road twins (Clio 1.3 TCe, Corsa 1.2 Turbo, 500 Abarth, Clio 1.6 '
-      + '16V) in CLASS ROAD, HATCH',
-    try: 'Step the CAR arrow through both classes: the new cars should sit with the older ones '
-      + '(0-100 about 5.2-6.7 s in Rally4 / R2, 5.0-5.9 s in Kit car). Fit the race kit: the '
-      + 'arches widen. Race a rally in one with VS AI, AI CARS: CLASS.',
-    wrong: 'A car out of the pixel style or hard to tell from its class mates, a car far slower or '
-      + 'faster than the class, a field with a car from another class, or any older car that '
-      + 'drives or looks different.',
-  },
-  {
     id: 'rallyclubcars',
     added: '2026-12-25',
-    name: 'Club rally cars: a new JUNIOR RALLY class of four, three more in Rally4 / R2',
-    where: 'Test mode: GARAGE, CLASS RALLY, TYPE JUNIOR RALLY (four) and RALLY4 / R2 (seven); the '
-      + 'three new road twins (107, C1, Twingo 1.2) in CLASS ROAD, HATCH',
-    try: 'Step the CAR arrow: the Aygoh, 107, See1 and Twingo race each other (about 9.5 s to '
-      + '100, near-standard club cars, apart from the quicker R1 cars); the Flabia, See2 and Swiff '
-      + 'R2 sit with the other R2 cars. Race a rally in one with VS AI, AI CARS: CLASS.',
-    wrong: 'A car out of the pixel style or hard to tell from the Aygoh, a field with a car '
-      + 'from another class, or any older car that drives or looks different.',
+    name: 'New rally cars: Junior Rally, Rally4 / R2, Kit car, Group B (23 cars)',
+    where: 'Test mode: GARAGE, CLASS RALLY, TYPE JUNIOR RALLY (four cars), RALLY4 / R2 (twelve), '
+      + 'KIT CAR 1.5-1.6 L (seven), KIT CAR 2.0 L (eight), GROUP B (nine); the new road cars in '
+      + 'CLASS ROAD',
+    try: 'Step the CAR arrow through each type and fit the race kit: arches widen, wings appear. '
+      + 'Race a rally in one with VS AI, AI CARS: CLASS.',
+    wrong: 'A car out of the pixel style or hard to tell from its class mates, a car far slower '
+      + 'or faster than its class, a field with a car from another class, or any older car that '
+      + 'drives or looks different.',
   },
   { id: 'moreclimbs', added: '2026-12-25', name: 'More road hill climbs (?moreclimbs=1)',
     where: 'Test link + &moreclimbs=1: TEST MODE, HILL CLIMBS',
