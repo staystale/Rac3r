@@ -15,7 +15,7 @@ import { blockOn, boxedLane, gapLine, seeCar } from "./gapPick.ts";
 import {
   isTrafficSeen, movingOver, noteOption, notePick, sideOption, type OptionMine,
 } from "./wallShoulder.ts";
-import { headwayCap } from "./headway.ts";
+import { headwayCap, passRoomOf } from "./headway.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
@@ -177,9 +177,6 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
   return capF;
 }
 
-// m more room an open track driver leaves a car it goes round
-const PASS_ROOM_M = 0.8;
-const passRoomOf = (traits: { followGap?: number }): number => (traits.followGap ? PASS_ROOM_M : 0);
 
 // m between two cars' middles side by side (a hatch: 0.6 m between their sides; AI tune tried 2.2
 // and the contact rose: tools/scratch/_aibase.mjs, 4 seeds)
@@ -191,7 +188,7 @@ export function alongsideCar(drv: Drv, acc: CarsAcc, env: CarsEnv, fwd: number, 
   const { latT, startK, myLat } = env;
   if (fwd > -2.5) acc.side = acc.side || Math.sign(otherLat - myLat);
   acc.alg.push(otherLat);
-  const gapA = SIDE_GAP + START_GAP * startK;
+  const gapA = SIDE_GAP + START_GAP * startK + passRoomOf(drv.traits);
   // who OWNS THE LINE (passed 11-04; owner: "if a car has the lead (half a car) over another car
   // they have the priority on racing line and the car behind even if it's side by side still
   // yields to it")
@@ -445,12 +442,13 @@ const PASS_WIDE_M = 1, LINE_TERMS_M = 0.5;
  */
 function pushSeen(seen: SeenCar[], env: CarsEnv, sight: { other: AiCar; fwd: number; lat: number;
   vAlong: number; closeIdx: number; dec?: number; halted: boolean; near?: boolean;
-  traffic?: boolean }) {
+  traffic?: boolean; wider: number }) {
   const { other, fwd, lat, vAlong, closeIdx, dec, halted } = sight;
   const one: SeenCar = { ...seeCar(other, fwd, lat, vAlong, env.path.pts[closeIdx].h), dec };
   // (a traffic car moving over to the near side - never undertaken on it)
   if (sight.near) one.near = true;
   if (sight.traffic) one.traffic = true;
+  one.across += sight.wider;
   if (halted) one.across += PASS_WIDE_M;
   seen.push(one);
   if (!halted || Math.hypot(other.vx, other.vy) > STILL_V) return;
@@ -509,8 +507,9 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     idx: (pos: number) => number, speed: number, prec: number, prof: ReturnType<typeof profileOf>,
     lineOff: number, latT: number, startK: number, latLim: number, myLat: number) {
   const { traits, state } = drv;
-  // (an open track driver passes with more room: +PASS_ROOM_M)
-  const clear = 2.3 - 0.4 * traits.aggression + passRoomOf(traits), gapF = (
+  // (an open track driver passes with more room: ai/headway.ts)
+  const wider = passRoomOf(traits);
+  const clear = 2.3 - 0.4 * traits.aggression + wider, gapF = (
       6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec)
     + (traits.followGap ?? 0) * Math.max(speed, 0);
   const env: CarsEnv = {
@@ -539,6 +538,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     const halted = haltedNow(drv, { other, closeIdx, prof }, { fwd, vAlong, speed });
     const otherLat = placeAcross(env, other, closeIdx, halted);
     const envO = sizedEnv(env, car, other, point.h);
+    envO.clear += wider;
     envO.dec = dec;
     // (not the car I am attacking: the attack is passing it - going round it as traffic undid the
     // pass, MEASURED circuit fields 118 -> 83 passes)
@@ -552,7 +552,7 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     }
     if (!attacked) {
       pushSeen(seen, env, { other, fwd, lat: otherLat, vAlong, closeIdx, dec: envO.dec, halted,
-        near: movingOver(other, state.roadHand ?? 1), traffic: isTrafficSeen(other) });
+        near: movingOver(other, state.roadHand ?? 1), traffic: isTrafficSeen(other), wider });
     }
     noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
     if (halted) noteStopped(acc, other, { fwd, otherLat, vAlong }, envO);
