@@ -27,9 +27,9 @@ h2{font:700 16px Head,monospace;color:#ff8a3a;margin:28px 0 6px}
 .ph{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#000;font-family:Head,monospace;user-select:none;-webkit-user-select:none}
 .ph.tall{width:390px;height:844px}.ph.wide{width:844px;height:390px}
 .ph .flash{position:absolute;image-rendering:pixelated;pointer-events:none;opacity:0}
-.ph .flash.now{animation:fl .42s steps(1,end) 1}
+.ph .flash.now{animation:fl .5s steps(1,end) 1}
 /* as the menu buttons' press: lit throughout, flickering bright / dim, then gone */
-@keyframes fl{0%{opacity:1}17%{opacity:.4}34%{opacity:1}51%{opacity:.4}68%{opacity:1}85%{opacity:.4}100%{opacity:0}}
+@keyframes fl{0%{opacity:1}20%{opacity:.1}40%{opacity:1}60%{opacity:.1}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.ph .flash.now{animation-timing-function:linear}@keyframes fl{0%{opacity:1}100%{opacity:0}}}
 .ph .sc{position:absolute;inset:0;width:100%;height:100%}
 .pn{position:absolute;left:0;right:0;background:rgba(12,11,16,.95);border:2px solid #000;box-shadow:inset 0 0 0 2px #3a2018}
@@ -139,7 +139,7 @@ function scene(cv){const v=st.view,g=cv.getContext('2d'),c=SC[v],im=img[v];cv.wi
   g.strokeStyle=brand(tyre(it.id).brand).col;g.lineWidth=5;g.beginPath();g.arc(x,c.y,c.r-6,-1.5,.1);g.stroke();})}
 // the picked tyre: a chunky white pixel ring that blinks (drawn small, shown big)
 function flash(){const c=SC[st.view],n=st.i%8,f=el.querySelector('.flash:not(.carfl)');if(!f||!list().length)return;const g=f.getContext('2d'),R=st.view==='tall'?8:7;f.width=f.height=20;
- for(let y=0;y<20;y++)for(let x=0;x<20;x++){const q=Math.hypot(x-9.5,y-9.5);if(q<R+1.2){g.fillStyle=q>=R-.6?'#fff':'rgba(255,255,255,.4)';g.fillRect(x,y,1,1)}}
+ for(let y=0;y<20;y++)for(let x=0;x<20;x++){const q=Math.hypot(x-9.5,y-9.5);if(q>=R-.6&&q<R+1.2){g.fillStyle='#fff';g.fillRect(x,y,1,1)}}
  const px=st.view==='tall'?34:29;f.style.cssText=`left:${c.x[n]/2-px/2}px;top:${c.y/2-px/2}px;width:${px}px;height:${px}px`}
 // the picked car: the same blinking white pixels, along the car's own outline
 const EDGE={tall:{'wrz-awd':[592,750,684,744,696,950,606,960],'hatch-rwd':[498,756,576,768,550,954,470,942],'fjord-fiestah':[382,762,464,766,460,946,374,940],'saloon-rwd':[254,756,342,748,354,960,266,964]},
@@ -147,7 +147,6 @@ const EDGE={tall:{'wrz-awd':[592,750,684,744,696,950,606,960],'hatch-rwd':[498,7
 function carFlash(){const f=el.querySelector('.carfl');if(!f)return;const v=st.view,g=f.getContext('2d'),e=EDGE[v][st.car],W=v==='tall'?195:422,H=v==='tall'?422:195;f.width=W;f.height=H;f.style.cssText='left:0;top:0;width:'+W*2+'px;height:'+H*2+'px';
  let mx=0,my=0;for(let i=0;i<8;i+=2){mx+=e[i]/4;my+=e[i+1]/4}
  const q=[];for(let i=0;i<8;i+=2)q.push([(e[i]+Math.sign(e[i]-mx)*7)/4,(e[i+1]+Math.sign(e[i+1]-my)*7)/4]);
- g.fillStyle='rgba(255,255,255,.4)';g.beginPath();q.forEach((a,i)=>g[i?'lineTo':'moveTo'](a[0],a[1]));g.fill();
  g.fillStyle='#fff';q.forEach((a,i)=>{const b=q[(i+1)%4],n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])));for(let k=0;k<=n;k++)g.fillRect(Math.round(a[0]+(b[0]-a[0])*k/n)-1,Math.round(a[1]+(b[1]-a[1])*k/n)-1,2,2)})}
 // only what has just been picked blinks
 const last={};
