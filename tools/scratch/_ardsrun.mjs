@@ -121,6 +121,18 @@ console.log('LICENCES:', await text());
 await tap(/ARDS RACE LICENCE/);
 await shot('list');
 console.log('LIST:', await text());
+// the sheet built with the phone held sideways (a sheet is laid out when it opens)
+await page.setViewportSize(WIDE);
+await page.waitForTimeout(800);
+await tap(/THRUSTON/);
+console.log('HELD WIDE sheet buttons:', await page.evaluate(() => [...document.querySelectorAll(
+  '#menu button')].filter((el) => el.offsetParent).map((el) => el.innerText.replace(/\s+/g, ' ')
+  .slice(0, 22) + ' ' + Math.round(el.getBoundingClientRect().top) + '-'
+  + Math.round(el.getBoundingClientRect().bottom)).join(' | ')));
+await page.screenshot({ path: OUT + 'sheet-heldwide.png' });
+await tap(/BACK/);
+await page.setViewportSize(UP);
+await page.waitForTimeout(800);
 await leg('BRANDS SNATCH', 'drive');
 await tap(/^HOME$/, 3000);
 console.log('AFTER HOME:', await text());
