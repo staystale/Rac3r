@@ -36,7 +36,13 @@ const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerTe
 const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1')).save);
 const shot = (name) => page.screenshot({ path: OUT + mode + '-' + name + '.png' });
 async function tap(words, wait = 1200) {
-  await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000, noWaitAfter: true });
+  try {
+    await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000, noWaitAfter: true });
+  } catch (err) {
+    await shot('stuck');
+    console.log('STUCK waiting for', String(words), 'MENU:', await text(), 'BUTTONS:', await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => b.innerText.trim()).join(' | ')));
+    throw err;
+  }
   await page.waitForTimeout(wait);
 }
 // the game's own racing AI driver takes the wheel of the player's car for the round
