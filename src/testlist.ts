@@ -12,6 +12,18 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  {
+    id: 'rallyclubcars',
+    added: '2026-12-25',
+    name: 'Club rally cars: seven more in Rally up to 1.2 L and Rally4 / R2 (batch 19 chunk 5)',
+    where: 'Test mode: GARAGE, CLASS RALLY, TYPE RALLY (seven cars) and RALLY4 / R2 (seven); the '
+      + 'three new road twins (107, C1, Twingo 1.2) in CLASS ROAD, HATCH',
+    try: 'Step the CAR arrow: the Aygoh, 107, C1 and Twingo R1 are slower than the older R1 cars '
+      + '(about 9.5 s to 100, they are near-standard 1.0 club cars); the Flabia, See2 and Swiff '
+      + 'R2 sit with the other R2 cars. Race a rally in one with VS AI, AI CARS: CLASS.',
+    wrong: 'A car out of the pixel style or hard to tell from the Aygoh, a field with a car '
+      + 'from another class, or any older car that drives or looks different.',
+  },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
     try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '

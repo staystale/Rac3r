@@ -599,6 +599,9 @@ export const CAR_TRIM: Record<string, number> = {
   'subaroo-wrxsti': -1.6,
   'renolt-meggarnrs': -1.09,
   'ordi-aye1': 0.38,
+  'pugoat-107': 0.57,
+  'citrone-c1': 0.56,
+  'renolt-twingo1': 0.49,
 };
 export const CAR_IDLE_TRIM: Record<string, number> = {
   'hatch-fwd': 0.09,
@@ -841,4 +844,7 @@ export const CAR_IDLE_TRIM: Record<string, number> = {
   'subaroo-wrxsti': 0.63,
   'renolt-meggarnrs': 0.76,
   'ordi-aye1': 0.11,
+  'pugoat-107': -0.2,
+  'citrone-c1': -0.06,
+  'renolt-twingo1': 0.14,
 };

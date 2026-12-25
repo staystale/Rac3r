@@ -104,6 +104,14 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'renolt-meggarnrs:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'ordi-aye1:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'minnie-countryman:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  // batch 19 chunk 5: the club rally cars (R1 / J1000) and the R2 versions (newcars31.ts)
+  'toyoter-aygoh:rally': { tag: 'R1', levels: [5, 5, 6, 6, 8] },
+  'pugoat-107:rally': { tag: 'R1', levels: [5, 5, 6, 6, 8] },
+  'citrone-c1:rally': { tag: 'R1', levels: [5, 5, 6, 6, 8] },
+  'renolt-twingo1:rally': { tag: 'R1', levels: [5, 5, 6, 6, 8] },
+  'flabia-r5:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  'citrone-c2s16:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  'swiff-s1600:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
 };
 
 /**

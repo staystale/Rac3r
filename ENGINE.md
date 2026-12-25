@@ -1125,6 +1125,7 @@ twins (Continental GT, 488 GTB, NSX, Corvette Z06: pairs, ENGINE stock level 7 s
 the 911 GT3 (992) and M4 Competition are plain roster road cars linked to the pure GT3 rows by `RACE_BUILDS`. The 720S, whose
 stock ENGINE is 9, cannot be anchored below its road power: its GT3 version reads the road car's power and lands in no class by
 levels (the pick and the class deal still take it).
+Batch 19 chunk 5 (`newcars31.ts`) adds seven `:rally` versions: four club cars in rally / Rally up to 1.2 L (the Aygoh a plain roster car; the 107, C1 and Twingo I 1.2 new road pairs, `roadrows31.ts`, painters `render/newcarlooks31.ts`) and three R2 cars in Rally4 / R2 (second versions on the Flabia, See2 and Swiff).
 The twelve WRC rows (chunk 1) take
 the Rally2 rows' torque-curve convention, so the WRC class reads above the 4WD turbo class.
 tools/racerowscheck.mjs: the table before/after (`--write`, `--diff`) and the self checks (coverage, old saves,
