@@ -145,8 +145,11 @@ function carFlash(){const f=el.querySelector('.carfl');if(!f)return;const v=st.v
  const q=[];for(let i=0;i<8;i+=2)q.push([(e[i]+Math.sign(e[i]-mx)*9)/6,(e[i+1]+Math.sign(e[i+1]-my)*9)/6]);
  g.fillStyle='#fff';q.forEach((a,i)=>{const b=q[(i+1)%4],n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])));for(let k=0;k<=n;k++)g.fillRect(Math.round(a[0]+(b[0]-a[0])*k/n-.5),Math.round(a[1]+(b[1]-a[1])*k/n-.5),1,1)})}
 // only what has just been picked blinks
-const last={},BLINKS=4,LIT_MS=75,DARK_MS=65;
-function flicker(f){if(!f)return;for(let n=0;n<BLINKS;n++){const at=n*(LIT_MS+DARK_MS);setTimeout(()=>{f.style.opacity=1},at);setTimeout(()=>{f.style.opacity=0},at+LIT_MS)}}
+const last={};
+// ms lit, dark, lit, dark ...: each blink shorter than the one before, so it speeds up as it goes out
+const FLICKER=[60,42,45,33,34,30,25,20,17,17,17];
+function flicker(f){if(!f)return;const t0=performance.now();(function step(now){let left=Math.max(0,now-t0),n=0;while(n<FLICKER.length&&left>=FLICKER[n])left-=FLICKER[n++];
+ f.style.opacity=n<FLICKER.length&&n%2===0?1:0;if(n<FLICKER.length)requestAnimationFrame(step)})(t0)}
 function blink(){const it=list()[st.i],now={tyre:it?[st.mode,it.k??'',it.id].join():'',car:st.mode+st.car};
  for(const [k,s] of [['tyre','.flash:not(.carfl)'],['car','.carfl']]){if(last[k]!==now[k])flicker(el.querySelector(s));last[k]=now[k]}}
 const DN=(cur,vs,good,a,b)=>`<b class="${cls(cur-vs,good)}">${Math.abs(cur-vs)<.005?a:(cur-vs)*good>0?a+' ▲':a+' ▼'}</b>`;
