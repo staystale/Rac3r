@@ -311,6 +311,17 @@ Chunk 6 (batch 19: the Rally4 / R3T / S1600 cars' road twins, same notes, every 
 | fyat-500abarth | Abarth 500 1.4 T-Jet 135 (2008-14) | £6,500 | 500 R3T |
 | renolt-cleo2 | Renault Clio II 1.6 16V (2001-05) | £1,500 (parts cheap) | Clio S1600 |
 
+Chunk 7 (batch 19: the 2.0 kit cars' and Group B cars' road twins, same notes, every figure [E]; the price is the game's):
+
+| id | Car (as a road car) | Used | Its rally car |
+|---|---|---|---|
+| seat-ibiza6k | Seat Ibiza Cupra 2.0 16V (6K, 1996-99) | £3,500 | Ibiza Kit Car |
+| escourt-rs2000z | Ford Escort RS2000 16V (1991-96) | £6,000 | Escort Kit Car |
+| delta-s4 | Lancia Delta S4 Stradale (1985-86) | £450,000 (parts dear) | Delta S4 |
+| pugoat-205t16 | Peugeot 205 Turbo 16 (1984-86) | £350,000 (parts dear) | 205 T16 |
+| emgee-6r4 | MG Metro 6R4 Clubman (1985-86) | £130,000 (parts dear) | Metro 6R4 |
+| citrone-bx4tc | Citroen BX 4TC (1985-86) | £150,000 (parts dear) | BX 4TC |
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.

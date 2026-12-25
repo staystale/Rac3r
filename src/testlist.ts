@@ -23,6 +23,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'are far ahead. Say if 150 m is still too easy or too hard.',
   },
   {
+    id: 'kitgroupb',
+    added: '2026-12-25',
+    name: 'Kit car 2.0 L and Group B: eight more (batch 19 chunk 7)',
+    where: 'Test mode: GARAGE, CLASS RALLY, TYPE KIT CAR 2.0 L (eight cars) and GROUP B (nine); the '
+      + 'six new road twins (Ibiza Cupra, Escort RS2000, Delta S4, 205 Turbo 16, Metro 6R4, BX 4TC)',
+    try: 'Step the CAR arrow through both classes and fit the race kit: wide arches and wings. '
+      + 'Race a rally in one with VS AI, AI CARS: CLASS.',
+    wrong: 'A car out of the pixel style or hard to tell from its class mates, a car far off its '
+      + 'class pace, or any older car that drives or looks different.',
+  },
+  {
     id: 'rallyclubcars2',
     added: '2026-12-25',
     name: 'Rally4 / R2 and Kit car: eight more (batch 19 chunk 6)',
