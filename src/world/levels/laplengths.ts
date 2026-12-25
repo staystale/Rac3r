@@ -40,6 +40,7 @@ export const LAP_METRES: Record<string, number> = {
   'gen-forest-medium-mixed-1001': 2020.0,
   'goodwoody': 1905.4,
   'grass-track': 443.2,
+  'gurston-frown': 969.3,
   'hockenheim': 2238.5,
   'holyjeez': 1206.3,
   'imola': 2452.4,

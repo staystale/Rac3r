@@ -102,6 +102,10 @@ export function atLoad(name: string): boolean {
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?moreclimbs=1 (owner 12-25, more road hill climbs): more English hill climbs at full size,
+  // traced from OpenStreetMap - GURSTON FROWN (Wiltshire, 968 m, starts downhill) - listed under
+  // HILL CLIMBS (world/levels/gurston.ts); off, the three the game has
+  moreclimbs: atLoad('moreclimbs'),
   // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (Melbourne, Australia) at 1/2
   // of real length - the street circuit round the lake (5.278 km): the pit straight on Aughtie
   // Drive, the lake's north hairpin, Lakeside Drive; listed with the F1 circuits

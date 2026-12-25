@@ -79,6 +79,7 @@ import { SH_TYREWALL, SH_STARTWALL } from "./slidden-hill.ts";
 import { buildSpikes } from "./spikes.ts";
 import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
+import { buildGurston } from "./gurston.ts";
 import { dakarStageLevels, DAKAR_STAGES } from "../../dakar.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { EBISOO_LEVEL } from "./drifttrack.ts";
@@ -227,6 +228,10 @@ export const LEVELS: Level[] = [
   { id: 'shelsley-squalls', name: 'Shelsley Squalls', _build: buildShelsley } as Level,
   // PRESCOT FREE, the second English hill climb (prescot.ts), built on first use
   { id: 'prescot-free', name: 'Prescot Free', _build: buildPrescot } as Level,
+  // ?moreclimbs=1: GURSTON FROWN, a more English hill climb (gurston.ts), built on first use
+  ...(FIX.moreclimbs ? [
+    { id: 'gurston-frown', name: 'Gurston Frown', _build: buildGurston } as Level,
+  ] : []),
   {
     id: 'slidden-hill', name: 'Slidden Hill',
     base: SURFACES.grass,

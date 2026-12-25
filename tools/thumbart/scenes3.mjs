@@ -1,5 +1,5 @@
 // tools/thumbart/scenes3.mjs - hill climbs, the drift track and the Test Centre: Spikes Peak,
-// Shelsley, Prescot, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
+// Shelsley, Prescot, Gurston, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
 import {
   newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, crowd, bale, cone,
   RIM,
@@ -172,5 +172,26 @@ export function drawTestCentre() {
     layer.ellipse(83, 28, 3, 3, '#f2a01a');
   }, RIM);
   for (const y of [33, 37, 41]) pic.rect(82, y, 2, 2, '#17121d');
+  return pic;
+}
+
+/**
+ * Gurston Frown: open pale chalk downland, a lone beech, the road dropping then climbing round a
+ * hairpin ringed with bales.
+ * @returns the picture
+ */
+export function drawGurston() {
+  const pic = newPicture();
+  skyBands(pic, ['#78b4e4', '#9cccee', '#c8e2f2'], [9, 18, 26]);
+  cloud(pic, 14, 7, 18);
+  cloud(pic, 62, 11, 12);
+  hill(pic, [[0, 26], [26, 21], [58, 25], [96, 19]], '#7aa860', '#9cc47a', 60);
+  hill(pic, [[0, 34], [40, 30], [96, 33]], '#6a9a50', '#8cb868', 60);
+  const beech = { crown: '#4a7a3a', lit: '#6a9a4c', shade: '#345a2a', trunk: '#4a3626' };
+  roundTree(pic, 84, 31, 6, beech);
+  const road = [[8, 44], [30, 47], [64, 44], [76, 48], [62, 53], [30, 53], [20, 57], [40, 60]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#d8d4c0' }, () => 4);
+  for (let i = 0; i < 4; i++) bale(pic, 78 + i, 44 + i * 4);
+  crowd(pic, 40, 50, 12, 2);
   return pic;
 }

@@ -12,6 +12,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'moreclimbs', added: '2026-12-25', name: 'More road hill climbs (?moreclimbs=1)',
+    where: 'Test link + &moreclimbs=1: TEST MODE, HILL CLIMBS',
+    try: 'One new climb: Gurston Frown (a short drop, then up; open downland) in HILL '
+      + 'CLIMBS. Drive each: line, bales, crowds, finish.',
+    wrong: 'A road that kinks or folds, a tree or bale on the road, a cliff in the ground, a '
+      + 'start or finish line off the road, a card with no picture or a wrong length.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
     try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '
