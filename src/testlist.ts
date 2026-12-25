@@ -18,7 +18,7 @@ export const TEST_LIST: TestEntry[] = [
     name: 'Batch 19: hill climb Unlimited ten cars, Drift Pro twelve, seven new cars',
     where: 'Test mode: GARAGE, CLASS HILL CLIMB, TYPE UNLIMITED; CLASS DRIFT, TYPE PRO; the new '
       + 'road cars in CLASS ROAD (GT86, S14, RX-8 in Sports, S550 in Muscle, Escoodo in SUV)',
-    try: 'Step the CAR arrow through UNLIMITED: the Normal M20 and Oh-Sella PA30 (their own bodies) '
+    try: 'Step the CAR arrow through UNLIMITED: the Normal M20 and Oh-Sella PA30 (own bodies) '
       + 'and the Peak versions of the 405, Quattro, 208, Lanced Evo, Escourt Cosworth and Escoodo '
       + '(fit the race levels for their wing and flares). Step DRIFT PRO for the GT86, S14, '
       + 'RX-8 and Mustung RTR D. Run the drift event (qualifying) with them in the field.',

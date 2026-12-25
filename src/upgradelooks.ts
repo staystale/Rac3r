@@ -88,7 +88,7 @@ export function looksOf(carId: string, levels: CarLevels | null): string {
       looks.push(isScoop ? 'scoop' : step.look);
     }
   }
-  // (the hill climb kit: the car is at its Peak version's ENGINE and BODY levels, render/climbkit.ts)
+  // (the hill climb kit: at its Peak version's ENGINE and BODY levels, render/climbkit.ts)
   if (isClimbBuild(carId, levels)) looks.push('climbkit');
   // (the SUSPENSION level above stock, for the springs' colour)
   if (levels.suspension > stock.suspension) {
