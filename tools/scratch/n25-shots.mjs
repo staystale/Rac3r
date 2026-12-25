@@ -15,9 +15,12 @@ page.on('pageerror', (err) => errors.push(String(err)));
 page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
 await page.goto(`${server.url}/?pc=1&guide=0&menu=0&rules=0&loadscreen=0&moredrift=1`);
 await page.waitForFunction('window.__game', null, { timeout: 60000 });
-await page.waitForTimeout(1500);
+await page.mouse.click(400, 200);
+await page.waitForTimeout(2500);
 await page.evaluate((id) => window.__game.launch(id, 'drift-s13', { ai: 0 }), LEVEL);
-await page.waitForTimeout(3000);
+await page.waitForTimeout(2500);
+await page.mouse.click(400, 200);
+await page.waitForTimeout(1500);
 const place = async (name, dist, back, side) => {
   await page.evaluate(async ([distance, behind, offset]) => {
     const game = window.__game, veh = await import('/src/vehicle.ts');
