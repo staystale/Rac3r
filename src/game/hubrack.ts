@@ -13,12 +13,19 @@ import { treadOf } from '../render/treadlook.ts';
 import { storyStore, watchStore } from '../story/store.ts';
 import { game, shared } from './state.ts';
 import type { LevelObj } from '../cones/coneTypes.ts';
+import type { TyreSet } from '../story/save.ts';
+import type { Tyre } from '../cars.ts';
+import type { TreadKind } from '../render/treadlook.ts';
 
 // the tyres in each home stack (owner: a stack of 4)
 export const HOME_STACK_TYRES = 4;
 
 // the rack place the TYRE RACK looks at (null: none), marked in the scene
 let pickedSet: number | null = null;
+
+// ?tyrescreens: the sets the stacks show instead of the save's rack (null: the rack itself); the
+// save is never touched by it
+let shownSets: TyreSet[] | null = null;
 
 /**
  * Marks one stack as the one looked at (none: no mark) and redraws the rack's stacks.
@@ -29,17 +36,36 @@ export function pickStack(index: number | null): void {
   syncHomeRack();
 }
 
+/**
+ * ?tyrescreens: the stacks at home show these sets (the shop's choice) in place of the rack, until
+ * called with null (every way out of the screen does).
+ * @param sets the sets to show, or null for the real rack
+ */
+export function showSets(sets: TyreSet[] | null): void {
+  shownSets = sets;
+  syncHomeRack();
+}
+
+/**
+ * The brand strip and the tread a set's stack is drawn with (?realtyres: the real tyres' own).
+ * @param tyre the tyre
+ * @returns the stack's brand colour and tread
+ */
+export function stackLook(tyre: Tyre): { brand?: string; tread?: TreadKind } {
+  return FIX.realtyres ? { brand: fittedBrandColour(tyre) ?? undefined, tread: treadOf(tyre) }
+    : { brand: brandColourOf(tyre) ?? undefined };
+}
+
 /** @returns the stacks the rack asks for now: one a set, at its place, with its wear */
 function wantedStacks(): LevelObj[] {
-  const sets = storyStore().save?.rack ?? [];
+  const sets = shownSets ?? storyStore().save?.rack ?? [];
   const spots = rackSpots(sets.length);
   return sets.map((set, i): LevelObj => ({ kind: 'tyrestack', x: spots[i][0], y: spots[i][1],
-    rot: 0, tyres: HOME_STACK_TYRES, wear: meanWear(set), rack: i, picked: i === pickedSet,
+    rot: 0, tyres: HOME_STACK_TYRES, wear: meanWear(set), rack: i,
+    picked: !FIX.tyrescreens && i === pickedSet,
     // (?realtyres: the rack's tyres are the track tyres' size, with the set's own brand strip
     // and tread whether ?tyrebrand is on or not)
-    ...(FIX.realtyres ? { brand: fittedBrandColour(tyreOf(set.tyre)) ?? undefined,
-      tread: treadOf(tyreOf(set.tyre)) }
-      : { brand: brandColourOf(tyreOf(set.tyre)) ?? undefined }) }));
+    ...stackLook(tyreOf(set.tyre)) }));
 }
 
 /**

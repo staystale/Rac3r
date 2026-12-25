@@ -27,6 +27,7 @@ import {
 } from './storycars.ts';
 import { PAINT_KEYS } from '../story/save.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
+import { showTyreScreen } from './tyrescreen.ts';
 import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
 import { buySet, setPrice } from '../story/tyrebuy.ts';
@@ -257,11 +258,16 @@ export function showGarage(menu: Menu, back?: () => void) {
   const showStickersLock = addStickersButton(menu, buttonRow);
   // (?storymoney in Story: TYRE RACK - the set on the car and the rack - and BUY TYRES, the
   // shop; in Test one TYRES button: one way into each screen, never two buttons for one thing)
+  // (?tyrescreens: all three open the one tyre screen, menu/tyrescreen.ts)
+  const openTyres = (mode: 'rack' | 'shop' | 'test') => () => showTyreScreen(menu,
+    { mode, carId: garageCarId(menu), back: () => showGarage(menu) });
   if (FIX.storymoney && menu.storyCar) {
-    addButton(menu, buttonRow, 'TYRE RACK', () => showTyreRack(menu, garageCarId(menu),
-      () => showGarage(menu)));
-    addButton(menu, buttonRow, 'BUY TYRES', () => showTyreShop(menu));
-  } else addButton(menu, buttonRow, 'TYRES', () => showTyreShop(menu));
+    addButton(menu, buttonRow, 'TYRE RACK', FIX.tyrescreens ? openTyres('rack')
+      : () => showTyreRack(menu, garageCarId(menu), () => showGarage(menu)));
+    addButton(menu, buttonRow, 'BUY TYRES', FIX.tyrescreens ? openTyres('shop')
+      : () => showTyreShop(menu));
+  } else addButton(menu, buttonRow, 'TYRES', FIX.tyrescreens ? openTyres('test')
+    : () => showTyreShop(menu));
   const showTrailer = addTrailerRow(menu, panel);
   const showTowing = addTowRow(menu, panel, () => garageCarId(menu));
   // SELECT locks the car in as yours (owner 11-03); browsing alone changes nothing

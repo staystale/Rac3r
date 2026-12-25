@@ -32,6 +32,7 @@ const QUICK = [
   entry('inputcheck'),
   entry('uicheck'),
   entry('menucheck'),
+  entry('tyreusecheck'),
   entry('guidecheck'),
   entry('settingscheck'),
   entry('barriercheck'),

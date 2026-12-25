@@ -516,4 +516,9 @@ export const FIX = {
   // ?hitpoint=1: a car-to-car hit turns both cars from where they really touch (physics/
   // contactpoint.ts); off, from halfway between their middles, which is metres out beside a lorry
   hitpoint: atLoad('hitpoint'),
+  // ?tyrescreens=1 (owner 12-25; docs/specs/tyre-screens.md): ONE tyre screen for the Story TYRE
+  // RACK, the Story BUY TYRES shop (with SPUM's USED TODAY) and Test's TYRES: the stats at the top,
+  // the home scene (Test: a plain garage floor) in the middle, the buttons at the bottom
+  // (menu/tyrescreen.ts); a pick flickers white (menu/tyreflicker.ts); off, the old screens
+  tyrescreens: atLoad('tyrescreens'),
 };
