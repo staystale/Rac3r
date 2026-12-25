@@ -75,6 +75,7 @@ export const LAP_METRES: Record<string, number> = {
   'shelsley-squalls': 912.5,
   'sillystone': 2946.1,
   'sillystone-national': 1320.6,
+  'slidden-drift': 1136.3,
   'slidden-hill': 1136.3,
   'snotterton': 2389.2,
   'snotterton-100': 785.5,
