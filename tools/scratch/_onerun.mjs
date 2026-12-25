@@ -153,10 +153,10 @@ if (bail) {
 }
 await tap(/UPGRADE/);
 await shot('2-upgrade');
-await tap(/^ENGINE/i, 1500).catch(() => {});
+await tap(/UPGRADE ▸/, 1500);
 console.log('UPGRADE SCREEN:', await text());
 await shot('3-engine');
-await tap(/BUY|FIT|LEVEL \d/, 1500);
+await tap(/BUY LEVEL/, 1500);
 console.log('QUESTION:', await text());
 await shot('4-question');
 if (bail) {
