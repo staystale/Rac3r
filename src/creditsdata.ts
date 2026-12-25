@@ -457,6 +457,13 @@ export const CREDITS: { heading: string; items: Credit[] }[] = [
           + 'by the Piper project (rhasspy, piper-voices)', licence: 'CC BY 4.0',
         link: 'https://datashare.ed.ac.uk/handle/10283/3443',
         licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
+      { what: 'Driving teacher, examiner and race instructor voices: synthesised with the Piper '
+        + 'voice "en_GB-vctk-medium" (speakers p252, p282 and p270), trained on the CSTR VCTK '
+        + 'Corpus; the speech is generated',
+        who: 'CSTR VCTK Corpus, University of Edinburgh (Yamagishi, Veaux, MacDonald); voice model '
+          + 'by the Piper project (rhasspy, piper-voices)', licence: 'CC BY 4.0',
+        link: 'https://datashare.ed.ac.uk/handle/10283/3443',
+        licenceUrl: 'https://creativecommons.org/licenses/by/4.0/' },
     ],
   },
 ];
