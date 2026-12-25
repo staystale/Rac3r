@@ -21,7 +21,7 @@ for (const [width, height, tag] of [[390, 660, 'tall'], [844, 340, 'wide']]) {
     await press('SOUND');
   }
   await page.waitForTimeout(700);
-  await page.screenshot({ path: `tools/scratch/playtest/sound-${tag}.png` });
+  await page.screenshot({ path: `tools/scratch/playtest/sound-${tag}.png`, timeout: 200000 });
   const sliders = page.locator('#menu input[type=range]');
   await sliders.nth(5).fill('30');
   console.log(tag, 'sliders', await sliders.count(), 'saved', await page.evaluate(() =>
