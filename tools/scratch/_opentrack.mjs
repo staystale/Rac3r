@@ -56,7 +56,7 @@ try {
       jumps: 0, aiContacts: 0, pitContacts: 0, vanishNear: 0, appearNear: 0, swapsNearInBox: 0,
       log: [], minPassM: 1e9, minPassAt: 0, passes: 0, heldS: 0, lapTimes: [], moved: false,
       carsSeen: new Set(), pageT: 0 };
-    const ids = new Map(), last = new Map(), touch = new Set(), side = new Map();
+    const ids = new Map(), last = new Map(), touch = new Map(), episodes = [], side = new Map();
     let nextId = 1, lastLap = game.lap.lap, lapStart = 0, movedAt = -1;
     const idOf = (obj) => { if (!ids.has(obj)) ids.set(obj, nextId++); return ids.get(obj); };
     let known = game.ai.map((one) => one.car);
@@ -80,19 +80,20 @@ try {
         last.set(each, { x: each.x, y: each.y });
       });
       known = cars;
-      // contacts between AI
+      // contacts between AI: an episode ends after 1 s apart; its worst closing speed counts
       for (let first = 0; first < cars.length; first++) for (let second = first + 1; second < cars.length; second++) {
         const one = cars[first], two = cars[second];
         if (Math.hypot(one.x - two.x, one.y - two.y) > 7) continue;
-        const key = idOf(one) + ':' + idOf(two);
-        if (carContact(one, two)) {
-          if (!touch.has(key)) {
-            touch.add(key);
-            out.aiContacts++;
-            if (out.log.length < 12) out.log.push([+now.toFixed(1), +Math.hypot(one.vx - two.vx, one.vy - two.vy).toFixed(1), Math.round(one.x), Math.round(one.y), +Math.hypot(one.vx, one.vy).toFixed(1)]);
-            if (pits && onPitLane(level, one.x, one.y) && onPitLane(level, two.x, two.y)) out.pitContacts++;
-          }
-        } else touch.delete(key);
+        const key = idOf(one) + ':' + idOf(two), rel = Math.hypot(one.vx - two.vx, one.vy - two.vy);
+        if (!carContact(one, two)) continue;
+        const episode = touch.get(key);
+        if (!episode || now - episode.last > 1) {
+          const inPits = !!pits && onPitLane(level, one.x, one.y) && onPitLane(level, two.x, two.y);
+          const fresh = { last: now, worst: rel, inPits };
+          touch.set(key, fresh);
+          episodes.push(fresh);
+          if (inPits && out.log.length < 12) out.log.push([+now.toFixed(1), +rel.toFixed(1), Math.round(one.x), Math.round(one.y), +Math.hypot(one.vx, one.vy).toFixed(1), +Math.hypot(two.vx, two.vy).toFixed(1)]);
+        } else { episode.last = now; episode.worst = Math.max(episode.worst, rel); }
       }
       // the pass as you leave the pits: the closest an AI car gets in the 40 s after you move
       if (movedAt >= 0 && now - movedAt < 40) for (const each of cars) {
@@ -113,6 +114,9 @@ try {
         lastLap = game.lap.lap;
       }
     }
+    out.aiContacts = episodes.length;
+    out.pitContacts = episodes.filter((one) => one.inPits).length;
+    out.hardContacts = episodes.filter((one) => one.worst > 3).length;
     out.laps = game.lap.lap;
     out.best = game.lap.bestTime && +game.lap.bestTime.toFixed(1);
     out.swaps = OPEN_STATS.swaps; out.swapsInPlace = OPEN_STATS.swapsInPlace;
