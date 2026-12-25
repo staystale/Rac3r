@@ -4,6 +4,7 @@
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
+import { MENU_COL } from './palette.ts';
 import { storyStore } from '../story/store.ts';
 import {
   EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
@@ -73,17 +74,24 @@ function addLater(menu: Menu, panel: HTMLElement, rep: number, group?: string): 
 }
 
 /**
- * Why an event cannot be entered: the licence, the rep, then no car in the garage that suits it
- * (owner 12-25; which car is picked is the card's business).
+ * Whether an event is open by licence and rep but no car in the garage suits it. It stays open;
+ * its row and its type's say so, so nobody has to go in to find out (owner 12-25).
  * @param event the event
  * @param save the save
- * @returns the reason, or ''
+ * @returns true when a car is missing
  */
-function closedReason(event: StoryEvent, save: StorySave | null | undefined): string {
-  const reason = lockReasonOf(event, save?.licences ?? [], save?.rep ?? 0);
-  if (reason) return reason;
-  return suitableCars(event, save?.owned ?? []).length ? '' : event.bands.length
-    ? 'NO CAR FOR THIS IN YOUR GARAGE' : 'NEEDS A CAR';
+const lacksCar = (event: StoryEvent, save: StorySave | null | undefined): boolean =>
+  !lockReasonOf(event, save?.licences ?? [], save?.rep ?? 0)
+    && !suitableCars(event, save?.owned ?? []).length;
+
+/**
+ * The mark of an event none of your cars suits, on a row.
+ * @param row the row
+ */
+function markNoCar(row: HTMLElement): void {
+  const mark = addElement(row.querySelector<HTMLElement>('.tx') ?? row, 'span', 'NO SUITABLE CAR');
+  mark.style.cssText = `align-self:flex-start;margin-top:4px;padding:3px 8px;font-size:13px;`
+    + `background:${MENU_COL.black};color:${MENU_COL.gold};text-shadow:none`;
 }
 
 /**
@@ -156,7 +164,7 @@ function groupNoteOf(group: EventGroup, list: StoryEvent[],
   save: StorySave | null | undefined): string {
   const rep = save?.rep ?? 0;
   if (list.every((each) => each.coming)) return 'COMING\nCHALLENGES ONE BY ONE';
-  const open = list.filter((each) => !closedReason(each, save)).length;
+  const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], rep)).length;
   const top = Math.max(0, ...list.map((each) => eventMoney(each, rep).pay?.ladder[0] ?? 0));
   return list.length + (list.length === 1 ? ' EVENT' : ' EVENTS') + ' · ' + open + ' OPEN\n'
     + (top ? 'TOP PRIZE ' + pounds(top) : 'NO PRIZE');
@@ -175,8 +183,11 @@ export function addEventCards(menu: Menu, panel: HTMLElement, back: () => void):
     const list = eventsOf(group);
     const reasons = list.map((each) => lockReasonOf(each, licences, rep));
     const locked = reasons.every((why) => why) ? reasons[0] : '';
-    eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
+    const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
       () => showEventGroup(menu, group, list, back), locked);
+    // (the type is marked when not one of its open events has a car)
+    const open = list.filter((each) => !lockReasonOf(each, licences, rep));
+    if (open.length && open.every((each) => lacksCar(each, save))) markNoCar(row);
   }
   addLater(menu, panel, rep);
 }
@@ -218,7 +229,8 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
       + ' · LAST TIME P' + past.last : '');
     const row = eventRow(menu, panel, event.name, note,
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
-      closedReason(event, save));
+      lockReasonOf(event, save?.licences ?? [], rep));
+    if (lacksCar(event, save)) markNoCar(row);
     addTrophy(row, past.top, 4);
   }
   addLater(menu, panel, rep, group.name);

@@ -64,7 +64,7 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
   if (!car) return 'NEED A CAR';
   if (isLocked(car)) return 'CAR DAMAGED';
-  return fitsEvent(event, car.carId, car.levels) ? '' : 'CAR NOT IN THIS BRACKET';
+  return fitsEvent(event, car.carId, car.levels) ? '' : 'NO SUITABLE CAR';
 }
 
 /**
