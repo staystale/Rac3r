@@ -181,11 +181,11 @@ function overlapsBox(one: HTMLElement, other: HTMLElement): boolean {
  * @param ways.menuBox the home's menu
  * @returns the zones
  */
-function addHomeTaps(menu: Menu, ways: { garage: () => void; shop: () => void; hasCar: boolean;
+function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; hasCar: boolean;
   menuBox: HTMLElement }): { tap: HTMLElement; carTaps: HTMLElement[];
   stack: { zone: HTMLElement; count: number } | null } {
-  const hub = menu.api.hub!, isNew = FIX.tyrescreens;
-  const flicker = isNew ? addFlickerLayer(menu.root, () => ways.menuBox.isConnected) : null;
+  const isNew = FIX.tyrescreens;
+  const flicker = isNew ? addFlickerLayer(menu.root, () => opts.menuBox.isConnected) : null;
   if (isNew) ensureTyreStyle();
   // (a tap flickers first and acts when the flicker is over)
   const flickerThen = (shape: () => FlickerShape, act: () => void) => {
@@ -193,28 +193,41 @@ function addHomeTaps(menu: Menu, ways: { garage: () => void; shop: () => void; h
     flicker.play(shape);
     setTimeout(act, flickerLengthMs());
   };
-  const count = storyStore().save?.rack?.length ?? 0;
-  const hasStack = isNew && FIX.storymoney && ways.hasCar && count > 0;
-  const stackZone = hasStack ? addButton(menu, menu.root, '', () => flickerThen(
-    allStackRings(menu, count), () => hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack',
-      carId: activeCarOf(menu), back: () => {
-        hub.zoomOut();
-        comeHome(menu, () => renderHome(menu));
-      } }))), 'htap tytap') : null;
-  stackZone?.setAttribute('aria-label', 'Tyre rack');
-  const tap = addButton(menu, menu.root, '', ways.hasCar ? ways.garage : ways.shop,
+  const stack = isNew && opts.hasCar ? addStackZone(menu, flickerThen) : null;
+  const tap = addButton(menu, menu.root, '', opts.hasCar ? opts.garage : opts.shop,
     isNew ? 'htap tytap' : 'htap');
   // (?homecars: every parked car has its own tap, so the one on your car's spot goes)
-  const carTaps = FIX.homecars && ways.hasCar ? addCarTaps(menu, (carId, uid) => {
+  const carTaps = FIX.homecars && opts.hasCar ? addCarTaps(menu, (carId, uid) => {
     const index = homeLineup(menu).cars.findIndex((each) => each.key === uid);
     flickerThen(carOutline(menu, index), () => {
       switchHomeCar(menu, carId, uid);
-      ways.garage();
+      opts.garage();
     });
   }) : [];
   if (isNew) carTaps.forEach((zone) => zone.classList.add('tytap'));
   if (carTaps.length) tap.remove();
-  return { tap, carTaps, stack: stackZone ? { zone: stackZone, count } : null };
+  return { tap, carTaps, stack };
+}
+
+/**
+ * ?tyrescreens: the one tap over the group of yard stacks (none when the rack is empty); it
+ * flickers a ring round every stack, then opens the TYRE RACK, whose BACK is the home.
+ * @param menu the menu context
+ * @param flickerThen plays a flicker and then acts
+ * @returns the zone and how many stacks stand (none: no stacks, no zone)
+ */
+function addStackZone(menu: Menu, flickerThen: (shape: () => FlickerShape, act: () => void) =>
+  void): { zone: HTMLElement; count: number } | null {
+  const count = storyStore().save?.rack?.length ?? 0, hub = menu.api.hub!;
+  if (!FIX.storymoney || count <= 0) return null;
+  const zone = addButton(menu, menu.root, '', () => flickerThen(allStackRings(menu, count),
+    () => hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack', carId: activeCarOf(menu),
+      back: () => {
+        hub.zoomOut();
+        comeHome(menu, () => renderHome(menu));
+      } }))), 'htap tytap');
+  zone.setAttribute('aria-label', 'Tyre rack');
+  return { zone, count };
 }
 
 /** Renders the home's screen. */
