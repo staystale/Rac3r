@@ -15,6 +15,7 @@ import { blockOn, boxedLane, gapLine, seeCar } from "./gapPick.ts";
 import {
   isTrafficSeen, movingOver, noteOption, notePick, sideOption, type OptionMine,
 } from "./wallShoulder.ts";
+import { headwayCap } from "./headway.ts";
 import { traceBoxed } from "./boxedTrace.ts";
 import { hazardStep, hazardLook, hazardSlow } from "./hazards.ts";
 import { startFan } from "./startFan.ts";
@@ -168,9 +169,6 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
     capF = Math.min(capF, capF * (1 - prec) + prec * Math.sqrt(
         leadSpeed * leadSpeed + 2 * brakeDecel * Math.max(0, fwd - gapF)));
   }
-  // (a driver with a headway to keep gives back what it has closed: slower than the car ahead
-  // by what it is short of the gap, so it never settles bumper to bumper)
-  if (traits.followGap && fwd < gapF) capF = Math.min(capF, vAlong - (gapF - fwd) * KEEP_GAP_GAIN);
   // no way round - keep a speed I can still match it by while it brakes
   if (env.dec) {
     const brakeDecel = 0.6 * carGrip(car.spec).brakeG * GRAVITY * (carSurfMu(car) || 1);
@@ -182,8 +180,6 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
 // m more room an open track driver leaves a car it goes round
 const PASS_ROOM_M = 0.8;
 const passRoomOf = (traits: { followGap?: number }): number => (traits.followGap ? PASS_ROOM_M : 0);
-// m/s slower per m a driver with a headway to keep is short of it
-const KEEP_GAP_GAIN = 0.8;
 
 // m between two cars' middles side by side (a hatch: 0.6 m between their sides; AI tune tried 2.2
 // and the contact rose: tools/scratch/_aibase.mjs, 4 seeds)
@@ -560,6 +556,9 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     }
     noteLeadThreat(drv, acc, env, other, fwd, otherLat, vAlong);
     if (halted) noteStopped(acc, other, { fwd, otherLat, vAlong }, envO);
+    // (behind where I really am, not where I plan to be: ai/headway.ts)
+    capFor(acc, headwayCap(traits, env, other, { fwd, otherLat, vAlong, pathH: point.h, halted }),
+      'headway');
     reactTo(drv, acc, [env, envO], { fwd, otherLat, vAlong, closeIdx, attacked: !!attacked,
       halted });
   }
