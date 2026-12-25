@@ -13,7 +13,7 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 await context.addInitScript((store) => { if (!localStorage.getItem('carsim.story.v1')) localStorage.setItem('carsim.story.v1', store); }, JSON.stringify(save));
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(err.message); console.log('PAGE ERROR', err.message); });
-await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${extraQuery()}`);
+await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1&menu=1&loadscreen=0${extraQuery()}`);
 await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 180000 });
 const setHour = (hour) => page.evaluate(async (want) => {
   const { CLOCK } = await import('/src/world/clock.ts');
@@ -24,9 +24,13 @@ const press = (words) => page.evaluate((want) => {
 const text = () => page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((el) => el.offsetParent)
   .map((el) => el.innerText.replace(/\s+/g, ' ')).join(' | '));
 const shot = (name) => page.screenshot({ path: `${OUT}/mm-${name}.png` });
-await page.waitForTimeout(9000);
+const waitFor = async (words, ms = 180000) => {
+  await page.waitForFunction((want) => [...document.querySelectorAll('#menu button')].some((el) => el.offsetParent && el.innerText.toUpperCase().includes(want)), words, { timeout: ms })
+    .catch(async () => { await shot('stuck'); console.log('NO BUTTON', words, 'have:', await text()); process.exit(3); });
+};
+await waitFor('STORY'); await page.waitForTimeout(2000);
 console.log('story', await press('STORY'));
-await page.waitForFunction(() => [...document.querySelectorAll('#menu button')].some((el) => el.offsetParent && /^EVENTS/.test(el.innerText)), null, { timeout: 120000 });
+await waitFor('EVENTS');
 await page.waitForTimeout(3000);
 console.log('clock on', await setHour(23.6));
 console.log('events', await press('EVENTS')); await page.waitForTimeout(1200);
