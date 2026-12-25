@@ -179,6 +179,8 @@ function followCapOf(drv: Drv, env: CarsEnv, fwd: number, vAlong: number, closeI
   return capF;
 }
 
+// m more room an open track driver leaves a car it goes round
+const PASS_ROOM_M = 0.8;
 // m/s slower per m a driver with a headway to keep is short of it
 const KEEP_GAP_GAIN = 0.8;
 
@@ -510,7 +512,8 @@ export function carsStep(drv: Drv, car: AiCar, others: AiCar[], path: AiPath, ne
     idx: (pos: number) => number, speed: number, prec: number, prof: ReturnType<typeof profileOf>,
     lineOff: number, latT: number, startK: number, latLim: number, myLat: number) {
   const { traits, state } = drv;
-  const clear = 2.3 - 0.4 * traits.aggression, gapF = (
+  // (an open track driver passes with more room: +PASS_ROOM_M)
+  const clear = 2.3 - 0.4 * traits.aggression + (traits.followGap ? PASS_ROOM_M : 0), gapF = (
       6.5 - 2.5 * traits.aggression) * (1.15 - 0.35 * prec)
     + (traits.followGap ?? 0) * Math.max(speed, 0);
   const env: CarsEnv = {
