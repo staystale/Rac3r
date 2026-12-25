@@ -8,6 +8,8 @@ import { storyStore } from '../story/store.ts';
 import {
   EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
 } from '../story/events.ts';
+import { finishesOf, recordOf } from '../story/eventrun.ts';
+import { addTrophy } from './trophy.ts';
 import { showSeriesCard } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
@@ -115,12 +117,14 @@ export function addEventCards(menu: Menu, panel: HTMLElement, back: () => void):
  * @param note the lines
  * @param onClick what a tap does
  * @param locked the reason, or ''
+ * @returns the row
  */
 function eventRow(menu: Menu, panel: HTMLElement, name: string, note: string,
-  onClick: () => void, locked: string): void {
+  onClick: () => void, locked: string): HTMLElement {
   const card = rowButton(menu, panel, name, note, onClick, 'cat go', locked);
   const tag = card.querySelector('.tag'), text = card.querySelector('.tx');
   if (tag && text) text.appendChild(tag);
+  return card;
 }
 
 /**
@@ -135,9 +139,14 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
   addElement(panel, 'h2', group.name);
   addElement(panel, 'div', group.what + '. PICK ONE FOR ITS FULL CONDITIONS.', 'sub');
   for (const event of list) {
-    eventRow(menu, panel, event.name, eventNoteOf(event, rep),
+    const record = save ? recordOf(save, event.id) : undefined;
+    const past = record ? finishesOf(record, event) : { top: 0, last: 0 };
+    const note = eventNoteOf(event, rep) + (past.top ? '\nYOUR BEST P' + past.top
+      + ' · LAST TIME P' + past.last : '');
+    const row = eventRow(menu, panel, event.name, note,
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
       lockReasonOf(event, save?.licences ?? [], rep));
+    addTrophy(row, past.top, 4);
   }
   addButton(menu, panel, '◀ BACK', back);
 }

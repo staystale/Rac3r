@@ -17,7 +17,7 @@ export function noteCircuitRoundEnd(): void {
   const run = storyRunNow(), flow = game.flow as RaceFlow | null;
   if (!run || !isEvent(run.version) || !flow?.results) return;
   const rows = flow.results;
-  const mine = rows.find((row) => row.player);
+  const mine = rows.find((row) => row.player && !row.dnf);
   const rivalPlaces: number[] = Array(rows.length - 1).fill(0);
   for (const row of rows) {
     const slot = row.car._dealIx;
@@ -25,5 +25,5 @@ export function noteCircuitRoundEnd(): void {
       rivalPlaces[slot] = row.pos ?? 0;
     }
   }
-  endStoryRunAs('finish', game.car, mine && !mine.dnf ? mine.pos ?? 0 : 0, rivalPlaces);
+  endStoryRunAs('finish', game.car, mine?.pos ?? 0, rivalPlaces, mine?.total ?? 0);
 }

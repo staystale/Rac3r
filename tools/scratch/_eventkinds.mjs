@@ -43,7 +43,15 @@ const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] })
 const save = { v: 1, diff: 'game', money: 20000, rep: Math.max(30, event.rep), licences: withArds
   ? ['driving'] : ['driving'], owned: [{ id: 'c1', carId: car.carId, condition: 'good',
     levels: car.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
-  market: { seed: 4242, bought: [], saved: [] } };
+  market: { seed: 4242, bought: [], saved: [] },
+  // PAST=1: finished seasons behind you, the event itself won, its neighbours second, third, sixth
+  ...(process.env.PAST ? { events: Object.fromEntries([event, ...E.EVENTS.filter((each) =>
+    each.kind === event.kind && each !== event)].map((each, index) => {
+    const rank = [1, 2, 3, 6][index % 4], all = each.venues.map(() => rank);
+    return [each.id, { season: 1, paid: true, dealt: 30, places: all, pts: all.map(() => 5),
+      best: all, bonus: true, rv: Array.from({ length: each.rivals }, (unused, slot) =>
+        slot < rank - 1 ? 999 : 0), ...(each.kind === 'hill' ? { times: all.map(() => 52340) } : {}) }];
+  })) } : {}) };
 const context = await browser.newContext({ viewport: process.env.HELD_WIDE ? WIDE : UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;
@@ -109,7 +117,9 @@ await tap(/^STORY$/);
 await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/);
-await tap(new RegExp(GROUP));
+await page.locator('#menu button:visible').filter({ has: page.locator('.nm', { hasText: GROUP }) })
+  .first().click({ timeout: 30000, noWaitAfter: true });
+await page.waitForTimeout(1200);
 console.log('GROUP:', await text());
 await shot('0-group');
 if (event.kind === 'trackday') {

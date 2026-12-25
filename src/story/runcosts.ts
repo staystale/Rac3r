@@ -48,12 +48,13 @@ export interface RunLedger {
   place: number;   // a street race's finishing place, 1-based (0: none)
   // a championship round: each rival's place by driver slot (0: did not finish)
   rivalPlaces: number[];
+  raceS: number;   // a championship round: your time with penalties, s (0 = none)
   timeS: number;   // ?hwbonus: the finish time from the green, seconds (0: not timed)
 }
 
 /** @returns a ledger with nothing on it */
 export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0,
-  place: 0, rivalPlaces: [], timeS: 0 });
+  place: 0, rivalPlaces: [], raceS: 0, timeS: 0 });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -196,7 +197,8 @@ function seriesLines(save: StorySave, event: StoryEvent, version: EventVersion,
   ledger: RunLedger): Series {
   // (the round is paid on a copy of the save, so the standing is exactly what ACCEPT will give)
   const copy = structuredClone(save), plan = planRound(save, event, version.round, ledger.place);
-  const paid = payEvent(copy, event, version.round, ledger.place, ledger.rivalPlaces);
+  const paid = payEvent(copy, event, version.round, ledger.place, ledger.rivalPlaces,
+    ledger.raceS);
   const after = standingOf(copy.events![event.id], event);
   return { round: version.round + 1, rounds: version.rounds, season: plan.season,
     place: ledger.place, points: paid.points, total: after.points, rank: after.rank,
@@ -255,7 +257,9 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
  */
 function acceptRound(save: StorySave, version: EventVersion, ledger: RunLedger): void {
   const event = EVENTS.find((each) => each.id === version.eventId);
-  if (event) payEvent(save, event, version.round, ledger.place, ledger.rivalPlaces);
+  if (event) {
+    payEvent(save, event, version.round, ledger.place, ledger.rivalPlaces, ledger.raceS);
+  }
 }
 
 /** @returns the car cannot race until its owed repairs are paid */

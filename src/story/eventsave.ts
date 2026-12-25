@@ -1,7 +1,8 @@
 // story/eventsave.ts - WHAT THE SAVE KEEPS OF THE STORY CHAMPIONSHIPS (?storyevents; docs/specs/
 // story-events-table.md section 4): one record per event id with the season, whether this
 // season's fee is paid, the rep the field was dealt at, each round's place and RAC3R points, the
-// best place ever per round (rep is earned once), whether the series bonus was taken, and the
+// best place ever per round (rep is earned once), the best and the last finish of the whole series,
+// a hill or stage round's best time, whether the series bonus was taken, and the
 // rivals' season points by driver. Parsed defensively from anything (an old save has none; a
 // pasted code may hold anything), every list capped. No DOM: node tests it
 // (tools/storysavecheck.mjs).
@@ -16,12 +17,16 @@ export interface EventRecord {
   best: number[];   // the best place EVER by round (0 = never finished it)
   bonus: boolean;   // this season's series bonus is taken (or forfeited)
   rv: number[];   // the rivals' season points by driver slot
+  top?: number; last?: number;   // the series: the best finish ever, the last season's (none yet)
+  times?: number[];   // hill climbs and stages: the best time ever by round, ms (0 = none)
 }
 
 // the most events a save keeps a record of, rounds an event may have, rivals a field may have
 export const EVENTS_KEPT = 60, ROUNDS_KEPT = 12, RIVALS_KEPT = 24;
 // the largest season, place and points a record may hold (a pasted code cannot hold more)
 const SEASON_MAX = 999, PLACE_MAX = 99, POINTS_MAX = 99999, REP_MAX = 99999999;
+// the longest time kept, ms (a day)
+const TIME_MAX = 86400000;
 const ID_SHAPE = /^[a-z0-9-]{1,40}$/;
 
 /**
@@ -47,11 +52,15 @@ function toRecord(value: unknown): EventRecord | undefined {
   const season = Number.isInteger(data.season) ? Math.max(1, Math.min(SEASON_MAX,
     data.season as number)) : 1;
   const places = toNumbers(data.places, PLACE_MAX, ROUNDS_KEPT);
+  const top = toNumbers([data.top], PLACE_MAX, 1)[0] ?? 0;
+  const last = toNumbers([data.last], PLACE_MAX, 1)[0] ?? 0;
+  const times = toNumbers(data.times, TIME_MAX, ROUNDS_KEPT);
   return { season, paid: data.paid === true,
     dealt: toNumbers([data.dealt], REP_MAX, 1)[0] ?? 0, places,
     pts: toNumbers(data.pts, POINTS_MAX, ROUNDS_KEPT).slice(0, places.length),
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
-    rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT) };
+    rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
+    ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}) };
 }
 
 /**
@@ -71,10 +80,12 @@ export function toEvents(value: unknown): Record<string, EventRecord> | undefine
 }
 
 /**
- * A fresh season's record (the best places carry over).
+ * A fresh season's record (the best places, finishes and times carry over).
  * @param season the season, 1 or more
- * @param best the best place ever by round, from the season before
+ * @param old the season before, if there was one
  * @returns the record, the fee not yet paid
  */
-export const freshRecord = (season: number, best: number[] = []): EventRecord => ({
-  season, paid: false, dealt: 0, places: [], pts: [], best: [...best], bonus: false, rv: [] });
+export const freshRecord = (season: number, old?: EventRecord): EventRecord => ({
+  season, paid: false, dealt: 0, places: [], pts: [], best: [...old?.best ?? []], bonus: false,
+  rv: [], ...(old?.top ? { top: old.top } : {}), ...(old?.last ? { last: old.last } : {}),
+  ...(old?.times ? { times: [...old.times] } : {}) });

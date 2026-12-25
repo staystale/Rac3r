@@ -1422,6 +1422,39 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
     const cash = again2.money, half = EV.seasonFeeOf(cup, again2.rep, 2);
     return EV.takeEventFee(again2, cup) && cash - again2.money === half && half < first;
   })());
+  check('events: the series keeps its best and last finish, over seasons and the save code', (() => {
+    const past = mk(1e6);
+    const season = (place) => {
+      EV.takeEventFee(past, cup);
+      for (let round = 0; round < rounds; round++) {
+        EV.payEvent(past, cup, round, place, rivalsAt(place), 90);
+      }
+      return EV.finishesOf(past.events[cup.id], cup);
+    };
+    const first = season(2), second = season(6);
+    const back = S.decodeSave(S.encodeSave(past)).save.events[cup.id];
+    EV.takeEventFee(past, cup);
+    const third = EV.finishesOf(past.events[cup.id], cup);
+    return first.top <= 3 && first.last === first.top && second.top === first.top
+      && second.last > second.top && back.top === second.top && back.last === second.last
+      && third.top === second.top && third.last === second.last && !back.times;
+  })());
+  check('events: a finished season from an older save still shows its finish', (() => {
+    const { top, last, ...older } = rec;
+    return top === last && EV.finishesOf(older, cup).top === top;
+  })());
+  check('events: a hill climb keeps the best time of a round, a DNF none', (() => {
+    const hill = EVENTS.find((each) => each.kind === 'hill'), climber = mk(1e6);
+    const run = (place, time) => {
+      EV.takeEventFee(climber, hill);
+      for (let round = 0; round < hill.venues.length; round++) {
+        EV.payEvent(climber, hill, round, place, [], time);
+      }
+      return climber.events[hill.id].times;
+    };
+    return run(0, 40) === undefined && run(3, 52.4)[0] === 52400 && run(5, 60)[0] === 52400
+      && run(2, 50.1)[0] === 50100;
+  })());
   // a DNF, a skipped round
   const odd = mk();
   EV.takeEventFee(odd, cup);

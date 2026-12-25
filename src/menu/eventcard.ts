@@ -10,6 +10,8 @@ import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
+import { addTrophy } from './trophy.ts';
+import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
@@ -24,8 +26,8 @@ import {
   bracketWords, fitsEvent, lapsOf, lockReasonOf, mixWords, poolOf,
 } from '../story/events.ts';
 import {
-  cardMoneyOf, dealSeedOf, eventVersionOf, gridSlotOf, nextSeasonOf, recordOf, standingOf,
-  takeEventFee,
+  cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, nextSeasonOf, recordOf,
+  standingOf, takeEventFee,
 } from '../story/eventrun.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
@@ -126,11 +128,13 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
  * @param box the facts list
  * @param name the label
  * @param value the words
+ * @returns the value's element
  */
-function addRow(box: HTMLElement, name: string, value: string): void {
-  const label = addFact(box, name, value).previousElementSibling as HTMLElement;
+function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
+  const words = addFact(box, name, value), label = words.previousElementSibling as HTMLElement;
   label.style.whiteSpace = 'nowrap';
   label.style.flexShrink = '0';
+  return words;
 }
 
 /**
@@ -149,6 +153,21 @@ function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord): vo
     const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + ' · ' + record.pts[index]
       + ' PTS' : index === record.places.length ? ' · NEXT' : '';
     addRow(box, 'ROUND ' + (index + 1), where + result);
+  });
+}
+
+/**
+ * What you have done here before: the series' best and last finish with its cup, and on a hill or a
+ * stage the best time of each round.
+ * @param box the facts list
+ * @param event the event
+ * @param record the event's record
+ */
+function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  const { top, last } = finishesOf(record, event);
+  if (top) addTrophy(addRow(box, 'YOUR BEST', 'P' + top + ' · LAST TIME P' + last), top, 2);
+  record.times?.forEach((time, index) => {
+    if (time) addRow(box, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
   });
 }
 
@@ -216,6 +235,7 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void):
   if (compact) fitShortScreen(panel, facts);
   addRounds(facts, event, isNewSeason ? old! : record);
   addStanding(facts, event, isNewSeason ? old! : record);
+  if (old) addPast(facts, event, old);
   addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
   addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;

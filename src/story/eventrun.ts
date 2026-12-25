@@ -72,7 +72,8 @@ export const isSeasonDone = (record: EventRecord, event: StoryEvent): boolean =>
 export function nextSeasonOf(save: StorySave, event: StoryEvent): EventRecord {
   const record = recordOf(save, event.id);
   if (!record) return freshRecord(1);
-  return isSeasonDone(record, event) ? freshRecord(record.season + 1, record.best) : record;
+  return isSeasonDone(record, event) ? freshRecord(record.season + 1,
+    { ...record, ...finishesOf(record, event) }) : record;
 }
 
 /**
@@ -138,6 +139,17 @@ RoundPlan {
   return { prize, bonus, rep, points: pointsOf(place, field), place, season: record.season };
 }
 
+/**
+ * Writes a round's number down when it is the lowest yet (0 = none).
+ * @param list the numbers by round, changed in place
+ * @param round the round, 0-based
+ * @param value the new one, 0 = none
+ */
+function keepLowest(list: number[], round: number, value: number): void {
+  while (list.length <= round) list.push(0);
+  if (value > 0 && (!list[round] || value < list[round])) list[round] = value;
+}
+
 /** What a paid round gave: the pay is in `paid` (less a loan's share). */
 export interface EventPay { paid: number; loanShare: number; rep: number; bonus: number;
   points: number }
@@ -151,10 +163,11 @@ export interface EventPay { paid: number; loanShare: number; rep: number; bonus:
  * @param round the round, 0-based
  * @param place your place, 1-based; 0 = did not finish
  * @param rivalPlaces each rival's place by driver slot (0 = did not finish)
+ * @param raceS your time, s (kept for a hill climb or a stage; 0 = none)
  * @returns what was paid
  */
 export function payEvent(save: StorySave, event: StoryEvent, round: number, place: number,
-  rivalPlaces: number[]): EventPay {
+  rivalPlaces: number[], raceS = 0): EventPay {
   const record = nextSeasonOf(save, event);
   // (an accepted round is locked in for good: it cannot be paid or changed again)
   if (round < record.places.length) {
@@ -174,15 +187,16 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   }
   places[round] = place;
   pts[round] = plan.points;
-  while (best.length <= round) best.push(0);
-  if (place >= 1 && (best[round] === 0 || place < best[round])) best[round] = place;
-  const rivalPoints = event.rivals > 0 ? Array.from({ length: event.rivals }, (unused, slot) =>
-    (record.rv[slot] ?? 0) + pointsOf(rivalPlaces[slot] ?? 0, field)) : [];
+  keepLowest(best, round, place);
+  const rivalPoints = Array.from({ length: event.rivals }, (unused, slot) =>
+    (record.rv[slot] ?? 0) + pointsOf(rivalPlaces[slot] ?? 0, field));
   const isLast = round >= event.venues.length - 1;
   save.events = { ...save.events, [event.id]: { ...record, paid: true,
     dealt: record.dealt || Math.max(save.rep, event.rep), places, pts, best,
-    bonus: record.bonus || isLast, rv: rivalPoints } };
-  const finished = isSeasonDone(save.events[event.id], event);
+    bonus: record.bonus || isLast, rv: rivalPoints,
+    ...bestTimes(record, event, round, place >= 1 ? raceS : 0) } };
+  const paid = save.events[event.id], finished = isSeasonDone(paid, event);
+  if (finished) Object.assign(paid, finishesOf(paid, event));
   if (finished && !save.done.includes(event.id) && save.done.length < DONE_KEPT) {
     save.done.push(event.id);
   }
@@ -203,6 +217,37 @@ export function standingOf(record: EventRecord, event: StoryEvent):
   const rivals = Array.from({ length: event.rivals }, (unused, slot) => record.rv[slot] ?? 0);
   return { points, rank: 1 + rivals.filter((each) => each > points).length,
     leader: Math.max(points, ...rivals) };
+}
+
+/**
+ * The series finishes a record shows: the best ever and the last season's. A finished season counts
+ * even when the record holds no finish yet (a save from before they were kept).
+ * @param record the record
+ * @param event the event
+ * @returns the two finishes, 1-based (0 = never finished a series)
+ */
+export function finishesOf(record: EventRecord, event: StoryEvent): { top: number; last: number } {
+  const top = record.top ?? 0, last = record.last ?? 0;
+  if (!isSeasonDone(record, event)) return { top, last };
+  const rank = standingOf(record, event).rank;
+  return { top: top ? Math.min(top, rank) : rank, last: rank };
+}
+
+/**
+ * A hill climb's or a stage's best times with this run in them.
+ * @param record the record
+ * @param event the event
+ * @param round the round, 0-based
+ * @param raceS the time, s; 0 = none
+ * @returns the times to store, or nothing for another kind of event or no time
+ */
+function bestTimes(record: EventRecord, event: StoryEvent, round: number, raceS: number):
+{ times?: number[] } {
+  const isTimed = event.kind === 'hill' || event.kind === 'rally';
+  if (!isTimed || !(raceS > 0)) return {};
+  const times = [...record.times ?? []], mine = Math.round(raceS * 1000);
+  keepLowest(times, round, mine);
+  return { times };
 }
 
 /**

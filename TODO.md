@@ -2,6 +2,11 @@
 
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
+- [ ] TYRE RACK, SHOP, HOME TAPS (testlist tyrescreens): the new screen, DIRT beside MUD, tap the tyres or a car at home (short white flicker)
+- [ ] FLY-IN OVER FIELDS (testlist flyfields): STORY and MAIN MENU; is the LENGTH right (about 9 to 11 s)
+- [ ] MIDNIGHT MEETUP (testlist elusive): 23:45 to 00:15 on the game clock, first in the list, double pay
+- [ ] EVENTS THAT START NOW (testlist storyevents): grass track, hill climb, rally, rallycross, folk race, track day
+- [ ] ROLL CAGE WEIGHT (testlist cageweight): BODY 4 and up on a Pollo 6R
 - [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
 - [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
 - [ ] STORY CHAMPIONSHIPS (testlist storyevents, needs ards=1 on the link until the ARDS test is built): enter a series, race it round by round
