@@ -30,6 +30,33 @@ export const LOAD_TIPS: readonly string[] = [
     + 'puts you back on the track.',
   'In rallycross events with a joker, take the joker lap once per race.',
   'Towing a trailer: brake earlier and turn wider. Your rig is longer and heavier.',
+  'Tuck in close behind a car to slipstream it. The closer and faster you are, the bigger the '
+    + 'pull.',
+  'Following closely costs a single-seater grip in corners. Back off a little, then attack on '
+    + 'the straight.',
+  'Racing in the rain? Cars slowly dry a line on the track. Follow it for more grip.',
+  'In the pits, get at least a third of the car in your own box and stop to open the pit menu.',
+  'Running low on fuel? Ease off the accelerator to use less.',
+  'Sliding and wheelspin wear your tyres out faster, most of all when they are hot.',
+  'Rain tyres wear out quickly on a dry road. Swap them once it dries.',
+  'Bald tyres are at their worst in the wet.',
+  'Signposts, pallets and sharp metal puncture tyres far more often than cones or tyre walls.',
+  'A puncture can take a while to go flat. Pulling to one side? Reset before you are on the rim.',
+  'A hard hit to the front can crack the radiator. Ease off to keep the engine cool.',
+  'Oil light on? Back off before the engine seizes.',
+  'Flash your lights and the car ahead might move over. Keep doing it and the driver gets angry.',
+  'Near a police car, don\'t speed, flash your lights, crash or change lanes without indicating.',
+  'Lose the police by staying out of their sight for 10 seconds.',
+  'Don\'t stop next to a chasing police car. A few seconds is all they need to bust you.',
+  'The speed limit on the highway is 70 mph. Cameras only catch you above it.',
+  'Repairs come out of your pay, so a clean run can beat a fast one.',
+  'Beat the target time on a highway run for up to double the pay.',
+  'Longer runs, heavier traffic and driving at night all pay more.',
+  'A bust costs you a fine and some rep.',
+  'Your street race entry fee is paid once. Retrying the same race is free.',
+  'Selling a damaged car? Buyers take the repair bill off their offer.',
+  'Don\'t strip a car\'s original parts to sell them. The whole car is worth more.',
+  'SPUM has different part-worn tyres every day. Cheap, but check the tread.',
 ];
 
 let lastIndex = -1;
