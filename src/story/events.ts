@@ -49,8 +49,12 @@ export const POOL_SPREAD = 0.2;
 // the lap lengths of a round are set so a round takes about this long at this average speed
 // (PLACEHOLDER from a typical club-circuit average, to be replaced by measured lap times; the
 // owner tunes by phone); a stage kind runs its one pass
-const ROUND_SECONDS = 210, ROUND_SPEED_METRES_PER_SECOND = 22;
-const LAPS_MIN = 2, LAPS_MAX = 10;
+// (both climb evenly with the event's rep rung, from the early career's cheap road cars to the top
+// classes, F1 and the Naffcar ovals, at LONG_REP: longer races in faster cars)
+const ROUND_SECONDS = 210, ROUND_SECONDS_TOP = 480, LONG_REP = 800;
+const ROUND_SPEED_METRES_PER_SECOND = 22, ROUND_SPEED_TOP = 45;
+// at least 3 laps, 2 only where the lap is longer than LONG_LAP_M
+const LAPS_MIN = 3, LAPS_MIN_LONG = 2, LONG_LAP_M = 2500, LAPS_MAX = 30;
 // the series fee: a share of the first-place total that climbs with rep, from the first at rep 0 to
 // the second at FEE_REP_TOP (cheap to enter early, dear late), rounded to MONEY_STEP, at least
 // FEE_MIN
@@ -246,7 +250,7 @@ export function bracketWords(event: StoryEvent): string {
 
 /**
  * The laps of one round at a venue: a stage or a hill is one pass; a circuit is set so a round
- * takes about ROUND_SECONDS.
+ * takes about ROUND_SECONDS early in the career, ROUND_SECONDS_TOP at the top.
  * @param event the event
  * @param venueId the round's level id
  * @returns laps
@@ -255,8 +259,12 @@ export function lapsOf(event: StoryEvent, venueId: string): number {
   if (event.kind === 'hill' || event.kind === 'rally') return 1;
   const length = LAP_METRES[venueId];
   if (!length) return 1;
-  return Math.max(LAPS_MIN, Math.min(LAPS_MAX,
-    Math.round(ROUND_SECONDS * ROUND_SPEED_METRES_PER_SECOND / length)));
+  const climbed = Math.min(1, event.rep / LONG_REP);
+  const seconds = ROUND_SECONDS + (ROUND_SECONDS_TOP - ROUND_SECONDS) * climbed;
+  const speed = ROUND_SPEED_METRES_PER_SECOND
+    + (ROUND_SPEED_TOP - ROUND_SPEED_METRES_PER_SECOND) * climbed;
+  const least = length > LONG_LAP_M ? LAPS_MIN_LONG : LAPS_MIN;
+  return Math.max(least, Math.min(LAPS_MAX, Math.round(seconds * speed / length)));
 }
 
 /** What an event pays at a rep: the grid, the ladder per round, the paid places, fee, bonus. */
