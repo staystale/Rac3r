@@ -3,7 +3,7 @@
 // style, built from the earlier batches' helpers (render/newcarlooks.ts planBody; render/
 // rxcarlooks.ts rxPlan, hatchCabin and the RX kit; render/beginnerlooks.ts roundPlan and
 // roundLamps). Four small hatches that must not look alike nor like their class mates: the Clio
-// V's C-shaped lamps and hexagonal mouth, the Corsa F's black floating roof and slim lamps over
+// V's C-shaped lamps and hexagonal mouth, the Corsa F's square nose and slim lamps over
 // its flat blitz grille, the Abarth 500's tiny round bubble with its smile grille and twin tail
 // pipes, the Clio II's dog-leg lamps and domed roof. The wide-arched kit (flares, scoop, wing) goes
 // over each by the car's levels: the body widens at the arches, as the RX cars'.
@@ -27,7 +27,7 @@ function roundedBody(spr: SpriteCtx, roadPlan: (share: number) => number,
   noseRound: number): void {
   const { lengthPx: len, mid } = spr;
   const isFlared = showsRacePart(spr.spec, ',flares,');
-  planBody(spr, (x) => mid * (isFlared ? rxPlan(x / (len - 1), 0.1, noseRound)
+  planBody(spr, (x) => mid * (isFlared ? rxPlan(x / (len - 1), 0.12, noseRound)
     : roadPlan(x / (len - 1))));
 }
 
@@ -51,7 +51,7 @@ function wideKit(spr: SpriteCtx, scoopAt: number): void {
  */
 function paintCleo5(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.08), 0.5));
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.11), 0.5));
   hatchCabin(spr, { rear: 0.04, roofFrom: 0.15, roofTo: 0.55, screenTo: 0.68, half: 0.7 },
     spr.roofShade);
   for (const y of [1, wid - 4]) {
@@ -70,15 +70,16 @@ function paintCleo5(spr: SpriteCtx): void {
 }
 
 /**
- * VAXHAUL COARSA 1.2 TURBO (Opel Corsa F, and its Rally4 car): the squarer nose, the black
- * floating roof, the slim lamps either side of the flat black grille with its chrome blitz, the
- * bar of tail lamp across the tailgate.
+ * VAXHAUL COARSA 1.2 TURBO (Opel Corsa F, and its Rally4 car): the squarer nose, the slim lamps
+ * either side of the flat black grille with its chrome blitz, the bar of tail lamp across the
+ * tailgate.
  * @param spr the painting context
  */
 function paintCoarsaF(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
-  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.08), 0.22));
-  hatchCabin(spr, { rear: 0.06, roofFrom: 0.17, roofTo: 0.56, screenTo: 0.69, half: 0.66 }, INK);
+  planBody(spr, (x) => mid * rxPlan(x / (len - 1), flareOf(spr, 0.11), 0.22));
+  hatchCabin(spr, { rear: 0.06, roofFrom: 0.17, roofTo: 0.56, screenTo: 0.69, half: 0.66 },
+    spr.roofShade);
   for (const y of [1, wid - 4]) block(len - 6, y, 5, 3, HEAD);
   block(len - 3, mid - 6, 3, 13, INK);
   block(len - 3, mid, 3, 1, CHR);

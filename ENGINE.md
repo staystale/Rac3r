@@ -1126,6 +1126,7 @@ the 911 GT3 (992) and M4 Competition are plain roster road cars linked to the pu
 stock ENGINE is 9, cannot be anchored below its road power: its GT3 version reads the road car's power and lands in no class by
 levels (the pick and the class deal still take it).
 Batch 19 chunk 5 (`newcars31.ts`) adds seven `:rally` versions: four club cars in rally / Rally up to 1.2 L (the Aygoh a plain roster car; the 107, C1 and Twingo I 1.2 new road pairs, `roadrows31.ts`, painters `render/newcarlooks31.ts`) and three R2 cars in Rally4 / R2 (second versions on the Flabia, See2 and Swiff).
+Batch 19 chunk 6 (`newcars33.ts`) adds eight `:rally` / `:kit` versions: five in rally / Rally4 / R2 (Clio and Corsa Rally4, 500 Abarth R3T on new road twins; 208 R2, DeeEss3 R3T on roster road cars) and three in rally / Kit car 1.5-1.6 L (Clio II S1600 on a new road twin, Corsa and Punto S1600). Four new road pairs in `roadrows33.ts`, painters `render/newcarlooks33.ts` (the wide-arched kit by level, as the RX cars'). The row helper is `rallyRow` (newcars31.ts), the road helper `roadRow` (rxroadrows18.ts).
 The twelve WRC rows (chunk 1) take
 the Rally2 rows' torque-curve convention, so the WRC class reads above the 4WD turbo class.
 tools/racerowscheck.mjs: the table before/after (`--write`, `--diff`) and the self checks (coverage, old saves,
