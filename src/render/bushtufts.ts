@@ -61,6 +61,10 @@ function zoneSquares(zone: Zone): Patch[] {
   return squares;
 }
 
+/** @returns whether the level has a zone of the bush surface that is drawn as bushes (?bushlane) */
+export const hasBushZone = (): boolean => FIX.bushlane
+  && ZONES.some((zone) => zone.surface.id === 'bush' && !zone.poly);
+
 /**
  * A bush's 0..1 share from its position (stable per bush and salt).
  * @param patch the bush

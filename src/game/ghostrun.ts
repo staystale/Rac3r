@@ -7,6 +7,7 @@
 // view.
 // A new best is saved at the safe moments (game/session.ts saveRecords).
 import { LEVEL } from '../world/state.ts';
+import { stepLevel } from '../world/crossings.ts';
 import { makeCar } from '../vehicle.ts';
 import { game, shared } from './state.ts';
 import type { GameCar } from './state.ts';
@@ -125,6 +126,8 @@ export function stepGhost(): void {
   run.car.x = pose.x;
   run.car.y = pose.y;
   run.car.heading = pose.h;
+  // (in a tunnel or on a bridge, as any car: it is hidden under the ground)
+  stepLevel(run.car);
   game.ghostCar = run.car;
 }
 

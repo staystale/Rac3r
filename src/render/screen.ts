@@ -240,9 +240,12 @@ const GHOST_ALPHA = 0.4;
  * @param sharp the frame's sharp-car scale
  */
 function drawGhostCar(ctx: ScreenCtx, car: RenderCar, sharp: SharpScale) {
+  const way = crossingOf(car);
+  ctx.mainCtx.save();
+  if (way?.kind === 'tunnel') clipAboveGround(ctx, way, sharp);
   ctx.mainCtx.globalAlpha = GHOST_ALPHA;
   drawSharpCar(ctx, car, sharp);
-  ctx.mainCtx.globalAlpha = 1;
+  ctx.mainCtx.restore();
 }
 
 // m: a tunnel's underground stretch reaches this far past its walls (a car's mirror over them)

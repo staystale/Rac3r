@@ -120,7 +120,7 @@ function bootRegion(spec: RenderCarSpec, len: number, wid: number, corner: numbe
  * @param corner the damage corner
  * @returns its x0, x1, px
  */
-function doorSpan(spec: RenderCarSpec, len: number, corner: number) {
+export function doorSpan(spec: RenderCarSpec, len: number, corner: number) {
   const door = doorAt(String(spec.id), corner);
   return { x0: Math.round(len * (door ? door[0] : 0.36)),
     x1: Math.round(len * (door ? door[1] : 0.62)) };

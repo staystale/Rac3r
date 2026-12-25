@@ -83,7 +83,7 @@ function wallsOutOfReach(car: CarBody, dt: number): boolean {
  * crossing when its centre came in over an end between the walls.
  * @param car the car body
  */
-function stepLevel(car: CarBody): void {
+export function stepLevel(car: CarBody): void {
   const list = LEVEL.crossings;
   if (!list || !list.length) return;
   const fromX = car.crossX ?? car.x, fromY = car.crossY ?? car.y;

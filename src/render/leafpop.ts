@@ -10,6 +10,7 @@ import { noteLayer } from '../crashqueue.ts';
 import { LEVEL } from '../world/state.ts';
 import { groundSurfaceAt } from '../world/wear.ts';
 import { BUSH_LOOKS } from './ground/bushes.ts';
+import { hasBushZone } from './bushtufts.ts';
 import type { Patch } from '../world/types.ts';
 import type { PropCtx } from './props/types.ts';
 import { fxRandom } from './shared.ts';
@@ -71,7 +72,6 @@ function bushAt(x: number, y: number): Patch | null {
  */
 function bodyInBush(car: LeafCar): { x: number; y: number } | null {
   // (the ground under each point is a grid query: thousands of hedge squares cost nothing)
-  if (!LEVEL._bushes?.length) return null;
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   const halfL = car.spec.len / 2, halfW = car.spec.wid / 2;
   for (const [along, side] of BODY_POINTS) {
@@ -91,13 +91,14 @@ const BUSH_SIZE_PER_MS = 0.4;
  * @param cars the cars
  */
 export function noteBodies(cars: LeafCar[]): void {
+  const hasBushes = !!LEVEL._bushes?.length || hasBushZone();
   for (const car of cars) {
     const speed = Math.hypot(car.vx, car.vy);
     let track = ploughed.get(car);
     if (!track) ploughed.set(car, (track = { inBush: false, dist: 0, x: car.x, y: car.y }));
     const moved = Math.hypot(car.x - track.x, car.y - track.y);
     track.x = car.x; track.y = car.y;
-    const spot = speed >= POP_FROM && moved < 5 ? bodyInBush(car) : null;
+    const spot = hasBushes && speed >= POP_FROM && moved < 5 ? bodyInBush(car) : null;
     if (!spot) { track.inBush = false; continue; }
     track.dist += moved;
     if (track.inBush && track.dist < POP_EVERY) continue;

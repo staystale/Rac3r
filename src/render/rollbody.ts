@@ -19,6 +19,7 @@
 // frame (newBodyFrame) - a car waiting shows its last body a frame longer - and each of the 12
 // pictures once from it as the roll needs it.
 import { isSpriteLost } from './spriteguard.ts';
+import { doorSpan } from './carparts.ts';
 import { rollShapeOf } from '../physics/rollshape.ts';
 import { cargoRound, hasCargoRoll } from './cargoroll.ts';
 import { carveSide, crushPixels } from './cardamage.ts';
@@ -190,8 +191,10 @@ function openings(car: RenderCar, spec: RenderCarSpec, img: ImageData, picture: 
     const [kind, cornerText] = entry.split(':'), corner = Number(cornerText),
       front = corner < 2;
     if (kind !== 'bumper' && (corner % 2 === 1) !== plus) continue;
-    if (kind === 'panel') darken(img, height, [length * 0.36, length * 0.62, clearance + 2,
-      waist - 1]);
+    if (kind === 'panel') {
+      const door = doorSpan(spec, length, corner);
+      darken(img, height, [door.x0, door.x1, clearance + 2, waist - 1]);
+    }
     if (kind === 'wing') {
       const axle = length / 2 + (front ? spec.lf : -spec.lr) * SPRITE_PPM;
       darken(img, height, [axle - 7, axle + 7, tyreBox(spec, !front).len, waist - 1]);
