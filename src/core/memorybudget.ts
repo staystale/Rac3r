@@ -105,6 +105,23 @@ export function onMemoryShort(name: string, drop: () => number): void {
 }
 
 /**
+ * Registers a map of car pictures to be emptied when memory is short (painted again when next
+ * drawn): it gains about twenty a race, and nothing else empties it.
+ * @param name what it is (for the tools)
+ * @param cache the map
+ * @param bytesOf the bytes of one entry
+ */
+export function dropWhenShort<Kept>(name: string, cache: Map<string, Kept>,
+  bytesOf: (kept: Kept) => number): void {
+  onMemoryShort(name, () => {
+    let bytes = 0;
+    for (const kept of cache.values()) bytes += bytesOf(kept);
+    cache.clear();
+    return bytes;
+  });
+}
+
+/**
  * Puts a level back to its unbuilt stub.
  * @param entry the built level and its stub
  */

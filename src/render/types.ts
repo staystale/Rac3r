@@ -152,7 +152,7 @@ export interface RenderMarks {
     tileY: number }) => void) => void;
 }
 
-// One layer of a surface's art: [kind, colour, ...numbers in metres] (see PRIM in ground.ts).
+// One layer of a surface's art: [kind, colour, ...numbers in metres] (painted by textures.ts).
 export type ArtLayer = [string, string, ...number[]];
 
 // How one surface is painted: a base colour, then layers drawn in order (SURFACE_ART in ground.ts).
@@ -160,9 +160,6 @@ export interface SurfaceArt {
   base: string;
   layers: ArtLayer[];
 }
-
-// One pattern painter of PRIM: draws a layer over a world rectangle.
-export type PrimFn = (layer: ArtLayer, x0: number, y0: number, x1: number, y1: number) => void;
 
 // forSide(i, fn): runs fn in the frame of floor side i (px per metre, edge distance, half length).
 export type ForSide = (

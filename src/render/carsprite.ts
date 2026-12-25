@@ -8,7 +8,7 @@ import { LOOKS } from "./carlooks.ts";
 import { readSoon } from "./spritepixels.ts";
 import { COL } from "../world/colours.ts";
 import type { CarSprite, RenderCarSpec } from "./types.ts";
-import { trackCanvas } from '../core/memorybudget.ts';
+import { dropWhenShort, trackCanvas } from '../core/memorybudget.ts';
 import { shadeSprite } from './carshade.ts';
 import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
 import { hasLook } from '../upgradelooks.ts';
@@ -780,6 +780,7 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
  */
 export function createCarSprite() {
   const spriteCache = new Map<string, CarSprite>();
+  dropWhenShort('car pictures', spriteCache, (kept) => kept.c.width * kept.c.height * 4);
   function pixelCar(spec: RenderCarSpec): CarSprite {
     // one sprite per LIVERY (paint, trim, number)
     const key = spec.id + '|' + spec.paint + '|' + spec.trim + '|' + (spec.third || '') + '|'

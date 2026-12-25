@@ -1,6 +1,6 @@
 // The shared types of the ground painter: the renderer helpers, the context every
 // painter receives and the visible world rectangle.
-import type { Cam, ForSide, PrimFn, SurfaceArt, View } from "../types.ts";
+import type { Cam, ForSide, SurfaceArt, View } from "../types.ts";
 import { createTextureCache } from "../textures.ts";
 import type { BladeMasks } from "../textures.ts";
 
@@ -25,8 +25,6 @@ export interface GroundCtx extends GroundHelpers {
   bladeMasks: BladeMasks;
   // how each surface is painted (see makeSurfaceArt)
   SURFACE_ART: Record<string, SurfaceArt | null>;
-  // the pattern layer kinds (see makePrim)
-  PRIM: Record<string, PrimFn>;
 }
 
 // the visible world rectangle, in metres

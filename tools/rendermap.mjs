@@ -274,7 +274,7 @@ const NAME_RULES = [
   ['shared', 'mainCtx ctx pcanvas pctx pk realDpr PPMz toScreenX toScreenY roundRect recolour artBase noPatterns '
     + 'speckle lattice SPRITE_PPM'],
   ['ground', 'drawFloor drawZones drawPatches drawCovers drawCoversMerged mergedCovers coverCells cellsPath '
-    + 'coverPath drawWear drawBumps drawRunoff drawGround paintLayers PRIM SURFACE_ART PUDDLE_TINT'],
+    + 'coverPath drawWear drawBumps drawRunoff drawGround paintLayers SURFACE_ART PUDDLE_TINT'],
   ['road', 'drawLanes drawTrackRibbon drawLaneDashes drawCurvedKerbs drawPaint drawKerb drawMarks drawSlip '
     + 'forSide MARKS_MAX'],
   ['props', 'drawFence drawBarriers drawProps drawBridge drawGarageRow OVERHEAD drawCones drawTape '

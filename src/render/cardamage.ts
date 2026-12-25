@@ -7,7 +7,7 @@ import { notePutPixels, spriteToWork } from "./spritepixels.ts";
 import type {
   CarSprite, RenderCar, RenderCarSpec, SilCanvas,
 } from "./types.ts";
-import { trackCanvas } from '../core/memorybudget.ts';
+import { dropWhenShort, trackCanvas } from '../core/memorybudget.ts';
 
 // px of a crumpled edge's teeth along it (each tooth one depth: the edge a solid
 // jagged line, no pixels left loose past it and no holes behind it); the crumple folds' spacing
@@ -381,5 +381,6 @@ export function carveSide(car: RenderCar, img: ImageData, lengthPx: number, heig
 export function createCarDamage() {
   // composites made once per look (render/cars.ts pixelCarWithWheels)
   const faceCache = new Map<string, CarSprite>();
+  dropWhenShort('car looks', faceCache, (kept) => kept.c.width * kept.c.height * 4);
   return { damagedSprite, silhouette, faceCache };
 }

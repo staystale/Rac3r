@@ -441,11 +441,13 @@ function prefetchFly(tcx: TilesCtx, sink: GroundSink, car: CamCar) {
  */
 function evictTiles(tcx: TilesCtx, most: number) {
   const { tiles } = tcx;
-  if (tiles.size > most) {
-    const old = [...tiles.entries()].sort((first, second) => first[1].used - second[1].used);
-    for (let index = 0, drop = tiles.size - most; index < drop; index++) {
-      tiles.delete(old[index][0]);
+  while (tiles.size > most) {
+    // (one or two over in a frame: a walk each, no list made and sorted)
+    let oldestKey = '', oldestUsed = Infinity;
+    for (const [key, tile] of tiles) {
+      if (tile.used < oldestUsed) { oldestUsed = tile.used; oldestKey = key; }
     }
+    if (!tiles.delete(oldestKey)) return;
   }
 }
 

@@ -78,22 +78,13 @@ function firShareNow(): number {
 }
 
 /**
- * Whether a tree has bare branches now (a leafy tree in winter): light passes through it.
- * @param prop the tree
- * @returns true when bare
- */
-export function isBare(prop: Prop): boolean {
-  return kindOf(prop) === 'leafy' && seasonNow() === 0;
-}
-
-/**
  * A tree's three canopy shades now, dark to light.
  * @param prop the tree
- * @param season the season (the one now)
+ * @param season the season now
  * @returns the colours
  */
-function canopyColours(prop: Prop, season = seasonNow()): string[] {
-  const kind = kindOf(prop);
+function canopyColours(prop: Prop, season: number): string[] {
+  const kind = treeKind(prop);
   if (kind === 'scrub') {
     return prop.pal === 'pale' ? PALE_SCRUB : SCRUB[seedShare(prop, 2) < 0.5 ? 0 : 1];
   }
@@ -160,7 +151,7 @@ export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: 
     ctx.fillStyle = colour;
     ctx.fillRect(-half + size * offX, -half + size * offY, size * side, size * side);
   };
-  const bare = isBare(prop);
+  const season = seasonNow(), bare = treeKind(prop) === 'leafy' && season === 0;
   if (bare) drawBareShadow(ctx, size);
   else {
     ctx.fillStyle = 'rgba(10,12,16,0.32)';
@@ -172,7 +163,7 @@ export function drawSeasonTree(ctx: CanvasRenderingContext2D, prop: Prop, size: 
     }
     return;
   }
-  const colours = canopyColours(prop);
+  const colours = canopyColours(prop, season);
   square(0, 0, 1, colours[0]);
   square(0.12, 0.1, 0.62, snowy ? SNOW : colours[1]);
   if (snowy) square(0.42, 0.42, 0.32, colours[1]);
@@ -204,9 +195,9 @@ export function drawFarTree(ctx: CanvasRenderingContext2D, x: number, y: number,
   const left = x - size / 2, top = y - size / 2;
   ctx.fillStyle = 'rgba(10,12,16,0.32)';
   ctx.fillRect(left + 0.25 * size, top + 0.35 * size, size, size);
-  const isBareNow = kindOf(prop) === 'leafy' && look.season === 0;
+  const isBareNow = treeKind(prop) === 'leafy' && look.season === 0;
   const colours = canopyColours(prop, look.season);
-  const isAutumn = look.season === 3 && kindOf(prop) === 'leafy';
+  const isAutumn = look.season === 3 && treeKind(prop) === 'leafy';
   ctx.fillStyle = isBareNow ? BARK : look.snowy ? SNOW : colours[isAutumn ? 0 : 1];
   ctx.fillRect(left, top, size, size);
   if (isBareNow) return;

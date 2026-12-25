@@ -333,12 +333,11 @@ export function paintLayers(
   groundCtx: GroundCtx, artId: string, minX: number, minY: number, maxX: number,
   maxY: number
 ) {
-  const { view, SURFACE_ART, PRIM } = groundCtx;
+  const { view, SURFACE_ART, PPMz } = groundCtx;
   if (view.noPatterns) return;
   const art = SURFACE_ART[artId];
   if (!art) return;
-  if (paintTextured(groundCtx, artId, art, [minX, minY, maxX, maxY])) return;
-  for (const layer of art.layers) PRIM[layer[0]](layer, minX, minY, maxX, maxY);
+  fillTexture(view.ctx, surfaceTexture(groundCtx, artId, art), PPMz(), [minX, minY, maxX, maxY]);
 }
 
 /** One surface laid in the traced path: what to fill it with and how its texture is placed. */
@@ -388,25 +387,6 @@ export function fillSurface(groundCtx: GroundCtx, fill: SurfaceFill) {
   ctx.fill();
   clipLayers(groundCtx, fill);
   ctx.restore();
-}
-
-// default: one pattern fill from the pre-painted texture (see textures.ts);
-// false = draw live
-/**
- * Fills a region with the pre-painted texture of a surface.
- *
- * @param groundCtx the shared ground painter context
- * @param name the SURFACE_ART key
- * @param art the surface art
- * @param rect [minX, minY, maxX, maxY] in metres
- * @returns false when no texture is available, so the caller draws live
- */
-function paintTextured(groundCtx: GroundCtx, name: string, art: SurfaceArt, rect: number[]) {
-  const { view, PPMz } = groundCtx;
-  const tex = surfaceTexture(groundCtx, name, art);
-  if (!tex) return false;
-  fillTexture(view.ctx, tex, PPMz(), rect);
-  return true;
 }
 
 // the texture cache key of each surface and blade-end style, built once (looked up every frame)

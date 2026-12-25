@@ -1,12 +1,11 @@
 // The GROUND PAINTER of the renderer: the floor, per-surface art and patterns, zones,
 // covers, wear, bumps and the runoff ring. createGround builds ONE shared context (view,
-// camera, helpers, texture cache, SURFACE_ART and the PRIM pattern primitives) and returns
+// camera, helpers, texture cache, and SURFACE_ART) and returns
 // the painters render.ts calls; each painter is a module-level function that takes it.
 import type { Cam, View } from "./types.ts";
 import { createTextureCache } from "./textures.ts";
 import type { SurfaceFill } from "./ground/art.ts";
 import type { GroundHelpers, GroundCtx } from "./ground/types.ts";
-import { makePrim } from "./ground/prims.ts";
 import {
   makeSurfaceArt, fillSurface, artBase, warmNextTexture, warmBladeTextures,
 } from "./ground/art.ts";
@@ -35,9 +34,7 @@ export function createGround(view: View, cam: Cam, helpers: GroundHelpers) {
     view, cam, ...helpers, textures: createTextureCache(Object.keys(SURFACE_ART).length),
     SURFACE_ART,
     bladeMasks: new Map(),
-    PRIM: {},
   };
-  groundCtx.PRIM = makePrim(groundCtx);
 
   return {
     drawFloor: () => drawFloor(groundCtx),
