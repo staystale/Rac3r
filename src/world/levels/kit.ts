@@ -1,4 +1,4 @@
-// world/levels/kit.ts - THE TRACK KIT every traced circuit is dressed with: trackKit (props, banks and
+// world/levels/kit.ts - THE TRACK KIT a traced circuit is dressed with: trackKit (props, banks and
 // loose objects placed by distance along the lap and an offset from it, kept off the road, the
 // given lanes and the floor's edge), laneIndex (its fast "is this point on a lane?" test), and the
 // two rallycross dressers, rxDress (bales and tyre stacks round the corners) and jokerBales (the
