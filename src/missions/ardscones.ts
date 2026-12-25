@@ -35,7 +35,8 @@ const MOVED_M = 1, DOWN_SHARE = 0.5;
 const LOOK_S = 0.1, STAND_UP_M = 90;
 
 /** The run's cones: the live objects, which of them you knocked, and the count this lap. */
-const RUN = { cones: [] as Loose[], counted: new Set<Loose>(), hits: 0, lap: 0, waitS: 0 };
+const RUN = { cones: [] as Loose[], counted: new Set<Loose>(), hits: 0, lap: 0, waitS: 0,
+  lapBefore: 0 };
 
 /**
  * The line points that get a pair: one every PAIR_APART_M from a little before each corner to a
@@ -113,7 +114,7 @@ export function clearArdsCones(): void {
   if (old.size) game.cones.cull((obj: Loose) => !old.has(obj));
   RUN.cones = [];
   RUN.counted.clear();
-  RUN.hits = 0;
+  RUN.hits = RUN.lapBefore = 0;
 }
 
 /** @returns the cone lies down or was shoved off its place */
@@ -141,6 +142,7 @@ function standUp(): void {
 export function stepArdsCones(lap: number, dt: number): number {
   if (lap !== RUN.lap) {
     RUN.lap = lap;
+    RUN.lapBefore = RUN.hits;
     RUN.hits = 0;
   }
   RUN.waitS -= dt;
@@ -160,5 +162,9 @@ export function stepArdsCones(lap: number, dt: number): number {
 /** @returns more cones were knocked this lap than the difficulty allows */
 export const isOverCones = (): boolean => RUN.hits > conesAllowed();
 
-/** @returns the cones knocked this lap */
-export const ardsConeHits = (): number => RUN.hits;
+/**
+ * The cones knocked on the lap a result is about.
+ * @param isLapOver it is about the lap just finished (the count has begun again since)
+ * @returns the cones
+ */
+export const ardsConeHits = (isLapOver: boolean): number => (isLapOver ? RUN.lapBefore : RUN.hits);

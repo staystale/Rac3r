@@ -25,7 +25,7 @@ for (const leg of ARDS_LEGS) {
 }
 // WHO KNOCKED IT: yours counts, another car's never does, not even when you then drive over it
 const { game } = await import('../src/game/state.ts');
-const { layArdsCones, stepArdsCones } = await import('../src/missions/ardscones.ts');
+const { ardsConeHits, layArdsCones, stepArdsCones } = await import('../src/missions/ardscones.ts');
 const { createCones } = await import('../src/cones.ts');
 const { makeCar, reset } = await import('../src/vehicle.ts');
 game.cones = createCones();
@@ -59,5 +59,10 @@ console.log(`cones against you: another car's ${afterOther}, the same one driven
   + `${afterOver}, one you hit ${afterYours}, one shoved by `
   + `another car then knocked down by you ${afterShoved}; down in all ${game.cones.knocked}`);
 if (afterOther !== 0 || afterOver !== 0 || afterYours !== 1 || afterShoved !== 0) { bad++; console.log('FAIL who'); }
+// (a passed lap's sheet: that lap's cones, though the next lap's count has begun)
+stepArdsCones(2, 1);
+const onSheet = ardsConeHits(true), nextLap = ardsConeHits(false);
+console.log(`on the sheet after the line ${onSheet}, the new lap ${nextLap}`);
+if (onSheet !== 1 || nextLap !== 0) { bad++; console.log('FAIL sheet'); }
 console.log(bad ? bad + ' FAILED' : 'ALL OK');
 process.exit(bad ? 1 : 0);
