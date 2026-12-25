@@ -34,6 +34,7 @@ const BAYS = [
   { id: 'snow', words: 'SNOW', buttons: ['snow'], colour: COND.snow.colour },
   { id: 'mix', words: 'MIXED', buttons: ['mix'], colour: COND.mix.colour }];
 for (const bay of BAYS) bay.tyres = TYRES.filter((tyre) => (homeOf(tyre) === 'dirt' ? 'gravel' : homeOf(tyre)) === bay.id);
+const SHORT = { tomson: 'M. TOMSON', goodwrench: 'BF WRENCH', goodyeah: 'GOOD YEAH', yokohammer: 'YOKOHAMMER' };
 const brandOf = (id) => TYRE_BRANDS.find((each) => each.id === id);
 // SAMPLE only: SPUM's four part-worn sets today
 const USED = [['road-sport', 0.35], ['mud-plugger', 0.3], ['kum-wet', 0.12], ['pre-spun', 0.62]].map(([id, wear]) => {
@@ -234,7 +235,7 @@ function paintFloor() {
     const b = bay.bay;
     text(g, b.words, bay.left, bay.y + 1, 2, b.id === 'mud' ? '#a87a4a' : b.colour, 0);
     const label = String(bay.bay.tyres.length);
-    text(g, label, bay.x + bay.w - 3 - textW(label, 2), bay.y + 1, 2, '#f6eee6', 0);
+    text(g, label, bay.x + bay.w - 3 - textW(label, 1), bay.y + 6, 1, '#f6eee6', 0);
     g.fillStyle = b.colour; for (let x = bay.left; x < bay.x + bay.w - 2; x += 3) g.fillRect(x, bay.y + 11, 2, 1);
     dashed(g, bay.x, bay.y - 3, bay.w, bay.h - 4, '#8a7a2a', 0.25);
   }
@@ -259,6 +260,8 @@ function paintFloor() {
     if (bad) g.globalAlpha = 0.55;
     drawStackShadow(g, 1, isPick ? 3 + 3 : 3);
     g.restore();
+    g.fillStyle = '#1d1f25';
+    for (let dy = -2; dy <= 2; dy += 1) for (let dx = -2; dx <= 2; dx += 1) if (dx * dx + dy * dy <= 5) g.fillRect(cx + dx - (isPick ? 1 : 0) - 0, cy + dy - raise, 1, 1);
     g.save();
     if (bad) g.filter = 'grayscale(1) brightness(.8)';
     g.drawImage(sprite.c, Math.round(cx - sprite.size / 2) - (isPick ? 1 : 0), Math.round(cy - sprite.size / 2) - raise);
@@ -266,11 +269,6 @@ function paintFloor() {
     if (bad && item.kind === 'new') {   // a small red cross in the corner: does not fit
       g.fillStyle = '#ff3a2a';
       for (let i = 0; i < 4; i += 1) { g.fillRect(cx + 4 + i, cy - 8 + i, 1, 1); g.fillRect(cx + 7 - i, cy - 8 + i, 1, 1); }
-    }
-    if (isPick) {   // a white bracket round the picked stack's pallet cell
-      g.fillStyle = '#fff';
-      const bx = cx - 8, by = cy - 9 - raise;
-      for (const [dx, dy] of [[0, 0], [15, 0], [0, 17], [15, 17]]) { g.fillRect(bx + dx, by + dy, 2, 1); g.fillRect(bx + dx + (dx ? 0 : 0), by + dy, 1, 2); }
     }
   }
   paintHits();
@@ -286,11 +284,11 @@ function paintHits() {
   }
   USED.forEach((set) => { const el = add('stk', set.x - 9, set.y - 9, 18, 18, { ariaLabel: 'used ' + set.id }); el.onclick = () => pickUsed(set); });
   for (const tape of L.tapes) {
-    if (!tape.first) continue;
     const el = add('tape', tape.x, tape.y + 0.4, tape.w - 1, 5);
     el.style.background = 'none';
-    const fit = Math.floor((tape.w * U - 6) / 5.6), name = tape.brand.name;
-    el.textContent = name.length <= fit ? name : name.split(' ')[0].slice(0, fit);
+    const name = SHORT[tape.brand.id] || tape.brand.name, room = tape.w * U - 5;
+    el.style.fontSize = Math.max(10, Math.min(14, Math.floor(room / (name.length * 0.44)))) + 'px';
+    el.textContent = name;
     if (st.brand !== 'all' && tape.brand.id !== st.brand) el.classList.add('dim');
   }
 }
@@ -395,7 +393,7 @@ document.addEventListener('click', (event) => {
 });
 document.getElementById('scroll').addEventListener('scroll', () => { const bay = bayAt(); if (bay !== st.scrollBay) { st.scrollBay = bay; panels(); } });
 addEventListener('resize', sync);
-window.mock = { st, sync, panels, jump, pickTyre, pickUsed, TYRES, BAYS, CARS, USED, L: () => L,
+window.mock = { fits: tyreFits, st, sync, panels, jump, pickTyre, pickUsed, TYRES, BAYS, CARS, USED, L: () => L,
   scrollTo(y) { document.getElementById('scroll').scrollTop = y; st.scrollBay = bayAt(); panels(); },
   state(patch) { Object.assign(st, patch); paintFloor(); panels(); } };
 await document.fonts.ready;

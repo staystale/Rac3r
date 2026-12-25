@@ -20,7 +20,7 @@ try {
     await shot('2b-all-scrolled');
     await page.evaluate(() => mock.jump('gravel'));
     await shot('3-class-gravel');
-    await page.evaluate(() => mock.pickTyre(mock.TYRES.find((t) => t.id === 'gravel')));
+    await page.evaluate(() => { const bay = mock.BAYS.find((b) => b.id === 'gravel'); const car = mock.CARS[mock.st.car]; mock.pickTyre(bay.tyres.find((t) => mock.fits(t, car) && t.price <= mock.st.money)); });
     await shot('4-tyre-picked');
     await page.evaluate(() => mock.pickTyre(mock.TYRES.find((t) => t.id === 'ag-lug')));
     await shot('5-tyre-nofit');
