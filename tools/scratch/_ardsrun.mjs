@@ -144,9 +144,9 @@ console.log('LICENCES after:', await text());
 const end = await saved();
 console.log('FINAL licences', end.licences.join(), 'rep', end.rep, 'money', end.money, 'done',
   end.done.join());
-await tap(/^HOME$|BACK/, 1500).catch(() => {});
-console.log('MENU:', await text());
-await tap(/^EVENTS/);
+await tap(/BACK/, 1500);
+console.log('EVENTS after:', await text());
+await shot('events-after');
 await tap(/CIRCUIT RACING/);
 await shot('circuit-open');
 console.log('CIRCUIT:', await text());
