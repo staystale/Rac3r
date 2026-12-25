@@ -5,7 +5,8 @@
 // menu and pause menu) and from the pause menu; remembered on the device (core/codriver.ts).
 import { addPane, addButton, addElement } from './widgets.ts';
 import { addFootRow } from './settings.ts';
-import { CALL_TIMINGS, CODRIVER, LEAD_S, setCoDriverMuted, setCoDriverTiming } from '../core/codriver.ts';
+import { CALL_TIMINGS, CODRIVER, LEAD_S, setCoDriverMuted, setCoDriverTiming } from
+  '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { MENU_COL } from './palette.ts';
 import type { CallTiming } from '../core/codriver.ts';
