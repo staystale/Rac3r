@@ -1,25 +1,31 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><base href="/"><title>trophies</title>
-<style>body{margin:0;background:#17141b;color:#f6eee6;font:14px monospace;padding:10px}
-.row{display:flex;align-items:flex-end;gap:14px;margin:8px 0;padding:8px;background:#0c0b10;border:2px solid #3a2018}
-.row b{width:120px;color:#ff7a2a}.cell{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sm{display:flex;gap:8px;align-items:flex-end}.gray{filter:grayscale(1)}</style></head><body>
+<style>body{margin:0;background:#17141b;color:#f6eee6;font:14px monospace}
+#o{width:1000px;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#17141b}
+.card{background:#0c0b10;border:2px solid #3a2018;padding:8px 8px 10px}
+.card h3{margin:0 0 6px;font:700 14px monospace;color:#ff7a2a}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.hd{font:700 13px monospace;color:#ffc23a;text-align:center;margin-bottom:2px}
+.gray{filter:grayscale(1)}</style></head><body>
 <div id="o"></div>
 <script type="module">
 import { trophyCanvas } from '/tools/scratch/trophymock/paint.mjs';
 import { KINDS, NAMES } from '/tools/scratch/trophymock/design.mjs';
 const o = document.getElementById('o');
-const gray = location.search.includes('gray');
+if (location.search.includes('gray')) o.classList.add('gray');
+const WORDS = { 3: '3RD', 2: '2ND', 1: '1ST' };
 for (const kind of KINDS) {
-  const row = document.createElement('div'); row.className = 'row' + (gray ? ' gray' : '');
-  row.innerHTML = '<b>' + kind.toUpperCase() + '<br>' + NAMES[kind] + '</b>';
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = '<h3>' + kind.toUpperCase() + ' · ' + NAMES[kind] + '</h3>';
+  const cols = document.createElement('div'); cols.className = 'cols';
   for (const place of [3, 2, 1]) {
-    const cell = document.createElement('div'); cell.className = 'cell';
-    cell.appendChild(trophyCanvas(kind, place, 'big'));
-    const sm = document.createElement('div'); sm.className = 'sm';
-    sm.appendChild(trophyCanvas(kind, place, 'small', 2)); sm.appendChild(trophyCanvas(kind, place, 'small', 4));
-    cell.appendChild(sm); row.appendChild(cell);
+    const col = document.createElement('div'); col.className = 'col';
+    col.innerHTML = '<div class="hd">' + WORDS[place] + '</div>';
+    col.appendChild(trophyCanvas(kind, place, 'big', 4, true));
+    col.appendChild(trophyCanvas(kind, place, 'small', 2, true));
+    cols.appendChild(col);
   }
-  o.appendChild(row);
+  card.appendChild(cols); o.appendChild(card);
 }
 document.title = 'ready';
 </script></body></html>

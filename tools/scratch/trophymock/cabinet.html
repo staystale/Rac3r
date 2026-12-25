@@ -43,7 +43,7 @@ for (const [title, kind, list] of GROUPS) {
     const chunk = list.slice(i, i + cols);
     for (const [name, place] of chunk) {
       const cell = el(shelf, 'div', '', 'tc' + (place ? '' : ' empty'));
-      cell.appendChild(trophyCanvas(kind, place || 3, 'big', scale));
+      cell.appendChild(trophyCanvas(kind, place || 3, 'big', scale, true));
       el(cell, 'div', name, 'nm'); el(cell, 'div', place ? 'BEST P' + place : 'NOT YET', 'pl');
     }
     while (chunk.length < Math.min(cols, list.length) ) { el(shelf, 'div', '', 'tc fill'); chunk.push(0); }

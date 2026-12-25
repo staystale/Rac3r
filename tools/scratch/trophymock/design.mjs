@@ -22,7 +22,7 @@ export const METALS = {
 export const KINDS = ['grass', 'hill', 'rally', 'rx', 'folk', 'circuit', 'street'];
 export const NAMES = { grass: 'THE GOLDEN WELLY', hill: 'THE PEAK', rally: 'THE PLATE SHIELD',
   rx: 'THE MUD TYRE', folk: 'THE DENTED PAN', circuit: 'THE CLASSIC CUP', street: 'THE CONE' };
-export const SIZES = { big: { w: 32, h: 34, cx: 16, scale: 3 },
+export const SIZES = { big: { w: 40, h: 40, cx: 20, scale: 3 },
   small: { w: 15, h: 12, cx: 7, scale: 2 } };
 
 class Grid {
@@ -129,21 +129,17 @@ const bigBody = {
     digit(g, place, cx - 3, top + 2, 2);
   },
   hill(g, cx, top, place) {
-    // a two-peaked hill: a tall peak and a lower one, snow on both, grass at the foot
-    const half = (r, apexRow, slope) => (r < apexRow ? null : 0.5 + slope * (r - apexRow));
-    const rows = [];
-    for (let r = 0; r < 20; r++) {
-      const tall = half(r, 0, 0.55), low = half(r, 6, 0.6);
-      const l = Math.min(tall === null ? 99 : Math.floor(-4 - tall), low === null ? 99 : Math.floor(8 - low));
-      const rr = Math.max(tall === null ? -99 : Math.ceil(-4 + tall), low === null ? -99 : Math.ceil(8 + low));
-      rows.push({ l: Math.max(l, -11), r: Math.min(rr, 12) });
+    // one steep peak: straight stepped slopes, a snow cap with a jagged edge, a zig-zag lane
+    spans(g, cx, top, Array.from({ length: 20 }, (_, r) => 2 + 2 * Math.floor(r * 0.55)));
+    for (let r = 0; r < 4; r++) g.over(cx - 12, top + r, 24, 1, 'w');
+    for (let x = cx - 12; x < cx + 12; x++) {
+      if ((x + 1) % 3 !== 0) g.over(x, top + 4, 1, 1, 'w');
+      if ((x + 1) % 4 === 0) g.over(x, top + 5, 1, 2, 'w');
     }
-    spans(g, cx, top, rows);
-    for (let r = 0; r < 5; r++) g.over(cx - 5 - Math.floor(0.55 * r), top + r, 2 + 2 * Math.floor(0.55 * r) + 1, 1, 'w');
-    for (let r = 6; r < 10; r++) g.over(cx + 7 - Math.floor(0.6 * (r - 6)), top + r, 2 + 2 * Math.floor(0.6 * (r - 6)), 1, 'w');
     shade(g, true);
-    for (const [dx, dy] of [[-10, 18], [9, 17], [-4, 19], [3, 18]]) g.over(cx + dx, top + dy, 2, 1, 'g');
-    digit(g, place, cx - 7, top + 8, 2);
+    for (const [dx, dy] of [[1, 6], [0, 7], [-1, 7], [-2, 8], [-1, 8], [0, 8]]) g.over(cx + dx, top + dy, 1, 1, 'N');
+    for (const [dx, dy] of [[-9, 18], [8, 17]]) g.over(cx + dx, top + dy, 2, 1, 'g');
+    digit(g, place, cx - 3, top + 9, 2);
   },
   rally(g, cx, top, place) {
     spans(g, cx, top, [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 18, 16, 14, 10, 6, 2]);
@@ -212,13 +208,16 @@ const bigEars = {
     shade(g, false);
   },
   hill(g, cx, top, place) {
-    // a pine on each side of the hill
-    const h = place === 1 ? 10 : 8, base = top + 19;
-    for (const x of [cx - 14, cx + 14]) {
+    // a smaller peak behind, a pine each side
+    const rows = place === 1 ? 15 : 12, base = top + 19;
+    spans(g, cx + 12, base - rows + 1, Array.from({ length: rows }, (_, r) => 2 + 2 * Math.floor(r * 0.55)));
+    g.over(cx + 11, base - rows + 1, 2, 2, 'w');
+    shade(g, false);
+    const h = place === 1 ? 10 : 8;
+    for (const x of [cx - 15, cx + 17]) {
       for (let r = 0; r < h - 1; r++) g.rect(x - Math.min(1 + Math.floor(r / 2), 3), base - h + r, 2 * Math.min(1 + Math.floor(r / 2), 3) + 1, 1, 'g');
       g.rect(x, base - 1, 1, 2, 'N');
     }
-    shade(g, false);
   },
   rally(g, cx, top, place) {
     const lamp = (x, y) => { disc(g, x, y, 2.6, 'y'); g.over(x - 1, y - 1, 1, 1, 'w'); };
@@ -255,8 +254,8 @@ const star7 = ['....#....', '...###...', '#########', '.#######.', '..#####..', 
 const bigTop = {
   circuit(g, cx, top) { pic(g, cx - 5, top - 7, star7, { '#': 'm' }); },
   hill(g, cx, top) {
-    g.rect(cx - 5, top - 7, 1, 9, 'N');
-    pic(g, cx - 4, top - 7, ['rrrrrr', 'rrrrrR', 'rrrrR.', 'rrR...'], { r: 'r', R: 'R' });
+    g.rect(cx - 1, top - 9, 1, 11, 'N');
+    pic(g, cx, top - 9, ['rrrrrr', 'rrrrrR', 'rrrrR.', 'rrR...'], { r: 'r', R: 'R' });
   },
   rally(g, cx, top) {},   // its lamps are in ears
   rx(g, cx, top) { pic(g, cx - 5, top - 7, star7, { '#': 'm' }); },
@@ -350,27 +349,31 @@ function bigPlinth(g, cx, place) {
   } else if (place === 2) {
     g.rect(cx - 12, H - 5, 24, 5, 'b'); g.rect(cx - 12, H - 5, 24, 1, 'm'); g.rect(cx - 12, H - 4, 24, 1, 'B');
   } else {
-    g.rect(cx - 15, H - 3, 30, 3, 'b'); g.rect(cx - 15, H - 3, 30, 1, 'B');
-    g.rect(cx - 12, H - 7, 24, 4, 'b'); g.rect(cx - 12, H - 7, 24, 1, 'm'); g.rect(cx - 12, H - 6, 24, 1, 'm');
-    g.rect(cx - 1, H - 5, 2, 1, 'm');
+    // three steps, the top one trimmed in metal with a star plate
+    g.rect(cx - 18, H - 3, 36, 3, 'b'); g.rect(cx - 18, H - 3, 36, 1, 'B');
+    g.rect(cx - 15, H - 6, 30, 3, 'b'); g.rect(cx - 15, H - 6, 30, 1, 'B');
+    g.rect(cx - 12, H - 9, 24, 3, 'b'); g.rect(cx - 12, H - 9, 24, 1, 'm'); g.rect(cx - 12, H - 8, 24, 1, 'm');
+    g.rect(cx - 3, H - 7, 6, 1, 'm');
   }
   shade(g, true);
 }
-const BIG_PLINTH_H = { 3: 4, 2: 5, 1: 7 };
-function leafAt(g, x, y, side) {
-  g.rect(x, y, 2, 2, 'g'); g.set(x + (side < 0 ? 1 : 0), y + 1, 'G');
-}
+const BIG_PLINTH_H = { 3: 4, 2: 5, 1: 9 };
+// a laurel branch each side, curving up from the plinth round the trophy: a stem and leaves that
+// touch (a thick curved band), mirrored. 2nd gets a short sprig, 1st a long branch and berries
 function bigWreath(g, cx, place, rad, floorY) {
-  const top = place === 1 ? 1.4 : 0.75, steps = place === 1 ? 9 : 4;
-  for (let i = 0; i < steps; i++) {
-    const phi = 0.18 + (top - 0.18) * (i / (steps - 1));
+  const last = place === 1 ? 1.5 : 0.8, spread = rad + 3, rise = place === 1 ? 17 : 10;
+  let count = 0;
+  for (let phi = 0.1; phi <= last; phi += 0.045) {
+    const px = spread * Math.sin(phi), py = floorY - 2 - rise * (1 - Math.cos(phi)) * (place === 1 ? 1 : 1.3);
+    count++;
     for (const side of [-1, 1]) {
-      const x = cx - 0.5 + side * (rad + 1) * Math.sin(phi) - (side > 0 ? 1 : 0), y = floorY - 15 * (1 - Math.cos(phi)) - 3;
-      leafAt(g, x - (side < 0 ? 1 : 0), y, side);
+      const x = Math.round(cx - 0.5 + side * px), y = Math.round(py);
+      g.set(x, y, 'G');
+      if (count % 2) { g.rect(x - (side < 0 ? 2 : 0), y - 1, 3, 2, 'g'); g.set(x - side, y, 'G'); }
+      else { g.rect(x + (side < 0 ? 0 : -2), y, 3, 2, 'g'); g.set(x + side, y + 1, 'G'); }
+      if (place === 1 && count % 5 === 0) g.set(x + side * 2, y, 'r');
     }
   }
-  // berries
-  if (place === 1) { g.set(cx - rad - 1, floorY - 5, 'r'); g.set(cx + rad, floorY - 5, 'r'); }
 }
 function smallPlinth(g, cx, place) {
   const H = g.h, w = place === 3 ? 9 : place === 2 ? 11 : 13;
@@ -382,12 +385,19 @@ function smallWreath(g, cx, place) {
   const spots = place === 1 ? [[-6, -3], [-6, -4], [-7, -5], [6, -3], [6, -4], [7, -5]] : [[-6, -3], [6, -3]];
   spots.forEach(([dx, dy]) => g.set(cx + dx, H + dy, 'g'));
 }
+// short yellow rays round a winner, behind everything
+function rays(g, cx, cy) {
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2, r0 = 17, r1 = i % 2 ? 19 : 21;
+    for (let r = r0; r <= r1; r += 1) g.set(Math.round(cx - 0.5 + Math.cos(a) * r * 1.0), Math.round(cy + Math.sin(a) * r * 0.9), 'y');
+  }
+}
 function glint(g, cx, top, size) {
   const star = (x, y, r) => {
     g.set(x, y, 'w');
     for (let i = 1; i <= r; i++) { g.set(x - i, y, 'w'); g.set(x + i, y, 'w'); g.set(x, y - i, 'w'); g.set(x, y + i, 'w'); }
   };
-  if (size === 'big') { star(cx - 12, top + 1, 2); star(cx + 11, top + 9, 1); } else { star(cx - 6, top + 1, 1); }
+  if (size === 'big') { star(cx - 16, top + 1, 2); star(cx + 15, top + 8, 2); star(cx + 11, top - 5, 1); star(cx - 12, top + 17, 1); } else { star(cx - 6, top + 1, 1); }
 }
 
 // ---------------------------------------------------------------- one trophy
@@ -402,6 +412,7 @@ export function trophy(kind, place, size) {
   const S = SIZES[size], g = new Grid(S.w, S.h), cx = S.cx, big = size === 'big';
   if (big) {
     const top = S.h - BIG_PLINTH_H[place] - 20;
+    if (place === 1) rays(g, cx, top + 9);
     layer(g, (t) => bigPlinth(t, cx, place));
     if (place < 3) layer(g, (t) => bigWreath(t, cx, place, WREATH[kind], S.h - BIG_PLINTH_H[place]));
     if (place < 3) layer(g, (t) => bigEars[kind](t, cx, top, place));
