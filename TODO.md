@@ -2,6 +2,9 @@
 
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
+- [ ] MORE ROAD HILL CLIMBS (?moreclimbs, on the link 12-25): Gurston Frown, Hairwood Hill, Lotion Park, Les Danglers
+- [ ] CLUB RALLY CARS (on the link 12-25, testlist rallyclubcars and rallyclubcars2): JUNIOR RALLY, RALLY4 / R2, KIT CAR 1.5-1.6 L
+- [ ] WINNING EARLY on the highway needs a 150 m lead (testlist getawaylead)
 - [ ] MORE DRIFT TRACKS (?moredrift, built 12-25, testlist moredrift): Mayhem Sportsland (a short Japanese course, hand-laid: OSM has no way for the venue) and Slidden Hill Drift (Slidden's tarmac with four scored bends) beside Ebisoo Minimart
 - [ ] Strip a cheap Flogger car, sell the shell: money is lost (testlist storyfixes)
 - [ ] An upgrade left on a car raises the SELL offer by less than it cost
@@ -44,7 +47,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - DONE 12-24: the first NOTION tables, Sponsors (105 rows, checked row by row against the game list) and Deal types (26 live kinds + 4 later), from the approved doc and the owner's answers (link in the foreman memory, not here: public repo). ROUNDUP: written 12-24, docs/roundup-2026-12-24.md (what is wrong, what is left, the order) and docs/code-map.md (tools/codemap.mjs). Its four fixes are BUILT (test list: storyfixes). NEXT: the other tables: cars, tracks, events, tyres, upgrades, AI numbers, switches. OPEN: amounts for the fuel card, mileage bonus, spot fee, part-worn discount.
 
 ## 12-25 HANDOVER (RESUME HERE; the foreman rewrites this block after every batch or new decision)
-- SERVED on the phone link: 6d4c87eb. Newest code: foreman/round300 (full verify of 3a45ce25 running; the climbs merge came after it), not served. On GitHub up to fbca1af3; push by the NOTES routine, no asking (owner 12-25). The picture check now runs as 18 shards (12 ran past 60 min) and menucheck, the only real failure last time, is fixed.
+- SERVED on the phone link: a9324a1d (12-25 afternoon; full verify OK, the new tracks raced with every link switch on, 0 page errors). The same code is on GitHub as foreman/round300, its checks running (18 picture shards now); all green, then main (NOTES routine, no asking).
 - NOW 12-25 AFTERNOON (owner awake): merging the worker batches, then full verify, GitHub, serve, the whole link again with the new switches (moreclimbs, moredrift, tyrescreens, flyfields when merged).
 - NEXT, in order: (1) merge cars-b, fly, events, tyres as they come back; (2) the ARDS test, then the off-road test hill; (3) the pass round: approved switches made the default, their test entries removed; (4) last LOOK items and the code map; then the queued features below.
 - WAITING ON THE OWNER: the tests at the top of this file; Zandvroom's banking (the field rubs more: numbers in the roundup doc); lorry / van / bus shares in the LOTS OF events; itch only when asked.
@@ -68,6 +71,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - WORKERS NOW (Sonnet, worktrees n25-*, branches worker/n25-*): cars-b (hill climb Unlimited 2 -> 10, Drift Pro 8 -> 12: last fixes), cars-d (batch 19 chunk 7: kit cars, Group B), events (championships steps 2 and 3, ?ards=1 for tests), fly (?flyfields), tyres (?tyrescreens). MERGED: cars-a, cars-c, climbs, drift.
 
 - ASKED 12-25, waiting: should sliding count for more in drift scoring, so real drifting beats road cars gripping round (pick: yes)?
+- ASKED 12-25, waiting (my picks): championship entry fee a fifth or 10-15 % of the winnings (10-15 %); the series bonus halved on a re-run too (yes); SST season 5-7 or 3-5 rounds (3-5); big events any time once the rep is there (yes); a list of cheap cars for the seven makers without one (yes); what "hit the makeup" meant.
 
 ## 12-24 EVENING STATE (older): SERVED a36f4f6a (12-24 night: + storyfixes, hudtext). Before: 6a8336d4 = everything from 12-24 incl. the TYRE RACK framing fix (rack + every parked car in the free area, no tap under the panel, zoom floor 0.1) and the EVENT CARD polish (locked rows keep lines, CITY + HATCH bracket words, one-line detail labels); storysavecheck paint cases now gated on STORYPAINT/STORYHUB/STORY env. Owner link = the 12-24 evening link (with &stylemix=1). ALL WORKERS IDLE. The owner RESTARTS Claude Code now so the new NOTION connector loads: in the new session first check Notion tools are visible (ToolSearch notion), then start the ROUNDUP PASS (foreman only, nothing changing), then NOTION data tables (reviewed manual pulls), then the QUEUED NEW FEATURES (Story events step 2+ first: make the events playable). Owner still to give notes on the sponsor review doc (claude.ai artifact RAC3R sponsors and deals (review), https://claude.ai/artifact/49fMd8zQr6EzJt5wQHVFqG). Open: lorry/van/quick style shares need a phone judgement (ASK_MAX 0.3 cap on rig steering); 10-car rack taps are narrow (~25-40 px) in portrait.
 
