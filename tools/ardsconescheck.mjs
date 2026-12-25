@@ -48,8 +48,16 @@ function through(car, cone) {
 }
 const afterOther = through(other, cones[0]), afterOver = through(you, cones[0]),
   afterYours = through(you, cones[4]);
+// (one another car shoved along that still stands, and you then knock down)
+const shoved = cones[8];
+for (const each of [you, other]) reset(each, shoved.x, shoved.y + 40, 0);
+shoved.x += 1.5;
+shoved.hitBy = other;
+stepArdsCones(1, 1);
+const afterShoved = through(you, shoved) - afterYours;
 console.log(`cones against you: another car's ${afterOther}, the same one driven over by you `
-  + `${afterOver}, one you hit ${afterYours}; down in all ${game.cones.knocked}`);
-if (afterOther !== 0 || afterOver !== 0 || afterYours < 1) { bad++; console.log('FAIL who'); }
+  + `${afterOver}, one you hit ${afterYours}, one shoved by `
+  + `another car then knocked down by you ${afterShoved}; down in all ${game.cones.knocked}`);
+if (afterOther !== 0 || afterOver !== 0 || afterYours !== 1 || afterShoved !== 0) { bad++; console.log('FAIL who'); }
 console.log(bad ? bad + ' FAILED' : 'ALL OK');
 process.exit(bad ? 1 : 0);
