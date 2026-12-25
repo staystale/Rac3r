@@ -6,7 +6,7 @@
 /** The ideas the instructor has a line for; each has 1 to 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
   | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'failContact' | 'failCut'
-  | 'failSlow' | 'passed' | 'holdUp';
+  | 'failSlow' | 'failCones' | 'failRoad' | 'cone' | 'passed' | 'holdUp';
 
 /** The wordings of each idea (the owner approves them; 2-3 for the ones that repeat). */
 export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
@@ -25,6 +25,9 @@ export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
   failContact: ["NO CONTACT. THAT LAP'S GONE. GO AGAIN."],
   failCut: ['YOU CUT THE TRACK THERE. GO AGAIN.'],
   failSlow: ['CLEAN, BUT A BIT SLOW. GO AGAIN.'],
+  failCones: ['TOO MANY CONES. TIDY IT UP AND GO AGAIN.'],
+  failRoad: ['YOU WERE OFF TOO LONG. GO AGAIN.'],
+  cone: ['MIND THE CONES.', 'THAT WAS A CONE. BE PRECISE.'],
   passed: ['NICE MOVE. CLEAN.', 'GOOD OVERTAKE. PUSH ON.'],
   holdUp: ["THEY'RE HOLDING YOU UP. PASS WHEN IT'S SAFE.", 'GO ROUND THEM. LEAVE ROOM.'],
 };

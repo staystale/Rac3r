@@ -51,7 +51,9 @@ export const ARDS_MISSIONS: Mission[] = ARDS_LEGS.map((leg) => ({
   // (a lent car starts where the level's grid puts it: this is not used)
   start: { x: 0, y: 0, heading: 0 }, lent: true,
   goal: { kind: 'lap', targetS: leg.targetS },
-  rules: { contact: true, reset: true, cuts: true }, hints: [], paint: [],
+  // (off the track with all four wheels for over 2 s fails, as the owner asked)
+  rules: { contact: true, reset: true, cuts: true, courseCones: true,
+    road: { surfaces: [], graceS: 2, allWheels: true } }, hints: [], paint: [],
 }));
 
 /** @returns the circuit of a part id, or null */

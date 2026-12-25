@@ -85,7 +85,8 @@ async function inSession() {
 }
 const state = () => page.evaluate(() => {
   const game = window.__game;
-  return { ai: game.ai.length, open: game.openTrack, lap: game.lap.lap, last: game.lap.lastTime,
+  return { cones: game.coneTally, conesOut: game.cones.list.filter((one) => one.kind === 'cone')
+    .length, conesDown: game.cones.knocked, ai: game.ai.length, open: game.openTrack, lap: game.lap.lap, last: game.lap.lastTime,
     start: game.start.on, flow: !!game.flow,
     inPits: game.ai.filter((one) => one.drv.state.pit?.phase === 'stopped').length };
 });
@@ -122,6 +123,7 @@ if (kind === 'ards') {
   while (Date.now() - t0 < 600000) {
     await page.waitForTimeout(3000);
     if (/PASSED|FAILED/.test(await text())) break;
+    if ((Date.now() - t0) % 30000 < 3000) console.log('  ', JSON.stringify(await state()));
   }
   console.log('RESULT', await text(), JSON.stringify(await state()));
   await shot('4-result');

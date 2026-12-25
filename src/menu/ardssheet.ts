@@ -6,6 +6,7 @@ import { addPane, addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { autoSave, markTried, storyStore } from '../story/store.ts';
 import { ARDS_LEGS, lapText } from '../missions/ardsdata.ts';
+import { conesAllowed } from '../missions/ardscones.ts';
 import { ardsFeeDue, ardsPassed, takeArdsFee } from '../story/ards.ts';
 import { addStrip, pounds } from './storystrip.ts';
 import { FIX } from '../core/fixes.ts';
@@ -109,8 +110,9 @@ export function showArdsSheet(menu: Menu, leg: ArdsLeg, again: () => void): void
   const isOpen = !!LEVELS.find((one) => one.id === leg.levelId && isOpenTrackLevel(one))
     && FIX.opentrack;
   const fails = addElement(panel, 'div', (isOpen ? 'LEAVE THE PITS INTO TRAFFIC, THEN A LAP FROM '
-    + 'THE LINE. ' : 'ONE LAP FROM THE GRID. ') + 'A HIT, THE RESET BUTTON, A TRACK '
-    + 'CUT OR A SLOWER LAP FAILS IT. RETRIES ARE FREE.', 'sub');
+    + 'THE LINE. ' : 'ONE LAP FROM THE GRID. ') + 'ANY CONTACT, 2 SECONDS OFF THE '
+    + 'TRACK, A CUT, RESET OR OVER ' + conesAllowed() + ' CONES IN A LAP FAILS IT. RETRIES ARE '
+    + 'FREE.', 'sub');
   fails.style.cssText = 'white-space:normal;line-height:1.2';
   const canPay = save.money >= due;
   // (held sideways the two buttons share a row, so both stay on a phone's short screen)

@@ -25,6 +25,7 @@ export interface CueSample {
   plan: PlanView;
   cars: NearCar[];   // cars within about 30 m; alongM is ahead of the player when positive
   isLapStarted: boolean;   // the lap that counts has begun
+  conesHit: number;   // cones you knocked this lap
   lapsTooSlow: number;   // clean laps over the time so far (open track: you just go again)
 }
 
@@ -41,7 +42,7 @@ export interface CueState {
   paceEma: number; movingS: number; ratios: number[];
   lastCorner: number; lastApexIdx: number; lateIdea: CueIdea | null;
   praised: number; praiseTries: number; passTries: number; lastBadS: number;
-  wasStarted: boolean; slowSaid: number;
+  wasStarted: boolean; slowSaid: number; conesSeen: number;
   fromPits: boolean; outLapSaid: boolean; prevAlong: Map<number, number>;
 }
 
@@ -52,13 +53,14 @@ const TICK_S = 0.1;
 // s a wanted cue waits for the voice and the gap before it is dropped
 const TTL_S: Partial<Record<CueIdea, number>> = { whoa: 1.5, offTrack: 2, gentle: 2, room: 2,
   throttle: 2, pace: 4, brakeEarlier: 6, brakeLater: 6, praise: 5, passed: 4, timedLap: 10,
-  holdUp: 3 };
+  holdUp: 3, cone: 2 };
 // s before an idea may be said again (an idea not listed is said once a run)
 const COOLDOWN_S: Partial<Record<CueIdea, number>> = { whoa: 12, brakeEarlier: 25,
   brakeLater: 25, pace: 30, throttle: 20, gentle: 18, offTrack: 15, room: 20, praise: 25,
-  passed: 15, holdUp: 25 };
+  passed: 15, holdUp: 25, cone: 20, failSlow: 30 };
 // who wins when several are wanted: lower first
-const PRIORITY: Record<CueIdea, number> = { failContact: 0, failCut: 0, failSlow: 0, start: 0,
+const PRIORITY: Record<CueIdea, number> = { failContact: 0, failCut: 0, failSlow: 0, failCones: 0,
+  failRoad: 0, cone: 2, start: 0,
   outLap: 1, timedLap: 1, whoa: 1, offTrack: 2, gentle: 3, holdUp: 3, room: 4, brakeEarlier: 4,
   brakeLater: 5, throttle: 6, passed: 6, pace: 7, praise: 9 };
 // much too fast: the speed over the plan's here, the least speed (m/s), a corner this much slower
@@ -104,7 +106,7 @@ function newState(fromPits: boolean): CueState {
   return { now: 0, acc: 0, active: null, gapUntil: 0, pending: new Map(), lastSaid: new Map(),
     recentTexts: [], log: [], timers: {}, paceEma: 1, movingS: 0, ratios: [],
     lastCorner: -1, lastApexIdx: -1, lateIdea: null, praised: 0, praiseTries: 0, passTries: 0,
-    lastBadS: -1e9, wasStarted: false, slowSaid: 0,
+    lastBadS: -1e9, wasStarted: false, slowSaid: 0, conesSeen: 0,
     fromPits, outLapSaid: false, prevAlong: new Map() };
 }
 
@@ -242,6 +244,8 @@ function trackPace(state: CueState, sample: CueSample, dt: number): number {
 function watchLapStart(state: CueState, sample: CueSample, tools: Tools): void {
   if (sample.lapsTooSlow > state.slowSaid) tools.want('failSlow');
   state.slowSaid = sample.lapsTooSlow;
+  if (sample.conesHit > state.conesSeen) tools.want('cone');
+  state.conesSeen = sample.conesHit;
   if (sample.isLapStarted && !state.wasStarted) tools.want('timedLap');
   state.wasStarted = sample.isLapStarted;
   if (state.fromPits && !sample.isLapStarted && !state.outLapSaid

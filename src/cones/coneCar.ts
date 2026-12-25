@@ -529,6 +529,7 @@ export function hitByCar(ctx: ConesCtx, obj: Loose, car: ConeCar, newTyres: Loos
   const contact = contactOf(obj, car, relX, relY);
   if (!contact) return;
   noteHit(car, obj.kind);
+  obj.hitBy = car;
   const rel = contact.rel;
   noteHitSounds(ctx, obj, car, rel);
   if (obj.kind === 'bale') noteWorldHit('bale', obj, rel, ctx.clock);

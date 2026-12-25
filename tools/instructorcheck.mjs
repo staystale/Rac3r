@@ -128,7 +128,7 @@ function sampleOf(car, blocker, reader, throttle, brake, isStarted, dt) {
   return { dt, speedMps: Math.hypot(car.vx, car.vy), throttle, brake,
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slipDegOf(car.vx, car.vy, car.heading),
     offRoadM: offWheels >= 2 ? 1 : 0, plan: reader.at(car.x, car.y), cars,
-    isLapStarted: isStarted, lapsTooSlow: 0 };
+    isLapStarted: isStarted, lapsTooSlow: 0, conesHit: 0 };
 }
 
 for (const [levelId, carId] of LEGS) {
@@ -165,7 +165,7 @@ function trafficCase(name, expect, planPatch, cars, seconds = 12) {
     minAheadM: 110, radiusM: 1000, ...planPatch };
   for (let i = 0; i < seconds * 10; i++) {
     instructor.step({ dt: 0.1, speedMps: 30, throttle: 1, brake: 0, wheelSpinMps: 0, slipDeg: 0,
-      offRoadM: 0, plan, cars, isLapStarted: true, lapsTooSlow: 0 });
+      offRoadM: 0, plan, cars, isLapStarted: true, lapsTooSlow: 0, conesHit: 0 });
   }
   const ideas = instructor.state().log.map((cue) => cue.idea).filter((idea) => idea !== 'timedLap');
   const ok = JSON.stringify(ideas) === JSON.stringify(expect);

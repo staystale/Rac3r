@@ -17,6 +17,9 @@ import { recordPass } from '../story/store.ts';
 import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
+import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, stepArdsCones }
+  from './ardscones.ts';
+import { isOffGround } from './instructorplan.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
@@ -113,6 +116,8 @@ export function startMission(): void {
   const again = run !== null;
   run = null;
   shared.cutsJudged = false;
+  game.coneTally = undefined;
+  clearArdsCones();
   const mission = chosen;
   if (!mission || shared.mode !== 'session' || LEVEL.id !== mission.levelId) return;
   const { x, y, heading } = mission.start;
@@ -121,6 +126,7 @@ export function startMission(): void {
     if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
   }
   shared.cutsJudged = !!mission.rules.cuts;
+  if (mission.rules.courseCones) layArdsCones();
   run = newRun(mission);
   if (FIX.instructor) beginInstructor(mission);
   const setting = shared.settings.rules;
@@ -225,6 +231,13 @@ function overran(active: Run): boolean {
   return active.mission.goal.kind === 'stop' && active.overMax > OVERRUN_FAIL_M;
 }
 
+/** @returns a cone too many was knocked (the driving test: any; the race licence test: a few) */
+function conesFail(active: Run): boolean {
+  const { rules } = active.mission;
+  return (!!rules.cones && conesTouched(active).knocked > 0)
+    || (!!rules.courseCones && isOverCones());
+}
+
 /**
  * The first rule this step broke, or null.
  * @param active the run
@@ -233,7 +246,7 @@ function overran(active: Run): boolean {
 function brokenRule(active: Run): MissionWhy | null {
   const { rules } = active.mission, car = game.car;
   if (rules.contact && (car.dmgHits || 0) > active.hits0) return 'contact';
-  if (rules.cones && conesTouched(active).knocked > 0) return 'cones';
+  if (conesFail(active)) return 'cones';
   if (rules.reset && active.resets > 0) return 'reset';
   if (rules.cuts && (car._cuts || 0) > active.cuts0) return 'cut';
   if (rules.speed && active.fast > rules.speed.graceS) return 'speed';
@@ -327,7 +340,8 @@ function countRoad(active: Run, dt: number): void {
   const road = active.mission.rules.road;
   if (!road) return;
   const surfs = (game.car.wheelSurf || []) as { id?: string }[];
-  const isOff = surfs.some((ground) => ground && ground.id !== undefined
+  const isOff = road.allWheels ? surfs.length > 0 && surfs.every((ground) =>
+    isOffGround(ground?.id)) : surfs.some((ground) => ground && ground.id !== undefined
     && !road.surfaces.includes(ground.id));
   active.off = isOff ? active.off + dt : 0;
   active.offMax = Math.max(active.offMax, active.off);
@@ -441,6 +455,9 @@ export function stepMission(dt: number): void {
   const active = run;
   if (!active || active.sheet || shared.mode !== 'session') return;
   count(active, dt);
+  if (active.mission.rules.courseCones) {
+    game.coneTally = { hits: stepArdsCones(shared.lapState.lap, dt), allowed: conesAllowed() };
+  }
   const { goal } = active.mission;
   const broken = brokenRule(active)
     ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
@@ -465,6 +482,15 @@ const HEADLINE: Record<MissionWhy, string> = {
   wrongside: 'FAILED: YOU DROVE ON THE WRONG SIDE OF THE ROAD',
   cut: 'FAILED: TRACK LIMITS', slow: 'FAILED: TOO SLOW',
 };
+
+// (the race licence test's own words where the driving test's do not fit)
+const LENT_HEADLINE: Partial<Record<MissionWhy, string>> = {
+  cones: 'FAILED: TOO MANY CONES', road: 'FAILED: OFF THE TRACK',
+};
+
+/** @returns how the run ended, in words */
+const headlineOf = (mission: Mission, why: MissionWhy): string =>
+  (mission.lent && LENT_HEADLINE[why]) || HEADLINE[why];
 
 /**
  * The touch rules' lines: one row while they are all kept, else a row for each one broken.
@@ -547,7 +573,7 @@ function minorTexts(active: Run, isFinal = false): string[] {
     for (const spell of active.offTops) {
       out.push('A WHEEL OFF THE ROAD (' + spell.toFixed(1) + ' S)');
     }
-  } else if (rules.road && active.offMax >= ADVISE_ROAD_S) {
+  } else if (rules.road && !rules.road.allWheels && active.offMax >= ADVISE_ROAD_S) {
     out.push('A WHEEL OFF THE ROAD (' + active.offMax.toFixed(1) + ' S)');
   }
   if (isFinal && active.overMax > OVERRUN_TOL_M) out.push('NOSE OVER THE LINE');
@@ -566,7 +592,10 @@ function keepLine(active: Run, why: MissionWhy): SheetLine[] {
 
 /** @returns the sheet's row for the track limits (a mission that judges them) */
 function cutLines(active: Run, why: MissionWhy): SheetLine[] {
-  return active.mission.rules.cuts ? [{ label: 'TRACK LIMITS',
+  const { rules } = active.mission;
+  const cones: SheetLine[] = rules.courseCones ? [{ label: 'CONES HIT', ok: why !== 'cones',
+    value: ardsConeHits() + ' (' + conesAllowed() + ' ALLOWED)' }] : [];
+  return rules.cuts ? [...cones, { label: 'TRACK LIMITS',
     value: why === 'cut' ? 'CUT' : 'KEPT', ok: why !== 'cut' }] : [];
 }
 
@@ -620,7 +649,8 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   // (a test shows the road and speed rows only when one of them failed it: room for the minors)
   const isTest = rules.minors !== undefined;
   if (rules.road && (!isTest || why === 'road')) {
-    out.push({ label: 'OFF THE ROAD', value: active.offMax.toFixed(1) + ' S (MAX '
+    out.push({ label: rules.road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD',
+      value: active.offMax.toFixed(1) + ' S (MAX '
       + rules.road.graceS + ' S)', ok: why !== 'road' });
   }
   if (rules.speed && (!isTest || why === 'speed')) {
@@ -655,7 +685,7 @@ function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionShe
   const [one, many] = mission.rules.minors !== undefined
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
   const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)
-    : HEADLINE[why];
+    : headlineOf(mission, why);
   return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
     timeS: active.t, next: why === 'done' ? mission.next ?? null : null,
     ...(isLicence && !mission.lent ? { licence: true } : {}),

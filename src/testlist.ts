@@ -769,11 +769,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'HOME: tap the yard stacks (flicker, then the rack; BACK to home); a car tap flickers.' },
   { id: 'ardstest', added: '2026-12-25', name: 'The ARDS race licence test (?ardstest=1)',
     where: 'Story link + &ardstest=1, rep 20 + driving licence: EVENTS > LICENCES > ARDS RACE',
-    try: 'Three circuits, a lent car each (WRZ, Em5, 911), one clean lap under the time shown. '
-      + 'START takes the fee once (for the owner to set). Passed ones tick blue; all three give '
-      + 'the licence and a rep bonus, and the rally, rallycross and circuit events open.',
-    wrong: 'Hit, RESET or a track cut not failing it, the car joining your garage, damage billed, '
-      + 'a time that feels unfair, clipped text, START off the screen sideways.' },
+    try: 'Three circuits, a lent car each, £150 once. Pull out of the pits; laps count from the '
+      + 'line. Cones line the corners: 15 / 12 / 10 / 5 / 0 a lap allowed, easiest to hardest. '
+      + 'Any contact, 2 s off the track, a cut or RESET fails.',
+    wrong: 'A cone another car hit counted, a fail with no reason given, cones in the pit way, '
+      + 'a time that feels unfair, the car joining your garage, damage billed.' },
   { id: 'instructor', added: '2026-12-25', name: 'The ARDS instructor (?instructor=1)',
     where: 'The ardstest link + &instructor=1: any of the three ARDS laps',
     try: 'An INSTRUCTOR box (the same box as the teacher) gives short advice: slow down for a '

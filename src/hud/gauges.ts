@@ -110,10 +110,13 @@ export function drawHudConeTally(ctx: CanvasRenderingContext2D, state: HudState,
   const knocked = game.cones.knocked;
   // ONLY ON A LEVEL THAT ASKS FOR IT (LEVEL.coneCount: the Lab + Test Track courses) (requirement:
   // only relevant when asked for, not on most race tracks)
-  if (LEVEL.coneCount && knocked > 0) {
+  // (the race licence test counts the ones YOU knocked, against the number allowed)
+  const test = game.coneTally;
+  if (test ? test.hits > 0 : LEVEL.coneCount && knocked > 0) {
     const tallyRect = rects.tally;
     drawHudPanel(ctx, tallyRect, { fill: HUDCOL.coneFill, stroke: null });
-    drawHudLabel(ctx, knocked + ' / ' + game.cones.total + ' CONES', tallyRect.x + tallyRect.w / 2,
+    const text = test ? test.hits + ' / ' + test.allowed : knocked + ' / ' + game.cones.total;
+    drawHudLabel(ctx, text + ' CONES', tallyRect.x + tallyRect.w / 2,
       tallyRect.y + tallyRect.h / 2,
       { size: 11, align: 'center', col: HUDCOL.onWarn, weight: 700 });
   }

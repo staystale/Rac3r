@@ -62,6 +62,9 @@ export interface MissionRules {
   contact?: boolean;
   // a cone toppled or shoved over 1 m off its spot fails; a brush that leaves it is an advisory
   cones?: boolean;
+  // ?ardstest: the test's cones either side of the line, more of them knocked in one lap than
+  // the difficulty allows fails (missions/ardscones.ts)
+  courseCones?: boolean;
   reset?: boolean;   // the RESET button
   // ?ardstest: a track-limits cut (game/order.ts CUT_MIN, the race rule) fails the lap
   cuts?: boolean;
@@ -70,7 +73,8 @@ export interface MissionRules {
   speed?: { adviseKmh: number; failKmh: number; graceS: number };
   // a wheel on a surface not in `surfaces` for more than graceS seconds in a row fails; a
   // shorter spell is an advisory (from adviseS, default 0.1 s)
-  road?: { surfaces: string[]; graceS: number; adviseS?: number };
+  // (allWheels: only with every wheel off the track; the surfaces are then a circuit's own)
+  road?: { surfaces: string[]; graceS: number; adviseS?: number; allWheels?: boolean };
   // a TEST's minor faults: every advisory is one minor and this many of them fail it; the speed
   // and road rules then count each spell as one minor, not the total
   minors?: number;

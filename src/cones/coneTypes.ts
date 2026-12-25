@@ -22,6 +22,7 @@ export interface Loose {
   face?: string;   // a chevron board's face (world/crestsigns.ts)
   bare?: boolean;   // a tyre with no wheel in it, Deaf Valley's (litter.ts)
   hitCount: number;
+  hitBy?: object;   // the last car that hit it itself (not a cone another one rolled into)
   rollDist: number; flipPhase: number; flipSpeed: number; wobblePhase: number; wobbleAmp: number;
   _s?: number;   // the road distance it belongs to (streamed levels drop it with that stretch)
   _n?: number;   // a fixed creation index (hits are taken in list order)

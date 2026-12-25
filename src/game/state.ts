@@ -188,6 +188,8 @@ export interface Game {
   stageTracksMs?: number;   // ms the tracks took to lay (game/stagetracks.ts)
   poleCar?: GameCar | null;
   openTrack?: boolean;   // ?opentrack: the HUD shows no place and no lap count of a race
+  // the race licence test's cones: knocked this lap, and allowed (missions/ardscones.ts)
+  coneTally?: { hits: number; allowed: number };
   flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowReported?: boolean; flowDoneAt?: number;
   start: GameStart;
   race: RxRace; stage: StageTimer; lap: LapState;

@@ -59,6 +59,7 @@ function sampleNow(dt: number): CueSample | null {
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
     offRoadM: offWheels >= OFF_WHEELS ? OFF_ASSUMED_M : 0, plan: reader.at(car.x, car.y),
     cars: nearCars(), isLapStarted: shared.openTrack ? lap >= 2 : started,
+    conesHit: game.coneTally?.hits ?? 0,
     lapsTooSlow: shared.openTrack ? Math.max(0, lap - 2) : 0 };
 }
 
@@ -89,7 +90,7 @@ export function beginInstructor(mission: Mission): void {
 export function endInstructor(mission: Mission, why: MissionWhy): void {
   if (!mission.lent) return;
   const ideas: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
-    slow: 'failSlow' };
+    slow: 'failSlow', cones: 'failCones', road: 'failRoad' };
   result = ideas[why] ?? null;
 }
 

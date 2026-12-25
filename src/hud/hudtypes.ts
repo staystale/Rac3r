@@ -87,6 +87,7 @@ export interface HudGame {
   fps: number; fpsLow?: number; stepsLastFrame?: number; dev?: boolean; testMode?: boolean;
   position?: number;   // your place in a race
   openTrack?: boolean;   // ?opentrack: no place is shown
+  coneTally?: { hits: number; allowed: number };   // the race licence test's cones
   flow?: HudFlow | null; race?: HudRace | null; stage?: HudStage | null; start?: HudStart;
   pitGo?: HudStart | null; pitLimiter?: boolean;   // ?pitstops: the stop's GO, the limiter light
   // ?pitstops: the compulsory stop's line in the lap panel (the joker's line, PIT for JOKER): made,
