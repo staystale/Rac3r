@@ -406,7 +406,7 @@ export function loop(now: number) {
   const view = shared.renderer;
   shared.guide.draw(view.ctx, game, shared.hud.layout(view.W, view.H), view.W, view.H, wallDt,
     view);
-  if (FIX.tcexaminer) {
+  if (FIX.tcexaminer || FIX.instructor) {
     shared.guide.say(view.ctx, examinerLine(), examinerTitle(),
       shared.hud.keepout(game as unknown as HudGame, view.W, view.H), view.W, view.H);
   }

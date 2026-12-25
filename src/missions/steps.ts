@@ -177,6 +177,11 @@ function adviseSettled(step: MissionStep & { kind: 'park' }, state: StepState): 
 // the share of the car in the bay from which the examiner tells what is still wanted
 const HELP_SHARE = 0.3;
 
+/** What a bay the car is nearly in still wants of it (the examiner says it; the voice reads it). */
+export const PARK_HELP = ['THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.',
+  'STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.', 'MOVE INTO THE BAY, INSIDE THE LINES.',
+  'COME TO A STOP. THE CAR MUST BE STILL.', 'STAY STILL FOR A MOMENT.'];
+
 /**
  * What a bay the car is nearly in still wants of it, in the examiner's words (the first thing not
  * yet met: the car's heading, its place in the lines, reversing in, a stop, standing still).
@@ -189,14 +194,14 @@ function parkHelp(step: MissionStep & { kind: 'park' }, state: StepState, kmh: n
   string | null {
   if (state.share < HELP_SHARE) return null;
   if (step.backIn && !state.backed) {
-    return 'THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.';
+    return PARK_HELP[0];
   }
   if (state.angleDeg > step.maxAngleDeg) {
-    return 'STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.';
+    return PARK_HELP[1];
   }
-  if (state.share < step.minShare) return 'MOVE INTO THE BAY, INSIDE THE LINES.';
-  if (kmh >= step.maxKmh) return 'COME TO A STOP. THE CAR MUST BE STILL.';
-  return 'STAY STILL FOR A MOMENT.';
+  if (state.share < step.minShare) return PARK_HELP[2];
+  if (kmh >= step.maxKmh) return PARK_HELP[3];
+  return PARK_HELP[4];
 }
 
 /** @returns the car has stood still long enough, part-way in or crooked, to call it botched */
