@@ -127,7 +127,7 @@ if (event.kind === 'trackday') {
   await tap(/ACCEPT/, 3000);
   const now = await saved();
   console.log('ACCEPT money', was.money, '->', now.money, 'rep', was.rep, '->', now.rep,
-    'payments', JSON.stringify(now.payments.slice(0, 3)));
+    'payments', JSON.stringify((now.payments ?? []).slice(0, 3)));
   await shot('5-home');
 } else {
   await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
