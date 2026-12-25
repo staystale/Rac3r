@@ -50,7 +50,7 @@ const carBlock = (car: OwnedCar | undefined): string => !car ? 'NEED A CAR'
 function showTrackDayList(menu: Menu, name: string, levels: Level[], back: () => void): void {
   const panel = pane(menu, true), car = carToDrive(), blocked = carBlock(car);
   addElement(panel, 'h2', 'TRACK DAY · ' + name);
-  addElement(panel, 'div', blocked || 'PICK A TRACK. LEAVE FROM THE PAUSE MENU: THE DAMAGE IS '
+  addElement(panel, 'div', blocked || 'PICK A TRACK. LEAVE BY PAUSE > HOME: THE DAMAGE IS '
     + 'BILLED.', 'sub');
   for (const level of levels) {
     const length = LAP_METRES[level.id];

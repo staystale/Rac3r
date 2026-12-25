@@ -1,7 +1,7 @@
 // _eventkinds.mjs - PC browser run of ONE Story event kind from a Story save (?storyevents), with
 // a fitting owned car: EVENTS > the type > the event > START ROUND 1, round 1 driven by the game's
 // own racing AI at the wheel (?evlaps=1), the results, ACCEPT, the card after (place, round 2 next).
-// Track day: EVENTS > TRACK DAY > a category > a track, a few seconds' drive, PAUSE > EXIT, the costs.
+// Track day: EVENTS > TRACK DAY > a category > a track, a few seconds' drive, PAUSE > HOME, the costs.
 // Pictures at 390x844 and 844x390 of the card, the grid, the results and the card after go to
 // tools/scratch/eventkinds/.   CHECK_PORT=8191 node tools/scratch/_eventkinds.mjs EVENTID [ards]
 import { mkdirSync } from 'node:fs';
@@ -120,7 +120,7 @@ if (event.kind === 'trackday') {
   await page.keyboard.press('p');
   await page.waitForTimeout(1500);
   console.log('PAUSE:', await text());
-  await tap(/EXIT|LEAVE|TRACKS|MENU/i, 1500);
+  await tap(/^HOME$/, 1500);
   console.log('COSTS:', await text());
   await shot('4-costs');
   const was = await saved();

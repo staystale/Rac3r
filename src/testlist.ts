@@ -337,7 +337,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the ARDS ones): a series card; START ROUND 1 takes the fee once and races round 1 against '
       + 'the event\'s own cars (hills, rallies: one run, rivals already up the road); ACCEPT pays '
       + 'the prize, points and standing; after the last round the bonus; the next START is SEASON '
-      + '2 at half pay (&evlaps=1: one lap). TRACK DAY: pick a track; PAUSE > EXIT bills damage.',
+      + '2 at half pay (&evlaps=1: one lap). TRACK DAY: pick a track; PAUSE > HOME bills damage.',
     wrong: 'An early hard run with heavy traffic, GT or F1 asked at low rep, clipped event text, '
       + 'an offer changing on a reload, anything different without the switch.',
   },

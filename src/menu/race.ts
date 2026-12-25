@@ -107,10 +107,12 @@ export function showPause(menu: Menu, act: PauseActions) {
  */
 function addStoryWays(menu: Menu, panel: HTMLElement, act: PauseActions) {
   addButton(menu, panel, 'HOME', () => {
+    if (act.leaveRun?.()) return;
     act.close();
     menu.homeBack!('home');
   });
   addButton(menu, panel, 'MAIN MENU', () => {
+    if (act.leaveRun?.()) return;
     act.close();
     menu.storyOut!();
   });

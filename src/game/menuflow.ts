@@ -581,11 +581,11 @@ export function openPause() {
     tests: game.testMode && shared.settings.report,
     hud: hudActions(),   // the HUD list (each piece on / off for this difficulty mode)
     exit: () => {
-      if (leaveTrackDay()) return;
       closePause();
       enterMenu();
     },
     close: closePause,
+    leaveRun: leaveTrackDay,
   });
 }
 // TRACK THUMBNAILS (the menu's track lists): SHIPPED as images (menu/thumbfiles.ts; owner 11-10),
