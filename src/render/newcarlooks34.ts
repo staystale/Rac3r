@@ -1,7 +1,7 @@
 // render/newcarlooks34.ts - CAR BATCH 19 CHUNK 7's bodies from above (newcars34.ts, roadrows34.ts):
 // the road twins of the new 2.0 kit cars and Group B cars, each its own painter in the original
 // pixel style, built from the earlier batches' helpers (render/newcarlooks.ts planBody;
-// render/rxcarlooks.ts rxPlan, hatchCabin and the RX kit; render/rxcarlooks.ts flares). The
+// render/rxcarlooks.ts rxPlan, hatchCabin and the RX kit). The
 // two kit-car hatches differ by their lamps and tails (the Ibiza's slim angular lamps and strip
 // tail lamp, the Escort's long wrapped lamps and big roof spoiler); the Group B cars are wide
 // by design, so their arches are flared at every level and the wing, scoop and louvres come by
