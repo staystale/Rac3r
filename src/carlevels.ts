@@ -491,6 +491,18 @@ export type RallyBuildSpec = Pick<RosterRow, 'gears' | 'finalDrive' | 'drive'>
   & { noTurbo: boolean };
 
 /**
+ * Whether a race version runs a naturally aspirated race engine on a turbo road car's body: from
+ * the race ENGINE level it has no turbo lag (physics/turbo.ts).
+ * @param ref a build key, a roster id or "id#n"
+ * @param levels its levels (none: its stock)
+ * @param rally the race version's own levels
+ * @returns true without the road turbo's lag
+ */
+function runsNaEngine(ref: string, levels: CarLevels | null, rally: CarLevels): boolean {
+  return !!levels && levels.engine >= rally.engine && !!raceVersionOf(ref)?.noTurbo;
+}
+
+/**
  * (owner 12-02): A road version's gearbox at its levels - from its race version's
  * DRIVETRAIN level the race car's ratios and final drive (its sequential box; the final drive
  * scaled to the road engine's lower limit, so each gear tops out where the race car's does),
@@ -514,9 +526,7 @@ export function rallyBuildSpec(ref: string, levels: CarLevels | null): RallyBuil
   const aero = levels && levels.body >= rally.body ? raceAeroOf(ref, rallyRow) : null;
   // (a drift build's lock, rear axle, aids and yaw inertia - driftspec.ts)
   const drift = driftSpecOf(road, rallyRow, rally, levels);
-  // (a version with a naturally aspirated race engine runs it from the race ENGINE level: no
-  // turbo lag - physics/turbo.ts)
-  const noTurbo = !!levels && levels.engine >= rally.engine && !!raceVersionOf(ref)?.noTurbo;
+  const noTurbo = runsNaEngine(ref, levels, rally);
   return { gears: box.gears, finalDrive: box.finalDrive * revs, drive, noTurbo, ...aero, ...drift };
 }
 
