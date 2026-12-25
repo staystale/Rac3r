@@ -235,7 +235,8 @@ export function runSimSteps(inp: CarInput, wallDt: number) {
   const held = holdRace();
   game.raceHeld = held;
   if (!held) openGuideOnLanding();
-  const stopped = shared.guide.active || shared.paused || (held && !rollsOnThroughFlyIn());
+  const stopped = shared.guide.active || shared.paused || shared.flyHold
+    || (held && !rollsOnThroughFlyIn());
   // (a mission's instruction cards stand the game still, and silent: ?tcmissions2)
   syncInstructionSilence();
   if (stopped) shared.acc = 0;
@@ -394,6 +395,10 @@ export function loop(now: number) {
   updateAudio();
   // nothing to draw behind the loading screen (the level is being built under it)
   if (loadingNow()) return;
+  // (?flyfields: the Story fly's camera for this frame; its pictures cover the game: nothing to
+  // draw under them)
+  shared.flyStep?.(now);
+  if (shared.flyCovers) return;
 
   const drawT0 = renderFrame({ now, wallDt, frameMs, meterSim });
   game.drawMs = (game.drawMs || 0) * 0.9 + (performance.now() - drawT0) * 0.1;

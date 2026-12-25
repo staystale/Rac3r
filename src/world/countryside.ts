@@ -51,12 +51,15 @@ const MIN_LANE_M = 12;
 const CACHE_CELLS = 240;
 // ?openedge: the biome is whole out to this far past the floor's edge, m, and gone (the neutral
 // green fields) by the second: between, each piece is the biome with a chance that falls
-const BIOME_WHOLE_M = 300, BIOME_GONE_M = 1100;
+const BIOME_WHOLE_M = 300;
+export const BIOME_GONE_M = 1100;
 // m the countryside of a biome level reaches (the green fields have the last of it)
 const BIOME_MARGIN_M = 1200;
 // m the countryside reaches with ?flyfields: the Story fly crosses it for as long as the next level
 // needs, and its pictures are painted far from the level (game/flyfields.ts STUDIO_M)
 const ENDLESS_MARGIN_M = 60000;
+// the share of trees that are firs (by seed) on a level without its own (Level.firShare)
+export const FIR_SHARE = 0.4;
 
 /** Where a level lies on the land: the lattice's seed, and its place at world 0, 0, m. */
 export interface LandFrame { seed: number; offX: number; offY: number }
@@ -72,6 +75,8 @@ interface CountrySide extends LandFrame {
   rowFrom: number;
   rowTo: number;
   other: CountrySide | null;
+  /** the share of firs among its trees (?flyfields: it goes with the land), or undefined */
+  firShare: number | undefined;
   /** its floor is the level's now up: the floor's own ground carries on past its edge */
   isAtFloor: boolean;
   keep: Box[];
@@ -134,6 +139,7 @@ function current(): CountrySide | null {
   const ring = FIX.flyfields ? grow(ENDLESS_MARGIN_M) : near;
   side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring, near,
     rowFrom: -Infinity, rowTo: Infinity, other: null, isAtFloor: true, ...frameNow(),
+    firShare: FIX.flyfields ? LEVEL.firShare ?? FIR_SHARE : undefined,
     keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
     cells: new Map(), biome,
     base: baseZone(ring, biome) };
@@ -245,11 +251,23 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
     y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) }, keep, rnd, result,
     biome ? biomePick(biome, ground.floor) : null);
+  if (ground.firShare !== undefined) {
+    for (const tree of result.trees) tree.firShare = ground.firShare;
+  }
   const lanes: Box[] = [];
   if (laneRows[1]) lanes.push({ x0: cell.x0, x1: cell.x1, y0: cell.y1 - LANE_M / 2,
     y1: cell.y1 + LANE_M / 2 });
   if (laneCols[1]) lanes.push({ x0: cell.x1 - LANE_M / 2, x1: cell.x1 + LANE_M / 2, y0: cell.y0,
     y1: cell.y1 });
+  layLanes(ground, lanes, isBiomeCell, result);
+  if (hasOpenEdge() && ground.isAtFloor) result.band = bandZonesIn(cell);
+  return result.zones.length || result.band.length ? result : null;
+}
+
+/** Lays the lanes along a cell's south and east lines, cut back from the floor. */
+function layLanes(ground: CountrySide, lanes: Box[], isBiomeCell: boolean,
+  result: CountryCell): void {
+  const { ring, keep, biome } = ground;
   for (const lane of lanes) {
     const piece = outsideAll({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
       x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, MIN_LANE_M);
@@ -258,8 +276,6 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
       result.zones.push(zoneOf(piece, surface, null));
     }
   }
-  if (hasOpenEdge() && ground.isAtFloor) result.band = bandZonesIn(cell);
-  return result.zones.length || result.band.length ? result : null;
 }
 
 /**
@@ -362,12 +378,13 @@ export function countryCellAt(x: number, y: number, out: CellAt = lastFound): Ce
 export const landNow = (): Land | null => current();
 
 /**
- * Gives a level the frame it lies in from when it is next up until it is left.
+ * Gives a level the frame it lies in: from now (it is up) or when it is next up, until it is left.
  * @param levelId the level
  * @param frame its place on the land
  */
 export function giveFrame(levelId: string, frame: LandFrame): void {
   given = { levelId, frame, isUp: false };
+  side = null;
 }
 
 /** @returns a box moved by dx, dy, m */
@@ -389,7 +406,7 @@ export function movedLand(land: Land, dx: number, dy: number): Land {
     base: { ...land.base, x: land.base.x + dx, y: land.base.y + dy }, cells: new Map() };
 }
 
-/** A lattice line across a land (between two rows of fields): its row, world y (m), a lane or not. */
+/** A lattice line across a land (between two rows of fields): its row, world y (m), lane or not. */
 export interface LandLine { row: number; y: number; isLane: boolean }
 
 /**

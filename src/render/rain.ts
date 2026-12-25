@@ -5,6 +5,7 @@
 // Its own random numbers, so drawing never moves the simulation's Math.random sequence.
 
 import { lcg } from "../core/random.ts";
+import { WEATHER } from '../world/weather.ts';
 
 // drops at a downpour (rain 1) on a phone-sized art buffer; scaled by the buffer's area
 const DROPS_MAX = 140;
@@ -146,7 +147,7 @@ function makePools(): Pools {
  * Creates the rain and snow drawer.
  * @returns draw(ctx, width, height, wallDt, rain, snow)
  */
-export function createRain() {
+function createRain() {
   const pools = makePools();
   // reused every frame (no allocation in the frame)
   const frame: Frame = { ctx: null as unknown as CanvasRenderingContext2D, width: 0, height: 0,
@@ -178,4 +179,27 @@ export function createRain() {
     ctx.restore();
   }
   return { draw };
+}
+
+/**
+ * The renderer's rain: drawn into the art buffer at each frame's wall-clock step.
+ * @param pctx the art buffer's context
+ * @param state the renderer state
+ * @param state.wallDt this frame's wall-clock step, s
+ * @param state.isStrip a picture of the land is being painted (render/flyview.ts): no rain in it
+ * @returns drawRain draws this frame's rain; drawRainOn draws it on another canvas
+ */
+export function rainDrawer(pctx: CanvasRenderingContext2D,
+  state: { wallDt: number; isStrip?: boolean }) {
+  const rain = createRain();
+  const drawRain = () => {
+    if (state.isStrip) return;
+    rain.draw(pctx, pctx.canvas.width, pctx.canvas.height, state.wallDt, WEATHER.rain,
+      WEATHER.snow);
+  };
+  // (?flyfields: the same drops, over the fly's pictures)
+  const drawRainOn = (target: CanvasRenderingContext2D, wallDt: number, rainNow: number,
+    snowNow: number) => rain.draw(target, target.canvas.width, target.canvas.height, wallDt,
+    rainNow, snowNow);
+  return { drawRain, drawRainOn };
 }

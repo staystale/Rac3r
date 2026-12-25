@@ -9,6 +9,7 @@
 // theirs. Snow settles on them from the weather (it snows, or the weather's snow lies), never
 // from level art.
 import { calendarAt, CLOCK, treeSeason } from '../world/clock.ts';
+import { FIR_SHARE } from '../world/countryside.ts';
 import { FIELD } from '../world/coverfield.ts';
 import { LEVEL } from '../world/state.ts';
 import { WEATHER, weatherSeason } from '../world/weather.ts';
@@ -16,8 +17,6 @@ import { propsNear, screenBox } from './propgrid.ts';
 import type { Prop } from '../world/types.ts';
 import type { View } from './types.ts';
 
-// the share of trees that are firs (by seed) on a level without its own (Level.firShare)
-const FIR_SHARE = 0.4;
 // snow lies on the trees while it snows this hard, or the weather's snow lies this deep
 const SNOWING = 0.05, SNOW_LYING = 0.3;
 const LEAFY_SPRING = ['#3f7a34', '#58963f', '#7cb553'];
@@ -66,7 +65,7 @@ function isSnowy(): boolean {
 function kindOf(prop: Prop): 'scrub' | 'fir' | 'leafy' {
   if (prop.pal === 'dry' || prop.pal === 'pale') return 'scrub';
   if (prop.fir) return 'fir';
-  return seedShare(prop, 1) < firShareNow() ? 'fir' : 'leafy';
+  return seedShare(prop, 1) < (prop.firShare ?? firShareNow()) ? 'fir' : 'leafy';
 }
 
 /**

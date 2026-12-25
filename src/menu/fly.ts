@@ -48,6 +48,14 @@ export function fallAway(root: HTMLElement, slow: number): void {
 }
 
 /**
+ * The new screen's pieces are not to be seen until they rock in (rockIn).
+ * @param root the menu's root, with the new screen drawn
+ */
+export function holdAway(root: HTMLElement): void {
+  root.style.visibility = 'hidden';
+}
+
+/**
  * The new screen's pieces wait off the screen, then slide in, staggered, past their place and
  * back; the screen takes taps again.
  * @param root the menu's root, with the new screen drawn
@@ -56,6 +64,7 @@ export function fallAway(root: HTMLElement, slow: number): void {
  */
 export function rockIn(root: HTMLElement, delayMs: number, slow: number): void {
   root.style.pointerEvents = '';
+  root.style.visibility = '';
   root.querySelectorAll<HTMLElement>(PIECES).forEach((piece, index) => {
     const way = wayOf(piece);
     const past = way.x * -OVERSHOOT_PX + 'px ' + way.y * -OVERSHOOT_PX + 'px';

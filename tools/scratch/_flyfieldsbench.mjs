@@ -11,7 +11,8 @@ const SIZES = (process.env.SIZES || '390x844,844x390').split(',').map((one) => o
 const EXTRA = process.env.EXTRA || '';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
-const QUERY = '&story=1&storyhub=1&flylive=1&menu=1&loadscreen=0&night=0&hubcar=hatch-rwd' + EXTRA;
+const QUERY = '&story=1&storyhub=1&flylive=1&menu=1&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0'
+  + EXTRA;
 const args = ['--disable-blink-features=AutomationControlled'];
 if (!process.env.GPU) args.push('--disable-gpu');
 const server = await startServer();
@@ -68,8 +69,8 @@ async function fly(page, label, button) {
   await page.locator('#menu button', { hasText: button }).first().click();
   await page.waitForTimeout(1500);
   // (over: the readying's last "end" and the cover gone)
-  await page.waitForFunction(() => window.__log.marks.some((one) => one[1] === 'level')
-    && window.__log.marks[window.__log.marks.length - 1][1] === 'end'
+  await page.waitForFunction(() => window.__log.marks.some((one, index) => one[1] === 'level'
+    && window.__log.marks.slice(index).some((later) => later[1] === 'end'))
     && performance.now() - window.__log.marks[window.__log.marks.length - 1][0] > 1200, null,
   { timeout: 90000, polling: 200 });
   const { frames, tasks, marks } = await page.evaluate(() => window.__log);
@@ -83,6 +84,8 @@ async function fly(page, label, button) {
     + `longest ${gaps.slice(-4).reverse().map(Math.round)}; over 50: `
     + `${gaps.filter((gap) => gap > 50).length}\n  tasks round the swap ${JSON.stringify(swap)}`
     + `\n  longest tasks ${JSON.stringify([...tasks].sort((one, two) => two[1] - one[1]).slice(0, 6))}`
+    + `\n  fields ${JSON.stringify(await page.evaluate(() =>
+      window.__game.renderer.flyView?.stats ?? null))}`
     + `\n  marks ${JSON.stringify(marks.map(([at, name, value]) => [at - from, name, value]))}`);
 }
 
@@ -96,11 +99,10 @@ for (const seed of SEEDS) for (const [width, height] of SIZES) {
   await client.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.goto(`${server.url}/?touch=1${QUERY}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
-  // (the loading bar asks for a first tap)
-  while (await page.evaluate(() => !!document.getElementById('bootbar'))) {
-    await page.touchscreen.tap(width / 2, height / 2);
-    await page.waitForTimeout(500);
-  }
+  await page.waitForFunction(() => {
+    const bar = document.getElementById('bootbar');
+    return !bar || bar.className === 'gone';
+  }, null, { timeout: 90000 });
   await page.waitForTimeout(12000);
   await page.evaluate(() => { window.__game.menu.profile.name = 'RIDER'; });
   await page.evaluate(arm);

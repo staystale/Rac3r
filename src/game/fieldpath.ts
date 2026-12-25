@@ -1,0 +1,114 @@
+// game/fieldpath.ts - THE GROUND UNDER THE STORY FLY OVER THE FIELDS (game/flyfields.ts): the
+// trip's straight way as a row of places one strip apart, each with its SHEET (the ground there
+// painted flat, a band at a time: render/flyview.ts) ahead of the camera, dropped behind it.
+import { withLand } from '../world/countryside.ts';
+import type { Land } from '../world/countryside.ts';
+import type { FlyView, StripSize } from '../render/flyview.ts';
+import type { OverviewJob } from '../render/overviewjob.ts';
+import type { Overview } from '../render/types.ts';
+
+// a sheet is this much wider than the screen (the camera eases onto its line while it climbs)
+const SHEET_WIDE = 1.2;
+// m more than a screen a sheet is high (neighbours lie over each other: no line between them)
+const SHEET_MORE_M = 8;
+
+/** The world the trip is in now: its line (x), the y of its start, and the land painted there. */
+export interface Leg {
+  x: number;
+  /** world y at the trip's 0 m: a place s metres on is at y0 - way x s */
+  y0: number;
+  /** the land painted, or null: the level's own */
+  land: Land | null;
+}
+
+/** A sheet is done with: its memory is given back now, not when the canvas is collected. */
+const letGo = (job: OverviewJob): void => {
+  job.pictures[0].overview.c.width = 0;
+};
+
+/**
+ * The row of sheets.
+ * @param view the renderer's fly calls
+ * @param size the strips' sizes
+ * @param way +1 the trip flies north (y falls), -1 south
+ * @returns its calls
+ */
+export function createFieldPath(view: FlyView, size: StripSize, way: number) {
+  const sheets = new Map<number, OverviewJob>();
+  let leg: Leg = { x: 0, y0: 0, land: null }, chain: Overview | null = null;
+  const placeAt = (metres: number) => ({ x: leg.x, y: leg.y0 - way * metres });
+  const inLand = (paint: () => void) => {
+    if (leg.land) withLand(leg.land, paint);
+    else paint();
+  };
+  /** Links the finished sheets one under the other, for the live frames. */
+  const relink = () => {
+    chain = null;
+    for (const job of sheets.values()) {
+      if (!job.isDone) continue;
+      const sheet = job.pictures[0].overview;
+      sheet.under = chain ?? undefined;
+      chain = sheet;
+    }
+  };
+  return {
+    placeAt,
+    inLand,
+    /** @returns the trip's metres at a world y */
+    metresAt: (worldY: number) => (leg.y0 - worldY) * way,
+    leg: () => leg,
+    /**
+     * The trip goes on in another world (the sheets are painted anew: theirs was the last one).
+     * @param next the world
+     */
+    enter(next: Leg): void {
+      leg = next;
+      for (const job of sheets.values()) letGo(job);
+      sheets.clear();
+      relink();
+    },
+    /**
+     * Paints the next band of the sheet of a place.
+     * @param index the place: index x a strip's step along the trip
+     * @returns the sheet when it is whole, else null
+     */
+    paint(index: number): Overview | null {
+      const began = performance.now();
+      let job = sheets.get(index);
+      if (job?.isDone) return job.pictures[0].overview;
+      if (!job) {
+        job = view.startSheet(placeAt(index * size.stepM), size.wideM * SHEET_WIDE,
+          size.highM + SHEET_MORE_M, size.artPerM);
+        sheets.set(index, job);
+        const { width, height } = job.pictures[0].overview.c;
+        view.stats.mostSheetMb = Math.max(sheets.size * width * height * 4 / 1e6,
+          view.stats.mostSheetMb);
+      }
+      const painting = job;
+      inLand(() => view.paintSheet(painting));
+      view.stats.sheetMs += performance.now() - began;
+      if (!job.isDone) return null;
+      relink();
+      return job.pictures[0].overview;
+    },
+    isWhole: (index: number) => !!sheets.get(index)?.isDone,
+    /** @returns the finished sheets, the ground of a live frame (null: none) */
+    ground: () => chain,
+    /**
+     * Drops the sheets well behind a place.
+     * @param metres the place, m along the trip
+     */
+    dropBehind(metres: number): void {
+      let isChanged = false;
+      for (const [index, job] of sheets) {
+        if ((index + 0.5) * size.stepM > metres - size.highM) continue;
+        letGo(job);
+        sheets.delete(index);
+        isChanged = true;
+      }
+      if (isChanged) relink();
+    },
+  };
+}
+
+export type FieldPath = ReturnType<typeof createFieldPath>;

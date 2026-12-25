@@ -62,7 +62,7 @@ export interface NightParts {
   view: View;
   pcanvas: HTMLCanvasElement;
   mainCtx: CanvasRenderingContext2D;
-  state: { blockPx: number };
+  state: { blockPx: number; isStrip?: boolean };
   PPMz: () => number;
   toScreenX: (worldX: number) => number;
   toScreenY: (worldY: number) => number;
@@ -777,7 +777,7 @@ export function createNight(parts: NightParts) {
   }
 
   const draw = (game: RenderGame, lock: NightLock) => {
-    stepLightning(parts.mainCtx);
+    if (!parts.state.isStrip) stepLightning(parts.mainCtx);
     if (DAYLIGHT.darkness <= 0) return;
     paintLightMap(game);
     const { mainCtx, state } = parts;

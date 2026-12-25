@@ -57,9 +57,10 @@ export interface HubApi {
   zoomOut: () => void;
   // the camera lifts off its view and flies away blurring (way +1 to the home, -1 back), the
   // countryside covering the screen, then calls arrived; flyIn, with the new level ready, uncovers
-  // it and lands the camera (returns the ms from now the pieces rock in at): game/hubscene.ts
+  // it and lands the camera (rock is called with the ms from then the pieces rock in at):
+  // game/hubscene.ts
   flyOut: (way: number, arrived: () => void) => void;
-  flyIn: (way: number) => number;
+  flyIn: (way: number, rock: (delayMs: number) => void) => void;
   flySlow: number;   // the fly's slow-down for the photo tool (1: real speed)
   up: () => boolean;   // the hub scene is up now
   leave: () => void;   // the hub ends and the main menu's race comes back

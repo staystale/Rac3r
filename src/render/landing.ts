@@ -35,14 +35,18 @@ interface LandingCtx {
  * @returns begin (plans the views), step (a slice of the work; true while some is left), end
  */
 export function landingHelpers(ctx: LandingCtx) {
+  let isOverviewWanted = true;
+  const paintOverviewBand = (bands: number) => !isOverviewWanted || ctx.warmOverview(bands);
   return {
     stats: FLY_PREP_STATS,
     /**
      * Plans the tiles of the fly's views (at the tiles' zooms) and keeps them.
      * @param views the views (centre, m; zoom)
+     * @param hasOverview the level's overview is readied too (?flyfields: not, it has its own)
      * @returns how many tiles the plan holds
      */
-    begin(views: { x: number; y: number; zoom: number }[]): number {
+    begin(views: { x: number; y: number; zoom: number }[], hasOverview = true): number {
+      isOverviewWanted = hasOverview;
       ctx.setLanding(true);
       Object.assign(FLY_PREP_STATS, { overviewMs: 0, tilesMs: 0, uploadsMs: 0 });
       // (a view wider than the tiles' hand-over is planned at the hand-over: the widest the tiles
@@ -58,9 +62,9 @@ export function landingHelpers(ctx: LandingCtx) {
      */
     step(sliceMs: number): boolean {
       const began = performance.now(), half = sliceMs / 2, overviewUntil = began + half;
-      let isOverviewLeft = !ctx.warmOverview(1);
+      let isOverviewLeft = !paintOverviewBand(1);
       while (isOverviewLeft && performance.now() < overviewUntil) {
-        isOverviewLeft = !ctx.warmOverview(1);
+        isOverviewLeft = !paintOverviewBand(1);
       }
       const tilesFrom = performance.now(), tilesUntil = tilesFrom + half / 2;
       const uploadsUntil = tilesUntil + half / 2;
@@ -84,7 +88,7 @@ export function landingHelpers(ctx: LandingCtx) {
       const left = ctx.planLeft();
       Object.assign(FLY_PREP_STATS, { landings: FLY_PREP_STATS.landings + 1, planned: left.total,
         unpainted: left.unpainted, unuploaded: left.unuploaded, prepMs: Math.round(prepMs),
-        isCapped, overviewLeft: !ctx.warmOverview(0) });
+        isCapped, overviewLeft: !paintOverviewBand(0) });
     },
     /** The landing is over: the plan is let go. */
     end(): void {

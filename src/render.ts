@@ -17,6 +17,7 @@
 import { guardStages } from './render/framesafe.ts';
 import type { Settings } from "./core/settings.ts";
 import { landingHelpers } from "./render/landing.ts";
+import { flyViewHelpers } from './render/flyview.ts';
 import { COL } from "./world/colours.ts";
 import { createCarSprite } from "./render/carsprite.ts";
 import { createCarDamage } from "./render/cardamage.ts";
@@ -35,10 +36,9 @@ import type { GlGround, GroundSink } from "./render/glground.ts";
 import type { ShadeRect } from "./render/glshade.ts";
 import type { GroundPatch, PaintCamera } from "./render/glpaint.ts";
 import type { Cam, CamCar, RenderGame, TileBudget, View } from "./render/types.ts";
-import { createRain } from "./render/rain.ts";
+import { rainDrawer } from "./render/rain.ts";
 import { createNight, type PaintStill } from "./render/light.ts";
 import { updateLampLight } from "./world/lamps.ts";
-import { WEATHER } from "./world/weather.ts";
 import { noteBodies } from "./render/leafpop.ts";
 import { onGround } from "./world/crossinggeo.ts";
 import { LEVEL } from "./world/state.ts";
@@ -76,6 +76,9 @@ interface RenderState {
   gpuOn: boolean;    // this frame draws the ground on the GPU canvas (art buffer transparent)
   screenBegun: boolean; // this frame has blitted the art buffer to the screen at least once
   wallDt: number;       // this frame's wall-clock step, s (the rain)
+  // a picture of the land is being painted for the Story fly (render/flyview.ts): no falling rain
+  // and no lightning in it
+  isStrip?: boolean;
 }
 
 /** What the pixel-locked view of one frame changed, so the end of the frame can undo it. */
@@ -106,6 +109,8 @@ type RenderCtx = {
   toScreenX: (worldX: number) => number;
   toScreenY: (worldY: number) => number;
   drawRain: () => void;           // the falling rain, into the art buffer (render/rain.ts)
+  drawRainOn: (target: CanvasRenderingContext2D, wallDt: number, rain: number, snow: number)
+    => void;
   drawNight: (game: RenderGame, lock: ViewLock) => void;   // ?night= (render/light.ts)
   // the still night lights painted into a fly-in picture (render/light.ts)
   paintStillNight: PaintStill;
@@ -625,6 +630,7 @@ function buildModules(view: View, cam: Cam, settings: Settings,
     drawCurvedKerbs: road.drawCurvedKerbs, PUDDLE_TINT: ground.PUDDLE_TINT,
     getFly: () => camera.camState.fly, FLY_HANDOVER: camera.FLY_HANDOVER,
     getOverview: () => camera.camState.fly?.ov ?? camera.camState.lift?.ov ?? null,
+    isFieldFly: () => !!camera.camState.lift?.hold,
     FLY_PREFETCH: camera.FLY_PREFETCH, artBase: ground.artBase, groundSink, heightsChanged,
   });
   return { ground, road, particles, pixelCar, cars, props, objects, camera, tiles };
@@ -660,18 +666,6 @@ function createGpuGround(canvas: HTMLCanvasElement) {
   const gpu = createGlGround(canvas);
   if (!gpu) throw new Error('this browser has no WebGL2, which the game needs');
   return gpu;
-}
-
-/**
- * The falling rain (render/rain.ts), drawn into the art buffer at this frame's wall-clock step.
- * @param pctx the art buffer's context
- * @param state the renderer state (wallDt)
- * @returns draws this frame's rain
- */
-function rainDrawer(pctx: CanvasRenderingContext2D, state: RenderState) {
-  const rain = createRain();
-  return () => rain.draw(pctx, pctx.canvas.width, pctx.canvas.height, state.wallDt, WEATHER.rain,
-    WEATHER.snow);
 }
 
 /**
@@ -737,7 +731,7 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     sparks: particles.sparks, stillNight: () => ctx.flyLayers.night() });
   const ctx: RenderCtx = {
     canvas, view, cam, state, skip, mainCtx, pcanvas, pctx, gpu, PPMz,
-    drawRain: rainDrawer(pctx, state), flyLayers: NO_FLY_LAYERS,
+    ...rainDrawer(pctx, state), flyLayers: NO_FLY_LAYERS,
     groundPatches: [], toScreenX, toScreenY, noShade: settings.noShade, maxDpr: settings.maxDpr,
     gpuCamera: { x: 0, y: 0, devPerMetre: 1, screenX: 0, screenY: 0 },
     ...ground, ...road, ...particles, ...cars, ...props, ...objects, ...camera, ...tiles,
@@ -750,6 +744,8 @@ export function createRenderer(canvas: HTMLCanvasElement, settings: Settings) {
     cam, toScreenX, toScreenY, roundRect, flyIn: ctx.flyIn, thumbnail: ctx.thumbnail,
     resize: () => resizeRenderer(ctx), setHudKeepout: ctx.setHudKeepout, setScene: ctx.setScene,
     setLift: ctx.setLift, flyPrep: landingHelpers(ctx),
+    flyView: flyViewHelpers(ctx, (game: RenderGame) => drawFrame(ctx, game, 0,
+      performance.now() / 1000)),
     frame: (game: RenderGame, wallDt: number, wallT: number) =>
       drawFrame(ctx, game, wallDt, wallT),
     snap(car: CamCar) {

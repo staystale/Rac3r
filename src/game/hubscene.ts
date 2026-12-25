@@ -10,7 +10,10 @@ import { shared, game } from './state.ts';
 import { warmTransit, startTransit, setTransitEdge, endTransit, FEATHER } from './transit.ts';
 import { FX0, FX1, FY0, FY1 } from '../world/bounds.ts';
 import { FIX } from '../core/fixes.ts';
+import type { FieldsPlan } from './flyfields.ts';
 import { startHandOver, fadeHandOver } from './handover.ts';
+import { canFlyFields, dropFields, flyInFields, flyOutFields } from './flyfields.ts';
+import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 
 /** A rectangle of the screen, css px. */
 export interface Free { x: number; y: number; w: number; h: number }
@@ -277,8 +280,6 @@ const ROCK_AT = 0.4;
 const PEAK_SHARE = 0.38, FLOOR_ZOOM = 0.1;
 // at the peak the picture is blurred by BLUR_PX and dimmed to DIM (the scenery carries the same)
 const BLUR_PX = 6, DIM = 0.82;
-// steps the landing's travel is summed over (the camera must arrive exactly on the held view)
-const TRAVEL_STEPS = 240;
 
 /** The lift on the camera now (one object, changed in place each frame). */
 const lift = { x: 0, y: 0, zoom: 1 };
@@ -289,11 +290,6 @@ let coveredAt = 0, cruise = 1000;
 
 /** @returns the zoom the camera has now (the lift taken off), from the renderer's px a metre */
 const zoomNow = (): number => shared.renderer.PPM / basePpm();
-
-const smooth = (share: number): number => {
-  const clamped = Math.max(0, Math.min(1, share));
-  return clamped * clamped * (3 - 2 * clamped);
-};
 
 /**
  * @returns the canvas's filter at a blur share 0..1 (the scenery layer takes the peak's)
@@ -306,7 +302,7 @@ const filterAt = (blur: number): string => {
 
 /** @returns the zoom a share of the way from a view's own zoom to the peak */
 const zoomTo = (base: number, share: number): number =>
-  Math.exp(Math.log(base) + (Math.log(peakZoom) - Math.log(base)) * share);
+  zoomBetween(base, peakZoom, share);
 
 /**
  * Puts the lift on the camera.
@@ -357,6 +353,10 @@ function worldEdgePx(way: number, centreY: number, ppm: number): number {
  * @param arrived called when the scenery covers the screen
  */
 export function flyOut(way: number, arrived: () => void): void {
+  if (canFlyFields()) {
+    flyOutFields(fieldsPlan(way), arrived);
+    return;
+  }
   if (FIX.flylive) {
     flyOutLive(way, arrived);
     return;
@@ -402,14 +402,8 @@ export function flyOut(way: number, arrived: () => void): void {
  * @returns cumulative metres at each step of the move (TRAVEL_STEPS + 1 of them)
  */
 function travelTable(base: number, edgeMs: number): number[] {
-  const table = [0], whole = edgeMs + LAND_MS, step = whole / TRAVEL_STEPS;
-  for (let index = 1; index <= TRAVEL_STEPS; index++) {
-    const time = (index - 0.5) * step, landing = Math.max(0, (time - edgeMs) / LAND_MS);
-    const speed = cruise * (1 - landing) * (1 - landing);
-    const zoom = zoomTo(base, 1 - smooth(landing));
-    table.push(table[index - 1] + speed * (step / 1000) / (basePpm() * zoom));
-  }
-  return table;
+  return travelMetres({ cruise, cruiseMs: edgeMs, landMs: LAND_MS },
+    (landing) => basePpm() * zoomTo(base, 1 - smooth(landing)));
 }
 
 /**
@@ -417,10 +411,34 @@ function travelTable(base: number, edgeMs: number): number[] {
  * time), the new level coming in behind its edge already moving; then the camera slows and comes
  * down on the new level's held view, the blur clearing.
  * @param way the same way flyOut was given
- * @returns the ms from now at which the landing is a good way down (the menu pieces rock in)
+ * @param rock called with the ms from then at which the landing is a good way down (the menu
+ *   pieces rock in)
  */
-export function flyIn(way: number): number {
-  if (FIX.flylive) return flyInLive(way);
+export function flyIn(way: number, rock: (delayMs: number) => void): void {
+  // (?flyfields: false when the trip over the fields was broken off, or there was none)
+  if (FIX.flyfields && flyInFields(rock, () => rock(flyInLive(way)))) return;
+  rock(FIX.flylive ? flyInLive(way) : flyInBlurred(way));
+}
+
+/**
+ * What the trip over the fields (game/flyfields.ts) needs of this level's view and the fly.
+ * @param way +1 flying to the home, -1 back to the menu race
+ * @returns the plan
+ */
+function fieldsPlan(way: number): FieldsPlan {
+  const { W: width, H: height } = shared.renderer;
+  const landing = way > 0 ? fitZoom(guessArea()) : Infinity;
+  peakZoom = Math.max(FLOOR_ZOOM, PEAK_SHARE * Math.min(zoomNow(), landing));
+  cruise = Math.max(height, Math.sqrt(width * height)) * LIVE_CRUISE;
+  return { way, peakZoom, cruise, slow: FLY_SLOW, liftMs: LIFT_MS, landMs: LAND_MS,
+    rockAt: ROCK_AT, climbViews: () => viewsAlong((share) => ({ offset: 0,
+      zoom: zoomTo(zoomNow(), smooth(share * CLIMB_SHARE)) }), CLIMB_AHEAD_S),
+    landViews: (place) => viewsAlong(place, CAR_AHEAD_S), zoomNow, basePpm,
+    view: () => current ?? { x: game.car.x, y: game.car.y } };
+}
+
+/** The fly in behind the scenery's edge (?flylive off), as flyIn. */
+function flyInBlurred(way: number): number {
   const base = zoomNow(), table = travelTable(base, EDGE_MS), total = table[TRAVEL_STEPS];
   const feather = FEATHER * shared.renderer.H, whole = EDGE_MS + LAND_MS;
   let isDown = false;
@@ -582,6 +600,7 @@ function flyInLive(way: number): number {
   place(0);
   const land = () => {
     fadeHandOver(FLY_SLOW);
+    dropFields(FLY_SLOW);
     runClock(LAND_MS * FLY_SLOW, place, () => {
       shared.renderer.flyPrep.end();
       clearLift();

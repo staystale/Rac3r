@@ -1,0 +1,183 @@
+// render/flyview.ts - WHAT THE STORY FLY SHOWS OVER ENDLESS FIELDS (?flyfields; game/flyfields.ts,
+// docs/specs/story-fly.md): the ground from the fly's height as SHEETS (a piece of the world
+// painted flat by the ground painters, a band at a time, one art pixel to an art pixel at the
+// peak), which the live game draws in place of its tiles while it is that far out; and STRIPS, one
+// screen of land each: the game's own whole frame (ground, hedges, trees, night) drawn at a place
+// of the land and copied, so a strip is what the live game shows there.
+import { startOverviewJob, paintNextBand } from './overviewjob.ts';
+import { trackCanvas } from '../core/memorybudget.ts';
+import type { OverviewJob, PaintBand } from './overviewjob.ts';
+import type { Cam, CamState, Overview, RenderGame, View } from './types.ts';
+
+// art px: the rows of a frame left out of a strip at its top and bottom (the frame's last
+// sub-pixel shift bares its very edge), and the rows two strips share (no line where they meet)
+const EDGE_ROWS = 2, SHARED_ROWS = 1;
+// px: the longest side of a sheet, and the rows of it painted at a time
+const SHEET_MAX_PX = 4096;
+export const SHEET_BAND_PX = 96;
+
+/** What the fly's view reads of the renderer. */
+interface FlyViewCtx {
+  view: View;
+  cam: Cam;
+  camState: CamState;
+  canvas: HTMLCanvasElement;
+  gpu: { canvas: HTMLCanvasElement; active: boolean };
+  state: { blockPx: number; isStrip?: boolean };
+  paintFlat: PaintBand;
+  drawRainOn: (target: CanvasRenderingContext2D, wallDt: number, rain: number, snow: number)
+    => void;
+}
+
+/** A place of the camera: its centre (world m) and zoom. */
+export interface FlyPlace { x: number; y: number; zoom: number }
+
+/** The sizes of the strips at a zoom. */
+export interface StripSize {
+  /** m of land from one strip to the next, and shown by the screen across and down */
+  stepM: number; wideM: number; highM: number;
+  /** a strip's picture, device px */
+  widthPx: number; heightPx: number;
+  /** css px: its size, how far its middle lies below the camera's place, and where on the screen
+   * the camera's place is */
+  cssWide: number; cssHigh: number; cssShift: number; cssCentre: number;
+  /** css px (as the finished frame is shown) and art px a metre */
+  cssPerM: number; artPerM: number;
+}
+
+/**
+ * The strips' sizes for the screen now at a zoom.
+ * @param ctx the renderer
+ * @param zoom the zoom
+ * @returns the sizes
+ */
+function stripSize(ctx: FlyViewCtx, zoom: number): StripSize {
+  const { view, canvas, state } = ctx, block = state.blockPx;
+  const artPerM = view.PPM * zoom * view.dpr;
+  const stepRows = Math.floor(canvas.height / block) - 2 * EDGE_ROWS;
+  const heightPx = (stepRows + 2 * SHARED_ROWS) * block;
+  // (the art buffer is a whole number of art px, so the frame's middle is not quite the screen's)
+  const cssPerPx = view.H / canvas.height, centrePx = view.H / 2 * view.dpr * block;
+  const cssPerM = artPerM * block * cssPerPx;
+  return { stepM: stepRows / artPerM, wideM: view.W / cssPerM, highM: view.H / cssPerM,
+    widthPx: canvas.width, heightPx, cssWide: view.W, cssHigh: heightPx * cssPerPx,
+    cssShift: (stripTop(canvas.height, heightPx) + heightPx / 2 - centrePx) * cssPerPx,
+    cssCentre: centrePx * cssPerPx, cssPerM, artPerM };
+}
+
+/** @returns the first device row of a frame that its strip takes */
+const stripTop = (frameHigh: number, stripHigh: number): number =>
+  Math.floor((frameHigh - stripHigh) / 2);
+
+/** @returns a fresh canvas, counted with the game's own */
+function blankCanvas(width: number, height: number): HTMLCanvasElement {
+  const canvas = trackCanvas(document.createElement('canvas'));
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+/**
+ * A sheet to be painted: a rectangle round a centre, a whole number of art px each way.
+ * @param centre its centre, world m
+ * @param centre.x x
+ * @param centre.y y
+ * @param wideM m across
+ * @param highM m down
+ * @param artPerM art px a metre at the fly's height
+ * @returns the job (paintSheet)
+ */
+function startSheet(centre: { x: number; y: number }, wideM: number, highM: number,
+  artPerM: number): OverviewJob {
+  const wide = Math.ceil(wideM * artPerM), high = Math.ceil(highM * artPerM);
+  const halfW = wide / artPerM / 2, halfH = high / artPerM / 2;
+  return startOverviewJob({ level: null, layout: 0, s0: 0 }, [{ size: wide,
+    rect: [centre.x - halfW, centre.y - halfH, centre.x + halfW, centre.y + halfH] }],
+  SHEET_MAX_PX);
+}
+
+/**
+ * The fly's calls of the renderer.
+ * @param ctx the renderer
+ * @param drawFrame draws one frame of the game, no time passing
+ * @returns the calls
+ */
+export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) => void) {
+  const { camState } = ctx;
+  return {
+    stats: FLY_VIEW_STATS,
+    size: (zoom: number) => stripSize(ctx, zoom),
+    /** false while the GPU ground's context is lost (no strip can be painted) */
+    canPaint: () => ctx.gpu.active,
+    startSheet,
+    /**
+     * Paints the next band of a sheet.
+     * @param job the sheet
+     * @returns true when it is whole
+     */
+    paintSheet(job: OverviewJob): boolean {
+      if (!job.isDone) paintNextBand(job, ctx.paintFlat, SHEET_BAND_PX);
+      return job.isDone;
+    },
+    /**
+     * The camera of the next frames: at a world place, or between it and the view it has.
+     * @param place the place (m) and zoom
+     * @param sheets the ground from this height (linked by their `under`), or null: the tiles
+     * @param blend how much of the view's own camera is taken, 0..1 each way, and m added south
+     * @param blend.shareX the share across
+     * @param blend.shareY the share down
+     * @param blend.south m
+     */
+    hold(place: FlyPlace, sheets: Overview | null,
+      blend: { shareX: number; shareY: number; south: number }): void {
+      const lift = camState.lift ??= { x: 0, y: 0, zoom: 1, ov: null };
+      const hold = lift.hold ??= { x: 0, y: 0, shareX: 0, shareY: 0 };
+      hold.x = place.x;
+      hold.y = place.y;
+      hold.shareX = blend.shareX;
+      hold.shareY = blend.shareY;
+      lift.x = 0;
+      lift.y = blend.south;
+      lift.zoom = place.zoom;
+      lift.ov = sheets;
+    },
+    /**
+     * Paints a strip: a frame of the game at a place, copied.
+     * @param game the game
+     * @param place the strip's middle (m) and zoom
+     * @param sheet the ground there
+     * @param target the strip's canvas (stripSize widthPx x heightPx)
+     */
+    paintStrip(game: RenderGame, place: FlyPlace, sheet: Overview,
+      target: HTMLCanvasElement): void {
+      const kept = camState.lift, { canvas, gpu, state } = ctx;
+      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet,
+        hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
+      state.isStrip = true;
+      try {
+        drawFrame(game);
+      } finally {
+        state.isStrip = false;
+        camState.lift = kept;
+      }
+      const c2d = target.getContext('2d', { alpha: false })!;
+      const top = stripTop(canvas.height, target.height);
+      const { width, height } = target;
+      c2d.drawImage(gpu.canvas, 0, top, width, height, 0, 0, width, height);
+      c2d.drawImage(canvas, 0, top, width, height, 0, 0, width, height);
+    },
+    /** @returns a fresh canvas for a strip */
+    newStrip: (size: StripSize) => blankCanvas(size.widthPx, size.heightPx),
+    /** @returns a canvas of the art buffer's size for the rain over the strips */
+    newRain: () => blankCanvas(Math.ceil(ctx.canvas.width / ctx.state.blockPx),
+      Math.ceil(ctx.canvas.height / ctx.state.blockPx)),
+    drawRainOn: ctx.drawRainOn,
+  };
+}
+
+/** Where the Story fly over the fields is and what it used (written there, read by the tools). */
+export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0, isCovered: false,
+  trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0,
+  mostStripMb: 0, mostSheetMb: 0 };
+
+export type FlyView = ReturnType<typeof flyViewHelpers>;

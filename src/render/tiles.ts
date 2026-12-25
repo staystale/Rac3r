@@ -45,6 +45,8 @@ interface TilesHelpers {
   // the picture drawn in place of the tiles under the hand-over zoom: the fly-in's, or the
   // Story fly's lift
   getOverview: () => Overview | null;
+  // (?flyfields: the Story fly's own tiles are planned, none is prefetched)
+  isFieldFly: () => boolean;
   FLY_HANDOVER: number;
   FLY_PREFETCH: number;
   artBase: (id: string, fallback: string) => string;
@@ -400,12 +402,13 @@ function drawFlyOverview(tcx: TilesCtx, sink: GroundSink, overview: Overview,
     car: CamCar | null) {
   const { toScreenX, toScreenY, PPMz } = tcx.helpers;
   sink.fill(COL.outside);
-  for (const picture of [overview.under, overview]) {
-    if (!picture) continue;
+  const drawPicture = (picture: Overview) => {
+    if (picture.under) drawPicture(picture.under);
     sink.image(picture.c, toScreenX(picture.x0), toScreenY(picture.y0),
       (picture.x1 - picture.x0) * PPMz(), (picture.y1 - picture.y0) * PPMz());
-  }
-  if (car) prefetchFly(tcx, sink, car);
+  };
+  drawPicture(overview);
+  if (car && !tcx.helpers.isFieldFly()) prefetchFly(tcx, sink, car);
   tcx.state.lastStep = null;
 }
 
