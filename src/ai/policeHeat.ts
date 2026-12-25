@@ -39,11 +39,11 @@ const FLASH_S = 1.2, INDICATE_S = 4, COOL_S = 3;
 export { FLASH_S };
 // m from a lane's middle inside which you are in it (a lane is ~3.65 m: well across)
 const LANE_IN_M = 1.2;
-// a pile-up: PILE_CARS cars within PILE_NEAR_M of you hurt (their mean damage up PILE_HURT)
-// inside PILE_S, you having hit one in that time
 // ?moveover: m off its line a drunk is seen weaving at, the s of it that get it noticed, and how
 // fast that fades while it is back on its line (a share of the time)
 const WEAVE_OFF_M = 0.7, WEAVE_SEEN_S = 3, WEAVE_FADE = 0.2;
+// a pile-up: PILE_CARS cars within PILE_NEAR_M of you hurt (their mean damage up PILE_HURT)
+// inside PILE_S, you having hit one in that time
 const PILE_CARS = 3, PILE_NEAR_M = 60, PILE_HURT = 0.02, PILE_S = 6;
 // the most stars
 const MAX_STARS = 3;
