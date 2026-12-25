@@ -597,7 +597,7 @@ interface DeckPainter {
 }
 
 /**
- * The light map with a deck on it (the decks' path traced, the map dark, in the rub-out blend):
+ * The light map with a deck on it (the map dark, in the rub-out blend):
  * the ground's cars' beams and glows rubbed out, the dark put back over the decks (cleared, then
  * filled), then the lamps' pools and heads (they hang above) and the beams and glows of the cars up
  * on a deck (they light it), then the tints - the ground's cars' kept off the decks. Leaves it in
@@ -611,6 +611,9 @@ function paintUnderDecks(painter: DeckPainter, game: RenderGame) {
   painter.drawAllBeams(game, 'ground');
   mapGlows.parts.rubCars(game, 'ground');
   rubCoverLamps(pools);
+  // (traced again: the sparks' streaks above are paths of their own)
+  lightCtx.beginPath();
+  traceOverheads(lightCtx, pools);
   lightCtx.globalAlpha = 1;
   lightCtx.fillStyle = '#000';
   lightCtx.fill();

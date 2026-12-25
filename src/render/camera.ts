@@ -517,7 +517,8 @@ function clearHud(ctx: CameraCtx, car: ClearCar, wallDt: number) {
   const limits = rig ? pushLimits(rig, cam, view, ppm) : null;
   const right = limits ? Math.max(limits.x[0], Math.min(limits.x[1], wantRight)) : wantRight;
   const down = limits ? Math.max(limits.y[0], Math.min(limits.y[1], wantDown)) : wantDown;
-  const whole = Math.hypot(car.x - clear.carX, car.y - clear.carY) > CLEAR_TELEPORT_M;
+  // (not a number on the first frame: that counts as one too)
+  const whole = !(Math.hypot(car.x - clear.carX, car.y - clear.carY) <= CLEAR_TELEPORT_M);
   clear.carX = car.x;
   clear.carY = car.y;
   cam.x -= followPush(clear.x, right, wallDt, whole) / ppm;
