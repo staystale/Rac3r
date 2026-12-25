@@ -90,7 +90,9 @@ export function showArdsSheet(menu: Menu, leg: ArdsLeg, again: () => void): void
     + 'CUT OR A SLOWER LAP FAILS IT. RETRIES ARE FREE.', 'sub');
   fails.style.cssText = 'white-space:normal;line-height:1.2';
   const canPay = save.money >= due;
-  addButton(menu, panel, canPay ? 'START ▶' : 'NEED ' + pounds(due) + ' FOR THE FEE',
+  // (held sideways the two buttons share a row, so both stay on a phone's short screen)
+  const buttons = innerWidth > innerHeight ? addElement(panel, 'div', '', 'row') : panel;
+  addButton(menu, buttons, canPay ? 'START ▶' : 'NEED ' + pounds(due) + ' FOR THE FEE',
     () => startLeg(menu, leg), 'go', !canPay);
-  addButton(menu, panel, '◀ BACK', again);
+  addButton(menu, buttons, '◀ BACK', again);
 }
