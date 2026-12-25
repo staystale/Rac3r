@@ -7,7 +7,6 @@ import type { Surface, Zone } from "../../world/types.ts";
 import type { SurfaceArt } from "../types.ts";
 import type { GroundCtx } from "./types.ts";
 import { paintLayers, artBase, surfaceTexture, fillSurface } from "./art.ts";
-import { FIX } from "../../core/fixes.ts";
 import { paintAs } from "../../world/coverfield.ts";
 import { blockCentre } from "../../world/fieldblocks.ts";
 import type { GroundPatch } from "../glpaint.ts";
