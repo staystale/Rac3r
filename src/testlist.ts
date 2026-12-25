@@ -335,7 +335,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'early one is GENTLE). Street races ask only for classes your rep opened. EVENTS has a '
       + 'row per type: open one, then an event. All but PARKING and DRIFT start (&ards=1 opens '
       + 'the ARDS ones): a series card; START ROUND 1 takes the fee once and races round 1 against '
-      + 'the event\'s own cars (hills and rallies: one run, rivals already up the road); ACCEPT pays '
+      + 'the event\'s own cars (hills, rallies: one run, rivals already up the road); ACCEPT pays '
       + 'the prize, points and standing; after the last round the bonus; the next START is SEASON '
       + '2 at half pay (&evlaps=1: one lap). TRACK DAY: pick a track; PAUSE > EXIT bills damage.',
     wrong: 'An early hard run with heavy traffic, GT or F1 asked at low rep, clipped event text, '
