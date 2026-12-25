@@ -253,6 +253,97 @@ check('stage starts differ across events and rounds (not one slot for all)',
     && poor.money === 50);
 }
 
+// ONE RUN (?onerun; story/eventbail.ts): which series is under way, the BAIL OUT figures and the
+// bail out, a whole series through to the end, the over-spec car, and a half-done save from before
+{
+  const BAIL = await import('../src/story/eventbail.ts');
+  const PAY = await import('../src/story/payout.ts');
+  const { ROSTER } = await import('../src/cars.ts');
+  const ride = { id: 'c1', condition: 'good', levels: { engine: 3, body: 3, suspension: 3,
+    drivetrain: 3, quality: 8 } };
+  // an event of 3+ rounds and a car (and the next engine level) in and out of its bracket
+  let pick;
+  for (const event of startable.filter((each) => each.venues.length >= 3 && each.bands.length)) {
+    for (const carId of E.poolOf(event).filter((id) => ROSTER.some((row) => row.id === id))) {
+      for (let engine = 1; engine < 10 && !pick; engine++) {
+        const inside = { ...ride.levels, engine }, over = { ...inside, engine: engine + 1 };
+        if (E.fitsEvent(event, carId, inside) && !E.fitsEvent(event, carId, over)) {
+          pick = { event, carId, inside, over };
+        }
+      }
+      if (pick) break;
+    }
+    if (pick) break;
+  }
+  check('one run: found an event with a car that can be pushed out of its bracket', !!pick);
+  const { event: cup, carId, inside, over } = pick;
+  const rounds = cup.venues.length, field = cup.rivals + 1;
+  const start = () => {
+    const made = fresh(Math.max(30, cup.rep));
+    made.owned[0] = { ...ride, carId, levels: inside };
+    return made;
+  };
+  const places = Array.from({ length: cup.rivals }, (unused, slot) => slot + 2);
+  const accept = (save, round, place) => RC.acceptRun(save, EVR.eventVersionOf(cup, round,
+    save.events[cup.id]), { ...RC.newLedger(), place, rivalPlaces: places }, save.owned[0], 'finish');
+  // nothing under way: before the fee, and after the fee with no round done
+  const one = start();
+  check('one run: no series is under way before the fee', BAIL.activeSeries(one) === null);
+  EVR.takeEventFee(one, cup);
+  check('one run: a fee paid and no round done is not yet under way', BAIL.activeSeries(one) === null);
+  accept(one, 0, 2);
+  const live = BAIL.activeSeries(one);
+  check('one run: after round 1 the series is under way', !!live && live.event.id === cup.id
+    && live.record.places.length === 1);
+  check('one run: the car is in its bracket and an over-spec part takes it out',
+    E.fitsEvent(cup, carId, one.owned[0].levels) && !E.fitsEvent(cup, carId, over));
+  // BAIL OUT: the figures, then the season ends and the next entry is a fresh paid-again season
+  const figures = BAIL.bailFigures(live), dealt = live.record.dealt;
+  const ladder = PAY.payoutOf(dealt, field).ladder;
+  check('one run: bail figures: the fee paid, the bonus lost and the prize kept', figures.fee
+    === EVR.seasonFeeOf(cup, dealt, 1) && figures.bonus > 0 && figures.kept
+    === Math.round(ladder[1] / 5) * 5);
+  const money = one.money, rep = one.rep, best = [...one.events[cup.id].best];
+  check('one run: bailing out ends it', BAIL.bailOut(one, cup) && BAIL.activeSeries(one) === null
+    && !BAIL.bailOut(one, cup));
+  const after = one.events[cup.id];
+  check('one run: bail out keeps the money and rep, the best places, no finish and no done mark',
+    one.money === money && one.rep === rep && JSON.stringify(after.best) === JSON.stringify(best)
+    && after.season === 2 && !after.paid && after.places.length === 0 && !after.top
+    && !one.done.includes(cup.id));
+  const money2 = one.money;
+  check('one run: entering again pays a new fee at the re-run share', EVR.takeEventFee(one, cup)
+    && one.money === money2 - EVR.seasonFeeOf(cup, one.rep, 2) && BAIL.activeSeries(one) === null);
+  check('one run: a bailed round replayed pays no new rep', (() => {
+    const copy = structuredClone(one), was = copy.rep;
+    accept(copy, 0, 2);
+    return copy.rep === was;
+  })());
+  // a whole series: under way after each round but the last, free after it, the bonus paid
+  const full = start();
+  EVR.takeEventFee(full, cup);
+  let underWay = true;
+  for (let round = 0; round < rounds; round++) {
+    accept(full, round, 1 + (round % 2));
+    const now = BAIL.activeSeries(full);
+    underWay = underWay && (round < rounds - 1 ? !!now && now.record.places.length === round + 1
+      : now === null);
+  }
+  check('one run: under way after each round, free after the last', underWay);
+  check('one run: the finished series is done, a finish is written and bailing out does nothing',
+    full.done.includes(cup.id) && full.events[cup.id].last > 0 && !BAIL.bailOut(full, cup));
+  // an old half-done save (a record from before the switch) is found, and can be bailed out
+  const old = start();
+  old.events = { [cup.id]: { season: 1, paid: true, dealt: 30, places: [1], pts: [5],
+    best: [1], bonus: false, rv: [] } };
+  const found = BAIL.activeSeries(old);
+  check('one run: an old half-done save is under way and bails out', !!found && BAIL.bailOut(old,
+    cup) && BAIL.activeSeries(old) === null);
+  check('one run: junk records never count as under way', BAIL.activeSeries(
+    { ...start(), events: { 'no-such-event': { season: 1, paid: true, dealt: 1, places: [1],
+      pts: [1], best: [1], bonus: false, rv: [] } } }) === null);
+}
+
 // the street race spec ceiling: off and on, in child processes
 const run = (extra) => JSON.parse(spawnSync(process.execPath, ['--experimental-strip-types',
   '--no-warnings', SELF, 'dump'], { encoding: 'utf8', env: { ...process.env, ...extra },

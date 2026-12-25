@@ -29,12 +29,14 @@ const CSS = `
 let isStyled = false;
 
 /**
- * Pops a card up over the menu.
+ * Lays the dimmed card over the menu with its title and lines, thumping in.
  * @param menu the menu context
  * @param title its few big words
  * @param lines one short sentence each
+ * @returns the layer (remove it to put the card away) and the card to add buttons to
  */
-export function popCard(menu: Menu, title: string, lines: string[]): void {
+function openCard(menu: Menu, title: string, lines: string[]):
+{ layer: HTMLElement; card: HTMLElement } {
   if (!isStyled) {
     isStyled = true;
     addElement(document.head, 'style', CSS);
@@ -45,14 +47,46 @@ export function popCard(menu: Menu, title: string, lines: string[]): void {
   for (const line of lines) addElement(card, 'div', line, 'sub');
   // (the tap that brought you here must not press the button)
   menu.openedAt = performance.now();
-  addButton(menu, card, 'LET\'S GO ▶', () => layer.remove(), 'go');
   layer.animate([{ opacity: 0 }, { opacity: 1 }], DIM_MS);
   card.animate([{ transform: 'scale(2.2) rotate(-6deg)', opacity: 0 },
     { transform: 'scale(1) rotate(0deg)', opacity: 1 }],
   { duration: THUMP_MS, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+  return { layer, card };
+}
+
+/**
+ * Pops a card up over the menu.
+ * @param menu the menu context
+ * @param title its few big words
+ * @param lines one short sentence each
+ */
+export function popCard(menu: Menu, title: string, lines: string[]): void {
+  const { layer, card } = openCard(menu, title, lines);
+  addButton(menu, card, 'LET\'S GO ▶', () => layer.remove(), 'go');
   burst(new Run(1), layer, { x: innerWidth / 2, y: innerHeight * 0.4 },
     [MENU_COL.title, MENU_COL.gold, MENU_COL.fg]);
   sfx('upgrade');
+}
+
+/**
+ * Pops a question up over the menu: the safe answer is the main button, the risky one the plain
+ * button under it. Either puts the card away first.
+ * @param menu the menu context
+ * @param title its few big words
+ * @param lines one short sentence each
+ * @param answers the safe button's words, and the risky button's words and what it does
+ */
+export function popQuestion(menu: Menu, title: string, lines: string[],
+  answers: { safe: string; risky: string; onRisky: () => void; onSafe?: () => void }): void {
+  const { layer, card } = openCard(menu, title, lines);
+  addButton(menu, card, answers.safe, () => {
+    layer.remove();
+    answers.onSafe?.();
+  }, 'go');
+  addButton(menu, card, answers.risky, () => {
+    layer.remove();
+    answers.onRisky();
+  });
 }
 
 /**
