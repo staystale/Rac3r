@@ -28,7 +28,8 @@ championships are fixed and all open at once (owner answers 1, 3).
 | next-season state | per-event record in the save | NEW, section 4 |
 | repairs | settled after each race | story/runcosts.ts (a track day: pay 0) |
 
-Fee proposal: one fifth of the series' first-place total (rounds x ladder[0]). Pay measured with
+Fee (owner 12-25: a low share early, a fifth and a bit more late): events.ts feeShareAt, 8 % of the
+series' first-place total (rounds x ladder[0]) at rep 0 climbing to 25 % at rep 1000. Pay measured with
 the real `payoutOf`: rep 0, 5 cars: £645 a win; rep 30, 12 cars: £890 (11 paid, down to £285); rep
 120, 15 cars: £1,450. A 4-round series dealt at rep 30: fee about £710, wins £3,560. Start money
 is £900-£3,000 (save.ts:15), so the first series suit only a cheap car.
@@ -218,7 +219,9 @@ Open, each with a recommendation:
    `hilltop-hustle` with 6 cars (a 6-car grid, flagged in the check). Rec: keep 20 %; widen
    the hill climb's bracket or accept six.
 4. LAPS PER ROUND: about 3-4 minutes, laps by track length (confirmed); the numbers (210 s at 22
-   m/s, 2-10 laps) are a placeholder until measured lap times replace them.
+   m/s) are a placeholder until measured lap times replace them. OWNER 12-25: at least 2 laps, 3 on
+   most, more late in the career, F1 and Naffcar: events.ts lapsOf climbs with the event's rep to
+   480 s at 45 m/s (rep 800); at least 3 laps, 2 where a lap is over 2.5 km, 30 at most.
 5. PARKING and DRIFT: COMING cards until the owner approves each challenge (nothing invented).
 6. LAST-PLACE FEEL: with the brackets wider and rivals at stock to +2, how often does the stock
    player finish last? Rec: measure it (section 9) and let the owner set the target.

@@ -52,7 +52,7 @@ CONTRADICTIONS (both quotes; not settled):
 - C1 fee repeat. 12-21 REP SCALE: "paid ONCE per event, never again unless Story is restarted" (also 12-08:
   "entry paid once ... unless Story restarts"). 12-24: "season-2 fee half" and story-events-table s4 "Season 2+:
   ladder, bonus AND fee x 0.5".
-- C2 fee size. 12-21 REP SCALE: "about a fifth of the win or less". 12-22 STORY MONEY: "entry fee about 10-15 % of
+- C2 fee size, DECIDED 12-25: 8 % of the winnings at rep 0 to 25 % at rep 1000 (events.ts feeShareAt). 12-21 REP SCALE: "about a fifth of the win or less". 12-22 STORY MONEY: "entry fee about 10-15 % of
   the event's winning prize". Code: FEE_SHARE 0.2 of the whole series' first-place total (events.ts, rounds x win).
 - C3 never-locked vs ladder. 12-20 (req 144): "never locked: ... local rallies ... club rallycross in cheap/shared
   cars". 12-24 ladder: "150 local rallies", "20 ARDS ... CLUB rallycross".
@@ -183,7 +183,7 @@ Not a gap: BTCC, GT3, WRC, RX Supercar, F1, road brackets all have 11-15 cars an
 - No note says what cars race `stock-car` and `oldwobbly` (demolition derby is "later", TODO 3c item 6).
 - No agreed rounds count for the top tiers beyond "3-5" (TODO line 511); no agreed points scale beyond req 148.
 - Which world stages belong to regional, national and WRC is not decided (a flag only).
-- No fee amount for a given series (the proposal is a fifth of the win; see C2).
+- Fee for a given series: decided 12-25, see C2.
 - Rep/licence for the Folk, one-make, oval and truck series are PROPOSALS in eventladder.ts (its own comment), not owner numbers.
 - I did not run the game, measure fields, or read the in-flight workers' branches (cars-a, cars-b, climbs, drift, offroad).
 - Id check (idcheck.mjs): every backticked id exists; the six switch-gated F1 circuits are not in the default level list but their ids are set in src/world/levels/*-venue.ts.

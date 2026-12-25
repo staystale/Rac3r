@@ -281,6 +281,10 @@ style with the judges' own weights: not confirmed here (EST). So: LINE 25, ANGLE
 | deduction: a spin | the run ends, 0 | the same, and a swing (a spin begun) -5 |
 | deduction: wheel off the course | the run ends after 1 s past 3.5 m | -1 a second past the road edge, to 10 |
 | deduction: hitting a clip marker | none | -2 per bend where the car's middle is on the cones (`markLateral`, level data) |
+ONLY SLIDING SCORES (owner 12-25: no slide, no score): a clipping point or zone counts only when it is met drifting;
+the whole of STYLE is multiplied by the share of the run spent drifting (full at 55 %); each deduction above is a
+PERCENT of what the run earned, not points, so it cannot wipe out a run that did drift. Measured, finished runs: a
+stock hatch gripping round 1-4 of 100 (before 16-31), the drift field 6-16.
 The numbers beside FD's (outer zones, deductions' sizes, style's parts) are EST. The ring/cone/outer data are Level
 data on Ebisoo (`world/levels/drifttrack.ts`, `zones[].outerAt/outerLateral/outerR`). The rate score
 (`scoreStep.points`) stays (the tools read it); a run's RANKED POINTS are the judges' total (0 when the run ends
