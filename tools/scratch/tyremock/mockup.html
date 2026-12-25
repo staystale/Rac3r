@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="icon" href="data:,"><title>RAC3R tyre screens</title>
+<meta name="claude:search" content="A tappable mock-up of new tyre screens for a top-down racing game: a tyre rack, a tyre shop and a test mode tyre picker sharing one layout, with stats at the top, the parked cars and tyre stacks in the middle and buttons at the bottom. Pixel-art style, phone portrait and landscape.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Dig;src:url(fonts/silkscreen-700.woff2);unicode-range:U+0030-0039}
+@font-face{font-family:Small;src:url(fonts/silkscreen-700.woff2);unicode-range:U+0030-0039;size-adjust:72%}
+@font-face{font-family:Small;src:url(fonts/vt323.woff2);unicode-range:U+0000-0024,U+0026-002F,U+003A-FFFF}
+@font-face{font-family:Small;src:url(fonts/press-start-2p.woff2);unicode-range:U+0025;size-adjust:62%}
+@font-face{font-family:Head;src:url(fonts/silkscreen-700.woff2);unicode-range:U+0000-0024,U+0026-FFFF}
+@font-face{font-family:Head;src:url(fonts/press-start-2p.woff2);unicode-range:U+0025;size-adjust:80%}
+@font-face{font-family:Title;src:url(fonts/press-start-2p.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#17141b;color:#f6eee6;font:16px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:900px;margin:0 auto}
+h1{font:400 18px/1.4 Title,monospace;color:#ff4a1a;margin:4px 0 8px}
+main p{margin:8px 0;max-width:65ch}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.modes button{font:700 14px Head,monospace;color:#f6eee6;background:#2c2128;border:2px solid #000;min-height:44px;padding:0 12px;cursor:pointer}
+.modes button[aria-pressed=true]{background:#ff5a1a;color:#1a0604}
+.stage{margin:0 auto 20px;overflow:hidden;position:relative}
+ul{padding-left:20px;max-width:65ch}li{margin:6px 0}
+h2{font:700 16px Head,monospace;color:#ff8a3a;margin:28px 0 6px}
+.now{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.now figure{margin:0}.now img{height:300px;max-width:100%;object-fit:contain;display:block;border:2px solid #000}.now figcaption{font-size:14px;color:#cbbdb4}
+/* THE PHONE */
+.ph{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#000;font-family:Head,monospace;user-select:none;-webkit-user-select:none}
+.ph.tall{width:390px;height:844px}.ph.wide{width:844px;height:390px}
+.ph .flash{position:absolute;image-rendering:pixelated;pointer-events:none;opacity:0}
+.ph .flash.now{animation:fl .42s steps(1,end) 1}
+/* as the menu buttons' press: lit throughout, flickering bright / dim, then gone */
+@keyframes fl{0%{opacity:1}17%{opacity:.4}34%{opacity:1}51%{opacity:.4}68%{opacity:1}85%{opacity:.4}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ph .flash.now{animation-timing-function:linear}@keyframes fl{0%{opacity:1}100%{opacity:0}}}
+.ph .sc{position:absolute;inset:0;width:100%;height:100%}
+.pn{position:absolute;left:0;right:0;background:rgba(12,11,16,.95);border:2px solid #000;box-shadow:inset 0 0 0 2px #3a2018}
+.top{top:0;padding:10px 12px}.bot{bottom:0;padding:9px 12px 12px;display:grid;gap:8px}
+.wide .top{padding:8px 14px 7px 44px;display:grid;grid-template-columns:216px 1fr 172px;gap:16px}
+.wide .bot{padding:7px 14px 9px 44px;gap:7px}
+.s{font:400 18px/1.05 Small,monospace;color:#b3a39b;letter-spacing:.02em}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ttl{font:400 11px Title,monospace;color:#ff4a1a;text-shadow:2px 2px 0 #000}
+.gold{color:#ffd23a}
+.nm{display:flex;align-items:center;gap:8px;margin:8px 0 3px;font-weight:700;font-size:18px;line-height:1.1}
+.wide .nm{margin:6px 0 2px;font-size:16px}
+.br{font-size:12px;padding:3px 6px;color:#0c0b10;white-space:nowrap}
+.for{color:#4fd8ff}
+.vs{margin:6px 0 5px;color:#f6eee6;display:flex;align-items:center;gap:6px}
+.wide .vs{margin:4px 0 0}
+.tick{width:3px;height:14px;background:#f6eee6;flex:none}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.wide .bars{grid-template-columns:1fr 1fr 1fr;gap:3px 14px;align-content:center}
+.bar{display:grid;grid-template-columns:1fr auto;gap:1px 4px;align-items:baseline}
+.bar .l{font:400 18px/1 Small,monospace;color:#f6eee6}
+.bar.best .l{color:#4fd8ff}
+.bar .v{font:400 18px/1 Small,monospace}
+.trk{grid-column:1/3;height:9px;background:#241c23;border:1px solid #000;position:relative}
+.trk i{position:absolute;left:0;top:0;bottom:0}.trk b{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#f6eee6;outline:1px solid #000}
+.fx{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.wide .fx{grid-template-columns:1fr;gap:2px;margin:0;align-content:center}
+.fx div{border-left:2px solid #3a2018;padding-left:6px}
+.wide .fx div{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.fx .s{display:block;font-size:16px}.fx b{font-size:12px;display:block;line-height:1.3}
+.up{color:#4fd8ff}.dn{color:#ff6a5a}.eq{color:#b3a39b}
+.ph button,.sc{-webkit-tap-highlight-color:transparent}
+.ph .car:focus-visible{outline:2px dashed #fff}
+.ph button{font:700 13px Head,monospace;color:#f6eee6;background:linear-gradient(180deg,#3a2a2c 0 2px,#2c2128 2px calc(100% - 4px),#1a1418 calc(100% - 4px));border:2px solid #000;min-height:42px;padding:0 6px;cursor:pointer;letter-spacing:.02em;min-width:0}
+.ph button.on{background:linear-gradient(180deg,#ffb070 0 2px,#ff8a3a 2px 6px,#ff5a1a 6px calc(100% - 6px),#c8141c calc(100% - 6px));color:#1a0604}
+.ph button.go{background:linear-gradient(180deg,#ffb070 0 2px,#ff8a3a 2px 6px,#ff5a1a 6px calc(100% - 6px),#c8141c calc(100% - 6px));color:#1a0604;font-size:15px}
+.ph button:disabled{opacity:.45;cursor:default}
+.ph button:focus-visible,.modes button:focus-visible{outline:3px solid #35c4ff;outline-offset:-1px}
+.wide button{min-height:36px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.cond{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.ph .cond button{padding:0;font:400 16px/1 Small,monospace;border-bottom:5px solid var(--c,#000)}
+.st{display:flex;align-items:center;gap:6px;background:#17141b;box-shadow:inset 0 0 0 2px #3a2018;padding:3px}
+.st button{flex:0 0 48px;font-size:18px}.st>div{flex:1;text-align:center;min-width:0;font-size:14px;line-height:1.15}
+.car{position:absolute;background:none!important;border:0!important;min-height:0!important}
+.wide button{font-size:12px;padding:0 4px}.wide .st button{flex:0 0 36px}.wide .st>div{font-size:12px;overflow:hidden;white-space:nowrap}.wide .st{gap:2px}.wide .br{font-size:11px}.wide .nm{font-size:14px}.ph .cond button{letter-spacing:0}.wide .vs{white-space:nowrap}.wide .ttl{font-size:8px;white-space:nowrap}.wide .hd .s{font-size:16px;white-space:nowrap}.wide .hd{gap:6px}.wide .nm{font-size:12px;white-space:nowrap;gap:6px}.wide .br{font-size:10px}
+</style></head><body><main>
+<h1>TYRE SCREENS</h1>
+<p>One screen for all three. Tap the buttons, the tyres or the parked cars. The numbers are the game's own.</p>
+<div class="modes" id="modes"></div>
+<div class="stage" id="stage"><div class="ph" id="ph"></div></div>
+<h2>How it works</h2>
+<ul>
+<li><b>Top:</b> the tyre you're looking at. Bars show its grip on all nine surfaces. The white line is the tyre you're comparing it with. Blue is better, red is worse. Surfaces it's made for have a blue name.</li>
+<li><b>Middle:</b> your real cars and tyres. Tap a car to change its tyres. Whatever you pick gives a quick white flicker, like the buttons.</li>
+<li><b>Bottom:</b> pick the conditions, then the brand, then step through what's left.</li>
+<li><b>COMPARE THIS</b> keeps the tyre you're looking at as the white line, so you can step through others against it. The <b>VS</b> button next to it switches between that tyre, the set on the car and the factory set.</li>
+<li><b>Worn sets</b> show the grip they have now, not what they had when new.</li>
+<li><b>Story</b> has MY RACK and SHOP side by side: FIT and SELL in one, BUY in the other, and no trying. <b>Test</b> has TRY, and no money.</li>
+</ul>
+<p>Only the pictures are stand-ins: the shop's tyres are drawn onto a photo of your home, and Test's floor is a rough sketch.</p>
+<h2>Today's screens</h2>
+<div class="now"><figure><img src="now-rack-tall.png" alt="Today's tyre rack, portrait"><figcaption>Rack</figcaption></figure><figure><img src="now-shop-tall.png" alt="Today's tyre shop, portrait"><figcaption>Shop</figcaption></figure><figure><img src="now-shop-wide.png" alt="Today's tyre shop, landscape" style="height:180px"><figcaption>Shop, sideways</figcaption></figure></div>
+</main>
+<script>
+const D=/*DATA*/null;
+const SURF=['DRY','WET','GRAVEL','DIRT','GRASS','MUD','SAND','SNOW','ICE'];
+// what each tyre is for (condition ids; more than one is allowed)
+const CONDS=[['all','ALL','#ff5a1a'],['dry','DRY','#8a8a90'],['wet','WET','#4f9be0'],['gravel','GRAVEL','#c9a26a'],['mud','MUD','#7a5230'],['sand','SAND','#e8d08a'],['snow','SNOW','#e8f4ff'],['mix','MIXED','#7fae5a']];
+const FOR={dry:'road-sport semi-slick drift tarmac-rally p-soft p-medium p-hard gt3-slick btcc-slick polyglass radial-ta et-street hk-ventoos yk-asport ms-sporty rx-tyre',wet:'kum-wet p-wet wl-thrifty-wet ms-rain',gravel:'gravel soft-gravel gravel-hard df-stagegravel kd-scramble rx-tyre all-terrain df-trail cp-backroad',mud:'mud-plugger tm-mudclaw ll-slophog mx-bogboss ag-lug all-terrain df-trail cp-backroad',sand:'fk-dune wl-beach df-trail',snow:'studded hk-ichill ms-iceclaw nk-frost',mix:'pre-spun all-season wl-thrifty'};
+for(const k in FOR)FOR[k]=FOR[k].split(' ');
+const LONG={dry:'DRY ROAD',wet:'WET ROAD',gravel:'GRAVEL + DIRT',mud:'MUD + GRASS',sand:'SAND',snow:'SNOW + ICE',mix:'A BIT OF ALL'};
+const SURFOF={dry:[0],wet:[1],gravel:[2,3],mud:[4,5],sand:[6],snow:[7,8],mix:[]};
+const tyre=id=>D.tyres.find(t=>t.id===id),brand=id=>D.brands.find(b=>b.id===id),condsOf=id=>Object.keys(FOR).filter(k=>FOR[k].includes(id));
+const SHORT={'wrz-awd':'SUBAROO WRZ','hatch-rwd':'EM135AYE','fjord-fiestah':'FIESTAH 1.25','saloon-rwd':'SALOON'};
+const st={mode:'rack',view:innerWidth>innerHeight?'wide':'tall',car:'wrz-awd',cond:'all',brand:'all',i:0,vs:'car',pin:null,money:4200,
+ on:{'wrz-awd':{id:'pre-spun',w:.22},'hatch-rwd':{id:'hk-ventoos',w:.4},'fjord-fiestah':{id:'pre-spun',w:.55},'saloon-rwd':{id:'radial-ta',w:.15}},
+ test:{id:'pre-spun',w:0},rack:D.sell.map(([id,w])=>({id,w}))};
+const carOf=()=>D.cars.find(c=>c.id===st.car),onCar=()=>st.mode==='test'?st.test:st.on[st.car];
+const loss=(w,wet)=>{const x=w*20,a=Math.floor(x),b=Math.min(20,a+1),f=x-a,k=wet?1:0;return D.health[a][k]*(1-f)+D.health[b][k]*f};
+const gripOf=(set,s)=>tyre(set.id).grip[s]*(1-loss(set.w,s===1));
+const sellOf=set=>{const r=D.sell.find(x=>x[0]===set.id&&x[1]===set.w);return r?r[2]:Math.max(5,Math.round(tyre(set.id).story*.032*(1-set.w)/5)*5)};
+function base(){if(st.mode==='rack')return st.rack.map((s,k)=>({...s,k}));
+ return D.tyres.filter(t=>carOf().fits.includes(t.id)).map(t=>({id:t.id,w:0}))}
+const inCond=(x,c)=>c==='all'||FOR[c].includes(x.id);
+function list(){return base().filter(x=>inCond(x,st.cond)&&(st.brand==='all'||tyre(x.id).brand===st.brand))}
+const brandsNow=()=>['all',...D.brands.map(b=>b.id).filter(b=>base().some(x=>inCond(x,st.cond)&&tyre(x.id).brand===b))];
+function rival(){if(st.vs==='pin'&&st.pin)return[st.pin,'YOUR PICK'];if(st.vs==='stock')return[{id:carOf().stock,w:0},'FACTORY SET'];return[onCar(),'ON THE CAR']}
+const pc=w=>Math.round(w*100)+'% WORN',cls=(d,good=1)=>Math.abs(d)<.005?'eq':d*good>0?'up':'dn';
+const el=document.getElementById('ph');
+const img={};for(const n of['tall','wide','car']){img[n]=new Image();img[n].src=n+'.png';img[n].onload=()=>draw()}
+// where the stacks stand in each picture (2x px, right to left), and a clean bit of tarmac
+const SC={tall:{x:[569,502,431,366,295,227,159,92],y:995,r:20,sp:[92,995,34],clean:[150,720]},
+ wide:{x:[986,932,879,826,773,719,666,613],y:467,r:16,sp:[613,467,28],clean:[455,325]}};
+const CARS={tall:[['wrz-awd',592,748,104,210],['hatch-rwd',474,756,100,194],['fjord-fiestah',378,764,84,178],['saloon-rwd',256,750,92,208]],
+ wide:[['wrz-awd',1002,272,78,166],['hatch-rwd',908,282,76,150],['fjord-fiestah',834,286,66,140],['saloon-rwd',740,278,72,160]]};
+const pageOf=()=>Math.floor(st.i/8)*8;
+function scene(cv){const v=st.view,g=cv.getContext('2d'),c=SC[v],im=img[v];cv.width=v==='tall'?780:1688;cv.height=v==='tall'?1688:780;g.imageSmoothingEnabled=false;
+ if(!im.complete||!im.naturalWidth)return;const L=list(),p=pageOf(),h=c.sp[2];g.drawImage(im,0,0);
+ if(st.mode==='test'){g.fillStyle='#3a3840';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#34323a';for(let y=0;y<cv.height;y+=64)for(let x=(y/64%2)*64;x<cv.width;x+=128)g.fillRect(x,y,64,64);
+  const k=v==='tall'?1:.72,cx=v==='tall'?390:800,cy=v==='tall'?838:355,q=[[336,730],[424,722],[438,760],[454,948],[446,962],[358,966],[347,930],[332,760]];
+  if(img.car.naturalWidth){g.save();g.translate(cx,cy);g.rotate(.075);g.scale(k,k);g.fillStyle='#24222a';g.fillRect(-52,-110,118,238);g.beginPath();q.forEach((a,n)=>g[n?'lineTo':'moveTo'](a[0]-393,a[1]-844));g.clip();g.drawImage(img.car,-393,-844);g.restore()}}
+ c.x.forEach((x,n)=>{const it=L[p+n];
+  if(st.mode!=='test')g.drawImage(im,c.clean[0]-h,c.clean[1]-h,h*2,h*2,x-h,c.y-h,h*2,h*2);
+  if(!it)return;g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+12,c.y+12,c.r,0,7);g.fill();
+  g.save();g.beginPath();g.arc(x,c.y,c.r-1,0,7);g.clip();g.drawImage(im,c.sp[0]-h,c.sp[1]-h,h*2,h*2,x-h,c.y-h,h*2,h*2);g.restore();
+  g.strokeStyle=brand(tyre(it.id).brand).col;g.lineWidth=5;g.beginPath();g.arc(x,c.y,c.r-6,-1.5,.1);g.stroke();})}
+// the picked tyre: a chunky white pixel ring that blinks (drawn small, shown big)
+function flash(){const c=SC[st.view],n=st.i%8,f=el.querySelector('.flash:not(.carfl)');if(!f||!list().length)return;const g=f.getContext('2d'),R=st.view==='tall'?8:7;f.width=f.height=20;
+ for(let y=0;y<20;y++)for(let x=0;x<20;x++){const q=Math.hypot(x-9.5,y-9.5);if(q<R+1.2){g.fillStyle=q>=R-.6?'#fff':'rgba(255,255,255,.4)';g.fillRect(x,y,1,1)}}
+ const px=st.view==='tall'?34:29;f.style.cssText=`left:${c.x[n]/2-px/2}px;top:${c.y/2-px/2}px;width:${px}px;height:${px}px`}
+// the picked car: the same blinking white pixels, along the car's own outline
+const EDGE={tall:{'wrz-awd':[592,750,684,744,696,950,606,960],'hatch-rwd':[498,756,576,768,550,954,470,942],'fjord-fiestah':[382,762,464,766,460,946,374,940],'saloon-rwd':[254,756,342,748,354,960,266,964]},
+ wide:{'wrz-awd':[1002,276,1066,270,1082,434,1014,440],'hatch-rwd':[926,280,988,290,966,434,904,424],'fjord-fiestah':[838,286,902,289,898,428,832,424],'saloon-rwd':[738,280,804,274,816,438,750,442]}};
+function carFlash(){const f=el.querySelector('.carfl');if(!f)return;const v=st.view,g=f.getContext('2d'),e=EDGE[v][st.car],W=v==='tall'?195:422,H=v==='tall'?422:195;f.width=W;f.height=H;f.style.cssText='left:0;top:0;width:'+W*2+'px;height:'+H*2+'px';
+ let mx=0,my=0;for(let i=0;i<8;i+=2){mx+=e[i]/4;my+=e[i+1]/4}
+ const q=[];for(let i=0;i<8;i+=2)q.push([(e[i]+Math.sign(e[i]-mx)*7)/4,(e[i+1]+Math.sign(e[i+1]-my)*7)/4]);
+ g.fillStyle='rgba(255,255,255,.4)';g.beginPath();q.forEach((a,i)=>g[i?'lineTo':'moveTo'](a[0],a[1]));g.fill();
+ g.fillStyle='#fff';q.forEach((a,i)=>{const b=q[(i+1)%4],n=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])));for(let k=0;k<=n;k++)g.fillRect(Math.round(a[0]+(b[0]-a[0])*k/n)-1,Math.round(a[1]+(b[1]-a[1])*k/n)-1,2,2)})}
+// only what has just been picked blinks
+const last={};
+function blink(){const it=list()[st.i],now={tyre:it?[st.mode,it.k??'',it.id].join():'',car:st.mode+st.car};
+ for(const [k,s] of [['tyre','.flash:not(.carfl)'],['car','.carfl']]){if(last[k]!==now[k])el.querySelector(s)?.classList.add('now');last[k]=now[k]}}
+const DN=(cur,vs,good,a,b)=>`<b class="${cls(cur-vs,good)}">${Math.abs(cur-vs)<.005?a:(cur-vs)*good>0?a+' ▲':a+' ▼'}</b>`;
+const word=w=>w<.9?'SLOW':w>1.1?'FAST':'NORMAL',rel=p=>p<.9?'RARE':p>1.1?'OFTEN':'NORMAL';
+function draw(){const L=list();if(st.i>=L.length)st.i=0;const it=L[st.i],[rv,rn]=rival(),v=st.view;el.className='ph '+v;
+ let top;
+ if(it){const t=tyre(it.id),r=tyre(rv.id),b=brand(t.brand),cs=condsOf(t.id),best=cs.flatMap(c=>SURFOF[c]);
+  const fits=carOf().fits.includes(t.id);
+  const bars=SURF.map((n,s)=>{const a=gripOf(it,s),q=gripOf(rv,s),d=a/q-1,w=x=>Math.max(2,Math.min(100,(x-.4)/1.4*100));
+   return`<div class="bar ${best.includes(s)?'best':''}"><span class="l">${n}</span><span class="v ${cls(d)}">${Math.round(d*100)>0?'+':''}${Math.round(d*100)}%</span><div class="trk"><i style="width:${w(a)}%;background:${d>.005?'#4fd8ff':d<-.005?'#ff3a2a':'#b3a39b'}"></i><b style="left:${w(q)}%"></b></div></div>`}).join('');
+  const four=[['WEARS',DN(t.wear,r.wear,-1,word(t.wear))],['PUNCTURES',DN(t.punct,r.punct,-1,rel(t.punct))],['BEST HEAT',`<b>${t.opt[0]}-${t.opt[1]}°</b>`],
+   st.mode==='shop'?['PRICE',`<b class="gold">£${t.story}</b>`]:['WORN',`<b>${Math.round(it.w*100)}%</b>`]].map(([a,b])=>`<div><span class="s">${a}</span>${b}</div>`).join('');
+  const nm=`<div><div class="hd"><span class="ttl">${{rack:'TYRE RACK',shop:'TYRE SHOP',test:'TYRES'}[st.mode]}</span><span class="s for" style="flex:1">${SHORT[st.car]}</span><span class="s ${st.mode==='test'?'':'gold'}">${st.mode==='test'?'TEST':'£'+st.money.toLocaleString('en-GB')}</span></div>
+   <div class="nm"><span class="br" style="background:${b.col}">${b.name}</span><span>${t.name.toUpperCase()}</span></div>
+   <div class="s"><span class="for">FOR ${cs.map(c=>LONG[c]).join(', ')}</span>${fits?'':' <span class="dn">· NO FIT</span>'}</div>${v==='tall'?`<div class="s" style="min-height:19px">${t.note}</div>`:''}
+   <div class="vs s"><span class="tick"></span>${v==='tall'?rn+': ':'VS '}${r.name.toUpperCase()}${rv.w?' '+pc(rv.w):''}</div></div>`;
+  top=nm+`<div class="bars">${bars}</div><div class="fx">${four}</div>`;
+ }else top=`<div><div class="ttl">NO TYRES HERE</div><p class="s">${st.mode==='rack'?'You have none for these conditions. Try the shop.':'None of these fit this car.'}</p></div>`;
+ const conds=`<div class="cond">${CONDS.map(([id,n,c])=>`<button data-c="${id}" class="${st.cond===id?'on':''}" style="--c:${c}" ${base().some(x=>inCond(x,id))?'':'disabled'} aria-pressed="${st.cond===id}">${n}</button>`).join('')}</div>`;
+ const B=st.brand==='all'?null:brand(st.brand);
+ const brands=`<div class="st"><button data-b="-1" aria-label="Previous brand">◀</button><div><span class="s">BRAND</span><br><span style="color:${B?B.col:'#f6eee6'}">${B?B.name:v==='tall'?'ALL BRANDS':'ALL'}</span></div><button data-b="1" aria-label="Next brand">▶</button></div>`;
+ const step=`<div class="st"><button data-i="-1" aria-label="Previous tyre">◀</button><div><span class="s">${it?`${st.i+1} OF ${L.length}`:'0 TYRES'}</span><br>${it?tyre(it.id).name.toUpperCase():'-'}</div><button data-i="1" aria-label="Next tyre">▶</button></div>`;
+ const vs=`<button data-a="vs" ${v==='wide'?'style="flex:0 0 68px" aria-label="Compare with"':''}>${v==='wide'?'VS '+{'ON THE CAR':'CAR','FACTORY SET':'FACT.','YOUR PICK':'PICK'}[rn]:'VS '+rn}</button>`,pin=`<button data-a="pin" style="${v==='wide'?'flex:0 0 64px':''}" ${it?'':'disabled'}>${v==='wide'?'VS THIS':'COMPARE THIS'}</button>`;
+ const same=it&&st.mode!=='rack'&&onCar().id===it.id&&onCar().w<.02,fit=it&&carOf().fits.includes(it.id);
+ const act=!it?`<button class="go" disabled>-</button>`:st.mode==='rack'?`<button class="go" data-a="fit" ${fit?'':'disabled'}>${fit?'FIT ✓':'NO FIT'}</button><button data-a="sell">SELL £${sellOf(it)}</button>`
+  :st.mode==='shop'?`<button class="go" data-a="buy" ${same||tyre(it.id).story>st.money?'disabled':''}>${same?'ON THE CAR ✓':tyre(it.id).story>st.money?'TOO DEAR':'BUY £'+tyre(it.id).story}</button>`
+  :`<button class="go" data-a="try" ${same?'disabled':''}>${same?'ON THE CAR ✓':'TRY ✓'}</button>`;
+ const back=`<button style="flex:0 0 ${v==='tall'?88:40}px" data-a="back" aria-label="Back">${v==='tall'?'◀ BACK':'◀'}</button>`;
+ const tabs=st.mode==='test'?'':`<div class="row"><button data-m="rack" class="${st.mode==='rack'?'on':''}">${v==='tall'?'MY RACK':'RACK'} ${st.rack.length}/20</button><button data-m="shop" class="${st.mode==='shop'?'on':''}">SHOP</button></div>`;
+ const bot=v==='tall'?tabs+conds+brands+step+`<div class="row">${vs}${pin}</div><div class="row">${act}${back}</div>`
+  :`<div class="row" style="align-items:stretch">${tabs?`<div style="flex:0 0 238px">${tabs}</div>`:''}<div>${conds}</div></div><div class="row"><div style="flex:0 0 152px">${brands}</div><div style="flex:0 0 190px">${step}</div><div class="row" style="align-items:center;gap:6px">${vs}${pin}${act}${back}</div></div>`;
+ const f=v==='tall'?.5:.5,cars=st.mode==='test'?'':CARS[v].map(([id,x,y,w,h])=>`<button class="car" data-car="${id}" aria-label="${SHORT[id]}" style="left:${x*f}px;top:${y*f}px;width:${w*f}px;height:${h*f}px"></button>`).join('');
+ const lab=st.mode==='test'?'':'<canvas class="flash carfl"></canvas>';
+ el.innerHTML=`<canvas class="sc"></canvas><canvas class="flash"></canvas>${cars}${lab}<div class="pn top">${top}</div><div class="pn bot">${bot}</div>`;
+ scene(el.querySelector('.sc'));flash();carFlash();blink();size();
+ document.getElementById('modes').innerHTML=[['rack','STORY RACK'],['shop','STORY SHOP'],['test','TEST MODE']].map(([m,n])=>`<button data-m="${m}" aria-pressed="${st.mode===m}">${n}</button>`).join('')+`<button data-v>${v==='tall'?'TURN SIDEWAYS':'TURN UPRIGHT'}</button>`}
+function size(){const w=st.view==='tall'?390:844,h=st.view==='tall'?844:390,k=Math.min(st.view==='tall'?1:1.05,(document.querySelector('main').clientWidth)/w);el.style.transform=`scale(${k})`;const s=document.getElementById('stage');s.style.width=w*k+'px';s.style.height=h*k+'px'}
+addEventListener('resize',size);
+function go(m){st.mode=m;st.cond='all';st.brand='all';st.i=0;st.vs=st.vs==='pin'&&!st.pin?'car':st.vs;if(m==='test')st.car='wrz-awd'}
+document.addEventListener('click',e=>{const cv=e.target.closest('.sc');
+ if(cv){const r=cv.getBoundingClientRect(),c=SC[st.view],x=(e.clientX-r.left)/r.width*cv.width,y=(e.clientY-r.top)/r.height*cv.height;const n=c.x.findIndex(a=>Math.abs(a-x)<34&&Math.abs(y-c.y)<50);if(n>=0&&list()[pageOf()+n]){st.i=pageOf()+n;draw()}return}
+ const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,L=list(),it=L[st.i];
+ if(d.m)go(d.m);else if('v'in d)st.view=st.view==='tall'?'wide':'tall';
+ else if(d.c){st.cond=d.c;st.i=0;if(!brandsNow().includes(st.brand))st.brand='all'}
+ else if(d.b){const q=brandsNow();st.brand=q[(q.indexOf(st.brand)+ +d.b+q.length)%q.length];st.i=0}
+ else if(d.i&&L.length)st.i=(st.i+ +d.i+L.length)%L.length;
+ else if(d.car){st.car=d.car;if(st.mode==='shop'){const keep=it&&it.id;if(!base().some(x=>inCond(x,st.cond)))st.cond='all';if(!brandsNow().includes(st.brand))st.brand='all';st.i=Math.max(0,list().findIndex(x=>x.id===keep))}}
+ else if(d.a==='vs'){const o=st.pin?['car','stock','pin']:['car','stock'];st.vs=o[(o.indexOf(st.vs)+1)%o.length]}
+ else if(d.a==='pin'){st.pin={id:it.id,w:it.w};st.vs='pin'}
+ else if(d.a==='fit'){const old=st.on[st.car];st.on[st.car]={id:it.id,w:it.w};st.rack.splice(it.k,1,old)}
+ else if(d.a==='sell'){st.money+=sellOf(it);st.rack.splice(it.k,1)}
+ else if(d.a==='buy'){st.money-=tyre(it.id).story;st.rack.push(st.on[st.car]);st.on[st.car]={id:it.id,w:0}}
+ else if(d.a==='try')st.test={id:it.id,w:0};
+ draw()});
+draw();document.fonts.ready.then(draw);
+</script></body></html>
