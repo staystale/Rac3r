@@ -58,7 +58,9 @@ function addTabs(menu: Menu, host: HTMLElement, view: BottomView, calls: BottomC
   const tabs: [TyreMode, string][] = [['rack', view.rackWords], ['shop', 'SHOP'],
     ['used', view.isTall ? 'USED TODAY' : 'USED']];
   for (const [mode, words] of tabs) {
-    addButton(menu, row, words, () => calls.tab(mode), view.mode === mode ? 'on' : '');
+    const tabButton = addButton(menu, row, words, () => calls.tab(mode),
+      view.mode === mode ? 'on' : '');
+    if (mode === 'rack') tabButton.style.flex = '1.5';
   }
 }
 

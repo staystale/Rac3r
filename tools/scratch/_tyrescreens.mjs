@@ -33,7 +33,7 @@ const rackOf = (n) => Array.from({ length: n }, (unused, i) => {
   return { tyre: i < RACK.length ? tyre : TYRES[(i * 7) % TYRES.length].id,
     wear: [worn, worn, worn, worn] };
 });
-const storeOf = (models, sets, money = 4200) => ({ v: 1, backedOut: true, save: { v: 1,
+const storeOf = (models, sets, money = Number(process.env.MONEY || 4200)) => ({ v: 1, backedOut: true, save: { v: 1,
   diff: 'game', money, rep: 24, licences: ['driving'], done: ['tc5', 'hw-first'], tried: true,
   started: true, owned: models.map((carId, index) => ({ id: 'c' + index, carId,
     condition: 'good', levels })), rack: rackOf(sets) } });
@@ -54,8 +54,11 @@ const read = (page) => page.evaluate(() => {
     + Math.round(set.wear[0] * 100)).join(','), sets: (store.owned || []).map((car) =>
     car.carId + '=' + (car.set?.tyre ?? '-')).join(','), name: text('.tpn.top .nm'),
   action: [...document.querySelectorAll('.tpn.bot button.go, .tpn.bot button.go + button')]
-    .map((b) => b.innerText).join(' | '), head: text('.tpn.top .hd') };
+    .filter((b) => !/BACK|◀/.test(b.innerText)).map((b) => b.innerText).join(' | '),
+  head: text('.tpn.top .hd') };
 });
+const buttons2 = (page) => page.evaluate(() => [...document.querySelectorAll(
+  '#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.trim()));
 const buttons = (page) => page.evaluate(() => [...document.querySelectorAll(
   '#menu .tpn.bot button')].map((b) => b.innerText.trim()));
 const step = async (page, label, action) => {
@@ -127,6 +130,7 @@ const layoutProblems = (page) => page.evaluate(async () => {
 
 /** Goes from the main menu to Test's TYRES screen. */
 async function toTestTyres(page) {
+  say('main menu', (await buttons2(page)).join(' / '));
   await press(page, /^(TEST GARAGE|GARAGE|CARS)/);
   if (await page.locator('#menu button:visible', { hasText: /^TYRES/ }).count() === 0) {
     await press(page, /GARAGE/);
@@ -195,7 +199,7 @@ const logNow = async (page, label) => {
     ?.querySelector('.s')?.innerText ?? '');
   const bad = await layoutProblems(page);
   say(`${label.padEnd(24)} money ${now.money} | rack ${now.rack.split(',').length} sets | ${count} | `
-    + `${now.name} | ${now.action} | layout problems ${bad.length} ${bad.slice(0, 3).join('; ')}`);
+    + `${now.head.replace(/£.*/, "")}| ${now.name} | ${now.action} | layout problems ${bad.length} ${bad.slice(0, 3).join('; ')}`);
 };
 /** Steps the tyre stepper until the action reads like the pattern; true if found. */
 const until = async (page, pattern, limit = 60) => {
@@ -315,6 +319,12 @@ try {
     await press(page, /BUY TYRES/);
     await page.waitForTimeout(2500);
     say('at the old shop', JSON.stringify(await look()));
+    await shot(page, 'wb-normal');
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('#menu .row')) el.style.position = 'static';
+    });
+    await page.waitForTimeout(800);
+    await shot(page, 'wb-static');
     await page.context().close();
   }
   if (part === 'steps') {
