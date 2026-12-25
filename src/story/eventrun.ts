@@ -171,12 +171,12 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   pts[round] = plan.points;
   while (best.length <= round) best.push(0);
   if (place >= 1 && (best[round] === 0 || place < best[round])) best[round] = place;
-  const rv = event.rivals > 0 ? Array.from({ length: event.rivals }, (unused, slot) =>
+  const rivalPoints = event.rivals > 0 ? Array.from({ length: event.rivals }, (unused, slot) =>
     (record.rv[slot] ?? 0) + pointsOf(rivalPlaces[slot] ?? 0, field)) : [];
   const isLast = round >= event.venues.length - 1;
   save.events = { ...save.events, [event.id]: { ...record, paid: true,
     dealt: record.dealt || Math.max(save.rep, event.rep), places, pts, best,
-    bonus: record.bonus || isLast, rv } };
+    bonus: record.bonus || isLast, rv: rivalPoints } };
   const finished = isSeasonDone(save.events[event.id], event);
   if (finished && !save.done.includes(event.id) && save.done.length < DONE_KEPT) {
     save.done.push(event.id);
@@ -230,4 +230,28 @@ EventVersion {
     mood: event.mood, finishCode: '', km: 0, road: '', scenery: '', traffic: 0, litter: 0,
     isNight: false, hour: 12, style: '', pay: 0, rep: 0, event: true, eventId: event.id,
     round, rounds, season: record.season, dealt: record.dealt };
+}
+
+/** What the series card shows of the money, for the season the next race belongs to. */
+export interface CardMoney {
+  season: number; paid: boolean; fee: number; first: number; last: number; places: number;
+  bonus: number; field: number;
+}
+
+/**
+ * The money of the next race's season in the card's terms: the fee (paid already or not), the
+ * first and last paid prize and the bonus, all at the season's share and the rep the field is
+ * dealt at.
+ * @param save the save
+ * @param event the event
+ * @returns the figures
+ */
+export function cardMoneyOf(save: StorySave, event: StoryEvent): CardMoney {
+  const record = nextSeasonOf(save, event), field = event.rivals + 1;
+  const dealt = record.paid ? record.dealt : Math.max(save.rep, event.rep);
+  const ladder = payoutOf(dealt, field).ladder, share = record.season > 1 ? RERUN_SHARE : 1;
+  return { season: record.season, paid: record.paid,
+    fee: seasonFeeOf(event, save.rep, record.season), first: roundMoney(ladder[0] * share),
+    last: roundMoney(ladder[ladder.length - 1] * share), places: ladder.length,
+    bonus: roundMoney(eventMoney(event, dealt).bonus * share), field };
 }

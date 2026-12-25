@@ -97,6 +97,7 @@ export interface LaunchOpts {
   pits?: boolean;   // ?pitstops: the setup's PIT STOPS
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
+  aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
   // ?storymoney: a Story event in an owned car (its tyre wear goes back on it; a highway run pays)
   story?: StoryLaunch;
@@ -248,6 +249,9 @@ export interface Shared {
   aiCount: number; aiDiff: number; aiCarMode: string; raceLaps: number; gridSlot: number;
   hwFinish?: string | null;   // the highway's finish code (highway/finish.ts)
   aiTune?: AiTune | null;   // the dials of this session's field
+  // a Story championship round: the cars its grid is dealt from (several classes), and the seed
+  // that deals it (so a RESTART meets the same field); null: the class and a random seed
+  aiPool?: string[] | null; dealSeed?: number | null;
   trafficDensity: number;
   trafficStyle?: string;   // the highway traffic's presets joined by '+' (ai/trafficStyle.ts)
   // the Test Centre's learner traffic, 0..1 (the setup's TRAFFIC slider; unset: the

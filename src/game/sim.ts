@@ -31,6 +31,7 @@ import { restOnGround } from '../ai/formation.ts';
 import { doReset, onScreen } from './session.ts';
 import { stepIndicatorCancel } from './indicator.ts';
 import { shared, game } from './state.ts';
+import { noteCircuitRoundEnd } from './eventend.ts';
 import { endStoryRunAs, noteStoryFine, noteStoryTime, settleStoryRun, storyEndOf }
   from '../story/storyrun.ts';
 import { setCrowdScene } from '../audiocrowdwind.ts';
@@ -501,6 +502,10 @@ export function stepRunningOrder() {
  * opens), and its end and place go on its costs (?storycosts).
  */
 function noteStoryRaceEnd() {
+  if (!hwFlow()) {
+    noteCircuitRoundEnd();
+    return;
+  }
   const flow = hwFlow(), place = flow?.myPlace ?? 0;
   const mine = flow?.results?.find((row) => row.player);
   if (flow?.endWhy === 'finish') {

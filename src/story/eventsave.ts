@@ -62,10 +62,10 @@ function toRecord(value: unknown): EventRecord | undefined {
 export function toEvents(value: unknown): Record<string, EventRecord> | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const out: Record<string, EventRecord> = {};
-  for (const [id, each] of Object.entries(value as Record<string, unknown>)) {
+  for (const [eventId, each] of Object.entries(value as Record<string, unknown>)) {
     if (Object.keys(out).length >= EVENTS_KEPT) break;
-    const record = ID_SHAPE.test(id) ? toRecord(each) : undefined;
-    if (record) out[id] = record;
+    const record = ID_SHAPE.test(eventId) ? toRecord(each) : undefined;
+    if (record) out[eventId] = record;
   }
   return Object.keys(out).length ? out : undefined;
 }

@@ -12,7 +12,7 @@ import { stopResultsPulse } from './resultspulse.ts';
 import { showBank } from './storybank.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryCosts } from './menutypes.ts';
-import type { Settlement } from '../story/runcosts.ts';
+import type { Series, Settlement } from '../story/runcosts.ts';
 
 /** Where the buttons go: RETRY (none: not offered), leaving, and this screen again. */
 export interface CostWays { retry: (() => void) | null; leave: () => void; again: () => void }
@@ -44,6 +44,19 @@ function addTimeLines(box: HTMLElement, settled: Settlement): void {
 }
 
 /**
+ * A championship round's lines: the series bonus (inside PAID), the points and the standing.
+ * @param box the lines
+ * @param series the round's series figures
+ */
+function addSeriesLines(box: HTMLElement, series: Series): void {
+  if (series.bonus > 0) {
+    addCostLine(box, 'SERIES BONUS (IN PAID)', '+' + pounds(series.bonus), true);
+  }
+  addCostLine(box, 'POINTS', series.place ? '+' + series.points : 'DNF · 0', series.place > 0);
+  addCostLine(box, 'STANDING', 'P' + series.rank + ' · ' + series.total + ' PTS', true);
+}
+
+/**
  * The lines of a settlement: PAID, REPAIRS, FINES, REP, then what is left or what cannot be paid.
  * @param panel the pane
  * @param settled the settlement
@@ -64,6 +77,7 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
   for (const fine of settled.fines) addCostLine(box, 'FINE · ' + fine.what,
     '-' + pounds(fine.amount), false);
   addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);
+  if (settled.series) addSeriesLines(box, settled.series);
   if (settled.owed) addElement(panel, 'div', 'YOU CANNOT PAY ' + pounds(settled.owed)
     + ': THIS CAR STAYS LOCKED UNTIL IT IS REPAIRED. A LOAN AT BARCLUNKS WOULD HELP.', 'sub');
   else addCostLine(box, 'MONEY AFTER', pounds(settled.after), true);

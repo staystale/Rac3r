@@ -227,13 +227,25 @@ export function gridColumn(slot: number) {
   const lat = Math.max(1.6, Math.min(GRID_LAT, LEVEL.subtrack!.width / 2 - 1.8));
   return slot % 2 ? lat : -lat;
 }
+/**
+ * A championship round's pool (several classes) without the player's exact model; the whole
+ * pool when nothing else is left.
+ * @param pool the event's cars (roster ids and build keys)
+ * @param base the player's model
+ * @returns the cars the field is dealt from
+ */
+function eventPool(pool: string[], base: string): string[] {
+  const others = pool.filter((each) => roadIdOf(each) !== roadIdOf(base));
+  return others.length ? others : pool;
+}
 export function aiCarIds(count: number, seed: number) {
   const base = String(game.car.spec.id).split('#')[0],
     myCar = ROSTER.find((entry) => entry.id === base);
   if (shared.aiCarMode !== 'class' || !myCar || !myCar.cls) return Array(count).fill(base);
   // your class only (carclass.ts), never borrowed from another; a one-car class is a one-make
   // field (the class your levels put your car in)
-  const pool = classMates(base, game.car.levels, game.car.build);
+  const pool = shared.aiPool ? eventPool(shared.aiPool, base)
+    : classMates(base, game.car.levels, game.car.build);
   const rnd = lcg(seed >>> 0);
   const out = [];
   while (out.length < count) {
@@ -488,6 +500,8 @@ function fitPlayerDrift() {
   (game.car as { _massMod0?: number })._massMod0 = game.car.mods.mass;
   game.car.spec.looks = looksOf(carId, levels);
 }
+/** @returns the seed the field is dealt from: a championship round's, else a random one */
+const dealSeedNow = (): number => shared.dealSeed ?? 1 + Math.floor(Math.random() * 1e6);
 export function spawnAI(count: number = racerCount()) {
   game.ai = [];
   game.aiDone = [];
@@ -501,7 +515,7 @@ export function spawnAI(count: number = racerCount()) {
   shared.gridSlot = drawGridSlot(count);
   fitPlayerDrift();
   // (the field's entries are roster ids and build keys: the cars are their road ids)
-  const seed = 1 + Math.floor(Math.random() * 1e6), dealt = dealtIds(count, seed),
+  const seed = dealSeedNow(), dealt = dealtIds(count, seed),
     ids = dealt.map(roadIdOf), nums = aiNumbers(count, seed),
     driverNames = dealDriverNames(count, seed);
   // (your levels put your road version in its rally class; ?buildlist: or your class has builds)

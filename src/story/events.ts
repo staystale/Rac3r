@@ -285,7 +285,8 @@ export function eventMoney(event: StoryEvent, rep: number): EventMoney {
 export function lockReasonOf(event: StoryEvent, licences: readonly string[], rep: number): string {
   if (event.coming) return 'COMING';
   if (!licences.includes('driving')) return 'NEEDS LICENCE';
-  if (!licences.includes(event.licence) && !(FIX.ards && event.licence === 'ards')) return 'NEEDS ARDS RACE LICENCE';
+  const hasLicence = licences.includes(event.licence) || (FIX.ards && event.licence === 'ards');
+  if (!hasLicence) return 'NEEDS ARDS RACE LICENCE';
   return rep >= event.rep ? '' : 'REP ' + event.rep;
 }
 
