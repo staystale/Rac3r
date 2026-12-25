@@ -103,8 +103,10 @@ export function fillBottom(menu: Menu, host: HTMLElement, view: BottomView,
     const pin = addButton(menu, parent, view.isTall ? 'COMPARE THIS' : 'VS THIS', calls.pin, '',
       !view.canPin);
     if (!view.isTall) {
-      versus.style.flex = '0 0 68px';
-      pin.style.flex = '0 0 64px';
+      versus.style.flex = '0 0 62px';
+      versus.classList.add('vsbtn');
+      pin.style.flex = '0 0 76px';
+      pin.classList.add('vsbtn');
     }
   };
   if (view.isTall) {
@@ -127,11 +129,11 @@ export function fillBottom(menu: Menu, host: HTMLElement, view: BottomView,
   addConditions(menu, addElement(first, 'div', ''), view, calls);
   const second = addElement(host, 'div', '', 'row');
   const brandBox = addElement(second, 'div', '');
-  brandBox.style.flex = '0 0 152px';
+  brandBox.style.flex = '0 0 130px';
   addStepper(menu, brandBox, 'brand', { top: 'BRAND', words: view.brand.words,
     colour: view.brand.colour }, calls.brand);
   const stepBox = addElement(second, 'div', '');
-  stepBox.style.flex = '0 0 190px';
+  stepBox.style.flex = '0 0 205px';
   addStepper(menu, stepBox, 'tyre', view.step, calls.step);
   const rest = addElement(second, 'div', '', 'row');
   rest.style.cssText = 'align-items:center;gap:6px';

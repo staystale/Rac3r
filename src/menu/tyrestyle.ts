@@ -60,7 +60,7 @@ const TYRE_CSS = `
 #menu .tpn.wide .fx { grid-template-columns: 1fr; gap: 2px; margin: 0; align-content: center; }
 #menu .tpn.wide .fx div { display: flex; justify-content: space-between; gap: 6px;
   align-items: baseline; }
-#menu .tpn button { font-size: 13px; min-height: ${BUTTON_PX.tall}px; padding: 0 6px; min-width: 0;
+#menu .tpn button { text-align: center; font-size: 13px; min-height: ${BUTTON_PX.tall}px; padding: 0 6px; min-width: 0;
   letter-spacing: .02em; }
 #menu .tpn.wide button { font-size: 12px; min-height: ${BUTTON_PX.wide}px; padding: 0 4px; }
 #menu .tpn button.go { font-size: 15px; }
@@ -81,7 +81,8 @@ const TYRE_CSS = `
   line-height: 1.15; }
 #menu .tpn.wide .st { gap: 2px; }
 #menu .tpn.wide .st button { flex: 0 0 36px; }
-#menu .tpn.wide .st > div { font-size: 12px; overflow: hidden; white-space: nowrap; }
+#menu .tpn.wide .st > div { font-size: 11px; overflow: hidden; white-space: nowrap; }
+#menu .tpn.wide .vsbtn { font-size: 10px; padding: 0 2px; }
 #menu .tpn .st .s { font-size: 16px; }
 /* a tap zone over a car or a stack shows NOTHING: not at rest, not while pressed (the menu
    button's blue press face is for buttons) */

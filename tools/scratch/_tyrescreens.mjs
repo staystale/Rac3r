@@ -15,7 +15,7 @@ const [orient = 'tall', part = 'flows', carCount = '4', setCount = '8'] = proces
 const OUT = process.env.PICS_DIR ? process.env.PICS_DIR + '/' : new URL('./playtest/',
   import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
-const SWITCH = part === 'off' ? '' : '&tyrescreens=1';
+const SWITCH = part === 'off' || part === 'whitebox' ? '' : '&tyrescreens=1';
 const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
   + '&storybank=1&menu=1&loadscreen=0&noaudio=1&realtyres=1&tyrebrand=1&fluidcool=1' + SWITCH;
 const [width, height] = orient === 'tall' ? [390, 844] : [844, 390];
@@ -180,41 +180,89 @@ async function flickerRuns(page) {
     await page.evaluate(() => document.querySelector('.tflash').hidden));
 }
 
-/** Runs the flows of one screen. */
-async function flows(page, startWith) {
-  const tabs = async (re) => { await press(page, re, '#menu .tpn.bot button'); };
+/** Presses one arrow of the brand stepper (which 0) or the tyre stepper (which 1). */
+const arrow = async (page, which, way) => {
+  await page.evaluate(({ which: pos, way: dir }) => {
+    const box = document.querySelectorAll('.tpn.bot .st')[pos];
+    box.querySelectorAll('button')[dir > 0 ? 1 : 0].click();
+  }, { which, way });
+  await page.waitForTimeout(500);
+};
+const tab = (page, re) => press(page, re, '#menu .tpn.bot button');
+const logNow = async (page, label) => {
+  const now = await read(page);
+  const count = await page.evaluate(() => document.querySelectorAll('.tpn.bot .st')[1]
+    ?.querySelector('.s')?.innerText ?? '');
+  const bad = await layoutProblems(page);
+  say(`${label.padEnd(24)} money ${now.money} | rack ${now.rack.split(',').length} sets | ${count} | `
+    + `${now.name} | ${now.action} | layout problems ${bad.length} ${bad.slice(0, 3).join('; ')}`);
+};
+/** Steps the tyre stepper until the action reads like the pattern; true if found. */
+const until = async (page, pattern, limit = 60) => {
+  for (let n = 0; n < limit; n++) {
+    if (pattern.test((await read(page)).action)) return true;
+    await arrow(page, 1, 1);
+  }
+  return false;
+};
+/** A parked car's (or stack's) tap zone, by place among the zones. */
+const tapZone = (page, index) => page.evaluate((place) => {
+  const zones = [...document.querySelectorAll('#menu .htap.tytap')].filter((z) => !z.hidden);
+  zones[place]?.click();
+  return zones.length;
+}, index);
+
+/** Runs the flows: rack, shop, used today (Story), then Test. */
+async function flows(page) {
   await waitScreen(page);
-  const all = await buttons(page);
-  say('bottom buttons', all.join(' / '));
-  if (startWith === 'rack') {
-    await step(page, 'rack: fit', () => press(page, /^FIT/, '#menu .tpn.bot button'));
-    await step(page, 'rack: sell', () => press(page, /^SELL/, '#menu .tpn.bot button'));
-    await step(page, 'rack: compare this', () => press(page, /COMPARE|VS THIS/, '#menu .tpn.bot button'));
-    await step(page, 'rack: vs cycle', () => press(page, /^VS /, '#menu .tpn.bot button'));
-    await tabs(/^SHOP/);
-  }
+  say('bottom buttons', (await buttons(page)).join(' / '));
+  await logNow(page, 'rack: open');
+  say('rack: a set that fits found', await until(page, /^FIT ✓/));
+  await step(page, 'rack: compare this', () => press(page, /COMPARE|VS THIS/, '#menu .tpn.bot button'));
+  await step(page, 'rack: vs (cycle)', () => press(page, /^VS /, '#menu .tpn.bot button'));
+  await step(page, 'rack: fit', () => press(page, /^FIT ✓/, '#menu .tpn.bot button.go'));
+  await step(page, 'rack: sell', () => press(page, /^SELL/, '#menu .tpn.bot button'));
+  const zones = await tapZone(page, 5);
+  say('tap on a stack/car zone (zones shown:', zones + ')');
+  await step(page, 'car switch (tap car 2)', () => tapZone(page, 1));
   for (const cond of ['DRY', 'WET', 'GRAVEL', 'MUD', 'SAND', 'SNOW', 'MIXED', 'ALL']) {
-    await step(page, 'shop: cond ' + cond, () => press(page, new RegExp('^' + cond + '$'),
+    await step(page, 'rack: cond ' + cond, () => press(page, new RegExp('^' + cond + '$'),
       '#menu .tpn.bot .cond button'));
-    for (let n = 0; n < 6; n++) {
-      const before = (await read(page)).name;
-      await press(page, /^▶$/, '#menu .tpn.bot .st button:last-child');
-      const after = (await read(page)).name;
-      if (n === 0 || after === before) say('   brand/tyre', after);
+  }
+  await tab(page, /^SHOP/);
+  await logNow(page, 'shop: open');
+  for (const cond of ['DRY', 'WET', 'GRAVEL', 'MUD', 'SAND', 'SNOW', 'MIXED', 'ALL']) {
+    await press(page, new RegExp('^' + cond + '$'), '#menu .tpn.bot .cond button');
+    await logNow(page, 'shop: cond ' + cond);
+    for (let n = 0; n < 9; n++) {
+      await arrow(page, 0, 1);
+      await logNow(page, '  brand step');
     }
   }
-  await step(page, 'shop: brand step', () => press(page, /^▶$/, '#menu .tpn.bot .st:nth-of-type(1) button:last-child'));
-  await step(page, 'shop: buy', () => press(page, /^(BUY|NEW SET)/, '#menu .tpn.bot button.go'));
-  await step(page, 'shop: too dear (a pricey tyre)', async () => {
-    for (let n = 0; n < 60; n++) {
-      const text = (await read(page)).action;
-      if (/TOO DEAR/.test(text)) break;
-      await press(page, /^▶$/, '#menu .tpn.bot .st:last-of-type button:last-child');
-    }
-  });
-  await tabs(/^USED/);
-  await step(page, 'used: buy first', () => press(page, /^BUY/, '#menu .tpn.bot button.go'));
-  await step(page, 'used: next (SOLD?)', () => press(page, /^▶$/, '#menu .tpn.bot .st:last-of-type button:last-child'));
+  await step(page, 'shop: pick pricey tyre', () => until(page, /TOO DEAR/, 80));
+  await step(page, 'shop: press too dear', () => press(page, /TOO DEAR/, '#menu .tpn.bot button.go'));
+  await arrow(page, 1, -1);
+  await step(page, 'shop: buy (next tyre)', () => until(page, /^(BUY|NEW SET)/, 80)
+    .then(() => press(page, /^(BUY|NEW SET)/, '#menu .tpn.bot button.go')));
+  await tab(page, /^USED/);
+  await logNow(page, 'used: open');
+  await step(page, 'used: buy', () => until(page, /^BUY/, 4).then(() => press(page, /^BUY/,
+    '#menu .tpn.bot button.go')));
+  await logNow(page, 'used: after buy (SOLD?)');
+}
+
+/** Test: TRY, compare, a condition. */
+async function testFlows(page) {
+  await logNow(page, 'test: open');
+  await step(page, 'test: compare this', () => press(page, /COMPARE|VS THIS/, '#menu .tpn.bot button'));
+  await step(page, 'test: step', () => arrow(page, 1, 1));
+  await step(page, 'test: try', () => press(page, /TRY|NEW SET/, '#menu .tpn.bot button.go'));
+  const profile = await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem(
+    Object.keys(localStorage).find((k) => /profile/i.test(k)) ?? '') || '{}').tyres ?? null));
+  say('test profile tyres after TRY', profile, '| buy button present:',
+    (await buttons(page)).some((t) => /BUY/.test(t)));
+  await step(page, 'test: cond WET', () => press(page, /^WET$/, '#menu .tpn.bot .cond button'));
+  await step(page, 'test: brand step', () => arrow(page, 0, 1));
 }
 
 try {
@@ -245,8 +293,28 @@ try {
         await press(page, /^MY RACK|^RACK/, '#menu .tpn.bot button');
         await page.waitForTimeout(1500);
         say('problems', JSON.stringify(await layoutProblems(page)));
-      } else await flows(page, 'rack');
+      } else await flows(page);
     }
+    await page.context().close();
+  }
+  if (part === 'whitebox') {
+    const page = await open(browser, server, store);
+    await toGarage(page);
+    const look = () => page.evaluate(() => {
+      const describe = (el) => el.tagName + '#' + el.id + '.' + el.className + ' ' + JSON.stringify(
+        el.getBoundingClientRect()) + ' ' + (el.innerText || '').slice(0, 40);
+      const found = document.elementsFromPoint(100, 40).map(describe);
+      const covering = [...document.querySelectorAll('body *')].filter((el) => {
+        const r = el.getBoundingClientRect(), c = getComputedStyle(el).backgroundColor;
+        return r.width > 300 && r.width < 360 && r.height > 50 && r.height < 80
+          && c !== 'rgba(0, 0, 0, 0)';
+      }).map(describe);
+      return { found, covering };
+    });
+    say('at the garage', JSON.stringify(await look()));
+    await press(page, /BUY TYRES/);
+    await page.waitForTimeout(2500);
+    say('at the old shop', JSON.stringify(await look()));
     await page.context().close();
   }
   if (part === 'steps') {
@@ -264,6 +332,14 @@ try {
     const test = await open(browser, server, store, 1);
     await toTestTyres(test);
     await stepAll(test, 'test ' + models[0]);
+    await test.context().close();
+  }
+  if (part === 'testflows') {
+    const test = await open(browser, server, store, 2);
+    await toTestTyres(test);
+    await testFlows(test);
+    await shot(test, 'test');
+    say('problems', JSON.stringify(await layoutProblems(test)));
     await test.context().close();
   }
   if (part === 'flicker') {
