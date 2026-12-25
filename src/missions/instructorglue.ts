@@ -52,7 +52,8 @@ function sampleNow(dt: number): CueSample | null {
   if (!reader) return null;
   const speedMps = Math.hypot(car.vx, car.vy);
   const slip = slipDegOf(car.vx, car.vy, car.heading);
-  const offWheels = (car.wheelSurf ?? []).filter((ground) => isOffGround(ground?.id)).length;
+  const grounds = (car.wheelSurf ?? []) as { id?: string }[];
+  const offWheels = grounds.filter((ground) => isOffGround(ground?.id)).length;
   const pedals = game.in;
   return { dt, speedMps, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
