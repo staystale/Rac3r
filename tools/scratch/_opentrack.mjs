@@ -122,7 +122,8 @@ try {
           who: along < -1 ? 'AI BEHIND hit you' : along > 1 ? 'you hit AI ahead' : 'side',
           along: +along.toFixed(1), across: +across.toFixed(1), closing: +closing.toFixed(1),
           you: +speed.toFixed(1), ai: +Math.hypot(each.vx, each.vy).toFixed(1),
-          lane: !!pits && onPitLane(level, you.x, you.y), model: each.spec.id.split('#')[0] });
+          lane: !!pits && onPitLane(level, you.x, you.y), model: each.spec.id.split('#')[0],
+          drv: (() => { const st = game.ai.find((one) => one.car === each)?.drv; return st && { gap: st.traits.followGap, follow: st.state.follow, why: st.state.followWhy, vT: +(st.state.vT || 0).toFixed(1), atk: !!st.state.atk }; })() });
       }
       for (const each of cars) {
         if (each._prog === undefined) continue;
