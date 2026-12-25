@@ -19,6 +19,20 @@ const CORNER_DEG = 25, CORNER_SPAN_M = 30, BALE_EVERY_M = 3.5, BALE_OUT_M = 1.6;
 // the spectators at the S: m along the road, side (+1 the left), m past the edge, m long
 const CROWDS: [number, number, number, number][] = [[520, 1, 12, 10], [600, -1, 12, 9]];
 
+/**
+ * How wooded a hill climb's country is (the climbs after Shelsley: Gurston Down's open downland,
+ * Harewood's hillside, Loton's parkland). Left out, Shelsley's own valley.
+ */
+export interface ClimbWoods {
+  // the share of the valley's trees kept (1: Shelsley's; 0.1: a tree here and there)
+  density: number;
+  // the woods across the rest of the map (off: open country out to the map's edge)
+  farWoods: boolean;
+}
+
+/** The valley: Shelsley's, Prescot's. */
+export const VALLEY_WOODS: ClimbWoods = { density: 1, farWoods: true };
+
 /** The road's point at a road distance (its nearest point at or past it). */
 function pointAtDist(sub: Subtrack, dist: number) {
   const pts = sub.pts;
@@ -40,16 +54,18 @@ const offRoad = (sub: Subtrack, x: number, y: number, gap: number) =>
  * @param endDist the road distance they run to, m
  * @param fromDist the road distance they start at, m (?shelsleywoods: the run-up's own)
  * @param seed their random stream's seed
+ * @param woods how wooded (the valley's own when left out)
  * @returns the tree props
  */
 export function shelsleyTrees(sub: Subtrack, endDist: number, fromDist = 0,
-  seed = 0x5e15): Prop[] {
+  seed = 0x5e15, woods: ClimbWoods = VALLEY_WOODS): Prop[] {
   const rand = lcg(seed), out: Prop[] = [], half = sub.width / 2;
   for (let dist = fromDist; dist < endDist; dist += TREES_EVERY_M) {
     const spot = pointAtDist(sub, dist);
     for (const side of [-1, 1]) for (let row = 0; row < TREE_ROWS; row++) {
       const share = (row + rand()) / TREE_ROWS;
-      if (rand() >= TREES_NEAR_CHANCE + (TREES_FAR_CHANCE - TREES_NEAR_CHANCE) * share) continue;
+      const chance = TREES_NEAR_CHANCE + (TREES_FAR_CHANCE - TREES_NEAR_CHANCE) * share;
+      if (rand() >= chance * woods.density) continue;
       const off = side * (half + TREES_FROM_M + share * TREES_BAND_M);
       const along = (rand() - 0.5) * TREES_EVERY_M;
       const x = spot.x + spot.nx * off + spot.dirX * along;
@@ -108,10 +124,12 @@ const FAR_EVERY_M = 10, FAR_CHANCE = 0.9;
  * spot, jittered; the same kinds and sizes as the band's, its own random stream.
  * @param sub the road
  * @param bounds the map's box, m
+ * @param woods how wooded (the valley's own when left out)
  * @returns the trees
  */
 export function shelsleyFarWoods(sub: Subtrack,
-  bounds: { x0: number; x1: number; y0: number; y1: number }): Prop[] {
+  bounds: { x0: number; x1: number; y0: number; y1: number }, woods = VALLEY_WOODS): Prop[] {
+  if (!woods.farWoods) return [];
   const rand = lcg(0xf0e5), out: Prop[] = [];
   const nearest = sub.width / 2 + TREES_FROM_M + TREES_BAND_M;
   for (let gridX = bounds.x0 + FAR_EVERY_M / 2; gridX < bounds.x1; gridX += FAR_EVERY_M) {

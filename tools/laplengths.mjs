@@ -17,6 +17,7 @@ process.env.IMOLA = '1';
 process.env.ZANDVOORT = '1';
 process.env.MONTREAL = '1';
 process.env.MOREDRIFT = '1';
+process.env.MORECLIMBS = '1';
 const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');

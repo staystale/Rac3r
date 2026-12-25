@@ -2,10 +2,14 @@
 // (rally-4x4) along the stage with 3 AI racers (deterministic, nothing drawn): the stage's time, the
 // AI's progress, hits and damage taken, the longest stand-still, page errors.
 //   QUERY="&pebblefix=1" STAGES=turini-1,turini-2 FRAMES=30000 CHECK_PORT=8091 node tools/stagecheck.mjs
+// CAR=bmv-e36peak drives another car (default rally-4x4), SEED=2 seeds the page's random numbers,
+// AI=0 drives solo (a hill climb); the report also gives the top speed and the seconds spent off
+// the road (more than a metre past its edge).
 import { startServer, launchBrowser } from './lib/browser.mjs';
 import { openPage, installDriver } from './lib/determinism.mjs';
 
 const STAGES = (process.env.STAGES || 'turini-1,turini-2').split(',');
+const CAR = process.env.CAR || 'rally-4x4', SEED = Number(process.env.SEED || 0);
 const FRAMES = Number(process.env.FRAMES || 30000), CHUNK = 60, QUERY = process.env.QUERY || '';
 const srv = await startServer();
 let bad = 0;
@@ -14,11 +18,13 @@ try {
   for (const id of STAGES) {
     const errors = [];
     const page = await openPage(browser, srv.url, id, errors, `${QUERY}&noaudio=1&skip=world,ground,car`);
+    await page.evaluate((seed) => window.__rt.seed(seed), SEED);
     await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
-    await page.evaluate(([level, ai]) => window.__game.launch(level, 'rally-4x4', { ai }), [id, Number(process.env.AI || 3)]);
+    await page.evaluate(([level, car, ai]) => window.__game.launch(level, car, { ai }), [id, CAR, Number(process.env.AI ?? 3)]);
     await page.waitForTimeout(400);
     await page.evaluate(installDriver);
     let prevHits = 0, hitLog = 0, done = false, dumped = false, still = 0, worstStill = 0, last = null;
+    let topKmh = 0, offS = 0, worstOutM = 0;
     const log = [];
     for (let frame = 0; frame < FRAMES && !done; frame += CHUNK) {
       const sample = await page.evaluate((chunk) => {
@@ -32,6 +38,11 @@ try {
       }, CHUNK);
       still = sample.v < 3 && sample.state === 'running' ? still + CHUNK / 60 : 0;
       worstStill = Math.max(worstStill, still);
+      if (sample.state === 'running') {
+        topKmh = Math.max(topKmh, sample.v);
+        if (sample.outM > 1) offS += CHUNK / 60;
+        worstOutM = Math.max(worstOutM, sample.outM);
+      }
       if (still >= 20 && !dumped) {
         dumped = true;
         console.log(id, 'STUCK', JSON.stringify(await page.evaluate(() => {
@@ -67,6 +78,7 @@ try {
       `${Math.round(item.t)}s:${item.ai.join('/')}`).join(' ');
     console.log(id, JSON.stringify({ finished: done, stageS: +last.t.toFixed(1), stageTimeS: last.last,
       hits: last.hits, damageBill: last.bill, longestStandStillS: +worstStill.toFixed(1),
+      car: CAR, seed: SEED, topKmh: Math.round(topKmh), offRoadS: +offS.toFixed(1), worstOutM,
       aiProgress: series }));
     if (errors.length) { bad++; console.log('PAGE ERRORS', errors.slice(0, 3).join(' | ')); }
     if (!done) bad++;

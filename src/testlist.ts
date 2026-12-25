@@ -48,6 +48,13 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car out of the pixel style or hard to tell from the Aygoh, a field with a car '
       + 'from another class, or any older car that drives or looks different.',
   },
+  { id: 'moreclimbs', added: '2026-12-25', name: 'More road hill climbs (?moreclimbs=1)',
+    where: 'Test link + &moreclimbs=1: TEST MODE, HILL CLIMBS',
+    try: 'Four new climbs: Gurston Frown (a short drop, then up; open downland), Hairwood Hill '
+      + '(long and twisty, parkland), Lotion Park (a dip mid-way, parkland), Les Danglers (the '
+      + 'Swiss climb, 2.6 km, woods, four hairpins). Drive each: line, bales, crowds, finish.',
+    wrong: 'A road that kinks or folds, a tree or bale on the road, a cliff in the ground, a '
+      + 'start or finish line off the road, a card with no picture or a wrong length.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
     try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '

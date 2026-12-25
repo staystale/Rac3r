@@ -1,5 +1,5 @@
 // tools/thumbart/scenes3.mjs - hill climbs, the drift track and the Test Centre: Spikes Peak,
-// Shelsley, Prescot, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
+// Shelsley, Prescot, Gurston, Hairwood, Lotion Park, Les Danglers, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
 import {
   newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, crowd, bale, cone,
   RIM,
@@ -172,5 +172,94 @@ export function drawTestCentre() {
     layer.ellipse(83, 28, 3, 3, '#f2a01a');
   }, RIM);
   for (const y of [33, 37, 41]) pic.rect(82, y, 2, 2, '#17121d');
+  return pic;
+}
+
+/**
+ * Gurston Frown: open pale chalk downland, a lone beech, the road dropping then climbing round a
+ * hairpin ringed with bales.
+ * @returns the picture
+ */
+export function drawGurston() {
+  const pic = newPicture();
+  skyBands(pic, ['#78b4e4', '#9cccee', '#c8e2f2'], [9, 18, 26]);
+  cloud(pic, 14, 7, 18);
+  cloud(pic, 62, 11, 12);
+  hill(pic, [[0, 26], [26, 21], [58, 25], [96, 19]], '#7aa860', '#9cc47a', 60);
+  hill(pic, [[0, 34], [40, 30], [96, 33]], '#6a9a50', '#8cb868', 60);
+  const beech = { crown: '#4a7a3a', lit: '#6a9a4c', shade: '#345a2a', trunk: '#4a3626' };
+  roundTree(pic, 84, 31, 6, beech);
+  const road = [[8, 44], [30, 47], [64, 44], [76, 48], [62, 53], [30, 53], [20, 57], [40, 60]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#d8d4c0' }, () => 4);
+  for (let i = 0; i < 4; i++) bale(pic, 78 + i, 44 + i * 4);
+  crowd(pic, 40, 50, 12, 2);
+  return pic;
+}
+
+/**
+ * Hairwood Hill: a long wooded-edged parkland hillside, a grey quarry face, the road twisting up
+ * it in a row of bends.
+ * @returns the picture
+ */
+export function drawHairwood() {
+  const pic = newPicture();
+  skyBands(pic, ['#9aa8b4', '#b6c2ca', '#d0d8dc'], [9, 18, 26]);
+  cloud(pic, 10, 8, 20, '#dde2e6', '#b8c2ca');
+  hill(pic, [[0, 24], [34, 20], [70, 24], [96, 21]], '#4a7a3a', '#6a9a4c', 60);
+  // the quarry face
+  pic.poly([[62, 22], [88, 20], [92, 30], [66, 31]], '#9a9488');
+  pic.poly([[66, 22], [88, 21], [90, 25], [68, 26]], '#b6b0a2');
+  const oak = { crown: '#3f7a3a', lit: '#5c9a4c', shade: '#2c5a2a', trunk: '#4a3626' };
+  for (const x of [6, 18, 30, 44]) roundTree(pic, x, 31, 5, oak);
+  hill(pic, [[0, 36], [40, 33], [96, 36]], '#5a9a48', '#78b860', 60);
+  const road = [[10, 58], [60, 56], [78, 51], [56, 47], [28, 45], [18, 41], [40, 38], [70, 36]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, (y) => (y > 46 ? 4 : 3));
+  for (let i = 0; i < 3; i++) bale(pic, 80, 49 + i * 3);
+  crowd(pic, 36, 52, 12, 2);
+  return pic;
+}
+
+/**
+ * Lotion Park: green parkland under great oaks, a hall behind, the road looping down and round a
+ * hairpin.
+ * @returns the picture
+ */
+export function drawLoton() {
+  const pic = newPicture();
+  skyBands(pic, ['#68a8e0', '#8cc0ea', '#b8d8f0'], [9, 18, 26]);
+  cloud(pic, 58, 7, 18);
+  hill(pic, [[0, 27], [32, 24], [64, 27], [96, 24]], '#3a6e3c', '#52884e', 60);
+  // the hall
+  pic.outlined((layer) => {
+    layer.rect(12, 21, 26, 8, '#c4a888');
+    layer.poly([[10, 21], [25, 15], [40, 21]], '#7a5a4a');
+  }, RIM);
+  pic.rect(22, 24, 4, 5, '#4a3626');
+  const oak = { crown: '#3f7a3a', lit: '#5c9a4c', shade: '#2c5a2a', trunk: '#4a3626' };
+  for (const x of [50, 62, 78, 90]) roundTree(pic, x, 31, 7, oak);
+  hill(pic, [[0, 37], [48, 34], [96, 37]], '#5a9a48', '#78b860', 60);
+  const road = [[6, 42], [40, 46], [74, 44], [84, 49], [70, 54], [34, 53], [12, 58], [44, 60]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, () => 4);
+  for (let i = 0; i < 4; i++) bale(pic, 86 + (i > 1 ? 1 : 0), 45 + i * 3);
+  crowd(pic, 36, 49, 12, 2);
+  return pic;
+}
+
+/**
+ * Les Danglers: a Jura mountain road - dark spruce woods either side, a long sweeping climb up a
+ * green slope to a col, hairpins ringed with bales.
+ * @returns the picture
+ */
+export function drawRangiers() {
+  const pic = newPicture();
+  skyBands(pic, ['#7aa8d8', '#9cc4e8', '#c4dcf0'], [9, 18, 26]);
+  cloud(pic, 64, 6, 18);
+  hill(pic, [[0, 30], [30, 22], [66, 18], [96, 24]], '#3a5e3a', '#4e7a48', 60);
+  for (const x of [4, 12, 20, 30, 40, 54, 66, 76, 86, 92]) pine(pic, x, 32 - (x % 7), 7);
+  hill(pic, [[0, 38], [40, 34], [96, 36]], '#5a9a48', '#78b860', 60);
+  const road = [[8, 58], [40, 54], [74, 50], [60, 46], [30, 44], [42, 40], [70, 37], [88, 32]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, (y) => (y > 44 ? 4 : 3));
+  for (let i = 0; i < 3; i++) bale(pic, 77, 46 + i * 3);
+  crowd(pic, 34, 50, 12, 2);
   return pic;
 }
