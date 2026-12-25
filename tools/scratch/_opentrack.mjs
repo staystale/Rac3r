@@ -54,7 +54,7 @@ try {
     const total = level.subtrack.totalDist;
     const out = { level: level.id, car: game.car.spec.id, ai: game.ai.length, pits: !!pits,
       jumps: 0, aiContacts: 0, pitContacts: 0, vanishNear: 0, appearNear: 0, swapsNearInBox: 0,
-      minPassM: 1e9, minPassAt: 0, passes: 0, heldS: 0, lapTimes: [], moved: false,
+      log: [], minPassM: 1e9, minPassAt: 0, passes: 0, heldS: 0, lapTimes: [], moved: false,
       carsSeen: new Set(), pageT: 0 };
     const ids = new Map(), last = new Map(), touch = new Set(), side = new Map();
     let nextId = 1, lastLap = game.lap.lap, lapStart = 0, movedAt = -1;
@@ -89,6 +89,7 @@ try {
           if (!touch.has(key)) {
             touch.add(key);
             out.aiContacts++;
+            if (out.log.length < 12) out.log.push([+now.toFixed(1), +Math.hypot(one.vx - two.vx, one.vy - two.vy).toFixed(1), Math.round(one.x), Math.round(one.y), +Math.hypot(one.vx, one.vy).toFixed(1)]);
             if (pits && onPitLane(level, one.x, one.y) && onPitLane(level, two.x, two.y)) out.pitContacts++;
           }
         } else touch.delete(key);
