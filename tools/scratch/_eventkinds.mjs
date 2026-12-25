@@ -15,7 +15,7 @@ addStageLevels();
 const { ROSTER } = await import('../../src/cars.ts');
 const event = E.EVENTS.find((each) => each.id === eventId);
 const GROUP = { trackday: 'TRACK DAY', grass: 'GRASS TRACK', hill: 'HILL CLIMBS',
-  rally: 'LOCAL RALLIES', rx: 'CLUB RALLYCROSS', folk: 'FOLK RACE' }[event.kind];
+  rally: 'LOCAL RALLIES', rx: 'CLUB RALLYCROSS', folk: 'FOLK RACE', circuit: 'CIRCUIT RACING' }[event.kind];
 // a car of the event's bracket and the levels that put it there
 function pickCar() {
   if (!event.bands.length) return { carId: 'yawris-xp90', levels: { engine: 3, body: 3,
