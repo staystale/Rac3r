@@ -227,8 +227,8 @@ export function rowTrend(row: StatRow, ref: StatRow): number {
 }
 
 // the garage's figures for a car at its levels, measured once (key: the car and its levels);
-// 'pending' while its run goes
-const FIGURES = new Map<string, LaunchFigures | 'pending'>();
+// while its run goes, the screens waiting for it
+const FIGURES = new Map<string, LaunchFigures | Set<() => void>>();
 
 /**
  * Runs a measurement a slice at a time, between frames, so the menu never stalls.
@@ -247,7 +247,8 @@ function runSliced(run: Generator<void, LaunchFigures>, done: (figures: LaunchFi
 /**
  * The garage's top speed and 0-100 for a car AT ITS LEVELS: measured by driving it
  * (carmeasure.ts, as tools/carstats.mjs measures the stock ones). Nothing at stock (the garage's
- * saved figures stand); nothing yet while the run goes (onReady repaints when it is done).
+ * saved figures stand); nothing yet while the run goes (every screen that asked meanwhile is
+ * repainted when it is done: the upgrade screen may have asked first, and be gone by then).
  * @param saved the profile's saved levels
  * @param carId the car
  * @param onReady called once its figures are measured
@@ -264,13 +265,15 @@ export function levelFigures(saved: Record<string, Partial<CarLevels>> | undefin
   if (isStock && CAR_STATS[carId]?.zeroTo100 != null) return {};
   const key = ref + ',' + STAT_NAMES.map((stat) => levels[stat]).join(',');
   const known = FIGURES.get(key);
-  if (known && known !== 'pending') return known;
-  if (!known) {
-    FIGURES.set(key, 'pending');
+  if (known && !(known instanceof Set)) return known;
+  if (known) known.add(onReady);
+  else {
+    const waiting = new Set([onReady]);
+    FIGURES.set(key, waiting);
     runSliced(measureLaunch(carId, levelMods(ref, levels), rallyBuildSpec(ref, levels)),
       (figures) => {
       FIGURES.set(key, figures);
-      onReady();
+      for (const repaint of waiting) repaint();
     });
   }
   return { topKph: undefined, zeroTo100: undefined, zeroTo60: undefined };
