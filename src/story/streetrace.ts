@@ -85,7 +85,7 @@ export const STREET_MOODS: StreetMood[] = [
   { name: 'ESTUARY ESCAPE', mood: 'THE BRIDGE IS THE FINISH' },
   { name: 'CAR BOOT CLASSIC', mood: 'ENTRY IS A FIVER AND A DREAM', style: 'Dslow' },
   { name: 'MIDNIGHT MEETUP', mood: 'FOLLOW THE ONE WITH THE EXHAUST', style: 'Mquick+Dfast',
-    hours: [23, 2] },
+    hours: [23.75, 0.25] },
   { name: 'PORTSIDE PRIZE', mood: 'CONTAINERS AS FAR AS YOU CAN SEE', style: 'Mrig' },
   { name: 'BARGAIN BASEMENT', mood: 'CHEAP CARS, DEAR PRIDE' },
   { name: 'THE LOCAL HEROES', mood: 'EVERYONE KNOWS EVERYONE' },
