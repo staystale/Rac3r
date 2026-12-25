@@ -63,7 +63,7 @@ async function twins() {
   await tap(page, /^GARAGE/, 2500); await shot(page, 't2-first'); console.log('FIRST:', await text(page));
   await tap(page, /YOU OWN 2/, 2000); await shot(page, 't3-second'); console.log('SECOND:', await text(page));
   await tap(page, /^REPAIR/, 2000); await tap(page, /UPGRADE/, 1500); await tap(page, /^BUY LEVEL/, 2000);
-  await shot(page, 't4-upgraded'); console.log('AFTER:', await text(page));
+  await page.waitForFunction(() => !document.querySelector('#menu').innerText.includes('…'), null, { timeout: 90000 }).catch(() => console.log('FIGURES NEVER CAME')); await shot(page, 't4-upgraded'); console.log('AFTER:', await text(page));
   const after = await saved(page); console.log('SAVE:', after.money, JSON.stringify(after.owned), JSON.stringify(after.front));
   await tap(page, /BACK/, 3000); await shot(page, 't5-home');
   await context.close();
@@ -178,11 +178,12 @@ async function street() {
 async function zand() { await race('zandvoort'); }
 async function race(track = 'brands-snatch-indy') {
   const { context, page } = await open({}, { width: 844, height: 390 });
-  await page.evaluate((id) => window.__game.launch(id, 'hatch-fwd', { ai: 9, laps: 2 }), track);
+  await page.evaluate((id) => { const { menu } = window.__game; menu.hide(); menu.api.launch(id, 'hatch-fwd', { ai: 9, laps: 2 }); }, track);
   await page.waitForTimeout(12000); await shot(page, 'c1-grid');
   await drive(page);
-  for (let step = 0; step < 60; step++) {
+  for (let step = 0; step < 120; step++) {
     await page.waitForTimeout(12000);
+    if (step % 10 === 0) console.log(step * 12 + ' s', await page.evaluate(() => JSON.stringify({ sim: Math.round(window.__sim), resets: window.__resets, kmh: Math.round(Math.hypot(window.__game.car.vx, window.__game.car.vy) * 3.6) })));
     if (step === 1) await shot(page, 'c2-racing');
     if (/RESULT|1ST|RETRY|PODIUM/.test(await text(page))) break;
   }
