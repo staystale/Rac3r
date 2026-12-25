@@ -26,7 +26,8 @@ import type { Spec } from './cars.ts';
 import type { CarLevels } from './carlevels.ts';
 import { showPitMenu } from './menu/pitmenu.ts';
 import type { PitPick, PitView } from './menu/pitmenu.ts';
-import type { PauseActions, ResultsActions, ResultsFlow } from './menu/menutypes.ts';
+import type { PauseActions, ResultsActions, ResultsFlow, StoryCosts } from './menu/menutypes.ts';
+import { showTrackDayCosts } from './menu/trackday.ts';
 import type { Level, StageRecipe } from './world/types.ts';
 
 /** What main.ts offers the menu. */
@@ -149,6 +150,8 @@ export function createMenu(api: MenuApi) {
     hide: () => hideMenu(menu),
     pause: (act: PauseActions) => showPause(menu, act),
     results: (flow: ResultsFlow, act: ResultsActions) => showResults(menu, flow, act),
+    // a track day's costs on leaving it (menu/trackday.ts)
+    costs: (costs: StoryCosts) => showTrackDayCosts(menu, costs),
     // A mission's end sheet on the results screen (menu/missionsheet.ts)
     mission: (sheet: MissionSheet, act: MissionActions) => showMissionSheet(menu, sheet, act),
     // The qualifying's board between runs and its sheet (menu/driftsheet.ts)

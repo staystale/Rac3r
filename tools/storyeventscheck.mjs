@@ -163,6 +163,91 @@ const EVR = await import('../src/story/eventrun.ts');
 check('championship fee: half in season 2, whole in season 1',
   EVR.seasonFeeOf(cupEvent, 30, 2) === Math.round(EVR.seasonFeeOf(cupEvent, 30, 1) / 2 / 5) * 5);
 
+// EVERY startable event (all but the COMING cards and the track day): it opens at its rep with its
+// licence, its first round starts (fee once, the level exists, laps >= 1, rivals dealt), a place
+// pays the ladder and gives points, a retry changes nothing, an accepted round is locked, the last
+// round ends the season, and a stage event's start slot is fixed by event, season and round
+const SAVE = await import('../src/story/save.ts');
+const RC = await import('../src/story/runcosts.ts');
+const TD = await import('../src/story/trackday.ts');
+const startable = E.EVENTS.filter((each) => !each.coming && each.kind !== 'trackday');
+const isStageKind = (each) => each.kind === 'hill' || each.kind === 'rally';
+const fresh = (rep, money = 100000) => {
+  const made = SAVE.newSave('game');
+  made.money = money;
+  made.rep = rep;
+  made.licences = ['driving', 'ards'];
+  made.owned.push({ id: 'c1', carId: 'hatch-fwd', condition: 'good',
+    levels: { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 } });
+  return made;
+};
+for (const event of startable) {
+  const tag = event.id + ': ';
+  const save = fresh(event.rep), field = event.rivals + 1;
+  check(tag + 'opens at its rep with its licence', E.lockReasonOf(event, save.licences, event.rep)
+    === '' && E.lockReasonOf(event, save.licences, event.rep - 1) !== '' || event.rep === 0);
+  check(tag + 'every round is a level and the laps are 1 or more', event.venues.length > 0
+    && event.venues.every((id) => levelIds.has(id) && E.lapsOf(event, id) >= 1));
+  const fee = EVR.seasonFeeOf(event, save.rep, 1), money0 = save.money;
+  check(tag + 'the fee is taken once', EVR.takeEventFee(save, event) && EVR.takeEventFee(save, event)
+    && save.money === money0 - fee);
+  const dealtRep = save.events[event.id].dealt;
+  const ladder = (await import('../src/story/payout.ts')).payoutOf(dealtRep, field).ladder;
+  const ranks = Array.from({ length: event.rivals }, (unused, slot) => slot + 2);
+  // a retry (a settlement worked out twice) changes nothing
+  const version = (round) => EVR.eventVersionOf(event, round, save.events[event.id]);
+  const ledger = (place) => ({ ...RC.newLedger(), place, rivalPlaces: ranks });
+  const before = JSON.stringify([save.money, save.rep, save.events]);
+  const planned = RC.settlementOf(save, version(0), ledger(1), 'finish');
+  check(tag + 'a result shown and dropped (retry) changes nothing and pays P1 + points',
+    JSON.stringify([save.money, save.rep, save.events]) === before
+    && planned.pay >= ladder[0] && planned.series.points === EVR.pointsOf(1, field)
+    && planned.series.place === 1);
+  let ok = true;
+  for (let round = 0; round < event.venues.length; round++) {
+    const place = 1 + (round % 3), paidBefore = save.money;
+    RC.acceptRun(save, version(round), ledger(place), save.owned[0], 'finish');
+    const again = save.money;
+    RC.acceptRun(save, version(round), ledger(1), save.owned[0], 'finish');
+    ok = ok && save.events[event.id].places[round] === place && again > paidBefore - 1
+      && save.money === again;
+  }
+  check(tag + 'places kept round by round, each accepted round locked, paid after the fee', ok
+    && save.events[event.id].places.length === event.venues.length);
+  check(tag + 'the last round ends the season: done, and the next entry is season 2 at half the fee',
+    save.done.includes(event.id) && EVR.nextSeasonOf(save, event).season === 2
+    && EVR.seasonFeeOf(event, save.rep, 2) <= Math.max(5, fee / 2 + 5));
+  if (isStageKind(event)) {
+    const slots = [];
+    for (let season = 1; season <= 3; season++) for (let round = 0; round < event.venues.length;
+      round++) slots.push(EVR.gridSlotOf(event.id, season, round, event.rivals));
+    check(tag + 'the start slot is fixed and inside the grid', slots.every((slot) => slot >= 0
+      && slot <= event.rivals) && slots.join() === [1, 2, 3].flatMap((season) => event.venues.map(
+      (venue, round) => EVR.gridSlotOf(event.id, season, round, event.rivals))).join()
+      && E.lapsOf(event, event.venues[0]) === 1);
+  }
+}
+check('stage starts differ across events and rounds (not one slot for all)',
+  new Set(startable.filter(isStageKind).flatMap((each) => each.venues.map((v, round) =>
+    EVR.gridSlotOf(each.id, 1, round, each.rivals)))).size > 1);
+
+// the track day: no fee, no prize, the damage billed, nothing paid for the run
+{
+  const save = fresh(0, 1000), car = save.owned[0];
+  const version = TD.trackDayVersionOf('thruston', 'THRUSTON');
+  const ledger = { ...RC.newLedger(), repairs: 120 };
+  const settled = RC.settlementOf(save, version, ledger, 'finish');
+  const hwBefore = JSON.stringify(save.hw ?? null), repBefore = save.rep;
+  RC.acceptRun(save, version, ledger, car, 'finish');
+  check('track day: no pay, no rep, repairs billed, no highway run recorded', TD.isTrackDay(version)
+    && settled.pay === 0 && settled.rep === 0 && save.money === 880 && save.rep === repBefore
+    && JSON.stringify(save.hw ?? null) === hwBefore);
+  const poor = fresh(0, 50), poorLedger = { ...RC.newLedger(), repairs: 120 };
+  RC.acceptRun(poor, version, poorLedger, poor.owned[0], 'finish');
+  check('track day: repairs it cannot pay lock the car', poor.owned[0].owed === 120
+    && poor.money === 50);
+}
+
 // the street race spec ceiling: off and on, in child processes
 const run = (extra) => JSON.parse(spawnSync(process.execPath, ['--experimental-strip-types',
   '--no-warnings', SELF, 'dump'], { encoding: 'utf8', env: { ...process.env, ...extra },

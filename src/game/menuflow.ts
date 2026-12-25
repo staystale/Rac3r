@@ -20,8 +20,9 @@ import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
 import { isEvent } from '../story/eventrun.ts';
-import { acceptStoryRun, beginStoryRun, endStoryRun, settleStoryRun, storyRunNow,
+import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun, storyRunNow,
   storySettlement } from '../story/storyrun.ts';
+import { isTrackDay } from '../story/trackday.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
 import { selectLevel, selectCar, enterLevel, settleLevel } from './controls.ts';
 import { loadScreenOn, readyStages, runLoading } from './loading.ts';
@@ -358,6 +359,7 @@ function worldPlan(levelId: string, isStory: boolean): WeatherPlan | null {
 function setFieldDeal(opts: LaunchOpts): void {
   shared.aiPool = opts.aiPool ?? null;
   shared.dealSeed = opts.dealSeed ?? null;
+  shared.fixedSlot = opts.gridSlot ?? null;
 }
 
 /**
@@ -538,6 +540,19 @@ function closePause() {
   shared.paused = false;
   shared.audio.setPaused(false);
 }
+/**
+ * Leaving a Story track day from the pause menu: the run ends (its damage on the bill) and its
+ * costs show, ACCEPT settling them.
+ * @returns it was a track day under way (the costs are showing)
+ */
+function leaveTrackDay(): boolean {
+  const run = storyRunNow();
+  if (!FIX.storycosts || !run || run.ended || !isTrackDay(run.version)) return false;
+  saveTyreWear();
+  endStoryRunAs('finish', game.car);
+  shared.menu!.costs(storyCostsOf()!);
+  return true;
+}
 export function openPause() {
   // (the pause button's tap; its RESUME and the other buttons sound as menu buttons)
   sfx('menu-tap');
@@ -566,6 +581,7 @@ export function openPause() {
     tests: game.testMode && shared.settings.report,
     hud: hudActions(),   // the HUD list (each piece on / off for this difficulty mode)
     exit: () => {
+      if (leaveTrackDay()) return;
       closePause();
       enterMenu();
     },
