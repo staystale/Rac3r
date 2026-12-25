@@ -10,8 +10,8 @@ mkdirSync(OUT, { recursive: true });
 const mode = process.argv[2] || 'up', wide = mode === 'wide';
 const size = wide ? { width: 844, height: 390 } : { width: 390, height: 844 };
 const LAPS = process.env.EVLAPS || '1';
-const LINK = 'story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
-  + 'storypaint hwbonus homeclock worldweather'
+const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
+  + 'storypaint hwbonus homeclock worldweather')
   .split(' ').map((name) => '&' + name + '=1').join('') + '&evlaps=' + LAPS + '&menu=1&loadscreen=0';
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 2400000);
