@@ -13,6 +13,7 @@ import { missionProgress } from '../story/store.ts';
 import { fillLicencePicker } from './licencecard.ts';
 import { loadProfile } from './profile.ts';
 import { DRIVING_TEST_ID } from '../story/save.ts';
+import { ARDS_LEGS, ardsLegOf } from '../missions/ardsdata.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission, MissionSheet } from '../missions/types.ts';
 
@@ -108,7 +109,10 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const panel = addPane(menu, isWide);
   const head = addElement(panel, 'h2', sheet.headline);
   head.style.color = sheet.pass ? '#4fd8ff' : '#ff3a2a';
-  addElement(panel, 'div', 'MISSION ' + missionNumber(sheet.id) + ' · ' + sheet.title, 'sub');
+  const leg = ardsLegOf(sheet.id);
+  addElement(panel, 'div', leg ? 'ARDS TEST ' + (ARDS_LEGS.indexOf(leg) + 1) + ' OF '
+    + ARDS_LEGS.length + ' · ' + leg.carName : 'MISSION ' + missionNumber(sheet.id) + ' · '
+    + sheet.title, 'sub');
   const body = isWide ? addElement(panel, 'div', '') : panel;
   if (isWide) body.style.cssText = 'display:flex;gap:16px;align-items:flex-start';
   const left = isWide ? addElement(body, 'div', '') : panel;
@@ -154,7 +158,7 @@ function addSheetButtons(menu: Menu, right: HTMLElement, sheet: MissionSheet,
   });
   addButton(menu, row, menu.homeBack ? 'HOME' : 'MAIN MENU', () => {
     if (menu.homeBack) {
-      menu.homeBack('home');
+      menu.homeBack(ardsLegOf(sheet.id) ? 'licences' : 'home');
       return;
     }
     act.menu();

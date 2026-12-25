@@ -494,7 +494,9 @@ export function stepRunningOrder() {
     const hwRace = hwFlow();
     if (hwRace) game.position = hwRace.order!();
   }
-  else if ((game.ai.length || game.flow || LEVEL.stage) && LEVEL.subtrack) stepOrder();
+  else if ((game.ai.length || game.flow || LEVEL.stage || shared.cutsJudged) && LEVEL.subtrack) {
+    stepOrder();
+  }
 }
 
 /**

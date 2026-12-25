@@ -36,6 +36,8 @@ import * as T from '../src/stickers.ts';
 import * as D from '../src/story/stickerdeals.ts';
 import { existsSync } from 'node:fs';
 import * as W from '../src/story/hwbonus.ts';
+import * as A from '../src/story/ards.ts';
+import { ARDS_LEGS, ARDS_MISSIONS } from '../src/missions/ardsdata.ts';
 
 let bad = 0;
 const check = (name, ok) => { console.log((ok ? 'ok   ' : 'FAIL ') + name); if (!ok) bad++; };
@@ -1532,6 +1534,54 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
   check('events: a list or a string as the field is ignored', !('events' in S.sanitise({
     ...JSON.parse(JSON.stringify(mk())), events: [1, 2] })) && !('events' in S.sanitise({
     ...JSON.parse(JSON.stringify(mk())), events: 'x' })));
+}
+
+{
+  // the ARDS race licence (?ardstest): story/ards.ts, missions/ardsdata.ts
+  const fresh = (rep, licences) => ({ ...S.newSave('game'), rep, licences, money: 500 });
+  check('ards: three legs, three lent-car missions with a target',
+    ARDS_LEGS.length === 3 && ARDS_MISSIONS.length === 3 && ARDS_MISSIONS.every((one) => one.lent
+    && one.goal.kind === 'lap' && one.goal.targetS > 0 && one.rules.cuts && one.rules.reset
+    && one.rules.contact));
+  check('ards: shut without the driving licence', A.ardsLockedReason(fresh(50, []))
+    === 'AFTER THE DRIVING LICENCE');
+  check('ards: shut below rep 20, open at 20 with the licence',
+    A.ardsLockedReason(fresh(19, ['driving'])) === 'NEEDS REP 20'
+    && A.ardsLockedReason(fresh(20, ['driving'])) === '');
+  const one = fresh(20, ['driving']);
+  check('ards: the fee is taken once', A.takeArdsFee(one) && one.money === 500 - A.ARDS_FEE_POUNDS
+    && A.takeArdsFee(one) && one.money === 500 - A.ARDS_FEE_POUNDS && A.ardsFeeDue(one) === 0);
+  const poor = fresh(20, ['driving']);
+  poor.money = A.ARDS_FEE_POUNDS - 1;
+  check('ards: too poor for the fee: refused, nothing taken', !A.takeArdsFee(poor)
+    && poor.money === A.ARDS_FEE_POUNDS - 1 && A.ardsFeeDue(poor) === A.ARDS_FEE_POUNDS);
+  const parts = ARDS_LEGS.map((leg) => leg.id);
+  const earned = [];
+  for (const part of [parts[2], parts[0], parts[1]]) {
+    S.recordMissionPass(one, part);
+    earned.push(A.earnArds(one, part));
+  }
+  check('ards: each part kept as passed, in any order, the licence only after all three',
+    one.done.includes(parts[0]) && one.done.includes(parts[1]) && one.done.includes(parts[2])
+    && earned.join() === 'false,false,true' && one.licences.includes('ards'));
+  check('ards: the rep bonus once', one.rep === 20 + A.ARDS_REP_BONUS
+    && !A.earnArds(one, parts[0]) && one.rep === 20 + A.ARDS_REP_BONUS);
+  const two = fresh(20, ['driving']);
+  S.recordMissionPass(two, parts[0]);
+  S.recordMissionPass(two, parts[1]);
+  check('ards: two parts are no licence', !A.earnArds(two, parts[1]) && !two.licences.includes('ards')
+    && A.ardsPassed(two) === 2);
+  const coded = S.decodeSave(S.encodeSave(one));
+  check('ards: the parts, fee mark and licence survive the save code', 'save' in coded
+    && JSON.stringify(coded.save) === JSON.stringify(S.sanitise(one))
+    && coded.save.licences.includes('ards') && coded.save.done.includes('ards-fee'));
+  const broken = S.sanitise({ ...JSON.parse(JSON.stringify(one)), licences: ['ards'],
+    done: ['ards2', 'ards9', 'ardsx', 'ards-fee', 'tc1', 5, 'ards3', 'ards3'] });
+  check('ards: a broken save is cleaned: no licence without the driving one, unknown ards ids '
+    + 'dropped, repeats once', broken.licences.length === 0
+    && broken.done.join() === 'ards2,ards-fee,tc1,ards3');
+  const oldOne = S.sanitise(JSON.parse(JSON.stringify(S.newSave('game'))));
+  check('ards: an old save loads unchanged', oldOne.done.length === 0 && oldOne.licences.length === 0);
 }
 console.log(bad ? `FAILED ${bad}` : 'ALL OK');
 process.exit(bad ? 1 : 0);
