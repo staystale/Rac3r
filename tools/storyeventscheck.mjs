@@ -220,7 +220,8 @@ for (const event of startable) {
     && save.events[event.id].places.length === event.venues.length);
   check(tag + 'the last round ends the season: done, and the next entry is season 2 at half the fee',
     save.done.includes(event.id) && EVR.nextSeasonOf(save, event).season === 2
-    && EVR.seasonFeeOf(event, save.rep, 2) <= Math.max(5, fee / 2 + 5));
+    && EVR.seasonFeeOf(event, save.rep, 2) <= Math.max(5, EVR.seasonFeeOf(event, save.rep, 1)
+    / 2 + 5));
   if (isStageKind(event)) {
     const slots = [];
     for (let season = 1; season <= 3; season++) for (let round = 0; round < event.venues.length;
