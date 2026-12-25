@@ -2,7 +2,7 @@
 // the Klaralven; the name approved by the owner 11-13), a NEW venue (world/venue.ts) traced from
 // the map (venues/holjes.ts: tools/venues/holjes.json, OpenStreetMap, every piece tagged tarmac or
 // gravel) at FULL SIZE (share 1, as the other short courses). 1204 m, 37 % gravel. Anticlockwise
-// from // the grid on the start lane (the stub below the merge): up the start straight over THE CREST
+// from the grid on the start lane (the stub below the merge): up the start straight over THE CREST
 // JUMP, the split at the top where the joker leaves, along the top gravel to THE TOP HAIRPIN, down
 // the hill gravel, the bottom hairpin, and back up the return gravel onto the straight.
 // THE JOKER (the real rules: once a race, the shared joker rule): the mapped joker, round the
