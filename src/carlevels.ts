@@ -681,6 +681,21 @@ function buildSwapOf(carId: string, own: number): number | null {
 }
 
 /**
+ * The ENGINE climb of a road version through its rally build.
+ * @param rally the rally build's level and power
+ * @param stock the stock ENGINE level
+ * @param own the car's own peak power over stock
+ * @param swap an engine swap's power, or null
+ * @returns the climb
+ */
+function rallyClimb(rally: EngineAnchor, stock: number, own: number, swap: number | null):
+EngineClimb {
+  if (rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap };
+  const past = rally.ratio * (1 + MIN_STEP) ** (PEAK_LEVEL - rally.level);
+  return { anchor: rally.level > stock ? rally : null, peak: Math.max(own, past), swap };
+}
+
+/**
  * A car's ENGINE climb. Its race build in the roster with ANOTHER engine (the Fiester RX's 2.0
  * turbo in the 1.25 Fiester) is an engine swap: its power at level 9, a gentle step more at 10.
  * One with the car's own engine as strong as its own peak or stronger is that peak (the Saxo
@@ -696,12 +711,8 @@ export function engineClimb(carId: string, stock: number): EngineClimb {
   const swap = rally ? buildSwapOf(road, own) : null;
   // (a race build held BELOW the road car's power by its class's rules is no step on the road car's
   // climb: an upgrade never loses power; the race version itself, a build key, keeps its own)
-  if (rally && rally.ratio < 1 && carId === road) return { anchor: null, peak: own, swap };
-  if (rally && rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap };
-  if (rally) {
-    const past = rally.ratio * (1 + MIN_STEP) ** (PEAK_LEVEL - rally.level);
-    return { anchor: rally.level > stock ? rally : null, peak: Math.max(own, past), swap };
-  }
+  if (rally && carId === road && rally.ratio < 1) return { anchor: null, peak: own, swap };
+  if (rally) return rallyClimb(rally, stock, own, swap);
   const build = engineAnchor(road);
   const buildId = RACE_BUILDS[road];
   if (!build || !buildId) return { anchor: null, peak: own, swap: null };
