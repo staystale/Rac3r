@@ -104,14 +104,14 @@ export const ASSIGNED: Record<string, string> = {
   ...assign('OLD', `citrone-2cv fyat-126 trabunt-601 fyat-500f renolt-four fyat-uno11
     fyat-pandah4x4`),
   ...assign('SUV', `defunder-110 strange-l322 lend-discoverer nissun-patroll mitsubushy-showgun
-    toyoter-hylux bmv-eks5d suzooki-jimminy`),
+    toyoter-hylux bmv-eks5d suzooki-jimminy suzooki-escoodo`),
   ...assign('VAN', `transfit-van transfit-lwb transfit-swb transfit-custom sprintah-w906
     vee-dub-transporta citrone-berlingoh vaxhaul-vivarro fjord-connectt`),
   ...assign('HEAVY', `tractor fent-942 massie-8s265 scanyah-r450 volvoh-fh460 kamass-4326
     mershady-unimug routemonster skool-bus adl-enviro400 mershady-citarro jondear-8r410`),
   ...assign('R9', `track-rwd f2-rwd ts010 rebelion-r13 bmv-e36peak jagwar-xjr9 sowber-c9 ordi-r18
     pugoat-908 f1t-freeari f1t-maclaren f1t-sowber f1t-renolt f1t-toyoter f1t-rossa porch-962c
-    madza-787b ordi-r10 folks-idr`),
+    madza-787b ordi-r10 folks-idr norma-m20 osella-pa30`),
   ...assign('R8', `naffcar rally-4x4 drift-s13 porch-gt3r bmv-m4gt3 rx-super effing-tt
     chevvy-silverardo stadyum-sst1 stadyum-sst2 f1t-bullock f1t-willums f1t-honder f1t-indya
     toyoter-tundratt`),

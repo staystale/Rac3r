@@ -33,6 +33,8 @@ const SERIES: Record<string, Series> = {
   rxsuper: { tyre: 'rx-tyre' },
   s1600: { tyre: 'rx-tyre', aero: [1.1, 0.05, 0.15] },
   folk: { tyre: null },
+  // the hill climb builds: mixed tarmac and gravel (Pikes Peak's rally cars), the row's aero
+  climb: { tyre: 'rx-tyre' },
   // the Drift Pro builds: the existing Drift tyre (no aero: the drift cars run none)
   drift: { tyre: 'drift' },
 };

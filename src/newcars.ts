@@ -34,7 +34,7 @@ import { BATCH18_RALLY2_PAIR_CARS } from './newcars27.ts';
 import { BATCH18_BTCC_CARS, BATCH18_BTCC_PAIR_CARS } from './newcars28.ts';
 import { BATCH18_GT3_CARS, BATCH18_GT3_PAIR_CARS } from './newcars29.ts';
 import { BATCH18_RX_PAIR_CARS } from './newcars30.ts';
-import { BATCH19_PAIR_CARS } from './newcars32.ts';
+import { BATCH19_CARS, BATCH19_PAIR_CARS } from './newcars32.ts';
 
 
 // GT: the GT3 racers (TODO CHAMPIONSHIPS: GT), a class of their own on race tyres
@@ -736,7 +736,7 @@ export const NEW_CARS: RosterRow[] = [PORCH, SEVEN, TRANSFIT,
   ...BATCH16_PAIR_CARS, ...BATCH17_CARS, ...BATCH17_PAIR_CARS,
   ...BATCH18_PAIR_CARS, ...BATCH18_RALLY2_PAIR_CARS, ...BATCH18_BTCC_PAIR_CARS,
   ...BATCH18_BTCC_CARS, ...BATCH18_GT3_PAIR_CARS, ...BATCH18_GT3_CARS,
-  ...BATCH18_RX_PAIR_CARS, ...BATCH19_PAIR_CARS];
+  ...BATCH18_RX_PAIR_CARS, ...BATCH19_PAIR_CARS, ...BATCH19_CARS];
 
 /** The classes only new cars race in. */
 export const NEW_CLASSES = [GT_CLASS, TOURING_CLASS, PROTO_CLASS,

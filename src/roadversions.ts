@@ -92,7 +92,8 @@ const PAIRS: Record<string, number[]> = {
   'subaroo-wrxsti': [6, 3, 4, 4, 8],
   'renolt-meggarnrs': [6, 3, 4, 4, 8],
   'ordi-aye1': [3, 3, 3, 3, 8],
-  // batch 19's new road twins (roadrows32.ts): the drift cars
+  // batch 19's new road twins (roadrows32.ts): the Escudo and the drift cars
+  'suzooki-escoodo': [3, 3, 3, 3, 8],
   'toyoter-gt86': [5, 3, 4, 4, 8],
   'sylvya-s14': [5, 3, 4, 4, 8],
   'madza-rx8': [5, 3, 4, 4, 8],

@@ -1,6 +1,6 @@
 // roadrows32.ts - CAR BATCH 19's NEW ROAD CARS (roadversions.ts PAIRS, roadrows.ts takes them):
 // the road twins of the four new Drift Pro builds (the Toyoter GT86, the Nissun Sylvya S14, the
-// Madza RX-Eight, the Fjord Mustung GT 5.0) each the
+// Madza RX-Eight, the Fjord Mustung GT 5.0) and of the Suzooki Escoodo hill climb car, each the
 // same id and body (its painter) as its race row (newcars32.ts), its road figures, a road livery
 // (its stock paint; no number, no stripes). Marks: READ = a page was read this chunk, RECALL = the
 // published figure as remembered, EST = a guess that the comment says why. The ratios and final
@@ -65,8 +65,24 @@ const MUSTANG_ROAD = roadRow({
   paint: '#c8102e',
 });
 
+// Suzuki Escudo 2.0 (the third generation, 2005-, the J20A 2.0 four, five-speed manual, four-wheel
+// drive; sold as the Grand Vitara abroad), three-door: wheelbase 2,440, 3,950-4,005 x 1,810 mm,
+// 1,420 kg at the light end (READ: Wikipedia). RECALL: 104 kW (140 PS) at 6,000 and 183 Nm at
+// 4,000, 225/70 R16, track 1,540, the ratios (3.652 / 1.947 / 1.423 / 1.0 / 0.795) and final
+// 4.3 with a 1.0 / 1.9 low range not modelled. EST: the 6,500 limit, Cd 0.40 x 2.4 m^2, 52 / 48,
+// the high CG (0.62) of an SUV, a 50 / 50 drive split.
+const ESCUDO_ROAD = roadRow({
+  id: 'suzooki-escoodo', name: 'Suzooki Escoodo 2.0', kind: 'escoodo', rimIn: 16, mass: 1420,
+  front: 0.48, maker: 'suzooki', cg: 0.62, rideH: 0.2,
+  len: 3.98, wid: 1.81, wheelbase: 2.44, trackWidth: 1.54, drive: 0.5, tyre: [225, 70],
+  kw: 104, kwAt: 6000, nm: 183, nmFrom: 3000, nmTo: 5000, redline: 6500,
+  gears: [3.652, 1.947, 1.423, 1, 0.795], finalDrive: 4.3, cd: 0.4, area: 2.4, mu: 1.1,
+  paint: '#e8eaee',
+});
+
 /** Batch 19's road rows (the road twins of the new race rows). */
-export const ROAD32_ROWS: RosterRow[] = [GT86_ROAD, S14_ROAD, RX8_ROAD, MUSTANG_ROAD];
+export const ROAD32_ROWS: RosterRow[] = [GT86_ROAD, S14_ROAD, RX8_ROAD, MUSTANG_ROAD,
+  ESCUDO_ROAD];
 
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 

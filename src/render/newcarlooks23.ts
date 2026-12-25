@@ -1,11 +1,16 @@
 // render/newcarlooks23.ts - CAR BATCH 19's BODIES from above (newcars32.ts, roadrows32.ts): the
 // four new drift cars' road bodies (GT86, S14, RX-8, Mustang S550), each its own painter under
-// the DRIFT KIT by the car's levels (newcarlooks20.ts withDriftKit).
+// the DRIFT KIT by the car's levels (newcarlooks20.ts withDriftKit), the Suzooki Escoodo under
+// the track kit (flares and wing by level, newcarlooks19.ts trackKit), and the Norma M20 and
+// Osella PA30 hill climb prototypes (newcarlooks16.ts paintProto). The hill climb versions of
+// the roster cars are those cars' own painters: their wing and flares come by level.
 import { CHR, HEAD, TAIL, type SpriteCtx } from './carsprite.ts';
 import { INK, MESH, planBody } from './newcarlooks.ts';
 import { SHADE_SOFT } from './newcarlooks2.ts';
 import { hatchCabin } from './rxcarlooks.ts';
 import { roundPlan } from './beginnerlooks.ts';
+import { paintProto, type ProtoStyle } from './newcarlooks16.ts';
+import { trackKit } from './newcarlooks19.ts';
 import { withDriftKit } from './newcarlooks20.ts';
 
 type Look = [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }];
@@ -94,10 +99,41 @@ function paintMustangS550(spr: SpriteCtx): void {
   block(along(0.08), 3, 1, wid - 6, third);
 }
 
+/**
+ * SUZOOKI ESCOODO (Suzuki Escudo, three-door): the short, tall wagon - the upright nose with its
+ * round lamps and bar grille, the spare wheel on the tailgate, the flat roof with rails; the
+ * track kit's flares and wing over it by level.
+ * @param spr the painting context
+ */
+function paintEscoodo(spr: SpriteCtx): void {
+  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.06, 0.1, 0.16));
+  hatchCabin(spr, { rear: 0.1, roofFrom: 0.2, roofTo: 0.6, screenTo: 0.72, half: 0.72 },
+    spr.roofShade);
+  for (const y of [2, wid - 6]) block(len - 6, y, 5, 4, HEAD);
+  block(len - 3, mid - 5, 3, 11, INK);
+  block(len - 3, mid - 5, 3, 1, CHR);
+  block(0, mid - 3, 2, 7, INK);
+  block(along(0.04), mid - 3, 1, 7, MESH);
+  for (const y of [0, wid - 4]) block(0, y, 2, 4, TAIL);
+  trackKit(spr);
+}
+
+// the prototypes' styles: the Norma's short canopy under its roof intake, the Osella's open cockpit
+const NORMA_STYLE: ProtoStyle = { pods: [[0.1, 0.38], [0.7, 0.97]], podGain: 0.1,
+  canopy: [0.42, 0.66], half: 0.28, hasFin: false, hasIntake: true, hasStripe: true };
+const OSELLA_STYLE: ProtoStyle = { pods: [[0.1, 0.4], [0.68, 0.97]], podGain: 0.12,
+  canopy: [0.44, 0.68], half: 0.3, hasFin: false, hasIntake: false, hasStripe: true };
+
 /** Batch 19's bodies by id (render/carlooks.ts LOOKS takes them). */
 export const BATCH19_LOOKS: Look[] = [
   ['toyoter-gt86', { paint: withDriftKit(paintGt86), bare: true }] as Look,
   ['sylvya-s14', { paint: withDriftKit(paintSylvya14), bare: true }] as Look,
   ['madza-rx8', { paint: withDriftKit(paintRx8), bare: true }] as Look,
   ['mustung-s550', { paint: withDriftKit(paintMustangS550), bare: true }] as Look,
+  ['suzooki-escoodo', { paint: paintEscoodo, bare: true }] as Look,
+  ['norma-m20',
+    { paint: (spr: SpriteCtx) => paintProto(spr, NORMA_STYLE), bare: true }] as Look,
+  ['osella-pa30',
+    { paint: (spr: SpriteCtx) => paintProto(spr, OSELLA_STYLE), bare: true }] as Look,
 ];

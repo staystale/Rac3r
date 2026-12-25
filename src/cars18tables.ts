@@ -2,8 +2,8 @@
 // the six new road twins of the WRC cars - race tyres as drawn, values, engine, roll shape, side
 // air and turbo. The tables spread these in. EST marks nothing here: the figures are the rows'.
 
-import { CARS32_VALUES, CARS32_ENGINES, CARS32_ROLL, CARS32_WAKE, CARS32_TURBO,
-} from './cars32tables.ts';
+import { CARS32_TYRES, CARS32_VALUES, CARS32_ENGINES, CARS32_ROLL, CARS32_WAKE, CARS32_TURBO,
+  CARS32_LEVELS } from './cars32tables.ts';
 
 /** The rows by car id. */
 const byId = <T>(rows: [string, T][]): Record<string, T> => Object.fromEntries(rows);
@@ -20,6 +20,7 @@ const RX_TYRE = { wF: 0.235, wR: 0.235, dia: 0.620, rim: 0.432 };
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 /** Tyres as drawn (carpaint.ts TYRE_LOOK): the WRC versions' gravel set. */
 export const BATCH18_TYRES = byId<Tyre>([
+  ...Object.entries(CARS32_TYRES),
   ['citrone-see4', GRAVEL], ['lanced-evo9', GRAVEL], ['flabia-vrs', GRAVEL],
   ['focust-rs', GRAVEL], ['yawris-gr', GRAVEL], ['hiyundai-i20c', GRAVEL],
   ['imprezah-gc8', GRAVEL], ['escourt-cossie', GRAVEL], ['pollo-gti6c', GRAVEL],
@@ -188,6 +189,7 @@ export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: b
 
 /** Upgrade levels [E, B, S, D, Q] (carlevels.ts STOCK_LEVELS): the plain Corolla GR Sport's. */
 export const BATCH18_LEVELS = byId<number[]>([
+  ...Object.entries(CARS32_LEVELS),
   ['corolla-gr', [4, 3, 4, 4, 8]],
   ['porch-911-992', [7, 4, 5, 5, 8]],
   ['bmv-m4-comp', [7, 3, 4, 4, 8]],

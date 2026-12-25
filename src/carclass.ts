@@ -101,6 +101,7 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'SUV', band: B15_16,
     cars: ['cashcow-j11', 'sportsage-ql', 'nissun-jook',
       'minnie-countryman'] },
+  { family: 'road', type: 'SUV', band: B20, cars: [] },
   { family: 'road', type: 'SUV', band: OVER_20,
     cars: ['strange-l322', 'mitsubushy-showgun', 'toyoter-hylux',
       'bmv-eks5d'] },
@@ -206,7 +207,9 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['rebelion-r13', 'ordi-r18',
       'pugoat-908', 'ordi-r10'] },
   { family: 'hillclimb', type: 'Unlimited', band: '',
-    cars: ['bmv-e36peak', 'folks-idr'] },
+    cars: ['bmv-e36peak', 'folks-idr', 'norma-m20', 'osella-pa30',
+      'pugoat-405mi16:climb', 'ordi-kwattro:climb', 'pugoat-208r4:climb', 'lanced-evo9:climb',
+      'escourt-cossie:climb', 'suzooki-escoodo:climb'] },
 ];
 
 // Each road version's road class, by its road figures (type and band); its race classes keep
@@ -262,9 +265,11 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'hiyundai-velostar': ['Hatch', B15_16 + SPORT], 'doge-dartt': ['Saloon', OVER_20],
   'subaroo-wrxsti': ['Saloon', OVER_20 + SPORT], 'renolt-meggarnrs': ['Hatch', B17_19],
   'ordi-aye1': ['Hatch', B13_14],
-  // batch 19: the new drift cars' road twins
-  'toyoter-gt86': ['Sports', B20], 'sylvya-s14': ['Sports', B20],
+  // batch 19: the hill climb cars' road cars (the 405, Quattro, 208, Evo and Cosworth are in
+  // theirs already) and the new drift cars' road twins
+  'suzooki-escoodo': ['SUV', B20], 'toyoter-gt86': ['Sports', B20], 'sylvya-s14': ['Sports', B20],
   'madza-rx8': ['Sports', OVER_20], 'mustung-s550': ['Muscle', ''],
+  'pugoat-405mi16': ['Saloon', B20], 'ordi-kwattro': ['Sports', OVER_20],
 };
 
 /**
