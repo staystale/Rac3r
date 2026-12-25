@@ -41,6 +41,7 @@ export const LAP_METRES: Record<string, number> = {
   'goodwoody': 1905.4,
   'grass-track': 443.2,
   'gurston-frown': 969.3,
+  'hairwood-hill': 1435.9,
   'hockenheim': 2238.5,
   'holyjeez': 1206.3,
   'imola': 2452.4,

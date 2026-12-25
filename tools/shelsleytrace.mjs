@@ -46,6 +46,13 @@ const VENUES = {
     out: 'src/world/levels/venues/gurston.ts', ways: [581020630], chain: true, leadInM: 30,
     courseM: 970, name: 'GURSTON', title: "GURSTON DOWN's ROAD",
     real: 'The real Gurston Down course (about 970 m, start -> finish)' },
+  // HAREWOOD (Yorkshire, ~1,450 m): fifteen short ways chained from the start
+  harewood: { osm: 'tools/venues/harewood.osm.json', elev: 'tools/venues/harewood.elev.json',
+    out: 'src/world/levels/venues/harewood.ts', chain: true, leadInM: 0, courseM: 1434,
+    ways: [186889916, 186892846, 186892837, 186892830, 186892848, 186892836, 186892825,
+      186892835, 186892847, 186892813, 186892811, 186892833, 186892819, 186892822, 186892839],
+    name: 'HAREWOOD', title: "HAREWOOD's ROAD",
+    real: 'The real Harewood course (about 1,450 m, start -> finish)' },
 };
 const VENUE = VENUES[process.argv.includes('--venue') ? process.argv[process.argv.indexOf('--venue')
   + 1] : 'shelsley'];

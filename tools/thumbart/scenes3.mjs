@@ -1,5 +1,5 @@
 // tools/thumbart/scenes3.mjs - hill climbs, the drift track and the Test Centre: Spikes Peak,
-// Shelsley, Prescot, Gurston, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
+// Shelsley, Prescot, Gurston, Hairwood, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
 import {
   newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, crowd, bale, cone,
   RIM,
@@ -193,5 +193,28 @@ export function drawGurston() {
   ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#d8d4c0' }, () => 4);
   for (let i = 0; i < 4; i++) bale(pic, 78 + i, 44 + i * 4);
   crowd(pic, 40, 50, 12, 2);
+  return pic;
+}
+
+/**
+ * Hairwood Hill: a long wooded-edged parkland hillside, a grey quarry face, the road twisting up
+ * it in a row of bends.
+ * @returns the picture
+ */
+export function drawHairwood() {
+  const pic = newPicture();
+  skyBands(pic, ['#9aa8b4', '#b6c2ca', '#d0d8dc'], [9, 18, 26]);
+  cloud(pic, 10, 8, 20, '#dde2e6', '#b8c2ca');
+  hill(pic, [[0, 24], [34, 20], [70, 24], [96, 21]], '#4a7a3a', '#6a9a4c', 60);
+  // the quarry face
+  pic.poly([[62, 22], [88, 20], [92, 30], [66, 31]], '#9a9488');
+  pic.poly([[66, 22], [88, 21], [90, 25], [68, 26]], '#b6b0a2');
+  const oak = { crown: '#3f7a3a', lit: '#5c9a4c', shade: '#2c5a2a', trunk: '#4a3626' };
+  for (const x of [6, 18, 30, 44]) roundTree(pic, x, 31, 5, oak);
+  hill(pic, [[0, 36], [40, 33], [96, 36]], '#5a9a48', '#78b860', 60);
+  const road = [[10, 58], [60, 56], [78, 51], [56, 47], [28, 45], [18, 41], [40, 38], [70, 36]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, (y) => (y > 46 ? 4 : 3));
+  for (let i = 0; i < 3; i++) bale(pic, 80, 49 + i * 3);
+  crowd(pic, 36, 52, 12, 2);
   return pic;
 }
