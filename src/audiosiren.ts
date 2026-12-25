@@ -4,7 +4,7 @@
 // voice's level, pan and brightness follow its car. Its visual twin is the flashing light bar
 // (render/lightbar.ts), which shows the same state: a police car chasing.
 
-import { gainAt, SIREN_DB } from './audiodistance.ts';
+import { BRIGHT_FAR_HZ, gainAt, SIREN_DB } from './audiodistance.ts';
 import type { Heard } from './audiodistance.ts';
 
 // (reused: no allocation per frame)
@@ -24,8 +24,6 @@ const HEAR_M = 260, FADE_M = 80;
 // m across (east-west: the view is north-up) at which a siren is panned fully to its side, and
 // how far that side goes (never all in one ear)
 const PAN_M = 40, PAN_MAX = 0.8;
-// Hz, the tone's low-pass as a voice starts (far off: dull); then audiodistance.ts gainAt sets it
-const BRIGHT_FAR_HZ = 1400;
 // s, the time constant of the level, pan and brightness following the car: a chase's start or
 // end is heard within ~0.2 s, a car's move glides
 const FOLLOW_TC_S = 0.06;

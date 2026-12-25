@@ -8,7 +8,6 @@ import { SHADE_SOFT, SHINE } from "./newcarlooks2.ts";
 import { tankPaint, type TankLiquid } from "./tankpaint.ts";
 import { CARGO_CHOICES } from "../physics/cargo.ts";
 import { BARE_SUFFIX } from "../physics/cargoloose.ts";
-import { DYNAMIC_CARGO } from "./deckpieces.ts";
 
 /**
  * The trailer's rear: the twin rear lamps, the under-run bar, the number plate.
@@ -38,61 +37,6 @@ function flatbedDeck(spr: SpriteCtx): void {
   for (const share of [0.08, 0.3, 0.52, 0.74]) {
     for (const y of [2, wid - 4]) block(along(share), y, 2, 2, INK);
   }
-}
-
-/**
- * A stack of steel pipes lying lengthways: rows of steel tubes with a highlight, their rusty ends.
- * @param spr the painting context
- */
-function loadPipes(spr: SpriteCtx): void {
-  const { widthPx: wid, block, along } = spr;
-  for (let y = 4; y < wid - 5; y += 3) {
-    block(along(0.07), y, along(0.78), 2, '#6f757e');
-    block(along(0.07), y, along(0.78), 1, '#a9aeb6');
-    block(along(0.07), y, 1, 2, '#5a4030');
-    block(along(0.85), y, 1, 2, '#5a4030');
-  }
-  for (const share of [0.2, 0.45, 0.7]) block(along(share), 3, 1, wid - 6, '#2a2d34');
-}
-
-/**
- * Wrapped pallets of goods in two rows, strapped.
- * @param spr the painting context
- */
-function loadPallets(spr: SpriteCtx): void {
-  const { widthPx: wid, mid, block, along } = spr;
-  const pallet = along(0.1);
-  for (let index = 0; index < 8; index++) {
-    const start = along(0.06) + index * (pallet + 1);
-    const shade = index % 2 ? '#d9d6c8' : '#cfcab8';
-    for (const y of [4, mid + 1]) {
-      block(start, y, pallet, mid - 5, shade);
-      block(start, y, pallet, 1, SHINE);
-      block(start + Math.round(pallet / 2), y, 1, mid - 5, '#3a3d45');
-    }
-  }
-  block(along(0.05), mid, along(0.88), 1, '#2a2d34');
-  block(along(0.05), 2, along(0.88), 1, STEEL);
-  block(along(0.05), wid - 3, along(0.88), 1, STEEL);
-}
-
-/**
- * A 40 foot container: its corrugated roof, the door end at the tail with its locking bars, the
- * corner castings.
- * @param spr the painting context
- */
-function loadContainer(spr: SpriteCtx): void {
-  const { widthPx: wid, mid, block, along } = spr;
-  const from = along(0.04), length = along(0.9);
-  block(from, 2, length, wid - 4, '#a8431f');
-  for (let y = 3; y < wid - 3; y += 2) block(from, y, length, 1, '#8c3618');
-  block(from, 2, length, 1, '#c25a30');
-  for (const x of [from, from + length - 2]) {
-    for (const y of [2, wid - 4]) block(x, y, 2, 2, INK);
-  }
-  block(from, mid - 4, 1, 9, STEEL);
-  block(from + 2, mid, 1, 1, INK);
-  block(from + length - 1, 3, 1, wid - 6, '#6a2a12');
 }
 
 /**
@@ -146,22 +90,15 @@ function tanker(spr: SpriteCtx, liquid: TankLiquid): void {
 }
 
 /**
- * The timber trailer: a skeletal frame with two bolsters, a stack of logs lengthways (brown
- * rounds, pale cut ends), chained down.
+ * The timber trailer: a skeletal frame with two bolsters (its logs are pieces drawn one
+ * by one: deckpieces.ts).
  * @param spr the painting context
- * @param withLogs the logs are painted in (not when they are pieces drawn one by one)
  */
-function timberTrailer(spr: SpriteCtx, withLogs = true): void {
+function timberTrailer(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * (x < 1 || x > len - 2 ? 0.96 : 1));
   block(1, 3, len - 2, wid - 6, '#3a3d45');
   block(len - 3, 1, 3, wid - 2, '#9aa0a8');
-  for (let y = 3; withLogs && y < wid - 4; y += 3) {
-    block(along(0.05), y, along(0.82), 2, '#6a4a2c');
-    block(along(0.05), y, along(0.82), 1, '#8a6a42');
-    block(along(0.05), y, 1, 2, '#c9a46a');
-    block(along(0.87), y, 1, 2, '#c9a46a');
-  }
   for (const share of [0.12, 0.35, 0.58, 0.8]) block(along(share), 2, 1, wid - 4, '#2a2d34');
   block(along(0.88), mid - 2, 3, 5, INK);
 }
@@ -220,17 +157,6 @@ function carTransporter(spr: SpriteCtx, loaded: boolean): void {
 }
 
 /**
- * A flatbed's baked load.
- * @param spr the painting context
- * @param load the choice's load (pipes, pallets, else a container)
- */
-function paintFlatbedLoad(spr: SpriteCtx, load: string): void {
-  if (load === 'pipes') loadPipes(spr);
-  else if (load === 'pallets') loadPallets(spr);
-  else loadContainer(spr);
-}
-
-/**
  * Paints a cargo trailer: its body, its load, its tail.
  * @param spr the painting context
  * @param cargoId the physics/cargo.ts choice
@@ -242,17 +168,13 @@ export function paintCargoTrailer(spr: SpriteCtx, cargoId: string | undefined): 
   const baseId = bare ? cargoId!.slice(0, -BARE_SUFFIX.length) : cargoId;
   const choice = CARGO_CHOICES.find((entry) => entry.id === baseId);
   if (!choice) return false;
-  // (these loads are pieces drawn one by one over the bare deck: deckpieces.ts)
-  const pieces = !bare && DYNAMIC_CARGO.test(baseId || '');
-  if (bare) {
+  // (a flatbed's load is pieces drawn one by one over the bare deck: deckpieces.ts)
+  if (bare || choice.body === 'flatbed') {
     flatbedDeck(spr);
-  } else if (choice.body === 'flatbed') {
-    flatbedDeck(spr);
-    if (!pieces) paintFlatbedLoad(spr, choice.load);
   } else if (choice.body === 'box') {
     freightBox(spr);
   } else if (choice.body === 'haulage') {
-    timberTrailer(spr, !pieces);
+    timberTrailer(spr);
   } else if (choice.body === 'military') {
     militaryFlatbed(spr);
   } else if (choice.body === 'transporter') {

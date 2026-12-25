@@ -442,10 +442,6 @@ export function lampLevel(car: RenderCar, corner: number) {
 }
 
 /**
- * Whether the indicators are in the lit half of their blink (~1.5 Hz, wall clock).
- * @returns true while lit
- */
-/**
  * Whether a car's hazard lights are on: a crashed traffic car's (car.hazard), a car just reset's
  * (game/resethazard.ts: car.hazardUntil, wall-clock ms).
  * @param car the car

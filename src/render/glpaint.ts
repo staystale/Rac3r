@@ -8,7 +8,7 @@
 // tested at the texel centre, so they sit on the same world texel grid at every zoom. The layers
 // not moved here yet stay in the tiles, painted over a transparent background.
 import { TEX_M, TEX_PPM } from "./textures.ts";
-import { WET_GLSL } from "./glprogram.ts";
+import { WET_GLSL, buildProgram } from "./glprogram.ts";
 import { WEATHER } from "../world/weather.ts";
 import { trackCanvas } from '../core/memorybudget.ts';
 
@@ -181,30 +181,6 @@ const UNIFORMS = [
   'gridColour', 'glowRadius', 'glowInner', 'glowOuter', 'tex', 'palette', 'wet',
 ] as const;
 type Uniforms = Record<typeof UNIFORMS[number], WebGLUniformLocation | null>;
-
-/**
- * Compiles and links the painter's shader program.
- * @param webgl the WebGL2 context
- * @returns the program
- */
-function buildPaintProgram(webgl: WebGL2RenderingContext) {
-  const program = webgl.createProgram()!;
-  for (const [kind, source] of [[webgl.VERTEX_SHADER, VERTEX], [webgl.FRAGMENT_SHADER, FRAGMENT]] as
-      const) {
-    const shader = webgl.createShader(kind)!;
-    webgl.shaderSource(shader, source);
-    webgl.compileShader(shader);
-    if (!webgl.getShaderParameter(shader, webgl.COMPILE_STATUS)) {
-      throw new Error('ground paint shader: ' + webgl.getShaderInfoLog(shader));
-    }
-    webgl.attachShader(program, shader);
-  }
-  webgl.linkProgram(program);
-  if (!webgl.getProgramParameter(program, webgl.LINK_STATUS)) {
-    throw new Error('ground paint program: ' + webgl.getProgramInfoLog(program));
-  }
-  return program;
-}
 
 /**
  * The unit quad of the painter's program.
@@ -413,7 +389,7 @@ function patchBox(view: PaintView, patch: GroundPatch) {
 export function createGlPaint(webgl: WebGL2RenderingContext,
     parseColour: (colour: string) => number[]) {
   let program: WebGLProgram;
-  try { program = buildPaintProgram(webgl); } catch { return null; }
+  try { program = buildProgram(webgl, VERTEX, FRAGMENT, 'ground paint'); } catch { return null; }
   const vao = buildPaintQuad(webgl, program);
   const uniforms = {} as Uniforms;
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);

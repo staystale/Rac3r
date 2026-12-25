@@ -217,44 +217,6 @@ function barrel(paint: Paint, frame: Frame, liquid: TankLiquid): void {
   deckBand(paint, frame, 0x5a5f69);
 }
 
-/** A container: corrugations, its rear doors, twist-lock castings. */
-function container(paint: Paint, frame: Frame): void {
-  const left = colOf(frame, 0.04), wide = colOf(frame, 0.91);
-  const top = rowOf(frame, 3.85), tall = rowOf(frame, DECK_M) - top;
-  paint(left, top, wide, tall, 0xa8431f);
-  for (let x = left; x < left + wide; x += 2) paint(x, top, 1, tall, 0x8c3618);
-  paint(left, top, wide, 1, 0xc25a30);
-  paint(left, top + tall - 1, wide, 1, 0x6a2a12);
-  paint(left, top, 2, tall, 0x6a2a12);
-  paint(left + 4, top + 2, 1, tall - 4, 0x4a1c0a);
-  for (const share of [0.04, 0.3, 0.64, 0.95]) paint(colOf(frame, share), top + tall - 2, 3, 3,
-      0x1c1e24);
-  deckBand(paint, frame, 0x8a8f98);
-}
-
-/** Strapped pipes: a silver barrel of tubes, the dark straps. */
-function pipes(paint: Paint, frame: Frame): void {
-  const top = rowOf(frame, 2.7), tall = rowOf(frame, DECK_M) - top;
-  paint(colOf(frame, 0.07), top, colOf(frame, 0.85), tall, 0x6f757e);
-  for (let y = top + 2; y < top + tall - 2; y += 4) paint(colOf(frame, 0.07), y, colOf(frame,
-      0.85), 1, 0xa9aeb6);
-  for (const share of [0.2, 0.45, 0.7]) paint(colOf(frame, share), top, 2, tall, 0x2a2d34);
-  paint(colOf(frame, 0.07), top, 1, tall, 0x5a4030);
-  paint(colOf(frame, 0.92), top, 1, tall, 0x5a4030);
-  deckBand(paint, frame, 0x8a8f98);
-}
-
-/** Wrapped pallets: pale wrapped blocks with a strap and seams between. */
-function pallets(paint: Paint, frame: Frame): void {
-  const top = rowOf(frame, 3.0), tall = rowOf(frame, DECK_M) - top, step = colOf(frame, 0.1) + 1;
-  for (let bay = 0, x = colOf(frame, 0.06); x < colOf(frame, 0.93) - 2; bay++, x += step) {
-    paint(x, top, step - 1, tall, bay % 2 ? 0xd9d6c8 : 0xcfcab8);
-    paint(x + Math.round(step / 2), top, 1, tall, 0x3a3d45);
-  }
-  paint(colOf(frame, 0.06), top + tall * 0.5, colOf(frame, 0.87), 1, 0x2a2d34);
-  deckBand(paint, frame, 0x8a8f98);
-}
-
 /** A freight box: white panels, ribs, a blue stripe, vents. */
 function freightBox(paint: Paint, frame: Frame): void {
   const top = rowOf(frame, 4.0), tall = rowOf(frame, DECK_M) - top;
@@ -266,19 +228,6 @@ function freightBox(paint: Paint, frame: Frame): void {
       0xbcd6e8);
   paint(0, top, frame.len, 1, 0x8a9099);
   deckBand(paint, frame, 0x5a5f69);
-}
-
-/** A timber trailer: bark-striped logs between the bunks' dark posts. */
-function timber(paint: Paint, frame: Frame): void {
-  const top = rowOf(frame, 3.1), tall = rowOf(frame, DECK_M) - top;
-  paint(colOf(frame, 0.1), top, colOf(frame, 0.8), tall, 0x6a4a2c);
-  for (let y = top + 1; y < top + tall - 1; y += 3) paint(colOf(frame, 0.1), y, colOf(frame, 0.8),
-      1, 0x8a6a42);
-  for (const share of [0.12, 0.35, 0.58, 0.8]) paint(colOf(frame, share), top - 1, 2, tall + 1,
-      0x2a2d34);
-  paint(colOf(frame, 0.1), top, 1, tall, 0xc9a46a);
-  paint(colOf(frame, 0.9) - 1, top, 1, tall, 0xc9a46a);
-  deckBand(paint, frame, 0x3a3d45);
 }
 
 /** A tarpaulin over crates: olive, ribbed, hem along the bottom. */
@@ -504,11 +453,7 @@ function paintNamedCargo(paint: Paint, frame: Frame, spec: RenderCarSpec): void 
     case 'tanker-fuel': barrel(paint, frame, 'fuel'); break;
     case 'tanker-milk': barrel(paint, frame, 'milk'); break;
     case 'tanker-oil': barrel(paint, frame, 'oil'); break;
-    case 'flatbed-container': container(paint, frame); break;
-    case 'flatbed-pipes': pipes(paint, frame); break;
-    case 'flatbed-pallets': pallets(paint, frame); break;
     case 'box': freightBox(paint, frame); break;
-    case 'haulage-logs': timber(paint, frame); break;
     case 'military-tarp': tarp(paint, frame); break;
     // (the cars are the load's own pieces, drawn on the rolled body)
     case 'transporter-loaded': transporter(paint, frame, true); break;

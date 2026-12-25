@@ -11,6 +11,7 @@ import { bushAt, wearEpoch } from "../world/wear.ts";
 import { TEX_PPM } from "./textures.ts";
 import { SHADE_CELL_M, sampleHeights, shadeLevels, shadeTint } from "./tilesShade.ts";
 import { wrapTexels } from "./glpaint.ts";
+import { buildProgram } from "./glprogram.ts";
 import { addDropLooks, dropLooksOn } from './droplooks.ts';
 import { roadHeights } from './roadheight.ts';
 import type { PaintCamera } from "./glpaint.ts";
@@ -78,30 +79,6 @@ interface ShadeGrid {
   epoch: number;
   chunks: number;            // chunks computed so far (tools)
   ms: number;                // ms spent computing them (tools)
-}
-
-/**
- * Compiles and links the shade program.
- * @param webgl the WebGL2 context
- * @returns the program
- */
-function buildShadeProgram(webgl: WebGL2RenderingContext) {
-  const program = webgl.createProgram()!;
-  for (const [kind, source] of [[webgl.VERTEX_SHADER, VERTEX], [webgl.FRAGMENT_SHADER, FRAGMENT]] as
-      const) {
-    const shader = webgl.createShader(kind)!;
-    webgl.shaderSource(shader, source);
-    webgl.compileShader(shader);
-    if (!webgl.getShaderParameter(shader, webgl.COMPILE_STATUS)) {
-      throw new Error('hill shade shader: ' + webgl.getShaderInfoLog(shader));
-    }
-    webgl.attachShader(program, shader);
-  }
-  webgl.linkProgram(program);
-  if (!webgl.getProgramParameter(program, webgl.LINK_STATUS)) {
-    throw new Error('hill shade program: ' + webgl.getProgramInfoLog(program));
-  }
-  return program;
 }
 
 /**
@@ -238,7 +215,7 @@ function resetOnChange(grid: ShadeGrid) {
  */
 export function createGlShade(webgl: WebGL2RenderingContext) {
   let program: WebGLProgram;
-  try { program = buildShadeProgram(webgl); } catch { return null; }
+  try { program = buildProgram(webgl, VERTEX, FRAGMENT, 'hill shade'); } catch { return null; }
   const uniforms = {} as Uniforms;
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);
   const vao = webgl.createVertexArray();
