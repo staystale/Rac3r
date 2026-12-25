@@ -3,6 +3,7 @@ import { cutTapeAtSolids, tooTightForTape } from './tapefair.ts';
 import { looseSmallRocks } from './looserocks.ts';
 import { addSmallStones, moveStonesOffSolids } from './morestones.ts';
 import { spaceOutDressing } from './spaceout.ts';
+import { placeSpaced } from './placespaced.ts';
 import { crestSignPass } from './crestsigns.ts';
 import { trackDressingPass } from './trackdressing.ts';
 import { menuCatOf } from './levels/category.ts';
@@ -192,6 +193,15 @@ function isOnRoadLane(roads: Lane[], x: number, y: number): boolean {
   });
 }
 /**
+ * The test of a place on one of a level's road lanes (not its gravel traps).
+ * @param level the level
+ * @returns the test, of a world x and y
+ */
+export function laneTest(level: Level): (x: number, y: number) => boolean {
+  const roads = (level.lanes || []).filter((lane: Lane) => lane.out == null);
+  return (x, y) => isOnRoadLane(roads, x, y);
+}
+/**
  * Collect the tape runs: the old red spectator lines (removed from the barriers) and a run on
  * both sides of every corner.
  * @param level the level (barriers are filtered)
@@ -296,9 +306,10 @@ export function finishLevel(level: Level): Level {
   moveStonesOffSolids(level);
   // (it keeps clear of everything the passes above laid)
   addSmallStones(level);
-  // (last: what still stands in something else is moved out of it)
-  const roads = (level.lanes || []).filter((lane: Lane) => lane.out == null);
-  spaceOutDressing(level, (x, y) => isOnRoadLane(roads, x, y));
+  // (last: what still stands in something else, moved out of it: its place is in the table; only a
+  // stage just drawn from a seed has none, and gets its places here, as it is made)
+  if (level.gen && !level.fixed) spaceOutDressing(level, laneTest(level));
+  else placeSpaced(level);
   return level;
 }
 // the floor rectangle of the current level (S-B): LEVEL.bounds, else the square +-FLOOR

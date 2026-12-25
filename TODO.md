@@ -7,6 +7,7 @@
 - [ ] A damaged car's repair bill comes off the SELL offer
 - [ ] Two cars of one model: the garage button, and the next race uses the one picked
 - [ ] The home says RAIN until the rain stops
+- [ ] REFURB BATCH 2 (built 12-25, testlist refurbfix2): Killder's tyre walls, no tape or flags through bend boards on stages, ford sounds with a trailer, Flogger quicker
 - [ ] REFURB FIXES (built 12-24, testlist refurbfix): the gantry's lap, square hits, Stockholm's lamps and arrows, used tyres nearly worthless, F1 pit stop compulsory in rain too, dry lines last longer in a wet race
 - [ ] STABILITY AID (TCS on, built 12-24): MACAREN 720S GT3 or MERSHADY-AMG GT3 over 100 km/h: long bends without the engine cutting so much, quick lane changes still catchable
 - [ ] HITS (?hitpoint, built 12-24, owner's OK): rub along a lorry near its tail (you slide, no spin); hit a car on its rear wheel from the side (it spins, you hardly turn).

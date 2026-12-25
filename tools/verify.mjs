@@ -97,6 +97,7 @@ const checks = [
   ["stations by road", "tools/hwstationcheck.mjs", ["5", "4"], { STATIONFIX: "1" }],
   ["tyre symmetry", "tools/tyresymcheck.mjs", []],
   ["story events", "tools/storyeventscheck.mjs", []],
+  ["spaced dressing", "tools/spaceoutbake.mjs", ["check"]],
 ];
 const failedChecks = checks.filter(([name, script, args, env]) => !runPart(name, script, args, env))
   .map(([name]) => name);

@@ -700,6 +700,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'the side: it spins round, you hardly turn.',
     wrong: 'A light rub that spins you, a hard side hit that turns nobody, cars sticking '
       + 'together.' },
+  { id: 'refurbfix2', added: '2026-12-25', name: 'Refurb fixes, batch 2',
+    where: 'TEST MODE: Killder, any rally stage, Prescot Free; Story: Flogger',
+    try: 'Killder: tyre walls outside the two hairpins and the square, behind the bales. Stages: no '
+      + 'tape or flag through a bend board. Drive into water with a trailer: the splashes carry on. '
+      + 'Flogger opens and scrolls quicker.',
+    wrong: 'Tyres on the inside of a bend, a board on the road, a sound that never comes in.' },
   { id: 'refurbfix', added: '2026-12-24', name: 'Refurb fixes',
     where: 'TEST MODE: a race of 3+ laps; a highway run in GETAWAY STOCKHOLM',
     try: 'The start gantry shows your lap. Hit a barrel or crate square on: the car is straight. '

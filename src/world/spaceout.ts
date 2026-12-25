@@ -1,8 +1,9 @@
 // world/spaceout.ts - NO DRESSING STANDS IN OTHER DRESSING. A level's bales, boards, tape, flags
 // and stones are laid by passes that do not know each other's, so a tape post could stand in a bend
-// board and a flag inside a rock. The last pass of a level (world/load.ts finishLevel) moves the
-// small ones the least that clears the big ones, never nearer the road. What is left:
-// tools/overlapcheck.mjs.
+// board and a flag inside a rock. This moves the small ones the least
+// that clears the big ones, never nearer the road: once, in tools/spaceoutbake.mjs, whose table
+// the levels read (world/placespaced.ts), and as a stage is drawn from a seed (world/load.ts).
+// What is left: tools/overlapcheck.mjs.
 import { looseFootprint, looseRadius } from '../cones/looseradius.ts';
 import type { Disc } from '../cones/looseradius.ts';
 import { solidsFromProps } from './barriers.ts';
