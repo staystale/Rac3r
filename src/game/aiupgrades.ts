@@ -8,14 +8,20 @@
 // dampers, weight, toughness), QUALITY's faults, and the looks. Everywhere else -
 // TEST, any race with no spec - no random variation: the AI at their stock (a road version in a
 // rally / RX class at its rally build, its class's own spec: the road versions' step e, not this).
-// NO EVENT HAS A SPEC YET (the series come with Story): today no AI car varies.
+// NO EVENT HAS A SPEC YET (the series come with Story). A Story race may have its rivals' cars
+// upgraded by steps over stock (AiUp; owner 12-25: upgraded AI sets how hard an event is, in
+// proportion to your rep and your own car's build).
 import { lcg } from '../core/random.ts';
 import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } from
   '../carlevels.ts';
 import { steerLockOf } from '../levelspec.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
+import { shared } from './state.ts';
 import type { GameCar } from './state.ts';
+
+/** A field's upgrades: each car's steps over stock, and how many (from the front) have one more. */
+export interface AiUp { steps: number; ahead: number }
 
 /** An event's spec: the levels it allows, bottom and top, for the stats it limits. */
 export type EventSpec = Partial<Record<StatName, [number, number]>>;
@@ -66,6 +72,23 @@ function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
 }
 
 /**
+ * A car's levels some steps above its stock: ENGINE, SUSPENSION and DRIVETRAIN (ENGINE only as
+ * far as it gains power).
+ * @param carId the roster id
+ * @param steps the levels added
+ * @returns the levels, or null for a fixed-spec car
+ */
+export function stepUp(carId: string, steps: number): CarLevels | null {
+  const levels = stockLevels(carId);
+  if (!levels) return null;
+  const raised = (level: number) => Math.min(LEVEL_MAX, level + steps);
+  const powerOf = (engine: number) => levelMods(carId, { ...levels, engine }).power;
+  const engine = raised(levels.engine);
+  return { ...levels, engine: powerOf(engine) > powerOf(levels.engine) ? engine : levels.engine,
+    suspension: raised(levels.suspension), drivetrain: raised(levels.drivetrain) };
+}
+
+/**
  * An AI car's build for this race: its levels drawn and put on it when the race's event has a
  * spec (?aiupgrades); else none (its stock).
  * @param car the AI car
@@ -77,7 +100,9 @@ function applyAiLevels(car: GameCar, carId: string, levels: CarLevels): void {
 export function aiBuildFor(car: GameCar, carId: string, seed: number, index: number):
   CarLevels | null {
   const spec = raceSpec();
-  const levels = spec ? aiLevelsFor(carId, spec, seed, index) : null;
+  const field = shared.aiUp;
+  const steps = field ? field.steps + (index < field.ahead ? 1 : 0) : 0;
+  const levels = spec ? aiLevelsFor(carId, spec, seed, index) : steps ? stepUp(carId, steps) : null;
   if (levels) applyAiLevels(car, carId, levels);
   return levels;
 }

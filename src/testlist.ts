@@ -12,6 +12,10 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'elusive', added: '2026-12-25', name: 'Midnight Meetup, only at midnight (?elusive=1)',
+    where: 'Story, EVENTS, STREET RACES, from 23:45 to 00:15 on the game clock',
+    try: 'It heads the list, pays double, rivals rougher, upgraded as you are.',
+    wrong: 'Missing at midnight, on at any other time, or a paid race lost.' },
   { id: 'listorder', added: '2026-12-25', name: 'Tracks and cars listed in order',
     where: 'TEST MODE: each track type; GARAGE: step the CAR arrow through a class',
     try: 'Tracks: small and local at the top, big and foreign at the bottom, under headings. '

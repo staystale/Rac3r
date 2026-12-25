@@ -4,6 +4,7 @@
 //     (settings, renderer, hud, mode, started, acc ...), assigned in main.ts in boot order
 import type { DrivenRecord } from './drivenspot.ts';
 import type { PitBox } from '../world/pitlane.ts';
+import type { AiUp } from './aiupgrades.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Car, CarInput } from '../vehicle.ts';
@@ -97,6 +98,7 @@ export interface LaunchOpts {
   pits?: boolean;   // ?pitstops: the setup's PIT STOPS
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
+  aiUp?: AiUp;   // the field's upgrades (game/aiupgrades.ts)
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
   // ?storymoney: a Story event in an owned car (its tyre wear goes back on it; a highway run pays)
@@ -252,6 +254,7 @@ export interface Shared {
   // a Story championship round: the cars its grid is dealt from (several classes), and the seed
   // that deals it (so a RESTART meets the same field); null: the class and a random seed
   aiPool?: string[] | null; dealSeed?: number | null;
+  aiUp?: AiUp | null;   // the field's upgrades (game/aiupgrades.ts)
   trafficDensity: number;
   trafficStyle?: string;   // the highway traffic's presets joined by '+' (ai/trafficStyle.ts)
   // the Test Centre's learner traffic, 0..1 (the setup's TRAFFIC slider; unset: the

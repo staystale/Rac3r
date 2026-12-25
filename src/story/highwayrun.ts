@@ -276,7 +276,9 @@ export function gentleOf(sliders: { traffic: number; litter: number }, isAhead: 
 }
 
 /** The game clock as the offer reads it: the hour (0-24) and whether it is dark. */
-export interface ClockNow { hour: number; isNight: boolean }
+export interface ClockNow { hour: number; isNight: boolean;
+  day?: number;   // game days since the clock's start
+}
 // no clock (the node tests, the clock off): midday
 export const MIDDAY: ClockNow = { hour: 12, isNight: false };
 

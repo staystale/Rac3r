@@ -328,6 +328,11 @@ export const FIX = {
   // results settle through the ?storycosts screen (story/streetrace.ts, menu/storystreet.ts); the
   // AI racers also get everyday made-up names (drivernames.ts). Off, nothing changes
   streetraces: atLoad('streetraces') && atLoad('storymoney') && atLoad('storycosts'),
+  // ?elusive=1 (needs ?streetraces; owner 12-25): MIDNIGHT MEETUP is on every game night from
+  // 23:45 to 00:15 and always has a place in the list; higher pay, tougher rivals; races with
+  // hours of their own pay more the shorter those are (story/elusive.ts); off, it is dealt like
+  // any other race, inside its hours
+  elusive: atLoad('elusive'),
   // ?worldweather=1 (needs ?story=1; owner 12-24, "one consistent time / weather that changes and
   // progresses"): the UK weather is one function of the game clock (world/worldweather.ts: spells
   // of six game hours dealt from the season's odds, easing in); a Story event at home starts in it

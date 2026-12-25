@@ -21,6 +21,7 @@ import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { ClockNow, HighwayVersion, LengthRow, RunPay } from './highwayrun.ts';
 import type { CarLevels } from '../carlevels.ts';
+import type { AiUp } from '../game/aiupgrades.ts';
 import { carOfModel } from './save.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
@@ -47,6 +48,8 @@ export const STREET_LENGTHS: LengthRow[] = [
 const FEE_LOW = 0.1, FEE_HIGH = 0.15, FEE_MIN = 10;
 // the share of the winner's prize the last PAID place gets ("very little", owner 12-23)
 const LAST_PAID_SHARE = 0.08;
+// ?elusive: the pay of a race that is on for at most this many game hours, times this (proposals)
+const SHORT_HOURS_PAY: [number, number][] = [[1, 2], [6, 1.25]];
 // pounds: prizes and fees round to this
 const MONEY_ROUND = 5;
 // the shares of offers whose class is one of a car you own's, any class, or open (owner 12-23:
@@ -55,7 +58,9 @@ const OWNED_SHARE = 0.6, OPEN_SHARE = 0.12;
 
 /** A street race's character: its name and mood, and for one named after a time of day the hours
  * it is offered, [from, until] (past midnight when from is the later). */
-interface StreetMood { name: string; mood: string; style?: string; hours?: [number, number] }
+export interface StreetMood { name: string; mood: string; style?: string; hours?: [number, number];
+  elusive?: boolean;   // ?elusive: always on in its hours, never dealt (story/elusive.ts)
+}
 
 // the names offered, in a chain by the slot's seed; short for the bank line "Street race - NAME"
 export const STREET_MOODS: StreetMood[] = [
@@ -85,7 +90,7 @@ export const STREET_MOODS: StreetMood[] = [
   { name: 'ESTUARY ESCAPE', mood: 'THE BRIDGE IS THE FINISH' },
   { name: 'CAR BOOT CLASSIC', mood: 'ENTRY IS A FIVER AND A DREAM', style: 'Dslow' },
   { name: 'MIDNIGHT MEETUP', mood: 'FOLLOW THE ONE WITH THE EXHAUST', style: 'Mquick+Dfast',
-    hours: [23.75, 0.25] },
+    hours: [23.75, 0.25], elusive: true },
   { name: 'PORTSIDE PRIZE', mood: 'CONTAINERS AS FAR AS YOU CAN SEE', style: 'Mrig' },
   { name: 'BARGAIN BASEMENT', mood: 'CHEAP CARS, DEAR PRIDE' },
   { name: 'THE LOCAL HEROES', mood: 'EVERYONE KNOWS EVERYONE' },
@@ -112,6 +117,8 @@ export interface StreetVersion extends HighwayVersion {
   rampRep: number;   // the rep its field and pay were dealt at (?careerramp)
   tune?: AiTune;   // ?careerramp: the field's dials, the career ramp's
   repLadder: number[];   // rep by place, for every place of the field
+  elusive?: boolean;   // ?elusive: a short-lived race (story/elusive.ts)
+  upgraded?: AiUp;   // the rivals' upgrades
 }
 
 /**
@@ -148,14 +155,32 @@ export function rampRepOf(save: StorySave, key: number): number {
  * @param key the offer's key
  * @param diff the difficulty, 0..4
  * @param rivals the cars against you
+ * @param bonus the pay is multiplied by this
  * @returns the fields it changes
  */
-function rampPart(save: StorySave, key: number, diff: number, rivals: number) {
+function rampPart(save: StorySave, key: number, diff: number, rivals: number, bonus: number) {
   const rampRep = rampRepOf(save, key), tune = rampTune(diff, rampRep, key);
   const words = fieldWords(diff, tune, rivals, key), pay = payoutOf(rampRep, rivals + 1);
+  const ladder = bonus === 1 ? pay.ladder
+    : pay.ladder.map((prize) => Math.round(prize * bonus / MONEY_ROUND) * MONEY_ROUND);
   return { rampRep, tune, skill: tune.skill, tier: words.skill + ' · ' + words.style,
     paidPlaces: pay.paid, paidKind: (pay.paid >= rivals + 1 ? 'all' : 'half') as PaidKind,
-    ladder: pay.ladder, pay: pay.ladder[0] };
+    ladder, pay: ladder[0] };
+}
+
+/**
+ * A race whose rivals are more aggressive than its deal, its words to match.
+ * @param version the race
+ * @param more added to the aggression dial
+ * @param diff the save's difficulty
+ * @returns the race
+ */
+export function rougher(version: StreetVersion, more: number, diff: StoryDiff):
+StreetVersion {
+  if (!version.tune) return version;
+  const tune = { ...version.tune, aggression: Math.min(1, version.tune.aggression + more) };
+  const words = fieldWords(Math.max(0, DIFFS.indexOf(diff)), tune, version.rivals, version.key);
+  return { ...version, tune, tier: version.tier.split(' · ')[0] + ' · ' + words.style };
 }
 
 /**
@@ -276,6 +301,26 @@ const isWithin = (hour: number, [from, until]: [number, number]): boolean => (fr
   ? hour >= from && hour < until : hour >= from || hour < until);
 
 /**
+ * The hours a stretch of the day has left.
+ * @param hour 0-24
+ * @param hours [from, until]
+ * @returns hours until it ends, 0 outside it
+ */
+export const hoursLeft = (hour: number, hours: [number, number]): number =>
+  (isWithin(hour, hours) ? (hours[1] - hour + 24) % 24 : 0);
+
+/**
+ * ?elusive: what a race's pay is multiplied by - the shorter its hours the more (owner 12-25).
+ * @param mood the race's character
+ * @returns the factor (1 for a race that is on all day)
+ */
+export function bonusOf(mood: StreetMood): number {
+  if (!FIX.elusive || !mood.hours) return 1;
+  const long = (mood.hours[1] - mood.hours[0] + 24) % 24;
+  return SHORT_HOURS_PAY.find(([most]) => long <= most)?.[1] ?? 1;
+}
+
+/**
  * The race's character: the one drawn, or the next in the list that suits the hour (its own hours;
  * no drunk drivers in the hours that have none: ai/trafficLife.ts).
  * @param drawn the place drawn in STREET_MOODS
@@ -284,7 +329,8 @@ const isWithin = (hour: number, [from, until]: [number, number]): boolean => (fr
  */
 export function moodFrom(drawn: number, hour: number): StreetMood {
   const inTurn = [...STREET_MOODS.slice(drawn), ...STREET_MOODS.slice(0, drawn)];
-  return inTurn.find((each) => (!each.hours || isWithin(hour, each.hours))
+  return inTurn.find((each) => !(FIX.elusive && each.elusive)
+    && (!each.hours || isWithin(hour, each.hours))
     && (each.style !== 'Ddrift' || areDrunksOut(hour))) ?? inTurn[0];
 }
 
@@ -298,11 +344,27 @@ export function moodFrom(drawn: number, hour: number): StreetMood {
  */
 export function streetVersionOf(nowMs: number, slot: number, save: StorySave, now: ClockNow):
 StreetVersion {
-  const { key, expires } = offerTiming(nowMs, slot);
+  return offerOf(offerTiming(nowMs, slot), save, now);
+}
+
+/**
+ * A race drawn from an offer's key.
+ * @param offer the offer: its key, when it ends, and its character (none: drawn)
+ * @param offer.key the key
+ * @param offer.expires ms since 1970
+ * @param offer.mood the character
+ * @param save the save (difficulty, rep, cars)
+ * @param now the game clock now
+ * @returns the version
+ */
+export function offerOf(offer: { key: number; expires: number; mood?: StreetMood },
+  save: StorySave, now: ClockNow): StreetVersion {
+  const { key, expires } = offer;
   const finished = stateOf(save).done.filter((each) => each === key).length;
   const random = seededRandom((Math.imul(key + 7, 0xc2b2ae35) ^ Math.imul(finished + 1,
     0x85ebca6b)) >>> 0);
-  const mood = moodFrom(Math.floor(random() * STREET_MOODS.length), now.hour);
+  const drawnMood = moodFrom(Math.floor(random() * STREET_MOODS.length), now.hour);
+  const mood = offer.mood ?? drawnMood, bonus = bonusOf(mood);
   const length = pickLength(random, save.rep, STREET_LENGTHS);
   const rivals = RIVALS_MIN + Math.floor(random() ** 1.6 * (RIVALS_MAX - RIVALS_MIN + 1));
   const field = rivals + 1, kindPick = random();
@@ -315,7 +377,7 @@ StreetVersion {
   const spread = 0.9 + 0.2 * random(), feeShare = FEE_LOW + (FEE_HIGH - FEE_LOW) * random();
   const prize = Math.round((PRIZE_FLAT + PRIZE_PER_KM * length) * (1 + FIELD_PAY * (rivals
     - RIVALS_MIN)) * (now.isNight ? 1 + NIGHT_PAY : 1) * DIFF_PAY[save.diff]
-    * (1 + Math.max(0, save.rep) / REP_PER_BASE) * spread
+    * (1 + Math.max(0, save.rep) / REP_PER_BASE) * spread * bonus
     / MONEY_ROUND) * MONEY_ROUND;
   const diff = Math.max(0, DIFFS.indexOf(save.diff));
   const skill = streetTune(diff, save.rep).skill;
@@ -332,7 +394,7 @@ StreetVersion {
     specIndex: specClass ? CAR_CLASSES.indexOf(specClass) : -1, skill, repLadder,
     rampRep: save.rep };
   if (!FIX.careerramp) return made;
-  const ramped = { ...made, ...rampPart(save, key, diff, rivals) };
+  const ramped = { ...made, ...rampPart(save, key, diff, rivals, bonus) };
   return { ...ramped, fee: Math.max(FEE_MIN, Math.round(ramped.pay * feeShare / MONEY_ROUND)
     * MONEY_ROUND) };
 }

@@ -12,7 +12,9 @@ import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { clockNow } from '../story/hwclock.ts';
 import { litterWords, trafficWords } from '../story/highwayrun.ts';
-import { specReason, stateOf, streetOffers, streetTune, takeFee } from '../story/streetrace.ts';
+import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts';
+import { racesNow } from '../story/elusive.ts';
+import { everySecond } from './pauseclock.ts';
 import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
@@ -29,7 +31,7 @@ const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];
 /** @returns the offers standing now (none without a save) */
 function offers(): StreetVersion[] {
   const save = storyStore().save;
-  return save ? streetOffers(Date.now(), save, clockNow()) : [];
+  return save ? racesNow(Date.now(), save, clockNow()) : [];
 }
 
 /**
@@ -106,6 +108,15 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
     if (tag && text) text.appendChild(tag);
   }
   addButton(menu, panel, '◀ BACK', back);
+  // (the list changes under you as a race's time comes or goes)
+  const keysOf = (races: StreetVersion[]) => races.map((each) => each.key).join();
+  const shown = keysOf(list);
+  everySecond(() => {
+    if (!panel.isConnected) return false;
+    if (keysOf(offers()) === shown) return true;
+    showStreetOffers(menu, back);
+    return false;
+  });
 }
 
 /**
@@ -127,6 +138,7 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
     traffic: version.traffic, litter: version.litter, finish: version.finishCode, time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
+    aiUp: version.upgraded,
     story: { carUid: car.id, version } });
   return true;
 }

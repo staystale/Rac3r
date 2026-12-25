@@ -20,6 +20,8 @@ import { finishOf, finishLabel } from '../src/highway/finish.ts';
 import * as R from '../src/story/runcosts.ts';
 import * as K from '../src/story/repairbill.ts';
 import * as Q from '../src/story/streetrace.ts';
+import { racesNow, rivalBuilds } from '../src/story/elusive.ts';
+import { FIX } from '../src/core/fixes.ts';
 import * as Pay from '../src/story/payout.ts';
 import * as Ramp from '../src/story/careerramp.ts';
 import { tuneOf } from '../src/ai/tune.ts';
@@ -1034,6 +1036,51 @@ check('street: a car of another class is told so (too quick / below / needs the 
   Q.specReason(Q.streetVersionOf(atSlot(1), 0, streetSave('game', 0), DAYNOW), 'hatch-fwd', hatchLevels) !== '' || !!quick);
 check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0], specIndex: -1, spec: '' }, 'hatch-fwd',
   hatchLevels) === '');
+// ?elusive: MIDNIGHT MEETUP on every night, 23:45-00:15 only, always in the list, paid double
+{
+  const wasOn = [FIX.elusive, FIX.careerramp];
+  [FIX.elusive, FIX.careerramp] = [true, true];
+  const at = (day, hour, isNight = hour < 7 || hour > 17) => ({ day, hour, isNight });
+  const meet = (list) => list.find((each) => each.name === 'MIDNIGHT MEETUP');
+  let always = true, never = true, three = true, first = true;
+  for (let day = 0; day < 60; day++) for (let slot = 0; slot < 3; slot++) {
+    for (const now of [at(day, 23.76), at(day + 1, 0), at(day + 1, 0.24)]) {
+      const list = racesNow(atSlot(day * 3 + slot), specSave, now);
+      always &&= !!meet(list); first &&= list[0] === meet(list); three &&= list.length === 3;
+    }
+    for (let hour = 0.26; hour < 23.75; hour += 0.7) {
+      never &&= !meet(racesNow(atSlot(day * 3 + slot), specSave, at(day, hour)));
+    }
+  }
+  check('elusive: MIDNIGHT MEETUP heads the three races on every night, 23:45 to 00:15', always && first && three);
+  check('elusive: it is never on at another time', never);
+  const night = racesNow(atSlot(5), specSave, at(9, 23.8)), one = meet(night);
+  const after = meet(racesNow(atSlot(5) + 30000, specSave, at(10, 0.1)));
+  check('elusive: the same race before and after midnight, another the next night', one.key === after.key
+    && one.km === after.km && one.rivals === after.rivals && meet(racesNow(atSlot(5), specSave, at(10, 23.8))).key !== one.key);
+  check('elusive: it pays double', Math.abs(one.pay / Pay.payoutOf(specSave.rep, one.rivals + 1).ladder[0] - 2) < 0.02);
+  check('elusive: it fits the car at home; little traffic; rougher rivals', Q.specReason(one, 'hatch-fwd', hatchLevels) === ''
+    && one.traffic <= 0.3 && one.tune.aggression > Ramp.rampTune(1, specSave.rep, one.key).aggression + 0.1);
+  console.log('elusive:', one.name, one.km + ' km', one.rivals + ' rivals', one.tier, 'fee', one.fee, 'win', one.pay,
+    'traffic', one.traffic, 'class', one.spec, 'upgraded', JSON.stringify(one.upgraded));
+  const stock = { carId: 'hatch-fwd', levels: hatchLevels }, built = { carId: 'hatch-fwd', levels: { ...hatchLevels,
+    engine: hatchLevels.engine + 3, suspension: hatchLevels.suspension + 3, drivetrain: hatchLevels.drivetrain + 3 } };
+  const table = [0, 250, 500, 1000].map((rep) => [rivalBuilds(rep, stock, 9), rivalBuilds(rep, built, 9)]);
+  console.log('elusive: rivals by rep 0/250/500/1000, stock car then built +3:', JSON.stringify(table));
+  check('elusive: rivals\' upgrades grow with rep up to your own build', table.every(([plain]) => plain.steps === 0)
+    && table[0][1].steps === 0 && table[3][1].steps === 3 && table[0][0].ahead === 1 && table[3][0].ahead === 3);
+  const paidSave = structuredClone(specSave); paidSave.money = 9999;
+  Q.takeFee(paidSave, one);
+  check('elusive: paid for, it stays till sunrise and no longer', !!meet(racesNow(atSlot(5), paidSave, at(10, 3)))
+    && !meet(racesNow(atSlot(5), paidSave, at(10, 9))));
+  Q.payStreet(paidSave, one, 1);
+  check('elusive: once raced it is gone for the night', !meet(racesNow(atSlot(5), paidSave, at(10, 0.1))));
+  const full = structuredClone(specSave); full.money = 99999;
+  for (const each of racesNow(atSlot(5), full, at(9, 20))) Q.takeFee(full, each);
+  const all = racesNow(atSlot(5), full, at(9, 23.8));
+  check('elusive: races you paid for are kept beside it', !!meet(all) && all.length === 4);
+  [FIX.elusive, FIX.careerramp] = wasOn;
+}
 // the sticker editor (?stickers): the data, the looks text, and the Story's unlock hook
 T.setStickersOn(true);
 const worn = { bonnet: 'castrait', roof: 'gulp', doors: 'fjord', windscreen: 'nope', hat: 'ron' };

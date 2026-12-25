@@ -358,6 +358,7 @@ function worldPlan(levelId: string, isStory: boolean): WeatherPlan | null {
 function setFieldDeal(opts: LaunchOpts): void {
   shared.aiPool = opts.aiPool ?? null;
   shared.dealSeed = opts.dealSeed ?? null;
+  shared.aiUp = opts.aiUp ?? null;
 }
 
 /**
