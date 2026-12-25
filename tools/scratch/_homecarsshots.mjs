@@ -43,6 +43,8 @@ for (const [width, height] of [[390, 844], [844, 390]]) for (const count of COUN
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+  // (?flyfields: the menu is up before the camera has landed)
+  await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(4000);
   await page.addStyleTag({ content: '#menu .htap { outline: 2px solid #ff2d55 !important; }' });
   const report = await page.evaluate(() => {
