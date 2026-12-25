@@ -46,6 +46,8 @@ still applies to every row. A GUESS is marked.
 13. SCALE (12-21 STORY SPREAD): about 120-150 races; venues are REUSED by different championships. Built
     "one by one, mostly as rules: which cars, limits" (12-13 THE ROAD AND STORY RULES, req 149).
 
+14. RETRY AND RE-ENTRY (12-25, owner): RETRY is one race at a time (the round never happened); an ACCEPTED round is locked in for good, with no restart of the whole championship. After the last round entering again is a new entry: fee paid again at HALF, half prizes and bonus (settles C1 and C6: the bonus is halved too). LOCAL RALLIES and CLUB RALLYCROSS need the ARDS licence and no rep (settles C3); built in story/events.ts (data and lock only).
+
 CONTRADICTIONS (both quotes; not settled):
 - C1 fee repeat. 12-21 REP SCALE: "paid ONCE per event, never again unless Story is restarted" (also 12-08:
   "entry paid once ... unless Story restarts"). 12-24: "season-2 fee half" and story-events-table s4 "Season 2+:

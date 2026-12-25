@@ -324,7 +324,11 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
 function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
   again: () => void) {
   addCostLines(panel, act.costs!.settlement());
-  addCostButtons(menu, panel, act.costs!, { leave: () => menu.homeBack!('home'),
+  const eventId = act.costs!.eventId;
+  addCostButtons(menu, panel, act.costs!, { leave: () => {
+    menu.eventCard = eventId ?? null;
+    menu.homeBack!(eventId ? 'event' : 'home');
+  },
     retry: act.noRestart ? null : () => {
       hideMenu(menu);
       act.restart();
@@ -433,6 +437,10 @@ function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   }
   startJingleIfAsked(grid, act);
   addResultsNotes(panel, flow, racers);
+  if (act.costs) {
+    addCostsAndButtons(menu, panel, act, () => showResultsTable(menu, flow, act));
+    return;
+  }
   addRepairsLine(panel, racers);
   addResultsButtons(menu, panel, act);
 }

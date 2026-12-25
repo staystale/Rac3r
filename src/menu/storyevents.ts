@@ -11,6 +11,7 @@ import { storyStore } from '../story/store.ts';
 import {
   EVENTS, bracketWords, eventMoney, fitsEvent, lapsOf, lockReasonOf, mixWords, poolOf,
 } from '../story/events.ts';
+import { showSeriesCard } from './eventcard.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import { ROSTER } from '../cars.ts';
@@ -146,6 +147,23 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
 }
 
 /**
+ * Opens an event's card again (back from a round's results): its type's list is the card's BACK.
+ * @param menu the menu context
+ * @param eventId the event
+ * @param back EVENTS again
+ */
+export function openEventCard(menu: Menu, eventId: string, back: () => void): void {
+  const event = EVENTS.find((each) => each.id === eventId);
+  const group = GROUPS.find((each) => event && each.kinds.includes(event.kind));
+  if (!event || !group) {
+    back();
+    return;
+  }
+  const list = EVENTS.filter((each) => group.kinds.includes(each.kind));
+  showEventDetail(menu, event, () => showEventGroup(menu, group, list, back));
+}
+
+/**
  * One fact row whose label stays on one line (the value wraps instead).
  * @param box the facts list
  * @param name the label
@@ -199,6 +217,10 @@ function addMoneyFacts(box: HTMLElement, event: StoryEvent, rep: number): void {
  * @param back EVENTS again
  */
 export function showEventDetail(menu: Menu, event: StoryEvent, back: () => void): void {
+  if (event.kind === 'circuit') {
+    showSeriesCard(menu, event, back);
+    return;
+  }
   const panel = pane(menu, true), save = storyStore().save, car = carToDrive();
   addElement(panel, 'h2', event.name);
   addElement(panel, 'div', event.mood, 'sub');

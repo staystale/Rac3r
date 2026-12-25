@@ -100,6 +100,18 @@ export function atLoad(name: string): boolean {
     || envValue(name.toUpperCase()) === '1';
 }
 
+/**
+ * A whole number read as the page loads (?name=5, or NAME=5 for the node tools), 0 when absent.
+ * @param name the parameter
+ * @returns the number, 0 or more
+ */
+function numberAtLoad(name: string): number {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const text = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  return Math.max(0, Math.floor(Number(text) || 0));
+}
+
 /** The switches under test, all off on the plain link. */
 export const FIX = {
   // ?moreclimbs=1 (owner 12-25, more road hill climbs): three more English hill climbs at full
@@ -528,4 +540,12 @@ export const FIX = {
   // ?hitpoint=1: a car-to-car hit turns both cars from where they really touch (physics/
   // contactpoint.ts); off, from halfway between their middles, which is metres out beside a lorry
   hitpoint: atLoad('hitpoint'),
+  // ?ards=1 (TEST ONLY, needs ?storyevents=1; the ARDS licence is not built yet): the events'
+  // lock treats the ARDS race licence as held, so the circuit championships can be raced in a
+  // normal save; the rep locks and every other lock are unchanged; off, ARDS is never held
+  ards: atLoad('ards'),
+  // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
+  // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
+  // of story/events.ts lapsOf
+  evlaps: numberAtLoad('evlaps'),
 };

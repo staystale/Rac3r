@@ -15,6 +15,7 @@ import { bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShownCar, shownCa
   switchHomeCar } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
+import { openEventCard } from './storyevents.ts';
 import { startHome } from '../story/homes.ts';
 import { markBackedOut } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
@@ -67,8 +68,12 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     // (a test drive's way out is its advert, not the home)
     const advert = menu.testDriveBack;
     menu.testDriveBack = null;
+    const card = menu.eventCard;
+    menu.eventCard = null;
     comeHome(menu, advert ?? (() => (dest === 'licences'
-      ? showLicences(menu, ways(menu)) : renderHome(menu))), false);
+      ? showLicences(menu, ways(menu)) : dest === 'event' && card
+        ? openEventCard(menu, card, () => showEvents(menu, ways(menu))) : renderHome(menu))),
+    false);
   };
   comeHome(menu, () => renderHome(menu));
 }

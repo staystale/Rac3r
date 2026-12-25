@@ -19,7 +19,10 @@ export interface PauseActions {
 }
 
 /** A Story run's costs for the results (?storycosts): the settlement now, and ACCEPT. */
-export interface StoryCosts { name: string; settlement: () => Settlement; accept: () => void }
+export interface StoryCosts {
+  name: string; settlement: () => Settlement; accept: () => void;
+  eventId?: string;   // a championship round: ACCEPT goes back to that series' card
+}
 
 /** The session's actions for the results screens (game/menuflow.ts stepResults). */
 export interface ResultsActions {

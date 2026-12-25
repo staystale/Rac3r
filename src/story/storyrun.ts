@@ -133,11 +133,14 @@ export function noteStoryFine(fine: Fine): boolean {
  * @param end how it ended
  * @param damage the car's damage fields
  * @param place a street race's finishing place, 1-based (0: none)
+ * @param rivalPlaces a championship round: each rival's place by driver slot
  */
-export function endStoryRunAs(end: RunEnd, damage: DamageRead, place = 0): void {
+export function endStoryRunAs(end: RunEnd, damage: DamageRead, place = 0,
+  rivalPlaces: number[] = []): void {
   if (!FIX.storycosts || !current || current.ended) return;
   noteStoryDamage(damage);
   current.ledger.place = place;
+  current.ledger.rivalPlaces = rivalPlaces;
   current.ended = end;
 }
 

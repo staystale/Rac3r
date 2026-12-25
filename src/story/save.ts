@@ -8,6 +8,8 @@ import { cleanStickers } from '../stickers.ts';
 import type { CarStickers } from '../stickers.ts';
 import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
+import { toEvents } from './eventsave.ts';
+import type { EventRecord } from './eventsave.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -108,6 +110,8 @@ export interface StorySave {
   hw?: { done: number[] };   // ?storymoney: the highway offers finished (story/highwayrun.ts key)
   // ?streetraces: the street offers finished and paid (story/streetrace.ts key)
   street?: { done: number[]; paid: number[]; dealt?: number[] };
+  // ?storyevents: the championships entered, by event id (story/eventsave.ts)
+  events?: Record<string, EventRecord>;
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
   stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
 }
@@ -523,11 +527,13 @@ export function sanitise(raw: unknown): StorySave | null {
  * @returns the fields that are present
  */
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
-  Pick<StorySave, 'street' | 'stickers' | 'front'> {
+  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
+  const events = toEvents(data.events);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
   return { ...(front.length ? { front } : {}),
-    ...(street ? { street } : {}), ...(stickers.length ? { stickers } : {}) };
+    ...(street ? { street } : {}), ...(events ? { events } : {}),
+    ...(stickers.length ? { stickers } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */

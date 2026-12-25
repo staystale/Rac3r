@@ -1,0 +1,234 @@
+// menu/eventcard.ts - A STORY CHAMPIONSHIP'S CARD AND ITS ROUNDS (?storyevents; story/eventrun.ts):
+// the series card (round n of m, each round's venue, your places and points, the standing, the
+// fee, prizes and bonus, SEASON 2 · HALF PAY, START ROUND n) in the street race cards' style, and
+// the launcher of one CIRCUIT round: the fee once, then menu.api.launch in your owned car against
+// the event's own pool, the laps from story/events.ts, the field dealt from event + season +
+// round. Nothing is drawn while driving.
+import { addButton, addElement } from './widgets.ts';
+import { hideMenu } from '../menu.ts';
+import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
+import { isCompactMenu } from './panelrow.ts';
+import { pane } from './storyscreens.ts';
+import { pounds } from './storystrip.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { isLocked } from '../story/runcosts.ts';
+import { setOnCar } from '../story/tyrebuy.ts';
+import { storyDress } from './storycars.ts';
+import { rampTune } from '../story/careerramp.ts';
+import { streetTune } from '../story/streetrace.ts';
+import { FIX } from '../core/fixes.ts';
+import { ROSTER } from '../cars.ts';
+import { LEVELS } from '../world/levels/index.ts';
+import { LAP_METRES } from '../world/levels/laplengths.ts';
+import {
+  bracketWords, fitsEvent, lapsOf, lockReasonOf, mixWords, poolOf,
+} from '../story/events.ts';
+import {
+  cardMoneyOf, dealSeedOf, eventVersionOf, nextSeasonOf, recordOf, standingOf, takeEventFee,
+} from '../story/eventrun.ts';
+import type { Menu } from '../menu.ts';
+import type { OwnedCar, StorySave } from '../story/save.ts';
+import type { StoryEvent } from '../story/events.ts';
+import type { EventRecord } from '../story/eventsave.ts';
+
+// the story difficulties in the AI's order (mobile .. real)
+const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];
+
+/**
+ * A venue's name for a card.
+ * @param venueId a level id
+ * @returns the name in capitals
+ */
+const venueName = (venueId: string): string => (LEVELS.find((level) => level.id === venueId)?.name
+  ?? venueId).toUpperCase();
+
+/**
+ * The laps of a round: the test switch ?evlaps when set, else the event's own.
+ * @param event the event
+ * @param venueId the round's level
+ * @returns laps
+ */
+export function roundLaps(event: StoryEvent, venueId: string): number {
+  return FIX.evlaps ? Math.min(10, FIX.evlaps) : lapsOf(event, venueId);
+}
+
+/**
+ * Whether a car may take part: the bracket and a car that owes nothing.
+ * @param event the event
+ * @param car the car
+ * @returns the reason it cannot, or ''
+ */
+function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
+  if (!car) return 'NEED A CAR';
+  if (isLocked(car)) return 'CAR DAMAGED';
+  return fitsEvent(event, car.carId, car.levels) ? '' : 'CAR NOT IN THIS BRACKET';
+}
+
+/**
+ * The AI dials of a round: the career ramp's (?careerramp) or the street races' plain rise, at
+ * the rep the field was dealt at.
+ * @param diff the difficulty, 0..4
+ * @param dealt the rep it was dealt at
+ * @param seed the round's seed
+ * @returns the dials
+ */
+const tuneOfRound = (diff: number, dealt: number, seed: number) => (FIX.careerramp
+  ? rampTune(diff, dealt, seed) : streetTune(diff, dealt));
+
+/**
+ * Launches the next round of a championship in the owned car, the fee taken first (once).
+ * @param menu the menu context
+ * @param event the event
+ * @param car the owned car
+ * @returns the round started (false: the fee could not be paid)
+ */
+function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
+  const save = storyStore().save;
+  if (!save || !takeEventFee(save, event)) return false;
+  autoSave();
+  const record = recordOf(save, event.id) as EventRecord, round = record.places.length;
+  const seed = dealSeedOf(event.id, record.season, round), venue = event.venues[round];
+  const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
+  hideMenu(menu);
+  menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
+    aiTune: tuneOfRound(diff, record.dealt, seed), laps: roundLaps(event, venue), time: null,
+    levels: car.levels, tyre: setOnCar(car).tyre,
+    livery: storyDress(menu, car.carId, car.id) ?? undefined,
+    aiPool: poolOf(event), dealSeed: seed,
+    story: { carUid: car.id, version: eventVersionOf(event, round, record) } });
+  return true;
+}
+
+/**
+ * One fact row whose label stays on one line (the value wraps instead).
+ * @param box the facts list
+ * @param name the label
+ * @param value the words
+ */
+function addRow(box: HTMLElement, name: string, value: string): void {
+  const label = addFact(box, name, value).previousElementSibling as HTMLElement;
+  label.style.whiteSpace = 'nowrap';
+  label.style.flexShrink = '0';
+}
+
+/**
+ * The rounds: each one's venue and laps, and for a round done its place and points.
+ * @param box the facts list
+ * @param event the event
+ * @param record the season's record
+ */
+function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  event.venues.forEach((venueId, index) => {
+    const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
+    const done = index < record.places.length, place = record.places[index];
+    const where = venueName(venueId) + ' · ' + (length ? Math.round(length) + ' M · ' : '')
+      + (laps > 1 ? laps + ' LAPS' : event.kind === 'circuit' ? '1 LAP' : 'ONE RUN');
+    const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + ' · ' + record.pts[index]
+      + ' PTS' : index === record.places.length ? ' · NEXT' : '';
+    addRow(box, 'ROUND ' + (index + 1), where + result);
+  });
+}
+
+/**
+ * The standing line: your points and rank once a round is done, the leader's points.
+ * @param box the facts list
+ * @param event the event
+ * @param record the season's record
+ */
+function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  if (!record.places.length) return;
+  const standing = standingOf(record, event);
+  addRow(box, 'STANDING', 'P' + standing.rank + ' OF ' + (event.rivals + 1) + ' · '
+    + standing.points + ' PTS · LEADER ' + standing.leader);
+}
+
+/**
+ * The money lines: the fee (paid or not), the prizes of a round and the series bonus.
+ * @param box the facts list
+ * @param save the save
+ * @param event the event
+ */
+function addMoney(box: HTMLElement, save: StorySave, event: StoryEvent): void {
+  const money = cardMoneyOf(save, event);
+  addRow(box, 'ENTRY', money.paid ? 'PAID FOR THIS SEASON' : pounds(money.fee)
+    + ' ONCE FOR THE SERIES');
+  addRow(box, 'PRIZE', 'A ROUND: 1ST ' + pounds(money.first) + ' · P' + money.places + ' '
+    + pounds(money.last));
+  addRow(box, 'BONUS', pounds(money.bonus) + ' ON THE LAST ROUND');
+}
+
+/**
+ * The words above the facts: the season, and the half pay of a re-run.
+ * @param record the record for the next race
+ * @param isNewSeason the last season was finished
+ * @returns the line
+ */
+function seasonWords(record: EventRecord, isNewSeason: boolean): string {
+  const season = 'SEASON ' + record.season + (record.season > 1 ? ' · HALF PAY' : '');
+  return isNewSeason ? 'SEASON ' + (record.season - 1) + ' DONE · NEXT: ' + season : season;
+}
+
+/**
+ * The series card of a circuit championship.
+ * @param menu the menu context
+ * @param event the event
+ * @param back EVENTS again
+ */
+export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void): void {
+  const save = storyStore().save, car = carToDrive(), compact = isCompactMenu();
+  const panel = pane(menu, true);
+  addElement(panel, 'h2', event.name);
+  addElement(panel, 'div', event.mood, 'sub');
+  if (!save) {
+    addButton(menu, panel, '◀ BACK', back);
+    return;
+  }
+  const old = recordOf(save, event.id), record = nextSeasonOf(save, event);
+  const isNewSeason = !!old && old.season < record.season;
+  addElement(panel, 'div', seasonWords(record, isNewSeason), 'sub');
+  const info = { save, event, car, record, isNewSeason };
+  // (a short wide screen: START and BACK above the facts, so they stay in view)
+  if (compact) addGo(menu, panel, info, back);
+  const facts = addElement(panel, 'div', '', 'picker');
+  if (compact) fitShortScreen(panel, facts);
+  addRounds(facts, event, isNewSeason ? old! : record);
+  addStanding(facts, event, isNewSeason ? old! : record);
+  addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
+  addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
+  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · ' + (carReason(event, car)
+    || 'FITS') : 'NONE');
+  addMoney(facts, save, event);
+  if (!compact) addGo(menu, panel, info, back);
+}
+
+/** What the go button needs. */
+interface GoInfo {
+  save: StorySave; event: StoryEvent; car: OwnedCar | undefined; record: EventRecord;
+  isNewSeason: boolean;
+}
+
+/**
+ * START ROUND n and BACK, the button blocked with its reason.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param info the save, event, car and record
+ * @param back EVENTS again
+ */
+function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): void {
+  const { save, event, car, record } = info, round = record.places.length;
+  const money = cardMoneyOf(save, event);
+  const locked = lockReasonOf(event, save.licences, save.rep);
+  const blocked = locked || carReason(event, car) || (!money.paid && save.money < money.fee
+    ? 'NEED ' + pounds(money.fee - save.money) : '');
+  if (!isCompactMenu()) {
+    addElement(panel, 'div', 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND '
+      + 'NEVER HAPPENED. REPAIRS ARE SETTLED WHEN YOU ACCEPT A ROUND; BETWEEN ROUNDS YOU MAY '
+      + 'REPAIR OR UPGRADE.', 'sub');
+  }
+  addGoRow(menu, panel, { text: (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
+    + 'START ROUND ' + (round + 1) + ' ▶',
+  run: () => {
+    if (car) startRound(menu, event, car);
+  }, blocked }, back);
+}

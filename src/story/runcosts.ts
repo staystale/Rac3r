@@ -8,6 +8,10 @@ import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
 import { isStreet, payStreet } from './streetrace.ts';
+import { isEvent, payEvent, planRound, standingOf } from './eventrun.ts';
+import { EVENTS } from './events.ts';
+import type { StoryEvent } from './events.ts';
+import type { EventVersion } from './eventrun.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
 import type { DamageRead } from './repairbill.ts';
 import type { HighwayVersion } from './highwayrun.ts';
@@ -41,12 +45,14 @@ export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; s
 export interface RunLedger {
   repairs: number; hurt: number[]; fines: Fine[]; stars: number;
   place: number;   // a street race's finishing place, 1-based (0: none)
+  // a championship round: each rival's place by driver slot (0: did not finish)
+  rivalPlaces: number[];
   timeS: number;   // ?hwbonus: the finish time from the green, seconds (0: not timed)
 }
 
 /** @returns a ledger with nothing on it */
 export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0,
-  place: 0, timeS: 0 });
+  place: 0, rivalPlaces: [], timeS: 0 });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -81,6 +87,13 @@ export interface Settlement {
   fineTotal: number;
   owed: number;   // what cannot be paid: the car is locked for it (0: it is paid)
   after: number;   // the money left once it is paid (or the money kept when it cannot be)
+  series?: Series;   // a championship round: the series' own lines
+}
+
+/** A championship round's lines: the series bonus, the points and the standing. */
+export interface Series {
+  round: number; rounds: number; season: number; place: number; points: number;
+  total: number; rank: number; bonus: number;
 }
 
 /**
@@ -108,6 +121,7 @@ function timingOf(version: HighwayVersion, ledger: RunLedger, end: RunEnd, prize
  */
 export function settlementOf(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   end: RunEnd): Settlement {
+  if (isEvent(version)) return eventSettlement(save, version, ledger, end);
   const street = isStreet(version) ? version : null;
   const prize = street ? street.ladder[ledger.place - 1] ?? 0 : version.pay;
   const timing = timingOf(version, ledger, end, prize);
@@ -125,6 +139,48 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   return { end, pay, loanShare, rep, ...timing,
     repairs: ledger.repairs, fines: ledger.fines, fineTotal,
     owed, after: owed ? money : money - cost };
+}
+
+/**
+ * A championship round's settlement: its prize and bonus, its rep, and the series lines.
+ * @param save the save
+ * @param version the round
+ * @param ledger the ledger
+ * @param end how it ended
+ * @returns the settlement
+ */
+function eventSettlement(save: StorySave, version: EventVersion, ledger: RunLedger,
+  end: RunEnd): Settlement {
+  const event = EVENTS.find((each) => each.id === version.eventId);
+  const plan = event ? planRound(save, event, version.round, ledger.place) : null;
+  const pay = end === 'finish' && plan ? plan.prize + plan.bonus : 0;
+  const loanShare = loanCut(save, pay);
+  const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
+  const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
+  const owed = cost > money ? cost : 0;
+  const series = event && plan ? seriesLines(save, event, version, ledger) : undefined;
+  return { end, pay, loanShare, rep: end === 'finish' && plan ? plan.rep : 0, bonus: 0,
+    timeS: 0, targetS: 0, repairs: ledger.repairs, fines: ledger.fines, fineTotal, owed,
+    after: owed ? money : money - cost, series };
+}
+
+/**
+ * The series lines of a round before it is paid: this round's points and the standing with them.
+ * @param save the save
+ * @param event the event
+ * @param version the round
+ * @param ledger the ledger (the places)
+ * @returns the lines
+ */
+function seriesLines(save: StorySave, event: StoryEvent, version: EventVersion,
+  ledger: RunLedger): Series {
+  // (the round is paid on a copy of the save, so the standing is exactly what ACCEPT will give)
+  const copy = structuredClone(save), plan = planRound(save, event, version.round, ledger.place);
+  const paid = payEvent(copy, event, version.round, ledger.place, ledger.rivalPlaces);
+  const after = standingOf(copy.events![event.id], event);
+  return { round: version.round + 1, rounds: version.rounds, season: plan.season,
+    place: ledger.place, points: paid.points, total: after.points, rank: after.rank,
+    bonus: paid.bonus };
 }
 
 /**
@@ -152,7 +208,8 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
   if (end === 'finish') {
-    if (isStreet(version)) payStreet(save, version, ledger.place);
+    if (isEvent(version)) acceptRound(save, version, ledger);
+    else if (isStreet(version)) payStreet(save, version, ledger.place);
     else payRun(save, version, ledger.timeS);
   }
   else save.rep = Math.max(0, save.rep + settled.rep);
@@ -168,6 +225,17 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
     payOut(save, fine.what, fine.amount);
   payOut(save, 'Repairs', ledger.repairs);
   return settled;
+}
+
+/**
+ * Pays an accepted championship round.
+ * @param save the save, changed in place
+ * @param version the round
+ * @param ledger the ledger (the places)
+ */
+function acceptRound(save: StorySave, version: EventVersion, ledger: RunLedger): void {
+  const event = EVENTS.find((each) => each.id === version.eventId);
+  if (event) payEvent(save, event, version.round, ledger.place, ledger.rivalPlaces);
 }
 
 /** @returns the car cannot race until its owed repairs are paid */

@@ -19,6 +19,7 @@ import { CLOCK, calendarAt, climateOf, startEventClock } from "../world/clock.ts
 import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
+import { isEvent } from '../story/eventrun.ts';
 import { acceptStoryRun, beginStoryRun, endStoryRun, settleStoryRun, storyRunNow,
   storySettlement } from '../story/storyrun.ts';
 import { saveRecords, doRestart, loadTyreWear, saveTyreWear } from './session.ts';
@@ -351,6 +352,15 @@ function worldPlan(levelId: string, isStory: boolean): WeatherPlan | null {
 }
 
 /**
+ * A Story championship round's field: the cars it is dealt from and the seed.
+ * @param opts the launch options
+ */
+function setFieldDeal(opts: LaunchOpts): void {
+  shared.aiPool = opts.aiPool ?? null;
+  shared.dealSeed = opts.dealSeed ?? null;
+}
+
+/**
  * Applies the setup options of a launch (road, AI, race, traffic, litter) before the restart.
  * @param levelId the level to launch
  * @param opts the launch options
@@ -365,6 +375,7 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   shared.race.on = !!opts.rx;
   shared.aiCarMode = opts.aiCars === 'class' ? 'class' : 'same';
   shared.aiTune = opts.aiTune || null;
+  setFieldDeal(opts);
   shared.raceLaps = Math.max(0, Math.min(10, (opts.laps ?? 0) | 0));
   shared.hwFinish = opts.finish ?? null;
   shared.trafficStyle = trafficStyleOfLaunch(opts);
@@ -717,6 +728,7 @@ function storyCostsOf(): StoryCosts | null {
   const run = storyRunNow();
   if (!FIX.storycosts || !run?.ended) return null;
   return { name: run.version.name, settlement: () => storySettlement()!,
+    eventId: isEvent(run.version) ? run.version.eventId : undefined,
     accept: () => {
       acceptStoryRun();
     } };

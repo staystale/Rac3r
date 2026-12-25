@@ -153,6 +153,16 @@ check('laps are 1-10 and money is whole and rising with the field', E.EVENTS.eve
 console.log('     laps: ' + E.EVENTS.filter((each) => each.kind === 'circuit').map((each) =>
   each.id + ' ' + E.lapsOf(each, each.venues[0])).join(', '));
 
+
+// championships: the ARDS test switch only lifts the ARDS lock, and a season 2 fee is half
+const cupEvent = E.EVENTS.find((each) => each.id === 'cheap-hatch-cup');
+check('ards: locked without a licence, rep still locked, ?ards lifts only the licence (see the child run)',
+  E.lockReasonOf(cupEvent, ['driving'], 50) === (process.env.ARDS === '1' ? '' : 'NEEDS ARDS RACE LICENCE')
+  && E.lockReasonOf(cupEvent, ['driving'], 0) !== undefined);
+const EVR = await import('../src/story/eventrun.ts');
+check('championship fee: half in season 2, whole in season 1',
+  EVR.seasonFeeOf(cupEvent, 30, 2) === Math.round(EVR.seasonFeeOf(cupEvent, 30, 1) / 2 / 5) * 5);
+
 // the street race spec ceiling: off and on, in child processes
 const run = (extra) => JSON.parse(spawnSync(process.execPath, ['--experimental-strip-types',
   '--no-warnings', SELF, 'dump'], { encoding: 'utf8', env: { ...process.env, ...extra },
