@@ -91,7 +91,7 @@ const toGarage = async (page) => {
   await page.waitForTimeout(3000);
   await press(page, /^GARAGE/);
 };
-const shot = (page, name) => page.screenshot({ path: `${OUT}tys-${name}-${orient}.png` });
+const shot = (page, name) => page.screenshot({ path: `${OUT}tys-${name}${process.env.TAG ? "-" + process.env.TAG : ""}-${orient}.png` });
 const waitScreen = (page) => page.waitForSelector('.tpn.bot button', { timeout: 60000 });
 
 /** What is wrong with the layout now: clipped text, overlaps, small buttons, things under a panel. */
