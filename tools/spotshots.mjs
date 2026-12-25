@@ -8,7 +8,10 @@ const outDir = repoRoot + 'shots/spotshots/'; mkdirSync(outDir, { recursive: tru
 const b = await launchBrowser();
 const p = await (await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2 })).newPage();
 p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
-for (const [lv, x, y, name] of [['thruston', -150, 0, 'inc-grass'], ['sandbox', 0, 0, 'inc-sandbox'], ['test-track', 30, 25, 'inc-gravelpad']]) {
+// (SPOTS=level:x:y:name,... picks others)
+const SPOTS = process.env.SPOTS?.trim().split(',').map((one) => one.split(':').map((part, at) => (at === 1 || at === 2 ? Number(part) : part)))
+  ?? [['thruston', -150, 0, 'inc-grass'], ['sandbox', 0, 0, 'inc-sandbox'], ['test-track', 30, 25, 'inc-gravelpad']];
+for (const [lv, x, y, name] of SPOTS) {
   await p.goto(srv.url + '/?pc=1&guide=0&level=' + lv); await p.mouse.click(400, 200); await p.waitForTimeout(2600);
   await p.evaluate(([x, y]) => { const c = window.__game.car; c.x = x; c.y = y; c.vx = 0; c.vy = 0; window.__game.renderer.snap(c); }, [x, y]);
   await p.waitForTimeout(600);
