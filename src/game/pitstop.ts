@@ -5,8 +5,8 @@
 // fuel).
 // CONFIRM & GO holds the car for the work - the jobs overlap, the longest counts; worse damage
 // takes longer - + 0.5 s, then the race start's GO lets you go; CANCEL leaves with nothing done.
-// The COMPULSORY STOP (owner 11-22: "one stop for fresh tyres"; F1 races, dry): not made, +30 s
-// at the finish (raceflow.ts addPenalty: car._pitPen).
+// The COMPULSORY STOP (owner 11-22: "one stop for fresh tyres"; F1 races, whatever the
+// weather): not made, +30 s at the finish (raceflow.ts addPenalty: car._pitPen).
 import { REFUEL_L_PER_S, addFuel, fillForRace, fuelView, needsRefuel, refuelLitres }
   from './fuel.ts';
 import type { RefuelPick } from './fuel.ts';

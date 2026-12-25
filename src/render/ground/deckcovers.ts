@@ -28,6 +28,9 @@ function squareColour(look: typeof OIL_LOOK, rim: boolean, sheenAt: number): str
     look.alpha + look.thickAlpha);
 }
 
+/** The part of a number past its whole one, 0 .. 1 (below zero too, as the shader's fract). */
+const shareOf = (value: number): number => value - Math.floor(value);
+
 /**
  * Paints a crossing's oil, water and glass cells (their cx already at their real place) with the
  * GPU field's look.
@@ -53,8 +56,8 @@ export function paintDeckCovers(groundCtx: GroundCtx, cells: WearCell[]) {
       }
       const rim = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) =>
         squareCover(squareX + dx, squareY + dy) !== cell.cover);
-      const streak = ((squareX + squareY) * 0.027) % 1 < 0.1 ? 1 : 0;
-      const sheen = ((squareX + squareY) * 0.083) % 1 < 0.12 ? 1 : 0;
+      const streak = shareOf((squareX + squareY) * 0.027) < 0.1 ? 1 : 0;
+      const sheen = shareOf((squareX + squareY) * 0.083) < 0.12 ? 1 : 0;
       const liquid = cell.cover === 'oil' ? OIL_LOOK : cell.cover === 'fuel' ? FUEL_LOOK
         : cell.cover === 'milk' ? MILK_LOOK : null;
       view.ctx.fillStyle = liquid ? squareColour(liquid, rim, Math.max(sheen, streak))
