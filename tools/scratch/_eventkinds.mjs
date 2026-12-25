@@ -40,7 +40,7 @@ const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1500000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-const save = { v: 1, diff: 'game', money: 20000, rep: Math.max(30, event.rep), licences: withArds
+const save = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) || Math.max(30, event.rep), licences: withArds
   ? ['driving'] : ['driving'], owned: [{ id: 'c1', carId: car.carId, condition: 'good',
     levels: car.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
   market: { seed: 4242, bought: [], saved: [] },
@@ -153,7 +153,11 @@ if (event.kind === 'trackday') {
   console.log('START money', was.money, 'rep', was.rep);
   await tap(/START ROUND 1/, 500);
   await inSession();
-  const slot = await page.evaluate(() => ({ slot: window.__game.shared?.gridSlot,
+  // (START PLACE: the cars standing further up the road than you, plus one)
+  const slot = await page.evaluate(() => ({ place: 1 + window.__game.ai.filter((other) => {
+    const { car } = window.__game;
+    return (other.x - car.x) * Math.cos(car.heading) + (other.y - car.y) * Math.sin(car.heading) > 0;
+  }).length,
     ai: window.__game.ai.length, done: (window.__game.aiDone ?? []).length,
     laps: window.__game.flow?.laps }));
   console.log('GRID', JSON.stringify(slot));
