@@ -27,6 +27,6 @@ while (t < 150) {
   t += PHYSICS_STEP_SECONDS;
   const dx = lead.car.x - chase.car.x, dy = lead.car.y - chase.car.y, gap = Math.hypot(dx, dy);
   if (t > 15) minGap = Math.min(minGap, gap);
-  if (Math.abs(t % 10) < PHYSICS_STEP_SECONDS) console.log(t.toFixed(0), 'gap', gap.toFixed(1), 'lead v', Math.hypot(lead.car.vx, lead.car.vy).toFixed(1), 'chase v', Math.hypot(chase.car.vx, chase.car.vy).toFixed(1), 'follow', chase.drv.state.follow, chase.drv.state.followWhy);
+  if (Math.abs(t % (process.env.EVERY ? +process.env.EVERY : 10)) < PHYSICS_STEP_SECONDS && t > (+process.env.FROM || 0) && t < (+process.env.TO || 1e9)) console.log(t.toFixed(0), 'gap', gap.toFixed(1), 'lead v', Math.hypot(lead.car.vx, lead.car.vy).toFixed(1), 'chase v', Math.hypot(chase.car.vx, chase.car.vy).toFixed(1), 'follow', chase.drv.state.follow, chase.drv.state.followWhy);
 }
 console.log('min centre gap after 15 s', minGap.toFixed(1), 'FOLLOW', follow);
