@@ -109,10 +109,10 @@ const layoutProblems = (page) => page.evaluate(async () => {
       || r.top < panel.top - 1) bad.push('outside panel: ' + el.textContent);
   }
   for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
-    const one = box(leaves[i]), two = box(leaves[j]);
-    const w = Math.min(one.right, two.right) - Math.max(one.left, two.left);
-    const h = Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top);
-    if (w > 2 && h > 2) bad.push(`overlap: ${leaves[i].textContent} / ${leaves[j].textContent}`);
+    const hit = [...leaves[i].getClientRects()].some((one) => [...leaves[j].getClientRects()].some(
+      (two) => Math.min(one.right, two.right) - Math.max(one.left, two.left) > 2
+        && Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top) > 2));
+    if (hit) bad.push(`overlap: ${leaves[i].textContent} / ${leaves[j].textContent}`);
   }
   for (const b of document.querySelectorAll('.tpn button')) {
     if (box(b).height < 30) bad.push('button under 30px: ' + b.innerText);
@@ -129,7 +129,7 @@ const layoutProblems = (page) => page.evaluate(async () => {
 
 
 const menuHash = (page) => page.evaluate(async () => {
-  const bytes = new TextEncoder().encode(document.querySelector('#menu').outerHTML);
+  const bytes = new TextEncoder().encode(document.querySelector('#menu .pane').outerHTML);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16)
     + ' len ' + bytes.length;
@@ -286,7 +286,8 @@ async function testFlows(page) {
 
 try {
   const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
-  const models = part === 'steps' ? [process.env.STEPCAR || SMALL] : pickModels(Number(carCount));
+  const models = part === 'steps' ? [process.env.STEPCAR || SMALL] : process.env.STEPCAR
+    ? [process.env.STEPCAR] : pickModels(Number(carCount));
   const store = storeOf(models, Number(setCount));
   if (part === 'flows' || part === 'shots' || part === 'off') {
     const page = await open(browser, server, store);
@@ -495,6 +496,43 @@ try {
     await shot(test, 'test');
     say('problems', JSON.stringify(await layoutProblems(test)));
     await test.context().close();
+  }
+  if (part === 'flickerlight') {
+    // the layer alone on a bare page of the game's origin: nothing else drawing, a true 60 Hz
+    const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    await page.goto(server.url + '/nothing-here.html');
+    const frames = await page.evaluate(async () => {
+      const flickerModule = await import('/src/menu/tyreflicker.ts');
+      const host = document.body, log = [];
+      const layer = flickerModule.addFlickerLayer(host, () => true);
+      layer.canvas.style.cssText = 'position:fixed;left:0;top:0';
+      const ctx = layer.canvas.getContext('2d');
+      let isOn = true;
+      const sample = (frameAt) => {
+        setTimeout(() => {
+          const data = ctx.getImageData(0, 0, layer.canvas.width, layer.canvas.height).data;
+          let lit = 0;
+          for (let i = 3; i < data.length; i += 4) if (data[i]) lit++;
+          log.push([frameAt, layer.canvas.hidden ? 0 : lit]);
+        }, 0);
+        if (isOn) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      layer.play(() => ({ ring: { x: 100, y: 100 }, radius: 30 }));
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      isOn = false;
+      return log;
+    });
+    const runs = [];
+    for (const [at, lit] of frames) {
+      if (!runs.length || runs[runs.length - 1].state !== (lit > 0)) runs.push({ state: lit > 0, from: at });
+    }
+    say('frame times (ms apart)', frames.slice(1, 8).map((f, i) => (f[0] - frames[i][0]).toFixed(1)).join(' '));
+    say('light page runs:', runs.map((run, i) => (run.state ? 'LIT ' : 'dark ')
+      + (runs[i + 1] ? (runs[i + 1].from - run.from).toFixed(1) : '...')).join(' | '));
+    say('lit pixels in the last frame', frames[frames.length - 1][1]);
+    await page.context().close();
   }
   if (part === 'flicker') {
     const test = await open(browser, server, store, 1);
