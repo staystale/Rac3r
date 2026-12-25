@@ -86,8 +86,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &stationfix=1: HIGHWAY, GETAWAY STOCKHOLM, SINGLE LANE or DUAL C/WAY',
     try: 'Drive past a petrol station: forecourt, pumps and shop stand beside the road, the '
       + 'shop behind the pumps, and the road runs past them.',
-    wrong: 'A shop, canopy or pumps on the road or in the way, or anything different with the '
-      + 'switch off.' },
+    wrong: 'A shop, canopy or pumps on the road, or anything different with the switch off.' },
   { id: 'ailongcall', added: '2026-12-23',
     name: 'A long chained pace note is read in pieces when you are slow (?ailongcall=1)',
     where: 'Test mode: open the link with ?ailongcall=1 on the end (needs the part clips in '
@@ -105,8 +104,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'all quicker than every car behind you by a wide gap on a bad-weather stage; on a dry '
       + 'stage the table reads about as before.',
     wrong: 'Cars that started before you finishing in about the same time in heavy snow as in '
-      + 'the dry, a gap of minutes between the cars before and after you, or a change on a dry '
-      + 'stage.' },
+      + 'the dry, minutes between the cars before and after you, or a change on a dry stage.' },
   { id: 'aityres', added: '2026-12-23',
     name: 'The AI fits tyres for the weather, ice, mud and temperature (?aityres=1)',
     where: 'Test mode: open the link with ?aityres=1 on the end; SNOW weather on Ikeaflatpack (or '
@@ -150,8 +148,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'with VS AI, AI CARS: CLASS: the field is GT3 cars. The 720S GT3 is quicker than the '
       + 'others (its road car is stronger than its GT3 version): say if it reads wrong.',
     wrong: 'A car out of the pixel style, a class with a non-GT3 car in it, a field of mixed '
-      + 'classes, a car far off the others in pace, or any older car that drives or looks '
-      + 'different.' },
+      + 'classes, a car far off the others in pace, or an older car that changed.' },
   { id: 'rxsupercars', added: '2026-12-22',
     name: 'RX Supercars: seven more in rx / Supercar (batch 18 chunk 4b), seven new road twins',
     where: 'Test mode: GARAGE, CLASS RX, TYPE SUPERCAR (twelve cars); the seven road twins in '
@@ -793,4 +790,11 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Text cut off or overlapping, a button too small, a car or stack under a panel, a '
       + 'blue box or ring over a tap, the shop leaving the wrong stacks at home, money wrong. '
       + 'HOME: tap the yard stacks (flicker, then the rack; BACK to home); a car tap flickers.' },
+  { id: 'ardstest', added: '2026-12-25', name: 'The ARDS race licence test (?ardstest=1)',
+    where: 'Story link + &ardstest=1, rep 20 + driving licence: EVENTS > LICENCES > ARDS RACE',
+    try: 'Three circuits, a lent car each (WRZ, Em5, 911), one clean lap under the time shown. '
+      + 'START takes the fee once (for the owner to set). Passed ones tick blue; all three give '
+      + 'the licence and a rep bonus, and the rally, rallycross and circuit events open.',
+    wrong: 'Hit, RESET or a track cut not failing it, the car joining your garage, damage billed, '
+      + 'a time that feels unfair, clipped text, START off the screen sideways.' },
 ];

@@ -11,7 +11,8 @@ export type MissionGoal =
   // stop with at least minShare of the car in the box, under maxKmh for stillS seconds
   | { kind: 'stop'; box: MissionBox; minShare: number; stillS: number; maxKmh: number }
   // one lap of the level's subtrack (the lap counter and checkpoints the game already has)
-  | { kind: 'lap' }
+  // (?ardstest: targetS, the time the lap must beat, s; the lap's own time is judged at the line)
+  | { kind: 'lap'; targetS?: number }
   // steps done in order: gates driven through, bays parked in, a box reached
   | { kind: 'steps'; steps: MissionStep[] };
 
@@ -62,6 +63,8 @@ export interface MissionRules {
   // a cone toppled or shoved over 1 m off its spot fails; a brush that leaves it is an advisory
   cones?: boolean;
   reset?: boolean;   // the RESET button
+  // ?ardstest: a track-limits cut (game/order.ts CUT_MIN, the race rule) fails the lap
+  cuts?: boolean;
   // over failKmh for more than graceS seconds in all fails; over adviseKmh (the limit) for a
   // while is an advisory
   speed?: { adviseKmh: number; failKmh: number; graceS: number };
@@ -145,13 +148,16 @@ export interface Mission {
   // ?tcexaminer: the words are a TEACHER's (lessons 1 to 4: they guide and judge nothing new), not
   // the EXAMINER's (the test)
   teacher?: boolean;
+  // ?ardstest: a LENT car on a circuit (a test drive: nothing kept, no damage billed); the car
+  // starts where the level's grid puts it, `start` is not used
+  lent?: boolean;
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }
 
 /** Why a mission ended. */
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
-  | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors' | 'wrongside';
+  | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors' | 'wrongside' | 'cut' | 'slow';
 
 /** One line of the end sheet. */
 export interface SheetLine { label: string; value: string; ok: boolean; advisory?: boolean }
@@ -161,4 +167,6 @@ export interface MissionSheet {
   id: string; title: string; pass: boolean; why: MissionWhy; headline: string;
   lines: SheetLine[]; timeS: number; next: string | null;
   licence?: boolean;   // the driving licence was earned by this pass (?story)
+  ardsLicence?: boolean;   // the ARDS licence was earned by this pass (?ardstest)
+  targetS?: number;   // a timed lap: the time to beat, s
 }

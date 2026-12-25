@@ -275,6 +275,8 @@ export interface Shared {
   autoDrv: AiDriver | null; autoStill: number;
   DEMO_LEVEL: string; DEMO_CAR: string; DEMO_AI: number; DEMO_DIFF: number;
   guidePending: boolean; rulesPending: string | null;
+  // ?ardstest: a mission judges track cuts (game/order.ts cutsLive; missions/engine.ts)
+  cutsJudged?: boolean;
   trackProgress: number;
   lastOnTrack: { dist: number; off: number } | null;
   lastGood: { x: number; y: number; heading: number };

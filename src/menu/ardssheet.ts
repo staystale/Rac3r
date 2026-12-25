@@ -1,0 +1,96 @@
+// menu/ardssheet.ts - THE ARDS RACE LICENCE'S SCREENS (?ardstest): the list of its three circuits
+// (ticked blue as they are passed, as the driving missions are) and the pre-drive sheet of one:
+// the track, the lent car, the time to beat, what fails the lap, the fee. START takes the fee
+// (once) and launches the part as a test drive of the lent car: nothing it does is kept.
+import { addPane, addButton, addElement } from './widgets.ts';
+import { hideMenu } from '../menu.ts';
+import { autoSave, markTried, storyStore } from '../story/store.ts';
+import { ARDS_LEGS, lapText } from '../missions/ardsdata.ts';
+import { ardsFeeDue, ardsPassed, takeArdsFee } from '../story/ards.ts';
+import { addStrip, pounds } from './storystrip.ts';
+import { rowButton } from './storyscreens.ts';
+import type { ArdsLeg } from '../missions/ardsdata.ts';
+import type { Menu } from '../menu.ts';
+import type { StorySave } from '../story/save.ts';
+
+// the hour the lap is driven at: noon, so every player's lap is in the same light
+const ARDS_HOUR = 12;
+
+/** @returns the Story save (the screens are only reached with one) */
+const saveOf = (): StorySave => storyStore().save!;
+
+/**
+ * The ARDS list: one row per circuit, then BACK.
+ * @param menu the menu context
+ * @param back what BACK does (the LICENCES list)
+ */
+export function showArdsList(menu: Menu, back: () => void): void {
+  const panel = addPane(menu, false);
+  menu.root.classList.add('hub');
+  addStrip(menu);
+  const save = saveOf();
+  const isHeld = save.licences.includes('ards');
+  addElement(panel, 'h2', 'ARDS RACE LICENCE');
+  addElement(panel, 'div', isHeld ? 'LICENCE HELD. THE EVENTS IT OPENS ARE IN EVENTS.'
+    : 'THREE CIRCUITS, A LENT CAR EACH. ONE CLEAN LAP UNDER TIME AT EACH, IN ANY ORDER. '
+    + 'RETRIES ARE FREE.', 'sub');
+  for (const leg of ARDS_LEGS) {
+    const isPassed = isHeld || save.done.includes(leg.id);
+    rowButton(menu, panel, leg.name + (isPassed ? ' \u2713' : ''),
+      (isPassed ? 'PASSED \u2713 · ' : '') + leg.carName + ' · BEAT ' + lapText(leg.targetS),
+      () => showArdsSheet(menu, leg, () => showArdsList(menu, back)),
+      isPassed ? 'cat passed' : 'cat');
+  }
+  const due = ardsFeeDue(save);
+  addElement(panel, 'div', isHeld ? 'DONE: ' + ardsPassed(save) + ' OF ' + ARDS_LEGS.length
+    : (due ? 'LICENCE FEE ' + pounds(due) + ', TAKEN ONCE, AT YOUR FIRST LAP.'
+      : 'FEE PAID.') + ' PASSED: ' + ardsPassed(save) + ' OF ' + ARDS_LEGS.length, 'sub');
+  addButton(menu, panel, '◀ BACK', back);
+}
+
+/**
+ * Takes the fee and drives the part.
+ * @param menu the menu context
+ * @param leg the circuit
+ */
+function startLeg(menu: Menu, leg: ArdsLeg): void {
+  if (!takeArdsFee(saveOf())) return;
+  autoSave();
+  markTried();
+  hideMenu(menu);
+  // (a lent car: a test drive on stock levels, nothing it does is kept or billed)
+  menu.api.launch(leg.levelId, leg.car, { mission: leg.id, testDrive: true, time: ARDS_HOUR });
+}
+
+/**
+ * The pre-drive sheet of one circuit.
+ * @param menu the menu context
+ * @param leg the circuit
+ * @param again shows the ARDS list again (BACK)
+ */
+export function showArdsSheet(menu: Menu, leg: ArdsLeg, again: () => void): void {
+  const panel = addPane(menu, false);
+  menu.root.classList.add('hub');
+  addStrip(menu);
+  const save = saveOf();
+  addElement(panel, 'h2', leg.name);
+  addElement(panel, 'div', 'ARDS TEST ' + (ARDS_LEGS.indexOf(leg) + 1) + ' OF '
+    + ARDS_LEGS.length, 'sub');
+  const grid = addElement(panel, 'div', '', 'res');
+  grid.style.gridTemplateColumns = 'repeat(2, auto)';
+  const row = (label: string, value: string, cls = 'me') => {
+    addElement(grid, 'div', label, cls);
+    addElement(grid, 'div', value, cls);
+  };
+  row('LENT CAR', leg.carName);
+  row('TIME TO BEAT', lapText(leg.targetS));
+  const due = ardsFeeDue(save);
+  row('LICENCE FEE', due ? pounds(due) + ' (ONCE)' : 'PAID');
+  const fails = addElement(panel, 'div', 'ONE LAP FROM THE GRID. A HIT, THE RESET BUTTON, A TRACK '
+    + 'CUT OR A SLOWER LAP FAILS IT. RETRIES ARE FREE.', 'sub');
+  fails.style.cssText = 'white-space:normal;line-height:1.2';
+  const canPay = save.money >= due;
+  addButton(menu, panel, canPay ? 'START ▶' : 'NEED ' + pounds(due) + ' FOR THE FEE',
+    () => startLeg(menu, leg), 'go', !canPay);
+  addButton(menu, panel, '◀ BACK', again);
+}

@@ -554,6 +554,10 @@ export const FIX = {
   // lock treats the ARDS race licence as held, so the circuit championships can be raced in a
   // normal save; the rep locks and every other lock are unchanged; off, ARDS is never held
   ards: atLoad('ards'),
+  // ?ardstest=1 (needs ?story and ?storyhub): LICENCES > ARDS RACE LICENCE opens at rep 20 with the
+  // driving licence: one clean lap under time at each of three circuits in a lent car; passing all
+  // three awards the licence (missions/ardsdata.ts, story/ards.ts); off, the row stays locked
+  ardstest: atLoad('ardstest'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf

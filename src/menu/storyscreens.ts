@@ -13,6 +13,8 @@ import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
+import { showArdsList } from './ardssheet.ts';
+import { ardsLockedReason } from '../story/ards.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission } from '../missions/types.ts';
 
@@ -121,6 +123,27 @@ export function showEvents(menu: Menu, ways: HomeWays): void {
 }
 
 /**
+ * The ARDS row of LICENCES: locked with its reason as before; with ?ardstest open from the driving
+ * licence and rep 20, ticked once held.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param back shows LICENCES again
+ */
+function addArdsRow(menu: Menu, panel: HTMLElement, back: () => void): void {
+  const save = storyStore().save;
+  const why = save ? ardsLockedReason(save) : 'AFTER THE DRIVING LICENCE';
+  if (!FIX.ardstest || !save) {
+    rowButton(menu, panel, 'ARDS RACE LICENCE', 'ONE CLEAN LAP UNDER TIME · FEE', () => undefined,
+      'cat', 'AFTER THE DRIVING LICENCE');
+    return;
+  }
+  const isHeld = save.licences.includes('ards');
+  rowButton(menu, panel, 'ARDS RACE LICENCE' + (isHeld ? ' \u2713' : ''),
+    isHeld ? 'LICENCE HELD \u2713' : 'ONE CLEAN LAP UNDER TIME · FEE',
+    () => showArdsList(menu, back), isHeld ? 'cat passed' : 'cat', why);
+}
+
+/**
  * LICENCES: the driving licence with the Test Centre missions inside (ticks, LICENCE HELD), then
  * the licences that come after it, locked.
  * @param menu the menu context
@@ -138,8 +161,7 @@ export function showLicences(menu: Menu, ways: HomeWays): void {
     extra: (panelEl) => {
       rowButton(menu, panelEl, 'ADVANCED LICENCE', 'NIGHT · WET · HANDBRAKE · OPTIONAL',
         () => undefined, 'cat', 'AFTER THE DRIVING LICENCE');
-      rowButton(menu, panelEl, 'ARDS RACE LICENCE', 'ONE CLEAN LAP UNDER TIME · FEE',
-        () => undefined, 'cat', 'AFTER THE DRIVING LICENCE');
+      addArdsRow(menu, panelEl, () => showLicences(menu, ways));
     },
   });
   menu.root.classList.add('hub');

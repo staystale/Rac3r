@@ -188,6 +188,8 @@ export function onLane(x: number, y: number) {
  * @returns true when a cut would be judged
  */
 export function cutsLive(car: GameCar) {
+  // (a mission that judges cuts: the ARDS test, solo, the same rule as a race)
+  if (shared.cutsJudged && car === game.car) return true;
   // (a Dakar stage is open desert: there is no road to cut, the gates are judged - game/gates.ts)
   if (LEVEL.dakar) return false;
   return game.flow ? game.flow.state !== 'done'
@@ -269,6 +271,8 @@ export function trackCut(car: GameCar, near: { dist: number }, delta: number) {
   car._cuts = (car._cuts || 0) + 1;
   // [m gained, where] for the tools
   (car._cutLog || (car._cutLog = [])).push([+cut.gain.toFixed(1), Math.round(cut.q!)]);
+  // (a mission only counts the cut: it fails the lap, nothing is put back)
+  if (shared.cutsJudged && car === game.car) return;
   if (shared.race.on || LEVEL.stage) penaliseCut(car, cut);
   else if (cut.gain >= CUT_RESET) {
     putBackCut(car, cut);
