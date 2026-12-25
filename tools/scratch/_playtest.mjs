@@ -175,9 +175,10 @@ async function street() {
   await shot(page, 'x2-card'); console.log('STREET CARD:', await text(page));
   await context.close();
 }
-async function race() {
+async function zand() { await race('zandvoort'); }
+async function race(track = 'brands-snatch-indy') {
   const { context, page } = await open({}, { width: 844, height: 390 });
-  await page.evaluate(() => window.__game.launch('brands-snatch-indy', 'hatch-fwd', { ai: 9, laps: 2 }));
+  await page.evaluate((id) => window.__game.launch(id, 'hatch-fwd', { ai: 9, laps: 2 }), track);
   await page.waitForTimeout(12000); await shot(page, 'c1-grid');
   await drive(page);
   for (let step = 0; step < 60; step++) {
@@ -188,7 +189,7 @@ async function race() {
   await shot(page, 'c3-end'); console.log('RACE END:', await text(page));
   await context.close();
 }
-const all = { money, sellOwing, strip, run, street, race, twins, label, lights };
+const all = { money, sellOwing, strip, run, street, race, zand, twins, label, lights };
 for (const job of jobs.length ? jobs : Object.keys(all)) {
   console.log('\n=== ' + job);
   try { await all[job](); } catch (err) { console.log('STOPPED', job, String(err).slice(0, 400)); }
