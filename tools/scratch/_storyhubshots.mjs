@@ -11,7 +11,7 @@ mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all';
 // TRANSIT=ID: the fly's transit strip (game/transit.ts ?transit=)
 const TRANSIT = process.env.TRANSIT || '';
-// EXTRA=&x=1: more switches (e.g. &flyclouds=1); FLYMS: the fly's length at real speed to film, ms
+// EXTRA=&x=1: more switches (e.g. &flylive=1); FLYMS: the fly's length at real speed to film, ms
 const EXTRA = process.env.EXTRA || '', FLY_MS = Number(process.env.FLYMS) || 2600;
 const want = (name) => part === 'all' || part === name;
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],

@@ -147,7 +147,7 @@ export function isOldBanner(board: { kind: string; label?: string; signW?: numbe
   if (!FIX.stagesigns || board.kind !== 'board' || board.blue || KEPT_BOARDS.has(board)) {
     return false;
   }
-  if ((board.signW ?? ADVERT_MIN_M) < ADVERT_MIN_M || FIX.stickersample) return false;
+  if ((board.signW ?? ADVERT_MIN_M) < ADVERT_MIN_M) return false;
   if (board.sponsor) return false;
   return !(FIX.sponsorboards && isAdvertLabel((board.label || '').toUpperCase()));
 }

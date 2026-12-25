@@ -28,7 +28,6 @@ import { isPlayersCar, notePlayerDraw } from './cardrawstat.ts';
 import { learnerLooks, storyPlayerLooks, wearsLPlates } from './lplates.ts';
 import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
-import { withSampleSticker } from './stickers.ts';
 import { withStickerLooks } from '../stickers.ts';
 import { sideView } from './carsideview.ts';
 import { halfTrackAt } from '../world/wheels.ts';
@@ -106,7 +105,6 @@ function drawnCarSpec(car: RenderCar): RenderCarSpec {
   const story = isPlayersCar(car) ? storyPlayerLooks(car.spec) : null;
   if (story !== null) shown.looks = story;
   else if (wearsLPlates()) shown.looks = learnerLooks(car.spec, isPlayersCar(car));
-  if (isPlayersCar(car)) shown.looks = withSampleSticker(shown.looks);
   // (the story and learner looks above replace the looks: the stickers go back on)
   shown.looks = withStickerLooks(shown.looks, shown.stickers);
   return shown;

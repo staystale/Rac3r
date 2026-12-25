@@ -147,15 +147,15 @@ const IMAGES = new Map<string, HTMLImageElement>();
 
 /**
  * Loads the brands' pictures (call once before the first frame that draws one).
- * @param options stickers: the car stickers too; onlyApproved: leave out brands not yet approved
+ * @param options stickers: the car stickers too
  * @returns resolves when all are decoded; a missing picture is left out
  */
 export async function loadSponsorArt(
-  options: { stickers: boolean; onlyApproved: boolean }): Promise<void> {
+  options: { stickers: boolean }): Promise<void> {
   const loads: Promise<void>[] = [];
   const kinds: SponsorArtKind[] = options.stickers ? ['sticker', 'board'] : ['board'];
   for (const brand of SPONSOR_BRANDS) {
-    if (options.onlyApproved && !brand.approved) continue;
+    if (!brand.approved) continue;
     for (const kind of kinds) {
       const image = new Image();
       image.src = ART_DIR + brand.id + '-' + kind + '.png';

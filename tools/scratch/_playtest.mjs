@@ -49,7 +49,7 @@ async function money() {
   await tap(page, /^GARAGE/, 2500); await shot(page, 'm2-garage');
   console.log('GARAGE (own two of one model):', await text(page));
   console.log('garage buttons:', await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\s+/g, ' ')).join(' | ')));
-  await tap(page, /ENGINE/); await shot(page, 'm3-engine');
+  await tap(page, /^UPGRADE/); await shot(page, 'm3-engine');
   console.log('ENGINE:', await text(page));
   const pips = await page.evaluate(() => [...document.querySelectorAll('#menu button, #menu [class*=pip]')].map((b) => b.className + ':' + b.innerText.trim()).slice(0, 40).join(' | '));
   console.log('pips:', pips);

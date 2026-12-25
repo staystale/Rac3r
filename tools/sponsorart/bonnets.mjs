@@ -14,10 +14,16 @@ const context = await browser.newContext({ viewport: { width: 844, height: 390 }
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (err) => errors.push(String(err)));
-await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&car=hatch-rwd&stickersample=1`);
+await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&car=hatch-rwd&stickers=1`);
 await page.waitForFunction('window.__game && window.__game.car && window.__game.renderer', null,
   { timeout: 180000 });
 await page.waitForTimeout(2000);
+// (the game loads approved brands only; the sheet also shows those waiting for approval)
+await page.evaluate(async () => {
+  const sponsors = await import('/src/sponsors.ts');
+  for (const brand of sponsors.SPONSOR_BRANDS) brand.approved = true;
+  await sponsors.loadSponsorArt({ stickers: true });
+});
 const dataUrl = await page.evaluate(({ ids, scale, cols }) => {
   const game = window.__game, base = game.car.spec;
   // the part of the sprite from the bonnet's shut line forward, all its width (art px)

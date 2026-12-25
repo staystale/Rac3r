@@ -100,19 +100,6 @@ export function atLoad(name: string): boolean {
     || envValue(name.toUpperCase()) === '1';
 }
 
-/**
- * A numeric switch read as this module loads: the page's ?name=N, or NAME=N for the node tools.
- * @param name the switch
- * @returns the number, or null when absent or not a number
- */
-export function atLoadNumber(name: string): number | null {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const raw = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  if (raw === null || raw === undefined || raw === '') return null;
-  return Number.isFinite(+raw) ? +raw : null;
-}
-
 /** The switches under test, all off on the plain link. */
 export const FIX = {
   // ?albertpark=1: Albert Spark, the Albert Park Grand Prix circuit (Melbourne, Australia) at 1/2
@@ -212,12 +199,6 @@ export const FIX = {
   // REP / LOAN strip and the hub menu (EVENTS, GARAGE, BUY & SELL, BANK, MORE) over it
   // (story/hubscene.ts, menu/storyhub.ts); off, the placeholder as it was
   storyhub: atLoad('storyhub') && atLoad('story'),
-  // ?flyclouds=1 (needs ?storyhub=1): the Story fly goes THROUGH CLOUD - the camera climbs into a
-  // cloud bank that covers the screen while the level and the scenery picture change places, the
-  // cruise is over a sharp picture under broken cloud, a low cloud band over each of its joins, and
-  // it comes down through cloud onto the new level (game/transitclouds.ts, transit.ts,
-  // hubscene.ts); off, the fly with its soft edge as it was
-  flyclouds: atLoad('flyclouds') && atLoad('storyhub') && atLoad('story'),
   // ?flylive=1 (needs ?storyhub=1): the Story fly over the LIVE game the whole way: the camera
   // lifts off the live menu race and lands live on your home (built at start-up, so it changes in
   // an instant); where the level changes, the real last frame glides on over it and fades into the
@@ -233,12 +214,6 @@ export const FIX = {
   // the same lock as PAINT, and Flogger's worn cars come with worn BODY as well as QUALITY, so a
   // car's looks are something you upgrade to. Off, nothing changes
   customlock: atLoad('customlock'),
-  // ?stickersample=N (N = 1-8: CASTRAIT, MOANSTER, SPUM, HONEST RON'S, FJORD, NISSUN, LAMBURGHINI,
-  // JCBEE; sponsors.ts): the STYLE
-  // SAMPLE of the sponsor artwork - the player's car wears brand N's sticker on its bonnet and
-  // the trackside boards show the four brands' board pictures instead of their labels
-  // (render/stickers.ts, render/props/scenery.ts); off, the cars and boards as they were
-  stickersample: atLoadNumber('stickersample'),
   // ?sponsorboards=1 (owner 12-21, batches 1-2 approved): the trackside and roadside adverts - the
   // boards named for a tyre brand, a sponsor or a fuel station - show an approved sponsor's board
   // picture (sponsors.ts approved, sponsorboards.ts picks it from the level and the board's
@@ -282,9 +257,6 @@ export const FIX = {
   // ("like magic", "good as new"), from assets/codriver/reactions/ (game/codriverreact.ts); off,
   // the co-drivers as they were
   codriverfirst: atLoad('codriverfirst') && atLoad('codriverreact'),
-  // ?stickerrough=1 (with ?stickersample): the boards turned off the grid are drawn with hard
-  // pixels as before the smoothing, for the before / after pictures
-  stickerrough: atLoad('stickerrough'),
   // ?storybank=1 (needs ?storyhub=1; docs/specs/story-requirements.md section 5): the home's BANK
   // opens BARCLUNKS, a parody bank in blues and greys: your payments, the loan you hold (PAY OFF
   // EARLY) and LOANS (the limit set by rep, three terms stated up front) (story/bank.ts,

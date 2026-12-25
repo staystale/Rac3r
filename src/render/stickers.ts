@@ -1,10 +1,8 @@
 // render/stickers.ts - SPONSOR AND MAKER STICKERS on a car's sprite (sponsors.ts holds the
 // pictures, stickers.ts the spots and what a car wears). The brands ride in the car's looks
-// (',stk:spot:brand,'), so the sprite cache keeps one sprite per set of stickers. The style sample
-// (?stickersample=N) puts brand N on the player's bonnet; the sticker editor (?stickers) puts one
-// brand on each spot of the player's car (menu/stickershop.ts).
-import { FIX } from '../core/fixes.ts';
-import { SPONSOR_BRANDS, sponsorImage } from '../sponsors.ts';
+// (',stk:spot:brand,'), so the sprite cache keeps one sprite per set of stickers. The sticker
+// editor (?stickers) puts one brand on each spot of the player's car (menu/stickershop.ts).
+import { sponsorImage } from '../sponsors.ts';
 import { STICKER_SPOTS, stickersInLooks } from '../stickers.ts';
 import { spotRects } from './stickerspots.ts';
 import { shrunkSticker } from './stickershrink.ts';
@@ -16,16 +14,6 @@ import type { SpriteCtx } from './carsprite.ts';
 const MARGIN_PX = 2;
 // a sticker is not drawn smaller than this, px along and across
 const LEAST_PX = 2;
-
-/**
- * A car's looks with the sample sticker added (unchanged when the sample is off).
- * @param looks the looks so far
- * @returns the looks to draw it with
- */
-export function withSampleSticker(looks: string | undefined): string | undefined {
-  const brand = FIX.stickersample ? SPONSOR_BRANDS[FIX.stickersample - 1] : null;
-  return brand ? (looks || '') + ',stk:bonnet:' + brand.id + ',' : looks;
-}
 
 /**
  * Draws a picture scaled down to fit (never up), with smoothing only while it shrinks.
