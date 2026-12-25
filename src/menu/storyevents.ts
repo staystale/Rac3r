@@ -13,7 +13,7 @@ import {
   RUNG_ARDS, RUNG_GT, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
 } from '../story/eventladder.ts';
 import { finishesOf, recordOf } from '../story/eventrun.ts';
-import { addTrophy } from './trophy.ts';
+import { addEventTrophy } from './trophy.ts';
 import { showSeriesCard, suitableCars } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
@@ -254,7 +254,7 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
       lockReasonOf(event, save?.licences ?? [], rep));
     if (lacksCar(event, save)) markNoCar(row);
-    addTrophy(row, past.top, 4);
+    addEventTrophy(row, past.top, event, 'big');
   }
   addLater(menu, panel, rep, group.name);
   addButton(menu, panel, '◀ BACK', back);

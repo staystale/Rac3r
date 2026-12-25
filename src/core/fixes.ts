@@ -593,4 +593,9 @@ export const FIX = {
   // the home scene (Test: a plain garage floor) in the middle, the buttons at the bottom
   // (menu/tyrescreen.ts); a pick flickers white (menu/tyreflicker.ts); off, the old screens
   tyrescreens: atLoad('tyrescreens'),
+  // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
+  // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
+  // BEST, the event's big trophy on its row and in its card's header, and the TROPHY CABINET in
+  // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
+  trophyset: atLoad('trophyset'),
 };

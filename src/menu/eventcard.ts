@@ -10,7 +10,7 @@ import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
-import { addTrophy } from './trophy.ts';
+import { addCardHeader, addEventTrophy } from './trophy.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isLocked } from '../story/runcosts.ts';
@@ -213,8 +213,10 @@ function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
 function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord,
   isMore: boolean): void {
   const { top, last } = finishesOf(record, event);
-  if (top) addTrophy(addRow(box, 'YOUR BEST', 'P' + top
-    + (isMore ? ' · LAST TIME P' + last : '')), top, 2);
+  if (top) {
+    addEventTrophy(addRow(box, 'YOUR BEST', 'P' + top
+      + (isMore ? ' · LAST TIME P' + last : '')), top, event, 'cup');
+  }
   if (!isMore) return;
   record.times?.forEach((time, index) => {
     if (time) addRow(box, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
@@ -303,8 +305,8 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void,
   isMore = false): void {
   const save = storyStore().save, car = carToDrive(), compact = isCompactMenu();
   const panel = pane(menu, true);
-  addElement(panel, 'h2', event.name);
-  addElement(panel, 'div', event.mood, 'sub');
+  const oldRecord = save ? recordOf(save, event.id) : undefined;
+  addCardHeader(panel, event, oldRecord ? finishesOf(oldRecord, event).top : 0, !compact);
   if (!save) {
     addButton(menu, panel, '◀ BACK', back);
     return;
