@@ -23,6 +23,20 @@ export const TEST_LIST: TestEntry[] = [
       + 'are far ahead. Say if 150 m is still too easy or too hard.',
   },
   {
+    id: 'rallyclubcars2',
+    added: '2026-12-25',
+    name: 'Rally4 / R2 and Kit car: eight more (batch 19 chunk 6)',
+    where: 'Test mode: GARAGE, CLASS RALLY, TYPE RALLY4 / R2 (twelve cars) and KIT CAR 1.5-1.6 L '
+      + '(seven); the four new road twins (Clio 1.3 TCe, Corsa 1.2 Turbo, 500 Abarth, Clio 1.6 '
+      + '16V) in CLASS ROAD, HATCH',
+    try: 'Step the CAR arrow through both classes: the new cars should sit with the older ones '
+      + '(0-100 about 5.2-6.7 s in Rally4 / R2, 5.0-5.9 s in Kit car). Fit the race kit: the '
+      + 'arches widen. Race a rally in one with VS AI, AI CARS: CLASS.',
+    wrong: 'A car out of the pixel style or hard to tell from its class mates, a car far slower or '
+      + 'faster than the class, a field with a car from another class, or any older car that '
+      + 'drives or looks different.',
+  },
+  {
     id: 'rallyclubcars',
     added: '2026-12-25',
     name: 'Club rally cars: a new JUNIOR RALLY class of four, three more in Rally4 / R2',

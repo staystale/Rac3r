@@ -76,6 +76,19 @@ export const BATCH18_PROFILES: Record<string, CarProfile> = {
   'renolt-twingo1': { len: 3.43, waist: 0.92, glass: [0.04, 0.76],
     roof: [[0, 0.6], [0.03, 1.05], [0.12, 1.45], [0.4, 1.52], [0.6, 1.3], [0.8, 0.95],
       [0.97, 0.8], [1, 0.55]] },
+  // the Rally4 / R3T cars' road twins (batch 19 chunk 6)
+  'renolt-cleo5': { len: 4.05, waist: 0.93, glass: [0.06, 0.68],
+    roof: [[0, 0.62], [0.02, 1.0], [0.08, 1.36], [0.2, 1.44], [0.52, 1.44], [0.7, 1.0],
+      [0.95, 0.8], [1, 0.55]] },
+  'coarsa-f': { len: 4.06, waist: 0.93, glass: [0.05, 0.68],
+    roof: [[0, 0.6], [0.02, 1.0], [0.07, 1.38], [0.18, 1.45], [0.5, 1.46], [0.68, 1.0],
+      [0.95, 0.78], [1, 0.52]] },
+  'renolt-cleo2': { len: 3.773, waist: 0.92, glass: [0.06, 0.7],
+    roof: [[0, 0.58], [0.02, 1.0], [0.08, 1.38], [0.45, 1.46], [0.7, 1.0], [0.95, 0.74],
+      [1, 0.5]] },
+  'fyat-500abarth': { len: 3.657, waist: 0.9, glass: [0.04, 0.7],
+    roof: [[0, 0.55], [0.03, 1.0], [0.1, 1.42], [0.45, 1.5], [0.72, 1.05], [0.95, 0.74],
+      [1, 0.5]] },
   'corolla-gr': { len: 4.37, waist: 0.9, glass: [0.08, 0.68],
     roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.28], [0.2, 1.42], [0.52, 1.43], [0.7, 1.05],
       [0.95, 0.82], [1, 0.6]] },
@@ -127,6 +140,8 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
   'pugoat-208gti': null, 'focust-rs3': null, 'hiyundai-velostar': null, 'doge-dartt': null,
   'subaroo-wrxsti': null, 'renolt-meggarnrs': null, 'ordi-aye1': null,
   'pugoat-107': null, 'citrone-c1': null, 'renolt-twingo1': null,
+  'renolt-cleo5': null, 'coarsa-f': null, 'fyat-500abarth': null,
+  'renolt-cleo2': null,
 };
 
 /** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
@@ -140,4 +155,5 @@ export const BATCH18_SPOTS: Record<string, number[]> = {
   gti208: [0.36, 2], focusrx: [0.36, 2], velostar: [0.36, 2], dartt: [0.36, 2],
   wrxsti: [0.36, 2], meggarnrs: [0.36, 2], aye1: [0.36, 2],
   pugoat107: [0.36, 2], c1: [0.36, 2], twingo1: [0.36, 2],
+  cleo5: [0.36, 2], coarsaf: [0.36, 2], abarth500: [0.36, 2], cleo2: [0.36, 2],
 };

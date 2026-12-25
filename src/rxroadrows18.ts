@@ -11,7 +11,7 @@ import type { MakerId } from './makers.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 /** What differs from car to car; the rest (aids, brakes, springs, glass, rims) is common. */
-interface RoadOwn {
+export interface RoadOwn {
   maker: MakerId;
   id: string; name: string; kind: string; rimIn: number; mass: number; front: number;
   len: number; wid: number; wheelbase: number; trackWidth: number; drive: number;
@@ -25,7 +25,7 @@ interface RoadOwn {
  * @param own the car's own figures
  * @returns the row
  */
-function roadRow(own: RoadOwn): RosterRow {
+export function roadRow(own: RoadOwn): RosterRow {
   const [width, aspect] = own.tyre;
   return {
     id: own.id, name: own.name, kind: own.kind, cls: 'road',

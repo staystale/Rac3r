@@ -112,6 +112,15 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'flabia-r5:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
   'citrone-c2s16:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
   'swiff-s1600:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  // batch 19 chunk 6: the Rally4 / R2 / R3T cars and the Super 1600 kit cars (newcars33.ts)
+  'renolt-cleo5:rally': { tag: 'RALLY4', levels: [6, 6, 7, 6, 8] },
+  'coarsa-f:rally': { tag: 'RALLY4', levels: [6, 6, 7, 6, 8] },
+  'pugoat-208gti:rally': { tag: 'R2', levels: [6, 6, 7, 6, 8] },
+  'citrone-ds3rx:rally': { tag: 'R3', levels: [6, 6, 7, 6, 8] },
+  'fyat-500abarth:rally': { tag: 'R3', levels: [6, 6, 7, 6, 8] },
+  'renolt-cleo2:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'coarsa-c:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  'fyat-puntos16:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
 };
 
 /**

@@ -84,7 +84,7 @@ export const ASSIGNED: Record<string, string> = {
     pugoat-206 citrone-see3 citrone-xsarah pugoat-106 honder-s800 renolt-twingo
     citrone-see4 flabia-vrs hiyundai-i20c escourt-cossie pollo-gti6c
     civvic-tourer levvorg-gt avensiss-t27 emgee-six mershady-aye corolla-gr
-    doge-dartt ordi-aye1`),
+    doge-dartt ordi-aye1 fyat-500abarth`),
   ...assign('LITE', 'seven-420r aerial-atomm bak-monno lotuss-eleven mxfiver-na honder-ess2000'),
   ...assign('SPORT', `em3-e46 bmv-em5 nissun-350zed mershady-190e toyoter-emarrtoo
     smurt-roadstar vaxhaul-cavaleer novice-gte pugoat-405mi16 alpha-155ts nissun-primerah
@@ -99,7 +99,7 @@ export const ASSIGNED: Record<string, string> = {
     madza-free fjord-fiestah fjord-fokuss nissun-mikra13 ashtray-j fjord-kar renolt-cleo12
     kiya-pickanto toyoter-aygoh fiester-mk7 pollo-6r sixcento-kit flabia-r5 larder-kalina
     cashcow-j11 sportsage-ql nissun-jook darcia-loggan pugoat-406est pugoat-306est
-    pugoat-107 citrone-c1 renolt-twingo1`),
+    pugoat-107 citrone-c1 renolt-twingo1 renolt-cleo5 coarsa-f renolt-cleo2`),
   ...assign('EVERYD', 'ordi-a4 octayevia-mk3 fyat-tiposw'),
   ...assign('OLD', `citrone-2cv fyat-126 trabunt-601 fyat-500f renolt-four fyat-uno11
     fyat-pandah4x4`),

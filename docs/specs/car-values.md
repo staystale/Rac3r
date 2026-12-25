@@ -302,6 +302,15 @@ Chunk 5 (batch 19: the club rally cars' road twins, same notes, every figure [E]
 | citrone-c1 | Citroen C1 1.0 (2005-14) | £2,500 (parts cheap) | C1 R1 (J1000) |
 | renolt-twingo1 | Renault Twingo I 1.2 (1993-2007) | £1,200 (parts cheap) | Twingo 1.2 R1 (Twin'Cup) |
 
+Chunk 6 (batch 19: the Rally4 / R3T / S1600 cars' road twins, same notes, every figure [E]; the price is the game's):
+
+| id | Car (as a road car) | Used | Its rally car |
+|---|---|---|---|
+| renolt-cleo5 | Renault Clio V 1.3 TCe 130 (2019-) | £12,000 | Clio Rally4 |
+| coarsa-f | Opel Corsa F 1.2 Turbo 100 (2019-) | £11,500 | Corsa Rally4 |
+| fyat-500abarth | Abarth 500 1.4 T-Jet 135 (2008-14) | £6,500 | 500 R3T |
+| renolt-cleo2 | Renault Clio II 1.6 16V (2001-05) | £1,500 (parts cheap) | Clio S1600 |
+
 ## Buying a car (owner 12-02; Story, recorded only)
 
 - NEW is generally dearer than used.
