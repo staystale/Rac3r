@@ -14,7 +14,7 @@ const page = await context.newPage();
 page.on('pageerror', (err) => errors.push(String(err)));
 page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
 await page.goto(`${server.url}/?pc=1&guide=0&menu=0&rules=0&loadscreen=0&moredrift=1`);
-await page.waitForFunction('window.__game', null, { timeout: 60000 }).catch((err) => {
+await page.waitForFunction('window.__game', null, { timeout: 170000 }).catch((err) => {
   console.log('no game:', errors.join(' | '), String(err).slice(0, 80));
   throw err;
 });
