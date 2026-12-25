@@ -788,4 +788,4 @@ rerun is the same table). Finished of 48: Ebisoo 28 / 27 / 22, Mayhem 33 / 27 / 
 drift share of run time 6.8 to 9.0 % on Ebisoo, 4.0 to 8.1 % Mayhem, 5.3 to 7.5 % Slidden; spins 0 / 3 / 5, 0 / 0 / 2,
 1 / 0 / 0; mean points of all runs 2.2 / 5.0 / 8.4, 11.5 / 11.9 / 19.7, 6.6 / 13.8 / 16.1. Slidden Hill Drift's low-skill
 runs go off most (30 of 48 at difficulty 0, the hill and the long lap); the tandem pair runs (`n25-tandem.mjs`, difficulty 2,
-8 AI, seeds 3, 5, 7: 48 pair runs a track) both finish in 25 (Ebisoo), 36 (Mayhem) and 30 (Slidden) of 48.
+8 AI, seeds 3, 5, 7: 48 pair runs a track) both finish in 27 (Ebisoo), 36 (Mayhem) and 30 (Slidden) of 48.
