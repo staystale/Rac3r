@@ -7,10 +7,10 @@ import { ARDS_FEE_MARK, ARDS_PARTS } from './save.ts';
 import { RUNG_ARDS } from './eventladder.ts';
 import type { StorySave } from './save.ts';
 
-/** pounds: the plain licence fee, taken once (a PROPOSAL: the owner decides) */
-export const ARDS_FEE_POUNDS = 50;
-/** rep: what the licence adds when it is earned (a PROPOSAL: the advanced licence's bonus) */
-export const ARDS_REP_BONUS = 15;
+/** pounds: the plain licence fee, taken once (the owner's number) */
+export const ARDS_FEE_POUNDS = 150;
+/** rep: what the licence adds when it is earned (the foreman's reading of "slightly higher") */
+export const ARDS_REP_BONUS = 25;
 
 /**
  * Why the ARDS licence cannot be taken yet.
