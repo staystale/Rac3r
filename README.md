@@ -18,6 +18,7 @@ Then open http://localhost:8080 in your browser (set the `PORT` environment vari
 - `src/` - game code
 - `art/` - sprites
 - `tools/` - test and check scripts (`node tools/<name>.mjs`); one-off scripts are in `tools/scratch/`
+- `docs/GAME.md` - what the game is and how it should feel, from start to end game
 - `ENGINE.md` - architecture overview: module map, one frame, the car model, drawing
 - `CLAUDE.md` - how to work on this project and the code standards
 - `TODO.md` - open work
