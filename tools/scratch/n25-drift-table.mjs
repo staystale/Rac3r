@@ -10,6 +10,8 @@ process.env.MOREDRIFT = '1';
 const { makeCar } = await import('../../src/vehicle.ts');
 const L = await import('../../src/lab.ts');
 const { dealtCar } = await import('./cy-field.mjs');
+const { levelMods, faultMods, rallyLevels } = await import('../../src/carlevels.ts');
+const { levelSpecOf } = await import('../../src/levelspec.ts');
 const { createAIDriver } = await import('../../src/ai/circuit.ts');
 const { aiTraits } = await import('../../src/ai/traits.ts');
 const { game } = await import('../../src/game/state.ts');
@@ -31,6 +33,18 @@ const count = Number(process.env.COUNT ?? 8);
 const seeds = (process.env.SEEDS || '3,5,7').split(',').map(Number);
 const diffs = (process.env.DIFFS || '0,2,4').split(',').map(Number);
 game.car = makeCar(process.env.CAR || 'drift-s13');
+// ONE=1: every AI drives CAR (RACE=1: at its race version's levels, as a garage build would be)
+function oneCar() {
+  const car = makeCar(process.env.CAR);
+  if (process.env.RACE === '1') {
+    const race = rallyLevels(process.env.CAR);
+    if (!race) throw new Error(process.env.CAR + ' has no race version');
+    Object.assign(car.mods, levelMods(process.env.CAR, race), faultMods(race));
+    Object.assign(car.spec, levelSpecOf(process.env.CAR, race));
+    car.levels = race;
+  }
+  return { car };
+}
 for (const diff of diffs) {
   const tot = { runs: 0, finished: 0, spin: 0, off: 0, stop: 0, other: 0, pts: 0, ptsFin: 0,
     where: {}, share: 0, angleDeg: 0, angleN: 0, spinS: 0, lapS: 0, ang: 0, line: 0, style: 0, ded: 0 };
@@ -38,7 +52,7 @@ for (const diff of diffs) {
     L.clearWear();
     rngState = seed * 1009 + diff * 31 + 7;
     for (let i = 0; i < count; i++) {
-      const { car } = dealtCar(i, count, seed);
+      const { car } = process.env.ONE === '1' ? oneCar() : dealtCar(i, count, seed);
       const entry = { car, drv: createAIDriver(L.LEVEL, aiTraits(diff, i, count, seed)),
         inGate: false };
       for (let pass = 0; pass < 2; pass++) {
@@ -77,7 +91,7 @@ for (const diff of diffs) {
     }
   }
   const fin = Math.max(1, tot.finished);
-  console.log(JSON.stringify({ level: levelId, noProfile: process.env.NOPROFILE === '1', diff,
+  console.log(JSON.stringify({ level: levelId, car: process.env.ONE === '1' ? process.env.CAR + (process.env.RACE === '1' ? ' race' : ' stock') : 'drift field', noProfile: process.env.NOPROFILE === '1', diff,
     runs: tot.runs, finished: tot.finished, spin: tot.spin, off: tot.off, stop: tot.stop,
     meanPtsAll: +(tot.pts / tot.runs).toFixed(1), meanPtsFin: +(tot.ptsFin / fin).toFixed(1),
     driftSharePct: +(tot.share / tot.runs * 100).toFixed(1),
