@@ -195,8 +195,9 @@ function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
       + (laps > 1 ? laps + ' LAPS' : event.kind === 'hill' || event.kind === 'rally' ? 'ONE RUN'
       : '1 LAP');
     const where = venueName(venueId) + (isMore ? size : '');
-    const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + (isMore ? ' · ' + record.pts[index]
-      + ' PTS' : '') : index === record.places.length ? ' · NEXT' : '';
+    const points = isMore ? ' · ' + record.pts[index] + ' PTS' : '';
+    const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + points
+      : index === record.places.length ? ' · NEXT' : '';
     addRow(box, 'ROUND ' + (index + 1), where + result);
   });
 }
@@ -268,6 +269,30 @@ function seasonWords(record: EventRecord, isNewSeason: boolean): string {
 }
 
 /**
+ * The card's facts: the rounds, your standing and best, your car, the fee and the win; the last
+ * season's results, the bracket and the field too under MORE INFO.
+ * @param facts the facts list
+ * @param info the save, event, car and record
+ * @param old the event's record so far (none: never entered)
+ */
+function addFacts(facts: HTMLElement, info: GoInfo, old: EventRecord | undefined): void {
+  const { save, event, car, record, isMore } = info;
+  const shown = isMore && info.isNewSeason ? old! : record;
+  addRounds(facts, event, shown, isMore);
+  addStanding(facts, event, shown, isMore);
+  if (old) addPast(facts, event, old, isMore);
+  // (the bracket is key while no car of yours is in it)
+  if (isMore || !car || !fitsEvent(event, car.carId, car.levels)) {
+    addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
+  }
+  if (isMore) addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
+  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
+    + carWords(event, car, save.owned) : 'NONE');
+  addMoney(facts, save, event, isMore);
+}
+
+/**
  * The series card of a championship: what you need to choose, and the rest under MORE INFO.
  * @param menu the menu context
  * @param event the event
@@ -294,18 +319,7 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void,
   if (compact) addGo(menu, panel, info, back);
   const facts = addElement(panel, 'div', '', 'picker');
   if (compact) fitShortScreen(panel, facts);
-  const shown = isNewSeason ? old! : record;
-  addRounds(facts, event, shown, isMore);
-  if (isMore || !isNewSeason) addStanding(facts, event, shown, isMore);
-  if (old) addPast(facts, event, old, isMore);
-  if (isMore) {
-    addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
-    addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
-  }
-  const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
-  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
-    + carWords(event, car, save.owned) : 'NONE');
-  addMoney(facts, save, event, isMore);
+  addFacts(facts, info, old);
   addButton(menu, panel, isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     () => showSeriesCard(menu, event, back, !isMore));
   if (!compact) addGo(menu, panel, info, back);

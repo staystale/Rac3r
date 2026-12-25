@@ -7,14 +7,12 @@ data line filled by hand or read its code: the layout, sizes, words and the flic
 - Uses the whole screen in three bands, portrait and landscape. TOP: information. MIDDLE: the scene,
   nothing over it. BOTTOM: the buttons.
 - TOP: the screen's name, the car, the money (Story only); the brand on its colour and the tyre's
-  name; what it is FOR; its note (portrait); the tyre compared with (a white tick, its wear); nine
-  grip bars, the white line is the compared tyre, blue better, red worse, the difference in %; a
-  surface the tyre is made for has a blue name; then WEARS, PUNCTURES, BEST HEAT and PRICE (shop) or
+  name; what it is FOR; its note (portrait); nine grip bars marked 0 to 100, blue on the surfaces
+  the tyre is made for (no comparing: owner 12-25, "the clear stats are enough"); then WEARS, PUNCTURES, BEST HEAT and PRICE (shop) or
   WORN (rack).
 - BOTTOM: MY RACK n/size and SHOP (Story only); the conditions ALL DRY WET GRAVEL MUD SAND SNOW
   MIXED (a condition with nothing in it is greyed); the brand stepper (only brands with something in
-  that condition); the tyre stepper; VS (cycles: the set on the car, the factory set, your pick) and
-  COMPARE THIS (makes the tyre looked at the one compared with); the action; BACK.
+  that condition); the tyre stepper; the action; BACK.
 - Rack: FIT (NO FIT greyed) and SELL. Shop: BUY, TOO DEAR, ON THE CAR; USED TODAY opens SPUM's four
   sets in this same screen. No trying in Story. Test: TRY; no buying and no money.
 - Tyres that do not fit the car are left out of the shop and of Test. The rack shows them.
@@ -30,6 +28,10 @@ data line filled by hand or read its code: the layout, sizes, words and the flic
   its own angle; a ring round the stack), nothing inside it, five hard on / off blinks that speed up,
   34 25 25 17 17 17 17 17 17 ms (lit, dark, lit ...), about 0.2 s, then gone. Never a fade, also with
   the phone's Reduce Motion on. Only what has just been picked blinks.
+
+- After the flicker the picked stack rises a little (bigger, its shadow further off) and turns in
+  steps until another is picked. The stacks' shadows are the parked cars' own: colour, darkness, way.
+- To come (owner 12-25): the SHOP in its own warehouse, not on your drive (pictures first).
 
 ## What a tyre is for
 One data table beside the tyres (more than one is allowed), as the mock-up's FOR table; a check

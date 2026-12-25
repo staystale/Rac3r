@@ -326,6 +326,8 @@ export interface RenderCone {
   wear?: number;   // a tyre stack's wear 0..1: render/tyresprite.ts greys worn rubber
   rack?: number;   // the rack set a home's stack stands for (drawn on whole device pixels)
   picked?: boolean;   // the stack the TYRE RACK looks at: ringed
+  liftAt?: number;   // a rack stack picked: raised and turning from this time (wall clock, ms)
+  dropAt?: number;   // ... and let down again from this time
   brand?: string;   // ?tyrebrand: its brand's colour (render/tyrebrand.ts)
   tread?: string;   // ?realtyres: its tread kind (render/treadlook.ts)
   fade?: number;   // a crashed car's part fading out, 1 .. 0
