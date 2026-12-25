@@ -294,6 +294,18 @@ Chunk 4b (the RX Supercars' road twins, same notes, every figure [E]; the price 
 | renolt-meggarnrs | Renault Megane IV RS 280 (2018-) | £21,000 | Megane RS RX |
 | ordi-aye1 | Audi A1 1.4 TFSI 140 (8X, 2010-18) | £5,000 | A1 quattro EKS RX |
 
+Chunk 11 and the drift cars (batch 19: the new road twins and the pure hill climb cars; READ or RECALL in roadrows32.ts, the price is the game's):
+
+| id | Car | Used |
+|---|---|---|
+| toyoter-gt86 | Toyota GT86 (2012-21) | £13,000 |
+| sylvya-s14 | Nissan Silvia S14 (1994-96) | £18,000 (parts dear) |
+| madza-rx8 | Mazda RX-8 (2003-12) | £5,000 (parts dear) |
+| mustung-s550 | Ford Mustang GT 5.0 (S550, 2015-17) | £26,000 |
+| suzooki-escoodo | Suzuki Escudo / Grand Vitara 2.0 (2005-) | £4,500 (parts cheap) |
+| normal-m20 | Normal M20 (real: Norma M20 FC, hill climb prototype) | £180,000 (parts dear) |
+| ohsella-pa30 | Oh-Sella PA30 (real: Osella PA30, hill climb prototype) | £260,000 (parts dear) |
+
 Chunk 5 (batch 19: the club rally cars' road twins, same notes, every figure [E] or read as marked in roadrows31.ts; the price is the game's: CAR_VALUES and ROAD_VALUES):
 
 | id | Car (as a road car) | Used | Its rally car |

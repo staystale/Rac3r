@@ -3,6 +3,7 @@
 // photographs, the nearest batch car's line scaled to the body.
 import type { CarProfile } from './carprofile.ts';
 import { crestsOf } from './cars17profiles.ts';
+import { CARS32_PROFILES, CARS32_SHADE, CARS32_SPOTS } from './cars32profiles.ts';
 
 type Line = [number, number, number, 'shine' | 'soft' | 'shade'];
 
@@ -14,6 +15,7 @@ const SALOON_ROOF: [number, number][] = [[0, 0.9], [0.02, 1.05], [0.1, 1.2], [0.
 
 /** The extra profiles by roster id (render/carprofile2.ts). */
 export const BATCH18_PROFILES: Record<string, CarProfile> = {
+  ...CARS32_PROFILES,
   'citrone-see4': { len: 4.274, waist: 0.95, glass: [0.1, 0.7],
     roof: [[0, 0.8], [0.02, 1.05], [0.1, 1.3], [0.2, 1.44], [0.5, 1.45], [0.7, 1.1],
       [0.95, 0.85], [1, 0.65]] },
@@ -114,6 +116,7 @@ export const BATCH18_PROFILES: Record<string, CarProfile> = {
 
 /** The crest lines by roster id (render/carshade.ts CAR_SHADE). */
 export const BATCH18_SHADE: Record<string, Line[] | null> = {
+  ...CARS32_SHADE,
   'citrone-see4': crestsOf([0.16, 0.54], [0.72, 0.95]),
   'lanced-evo9': crestsOf([0.24, 0.56], [0.72, 0.95]),
   'flabia-vrs': crestsOf([0.14, 0.56], [0.7, 0.95]),
@@ -147,6 +150,7 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
 /** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
  * count; carsprite.ts paintRaceNumber). */
 export const BATCH18_SPOTS: Record<string, number[]> = {
+  ...CARS32_SPOTS,
   see4: [0.38, 2], evo9: [0.4, 2], flabia1: [0.38, 2], focusrs: [0.38, 2], gryaris: [0.38, 2],
   i20c: [0.38, 2], gc8: [0.4, 2], escosworth: [0.38, 2], pollogti: [0.38, 2],
   g20: [0.4, 2], tourer: [0.4, 2], levvorg: [0.4, 2], avensiss: [0.4, 2], emgee6: [0.38, 2],

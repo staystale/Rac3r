@@ -34,6 +34,7 @@ import { BATCH18_RALLY2_PAIR_CARS } from './newcars27.ts';
 import { BATCH18_BTCC_CARS, BATCH18_BTCC_PAIR_CARS } from './newcars28.ts';
 import { BATCH18_GT3_CARS, BATCH18_GT3_PAIR_CARS } from './newcars29.ts';
 import { BATCH18_RX_PAIR_CARS } from './newcars30.ts';
+import { BATCH19_CARS, BATCH19_PAIR_CARS } from './newcars32.ts';
 import { BATCH19_RALLY_PAIR_CARS } from './newcars31.ts';
 import { BATCH19B_RALLY_PAIR_CARS } from './newcars33.ts';
 
@@ -738,7 +739,7 @@ export const NEW_CARS: RosterRow[] = [PORCH, SEVEN, TRANSFIT,
   ...BATCH18_PAIR_CARS, ...BATCH18_RALLY2_PAIR_CARS, ...BATCH18_BTCC_PAIR_CARS,
   ...BATCH18_BTCC_CARS, ...BATCH18_GT3_PAIR_CARS, ...BATCH18_GT3_CARS,
   ...BATCH18_RX_PAIR_CARS, ...BATCH19_RALLY_PAIR_CARS,
-  ...BATCH19B_RALLY_PAIR_CARS];
+  ...BATCH19B_RALLY_PAIR_CARS, ...BATCH19_PAIR_CARS, ...BATCH19_CARS];
 
 /** The classes only new cars race in. */
 export const NEW_CLASSES = [GT_CLASS, TOURING_CLASS, PROTO_CLASS,

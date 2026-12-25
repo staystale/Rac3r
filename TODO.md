@@ -161,6 +161,7 @@ MERGED (all on foreman/round300; checks per merge: tsc, lint, PC worldhash/simha
 - GE batch 18 chunks 2 (Rally2/Group A 8), 3 (BTCC 8, WRC on the house curve), 4a (GT3 7);
   GR chunk 4b (RX Supercar 7). Every class 12; racerowscheck 0 differences for existing cars.
 - GE batch 19 PLAN (docs/specs/batch19-plan.md, plan only, 8 questions).
+- n25-cars-b batch 19 chunk 11 (hill climb Unlimited 10) and drift Pro +4 (12): built, committed; hill climb row 8 (GT2 RS Clubsport) left out (not a real Unlimited car). Left: engine trims baked on the PC (enginelevel-data), phone test of `climbdriftcars`.
 - GJ RED BULLOCK RING (?redbullring), the Red Bull Ring at 1/2.
 SERVED b263bc46 (batch 18 complete). RED BULLOCK RING merged after (80bd4790), not yet served.
 RUNNING: GI INTERLAGOON (?interlagos) - tidying the infield service roads before merge.

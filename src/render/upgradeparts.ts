@@ -9,6 +9,7 @@ import { GLASS, CHR, HEAD, type SpriteCtx } from './carsprite.ts';
 import { hasLook } from '../upgradelooks.ts';
 import type { RenderCarSpec } from './types.ts';
 import { ownRaceLooks } from '../roadversions.ts';
+import { paintClimbKit } from './climbkit.ts';
 
 const INK = '#16181d', MESH = '#3a3d45', GLASS_HI = '#3d4658';
 // a cage's tubes (pale grey steel), a tow strap (red webbing), rust (two browns)
@@ -356,6 +357,8 @@ export function paintUpgradeParts(spr: SpriteCtx): void {
   paintBodyLooks(spr, body);
   paintEngineLooks(spr, body);
   paintChassisLooks(spr, body);
+  // (the hill climb versions' wing and splitter: climbkit.ts)
+  if (hasLook(spr.spec, ',climbkit,')) paintClimbKit(spr);
 }
 
 /**

@@ -88,13 +88,14 @@ export const ASSIGNED: Record<string, string> = {
   ...assign('LITE', 'seven-420r aerial-atomm bak-monno lotuss-eleven mxfiver-na honder-ess2000'),
   ...assign('SPORT', `em3-e46 bmv-em5 nissun-350zed mershady-190e toyoter-emarrtoo
     smurt-roadstar vaxhaul-cavaleer novice-gte pugoat-405mi16 alpha-155ts nissun-primerah
-    citrone-zx16v vaxhaul-manta400 adumb-r2 meggarn-maxi coupay-kit saloon-rwd madza-rx7`),
+    citrone-zx16v vaxhaul-manta400 adumb-r2 meggarn-maxi coupay-kit saloon-rwd madza-rx7
+    toyoter-gt86 sylvya-s14 madza-rx8`),
   ...assign('SALN', `fjord-mondayo honder-accord vaxhaul-vectrah renolt-lagoona folks-passatt20
     fjord-mondayoest volvoh-240folk volvoh-740folk sarb-900folk`),
   ...assign('SUPER', `lambo-awd lamburghini-diabolo ordi-arr8 freeari-f355 mershady-amggt
     aston-vantage maclaren-720s bentlee-contigt freeari-488 honder-nsx chevvy-z06
     porch-911-992`),
-  ...assign('MUSCLE', 'muscle-rwd fjord-mustung doge-chargah doge-challenga383'),
+  ...assign('MUSCLE', 'muscle-rwd fjord-mustung doge-chargah doge-challenga383 mustung-s550'),
   ...assign('EVERY', `seat-ibiza coarsa-c yawris-xp90 honder-jass darcia-sandyro kiya-seed
     madza-free fjord-fiestah fjord-fokuss nissun-mikra13 ashtray-j fjord-kar renolt-cleo12
     kiya-pickanto toyoter-aygoh fiester-mk7 pollo-6r sixcento-kit flabia-r5 larder-kalina
@@ -104,14 +105,14 @@ export const ASSIGNED: Record<string, string> = {
   ...assign('OLD', `citrone-2cv fyat-126 trabunt-601 fyat-500f renolt-four fyat-uno11
     fyat-pandah4x4`),
   ...assign('SUV', `defunder-110 strange-l322 lend-discoverer nissun-patroll mitsubushy-showgun
-    toyoter-hylux bmv-eks5d suzooki-jimminy`),
+    toyoter-hylux bmv-eks5d suzooki-jimminy suzooki-escoodo`),
   ...assign('VAN', `transfit-van transfit-lwb transfit-swb transfit-custom sprintah-w906
     vee-dub-transporta citrone-berlingoh vaxhaul-vivarro fjord-connectt`),
   ...assign('HEAVY', `tractor fent-942 massie-8s265 scanyah-r450 volvoh-fh460 kamass-4326
     mershady-unimug routemonster skool-bus adl-enviro400 mershady-citarro jondear-8r410`),
   ...assign('R9', `track-rwd f2-rwd ts010 rebelion-r13 bmv-e36peak jagwar-xjr9 sowber-c9 ordi-r18
     pugoat-908 f1t-freeari f1t-maclaren f1t-sowber f1t-renolt f1t-toyoter f1t-rossa porch-962c
-    madza-787b ordi-r10 folks-idr`),
+    madza-787b ordi-r10 folks-idr normal-m20 ohsella-pa30`),
   ...assign('R8', `naffcar rally-4x4 drift-s13 porch-gt3r bmv-m4gt3 rx-super effing-tt
     chevvy-silverardo stadyum-sst1 stadyum-sst2 f1t-bullock f1t-willums f1t-honder f1t-indya
     toyoter-tundratt`),
@@ -149,7 +150,8 @@ const OVERRIDES: Record<string, Partial<UpgradeProfile>> = {
 export const LOCK_STOCK = 0.56;
 export const LOCK_LIMITS = { drift: 0.87, rwd: 0.7, awd: 0.62, fwd: 0.58 };
 const DRIFT_HERITAGE = new Set(['drift-s13', 'sylvya-s15', 'nissun-skylane', 'toyoter-chasah',
-  'toyoter-soopra', 'truenoh-ae86', 'em3-e46', 'madza-rx7', 'nissun-350zed']);
+  'toyoter-soopra', 'truenoh-ae86', 'em3-e46', 'madza-rx7', 'nissun-350zed', 'toyoter-gt86',
+  'sylvya-s14', 'madza-rx8', 'mustung-s550']);
 
 /**
  * The steering lock a car reaches at SUSPENSION 10, rad.

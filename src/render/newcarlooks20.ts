@@ -21,7 +21,9 @@ type Look = [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }];
 // each drift build's flank stickers (a livery colour of its own)
 const STICKER: Record<string, string> = { 'drift-s13': '#e86fa8', 'sylvya-s15': '#2f9fd8',
   'madza-rx7': '#e0603a', 'toyoter-chasah': '#8a4fd0', 'nissun-skylane': '#e8c42a',
-  'toyoter-soopra': '#e0603a', 'nissun-350zed': '#2f9fd8', 'em3-e46': '#e8c42a' };
+  'toyoter-soopra': '#e0603a', 'nissun-350zed': '#2f9fd8', 'em3-e46': '#e8c42a',
+  'toyoter-gt86': '#2f9f4a', 'sylvya-s14': '#38c0c8', 'madza-rx8': '#d8262d',
+  'mustung-s550': '#7ac843' };
 
 /**
  * The drift kit over a body by the car's levels: the flares as dark arch lines at the wheels with
@@ -52,7 +54,7 @@ function driftKit(spr: SpriteCtx): void {
  * @param body the roster car's own painter
  * @returns the painter
  */
-const withDriftKit = (body: (spr: SpriteCtx) => void) => (spr: SpriteCtx): void => {
+export const withDriftKit = (body: (spr: SpriteCtx) => void) => (spr: SpriteCtx): void => {
   body(spr);
   driftKit(spr);
 };

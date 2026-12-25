@@ -13,6 +13,7 @@ import { BATCH16_ROAD_ROWS, BATCH16_ROAD_TYRE } from './roadrows16.ts';
 import { BATCH17_ROAD_ROWS, BATCH17_ROAD_TYRE } from './roadrows17.ts';
 import { BATCH18_ROAD_ROWS, BATCH18_ROAD_TYRE } from './roadrows18.ts';
 import { RX18_ROAD_ROWS, RX18_ROAD_TYRE } from './rxroadrows18.ts';
+import { ROAD32_ROWS, ROAD32_TYRE } from './roadrows32.ts';
 import { BATCH19_ROAD_ROWS, BATCH19_ROAD_TYRE } from './roadrows31.ts';
 import { BATCH19B_ROAD_ROWS, BATCH19B_ROAD_TYRE } from './roadrows33.ts';
 
@@ -441,7 +442,7 @@ const ROAD_ROWS: Record<string, RosterRow> = Object.fromEntries([
   ROAD_LARDER_KALINA, ROAD_FYAT_PUNTOS16, ROAD_VOLVOH_240FOLK, ROAD_SARB_900FOLK,
   ROAD_VOLVOH_740FOLK, ...BATCH13_ROAD_ROWS, ...BATCH14_ROAD_ROWS, ...BATCH16_ROAD_ROWS,
   ...BATCH17_ROAD_ROWS, ...BATCH18_ROAD_ROWS,
-  ...RX18_ROAD_ROWS, ...BATCH19_ROAD_ROWS, ...BATCH19B_ROAD_ROWS,
+  ...RX18_ROAD_ROWS, ...BATCH19_ROAD_ROWS, ...BATCH19B_ROAD_ROWS, ...ROAD32_ROWS,
 ].map((row) => [row.id, row]));
 
 // each road version's tyres as drawn (m: front and rear widths, the diameter, the rim; carpaint.ts
@@ -469,7 +470,7 @@ const ROAD_TYRE_LOOK: Record<string, { wF: number; wR: number; dia: number; rim:
   'volvoh-740folk': { wF: 0.185, wR: 0.185, dia: 0.622, rim: 0.381 },
   ...BATCH13_ROAD_TYRE, ...BATCH14_ROAD_TYRE, ...BATCH15_ROAD_TYRE,
   ...BATCH16_ROAD_TYRE, ...BATCH17_ROAD_TYRE, ...BATCH18_ROAD_TYRE,
-  ...RX18_ROAD_TYRE, ...BATCH19_ROAD_TYRE, ...BATCH19B_ROAD_TYRE,
+  ...RX18_ROAD_TYRE, ...BATCH19_ROAD_TYRE, ...BATCH19B_ROAD_TYRE, ...ROAD32_TYRE,
 };
 
 /**

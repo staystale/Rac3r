@@ -85,6 +85,9 @@ export const MAKERS = [
   { id: 'forceindya', emblem: 'forceindya', colours: ['#1f6a3a', '#ff9a30'] },
   { id: 'dalara', emblem: 'dalara', colours: ['#1b3a7a', '#fbfcfe'] },
   { id: 'naffcar', emblem: 'naffcar', colours: ['#f7c81e', '#1d2028'] },
+  // with no art yet: their own names
+  { id: 'normal', name: 'NORMAL', emblem: null, colours: null },
+  { id: 'ohsella', name: 'OH-SELLA', emblem: null, colours: null },
 ] as const satisfies readonly Maker[];
 
 /** A maker id: a row of MAKERS. */
