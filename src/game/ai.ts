@@ -24,7 +24,8 @@ import { clearOfUnder, trackSpotOf } from "../world/trackunder.ts";
 import { startHeld, carHeld } from './order.ts';
 import { restOnGround } from '../ai/formation.ts';
 import { queueInput, startFromLine } from './stagequeue.ts';
-import { RESET_BACK, RESET_ANG } from './session.ts';
+import { RESET_BACK, RESET_ANG, onScreen } from './session.ts';
+import { openLaps, openPitCtx, stepOpenTrack } from './opentrack.ts';
 import { shared, game } from './state.ts';
 import { tandemAskFor } from './tandem.ts';
 import { activeLamps } from '../world/lamps.ts';
@@ -233,9 +234,10 @@ export function aiWant(entry: AiEntry, dt: number) {
           // on a race's first step _prog is still unset)
           crossed: car._prog !== undefined && car._prog >= 0, ...(vMax ? { vMax } : {}),
           // (?pitstops: the race's stops - ai/driverPits.ts)
-          pits: { on: pitsOn(), compulsory: pitRule(), ...(fuelOn() ? { fuel: aiFuel } : {}) },
-            laps: game.flow ? game.flow.laps : shared.race.on ? shared.race.laps
-              : (LEVEL.joker && LEVEL.joker.laps) || 5 }));
+          pits: game.openTrack ? openPitCtx()
+            : { on: pitsOn(), compulsory: pitRule(), ...(fuelOn() ? { fuel: aiFuel } : {}) },
+            laps: game.openTrack ? openLaps() : game.flow ? game.flow.laps
+              : shared.race.on ? shared.race.laps : (LEVEL.joker && LEVEL.joker.laps) || 5 }));
   // waiting out the crash
   if (entry.hurtWait != null) return { steer: 0, throttle: 0, brake: 0.4, handbrake: 0 };
   return want;
@@ -448,4 +450,5 @@ export function stepAI(dt: number) {
     return !(flowRow && flowRow.finish != null && flow.t - flowRow.finish > 3);
   });
   for (const entry of game.ai) stepAICar(entry, dt);
+  if (game.openTrack) stepOpenTrack(onScreen, dt);
 }

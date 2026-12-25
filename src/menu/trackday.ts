@@ -10,6 +10,10 @@ import { trackDayCategories } from './tracks.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
 import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
+import { FIX } from '../core/fixes.ts';
+import { storyStore } from '../story/store.ts';
+import { isOpenTrackLevel, openTuneOf } from '../game/opentrack.ts';
+import type { LaunchOpts } from '../game/state.ts';
 import { trackDayVersionOf } from '../story/trackday.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import { ROSTER } from '../cars.ts';
@@ -18,16 +22,32 @@ import type { Level } from '../world/types.ts';
 import type { OwnedCar } from '../story/save.ts';
 import type { StoryCosts } from './menutypes.ts';
 
+// (the Story difficulties in order: the save's name -> the AI's index)
+const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];
+
 /**
- * Starts a track day: your owned car alone on the track, no field, no laps; the pause menu's EXIT
- * ends it and shows the costs.
+ * ?opentrack: the launch options that put the class's cars on a track day's track as rolling
+ * traffic (game/opentrack.ts); none on a track that gets none.
+ * @param level the track
+ * @returns the options
+ */
+function openTrackOpts(level: Level): LaunchOpts {
+  if (!FIX.opentrack || !isOpenTrackLevel(level)) return {};
+  const diff = Math.max(0, DIFF_ORDER.indexOf(storyStore().save?.diff ?? 'game'));
+  return { openTrack: true, aiCars: 'class', diff, aiTune: openTuneOf(diff) };
+}
+
+/**
+ * Starts a track day: your owned car on the track, alone, or (?opentrack) among the class's cars
+ * on the lap; the pause menu's EXIT ends it and shows the costs.
  * @param menu the menu context
  * @param level the track
  * @param car the owned car
  */
 function startTrackDay(menu: Menu, level: Level, car: OwnedCar): void {
   hideMenu(menu);
-  menu.api.launch(level.id, car.carId, { ai: 0, laps: 0, time: null, levels: car.levels,
+  menu.api.launch(level.id, car.carId, { ...openTrackOpts(level), ai: 0, laps: 0,
+    time: null, levels: car.levels,
     tyre: setOnCar(car).tyre, livery: storyDress(menu, car.carId, car.id) ?? undefined,
     story: { carUid: car.id, version: trackDayVersionOf(level.id, level.name.toUpperCase()) } });
 }

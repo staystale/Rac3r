@@ -64,6 +64,8 @@ export type GameCar = Car & DamageCar & DamageState & {
   num?: number;
   _slot?: number;   // its grid slot (a stage: relative to yours)
   _dealIx?: number;   // an AI car's place in the dealt field (a championship's rival slot)
+  _otFresh?: boolean; _otWaitS?: number;   // ?opentrack: a swapped-in car; s its box was in view
+  _otAt?: number;   // ?opentrack: its race progress, m, at which it drives into the pits
   _origin?: number;   // a split start's car: its own line, road m (its laps count from it)
   _lastQ?: number;   // its distance round the track last step
   _lastOn?: { dist: number; off: number };   // where it was last on the road
@@ -103,6 +105,8 @@ export interface LaunchOpts {
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
+  // ?opentrack: a track day's rolling traffic, no start, no race (game/opentrack.ts)
+  openTrack?: boolean;
   // ?storymoney: a Story event in an owned car (its tyre wear goes back on it; a highway run pays)
   story?: StoryLaunch;
 }
@@ -183,6 +187,7 @@ export interface Game {
   aiDone?: GameCar[];
   stageTracksMs?: number;   // ms the tracks took to lay (game/stagetracks.ts)
   poleCar?: GameCar | null;
+  openTrack?: boolean;   // ?opentrack: the HUD shows no place and no lap count of a race
   flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowReported?: boolean; flowDoneAt?: number;
   start: GameStart;
   race: RxRace; stage: StageTimer; lap: LapState;
@@ -289,6 +294,7 @@ export interface Shared {
   pitsOn?: boolean;   // ?pitstops: the setup's PIT STOPS (game/pitstop.ts)
   ghostOn?: boolean;   // the setup's GHOST (game/ghostrun.ts)
   testDrive?: boolean;   // ?flogger: a test drive is on: no tyre wear or highway best is kept
+  openTrack?: boolean;   // ?opentrack: this session is open track (game/opentrack.ts)
   meterTiles: number; meterTouches: number; meterUploads: number; meterMipmaps: number;
   warmMs: number; loadMs?: number; nanReports: number;
 }

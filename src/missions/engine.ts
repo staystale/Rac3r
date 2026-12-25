@@ -255,7 +255,8 @@ function brokenLaterRule(active: Run): MissionWhy | null {
  */
 function goalMet(active: Run): boolean {
   const goal = active.mission.goal;
-  if (goal.kind === 'lap') return shared.lapState.lap >= 2;
+  // (open track: lap 1 is the out lap from the pits, never judged; each lap from the line is)
+  if (goal.kind === 'lap') return shared.lapState.lap >= (shared.openTrack ? 3 : 2);
   if (goal.kind === 'steps') return active.steps.index >= goal.steps.length;
   return active.still >= goal.stillS && active.share >= goal.minShare;
 }
@@ -441,8 +442,11 @@ export function stepMission(dt: number): void {
     ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
   if (FIX.tcexaminer && active.mission.watch) stepWatch(active, active.mission.watch, dt);
   if (broken) finish(broken);
-  else if (goalMet(active)) finish(isLapTooSlow(active) ? 'slow' : 'done');
-  else hint(active);
+  else if (goalMet(active)) {
+    // (open track: a clean lap over the time is just not the one: the next lap is tried)
+    const isSlow = isLapTooSlow(active);
+    if (!(shared.openTrack && isSlow)) finish(isSlow ? 'slow' : 'done');
+  } else hint(active);
 }
 
 // the headline and the line's wording for each end

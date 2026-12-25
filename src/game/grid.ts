@@ -510,6 +510,59 @@ const dealSeedNow = (): number => shared.dealSeed ?? 1 + Math.floor(Math.random(
  */
 const startSlotOf = (count: number): number => shared.fixedSlot != null
   ? Math.max(0, Math.min(count, shared.fixedSlot)) : drawGridSlot(count);
+/** A dealt field: what makeRacer builds each car from. */
+export interface FieldDeal {
+  count: number; seed: number; dealt: string[]; ids: string[]; nums: number[];
+  driverNames: ReturnType<typeof dealDriverNames>; rallyField: boolean;
+  fitTyre: ReturnType<typeof conditionTyreFitter>;
+}
+
+/**
+ * Deals a field again from a seed (the open track's swap: a fresh car and driver of the class).
+ * @param count the field's size
+ * @param seed the seed
+ * @returns the deal
+ */
+export function dealFieldAgain(count: number, seed: number): FieldDeal {
+  const dealt = dealtIds(count, seed);
+  return { count, seed, dealt, ids: dealt.map(roadIdOf), nums: aiNumbers(count, seed),
+    driverNames: dealDriverNames(count, seed), rallyField: fieldAtBuilds(),
+    fitTyre: conditionTyreFitter() };
+}
+
+/**
+ * Builds one AI racer of a deal: its car (paint, number, name, levels, fuel, tyres) and driver.
+ * @param deal the dealt field
+ * @param i the car's place in the field
+ * @returns the car and its driver
+ */
+export function makeRacer(deal: FieldDeal, i: number) {
+  const { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre } = deal;
+  const car = makeCar(ids[i]) as GameCar, [paint, trim] = AI_LIVERIES[i % AI_LIVERIES.length];
+  // own sprite (cached by id), same physics
+  car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim, ...aiPaintParts(i) };
+  car.num = nums[i];
+  // (?hwnonum: off an organised event - the highway - no race number is worn, as the player's)
+  car.spec.num = FIX.hwnonum && !isOrganised(LEVEL) ? 0 : nums[i];
+  giveDriverName(car, driverNames[i]);
+  // the field from the AI DRIVERS dials (the difficulty's preset unless moved)
+  const tune = shared.aiTune || tuneOf(shared.aiDiff);
+  const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune));
+  // (its own levels when the race's event has a spec, before its fuel -
+  // game/aiupgrades.ts; a road version in a rally class at its rally build)
+  const levels = rallyBuild(car, ids[i], dealt[i], rallyField, aiBuildFor(car, ids[i], seed, i));
+  // (the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
+  fillForRace(car, startFuelLap(drv));
+  car.mods.power *= drv.traits.power ?? 1;
+  stockBuild(car, ids[i], levels);
+  fitTyre(car.spec, car.mods, drv.traits.skill, seed + i);
+  car._jokers = 0;
+  car._prog = undefined;
+  car._stageStart = undefined;
+  car._dealIx = i;
+  return { car, drv };
+}
+
 export function spawnAI(count: number = racerCount()) {
   game.ai = [];
   game.aiDone = [];
@@ -538,31 +591,9 @@ export function spawnAI(count: number = racerCount()) {
   const fitTyre = conditionTyreFitter();
   // (?stagetiming: after the field's tyres, whose numbers its ratio follows)
   armStageTiming();
+  const deal: FieldDeal = { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre };
   for (let i = 0; i < count; i++) {
-    const car = makeCar(ids[i]) as GameCar, [paint, trim] = AI_LIVERIES[i % AI_LIVERIES.length];
-    // own sprite (cached by id), same physics
-    car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim, ...aiPaintParts(i) };
-    car.num = nums[i];
-    // (?hwnonum: off an organised event - the highway - no race number is worn, as the player's)
-    car.spec.num = FIX.hwnonum && !isOrganised(LEVEL) ? 0 : nums[i];
-    giveDriverName(car, driverNames[i]);
-    // the field from the AI DRIVERS dials (the difficulty's preset unless moved)
-    const tune = shared.aiTune || tuneOf(shared.aiDiff);
-    const drv = createAIDriver(LEVEL, aiTraits(shared.aiDiff, i, count, seed, tune)),
-      slot = i < shared.gridSlot ? i : i + 1;
-    // (its own levels when the race's event has a spec, before its fuel -
-    // game/aiupgrades.ts; a road version in a rally class at its rally build)
-    const levels = rallyBuild(car, ids[i], dealt[i], rallyField, aiBuildFor(car, ids[i], seed, i));
-    // (filled for the race - game/fuel.ts)
-    // (the start fuel to its planned stop lap - ai/driverPits.ts plannedStopLap)
-    fillForRace(car, startFuelLap(drv));
-    car.mods.power *= drv.traits.power ?? 1;
-    stockBuild(car, ids[i], levels);
-    fitTyre(car.spec, car.mods, drv.traits.skill, seed + i);
-    car._jokers = 0;
-    car._prog = undefined;
-    car._stageStart = undefined;
-    car._dealIx = i;
+    const { car, drv } = makeRacer(deal, i), slot = i < shared.gridSlot ? i : i + 1;
     if (LEVEL.stage) {
       car._traits = drv.traits;
       if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot,

@@ -39,6 +39,7 @@ import { resetCar, armStart, startHeld, startAtOf } from './order.ts';
 import { fitRollGreen } from './rollgrid.ts';
 import { finishOf } from '../highway/finish.ts';
 import { gridPos, spawnAI } from './grid.ts';
+import { isOpenTrackRun, layOpenTrack, openFieldSize } from './opentrack.ts';
 import { clearRigSpot, isTowing, slotBackM } from './gridlen.ts';
 import { shared, game } from './state.ts';
 import { noteMissionReset, startMission } from '../missions/engine.ts';
@@ -410,7 +411,8 @@ export function startFlow() {
   clearCutCounts();
   // (a highway run with a finish has its flow solo too)
   // (a stage whose rivals are all home before your green still has its flow)
-  if (shared.mode !== 'session' || !LEVEL.subtrack || !(game.ai.length || game.aiDone?.length
+  if (game.openTrack || shared.mode !== 'session' || !LEVEL.subtrack
+    || !(game.ai.length || game.aiDone?.length
     || shared.race.on
     || (LEVEL.endless && finishOf(shared.hwFinish)))) {
     if (LEVEL.endless) clearFinishLine(hwLevel());
@@ -487,14 +489,16 @@ function showGridPlace() {
   }
 }
 
-function startField() {
-  armStart();
-  spawnAI();
-  startDriftQual();   // (the field leaves the track, the qualifying begins)
-  fitRollGreen();
-  // any race grid puts YOU on your slot too — pole included (was gridSlot > 0: on pole you stayed
-  // on the centreline spawn, out of formation)
-  if (game.start.rolling || (game.ai.length && !LEVEL.stage)) {
+/**
+ * Puts YOU on the field: an open track's pit box or roadside, else your grid slot (any race grid
+ * puts you on your slot too, pole included: on pole you stayed on the centreline spawn, out of
+ * formation), else a spot clear for a solo rig.
+ */
+function putYouOnTheField() {
+  if (game.openTrack) {
+    layOpenTrack();
+    if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
+  } else if (game.start.rolling || (game.ai.length && !LEVEL.stage)) {
     const slotPos = gridPos(game.ai.length ? shared.gridSlot : 0);
     reset(game.car, slotPos.x, slotPos.y, slotPos.h);
     if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
@@ -503,6 +507,15 @@ function startField() {
     const spot = clearRigSpot(game.car);
     if (spot) reset(game.car, spot.x, spot.y, spot.h);
   }
+}
+
+function startField() {
+  game.openTrack = isOpenTrackRun();
+  armStart();
+  spawnAI(game.openTrack ? openFieldSize(LEVEL) : undefined);
+  startDriftQual();   // (the field leaves the track, the qualifying begins)
+  fitRollGreen();
+  putYouOnTheField();
   showGridPlace();
   startMission();   // (the mission's start and counters)
   // (the menu race too - owner 11-07: "no traffic on menu highway races?")

@@ -361,6 +361,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.dealSeed = opts.dealSeed ?? null;
   shared.aiUp = opts.aiUp ?? null;
   shared.fixedSlot = opts.gridSlot ?? null;
+  shared.openTrack = !!opts.openTrack && FIX.opentrack;
 }
 
 /**

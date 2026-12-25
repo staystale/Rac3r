@@ -782,4 +782,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'the licence and a rep bonus, and the rally, rallycross and circuit events open.',
     wrong: 'Hit, RESET or a track cut not failing it, the car joining your garage, damage billed, '
       + 'a time that feels unfair, clipped text, START off the screen sideways.' },
+  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
+    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
+    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
+      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
+      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
+    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
+      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
+      + 'you in traffic.' },
 ];
