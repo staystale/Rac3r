@@ -1,5 +1,4 @@
-// _sparkroof.mjs - NIGHT SPARKS BESIDE A ROOF: the car held facing a petrol station's canopy (a
-// highway) and the pit garages (a circuit), lights on, with and without sparks flying; again with
+// _sparkroof.mjs - NIGHT SPARKS BESIDE A ROOF: the car held facing a petrol station's canopy, lights on, with and without sparks flying; again with
 // render/light.ts's second trace taken out (the fault put back). -> playtest/roof-*.png
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
@@ -15,39 +14,40 @@ try {
       console.log('fault put back:', cut !== text);
       await route.fulfill({ response: answer, body: cut });
     });
-    await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&rules=0&noaudio=1&night=0.9`);
+    await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&rules=0&noaudio=1&night=0.9&hwstations=1&stationfix=1`);
     await page.waitForTimeout(800); await page.mouse.click(350, 350); await page.waitForTimeout(800);
-    const highways = await page.evaluate(async () => (await import('/src/lab.ts')).LEVELS.filter((level) => level.endless).map((level) => level.id));
-    if (!fault) console.log('highways', highways.join(' '));
-    for (const [name, ids, kinds] of [['petrol', highways, ['canopy', 'gasstation']], ['pits', ['brands-snatch', 'sillystone', 'spa'], ['garagerow']]]) {
-      let placed = null;
-      for (const id of ids.slice(0, 6)) {
-        await page.evaluate((levelId) => window.__game.launch(levelId, 'hatch-rwd', { ai: 0 }), id);
-        await page.waitForTimeout(7000);
-        placed = await page.evaluate(async (wanted) => {
-          const game = window.__game, { PROPS } = await import('/src/world/state.ts');
-          const { shared } = await import('/src/game/state.ts');
-          const roof = PROPS.find((prop) => wanted.includes(prop.kind));
-          if (!roof) return null;
-          const turn = (roof.rot || 0) + Math.PI / 2, off = 11;
-          const at = { x: roof.x - Math.cos(turn) * off, y: roof.y - Math.sin(turn) * off, heading: turn };
-          clearInterval(window.__hold);
-          window.__spark = false;
-          window.__hold = setInterval(() => Object.assign(game.car, at, { vx: 0, vy: 0, yawRate: 0, lightsOn: true, sparks: window.__spark }), 4);
-          (shared.renderer ?? game.renderer).debugZoom?.(0.9);
-          return `${roof.kind} ${roof.x | 0},${roof.y | 0}`;
-        }, kinds);
-        if (placed) { console.log(name, id, placed); break; }
+    await page.evaluate(() => window.__game.launch('highway', 'hatch-rwd', { ai: 0, road: 'dual', scenery: 'countryside', traffic: 0 }));
+    await page.waitForTimeout(5000);
+    console.log(await page.evaluate(async () => {
+      const game = window.__game, level = game.level, car = game.car;
+      const { roadPose, rehome } = await import('/src/highway.ts');
+      const { shared } = await import('/src/game/state.ts');
+      let roof = null;
+      for (let hop = 0; hop < 90 && !roof; hop++) {
+        roof = level.props.find((item) => item.kind === 'canopy');
+        if (roof) break;
+        const pose = roadPose(level, (level._hw.q?.s ?? 300) + 60, -3);
+        Object.assign(car, { x: pose.x, y: pose.y, heading: pose.h, vx: 0, vy: 0 });
+        await new Promise((done) => setTimeout(done, 120));
       }
-      if (!placed) { console.log(name, 'NO ROOF FOUND'); continue; }
-      await page.waitForTimeout(3000);
-      for (const sparks of [false, true]) {
-        await page.evaluate((on) => { window.__spark = on; }, sparks);
-        await page.waitForTimeout(1500);
-        await page.screenshot({ path: `tools/scratch/playtest/roof-${name}-${fault ? 'before' : 'after'}-${sparks ? 'sparks' : 'none'}.png` });
-      }
-      await page.evaluate(() => clearInterval(window.__hold));
+      if (!roof) return 'NO CANOPY';
+      const road = roadPose(level, roof._s, 0), away = Math.atan2(roof.y - road.y, roof.x - road.x);
+      const wide = Math.max(roof.wid || 0, roof.len || 0, 10), off = wide / 2 + 7;
+      // (beside the canopy along the road, looking at it)
+      const at = { x: roof.x - Math.cos(road.h) * off, y: roof.y - Math.sin(road.h) * off, heading: road.h };
+      rehome(level, roof._s - off);
+      window.__spark = false;
+      window.__hold = setInterval(() => Object.assign(car, at, { vx: 0, vy: 0, yawRate: 0, lightsOn: true, sparks: window.__spark }), 4);
+      (shared.renderer ?? game.renderer).debugZoom?.(0.7);
+      return 'canopy ' + JSON.stringify({ s: roof._s | 0, wid: roof.wid, len: roof.len, away: +away.toFixed(2), h: +road.h.toFixed(2) });
+    }));
+    await page.waitForTimeout(3000);
+    for (const sparks of [false, true]) {
+      await page.evaluate((on) => { window.__spark = on; }, sparks);
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `tools/scratch/playtest/roof-petrol-${fault ? 'before' : 'after'}-${sparks ? 'sparks' : 'none'}.png` });
     }
+    await page.evaluate(() => clearInterval(window.__hold));
     await page.close();
   }
 } finally { await browser.close(); server.stop(); }
