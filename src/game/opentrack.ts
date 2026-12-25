@@ -72,14 +72,13 @@ export function openFieldSize(level: Level): number {
 }
 
 /**
- * The AI dials of a track day: the difficulty's own, with the racing taken out (no risk, no
- * fighting for places, few mistakes) and the pace a little under a race's.
+ * The AI dials of a track day: the race's own for the difficulty (its pace, line and spread as a
+ * race deals them), calm drivers: little risk, aggression and defence, few mistakes.
  * @param diff the difficulty, 0..4
  * @returns the dials
  */
 export function openTuneOf(diff: number): AiTune {
-  return { ...tuneOf(diff), risk: 0.3, aggression: 0.1, defence: 0.1, mistakes: 0.4, pace: 0.45,
-    spread: 0.65 };
+  return { ...tuneOf(diff), risk: 0.3, aggression: 0.1, defence: 0.1, mistakes: 0.4 };
 }
 
 /**
