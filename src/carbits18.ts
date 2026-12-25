@@ -2,6 +2,7 @@
 // carbits.ts spreads them into CAR_DOORS, CAR_BITS and BOLTED_REAR_WINGS (a file of its own:
 // carbits.ts is at its line cap).
 import type { CarBits, CarDoors } from './carbits.ts';
+import { CARS32_BITS, CARS32_BOLTED, CARS32_DOORS } from './carbits32.ts';
 
 // a four-door body's doors (carbits.ts FOUR_DOORS) and a two-door one's (TWO_DOORS)
 const FOUR: [number, number][] = [[0.48, 0.68], [0.3, 0.48]];
@@ -10,6 +11,7 @@ const PAINT = { at: 0.62, col: 'paint' } as const;
 
 /** The doors and mirrors of batch 18's new cars. */
 export const BATCH18_DOORS: Record<string, CarDoors> = {
+  ...CARS32_DOORS,
   'citrone-see4': { doors: TWO, mirrors: PAINT },
   'lanced-evo9': { doors: FOUR, mirrors: PAINT },
   'flabia-vrs': { doors: FOUR, mirrors: PAINT },
@@ -56,6 +58,7 @@ const RX_FRONT = { ...FRONT, rear: 'spoiler', radiator: 'rear', cyl: 4, layout: 
 
 /** The crash parts of batch 18's new cars. */
 export const BATCH18_BITS: Record<string, CarBits> = {
+  ...CARS32_BITS,
   'citrone-see4': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
   'lanced-evo9': { ...FRONT, rear: 'spoiler', cyl: 4, layout: 'inline', mount: 'trans' },
   'flabia-vrs': { ...FRONT, cyl: 4, layout: 'inline', mount: 'trans' },
@@ -89,6 +92,7 @@ export const BATCH18_BITS: Record<string, CarBits> = {
 
 /** The vehicles whose rear wings are bolted on and come off: the WRC versions' wings. */
 export const BATCH18_BOLTED: string[] = [
+  ...CARS32_BOLTED,
   'citrone-see4', 'lanced-evo9', 'flabia-vrs', 'focust-rs', 'yawris-gr', 'hiyundai-i20c',
   'imprezah-gc8', 'escourt-cossie', 'pollo-gti6c', 'bmv-g20', 'civvic-tourer', 'levvorg-gt',
   'avensiss-t27', 'emgee-six', 'mershady-aye', 'bentlee-contigt', 'freeari-488', 'honder-nsx',

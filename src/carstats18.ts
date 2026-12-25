@@ -3,6 +3,18 @@ import type { CarStat } from './ai/types.ts';
 
 /** The new cars' numbers by id. */
 export const BATCH18_STATS: Record<string, CarStat> = {
+  "toyoter-gt86": { "topKph": 238, "zeroTo100": 7.4, "brake100": 40.5,
+    "gripG": 1.13, "massKg": 1257, "drive": "RWD",
+    "aids": { "abs": true, "tcs": true } },
+  "sylvya-s14": { "topKph": 250, "zeroTo100": 6.1, "brake100": 40.5,
+    "gripG": 1.11, "massKg": 1220, "drive": "RWD",
+    "aids": { "abs": true, "tcs": true } },
+  "madza-rx8": { "topKph": 246, "zeroTo100": 6.4, "brake100": 40.4,
+    "gripG": 1.1, "massKg": 1310, "drive": "RWD",
+    "aids": { "abs": true, "tcs": true } },
+  "mustung-s550": { "topKph": 280, "zeroTo100": 5.1, "brake100": 37.1,
+    "gripG": 1.16, "massKg": 1681, "drive": "RWD",
+    "aids": { "abs": true, "tcs": true } },
   "citrone-see4": { "topKph": 222, "zeroTo100": 7.9, "brake100": 42.8,
     "gripG": 1.03, "massKg": 1290, "drive": "FWD",
     "aids": { "abs": true, "tcs": true } },

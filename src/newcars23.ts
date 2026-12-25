@@ -39,10 +39,10 @@ export const DRIFT_S13: RosterRow = {
 // the drift kit every row below shares with the S13 (the figures of its row): 49 deg of lock, the
 // softer rear axle (the front's 95 N/rad per kg and the rear's 80), the grip, the yaw inertia, the
 // close five-speed set, the drag; no aids, no downforce
-const KIT = { steerMax: 0.85, mu: 1.37, izzK: 2.6, brakeBiasF: 0.65, drive: 0,
+export const KIT = { steerMax: 0.85, mu: 1.37, izzK: 2.6, brakeBiasF: 0.65, drive: 0,
   gears: [3.32, 1.9, 1.31, 1.0, 0.75], dragC: 0.42, cg: 0.5, rideH: 0.11,
   aids: { abs: false, tcs: false } };
-const stiff = (mass: number) => ({ caF: Math.round(mass * 95 / 1000) * 1000,
+export const stiff = (mass: number) => ({ caF: Math.round(mass * 95 / 1000) * 1000,
   caR: Math.round(mass * 80 / 1000) * 1000 });
 
 // Nissan Silvia S15 Spec-R DRIFT (the brief: 2.0 turbo built to ~400 kW, ~1,150 kg): the road

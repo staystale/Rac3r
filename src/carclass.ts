@@ -176,7 +176,8 @@ const ALL_CLASSES: CarClass[] = [
     'sylvya-s15:drift', 'madza-rx7:drift',
     'toyoter-chasah:drift', 'nissun-skylane:drift',
     'toyoter-soopra:drift', 'nissun-350zed:drift',
-    'em3-e46:drift'] },
+    'em3-e46:drift', 'toyoter-gt86:drift', 'sylvya-s14:drift', 'madza-rx8:drift',
+    'mustung-s550:drift'] },
   { family: 'offroad', type: 'Tractor', band: '', 
     cars: ['tractor', 'fent-942',
       'massie-8s265', 'jondear-8r410'] },
@@ -261,6 +262,9 @@ const ROAD_CLASS_OF: Record<string, [string, string]> = {
   'hiyundai-velostar': ['Hatch', B15_16 + SPORT], 'doge-dartt': ['Saloon', OVER_20],
   'subaroo-wrxsti': ['Saloon', OVER_20 + SPORT], 'renolt-meggarnrs': ['Hatch', B17_19],
   'ordi-aye1': ['Hatch', B13_14],
+  // batch 19: the new drift cars' road twins
+  'toyoter-gt86': ['Sports', B20], 'sylvya-s14': ['Sports', B20],
+  'madza-rx8': ['Sports', OVER_20], 'mustung-s550': ['Muscle', ''],
 };
 
 /**

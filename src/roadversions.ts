@@ -92,6 +92,11 @@ const PAIRS: Record<string, number[]> = {
   'subaroo-wrxsti': [6, 3, 4, 4, 8],
   'renolt-meggarnrs': [6, 3, 4, 4, 8],
   'ordi-aye1': [3, 3, 3, 3, 8],
+  // batch 19's new road twins (roadrows32.ts): the drift cars
+  'toyoter-gt86': [5, 3, 4, 4, 8],
+  'sylvya-s14': [5, 3, 4, 4, 8],
+  'madza-rx8': [5, 3, 4, 4, 8],
+  'mustung-s550': [6, 3, 4, 4, 8],
 };
 // the folkrace cars: their cage and roof board are painted in (rxcarlooks.ts folkRoof)
 const FOLK_IDS = new Set(['volvoh-240folk', 'sarb-900folk', 'volvoh-740folk',

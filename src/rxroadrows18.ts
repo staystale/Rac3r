@@ -11,8 +11,10 @@ import type { MakerId } from './makers.ts';
 import { dragOf, realCurve, tyreR } from './realcars.ts';
 
 /** What differs from car to car; the rest (aids, brakes, springs, glass, rims) is common. */
-interface RoadOwn {
+export interface RoadOwn {
   maker: MakerId;
+  // the cylinders, the CG height and the ride height where the common chassis' differ
+  cyl?: number; cg?: number; rideH?: number;
   id: string; name: string; kind: string; rimIn: number; mass: number; front: number;
   len: number; wid: number; wheelbase: number; trackWidth: number; drive: number;
   tyre: [number, number]; kw: number; kwAt: number; nm: number; nmFrom: number; nmTo: number;
@@ -25,13 +27,14 @@ interface RoadOwn {
  * @param own the car's own figures
  * @returns the row
  */
-function roadRow(own: RoadOwn): RosterRow {
+export function roadRow(own: RoadOwn): RosterRow {
   const [width, aspect] = own.tyre;
   return {
     id: own.id, name: own.name, kind: own.kind, cls: 'road',
     maker: own.maker,
     rimIn: own.rimIn,   // its real rim, inches (what tyres fit)
-    cg: 0.53, rideH: 0.14, cyl: 4, aids: { abs: true, tcs: true },
+    cg: own.cg ?? 0.53, rideH: own.rideH ?? 0.14, cyl: own.cyl ?? 4,
+    aids: { abs: true, tcs: true },
     mass: own.mass, lf: +(own.wheelbase * own.front).toFixed(4),
     lr: +(own.wheelbase * (1 - own.front)).toFixed(4), len: own.len, wid: own.wid,
     trackWidth: own.trackWidth, tyreWidth: width / 1000, wheelR: tyreR(width, aspect, own.rimIn),

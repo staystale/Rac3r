@@ -2,6 +2,9 @@
 // the six new road twins of the WRC cars - race tyres as drawn, values, engine, roll shape, side
 // air and turbo. The tables spread these in. EST marks nothing here: the figures are the rows'.
 
+import { CARS32_VALUES, CARS32_ENGINES, CARS32_ROLL, CARS32_WAKE, CARS32_TURBO,
+} from './cars32tables.ts';
+
 /** The rows by car id. */
 const byId = <T>(rows: [string, T][]): Record<string, T> => Object.fromEntries(rows);
 
@@ -39,6 +42,7 @@ export const BATCH18_TYRES = byId<Tyre>([
  * upgrade price is its road car's; EST, docs/specs/car-values.md).
  */
 export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
+  ...Object.entries(CARS32_VALUES),
   ['citrone-see4', { used: 2500 }],
   ['lanced-evo9', { used: 30000, parts: 'dear' }],
   ['flabia-vrs', { used: 1800, parts: 'cheap' }],
@@ -73,6 +77,7 @@ export const BATCH18_VALUES = byId<{ used: number; parts?: 'cheap' | 'dear' }>([
 type Engine = [number, 'na' | 'turbo' | 'diesel' | 'ev'];
 /** Engines [litres, kind] (carlevels.ts ENGINE_SPECS; a supercharger counts as a turbo). */
 export const BATCH18_ENGINES = byId<Engine>([
+  ...Object.entries(CARS32_ENGINES),
   ['citrone-see4', [2.0, 'na']],
   ['lanced-evo9', [2.0, 'turbo']],
   ['flabia-vrs', [1.9, 'diesel']],
@@ -106,6 +111,7 @@ export const BATCH18_ENGINES = byId<Engine>([
 
 /** Roll shapes (physics/rollshape.ts). */
 export const BATCH18_ROLL = byId<{ round: number; side: number }>([
+  ...Object.entries(CARS32_ROLL),
   ['citrone-see4', { round: 0.55, side: 0.6 }],
   ['lanced-evo9', { round: 0.45, side: 0.6 }],
   ['flabia-vrs', { round: 0.55, side: 0.6 }],
@@ -139,6 +145,7 @@ export const BATCH18_ROLL = byId<{ round: number; side: number }>([
 
 /** Side air (physics/wake.ts SIDE_AIR). */
 export const BATCH18_WAKE = byId<number>([
+  ...Object.entries(CARS32_WAKE),
   ['citrone-see4', 0.6], ['lanced-evo9', 0.65], ['flabia-vrs', 0.6],
   ['focust-rs', 0.6], ['yawris-gr', 0.6], ['hiyundai-i20c', 0.6],
   ['imprezah-gc8', 0.65], ['escourt-cossie', 0.6], ['pollo-gti6c', 0.55],
@@ -164,6 +171,7 @@ const PETROL_TURBO = { spoolS: 0.35, naShare: 0.6 };
 
 /** Turbos (physics/turbo.ts TURBO). */
 export const BATCH18_TURBO = byId<{ spoolS: number; naShare: number; antiLag?: boolean }>([
+  ...Object.entries(CARS32_TURBO),
   ['lanced-evo9', RALLY_TURBO], ['focust-rs', RALLY_TURBO], ['yawris-gr', RALLY_TURBO],
   ['hiyundai-i20c', RALLY_TURBO], ['flabia-vrs', { spoolS: 0.8, naShare: 0.45 }],
   ['imprezah-gc8', { spoolS: 0.7, naShare: 0.55, antiLag: true }],

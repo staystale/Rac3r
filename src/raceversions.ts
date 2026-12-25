@@ -103,6 +103,10 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'subaroo-wrxsti:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'renolt-meggarnrs:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
   'ordi-aye1:rxsuper': { tag: 'RX', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
+  'toyoter-gt86:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'sylvya-s14:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'madza-rx8:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
+  'mustung-s550:drift': { tag: 'DRIFT', levels: [8, 6, 7, 7, 8] },
   'minnie-countryman:wrc': { tag: 'WRC', levels: [8, 8, 8, 8, 8], takesRaceDrive: true },
 };
 
