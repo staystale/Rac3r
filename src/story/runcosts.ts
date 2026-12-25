@@ -10,6 +10,7 @@ import { bonusOf } from './hwbonus.ts';
 import { isStreet, payStreet } from './streetrace.ts';
 import { isEvent, payEvent, planRound, standingOf } from './eventrun.ts';
 import { EVENTS } from './events.ts';
+import { isTrackDay } from './trackday.ts';
 import type { StoryEvent } from './events.ts';
 import type { EventVersion } from './eventrun.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
@@ -229,7 +230,7 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
     else if (isStreet(version)) payStreet(save, version, ledger.place);
-    else payRun(save, version, ledger.timeS);
+    else if (!isTrackDay(version)) payRun(save, version, ledger.timeS);
   }
   else save.rep = Math.max(0, save.rep + settled.rep);
   if (settled.owed && car) {

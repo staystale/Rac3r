@@ -24,7 +24,8 @@ import {
   bracketWords, fitsEvent, lapsOf, lockReasonOf, mixWords, poolOf,
 } from '../story/events.ts';
 import {
-  cardMoneyOf, dealSeedOf, eventVersionOf, nextSeasonOf, recordOf, standingOf, takeEventFee,
+  cardMoneyOf, dealSeedOf, eventVersionOf, gridSlotOf, nextSeasonOf, recordOf, standingOf,
+  takeEventFee,
 } from '../story/eventrun.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
@@ -76,6 +77,26 @@ const tuneOfRound = (diff: number, dealt: number, seed: number) => (FIX.careerra
   ? rampTune(diff, dealt, seed) : streetTune(diff, dealt));
 
 /**
+ * What a round's level adds to the launch, as Test mode runs the same level: a rallycross or folk
+ * round on a joker level is the RX race (joker laps, the level's own rules); a hill climb or
+ * rally stage starts you in the slot the event, season and round give (not a draw).
+ * @param event the event
+ * @param venue the round's level id
+ * @param season the season
+ * @param round the round, 0-based
+ * @returns launch options to add
+ */
+function roundRules(event: StoryEvent, venue: string, season: number, round: number):
+Record<string, unknown> {
+  const isCross = event.kind === 'rx' || event.kind === 'folk';
+  const isStage = event.kind === 'hill' || event.kind === 'rally';
+  return {
+    ...(isCross && LEVELS.find((level) => level.id === venue)?.joker ? { rx: true } : {}),
+    ...(isStage ? { gridSlot: gridSlotOf(event.id, season, round, event.rivals) } : {}),
+  };
+}
+
+/**
  * Launches the next round of a championship in the owned car, the fee taken first (once).
  * @param menu the menu context
  * @param event the event
@@ -91,6 +112,7 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
+    ...roundRules(event, venue, record.season, round),
     aiTune: tuneOfRound(diff, record.dealt, seed), laps: roundLaps(event, venue), time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
@@ -122,7 +144,8 @@ function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord): vo
     const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
     const done = index < record.places.length, place = record.places[index];
     const where = venueName(venueId) + ' · ' + (length ? Math.round(length) + ' M · ' : '')
-      + (laps > 1 ? laps + ' LAPS' : event.kind === 'circuit' ? '1 LAP' : 'ONE RUN');
+      + (laps > 1 ? laps + ' LAPS' : event.kind === 'hill' || event.kind === 'rally' ? 'ONE RUN'
+      : '1 LAP');
     const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + ' · ' + record.pts[index]
       + ' PTS' : index === record.places.length ? ' · NEXT' : '';
     addRow(box, 'ROUND ' + (index + 1), where + result);

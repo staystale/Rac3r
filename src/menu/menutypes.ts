@@ -13,6 +13,8 @@ export interface HudItem { id: string; label: string; on: boolean; locked: boole
 export interface PauseActions {
   resume: () => void; restart: () => void; guide: () => void; exit: () => void;
   close: () => void;   // the pause ends, the session is not left (the Story ways out leave it)
+  // a Story track day: leaving shows its costs first (true: it did, nothing more to do)
+  leaveRun?: () => boolean;
   rules: (() => void) | null;   // this event's walkthrough, when it has one
   tests?: boolean;   // the TESTING list (test mode only)
   hud?: { items: () => HudItem[]; set: (pieceId: string, shown: boolean) => void };

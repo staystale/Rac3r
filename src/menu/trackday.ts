@@ -1,0 +1,95 @@
+// menu/trackday.ts - A STORY TRACK DAY (?storyevents; story/trackday.ts): the track picker (Test
+// mode's categories and order, every track open), the launch in the owned car with no field, and
+// the costs screen shown when you leave: the damage billed, no fee, no prize. ACCEPT settles it.
+import { addButton, addElement } from './widgets.ts';
+import { hideMenu } from '../menu.ts';
+import { carToDrive } from './storyhwrun.ts';
+import { pane, rowButton } from './storyscreens.ts';
+import { storyDress } from './storycars.ts';
+import { trackDayCategories } from './tracks.ts';
+import { addCostButtons, addCostLines } from './storyresults.ts';
+import { isLocked } from '../story/runcosts.ts';
+import { setOnCar } from '../story/tyrebuy.ts';
+import { trackDayVersionOf } from '../story/trackday.ts';
+import { LAP_METRES } from '../world/levels/laplengths.ts';
+import { ROSTER } from '../cars.ts';
+import type { Menu } from '../menu.ts';
+import type { Level } from '../world/types.ts';
+import type { OwnedCar } from '../story/save.ts';
+import type { StoryCosts } from './menutypes.ts';
+
+/**
+ * Starts a track day: your owned car alone on the track, no field, no laps; the pause menu's EXIT
+ * ends it and shows the costs.
+ * @param menu the menu context
+ * @param level the track
+ * @param car the owned car
+ */
+function startTrackDay(menu: Menu, level: Level, car: OwnedCar): void {
+  hideMenu(menu);
+  menu.api.launch(level.id, car.carId, { ai: 0, laps: 0, time: null, levels: car.levels,
+    tyre: setOnCar(car).tyre, livery: storyDress(menu, car.carId, car.id) ?? undefined,
+    story: { carUid: car.id, version: trackDayVersionOf(level.id, level.name.toUpperCase()) } });
+}
+
+/**
+ * Why the car cannot go out, in the card's words.
+ * @param car the car, if any
+ * @returns the reason, or ''
+ */
+const carBlock = (car: OwnedCar | undefined): string => !car ? 'NEED A CAR'
+  : isLocked(car) ? 'CAR DAMAGED' : '';
+
+/**
+ * One category's tracks, a button each (its name and length).
+ * @param menu the menu context
+ * @param name the category's name
+ * @param levels its tracks
+ * @param back the category list again
+ */
+function showTrackDayList(menu: Menu, name: string, levels: Level[], back: () => void): void {
+  const panel = pane(menu, true), car = carToDrive(), blocked = carBlock(car);
+  addElement(panel, 'h2', 'TRACK DAY · ' + name);
+  addElement(panel, 'div', blocked || 'PICK A TRACK. LEAVE BY PAUSE > HOME: THE DAMAGE IS '
+    + 'BILLED.', 'sub');
+  for (const level of levels) {
+    const length = LAP_METRES[level.id];
+    rowButton(menu, panel, level.name.toUpperCase(), length ? Math.round(length) + ' M' : 'OPEN',
+      () => startTrackDay(menu, level, car!), 'cat go', blocked);
+  }
+  addButton(menu, panel, '◀ BACK', back);
+}
+
+/**
+ * The TRACK DAY card: the fee and prize words, your car, and the track categories.
+ * @param menu the menu context
+ * @param back EVENTS again
+ */
+export function showTrackDay(menu: Menu, back: () => void): void {
+  const panel = pane(menu, true), car = carToDrive(), row = ROSTER.find((each) =>
+    each.id === car?.carId);
+  addElement(panel, 'h2', 'TRACK DAY');
+  addElement(panel, 'div', 'NO FEE · NO PRIZE · THE DAMAGE IS BILLED WHEN YOU LEAVE', 'sub');
+  addElement(panel, 'div', 'YOUR CAR: ' + (car ? row?.name ?? car.carId : 'NONE'), 'sub');
+  for (const cat of trackDayCategories()) {
+    rowButton(menu, panel, cat.name, cat.levels.length + ' TRACKS', () => showTrackDayList(menu,
+      cat.name, cat.levels, () => showTrackDay(menu, back)), 'cat go');
+  }
+  addButton(menu, panel, '◀ BACK', back);
+}
+
+/**
+ * A track day's costs, shown when you leave it: the repairs and what is left, ACCEPT to settle.
+ * Nothing is retried; ACCEPT goes home.
+ * @param menu the menu context
+ * @param costs the run's costs
+ */
+export function showTrackDayCosts(menu: Menu, costs: StoryCosts): void {
+  menu.root.className = '';
+  const panel = pane(menu, true);
+  addElement(panel, 'h2', 'TRACK DAY');
+  addElement(panel, 'div', costs.name, 'sub');
+  addCostLines(panel, costs.settlement());
+  addCostButtons(menu, panel, costs, { retry: null, leave: () => menu.homeBack!('home'),
+    again: () => showTrackDayCosts(menu, costs) });
+}

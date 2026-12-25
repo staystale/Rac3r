@@ -63,6 +63,7 @@ export type GameCar = Car & DamageCar & DamageState & {
   pitLift?: number;   // ?soundtwins: the jack's lift 0..1 (the shadow slides)
   num?: number;
   _slot?: number;   // its grid slot (a stage: relative to yours)
+  _dealIx?: number;   // an AI car's place in the dealt field (a championship's rival slot)
   _origin?: number;   // a split start's car: its own line, road m (its laps count from it)
   _lastQ?: number;   // its distance round the track last step
   _lastOn?: { dist: number; off: number };   // where it was last on the road
@@ -100,6 +101,7 @@ export interface LaunchOpts {
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
   aiUp?: AiUp;   // the field's upgrades (game/aiupgrades.ts)
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
+  gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
   // ?storymoney: a Story event in an owned car (its tyre wear goes back on it; a highway run pays)
   story?: StoryLaunch;
@@ -255,6 +257,8 @@ export interface Shared {
   // that deals it (so a RESTART meets the same field); null: the class and a random seed
   aiPool?: string[] | null; dealSeed?: number | null;
   aiUp?: AiUp | null;   // the field's upgrades (game/aiupgrades.ts)
+  // a Story stage event's fixed start slot for you (null: drawn, as in Test mode)
+  fixedSlot?: number | null;
   trafficDensity: number;
   trafficStyle?: string;   // the highway traffic's presets joined by '+' (ai/trafficStyle.ts)
   // the Test Centre's learner traffic, 0..1 (the setup's TRAFFIC slider; unset: the

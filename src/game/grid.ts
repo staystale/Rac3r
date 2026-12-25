@@ -502,6 +502,14 @@ function fitPlayerDrift() {
 }
 /** @returns the seed the field is dealt from: a championship round's, else a random one */
 const dealSeedNow = (): number => shared.dealSeed ?? 1 + Math.floor(Math.random() * 1e6);
+/**
+ * Your start slot: a Story stage event's fixed one (from its event, season and round:
+ * story/eventrun.ts gridSlotOf), else the draw.
+ * @param count the rivals
+ * @returns the slot, 0 = first
+ */
+const startSlotOf = (count: number): number => shared.fixedSlot != null
+  ? Math.max(0, Math.min(count, shared.fixedSlot)) : drawGridSlot(count);
 export function spawnAI(count: number = racerCount()) {
   game.ai = [];
   game.aiDone = [];
@@ -512,7 +520,7 @@ export function spawnAI(count: number = racerCount()) {
     shared.gridSlot = 0;
     return;
   }
-  shared.gridSlot = drawGridSlot(count);
+  shared.gridSlot = startSlotOf(count);
   fitPlayerDrift();
   // (the field's entries are roster ids and build keys: the cars are their road ids)
   const seed = dealSeedNow(), dealt = dealtIds(count, seed),
@@ -554,6 +562,7 @@ export function spawnAI(count: number = racerCount()) {
     car._jokers = 0;
     car._prog = undefined;
     car._stageStart = undefined;
+    car._dealIx = i;
     if (LEVEL.stage) {
       car._traits = drv.traits;
       if (placeStageCar(car, drv.traits.pace, slot - shared.gridSlot,

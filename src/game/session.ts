@@ -409,7 +409,9 @@ export function startFlow() {
   if (LEVEL.stage && game.start.on) game.start.tGreen = startAtOf(game.car);
   clearCutCounts();
   // (a highway run with a finish has its flow solo too)
-  if (shared.mode !== 'session' || !LEVEL.subtrack || !(game.ai.length || shared.race.on
+  // (a stage whose rivals are all home before your green still has its flow)
+  if (shared.mode !== 'session' || !LEVEL.subtrack || !(game.ai.length || game.aiDone?.length
+    || shared.race.on
     || (LEVEL.endless && finishOf(shared.hwFinish)))) {
     if (LEVEL.endless) clearFinishLine(hwLevel());
     return;

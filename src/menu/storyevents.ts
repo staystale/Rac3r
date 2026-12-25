@@ -1,20 +1,16 @@
 // menu/storyevents.ts - THE EVENT ROWS (?storyevents; story/events.ts; docs/specs/
 // story-events-table.md): one EVENTS row per type (events open, top prize), a type's events as
-// buttons with one fact a line, and an open event's full conditions. Nothing starts from here yet
-// (the launcher is the next step).
+// buttons with one fact a line, and an open event's card (eventcard.ts, trackday.ts).
 import { addButton, addElement } from './widgets.ts';
-import { addFact, carToDrive, fitShortScreen } from './storyhwrun.ts';
-import { isCompactMenu } from './panelrow.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { storyStore } from '../story/store.ts';
 import {
-  EVENTS, bracketWords, eventMoney, fitsEvent, lapsOf, lockReasonOf, mixWords, poolOf,
+  EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
 } from '../story/events.ts';
 import { showSeriesCard } from './eventcard.ts';
+import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
-import { LAP_METRES } from '../world/levels/laplengths.ts';
-import { ROSTER } from '../cars.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
 
@@ -164,81 +160,13 @@ export function openEventCard(menu: Menu, eventId: string, back: () => void): vo
 }
 
 /**
- * One fact row whose label stays on one line (the value wraps instead).
- * @param box the facts list
- * @param name the label
- * @param value the words
- */
-function addEventFact(box: HTMLElement, name: string, value: string): void {
-  const label = addFact(box, name, value).previousElementSibling as HTMLElement;
-  label.style.whiteSpace = 'nowrap';
-  label.style.flexShrink = '0';
-}
-
-/**
- * The facts of the rounds: each round's venue and its laps.
- * @param box the facts list
- * @param event the event
- */
-function addRoundFacts(box: HTMLElement, event: StoryEvent): void {
-  event.venues.forEach((venueId, index) => {
-    const length = LAP_METRES[venueId], laps = lapsOf(event, venueId);
-    const how = laps > 1 ? laps + ' LAPS' : 'ONE RUN';
-    addEventFact(box, 'ROUND ' + (index + 1), venueName(venueId) + ' · ' + (length
-      ? Math.round(length) + ' M · ' : '') + how);
-  });
-}
-
-/**
- * The facts of the money and the lock.
- * @param box the facts list
- * @param event the event
- * @param rep the player's rep
- */
-function addMoneyFacts(box: HTMLElement, event: StoryEvent, rep: number): void {
-  const money = eventMoney(event, rep);
-  if (money.pay) {
-    const ladder = money.pay.ladder;
-    addEventFact(box, 'ENTRY', pounds(money.fee) + ' ONCE FOR THE SERIES');
-    addEventFact(box, 'PRIZE', 'A ROUND: 1ST ' + pounds(ladder[0]) + ' · LAST PAID (PLACE '
-      + ladder.length + ') ' + pounds(ladder[ladder.length - 1]));
-    addEventFact(box, 'PAID PLACES', money.pay.paid + ' OF ' + money.field);
-    if (event.venues.length > 1) addEventFact(box, 'BONUS', pounds(money.bonus)
-      + ' ON THE LAST ROUND');
-  } else addEventFact(box, 'ENTRY AND PRIZE', 'NONE');
-  addEventFact(box, 'OPENS', (event.licence === 'ards' ? 'ARDS LICENCE · ' : 'DRIVING LICENCE · ')
-    + 'REP ' + event.rep);
-}
-
-/**
- * An open event's facts: the rounds, the bracket and its cars, the field, the money. No start yet.
+ * An open event's card: a track day's tracks, or a series card (rounds, field, fee, prizes, START).
+ * A COMING event is locked in its list and never gets here.
  * @param menu the menu context
  * @param event the event
  * @param back EVENTS again
  */
 export function showEventDetail(menu: Menu, event: StoryEvent, back: () => void): void {
-  if (event.kind === 'circuit') {
-    showSeriesCard(menu, event, back);
-    return;
-  }
-  const panel = pane(menu, true), save = storyStore().save, car = carToDrive();
-  addElement(panel, 'h2', event.name);
-  addElement(panel, 'div', event.mood, 'sub');
-  // (a short wide screen: BACK stays in view above the facts)
-  const compact = isCompactMenu();
-  if (compact) addButton(menu, panel, '◀ BACK', back);
-  const facts = addElement(panel, 'div', '', 'picker');
-  if (compact) fitShortScreen(panel, facts);
-  addRoundFacts(facts, event);
-  addEventFact(facts, 'BRACKET', bracketWords(event) + (event.bands.length ? ' · '
-    + poolOf(event).length + ' CARS' : ''));
-  if (event.rivals) addEventFact(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
-  if (car) {
-    const row = ROSTER.find((each) => each.id === car.carId);
-    addEventFact(facts, 'YOUR CAR', (row ? row.name : car.carId) + ' · ' + (!event.bands.length
-      || fitsEvent(event, car.carId, car.levels) ? 'FITS' : 'NOT IN THIS BRACKET'));
-  }
-  addMoneyFacts(facts, event, save?.rep ?? 0);
-  addElement(panel, 'div', 'STARTING AN EVENT COMES IN A LATER STEP.', 'sub');
-  if (!compact) addButton(menu, panel, '◀ BACK', back);
+  if (event.kind === 'trackday') showTrackDay(menu, back);
+  else showSeriesCard(menu, event, back);
 }

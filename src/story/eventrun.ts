@@ -222,6 +222,21 @@ export function dealSeedOf(eventId: string, season: number, round: number): numb
 }
 
 /**
+ * Your start slot in a stage event (a hill climb or a rally stage), 0 = first away: the same for
+ * the same event, season and round, so a RESTART starts you in the same place. The ONE place the
+ * slot is chosen; it may later follow rep and past results.
+ * @param eventId the event's id
+ * @param season the season
+ * @param round the round, 0-based
+ * @param rivals the rivals in the field (slots run 0..rivals)
+ * @returns your slot, 0..rivals
+ */
+export function gridSlotOf(eventId: string, season: number, round: number, rivals: number):
+number {
+  return dealSeedOf(`${eventId}/slot`, season, round) % (Math.max(0, rivals) + 1);
+}
+
+/**
  * A round as a Story run: the launch carries it and the costs, results and ACCEPT read it.
  * @param event the event
  * @param round the round, 0-based

@@ -214,6 +214,17 @@ function levelsOfCat(catId: string): Level[] {
 }
 
 /**
+ * The categories a Story TRACK DAY picks from, in Test mode's order and names, each with its
+ * levels in Test mode's order (the endless roads and the all-in-one list are left out).
+ * @returns the categories that have a level
+ */
+export function trackDayCategories(): { id: string; name: string; levels: Level[] }[] {
+  return CATS.filter((cat) => cat.id !== 'roads' && cat.id !== 'all')
+    .map((cat) => ({ id: cat.id, name: cat.name, levels: levelsOfCat(cat.id) }))
+    .filter((cat) => cat.levels.length > 0);
+}
+
+/**
  * The count a category card shows. Owner 12-16): each scenery x road of the highway is a
  * track, so the highway's one level counts as all of them (ENDLESS ROADS and ALL TRACKS alike).
  * @param levels the category's levels

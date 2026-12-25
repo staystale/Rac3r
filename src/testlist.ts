@@ -324,11 +324,11 @@ export const TEST_LIST: TestEntry[] = [
     try: 'First run: the countryside INTERSTATE. Early offers mostly INTERSTATE, some MOTORWAY; '
       + 'WALLED from 150, DUAL and SINGLE LANE from 250, STOCKHOLM 300, DEAF VALLEY 500 (a rare '
       + 'early one is GENTLE). Street races ask only for classes your rep opened. EVENTS has a '
-      + 'row per type: open one, then an event for its conditions. CIRCUIT RACING (add &ards=1 for '
-      + 'now): a series card; START ROUND 1 takes the fee once and races round 1 against the '
-      + 'event\'s own cars; ACCEPT pays the prize, points and a standing and returns to the card; '
-      + 'after the last round the bonus; the next START is SEASON 2 at half pay (&evlaps=1 makes '
-      + 'each round one lap).',
+      + 'row per type: open one, then an event. All but PARKING and DRIFT start (&ards=1 opens '
+      + 'the ARDS ones): a series card; START ROUND 1 takes the fee once and races round 1 against '
+      + 'the event\'s own cars (hills, rallies: one run, rivals already up the road); ACCEPT pays '
+      + 'the prize, points and standing; after the last round the bonus; the next START is SEASON '
+      + '2 at half pay (&evlaps=1: one lap). TRACK DAY: pick a track; PAUSE > HOME bills damage.',
     wrong: 'An early hard run with heavy traffic, GT or F1 asked at low rep, clipped event text, '
       + 'an offer changing on a reload, anything different without the switch.',
   },
