@@ -105,9 +105,9 @@ const DELTA_S4: RosterRow = groupBRow({
 // Peugeot 205 Turbo 16 (E2, 1985-86, READ: the series' own page and Wikipedia - the 1.8 L (1,775
 // cc) turbo four behind the seats, 450+ bhp (335 kW) in the works car, a five-speed, four-wheel
 // drive; the road car: 147 kW, 255 Nm, 3,820 x 1,700 mm, wheelbase 2,540). EST: the weight (960
-// kg), the power's 7,000 rpm and the 8,000 limit, the torque (480 Nm at 5,000-6,000), the width on its
-// flares (1.78 m), the 1.45 track, 205/65 R15 gravel tyres, the class's five ratios and a final
-// drive for ~205 km/h, the 33 / 67 split, Cd 0.40 x 1.8 m^2, 43 / 57, the grip.
+// kg), the power's 7,000 rpm and the 8,000 limit, the torque (480 Nm at 5,000-6,000), the width
+// on its flares (1.78 m), the 1.45 track, 205/65 R15 gravel tyres, the class's five ratios and a
+// final drive for ~205 km/h, the 33 / 67 split, Cd 0.40 x 1.8 m^2, 43 / 57, the grip.
 const P205_T16: RosterRow = groupBRow({
   maker: 'pugoat', id: 'pugoat-205t16', name: 'Pugoat 205 T16', kind: 't16', cyl: 4,
   mass: 960, wheelbase: 2.54, frontWeight: 0.43, len: 3.82, wid: 1.78, trackWidth: 1.45,
