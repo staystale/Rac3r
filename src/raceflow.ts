@@ -38,6 +38,7 @@ export interface FlowCar {
   _skillK?: number;   // the skill part of that ratio (1 = an average driver)
   _predRaw?: number;   // its plan's stage time before any driver spread, s
   _predAt?: (dist: number) => number;   // its planned s from the start to dist, m
+  _dealIx?: number;   // an AI car's place in the dealt field (game/grid.ts spawnAI)
 }
 /** One racer's running record. */
 export interface FlowEntry {
