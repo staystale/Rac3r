@@ -2,6 +2,9 @@
 
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
+- [ ] ARDS TEST (testlist ardstest, instructor): EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line, contact / 2 s off / too many cones fail, the instructor's lines and voice, the three voices together (teacher, examiner, instructor)
+- [ ] TRACK DAY WITH TRAFFIC (testlist opentrack): cars already lapping, they let you out of the pits, overtake with room, pit and come back as another car
+- [ ] CARAVAN CONVOY (highway run): caravans in the traffic
 - [ ] TYRE RACK, SHOP, HOME TAPS (testlist tyrescreens): the new screen, DIRT beside MUD, tap the tyres or a car at home (short white flicker)
 - [ ] FLY-IN OVER FIELDS (testlist flyfields): STORY and MAIN MENU; is the LENGTH right (about 9 to 11 s)
 - [ ] MIDNIGHT MEETUP (testlist elusive): 23:45 to 00:15 on the game clock, first in the list, double pay
@@ -12,7 +15,7 @@
 - [ ] GRID PLACES (testlist repgrid): the front at low rep, near the back by 400; street races nearer the front again at 400
 - [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
 - [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
-- [ ] STORY CHAMPIONSHIPS (testlist storyevents, needs ards=1 on the link until the ARDS test is built): enter a series, race it round by round
+- [ ] STORY CHAMPIONSHIPS (testlist storyevents; opens with the ARDS licence): enter a series, race it round by round
 - [ ] MORE ROAD HILL CLIMBS (?moreclimbs, on the link 12-25): Gurston Frown, Hairwood Hill, Lotion Park, Les Danglers
 - [ ] KIT CARS AND GROUP B (testlist rallyclubcars): Ibeefa, Cleo Maxi, 106 Maxi, Escourt kit cars; Delta S4, 205 T16, Metrow 6R4, Bee-Ex 4TC
 - [ ] HILL CLIMB AND DRIFT CARS (testlist climbdriftcars): 8 more Unlimited hill climb cars, 4 more Drift Pro cars
