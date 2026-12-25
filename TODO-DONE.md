@@ -19,6 +19,522 @@ lighting, bushes and trees - OWNER LIST 10-24; the checking tools - Tools that a
 
 
 
+## Moved in the 12-25 tidy
+
+Finished entries moved word for word out of TODO.md on 12-25 (evidence: the switch is gone from src/core/fixes.ts, or the entry itself says PASSED / DONE / DROPPED / superseded). The old state blocks (older, NIGHT, OVERNIGHT, MORNING, DAY) are here whole; their still-open items were copied to TODO.md section 3e.
+
+
+### From TODO.md: 12-24 MIDDAY STATE (older): SERVED c6a1ac33 (careerramp words, EVENTS street row count + dark ink, ?worldweather). MERGED NOT SERVED: ?homeclock (4132d471/6707ac06; PC fm91 checks running), testlist trim. WORKERS: GM5 money3 (B time bonus with my target formula: (14 + km x 19.5 / 0.65) x traffic 1/1.05/1.12/1.2 x road 1/1.1/1.1/1.6 twisty x night 1.1; then C highway road/scenery ladder: countryside motorway early, single lane later, Stockholm + Hells Highway much later); GE3 hubfix (three-level event buttons); GS2 missing (?storyevents step 1 data + rows + street spec ceiling; PC checks; revert testlist joins); GT3 stacks (trailer smoke, then home rack tyres via the real tyre painter); GA2 finish (one-sided tyres + verify check); GH2 dressing (?homecars: cars parked outside caravan, capacity 10-12 .. ~100, NO SPACE refusal, wonky angles per use, exact per-car taps, selected car idling); GW surfaces (hub follows world weather). QUEUED: STOCKHOLM SINGLE-LANE PETROL STATIONS/GARAGES ACROSS THE ROAD (owner 12-24 screenshots; old generator bug: highway/stations.ts, cityplan.ts) - next free slot; HOME SCENES for every home + THE CARSTLE with its private test track (owner: include in the homes work; ask order); hub weather line under the clock (GW step 3 after homeclock). OWNER OPEN: drunk drivers (remind), ARDS car pick (BMV EM5?) + hire fee meaning, banger-bash cap, folk-friday, round length, parking/drift rep, homes order.
+
+## 12-24 MIDDAY STATE (older): SERVED c6a1ac33 (careerramp words, EVENTS street row count + dark ink, ?worldweather). MERGED NOT SERVED: ?homeclock (4132d471/6707ac06; PC fm91 checks running), testlist trim. WORKERS: GM5 money3 (B time bonus with my target formula: (14 + km x 19.5 / 0.65) x traffic 1/1.05/1.12/1.2 x road 1/1.1/1.1/1.6 twisty x night 1.1; then C highway road/scenery ladder: countryside motorway early, single lane later, Stockholm + Hells Highway much later); GE3 hubfix (three-level event buttons); GS2 missing (?storyevents step 1 data + rows + street spec ceiling; PC checks; revert testlist joins); GT3 stacks (trailer smoke, then home rack tyres via the real tyre painter); GA2 finish (one-sided tyres + verify check); GH2 dressing (?homecars: cars parked outside caravan, capacity 10-12 .. ~100, NO SPACE refusal, wonky angles per use, exact per-car taps, selected car idling); GW surfaces (hub follows world weather). QUEUED: STOCKHOLM SINGLE-LANE PETROL STATIONS/GARAGES ACROSS THE ROAD (owner 12-24 screenshots; old generator bug: highway/stations.ts, cityplan.ts) - next free slot; HOME SCENES for every home + THE CARSTLE with its private test track (owner: include in the homes work; ask order); hub weather line under the clock (GW step 3 after homeclock). OWNER OPEN: drunk drivers (remind), ARDS car pick (BMV EM5?) + hire fee meaning, banger-bash cap, folk-friday, round length, parking/drift rep, homes order.
+
+### From TODO.md: 12-24 MORNING ANSWERS (older): hub clock - YES time passes at home (GM5 worker/money3: ?homeclock, then ?hwbonus). Early wins - NOT YET lowered (leave). Labels - every career difficulty shows ROOKIES..PROS by career progress (names + behaviour); lap times stay difficulty x progress (GR2 worker/runcosts, ?careerramp words only). Time bonus tiers +25/50/100 % OK FOR NOW (GM5 part B: target time from bot data, I set numbers). Story events 10 Qs - ASK AGAIN. Drunk drivers - no answer, REMIND. NEW ASK: live current weather on the home hub - weather is per event only (world/weather.ts rolls at race start from the season); needs owner decision whether hub weather = the weather events start in. Itch: not yet.
+
+## 12-24 MORNING ANSWERS (older): hub clock - YES time passes at home (GM5 worker/money3: ?homeclock, then ?hwbonus). Early wins - NOT YET lowered (leave). Labels - every career difficulty shows ROOKIES..PROS by career progress (names + behaviour); lap times stay difficulty x progress (GR2 worker/runcosts, ?careerramp words only). Time bonus tiers +25/50/100 % OK FOR NOW (GM5 part B: target time from bot data, I set numbers). Story events 10 Qs - ASK AGAIN. Drunk drivers - no answer, REMIND. NEW ASK: live current weather on the home hub - weather is per event only (world/weather.ts rolls at race start from the season); needs owner decision whether hub weather = the weather events start in. Itch: not yet.
+
+### From TODO.md: MORNING 12-24 FOR THE OWNER: served a45c75b3. NEW to test: ?hudrig camera (car+trailer clear of controls, centred on highways), Story home 2nd row (alarm clock + name), DRIVERS row on run/race panels (styles really used), landscape pre-run fit, street race fixes (HUD gap, last = -1 rep, readable cards), ?careerramp (ramp, labels, payouts - proven to ACCEPT: rep 0 win £625, rep 1000 win £62,500). Link = previous + &hudrig=1&careerramp=1. QUESTIONS: drunk strength (remind); hub clock still at home - should time pass at home?; early 9-car win £720 vs his ~£500; GAME top field tops at HOT SHOTS (PROS only on Real); highway time bonus tiers (+25/50/100 %); Story events 10 Qs; itch (not yet).
+
+## MORNING 12-24 FOR THE OWNER: served a45c75b3. NEW to test: ?hudrig camera (car+trailer clear of controls, centred on highways), Story home 2nd row (alarm clock + name), DRIVERS row on run/race panels (styles really used), landscape pre-run fit, street race fixes (HUD gap, last = -1 rep, readable cards), ?careerramp (ramp, labels, payouts - proven to ACCEPT: rep 0 win £625, rep 1000 win £62,500). Link = previous + &hudrig=1&careerramp=1. QUESTIONS: drunk strength (remind); hub clock still at home - should time pass at home?; early 9-car win £720 vs his ~£500; GAME top field tops at HOT SHOTS (PROS only on Real); highway time bonus tiers (+25/50/100 %); Story events 10 Qs; itch (not yet).
+
+### From TODO.md: OWNER ASLEEP 12-24 ~00:50 - work overnight; DuckDuckGo CLOSED 02:31 as OK-d (graceful close ignored; stopped by its main PID 17868; free RAM 1.6 GB after); morning: one link + test notes + questions (REMIND drunk drivers testing; hub clock stands still at home (game clock runs only while driving) - should time pass at home?; time bonus tiers, Story events 10 Qs, drunk strength, payout table with new prize scale, camera result)
+
+## OWNER ASLEEP 12-24 ~00:50 - work overnight; DuckDuckGo CLOSED 02:31 as OK-d (graceful close ignored; stopped by its main PID 17868; free RAM 1.6 GB after); morning: one link + test notes + questions (REMIND drunk drivers testing; hub clock stands still at home (game clock runs only while driving) - should time pass at home?; time bonus tiers, Story events 10 Qs, drunk strength, payout table with new prize scale, camera result)
+
+### From TODO.md: 00000. HANDOVER 12-23 END OF DAY (foreman) - older
+
+## 00000. HANDOVER 12-23 END OF DAY (foreman) - older
+SERVED NOW: a45c75b3 (verify, storysave, fmload all OK incl careerramp): + career ramp, labels, payouts (?careerramp). Before: d13cc538 (verify, storysave, fmload all OK incl hudrig): + hudrig camera, hub clock + name row, DRIVERS row, landscape pre-run fit. Before: fe49843c (worldhash same, storysave ALL OK, verify OK, fmload none; simhash TOTAL same, run alone): + street race fixes (HUD gap, last rep, readable cards). Before: f70ba962 (fm85 OK: + trailer spray fix, water trail back, car trailer via transporter cargo). Before: 59152cdd (fm84 OK: + liquids track from first pass). Before: af73c209 (fm83 verify+fmload OK: + livestock, tipper, real car on car trailer). Before: 82929676 (fm82b: verify + fmload all switches OK; worldhash same; simhash not re-run - full job hit the PC 15-min limit): + box trailer, boat, car trailer, ?towtraffic. Was: 38cf734f on the tunnel (link = the 12-23 evening link in this chat: all switches incl. stickers, realtyres, steepsheen, resetrejoin, codriverfirst, streetraces). Checks fm80 passed at 38cf734f. Branch foreman/round300 pushed to origin at 6846e5a5 era; push again (routine) and READ the CI result.
+RUNNING (4 workers): GH left-door sticker mirrored fix (PRIO=1); GL one wipe + one spread rule MERGED ce3ccf1d (oil smears ~6 m, milk ~4, fuel ~2, water ~1);
+- GT2: ?hudrig camera MERGED cf33e3a5 (car + trailer in the free area between HUD and controls, 0 overlaps; centred horizontally on highways; circuits keep look-ahead). Idle. ALL SIX TRAILERS + towtraffic MERGED (3754585b). Known: tipped car-trailer shows a painted red car side (not the picked car); car mass not added. Was: 2) Six trailers one at a time behind ?towing, owner sees each: horse box (approved; fix vents/plain tilt/tandem axle), small box, boat, flatbed+car, livestock, tipper; then ?towtraffic (rare, vans/pickups/4x4s).
+- GR (worker/runcosts): step-1 report in (dials barely move highway races; mistakes no effect on highway; row 4 slower?). Decided: ramp end rep 1000; lever = difficulty-row interpolation from a floor row; payout winner = anchor x field factor, floored, late 4-car capped 2x; labels OK. Follow-up: row lever does NOT change highway races (speed capped elsewhere) - GR tracing the cap; road test hung, redoing as 6 short runs; row 4 slow = queues in traffic (wander 0.12); payouts redo so totals rise early<mid<late. Then show owner. ORIGINAL: career difficulty RAMP (chosen difficulty = ceiling, start well below), field LABELS from the real field (ROOKIES..PROS x CLEAN/ROUGH/DIRTY, 10-20), shared PAYOUTS story/payout.ts (early all-but-last flat, mid top half, late top third top-heavy, podium +25/10/5 %, sponsor hook). Then my OK, then build.
+IDLE: GU GM4 GL GC GE GB GQ GH GV2 GF2 GD GS GA FC2.
+OWNER PASSED 12-23 (make default in a pass round later): caravan/towing, oneliquid, realtyres, highway runs, street races ("seem good"), resetrejoin, openedge + biomes, co-driver (react, first, kinks, reset lines), bushlane, honest loading bar, edgeless; liquids look.
+OWNER OPEN / ASK AGAIN:
+- Drunk drivers: few soft weaves seen - ASK AGAIN after more testing whether to make slight/very stronger (option b).
+- Stickers: fixes for live preview + rolled door stickers SERVED 38cf734f - owner to re-test.
+- Steeper water shine, traffic snap-back fix: not yet commented by owner.
+- ITCH: NOT YET (owner 12-23) - after payouts/labels/fixes; ASK every time.
+NEXT QUEUE (plan each first, owner OK before building): NEXT STORY EVENTS - GM4 drafting docs/specs/story-events-next.md from past decisions (worker/storyplan); sponsor deals LATER (owner 12-23) unless needed; roadworks with signs, car batch 19, F1 pace Imola/Zandvroom, traffic at 300%, PASS ROUND making the passed switches default (hashes move), liquid squares 0.75 m only if ever needed for speed.
+NOT MERGED ON PURPOSE: worker/edges ?cutcheck (no case it changes a result).
+RULES REMINDERS: plan every task and give workers the plan; read CI after every push; workers one PC job at a time; low-memory kills are never restarted without the owner's OK.
+
+### From TODO.md: 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
+
+## 0000. NIGHT 12-22/23 (owner asleep) - running; morning items
+- SOUNDS: some hits silent with ?soundvariants (GS investigating, PC check of every key); co-driver volume slider (FC2); co-driver 12 new funny lines + "dot" fix (FC2, re-rendering; owner hears them in the morning).
+- SLOW START (GB report, worker/bootload): the phone loads ONE bundle (__bundle.js, 1.6 MB gzip; venue data 0.5 MB of it), not the 35 MB module path my first test measured (correction told to the owner). The 40 % stall is the boot bar's guess (share from the last load, parks at ~0.45) while the MENU RACE's level + AI line build (5-12 s at CPU x4: covers/patches 1.3 s, line smoothing 2.2 s); the bundle is re-downloaded every load (no-store). MORNING ASK: (A) bar keeps moving honestly; (B) serve.mjs: ETag/no-cache (repeat load ~0) + brotli (-23 %) - needs the owner's OK (his server); (C) lazy venue data (-32..46 % bundle, bigger change); also whether to make the menu race build lighter/later.
+- F1-08 line: CLOSED by the owner 12-23 (cannot reproduce; the garage lift's half-pixel arm blur was found and fixed, merged af201f4d).
+- ALLEY WATER 'jumps with zoom' (GC): no tint/edge/tile change with zoom (19-zoom colour sweep); only the diagonal sheen streaks sweep across the 520 m uniform strip as you zoom - MORNING: ask the owner what jumps (pinch or speed zoom, which part); option: no sheen on that lane.
+- CO-DRIVER (merged 6ee09a5e): 12 new lines on _listen/codriver.html (A-F) + dot-fix check (G); VOLUME slider default 75 % = +3.5 dB (100 % = +6 dB, 2x) - owner to listen; MORNING: re-trim the pace-note clips' 0.06-0.34 s hiss lead-in (moves call timing) yes/no.
+- STREET RACES plan ready (docs/specs/story-street-races.md, GH): MORNING questions 1-9 in the doc; already answered by agreed rules: quitting and RESTART are free (fee refunded), losing is free.
+- LIQUIDS ?oneliquid built (GL); draw shape by measured cost + pictures; simhash on the PC.
+- EDGELESS ?openedge checkpoint 2 (GE): every level, the 250 m reset, fields as real ground, marks via tiles.
+- STORY FLY v2 pre-paint (GF2), SURFACE DRAWING step 1 pixel-identical (GU), CONTAINER spin + alley water zoom (GC), HIGHWAY COSTS proofs (GR), STAGE FIXES (GA: late starters, first call, aityres, stagetiming B), HIGHWAY TRAFFIC items 1-4 (GM4), SPONSOR DRESSING rollout to every track (GV2).
+
+### From TODO.md: CI (12-23)
+
+## CI (12-23)
+- GitHub checks failed every push since 12-20 (menucheck MAIN MENU at 844x390; thumbcheck storyhub thumbnail). Worker GQ on it (worker/menufix). READ EVERY CI RESULT after a push from now on.
+
+### From TODO.md: REMINDER FOR THE OWNER (12-23)
+
+## REMINDER FOR THE OWNER (12-23)
+- Owner 12-23 evening: NO ITCH yet - payouts, labels, sticker fixes etc. first. Ask again after.
+- ASK AGAIN later: drunk drivers stronger (b)?
+- When water, fuel, milk and oil all look the same as they wipe off and spread (the SMALL-SQUARE style, worker GL), REMIND the owner about pushing to itch, and ASK first (never push without his yes).
+
+### From TODO.md: 000. 12-22 DAY (foreman) - running and next
+
+## 000. 12-22 DAY (foreman) - running and next
+- SOUND VARIETY (worker GS, worker/soundaudit, ?soundvariants): wired and baked; under test. Mud beds passed and wired. Not yet varied: the vehicle kinds' layer (car, truck, caravan, banger, parkedcar, plane, container, pipe, engine: 1 layer + the 3 tier crashes), bale-hit, ~35 single sfx (lights, toggles, countdown, thunder, engine death, starts, airbrake, reverse beep, ...), crash scrape, rim, squeals, rain, shots, beds, tyre/liquid sounds, 'sand' and 'line' kinds (see `SOUNDVARIANTS=1 node tools/soundcoverage.mjs`).
+- OPEN LEVEL EDGES (?openedge, worker GE, worker/edges): checkpoint 1 audit (every level: road-to-fence distance, fence contacts, verdict; every system that reads the edge), then the box off, countryside as real ground, 250 m reset. NOTES "OPEN LEVEL EDGES".
+- STORY FLY v2 (worker GF2, worker/fly2): realistic mixed fields, sharp level + coarse ring pictures, stand-in frame counts old vs new.
+- HIGHWAY RUNS items 1-4 (worker GM4): Ddrift/Dwobble, ?trafficlife (owner's night table passed 12-22), clock day/night, ?hwtraffic pickers.
+- TEST GROUNDS (foreman): car parts as parts, scrap cars as road cars, ?fluidcool, ?saltsplit - merged, checking; one-water plan to the owner next.
+- CARAVAN props become the real towing caravan (with the towing job; NOTES).
+- OWNER 12-22 AFTERNOON PHONE TEST: PASSED ?saltsplit and ?fluidcool (make default), the alley's car parts (wishbone etc.), highway runs work and pay. TO FIX:
+  - ALLEY (foreman): ONE water only (two kinds still there); BILL'S SCRAP cars must be real roster cars parked (today a prop: odd weight, spins); the CONTAINER too light / bounces and spins you off.
+  - HUB (worker GH): home rep steps to the agreed 0/200/400/600/800/1000 (+ Carstle 1500) - today 15/35/55/75/95; the NEXT HOME bar only inside the homes menu, not on the hub; remove the white arrow on the hub road.
+  - F1-08 CARS (worker GH, check): a white line through the body to the front wheels (seen on the Honder RA-08); their sound is the muscle V8 family (cyl 8), the Formula Won uses the F1 six - owner: "doesn't seem like our other F1 car".
+  - HIGHWAY RUN COSTS (worker GR, plan first): the repair bill (agreed: wrecked part 40 % of its upgrade price at the car's level, light damage in proportion), speeding fines, getting busted by police (a bust loses big sponsors and rep) - none charged today.
+  - TYRE STACKS outside the home: worker GT2 Part A, not merged yet.
+  - SOUND AUDIT (worker GS): every object you can hit has a sound; variants (surfaces 2-3, others 2+, random pick, menu 1); owner hears new sounds first.
+  - STAGE FAIRNESS (worker GA report, worker/stagecheck ace3020e; asked the owner): AI never fits tyres for the weather; cars home before your green are plan x 1.05 (never meet snow/ice) - unfair in snow; DNF label = 2 x a computed winner; (BUGS late starters past slot 8 and the first pace note: FIXED, NOTES STAGE FIXES A + B); long chained calls early at slow speed; one dry car stuck at Ikeaflatpack 1737 m (trace).
+  - DAKAR SALT PANS: the small salt pans on every Dakar stage are CONCRETE ground (dakarfield.ts), only dakar-6's dried lake is salt: ask the owner.
+
+### From TODO.md: 00. OVERNIGHT 12-21/22 (foreman) - merged, served, open
+
+## 00. OVERNIGHT 12-21/22 (foreman) - merged, served, open
+MERGED (all on foreman/round300; checks per merge: tsc, lint, PC worldhash/simhash/_fmload/verify):
+- GS stickers round 6 (42 die-cut stickers, flipped; ?stickersample) and the 34 CAR MAKERS
+  (two sheets, approved:false - off until the owner approves; _gs-pics\makers\).
+- GT test grounds round 3 (?testgrounds2): original 14 m lane pitch, the KERB lane drawn (painted
+  concrete + 490 m of kerb), a SALT LAKE lane (salt = playa art: looks like SALT CRUST - question).
+- GD Dakar co-driver (?dakarvoice): 28 clips, 11 ideas, cooldowns, voice only.
+- GP pit stops for every car (tools/pitcheck.mjs, 274 rows): long buses fixed behind ?pitsall.
+- GE batch 18 chunks 2 (Rally2/Group A 8), 3 (BTCC 8, WRC on the house curve), 4a (GT3 7);
+  GR chunk 4b (RX Supercar 7). Every class 12; racerowscheck 0 differences for existing cars.
+- GE batch 19 PLAN (docs/specs/batch19-plan.md, plan only, 8 questions).
+- n25-cars-b batch 19 chunk 11 (hill climb Unlimited 10) and drift Pro +4 (12): built, committed; hill climb row 8 (GT2 RS Clubsport) left out (not a real Unlimited car). Left: engine trims baked on the PC (enginelevel-data), phone test of `climbdriftcars`.
+- GJ RED BULLOCK RING (?redbullring), the Red Bull Ring at 1/2.
+SERVED b263bc46 (batch 18 complete). RED BULLOCK RING merged after (80bd4790), not yet served.
+RUNNING: GI INTERLAGOON (?interlagos) - tidying the infield service roads before merge.
+FLY (foreman, branch fly/transit2, NOT served): real scenery strips from the game
+(tools/transitart.mjs: motorsport, town, desert, country), the hub floor 700 m N-S with field
+hedgerows/trees, the scenery's edge never trails the level's world edge. LEFT: frame-time A/B
+with and without the fields on a QUIET PC (the loaded PC gave 100-150 ms idle frames - invalid).
+OWNER QUESTIONS: the morning list (salt lake, WRC stage pace, part-built WRC class, Dakar phrase
+numbers, weak stickers/makers, missing maker names, pit geometry for long vehicles, portrait pit
+menu clipping, F1 AI put-backs at Brands, repair bill plan, Focust RS Mk3 name, 720S GT3 power,
+classcheck in verify, batch 19 questions, track names).
+
+### From TODO.md: 0. NOW AND NEXT (12-16 end of day) - the order of work; details in the entries below
+
+RUNNING (3 workers max, laptop memory; heavy runs on the PC via pc-run.sh):
+- GD worker/codriverall (from c613ce29): CO-DRIVER ON EVERY RALLY STAGE except Dakar (co-driver passed 12-21, now default).
+- GE worker/racerows (from 4ea9560c): BATCH 18 CHUNK 0 - several race versions per road car, the WRC class, SERIES_TYPES, pit/fuel by race row; then chunks 1-4 (WRC, Rally2, BTCC, GT3+RX), 42 race cars + 29 road twins approved 12-21.
+- FY3 worker/storyfly3: the fly with a CSS countryside transit scene (owner 12-21).
+- NEXT FREE SLOT (owner 12-21): TEST CENTRE FIXES for FE (worker/teacher): lesson 2 indicate at the first roundabout; boxes auto-hide after reading time; lesson 4 stays in car park A (nose in, pull out, reverse in; no drive to car park B); LIGHTS ON instruction at night.
+- GF worker/flogger (from ad24f7a3): BUY & SELL step 1 behind ?flogger - FLOGGER swipe adverts (random spec per site, shelf life, limited listings), BUY to the pitch, one money function in bank.ts writing every BARCLUNKS line.
+- GS worker/stickers (from b75b0507): SPONSOR STICKER SAMPLES (CASTRAIT, MOANSTER, SPUM, HONEST RON'S) as sticker + board, behind ?stickersample, for the owner's style OK.
+- GR MERGED ad24f7a3 (worker/nobits 1ade7a5c): the bits-falling sound REMOVED (owner 12-21). SERVED ad24f7a3 (with the bank).
+- FT worker/aifollow (from 3c29d0ce): AI FOLLOW-UP behind ?wideline - why single-seaters run over the limit (Sillystone kink; the plain game too), the wet and Shelsley regressions; mechanism first.
+- FU worker/frametidy (from c65169c1): FRAME TIDY-UP steps 1-2 (?tileup one tile upload a frame; ?carsprite counters then prebuilt car sprites), same game, A/B.
+RUNNING AS FC STEP 3 (12-21: owner picked the voice vctk-p243, CC BY 4.0): Sweaty Lamb in game behind ?codriver, CO-DRIVER settings (mute, EARLY/NORMAL/LATE) in SETTINGS + PAUSE, credits line. Steps 1-2 were: CO-DRIVER PACE NOTES (owner 12-21, NOTES "CO-DRIVER"): step 1 the notes for Sweaty Lamb (Wales) as text + a map for the owner to check; step 2 two or three British Piper voice samples (licence checked) for the owner to pick; step 3 Sweaty Lamb on a link behind ?codriver with the voice and the CO-DRIVER settings (Settings + pause menu: mute, early/normal/late, remembered); step 4 every rally stage after the pass. Dakar: none (later idea: casual co-driver lines).
+- FP MERGED 42c2317f (worker/loadbar 87ea87ac): the ?loadall bar in straight lines at one pace (game/loadbar.ts); stalls over 300 ms 14 -> 1 in 7 cases, Sweaty Lamb first load longest stall 4600 -> 117 ms, no end leap; a 0.005-0.012 dip at the work end left; load time +0-100 ms (up to ~0.5 s on a first highway load). simhash on the PC (fmbar1) pending.
+HIGHWAY CARD ART: the first card (hw-countryside-twisty) APPROVED 12-20; the rest queued (above).
+MERGED 12-20 MORNING: worker/loadall - L1 LOADING ALL behind ?loadall , on test (owner 12-20: the screen stays up 240 ms a word of its tip; ?tipms dial gone; kept load times checked as plain numbers under 60 s): post-fade work moved up front (reach field, a first frame, the fly-in's marks tiles), the bar by measured stage times (kept per track in localStorage). Measured: worst post-fade gap Spa 2.2 s -> 0.33, Sillystone 0.72 -> 0.37, marks in the fly-in 26-379 ms -> 0; the hill climb worse (0.8 -> 1.25 s); total load longer by the moved work (~0.4-3 s at x4); a first load of a long level still plateaus (one long task). Owner questions: tip time rule, localStorage stage times, the longer load.
+ORDER (owner 12-19: bugs first): the examiner (running, FB), THEN the HIGHWAY JOB (below), THEN the AI LINES JOB (owner 12-19 YES, ?wideline): the racing line does not use the road's width through bends (Sillystone: the 55 deg left kink after the start straight - centre R ~30 m, 13 m wide; the line R 48 m where ~110-130 m fits; the pole car brakes 100 -> ~78 km/h for it; tools/scratch/fm-polebrake.mjs, fm-pbpath.mjs). Owner: "make the better lines and lift and dab braking everywhere ... make the AI push its line and go faster". ONE AI system (ai/line.ts build + smooth), every track: (1) MEASURE per corner on many tracks: the width the line uses vs the road, its radius vs the widest that fits, the plan's drop and the brake used; (2) the line out-in-out to the edges (kerb margin kept), kinks straightened; (3) where the plan's drop is small, lift or dab, not a full brake (the steady pedal exists); OWNER 12-19 on the Sillystone kink: "you have to brake for that corner, but not that aggressively, and not that far ahead" - so ALSO the braking point: measure the plan's braking decel (brakeG x kBrake) against what the car can really do, brake later and lighter where it holds; (4) laps faster, offs and contacts no worse (aifieldsuite), every start/road/mode type; behind ?wideline. PART B (owner 12-19, after A measures; build on what exists - ai/traits.ts pace/skill/aggression, ai/driverSlide.ts slide hold/catch (slippery ground only today: on wet tarmac the hold MEASURED 3x the offs), the drift controller (drift events only), mistakes): higher-skill / higher-aggression drivers PUSH past the plan at times (and pay for it sometimes); a near-grip-loss SAVE may brake mid-corner as well as in a straight line; slides HELD and controlled with feathered throttle (and counter-steer), not only lifted out of. Plan to the owner first. PART C (owner 12-19): PATCHES (puddles, snow, ice, oil, mud; on tarmac AND dirt) - the AI still brakes harshly / swerves at them on the phone. WANTED: an ATTEMPT to drift toward the higher-grip ground, smooth, never sharp, better with skill (low-skill drivers barely try), and no slamming the brakes (a lift at most, as patchPlan says). LOOK FIRST at what exists: ai/patchPlan.ts (the plan: short patch none, sustained by share, never harder than a lift), ai/line.ts ~388 (a gentle grip bias in the line; 0.35 yanked kinks), ai/cornerLine.ts (steering round a patch like a cone put the field on the oil MORE - measured), the felt grip (driverFelt) and the slide catch. MEASURE where the harsh brake and the swerve really come from (brake and lateral jerk at patch edges, per source) before changing anything.
+DONE 12-17: ?tcperf PASSED (owner: "much better") and is the default; the switch, its testlist entry and its off paths are gone (far-car carry, thinned decisions, bay plans spread: mean frame -18 % at 100 %, 0 stuck; open: a rare car far off its route, cause unknown).
+B2. PAUSE DOES NOT PAUSE THE SOUND (BUG): the in-game pause menu must pause all game audio. DONE 12-19 (worker EU, worker/pausefix, not merged): the pause menu closes the race bus (audio.ts setPaused); menu sounds still play; proof tools/scratch/eu-pause.mjs.
+B4. DRIFT RESULTS: use the same sounds and the flashing highlight as the other results screens. DONE 12-19 (worker EU): the drift sheet plays the place jingle and flashes your row (menuflow tableShown, driftsheet.ts).
+L1. LOADING: everything possible loads on the loading screen, including the tyre marks of earlier cars on staggered events (they pop in during the camera fly-in now); the bar follows the TRUE progress, animated smoothly, with time to read the tips.
+C1. TRACK LENGTH ON EVERY CARD (was 0b).
+C2. DAKAR MUD PATCHES POPPING ON ZOOM (was 0a).
+D2. GRIP PER TYRE: NOT DOING (owner 12-20: "we're not going to do that unless I ask").
+D4. HUD / DASHBOARD COLOURS: OWNER PICKED "A - LIGHTNING LEADS" 12-19 (mockup https://claude.ai/artifact/TcxVQ7ZQKKsmV8g2VsvgnJ, artboard A): COL.live green -> lightning blue #4fd8ff (rev bar #35c4ff, gear, position, tyres in range); labels (STAGE etc.) orange #ff7a2a; values white; secondary text greys; tyre temps grey (cold) / blue (in range) / orange #ff9a50 (hot) / red #ff3a2a (over); panels the menu near-black #120e12 with the pixel bevel #2c2128; MUTE orange. QUEUED: build behind ?hudcolours (one palette change in the HUD colour table, no layout change); every HUD element checked in pictures at both sizes.
+
+### From TODO.md: 0a2. OWNER 12-13 MORNING
+
+## 0a2. OWNER 12-13 MORNING
+- [ ] TANKER LEAK CLICKING (owner phone 12-13: "strange repeated clicking noise even after all the liquid sounds have played and stopped when a tanker tips over and leaks ... surely the liquid should be the longest sound / only sound playing"). The phone report logs no crash/liquid voices. MERGED 6e92dd91 (worker X) ?leakclick: NOT the liquid - the PART DRIVE-OVER tick (cones/coneCar.ts hitByCar drivenOver -> notePart(obj,'over'), audiocrash part-over 0.77 s): the rolled cab and tanker lie still (~0.01 m/s) on the panels they threw, so each part re-ticked every 0.3 s cooldown FOR EVER (396 ticks in 52 s, 170 after the leak ended at 27 s). Fix: no drive-over sound from a car slower than 0.5 m/s (any car stopped on a part). On: 9 ticks, all within 2.6 s of the tip, 0 after 30 s; leak loop identical. worldhash/simhash off SAME. Wavs sent (live captures). PHONE: tip a tanker, wait out the leak - silence after.
+- [ ] AI TRAILERS RANDOM (owner 12-13: "the player has a trailer, the AI should too ... not specific trailers, just the fact that they have one. They should randomize which trailer"; could not test: his link lacked &aitrailers=1). Rig-driving options question SKIPPED by the owner ("probably fine as it is", wants to see the AI race first) -> P's merged driving stays; worker/rigdrive parked. MERGED 0c58b381 (worker Y): the missing &aitrailers=1 explained it (switch off: no AI tows). Now each AI tractor (only Scanyah R450 and Volvoh FH460 can tow; the class field also draws the rigid Kamass 4326 and Mershady Unimug, which never tow) draws its own trailer from the garage TRAILER row (curtainsider + 10 CARGO_CHOICES) by the race seed (lcg, same seed same trailers); every grid slot takes the longest rig reach when any AI tows: 24 grids, columns exactly 26.34/26.37 m, least gap 2.61 m, 0 overlaps, every type seen. Walked: oval, circuit, rallycross, F1 circuit, Nordschleife tow; rally stages do not (by design); endless roads / hill climbs not tested. worldhash/simhash off SAME. PHONE: test mode, a Scanyah or Volvoh, pick a trailer, VS AI with &aitrailers=1 - the AI rigs tow mixed trailers, the grid even; AI: YOUR CAR gives 5 towing Scanyahs.
+- [ ] CONTAINER BOUNCE (owner: "a container should bounce less than car on car" 0.25) -> e 0.1 inside ?loosesolid; ROLLED TRAILER WALL (owner: "ideally the same as it is sideways") -> collision follows the drawn rolled shape, ?rollwall. MERGED 7f31ada7 (worker Z): (A) CONTAINER_RESTITUTION 0.1 (cones/coneLong.ts longHit, own constant; pallets/logs/crates keep the shared RESTITUTION 0.45): hatch broadside 30 km/h recoil 2.71 -> 0.13 m/s, 50 km/h 8.0 -> 1.55 (container 1.0 -> 0.62 m/s); the 0.45 off-centre 50 km/h case was unstable (recoil up to 31 m/s, repeated contacts), 0.1 repeats exactly. (B) ?rollwall: physics/rollfoot.ts rolledFoot = the drawn rolled footprint (shared section maths render/rollsection.ts, the 12 roll pictures, wheels, aboard load) used by contact.ts carContact and cones/coneCar.ts bodyContact; at 90 deg box/curtain/loaded transporter 4.00 m (was 2.55: cars sank 0.7-0.8 m into the drawn body), tankers 3.70, military 3.55, empty transporter 3.00, flatbeds 1.8-3.9 by load (bare side was a 0.61 m invisible wall). Proof: gap to the drawn edge 0.00 m in every case; a car 0.3 m outside is free in all 48 cases; container vs rolled flatbed overlap 0. Not covered: rolled CARS keep their upright box, coneTape and track walls use the spec width. worldhash/simhash off SAME. PHONE: hit / drive beside a rolled box trailer and a rolled flatbed with &rollwall=1 - cars stop at the drawn edge, no invisible wall; a container barely bounces a car (&loosesolid=1).
+- [ ] TURINI SNOWY HILLS (owner 12-13: "snowy hills on Col de Turini are too steep and slippy. I cannot get up them even in a 4-wheel drive rally car. Maybe less snow or less steep hills"). MEASURED (worker AA, worker/turinihills c90f7087, scratch only): the CAUSE is hairpinrise.ts flattenHairpinRise - it finds 26 apexes, holds +-70 m (+40 m ease) of each flat = 51 % of the road, so the whole 391 m climb lands on the other half: grades median 0, p90 27 %, max 73 %, 1205 m over 15 % (raw traced road: max 26 %, 615 m over 15 %; the real Route de Turini ~7-8 %, short bits ~14 %). Winter start = 94 % snow on the road (mu ~0.35). A stock 4WD WRZ climbs 0/14 steep stretch runs in winter (pull limit on snow ~17.5 % grade; dry 14/14); studded 7/14; RWD/FWD 0. Top-down nothing shows the slope. OPTIONS (lab predictions, winter, 4WD WRZ/studded/Delta/Quattro/RWD/FWD of 14): A same zones, climb spread evenly: max 17 %, 12/14/5/13/0/0; A2 zones +-45+30, even: max 12 %, 13/14/12/14/0/3 (hairpin leg gap 5.9 -> 7.4 m: check the demo driver + AI); A3 = A2 x 75 % climb: max 9 %; (b) less snow (all snowy levels unless per-level): 50 % cover -> WRZ 6/14; (c) A2 + 50 % snow -> every 4WD 14/14. Recommended A2 (+ wall check; fall back to A). ASKED the owner. Was: measure in the real game the grade along the stage (hairpins are flattened by hairpinrise.ts, so the straights carry the climb), the snow/ice cover the weather lays (Level.snowy), and whether a 4WD rally car can climb each steep stretch on snow / ice / dry; then PROPOSE to the owner (less snow, gentler grades, or both) with numbers before building. (My quick grade script tools/scratch/_turinigrade.mjs read the climb wrongly - not trusted.)
+- [ ] PUNCTURE HISS INAUDIBLE (owner 12-13: "punctures maybe a tiny bit quiet ... I can hear the initial noise but [not] the hiss afterwards ... I asked you to make it quieter, but I can't hear it at all"). audioliquid.ts HISS_TRIM_DB -10 (owner 12-07) trims the puncture / slow puncture / blow-out tails and the slow-leak loop; tail at -10 = -49 dBFS rms (0 dB -39). Premix sent: now -10 / -6 / 0 / +4. OWNER: "all the hisses the same volume ... controlled so they play out at the same volume ... maybe how it was before to -4 dB" -> MERGED 4588c371 (worker AB) ?hissmatch: measured as played (22 kHz files on a 48 kHz context; offline model = in-game tap within 0.05 dB), today the four sit 11 dB apart (puncture -49.1, slow puncture -50.9, blow-out -39.9, slow-leak loop -39.9 dBFS); on, all four at -43.1 (HISS_LEVEL_DB -4 = the one number; HISS_MATCH_DB offsets 0 / +3.22 / -10.69 / -9.24); in-game on: -43.15 / -43.10 / -43.24 / -43.12. Puncture, slow puncture and loop ~4-6 dB louder than today, blow-out tail ~3 dB quieter; blasts unchanged. Wavs sent. Hashes off SAME. PHONE: &hissmatch=1 - every hiss heard, all the same level (-4 dB: owner "let me try it in game").
+- [ ] TRAILER WHEELS AS WHEELS (owner 12-13: "the trailer wheels should act as normal wheels and degrade surfaces faster as there are more wheels passing over it / grip and leave marks if sliding"; plan OK'd "sounds good"): each of the 6 trailer wheels reads its own ground for grip, feeds the same wear cells (snow pack/ice, grass, ruts, dirt), leaves tracks/skid marks; player, AI and physical traffic rigs; frame cost measured. MERGED (worker AC, worker/trailwheels b51c8772) ?trailwheels: world/wheels.ts one source for the 6 wheel spots (axlerows uses it), wear.ts sweepWheel shared, world/trailwear.ts, trailer.ts sixWheelForces (per-wheel mu, split-ground yaw moment), marks + spray for trailers (they had none). Proofs: split ice brake yaw 0 -> 1.77 deg/s (35.6 kNm); snow -5 C: one rig crossing packs snow (40 % packed, 21 % ice) where a car needs 4; grass: rig drive 1 = 67 % dirt (car 0). Dry tarmac: the trailer never slides in normal driving (brakes never lock, EBS), so skid marks need a real slide (forced in the game: streaks shown). Cost +3.3 us per trailer step (~0.04 ms a frame for 6 rigs); browser frame runs noisy. Traffic trailers: wear, marks only under the traffic rule, no spray. Hashes off SAME. PHONE: &trailwheels=1 - tracks behind the trailer on snow, grip with one side on grass/ice, spray.
+- [ ] TURINI GRADE (owner 12-13: "can't get up with ice spike tyres ... go to like 50% or 40% so it is still steep and hard but not impossible, let me test"): MERGED (worker AA, worker/turinihills 90807434) ?turinigrade dial: scales the climb after the hairpin flattening (hairpins stay flat, legs meet closer). Max grade 73 -> 36.5 % (0.5) / 29.2 % (0.4); m over 20 %: 885 -> 245 / 135. Winter start, made it of 14: stock 4WD WRZ 0 -> 10 / 11 (fails only the steepest 710-880 stretch, plus 4120-4190 at 0.5), studded 7 -> 14 / 14, Delta 0 -> 5 / 9, Quattro 1 -> 10 / 12, RWD 0 / 0, FWD 0 -> 1 / 4; dry: all 4WD 14/14. AI field (5 WRZ, winter, 420 s): today leader 1890 m, rest ~510; 0.4 leader 4268 m, others 790-1340 still creeping; none finish in 420 s. Props and ground read one rise (no float/sink); propcheck with turiniprops + 0.4 OK; hashes off SAME. PHONE: &turinigrade=0.5 and 0.4.
+
+### From TODO.md: 0a4. OWNER PHONE TEST 12-13 AFTERNOON
+
+- [ ] OVERNIGHT EXTRAS (owner 12-13: if there is time and spare workers): a car batch or two (batch 13+, the class rules: thin classes first), more WRC stages (one famous stage per rally from the map data, as the others) and more Dakar stages (dakar-4.. on the same builder, no extra hazards). OWNER 12-13: WRC all 9 (Portugal Fafe, Germany Panzerplatte, Argentina El Condor, NZ Whaanga Coast, Corsica, Mexico El Chocolate, Japan, Croatia, Estonia; split long ones like Turini; names for the owner); Dakar 4-6 rocky canyon / dune sea / dried salt-lake plain, each its own time of day. PLUS (owner 12-13) a TRACK QUEUE that keeps chugging between major tasks: the major tracks we have missed (UK, Europe, F1, US); foreman list proposed 12-13 (F1: Albert Park, Interlagos, Red Bull Ring, Zandvoort, Imola, Montreal, Singapore night, Baku; UK/IE: Lydden Hill circuit + RX, Mondello Park, Isle of Man Mountain Course in stages; Europe: Hockenheim, Nurburgring GP, Mugello, Portimao; US: Laguna Seca, Road America, Watkins Glen, Indianapolis oval + road course); OWNER 12-13: F1 all but Baku (dropped); Lydden Hill we have (Slidden Hill); Mondello Park (not built) + Isle of Man (stages) yes; Hockenheim, Mugello, Portimao yes (none built); the Nordschleife is built (the GP loop is not: suggested as a second layout); US: skip. Every new track: the standard steps (natural line, props pass, barrier check, full size). DEMOLITION DERBY (owner 12-13): UK style - everyone drives round in a circle (laps), reversing allowed; points for the damage you cause to others; put a car out and it is out; no resets or limited resets; a car is OUT when it cannot move ~10 s, its engine dies, or it loses two wheels; AI picks targets and rams, mostly backwards (foreman idea, not objected to). THREE event types (owner 12-13): LAST CAR STANDING, MOST POINTS, and a MIX OF LAPS AND POINTS. ALSO (owner, the normal game): a car too damaged should have its engine die - today a seize comes only through engine heat (radiator/oil loss, physics/engineheat.ts); owner 12-13: the engine dies (stalls, cannot be restarted) when its fluids are lost / it runs too hot and seizes (as now), OR on SEVERE damage only - hit too hard, the car too broken for the rest to work (drivetrain bent); plan the severe-damage rule (threshold from the existing damage model, which hits count, what the player sees) with the owner before building. DAKAR 4-6 DONE (worker BA, worker/dakar456, ?dakar456, MERGED by the foreman 12-14): Pairs-Dakkar 4: Canyon Clatter (rocky canyon, 8 h), 5: Dune Sea Slog (dune sea, 18.3 h), 6: Salt Flat Scoot (salt lake, 12.5 h) - NAMES PROPOSED 12-14, owner to pick; worldhash / simhash off SAME; numbers in NOTES. SALT LAKE RESETS (BA b0d4768e, merged): AI arrive at bends at 40-60 m/s, run wide and hit rocks/pits/cactus/stones placed close to the route; fix in the stage data: DakarTheme.routeClearM (CLASSIC 9 m as before, SALT_LAKE 60 m) - resets 24 -> 10 over 2 seeds x 6 AI (stages 1-5: 0-2 per car). Frame time at the densest spot (shared, loaded laptop): dakar-4/6 no heavier than dakar-1. ROOT (shared AI, NOT changed): ai/line.ts plans dirt bend speed from mu 0.56 x peakK 2.10 = 1.18 g, uncapped, and a placed car can start at lineRun's 64 m/s - see AI OFF THE ROAD entry. TOOLS: framecheck.mjs hangs when window.__game is late (an exception inside its async promise executor); thumbs.mjs drops switch-gated levels (turini-1/2, fafe, panzer) from the index on every run - both QUEUED. The dune sea reads brown, not golden (sand drawn as grain over the base, all Dakar stages): OWNER 12-14 "leave Dakar how it is" - no change; names kept as proposed. PHONE: &dakar456=1.
+- [ ] WRC STAGES: THE STONES (owner 12-14: "we can pass it all, just do the stones after"): the eight passed stages (Fafe, Panzer, El Condor, Whaanga, Corsica, Mexico, Japan, Croatia) are the default; the stones on them are the open job (the rally stones rules, NOTES; Estonia, worker BV, is still on test).
+- [ ] RESULTS TABLE: PENALTIES (owner 12-13 phone picture, a 20-car rally stage, scratchpad owner-results-1213.png: "penalties are written but not applied to the grid ... show the applied penalty and their time as it was, but their position relative of both"). MEASURED in code: the order and GAP already use total = time + penalty (raceflow.ts endRace), but the TIME column shows the TOTAL (menu/race.ts 314/357 fmt(racer.total)), so a +5 s looks unapplied. Fix (switch): TIME = the time as driven, PEN = +s, order and GAP by the total (so the place reads from both). ALSO in that picture: P1-P3 all 4:03.80 +0.00 (three identical stage times - identical outcomes = a bug, find the cause), a header reading STARTS, and the REPAIR column cut off at 390 wide. MERGED (worker AT, worker/results 4e562861) ?resultspen: columns POS, CAR, TIME (as driven, ~ kept), PEN, TOTAL (time + pen; landscape only - at 390 portrait it does not fit beside REPAIR, so it is dropped there), GAP (from the total), BEST (only when someone has a lap time), REPAIR; the note reads "PLACE AND GAP = TIME + PEN". Narrow table 13 px, 4 px gaps: 390 px pane 362/362 (was 424/362, PEN + REPAIR clipped), 844 fits; laps table with BEST fits both. IDENTICAL TIMES cause: ai/traits.ts caps pace at 1, so at the hardest difficulty equal cars (6 of 20 rally-4x4 on Col de Fromage) get one lineRun prediction and every "home before your green" car = pred x 1.12 -> identical; fix: the prediction takes the driver's own +-3 % (game/grid.ts driverSpread, from the traits seed; who is home is decided before the spread) -> no ties. STARTS = the wrapped tail of "STAGE · STAGGERED STARTS" on a scrolled pane; now "STAGE · STAGGERED". Hashes off SAME. SEEN, not changed: an estimated car at under 25 % of the stage uses the prediction and can top the table; home cars use x1.12 while driven cars end 0.97-1.08. PHONE: &resultspen=1 - a rally stage with a cut: TIME as driven, PEN, place from both; nothing cut off; no identical times.
+- [ ] CAR BATCH 15 - PASSED 12-15 (default; worker BU 34f6caf2), 8 race rows on roster road cars, NAMES PROPOSED: Nissun GT-Arr GT3, Lamburghini Hurrikan GT3 Evo, ?vantgt3 Aston Martyr Vantage GT3 (GT3 2 -> 5), Vaxhaul Ashtray BTCC, Hiyundai i30 N BTCC (BTCC 2 -> 4), Fjord Arr-Ess 200 Evo, Renolt Cinq Maxi Turbo (Group B 3 -> 5), Vaxhaul Coarsa S1600 (Super 1600 3 -> 4). Figures EST (from memory). GAP: GT3/BTCC builds lap 3-11 % slower than the purpose-built racers - race levels did not reach race grip/aero (batch13-plan gaps G1/G2), true of every race row. OWNER 12-14: YES - race-level upgrades add race tyres (grip) and downforce, balanced PER CAR and REALISTIC where possible (owner 12-14): each race row its own tyre grip and downforce from the real car's class and spec (a GT3 has GT3 aero, a BTCC car BTCC aero, a Group B car little), not one number for all; the class ends up close on pace as real series are: QUEUED (worker, ?racegrip; measure every race class: build vs purpose-built lap times; road cars at road levels unchanged). Rally4 has no candidate under the rules. FIX racegrip BUILT 12-14 (worker CB, worker/racegrip, ?racegrip, branch not merged): race tyres through the tyre system (GT3 Slick, BTCC Slick, RX Mixed new; the existing Gravel for the rally series; Test mode fits the series tyre free from the series page, Story buys it) + the race row's downforce at its race BODY level + the AI's speed plan counts the build's grip. Lap vs the series' purpose-built cars, before -> after: GT3 +3.1..5.9 % -> -1.5..+1.3 %, BTCC +5.1..10.8 -> -1.8..+1.7, RX Super +8.0..8.5 -> -1.7..-0.4, Kit 1.5-1.6 +7.5..10.1 -> -5.1..-0.2, Kit 2.0 +6.2..9.8 -> -5.9..-2.6, Rally up to 1.2 +6.4..8.1 -> -4.6..-1.8, Group B +3.5..23.5 -> -5.7..+10.2 (Cinq T2 +10.2 slow, RS200 -5.7), 4WD turbo -0.1..7.1 -> -10.2..-5.0 (i20 N -10.2 fast), Super 1600 +7.1..13.5 -> -1.0..+6.1, Folkrace no gap. See ENGINE.md RACE GRIP. PHONE: &racegrip=1&buildlist=1.
+
+### From TODO.md: 0a3. PRE-STORY SHAKE-DOWN (owner 12-13; decisions in NOTES.md)
+
+- [x] BUGS (worker AF, worker/bugsweep 0e1c7a2b, merged tools only; NO src change): (A) RX two jokers: no game path sets 2 jokers (a human driving the lane twice only; AI takes 1); the lap-3 stick was racecheck's own teleport breaking a wheel (fixed in the tool: repair after each jump; a 2-joker race ends with +30 s on the fake clock); racecheck stays KNOWN until it runs on a real screen (hangs headless). (B) ?finishest built and measured, NOT better (stage order still wrong, circuit identical) -> dropped. FACT: a joker really costs ~1-3 s (extra length 0-86 m; slidden-hill's is 44 m shorter), the flat 5 s default is ~4 s high: a data-only estCost 1.5 OFFERED; OWNER: "no, it should take 5 or so surely, or is that just how long it takes an AI to take the joker? jokers are different lengths on different tracks" -> explained (estimate only, not a penalty); asked about per-track values. OWNER 12-13: per-track joker cost. MERGED (worker AR, worker/jokercost c9c399ab) ?jokercost: joker lap minus the same car's normal laps (laps 2+), rally-4x4, 6-lap races, diff 1/2/3 x 16 seeds, lone car (6-car field as cross-check): slidden-hill 1.4 s, knobhill 2.3, L.A. Lively 2.8, Holjes 4.1, Pembreezy RX 4.0, Nitrous Nook 8.5 (diff 1+2 only: the AI WEDGES in its joker lane at diff 2/3 ~983 m - 24 of 32 lone runs reset, 153 resets in the field: QUEUED BUG) -> MERGED (worker AX, worker/nookwedge b2ab8809) ?nookwedge: NOT the joker lane - the MAIN line's east hairpin just past the gap jump (540-553 m), joker or not. CAUSE: the speed plan's backward braking pass (ai/line.ts planSpeeds) counted full braking over the ~44 m the kicker throws the car, where its brakes do nothing; it landed ~28 m/s on a plan of 22, needed ~7 m/s2 to make the hairpin with 5.7, ran onto the bank and steepClamp stopped it. Diff 1's slower plan scrubs it. FIX (shared AI, switch): ai/airSpan.ts marks a kicker's flight to its landing table; no braking credited there, so the AI brakes before the kicker. Lone rally-4x4, 6 laps, 16 seeds - runs with a reset / resets / 6-lap mean: d1 0/0/420.7 -> 0/0/421.9 (+0.3 %, noise-level); d2 10/26/423.3 -> 0/0/406.9; d3 15/87/447.6 -> 5/6/410.1. 6-car field, 8 seeds, all resets: d1 27->22, d2 66->17, d3 164->69. Other RX: only L.A. Lively has ramps (its joker lane): resets 0/0, joker 0.3-1 s quicker, laps same. SECOND SITE ~1100 m (after the crossover, diff 3: 6 resets in 5/16 with ?nookwedge) -> MERGED (worker AX 1e6ada95) ?dirtbank: not the dirt - the line there is tarmac (mu 1.06) and the plan right; the car brakes 34->17 m/s turning in, the front saturates (slip 0.3 rad), runs 6 m wide onto mud and the bank. ai/planBrake.ts brakeLeft took the full cornering grip as the friction circle; with the switch 0.8 of it (COMBINED_SHARE). 0.9 / 0.85 do not fix it (3 / 2 runs of 16 reset). Lone rally-4x4 16 seeds x d1/2/3, both with ?nookwedge: Nitrous d3 resets 6->0, 412.1->403.9 s, off 27.2->16.5; COST ELSEWHERE (every tarmac bend entry): Slidden Hill +4.1/+4.5/+4.4 s (+1.6 %), Holjes +3.7/+2.1/+2.3, Pembreezy RX +3.3/+2.4/+2.2, Knobhill +1.0/+0.6/+0.7, L.A. Lively level; resets elsewhere 0->0, off-road within 0.4 s. FOREMAN: merged for the owner to judge (owner 12-13: slower on some tracks "not really an issue"); RECOMMEND keep (an AI that never wedges is worth ~1 %). OWNER 12-14: KEEP IT (phone test still to come). Joker cost data (8.5 / 2.8) not re-measured. Hashes off SAME. PHONE: &nookwedge=1 - Nitrous Nook at difficulty 3: AI land the jump and make the hairpin; results check: unfinished cars without a joker exactly 1.0 s earlier on Pembreezy RX, order unchanged. ?jokeridx: drive() held the main line's path/index after jokerStep/pitStep switched the state to a branch -> planDecel read past the branch's end; afterSwitch goes on from the new path: throws 1/24 -> 0/72, the guard reached 5/24 -> 0/24. Hashes off SAME. PHONE: &jokercost=1&jokeridx=1 (an RX race; jokercost shows only on an unfinished car's estimate). (C) the audio throw not reproduced (24 demo swaps, 8 menuchecks clean); weak leads: highway placeholder slots, game.car undefined at a session swap; the stack logging stays. (D) Killder: objcheck passes now (1375 objects, 0 moved, 4 runs) - the 6/1118 note was stale.
+- [ ] RACE NUMBERS (owner 12-14): ONE driver number 1-99, picked in SETTINGS next to your name, REMOVED from the garage paint shop; the game puts it on your car AUTOMATICALLY for every organised event (circuits, rallycross, rally stages, hill climbs, Dakar, ovals - anything with a grid or start order) and takes it off for free driving (highway, free roam, Test Centre); same rule in Test mode and Story; asked together with the name when Story asks your name at the start (until then, Settings). Not the same number as an AI in the field (the AI renumber around it). MERGED (worker BR 5334d496) ?racenum: Settings row -10/-/#N/+/+10 (NONE until picked, profile.raceNum, with or without ?names); the paint shop number row gone; the car wears it at an organised event (category.ts isOrganised: circuits, rally incl. Dakar/generated stages/hill climbs, rx, ovals; not roads or test) and none at free driving; AI never take your number; results "#27 YOU". PHONE: &racenum=1&names=1.
+- [ ] NAMES - MERGED (worker BM 55860f35) ?names: 91 parody driver names (src/drivernames.ts, dealt by the race seed, no repeats) on the results table (#7 LOBE on a phone, full name wide) and podium; YOUR NAME + SAVE at the top of Settings (profile.name; YOU when empty); filter src/namefilter.ts + blocklist src/nameblock.ts: normalises spaces/dots/leetspeak/repeats, 73/73 bad caught, 55/55 innocent pass (Scunthorpe, Dickens, Essex, Penistone, Wankel, Fukuda, Nigeria...), "THAT NAME IS NOT ALLOWED". Mockups on the morning page. Left: highway racers unnamed, AI names do not avoid yours, Story name prompt later. PHONE: &names=1 - set a name in Settings, try a rude one, race. WAS: AI driver names on results; the player's name in Settings with a thorough filter; Story asks for its own name at start; studio name before publishing.
+
+### From TODO.md: 0b. TURINI PROPS ON THE ROAD (CI propcheck 12-13; never checked while ?turini was a switch)
+
+## 0b. TURINI PROPS ON THE ROAD (CI propcheck 12-13; never checked while ?turini was a switch)
+- [ ] ?turiniprops MERGED 615f4725 (worker W): 9 solid props on Col de Turini's road. Cause (world/levels/turiniclear.ts offTheRoad): six corner blocks and a marshal were moved 8 m out from their OWN leg onto the hairpin's OTHER leg (the landing spot was only checked against props, never the road); one block's middle was off the road but its 5x5 body 2 m on it (movesOff tested the middle); an 18 m sponsor board (stagegen dressStageSigns, 'board' never moved) lay across the other leg. Fix: a moved block/crowd/small piece must clear every leg, a block/crowd whose body overlaps moves, a board on any leg is dropped. Every failing piece had no clear spot and was DROPPED (blocks 23 -> 16, crowds 27 -> 23, boards 24 -> 23, cones 3688 -> 3677). propcheck: off turini FAIL 9 (CI stays red on this until passed), on all clear. worldhash/simhash off SAME. Before/after pictures checked (a block + a crowd on the tarmac at a hairpin junction gone). PHONE: drive Turini's hairpins with &turiniprops=1 - nothing on the road, the hairpins not too bare.
+
+### From TODO.md: 0c. TRAILER PIN SNAP (found by worker U, player too)
+
+## 0c. TRAILER PIN SNAP (found by worker U, player too)
+- [ ] ?pinsnap MERGED ee782ba5 (worker U, split from worker/rigdrive): a cab roll over 5 rad/s snaps the pin, and the contact push read as a RESET (wasReset's position-jump test), so lineUpTrailer stood the trailer back up with its load. Now only vehicle.ts reset() sets car.rigReset and wasReset reads that; lineUpTrailer clears it (the other teleports, recoverAI / recoverCar, end in a reset). Proof (_pinsnap.mjs, Thruston, box, cab roll 8 rad/s + 1.5 m push): on the trailer goes over (side), load 10 -> 0, 41 pieces thrown; off it stands up, load 10 kept; reset lines it up in both. worldhash/simhash off SAME. PHONE: roll a Scanyah with a loaded trailer hard - the trailer should go over with it, not pop upright; RESET still lines it up.
+
+### From TODO.md: 0. OWNER REPORTS 12-12 (diagnosing, workers A/B/C; no fix yet)
+
+- [ ] ?aitrailers REVIVED (owner 12-12 again: "in a race with a truck and you select a trailer in test mode, the AI will also have trailers and the grid spacing ... logically spaced out to fit, but still even"; first asked 12-08, coded 12-09 on worker/i-aitrailers 349d6321, never proven or merged): MERGED 1609c03c (worker P): grid even (each column 26.34 m apart = rig 17.34 + 9 m, no overlaps in 24 grids), no trailers without the player's; aiReset mends the rig; RIG_TIP_SHARE 0.45 caps the rig's planned grip by the trailer's tip point (rolls 21 -> 3 per 150 s); +6 ms median at CPU x4. BUT AI rigs race badly: Thruston no lap in 120 s (offs 27-71 s, folds 85 deg in 5/12, the R17 bend), oval laps 48-89 s vs 30-39 without trailers; the AI line does not know the trailer's width / pull. Existing bug (player too): a cab roll > 5 rad/s snaps the pin, the contact push reads as a reset and lineUpTrailer rights the trailer. FOLLOW-UP worker U (worker/rigdrive 72e38b28, not merged): ?pinsnap proven (only reset() lines a trailer up); the rig line (ai/rigLine.ts, speed at the trailer axle 0.6 of tip point, lean, keep-on) cut offs (Thruston 9.3 -> 5.2 s) and added laps (57 -> 62) but DOUBLED ROLLS (1.11 -> 2.42; oval 0.69 -> 2.13) and hits up - not merged. Retasked 12-13 02:15: why a lone rig enters R17 at 10 m/s against a 7 m/s plan, then the bunching, the lean kept only if 6 seeds show a gain. Not for the phone yet.
+
+### From TODO.md: 1. UNDER TEST (on the phone now)
+
+- [ ] ?bowwave - REWORKED 12-09 (worker H, worker/h-bowwave): the V spray kept (start clamped to the real nose), plus ONE thin bow ripple ahead of the nose (render/bowwave.ts) that carries on ahead when the car slows below the wave's speed; side spray and wheel ripples unchanged. Not merged until the owner approves the picture.
+- G2's ?tapfade (worker/g2-tapfade, f6ef15e2) is superseded by the passed TAP TO START on the loading page and will not be merged.
+The 11-11 round (14 entries, 11 switches) passed 11-12, and the performance round (carcache,
+carcull, the texture warm-up) and the stadium crossovers passed 11-12 ("mostly pass"), their
+records in `TODO-DONE.md` (PASSED 11-12). ?underskin (the damage look), ?carparts (steps 1-6:
+each car's own crash parts) and ?carshade (every closed car shaded) PASSED 11-17, the default
+(TODO-DONE, PASSED 11-17, THE PASS BATCH 4). ?dmgmore (the rolled cars, dragging) PASSED 11-17, the default (TODO-DONE, PASSED 11-17, MORE DAMAGE).
+?dmgmore2, ?marktrack, ?scanyah (the tractor) and ?tipping PASSED 11-17, the default (TODO-DONE). On the phone
+now: nothing until the Scanyah trailer (?trailer) lands.
+?resetclean (bugs 1 + 2, the reset) and ?lamps (bug 5, the headlights) PASSED 11-21, the
+default (TODO-DONE, PASSED 11-21, RESET CLEAN AND LAMPS).
+?trailer, ?boxhold and ?gridlen PASSED 11-21, the default (TODO-DONE, PASSED 11-21, THE
+TRAILER, BOXHOLD, GRIDLEN).
+?fpshud, ?marksage (tyre marks on big levels), ?blighty and ?flagfix PASSED 11-21, the default (TODO-DONE,
+PASSED 11-21, FPS ROW, MARKS, BLIGHTY, THE FLAG).
+(Their records: TODO-DONE, PASSED 11-17, THE TRACTOR AND THE TWO-WHEEL STATE; and MORE DAMAGE 2 AND
+MARK TRACK.)
+?pitlanes, ?aispeed, ?aiexit, ?aipedals and Spikes Peak (?spikespeak, ?spikeshort, ?spikemarks,
+?spikestones, ?spikerocks, ?spikescree, ?spikeshadow, ?spikehaze) PASSED 11-29, the default (TODO-DONE,
+PASSED 11-29).
+?beached, ?nitrousnook, ?nnarmco, ?limiters, ?cooldown, ?pitmouth, ?crossovercross (the racing; its
+tunnel look passed later, ?tunnelskew), ?reachskip and ?driftbrake PASSED 11-29, the default
+(TODO-DONE, PASSED 11-29 (second batch)).
+?resetdriven, ?resetfollow, ?fuel, ?fuelstart and car batch 2's last seven (?novice, ?gulfmk2,
+?escourt, ?silica, ?sierrah, ?pugoat205, ?cinq) PASSED 11-29, the default (TODO-DONE, PASSED
+11-29 (fourth batch)).
+?nanguard (the highway freeze) PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (fifth
+batch)).
+?drycoats (dry days stay dry), ?hillgrade and ?hillflat (the climbing highway, its ground flat
+across), ?flowtraffic and ?wallmoves (the highway racers' flow and their FLASH at a traffic wall)
+PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth batch)).
+?looseline (the loose-ground line by skill, replacing ?pbzline) and ?shelsley (Shelsley Squalls)
+PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (seventh batch)).
+?tunnelskew (every tunnel portal cut to its crossing) PASSED 11-29, the default (TODO-DONE, PASSED
+11-29 (eighth batch)).
+?gravelwear and ?gravelspin (the RWD climbs), ?wallshoulder (the highway racers' near side),
+?pitpick (the pit box chosen on entering the lane) and ?classes2 (the car classes) PASSED 12-01,
+the default (TODO-DONE, PASSED 12-01).
+?upgrades (the upgrade levels, the agreed garage, SUSPENSION and BODY) and ?faults (QUALITY's
+random faults) PASSED 12-01, the default (TODO-DONE, PASSED 12-01, UPGRADES AND FAULTS).
+?pittiming (the AI's pit stop lap as the joker's) PASSED 12-01, the default (TODO-DONE, PASSED
+12-01, AI PIT TIMING).
+?aisight (the AI rework's F: the AI react only to the cars they can see) PASSED 12-01, the default
+(TODO-DONE, PASSED 12-01, AI SIGHT).
+?upgradelooks, ?rustgrade, ?paintlock, ?springcolours, ?upgradeprice, ?roadversions, ?hairpinfollow,
+?pitstuck, ?cooldownplain and the car batches 3, 4 and 5 PASSED 12-02, the default (TODO-DONE,
+PASSED 12-02).
+?debrisgrid, ?venuegrid, ?prescot, ?shelsleywoods, ?stonesolid and Spikes Peak's drops (?spikedrops,
+?dropblend, ?dropdepth, ?droplip, ?dropstreaks, ?dropposts) PASSED 11-28, the default (TODO-DONE,
+PASSED 11-28, DEBRIS GRID ...). ?understeer and ?pitentry passed too (Worker A defaults them).
+
+### From TODO.md: 2. BEING BUILT
+
+- RESETS ONLY ONTO ROAD DRIVEN (?resetdriven, ?resetfollow and its Monaco fix): PASSED 11-29 (owner
+  on round234: "Reset and all fuel pass / Car batch 2 pass"), the default (TODO-DONE, PASSED 11-29
+  (fourth batch)).
+- THE FUEL GAUGE, OPTION B: PASSED 11-29 (TODO-DONE).
+- DRY DAYS STAY DRY (?drycoats) and THE CLIMBING HIGHWAY'S STUTTER (?hillflat): PASSED 11-29
+  (owner on round242: "Stutter wasn't seen either / Dry pass too"), the default (TODO-DONE,
+  PASSED 11-29 (sixth batch)); ?hillgrade, the climbing highway itself, PASSED with them (owner:
+  "Yes all").
+- THE HIGHWAY FREEZE (?nanguard): PASSED 11-29 (owner on round237: "Ok freeze fix works"), the
+  default (TODO-DONE, PASSED 11-29 (fifth batch)).
+- HIGHWAY RACERS FLOW THROUGH THE TRAFFIC (?flowtraffic) and THE TRAFFIC WALL'S STEP 1, FLASH
+  (?wallmoves): PASSED 11-29 (owner: "Okay racers flashing pass"; "Yes all"), the default
+  (TODO-DONE, PASSED 11-29 (sixth batch)). The wall moves' next steps (the hard shoulder,
+  squeeze, nudge) each get a new switch of their own (Worker C); ?wallmoves is gone.
+- THE LOOSE-GROUND LINE (?looseline, replacing ?pbzline): PASSED 11-29, the default (TODO-DONE,
+  PASSED 11-29 (seventh batch)).
+- THE 11-16 QUEUE (every item owner-approved after a brief plan; details in each worker's TODO
+  entry as it lands):
+  - THE SCANYAH TRAILER (Worker A's joint, finished by Worker C), ?boxhold and ?gridlen PASSED
+    11-21, the default (TODO-DONE, PASSED 11-21, THE TRAILER, BOXHOLD, GRIDLEN). Later trailer types:
+    a flatbed with visible cargo first (owner: "I don't mind").
+  - WORKER B (paused): damage items 4 and 3 passed 11-17, the default. Blighty Park
+    RX and the Outer circuit: finished by Worker C 11-21 behind ?blighty=1 (3b below).
+  - PIT STOPS (item 16 below): steps 1-2 PASSED 11-22, the default (TODO-DONE); step 3, FUEL,
+    PASSED 11-29, the default (TODO-DONE). ?looseline (replacing ?pbzline) and ?driftbrake PASSED
+    11-29. ?siren for the sound pass.
+- THE LOADING SCREEN, THE RESTART FIX, THE SMOOTH FLY-IN and THE NIGHT FLY-IN: PASSED 11-14
+  (TODO-DONE). Next on it: a LOADING BAR AT THE FIRST PAGE LOAD (owner 11-14: "There's no loading
+  bar when the game first loads"): the same panel and bar from the page's first paint (index.html,
+  before the code runs), filling as the code, fonts and menu thumbnails load, the blue flash, then
+  the menu; behind its own switch.
+- BOOT BAR (owner 11-14: "There's no loading bar when the game first loads"): PASSED 11-15 with
+  the logo, the default (TODO-DONE).
+- LOGO FADE (owner 11-15: no "cheap version of the logo first"): PASSED 11-15, the default
+  (TODO-DONE). The test tools (navigator.webdriver) get no boot bar: they click to start at once.
+- PASSED 11-15, now the default (TODO-DONE): the forest stage's build leak (and Croughed RX's
+  bales), WANTED LEVEL LOST, the weather's notices on MOBILE only, the menu race's NaN, the RX
+  walkthrough line. FROM IT (owner 11-15: "Seems ok yes"): the AI's wide-window read with a negative
+  clock and a recovery that does not clear a NaN tyre wear - BUILT as plain guards, passed 11-15 with stopped-car avoidance
+  (3a2 item 10 below).
+- THE JOKER LINE ON ITS OWN ROW: PASSED 11-15, the default (TODO-DONE).
+- THE AI EXTRAS (owner passed the list 11-15 morning; JOB 2, one switch each):
+  2a. THE AI'S OWN PUT-BACKS BY YOUR RESET'S RULES (bug 4 Q8): BUILT behind the AI crash put-back rule (passed 11-15, the default)
+  (FIX.aireset, game/ai.ts; testlist 'aireset'): a rolled AI once still and a too-injured one after
+  its pause are put back as the stuck put-back is - from where it last was on the road but never
+  ahead of where it is, the next spot 6 m further back while a racer is on it; on the endless road
+  the hard-shoulder spot stepped back until clear of every car (you, racers, traffic). MEASURED
+  (tools/scratch/_aiputback.mjs, the real game: an AI 30 m back down the run-off from its last spot
+  on the road, its injury pause ended; then with that put-back's spot taken by another AI): off -
+  put back 24-25.5 m AHEAD of where it was on Thruston, Knobhill RX and a forest stage, onto the
+  other AI on Knobhill RX and the stage; on - 4.5-5.9 m behind, and 10.5-11.6 m behind with the spot
+  taken, on no car. The endless road (twisty): a racer on the spot - on no car either way (the old
+  spot already steps past racers; the traffic is the new part). In the field (tools/scratch/
+  _stuckai.mjs, 180 s, seeds 1 and 2, Thruston / Brands / Knobhill RX / a stage / the twisty and
+  the motorway): roll and injury put-backs 15 off, 16 on; ahead 0 / 0; onto a car 2 (the twisty)
+  / 0; the stuck put-backs as before (98 / 93).
+- THE GROUND AT THE ZOOM'S DENSITY + THE PC LOADING DRAW-IN, and THE HIGHWAY OFF-ROAD JERK:
+  PASSED 11-15, the default (TODO-DONE).
+- THE FRAME-DROP HUNT, PREP: ?gpustat=1 PASSED 11-16, the default with every ?report=1
+  (TODO-DONE). The phone's numbers decide what next; nothing is changed yet.
+
+### From TODO.md: 3a2. The owner's list of 11-13 (bugs first, then tracks: "Do all tracks first", then cars)
+
+GO 11-14 (owner: "yes ok to all", "bugs first"): the BUGS (1-10) now, in order, each behind its
+own switch; EVERY FIX CHECKED GAME WIDE (owner: "F1 bug jsut f1 cars or all cars make sure fixes
+like this get checked game wide / Same for the next"): a car fix on every car, a reset or HUD fix
+in every mode (circuit, RX, stage, highway). ITCH.IO: only when ALL these bugs are fixed and
+passed, with solid features only (owner: "Only after all bugs").
+BUGS (each behind its own switch, measured, then a test link):
+1-2. FRONT TYRES and the ROLLED CAR'S SIDE: PASSED 11-14 (TODO-DONE).
+1b. BUG 1 CONTINUED, THE FRONT TYRE SMOKE: PASSED 11-15, the default (TODO-DONE).
+3. THE HUD COVERS THE PLAYER'S CAR: PASSED 11-15, the default (TODO-DONE).
+4. RESETS NEVER AHEAD, NEVER ONTO A CAR, THE POLICE LEFT: PASSED 11-15, the default (TODO-DONE).
+5. WRONG WAY ON HIGHWAYS too quick: PASSED 11-15, the default (TODO-DONE).
+6. A HIGHWAY RACE WON BY PULLING AWAY while OFF THE ROAD: PASSED 11-15, the default (TODO-DONE).
+7-8. ROLLING STARTS HOLD A SPEED and STUCK AI AND TRAFFIC: PASSED 11-15 (TODO-DONE).
+9. AI SLOW ON SLIPPERY SURFACES, and the PACE dial: PASSED 11-15, the default (TODO-DONE), the
+   live pause-menu dials removed; the AI DRIVERS presets settled (skill +0.10, risk / aggression /
+   PACE +0.03 on every difficulty; values and numbers in TODO-DONE). LEFT AS BUILT (no owner
+   decision): the MISTAKES THAT SPIN (ai/driverSlide.ts spinChance, spinSteer) - inert in
+   practice, 0 spins in 160 runs (the most a car turned from one was 0.66 rad; a spin is 1.22).
+10. HIGHWAY AI AND ONCOMING TRAFFIC, and two racers put back onto one spot: PASSED 11-15, the
+    default (TODO-DONE).
+    STOPPED-CAR AVOIDANCE + THE TWO GUARDS (with the start fix): PASSED 11-15 ("Much better", "Yes"),
+    the default (TODO-DONE).
+    ROLLING STARTS ON THE SINGLE LANE (owner 11-15: "Rolling start on single lane roads tho seem to
+    suffer from the start issue ... It's bad"; "they weave out of oncoming traffic and brake because
+    someone weaved and then it gets worse and they don't dodge well enough"): BUILT behind
+    the rolling-start fix (passed 11-15, the default) (FIX.rollfix; ai/driverDrive.ts plannedLat, ai/driverTraffic.ts; testlist
+    'rollfix'). TRACED (tools/scratch/_rollstop.mjs, a per-car trace at the twisty road's green):
+    the racers read the cars from where they MEANT to be across the road before the oncoming car's
+    keep-to-your-side clamp, so an oncoming car in its own lane was "in the way" and FOLLOWED - its
+    speed, coming at them, made their target -3 to -20 m/s: the field braked to a stop at the green,
+    then the stopped-car brake judged the stopped cars and the chain went on. The same start before
+    stopped-car avoidance (round57, pre57 worktree): twisty 54 / 55 km/h in the 10 s after the
+    green, spread 224 / 252 m; Deaf Valley 58 / 59 km/h, 219 / 243 m - as bad: it was the
+    oncoming-car read, not the new brake. FIX: where I mean to be is kept to my side while an
+    oncoming car keeps me there; an oncoming car beyond my side's limit is passed, not followed;
+    the gap picker's room and the brake's plan never into the other way's lane then; and the
+    stopped-car brake: no car counts as stopped through a rolling start's formation and 2 s past
+    its green, and "much slower" is under half my own speed (no 5 m/s floor). MEASURED
+    (_rollstop, seeds 1 / 2, off / on; 10 s after the green: the car-s judging a stopped car, the
+    racers' mean km/h, the field's spread / largest gap; to 60 s: brake events, chained, touches):
+    - twisty: judging 10.3 / 10.5 -> 0.0 / 0.3; 54 / 55 -> 95 / 102 km/h; spread 225 / 253 ->
+      75 / 189 m (largest gap 210 / 234 -> 36 / 146); brake events 6 / 53 -> 14 / 8, chained 0 /
+      1 -> 0 / 0; touches 5 / 8 -> 6 / 1.
+    - Deaf Valley (single lane): 8.9 / 5.3 -> 1.0 / 0.5; 58 / 60 -> 90 / 91 km/h; spread 219 /
+      249 -> 120 / 173 m; brake events 11 / 21 -> 3 / 11, chained 2 / 0 -> 0 / 1; touches 5 / 3
+      -> 4 / 5.
+    - dual, motorway, Deaf Valley dual, Naffcar, Dieatona: the start the same (10 s spread and
+      speed equal); judging to 60 s dual 1.3 / 34.9 -> 1.2 / 43.5 car-s, motorway 24.4 / 13.2 ->
+      11.7 / 11.2, Deaf Valley dual 0 / 17.5 -> 0 / 1.3, Naffcar 13.0 / 30.3 -> 12.5 / 15.6.
+    - Stock Car: 106 / 41 brake events (48 / 23 chained) off, 115 / 38 (55 / 21) on, touches
+      68 / 44 -> 71 / 43 - unchanged by this; before stopped-car avoidance 69 / 54 touches, the
+      same 72 / 74 km/h. Its pile of touches is the oval's own (19 cars in a short bowl).
+    STANDING GRIDS AND RUN-INS (the "much slower" change reaches circuits too): _gridstart Brands
+    and Knobhill RX seeds 1, 2: 100 m / 250 m times and spreads identical off / on, touches in 30
+    s 55 / 33 -> 60 / 32 (Brands), 30 / 52 -> 36 / 53 (Knobhill). _pileups 240 s seeds 1-3:
+    Brands touches 291 -> 257, per incident 2.75 -> 3.29, per 10 km 3.55 -> 2.61, into a stopped
+    racer 23 -> 34, at 15 km/h+ 77 -> 77, lap 86.5 -> 86.7 s; Knobhill 354 -> 348, 3.37 -> 2.88,
+    4.83 -> 5.64, 53 -> 60, 107 -> 109, lap 57.5 -> 58.0 s (these swing 10-20 % by seed).
+11. MINIMAP (fuel stations, slip roads, police): PASSED 11-15, the default (TODO-DONE).
+12. CHEVRON BOARDS by the real-life rule: PASSED 11-15, the default (TODO-DONE).
+13. BARRELS (crash cushions): PASSED 11-15, the default (TODO-DONE).
+14. PARKED POLICE wake when passed with a star; speeding past one gives a star: PASSED 11-15, the default
+    (TODO-DONE). OWNER 11-15: the wake counts for ANY driver with heat ("Everyone breaking the law"); 60 m
+    witness OK; no cap or spread needed ("police already bother whoever is nearest").
+15. TRAFFIC LEAVES BY THE SLIPS, STOPS FOR FUEL, JOINS FROM THE ON-RAMPS: PASSED 11-16 with the rates
+    raised to a measured 2 in 12 / 5 in 40, the default (TODO-DONE).
+15b. FUEL MISSES CARRIED ON: PASSED 11-16, the default (TODO-DONE).
+18. F1 vs WORLD CIRCUITS in the menu: PASSED 11-16, the default (TODO-DONE, PASSED 11-16, THE PASS
+    BATCH 3).
+19. LOW RANGE: PASSED 11-17, the default (TODO-DONE, PASSED 11-17, LOW RANGE).
+THE 10 NEW CARS (owner-approved names 11-16; one switch and one hand-back each; src/newcars.ts):
+1-7 PASSED 11-16, the default with the launches (owner: "all pass apart from my earlier comments"):
+   the Porch 911 GT3 Arr, the Caterpillar Seven, the Fjord Transfit, the Fjord Effing-150 Trophy
+   Truck, the Honder Civvic Type Arr BTCC, the Lend Rover Defunder 110, the Fjord Focust ST - their
+   records in TODO-DONE (PASSED 11-16, THE NEW CARS 1-7 AND THE LAUNCHES). The Mini that never
+   spins at a launch: left for now (owner).
+   THE FOCUST AS A HATCH and THE SHORT-LAP CREDIT / ROLLGUARD: PASSED 11-16, the default
+   (TODO-DONE, PASSED 11-16, THE PASS BATCH).
+   OPEN, one switch and one hand-back each:
+8 / 8b. THE CLEO CUP (now the Clio III Cup) AND THE CLEO RS 200, THE TRANSFITS LWB AND SWB, the
+   Saxo Max, the Strange Rover and the Saxo VTR: PASSED 11-16, the default (TODO-DONE, PASSED
+   11-16, THE PASS BATCH).
+9 / 10. THE TS010 (reshaped) AND THE ROUTEMONSTER (its wheels, glass, mirrors), and cars 13 / 14,
+   THE TESLA and THE M4 GT3: PASSED 11-16, the default (TODO-DONE, PASSED 11-16, THE PASS BATCH 2).
+   The two-wheel tipping state (?tipping) and the Scanyah tractor (?scanyah): PASSED 11-17, the
+   default (TODO-DONE, PASSED 11-17, THE TRACTOR AND THE TWO-WHEEL STATE). Every car's own crash
+   parts (?carparts) and the shading (?carshade): PASSED 11-17 (TODO-DONE, THE PASS BATCH 4).
+
+### From TODO.md: 3b. Tracks (the venue helper builds, the foreman reviews, the owner passes; one switch each)
+
+- THE ROC STADIUMS ARE ENOUGH (owner 11-12: "I think that's enough stadiums haha unless the track
+  is really special - we have enough for a short championship or two"): Wobbly, Stade de Prance and
+  The Bird's Mess built; ACCORDION STADIUM (Sydney 2025) and DUSSELDORK ARENA (2010-11) not built
+  unless their track is really special.
+- X GAYMS RALLYCROSS, the course L.A. LIVELY: PASSED 11-13, the default (TODO-DONE).
+- NEW RALLYCROSS TRACKS (owner 11-10: "keep the originals" - the old stages stay as they are; "Side by
+  side ace make them all or at least 4+"). QUEUED for the worker after the performance audit. Owner
+  11-13: the REAL ONES FIRST - Holjes, Croft's RX layout, Pembrey, Blyton - then a NITRO-STYLE one
+  OUTDOORS (not a stadium: a gap jump over the track, a crossover bridge, banked dirt turns), then
+  the HEAD-TO-HEAD SWAP-OVER (two parallel lanes crossing on a bridge, mixed tarmac and gravel).
+  NAMES (owner 11-13: "Ok yea names work"): Holjes = HOLY JEEZ (PASSED), Croft RX = CROUGHED RX (PASSED; its own
+  full-size level of the Croughed venue; the half-size circuit unchanged), Pembrey = PEMBREEZY, Blyton
+  Park = BLIGHTY PARK, the Nitro-style one (after Glen Helen) = GLEN HELLISH (built as NITROUS NOOK, PASSED 11-29), the swap-over = SWAPSIES (built as
+  CROSSOVER CROSS, PASSED 11-29). Real (traced, real tarmac / gravel
+  split, real jumps, real joker), at FULL SIZE as the other short courses (NOTES: track scale), not
+  stiff or boring, with the props pass and the barrier check in the first hand-over (NOTES: every
+  new track). One switch each. PEMBREEZY ALSO AS A ROAD CIRCUIT (owner 11-13: "Pembreezy for an all
+  tarmac race track too"): the Pembrey circuit, all tarmac, at share 0.5 like the other circuits,
+  from the same map download as its RX lap. SHARE THE BUILD (owner 11-13: "use the same track where
+  possible to save reloading / rebuilding"): a venue's layouts at the SAME scale share one build
+  (world/venue.ts venueBuild), and each level, once built, is kept for the session; a short course
+  at full size (share 1) beside a half-size circuit is its own build of the same map data.
+  HOLY JEEZ PASSED 11-14: TODO-DONE.
+  HOLY JEEZ FIRS PASSED 11-15: TODO-DONE.
+  CROUGHED RX PASSED 11-15 WITHOUT A JOKER (owner: "no joker if it's not there in real life"):
+  TODO-DONE.
+  PEMBREEZY (the circuit and Pembreezy RX) PASSED 11-16 with its fences tidied: TODO-DONE. OPEN
+  (owner 11-16: the tyre walls "fine as they are").
+  BLIGHTY PARK (the RX and the Outer circuit) PASSED 11-21, the default (TODO-DONE).
+  THE RX's PUT-BACKS (owner 11-16: "investigate", ~32 a 20-AI race, half at lap 1200-1300 m): FOUND
+  (tools/scratch/_pbzoff.mjs - the racing AI alone, rx-super, difficulty 2, seeds 1-5 x 5 laps, every
+  excursion past the edge + 1 m off the joker lane; a per-step trace of the driver's target speed,
+  pedals and held drift): off the road 42.1 s in 25 laps, 25 excursions, all on the outside of three
+  places in the gravel section, 13 of them within 1.5 m of a bale or tyre stack (Croughed RX 0-3.7 s,
+  0-2; Holy Jeez 8.5 s, 2; Knobhill 10.4 s, 10 - the same tool and car):
+  - lap 1200-1230 m, the left-hander after the gravel hairpin, toward the joker's mouth (out 1.3-14 m,
+    the Armco and bales between the lap and the joker lane): the HELD DRIFT on loose ground starts on
+    the approach (1170 m) and holds the throttle (0.3-0.8) with no brake through it (ai/driverPedals.ts
+    pedals: no brake while drifting), so the car reaches the apex at 72-77 km/h against its 50 km/h
+    plan and runs wide; or, drifting at the apex at the plan's speed, the drift's throttle carries it
+    out.
+  - lap 1310-1355 m and 1440-1545 m, the gravel S-bends: the racing line swings to its 1.6 m margin
+    (ai/line.ts LINE_MARGIN) at the outside edge on each exit and the car, at the plan's speed (1330)
+    or at full throttle out of the bend (1450-1480, 64-88 km/h), runs 1-6 m past it onto the grass,
+    where the bale rows stand 0-3 m off.
+  In a race those cars are hit or stop in the bales and are put back. PROPOSED (owner to choose; no
+  change made): (1) LEVEL DATA, behind a switch - Pembreezy RX's line kept further from the edge on its
+  gravel (a level field for loose-sector line margin). MEASURED as a throwaway (the same tool, not
+  kept): 2.6 m -> off 21.0 s, 15 excursions, 1 by a bale, the 25 laps +39 s (~1.6 s a lap); 3.6 m ->
+  15.2 s, 13, 2, +18 s. The 1200 m corner stays (its cause is the drift). (2) THE AI (shared, needs the
+  owner's OK): no held drift while the car is over its speed plan (brake first) - every loose level
+  would change. (3) Bales further out at the three exits - hides it, not proposed.
+  OWNER 11-16: fix 1 and fix 2 YES, fix 3 no ("Fix it don't hide it"); "ideally not be a new system
+  just a tune of an old one".
+  FIX 1 BUILT behind ?pbzline=1 (FIX.pbzline; Level.looseLineMargin, set on Pembreezy RX only; ai/line.ts
+  looseLimits - the line's own edge limits, the LINE_MARGIN it keeps, made LOOSE_LINE_M on the level's
+  loose sectors; testlist 'pbzline'): 2.6 m in the commit (the owner picks 2.6 or 3.6).
+  MEASURED (_pbzoff, the AI alone, 25 laps; off / 2.6 / 3.6): off the road 52.8 / 41.0 / 15.3 s,
+  excursions 31 / 24 / 9, within 1.5 m of a bale or tyre 14 / 7 / 1; the 25 laps 2015 / 2030 / 1999 s
+  (no lap-time cost to read: the earlier throwaway gave +39 s at 2.6 and +18 s at 3.6 - noise at 25
+  laps; the same tool's base run gave 42.1 s and 52.8 s off on two runs). THE FULL FIELD
+  (tools/scratch/_pbzrace.mjs on the second PC, 20 AI, 4 laps, rx-super; off / 2.6 m / 3.6 m, seed 1
+  then 2): put back 23 / 28, 29 / 23, 34 / 22 a race - half to nine tenths of them at lap
+  1100-1300 m (20 / 11, 14 / 15, 26 / 17), the corner after the gravel hairpin whose cause is the
+  held drift (fix 2); AI off the road a median 32.9 / 26.9, 36.9 / 23.6, 28.4 / 21.4 s a race; 20 of
+  20 AI finished every race; the tool's own driver
+  (no put-back) stuck on the gravel in every race, as before. So the line margin alone does not cut
+  the field's put-backs; the lone AI's excursions it does (above). PROOF: switch off, simhash SAME
+  (13 runs, and a drive run on Pembreezy RX), worldhash --highway 20 SAME (the PC, the base round98
+  against the fix).
+  FIX 2 (?driftbrake) PASSED 11-29 (owner 11-29: "2. Yes" to "Does driftbrake pass?"), the default
+  (TODO-DONE, PASSED 11-29 (second batch)). FIX 1 (?pbzline) REPLACED 11-29 by ?looseline (the owner:
+  "an ai rule not a track specific rule"), its switch and Level.looseLineMargin deleted; ?looseline
+  PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (seventh batch)).
+
+### From TODO.md: 3d. The older open plans (in this order)
+
+- [ ] TORN CORNERS DRAW ONLY WHAT STAYED - BUILT 12-06 as ?armsgone (owner 12-06: "Anything that can snap off and is emitted should, a bit like real life, so I guess really it should go down to the frame. Maybe the frame rails can just bend more if in a big impact. But if the wheels just come off, then the frame rails can stay."): a part thrown with the wheel (car.suspOff: strut, wishbone, drive shaft, track rod) is not drawn at that corner, top view (render/carcorners.ts) and underside (render/carunder.ts) alike; a torn wheel with its arms not thrown looks as today; the frame rail is bent by the tearing hit's size (car.tearSize, recorded once in wheelBits): none up to 0.5, rising to BEND_DEG at 1 (options 25 / 40 degrees; the one number is `bendDeg` in render/carcorners.ts). Owner to pick the bend.
+- [ ] F1 TEAMS: WIDER SPREAD OF UPGRADE LEVELS (owner 12-08: "can the cars upgrade levels vary a bit more across the teams"). Today's stock levels are only 8-9 (carlevels.ts) and the pace spread is +-2 % power, +-1.2 % grip. A per-team level table and a matching pace spread are PROPOSED to the owner; waiting on their OK before building.
+- SPIKES PEAK (round 2, the rework, its own track type, the 5 km course, its stones, rocks,
+  marks and drop looks) PASSED 11-29, the default (TODO-DONE, PASSED 11-29); ?hillgrade (the grade
+  engine, the endless road's climb) PASSED 11-29, the default (TODO-DONE, PASSED 11-29 (sixth
+  batch)). ?climbshade and ?hillnotape PASSED 11-29 too (owner:
+  "yes spikes"), the default (TODO-DONE, PASSED 11-29, THE CLIMB'S SHADE AND NO TAPE).
+- SHELSLEY SQUALLS (?shelsley): PASSED 11-29, the default under HILL CLIMBS (TODO-DONE, PASSED
+  11-29 (seventh batch)). Its road's ends (?climbends) DROPPED 11-30 (TODO-DONE, DROPPED 11-30).
+
+### From TODO.md: 3e. Small open items
+
+- DRIVER NAMES (K16): every AI racer a name (parody puns, the NOTES rule) with the number on the
+  scoreboard / results; the player sets their own in settings with safeguarding (no swearing, slurs
+  or racism; a filter that catches spaced / leetspeak spellings). Proposal / mockup first. S-M.
+  THE DONINGTON FOLLOW-UPS (owner 12-01; the ?aisight report at Dongington): ?hairpinfollow PASSED 12-02, the default (TODO-DONE,
+  PASSED 12-02). ?liftfirst PASSED 12-02, the default 12-05
+  (TODO-DONE, PASSED 12-02, LIFT FIRST).
+  THE HIGHWAY'S ROLLING START (?rollspeed): SUPERSEDED by ?rollgrid's flying start, passed 12-05
+  (TODO-DONE, PASSED 12-05, THE ROLLING GRID HELD AS ONE).
+
+### From TODO.md: 5. QUESTIONS FOR THE OWNER
+
+- ANSWERED 11-15: CROUGHED RX'S JOKER - none (owner: "no joker if it's not there in real life");
+  the hand-laid loop removed, the level passed (TODO-DONE).
+- ANSWERED 11-14: Deaf Valley's exit names KEPT ("There ok for Death Valley"); the countryside
+  highway levels: names in the same style if they lack them ("I think it has them tho already") -
+  check, make them only where missing. CHECKED (foreman): the countryside list exists, with four
+  plain real towns; owner "Pun them": GHOULE, SKUNKTHORPE, BRIGGADOON, HOWDY-DEN behind
+  `?exitpuns=1` (highway/extras.ts SLIP_NAMES); PASSED 11-15, the default.
+- ANSWERED 11-14: Dongington Park's catch fence in front of the Hollywood grandstand KEPT (owner:
+  "Keep dongerton catch fence"); its test-list reminder removed.
+- ANSWERED 11-14: GitHub tidied (owner: "The 108 only"): the 109 branches whose every change is in
+  main deleted; kept: experiment/hudtext and 14 old versions / October experiments (worker/091,
+  093, 119, 224; foreman/birdsmess, dongington-venue, moanaco-venue, police, police2, portals,
+  snotterton-venue, stadiumtyres, thruston-venue, wobbly-venue).
+- ANSWERED 11-14: the black wire / rope fence replaced on the old levels too ("Replace it there
+  too"; "Oh is that not already done"). CHECKED (foreman): it IS already done - no level builds a
+  'fence' barrier any more (all 63 levels and the stages built and counted: 0). Closed.
+- PARKED 11-15 (owner: no siren "until we do all sound" - "With sound" meant WITH THE SOUND
+  PASS, misread as a go): off the test link and the test list; the code stays behind `?siren=1`,
+  off, for the sound pass. Was: a police SIREN. BUILT 11-15 behind `?siren=1` (FIX.siren; env
+  SIREN=1), to approve: a police car chasing - its light bar flashing (`car.blues`) - sounds; a
+  cruising or waiting one (and an angry driver) is silent. Synthesised as the engine is
+  (`audiosiren.ts`, no files): the UK two-tone, 600 / 800 Hz, ~0.6 s each (the wail and the yelp
+  are one constant, `SIREN_TONE`). The nearest 2 chasers heard at most (`game/sirens.ts`); level by
+  distance (half at 30 m, silent past 260 m), duller far off, panned left / right; no Doppler
+  (the engine has none). Through the master gain (SOUND slider, MUTE); silent on the menu, at
+  pause, behind the loading screen and a walkthrough, at the chase's end, while the page is
+  hidden. Visual twins already there: the flashing light bar and the HUD's flashing blue behind
+  the stars; nothing visual added. MEASURED (laptop): the live game (tools/scratch/_siren.mjs):
+  1-2 voices while chasers are lit, 0 at pause (2 again on RESUME), 0 within 0.5 s of the heat
+  clearing, 0 on the MAIN MENU; the siren's frame step 0.009 ms (CPU x1) / 0.035 ms (x4); frame
+  work with 3 chasers, off / on: x1 median 9.5 / 8.0 ms, x4 79.1 / 78.7 ms (noise). Its level
+  (rendered, tools/scratch/_sirenwav.mjs): at 25 m ~11 dB under the engine at 110 km/h, ~6 dB
+  under it passing at ~10 m. Switch off: worldhash, simhash (all runs), renderhash (highway) SAME.
+  AT THE SOUND PASS, OWNER TO HEAR: the pattern (two-tone / wail / yelp), its level, Doppler.
+
 ## PASSED 12-17 (owner): ?tcperf (worker ER, worker/perfmarks)
 ?tcperf (the Test Centre's far-car carry, thinned decisions, bay plans kept and spread: ai/roamLod.ts, docs/specs/tctraffic.md section 9) passed ("much better"). It is the default; the FIX entry, the testlist entry and every off path (isClear's old per-sample loop, the unmemoised plans, the all-cars look, the unspread wakes) are deleted. worldhash 2f814c13... and simhash 5543fbb6... totals unchanged (the Test Centre is in neither).
 
