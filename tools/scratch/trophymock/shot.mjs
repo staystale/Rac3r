@@ -5,7 +5,7 @@ import { startServer, launchBrowser } from '../../lib/browser.mjs';
 const OUT = new URL('./pics/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const JOBS = [
-  ['sheet', 'sheet.html', 1000, 1200, 1], ['sheet-gray', 'sheet.html?gray', 1000, 1200, 1],
+  ['sheet1', 'sheet.html?part=a', 1000, 1200, 1], ['sheet2', 'sheet.html?part=b', 1000, 1200, 1], ['sheet-types', 'sheet.html?part=t', 1000, 1200, 1], ['sheet-gray', 'sheet.html?part=a&gray', 1000, 1200, 1],
   ['cabinet-390x660', 'cabinet.html', 390, 660, 2], ['cabinet-844x390', 'cabinet.html', 844, 390, 2],
   ['hillcard-390x660', 'hillcard.html', 390, 660, 2], ['hillcard-844x390', 'hillcard.html', 844, 390, 2],
 ];

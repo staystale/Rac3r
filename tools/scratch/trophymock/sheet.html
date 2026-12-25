@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#17141b;color:#f6eee6;font:14px monospace}
 #o{width:1000px;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#17141b}
 .card{background:#0c0b10;border:2px solid #3a2018;padding:8px 8px 10px}
-.card h3{margin:0 0 6px;font:700 14px monospace;color:#ff7a2a}
+.card h3{margin:0 0 6px;font:700 13px monospace;color:#ff7a2a}
 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
 .hd{font:700 13px monospace;color:#ffc23a;text-align:center;margin-bottom:2px}
@@ -10,19 +10,21 @@
 <div id="o"></div>
 <script type="module">
 import { trophyCanvas } from '/tools/scratch/trophymock/paint.mjs';
-import { KINDS, NAMES } from '/tools/scratch/trophymock/design.mjs';
-const o = document.getElementById('o');
-if (location.search.includes('gray')) o.classList.add('gray');
+import { KINDS, NAMES, EVENT_PIECE, EVENT_NAMES } from '/tools/scratch/trophymock/design.mjs';
+const o = document.getElementById('o'), q = new URLSearchParams(location.search);
+if (q.has('gray')) o.classList.add('gray');
 const WORDS = { 3: '3RD', 2: '2ND', 1: '1ST' };
-for (const kind of KINDS) {
+const ids = Object.keys(EVENT_PIECE), part = q.get('part');
+const list = part === 'a' ? ids.slice(0, 8) : part === 'b' ? ids.slice(8) : part === 't' ? KINDS : ids;
+for (const id of list) {
   const card = document.createElement('div'); card.className = 'card';
-  card.innerHTML = '<h3>' + kind.toUpperCase() + ' · ' + NAMES[kind] + '</h3>';
+  card.innerHTML = '<h3>' + (EVENT_NAMES[id] || id.toUpperCase() + ' · ' + NAMES[id]) + '</h3>';
   const cols = document.createElement('div'); cols.className = 'cols';
   for (const place of [3, 2, 1]) {
     const col = document.createElement('div'); col.className = 'col';
     col.innerHTML = '<div class="hd">' + WORDS[place] + '</div>';
-    col.appendChild(trophyCanvas(kind, place, 'big', 4, true));
-    col.appendChild(trophyCanvas(kind, place, 'small', 2, true));
+    col.appendChild(trophyCanvas(id, place, 'big', 4, true));
+    col.appendChild(trophyCanvas(id, place, 'small', 3, true));
     cols.appendChild(col);
   }
   card.appendChild(cols); o.appendChild(card);
