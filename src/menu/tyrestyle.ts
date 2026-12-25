@@ -28,6 +28,7 @@ const TYRE_CSS = `
 #menu .tpn .hd { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 #menu .tpn .ttl { font: 400 11px R3Title, monospace; color: #ff4a1a; text-shadow: 2px 2px 0 #000; }
 #menu .tpn .gold { color: #ffd23a; }
+#menu .tpn .hd .for { flex: 1; }
 #menu .tpn .nm { display: flex; align-items: center; gap: 8px; margin: 8px 0 3px; font-weight: 700;
   font-size: 18px; line-height: 1.1; }
 #menu .tpn .br { font-size: 12px; padding: 3px 6px; color: #0c0b10; white-space: nowrap; }
@@ -55,7 +56,9 @@ const TYRE_CSS = `
 #menu .tpn.wide .vs { margin: 4px 0 0; white-space: nowrap; }
 #menu .tpn.wide .ttl { font-size: 8px; white-space: nowrap; }
 #menu .tpn.wide .hd .s { font-size: 16px; white-space: nowrap; }
-#menu .tpn.wide .hd { gap: 6px; }
+#menu .tpn.wide .hd { gap: 0 6px; flex-wrap: wrap; }
+#menu .tpn.wide .hd .ttl { flex: 1; }
+#menu .tpn.wide .hd .for { order: 3; flex: 1 0 100%; white-space: normal; font-size: 15px; }
 #menu .tpn.wide .bars { grid-template-columns: 1fr 1fr 1fr; gap: 3px 14px; align-content: center; }
 #menu .tpn.wide .fx { grid-template-columns: 1fr; gap: 2px; margin: 0; align-content: center; }
 #menu .tpn.wide .fx div { display: flex; justify-content: space-between; gap: 6px;

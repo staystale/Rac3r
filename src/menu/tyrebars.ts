@@ -84,7 +84,7 @@ function headHtml(model: TopModel): string {
   const money = model.money === null ? '<span class="s">TEST</span>'
     : `<span class="s gold">${pounds(model.money)}</span>`;
   return `<div class="hd"><span class="ttl">${TITLES[model.mode]}</span>`
-    + `<span class="s for" style="flex:1">${model.carName}</span>${money}</div>`;
+    + `<span class="s for">${model.carName}</span>${money}</div>`;
 }
 
 /** @returns the name block: head, brand and name, what it is for, the note, the comparison */
