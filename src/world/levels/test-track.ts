@@ -1,5 +1,6 @@
 import { SURFACES } from "../surfaces.ts";
 import { createSubtrack } from "../subtrack.ts";
+import { startLapAt } from "../lapstart.ts";
 import { prepBumps } from "../terrain.ts";
 import { courseCones } from "../tyrewall.ts";
 import type { Point, Sector, CurvedKerb, Zone, Paint, Board, Cone, Bump } from "../types.ts";
@@ -46,7 +47,11 @@ const TT_SECTORS: Sector[] = [
   { startDist: 675, endDist: 820, surface: SURFACES.tarmac },
 ];
 
-export const TT_SUBTRACK = createSubtrack(TT_APEXES, 13, TT_SECTORS, TT_CURVED_KERBS);
+// the chequered line's middle: the lap counts there (the sectors and kerbs above are m from the
+// first apex)
+const TT_LINE = { x: -48, y: -96.48 };
+export const TT_SUBTRACK = startLapAt(
+  createSubtrack(TT_APEXES, 13, TT_SECTORS, TT_CURVED_KERBS), TT_LINE.x, TT_LINE.y);
 export const TT_CONES: Cone[] = [
   ...courseCones(TT_APEXES, 13, 14),
   // Chicane and corner protection tyre stacks
@@ -79,7 +84,7 @@ export const TT_BUMPS: Bump[] = prepBumps([
 
 export const TT_PAINT: Paint[] = [
   // Chequered Grand Prix start/finish line — exactly aligned with road centerline and heading
-  { kind: 'chequered', x: -48, y: -96.48, len: 1.6, wid: 13, rot: 0.0109 },
+  { kind: 'chequered', ...TT_LINE, len: 1.6, wid: 13, rot: 0.0109 },
 ];
 
 export const TT_BOARDS: Board[] = [

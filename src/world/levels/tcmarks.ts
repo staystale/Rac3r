@@ -116,6 +116,9 @@ const DUAL_EDGES_X_M = [247.75, 256.25, 263.75], DUAL_EDGE_Y_M = 148;
 // the mini roundabout's white disc: a circle drawn as a stroke this wide covers its middle
 const MINI_DISC_RADIUS_M = 2.2;
 
+/** The ring's start line, its middle on the road's: the lap counts there. */
+export const RING_LINE = { x: -68, y: -165 };
+
 /**
  * Every road marking of the level, and the roundabout entries they give way at.
  * @param ring the ring's subtrack
@@ -123,7 +126,8 @@ const MINI_DISC_RADIUS_M = 2.2;
  * keep-left bollards on the splitter islands
  */
 export function roadMarkings(ring: Subtrack): Marks & { cones: Cone[] } {
-  const paint: Paint[] = [markLine([[-68, -169.2], [-68, -160.8]], STOP_LINE_M)];
+  const paint: Paint[] = [markLine([[RING_LINE.x, RING_LINE.y - 4.2],
+    [RING_LINE.x, RING_LINE.y + 4.2]], STOP_LINE_M)];
   const entries: Entry[] = [];
   const parts = [ringMarks(ring, ring.width / 2),
     ...(FIX.tclayout4 ? ARM_ROADS_4 : ARM_ROADS).map(([from, end, laneM, roadM]) =>

@@ -21,13 +21,14 @@
 // surface is its tarmac apron; the ground between the roads is short grass.
 import { SURFACES } from '../surfaces.ts';
 import { createSubtrack } from '../subtrack.ts';
+import { startLapAt } from '../lapstart.ts';
 import { solidsFromProps } from '../barriers.ts';
 import { TEST_TRACK_BUSHES } from './bushes.ts';
 import { ALL_ROWS, FULL_SHARE } from './tcparks.ts';
 import { baysOf, paintOf, fillBays } from './tcbays.ts';
 import { allLanes, ringPoints, ROAD_M } from './tcroads.ts';
 import { areaBumps, areaPaint, areaZones, reverseSlalomCones } from './tcareas.ts';
-import { roadMarkings } from './tcmarks.ts';
+import { RING_LINE, roadMarkings } from './tcmarks.ts';
 import { testCentreLearners } from './tclearners.ts';
 import { missionCones, missionPaintOf, missionProps, reserveMissionBays }
   from '../../missions/testcentre.ts';
@@ -61,7 +62,9 @@ export function buildTestCentre(): Level {
   reserveMissionBays(bays);
   return {
     id: 'testcentre', name: TEST_CENTRE_NAME, coneCount: true,
-    base: SURFACES.grassShort, subtrack: ring, lanes, zones: areaZones(), bumps: areaBumps(),
+    base: SURFACES.grassShort, lanes,
+    // (the marks and lamps above were laid along the ring as it is drawn)
+    subtrack: startLapAt(ring, RING_LINE.x, RING_LINE.y), zones: areaZones(), bumps: areaBumps(),
     paint: [...marks.paint, ...paintOf(ALL_ROWS), ...areaPaint(),
       // (the goals the missions paint on the road, as data: missions/testcentre.ts)
       ...missionPaintOf('testcentre')], boards: [], seams: false,
