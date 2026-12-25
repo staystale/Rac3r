@@ -594,7 +594,8 @@ function keepLine(active: Run, why: MissionWhy): SheetLine[] {
 function cutLines(active: Run, why: MissionWhy): SheetLine[] {
   const { rules } = active.mission;
   const cones: SheetLine[] = rules.courseCones ? [{ label: 'CONES HIT', ok: why !== 'cones',
-    value: ardsConeHits(why === 'done' || why === 'slow') + ' (' + conesAllowed() + ' ALLOWED)' }] : [];
+    value: ardsConeHits(why === 'done' || why === 'slow')
+      + ' (' + conesAllowed() + ' ALLOWED)' }] : [];
   return rules.cuts ? [...cones, { label: 'TRACK LIMITS',
     value: why === 'cut' ? 'CUT' : 'KEPT', ok: why !== 'cut' }] : [];
 }
