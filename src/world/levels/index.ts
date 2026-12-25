@@ -81,6 +81,7 @@ import { buildShelsley } from "./shelsley.ts";
 import { buildPrescot } from "./prescot.ts";
 import { buildGurston } from "./gurston.ts";
 import { buildHarewood } from "./harewood.ts";
+import { buildLoton } from "./loton.ts";
 import { dakarStageLevels, DAKAR_STAGES } from "../../dakar.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { EBISOO_LEVEL } from "./drifttrack.ts";
@@ -229,10 +230,12 @@ export const LEVELS: Level[] = [
   { id: 'shelsley-squalls', name: 'Shelsley Squalls', _build: buildShelsley } as Level,
   // PRESCOT FREE, the second English hill climb (prescot.ts), built on first use
   { id: 'prescot-free', name: 'Prescot Free', _build: buildPrescot } as Level,
-  // ?moreclimbs=1: GURSTON FROWN and HAIRWOOD HILL, two more English hill climbs (gurston.ts, harewood.ts), built on first use
+  // ?moreclimbs=1: GURSTON FROWN, HAIRWOOD HILL and LOTION PARK, three more English hill climbs
+  // (gurston.ts, harewood.ts, loton.ts), built on first use
   ...(FIX.moreclimbs ? [
     { id: 'gurston-frown', name: 'Gurston Frown', _build: buildGurston } as Level,
     { id: 'hairwood-hill', name: 'Hairwood Hill', _build: buildHarewood } as Level,
+    { id: 'lotion-park', name: 'Lotion Park', _build: buildLoton } as Level,
   ] : []),
   {
     id: 'slidden-hill', name: 'Slidden Hill',

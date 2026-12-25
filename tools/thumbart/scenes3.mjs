@@ -1,5 +1,5 @@
 // tools/thumbart/scenes3.mjs - hill climbs, the drift track and the Test Centre: Spikes Peak,
-// Shelsley, Prescot, Gurston, Hairwood, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
+// Shelsley, Prescot, Gurston, Hairwood, Lotion Park, Slidden Hill, Ebisoo, Test Centre. 96 x 60 px, flat colour, few elements.
 import {
   newPicture, skyBands, cloud, hill, mountain, pine, roundTree, ribbon, crowd, bale, cone,
   RIM,
@@ -216,5 +216,31 @@ export function drawHairwood() {
   ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, (y) => (y > 46 ? 4 : 3));
   for (let i = 0; i < 3; i++) bale(pic, 80, 49 + i * 3);
   crowd(pic, 36, 52, 12, 2);
+  return pic;
+}
+
+/**
+ * Lotion Park: green parkland under great oaks, a hall behind, the road looping down and round a
+ * hairpin.
+ * @returns the picture
+ */
+export function drawLoton() {
+  const pic = newPicture();
+  skyBands(pic, ['#68a8e0', '#8cc0ea', '#b8d8f0'], [9, 18, 26]);
+  cloud(pic, 58, 7, 18);
+  hill(pic, [[0, 27], [32, 24], [64, 27], [96, 24]], '#3a6e3c', '#52884e', 60);
+  // the hall
+  pic.outlined((layer) => {
+    layer.rect(12, 21, 26, 8, '#c4a888');
+    layer.poly([[10, 21], [25, 15], [40, 21]], '#7a5a4a');
+  }, RIM);
+  pic.rect(22, 24, 4, 5, '#4a3626');
+  const oak = { crown: '#3f7a3a', lit: '#5c9a4c', shade: '#2c5a2a', trunk: '#4a3626' };
+  for (const x of [50, 62, 78, 90]) roundTree(pic, x, 31, 7, oak);
+  hill(pic, [[0, 37], [48, 34], [96, 37]], '#5a9a48', '#78b860', 60);
+  const road = [[6, 42], [40, 46], [74, 44], [84, 49], [70, 54], [34, 53], [12, 58], [44, 60]];
+  ribbon(pic, road, { road: '#4a4e5a', edge: null, rim: '#c8c8c0' }, () => 4);
+  for (let i = 0; i < 4; i++) bale(pic, 86 + (i > 1 ? 1 : 0), 45 + i * 3);
+  crowd(pic, 36, 49, 12, 2);
   return pic;
 }

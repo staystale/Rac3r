@@ -53,6 +53,12 @@ const VENUES = {
       186892835, 186892847, 186892813, 186892811, 186892833, 186892819, 186892822, 186892839],
     name: 'HAREWOOD', title: "HAREWOOD's ROAD",
     real: 'The real Harewood course (about 1,450 m, start -> finish)' },
+  // LOTON PARK (Shropshire, ~1,350 m): one way, 190 m of paddock road before the start line and
+  // the return loop after the finish (the course ends where the hill tops out)
+  loton: { osm: 'tools/venues/loton.osm.json', elev: 'tools/venues/loton.elev.json',
+    out: 'src/world/levels/venues/loton.ts', ways: [377112802], chain: true, leadInM: 190,
+    courseM: 1349, name: 'LOTON', title: "LOTON PARK's ROAD",
+    real: 'The real Loton Park course (about 1,350 m, start -> finish)' },
 };
 const VENUE = VENUES[process.argv.includes('--venue') ? process.argv[process.argv.indexOf('--venue')
   + 1] : 'shelsley'];

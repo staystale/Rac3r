@@ -51,6 +51,7 @@ export const LAP_METRES: Record<string, number> = {
   'knobhill': 930.5,
   'knobhill-circuit': 988.2,
   'lemans': 6812.2,
+  'lotion-park': 1348.6,
   'malarkey': 1085.2,
   'malarkey-oval': 833.7,
   'mexico': 2520.0,

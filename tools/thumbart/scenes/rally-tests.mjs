@@ -38,6 +38,7 @@ export const PICTURES = {
   'prescot-free': three.drawPrescot,
   'gurston-frown': three.drawGurston,
   'hairwood-hill': three.drawHairwood,
+  'lotion-park': three.drawLoton,
   'slidden-hill': three.drawSliddenHill,
   'ebisoo': three.drawEbisoo,
   'testcentre': three.drawTestCentre,
