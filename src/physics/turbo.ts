@@ -121,7 +121,7 @@ export const TURBO: Record<string, TurboSpec> = {
 };
 
 /** A car as the turbo reads it: its spec's id, its boost level (written). */
-interface TurboCar { spec: { id: string }; boost?: number }
+interface TurboCar { spec: { id: string; noTurbo?: boolean }; boost?: number }
 
 /**
  * A car's turbo spec, or null without one.
@@ -129,6 +129,8 @@ interface TurboCar { spec: { id: string }; boost?: number }
  * @returns its turbo or null
  */
 export function turboOf(car: TurboCar): TurboSpec | null {
+  // (a race version with a naturally aspirated engine: carlevels.ts rallyBuildSpec)
+  if (car.spec.noTurbo) return null;
   return TURBO[String(car.spec.id).split('#')[0]] ?? null;
 }
 
