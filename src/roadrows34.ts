@@ -82,10 +82,10 @@ const P205T16_ROAD = {
   aids: NO_AIDS,
 };
 
-// MG Metro 6R4 Clubman (1985-86, the 2,991 cc DOHC V6 behind the seats, five-speed manual, four-wheel
-// drive): about 186 kW (250 bhp), 1,040 kg, 3,657 x 1,836 mm, wheelbase 2,391 (READ, Wikipedia; about
-// 200 were built to sell). EST: the power's 6,500 rpm and the 300 Nm at 4,500, the 1.52 track,
-// 225/50 R16, the 7,500 limit, the ratios (3.3 / 2.1 / 1.5 / 1.15 / 0.85) and the 5.26 final drive
+// MG Metro 6R4 Clubman (1985-86, the 2,991 cc DOHC V6 behind the seats, five-speed manual,
+// four-wheel drive): about 186 kW (250 bhp), 1,040 kg, 3,657 x 1,836 mm, wheelbase 2,391 (READ,
+// Wikipedia; about 200 were built to sell). EST: the power's 6,500 rpm and the 300 Nm at 4,500,
+// the 1.52 track, 225/50 R16, the 7,500 limit, the ratios (3.3 / 2.1 / 1.5 / 1.15 / 0.85) and the 5.26 final drive
 // for 200 km/h at the limiter, the 35 / 65 split, Cd 0.40 x 1.9 m^2, 42 / 58; no ABS.
 const METRO_6R4_ROAD = {
   ...roadRow({
