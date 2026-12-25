@@ -9,11 +9,14 @@ const server = await startServer(), browser = await launchBrowser();
 const errors = [];
 const TRACKS = ['gurston-frown', 'hairwood-hill', 'lotion-park', 'les-danglers', 'mayhem-drift',
   'slidden-drift'];
+// (a new save keeps TEST MODE locked with ?story on: the menu part runs without it)
+const withoutStory = (query) => query.replace(/&story=1/, '');
 async function open(width, height, more) {
+  const query = more === '&menu=1' ? withoutStory(extraQuery()) : extraQuery();
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(err.message); console.log('PAGE ERROR', err.message); });
-  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${more}${extraQuery()}`);
+  await page.goto(`${server.url}/?touch=1&guide=0&rules=0&noaudio=1${more}${query}`);
   await page.waitForFunction('window.__game && window.__game.launch', null, { timeout: 120000 });
   return { context, page };
 }
@@ -40,7 +43,7 @@ try {
       await context.close();
     }
   }
-  for (const id of TRACKS) {
+  for (const id of process.env.CARDS ? [] : TRACKS) {
     const { context, page } = await open(844, 390, '&menu=0');
     await page.evaluate((level) => window.__game.launch(level, 'bmv-e36peak',
       { ai: 3, laps: 1, weather: { mode: 'dry', season: 2 }, time: 13 }), id);
