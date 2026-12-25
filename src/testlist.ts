@@ -740,4 +740,11 @@ export const TEST_LIST: TestEntry[] = [
       + '(several at once). Try MORE VANS, MORE LORRIES and MORE QUICK CARS the same way.',
     wrong: 'Only one or two buses on your side, a bus right in your lane with no gap, any change '
       + 'switched off.' },
+  { id: 'tyrescreens', added: '2026-12-25', name: 'The new tyre screens (?tyrescreens=1)',
+    where: 'Story link + &tyrescreens=1: GARAGE, TYRE RACK or BUY TYRES; Test: GARAGE, TYRES',
+    try: 'Top: figures and nine grip bars. Middle: your home (Test: a garage floor). Bottom: '
+      + 'conditions, brand, tyre, VS, buy / fit / sell / try. Tap a car or a stack: a short white '
+      + 'flicker round it, nothing over it. MY RACK / SHOP / USED TODAY switch in place.',
+    wrong: 'Text cut off or overlapping, a button too small, a car or stack under a panel, a '
+      + 'blue box or ring over a tap, the shop leaving the wrong stacks at home, money wrong.' },
 ];

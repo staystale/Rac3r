@@ -92,13 +92,14 @@ function nameHtml(model: TopModel): string {
   const entry = model.entry!, tyre = tyreOf(entry.tyre);
   const brand = TYRE_BRANDS.find((each) => each.id === tyre.brand)!;
   const uses = usesOf(tyre.id).map((use) => USE_WORDS[use]).join(', ');
-  const worn = model.mode === 'used' ? ` · ${Math.round(meanOf(entry.wear) * 100)}% WORN` : '';
+  const worn = model.mode === 'used'
+    ? ' · ' + Math.round(meanOf(entry.wear) * 100) + '% WORN' : '';
   const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
   const noFit = model.fits ? '' : ' <span class="dn">· NO FIT</span>';
   const rival = model.rival.entry, rivalWorn = meanOf(rival.wear);
   return `<div>${headHtml(model)}<div class="nm"><span class="br" style="background:${brand.col}">`
-    + `${brand.name}</span><span>${tyre.name.toUpperCase()}${worn}</span></div>`
-    + `<div class="s"><span class="for">FOR ${uses}</span>${noFit}${sold}</div>`
+    + `${brand.name}</span><span>${tyre.name.toUpperCase()}</span></div>`
+    + `<div class="s"><span class="for">FOR ${uses}</span>${worn}${noFit}${sold}</div>`
     + (model.isTall ? `<div class="s" style="min-height:19px">${tyre.note ?? ''}</div>` : '')
     + `<div class="vs s"><span class="tick"></span>`
     + `${model.isTall ? model.rival.words + ': ' : 'VS '}${tyreOf(rival.tyre).name.toUpperCase()}`

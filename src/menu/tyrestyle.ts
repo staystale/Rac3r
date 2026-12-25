@@ -67,9 +67,11 @@ const TYRE_CSS = `
 #menu .tpn.wide button.go { font-size: 13px; }
 #menu .tpn .row { display: flex; gap: 8px; flex-wrap: nowrap; }
 #menu .tpn .row > * { flex: 1; }
+#menu .tpn .row button { white-space: nowrap; }
+#menu .tpn .tabs button { font-size: 11px; }
 #menu .tpn.wide .row { gap: 6px; align-items: center; }
-#menu .tpn .cond { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-#menu .tpn .cond button { padding: 0; font: 400 16px/1 R3Small, monospace; letter-spacing: 0;
+#menu .tpn .cond { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+#menu .tpn .cond button { padding: 0; font: 400 15px/1 R3Small, monospace; letter-spacing: 0;
   border-bottom: 5px solid var(--c, #000); }
 #menu .tpn.wide .cond button { font-size: 15px; }
 #menu .tpn .st { display: flex; align-items: center; gap: 6px; background: #17141b;

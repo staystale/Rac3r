@@ -12,7 +12,8 @@ import { ROSTER, TYRES, tyreFits } from '../../src/cars.ts';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 
 const [orient = 'tall', part = 'flows', carCount = '4', setCount = '8'] = process.argv.slice(2);
-const OUT = new URL('./playtest/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const OUT = process.env.PICS_DIR ? process.env.PICS_DIR + '/' : new URL('./playtest/',
+  import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const SWITCH = part === 'off' ? '' : '&tyrescreens=1';
 const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
@@ -123,6 +124,62 @@ const layoutProblems = (page) => page.evaluate(async () => {
   return bad;
 });
 
+
+/** Goes from the main menu to Test's TYRES screen. */
+async function toTestTyres(page) {
+  await press(page, /^(TEST GARAGE|GARAGE|CARS)/);
+  if (await page.locator('#menu button:visible', { hasText: /^TYRES/ }).count() === 0) {
+    await press(page, /GARAGE/);
+  }
+  await press(page, /^TYRES/);
+  await waitScreen(page);
+  await page.waitForTimeout(1500);
+}
+
+/** Steps through every tyre of the list on the stepper, collecting the layout problems. */
+async function stepAll(page, label) {
+  const found = new Map();
+  const count = Number((await page.evaluate(() => document.querySelector(
+    '.tpn.bot .st:last-of-type .s')?.innerText ?? '')).split(' OF ')[1] || 0);
+  for (let n = 0; n < Math.max(1, count); n++) {
+    for (const problem of await layoutProblems(page)) found.set(problem, (found.get(problem) || 0) + 1);
+    await press(page, /^▶$/, '#menu .tpn.bot .st:last-of-type button:last-child');
+  }
+  say(label, 'tyres stepped', count, 'problems', found.size, JSON.stringify([...found.keys()]));
+}
+
+/** Samples the flicker canvas on every frame and prints the lit / dark runs. */
+async function flickerRuns(page) {
+  await page.evaluate(() => {
+    window.__fl = [];
+    const canvas = document.querySelector('.tflash'), ctx = canvas.getContext('2d');
+    const loop = (frameAt) => {
+      setTimeout(() => {
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let lit = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i]) lit++;
+        window.__fl.push([frameAt, canvas.hidden ? 0 : lit]);
+      }, 0);
+      if (window.__fl.length < 120) requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  await press(page, /^▶$/, '#menu .tpn.bot .st:last-of-type button:last-child');
+  await page.waitForTimeout(1500);
+  const frames = await page.evaluate(() => window.__fl);
+  const runs = [];
+  for (const [at, lit] of frames) {
+    const state = lit > 0;
+    if (!runs.length || runs[runs.length - 1].state !== state) runs.push({ state, from: at });
+  }
+  const lastLit = frames[frames.length - 1][1];
+  say('flicker runs (ms, from first frame of each state to the first frame of the next):');
+  say(runs.map((run, i) => (run.state ? 'LIT ' : 'dark ') + (runs[i + 1] ? (runs[i + 1].from
+    - run.from).toFixed(1) : '...')).join(' | '));
+  say('frames', frames.length, 'lit pixels in the last frame', lastLit, 'canvas hidden',
+    await page.evaluate(() => document.querySelector('.tflash').hidden));
+}
+
 /** Runs the flows of one screen. */
 async function flows(page, startWith) {
   const tabs = async (re) => { await press(page, re, '#menu .tpn.bot button'); };
@@ -191,6 +248,29 @@ try {
       } else await flows(page, 'rack');
     }
     await page.context().close();
+  }
+  if (part === 'steps') {
+    const page = await open(browser, server, store);
+    await toGarage(page);
+    await press(page, /BUY TYRES/);
+    await waitScreen(page);
+    await page.waitForTimeout(2500);
+    await stepAll(page, 'shop ' + models[0]);
+    await press(page, /^USED/, '#menu .tpn.bot button');
+    await stepAll(page, 'used ' + models[0]);
+    await press(page, /^MY RACK|^RACK/, '#menu .tpn.bot button');
+    await stepAll(page, 'rack ' + models[0]);
+    await page.context().close();
+    const test = await open(browser, server, store, 1);
+    await toTestTyres(test);
+    await stepAll(test, 'test ' + models[0]);
+    await test.context().close();
+  }
+  if (part === 'flicker') {
+    const test = await open(browser, server, store, 1);
+    await toTestTyres(test);
+    await flickerRuns(test);
+    await test.context().close();
   }
   say('page errors', errors.length);
   await browser.close();

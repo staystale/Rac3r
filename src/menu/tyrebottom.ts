@@ -54,7 +54,7 @@ function addStepper(menu: Menu, host: HTMLElement, name: string, view: { top: st
 
 /** Adds the tabs: MY RACK, SHOP, USED TODAY. */
 function addTabs(menu: Menu, host: HTMLElement, view: BottomView, calls: BottomCalls): void {
-  const row = addElement(host, 'div', '', 'row');
+  const row = addElement(host, 'div', '', 'row tabs');
   const tabs: [TyreMode, string][] = [['rack', view.rackWords], ['shop', 'SHOP'],
     ['used', view.isTall ? 'USED TODAY' : 'USED']];
   for (const [mode, words] of tabs) {
