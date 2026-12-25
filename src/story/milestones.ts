@@ -14,7 +14,7 @@ const MILESTONES: Milestone[] = [
   { rep: 100, title: 'MOVING UP', lines: ['BIGGER CIRCUIT SERIES ARE OPEN.',
     'SUPERCARS JOIN THE STREET RACES.'] },
   { rep: 400, title: 'WELCOME TO THE NEXT STEP', isStage: true, lines: ['YOU ARE THE ROOKIE AGAIN.',
-    'NEW EVENTS START YOU AT THE FRONT.', 'IN THE SMALL ONES THEY KNOW YOU: START AT THE BACK.'] },
+    'NEW EVENTS START YOU AT THE FRONT.', 'IN SMALLER ONES YOU START AT THE BACK.'] },
 ];
 const idOf = (milestone: Milestone): string => 'step-' + milestone.rep;
 
