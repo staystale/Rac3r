@@ -178,6 +178,6 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
 /** Where the Story fly over the fields is and what it used (written there, read by the tools). */
 export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0, isCovered: false,
   trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0,
-  mostStripMb: 0, mostSheetMb: 0 };
+  mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0 };
 
 export type FlyView = ReturnType<typeof flyViewHelpers>;

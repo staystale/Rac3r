@@ -17,7 +17,7 @@ import { LEVEL } from '../world/state.ts';
 import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, movedLand }
   from '../world/countryside.ts';
 import { createFieldLayer } from './fieldlayer.ts';
-import { createFieldPath } from './fieldpath.ts';
+import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 import { game, shared } from './state.ts';
 import type { Land, LandLine } from '../world/countryside.ts';
@@ -52,6 +52,8 @@ const HOLD_S = 0.5;
 // more than STRIPS_KEPT with the half screen under the camera, or the new look never comes in)
 const TAKE_OVER_ROOM = 2;
 const FRAME_MAX_MS = 100;
+// the zoom under which the ground drawn is the sheets (render/camera.ts FLY_HANDOVER)
+const SHEETS_FROM_ZOOM = 0.28;
 
 /** A view: its centre, m. */
 interface Spot { x: number; y: number }
@@ -108,6 +110,8 @@ interface Trip {
   homeMetres: number;
   takeOver: number;
   landing: number[];
+  /** the trip's line is laid (once the climb's tiles are ready: the car drives on till then) */
+  isAimed: boolean;
   isPrepLeft: boolean;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
   oldReach: number;
@@ -137,17 +141,12 @@ const setPhase = (one: Trip, phase: Phase): void => {
  * @param arrived called when the fields cover the screen (the level is changed in it)
  */
 export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
-  const { renderer } = shared, { flyView } = renderer, { car } = game, view = plan.view();
-  const size = flyView.size(plan.peakZoom), isHeld = !!shared.hub;
-  const from = isHeld ? { x: view.x, y: view.y }
-    : { x: renderer.cam.x + car.vx * LINE_AHEAD_S, y: renderer.cam.y + car.vy * LINE_AHEAD_S };
+  const { renderer } = shared, { flyView } = renderer, from = { x: 0, y: 0 };
+  const size = flyView.size(plan.peakZoom);
   const speed = plan.cruise / size.cssPerM / plan.slow;
   const path = createFieldPath(flyView, size, plan.way);
-  path.enter({ x: from.x, y0: from.y, land: null });
-  // the first strip that has nothing of the level's floor in it
-  const exit = path.metresAt(plan.way > 0 ? FY0 - CLEAR_M : FY1 + CLEAR_M);
-  const firstStrip = Math.ceil(exit / size.stepM + 0.5);
-  trip = { plan, size, path, arrived, speed, from, firstStrip, nextStrip: firstStrip,
+  trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
+    isAimed: false,
     layer: createFieldLayer({ size, way: plan.way, speed }, flyView), phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
@@ -155,11 +154,23 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, mostStripMb: 0, mostSheetMb: 0,
-    phase: 'ready' });
+    sideSlackM: Infinity, phase: 'ready' });
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
   shared.flyStep = step;
+}
+
+/** Lays the trip's line from where the level's own view will be half way up the climb. */
+function aim(one: Trip): void {
+  const { path, size, plan, from } = one, { cam } = shared.renderer, { car } = game;
+  Object.assign(from, shared.hub ? plan.view()
+    : { x: cam.x + car.vx * LINE_AHEAD_S, y: cam.y + car.vy * LINE_AHEAD_S });
+  path.enter({ x: from.x, y0: from.y, land: null, viewY: from.y });
+  // the first strip that has nothing of the level's floor in it
+  const exit = path.metresAt(plan.way > 0 ? FY0 - CLEAR_M : FY1 + CLEAR_M);
+  one.firstStrip = one.nextStrip = Math.ceil(exit / size.stepM + 0.5);
+  one.isAimed = true;
 }
 
 /**
@@ -186,7 +197,7 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   const studio = movedLand(one.landFrom, x - leg.x, dy);
   giveFrame(LEVEL.id, { seed: studio.seed, offX: studio.offX,
     offY: one.landFrom.offY - way * FURTHER_M });
-  path.enter({ x, y0: leg.y0 + dy, land: studio });
+  path.enter({ x, y0: leg.y0 + dy, land: studio, viewY: null });
   // the first strip of the new look: a little ahead, but before the end of the strips in hand
   const { layer } = one, ahead = layer.placeNow() + one.speed * LOOK_AHEAD_S;
   one.oldReach = layer.reach();
@@ -291,8 +302,9 @@ function note(one: Trip): void {
 
 /** Between the tap and the climb: the race goes on, the climb's ground is painted. */
 function stepReady(one: Trip): void {
-  const isGroundReady = one.path.isWhole(0) && one.path.isWhole(1);
-  if (!isGroundReady || (one.isPrepLeft && one.phaseMs < CLIMB_CAP_MS * one.plan.slow)) return;
+  if (one.isPrepLeft && one.phaseMs < CLIMB_CAP_MS * one.plan.slow) return;
+  if (!one.isAimed) aim(one);
+  if (!one.path.isWhole(0) || !one.path.isWhole(1)) return;
   setPhase(one, 'climb');
   stepClimb(one, 0);
 }
@@ -316,9 +328,18 @@ function stepClimb(one: Trip, dt: number): void {
   const left = 1 - smooth(share);
   shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(),
     { shareX: left, shareY: left, south: -plan.way * one.metres });
+  noteSlack(from, left, zoom, one);
   if (share < 1) return;
   shared.renderer.flyPrep.end();
   setPhase(one, 'cruise');
+}
+
+/** Notes the least ground painted past the screen's side near a level's own view (the tools). */
+function noteSlack(line: Spot, share: number, zoom: number, one: Trip): void {
+  const { stats } = shared.renderer.flyView, aside = Math.abs(one.plan.view().x - line.x) * share;
+  if (zoom >= SHEETS_FROM_ZOOM) return;
+  const half = shared.renderer.W / 2 / (one.plan.basePpm() * zoom);
+  stats.sideSlackM = Math.min(stats.sideSlackM, one.size.wideM * VIEW_WIDE / 2 - half - aside);
 }
 
 /** Puts the live camera on the trip's line at the peak. */
@@ -418,6 +439,7 @@ function stepLanding(one: Trip): void {
   one.metres = one.homeMetres - Math.abs(offset);
   shared.renderer.flyView.hold({ ...one.home, zoom }, one.path.ground(),
     { shareX: taken, shareY: taken, south: offset });
+  noteSlack(one.home, taken, zoom, one);
 }
 
 /** Lets the trip's work run between this frame and the next. */
@@ -480,8 +502,7 @@ function workLive(one: Trip): boolean {
 
 /** The climb's tiles, and the sheets its top and its first metres show. */
 function workReady(one: Trip): boolean {
-  if (!one.path.isWhole(0)) one.path.paint(0);
-  else if (!one.path.isWhole(1)) one.path.paint(1);
+  if (one.isAimed) return paintAhead(one, 0, 2);
   one.isPrepLeft = shared.renderer.flyPrep.step(LIVE_SLICE_MS);
   return one.isPrepLeft;
 }
@@ -558,7 +579,7 @@ function layJoin(one: Trip): void {
   const theirs = linesFrom(land, start, -way, JOIN_LINES);
   const [first, second] = nearestPair(mine, theirs);
   path.enter({ x: leg.x, y0: leg.y0 + second.y - first.y,
-    land: joinedLand(leg.land!, first, land, second, way) });
+    land: joinedLand(leg.land!, first, land, second, way), viewY: home.y });
   one.homeMetres = path.metresAt(home.y);
   one.takeOver = path.metresAt(second.y) + size.highM / 2 + CLEAR_M;
 }

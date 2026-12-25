@@ -7,8 +7,10 @@ import type { FlyView, StripSize } from '../render/flyview.ts';
 import type { OverviewJob } from '../render/overviewjob.ts';
 import type { Overview } from '../render/types.ts';
 
-// a sheet is this much wider than the screen (the camera eases onto its line while it climbs)
+// a sheet is this much wider than the screen; those at a level's own view wider, as the camera
+// eases there between the moving car and its line
 const SHEET_WIDE = 1.2;
+export const VIEW_WIDE = 2;
 // m more than a screen a sheet is high (neighbours lie over each other: no line between them)
 const SHEET_MORE_M = 8;
 
@@ -19,12 +21,18 @@ export interface Leg {
   y0: number;
   /** the land painted, or null: the level's own */
   land: Land | null;
+  /** world y of the level's own view the camera leaves or comes down on (null: none here) */
+  viewY: number | null;
 }
 
 /** A sheet is done with: its memory is given back now, not when the canvas is collected. */
 const letGo = (job: OverviewJob): void => {
   job.pictures[0].overview.c.width = 0;
 };
+
+/** @returns how many screens wide the sheet round a world y is */
+const sheetWide = (leg: Leg, worldY: number, nearM: number): number =>
+  leg.viewY !== null && Math.abs(worldY - leg.viewY) <= nearM ? VIEW_WIDE : SHEET_WIDE;
 
 /**
  * The row of sheets.
@@ -35,7 +43,7 @@ const letGo = (job: OverviewJob): void => {
  */
 export function createFieldPath(view: FlyView, size: StripSize, way: number) {
   const sheets = new Map<number, OverviewJob>();
-  let leg: Leg = { x: 0, y0: 0, land: null }, chain: Overview | null = null;
+  let leg: Leg = { x: 0, y0: 0, land: null, viewY: null }, chain: Overview | null = null;
   const placeAt = (metres: number) => ({ x: leg.x, y: leg.y0 - way * metres });
   const inLand = (paint: () => void) => {
     if (leg.land) withLand(leg.land, paint);
@@ -77,7 +85,8 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       let job = sheets.get(index);
       if (job?.isDone) return job.pictures[0].overview;
       if (!job) {
-        job = view.startSheet(placeAt(index * size.stepM), size.wideM * SHEET_WIDE,
+        const place = placeAt(index * size.stepM);
+        job = view.startSheet(place, size.wideM * sheetWide(leg, place.y, size.stepM),
           size.highM + SHEET_MORE_M, size.artPerM);
         sheets.set(index, job);
         const { width, height } = job.pictures[0].overview.c;
