@@ -19,6 +19,7 @@ import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
+import { startSlotByRep } from '../story/gridplace.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
@@ -124,15 +125,18 @@ const tuneOfRound = (diff: number, dealt: number, seed: number) => (FIX.careerra
  * @param venue the round's level id
  * @param season the season
  * @param round the round, 0-based
+ * @param rep the rep the season was dealt at
  * @returns launch options to add
  */
-function roundRules(event: StoryEvent, venue: string, season: number, round: number):
+function roundRules(event: StoryEvent, venue: string, season: number, round: number, rep: number):
 Record<string, unknown> {
   const isCross = event.kind === 'rx' || event.kind === 'folk';
   const isStage = event.kind === 'hill' || event.kind === 'rally';
   return {
     ...(isCross && LEVELS.find((level) => level.id === venue)?.joker ? { rx: true } : {}),
-    ...(isStage ? { gridSlot: gridSlotOf(event.id, season, round, event.rivals) } : {}),
+    ...(isStage ? { gridSlot: gridSlotOf(event.id, season, round, event.rivals) }
+      : FIX.repgrid ? { gridSlot: startSlotByRep('lower', rep, event.rivals,
+        dealSeedOf(event.id, season, round)) } : {}),
   };
 }
 
@@ -152,7 +156,7 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
-    ...roundRules(event, venue, record.season, round),
+    ...roundRules(event, venue, record.season, round, record.dealt),
     aiTune: tuneOfRound(diff, record.dealt, seed), laps: roundLaps(event, venue), time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,

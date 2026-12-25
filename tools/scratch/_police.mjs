@@ -248,9 +248,9 @@ function waitWhere(slot) {
 }
 
 /** A police car of our way cruising in our left lane `ahead` m ahead of you, at `kmh`. */
-function placePolice(world, ahead, kmh, laneIdx = 0) {
+function placePolice(world, ahead, kmh, laneIdx = 0, avoid = null) {
   const slot = world.traffic.list.find((each) => !each.parked && (each.dir ?? 1) > 0
-    && !each.police && !each.broke);
+    && !each.police && !each.broke && each !== avoid);
   const here = level._hw.q, lanes = level._hw.geo.own;
   const pose = hw.roadPose(level, here.s + ahead, lanes[laneIdx]);
   reset(slot.car, pose.x, pose.y, pose.h);
@@ -776,7 +776,7 @@ async function scenarioDrunk() {
       if (first) Object.assign(first, { stars: 0, sent: 0, escapeT: 0 });
       if (first) first.offences.length = 0;
       world.orders.owed = 0;
-      const cop = placePolice(world, 40, 95, 0);
+      const cop = placePolice(world, 40, 95, 0, slot);
       let widest = 0, chased = false, hit = 0, maxStars = 0, lanes = 0, lastLane = slot.lane;
       const seen = new Set();
       const before = hurt(slot.car);

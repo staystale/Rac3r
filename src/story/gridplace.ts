@@ -1,23 +1,48 @@
-// story/gridplace.ts - WHERE YOU START IN A STORY RACE (?repgrid; owner 12-25): steady over the
-// career, not up and down with your last results. A newcomer is put at the front; the higher your
-// rep the further back, until at the end game you are always at the back. An event with qualifying
-// sets the grid by that instead and does not ask here. No DOM: node tests it
-// (tools/storysavecheck.mjs).
+// story/gridplace.ts - WHERE YOU START IN A STORY RACE (?repgrid; owner 12-25): rookies start at
+// the front, pros at the back, in two climbs. The lower events: from the front at rep 0 to near the
+// back when the ladder opens, and there for good. An event up the ladder: from the front when it
+// opens. Street races: back as the lower events, a step up to stronger fields when the ladder
+// opens (nearer the front again), then back once more. An event with qualifying sets the grid by
+// that and does not ask here; nor does a hill climb or a stage, where the place is your turn on
+// the road (eventrun.ts gridSlotOf). No DOM: node tests it (tools/storysavecheck.mjs).
+import { RUNG_NATIONAL } from './eventladder.ts';
 import { seededRandom } from './storyday.ts';
 
-// the rep at which you always start last (the end game: owner 12-21), and how far either way the
-// slot may fall, a share of the field, half way there (none at either end). Proposals
-const LAST_REP = 1000, SPREAD = 0.12;
+/** What kind of race asks. */
+export type GridKind = 'lower' | 'ladder' | 'street';
+
+// PROPOSED, with the owner: rep from an up the ladder event's opening to near its back; the rep a
+// street race is near the back again at, and where on the grid its second climb begins (a share)
+const LADDER_CLIMB = 200, STREET_BACK = 800, STREET_AGAIN = 0.3;
+// "near the back": this share down the grid; how far one race strays from the line, each way
+// (none at pole)
+const BACK_SHARE = 0.93, SPREAD = 0.07;
+
+/**
+ * How far down the grid you belong.
+ * @param kind the kind of race
+ * @param rep the player's rep
+ * @param opens the rep an up the ladder event opens at
+ * @returns 0 the front .. 1 near the back
+ */
+function climbOf(kind: GridKind, rep: number, opens: number): number {
+  if (kind === 'ladder') return (rep - opens) / LADDER_CLIMB;
+  if (kind === 'lower' || rep < RUNG_NATIONAL) return rep / RUNG_NATIONAL;
+  return STREET_AGAIN + (1 - STREET_AGAIN) * (rep - RUNG_NATIONAL) / (STREET_BACK - RUNG_NATIONAL);
+}
 
 /**
  * Your start slot.
+ * @param kind the kind of race
  * @param rep the player's rep
  * @param rivals the cars against you
  * @param seed the race's own number: the same race always gives the same slot
+ * @param opens the rep an up the ladder event opens at
  * @returns the slot, 0 = pole, `rivals` = last
  */
-export function startSlotByRep(rep: number, rivals: number, seed: number): number {
-  const share = Math.min(1, Math.max(0, rep) / LAST_REP);
-  const luck = (seededRandom(seed)() * 2 - 1) * SPREAD * 4 * share * (1 - share);
-  return Math.max(0, Math.min(rivals, Math.round((share + luck) * rivals)));
+export function startSlotByRep(kind: GridKind, rep: number, rivals: number, seed: number,
+  opens = 0): number {
+  const climb = Math.min(1, Math.max(0, climbOf(kind, rep, opens)));
+  const stray = (seededRandom(seed)() * 2 - 1) * SPREAD * Math.min(1, climb * 4);
+  return Math.max(0, Math.min(rivals, Math.round((climb * BACK_SHARE + stray) * rivals)));
 }

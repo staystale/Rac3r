@@ -1059,13 +1059,28 @@ check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0],
   hatchLevels) === '');
 // ?repgrid: the start slot by rep, front to back over the career
 {
-  const range = (rep) => { const all = Array.from({ length: 300 }, (each, i) => startSlotByRep(rep, 15, i * 31 + 7) + 1);
-    return [Math.min(...all), Math.max(...all)]; };
-  const table = [0, 100, 300, 500, 700, 900, 1000, 1500].map((rep) => [rep, ...range(rep)]);
-  console.log('grid of 16, start place by rep (from-to):', table.map(([rep, low, high]) => `${rep}: ${low}-${high}`).join(', '));
-  check('repgrid: front at rep 0, always last from 1000, further back in between', table[0][2] === 1 && table[6][1] === 16
-    && table[7][1] === 16 && table.every((row, i) => !i || row[1] >= table[i - 1][1]));
-  check('repgrid: the same race gives the same slot', startSlotByRep(400, 11, 99) === startSlotByRep(400, 11, 99));
+  const range = (kind, rep, opens = 0) => {
+    const all = Array.from({ length: 300 }, (each, i) =>
+      startSlotByRep(kind, rep, 15, i * 31 + 7, opens) + 1);
+    return [Math.min(...all), Math.max(...all)];
+  };
+  const table = (kind, reps, opens) => reps.map((rep) => rep + ': ' + range(kind, rep, opens)
+    .join('-')).join(', ');
+  console.log('grid of 16, lower events: ' + table('lower', [0, 100, 200, 300, 400, 1000]));
+  console.log('grid of 16, street races: ' + table('street', [0, 200, 399, 400, 600, 800, 1500]));
+  console.log('grid of 16, an event opening at 500: ' + table('ladder', [500, 550, 600, 700, 1000],
+    500));
+  check('repgrid: a rookie starts on pole, in the lower events and up the ladder',
+    range('lower', 0).join() === '1,1' && range('street', 0).join() === '1,1'
+    && range('ladder', 500, 500).join() === '1,1');
+  check('repgrid: near the back for good once the ladder opens, never always dead last',
+    [400, 700, 2000].every((rep) => range('lower', rep)[0] >= 13 && range('lower', rep)[1] === 16));
+  check('repgrid: street races step nearer the front when the ladder opens, then back again',
+    range('street', 400)[1] < range('street', 399)[0] && range('street', 800)[0] >= 13);
+  check('repgrid: an event up the ladder is near its back 200 rep on',
+    range('ladder', 700, 500)[0] >= 13);
+  check('repgrid: the same race gives the same slot',
+    startSlotByRep('lower', 200, 11, 99) === startSlotByRep('lower', 200, 11, 99));
 }
 // ?elusive: MIDNIGHT MEETUP on every night, 23:45-00:15 only, always in the list, paid double
 {

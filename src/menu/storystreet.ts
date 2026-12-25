@@ -14,6 +14,8 @@ import { clockNow } from '../story/hwclock.ts';
 import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts';
 import { racesNow } from '../story/elusive.ts';
+import { startSlotByRep } from '../story/gridplace.ts';
+import { FIX } from '../core/fixes.ts';
 import { everySecond } from './pauseclock.ts';
 import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
@@ -139,6 +141,8 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
     aiUp: version.upgraded,
+    ...(FIX.repgrid ? { gridSlot: startSlotByRep('street', save.rep, version.rivals,
+      version.key) } : {}),
     story: { carUid: car.id, version } });
   return true;
 }
