@@ -1,0 +1,36 @@
+# Tyre screens (?tyrescreens): one screen for the rack, the shop and Test
+
+Approved by the owner 12-25 from the mock-up `tools/scratch/tyremock/mockup.html` (open it with the
+data line filled by hand or read its code: the layout, sizes, words and the flicker are the spec).
+
+## The screen
+- Uses the whole screen in three bands, portrait and landscape. TOP: information. MIDDLE: the scene,
+  nothing over it. BOTTOM: the buttons.
+- TOP: the screen's name, the car, the money (Story only); the brand on its colour and the tyre's
+  name; what it is FOR; its note (portrait); the tyre compared with (a white tick, its wear); nine
+  grip bars, the white line is the compared tyre, blue better, red worse, the difference in %; a
+  surface the tyre is made for has a blue name; then WEARS, PUNCTURES, BEST HEAT and PRICE (shop) or
+  WORN (rack).
+- BOTTOM: MY RACK n/size and SHOP (Story only); the conditions ALL DRY WET GRAVEL MUD SAND SNOW
+  MIXED (a condition with nothing in it is greyed); the brand stepper (only brands with something in
+  that condition); the tyre stepper; VS (cycles: the set on the car, the factory set, your pick) and
+  COMPARE THIS (makes the tyre looked at the one compared with); the action; BACK.
+- Rack: FIT (NO FIT greyed) and SELL. Shop: BUY, TOO DEAR, ON THE CAR; USED TODAY opens SPUM's four
+  sets in this same screen. No trying in Story. Test: TRY; no buying and no money.
+- Tyres that do not fit the car are left out of the shop and of Test. The rack shows them.
+- A worn set's bars show the grip it has now (physics/tyrewear.ts setHealth: dryLoss, wetLoss on WET).
+
+## The middle
+- Story: the home scene as today's rack frames it (cars parked, tyre stacks in rows), centred in the
+  band. Rack: your sets. Shop: the tyres of the choice made. Test: a plain garage floor, the car and
+  the tyres in a row.
+- A tap on a car switches the car; a tap on a stack picks that tyre. Nothing is drawn over a car or a
+  stack at rest or while pressed (no blue press face on the tap zone, no yellow ring).
+- THE FLICKER when a car or a tyre is picked: a chunky white pixel outline (the car's own outline at
+  its own angle; a ring round the stack), nothing inside it, five hard on / off blinks that speed up,
+  34 25 25 17 17 17 17 17 17 ms (lit, dark, lit ...), about 0.2 s, then gone. Never a fade, also with
+  the phone's Reduce Motion on. Only what has just been picked blinks.
+
+## What a tyre is for
+One data table beside the tyres (more than one is allowed), as the mock-up's FOR table; a check
+fails when a tyre in TYRES has no entry.
