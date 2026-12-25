@@ -8,7 +8,7 @@ import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
 import { isStreet, payStreet } from './streetrace.ts';
-import { isEvent, payEvent, planRound, standingOf } from './eventrun.ts';
+import { isEvent, payEvent, planRound, pointsOf, standingOf } from './eventrun.ts';
 import { EVENTS } from './events.ts';
 import { isTrackDay } from './trackday.ts';
 import type { StoryEvent } from './events.ts';
@@ -115,6 +115,9 @@ export interface Settlement {
 export interface Series {
   round: number; rounds: number; season: number; place: number; points: number;
   total: number; rank: number; bonus: number;
+  // the results table's points by place in this round (index 1 = the winner): this round's, and
+  // the season's with them
+  roundPts: number[]; seasonPts: number[];
 }
 
 /**
@@ -199,10 +202,18 @@ function seriesLines(save: StorySave, event: StoryEvent, version: EventVersion,
   const copy = structuredClone(save), plan = planRound(save, event, version.round, ledger.place);
   const paid = payEvent(copy, event, version.round, ledger.place, ledger.rivalPlaces,
     ledger.raceS);
-  const after = standingOf(copy.events![event.id], event);
+  const record = copy.events![event.id], after = standingOf(record, event);
+  const roundPts: number[] = [], seasonPts: number[] = [];
+  const write = (place: number, season: number) => {
+    if (place < 1) return;
+    roundPts[place] = pointsOf(place, event.rivals + 1);
+    seasonPts[place] = season;
+  };
+  write(ledger.place, after.points);
+  ledger.rivalPlaces.forEach((place, slot) => write(place, record.rv[slot] ?? 0));
   return { round: version.round + 1, rounds: version.rounds, season: plan.season,
     place: ledger.place, points: paid.points, total: after.points, rank: after.rank,
-    bonus: paid.bonus };
+    bonus: paid.bonus, roundPts, seasonPts };
 }
 
 /**

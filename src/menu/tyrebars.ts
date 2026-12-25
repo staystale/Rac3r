@@ -100,7 +100,7 @@ function nameHtml(model: TopModel): string {
   return `<div>${headHtml(model)}<div class="nm"><span class="br" style="background:${brand.col}">`
     + `${brand.name}</span><span>${tyre.name.toUpperCase()}</span></div>`
     + `<div class="s"><span class="for">FOR ${uses}</span>${worn}${noFit}${sold}</div>`
-    + (model.isTall ? `<div class="s" style="min-height:19px">${tyre.note ?? ''}</div>` : '')
+    + (model.isTall ? `<div class="s note" style="min-height:19px">${tyre.note ?? ''}</div>` : '')
     + `<div class="vs s"><span class="tick"></span>`
     + `${model.isTall ? model.rival.words + ': ' : 'VS '}${tyreOf(rival.tyre).name.toUpperCase()}`
     + `${rivalWorn > 0 ? ' ' + Math.round(rivalWorn * 100) + '% WORN' : ''}</div></div>`;

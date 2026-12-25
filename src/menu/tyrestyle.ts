@@ -8,6 +8,18 @@ export const BUTTON_PX = { tall: 42, wide: 34 };
 // px: how far in from the left edge the landscape bands keep their words (the phone's notch)
 export const NOTCH_PX = 44;
 
+// px: a portrait screen lower than this (a phone browser with its bars showing) gets the tight
+// bands, so the scene between them keeps its room
+const SHORT_PX = 780;
+
+/**
+ * The bands' shape for the screen as it is now.
+ * @param isTall portrait
+ * @returns the class names
+ */
+export const shapeOf = (isTall: boolean): string => (!isTall ? 'wide'
+  : innerHeight < SHORT_PX ? 'tall short' : 'tall');
+
 const TYRE_CSS = `
 #menu .tfloor { position: fixed; left: 0; top: 0; z-index: 0; pointer-events: auto;
   image-rendering: pixelated; }
@@ -90,6 +102,22 @@ const TYRE_CSS = `
 #menu .tpn.wide .st > div { font-size: 11px; overflow: hidden; white-space: nowrap; }
 #menu .tpn.wide .vsbtn { font-size: 10px; padding: 0 2px; }
 #menu .tpn .st .s { font-size: 16px; }
+/* a short portrait screen: three columns of bars, one-line steppers, lower buttons */
+#menu .tpn.short.top { padding: max(7px, env(safe-area-inset-top, 0px)) 12px 7px; }
+#menu .tpn.short .nm { margin: 5px 0 1px; font-size: 16px; }
+#menu .tpn.short .note { display: none; }
+#menu .tpn.short .vs { margin: 2px 0 3px; }
+#menu .tpn.short .bars { grid-template-columns: 1fr 1fr 1fr; gap: 2px 12px; }
+#menu .tpn.short .bar .l, #menu .tpn.short .bar .v { font-size: 16px; }
+#menu .tpn.short .trk { height: 8px; }
+#menu .tpn.short .fx { margin-top: 6px; }
+#menu .tpn.short.bot { gap: 5px; padding: 7px 12px max(8px, env(safe-area-inset-bottom, 0px)); }
+#menu .tpn.short button { min-height: 33px; }
+#menu .tpn.short .cond button { min-height: 31px; border-bottom-width: 4px; }
+#menu .tpn.short .st { padding: 2px; }
+#menu .tpn.short .st br { display: none; }
+#menu .tpn.short .st > div { font-size: 13px; white-space: nowrap; }
+#menu .tpn.short .st .s { margin-right: 8px; }
 /* a tap zone over a car or a stack shows NOTHING: not at rest, not while pressed (the menu
    button's blue press face is for buttons) */
 #menu .htap.tytap { min-height: 0; -webkit-tap-highlight-color: transparent; }

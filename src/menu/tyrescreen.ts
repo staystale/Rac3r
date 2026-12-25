@@ -20,7 +20,7 @@ import { baseEntries, brandsOf, narrow, onTheCar, rivalOf } from './tyredata.ts'
 import { addFlickerLayer } from './tyreflicker.ts';
 import { FLOOR_PAGE, paintTestFloor } from './tyrefloor.ts';
 import { createStoryMiddle } from './tyremiddle.ts';
-import { ensureTyreStyle } from './tyrestyle.ts';
+import { ensureTyreStyle, shapeOf } from './tyrestyle.ts';
 import { addElement } from './widgets.ts';
 import type { FlickerLayer, FlickerShape } from './tyreflicker.ts';
 import type { Floor } from './tyrefloor.ts';
@@ -111,7 +111,7 @@ function priceHere(screen: Screen, entry: TyreEntry | undefined): number {
 /** Paints the top band. */
 function paintTop(screen: Screen, list: TyreEntry[]): void {
   const entry = list[screen.index] ?? null, car = ROSTER.find((row) => row.id === screen.carId)!;
-  screen.top.className = 'tpn top ' + (isTallNow() ? 'tall' : 'wide');
+  screen.top.className = 'tpn top ' + shapeOf(isTallNow());
   screen.top.innerHTML = topBandHtml({ mode: screen.mode, carName: car.name.toUpperCase(),
     money: screen.save ? screen.save.money : null, entry,
     rival: rivalOf(screen, screen.carId, currentSet(screen)),

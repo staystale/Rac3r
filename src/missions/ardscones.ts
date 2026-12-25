@@ -27,6 +27,11 @@ const OVER_EDGE_M = 0.4, LEAST_GAP_M = 2.2;
 // m along the line between two pairs; m of pairs before a corner and after it; m between a cone
 // and the way in or out of the pits
 const PAIR_APART_M = 14, LEAD_IN_M = 15, LEAD_OUT_M = 10, PIT_CLEAR_M = 6;
+// tracks of mostly fast bends, which the line's own corner list leaves out: every bend tighter
+// than this gets cones too, m of radius
+const FAST_BENDS_M: Record<string, number> = { thruston: 120 };
+// m of line each way a bend's radius is read over
+const BEND_READ_M = 6;
 // m of line either side of the start line kept clear
 const START_CLEAR_M = 30;
 // m: a cone shoved this far, or down this much, is knocked (as the driving test's cones)
@@ -39,16 +44,33 @@ const RUN = { cones: [] as Loose[], counted: new Set<Loose>(), hits: 0, lap: 0, 
   lapBefore: 0 };
 
 /**
+ * Whether the line bends tighter than a radius at a point.
+ * @param line the racing line
+ * @param index the point
+ * @param radiusM m (0: never)
+ * @returns true in such a bend
+ */
+function isBend(line: RacingLine, index: number, radiusM: number): boolean {
+  if (!radiusM) return false;
+  const reach = Math.round(BEND_READ_M / line.sp);
+  const from = line.pts[(index - reach + line.n) % line.n].h;
+  const turn = line.pts[(index + reach) % line.n].h - from;
+  const angle = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+  return angle * radiusM > 2 * reach * line.sp;
+}
+
+/**
  * The line points that get a pair: one every PAIR_APART_M from a little before each corner to a
  * little after it.
  * @param line the racing line
+ * @param fastBendM bends tighter than this count as corners too, m of radius (0: none)
  * @returns the point indices, in lap order
  */
-function pairPoints(line: RacingLine): number[] {
+function pairPoints(line: RacingLine, fastBendM: number): number[] {
   const before = LEAD_IN_M / line.sp, after = LEAD_OUT_M / line.sp;
   const isIn = new Uint8Array(line.n);
   for (let i = 0; i < line.n; i++) {
-    if (line.cid[i] < 0) continue;
+    if (line.cid[i] < 0 && !isBend(line, i, fastBendM)) continue;
     for (let shift = -Math.round(before); shift <= after; shift++) {
       isIn[(i + shift + line.n) % line.n] = 1;
     }
@@ -68,7 +90,7 @@ function pairPoints(line: RacingLine): number[] {
 export function ardsConeSpots(level: Level): ConeSpot[] {
   const line = racingLine(level), pit = branchesOf(level, line).pit, sub = level.subtrack!;
   const out: ConeSpot[] = [];
-  for (const index of pairPoints(line)) {
+  for (const index of pairPoints(line, FAST_BENDS_M[level.id] ?? 0)) {
     const point = line.pts[index];
     for (const side of [-1, 1]) {
       for (let gap = HALF_GAP_M; gap >= LEAST_GAP_M; gap -= 0.2) {

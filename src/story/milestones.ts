@@ -11,8 +11,6 @@ export interface Milestone {
 
 // lowest rep first; the reps are the ladder's (story/eventladder.ts)
 const MILESTONES: Milestone[] = [
-  { rep: 100, title: 'MOVING UP', lines: ['BIGGER CIRCUIT SERIES ARE OPEN.',
-    'SUPERCARS JOIN THE STREET RACES.'] },
   { rep: 400, title: 'WELCOME TO THE NEXT STEP', isStage: true, lines: ['YOU ARE THE ROOKIE AGAIN.',
     'NEW EVENTS START YOU AT THE FRONT.', 'IN SMALLER ONES YOU START AT THE BACK.'] },
 ];

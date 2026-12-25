@@ -44,7 +44,8 @@ function addTimeLines(box: HTMLElement, settled: Settlement): void {
 }
 
 /**
- * A championship round's lines: the series bonus (inside PAID), the points and the standing.
+ * A championship round's lines: the series bonus (inside PAID) and the standing (each
+ * driver's points are in the results table).
  * @param box the lines
  * @param series the round's series figures
  */
@@ -52,7 +53,6 @@ function addSeriesLines(box: HTMLElement, series: Series): void {
   if (series.bonus > 0) {
     addCostLine(box, 'SERIES BONUS (IN PAID)', '+' + pounds(series.bonus), true);
   }
-  addCostLine(box, 'POINTS', series.place ? '+' + series.points : 'DNF · 0', series.place > 0);
   addCostLine(box, 'STANDING', 'P' + series.rank + ' · ' + series.total + ' PTS', true);
 }
 

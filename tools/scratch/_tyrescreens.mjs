@@ -18,7 +18,8 @@ mkdirSync(OUT, { recursive: true });
 const SWITCH = part === 'off' || part === 'whitebox' ? '' : '&tyrescreens=1';
 const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
   + '&storybank=1&menu=1&loadscreen=0&noaudio=1&realtyres=1&tyrebrand=1&fluidcool=1' + SWITCH;
-const [width, height] = orient === 'tall' ? [390, 844] : [844, 390];
+// (TALL_PX: the page's height upright; a phone browser with its bars leaves about 660)
+const [width, height] = orient === 'tall' ? [390, +(process.env.TALL_PX || 660)] : [844, 390];
 const levels = { engine: 2, body: 1, suspension: 2, drivetrain: 1, quality: 4 };
 const roadFits = (row) => TYRES.filter((tyre) => tyreFits(tyre, row)).length;
 const sorted = [...ROSTER].sort((one, two) => roadFits(one) - roadFits(two));

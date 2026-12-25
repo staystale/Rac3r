@@ -4,6 +4,7 @@
 // out, in two shapes (portrait, landscape).
 import { USE_CONDITIONS } from '../tyreuse.ts';
 import { addButton, addElement } from './widgets.ts';
+import { shapeOf } from './tyrestyle.ts';
 import type { Menu } from '../menu.ts';
 import type { TyreMode } from './tyredata.ts';
 
@@ -98,7 +99,7 @@ function addActions(menu: Menu, host: HTMLElement, view: BottomView,
 export function fillBottom(menu: Menu, host: HTMLElement, view: BottomView,
   calls: BottomCalls): void {
   host.innerHTML = '';
-  host.className = 'tpn bot ' + (view.isTall ? 'tall' : 'wide');
+  host.className = 'tpn bot ' + shapeOf(view.isTall);
   const compare = (parent: HTMLElement) => {
     const words = view.isTall ? view.vsWords : view.vsShort;
     const versus = addButton(menu, parent, `VS ${words}`, calls.vs);

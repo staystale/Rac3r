@@ -26,8 +26,10 @@ interface EventGroup { name: string; kinds: StoryEvent['kind'][]; what: string }
 
 // the types (EVENTS lists them by the rep they open at; this order where two open together);
 // their names replace the locked placeholder rows of the same name
+const TRACK_DAYS: EventGroup = { name: 'TRACK DAY', kinds: ['trackday'],
+  what: 'ANY CAR, ANY OPEN TRACK' };
 const GROUPS: EventGroup[] = [
-  { name: 'TRACK DAY', kinds: ['trackday'], what: 'ANY CAR, ANY OPEN TRACK' },
+  TRACK_DAYS,
   { name: 'GRASS TRACK', kinds: ['grass'], what: 'CHEAP CARS · MUD' },
   { name: 'HILL CLIMBS', kinds: ['hill'], what: 'SMALL ENGLISH HILLS' },
   { name: 'RALLIES', kinds: ['rally'], what: 'LOCAL FOREST STAGES FIRST' },
@@ -178,18 +180,39 @@ function groupNoteOf(group: EventGroup, list: StoryEvent[],
  * @param back EVENTS again (where BACK goes)
  */
 export function addEventCards(menu: Menu, panel: HTMLElement, back: () => void): void {
-  const save = storyStore().save, rep = save?.rep ?? 0, licences = save?.licences ?? [];
   for (const group of groupsByRep()) {
-    const list = eventsOf(group);
-    const reasons = list.map((each) => lockReasonOf(each, licences, rep));
-    const locked = reasons.every((why) => why) ? reasons[0] : '';
-    const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
-      () => showEventGroup(menu, group, list, back), locked);
-    // (the type is marked when not one of its open events has a car)
-    const open = list.filter((each) => !lockReasonOf(each, licences, rep));
-    if (open.length && open.every((each) => lacksCar(each, save))) markNoCar(row);
+    if (group !== TRACK_DAYS) addGroupRow(menu, panel, group, back);
   }
-  addLater(menu, panel, rep);
+  addLater(menu, panel, storyStore().save?.rep ?? 0);
+}
+
+/**
+ * The TRACK DAY row, which stands on its own under LICENCES, over the highway runs.
+ * @param menu the menu context
+ * @param panel the EVENTS pane
+ * @param back EVENTS again (where BACK goes)
+ */
+export function addTrackDayRow(menu: Menu, panel: HTMLElement, back: () => void): void {
+  addGroupRow(menu, panel, TRACK_DAYS, back);
+}
+
+/**
+ * One type's row in EVENTS.
+ * @param menu the menu context
+ * @param panel the EVENTS pane
+ * @param group the type
+ * @param back EVENTS again (where BACK goes)
+ */
+function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: () => void): void {
+  const save = storyStore().save, rep = save?.rep ?? 0, licences = save?.licences ?? [];
+  const list = eventsOf(group);
+  const reasons = list.map((each) => lockReasonOf(each, licences, rep));
+  const locked = reasons.every((why) => why) ? reasons[0] : '';
+  const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
+    () => showEventGroup(menu, group, list, back), locked);
+  // (the type is marked when not one of its open events has a car)
+  const open = list.filter((each) => !lockReasonOf(each, licences, rep));
+  if (open.length && open.every((each) => lacksCar(each, save))) markNoCar(row);
 }
 
 /**

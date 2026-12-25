@@ -10,6 +10,7 @@ import { CODRIVER_STAGES } from '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { getSoundApi } from '../audiogroups.ts';
 import type { Menu } from '../menu.ts';
+import type { Series } from '../story/runcosts.ts';
 import type { PauseActions, ResultsActions, ResultRow, ResultsFlow } from './menutypes.ts';
 import { finishLabel } from '../highway/finish.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
@@ -411,6 +412,20 @@ function penaltyColumns(racers: ResultRow[], narrow: boolean, withRepair: boolea
 }
 
 /**
+ * A championship round's columns: the round's points and the season's so far, every driver's.
+ * @param series the round's series figures (none: not a championship)
+ * @returns the columns
+ */
+function pointsColumns(series: Series | undefined): PenColumn[] {
+  if (!series) return [];
+  return [
+    { head: 'PTS', text: (racer) => racer.dnf ? '0' : '+' + (series.roundPts[racer.pos] ?? 0) },
+    { head: 'SEASON', text: (racer) => racer.dnf ? '-'
+      : String(series.seasonPts[racer.pos] ?? 0) },
+  ];
+}
+
+/**
  * The results table of a lap / stage race: TIME is the time as driven, PEN the penalty, the order
  * and GAP come from both; the narrow screen's font is smaller so nothing is cut off (REPAIR was).
  * @param menu the menu context
@@ -421,6 +436,7 @@ function showResultsTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   if (flow.highway) return showHighwayTable(menu, flow, act);
   const racers = flow.results, cols = penaltyColumns(racers, window.innerWidth <= 480,
     !act.costs);
+  cols.push(...pointsColumns(act.costs?.settlement().series));
   // (a BEST column, on a wide screen only, leaves less room for the name)
   const cap = cols.some((col) => col.head === 'BEST') ? NAME_CAP : NAME_CAP_WIDE;
   const panel = addPane(menu, true);

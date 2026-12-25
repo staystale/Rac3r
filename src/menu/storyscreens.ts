@@ -11,7 +11,7 @@ import { HOMES, nextHome } from '../story/homes.ts';
 import { addStrip, pounds } from './storystrip.ts';
 import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
-import { EVENT_GROUP_NAMES, addEventCards } from './storyevents.ts';
+import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
 import { showArdsList } from './ardssheet.ts';
 import { ardsLockedReason } from '../story/ards.ts';
@@ -108,6 +108,7 @@ export function showEvents(menu: Menu, ways: HomeWays): void {
   rowButton(menu, panel, 'LICENCES', 'DRIVING LICENCE · ' + count.done + ' OF ' + count.of
     + ' DONE', () => showLicences(menu, ways), 'cat go');
   const held = !!storyStore().save?.licences.includes('driving');
+  if (FIX.storyevents) addTrackDayRow(menu, panel, () => showEvents(menu, ways));
   if (FIX.storymoney) addHighwayCard(menu, panel, () => showEvents(menu, ways));
   if (FIX.streetraces) addStreetCard(menu, panel, () => showEvents(menu, ways));
   if (FIX.storyevents) addEventCards(menu, panel, () => showEvents(menu, ways));
