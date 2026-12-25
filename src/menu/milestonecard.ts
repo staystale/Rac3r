@@ -18,7 +18,8 @@ const CSS = `
   align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.72); }
 #menu .mstone > canvas { position: absolute; inset: 0; pointer-events: none; }
 /* (the confetti falls behind the card, never over its words) */
-#menu .mstone .mcard { position: relative; z-index: 1; width: min(420px, 100%); box-sizing: border-box; padding: 20px;
+#menu .mstone .mcard { position: relative; z-index: 1;
+  width: min(420px, 100%); box-sizing: border-box; padding: 20px;
   text-align: center; background: ${MENU_COL.pane}; border: 4px solid ${MENU_COL.title};
   box-shadow: inset 0 0 0 2px ${MENU_COL.edge}, 6px 6px 0 #000; }
 #menu .mstone h2 { font-size: 20px; margin: 0 0 14px; }

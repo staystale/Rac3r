@@ -277,7 +277,8 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void):
   addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
   addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
-  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · ' + carWords(event, car, save.owned) : 'NONE');
+  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
+    + carWords(event, car, save.owned) : 'NONE');
   addMoney(facts, save, event);
   if (!compact) addGo(menu, panel, info, back);
 }
