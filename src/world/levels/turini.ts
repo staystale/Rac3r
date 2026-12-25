@@ -93,8 +93,7 @@ export function buildTuriniFrom(spec: TuriniSpec): Level {
   const rise = riseAlong(courseDists, stopEnd, rises);
   const hillRoad = hillRoadOf(sub, stopEnd);
   const hill = hillClimbOf(hillRoad, rise, TURINI_LAY_AHEAD_M);
-  // (the two-way road's centre line, as the highway's twisty road: render/road.ts)
-    // (no Spikes Peak cliff dressing - roadside drops, scree, drop posts, roadRiseAt - on a WRC
+  // (no Spikes Peak cliff dressing - roadside drops, scree, drop posts, roadRiseAt - on a WRC
   // stage: plain verges, trees and rocks; owner 12-07)
   const stones = spikeStones(sub, stopEnd);
   const cut = turiniCut(sub, finish), houses = spec.village ? turiniVillage(sub) : [];

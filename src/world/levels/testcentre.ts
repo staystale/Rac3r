@@ -15,8 +15,9 @@
 //   - west: a residential loop (Oak Close: two T-junctions, a mini roundabout) and Elm Road (38
 //     parallel bays); east: a dual carriageway with two slip roads and a turn-round roundabout at
 //     each end.
-// Bays are data (Level.bays: rect, heading, kind, lot; painted from the same rows); nothing reads
-// them yet. WHAT IT IS MEANT TO FAIL YOU AT: roundabouts, tight bays, the hill, the pan, cones.
+// Bays are data (Level.bays: rect, heading, kind, lot; painted from the same rows); the AI
+// drivers park by them.
+// WHAT IT IS MEANT TO FAIL YOU AT: roundabouts, tight bays, the hill, the pan, cones.
 // It is a road, not a race track: no race kerbs, gravel or stands. The base under the pan's wet
 // surface is its tarmac apron; the ground between the roads is short grass.
 import { SURFACES } from '../surfaces.ts';

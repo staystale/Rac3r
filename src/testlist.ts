@@ -700,6 +700,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'the side: it spins round, you hardly turn.',
     wrong: 'A light rub that spins you, a hard side hit that turns nobody, cars sticking '
       + 'together.' },
+  { id: 'refurbfix3', added: '2026-12-25', name: 'Refurb fixes, batch 3',
+    where: 'TEST MODE: Zandvroom Free; any highway at night; a race with crashes',
+    try: 'Zandvroom: the last corner is banked and the straight after it is flat. At night, make '
+      + 'sparks by a petrol station: its roof stays dark. Knock a rear wing off: it goes from the '
+      + 'car. New tips show while loading.',
+    wrong: 'A tilt on the straight, a lit roof, a wing still on, a tip that is cut off.' },
   { id: 'lapline', added: '2026-12-25', name: 'Laps count on the painted line',
     where: 'TEST MODE: Test Track and Test Centre, Free',
     try: 'Drive a lap: the timer turns over as you cross the painted line.',

@@ -10,7 +10,8 @@ const b = await launchBrowser();
 async function paint(path, q = '') {
   const p = await (await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })).newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto(`${srv.url}${path}?touch=1&guide=0&menu=0&rules=0&level=${LV}&traffic=0&litter=0${q}`); await p.waitForTimeout(1500);
+  await p.goto(`${srv.url}${path}?touch=1&guide=0&menu=0&rules=0&level=${LV}&traffic=0&litter=0${q}`); 
+  await p.waitForFunction(() => window.__game?.renderer && window.__game.car, null, { timeout: 90000 });
   await p.touchscreen.tap(400, 200); await p.waitForTimeout(2500);
   const out = await p.evaluate(() => { const g = window.__game, r = g.renderer, c = g.car, T = [];
     for (const k of [0, -2, -3]) { const tw = 256 / (22 * Math.pow(2, k / 2)); const i0 = Math.floor(c.x / tw), j0 = Math.floor(c.y / tw);

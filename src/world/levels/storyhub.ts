@@ -2,7 +2,8 @@
 // draws from above (?story + ?storyhub; docs/specs/story-hub.md). The first home is a static
 // caravan on a cheap holiday park: rows of neighbours' caravans, a site road round them, an exit
 // road to the public road, and YOUR pitch with room for any vehicle you can buy (an artic and its
-// trailer: story/homes.ts). It is never in TRACK SELECT (category 'hub') and never raced: the hub
+// trailer: story/homes.ts). It is never in TRACK SELECT
+// (menu/tracks.ts leaves it out) and never raced: the hub
 // scene (story/hubscene.ts) parks your current vehicle on the pitch and holds the camera there.
 import { SURFACES } from '../surfaces.ts';
 import { createSubtrack } from '../subtrack.ts';

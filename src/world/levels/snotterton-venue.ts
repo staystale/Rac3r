@@ -2,7 +2,7 @@
 // Circuit (Norfolk) from OpenStreetMap (venues/snotterton.ts) at 1/2 of real length with the 13 m
 // road, its three layouts one venue sharing its scenery: the 300 (the full lap), the 200 (Wilson
 // to Bentley Straight by the Chapman link, closest to the old circuit) and the 100 (the infield,
-// run anticlockwise by the Firmans link). Checked against Wikipedia (300 4.779 km, 200 3.219 km,
+// run clockwise by the Firmans link). Checked against Wikipedia (300 4.779 km, 200 3.219 km,
 // 100 1.577 km; the OSM loops read 4794 / 3197 / 1564 m), the circuit's own maps
 // (snetterton.co.uk: the corners, the pit garages along Senna Straight, the Jim Russell and Oliver
 // Sear stands, Tyrrells, the viewing banks, the access road over Bentley Straight by Brundle) and

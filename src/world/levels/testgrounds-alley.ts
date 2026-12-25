@@ -10,7 +10,7 @@ import { ROSTER } from "../../cars.ts";
 import { FIX } from "../../core/fixes.ts";
 
 // =============================================================================================
-// THE SURFACE BOWLING ALLEY, GROWN (?testgrounds2): 25 lanes on the original spacing, driven WEST
+// THE SURFACE BOWLING ALLEY, GROWN (?testgrounds2): 24 lanes on the original spacing, driven WEST
 // -> EAST, each pure (boxed: no blend, no inclusions): a lane for EVERY surface in SURFACES (20),
 // the dried SALT LAKE (the dakar-6 'playa' look over salt), a KERB lane (painted concrete with
 // the game's red and white rumble kerb along it), standing WATER (a scenery water
