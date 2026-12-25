@@ -63,7 +63,8 @@ const TYRE_CSS = `
 #menu .tpn.wide .fx { grid-template-columns: 1fr; gap: 2px; margin: 0; align-content: center; }
 #menu .tpn.wide .fx div { display: flex; justify-content: space-between; gap: 6px;
   align-items: baseline; }
-#menu .tpn button { text-align: center; font-size: 13px; min-height: ${BUTTON_PX.tall}px; padding: 0 6px; min-width: 0;
+#menu .tpn button { text-align: center; font-size: 13px; min-height: ${BUTTON_PX.tall}px;
+  padding: 0 6px; min-width: 0;
   letter-spacing: .02em; }
 #menu .tpn.wide button { font-size: 12px; min-height: ${BUTTON_PX.wide}px; padding: 0 4px; }
 #menu .tpn button.go { font-size: 15px; }
