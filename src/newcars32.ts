@@ -29,9 +29,13 @@ const finalFor = (redline: number, wheelRadius: number, topKph: number, topGear:
 // the hill climb cars' six-speed sequential set (the E36 Peak's)
 const HILL_GEARS = [2.9, 2.1, 1.65, 1.35, 1.14, 1];
 
+// lfShare is the CG's distance from the FRONT axle as a share of the wheelbase (lf / wheelbase): a
+// front-heavy car has a SMALL one (the Evo's 0.42 = 58 / 42 front / rear), a mid-engined car a
+// large one (0.6 = 40 / 60). Only a pure car's lf / lr reach the driven car; a build keeps its
+// road twin's.
 interface HillOwn {
   id: string; name: string; kind: string; maker: MakerId; mass: number; wheelbase: number;
-  front: number; len: number; wid: number; drive: number; kw: number; kwAt: number; nm: number;
+  lfShare: number; len: number; wid: number; drive: number; kw: number; kwAt: number; nm: number;
   nmFrom: number; nmTo: number; redline: number; roadWheelR: number; topKph: number;
   cd: number; area: number; aero: [number, number, number]; paint: string; trim: string;
 }
@@ -43,12 +47,12 @@ interface HillOwn {
  * @returns the row
  */
 function hillRow(own: HillOwn): RosterRow {
-  const { wheelbase, front, roadWheelR, topKph, kw, kwAt, nm, nmFrom, nmTo, cd, area, aero,
+  const { wheelbase, lfShare, roadWheelR, topKph, kw, kwAt, nm, nmFrom, nmTo, cd, area, aero,
     ...rest } = own;
   return {
     ...rest, cls: 'hillclimb', rimIn: 18, cg: 0.45, rideH: 0.09, cyl: 4,
     aids: { abs: false, tcs: true }, tyreWidth: 0.3, wheelR: 0.34,
-    lf: +(wheelbase * front).toFixed(4), lr: +(wheelbase * (1 - front)).toFixed(4),
+    lf: +(wheelbase * lfShare).toFixed(4), lr: +(wheelbase * (1 - lfShare)).toFixed(4),
     brakeBiasF: 0.6, caF: 130000, caR: 170000, mu: 1.7,
     curve: realCurve({ idle: 1500, low: 0.5, nm, nmFrom, nmTo, kw, kwAt, redline: own.redline }),
     upshiftRpm: own.redline - 200, downshiftRpm: Math.round(own.redline * 0.55 / 100) * 100,
@@ -66,7 +70,7 @@ function hillRow(own: HillOwn): RosterRow {
 // 40 / 60, the big wing (more than a rally car's), 240 km/h top.
 const P405_CLIMB: RosterRow = hillRow({
   id: 'pugoat-405mi16', name: 'Pugoat 405 T16 Peak', kind: 'p405', maker: 'pugoat',
-  mass: 1050, wheelbase: 2.669, front: 0.6, len: 4.408, wid: 1.8, drive: 0.5,
+  mass: 1050, wheelbase: 2.669, lfShare: 0.6, len: 4.408, wid: 1.8, drive: 0.5,
   kw: 441, kwAt: 7000, nm: 700, nmFrom: 4000, nmTo: 5500, redline: 7500, roadWheelR: 0.298,
   topKph: 240, cd: 0.45, area: 1.9, aero: [1.6, 0.5, 1.2], paint: '#f0f0ea', trim: '#2a4fa8',
 });
@@ -77,7 +81,7 @@ const P405_CLIMB: RosterRow = hillRow({
 // the front, the torque 600 Nm, the wings' downforce, 240 km/h top.
 const S1E2_CLIMB: RosterRow = hillRow({
   id: 'ordi-kwattro', name: 'Ordi Kwattro S1 Peak', kind: 'kwattro', maker: 'ordi',
-  mass: 1090, wheelbase: 2.204, front: 0.6, len: 4.24, wid: 1.86, drive: 0.5,
+  mass: 1090, wheelbase: 2.204, lfShare: 0.4, len: 4.24, wid: 1.86, drive: 0.5,
   kw: 353, kwAt: 8000, nm: 600, nmFrom: 4500, nmTo: 5500, redline: 8500, roadWheelR: 0.314,
   topKph: 240, cd: 0.42, area: 1.95, aero: [1.6, 0.45, 1.1], paint: '#f0f0ea', trim: '#c8102e',
 });
@@ -88,27 +92,28 @@ const S1E2_CLIMB: RosterRow = hillRow({
 // the limit 7,500, 40 / 60, the downforce, 240 km/h top.
 const P208_CLIMB: RosterRow = hillRow({
   id: 'pugoat-208r4:climb', name: 'Pugoat 208 T16 Peak', kind: 'pugoat208', maker: 'pugoat',
-  mass: 875, wheelbase: 2.7, front: 0.6, len: 4.5, wid: 2, drive: 0.45,
+  mass: 875, wheelbase: 2.7, lfShare: 0.6, len: 4.5, wid: 2, drive: 0.45,
   kw: 653, kwAt: 7000, nm: 883, nmFrom: 4000, nmTo: 5500, redline: 7500, roadWheelR: 0.31,
   topKph: 240, cd: 0.5, area: 1.9, aero: [2, 1.1, 2], paint: '#f0f0ea', trim: '#2a56c8',
 });
 
 // Mitsubishi Lancer Evolution hill climb special (British hill climb Evos: the 2.0 4G63 turbo
 // four built to ~335 kW, four-wheel drive, lightened, sequential gearbox, big wing; RECALL: the
-// type, no single car), ~1,000 kg, the road car's 4.49 x 1.77 m on 2.51 m. EST: every figure.
+// type, no single car), ~1,000 kg, the road car's 4.49 x 1.77 m on 2.51 m, 58 / 42 front / rear
+// (RECALL: its front-heavy split). EST: every other figure.
 const EVO_CLIMB: RosterRow = hillRow({
   id: 'lanced-evo9:climb', name: 'Mitsubushy Lanced Evo Peak', kind: 'evo9', maker: 'mitsubushy',
-  mass: 1000, wheelbase: 2.51, front: 0.55, len: 4.49, wid: 1.77, drive: 0.45,
+  mass: 1000, wheelbase: 2.51, lfShare: 0.42, len: 4.49, wid: 1.77, drive: 0.45,
   kw: 335, kwAt: 6500, nm: 560, nmFrom: 3500, nmTo: 5000, redline: 7500, roadWheelR: 0.322,
   topKph: 240, cd: 0.4, area: 1.9, aero: [1.5, 0.3, 0.9], paint: '#c8102e', trim: '#f0f0ea',
 });
 
 // Ford Escort RS Cosworth hill climb special (RECALL: the type, the 2.0 YBT turbo four built to
 // ~300 kW, four-wheel drive, lightened, sequential gearbox, big wing; no single car), ~1,000 kg,
-// 4.21 x 1.72 m on 2.525. EST: every figure.
+// 4.21 x 1.72 m on 2.525, 57 / 43 front / rear (RECALL: its front-heavy split). EST: the rest.
 const COSSIE_CLIMB: RosterRow = hillRow({
   id: 'escourt-cossie:climb', name: 'Fjord Cossie Peak', kind: 'escosworth', maker: 'fjord',
-  mass: 1000, wheelbase: 2.525, front: 0.55, len: 4.214, wid: 1.716, drive: 0.4,
+  mass: 1000, wheelbase: 2.525, lfShare: 0.43, len: 4.214, wid: 1.716, drive: 0.4,
   kw: 300, kwAt: 6500, nm: 520, nmFrom: 3500, nmTo: 5000, redline: 7500, roadWheelR: 0.306,
   topKph: 240, cd: 0.42, area: 1.85, aero: [1.5, 0.3, 0.9], paint: '#1f4e8c', trim: '#f0f0ea',
 });
@@ -120,7 +125,7 @@ const COSSIE_CLIMB: RosterRow = hillRow({
 // car's), 45 / 55, the wing and splitter. This is the road twin's first version (its id).
 const ESCUDO_CLIMB: RosterRow = hillRow({
   id: 'suzooki-escoodo', name: 'Suzooki Escoodo Peak', kind: 'escoodo', maker: 'suzooki',
-  mass: 1020, wheelbase: 2.44, front: 0.55, len: 3.98, wid: 1.81, drive: 0.5,
+  mass: 1020, wheelbase: 2.44, lfShare: 0.55, len: 3.98, wid: 1.81, drive: 0.5,
   kw: 735, kwAt: 7000, nm: 1050, nmFrom: 4000, nmTo: 5500, redline: 7500, roadWheelR: 0.3607,
   topKph: 230, cd: 0.5, area: 2, aero: [1.7, 0.6, 1.3], paint: '#f0f0ea', trim: '#1d3f9a',
 });
@@ -128,7 +133,7 @@ const ESCUDO_CLIMB: RosterRow = hillRow({
 /** What differs between the two pure hill climb prototypes. */
 interface ProtoOwn {
   id: string; name: string; kind: string; maker: MakerId; mass: number; wheelbase: number;
-  front: number; len: number; wid: number; drive: number; kw: number; kwAt: number; nm: number;
+  lfShare: number; len: number; wid: number; drive: number; kw: number; kwAt: number; nm: number;
   nmFrom: number; nmTo: number; redline: number; cyl: number; gears: number[]; paint: string;
   trim: string;
 }
@@ -139,11 +144,11 @@ interface ProtoOwn {
  * @returns the row
  */
 function protoRow(own: ProtoOwn): RosterRow {
-  const { wheelbase, front, kw, kwAt, nm, nmFrom, nmTo, ...rest } = own;
+  const { wheelbase, lfShare, kw, kwAt, nm, nmFrom, nmTo, ...rest } = own;
   return {
     ...rest, cls: 'hillclimb', rimIn: 18, cg: 0.36, rideH: 0.06,
     aids: { abs: false, tcs: true }, tyreWidth: 0.3, wheelR: 0.33, trackWidth: 1.62,
-    lf: +(wheelbase * front).toFixed(4), lr: +(wheelbase * (1 - front)).toFixed(4),
+    lf: +(wheelbase * lfShare).toFixed(4), lr: +(wheelbase * (1 - lfShare)).toFixed(4),
     brakeBiasF: 0.6, caF: 135000, caR: 185000, mu: 1.8,
     curve: realCurve({ idle: 1500, low: 0.55, nm, nmFrom, nmTo, kw, kwAt,
       redline: own.redline }),
@@ -160,7 +165,7 @@ function protoRow(own: ProtoOwn): RosterRow {
 // limit 8,500), the torque 500 Nm, 4.2 x 1.9 m on 2.5, 45 / 55, the wings, 235 km/h top.
 const NORMA_M20: RosterRow = protoRow({
   id: 'norma-m20', name: 'Norma M20 Climb', kind: 'normam20', maker: 'norma',
-  mass: 610, wheelbase: 2.5, front: 0.45, len: 4.2, wid: 1.9, drive: 0.5,
+  mass: 610, wheelbase: 2.5, lfShare: 0.55, len: 4.2, wid: 1.9, drive: 0.5,
   kw: 335, kwAt: 7500, nm: 500, nmFrom: 4500, nmTo: 6000, redline: 8500, cyl: 4,
   gears: [2.9, 2.1, 1.65, 1.35, 1.14, 1], paint: '#16181d', trim: '#f2c200',
 });
@@ -171,7 +176,7 @@ const NORMA_M20: RosterRow = protoRow({
 // the limit 9,000, the torque 420 Nm, 44 / 56, the wings, 235 km/h top.
 const OSELLA_PA30: RosterRow = protoRow({
   id: 'osella-pa30', name: 'Osella PA30 Climb', kind: 'osellapa', maker: 'osella',
-  mass: 575, wheelbase: 2.64, front: 0.44, len: 4.5, wid: 2, drive: 0,
+  mass: 575, wheelbase: 2.64, lfShare: 0.56, len: 4.5, wid: 2, drive: 0,
   kw: 340, kwAt: 8200, nm: 420, nmFrom: 5500, nmTo: 7000, redline: 9000, cyl: 8,
   gears: [2.7, 1.95, 1.55, 1.28, 1.1, 0.97], paint: '#c8102e', trim: '#f0f0ea',
 });
@@ -221,10 +226,15 @@ const RX8_DRIFT: RosterRow = {
 };
 
 // Ford Mustang RTR DRIFT (the Formula Drift Mustang): the 5.0 Coyote V8 supercharged to ~500 kW,
-// 1,400 kg, RWD; the S550's 4.784 x 1.916 on 2.72 (READ), 52 / 48 with the engine set back.
+// 1,400 kg, RWD; the S550's 4.784 x 1.916 on 2.72 (READ), 52 / 48 with the engine set back. The
+// yaw inertia factor is 2.2 (the kit's 2.6): the inertia grows with the mass and the wheelbase
+// (this car's the longest and one of the heaviest) and an RTR car sets its engine back, so its
+// mass sits nearer the middle; EST. At the kit's 2.6 the AI spun it in 7 of 72 runs (the others
+// 0-3), 14.8 points a run against their 18-24; at 2.2, 2 spins and 17.9 points.
 const MUSTANG_DRIFT: RosterRow = {
   id: 'mustung-s550', name: 'Fjord Mustung RTR D', kind: 's550', cls: 'drift', maker: 'fjord',
   rimIn: 18, ...KIT, ...stiff(1400),
+  izzK: 2.2,
   mass: 1400, lf: +(2.72 * 0.48).toFixed(4), lr: +(2.72 * 0.52).toFixed(4), len: 4.784,
   wid: 1.916,
   curve: realCurve({ idle: 1300, low: 0.5, nm: 760, nmFrom: 4500, nmTo: 6000,

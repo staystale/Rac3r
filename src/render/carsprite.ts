@@ -11,6 +11,7 @@ import type { CarSprite, RenderCarSpec } from "./types.ts";
 import { dropWhenShort, trackCanvas } from '../core/memorybudget.ts';
 import { shadeSprite } from './carshade.ts';
 import { paintUpgradeParts, fadedSpec } from './upgradeparts.ts';
+import { paintClimbKit } from './climbkit.ts';
 import { hasLook } from '../upgradelooks.ts';
 import { paintColourParts } from './colourparts.ts';
 import { paintLPlates } from './lplates.ts';
@@ -766,6 +767,7 @@ function paintCarSprite(shownSpec: RenderCarSpec): CarSprite {
   paintColourParts(spr);
   if (!look?.bare) shadeSprite(spr);
   paintUpgradeParts(spr);
+  if (hasLook(spr.spec, ',climbkit,')) paintClimbKit(spr);
   paintStickers(spr);
   paintRaceNumber(spr);
   paintPolice(spr);

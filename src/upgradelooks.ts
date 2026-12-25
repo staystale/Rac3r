@@ -4,7 +4,10 @@
 // QUALITY's worn looks at its low levels. The car's looks travel on its spec as a comma-wrapped
 // list (',cage,flares,') so a per-frame check is a plain includes, no allocation; the painters are
 // render/upgradeparts.ts (the sprite) and the shadow, brake glow, wheel and exhaust layers.
-import { engineKindOf, stockLevels, type CarLevels, type StatName } from './carlevels.ts';
+import { engineKindOf, rallyLevels, stockLevels, type CarLevels, type StatName }
+  from './carlevels.ts';
+import { buildAt } from './carclass.ts';
+import { seriesIdOf } from './raceversions.ts';
 
 /** One step of the ladder: the look a stat shows from a level. */
 interface LookStep { stat: StatName; level: number; look: string }
@@ -55,6 +58,20 @@ const WORN_GRADED: { level: number; look: string }[] = [
 ];
 
 /**
+ * Whether a car is at its hill climb version: the version its levels pick is a ':climb' one and
+ * they reach its own ENGINE and BODY levels.
+ * @param carId the roster id
+ * @param levels its levels
+ * @returns true for the hill climb kit
+ */
+function isClimbBuild(carId: string, levels: CarLevels): boolean {
+  const key = buildAt(carId, levels);
+  if (!key || seriesIdOf(key) !== 'climb') return false;
+  const race = rallyLevels(key);
+  return !!race && levels.engine >= race.engine && levels.body >= race.body;
+}
+
+/**
  * A car's looks at its levels: each ladder step whose level is reached and above the car's
  * stock, and the worn looks at a low QUALITY.
  * @param carId the roster id
@@ -71,6 +88,8 @@ export function looksOf(carId: string, levels: CarLevels | null): string {
       looks.push(isScoop ? 'scoop' : step.look);
     }
   }
+  // (the hill climb kit: the car is at its Peak version's ENGINE and BODY levels, render/climbkit.ts)
+  if (isClimbBuild(carId, levels)) looks.push('climbkit');
   // (the SUSPENSION level above stock, for the springs' colour)
   if (levels.suspension > stock.suspension) {
     looks.push('spring' + levels.suspension);
