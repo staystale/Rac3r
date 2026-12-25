@@ -694,6 +694,9 @@ export function engineClimb(carId: string, stock: number): EngineClimb {
   // (the road version reaches its rally build's power at its level - the same
   // engine row, so no swap - and climbs on past it to 8)
   const swap = rally ? buildSwapOf(road, own) : null;
+  // (a race build held BELOW the road car's power by its class's rules is no step on the road car's
+  // climb: an upgrade never loses power; the race version itself, a build key, keeps its own)
+  if (rally && rally.ratio < 1 && carId === road) return { anchor: null, peak: own, swap };
   if (rally && rally.level >= PEAK_LEVEL) return { anchor: null, peak: rally.ratio, swap };
   if (rally) {
     const past = rally.ratio * (1 + MIN_STEP) ** (PEAK_LEVEL - rally.level);
