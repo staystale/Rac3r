@@ -865,6 +865,26 @@ check('costs: a bust is unpaid, costs the fine and 6 rep at 2 stars, and does no
   settledB.pay === 0 && bust.made.money === 4000 && bust.made.rep === 14 && !bust.made.hw
   && bust.made.payments[0].what === 'BUSTED 2 STARS'
   && R.BUST_REP.join() === '3,6,10');
+// a full ledger (40 camera fines) takes a bust as its own line, not into the last camera's
+const fullCameras = R.newLedger();
+for (let each = 0; each < 40; each++) {
+  R.noteFine(fullCameras, { kind: 'camera', what: 'SPEED CAMERA 90 MPH', amount: 10 });
+}
+R.noteFine(fullCameras, { kind: 'bust', what: 'BUSTED 1 STAR', amount: 500, stars: 1 });
+R.noteFine(fullCameras, { kind: 'camera', what: 'SPEED CAMERA 91 MPH', amount: 10 });
+const fullBusts = R.newLedger();
+for (let each = 0; each < 40; each++) {
+  R.noteFine(fullBusts, { kind: 'bust', what: 'BUSTED 1 STAR', amount: 500, stars: 1 });
+}
+R.noteFine(fullBusts, { kind: 'camera', what: 'SPEED CAMERA 90 MPH', amount: 10 });
+const sumOf = (ledger) => ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
+check('costs: past 40 fines a bust stays its own bust line and a camera its own camera line, the '
+  + 'money kept',
+fullCameras.fines.length === 40 && fullCameras.fines.filter((fine) => fine.kind === 'bust')
+  .reduce((sum, fine) => sum + fine.amount, 0) === 500 && sumOf(fullCameras) === 40 * 10 + 500 + 10
+  && fullCameras.stars === 1 && fullBusts.fines.length === 40
+  && fullBusts.fines.filter((fine) => fine.kind === 'camera').reduce(
+    (sum, fine) => sum + fine.amount, 0) === 10 && sumOf(fullBusts) === 40 * 500 + 10);
 const broke = costSave();
 broke.made.money = 100;
 const ledgerC = R.newLedger();
