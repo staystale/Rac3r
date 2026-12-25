@@ -517,8 +517,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Road ahead bare of any earlier car\'s tracks, marks that all vanish together, tracks '
       + 'that never fade or pile up grey, a worn line only '
       + 'where cars are now, a stutter as you near the cars, a rut that behaves '
-      + 'differently from your own, or anything different with the switch off.',
-  },
+      + 'differently from your own, or anything different with the switch off.' },
   { id: 'tcmissions2', added: '2026-12-16',
     name: 'Test Centre: the missions get harder, and the full TEST (mission 5)',
     where: 'Test link + &tcmissions2=1: TEST GROUNDS, TEST CENTRE, MISSIONS',
@@ -543,8 +542,7 @@ export const TEST_LIST: TestEntry[] = [
       + '30 sign or word of the examiner told you the limit, engine or tyre sound while a card '
       + 'is up, a start that is not on a road, at a junction or in a bay, a fail with the wrong '
       + 'reason on the sheet, the sheet text overlapping or cut off, or anything different with '
-      + 'the switch off.',
-  },
+      + 'the switch off.' },
   { id: 'tcexaminer', added: '2026-12-16',
     name: 'Test Centre: the examiner speaks, UK road paint, and keeping left is tested',
     where: 'Test link + &tcmissions2=1&tcexaminer=1: TEST GROUNDS, '
@@ -558,8 +556,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'night (&night=0.8) the first line says PUT YOUR LIGHTS ON.',
     wrong: 'An instruction naming two junctions, a turn as told that never counts, silence after '
       + 'a wrong turn, a signal minor you did not earn, a box over the road or a control, a line '
-      + 'wrong for where you are, a box gone too soon, any change with the switch off.',
-  },
+      + 'wrong for where you are, a box gone too soon, any change with the switch off.' },
   { id: 'tclayout4', added: '2026-12-20',
     name: 'Test Centre round 4: ring roundabouts head-on, west crossroads, hammerheads, UK paint',
     where: 'Test link + &tcmissions2=1&tcexaminer=1&tclayout4=1: TEST GROUNDS, TEST CENTRE',
@@ -576,8 +573,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A roundabout you cannot join or leave smoothly, a road edge that steps or bulges at a '
       + 'junction, a learner car stuck or going the wrong way at the west crossroads or a '
       + 'hammerhead, a marking that is not what the UK uses, a mission route that no longer '
-      + 'works, or anything different with the switch off.',
-  },
+      + 'works, or anything different with the switch off.' },
   { id: 'redbullring', added: '2026-12-22',
     name: 'Red Bullock Ring: the Red Bull Ring GP circuit (Spielberg) at 1/2 (2.2 km), the '
       + 'steep climb to the Remus hairpin and the long way down',
@@ -588,8 +584,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'woods, the stands and the tyre walls.',
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, trees or stands on the road, the pit lane not joining the track, a hill that '
-      + 'throws the car or the camera, anything different with the switch off.',
-  },
+      + 'throws the car or the camera, anything different with the switch off.' },
   { id: 'zandvoort', added: '2026-12-22',
     name: 'Zandvroom: the Circuit Zandvoort GP circuit (the Netherlands) at 1/2 (2.1 km), in the '
       + 'dunes, with the two banked corners',
@@ -600,8 +595,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'then a race with the AI. Look at the sand, the gravel beds, the stands and the dunes.',
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, trees or stands on the road, the pit lane not joining the track, a banked corner '
-      + 'that throws the car or the camera, anything different with the switch off.',
-  },
+      + 'that throws the car or the camera, anything different with the switch off.' },
   { id: 'montreal', added: '2026-12-22',
     name: 'Notre-Dam: the Circuit Gilles Villeneuve GP circuit (Montreal, Canada) at 1/2 (2.2 km), '
       + 'a flat island circuit with the rowing basin beside the back straight',
@@ -613,8 +607,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'close to the road, the stands and the pit building.',
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, trees or stands on the road, the pit lane not joining the track, water on the road '
-      + 'or across a corner, the hairpin cut short, anything different with the switch off.',
-  },
+      + 'or across a corner, the hairpin cut short, anything different with the switch off.' },
   { id: 'tyrebrand', added: '2026-12-22',
     name: 'Tyre branding SAMPLES: a tyre lying on its side shows its brand (?tyrebrand=1)',
     where: 'Test link + &tyrebrand=1: a wheel torn off in a race, and with &story=1&storyhub=1&'
@@ -624,8 +617,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'home each stack of the rack, and a wheel torn off a car lying flat. For looking '
       + 'only: the owner decides if it goes on.',
     wrong: 'A colour on a mounted wheel, an arc too faint to find on a lying tyre, a frame-rate '
-      + 'drop in a race, anything different without the switch.',
-  },
+      + 'drop in a race, anything different without the switch.' },
   {
     id: 'storycosts',
     name: 'Story run costs: repairs, fines, busted (?storycosts)',
@@ -790,4 +782,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'after a failed lap. Gone after a read.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
+  { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
+    where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
+    try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '
+      + 'about 3 laps and another drives out. No place, no LAP n/m; last and best lap stay. '
+      + 'ARDS: the out lap does not count, a clean lap from the line under time passes.',
+    wrong: 'A car appearing or vanishing on the track in view, cars racing or blocking you, '
+      + 'P n/m or a race result, a car stuck in the pit lane, a track with no pit lane starting '
+      + 'you in traffic.' },
 ];

@@ -54,11 +54,12 @@ function sampleNow(dt: number): CueSample | null {
   const slip = slipDegOf(car.vx, car.vy, car.heading);
   const grounds = (car.wheelSurf ?? []) as { id?: string }[];
   const offWheels = grounds.filter((ground) => isOffGround(ground?.id)).length;
-  const pedals = game.in;
+  const pedals = game.in, { lap, started } = shared.lapState;
   return { dt, speedMps, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
     offRoadM: offWheels >= OFF_WHEELS ? OFF_ASSUMED_M : 0, plan: reader.at(car.x, car.y),
-    cars: nearCars(), isLapStarted: shared.lapState.started };
+    cars: nearCars(), isLapStarted: shared.openTrack ? lap >= 2 : started,
+    lapsTooSlow: shared.openTrack ? Math.max(0, lap - 2) : 0 };
 }
 
 /**

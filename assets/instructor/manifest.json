@@ -1,1 +1,336 @@
-{"clips":[]}
+{
+ "clips": [
+  {
+   "role": "teacher",
+   "id": "it-is-dark-put-your-lights-on-first-tap-399408c0"
+  },
+  {
+   "role": "teacher",
+   "id": "good-stay-still-for-a-second-6d13eb7b"
+  },
+  {
+   "role": "teacher",
+   "id": "brake-gently-stop-before-the-thick-line-e5824c41"
+  },
+  {
+   "role": "teacher",
+   "id": "stop-in-the-painted-box-ahead-159248a4"
+  },
+  {
+   "role": "teacher",
+   "id": "signal-right-then-pull-out-when-it-is-sa-004b4463"
+  },
+  {
+   "role": "teacher",
+   "id": "good-now-turn-right-and-head-east-the-pa-0a9f5c83"
+  },
+  {
+   "role": "teacher",
+   "id": "remember-to-signal-d3626f89"
+  },
+  {
+   "role": "teacher",
+   "id": "watch-your-speed-ce58f2ae"
+  },
+  {
+   "role": "teacher",
+   "id": "this-bay-is-to-be-reversed-into-drive-ou-eecef380"
+  },
+  {
+   "role": "teacher",
+   "id": "straighten-up-the-car-must-sit-straight-f1c7371b"
+  },
+  {
+   "role": "teacher",
+   "id": "move-into-the-bay-inside-the-lines-54a778a5"
+  },
+  {
+   "role": "teacher",
+   "id": "come-to-a-stop-the-car-must-be-still-e2c81588"
+  },
+  {
+   "role": "teacher",
+   "id": "stay-still-for-a-moment-e2594f14"
+  },
+  {
+   "role": "teacher",
+   "id": "drive-round-the-ring-road-once-keep-left-92d65e80"
+  },
+  {
+   "role": "teacher",
+   "id": "indicate-left-before-your-exit-tap-the-l-5e444502"
+  },
+  {
+   "role": "teacher",
+   "id": "roundabout-ahead-slow-down-and-give-way-0ab89c0b"
+  },
+  {
+   "role": "teacher",
+   "id": "nearly-round-cross-the-start-line-to-fin-fb6096db"
+  },
+  {
+   "role": "teacher",
+   "id": "good-keep-left-keep-to-30-mph-and-stay-o-0789c2ba"
+  },
+  {
+   "role": "teacher",
+   "id": "well-done-now-drive-on-and-stop-in-the-p-e10b5841"
+  },
+  {
+   "role": "teacher",
+   "id": "drive-east-to-the-first-cone-pass-it-on-009ac798"
+  },
+  {
+   "role": "teacher",
+   "id": "good-cone-2-pass-it-on-the-other-side-do-0c4b9efa"
+  },
+  {
+   "role": "teacher",
+   "id": "good-cone-3-the-other-side-again-look-at-7783bbe7"
+  },
+  {
+   "role": "teacher",
+   "id": "keep-weaving-cone-4-the-other-side-again-c89f63d0"
+  },
+  {
+   "role": "teacher",
+   "id": "last-cone-the-other-side-again-then-on-t-9ff4ff81"
+  },
+  {
+   "role": "teacher",
+   "id": "good-well-parked-now-reverse-straight-ou-49cde008"
+  },
+  {
+   "role": "teacher",
+   "id": "good-now-the-reverse-bay-drive-on-east-a-084bb469"
+  },
+  {
+   "role": "teacher",
+   "id": "slowly-through-the-painted-box-the-whole-2d21a3b7"
+  },
+  {
+   "role": "teacher",
+   "id": "reverse-straight-out-of-the-bay-look-beh-1f06b030"
+  },
+  {
+   "role": "teacher",
+   "id": "drive-on-east-along-the-aisle-to-the-pai-4ff25bbd"
+  },
+  {
+   "role": "teacher",
+   "id": "drive-past-the-marked-bay-and-stop-then-7954551b"
+  },
+  {
+   "role": "teacher",
+   "id": "drive-on-east-along-the-aisle-to-the-nex-85d145f5"
+  },
+  {
+   "role": "teacher",
+   "id": "slow-down-swing-wide-then-turn-in-keep-t-e9a2df41"
+  },
+  {
+   "role": "teacher",
+   "id": "drive-into-car-park-a-park-nose-first-in-7070231c"
+  },
+  {
+   "role": "examiner",
+   "id": "it-is-dark-put-your-lights-on-before-you-b644280f"
+  },
+  {
+   "role": "examiner",
+   "id": "stay-there-a-moment-e64e789b"
+  },
+  {
+   "role": "examiner",
+   "id": "move-off-when-you-are-ready-4207229d"
+  },
+  {
+   "role": "examiner",
+   "id": "when-it-is-safe-pull-away-and-keep-left-41bb87c3"
+  },
+  {
+   "role": "examiner",
+   "id": "at-the-end-of-the-road-turn-left-c9d5aa5c"
+  },
+  {
+   "role": "examiner",
+   "id": "at-the-roundabout-take-the-second-exit-480de21e"
+  },
+  {
+   "role": "examiner",
+   "id": "pull-up-on-the-left-in-the-painted-box-w-054495fe"
+  },
+  {
+   "role": "examiner",
+   "id": "at-the-roundabout-take-the-third-exit-3788e19f"
+  },
+  {
+   "role": "examiner",
+   "id": "take-the-next-right-fb162bee"
+  },
+  {
+   "role": "examiner",
+   "id": "park-in-the-marked-bay-on-the-left-f7c7e6fc"
+  },
+  {
+   "role": "examiner",
+   "id": "at-the-roundabout-take-the-first-exit-96fa0fc4"
+  },
+  {
+   "role": "examiner",
+   "id": "at-the-end-of-the-road-turn-right-and-pu-6a1099fe"
+  },
+  {
+   "role": "examiner",
+   "id": "that-is-not-the-way-i-asked-when-it-is-s-05a49455"
+  },
+  {
+   "role": "examiner",
+   "id": "remember-to-signal-d3626f89"
+  },
+  {
+   "role": "examiner",
+   "id": "watch-your-speed-ce58f2ae"
+  },
+  {
+   "role": "examiner",
+   "id": "this-bay-is-to-be-reversed-into-drive-ou-eecef380"
+  },
+  {
+   "role": "examiner",
+   "id": "straighten-up-the-car-must-sit-straight-f1c7371b"
+  },
+  {
+   "role": "examiner",
+   "id": "move-into-the-bay-inside-the-lines-54a778a5"
+  },
+  {
+   "role": "examiner",
+   "id": "come-to-a-stop-the-car-must-be-still-e2c81588"
+  },
+  {
+   "role": "examiner",
+   "id": "stay-still-for-a-moment-e2594f14"
+  },
+  {
+   "role": "instructor",
+   "id": "when-you-re-ready-pull-out-of-the-pits-m-ded11a40"
+  },
+  {
+   "role": "instructor",
+   "id": "this-lap-doesn-t-count-learn-the-track-46b21c13"
+  },
+  {
+   "role": "instructor",
+   "id": "this-one-counts-keep-it-clean-30ddf4fe"
+  },
+  {
+   "role": "instructor",
+   "id": "whoa-easy-slow-down-123da6f9"
+  },
+  {
+   "role": "instructor",
+   "id": "easy-now-too-quick-for-this-one-adaee80f"
+  },
+  {
+   "role": "instructor",
+   "id": "lift-slow-down-68be6155"
+  },
+  {
+   "role": "instructor",
+   "id": "brake-a-bit-earlier-there-6c87f2ac"
+  },
+  {
+   "role": "instructor",
+   "id": "brake-earlier-into-that-one-0423b067"
+  },
+  {
+   "role": "instructor",
+   "id": "you-can-brake-a-bit-later-there-c21d6419"
+  },
+  {
+   "role": "instructor",
+   "id": "carry-more-speed-into-that-one-c6121009"
+  },
+  {
+   "role": "instructor",
+   "id": "come-on-keep-the-pace-up-0b4d39fe"
+  },
+  {
+   "role": "instructor",
+   "id": "quicker-keep-it-moving-d79e21d5"
+  },
+  {
+   "role": "instructor",
+   "id": "keep-the-pace-e68e7788"
+  },
+  {
+   "role": "instructor",
+   "id": "back-on-the-throttle-9f2b578a"
+  },
+  {
+   "role": "instructor",
+   "id": "get-on-the-throttle-43c7ab55"
+  },
+  {
+   "role": "instructor",
+   "id": "gentle-on-the-throttle-e6cbbbc8"
+  },
+  {
+   "role": "instructor",
+   "id": "easy-on-the-throttle-b475a8d9"
+  },
+  {
+   "role": "instructor",
+   "id": "ease-it-back-on-no-rush-7f7473c5"
+  },
+  {
+   "role": "instructor",
+   "id": "back-on-the-track-take-your-time-ac0151c8"
+  },
+  {
+   "role": "instructor",
+   "id": "give-them-room-8b763595"
+  },
+  {
+   "role": "instructor",
+   "id": "do-not-crowd-them-8d7da1c8"
+  },
+  {
+   "role": "instructor",
+   "id": "that-s-it-nice-and-smooth-0f0fb175"
+  },
+  {
+   "role": "instructor",
+   "id": "good-smooth-and-quick-a92ef4e0"
+  },
+  {
+   "role": "instructor",
+   "id": "no-contact-that-lap-s-gone-go-again-7b427dbd"
+  },
+  {
+   "role": "instructor",
+   "id": "you-cut-the-track-there-go-again-81e8bd3c"
+  },
+  {
+   "role": "instructor",
+   "id": "clean-but-a-bit-slow-go-again-810f6b7c"
+  },
+  {
+   "role": "instructor",
+   "id": "nice-move-clean-2a57c196"
+  },
+  {
+   "role": "instructor",
+   "id": "good-overtake-push-on-ec3f7386"
+  },
+  {
+   "role": "instructor",
+   "id": "they-re-holding-you-up-pass-when-it-s-sa-8daf6d9b"
+  },
+  {
+   "role": "instructor",
+   "id": "go-round-them-leave-room-aa9dd27f"
+  }
+ ]
+}

@@ -24,7 +24,8 @@ export interface CueSample {
   offRoadM: number;   // m the car's centre is past the road's edge (0 on the road)
   plan: PlanView;
   cars: NearCar[];   // cars within about 30 m; alongM is ahead of the player when positive
-  isLapStarted: boolean;
+  isLapStarted: boolean;   // the lap that counts has begun
+  lapsTooSlow: number;   // clean laps over the time so far (open track: you just go again)
 }
 
 /** One cue as it was said (the tools read the log). */
@@ -40,7 +41,8 @@ export interface CueState {
   paceEma: number; movingS: number; ratios: number[];
   lastCorner: number; lastApexIdx: number; lateIdea: CueIdea | null;
   praised: number; praiseTries: number; passTries: number; lastBadS: number;
-  wasStarted: boolean; fromPits: boolean; outLapSaid: boolean; prevAlong: Map<number, number>;
+  wasStarted: boolean; slowSaid: number;
+  fromPits: boolean; outLapSaid: boolean; prevAlong: Map<number, number>;
 }
 
 // s of quiet after a cue's time is up before the next may start
@@ -102,7 +104,8 @@ function newState(fromPits: boolean): CueState {
   return { now: 0, acc: 0, active: null, gapUntil: 0, pending: new Map(), lastSaid: new Map(),
     recentTexts: [], log: [], timers: {}, paceEma: 1, movingS: 0, ratios: [],
     lastCorner: -1, lastApexIdx: -1, lateIdea: null, praised: 0, praiseTries: 0, passTries: 0,
-    lastBadS: -1e9, wasStarted: false, fromPits, outLapSaid: false, prevAlong: new Map() };
+    lastBadS: -1e9, wasStarted: false, slowSaid: 0,
+    fromPits, outLapSaid: false, prevAlong: new Map() };
 }
 
 /** The helpers the detectors use. */
@@ -237,6 +240,8 @@ function trackPace(state: CueState, sample: CueSample, dt: number): number {
 
 /** The timed lap's and the out lap's lines (the out lap only after a start from the pits). */
 function watchLapStart(state: CueState, sample: CueSample, tools: Tools): void {
+  if (sample.lapsTooSlow > state.slowSaid) tools.want('failSlow');
+  state.slowSaid = sample.lapsTooSlow;
   if (sample.isLapStarted && !state.wasStarted) tools.want('timedLap');
   state.wasStarted = sample.isLapStarted;
   if (state.fromPits && !sample.isLapStarted && !state.outLapSaid

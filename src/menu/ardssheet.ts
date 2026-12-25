@@ -8,6 +8,10 @@ import { autoSave, markTried, storyStore } from '../story/store.ts';
 import { ARDS_LEGS, lapText } from '../missions/ardsdata.ts';
 import { ardsFeeDue, ardsPassed, takeArdsFee } from '../story/ards.ts';
 import { addStrip, pounds } from './storystrip.ts';
+import { FIX } from '../core/fixes.ts';
+import { LEVELS } from '../world/levels/index.ts';
+import { isOpenTrackLevel, openTuneOf } from '../game/opentrack.ts';
+import type { LaunchOpts } from '../game/state.ts';
 import { rowButton } from './storyscreens.ts';
 import type { ArdsLeg } from '../missions/ardsdata.ts';
 import type { Menu } from '../menu.ts';
@@ -48,6 +52,21 @@ export function showArdsList(menu: Menu, back: () => void): void {
   addButton(menu, panel, '◀ BACK', back);
 }
 
+// the difficulty the test's targets were measured at (ai/traits.ts: 'game')
+const ARDS_DIFF = 1;
+
+/**
+ * ?opentrack: the lent car's class lapping round you from the pits (game/opentrack.ts).
+ * @param leg the circuit
+ * @returns the launch options, none when the switch is off
+ */
+function openTrackOf(leg: ArdsLeg): LaunchOpts {
+  const level = LEVELS.find((one) => one.id === leg.levelId);
+  if (!FIX.opentrack || !level || !isOpenTrackLevel(level)) return {};
+  return { openTrack: true, aiCars: 'class', diff: ARDS_DIFF,
+    aiTune: openTuneOf(ARDS_DIFF) };
+}
+
 /**
  * Takes the fee and drives the part.
  * @param menu the menu context
@@ -59,7 +78,8 @@ function startLeg(menu: Menu, leg: ArdsLeg): void {
   markTried();
   hideMenu(menu);
   // (a lent car: a test drive on stock levels, nothing it does is kept or billed)
-  menu.api.launch(leg.levelId, leg.car, { mission: leg.id, testDrive: true, time: ARDS_HOUR });
+  menu.api.launch(leg.levelId, leg.car, { mission: leg.id, testDrive: true, time: ARDS_HOUR,
+    ...openTrackOf(leg) });
 }
 
 /**
@@ -86,7 +106,10 @@ export function showArdsSheet(menu: Menu, leg: ArdsLeg, again: () => void): void
   row('TIME TO BEAT', lapText(leg.targetS));
   const due = ardsFeeDue(save);
   row('LICENCE FEE', due ? pounds(due) + ' (ONCE)' : 'PAID');
-  const fails = addElement(panel, 'div', 'ONE LAP FROM THE GRID. A HIT, THE RESET BUTTON, A TRACK '
+  const isOpen = !!LEVELS.find((one) => one.id === leg.levelId && isOpenTrackLevel(one))
+    && FIX.opentrack;
+  const fails = addElement(panel, 'div', (isOpen ? 'LEAVE THE PITS INTO TRAFFIC, THEN A LAP FROM '
+    + 'THE LINE. ' : 'ONE LAP FROM THE GRID. ') + 'A HIT, THE RESET BUTTON, A TRACK '
     + 'CUT OR A SLOWER LAP FAILS IT. RETRIES ARE FREE.', 'sub');
   fails.style.cssText = 'white-space:normal;line-height:1.2';
   const canPay = save.money >= due;

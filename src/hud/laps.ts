@@ -378,6 +378,7 @@ function drawPitCue(ctx: CanvasRenderingContext2D, game: HudGame, lapRect: HudRe
  * @returns the field's size
  */
 function fieldSize(game: HudGame): number {
+  if (game.openTrack) return 0;
   if (LEVEL.stage && game.flow && !game.flow.highway)
     return game.flow.entries.length;
   return game.ai && game.ai.length ? game.ai.length + 1 : 0;

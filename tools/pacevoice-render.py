@@ -8,6 +8,8 @@ Run with the Piper environment's python:  python -I tools/pacevoice-render.py <v
 Needs piper, numpy, scipy and av (PyAV, for the mp3). Prints each file's length and levels.
 
 Clips for the game:  python -I tools/pacevoice-render.py --clips <voice base> <speaker> <level id> <out dir>
+The teacher, examiner and instructor:  node tools/instructorlines.mjs > lines.tsv, then
+                     python -I tools/pacevoice-render.py --lines <voice base> <lines.tsv> assets/instructor
 The Dakar phrases:   python -I tools/pacevoice-render.py --phrases <voice base> <speaker> <spec txt> <out dir>
 """
 import re, subprocess, sys, wave
@@ -154,10 +156,11 @@ def encode_mp3(pcm):
     return buf.getvalue()
 
 
-def clip_pcm(sig, rate):
-    """One rendered call as the game's clip: the intercom, trimmed, levelled, at CLIP_RATE (16-bit)."""
+def clip_pcm(sig, rate, radio=True):
+    """One rendered call as the game's clip: the intercom (radio; else as spoken beside you),
+    trimmed, levelled, at CLIP_RATE (16-bit)."""
     from scipy.signal import resample_poly
-    sig = trim(intercom(sig, rate), rate)
+    sig = trim(intercom(sig, rate) if radio else sig, rate)
     voiced = sig[np.abs(sig) > 0.01]
     sig *= 10 ** (CLIP_RMS_DB / 20) / np.sqrt(np.mean(voiced ** 2))
     sig *= min(1.0, 10 ** (CLIP_PEAK_DB / 20) / np.max(np.abs(sig)))
@@ -188,6 +191,42 @@ def phrases(base, speaker, spec, out_dir):
     (out_dir / "phrases.json").write_text(json.dumps({"voice": Path(base).name, "phrases": notes},
         indent=1) + "\n", newline="\n")
     print(f"dakar voice: {len(notes)} clips, {total / 1024:.0f} KB")
+
+
+# who speaks each role: the owner's picks 12-25, speakers of en_GB-vctk-medium (p252, p282, p270)
+ROLE_SPEAKERS = {"teacher": "p252", "examiner": "p282", "instructor": "p270"}
+LINES_LENGTH_SCALE = 0.98     # a person beside you, not a pace note
+
+
+def said(words):
+    """A line in capitals as a sentence, so no word is spelled out."""
+    text = re.sub(r"(^|[.!?:] )([a-z])", lambda m: m.group(1) + m.group(2).upper(), words.lower())
+    return re.sub(r"\bcar park ([ab])\b", lambda m: "car park " + m.group(1).upper(), text)
+
+
+def role_lines(base, spec, out_dir):
+    """Every line of tools/instructorlines.mjs (role, clip id, written, spoken) as an mp3 in its
+    role's own voice, and the manifest the game reads (missions/instructorvoice.ts)."""
+    import json
+    global LENGTH_SCALE
+    LENGTH_SCALE = LINES_LENGTH_SCALE
+    ids = json.loads(Path(f"{base}.onnx.json").read_text(encoding="utf8"))["speaker_id_map"]
+    found, total = [], 0
+    for role in ROLE_SPEAKERS:
+        (out_dir / role).mkdir(parents=True, exist_ok=True)
+        for old in (out_dir / role).glob("*.mp3"):
+            old.unlink()
+    for row in spec.read_text(encoding="utf8").splitlines():
+        role, clip_id, _, words = row.split("\t")
+        pcm = clip_pcm(*render(base, said(words), ids[ROLE_SPEAKERS[role]]), radio=False)
+        data = encode_mp3(pcm)
+        (out_dir / role / f"{clip_id}.mp3").write_bytes(data)
+        found.append({"role": role, "id": clip_id})
+        total += len(data)
+        print(f"{role} {len(pcm) / CLIP_RATE:.1f} s  {said(words)}")
+    (out_dir / "manifest.json").write_text(json.dumps({"clips": found}, indent=1) + "\n",
+        newline="\n")
+    print(f"{len(found)} clips, {total / 1024:.0f} KB")
 
 
 def part_rows(level_id):
@@ -274,6 +313,9 @@ def clips(base, speaker, level_id, out_dir):
 
 
 def main():
+    if sys.argv[1] == "--lines":
+        role_lines(sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4]))
+        return
     if sys.argv[1] == "--phrases":
         phrases(sys.argv[2], int(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5]))
         return

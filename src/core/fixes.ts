@@ -569,6 +569,11 @@ export const FIX = {
   // advice on your driving against the AI's speed plan (missions/instructor.ts); and every teacher,
   // examiner and instructor line plays a voice clip when assets/instructor lists one; advice only
   instructor: atLoad('instructor'),
+  // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
+  // test start in the pit lane with no lights: the class's cars are already lapping at track day
+  // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
+  // no places, no race result; off, a track day is alone and the test starts from the grid
+  opentrack: atLoad('opentrack'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
