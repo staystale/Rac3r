@@ -147,9 +147,11 @@ export function stepArdsCones(lap: number, dt: number): number {
   if (RUN.waitS > 0) return RUN.hits;
   RUN.waitS = LOOK_S;
   for (const cone of RUN.cones) {
-    if (cone.hitBy !== game.car || RUN.counted.has(cone) || !isKnocked(cone)) continue;
+    if (RUN.counted.has(cone) || !isKnocked(cone)) continue;
+    // (settled once, by who knocked it: one another car put down is never yours, even when you
+    // drive over it afterwards)
     RUN.counted.add(cone);
-    RUN.hits++;
+    if (cone.hitBy === game.car) RUN.hits++;
   }
   standUp();
   return RUN.hits;

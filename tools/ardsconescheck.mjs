@@ -23,5 +23,33 @@ for (const leg of ARDS_LEGS) {
   // (the lent car's half width and a cone's foot: a car on the line passes every cone)
   if (!spots.length || least < 1.6) { bad++; console.log('FAIL ' + leg.levelId); }
 }
+// WHO KNOCKED IT: yours counts, another car's never does, not even when you then drive over it
+const { game } = await import('../src/game/state.ts');
+const { layArdsCones, stepArdsCones } = await import('../src/missions/ardscones.ts');
+const { createCones } = await import('../src/cones.ts');
+const { makeCar, reset } = await import('../src/vehicle.ts');
+game.cones = createCones();
+const you = makeCar('hatch-rwd'), other = makeCar('hatch-rwd');
+game.car = you;
+layArdsCones();
+const cones = game.cones.list.filter((obj) => obj.kind === 'cone');
+/** Drives a car straight through a cone; the other waits 40 m off (nearer than a cone is stood
+ * up again at). */
+function through(car, cone) {
+  for (const each of [you, other]) reset(each, cone.x, cone.y + 40, 0);
+  reset(car, cone.x - 6, cone.y, 0);
+  for (let i = 0; i < 120; i++) {
+    car.vx = 14;
+    car.x += car.vx / 120;
+    game.cones.step([you, other], 1 / 120);
+    stepArdsCones(1, 1 / 120);
+  }
+  return stepArdsCones(1, 1);
+}
+const afterOther = through(other, cones[0]), afterOver = through(you, cones[0]),
+  afterYours = through(you, cones[4]);
+console.log(`cones against you: another car's ${afterOther}, the same one driven over by you `
+  + `${afterOver}, one you hit ${afterYours}; down in all ${game.cones.knocked}`);
+if (afterOther !== 0 || afterOver !== 0 || afterYours < 1) { bad++; console.log('FAIL who'); }
 console.log(bad ? bad + ' FAILED' : 'ALL OK');
 process.exit(bad ? 1 : 0);
