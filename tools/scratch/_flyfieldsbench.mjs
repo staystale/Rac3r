@@ -96,6 +96,11 @@ for (const seed of SEEDS) for (const [width, height] of SIZES) {
   await client.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.goto(`${server.url}/?touch=1${QUERY}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 180000 });
+  // (the loading bar asks for a first tap)
+  while (await page.evaluate(() => !!document.getElementById('bootbar'))) {
+    await page.touchscreen.tap(width / 2, height / 2);
+    await page.waitForTimeout(500);
+  }
   await page.waitForTimeout(12000);
   await page.evaluate(() => { window.__game.menu.profile.name = 'RIDER'; });
   await page.evaluate(arm);
