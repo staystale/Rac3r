@@ -128,15 +128,18 @@ const layoutProblems = (page) => page.evaluate(async () => {
 });
 
 
-/** Goes from the main menu to Test's TYRES screen. */
+/** Goes from the main menu to Test's TYRES screen (a track's setup has the GARAGE). */
 async function toTestTyres(page) {
-  say('main menu', (await buttons2(page)).join(' / '));
   await press(page, /^TEST MODE/);
-  say('test menu', (await buttons2(page)).join(' / '));
-  await press(page, /GARAGE|CARS/);
-  if (await page.locator('#menu button:visible', { hasText: /^TYRES/ }).count() === 0) {
-    await press(page, /GARAGE/);
+  for (let n = 0; n < 4; n++) {
+    const names = await buttons2(page);
+    say('test route buttons', names.slice(0, 6).join(' / '));
+    if (names.some((name) => /^GARAGE/.test(name))) break;
+    await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) =>
+      b.offsetParent && !/BACK|SETTINGS/.test(b.innerText))[0].click());
+    await page.waitForTimeout(1500);
   }
+  await press(page, /^GARAGE/);
   await press(page, /^TYRES/);
   await waitScreen(page);
   await page.waitForTimeout(1500);
@@ -354,15 +357,29 @@ try {
       await page.mouse.move(car.x, car.y);
       await page.mouse.down();
       await page.waitForTimeout(120);
-      const held = (await zones()).find((z) => Math.abs(z.x - car.x) < 1 && Math.abs(z.y - car.y) < 1);
-      say('car zone while pressed: bg', held?.bg, 'shadow', held?.shadow, 'outline', held?.outline);
+      const held = await page.evaluate(({ x, y }) => {
+        const z = document.elementFromPoint(x, y), c = getComputedStyle(z);
+        return { bg: c.backgroundColor, shadow: c.boxShadow, outline: c.outlineStyle,
+          pressed: z.matches(':active') };
+      }, car);
+      say('car zone while pressed:', JSON.stringify(held));
       await shot(page, 'hub-press-' + carCount);
       await page.mouse.move(5, 5);
       await page.mouse.up();
       await page.waitForTimeout(500);
     }
     if (stack) {
-      await page.touchscreen.tap(stack.x, stack.y);
+      const spot = await page.evaluate(() => {
+        const zone = [...document.querySelectorAll('#menu .htap')].find((z) =>
+          z.getAttribute('aria-label') === 'Tyre rack');
+        const r = zone.getBoundingClientRect();
+        for (let y = r.top + 2; y < r.bottom; y += 3) for (let x = r.left + 2; x < r.right; x += 3) {
+          if (document.elementFromPoint(x, y) === zone) return { x, y };
+        }
+        return null;
+      });
+      say('free point on the stack zone (no car above it)', JSON.stringify(spot));
+      await page.touchscreen.tap(spot.x, spot.y);
       const began = Date.now();
       await page.waitForSelector('.tpn.bot button', { timeout: 20000 });
       say('stack tap -> tyre screen after', Date.now() - began, 'ms (from the tap call)');
