@@ -66,6 +66,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'Swiss climb, 2.6 km, woods, four hairpins). Drive each: line, bales, crowds, finish.',
     wrong: 'A road that kinks or folds, a tree or bale on the road, a cliff in the ground, a '
       + 'start or finish line off the road, a card with no picture or a wrong length.' },
+  { id: 'flyfields', added: '2026-12-25', name: 'The Story fly over endless fields (?flyfields=1)',
+    where: 'Test link + &story=1&storyhub=1&flylive=1&flyfields=1: STORY, then MAIN MENU from home',
+    try: 'STORY: the camera climbs off the menu race and flies on over fields until your home '
+      + 'comes up ahead, then comes down on it. MAIN MENU flies back the same way. Try it at '
+      + 'night, in rain, both ways up; turn the phone or leave the game in the middle of it.',
+    wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
+      + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
+      + 'anything different without the switch.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
     try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '

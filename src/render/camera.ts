@@ -552,7 +552,9 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
       followCar(ctx, car, wallDt);
       // (?flylive: while the menu race or the home sits idle, the lift's overview is painted a
       // band a frame, so the climb finds it done)
-      if (FIX.flylive && !camState.lift && (camState.menuView || camState.scene)) {
+      // (?flyfields: the fly paints its own pictures of the ground; the endless road has none)
+      const isOverviewWanted = FIX.flylive && (!FIX.flyfields || !!LEVEL.endless);
+      if (isOverviewWanted && !camState.lift && (camState.menuView || camState.scene)) {
         warmOverview(ctx, 1);
       }
     },
@@ -574,6 +576,11 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
       camState.shownZoom = lift ? lift.zoom : view.zoom;
       if (!lift) return;
       view.zoom = lift.zoom;
+      const hold = lift.hold;
+      if (hold) {
+        cam.x = hold.x + (cam.x - hold.x) * hold.shareX;
+        cam.y = hold.y + (cam.y - hold.y) * hold.shareY;
+      }
       cam.x += lift.x;
       cam.y += lift.y;
     },
@@ -584,6 +591,7 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
         camState.lift = null;
         return;
       }
+      if (camState.lift) camState.lift.hold = null;
       const kept = camState.lift ??= { x: 0, y: 0, zoom: 1, ov: null };
       // (a lazy lift takes the overview if it is kept and paints none: the landing on a new level,
       // whose bands are painted while the old picture still covers it)
@@ -591,6 +599,9 @@ export function createCamera(view: View, cam: Cam, helpers: CameraHelpers) {
     },
     flyIn: () => startFlyIn(ctx),
     thumbnail: (size = 320) => paintThumbnail(ctx, size),
+    // a world rectangle painted flat, size px wide (render/flyview.ts)
+    paintFlat: (left: number, top: number, right: number, bottom: number, size: number) =>
+      paintOverview(ctx, left, top, right, bottom, size),
     levelOverview: () => getLevelOverview(ctx),
     warmOverview: (bands: number) => warmOverview(ctx, bands),
     FLY_HANDOVER, FLY_PREFETCH,

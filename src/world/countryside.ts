@@ -9,7 +9,13 @@
 // cells; a cell is laid when asked for (the view, or the overview's whole rectangle), kept in a
 // small cache, and cut back from the floor, its run-off and its fence. The cost follows the view,
 // not the size of the ring.
-import { FX0, FX1, FY0, FY1, RUNOFF_W, edgeOut } from './bounds.ts';
+//
+// THE LAND FRAME (?flyfields; docs/specs/story-fly.md): the lattice is read at world + offset with
+// a seed. A level's own frame is its id's seed and no offset; the Story fly gives the level it
+// flies to the leaving level's seed and an offset further along the trip, so both lie on one
+// land. The fly's pictures of that land are painted with a Land set for the painting only
+// (withLand): the ground physics never sees it.
+import { FX0, FX1, FY0, FY1, RUNOFF_W } from './bounds.ts';
 import { LEVEL } from './state.ts';
 import { SURFACES } from './surfaces.ts';
 import { seededRng } from './blend.ts';
@@ -45,22 +51,47 @@ const MIN_LANE_M = 12;
 const CACHE_CELLS = 240;
 // ?openedge: the biome is whole out to this far past the floor's edge, m, and gone (the neutral
 // green fields) by the second: between, each piece is the biome with a chance that falls
-const BIOME_WHOLE_M = 300, BIOME_GONE_M = 1100;
+const BIOME_WHOLE_M = 300;
+export const BIOME_GONE_M = 1100;
 // m the countryside of a biome level reaches (the green fields have the last of it)
 const BIOME_MARGIN_M = 1200;
+// m the countryside reaches with ?flyfields: the Story fly crosses it for as long as the next level
+// needs, and its pictures are painted far from the level (game/flyfields.ts STUDIO_M)
+const ENDLESS_MARGIN_M = 60000;
+// the share of trees that are firs (by seed) on a level without its own (Level.firShare)
+export const FIR_SHARE = 0.4;
+
+/** Where a level lies on the land: the lattice's seed, and its place at world 0, 0, m. */
+export interface LandFrame { seed: number; offX: number; offY: number }
 
 /** The countryside of one level. */
-interface CountrySide {
+interface CountrySide extends LandFrame {
   level: unknown;
   floor: Box;
   ring: Box;
+  /** the box the lift's coarse picture of the countryside covers */
+  near: Box;
+  /** the lattice rows it has (all, but in a joined land), and the land that has the others */
+  rowFrom: number;
+  rowTo: number;
+  other: CountrySide | null;
+  /** the share of firs among its trees (?flyfields: it goes with the land), or undefined */
+  firShare: number | undefined;
+  /** its floor is the level's now up: the floor's own ground carries on past its edge */
+  isAtFloor: boolean;
   keep: Box[];
-  seed: number;
   biome: Biome | null;
   base: Zone;
   cells: Map<number, CountryCell | null>;
 }
 let side: CountrySide | null = null;
+// the land the Story fly paints with now (withLand), or null: the level's own
+let painted: CountrySide | null = null;
+// the frame given to a level the Story fly goes to; dropped once that level has been left
+let given: { levelId: string; frame: LandFrame; isUp: boolean } | null = null;
+
+/** A land the Story fly holds (the countryside of a level, moved or joined to another's). */
+export type Land = CountrySide;
 
 /** @returns true when the countryside is drawn: ?flylive or ?openedge, not on the endless road */
 export const isCountryOn = (): boolean => (FIX.flylive || FIX.openedge) && !!LEVEL
@@ -82,7 +113,21 @@ function baseZone(ring: Box, biome: Biome | null): Zone {
   return zoneOf(ring, biome ? groundSurface(surface!) : SURFACES.grass, art);
 }
 
+/**
+ * The frame of the level now up: the one the Story fly gave it, or its own.
+ * @returns the frame
+ */
+function frameNow(): LandFrame {
+  if (given && given.levelId === LEVEL.id) {
+    given.isUp = true;
+    return given.frame;
+  }
+  if (given?.isUp) given = null;
+  return { seed: seededRng(LEVEL.id + ':country')() * 1000, offX: 0, offY: 0 };
+}
+
 function current(): CountrySide | null {
+  if (painted) return painted;
   if (!isCountryOn()) return null;
   const same = side && side.level === LEVEL && side.floor.x0 === FX0 && side.floor.x1 === FX1
     && side.floor.y0 === FY0 && side.floor.y1 === FY1;
@@ -90,18 +135,20 @@ function current(): CountrySide | null {
   const grow = (metres: number): Box => ({ x0: FX0 - metres, y0: FY0 - metres,
     x1: FX1 + metres, y1: FY1 + metres });
   const biome = hasOpenEdge() ? biomeOf(LEVEL) : null;
-  const ring = grow(biome ? BIOME_MARGIN_M : COUNTRY_MARGIN_M);
-  side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring,
+  const near = grow(biome ? BIOME_MARGIN_M : COUNTRY_MARGIN_M);
+  const ring = FIX.flyfields ? grow(ENDLESS_MARGIN_M) : near;
+  side = { level: LEVEL, floor: { x0: FX0, y0: FY0, x1: FX1, y1: FY1 }, ring, near,
+    rowFrom: -Infinity, rowTo: Infinity, other: null, isAtFloor: true, ...frameNow(),
+    firShare: FIX.flyfields ? LEVEL.firShare ?? FIR_SHARE : undefined,
     keep: hasOpenEdge() ? [grow(BAND_REACH_M), ...levelGroundBoxes(grow(0))] : [grow(KEEP_OFF_M)],
-    seed: seededRng(LEVEL.id + ':country')() * 1000, cells: new Map(),
-    biome,
+    cells: new Map(), biome,
     base: baseZone(ring, biome) };
   return side;
 }
 
-/** @returns the countryside's outer rectangle (the floor and its margin), or null when off */
+/** @returns the box the lift's coarse picture covers (the floor and its margin), or null off */
 export function countryRing(): Box | null {
-  return current()?.ring ?? null;
+  return current()?.near ?? null;
 }
 
 /** @returns the ground under the whole countryside (the floor is painted over it), or null */
@@ -118,6 +165,14 @@ export function countryBase(): Zone | null {
 const lineAt = (code: number, index: number): number =>
   (index + (seeded(code + index * 3.71) - 0.5) * JITTER) * PITCH_M;
 
+/** @returns the world x of a column's low line, m */
+const colLine = (ground: LandFrame, col: number): number =>
+  lineAt(ground.seed, col) - ground.offX;
+
+/** @returns the world y of a row's low line, m */
+const rowLine = (ground: LandFrame, row: number): number =>
+  lineAt(ground.seed + 77, row) - ground.offY;
+
 /**
  * Whether a lattice line is a lane.
  * @param code the level's seed + the axis
@@ -129,32 +184,44 @@ const isLane = (code: number, index: number): boolean =>
 
 /**
  * The chance a piece is the neutral green fields, not the biome: 0 near the floor, 1 far out.
+ * @param floor the level's floor, m
  * @param x world x, m
  * @param y world y, m
  * @returns the chance
  */
-const greenChance = (x: number, y: number): number =>
-  Math.max(0, Math.min(1, (edgeOut(x, y) - BIOME_WHOLE_M) / (BIOME_GONE_M - BIOME_WHOLE_M)));
+const greenChance = (floor: Box, x: number, y: number): number => {
+  const out = Math.max(Math.max(x - floor.x1, floor.x0 - x), Math.max(y - floor.y1, floor.y0 - y));
+  return Math.max(0, Math.min(1, (out - BIOME_WHOLE_M) / (BIOME_GONE_M - BIOME_WHOLE_M)));
+};
 
 /**
  * The biome of a piece: the level's, or (with a chance that grows with its distance) none.
  * @param biome the level's biome
+ * @param floor the level's floor, m
  * @returns the choice
  */
-const biomePick = (biome: Biome): BiomePick => (piece, rnd) =>
-  (rnd() < greenChance((piece.x0 + piece.x1) / 2, (piece.y0 + piece.y1) / 2) ? null : biome);
+const biomePick = (biome: Biome, floor: Box): BiomePick => (piece, rnd) =>
+  (rnd() < greenChance(floor, (piece.x0 + piece.x1) / 2, (piece.y0 + piece.y1) / 2) ? null
+    : biome);
 
 /**
- * The biome's ground under a whole cell (the pieces and the gaps between them lie on it).
+ * The ground under a whole cell of a biome level (the pieces and the gaps between them lie on it):
+ * the biome's, or (?flyfields) grass under a green cell, so the green land the Story fly joins two
+ * levels in has no biome's ground in its gaps.
  * @param ground the countryside
  * @param cell the cell's box, m
  * @param result the cell (added to)
+ * @param isBiome true for the biome's ground, false for grass
  */
-function layBiomeFill(ground: CountrySide, cell: Box, result: CountryCell): void {
+function layFill(ground: CountrySide, cell: Box, result: CountryCell, isBiome: boolean): void {
   const { ring, keep, biome } = ground;
   const box = outsideAll({ x0: Math.max(cell.x0, ring.x0), y0: Math.max(cell.y0, ring.y0),
     x1: Math.min(cell.x1, ring.x1), y1: Math.min(cell.y1, ring.y1) }, keep, MIN_LANE_M);
   if (!box) return;
+  if (!isBiome) {
+    result.zones.push(zoneOf(box, SURFACES.grass, null));
+    return;
+  }
   const [surface, art] = GROUNDS[biome!.base];
   result.zones.push(zoneOf(box, groundSurface(surface), art));
 }
@@ -169,26 +236,38 @@ function layBiomeFill(ground: CountrySide, cell: Box, result: CountryCell): void
  */
 function layCell(ground: CountrySide, col: number, row: number): CountryCell | null {
   const { seed, ring, keep } = ground, codeX = seed, codeY = seed + 77;
-  const cell: Box = { x0: lineAt(codeX, col), y0: lineAt(codeY, row),
-    x1: lineAt(codeX, col + 1), y1: lineAt(codeY, row + 1) };
+  const cell: Box = { x0: colLine(ground, col), y0: rowLine(ground, row),
+    x1: colLine(ground, col + 1), y1: rowLine(ground, row + 1) };
   const rnd = seededRng(`${seed}:${col},${row}`);
   const inset = (isLaneLine: boolean) => (isLaneLine ? LANE_GAP_M : GAP_M) / 2;
   const laneRows = [isLane(codeY, row), isLane(codeY, row + 1)];
   const laneCols = [isLane(codeX, col), isLane(codeX, col + 1)];
   const result: CountryCell = { zones: [], bushes: [], trees: [], band: [] };
   const { biome } = ground, isBiomeCell = !!biome
-    && rnd() >= greenChance((cell.x0 + cell.x1) / 2, (cell.y0 + cell.y1) / 2);
-  if (isBiomeCell) layBiomeFill(ground, cell, result);
+    && rnd() >= greenChance(ground.floor, (cell.x0 + cell.x1) / 2, (cell.y0 + cell.y1) / 2);
+  if (isBiomeCell || (biome && FIX.flyfields)) layFill(ground, cell, result, isBiomeCell);
   layPiece({ x0: Math.max(cell.x0 + inset(laneCols[0]), ring.x0),
     y0: Math.max(cell.y0 + inset(laneRows[0]), ring.y0),
     x1: Math.min(cell.x1 - inset(laneCols[1]), ring.x1),
     y1: Math.min(cell.y1 - inset(laneRows[1]), ring.y1) }, keep, rnd, result,
-    biome ? biomePick(biome) : null);
+    biome ? biomePick(biome, ground.floor) : null);
+  if (ground.firShare !== undefined) {
+    for (const tree of result.trees) tree.firShare = ground.firShare;
+  }
   const lanes: Box[] = [];
   if (laneRows[1]) lanes.push({ x0: cell.x0, x1: cell.x1, y0: cell.y1 - LANE_M / 2,
     y1: cell.y1 + LANE_M / 2 });
   if (laneCols[1]) lanes.push({ x0: cell.x1 - LANE_M / 2, x1: cell.x1 + LANE_M / 2, y0: cell.y0,
     y1: cell.y1 });
+  layLanes(ground, lanes, isBiomeCell, result);
+  if (hasOpenEdge() && ground.isAtFloor) result.band = bandZonesIn(cell);
+  return result.zones.length || result.band.length ? result : null;
+}
+
+/** Lays the lanes along a cell's south and east lines, cut back from the floor. */
+function layLanes(ground: CountrySide, lanes: Box[], isBiomeCell: boolean,
+  result: CountryCell): void {
+  const { ring, keep, biome } = ground;
   for (const lane of lanes) {
     const piece = outsideAll({ x0: Math.max(lane.x0, ring.x0), y0: Math.max(lane.y0, ring.y0),
       x1: Math.min(lane.x1, ring.x1), y1: Math.min(lane.y1, ring.y1) }, keep, MIN_LANE_M);
@@ -197,8 +276,6 @@ function layCell(ground: CountrySide, col: number, row: number): CountryCell | n
       result.zones.push(zoneOf(piece, surface, null));
     }
   }
-  if (hasOpenEdge()) result.band = bandZonesIn(cell);
-  return result.zones.length || result.band.length ? result : null;
 }
 
 /**
@@ -225,19 +302,27 @@ function cellOf(ground: CountrySide, col: number, row: number): CountryCell | nu
  * @param visit called with each cell
  */
 export function eachCountryCell(box: Box, visit: (cell: CountryCell) => void): void {
-  const ground = current();
-  if (!ground) return;
-  const { ring, seed } = ground;
+  for (let ground = current(); ground; ground = ground.other) visitCells(ground, box, visit);
+}
+
+/**
+ * Visits the cells of one land that touch a box (its own rows only).
+ * @param ground the countryside
+ * @param box the world box, m
+ * @param visit called with each cell
+ */
+function visitCells(ground: CountrySide, box: Box, visit: (cell: CountryCell) => void): void {
+  const { ring, offX, offY } = ground;
   if (box.x1 < ring.x0 || box.x0 > ring.x1 || box.y1 < ring.y0 || box.y0 > ring.y1) return;
   const reach = Math.ceil(JITTER / 2) + 1;
-  const col0 = Math.floor(Math.max(box.x0, ring.x0) / PITCH_M) - reach;
-  const col1 = Math.floor(Math.min(box.x1, ring.x1) / PITCH_M) + reach;
-  const row0 = Math.floor(Math.max(box.y0, ring.y0) / PITCH_M) - reach;
-  const row1 = Math.floor(Math.min(box.y1, ring.y1) / PITCH_M) + reach;
+  const col0 = Math.floor((Math.max(box.x0, ring.x0) + offX) / PITCH_M) - reach;
+  const col1 = Math.floor((Math.min(box.x1, ring.x1) + offX) / PITCH_M) + reach;
+  const row0 = Math.floor((Math.max(box.y0, ring.y0) + offY) / PITCH_M) - reach;
+  const row1 = Math.floor((Math.min(box.y1, ring.y1) + offY) / PITCH_M) + reach;
   for (let col = col0; col <= col1; col++) {
-    if (lineAt(seed, col + 1) < box.x0 || lineAt(seed, col) > box.x1) continue;
-    for (let row = row0; row <= row1; row++) {
-      if (lineAt(seed + 77, row + 1) < box.y0 || lineAt(seed + 77, row) > box.y1) continue;
+    if (colLine(ground, col + 1) < box.x0 || colLine(ground, col) > box.x1) continue;
+    for (let row = Math.max(row0, ground.rowFrom); row <= Math.min(row1, ground.rowTo); row++) {
+      if (rowLine(ground, row + 1) < box.y0 || rowLine(ground, row) > box.y1) continue;
       const cell = cellOf(ground, col, row);
       if (cell) visit(cell);
     }
@@ -279,12 +364,100 @@ export function countryCellAt(x: number, y: number, out: CellAt = lastFound): Ce
     && y < out.y1) return out;
   const { ring, seed } = ground;
   if (x < ring.x0 || x > ring.x1 || y < ring.y0 || y > ring.y1) return null;
-  const col = lineBelow(seed, x), row = lineBelow(seed + 77, y);
+  const col = lineBelow(seed, x + ground.offX), row = lineBelow(seed + 77, y + ground.offY);
   out.cell = cellOf(ground, col, row);
-  out.x0 = lineAt(seed, col);
-  out.x1 = lineAt(seed, col + 1);
-  out.y0 = lineAt(seed + 77, row);
-  out.y1 = lineAt(seed + 77, row + 1);
+  out.x0 = colLine(ground, col);
+  out.x1 = colLine(ground, col + 1);
+  out.y0 = rowLine(ground, row);
+  out.y1 = rowLine(ground, row + 1);
   if (out === lastFound) lastGround = ground;
   return out;
+}
+
+/** @returns the land of the level now up (its frame, its fields), or null off */
+export const landNow = (): Land | null => current();
+
+/**
+ * Gives a level the frame it lies in: from now (it is up) or when it is next up, until it is left.
+ * @param levelId the level
+ * @param frame its place on the land
+ */
+export function giveFrame(levelId: string, frame: LandFrame): void {
+  given = { levelId, frame, isUp: false };
+  side = null;
+}
+
+/** @returns a box moved by dx, dy, m */
+const movedBox = (box: Box, dx: number, dy: number): Box => ({ x0: box.x0 + dx, y0: box.y0 + dy,
+  x1: box.x1 + dx, y1: box.y1 + dy });
+
+/**
+ * A land laid somewhere else in the world: the same fields, all moved.
+ * @param land the land
+ * @param dx how far east it is moved, m
+ * @param dy how far south, m
+ * @returns the moved land
+ */
+export function movedLand(land: Land, dx: number, dy: number): Land {
+  return { ...land, isAtFloor: false, offX: land.offX - dx, offY: land.offY - dy,
+    floor: movedBox(land.floor, dx, dy),
+    ring: movedBox(land.ring, dx, dy), near: movedBox(land.near, dx, dy),
+    keep: land.keep.map((box) => movedBox(box, dx, dy)),
+    base: { ...land.base, x: land.base.x + dx, y: land.base.y + dy }, cells: new Map() };
+}
+
+/** A lattice line across a land (between two rows of fields): its row, world y (m), lane or not. */
+export interface LandLine { row: number; y: number; isLane: boolean }
+
+/**
+ * The lattice lines across a land from a place on, the way the Story fly goes.
+ * @param land the land
+ * @param y world y, m
+ * @param way +1 north (y falls), -1 south
+ * @param count how many
+ * @returns the lines, the nearest first
+ */
+export function linesFrom(land: Land, y: number, way: number, count: number): LandLine[] {
+  const code = land.seed + 77, below = lineBelow(code, y + land.offY);
+  return Array.from({ length: count }, (unused, index) => {
+    const row = way > 0 ? below - index : below + 1 + index;
+    return { row, y: rowLine(land, row), isLane: isLane(code, row) };
+  });
+}
+
+/**
+ * Two lands of one seed joined at a line: the first up to its line, then the second from its own
+ * line on, in the second's place in the world. The two lines are both lanes or both not (the lane
+ * is laid by the field north of it).
+ * @param first the land flown over so far
+ * @param firstLine its line
+ * @param second the land flown to
+ * @param secondLine its line
+ * @param way +1 flying north (the second lies north of the line), -1 south
+ * @returns the joined land
+ */
+export function joinedLand(first: Land, firstLine: LandLine, second: Land, secondLine: LandLine,
+  way: number): Land {
+  const start = movedLand(first, first.offX - second.offX, secondLine.y - firstLine.y);
+  const base = { ...second.base, surface: SURFACES.grass, art: null };
+  if (way > 0) {
+    return { ...second, base, cells: new Map(), rowTo: secondLine.row - 1,
+      other: { ...start, rowFrom: firstLine.row } };
+  }
+  return { ...second, base, cells: new Map(), rowFrom: secondLine.row,
+    other: { ...start, rowTo: firstLine.row - 1 } };
+}
+
+/**
+ * Runs a painting with another land in place of the level's own (for that call only).
+ * @param land the land
+ * @param paint the painting
+ */
+export function withLand(land: Land, paint: () => void): void {
+  painted = land;
+  try {
+    paint();
+  } finally {
+    painted = null;
+  }
 }

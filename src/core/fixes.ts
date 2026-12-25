@@ -224,6 +224,11 @@ export const FIX = {
   // new level (game/handover.ts, hubscene.ts); the trip back goes to the menu track you left (still
   // built); off, the fly as it was
   flylive: atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?flyfields=1 (owner 12-25; needs ?flylive=1; docs/specs/story-fly.md): the Story fly crosses
+  // fields that never end: both levels lie on one land (world/countryside.ts frames), and pictures
+  // of that land, painted by the game itself, travel over the screen on the compositor while the
+  // level changes under them (game/flyfields.ts); off, the live fly as it was
+  flyfields: atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races

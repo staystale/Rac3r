@@ -259,6 +259,11 @@ export interface Shared {
   learnerShare?: number;
   demo: AiDriver | null; demoStill: number;
   hub?: boolean;   // ?storyhub: the Story hub scene is up, your vehicle parked (story/hubscene.ts)
+  // ?flyfields (game/flyfields.ts): called each frame before the draw while the Story fly moves the
+  // camera; its pictures cover the game (nothing is drawn); the race behind stands still
+  flyStep?: ((now: number) => void) | null;
+  flyCovers?: boolean;
+  flyHold?: boolean;
   demoHurt?: HurtEntry;   // the menu demo car, hurt (game/ai.ts stepAIInjury)
   autoDrv: AiDriver | null; autoStill: number;
   DEMO_LEVEL: string; DEMO_CAR: string; DEMO_AI: number; DEMO_DIFF: number;

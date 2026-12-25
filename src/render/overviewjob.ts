@@ -72,15 +72,16 @@ export function startOverviewJob(keys: { level: unknown; layout: number; s0: num
  * Paints the next band of a job.
  * @param job the job
  * @param paint paints a world rectangle into a fresh canvas
+ * @param bandPx the rows of a band
  */
-export function paintNextBand(job: OverviewJob, paint: PaintBand): void {
+export function paintNextBand(job: OverviewJob, paint: PaintBand, bandPx = BAND_PX): void {
   const pending = job.pictures.find((picture) => picture.rowsDone < picture.overview.c.height);
   if (!pending) {
     job.isDone = true;
     return;
   }
   const target = pending.overview.c, [left, top, right, bottom] = pending.rect;
-  const rowTo = Math.min(target.height, pending.rowsDone + BAND_PX);
+  const rowTo = Math.min(target.height, pending.rowsDone + bandPx);
   const metresPerRow = (bottom - top) / target.height;
   const band = paint(left, top + pending.rowsDone * metresPerRow, right,
     top + rowTo * metresPerRow, target.width);

@@ -7,7 +7,7 @@ import { addElement, addButton } from './widgets.ts';
 import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
-import { fallAway, rockIn } from './fly.ts';
+import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
 import { addCarTaps, followView, placeCarTaps, placeTap } from './homecartaps.ts';
@@ -60,7 +60,8 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
       hub.leave();
       markBackedOut();
       out();
-      rockIn(menu.root, hub.flyIn(-1), hub.flySlow);
+      holdAway(menu.root);
+      hub.flyIn(-1, (delayMs) => rockIn(menu.root, delayMs, hub.flySlow));
     });
   } };
   menu.storyOut = held.out;
@@ -101,7 +102,9 @@ function comeHome(menu: Menu, then: () => void, flies = true): void {
       standCars(menu);
       menu.root.className = '';
       then();
-      if (fromOutside) rockIn(menu.root, hub.flyIn(1), hub.flySlow);
+      if (!fromOutside) return;
+      holdAway(menu.root);
+      hub.flyIn(1, (delayMs) => rockIn(menu.root, delayMs, hub.flySlow));
     });
   };
   if (fromOutside) {
