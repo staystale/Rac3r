@@ -91,6 +91,31 @@ export function outsideAll(box: Box, keeps: Box[], least: number): Box | null {
 }
 
 /**
+ * All of a box outside some boxes, as rectangles (beside each of them, above it and below it).
+ * @param box the box
+ * @param keeps the boxes to stay out of
+ * @param least m a rectangle's sides are at least (smaller ones are left out)
+ * @param gap m between two rectangles that would touch
+ * @returns the rectangles
+ */
+export function outsideParts(box: Box, keeps: Box[], least: number, gap: number): Box[] {
+  let parts = [box];
+  for (const keep of keeps) {
+    parts = parts.flatMap((part) => {
+      const isApart = part.x1 <= keep.x0 || part.x0 >= keep.x1 || part.y1 <= keep.y0
+        || part.y0 >= keep.y1;
+      if (isApart) return [part];
+      const middle = { ...part, x0: part.x0 < keep.x0 ? keep.x0 + gap : part.x0,
+        x1: part.x1 > keep.x1 ? keep.x1 - gap : part.x1 };
+      return [{ ...part, x1: keep.x0 }, { ...part, x0: keep.x1 }, { ...middle, y1: keep.y0 },
+        { ...middle, y0: keep.y1 }]
+        .filter((piece) => piece.x1 - piece.x0 >= least && piece.y1 - piece.y0 >= least);
+    });
+  }
+  return parts;
+}
+
+/**
  * A box as a zone.
  * @param box the box
  * @param surface its surface

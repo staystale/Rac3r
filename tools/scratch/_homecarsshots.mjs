@@ -1,6 +1,7 @@
 // _homecarsshots.mjs - the Story home with N parked cars (?homecars): pictures with every tap area
 // outlined over its car, and where each tap box sits against the car's true place on the screen.
 // node tools/scratch/_homecarsshots.mjs <out dir> [counts, e.g. 1,6,12] [mix]
+// env: EXTRA=&x=1 more switches
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { ROSTER } from '../../src/cars.ts';
@@ -36,7 +37,7 @@ for (const [width, height] of [[390, 844], [844, 390]]) for (const count of COUN
   page.on('pageerror', (err) => errors.push(`${count} ${width}: ${err}`));
   page.on('console', (msg) => msg.type() === 'error' && console.log('console:', msg.text()));
   await page.goto(`${server.url}/?touch=1&story=1&storyhub=1&storybank=1&storymoney=1&homecars=1`
-    + `&menu=1&loadscreen=0&night=${NIGHT}`);
+    + `&menu=1&loadscreen=0&night=${NIGHT}${process.env.EXTRA || ''}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(2000);
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();

@@ -19,10 +19,10 @@ export const PUBLIC = { x: 190, halfM: 690, widthM: 7 };
 // its landing several hundred metres short of the home)
 export const FLOOR_HALF_X_M = 230, FLOOR_HALF_Y_M = 700;
 // ?flyfields: the endless fields come up to the park, so the floor is the park's own lawn, just
-// past its tree line (m); the public road is one of the land's lanes, m east (x): past what the
-// fly's highest view shows on the widest phone, so its ends never come into view
+// past its tree line (m); there is no public road: the exit road runs on, m east (x), past
+// what the fly's highest view shows on the widest phone, so its end never comes into view
 export const PARK_FLOOR: Rect = { x0: -100, x1: 114, y0: -84, y1: 84 };
-export const FAR_PUBLIC_X_M = 230;
+export const FAR_EXIT_X_M = 260;
 
 // m: a pitch's rows. A front strip (the vehicle's) lies next to the road, the caravan behind it
 export const FRONT_OFF_M = 7;   // the front strip's middle, off the road's centre line

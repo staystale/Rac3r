@@ -159,6 +159,7 @@ async function open(size, seed, query) {
     isMobile: true, hasTouch: true, deviceScaleFactor: Number(env.DPR) || 2 });
   await context.addInitScript(prepare, [STORE, seed, env.LEVEL || '']);
   const page = await context.newPage();
+  page.setDefaultTimeout(150000);   // (a busy PC)
   page.on('pageerror', (err) => errors.push(`${size}: ${err.stack || err}`));
   if (CPU > 1) {
     const client = await context.newCDPSession(page);

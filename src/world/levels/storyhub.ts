@@ -12,7 +12,7 @@ import { prepBumps } from '../terrain.ts';
 import { lineSteps } from './tcgeo.ts';
 import { fieldHedgeBeds, fieldTrees, fieldZones, hedgeBeds, neighbourBays, parkLamps, parkProps }
   from './storyhubdress.ts';
-import { FAR_PUBLIC_X_M, FLOOR_HALF_X_M, FLOOR_HALF_Y_M, PARK_FLOOR, EXIT, PUBLIC,
+import { FAR_EXIT_X_M, FLOOR_HALF_X_M, FLOOR_HALF_Y_M, PARK_FLOOR, EXIT, PUBLIC,
   SITE, ISLAND_Y, myPitch, siteRoad, southRowX, northRowX, islandRowX } from './storyhubmap.ts';
 import { FIX } from '../../core/fixes.ts';
 import type { Level, Lane, Paint, Zone, Cover, Barrier } from '../types.ts';
@@ -29,13 +29,15 @@ const KERB_COLOUR = '#c4c7cc';
 const box = (x: number, y: number, width: number, height: number): Paint =>
   ({ kind: 'box', x, y, w: width, h: height, lw: 0.14, tone: 0.8 });
 
-/** The roads other than the site road: the exit and the public road. */
+/** The roads other than the site road: the exit and (not with ?flyfields) the public road. */
 function lanes(): Lane[] {
-  const publicX = FIX.flyfields ? FAR_PUBLIC_X_M : PUBLIC.x;
+  // (one straight piece: the fields are cut back from each of its pieces in turn)
+  if (FIX.flyfields) return [{ pts: [[EXIT.fromX, EXIT.y], [FAR_EXIT_X_M, EXIT.y]],
+    width: EXIT.widthM, surface: SURFACES.tarmac }];
   return [
-    { pts: lineSteps([EXIT.fromX, EXIT.y], [publicX, EXIT.y], 2), width: EXIT.widthM,
+    { pts: lineSteps([EXIT.fromX, EXIT.y], [PUBLIC.x, EXIT.y], 2), width: EXIT.widthM,
       surface: SURFACES.tarmac },
-    { pts: lineSteps([publicX, -PUBLIC.halfM], [publicX, PUBLIC.halfM], 4),
+    { pts: lineSteps([PUBLIC.x, -PUBLIC.halfM], [PUBLIC.x, PUBLIC.halfM], 4),
       width: PUBLIC.widthM, surface: SURFACES.tarmac },
   ];
 }
