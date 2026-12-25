@@ -21,12 +21,12 @@ const server = await startServer(), browser = await launchBrowser({ args: ['--di
 const press = async (page, text) => {
   const button = page.locator('#menu button:visible', { hasText: text }).first();
   // (a plain click times out at double size: the software drawing is too slow for it)
-  await button.evaluate((el) => el.click(), null, { timeout: 20000 });
+  await button.evaluate((el) => el.click(), null, { timeout: 60000 });
   await page.waitForTimeout(1800);
 };
 const shot = (page, name) => page.screenshot({ path: OUT + name + '.png' });
 try {
-  for (const [width, height] of [[390, 844], [844, 390]]) {
+  for (const [width, height] of [[844, 390], [390, 844]]) {
     const tag = width < height ? 'tall' : 'wide';
     const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
       hasTouch: true, deviceScaleFactor: 2 });
@@ -77,7 +77,7 @@ try {
     await page.waitForTimeout(2500);
     console.log('main buttons', await page.locator('#menu button:visible').allInnerTexts());
     try {
-      await press(page, /GARAGE|TEST/);
+      await press(page, /^(TEST GARAGE|GARAGE|CARS)/);
       await shot(page, 'now-test0-' + tag);
       if (await page.locator('#menu button:visible', { hasText: /^TYRES/ }).count() === 0) {
         console.log('then', await page.locator('#menu button:visible').allInnerTexts());
