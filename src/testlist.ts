@@ -702,8 +702,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'together.' },
   { id: 'refurbfix2', added: '2026-12-25', name: 'Refurb fixes, batch 2',
     where: 'TEST MODE: Killder, any rally stage, Prescot Free; Story: Flogger',
-    try: 'Killder: tyre walls outside the two hairpins and the square, behind the bales. Stages: no '
-      + 'tape or flag through a bend board. Drive into water with a trailer: the splashes carry on. '
+    try: 'Killder: tyre walls outside both hairpins and the square, behind the bales. Stages: no '
+      + 'tape or flag through a bend board. Into water with a trailer: the splashes carry on. '
       + 'Flogger opens and scrolls quicker.',
     wrong: 'Tyres on the inside of a bend, a board on the road, a sound that never comes in.' },
   { id: 'refurbfix', added: '2026-12-24', name: 'Refurb fixes',
