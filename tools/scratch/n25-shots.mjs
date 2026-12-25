@@ -13,9 +13,10 @@ const context = await browser.newContext({ viewport: { width: 844, height: 390 }
 const page = await context.newPage();
 page.on('pageerror', (err) => errors.push(String(err)));
 page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
-await page.goto(`${server.url}/?pc=1&guide=0&menu=0&rules=0&loadscreen=0&moredrift=1&level=${LEVEL}`);
-await page.mouse.click(400, 200);
+await page.goto(`${server.url}/?pc=1&guide=0&menu=0&rules=0&loadscreen=0&moredrift=1`);
 await page.waitForFunction('window.__game', null, { timeout: 60000 });
+await page.waitForTimeout(1500);
+await page.evaluate((id) => window.__game.launch(id, 'drift-s13', { ai: 0 }), LEVEL);
 await page.waitForTimeout(3000);
 const place = async (name, dist, back, side) => {
   await page.evaluate(async ([distance, behind, offset]) => {
