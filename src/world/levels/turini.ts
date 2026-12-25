@@ -1,4 +1,4 @@
-// world/levels/turini.ts - COL DE TURINI (TODO 3c item 2: one famous WRC stage remade from
+// world/levels/turini.ts - COL DE TURINI (one famous WRC stage remade from
 // the map data as the venues are; the Monte-Carlo Rally's night stage). The real Route de Turini
 // (D 2566) from Moulinet up to the col, at half scale (the owner's rule for road stages): ~6 km,
 // 21 hairpins, a climb of ~390 m. The road is traced (tools/turinitrace.mjs -> venues/turini.ts:
