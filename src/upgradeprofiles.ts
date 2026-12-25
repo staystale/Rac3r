@@ -85,6 +85,10 @@ export const ASSIGNED: Record<string, string> = {
     citrone-see4 flabia-vrs hiyundai-i20c escourt-cossie pollo-gti6c
     civvic-tourer levvorg-gt avensiss-t27 emgee-six mershady-aye corolla-gr
     doge-dartt ordi-aye1 fyat-500abarth`),
+  // batch 19 chunk 7's road twins: the 2.0 kit cars' hatches, the turbo Group B cars, the 6R4
+  ...assign('HOTN', 'seat-ibiza6k escourt-rs2000z'),
+  ...assign('HOTT', 'delta-s4 pugoat-205t16 citrone-bx4tc'),
+  ...assign('SPORT', 'emgee-6r4'),
   ...assign('LITE', 'seven-420r aerial-atomm bak-monno lotuss-eleven mxfiver-na honder-ess2000'),
   ...assign('SPORT', `em3-e46 bmv-em5 nissun-350zed mershady-190e toyoter-emarrtoo
     smurt-roadstar vaxhaul-cavaleer novice-gte pugoat-405mi16 alpha-155ts nissun-primerah

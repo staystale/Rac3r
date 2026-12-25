@@ -89,6 +89,25 @@ export const BATCH18_PROFILES: Record<string, CarProfile> = {
   'fyat-500abarth': { len: 3.657, waist: 0.9, glass: [0.04, 0.7],
     roof: [[0, 0.55], [0.03, 1.0], [0.1, 1.42], [0.45, 1.5], [0.72, 1.05], [0.95, 0.74],
       [1, 0.5]] },
+  // the 2.0 kit cars' and Group B cars' road twins (batch 19 chunk 7)
+  'seat-ibiza6k': { len: 3.853, waist: 0.92, glass: [0.06, 0.68],
+    roof: [[0, 0.6], [0.02, 1.0], [0.08, 1.36], [0.2, 1.44], [0.52, 1.44], [0.7, 1.0],
+      [0.95, 0.78], [1, 0.55]] },
+  'escourt-rs2000z': { len: 4.04, waist: 0.92, glass: [0.1, 0.68],
+    roof: [[0, 0.65], [0.03, 1.0], [0.12, 1.3], [0.28, 1.42], [0.52, 1.42], [0.7, 1.0],
+      [0.95, 0.78], [1, 0.55]] },
+  'delta-s4': { len: 4.005, waist: 0.88, glass: [0.28, 0.66],
+    roof: [[0, 0.7], [0.05, 1.0], [0.2, 1.1], [0.36, 1.4], [0.5, 1.42], [0.66, 1.0],
+      [0.95, 0.72], [1, 0.5]] },
+  'pugoat-205t16': { len: 3.82, waist: 0.88, glass: [0.22, 0.66],
+    roof: [[0, 0.7], [0.04, 1.0], [0.18, 1.12], [0.3, 1.4], [0.5, 1.42], [0.66, 1.0],
+      [0.95, 0.74], [1, 0.52]] },
+  'emgee-6r4': { len: 3.657, waist: 0.88, glass: [0.2, 0.68],
+    roof: [[0, 0.7], [0.04, 1.0], [0.16, 1.15], [0.26, 1.42], [0.54, 1.5], [0.7, 1.05],
+      [0.95, 0.78], [1, 0.55]] },
+  'citrone-bx4tc': { len: 4.23, waist: 0.9, glass: [0.06, 0.68],
+    roof: [[0, 0.7], [0.03, 1.0], [0.1, 1.3], [0.14, 1.42], [0.44, 1.42], [0.6, 1.0],
+      [0.95, 0.74], [1, 0.52]] },
   'corolla-gr': { len: 4.37, waist: 0.9, glass: [0.08, 0.68],
     roof: [[0, 0.65], [0.02, 1.05], [0.1, 1.28], [0.2, 1.42], [0.52, 1.43], [0.7, 1.05],
       [0.95, 0.82], [1, 0.6]] },
@@ -142,6 +161,8 @@ export const BATCH18_SHADE: Record<string, Line[] | null> = {
   'pugoat-107': null, 'citrone-c1': null, 'renolt-twingo1': null,
   'renolt-cleo5': null, 'coarsa-f': null, 'fyat-500abarth': null,
   'renolt-cleo2': null,
+  'seat-ibiza6k': null, 'escourt-rs2000z': null, 'delta-s4': null,
+  'pugoat-205t16': null, 'emgee-6r4': null, 'citrone-bx4tc': null,
 };
 
 /** Where the race number panel sits on batch 18's bodies by kind (share of the length, side
@@ -156,4 +177,6 @@ export const BATCH18_SPOTS: Record<string, number[]> = {
   wrxsti: [0.36, 2], meggarnrs: [0.36, 2], aye1: [0.36, 2],
   pugoat107: [0.36, 2], c1: [0.36, 2], twingo1: [0.36, 2],
   cleo5: [0.36, 2], coarsaf: [0.36, 2], abarth500: [0.36, 2], cleo2: [0.36, 2],
+  ibiza6k: [0.36, 2], escortz: [0.38, 2], deltas4: [0.5, 2], t16: [0.5, 2],
+  m6r4: [0.5, 2], bx4tc: [0.38, 2],
 };

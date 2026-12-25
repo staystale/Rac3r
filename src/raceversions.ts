@@ -121,6 +121,15 @@ export const RACE_VERSIONS: Record<string, RaceVersion> = {
   'renolt-cleo2:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
   'coarsa-c:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
   'fyat-puntos16:kit': { tag: 'S1600', levels: [6, 7, 7, 7, 8] },
+  // batch 19 chunk 7: the 2.0 kit cars and the Group B cars (newcars34.ts)
+  'seat-ibiza6k:kit': { tag: 'KIT CAR', levels: [7, 7, 8, 7, 8] },
+  'renolt-cleo12:kit': { tag: 'MAXI', levels: [7, 7, 8, 7, 8] },
+  'pugoat-106:kit': { tag: 'MAXI', levels: [7, 7, 8, 7, 8] },
+  'escourt-rs2000z:kit': { tag: 'KIT CAR', levels: [7, 7, 8, 7, 8] },
+  'delta-s4:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
+  'pugoat-205t16:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
+  'emgee-6r4:groupb': { tag: 'GROUP B', levels: [7, 8, 8, 8, 8] },
+  'citrone-bx4tc:groupb': { tag: 'GROUP B', levels: [8, 8, 8, 8, 8] },
 };
 
 /**
