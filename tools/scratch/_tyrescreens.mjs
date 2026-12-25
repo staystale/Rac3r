@@ -131,7 +131,9 @@ const layoutProblems = (page) => page.evaluate(async () => {
 /** Goes from the main menu to Test's TYRES screen. */
 async function toTestTyres(page) {
   say('main menu', (await buttons2(page)).join(' / '));
-  await press(page, /^(TEST GARAGE|GARAGE|CARS)/);
+  await press(page, /^TEST MODE/);
+  say('test menu', (await buttons2(page)).join(' / '));
+  await press(page, /GARAGE|CARS/);
   if (await page.locator('#menu button:visible', { hasText: /^TYRES/ }).count() === 0) {
     await press(page, /GARAGE/);
   }
@@ -246,8 +248,11 @@ async function flows(page) {
   await step(page, 'shop: pick pricey tyre', () => until(page, /TOO DEAR/, 80));
   await step(page, 'shop: press too dear', () => press(page, /TOO DEAR/, '#menu .tpn.bot button.go'));
   await arrow(page, 1, -1);
-  await step(page, 'shop: buy (next tyre)', () => until(page, /^(BUY|NEW SET)/, 80)
-    .then(() => press(page, /^(BUY|NEW SET)/, '#menu .tpn.bot button.go')));
+  await step(page, 'shop: buy (next tyre)', async () => {
+    const found = await until(page, /^(BUY|NEW SET)/, 80);
+    if (!found) say('   no BUY found; buttons', (await buttons(page)).join(' / '));
+    else await press(page, /^(BUY|NEW SET)/, '#menu .tpn.bot button.go');
+  });
   await tab(page, /^USED/);
   await logNow(page, 'used: open');
   await step(page, 'used: buy', () => until(page, /^BUY/, 4).then(() => press(page, /^BUY/,
@@ -326,6 +331,63 @@ try {
     await page.waitForTimeout(800);
     await shot(page, 'wb-static');
     await page.context().close();
+  }
+  if (part === 'savesame') {
+    const page = await open(browser, server, store);
+    await toGarage(page);
+    const raw = () => page.evaluate(() => localStorage.getItem('carsim.story.v1'));
+    const rackOf2 = () => page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem(
+      'carsim.story.v1')).save.rack));
+    const stacks = () => page.evaluate(async () => {
+      const { game } = await import('/src/game/state.ts');
+      return game.cones.list.filter((obj) => obj.rack !== undefined).length;
+    });
+    const baseline = await raw(), baseRack = await rackOf2();
+    say('baseline rack sets', JSON.parse(baseRack).length, 'stacks at home', await stacks());
+    const look10 = async () => {
+      await press(page, /BUY TYRES/);
+      await waitScreen(page);
+      await page.waitForTimeout(2000);
+      for (let n = 0; n < 10; n++) await arrow(page, 1, 1);
+      say('  in the shop: stacks at home', await stacks(), '(the shop shows its list)');
+    };
+    await look10();
+    await press(page, /BACK/, '#menu .tpn.bot button');
+    await page.waitForTimeout(1500);
+    say('exit BACK: save byte-identical', (await raw()) === baseline, '| stacks', await stacks());
+    await press(page, /BUY TYRES/);
+    await waitScreen(page);
+    await page.waitForTimeout(1500);
+    for (let n = 0; n < 10; n++) await arrow(page, 1, 1);
+    await tab(page, /^USED/);
+    await tab(page, /^MY RACK|^RACK/);
+    await tab(page, /^SHOP/);
+    say('  after tabs: save raw identical', (await raw()) === baseline);
+    await page.evaluate(() => { document.querySelector('#menu').innerHTML = ''; });
+    await page.waitForTimeout(1500);
+    say('exit menu cleared (a launch or the main menu): save identical', (await raw()) === baseline,
+      '| stacks', await stacks());
+    await page.context().close();
+    const buyer = await open(browser, server, store);
+    await toGarage(buyer);
+    await press(buyer, /BUY TYRES/);
+    await waitScreen(buyer);
+    await buyer.waitForTimeout(1500);
+    await until(buyer, /^BUY/, 40);
+    const before = JSON.parse(await buyer.evaluate(() => localStorage.getItem('carsim.story.v1'))).save;
+    await press(buyer, /^BUY/, '#menu .tpn.bot button.go');
+    await buyer.waitForTimeout(1000);
+    const after = JSON.parse(await buyer.evaluate(() => localStorage.getItem('carsim.story.v1'))).save;
+    say('buy: money', before.money, '->', after.money, '| rack', before.rack.length, '->',
+      after.rack.length, '(the set replaced goes on the rack)');
+    await press(buyer, /BACK/, '#menu .tpn.bot button');
+    await buyer.waitForTimeout(1500);
+    const real = await buyer.evaluate(async () => {
+      const { game } = await import('/src/game/state.ts');
+      return game.cones.list.filter((obj) => obj.rack !== undefined).length;
+    });
+    say('after the buy and BACK: stacks at home', real, 'rack in save', after.rack.length);
+    await buyer.context().close();
   }
   if (part === 'steps') {
     const page = await open(browser, server, store);
