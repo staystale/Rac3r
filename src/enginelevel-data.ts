@@ -606,6 +606,12 @@ export const CAR_TRIM: Record<string, number> = {
   'coarsa-f': 0.4,
   'fyat-500abarth': 0.32,
   'renolt-cleo2': 0.21,
+  'seat-ibiza6k': -0.03,
+  'escourt-rs2000z': -0.03,
+  'delta-s4': -1,
+  'pugoat-205t16': 0.1,
+  'emgee-6r4': 1.31,
+  'citrone-bx4tc': -0.15,
 };
 export const CAR_IDLE_TRIM: Record<string, number> = {
   'hatch-fwd': 0.09,
@@ -855,4 +861,10 @@ export const CAR_IDLE_TRIM: Record<string, number> = {
   'coarsa-f': -0.09,
   'fyat-500abarth': 0.13,
   'renolt-cleo2': 0.13,
+  'seat-ibiza6k': 0.07,
+  'escourt-rs2000z': 0.1,
+  'delta-s4': 0.85,
+  'pugoat-205t16': 0.17,
+  'emgee-6r4': -1.32,
+  'citrone-bx4tc': 0.1,
 };
