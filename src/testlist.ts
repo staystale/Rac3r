@@ -18,7 +18,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A big jump in one step, or a race version at a different weight than before.' },
   { id: 'repgrid', added: '2026-12-25', name: 'Grid places by rep, and the pop-ups (?repgrid=1)',
     where: 'Story: a circuit, grass or rallycross round; a street race',
-    try: 'The front at low rep, near the back by 400. Street races: nearer the front again from 400, '
+    try: 'The front at low rep, near the back by 400. Street races: nearer the front from 400, '
       + 'back by 800. A pop-up tells you once at 100 and at 400 rep, in the menus.',
     wrong: 'A RETRY starting somewhere else, a pop-up twice or while driving.' },
   { id: 'elusive', added: '2026-12-25', name: 'Midnight Meetup, only at midnight (?elusive=1)',
