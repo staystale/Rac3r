@@ -9,6 +9,7 @@
 // before), past it the profile's spread carries on to 10. The Fiester's RX engine swap is the
 // game's own engine path, untouched.
 import { ROSTER } from './cars.ts';
+import { CAGE_LEVEL } from './carchassis.ts';
 import {
   levelModsToday, rallyLevels, rallyRowOf, stockLevels, hasRallyBox, RACE_BUILDS,
   LEVEL_MAX, type CarLevels, type LevelMods, type StatName,
@@ -93,10 +94,16 @@ function massAt(ref: string, levels: CarLevels, stock: CarLevels, profile: Upgra
   const stepShare = profile.strip / (LEVEL_MAX - stock.body);
   const rally = rallyLevels(ref), rallyRow = rallyRowOf(ref);
   const road = ROSTER.find((row) => row.id === roadIdOf(ref));
-  if (rally && rallyRow && road && rally.body > stock.body && levels.body >= rally.body) {
-    return (rallyRow.mass / road.mass) * (1 - stepShare * (levels.body - rally.body));
-  }
-  return 1 - stepShare * (levels.body - stock.body);
+  const stripped = 1 - stepShare * (levels.body - stock.body);
+  if (!rally || !rallyRow || !road || rally.body <= stock.body) return stripped;
+  const raceShare = rallyRow.mass / road.mass;
+  if (levels.body >= rally.body) return raceShare * (1 - stepShare * (levels.body - rally.body));
+  // (?cageweight: a race version heavier than the stripped road car - the cage, the wide shell -
+  // brings the extra in from the cage's level, in equal steps)
+  const cage = Math.max(CAGE_LEVEL, stock.body + 1);
+  const extra = raceShare - (1 - stepShare * (rally.body - stock.body));
+  if (!FIX.cageweight || levels.body < cage || extra <= 0) return stripped;
+  return stripped + extra * (levels.body - cage + 1) / (rally.body - cage + 1);
 }
 
 /**

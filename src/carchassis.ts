@@ -6,6 +6,7 @@
 // damageTaken (TOUGHNESS: a cage, seam welding, a spaceframe; damage.ts). Not the puncture chance:
 // punctures are QUALITY's alone (owner 11-30). At the car's stock levels every one is 1, except
 // TOUGHNESS: each car takes a hit by its own build (stockToughness), heavier taking less.
+import { FIX } from './core/fixes.ts';
 import { ROSTER, type Mods } from './cars.ts';
 import type { CarLevels } from './carlevels.ts';
 
@@ -30,6 +31,10 @@ const WORN_DAMPING = 0.8;
 // BODY'S WEIGHT: the share of its weight a level above stock strips (panels, glass, trim, sound
 // deadening); none below stock
 const STRIP_PER_LEVEL = 0.015;
+// ?cageweight: the BODY level the roll cage goes in at (upgradelooks.ts draws it from there; its
+// weight: upgradevariety.ts massAt), and what its stiffness gives the dampers (a proposal)
+export const CAGE_LEVEL = 4;
+const CAGE_DAMPING = 1.04;
 // BODY'S TOUGHNESS by level (index level - 1): the damage a hit does, against an everyday level-3
 // shell; 1-2 rust, a cage from 4, seam welding, a spaceframe at 8-10
 const DAMAGE_BY_LEVEL = [1.25, 1.1, 1, 0.92, 0.85, 0.78, 0.72, 0.66, 0.62, 0.58];
@@ -81,9 +86,11 @@ export function chassisMods(carId: string, levels: CarLevels | null,
   const grip = gripRatio > 1 ? 1 + SUSPENSION_GRIP_SHARE * (gripRatio - 1) : gripRatio;
   const bodyRatio = ladderAt(DAMAGE_BY_LEVEL, stock.body, levels.body,
     DAMAGE_BY_LEVEL[0] / DAMAGE_BY_LEVEL[2]);
+  const hasCage = FIX.cageweight && stock.body < CAGE_LEVEL && levels.body >= CAGE_LEVEL;
   return {
     gripLat: grip, gripLong: grip,
-    damping: ladderAt(DAMPING_BY_LEVEL, stock.suspension, levels.suspension, WORN_DAMPING),
+    damping: ladderAt(DAMPING_BY_LEVEL, stock.suspension, levels.suspension, WORN_DAMPING)
+      * (hasCage ? CAGE_DAMPING : 1),
     mass: 1 - STRIP_PER_LEVEL * Math.max(0, levels.body - stock.body),
     damageTaken: toughness * bodyRatio,
   };

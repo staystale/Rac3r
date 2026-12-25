@@ -12,6 +12,10 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'cageweight', added: '2026-12-25', name: 'Roll cage brings its weight (?cageweight=1)',
+    where: 'GARAGE, UPGRADES, BODY 4 and up on a Pollo 6R or Fyat 500',
+    try: 'The cage shows and the car gets heavier, tougher and a little stiffer, step by step.',
+    wrong: 'A big jump in one step, or a race version at a different weight than before.' },
   { id: 'elusive', added: '2026-12-25', name: 'Midnight Meetup, only at midnight (?elusive=1)',
     where: 'Story, EVENTS, STREET RACES, from 23:45 to 00:15 on the game clock',
     try: 'It heads the list, pays double, rivals rougher, upgraded as you are.',

@@ -45,6 +45,9 @@ owner set.)
 
 - PROGRESS IS EARNED. Better cars come from upgrades you buy or cars you buy; nothing changes by
   magic. Money comes from racing, never from a trick.
+- BUILDING A CAR UP IS REAL. It starts as a normal road car; you strip it out, then the roll cage goes
+  in (you see it) and brings some weight, less damage and a stiffer car. Weight may go up and down
+  on the way, but every step gives you something (12-25).
 - A STRUGGLE, NEVER A WALL. Homes are late and rare, but nothing is obstructive. When something
   unlocks you should be earning enough for it. Big grids mean less chance of coming last. Debt is
   always a choice, never an accident.
@@ -55,8 +58,8 @@ owner set.)
 - GENEROUS LATER. Everything costs money, so a player who does well is showered in it. Old races can
   be won again.
 - PAY FOLLOWS THE FIELD. Early on more of the field is paid; later fewer places are, the top more.
-- PEOPLE KNOW YOU. The better your rep and your results, the further back you start, unless there is
-  qualifying (12-25, to be built).
+- PEOPLE KNOW YOU. At the start you are put at the front of the grid, as a noob; by the end you are
+  pretty much always at the back, whatever your last results. Qualifying overrides it (12-25).
 - NOT ONE LINE. There is always a choice of what to do next, and every race is a little different.
 - MOMENTS. Some events are only on for a short time (Midnight Meetup): rarer, harder, better paid
   (12-25).
