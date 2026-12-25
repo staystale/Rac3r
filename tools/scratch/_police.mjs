@@ -669,6 +669,143 @@ function scenarioMoveOver() {
     + ` m), ${edged.size} in the nearside lane edged to the shoulder`);
 }
 
+/**
+ * MOVEOVER (?moveover=1, MOVEOVER=1): one road, one seed, SECONDS s of a 2-star chase with you
+ * carried up the shoulder at 150 km/h: the s a chasing police car is held up (a car of our way in
+ * its lane within 40 m ahead, it 3 m/s under its wanted speed), the cars it came up
+ * behind in their lane that moved a lane left or tucked 0.5 m (their own doing) by the time it passed, the
+ * oncoming cars that kept in 0.5 m as it passed, and the traffic cars / chasers hurt (damage +0.02).
+ */
+function runMoveOver(road, seed, seconds) {
+  // (every other dice the game throws seeded too, or two runs of one seed differ)
+  Math.random = mulberry(seed * 7919 + 1);
+  const world = warm(seed, road, 95);
+  keepClean(world);
+  world.carry = 150 / 3.6;
+  world.heat.stars = 2;
+  const sums = { chase: 0, held: 0, closed: 0, clear: 0, tucked: 0, oncoming: 0, oncomingTucked: 0,
+    hurtTraffic: 0, hurtChaser: 0 };
+  const pairs = new Map(), dmg = new Map();
+  run(world, seconds, (each) => {
+    each.heat.escapeT = 0;
+    // (the police always send: the dice that may refuse are the scenery's, not under test)
+    each.orders.isGranted ??= true;
+    const cops = chasers(each).filter((cop) => cop.car.blues && !cop.police.angry);
+    if (cops.length) sums.chase += DT;
+    for (const cop of cops) {
+      const lead = each.traffic.list.some((slot) => !slot.parked && !slot.police
+        && (slot.dir ?? 1) > 0 && slot.s - cop.s > 0 && slot.s - cop.s < 40
+        && Math.abs(slot.off - cop.off) < 2.3);
+      if (lead && cop.vAl < cop.vWant - 3) sums.held += DT;
+    }
+    for (const slot of each.traffic.list) {
+      if (slot.parked) continue;
+      const was = dmg.get(slot) ?? hurt(slot.car);
+      dmg.set(slot, hurt(slot.car));
+      if (hurt(slot.car) - was > 0.02) sums[slot.police ? 'hurtChaser' : 'hurtTraffic']++;
+      if (slot.police) continue;
+      for (const cop of cops) {
+        const gap = slot.s - cop.s, last = (pairs.get(cop) ?? new Map()).get(slot);
+        if (!pairs.has(cop)) pairs.set(cop, new Map());
+        const save = (value) => pairs.get(cop).set(slot, value);
+        if ((slot.dir ?? 1) < 0) {
+          if (level._hw.geo.median == null && last?.gap > 0 && gap <= 0
+            && Math.abs(cop.s - slot.s) < 30) {
+            sums.oncoming++;
+            if ((slot.edge ?? 0) > 0.5) sums.oncomingTucked++;
+          }
+          save({ gap });
+          continue;
+        }
+        const exposed = gap > 0 && gap < 150 && Math.abs(cop.off - slot.off) < 2.6
+          && cop.vAl > slot.vAl;
+        if (last?.exposed && gap <= 0 && last.gap > 0) {
+          sums.closed++;
+          // (the car's own doing: a lane left of where it was, or edged 0.5 m to the nearside)
+          if (slot.lane < last.lane0 || slot.laneT < last.lane0) sums.clear++;
+          else if ((slot.edge ?? 0) < -0.5) sums.tucked++;
+        }
+        save({ gap, exposed: exposed || (last?.exposed && gap > 0),
+          lane0: last?.exposed ? last.lane0 : slot.lane });
+      }
+    }
+  });
+  return sums;
+}
+
+function scenarioMoveOverNumbers() {
+  const seconds = +(process.env.SECONDS || 90);
+  console.log('MOVEOVER ' + (process.env.MOVEOVER === '1' ? 'ON' : 'OFF') + ' (' + seconds
+    + ' s a run, a 2-star chase, you carried at 150 km/h, traffic 0.6):');
+  for (const road of (process.env.ROADS || 'motorway,dual,twisty').split(','))
+    for (const seed of SEEDS) {
+      const sums = runMoveOver(road, seed, seconds);
+      say(road + ' ' + seed, 'chase ' + sums.chase.toFixed(0) + ' s, held up ' + sums.held.toFixed(1)
+        + ' s; cars passed by a chaser from behind in their lane ' + sums.closed + ': moved a lane left '
+        + sums.clear + ', tucked in ' + sums.tucked + ', stayed in its way '
+        + (sums.closed - sums.clear - sums.tucked) + '; oncoming passed ' + sums.oncoming
+        + ', kept in ' + sums.oncomingTucked + '; hurt: traffic ' + sums.hurtTraffic + ', chaser '
+        + sums.hurtChaser);
+    }
+}
+if (PART === 'moveover') scenarioMoveOverNumbers();
+
+/**
+ * DRUNK: do the police go after a drunk driver? A police car cruising beside a car with each drunk
+ * level (slight, very, asleep) for SECONDS s at 95 km/h: its stars, the offences, the widest it
+ * swung off its lane's line, and whether a chaser was sent after it.
+ */
+async function scenarioDrunk() {
+  const { newQuirk } = await import('../../src/ai/trafficQuirk.ts');
+  const seconds = +(process.env.SECONDS || 60), trials = +(process.env.TRIALS || 4);
+  for (const [name, mix] of [['sober', null], ['slight', [1, 0, 0]], ['very', [0, 1, 0]], ['asleep', [0, 0, 1]]]) {
+    const rows = [];
+    for (let trial = 0; trial < trials; trial++) {
+      const world = warm(4242 + trial, 'motorway', 95);
+      keepClean(world);
+      world.heat.stars = 0;
+      const slot = placeCar(world, 25, 95, 1);
+      if (mix) {
+        slot.quirk = newQuirk(mulberry(trial + 1), 'drift', mix);
+        slot.quirk.clock = 5;
+      }
+      // (placed, it is a jump the heat reads as a lane change: let that pass, clear it, then the
+      // police car comes alongside)
+      run(world, 3);
+      const first = heatOf(world.orders, slot.car);
+      if (first) Object.assign(first, { stars: 0, sent: 0, escapeT: 0 });
+      if (first) first.offences.length = 0;
+      world.orders.owed = 0;
+      const cop = placePolice(world, 40, 95, 0);
+      let widest = 0, chased = false, hit = 0, maxStars = 0, lanes = 0, lastLane = slot.lane;
+      const seen = new Set();
+      const before = hurt(slot.car);
+      run(world, seconds, (each) => {
+        if (slot.lane === lastLane && slot.laneT === slot.lane)
+          widest = Math.max(widest, Math.abs(slot.off - slot.laneOff));
+        if (slot.lane !== lastLane) lanes++;
+        lastLane = slot.lane;
+        const now = heatOf(each.orders, slot.car);
+        if (now) {
+          if (now.stars > maxStars && process.env.DEBUG) console.log('   first star', name,
+            trial, each.time.toFixed(1), 'off', slot.off.toFixed(2), 'laneOff', slot.laneOff.toFixed(2),
+            'lane', slot.lane, slot.laneT, 'ind', slot.car.indicator, 'cop dist', Math.hypot(
+              cop.car.x - slot.car.x, cop.car.y - slot.car.y).toFixed(0), now.offences.join());
+          maxStars = Math.max(maxStars, now.stars);
+          for (const kind of now.offences) seen.add(kind);
+        }
+        if (chasers(each).some((chaser) => chaser.police.target === slot.car)) chased = true;
+        hit = hurt(slot.car) - before;
+        cop.vWant = 95 / 3.6;
+      });
+      rows.push(`stars ${maxStars} [${[...seen].join(',')}] lane changes ${lanes} swing ${widest.toFixed(1)} m`
+        + `${chased ? ' CHASED' : ''}${hit > 0.02 ? ' hurt' : ''}`);
+    }
+    say('drunk ' + name, rows.join(' | '));
+  }
+}
+if (PART === 'drunk') await scenarioDrunk();
+
 /** The car a flash now goes to (as ai/trafficYield.ts flashTarget): nearest ahead in your lane. */
 function flashedCar(world) {
   const here = level._hw.q;

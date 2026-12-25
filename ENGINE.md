@@ -837,6 +837,21 @@ the drawing reads it), a FLICKERING headlight - yours or a racer's (its `_hwf`) 
 each FLASH_S as a hand flash does, each driver's flashes counted on their own (`flashBy`), and
 your lights cannot flash with no working headlight. Racers are never flashed. The walkthrough's
 FLASH THEM card. `tools/scratch/_lampflash.mjs`.
+MAKING WAY (`?moveover=1`, `ai/trafficYield.ts`): `isMakeWayVehicle` says which vehicle the others
+make way for (a police car chasing with its blues on; an ambulance or fire engine plugs in there).
+Switch on: a car of our way notices one closing up behind it in its lane at its closing speed x 7 s
+(90-260 m, not a fixed 90 m); `attentionOf` (existing traits only) scales that for a slightly drunk
+driver (0.5), a very drunk one (0.3) and a hesitant one (0.6), and an asleep one never notices.
+With a lane on its left blocked (the `laneClear` window) `wayPace`, re-chosen every 0.5 s, times
+easing off to 0.8 of its speed against speeding up to 1.15 of it and takes the sooner; a quick driver
+weighs the speed-up at 0.6 of its time, a lorry, a tow, a drunk or a hesitant driver never speeds up,
+and a speed-up must not meet the car ahead within 3 s (it is a boost on the cruise speed in
+`speedTarget`, so the following law still caps it). In the nearside lane of a road with under 2 m of
+hard shoulder it keeps 0.9 of its speed and `edgeOver` tucks it up to 0.8 m toward its nearside,
+never past 0.1 m of its lane limit (the edge is carried by the kinematic cars too). An oncoming car
+on a two-way road (no central reservation) does the same toward its own nearside (`tuckOncoming`).
+Flashing and the chase are unchanged; switch off: the old 90 m, the flashed car's own easing off.
+`tools/scratch/_police.mjs` PART=moveover (`MOVEOVER=1` for on) and PART=drunk.
 A RACER AT A TRAFFIC WALL FLASHES (the default since 11-29; the wall moves' step 1): a racer on
 the endless road boxed below its plan behind traffic (`ai/wallMoves.ts stepWalled`: the gap
 picker's boxed cap holding it) for `WALL_WAIT_S` (3 s) x (1.5 - risk) asks for a flash, again
