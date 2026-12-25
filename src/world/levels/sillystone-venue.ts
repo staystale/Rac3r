@@ -38,7 +38,7 @@ export const SILLYSTONE_SPEC: VenueSpec = {
   // paddock buildings (their boxes at our scale) - left out, its top laid back by hand to join the
   // two roads that met it there; a farm track cut short by the map's reach (the road it left
   // carried into the car park beside it) and an access road doubling the one beside it left out
-  finish: { drop: [[-280, -450], [19, -563], [136.6, 42.2], [-2, -466], [128, 72]],
+  finish: { drop: [[-280, -450], [136.6, 42.2], [128, 72]],
     roads: [{ pts: [[-398, -529], [-394, -545], [-384, -562], [-369, -577], [-352, -588],
       [-338, -593], [-330, -590], [-326, -582]] }, { pts: [[-283, -259], [-282, -265]] },
     { pts: [[-4, -463], [8, -457]] }] },

@@ -198,7 +198,7 @@ async function streetrun() {
 async function zand() { await race('zandvoort'); }
 async function race(track = 'brands-snatch-indy') {
   const { context, page } = await open({}, { width: 844, height: 390 });
-  await page.evaluate((id) => { const { menu } = window.__game; menu.hide(); menu.api.launch(id, 'hatch-fwd', { ai: 9, laps: 2 }); }, track);
+  await page.evaluate((id) => { window.__game.menu.hide(); window.__game.launch(id, 'hatch-fwd', { ai: 9, laps: 2 }); }, track);
   await page.waitForTimeout(12000); await shot(page, 'c1-grid');
   await drive(page);
   for (let step = 0; step < 120; step++) {
