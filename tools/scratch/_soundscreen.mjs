@@ -15,7 +15,11 @@ for (const [width, height, tag] of [[390, 660, 'tall'], [844, 340, 'wide']]) {
     .find((one) => one.textContent.startsWith(text))?.click(), word);
   await press('SETTINGS');
   await page.waitForTimeout(700);
-  await press('SOUND');
+  for (let tries = 0; tries < 20 && !(await page.locator('#menu input[type=range]').count());
+    tries++) {
+    await page.waitForTimeout(700);
+    await press('SOUND');
+  }
   await page.waitForTimeout(700);
   await page.screenshot({ path: `tools/scratch/playtest/sound-${tag}.png` });
   const sliders = page.locator('#menu input[type=range]');
