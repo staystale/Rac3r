@@ -11,7 +11,7 @@ import { seededRandom } from './storyday.ts';
 /** What kind of race asks. */
 export type GridKind = 'lower' | 'ladder' | 'street';
 
-// PROPOSED, with the owner: rep from an up the ladder event's opening to near its back; the rep a
+// (agreed by the owner 12-25) rep from an up the ladder event's opening to near its back; the rep a
 // street race is near the back again at, and where on the grid its second climb begins (a share)
 const LADDER_CLIMB = 200, STREET_BACK = 800, STREET_AGAIN = 0.3;
 // "near the back": this share down the grid; how far one race strays from the line, each way

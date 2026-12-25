@@ -9,6 +9,7 @@
 - [ ] ROLL CAGE WEIGHT (testlist cageweight): BODY 4 and up on a Pollo 6R
 - [ ] TRAFFIC MAKES WAY (testlist moveover): a police chase on a motorway, a dual carriageway and the single-lane road; police after a weaving drunk
 - [ ] EVENTS MENU (testlist storyevents): by rep, greyed bigger events, NO SUITABLE CAR, the cups; the MOVING UP pop-up at 100 rep
+- [ ] GRID PLACES (testlist repgrid): the front at low rep, near the back by 400; street races nearer the front again at 400
 - [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
 - [ ] DRIFT SCORE: only sliding scores now (testlist driftscore)
 - [ ] STORY CHAMPIONSHIPS (testlist storyevents, needs ards=1 on the link until the ARDS test is built): enter a series, race it round by round
@@ -62,7 +63,7 @@ verdicts) is in `TODO-DONE.md` and git; the owner's rules, decisions and lessons
 - NOW (12-25 evening): MERGED and fully checked at 04af2e0fa: tyre rack, shop and home taps (?tyrescreens), the fly over fields (?flyfields), Midnight Meetup (?elusive), the roll cage weight (?cageweight), launchers for every event kind but parking and drift, the refurb's tidy. On top: cups and best / last results on events (story/eventsave.ts, menu/trophy.ts).
 - THE LINK: the owner waits for ONE link with everything. Served is still 7b3dd323a. Before sending: the race-through with the link's switches (tools/scratch/_eventkinds.mjs, RAC3R_QUERY; HELD_WIDE=1 sideways, PAST=1 cups), full verify of the final commit, then serve, a new tunnel, the whole test list; ask about the fly's length.
 - WORKER: n25-ards builds the ARDS test (?ardstest: £150, 25 rep). n25-yield is merged (?moveover), with police going after weaving drunks added (5 of 12 drunks chased, no sober driver).
-- WITH THE OWNER: the grid figures (NOTES OWNER 12-25 TWO STAGES OF THE CAREER). The rule is BUILT behind ?repgrid (story/gridplace.ts; championship rounds and street races), off the link until the yes; then repgrid=1 also turns on the 400 rep pop-up. After it: the street races' step up in rivals and traffic at 400, measured, figures to the owner first.
+- GRID PLACES AGREED 12-25 and on the link (?repgrid; story/gridplace.ts; it also turns on the 400 rep pop-up). NEXT on it: the street races' step up in rivals, traffic, litter and length at 400: measure first, figures to the owner before any change.
 - NEXT, in order: (1) the link; (2) GitHub by the NOTES routine; (3) upgraded AI for all street races and championships (measure, figures to the owner); (4) the pass round (branch worker/n25-pass, b9b8da071: passed switches become the default); (5) code map, Notion re-check; (6) the ARDS TEST; (7) the off-road test hill; (8) the advanced licence; (9) drift tracks, the 33 cars, short climbs; (10) more championship steps; (11) the emergency services (plan first).
 - DRIFT TRACKS, AGREED 12-25 (build after the ARDS test): Knobhill "The Hill" (Duffus Dip, Leslie's, Scotsman) and Fuji part-reversed (300R to past Coca-Cola corner; a new venue) make 5 with Ebisoo, Mayhem and Slidden; more after that. NO ovals, nothing banked.
 - WAITING ON THE OWNER: the tests at the top of this file; Zandvroom's banking (the field rubs more: numbers in the roundup doc); lorry / van / bus shares in the LOTS OF events; itch only when asked.

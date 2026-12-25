@@ -16,6 +16,11 @@ export const TEST_LIST: TestEntry[] = [
     where: 'GARAGE, UPGRADES, BODY 4 and up on a Pollo 6R or Fyat 500',
     try: 'The cage shows and the car gets heavier, tougher and a little stiffer, step by step.',
     wrong: 'A big jump in one step, or a race version at a different weight than before.' },
+  { id: 'repgrid', added: '2026-12-25', name: 'Grid places by rep, and the pop-ups (?repgrid=1)',
+    where: 'Story: a circuit, grass or rallycross round; a street race',
+    try: 'The front at low rep, near the back by 400. Street races: nearer the front again from 400, '
+      + 'back by 800. A pop-up tells you once at 100 and at 400 rep, in the menus.',
+    wrong: 'A RETRY starting somewhere else, a pop-up twice or while driving.' },
   { id: 'elusive', added: '2026-12-25', name: 'Midnight Meetup, only at midnight (?elusive=1)',
     where: 'Story, EVENTS, STREET RACES, from 23:45 to 00:15 on the game clock',
     try: 'It heads the list, pays double, rivals rougher, upgraded as you are.',
@@ -30,8 +35,7 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Drive a run gripping round neatly, then one with real slides through the bends. Try an '
       + 'ordinary road car too: it may enter.',
     wrong: 'Points for a clean lap with no slides, or a well drifted run scoring little.' },
-  {
-    id: 'climbdriftcars', added: '2026-12-25',
+  { id: 'climbdriftcars', added: '2026-12-25',
     name: 'Batch 19: hill climb Unlimited ten cars, Drift Pro twelve, seven new cars',
     where: 'Test mode: GARAGE, CLASS HILL CLIMB, TYPE UNLIMITED; CLASS DRIFT, TYPE PRO; the new '
       + 'road cars in CLASS ROAD (GT86, S14, RX-8 in Sports, S550 in Muscle, Escoodo in SUV)',
@@ -42,16 +46,14 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A car out of the pixel style, a hill climb car with no big wing at its race levels, a '
       + 'drift car that cannot hold a drift, a car far off the others in pace, or any older car '
       + 'that drives or looks different.' },
-  {
-    id: 'getawaylead', added: '2026-12-25',
+  { id: 'getawaylead', added: '2026-12-25',
     name: 'Winning early on the highway needs a bigger lead (150 m)',
     where: 'Any highway race against AI: Story STREET RACES, or Test mode, HIGHWAY, VS AI',
     try: 'Pull away from everyone: the green PULLING AWAY count starts only once the nearest rival '
       + 'is 150 m behind (before: as soon as they were off the screen).',
     wrong: 'The count starting while a rival is just off the screen, or never starting when you '
       + 'are far ahead. Say if 150 m is still too easy or too hard.' },
-  {
-    id: 'rallyclubcars', added: '2026-12-25',
+  { id: 'rallyclubcars', added: '2026-12-25',
     name: 'New rally cars: Junior Rally, Rally4 / R2, Kit car, Group B (23 cars)',
     where: 'Test mode: GARAGE, CLASS RALLY, TYPE JUNIOR RALLY (four cars), RALLY4 / R2 (twelve), '
       + 'KIT CAR 1.5-1.6 L (seven), KIT CAR 2.0 L (eight), GROUP B (nine); the new road cars in '
@@ -217,8 +219,7 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &hwnonum=1: a HIGHWAY race with AI',
     try: 'Race on the highway: the AI cars have no race number on them, the same as your car. On '
       + 'a circuit or stage the AI still wear their numbers.',
-    wrong: 'A number on an AI car on the highway, or numbers missing in an organised race.',
-  },
+    wrong: 'A number on an AI car on the highway, or numbers missing in an organised race.' },
   { id: 'flogger2', added: '2026-12-21',
     name: 'Flogger step 2: own several cars, SELL, TEST DRIVE',
     where: 'Test link + &story=1&storyhub=1&storybank=1&flogger=1: STORY, BUY & SELL',
@@ -227,8 +228,7 @@ export const TEST_LIST: TestEntry[] = [
       + '"Flogger sale" line and the car goes. TEST DRIVE: the endless highway in that car, wreck '
       + 'it, HOME comes back to the advert, nothing kept.',
     wrong: 'Test mode\'s car in the Story garage, money not matching, a sold car still at home, a '
-      + 'test drive that costs money, wears tyres or changes your car, a clipped strip.',
-  },
+      + 'test drive that costs money, wears tyres or changes your car, a clipped strip.' },
   { id: 'wrcclass', added: '2026-12-21',
     name: 'The WRC class: twelve WRC cars (batch 18 chunk 1), six with new road twins',
     where: 'Test mode: GARAGE, CLASS RALLY, TYPE WRC (twelve cars), or the six road twins in '
@@ -242,8 +242,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A WRC car that looks like another car or a sprite out of the game\'s pixel style, a '
       + 'class with other cars in it, a car listed twice in one class, a field of mixed classes, '
       + 'a WRC car that is slower than a Rally2 car, a pick that jumps to another version of the '
-      + 'car, a pit or fuel change, or any older car that drives or looks different.',
-  },
+      + 'car, a pit or fuel change, or any older car that drives or looks different.' },
   { id: 'testgrounds2', added: '2026-12-21',
     name: 'Bigger test grounds: every surface and object in the Bowling Alley, a huge Rough Patch',
     where: 'Test link + &testgrounds2=1: TEST MODE > TEST GROUNDS > SURFACE BOWLING ALLEY and '
@@ -253,8 +252,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'grass, mud, sand, gravel, dirt, salt and snow; a sign at each hill and dip shows its '
       + 'height in metres.',
     wrong: 'A surface or kind with no lane, a label on the wrong thing, a sign that does not '
-      + 'match the hill, a solid in the way of a lane, the level slow or stuttering.',
-  },
+      + 'match the hill, a solid in the way of a lane, the level slow or stuttering.' },
   { id: 'flogger', added: '2026-12-21',
     name: 'Story FLOGGER: buy a used car from the swiped adverts',
     where: 'Test link + &story=1&storyhub=1&storybank=1&flogger=1: STORY, then BUY & SELL '
@@ -268,8 +266,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A swipe that jams the page scroll or fires by accident, text cut off or overlapping on '
       + 'a phone either way up, a button under 44 px, money not matching the sums, no BANK line, '
       + 'the car missing from the pitch, the adverts changing on every visit, anything different '
-      + 'without the switch.',
-  },
+      + 'without the switch.' },
   { id: 'sponsorboards', added: '2026-12-21',
     name: 'Sponsor boards: the trackside adverts show the approved sponsors\' board art',
     where: 'Any link + &sponsorboards=1: a rally stage, a circuit with a venue, the endless road',
@@ -278,8 +275,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'they are. Look at a board on a bend: it should be smooth, not speckled.',
     wrong: 'A board blank or the plain label where an advert should be, a sponsor name that '
       + 'changes between visits, speckle on a slanted board, a slower frame rate, anything '
-      + 'different without the switch.',
-  },
+      + 'different without the switch.' },
   { id: 'storybank', added: '2026-12-21',
     name: 'Story bank: BARCLUNKS, your payments and loans',
     where: 'Test link + &story=1&storyhub=1&storybank=1: STORY, then BANK on the home',
@@ -290,8 +286,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'EARLY greys out until you can afford it. Prizes do not repay it yet (no prizes yet).',
     wrong: 'Text cut off or overlapping on a phone either way up, a button under 44 px, the '
       + 'loan figure in the strip not matching, two loans at once, anything that looks like a '
-      + 'real bank, anything different without the switch.',
-  },
+      + 'real bank, anything different without the switch.' },
   { id: 'storymoney', added: '2026-12-22',
     name: 'Story garage buys: parts and tyres cost money, are kept on the car, sell back',
     where: 'Test link + &story=1&storyhub=1&storybank=1&storymoney=1: STORY, GARAGE, UPGRADES',
@@ -315,10 +310,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'on a phone either way up, a highway run in another car than yours, wear that does not '
       + 'carry to the next run, a pay or rep that is wrong or paid twice, the '
       + 'offer changing on a reload, a stack in the car\'s way or on the road, a stack count that '
-      + 'differs from the rack, anything different without the switch.',
-  },
-  {
-    id: 'storyevents',
+      + 'differs from the rack, anything different without the switch.' },
+  { id: 'storyevents',
     added: '2026-12-24', name: 'Story roads by rep, street race classes, the events list',
     where: 'Test link + &story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&storyevents=1',
     try: 'First run: the countryside INTERSTATE. Early offers mostly INTERSTATE, some MOTORWAY; '
@@ -331,8 +324,7 @@ export const TEST_LIST: TestEntry[] = [
       + '2 at half pay. A top-3 finish puts a cup on the event, with your best and last finish. '
       + 'TRACK DAY: pick a track; PAUSE > HOME bills the damage.',
     wrong: 'An early hard run with heavy traffic, GT or F1 asked at low rep, clipped event text, '
-      + 'an offer changing on a reload, anything different without the switch.',
-  },
+      + 'an offer changing on a reload, anything different without the switch.' },
   { id: 'moveover', added: '2026-12-25', name: 'Traffic makes way for police',
     where: 'Test link + &moveover=1, any highway, 2 stars', try: 'Cars ahead of police ease off '
       + 'or speed up for a gap on the left or tuck in; oncoming cars keep in. They chase drunks.',
@@ -348,8 +340,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'changes). Watch the road: the choice shows in who is on it and how they drive.',
     wrong: 'A button that does nothing, text cut off or overlapping on a phone either way up, a '
       + 'drifting car you cannot read or avoid, traffic crashing into itself, any change with '
-      + 'both on TODAY\'S or without the switch.',
-  },
+      + 'both on TODAY\'S or without the switch.' },
   { id: 'trafficlife', added: '2026-12-22',
     name: 'Highway traffic shifts with the hour and the season',
     where: 'Test link + &trafficlife=1: any highway (START HOUR in the setup picks the time)',
@@ -370,8 +361,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'bends too; on a circuit they stay clear of the buttons and the pedals as you steer.',
     wrong: 'Any part of the car or its trailer under a button, a panel or a pedal, a car that '
       + 'sits to one side on the highway, the view jerking or zooming oddly as a bend comes, '
-      + 'anything different with the switch off.',
-  },
+      + 'anything different with the switch off.' },
   { id: 'storyhub', added: '2026-12-22',
     name: 'Story hub: YOUR HOME, a caravan on a holiday park, and the fly there over real scenery',
     where: 'Test link + &story=1&storyhub=1: STORY (start a new one, then it lands at home)',
@@ -392,8 +382,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'of the race track, the scenery moving at a different speed from the track, a stutter, '
       + 'the menu pieces fading instead of sliding, the move too short to follow, '
       + 'text overlapping or off the screen, the car '
-      + 'moving by itself, the menu hiding the pitch, anything different without the switch.',
-  },
+      + 'moving by itself, the menu hiding the pitch, anything different without the switch.' },
   { id: 'flylive', added: '2026-12-22',
     name: 'The Story fly over the live game',
     where: 'Test link + &story=1&storyhub=1&flylive=1: STORY, then MAIN MENU from the home',
@@ -407,8 +396,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the old view stopping dead before it fades, a grey or black edge, blur, a loading pause, '
       + 'blocky blurred ground tiles before the landing sharpens, the day or the weather changing '
       + 'on the way, the countryside in a race looking odd at the edge, anything different without '
-      + 'the switch.',
-  },
+      + 'the switch.' },
   { id: 'compassfinish', added: '2026-12-21',
     name: 'Dakar compass: after the last gate it points to the finish line',
     where: 'Test link + &compassfinish=1: any Dakar stage',
@@ -416,8 +404,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'the finish line and follows it until you cross. Before that it points to the next '
       + 'gate as now.',
     wrong: 'The needle gone or frozen after the last gate, pointing somewhere other than the '
-      + 'finish, still showing after the finish, or a gate skipped by the needle.',
-  },
+      + 'finish, still showing after the finish, or a gate skipped by the needle.' },
   { id: 'albertpark', added: '2026-12-21',
     name: 'Albert Spark: the Albert Park street circuit round the lake at 1/2 (2.6 km), walls '
       + 'close to the road, gravel at the slow corners',
@@ -428,8 +415,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'park trees and the stands.',
     wrong: 'A barrier across the road, a car stuck or leaving the road at the same spot every '
       + 'lap, trees or stands on the road, the lake across the road, the pit lane not joining '
-      + 'the track, anything different with the switch off.',
-  },
+      + 'the track, anything different with the switch off.' },
   { id: 'hwcards', added: '2026-12-20',
     name: 'Endless roads: all 15 road cards are hand-made pictures, no painted fallback',
     where: 'Test link + &hwcards=1: TEST MODE > ENDLESS ROADS, open each of the 3 sceneries; also '
@@ -440,8 +426,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'No car in any picture. The picture is there on the first frame.',
     wrong: 'A card that shows the wrong road (lanes, walls, median), a plain dark card with only '
       + 'its name (picture failed), a flash of a painted road before the picture, a different '
-      + 'card size or shifted text, anything different with the switch off.',
-  },
+      + 'card size or shifted text, anything different with the switch off.' },
   { id: 'pitsall', added: '2026-12-22',
     name: 'Pit stops for a long bus or rig (box rule, boxes it lies across, portrait menu)',
     where: 'Test link + &pitsall=1: a venue with a pit lane (Brands Snatch), PIT STOPS: ON, '
@@ -454,8 +439,7 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Two cars lying across one box, a car sent into a box a bus or trailer overhangs, text '
       + 'cut or a button past the panel edge in the menu; also: '
       + 'the menu opening while the bus is still well short of the box or in the lane behind '
-      + 'it, any change for a hatch, a truck or a rig, anything different with the switch off.',
-  },
+      + 'it, any change for a hatch, a truck or a rig, anything different with the switch off.' },
   { id: 'wideline', added: '2026-12-20',
     name: 'AI that pushes: wide lines, later braking by skill, push moments (circuits and stages)',
     where: 'Test link + &wideline=1: Sillystone from the grid (the pole car down the start '
@@ -476,8 +460,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'game (single-seaters most of all), a car braking so late it overshoots a bend, a '
       + 'push that ends in a spin, more contact in packs through a bend, the wet looking '
       + 'different from the dry (no pushes in the wet), the highway lanes or a drift event '
-      + 'looking different, anything different with the switch off.',
-  },
+      + 'looking different, anything different with the switch off.' },
   { id: 'licacc', added: '2026-12-21',
     name: 'The driving licence card in ACCOLADES, with helmet colours',
     where: 'Test link + &story=1&licacc=1: STORY, DRIVING TEST, then SETTINGS > ACCOLADES',
@@ -487,8 +470,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'and the visor, DONE. In ACCOLADES the card sits at the top; CHANGE HELMET picks again. '
       + 'The picks stay after a reload and in a SAVE CODE. Without &licacc=1 nothing is added.',
     wrong: 'no card after the licence, a wrong or empty name, a blurry card, colours that do not '
-      + 'stay, text outside the card, anything shown without &licacc=1.',
-  },
+      + 'stay, text outside the card, anything shown without &licacc=1.' },
   { id: 'story', added: '2026-12-21',
     name: 'Story, stage 1: its own save, the start, the save code and the Test mode gate',
     where: 'Test link + &story=1: the main menu',
@@ -522,8 +504,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'swings out wide and back smoothly (an off). Live driving is as without the switch.',
     wrong: 'Tracks arching or swerving like chicanes, loops, every track exactly the same, '
       + 'marks appearing late as you arrive, a clearly longer loading screen, anything different '
-      + 'in how the cars drive, tracks on a circuit.',
-  },
+      + 'in how the cars drive, tracks on a circuit.' },
   { id: 'tracks', added: '2026-12-17',
     name: 'Tyre tracks as one system: every car\'s tracks are there when you arrive and change '
       + 'the ground',
