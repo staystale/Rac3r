@@ -3,6 +3,8 @@
 // a tap, the TYRE RACK switches the rack's car.
 import { addButton } from './widgets.ts';
 import { homeLineup } from './storycars.ts';
+import { TYRE_DIA_M } from '../core/tyresize.ts';
+import { rackSpots } from '../world/levels/storyhubmap.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the least a parked car's tap is, along the car, and across it where no car is beside it
@@ -105,4 +107,27 @@ export function placeStackTaps(menu: Menu, taps: HTMLElement[],
     zone.hidden = !screen[index];
     if (screen[index]) placeTap(zone, screen[index], { w: side, h: side });
   });
+}
+
+// px: the least the one tap over the whole group of stacks is, across and high
+const GROUP_TOUCH_PX = 44;
+
+/**
+ * ?tyrescreens: lays the one tap over the whole group of stacks standing at home, at least
+ * GROUP_TOUCH_PX each way (none when no stack stands).
+ * @param menu the menu context
+ * @param zone the tap zone
+ * @param count how many stacks stand
+ */
+export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number): void {
+  zone.hidden = count <= 0;
+  if (count <= 0) return;
+  const hub = menu.api.hub!, spots = rackSpots(count).map(([x, y]) => hub.screenAt(x, y));
+  const radius = (hub.screenAt(1, 0).x - hub.screenAt(0, 0).x) * TYRE_DIA_M / 2;
+  const left = Math.min(...spots.map((spot) => spot.x)) - radius;
+  const right = Math.max(...spots.map((spot) => spot.x)) + radius;
+  const top = Math.min(...spots.map((spot) => spot.y)) - radius;
+  const bottom = Math.max(...spots.map((spot) => spot.y)) + radius;
+  placeTap(zone, { x: (left + right) / 2, y: (top + bottom) / 2 },
+    { w: Math.max(GROUP_TOUCH_PX, right - left), h: Math.max(GROUP_TOUCH_PX, bottom - top) });
 }

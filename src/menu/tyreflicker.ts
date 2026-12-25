@@ -8,7 +8,8 @@
 export interface Spot { x: number; y: number }
 
 /** What is outlined, in screen css px: a car's corners (in order round it) or a ring. */
-export type FlickerShape = { corners: Spot[] } | { ring: Spot; radius: number } | null;
+export type FlickerShape = { corners: Spot[] } | { ring: Spot; radius: number }
+  | { many: FlickerShape[] } | null;
 
 // ms, lit then dark then lit ...: each blink shorter than the one before; 17 ms is one frame
 // at 60 Hz
@@ -82,6 +83,16 @@ function paintShape(canvas: HTMLCanvasElement, shape: FlickerShape): void {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (!shape) return;
   ctx.fillStyle = '#fff';
+  paintOutline(ctx, shape);
+}
+
+/** Fills the pixels of one car outline or ring. */
+function paintOutline(ctx: CanvasRenderingContext2D, shape: FlickerShape): void {
+  if (!shape) return;
+  if ('many' in shape) {
+    for (const each of shape.many) paintOutline(ctx, each);
+    return;
+  }
   if ('corners' in shape) {
     const points = outsetCorners(shape.corners);
     points.forEach((point, index) => plotLine(ctx, point, points[(index + 1) % points.length]));

@@ -86,9 +86,12 @@ const TYRE_CSS = `
 #menu .tpn .st .s { font-size: 16px; }
 /* a tap zone over a car or a stack shows NOTHING: not at rest, not while pressed (the menu
    button's blue press face is for buttons) */
-#menu .htap.tytap { min-height: 0; }
-#menu .htap.tytap:active, #menu .htap.tytap.hit { background: transparent;
-  box-shadow: none; animation: none; filter: none; }
+#menu .htap.tytap { min-height: 0; -webkit-tap-highlight-color: transparent; }
+#menu .htap.tytap:hover, #menu .htap.tytap:focus, #menu .htap.tytap:active,
+#menu .htap.tytap.hit { background: transparent; box-shadow: none; animation: none;
+  filter: none; outline: none; }
+/* only the keyboard sees where the focus is: a thin white outline */
+#menu .htap.tytap:focus-visible { outline: 1px solid #fff; }
 `;
 
 let isStyled = false;

@@ -42,6 +42,51 @@ const overlaps = (one: DOMRect, other: DOMRect): boolean => one.left < other.rig
   && other.left < one.right && one.top < other.bottom && other.top < one.bottom;
 
 /**
+ * The outline of a car standing at home, as the flicker wants it.
+ * @param menu the menu context (its hub is up)
+ * @param index the car's place in the line-up
+ * @returns a function giving the car's corners on the screen now (none: not shown)
+ */
+export function carOutline(menu: Menu, index: number): () => FlickerShape {
+  return () => {
+    const corners = homeCarCorners()[index];
+    if (!corners) return null;
+    const [first, second, third, fourth] = corners.map((corner) =>
+      menu.api.hub!.screenAt(corner.x, corner.y));
+    return { corners: [first, second, fourth, third] };
+  };
+}
+
+/**
+ * The ring round a stack standing at home.
+ * @param menu the menu context (its hub is up)
+ * @param place the stack's place and how many stand
+ * @param place.index the stack's place
+ * @param place.count how many stacks stand
+ * @returns a function giving the ring on the screen now (none: no such stack)
+ */
+export function stackRing(menu: Menu, place: { index: number; count: number }):
+  () => FlickerShape {
+  return () => {
+    const spot = rackSpots(Math.max(1, place.count))[place.index], hub = menu.api.hub!;
+    if (!spot) return null;
+    const here = hub.screenAt(spot[0], spot[1]), unit = hub.screenAt(spot[0] + 1, spot[1]);
+    return { ring: here, radius: (unit.x - here.x) * TYRE_DIA_M / 2 };
+  };
+}
+
+/**
+ * A ring round every stack standing at home.
+ * @param menu the menu context (its hub is up)
+ * @param count how many stacks stand
+ * @returns a function giving all the rings
+ */
+export function allStackRings(menu: Menu, count: number): () => FlickerShape {
+  return () => ({ many: Array.from({ length: count }, (unused, index) =>
+    stackRing(menu, { index, count })()) });
+}
+
+/**
  * Makes the Story middle.
  * @param menu the menu context (its hub is up)
  * @param bands the top and bottom panels (the scene is framed between them)
@@ -90,12 +135,6 @@ export function createStoryMiddle(menu: Menu, bands: { top: HTMLElement; bottom:
     stackZones.forEach((zone) => zone.remove());
   };
   requestAnimationFrame(watch);
-  const ringOf = (index: number): FlickerShape => {
-    const spot = spots()[index];
-    if (!spot) return null;
-    const here = hub.screenAt(spot[0], spot[1]), unit = hub.screenAt(spot[0] + 1, spot[1]);
-    return { ring: here, radius: (unit.x - here.x) * TYRE_DIA_M / 2 };
-  };
   return {
     show(sets, count) {
       stackCount = count;
@@ -111,14 +150,8 @@ export function createStoryMiddle(menu: Menu, bands: { top: HTMLElement; bottom:
       makeCarZones();
       place();
     },
-    carOutline: (index) => () => {
-      const corners = homeCarCorners()[index];
-      if (!corners) return null;
-      const [first, second, third, fourth] = corners.map((corner) =>
-        hub.screenAt(corner.x, corner.y));
-      return { corners: [first, second, fourth, third] };
-    },
-    stackOutline: (index) => () => ringOf(index),
+    carOutline: (index) => carOutline(menu, index),
+    stackOutline: (index) => stackRing(menu, { index, count: stackCount }),
     end,
   };
 }

@@ -10,13 +10,19 @@ import { showBank } from './storybank.ts';
 import { fallAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { addCarTaps, followView, placeCarTaps, placeTap } from './homecartaps.ts';
-import { bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShownCar, shownCar, storyDress,
-  switchHomeCar } from './storycars.ts';
+import { addCarTaps, followView, placeCarTaps, placeGroupTap, placeTap } from
+  './homecartaps.ts';
+import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
+import { allStackRings, carOutline } from './tyremiddle.ts';
+import { showTyreScreen } from './tyrescreen.ts';
+import { ensureTyreStyle } from './tyrestyle.ts';
+import type { FlickerShape } from './tyreflicker.ts';
+import { activeCarOf, bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShownCar, shownCar,
+  storyDress, switchHomeCar } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { startHome } from '../story/homes.ts';
-import { markBackedOut } from '../story/store.ts';
+import { markBackedOut, storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 
@@ -126,7 +132,8 @@ function addCaption(menu: Menu): HTMLElement {
  * @param pieces the menu, the caption and the hint
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
-  hint: HTMLElement | null; tap: HTMLElement; carTaps: HTMLElement[] }): void {
+  hint: HTMLElement | null; tap: HTMLElement; carTaps: HTMLElement[];
+  stack: { zone: HTMLElement; count: number } | null }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h, STRIP_PX = stripHeight(landscape);
   // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
   const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
@@ -148,6 +155,66 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   const hub = menu.api.hub!, spot = shownCar() ? hub.vehicleAt() : middle;
   placeTap(pieces.tap, spot, TAP_CAR);
   placeCarTaps(menu, pieces.carTaps);
+  if (pieces.stack) {
+    placeGroupTap(menu, pieces.stack.zone, pieces.stack.count);
+    pieces.stack.zone.hidden = pieces.stack.zone.hidden
+      || overlapsBox(pieces.stack.zone, pieces.menuBox);
+  }
+}
+
+/** @returns whether an element's box shares any area with another's */
+function overlapsBox(one: HTMLElement, other: HTMLElement): boolean {
+  const first = one.getBoundingClientRect(), second = other.getBoundingClientRect();
+  return first.left < second.right && second.left < first.right && first.top < second.bottom
+    && second.top < first.bottom;
+}
+
+/**
+ * The taps over the scene: your vehicle (or, with ?homecars, every parked car), and with
+ * ?tyrescreens one over the group of tyre stacks that opens the TYRE RACK; cars and stacks flicker
+ * white when tapped, then act (the flicker is 0.2 s). Zones show nothing at rest or pressed.
+ * @param menu the menu context
+ * @param ways what the home opens and whether a car stands
+ * @param ways.garage opens the garage
+ * @param ways.shop opens the shop (an empty pitch)
+ * @param ways.hasCar whether a vehicle stands at home
+ * @param ways.menuBox the home's menu
+ * @returns the zones
+ */
+function addHomeTaps(menu: Menu, ways: { garage: () => void; shop: () => void; hasCar: boolean;
+  menuBox: HTMLElement }): { tap: HTMLElement; carTaps: HTMLElement[];
+  stack: { zone: HTMLElement; count: number } | null } {
+  const hub = menu.api.hub!, isNew = FIX.tyrescreens;
+  const flicker = isNew ? addFlickerLayer(menu.root, () => ways.menuBox.isConnected) : null;
+  if (isNew) ensureTyreStyle();
+  // (a tap flickers first and acts when the flicker is over)
+  const flickerThen = (shape: () => FlickerShape, act: () => void) => {
+    if (!flicker) return act();
+    flicker.play(shape);
+    setTimeout(act, flickerLengthMs());
+  };
+  const count = storyStore().save?.rack?.length ?? 0;
+  const hasStack = isNew && FIX.storymoney && ways.hasCar && count > 0;
+  const stackZone = hasStack ? addButton(menu, menu.root, '', () => flickerThen(
+    allStackRings(menu, count), () => hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack',
+      carId: activeCarOf(menu), back: () => {
+        hub.zoomOut();
+        comeHome(menu, () => renderHome(menu));
+      } }))), 'htap tytap') : null;
+  stackZone?.setAttribute('aria-label', 'Tyre rack');
+  const tap = addButton(menu, menu.root, '', ways.hasCar ? ways.garage : ways.shop,
+    isNew ? 'htap tytap' : 'htap');
+  // (?homecars: every parked car has its own tap, so the one on your car's spot goes)
+  const carTaps = FIX.homecars && ways.hasCar ? addCarTaps(menu, (carId, uid) => {
+    const index = homeLineup(menu).cars.findIndex((each) => each.key === uid);
+    flickerThen(carOutline(menu, index), () => {
+      switchHomeCar(menu, carId, uid);
+      ways.garage();
+    });
+  }) : [];
+  if (isNew) carTaps.forEach((zone) => zone.classList.add('tytap'));
+  if (carTaps.length) tap.remove();
+  return { tap, carTaps, stack: stackZone ? { zone: stackZone, count } : null };
 }
 
 /** Renders the home's screen. */
@@ -179,14 +246,9 @@ function renderHome(menu: Menu): void {
   // (a parked vehicle needs no hint; the empty pitch says what to do)
   const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: BUY & SELL',
     'hhint');
-  const tap = addButton(menu, menu.root, '', car ? garage : shop, 'htap');
-  // (?homecars: every parked car has its own tap, so the one on your car's spot goes)
-  const carTaps = FIX.homecars && car ? addCarTaps(menu, (carId, uid) => {
-    switchHomeCar(menu, carId, uid);
-    garage();
-  }) : [];
-  if (carTaps.length) tap.remove();
-  const pieces = { menuBox, cap, hint, tap, carTaps };
+  const taps = addHomeTaps(menu, { garage, shop, hasCar: !!car, menuBox });
+  const tap = taps.tap, carTaps = taps.carTaps;
+  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack };
   // (after the layout: the boxes are measured, again whenever the camera moves - the view eases
   // back from the garage after this screen is up - and again when the screen turns)
   followView(menu, menuBox, () => fit(menu, pieces));
