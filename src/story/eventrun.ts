@@ -155,7 +155,12 @@ export interface EventPay { paid: number; loanShare: number; rep: number; bonus:
  */
 export function payEvent(save: StorySave, event: StoryEvent, round: number, place: number,
   rivalPlaces: number[]): EventPay {
-  const plan = planRound(save, event, round, place), record = nextSeasonOf(save, event);
+  const record = nextSeasonOf(save, event);
+  // (an accepted round is locked in for good: it cannot be paid or changed again)
+  if (round < record.places.length) {
+    return { paid: 0, loanShare: 0, rep: 0, bonus: 0, points: 0 };
+  }
+  const plan = planRound(save, event, round, place);
   const field = event.rivals + 1, total = plan.prize + plan.bonus;
   const kept = payFromPrize(save, total);
   if (plan.prize > 0) addPayment(save, `Event - ${event.name} R${round + 1}`, plan.prize);

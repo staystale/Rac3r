@@ -12,7 +12,7 @@ import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
 import { payoutOf } from './payout.ts';
 import {
-  RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_START, bandKeyOf,
+  RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
 import type { CarClass } from '../carclass.ts';
 import type { CarLevels } from '../carlevels.ts';
@@ -92,10 +92,10 @@ export const EVENTS: StoryEvent[] = [
   { id: 'sheep-stages', name: 'SHEEP STAGES', mood: 'THE FLOCK HAS RIGHT OF WAY', kind: 'rally',
     venues: ['stage-llanfairsheepdip', 'stage-pen-y-cowpatt', 'sweaty-lamb'],
     bands: ['road/Hatch 1.5-1.6 L', 'road/Hatch 1.5-1.6 L Sport'], rivals: 9,
-    mix: mix('LOCALS', ['AMATEURS', 2]), licence: 'driving', rep: RUNG_LOCAL },
+    mix: mix('LOCALS', ['AMATEURS', 2]), licence: 'ards', rep: RUNG_START },
   { id: 'forest-fastlane', name: 'FOREST FAST LANE', mood: 'TREES: MANY. BRAKES: FEW',
     kind: 'rally', venues: ['killder', 'stage-pen-y-cowpatt', 'sweaty-lamb'], bands: HATCH_17_20,
-    rivals: 12, mix: mix('LOCALS', ['AGGRESSIVE', 2]), licence: 'driving', rep: RUNG_LOCAL },
+    rivals: 12, mix: mix('LOCALS', ['AGGRESSIVE', 2]), licence: 'ards', rep: RUNG_START },
   { id: 'folk-friday', name: 'FOLK FRIDAY CROSS', mood: 'FAMILY CARS, FULL SEND', kind: 'folk',
     venues: ['knobhill', 'croughedrx', 'blightyrx'], bands: ['rx/Folkrace'],
     roadCars: FOLK_ROAD_CARS, rivals: 12, mix: mix('AMATEURS', ['DIRTY', 1]), licence: 'ards',
@@ -106,7 +106,7 @@ export const EVENTS: StoryEvent[] = [
     rep: RUNG_BIG },
   { id: 'club-cross-cup', name: 'CLUB CROSS CUP', mood: 'LITTLE CARS, BIG SPRAY', kind: 'rx',
     venues: ['knobhill', 'slidden-hill', 'pembreezyrx'], bands: HATCH_TO_14, rivals: 14,
-    mix: mix('AMATEURS', ['AGGRESSIVE', 2]), licence: 'ards', rep: RUNG_ARDS },
+    mix: mix('AMATEURS', ['AGGRESSIVE', 2]), licence: 'ards', rep: RUNG_START },
   // PARKING AND DRIFT open at rep 0 but are CHALLENGES the owner approves one by one (Test Centre
   // parking, time-limited, a set car): listed as COMING with nothing defined
   { id: 'parking-challenges', name: 'PARKING CHALLENGES', mood: '', kind: 'skill', venues: [],

@@ -1329,6 +1329,21 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
       const full = EV.planRound(one, cup, 1, 2);
       return second.rep > 0 && full.rep === 0 && one.events[cup.id].best[1] === 2;
     })());
+  check('events: an accepted round is locked in: it cannot be paid or changed again', (() => {
+    const lock = mk();
+    EV.takeEventFee(lock, cup);
+    EV.payEvent(lock, cup, 0, 3, rivalsAt(3));
+    const snapshot = JSON.stringify([lock.money, lock.rep, lock.events]);
+    const again = EV.payEvent(lock, cup, 0, 1, rivalsAt(1));
+    return again.paid === 0 && JSON.stringify([lock.money, lock.rep, lock.events]) === snapshot;
+  })());
+  check('events: entering again after the last round charges the fee again, at half', (() => {
+    const again2 = mk(), first = EV.seasonFeeOf(cup, again2.rep, 1);
+    EV.takeEventFee(again2, cup);
+    for (let round = 0; round < rounds; round++) EV.payEvent(again2, cup, round, 5, rivalsAt(5));
+    const cash = again2.money, half = EV.seasonFeeOf(cup, again2.rep, 2);
+    return EV.takeEventFee(again2, cup) && cash - again2.money === half && half < first;
+  })());
   // a DNF, a skipped round
   const odd = mk();
   EV.takeEventFee(odd, cup);
