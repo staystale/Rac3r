@@ -68,13 +68,19 @@ function printLongest(profile, origin, tasks, swapAt) {
   const [start, long] = tasks.filter(([at]) => at > swapAt + 500).sort((one, two) => two[1] - one[1])[0];
   const nodes = new Map(profile.nodes.map((node) => [node.id, node])), parents = new Map();
   for (const node of profile.nodes) for (const child of node.children || []) parents.set(child, node.id);
-  const under = new Map();
+  const under = new Map(), own = new Map(), chains = new Map();
   let now = 0;
   profile.samples.forEach((id, index) => {
     now += profile.timeDeltas[index] / 1000;
     const at = origin + now;
     if (at < start || at > start + long) return;
-    const seen = new Set();
+    const seen = new Set(), took = profile.timeDeltas[index] / 1000, path = [];
+    const leaf = nodes.get(id).callFrame.functionName || '(anonymous)';
+    own.set(leaf, (own.get(leaf) || 0) + took);
+    for (let each = id; each && path.length < 7; each = parents.get(each)) {
+      path.push(nodes.get(each).callFrame.functionName || '?');
+    }
+    chains.set(path.join(' < '), (chains.get(path.join(' < ')) || 0) + took);
     for (let each = id; each; each = parents.get(each)) {
       const { functionName: name, lineNumber } = nodes.get(each).callFrame, key = `${name}:${lineNumber}`;
       if (seen.has(key)) continue;
@@ -85,6 +91,10 @@ function printLongest(profile, origin, tasks, swapAt) {
   console.log(`  longest task after the swap: ${long} ms at ${start}; under it: `
     + [...under].sort((one, two) => two[1] - one[1]).slice(0, 34)
       .map(([name, ms]) => `${name} ${Math.round(ms)}`).join(', '));
+  for (const [title, map] of [['own time', own], ['by callers', chains]]) {
+    console.log(`  ${title}: ` + [...map].sort((one, two) => two[1] - one[1]).slice(0, 8)
+      .map(([name, ms]) => `${name} ${Math.round(ms)}`).join(' | '));
+  }
 }
 
 /** Presses a button, waits until the fly is over, prints what it cost. */
