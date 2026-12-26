@@ -17,6 +17,7 @@ import { RACE_VERSIONS, buildKeysOf, raceVersionOf, resolveBuild, roadIdOf }
   from './raceversions.ts';
 import { FIX } from './core/fixes.ts';
 import { CARS26_CLASS_CARS } from './cars35class.ts';
+import { CARS27_CLASS_CARS } from './cars36class.ts';
 import { SERIES_TYPES } from './seriestypes.ts';
 import { bandOf, canReachBand, fitsBand, type SeriesBand } from './seriesspec.ts';
 
@@ -88,14 +89,16 @@ const ALL_CLASSES: CarClass[] = [
   { family: 'road', type: 'Sports', band: B20,
     cars: ['silica-st205', 'honder-ess2000'] },
   { family: 'road', type: 'Sports', band: OVER_20,
-    cars: ['ordi-kwattro', 'bmv-m4-comp', ...CARS26_CLASS_CARS.sports] },
+    cars: ['ordi-kwattro', 'bmv-m4-comp', ...CARS26_CLASS_CARS.sports,
+      ...CARS27_CLASS_CARS.sports] },
   { family: 'road', type: 'Lightweight', band: '',
     cars: ['seven-420r', 'aerial-atomm', 'lotuss-eleven',
       'bak-monno', ...CARS26_CLASS_CARS.lightweight] },
   { family: 'road', type: 'Supercar', band: '',
     cars: ['ordi-arr8', 'lamburghini-diabolo',
       'freeari-f355', 'mershady-amggt',
-      'maclaren-720s', 'porch-911-992', ...CARS26_CLASS_CARS.supercar] },
+      'maclaren-720s', 'porch-911-992', ...CARS26_CLASS_CARS.supercar,
+      ...CARS27_CLASS_CARS.supercar] },
   { family: 'road', type: 'Muscle', band: '',
     cars: ['muscle-rwd', 'fjord-mustung',
       'doge-chargah', 'doge-challenga383'] },

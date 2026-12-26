@@ -2,6 +2,7 @@
 // carbits18.ts spreads them into its tables, which carbits.ts takes.
 import type { CarBits, CarDoors } from './carbits.ts';
 import { CARS35_BITS, CARS35_BOLTED, CARS35_DOORS } from './carbits35.ts';
+import { CARS36_BITS, CARS36_BOLTED, CARS36_DOORS } from './carbits36.ts';
 
 const TWO: [number, number][] = [[0.4, 0.68]];
 const FOUR: [number, number][] = [[0.48, 0.68], [0.3, 0.48]];
@@ -19,6 +20,7 @@ export const CARS32_DOORS: Record<string, CarDoors> = {
   'normal-m20': CANOPY,
   'ohsella-pa30': CANOPY,
   ...CARS35_DOORS,
+  ...CARS36_DOORS,
 };
 
 // the common front-engined body: bonnet, boot, a pipe on the right
@@ -40,8 +42,10 @@ export const CARS32_BITS: Record<string, CarBits> = {
   'normal-m20': { ...PROTO, cyl: 4, layout: 'inline' },
   'ohsella-pa30': { ...PROTO, cyl: 8, layout: 'v' },
   ...CARS35_BITS,
+  ...CARS36_BITS,
 };
 
 /** The vehicles whose rear wings are bolted on and come off. */
 export const CARS32_BOLTED: string[] = ['toyoter-gt86', 'sylvya-s14', 'madza-rx8',
-  'mustung-s550', 'suzooki-escoodo', 'normal-m20', 'ohsella-pa30', ...CARS35_BOLTED];
+  'mustung-s550', 'suzooki-escoodo', 'normal-m20', 'ohsella-pa30', ...CARS35_BOLTED,
+  ...CARS36_BOLTED];

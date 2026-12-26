@@ -8,6 +8,7 @@
 import { CAR_IDLE_TRIM, CAR_TRIM, CURVE_NODES, LEVEL_CURVE, LEVEL_PHASE }
   from './enginelevel-data.ts';
 import { CARS35_IDLE_TRIM, CARS35_TRIM } from './enginelevel35.ts';
+import { CARS36_IDLE_TRIM, CARS36_TRIM } from './enginelevel36.ts';
 
 /** One family variant's level data. */
 export interface BankLevel {
@@ -63,7 +64,7 @@ export function curveDbAt(level: BankLevel, load: 'on' | 'off', rpm: number): nu
  */
 export function trimOfCar(carId: string): number {
   const base = String(carId).split('#')[0];
-  return CAR_TRIM[base] ?? CARS35_TRIM[base] ?? 0;
+  return CAR_TRIM[base] ?? CARS35_TRIM[base] ?? CARS36_TRIM[base] ?? 0;
 }
 
 /**
@@ -74,7 +75,7 @@ export function trimOfCar(carId: string): number {
  */
 export function idleTrimOfCar(carId: string): number {
   const base = String(carId).split('#')[0];
-  return CAR_IDLE_TRIM[base] ?? CARS35_IDLE_TRIM[base] ?? 0;
+  return CAR_IDLE_TRIM[base] ?? CARS35_IDLE_TRIM[base] ?? CARS36_IDLE_TRIM[base] ?? 0;
 }
 
 /**
