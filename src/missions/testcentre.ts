@@ -4,6 +4,7 @@
 // number to move a goal. The cards that walk the player through them are guide.ts RULES tc1 /
 // tc2 (missions/cards.ts).
 import { FIX } from '../core/fixes.ts';
+import { ADV_MISSIONS } from './advancedata.ts';
 import type { Cone, Paint, Point, Prop } from '../world/types.ts';
 import type { Bay } from '../world/bays.ts';
 import { arcPoints } from '../world/levels/tcgeo.ts';
@@ -550,7 +551,8 @@ export const missionNumber = (missionId: string): number =>
  * @returns the paint
  */
 export function missionPaintOf(levelId: string): Paint[] {
-  return TEST_CENTRE_MISSIONS.filter((one) => one.levelId === levelId)
+  const lessons = FIX.advlicence ? ADV_MISSIONS : [];
+  return [...TEST_CENTRE_MISSIONS, ...lessons].filter((one) => one.levelId === levelId)
     .flatMap((one) => one.paint);
 }
 

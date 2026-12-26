@@ -317,6 +317,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
     wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
       + 'follow for a whole race, a rival that drives into you.' },
+  { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
+    where: 'Story link + &advlicence=1: EVENTS > LICENCES > ADVANCED LICENCE',
+    try: 'Four lessons, any order, free: SKID CONTROL (catch a slide, a wet stop), HANDBRAKE '
+      + 'TURNS, DRIFT CONTROL (hold a slide 4 s round the cones), A NIGHT AND WET DRIVE (lights '
+      + 'on, stop behind the dark car). All four: the licence and 15 rep.',
+    wrong: 'A wrong tick, a late stop signal, two boxes at once, the driving test or ARDS '
+      + 'changed.' },
   { id: 'trophyset', added: '2026-12-25', name: 'A trophy per event, the diamond (?trophyset=1)',
     where: 'Story link + &trophyset=1: EVENTS rows and cards; SETTINGS > ACCOLADES',
     try: 'Every event has its own trophy (3rd worn, 2nd tidy, 1st shiny, glints). A series\' '

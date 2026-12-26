@@ -1,0 +1,24 @@
+
+--- adv3 DRIFT CONTROL: 20 tries from rest (the game slide controller, 5 speeds x 4 aims), stock S13, dry ring ---
+V 9 aim 0.3: cones  chain 0.0 s, share 100%, cones down 6, round 0 deg
+V 9 aim 0.45: short  chain 3.0 s, share 38%, cones down 5, round 300 deg
+V 9 aim 0.6: short  chain 3.7 s, share 60%, cones down 5, round 300 deg
+V 9 aim 0.75: cones  chain 2.3 s, share 81%, cones down 6, round 136 deg
+V 10 aim 0.3: TICK   chain 5.1 s, share 64%, cones down 5, round 300 deg
+V 10 aim 0.45: TICK   chain 6.4 s, share 71%, cones down 5, round 300 deg
+V 10 aim 0.6: short  chain 4.8 s, share 49%, cones down 4, round 300 deg
+V 10 aim 0.75: short  chain 2.0 s, share 49%, cones down 5, round 300 deg
+V 11 aim 0.3: cones  chain 4.2 s, share 37%, cones down 6, round 295 deg
+V 11 aim 0.45: lost   chain 2.7 s, share 23%, cones down 4, round 209 deg
+V 11 aim 0.6: short  chain 4.1 s, share 56%, cones down 5, round 300 deg
+V 11 aim 0.75: short  chain 2.2 s, share 60%, cones down 3, round 301 deg
+V 12 aim 0.3: lost   chain 3.7 s, share 26%, cones down 3, round 145 deg
+V 12 aim 0.45: lost   chain 3.7 s, share 26%, cones down 3, round 145 deg
+V 12 aim 0.6: lost   chain 3.7 s, share 26%, cones down 3, round 145 deg
+V 12 aim 0.75: lost   chain 3.7 s, share 26%, cones down 3, round 145 deg
+V 13 aim 0.3: lost   chain 3.5 s, share 35%, cones down 3, round 155 deg
+V 13 aim 0.45: lost   chain 3.5 s, share 35%, cones down 3, round 155 deg
+V 13 aim 0.6: lost   chain 3.5 s, share 35%, cones down 3, round 155 deg
+V 13 aim 0.75: lost   chain 3.5 s, share 35%, cones down 3, round 155 deg
+ticked 2 of 20; chain median 3.7 s (max 6.4); share median 38%; cones down median 4; reached 300 deg: 8
+would tick with a 3 s chain: 3, with 4 s (as built): 2, share 50% and 4 s: 3

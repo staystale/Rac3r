@@ -118,3 +118,25 @@ export function stepInstructor(mission: Mission, dt: number, examinerSay: string
 
 /** @returns what the instructor says now, or null */
 export const instructorLine = (): string | null => instructor.line();
+
+/**
+ * An advanced licence lesson begins (?advlicence): the tip of the last miss is said first, then
+ * the rest of what is wanted.
+ * @param ideas the cues to open with (the last miss's tip, the retry word)
+ */
+export function beginLessonVoice(ideas: CueIdea[]): void {
+  instructor.begin({ fromPits: false, result: ideas[0] ?? null });
+  for (const idea of ideas.slice(1)) instructor.cue(idea);
+}
+
+/**
+ * One sim step of a lesson: its cues go to the instructor (an urgent one cuts in at once), the
+ * clock moves on and the voice is told what the box shows.
+ * @param cues what the lesson wants said
+ * @param dt the step, s
+ */
+export function stepLessonVoice(cues: { idea: CueIdea; isUrgent: boolean }[], dt: number): void {
+  for (const one of cues) instructor.cue(one.idea, one.isUrgent);
+  instructor.advance(dt);
+  voiceLine('instructor', instructor.line(), performance.now() / MS_PER_S);
+}

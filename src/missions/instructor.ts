@@ -53,16 +53,20 @@ const TICK_S = 0.1;
 // s a wanted cue waits for the voice and the gap before it is dropped
 const TTL_S: Partial<Record<CueIdea, number>> = { whoa: 1.5, offTrack: 2, gentle: 2, room: 2,
   throttle: 2, pace: 4, brakeEarlier: 6, brakeLater: 6, praise: 5, passed: 4, timedLap: 10,
-  holdUp: 3, cone: 2 };
+  holdUp: 3, cone: 2, brakeNow: 1.5, advLights: 4, advFaster: 4, advSlowDark: 4, advCaught: 4,
+  advDriftMore: 4, advDriftFar: 4 };
 // s before an idea may be said again (an idea not listed is said once a run)
 const COOLDOWN_S: Partial<Record<CueIdea, number>> = { whoa: 12, brakeEarlier: 25,
   brakeLater: 25, pace: 30, throttle: 20, gentle: 18, offTrack: 15, room: 20, praise: 25,
-  passed: 15, holdUp: 25, cone: 20, failSlow: 30 };
+  passed: 15, holdUp: 25, cone: 20, failSlow: 30, brakeNow: 4, advLights: 12, advFaster: 15,
+  advSlowDark: 12, advDriftMore: 15, advDriftFar: 10 };
 // who wins when several are wanted: lower first
-const PRIORITY: Record<CueIdea, number> = { failContact: 0, failCut: 0, failSlow: 0, failCones: 0,
-  failRoad: 0, cone: 2, start: 0,
+const PRIORITY: Partial<Record<CueIdea, number>> = { failContact: 0, failCut: 0, failSlow: 0,
+  failCones: 0, failRoad: 0, cone: 2, start: 0,
   outLap: 1, timedLap: 1, whoa: 1, offTrack: 2, gentle: 3, holdUp: 3, room: 4, brakeEarlier: 4,
   brakeLater: 5, throttle: 6, passed: 6, pace: 7, praise: 9 };
+// the advanced licence's cues (missions/advanced.ts) rank here: before the ordinary advice
+const LESSON_PRIORITY = 1;
 // much too fast: the speed over the plan's here, the least speed (m/s), a corner this much slower
 // ahead, held this long (s)
 const WHOA_RATIO = 1.2, WHOA_MIN_MPS = 10, WHOA_SLOW_AHEAD = 0.8, WHOA_SUSTAIN_S = 0.3;
@@ -122,6 +126,10 @@ export interface Instructor {
   step: (sample: CueSample) => void;
   line: () => string | null;
   state: () => CueState;
+  // the advanced licence's lessons: a cue from outside (urgent: it cuts in at once), and the
+  // clock moving on with nothing sampled (the manners are the same)
+  cue: (idea: CueIdea, isUrgent?: boolean) => void;
+  advance: (dt: number) => void;
 }
 
 /**
@@ -162,7 +170,8 @@ export function createInstructor(random: () => number, readingS: (text: string) 
     }
     dropStale(state);
     if (state.active || state.now < state.gapUntil || !state.pending.size) return;
-    const order = [...state.pending.keys()].sort((one, two) => PRIORITY[one] - PRIORITY[two]);
+    const rank = (idea: CueIdea): number => PRIORITY[idea] ?? LESSON_PRIORITY;
+    const order = [...state.pending.keys()].sort((one, two) => rank(one) - rank(two));
     state.pending.delete(order[0]);
     say(order[0]);
   };
@@ -184,6 +193,19 @@ export function createInstructor(random: () => number, readingS: (text: string) 
     },
     line: () => (state.active ? state.active.text : null),
     state: () => state,
+    cue: (idea, isUrgent = false) => {
+      if (isUrgent) {
+        state.active = null;
+        state.gapUntil = 0;
+        state.pending.clear();
+      }
+      want(idea);
+      if (isUrgent) choose();
+    },
+    advance: (dt) => {
+      state.now += dt;
+      choose();
+    },
   };
 }
 

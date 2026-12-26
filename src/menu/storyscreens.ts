@@ -14,6 +14,9 @@ import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
 import { FIX } from '../core/fixes.ts';
 import { showArdsList } from './ardssheet.ts';
+import { showAdvancedList } from './advancedsheet.ts';
+import { advancedPassed } from '../story/advanced.ts';
+import { ADV_LESSONS } from '../missions/advancedata.ts';
 import { ardsLockedReason } from '../story/ards.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission } from '../missions/types.ts';
@@ -145,6 +148,25 @@ function addArdsRow(menu: Menu, panel: HTMLElement, back: () => void): void {
 }
 
 /**
+ * The ADVANCED LICENCE row: as before (coming soon), or with ?advlicence its checklist.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param back shows LICENCES again
+ */
+function addAdvancedRow(menu: Menu, panel: HTMLElement, back: () => void): void {
+  const save = storyStore().save;
+  if (!FIX.advlicence || !save) {
+    rowButton(menu, panel, 'ADVANCED LICENCE', 'NIGHT · WET · HANDBRAKE · OPTIONAL',
+      () => undefined, 'cat', 'COMING SOON');
+    return;
+  }
+  const isHeld = save.licences.includes('advanced');
+  rowButton(menu, panel, 'ADVANCED LICENCE' + (isHeld ? ' \u2713' : ''),
+    isHeld ? 'LICENCE HELD \u2713' : advancedPassed(save) + ' OF ' + ADV_LESSONS.length
+      + ' TICKED · OPTIONAL', () => showAdvancedList(menu, back), isHeld ? 'cat passed' : 'cat');
+}
+
+/**
  * LICENCES: the driving licence with the Test Centre missions inside (ticks, LICENCE HELD), then
  * the licences that come after it, locked.
  * @param menu the menu context
@@ -160,8 +182,7 @@ export function showLicences(menu: Menu, ways: HomeWays): void {
     title: 'LICENCES',
     sub: 'IN THE SCHOOL CAR AT THE TEST CENTRE. RESTARTS ARE FREE.',
     extra: (panelEl) => {
-      rowButton(menu, panelEl, 'ADVANCED LICENCE', 'NIGHT · WET · HANDBRAKE · OPTIONAL',
-        () => undefined, 'cat', 'COMING SOON');
+      addAdvancedRow(menu, panelEl, () => showLicences(menu, ways));
       addArdsRow(menu, panelEl, () => showLicences(menu, ways));
     },
   });

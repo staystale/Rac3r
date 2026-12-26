@@ -1,0 +1,59 @@
+// missions/advancedata.ts - THE ADVANCED LICENCE'S FOUR LESSONS AS DATA (?advlicence): each is a
+// mission of the Test Centre's engine (missions/types.ts, goal 'lesson', read by missions/
+// advanced.ts). The car is the lesson's own, lent: nothing it does is kept. The conditions
+// (the hour, the weather) are launch options, ADV_LAUNCH.
+import { ADV_IDS, PLACE } from './advanced.ts';
+import type { LessonId } from './advanced.ts';
+import type { Mission } from './types.ts';
+import type { Paint } from '../world/types.ts';
+import type { WeatherMode } from '../world/weather.ts';
+
+/** What the checklist shows of a lesson: its name and the one line of what to do. */
+export interface AdvancedLesson { id: LessonId; title: string; todo: string }
+
+/** The four lessons, in the checklist's order (they may be done in any order). */
+export const ADV_LESSONS: AdvancedLesson[] = [
+  { id: 'adv1', title: 'SKID CONTROL', todo: 'CATCH A SLIDE, THEN A WET STOP' },
+  { id: 'adv2', title: 'HANDBRAKE TURNS', todo: 'SPIN HALF ROUND, THEN AWAY' },
+  { id: 'adv3', title: 'DRIFT CONTROL', todo: 'HOLD A SLIDE ROUND THE CONES' },
+  { id: 'adv4', title: 'A NIGHT AND WET DRIVE', todo: 'LIGHTS ON, STOP IN YOUR LIGHTS' },
+];
+
+/** The launch options of each lesson: the hour, and the weather (the pan is wet either way). */
+export const ADV_LAUNCH: Record<LessonId, { time: number; weather: { mode: WeatherMode;
+  season: number } }> = {
+  adv1: { time: 12, weather: { mode: 'dry', season: 1 } },
+  adv2: { time: 12, weather: { mode: 'dry', season: 1 } },
+  adv3: { time: 12, weather: { mode: 'dry', season: 1 } },
+  adv4: { time: 23, weather: { mode: 'rain', season: 1 } },
+};
+
+// the wet stop's line, across its lane (the signal is crossing it)
+const STOP_LINE: Paint = { kind: 'line', x: PLACE.stop.x - 6, y: PLACE.stop.lineY, lw: 0.5,
+  tone: 0.95, pts: [[PLACE.stop.x - 6, PLACE.stop.lineY], [PLACE.stop.x + 6, PLACE.stop.lineY]] };
+
+/** The lesson's mission row. */
+const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
+  paint: Paint[]): Mission => {
+  const info = ADV_LESSONS.find((one) => one.id === lessonId)!;
+  return { id: lessonId, levelId: 'testcentre', title: info.title, blurb: info.todo, car, start,
+    goal: { kind: 'lesson', lesson: lessonId }, advanced: true,
+    rules: { contact: true, reset: true }, hints: [], paint };
+};
+
+/** The four lessons as missions. */
+export const ADV_MISSIONS: Mission[] = [
+  lessonOf('adv1', 'truenoh-ae86', { x: PLACE.stop.x, y: PLACE.stop.startY, heading: Math.PI / 2 },
+    [STOP_LINE]),
+  lessonOf('adv2', 'truenoh-ae86', { x: 30, y: 112, heading: 0 }, []),
+  lessonOf('adv3', 'drift-s13', { x: PLACE.drift.x + PLACE.drift.R, y: PLACE.drift.y,
+    heading: Math.PI / 2 }, []),
+  lessonOf('adv4', 'kiya-pickanto', { x: 2, y: 24, heading: Math.PI / 2 }, []),
+];
+
+/** @returns the lesson of a mission id, or null */
+export const advancedOf = (missionId: string): AdvancedLesson | null =>
+  ADV_LESSONS.find((one) => one.id === missionId) ?? null;
+
+/** @returns the ids of the lessons (the marks in save.done) */
+export const ADV_MARKS: readonly string[] = ADV_IDS;

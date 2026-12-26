@@ -17,6 +17,9 @@ import { recordPass } from '../story/store.ts';
 import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
+import { ADV_MISSIONS } from './advancedata.ts';
+import { beginLesson, clearLesson, endLesson, stepAdvanced } from './advancedglue.ts';
+import type { LessonId, LessonState } from './advanced.ts';
 import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, stepArdsCones }
   from './ardscones.ts';
 import { isOffGround } from './instructorplan.ts';
@@ -62,6 +65,8 @@ interface Run {
   spell: number; speedTops: number[]; offTops: number[]; offCounted: boolean;
   hinted: Set<string>; sheet: MissionSheet | null; doneAt: number; shown: boolean;
   steps: StepState;
+  // ?advlicence: the lesson's state, and the instructor's closing line for the sheet
+  lesson: LessonState | null; praise: string | null;
   // ?tcexaminer: keeping left, the signals judged, what the examiner says
   keep: KeepState; signals: SignalState; exam: ExaminerState;
 }
@@ -89,10 +94,11 @@ export const missionsOf = (levelId: string): Mission[] =>
 /** @returns a mission by its id, or null */
 export const missionById = (missionId: string): Mission | null =>
   TEST_CENTRE_MISSIONS.find((one) => one.id === missionId)
-    ?? ARDS_MISSIONS.find((one) => one.id === missionId) ?? null;
+    ?? ARDS_MISSIONS.find((one) => one.id === missionId)
+    ?? ADV_MISSIONS.find((one) => one.id === missionId) ?? null;
 
 /** @returns the walkthrough's rules key of the mission being run (guide.ts RULES), or null */
-export const missionKey = (): string | null => (chosen && !chosen.lent
+export const missionKey = (): string | null => (chosen && !chosen.lent && !chosen.advanced
   && LEVEL.id === chosen.levelId ? chosen.id : null);
 
 /** @returns the run's finished sheet, once the sheet is due; null otherwise */
@@ -118,6 +124,7 @@ export function startMission(): void {
   shared.cutsJudged = false;
   game.coneTally = undefined;
   clearArdsCones();
+  clearLesson();
   const mission = chosen;
   if (!mission || shared.mode !== 'session' || LEVEL.id !== mission.levelId) return;
   const { x, y, heading } = mission.start;
@@ -128,10 +135,16 @@ export function startMission(): void {
   shared.cutsJudged = !!mission.rules.cuts;
   if (mission.rules.courseCones) layArdsCones();
   run = newRun(mission);
+  if (mission.advanced) run.lesson = beginLesson(mission.id as LessonId);
   if (FIX.instructor) beginInstructor(mission);
+  if (again && wantsStartCards(mission)) shared.rulesPending = mission.id;
+}
+
+/** @returns a restarted driving mission brings its start cards up again (?tcmissions2) */
+function wantsStartCards(mission: Mission): boolean {
   const setting = shared.settings.rules;
   const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
-  if (FIX.tcmissions2 && again && !mission.lent && wantsCards) shared.rulesPending = mission.id;
+  return FIX.tcmissions2 && !mission.lent && !mission.advanced && wantsCards;
 }
 
 /**
@@ -147,7 +160,8 @@ function newRun(mission: Mission): Run {
     offMax: 0, topKmh: 0, overMax: -Infinity, hitsSeen: game.car.dmgHits || 0, prevKmh: 0,
     struck: 0, spell: 0, speedTops: [], offTops: [], offCounted: false, hinted: new Set(),
     sheet: null,
-    doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState(),
+    doneAt: 0, shown: false, steps: newStepState(x, y), keep: newKeepState(), lesson: null,
+    praise: null,
     signals: newSignalState(), exam: newExaminerState() };
 }
 
@@ -181,6 +195,9 @@ export function noteMissionReset(): void {
 export const missionProgress = (): { step: number; share: number; angleDeg: number;
   advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
   angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
+
+/** @returns the seconds the run has been going, in sim time (tools) */
+export const missionSeconds = (): number => (run ? run.t : 0);
 
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;
@@ -221,6 +238,7 @@ function finish(why: MissionWhy): void {
   if (why === 'done' && run.mission.id === DRIVING_TEST_ID) {
     for (const lesson of missionsOf(run.mission.levelId)) recordPass(lesson.id);
   }
+  if (run.lesson) run.praise = endLesson(run.lesson, why);
   run.sheet = makeSheet(run, why, isLicence);
   if (FIX.instructor) endInstructor(run.mission, why);
   run.doneAt = performance.now();
@@ -275,6 +293,7 @@ function goalMet(active: Run): boolean {
   // (open track: lap 1 is the out lap from the pits, never judged; each lap from the line is)
   if (goal.kind === 'lap') return shared.lapState.lap >= (shared.openTrack ? 3 : 2);
   if (goal.kind === 'steps') return active.steps.index >= goal.steps.length;
+  if (goal.kind === 'lesson') return !!active.lesson?.done;
   return active.still >= goal.stillS && active.share >= goal.minShare;
 }
 
@@ -406,16 +425,23 @@ function count(active: Run, dt: number): void {
   }
 }
 
+/** @returns the place a hint is measured from (a stop box, the step in hand), or null */
+function hintAnchor(active: Run): { x: number; y: number } | null {
+  const { goal } = active.mission;
+  if (goal.kind === 'stop') return goal.box;
+  const step = goal.kind === 'steps' ? goal.steps[active.steps.index] : undefined;
+  return step ? stepAnchor(step) : null;
+}
+
 /**
  * The walkthrough's mid-run card, once, as the car nears the goal (a hint is a rules card, shown
  * on the same terms as the first ones: the setting, and not before it was seen).
  * @param active the run
  */
 function hint(active: Run): void {
-  const { goal, hints } = active.mission;
-  if (goal.kind === 'lap' || shared.guide.active) return;
-  const anchor = goal.kind === 'stop' ? goal.box : goal.steps[active.steps.index]
-    && stepAnchor(goal.steps[active.steps.index]);
+  const { hints } = active.mission;
+  if (shared.guide.active) return;
+  const anchor = hintAnchor(active);
   if (!anchor) return;
   const away = Math.hypot(game.car.x - anchor.x, game.car.y - anchor.y);
   for (const one of hints) {
@@ -448,6 +474,20 @@ function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
 }
 
 /**
+ * One step of an advanced licence lesson (?advlicence): its reader, the skid lesson's slide
+ * written down once it is caught, and why it failed.
+ * @param active the run
+ * @param dt the step, s
+ * @returns 'lesson' when the lesson failed, else null
+ */
+function stepLessonRun(active: Run, dt: number): MissionWhy | null {
+  const lesson = active.lesson;
+  if (!lesson) return null;
+  stepAdvanced(lesson, dt);
+  return lesson.fail ? 'lesson' : null;
+}
+
+/**
  * One sim step of the running mission.
  * @param dt the step, s
  */
@@ -459,16 +499,19 @@ export function stepMission(dt: number): void {
     game.coneTally = { hits: stepArdsCones(shared.lapState.lap, dt), allowed: conesAllowed() };
   }
   const { goal } = active.mission;
-  const broken = brokenRule(active)
+  const broken = brokenRule(active) ?? stepLessonRun(active, dt)
     ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
   if (FIX.tcexaminer && active.mission.watch) stepWatch(active, active.mission.watch, dt);
-  if (FIX.instructor) stepInstructor(active.mission, dt, active.exam.say);
+  if (FIX.instructor && !active.lesson) stepInstructor(active.mission, dt, active.exam.say);
   if (broken) finish(broken);
-  else if (goalMet(active)) {
-    // (open track: a clean lap over the time is just not the one: the next lap is tried)
-    const isSlow = isLapTooSlow(active);
-    if (!(shared.openTrack && isSlow)) finish(isSlow ? 'slow' : 'done');
-  } else hint(active);
+  else if (goalMet(active)) finishMet(active);
+  else hint(active);
+}
+
+/** The goal is met: done, or too slow (open track: a clean lap over the time is not the one). */
+function finishMet(active: Run): void {
+  const isSlow = isLapTooSlow(active);
+  if (!(shared.openTrack && isSlow)) finish(isSlow ? 'slow' : 'done');
 }
 
 // the headline and the line's wording for each end
@@ -480,7 +523,7 @@ const HEADLINE: Record<MissionWhy, string> = {
   gate: 'FAILED: YOU MISSED A GATE', botched: 'FAILED: BADLY PARKED',
   weave: 'FAILED: YOU DID NOT WEAVE THE CONES', minors: 'FAILED: TOO MANY MINOR FAULTS',
   wrongside: 'FAILED: YOU DROVE ON THE WRONG SIDE OF THE ROAD',
-  cut: 'FAILED: TRACK LIMITS', slow: 'FAILED: TOO SLOW',
+  cut: 'FAILED: TRACK LIMITS', slow: 'FAILED: TOO SLOW', lesson: 'NOT YET',
 };
 
 // (the race licence test's own words where the driving test's do not fit)
@@ -629,9 +672,28 @@ function goalLines(active: Run, why: MissionWhy): SheetLine[] {
       + goal.stillS + ' S', ok: active.still >= goal.stillS });
     if (why === 'overrun') out.push({ label: 'NOSE PAST THE END', value: 'YES', ok: false });
   } else if (goal.kind === 'steps') out.push(...stepLines(goal.steps, active.steps));
-  else if (goal.targetS !== undefined) out.push(...timedLapLines(active, goal.targetS, why));
-  else out.push({ label: 'THE LAP', value: why === 'done' ? 'DONE' : 'NOT FINISHED',
+  else if (goal.kind === 'lap' && goal.targetS !== undefined) {
+    out.push(...timedLapLines(active, goal.targetS, why));
+  } else out.push({ label: 'THE LAP', value: why === 'done' ? 'DONE' : 'NOT FINISHED',
     ok: why === 'done' });
+  return out;
+}
+
+/**
+ * An advanced licence lesson's lines: what is ticked and what is not and why, the numbers, and
+ * the instructor's word (the tip that follows from what went wrong, or the praise).
+ * @param active the run
+ * @param why why it ended
+ * @returns the lines
+ */
+function lessonSheetLines(active: Run, why: MissionWhy): SheetLine[] {
+  const lesson = active.lesson!, out: SheetLine[] = lesson.lines.map((line) => ({ label: line.label,
+    value: line.value, ok: line.ok }));
+  if (why === 'contact' || why === 'reset') {
+    out.push({ label: why === 'reset' ? 'RESET' : 'HITS', value: why === 'reset' ? 'USED' : 'YES',
+      ok: false });
+  }
+  if (active.praise) out.push({ label: 'ADVICE', value: active.praise, ok: true, advisory: true });
   return out;
 }
 
@@ -643,6 +705,7 @@ function goalLines(active: Run, why: MissionWhy): SheetLine[] {
  * @returns the lines
  */
 function linesOf(active: Run, why: MissionWhy): SheetLine[] {
+  if (active.lesson) return lessonSheetLines(active, why);
   const { rules, goal } = active.mission, out: SheetLine[] = [];
   out.push(...goalLines(active, why));
   out.push(...touchLines(active, why));
@@ -671,6 +734,19 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   return out;
 }
 
+/** @returns which licence a pass earned, as the sheet's field (none when no licence came) */
+function licenceFields(mission: Mission, isLicence: boolean): Partial<MissionSheet> {
+  if (!isLicence) return {};
+  if (mission.advanced) return { advancedLicence: true };
+  return mission.lent ? { ardsLicence: true } : { licence: true };
+}
+
+/** @returns a lesson's headline: ticked, or not yet and what stopped it */
+function advancedHeadline(active: Run, why: MissionWhy): string {
+  if (why === 'done') return 'TICKED';
+  return 'NOT YET: ' + (active.lesson?.fail?.why ?? HEADLINE[why].replace('FAILED: ', ''));
+}
+
 /**
  * The end sheet of a run.
  * @param active the run
@@ -680,17 +756,16 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
  */
 function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionSheet {
   const mission = active.mission, lines = linesOf(active, why);
-  if (isLicence) lines.unshift({ label: mission.lent ? 'ARDS RACE LICENCE' : 'DRIVING LICENCE',
-    value: 'EARNED', ok: true });
+  if (isLicence) lines.unshift({ label: mission.advanced ? 'ADVANCED LICENCE' : mission.lent
+    ? 'ARDS RACE LICENCE' : 'DRIVING LICENCE', value: 'EARNED', ok: true });
   const advice = lines.filter((line) => line.advisory && line.label !== 'ADVICE').length;
   const [one, many] = mission.rules.minors !== undefined
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
-  const headline = why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)
-    : headlineOf(mission, why);
+  const headline = mission.advanced ? advancedHeadline(active, why) : why === 'done' && advice
+    ? 'PASSED, ' + advice + (advice === 1 ? one : many) : headlineOf(mission, why);
   return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
     timeS: active.t, next: why === 'done' ? mission.next ?? null : null,
-    ...(isLicence && !mission.lent ? { licence: true } : {}),
-    ...(isLicence && mission.lent ? { ardsLicence: true } : {}),
+    ...licenceFields(mission, isLicence),
     ...(mission.goal.kind === 'lap' && mission.goal.targetS !== undefined
       ? { targetS: mission.goal.targetS } : {}) };
 }
@@ -701,13 +776,15 @@ function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionShe
  */
 export function examinerLine(): string | null {
   const active = run;
-  if (FIX.instructor && active && !active.sheet && active.mission.lent) return instructorLine();
+  if (active && !active.sheet && (active.mission.advanced
+    || (FIX.instructor && active.mission.lent))) return instructorLine();
   if (!FIX.tcexaminer || !active || active.sheet || !active.mission.examiner) return null;
   return active.exam.say;
 }
 
 /** @returns the box's title: TEACHER in lessons 1 to 4, EXAMINER in the test (?tcexaminer) */
-export const examinerTitle = (): string => (run?.mission.lent ? 'INSTRUCTOR'
+export const examinerTitle = (): string => (run?.mission.lent || run?.mission.advanced
+  ? 'INSTRUCTOR'
   : run?.mission.teacher ? 'TEACHER' : 'EXAMINER');
 
 /** @returns the keeping-left numbers of the run (tools): m left of the centre line, the longest

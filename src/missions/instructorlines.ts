@@ -6,10 +6,64 @@
 /** The ideas the instructor has a line for; each has 1 to 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
   | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'failContact' | 'failCut'
-  | 'failSlow' | 'failCones' | 'failRoad' | 'cone' | 'passed' | 'holdUp';
+  | 'failSlow' | 'failCones' | 'failRoad' | 'cone' | 'passed' | 'holdUp' | AdvancedIdea;
+
+/** The ideas of the advanced licence's four lessons (?advlicence; missions/advanced.ts). */
+export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4' | 'advSlideNow'
+  | 'advCaught'
+  | 'advLine' | 'advFaster' | 'brakeNow' | 'advStopOk' | 'advSpun' | 'advNotCaught' | 'advLate'
+  | 'advHitCone' | 'advHbSlow' | 'advHbSpun' | 'advHbShort' | 'advHbDone' | 'advDriftMore'
+  | 'advDriftHold' | 'advDriftFar' | 'advDriftShort' | 'advDriftCones' | 'advDriftDone'
+  | 'advLights' | 'advSlowDark' | 'advDarkCar' | 'advNightDone' | 'advNoLights' | 'advTooFast'
+  | 'advPassed' | 'advHit' | 'advHitSkid' | 'advHitHb' | 'advHitDrift' | 'advStopShort'
+  | 'advRetry' | 'advAll' | 'advReset';
+
+/** The advanced licence's lines (short, friendly; a tip follows from what went wrong). */
+const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
+  advIntro1: ['DOWN THE ROAD ONTO THE PAN. THROUGH THE LINE AT ABOUT THIRTY MILES AN HOUR.'],
+  advSlideNow: ['NOW THE SLIDE. ROUND THE PAN, THEN STAB THE THROTTLE MID-CORNER.'],
+  advIntro2: ['BRING IT UP TO ABOUT TWENTY FIVE MILES AN HOUR. LOCK OVER AND PULL THE HANDBRAKE.'],
+  advIntro3: ['STEADY ROUND THE CONES, THEN LET THE BACK STEP OUT AND HOLD IT.'],
+  advIntro4: ['DARK AND WET. LIGHTS ON FIRST, THEN FOLLOW THE ROAD TO PARK STREET.'],
+  advCaught: ['CAUGHT IT. STEER INTO THE SLIDE AND EASE THE THROTTLE.'],
+  advLine: ['NOW THE STOP. UP THE ROAD, TURN ROUND, THEN DOWN THROUGH THE LINE AT ABOUT THIRTY.'],
+  advFaster: ['TOO SLOW THROUGH THE LINE. GO ROUND AND DOWN THE ROAD AGAIN, ABOUT THIRTY.'],
+  brakeNow: ['BRAKE NOW. FIRM, AND STEER ROUND THE CONE.'],
+  advStopOk: ['STOPPED AND STEERED. IF THE WHEELS LOCK, LET GO TO STEER.'],
+  advStopShort: ['STOPPED. NEXT TIME STEER ROUND THE CONE TOO. IF THE WHEELS LOCK, LET GO.'],
+  advSpun: ['YOU LOST IT. EASE OFF THE THROTTLE, LOOK WHERE YOU WANT TO GO, AND AGAIN.'],
+  advNotCaught: ['STEER INTO THE SLIDE AND EASE THE THROTTLE. AGAIN.'],
+  advLate: ['TOO SLOW ON THE BRAKE. ON WET ROAD LEAVE AT LEAST DOUBLE THE GAP. AGAIN.'],
+  advHitCone: ['YOU HIT A CONE. BRAKE FIRMLY, THEN STEER. IF THE WHEELS LOCK, LET GO TO STEER.'],
+  advHbSlow: ['MORE SPEED AND A LONGER PULL.'],
+  advHbSpun: ['TOO FAR. COUNTER-STEER AND GET BACK ON THE THROTTLE. AGAIN.'],
+  advHbShort: ['NOT ROUND. MORE SPEED AND A LONGER PULL. AGAIN.'],
+  advHbDone: ['THERE IT IS. THE HANDBRAKE LOCKS THE REAR. ON A REAL ROAD THAT IS A SKID.'],
+  advDriftMore: ['MORE THROTTLE. LET IT SLIDE.'],
+  advDriftHold: ["THAT'S IT. HOLD IT."],
+  advDriftFar: ['TOO FAR. EASE OFF AND STEER WITH IT.'],
+  advDriftShort: ['HOLD IT LONGER. LOOK WHERE YOU WANT TO GO. AGAIN.'],
+  advDriftCones: ['TOO MANY CONES. KEEP IT IN THE LANE. AGAIN.'],
+  advDriftDone: ["THAT'S A DRIFT. YOU HELD IT."],
+  advLights: ['LIGHTS. TAP LIGHTS.'],
+  advSlowDark: ['YOU CAN ONLY STOP INSIDE YOUR LIGHTS. EASE OFF.'],
+  advDarkCar: ['DARK PARKED CAR AHEAD ON THE LEFT. STOP BEHIND IT.'],
+  advNightDone: ["STOPPED IN YOUR LIGHTS. THAT'S THE RULE."],
+  advNoLights: ['YOU NEED YOUR LIGHTS ON. AGAIN.'],
+  advTooFast: ['TOO FAST FOR YOUR LIGHTS. AT NIGHT, STOP INSIDE WHAT YOU CAN SEE. AGAIN.'],
+  advPassed: ['YOU DROVE PAST IT. STOP BEHIND IT. AGAIN.'],
+  advHit: ['YOU HIT SOMETHING. SLOWER, SO YOU CAN STOP IN YOUR LIGHTS. AGAIN.'],
+  advHitSkid: ['YOU HIT SOMETHING. KEEP IT ON THE PAN AND STEER INTO THE SLIDE. AGAIN.'],
+  advHitHb: ['YOU HIT SOMETHING. GIVE YOURSELF MORE ROOM, THEN COUNTER-STEER. AGAIN.'],
+  advHitDrift: ['YOU HIT SOMETHING. KEEP IT IN THE LANE, ROUND THE ISLAND. AGAIN.'],
+  advRetry: ['THIS TAKES A FEW GOES. TAKE A BREATH.'],
+  advAll: ["THAT'S THE LOT. DRIVE SAFELY OUT THERE."],
+  advReset: ['NO RESET. TAKE YOUR TIME. AGAIN.'],
+};
 
 /** The wordings of each idea (the owner approves them; 2-3 for the ones that repeat). */
 export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
+  ...ADVANCED_LINES,
   start: ["WHEN YOU'RE READY, PULL OUT OF THE PITS. MIND THE TRAFFIC."],
   outLap: ["THIS LAP DOESN'T COUNT. LEARN THE TRACK."],
   timedLap: ['THIS ONE COUNTS. KEEP IT CLEAN.'],

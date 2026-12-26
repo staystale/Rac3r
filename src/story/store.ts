@@ -4,6 +4,7 @@ import { FIX } from '../core/fixes.ts';
 import { CLOCK, DAY_S } from '../world/clock.ts';
 import { emptyStore, gateOf, readStore, recordMissionPass, writeStore } from './save.ts';
 import { earnArds } from './ards.ts';
+import { earnAdvanced } from './advanced.ts';
 import type { Gate, LicenceCard, StorySave, StoryStore } from './save.ts';
 
 let held: StoryStore | null = null;
@@ -81,8 +82,9 @@ export function recordPass(missionId: string): boolean {
   if (!save) return false;
   const isEarned = recordMissionPass(save, missionId, FIX.licacc ? gameDay() : null);
   const isArds = earnArds(save, missionId);
+  const isAdvanced = FIX.advlicence && earnAdvanced(save, missionId);
   autoSave();
-  return isEarned || isArds;
+  return isEarned || isArds || isAdvanced;
 }
 
 /**

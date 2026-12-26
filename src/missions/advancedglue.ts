@@ -1,0 +1,144 @@
+// missions/advancedglue.ts - THE ADVANCED LICENCE IN THE GAME (?advlicence): lays a lesson's
+// cones, reads the car and the world into a LessonSample (missions/advanced.ts), hands the
+// cues to the instructor (instructorglue.ts) and tells the engine how the lesson stands.
+import { game } from '../game/state.ts';
+import { headlightsWanted } from '../world/daylight.ts';
+import { recordPass, storyStore } from '../story/store.ts';
+import { INSTRUCTOR_LINES } from './instructorlines.ts';
+import type { CueIdea } from './instructorlines.ts';
+import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
+import type { LessonId, LessonSample, LessonState } from './advanced.ts';
+import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
+import type { ConeSpot } from './ardscones.ts';
+import { beginLessonVoice, stepLessonVoice } from './instructorglue.ts';
+import type { Loose } from '../cones/coneTypes.ts';
+import type { MissionWhy } from './types.ts';
+
+/** The mark that the skid lesson's slide is caught (the wet stop is still to do). */
+export const SKID_MARK = 'adv1a';
+/** The mark that the skid lesson's wet stop is ticked (the slide is still to do). */
+export const STOP_MARK = 'adv1b';
+
+// lessons missed in a row (the retry word comes from the second), and the tip to open with
+let missesInRow = 0;
+let lastTip: CueIdea | null = null;
+// the lesson that tip belongs to (another lesson does not open with it)
+let lastLesson: LessonId | null = null;
+let cones: Loose[] = [];
+// the cones knocked now, one flag per cone (reused: no allocation per step)
+const knockedNow: boolean[] = [];
+
+/** @returns the cones of a lesson, in the order the reader numbers them */
+function spotsOf(lessonId: LessonId): ConeSpot[] {
+  const { stop, drift: ring } = PLACE, out: ConeSpot[] = [];
+  if (lessonId === 'adv1') {
+    out.push({ x: stop.x, y: stop.markerY });
+    for (const x of stop.barrierXs) out.push({ x, y: stop.barrierY });
+  } else if (lessonId === 'adv3') {
+    for (let i = 0; i < ring.nIn; i++) {
+      const turn = i / ring.nIn * 2 * Math.PI;
+      out.push({ x: ring.x + ring.rIn * Math.cos(turn), y: ring.y + ring.rIn * Math.sin(turn) });
+    }
+    for (let i = 0; i < ring.nOut; i++) {
+      const turn = i / ring.nOut * 2 * Math.PI;
+      out.push({ x: ring.x + ring.rOut * Math.cos(turn), y: ring.y + ring.rOut * Math.sin(turn) });
+    }
+  }
+  return out;
+}
+
+/** Takes the lesson's cones off the track. */
+export function clearLesson(): void {
+  const old = new Set(cones);
+  if (old.size) game.cones.cull((obj: Loose) => !old.has(obj));
+  cones = [];
+}
+
+/**
+ * A lesson begins: cones laid, the instructor opens (with the last miss's tip, if there was one).
+ * @param lessonId the lesson
+ * @returns the lesson's state
+ */
+export function beginLesson(lessonId: LessonId): LessonState {
+  clearArdsCones();
+  clearLesson();
+  cones = putOut(spotsOf(lessonId));
+  const done = storyStore().save?.done ?? [];
+  const state = newLesson(lessonId, lessonId === 'adv1'
+    ? { slide: done.includes(SKID_MARK), stop: done.includes(STOP_MARK) } : {});
+  const opening: CueIdea[] = [];
+  if (lastTip && lastLesson === lessonId) opening.push(lastTip);
+  if (missesInRow >= 2 && lastLesson === lessonId) opening.push('advRetry');
+  beginLessonVoice([...opening, ...state.cues.map((one) => one.idea)]);
+  state.cues = [];
+  lastTip = null;
+  return state;
+}
+
+/** @returns the flags of the cones knocked (the one buffer, filled again) */
+function knockedFlags(): boolean[] {
+  knockedNow.length = cones.length;
+  for (let i = 0; i < cones.length; i++) knockedNow[i] = isKnocked(cones[i]);
+  return knockedNow;
+}
+
+/** @returns the lesson's sample from the car and the world now */
+function sampleNow(dt: number): LessonSample {
+  const car = game.car, pedals = game.in;
+  return { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
+    yawRate: car.yawRate, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
+    handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len,
+    lightsOn: !!car.lightsOn,
+    isDark: headlightsWanted(), knocked: knockedFlags() };
+}
+
+/** The skid lesson's two parts are written into the save as soon as each is ticked (once each). */
+function keepParts(state: LessonState): void {
+  const { mem } = state;
+  if (state.id !== 'adv1') return;
+  if (mem.caught === 1 && mem.savedA !== 1) {
+    mem.savedA = 1;
+    recordPass(SKID_MARK);
+  }
+  if (mem.stopped === 1 && mem.savedB !== 1) {
+    mem.savedB = 1;
+    recordPass(STOP_MARK);
+  }
+}
+
+/**
+ * One sim step of a lesson.
+ * @param state the lesson
+ * @param dt the step, s
+ */
+export function stepAdvanced(state: LessonState, dt: number): void {
+  stepLesson(state, sampleNow(dt));
+  keepParts(state);
+  stepLessonVoice(state.cues, dt);
+  state.cues = [];
+}
+
+/**
+ * The lesson ended: the miss's tip is kept for the next try.
+ * @param state the lesson
+ * @param why why the run ended
+ * @returns the instructor's line for the result sheet, or null
+ */
+export function endLesson(state: LessonState, why: MissionWhy): string | null {
+  clearLesson();
+  const own = why === 'contact' || why === 'reset' ? FAILS[state.id][why].tip : null;
+  const tip: CueIdea | null = state.done ? null : state.fail ? state.fail.tip : own;
+  if (lastLesson !== state.id) missesInRow = 0;
+  missesInRow = state.done ? 0 : missesInRow + 1;
+  lastTip = tip;
+  lastLesson = state.id;
+  const idea: CueIdea | null = state.done ? doneIdea(state) : tip;
+  return idea ? INSTRUCTOR_LINES[idea][0] : null;
+}
+
+/** @returns the praise a lesson ends on (a stop that never steered says so) */
+function doneIdea(state: LessonState): CueIdea {
+  if (state.id === 'adv1') return state.mem.passed === 1 ? 'advStopOk' : 'advStopShort';
+  return ({ adv2: 'advHbDone', adv3: 'advDriftDone', adv4: 'advNightDone' } as Record<string,
+    CueIdea>)[state.id];
+}
