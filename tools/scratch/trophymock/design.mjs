@@ -107,13 +107,16 @@ function pic(g, x0, y0, rows, map) {   // a little picture, '.' nothing
 const DIGITS = {
   1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['###', '..#', '###', '#..', '###'],
   3: ['###', '..#', '###', '..#', '###'] };
+let noNumber = false;   // the diamond has no number: its plinth says LAST TO 1ST
 function digit(g, place, x, y, scale) {
+  if (noNumber) return;
   DIGITS[place].forEach((row, j) => [...row].forEach((c, i) => {
     if (c === '#') g.rect(x + i * scale, y + j * scale, scale, scale, 'k');
   }));
 }
 // a cream plate behind the number (big only)
 function plate(g, place, x, y, w = 10, h = 14) {
+  if (noNumber) return;
   g.rect(x, y, w, h, 'k'); g.rect(x + 1, y + 1, w - 2, h - 2, 'w');
   g.rect(x + w - 2, y + 1, 1, h - 2, 'p'); g.rect(x + 1, y + h - 2, w - 2, 1, 'p');
   digit(g, place, x + 2, y + 2, 2);
@@ -680,4 +683,528 @@ export function trophy(kind, place, size) {
  */
 export function eventTrophy(id, place, size) {
   return size === 'small' ? trophy('circuit', place, 'small') : trophy(EVENT_PIECE[id], place, 'big');
+}
+
+// ---------------------------------------------------------------- THE DIAMOND (one per event)
+// The event's own gold centre piece BIG (its 1st's silhouette doubled, outlined, two-tone) with
+// ONE BIG CUT GEM that is part of it (the gem bursts from the welly, is the sheep's fleece, the
+// tyre's hub, takes the tea's place in the mug ...), on a gold three-step plinth with ice trim,
+// in a gold laurel under a crown, with long white and short rainbow rays, a halo and sparkles.
+// The gem is computed: table, a crown of 5 facets, a girdle, a pavilion of 5 triangles to the
+// culet and a row of short triangles under the girdle, each a flat polygon of ice at 12-55 %,
+// neighbours differing, light upper left, deeper blue lower right. THREE layers: base (rays,
+// halo, laurel, plinth, words, crown, sparkles), inside (the gold piece) and glass (gem and
+// facets, drawn over both).
+export const DIAMOND_IDS = Object.keys(EVENT_PIECE);
+export const TIMED_IDS = ['squalls-sprint', 'hilltop-hustle', 'sheep-stages', 'forest-fastlane'];
+export const DIAMOND_SIZE = { w: 64, h: 76, cx: 32, scale: 3 };
+PAL.u = 'rgba(240,252,255,0.80)'; PAL.v = 'rgba(255,255,255,0.46)'; PAL.z = 'rgba(205,240,255,0.66)';
+PAL.l = 'rgba(190,232,255,0.36)'; PAL.q = 'rgba(150,222,255,0.46)'; PAL.e = 'rgba(120,208,250,0.62)';
+PAL.a = 'rgba(90,182,242,0.52)'; PAL.j = 'rgba(70,162,236,0.76)'; PAL.I = '#c9f1ff';
+export const GLASS_TONES = ['u', 'z', 'v', 'l', 'q', 'e', 'a', 'j'];
+PAL.E = 'rgba(255,255,255,0.95)'; PAL.W = '#ffffff'; PAL.x = '#6fc6f2';
+PAL.U = 'rgba(111,198,242,0.10)'; PAL.X = 'rgba(111,198,242,0.17)'; PAL.Z = 'rgba(111,198,242,0.25)';
+PAL.L = 'rgba(255,194,230,0.35)'; PAL.O = 'rgba(166,255,214,0.35)';
+PAL.P = '#ffc2e6'; PAL.V = '#c7a6ff'; PAL.C = '#8ef0ff'; PAL.M = '#a6ffd6'; PAL.Y = '#ffe9a0';
+export const FIRE = ['P', 'V', 'C', 'M', 'Y'];
+const LETTERS = {
+  L: ['#..', '#..', '#..', '#..', '###'], A: ['.#.', '#.#', '###', '#.#', '#.#'],
+  S: ['.##', '#..', '.#.', '..#', '##.'], T: ['###', '.#.', '.#.', '.#.', '.#.'],
+  O: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'],
+  0: ['###', '#.#', '#.#', '#.#', '###'], '%': ['#.#', '..#', '.#.', '#..', '#.#'],
+  C: ['###', '#..', '#..', '#..', '###'], E: ['###', '#..', '###', '#..', '###'],
+  R: ['##.', '#.#', '##.', '#.#', '#.#'] };
+function words(g, text, x, y, ch) {
+  [...text].forEach((c, n) => {
+    if (c === ' ') return;
+    LETTERS[c].forEach((row, j) => [...row].forEach((v, i) => { if (v === '#') g.set(x + n * 4 + i, y + j, ch); }));
+  });
+}
+function polyFill(g, pts, ch) {
+  const ys = pts.map((p) => p[1]);
+  for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+    const xs = [];
+    for (let i = 0; i < pts.length; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length], py = y + 0.5;
+      if ((y0 <= py && y1 > py) || (y1 <= py && y0 > py)) xs.push(x0 + ((py - y0) / (y1 - y0)) * (x1 - x0));
+    }
+    xs.sort((m, n) => m - n);
+    for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.ceil(xs[k] - 0.5); x < xs[k + 1] - 0.5 + 1e-9; x++) g.set(x, y, ch);
+  }
+}
+function line(g, x0, y0, x1, y1, ch) {
+  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= steps; i++) g.set(Math.floor(x0 + ((x1 - x0) * i) / steps), Math.floor(y0 + ((y1 - y0) * i) / steps), ch);
+}
+// the cut gem of width w, table row y0, centred on cx, into the glass layer
+function gemAt(g, cx, y0, w) {
+  const k = w / 44, T = [-11, -3.67, 3.67, 11].map((d) => [cx + d * k, y0]);
+  const G = [-22, -13.2, -4.4, 4.4, 13.2, 22].map((d) => [cx + d * k, y0 + 9 * k]), C = [cx, y0 + 38 * k];
+  const A = [0, 1, 2, 3, 4].map((i) => [(G[i][0] + G[i + 1][0]) / 2, y0 + 15 * k]);
+  const crown = [[T[0], G[0], G[1]], [T[0], T[1], G[2], G[1]], [T[1], T[2], G[3], G[2]], [T[2], T[3], G[4], G[3]], [T[3], G[5], G[4]]];
+  const facets = [...crown, ...[0, 1, 2, 3, 4].map((i) => [G[i], G[i + 1], C]), ...[0, 1, 2, 3, 4].map((i) => [G[i], G[i + 1], A[i]])];
+  const tones = [];
+  const shares = (p, q) => p.filter((u) => q.some((v) => v[0] === u[0] && v[1] === u[1])).length >= 2;
+  facets.forEach((poly, n) => {
+    const mx = poly.reduce((t, p) => t + p[0], 0) / poly.length, my = poly.reduce((t, p) => t + p[1], 0) / poly.length;
+    let tone = Math.max(0, Math.min(7, Math.round(((((mx - cx) / (22 * k)) + ((my - y0) / (38 * k))) / 2 + 0.5) * 7 + (n % 2 ? 1 : -1))));
+    const taken = facets.slice(0, n).map((q, m) => (shares(poly, q) ? tones[m] : -1));
+    while (taken.includes(tone)) tone = (tone + 1) % 8;
+    tones.push(tone);
+  });
+  facets.forEach((poly, n) => polyFill(g, poly, GLASS_TONES[tones[n]]));
+  polyFill(g, facets[11], 'L'); polyFill(g, facets[13], 'O');
+  g.rect(Math.round(T[0][0]) + 1, y0, Math.max(4, Math.round(22 * k) - 1), Math.max(1, Math.round(2 * k)), 'u');
+  for (const poly of facets) for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    line(g, p[0], p[1], q[0], q[1], 'E');
+  }
+  if (k >= 0.55) {
+    [[T[1], G[2], 'P'], [T[2], G[3], 'Y'], [G[1], C, 'M'], [G[3], C, 'C'], [G[4], C, 'P']].forEach(([p, q, ch], n) => {
+      line(g, p[0] + (n % 2 ? 1 : -1), p[1], q[0] + (n % 2 ? 1 : -1), q[1], ch);
+    });
+  }
+  line(g, T[0][0], y0, T[3][0], y0, 'W');
+  line(g, T[0][0], y0, G[0][0], y0 + 9 * k, 'W'); line(g, G[0][0], y0 + 9 * k, C[0], C[1], 'W');
+  line(g, T[3][0], y0, G[5][0], y0 + 9 * k, 'x'); line(g, G[5][0], y0 + 9 * k, C[0], C[1], 'x');
+  line(g, G[0][0], y0 + 9 * k, G[5][0], y0 + 9 * k, 'E');
+}
+// a tiny cut diamond (rain, puffs, the kitchen's sparkle) of radius r
+function miniGem(g, x, y, r) {
+  for (let j = -r; j <= r; j++) {
+    const half = r - Math.abs(j);
+    for (let i = -half; i <= half; i++) g.set(x + i, y + j, i === -half || i === half || Math.abs(j) === r ? 'W' : (i + j) % 2 ? 'z' : 'u');
+  }
+}
+// ---- the sixteen centre pieces, drawn at 34 to 40 px at the 1-pixel grain (not doubled): each
+// into the inside layer (gold, outlined, two-tone), the gem and the glass parts into the glass layer
+// the plinth words in one place (the owner is still deciding what counts as last)
+export const DIAMOND_WORDS = { grid: 'LAST TO 1ST', timed: '10% CLEAR' };
+PAL.S = 'rgba(255,255,255,0.75)'; PAL.F = 'rgba(223,246,255,0.70)'; PAL.H = 'rgba(255,255,255,0.62)';
+PAL.J = 'rgba(223,246,255,0.60)'; PAL.K = 'rgba(169,228,255,0.64)'; PAL.Q = 'rgba(169,228,255,0.68)'; PAL.A = 'rgba(111,198,242,0.62)';
+// glass over gold is whiter: each tone's heavier twin (60 to 75 %)
+const HEAVY = { z: 'F', v: 'H', l: 'J', q: 'K', e: 'Q', a: 'A', j: 'S' };
+const goldLayer = (inside, draw) => layer(inside, (t) => { draw(t); });
+const gem2 = (t, ch, f) => { for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (f(x, y)) t.set(x, y, ch); };
+const inDisc = (cx, cy, r) => (x, y) => (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r;
+// the glass of a silhouette (non-space cells of src), facets radiating from (cx, cy) round a bright table
+function radiate(g, src, cx, cy, step, tableRx, tableRy) {
+  const idOf = (x, y) => (src.get(x, y) === ' ' ? undefined : Math.floor(Math.atan2(y - cy, x - cx) / step));
+  for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
+    const id = idOf(x, y);
+    if (id === undefined) continue;
+    let ch = GLASS_TONES[((id % 8) + 8) % 8];
+    const right = idOf(x + 1, y), down = idOf(x, y + 1);
+    if ((right !== undefined && right !== id) || (down !== undefined && down !== id)) ch = (x * 5 + y) % 6 === 0 ? FIRE[(x + y) % 5] : 'E';
+    if (((x + 0.5 - cx) / tableRx) ** 2 + ((y + 0.5 - cy) / tableRy) ** 2 <= 1) ch = ((x + 0.5 - cx) / tableRx) ** 2 + ((y + 0.5 - cy) / tableRy) ** 2 > 0.75 ? 'E' : 'u';
+    if (idOf(x - 1, y) === undefined || idOf(x, y - 1) === undefined) ch = 'W';
+    else if (right === undefined || down === undefined) ch = 'x';
+    g.set(x, y, ch);
+  }
+}
+const steam = (g, x, y, h, ch) => { for (let j = 0; j < h; j++) { g.set(x + (Math.floor(j / 2) % 2), y - j, ch); g.set(x + 1 + (Math.floor(j / 2) % 2), y - j, ch); } };
+const flame = (g, x, y, h, ch) => { for (let j = 0; j < h; j++) { const w = j < h / 4 ? 1 : j < (3 * h) / 4 ? 3 : 2; for (let i = 0; i < w; i++) g.set(x + i - 1, y - j, ch); } };
+const PIECES = {
+  'mud-monday'(inside, glass) {
+    goldLayer(inside, (t) => {
+      t.rect(20, 22, 16, 24, 'm'); t.rect(18, 22, 20, 4, 'm');
+      for (let y = 44; y <= 59; y++) t.rect(20, y, Math.min(33, 16 + (y - 43) * 2.4), 1, 'm');
+      ell(t, 50, 55, 4, 4, 'm'); t.rect(20, 58, 33, 4, 'N');
+      shade(t, true);
+      t.rect(20, 32, 16, 4, 'd'); t.rect(28, 31, 4, 6, 'h'); t.rect(29, 33, 2, 2, 'k');   // strap and buckle
+      t.rect(18, 22, 20, 1, 'h');
+      for (let x = 21; x < 53; x += 3) t.set(x, 61, 'k');   // tread
+      for (let x = 22; x < 52; x += 6) t.rect(x, 59, 2, 2, 'd');
+      for (const [x, y, r] of [[44, 53, 2.2], [38, 56, 1.5], [49, 50, 1.4]]) ell(t, x, y, r, r, 'N');   // mud splash
+      t.set(22, 40, 'h'); t.rect(22, 38, 1, 5, 'h');
+    });
+    gemAt(glass, 27, 9, 28);
+  },
+  'banger-bash'(inside, glass) {
+    goldLayer(inside, (t) => {
+      t.rect(13, 28, 6, 26, 'm'); t.rect(46, 28, 6, 26, 'm');   // end caps
+      t.rect(21, 22, 3, 8, 'N'); t.rect(41, 22, 3, 8, 'N');   // hanger straps
+      t.rect(3, 38, 11, 6, 'm'); t.rect(52, 38, 8, 6, 'm'); t.rect(57, 35, 5, 12, 'd');   // pipes, flared tail
+      shade(t, true);
+      t.rect(21, 52, 23, 2, 'd'); t.rect(21, 28, 23, 2, 'h');
+      t.rect(15, 34, 2, 14, 'h'); t.rect(49, 34, 2, 14, 'd');
+      for (const x of [16, 49]) { t.set(x, 31, 'k'); t.set(x, 51, 'k'); }
+    });
+    gemAt(glass, 32, 27, 34);
+    for (const [x, y, r] of [[59, 30, 2], [60, 22, 3], [58, 12, 2]]) miniGem(glass, x, y, r);
+  },
+  'squalls-sprint'(inside, glass) {
+    goldLayer(inside, (t) => {
+      for (let y = 26; y <= 61; y++) { const h = 1 + (y - 26) * 0.66; t.rect(Math.round(32 - h), y, Math.round(2 * h), 1, 'm'); }
+      shade(t, true);
+      line(t, 26, 38, 20, 50, 'd'); line(t, 27, 38, 21, 50, 'd'); line(t, 38, 44, 45, 56, 'd'); line(t, 30, 52, 36, 59, 'd');
+      t.rect(29, 28, 3, 3, 'w');
+    });
+    // the rain cloud above the gem's left shoulder, its rain in diamonds
+    layer(inside, (t) => { for (const [x, y, r] of [[8, 17, 5], [14, 13, 6], [20, 17, 5], [14, 18, 6]]) ell(t, x, y, r, r - 1, 'T'); });
+    gemAt(glass, 33, 13, 24);
+    for (const [x, y] of [[6, 26], [11, 31], [17, 27], [9, 38], [15, 43], [50, 30], [55, 39], [48, 48], [44, 38]]) miniGem(glass, x, y, 2);
+  },
+  'hilltop-hustle'(inside, glass) {
+    const half = (y) => Math.round(25 * Math.sqrt(Math.max(0, 1 - ((61 - y) / 37) ** 2)));
+    goldLayer(inside, (t) => {
+      for (let y = 25; y <= 61; y++) t.rect(32 - half(y), y, 2 * half(y), 1, 'm');
+      shade(t, true);
+      const bend = [[32, 60], [18, 54], [42, 48], [20, 42], [40, 36], [26, 31], [32, 27]];
+      for (let i = 0; i + 1 < bend.length; i++) {
+        const [x0, y0] = bend[i], [x1, y1] = bend[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+        for (let k = 0; k <= n; k++) {
+          const x = Math.round(x0 + ((x1 - x0) * k) / n), y = Math.round(y0 + ((y1 - y0) * k) / n);
+          t.rect(x - 1, y, 3, 1, 'I'); if (k % 3 === 0) t.set(x, y, 'W');
+        }
+      }
+      for (const [x, y] of [[14, 56], [50, 54], [22, 46], [46, 44]]) t.rect(x, y, 3, 1, 'd');
+    });
+    gemAt(glass, 32, 11, 28);
+  },
+  'sheep-stages'(inside, glass) {
+    // the fleece: a cloud outline of eight round bumps, cut into irregular triangles and kites
+    const wool = new Grid(64, 76);
+    const bumps = [];
+    for (let k = 0; k < 8; k++) { const ang = (k / 8) * Math.PI * 2 + 0.2; bumps.push([29 + Math.cos(ang) * 17, 37 + Math.sin(ang) * 9.5, 7]); }
+    for (const [x, y, r] of bumps) gem2(wool, 'm', inDisc(x, y, r));
+    gem2(wool, 'm', (x, y) => ((x + 0.5 - 29) / 18) ** 2 + ((y + 0.5 - 37) / 10) ** 2 <= 1);
+    // irregular triangles: a jittered lattice, each cell split into two
+    const px = (i, j) => [4 + i * 9 + ((i * 7 + j * 3) % 4) - 2, 22 + j * 8 + ((i * 5 + j * 11) % 4) - 2];
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) {
+      const p00 = px(i, j), p10 = px(i + 1, j), p11 = px(i + 1, j + 1), p01 = px(i, j + 1);
+      const tris = (i + j) % 2 ? [[p00, p10, p01], [p10, p11, p01]] : [[p00, p10, p11], [p00, p11, p01]];
+      tris.forEach((tri, k) => {
+        const my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3;
+        const t = Math.max(0, Math.min(7, Math.round((((mx - 4) / 54) * 0.35 + ((my - 22) / 26) * 0.65) * 7 + (k ? 1 : -1) + ((i * 3 + j) % 3) - 1)));
+        const part = new Grid(64, 76);
+        polyFill(part, tri, GLASS_TONES[Math.min(7, my > 41 ? Math.max(t, 5) : t)]);
+        for (let y = 0; y < 76; y++) for (let x = 0; x < 64; x++) if (part.get(x, y) !== ' ' && wool.get(x, y) !== ' ') glass.set(x, y, part.get(x, y));
+        for (let e = 0; e < 3; e++) {
+          const a2 = tri[e], b2 = tri[(e + 1) % 3], edge = new Grid(64, 76);
+          line(edge, a2[0], a2[1], b2[0], b2[1], 'E');
+          for (let y = 0; y < 76; y++) for (let x = 0; x < 64; x++) if (edge.get(x, y) !== ' ' && wool.get(x, y) !== ' ') glass.set(x, y, 'E');
+        }
+      });
+    }
+    for (let y = 0; y < 76; y++) for (let x = 0; x < 64; x++) {
+      if (wool.get(x, y) === ' ') continue;
+      const rim = wool.get(x - 1, y) === ' ' || wool.get(x, y - 1) === ' ' || wool.get(x + 1, y) === ' ' || wool.get(x, y + 1) === ' ';
+      if (rim) glass.set(x, y, 'W');
+    }
+    for (const [x, y] of [[12, 30], [27, 44], [45, 32]]) glass.set(x, y, FIRE[(x >> 2) % 5]);
+    // four thin gold legs with dark hooves, the far two darker; a smaller head in front, lower right
+    for (const [x, tone] of [[18, 'd'], [34, 'd'], [13, 'm'], [40, 'm']]) layer(glass, (t) => { t.rect(x, 46, 3, 15, tone); t.rect(x, 59, 3, 2, 'k'); if (tone === 'm') t.rect(x, 46, 1, 13, 'h'); });
+    layer(glass, (t) => {
+      ell(t, 53, 47, 6, 5, 'm'); t.rect(55, 46, 9, 5, 'm'); t.rect(60, 47, 3, 3, 'd');
+      ell(t, 49, 44, 2, 4, 'd');
+      t.rect(49, 40, 4, 3, 'u'); t.rect(50, 39, 2, 1, 'W');
+      t.rect(47, 44, 1, 6, 'h'); t.set(55, 44, 'k'); t.set(56, 44, 'k');
+    });
+  },
+  'forest-fastlane'(inside, glass) {
+    const tiers = [[32, 12, 22, 42, 30], [32, 22, 15, 49, 43], [32, 34, 8, 56, 56]];
+    tiers.forEach(([ax, ay, l, r, by], n) => {
+      const m = (l + r) / 2;
+      const f = [[[ax, ay], [l, by], [m - 3, by]], [[ax, ay], [m - 3, by], [m + 3, by]], [[ax, ay], [m + 3, by], [r, by]]];
+      f.forEach((poly, k) => polyFill(glass, poly, GLASS_TONES[(n * 2 + k * 3 + 1) % 8]));
+      for (const poly of f) for (let i = 0; i < 3; i++) line(glass, poly[i][0], poly[i][1], poly[(i + 1) % 3][0], poly[(i + 1) % 3][1], 'E');
+      line(glass, ax, ay, l - 2, by + 2, 'W'); line(glass, ax, ay, r + 2, by + 2, 'x');
+      polyFill(glass, [[l - 2, by + 2], [l, by], [m - 8, by]], GLASS_TONES[(n + 4) % 8]); polyFill(glass, [[r + 2, by + 2], [r, by], [m + 8, by]], GLASS_TONES[(n + 6) % 8]);
+      line(glass, l - 2, by + 2, m - 8, by, 'W'); line(glass, m - 8, by, m, by + 3, 'W'); line(glass, m, by + 3, m + 8, by, 'x'); line(glass, m + 8, by, r + 2, by + 2, 'x');
+      line(glass, m - 2, by - 1, m - 6, by - 6, FIRE[n]); line(glass, m + 4, by - 1, m + 7, by - 6, FIRE[n + 2]);
+    });
+    goldLayer(inside, (t) => {
+      t.rect(29, 56, 6, 6, 'N');
+      ['....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.'].forEach((row, j) => [...row].forEach((c2, i) => { if (c2 === '#') t.set(27 + i, 4 + j, i < 4 ? 'h' : 'm'); }));
+    });
+  },
+  'folk-friday'(inside, glass) {
+    goldLayer(inside, (t) => {
+      for (let y = 34; y <= 60; y++) { const k = y > 54 ? (y - 54) : 0; t.rect(12 + k, y, 32 - 2 * k, 1, 'm'); }
+      t.rect(43, 38, 17, 6, 'N'); t.rect(58, 39, 3, 4, 'k');
+      shade(t, true);
+      t.rect(12, 34, 32, 2, 'h'); t.rect(14, 38, 2, 16, 'h'); t.rect(42, 38, 2, 16, 'd');
+      for (const x of [45, 49]) t.set(x, 40, 'k');
+      ell(t, 20, 49, 3, 2, 'd'); t.set(19, 49, 'k');   // the dent
+      t.rect(46, 38, 12, 1, 'h');
+    });
+    gemAt(glass, 28, 13, 26);
+    for (const x of [18, 24, 30, 36]) steam(glass, x, 10, 7, FIRE[(x >> 1) % 5]);
+  },
+  'folk-sunday-cup'(inside, glass) {
+    goldLayer(inside, (t) => {
+      ell(t, 31.5, 57, 28, 3, 'm'); t.rect(26, 59, 12, 3, 'm'); t.rect(18, 61, 28, 1, 'm');
+      shade(t, true);
+      t.rect(5, 56, 54, 1, 'h'); t.rect(26, 60, 12, 1, 'd');
+    });
+    // the lid: a dome with a rim and a round knob, tilted, held just above the gem
+    layer(inside, (t) => {
+      const ang = -0.22, ox = 32, oy = 20;
+      const put = (x, y, ch) => {
+        const dx = x - ox, dy = y - oy;
+        t.set(Math.round(ox + dx * Math.cos(ang) - dy * Math.sin(ang)), Math.round(oy + dx * Math.sin(ang) + dy * Math.cos(ang)), ch);
+      };
+      for (let y = 9; y <= 20; y++) {
+        const h = Math.round(15 * Math.sqrt(Math.max(0, 1 - ((20 - y) / 11.5) ** 2)));
+        for (let x = 32 - h; x < 32 + h; x++) { put(x, y, 'm'); put(x + 0.5, y, 'm'); }
+      }
+      for (let x = 14; x < 50; x++) { put(x, 20, 'm'); put(x, 21, 'd'); }
+      for (let y = 4; y <= 8; y++) for (let x = 29; x <= 34; x++) put(x, y, 'm');
+      for (let x = 22; x < 29; x++) put(x, 12, 'h');
+    });
+    gemAt(glass, 32, 29, 28);
+    for (const x of [22, 31, 40]) steam(glass, x, 27, 8, FIRE[(x >> 1) % 5]);
+  },
+  'club-cross-cup'(inside, glass) {
+    goldLayer(inside, (t) => {
+      gem2(t, 'T', inDisc(32, 41, 20.5)); gem2(t, 'T', inDisc(32, 41, 15));
+      shade(t, true);
+      gem2(t, 'm', (x, y) => ((x + 0.5 - 32) ** 2 + (y + 0.5 - 41) ** 2) <= 14 * 14 && ((x + 0.5 - 32) ** 2 + (y + 0.5 - 41) ** 2) > 11.6 * 11.6);
+      gem2(t, 't', inDisc(32, 41, 11.6));
+      for (let a = 0; a < 40; a++) { const ang = (a / 40) * Math.PI * 2; t.set(Math.round(32 + Math.cos(ang) * 19.5), Math.round(41 + Math.sin(ang) * 19.5), a % 2 ? 'k' : 'T'); }
+      for (const [x, y, r] of [[18, 54, 2.5], [22, 58, 1.6], [14, 49, 1.4], [46, 56, 2]]) ell(t, x, y, r, r, 'N');
+      for (let y = 29; y <= 53; y++) for (let x = 20; x <= 44; x++) if (((x + 0.5 - 32) ** 2 + (y + 0.5 - 41) ** 2) > 14 * 14 && ((x + 0.5 - 32) ** 2 + (y + 0.5 - 41) ** 2) <= 15 * 15 && t.get(x, y) === 'T') t.set(x, y, 'k');
+    });
+    gemAt(glass, 32, 30, 22);
+  },
+  'cheap-hatch-cup'(inside, glass) {
+    goldLayer(inside, (t) => {
+      polyFill(t, [[8, 56], [8, 49], [13, 46], [20, 42], [36, 42], [44, 47], [54, 50], [57, 56]], 'm');
+      shade(t, true);
+      polyFill(t, [[17, 46], [21, 43.5], [34, 43.5], [41, 48], [17, 48]], 'I');
+      line(t, 29, 44, 29, 55, 'd'); line(t, 14, 49, 55, 50, 'h'); t.rect(9, 51, 3, 2, 'r'); t.rect(54, 51, 3, 2, 'y');
+      for (const x of [16, 47]) { gem2(t, 'k', inDisc(x, 57, 5.5)); gem2(t, 'T', inDisc(x, 57, 3.6)); t.set(x, 57, 'w'); }
+      t.rect(22, 52, 4, 1, 'k'); t.rect(34, 52, 4, 1, 'k');
+    });
+    line(inside, 21, 34, 15, 46, 'N'); line(inside, 22, 34, 16, 46, 'N'); line(inside, 36, 34, 42, 46, 'N'); line(inside, 35, 34, 41, 46, 'N');
+    gemAt(glass, 28, 20, 24);
+  },
+  'supermini-series'(inside, glass) {
+    goldLayer(inside, (t) => {
+      for (let y = 40; y <= 54; y++) { const q = (y - 40) / 14, h = Math.round(22 - 8 * q * q * q); t.rect(32 - h, y, 2 * h, 1, 'm'); }
+      t.rect(28, 54, 8, 4, 'm'); t.rect(20, 58, 24, 3, 'm');
+      ring(t, 8.5, 45, 5, 6, 2, 'm'); ring(t, 55.5, 45, 5, 6, 2, 'm');
+      shade(t, true);
+      t.rect(12, 40, 40, 2, 'h'); t.rect(20, 60, 24, 1, 'h'); t.rect(28, 57, 8, 1, 'd');
+    });
+    // the tiny gold car stands on the gem's table, under the crown
+    goldLayer(inside, (t) => {
+      polyFill(t, [[25, 14], [28, 10], [36, 10], [39, 14], [40, 15], [24, 15]], 'm'); shade(t, false);
+      t.rect(29, 11, 6, 2, 'I'); gem2(t, 'k', inDisc(28, 16, 2.4)); gem2(t, 'k', inDisc(36, 16, 2.4)); t.set(28, 16, 'w'); t.set(36, 16, 'w');
+    });
+    gemAt(glass, 32, 16, 32);
+  },
+  'hot-hatch-trophy'(inside, glass) {
+    const body = new Grid(64, 76);
+    const P0 = [23, 26], P1 = [21, 66], P2 = [58, 42];
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 120, u = 1 - t;
+      const x = u * u * P0[0] + 2 * u * t * P1[0] + t * t * P2[0], y = u * u * P0[1] + 2 * u * t * P1[1] + t * t * P2[1];
+      gem2(body, 'm', inDisc(x, y, 9.5 - 8 * t));
+    }
+    radiate(glass, body, 24, 36, 0.35, 5, 3);
+    goldLayer(inside, (t) => {
+      ell(t, 24, 22, 11, 4.5, 'm'); t.rect(19, 12, 4, 10, 'm'); t.rect(15, 11, 6, 3, 'm');
+      shade(t, false);
+    });
+    for (const [x, y, h] of [[40, 40, 12], [47, 34, 14], [54, 32, 12], [60, 40, 9], [34, 44, 9]]) flame(glass, x, y, h, FIRE[(x >> 1) % 5]);
+  },
+  'saloon-series'(inside, glass) {
+    goldLayer(inside, (t) => {
+      t.rect(14, 30, 36, 30, 'm'); t.rect(12, 28, 40, 3, 'm'); t.rect(12, 59, 40, 3, 'm');
+      shade(t, true);
+      t.rect(14, 34, 36, 1, 'd'); t.rect(14, 56, 36, 1, 'd'); t.rect(14, 33, 36, 1, 'h'); t.rect(14, 55, 36, 1, 'h');
+      t.rect(18, 37, 2, 17, 'h'); t.rect(44, 37, 2, 17, 'd');
+      for (let y = 38; y < 53; y += 4) t.rect(26, y, 12, 1, 'd');   // the label's lines
+      polyFill(t, [[10, 29], [3, 22], [5, 18], [16, 25]], 'm'); t.set(6, 20, 'h');
+    });
+    gemAt(glass, 32, 12, 28);
+  },
+  'big-hatch-challenge'(inside, glass) {
+    layer(inside, (t) => { polyFill(t, [[6, 36], [28, 34], [31, 61], [8, 61]], 'n'); shade(t, false); t.rect(7, 40, 22, 1, 'N'); ring(t, 17, 33, 5, 6, 1.5, 'N'); });
+    goldLayer(inside, (t) => {
+      polyFill(t, [[24, 32], [52, 32], [54, 61], [26, 61]], 'm');
+      shade(t, true);
+      t.rect(24, 37, 29, 2, 'd'); t.rect(26, 33, 2, 26, 'h'); line(t, 40, 38, 44, 60, 'd');
+      ring(t, 38, 30, 6, 7, 1.6, 'N');
+      t.rect(30, 46, 12, 5, 'h'); t.rect(33, 47, 6, 3, 'k');
+    });
+    gemAt(glass, 38, 12, 26);
+  },
+  'badge-sports-cup'(inside, glass) {
+    goldLayer(inside, (t) => {
+      for (const side of [-1, 1]) for (let i = 0; i < 6; i++) {
+        const x0 = 32 + side * 14, x1 = 32 + side * (28 + 5 - i * 1.5), y = 34 + i * 3.5;
+        polyFill(t, [[x0, y + 3], [x1, y - 3 + i], [x1, y + 1 + i], [x0, y + 5]], 'm');
+      }
+      ring(t, 31.5, 41, 17, 17, 3, 'm');
+      gem2(t, 'd', inDisc(31.5, 41, 13.4));
+      shade(t, true);
+      ['#.....#.....#', '##...###...##', '#############', '#############', '.###########.'].forEach((row, j) => [...row].forEach((c2, i) => { if (c2 === '#') t.set(25 + i, 20 + j, i < 4 ? 'h' : i > 8 ? 'd' : 'm'); }));
+    });
+    gemAt(glass, 32, 29, 28);
+  },
+  'van-cup'(inside, glass) {
+    goldLayer(inside, (t) => {
+      t.rect(14, 33, 32, 27, 'm'); t.rect(12, 30, 36, 4, 'm'); ring(t, 47, 45, 8, 9, 3, 'm');
+      shade(t, true);
+      t.rect(12, 30, 36, 1, 'h'); t.rect(14, 33, 32, 1, 'd'); t.rect(18, 36, 2, 20, 'w'); t.rect(21, 38, 1, 14, 'h');
+      ['....#....', '...###...', '#########', '.#######.', '..#####..', '..#...#..', '.##...##.'].forEach((row, j) => [...row].forEach((c2, i) => { if (c2 === '#') { t.set(26 + i, 42 + j, 'd'); t.set(26 + i, 41 + j, 'h'); } }));
+    });
+    gemAt(glass, 30, 12, 32);
+  },
+};
+export function diamondBase(isTimed) {
+  const S = DIAMOND_SIZE, cx = S.cx, base = new Grid(S.w, S.h), midY = 41;
+  noNumber = true;
+  for (const [r, ch] of [[1.0, 'U'], [0.85, 'X'], [0.7, 'Z']]) {
+    for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+      if (((x + 0.5 - cx) / (31 * r)) ** 2 + ((y + 0.5 - midY) / (30 * r)) ** 2 <= 1) base.set(x, y, ch);
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    const ang = (i / 40) * Math.PI * 2, long = i % 2 === 0, r0 = 22, r1 = long ? 37 : 32;
+    const ch = long ? 'W' : FIRE[(i >> 1) % 5];
+    for (let r = r0; r <= r1; r++) base.set(Math.round(cx - 0.5 + Math.cos(ang) * r * 0.9), Math.round(midY + Math.sin(ang) * r * 0.98), ch);
+  }
+  base.rect(0, midY + 8, S.w, 1, 'B');   // the shelf's back line, to be seen through the glass
+  // a gold laurel: leaf pairs with a notch every 3 px, two branches curving up from the plinth
+  layer(base, (t) => {
+    for (let phi = 0.14; phi <= 1.95; phi += 0.11) {
+      const px = 27.5 * Math.sin(phi), py = midY + 20 * Math.cos(phi) + 9;
+      for (const side of [-1, 1]) {
+        const x = Math.round(cx - 0.5 + side * px), y = Math.round(py);
+        t.rect(x - (side < 0 ? 1 : 0), y - 1, 2, 2, 'm'); t.set(x - (side < 0 ? 1 : 0), y - 1, 'h');
+        t.rect(x + side * 2 - (side < 0 ? 1 : 0), y - 3, 2, 2, 'm'); t.set(x + side * 2 + (side < 0 ? 0 : 1), y - 2, 'd');
+      }
+    }
+  });
+  layer(base, (t) => {
+    t.rect(cx - 25, S.h - 8, 50, 8, 'm'); t.rect(cx - 25, S.h - 8, 50, 1, 'W'); t.rect(cx - 25, S.h - 7, 50, 1, 'h');
+    t.rect(cx - 21, S.h - 11, 42, 3, 'm'); t.rect(cx - 21, S.h - 11, 42, 1, 'W'); t.rect(cx - 21, S.h - 10, 42, 1, 'h');
+    t.rect(cx - 17, S.h - 14, 34, 3, 'm'); t.rect(cx - 17, S.h - 14, 34, 1, 'W'); t.rect(cx - 17, S.h - 13, 34, 1, 'h');
+  });
+  base.rect(cx - 24, S.h - 6, 48, 6, 'k');
+  const text = isTimed ? DIAMOND_WORDS.timed : DIAMOND_WORDS.grid;
+  words(base, text, cx - Math.floor((text.length * 4 - 1) / 2), S.h - 5, 'W');
+  layer(base, (t) => {
+    ['#.....#.....#', '##...###...##', '#############', '#############', '.###########.'].forEach((row, j) =>
+      [...row].forEach((c, i) => { if (c === '#') t.set(cx - 6 + i, 3 + j, i < 4 ? 'h' : i > 8 ? 'd' : 'm'); }));
+    t.set(cx, 6, 'W'); t.set(cx - 4, 6, 'P'); t.set(cx + 4, 6, 'C');
+  });
+  const star = (x, y, r) => { for (let i = -r; i <= r; i++) { base.set(x + i, y, 'W'); base.set(x, y + i, 'W'); } if (r > 2) { base.set(x - 1, y - 1, 'W'); base.set(x + 1, y + 1, 'W'); } };
+  star(4, 20, 5); star(59, 50, 5);
+  [[5, 36], [58, 24], [7, 52], [57, 12], [18, 8], [46, 6], [10, 62], [53, 64]].forEach(([x, y]) => star(x, y, 2));
+  [[8, 30, 'P'], [55, 11, 'Y'], [6, 46, 'C'], [57, 34, 'M'], [22, 5, 'V'], [43, 3, 'C'], [11, 12, 'Y'], [52, 24, 'P'], [14, 58, 'M'], [50, 54, 'V'], [2, 40, 'Y'], [61, 40, 'C']].forEach(([x, y, ch]) => base.set(x, y, ch));
+  noNumber = false;
+  return base.rows();
+}
+export function diamondEvent(id) {
+  const S = DIAMOND_SIZE, inside = new Grid(S.w, S.h), glass = new Grid(S.w, S.h);
+  noNumber = true;
+  PIECES[id](inside, glass);
+  // glass over gold is whiter: the heavier twin of each tone
+  for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+    if (inside.get(x, y) !== ' ' && HEAVY[glass.get(x, y)]) glass.set(x, y, HEAVY[glass.get(x, y)]);
+  }
+  noNumber = false;
+  return { inside: inside.rows(), glass: glass.rows() };
+}
+
+// ---------------------------------------------------------------- THE SMALL DIAMOND (the shelf)
+// Drawn for its own size (48 x 56), not the big one made smaller: the event's gold piece at the
+// 1st trophy's size, a simple gem of six facets on or in it, a two-step gold plinth. No rays,
+// wreath or crown; the game gives it one glint now and then.
+export const SMALL_SIZE = { w: 48, h: 56, cx: 24 };
+// a simple gem: a table, a crown of three facets, a pavilion of three triangles
+function gemSimple(g, cx, y0, w) {
+  const q = w / 2, T = [[cx - q / 2, y0], [cx + q / 2, y0]], yg = y0 + w * 0.24, C = [cx, y0 + w * 0.88];
+  const G = [[cx - q, yg], [cx - q / 3, yg], [cx + q / 3, yg], [cx + q, yg]];
+  const facets = [[T[0], G[0], G[1]], [T[0], T[1], G[2], G[1]], [T[1], G[3], G[2]], [G[0], G[1], C], [G[1], G[2], C], [G[2], G[3], C]];
+  const tones = ['u', 'e', 'z', 'a', 'v', 'j'];
+  facets.forEach((poly, n) => polyFill(g, poly, tones[n]));
+  g.rect(Math.round(T[0][0]), y0, Math.max(3, Math.round(q)), 1, 'u');
+  for (const poly of facets) for (let i = 0; i < poly.length; i++) line(g, poly[i][0], poly[i][1], poly[(i + 1) % poly.length][0], poly[(i + 1) % poly.length][1], 'E');
+  line(g, T[0][0], y0, G[0][0], yg, 'W'); line(g, G[0][0], yg, C[0], C[1], 'W'); line(g, T[0][0], y0, T[1][0], y0, 'W');
+  line(g, T[1][0], y0, G[3][0], yg, 'x'); line(g, G[3][0], yg, C[0], C[1], 'x');
+  line(g, G[1][0] + 1, yg, C[0], C[1], FIRE[Math.floor(w) % 5]);
+}
+// per event: how its native piece is edited and where the gem goes (centre x, table row, width), out coordinates
+const SMALL = {
+  'mud-monday': { gem: [20, 12, 18] },
+  'banger-bash': { piece: 'banger', gem: [23, 29, 22] },
+  'squalls-sprint': { piece: 'hill', gem: [24, 18, 16] },
+  'hilltop-hustle': { gem: [24, 18, 16] },
+  'sheep-stages': { bare: true, gem: [22, 30, 24] },
+  'forest-fastlane': { gem: [24, 14, 16] },
+  'folk-friday': { gem: [20, 15, 18] },
+  'folk-sunday-cup': { platter: true, gem: [24, 27, 20] },
+  'club-cross-cup': { hub: true, gem: [23.5, 33, 15] },
+  'cheap-hatch-cup': { car: true, gem: [21, 25, 18] },
+  'supermini-series': { cup: true, gem: [24, 20, 20] },
+  'hot-hatch-trophy': { gem: [18, 14, 17] },
+  'saloon-series': { gem: [24, 12, 20] },
+  'big-hatch-challenge': { gem: [30, 16, 18] },
+  'badge-sports-cup': { wings: true, gem: [24, 34, 18] },
+  'van-cup': { gem: [23, 17, 20] },
+};
+export function smallDiamondBase() {
+  const S = SMALL_SIZE, cx = S.cx, base = new Grid(S.w, S.h);
+  layer(base, (t) => {
+    t.rect(cx - 20, S.h - 4, 40, 4, 'm'); t.rect(cx - 20, S.h - 4, 40, 1, 'W'); t.rect(cx - 20, S.h - 3, 40, 1, 'h');
+    t.rect(cx - 15, S.h - 7, 30, 3, 'm'); t.rect(cx - 15, S.h - 7, 30, 1, 'W'); t.rect(cx - 15, S.h - 6, 30, 1, 'h');
+  });
+  return base.rows();
+}
+export function smallDiamond(id) {
+  const S = SMALL_SIZE, spec = SMALL[id], inside = new Grid(S.w, S.h), glass = new Grid(S.w, S.h);
+  noNumber = true;
+  const nat = new Grid(40, 40);
+  const kind = spec.piece ? spec.piece : EVENT_PIECE[id];
+  if (spec.bare) {
+    for (const x of [-7, -2, 3, 7]) nat.rect(20 + x, 24, 2, 6, 'N');
+    ell(nat, 32, 19, 3.4, 4, 'N'); nat.rect(34, 15, 2, 3, 'N'); nat.set(33, 18, 'w');
+  } else if (spec.platter) {
+    spans(nat, 20, 15, [22, 24, 8, 8, 12]); shade(nat, true);
+  } else if (spec.cup) {
+    spans(nat, 20, 16, [20, 20, 20, 18, 18, 18, 16, 14, 12, 8, 4, 4, [12, 'b']]); shade(nat, true);
+  } else if (spec.car) {
+    spans(nat, 20, 12, [{ l: -6, r: 2 }, { l: -7, r: 4 }, { l: -8, r: 6 }, { l: -10, r: 9 }, { l: -11, r: 11 }, { l: -11, r: 11 }, { l: -11, r: 11 }]);
+    nat.over(14, 13, 12, 2, 'w'); shade(nat, true);
+    for (const x of [-6, 6]) { ell(nat, 20 + x - 0.5, 19, 2.4, 2.4, 't'); nat.set(20 + x - 1, 18, 'T'); }
+  } else if (spec.wings) {
+    for (const [r, len] of [[6, 14], [7, 13], [8, 12], [9, 11], [10, 10], [11, 9], [12, 8]]) {
+      nat.rect(20 - len, 10 + r, len, 1, 'm'); nat.rect(20, 10 + r, len, 1, 'm');
+      if (r % 2 === 0) { nat.set(20 - len, 10 + r, ' '); nat.set(20 + len - 1, 10 + r, ' '); }
+    }
+    shade(nat, true);
+  } else {
+    (diaSmallBody[kind] || bigBody[kind])(nat, 20, 10, 1);
+    if (spec.hub) for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) if (nat.get(x, y) !== ' ' && Math.hypot(x - 19.5, y - 19.5) <= 7.4) nat.set(x, y, (x + y) % 5 ? 't' : 'T');
+  }
+  const dy = 20 + (spec.car ? 9 : spec.platter ? 10 : spec.wings ? 6 : 0);
+  layer(inside, (t) => { for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) if (nat.get(x, y) !== ' ') t.set(x + 4, y + dy, nat.get(x, y)); });
+  if (spec.cup) layer(inside, (t) => { t.rect(20, 14, 8, 4, 'm'); t.rect(22, 12, 4, 2, 'I'); t.set(21, 18, 'k'); t.set(27, 18, 'k'); });
+  gemSimple(glass, spec.gem[0], spec.gem[1], spec.gem[2]);
+  for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+    if (inside.get(x, y) !== ' ' && HEAVY[glass.get(x, y)]) glass.set(x, y, HEAVY[glass.get(x, y)]);
+  }
+  noNumber = false;
+  return { inside: inside.rows(), glass: glass.rows() };
+}
+const diaSmallBody = {
+  hill: (g, cx, top) => { bigBody.hill(g, cx, top, 1); },
+};
+// the cabinet's small gem icon: dim outline and a bright one (14 x 12)
+export function gemIcon(isLit) {
+  const g = new Grid(14, 12);
+  const tone = isLit ? ['u', 'z', 'e'] : ['v', 'l', 'q'];
+  polyFill(g, [[3, 1], [10, 1], [13, 4], [7, 11], [0, 4]], tone[1]);
+  polyFill(g, [[3, 1], [10, 1], [8, 4], [5, 4]], tone[0]);
+  polyFill(g, [[7, 11], [13, 4], [8, 4]], tone[2]);
+  const ch = isLit ? 'W' : 'x';
+  line(g, 3, 1, 10, 1, ch); line(g, 3, 1, 0, 4, ch); line(g, 10, 1, 13, 4, ch); line(g, 0, 4, 7, 11, ch); line(g, 13, 4, 7, 11, ch); line(g, 0, 4, 13, 4, ch);
+  line(g, 5, 4, 7, 11, ch); line(g, 8, 4, 7, 11, ch); line(g, 3, 1, 5, 4, ch); line(g, 10, 1, 8, 4, ch);
+  return g.rows();
 }

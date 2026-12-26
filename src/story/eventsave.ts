@@ -19,6 +19,8 @@ export interface EventRecord {
   rv: number[];   // the rivals' season points by driver slot
   top?: number; last?: number;   // the series: the best finish ever, the last season's (none yet)
   times?: number[];   // hill climbs and stages: the best time ever by round, ms (0 = none)
+  // ?trophyset: this season by round, a diamond round (story/diamond.ts); none = no round yet
+  dia?: boolean[];
 }
 
 // the most events a save keeps a record of, rounds an event may have, rivals a field may have
@@ -55,12 +57,15 @@ function toRecord(value: unknown): EventRecord | undefined {
   const top = toNumbers([data.top], PLACE_MAX, 1)[0] ?? 0;
   const last = toNumbers([data.last], PLACE_MAX, 1)[0] ?? 0;
   const times = toNumbers(data.times, TIME_MAX, ROUNDS_KEPT);
+  const dia = (Array.isArray(data.dia) ? data.dia : []).slice(0, ROUNDS_KEPT)
+    .map((each) => each === true);
   return { season, paid: data.paid === true,
     dealt: toNumbers([data.dealt], REP_MAX, 1)[0] ?? 0, places,
     pts: toNumbers(data.pts, POINTS_MAX, ROUNDS_KEPT).slice(0, places.length),
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
     rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
-    ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}) };
+    ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}),
+    ...(dia.some(Boolean) ? { dia } : {}) };
 }
 
 /**

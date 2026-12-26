@@ -3,8 +3,8 @@
 // that did not finish last; on a stage the rivals still on the road ranked by their projected
 // time, as the table shows them) give your place and each rival's place, which go on the run's
 // costs so the results screen can settle the round.
-import { game } from './state.ts';
-import { endStoryRunAs, storyRunNow } from '../story/storyrun.ts';
+import { game, shared } from './state.ts';
+import { endStoryRunAs, noteRoundFacts, storyRunNow } from '../story/storyrun.ts';
 import { isEvent } from '../story/eventrun.ts';
 import type { RaceFlow } from '../raceflow.ts';
 
@@ -25,5 +25,10 @@ export function noteCircuitRoundEnd(): void {
       rivalPlaces[slot] = row.pos ?? 0;
     }
   }
+  const rivals = rows.filter((row) => !row.player && !row.dnf && row.total > 0);
+  const bestRival = rivals.reduce((best, row) => Math.min(best, row.total), Infinity);
+  // (the real start slot of the round: the last one is the field's size)
+  const wasLast = (shared.gridSlot ?? 0) >= rows.length - 1;
+  noteRoundFacts(wasLast, Number.isFinite(bestRival) ? bestRival : 0);
   endStoryRunAs('finish', game.car, mine?.pos ?? 0, rivalPlaces, mine?.total ?? 0);
 }

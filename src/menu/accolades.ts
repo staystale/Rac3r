@@ -7,7 +7,7 @@ import { addPane, addButton, addElement } from './widgets.ts';
 import { loadProfile } from './profile.ts';
 import { FIX } from '../core/fixes.ts';
 import { addCard, fillLicencePicker } from './licencecard.ts';
-import { addCabinet } from './trophycabinet.ts';
+import { addCabinet, showTrophyCard } from './trophycabinet.ts';
 import { licenceCard, storyStore } from '../story/store.ts';
 import { listGhosts } from '../game/ghostcar.ts';
 import { fmtTime } from '../hud/widgets.ts';
@@ -99,7 +99,8 @@ export function showAccolades(menu: Menu, back: () => void, resume?: () => void)
   const trophies = loadProfile().trophies || [];
   const trophyBox = addBox(panel, 'TROPHIES');
   if (FIX.trophyset) {
-    addCabinet(trophyBox, storyStore().save);
+    const save = storyStore().save ?? undefined;
+    addCabinet(trophyBox, save, (event) => showTrophyCard(menu, event, save, reopen));
   } else {
     if (!trophies.length) {
       addElement(trophyBox, 'div', 'Win events in STORY to earn trophies.', 'sub');
