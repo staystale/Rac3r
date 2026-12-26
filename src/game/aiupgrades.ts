@@ -23,6 +23,14 @@ import type { GameCar } from './state.ts';
 /** A field's upgrades: each car's steps over stock, and how many (from the front) have one more. */
 export interface AiUp { steps: number; ahead: number }
 
+/**
+ * A field's FRONT RUNNERS (?frontrunners; story/frontrunners.ts): the places they hold, the quicker
+ * models they are dealt from (one pick each), and the ENGINE and BODY levels they race at (the
+ * event's limit) and the rest's usual top (none: the cars' own).
+ */
+export interface AiFront { slots: number[]; quick: string[]; pick: number[]; engine?: number;
+  body?: number; restEngine?: number; restBody?: number }
+
 /** An event's spec: the levels it allows, bottom and top, for the stats it limits. */
 export type EventSpec = Partial<Record<StatName, [number, number]>>;
 
@@ -89,6 +97,27 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
 }
 
 /**
+ * A front-runner field's levels for one car: a front runner at the event's limit, the rest drawn
+ * between the car's stock and the usual rivals' top (?frontrunners).
+ * @param front the field's front runners
+ * @param carId the roster id
+ * @param seed the race's seed
+ * @param index the car's place in the field
+ * @returns the levels, or null when the event sets none
+ */
+export function frontLevelsFor(front: AiFront, carId: string, seed: number, index: number):
+  CarLevels | null {
+  const stock = stockLevels(carId);
+  if (!stock || front.engine === undefined || front.restEngine === undefined) return null;
+  if (front.slots.includes(index)) {
+    return { ...stock, engine: Math.max(stock.engine, front.engine),
+      body: Math.max(stock.body, front.body ?? 0) };
+  }
+  return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
+    body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+}
+
+/**
  * An AI car's build for this race: its levels drawn and put on it when the race's event has a
  * spec (?aiupgrades); else none (its stock).
  * @param car the AI car
@@ -99,6 +128,12 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
  */
 export function aiBuildFor(car: GameCar, carId: string, seed: number, index: number):
   CarLevels | null {
+  const front = shared.aiFront;
+  const fronted = front ? frontLevelsFor(front, carId, seed, index) : null;
+  if (fronted) {
+    applyAiLevels(car, carId, fronted);
+    return fronted;
+  }
   const spec = raceSpec();
   const field = shared.aiUp;
   const steps = field ? field.steps + (index < field.ahead ? 1 : 0) : 0;

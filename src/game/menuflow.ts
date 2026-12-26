@@ -360,6 +360,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.aiPool = opts.aiPool ?? null;
   shared.dealSeed = opts.dealSeed ?? null;
   shared.aiUp = opts.aiUp ?? null;
+  shared.aiFront = opts.aiFront ?? null;
   shared.fixedSlot = opts.gridSlot ?? null;
   shared.openTrack = !!opts.openTrack && FIX.opentrack;
 }
