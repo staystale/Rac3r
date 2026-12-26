@@ -828,9 +828,11 @@ check('costs: a whole car costs nothing; a stock part a wreck costs the base; a 
   + 'of its price at the level (engine level 6 over stock 5: ' + Math.round(0.4 * enginePrice) + '), light '
   + 'damage in proportion',
 K.repairCost('hatch-fwd', stockHatch, K.hurtOf({})) === 0
-  && K.repairCost('hatch-fwd', stockHatch, [0, 0, 0, 1]) === K.BASE_PART_GBP
+  && K.repairCost('hatch-fwd', stockHatch, [0, 0, 0, 1])
+    === Math.round(K.stockPartCost('hatch-fwd') / 5) * 5
+  && K.repairCost('hatch-fwd', stockHatch, [0, 0.02, 0, 0]) >= 5
   && Math.abs(K.repairCost('hatch-fwd', { ...stockHatch, engine: 6 }, [1, 0, 0, 0])
-    - Math.round(Math.max(K.BASE_PART_GBP, 0.4 * enginePrice) / 5) * 5) <= 5
+    - Math.round(Math.max(K.stockPartCost('hatch-fwd'), 0.4 * enginePrice) / 5) * 5) <= 5
   && Math.abs(K.repairCost('hatch-fwd', { ...stockHatch, engine: 6 }, [0.5, 0, 0, 0]) * 2
     - K.repairCost('hatch-fwd', { ...stockHatch, engine: 6 }, [1, 0, 0, 0])) <= 5
   && wholeBill > K.repairCost('hatch-fwd', stockHatch, K.hurtOf(WRECKED)));

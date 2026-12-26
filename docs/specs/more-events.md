@@ -1,4 +1,4 @@
-# More Story events (a PROPOSAL, nothing built; the owner approves each one)
+# More Story events (all 26 approved by the owner 12-26, and the bigger grids)
 
 Owner 12-26: a lot more events with the cars and tracks we have; more rallies, a couple of grass track,
 stock cars on tarmac ovals; most grids 8 to 10 cars, a couple small and hard; rival skill and aggression

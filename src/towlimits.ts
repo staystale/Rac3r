@@ -77,7 +77,7 @@ export const NOT_APPROVED_IDS = new Set([
   'ordi-arr8', 'aerial-atomm', 'lotuss-eleven', 'bak-monno', 'lunchia-037', 'seven-420r',
   'smurt-roadstar', 'honder-s800', 'fyat-500f', 'lambo-awd',
   // ?cars26=1: the Eliss, the Espree and the DBS V12
-  ...CARS26_CLASS_CARS.lightweight, ...CARS26_CLASS_CARS.supercar,
+  ...CARS26_CLASS_CARS.sports20, ...CARS26_CLASS_CARS.supercar,
   ...CARS27_CLASS_CARS.supercar,
   // race builds with a road class
   'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'pugoat-208r4', 'swiff-s1600', 'pumah-s1600',

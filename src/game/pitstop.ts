@@ -17,6 +17,7 @@ import { PIT_LIMIT_V, boxArrow, fitFreshTyreTemps, onPitLane, pitWorkTime }
 import type { PitBox, PitLevel } from '../world/pitlane.ts';
 import { boxFitShare, pickBox, shareInBox } from '../world/pitpick.ts';
 import { FIX } from '../core/fixes.ts';
+import { noteStoryDamage } from '../story/storyrun.ts';
 import type { BoxCar } from '../world/pitpick.ts';
 import { applyTyre, ROSTER, TYRES, tyreFits } from '../cars.ts';
 import { repair } from '../damage.ts';
@@ -285,6 +286,8 @@ function fitChosenTyre(tyreId: string): void {
 function doLaterRepair(): void {
   if (!later.repair) return;
   later.repair = false;
+  // (a Story event's bill takes what is hurt before the pit mends it, as RESET does)
+  noteStoryDamage(game.car);
   repair(game.car);
 }
 
