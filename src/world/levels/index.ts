@@ -86,6 +86,7 @@ import { buildGurston } from "./gurston.ts";
 import { buildHarewood } from "./harewood.ts";
 import { buildLoton } from "./loton.ts";
 import { buildRangiers } from "./rangiers.ts";
+import { buildHaruna } from "./haruna.ts";
 import { dakarStageLevels, DAKAR_STAGES } from "../../dakar.ts";
 import { turiniStageLevels } from "./turinirework.ts";
 import { EBISOO_LEVEL } from "./drifttrack.ts";
@@ -245,6 +246,9 @@ export const LEVELS: Level[] = [
     { id: 'lotion-park', name: 'Lotion Park', _build: buildLoton } as Level,
     { id: 'les-danglers', name: 'Les Danglers', _build: buildRangiers } as Level,
   ] : []),
+  // ?harunapass=1: HAIRUNA PASS, Mount Haruna's road downhill (haruna.ts), built on first use
+  ...(FIX.harunapass ? [{ id: 'hairuna-pass', name: 'Hairuna Pass', _build: buildHaruna } as Level]
+    : []),
   {
     id: 'slidden-hill', name: 'Slidden Hill',
     base: SURFACES.grass,

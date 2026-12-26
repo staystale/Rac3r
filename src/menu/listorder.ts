@@ -39,7 +39,7 @@ const TRACK_SECTIONS: Record<string, TrackSection[]> = {
   hillclimb: [
     { name: 'BRITISH HILL CLIMBS', ids: ['shelsley-squalls', 'gurston-frown', 'prescot-free',
       'lotion-park', 'hairwood-hill'] },
-    { name: 'BIG MOUNTAINS', ids: ['les-danglers', 'spikes-peak'] },
+    { name: 'BIG MOUNTAINS', ids: ['hairuna-pass', 'les-danglers', 'spikes-peak'] },
   ],
   rx: [
     { name: 'CLUB RALLYCROSS', ids: ['slidden-hill', 'knobhill', 'croughedrx', 'blightyrx',

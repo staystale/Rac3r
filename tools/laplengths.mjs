@@ -21,6 +21,7 @@ process.env.MOREDRIFT = '1';
 process.env.HILLDRIFT = '1';
 process.env.FUDJIDRIFT = '1';
 process.env.MORECLIMBS = '1';
+process.env.HARUNAPASS = '1';
 const { LEVELS } = await import('../src/world/levels/index.ts');
 const { lapOf } = await import('../src/world/levels/category.ts');
 const { addStageLevels } = await import('../src/stagegen.ts');
