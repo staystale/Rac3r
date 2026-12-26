@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const OUT = new URL('./onerun/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
-const eventId = process.argv[2] || 'banger-bash', withArds = false;
+const eventId = process.argv[2] || 'banger-bash', withArds = !!process.env.ARDS;
 const E = await import('../../src/story/events.ts');
 const { addStageLevels } = await import('../../src/stagegen.ts');
 addStageLevels();
@@ -33,7 +33,7 @@ console.log('EVENT', eventId, 'CAR', JSON.stringify(car));
 // (upright as a phone's browser with its bars leaves it)
 const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 340 };
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
-  + (withArds ? 'ards ' : '') + 'storypaint hwbonus homeclock worldweather onerun tyrescreens').split(' ')
+  + 'storypaint hwbonus homeclock worldweather onerun tyrescreens').split(' ')
   .map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0' + extraQuery();
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1500000);
@@ -41,7 +41,7 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 const PRESET = !!process.env.PRESET;
 const save = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) || Math.max(30, event.rep), licences: withArds
-  ? ['driving'] : ['driving'], owned: [{ id: 'c1', carId: car.carId, condition: 'good',
+  ? ['driving', 'ards'] : ['driving'], owned: [{ id: 'c1', carId: car.carId, condition: 'good',
     levels: car.levels },
     // WRONG=1: a car of another class is the one at home
     ...(process.env.WRONG ? [{ id: 'c2', carId: wrongId, condition: 'good', levels: stockLevels(wrongId) }] : [])],
