@@ -25,8 +25,8 @@ const OUTLINE = '#1a1218';
 const CLOUD = ['....www......', '..wwwwwww....', '.wwwwwwwwww..', 'wwwwwwwwwwwww',
   '.ggggggggggg.'];
 const STORM = CLOUD.map((row) => row.replace(/w/g, 'd').replace(/g/g, 'D'));
-const SIDE_CAR = ['.rrrrr.', 'krrrrrk', 'krlllrk', '.rlllr.', '.rrrrr.', '.rrrrr.', 'krrrrrk',
-  'krrrrrk', '.rrrrr.'];
+const SIDE_CAR = ['....rrrrrr....', '...rllrllrr...', '..rrllrllrrr..', 'rrrrrrrrrrrrrr',
+  'rrrrrrrrrrrrrr', 'rcccrrrrrcccrr', '.cTTc....cTTc.', '..cc......cc..'];
 
 const GRIDS: Record<SymbolName, string[]> = {
   sun: ['......o......', '..o...o...o..', '...o.yyy.o...', '....yyyyy....', '...yyyyyyy...',
@@ -59,7 +59,8 @@ const GRIDS: Record<SymbolName, string[]> = {
     'p........', 'p........', 'p........'],
   laps: ['..lllllll..', '.ll.....ll.', 'll.......ll', 'l.....lllll', 'll.....lll.', '.ll.....l..',
     '..lllll....'],
-  rivals: SIDE_CAR.map((row) => row + '.' + row.replace(/r/g, 'u')),
+  rivals: [...SIDE_CAR.map((row) => '...' + row), ...SIDE_CAR.map((row) => row.replace(/r/g, 'u')
+    + '...')],
   car: SIDE_CAR,
   tick: ['......ll', '.....lll', 'll..lll.', 'llllll..', '.llll...', '..ll....'],
   cross: ['rr...rr', 'rrr.rrr', '.rrrrr.', '..rrr..', '.rrrrr.', 'rrr.rrr', 'rr...rr'],
@@ -85,6 +86,32 @@ export const SYMBOL_NAMES = Object.keys(GRIDS) as SymbolName[];
 export const weatherSymbolOf = (kind: WeatherKind | null): SymbolName =>
   (kind && FORECAST_SYMBOL[kind]) || 'sun';
 
+/** A symbol's pixels: its size and a colour (or '' for none) for each. */
+export interface SymbolPixels { width: number; height: number; colours: string[][] }
+
+/**
+ * A symbol's pixels with the dark outline put round its shape (one pixel wider on every side).
+ * @param name the symbol
+ * @returns the size and the colour of each pixel
+ */
+export function symbolPixels(name: SymbolName): SymbolPixels {
+  const grid = GRIDS[name], width = Math.max(...grid.map((row) => row.length)) + 2;
+  const height = grid.length + 2;
+  const at = (row: number, column: number): string => {
+    const mark = grid[row]?.[column];
+    return mark && INKS[mark] ? mark : '';
+  };
+  const colours = Array.from({ length: height }, (unused, y) => Array.from({ length: width },
+    (unused2, x) => {
+      const mark = at(y - 1, x - 1);
+      if (mark) return INKS[mark];
+      const isNear = [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([dy, dx]) =>
+        at(y - 1 + dy, x - 1 + dx));
+      return isNear ? OUTLINE : '';
+    }));
+  return { width, height, colours };
+}
+
 /**
  * Draws a symbol on a canvas, one art pixel a block, with a dark outline round the shape.
  * @param name the symbol
@@ -92,28 +119,18 @@ export const weatherSymbolOf = (kind: WeatherKind | null): SymbolName =>
  * @returns the canvas
  */
 export function makeSymbol(name: SymbolName, scale: number): HTMLCanvasElement {
-  const grid = GRIDS[name], width = Math.max(...grid.map((row) => row.length)) + 2;
-  const height = grid.length + 2, canvas = document.createElement('canvas');
+  const { width, height, colours } = symbolPixels(name), canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   canvas.style.cssText = `width:${width * scale}px;height:${height * scale}px;`
     + 'image-rendering:pixelated;flex:none;display:block';
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
-  const at = (row: number, column: number): string => {
-    const mark = grid[row]?.[column];
-    return mark && INKS[mark] ? mark : '';
-  };
-  for (let row = -1; row <= grid.length; row++) {
-    for (let column = -1; column <= width - 2; column++) {
-      const mark = at(row, column);
-      const isNear = !mark && [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([dy, dx]) =>
-        at(row + dy, column + dx));
-      if (!mark && !isNear) continue;
-      ctx.fillStyle = mark ? INKS[mark] : OUTLINE;
-      ctx.fillRect(column + 1, row + 1, 1, 1);
-    }
-  }
+  colours.forEach((line, y) => line.forEach((colour, x) => {
+    if (!colour) return;
+    ctx.fillStyle = colour;
+    ctx.fillRect(x, y, 1, 1);
+  }));
   return canvas;
 }
 
