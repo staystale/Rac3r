@@ -11,6 +11,11 @@ for (const pair of (process.env.RAC3R_QUERY || '').split(/[,&]/)) {
   const [name, value] = pair.split('=');
   if (name && value) process.env[name.toUpperCase()] = value;
 }
+// (the events table reads its switches as it loads: the link's own are set for the node side too)
+for (const name of 'story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
+  + 'storypaint hwbonus homeclock worldweather onerun tyrescreens eventforecast'.split(' ')) {
+  process.env[name.toUpperCase()] = '1';
+}
 const E = await import('../../src/story/events.ts');
 const { ROSTER } = await import('../../src/cars.ts');
 const { LEVELS } = await import('../../src/world/levels/index.ts');
