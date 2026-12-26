@@ -304,8 +304,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &harunapass=1: TEST MODE, HILL CLIMBS: Hairuna Pass',
     try: 'A real mountain road, 1.6 km DOWNHILL at full size, the clock from the line to the '
       + 'finish. Eight hairpins, the first six linked within 520 m: a guard rail on the outside, '
-      + 'a grey wall and a pale gutter on the inside, the forest close, a white centre line. Brake early; '
-      + 'try a small hatch, the AE86 and a fast car.',
+      + 'a grey wall and a pale gutter on the inside, the forest close, a white centre line. '
+      + 'Brake early; try a small hatch, the AE86 and a fast car.',
     wrong: 'A jump or a light crest on a steady fall, a wall of earth at a hairpin, a rail or '
       + 'prop on the road, a car that cannot get round a hairpin, anything different with the '
       + 'switch off.' },

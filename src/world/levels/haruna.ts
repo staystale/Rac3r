@@ -48,8 +48,8 @@ export function buildHaruna(): Level {
     const until = Math.min(finish - 2, bend.endDist + RUN_M);
     const railAt = outer * (half + RAIL_OUT_M);
     barriers.push({ kind: 'armco', pts: alongTrack(sub, from, until, railAt, 3) });
-    const turn = Math.abs(sub.pts.find((pt) => pt.dist >= bend.endDist)!.heading
-      - sub.pts.find((pt) => pt.dist >= bend.startDist)!.heading);
+    const turn = Math.abs(sub.pts.find((point) => point.dist >= bend.endDist)!.heading
+      - sub.pts.find((point) => point.dist >= bend.startDist)!.heading);
     const wrapped = Math.min(turn, 2 * Math.PI - turn);
     if (wrapped * 180 / Math.PI < HAIRPIN_DEG) continue;
     const wallAt = -outer * (half + WALL_OUT_M);
