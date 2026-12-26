@@ -58,12 +58,15 @@ await page.evaluate(() => {
 for (const round of [1, 2]) {
   const began = Date.now();
   let card = null;
-  while (!card && Date.now() - began < 600000) {
+  while (!card && Date.now() - began < 120000) {
     card = await page.evaluate((seenAt) => {
       const { traffic, car, busted } = window.__game;
       if (busted && busted.at > seenAt) return { ...busted, state: window.__game.flow?.state };
       const heat = traffic.police().heats.get(car);
-      if (heat) heat.stars = Math.max(1, heat.stars);
+      if (!heat) return null;
+      // (boxed in, without the wait for a police car to come by)
+      Object.defineProperty(heat, 'bustT', { get: () => 5, set() {}, configurable: true });
+      heat.stars = Math.max(1, heat.stars);
       return null;
     }, round === 1 ? 0 : globalThis.firstAt);
     if (!card) await page.waitForTimeout(400);
