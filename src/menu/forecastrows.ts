@@ -44,10 +44,11 @@ export function addRoundRow(box: HTMLElement, label: string, text: string,
   words.style.flex = '1 1 auto';
   words.style.fontSize = '11px';
   words.style.minWidth = '0';
+  if (!forecast) return;
   const cell = document.createElement('div');
-  cell.textContent = forecast ? forecastWords(forecast) : '';
+  cell.textContent = forecastWords(forecast);
   cell.style.cssText = 'flex:0 0 94px;text-align:right;font-size:11px;white-space:nowrap;color:'
-    + (forecast && forecast.kind ? RAIN_TINT : MENU_COL.dim);
+    + (forecast.kind ? RAIN_TINT : MENU_COL.dim);
   words.parentElement?.appendChild(cell);
 }
 
