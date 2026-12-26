@@ -154,6 +154,8 @@ for (const [id, styles] of PLAN) {
       await drive(id, style);
     }
     first = false;
+    // (the real LIGHTS key, as a player taps it)
+    if (id === 'adv4' && style === 'good') await page.keyboard.press('g');
     await watch(id + '-' + style);
     const sheet = await text();
     console.log('RESULT', id, style, 'tune', TUNES[(attempt - 1) % TUNES.length].join('/'), '|', sheet.slice(0, 260));
