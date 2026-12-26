@@ -7,15 +7,16 @@
 // is read from the tables the rules live in, never typed here.
 import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
+import type { LessonId } from './advanced.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
 import { ARDS_LEGS, ARDS_MISSIONS, lapText } from './ardsdata.ts';
-import { LESSON_FAILS } from './lessoncore.ts';
+import { LESSON_FAILS, MPS_PER_MPH, failText } from './lessoncore.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import type { GuideCard } from '../guide.ts';
 import type { Mission } from './types.ts';
 
-// m/s in a mile an hour; km/h in a mile an hour (the sheet's own rounding)
-const MPS_PER_MPH = 0.44704, KMH_PER_MPH = 1.609;
+// km/h in a mile an hour (the sheet's own rounding)
+const KMH_PER_MPH = 1.609;
 // the cone rule at the game's difficulty, registered by missions/ardscones.ts (this file takes no
 // part in the game's state: the guide imports it)
 let coneRule: () => number = () => 0;
@@ -68,22 +69,6 @@ function goals(): Record<string, Goal> {
   return out;
 }
 
-/** The figures a lesson's fails carry, by lesson and fail key (the words are the sheet's own). */
-const LESSON_FIGURES: Record<string, string> = {
-  'adv1.slow': ' · UNDER ' + Math.round(NUM.L1_LINE_MPS / MPS_PER_MPH) + ' MPH',
-  'adv1.late': ' · OVER ' + NUM.REACT_S + ' S AFTER THE LINE',
-  'adv1.notcaught': ' · OVER ' + NUM.SKID_LONG_S + ' S',
-  'adv2.cones': ' · OVER ' + NUM.L2_CONES_MAX,
-  'adv2.out': ' · OVER ' + NUM.L2_OUT_S + ' S FROM THE PULL',
-  'adv2.time': ' · OVER ' + NUM.L2_TIME_S + ' S',
-  'adv3.cones': ' · OVER ' + NUM.L3_CONES_MAX,
-  'adv3.short': ' · OVER ' + NUM.DRIFT_TIMEOUT_S + ' S',
-  'adv4.lights': ' · AFTER ' + NUM.LIGHTS_S + ' S',
-  'adv4.cones': ' · OVER ' + NUM.L4_CONES_MAX,
-  'adv4.time': ' · OVER ' + NUM.L4_TIME_S + ' S',
-  'adv4.lost': ' · OVER ' + NUM.L4_LOST_M + ' M AWAY',
-};
-
 /**
  * One line for each thing that fails a mission, read from its rules and steps.
  * @param mission the mission
@@ -91,9 +76,9 @@ const LESSON_FIGURES: Record<string, string> = {
  */
 export function failLinesOf(mission: Mission): string[] {
   if (mission.advanced) {
-    const keys = Object.entries(LESSON_FAILS[mission.id]);
-    return keys.filter(([key]) => key !== 'reset' || !FIX.licflow)
-      .map(([key, way]) => way.why + (LESSON_FIGURES[mission.id + '.' + key] ?? ''));
+    const lessonId = mission.id as LessonId;
+    return Object.keys(LESSON_FAILS[lessonId]).filter((key) => key !== 'reset' || !FIX.licflow)
+      .map((key) => failText(lessonId, key));
   }
   const { rules, goal } = mission, out: string[] = [];
   if (rules.contact) out.push('YOU HIT SOMETHING');

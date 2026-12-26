@@ -58,10 +58,12 @@ export const NUM = {
   // DRIFT: the slide counts from this speed, m/s (30 km/h, as the first lesson's: in the real game
   // the S13 slides round the wider ring at 9 to 10 m/s, and with 40 km/h as the least the chain
   // held 1.2 to 2.0 s of the 4 in four tries), the cones that may fall of the 25
-  L3_MPS: 30 / 3.6, L3_CONES_MAX: 7, L3_BUILD_MPS: 8, L3_UNDER_S: 2,
+  // a car stood still this many s part-way round has stopped
+  L3_MPS: 30 / 3.6, L3_CONES_MAX: 7, L3_BUILD_MPS: 8, L3_UNDER_S: 2, L3_STALL_S: 1.5,
   // NIGHT LAP: the time allowed, s (1.15 times the game's own driver's clean lap), cones that may
-  // fall, m off the route that is lost, the box's size, m
+  // fall, m off the route that is lost, the box's size, m past the box that is too far, m
   L4_TIME_S: 52, L4_CONES_MAX: 3, L4_LOST_M: 25, L4_BOX_LEN_M: 8, L4_BOX_WID_M: 4, L4_WARN_S: 20,
+  L4_PAST_BOX_M: 6,
 };
 
 /** Where things are on the Test Centre (m): the wet pan, the stop, the dark car. */
@@ -93,8 +95,8 @@ export interface LessonSample {
 /** One line of the lesson's result. */
 export interface LessonLine { label: string; value: string; ok: boolean }
 
-/** Why a lesson failed, and the line the instructor says next. */
-export interface LessonFail { key: string; why: string; tip: CueIdea }
+/** Why a lesson was missed: the rule with its figures, the rule alone, the next try's tip. */
+export interface LessonFail { key: string; why: string; rule: string; tip: CueIdea }
 
 /** A lesson in progress. */
 export interface LessonState {
@@ -166,7 +168,9 @@ export const FAILS: Record<LessonId, Record<string, { why: string; tip: CueIdea 
 /** Ends the lesson as failed (the key is one of the lesson's in FAILS). */
 function fail(state: LessonState, key: string): void {
   const way = FAILS[state.id][key];
-  if (!state.fail && !state.done) state.fail = { key, why: way.why, tip: way.tip };
+  if (!state.fail && !state.done) {
+    state.fail = { key, why: way.why, rule: way.why, tip: way.tip };
+  }
 }
 
 /** Asks for a cue (the same idea at most once a second: the instructor has its own manners). */

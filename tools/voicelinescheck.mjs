@@ -6,21 +6,22 @@
 //   node tools/voicelinescheck.mjs --page     (the wordings as docs/specs/voice-lines.md)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { voiceCues } from './lib/voicecues.mjs';
-import { clipIdOf, spokenOf } from '../src/missions/instructorlines.ts';
+import { INSTRUCTOR_LINES, clipIdOf, spokenOf } from '../src/missions/instructorlines.ts';
+import { LESSON_FAILS } from '../src/missions/lessoncore.ts';
 import { newWordMemory, pickWording } from '../src/missions/wording.ts';
 import { lcg } from '../src/core/random.ts';
 
 const BASE = new URL('../assets/instructor/', import.meta.url);
 const LEAST_CLIP_BYTES = 1500;   // half a second of speech at 24 kbit/s
-const NUMBERS = { TWO: 2, THREE: 3, FOUR: 4, FIVE: 5, TEN: 10, TWENTY: 20, THIRTY: 30, FORTY: 40,
-  DOUBLE: 'x2', HALF: 'half' };
+const NUMBERS = { TWO: 2, THREE: 3, FOUR: 4, FIVE: 5, SIX: 6, SEVEN: 7, TEN: 10, TWELVE: 12,
+  TWENTY: 20, THIRTY: 30, SEVENTY: 70, NINETY: 90, DOUBLE: 'x2', HALF: 'half' };
 const fails = [];
 
 /** The facts a wording states: its numbers, exits, and sides or compass points. */
 function factsOf(text) {
   // (ten seconds LEFT is no side, and STRAIGHT / RIGHT DOWN are no turn)
   const words = text.replace(/SECONDS LEFT/g, 'SECONDS').replace(/RIGHT DOWN/g, 'DOWN')
-    .replace(/TWENTY FIVE/g, '25');
+    .replace(/TWENTY FIVE/g, '25').replace(/FIFTY TWO/g, '52');
   const facts = [...words.matchAll(/\b(FIRST|SECOND|THIRD) EXIT\b/g)].map((hit) => hit[0]);
   for (const word of words.match(/[A-Z]+|\d+/g) ?? []) {
     if (/^\d+$/.test(word)) facts.push(word);
@@ -78,6 +79,20 @@ for (const clip of files) {
 for (const clip of new Set([...files, ...listed])) {
   if (!wanted.has(clip)) fails.push(`${clip}: no wording uses it`);
   if (!files.has(clip) || !listed.has(clip)) fails.push(`${clip}: file and manifest disagree`);
+}
+
+// the rules: every way a rebuilt lesson fails has its own tip, and a limit the tip speaks is the
+// number the reader judges by (40 mph is what is asked for, over the least that passes)
+for (const [lessonId, ways] of Object.entries(LESSON_FAILS)) {
+  for (const [key, way] of Object.entries(ways)) {
+    const spoken = INSTRUCTOR_LINES[way.tip].map(factsOf).join(' ').match(/\d+/g) ?? [];
+    const limits = way.limit?.match(/[\d.]+/g) ?? [];
+    for (const number of spoken) {
+      if (number !== '40' && !limits.includes(number)) {
+        fails.push(`${lessonId} ${key}: the tip says ${number}, the rule ${way.limit ?? 'none'}`);
+      }
+    }
+  }
 }
 
 // the pick: seeded alike it is alike, a cue never repeats itself, and every wording comes up

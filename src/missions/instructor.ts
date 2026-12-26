@@ -45,6 +45,7 @@ export interface CueState {
   lastCorner: number; lastApexIdx: number; lateIdea: CueIdea | null;
   praised: number; praiseTries: number; passTries: number; lastBadS: number;
   wasStarted: boolean; slowSaid: number; conesSeen: number;
+  coachedAt: number;   // when the last coaching line was said
   fromPits: boolean; outLapSaid: boolean; prevAlong: Map<number, number>;
 }
 
@@ -57,19 +58,26 @@ export const LESSON_GAP_S = 1;
 const LESSON_COOLDOWN_S = 8;
 // s: the analysis runs this often (the samples between are only summed)
 const TICK_S = 0.1;
+// the coaching lines on what the driver has half right (ideas named lesNear...): one waits this
+// many s (it is asked for again while it holds), and one follows another by at least this many s
+const NEAR_TTL_S = 1.2;
+export const COACH_GAP_S = 8;
 // s a wanted cue waits for the voice and the gap before it is dropped
 const TTL_S: Partial<Record<CueIdea, number>> = { whoa: 1.5, offTrack: 2, gentle: 2, room: 2,
   throttle: 2, pace: 4, brakeEarlier: 6, brakeLater: 6, praise: 5, passed: 4, timedLap: 10,
   holdUp: 3, cone: 2, brakeNow: 1.5, advLights: 4, advFaster: 4, advSlowDark: 4, advCaught: 4,
-  advDriftMore: 4, advDriftFar: 4 };
+  advDriftMore: 4, advDriftFar: 4, lesSkidFoot: 1.5, lesSkidCone: 1, lesSkidLocked: 1,
+  lesSkidInto: 1.5, lesSkidCounter: 1, lesSkidPower: 2, lesDriftInto: 1.5, lesDriftTurn: 1.5,
+  lesNightStreet: 4, lesDriftHalf: 2, lesDriftCounter: 1, lesDriftHold: 1, lesDriftPower: 2 };
 // s before an idea may be said again (an idea not listed is said once a run)
 const COOLDOWN_S: Partial<Record<CueIdea, number>> = { whoa: 12, brakeEarlier: 25,
   brakeLater: 25, pace: 30, throttle: 20, gentle: 18, offTrack: 15, room: 20, praise: 25,
   passed: 15, holdUp: 25, cone: 20, failSlow: 30, brakeNow: 4, advLights: 12, advFaster: 15,
-  advSlowDark: 12, advDriftMore: 15, advDriftFar: 10 };
+  advSlowDark: 12, advDriftMore: 15, advDriftFar: 10, lesNearHbCone: 999, lesNearDriftCone: 999,
+  lesNearNightCone: 999, lesNearIsland: 60, lesNearHold: 20 };
 // who wins when several are wanted: lower first
 const PRIORITY: Partial<Record<CueIdea, number>> = { failContact: 0, failCut: 0, failSlow: 0,
-  failCones: 0, failRoad: 0, failReset: 0, cone: 2, start: 0,
+  failCones: 0, failRoad: 0, failReset: 0, lesNightLights: 0, cone: 2, start: 0,
   outLap: 1, timedLap: 1, whoa: 1, offTrack: 2, gentle: 3, holdUp: 3, room: 4, brakeEarlier: 4,
   brakeLater: 5, throttle: 6, passed: 6, pace: 7, praise: 9 };
 // the advanced licence's cues (missions/advanced.ts) rank here: before the ordinary advice
@@ -112,12 +120,15 @@ const PASS_EVERY = 2;
 // s of ratios kept (one per tick) to tell a late-then-slow corner from a slow one
 const HISTORY_N = 40;
 
+/** @returns whether an idea is coaching on what is half right (the rebuilt lessons) */
+const isCoaching = (idea: CueIdea): boolean => idea.startsWith('lesNear');
+
 /** @returns a fresh state */
 function newState(fromPits: boolean): CueState {
   return { now: 0, acc: 0, active: null, gapUntil: 0, gapS: QUIET_GAP_S, pending: new Map(),
     lastSaid: new Map(), log: [], timers: {}, paceEma: 1, movingS: 0, ratios: [],
     lastCorner: -1, lastApexIdx: -1, lateIdea: null, praised: 0, praiseTries: 0, passTries: 0,
-    lastBadS: -1e9, wasStarted: false, slowSaid: 0, conesSeen: 0,
+    lastBadS: -1e9, wasStarted: false, slowSaid: 0, conesSeen: 0, coachedAt: -COACH_GAP_S,
     fromPits, outLapSaid: false, prevAlong: new Map() };
 }
 
@@ -154,7 +165,8 @@ export function createInstructor(random: () => number, readingS: (text: string) 
   const memory = newWordMemory();
   const want = (idea: CueIdea): void => {
     if (!state.pending.has(idea)) {
-      state.pending.set(idea, state.now + (TTL_S[idea] ?? (idea.startsWith('les') ? 6 : 3)));
+      const lessonS = isCoaching(idea) ? NEAR_TTL_S : 6;
+      state.pending.set(idea, state.now + (TTL_S[idea] ?? (idea.startsWith('les') ? lessonS : 3)));
     }
   };
   const hold = (key: string, isOn: boolean, dt: number): number => {
@@ -165,6 +177,7 @@ export function createInstructor(random: () => number, readingS: (text: string) 
   const say = (idea: CueIdea): void => {
     const text = pick(idea);
     state.lastSaid.set(idea, state.now);
+    if (isCoaching(idea)) state.coachedAt = state.now;
     state.active = { idea, text, fromS: state.now, untilS: state.now + readingS(text) };
     state.log.push(state.active);
   };
@@ -226,7 +239,8 @@ function dropStale(state: CueState): void {
     const saidAt = state.lastSaid.get(idea);
     const lessonGap = idea.startsWith('les') ? LESSON_COOLDOWN_S : Infinity;
     const gap = COOLDOWN_S[idea] ?? lessonGap;
-    if (state.now > until || (saidAt !== undefined && state.now - saidAt < gap)) {
+    const isTooSoon = isCoaching(idea) && state.now - state.coachedAt < COACH_GAP_S;
+    if (isTooSoon || state.now > until || (saidAt !== undefined && state.now - saidAt < gap)) {
       state.pending.delete(idea);
     }
   }
