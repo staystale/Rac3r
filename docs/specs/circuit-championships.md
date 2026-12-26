@@ -101,3 +101,35 @@ deltas; mean over the field): skill / pace / aggression / mistakes. Tier 1 early
    of 8 or fewer, so they get small-grid cups, or leave them out? Rec: leave out until cars are added.
 4. Malarkey-oval (an oval) sits in TORQUE AND TEARS only; fine, or a normal circuit there? Rec: keep the
    oval, muscle cars fit it, and every other round is a circuit.
+
+## 5. Stage 1 built (?morecircuits, ?eventlimit)
+
+Built behind `?morecircuits=1` (needs `?storyevents`): story/circuitrows.ts holds the ten lower-end rows and the five plain ladder rows (TORQUE AND TEARS, BIG BADGE BRAWL, FEATHERWEIGHT FRENZY, SECOND MORTGAGE, THIRD MORTGAGE). Changes to the plan: THIRD MORTGAGE uses the Supercar class like SECOND MORTGAGE (the plan's "quickest 7" list is not possible with a pool from `bands`), so the same 7 supercars race both, on different tracks and reps; the folk race road-car gap named above was fixed upstream (meetsSeriesSpec). Ladder rows deal their driver mix without `?eventmix`, start you near the front when they first open (`ladder` grid kind) and take their laps from the AI lap time on each circuit (`lapSeconds`, `LADDER_ROUND_SECONDS` = 480). `?eventlimit=1`: fitsEvent refuses a car with ENGINE or BODY over `limitOf(event)` (specOf top, never under the strongest stock car of the whole bracket), card words TOO FAST FOR THIS ONE. Checks: `node tools/circuitrowscheck.mjs`, `tools/scratch/n25-circuitfield.mjs`, `tools/scratch/n25-circuits-run.mjs` (PC).
+
+Measured with the game's AI field (tools/scratch/n25-evfield.mjs: the career ramp at the event's rep, its mix, the median pool car, middle difficulty, 3 deal seeds, laps 2-3). "vs full diff 2": the same car as a plain field at the difficulty's full dials; "vs rep 20": the same field at rep 20 with LOCALS.
+
+| Event | Rep | Venue | AI lap s | Laps | Round min | vs full diff 2 | vs rep 20 | Contacts/car (ladder / rep 20) | Incidents (ladder / rep 20) |
+|---|---|---|---|---|---|---|---|---|---|
+| TORQUE AND TEARS TROPHY | 300 | malarkey-oval | 39.5 | 12 | 7.9 | 21% slower | 9% quicker | 64 / 32 | 1.7 / 1.7 |
+| TORQUE AND TEARS TROPHY | 300 | dongington | 111.8 | 4 | 7.5 | 20% slower | 10% quicker | 85 / 54 | 6.7 / 6.7 |
+| TORQUE AND TEARS TROPHY | 300 | sillystone-national | 63.6 | 8 | 8.5 | 17% slower | 8% quicker | 25 / 24 | 0.7 / 1.0 |
+| TORQUE AND TEARS TROPHY | 300 | brands-snatch | 105.8 | 5 | 8.8 | 19% slower | 11% quicker | 29 / 30 | 4.7 / 6.0 |
+| BIG BADGE BRAWL | 300 | oultonpork | 103.6 | 5 | 8.6 | 15% slower | 8% quicker | 111 / 139 | 12.7 / 13.0 |
+| BIG BADGE BRAWL | 300 | snotterton | 116.6 | 4 | 7.8 | 15% slower | 8% quicker | 140 / 117 | 9.3 / 11.0 |
+| BIG BADGE BRAWL | 300 | goodwoody | 74.5 | 6 | 7.5 | 15% slower | 8% quicker | 87 / 94 | 14.7 / 10.7 |
+| BIG BADGE BRAWL | 300 | thruston | 79.5 | 6 | 7.9 | 18% slower | 9% quicker | 87 / 106 | 8.0 / 18.0 |
+| FEATHERWEIGHT FRENZY | 400 | castle-cum | 62.0 | 8 | 8.3 | 15% slower | 11% quicker | 51 / 10 | 2.0 / 0.0 |
+| FEATHERWEIGHT FRENZY | 400 | anglesleazy-coastal | 67.1 | 7 | 7.8 | 15% slower | 12% quicker | 48 / 58 | 4.0 / 2.3 |
+| FEATHERWEIGHT FRENZY | 400 | thruston | 73.6 | 7 | 8.6 | 16% slower | 12% quicker | 58 / 71 | 0.7 / 2.7 |
+| FEATHERWEIGHT FRENZY | 400 | goodwoody | 68.1 | 7 | 7.9 | 15% slower | 13% quicker | 24 / 43 | 1.7 / 3.3 |
+| SECOND MORTGAGE SERIES | 500 | snotterton | 101.6 | 5 | 8.5 | 10% slower | 13% quicker | 92 / 146 | 3.3 / 7.0 |
+| SECOND MORTGAGE SERIES | 500 | sillystone | 120.7 | 4 | 8.0 | 11% slower | 12% quicker | 109 / 85 | 2.0 / 8.0 |
+| SECOND MORTGAGE SERIES | 500 | oultonpork | 90.3 | 5 | 7.5 | 10% slower | 12% quicker | 137 / 138 | 2.3 / 11.0 |
+| SECOND MORTGAGE SERIES | 500 | dongington | 86.5 | 6 | 8.7 | 10% slower | 12% quicker | 93 / 121 | 3.0 / 5.0 |
+| SECOND MORTGAGE SERIES | 500 | brands-snatch | 82.7 | 6 | 8.3 | 10% slower | 13% quicker | 93 / 106 | 3.7 / 5.3 |
+| THIRD MORTGAGE WORLD TOUR | 800 | spa | 123.1 | 4 | 8.2 | 4% slower | 17% quicker | 56 / 121 | 1.3 / 6.7 |
+| THIRD MORTGAGE WORLD TOUR | 800 | monza | 94.2 | 5 | 7.8 | 3% slower | 16% quicker | 66 / 89 | 1.0 / 2.7 |
+| THIRD MORTGAGE WORLD TOUR | 800 | suzuka | 109.9 | 4 | 7.3 | 4% slower | 19% quicker | 101 / 127 | 4.3 / 9.0 |
+| THIRD MORTGAGE WORLD TOUR | 800 | hockenheim | 90.8 | 5 | 7.6 | 3% slower | 18% quicker | 71 / 72 | 1.7 / 2.7 |
+
+Read: every ladder round is 7.3-8.8 minutes at the AI's pace. The fields are clearly quicker than a rep 20 one by lap time (8-19 
