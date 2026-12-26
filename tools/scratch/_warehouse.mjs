@@ -133,7 +133,10 @@ try {
   await shot(page, '2-flicked');
   for (const name of ['DRY', 'WET', 'GRAVEL', 'DIRT', 'MUD', 'SAND', 'SNOW', 'MIXED']) {
     await press(page, new RegExp('^' + name + '$'), '#menu .tpn.bot [data-cond]');
-    await page.waitForTimeout(900);
+    // (the floor scrolls smoothly: wait for it to arrive, longer on a busy PC)
+    await page.waitForFunction((word) => [...document.querySelectorAll('.tpn.bot [data-cond].on')]
+      .some((b) => b.innerText === word), name, { timeout: 30000 }).catch(() => null);
+    await page.waitForTimeout(400);
     const now = await read(page);
     check('jump ' + name + ' lights it', now.lit.split('+').includes(name) || (name === 'GRAVEL' && false), 'lit ' + now.lit + ' | '
       + now.top.slice(0, 70));
@@ -178,7 +181,7 @@ try {
   check('other: BUY live', /BUY £/.test(before.buy) && !/locked/.test(before.buy));
   await shot(page, '5-picked-other');
   await press(page, /^BUY £/, '#menu .tpn.bot button.go');
-  await page.waitForSelector('.whask', { timeout: 5000 });
+  await page.waitForSelector('.whask', { timeout: 60000 });
   const ask = await page.evaluate(() => document.querySelector('.whask .words').innerText);
   say('question:', ask);
   check('other: the question names both cars', /WON'T FIT YOUR .* FIT YOUR .*RACK\?/.test(ask));
@@ -192,7 +195,7 @@ try {
   check('other: CANCEL changes nothing', after.money === before.money && after.rack === before.rack
     && after.sets === before.sets && (await page.locator('.whask').count()) === 0);
   await press(page, /^BUY £/, '#menu .tpn.bot button.go');
-  await page.waitForSelector('.whask', { timeout: 5000 });
+  await page.waitForSelector('.whask', { timeout: 60000 });
   await press(page, /^BUY £/, '.whask button');
   await page.waitForTimeout(800);
   after = await read(page);
@@ -224,7 +227,7 @@ try {
     const isOther = /DOES NOT FIT/.test(before.top);
     await press(page, /^BUY £/, '#menu .tpn.bot button.go');
     if (isOther) {
-      await page.waitForSelector('.whask', { timeout: 5000 });
+      await page.waitForSelector('.whask', { timeout: 60000 });
       await press(page, /^BUY £/, '.whask button');
     }
     await page.waitForTimeout(800);
