@@ -368,6 +368,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
     wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
       + 'follow for a whole race, a rival that drives into you.' },
+  { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
+    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
+    try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '
+      + 'passes, late lunges and cars defending the line, most in circuit racing and rallycross. '
+      + 'A folk race has a few upgraded road cars. In a standard car, can you still win late?',
+    wrong: 'A rival that rams or punts you, a pile-up at the start, a stuck car, a stock car '
+      + 'winning every race late, the same field as without the switch.' },
   { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
     where: 'Story link + &advlicence=1: EVENTS > LICENCES > ADVANCED LICENCE',
     try: 'Four lessons, any order, free: SKID CONTROL (catch a slide, a wet stop), HANDBRAKE '
