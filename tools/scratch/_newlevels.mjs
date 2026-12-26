@@ -13,9 +13,21 @@ const page = await (await browser.newContext({ viewport: { width: 844, height: 3
 const errors = [];
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
 await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1${extraQuery()}`);
+// (the loading page asks for its tap; then the player's car is driven as a rival's)
+await page.mouse.click(420, 200);
+await page.waitForTimeout(3000);
+const drive = () => page.evaluate(async () => {
+  const game = window.__game, { createAIDriver } = await import('/src/ai/circuit.ts');
+  const { aiTraits } = await import('/src/ai/traits.ts');
+  const driver = createAIDriver(game.level, aiTraits(2, 0, 6, 99));
+  game.input.update = (dt) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0,
+    ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: game.ai.map((each) => each.car),
+      hold: false }), reverse: 0, shiftUp: false, shiftDown: false });
+});
 const rows = () => page.evaluate(() => {
   const game = window.__game;
-  return { level: game.level.id, mode: game.mode, own: game.car.rosterId || game.car.name,
+  return { level: game.level.id, mode: game.mode, own: { x: Math.round(game.car.x), y: Math.round(game.car.y),
+      kmh: Math.round(Math.hypot(game.car.vx, game.car.vy) * 3.6) },
     ai: game.ai.map((entry) => ({ car: entry.car.rosterId || entry.car.name, x: Math.round(entry.car.x),
       y: Math.round(entry.car.y), kmh: Math.round(Math.hypot(entry.car.vx, entry.car.vy) * 3.6),
       damage: entry.car.damage?.total ?? null, finished: !!entry.finished })) };
@@ -25,6 +37,8 @@ for (const item of process.env.LIST.split(',')) {
   try {
     await page.evaluate(([lv, own, count]) => window.__game.launch(lv, own,
       count ? { ai: Number(count) } : {}), [level, car, ai]);
+    await page.waitForTimeout(3000);
+    await drive();
     for (let i = 1; i <= 3; i++) {
       await page.waitForTimeout(SECONDS * 1000 / 3);
       console.log(item, i, JSON.stringify(await rows()));
