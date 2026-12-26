@@ -50,6 +50,7 @@ async function open(size, count, extra = '&trophyhome=1') {
     localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
   }, saveWith(count));
   const page = await context.newPage();
+  page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
   await page.goto(`${server.url}/?touch=1${BASE}${extra}&night=0`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
