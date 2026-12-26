@@ -44,16 +44,19 @@ const read = (page) => page.evaluate(() => {
     buy: [...document.querySelectorAll('.tpn.bot button.go')].map((b) => b.innerText + (
       b.classList.contains('is-locked') ? ' (locked)' : '')).join('|') };
 });
+// a REAL tap (touch) on the stack, so a stack that does not get touches fails here
 const pickTyre = async (page, tyreId) => {
-  await page.evaluate(async (id) => {
+  const spot = await page.evaluate(async (id) => {
     const cars = await import('/src/cars.ts');
     const name = cars.tyreOf(id).name;
     const button = [...document.querySelectorAll('.whstk')].find((el) =>
       el.getAttribute('aria-label') === name);
     button.scrollIntoView({ block: 'center' });
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    button.click();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const rect = button.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
   }, tyreId);
+  await page.touchscreen.tap(spot.x, spot.y);
   await page.waitForTimeout(900);
 };
 const problems = (page) => page.evaluate(() => {
