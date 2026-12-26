@@ -9,6 +9,8 @@ import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
 import { isStreet, payStreet } from './streetrace.ts';
 import { isEvent, payEvent, planRound, pointsOf, standingOf } from './eventrun.ts';
+import { noFacts } from './diamond.ts';
+import type { RoundFacts } from './diamond.ts';
 import { EVENTS } from './events.ts';
 import { isTrackDay } from './trackday.ts';
 import type { StoryEvent } from './events.ts';
@@ -50,11 +52,13 @@ export interface RunLedger {
   rivalPlaces: number[];
   raceS: number;   // a championship round: your time with penalties, s (0 = none)
   timeS: number;   // ?hwbonus: the finish time from the green, seconds (0: not timed)
+  // a championship round: the diamond's facts (story/diamond.ts)
+  facts: RoundFacts;
 }
 
 /** @returns a ledger with nothing on it */
 export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0,
-  place: 0, rivalPlaces: [], raceS: 0, timeS: 0 });
+  place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts() });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -201,7 +205,7 @@ function seriesLines(save: StorySave, event: StoryEvent, version: EventVersion,
   // (the round is paid on a copy of the save, so the standing is exactly what ACCEPT will give)
   const copy = structuredClone(save), plan = planRound(save, event, version.round, ledger.place);
   const paid = payEvent(copy, event, version.round, ledger.place, ledger.rivalPlaces,
-    ledger.raceS);
+    ledger.raceS, ledger.facts);
   const record = copy.events![event.id], after = standingOf(record, event);
   const roundPts: number[] = [], seasonPts: number[] = [];
   const write = (place: number, season: number) => {
@@ -269,7 +273,8 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
 function acceptRound(save: StorySave, version: EventVersion, ledger: RunLedger): void {
   const event = EVENTS.find((each) => each.id === version.eventId);
   if (event) {
-    payEvent(save, event, version.round, ledger.place, ledger.rivalPlaces, ledger.raceS);
+    payEvent(save, event, version.round, ledger.place, ledger.rivalPlaces, ledger.raceS,
+      ledger.facts);
   }
 }
 

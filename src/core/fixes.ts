@@ -613,6 +613,13 @@ export const FIX = {
   // ?milestones=1 (owner 12-25): a pop-up in the Story menus tells a step up in the career, once
   // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
   milestones: atLoad('milestones'),
+  // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run. Between
+  // rounds the series card shows each round's place and the standing, with START ROUND, CHANGE
+  // TYRES, UPGRADE, REPAIR and BAIL OUT; Story opens on it until the series is finished or bailed
+  // out (nothing else to enter); an upgrade that takes the car out of the event's bracket asks
+  // first; bailing out loses the entry and the bonus and keeps the prizes won; the last round
+  // ends on the final card (story/eventbail.ts, menu/betweenrounds.ts); off, as before
+  onerun: atLoad('onerun') && atLoad('storyevents') && atLoad('story'),
   // ?cageweight=1 (owner 12-25): a race version's extra weight comes in from BODY 4, where the roll
   // cage goes in and shows, step by step to the race level, and the cage stiffens the car a little
   // (upgradevariety.ts massAt, carchassis.ts); off, all of it lands at the race level
@@ -622,4 +629,14 @@ export const FIX = {
   // the home scene (Test: a plain garage floor) in the middle, the buttons at the bottom
   // (menu/tyrescreen.ts); a pick flickers white (menu/tyreflicker.ts); off, the old screens
   tyrescreens: atLoad('tyrescreens'),
+  // ?tyrewarehouse=1 (with ?tyrescreens=1; owner 12-25, tyre-screens.md THE WAREHOUSE): the tyre
+  // shop and SPUM's USED TODAY are one warehouse screen - every tyre sold in stacks by class and
+  // brand on a scrolling floor (menu/tyrewarehouse.ts), never on your drive; a tyre for another
+  // car of yours can be bought for the rack; off, the shop of ?tyrescreens
+  tyrewarehouse: atLoad('tyrewarehouse'),
+  // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
+  // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
+  // BEST, the event's big trophy on its row, and the TROPHY CABINET in
+  // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
+  trophyset: atLoad('trophyset'),
 };

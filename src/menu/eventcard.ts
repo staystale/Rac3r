@@ -10,7 +10,7 @@ import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
-import { addTrophy } from './trophy.ts';
+import { addEventTrophy } from './trophy.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isLocked } from '../story/runcosts.ts';
@@ -166,7 +166,7 @@ Record<string, unknown> {
  * @param car the owned car
  * @returns the round started (false: the fee could not be paid)
  */
-function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
+export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
   const save = storyStore().save;
   if (!save || !takeEventFee(save, event)) return false;
   autoSave();
@@ -193,7 +193,7 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
  * @param value the words
  * @returns the value's element
  */
-function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
+export function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
   const words = addFact(box, name, value), label = words.previousElementSibling as HTMLElement;
   label.style.whiteSpace = 'nowrap';
   label.style.flexShrink = '0';
@@ -207,7 +207,7 @@ function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
  * @param record the season's record
  * @param isMore the lengths and laps too
  */
-function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
+export function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
   isMore: boolean): void {
   event.venues.forEach((venueId, index) => {
     const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
@@ -234,8 +234,10 @@ function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
 function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord,
   isMore: boolean): void {
   const { top, last } = finishesOf(record, event);
-  if (top) addTrophy(addRow(box, 'YOUR BEST', 'P' + top
-    + (isMore ? ' · LAST TIME P' + last : '')), top, 2);
+  if (top) {
+    addEventTrophy(addRow(box, 'YOUR BEST', 'P' + top
+      + (isMore ? ' · LAST TIME P' + last : '')), top, event, 'cup');
+  }
   if (!isMore) return;
   record.times?.forEach((time, index) => {
     if (time) addRow(box, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
@@ -249,7 +251,7 @@ function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord,
  * @param record the season's record
  * @param isMore the field's size and the leader too
  */
-function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord,
+export function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord,
   isMore: boolean): void {
   if (!record.places.length) return;
   const standing = standingOf(record, event);

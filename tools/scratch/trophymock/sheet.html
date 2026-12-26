@@ -1,0 +1,86 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="/"><title>trophies</title>
+<style>body{margin:0;background:#17141b;color:#f6eee6;font:14px monospace}
+#o{width:1000px;padding:10px;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#17141b}
+.card{background:#0c0b10;border:2px solid #3a2018;padding:8px 8px 10px}
+#o.fourcols{grid-template-columns:repeat(4,1fr)}
+.card h3{margin:0 0 6px;font:700 13px monospace;color:#ff7a2a}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.hd{font:700 13px monospace;color:#ffc23a;text-align:center;margin-bottom:2px}
+.gray{filter:grayscale(1)}
+.shelf{background:#0c0b10;padding:6px 4px 0;border:2px solid #000;border-bottom:0}.plank{height:10px;background:#4a3440;border:2px solid #000;box-shadow:inset 0 3px 0 #7a5868,inset 0 -3px 0 #2a1c24}</style></head><body>
+<div id="o"></div>
+<script type="module">
+import { trophyCanvas, diamondCanvas, smallDiamondCanvas } from '/tools/scratch/trophymock/paint.mjs';
+import { KINDS, NAMES, EVENT_PIECE, EVENT_NAMES, DIAMOND_IDS, TIMED_IDS } from '/tools/scratch/trophymock/design.mjs';
+const o = document.getElementById('o'), q = new URLSearchParams(location.search);
+if (q.has('gray')) o.classList.add('gray');
+const WORDS = { 3: '3RD', 2: '2ND', 1: '1ST' };
+const ids = Object.keys(EVENT_PIECE), part = q.get('part');
+if (part === 's') {
+  for (const [id, kind] of [['cheap-hatch-cup', 'circuit'], ['mud-monday', 'grass']]) {
+    const card = document.createElement('div'); card.className = 'card'; card.style.gridColumn = '1 / 3';
+    card.innerHTML = '<h3>SIDE BY SIDE · 3RD, 2ND, 1ST AND THE DIAMOND · ' + id.toUpperCase() + '</h3>';
+    const shelf = document.createElement('div'); shelf.className = 'shelf'; shelf.style.cssText += ';display:flex;align-items:flex-end;justify-content:space-around;gap:8px';
+    for (const place of [3, 2, 1]) shelf.appendChild(trophyCanvas(id, place, 'big', 3, true));
+    shelf.appendChild(diamondCanvas('mud-monday', 3, 0, -99));
+    card.appendChild(shelf);
+    const plank = document.createElement('div'); plank.className = 'plank'; card.appendChild(plank);
+    o.appendChild(card);
+  }
+  document.title = 'ready';
+} else if (part === 'f') {
+  const card = document.createElement('div'); card.className = 'card'; card.style.gridColumn = '1 / 3';
+  card.innerHTML = '<h3>DIAMOND · THE CLASSIC CUP · SIX FRAMES OF THE FIRE AND THE GLINT</h3>';
+  const cols = document.createElement('div'); cols.className = 'cols'; cols.style.gridTemplateColumns = 'repeat(3,1fr)';
+  for (let f = 0; f < 6; f++) {
+    const col = document.createElement('div'); col.className = 'col';
+    col.innerHTML = '<div class="hd">FRAME ' + (f + 1) + '</div>';
+    col.appendChild(diamondCanvas('mud-monday', 3, f, f < 1 ? -99 : -4 + f * 10));
+    cols.appendChild(col);
+  }
+  card.appendChild(cols); o.appendChild(card);
+  document.title = 'ready';
+} else if (part === 'm') {
+  for (const id of DIAMOND_IDS) {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = '<h3>' + (EVENT_NAMES[id] || id).toUpperCase() + '</h3>';
+    const shelf = document.createElement('div'); shelf.className = 'shelf'; shelf.style.cssText += ';display:flex;align-items:flex-end;justify-content:space-around;gap:8px';
+    shelf.appendChild(trophyCanvas(id, 1, 'big', 2, true));
+    shelf.appendChild(smallDiamondCanvas(id, 2));
+    card.appendChild(shelf);
+    const plank = document.createElement('div'); plank.className = 'plank'; card.appendChild(plank);
+    o.appendChild(card);
+  }
+  document.title = 'ready';
+} else if (part === 'd' || part === 'e') {
+  const ids = part === 'd' ? DIAMOND_IDS.slice(0, 8) : DIAMOND_IDS.slice(8);
+  for (const id of ids) {
+    const card = document.createElement('div'); card.className = 'card'; card.style.gridColumn = part === 'x' ? '1 / 3' : 'auto';
+    card.innerHTML = '<h3>DIAMOND · ' + (EVENT_NAMES[id] || id).toUpperCase() + '</h3>';
+    const shelf = document.createElement('div'); shelf.className = 'shelf'; shelf.style.cssText += ';display:flex;align-items:flex-end;justify-content:space-around;gap:8px';
+    shelf.appendChild(trophyCanvas(id, 1, 'big', 3, true));
+    shelf.appendChild(diamondCanvas(id, 3, 0, -99, TIMED_IDS.includes(id)));
+    card.appendChild(shelf);
+    const plank = document.createElement('div'); plank.className = 'plank'; card.appendChild(plank);
+    o.appendChild(card);
+  }
+  document.title = 'ready';
+} else {
+const list = part === 'a' ? ids.slice(0, 8) : part === 'b' ? ids.slice(8) : part === 't' ? KINDS : ids;
+for (const id of list) {
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = '<h3>' + (EVENT_NAMES[id] || id.toUpperCase() + ' · ' + NAMES[id]) + '</h3>';
+  const cols = document.createElement('div'); cols.className = 'cols';
+  for (const place of [3, 2, 1]) {
+    const col = document.createElement('div'); col.className = 'col';
+    col.innerHTML = '<div class="hd">' + WORDS[place] + '</div>';
+    col.appendChild(trophyCanvas(id, place, 'big', 4, true));
+    col.appendChild(trophyCanvas(id, place, 'small', 3, true));
+    cols.appendChild(col);
+  }
+  card.appendChild(cols); o.appendChild(card);
+}
+document.title = 'ready';
+}
+</script></body></html>

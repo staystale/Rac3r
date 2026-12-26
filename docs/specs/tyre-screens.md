@@ -39,3 +39,23 @@ fails when a tyre in TYRES has no entry.
 
 ## The home hub
 - With the switch on, the home hub's tap zones show nothing at rest, hovered, focused or pressed (a thin white outline for keyboard focus only); a tap on a car plays the flicker and then does what it did (the garage), a tap on the tyre stacks standing in the yard (one zone over the group, at least 44 px each way, under the car zones) plays a ring flicker round them and opens the TYRE RACK; BACK from it returns to the home hub.
+
+## The warehouse (?tyrewarehouse, with ?tyrescreens)
+- The shop and SPUM's USED TODAY are one warehouse screen (menu/tyrewarehouse.ts): a top-down
+  tyre warehouse on a floor you scroll by thumb. Every tyre sold stands once, as a stack, in a bay
+  by class (DRY, WET, GRAVEL + DIRT, MUD, SAND, SNOW, MIXED; a tyre made for several classes
+  stands in the first of snow, wet, mixed, gravel, mud, sand, dirt, dry; menu/whdata.ts), brands
+  side by side on pallets with their brand-coloured tape and name. The class buttons (eight, one
+  row) jump to their bay and the one in view is lit; GRAVEL and DIRT both go to GRAVEL + DIRT.
+- SPUM's four sets stand in a wire cage by the door (the real todaysStock, SOLD, wear); the USED
+  TODAY button goes there.
+- Top band: the tyre's figures as ever (nine grip bars 0 to 100, no comparison), and a button for
+  the car the tyres are for (the cars you own, in turn). Nothing picked: a short line only.
+- Buying: fits the car looked at - BUY as before. Does not fit it but fits another car you own -
+  the stack wears a small mark, the band says DOES NOT FIT <CAR> · FITS YOUR <OTHER>, BUY asks
+  "THESE WON'T FIT YOUR <CAR>. THEY FIT YOUR <OTHER>. BUY THEM FOR THE RACK?" (BUY / CANCEL) and
+  the set goes to the rack. Fits none of your cars - greyed with a red cross, the band says FITS
+  NONE OF YOUR CARS, the button says NO FIT and is locked (story/tyrefit.ts).
+- A pick flickers, then the stack rises and turns as the rack's do (render/rackstack.ts).
+- SHOP and USED in the rack screen and BUY TYRES in the garage open it; BACK returns where you came
+  from. The driveway never shows shop tyres.

@@ -114,6 +114,8 @@ export interface StorySave {
   events?: Record<string, EventRecord>;
   rack?: TyreSet[];   // ?storymoney: the tyre sets used before, one rack for all cars, oldest first
   stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
+  // ?trophyset: the classes whose DIAMOND trophy is earned, for ever (story/diamond.ts)
+  diamonds?: string[];
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -532,13 +534,13 @@ export function sanitise(raw: unknown): StorySave | null {
  * @returns the fields that are present
  */
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
-  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events'> {
+  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
-  const events = toEvents(data.events);
+  const events = toEvents(data.events), diamonds = toIds(data.diamonds);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
   return { ...(front.length ? { front } : {}),
     ...(street ? { street } : {}), ...(events ? { events } : {}),
-    ...(stickers.length ? { stickers } : {}) };
+    ...(stickers.length ? { stickers } : {}), ...(diamonds.length ? { diamonds } : {}) };
 }
 
 /** The mission whose pass earns the driving licence: the driving test. */
