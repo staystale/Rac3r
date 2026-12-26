@@ -2,6 +2,7 @@
 // cones, reads the car and the world into a LessonSample (missions/advanced.ts), hands the
 // cues to the instructor (instructorglue.ts) and tells the engine how the lesson stands.
 import { game } from '../game/state.ts';
+import { FIX } from '../core/fixes.ts';
 import { headlightsWanted } from '../world/daylight.ts';
 import { recordPass, storyStore } from '../story/store.ts';
 import { INSTRUCTOR_LINES } from './instructorlines.ts';
@@ -11,6 +12,9 @@ import type { LessonId, LessonSample, LessonState } from './advanced.ts';
 import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
 import { beginLessonVoice, stepLessonVoice } from './instructorglue.ts';
+import { LESSON_FAILS } from './lessoncore.ts';
+import { NIGHT_CONES, boxCones, ringCones, skidCones } from './lessonlay.ts';
+import { PRAISE, newLessonTwo, stepLessonTwo } from './lessons2.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { MissionWhy } from './types.ts';
 
@@ -30,6 +34,7 @@ const knockedNow: boolean[] = [];
 
 /** @returns the cones of a lesson, in the order the reader numbers them */
 function spotsOf(lessonId: LessonId): ConeSpot[] {
+  if (FIX.advlessons2) return spotsTwo(lessonId);
   const { stop, drift: ring } = PLACE, out: ConeSpot[] = [];
   if (lessonId === 'adv1') {
     out.push({ x: stop.x, y: stop.markerY });
@@ -45,6 +50,13 @@ function spotsOf(lessonId: LessonId): ConeSpot[] {
     }
   }
   return out;
+}
+
+/** @returns the cones of a rebuilt lesson (?advlessons2) */
+function spotsTwo(lessonId: LessonId): ConeSpot[] {
+  if (lessonId === 'adv1') return skidCones();
+  if (lessonId === 'adv2') return boxCones();
+  return lessonId === 'adv3' ? ringCones() : NIGHT_CONES;
 }
 
 /** Takes the lesson's cones off the track. */
@@ -63,6 +75,7 @@ export function beginLesson(lessonId: LessonId): LessonState {
   clearArdsCones();
   clearLesson();
   cones = putOut(spotsOf(lessonId));
+  if (FIX.advlessons2) return beginLessonTwo(lessonId);
   const done = storyStore().save?.done ?? [];
   const state = newLesson(lessonId, lessonId === 'adv1'
     ? { slide: done.includes(SKID_MARK), stop: done.includes(STOP_MARK) } : {});
@@ -70,6 +83,21 @@ export function beginLesson(lessonId: LessonId): LessonState {
   if (lastTip && lastLesson === lessonId) opening.push(lastTip);
   if (missesInRow >= 2 && lastLesson === lessonId) opening.push('advRetry');
   beginLessonVoice([...opening, ...state.cues.map((one) => one.idea)]);
+  state.cues = [];
+  lastTip = null;
+  return state;
+}
+
+/**
+ * A rebuilt lesson begins (?advlessons2): its opening, after the last miss's tip.
+ * @param lessonId the lesson
+ * @returns the lesson's state
+ */
+function beginLessonTwo(lessonId: LessonId): LessonState {
+  const state = newLessonTwo(lessonId);
+  const opening: CueIdea[] = [];
+  if (lastTip && lastLesson === lessonId) opening.push(lastTip);
+  beginLessonVoice([...opening, ...state.cues.map((one) => one.idea)], true);
   state.cues = [];
   lastTip = null;
   return state;
@@ -88,7 +116,7 @@ function sampleNow(dt: number): LessonSample {
   return { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
     yawRate: car.yawRate, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
     handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len,
-    lightsOn: !!car.lightsOn,
+    lightsOn: !!car.lightsOn, frontLocked: !!car.t?.lockedF,
     isDark: headlightsWanted(), knocked: knockedFlags() };
 }
 
@@ -112,8 +140,11 @@ function keepParts(state: LessonState): void {
  * @param dt the step, s
  */
 export function stepAdvanced(state: LessonState, dt: number): void {
-  stepLesson(state, sampleNow(dt));
-  keepParts(state);
+  if (FIX.advlessons2) stepLessonTwo(state, sampleNow(dt));
+  else {
+    stepLesson(state, sampleNow(dt));
+    keepParts(state);
+  }
   stepLessonVoice(state.cues, dt);
   state.cues = [];
 }
@@ -126,13 +157,15 @@ export function stepAdvanced(state: LessonState, dt: number): void {
  */
 export function endLesson(state: LessonState, why: MissionWhy): string | null {
   clearLesson();
-  const own = why === 'contact' || why === 'reset' ? FAILS[state.id][why].tip : null;
+  const rules = FIX.advlessons2 ? LESSON_FAILS : FAILS;
+  const own = why === 'contact' || why === 'reset' ? rules[state.id][why].tip : null;
   const tip: CueIdea | null = state.done ? null : state.fail ? state.fail.tip : own;
   if (lastLesson !== state.id) missesInRow = 0;
   missesInRow = state.done ? 0 : missesInRow + 1;
   lastTip = tip;
   lastLesson = state.id;
-  const idea: CueIdea | null = state.done ? doneIdea(state) : tip;
+  const praise = FIX.advlessons2 ? PRAISE[state.id] : doneIdea(state);
+  const idea: CueIdea | null = state.done ? praise : tip;
   return idea ? INSTRUCTOR_LINES[idea][0] : null;
 }
 

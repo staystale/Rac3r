@@ -159,6 +159,9 @@ export interface Mission {
   lent?: boolean;
   // ?advlicence: a lesson of the advanced licence (the instructor's box and voice; nothing kept)
   advanced?: boolean;
+  // ?advlessons2: the prompt as data: what the lesson wants, a line a step, the last the way the
+  // car should end up (a reset or restart shows it again)
+  brief?: string[];
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }

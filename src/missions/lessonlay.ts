@@ -1,0 +1,130 @@
+// missions/lessonlay.ts - WHERE THE REBUILT LESSONS LAY THEIR THINGS (?advlessons2): data only, m
+// on the Test Centre (y down, heading 0 east, a quarter turn clockwise on screen is south). The
+// skid
+// lesson's run-up and stopping distance are measured (tools/scratch/n27-measure.mjs: the AE86 is at
+// 40 mph after 56 m from rest on dry road, and stops from 40 mph in 44 m on the puddle).
+import type { ConeSpot } from './ardscones.ts';
+import type { Point } from '../world/types.ts';
+
+/** The skid lesson: the road down, the white line, the cone, the barrier. */
+export const SKID_LAY = {
+  // the car starts at rest here, nose south, 54 m of dry road before the line
+  x: -100, startY: 4, lineY: 58, coneY: 82, barrierY: 122, barrierXs: [-106, -103, -100, -97, -94],
+  // the pan the slides are caught on (the barrier stands on it)
+  panX: -100, panY: 95,
+};
+
+/**
+ * The handbrake lesson: the gate in the west wall of a coned box on the dry apron. The box is
+ * big because the AE86's handbrake turn is: measured at 11 m/s, a half turn with the lock held and
+ * the throttle on takes 20 to 25 m on and 20 to 30 m to the side (tools/scratch/_n27dbg.mjs).
+ * It stands on the east part of the apron: the west part has the level's own cone rows (y 100
+ * and y 124 to 131).
+ */
+export const BOX_LAY = {
+  startX: 88, y: 120, gateX: 118, gateHalfM: 6, pullX: 130, backX: 172, halfM: 22,
+};
+
+/** The drift lesson's ring (a wider ring than the first lesson's, with more cones). */
+export const RING_LAY = { x: 165, y: 117, rIn: 11, rOut: 27, R: 19, nIn: 9, nOut: 16 };
+
+/** The cones of the skid lesson: the one to steer round, then the barrier. */
+export function skidCones(): ConeSpot[] {
+  return [{ x: SKID_LAY.x, y: SKID_LAY.coneY },
+    ...SKID_LAY.barrierXs.map((x) => ({ x, y: SKID_LAY.barrierY }))];
+}
+
+/** The cones of the handbrake box: the gate's two posts first, then the walls. */
+export function boxCones(): ConeSpot[] {
+  const { gateX, gateHalfM, backX, halfM, y } = BOX_LAY, out: ConeSpot[] = [
+    { x: gateX, y: y - gateHalfM }, { x: gateX, y: y + gateHalfM }];
+  for (let x = gateX + 6; x < backX; x += 6) {
+    out.push({ x, y: y - halfM }, { x, y: y + halfM });
+  }
+  for (let across = -halfM; across <= halfM; across += 6) out.push({ x: backX, y: y + across });
+  return out;
+}
+
+/** The cones of the drift ring: the island, then the fence. */
+export function ringCones(): ConeSpot[] {
+  const { x, y, rIn, rOut, nIn, nOut } = RING_LAY, out: ConeSpot[] = [];
+  for (let i = 0; i < nIn; i++) {
+    const turn = i / nIn * 2 * Math.PI;
+    out.push({ x: x + rIn * Math.cos(turn), y: y + rIn * Math.sin(turn) });
+  }
+  for (let i = 0; i < nOut; i++) {
+    const turn = i / nOut * 2 * Math.PI;
+    out.push({ x: x + rOut * Math.cos(turn), y: y + rOut * Math.sin(turn) });
+  }
+  return out;
+}
+
+// ---- the night lap ----
+// the lap in the left lane: the spine south, left along Park Street, left up the east side to the
+// east roundabout (first exit), west along the cross road over the hill to the centre roundabout
+// (first exit), south down the spine to the box. The roads are the driving test's (testcentre.ts).
+const arc = (centreX: number, centreY: number, radius: number, fromDeg: number,
+  toDeg: number): Point[] => {
+  const out: Point[] = [], steps = Math.ceil(Math.abs(toDeg - fromDeg) / 10);
+  for (let i = 0; i <= steps; i++) {
+    const angle = (fromDeg + (toDeg - fromDeg) * i / steps) * Math.PI / 180;
+    out.push([centreX + radius * Math.cos(angle), centreY + radius * Math.sin(angle)]);
+  }
+  return out;
+};
+
+/** The lap's line, in order (the left lane, m). */
+export const NIGHT_ROUTE: Point[] = [
+  [2, 22], [2, 48], [3.5, 56], [8, 59.6], [20, 60.2], [150, 60.2], [186, 60.2], [196, 58.5],
+  [201, 50], [202.5, 30], [202, 20], ...arc(200, 0, 14, 90, 180).slice(1), [180, 2], [100, 2],
+  [30, 2], ...arc(0, 0, 17, 0, 90).slice(1), [2, 24], [2, 46],
+];
+
+/** The stop box at the end of the lap (middle, heading south), m. */
+export const NIGHT_BOX = { x: 2, y: 44, len: 8, wid: 4 };
+
+/** The cones laid on the lap's straights (a staggered pair each: weave them). */
+export const NIGHT_CONES: ConeSpot[] = [
+  { x: 56, y: 58.6 }, { x: 70, y: 61.6 }, { x: 84, y: 58.6 },
+  { x: 120, y: 3.2 }, { x: 106, y: 0.8 }, { x: 92, y: 3.2 },
+];
+
+/**
+ * The calls of the lap, in order: the idea said, the route point (an index of NIGHT_ROUTE) it
+ * speaks of, and the metres before that point it is said at (a call comes early enough to act on).
+ */
+export const NIGHT_CALLS: { idea: string; point: number; leadM: number }[] = [
+  { idea: 'lesNightLeft1', point: 2, leadM: 40 },
+  { idea: 'lesNightStreet', point: 3, leadM: 0 },
+  { idea: 'lesNightLeft2', point: 6, leadM: 60 },
+  { idea: 'lesNightRound1', point: 10, leadM: 45 },
+  { idea: 'lesNightAlong', point: 20, leadM: 0 },
+  { idea: 'lesNightRound2', point: 22, leadM: 60 },
+  { idea: 'lesNightBox', point: 32, leadM: 4 },
+];
+
+/** The route as points a metre or two apart (the reader finds where the car is on it). */
+export function denseRoute(points: Point[], stepM: number): { pts: Point[]; along: number[] } {
+  const pts: Point[] = [], along: number[] = [], total = routeDistances(points);
+  for (let i = 0; i < points.length - 1; i++) {
+    const [fromX, fromY] = points[i], [toX, toY] = points[i + 1], length = total[i + 1] - total[i];
+    const parts = Math.max(1, Math.ceil(length / stepM));
+    for (let part = 0; part < parts; part++) {
+      pts.push([fromX + (toX - fromX) * part / parts, fromY + (toY - fromY) * part / parts]);
+      along.push(total[i] + length * part / parts);
+    }
+  }
+  pts.push(points[points.length - 1]);
+  along.push(total[total.length - 1]);
+  return { pts, along };
+}
+
+/** The route's cumulative distance at each point, m. */
+export function routeDistances(points: Point[]): number[] {
+  const out = [0];
+  for (let i = 1; i < points.length; i++) {
+    out.push(out[i - 1] + Math.hypot(points[i][0] - points[i - 1][0],
+      points[i][1] - points[i - 1][1]));
+  }
+  return out;
+}

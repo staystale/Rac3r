@@ -1,0 +1,49 @@
+// missions/lessons2.ts - THE REBUILT ADVANCED LESSONS AS ONE ENTRY (?advlessons2): a fresh state
+// for a lesson (its opening said first, every counter rebuilt, so a lesson put back to its start
+// runs as new), one step, and the sheet's lines. The four readers are lessonskid / lessonbox /
+// lessondrift / lessonnight. PURE.
+import type { LessonId, LessonLine, LessonSample, LessonState } from './advanced.ts';
+import type { CueIdea } from './instructorlines.ts';
+import { boxTwoLines, stepBoxTwo } from './lessonbox.ts';
+import { driftTwoLines, stepDriftTwo } from './lessondrift.ts';
+import { nightTwoLines, stepNightTwo } from './lessonnight.ts';
+import { skidTwoLines, stepSkidTwo } from './lessonskid.ts';
+
+/** The line each lesson opens with: what to do, step by step, and how the car should end up. */
+export const OPENING: Record<LessonId, CueIdea> = { adv1: 'lesSkidOpen', adv2: 'lesHbOpen',
+  adv3: 'lesDriftOpen', adv4: 'lesNightOpen' };
+
+/** The line a lesson ends on when it is passed. */
+export const PRAISE: Record<LessonId, CueIdea> = { adv1: 'lesSkidDone', adv2: 'lesHbDone',
+  adv3: 'lesDriftDone', adv4: 'lesNightDone' };
+
+/**
+ * @param lessonId the lesson
+ * @returns a fresh state, its first cue the opening
+ */
+export function newLessonTwo(lessonId: LessonId): LessonState {
+  return { id: lessonId, t: 0, done: false, fail: null, mem: {}, lines: [],
+    cues: [{ idea: OPENING[lessonId], isUrgent: false }] };
+}
+
+/**
+ * One step of a rebuilt lesson.
+ * @param state the lesson (changed: done, fail, cues, lines)
+ * @param sample the car and the world now
+ */
+export function stepLessonTwo(state: LessonState, sample: LessonSample): void {
+  if (state.done || state.fail) return;
+  state.t += sample.dt;
+  if (state.id === 'adv1') stepSkidTwo(state, sample);
+  else if (state.id === 'adv2') stepBoxTwo(state, sample);
+  else if (state.id === 'adv3') stepDriftTwo(state, sample);
+  else stepNightTwo(state, sample);
+  state.lines = linesOfTwo(state);
+}
+
+/** @returns the sheet's lines of a rebuilt lesson */
+export function linesOfTwo(state: LessonState): LessonLine[] {
+  if (state.id === 'adv1') return skidTwoLines(state);
+  if (state.id === 'adv2') return boxTwoLines(state);
+  return state.id === 'adv3' ? driftTwoLines(state) : nightTwoLines(state);
+}

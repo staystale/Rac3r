@@ -43,6 +43,25 @@ export const NUM = {
   // STOP_NEAR_M and STOP_FAR_M behind the parked car's tail
   LIGHTS_S: 5, LIGHTS_OFF_MAX_S: 1.5, SIGHT_M: 32, SAFE_MPS: 49 / 3.6, STOP_NEAR_M: 1,
   STOP_FAR_M: 14,
+  // THE REBUILT LESSONS (?advlessons2), all CHOICE unless marked. SKID: at the white line at least
+  // this fast, m/s (34 mph; the AE86 flat out from the top of the road is 39.6 mph there,
+  // measured), the pedal over BRAKE_PEDAL within REACT_S after it, braking over this speed before
+  // the line counts as too early, slides to catch
+  L1_LINE_MPS: 34 * 0.44704, L1_EARLY_MPS: 8, L1_CATCHES: 2,
+  // HANDBRAKE: through the gate at least this fast, m/s (21 mph; the AE86 needs about 10 m/s to
+  // turn 140 deg, measured), the handbrake counts over L2_PULL_MPS; the turn between L2_MIN_RAD
+  // (120 deg) and this, rad (300 deg); the nose within this of out of the gate at the gate line,
+  // rad (60 deg); from the pull to the gate line out, s; the time for both turns, s; cones that
+  // may fall; the s before the end the clock is called
+  L2_GATE_MPS: 9.5, L2_PULL_MPS: 9, L2_MIN_RAD: 2.094, L2_MAX_RAD: 5.236, L2_OUT_RAD: 1.047,
+  L2_OUT_S: 12, L2_TIME_S: 70, L2_CONES_MAX: 2, L2_WARN_S: 10,
+  // DRIFT: the slide counts from this speed, m/s (30 km/h, as the first lesson's: in the real game
+  // the S13 slides round the wider ring at 9 to 10 m/s, and with 40 km/h as the least the chain
+  // held 1.2 to 2.0 s of the 4 in four tries), the cones that may fall of the 25
+  L3_MPS: 30 / 3.6, L3_CONES_MAX: 7, L3_BUILD_MPS: 8, L3_UNDER_S: 2,
+  // NIGHT LAP: the time allowed, s (1.15 times the game's own driver's clean lap), cones that may
+  // fall, m off the route that is lost, the box's size, m
+  L4_TIME_S: 52, L4_CONES_MAX: 3, L4_LOST_M: 25, L4_BOX_LEN_M: 8, L4_BOX_WID_M: 4, L4_WARN_S: 20,
 };
 
 /** Where things are on the Test Centre (m): the wet pan, the stop, the dark car. */
@@ -66,6 +85,8 @@ export interface LessonSample {
   dt: number; x: number; y: number; heading: number; vx: number; vy: number; yawRate: number;
   throttle: number; brake: number; handbrake: number; carLenM: number;
   lightsOn: boolean; isDark: boolean;
+  // (?advlessons2) the front wheels are locked by the brake
+  frontLocked?: boolean;
   knocked: boolean[];   // the lesson's cones, in the order they are laid: you knocked it
 }
 
