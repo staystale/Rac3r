@@ -109,7 +109,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + the flyfields switches + &flysharp=1: STORY, then MAIN MENU from home',
     try: 'The same fly as before. Watch the first and last second (the camera nearest the ground): '
       + 'the ground should stay as fine as the picture you land on, and the whole trip should '
-      + 'move evenly with no slowing down and speeding up.',
+      + 'move evenly with no slowing down and speeding up. In rain or snow the weather should '
+      + 'change evenly on the way to your home.',
     wrong: 'Soft or blocky ground just before the live ground comes in, a step in the picture '
       + 'when it does, a line across the ground, a longer trip, a freeze, a slow-motion moment, '
       + 'anything different without the switch.' },
