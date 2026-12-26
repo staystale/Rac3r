@@ -21,3 +21,18 @@ seasons.forEach((row, season) => console.log(['winter', 'spring', 'summer', 'aut
   + '%', 'rain under -2:', (row.cold / row.all * 100).toFixed(1) + '%', 'coldest rain',
   row.least.toFixed(1), Object.entries(row.kinds).map(([kind, count]) => kind + ' '
     + (count / row.all * 100).toFixed(1)).join(', ')));
+const days = Array.from({ length: 7 }, () => ({ all: 0, snow: 0, frost: 0, low: 99, high: -99 }));
+for (let time = 0; time < 86400 * 28 * 60; time += 1800) {
+  const when = calendarAt(time);
+  if (when.season !== 0) continue;
+  const now = worldNow(time), day = days[when.dayInSeason];
+  day.all++;
+  if (now.snow >= 0.05) day.snow++;
+  if (now.trackC <= 0) day.frost++;
+  day.low = Math.min(day.low, now.tempC);
+  day.high = Math.max(day.high, now.tempC);
+}
+days.forEach((day, index) => console.log('winter day', index + 1, 'snow',
+  (day.snow / day.all * 100).toFixed(0) + '%', 'track at or under 0:',
+  (day.frost / day.all * 100).toFixed(0) + '%', 'air', day.low.toFixed(1), 'to',
+  day.high.toFixed(1)));

@@ -12,7 +12,8 @@
 // stepped hourly over the last LOOKBACK_H hours from the same soak and dry rates as a race, so
 // the ground is wet while it rains and dries after.
 
-import { calendarAt, DAY_S, GAME_PER_REAL, sunTimes } from "./clock.ts";
+import { calendarAt, DAY_S, DAYS_PER_SEASON, GAME_PER_REAL, SEASONS_PER_YEAR,
+  sunTimes } from "./clock.ts";
 import type { OddsKind, WeatherKind } from "./weather.ts";
 import { AIR_DAY_SWING_C, DRY_PER_S_PER_C, HOT_AIR_MIN_C, KINDS, seasonOdds, SOAK_PER_S,
   WINTER_SUN } from "./weather.ts";
@@ -38,7 +39,7 @@ export interface WorldWeather {
 /** A spell is six game hours; a new one eases in over one. */
 const SPELL_S = 6 * 3600, BLEND_S = 3600;
 /** ?finerweather: a spell is one game hour, the sky eases in over its first half hour */
-const HOUR_S = 3600, FINER_BLEND_S = 1800;
+const HOUR_S = 3600, FINER_BLEND_S = 1800, HOURS = 24;
 /**
  * Hours of the past stepped for the wetness. A rain spell soaks the ground to 1 whatever came
  * before, and a track dries from 1 to 0 in at most 36 hours (the slowest rate, FREEZE_DRY_C), so
@@ -55,28 +56,44 @@ const dealt = (num: number, salt: number): number => hash2d(salt)(num, 0);
 
 /** rain may fall a little below freezing; colder than this it comes down as snow, C */
 const RAIN_LEAST_C = -2;
-/** what each rain comes down as in air colder than that */
+/**
+ * what each rain comes down as in air colder than that; a dealt snow takes the air of the rain
+ * beside it, and in milder air it is a dry hour (so rarer snow does not make winter wetter)
+ */
 const AS_SNOW: Partial<Record<WeatherKind, WeatherKind>> = { drizzle: 'flurry', rain: 'snow',
   heavy: 'snow' };
+const AS_RAIN: Partial<Record<WeatherKind, WeatherKind>> = { flurry: 'drizzle', snow: 'rain' };
+/**
+ * Winter's air range at its two ends and in its middle, C: a mild British winter with frost and
+ * snow in its depths, so snow stays a little rare
+ */
+const WINTER_END_C = [3, 10], WINTER_DEEP_C = [-2, 8];
 
 /**
- * The spell of a number, its rain turned to snow when the middle of it is too cold for rain (one
- * answer for the whole spell, so the clock, the race and the forecast all say the same).
+ * The spell of a number, a wet one as rain or as snow by how cold the middle of it is (one answer
+ * for the whole spell, so the clock, the race and the forecast all say the same).
  * @param index the spell's number
- * @returns its kind, season (0 winter .. 3 autumn) and air range
+ * @returns its kind, season (0 winter .. 3 autumn), air range and the rain its air is cooled by
  */
-function spellOf(index: number): ReturnType<typeof dealtSpell> {
-  const spell = dealtSpell(index), frozen = AS_SNOW[spell.kind];
-  const lengthS = FIX.finerweather ? HOUR_S : SPELL_S;
-  return frozen && moodOf(spell, (index + 0.5) * lengthS).tempC < RAIN_LEAST_C
-    ? { ...spell, kind: frozen } : spell;
+function spellOf(index: number): Spell {
+  const spell = dealtSpell(index), wet = AS_RAIN[spell.kind] ?? spell.kind;
+  const frozen = AS_SNOW[wet];
+  if (!frozen) return spell;
+  const asRain = { ...spell, kind: wet, airKind: wet };
+  const middleS = (index + 0.5) * (FIX.finerweather ? HOUR_S : SPELL_S);
+  return moodOf(asRain, middleS).tempC < RAIN_LEAST_C ? { ...asRain, kind: frozen }
+    : AS_RAIN[spell.kind] ? { ...spell, kind: 'dry', airKind: 'dry' } : asRain;
 }
 
+/** A spell: its kind, season, air range, and the kind whose cooling of the air it has. */
+interface Spell { kind: WeatherKind; airKind: WeatherKind; season: number; airC: number[] }
+
 /** The spell of a number as dealt: its kind, season (0 winter .. 3 autumn) and air range. */
-function dealtSpell(index: number) {
+function dealtSpell(index: number): Spell {
   if (FIX.finerweather) {
     const hourSeason = calendarAt(index * HOUR_S).season;
-    return { kind: finerKindAt(index), season: hourSeason,
+    const kind = finerKindAt(index);
+    return { kind, airKind: kind, season: hourSeason,
       airC: seasonOdds(hourSeason, false, 'north').airC };
   }
   const season = calendarAt(index * SPELL_S).season;
@@ -89,7 +106,34 @@ function dealtSpell(index: number) {
       break;
     }
   }
-  return { kind, season, airC };
+  return { kind, airKind: kind, season, airC };
+}
+
+/** the years the shares are counted over: enough for about 1 point of noise */
+const SHARE_YEARS = 40;
+/** the shares counted so far, by day of the year */
+const SHARES = new Map<number, Partial<Record<WeatherKind, number>>>();
+
+/**
+ * How often each kind really falls on a day of the year (?finerweather), counted once from the
+ * spells themselves: what a forecast that knows nothing else goes by.
+ * @param timeS game seconds, any time that day
+ * @returns each kind's share, summing to 1
+ */
+export function worldSharesAt(timeS: number): Partial<Record<WeatherKind, number>> {
+  const yearDays = DAYS_PER_SEASON * SEASONS_PER_YEAR;
+  const day = Math.floor(calendarAt(timeS).yearFraction * yearDays);
+  const known = SHARES.get(day);
+  if (known) return known;
+  const shares: Partial<Record<WeatherKind, number>> = {}, part = 1 / (SHARE_YEARS * HOURS);
+  for (let year = 0; year < SHARE_YEARS; year++) {
+    for (let hour = 0; hour < HOURS; hour++) {
+      const { kind } = spellOf((year * yearDays + day) * HOURS + hour);
+      shares[kind] = (shares[kind] ?? 0) + part;
+    }
+  }
+  SHARES.set(day, shares);
+  return shares;
 }
 
 /** Where in the season's air range the day's weather sits, 0 .. 1: smooth from noon to noon. */
@@ -97,6 +141,12 @@ function airUnit(timeS: number): number {
   const pos = timeS / DAY_S - 0.5, day = Math.floor(pos), frac = pos - day;
   const ease = frac * frac * (3 - 2 * frac), from = dealt(day, 7);
   return from + (dealt(day + 1, 7) - from) * ease;
+}
+
+/** Winter's air range at a time, C: mild at its ends, coldest in its middle. */
+function winterAirAt(timeS: number): number[] {
+  const depth = Math.sin(Math.PI * Math.min(1, calendarAt(timeS).yearFraction * SEASONS_PER_YEAR));
+  return WINTER_END_C.map((end, index) => end + (WINTER_DEEP_C[index] - end) * depth);
 }
 
 /** How much of the sun's heat reaches the ground (clock.ts sunShareNow, at any time). */
@@ -107,11 +157,11 @@ function sunShare(timeS: number): number {
 }
 
 /** What a spell's kind makes of the weather at a time (the race's aimAt and aimTemps rules). */
-function moodOf(spell: ReturnType<typeof dealtSpell>, timeS: number): WorldWeather {
+function moodOf(spell: Spell, timeS: number): WorldWeather {
   const spec = KINDS[spell.kind], share = sunShare(timeS);
-  const [low, high] = spell.airC, base = low + (high - low) * airUnit(timeS);
-  const aim = spec.snow > 0 ? Math.min(0, base + spec.airC)
-    : Math.max(HOT_AIR_MIN_C[spell.kind] ?? -50, base + spec.airC);
+  const [low, high] = spell.season === 0 ? winterAirAt(timeS) : spell.airC;
+  const base = low + (high - low) * airUnit(timeS);
+  const aim = Math.max(HOT_AIR_MIN_C[spell.kind] ?? -50, base + KINDS[spell.airKind].airC);
   const lowSun = spell.season === 0 && !HOT_AIR_MIN_C[spell.kind] ? WINTER_SUN : 1;
   const tempC = aim + AIR_DAY_SWING_C * (2 * share - 1);
   return { kind: spell.kind, rain: spec.rain, snow: spec.snow, tempC,
