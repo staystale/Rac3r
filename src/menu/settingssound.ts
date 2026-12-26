@@ -46,14 +46,15 @@ function addVoices(menu: Menu, host: HTMLElement): void {
  * @param resume closes the menu back to the session (pause menu only)
  */
 export function showSound(menu: Menu, back: () => void, resume?: () => void): void {
-  const panel = addPane(menu, false) as HTMLElement;
+  // (a phone held sideways: a wide pane in two columns, so every row and BACK are in view)
+  const isShort = innerWidth > innerHeight && innerHeight < 480;
+  const panel = addPane(menu, isShort) as HTMLElement;
   addElement(panel, 'h2', 'SOUND');
   const api = getSoundApi();
   if (!api) { addFootRow(menu, panel, back, resume); return; }
-  // (two columns on a phone held sideways, so every row and BACK are in view)
   const host = addElement(panel, 'div', '') as HTMLElement;
-  host.style.cssText = 'display:grid;gap:4px 18px;grid-template-columns:'
-    + (innerWidth > innerHeight && innerHeight < 480 ? '1fr 1fr' : '1fr');
+  host.style.cssText = 'display:grid;gap:4px 24px;grid-template-columns:repeat('
+    + (isShort ? 2 : 1) + ',minmax(0,1fr))';
   addSlider(menu, host, { name: 'MASTER', step: 5, read: () => api.volume,
     write: (value) => api.setVolume(value),
     mute: { isOn: () => api.muted, toggle: () => api.toggleMute() } });
