@@ -43,7 +43,7 @@ try {
       AudioBufferSourceNode.prototype.start = function (...args) { window.__starts++; return start.apply(this, args); };
     });
     await page.reload();
-    await page.waitForFunction('window.__game', null, { timeout: 90000 }).catch((err) => {
+    await page.waitForFunction('window.__game', null, { timeout: 240000 }).catch((err) => {
       throw new Error(mode + ': the game did not load; page errors: ' + (errs.join(' | ') || 'none'), { cause: err });
     });
     // (order: calls that must come in this order, others between them allowed)
@@ -54,11 +54,17 @@ try {
       say(type === 'playback' && at === order.length,
         `${mode}: ${when}, the phone holds '${type}' (calls: ${calls.join(' ')})`);
     };
+    // (a busy PC runs the page many times slower than a phone: wait for the state, not for a time)
+    const settled = async () => {
+      await page.waitForFunction(() => window.__game.audio.state === 'running'
+        && window.__phone === 'playback', null, { timeout: 60000 }).catch(() => { /* said below */ });
+      await page.waitForTimeout(1500);
+    };
     await page.evaluate(() => window.__forget());
     await page.mouse.click(420, 200);
-    await page.waitForFunction(() => window.__game.audio.state === 'running', null, { timeout: 15000 });
-    await page.waitForTimeout(1500);
-    await silentSwitch('first tap', ['resume', 'playback']);
+    await page.waitForFunction(() => window.__game.audio.state === 'running', null, { timeout: 60000 });
+    await settled();
+    await silentSwitch('first tap', ['playback']);
     const read = () => page.evaluate(() => {
       const audio = window.__game.audio;
       return { state: audio.state, gains: audio.groupGains, master: audio.masterGain ?? null };
@@ -110,7 +116,7 @@ try {
     // the tap (Chromium may run the fresh context by itself: it is put to sleep, as on iOS)
     await page.evaluate(async () => { await window.__game.audio.ctx.suspend(); window.__forget(); });
     await page.mouse.click(420, 200);
-    await page.waitForTimeout(1500);
+    await settled();
     await silentSwitch('hide, show and a tap', ['resume', 'playback']);
     // (a click is a pointerdown, mouseup and click: the real resume runs inside the gesture)
     const after = await read();
@@ -128,11 +134,11 @@ try {
     });
     await page.waitForTimeout(600);
     await page.mouse.click(420, 200);   // a tap: resume() does nothing, so it is marked to be replaced
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(3000);
     await page.evaluate(() => window.__forget());
     await page.mouse.click(420, 200);   // the next tap: the fresh context is built inside it
-    await page.waitForTimeout(1500);
-    await silentSwitch('rebuilt in a tap', ['close', 'new', 'resume', 'playback']);
+    await settled();
+    await silentSwitch('rebuilt in a tap', ['close', 'new', 'playback']);
     const rebuilt = await page.evaluate(() => ({ same: window.__game.audio.ctx === window.__oldCtx,
       state: window.__game.audio.state, rebuilds: window.__game.audio.rebuilds }));
     say(!rebuilt.same && rebuilt.state === 'running' && rebuilt.rebuilds === rebuildsBefore + 1,

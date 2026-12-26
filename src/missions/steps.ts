@@ -6,6 +6,7 @@ import { game } from '../game/state.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import type { PitBox } from '../world/pitlane.ts';
 import type { MissionBox, MissionStep, MissionWhy, SheetLine } from './types.ts';
+import type { Wordings } from './wording.ts';
 
 // the footprint samples along and across the car (finer than the pit stop's 5 x 3, so a
 // few centimetres over a line show)
@@ -42,7 +43,7 @@ export interface StepState {
   hillHead: number;   // the way the car faced there, rad (rolling back is against it)
   holdT: number;   // s held still so far
   // ?tcexaminer: what a bay the car is nearly in still wants of it (the examiner says it), or null
-  help: string | null;
+  help: Wordings | null;
   rolledM: number;   // the most the car rolled back while pulling away, m
 }
 
@@ -178,9 +179,16 @@ function adviseSettled(step: MissionStep & { kind: 'park' }, state: StepState): 
 const HELP_SHARE = 0.3;
 
 /** What a bay the car is nearly in still wants of it (the examiner says it; the voice reads it). */
-export const PARK_HELP = ['THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.',
-  'STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.', 'MOVE INTO THE BAY, INSIDE THE LINES.',
-  'COME TO A STOP. THE CAR MUST BE STILL.', 'STAY STILL FOR A MOMENT.'];
+export const PARK_HELP: Wordings[] = [
+  ['THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK IN.',
+    'REVERSE INTO THIS ONE. DRIVE OUT, THEN BACK IN.'],
+  ['STRAIGHTEN UP: THE CAR MUST SIT STRAIGHT IN THE BAY.',
+    'THE CAR IS CROOKED. STRAIGHTEN IT UP IN THE BAY.'],
+  ['MOVE INTO THE BAY, INSIDE THE LINES.', 'FURTHER INTO THE BAY. KEEP INSIDE THE LINES.',
+    'GET THE WHOLE CAR INSIDE THE LINES.'],
+  ['COME TO A STOP. THE CAR MUST BE STILL.', 'NOW STOP THE CAR COMPLETELY.',
+    'BRING THE CAR TO A STOP.'],
+  ['STAY STILL FOR A MOMENT.', 'HOLD THE CAR STILL.', 'KEEP IT STILL FOR A MOMENT.']];
 
 /**
  * What a bay the car is nearly in still wants of it, in the examiner's words (the first thing not
@@ -191,7 +199,7 @@ export const PARK_HELP = ['THIS BAY IS TO BE REVERSED INTO. DRIVE OUT AND BACK I
  * @returns the words, or null when the car is not near the bay or all is met
  */
 function parkHelp(step: MissionStep & { kind: 'park' }, state: StepState, kmh: number):
-  string | null {
+  Wordings | null {
   if (state.share < HELP_SHARE) return null;
   if (step.backIn && !state.backed) {
     return PARK_HELP[0];

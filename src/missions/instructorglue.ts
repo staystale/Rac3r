@@ -6,6 +6,7 @@ import { game, shared } from '../game/state.ts';
 import { LEVEL } from '../world/state.ts';
 import { onPitLane } from '../world/pitlane.ts';
 import type { PitLevel } from '../world/pitlane.ts';
+import { FIX } from '../core/fixes.ts';
 import { sfxRandom } from '../audiosfx.ts';
 import { readingMs } from '../guideexaminer.ts';
 import { LESSON_GAP_S, createInstructor } from './instructor.ts';
@@ -24,6 +25,8 @@ const NEAR_M = 30;
 const OFF_WHEELS = 2;
 // m: how far past the edge an off-road car is taken to be (the logic only asks if it is off)
 const OFF_ASSUMED_M = 1;
+// a clean lap this share over the time to beat, or less, was nearly the one
+const NEAR_TIME_SHARE = 1.03;
 // ms in a second
 const MS_PER_S = 1000;
 
@@ -46,8 +49,15 @@ function nearCars(): NearCar[] {
   return out;
 }
 
+/** @returns whether the last clean lap was only just over the mission's time */
+function isNearTime({ goal }: Mission): boolean {
+  const targetS = goal.kind === 'lap' ? goal.targetS : undefined;
+  return targetS !== undefined && (shared.lapState.lastTime ?? Infinity) <= targetS
+    * NEAR_TIME_SHARE;
+}
+
 /** @returns the sample of the car now (the plan read at its place) */
-function sampleNow(dt: number): CueSample | null {
+function sampleNow(mission: Mission, dt: number): CueSample | null {
   const car = game.car;
   if (!reader) return null;
   const speedMps = Math.hypot(car.vx, car.vy);
@@ -59,7 +69,8 @@ function sampleNow(dt: number): CueSample | null {
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
     offRoadM: offWheels >= OFF_WHEELS ? OFF_ASSUMED_M : 0, plan: reader.at(car.x, car.y),
     cars: nearCars(), isLapStarted: shared.openTrack ? lap >= 2 : started,
-    conesHit: game.coneTally?.hits ?? 0,
+    conesHit: game.coneTally?.hits ?? 0, isNearTime: isNearTime(mission),
+    isLastCone: !!game.coneTally && game.coneTally.hits === game.coneTally.allowed,
     lapsTooSlow: shared.openTrack ? Math.max(0, lap - 2) : 0 };
 }
 
@@ -90,8 +101,8 @@ export function beginInstructor(mission: Mission): void {
 export function endInstructor(mission: Mission, why: MissionWhy): void {
   if (!mission.lent) return;
   const ideas: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
-    slow: 'failSlow', cones: 'failCones', road: 'failRoad' };
-  result = ideas[why] ?? null;
+    slow: 'failSlow', cones: 'failCones', road: 'failRoad', reset: 'failReset' };
+  result = why === 'slow' && isNearTime(mission) ? 'nearSlow' : ideas[why] ?? null;
 }
 
 /**
@@ -103,17 +114,16 @@ export function endInstructor(mission: Mission, why: MissionWhy): void {
 export function stepInstructor(mission: Mission, dt: number, examinerSay: string | null): void {
   const nowS = performance.now() / MS_PER_S;
   if (!mission.lent) {
-    if (examinerSay) voiceLine(mission.teacher ? 'teacher' : 'examiner', examinerSay, nowS);
-    else voiceLine('examiner', null, nowS);
+    voiceLine(mission.teacher ? 'teacher' : 'examiner', examinerSay, nowS);
     return;
   }
   sinceS += dt;
   if (sinceS >= SAMPLE_S) {
-    const sample = sampleNow(sinceS);
+    const sample = sampleNow(mission, sinceS);
     if (sample) instructor.step(sample);
     sinceS = 0;
   }
-  voiceLine('instructor', instructor.line(), nowS);
+  voiceLine('ards', instructor.line(), nowS);
 }
 
 /** @returns what the instructor says now, or null */
@@ -140,5 +150,20 @@ export function beginLessonVoice(ideas: CueIdea[], isRebuilt = false): void {
 export function stepLessonVoice(cues: { idea: CueIdea; isUrgent: boolean }[], dt: number): void {
   for (const one of cues) instructor.cue(one.idea, one.isUrgent);
   instructor.advance(dt);
-  voiceLine('instructor', instructor.line(), performance.now() / MS_PER_S);
+  voiceLine(FIX.advlessons2 ? 'lessons' : 'advanced', instructor.line(),
+    performance.now() / MS_PER_S);
+}
+
+/**
+ * The instructor's words for a lesson's result sheet; a lesson done is praised aloud as it ends,
+ * in the words the sheet shows a moment later.
+ * @param idea the praise, or the tip after a miss (said as the next try opens, not now)
+ * @param isDone the lesson is done
+ * @returns the words
+ */
+export function endLessonVoice(idea: CueIdea, isDone: boolean): string {
+  const text = instructor.wordsOf(idea);
+  if (isDone) voiceLine(FIX.advlessons2 ? 'lessons' : 'advanced', text,
+    performance.now() / MS_PER_S);
+  return text;
 }
