@@ -197,7 +197,8 @@ function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | und
   const blend = blendOfField(event, record.dealt,
     dealSeedOf(event.id, record.season, record.places.length), front.slots);
   const aims = aimsOfField(event, front, blend);
-  return { front: { ...front, ...(aims ? { aims } : {}) }, blend };
+  return { front: { ...front, ...(aims ? { aims, isEven: FIX.evenfront } : {}) },
+    blend };
 }
 
 /**

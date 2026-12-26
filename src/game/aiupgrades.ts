@@ -34,6 +34,7 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
   aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
+  isEven?: boolean;   // ?evenfront: the front runners are built to their aims too
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
 }
 
@@ -153,6 +154,9 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
       front.steps) : null;
   }
   if (front.engine === undefined || front.restEngine === undefined) return null;
+  if (front.slots.includes(index) && front.isEven && front.aims) {
+    return withSteps(fitToBand(carId, stock, front.aims[index], front), front.steps);
+  }
   if (front.slots.includes(index)) {
     return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
       body: Math.max(stock.body, front.body ?? 0) }, front.steps);

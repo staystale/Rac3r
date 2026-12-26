@@ -13,7 +13,7 @@
 import { spawn } from 'node:child_process';
 import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
-// BLEND=1: with ?fieldblend
+// BLEND=1: with ?fieldblend; EVEN=1: and ?evenfront
 process.env.FIELDBLEND = process.env.BLEND ? '1' : '0';
 const CARS = { kar: ['fjord-kar', { engine: 6, body: 4, suspension: 6, drivetrain: 5, quality: 6 }],
   coarsa: ['coarsa-c', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }] };
@@ -137,7 +137,7 @@ function race(job) {
   const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', job.rep, event.rivals, seed, event.rep);
   const front = frontOf(event, season, slot, job.rep), blend = process.env.BLEND ? blendOfField(event, job.rep, seed, front.slots) : null,
     named = blend ? blend.map((each) => each.level) : kindsByRep(event, job.rep, seed), kinds = blend ? blendDials(event, DIFF, job.rep, blend) : rivalDialsOfField(event, job.rep, seed);
-  if (blend) front.aims = aimsOfField(event, front, blend);
+  if (blend) Object.assign(front, { aims: aimsOfField(event, front, blend), isEven: !!process.env.EVEN });
   front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
   const tune = { ...rampTune(DIFF, job.rep, seed, 0, true), kinds };
   const [myId, myLevels] = CARS[job.car] ?? [job.car, stockLevels(job.car)];

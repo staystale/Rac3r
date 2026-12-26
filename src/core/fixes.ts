@@ -402,6 +402,12 @@ export const FIX = {
   // off, nothing changes
   fieldblend: atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
     && atLoad('frontrunners'),
+  // ?evenfront=1 (needs ?fieldblend; 12-26): the front runners' cars are built to one power to
+  // weight, the middle of what theirs reach at the event's limit, in place of the limit itself, so
+  // no one model runs away from the rest (story/fieldblend.ts aimsOfField); off, they stay at the
+  // limit
+  evenfront: atLoad('evenfront') && atLoad('fieldblend') && atLoad('rivalmix2')
+    && atLoad('careerramp') && atLoad('frontrunners'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000
