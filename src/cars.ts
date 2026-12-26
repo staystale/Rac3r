@@ -79,8 +79,7 @@ export interface RosterRow {
   susF?: number; susZ?: number; trackWidth?: number; trackR?: number; tyreWidth?: number;
   shiftTime?: number; idleRpm?: number; wheelR?: number; cyl?: number; steerMax?: number;
   regenG?: number; tyreOpt?: [number, number]; tyrePeak?: number; tyreColdGrip?: number;
-  // its rim, inches; its own factory set; how fast a stock road set wears (Pre-Spun: no tyre)
-  rimIn?: number; stockTyre?: string; stockWearK?: number;
+  rimIn?: number; stockTyre?: string; stockWearK?: number;   // inches; factory set; its wear
 }
 
 export function defaultMods(): Mods {
