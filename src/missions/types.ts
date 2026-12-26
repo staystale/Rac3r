@@ -14,7 +14,9 @@ export type MissionGoal =
   // (?ardstest: targetS, the time the lap must beat, s; the lap's own time is judged at the line)
   | { kind: 'lap'; targetS?: number }
   // steps done in order: gates driven through, bays parked in, a box reached
-  | { kind: 'steps'; steps: MissionStep[] };
+  | { kind: 'steps'; steps: MissionStep[] }
+  // ?advlicence: one of the advanced licence's four lessons, judged by missions/advanced.ts
+  | { kind: 'lesson'; lesson: string };
 
 /** What every step has: the name its line on the end sheet carries. */
 export interface MissionStepBase { label: string }
@@ -155,13 +157,16 @@ export interface Mission {
   // ?ardstest: a LENT car on a circuit (a test drive: nothing kept, no damage billed); the car
   // starts where the level's grid puts it, `start` is not used
   lent?: boolean;
+  // ?advlicence: a lesson of the advanced licence (the instructor's box and voice; nothing kept)
+  advanced?: boolean;
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }
 
 /** Why a mission ended. */
 export type MissionWhy = 'done' | 'contact' | 'cones' | 'reset' | 'overrun' | 'speed'
-  | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors' | 'wrongside' | 'cut' | 'slow';
+  | 'road' | 'lines' | 'gate' | 'botched' | 'weave' | 'minors' | 'wrongside' | 'cut' | 'slow'
+  | 'lesson';
 
 /** One line of the end sheet. */
 export interface SheetLine { label: string; value: string; ok: boolean; advisory?: boolean }
@@ -172,5 +177,6 @@ export interface MissionSheet {
   lines: SheetLine[]; timeS: number; next: string | null;
   licence?: boolean;   // the driving licence was earned by this pass (?story)
   ardsLicence?: boolean;   // the ARDS licence was earned by this pass (?ardstest)
+  advancedLicence?: boolean;   // the advanced licence was earned by this pass (?advlicence)
   targetS?: number;   // a timed lap: the time to beat, s
 }

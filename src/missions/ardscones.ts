@@ -118,7 +118,7 @@ export function conesAllowed(): number {
  * @param spots where
  * @returns the live cones
  */
-function putOut(spots: ConeSpot[]): Loose[] {
+export function putOut(spots: ConeSpot[]): Loose[] {
   game.cones.spawn(spots.map((spot) => ({ kind: 'cone', x: spot.x, y: spot.y })));
   return spots.length ? game.cones.list.slice(-spots.length) : [];
 }
@@ -140,7 +140,7 @@ export function clearArdsCones(): void {
 }
 
 /** @returns the cone lies down or was shoved off its place */
-const isKnocked = (cone: Loose): boolean => cone.down > DOWN_SHARE
+export const isKnocked = (cone: Loose): boolean => cone.down > DOWN_SHARE
   || Math.hypot(cone.x - cone.hx!, cone.y - cone.hy!) > MOVED_M;
 
 /** Stands fallen cones up again once you are well away from both ends of their trip. */

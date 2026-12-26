@@ -782,6 +782,18 @@ export const TEST_LIST: TestEntry[] = [
       + 'after a failed lap. Gone after a read.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
+  { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
+    where: 'Story link + &storyhub&advlicence=1 (with &instructor=1 for the old lines): EVENTS > '
+      + 'LICENCES > ADVANCED LICENCE',
+    try: 'Four rows, any order, free: SKID CONTROL (wet pan: catch a slide, then a wet stop round a '
+      + 'cone), HANDBRAKE TURNS (pull and spin half round), DRIFT CONTROL (hold a slide round the '
+      + 'cones, 4 s in one go), A NIGHT AND WET DRIVE (lights on, stop behind the dark parked car '
+      + 'in Park Street). The INSTRUCTOR talks you through; the result says what is ticked, what '
+      + 'is not and why, with a tip. All four = ADVANCED LICENCE and 15 rep.',
+    wrong: 'A tick for something you did not do, no tick for something you did, a cone count that '
+      + 'is off, the stop signal late or missing, text too long or two boxes at once, the other '
+      + 'licences or the driving test changed, a voice clip that plays the wrong line (clips are '
+      + 'silent until recorded).' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

@@ -569,6 +569,10 @@ export const FIX = {
   // advice on your driving against the AI's speed plan (missions/instructor.ts); and every teacher,
   // examiner and instructor line plays a voice clip when assets/instructor lists one; advice only
   instructor: atLoad('instructor'),
+  // ?advlicence=1 (owner 12-25, needs ?story and ?storyhub): LICENCES > ADVANCED LICENCE opens its
+  // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
+  // drive); ticked only when really done; 15 rep once all four; off, the row as before
+  advlicence: atLoad('advlicence'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
