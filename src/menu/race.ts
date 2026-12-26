@@ -19,6 +19,7 @@ import { showDakarMap } from './dakarmap.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 import { racerLabel } from './racername.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
+import { presentSeasonEnd } from './trophypresent.ts';
 import { clockText } from '../story/hwbonus.ts';
 import { fmtTime } from '../hud/widgets.ts';
 
@@ -330,7 +331,9 @@ function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
   const eventId = act.costs!.eventId;
   addCostButtons(menu, panel, act.costs!, { leave: () => {
     menu.eventCard = eventId ?? null;
-    menu.homeBack!(eventId ? 'event' : 'home');
+    const next = () => menu.homeBack!(eventId ? 'event' : 'home');
+    // (a series' last round: its trophy is presented first; ?trophyset)
+    if (eventId) presentSeasonEnd(menu, eventId, next); else next();
   },
     retry: act.noRestart ? null : () => {
       hideMenu(menu);

@@ -1,14 +1,14 @@
 // menu/trophycabinet.ts - THE TROPHY CABINET (?trophyset; SETTINGS > ACCOLADES > TROPHIES): one
 // shelf per type of event; each event has ONE place on it: your best trophy there (the small
-// diamond once the diamond is won), the event's name and best place, and beside them a little gem
-// icon, an outline until the diamond is won. Events not won yet are dim with NOT YET. A tap opens
+// diamond over a 1st over a 2nd over a 3rd), the event's name and best place. Events not won yet
+// are dim with NOT YET. A tap opens
 // the event's BIG trophy alone on a dark card (the big diamond when won) with its name, best
 // place and BACK. A shelf scrolls sideways when it holds more than fit across the screen.
 // Street races have no stored best place yet, so none is here.
 import { addElement, addButton, addPane } from './widgets.ts';
 import { MENU_COL } from './palette.ts';
 import {
-  artKeyFor, makeDiamondCanvas, makeGemIcon, makeSmallDiamondCanvas, makeTrophyCanvas,
+  artKeyFor, makeDiamondCanvas, makeSmallDiamondCanvas, makeTrophyCanvas,
 } from './trophyset.ts';
 import { EVENTS } from '../story/events.ts';
 import { finishesOf, recordOf } from '../story/eventrun.ts';
@@ -57,7 +57,7 @@ function bestOf(save: StorySave, event: StoryEvent): number {
 }
 
 /**
- * One event's place on a shelf: its best trophy, name, best place and the gem icon.
+ * One event's place on a shelf: its best trophy, name and best place.
  * @param shelf the shelf
  * @param event the event
  * @param save the Story save
@@ -75,12 +75,8 @@ function addCell(shelf: HTMLElement, event: StoryEvent, save: StorySave,
   if (canvas) cell.appendChild(canvas);
   const name = addElement(cell, 'div', event.name);
   name.style.cssText = SMALL_TEXT + (place ? '' : ';color:#7a6d68');
-  const line = addElement(cell, 'div', '');
-  line.style.cssText = 'display:flex;align-items:center;gap:6px';
-  const best = addElement(line, 'div', place ? 'BEST P' + place : 'NOT YET');
+  const best = addElement(cell, 'div', isWon ? 'DIAMOND' : place ? 'BEST P' + place : 'NOT YET');
   best.style.cssText = 'font-size:12px;color:' + (place ? MENU_COL.gold : '#5a4e4a');
-  const icon = makeGemIcon(isWon, SHELF_SCALE);
-  if (icon) line.appendChild(icon);
 }
 
 /**

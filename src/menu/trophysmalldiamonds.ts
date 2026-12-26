@@ -1,7 +1,7 @@
 // menu/trophysmalldiamonds.ts - THE SMALL DIAMOND TROPHIES' ART (?trophyset): GENERATED, do not edit.
 // For the cabinet's shelf, drawn for that size: "dis.base" (the two-step plinth) and per event
-// "dis.<id>*" (its gold piece) and "dis.<id>+" (the gem over it), one common size; "gem.dim" and
-// "gem.lit" the little gem icon (outline until the diamond is won). Packing as trophyart.ts.
+// "dis.<id>*" (its gold piece) and "dis.<id>+" (the gem over it), one common size. Packing as
+// trophyart.ts.
 // Made by tools/scratch/trophymock/build.mjs from design.mjs.
 
 export const SMALL_DIAMOND_ART: Record<string, string[]> = {
@@ -237,13 +237,5 @@ export const SMALL_DIAMOND_ART: Record<string, string[]> = {
     '3x.15,.13Wa3EPv3Ej3x.15,.14Wa3Pv2Ej3x.16,.15Wa2Pv2Ej2x.17,.16WaEPvEjx.18,.16EWEPE2x.',
     '19,.17WaPEjx.19,.18WPEx.20,.19Px.21,.20E.21,.42,.42,.42,.42,.42,.42,.42,.42,.42,.42,',
     '.42,.42,.42,.42,.42,.42,.42,.42,.42,.42,.42',
-  ],
-  'gem.dim': [
-    '.14,.2lx8.3,.lx2v5xlx.2,lxl2xv3xl3x.,x14,.xl3xlxq4x.,.2xl2xlxq3x.2,.3xlxlxq2x.3,.4xl',
-    'x2qx.4,.5x4.5,.6x2.6,.7x.6',
-  ],
-  'gem.lit': [
-    '.14,.2zW8.3,.zW2u5WzW.2,zWz2Wu3Wz3W.,W14,.Wz3WzWe4W.,.2Wz2WzWe3W.2,.3WzWzWe2W.3,.4Wz',
-    'W2eW.4,.5W4.5,.6W2.6,.7W.6',
   ],
 };
