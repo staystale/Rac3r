@@ -72,6 +72,14 @@ mixed.licences = ['driving', event.licence];
 check('a type says the damage when a repair alone opens one of its events, the licence when not',
   C.groupReasonOf([event, later], mixed, mixed.owned[0]).startsWith('YOUR ')
   && C.groupReasonOf([event, later], noLicence, noLicence.owned[0]) === 'NEEDS LICENCE');
+const other = EVENTS.find((each) => each.bands.length && !each.coming
+  && !fitsEvent(each, first.id, stockLevels(first.id))
+  && !fitsEvent(each, second.id, stockLevels(second.id)));
+const groupOf = (save) => C.groupReasonOf([other, event], save, save.owned[0]);
+check('a type with an event for another class: shut by the damage, open again with a whole car',
+  groupOf(garage([first, 500])).startsWith('YOUR ') && groupOf(garage([first, 0])) === ''
+  && groupOf(garage([first, 500], [second, 0])) === ''
+  && C.groupReasonOf([other], garage([first, 500]), garage([first, 500]).owned[0]) === '');
 check('no car at all: NEEDS A CAR', C.shutReasonOf(event, garage(), undefined) === 'NEEDS A CAR');
 const trackDay = EVENTS.find((each) => each.kind === 'trackday'), mine = garage([wrong, 500],
   [first, 0]);

@@ -73,8 +73,9 @@ export const shutReasonOf = (event: StoryEvent, save: StorySave | null | undefin
     || garageReasonOf(event, car, save?.owned ?? []);
 
 /**
- * Why a type of event is shut: every one of its events is. ?damagelook: the damage when a repair
- * alone would open one of them, else what its first event waits for.
+ * Why a type of event is shut: every one of its events is. ?damagelook: also when none of them can
+ * be entered with a whole car of yours and a repair would open one (its other events, for cars you
+ * do not have, do not keep it open).
  * @param events the type's events, the one that opens first at the top
  * @param save the save
  * @param car the car picked now
@@ -83,8 +84,11 @@ export const shutReasonOf = (event: StoryEvent, save: StorySave | null | undefin
 export function groupReasonOf(events: readonly StoryEvent[], save: StorySave | null | undefined,
   car: OwnedCar | undefined): string {
   const reasons = events.map((each) => shutReasonOf(each, save, car));
-  if (!reasons.every((why) => why)) return '';
-  const hurt = FIX.damagelook ? events.findIndex((each) =>
-    !lockReasonOf(each, save?.licences ?? [], gateRepOf(save))) : 0;
-  return reasons[Math.max(0, hurt)];
+  const isShut = reasons.every((why) => why);
+  if (!FIX.damagelook) return isShut ? reasons[0] : '';
+  const owned = save?.owned ?? [];
+  if (events.some((each, index) => !reasons[index] && suitableCars(each, owned).length)) return '';
+  const hurt = reasons.findIndex((why, index) => why
+    && !lockReasonOf(events[index], save?.licences ?? [], gateRepOf(save)));
+  return hurt >= 0 ? reasons[hurt] : isShut ? reasons[0] : '';
 }

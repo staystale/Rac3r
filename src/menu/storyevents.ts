@@ -178,13 +178,14 @@ export function eventNoteOf(event: StoryEvent, rep: number): string {
  * @param group the type
  * @param list its events
  * @param save the save
+ * @param isShut the row is greyed
  * @returns the lines, one per \n
  */
 function groupNoteOf(group: EventGroup, list: StoryEvent[],
-  save: StorySave | null | undefined): string {
+  save: StorySave | null | undefined, isShut: boolean): string {
   const rep = save?.rep ?? 0;
   if (list.every((each) => each.coming)) return 'COMING\nCHALLENGES ONE BY ONE';
-  const open = list.filter((each) => !rowReasonOf(each, save)).length;
+  const open = isShut ? 0 : list.filter((each) => !rowReasonOf(each, save)).length;
   const top = Math.max(0, ...list.map((each) => eventMoney(each, rep).pay?.ladder[0] ?? 0));
   return list.length + (list.length === 1 ? ' EVENT' : ' EVENTS') + ' · ' + open + ' OPEN\n'
     + (top ? 'TOP PRIZE ' + pounds(top) : 'NO PRIZE');
@@ -225,7 +226,7 @@ function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: ()
   const save = storyStore().save;
   const list = eventsOf(group);
   const locked = groupReasonOf(list, save, carToDrive());
-  const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
+  const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save, !!locked),
     () => showEventGroup(menu, group, list, back), locked);
   // (the type is marked when no car of yours, whole or damaged, suits an event you may enter)
   const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], gateRepOf(save)));
