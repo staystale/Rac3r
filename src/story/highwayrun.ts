@@ -355,7 +355,8 @@ export function payOf(spec: { code: string; traffic: number; litter: number; isN
   const base = baseOf(kmOf(spec.code));
   const extra = TRAFFIC_PAY * spec.traffic / TRAFFIC_TOP + LITTER_PAY * spec.litter / LITTER_TOP
     + (spec.isNight ? NIGHT_PAY : 0);
-  const raw = base * (1 + extra) * DIFF_PAY[diff] * (1 + Math.max(0, careerPoint(rep)) / REP_PER_BASE);
+  const raw = base * (1 + extra) * DIFF_PAY[diff]
+    * (1 + Math.max(0, careerPoint(rep)) / REP_PER_BASE);
   return Math.round(raw / PAY_ROUND) * PAY_ROUND;
 }
 

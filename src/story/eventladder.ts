@@ -38,8 +38,8 @@ export { RUNG_START, RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_REGIONAL, RUNG_NATION
 
 // the rep a class opens at: first match by family, then type ('*' = any type). The owner's rungs
 // are, as points of the career, GT 500, F1 800, WRC and Dakar 600+, rallycross club 20 / proper
-// 300 / higher 400, touring 400, local rally 150, regional and national rally 300-400; the rest (supercars, trucks, ovals,
-// one-make cups) are proposals
+// 300 / higher 400, touring 400, local rally 150, regional and national rally 300-400; the
+// rest (supercars, trucks, ovals, one-make cups) are proposals
 export const CLASS_RUNGS: [string, string, number][] = [
   ['road', 'Supercar', RUNG_BIG],
   ['road', '*', RUNG_START],
