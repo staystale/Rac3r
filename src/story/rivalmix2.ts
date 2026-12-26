@@ -23,11 +23,12 @@ const SHARE_KINDS: DriverKind[] = ['AMATEURS', 'LOCALS', 'PROS'];
 /** What an event type adds to every driver at rep 1000 (less below), by the dials it moves. */
 export interface Heat { aggression: number; defence: number; mistakes?: number; skill?: number }
 
-// the HEAT at rep 1000 by event type: circuit racing and rallycross most, the grass and folk
-// races some, the solo hill climbs and rally stages hardly any (nobody to rub against)
+// the HEAT at rep 1000 by event type: circuit racing and rallycross most, the folk races, stock
+// cars and grass some, the solo hill climbs and rally stages hardly any (nobody to rub against)
 export const HEAT: Record<string, Heat> = {
   circuit: { aggression: 0.3, defence: 0.25 }, rx: { aggression: 0.3, defence: 0.25 },
-  folk: { aggression: 0.2, defence: 0.15 }, grass: { aggression: 0.15, defence: 0.1 },
+  folk: { aggression: 0.2, defence: 0.15 }, stock: { aggression: 0.2, defence: 0.15 },
+  grass: { aggression: 0.15, defence: 0.1 },
   hill: { aggression: 0.05, defence: 0.05 }, rally: { aggression: 0.05, defence: 0 },
 };
 // a FORMULA ONE event's heat: neat and fast (low aggression, few mistakes, a little quicker)

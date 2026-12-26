@@ -74,7 +74,9 @@ const LATER: { name: string; what: string; rep: number; group?: string }[] = [
  * @param group the type they belong inside; none = EVENTS' own rows
  */
 function addLater(menu: Menu, panel: HTMLElement, rep: number, group?: string): void {
-  for (const each of LATER.filter((row) => row.group === group)) {
+  // (?moreevents: SPIKES PEAK is a real event, so its placeholder goes)
+  for (const each of LATER.filter((row) => row.group === group
+    && !(FIX.moreevents && row.name === 'SPIKES PEAK'))) {
     eventRow(menu, panel, each.name, each.what, () => undefined, rep < each.rep
       ? 'NEEDS REP ' + each.rep : 'COMING');
   }
