@@ -107,6 +107,11 @@ async function watch(tag, maxMs = 200000) {
   while (Date.now() - t0 < maxMs) {
     await page.waitForTimeout(250);
     if (isSheet(await text())) break;
+    if (Date.now() - (watch.logAt ?? 0) > 10000) {
+      watch.logAt = Date.now();
+      console.log('  CAR', await page.evaluate(() => { const car = window.__game.car, ctl = window.__ctl;
+        return [car.x, car.y, Math.hypot(car.vx, car.vy)].map((v) => v.toFixed(1)).join(' ') + ' steps ' + ctl.steps + ' frames ' + ctl.frames; }));
+    }
     const line = await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerLine());
     if (line !== last && line) {
       console.log('  LINE', ((Date.now() - t0) / 1000).toFixed(1), line);
@@ -128,6 +133,7 @@ for (const [id, styles] of PLAN) {
   for (const style of styles) {
     if (!first) { await tap(/RETRY|AGAIN/, 500); await inSession(); }
     const shown = await cards(first && process.env.PICS ? id + '-brief' : null);
+    console.log('CARDS closed after', shown);
     if (first && process.env.PICS) { await shot(id + '-start'); }
     first = false;
     await drive(id, style);
@@ -139,6 +145,7 @@ for (const [id, styles] of PLAN) {
   }
   await tap(/HOME|BACK/, 3000);
 }
+console.log('PICTURES IN', process.cwd() + '\\tools\\scratch\\n27a');
 console.log('SUMMARY');
 for (const [id, style, res] of results) console.log(' ', id, style, res);
 console.log('page errors:', errors.length, errors.join(' | '));
