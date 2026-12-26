@@ -2,7 +2,8 @@
 
 Tracks and cars a player would expect, or would open the game to drive, that are not in it yet.
 The TOP PICKS are liked by the owner (12-26; no Top Gear test track): small batches in spare time,
-asking which first. The NEXT lists are ideas only. Checked
+asking which first. The NEXT cars are liked too (12-26: "pretty
+reasonable"), after the top picks; the NEXT tracks are ideas only. Checked
 against the roster and the track lists on 12-26. Real names here; parody names when built.
 Strike an entry when it is built.
 
@@ -40,6 +41,8 @@ Strike an entry when it is built.
 - Japanese: HONDA INTEGRA TYPE R (DC2), MITSUBISHI EVO X, SUBARU IMPREZA 22B, SKYLINE GT-R R32
 - Exotic: LAMBORGHINI MIURA, FERRARI ENZO, FERRARI TESTAROSSA, PORSCHE CARRERA GT, PAGANI ZONDA,
   KOENIGSEGG, MERCEDES 300SL GULLWING
-- Everyday legends: VW BEETLE, VW CAMPER, DELOREAN
+- Everyday legends: DELOREAN
+- HELD BACK: VW BEETLE and VW CAMPER. A VW came out before because its look could not be got right.
+  Pictures to the owner first; neither goes in without a yes (owner 12-26)
 - Already agreed (TODO.md CARS PER MAKER): six being built, 27 to come (Alfa Giulia, Atom V8,
   Mono R and so on).
