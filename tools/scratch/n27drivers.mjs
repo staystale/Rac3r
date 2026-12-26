@@ -59,13 +59,14 @@ function slides(car, t, memo, style) {
 }
 /** Lesson 1 from rest at the top of the road: the stop, then the slides. */
 export function skidDriver(style = 'good') {
-  return (car, t, memo, state) => {
-    if (state && state.mem.stopped === 1 || memo.stopped) {
-      memo.stopped = true;
-      return slides(car, t, memo.slide ??= {}, style === 'lazy' ? 'lazy' : style === 'spin' ? 'spin' : 'good');
-    }
-    if (state && state.mem.armed === 1 && speedOf(car) < 0.3 && !state.mem.stopped) return { brake: 1 };
-    return skidStop(car, t, memo.stop ??= {}, style);
+  return (car, t, memo) => {
+    const stop = memo.stop ??= {};
+    // (controls only: the stop is over when the car, past the line, has stood still for a second)
+    if (stop.at !== undefined && speedOf(car) < 0.3) memo.still = (memo.still ?? 0) + 1 / 120;
+    if (memo.still > 1) memo.stopped = true;
+    if (memo.stopped) return slides(car, t, memo.slide ??= {}, style === 'lazy' ? 'lazy' : 'good');
+    if (stop.at !== undefined && speedOf(car) < 0.3) return { brake: 1 };
+    return skidStop(car, t, stop, style);
   };
 }
 

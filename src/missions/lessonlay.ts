@@ -1,5 +1,6 @@
 // missions/lessonlay.ts - WHERE THE REBUILT LESSONS LAY THEIR THINGS (?advlessons2): data only, m
-// on the Test Centre (y down, heading 0 east, a quarter turn clockwise on screen is south). The skid
+// on the Test Centre (y down, heading 0 east, a quarter turn clockwise on screen is south). The
+// skid
 // lesson's run-up and stopping distance are measured (tools/scratch/n27-measure.mjs: the AE86 is at
 // 40 mph after 56 m from rest on dry road, and stops from 40 mph in 44 m on the puddle).
 import type { ConeSpot } from './ardscones.ts';
@@ -60,7 +61,8 @@ export function ringCones(): ConeSpot[] {
 // the lap in the left lane: the spine south, left along Park Street, left up the east side to the
 // east roundabout (first exit), west along the cross road over the hill to the centre roundabout
 // (first exit), south down the spine to the box. The roads are the driving test's (testcentre.ts).
-const arc = (centreX: number, centreY: number, radius: number, fromDeg: number, toDeg: number): Point[] => {
+const arc = (centreX: number, centreY: number, radius: number, fromDeg: number,
+  toDeg: number): Point[] => {
   const out: Point[] = [], steps = Math.ceil(Math.abs(toDeg - fromDeg) / 10);
   for (let i = 0; i <= steps; i++) {
     const angle = (fromDeg + (toDeg - fromDeg) * i / steps) * Math.PI / 180;

@@ -48,7 +48,8 @@ export interface CueState {
 
 // s of quiet after a cue's time is up before the next may start
 export const QUIET_GAP_S = 5;
-// the rebuilt advanced lessons' (?advlessons2, ideas named les...): a shorter quiet gap, so the next
+// the rebuilt advanced lessons' (?advlessons2, ideas named les...): a shorter quiet gap, so the
+// next
 // thing is said in time to act on; an idea may be said again after this many s
 export const LESSON_GAP_S = 1;
 const LESSON_COOLDOWN_S = 8;

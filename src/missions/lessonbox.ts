@@ -92,8 +92,9 @@ export function stepBoxTwo(state: LessonState, sample: LessonSample): void {
 export function boxTwoLines(state: LessonState): LessonLine[] {
   const { mem } = state, turns = mem.turns ?? 0;
   const gate = mem.gateMps === undefined ? '-' : Math.round(mem.gateMps / 0.44704) + ' MPH IN';
-  return [{ label: 'TURN TO THE LEFT', ok: turns >= 1, value: turns >= 1 ? 'OUT THE GATE' : 'NOT YET' },
-    { label: 'TURN TO THE RIGHT', ok: turns >= 2, value: turns >= 2 ? 'OUT THE GATE' : 'NOT YET' },
+  const word = (isDone: boolean): string => (isDone ? 'OUT THE GATE' : 'NOT YET');
+  return [{ label: 'TURN TO THE LEFT', ok: turns >= 1, value: word(turns >= 1) },
+    { label: 'TURN TO THE RIGHT', ok: turns >= 2, value: word(turns >= 2) },
     { label: 'TIME', ok: !state.fail || state.fail.key !== 'time',
       value: state.t.toFixed(0) + ' S OF ' + NUM.L2_TIME_S + ' (' + gate + ')' }];
 }

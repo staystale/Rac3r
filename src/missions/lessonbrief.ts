@@ -1,6 +1,6 @@
-// missions/lessonbrief.ts - WHAT EACH REBUILT LESSON ASKS, AS DATA (?advlessons2): a line a step and
-// the last the way the car should END UP. The lesson's first cards (cards.ts) and the prompt a
-// reset or restart shows again read it; the teacher says the first step in the box.
+// missions/lessonbrief.ts - WHAT EACH REBUILT LESSON ASKS, AS DATA (?advlessons2): a line a
+// step and the last the way the car should END UP. The lesson's first cards (cards.ts) and the
+// prompt a reset or restart shows again read it; the teacher says the first step in the box.
 import { NUM } from './advanced.ts';
 import type { LessonId } from './advanced.ts';
 
@@ -15,7 +15,8 @@ export const LESSON_BRIEFS: Record<LessonId, string[]> = {
   adv2: ['1. Drive in through the gate at about 25 MPH.',
     '2. At the white line: steer LEFT and pull the handbrake. Let go when the car is round.',
     '3. Counter steer, then power out through the same gate, nose first.',
-    '4. Turn round outside and come in again. This time the RIGHT. Both within ' + NUM.L2_TIME_S + ' seconds.',
+    '4. Turn round outside and come in again. This time the RIGHT. Both within '
+      + NUM.L2_TIME_S + ' seconds.',
     'END UP: facing out of the gate, driving out of it, twice.'],
   adv3: ['1. Build speed round the ring, island on your right. Feather the throttle.',
     '2. Turn in and power to get the back out. Steer into the slide.',
