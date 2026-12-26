@@ -182,4 +182,6 @@ export interface MissionSheet {
   ardsLicence?: boolean;   // the ARDS licence was earned by this pass (?ardstest)
   advancedLicence?: boolean;   // the advanced licence was earned by this pass (?advlicence)
   targetS?: number;   // a timed lap: the time to beat, s
+  // ?licflow: a miss's one reason and one tip, in plain words
+  reason?: string; tip?: string;
 }

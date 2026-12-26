@@ -14,6 +14,11 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
+    where: 'Story, GARAGE, PAINT and RIMS',
+    try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',
+    wrong: 'A free respray in Story, a TRY button there, paying for a colour already on the car, '
+      + 'or Test mode asking for money.' },
   { id: 'repladder', added: '2026-12-26', name: 'The slower ladder (?repladder=1)',
     where: 'Story, a fresh career: EVENTS, STREET RACES, HOMES',
     try: 'The ARDS licence opens at 100 rep, bigger events at 350, 500, 600 and up. Do you get '
@@ -429,6 +434,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'turns called early.',
     wrong: 'Not knowing what to do next, a call too late to act on, two lines over each other, a '
       + 'lesson you cannot pass, one a lazy driver can pass, a tick for a skill you did not do.' },
+  { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
+    where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
+    try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '
+      + 'driving mission or a lesson, RESET and RESTART put you back at the start, no loading '
+      + 'screen, and say what to do again. The end: PASSED, or NOT PASSED YET with one reason and '
+      + 'one tip; ACCEPT or RETRY. All four lessons: an ADVANCED stamp on your licence card.',
+    wrong: 'A loading screen on RESTART, RESET failing a lesson, a sound still looping under the '
+      + 'end screen, a button off the screen, a symbol over words.' },
   { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
     try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '
