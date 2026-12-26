@@ -174,8 +174,8 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const seed = dealSeedOf(event.id, record.season, round), venue = event.venues[round];
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   const rules = roundRules(event, venue, record.season, round, record.dealt);
-  const front = FIX.frontrunners ? frontOf(event, record.season, rules.gridSlot as number | undefined)
-    : null;
+  const slot = rules.gridSlot as number | undefined;
+  const front = FIX.frontrunners ? frontOf(event, record.season, slot) : null;
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,

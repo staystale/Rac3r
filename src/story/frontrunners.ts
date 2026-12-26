@@ -34,8 +34,8 @@ const NEAR_FRONT = 3;
 function aroundSlots(player: number, many: number, rivals: number): number[] {
   const wanted = [player - 1, player ^ 1];
   for (let slot = player + 1; slot <= rivals; slot++) wanted.push(slot);
-  const grid = wanted.filter((slot, at) => slot >= 0 && slot <= rivals && slot !== player
-    && wanted.indexOf(slot) === at);
+  const grid = wanted.filter((slot, index) => slot >= 0 && slot <= rivals && slot !== player
+    && wanted.indexOf(slot) === index);
   return grid.slice(0, many).map((slot) => (slot < player ? slot : slot - 1));
 }
 
