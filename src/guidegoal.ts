@@ -1,5 +1,6 @@
 // guidegoal.ts - HOW THE GOAL CARD IS LAID OUT (guide.ts draws the pane and the buttons): the
-// goal as a headline in the title face, as big as fits, one line on how, then YOU FAIL FOR under a small red heading: the ways with a figure as a
+// goal as a headline in the title face, as big as fits,
+// its figures in gold, one line on how, then YOU FAIL FOR under a small red heading: the ways with a figure as a
 // table (the figure on the right in gold, a faint line between rows), the others on one line.
 import { MENU_COL } from './menu/palette.ts';
 import { STYLED_BODY_FONT, STYLED_LINE_PX } from './guidestyle.ts';
@@ -17,21 +18,52 @@ type Wrap = (ctx: CanvasRenderingContext2D, text: string, maxW: number) => strin
 const HEAD_FONT = '700 12px R3Head, monospace';
 // px: a heading's line, between the two blocks, a row of the table, over the last line
 const HEAD_H = 20, BLOCK_GAP = 14, ROW_H = 21, LAST_GAP = 4;
-// the headline's faces, biggest first (the pixel face is sharp at eights), and its lines, px
-const HEADLINES = [{ size: 24, line: 30 }, { size: 16, line: 22 }];
+// the headline's faces, biggest first, and its lines, px
+const HEADLINES = [{ size: 24, line: 32 }, { size: 20, line: 28 }, { size: 16, line: 23 }];
+// the title face takes its figures from another face, shorter: this much bigger they match
+const FIGURE_GROW = 1.4;
 const LINE_COLOUR = 'rgba(246,238,230,0.13)';
 
+/** A headline's words and figures apart, each with its own face. */
+const runsOf = (words: string, size: number) => words.split(/(\d[\d:.]*)/).filter(Boolean)
+  .map((text) => ({ text, isFigure: /^\d/.test(text),
+    font: size * (/^\d/.test(text) ? FIGURE_GROW : 1) + 'px R3Title, monospace' }));
+
+/** @returns a headline's width, px */
+const widthOf = (ctx: CanvasRenderingContext2D, words: string, size: number): number =>
+  runsOf(words, size).reduce((sum, run) => {
+    ctx.font = run.font;
+    return sum + ctx.measureText(run.text).width;
+  }, 0);
+
 /** @returns the headline in the biggest face it fits on one line, else wrapped in the smallest */
-function layHeadline(ctx: CanvasRenderingContext2D, words: string, width: number, wrap: Wrap) {
-  let font = '', lines: string[] = [], line = 0;
-  for (const each of HEADLINES) {
-    font = each.size + 'px R3Title, monospace';
-    line = each.line;
-    ctx.font = font;
-    lines = wrap(ctx, words, width);
-    if (lines.length === 1) break;
+function layHeadline(ctx: CanvasRenderingContext2D, words: string, width: number) {
+  const smallest = HEADLINES[HEADLINES.length - 1];
+  const whole = HEADLINES.find((each) => widthOf(ctx, words, each.size) <= width);
+  if (whole) return { ...whole, lines: [words] };
+  const lines = [''];
+  for (const word of words.split(' ')) {
+    const last = lines.length - 1, trial = (lines[last] + ' ' + word).trim();
+    if (lines[last] && widthOf(ctx, trial, smallest.size) > width) lines.push(word);
+    else lines[last] = trial;
   }
-  return { font, lines, line };
+  return { ...smallest, lines };
+}
+
+/** Paints a line of the headline: words in ember, figures in gold, on one baseline. */
+function paintHeadline(ctx: CanvasRenderingContext2D, words: string, size: number, left: number,
+  base: number): void {
+  let from = left;
+  ctx.textBaseline = 'alphabetic';
+  for (const run of runsOf(words, size)) {
+    ctx.font = run.font;
+    ctx.fillStyle = MENU_COL.black;
+    ctx.fillText(run.text, from + 2, base + 2);
+    ctx.fillStyle = run.isFigure ? MENU_COL.gold : MENU_COL.title;
+    ctx.fillText(run.text, from, base);
+    from += ctx.measureText(run.text).width;
+  }
+  ctx.textBaseline = 'middle';
 }
 
 /** Paints a row of the table: its words, its figure on the right, the line under it. */
@@ -57,7 +89,7 @@ function paintRow(ctx: CanvasRenderingContext2D, fail: CardFail, left: number, t
  */
 export function layGoal(ctx: CanvasRenderingContext2D, view: GoalView, width: number,
   wrap: Wrap): GoalLayout {
-  const headline = layHeadline(ctx, view.head, width, wrap);
+  const headline = layHeadline(ctx, view.head, width);
   ctx.font = STYLED_BODY_FONT;
   const how = wrap(ctx, view.how, width), rows = view.fails.filter((fail) => fail.limit);
   const last = wrap(ctx, view.fails.filter((fail) => !fail.limit).map((fail) => fail.why)
@@ -69,14 +101,8 @@ export function layGoal(ctx: CanvasRenderingContext2D, view: GoalView, width: nu
     paint(target, left, top) {
       target.textBaseline = 'middle';
       target.textAlign = 'left';
-      target.font = headline.font;
-      headline.lines.forEach((words, row) => {
-        const lineY = top + (row + 0.5) * headline.line;
-        target.fillStyle = MENU_COL.black;
-        target.fillText(words, left + 2, lineY + 2);
-        target.fillStyle = MENU_COL.title;
-        target.fillText(words, left, lineY);
-      });
+      headline.lines.forEach((words, row) => paintHeadline(target, words, headline.size, left,
+        top + row * headline.line + headline.size));
       target.font = HEAD_FONT;
       target.fillStyle = MENU_COL.bad;
       target.fillText('YOU FAIL FOR', left, top + rowsTop - HEAD_H / 2 - 1);
