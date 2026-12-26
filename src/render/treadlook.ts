@@ -4,6 +4,7 @@
 // lying on its side (the ring round its face). One painter, one cache per kind and size.
 import { trackCanvas } from '../core/memorybudget.ts';
 import { FIX } from '../core/fixes.ts';
+import { GAP_TREAD } from '../tyregaps.ts';
 
 /** slicks smooth; road a fine tread; wet clear grooves; mud big blocks; snow blocks and studs. */
 export type TreadKind = 'slick' | 'road' | 'wet' | 'inter' | 'mud' | 'snow';
@@ -21,6 +22,7 @@ const TREAD_OF: Record<string, TreadKind> = {
   studded: 'snow', 'hk-ichill': 'snow', 'ms-iceclaw': 'snow', 'nk-frost': 'snow',
   // (?intertyres: the intermediates - tyreinter.ts)
   ...(FIX.intertyres ? { 'p-inter': 'inter', 'yk-damp': 'inter', 'gy-drizzle': 'inter' } : {}),
+  ...(FIX.tyregaps ? GAP_TREAD : {}),
 };
 
 // the rubber, a tread block catching the light, a groove, a stud

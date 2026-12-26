@@ -5,6 +5,7 @@
 import type { Tyre } from './cars.ts';
 import { FIX } from './core/fixes.ts';
 import { addInterTyres } from './tyreinter.ts';
+import { addGapTyres } from './tyregaps.ts';
 
 /** What the balance changes on one tyre: its dry (tarmac) and wet grip, price and wear rate. */
 interface Change { tarmac?: number; wet?: number; price?: number; wearK?: number }
@@ -42,12 +43,14 @@ export function applyTyreBalance(tyres: Tyre[]): void {
 }
 
 /**
- * The tyre table's switched changes, in order: the intermediates (?intertyres), then the balance
+ * The tyre table's switched changes, in order: the intermediates (?intertyres), the gap tyres
+ * (?tyregaps), then the balance
  * (?tyrebalance; it is applied over the whole table).
  * @param tyres the tyre table, changed in place
  * @param make the shop's tyre maker
  */
 export function applyTyreSwitches(tyres: Tyre[], make: Parameters<typeof addInterTyres>[1]): void {
   if (FIX.intertyres) addInterTyres(tyres, make);
+  if (FIX.tyregaps) addGapTyres(tyres, make);
   if (FIX.tyrebalance) applyTyreBalance(tyres);
 }

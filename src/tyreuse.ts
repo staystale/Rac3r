@@ -8,6 +8,7 @@ export interface UseCondition { id: string; words: string; colour: string }
 // ALL is the screen's own "no filter"; the others are the keys of TYRE_USE
 import { FIX } from './core/fixes.ts';
 import { INTER_IDS, INTER_WORDS } from './tyreinter.ts';
+import { GAP_USE } from './tyregaps.ts';
 
 export const USE_CONDITIONS: UseCondition[] = [
   { id: 'all', words: 'ALL', colour: '#ff5a1a' },
@@ -26,8 +27,9 @@ export const USE_CONDITIONS: UseCondition[] = [
 export const TYRE_USE: Record<string, string[]> = {
   dry: ['road-sport', 'semi-slick', 'drift', 'tarmac-rally', 'p-soft', 'p-medium', 'p-hard',
     'gt3-slick', 'btcc-slick', 'polyglass', 'radial-ta', 'et-street', 'hk-ventoos', 'yk-asport',
-    'ms-sporty', 'rx-tyre'],
-  wet: ['kum-wet', 'p-wet', 'wl-thrifty-wet', 'ms-rain', ...(FIX.intertyres ? INTER_IDS : [])],
+    'ms-sporty', 'rx-tyre', ...(FIX.tyregaps ? GAP_USE.dry : [])],
+  wet: ['kum-wet', 'p-wet', 'wl-thrifty-wet', 'ms-rain', ...(FIX.intertyres ? INTER_IDS : []),
+    ...(FIX.tyregaps ? GAP_USE.wet : [])],
   gravel: ['gravel', 'soft-gravel', 'gravel-hard', 'df-stagegravel', 'kd-scramble', 'rx-tyre',
     'all-terrain', 'df-trail', 'cp-backroad'],
   dirt: ['gravel', 'soft-gravel', 'gravel-hard', 'df-stagegravel', 'kd-scramble', 'rx-tyre',
