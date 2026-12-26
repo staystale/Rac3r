@@ -14,13 +14,11 @@ import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { LEVEL } from '../world/state.ts';
 import { doReset } from './session.ts';
 import { FIX } from '../core/fixes.ts';
-import { endStoryRunAs, noteStoryFine } from '../story/storyrun.ts';
+import { endStoryRunAs, noteStoryFine, storyBustFine } from '../story/storyrun.ts';
 import { game, hwFlow, hwLevel } from './state.ts';
 import type { AiEntry } from './state.ts';
 import type { TrafficCar } from '../ai/types.ts';
 
-// $ a bust's fine at 1, 2, 3 stars (a speed camera's: highway.ts)
-const BUST_FINE = [500, 1000, 2000];
 // m/s a car's speed must change in a car-to-car contact for it to count as running into a car (a
 // door rub is not a crash)
 export const TOUCH_MS = 1.5;
@@ -130,7 +128,7 @@ function holdAI(entry: AiEntry) {
  * @param stars the heat when you were caught, 1-3
  */
 function bustPlayer(stars: number) {
-  const fine = BUST_FINE[Math.max(1, Math.min(3, stars)) - 1];
+  const fine = storyBustFine(stars);
   game.busted = { at: performance.now(), stars, fine, charged: !game.testMode };
   game.bustCount = (game.bustCount || 0) + 1;
   game.bustFines = (game.bustFines || 0) + fine;
