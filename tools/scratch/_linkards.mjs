@@ -21,9 +21,10 @@ await context.addInitScript((arg) => {
 const page = await context.newPage();
 let errors = 0;
 page.on('pageerror', (err) => { errors += 1; console.log('PAGE ERROR', String(err)); });
-await page.goto(`${server.url}/?${extraQuery().replace(/^&/, '')}`);
-await page.locator('button.tapbtn').first().click({ timeout: 400000, force: true,
-  noWaitAfter: true });
+// (no loading page: its one-file build keeps the game's state to itself, this reads the modules)
+await page.goto(`${server.url}/?menu=1&loadscreen=0${extraQuery()}`);
+await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
+await page.waitForTimeout(3000);
 const tap = async (words, wait = 1500) => {
   await page.locator('#menu button:visible', { hasText: words }).first()
     .click({ timeout: 300000, noWaitAfter: true });
