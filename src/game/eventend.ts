@@ -6,18 +6,19 @@
 import { game, shared } from './state.ts';
 import { endStoryRunAs, noteRoundFacts, storyRunNow } from '../story/storyrun.ts';
 import { isEvent } from '../story/eventrun.ts';
+import { startedInLastPlaces } from '../story/diamond.ts';
 import type { RaceFlow } from '../raceflow.ts';
 
 /**
- * The round's facts for the diamond: whether you started last (the real slot you were dealt, the
- * last being the field's size) and the best rival's time with penalties.
+ * The round's facts for the diamond: whether you started in the last places (the real slot you
+ * were dealt) and the best rival's time with penalties.
  * @param rows the classified results
  */
 function noteDiamondFacts(rows: RaceFlow['results']): void {
   const list = rows ?? [];
   const rivals = list.filter((row) => !row.player && !row.dnf && row.total > 0);
   const bestRival = rivals.reduce((best, row) => Math.min(best, row.total), Infinity);
-  noteRoundFacts((shared.gridSlot ?? 0) >= list.length - 1,
+  noteRoundFacts(startedInLastPlaces(shared.gridSlot ?? 0, list.length),
     Number.isFinite(bestRival) ? bestRival : 0);
 }
 

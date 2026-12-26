@@ -713,7 +713,7 @@ const LETTERS = {
   O: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'],
   0: ['###', '#.#', '#.#', '#.#', '###'], '%': ['#.#', '..#', '.#.', '#..', '#.#'],
   C: ['###', '#..', '#..', '#..', '###'], E: ['###', '#..', '###', '#..', '###'],
-  R: ['##.', '#.#', '##.', '#.#', '#.#'] };
+  R: ['##.', '#.#', '##.', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'], K: ['#.#', '#.#', '##.', '#.#', '#.#'] };
 function words(g, text, x, y, ch) {
   [...text].forEach((c, n) => {
     if (c === ' ') return;
@@ -779,7 +779,7 @@ function miniGem(g, x, y, r) {
 // ---- the sixteen centre pieces, drawn at 34 to 40 px at the 1-pixel grain (not doubled): each
 // into the inside layer (gold, outlined, two-tone), the gem and the glass parts into the glass layer
 // the plinth words in one place (the owner is still deciding what counts as last)
-export const DIAMOND_WORDS = { grid: 'LAST TO 1ST', timed: '10% CLEAR' };
+export const DIAMOND_WORDS = { grid: 'BACK TO 1ST', timed: '10% CLEAR' };
 PAL.S = 'rgba(255,255,255,0.75)'; PAL.F = 'rgba(223,246,255,0.70)'; PAL.H = 'rgba(255,255,255,0.62)';
 PAL.J = 'rgba(223,246,255,0.60)'; PAL.K = 'rgba(169,228,255,0.64)'; PAL.Q = 'rgba(169,228,255,0.68)'; PAL.A = 'rgba(111,198,242,0.62)';
 // glass over gold is whiter: each tone's heavier twin (60 to 75 %)

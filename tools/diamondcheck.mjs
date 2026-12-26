@@ -5,7 +5,7 @@
 // accepted round counts once; the save code keeps it. node tools/diamondcheck.mjs
 import { EVENTS } from '../src/story/events.ts';
 import { payEvent, recordOf } from '../src/story/eventrun.ts';
-import { DIAMOND_PACE } from '../src/story/diamond.ts';
+import { DIAMOND_PACE, startedInLastPlaces } from '../src/story/diamond.ts';
 import * as S from '../src/story/save.ts';
 
 let failed = 0;
@@ -42,6 +42,14 @@ check('a DNF does not', !save.diamonds);
 save = freshSave();
 season(save, raceEvent, [...all(1, true).slice(0, rounds - 1), [2, true]]);
 check('one round short does not', !save.diamonds);
+// the last places by grid size: up to 10 the last only, 11 to 15 the last 3, 16 and more the last 5
+for (const [size, last, notLast] of [[10, 9, 8], [11, 10, 7], [15, 14, 11], [16, 15, 10], [20, 19, 14]]) {
+  check('grid ' + size + ': the last counts', startedInLastPlaces(last, size));
+  check('grid ' + size + ': slot ' + notLast + ' does not', !startedInLastPlaces(notLast, size));
+}
+check('grid 11: the third from last counts', startedInLastPlaces(8, 11));
+check('grid 20: the fifth from last counts', startedInLastPlaces(15, 20));
+check('grid 20: the sixth from last does not', !startedInLastPlaces(14, 20));
 // a retry of an accepted round never counts twice or changes the record
 save = freshSave();
 payEvent(save, raceEvent, 0, 3, Array(raceEvent.rivals).fill(0), 0, { wasLast: false, rivalBestS: 0 });

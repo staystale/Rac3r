@@ -17,7 +17,7 @@ interface PresentMenu { root: HTMLElement; openedAt: number }
 
 const PLACE_WORDS: Record<number, string> = { 1: '1ST', 2: '2ND', 3: '3RD' };
 // the words of the diamond (they are also on its plinth; menu/trophycabinet shows them too)
-const DIAMOND_WORDS = { grid: 'LAST TO 1ST', timed: '10% CLEAR' };
+const DIAMOND_WORDS = { grid: 'BACK TO 1ST', timed: '10% CLEAR' };
 // screen pixels kept for the card's name, line and CONTINUE, and the card's side margins
 const KEEP_HEIGHT_PX = 190, SIDE_PX = 48, PANE_MAX_PX = 320;
 
