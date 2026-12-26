@@ -126,7 +126,10 @@ const drive = (lesson, how, tune = [10, 0.45]) => page.evaluate(async ([id, mode
     state.steps++;
     let own = { throttle: 0, brake: 0, steer: 0, handbrake: 0 };
     if (id === 'adv2' && !memo.go && car.x < 105) {
-      own = { throttle: Math.max(0, Math.min(1, 0.4 + 0.6 * (14 - Math.hypot(car.vx, car.vy)))) };
+      // (a player holds the lane: the run-in keeps the heading east on the apron's line y 112)
+      const want = Math.max(-0.3, Math.min(0.3, 0.08 * (112 - car.y)));
+      own = { throttle: Math.max(0, Math.min(1, 0.4 + 0.6 * (14 - Math.hypot(car.vx, car.vy)))),
+        steer: Math.max(-1, Math.min(1, (want - car.heading) * 2)) };
     } else {
       memo.go = true;
       own = pick(car, t, memo);
