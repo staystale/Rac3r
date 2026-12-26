@@ -26,7 +26,7 @@ import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import {
-  bracketWords, fitsEvent, lapsOf, lockReasonOf, mixWords, poolOf,
+  bracketWords, fitsBracket, fitsEvent, lapsOf, lockReasonOf, mixWords, OVER_LIMIT_WORDS, poolOf,
 } from '../story/events.ts';
 import {
   cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, nextSeasonOf, recordOf,
@@ -67,7 +67,8 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
   if (!car) return 'NEED A CAR';
   if (isLocked(car)) return 'CAR DAMAGED';
-  return fitsEvent(event, car.carId, car.levels) ? '' : 'NO SUITABLE CAR';
+  if (fitsEvent(event, car.carId, car.levels)) return '';
+  return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
 }
 
 /**
@@ -122,10 +123,11 @@ const RAMP_PLAIN_AT_100 = 0.1;
  * @returns the dials
  */
 function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: number): AiTune {
-  if (!FIX.careerramp) return streetTune(diff, dealt);
-  const tune = rampTune(diff, dealt, seed,
-    (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100));
-  return FIX.eventmix ? { ...tune, kinds: kindDialsOfField(event.mix, event.rivals, seed) } : tune;
+  const tune = FIX.careerramp ? rampTune(diff, dealt, seed,
+    (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100)) : streetTune(diff, dealt);
+  // (the up-the-ladder rows deal their mix whatever ?eventmix says; today's events do not)
+  return FIX.eventmix || event.ladder
+    ? { ...tune, kinds: kindDialsOfField(event.mix, event.rivals, seed) } : tune;
 }
 
 /**
@@ -146,8 +148,8 @@ Record<string, unknown> {
   return {
     ...(isCross && LEVELS.find((level) => level.id === venue)?.joker ? { rx: true } : {}),
     ...(isStage ? { gridSlot: gridSlotOf(event.id, season, round, event.rivals) }
-      : FIX.repgrid ? { gridSlot: startSlotByRep('lower', rep, event.rivals,
-        dealSeedOf(event.id, season, round)) } : {}),
+      : FIX.repgrid ? { gridSlot: startSlotByRep(event.ladder ? 'ladder' : 'lower', rep,
+        event.rivals, dealSeedOf(event.id, season, round), event.rep) } : {}),
   };
 }
 

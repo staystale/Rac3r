@@ -322,6 +322,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'TRACK DAY: pick a track; PAUSE > HOME bills the damage.',
     wrong: 'An early hard run with heavy traffic, GT or F1 asked at low rep, clipped event text, '
       + 'an offer changing on a reload, anything different without the switch.' },
+  { id: 'morecircuits', added: '2026-12-26', name: 'More circuit championships, upgrade limit',
+    where: 'Story link + &storyevents=1&morecircuits=1&eventlimit=1&ards=1: EVENTS, CIRCUITS',
+    try: 'Ten new championships (rep 20-300), five greyed ones up the ladder (300-800: '
+      + 'small, rough, quick, rounds about eight minutes). A car upgraded past an event\'s '
+      + 'limit says TOO FAST FOR THIS ONE; a stock car always starts.',
+    wrong: 'The same car twice in a field, a ladder event open under its rep, a stock car refused, '
+      + 'anything different without the switches.' },
   { id: 'moveover', added: '2026-12-25', name: 'Traffic makes way for police',
     where: 'Test link + &moveover=1, any highway, 2 stars', try: 'Cars ahead of police ease off '
       + 'or speed up for a gap on the left or tuck in; oncoming cars keep in. They chase drunks.',
