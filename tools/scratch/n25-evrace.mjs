@@ -52,9 +52,10 @@ const make = (carId, levels) => { const car = makeCar(carId); if (levels) { Obje
 // SOLO=front: the first front runner alone (own car, levels, traits); SOLO=frontcar: its car and levels, driven by the stand-in; SOLO=stock|top: the stand-in's own car
 const SOLO = process.env.SOLO, FJ = front ? front.slots[0] : 0;
 for (let g = 0; g < (SOLO ? 1 : N); g++) {
-  const isP = SOLO ? SOLO !== 'front' : g === PSLOT, j = SOLO ? FJ : slotsFor.indexOf(g);
+  const isP = SOLO ? SOLO !== 'front' && SOLO !== 'rival' : g === PSLOT;
+  const j = SOLO === 'rival' ? +process.env.J : SOLO ? FJ : slotsFor.indexOf(g);
   const carId = SOLO === 'stock' || SOLO === 'top' ? PCARID : isP ? (SOLO ? ids[j] : PCARID) : ids[j];
-  const levels = SOLO === 'front' || SOLO === 'frontcar' ? frontLevelsFor(front, carId, seed, j) : isP ? ((process.env.PCAR === 'top' || SOLO === 'top') && spec ? { ...stockLevels(carId), engine: spec.engine.top, body: spec.body.top } : null)
+  const levels = SOLO === 'front' || SOLO === 'frontcar' || SOLO === 'rival' ? frontLevelsFor(front, carId, seed, j) : isP ? ((process.env.PCAR === 'top' || SOLO === 'top') && spec ? { ...stockLevels(carId), engine: spec.engine.top, body: spec.body.top } : null)
     : (front ? frontLevelsFor(front, carId, seed, j) : null);
   const car = make(carId, levels); car.spec = { ...car.spec, id: carId + '#' + (g + 1) };
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));
