@@ -23,7 +23,9 @@ const browser = await launchBrowser({ args: env.GPU ? [] : ['--disable-gpu'] });
 const errors = [];
 
 /** Before the page's own scripts: the save, the seeded dice. */
-function prepare([store, seed, levelId]) {
+function prepare([store, seed, levelId, clock]) {
+  // (CLOCK=n: the game clock starts at n game seconds, to choose the home's weather)
+  if (clock) localStorage.setItem('carsim.clock.v1', String(clock));
   // (LEVEL: the menu's own pick, menuflow.ts menuLevel, has that level alone to choose from, so
   // the fly back lands on it too)
   const { filter } = Array.prototype;
@@ -146,8 +148,11 @@ function arm() {
       wasPhase = stats.phase;
     }
     phase = stats.phase;
+    // (columns 6..: the sky as the game holds it: rain, snow, wetness, darkness, level)
+    const sky = window.__game.weather, dark = window.__game.daylight;
     if (phase) kept.rows.push([now, phase, stats.metres, stats.y, renderer.drawnZoom,
-      stats.isCovered ? 1 : 0]);
+      stats.isCovered ? 1 : 0, +sky.rain.toFixed(3), +sky.snow.toFixed(3),
+      +sky.wetness.toFixed(3), +dark.darkness.toFixed(3), window.__game.level.id]);
     requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
@@ -157,7 +162,7 @@ function arm() {
 async function open(size, seed, query) {
   const context = await browser.newContext({ viewport: { width: size[0], height: size[1] },
     isMobile: true, hasTouch: true, deviceScaleFactor: Number(env.DPR) || 2 });
-  await context.addInitScript(prepare, [STORE, seed, env.LEVEL || '']);
+  await context.addInitScript(prepare, [STORE, seed, env.LEVEL || '', Number(env.CLOCK) || 0]);
   const page = await context.newPage();
   page.setDefaultTimeout(150000);   // (a busy PC)
   page.on('pageerror', (err) => errors.push(`${size}: ${err.stack || err}`));
