@@ -110,7 +110,9 @@ export function failLinesOf(mission: Mission): string[] {
       + rules.road.graceS + ' S');
   }
   if (rules.cuts) out.push('TRACK LIMITS');
-  if (rules.keepLeft) out.push('THE WRONG SIDE OF THE ROAD · OVER ' + rules.keepLeft.failS + ' S');
+  if (rules.keepLeft) {
+    out.push('YOU DROVE ON THE WRONG SIDE OF THE ROAD · OVER ' + rules.keepLeft.failS + ' S');
+  }
   if (rules.minors !== undefined) out.push('MINOR FAULTS · FAIL AT ' + rules.minors);
   if (rules.reset && (!FIX.licflow || mission.lent)) out.push('YOU USED RESET');
   return out;
@@ -119,7 +121,7 @@ export function failLinesOf(mission: Mission): string[] {
 /** @returns the fails the steps of a goal carry: a cone on the wrong side, a bay crossed, a gate */
 function stepFails(steps: { kind: string; soft?: boolean; keepOut?: unknown }[]): string[] {
   const out: string[] = [];
-  if (steps.some((step) => step.kind === 'weave')) out.push('A CONE ON THE WRONG SIDE');
+  if (steps.some((step) => step.kind === 'weave')) out.push('YOU DID NOT WEAVE THE CONES');
   if (steps.some((step) => step.kind === 'park' && step.keepOut)) out.push('ACROSS THE NEXT BAY');
   if (steps.some((step) => step.kind === 'park')) out.push('BADLY PARKED');
   if (steps.some((step) => step.kind === 'gate' && !step.soft)) out.push('YOU MISSED A GATE');
