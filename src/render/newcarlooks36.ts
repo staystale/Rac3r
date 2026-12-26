@@ -29,7 +29,8 @@ function paintF40(spr: SpriteCtx): void {
   hatchCabin(spr, { rear: 0.3, roofFrom: 0.35, roofTo: 0.47, screenTo: 0.62, half: 0.52 },
     spr.roofShade);
   block(along(0.1), mid - 7, along(0.2), 15, GLASS);
-  for (let x = along(0.12); x < along(0.28); x += 2) block(x, mid - 6, 1, 13, INK);
+  for (let x = along(0.12); x < along(0.28); x += 2) block(x, mid - 6, 1, 13, GLASS_HI);
+  block(along(0.14), mid - 2, along(0.12), 5, INK);
   block(along(0.1), mid - 7, along(0.2), 1, GLASS_HI);
   block(0, 0, 5, wid, third);
   block(0, 0, 1, wid, INK);
@@ -51,11 +52,10 @@ function paintF40(spr: SpriteCtx): void {
 function paintF1(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.1, 0.14, 0.2));
-  hatchCabin(spr, { rear: 0.26, roofFrom: 0.34, roofTo: 0.5, screenTo: 0.66, half: 0.64 },
+  hatchCabin(spr, { rear: 0.26, roofFrom: 0.34, roofTo: 0.5, screenTo: 0.66, half: 0.56 },
     spr.roofShade);
-  block(along(0.42), mid - 2, 4, 5, INK);
-  for (const y of [mid - 6, mid + 5]) block(along(0.36), y, 4, 3, INK);
-  block(along(0.48), mid - 2, 3, 5, MESH);
+  block(along(0.4), mid - 1, 5, 3, INK);
+  block(along(0.36), mid, along(0.12), 1, SHADE_SOFT);
   block(along(0.34), 1, along(0.2), 1, GLASS_HI);
   block(along(0.34), wid - 2, along(0.2), 1, GLASS_HI);
   block(along(0.06), mid - 5, along(0.18), 11, SHADE_SOFT);
@@ -81,10 +81,12 @@ function paintR34(spr: SpriteCtx): void {
   for (const y of [1, wid - 5]) block(len - 7, y, 6, 3, HEAD);
   block(len - 3, 5, 3, wid - 10, MESH);
   block(len - 3, 4, 3, 1, CHR);
-  block(0, 2, 4, wid - 4, third);
+  block(0, 2, 6, wid - 4, third);
   block(0, 2, 1, wid - 4, INK);
-  for (const y of [mid - 7, mid + 7]) block(2, y, 6, 1, INK);
-  for (const y of [2, wid - 5]) block(4, y, 1, 3, TAIL);
+  block(5, 2, 1, wid - 4, SHADE_SOFT);
+  for (const y of [2, wid - 3]) block(0, y, 7, 1, INK);
+  for (const y of [mid - 7, mid + 7]) block(6, y, 3, 1, INK);
+  for (const y of [3, wid - 6]) block(7, y, 1, 3, TAIL);
   block(along(0.11), 3, 1, wid - 6, SHADE_SOFT);
 }
 
@@ -105,8 +107,9 @@ function paintCountash(spr: SpriteCtx): void {
   block(along(0.07), mid - 7, along(0.26), 15, INK);
   for (let x = along(0.09); x < along(0.31); x += 2) block(x, mid - 6, 1, 13, MESH);
   for (let y = 1; y < wid - 1; y++) {
-    const depth = 2 + Math.round(Math.abs(y - mid) * 0.22);
+    const depth = 2 + Math.round(Math.abs(y - mid) * 0.4);
     block(0, y, depth, 1, third);
+    block(depth, y, 1, 1, INK);
   }
   block(0, 0, 1, wid, INK);
   for (const y of [mid - 5, mid + 4]) block(len - 6, y, 4, 2, HEAD);
