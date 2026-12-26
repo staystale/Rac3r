@@ -54,6 +54,7 @@ export interface Paint {
   wid?: number;
   rot?: number;
   pts?: Point[];   // a painted line (kind 'line'): its points, lw wide
+  ink?: string;   // a painted line's colour (CSS); white when unset
 }
 
 export interface Board {
@@ -166,8 +167,7 @@ export interface Prop {
   _walled?: boolean;   // its outline made a solid wall (world/load.ts garagePass)
   banner?: Point[];
   roof?: string;
-  // a stadium's own bowl (VenueSpec.bowlLook): a grandstand's seat tiers in turn, a roof's steel
-  // lattice colour over it
+  // a stadium's bowl (VenueSpec.bowlLook): a grandstand's seat tiers in turn, a roof's lattice
   seats?: [string, string];
   lattice?: string;
   paint?: string;
