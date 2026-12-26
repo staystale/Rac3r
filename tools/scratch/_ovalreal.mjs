@@ -31,6 +31,7 @@ try {
     const { obstacleStep } = await import('/src/ai/driverObstacle.ts'), lab = await import('/src/lab.ts'), { WEATHER } = await import('/src/world/weather.ts'), { DAYLIGHT } = await import('/src/world/daylight.ts');
     const driver = createAIDriver(game.level, aiTraits(3, 0, 12, 99)); let still = 0, sim = 0;
     game.input.update = (dt) => { sim += dt; still = Math.hypot(game.car.vx, game.car.vy) < 1.5 && sim > 12 ? still + dt : 0; if (still > 5) { still = 0; game.reset(); } return { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: game.ai.map((r) => r.car), hold: false }), reverse: 0, shiftUp: false, shiftDown: false }; };
+    const { FIELD } = await import('/src/world/coverfield.ts'), field0 = { ...FIELD };
     const sub = lab.LEVEL.subtrack, total = sub.totalDist, half = total / 2, hw = sub.width / 2;
     const zone = (d) => (d >= 410 && d < 535 ? 'BL' : d >= 410 - half && d < 535 - half ? 'TR' : d >= 316 && d < 410 ? 'TL' : d >= 41 && d < 135 ? 'BR' : 'straight');
     const Z = {}, ev = [], per = new Map(); let last = performance.now(), run = 0, frames = 0; const t0 = last;
@@ -54,10 +55,12 @@ try {
       }
       if (run < secs && (now - t0) < (secs + 60) * 1000) requestAnimationFrame(tick);
       else { const list = game.cones.list, on = list.filter((o) => { const q = lab.querySubtrack(sub, o.x, o.y); return q.dist < hw + 0.5; }).map((o) => { const q = lab.querySubtrack(sub, o.x, o.y); return o.kind + ' d ' + q.trackDist.toFixed(0) + ' off ' + ((q.side === 'left' ? 1 : -1) * q.dist).toFixed(1); });
-        done({ Z, ev, frames, run, on, laps: [...per.values()].map((r) => r.laps), w: { ...WEATHER }, dark: DAYLIGHT.darkness, n: game.ai.length, lvl: lab.LEVEL.id, cars: game.ai.map((e) => e.car.spec.id + ' ' + e.drv.traits.skill.toFixed(2)) }); } };
+        const line = game.ai[0].drv.state.path, shape = {}; for (const p of line.pts) { const c = shape[zone(p.dist)] ??= { off: [], R: 1e9 }; c.off.push(p.off); c.R = Math.min(c.R, p.R); }
+        for (const k in shape) shape[k] = 'tightest R ' + shape[k].R.toFixed(0) + ' off ' + Math.min(...shape[k].off).toFixed(1) + '..' + Math.max(...shape[k].off).toFixed(1);
+        done({ field0, field1: { ...FIELD }, shape, Z, ev, frames, run, on, laps: [...per.values()].map((r) => r.laps), w: { ...WEATHER }, dark: DAYLIGHT.darkness, n: game.ai.length, lvl: lab.LEVEL.id, cars: game.ai.map((e) => e.car.spec.id + ' ' + e.drv.traits.skill.toFixed(2)) }); } };
       requestAnimationFrame(tick); });
   }, +secs);
-  console.log(res.lvl, 'rivals', res.n, 'run', res.run.toFixed(0), 's frames', res.frames, 'laps', res.laps.join(','), 'dark', res.dark, JSON.stringify(res.w)); console.log(res.cars.join(' | '));
+  console.log(res.lvl, 'rivals', res.n, 'run', res.run.toFixed(0), 's frames', res.frames, 'laps', res.laps.join(','), 'dark', res.dark, JSON.stringify(res.w)); console.log(res.cars.join(' | ')); console.log('LINE', JSON.stringify(res.shape)); console.log('FIELD start', JSON.stringify(res.field0), 'end', JSON.stringify(res.field1));
   for (const [k, z] of Object.entries(res.Z)) console.log('  ' + k.padEnd(9) + 'T ' + z.T.toFixed(0) + ' v ' + (z.mv / z.T).toFixed(2) + ' lat ' + (z.mlat / z.T).toFixed(2) + ' ' + Object.entries(z).filter(([a]) => !['T', 'mv', 'mlat'].includes(a)).sort().map(([a, b]) => a + ' ' + (a[0] === 'n' ? b : (100 * b / z.T).toFixed(1) + '%')).join(' '));
   console.log('OBJECTS ON THE ROAD at the end:', res.on.length, res.on.slice(0, 40).join('; ')); console.log(res.ev.slice(0, 220).join('\n'));
 } finally { await browser.close(); server.stop(); }
