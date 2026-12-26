@@ -23,12 +23,13 @@ const page = await context.newPage();
 let errors = 0;
 page.on('pageerror', (err) => { errors += 1; console.log('PAGE ERROR', String(err)); });
 // (no loading page and not the one-file build: that keeps the game's state to itself)
-await page.goto(`${server.url}/?menu=1&loadscreen=0&bundle=0${extraQuery()}`);
+await page.goto(`${server.url}/?menu=1&loadscreen=0&bundle=0&flyfields=0&flylive=0&flysharp=0${extraQuery()}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const tap = async (words, wait = 1500) => {
   await page.locator('#menu button:visible', { hasText: words }).first()
-    .dispatchEvent('click', {}, { timeout: 120000 });
+    .dispatchEvent('click', {}, { timeout: 400000 });
+  console.log('tapped', String(words));
   await page.waitForTimeout(wait);
 };
 const state = (tag) => page.evaluate(async (name) => {
@@ -78,7 +79,9 @@ async function round(name, open) {
   }
 }
 const toLicences = async () => { await tap(/^EVENTS/); await tap(/^LICENCES/); };
-await tap(/^STORY/, 12000);
+// (the fly home is off here: slow on the PC, and the menus after it are the same)
+await tap(/^STORY/, 8000);
+console.log('home');
 await toLicences();
 if (process.env.ONLY !== 'lesson') {
   await round('ards', async () => { await tap(/ARDS/); await tap(/BRANDS/); await tap(/^START/, 3000); });
