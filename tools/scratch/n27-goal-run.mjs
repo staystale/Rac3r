@@ -137,7 +137,16 @@ async function oneSet(name, launch) {
   await page.touchscreen.tap(RESET.x, RESET.y);
   await page.waitForTimeout(2500);
   const c = await guideNow();
-  console.log(name, 'RESET: card up', c.active, '| sheet:', (await text()).slice(0, 120));
+  const sheetText = await text();
+  console.log(name, 'RESET: card up', c.active, '| sheet:', sheetText.slice(0, 160), '| state', await snapshot());
+  if (!/RETRY/.test(sheetText)) {
+    // (?licflow: a RESET starts the mission again in place: what comes up, and does the clock run)
+    await page.waitForTimeout(2500);
+    console.log(name, 'RESET restarted in place: card up', (await guideNow()).active, '| state', await snapshot());
+    await page.touchscreen.tap(RESTART.x, RESTART.y);
+    await closeAll();
+    return;
+  }
   // RETRY
   await tap(/RETRY/, 300);
   const d = await waitGuide(60000);
