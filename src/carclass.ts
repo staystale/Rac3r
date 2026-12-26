@@ -17,7 +17,7 @@ import { RACE_VERSIONS, buildKeysOf, raceVersionOf, resolveBuild, roadIdOf }
   from './raceversions.ts';
 import { FIX } from './core/fixes.ts';
 import { CARS26_CLASS_CARS } from './cars35class.ts';
-import { CARS27_CLASS_CARS } from './cars36class.ts';
+import { CARS27_CLASS_CARS, CARS27_NOT_RIVALS } from './cars36class.ts';
 import { SERIES_TYPES } from './seriestypes.ts';
 import { bandOf, canReachBand, fitsBand, type SeriesBand } from './seriesspec.ts';
 
@@ -87,13 +87,13 @@ const ALL_CLASSES: CarClass[] = [
     cars: ['mxfiver-na', 'truenoh-ae86', 'toyoter-emarrtoo',
       'honder-crex'] },
   { family: 'road', type: 'Sports', band: B20,
-    cars: ['silica-st205', 'honder-ess2000'] },
+    cars: ['silica-st205', 'honder-ess2000', ...CARS26_CLASS_CARS.sports20] },
   { family: 'road', type: 'Sports', band: OVER_20,
     cars: ['ordi-kwattro', 'bmv-m4-comp', ...CARS26_CLASS_CARS.sports,
       ...CARS27_CLASS_CARS.sports] },
   { family: 'road', type: 'Lightweight', band: '',
     cars: ['seven-420r', 'aerial-atomm', 'lotuss-eleven',
-      'bak-monno', ...CARS26_CLASS_CARS.lightweight] },
+      'bak-monno'] },
   { family: 'road', type: 'Supercar', band: '',
     cars: ['ordi-arr8', 'lamburghini-diabolo',
       'freeari-f355', 'mershady-amggt',
@@ -344,6 +344,15 @@ export const carClassOf = (carId: string): CarClass | undefined =>
  */
 export const classLabel = (carClass: CarClass): string =>
   carClass.band ? carClass.type + ' ' + carClass.band : carClass.type;
+
+/**
+ * Whether a car may be dealt as an AI rival (the one list of cars that may not is
+ * cars36class.ts CARS27_NOT_RIVALS; a build key counts as its road car).
+ * @param carId the roster id or build key
+ * @returns false for a car that is only ever the player's
+ */
+export const canBeRival = (carId: string): boolean =>
+  !CARS27_NOT_RIVALS.includes(roadIdOf(carId));
 
 /**
  * The cars VS AI deals from for a car: its class's (a one-car class: that car alone).

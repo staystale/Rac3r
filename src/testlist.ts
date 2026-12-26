@@ -19,13 +19,15 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Test link + &cars27=1: GARAGE, CLASS ROAD: Supercar (F40, F1, Countash), Sports '
       + 'over 2.0 L (R34, 930)',
     try: 'Step the CAR arrow to each of the five and drive a lap; paint two colours; crash one '
-      + 'and roll it. The 930 is rear-engined: lift mid-corner.',
+      + 'and roll it. The 930 is rear-engined: lift mid-corner. Race VS AI in a supercar: the '
+      + 'F1 never stands on the grid as a rival, in Test Mode or in Story.',
     wrong: 'A car out of the pixel style or not recognisable from above, a car far quicker or '
-      + 'slower than its class mates, or any older car that drives or looks different.' },
+      + 'slower than its class mates, an F1 among the rivals, or any older car that drives or '
+      + 'looks different.' },
   { id: 'cars26', added: '2026-12-26',
     name: 'Six more road cars: Jagwar, Lotuss, Aston Martyr (?cars26=1)',
     where: 'Test link + &cars26=1: GARAGE, CLASS ROAD: Sports over 2.0 L (E-Typo, DB5), Saloon '
-      + 'over 2.0 L (X-Typo), Lightweight (Eliss), Supercar (Espree, DBS V12)',
+      + 'over 2.0 L (X-Typo), Sports 2.0 L (Eliss), Supercar (Espree, DBS V12)',
     try: 'Step the CAR arrow to each of the six and drive a lap; paint two colours; crash one '
       + 'and roll it. Race VS AI in their class.',
     wrong: 'A car out of the pixel style or hard to tell from its real car, a car far quicker or '
@@ -296,15 +298,17 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The real anticlockwise lap, 1.8 km. Climb to the top after Turn 6, then the Corkscrew: '
       + 'a blind crest, the car goes light at the top, then it drops 9 m over the left-right. '
       + 'Then the long fall of the Rainey Curve to the line. Drive it on slicks and on a '
-      + 'rally car; race the AI three laps.',
+      + 'rally car; race the AI three laps. Gravel traps stand on the outside of the sharper '
+      + 'corners: run wide into one. The grass is dry and golden.',
     wrong: 'The car flying off the Corkscrew crest, no feeling of the drop, a barrier or prop on '
-      + 'the road, AI cars stuck or off the track at the Corkscrew, anything different with the '
-      + 'switch off.' },
+      + 'the road, a trap touching the road or a kerb, AI cars stuck or off the track at the '
+      + 'Corkscrew, trees, kerbs or the road hard to read on the golden grass, anything different '
+      + 'with the switch off.' },
   { id: 'harunapass', added: '2026-12-26', name: 'Hairuna Pass downhill (?harunapass=1)',
     where: 'Test link + &harunapass=1: TEST MODE, HILL CLIMBS: Hairuna Pass',
     try: 'A real mountain road, 1.6 km DOWNHILL at full size, the clock from the line to the '
       + 'finish. Eight hairpins, the first six linked within 520 m: a guard rail on the outside, '
-      + 'a grey wall and a pale gutter on the inside, the forest close, a white centre line. '
+      + 'a grey wall and a pale gutter on the inside, the forest close, a yellow centre line. '
       + 'Brake early; try a small hatch, the AE86 and a fast car.',
     wrong: 'A jump or a light crest on a steady fall, a wall of earth at a hairpin, a rail or '
       + 'prop on the road, a car that cannot get round a hairpin, anything different with the '

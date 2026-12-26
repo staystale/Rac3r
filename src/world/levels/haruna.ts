@@ -9,9 +9,9 @@
 // linked within 520 m. What is left out: the other 8.9 km of the road to Ikaho and the climb
 // before the pass. The road is ROAD_M wide (EST: no page gives it; two narrow lanes). Dressed
 // as the real road: a guard rail on the outside of every bend, a concrete wall on the bank side
-// of the hairpins, a pale drainage gutter along their inside edge (paint only), a solid centre
-// line, the forest close to the road. What the player is meant to fail at: braking for the next
-// hairpin from the speed the fall builds. North up.
+// of the hairpins, a pale drainage gutter along their inside edge (paint only), a solid
+// yellow centre line, the forest close to the road. What the player is meant to fail at:
+// braking for the next hairpin from the speed the fall builds. North up.
 import { autoKerbs, createSubtrack } from '../subtrack.ts';
 import { alongTrack } from '../trackalong.ts';
 import { buildWoodedClimb } from './shelsley.ts';
@@ -27,7 +27,9 @@ const RUN_M = 14, GUTTER_IN_M = 0.7;
 // the bends: turns of 25 deg or more; a hairpin: 100 deg or more
 const BEND_OPTS = { maxR: 70, exitR: 0, width: 2.0, minTurn: 25, mergeGap: 12 };
 const HAIRPIN_DEG = 100;
-// the centre line's ink and the gutter's (paint tone: how strong the white shows)
+// the centre line's ink and the gutter's (paint tone: how strong the ink shows); the centre
+// line is yellow on this road only (the shared line painter draws white unless a mark has an ink)
+const CENTRE_INK = '#e8b923';
 const CENTRE_TONE = 0.85, CENTRE_LW_M = 0.16, GUTTER_TONE = 0.4, GUTTER_LW_M = 0.45;
 
 /**
@@ -57,7 +59,7 @@ export function buildHaruna(): Level {
     paint.push({ kind: 'line', x: 0, y: 0, tone: GUTTER_TONE, lw: GUTTER_LW_M,
       pts: alongTrack(sub, from, until, -outer * (half - GUTTER_IN_M), 2) });
   }
-  paint.push({ kind: 'line', x: 0, y: 0, tone: CENTRE_TONE, lw: CENTRE_LW_M,
+  paint.push({ kind: 'line', x: 0, y: 0, tone: CENTRE_TONE, lw: CENTRE_LW_M, ink: CENTRE_INK,
     pts: alongTrack(sub, 2, finish - 2, 0, 3) });
   return { ...level, ghostDir: 'down', cones: [],
     barriers: [...(level.barriers || []), ...barriers],

@@ -187,6 +187,8 @@ export interface VenueSpec {
   // the ground off the road where it is not grass (a street circuit's pavements: Moanaco's
   // concrete, its parks laid as grass pads); grass when not given
   base?: keyof typeof SURFACES;
+  // the floor drawn in another look than its base surface's: a ground art id (venueground.ts)
+  groundArt?: string;
   // a street circuit's barriers tidied: loops cut out, stubs dropped, near ends joined
   // (world/venuetidy.ts; Moanaco's) - 'fences': an Armco end joined to a catch fence's too (Wobbly)
   tidyEdge?: boolean | 'fences';

@@ -29,7 +29,7 @@ import type { Point } from '../world/types.ts';
 import { isTowing, layGridByLength, playerSlot, slotBackM } from './gridlen.ts';
 import { TRAILER_CHOICES, attachTrailer, isTractorId, rigExtents, towTipPoint, type Tractor }
   from '../physics/trailer.ts';
-import { classMates, buildClassAt, carNameAt, fieldHasBuilds } from '../carclass.ts';
+import { canBeRival, classMates, buildClassAt, carNameAt, fieldHasBuilds } from '../carclass.ts';
 import { levelsOf, faultMods, levelMods, rallyLevels } from '../carlevels.ts';
 import { levelSpecOf } from '../levelspec.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -241,11 +241,16 @@ function eventPool(pool: string[], base: string): string[] {
 export function aiCarIds(count: number, seed: number) {
   const base = String(game.car.spec.id).split('#')[0],
     myCar = ROSTER.find((entry) => entry.id === base);
-  if (shared.aiCarMode !== 'class' || !myCar || !myCar.cls) return Array(count).fill(base);
+  // (a same-car field of a car that is never a rival is dealt from its class instead)
+  if (!myCar || !myCar.cls || (shared.aiCarMode !== 'class' && canBeRival(base))) {
+    return Array(count).fill(base);
+  }
   // your class only (carclass.ts), never borrowed from another; a one-car class is a one-make
   // field (the class your levels put your car in)
-  const pool = shared.aiPool ? eventPool(shared.aiPool, base)
+  const dealable = (ids: string[]) => ids.filter(canBeRival);
+  const whole = shared.aiPool ? eventPool(shared.aiPool, base)
     : classMates(base, game.car.levels, game.car.build);
+  const pool = dealable(whole).length ? dealable(whole) : whole;
   const rnd = lcg(seed >>> 0);
   const out = [];
   while (out.length < count) {
@@ -260,7 +265,7 @@ export function aiCarIds(count: number, seed: number) {
   // (?frontrunners: the quicker models of the pool, one each, never your own model)
   const front = shared.aiFront;
   if (front) {
-    const quick = front.quick.filter((each) => roadIdOf(each) !== roadIdOf(base));
+    const quick = dealable(front.quick).filter((each) => roadIdOf(each) !== roadIdOf(base));
     front.slots.forEach((slot, order) => {
       if (quick.length && slot < count) dealt[slot] = quick[front.pick[order] % quick.length];
     });
