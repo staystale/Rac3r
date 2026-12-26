@@ -215,8 +215,7 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
   const box = addElement(panel, 'div', '');
   box.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
   addElement(box, 'div', event.mood + (info.seasonWords ? ' · ' + info.seasonWords : ''), 'sub');
-  addElement(box, 'div', 'THE FEE IS PAID ONCE A SERIES · REPAIRS ARE SETTLED WHEN YOU ACCEPT A '
-    + 'ROUND', 'sub');
+  addSpecBlock(box, event, car);
   addLapLines(box, event, info.laps);
   if (event.rivals) {
     const field = addElement(box, 'div', '');
@@ -225,11 +224,12 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
     addElement(field, 'div', event.rivals + ' · ' + mixWords(event.mix))
       .style.cssText = 'font-size:14px;min-width:0';
   }
-  addSpecBlock(box, event, car);
   const money = cardMoneyOf(save, event), cells = addElement(box, 'div', '');
   cells.style.cssText = 'display:flex;gap:12px';
   addCell(cells, 'LAST (P' + money.places + ')', pounds(money.last), MENU_COL.gold);
   addCell(cells, 'BONUS', pounds(money.bonus), MENU_COL.gold);
+  addElement(box, 'div', 'THE FEE IS PAID ONCE A SERIES · REPAIRS ARE SETTLED WHEN YOU ACCEPT A '
+    + 'ROUND', 'sub');
   if (shown.times?.some((time) => time)) {
     const times = addElement(box, 'div', '');
     times.style.cssText = 'display:flex;gap:12px';

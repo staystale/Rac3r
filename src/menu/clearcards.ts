@@ -216,8 +216,11 @@ export function addClearButtons(menu: Menu, panel: HTMLElement, start: GoWords,
   addButton(menu, row, start.text, start.run, start.isAsk ? 'cat' : 'go', isGrey, start.blocked);
   const small = addElement(row, 'div', '');
   small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
-  addButton(menu, small, '◀ BACK', others.back);
-  addButton(menu, small, others.moreWords, others.more);
+  const back = addButton(menu, small, '◀ BACK', others.back);
+  const more = addButton(menu, small, others.moreWords, others.more);
+  // (two across on a phone: the label must fit on one line)
+  back.style.cssText += ';padding:12px 8px;font-size:14px';
+  more.style.cssText += ';padding:12px 8px;font-size:14px';
 }
 
 /** The go button's words, action and why it is greyed. */
