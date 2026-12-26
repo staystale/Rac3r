@@ -65,8 +65,22 @@ async function hubPage(size, save) {
  * @param wait ms after
  */
 async function tap(page, words, wait = 1000) {
-  await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000,
-    noWaitAfter: true });
+  // (the menu is redrawn every second: the click is made on the element itself)
+  const found = await page.evaluate((arg) => {
+    const re = new RegExp(arg.source, arg.flags);
+    const button = [...document.querySelectorAll('#menu button')].find((each) => each.offsetParent
+      && re.test(each.innerText));
+    if (button) button.click();
+    return !!button;
+  }, { source: words instanceof RegExp ? words.source : words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    flags: words instanceof RegExp ? words.flags : '' });
+  if (!found) {
+    console.log('STUCK on', String(words), 'BUTTONS:', await page.evaluate(() => [...document
+      .querySelectorAll('#menu button')].filter((each) => each.offsetParent).map((each) =>
+      each.innerText.replace(/\n+/g, ' / ')).join(' | ')));
+    await page.screenshot({ path: OUT + 'stuck.png' });
+    throw new Error('no button ' + words);
+  }
   await page.waitForTimeout(wait);
 }
 
@@ -113,13 +127,13 @@ if (mode === 'lists') {
     }
     await tap(page, 'STREET RACES');
     await look(page, 'early-street', size);
-    await page.locator('#menu button.cat').first().click();
+    await page.evaluate(() => document.querySelector('#menu button.cat').click());
     await page.waitForTimeout(900);
     await look(page, 'early-streetpanel', size);
     await page.context().close();
   }
 } else {
-  const [, , group, name, carId, tuned] = process.argv;
+  const [, , , group, name, carId, tuned] = process.argv;
   const size = { width: 390, height: 660 };
   const page = await hubPage(size, saveOf(50, carId, tuned ? TUNED : STOCK));
   await tap(page, /^EVENTS/);
@@ -141,6 +155,12 @@ if (mode === 'lists') {
       ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: (game.ai ?? []).map((each) => each.car),
         hold: false }), reverse: 0, shiftUp: false, shiftDown: false });
   });
+  if (process.env.START_ONLY) {
+    await page.waitForTimeout(25000);
+    await page.screenshot({ path: OUT + 'race-run-' + name.split(' ')[0].toLowerCase() + '.png' });
+    console.log('STARTED AND DRIVING; page errors:', errors.length, errors.join(' | '));
+    await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);
+  }
   const t0 = Date.now();
   while (Date.now() - t0 < 600000) {
     await page.waitForTimeout(5000);

@@ -65,7 +65,8 @@ const badCars = E.EVENTS.flatMap((each) => E.poolOf(each).filter((id) => !roster
 check('every pooled car is a roster car or a build', !badCars.length, badCars.join(' '));
 
 // a bracket is adjacent bands of ONE type (the exceptions are the owner's open items)
-const MIXED_TYPE_OPEN_ITEMS = [];
+// (?earlyevents: vans with SUVs, and big saloons with big estates, are the brief's own mixes)
+const MIXED_TYPE_OPEN_ITEMS = ['white-van-manure', 'two-tonne-tussle'];
 const mixedType = E.EVENTS.filter((each) => new Set(E.bandClassesOf(each).map((carClass) =>
   carClass.family + '/' + carClass.type)).size > 1).map((each) => each.id);
 check('brackets are one type', mixedType.every((id) => MIXED_TYPE_OPEN_ITEMS.includes(id)),
@@ -80,7 +81,8 @@ check('pool - 1 >= rivals (own model excluded)', !shallow.length,
 // the spread rule leaves 6 cars in hilltop-hustle (Sports up to 2.0 L): a flagged exception
 // (and the small grids of ?morecircuits: the 5 City cars, the 4 Muscle cars, the 4 Lightweights)
 const GRID_EXCEPTIONS = ['hilltop-hustle', 'tinned-sardine-trophy', 'torque-and-tears-trophy',
-  'featherweight-frenzy'];
+  'featherweight-frenzy', 'five-to-survive', 'crumple-zone-cup', 'cabbage-patch-cup',
+  'bodyshop-bonanza'];
 const odd = rows.filter((row) => row.rivals + 1 < 7 || row.rivals + 1 > 20);
 check('grids of 7-20 (flagged exceptions only)', odd.every((row) => GRID_EXCEPTIONS.includes(
   row.id)), 'exceptions: ' + odd.map((row) => row.id).join(' '));

@@ -47,6 +47,9 @@ export interface MenuApi {
   units?: { mph: () => boolean; setMph: (mph: boolean) => void };
   // ?storyhub: the hub scene the Story home screens drive (game/hubscene.ts, menuflow.ts)
   hub?: HubApi;
+  // ?trophyhome: a calm screen for a moment (the trophy card): the HUD and the touch controls are
+  // not drawn while it is on (game/loop.ts renderFrame); every new session turns it off
+  calm?: (on: boolean) => void;
 }
 
 /** What the Story home screens ask of the game: the scene up, its view held, the garage zoom. */
