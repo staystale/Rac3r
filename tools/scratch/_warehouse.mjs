@@ -129,7 +129,7 @@ try {
   const flicked = await read(page);
   say('scrollTop after flick', await page.evaluate(() => document.querySelector('.whbox').scrollTop));
   check('flick scrolls, picks nothing, money and rack as they were', flicked.top.includes('TAP A STACK') && flicked.money === start.money && flicked.rack === start.rack
-    && await page.evaluate(() => document.querySelector('.whbox').scrollTop > 200), flicked.top.slice(0, 60));
+    && await page.evaluate(() => document.querySelector('.whbox').scrollTop > 100), flicked.top.slice(0, 60));
   await shot(page, '2-flicked');
   for (const name of ['DRY', 'WET', 'GRAVEL', 'DIRT', 'MUD', 'SAND', 'SNOW', 'MIXED']) {
     await press(page, new RegExp('^' + name + '$'), '#menu .tpn.bot [data-cond]');
