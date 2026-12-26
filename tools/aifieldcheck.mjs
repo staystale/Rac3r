@@ -6,7 +6,7 @@
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
 import { lapReadOf } from './lib/lapread.mjs';
-import { applyTyre } from '../src/cars.ts';
+import { lendTyre } from '../src/missions/lenttyre.ts';
 import { STAT_NAMES, levelMods } from '../src/carlevels.ts';
 import { levelSpecOf } from '../src/levelspec.ts';
 import { carContact } from '../src/contact.ts';
@@ -29,7 +29,7 @@ const LENT = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',
 const field = [];
 for (let i = 0; i < N; i++) {
   const car = makeCar(carId); car.spec = { ...car.spec, id: carId + '#' + (i + 1) };
-  if (process.env.TYRE) applyTyre(car.spec, process.env.TYRE, true);
+  if (process.env.TYRE) lendTyre(car.spec, process.env.TYRE);
   if (LENT) { Object.assign(car.mods, levelMods(carId, LENT)); Object.assign(car.spec, levelSpecOf(carId, LENT)); }
   // GRID=new: the 2026-10-05 main.ts gridPos (7 m per slot, columns +-3.2 m, counted back from the spawn); default = the old layout
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));

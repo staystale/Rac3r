@@ -4,6 +4,7 @@ import { sfx, stopSfx } from '../audiosfx.ts';
 import { finishJingleOf } from './moresounds.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
+import { lendTyre } from '../missions/lenttyre.ts';
 import { pitsOn } from './pitstop.ts';
 import { chooseTow, chooseTrailer, type Tractor } from '../physics/trailer.ts';
 import { createCones } from '../cones.ts';
@@ -470,10 +471,9 @@ function launchSession(carId: string, opts: LaunchOpts) {
   if (game.car.spec.id !== carId) selectCar(carId);
   applyLivery(game.car.spec, opts.livery ?? null);
   game.car.spec.num = wornNumber(shared.menu?.profile, LEVEL);
-  // TYRES from the garage (none = Pre-Spun, the stock car)
+  // TYRES from the garage (none = Pre-Spun, the stock car), or a mission's lent set
   // PAINT + NUMBER from the garage (none = the car's own colours, no number)
-  // (none: the stock set; a mission's lent car: the set it is lent on)
-  applyTyre(game.car.spec, opts.tyre ?? '', !!opts.testDrive && !!opts.mission);
+  (opts.testDrive && opts.mission ? lendTyre : applyTyre)(game.car.spec, opts.tyre ?? '');
   // (a tractor's trailer, the garage's TRAILER row)
   chooseTrailer(game.car as Tractor, opts.trailer);
   // (any other car's towed body, the garage's TOWING row: ?towing)

@@ -22,7 +22,7 @@ export interface ArdsLeg {
   id: string; levelId: string; name: string; car: string; carName: string;
   levels: CarLevels;   // the lent car's upgrades
   // the set it is lent on (cars.ts TYRES), the shop's fit rule aside: neither the WRZ's nor the
-  // 911's race set can be bought for it, or worn by a rival (cars.ts applyTyre isLent)
+  // 911's race set can be bought for it, or worn by a rival (missions/lenttyre.ts)
   tyre: string;
   // the levels the test's other cars get over their stock, ENGINE, SUSPENSION and DRIVETRAIN each,
   // so they keep pace with the lent car (owner 12-26: speed cars up to match)
