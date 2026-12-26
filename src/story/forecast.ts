@@ -196,26 +196,49 @@ export function forecastWords(forecast: RoundForecast): string {
  */
 export const isForecastWet = (forecast: RoundForecast): boolean => forecast.kind !== null;
 
+/** What the rows show, as the line reads it. */
+interface RowsView {
+  /** each round's chance of the weather its row says (rain or snow), 0 .. 1 */
+  chances: number[];
+  rainRows: number;
+  snowRows: number;
+  /** rounds at WET_AT or more */
+  wet: number;
+  /** rounds at RISKY_AT or more */
+  risky: number;
+  heavy: number;
+}
+
+/** The rows as the line reads them (the chances shown, never the truth behind them). */
+function viewOf(rounds: RoundForecast[]): RowsView {
+  const chances = rounds.map((one) => (one.kind ? one.pct : 100 - one.pct) / 100);
+  const count = (kinds: WeatherKind[]) =>
+    rounds.filter((one) => one.kind && kinds.includes(one.kind)).length;
+  return { chances, rainRows: count(RAIN_KINDS), snowRows: count(SNOW_KINDS),
+    wet: chances.filter((chance) => chance >= WET_AT).length,
+    risky: chances.filter((chance) => chance >= RISKY_AT).length, heavy: count(['heavy']) };
+}
+
+/** The line when the rows are dry or mixed rain and snow, or '' when it is about one family. */
+function plainLine(view: RowsView): string {
+  const { chances, rainRows, snowRows, wet, risky } = view;
+  if (Math.max(...chances) < 0.35) return 'STAYING DRY';
+  if ((risky < 2 && wet === 0) || rainRows + snowRows === 0) return 'MOSTLY DRY';
+  return rainRows > 0 && snowRows > 0 ? 'RAIN AND SNOW, ON AND OFF' : '';
+}
+
 /**
- * The one line on the event: what the run of rounds ahead looks like, from the forecast chances
- * only (never the truth behind them).
+ * The one line on the event: what the run of rounds ahead looks like, from the rows as shown
+ * (never the truth behind them), and never naming a family the rows do not show.
  * @param rounds the forecasts of the rounds still to run
  * @returns the line, or '' when there is one round or none
  */
 export function forecastLine(rounds: RoundForecast[]): string {
   const count = rounds.length;
   if (count < 2) return '';
-  // (the chances as the rows show them, so the line never says what the rows do not)
-  const chances = rounds.map((one) => (one.kind ? one.pct : 100 - one.pct) / 100);
-  const rainRows = rounds.filter((one) => one.kind && RAIN_KINDS.includes(one.kind)).length;
-  const snowRows = rounds.filter((one) => one.kind && SNOW_KINDS.includes(one.kind)).length;
-  const wet = chances.filter((chance) => chance >= 0.5).length;
-  const word = snowRows > 0 && rainRows === 0 ? 'SNOW' : 'RAIN';
-  const heavy = rounds.filter((one) => one.kind === 'heavy').length;
-  if (Math.max(...chances) < 0.35) return 'STAYING DRY';
-  const risky = chances.filter((chance) => chance >= RISKY_AT).length;
-  if ((risky < 2 && wet === 0) || rainRows + snowRows === 0) return 'MOSTLY DRY';
-  if (rainRows > 0 && snowRows > 0) return 'RAIN AND SNOW, ON AND OFF';
+  const view = viewOf(rounds), plain = plainLine(view);
+  if (plain) return plain;
+  const { chances, wet, heavy } = view, word = view.rainRows > 0 ? 'RAIN' : 'SNOW';
   if (wet >= Math.ceil(count * 0.6) && wet >= 2) {
     if (heavy * 2 >= wet && word === 'RAIN') return 'HEAVY SPELLS';
     return word + ' SETTLING IN FOR THE EVENT';
@@ -224,6 +247,6 @@ export function forecastLine(rounds: RoundForecast[]): string {
   const early = mean(chances.slice(0, half)), late = mean(chances.slice(count - half));
   if (early >= WET_AT && late < DRY_LATE) return word + ' PASSING, DRYING LATER';
   if (late >= WET_AT && early < DRY_LATE) return word + ' COMING LATER';
-  if (risky < 2 || Math.min(...chances) >= DRY_LATE) return 'MOSTLY DRY';
+  if (view.risky < 2 || Math.min(...chances) >= DRY_LATE) return 'MOSTLY DRY';
   return (word === 'SNOW' ? 'SNOW SHOWERS' : 'SHOWERS') + ', ON AND OFF';
 }
