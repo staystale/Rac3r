@@ -41,7 +41,6 @@ function gardens(): Prop[] {
     { kind: 'shed', x: -26, y: -42.5, w: 2.4, h: 1.8 },
     { kind: 'bin', x: -11.2, y: -26, rot: 0, col: '#2f5d3a' },
     { kind: 'bin', x: -10.4, y: -26, rot: 0, col: '#3a4a8c' },
-    { kind: 'flowerbed', x: -8.5, y: -23.5, w: 3, h: 1.2, seed: 4 },
     { kind: 'trampoline', x: 16, y: -42, s: 3.7 },
   ];
 }
@@ -52,7 +51,6 @@ function zones(): Zone[] {
     bayZone(BAYS, 1.2, SURFACES.concrete),
     { x: -16, y: -23.7, w: 6, h: 7.8, surface: SURFACES.concrete },
     { x: -8, y: -23.7, w: 4, h: 7.8, surface: SURFACES.concrete },
-    { x: 20, y: -23.7, w: 6, h: 7.8, surface: SURFACES.concrete },
     { x: 23.5, y: -24.2, w: 26, h: 6.2, surface: SURFACES.tarmac },
     { x: -30.9, y: -31.6, w: 16, h: 12.4, surface: SURFACES.concrete },
   ];
@@ -67,7 +65,7 @@ function paint(): Paint[] {
 function neighbourBays(): Bay[] {
   const car = (x: number, carId: string): Bay => ({ x, y: -23.4, heading: -Math.PI / 2, len: 5,
     wid: 2.4, kind: 'forward', lot: 'semi', carId });
-  return [car(-16, 'toyoter-corolla'), car(20, 'ordi-a4'), car(-8, 'seat-ibiza')];
+  return [car(-16, 'toyoter-corolla'), car(-8, 'seat-ibiza')];
 }
 
 /** @returns the rack's cage and the fences along the back gardens */
@@ -108,8 +106,7 @@ export const semiScene: HomeScene = {
   props: () => [...houses(), ...gardens(), ...trees()], barriers, lamps,
   bays: neighbourBays,
   hedge: () => hedgeRing({ x0: -24, x1: 46, y0: -27.6, y1: -27.6 }, 3.2,
-    [{ x0: -19.2, x1: -12.8, y0: -30, y1: -25 }, { x0: 16.8, x1: 23.2, y0: -30, y1: -25 },
-      { x0: -11, x1: -5, y0: -30, y1: -25 }]),
+    [{ x0: -19.2, x1: -12.8, y0: -30, y1: -25 }, { x0: -11, x1: -5, y0: -30, y1: -25 }]),
   stand: STAND,
   view: { x: 0, y: -9, wantW: 76, wantH: 54, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

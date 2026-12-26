@@ -79,7 +79,7 @@ function trees(): Prop[] {
 /** @returns the lamps: the car park, the lorry bay, the front path and the estate road */
 function lamps(): Prop[] {
   return [lampAt(27, -3.5, [24, -3.5]), lampAt(27, 8, [24, 8]), lampAt(3, 20.5, [3, 16]),
-    lampAt(-12, -9, [-12, -6]), lampAt(-10, -27.5, [-10, -31]), lampAt(14, -27.5, [14, -31]),
+    lampAt(-12, -6.3, [-12, -3]), lampAt(-10, -27.5, [-10, -31]), lampAt(14, -27.5, [14, -31]),
     lampAt(0, 22.8, [0, 26]), lampAt(-24, 22.8, [-24, 26]), lampAt(36, 8, [38, 8])];
 }
 

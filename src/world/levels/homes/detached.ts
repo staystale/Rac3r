@@ -10,8 +10,8 @@ import { treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint, 
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
-// the gravel apron's rows: sixteen bays wide, four rows (no lines: it is gravel)
-const BAYS = { eastX: 44, slots: 16, slotM: 2.9, rearY: -4, rowDeepM: 7.5, rows: 4 };
+// the gravel apron's rows: sixteen bays wide, five rows (no lines: it is gravel)
+const BAYS = { eastX: 44, slots: 16, slotM: 2.9, rearY: -4, rowDeepM: 7.5, rows: 5 };
 const LOOP = { x0: -60, x1: 60, y0: -42, y1: 42 };
 const ROAD_WIDE_M = 5.5, LOOP_CORNER_M = 14;
 // the plot's hedge, and where the gate opens in its south side

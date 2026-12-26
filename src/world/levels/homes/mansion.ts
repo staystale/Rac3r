@@ -9,8 +9,8 @@ import { treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint, 
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
-// the forecourt's rows: twenty-six bays wide, four rows (cobbles: no lines)
-const BAYS = { eastX: 37.7, slots: 26, slotM: 2.9, rearY: 12, rowDeepM: 8, rows: 4 };
+// the forecourt's rows: thirty bays wide, four rows (cobbles: no lines)
+const BAYS = { eastX: 43.5, slots: 30, slotM: 2.9, rearY: 12, rowDeepM: 8, rows: 4 };
 // the ring drive round the fountain: a box that is a circle (centre 0, -14, radius 13)
 const RING = { x0: -13, x1: 13, y0: -27, y1: -1 };
 const ROAD_WIDE_M = 5.5;
@@ -43,8 +43,7 @@ function grounds(): Prop[] {
   return [{ kind: 'fountain', x: 0, y: -14, s: 14, w: 14, h: 14 }, ...beds,
     { kind: 'pillar', x: 58, y: -17.8, s: 1.7, w: 1.7, h: 1.7 },
     { kind: 'pillar', x: 58, y: -10.2, s: 1.7, w: 1.7, h: 1.7 },
-    { kind: 'bench', x: -24, y: -8, rot: 0 }, { kind: 'bench', x: 24, y: -8, rot: 0 },
-    { kind: 'water', x: 62, y: 28, w: 14, h: 9, seed: 7 }];
+    { kind: 'bench', x: -30, y: -6, rot: 0 }, { kind: 'bench', x: 30, y: -6, rot: 0 }];
 }
 
 /** @returns the zones: the drive, the forecourt, the lawn stripes, the yards */
@@ -84,7 +83,7 @@ function trees(): Prop[] {
   const near: Point[] = [];
   for (let x = -66; x <= 66; x += 11) near.push([x, -64], [x, 54]);
   for (let y = -54; y <= 44; y += 11) near.push([-70, y], [70, y]);
-  for (let x = 22; x <= 52; x += 10) near.push([x, -8.5], [x, -19.5]);
+  for (let x = 36; x <= 52; x += 8) near.push([x, -8.5]);
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
   for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);

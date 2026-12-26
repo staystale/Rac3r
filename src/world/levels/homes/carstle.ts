@@ -10,8 +10,8 @@ import { treesAt, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint, rackCage, r
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
-// the apron's rows: twenty-one bays wide, five rows (gravel: no lines)
-const BAYS = { eastX: 30.5, slots: 21, slotM: 2.9, rearY: 14, rowDeepM: 7, rows: 5 };
+// the apron's rows: twenty-four bays wide, five rows (gravel: no lines)
+const BAYS = { eastX: 34.8, slots: 24, slotM: 2.9, rearY: 14, rowDeepM: 7, rows: 5 };
 // the private track's loop (the ring road): its centre line, corner and width
 const TRACK = { x0: -74, x1: 74, y0: -76, y1: 52 };
 const TRACK_CORNER_M = 20, TRACK_WIDE_M = 9;
@@ -37,7 +37,7 @@ function castle(): Prop[] {
     { kind: 'keep', x: 0, y: -2.6, w: 12, h: 6.4, s: 1.3 },
     { kind: 'roundtower', x: -7.5, y: -2.6, s: 5.6, w: 5.6, h: 5.6 },
     { kind: 'roundtower', x: 7.5, y: -2.6, s: 5.6, w: 5.6, h: 5.6 },
-    { kind: 'drawbridge', x: 0, y: 4.8, w: 6, h: 9 },
+    { kind: 'drawbridge', x: 0, y: 4.1, w: 6, h: 8 },
   ];
 }
 
@@ -83,8 +83,8 @@ function barriers(): Barrier[] {
 
 /** @returns the lamps: the gate, the apron, the bailey, the lorry bay */
 function lamps(): Prop[] {
-  return [lampAt(-12, 8, [-9, 8]), lampAt(12, 8, [9, 8]), lampAt(-34, 12, [-32, 14]),
-    lampAt(34, 12, [32, 14]), lampAt(-34, 40, [-32, 38]), lampAt(34, 40, [32, 38]),
+  return [lampAt(-12, 8, [-9, 8]), lampAt(12, 8, [9, 8]), lampAt(-37.3, 12, [-35, 12]),
+    lampAt(37.3, 12, [35, 12]), lampAt(-37.3, 40, [-35, 40]), lampAt(37.3, 40, [35, 40]),
     lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
 }
 
@@ -92,8 +92,8 @@ function lamps(): Prop[] {
 function trees(): Prop[] {
   const near: Point[] = [];
   for (let y = -60; y <= -10; y += 10) for (const x of [-62, -56]) near.push([x, y]);
-  for (let y = 10; y <= 46; y += 12) near.push([-38, y], [38, y]);
-  for (let y = -66; y <= 44; y += 22) near.push([66, y], [-66, y + 4]);
+  for (let y = 26; y <= 46; y += 12) near.push([-40.5, y], [41, y]);
+  for (let y = -66; y <= 0; y += 22) near.push([-66, y + 4], ...(y === -44 ? [] : [[66, y]] as Point[]));
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
   for (let x = -80; x <= 90; x += 20) edge.push([x, -90], [x, 78]);

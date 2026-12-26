@@ -43,7 +43,7 @@ function gardens(): Prop[] {
     out.push({ kind: 'washline', x, y: -26.5 - (house % 2) * 1.5, w: 3.6, rot: 0, seed: house });
     if (house % 2 === 0) out.push({ kind: 'shed', x, y: -32.2, w: 2.4, h: 1.8, rot: 0 });
   }
-  out.push({ kind: 'greenhouse', x: ROW.firstX + 4 * ROW.wideM, y: -31.6, w: 2.8, h: 1.9 });
+  out.push({ kind: 'greenhouse', x: ROW.firstX + 5 * ROW.wideM, y: -31.6, w: 2.8, h: 1.9 });
   return out;
 }
 
@@ -102,7 +102,7 @@ function lamps(): Prop[] {
 
 /** @returns the trees: street trees, back garden apple trees and the edge */
 function trees(): Prop[] {
-  const near: Point[] = [[-40, -8], [40, -8], [-12, -29], [12, -28.5], [-44, 36], [44, 36],
+  const near: Point[] = [[-43, -8], [43.5, -8], [-44, 36], [44, 36],
     [-20, 36.5], [10, 36.5]];
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
