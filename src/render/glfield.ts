@@ -688,6 +688,31 @@ function fillRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
 }
 
 /**
+ * Computes the missing chunks over a rectangle until the deadline, blanking none (a warming: the
+ * rectangle is not drawn yet).
+ * @param webgl the WebGL2 context
+ * @param tex the textures
+ * @param grid the grid
+ * @param rect the rectangle, m
+ * @param deadline performance.now() to stop computing at
+ * @returns true when every chunk of the rectangle is computed
+ */
+function warmRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
+    maskTex: WebGLTexture }, grid: FieldGrid, rect: ShadeRect, deadline: number): boolean {
+  const left = Math.floor(rect.x0 / CHUNK_M), right = Math.floor(rect.x1 / CHUNK_M);
+  const top = Math.floor(rect.y0 / CHUNK_M), bottom = Math.floor(rect.y1 / CHUNK_M);
+  for (let chunkY = top; chunkY <= bottom; chunkY++) {
+    for (let chunkX = left; chunkX <= right; chunkX++) {
+      const slot = wrapIndex(chunkY, GRID_CHUNKS) * GRID_CHUNKS + wrapIndex(chunkX, GRID_CHUNKS);
+      if (grid.owner[slot] === chunkKey(chunkX, chunkY)) continue;
+      if (performance.now() >= deadline) return false;
+      computeChunk(webgl, tex, grid, chunkX, chunkY);
+    }
+  }
+  return true;
+}
+
+/**
  * Forgets every chunk when the level, its track layout or the wear epoch changed.
  * @param grid the grid
  * @returns true when it did
@@ -739,6 +764,15 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       const deadline = performance.now() + CHUNK_BUDGET_MS;
       fillRect(webgl, tex, grid, view, deadline);
       fillRect(webgl, tex, grid, widest, deadline);
+    },
+    /**
+     * Computes missing chunks over a rectangle within the frame budget, drawing nothing.
+     * @param rect the rectangle, m
+     * @returns true when every chunk of it is computed
+     */
+    warm(rect: ShadeRect): boolean {
+      resetOnChange(grid);
+      return warmRect(webgl, tex, grid, rect, performance.now() + CHUNK_BUDGET_MS);
     },
     /**
      * The wear cells over a rectangle changed (the tyres): their squares' mask follows.

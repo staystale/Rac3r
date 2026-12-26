@@ -3,6 +3,7 @@
 // from the live tiles' hand-over zoom down to a lower one, the ground is the sheet stretched. A
 // denser sheet round the camera's way there is painted as finely as the tiles are at the hand-over,
 // so the swap to them shows nothing. This works out the rectangle it must cover.
+import { FIX } from '../core/fixes.ts';
 import { smooth } from './flypath.ts';
 import type { FlyView } from '../render/flyview.ts';
 import type { OverviewJob } from '../render/overviewjob.ts';
@@ -161,5 +162,40 @@ export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => v
       view.stats[isWithin ? 'denseDraws' : 'denseMissed']++;
       return isWithin ? picture : chain;
     },
+  };
+}
+
+/**
+ * ?flysharp: which sheets have their ground's hill shading and field made. The layers are drawn
+ * over the sheets as over the live tiles, so a sheet is not ready for the camera before them.
+ * @param view the renderer's fly calls
+ * @param inLand runs a call in the land the trip is over
+ * @returns its calls
+ */
+export function createWarmth(view: FlyView, inLand: (paint: () => void) => void) {
+  const warm = new Set<number>();
+  return {
+    /** @returns true when a sheet's layers are made (or the switch is off: nothing to make) */
+    has: (index: number): boolean => !FIX.flysharp || warm.has(index),
+    /**
+     * Makes a finished sheet's layers within the frame budgets.
+     * @param index the sheet's place
+     * @param job the sheet
+     * @returns true when they are made
+     */
+    up(index: number, job: OverviewJob): boolean {
+      if (!FIX.flysharp || warm.has(index)) return true;
+      const picture = job.pictures[0].overview, began = performance.now();
+      const rect = { x0: picture.x0, y0: picture.y0, x1: picture.x1, y1: picture.y1 };
+      inLand(() => {
+        if (view.warmGround(rect)) warm.add(index);
+      });
+      view.stats.warmMs += performance.now() - began;
+      return warm.has(index);
+    },
+    forget: (index: number): void => {
+      warm.delete(index);
+    },
+    clear: (): void => warm.clear(),
   };
 }
