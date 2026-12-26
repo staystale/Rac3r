@@ -8,7 +8,10 @@ import * as V from '../src/story/sell.ts';
 import * as Worth from '../src/story/carworth.ts';
 import * as U from '../src/story/upgradebuy.ts';
 import * as Y from '../src/story/tyrebuy.ts';
-import { TYRES } from '../src/cars.ts';
+import { TYRES, applyTyre, tyreFits } from '../src/cars.ts';
+import { lendTyre } from '../src/missions/lenttyre.ts';
+import { chooseTyre } from '../src/ai/tyrechoice.ts';
+import { SURFACES } from '../src/lab.ts';
 import { HOMES } from '../src/story/homes.ts';
 import { parkInYard } from '../src/story/yardpark.ts';
 import { homeYard } from '../src/world/levels/storyhubmap.ts';
@@ -1564,6 +1567,19 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
     ARDS_LEGS.length === 3 && ARDS_MISSIONS.length === 3 && ARDS_MISSIONS.every((one) => one.lent
     && one.goal.kind === 'lap' && one.goal.targetS > 0 && one.rules.cuts && one.rules.reset
     && one.rules.contact));
+  // (the lent car alone wears its race set: bought, the WRZ and the 911 are refused theirs, and no
+  // rival's choice of tyre ever lands on them)
+  const road = { surfaces: [SURFACES.tarmac], trackC: 18 };
+  for (const leg of ARDS_LEGS) {
+    const row = ROSTER.find((each) => each.id === leg.car), tyre = TYRES.find((each) => each.id === leg.tyre);
+    const lent = lendTyre({ id: leg.car }, leg.tyre), own = applyTyre({ id: leg.car }, leg.tyre);
+    check('ards: the lent ' + leg.car + ' wears its ' + leg.tyre, !!tyre && lent.tyre === tyre);
+    if (leg.car === 'bmv-em5') continue;   // (its set is in the shop for it)
+    const picks = Array.from({ length: 200 }, (none, seed) =>
+      chooseTyre(leg.car, 'pre-spun', (seed % 11) / 10, seed, road));
+    check('ards: a bought ' + leg.car + ' is refused it, and no rival fits it', !tyreFits(tyre, row)
+      && own.tyre === null && !picks.includes(leg.tyre));
+  }
   check('ards: shut without the driving licence', A.ardsLockedReason(fresh(50, []))
     === 'AFTER THE DRIVING LICENCE');
   check('ards: shut below rep 20, open at 20 with the licence',
