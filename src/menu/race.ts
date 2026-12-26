@@ -333,7 +333,8 @@ function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
     menu.eventCard = eventId ?? null;
     const next = () => menu.homeBack!(eventId ? 'event' : 'home');
     // (a series' last round: its trophy is presented first; ?trophyset)
-    if (eventId) presentSeasonEnd(menu, eventId, next); else next();
+    // (?onerun presents it itself, in front of its final card: menu/storyevents.ts afterRound)
+    if (eventId && !FIX.onerun) presentSeasonEnd(menu, eventId, next); else next();
   },
     retry: act.noRestart ? null : () => {
       hideMenu(menu);

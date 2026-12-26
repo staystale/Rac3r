@@ -1,0 +1,217 @@
+// menu/betweenrounds.ts - A CHAMPIONSHIP IN ONE RUN (?onerun; owner 12-25): the series card
+// BETWEEN ROUNDS (each round done with your place, the standing, then START ROUND n, CHANGE TYRES,
+// UPGRADE, REPAIR when the car owes, BAIL OUT), the question before BAIL OUT, the car's upgrade
+// screen for the series, and the FINAL card after the last round. Story opens on the between-rounds
+// card while a series is under way (menu/storyhome.ts), so these are the only ways on. Built from
+// the series card's own rows (eventcard.ts), the tyre screen, the stat sections and the menu's
+// question pop-up; nothing is a second version of any of them.
+import { addButton, addElement, lockButton } from './widgets.ts';
+import { carToDrive, fitShortScreen } from './storyhwrun.ts';
+import { addStatSections } from './statsections.ts';
+import { showUpgrades } from './upgrades.ts';
+import { showTyreScreen } from './tyrescreen.ts';
+import { popQuestion } from './milestonecard.ts';
+import { addRounds, addRow, addStanding, startRound } from './eventcard.ts';
+import { isCompactMenu } from './panelrow.ts';
+import { pane } from './storyscreens.ts';
+import { pounds } from './storystrip.ts';
+import { addEventTrophy } from './trophy.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { bandClassesOf, fitsEvent } from '../story/events.ts';
+import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
+import { activeSeries, bailFigures, bailOut, prizesWon } from '../story/eventbail.ts';
+import { finishesOf, standingOf } from '../story/eventrun.ts';
+import { isLocked, repairOwed } from '../story/runcosts.ts';
+import { ROSTER } from '../cars.ts';
+import type { Menu } from '../menu.ts';
+import type { ActiveSeries } from '../story/eventbail.ts';
+import type { StoryEvent } from '../story/events.ts';
+import type { EventRecord } from '../story/eventsave.ts';
+import type { OwnedCar } from '../story/save.ts';
+
+/**
+ * Why a car out of the bracket is out: over its fastest class, or under its slowest (classes run
+ * from slow to fast within a type).
+ * @param event the event
+ * @param car the car
+ * @returns the words for START ROUND's grey tag
+ */
+function outWords(event: StoryEvent, car: OwnedCar): string {
+  const own = racingClassOf(car.carId, car.levels);
+  const slots = bandClassesOf(event).map((each) => CAR_CLASSES.indexOf(each));
+  const ownIndex = own ? CAR_CLASSES.indexOf(own) : -1;
+  const isSlow = ownIndex >= 0 && slots.length > 0 && ownIndex < Math.min(...slots);
+  return isSlow ? 'TOO SLOW FOR THIS ONE NOW' : 'TOO FAST FOR THIS ONE NOW';
+}
+
+/**
+ * Why the next round cannot start with this car, or ''.
+ * @param event the event
+ * @param car the car you would drive
+ * @returns the reason
+ */
+function blockedBy(event: StoryEvent, car: OwnedCar | undefined): string {
+  if (!car) return 'NEED A CAR';
+  if (isLocked(car)) return 'REPAIR THE CAR FIRST';
+  return fitsEvent(event, car.carId, car.levels) ? '' : outWords(event, car);
+}
+
+/**
+ * The bail out question: what is lost and what is kept, in pounds, then the season ends.
+ * @param menu the menu context
+ * @param series the series under way
+ * @param home where the player goes once it is over (the home, free again)
+ */
+function askBailOut(menu: Menu, series: ActiveSeries, home: () => void): void {
+  const figures = bailFigures(series);
+  popQuestion(menu, 'BAIL OUT?', ['YOU LOSE THE ' + pounds(figures.fee) + ' ENTRY AND THE '
+    + pounds(figures.bonus) + ' BONUS. YOU KEEP ' + pounds(figures.kept) + '.',
+  'THE SEASON ENDS HERE. NO TROPHY.'],
+  { safe: 'STAY IN', risky: 'BAIL OUT', onRisky: () => {
+    const save = storyStore().save;
+    if (save && bailOut(save, series.event)) autoSave();
+    home();
+  } });
+}
+
+/**
+ * The car's upgrade screen for the series: its stat sections, each opening the stat's own upgrade
+ * screen, BACK landing on the series card (never the garage or the home).
+ * @param menu the menu context
+ * @param car the car you drive
+ * @param again the series card
+ */
+function showSeriesUpgrade(menu: Menu, car: OwnedCar, again: () => void): void {
+  const panel = pane(menu, true), row = ROSTER.find((each) => each.id === car.carId);
+  addElement(panel, 'h2', 'UPGRADE');
+  addElement(panel, 'div', (row ? row.name.toUpperCase() : car.carId.toUpperCase())
+    + ' · PARTS COST MONEY', 'sub');
+  const box = addElement(panel, 'div', '', 'garage widepick upgr');
+  const stats = addElement(box, 'div', '');
+  const paint = () => addStatSections(menu, stats, car.carId, {
+    open: (stat) => showUpgrades(menu, car.carId, () => showSeriesUpgrade(menu, car, again), stat),
+    repaint: () => {
+      if (stats.isConnected) paint();
+    } });
+  paint();
+  addButton(menu, panel, '◀ BACK TO THE SERIES', again);
+}
+
+/**
+ * CHANGE TYRES: the tyre rack for this car in the home scene, BACK landing on the series card.
+ * @param menu the menu context
+ * @param car the car you drive
+ * @param again the series card
+ */
+function showSeriesTyres(menu: Menu, car: OwnedCar, again: () => void): void {
+  const hub = menu.api.hub!;
+  hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack', carId: car.carId, back: () => {
+    hub.zoomOut();
+    again();
+  } }));
+}
+
+/**
+ * The buttons under the card: START ROUND n, then CHANGE TYRES + UPGRADE, REPAIR (when owed) +
+ * BAIL OUT, in a two column grid so START ROUND stays in view on a short screen.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param series the series under way
+ * @param ways the card again, and the home
+ */
+function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
+  ways: { again: () => void; home: () => void }): void {
+  const { event, record } = series, car = carToDrive(), save = storyStore().save!;
+  const blocked = blockedBy(event, car);
+  addButton(menu, panel, 'START ROUND ' + (record.places.length + 1) + ' ▶', () => {
+    if (car) startRound(menu, event, car);
+  }, 'go', !!blocked, blocked);
+  const grid = addElement(panel, 'div', '');
+  // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
+  const columns = isCompactMenu() ? (car && isLocked(car) ? 4 : 3) : 2;
+  grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + columns + ',1fr);gap:8px';
+  if (!car) return;
+  addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
+  addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, ways.again));
+  if (isLocked(car)) {
+    const owed = car.owed ?? 0, repair = addButton(menu, grid, 'REPAIR ' + pounds(owed), () => {
+      if (repairOwed(save, car)) autoSave();
+      ways.again();
+    }, 'go');
+    lockButton(repair, save.money < owed);
+  }
+  const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
+  if (!isLocked(car) && columns === 2) bail.style.gridColumn = '1 / -1';
+}
+
+/**
+ * Between rounds: each round done with your place, the standing, your car, then the buttons.
+ * @param menu the menu context
+ * @param series the series under way
+ * @param home shows the home (free again, after a bail out)
+ */
+export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => void): void {
+  const { event, record } = series, car = carToDrive(), panel = pane(menu, true);
+  const again = () => {
+    const save = storyStore().save, now = save ? activeSeries(save) : null;
+    if (now) showBetweenRounds(menu, now, home);
+    else home();
+  };
+  addElement(panel, 'h2', event.name);
+  addElement(panel, 'div', 'ROUND ' + record.places.length + ' OF ' + event.venues.length
+    + ' DONE · ' + (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
+    + 'NO WAITING: FINISH IT OR BAIL OUT', 'sub');
+  const facts = addElement(panel, 'div', '', 'picker');
+  if (isCompactMenu()) fitShortScreen(panel, facts);
+  addRounds(facts, event, record, false);
+  addStanding(facts, event, record, false);
+  const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
+  const reason = blockedBy(event, car);
+  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) : 'NONE');
+  addRow(facts, 'SPEC', reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS');
+  addButtons(menu, panel, series, { again, home });
+}
+
+/**
+ * The standings' top three and you: place, who, points.
+ * @param box the facts list
+ * @param event the event
+ * @param record the finished season
+ */
+function addTopThree(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  const mine = standingOf(record, event).points;
+  // (a rival's name is dealt anew each round, so a season holds points by slot only)
+  const field = [{ who: 'YOU', points: mine }, ...Array.from({ length: event.rivals },
+    (unused, slot) => ({ who: '', points: record.rv[slot] ?? 0 }))];
+  // (a rival level with you is behind you, as standingOf ranks)
+  field.sort((one, two) => two.points - one.points || (Boolean(one.who) ? -1 : 1));
+  field.slice(0, 3).forEach((entry, index) => addRow(box, 'P' + (index + 1),
+    (entry.who ? 'YOU · ' : '') + entry.points + ' PTS'));
+  const rank = standingOf(record, event).rank;
+  if (rank > 3) addRow(box, 'P' + rank, 'YOU · ' + mine + ' PTS');
+}
+
+/**
+ * The final card after the last round: your place in the championship and its cup, the top three,
+ * the prize money and the bonus, then free again.
+ * @param menu the menu context
+ * @param event the event
+ * @param record the finished season
+ * @param home shows the home
+ */
+export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord,
+  home: () => void): void {
+  const panel = pane(menu, true), rank = finishesOf(record, event).last;
+  addElement(panel, 'h2', event.name);
+  addElement(panel, 'div', 'CHAMPIONSHIP OVER · SEASON ' + record.season, 'sub');
+  const facts = addElement(panel, 'div', '', 'picker');
+  if (isCompactMenu()) fitShortScreen(panel, facts);
+  addEventTrophy(addRow(facts, 'YOU FINISHED', 'P' + rank + ' OF ' + (event.rivals + 1)), rank,
+    event, 'big');
+  addTopThree(facts, event, record);
+  const isBonus = (record.places[event.venues.length - 1] ?? 0) >= 1;
+  addRow(facts, 'PRIZES', pounds(prizesWon(record, event)) + ' OVER ' + event.venues.length
+    + ' ROUNDS');
+  addRow(facts, 'BONUS', isBonus ? pounds(bailFigures({ event, record }).bonus) : 'NONE');
+  addButton(menu, panel, 'DONE ▶', home, 'go');
+}

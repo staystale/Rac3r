@@ -12,8 +12,12 @@ import {
 import {
   RUNG_ARDS, RUNG_GT, RUNG_NATIONAL, RUNG_REGIONAL, RUNG_TOP, RUNG_WRC,
 } from '../story/eventladder.ts';
-import { finishesOf, recordOf } from '../story/eventrun.ts';
+import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
+import { activeSeries } from '../story/eventbail.ts';
+import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
+import { FIX } from '../core/fixes.ts';
 import { addEventTrophy } from './trophy.ts';
+import { presentSeasonEnd } from './trophypresent.ts';
 import { showSeriesCard, suitableCars } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
@@ -261,13 +265,38 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
 }
 
 /**
+ * ?onerun: after a round is accepted, the final card of a series just finished, or the between
+ * rounds card of one still under way.
+ * @param menu the menu context
+ * @param event the event
+ * @param home shows the home (renderHome sends a series under way back to its card)
+ * @returns the screen was shown
+ */
+function afterRound(menu: Menu, event: StoryEvent, home: () => void): boolean {
+  const save = storyStore().save, record = save ? recordOf(save, event.id) : undefined;
+  if (!save || !record) return false;
+  if (isSeasonDone(record, event)) {
+    // (the series' trophy is presented first; ?trophyset)
+    presentSeasonEnd(menu, event.id, () => showFinalCard(menu, event, record, home));
+    return true;
+  }
+  const series = activeSeries(save);
+  if (!series) return false;
+  showBetweenRounds(menu, series, home);
+  return true;
+}
+
+/**
  * Opens an event's card again (back from a round's results): its type's list is the card's BACK.
  * @param menu the menu context
  * @param eventId the event
  * @param back EVENTS again
+ * @param home shows the home (?onerun: where the final card of a finished series goes)
  */
-export function openEventCard(menu: Menu, eventId: string, back: () => void): void {
+export function openEventCard(menu: Menu, eventId: string, back: () => void,
+  home?: () => void): void {
   const event = EVENTS.find((each) => each.id === eventId);
+  if (FIX.onerun && event && afterRound(menu, event, home ?? back)) return;
   const group = GROUPS.find((each) => event && each.kinds.includes(event.kind));
   if (!event || !group) {
     back();

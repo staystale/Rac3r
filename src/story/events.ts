@@ -5,7 +5,7 @@
 // the one pay rule). Data and pure lookups only: no DOM, no save. Nothing starts from here yet.
 // node tests it (tools/storyeventscheck.mjs).
 import { FIX } from '../core/fixes.ts';
-import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
+import { CAR_CLASSES, classLabel, meetsSeriesSpec, racingClassOf } from '../carclass.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import { stockLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
@@ -199,15 +199,18 @@ export function poolOf(event: StoryEvent): string[] {
 }
 
 /**
- * Whether a car at its levels races in an event's bracket.
+ * Whether a car at its levels races in an event's bracket: its class is one of the bracket's, or
+ * the event takes upgraded road cars and it meets the series' spec at its levels.
  * @param event the event
  * @param carId the car's model
  * @param levels its levels
- * @returns true when its class is one of the bracket's
+ * @returns true when it does
  */
 export function fitsEvent(event: StoryEvent, carId: string, levels: CarLevels): boolean {
   const own = racingClassOf(carId, levels);
-  return !!own && event.bands.includes(bandKeyOf(own));
+  if (own && event.bands.includes(bandKeyOf(own))) return true;
+  return !!event.roadCars && bandClassesOf(event).some((each) =>
+    meetsSeriesSpec(carId, levels, each));
 }
 
 // a band's engine size in a label: "up to 1.2 L", "1.3-1.4 L", "over 2.0 L"

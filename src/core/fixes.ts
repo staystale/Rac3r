@@ -112,6 +112,20 @@ function numberAtLoad(name: string): number {
   return Math.max(0, Math.floor(Number(text) || 0));
 }
 
+/**
+ * A decimal read as the page loads (?name=0.3, or NAME=0.3 for the node tools).
+ * @param name the parameter
+ * @param fallback the value when it is absent or not a number
+ * @returns the number
+ */
+function decimalAtLoad(name: string, fallback: number): number {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const text = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  const value = text === null || text === undefined || text === '' ? NaN : Number(text);
+  return Number.isFinite(value) ? value : fallback;
+}
+
 /** The switches under test, all off on the plain link. */
 export const FIX = {
   // ?moreclimbs=1 (owner 12-25, more road hill climbs): three more English hill climbs at full
@@ -347,6 +361,15 @@ export const FIX = {
   // offer card) and the shared PAYOUT rule (story/payout.ts). Off, or without paceCeil, nothing
   // changes
   careerramp: atLoad('careerramp'),
+  // ?eventmix=1 (needs ?careerramp; owner 12-24, driver behaviour set per event): each driver of a
+  // Story event's field gets a KIND from the event's mix (AMATEURS, LOCALS, AGGRESSIVE, DIRTY, ...:
+  // small offsets on the ramp's dials, story/eventmix.ts), drawn from the event, season and round;
+  // off, the mix is only the words on the card
+  eventmix: atLoad('eventmix') && atLoad('careerramp'),
+  // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
+  // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
+  // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000
+  eventramp: Math.max(0.1, Math.min(1, decimalAtLoad('eventramp', 0.1))),
   // ?hwtraffic=1 (owner 12-22 "highway versions shape the traffic"): the TEST highway setup gets
   // TRAFFIC MIX and TRAFFIC DRIVING pickers - who is on the road and how they drive, the same
   // choices the Story highway versions use (menu/trafficrow.ts, ai/trafficStyle.ts); off, as it was
@@ -584,6 +607,13 @@ export const FIX = {
   // ?milestones=1 (owner 12-25): a pop-up in the Story menus tells a step up in the career, once
   // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
   milestones: atLoad('milestones'),
+  // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run. Between
+  // rounds the series card shows each round's place and the standing, with START ROUND, CHANGE
+  // TYRES, UPGRADE, REPAIR and BAIL OUT; Story opens on it until the series is finished or bailed
+  // out (nothing else to enter); an upgrade that takes the car out of the event's bracket asks
+  // first; bailing out loses the entry and the bonus and keeps the prizes won; the last round
+  // ends on the final card (story/eventbail.ts, menu/betweenrounds.ts); off, as before
+  onerun: atLoad('onerun') && atLoad('storyevents') && atLoad('story'),
   // ?cageweight=1 (owner 12-25): a race version's extra weight comes in from BODY 4, where the roll
   // cage goes in and shows, step by step to the race level, and the cage stiffens the car a little
   // (upgradevariety.ts massAt, carchassis.ts); off, all of it lands at the race level

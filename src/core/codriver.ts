@@ -38,7 +38,9 @@ export const VOLUME_DEFAULT = 0.75;
 
 /** The settings. */
 export const CODRIVER = { muted: false, timing: 'NORMAL' as CallTiming,
-  volume: VOLUME_DEFAULT };
+  volume: VOLUME_DEFAULT,
+  // the teacher's, the examiner's and the race instructor's one volume and mute
+  teachVolume: VOLUME_DEFAULT, teachMuted: false };
 
 /** Reads the saved settings (private windows: the defaults). */
 function load(): void {
@@ -51,6 +53,10 @@ function load(): void {
     if (typeof saved.volume === 'number' && saved.volume >= 0 && saved.volume <= 1) {
       CODRIVER.volume = saved.volume;
     }
+    // (saved before the teachers had their own: what the co-driver was set to)
+    const teach = saved.teachVolume ?? CODRIVER.volume;
+    if (teach >= 0 && teach <= 1) CODRIVER.teachVolume = teach;
+    CODRIVER.teachMuted = saved.teachMuted ?? CODRIVER.muted;
   } catch { /* no storage: the defaults */ }
 }
 
@@ -87,6 +93,28 @@ export function setCoDriverVolume(volume: number): void {
   CODRIVER.volume = Math.max(0, Math.min(1, volume));
   save();
 }
+
+/**
+ * Sets the teachers' mute and remembers it.
+ * @param muted true for silent
+ */
+export function setTeachMuted(muted: boolean): void {
+  CODRIVER.teachMuted = muted;
+  save();
+}
+
+/**
+ * Sets the teachers' volume and remembers it.
+ * @param volume the slider, 0 to 1
+ */
+export function setTeachVolume(volume: number): void {
+  CODRIVER.teachVolume = Math.max(0, Math.min(1, volume));
+  save();
+}
+
+/** @returns the gain of the teachers' clips, dB, on the co-driver's scale */
+export const teachGainDb = (): number =>
+  20 * Math.log10(Math.max(CODRIVER.teachVolume, 1e-3) * 2);
 
 /**
  * The gain every co-driver clip is played with (pace notes, reactions, Dakar phrases).

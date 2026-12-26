@@ -23,7 +23,7 @@ banger outside a caravan and ends with works drives, a mansion and a name in the
 | You feel like | a beginner, skint | an established racer | a pro |
 | The struggle is | money, a poor car, a caravan | choosing what to build and enter | the racing itself |
 | Your car | stock or worse, a bit underpowered | upgraded, several cars | the right car for every event |
-| Rivals | rookies | quicker, their cars built up too | the best, near your difficulty's ceiling |
+| Rivals | rookies, with a few fast people in upgraded cars you cannot beat yet | quicker, their cars built up too | the best, near your difficulty's ceiling |
 | Money | about 500 pounds for a win | wins pay for real upgrades | 50,000, up to 500,000 with everything |
 | Racing | street races, highway runs, grass, small hill climbs, then club circuits | rallies, rallycross, bigger championships | touring, GT, world rally, prototypes, F1 |
 
@@ -60,6 +60,10 @@ owner set.)
 - PAY FOLLOWS THE FIELD. Early on more of the field is paid; later fewer places are, the top more.
 - PEOPLE KNOW YOU. At the start you are put at the front of the grid, as a noob; by the end you are
   pretty much always at the back, whatever your last results. Qualifying overrides it (12-25).
+- YOU STRUGGLE TO WIN AT THE START. Most of a field is slow, but a few are fast and in upgraded
+  cars: take some money now, come back later for the rest and the trophy.
+- THE END LEANS TOWARD THE NEXT DIFFICULTY. As rep climbs, the drivers feel more like the next
+  difficulty up; you may upgrade a tiny bit past the average rival, a few are at the limit too.
 - TWO CLIMBS. Rookies start at the front and pros at the back, twice over: the lower events first,
   then the ladder (touring cars, GT, world rally, F1), greyed out in the list until your rep opens
   it, where you are the new face at the front again. By the late career you start near the back in

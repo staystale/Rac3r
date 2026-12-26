@@ -17,6 +17,8 @@ import { isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
+import { kindDialsOfField } from '../story/eventmix.ts';
+import type { AiTune } from '../ai/tune.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
@@ -106,16 +108,25 @@ string {
   return 'PICK YOUR ' + name.toUpperCase() + ' IN THE GARAGE';
 }
 
+// the share of the ramp a field is at rep 100 on the plain line (rep / 1000)
+const RAMP_PLAIN_AT_100 = 0.1;
+
 /**
- * The AI dials of a round: the career ramp's (?careerramp) or the street races' plain rise, at
- * the rep the field was dealt at.
+ * The AI dials of a round: the career ramp's (?careerramp; ?eventramp moves its start) or the
+ * street races' plain rise, at the rep the field was dealt at; with ?eventmix each driver also
+ * gets its kind from the event's mix.
+ * @param event the event
  * @param diff the difficulty, 0..4
  * @param dealt the rep it was dealt at
  * @param seed the round's seed
  * @returns the dials
  */
-const tuneOfRound = (diff: number, dealt: number, seed: number) => (FIX.careerramp
-  ? rampTune(diff, dealt, seed) : streetTune(diff, dealt));
+function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: number): AiTune {
+  if (!FIX.careerramp) return streetTune(diff, dealt);
+  const tune = rampTune(diff, dealt, seed,
+    (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100));
+  return FIX.eventmix ? { ...tune, kinds: kindDialsOfField(event.mix, event.rivals, seed) } : tune;
+}
 
 /**
  * What a round's level adds to the launch, as Test mode runs the same level: a rallycross or folk
@@ -147,7 +158,7 @@ Record<string, unknown> {
  * @param car the owned car
  * @returns the round started (false: the fee could not be paid)
  */
-function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
+export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
   const save = storyStore().save;
   if (!save || !takeEventFee(save, event)) return false;
   autoSave();
@@ -157,7 +168,7 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...roundRules(event, venue, record.season, round, record.dealt),
-    aiTune: tuneOfRound(diff, record.dealt, seed), laps: roundLaps(event, venue), time: null,
+    aiTune: tuneOfRound(event, diff, record.dealt, seed), laps: roundLaps(event, venue), time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
     aiPool: poolOf(event), dealSeed: seed,
@@ -172,7 +183,7 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
  * @param value the words
  * @returns the value's element
  */
-function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
+export function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
   const words = addFact(box, name, value), label = words.previousElementSibling as HTMLElement;
   label.style.whiteSpace = 'nowrap';
   label.style.flexShrink = '0';
@@ -186,7 +197,7 @@ function addRow(box: HTMLElement, name: string, value: string): HTMLElement {
  * @param record the season's record
  * @param isMore the lengths and laps too
  */
-function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
+export function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
   isMore: boolean): void {
   event.venues.forEach((venueId, index) => {
     const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
@@ -230,7 +241,7 @@ function addPast(box: HTMLElement, event: StoryEvent, record: EventRecord,
  * @param record the season's record
  * @param isMore the field's size and the leader too
  */
-function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord,
+export function addStanding(box: HTMLElement, event: StoryEvent, record: EventRecord,
   isMore: boolean): void {
   if (!record.places.length) return;
   const standing = standingOf(record, event);
