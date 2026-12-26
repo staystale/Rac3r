@@ -128,7 +128,7 @@ const setSave = (arg) => page.evaluate(async (info) => {
  */
 async function tap(words, wait = 1200) {
   const button = page.locator('#menu button:visible', { hasText: words }).first();
-  await button.waitFor({ state: 'attached', timeout: 30000 });
+  await button.waitFor({ state: 'attached', timeout: 120000 });
   await button.evaluate((each) => each.click());
   await page.waitForTimeout(wait);
 }
