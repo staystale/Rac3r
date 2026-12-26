@@ -136,7 +136,7 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
       if (mode === 'slide') {
         if (!memo.k && speed < 9.5) return out(gripCircle(car, 10, 26));
         memo.k ||= memo.t;
-        if (memo.t - memo.k < 0.4) return out({ steer: 0.4, throttle: 0.8 });
+        if (memo.t - memo.k < 0.3) return out({ steer: 0.3, throttle: 0.7 });
         return out({ steer: clamp((front + beta) / lock, -1, 1), throttle: 0.25 });
       }
       // the stop: rolling at the line, swerve 0.5 s, brake from 0.6 s, let go when the fronts lock
@@ -244,8 +244,8 @@ await tap(/ADVANCED LICENCE/);
 if (ONLY.includes('adv4')) {
 await tap(/NIGHT AND WET/, 500);
 await inSession();
-await shot('adv4-start');
 await drive('adv4', 'go');
+await shot('adv4-start');
 await watch('adv4');
 console.log('SHEET adv4', await text());
 await shot('adv4-sheet');
