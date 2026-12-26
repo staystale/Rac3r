@@ -118,9 +118,11 @@ export function skidTwoLines(state: LessonState): LessonLine[] {
   const stop = mem.stopped === 1 ? 'STOPPED' : isStopFail ? fail!.why : 'NOT YET';
   const speedText = mem.lineMps === undefined ? '-' : Math.round(mem.lineMps / 0.44704) + ' MPH';
   const catches = mem.catches ?? 0;
+  const slowLine: LessonLine[] = fail?.key === 'notcaught' ? [{ label: 'CATCH IT WITHIN '
+    + NUM.SKID_LONG_S + ' S', ok: false, value: 'STILL SLIDING' }] : [];
   return [{ label: 'SPEED AT THE LINE', ok: mem.lineMps !== undefined,
     value: speedText + ' (' + Math.round(NUM.L1_LINE_MPS / 0.44704) + ' NEEDED)' },
   { label: 'BRAKE AFTER THE LINE, STOP', ok: mem.stopped === 1, value: stop },
   { label: 'SLIDES CAUGHT', ok: catches >= NUM.L1_CATCHES,
-    value: catches + ' OF ' + NUM.L1_CATCHES }];
+    value: catches + ' OF ' + NUM.L1_CATCHES }, ...slowLine];
 }

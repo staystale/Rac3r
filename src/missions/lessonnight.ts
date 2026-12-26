@@ -94,7 +94,8 @@ export function stepNightTwo(state: LessonState, sample: LessonSample): void {
 export function nightTwoLines(state: LessonState): LessonLine[] {
   const { mem, fail } = state, lapDone = (mem.idx ?? 0) >= ROUTE.pts.length - 2;
   const isLit = fail?.key !== 'lights';
-  return [{ label: 'LIGHTS', ok: isLit, value: isLit ? 'ON' : 'OFF' },
+  return [{ label: 'LIGHTS ON BY ' + NUM.LIGHTS_S + ' S, KEPT ON', ok: isLit,
+    value: isLit ? 'ON' : 'OFF' },
     { label: 'THE LAP', ok: lapDone, value: Math.round(ROUTE.along[mem.idx ?? 0]) + ' OF '
       + Math.round(ROUTE.along[ROUTE.along.length - 1]) + ' M' },
     { label: 'TIME', ok: fail?.key !== 'time',
