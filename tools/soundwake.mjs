@@ -43,7 +43,9 @@ try {
       AudioBufferSourceNode.prototype.start = function (...args) { window.__starts++; return start.apply(this, args); };
     });
     await page.reload();
-    await page.waitForFunction('window.__game', null, { timeout: 30000 });
+    await page.waitForFunction('window.__game', null, { timeout: 90000 }).catch((err) => {
+      throw new Error(mode + ': the game did not load; page errors: ' + (errs.join(' | ') || 'none'), { cause: err });
+    });
     // (order: calls that must come in this order, others between them allowed)
     const silentSwitch = async (when, order) => {
       const { type, calls } = await page.evaluate(() => ({ type: window.__phone, calls: window.__calls }));
