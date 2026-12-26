@@ -647,6 +647,12 @@ export const FIX = {
   // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
   // drive); ticked only when really done; 15 rep once all four; off, the row as before
   advlicence: atLoad('advlicence'),
+  // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): the licences' flow: LICENCES holds three
+  // buttons (DRIVING, ADVANCED DRIVING, ARDS) each with its own submenu; RESET in a driving
+  // mission or a lesson starts the attempt again from its start and RESTART does not reload the
+  // level, both showing the prompt again; the end sheet says PASSED or NOT YET with ACCEPT or
+  // RETRY; the licences held show as symbols; the ADVANCED stamp on the driving licence card
+  licflow: atLoad('licflow'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
