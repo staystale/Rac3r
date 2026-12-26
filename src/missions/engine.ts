@@ -196,6 +196,9 @@ export const missionProgress = (): { step: number; share: number; angleDeg: numb
   advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
   angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
 
+/** @returns the seconds the run has been going, in sim time (tools) */
+export const missionSeconds = (): number => (run ? run.t : 0);
+
 /** @returns the mission is running (its sheet not yet made) */
 export const missionRunning = (): boolean => !!run && !run.sheet;
 

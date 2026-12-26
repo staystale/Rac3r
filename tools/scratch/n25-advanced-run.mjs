@@ -98,6 +98,7 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
   const game = window.__game;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const { driftStep, newDriftState } = await import('/src/ai/driftControl.ts');
+  const engine = await import('/src/missions/engine.ts');
   const pan = { x: -100, y: 95 }, line = -130;
   const memo = { t: 0 }, st = newDriftState(3);
   const out = (o) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, shiftUp: false,
@@ -116,7 +117,8 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
   };
   game.input.update = (dt) => {
     const car = game.car, speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56;
-    memo.t += dt;
+    // (this runs once a frame, the sim in steps between: the run's own sim clock times the script)
+    memo.t = engine.missionSeconds();
     if (lesson === 'adv3') {
       if (memo.t < 5 || mode === 'grip') return out(gripCircle(car, 10, 26));
       if (mode === 'spin') return out(memo.t < 5.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 });
