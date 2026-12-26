@@ -14,6 +14,14 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'rivallooks', added: '2026-12-26',
+    name: 'Rivals with their own paint and sponsors (?rivallooks=1)',
+    where: 'Story link + &rivallooks=1: EVENTS, a grass track race, then a circuit race',
+    try: 'On the grid, can you tell who is quick? Plain, faded cars are rookies; two colours or '
+      + 'a stripe and a local sponsor, amateurs; full race designs and big sponsors, pros. '
+      + 'Street races: paint and stripes, no sponsors.',
+    wrong: 'A sticker over a race number, a rival in your colour, two of one model hard to tell '
+      + 'apart, a logo you cannot make out, a slower start or a jerky grid.' },
   { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
     where: 'Story, GARAGE, PAINT and RIMS',
     try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',

@@ -51,6 +51,35 @@ export function uniqueModels(dealt: string[], pool: string[], fixed: number[] = 
   return out;
 }
 
+// ?rivallooks: how many cars of a grid may wear one body colour
+const MOST_ALIKE = 2;
+
+/**
+ * The livery of each car from its driver's favourites (?rivallooks): the first that is no close
+ * shade of the player's car or of another of its model, on at most MOST_ALIKE cars; with none left,
+ * the one furthest from its model's others.
+ * @param models the road id of each car, by slot
+ * @param favourites each driver's livery indexes, its favourite first
+ * @param bodies the liveries' body colours
+ * @param yours the player's body colour
+ * @returns the livery index by slot
+ */
+export function dealFavourites(models: string[], favourites: number[][], bodies: string[],
+  yours: string): number[] {
+  const looks: number[] = [];
+  models.forEach((model, slot) => {
+    const same = looks.filter((unused, other) => models[other] === model)
+      .map((look) => bodies[look]);
+    const gap = (index: number): number => Math.min(...same.map((body) => colourDistance(
+      bodies[index], body)), colourDistance(bodies[index], yours));
+    const isFree = (index: number): boolean => gap(index) >= CLOSE_SHADES
+      && looks.filter((look) => bodies[look] === bodies[index]).length < MOST_ALIKE;
+    looks.push(favourites[slot].find(isFree)
+      ?? favourites[slot].reduce((best, index) => (gap(index) > gap(best) ? index : best)));
+  });
+  return looks;
+}
+
 /**
  * The livery (an index into the liveries) of each car: its own slot's, unless its model is already
  * on the grid in a close shade, when it takes the free livery furthest from its model's others.

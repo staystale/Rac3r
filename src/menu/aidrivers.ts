@@ -7,13 +7,12 @@ import { sfx } from '../audiosfx.ts';
 import { MENU_COL } from './palette.ts';
 import { aiTraits } from '../ai/traits.ts';
 import { tuneOf, TUNE_DIALS, dialWords } from '../ai/tune.ts';
+import { PRO_SKILL, ROOKIE_SKILL } from '../rivallooks.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { Menu } from '../menu.ts';
 
 // the presets' names (setup.ts DIFF)
 const PRESETS = ['MOBILE', 'GAME', 'REALISH', 'RICH', 'REAL'];
-// the strip's colours: under ROOKIE a rookie, over PRO a pro
-const ROOKIE = 0.45, PRO = 0.75;
 // the seed the strip deals its field from (the race deals its own)
 const STRIP_SEED = 7;
 // where the dials are remembered
@@ -69,7 +68,7 @@ function paintStrip(strip: HTMLElement, caption: HTMLElement, diff: number, tune
   for (const skill of skills) {
     const mark = document.createElement('div');
     mark.style.cssText = `position:absolute;left:calc((100% - 6px) * ${skill.toFixed(3)});top:5px;`
-      + `width:6px;height:16px;background:${skill > PRO ? MENU_COL.good : skill < ROOKIE
+      + `width:6px;height:16px;background:${skill > PRO_SKILL ? MENU_COL.good : skill < ROOKIE_SKILL
         ? MENU_COL.bad : MENU_COL.fg}`;
     strip.appendChild(mark);
   }

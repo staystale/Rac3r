@@ -19,10 +19,12 @@ import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
-import { kindDialsOfField } from '../story/eventmix.ts';
+import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
-import { heatOf, rivalDialsOfField } from '../story/rivalmix2.ts';
+import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
+import { typesOfField } from '../rivallooks.ts';
+import type { RivalType } from '../rivallooks.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
@@ -154,6 +156,19 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
 }
 
 /**
+ * How good each driver of a round is, for its car's look (?rivallooks): the kinds its dials are
+ * dealt from (tuneOfRound).
+ * @param event the event
+ * @param dealt the rep it was dealt at
+ * @param seed the round's seed
+ * @param front the front runners
+ * @returns the type by place
+ */
+const typesOfRound = (event: StoryEvent, dealt: number, seed: number, front: AiFront | null):
+RivalType[] => typesOfField(FIX.rivalmix2 ? kindsByRep(event, dealt, seed)
+  : kindsOfField(event.mix, event.rivals, seed), front?.slots ?? []);
+
+/**
  * What a round's level adds to the launch, as Test mode runs the same level: a rallycross or folk
  * round on a joker level is the RX race (joker laps, the level's own rules); a hill climb or
  * rally stage starts you in the slot the event, season and round give (not a draw).
@@ -198,7 +213,9 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
     aiTune: tuneOfRound(event, diff, record.dealt, seed, front),
-    ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue),
+    ...(front ? { aiFront: front } : {}),
+    ...(FIX.rivallooks ? { aiTypes: typesOfRound(event, record.dealt, seed, front) } : {}),
+    laps: roundLaps(event, venue),
     time: event.hour ?? null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,

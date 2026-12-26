@@ -97,6 +97,7 @@ const checks = [
   ["stations by road", "tools/hwstationcheck.mjs", ["5", "4"], { STATIONFIX: "1" }],
   ["tyre symmetry", "tools/tyresymcheck.mjs", []],
   ["story events", "tools/storyeventscheck.mjs", []],
+  ["rivals' looks", "tools/rivallookscheck.mjs", []],
   ["early events", "tools/earlyeventscheck.mjs", []],
   // (the places to buy a car: same seed same adverts, never empty, prices in range, who sells what)
   ["buy cars", "tools/buycarscheck.mjs", []],
