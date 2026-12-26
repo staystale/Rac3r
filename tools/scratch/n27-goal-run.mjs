@@ -52,7 +52,8 @@ const snapshot = () => page.evaluate(async () => {
   return JSON.stringify({ mode: sh.mode, clock: +eng.missionSeconds().toFixed(1), lesson: les ? +les.t.toFixed(1) : null,
     fail: les && les.fail && les.fail.key, guide: !!sh.guide.active, rules: sh.rulesPending || null,
     fly: !!(sh.renderer && sh.renderer.flying), paused: !!sh.paused, speed: +Math.hypot(car.vx, car.vy).toFixed(1),
-    x: +car.x.toFixed(0), y: +car.y.toFixed(0) });
+    x: +car.x.toFixed(0), y: +car.y.toFixed(0),
+    tyre: car.spec.tyre ? car.spec.tyre.id : null, engineLevel: car.levels ? car.levels.engine : null });
 });
 const RESTART = { x: 47, y: 28 };
 const guideNow = () => page.evaluate(async () => {
@@ -113,7 +114,7 @@ async function oneSet(name, launch) {
   const up = await waitGuide(90000);
   await shot(name + '-goal-start');
   const a1 = JSON.parse(await snapshot());
-  console.log(name, 'START: cards up', !!up, '|', await deckTitles(), '| clock', a1.clock, '/ lesson', a1.lesson);
+  console.log(name, 'START: cards up', !!up, '|', await deckTitles(), '| clock', a1.clock, '/ lesson', a1.lesson, '| car tyre', a1.tyre, 'engine level', a1.engineLevel);
   await page.waitForTimeout(3000);
   const a2 = JSON.parse(await snapshot());
   const taps = await closeAll();
@@ -153,11 +154,12 @@ await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/); await tap(/^LICENCES/);
 const sets = { tc1: async () => { await tap(/PULL AWAY/, 500); },
+  tc5: async () => { await tap(/THE TEST/, 500); },
   adv1: async () => { await tap(/ADVANCED LICENCE/); await tap(/SKID CONTROL/, 500); },
   ards: async () => { await tap(/ARDS RACE LICENCE/); await tap(/BRANDS SNATCH/, 500); } };
-for (const name of (process.env.SETS || 'tc1,adv1,ards').split(',')) {
+for (const name of (process.env.SETS || 'tc1,tc5,adv1,ards').split(',')) {
   try { await oneSet(name, sets[name]); } catch (err) { console.log(name, 'STOPPED:', String(err).slice(0, 200)); break; }
-  if (name === 'tc1') { await tap(/^EVENTS/).catch(() => {}); await tap(/^LICENCES/).catch(() => {}); }
+  if (name === 'tc1' || name === 'tc5') { await tap(/^EVENTS/).catch(() => {}); await tap(/^LICENCES/).catch(() => {}); }
 }
 console.log('page errors:', errors.length);
 await browser.close(); server.stop(); process.exit(0);

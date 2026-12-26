@@ -472,7 +472,8 @@ function launchSession(carId: string, opts: LaunchOpts) {
   game.car.spec.num = wornNumber(shared.menu?.profile, LEVEL);
   // TYRES from the garage (none = Pre-Spun, the stock car)
   // PAINT + NUMBER from the garage (none = the car's own colours, no number)
-  applyTyre(game.car.spec, opts.tyre ?? '');   // (none: the stock set)
+  // (none: the stock set; a mission's lent car: the set it is lent on)
+  applyTyre(game.car.spec, opts.tyre ?? '', !!opts.testDrive && !!opts.mission);
   // (a tractor's trailer, the garage's TRAILER row)
   chooseTrailer(game.car as Tractor, opts.trailer);
   // (any other car's towed body, the garage's TOWING row: ?towing)

@@ -50,6 +50,29 @@ function chains(id, build) {
   }
   return out;
 }
+// how easily the car breaks loose and is caught on the pan (adv1): at 8 m/s on the puddle, a turn in
+// (0.35 lock for 0.5 s) with a throttle stab of the given size for 0.5 s, then the catch (the front
+// wheels pointed where the car goes, a little throttle): the peak slide angle, the seconds from the
+// stab to being back under 6 deg, and the metres the car travels meanwhile
+function slideTest(id, build, stab) {
+  const car = make(id, build); reset(car, 0, 0, 0); car.surface = PUD;
+  car.vx = 8; car.vy = 0; car.gear = 2; car.rpm = 4000;
+  const lock = car.spec.steerMax || 0.56;
+  let t = 0, peak = 0, caughtAt = null, run = 0;
+  for (; t < 6; t += dt) {
+    const co = Math.cos(car.heading), si = Math.sin(car.heading), vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
+    const front = Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)), beta = Math.atan2(vLat, Math.max(1, vLong));
+    const inp = t < 0.5 ? { steer: 0.35, throttle: 0.3 } : t < 1 ? { steer: 0.35, throttle: stab }
+      : { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: 0.15 };
+    step(car, { steer: inp.steer, throttle: inp.throttle, brake: 0, handbrake: 0 }, dt);
+    const slip = Math.abs(beta) * 57.3; peak = Math.max(peak, slip);
+    if (peak > 15 && t > 1) { run = slip < 6 ? run + dt : 0; if (caughtAt === null && run > 0.3) caughtAt = t - 1; }
+  }
+  return `stab ${stab}: peak slide ${peak.toFixed(0)} deg, caught in ${caughtAt === null ? 'never' : caughtAt.toFixed(1) + ' s'}, travels ${Math.hypot(car.x, car.y).toFixed(0)} m`;
+}
+for (const [label, b] of [['stock', null], ['upgraded, its own tyre', { levels: LENT_BUILD.adv1.levels }], ['upgraded, drift tyre', LENT_BUILD.adv1]]) {
+  console.log('adv1 slide test, AE86 ' + label + ': ' + [0.4, 0.6, 0.8, 1].map((stab) => slideTest('truenoh-ae86', b, stab)).join(' | '));
+}
 for (const [lesson, build] of Object.entries(LENT_BUILD)) {
   if (lesson === 'adv2') continue;
   const car = ADV_MISSIONS.find((one) => one.id === lesson).car;
@@ -57,7 +80,7 @@ for (const [lesson, build] of Object.entries(LENT_BUILD)) {
     const tcar = make(car, b);
     const a = accel(car, b), r = lineAndStop(car, b);
     const drift = car === 'drift-s13' ? ' | adv3 held (5 runs, best chain s): ' + chains(car, b).join(', ') : '';
-    console.log(`${lesson} ${car} ${label}: power ${Math.round(tcar.spec.power ?? 0)} W? mass ${Math.round(tcar.spec.mass ?? 0)} kg | 40 mph after ${a.s40?.toFixed(0)} m, 0-60 mph ${a.s60?.toFixed(1)} s | ` +
+    console.log(`${lesson} ${car} ${label}: peak torque ${Math.round(Math.max(...tcar.spec.curve.map((row) => row[1])) * (tcar.mods.power ?? 1))} N.m, grip x${(tcar.mods.gripLat ?? 1).toFixed(2)}, lock ${(tcar.spec.steerMax ?? 0).toFixed(2)} rad, mass ${Math.round(tcar.spec.mass ?? 0)} kg | 40 mph after ${a.s40?.toFixed(0)} m, 0-60 mph ${a.s60?.toFixed(1)} s | ` +
       `adv1 line ${r.lineMph.toFixed(0)} mph, stop from there on the puddle ${r.stopM.toFixed(0)} m${drift}`);
   }
 }

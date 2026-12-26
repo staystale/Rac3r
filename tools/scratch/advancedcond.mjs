@@ -9,7 +9,7 @@ const { levelSpecOf } = await import('../../src/levelspec.ts');
 const { SURFACES } = await import('../../src/world/surfaces.ts');
 export function gameCar(id, saved, tyreId) {
   const car = makeCar(id);
-  applyTyre(car.spec, tyreId || '');
+  applyTyre(car.spec, tyreId || '', true);
   const levels = levelsOf(id, saved);
   Object.assign(car.mods, levelMods(id, levels));
   car._massMod0 = car.mods.mass;
