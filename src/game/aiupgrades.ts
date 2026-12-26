@@ -32,6 +32,7 @@ export interface AiUp { steps: number; ahead: number }
 export interface AiFront { slots: number[]; quick: string[]; pick: number[]; engine?: number;
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
+  share?: number[];   // ?fieldblend: each place's way from stock to the limit, 0..1
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
 }
 
@@ -152,6 +153,12 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
   if (front.slots.includes(index)) {
     return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
       body: Math.max(stock.body, front.body ?? 0) }, front.steps);
+  }
+  const share = front.share?.[index];
+  if (share !== undefined) {
+    const upTo = (from: number, limit = 0) => from + Math.round(Math.max(0, limit - from) * share);
+    return { ...stock, engine: upTo(stock.engine, front.engine),
+      body: upTo(stock.body, front.body) };
   }
   return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
     body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);

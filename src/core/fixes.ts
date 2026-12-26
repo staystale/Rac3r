@@ -394,6 +394,14 @@ export const FIX = {
   // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
   // (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
+  // ?fieldblend=1 (needs ?rivalmix2 and what it needs; Story EVENTS only; owner 12-26 "balance the
+  // fields, so there's people to race all the way through"): every field runs from rookies through
+  // amateurs, locals and veterans to its front runners, each driver's pace, skill, mistakes and car
+  // at its own point of the climb, in place of one level for all behind the front runners; rep and
+  // the event move the shares; the card's FIELD row counts the real drivers (story/fieldblend.ts);
+  // off, nothing changes
+  fieldblend: atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
+    && atLoad('frontrunners'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000

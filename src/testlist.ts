@@ -450,6 +450,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'one tip; ACCEPT or RETRY. All four lessons: an ADVANCED stamp on your licence card.',
     wrong: 'A loading screen on RESTART, RESET failing a lesson, a sound still looping under the '
       + 'end screen, a button off the screen, a symbol over words.' },
+  { id: 'fieldblend', added: '2026-12-26', name: 'Someone to race all the way (?fieldblend=1)',
+    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&fieldblend=1: EVENTS, any race',
+    try: 'Every field runs from rookies at the back through amateurs, locals and veterans to a few '
+      + 'pros at the front as quick as before. Is there always a car to chase and one behind you? '
+      + 'MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
+    wrong: 'A big hole in the middle of the field, the leaders slower than before, everyone in one '
+      + 'bunch, the card not matching the race, the same field as without the switch.' },
   { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
     try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '

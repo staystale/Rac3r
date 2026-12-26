@@ -23,6 +23,8 @@ import { kindDialsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, rivalDialsOfField } from '../story/rivalmix2.ts';
+import { blendDials, blendOfField, blendWords } from '../story/fieldblend.ts';
+import type { BlendDriver } from '../story/fieldblend.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
@@ -136,15 +138,18 @@ const RAMP_PLAIN_AT_100 = 0.1;
  * @param diff the difficulty, 0..4
  * @param dealt the rep it was dealt at
  * @param seed the round's seed
+ * @param front the field's front runners
+ * @param blend ?fieldblend: the field's drivers
  * @returns the dials
  */
 function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: number,
-  front: AiFront | null): AiTune {
+  front: AiFront | null, blend: BlendDriver[] | null): AiTune {
   const tune = FIX.careerramp ? rampTune(diff, dealt, seed,
     (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100), !!front)
     : streetTune(diff, dealt);
   // (the up-the-ladder rows deal their mix whatever ?eventmix says; today's events do not)
-  const kinds: (KindDials | null)[] = FIX.rivalmix2 ? rivalDialsOfField(event, dealt, seed)
+  const kinds: (KindDials | null)[] = blend ? blendDials(event, diff, dealt, blend)
+    : FIX.rivalmix2 ? rivalDialsOfField(event, dealt, seed)
     : FIX.eventmix || event.ladder ? kindDialsOfField(event.mix, event.rivals, seed) : [];
   // (?frontrunners: these drivers ride the chosen difficulty itself; ?rivalmix2: and the heat)
   front?.slots.forEach((slot) => {
@@ -177,6 +182,38 @@ Record<string, unknown> {
 }
 
 /**
+ * Who lines up against you in the next round: the front runners, and with ?fieldblend every
+ * driver's level (the cars' upgrades follow it).
+ * @param event the event
+ * @param record the season's record
+ * @param slot your start slot when the round gives one
+ * @returns the front runners and the drivers (null: none, or the switch is off)
+ */
+function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | undefined):
+{ front: AiFront | null; blend: BlendDriver[] | null } {
+  const front = FIX.frontrunners ? frontOf(event, record.season, slot,
+    FIX.rivalmix2 ? record.dealt : undefined) : null;
+  if (!front || !FIX.fieldblend) return { front, blend: null };
+  const blend = blendOfField(event, record.dealt,
+    dealSeedOf(event.id, record.season, record.places.length), front.slots);
+  return { front: { ...front, share: blend.map((each) => each.point) }, blend };
+}
+
+/**
+ * A card's words for the drivers you will meet in the next round.
+ * @param event the event
+ * @param record the season's record
+ * @returns the words
+ */
+function driverWords(event: StoryEvent, record: EventRecord): string {
+  if (!FIX.fieldblend || !event.venues.length) return mixWords(event.mix);
+  const round = record.places.length;
+  const slot = roundRules(event, event.venues[round], record.season, round, record.dealt).gridSlot;
+  const { blend } = fieldOfRound(event, record, slot as number | undefined);
+  return blend ? blendWords(blend) : mixWords(event.mix);
+}
+
+/**
  * Launches the next round of a championship in the owned car, the fee taken first (once).
  * @param menu the menu context
  * @param event the event
@@ -192,12 +229,11 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   const rules = roundRules(event, venue, record.season, round, record.dealt);
   const slot = rules.gridSlot as number | undefined;
-  const front = FIX.frontrunners ? frontOf(event, record.season, slot,
-    FIX.rivalmix2 ? record.dealt : undefined) : null;
+  const { front, blend } = fieldOfRound(event, record, slot);
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
-    aiTune: tuneOfRound(event, diff, record.dealt, seed, front),
+    aiTune: tuneOfRound(event, diff, record.dealt, seed, front, blend),
     ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue),
     time: event.hour ?? null,
     levels: car.levels, tyre: setOnCar(car).tyre,
@@ -336,7 +372,7 @@ function addFacts(facts: HTMLElement, info: GoInfo, old: EventRecord | undefined
   if (isMore || !car || !fitsEvent(event, car.carId, car.levels)) {
     addRow(facts, 'BRACKET', bracketWords(event) + ' · ' + poolOf(event).length + ' CARS');
   }
-  if (isMore) addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  if (isMore) addRow(facts, 'FIELD', event.rivals + ' RIVALS · ' + driverWords(event, record));
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
   addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
     + carWords(event, car, save.owned) : 'NONE');

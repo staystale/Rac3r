@@ -1,0 +1,250 @@
+// n28-race.mjs - STORY EVENT ROUNDS RACED HEADLESS with a stand-in player in the owner's own cars,
+// the field dealt as the game deals it (menu/eventcard.ts, game/grid.ts): the pool, the front
+// runners, the mix by rep, the levels, the tyres each driver fits (?aityres), the start slot. The
+// race loop is n25-evrace.mjs's (full contact, wake, damage). Dry, wear on, no joker laps, no fuel.
+//   env: the link's switches (n28-env.sh, or set here from n28-link.mjs)
+//   node tools/scratch/n28-race.mjs EVENT[,EVENT] CAR[,CAR] REP[,REP] [WHO[,WHO]] [SEEDS] [TYRE[,TYRE]]
+//     CAR  kar | coarsa (the owner's levels) | any roster id (stock levels)
+//     WHO  weak | middling | strong (the AI at the difficulties 1, 2, 4, one persona)
+//     TYRE pre-spun by default
+//   env: CONC (4) children, DIFF (2, the owner's), MAX_S: no new race is begun after so long
+//        WEAR=a,b,c,d the set's wear at the start; SOLO=1: the player's car alone, 3 laps
+// Prints one JSON line a race, then a table a cell. A hill or a stage is a solo run for each car.
+import { spawn } from 'node:child_process';
+import { LINK_NAMES } from './n28-link.mjs';
+for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
+// BLEND=1: with ?fieldblend
+process.env.FIELDBLEND = process.env.BLEND ? '1' : '0';
+const CARS = { kar: ['fjord-kar', { engine: 6, body: 4, suspension: 6, drivetrain: 5, quality: 6 }],
+  coarsa: ['coarsa-c', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }] };
+const WHO = { weak: 1, middling: 2, strong: 4 }, PERSONA_SEED = 4, DIFF = +(process.env.DIFF || 2);
+const [events, cars, reps, whos = 'weak,middling,strong', seeds = '5', tyres = 'pre-spun'] = process.argv.slice(2);
+const jobs = [];
+for (const event of events.split(',')) for (const car of cars.split(',')) for (const rep of reps.split(','))
+  for (const tyre of tyres.split(',')) for (let nth = 0; nth < +seeds; nth++) for (const who of whos.split(','))
+    jobs.push({ event, car, rep: +rep, who, nth, tyre });
+const CONC = +(process.env.CONC || 4), T0 = Date.now(), MAX_S = +(process.env.MAX_S || 100000);
+
+if (process.env.CHILD === undefined) {
+  const rows = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(CONC, jobs.length) }, () => new Promise((done) => {
+    const child = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, CHILD: '1' }, stdio: ['pipe', 'pipe', 'inherit'] });
+    const give = () => { if (next < jobs.length && (Date.now() - T0) / 1000 < MAX_S) child.stdin.write(next++ + '\n'); else child.stdin.end(); };
+    let kept = '';
+    child.stdout.on('data', (data) => {
+      kept += data;
+      const lines = kept.split('\n'); kept = lines.pop();
+      for (const line of lines) {
+        if (line.startsWith('ROW ')) { rows.push(JSON.parse(line.slice(4))); console.log(line); }
+        if (line === 'READY') give();
+      }
+    });
+    child.on('exit', done); give();
+  })));
+  const mean = (list) => { const good = list.filter((each) => each != null && isFinite(each)); return good.length ? good.reduce((sum, each) => sum + each, 0) / good.length : NaN; };
+  const cells = {};
+  for (const row of rows) (cells[[row.event, row.car, row.tyre, 'rep' + row.rep, row.who].join(' ')] ||= []).push(row);
+  console.log('cell | n | place mean (each) of field | start mean | gained | gap to winner s/lap | own best lap | front best | rest best | best lap % off the front | big hits | resets | repairs | wear a race | race s');
+  for (const [cell, list] of Object.entries(cells)) console.log(['CELL ' + cell, list.length,
+    mean(list.map((r) => r.place)).toFixed(1) + ' (' + list.map((r) => r.place).join(' ') + ') of ' + list[0].field, mean(list.map((r) => r.slot)).toFixed(1),
+    mean(list.map((r) => r.slot - r.place)).toFixed(1), mean(list.map((r) => r.gapLap)).toFixed(2), mean(list.map((r) => r.best)).toFixed(1),
+    mean(list.map((r) => r.frontBest)).toFixed(1), mean(list.map((r) => r.restBest)).toFixed(1), mean(list.map((r) => (r.best / r.frontBest - 1) * 100)).toFixed(1),
+    mean(list.map((r) => r.big)).toFixed(1), mean(list.map((r) => r.resets)).toFixed(1), mean(list.map((r) => r.bill)).toFixed(0),
+    mean(list.map((r) => r.wearMax)).toFixed(3), mean(list.map((r) => r.fin)).toFixed(0)].join(' | '));
+  // the ladder of each race: its rivals by best lap; first to last, the biggest hole
+  console.log('LADDER cell | race | first | last | gap | biggest hole | passes (yours) | big hits, resets, whole field | laps by kind');
+  for (const row of rows) {
+    const laps = row.ladder.map((each) => each.split(' ')).filter((each) => each[0] !== '-' && each[1] !== 'YOU').map((each) => +each[0]);
+    const hole = Math.max(...laps.slice(1).map((lap, i) => lap - laps[i]));
+    console.log(['LADDER ' + [row.event, row.car, 'rep' + row.rep, row.who].join(' '), row.nth, laps[0], laps.at(-1), (laps.at(-1) - laps[0]).toFixed(1), hole.toFixed(1), row.passes + ' (' + row.myPasses + ')', row.bigAll + ', ' + row.resetsAll,
+      row.ladder.map((each) => { const [lap, kind] = each.split(' '); return lap + (kind === 'YOU' ? 'YOU' : kind[0]); }).join(' ')].join(' | '));
+  }
+  console.log('RACES', rows.length, 'of', jobs.length, 'in', ((Date.now() - T0) / 1000).toFixed(0), 's');
+  process.exit(0);
+}
+
+let state = 1;
+Math.random = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
+const { makeCar, step, reset, PHYSICS_STEP_SECONDS: DT } = await import('../../src/vehicle.ts');
+const L = await import('../../src/lab.ts');
+const { addStageLevels } = await import('../../src/stagegen.ts');
+addStageLevels();
+const { lapReadOf } = await import('../lib/lapread.mjs');
+const { carContact } = await import('../../src/contact.ts');
+const { clampWorld } = await import('../../src/world/crossings.ts');
+const { sameLevel } = await import('../../src/world/crossinggeo.ts');
+const { wakeStep } = await import('../../src/physics/wake.ts');
+const { hit, repair, tooInjured } = await import('../../src/damage.ts');
+const { firstFree, lapStepBack } = await import('../../src/game/resetspot.ts');
+const { clearOfUnder } = await import('../../src/world/trackunder.ts');
+const { createAIDriver } = await import('../../src/ai/circuit.ts');
+const { aiTraits } = await import('../../src/ai/traits.ts');
+const { tuneOf } = await import('../../src/ai/tune.ts');
+const { rampTune } = await import('../../src/story/careerramp.ts');
+const { EVENTS, poolOf, lapsOf } = await import('../../src/story/events.ts');
+const { dealSeedOf, gridSlotOf } = await import('../../src/story/eventrun.ts');
+const { startSlotByRep } = await import('../../src/story/gridplace.ts');
+const { frontOf, frontClimbAt } = await import('../../src/story/frontrunners.ts');
+const { frontLevelsFor } = await import('../../src/game/aiupgrades.ts');
+const { uniqueModels } = await import('../../src/game/gridlook.ts');
+const { heatOf, rivalDialsOfField, kindsByRep } = await import('../../src/story/rivalmix2.ts');
+const { blendDials, blendOfField, blendWords } = await import('../../src/story/fieldblend.ts');
+const { stockLevels, levelMods, faultMods } = await import('../../src/carlevels.ts');
+const { steerLockOf } = await import('../../src/levelspec.ts');
+const { roadIdOf } = await import('../../src/raceversions.ts');
+const { canBeRival } = await import('../../src/carclass.ts');
+const { applyTyre, fittedTyre, ROSTER } = await import('../../src/cars.ts');
+const { conditionTyreFitter } = await import('../../src/ai/tyrechoice.ts');
+const { hurtOf, repairCost } = await import('../../src/story/repairbill.ts');
+const { lcg } = await import('../../src/core/random.ts');
+const RESET_BACK = 4, RESET_ANG = 10 * Math.PI / 180;
+
+/** The field's cars as game/grid.ts aiCarIds deals them. */
+function deal(event, mine, seed, front) {
+  const others = poolOf(event).filter((id) => roadIdOf(id) !== roadIdOf(mine)), all = others.length ? others : poolOf(event);
+  const pool = all.filter(canBeRival).length ? all.filter(canBeRival) : all, rnd = lcg(seed >>> 0), out = [];
+  while (out.length < event.rivals) {
+    const deck = pool.slice();
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    out.push(...deck);
+  }
+  const dealt = out.slice(0, event.rivals), quick = front.quick.filter((id) => canBeRival(id) && roadIdOf(id) !== roadIdOf(mine));
+  front.slots.forEach((slot, order) => { if (quick.length && slot < event.rivals) dealt[slot] = quick[front.pick[order] % quick.length]; });
+  return uniqueModels(dealt, pool, front.slots);
+}
+function build(id, levels, name) {
+  const car = makeCar(roadIdOf(id));
+  car.spec = { ...car.spec, id: roadIdOf(id) + '#' + name };
+  if (levels) { Object.assign(car.mods, levelMods(roadIdOf(id), levels), faultMods(levels)); Object.assign(car.spec, steerLockOf(roadIdOf(id), levels)); }
+  return car;
+}
+function race(job) {
+  const event = EVENTS.find((each) => each.id === job.event);
+  const rounds = event.venues.length, season = 1 + Math.floor(job.nth / rounds), round = job.nth % rounds, venue = event.venues[round];
+  const seed = dealSeedOf(event.id, season, round), isStage = event.kind === 'hill' || event.kind === 'rally';
+  state = (seed % 2147483646) + 1;
+  L.setLevel(venue); L.clearWear();
+  const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
+  const LAPS = process.env.SOLO ? 3 : lapsOf(event, venue), goal = isStage ? L.LEVEL.stage?.finish ?? total - 5 : total * LAPS;
+  const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', job.rep, event.rivals, seed, event.rep);
+  const front = frontOf(event, season, slot, job.rep), blend = process.env.BLEND ? blendOfField(event, job.rep, seed, front.slots) : null,
+    named = blend ? blend.map((each) => each.level) : kindsByRep(event, job.rep, seed), kinds = blend ? blendDials(event, DIFF, job.rep, blend) : rivalDialsOfField(event, job.rep, seed);
+  if (blend) front.share = blend.map((each) => each.point);
+  front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
+  const tune = { ...rampTune(DIFF, job.rep, seed, 0, true), kinds };
+  const [myId, myLevels] = CARS[job.car] ?? [job.car, stockLevels(job.car)];
+  const ids = deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
+  for (let grid = 0; grid <= event.rivals; grid++) {
+    const isMe = grid === slot, i = grid < slot ? grid : grid - 1;
+    if (process.env.SOLO && !isMe) continue;
+    const levels = isMe ? myLevels : frontLevelsFor(front, ids[i], seed, i), car = build(isMe ? myId : ids[i], levels, grid + 1);
+    const traits = isMe ? aiTraits(WHO[job.who], 0, 1, PERSONA_SEED, tuneOf(WHO[job.who])) : aiTraits(DIFF, i, event.rivals, seed, tune);
+    const stock = fittedTyre(ROSTER.find((each) => each.id === String(car.spec.id).split('#')[0])).id;
+    applyTyre(car.spec, isMe ? job.tyre : stock);
+    if (!isMe) { fit(car.spec, car.mods, traits.skill, seed + i); }
+    if (isMe && process.env.WEAR) car.tyreWear = process.env.WEAR.split(',').map(Number);
+    const drv = createAIDriver(L.LEVEL, traits);
+    if (!isMe) car.mods.power *= drv.traits.power ?? 1;
+    const lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8)), at = isStage ? 0 : grid, side = isStage ? 0 : at % 2 ? lat : -lat, back = at * 7;
+    if (offLap) { const c = Math.cos(sp.heading), s = Math.sin(sp.heading); reset(car, sp.x - c * back - s * side, sp.y - s * back + c * side, sp.heading); }
+    else if (isStage) reset(car, sp.x, sp.y, sp.heading);
+    else { const p = L.onTrack(sub, ((L.querySubtrack(sub, sp.x, sp.y).trackDist - back) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
+    const role = isMe ? 'me' : front.slots.includes(i) ? 'front' : 'rest';
+    if (!isMe) tyresOut.push((role === 'front' ? '*' : '') + (car.spec.tyre?.id ?? 'pre-spun'));
+    all.push({ role, grid: grid + 1, kind: isMe ? 'YOU' : role === 'front' ? 'FRONT' : named[i], car, drv, id: isMe ? myId : ids[i], levels, prog: null, lastQ: 0, laps: [], tl: 0, stuck: 0, resets: 0, big: 0, bill: 0, fin: null });
+  }
+  const bill = (f) => { if (f.role === 'me') f.bill += repairCost(f.id, f.levels, hurtOf(f.car)); };
+  const putBack = (f, field) => {
+    const c = f.car, rec = f.lastOn || { dist: 0, off: 1 }, side = Math.sign(rec.off) || 1;
+    let dist = isStage ? Math.max(0, rec.dist - RESET_BACK) : clearOfUnder(sub, (rec.dist - RESET_BACK + total) % total);
+    const others = field.filter((o) => o !== f).map((o) => o.car);
+    if (!isStage) dist = firstFree(dist, (at) => { const p = L.onTrack(sub, at, side * sub.width / 2, {}); return { x: p.x, y: p.y, heading: p.rot - side * RESET_ANG }; }, lapStepBack(sub), 0, { spec: c.spec, others });
+    const p = L.onTrack(sub, dist, side * sub.width / 2, {});
+    bill(f); repair(c); reset(c, p.x, p.y, p.rot - side * RESET_ANG); f.drv.relocate(); f.stuck = 0; f.resets++;
+    f.lastOn = { dist, off: side * (sub.width / 2 - 0.5) };
+  };
+  let passes = 0, myPasses = 0;
+  const run = (field) => {
+    let t = 0, touching = new Set(), stop = Infinity, order = null, nextLook = 10;
+    const N = field.length, isDone = () => field.some((f) => f.role === 'me') ? field.find((f) => f.role === 'me').fin !== null : field.every((f) => f.fin !== null);
+    while (t < 240 + (isStage ? 900 : LAPS * 150) && t < stop) {
+      for (const f of field) {
+        const c = f.car, vx = c.vx, vy = c.vy;
+        if (L.LEVEL.crossings?.length) clampWorld(c, DT); else { L.barrierClamp(c); L.solidClamp(c); }
+        hit(c, vx, vy, DT);
+        L.applyGround(c, DT);
+        step(c, f.drv.drive(c, DT, { cars: field.filter((o) => o !== f).map((o) => o.car), lap: Math.max(1, Math.floor((f.prog ?? 0) / total) + 1), laps: LAPS }), DT);
+        f.stuck = Math.hypot(c.vx, c.vy) < 1 ? f.stuck + DT : 0;
+        if (f.stuck > 3 || f.drv.state.giveUp || tooInjured(c)) putBack(f, field);
+        const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
+        if (isFinite(q.dist) && q.dist <= sub.width / 2) f.lastOn = { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist };
+        if (isFinite(q.trackDist) && isFinite(q.dist)) {
+          if (f.prog === null) f.prog = !isStage && q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
+          else {
+            let gone = q.trackDist - f.lastQ;
+            if (!isStage) { if (gone > total / 2) gone -= total; if (gone < -total / 2) gone += total; }
+            const before = Math.floor(f.prog / total);
+            f.prog += gone;
+            if (!isStage && Math.floor(f.prog / total) > before && f.prog > 0) { if (before >= 0) f.laps.push(t - f.tl); f.tl = t; }
+          }
+          f.lastQ = q.trackDist;
+        }
+        if (f.fin === null && f.prog !== null && f.prog >= goal) { f.fin = t; if (f.role === 'me') f.wear = [...(c.tyreWear || [0, 0, 0, 0])]; }
+      }
+      if (N > 1) {
+        wakeStep(field.map((f) => f.car));
+        const v = field.map((f) => [f.car.vx, f.car.vy]), now = new Set();
+        for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
+          const A = field[a].car, B = field[b].car;
+          if (Math.abs(A.x - B.x) > 7 || Math.abs(A.y - B.y) > 7 || !sameLevel(A, B)) continue;
+          const speed = Math.hypot(A.vx - B.vx, A.vy - B.vy);
+          if (!carContact(A, B)) continue;
+          const key = a * 100 + b;
+          if (!touching.has(key) && speed > 6) { field[a].big++; field[b].big++; }
+          now.add(key);
+        }
+        touching = now;
+        field.forEach((f, i) => hit(f.car, v[i][0], v[i][1], DT));
+      }
+      t += DT;
+      // (passes: neighbours that changed order since the last look, once a second)
+      if (N > 1 && t >= nextLook) {
+        nextLook = t + 1;
+        const now = field.map((f, i) => i).filter((i) => field[i].prog !== null && field[i].fin === null).sort((x, y) => field[y].prog - field[x].prog);
+        if (order) for (let i = 0; i < now.length; i++) for (let j = i + 1; j < now.length; j++) {
+          if (order.indexOf(now[i]) <= order.indexOf(now[j])) continue;
+          passes++;
+          if (field[now[i]].role === 'me' || field[now[j]].role === 'me') myPasses++;
+        }
+        order = now;
+      }
+      // (a winner waits for the second car, to read the gap)
+      if (isDone() && stop === Infinity) stop = N > 1 && field.filter((f) => f.fin !== null).length < 2 ? t + 40 : t;
+    }
+  };
+  if (isStage) for (const f of all) run([f]); else run(all);
+  const me = all.find((f) => f.role === 'me'), others = all.filter((f) => f !== me);
+  bill(me);
+  const place = 1 + others.filter((f) => f.fin !== null && (me.fin === null || f.fin < me.fin)).length;
+  const firstOther = Math.min(...others.map((f) => f.fin ?? Infinity)), bestOf = (list) => { const best = list.flatMap((f) => isStage ? (f.fin ? [f.fin] : []) : f.laps.length ? [Math.min(...f.laps.slice(LAPS > 2 ? 0 : 0))] : []).sort((x, y) => x - y); return best.length ? best : [null]; };
+  const mid = (list) => list[Math.floor(list.length / 2)];
+  const wear = me.wear ?? [0, 0, 0, 0];
+  return { ...job, venue, laps: LAPS, field: all.length, slot: slot + 1, place, fin: me.fin && +me.fin.toFixed(1),
+    gapLap: me.fin === null || !isFinite(firstOther) ? null : +((me.fin - firstOther) / LAPS).toFixed(2), best: bestOf([me])[0], frontBest: bestOf(others.filter((f) => f.role === 'front'))[0],
+    restBest: mid(bestOf(others.filter((f) => f.role === 'rest'))), big: me.big, resets: me.resets, bill: me.bill, wear: wear.map((each) => +each.toFixed(3)), wearMax: Math.max(...wear) - (process.env.WEAR ? Math.max(...process.env.WEAR.split(',').map(Number)) : 0), tyres: tyresOut.join(','), words: blend ? blendWords(blend) : '', passes, myPasses, bigAll: all.reduce((sum, f) => sum + f.big, 0) / 2, resetsAll: all.reduce((sum, f) => sum + f.resets, 0),
+    ladder: all.map((f) => [isStage ? f.fin : f.laps.length ? Math.min(...f.laps) : null, f.kind, f.grid, f.id]).sort((x, y) => (x[0] ?? 999) - (y[0] ?? 999)).map(([lap, ...more]) => [lap ? +lap.toFixed(1) : '-', ...more].join(' ')) };
+}
+console.log('READY'.slice(0, 0));
+let queue = '';
+for await (const data of process.stdin) {
+  queue += data;
+  const lines = queue.split('\n'); queue = lines.pop();
+  for (const line of lines) {
+    const from = Date.now();
+    try { console.log('ROW ' + JSON.stringify({ ...race(jobs[+line]), took: Math.round((Date.now() - from) / 1000) })); }
+    catch (err) { console.error('FAIL', JSON.stringify(jobs[+line]), String(err.stack).slice(0, 400)); }
+    console.log('READY');
+  }
+}
+process.exit(0);
