@@ -65,8 +65,14 @@ function slide(fresh) {
 for (const leg of ARDS_LEGS) {
   const row = ROSTER.find((each) => each.id === leg.car);
   if (leg.tyre && !tyreFits(TYRES.find((tyre) => tyre.id === leg.tyre), row)) console.log('TYRE DOES NOT FIT', leg.car, leg.tyre);
-  for (const [name, levels, tyre] of [['stock', stockLevels(leg.car), ''], ['lent', leg.levels, leg.tyre]]) {
+  const first = ['tarmac-rally', 'road-sport', ''][ARDS_LEGS.indexOf(leg)];
+  for (const [name, levels, tyre] of [['stock', stockLevels(leg.car), ''], ['first plan', leg.levels, first], ['lent', leg.levels, leg.tyre]]) {
     const fresh = () => make(leg.car, levels, tyre), s = straight(fresh), d = slide(fresh);
     console.log(`PERF ${leg.car} ${name} ${STAT_NAMES.map((stat) => levels[stat]).join('/')} ${tyre || 'factory'}: 0-100 ${s.t100?.toFixed(1)} s, top ${s.top.toFixed(0)} km/h, 100-0 ${s.brake.toFixed(0)} m, corner ${corner(fresh, 16.7).toFixed(2)} g at 60, ${corner(fresh, 30).toFixed(2)} g at 108, slide held ${d.best.toFixed(1)} s (at ${d.kmh.toFixed(0)} km/h)`);
   }
 }
+// (the first plan's tyres, on the same levels: its laps)
+const { spawnSync } = await import('node:child_process');
+const clean = { ...process.env, TYRES: 'tarmac-rally,road-sport,' };
+for (const name of LINK_NAMES) delete clean[name.toUpperCase()];
+console.log('FIRST PLAN TYRES\n' + spawnSync(process.execPath, ['tools/ardstargets.mjs'], { encoding: 'utf8', env: clean }).stdout);

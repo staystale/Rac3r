@@ -52,6 +52,7 @@ async function runJob({ leg, seed, mode }) {
         reverse: 0, shiftUp: false, shiftDown: false });
       const total = level.subtrack.totalDist, laps = [], side = new Map(), touch = new Map(), marks = new Map(), aiLaps = [], speeds = [];
       const fresh = () => ({ caught: 0, passedBy: 0, hits: 0, held: 0, who: [] });
+      const heat = () => Math.round(game.car.tyreT.reduce((sum, each) => sum + each, 0) / 4), temps = [heat()];
       let now = 0, lapNo = game.lap.lap, one = fresh(), ends = 0;
       const field = game.ai.length, models = [...new Set(game.ai.map((each) => each.car.spec.id.split('#')[0]))];
       for (let frame = 0; frame < 900 * 60 && laps.length < wanted; frame++) {
@@ -59,6 +60,8 @@ async function runJob({ leg, seed, mode }) {
         now = frame / 60;
         const you = game.car, v = Math.hypot(you.vx, you.vy);
         speeds.push(v);
+        // (the tyres' mean temperature: in the box, then every 15 s of the out lap, then at each lap's end)
+        if (!ends && frame && frame % 900 === 0) temps.push(heat());
         for (const { car } of game.ai) {
           if (car._prog === undefined || you._prog === undefined) continue;
           // (on the lap, whatever number of laps each has done)
@@ -78,13 +81,14 @@ async function runJob({ leg, seed, mode }) {
         if (driver.state.follow && v > 5) one.held += 1 / 60;
         if (game.lap.lap !== lapNo) {
           lapNo = game.lap.lap;
+          temps.push('L' + heat());
           // (the first end is the out lap's)
           if (ends++ > 0) laps.push({ s: +game.lap.lastTime.toFixed(2), ...one, held: +one.held.toFixed(1) });
           one = fresh();
         }
       }
       aiLaps.sort((a, b) => a - b);
-      return { field, models: models.length, laps, aiLap: aiLaps.length ? +aiLaps[aiLaps.length >> 1].toFixed(1) : null, aiN: aiLaps.length, simS: Math.round(now), kw: +(game.car.mods.power).toFixed(3), tyre: game.car.spec.tyre?.id ?? '-', aiPower: game.ai.map((each) => +each.car.mods.power.toFixed(2)).join(' ') };
+      return { field, models: models.length, laps, aiLap: aiLaps.length ? +aiLaps[aiLaps.length >> 1].toFixed(1) : null, aiN: aiLaps.length, simS: Math.round(now), kw: +(game.car.mods.power).toFixed(3), tyre: game.car.spec.tyre?.id ?? '-', temps: temps.join(' '), wear: +Math.max(...(game.car.tyreWear ?? [0])).toFixed(3), aiTyres: game.ai.map((each) => each.car.spec.tyre?.id ?? 'own').join(' '), aiPower: game.ai.map((each) => +each.car.mods.power.toFixed(2)).join(' ') };
     }, [mode.endsWith('-clear'), +lapsArg, seed]);
   } finally { await page.context().close(); }
 }

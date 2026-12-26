@@ -3,8 +3,10 @@
 // engine (missions/types.ts, goal 'lap' with a target): a hit or the RESET button or a track cut
 // fails the lap, a lap over the target fails it, retries are free. The car is lent (a test drive:
 // nothing kept, no damage billed), and well upgraded (owner 12-26: quite upgraded, noticeably
-// quick, easy to drift): `levels` and `tyre` are what it is lent with. The levels stay inside the
-// car's own road class (carclass.ts: the WRZ at ENGINE 9 would meet WRC cars in the traffic).
+// quick, easy to drift; race tyres, ready to go fast): `levels` and `tyre` are what it is lent
+// with, the raciest set its class and rims take, off its blankets (game/opentrack.ts). The levels
+// stay inside the car's own road class (carclass.ts: the WRZ at ENGINE 9 would meet WRC cars in the
+// traffic).
 //
 // THE TIMES TO BEAT are measured, not chosen: the average best lap of a normal AI field in the
 // lent car, x 1.15. `rawLapsS` are those best laps, one per car, the two seeds one after the
@@ -31,12 +33,12 @@ export interface ArdsLeg {
 /** The three circuits, in the list's order (they may be driven in any order). */
 export const ARDS_LEGS: ArdsLeg[] = [
   { id: ARDS_PARTS[0], levelId: 'brands-snatch-indy', name: 'BRANDS SNATCH INDY', car: 'wrz-awd',
-    carName: 'SUBAROO WRZ', tyre: 'tarmac-rally',
+    carName: 'SUBAROO WRZ', tyre: 'ms-sporty',
     levels: { engine: 8, body: 6, suspension: 7, drivetrain: 7, quality: 8 }, trafficSteps: 3,
     meanBestS: 42.52, targetS: 48.9,
     rawLapsS: [42.2, 42.6, 42.6, 41.7, 42.9, 42.1, 42.4, 43, 42, 42.8, 43.2, 42.7] },
   { id: ARDS_PARTS[1], levelId: 'castle-cum', name: 'CASTLE KUM', car: 'bmv-em5',
-    carName: 'BMV EM5', tyre: 'road-sport',
+    carName: 'BMV EM5', tyre: 'semi-slick',
     levels: { engine: 9, body: 6, suspension: 7, drivetrain: 7, quality: 8 }, trafficSteps: 2,
     meanBestS: 60.47, targetS: 69.5,
     rawLapsS: [60.4, 60.9, 60.4, 59.8, 59.9, 59.6, 60.5, 60.6, 60.8, 60.9, 60.7, 61.1] },

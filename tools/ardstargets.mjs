@@ -2,7 +2,8 @@
 // of racing AI (tools/aifieldcheck.mjs: 6 cars, the 'game' difficulty = 1, dry, all in the lent
 // car at the leg's levels and on its tyre, 4 laps, two seeds), each car's BEST lap, the average of those, x 1.15.
 //   node tools/ardstargets.mjs            (all three; one leg: node tools/ardstargets.mjs castle-cum;
-//   STOCK=1: the cars at their stock levels on the factory tyre, to compare)
+//   STOCK=1: the cars at their stock levels on the factory tyre, to compare;
+//   TYRES=a,b,c: another tyre for each leg, to compare)
 // Prints every raw lap and the line to paste into src/missions/ardsdata.ts.
 import { spawnSync } from 'node:child_process';
 import { ARDS_LEGS } from '../src/missions/ardsdata.ts';
@@ -12,7 +13,7 @@ const only = process.argv[2];
 for (const leg of ARDS_LEGS.filter((each) => !only || each.levelId === only)) {
   const level = leg.levelId, car = leg.car;
   const lent = process.env.STOCK ? {} : { LEVELS: Object.values(leg.levels).join(','),
-    TYRE: leg.tyre };
+    TYRE: process.env.TYRES?.split(',')[ARDS_LEGS.indexOf(leg)] ?? leg.tyre };
   const bests = [], firsts = [];
   for (const seed of SEEDS) {
     const run = spawnSync(process.execPath, ['tools/aifieldcheck.mjs', level, car,
