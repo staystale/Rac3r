@@ -163,6 +163,8 @@ const reading = () => page.evaluate(async () => {
   const mem = Object.fromEntries(keep.filter((key) => key in les.mem).map((key) => [key, +Number(les.mem[key]).toFixed(2)]));
   return JSON.stringify({ t: +les.t.toFixed(1), done: les.done, fail: les.fail && les.fail.key, mem,
     surface: car.surface && car.surface.id, mu: car.surface && +car.surface.mu.toFixed(2), hits: car.dmgHits || 0,
+    at: [+car.x.toFixed(1), +car.y.toFixed(1)], speed: +Math.hypot(car.vx, car.vy).toFixed(1),
+    nearest: (window.__game.cones.list || []).map((one) => [one.kind, +Math.hypot(one.x - car.x, one.y - car.y).toFixed(1), +one.x.toFixed(0), +one.y.toFixed(0), one.moved ? 'moved' : one.down > 0.5 ? 'down' : 'stands']).sort((one, two) => one[1] - two[1]).slice(0, 3),
     stepsPerFrame: window.__ctl ? +(window.__ctl.steps / Math.max(1, window.__ctl.frames)).toFixed(1) : null });
 });
 const START_GAS = { adv3: 'ring', adv1: 'road', adv4: 'lap' };
