@@ -262,7 +262,9 @@ const SLALOM_LINES: ExaminerLine[] = [
     leadS: 2.5 },
   { say: 'WELL DONE. NOW DRIVE ON AND STOP IN THE PAINTED BOX. NO REVERSING.',
     fromStep: SLALOM_COUNT, toStep: SLALOM_COUNT + 1 },
-  coneLine(0, 'DRIVE EAST TO THE FIRST CONE. PASS IT ON EITHER SIDE. GO SLOWLY AND SMOOTHLY.'),
+  coneLine(0, FIX.advlessons2 ? 'WEAVE THE FIVE CONES, THEN STOP IN THE PAINTED BOX. THE FIRST CONE: '
+    + 'EITHER SIDE, SLOW AND SMOOTH.' : 'DRIVE EAST TO THE FIRST CONE. PASS IT ON EITHER SIDE. GO SLOWLY AND '
+    + 'SMOOTHLY.'),
   coneLine(1, 'GOOD. CONE 2: PASS IT ON THE OTHER SIDE. DO NOT TOUCH IT.'),
   coneLine(2, 'GOOD. CONE 3: THE OTHER SIDE AGAIN. LOOK AT THE NEXT CONE.'),
   coneLine(3, 'KEEP WEAVING. CONE 4: THE OTHER SIDE AGAIN.'),
@@ -488,7 +490,10 @@ const PULL_AWAY_LINES: ExaminerLine[] = [
     toStep: 1, at: [STOP_BOX.x, STOP_BOX.y], leadM: 14, leadS: 2.5 },
   { say: 'STOP IN THE PAINTED BOX AHEAD.', fromStep: 0, toStep: 1, at: [STOP_BOX.x, STOP_BOX.y],
     leadM: 45, leadS: 0 },
-  { say: 'SIGNAL RIGHT, THEN PULL OUT WHEN IT IS SAFE.', fromStep: 0, toStep: 1, untilS: 7 },
+  // (?advlessons2: said as the advanced lessons say theirs: the steps, and how you end up)
+  { say: FIX.advlessons2 ? 'SIGNAL RIGHT, PULL OUT, HEAD EAST AND STOP WITH THE WHOLE CAR IN THE '
+    + 'PAINTED BOX.' : 'SIGNAL RIGHT, THEN PULL OUT WHEN IT IS SAFE.', fromStep: 0, toStep: 1,
+  untilS: 7 },
   { say: FIX.tcmissions2 ? 'GOOD. NOW TURN RIGHT AND HEAD EAST. THE PAINTED BOX IS AHEAD.'
     : 'GOOD. KEEP STRAIGHT AND DRIVE EAST. THE PAINTED BOX IS AHEAD.', fromStep: 0, toStep: 1 },
 ];
@@ -498,8 +503,9 @@ const RING_ROUNDS: [number, number][] = [[0, -165], [200, 0], [0, 165], [-200, 0
 const LAP_LINE: [number, number] = [-200, -120];
 const LAP_LINES: ExaminerLine[] = [
   nightLine(NIGHT_SAY),
-  { say: 'DRIVE ROUND THE RING ROAD ONCE. KEEP LEFT. GIVE WAY AT ROUNDABOUTS.', fromStep: 0,
-    toStep: 1, untilS: 7 },
+  { say: FIX.advlessons2 ? 'DRIVE ROUND THE RING ROAD ONCE, KEEPING LEFT. THE LAP ENDS WHEN YOU '
+    + 'CROSS THE START LINE.' : 'DRIVE ROUND THE RING ROAD ONCE. KEEP LEFT. GIVE WAY AT ROUNDABOUTS.',
+  fromStep: 0, toStep: 1, untilS: 7 },
   ...RING_ROUNDS.map(([x, y]): ExaminerLine => ({ say: 'INDICATE LEFT BEFORE YOUR EXIT: TAP THE '
     + 'LEFT ARROW (OR Q). THEN KEEP ON THE RING ROAD.', fromStep: 0, toStep: 1, at: [x, y],
   leadM: 22, leadS: 0 })),
