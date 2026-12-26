@@ -153,11 +153,12 @@ await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/); await tap(/^LICENCES/);
 const sets = { tc1: async () => { await tap(/PULL AWAY/, 500); },
+  tc5: async () => { await tap(/THE TEST/, 500); },
   adv1: async () => { await tap(/ADVANCED LICENCE/); await tap(/SKID CONTROL/, 500); },
   ards: async () => { await tap(/ARDS RACE LICENCE/); await tap(/BRANDS SNATCH/, 500); } };
-for (const name of (process.env.SETS || 'tc1,adv1,ards').split(',')) {
+for (const name of (process.env.SETS || 'tc1,tc5,adv1,ards').split(',')) {
   try { await oneSet(name, sets[name]); } catch (err) { console.log(name, 'STOPPED:', String(err).slice(0, 200)); break; }
-  if (name === 'tc1') { await tap(/^EVENTS/).catch(() => {}); await tap(/^LICENCES/).catch(() => {}); }
+  if (name === 'tc1' || name === 'tc5') { await tap(/^EVENTS/).catch(() => {}); await tap(/^LICENCES/).catch(() => {}); }
 }
 console.log('page errors:', errors.length);
 await browser.close(); server.stop(); process.exit(0);
