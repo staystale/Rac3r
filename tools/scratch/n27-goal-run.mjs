@@ -16,9 +16,9 @@ const errors = [];
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 870000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: ['driving'],
+const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: process.env.NOLICENCE ? [] : ['driving'],
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: { engine: 3, body: 3,
-    suspension: 3, drivetrain: 3, quality: 8 } }], done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc6', 'tc5', 'hw-first'], tried: true,
+    suspension: 3, drivetrain: 3, quality: 8 } }], done: process.env.NOLICENCE ? ['tc1', 'tc2', 'tc6', 'tc3'] : ['tc1', 'tc2', 'tc3', 'tc4', 'tc6', 'tc5', 'hw-first'], tried: true,
   started: true, market: { seed: 4242, bought: [], saved: [] } };
 const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
@@ -162,9 +162,13 @@ await tap(/^STORY$/);
 await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 400000 });
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/); await tap(/^LICENCES/);
-const sets = { tc1: async () => { await tap(/PULL AWAY/, 500); },
-  tc5: async () => { await tap(/THE TEST/, 500); },
-  adv1: async () => { await tap(/ADVANCED LICENCE/); await tap(/SKID CONTROL/, 500); },
+/** Taps a row when the screen has it (the licences hub of ?licflow has one per licence). */
+async function tapIf(words, wait = 800) {
+  if (await page.locator('#menu button:visible', { hasText: words }).count()) await tap(words, wait);
+}
+const sets = { tc1: async () => { await tapIf(/DRIVING LICENCE/); await tap(/PULL AWAY/, 500); },
+  tc5: async () => { await tapIf(/DRIVING LICENCE/); await tap(/THE TEST/, 500); },
+  adv1: async () => { await tap(/ADVANCED (LICENCE|DRIVING)/); await tap(/SKID CONTROL/, 500); },
   ards: async () => { await tap(/ARDS RACE LICENCE/); await tap(/BRANDS SNATCH/, 500); await tap(/^START/, 500); } };
 for (const name of (process.env.SETS || 'tc1,tc5,adv1,ards').split(',')) {
   try { await oneSet(name, sets[name]); } catch (err) {
