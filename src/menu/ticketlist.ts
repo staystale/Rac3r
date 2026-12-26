@@ -1,4 +1,4 @@
-// menu/ticketlist.ts - YOUR POLICE TICKETS, ONE BY ONE (?ticketlog): the last 10 (story/tickets.ts),
+// menu/ticketlist.ts - YOUR POLICE TICKETS ONE BY ONE (?ticketlog): the last 10 (story/tickets.ts),
 // newest first, each what for, why, on which run, the fine and the game day. Opened by a tap on
 // the ticket on the trophy room's wall or on the tickets' cell in ACCOLADES; BACK goes there.
 import { addButton, addElement } from './widgets.ts';

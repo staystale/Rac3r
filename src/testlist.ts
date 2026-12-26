@@ -482,7 +482,7 @@ export const TEST_LIST: TestEntry[] = [
   { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
     where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
     try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
-      + 'under the ticket counts both. Tap the ticket (or the tickets in MORE > ACCOLADES): the last '
+      + 'under the ticket counts both. Tap the ticket (or in MORE > ACCOLADES): the last '
       + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
       + 'results show no place, and REP takes only what you had.',
     wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
