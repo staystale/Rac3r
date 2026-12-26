@@ -62,6 +62,8 @@ owner set.)
   pretty much always at the back, whatever your last results. Qualifying overrides it (12-25).
 - YOU STRUGGLE TO WIN AT THE START. Most of a field is slow, but a few are fast and in upgraded
   cars: take some money now, come back later for the rest and the trophy.
+- THE END LEANS TOWARD THE NEXT DIFFICULTY. As rep climbs, the drivers feel more like the next
+  difficulty up; you may upgrade a tiny bit past the average rival, a few are at the limit too.
 - TWO CLIMBS. Rookies start at the front and pros at the back, twice over: the lower events first,
   then the ladder (touring cars, GT, world rally, F1), greyed out in the list until your rep opens
   it, where you are the new face at the front again. By the late career you start near the back in
