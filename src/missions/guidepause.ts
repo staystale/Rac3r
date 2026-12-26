@@ -6,7 +6,8 @@
 // while the pause menu itself holds the sound (menuflow.ts sets that one).
 import { FIX } from '../core/fixes.ts';
 import { shared } from '../game/state.ts';
-import { missionRunning } from './engine.ts';
+import { rulesSeen } from '../guide.ts';
+import { missionById, missionRunning } from './engine.ts';
 
 // the silence this module asked for (so it never undoes the pause menu's own)
 let isSilenced = false;
@@ -35,6 +36,23 @@ export function syncInstructionSilence(): void {
 export const missionWaitsForCards = (): boolean => FIX.advlessons2 && missionRunning()
   && !!(shared.rulesPending || shared.guidePending) && !!shared.renderer?.flying;
 
+/** @returns whether this player gets walkthrough cards at all (?rules, automation) */
+const wantsCards = (): boolean => shared.settings.rules === '1'
+  || (shared.settings.rules !== '0' && !navigator.webdriver);
+
+/**
+ * The cards a session opens with. ?advlessons2: a mission's whole deck the first time, its goal
+ * card alone at every start and RETRY after that; any other event as asked.
+ * @param kind the event's rules key, or null
+ * @param isAsked the event's own cards are due (not seen yet, or forced)
+ * @returns the rules key to queue, or null
+ */
+export function openingCards(kind: string | null, isAsked: boolean): string | null {
+  if (!kind || !FIX.advlessons2 || !missionById(kind)) return isAsked ? kind : null;
+  if (!wantsCards()) return null;
+  return rulesSeen(kind) ? kind + 'goal' : kind;
+}
+
 /**
  * The cards a restarted mission brings up again: with ?advlessons2 its goal card alone; as before,
  * the driving tests' whole deck (?tcmissions2). None when the cards are off for this player.
@@ -43,9 +61,7 @@ export const missionWaitsForCards = (): boolean => FIX.advlessons2 && missionRun
  */
 export function restartCards(mission: { id: string; lent?: boolean; advanced?: boolean }):
   string | null {
-  const setting = shared.settings.rules;
-  const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
-  if (!wantsCards) return null;
+  if (!wantsCards()) return null;
   if (FIX.advlessons2) return mission.id + 'goal';
   return FIX.tcmissions2 && !mission.lent && !mission.advanced ? mission.id : null;
 }
