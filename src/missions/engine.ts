@@ -18,7 +18,7 @@ import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
-import { SKID_MARK, STOP_MARK, beginLesson, clearLesson, endLesson, stepAdvanced } from './advancedglue.ts';
+import { beginLesson, clearLesson, endLesson, stepAdvanced } from './advancedglue.ts';
 import type { LessonId, LessonState } from './advanced.ts';
 import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, stepArdsCones }
   from './ardscones.ts';
@@ -484,16 +484,6 @@ function stepLessonRun(active: Run, dt: number): MissionWhy | null {
   const lesson = active.lesson;
   if (!lesson) return null;
   stepAdvanced(lesson, dt);
-  if (lesson.id === 'adv1') {
-    if (lesson.mem.caught === 1 && lesson.mem.savedA !== 1) {
-      lesson.mem.savedA = 1;
-      recordPass(SKID_MARK);
-    }
-    if (lesson.mem.stopped === 1 && lesson.mem.savedB !== 1) {
-      lesson.mem.savedB = 1;
-      recordPass(STOP_MARK);
-    }
-  }
   return lesson.fail ? 'lesson' : null;
 }
 

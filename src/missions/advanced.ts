@@ -51,11 +51,12 @@ export const PLACE = {
   // the drift ring on the dry apron of the coned course (x 24..194, y 84..150): an island of 8
   // cones round the centre, a fence of 12, the lane between them (radius R); dry ground all through
   drift: { x: 165, y: 117, rIn: 10, rOut: 22, R: 16, nIn: 8, nOut: 12 },
-  // the wet stop runs SOUTH down the pan's access road (x -100, dry, from y 4 to 48) onto the pan (its
-  // edge is y 55): the car starts at rest at the top, 54 m of dry run before the line (the AE86 needs
-  // 28 m to 45 km/h, measured: tools/scratch/advrunup.mjs); the line, the marker cone, the barrier
-  // and its five cones' x
-  stop: { x: -100, startY: 4, lineY: 58, markerY: 78, barrierY: 100, barrierXs: [-106, -103, -100, -97, -94] },
+  // the wet stop runs SOUTH down the pan's access road (x -100, dry, from y 4 to 48) onto the pan
+  // (its edge is y 55): the car starts at rest at the top, 54 m of dry run before the line (the
+  // AE86 needs 28 m to 45 km/h, measured: tools/scratch/advrunup.mjs); the line, the marker cone,
+  // the barrier and its five cones' x
+  stop: { x: -100, startY: 4, lineY: 58, markerY: 78, barrierY: 100,
+    barrierXs: [-106, -103, -100, -97, -94] },
   // the dark parked car (a north-kerb bay of Park Street, nose east), its length along the road
   dark: { x: 135.1, y: 57.6, lenM: 3.62 },
 };
@@ -84,7 +85,7 @@ export interface LessonState {
 /**
  * @param lessonId the lesson
  * @param ticked the skid lesson's two parts already ticked in the save (the slide, the stop)
- * @returns a fresh state, its first cue the lesson's opening (the part still to do for the skid one)
+ * @returns a fresh state, its first cue the opening (the part still to do, for the skid lesson)
  */
 export function newLesson(lessonId: LessonId, ticked: { slide?: boolean; stop?: boolean } = {}):
   LessonState {
@@ -184,13 +185,19 @@ function stepSlide(state: LessonState, sample: LessonSample, slip: number, speed
     cue(state, mem.stopped === 1 ? 'advAll' : 'advLine');
   } else if (slideS >= NUM.SKID_LONG_S) {
     fail(state, mem.peak >= NUM.SPIN_RAD ? 'spin' : 'notcaught');
-  } else if (mem.started === 1 && held(state, 'stall', speed < NUM.SPIN_MPS, sample.dt) >= 1) {
+  } else forgetStall(state, speed, sample.dt);
+}
+
+/** A slide that ended with the car standing is forgotten (it was not a slide to catch). */
+function forgetStall(state: LessonState, speed: number, dt: number): void {
+  const { mem } = state;
+  if (mem.started === 1 && held(state, 'stall', speed < NUM.SPIN_MPS, dt) >= 1) {
     mem.started = 0;
     mem.peak = 0;
   }
 }
 
-/** Crossing the line south down the stop's lane: the signal, or a word to go round and come faster. */
+/** Crossing the line south down the lane: the signal, or a word to go round and come faster. */
 function stepStopLine(state: LessonState, sample: LessonSample, speed: number): void {
   const { stop } = PLACE, { mem } = state;
   const wasNorth = (mem.lastY ?? sample.y) < stop.lineY;

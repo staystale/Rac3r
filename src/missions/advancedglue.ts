@@ -3,7 +3,7 @@
 // cues to the instructor (instructorglue.ts) and tells the engine how the lesson stands.
 import { game } from '../game/state.ts';
 import { headlightsWanted } from '../world/daylight.ts';
-import { storyStore } from '../story/store.ts';
+import { recordPass, storyStore } from '../story/store.ts';
 import { INSTRUCTOR_LINES } from './instructorlines.ts';
 import type { CueIdea } from './instructorlines.ts';
 import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
@@ -92,6 +92,20 @@ function sampleNow(dt: number): LessonSample {
     isDark: headlightsWanted(), knocked: knockedFlags() };
 }
 
+/** The skid lesson's two parts are written into the save as soon as each is ticked (once each). */
+function keepParts(state: LessonState): void {
+  const { mem } = state;
+  if (state.id !== 'adv1') return;
+  if (mem.caught === 1 && mem.savedA !== 1) {
+    mem.savedA = 1;
+    recordPass(SKID_MARK);
+  }
+  if (mem.stopped === 1 && mem.savedB !== 1) {
+    mem.savedB = 1;
+    recordPass(STOP_MARK);
+  }
+}
+
 /**
  * One sim step of a lesson.
  * @param state the lesson
@@ -99,6 +113,7 @@ function sampleNow(dt: number): LessonSample {
  */
 export function stepAdvanced(state: LessonState, dt: number): void {
   stepLesson(state, sampleNow(dt));
+  keepParts(state);
   stepLessonVoice(state.cues, dt);
   state.cues = [];
 }

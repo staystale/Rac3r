@@ -20,22 +20,29 @@ Each is a test drive of its own lent car (nothing kept), a mission of the engine
 The result says what is ticked, what is not and why, and one tip that follows from what went wrong;
 the next try opens with the same tip (a second miss in a row adds "THIS TAKES A FEW GOES").
 
-1. SKID CONTROL. The wet skid pan, Truenoh AE86 (rear drive, no aids). Part 1, CATCH A SLIDE: a
-   slide of 15 deg or more at over 18 km/h, then the nose back under 6 deg for 0.5 s while moving;
-   a nose 70 deg off for 0.4 s is a spin (no tick). Saved when caught (mark adv1a), so a retry
-   starts at the stop. Part 2, THE WET STOP: through the painted line at over 40 km/h the
-   instructor says BRAKE NOW; the pedal over half within 1.0 s, round the marker cone, stopped
-   short of the five-cone barrier; a cone knocked, a late pedal or going through fails. The AE86
-   has no ABS: lock the fronts and it will not steer, so let go to steer (the tip). Real-road tips:
-   brake firmly, steer, if the wheels lock let go; wet roads need at least double the gap (a road
-   rule: the game's own wet stop is 1.4 times the dry).
+1. SKID CONTROL. The wet skid pan and the dry road that leads to it, Truenoh AE86 (rear drive, no ABS). The
+   car starts AT REST at the top of the pan's access road (x -100, y 4, nose south). Two parts, either first,
+   both ticked is the lesson (each part ticked is kept in the save, adv1a the slide, adv1b the stop).
+   THE WET STOP: the road is dry for 51 m (the AE86 needs 28 m from rest to 45 km/h on dry ground, measured by
+   tools/scratch/advrunup.mjs; on puddle it needs 85 m, so the run must be on the road); the painted line is
+   at y 58, just inside the pan's edge (y 55), 54 m of run. Through the line at over 40 km/h and the
+   instructor says BRAKE NOW; the pedal over half within 1.0 s, round the marker cone (y 78), stopped short of
+   the five-cone barrier (y 100). Through the line too slowly is no fail: the instructor says TOO SLOW,
+   GO ROUND AND DOWN THE ROAD AGAIN, and the run goes on (tested from rest with controls only, including
+   reversing up the road). A cone knocked, a late pedal or going through fails. CATCH A SLIDE: anywhere on the
+   pan: a slide of 15 deg or more at over 18 km/h, then the nose back under 6 deg for 0.5 s while moving; a
+   nose 70 deg off for 0.4 s is a spin. Braking for the stop does not count as a slide. If the slide comes
+   first the instructor says UP THE ROAD, TURN ROUND, THEN DOWN THROUGH THE LINE. The AE86 has no ABS:
+   lock the fronts and it will not steer, so let go to steer (the tip). Road tips: brake firmly, steer,
+   if the wheels lock let go; wet roads need at least double the gap (a road rule: the game's own wet stop is
+   1.4 times the dry).
 2. HANDBRAKE TURNS. The dry apron, AE86. Pull the handbrake (input over half, over 22 km/h),
    the heading turns 140 to 270 deg and the car moves back the way it came at over 11 km/h within
    9 s of the pull. A turn over 270 deg (spun) or stalling part way: no tick. Tip: the handbrake
    locks the REAR wheels; on a real road that is a skid, so counter-steer and ease the throttle.
 3. DRIFT CONTROL. The DRY apron of the coned course (ring centre 165,117), Nissun Sylvya S13 (stock, no
    aids), an island of 8 cones (radius 10) and a fence of 12 (radius 22), the lane between at radius 16.
-   (Not the pan: see "The ground" below.) A slide (15 deg or more, over 30 km/h) held in ONE chain
+   (Not the pan: see "The ground" below.) From rest at its own start, the S13 on the ring's east point. A slide (15 deg or more, over 30 km/h) held in ONE chain
    of at least 4 s (links of 0.6 s as `driftScore`), under slide for at least 60 % of the time
    since it began, round the island 300 deg, at most 5 of the 20 cones down, never spun (70 deg
    off the travel at over 3 m/s for 1.5 s, or stalled for 1.5 s). Tips: look where you want to go,
