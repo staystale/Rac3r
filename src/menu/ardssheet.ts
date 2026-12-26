@@ -78,8 +78,9 @@ function startLeg(menu: Menu, leg: ArdsLeg): void {
   autoSave();
   markTried();
   hideMenu(menu);
-  // (a lent car: a test drive on stock levels, nothing it does is kept or billed)
+  // (a lent car: a test drive on the leg's own levels and tyre, nothing it does is kept or billed)
   menu.api.launch(leg.levelId, leg.car, { mission: leg.id, testDrive: true, time: ARDS_HOUR,
+    levels: leg.levels, tyre: leg.tyre,
     ...openTrackOf(leg) });
 }
 
