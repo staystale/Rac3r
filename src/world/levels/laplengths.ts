@@ -50,6 +50,8 @@ export const LAP_METRES: Record<string, number> = {
   'killder': 1966.4,
   'knobhill': 930.5,
   'knobhill-circuit': 988.2,
+  'fudji-drift': 1266.8,
+  'knobhill-drift': 988.2,
   'lemans': 6812.2,
   'les-danglers': 2603.5,
   'lotion-park': 1348.6,

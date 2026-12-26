@@ -468,6 +468,15 @@ export const FIX = {
   // by hand (world/levels/meihan-drift.ts), and SLIDDEN HILL DRIFT, the tarmac of Slidden Hill
   // with scoring zones (world/levels/slidden-drift.ts); off, the track list is as it was
   moredrift: atLoad('moredrift'),
+  // ?hilldrift=1 (owner 12-25: "yes to Knobhill The Hill"): KNOBHILL THE HILL, a drift track on
+  // Knobhill Circuit's own road and ground, its judged section Duffus Dip, Leslie's and Scotsman
+  // (world/levels/knobhill-drift.ts), in the DRIFT category; off, the track list is as it was
+  hilldrift: atLoad('hilldrift'),
+  // ?fudjidrift=1 (owner 12-25: "yes to the part-reversed Fuji"): FUDJI DRIFT REVERSE, a new venue,
+  // a parody of Fuji Speedway's Grand Prix circuit part-reversed as the drift course, from the 300R
+  // through the Hairpin and the 100R to past the Coca-Cola corner (world/levels/fudji-drift.ts), in
+  // the DRIFT category; off, the track list is as it was
+  fudjidrift: atLoad('fudjidrift'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
