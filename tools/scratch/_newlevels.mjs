@@ -26,7 +26,7 @@ const drive = () => page.evaluate(async () => {
 });
 const rows = () => page.evaluate(() => {
   const game = window.__game;
-  return { level: game.level.id, mode: game.mode, own: { x: Math.round(game.car.x), y: Math.round(game.car.y),
+  return { level: game.level.id, mode: game.mode, held: game.startHeld ?? null, qual: !!game.driftQual, own: { x: Math.round(game.car.x), y: Math.round(game.car.y),
       kmh: Math.round(Math.hypot(game.car.vx, game.car.vy) * 3.6) },
     ai: game.ai.map((entry) => ({ car: entry.car.rosterId || entry.car.name, x: Math.round(entry.car.x),
       y: Math.round(entry.car.y), kmh: Math.round(Math.hypot(entry.car.vx, entry.car.vy) * 3.6),
@@ -38,12 +38,14 @@ for (const item of process.env.LIST.split(',')) {
     await page.evaluate(([lv, own, count]) => window.__game.launch(lv, own,
       count ? { ai: Number(count) } : {}), [level, car, ai]);
     await page.waitForTimeout(3000);
-    await drive();
+    // (KEYS=1: the real gas key held, for a run no driver can start)
+    if (process.env.KEYS) await page.keyboard.down('ArrowUp'); else await drive();
     for (let i = 1; i <= 3; i++) {
       await page.waitForTimeout(SECONDS * 1000 / 3);
       console.log(item, i, JSON.stringify(await rows()));
       await page.screenshot({ path: `${OUT}${level}-${car}-${i}.png` });
     }
+    if (process.env.KEYS) await page.keyboard.up('ArrowUp');
   } catch (err) { errors.push(String(err)); console.log('FAILED', item, String(err).slice(0, 300)); }
 }
 console.log('page errors:', errors.length || 'none');
