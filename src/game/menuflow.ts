@@ -285,10 +285,7 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
     runLoading('HOME', [
       { key: 'leave', weight: 0.1, work: begin },
       { key: 'build', weight: 0.7, work: () => enterLevel(homeId) },
-      { key: 'settle', weight: 0.2, work: () => {
-        settleLevel();
-        place();
-      } },
+      { key: 'settle', weight: 0.2, work: () => (settleLevel(), place()) },
     ]);
     return;
   }

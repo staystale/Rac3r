@@ -597,9 +597,9 @@ export const FIX = {
   // (5 % by day, 8-12 % at night); on a road with a hard shoulder a weave may also cross its line
   // by about a metre; off, as it was
   drunk2: atLoad('drunk2'),
-  // ?homeflat=1 (needs ?storyhub=1; docs/specs/home-scenes.md): STORY shows THE FLAT as your home (a
-  // 1960s block with a car park for 16 cars, a caged tyre rack and a lorry bay) in place of the
-  // caravan park, to look at; moving home is not built. Off, the caravan park
+  // ?homeflat=1 (needs ?storyhub=1; docs/specs/home-scenes.md): STORY shows THE
+  // FLAT as your home (a 1960s block with a car park for 16 cars, a caged tyre rack and a lorry
+  // bay) in place of the caravan park, to look at; moving home is not built. Off, the caravan
   homeflat: atLoad('homeflat') && atLoad('storyhub') && atLoad('story'),
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main

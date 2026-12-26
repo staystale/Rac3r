@@ -1,6 +1,6 @@
 // game/hubscene.ts - THE STORY HUB'S VIEW (?storyhub; docs/specs/story-hub.md): the camera is held
 // on your pitch, zoomed out, in the part of the screen the menu does not cover; GARAGE eases in on
-// your vehicle and back. The hub level is the game's own level (world/levels/homes/build.ts), run in
+// your vehicle and back. The hub level is the game's own level (levels/homes/build.ts), run in
 // the menu mode with no driver: the vehicle stands, held (game/sim.ts), engine off. Nothing here
 // runs unless the hub is up (shared.hub).
 import { releaseCar } from '../ai/standing.ts';
