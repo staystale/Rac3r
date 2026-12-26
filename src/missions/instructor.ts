@@ -67,7 +67,7 @@ const COOLDOWN_S: Partial<Record<CueIdea, number>> = { whoa: 12, brakeEarlier: 2
   advSlowDark: 12, advDriftMore: 15, advDriftFar: 10 };
 // who wins when several are wanted: lower first
 const PRIORITY: Partial<Record<CueIdea, number>> = { failContact: 0, failCut: 0, failSlow: 0,
-  failCones: 0, failRoad: 0, cone: 2, start: 0,
+  failCones: 0, failRoad: 0, failReset: 0, cone: 2, start: 0,
   outLap: 1, timedLap: 1, whoa: 1, offTrack: 2, gentle: 3, holdUp: 3, room: 4, brakeEarlier: 4,
   brakeLater: 5, throttle: 6, passed: 6, pace: 7, praise: 9 };
 // the advanced licence's cues (missions/advanced.ts) rank here: before the ordinary advice

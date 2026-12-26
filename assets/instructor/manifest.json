@@ -213,140 +213,16 @@
    "id": "stay-still-for-a-moment-e2594f14"
   },
   {
-   "role": "instructor",
-   "id": "when-you-re-ready-pull-out-of-the-pits-m-ded11a40"
+   "role": "teacher",
+   "id": "signal-right-pull-out-head-east-and-stop-0f55e66a"
   },
   {
-   "role": "instructor",
-   "id": "this-lap-doesn-t-count-learn-the-track-46b21c13"
+   "role": "teacher",
+   "id": "drive-round-the-ring-road-once-keeping-l-b1d1325d"
   },
   {
-   "role": "instructor",
-   "id": "this-one-counts-keep-it-clean-30ddf4fe"
-  },
-  {
-   "role": "instructor",
-   "id": "whoa-easy-slow-down-123da6f9"
-  },
-  {
-   "role": "instructor",
-   "id": "easy-now-too-quick-for-this-one-adaee80f"
-  },
-  {
-   "role": "instructor",
-   "id": "lift-slow-down-68be6155"
-  },
-  {
-   "role": "instructor",
-   "id": "brake-a-bit-earlier-there-6c87f2ac"
-  },
-  {
-   "role": "instructor",
-   "id": "brake-earlier-into-that-one-0423b067"
-  },
-  {
-   "role": "instructor",
-   "id": "you-can-brake-a-bit-later-there-c21d6419"
-  },
-  {
-   "role": "instructor",
-   "id": "carry-more-speed-into-that-one-c6121009"
-  },
-  {
-   "role": "instructor",
-   "id": "come-on-keep-the-pace-up-0b4d39fe"
-  },
-  {
-   "role": "instructor",
-   "id": "quicker-keep-it-moving-d79e21d5"
-  },
-  {
-   "role": "instructor",
-   "id": "keep-the-pace-e68e7788"
-  },
-  {
-   "role": "instructor",
-   "id": "back-on-the-throttle-9f2b578a"
-  },
-  {
-   "role": "instructor",
-   "id": "get-on-the-throttle-43c7ab55"
-  },
-  {
-   "role": "instructor",
-   "id": "gentle-on-the-throttle-e6cbbbc8"
-  },
-  {
-   "role": "instructor",
-   "id": "easy-on-the-throttle-b475a8d9"
-  },
-  {
-   "role": "instructor",
-   "id": "ease-it-back-on-no-rush-7f7473c5"
-  },
-  {
-   "role": "instructor",
-   "id": "back-on-the-track-take-your-time-ac0151c8"
-  },
-  {
-   "role": "instructor",
-   "id": "give-them-room-8b763595"
-  },
-  {
-   "role": "instructor",
-   "id": "do-not-crowd-them-8d7da1c8"
-  },
-  {
-   "role": "instructor",
-   "id": "that-s-it-nice-and-smooth-0f0fb175"
-  },
-  {
-   "role": "instructor",
-   "id": "good-smooth-and-quick-a92ef4e0"
-  },
-  {
-   "role": "instructor",
-   "id": "no-contact-that-lap-s-gone-go-again-7b427dbd"
-  },
-  {
-   "role": "instructor",
-   "id": "you-cut-the-track-there-go-again-81e8bd3c"
-  },
-  {
-   "role": "instructor",
-   "id": "clean-but-a-bit-slow-go-again-810f6b7c"
-  },
-  {
-   "role": "instructor",
-   "id": "too-many-cones-tidy-it-up-and-go-again-5d91e679"
-  },
-  {
-   "role": "instructor",
-   "id": "you-were-off-too-long-go-again-225f76c6"
-  },
-  {
-   "role": "instructor",
-   "id": "mind-the-cones-05fb79d0"
-  },
-  {
-   "role": "instructor",
-   "id": "that-was-a-cone-be-precise-bb5f7e3b"
-  },
-  {
-   "role": "instructor",
-   "id": "nice-move-clean-2a57c196"
-  },
-  {
-   "role": "instructor",
-   "id": "good-overtake-push-on-ec3f7386"
-  },
-  {
-   "role": "instructor",
-   "id": "they-re-holding-you-up-pass-when-it-s-sa-8daf6d9b"
-  },
-  {
-   "role": "instructor",
-   "id": "go-round-them-leave-room-aa9dd27f"
+   "role": "teacher",
+   "id": "weave-the-five-cones-then-stop-in-the-pa-878b520b"
   },
   {
    "role": "instructor",
@@ -739,6 +615,146 @@
   {
    "role": "instructor",
    "id": "you-hit-something-smoother-and-earlier-o-c8dfc830"
+  },
+  {
+   "role": "instructor",
+   "id": "when-you-re-ready-pull-out-of-the-pits-m-ded11a40"
+  },
+  {
+   "role": "instructor",
+   "id": "this-lap-doesn-t-count-learn-the-track-46b21c13"
+  },
+  {
+   "role": "instructor",
+   "id": "this-one-counts-keep-it-clean-30ddf4fe"
+  },
+  {
+   "role": "instructor",
+   "id": "whoa-easy-slow-down-123da6f9"
+  },
+  {
+   "role": "instructor",
+   "id": "easy-now-too-quick-for-this-one-adaee80f"
+  },
+  {
+   "role": "instructor",
+   "id": "lift-slow-down-68be6155"
+  },
+  {
+   "role": "instructor",
+   "id": "brake-a-bit-earlier-there-6c87f2ac"
+  },
+  {
+   "role": "instructor",
+   "id": "brake-earlier-into-that-one-0423b067"
+  },
+  {
+   "role": "instructor",
+   "id": "you-can-brake-a-bit-later-there-c21d6419"
+  },
+  {
+   "role": "instructor",
+   "id": "carry-more-speed-into-that-one-c6121009"
+  },
+  {
+   "role": "instructor",
+   "id": "come-on-keep-the-pace-up-0b4d39fe"
+  },
+  {
+   "role": "instructor",
+   "id": "quicker-keep-it-moving-d79e21d5"
+  },
+  {
+   "role": "instructor",
+   "id": "keep-the-pace-e68e7788"
+  },
+  {
+   "role": "instructor",
+   "id": "back-on-the-throttle-9f2b578a"
+  },
+  {
+   "role": "instructor",
+   "id": "get-on-the-throttle-43c7ab55"
+  },
+  {
+   "role": "instructor",
+   "id": "gentle-on-the-throttle-e6cbbbc8"
+  },
+  {
+   "role": "instructor",
+   "id": "easy-on-the-throttle-b475a8d9"
+  },
+  {
+   "role": "instructor",
+   "id": "ease-it-back-on-no-rush-7f7473c5"
+  },
+  {
+   "role": "instructor",
+   "id": "back-on-the-track-take-your-time-ac0151c8"
+  },
+  {
+   "role": "instructor",
+   "id": "give-them-room-8b763595"
+  },
+  {
+   "role": "instructor",
+   "id": "do-not-crowd-them-8d7da1c8"
+  },
+  {
+   "role": "instructor",
+   "id": "that-s-it-nice-and-smooth-0f0fb175"
+  },
+  {
+   "role": "instructor",
+   "id": "good-smooth-and-quick-a92ef4e0"
+  },
+  {
+   "role": "instructor",
+   "id": "no-contact-that-lap-s-gone-go-again-7b427dbd"
+  },
+  {
+   "role": "instructor",
+   "id": "you-cut-the-track-there-go-again-81e8bd3c"
+  },
+  {
+   "role": "instructor",
+   "id": "clean-but-a-bit-slow-go-again-810f6b7c"
+  },
+  {
+   "role": "instructor",
+   "id": "too-many-cones-tidy-it-up-and-go-again-5d91e679"
+  },
+  {
+   "role": "instructor",
+   "id": "you-were-off-too-long-go-again-225f76c6"
+  },
+  {
+   "role": "instructor",
+   "id": "no-reset-on-the-test-go-again-5d5a19fb"
+  },
+  {
+   "role": "instructor",
+   "id": "mind-the-cones-05fb79d0"
+  },
+  {
+   "role": "instructor",
+   "id": "that-was-a-cone-be-precise-bb5f7e3b"
+  },
+  {
+   "role": "instructor",
+   "id": "nice-move-clean-2a57c196"
+  },
+  {
+   "role": "instructor",
+   "id": "good-overtake-push-on-ec3f7386"
+  },
+  {
+   "role": "instructor",
+   "id": "they-re-holding-you-up-pass-when-it-s-sa-8daf6d9b"
+  },
+  {
+   "role": "instructor",
+   "id": "go-round-them-leave-room-aa9dd27f"
   }
  ]
 }
