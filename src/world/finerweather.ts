@@ -36,7 +36,6 @@ const CACHE_MAX = 2048;
 
 interface Ladder {
   kinds: WeatherKind[];
-  /** each kind's share of the season, 0 .. 1 */
   /** upper edge of each kind's band, 0 .. 1 */
   edges: number[];
 }
