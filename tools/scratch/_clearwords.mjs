@@ -30,8 +30,18 @@ setTimeout(() => { say('TIMEOUT'); process.exit(2); }, 840000);
 
 const press = async (page, text, scope = '#menu button:visible') => {
   await page.locator(scope, { hasText: text }).first().evaluate((el) => el.click(), null,
-    { timeout: 60000 });
+    { timeout: 20000 });
   await page.waitForTimeout(900);
+};
+// a place with its sponsor board has its name in the label, not in its text
+const visit = async (page, text) => {
+  await page.locator('#menu button', { hasText: text }).or(page.getByRole('button',
+    { name: text })).first().click({ timeout: 20000, noWaitAfter: true });
+  await page.waitForTimeout(900);
+};
+const pressLast = async (page) => {
+  await page.locator('#menu .tpn.bot button').last().evaluate((el) => el.click());
+  await page.waitForTimeout(1500);
 };
 const words = (page, sel) => page.evaluate((query) => document.querySelector(query)?.innerText
   ?.replace(/\s+/g, ' ') ?? '', sel);
@@ -68,8 +78,7 @@ async function adverts(page, tag) {
   await press(page, /BUY CARS/);
   for (const [place, name] of [[/DAVE KNOWS/, 'dave'], [/USED FJORDS/, 'fjord'],
     [/PISSTONHEADS/, 'pistons']]) {
-    await press(page, place);
-    await page.waitForTimeout(800);
+    await visit(page, place);
     await shot('advert-' + name);
     say(name, await words(page, '#menu .fcard'));
     if (name === 'fjord') {
@@ -105,12 +114,27 @@ async function tyres(page, tag) {
   await page.waitForTimeout(600);
   await shot('shop-oncar');
   say('on-car stacks', await page.evaluate(() => document.querySelectorAll('.whoncar').length));
-  await press(page, /^BACK|◀/, '#menu .tpn.bot button');
-  await page.waitForTimeout(2000);
+  await pressLast(page);
+  say('back at', await words(page, '.tpn.top'));
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
+    .save.owned.map((car) => car.carId + '=' + (car.set?.tyre ?? '-')).join(','));
   await press(page, /^FIT/, '#menu .tpn.bot button');
   await page.waitForTimeout(1200);
   await shot('rack-after-fit');
+  say('cars before FIT', before);
   say('rack top after FIT', await words(page, '.tpn.top'));
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
+    .save.owned.map((car) => car.carId + '=' + (car.set?.tyre ?? '-')).join(','));
+  say('cars after FIT', after);
+  check('FIT changed the set on the car', before !== after);
+  check('the line follows FIT', !/ALL-SEASON/.test(await words(page, '.tpn.top')
+    .then((text) => text.split('ON YOUR CAR')[1]?.slice(0, 40) ?? 'ALL-SEASON')));
+  await press(page, /^SHOP/, '#menu .tpn.bot button');
+  await page.waitForTimeout(2500);
+  await shot('shop-after-fit');
+  say('shop top after FIT', await words(page, '.tpn.top'));
+  say('on-car stacks after FIT', await page.evaluate(() => document.querySelectorAll('.whoncar')
+    .length));
 }
 
 try {
