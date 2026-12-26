@@ -83,16 +83,16 @@ export interface SymbolPixels { width: number; height: number; colours: string[]
 export function symbolPixels(name: SymbolName): SymbolPixels {
   const grid = GRIDS[name], width = Math.max(...grid.map((row) => row.length)) + 2;
   const height = grid.length + 2;
-  const at = (row: number, column: number): string => {
+  const markAt = (row: number, column: number): string => {
     const mark = grid[row]?.[column];
     return mark && INKS[mark] ? mark : '';
   };
   const colours = Array.from({ length: height }, (unused, y) => Array.from({ length: width },
     (unused2, x) => {
-      const mark = at(y - 1, x - 1);
+      const mark = markAt(y - 1, x - 1);
       if (mark) return INKS[mark];
       const isNear = [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([dy, dx]) =>
-        at(y - 1 + dy, x - 1 + dx));
+        markAt(y - 1 + dy, x - 1 + dx));
       return isNear ? OUTLINE : '';
     }));
   return { width, height, colours };

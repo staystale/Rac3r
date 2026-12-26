@@ -15,7 +15,6 @@ import { addEventTrophy } from './trophy.ts';
 import { RAIN_TINT } from '../render/rain.ts';
 import { FIX } from '../core/fixes.ts';
 import { LEVELS } from '../world/levels/index.ts';
-import { LAP_METRES } from '../world/levels/laplengths.ts';
 import { roundForecasts } from './forecastrows.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
 import type { Menu } from '../menu.ts';
@@ -206,15 +205,15 @@ export function addStopper(panel: HTMLElement, symbol: SymbolName, words: string
  * Lays START over BACK and MORE INFO, so START is always the one big thing in view.
  * @param menu the menu context
  * @param panel the pane
- * @param go the start button's words, action and blocked reason
+ * @param start the start button's words, action and blocked reason
  * @param others BACK and MORE INFO
  */
-export function addClearButtons(menu: Menu, panel: HTMLElement, go: GoWords,
+export function addClearButtons(menu: Menu, panel: HTMLElement, start: GoWords,
   others: { back: () => void; more: () => void; moreWords: string }): void {
   const row = addElement(panel, 'div', '');
   row.style.cssText = 'display:flex;flex-direction:column;gap:10px';
-  addButton(menu, row, go.text, go.run, go.isAsk ? 'cat' : 'go', !!go.blocked && !go.isAsk,
-    go.blocked);
+  const isGrey = !!start.blocked && !start.isAsk;
+  addButton(menu, row, start.text, start.run, start.isAsk ? 'cat' : 'go', isGrey, start.blocked);
   const small = addElement(row, 'div', '');
   small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
   addButton(menu, small, '◀ BACK', others.back);

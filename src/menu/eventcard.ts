@@ -436,8 +436,8 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   addMoneyCells(right, save, event, old);
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);
-  const go = goWords(menu, info, back);
-  addClearButtons(menu, right, go, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+  const start = goWords(menu, info, back);
+  addClearButtons(menu, right, start, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore) });
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
