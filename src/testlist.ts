@@ -14,6 +14,14 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'firstrun', added: '2026-12-26',
+    name: 'The first highway run opens the rest (?firstrun=1)',
+    where: 'Story link + &firstrun=1, a new story: pass the driving licence, then EVENTS',
+    try: 'Only the HIGHWAY RUN is open; track days, grass track, hill climbs, street races and '
+      + 'the ADVANCED LICENCE say REP 5. Finish the run: +5 rep and they open. Quit one: it is '
+      + 'offered again. An old story with runs or results done loses nothing.',
+    wrong: 'Anything open before the run, anything shut after it, an old story with a row shut '
+      + 'that was open, or the run missing after a quit.' },
   { id: 'mph060', added: '2026-12-26',
     name: '0-60 MPH when MPH is picked',
     where: 'Settings: SPEED to MPH; then the GARAGE and the upgrade screens (ENGINE, DRIVETRAIN) '
