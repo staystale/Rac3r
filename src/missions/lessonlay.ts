@@ -18,9 +18,11 @@ export const SKID_LAY = {
  * The handbrake lesson: the gate in the west wall of a coned box on the dry apron. The box is
  * big because the AE86's handbrake turn is: measured at 11 m/s, a half turn with the lock held and
  * the throttle on takes 20 to 25 m on and 20 to 30 m to the side (tools/scratch/_n27dbg.mjs).
+ * It stands on the east part of the apron: the west part has the level's own cone rows (y 100
+ * and y 124 to 131).
  */
 export const BOX_LAY = {
-  startX: 12, y: 117, gateX: 46, gateHalfM: 6, pullX: 58, backX: 100, halfM: 22,
+  startX: 88, y: 120, gateX: 118, gateHalfM: 6, pullX: 130, backX: 172, halfM: 22,
 };
 
 /** The drift lesson's ring (a wider ring than the first lesson's, with more cones). */
