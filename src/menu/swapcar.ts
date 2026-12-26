@@ -15,15 +15,15 @@ export const carNameOf = (car: OwnedCar): string =>
  * Asks whether to take another of your cars, and takes it.
  * @param menu the menu context
  * @param from the car picked now
- * @param to the car that suits
+ * @param other the car that suits
  * @param after draws the card again once it is swapped
  */
-export function askSwapCar(menu: Menu, from: OwnedCar | undefined, to: OwnedCar,
+export function askSwapCar(menu: Menu, from: OwnedCar | undefined, other: OwnedCar,
   after: () => void): void {
   popQuestion(menu, 'WRONG CAR', [(from ? 'YOUR ' + carNameOf(from) + ' CAN\'T RUN IN THIS ONE.'
-    : 'NO CAR PICKED.'), 'YOUR ' + carNameOf(to) + ' CAN.'],
+    : 'NO CAR PICKED.'), 'YOUR ' + carNameOf(other) + ' CAN.'],
   { safe: 'TAKE IT ▶', risky: 'LEAVE IT', onSafe: () => {
-    switchHomeCar(menu, to.carId, to.id);
+    switchHomeCar(menu, other.carId, other.id);
     after();
   }, onRisky: () => undefined });
 }
