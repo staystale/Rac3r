@@ -50,6 +50,38 @@ function chains(id, build) {
   }
   return out;
 }
+// how easily the car breaks loose and is caught on the pan (adv1): round a 12 m circle at 7.5 m/s on the
+// puddle, a throttle stab of the given size for 0.3 s with a little lock, then the catch (the nose
+// pointed where the car goes): the peak slide angle, the seconds to be back under 6 deg, and how far the
+// car strays from the circle's middle
+const { gripCircle } = await import('./advdrivers.mjs');
+function slideTest(id, build, stab) {
+  const car = make(id, build); reset(car, 0, 0, Math.PI / 2); car.surface = PUD;
+  const centre = { x: -12, y: 0 }, lock = car.spec.steerMax || 0.56;
+  let t = 0, kickAt = null, peak = 0, caughtAt = null, stray = 0;
+  while (t < 9) {
+    const speed = Math.hypot(car.vx, car.vy);
+    const co = Math.cos(car.heading), si = Math.sin(car.heading), vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
+    const front = Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)), beta = Math.atan2(vLat, Math.max(1, vLong));
+    let inp;
+    if (kickAt === null && speed < 7.4) inp = gripCircle(car, 7.5, 12, centre, 0.08);
+    else {
+      kickAt ??= t;
+      const since = t - kickAt;
+      inp = since < 0.3 ? { steer: 0.3, throttle: stab } : { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 9 ? 0 : 0.25, brake: speed > 11 ? 0.35 : 0 };
+    }
+    step(car, { steer: inp.steer ?? 0, throttle: inp.throttle ?? 0, brake: inp.brake ?? 0, handbrake: 0 }, dt); t += dt;
+    if (kickAt !== null) {
+      const slip = Math.abs(beta) * 57.3; peak = Math.max(peak, slip);
+      stray = Math.max(stray, Math.abs(Math.hypot(car.x - centre.x, car.y - centre.y) - 12));
+      if (peak > 15 && caughtAt === null && slip < 6 && t - kickAt > 0.5) caughtAt = t - kickAt;
+    }
+  }
+  return `stab ${stab}: peak slide ${peak.toFixed(0)} deg, caught in ${caughtAt === null ? 'never' : caughtAt.toFixed(1) + ' s'}, strays ${stray.toFixed(1)} m`;
+}
+for (const [label, b] of [['stock', null], ['upgraded', LENT_BUILD.adv1]]) {
+  console.log('adv1 slide test, AE86 ' + label + ': ' + [0.3, 0.5, 0.7, 1].map((stab) => slideTest('truenoh-ae86', b, stab)).join(' | '));
+}
 for (const [lesson, build] of Object.entries(LENT_BUILD)) {
   if (lesson === 'adv2') continue;
   const car = ADV_MISSIONS.find((one) => one.id === lesson).car;
