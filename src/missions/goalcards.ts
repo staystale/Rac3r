@@ -1,122 +1,53 @@
 // missions/goalcards.ts - THE GOAL CARD OF EVERY MISSION (?advlessons2): one card for the learner
-// driving tests, the advanced lessons and the ARDS legs: WHAT, PASS IF, then FAILS IF with one line
-// for each thing that really fails that mission (read from its own rules, in the words and with the
-// figures the end sheet uses), then the TIME. The first time a mission is started it comes first,
-// before the walkthrough as it is; a RESTART or a RETRY brings up this card alone (guidepause.ts
-// restartCards), the clock and the car held until it is closed; a RESET shows no card. Every number
-// is read from the tables the rules live in, never typed here.
-import { FIX } from '../core/fixes.ts';
+// driving tests, the advanced lessons and the ARDS legs: the GOAL, what PASSES it, and one short
+// row for each thing that fails it (goalfails.ts, read from the mission's own rules); guidegoal.ts
+// lays it out. The first time a mission is started it comes first, before the walkthrough as it
+// is; a RESTART or a RETRY brings up this card alone (guidepause.ts restartCards), the clock and
+// the car held until it is closed; a RESET shows no card. Every number is read from the tables the
+// rules live in, never typed here.
 import { NUM } from './advanced.ts';
-import type { LessonId } from './advanced.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
 import { ARDS_LEGS, ARDS_MISSIONS, lapText } from './ardsdata.ts';
-import { LESSON_FAILS, MPS_PER_MPH, failText } from './lessoncore.ts';
+import { cardFails } from './goalfails.ts';
+import { MPS_PER_MPH } from './lessoncore.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import type { GuideCard } from '../guide.ts';
+import type { GoalView } from '../guidegoal.ts';
 import type { Mission } from './types.ts';
 
-// km/h in a mile an hour (the sheet's own rounding)
-const KMH_PER_MPH = 1.609;
-// the cone rule at the game's difficulty, registered by missions/ardscones.ts (this file takes no
-// part in the game's state: the guide imports it)
-let coneRule: () => number = () => 0;
-
-/**
- * Registers the rule that says how many cones an ARDS lap may knock.
- * @param rule the rule (cones allowed at the Story difficulty)
- */
-export function registerConeRule(rule: () => number): void {
-  coneRule = rule;
-}
-
-/** One goal: what to do, what passes, the time. The fail lines come from the rules. */
-interface Goal { what: string; pass: string; time: string }
+/** One goal: what to do and what passes. The fails come from the rules. */
+interface Goal { what: string; pass: string }
 
 /** @returns the goals of the learner driving tests, the ARDS legs and the advanced lessons */
 function goals(): Record<string, Goal> {
-  const lineMph = Math.round(NUM.L1_LINE_MPS / MPS_PER_MPH), none = 'NO TIME LIMIT';
+  const lineMph = Math.round(NUM.L1_LINE_MPS / MPS_PER_MPH);
   const out: Record<string, Goal> = {
-    tc1: { what: 'Pull out of the bay, head east and stop in the painted box.',
-      pass: 'the whole car is in the box and still for a second.', time: none },
-    tc2: { what: 'Drive once round the ring road, keeping left.',
-      pass: 'you cross the start line again, keeping to 30 MPH.', time: none },
-    tc3: { what: 'Park nose first in the marked bay, pull out, then reverse into the next bay.',
-      pass: 'each park is inside the lines and still.', time: none },
-    tc4: { what: 'Weave the five cones, then reverse straight into the coned box.',
-      pass: 'no cone down, each passed on the right side, the car in the box.', time: none },
-    tc6: { what: 'Weave the five cones, one side then the other, then stop in the box.',
-      pass: 'no cone down, each passed on the right side, the car in the box.', time: none },
-    tc5: { what: 'Drive the examiner\'s route to the office, following his calls and the signs.',
-      pass: 'you finish the route with a small number of minor faults.', time: none },
-    adv1: { what: 'Brake after the white line, round the cone, stop before the barrier. Then catch '
-      + NUM.L1_CATCHES + ' slides on the pan.',
-    pass: lineMph + ' MPH or more at the line, stopped, ' + NUM.L1_CATCHES + ' slides caught.',
-    time: none },
-    adv2: { what: 'In through the gate, handbrake round, out the same gate. Left first, then '
-      + 'right.', pass: 'both turns done and out nose first.',
-    time: NUM.L2_TIME_S + ' SECONDS FOR BOTH' },
-    adv3: { what: 'Slide the car sideways right round the island of cones.',
-      pass: 'a slide held ' + NUM.DRIFT_CHAIN_S + ' seconds in a row and 300 degrees round.',
-      time: NUM.DRIFT_TIMEOUT_S + ' SECONDS AT MOST' },
-    adv4: { what: 'Drive the lap in the dark and wet to the teacher\'s calls, then stop in the '
-      + 'box.', pass: 'the whole lap done and the car stopped in the box.',
-    time: NUM.L4_TIME_S + ' SECONDS' },
+    tc1: { what: 'Pull out of the bay, then stop in the painted box.',
+      pass: 'The whole car stands still in the box.' },
+    tc2: { what: 'One lap of the ring road, on the left.',
+      pass: 'You cross the start line again.' },
+    tc3: { what: 'Park nose first, pull out, then reverse into the next bay.',
+      pass: 'Both parks are inside the lines.' },
+    tc4: { what: 'Weave the five cones, then reverse into the coned box.',
+      pass: 'The car stands still in the box.' },
+    tc6: { what: 'Weave the five cones, then stop in the box.',
+      pass: 'The car stands still in the box.' },
+    tc5: { what: 'Drive to the office. Follow the examiner\'s calls and the signs.',
+      pass: 'You get there with few faults.' },
+    adv1: { what: 'Brake after the white line, go round the cone, stop before the barrier. Then '
+      + 'catch ' + NUM.L1_CATCHES + ' slides.',
+    pass: lineMph + ' MPH at the line, a full stop, ' + NUM.L1_CATCHES + ' slides caught.' },
+    adv2: { what: 'In through the gate, handbrake round, back out. Left first, then right.',
+      pass: 'Both turns done, out nose first.' },
+    adv3: { what: 'Slide the car right round the island of cones.',
+      pass: 'One slide held for ' + NUM.DRIFT_CHAIN_S + ' seconds, nearly all the way round.' },
+    adv4: { what: 'One lap in the dark and wet. Follow the teacher\'s calls.',
+      pass: 'The lap done, the car stopped in the box.' },
   };
   for (const leg of ARDS_LEGS) {
-    out[leg.id] = { what: 'One clean lap of ' + leg.name + ' in the ' + leg.carName + '.',
-      pass: 'you beat ' + lapText(leg.targetS) + '.', time: 'BEAT ' + lapText(leg.targetS) };
+    out[leg.id] = { what: 'One clean lap of ' + leg.name + '.',
+      pass: 'You beat ' + lapText(leg.targetS) + '.' };
   }
-  return out;
-}
-
-/**
- * One line for each thing that fails a mission, read from its rules and steps.
- * @param mission the mission
- * @returns the lines, in the sheet's words with its figures
- */
-export function failLinesOf(mission: Mission): string[] {
-  if (mission.advanced) {
-    const lessonId = mission.id as LessonId;
-    return Object.keys(LESSON_FAILS[lessonId]).filter((key) => key !== 'reset' || !FIX.licflow)
-      .map((key) => failText(lessonId, key));
-  }
-  const { rules, goal } = mission, out: string[] = [];
-  if (rules.contact) out.push('YOU HIT SOMETHING');
-  if (rules.cones) out.push('YOU KNOCKED A CONE');
-  if (rules.courseCones) out.push('TOO MANY CONES · MAX ' + coneRule());
-  if (goal.kind === 'steps') out.push(...stepFails(goal.steps));
-  if (goal.kind === 'stop') out.push('PAST THE END OF THE BOX');
-  out.push(...limitFails(mission));
-  return out;
-}
-
-/** @returns the fails of the speed, road, track-limit, side and minor-fault rules, and RESET */
-function limitFails(mission: Mission): string[] {
-  const { rules } = mission, out: string[] = [];
-  if (rules.speed) {
-    out.push('OVER ' + Math.round(rules.speed.failKmh / KMH_PER_MPH) + ' MPH · MAX '
-      + rules.speed.graceS + ' S');
-  }
-  if (rules.road) {
-    out.push((rules.road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD') + ' · MAX '
-      + rules.road.graceS + ' S');
-  }
-  if (rules.cuts) out.push('TRACK LIMITS');
-  if (rules.keepLeft) {
-    out.push('YOU DROVE ON THE WRONG SIDE OF THE ROAD · OVER ' + rules.keepLeft.failS + ' S');
-  }
-  if (rules.minors !== undefined) out.push('MINOR FAULTS · FAIL AT ' + rules.minors);
-  if (rules.reset && (!FIX.licflow || mission.lent)) out.push('YOU USED RESET');
-  return out;
-}
-
-/** @returns the fails the steps of a goal carry: a cone on the wrong side, a bay crossed, a gate */
-function stepFails(steps: { kind: string; soft?: boolean; keepOut?: unknown }[]): string[] {
-  const out: string[] = [];
-  if (steps.some((step) => step.kind === 'weave')) out.push('YOU DID NOT WEAVE THE CONES');
-  if (steps.some((step) => step.kind === 'park' && step.keepOut)) out.push('ACROSS THE NEXT BAY');
-  if (steps.some((step) => step.kind === 'park')) out.push('BADLY PARKED');
-  if (steps.some((step) => step.kind === 'gate' && !step.soft)) out.push('YOU MISSED A GATE');
   return out;
 }
 
@@ -128,28 +59,28 @@ export const goalMissions = (): Mission[] => [...TEST_CENTRE_MISSIONS, ...ARDS_M
 export const GOAL_IDS: string[] = goalMissions().map((mission) => mission.id);
 
 /**
- * The goal of a mission as the card's words: WHAT, PASS IF, FAILS IF with a line for each fail,
- * TIME.
+ * What a mission's goal card says.
  * @param missionId the mission
- * @returns the text, or null when it has no goal card
+ * @returns the goal, what passes and the rows that fail, or null when it has no goal card
  */
-export function goalText(missionId: string): string | null {
+export function goalView(missionId: string): GoalView | null {
   const goal = goals()[missionId], mission = goalMissions().find((one) => one.id === missionId);
-  if (!goal || !mission) return null;
-  const minors = mission.rules.minors;
-  const pass = minors === undefined ? goal.pass : 'you finish the route with fewer than ' + minors
-    + ' minor faults.';
-  return ['WHAT: ' + goal.what, 'PASS IF: ' + pass, 'FAILS IF:', ...failLinesOf(mission),
-    'TIME: ' + goal.time].join('\n');
+  return goal && mission ? { ...goal, fails: cardFails(mission) } : null;
 }
+
+/** @returns the card's words as plain text, for a reader that does not draw it */
+const plainWords = (view: GoalView | null): string => (view ? ['GOAL: ' + view.what,
+  'PASS IF: ' + view.pass, 'WHAT FAILS YOU:', ...view.fails.map(({ why, limit }) =>
+    why + (limit ? ' · ' + limit : ''))].join('\n') : '');
 
 /**
  * The goal card of a mission.
  * @param missionId the mission
  * @returns the card (its words are read when it opens)
  */
-export const goalCard = (missionId: string): GuideCard => ({ title: 'THE GOAL',
-  text: () => goalText(missionId) ?? '', target: null });
+export const goalCard = (missionId: string): GuideCard => ({
+  title: 'THE GOAL', text: () => plainWords(goalView(missionId)),
+  goal: () => goalView(missionId), target: null });
 
 /**
  * The decks with the goal cards in: each mission's deck begins with its goal card, and

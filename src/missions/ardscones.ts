@@ -9,7 +9,7 @@ import { querySubtrack } from '../world/tyrewall.ts';
 import { LEVEL } from '../world/state.ts';
 import { game } from '../game/state.ts';
 import { STORY_DIFFS } from '../story/save.ts';
-import { registerConeRule } from './goalcards.ts';
+import { registerConeRule } from './goalfails.ts';
 import { storyStore } from '../story/store.ts';
 import type { RacingLine } from '../ai/types.ts';
 import type { Level } from '../world/types.ts';
