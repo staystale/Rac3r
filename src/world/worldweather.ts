@@ -53,8 +53,27 @@ const REAL_S_PER_HOUR = 3600 / GAME_PER_REAL;
 /** A number dealt 0 .. 1 from a number and a salt (a hash, so neighbours are unrelated). */
 const dealt = (num: number, salt: number): number => hash2d(salt)(num, 0);
 
-/** The spell of a number: its kind, season (0 winter .. 3 autumn) and air range. */
-function spellOf(index: number) {
+/** rain may fall a little below freezing; colder than this it comes down as snow, C */
+const RAIN_LEAST_C = -2;
+/** what each rain comes down as in air colder than that */
+const AS_SNOW: Partial<Record<WeatherKind, WeatherKind>> = { drizzle: 'flurry', rain: 'snow',
+  heavy: 'snow' };
+
+/**
+ * The spell of a number, its rain turned to snow when the middle of it is too cold for rain (one
+ * answer for the whole spell, so the clock, the race and the forecast all say the same).
+ * @param index the spell's number
+ * @returns its kind, season (0 winter .. 3 autumn) and air range
+ */
+function spellOf(index: number): ReturnType<typeof dealtSpell> {
+  const spell = dealtSpell(index), frozen = AS_SNOW[spell.kind];
+  const lengthS = FIX.finerweather ? HOUR_S : SPELL_S;
+  return frozen && moodOf(spell, (index + 0.5) * lengthS).tempC < RAIN_LEAST_C
+    ? { ...spell, kind: frozen } : spell;
+}
+
+/** The spell of a number as dealt: its kind, season (0 winter .. 3 autumn) and air range. */
+function dealtSpell(index: number) {
   if (FIX.finerweather) {
     const hourSeason = calendarAt(index * HOUR_S).season;
     return { kind: finerKindAt(index), season: hourSeason,
@@ -88,7 +107,7 @@ function sunShare(timeS: number): number {
 }
 
 /** What a spell's kind makes of the weather at a time (the race's aimAt and aimTemps rules). */
-function moodOf(spell: ReturnType<typeof spellOf>, timeS: number): WorldWeather {
+function moodOf(spell: ReturnType<typeof dealtSpell>, timeS: number): WorldWeather {
   const spec = KINDS[spell.kind], share = sunShare(timeS);
   const [low, high] = spell.airC, base = low + (high - low) * airUnit(timeS);
   const aim = spec.snow > 0 ? Math.min(0, base + spec.airC)
