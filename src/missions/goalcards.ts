@@ -86,6 +86,13 @@ export function failLinesOf(mission: Mission): string[] {
   if (rules.courseCones) out.push('TOO MANY CONES · MAX ' + coneRule());
   if (goal.kind === 'steps') out.push(...stepFails(goal.steps));
   if (goal.kind === 'stop') out.push('PAST THE END OF THE BOX');
+  out.push(...limitFails(mission));
+  return out;
+}
+
+/** @returns the fails of the speed, road, track-limit, side and minor-fault rules, and RESET */
+function limitFails(mission: Mission): string[] {
+  const { rules } = mission, out: string[] = [];
   if (rules.speed) {
     out.push('OVER ' + Math.round(rules.speed.failKmh / KMH_PER_MPH) + ' MPH · MAX '
       + rules.speed.graceS + ' S');
@@ -152,13 +159,13 @@ export const goalCard = (missionId: string): GuideCard => ({ title: 'THE GOAL',
  */
 export function withGoalCards(decks: Record<string, GuideCard[]>): Record<string, GuideCard[]> {
   const out = { ...decks };
-  for (const id of GOAL_IDS) {
-    const deck = decks[id] ?? [];
+  for (const missionId of GOAL_IDS) {
+    const deck = decks[missionId] ?? [];
     // (a lesson's last card, how it should end, is the goal's PASS IF: it is not said twice)
-    const rest = id.startsWith('adv') ? deck.filter((card) => card.title !== 'HOW IT SHOULD END')
-      : deck;
-    out[id] = [goalCard(id), ...rest];
-    out[id + 'goal'] = [goalCard(id)];
+    const rest = missionId.startsWith('adv')
+      ? deck.filter((card) => card.title !== 'HOW IT SHOULD END') : deck;
+    out[missionId] = [goalCard(missionId), ...rest];
+    out[missionId + 'goal'] = [goalCard(missionId)];
   }
   return out;
 }
