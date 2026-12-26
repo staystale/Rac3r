@@ -370,6 +370,10 @@ if (part !== 'seeds') for (const seed of SEEDS) for (const size of SIZES) {
     for (const way of [1, -1]) {
       await tap(page, way);
       const shots = await film(page);
+      // (FULL=1: the frames where the sheets give way to the tiles, whole)
+      if (env.FULL) shots.filter((shot) => shot.zoom > 0.15 && shot.zoom < 0.32).forEach((shot, at) =>
+        writeFileSync(`${OUT}${TAG}full-${label}-${way > 0 ? 'story' : 'menu'}-${shot.phase}-`
+          + `${(shot.zoom).toFixed(3)}-${at}.jpg`, shot.picture));
       await report(page, `film-${label}-${way > 0 ? 'story' : 'menu'}`);
       await sheets(shots, `${label}-${way > 0 ? 'story' : 'menu'}`);
       await page.waitForTimeout(3000);
