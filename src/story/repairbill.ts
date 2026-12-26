@@ -82,7 +82,8 @@ export function stockPartCost(carId: string): number {
 }
 
 /**
- * The cost of the hurt, in pounds: each part's share of the larger of the stock cost and 40 % of the
+ * The cost of the hurt, in pounds: each part's share of the larger of the stock cost and 40 % of
+ * the
  * price of the car's level of that part (the steps bought above the car's stock level), rounded
  * to £5.
  * @param carId the model
