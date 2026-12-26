@@ -6,8 +6,8 @@
 // wing for the lorry, and stone gates on the long drive out. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
 import { arcPoints } from '../tcgeo.ts';
-import { treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint, rackCage,
-  yardOfBays } from './parts.ts';
+import { edgeSpots, treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint,
+  rackCage, yardOfBays } from './parts.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
@@ -89,9 +89,7 @@ function trees(): Prop[] {
   for (let x = -66; x <= 66; x += 11) near.push([x, -64], [x, 54]);
   for (let y = -54; y <= 44; y += 11) near.push([-70, y], [70, y]);
   for (let x = 36; x <= 52; x += 8) near.push([x, -8.5]);
-  const edge: Point[] = [];
-  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
-  for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);
+  const edge = edgeSpots();
   return treesAt([...near, ...edge], 210, 9);
 }
 

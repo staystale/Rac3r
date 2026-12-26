@@ -5,8 +5,8 @@
 // outer bailey's walled yard holds the tyre rack, the lorry has its bay by the gate, and the
 // private test track runs round the grounds: its near edge is the ring road. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
-import { treesAt, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint, rackCage, roundedLoop,
-  yardOfBays } from './parts.ts';
+import { edgeSpots, treesAt, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint, rackCage,
+  roundedLoop, yardOfBays } from './parts.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
@@ -109,9 +109,7 @@ function trees(): Prop[] {
     near.push([-66, y + 4]);
     if (y !== -44) near.push([66, y]);
   }
-  const edge: Point[] = [];
-  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
-  for (let x = -80; x <= 90; x += 20) edge.push([x, -90], [x, 78]);
+  const edge = edgeSpots(-90);
   return treesAt([...near, ...edge], 250, 8);
 }
 

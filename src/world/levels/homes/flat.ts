@@ -4,8 +4,8 @@
 // store, a lorry bay along the car park's south side that the longest rig fits, a hedge, a side
 // lane to a one-way estate road and the public road, and other blocks round it. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
-import { treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint,
-  rackCage, roundedLoop, yardOfBays } from './parts.ts';
+import { edgeSpots, treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt,
+  lorryPaint, rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import { PASSERS } from './traffic.ts';
@@ -72,9 +72,7 @@ function buildings(): Prop[] {
 function trees(): Prop[] {
   const near: Point[] = [[-17, -27.8], [11, -27.8], [-32, -26], [34, -26], [-45, 8], [48, 8],
     [-30, 33], [-8, 34], [14, 34]];
-  const edge: Point[] = [];
-  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
-  for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);
+  const edge = edgeSpots();
   return treesAt([...near, ...edge], 40);
 }
 

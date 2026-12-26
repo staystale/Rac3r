@@ -170,6 +170,19 @@ export function treesAt(spots: Point[], seed: number, sizeM = 7): Prop[] {
 }
 
 /**
+ * Where the trees of a park's tree line stand: along the floor's west and east edges and its north
+ * and south ones.
+ * @param northY the north line's y, m
+ * @returns the spots, m
+ */
+export function edgeSpots(northY = -80): Point[] {
+  const spots: Point[] = [];
+  for (let y = -76; y <= 76; y += 19) spots.push([-96, y], [106, y]);
+  for (let x = -80; x <= 90; x += 20) spots.push([x, northY], [x, 78]);
+  return spots;
+}
+
+/**
  * The bush spots of a hedge along the sides of a rectangle, with gaps left open.
  * @param box the rectangle, m
  * @param gapM the gap between bushes, m

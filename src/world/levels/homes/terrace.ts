@@ -5,8 +5,8 @@
 // bays for the cars (the street itself is full), a caged tyre rack on a hardstanding at the
 // court's west end and a lorry lay-by at the corner. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
-import { treesAt, bayPaint, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint, rackCage,
-  roundedLoop, yardOfBays } from './parts.ts';
+import { edgeSpots, treesAt, bayPaint, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint,
+  rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import { PASSERS } from './traffic.ts';
@@ -119,9 +119,7 @@ function lamps(): Prop[] {
 function trees(): Prop[] {
   const near: Point[] = [[-43, -8], [43.5, -8], [-44, 36], [44, 36],
     [-60, 36], [60, 36]];
-  const edge: Point[] = [];
-  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
-  for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);
+  const edge = edgeSpots();
   return treesAt([...near, ...edge], 90);
 }
 

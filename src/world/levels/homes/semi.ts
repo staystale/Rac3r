@@ -5,8 +5,8 @@
 // island where the cars park in rows; the tyre rack stands in a fenced side garden; the lorry
 // pulls in on a hardstanding by the next house. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
-import { treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint,
-  rackCage, roundedLoop, yardOfBays } from './parts.ts';
+import { edgeSpots, treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt,
+  lorryPaint, rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import { PASSERS } from './traffic.ts';
@@ -89,9 +89,7 @@ function lamps(): Prop[] {
 function trees(): Prop[] {
   const near: Point[] = [[-33, -22], [30, -14], [-34, 14], [34, 10], [-4, -44], [24, -46],
     [52, -30], [-44, -30]];
-  const edge: Point[] = [];
-  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
-  for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);
+  const edge = edgeSpots();
   return treesAt([...near, ...edge], 130);
 }
 

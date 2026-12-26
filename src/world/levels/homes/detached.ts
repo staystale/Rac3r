@@ -5,8 +5,8 @@
 // tyre shed yard beside the house holds the rack; the lorry has its own gravel bay along the
 // garage side, under a lamp. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
-import { treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint, rackCage,
-  roundedLoop, yardOfBays } from './parts.ts';
+import { edgeSpots, treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint,
+  rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import { PASSERS } from './traffic.ts';
 import type { HomeScene } from './scene.ts';
@@ -79,9 +79,7 @@ function lamps(): Prop[] {
 function trees(): Prop[] {
   const near: Point[] = [[-40, -28], [-40, 28], [-12, 28], [36, -30], [53, 30], [-26, 32],
     [-52, -38], [52, -38], [-52, 38], [52, 38], [82, 20], [-80, -16], [66, -30], [-66, 30]];
-  const edge: Point[] = [];
-  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
-  for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);
+  const edge = edgeSpots();
   return treesAt([...near, ...edge], 170, 8);
 }
 
