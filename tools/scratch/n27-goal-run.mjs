@@ -36,7 +36,7 @@ await page.waitForFunction('window.__game && window.__game.menu', null, { timeou
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 400));
 async function tap(words, wait = 1200) {
-  await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 120000, noWaitAfter: true });
+  await page.locator('#menu button:visible', { hasText: words }).first().dispatchEvent('click', {}, { timeout: 120000 });
   await page.waitForTimeout(wait);
 }
 // the touch controls: GAS (right, low) and the RESET button (top)
