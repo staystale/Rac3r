@@ -25,7 +25,11 @@ page.on('pageerror', (err) => { errors += 1; console.log('PAGE ERROR', String(er
 // (no loading page and not the one-file build: that keeps the game's state to itself)
 await page.goto(`${server.url}/?menu=1&loadscreen=0&bundle=0&flyfields=0&flylive=0&flysharp=0${extraQuery()}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
-await page.waitForTimeout(3000);
+// TAP TO START, as a player does: until then the title covers the game and holds everything
+await page.locator('#bootbar button').click({ timeout: 400000 });
+await page.waitForFunction(() => !document.getElementById('bootbar'), null, { timeout: 60000 });
+console.log('title page tapped away');
+await page.waitForTimeout(1500);
 const tap = async (words, wait = 1500) => {
   await page.locator('#menu button:visible', { hasText: words }).first()
     .dispatchEvent('click', {}, { timeout: 400000 });
