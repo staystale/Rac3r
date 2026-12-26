@@ -173,10 +173,12 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const record = recordOf(save, event.id) as EventRecord, round = record.places.length;
   const seed = dealSeedOf(event.id, record.season, round), venue = event.venues[round];
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
-  const front = FIX.frontrunners ? frontOf(event, record.season) : null;
+  const rules = roundRules(event, venue, record.season, round, record.dealt);
+  const front = FIX.frontrunners ? frontOf(event, record.season, rules.gridSlot as number | undefined)
+    : null;
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
-    ...roundRules(event, venue, record.season, round, record.dealt),
+    ...rules,
     aiTune: tuneOfRound(event, diff, record.dealt, seed, front),
     ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue), time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,

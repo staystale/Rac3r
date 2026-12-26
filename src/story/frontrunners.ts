@@ -20,6 +20,25 @@ import { climbShare } from './careerramp.ts';
 export const frontClimbAt = (rep: number): number => Math.max(0, climbShare(rep) - 1);
 
 
+// you start "near the front" in the first third of the grid
+const NEAR_FRONT = 3;
+
+/**
+ * The rivals' places round your slot: the first one slot ahead of you, then the one beside you
+ * (same row) and those just behind. Rival places count the grid without your slot.
+ * @param player your slot
+ * @param many how many front runners
+ * @param rivals the cars against you
+ * @returns the rival places
+ */
+function aroundSlots(player: number, many: number, rivals: number): number[] {
+  const wanted = [player - 1, player ^ 1];
+  for (let slot = player + 1; slot <= rivals; slot++) wanted.push(slot);
+  const grid = wanted.filter((slot, at) => slot >= 0 && slot <= rivals && slot !== player
+    && wanted.indexOf(slot) === at);
+  return grid.slice(0, many).map((slot) => (slot < player ? slot : slot - 1));
+}
+
 /**
  * How many front runners a field has: 2 in 5 to 9, 3 in 10 to 14, 4 above, 1 below 5.
  * @param count the field's size
@@ -32,9 +51,11 @@ export const frontCountOf = (count: number): number => (count < 5 ? 1 : count < 
  * The front runners of an event's season.
  * @param event the event
  * @param season the season
+ * @param playerSlot your start slot when the grid is dealt by rep (0 = pole): when you start in the
+ * front third the front runners take the slots round you; further back they stay where dealt
  * @returns the places, models and levels, or null for an event with no field
  */
-export function frontOf(event: StoryEvent, season: number): AiFront | null {
+export function frontOf(event: StoryEvent, season: number, playerSlot?: number): AiFront | null {
   if (!event.rivals) return null;
   const seed = dealSeedOf(event.id, season, 0);
   let state = (seed * 48271 + 11) % 2147483647 || 1;
@@ -44,7 +65,9 @@ export function frontOf(event: StoryEvent, season: number): AiFront | null {
     const swap = Math.floor(rnd() * (i + 1));
     [places[i], places[swap]] = [places[swap], places[i]];
   }
-  const slots = places.slice(0, frontCountOf(event.rivals));
+  const many = frontCountOf(event.rivals);
+  const slots = playerSlot !== undefined && playerSlot <= event.rivals / NEAR_FRONT
+    ? aroundSlots(playerSlot, many, event.rivals) : places.slice(0, many);
   const ranked = poolOf(event).slice().sort((one, two) => (kwPerTonneOf(two) ?? 0)
     - (kwPerTonneOf(one) ?? 0));
   const quick = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 3)));

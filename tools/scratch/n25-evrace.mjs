@@ -18,7 +18,7 @@ const { createAIDriver } = await import(process.env.AINEXT ? '../../src/ai/circu
 for (const k of ['SB', 'SG']) if (process.env[k] != null) globalThis['__' + k] = +process.env[k];
 if (process.env.NOATK) globalThis.__NOATK = 1; if (process.env.NOCOV) globalThis.__NOCOV = 1;
 const [lv = 'thruston', carId = 'hatch-rwd', d = '2', nArg = '6', seedArg = '7', lapsArg = '3'] = process.argv.slice(2);
-const N = +nArg, LAPS = +lapsArg, seed = +seedArg;
+let N = +nArg, LAPS = +lapsArg, seed = +seedArg;
 L.setLevel(lv); L.clearWear();
 const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
 import { rampTune } from '../../src/story/careerramp.ts';
@@ -26,6 +26,7 @@ import { tuneOf } from '../../src/ai/tune.ts';
 import { EVENTS, poolOf, specOf } from '../../src/story/events.ts';
 import { dealSeedOf } from '../../src/story/eventrun.ts';
 import { startSlotByRep } from '../../src/story/gridplace.ts';
+import { payoutOf } from '../../src/story/payout.ts';
 import { frontOf, frontClimbAt } from '../../src/story/frontrunners.ts';
 import { frontLevelsFor } from '../../src/game/aiupgrades.ts';
 import { stockLevels, levelMods, faultMods } from '../../src/carlevels.ts';
@@ -35,21 +36,25 @@ import { lcg } from '../../src/core/random.ts';
 // env: EVENT, REP, SEASON, FRONT=1 (?frontrunners) | 0 (today), PLAYER=new|decent|quick, PCAR=stock|top, PCARID
 const EV = EVENTS.find((e) => e.id === process.env.EVENT), REP = +(process.env.REP || 0), SEASON = +(process.env.SEASON || 0);
 const FRONT_ON = process.env.FRONT === '1', PLAYER = process.env.PLAYER || 'decent', PCARID = process.env.PCARID || 'pugoat-106';
+const PERSONA_SEED = 4;   // a fixed persona (balanced) for every stand-in: the three differ only by their difficulty
 const RIV = N - 1, PDIFF = { new: 1, decent: 2, quick: 4 }[PLAYER];
 const pool = poolOf(EV).filter((c) => roadIdOf(c) !== roadIdOf(PCARID)), rnd0 = lcg(seed >>> 0);
 let ids = []; while (ids.length < RIV) { const deck = pool.slice(); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd0() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } ids.push(...deck); } ids = ids.slice(0, RIV);
-const front = FRONT_ON ? frontOf(EV, SEASON) : null;
+const PSLOT = startSlotByRep('lower', REP, RIV, seed);
+const front = FRONT_ON ? frontOf(EV, SEASON, process.env.NOAROUND ? undefined : PSLOT) : null;
 if (front) { const quick = front.quick.filter((c) => roadIdOf(c) !== roadIdOf(PCARID)); front.slots.forEach((slot, o) => { if (quick.length && slot < RIV) ids[slot] = quick[front.pick[o] % quick.length]; }); }
 let tune = rampTune(+d, REP, seed, 0, FRONT_ON);
 if (front) { const kinds = []; front.slots.forEach((s2) => { kinds[s2] = { ceiling: frontClimbAt(REP) }; }); tune = { ...tune, kinds }; }
-const PSLOT = startSlotByRep('lower', REP, RIV, seed), spec = specOf(EV);
+const spec = specOf(EV);
 const field = [];
 const slotsFor = Array.from({ length: N }, (_, i) => i).filter((i) => i !== PSLOT);   // grid slots the rivals take, in order
 const make = (carId, levels) => { const car = makeCar(carId); if (levels) { Object.assign(car.mods, levelMods(carId, levels)); Object.assign(car.mods, faultMods(levels)); } return car; };
-for (let g = 0; g < N; g++) {
-  const isP = g === PSLOT, j = slotsFor.indexOf(g);
-  const carId = isP ? PCARID : ids[j];
-  const levels = isP ? (process.env.PCAR === 'top' && spec ? { ...stockLevels(carId), engine: spec.engine.top, body: spec.body.top } : null)
+// SOLO=front: the first front runner alone (own car, levels, traits); SOLO=frontcar: its car and levels, driven by the stand-in; SOLO=stock|top: the stand-in's own car
+const SOLO = process.env.SOLO, FJ = front ? front.slots[0] : 0;
+for (let g = 0; g < (SOLO ? 1 : N); g++) {
+  const isP = SOLO ? SOLO !== 'front' : g === PSLOT, j = SOLO ? FJ : slotsFor.indexOf(g);
+  const carId = SOLO === 'stock' || SOLO === 'top' ? PCARID : isP ? (SOLO ? ids[j] : PCARID) : ids[j];
+  const levels = SOLO === 'front' || SOLO === 'frontcar' ? frontLevelsFor(front, carId, seed, j) : isP ? ((process.env.PCAR === 'top' || SOLO === 'top') && spec ? { ...stockLevels(carId), engine: spec.engine.top, body: spec.body.top } : null)
     : (front ? frontLevelsFor(front, carId, seed, j) : null);
   const car = make(carId, levels); car.spec = { ...car.spec, id: carId + '#' + (g + 1) };
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));
@@ -57,10 +62,11 @@ for (let g = 0; g < N; g++) {
   const d0 = NEW ? L.querySubtrack(sub, sp.x, sp.y).trackDist : total - 15;
   if (offLap) { const ch = Math.cos(sp.heading), sh = Math.sin(sp.heading); reset(car, sp.x - ch * bk - sh * side, sp.y - sh * bk + ch * side, sp.heading); }
   else { const p = L.onTrack(sub, ((d0 - bk) % total + total) % total, side, {}); reset(car, p.x, p.y, p.rot); }
-  const traits = isP ? aiTraits(PDIFF, 0, 1, seed, tuneOf(PDIFF)) : aiTraits(+d, j, RIV, seed, tune);
-  const role = isP ? 'player' : front && front.slots.includes(j) ? 'front' : 'rest';
+  const traits = isP ? aiTraits(PDIFF, 0, 1, PERSONA_SEED, tuneOf(PDIFF)) : aiTraits(+d, j, RIV, seed, tune);
+  const role = isP || SOLO ? 'player' : front && front.slots.includes(j) ? 'front' : 'rest';
   field.push({ role, car, drv: (() => { const dv = createAIDriver(L.LEVEL, traits); car.mods.power *= dv.traits.power ?? 1; return dv; })(), prog: null, lastQ: null, laps: [], tl: 0, stuck: 0, resets: 0, off: 0 });
 }
+if (SOLO) N = 1;
 // PUT-BACKS as the game's (game/ai.ts aiReset, behind): RESET_BACK m behind where the car was last
 // on the road, out of any stretch under the track, on the road's edge on its side, nose turned back
 // toward the road (the middle of RESET_ANG: no Math.random, the run stays repeatable), stepped back
@@ -146,4 +152,4 @@ for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${f.drv.tr
 
 { const pl = field.find((f) => f.role === 'player'), place = 1 + field.filter((f) => f !== pl && f.fin !== undefined).length;
   const med = (fs) => { const a = fs.flatMap((f) => f.laps).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
-  console.log('JSON ' + JSON.stringify({ place, fin: pl.fin ?? null, pLap: med([pl]), frontLap: med(field.filter((f) => f.role === 'front')), restLap: med(field.filter((f) => f.role === 'rest')), passes, contactPerCar: events * 2 / N, incidents: inc.off + inc.spin + inc.hit + inc.reset, noseTail: kinds.noseTail, side: kinds.side, pslot: PSLOT, nfront: front ? front.slots.length : 0 })); }
+  console.log('JSON ' + JSON.stringify({ place, fin: pl.fin ?? null, pLap: med([pl]), frontLap: med(field.filter((f) => f.role === 'front')), restLap: med(field.filter((f) => f.role === 'rest')), passes, contactPerCar: events * 2 / N, incidents: inc.off + inc.spin + inc.hit + inc.reset, noseTail: kinds.noseTail, side: kinds.side, pslot: PSLOT, prize: payoutOf(REP, N).ladder[place - 1] ?? 0, frontSlots: front ? front.slots.join(',') : '', nfront: front ? front.slots.length : 0 })); }
