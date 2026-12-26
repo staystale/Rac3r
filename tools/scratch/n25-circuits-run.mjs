@@ -97,10 +97,6 @@ await shot('list-middle-rep' + REP);
 await scrollTo('bottom');
 await shot('list-bottom-rep' + REP);
 if (process.env.LIST) {
-  const ladder = MORE_CIRCUITS.find((each) => each.ladder);
-  await tap(new RegExp(ladder.name));
-  console.log('GREYED CARD:', await text());
-  await shot('greyed-card-rep' + REP);
   console.log('page errors:', errors.length);
   await browser.close(); server.stop(); process.exit(0);
 }
