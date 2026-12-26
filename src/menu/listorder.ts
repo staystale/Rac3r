@@ -27,7 +27,7 @@ const TRACK_SECTIONS: Record<string, TrackSection[]> = {
       'hockenheim', 'imola', 'mugello', 'yasmarina', 'albertpark', 'monza', 'suzuka', 'spa',
       'moanaco'] },
   ],
-  world: [{ name: '', ids: ['bathurst', 'lemans', 'nordschlep'] }],
+  world: [{ name: '', ids: ['lagunaseca', 'bathurst', 'lemans', 'nordschlep'] }],
   rally: [
     { name: 'LOCAL RALLIES', ids: ['sweaty-lamb', 'killder'] },
     { name: 'PAIRS-DAKKAR', ids: ['dakar-1', 'dakar-2', 'dakar-3', 'dakar-4', 'dakar-5',

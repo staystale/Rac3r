@@ -291,6 +291,15 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A barrier or building on the road, a ring or cones off the inside of a bend, a car '
       + 'stuck at the same spot every run, the rest of the circuit open to drive onto, anything '
       + 'different with the switch off.' },
+  { id: 'lagunaseca', added: '2026-12-26', name: 'Laguna Seka circuit (?lagunaseca=1)',
+    where: 'Test link + &lagunaseca=1: TRACK SELECT, WORLD CIRCUITS: Laguna Seka',
+    try: 'The real anticlockwise lap, 1.8 km. Climb to the top after Turn 6, then the Corkscrew: '
+      + 'a blind crest, the car goes light at the top, then it drops 9 m over the left-right. '
+      + 'Then the long fall of the Rainey Curve to the line. Drive it on slicks and on a '
+      + 'rally car; race the AI three laps.',
+    wrong: 'The car flying off the Corkscrew crest, no feeling of the drop, a barrier or prop on '
+      + 'the road, AI cars stuck or off the track at the Corkscrew, anything different with the '
+      + 'switch off.' },
   { id: 'tyrescreens', added: '2026-12-25', name: 'The new tyre screens (?tyrescreens=1)',
     where: 'Story link + &tyrescreens=1: GARAGE, TYRE RACK or BUY TYRES; Test: GARAGE, TYRES',
     try: 'Top: figures and nine grip bars. Middle: your home (Test: a garage floor). Bottom: '
