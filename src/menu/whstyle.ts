@@ -6,7 +6,8 @@
 const WAREHOUSE_CSS = `
 #menu .whbox { position: fixed; left: 0; right: 0; z-index: 1; pointer-events: auto;
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
-  background: #2c2a31; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+  background: #2c2a31; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 #menu .whbox::-webkit-scrollbar { display: none; }
 #menu .whcontent { position: relative; }
 #menu .whtile { position: absolute; left: 0; image-rendering: pixelated; pointer-events: none; }
