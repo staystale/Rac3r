@@ -11,6 +11,7 @@ import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
+import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isLocked } from '../story/runcosts.ts';
@@ -212,6 +213,7 @@ export function addRow(box: HTMLElement, name: string, value: string): HTMLEleme
  */
 export function addRounds(box: HTMLElement, event: StoryEvent, record: EventRecord,
   isMore: boolean): void {
+  const forecasts = roundForecasts(event, record);
   event.venues.forEach((venueId, index) => {
     const length = LAP_METRES[venueId], laps = roundLaps(event, venueId);
     const done = index < record.places.length, place = record.places[index];
@@ -221,9 +223,15 @@ export function addRounds(box: HTMLElement, event: StoryEvent, record: EventReco
     const where = venueName(venueId) + (isMore ? size : '');
     const points = isMore ? ' · ' + record.pts[index] + ' PTS' : '';
     const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + points
-      : index === record.places.length ? ' · NEXT' : '';
+      : index === record.places.length && !forecasts.length ? ' · NEXT' : '';
+    if (forecasts.length) {
+      addRoundRow(box, 'R' + (index + 1), where + result,
+        done ? undefined : forecasts[index - record.places.length]);
+      return;
+    }
     addRow(box, 'ROUND ' + (index + 1), where + result);
   });
+  addForecastLine(box, forecasts);
 }
 
 /**

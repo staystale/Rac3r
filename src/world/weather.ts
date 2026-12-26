@@ -24,7 +24,10 @@ import type { WorldWeather } from "./worldweather.ts";
 export const WET_BANDS = 10;
 
 /** What the sky is doing. */
-export type WeatherKind = 'dry' | 'rain' | 'heavy' | 'snow' | 'hot' | 'superhot';
+export type WeatherKind = 'dry' | 'rain' | 'heavy' | 'snow' | 'hot' | 'superhot' | 'drizzle'
+  | 'flurry';
+/** The kinds a season deals (the light kinds, drizzle and flurry, are the world's finer steps). */
+export type OddsKind = Exclude<WeatherKind, 'drizzle' | 'flurry'>;
 /** The event setup's choice: follow the season (changes in the race), or a fixed weather. */
 export type WeatherMode = 'season' | 'dry' | 'hot' | 'superhot' | 'rain' | 'heavy' | 'snow';
 
@@ -58,7 +61,7 @@ export const SEASON_NAMES = ['WINTER', 'SPRING', 'SUMMER', 'AUTUMN'];
 
 // The chance of each kind of weather per season, and the air temperature range (C): a British
 // year - wet, mild winters with some snow; hot spells only in summer.
-const SEASONS: { chance: Record<WeatherKind, number>; airC: [number, number] }[] = [
+const SEASONS: { chance: Record<OddsKind, number>; airC: [number, number] }[] = [
   { chance: { dry: 0.40, rain: 0.25, heavy: 0.10, snow: 0.25, hot: 0, superhot: 0 }, airC: [1, 8] },
   { chance: { dry: 0.50, rain: 0.28, heavy: 0.10, snow: 0.02, hot: 0.10, superhot: 0 },
     airC: [8, 16] },
@@ -75,7 +78,7 @@ const SEASONS: { chance: Record<WeatherKind, number>; airC: [number, number] }[]
 // warm (Mediterranean,
 // California, Florida): mild wet winters, hot dry summers; alpine: the north's, colder, with snow
 // (a June day at Pikes Peak: mostly dry and mild, snow rare at the top).
-type Row = { chance: Record<WeatherKind, number>; airC: [number, number] };
+type Row = { chance: Record<OddsKind, number>; airC: [number, number] };
 const row = (dry: number, rain: number, heavy: number, snow: number, hot: number, superhot: number,
   airC: [number, number]): Row => ({ chance: { dry, rain, heavy, snow, hot, superhot }, airC });
 const CLIMATE_ROWS: Partial<Record<Climate, Row[]>> = {
@@ -104,6 +107,10 @@ export const KINDS: Record<WeatherKind,
   snow: { rain: 0, snow: 0.7, airC: -6, sunC: 0 },
   hot: { rain: 0, snow: 0, airC: 6, sunC: 14 },
   superhot: { rain: 0, snow: 0, airC: 12, sunC: 20 },
+  // the light steps of the world's finer ladder (worldweather.ts, ?finerweather): a drizzle soaks
+  // the ground to 0.75 in two game hours, a flurry is a thin snow
+  drizzle: { rain: 0.12, snow: 0, airC: -1, sunC: 2 },
+  flurry: { rain: 0, snow: 0.3, airC: -4, sunC: 0 },
 };
 
 // WINTER COLD (owner: a dry winter day can freeze; ice melts slower than snow): winter air
@@ -153,7 +160,7 @@ export function seasonOdds(season: number, isSnowy: boolean, climate: Climate = 
   const snowK = climate === 'alpine' && local === 2 ? 1 : SNOWY_SNOW_K;
   const biased = { ...chance, snow: chance.snow * snowK };
   const total = Object.values(biased).reduce((sum, share) => sum + share, 0);
-  for (const kind of Object.keys(biased) as WeatherKind[]) biased[kind] /= total;
+  for (const kind of Object.keys(biased) as OddsKind[]) biased[kind] /= total;
   const coldAirC: [number, number] = [airC[0] + SNOWY_AIR_C, airC[1] + SNOWY_AIR_C];
   return { chance: biased, airC: coldAirC };
 }
@@ -291,7 +298,7 @@ export function wetStep(): number {
 function dealKind(season: number): WeatherKind {
   const { chance } = seasonOdds(season, !!RUN.plan?.snowy);
   let roll = RUN.random();
-  for (const kind of Object.keys(chance) as WeatherKind[]) {
+  for (const kind of Object.keys(chance) as OddsKind[]) {
     roll -= chance[kind];
     if (roll < 0) return kind;
   }
@@ -305,7 +312,7 @@ function aimAt(kind: WeatherKind): void {
   RUN.targetRain = spec.rain;
   RUN.targetSnow = spec.snow;
   // snow needs freezing air; a hot day is hot whatever the season (chosen in winter too)
-  RUN.airAimC = kind === 'snow' ? Math.min(0, RUN.baseAirC + spec.airC)
+  RUN.airAimC = KINDS[kind].snow > 0 ? Math.min(0, RUN.baseAirC + spec.airC)
     : Math.max(HOT_AIR_MIN_C[kind] ?? -50, RUN.baseAirC + spec.airC);
   const lowSun = WEATHER.season === 0 && hasWinter(levelClimate()) && !HOT_AIR_MIN_C[kind];
   RUN.sunTrackC = spec.sunC * (lowSun ? WINTER_SUN : 1);
@@ -407,7 +414,7 @@ function newsOf(was: WeatherKind, next: WeatherKind): { text: string; good: bool
   if (KINDS[next].rain > KINDS[was].rain) {
     return { text: next === 'heavy' ? 'HEAVY RAIN' : 'RAIN STARTING', good: false };
   }
-  if (next === 'snow') return { text: 'SNOW FALLING', good: false };
+  if (KINDS[next].snow > KINDS[was].snow) return { text: 'SNOW FALLING', good: false };
   if (KINDS[was].rain > 0 && KINDS[next].rain === 0) return { text: 'RAIN STOPPING', good: true };
   if (KINDS[next].sunC > KINDS[was].sunC + 4) return { text: 'HOT TRACK', good: false };
   return null;
@@ -480,7 +487,7 @@ function localSeasonName(climate: Climate, season: number): string {
 export function seasonForecast(season: number, isSnowy = false, climate: Climate = levelClimate()):
   string {
   const { chance, airC } = seasonOdds(season, isSnowy, climate);
-  const pct = (kinds: WeatherKind[]) =>
+  const pct = (kinds: OddsKind[]) =>
     Math.round(100 * kinds.reduce((sum, kind) => sum + chance[kind], 0));
   const parts = [`DRY ${pct(['dry'])}%`, `RAIN ${pct(['rain', 'heavy'])}%`];
   if (chance.snow) parts.push(`SNOW ${pct(['snow'])}%`);

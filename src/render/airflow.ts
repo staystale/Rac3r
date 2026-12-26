@@ -21,7 +21,7 @@ import type { Puff } from './types.ts';
 
 const SPREAD = 2.4, SETTLE = 2.6;
 const WIND_BY_KIND: Record<string, number> = { dry: 1.4, hot: 0.9, superhot: 0.6, rain: 2.6,
-  heavy: 4, snow: 2.2 };
+  heavy: 4, snow: 2.2, drizzle: 1.8, flurry: 1.8 };
 const GUST = 0.3, GUST_RATE = 0.35;
 const STIR_BACK = 9, STIR_SHARE = 0.55, STIR_PULL = 3.5, STIR_PUSH = 3.5, STIR_FROM_V = 3;
 const AIR_FROM_GROW = 0.9, AIR_MIN = 0.15;

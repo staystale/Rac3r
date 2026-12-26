@@ -353,6 +353,17 @@ export const FIX = {
   // and follows it as the clock runs. Abroad venues and Test mode keep their own; off, nothing
   // changes
   worldweather: atLoad('worldweather') && atLoad('story'),
+  // ?finerweather=1 (needs ?worldweather=1): the world's weather moves every game hour on a
+  // ladder (superhot, hot, dry, drizzle, rain, heavy; winter's snow: dry, flurry, snow) a step at
+  // a time, always through a light rain or snow on the way to wet, with the seasons' shares
+  // unchanged (world/finerweather.ts); off, the spells of six game hours as before
+  finerweather: atLoad('finerweather') && atLoad('worldweather') && atLoad('story'),
+  // ?eventforecast=1 (needs ?worldweather=1 and ?storyevents=1): each round of an event card and
+  // the between-rounds card says the chance of rain or snow (and how heavy) when it would start,
+  // and one line says what the rounds ahead look like; honest (story/forecast.ts: a signal that
+  // tells the truth with a share that falls the further ahead it looks); off, nothing changes
+  eventforecast: atLoad('eventforecast') && atLoad('worldweather') && atLoad('storyevents')
+    && atLoad('story'),
   // ?careerramp=1 (owner 12-23 career difficulty ramp): a road driver whose pace is under its
   // difficulty's (traits.paceCeil, set by the ramp only) has its speed plan held to a share of
   // what a car reaches on the open road (ai/driverPedals.ts roadPaceCap), so a beginner field is

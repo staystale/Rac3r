@@ -17,7 +17,10 @@ const AREA_REF = 330 * 360;
 const FALL_PER_S = 1.6, STREAK_PX = 5, SLANT = 0.35;
 // s a splash shows; art px across
 const SPLASH_S = 0.16, SPLASH_PX = 1;
-const DROP_COLOUR = 'rgba(205,218,238,0.42)';
+const RAIN_RGB = '205,218,238';
+/** The colour of rain, solid (the menus tint a wet round with it). */
+export const RAIN_TINT = 'rgb(' + RAIN_RGB + ')';
+const DROP_COLOUR = 'rgba(' + RAIN_RGB + ',0.42)';
 const SPLASH_COLOUR = 'rgba(215,226,242,0.5)';
 // SNOW: flakes at a blizzard (snow 1), screen heights a second they fall (slow, drifting side to
 // side), how far they drift (fraction of the view) and how fast they sway (rad/s)
