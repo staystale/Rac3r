@@ -761,4 +761,9 @@ export const FIX = {
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
   cars27: atLoad('cars27'),
+  // ?damagelook=1 (owner 12-26; with ?storycosts=1): a Story car that owes repairs LOOKS damaged at
+  // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
+  // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
+  // much you are short (menu/shortbutton.ts); off, the car looks new and REPAIR is greyed
+  damagelook: atLoad('damagelook'),
 };

@@ -71,6 +71,9 @@ import { MAX_AI } from './core/settings.ts';
 import { levelsOf } from './carlevels.ts';
 import { looksOf } from './upgradelooks.ts';
 import { levelsStoreOf } from './menu/storycars.ts';
+import { wearLook } from './hurtwear.ts';
+import type { HurtLook } from './story/hurtlook.ts';
+import type { RenderCar } from './render/types.ts';
 // the boot bar: the bundle is evaluated, the world is next (game/bootbar.ts)
 await bootStage('world');
 // build the world, in this order: the hand-made levels (load.ts), then the levels added after them
@@ -304,6 +307,21 @@ function garageSpec(carId: string, livery: Parameters<typeof applyLivery>[1]) {
     ? (levelsStoreOf(shared.menu.profile) || {})[carId] : undefined));
   return spec;
 }
+/**
+ * A car of the garage wearing the damage it shows there (?damagelook), for its pictures.
+ * @param carId the model
+ * @param livery its paint
+ * @param hurt the damage (none: no car, its clean picture is used)
+ * @returns the car, or undefined
+ */
+function hurtCar(carId: string, livery: Parameters<typeof applyLivery>[1],
+  hurt?: HurtLook | null) {
+  if (!hurt) return undefined;
+  const car = makeCar(carId);
+  car.spec = garageSpec(carId, livery);
+  wearLook(car, hurt);
+  return car as unknown as RenderCar;
+}
 await bootStage('menu');
 shared.menu = shared.MENU
   ? createMenu({ thumbs: paintThumbs, launch,
@@ -324,9 +342,11 @@ shared.menu = shared.MENU
       carsOnScreen: homeCarsOnScreen,
       up: () => !!shared.hub && LEVEL.id === 'storyhub',
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
-      carSide: (carId, livery, flank) => shared.renderer.sideView(garageSpec(carId, livery), flank),
-      carSprite: (x, livery, wheels) => (typeof x === 'string'
-        ? shared.renderer.pixelCarWithWheels(garageSpec(x, livery ?? null)) : wheels
+      carSide: (carId, livery, flank, hurt) => shared.renderer.sideView(garageSpec(carId, livery),
+        flank, hurtCar(carId, livery, hurt)),
+      carSprite: (x, livery, wheels, hurt) => (typeof x === 'string'
+        ? shared.renderer.pixelCarWithWheels(garageSpec(x, livery ?? null),
+          hurtCar(x, livery ?? null, hurt)) : wheels
           ? shared.renderer.pixelCarWithWheels(x) : shared.renderer.pixelCar(x))! }) : null;
 // the long-grass textures (~115 ms on the phone) now, while loading, not in a frame of the menu -
 // or of the level a link opens straight into (?menu=0: the idle warm-up painted one in a frame

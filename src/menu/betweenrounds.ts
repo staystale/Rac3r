@@ -5,7 +5,7 @@
 // card while a series is under way (menu/storyhome.ts), so these are the only ways on. Built from
 // the series card's own rows (eventcard.ts), the tyre screen, the stat sections and the menu's
 // question pop-up; nothing is a second version of any of them.
-import { addButton, addElement, lockButton } from './widgets.ts';
+import { addButton, addElement } from './widgets.ts';
 import { carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { addStatSections } from './statsections.ts';
 import { showUpgrades } from './upgrades.ts';
@@ -15,7 +15,9 @@ import { addRounds, addRow, addStanding, startRound, suitableCars } from './even
 import { roundForecasts } from './forecastrows.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
 import { MENU_COL } from './palette.ts';
-import { switchHomeCar } from './storycars.ts';
+import { standHomeCars, switchHomeCar } from './storycars.ts';
+import { markRepair } from './garagerepair.ts';
+import { FIX } from '../core/fixes.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
@@ -162,10 +164,13 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   }
   if (car && isLocked(car)) {
     const owed = car.owed ?? 0, repair = addButton(menu, grid, 'REPAIR ' + pounds(owed), () => {
-      if (repairOwed(save, car)) autoSave();
+      if (repairOwed(save, car)) {
+        autoSave();
+        if (FIX.damagelook) standHomeCars(menu);
+      }
       ways.again();
     }, 'go');
-    lockButton(repair, save.money < owed);
+    markRepair(repair, owed - save.money);
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
   if (!(car && isLocked(car)) && columns === 2) bail.style.gridColumn = '1 / -1';
