@@ -214,7 +214,7 @@ export function forecastLine(rounds: RoundForecast[]): string {
   const heavy = rounds.filter((one) => one.kind === 'heavy').length;
   if (Math.max(...chances) < 0.35) return 'STAYING DRY';
   const risky = chances.filter((chance) => chance >= RISKY_AT).length;
-  if (risky < 2 && wet === 0) return 'MOSTLY DRY';
+  if ((risky < 2 && wet === 0) || rainRows + snowRows === 0) return 'MOSTLY DRY';
   if (rainRows > 0 && snowRows > 0) return 'RAIN AND SNOW, ON AND OFF';
   if (wet >= Math.ceil(count * 0.6) && wet >= 2) {
     if (heavy * 2 >= wet && word === 'RAIN') return 'HEAVY SPELLS';

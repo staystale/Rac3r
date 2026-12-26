@@ -117,24 +117,39 @@ async function inSession() {
     && !document.querySelector('#menu')?.innerText, null, { timeout: 180000 }).catch(() => {});
   await page.waitForTimeout(3500);
 }
+// MOMENTS=name:gameSeconds,... : the clock is set, then the card is built again (the forecast is
+// read when a card is built)
+const MOMENTS = (process.env.MOMENTS || 'now:0').split(',').map((one) => one.split(':'));
+const setClock = (nowS) => nowS && page.evaluate(async (time) => {
+  const { CLOCK } = await import('/src/world/clock.ts');
+  CLOCK.globalS = time;
+}, Number(nowS));
+const eventRegex = new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 await tap(/^STORY$/);
 await page.waitForTimeout(PRESET ? 8000 : 1500);
-if (PRESET) {
-  console.log('BETWEEN:', await text());
-  await shot('b1-between');
-} else {
+if (!PRESET) {
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(3500);
   await tap(/^EVENTS/);
   await page.locator('#menu button:visible').filter({ has: page.locator('.nm', { hasText: GROUP }) })
     .first().click({ timeout: 30000, noWaitAfter: true });
   await page.waitForTimeout(1200);
-  await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  console.log('CARD:', await text());
-  await shot('c1-card');
-  await tap(/MORE INFO/, 1200);
-  console.log('MORE:', await text());
-  await shot('c2-more');
+  await tap(eventRegex);
+}
+for (const [name, nowS] of MOMENTS) {
+  if (PRESET) {
+    await tap(/UPGRADE/, 800);
+    await setClock(nowS);
+    await tap(/BACK TO THE SERIES/, 1200);
+    console.log(name, 'BETWEEN:', await text());
+    await shot(name + '-between');
+  } else {
+    await tap(/BACK/, 800);
+    await setClock(nowS);
+    await tap(eventRegex, 1200);
+    console.log(name, 'CARD:', await text());
+    await shot(name + '-card');
+  }
 }
 console.log('page errors:', errors.length);
 await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);
