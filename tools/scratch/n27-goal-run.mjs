@@ -18,7 +18,7 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: ['driving'],
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: { engine: 3, body: 3,
-    suspension: 3, drivetrain: 3, quality: 8 } }], done: ['tc5', 'hw-first'], tried: true,
+    suspension: 3, drivetrain: 3, quality: 8 } }], done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc6', 'tc5', 'hw-first'], tried: true,
   started: true, market: { seed: 4242, bought: [], saved: [] } };
 const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
