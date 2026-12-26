@@ -183,8 +183,8 @@ if (ONLY.includes('adv3')) {
 await tap(/DRIFT CONTROL/, 500);
 await inSession();
 console.log('TITLE', await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerTitle()));
-await rollOnRing();
 await drive('adv3', 'slide');
+await rollOnRing();
 await watch('adv3b');
 console.log('SHEET adv3 slide', await text());
 await shot('adv3-slide-sheet');
@@ -201,9 +201,8 @@ await page.evaluate(() => { const game = window.__game; window.__hits = []; let 
   const tick = () => { const c = game.car; if ((c.dmgHits || 0) !== was) { was = c.dmgHits || 0; window.__hits.push([c.x.toFixed(1), c.y.toFixed(1), Math.hypot(c.vx, c.vy).toFixed(1), c._hitKind, was].join(' ')); }
     if (window.__hits.length < 5) requestAnimationFrame(tick); }; tick(); });
 console.log('START adv1', await page.evaluate(() => { const c = window.__game.car; return [c.x, c.y, c.heading, c.vx, c.vy, c.dmgHits].join(' '); }));
-await rollOnPan();
-console.log('HITS before drive', JSON.stringify(await page.evaluate(() => window.__hits)));
 await drive('adv1', 'slide');
+await rollOnPan();
 console.log('SKID slide caught:', await waitCaught(), 'HITS', JSON.stringify(await page.evaluate(() => window.__hits)));
 await rollAtLine();
 await drive('adv1', 'stop');
