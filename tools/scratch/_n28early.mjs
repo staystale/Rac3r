@@ -133,7 +133,7 @@ if (mode === 'lists') {
     await page.context().close();
   }
 } else {
-  const [, , group, name, carId, tuned] = process.argv;
+  const [, , , group, name, carId, tuned] = process.argv;
   const size = { width: 390, height: 660 };
   const page = await hubPage(size, saveOf(50, carId, tuned ? TUNED : STOCK));
   await tap(page, /^EVENTS/);
