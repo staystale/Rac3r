@@ -1,7 +1,8 @@
 # The must-have list
 
 Tracks and cars a player would expect, or would open the game to drive, that are not in it yet.
-IDEAS ONLY, for spare time: the owner picks, nothing here is agreed unless it says so. Checked
+The TOP PICKS are liked by the owner (12-26; no Top Gear test track): small batches in spare time,
+asking which first. The NEXT lists are ideas only. Checked
 against the roster and the track lists on 12-26. Real names here; parody names when built.
 Strike an entry when it is built.
 
@@ -10,10 +11,9 @@ Strike an entry when it is built.
 2. A JAPANESE MOUNTAIN PASS (Haruna, "Akina" in Initial D): downhill hairpins, for the Truenoh
    AE86, the RX-Sevven and the Sylvyas we already have. Suits drifting and street races.
 3. TOKYO EXPRESSWAY AT NIGHT (the Shuto C1 loop): tunnels, traffic, tuned cars.
-4. TOP GEAR TEST TRACK (Dunsfold): short, flat, every British player knows it; one car, one lap.
-5. GOODWOOD HILL (Festival of Speed): hay bales, the flint wall. A sixth British hill climb.
-6. STELVIO PASS: 48 hairpins.
-7. ISLE OF MAN, in stages (already on the overnight list of 12-13).
+4. GOODWOOD HILL (Festival of Speed): hay bales, the flint wall. A sixth British hill climb.
+5. STELVIO PASS: 48 hairpins.
+6. ISLE OF MAN, in stages (already on the overnight list of 12-13).
 
 ## Tracks: next
 - MACAU (street circuit: a flat-out seafront, then a wall-lined maze)
