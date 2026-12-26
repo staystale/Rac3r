@@ -100,6 +100,7 @@ const checks = [
   // (the places to buy a car: same seed same adverts, never empty, prices in range, who sells what)
   ["buy cars", "tools/buycarscheck.mjs", []],
   ["rep scale", "tools/repscalecheck.mjs", []],
+  ["paint prices", "tools/paintcheck.mjs", []],
   // (every Story event has its own trophy with its number: a new event with none fails)
   ["trophy set", "tools/trophycheck.mjs", [], { STORYEVENTS: "1", STORY: "1" }],
   ["more circuits", "tools/circuitrowscheck.mjs", []],

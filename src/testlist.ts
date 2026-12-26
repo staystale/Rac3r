@@ -14,10 +14,16 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
+    where: 'Story, GARAGE, PAINT and RIMS',
+    try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',
+    wrong: 'A free respray in Story, a TRY button there, paying for a colour already on the car, '
+      + 'or Test mode asking for money.' },
   { id: 'repladder', added: '2026-12-26', name: 'The slower ladder (?repladder=1)',
     where: 'Story, a fresh career: EVENTS, STREET RACES, HOMES',
     try: 'The ARDS licence opens at 100 rep, bigger events at 350, 500, 600 and up. Do you get '
-      + 'to do most of a step before the next opens? Street races and highway runs give half the rep.',
+      + 'to do most of a step before the next opens? Street races and highway runs give half '
+      + 'the rep.',
     wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
       + 'racing like late ones.' },
   { id: 'roundtyres', added: '2026-12-26',
@@ -143,6 +149,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'night, in rain, both ways up; turn the phone or leave the game in the middle of it.',
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
+      + 'anything different without the switch.' },
+  { id: 'flysharp', added: '2026-12-26', name: 'A sharper Story fly-in (?flysharp=1)',
+    where: 'Test link + the flyfields switches + &flysharp=1: STORY, then MAIN MENU from home',
+    try: 'The same fly as before. Watch the first and last second (the camera nearest the ground): '
+      + 'the ground should stay as fine as the picture you land on, and the whole trip should '
+      + 'move evenly with no slowing down and speeding up.',
+    wrong: 'Soft or blocky ground just before the live ground comes in, a step in the picture '
+      + 'when it does, a line across the ground, a longer trip, a freeze, a slow-motion moment, '
       + 'anything different without the switch.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
@@ -418,6 +432,24 @@ export const TEST_LIST: TestEntry[] = [
       + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
     wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
       + 'follow for a whole race, a rival that drives into you.' },
+  { id: 'advlessons2', added: '2026-12-26', name: 'The advanced lessons, rebuilt (?advlessons2=1)',
+    where: 'Story link + &advlicence=1&advlessons2=1: EVENTS > LICENCES > ADVANCED LICENCE',
+    try: 'Each lesson tells you first, in steps, what to do and how the car should END UP, then '
+      + 'the teacher coaches by what the car does. 1 SKID CONTROL: 40 mph, brake AFTER the white '
+      + 'line, round the cone, stop short of the barrier, then catch two slides. 2 HANDBRAKE '
+      + 'TURNS: in through the gate, spin, out the same gate, left then right, against the '
+      + 'clock. 3 DRIFT CONTROL: a wider ring. 4 NIGHT AND WET: a timed lap of the roads, '
+      + 'turns called early.',
+    wrong: 'Not knowing what to do next, a call too late to act on, two lines over each other, a '
+      + 'lesson you cannot pass, one a lazy driver can pass, a tick for a skill you did not do.' },
+  { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
+    where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
+    try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '
+      + 'driving mission or a lesson, RESET and RESTART put you back at the start, no loading '
+      + 'screen, and say what to do again. The end: PASSED, or NOT PASSED YET with one reason and '
+      + 'one tip; ACCEPT or RETRY. All four lessons: an ADVANCED stamp on your licence card.',
+    wrong: 'A loading screen on RESTART, RESET failing a lesson, a sound still looping under the '
+      + 'end screen, a button off the screen, a symbol over words.' },
   { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
     try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '

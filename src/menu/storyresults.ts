@@ -7,12 +7,15 @@ import { addButton, addElement } from './widgets.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { fmtTime } from '../hud/widgets.ts';
-import { clockText } from '../story/hwbonus.ts';
+import { clockText, gradeOf } from '../story/hwbonus.ts';
 import { stopResultsPulse } from './resultspulse.ts';
 import { showBank } from './storybank.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryCosts } from './menutypes.ts';
 import type { Series, Settlement } from '../story/runcosts.ts';
+
+// the most repairs listed one by one on the bill's line; past it their number is said
+const MENDS_LISTED = 4;
 
 /** Where the buttons go: RETRY (none: not offered), leaving, and this screen again. */
 export interface CostWays { retry: (() => void) | null; leave: () => void; again: () => void }
@@ -33,13 +36,17 @@ function addCostLine(panel: HTMLElement, name: string, value: string, good: bool
 }
 
 /**
- * ?hwbonus: the finish time against the target, and the time bonus when it was earned.
+ * ?hwbonus: the finish time against the target, its grade with the time of the next one up, and
+ * the time bonus when it was earned.
  * @param box the lines
  * @param settled the settlement
  */
 function addTimeLines(box: HTMLElement, settled: Settlement): void {
   addCostLine(box, 'TIME · TARGET ' + clockText(settled.targetS), fmtTime(settled.timeS),
     settled.bonus > 0);
+  const { grade, next, nextS } = gradeOf(settled.timeS, settled.targetS);
+  if (grade) addCostLine(box, 'GRADE' + (next ? ' · BEAT '
+    + clockText(Math.floor(nextS)) + ' FOR ' + next : ''), grade, settled.bonus > 0);
   if (settled.bonus > 0) addCostLine(box, 'TIME BONUS', '+' + pounds(settled.bonus), true);
 }
 
@@ -57,6 +64,14 @@ function addSeriesLines(box: HTMLElement, series: Series): void {
 }
 
 /**
+ * What the repairs are made of, so the sum can be followed: each repair of a few, else how many.
+ * @param mends the cost at each reset and at the end
+ * @returns the words after REPAIRS ('' for one or none)
+ */
+const mendWords = (mends: number[]): string => (mends.length < 2 ? ''
+  : ' · ' + (mends.length <= MENDS_LISTED ? mends.join(' + ') : mends.length + ' CRASHES'));
+
+/**
  * The lines of a settlement: PAID, REPAIRS, FINES, REP, then what is left or what cannot be paid.
  * @param panel the pane
  * @param settled the settlement
@@ -72,8 +87,8 @@ export function addCostLines(panel: HTMLElement, settled: Settlement): void {
   addCostLine(box, 'PAID', pounds(kept) + (settled.loanShare ? ' (LOAN TOOK '
     + pounds(settled.loanShare) + ')' : ''), true);
   if (settled.targetS) addTimeLines(box, settled);
-  addCostLine(box, 'REPAIRS', (settled.repairs ? '-' : '') + pounds(settled.repairs),
-    !settled.repairs);
+  addCostLine(box, 'REPAIRS' + mendWords(settled.mends),
+    (settled.repairs ? '-' : '') + pounds(settled.repairs), !settled.repairs);
   for (const fine of settled.fines) addCostLine(box, 'FINE · ' + fine.what,
     '-' + pounds(fine.amount), false);
   addCostLine(box, 'REP', (settled.rep > 0 ? '+' : '') + settled.rep, settled.rep >= 0);

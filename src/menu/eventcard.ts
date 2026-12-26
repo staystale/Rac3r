@@ -6,6 +6,7 @@
 // round. Nothing is drawn while driving.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
+import { askSwapCar, carNameOf } from './swapcar.ts';
 import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
@@ -107,11 +108,21 @@ function carWords(event: StoryEvent, car: OwnedCar, owned: readonly OwnedCar[]):
  */
 function startReason(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
 string {
-  const other = suitableCars(event, owned).find((each) => !isLocked(each));
-  const suits = !!car && fitsEvent(event, car.carId, car.levels);
-  if (suits || !other) return carReason(event, car);
-  const name = ROSTER.find((each) => each.id === other.carId)?.name ?? other.carId;
-  return 'PICK YOUR ' + name.toUpperCase() + ' IN THE GARAGE';
+  const other = swapFor(event, car, owned);
+  return other ? 'TAP TO TAKE YOUR ' + carNameOf(other) : carReason(event, car);
+}
+
+/**
+ * The car of yours to take instead when the one picked now does not suit an event.
+ * @param event the event
+ * @param car the car picked now
+ * @param owned the cars in the garage
+ * @returns the first that suits and owes nothing (none: the picked one suits, or none does)
+ */
+function swapFor(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
+OwnedCar | undefined {
+  if (car && fitsEvent(event, car.carId, car.levels)) return undefined;
+  return suitableCars(event, owned).find((each) => !isLocked(each));
 }
 
 // the share of the ramp a field is at rep 100 on the plain line (rep / 1000)
@@ -382,9 +393,11 @@ function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): 
   const { save, event, car, record } = info, round = record.places.length;
   const money = cardMoneyOf(save, event);
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
-  const blocked = locked || startReason(event, car, save.owned)
-    || (!money.paid && save.money < money.fee
-    ? 'NEED ' + pounds(money.fee - save.money) : '');
+  const short = !money.paid && save.money < money.fee
+    ? 'NEED ' + pounds(money.fee - save.money) : '';
+  // (only the wrong car stands in the way: a tap offers the right one)
+  const swap = locked || short ? undefined : swapFor(event, car, save.owned);
+  const blocked = locked || startReason(event, car, save.owned) || short;
   if (info.isMore && !isCompactMenu()) {
     addElement(panel, 'div', 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND '
       + 'NEVER HAPPENED. REPAIRS ARE SETTLED WHEN YOU ACCEPT A ROUND; BETWEEN ROUNDS YOU MAY '
@@ -393,6 +406,7 @@ function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): 
   addGoRow(menu, panel, { text: (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
     + 'START ROUND ' + (round + 1) + ' ▶',
   run: () => {
-    if (car) startRound(menu, event, car);
-  }, blocked }, back);
+    if (swap) askSwapCar(menu, car, swap, () => showSeriesCard(menu, event, back, info.isMore));
+    else if (car) startRound(menu, event, car);
+  }, blocked, isAsk: !!swap }, back);
 }

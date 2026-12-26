@@ -65,9 +65,10 @@ export const LADDER_ROUND_SECONDS = 480;
 const ROUND_SPEED_METRES_PER_SECOND = 22, ROUND_SPEED_TOP = 45;
 // at least 3 laps, 2 only where the lap is longer than LONG_LAP_M
 const LAPS_MIN = 3, LAPS_MIN_LONG = 2, LONG_LAP_M = 2500, LAPS_MAX = 30;
-// a grass track round: slow, sliding laps of about half a minute, so few of them early in the
-// career, up to GRASS_LAPS_TOP from GRASS_LAPS_REP rep on
-const GRASS_LAPS = 5, GRASS_LAPS_TOP = 8, GRASS_LAPS_REP = 100;
+// a grass track or stock car round is short laps in a pack, so few of them early in the career:
+// [laps at the start, laps at the top, the point of the career the top comes at]
+const SHORT_LAPS: Partial<Record<EventKind, [number, number, number]>> = {
+  grass: [5, 8, 100], stock: [4, 8, 200] };
 // the series fee: a share of the first-place total that climbs with rep, from the first at rep 0 to
 // the second at FEE_REP_TOP (cheap to enter early, dear late), rounded to MONEY_STEP, at least
 // FEE_MIN
@@ -329,8 +330,9 @@ export function bracketWords(event: StoryEvent): string {
  */
 export function lapsOf(event: StoryEvent, venueId: string): number {
   if (event.kind === 'hill' || event.kind === 'rally') return 1;
-  if (event.kind === 'grass') return GRASS_LAPS + Math.round((GRASS_LAPS_TOP - GRASS_LAPS)
-    * Math.min(1, careerPoint(event.rep) / GRASS_LAPS_REP));
+  const short = SHORT_LAPS[event.kind];
+  if (short) return short[0] + Math.round((short[1] - short[0])
+    * Math.min(1, careerPoint(event.rep) / short[2]));
   const aiLap = event.lapSeconds?.[venueId];
   if (aiLap) return Math.max(LAPS_MIN_LONG, Math.min(LAPS_MAX, Math.round(LADDER_ROUND_SECONDS
     / aiLap)));

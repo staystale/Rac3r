@@ -35,7 +35,7 @@ export interface CueRecord { idea: CueIdea; text: string; fromS: number; untilS:
 /** What the instructor remembers (one run). */
 export interface CueState {
   now: number; acc: number;
-  active: CueRecord | null; gapUntil: number;
+  active: CueRecord | null; gapUntil: number; gapS: number;
   pending: Map<CueIdea, number>;   // idea -> the time its moment is over
   lastSaid: Map<CueIdea, number>; recentTexts: string[];
   log: CueRecord[]; timers: Record<string, number>;
@@ -48,6 +48,11 @@ export interface CueState {
 
 // s of quiet after a cue's time is up before the next may start
 export const QUIET_GAP_S = 5;
+// the rebuilt advanced lessons' (?advlessons2, ideas named les...): a shorter quiet gap, so the
+// next
+// thing is said in time to act on; an idea may be said again after this many s
+export const LESSON_GAP_S = 1;
+const LESSON_COOLDOWN_S = 8;
 // s: the analysis runs this often (the samples between are only summed)
 const TICK_S = 0.1;
 // s a wanted cue waits for the voice and the gap before it is dropped
@@ -107,7 +112,8 @@ const HISTORY_N = 40;
 
 /** @returns a fresh state */
 function newState(fromPits: boolean): CueState {
-  return { now: 0, acc: 0, active: null, gapUntil: 0, pending: new Map(), lastSaid: new Map(),
+  return { now: 0, acc: 0, active: null, gapUntil: 0, gapS: QUIET_GAP_S, pending: new Map(),
+    lastSaid: new Map(),
     recentTexts: [], log: [], timers: {}, paceEma: 1, movingS: 0, ratios: [],
     lastCorner: -1, lastApexIdx: -1, lateIdea: null, praised: 0, praiseTries: 0, passTries: 0,
     lastBadS: -1e9, wasStarted: false, slowSaid: 0, conesSeen: 0,
@@ -122,7 +128,7 @@ interface Tools {
 
 /** The instructor: begin a run, step it, read the line. */
 export interface Instructor {
-  begin: (opts: { fromPits: boolean; result?: CueIdea | null }) => void;
+  begin: (opts: { fromPits: boolean; result?: CueIdea | null; gapS?: number }) => void;
   step: (sample: CueSample) => void;
   line: () => string | null;
   state: () => CueState;
@@ -142,7 +148,9 @@ export function createInstructor(random: () => number, readingS: (text: string) 
   Instructor {
   let state = newState(false);
   const want = (idea: CueIdea): void => {
-    if (!state.pending.has(idea)) state.pending.set(idea, state.now + (TTL_S[idea] ?? 3));
+    if (!state.pending.has(idea)) {
+      state.pending.set(idea, state.now + (TTL_S[idea] ?? (idea.startsWith('les') ? 6 : 3)));
+    }
   };
   const hold = (key: string, isOn: boolean, dt: number): number => {
     state.timers[key] = isOn ? (state.timers[key] ?? 0) + dt : 0;
@@ -166,7 +174,7 @@ export function createInstructor(random: () => number, readingS: (text: string) 
     const shown = state.active;
     if (shown && state.now >= shown.untilS) {
       state.active = null;
-      state.gapUntil = shown.untilS + QUIET_GAP_S;
+      state.gapUntil = shown.untilS + state.gapS;
     }
     dropStale(state);
     if (state.active || state.now < state.gapUntil || !state.pending.size) return;
@@ -179,6 +187,7 @@ export function createInstructor(random: () => number, readingS: (text: string) 
   return {
     begin: (opts) => {
       state = newState(opts.fromPits);
+      state.gapS = opts.gapS ?? QUIET_GAP_S;
       if (opts.fromPits) want('start');
       if (opts.result) state.pending.set(opts.result, 8);
     },
@@ -216,7 +225,8 @@ export function createInstructor(random: () => number, readingS: (text: string) 
 function dropStale(state: CueState): void {
   for (const [idea, until] of state.pending) {
     const saidAt = state.lastSaid.get(idea);
-    const gap = COOLDOWN_S[idea] ?? Infinity;
+    const lessonGap = idea.startsWith('les') ? LESSON_COOLDOWN_S : Infinity;
+    const gap = COOLDOWN_S[idea] ?? lessonGap;
     if (state.now > until || (saidAt !== undefined && state.now - saidAt < gap)) {
       state.pending.delete(idea);
     }

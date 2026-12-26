@@ -66,7 +66,8 @@ export function drawHudHeat(ctx: CanvasRenderingContext2D, game: HudGame, rect: 
 
 /**
  * The BUSTED card (a bust: game/police.ts) as the speed camera's, with a short blue flash:
- * BUSTED, the stars you had, the fine (shown, not charged in TEST MODE).
+ * BUSTED, the stars you had, the fine (shown, not charged in TEST MODE). Let off with a warning
+ * (the first time a Story career is caught): the same card, wider, with the warning's words.
  * @param ctx the HUD context
  * @param game the game (busted)
  * @param width canvas width, px
@@ -87,20 +88,25 @@ export function drawHudBusted(ctx: CanvasRenderingContext2D, game: HudGame, widt
   // under the button row - PHOTOGRAPHED, 844x390 and 390x844: the camera card's places are the
   // minimap's and the distance panel's)
   const fontSize = Math.round(Math.min(width, height) * 0.035),
-    boxWidth = Math.round(fontSize * 11), boxHeight = Math.round(fontSize * 3.6),
+    boxWidth = Math.round(fontSize * (busted.isLetOff ? 15 : 11)),
+    boxHeight = Math.round(fontSize * (busted.isLetOff ? 3.9 : 3.6)),
     land = width > height;
   const x = land ? Math.round(width / 2 - boxWidth / 2) : width - boxWidth - 12;
   const y = land ? BTN_H + 2 * MARGIN : Math.round(columnBottom + MARGIN / 2);
   drawHudPanel(ctx, { x, y, w: boxWidth, h: boxHeight },
     { fill: HUDCOL.cardFillDeep, stroke: COL.blues });
-  drawHudLabel(ctx, 'BUSTED', x + boxWidth / 2, y + fontSize * 0.95,
+  drawHudLabel(ctx, busted.isLetOff ? 'CAUGHT!' : 'BUSTED', x + boxWidth / 2, y + fontSize * 0.95,
     { size: fontSize, weight: 800, align: 'center', col: COL.blues });
-  drawHudLabel(ctx, `PULLED OVER AT ${busted.stars} STAR${busted.stars > 1 ? 'S' : ''}`,
+  const what = busted.isLetOff ? 'WE\'LL LET YOU OFF THIS TIME'
+    : `PULLED OVER AT ${busted.stars} STAR${busted.stars > 1 ? 'S' : ''}`;
+  drawHudLabel(ctx, what,
     x + boxWidth / 2, y + fontSize * 2.05,
     { size: Math.round(fontSize * 0.85), weight: 700, align: 'center', col: HUDCOL.value,
       maxW: boxWidth - 10 });
   const charge = busted.charged ? '' : '  ·  TEST MODE: NOT CHARGED';
-  drawHudLabel(ctx, `FINE -${fineMark()}${busted.fine}` + charge, x + boxWidth / 2,
+  const price = busted.isLetOff ? 'NEXT TIME, IT\'S A FINE'
+    : `FINE -${fineMark()}${busted.fine}` + charge;
+  drawHudLabel(ctx, price, x + boxWidth / 2,
     y + fontSize * 3.0,
     { size: Math.round(fontSize * 0.75), weight: 700, align: 'center', col: HUDCOL.danger,
       maxW: boxWidth - 10 });

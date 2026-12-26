@@ -29,6 +29,7 @@ import { repairedOffer } from '../story/carworth.ts';
 import { bringForward } from '../story/save.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
+import { isLoanOpen } from '../story/loanopen.ts';
 import type { Listing } from '../story/market.ts';
 import type { MarketState, OwnedCar, StorySave } from '../story/save.ts';
 
@@ -135,7 +136,7 @@ export function showSite(menu: Menu, visit: Visit): void {
   const saved = savedOf(market, site);
   const fresh = listingsAt(site.id, market, nowS, careerNow()).filter((listing) =>
     !passed.has(listing.key) && !market.saved.includes(listing.key));
-  const panel = sitePane(menu, site, fresh.length + ' NEW · ' + saved.length + ' SAVED');
+  const panel = sitePane(menu, site, fresh.length + ' TO SEE · ' + saved.length + ' SAVED');
   const buttons = addElement(panel, 'div', '', 'fbtns');
   const again = () => showSite(menu, visit);
   addButton(menu, buttons, leaveWords(visit), leaveAct(visit), 'fb-home');
@@ -265,16 +266,16 @@ function showBuy(menu: Menu, visit: Visit, listing: Listing, back: () => void): 
   sumLine(box, 'PRICE', pounds(listing.price));
   sumLine(box, 'YOU HAVE', pounds(save.money));
   const isGone = nowS >= listing.endS;
-  const shortBy = listing.price - save.money;
+  const shortBy = listing.price - save.money, canLend = FIX.storybank && isLoanOpen(save);
   if (isGone) addElement(panel, 'div', 'THIS ADVERT HAS ENDED: ' + listing.fate + '.', 'fnote');
   else if (shortBy > 0) {
     addElement(panel, 'div', 'YOU NEED ' + pounds(shortBy) + ' MORE. '
-      + (FIX.storybank ? 'BARCLUNKS LOANS CAN LEND IT.' : 'COME BACK WITH MORE MONEY.'), 'fnote');
+      + (canLend ? 'BARCLUNKS LOANS CAN LEND IT.' : 'COME BACK WITH MORE MONEY.'), 'fnote');
   } else sumLine(box, 'YOU PAY ' + pounds(listing.price) + ', YOU HAVE', pounds(-shortBy)
     + ' LEFT', 'big');
   const buttons = addElement(panel, 'div', '', 'fbtns');
   addButton(menu, buttons, '◀ BACK', back, 'fb-home');
-  if (shortBy > 0 && !isGone && FIX.storybank) {
+  if (shortBy > 0 && !isGone && canLend) {
     addButton(menu, buttons, 'BARCLUNKS LOANS ▶', () => showLoans(menu, visit.ways), 'fb-saved');
   }
   const isFull = save.owned.length >= carRoom();

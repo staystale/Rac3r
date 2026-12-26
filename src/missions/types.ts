@@ -159,6 +159,9 @@ export interface Mission {
   lent?: boolean;
   // ?advlicence: a lesson of the advanced licence (the instructor's box and voice; nothing kept)
   advanced?: boolean;
+  // ?advlessons2: the prompt as data: what the lesson wants, a line a step, the last the way the
+  // car should end up (a reset or restart shows it again)
+  brief?: string[];
   next?: string;   // the mission the sheet offers after a pass
   paint: Paint[];   // what the world shows of the goal (added to the level's paint)
 }
@@ -179,4 +182,6 @@ export interface MissionSheet {
   ardsLicence?: boolean;   // the ARDS licence was earned by this pass (?ardstest)
   advancedLicence?: boolean;   // the advanced licence was earned by this pass (?advlicence)
   targetS?: number;   // a timed lap: the time to beat, s
+  // ?licflow: a miss's one reason and one tip, in plain words
+  reason?: string; tip?: string;
 }

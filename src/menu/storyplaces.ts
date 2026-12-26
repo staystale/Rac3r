@@ -18,7 +18,7 @@ import type { Site, SiteGroup } from '../story/sitedata.ts';
 const GROUP_WORDS: [SiteGroup, string][] = [
   ['flogger', 'USED · SWIPE'],
   ['cheap', 'CHEAP DEALERS · USED'],
-  ['main', 'MAIN DEALERS · BRAND NEW'],
+  ['main', 'MAIN DEALERS · NEW + APPROVED USED'],
   ['big', 'BIG DEALERS · BETTER USED'],
   ['race', 'RACE CARS · TUNED · CLASSICS'],
 ];
@@ -62,6 +62,8 @@ function addPlaceRow(menu: Menu, panel: HTMLElement, standing: Standing, open: (
     name.textContent = '';
     name.appendChild(board);
     row.setAttribute('aria-label', site.name);
+    // (a board is 312 px of whole pixels: the row gives it the room)
+    row.style.padding = '8px 4px 8px 8px';
     if (!hasStock) board.classList.add('sgrey');
     return;
   }
@@ -80,7 +82,7 @@ function addPlaceRow(menu: Menu, panel: HTMLElement, standing: Standing, open: (
  */
 export function showPlaces(menu: Menu, ways: HomeWays): void {
   ensurePlacesStyle();
-  const panel = pane(menu);
+  const panel = pane(menu, true);
   addElement(panel, 'h2', 'BUY CARS');
   addElement(panel, 'div', 'PICK A PLACE. EVERY ADVERT HAS A TEST DRIVE.', 'sub');
   const back = () => showPlaces(menu, ways);

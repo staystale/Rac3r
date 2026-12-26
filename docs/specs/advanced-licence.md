@@ -88,14 +88,40 @@ lost it), 4 NIGHT AND WET DRIVE (37 km/h at the lamps' reach, stopped behind the
 rolling start and the drift ring's are set up by the script (the pan and ring are too short to
 build the speed from rest).
 
-## Voice clips (38, voice C)
+## Voice clips (voice C)
 
 The words are in `INSTRUCTOR_LINES` (ideas `adv...` and `brakeNow`), so `node tools/instructorlines.mjs
-instructor` lists them with the rest; the list to record, numbered, is
-`assets/instructor/advanced-todo.json`. The manifest lists only clips that exist: a line with no
-clip is text only, with no error.
+instructor` lists them with the rest; `tools/pacevoice-render.py --lines` records them. The manifest lists
+only clips that exist: a line with no clip is text only, with no error.
 
 ## Open
 
 The CHOICE numbers (the table) want the phone test; the drift chain was set at 4 s because a person
 on a phone has to do it. The robot that proved it is the game's own slide controller.
+
+## The rebuilt lessons (?advlessons2, needs ?advlicence; off = everything above as it was)
+
+Owner 12-26: each lesson says first, simply, in steps, how the car should END UP; the teacher then
+coaches by what the car does (feather the throttle, how to start a drift, POWER POWER, TURN MORE,
+STEER INTO IT MORE, GET THE BACK OUT, COUNTER STEER); never two lines over each other. Code:
+`lessons2.ts` (entry), `lessonskid / lessonbox / lessondrift / lessonnight.ts` (the four PURE readers),
+`lessoncore.ts` (cues, the fail table), `lessonlay.ts` (where things are), `lessonlines.ts` (the words),
+`lessonbrief.ts` (the prompt as data: `Mission.brief`, also the first-time cards, `cards.ts`).
+The numbers are in `NUM` (advanced.ts), those marked L1_ to L4_. Each lesson state is built whole by
+`newLessonTwo()`, so a lesson put back to its start runs as new. Voice: role instructor (voice C).
+
+1. SKID CONTROL: AE86 from rest at the top of the pan's road (x -100, y 4). Measured
+   (tools/scratch/n27-measure.mjs): 40 mph after 56 m on dry road; from 40 mph the stop is 44 m on the
+   puddle, 33 m damp, 30 m dry. So: the white line y 58 (54 m of run), the cone y 82, the barrier y 122
+   (64 m past the line). Brake AFTER the line (before it, over 8 m/s, fails), at least 34 mph at the line,
+   the pedal within 1 s of it, round the cone, stop short of the barrier; then two caught slides.
+2. HANDBRAKE TURNS: a coned box on the dry apron, 12 m gate (x 46), pull line x 58, back x 100, 44 m
+   wide (the AE86's turn is big: measured 20 to 25 m on and 20 to 30 m sideways). In at 21 mph or more,
+   LEFT first then RIGHT, each a turn of 120 to 300 deg and out of the same gate nose first; a turn
+   round outside between; the clock.
+3. DRIFT CONTROL: ring centre (165,117), island r 11 (9 cones), lane r 19, fence r 27 (16 cones), a slide
+   from 40 km/h, 4 s in a row, 300 deg round, 7 of 25 cones may fall.
+4. NIGHT AND WET: 518 m of the Test Centre's roads, left lane: the spine south, left along Park Street
+   (six cones to weave in two places), north up the east side, the east roundabout first exit, west over
+   the hill, the centre roundabout first exit, south to the box. The game's own driver (autodrive on the
+   damp road) does it in 45.3 s; the limit is 1.15 times that.

@@ -14,7 +14,8 @@ mkdirSync(OUT, { recursive: true });
 const tag = `${width}x${height}`;
 const out = (name) => `${OUT}${name}-${tag}.png`;
 const market = { seed: 4242, bought: [], saved: [] };
-const saveWith = (money) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money, rep: 15,
+const saveWith = (money, diff = 'game', rep = 15) => ({ v: 1, backedOut: true,
+  save: { v: 1, diff, money, rep,
   licences: ['driving'], owned: [], done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc5'], tried: true,
   started: true, market } });
 const base = '&story=1&storyhub=1&storybank=1&storymoney=1&flogger=1&menu=1&loadscreen=0&night=0'
@@ -30,7 +31,9 @@ const check = (name, ok) => {
 
 /** Taps the button with these words and lets the screen settle. */
 async function tap(page, words) {
-  await page.locator('#menu button', { hasText: words }).first().click({ timeout: 60000,
+  // (a place with its sponsor board has its name in the label, not in text)
+  await page.locator('#menu button', { hasText: words }).or(page.getByRole('button',
+    { name: words })).first().click({ timeout: 60000,
     noWaitAfter: true });
   await page.waitForTimeout(900);
 }
@@ -57,14 +60,14 @@ async function audit(page, name) {
 }
 
 /** Opens the page with this store and query, and gets to the home. */
-async function openHome(money, query) {
+async function openHome(money, query, diff, rep) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 3 });
   await context.addInitScript((store) => {
     if (!localStorage.getItem('carsim.story.v1')) {
       localStorage.setItem('carsim.story.v1', JSON.stringify(store));
     }
-  }, saveWith(money));
+  }, saveWith(money, diff, rep));
   const page = await context.newPage();
   page.on('pageerror', (err) => {
     errors.push(`${tag}: ${err}`);
@@ -87,7 +90,7 @@ const words = (page) => page.evaluate(() => document.querySelector('#menu .pane'
 /** Opens a place from the list, takes its picture, and says what the advert is. */
 async function visit(page, place, name) {
   await tap(page, place);
-  await page.screenshot({ path: out('site-' + name) });
+  await page.screenshot({ timeout: 120000, path: out('site-' + name) });
   await audit(page, name);
   console.log(name, await words(page));
 }
@@ -97,7 +100,7 @@ async function testDrive(page, name) {
   await page.locator('#menu button', { hasText: /^TEST DRIVE/ }).first().click();
   await page.waitForFunction("window.__game.mode === 'session'", null, { timeout: 120000 });
   await page.waitForTimeout(7000);
-  await page.screenshot({ path: out('drive-' + name) });
+  await page.screenshot({ timeout: 120000, path: out('drive-' + name) });
   const run = await page.evaluate(() => ({ level: window.__game.level.id,
     car: window.__game.car.spec.id }));
   check('test drive ' + name + ': the highway, ' + run.car, run.level === 'highway');
@@ -115,7 +118,7 @@ async function buyOne(page, place, name, before) {
   await tap(page, /BUY CARS/);
   await tap(page, place);
   await tap(page, /^BUY £/);
-  await page.screenshot({ path: out('buy-page-' + name) });
+  await page.screenshot({ timeout: 120000, path: out('buy-page-' + name) });
   await tap(page, /^BUY FOR/);
   await page.waitForTimeout(2500);
   const save = await stored(page);
@@ -127,14 +130,14 @@ async function buyOne(page, place, name, before) {
 
 const { context, page } = await openHome(300000, '&buycars=1');
 await page.waitForTimeout(3500);
-await page.screenshot({ path: out('00-home-buy-cars') });
+await page.screenshot({ timeout: 120000, path: out('00-home-buy-cars') });
 await tap(page, /BUY CARS/);
-await page.screenshot({ path: out('01-places') });
+await page.screenshot({ timeout: 120000, path: out('01-places') });
 await audit(page, 'places');
 console.log(await words(page));
 await page.evaluate(() => document.querySelector('#menu .pane').scrollTo(0, 99999));
 await page.waitForTimeout(400);
-await page.screenshot({ path: out('02-places-end') });
+await page.screenshot({ timeout: 120000, path: out('02-places-end') });
 await page.evaluate(() => document.querySelector('#menu .pane').scrollTo(0, 0));
 // the places with their own sponsor boards: Ron and Dave, one picture each
 for (const [place, name] of [[/ONE CAREFUL OWNER/, 'ron'], [/DAVE KNOWS/, 'dave']]) {
@@ -142,21 +145,17 @@ for (const [place, name] of [[/ONE CAREFUL OWNER/, 'ron'], [/DAVE KNOWS/, 'dave'
   await tap(page, /◀ PLACES/);
 }
 if (walk) {
-  const kinds = [['FLOGGER', 'flogger'], ['DAVE KNOWS', 'dave'], ['BRAND NEW FJORDS', 'fjord'],
-    ['ARNOLD CLUNK', 'clunk'], ['PISSTONHEADS', 'pistons'], ['BRAND NEW CITRONES', 'citrone']];
+  const kinds = [['FLOGGER', 'flogger'], ['DAVE KNOWS', 'dave'], ['USED FJORDS', 'fjord'], ['USED VAXHAULS', 'vaxhaul'],
+    ['USED CITRONES', 'citrone'],
+    ['ARNOLD CLUNK', 'clunk'], ['PISSTONHEADS', 'pistons']];
   for (const [place, name] of kinds) {
-    if (name === 'citrone') {
-      const row = page.locator('#menu button', { hasText: place }).first();
-      check('citrone: greyed, no new cars', await row.isDisabled());
-      continue;
-    }
     await visit(page, new RegExp(place), name);
     if (name === 'dave') {
       await tap(page, /^SAVE$/);
       await tap(page, /^SAVED 1/);
-      await page.screenshot({ path: out('saved-list') });
+      await page.screenshot({ timeout: 120000, path: out('saved-list') });
       await tap(page, /RUST|£/);
-      await page.screenshot({ path: out('saved-advert') });
+      await page.screenshot({ timeout: 120000, path: out('saved-advert') });
       await tap(page, /^BUY £/);
       await tap(page, /^◀ BACK$/);
       await tap(page, /^◀ BACK$/);
@@ -168,19 +167,19 @@ if (walk) {
     check('BACK from ' + name + ' is the list of places', /BUY CARS/.test(await words(page)));
   }
   await tap(page, /SELL YOUR CAR/);
-  await page.screenshot({ path: out('sell-empty') });
+  await page.screenshot({ timeout: 120000, path: out('sell-empty') });
   await tap(page, /BACK TO THE PLACES/);
   await tap(page, /BACK TO THE GARAGE/);
   check('BACK from the places is the home', await page.evaluate(
     () => !!document.querySelector('.hmenu')));
   const first = await buyOne(page, /DAVE KNOWS/, 'dave', 0);
-  await page.screenshot({ path: out('home-after-buy-dave') });
-  const second = await buyOne(page, /BRAND NEW FJORDS/, 'fjord', first.owned.length);
+  await page.screenshot({ timeout: 120000, path: out('home-after-buy-dave') });
+  const second = await buyOne(page, /USED FJORDS/, 'fjord', first.owned.length);
   const newCar = second.owned[second.owned.length - 1];
   console.log('main dealer car', newCar.carId, newCar.condition, JSON.stringify(newCar.levels));
   await tap(page, /BUY CARS/);
   await tap(page, /SELL YOUR CAR/);
-  await page.screenshot({ path: out('sell-two') });
+  await page.screenshot({ timeout: 120000, path: out('sell-two') });
   await tap(page, /BACK TO THE PLACES/);
 }
 await context.close();
@@ -190,7 +189,7 @@ if (walk) {
   await tap(poor.page, /BUY CARS/);
   await tap(poor.page, /PISSTONHEADS/);
   await tap(poor.page, /^BUY £/);
-  await poor.page.screenshot({ path: out('too-dear') });
+  await poor.page.screenshot({ timeout: 120000, path: out('too-dear') });
   const dear = await words(poor.page);
   console.log(dear);
   check('too dear: says what is missing and cannot be bought', /YOU NEED/.test(dear)
@@ -200,22 +199,22 @@ if (walk) {
   await poor.context.close();
 }
 // the start: £1,600, rep 0, no car - the places and FLOGGER
-const start = await openHome(1600, '&buycars=1');
+const start = await openHome(1600, '&buycars=1', 'realish', 0);
 await start.page.waitForTimeout(3000);
 await tap(start.page, /BUY CARS/);
-await start.page.screenshot({ path: out('start-places') });
+await start.page.screenshot({ timeout: 120000, path: out('start-places') });
 console.log('start places', await words(start.page));
 await tap(start.page, /FLOGGER/);
-await start.page.screenshot({ path: out('start-flogger') });
+await start.page.screenshot({ timeout: 120000, path: out('start-flogger') });
 console.log('start flogger', await words(start.page));
 await start.context.close();
 // the screens to put beside: EVENTS, and FLOGGER as it is without ?buycars
 const old = await openHome(300000, '');
 await tap(old.page, /^EVENTS/);
-await old.page.screenshot({ path: out('ref-events') });
+await old.page.screenshot({ timeout: 120000, path: out('ref-events') });
 await tap(old.page, /BACK/);
 await tap(old.page, /^BUY & SELL/);
-await old.page.screenshot({ path: out('ref-flogger') });
+await old.page.screenshot({ timeout: 120000, path: out('ref-flogger') });
 await old.context.close();
 await browser.close();
 server.stop();

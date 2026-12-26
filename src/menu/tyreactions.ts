@@ -5,7 +5,7 @@ import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { storyDay } from '../story/storyday.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { boughtToday, buyPartWorn, todaysStock } from '../story/spum.ts';
-import { buySet, fitFromRack, setValue } from '../story/tyrebuy.ts';
+import { buyFromShop, fitFromRack, setValue } from '../story/tyrebuy.ts';
 import { saveProfile } from './profile.ts';
 import { buyState } from './tyrerack.ts';
 import { onTheCar } from './tyredata.ts';
@@ -95,6 +95,6 @@ export function runAction(context: ActionContext, entry: TyreEntry): boolean {
   const save = context.save!;
   const result = context.mode === 'rack' ? fitFromRack(save, carId, entry.rackIndex!)
     : context.mode === 'used' ? buyPartWorn(save, carId, storyDay(), entry.place!)
-      : buySet(save, carId, entry.tyre);
+      : buyFromShop(save, carId, entry.tyre);
   return result !== null && result !== false;
 }

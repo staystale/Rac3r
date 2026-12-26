@@ -4,11 +4,11 @@
 // seeded dice picks (SEEDS), so a run can be repeated.
 // node tools/scratch/_flyfieldsbench.mjs   env: CPU=4  SIZES=390x844,844x390  SEEDS=3,5  EXTRA=&x=1
 // GPU=1: the machine's own graphics (default: software)
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const CPU = Number(process.env.CPU) || 4, SEEDS = (process.env.SEEDS || '3,5').split(',').map(Number);
 const SIZES = (process.env.SIZES || '390x844,844x390').split(',').map((one) => one.split('x').map(Number));
-const EXTRA = process.env.EXTRA || '';
+const EXTRA = (process.env.EXTRA || '') + extraQuery();
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 const QUERY = '&story=1&storyhub=1&flylive=1&menu=1&loadscreen=0&night=0&hubcar=hatch-rwd&tapgate=0'

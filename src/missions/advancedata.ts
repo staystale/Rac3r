@@ -4,6 +4,9 @@
 // (the hour, the weather) are launch options, ADV_LAUNCH.
 import { ADV_IDS, PLACE } from './advanced.ts';
 import type { LessonId } from './advanced.ts';
+import { FIX } from '../core/fixes.ts';
+import { BOX_LAY, NIGHT_BOX, RING_LAY, SKID_LAY } from './lessonlay.ts';
+import { LESSON_BRIEFS } from './lessonbrief.ts';
 import type { Mission } from './types.ts';
 import type { Paint } from '../world/types.ts';
 import type { WeatherMode } from '../world/weather.ts';
@@ -41,8 +44,33 @@ const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
     rules: { contact: true, reset: true }, hints: [], paint };
 };
 
+// ?advlessons2: the white line the skid lesson brakes after, the line the handbrake is pulled at,
+// and the night lap's stop box (the paint is the level's, laid while the switch is on)
+const WHITE_LINE: Paint = { kind: 'line', x: SKID_LAY.x - 6, y: SKID_LAY.lineY, lw: 0.5, tone: 0.95,
+  pts: [[SKID_LAY.x - 6, SKID_LAY.lineY], [SKID_LAY.x + 6, SKID_LAY.lineY]] };
+const PULL_LINE: Paint = { kind: 'line', x: BOX_LAY.pullX, y: BOX_LAY.y - BOX_LAY.halfM, lw: 0.35,
+  tone: 0.9, pts: [[BOX_LAY.pullX, BOX_LAY.y - BOX_LAY.halfM + 0.5],
+    [BOX_LAY.pullX, BOX_LAY.y + BOX_LAY.halfM - 0.5]] };
+const NIGHT_PAINT: Paint[] = [{ kind: 'box', x: NIGHT_BOX.x, y: NIGHT_BOX.y, w: NIGHT_BOX.wid,
+  h: NIGHT_BOX.len, lw: 0.25, tone: 0.95 },
+{ kind: 'line', x: NIGHT_BOX.x - NIGHT_BOX.wid / 2, y: NIGHT_BOX.y + NIGHT_BOX.len / 2, lw: 0.5,
+  tone: 0.95, pts: [[NIGHT_BOX.x - NIGHT_BOX.wid / 2 - 0.4, NIGHT_BOX.y + NIGHT_BOX.len / 2],
+    [NIGHT_BOX.x + NIGHT_BOX.wid / 2 + 0.4, NIGHT_BOX.y + NIGHT_BOX.len / 2]] }];
+
+/** The rebuilt lessons (?advlessons2) as missions: each with its brief, the prompt as data. */
+const ADV_MISSIONS_TWO: Mission[] = [
+  { ...lessonOf('adv1', 'truenoh-ae86', { x: SKID_LAY.x, y: SKID_LAY.startY,
+    heading: Math.PI / 2 }, [WHITE_LINE]), brief: LESSON_BRIEFS.adv1 },
+  { ...lessonOf('adv2', 'truenoh-ae86', { x: BOX_LAY.startX, y: BOX_LAY.y, heading: 0 },
+    [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
+  { ...lessonOf('adv3', 'drift-s13', { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y,
+    heading: Math.PI / 2 }, []), brief: LESSON_BRIEFS.adv3 },
+  { ...lessonOf('adv4', 'kiya-pickanto', { x: 2, y: 22, heading: Math.PI / 2 }, NIGHT_PAINT),
+    brief: LESSON_BRIEFS.adv4 },
+];
+
 /** The four lessons as missions. */
-export const ADV_MISSIONS: Mission[] = [
+const ADV_MISSIONS_ONE: Mission[] = [
   lessonOf('adv1', 'truenoh-ae86', { x: PLACE.stop.x, y: PLACE.stop.startY, heading: Math.PI / 2 },
     [STOP_LINE]),
   lessonOf('adv2', 'truenoh-ae86', { x: 30, y: 112, heading: 0 }, []),
@@ -50,6 +78,9 @@ export const ADV_MISSIONS: Mission[] = [
     heading: Math.PI / 2 }, []),
   lessonOf('adv4', 'kiya-pickanto', { x: 2, y: 24, heading: Math.PI / 2 }, []),
 ];
+
+/** The four lessons as missions (the rebuilt ones with ?advlessons2). */
+export const ADV_MISSIONS: Mission[] = FIX.advlessons2 ? ADV_MISSIONS_TWO : ADV_MISSIONS_ONE;
 
 /** @returns the lesson of a mission id, or null */
 export const advancedOf = (missionId: string): AdvancedLesson | null =>

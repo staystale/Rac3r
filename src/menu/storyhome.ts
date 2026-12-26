@@ -22,6 +22,7 @@ import { ensureTyreStyle } from './tyrestyle.ts';
 import type { FlickerShape } from './tyreflicker.ts';
 import { activeCarOf, bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShownCar, shownCar,
   storyDress, switchHomeCar } from './storycars.ts';
+import { showLicenceSub } from './licencehub.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
 import { showBetweenRounds } from './betweenrounds.ts';
@@ -88,6 +89,9 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     comeHome(menu, () => {
       if (advert) advert();
       else if (dest === 'licences') showLicences(menu, ways(menu));
+      else if (dest === 'driving' || dest === 'advanced' || dest === 'ards') {
+        showLicenceSub(menu, ways(menu), dest);
+      }
       else if (dest === 'event' && card) {
         openEventCard(menu, card, () => showEvents(menu, ways(menu)), () => renderHome(menu));
       } else renderHome(menu);

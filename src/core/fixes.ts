@@ -243,6 +243,11 @@ export const FIX = {
   // of that land, painted by the game itself, travel over the screen on the compositor while the
   // level changes under them (game/flyfields.ts); off, the live fly as it was
   flyfields: atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?flysharp=1 (needs ?flyfields=1): the fly's ground is as fine as the live tiles just before
+  // they take over (a denser sheet round the climb and landing, game/flydense.ts), and the trip's
+  // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
+  flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
+    && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races
@@ -647,6 +652,18 @@ export const FIX = {
   // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
   // drive); ticked only when really done; 15 rep once all four; off, the row as before
   advlicence: atLoad('advlicence'),
+  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt so each says what to
+  // do, step by step and how the car should end up, and coaches by what the car does (skid control:
+  // a wet stop after a white line, then two caught slides; handbrake turns: left and right in a
+  // coned box against the clock; drift control: a wider ring; night and wet: a timed lap of the
+  // roads with the turns called early); off, the lessons as before
+  advlessons2: atLoad('advlessons2'),
+  // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): the licences' flow: LICENCES holds three
+  // buttons (DRIVING, ADVANCED DRIVING, ARDS) each with its own submenu; RESET in a driving
+  // mission or a lesson starts the attempt again from its start and RESTART does not reload the
+  // level, both showing the prompt again; the end sheet says PASSED or NOT YET with ACCEPT or
+  // RETRY; the licences held show as symbols; the ADVANCED stamp on the driving licence card
+  licflow: atLoad('licflow'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
@@ -706,6 +723,9 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and
+  // last longer with every step up in price, the 30 pound set too; off, ?tyrebalance's table
+  tyreladder: atLoad('tyreladder'),
   // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
   // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
   // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5

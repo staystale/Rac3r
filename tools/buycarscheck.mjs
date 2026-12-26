@@ -63,7 +63,7 @@ check('places with no stock: only a main dealer, and it says so (slots 0)', SITE
   (site) => M.slotsOf(site) === 0).every((site) => site.group === 'main'));
 
 // WHO SELLS WHAT
-let honest = true, priced = true, makes = true, tidy = true;
+let approved = true, honest = true, priced = true, makes = true, tidy = true;
 const spread = {};
 for (const site of SITE_LIST) {
   const sold = new Set(M.poolOfSite(site.id));
@@ -80,7 +80,10 @@ for (const site of SITE_LIST) {
       const markup = site.markup ?? 1, step = 1000;
       const floor = used * low * markup - step, ceil = used * (high + site.upgradeShare * fitted)
         * markup + step;
-      if (site.isNew) {
+      if (site.isNew && !each.isNew) {
+        if (makerOf(each.carId) !== site.makerId || !['good', 'tidy'].includes(each.condition)
+          || each.price < floor || each.price > ceil || each.claim) approved = false;
+      } else if (site.isNew) {
         if (each.price !== NEW_PRICES[each.carId] || makerOf(each.carId) !== site.makerId
           || typeOf(each.carId).family !== 'road' || !each.isNew) makes = false;
       } else if (each.price < floor || each.price > ceil) priced = false;
@@ -94,6 +97,12 @@ for (const site of SITE_LIST) {
 }
 check('nobody sells a car they should not (pool, no buses or lorries)', tidy);
 check('main dealers: own make, only cars still made, at exactly the new price', makes);
+check('main dealers: approved used cars, own make, good or tidy, honest, priced', approved);
+const DEALERS = SITE_LIST.filter((site) => site.group === 'main');
+check('every main dealer has cars, no car up twice as used', DEALERS.every((site) => {
+  const used = M.listingsAt(site.id, MARKETS[0], NOW).filter((each) => !each.isNew);
+  return used.length > 0 && new Set(used.map((each) => each.carId)).size === used.length;
+}));
 check('prices inside the place\'s own range (condition, markup, parts fitted)', priced);
 check('only a fibbing place fibs, and every fib claims a better condition', honest);
 let fibs = 0, total = 0;

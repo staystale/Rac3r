@@ -44,6 +44,9 @@ function addBox(panel: HTMLElement, title: string): HTMLElement {
   return addElement(panel, 'div', '', 'picker') as HTMLElement;
 }
 
+// the quickest cars listed for a track
+const LAPS_SHOWN = 3;
+
 /**
  * The saved bests by track, the tracks in their newest best's order, each track's cars quickest
  * first.
@@ -115,7 +118,7 @@ export function showAccolades(menu: Menu, back: () => void, resume?: () => void)
   for (const [track, bests] of laps) {
     const name = addElement(lapBox, 'div', track.toUpperCase()) as HTMLElement;
     name.style.cssText = 'font-size:12px;color:' + MENU_COL.accent;
-    for (const best of bests) {
+    for (const best of bests.slice(0, LAPS_SHOWN)) {
       addLine(lapBox, carNameOf(best.car).toUpperCase(), fmtTime(best.time));
     }
   }

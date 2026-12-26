@@ -215,6 +215,8 @@ function leaveRace() {
   shared.mode = 'menu';
   // the race behind the menu has sound too, quieter (audio.ts MENU_RACE_LEVEL), from the first tap
   shared.audio.setMenuRace(true);
+  // (a mission's end sheet silenced the race bus: the menu's race has its sound back)
+  shared.audio.setPaused(false);
   armMenuAudio();
   shared.renderer.setMenuView(true);
   shared.paused = false;
@@ -415,6 +417,7 @@ export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   shared.renderer.setMenuView(false);
   shared.demo = null;
   shared.paused = false;
+  shared.audio.setPaused(false);
   applyLaunchOptions(levelId, opts);
   // (in the tap itself: a phone's audio starts only from one; a race plays at full level)
   shared.audio.setMenuRace(false);
@@ -691,8 +694,12 @@ function stepMissionSheet() {
   if (!sheet || !shared.menu || shared.mode !== 'session') return;
   sheetShown();
   shared.paused = true;
+  // the run is over: every race loop (engine, tyres, rain, wind, sirens) falls silent under the
+  // sheet; the sheet's own jingle plays in the menu group, past the bus
+  shared.audio.setPaused(true);
   const again = () => {
     shared.paused = false;
+    shared.audio.setPaused(false);
     doRestart();
     queueRules();
   };

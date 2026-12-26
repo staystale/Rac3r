@@ -24,6 +24,7 @@ import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, 
   from './ardscones.ts';
 import { isOffGround } from './instructorplan.ts';
 import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './steps.ts';
+import { failWords } from './sheetwords.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
 import { beginInstructor, endInstructor, instructorLine, stepInstructor }
@@ -98,8 +99,8 @@ export const missionById = (missionId: string): Mission | null =>
     ?? ADV_MISSIONS.find((one) => one.id === missionId) ?? null;
 
 /** @returns the walkthrough's rules key of the mission being run (guide.ts RULES), or null */
-export const missionKey = (): string | null => (chosen && !chosen.lent && !chosen.advanced
-  && LEVEL.id === chosen.levelId ? chosen.id : null);
+export const missionKey = (): string | null => (chosen && !chosen.lent
+  && (!chosen.advanced || FIX.advlessons2) && LEVEL.id === chosen.levelId ? chosen.id : null);
 
 /** @returns the run's finished sheet, once the sheet is due; null otherwise */
 export function dueSheet(): MissionSheet | null {
@@ -763,11 +764,13 @@ function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionShe
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
   const headline = mission.advanced ? advancedHeadline(active, why) : why === 'done' && advice
     ? 'PASSED, ' + advice + (advice === 1 ? one : many) : headlineOf(mission, why);
-  return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
+  const sheet: MissionSheet = { id: mission.id, title: mission.title, pass: why === 'done', why,
+    headline, lines,
     timeS: active.t, next: why === 'done' ? mission.next ?? null : null,
     ...licenceFields(mission, isLicence),
     ...(mission.goal.kind === 'lap' && mission.goal.targetS !== undefined
       ? { targetS: mission.goal.targetS } : {}) };
+  return FIX.licflow && why !== 'done' ? { ...sheet, ...failWords(sheet) } : sheet;
 }
 
 /**

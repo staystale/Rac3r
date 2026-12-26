@@ -23,8 +23,9 @@ const BILL_ROUND = 5;
 // the mean body damage (0-1) at which the body counts as wrecked: the AI's own "too injured"
 // line (damage.ts tooInjured)
 const BODY_WRECK = 0.6;
-// the corners a car has, and the bits of a "part gone" mask that count (one per corner)
-const CORNERS = 4;
+// the corners a car has (a wing or a window each), and the parts a "part gone" mask holds: a wing
+// or door a corner and the two bumpers (world/debris.ts)
+const CORNERS = 4, PARTS = 6;
 
 /** What the repair bill reads of a car's damage (the fields damage.ts keeps). */
 export interface DamageRead {
@@ -39,7 +40,7 @@ export interface DamageRead {
  */
 function bitsIn(mask: number): number {
   let count = 0;
-  for (let bit = 0; bit < CORNERS; bit++) if (mask & (1 << bit)) count++;
+  for (let bit = 0; bit < PARTS; bit++) if (mask & (1 << bit)) count++;
   return count;
 }
 

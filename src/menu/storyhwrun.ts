@@ -182,14 +182,17 @@ export function fitShortScreen(panel: HTMLElement, facts: HTMLElement): void {
  * The go button and BACK: stacked, or side by side on a short wide screen (both in view).
  * @param menu the menu context
  * @param panel the pane
- * @param action the go button: its words, what it does, and (when it cannot be pressed) why not
+ * @param action the go button: its words, what it does, and (when it cannot be pressed) why not;
+ *   isAsk: it can be pressed all the same, and asks about that reason
  * @param back where BACK goes
  */
 export function addGoRow(menu: Menu, panel: HTMLElement,
-  action: { text: string; run: () => void; blocked?: string }, back: () => void): void {
+  action: { text: string; run: () => void; blocked?: string; isAsk?: boolean },
+  back: () => void): void {
   const row = isCompactMenu() ? addElement(panel, 'div', '') : panel;
   if (row !== panel) row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
-  addButton(menu, row, action.text, action.run, 'go', !!action.blocked, action.blocked);
+  addButton(menu, row, action.text, action.run, action.isAsk ? 'cat' : 'go',
+    !!action.blocked && !action.isAsk, action.blocked);
   addButton(menu, row, '◀ BACK', back);
 }
 

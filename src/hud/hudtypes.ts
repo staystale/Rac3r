@@ -105,7 +105,8 @@ export interface HudGame {
   camCaught?: { at: number; kmh: number; mph: number; fine: number } | null;   // the last flash
   // the heat's stars and whether a chaser sees you; the last bust (game/police.ts)
   heat?: { stars: number; siren: boolean };
-  busted?: { at: number; stars: number; fine: number; charged: boolean } | null;
+  busted?: { at: number; stars: number; fine: number; charged: boolean;
+    isLetOff?: boolean } | null;
   bustCount?: number; bustFines?: number;
   trackD?: number | null;   // the player's distance round the track
   jokerAt?: number; inJokerLane?: boolean;
