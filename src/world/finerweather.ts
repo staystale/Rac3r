@@ -36,6 +36,8 @@ const CACHE_MAX = 2048;
 
 interface Ladder {
   kinds: WeatherKind[];
+  /** each kind's share of the season, 0 .. 1 */
+  shares: Partial<Record<WeatherKind, number>>;
   /** upper edge of each kind's band, 0 .. 1 */
   edges: number[];
 }
@@ -93,9 +95,18 @@ function ladderOf(season: number): Ladder {
   const kinds = order.filter((kind) => (share[kind] ?? 0) > 0);
   let total = 0;
   const edges = kinds.map((kind) => (total += share[kind] ?? 0));
-  const ladder = { kinds, edges };
+  const ladder = { kinds, edges, shares: share };
   ladders[season] = ladder;
   return ladder;
+}
+
+/**
+ * The shares of a season's kinds on the ladder (the odds of the weather at a time).
+ * @param season 0 winter .. 3 autumn
+ * @returns each kind's share, 0 .. 1 (kinds the season does not have are missing)
+ */
+export function finerSharesOf(season: number): Partial<Record<WeatherKind, number>> {
+  return ladderOf(season).shares;
 }
 
 /** The kind of the band a number falls in. */

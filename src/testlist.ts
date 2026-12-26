@@ -185,8 +185,8 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The hub shows the weather of the moment; a run starts in it and carries on as the '
       + 'clock runs. Abroad venues and Test mode keep their own.',
     wrong: 'A dry start in a rainy spell, weather that jumps mid-run, any change switched off.' },
-  { id: 'finerweather', added: '2026-12-26', name: 'Weather that changes every hour (?finerweather)',
-    where: 'Story link + &worldweather=1&finerweather=1: a few races or highway runs, one after another',
+  { id: 'finerweather', added: '2026-12-26', name: 'Weather every hour (?finerweather)',
+    where: 'Story link + &worldweather=1&finerweather=1: a few races or runs, one after another',
     try: 'The sky moves a step now and then: dry, drizzle, rain, heavy, and back. The rain is seen '
       + 'falling from the first drizzle, puddles build and stay a while after, the track cools a '
       + 'little before rain. A 4 minute race only now and then goes from dry to wet.',
