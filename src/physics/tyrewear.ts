@@ -13,7 +13,7 @@ import { CORNER_OF_WHEEL, wheelGone } from '../world/wheels.ts';
 
 /** The tyre fields wear reads (cars.ts Tyre). */
 interface WearTyre { grip: Record<string, number>; bySurf?: Record<string, number>;
-  wearK?: number; punct?: number }
+  wearK?: number; punct?: number; inter?: boolean }
 /** The surface fields wear reads. */
 interface WearSurface { id: string; under?: string; wetK?: number; hard?: boolean }
 
@@ -25,6 +25,8 @@ const WEAR_PER_J = 1.8e-7;
 const RAIN_TYRE_WET = 1.2, WET_FROM = 0.3;
 // dry tyres on wet ground wear this much slower; rain tyres on dry hard ground this much faster
 const DRY_TYRE_IN_WET = 0.6, RAIN_TYRE_IN_DRY = 2.5;
+// ?intertyres: an intermediate (Tyre.inter) is between the two, on a dry hard road and a wet one
+const INTER_IN_DRY = 1.6, INTER_IN_WET = 0.8;
 // a tyre on ground it is not made for (its grip there below WRONG_FROM): faster by this per unit
 const WRONG_FROM = 0.97, WRONG_GAIN = 4;
 // above its window: faster by 1 per this many C
@@ -46,6 +48,22 @@ const SLIDE_WEAR = 1, SLIDE_WEAR_V = 12, HOT_SLIDE_PER_C = 60;
 const DEBRIS_HIT_V = 3;
 
 /**
+ * What the weather does to a tyre's wear: dry tyres last in the wet, rain tyres die on a dry road,
+ * an intermediate is between.
+ * @param tyre the fitted tyre, or null (Pre-Spun)
+ * @param wet the ground is wet
+ * @param isHard the ground is a hard road
+ * @returns the factor
+ */
+function weatherWear(tyre: WearTyre | null | undefined, wet: boolean, isHard: boolean): number {
+  const inter = !!tyre?.inter;
+  const rain = !!tyre && !inter && (tyre.grip.wet ?? 1) >= RAIN_TYRE_WET;
+  if (wet) return rain ? 1 : inter ? INTER_IN_WET : DRY_TYRE_IN_WET;
+  if (!isHard) return 1;
+  return rain ? RAIN_TYRE_IN_DRY : inter ? INTER_IN_DRY : 1;
+}
+
+/**
  * How much faster than normal a tyre wears on this ground at this temperature.
  * @param tyre the fitted tyre, or null (Pre-Spun)
  * @param surface the ground
@@ -54,10 +72,7 @@ const DEBRIS_HIT_V = 3;
  */
 function wearFactor(tyre: WearTyre | null | undefined, surface: WearSurface, overC: number) {
   const wet = (surface.wetK || 0) >= WET_FROM;
-  const rain = !!tyre && (tyre.grip.wet ?? 1) >= RAIN_TYRE_WET;
-  let factor = 1 + Math.max(0, overC) / HOT_WEAR_PER_C;
-  if (wet && !rain) factor *= DRY_TYRE_IN_WET;
-  if (!wet && rain && surface.hard) factor *= RAIN_TYRE_IN_DRY;
+  let factor = (1 + Math.max(0, overC) / HOT_WEAR_PER_C) * weatherWear(tyre, wet, !!surface.hard);
   const own = tyre && tyre.bySurf ? tyre.bySurf[surface.under || surface.id] ?? 1 : 1;
   if (own < WRONG_FROM) factor *= 1 + WRONG_GAIN * (WRONG_FROM - own);
   return factor;

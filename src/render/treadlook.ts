@@ -6,7 +6,7 @@ import { trackCanvas } from '../core/memorybudget.ts';
 import { FIX } from '../core/fixes.ts';
 
 /** slicks smooth; road a fine tread; wet clear grooves; mud big blocks; snow blocks and studs. */
-export type TreadKind = 'slick' | 'road' | 'wet' | 'mud' | 'snow';
+export type TreadKind = 'slick' | 'road' | 'wet' | 'inter' | 'mud' | 'snow';
 
 // the tread of each tyre in the table (cars.ts TYRES); a tyre not listed (or none fitted) is a
 // road tyre. tools/treadcheck.mjs lists any tyre the table has that this does not
@@ -19,6 +19,8 @@ const TREAD_OF: Record<string, TreadKind> = {
   'tm-mudclaw': 'mud', 'll-slophog': 'mud', 'mx-bogboss': 'mud', 'df-trail': 'mud',
   'df-stagegravel': 'mud', 'kd-scramble': 'mud', 'fk-dune': 'mud', 'wl-beach': 'mud',
   studded: 'snow', 'hk-ichill': 'snow', 'ms-iceclaw': 'snow', 'nk-frost': 'snow',
+  // (?intertyres: the intermediates - tyreinter.ts)
+  ...(FIX.intertyres ? { 'p-inter': 'inter', 'yk-damp': 'inter', 'gy-drizzle': 'inter' } : {}),
 };
 
 // the rubber, a tread block catching the light, a groove, a stud
@@ -39,6 +41,20 @@ export const TREAD_IDS = Object.keys(TREAD_OF);
 
 const STRIPS = new Map<string, HTMLCanvasElement>();
 
+/** Paints big blocks, two px long, a row apart, alternate rows half a block off (studs: snow). */
+function paintBlocks(ctx: CanvasRenderingContext2D, len: number, wid: number,
+  hasStuds: boolean): void {
+  ctx.fillStyle = BLOCK;
+  for (let row = 0; row < wid; row += 2) {
+    for (let along = (row / 2) % 2 ? 2 : 0; along < len - 1; along += 4) {
+      ctx.fillRect(along, row, 2, Math.min(2, wid - row) > 1 ? 2 : 1);
+    }
+  }
+  if (!hasStuds) return;
+  ctx.fillStyle = STUD;
+  for (let along = 1; along < len; along += 4) ctx.fillRect(along, Math.floor(wid / 2), 1, 1);
+}
+
 /**
  * Paints a tread's pixels on a strip: len along the wheel's roll, wid across it.
  * @param ctx the strip's context
@@ -51,24 +67,16 @@ function paintStrip(ctx: CanvasRenderingContext2D, len: number, wid: number,
   if (kind === 'road') {
     ctx.fillStyle = FINE;
     for (let along = 1; along < len; along += 2) ctx.fillRect(along, 0, 1, wid);
-  } else if (kind === 'wet') {
+  } else if (kind === 'wet' || kind === 'inter') {
+    // a wet has two grooves along the tyre, an intermediate (between a slick and a wet) one
     ctx.fillStyle = GROOVE;
-    const rows = wid >= 5 ? [Math.round(wid / 3), Math.round(wid * 2 / 3)] : [Math.floor(wid / 2)];
+    const rows = wid >= 5 && kind === 'wet' ? [Math.round(wid / 3), Math.round(wid * 2 / 3)]
+      : [Math.floor(wid / 2)];
     for (const row of rows) ctx.fillRect(1, row, len - 2, 1);
     ctx.fillStyle = FINE;
     for (let along = 2; along < len - 1; along += 4) ctx.fillRect(along, 0, 1, wid);
   } else if (kind === 'mud' || kind === 'snow') {
-    // big blocks: two px long, a row apart, alternate rows shifted half a block
-    ctx.fillStyle = BLOCK;
-    for (let row = 0; row < wid; row += 2) {
-      for (let along = (row / 2) % 2 ? 2 : 0; along < len - 1; along += 4) {
-        ctx.fillRect(along, row, 2, Math.min(2, wid - row) > 1 ? 2 : 1);
-      }
-    }
-    if (kind === 'snow') {
-      ctx.fillStyle = STUD;
-      for (let along = 1; along < len; along += 4) ctx.fillRect(along, Math.floor(wid / 2), 1, 1);
-    }
+    paintBlocks(ctx, len, wid, kind === 'snow');
   }
 }
 
@@ -109,11 +117,13 @@ export function treadStrip(kind: TreadKind, len: number, wid: number): HTMLCanva
 export function treadBand(kind: TreadKind, outer: number): number {
   if (kind === 'mud' || kind === 'snow') return Math.max(1.9, outer * 0.3);
   if (kind === 'wet') return Math.max(1.4, outer * 0.2);
+  if (kind === 'inter') return Math.max(1.2, outer * 0.16);
   return Math.max(0.9, outer * 0.12);
 }
 
 // how many blocks go round a lying tyre, by kind (0: smooth)
-const AROUND: Record<TreadKind, number> = { slick: 0, road: 36, wet: 28, mud: 12, snow: 14 };
+const AROUND: Record<TreadKind, number> = { slick: 0, road: 36, wet: 28, inter: 32, mud: 12,
+  snow: 14 };
 
 /**
  * The colour of one pixel of the tread ring.
@@ -124,7 +134,8 @@ const AROUND: Record<TreadKind, number> = { slick: 0, road: 36, wet: 28, mud: 12
  */
 function ringColour(kind: TreadKind, isBlock: boolean, isDeep: boolean): string {
   if (kind === 'wet' && isDeep) return GROOVE;
-  if (kind === 'road' || kind === 'wet') return isBlock ? FINE : BASE;
+  if (kind === 'inter' && isDeep && !isBlock) return GROOVE;
+  if (kind === 'road' || kind === 'wet' || kind === 'inter') return isBlock ? FINE : BASE;
   return isBlock ? BLOCK : BASE;
 }
 
