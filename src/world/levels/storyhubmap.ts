@@ -145,7 +145,8 @@ const TROPHIES = { gapM: 1.5, cols: 10, firstRowM: 3.2, eastInM: 2 };
  */
 export function trophySpots(count: number): Point[] {
   const pad = myPitch().pad;
-  const eastX = pad.x + pad.w / 2 - TROPHIES.eastInM, firstY = pad.y + pad.h / 2 + TROPHIES.firstRowM;
+  const eastX = pad.x + pad.w / 2 - TROPHIES.eastInM;
+  const firstY = pad.y + pad.h / 2 + TROPHIES.firstRowM;
   return Array.from({ length: count }, (unused, i) => [eastX - (i % TROPHIES.cols) * TROPHIES.gapM,
     firstY + Math.floor(i / TROPHIES.cols) * TROPHIES.gapM]);
 }

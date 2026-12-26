@@ -67,11 +67,13 @@ const SPRITES: Record<string, string[]> = {
 
 /** The rooms, the start home first; the Carstle is the planned top one (not a home yet). */
 export const ROOMS: RoomLook[] = [
-  { id: 'caravan', name: 'THE CARAVAN', words: 'A SHELF AND A BUCKET. THE DAMP IS ONLY ON THE LEFT.',
+  { id: 'caravan', name: 'THE CARAVAN',
+    words: 'A SHELF AND A BUCKET. THE DAMP IS ONLY ON THE LEFT.',
     wall: { base: '#8c8466', mark: '#7a7256', pattern: 'stripe' },
     ledge: { top: '#6a5a48', face: '#4a3c30', edge: '#2a2018' },
     light: { kind: 'bulb', glow: '#ffd060', at: [0.55] },
-    dressing: [{ sprite: 'bucket', at: 0.18, fix: 'floor' }, { sprite: 'gas', at: 0.82, fix: 'floor' },
+    dressing: [{ sprite: 'bucket', at: 0.18, fix: 'floor' },
+      { sprite: 'gas', at: 0.82, fix: 'floor' },
       { sprite: 'peel', at: 0.9, fix: 'wall', high: 4 }, { sprite: 'bulb', at: 0.55, fix: 'ceil' }],
     shelf: { back: 'rgba(24,18,12,.66)', plank: '#6a5a48', plankLight: '#8a7a64',
       plankDark: '#3a2e22', frame: '#000', tilt: -1.4, glow: '' } },
@@ -83,7 +85,8 @@ export const ROOMS: RoomLook[] = [
       fix: 'wall', high: 6 }, { sprite: 'shade', at: 0.5, fix: 'ceil' }],
     shelf: { back: 'rgba(40,36,30,.58)', plank: '#e6e2d8', plankLight: '#ffffff',
       plankDark: '#a8a498', frame: '#5a564c', tilt: 0, glow: '' } },
-  { id: 'terrace', name: 'THE FRONT ROOM', words: 'THE MANTELPIECE. NAN\'S CLOCK STAYS WHERE IT IS.',
+  { id: 'terrace', name: 'THE FRONT ROOM',
+    words: 'THE MANTELPIECE. NAN\'S CLOCK STAYS WHERE IT IS.',
     wall: { base: '#b49a8c', mark: '#a58a7c', pattern: 'diamond' },
     ledge: { top: '#8a6244', face: '#6b4a32', edge: '#2a1c12' },
     light: { kind: 'shade', glow: '#ffd890', at: [0.5] },
