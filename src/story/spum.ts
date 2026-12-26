@@ -6,7 +6,7 @@
 import { TYRES } from '../cars.ts';
 import { seededRandom } from './storyday.ts';
 import type { StoryDay } from './storyday.ts';
-import { fitNewSet, meanWear, setPrice } from './tyrebuy.ts';
+import { buyForRack, fitNewSet, meanWear, setPrice } from './tyrebuy.ts';
 import type { StorySave, TyreSet } from './save.ts';
 
 // how many sets SPUM has out today
@@ -63,6 +63,24 @@ export function buyPartWorn(save: StorySave, carId: string, today: StoryDay,
   if (!offer || boughtToday(save, today).includes(place)) return null;
   const paid = fitNewSet(save, carId, { set: { tyre: offer.set.tyre, wear: [...offer.set.wear] },
     price: offer.price, words: 'SPUM part-worn' });
+  if (paid === null) return null;
+  save.spum = { day: today.day, bought: [...boughtToday(save, today), place] };
+  return paid;
+}
+
+/**
+ * Buys one of today's sets for the rack (a set for another car of yours).
+ * @param save the save, changed in place
+ * @param today the Story day
+ * @param place which of today's sets (0-3)
+ * @returns the price paid, or null (no such set, bought already, or too dear)
+ */
+export function buyPartWornForRack(save: StorySave, today: StoryDay, place: number):
+  number | null {
+  const offer = todaysStock(today.seed)[place];
+  if (!offer || boughtToday(save, today).includes(place)) return null;
+  const paid = buyForRack(save, { set: { tyre: offer.set.tyre, wear: [...offer.set.wear] },
+    price: offer.price, words: 'SPUM part-worn for the rack' });
   if (paid === null) return null;
   save.spum = { day: today.day, bought: [...boughtToday(save, today), place] };
   return paid;

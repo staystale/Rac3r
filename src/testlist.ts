@@ -280,6 +280,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'after a failed lap. Gone after a read.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
+  { id: 'trophyset', added: '2026-12-25', name: 'A trophy per event, the diamond (?trophyset=1)',
+    where: 'Story link + &trophyset=1: EVENTS rows and cards; SETTINGS > ACCOLADES',
+    try: 'Every event has its own trophy (3rd worn, 2nd tidy, 1st shiny, glints). A series\' '
+      + 'last round ends on the big trophy (CONTINUE). ACCOLADES: the cabinet, your best only, tap '
+      + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
+    wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
+      + 'diamond for one round.' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

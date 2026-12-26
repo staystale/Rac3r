@@ -95,6 +95,24 @@ export function fitNewSet(save: StorySave, carId: string,
 }
 
 /**
+ * Pays for a set that goes straight on the rack (a set for another car of yours; a full rack
+ * sells its oldest, as for any set put on it).
+ * @param save the save, changed in place
+ * @param deal what is bought
+ * @param deal.set the set
+ * @param deal.price pounds
+ * @param deal.words the start of the payment line (the tyre's name follows)
+ * @returns the price paid, or null (too dear)
+ */
+export function buyForRack(save: StorySave,
+  deal: { set: TyreSet; price: number; words: string }): number | null {
+  if (deal.price > save.money) return null;
+  moveMoney(save, `${deal.words} - ${nameOf(deal.set)}`, -deal.price);
+  rackSet(save, deal.set);
+  return deal.price;
+}
+
+/**
  * Buys a new set of a tyre and fits it.
  * @param save the save, changed in place
  * @param carId the model
@@ -104,6 +122,16 @@ export function fitNewSet(save: StorySave, carId: string,
 export const buySet = (save: StorySave, carId: string, tyreId: string): number | null =>
   fitNewSet(save, carId, { set: { tyre: tyreId, wear: [0, 0, 0, 0] }, price: setPrice(tyreId),
     words: 'Tyres' });
+
+/**
+ * Buys a new set of a tyre for the rack.
+ * @param save the save, changed in place
+ * @param tyreId the tyre bought
+ * @returns the price paid, or null (too dear)
+ */
+export const buySetForRack = (save: StorySave, tyreId: string): number | null =>
+  buyForRack(save, { set: { tyre: tyreId, wear: [0, 0, 0, 0] }, price: setPrice(tyreId),
+    words: 'Tyres for the rack' });
 
 /**
  * Puts a rack set on the car for free; the set it replaces takes its place in the rack (as the

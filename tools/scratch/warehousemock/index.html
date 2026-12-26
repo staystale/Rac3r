@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<base href="/">
+<link rel="icon" href="data:,">
+<title>RAC3R tyre shop warehouse (design mock)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#menu{position:fixed;inset:0}
+#scroll{position:fixed;left:0;right:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;z-index:1;background:#2c2a31;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#scroll::-webkit-scrollbar{display:none}
+#floor{position:absolute;left:0;top:0;image-rendering:pixelated}
+#hits{position:absolute;left:0;top:0}
+#hits button.stk{position:absolute;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hits button.stk:focus-visible{outline:1px solid #fff}
+#hits .tape{position:absolute;font:400 14px/15px R3Small,monospace;color:#0c0b10;white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none;letter-spacing:0;padding-left:2px;box-sizing:border-box}
+#hits .tape.dim{opacity:.35}
+#menu .tpn .hd button.car{min-height:30px;font:400 15px/1 R3Small,monospace;padding:0 8px;flex:0 1 auto;white-space:nowrap}
+#menu .tpn .cond{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+#menu .tpn.tall .cond>:first-child{grid-column:auto!important}
+#menu .tpn .cond button.in{box-shadow:inset 0 0 0 2px #ff8a3a}
+#menu .tpn .row>.used{flex:0 0 100px}
+#menu .tpn.wide .row>.used{flex:0 0 96px}
+#menu .tpn.bot{grid-template-columns:minmax(0,1fr)}
+#menu .tpn .row>*{min-width:0}
+#menu .tpn .cond button{font-size:13px!important}
+#menu .tpn .st button{flex:0 0 38px!important}
+#menu .tpn .st>div{font-size:13px!important;white-space:nowrap;overflow:hidden}
+#menu .tpn .row>.used{font-size:11px!important;padding:0 2px!important}
+#menu .tpn .bay{font:400 16px/1.1 R3Small,monospace;color:#b3a39b}
+</style></head>
+<body>
+<div id="menu"><div id="scroll"><canvas id="floor"></canvas><div id="hits"></div></div>
+<div class="tpn top" id="top"></div><div class="tpn bot" id="bot"></div></div>
+<script type="module" src="tools/scratch/warehousemock/mock.mjs"></script>
+</body></html>

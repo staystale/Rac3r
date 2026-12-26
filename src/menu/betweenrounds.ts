@@ -16,7 +16,7 @@ import { switchHomeCar } from './storycars.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
-import { addTrophy } from './trophy.ts';
+import { addEventTrophy } from './trophy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
 import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
@@ -229,7 +229,8 @@ export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord
   addElement(panel, 'div', 'CHAMPIONSHIP OVER · SEASON ' + record.season, 'sub');
   const facts = addElement(panel, 'div', '', 'picker');
   if (isCompactMenu()) fitShortScreen(panel, facts);
-  addTrophy(addRow(facts, 'YOU FINISHED', 'P' + rank + ' OF ' + (event.rivals + 1)), rank, 3);
+  addEventTrophy(addRow(facts, 'YOU FINISHED', 'P' + rank + ' OF ' + (event.rivals + 1)), rank,
+    event, 'big');
   addTopThree(facts, event, record);
   const isBonus = (record.places[event.venues.length - 1] ?? 0) >= 1;
   addRow(facts, 'PRIZES', pounds(prizesWon(record, event)) + ' OVER ' + event.venues.length
