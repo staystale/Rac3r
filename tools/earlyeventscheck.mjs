@@ -79,7 +79,8 @@ check('upgraded: the limit and the rivals\' top are over the usual, the bracket 
   boosted.every((each) => {
     const rule = E.specOf(each), usual = E.specOf(plain(each));
     return rule.engine.aiTop > usual.engine.aiTop && rule.body.aiTop > usual.body.aiTop
-      && rule.engine.top > usual.engine.top && E.limitOf(each).engine > E.limitOf(plain(each)).engine
+      && rule.engine.top > usual.engine.top
+      && E.limitOf(each).engine > E.limitOf(plain(each)).engine
       && E.bracketWords(each).endsWith('UPGRADED');
   }));
 const small = CAR_CLASSES.find((each) => classLabel(each) === 'Hatch up to 1.2 L').cars
@@ -89,10 +90,11 @@ check('a small hatch tuned over the usual limit is refused by the usual event, t
   boosted.every((each) => E.fitsEvent(each, small, tuned) && !E.fitsEvent(plain(each), small,
     tuned)));
 
-// the classes: each road class with a car under 12000 pounds that had no event now has one at the start
+// the classes that had no event now have one at the start
 const start = rows.filter((each) => each.rep === L.RUNG_START);
 const covered = new Set(start.flatMap((each) => E.bandClassesOf(each)));
-const want = ['Hatch 1.7-1.9 L', 'Hatch 2.0 L', 'Saloon 2.0 L', 'Saloon over 2.0 L', 'Estate 1.5-1.6 L',
+const want = ['Hatch 1.7-1.9 L', 'Hatch 2.0 L', 'Saloon 2.0 L', 'Saloon over 2.0 L',
+  'Estate 1.5-1.6 L',
   'Estate 1.7-1.9 L', 'Estate 2.0 L', 'Estate over 2.0 L', 'Van', 'SUV 2.0 L'];
 check('the classes that had none have one at the start', want.every((label) => [...covered].some(
   (carClass) => classLabel(carClass) === label)));
@@ -104,7 +106,8 @@ console.log('     still none at rep 100 (driving licence): ' + none.map(classLab
 
 // street races: five offers, the old ones as they were, two for the car at home
 const now = { hour: 12, isNight: false, day: 3 }, t0 = 1_800_000_000_000;
-const save = { diff: 'game', rep: 5, owned: [], licences: ['driving'], done: [], money: 500,
+const save = { diff: 'game', rep: 5, owned: [], licences: ['driving'], done: [H.FIRST_RUN_ID],
+  money: 500,
   street: { done: [], paid: [] }, hw: { done: [] } };
 const offers = Q.streetOffers(t0, save, now), keys = offers.map((each) => each.key);
 check('five street offers, five different keys, the highway runs stay at 3', offers.length === 5

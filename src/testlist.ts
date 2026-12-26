@@ -26,7 +26,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'the rep.',
     wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
       + 'racing like late ones.' },
-  { id: 'earlyevents', added: '2026-12-26', name: 'More early events and street races (?earlyevents=1)',
+  { id: 'earlyevents', added: '2026-12-26',
+    name: 'More early events and street races (?earlyevents=1)',
     where: 'Story link + the &moreevents=1&repladder=1 switches + &earlyevents=1: EVENTS, GRASS '
       + 'TRACK, STOCK CARS, STREET RACES',
     try: 'Six more grass track and stock car events from the start (estates, vans, saloons, '
