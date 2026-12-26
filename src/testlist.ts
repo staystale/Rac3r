@@ -259,6 +259,15 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A barrier or prop on the road, a ring or cones off the inside of a bend, armco '
       + 'across the closed-off branch at Leslie\'s, a car stuck at the same spot every run, '
       + 'Knobhill Circuit changed, anything different with the switch off.' },
+  { id: 'fudjidrift', added: '2026-12-26', name: 'Fudji Drift Reverse drift track (?fudjidrift=1)',
+    where: 'Test link + &fudjidrift=1: TRACK SELECT, DRIFT: Fudji Drift Reverse',
+    try: 'A new venue, the Fuji Grand Prix circuit part-reversed: 1.2 km a lap, the line on a '
+      + 'return road, then the 300R, the Dunlop corner, the Hairpin, the 100R and past the '
+      + 'Coca-Cola corner, six scored bends with a ring and three cones inside each apex. Drift '
+      + 'a run, then a qualifying with the AI.',
+    wrong: 'A barrier or building on the road, a ring or cones off the inside of a bend, a car '
+      + 'stuck at the same spot every run, the rest of the circuit open to drive onto, anything '
+      + 'different with the switch off.' },
   { id: 'tyrescreens', added: '2026-12-25', name: 'The new tyre screens (?tyrescreens=1)',
     where: 'Story link + &tyrescreens=1: GARAGE, TYRE RACK or BUY TYRES; Test: GARAGE, TYRES',
     try: 'Top: figures and nine grip bars. Middle: your home (Test: a garage floor). Bottom: '

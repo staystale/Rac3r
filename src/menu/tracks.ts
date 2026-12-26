@@ -73,7 +73,7 @@ export const KIND: Record<string, string> = { lab: 'TEST GROUND', 'test-track': 
   'stock-car': 'OVAL', oldwobbly: 'OVAL · SPEEDWAY', naffcar: 'OVAL', dieatona: 'SUPERSPEEDWAY',
   'dieatona-road': 'SUPERSPEEDWAY · ROAD COURSE', sandbox: 'CIRCUIT', ebisoo: 'DRIFT TRACK',
   'mayhem-drift': 'DRIFT TRACK', 'slidden-drift': 'DRIFT TRACK',
-  'knobhill-drift': 'DRIFT TRACK',
+  'knobhill-drift': 'DRIFT TRACK', 'fudji-drift': 'DRIFT TRACK',
   'bowling-alley': 'TEST GROUND', testcentre: 'TRAINING GROUND', 'rough-patch': 'TEST GROUND' };
 // TRACK CATEGORIES (the kind of each level: world/levels/category.ts). ALL TRACKS keeps the old
 // flat grid one tap away.
