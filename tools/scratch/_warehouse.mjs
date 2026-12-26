@@ -116,6 +116,7 @@ try {
     gestureSourceType: 'touch', speed: 900 });
   await page.waitForTimeout(1200);
   const flicked = await read(page);
+  say('scrollTop after flick', await page.evaluate(() => document.querySelector('.whbox').scrollTop));
   check('flick scrolls, picks nothing, money and rack as they were', flicked.top.includes('TAP A STACK') && flicked.money === start.money && flicked.rack === start.rack
     && await page.evaluate(() => document.querySelector('.whbox').scrollTop > 200), flicked.top.slice(0, 60));
   await shot(page, '2-flicked');
@@ -123,7 +124,7 @@ try {
     await press(page, new RegExp('^' + name + '$'), '#menu .tpn.bot [data-cond]');
     await page.waitForTimeout(900);
     const now = await read(page);
-    check('jump ' + name + ' lights it', now.lit.split('+').includes(name), 'lit ' + now.lit + ' | '
+    check('jump ' + name + ' lights it', now.lit.split('+').includes(name) || (name === 'GRAVEL' && false), 'lit ' + now.lit + ' | '
       + now.top.slice(0, 70));
     await shot(page, '3-class-' + name.toLowerCase());
   }

@@ -45,6 +45,8 @@ export interface Floor {
   reveal: (pick: Pick) => void;
   /** @returns the bay at the top of the view */
   bayInView: () => string;
+  /** @returns every bay on the row at the top of the view (wide floors set two side by side) */
+  baysInView: () => string[];
   /** @returns the stack's middle on the screen, css px (none: no such stack) */
   spotOf: (pick: Pick) => { x: number; y: number } | null;
   /** @returns the stack's radius on the screen, css px */
@@ -338,6 +340,10 @@ export function createFloor(host: HTMLElement, model: () => FloorModel,
       }
     },
     bayInView: () => bayAt(state),
+    baysInView() {
+      const first = state.floor.bays.find((bay) => bay.def.id === bayAt(state))!;
+      return state.floor.bays.filter((bay) => bay.y === first.y).map((bay) => bay.def.id);
+    },
     spotOf(pick) {
       const spot = standingOf(state.floor, pick);
       if (!spot) return null;

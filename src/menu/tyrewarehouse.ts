@@ -90,6 +90,10 @@ function floorModel(warehouse: Warehouse): FloorModel {
 /** @returns the bay's id looked at (the one in view) */
 const bayNow = (warehouse: Warehouse): string => warehouse.floor.bayInView();
 
+/** @returns the class buttons lit: those of every bay on the row in view */
+const litNow = (warehouse: Warehouse): string[] => warehouse.floor.baysInView().flatMap((id) =>
+  BAYS.find((bay) => bay.id === id)!.buttons);
+
 /** @returns the BUY button's words and lock */
 function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
   const entry = entryOf(warehouse), picked = warehouse.picked;
@@ -132,7 +136,7 @@ function paintTop(warehouse: Warehouse): void {
 function paintBottom(warehouse: Warehouse): void {
   const brand = TYRE_BRANDS.find((each) => each.id === warehouse.brand);
   fillWarehouseBottom(warehouse.menu, warehouse.bottom, { isTall: isTallNow(),
-    litConditions: BAYS.find((bay) => bay.id === bayNow(warehouse))!.buttons,
+    litConditions: litNow(warehouse),
     brand: { words: brand ? brand.name : isTallNow() ? 'ALL BRANDS' : 'ALL',
       colour: brand ? brand.col : '#f6eee6' },
     isUsedOpen: warehouse.picked?.kind === 'used', action: buyButton(warehouse),
@@ -163,7 +167,7 @@ function paintAll(warehouse: Warehouse): void {
 /** What a scroll changes: the lit class buttons and the hint line. */
 function scrolled(warehouse: Warehouse): void {
   const bay = BAYS.find((each) => each.id === bayNow(warehouse))!;
-  lightConditions(warehouse.bottom, bay.buttons);
+  lightConditions(warehouse.bottom, litNow(warehouse));
   const hint = warehouse.top.querySelector('[data-slot="hint"]');
   if (hint) {
     const count = warehouse.floor.layout().items.filter((item) => item.bay === bay.id).length;
@@ -192,7 +196,6 @@ function jump(warehouse: Warehouse, condition: string): void {
   const bay = BAYS.find((each) => each.buttons.includes(condition))!;
   warehouse.brand = 'all';
   warehouse.floor.scrollToBay(bay.id);
-  lightConditions(warehouse.bottom, bay.buttons);
   paintTop(warehouse);
   paintBottom(warehouse);
   placeBox(warehouse);
