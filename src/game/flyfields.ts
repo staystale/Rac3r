@@ -171,7 +171,8 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   const path = createFieldPath(flyView, size, plan.way);
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
     isAimed: false,
-    layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp }, flyView), phase: 'ready', rock: null,
+    layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp }, flyView),
+    phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
     denseKind: '', sky: null,

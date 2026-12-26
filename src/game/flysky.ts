@@ -54,16 +54,16 @@ export function applySky(sky: Sky): void {
 /**
  * A sky a share of the way from one to another.
  * @param from the sky it leaves
- * @param to the sky it comes to
+ * @param target the sky it comes to
  * @param share 0..1
  * @returns the sky
  */
-export function blendSky(from: Sky, to: Sky, share: number): Sky {
+export function blendSky(from: Sky, target: Sky, share: number): Sky {
   const mix = (one: number, two: number): number => one + (two - one) * share;
-  return { rain: mix(from.rain, to.rain), snow: mix(from.snow, to.snow),
-    wetness: mix(from.wetness, to.wetness), tempC: mix(from.tempC, to.tempC),
-    trackC: mix(from.trackC, to.trackC),
-    levels: { water: mix(from.levels.water, to.levels.water),
-      snow: mix(from.levels.snow, to.levels.snow), ice: mix(from.levels.ice, to.levels.ice),
-      packed: mix(from.levels.packed, to.levels.packed) } };
+  return { rain: mix(from.rain, target.rain), snow: mix(from.snow, target.snow),
+    wetness: mix(from.wetness, target.wetness), tempC: mix(from.tempC, target.tempC),
+    trackC: mix(from.trackC, target.trackC),
+    levels: { water: mix(from.levels.water, target.levels.water),
+      snow: mix(from.levels.snow, target.levels.snow), ice: mix(from.levels.ice, target.levels.ice),
+      packed: mix(from.levels.packed, target.levels.packed) } };
 }

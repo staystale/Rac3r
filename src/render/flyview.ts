@@ -37,6 +37,19 @@ const shadedLayers = (): number => (!FIX.flysharp ? 0 : FIX.flyshade ? 2 : 1);
 /** A world rectangle, m. */
 interface WorldRect { x0: number; y0: number; x1: number; y1: number }
 
+/**
+ * ?flysharp: readies the hill shading (with ?flyshade) and the field over a rectangle within
+ * their frame budgets, so a frame that draws them there finds their cells made.
+ * @param gpu the GPU ground
+ * @param rect the rectangle, m
+ * @returns true when both are ready
+ */
+function warmGroundOf(gpu: FlyViewCtx['gpu'], rect: WorldRect): boolean {
+  const isShadeWarm = !FIX.flyshade || gpu.warmShade(rect);
+  const isFieldWarm = gpu.warmField(rect);
+  return isShadeWarm && isFieldWarm;
+}
+
 /** A place of the camera: its centre (world m) and zoom. */
 export interface FlyPlace { x: number; y: number; zoom: number }
 
@@ -117,17 +130,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     size: (zoom: number) => stripSize(ctx, zoom),
     /** false while the GPU ground's context is lost (no strip can be painted) */
     canPaint: () => ctx.gpu.active,
-    /**
-     * ?flysharp: readies the hill shading and the field over a rectangle (within their frame
-     * budgets), so a frame that draws them there finds their cells made.
-     * @param rect the rectangle, m
-     * @returns true when both are ready
-     */
-    warmGround(rect: WorldRect): boolean {
-      const isShadeWarm = !FIX.flyshade || ctx.gpu.warmShade(rect);
-      const isFieldWarm = ctx.gpu.warmField(rect);
-      return isShadeWarm && isFieldWarm;
-    },
+    warmGround: (rect: WorldRect): boolean => warmGroundOf(ctx.gpu, rect),
     startSheet,
     /**
      * Paints the next band of a sheet.
