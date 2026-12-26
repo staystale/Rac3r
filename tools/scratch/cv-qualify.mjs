@@ -59,10 +59,15 @@ for (const [W, H] of SIZES) {
       JSON.parse(rules)), process.env.RULES || '{}');
     await page.evaluate(([ai, diff, level]) => window.__game.launch(level || 'ebisoo', 'drift-s13', { ai, diff }), [AI, DIFF, process.env.LEVEL || "ebisoo"]);
     await page.waitForTimeout(1500);
+    let lastSeen = '';
     let runs = 0, waitStart = null, waitedMs = 0, lockedShot = false;
     for (let guard = 0; guard < 6000; guard++) {
       const state = await info(page);
       if (!state) { await page.waitForTimeout(100); continue; }
+      if (process.env.PROGRESS && `${state.phase}${state.cursor}` !== lastSeen) {
+        lastSeen = `${state.phase}${state.cursor}`;
+        console.log('phase', state.phase, 'cursor', state.cursor, Math.round((Date.now() - t0) / 1000), 's');
+      }
       if (state.phase === 'sheet') break;
       if (state.phase === 'board') {
         const btn = await buttonState(page);
