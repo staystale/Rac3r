@@ -1,7 +1,8 @@
 // world/levels/lagunaseca-venue.ts - LAGUNA SEKA, a NEW venue (world/venue.ts; the world circuits):
 // WeatherTech Raceway Laguna Seca (Monterey, California; the sponsor's name is not used), the
 // 2.238 mile (3.602 km, READ: Wikipedia, racingcircuits.info) 11 turn circuit run ANTICLOCKWISE as
-// OpenStreetMap maps it (venues/lagunaseca.ts, tools/venues/lagunaseca.json by tools/osmvenue.mjs: the
+// OpenStreetMap maps it (venues/lagunaseca.ts, tools/venues/lagunaseca.json by
+// tools/osmvenue.mjs: the
 // lap measures 3605 m), at 1/2 of real length like the other world circuits, the road 12 m real
 // (EST: no page gives it). The mapped pit lane runs beside the start straight; the Andretti
 // Hairpin (Turn 2), the Rahal Straight, the Corkscrew (Turns 8 and 8A) and the Rainey Curve
@@ -10,8 +11,8 @@
 // THE HEIGHTS: USGS NED 10 m (Open Topo Data, tools/scratch/n27-elev-laguna.mjs), 301 samples
 // a 12 m, a range of 58 m (READ: 180 ft = 55 m), fitted as 24 humps and dips (rms 0.5 m,
 // tools/scratch/n27-fit-laguna.mjs). The Corkscrew's cells smooth its fall to 10 m, so the
-// fit is deepened to the published 59 ft (18 m, over 450 ft: Turns 8 to 8A; READ: racingcircuits.info,
-// Wikipedia), the 12 and 18 percent of its two apexes. Climb from Turn 6 to the top, the fall of the
+// fit is deepened to the published 59 ft (18 m, over 450 ft: Turns 8 to 8A; READ:
+// racingcircuits.info, Wikipedia), the 12 and 18 percent of its two apexes. Climb from Turn 6 to the top, the fall of the
 // Corkscrew, then the long fall of the Rainey Curve to the line.
 import { LAGUNASECA_VENUE } from "./venues/lagunaseca.ts";
 import { venueLap, venueLevel } from "../venue.ts";
