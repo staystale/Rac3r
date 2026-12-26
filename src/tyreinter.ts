@@ -43,7 +43,7 @@ export function addInterTyres(tyres: Tyre[], make: Maker): void {
       { rims: [15, 20], ...INTER_WINDOW, wearK: 0.95, punct: punctOfPrice(700), inter: true,
         note: 'a sport tyre for a damp road: safe in a shower' }),
     make('gy-drizzle', 'goodyeah', 'Drizzle Radial', 380, ['road', 'rally', 'rx', 'drift'],
-      [1.06, 1.13, 0.98, 1, 0.99, 0.98, 0.98, 1, 0.98],
+      [1.07, 1.16, 0.98, 1, 0.99, 0.98, 0.98, 1, 0.98],
       { rims: [13, 18], ...INTER_WINDOW, wearK: 1.4, punct: punctOfPrice(380), inter: true,
         note: 'a cheap damp-road tyre: wears fast' }),
   );

@@ -4,7 +4,7 @@
 // band at a time (the caller scales the context and clips to the band); nothing random: the same
 // place paints the same, so any band can be painted again alone.
 import { HEADING_LINE, headingOf } from './whdata.ts';
-import { hashOf } from './whfont.ts';
+import { hashOf, paintBlock } from './whfont.ts';
 import type { Layout } from './whdata.ts';
 
 /** The rows of art px painted now: top up to (not including) bottom. */
@@ -217,10 +217,10 @@ function paintBays(ctx: CanvasRenderingContext2D, floor: Layout, band: Band): vo
   for (const bay of floor.bays) {
     if (!reaches(band, bay.y - 3, bay.height)) continue;
     const { def } = bay, lastTop = bay.y + 2 + HEADING_LINE * (def.lines.length - 1);
-    def.lines.forEach((line, index) => paintLabel(ctx, line, { x: bay.left,
-      y: bay.y + 2 + HEADING_LINE * index, size: 16 }, def.paint));
+    def.lines.forEach((line, index) => paintBlock(ctx, line, { x: bay.left,
+      y: bay.y + 2 + HEADING_LINE * index, cell: 2 }, def.paint));
     const count = String(floor.items.filter((item) => item.bay === def.id).length);
-    paintLabel(ctx, count, { x: bay.x + bay.width - 3, y: lastTop, size: 16, isRight: true },
+    paintBlock(ctx, count, { x: bay.x + bay.width - 3, y: lastTop, cell: 2, isRight: true },
       '#f6eee6');
     ctx.fillStyle = def.paint;
     const rail = bay.y + headingOf(def) - 3;

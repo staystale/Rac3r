@@ -36,14 +36,14 @@ export function addGapTyres(tyres: Tyre[], make: Maker): void {
   // grip x per surface in TYRE_SURFS order: tarmac wet gravel dirt grass mud sand snow ice
   const built = [
     make('cp-cruiser', 'coopa', 'Cruiser H/T', 300, ['offroad'],
-      [1.08, 1.08, 0.93, 0.95, 0.95, 0.9, 0.93, 0.95, 0.95],
+      [1.05, 1.05, 1.04, 1.04, 1.05, 0.98, 1.03, 1, 0.97],
       { rims: [15, 20], wearK: 1.1, note: 'a cheap highway tyre for 4x4s: quiet, ordinary' }),
     make('hk-suv', 'hankuk', 'Ventoos SUV', 520, ['offroad'],
-      [1.16, 1.16, 0.94, 0.96, 0.95, 0.91, 0.94, 0.95, 0.95],
+      [1.09, 1.08, 1.06, 1.06, 1.07, 1.02, 1.06, 1.03, 0.98],
       { rims: [15, 20], wearK: 0.9, note: 'a good highway tyre for 4x4s: grips and lasts' }),
     make('tm-hwy', 'toyoh', 'Open Land H/T', 700, ['offroad'],
-      [1.2, 1.22, 0.95, 0.97, 0.96, 0.92, 0.95, 0.96, 0.96],
-      { rims: [15, 20], wearK: 0.8, note: 'the best highway tyre for 4x4s: wet and dry' }),
+      [1.13, 1.11, 1.08, 1.08, 1.09, 1.05, 1.08, 1.05, 1],
+      { rims: [15, 20], wearK: 0.8, note: 'the best highway tyre for 4x4s: still no sports tyre' }),
     make('hk-club', 'hankuk', 'Club Sport', 450, RACE,
       [1.14, 0.86, 0.86, 0.86, 0.83, 0.76, 0.8, 0.72, 0.68],
       { rims: [13, 18], opt: [80, 125], peak: 100, cold: 0.82, wearK: 1.25,
