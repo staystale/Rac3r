@@ -136,11 +136,16 @@ const read = () => page.evaluate(async () => {
     tarmacMu: +damp.mu.toFixed(3), dryMu: surf.SURFACES.tarmac.mu, puddleWater: +cover.FIELD.water,
     simS: +(window.__game.t ?? 0).toFixed?.(0) };
 });
-const started = Date.now();
-for (let at = 0; at <= 270; at += 30) {
-  while (Date.now() - started < at * 1000) await page.waitForTimeout(500);
-  console.log('t+' + at, 's', JSON.stringify(await read()));
-  await shot('t' + String(at).padStart(3, '0'));
+// a sample every 30 s of the race's own time (the clock runs 24 game s a sim s, so 0.2 game hours),
+// whatever the PC's frame rate; at most 9 minutes of waiting
+const hourNow = () => page.evaluate(async () => (await import('/src/world/clock.ts')).CLOCK.globalS / 3600);
+const startHour = await hourNow(), started = Date.now();
+for (let step = 0; step <= 12; step++) {
+  while (await hourNow() < startHour + step * 0.2 && Date.now() - started < 540000) {
+    await page.waitForTimeout(500);
+  }
+  console.log('t+' + step * 30, 'sim s', JSON.stringify(await read()));
+  await shot('t' + String(step * 30).padStart(3, '0'));
   if (/ACCEPT/.test(await text())) break;
 }
 console.log('page errors:', errors.length);
