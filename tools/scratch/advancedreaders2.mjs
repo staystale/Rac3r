@@ -12,6 +12,7 @@ const { createAutoDriver } = await import('../../src/ai/autodrive.ts');
 const { fitDriftBuild } = await import('../../src/game/driftdeal.ts');
 const { gameCar } = await import('./advancedcond.mjs');
 const drivers = await import('./n27drivers.mjs');
+const { LENT_BUILD } = await import('../../src/missions/advancedata.ts');
 L.setLevel('testcentre');
 const PUD = puddleSurface(SURFACES.tarmac), DAMP = dampSurface(SURFACES.tarmac, 1);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -23,7 +24,7 @@ const covers = (car, cone) => {
 };
 /** Runs a lesson from its start with a driver until it ends or maxS passes. */
 function run(label, expected, id, setup, driver, maxS) {
-  const car = gameCar(setup.car);
+  const car = gameCar(setup.car, setup.build?.levels, setup.build?.tyre);
   if (setup.drift) fitDriftBuild(car, setup.car);
   reset(car, setup.x, setup.y, setup.heading);
   const state = newLessonTwo(id), cones = setup.cones.map((spot) => ({ ...spot, down: false })), memo = {};
@@ -53,7 +54,7 @@ function run(label, expected, id, setup, driver, maxS) {
 const S = lay.SKID_LAY;
 if (!only || only === 'adv1') {
   console.log('\n--- adv1 SKID CONTROL ---');
-  const setup = { car: 'truenoh-ae86', x: S.x, y: S.startY, heading: Math.PI / 2, cones: lay.skidCones(), ground: (car) => (car.y < 55 ? SURFACES.tarmac : PUD) };
+  const setup = { car: 'truenoh-ae86', build: LENT_BUILD.adv1, x: S.x, y: S.startY, heading: Math.PI / 2, cones: lay.skidCones(), ground: (car) => (car.y < 55 ? SURFACES.tarmac : PUD) };
   run('good: line, stop, two catches', 'TICK', 'adv1', setup, drivers.skidDriver('good'), 90);
   run('braked before the line', 'NO TICK early', 'adv1', setup, drivers.skidDriver('early'), 40);
   run('too slow at the line', 'NO TICK slow', 'adv1', setup, drivers.skidDriver('slow'), 40);
@@ -65,7 +66,7 @@ if (!only || only === 'adv1') {
 const B = lay.BOX_LAY;
 if (!only || only === 'adv2') {
   console.log('\n--- adv2 HANDBRAKE TURNS ---');
-  const setup = { car: 'truenoh-ae86', x: B.startX, y: B.y, heading: 0, cones: lay.boxCones(), ground: () => SURFACES.tarmac };
+  const setup = { car: 'truenoh-ae86', build: LENT_BUILD.adv2, x: B.startX, y: B.y, heading: 0, cones: lay.boxCones(), ground: () => SURFACES.tarmac };
   run('good: left then right', 'TICK', 'adv2', setup, drivers.boxDriver('good'), 80);
   run('never counter steers (spun round)', 'NO TICK spun', 'adv2', setup, drivers.boxDriver('nocounter'), 40);
   run('handbrake tapped, not round', 'NO TICK', 'adv2', setup, drivers.boxDriver('short'), 40);
@@ -76,14 +77,14 @@ if (!only || only === 'adv2') {
 const R = lay.RING_LAY;
 if (!only || only === 'adv3') {
   console.log('\n--- adv3 DRIFT CONTROL ---');
-  const setup = { car: 'drift-s13', drift: true, x: R.x + R.R, y: R.y, heading: Math.PI / 2, cones: lay.ringCones(), ground: () => SURFACES.tarmac };
+  const setup = { car: 'drift-s13', build: LENT_BUILD.adv3, drift: true, x: R.x + R.R, y: R.y, heading: Math.PI / 2, cones: lay.ringCones(), ground: () => SURFACES.tarmac };
   for (const [v, aim] of [[12, 0.45], [13, 0.45]]) run(`good V ${v} aim ${aim}`, 'TICK', 'adv3', setup, drivers.ringDriver(v, aim), 100);
   run('spins', 'NO TICK spin', 'adv3', setup, drivers.ringDriver(11, 'spin'), 100);
   run('lazy: grips round', 'NO TICK', 'adv3', setup, drivers.ringDriver(11, 'grip', 'lazy'), 100);
 }
 if (!only || only === 'adv4') {
   console.log('\n--- adv4 NIGHT AND WET ---');
-  const setup = { car: 'kiya-pickanto', x: 2, y: 22, heading: Math.PI / 2, cones: lay.NIGHT_CONES, dark: true, ground: () => DAMP };
+  const setup = { car: 'wrz-awd', build: LENT_BUILD.adv4, x: 2, y: 22, heading: Math.PI / 2, cones: lay.NIGHT_CONES, dark: true, ground: () => DAMP };
   const make = (style) => drivers.nightDriver(((drive) => (car) => drive.drive(car, dt))(createAutoDriver(drivers.routeSubtrack())), style);
   run('good lap, lights, box', 'TICK', 'adv4', setup, make('good'), 90);
   run('no lights', 'NO TICK lights', 'adv4', setup, make('nolights'), 90);

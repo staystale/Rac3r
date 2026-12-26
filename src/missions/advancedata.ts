@@ -32,10 +32,10 @@ export interface LentBuild { levels: Partial<CarLevels>; tyre?: string }
 // lets go gently and holds a slide; the engine, suspension and drivetrain levels give the power,
 // the lock and the catch. adv4: levels only.
 export const LENT_BUILD: Record<LessonId, LentBuild> = {
-  adv1: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
-  adv2: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
+  adv1: { levels: { engine: 10, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
+  adv2: { levels: { engine: 10, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
   adv3: { levels: { engine: 8, body: 5, suspension: 7, drivetrain: 7, quality: 8 }, tyre: 'drift' },
-  adv4: { levels: { engine: 5, body: 4, suspension: 5, drivetrain: 4, quality: 8 } },
+  adv4: { levels: { engine: 7, body: 4, suspension: 5, drivetrain: 5, quality: 8 } },
 };
 
 /** The launch options of each lesson: the hour, and the weather (the pan is wet either way). */
@@ -81,7 +81,7 @@ const ADV_MISSIONS_TWO: Mission[] = [
     [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
   { ...lessonOf('adv3', 'drift-s13', { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y,
     heading: Math.PI / 2 }, []), brief: LESSON_BRIEFS.adv3 },
-  { ...lessonOf('adv4', 'kiya-pickanto', { x: 2, y: 22, heading: Math.PI / 2 }, NIGHT_PAINT),
+  { ...lessonOf('adv4', 'wrz-awd', { x: 2, y: 22, heading: Math.PI / 2 }, NIGHT_PAINT),
     brief: LESSON_BRIEFS.adv4 },
 ];
 
