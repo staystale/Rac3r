@@ -5,8 +5,7 @@
 import { arcPoints, lineSteps, seeded } from '../tcgeo.ts';
 import { pitchRoomM } from '../../../story/homes.ts';
 import type { KeepOut, Yard } from '../../../story/yardpark.ts';
-import type { Barrier, Paint, Point, Prop, Zone } from '../../types.ts';
-import type { Surface } from '../../surfaces.ts';
+import type { Barrier, Paint, Point, Prop, Surface, Zone } from '../../types.ts';
 
 /** A rectangle's edges, m. */
 export interface Box { x0: number; x1: number; y0: number; y1: number }
