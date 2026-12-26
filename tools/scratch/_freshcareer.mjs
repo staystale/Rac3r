@@ -57,7 +57,7 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   await tap(/BACK/);
   await tap(/BUY CARS/);
   await words('4-buycars');
-  await tap(/FLOGGER/);
+  await tap(/SWIPE THROUGH/);
   await words('5-flogger');
   await page.locator('#menu .fcard, #menu .pane button', { hasText: /£/ }).first()
     .evaluate((each) => each.click());

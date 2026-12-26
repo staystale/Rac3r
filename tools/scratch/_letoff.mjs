@@ -58,7 +58,7 @@ await page.evaluate(() => {
 for (const round of [1, 2]) {
   const began = Date.now();
   let card = null;
-  while (!card && Date.now() - began < 200000) {
+  while (!card && Date.now() - began < 600000) {
     card = await page.evaluate((seenAt) => {
       const { traffic, car, busted } = window.__game;
       if (busted && busted.at > seenAt) return { ...busted, state: window.__game.flow?.state };
