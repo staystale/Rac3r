@@ -243,6 +243,11 @@ export const FIX = {
   // of that land, painted by the game itself, travel over the screen on the compositor while the
   // level changes under them (game/flyfields.ts); off, the live fly as it was
   flyfields: atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub') && atLoad('story'),
+  // ?flysharp=1 (needs ?flyfields=1): the fly's ground is as fine as the live tiles just before
+  // they take over (a denser sheet round the climb and landing, game/flydense.ts), and the trip's
+  // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
+  flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
+    && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint
   // menu of both garages; any approved sponsor or maker sticker on a car's bonnet, roof, boot or
   // wing, windscreen strip and doors in the TEST garage (kept per car in the profile, worn in races

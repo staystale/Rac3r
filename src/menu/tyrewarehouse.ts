@@ -122,7 +122,8 @@ function paintTop(warehouse: Warehouse): void {
   const fit = entry ? fitOf(warehouse, entry.tyre) : null;
   const bay = BAYS.find((each) => each.id === bayNow(warehouse))!;
   const count = warehouse.floor.layout().items.filter((item) => item.bay === bay.id).length;
-  const note = warehouse.bought ? { words: warehouse.bought, isBad: false }
+  const note = warehouse.bought ? { words: warehouse.bought, isBad: false,
+    isGood: true }
     : !fit || fit.kind === 'fits' ? undefined : fit.kind === 'none'
     ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
     : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
@@ -310,8 +311,8 @@ export function showWarehouse(menu: Menu, options: WarehouseOptions): void {
   const top = addElement(menu.root, 'div', '', 'tpn top');
   const bottom = addElement(menu.root, 'div', '', 'tpn bot');
   const warehouse: Warehouse = { menu, save, carId, brand: 'all', picked: null, bought: '',
-    liftAt: 0, top, bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected), isOpen: true,
-    back: options.back,
+    liftAt: 0, top, bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected),
+    isOpen: true, back: options.back,
     floor: createFloor(menu.root, () => floorModel(warehouse), {
       onPick: (pick) => pickStack(warehouse, pick), onScroll: () => scrolled(warehouse) }),
     turned: () => (bottom.isConnected ? paintAll(warehouse)

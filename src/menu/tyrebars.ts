@@ -22,7 +22,7 @@ export interface TopModel {
   hasShop?: boolean;   // false: no shop to send the player to (a championship under way)
   // ?tyrewarehouse: a line under what it is for (does not fit this car), and the words that
   // stand in place of NO TYRES HERE when nothing is picked
-  fitNote?: { words: string; isBad: boolean };
+  fitNote?: { words: string; isBad: boolean; isGood?: boolean };
   hint?: string;
 }
 
@@ -90,8 +90,8 @@ function nameHtml(model: TopModel): string {
     ? ' · ' + Math.round(meanOf(entry.wear) * 100) + '% WORN' : '';
   const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
   const noFit = model.fits ? '' : ' <span class="dn">· NO FIT</span>';
-  const note = model.fitNote ? `<div class="s ${model.fitNote.isBad ? 'dn' : 'eq'}">`
-    + `${model.fitNote.words}</div>` : '';
+  const tone = model.fitNote?.isBad ? 'dn' : model.fitNote?.isGood ? 'up' : 'eq';
+  const note = model.fitNote ? `<div class="s ${tone}">${model.fitNote.words}</div>` : '';
   return `<div>${headHtml(model)}<div class="nm"><span class="br" style="background:${brand.col}">`
     + `${brand.name}</span><span>${tyre.name.toUpperCase()}</span></div>`
     + `<div class="s"><span class="for">FOR ${uses}</span>${worn}${noFit}${sold}</div>${note}`

@@ -2,10 +2,12 @@
 // trip's straight way as a row of places one strip apart, each with its SHEET (the ground there
 // painted flat, a band at a time: render/flyview.ts) ahead of the camera, dropped behind it.
 import { withLand } from '../world/countryside.ts';
+import { createDenseSheet } from './flydense.ts';
 import type { Land } from '../world/countryside.ts';
 import type { FlyView, StripSize } from '../render/flyview.ts';
 import type { OverviewJob } from '../render/overviewjob.ts';
 import type { Overview } from '../render/types.ts';
+import type { DenseLook } from './flydense.ts';
 
 // a sheet is this much wider than the screen; those at a level's own view wider, as the camera
 // eases there between the moving car and its line
@@ -30,6 +32,28 @@ const letGo = (job: OverviewJob): void => {
   job.pictures[0].overview.c.width = 0;
 };
 
+/**
+ * Links the finished sheets one under the other, for the live frames.
+ * @param sheets the sheets
+ * @returns the top one (null: none is finished)
+ */
+function linkSheets(sheets: Map<number, OverviewJob>): Overview | null {
+  let chain: Overview | null = null;
+  for (const job of sheets.values()) {
+    if (!job.isDone) continue;
+    const sheet = job.pictures[0].overview;
+    sheet.under = chain ?? undefined;
+    chain = sheet;
+  }
+  return chain;
+}
+
+/** @returns the memory a sheet's picture takes, MB */
+const megabytesOf = (job: OverviewJob): number => {
+  const { width, height } = job.pictures[0].overview.c;
+  return width * height * 4 / 1e6;
+};
+
 /** @returns how many screens wide the sheet round a world y is */
 const sheetWide = (leg: Leg, worldY: number, nearM: number): number =>
   leg.viewY !== null && Math.abs(worldY - leg.viewY) <= nearM ? VIEW_WIDE : SHEET_WIDE;
@@ -44,20 +68,14 @@ const sheetWide = (leg: Leg, worldY: number, nearM: number): number =>
 export function createFieldPath(view: FlyView, size: StripSize, way: number) {
   const sheets = new Map<number, OverviewJob>();
   let leg: Leg = { x: 0, y0: 0, land: null, viewY: null }, chain: Overview | null = null;
+  const dense = createDenseSheet(view, (paint) => inLand(paint), letGo);
   const placeAt = (metres: number) => ({ x: leg.x, y: leg.y0 - way * metres });
   const inLand = (paint: () => void) => {
     if (leg.land) withLand(leg.land, paint);
     else paint();
   };
-  /** Links the finished sheets one under the other, for the live frames. */
   const relink = () => {
-    chain = null;
-    for (const job of sheets.values()) {
-      if (!job.isDone) continue;
-      const sheet = job.pictures[0].overview;
-      sheet.under = chain ?? undefined;
-      chain = sheet;
-    }
+    chain = linkSheets(sheets);
   };
   return {
     placeAt,
@@ -65,6 +83,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
     /** @returns the trip's metres at a world y */
     metresAt: (worldY: number) => (leg.y0 - worldY) * way,
     leg: () => leg,
+    dense,
     /**
      * The trip goes on in another world (the sheets are painted anew: theirs was the last one).
      * @param next the world
@@ -73,6 +92,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       leg = next;
       for (const job of sheets.values()) letGo(job);
       sheets.clear();
+      dense.drop();
       relink();
     },
     /**
@@ -89,9 +109,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
         job = view.startSheet(place, size.wideM * sheetWide(leg, place.y, size.stepM),
           size.highM + SHEET_MORE_M, size.artPerM);
         sheets.set(index, job);
-        const { width, height } = job.pictures[0].overview.c;
-        view.stats.mostSheetMb = Math.max(sheets.size * width * height * 4 / 1e6,
-          view.stats.mostSheetMb);
+        view.stats.mostSheetMb = Math.max(sheets.size * megabytesOf(job), view.stats.mostSheetMb);
       }
       const painting = job;
       inLand(() => view.paintSheet(painting));
@@ -101,8 +119,12 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       return job.pictures[0].overview;
     },
     isWhole: (index: number) => !!sheets.get(index)?.isDone,
-    /** @returns the finished sheets, the ground of a live frame (null: none) */
-    ground: () => chain,
+    /**
+     * The ground of a live frame.
+     * @param look the camera and ground shown, when the denser sheet may serve
+     * @returns that sheet over the finished ones when it serves, else the finished sheets
+     */
+    ground: (look?: DenseLook): Overview | null => dense.pick(look, chain),
     /**
      * Drops the sheets well behind a place.
      * @param metres the place, m along the trip

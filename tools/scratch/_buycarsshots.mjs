@@ -143,7 +143,8 @@ for (const [place, name] of [[/ONE CAREFUL OWNER/, 'ron'], [/DAVE KNOWS/, 'dave'
   await tap(page, /◀ PLACES/);
 }
 if (walk) {
-  const kinds = [['FLOGGER', 'flogger'], ['DAVE KNOWS', 'dave'], ['BRAND NEW FJORDS', 'fjord'],
+  const kinds = [['FLOGGER', 'flogger'], ['DAVE KNOWS', 'dave'], ['USED FJORDS', 'fjord'], ['USED VAXHAULS', 'vaxhaul'],
+    ['USED CITRONES', 'citrone'],
     ['ARNOLD CLUNK', 'clunk'], ['PISSTONHEADS', 'pistons'], ['BRAND NEW CITRONES', 'citrone']];
   for (const [place, name] of kinds) {
     if (name === 'citrone') {
@@ -176,7 +177,7 @@ if (walk) {
     () => !!document.querySelector('.hmenu')));
   const first = await buyOne(page, /DAVE KNOWS/, 'dave', 0);
   await page.screenshot({ timeout: 120000, path: out('home-after-buy-dave') });
-  const second = await buyOne(page, /BRAND NEW FJORDS/, 'fjord', first.owned.length);
+  const second = await buyOne(page, /USED FJORDS/, 'fjord', first.owned.length);
   const newCar = second.owned[second.owned.length - 1];
   console.log('main dealer car', newCar.carId, newCar.condition, JSON.stringify(newCar.levels));
   await tap(page, /BUY CARS/);

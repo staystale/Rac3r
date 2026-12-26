@@ -18,7 +18,7 @@ import type { Site, SiteGroup } from '../story/sitedata.ts';
 const GROUP_WORDS: [SiteGroup, string][] = [
   ['flogger', 'USED · SWIPE'],
   ['cheap', 'CHEAP DEALERS · USED'],
-  ['main', 'MAIN DEALERS · BRAND NEW'],
+  ['main', 'MAIN DEALERS · NEW + APPROVED USED'],
   ['big', 'BIG DEALERS · BETTER USED'],
   ['race', 'RACE CARS · TUNED · CLASSICS'],
 ];
