@@ -49,6 +49,10 @@ for (const id of IDS) for (const [width, height] of [[390, 844], [844, 390]]) {
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(5000);
+  console.log('camera', id, width, JSON.stringify(await page.evaluate(() => {
+    const view = window.__game.renderer;
+    return [view.cam.x, view.cam.y, view.PPM].map((value) => Math.round(value * 1000) / 1000);
+  })));
   const tag = `${OUT}${id}-${width}x${height}${NIGHT ? '-night' : ''}`;
   await page.screenshot({ path: `${tag}-menu.png` });
   await page.addStyleTag({ content: '#menu, .hmenu, .hstrip { visibility: hidden !important; }' });
