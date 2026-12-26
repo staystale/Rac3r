@@ -312,7 +312,7 @@ shared.menu = shared.MENU
       // (in the standard world, whatever level is current)
       inStandardFloor(() => genStage(options))),
     units: { mph: () => shared.hud.mph, setMph: (mph) => shared.hud.setMph(mph) },
-    calm: (on) => { game.calm = on; },
+    calm: (isCalm) => { game.calm = isCalm; },
     // (?storyhub: YOUR HOME, the Story hub scene - game/hubscene.ts)
     hub: FIX.storyhub ? { enter: enterHub, hold: holdPitch, zoomIn: zoomOnVehicle,
       zoomOut: zoomBack, focusCar,

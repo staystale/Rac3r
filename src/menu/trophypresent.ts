@@ -70,6 +70,30 @@ function celebrate(menu: PresentMenu, card: HTMLElement, kind: string): void {
 }
 
 /**
+ * The calm moment (?trophyhome): the HUD and the touch controls go while the card is up, and the
+ * card stands in the middle under its confetti. Calm is the card's life: when the card is off the
+ * screen, by any way, it is off too.
+ * @param menu the menu context
+ * @param panel the card's pane
+ * @param kind third, second, first or diamond
+ */
+function holdCalm(menu: PresentMenu, panel: HTMLElement, kind: string): void {
+  panel.style.margin = 'auto';
+  menu.api?.calm?.(true);
+  const gone = new MutationObserver(() => {
+    if (panel.isConnected) return;
+    gone.disconnect();
+    menu.api?.calm?.(false);
+  });
+  gone.observe(menu.root, { childList: true });
+  celebrate(menu, panel, kind);
+}
+
+/** The words under a trophy. */
+const wordsOf = (place: number, isDiamond: boolean, isTimed: boolean): string => (isDiamond
+  ? 'DIAMOND · ' + (isTimed ? DIAMOND_WORDS.timed : DIAMOND_WORDS.grid) : PLACE_WORDS[place]);
+
+/**
  * Presents a trophy and runs `onClose` on CONTINUE.
  * @param menu the menu context
  * @param eventId the event's id
@@ -86,20 +110,8 @@ export function presentTrophy(menu: PresentMenu, eventId: string, place: number,
   }
   const panel = addPane(menu, false) as HTMLElement;
   panel.style.background = '#0c0b10';
-  // (?trophyhome: a calm moment: the HUD and the touch controls go while the card is up, the card
-  // stands in the middle, and CONTINUE brings them back)
   if (FIX.trophyhome) {
-    panel.style.margin = 'auto';
-    menu.api?.calm?.(true);
-    // (calm is the card's life: when the card is off the screen, by any way, it is off too)
-    const gone = new MutationObserver(() => {
-      if (panel.isConnected) return;
-      gone.disconnect();
-      menu.api?.calm?.(false);
-    });
-    gone.observe(menu.root, { childList: true });
-    celebrate(menu, panel, isDiamond ? 'diamond' : place === 1 ? 'first' : place === 2 ? 'second'
-      : 'third');
+    holdCalm(menu, panel, isDiamond ? 'diamond' : ['first', 'second', 'third'][place - 1]);
   }
   const finish = !FIX.trophyhome ? onClose : () => {
     menu.api?.calm?.(false);
@@ -120,9 +132,7 @@ export function presentTrophy(menu: PresentMenu, eventId: string, place: number,
     canvas.style.margin = '0 auto';
     panel.appendChild(canvas);
   }
-  const words = isDiamond ? 'DIAMOND · ' + (timed ? DIAMOND_WORDS.timed : DIAMOND_WORDS.grid)
-    : PLACE_WORDS[place];
-  const line = addElement(panel, 'div', words, 'sub');
+  const line = addElement(panel, 'div', wordsOf(place, isDiamond, timed), 'sub');
   line.style.textAlign = 'center';
   addButton(menu, panel, 'CONTINUE ▶', finish, 'go');
 }
