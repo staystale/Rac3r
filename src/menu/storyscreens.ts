@@ -226,12 +226,10 @@ export function showNext(menu: Menu, title: string, note: string, ways: HomeWays
  * @param ways where the items go
  */
 export function showMore(menu: Menu, ways: HomeWays): void {
-  // (?trophyhome: two more rows; on a screen on its side the rows go two across, so MORE fits)
-  const isSideways = FIX.trophyhome && FIX.trophyset && window.innerWidth > window.innerHeight;
-  const panel = pane(menu, isSideways);
-  if (isSideways) panel.style.cssText += ';display:grid;grid-template-columns:1fr 1fr;gap:6px';
-  const heading = addElement(panel, 'h2', 'MORE');
-  if (isSideways) heading.style.gridColumn = '1 / -1';
+  const panel = pane(menu);
+  // (?trophyhome: two more rows; on a screen on its side CSS lays them two across, so MORE fits)
+  if (FIX.trophyhome && FIX.trophyset) panel.classList.add('hmore');
+  addElement(panel, 'h2', 'MORE');
   rowButton(menu, panel, 'HOMES', 'YOUR HOME GROWS WITH YOUR REP', () => showHomes(menu, ways));
   if (FIX.trophyhome && FIX.trophyset) addMoreRows(menu, panel, () => showMore(menu, ways));
   rowButton(menu, panel, 'SAVE CODE', 'COPY OR PASTE YOUR SAVE', ways.code);
