@@ -8,7 +8,9 @@
 // exactly W for the signalled kind plus (1 - W) of the season's own share of it, so a 60 % really
 // is rain about 6 times in 10, and the forecast can be wrong. The signal is seeded by the event,
 // the series season and the round, and held for a game hour (the hour of the clock is in the seed),
-// so a card does not flicker while it is looked at. A venue abroad has its own weather, not the
+// so a card does not flicker while it is looked at. WHAT YOU CAN SEE IS NEVER DENIED: rain or snow
+// falling now is said for the next round, whatever the signal; and cold ground may have snow lying
+// under a dry sky (world/coverfield.ts), so its chance counts as snow. A venue abroad has its own weather, not the
 // world's: its forecast is the season's odds there, with no signal.
 
 import { calendarAt, GAME_PER_REAL } from '../world/clock.ts';
@@ -16,6 +18,7 @@ import type { Climate } from '../world/clock.ts';
 import { seasonOdds } from '../world/weather.ts';
 import type { WeatherKind } from '../world/weather.ts';
 import { worldNow, worldSharesAt } from '../world/worldweather.ts';
+import { SNOW_LYING, SNOW_SETTLE_C } from '../world/coverfield.ts';
 import { FIX } from '../core/fixes.ts';
 import { hash2d } from '../core/random.ts';
 import { dealSeedOf } from './eventrun.ts';
@@ -38,6 +41,9 @@ const WET_AT = 0.55, DRY_LATE = 0.4, RISKY_AT = 0.35;
 const mean = (list: number[]): number => list.reduce((sum, one) => sum + one, 0) / list.length;
 /** below this chance of rain or snow the round is called DRY */
 const DRY_BELOW = 0.3;
+
+/** rain or snow this hard, 0 .. 1, is seen falling */
+const SEEN_FALLING = 0.05;
 
 /** What the series asks of the forecast. */
 export interface ForecastInput {
@@ -138,6 +144,27 @@ WeatherKind | null {
   return isTruth ? worldNow(startS).kind : dealtKind(shares, hash2d(seed)(hold, 2));
 }
 
+/**
+ * What is falling at a time, an easing shower of the hour before included.
+ * @param timeS game seconds
+ * @returns the kind seen, or null under a dry sky
+ */
+export function fallingAt(timeS: number): WeatherKind | null {
+  const sky = worldNow(timeS);
+  if ([...RAIN_KINDS, ...SNOW_KINDS].includes(sky.kind)) return sky.kind;
+  if (sky.snow > SEEN_FALLING) return 'flurry';
+  return sky.rain > SEEN_FALLING ? 'drizzle' : null;
+}
+
+/**
+ * The chance of snow lying under a dry sky at a start.
+ * @param startS when the round would start, game seconds
+ * @param climate the venue's climate (abroad has its own weather: not counted)
+ * @returns 0 .. 1
+ */
+export const lyingChance = (startS: number, climate: Climate): number =>
+  (climate === 'north' && worldNow(startS).trackC < SNOW_SETTLE_C ? SNOW_LYING : 0);
+
 /** The sum of the chances of some kinds. */
 const sumOf = (chance: Partial<Record<WeatherKind, number>>, kinds: WeatherKind[]): number =>
   kinds.reduce((total, kind) => total + (chance[kind] ?? 0), 0);
@@ -163,10 +190,13 @@ export function forecastRounds(input: ForecastInput): RoundForecast[] {
     const ahead = round - input.firstRound;
     const startS = holdS + ahead * ROUND_REAL_S * GAME_PER_REAL;
     const climate = input.climates[round];
-    const truth = truthShareOf(ahead), signal = signalOf(input, round, startS, truth);
+    const seen = ahead === 0 && climate === 'north' ? fallingAt(input.nowS) : null;
+    const truth = seen ? 1 : truthShareOf(ahead);
+    const signal = seen ?? signalOf(input, round, startS, truth);
     const shares = sharesOf(startS, climate);
     const chance = chancesGiven(shares, signal, truth);
-    const rain = sumOf(chance, RAIN_KINDS), snow = sumOf(chance, SNOW_KINDS);
+    const rain = sumOf(chance, RAIN_KINDS), falling = sumOf(chance, SNOW_KINDS);
+    const snow = falling + (1 - rain - falling) * lyingChance(startS, climate);
     const isSnowier = snow > rain, family = isSnowier ? snow : rain;
     const kind = family < DRY_BELOW ? null
       : modeOf(chance, isSnowier ? SNOW_KINDS : RAIN_KINDS);
