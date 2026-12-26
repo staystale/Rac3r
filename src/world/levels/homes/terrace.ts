@@ -16,7 +16,8 @@ const BAYS = { eastX: 31, slots: 12, yardSlots: 10, slotM: 2.9, rearY: 8.5, rowD
   rows: 3 };
 // the street's loop: its north side IS the street (centre line y -1.5)
 const LOOP = { x0: -46, x1: 46, y0: -1.5, y1: 32 };
-const ROAD_WIDE_M = 5.5, LOOP_CORNER_M = 9;
+// (the street is wider than an estate road: cars stand along both kerbs and one still passes)
+const ROAD_WIDE_M = 7.5, LOOP_CORNER_M = 9;
 // the houses: eight along the row, each this wide (m), their middle line, their length front to
 // back
 const ROW = { firstX: -18.2, wideM: 5.2, y: -17.5, deepM: 9, count: 8 };
@@ -25,6 +26,16 @@ const RACK_FIRST: Point = [-33.5, 5.5];
 const STAND = { noseX: -15, y: 22 };
 // the tiles of each house's roof: most are tile red, some slate grey
 const ROOF_OF = (house: number): string => (house % 3 === 1 ? 'slate' : 'tile');
+
+// the cars along the street's two kerbs: x, then the way each faces (0 east, 1 west)
+const KERB_CARS: [number, number, number][] = [[-33, -4.2, 0], [-26, -4.2, 1], [-14, -4.2, 0],
+  [-4.5, -4.2, 1], [7, -4.2, 1], [19, -4.2, 0], [31, -4.2, 1], [-38, 0.3, 1], [-29, 0.3, 0],
+  [-21, 0.3, 1], [-9, 0.3, 0], [4, 0.3, 1]];
+const KERB_PAINTS = ['#8f949c', '#b8b09a', '#6a7a8c', '#a45a4a', '#5d7a62', '#c4c0b4'];
+
+/** @returns the cars standing along the street's kerbs (drawn cars, solid) */
+const kerbCars = (): Prop[] => KERB_CARS.map(([x, y, west], i): Prop => ({ kind: 'parkedcar',
+  x, y, rot: west ? Math.PI : 0, col: KERB_PAINTS[i % KERB_PAINTS.length] }));
 
 /** @returns the eight houses, each with its chimney stack, yours with a dish and a shed */
 function houses(): Prop[] {
@@ -63,7 +74,7 @@ function neighbours(): Prop[] {
 /** @returns the zones: pavement, back lane, the court, its lay-by and the rack's hardstanding */
 function zones(): Zone[] {
   return [
-    { x: 0, y: -5.9, w: 80, h: 3.4, surface: SURFACES.concrete },
+    { x: 0, y: -6.45, w: 80, h: 2.3, surface: SURFACES.concrete },
     { x: 0, y: -36.5, w: 90, h: 3.4, surface: SURFACES.tarmac },
     bayZone(BAYS, 1.5, SURFACES.tarmac),
     { x: -24.5, y: 22, w: 26.5, h: 6.2, surface: SURFACES.tarmac },
@@ -124,10 +135,10 @@ export const terraceScene: HomeScene = {
   exit: { fromX: 35, y: LOOP.y1, widthM: ROAD_WIDE_M },
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
-  props: () => [...houses(), ...gardens(), ...neighbours(), ...trees()], barriers, lamps,
+  props: () => [...houses(), ...gardens(), ...neighbours(), ...kerbCars(), ...trees()], barriers, lamps,
   bays: neighbourBays, hedge: () => [],
   stand: STAND,
-  view: { x: 0, y: 3, wantW: 64, wantH: 46, minZoom: 0.1 },
+  view: { x: 0, y: 2, wantW: 64, wantH: 50, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => gridRack(count, RACK_FIRST, 8),
 };

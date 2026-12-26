@@ -12,7 +12,7 @@ import { sceneOf } from '../src/world/levels/homes/scene.ts';
 const IDS = (process.argv[2] || 'caravan,flat,terrace,semi,detached,mansion,carstle').split(',');
 const HOME_OF = Object.fromEntries([...HOMES, CARSTLE].map((home) => [home.id, home]));
 // the footprints (w x h m before turning) of the props that stand on the ground
-const SIZE = { bin: [0.7, 0.8], sofa: [2, 0.9], trolley: [0.6, 1.1], bench: [1.8, 1.9],
+const SIZE = { parkedcar: [4.2, 1.8], bin: [0.7, 0.8], sofa: [2, 0.9], trolley: [0.6, 1.1], bench: [1.8, 1.9],
   streetlight: [0.5, 0.5], washline: [null, 0.3] };
 const TREE_TRUNK = 0.5;
 const CASTLE = new Set(['keep', 'roundtower', 'stonewall', 'drawbridge', 'water']);
