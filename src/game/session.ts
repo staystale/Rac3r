@@ -1,4 +1,5 @@
 // session.ts — Session: lap timing, reset, restart, records and the race flow.
+import { FIX } from '../core/fixes.ts';
 import { splashIfDry } from './fuel.ts';
 import { vergeBack } from '../highway/vergeback.ts';
 import { hazardsAfterReset } from './resethazard.ts';
@@ -43,6 +44,7 @@ import { isOpenTrackRun, layOpenTrack, openFieldSize } from './opentrack.ts';
 import { clearRigSpot, isTowing, slotBackM } from './gridlen.ts';
 import { shared, game } from './state.ts';
 import { noteMissionReset, startMission } from '../missions/engine.ts';
+import { missionStaysLoaded, restartMissionInPlace } from '../missions/inplace.ts';
 import { noteDriftReset, startDriftQual } from './driftqual.ts';
 import { noteCarReset } from '../audiocrash.ts';
 import { noteDriverReset } from './codriverreact.ts';
@@ -313,12 +315,44 @@ function freeCrumb(): number {
     (spotAt) => (spotAt > 0 ? spotAt - 1 : null));
 }
 
-/** RESET: the player's car back on the road (or a recent clear spot), mended. */
-export function doReset() {
+/**
+ * ?licflow: RESET in a mission starts the attempt again from its start: the car mended, the cones
+ * stood up, the tyres as warm as they were, the mission's counters and prompt as at the start.
+ * @returns it did
+ */
+function resetMissionHere(): boolean {
+  if (!FIX.licflow || !missionStaysLoaded()) return false;
+  const keepT = game.car.tyreT ? game.car.tyreT.slice() : null;
+  game.car.prevWheels = null;
+  noteStoryDamage(game.car);
+  repair(game.car);
+  game.cones.reset();
+  if (!restartMissionInPlace()) return false;
+  if (keepT) game.car.tyreT = keepT;
+  if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
+  return true;
+}
+
+/**
+ * Tells everything that listens for a RESET (the co-drivers, a mission, a drift run).
+ * @returns the RESET was taken by a mission that starts again where it stands (?licflow)
+ */
+function noteResetEverywhere(): boolean {
   noteCarReset();
   noteDriverReset();   // (the co-drivers say their reset line and call again)
+  if (resetMissionHere()) return true;
   noteMissionReset();   // (a mission counts it)
   noteDriftReset();   // (RESET ends your run)
+  return false;
+}
+
+/** RESET: the player's car back on the road (or a recent clear spot), mended. */
+export function doReset() {
+  if (!noteResetEverywhere()) resetToRoad();
+}
+
+/** The player's car back on the road (or a recent clear spot), mended. */
+function resetToRoad() {
   // Safe track/free-roam recovery: places car back on nearest track edge or recent clear spot
   game.car.prevWheels = null;
   hazardsAfterReset(game.car);
@@ -548,15 +582,21 @@ function startField() {
 export function doRestart() {
   noteStoryRestart();   // (a Story highway run starts again: its resets and its pay too)
   if (shared.mode === 'session') shared.audio.setMenuRace(false);
-  if (loadScreenOn() && !loadingNow()) {
-    runLoading(LEVEL.name, [{ key: 'restart', weight: 0.5, work: restartNow }, ...readyStages()]);
+  // (?licflow: a mission restarts where it stands, with no loading screen and no fly-in)
+  if (FIX.licflow && !loadingNow() && missionStaysLoaded()) {
+    restartNow(true);
     return;
   }
-  restartNow();
+  if (loadScreenOn() && !loadingNow()) {
+    runLoading(LEVEL.name, [{ key: 'restart', weight: 0.5, work: () => restartNow(false) },
+      ...readyStages()]);
+    return;
+  }
+  restartNow(false);
 }
 
 /** The restart's work: the weather, the car, the cones, the marks, the field, the fly-in. */
-function restartNow() {
+function restartNow(isInPlace: boolean) {
   saveRecords();
   flushRaceSounds();
   // the event's weather from its start (before the cars' tyres take the track temperature and the
@@ -627,8 +667,7 @@ function restartNow() {
   // cost a 113 ms frame (the whole-level picture) and a 121 ms one (28 GPU uploads at the handover)
   // (behind the loading screen it starts once the work is done: game/loading.ts)
   const behindMenu = shared.mode === 'menu';
-  if (shared.renderer && shared.renderer.flyIn && !behindMenu && !loadingNow())
-    shared.renderer.flyIn();
+  if (!isInPlace && !behindMenu && !loadingNow()) shared.renderer?.flyIn?.();
   shared.trackProgress = 0;
   shared.lastOnTrack = null;
   game.car._driven = null;

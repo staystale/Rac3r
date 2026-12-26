@@ -213,7 +213,8 @@ export function addClearButtons(menu: Menu, panel: HTMLElement, go: GoWords,
   others: { back: () => void; more: () => void; moreWords: string }): void {
   const row = addElement(panel, 'div', '');
   row.style.cssText = 'display:flex;flex-direction:column;gap:10px';
-  addButton(menu, row, go.text, go.run, 'go', !!go.blocked, go.blocked);
+  addButton(menu, row, go.text, go.run, go.isAsk ? 'cat' : 'go', !!go.blocked && !go.isAsk,
+    go.blocked);
   const small = addElement(row, 'div', '');
   small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
   addButton(menu, small, '◀ BACK', others.back);
@@ -221,7 +222,11 @@ export function addClearButtons(menu: Menu, panel: HTMLElement, go: GoWords,
 }
 
 /** The go button's words, action and why it is greyed. */
-export interface GoWords { text: string; run: () => void; blocked: string }
+export interface GoWords {
+  text: string; run: () => void; blocked: string;
+  /** it can be pressed all the same and asks about the reason */
+  isAsk?: boolean;
+}
 
 /**
  * The results' costs: the pay in one chunky figure with the other costs as cells beside it.

@@ -75,7 +75,7 @@ export function priceTier(carId: string): PriceTier {
  * @param pounds the raw price, £
  * @returns the price, £
  */
-function roundPrice(pounds: number): number {
+export function roundPrice(pounds: number): number {
   const unit = pounds < 100 ? 5 : pounds < 1000 ? 10 : 50;
   return Math.round(pounds / unit) * unit;
 }
