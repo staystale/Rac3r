@@ -50,10 +50,11 @@ export const NUM = {
   L1_LINE_MPS: 34 * 0.44704, L1_EARLY_MPS: 8, L1_CATCHES: 2,
   // HANDBRAKE: through the gate at least this fast, m/s (21 mph; the AE86 needs about 10 m/s to
   // turn 140 deg, measured), the handbrake counts over L2_PULL_MPS; the turn between L2_MIN_RAD
-  // (120 deg) and this, rad (300 deg); the nose within this of out of the gate at the gate line, rad (60 deg);
-  // from the pull to the gate line out, s; the time for both turns, s; cones that may fall; the pull's place is the painted line
-  L2_GATE_MPS: 9.5, L2_PULL_MPS: 9, L2_MIN_RAD: 2.094, L2_MAX_RAD: 5.236, L2_OUT_RAD: 1.047, L2_OUT_S: 12, L2_TIME_S: 70, L2_CONES_MAX: 2,
-  L2_WARN_S: 10,
+  // (120 deg) and this, rad (300 deg); the nose within this of out of the gate at the gate line,
+  // rad (60 deg); from the pull to the gate line out, s; the time for both turns, s; cones that
+  // may fall; the s before the end the clock is called
+  L2_GATE_MPS: 9.5, L2_PULL_MPS: 9, L2_MIN_RAD: 2.094, L2_MAX_RAD: 5.236, L2_OUT_RAD: 1.047,
+  L2_OUT_S: 12, L2_TIME_S: 70, L2_CONES_MAX: 2, L2_WARN_S: 10,
   // DRIFT: the slide counts from this speed, m/s (40 km/h; the first lesson's was 30), the cones
   // that may fall of the 25
   L3_MPS: 40 / 3.6, L3_CONES_MAX: 7, L3_BUILD_MPS: 8, L3_UNDER_S: 2,

@@ -34,7 +34,8 @@ const lesson = (missionId: string): string => 'MISSION ' + missionNumber(mission
  * @returns the cards
  */
 function lessonCards(lessonId: keyof typeof LESSON_BRIEFS): GuideCard[] {
-  const brief = LESSON_BRIEFS[lessonId], title = ADV_LESSONS.find((one) => one.id === lessonId)!.title;
+  const brief = LESSON_BRIEFS[lessonId];
+  const title = ADV_LESSONS.find((one) => one.id === lessonId)!.title;
   const steps = brief.slice(0, -1), ending = brief[brief.length - 1];
   return [{ title, text: () => steps.slice(0, 2).join(' '), target: onCar },
     { title: 'THEN', text: () => steps.slice(2).join(' '), target: onCar },
