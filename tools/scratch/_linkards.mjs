@@ -27,7 +27,7 @@ await page.goto(`${server.url}/?menu=1&loadscreen=0&bundle=0&flyfields=0&flylive
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 // TAP TO START, as a player does: until then the title covers the game and holds everything
 await page.locator('#bootbar button').click({ timeout: 400000 });
-await page.waitForFunction(() => !document.getElementById('bootbar'), null, { timeout: 60000 });
+await page.waitForFunction(() => document.getElementById('bootbar')?.className === 'gone', null, { timeout: 120000 });
 console.log('title page tapped away');
 await page.waitForTimeout(1500);
 const tap = async (words, wait = 1500) => {
