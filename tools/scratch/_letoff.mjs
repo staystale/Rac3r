@@ -34,7 +34,7 @@ const saved = () => page.evaluate(() => {
   const { save } = JSON.parse(localStorage.getItem('carsim.story.v1'));
   return JSON.stringify({ money: save.money, rep: save.rep, done: save.done });
 });
-await page.goto(`${server.url}/?touch=1&guide=0&rules=0${extraQuery()}`);
+await page.goto(`${server.url}/?touch=1&guide=0&rules=0&loadscreen=0&noaudio=1&menu=1${extraQuery()}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 600000 });
 await page.waitForTimeout(3000);
 await tap(/^STORY/);
@@ -58,7 +58,7 @@ await page.evaluate(() => {
 for (const round of [1, 2]) {
   const began = Date.now();
   let card = null;
-  while (!card && Date.now() - began < 200000) {
+  while (!card && Date.now() - began < 600000) {
     card = await page.evaluate((seenAt) => {
       const { traffic, car, busted } = window.__game;
       if (busted && busted.at > seenAt) return { ...busted, state: window.__game.flow?.state };

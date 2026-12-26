@@ -44,7 +44,7 @@ function stampArt(): string[] {
   rows.push('k' + '.'.repeat(width - 2) + 'k');
   for (let line = 0; line < 5; line++) {
     const letters = [...STAMP_WORD].map((letter) => GLYPHS[letter][line]).join('.');
-    rows.push('k..' + letters + '..k');
+    rows.push('k.' + letters + '.k');
   }
   rows.push('k' + '.'.repeat(width - 2) + 'k');
   rows.push('k'.repeat(width));
