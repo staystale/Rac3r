@@ -70,14 +70,17 @@ async function cards(pic) {
 }
 const isSheet = (words) => /TICKED|NOT YET|PASSED|ACCEPT|RETRY/.test(words);
 /** Replaces the game's input with a per-step driver. */
-const drive = (lesson, style) => page.evaluate(async ([id, how]) => {
+const TUNES = [[12.5, 0.45], [13, 0.45], [12, 0.6], [11, 0.3], [12.5, 0.6], [14, 0.45], [10.5, 0.6],
+  [13, 0.3], [12, 0.3], [14, 0.6]];
+let attempt = 0;
+const drive = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drv = await import('/tools/scratch/n27drivers.mjs');
   const dt = 1 / 120;
   let pick;
   if (id === 'adv1') pick = drv.skidDriver(how);
   else if (id === 'adv2') pick = drv.boxDriver(how);
-  else if (id === 'adv3') pick = drv.ringDriver(12.5, 0.45, how === 'lazy' ? 'lazy' : 'good');
+  else if (id === 'adv3') pick = drv.ringDriver(tune[0], tune[1], how === 'lazy' ? 'lazy' : 'good');
   else {
     const auto = await import('/src/ai/autodrive.ts');
     const auto2 = auto.createAutoDriver(drv.routeSubtrack());
@@ -100,7 +103,7 @@ const drive = (lesson, style) => page.evaluate(async ([id, how]) => {
       get brake() { return compute().brake; }, get handbrake() { return compute().handbrake; },
       get reverse() { return compute().reverse || 0; }, shiftUp: false, shiftDown: false };
   };
-}, [lesson, style]);
+}, [lesson, style, TUNES[attempt++ % TUNES.length]]);
 async function watch(tag, maxMs = 200000) {
   const t0 = Date.now();
   let last = null, pics = 0;
@@ -150,7 +153,7 @@ for (const [id, styles] of PLAN) {
     first = false;
     await watch(id + '-' + style);
     const sheet = await text();
-    console.log('RESULT', id, style, '|', sheet.slice(0, 260));
+    console.log('RESULT', id, style, 'tune', TUNES[(attempt - 1) % TUNES.length].join('/'), '|', sheet.slice(0, 260));
     results.push([id, style, /TICKED|PASSED/.test(sheet) ? 'PASS' : 'FAIL']);
     if (process.env.PICS) await shot(id + '-' + style + '-sheet');
   }
