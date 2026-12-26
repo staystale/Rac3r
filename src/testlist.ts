@@ -368,6 +368,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
     wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
       + 'follow for a whole race, a rival that drives into you.' },
+  { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
+    where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
+    try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '
+      + 'driving mission or a lesson, RESET and RESTART put you back at the start, no loading '
+      + 'screen, and say what to do again. The end: PASSED, or NOT PASSED YET with one reason and '
+      + 'one tip; ACCEPT or RETRY. All four lessons: an ADVANCED stamp on your licence card.',
+    wrong: 'A loading screen on RESTART, RESET failing a lesson, a sound still looping under the '
+      + 'end screen, a button off the screen, a symbol over words.' },
   { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
     where: 'Story link + &advlicence=1: EVENTS > LICENCES > ADVANCED LICENCE',
     try: 'Four lessons, any order, free: SKID CONTROL (catch a slide, a wet stop), HANDBRAKE '
