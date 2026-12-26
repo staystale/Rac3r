@@ -3,7 +3,7 @@
 // LEVEL=knobhill-drift EXTRA='&hilldrift=1' OUT=<dir> CHECK_PORT=n node tools/scratch/n26-shots.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
-const LEVEL = process.env.LEVEL, EXTRA = process.env.EXTRA || '', OUT = process.env.OUT;
+const LEVEL = process.env.LEVEL, EXTRA = (process.env.EXTRA || '').split(',').filter(Boolean).map((part) => '&' + part).join(''), OUT = process.env.OUT;
 mkdirSync(OUT, { recursive: true });
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
