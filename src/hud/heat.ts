@@ -89,7 +89,7 @@ export function drawHudBusted(ctx: CanvasRenderingContext2D, game: HudGame, widt
   // minimap's and the distance panel's)
   const fontSize = Math.round(Math.min(width, height) * 0.035),
     boxWidth = Math.round(fontSize * (busted.isLetOff ? 15 : 11)),
-    boxHeight = Math.round(fontSize * 3.6),
+    boxHeight = Math.round(fontSize * (busted.isLetOff ? 3.9 : 3.6)),
     land = width > height;
   const x = land ? Math.round(width / 2 - boxWidth / 2) : width - boxWidth - 12;
   const y = land ? BTN_H + 2 * MARGIN : Math.round(columnBottom + MARGIN / 2);

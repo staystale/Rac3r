@@ -35,8 +35,8 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
     console.log(name, String(label), 'answered in', Date.now() - began - 200, 'ms');
     await page.waitForTimeout(800);
   };
-  await page.goto(`${server.url}/?guide=0${extraQuery()}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
+  await page.goto(`${server.url}/?touch=1&guide=0&loadscreen=0&noaudio=1&menu=1${extraQuery()}`);
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 600000 });
   await page.waitForTimeout(4000);
   await tap(/^STORY/);
   await words('1-story');
@@ -46,7 +46,7 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   await words('2-loaded');
   const resume = page.locator('#menu button', { hasText: /CONTINUE|^PLAY|^GO/ }).first();
   if (!await page.$('.hmenu') && await resume.count()) await resume.evaluate((each) => each.click());
-  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 240000 });
+  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 600000 });
   await page.waitForTimeout(5000);
   await words('3-home');
   await tap(/^EVENTS/);
@@ -57,7 +57,7 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   await tap(/BACK/);
   await tap(/BUY CARS/);
   await words('4-buycars');
-  await tap(/FLOGGER/);
+  await tap(/SWIPE THROUGH/);
   await words('5-flogger');
   await page.locator('#menu .fcard, #menu .pane button', { hasText: /£/ }).first()
     .evaluate((each) => each.click());
