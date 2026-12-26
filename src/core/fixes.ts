@@ -722,6 +722,11 @@ export const FIX = {
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in
   // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
   trophyset: atLoad('trophyset'),
+  // ?trophyhome=1 (owner 12-26; with ?trophyset=1 and the Story hub): a new best is presented at
+  // the last round's ACCEPT, before the trip home; ACCOLADES is a trophy room of your home (MORE,
+  // a tap on the house); each event's best trophy stands outside the home (menu/trophyhome.ts,
+  // menu/trophyroom.ts, game/hubtrophies.ts); off, as before
+  trophyhome: atLoad('trophyhome'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
   // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
   // classes and the tow table are as before

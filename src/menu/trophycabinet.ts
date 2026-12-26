@@ -13,6 +13,7 @@ import {
 import { EVENTS } from '../story/events.ts';
 import { finishesOf, recordOf } from '../story/eventrun.ts';
 import { diamondKeyOf, isTimedEvent } from '../story/diamond.ts';
+import type { ShelfLook } from './roomart.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { StorySave } from '../story/save.ts';
 
@@ -36,6 +37,20 @@ const SMALL_TEXT = 'font-family:R3Small,monospace;font-size:15px;line-height:1;t
   + 'letter-spacing:.02em;color:#f6eee6';
 // screen pixels to an art pixel: the shelf's trophies, the card's big trophy (a short screen less)
 const SHELF_SCALE = 2, CARD_SCALE = 3, CARD_SCALE_SHORT = 2, SHORT_SCREEN_PX = 500;
+
+/**
+ * What a room's look adds to the shelf's and the plank's styles (later declarations win).
+ * @param look a room's shelf look (none: the menu's own, nothing added)
+ * @returns the two additions
+ */
+function roomCss(look?: ShelfLook): { shelf: string; plank: string } {
+  if (!look) return { shelf: '', plank: '' };
+  return { shelf: ';background:' + look.back + ';border-color:' + look.frame
+    + (look.glow ? ';box-shadow:inset 0 6px 8px -4px ' + look.glow : ''),
+  plank: ';background:' + look.plank + ';border-color:' + look.frame + ';box-shadow:inset 0 3px 0 '
+    + look.plankLight + ',inset 0 -3px 0 ' + look.plankDark
+    + (look.tilt ? ';transform:rotate(' + look.tilt + 'deg)' : '') };
+}
 
 /**
  * The events that can have a trophy: fixed events with a race result (not track days, not the
@@ -86,9 +101,10 @@ function addCell(shelf: HTMLElement, event: StoryEvent, save: StorySave,
  * @param box the box
  * @param save the Story save (none: a line says how trophies are won)
  * @param open what a tap on an event's place does
+ * @param look a room's shelves (none: the menu's own)
  */
 export function addCabinet(box: HTMLElement, save: StorySave | undefined,
-  open: (event: StoryEvent) => void): void {
+  open: (event: StoryEvent) => void, look?: ShelfLook): void {
   if (!save) {
     addElement(box, 'div', 'Win events in STORY to earn trophies.', 'sub');
     return;
@@ -99,15 +115,16 @@ export function addCabinet(box: HTMLElement, save: StorySave | undefined,
   const diamonds = events.filter((event) => save.diamonds?.includes(diamondKeyOf(event))).length;
   addElement(box, 'div', won + ' OF ' + events.length + ' WON · ' + golds + ' GOLD · '
     + diamonds + ' DIAMOND', 'sub');
+  const css = roomCss(look);
   for (const shelf of SHELVES) {
     const list = events.filter((event) => event.kind === shelf.kind);
     if (!list.length) continue;
     const title = addElement(box, 'div', shelf.name);
     title.style.cssText = 'font-size:13px;color:' + MENU_COL.accent;
     const row = addElement(box, 'div', '');
-    row.style.cssText = SHELF_CSS;
+    row.style.cssText = SHELF_CSS + css.shelf;
     for (const event of list) addCell(row, event, save, open);
-    addElement(box, 'div', '').style.cssText = PLANK_CSS;
+    addElement(box, 'div', '').style.cssText = PLANK_CSS + css.plank;
   }
 }
 
