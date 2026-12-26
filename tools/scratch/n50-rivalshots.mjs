@@ -8,7 +8,7 @@ const NAMES = ('story storyhub storyevents careerramp frontrunners rivalmix2 mor
 const query = (on) => '/?touch=1&guide=0&' + NAMES.map((name) => name + '=1').join('&')
   + (on ? '&rivallooks=1' : '') + extraQuery();
 const GRIDS = [
-  { name: 'banger', event: 'banger-bash', car: 'fiester-mk4' },
+  { name: 'banger', event: 'banger-bash', car: 'hatch-fwd' },
   { name: 'mixed', event: 'hot-hatch-trophy', car: 'cleo-cup' },
   // (no event deals pros alone: the top event's cars with every driver a pro)
   { name: 'pro', event: 'third-mortgage-world-tour', car: 'porch-gt3r', all: 'pro' }];
