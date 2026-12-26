@@ -21,6 +21,7 @@ import { stepPitJoins } from './pitjoin.ts';
 import { shared, game } from './state.ts';
 import type { AiCar } from '../ai/types.ts';
 import type { PitCtx, PitState } from '../ai/driverPits.ts';
+import { fitFreshTyreTemps } from '../world/pitlane.ts';
 import type { PitLevel } from '../world/pitlane.ts';
 import type { Level } from '../world/types.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -207,6 +208,8 @@ export function layOpenTrack(): void {
   const dists = spreadDistances(count, total, startD);
   game.ai.forEach((entry, i) => placeOnLap(entry, dists[i], i % 2 ? 1.2 : -1.2));
   placePlayer(dists);
+  // (a lent car, the ARDS test's, waits ready to go: its tyres off their blankets, as a pit stop's)
+  if (shared.testDrive) fitFreshTyreTemps(game.car);
 }
 
 /**
