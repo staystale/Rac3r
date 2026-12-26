@@ -95,7 +95,6 @@ export const NIGHT_CONES: ConeSpot[] = [
  */
 export const NIGHT_CALLS: { idea: string; point: number; leadM: number }[] = [
   { idea: 'lesNightLeft1', point: 2, leadM: 40 },
-  { idea: 'lesNightStreet', point: 3, leadM: 0 },
   { idea: 'lesNightLeft2', point: 6, leadM: 60 },
   { idea: 'lesNightRound1', point: 10, leadM: 45 },
   { idea: 'lesNightAlong', point: 20, leadM: 0 },

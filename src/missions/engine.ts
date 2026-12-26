@@ -28,7 +28,7 @@ import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './s
 import { failWords } from './sheetwords.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
-import { beginInstructor, endInstructor, instructorLine, stepInstructor }
+import { beginInstructor, sayFail, instructorLine, stepInstructor }
   from './instructorglue.ts';
 import type { ExaminerState } from './examinerwatch.ts';
 import type { SignalState } from './signals.ts';
@@ -236,8 +236,8 @@ function finish(why: MissionWhy): void {
     for (const lesson of missionsOf(run.mission.levelId)) recordPass(lesson.id);
   }
   if (run.lesson) run.praise = endLesson(run.lesson, why);
+  else if (FIX.instructor) run.praise = sayFail(run.mission, why);
   run.sheet = makeSheet(run, why, isLicence);
-  if (FIX.instructor) endInstructor(run.mission, why);
   run.doneAt = performance.now();
 }
 
@@ -725,6 +725,8 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
     value: minorTexts(active).length + ' (FAIL AT ' + rules.minors + ')' });
   if (why === 'done' || rules.minors !== undefined) out.push(...advisoriesOf(active));
+  // (what the teacher, the examiner or the instructor says of a failed run)
+  if (active.praise) out.push({ label: 'ADVICE', value: active.praise, ok: true, advisory: true });
   // (gentle advice on signalling: shown, never counted)
   out.push(...active.signals.advice.map((text) => ({ label: 'ADVICE', value: text, ok: true,
     advisory: true })));

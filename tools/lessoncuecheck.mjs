@@ -136,8 +136,6 @@ drive('adv1', 'brakes, does not steer', drivers.skidDriver('nocone'));
 drive('adv1', 'hits the cone, no brake yet', (car, t, memo) => ({ ...skid(car, t, memo),
   brake: lineOf(car) > 0 ? 0 : 0, steer: 0 }), { place: { y: 72, speed: 17,
   mem: { armed: 1, armedAt: 0, lineMps: 17 } } });
-drive('adv1', 'wheels locked', (car, t, memo) => ({ ...skid(car, t, memo),
-  ...(lineOf(car) > 0 ? { brake: 1 } : {}) }));
 for (const pedal of [0, 0.6]) {
   drive('adv1', `round the cone, then brake ${pedal}`, () => ({ steer: 0, brake: pedal }), {
     maxS: 8, place: { x: -97, y: 82, speed: pedal ? 19 : 13, mem: { armed: 1, armedAt: 0,
@@ -247,6 +245,11 @@ drive('adv3', 'too gentle, never slides', drivers.ringDriver(11, 'grip', 'lazy')
 drive('adv3', 'spins at once', drivers.ringDriver(11, 'spin'));
 drive('adv3', 'slides 0.3 s, then grips round', afterSlide(0.3, lap));
 drive('adv3', 'slides 1 s, then grips round', afterSlide(1, lap));
+drive('adv3', 'slides 1 s, grips, slides again', (() => {
+  const first = afterSlide(1, lap);
+  return (car, t, memo, state) => (memo.over && t - memo.over > 4
+    ? ring(car, t, memo.second ??= {}, state) : first(car, t, memo, state));
+})());
 drive('adv3', 'slides 2.3 s, then grips round', afterSlide(2.3, lap));
 drive('adv3', 'slides 4 s, then drives in a small circle', afterSlide(4, () => ({ steer: 1,
   throttle: 0.15 })));

@@ -11,8 +11,8 @@ import { RING_LAY } from './lessonlay.ts';
 // rad of slip that is too much (57 deg, in time to save it: a spin is 70); m outside the
 // lane's middle that a car with no slide is running wide; rad of orbit that is halfway
 const TOO_MUCH_RAD = 1, WIDE_M = 4, HALF_RAD = 2.6;
-// PART OF IT RIGHT: this many s of the slide held, and a slide at all; nearly round, rad (240 deg); sideways but slow at
-// over this, m/s, for so many s
+// PART OF IT RIGHT: this many s of the slide held, and a slide at all; nearly round, rad
+// (240 deg); sideways but slow at over this, m/s, for so many s
 const NEAR_HOLD_S = 2, SOME_SLIDE_S = 0.7, NEAR_ORBIT_RAD = 4.19, CRAWL_MPS = 4, CRAWL_S = 0.6;
 
 /** The slide chain's counters and the words that go with it. */
@@ -38,7 +38,6 @@ function halfCoach(state: LessonState, slip: number, speed: number, dt: number):
   if (holdFor(state, 'crawl', isCrawl, dt) > CRAWL_S) coach(state, 'lesNearSpeed');
   if (mem.begun !== 1) return;
   const isHeld = mem.best >= NUM.DRIFT_CHAIN_S;
-  if (!isHeld && mem.chain > NEAR_HOLD_S) coach(state, 'lesNearHold');
   if (isHeld && (mem.orbit ?? 0) > NEAR_ORBIT_RAD) coach(state, 'lesNearIsland');
 }
 
@@ -53,7 +52,8 @@ function driftWords(state: LessonState, sample: LessonSample, speed: number, sli
     say(state, 'lesDriftTurn', false, 1);
   }
   else if (noSlideS > NUM.L3_UNDER_S) say(state, 'lesDriftPower', false, 8);
-  if (slip > TOO_MUCH_RAD) say(state, 'lesDriftCounter', false, 1);
+  // (about to spin: it cuts in, KEEP THE GAS ON is the wrong advice now)
+  if (slip > TOO_MUCH_RAD) say(state, 'lesDriftCounter', true, 8);
   if (mem.begun === 1 && mem.chain > 1 && slip < 0.45) say(state, 'lesDriftInto', false, 1);
   if ((mem.orbit ?? 0) > HALF_RAD) say(state, 'lesDriftHalf');
   halfCoach(state, slip, speed, sample.dt);
@@ -98,7 +98,8 @@ export function stepDriftTwo(state: LessonState, sample: LessonSample): void {
   if (holdFor(state, 'spin', isSpun, sample.dt) >= NUM.DRIFT_SPIN_S) {
     failLesson(state, 'spin', (mem.best ?? 0) >= NEAR_HOLD_S ? 'lesHalfLost' : null);
   }
-  if (mem.begun === 1 && holdFor(state, 'lost', speed < NUM.SPIN_MPS, sample.dt) >= NUM.L3_STALL_S) {
+  if (mem.begun === 1
+    && holdFor(state, 'lost', speed < NUM.SPIN_MPS, sample.dt) >= NUM.L3_STALL_S) {
     failLesson(state, 'lost');
   }
   if (isSlide && mem.begun !== 1) {
