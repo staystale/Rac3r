@@ -28,7 +28,7 @@ const colourOf = (use: string): string => USE_CONDITIONS.find((each) => each.id 
 export const BAYS: BayDef[] = [
   { id: 'dry', words: 'DRY', buttons: ['dry'], colour: colourOf('dry') },
   { id: 'wet', words: 'WET', buttons: ['wet'], colour: colourOf('wet') },
-  { id: 'gravel', words: 'GRAVEL + DIRT', buttons: ['gravel', 'dirt'], colour: colourOf('gravel') },
+  { id: 'gravel', words: 'GRAVEL+DIRT', buttons: ['gravel', 'dirt'], colour: colourOf('gravel') },
   { id: 'mud', words: 'MUD', buttons: ['mud'], colour: colourOf('mud') },
   { id: 'sand', words: 'SAND', buttons: ['sand'], colour: colourOf('sand') },
   { id: 'snow', words: 'SNOW', buttons: ['snow'], colour: colourOf('snow') },
