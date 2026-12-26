@@ -12,9 +12,9 @@ const page = await (await browser.newContext({ viewport: { width: 844, height: 3
   isMobile: true, hasTouch: true })).newPage();
 const errors = [];
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
-await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1${extraQuery()}`);
+await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=${process.env.MENU ? 1 : 0}&rules=0&loadscreen=0&noaudio=1${extraQuery()}`);
 // (the loading page asks for its tap; then the player's car is driven as a rival's)
-await page.mouse.click(420, 200);
+if (!process.env.MENU) await page.mouse.click(420, 200);
 await page.waitForTimeout(3000);
 const drive = () => page.evaluate(async () => {
   const game = window.__game, { createAIDriver } = await import('/src/ai/circuit.ts');
@@ -37,7 +37,20 @@ for (const item of process.env.LIST.split(',')) {
   try {
     await page.evaluate(([lv, own, count]) => window.__game.launch(lv, own,
       count ? { ai: Number(count) } : {}), [level, car, ai]);
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(process.env.MENU ? 15000 : 3000);
+    // (MENU=1: the event's own cards and board, pressed through to the run)
+    for (let i = 0; process.env.MENU && i < 6; i++) {
+      const shown = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('button')].filter((el) => el.offsetParent);
+        const hit = all.find((el) => /START|YOUR RUN|GO|NEXT|OK|CONTINUE/.test(el.innerText)
+          && !/RESTART/.test(el.innerText));
+        hit?.click();
+        return (hit ? 'pressed ' + hit.innerText : 'none') + ' of ' + all.map((el) => el.innerText).join(' | ');
+      });
+      console.log('  ', shown.replace(/\s+/g, ' ').slice(0, 200));
+      if (shown.startsWith('none')) break;
+      await page.waitForTimeout(2500);
+    }
     // (KEYS=1: the real gas key held, for a run no driver can start)
     if (process.env.KEYS) await page.keyboard.down('ArrowUp'); else await drive();
     for (let i = 1; i <= 3; i++) {
