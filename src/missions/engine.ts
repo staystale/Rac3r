@@ -197,19 +197,8 @@ export const missionProgress = (): { step: number; share: number; angleDeg: numb
   advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
   angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
 
-/**
- * Whether a mission (?advlessons2: the advanced lessons, the driving tests, the ARDS legs) waits
- * for its walkthrough cards: the cards open when the camera's fly-in lands, and until then the
- * mission's clock and the car stand still (game/loop.ts), so the player loses no time to the
- * cards. A restart has no cards, so it starts at once.
- * @returns true while the mission is held for the cards
- */
-export const missionWaitsForCards = (): boolean => FIX.advlessons2 && !!run && !run.sheet
-  && !!(shared.rulesPending || shared.guidePending) && !!shared.renderer?.flying;
-
-/** @returns the advanced lesson's state of the run, or null (tools) */
+/** @returns the advanced lesson's state, or null (tools) */
 export const lessonStateNow = (): LessonState | null => run?.lesson ?? null;
-
 /** @returns the seconds the run has been going, in sim time (tools) */
 export const missionSeconds = (): number => (run ? run.t : 0);
 

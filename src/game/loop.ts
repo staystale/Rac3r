@@ -33,10 +33,8 @@ import {
   stepEndlessHighway, updateAudio, dropBreadcrumb, stepRaceFlow, stepTrafficContacts,
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
-import {
-  examinerLine, examinerTitle, missionWaitsForCards, stepMission,
-} from '../missions/engine.ts';
-import { syncInstructionSilence } from '../missions/guidepause.ts';
+import { examinerLine, examinerTitle, stepMission } from '../missions/engine.ts';
+import { missionWaitsForCards, syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
 import { stepDriftRun } from './driftqual.ts';
 import { shared, game } from './state.ts';
@@ -225,6 +223,17 @@ const mayStep = (steps: number, simT0: number) => shared.acc >= PHYSICS_STEP_SEC
 export interface Frame { now: number; wallDt: number; frameMs: number; meterSim: number }
 
 /**
+ * Whether the sim stands still this frame: a card up, the pause menu, the fly-in's hold, a held
+ * race, or a mission waiting for its cards.
+ * @param held the loading screen or fly-in holds the race
+ * @returns true to take no step
+ */
+function isSimStopped(held: boolean): boolean {
+  return shared.guide.active || shared.paused || !!shared.flyHold
+    || (held && !rollsOnThroughFlyIn()) || missionWaitsForCards();
+}
+
+/**
  * The fixed-step sim loop: drains the accumulator in physics steps, up to MAX_STEPS.
  * @param inp this frame's input
  * @param wallDt the clamped wall-clock frame time in seconds
@@ -237,8 +246,7 @@ export function runSimSteps(inp: CarInput, wallDt: number) {
   const held = holdRace();
   game.raceHeld = held;
   if (!held) openGuideOnLanding();
-  const stopped = shared.guide.active || shared.paused || shared.flyHold
-    || (held && !rollsOnThroughFlyIn()) || missionWaitsForCards();
+  const stopped = isSimStopped(held);
   // (a mission's instruction cards stand the game still, and silent: ?tcmissions2)
   syncInstructionSilence();
   if (stopped) shared.acc = 0;
