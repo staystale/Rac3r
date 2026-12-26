@@ -60,6 +60,9 @@ async function openHome(browser, server, size) {
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   await page.evaluate(() => { window.__game.menu.profile.name = 'G'; });
+  say('menu buttons', await page.evaluate(() => [...document.querySelectorAll('#menu button')]
+    .filter((el) => el.offsetParent).map((el) => el.innerText.trim()).join(' | ')));
+  await page.screenshot({ path: `${OUT}${TAG}-menu-${size.join('x')}.png` });
   await press(page, /^STORY$/);
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 400000 });
