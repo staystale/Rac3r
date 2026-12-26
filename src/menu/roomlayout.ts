@@ -6,7 +6,8 @@
 // frame.
 import { roomFor } from './roomart.ts';
 import { paintDressing, paintFloor, paintGrime, paintLight, wallTile } from './roomwall.ts';
-import { paintCarstle, paintFireplace, paintMansion, paintTitleBoard } from './roomextra.ts';
+import { paintCarstle, paintFireplace, paintMansion, paintSemiRug, paintTitleBoard }
+  from './roomextra.ts';
 import { SURFACE, paintSurface } from './roomfurn.ts';
 import type { RowBox } from './roomfurn.ts';
 import { paintTickets } from './roomtickets.ts';
@@ -14,7 +15,7 @@ import { paintTickets } from './roomtickets.ts';
 // art pixels: the tallest trophy, the plaque's height and its gap under the board, the title
 // board's height at the top of every room
 const TROPHY_HIGH = 44, PLAQUE_HIGH = 12, PLAQUE_GAP = 1;
-export const TITLE_ROWS = 46;
+export const TITLE_ROWS = 50;
 
 /** Where one trophy stands and where its plaque is, art pixels. */
 export interface Slot { col: number; feet: number; plaqueTop: number; plaqueWide: number }
@@ -93,6 +94,7 @@ RoomPicture {
   if (room.id === 'caravan') paintGrime(ctx, { width, bottom: lowTop - TITLE_ROWS });
   paintDressing(ctx, room, { width, floorTop: spot.floorTop });
   if (room.id === 'terrace') paintFireplace(ctx, spot);
+  if (room.id === 'semi') paintSemiRug(ctx, spot);
   if (room.id === 'mansion') paintMansion(ctx, spot);
   if (room.id === 'carstle') paintCarstle(ctx, spot);
   paintTickets(ctx, room, width, held.tickets);

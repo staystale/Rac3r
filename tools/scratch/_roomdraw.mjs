@@ -148,9 +148,9 @@ function renderRoom(id, size, won, tickets = 0, count = 16) {
   put(out, pic.canvas, 0, 0, SCALE);
   const look = art.roomFor(id);
   // the title board's words
-  centred(out, look.title, pic.width, 12, 5, look.plaque.ink);
+  centred(out, look.title, pic.width, 20, 5, look.plaque.ink);
   wrap(look.words, Math.floor((pic.width * 2 * 0.88) / ADV(2))).forEach((line, row) => {
-    centred(out, line, pic.width, 48 + row * 13, 2, look.plaque.ink);
+    centred(out, line, pic.width, 53 + row * 13, 2, look.plaque.ink);
   });
   events.forEach((event, index) => {
     const slot = pic.slots[index], rank = [1, 2, 3, 1, 3, 2][index % 6], isWon = index < won;

@@ -80,26 +80,49 @@ function paintRug(ctx: CanvasRenderingContext2D, spot: RoomSpot): void {
 }
 
 /**
- * The mansion's chandelier: a chain, three gold tiers with flames and crystal drops, its glow.
+ * The mansion's chandelier: a chain from the ceiling, a stem, three gold tiers with an arm and a
+ * candle at each end and one in the middle, crystal drops, and its glow.
  * @param ctx the room's context
  * @param spot the room's size and zones
  */
 function paintChandelier(ctx: CanvasRenderingContext2D, spot: RoomSpot): void {
-  const middle = Math.round(spot.width / 2), top = spot.titleRows + 4;
+  const middle = Math.round(spot.width / 2), top = 4;
   ctx.fillStyle = '#fffbe0';
   for (let ring = 4; ring >= 1; ring--) {
-    ctx.globalAlpha = 0.07;
-    ctx.fillRect(middle - ring * 12, top + 4, ring * 24 + 1, ring * 8 + 14);
+    ctx.globalAlpha = 0.06;
+    ctx.fillRect(middle - ring * 14, top + 6, ring * 28 + 1, ring * 8 + 24);
   }
   ctx.globalAlpha = 1;
-  fill(ctx, '#ffc928', [middle, top - 4, 1, 10]);
-  [[40, 8], [28, 18], [16, 28]].forEach(([wide, down]) => {
-    fill(ctx, '#ffc928', [middle - wide / 2, top + down, wide, 2]);
-    for (let col = middle - wide / 2; col <= middle + wide / 2; col += 6) {
-      fill(ctx, '#fff0a0', [col, top + down - 4, 1, 2]);
-      fill(ctx, '#c9f1ff', [col, top + down + 2, 1, 3]);
+  for (let row = 0; row < 10; row += 3) fill(ctx, '#ffc928', [middle, top + row, 1, 2]);
+  fill(ctx, '#ffc928', [middle - 1, top + 10, 3, 3]);
+  fill(ctx, '#b8901c', [middle, top + 13, 1, 26]);
+  [[46, 14], [32, 25], [18, 36]].forEach(([wide, down]) => {
+    const half = wide / 2;
+    fill(ctx, '#ffc928', [middle - half, top + down, wide, 2]);
+    fill(ctx, '#b8901c', [middle - half, top + down + 2, wide, 1]);
+    for (const col of [middle - half, middle, middle + half - 1]) {
+      fill(ctx, '#ffc928', [col, top + down - 3, 1, 3]);
+      fill(ctx, '#f6eee6', [col, top + down - 8, 1, 5]);
+      fill(ctx, '#ffe680', [col, top + down - 10, 1, 2]);
+    }
+    for (let col = middle - half + 3; col < middle + half - 2; col += 5) {
+      fill(ctx, '#c9f1ff', [col, top + down + 3, 1, 3]);
+      fill(ctx, '#ffffff', [col, top + down + 6, 1, 1]);
     }
   });
+}
+
+/**
+ * The semi's rug: a cream rug with a brown border on its patterned carpet.
+ * @param ctx the room's context
+ * @param spot the room's size and zones
+ */
+export function paintSemiRug(ctx: CanvasRenderingContext2D, spot: RoomSpot): void {
+  const left = Math.round(spot.width * 0.3), wide = Math.round(spot.width * 0.5);
+  const top = spot.floorTop + 14, high = Math.min(14, spot.bottom - top - 6);
+  fill(ctx, '#6a4a32', [left, top, wide, high]);
+  fill(ctx, '#e8dcc0', [left + 2, top + 2, wide - 4, high - 4]);
+  fill(ctx, '#c8a878', [left + 6, top + 5, wide - 12, high - 10]);
 }
 
 /**

@@ -170,9 +170,9 @@ function paintPillar(ctx: CanvasRenderingContext2D, col: number,
  * @returns the row
  */
 function topOf(item: RoomLook['dressing'][number], floorTop: number): number {
-  const height = SPRITES[item.sprite].length;
+  const height = SPRITES[item.sprite].length * (item.scale ?? 1);
   if (item.fix === 'ceil') return 0;
-  return item.fix === 'floor' ? floorTop - height : item.high ?? 6;
+  return item.fix === 'floor' ? floorTop + (item.down ?? 0) - height : item.high ?? 6;
 }
 
 /**
@@ -186,9 +186,10 @@ function topOf(item: RoomLook['dressing'][number], floorTop: number): number {
 export function paintDressing(ctx: CanvasRenderingContext2D, room: RoomLook,
   spot: { width: number; floorTop: number }): void {
   for (const item of room.dressing) {
-    const across = Math.round(spot.width * item.at - SPRITES[item.sprite][0].length / 2);
+    const scale = item.scale ?? 1;
+    const across = Math.round(spot.width * item.at - SPRITES[item.sprite][0].length * scale / 2);
     if (item.sprite === 'pillar') paintPillar(ctx, across, { top: 4, bottom: spot.floorTop });
-    else blit(ctx, item.sprite, across, topOf(item, spot.floorTop));
+    else blit(ctx, item.sprite, across, topOf(item, spot.floorTop), scale);
   }
 }
 

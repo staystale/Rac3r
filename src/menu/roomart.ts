@@ -10,7 +10,10 @@ export type Surface = 'plank' | 'bookcase' | 'wood' | 'glass' | 'floating' | 'pl
 
 /** A thing on the wall, ceiling or floor: its sprite, where across (0..1) and how it is fixed. */
 export interface Dressing {
-  sprite: string; at: number; fix: 'floor' | 'wall' | 'ceil'; high?: number;
+  sprite: string; at: number; fix: 'floor' | 'wall' | 'ceil';
+  high?: number;   // a wall piece's top row
+  down?: number;   // a floor piece stands this many rows in front of the wall's foot
+  scale?: number;   // drawn this many times larger (whole numbers)
 }
 
 /** One room. */
@@ -79,7 +82,14 @@ export const SPRITES: Record<string, string[]> = {
   can: ['.gg.', 'GGGG', 'gGGg', 'gGGg', '.gg.'],
   armour: ['..GGGG..', '.GGggGG.', '.GgkkgG.', '.GGggGG.', '..GGGG..', '.GGGGGG.', 'GGGggGGG',
     'GgGGGGgG', 'GgGggGgG', 'GgGGGGgG', '.GGGGGG.', '..GggG..', '..GGGG..', '.GGggGG.',
-    '.GG..GG.', '.Gg..gG.', '.GG..GG.', '.GG..GG.', 'GGG..GGG'],
+    '.GG..GG.', '.Gg..gG.', '.GG..GG.', '.GG..GG.', '.GG..GG.', '.Gg..gG.', '.GG..GG.',
+    'GGG..GGG'],
+  armchair: ['rrrrrrrrrrrrrrrrrrrr', 'rRRRRRRRRRRRRRRRRRRr', 'rRRRRRRRRRRRRRRRRRRr',
+    'rRRRRRRRRRRRRRRRRRRr', 'rrRRRRRRRRRRRRRRRRrr', 'rrrrrrrrrrrrrrrrrrrr', 'rRRRRRRRRRRRRRRRRRRr',
+    'rRRRRRRRRRRRRRRRRRRr', 'rrrrrrrrrrrrrrrrrrrr', '.nn..............nn.', '.nn..............nn.'],
+  bench: ['kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', 'kddddddddddddddddddddddddddddddddk',
+    'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', '.G................................G.',
+    '.G................................G.', '.G................................G.'],
   board: Array.from({ length: 44 }, (unused, row) => (row === 0 ? 'nnnnnnnn' : 'nuuuuuun')),
   mugtea: ['.ggg.', 'gnnng', 'gnnngg', 'gnnng.', '.ggg..'],
 };
@@ -129,7 +139,7 @@ export const ROOMS: RoomLook[] = [
     dressing: [{ sprite: 'sconce', at: 0.1, fix: 'wall', high: 12 },
       { sprite: 'sconce', at: 0.9, fix: 'wall', high: 12 },
       { sprite: 'frame', at: 0.5, fix: 'wall', high: 8 },
-      { sprite: 'vase', at: 0.06, fix: 'floor' }],
+      { sprite: 'armchair', at: 0.14, fix: 'floor', down: 16 }],
     tickets: { at: 0.28, high: 8, hold: 'frame' } },
   { id: 'detached', title: 'DETACHED', words: 'LIT, OBVIOUSLY. THE ARCHITECT INSISTED.',
     wall: { base: '#2c2c3a', mark: '#363648', pattern: 'slat' },
@@ -137,7 +147,8 @@ export const ROOMS: RoomLook[] = [
     floorRows: 34, perRow: [4, 8], cell: 46, surface: 'floating',
     plaque: { back: '#15151e', ink: '#ffe9a0', edge: '#6a6a88' },
     light: { kind: 'sconce', glow: '#fff2c0', at: [] },
-    dressing: [{ sprite: 'frame', at: 0.55, fix: 'wall', high: 10 }],
+    dressing: [{ sprite: 'frame', at: 0.55, fix: 'wall', high: 10 },
+      { sprite: 'bench', at: 0.5, fix: 'floor', down: 14 }],
     tickets: { at: 0.2, high: 12, hold: 'frame' } },
   { id: 'mansion', title: 'MANSION', words: 'A MAN POLISHES IT DAILY. HIS NAME IS DEREK.',
     wall: { base: '#e2dfe8', mark: '#b8b4c8', pattern: 'marble' },
@@ -158,7 +169,8 @@ export const ROOMS: RoomLook[] = [
     dressing: [{ sprite: 'tapestry', at: 0.14, fix: 'wall', high: 6 },
       { sprite: 'tapestry', at: 0.86, fix: 'wall', high: 6 },
       { sprite: 'shield', at: 0.5, fix: 'wall', high: 10 },
-      { sprite: 'armour', at: 0.04, fix: 'floor' }, { sprite: 'armour', at: 0.96, fix: 'floor' }],
+      { sprite: 'armour', at: 0.09, fix: 'floor', down: 46, scale: 2 },
+      { sprite: 'armour', at: 0.91, fix: 'floor', down: 46, scale: 2 }],
     tickets: { at: 0.5, high: 26, hold: 'nail' } },
 ];
 
@@ -177,11 +189,13 @@ export function roomFor(id: string): RoomLook {
  * @param name the picture's name in SPRITES
  * @param left its left column
  * @param top its top row
+ * @param scale how many times larger it is drawn
  */
-export function blit(ctx: CanvasRenderingContext2D, name: string, left: number, top: number): void {
+export function blit(ctx: CanvasRenderingContext2D, name: string, left: number, top: number,
+  scale = 1): void {
   SPRITES[name].forEach((row, line) => [...row].forEach((letter, col) => {
     if (letter === '.') return;
     ctx.fillStyle = INK[letter];
-    ctx.fillRect(left + col, top + line, 1, 1);
+    ctx.fillRect(left + col * scale, top + line * scale, scale, scale);
   }));
 }
