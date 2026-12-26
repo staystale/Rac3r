@@ -1,0 +1,10 @@
+import * as L from '../../src/lab.ts';
+const id = process.argv[2];
+L.setLevel(id);
+const lv = L.LEVEL, s0 = lv.subtrack.pts[0];
+const kinds = {};
+for (const p of lv.props) kinds[p.kind] = (kinds[p.kind] || 0) + 1;
+console.log(id, 'props', JSON.stringify(kinds));
+console.log(' gantries', JSON.stringify(lv.props.filter((p) => p.kind === 'gantry').map((p) => [Math.round(p.x), Math.round(p.y), Math.round(Math.hypot(p.x - s0.x, p.y - s0.y))])), 'start', Math.round(s0.x), Math.round(s0.y));
+console.log(' boards', (lv.boards || []).length, 'paint kinds', JSON.stringify([...new Set((lv.paint || []).map((p) => p.kind))]), 'cones', lv.cones.length, 'barriers', JSON.stringify(lv.barriers.reduce((a, b) => (a[b.kind] = (a[b.kind] || 0) + 1, a), {})));
+console.log(' zones', (lv.zones || []).length, 'lanes', (lv.lanes || []).length, 'pits', !!lv.pits, 'bushes', !!lv.bushes, 'base', lv.base?.name || lv.base?.id);

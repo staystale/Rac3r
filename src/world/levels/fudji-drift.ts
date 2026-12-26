@@ -30,7 +30,7 @@ export const FUDJI_SPEC: VenueSpec = {
   // m: the real road (the Grand Prix circuit is 15 m wide)
   realRoadM: 15,
   // (the drift lap's own length, so the scale is the share exactly)
-  calibrate: { layout: 'drift', realLapM: 2453.96 },
+  calibrate: { layout: 'drift', realLapM: 2566.27 },
   // the line on the return road, 180 m of lap before the 300R
   start: [-215, 350],
   // real m (scaled with the map): SRTM 30 m heights of the lap fitted as 9 humps and dips (rms
