@@ -70,7 +70,7 @@ function slideTest(id, build, stab) {
   }
   return `stab ${stab}: peak slide ${peak.toFixed(0)} deg, caught in ${caughtAt === null ? 'never' : caughtAt.toFixed(1) + ' s'}, travels ${Math.hypot(car.x, car.y).toFixed(0)} m`;
 }
-for (const [label, b] of [['stock', null], ['upgraded (levels, stock tyre)', { levels: LENT_BUILD.adv1.levels }], ['upgraded (levels and drift tyre)', LENT_BUILD.adv1]]) {
+for (const [label, b] of [['stock', null], ['upgraded, its own tyre', { levels: LENT_BUILD.adv1.levels }], ['upgraded, drift tyre', LENT_BUILD.adv1]]) {
   console.log('adv1 slide test, AE86 ' + label + ': ' + [0.4, 0.6, 0.8, 1].map((stab) => slideTest('truenoh-ae86', b, stab)).join(' | '));
 }
 for (const [lesson, build] of Object.entries(LENT_BUILD)) {

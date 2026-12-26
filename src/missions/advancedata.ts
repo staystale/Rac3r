@@ -28,12 +28,12 @@ export interface LentBuild { levels: Partial<CarLevels>; tyre?: string }
 
 // ?advlessons2: the lent cars are quite upgraded and noticeably quick, easy to slide and to hold
 // (owner 12-26). Levels go in through the launch's own `levels` and the tyre through its `tyre`;
-// the lent car is never saved. The DRIFT tyre (S13 only: it does not fit the AE86's rims) lets go
-// gently and holds a slide; the engine, suspension and drivetrain levels give the power, the lock
-// and the catch. adv4: levels only.
+// the lent car is never saved. The DRIFT tyre (a lent car skips the rim rule: cars.ts applyTyre)
+// lets go gently and holds a slide; the engine, suspension and drivetrain levels give the power,
+// the lock and the catch. adv4: levels only.
 export const LENT_BUILD: Record<LessonId, LentBuild> = {
-  adv1: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 } },
-  adv2: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 } },
+  adv1: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
+  adv2: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
   adv3: { levels: { engine: 8, body: 5, suspension: 7, drivetrain: 7, quality: 8 }, tyre: 'drift' },
   adv4: { levels: { engine: 5, body: 4, suspension: 5, drivetrain: 4, quality: 8 } },
 };
