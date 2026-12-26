@@ -70,7 +70,7 @@ const stats = (gaps) => { const sorted = [...gaps].sort((a, b) => a - b);
   return 'mean ' + (gaps.reduce((s, g) => s + g, 0) / gaps.length).toFixed(2) + ' ms, p95 '
     + sorted[Math.floor(sorted.length * 0.95)].toFixed(1) + ' ms, n ' + gaps.length; };
 const FULL = all.length;
-const PART = process.env.PART || 'all', want = (name) => PART === 'all' || PART === name;
+const PART = process.env.PART || 'all', want = (name) => PART === 'all' || PART.split(',').includes(name);
 const shotBoth = async (page, name) => {
   for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
     await page.setViewportSize(size);
