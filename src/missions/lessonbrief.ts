@@ -21,7 +21,7 @@ export const LESSON_BRIEFS: Record<LessonId, string[]> = {
   adv3: ['1. Build speed round the ring, island on your right. Feather the throttle.',
     '2. Turn in and power to get the back out. Steer into the slide.',
     '3. Hold it: keep the throttle on and steer with it. Counter steer if it is too much.',
-    '4. Slide most of the way round the island. At most ' + NUM.L3_CONES_MAX + ' cones down.',
+    '4. Go right round the island. At most ' + NUM.L3_CONES_MAX + ' cones down.',
     'END UP: sideways round the island, nose in and tail out, for '
       + NUM.DRIFT_CHAIN_S + ' seconds in a row.'],
   adv4: ['1. Lights on first. It is dark and the road is wet.',

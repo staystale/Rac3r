@@ -42,12 +42,12 @@ function coach(state: LessonState, sample: LessonSample, speed: number, slip: nu
   if ((mem.orbit ?? 0) > HALF_RAD) say(state, 'lesDriftHalf');
 }
 
-/** Round the island: ticked or not, and why. */
+/** Round the island: ticked or not, and why (by the sheet's own three lines, nothing else). */
 function verdict(state: LessonState, sample: LessonSample): void {
   const { mem } = state;
   if (conesDown(sample) > NUM.L3_CONES_MAX) failLesson(state, 'cones');
   else if (mem.orbit >= NUM.DRIFT_ORBIT_RAD) {
-    if (mem.best >= NUM.DRIFT_CHAIN_S && mem.slideS / mem.wt >= NUM.DRIFT_SHARE) state.done = true;
+    if (mem.best >= NUM.DRIFT_CHAIN_S) state.done = true;
     else failLesson(state, 'short');
   } else if (mem.wt > NUM.DRIFT_TIMEOUT_S) failLesson(state, 'short');
 }
