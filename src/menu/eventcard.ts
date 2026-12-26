@@ -27,7 +27,7 @@ import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import {
-  addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyreWarning, clearPane,
+  addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyreStopper, clearPane,
   isClear, twoColumns,
 } from './clearcards.ts';
 import { addClearMore } from './clearmore.ts';
@@ -437,7 +437,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
     words: car ? carWords(event, car, save.owned) : 'NO CAR' });
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);
-  else addTyreWarning(right, event, record, car);
+  else addTyreStopper(right, event, record, car);
   const again = () => showSeriesCard(menu, event, back, isMore);
   const isTyres = !!car && !locked && FIX.tyrescreens && !!menu.api.hub;
   addClearButtons(menu, right, goWords(menu, info, back), { back,

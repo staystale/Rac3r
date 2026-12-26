@@ -21,7 +21,7 @@ import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
 import {
-  addFactsBox, addRoundRows, addTyreWarning, clearPane, isClear, twoColumns,
+  addFactsBox, addRoundRows, addTyreStopper, clearPane, isClear, twoColumns,
 } from './clearcards.ts';
 import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -275,7 +275,7 @@ function showClearBetween(menu: Menu, series: ActiveSeries,
   addFactsBox(menu, right, { save: storyStore().save!, event, car, old: undefined,
     standing: 'P' + standing.rank + ' · ' + standing.points + ' PTS',
     words: car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS') : 'NO CAR' });
-  addTyreWarning(right, event, record, car);
+  addTyreStopper(right, event, record, car);
   addButtons(menu, right, series, ways);
 }
 

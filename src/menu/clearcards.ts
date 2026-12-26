@@ -218,7 +218,7 @@ export function addStopper(panel: HTMLElement, symbol: SymbolName, words: string
  * @param record the season's record
  * @param car your car (none: no line)
  */
-export function addTyreWarning(panel: HTMLElement, event: StoryEvent, record: EventRecord,
+export function addTyreStopper(panel: HTMLElement, event: StoryEvent, record: EventRecord,
   car: OwnedCar | undefined): void {
   const forecast = roundForecasts(event, record)[0];
   const line = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';
