@@ -1,8 +1,9 @@
 // menu/whstacks.ts - HOW A STACK IS DRAWN IN THE WAREHOUSE (?tyrewarehouse): the home rack's own
 // stack painter (render/rackstack.ts: the same sprites, the car-style shadow, the lift and the
 // slow turn), painted on a small pixel grid as the home's rack is and scaled up whole, so a tyre
-// here is the same pixel art as the one on your rack; a stack that fits none of your cars is greyed (drawn once,
-// the colour taken out, kept); a stack for another of your cars wears a small mark.
+// here is the same pixel art as the one on your rack; a stack that fits none of your cars is
+// greyed (drawn once, the colour taken out, kept); a stack for another of your cars wears a small
+// mark.
 import { tyreOf } from '../cars.ts';
 import { stackLook, HOME_STACK_TYRES } from '../game/hubrack.ts';
 import { drawRackStack } from '../render/rackstack.ts';
