@@ -48,8 +48,8 @@ const present = (page, eventId, place, isDiamond) => page.evaluate(async ([id, r
 }, [eventId, place, isDiamond]);
 const close = (page) => page.evaluate(() => [...document.querySelectorAll('#menu button')]
   .find((b) => /CONTINUE/.test(b.innerText))?.click());
-const CASES = [['third', 'van-cup', 3, false, 600], ['second', 'folk-friday', 2, false, 900],
-  ['first', 'cheap-hatch-cup', 1, false, 1200], ['diamond', 'sheep-stages', 1, true, 1800]];
+const CASES = [['third', 'van-cup', 3, false, 600], ['second', 'folk-friday', 2, false, 800],
+  ['first', 'cheap-hatch-cup', 1, false, 1000], ['diamond', 'sheep-stages', 1, true, 1700]];
 {
   const { page, context } = await open(UP, 1);
   for (const [name, id, place, dia, at] of CASES) {
@@ -58,8 +58,8 @@ const CASES = [['third', 'van-cup', 3, false, 600], ['second', 'folk-friday', 2,
     await page.screenshot({ path: OUT + 'confetti-' + name + '-up.png' });
     await page.waitForTimeout(4500);
     await close(page);
+    await page.waitForTimeout(1200);
     console.log(name, 'calm calls:', JSON.stringify(await page.evaluate(() => window.__calm)));
-    await page.waitForTimeout(500);
   }
   await context.close();
 }
@@ -88,6 +88,18 @@ const CASES = [['third', 'van-cup', 3, false, 600], ['second', 'folk-friday', 2,
     await close(page);
     await page.waitForTimeout(800);
   }
+  await context.close();
+}
+{
+  const { page, context } = await open(UP, 3);
+  const cost = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 390; canvas.height = 844;
+    const ctx = canvas.getContext('2d'), rounds = 2000;
+    const run = (pieces) => { const start = performance.now(); for (let round = 0; round < rounds; round++) { ctx.clearRect(0, 0, 390, 844); for (let i = 0; i < pieces; i++) { ctx.fillStyle = i % 2 ? '#ffc928' : '#6fc6f2'; ctx.fillRect(i % 390, (i * 7 + round) % 844, 14, 8); } } return (performance.now() - start) / rounds; };
+    return { none: +run(0).toFixed(4), diamond420: +run(420).toFixed(4) };
+  });
+  console.log('CONFETTI OWN COST per frame (ms): clear only', cost.none, '| 420 pieces', cost.diamond420);
   await context.close();
 }
 console.log('DONE page errors:', errors.length, errors.join(' | '));

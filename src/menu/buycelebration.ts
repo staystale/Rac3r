@@ -111,7 +111,11 @@ function countTo(run: Run, from: number, target: number, durationMs: number,
 }
 
 /** How much confetti: the pieces, how long they fly and over how long they are thrown, ms. */
-export interface ConfettiSize { pieces?: number; flyMs?: number; launchMs?: number }
+export interface ConfettiSize {
+  pieces?: number; flyMs?: number; launchMs?: number;
+  fromTop?: boolean;   // rain down from the top edge instead of being thrown up from the point
+  grain?: number;   // how many times bigger the pieces are
+}
 
 /**
  * The confetti: a fixed set of pieces thrown up from a point and let fall; one canvas. A bigger
@@ -125,7 +129,7 @@ export interface ConfettiSize { pieces?: number; flyMs?: number; launchMs?: numb
 export function burst(run: Run, layer: HTMLElement, from: { x: number; y: number },
   colours: string[], size: ConfettiSize = {}): void {
   const count = size.pieces ?? PIECES, flyMs = size.flyMs ?? CONFETTI_MS;
-  const launchMs = size.launchMs ?? 0;
+  const launchMs = size.launchMs ?? 0, grain = size.grain ?? 1;
   const canvas = document.createElement('canvas');
   canvas.className = 'fx';
   canvas.width = Math.ceil(innerWidth);
@@ -137,11 +141,11 @@ export function burst(run: Run, layer: HTMLElement, from: { x: number; y: number
   const width = new Float32Array(count), start = new Float32Array(count);
   for (let i = 0; i < count; i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, speed = 180 + Math.random() * 420;
-    posX[i] = from.x;
-    posY[i] = from.y;
-    vx[i] = Math.cos(angle) * speed;
-    vy[i] = Math.sin(angle) * speed;
-    width[i] = 4 + Math.random() * 5;
+    posX[i] = size.fromTop ? Math.random() * innerWidth : from.x;
+    posY[i] = size.fromTop ? -12 : from.y;
+    vx[i] = size.fromTop ? (Math.random() - 0.5) * 120 : Math.cos(angle) * speed;
+    vy[i] = size.fromTop ? 60 + Math.random() * 200 : Math.sin(angle) * speed;
+    width[i] = (4 + Math.random() * 5) * grain;
     start[i] = launchMs * i / count;
   }
   let last = 0, age = 0;

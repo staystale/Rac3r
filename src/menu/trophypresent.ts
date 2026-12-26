@@ -27,14 +27,14 @@ const DIAMOND_WORDS = { grid: 'BACK TO 1ST', timed: '10% CLEAR' };
 // screen pixels kept for the card's name, line and CONTINUE, and the card's side margins
 const KEEP_HEIGHT_PX = 190, SIDE_PX = 48, PANE_MAX_PX = 320;
 
-// ?trophyhome: the confetti behind the card, by the result: a small puff for a 3rd, more for a
-// 2nd and a 1st, the biggest and longest (thrown over nearly two seconds, so it keeps falling) for
-// a first diamond; in the trophy's own colours (bronze, silver, gold, the diamond's rainbow), mixed
+// ?trophyhome: the confetti behind the card, by the result: a small shower for a 3rd, more for a
+// 2nd and a 1st, the biggest and longest (raining over nearly three seconds) for a first diamond; in the trophy's own colours (bronze, silver, gold, the diamond's rainbow), mixed
 // with the car's paint
 const CONFETTI: Record<string, ConfettiSize> = {
-  third: { pieces: 40, flyMs: 1400 }, second: { pieces: 110, flyMs: 1800, launchMs: 300 },
-  first: { pieces: 190, flyMs: 2200, launchMs: 700 },
-  diamond: { pieces: 380, flyMs: 2600, launchMs: 1800 } };
+  third: { pieces: 45, flyMs: 1500, launchMs: 400, fromTop: true, grain: 1.8 },
+  second: { pieces: 120, flyMs: 1500, launchMs: 900, fromTop: true, grain: 1.8 },
+  first: { pieces: 220, flyMs: 1500, launchMs: 1500, fromTop: true, grain: 1.8 },
+  diamond: { pieces: 420, flyMs: 1500, launchMs: 2800, fromTop: true, grain: 1.8 } };
 const CONFETTI_COLOURS: Record<string, string[]> = {
   third: ['#d08444', '#8c4c20', '#f4b880'], second: ['#c4ccd8', '#ffffff', '#7c8698'],
   first: ['#ffc928', '#fff0a0', '#c07c10'],
