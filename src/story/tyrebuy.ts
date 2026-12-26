@@ -113,6 +113,21 @@ export function buyForRack(save: StorySave,
 }
 
 /**
+ * A new set of this tyre bought now is one for the rack: the same tyre, unworn, is on the car.
+ * @param car the owned car
+ * @param tyreId the tyre
+ * @returns it goes on the rack
+ */
+export function isRackBuy(car: OwnedCar, tyreId: string): boolean {
+  const fitted = setOnCar(car);
+  return fitted.tyre === tyreId && meanWear(fitted) <= UNWORN;
+}
+
+/** @returns the rack has no room for one more set */
+export const isRackFull = (save: StorySave): boolean =>
+  (save.rack?.length ?? 0) >= startHome().rack;
+
+/**
  * Buys a new set of a tyre and fits it.
  * @param save the save, changed in place
  * @param carId the model
@@ -132,6 +147,19 @@ export const buySet = (save: StorySave, carId: string, tyreId: string): number |
 export const buySetForRack = (save: StorySave, tyreId: string): number | null =>
   buyForRack(save, { set: { tyre: tyreId, wear: [0, 0, 0, 0] }, price: setPrice(tyreId),
     words: 'Tyres for the rack' });
+
+/**
+ * The shop's BUY: fits the new set, or puts it on the rack when the car wears one just like it.
+ * @param save the save, changed in place
+ * @param carId the model
+ * @param tyreId the tyre bought
+ * @returns the price paid, or null (no such car, too dear, or no room for a spare)
+ */
+export function buyFromShop(save: StorySave, carId: string, tyreId: string): number | null {
+  const car = carOfModel(save, carId);
+  if (!car || !isRackBuy(car, tyreId)) return buySet(save, carId, tyreId);
+  return isRackFull(save) ? null : buySetForRack(save, tyreId);
+}
 
 /**
  * Puts a rack set on the car for free; the set it replaces takes its place in the rack (as the

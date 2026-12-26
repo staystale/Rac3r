@@ -30,7 +30,7 @@ import { buyState, showTyreRack } from './tyrerack.ts';
 import { showTyreScreen } from './tyrescreen.ts';
 import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
-import { buySet, setPrice } from '../story/tyrebuy.ts';
+import { buyFromShop, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { addCopyRow } from './garagecopies.ts';
 import { autoSave, storyStore } from '../story/store.ts';
@@ -664,7 +664,7 @@ function addFitButtons(menu: Menu, row: HTMLElement,
   const { carId, save } = shop;
   if (save) {
     return addButton(menu, row, '', () => {
-      if (buySet(save, carId, shop.pick()) === null) return;
+      if (buyFromShop(save, carId, shop.pick()) === null) return;
       autoSave();
       sfx('upgrade');
       showGarage(menu);

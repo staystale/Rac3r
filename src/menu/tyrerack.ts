@@ -4,8 +4,8 @@
 // do not. The buying itself is story/tyrebuy.ts.
 import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { startHome } from '../story/homes.ts';
-import { UNWORN, fitFromRack, meanWear, sellFromRack, setPrice, setValue, setOnCar } from
-  '../story/tyrebuy.ts';
+import { fitFromRack, isRackBuy, isRackFull, meanWear, sellFromRack, setPrice, setValue, setOnCar }
+  from '../story/tyrebuy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { sfx } from '../audiosfx.ts';
@@ -27,11 +27,12 @@ import type { OwnedCar, StorySave } from '../story/save.ts';
  */
 export function buyState(save: StorySave, car: OwnedCar, tyreId: string):
   { words: string; locked: boolean } {
-  const price = setPrice(tyreId), fitted = setOnCar(car);
-  const isSame = fitted.tyre === tyreId;
-  if (isSame && meanWear(fitted) <= UNWORN) return { words: 'ON THE CAR ✓', locked: true };
+  const price = setPrice(tyreId), isSame = setOnCar(car).tyre === tyreId;
+  const isSpare = isRackBuy(car, tyreId);
+  if (isSpare && isRackFull(save)) return { words: 'RACK FULL', locked: true };
   if (price > save.money) return { words: `${pounds(price)} · TOO DEAR`, locked: true };
-  return { words: `${isSame ? 'NEW SET' : 'BUY'} ${pounds(price)} ▶`, locked: false };
+  const what = isSpare ? 'BUY SPARE' : isSame ? 'NEW SET' : 'BUY';
+  return { words: `${what} ${pounds(price)} ▶`, locked: false };
 }
 
 /** @returns the rack's heading: how many sets it holds of the home's size */

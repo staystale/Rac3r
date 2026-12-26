@@ -7,7 +7,7 @@ import { addButton, addElement } from './widgets.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
 import { fmtTime } from '../hud/widgets.ts';
-import { clockText } from '../story/hwbonus.ts';
+import { clockText, gradeOf } from '../story/hwbonus.ts';
 import { stopResultsPulse } from './resultspulse.ts';
 import { showBank } from './storybank.ts';
 import type { Menu } from '../menu.ts';
@@ -33,13 +33,17 @@ function addCostLine(panel: HTMLElement, name: string, value: string, good: bool
 }
 
 /**
- * ?hwbonus: the finish time against the target, and the time bonus when it was earned.
+ * ?hwbonus: the finish time against the target, its grade with the time of the next one up, and
+ * the time bonus when it was earned.
  * @param box the lines
  * @param settled the settlement
  */
 function addTimeLines(box: HTMLElement, settled: Settlement): void {
   addCostLine(box, 'TIME · TARGET ' + clockText(settled.targetS), fmtTime(settled.timeS),
     settled.bonus > 0);
+  const { grade, next, nextS } = gradeOf(settled.timeS, settled.targetS);
+  if (grade) addCostLine(box, 'GRADE' + (next ? ' · ' + next + ' UNDER '
+    + clockText(Math.floor(nextS)) : ''), grade, settled.bonus > 0);
   if (settled.bonus > 0) addCostLine(box, 'TIME BONUS', '+' + pounds(settled.bonus), true);
 }
 

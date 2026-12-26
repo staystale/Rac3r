@@ -10,9 +10,11 @@ import { ROSTER, TYRE_BRANDS, tyreOf } from '../cars.ts';
 import { sfx } from '../audiosfx.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { storyDay } from '../story/storyday.ts';
+import { startHome } from '../story/homes.ts';
 import { ownedModels } from '../story/save.ts';
+import { ownedOfModel } from '../story/upgradebuy.ts';
 import { boughtToday, buyPartWornForRack, todaysStock } from '../story/spum.ts';
-import { buySetForRack, meanWear, setPrice } from '../story/tyrebuy.ts';
+import { buySetForRack, isRackBuy, meanWear, setPrice } from '../story/tyrebuy.ts';
 import { fitInfo } from '../story/tyrefit.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
@@ -43,6 +45,8 @@ interface Warehouse {
   carId: string;
   brand: string;
   picked: Pick | null;
+  /** what the last buy did, shown until another stack is looked at ('': nothing) */
+  bought: string;
   liftAt: number;
   top: HTMLElement;
   bottom: HTMLElement;
@@ -118,7 +122,8 @@ function paintTop(warehouse: Warehouse): void {
   const fit = entry ? fitOf(warehouse, entry.tyre) : null;
   const bay = BAYS.find((each) => each.id === bayNow(warehouse))!;
   const count = warehouse.floor.layout().items.filter((item) => item.bay === bay.id).length;
-  const note = !fit || fit.kind === 'fits' ? undefined : fit.kind === 'none'
+  const note = warehouse.bought ? { words: warehouse.bought, isBad: false }
+    : !fit || fit.kind === 'fits' ? undefined : fit.kind === 'none'
     ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
     : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
       + carWords(fit.otherCar!), isBad: false };
@@ -178,6 +183,7 @@ function scrolled(warehouse: Warehouse): void {
 /** Picks a stack: the white flicker, then it rises and turns. */
 function pickStack(warehouse: Warehouse, pick: Pick): void {
   warehouse.picked = pick;
+  warehouse.bought = '';
   warehouse.liftAt = performance.now() + flickerLengthMs();
   paintTop(warehouse);
   paintBottom(warehouse);
@@ -227,12 +233,21 @@ function openUsed(warehouse: Warehouse): void {
 function switchCar(warehouse: Warehouse): void {
   const models = ownedModels(warehouse.save);
   warehouse.carId = models[(models.indexOf(warehouse.carId) + 1) % models.length];
+  warehouse.bought = '';
   paintAll(warehouse);
 }
 
-/** Does the buy and shows it: kept at once, with the wheel-gun sound. */
-function finishBuy(warehouse: Warehouse, isDone: boolean): void {
+/**
+ * Does the buy and shows it: kept at once, with the wheel-gun sound and what was bought in words.
+ * @param warehouse the open warehouse
+ * @param isDone it was paid for
+ * @param isForRack the set went straight on the rack
+ */
+function finishBuy(warehouse: Warehouse, isDone: boolean, isForRack: boolean): void {
   if (!isDone) return;
+  const sets = `${warehouse.save.rack?.length ?? 0} OF ${startHome().rack}`;
+  warehouse.bought = isForRack ? `BOUGHT ✓ ON YOUR RACK · ${sets}`
+    : `BOUGHT ✓ ON YOUR CAR · OLD SET ON THE RACK · ${sets}`;
   autoSave();
   sfx('upgrade');
   paintAll(warehouse);
@@ -250,7 +265,7 @@ function askForRack(warehouse: Warehouse, entry: TyreEntry, price: number): void
     cover.remove();
     const picked = warehouse.picked!;
     finishBuy(warehouse, (picked.kind === 'new' ? buySetForRack(warehouse.save, entry.tyre)
-      : buyPartWornForRack(warehouse.save, storyDay(), picked.place)) !== null);
+      : buyPartWornForRack(warehouse.save, storyDay(), picked.place)) !== null, true);
   }, 'go');
   addButton(warehouse.menu, row, 'CANCEL', () => cover.remove());
 }
@@ -265,8 +280,10 @@ function buy(warehouse: Warehouse): void {
     askForRack(warehouse, entry, picked.kind === 'new' ? setPrice(entry.tyre) : priceOf(picked));
     return;
   }
+  const isForRack = picked.kind === 'new'
+    && isRackBuy(ownedOfModel(warehouse.save, warehouse.carId)!, entry.tyre);
   finishBuy(warehouse, runAction({ menu: warehouse.menu, save: warehouse.save,
-    mode: picked.kind === 'new' ? 'shop' : 'used', carId: warehouse.carId }, entry));
+    mode: picked.kind === 'new' ? 'shop' : 'used', carId: warehouse.carId }, entry), isForRack);
 }
 
 /** BACK: the floor is taken down and the screen came from is shown. */
@@ -292,8 +309,8 @@ export function showWarehouse(menu: Menu, options: WarehouseOptions): void {
   const carId = models.includes(options.carId) ? options.carId : models[0];
   const top = addElement(menu.root, 'div', '', 'tpn top');
   const bottom = addElement(menu.root, 'div', '', 'tpn bot');
-  const warehouse: Warehouse = { menu, save, carId, brand: 'all', picked: null, liftAt: 0, top,
-    bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected), isOpen: true,
+  const warehouse: Warehouse = { menu, save, carId, brand: 'all', picked: null, bought: '',
+    liftAt: 0, top, bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected), isOpen: true,
     back: options.back,
     floor: createFloor(menu.root, () => floorModel(warehouse), {
       onPick: (pick) => pickStack(warehouse, pick), onScroll: () => scrolled(warehouse) }),

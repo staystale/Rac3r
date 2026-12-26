@@ -527,6 +527,17 @@ check('tyres: a buy takes the set price ' + firstBuy, firstBuy === Y.setPrice('a
   && tyreSave.rack.length === 1 && tyreSave.payments[0].amount === -firstBuy);
 check('tyres: the same unworn set again is refused', Y.buySet(tyreSave, 'hatch-fwd',
   'all-season') === null);
+{
+  const spare = structuredClone(tyreSave), before = spare.rack.length;
+  check('tyres: the shop sells the same set again, for the rack',
+    Y.buyFromShop(spare, 'hatch-fwd', 'all-season') === firstBuy
+    && spare.rack.length === before + 1 && spare.owned[0].set.tyre === 'all-season');
+  while (!Y.isRackFull(spare)) Y.buyFromShop(spare, 'hatch-fwd', 'all-season');
+  const kept = spare.money, sets = spare.rack.length;
+  check('tyres: a full rack takes no spare and no money',
+    Y.buyFromShop(spare, 'hatch-fwd', 'all-season') === null && spare.money === kept
+    && spare.rack.length === sets);
+}
 tyreSave.owned[0].set.wear = [0.4, 0.4, 0.4, 0.4];
 const wornValue = Y.setValue(tyreSave.owned[0].set);
 moneyAt('a set 40% worn sells for its small share x 0.6', Math.max(5, Math.round(
