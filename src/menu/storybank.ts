@@ -9,6 +9,7 @@ import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { canPayOff, limitOf, offersAt, paymentsOf, payOffEarly, takeLoan } from '../story/bank.ts';
+import { LOANS_SHUT, isLoanOpen } from '../story/loanopen.ts';
 import type { Menu } from '../menu.ts';
 import type { HomeWays } from './storyscreens.ts';
 import type { Offer } from '../story/bank.ts';
@@ -136,12 +137,12 @@ export function showBank(menu: Menu, ways: HomeWays): void {
 }
 
 /** One term's button: its length and amount, then the share and the total, all stated up front. */
-function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, held: boolean,
+function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, shut: string,
   ways: HomeWays): void {
   const { term } = offer;
   rowButton(menu, parent, term.name + ' · ' + term.events + ' EVENTS · ' + pounds(offer.borrowed),
     'REPAY ' + pounds(offer.total) + ' · ' + term.share + '% OF EACH PRIZE',
-    () => showConfirm(menu, offer, ways), 'cat bk-btn', held ? 'ONE LOAN AT A TIME' : '');
+    () => showConfirm(menu, offer, ways), 'cat bk-btn', shut);
 }
 
 /**
@@ -152,9 +153,12 @@ function offerButton(menu: Menu, parent: HTMLElement, offer: Offer, held: boolea
 export function showLoans(menu: Menu, ways: HomeWays): void {
   const save = saveOf(), { panel, cols } = bankPane(menu, 'LOANS');
   const left = addElement(cols, 'div', '', 'col'), right = addElement(cols, 'div', '', 'col');
+  const isOpen = isLoanOpen(save);
   card(left, 'YOUR LIMIT · SET BY REP ' + save.rep, pounds(limitOf(save.rep)),
-    ['SHORTER TERM: A LITTLE MORE.', 'LONGER TERM: LESS.', 'PAY OFF EARLY ANY TIME.']);
-  for (const offer of offersAt(save.rep)) offerButton(menu, right, offer, !!save.loan, ways);
+    [...(isOpen ? [] : ['LOANS OPEN AFTER YOUR FIRST HIGHWAY RUN.']),
+      'SHORTER TERM: A LITTLE MORE.', 'LONGER TERM: LESS.', 'PAY OFF EARLY ANY TIME.']);
+  const shut = save.loan ? 'ONE LOAN AT A TIME' : isOpen ? '' : LOANS_SHUT;
+  for (const offer of offersAt(save.rep)) offerButton(menu, right, offer, shut, ways);
   addButton(menu, panel, '◀ BACK', () => showBank(menu, ways));
 }
 

@@ -6,6 +6,7 @@
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
 import { FIX } from '../core/fixes.ts';
 import { careerPoint } from './repscale.ts';
+import { noteFirstTried } from './loanopen.ts';
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
@@ -46,6 +47,20 @@ export function bustFineAt(stars: number, rep: number): number {
   const part = Math.min(1, Math.max(0, careerPoint(rep)) / BUST_FULL_POINT);
   const share = BUST_START_SHARE + (1 - BUST_START_SHARE) * part;
   return Math.round(full * share / BUST_ROUND) * BUST_ROUND;
+}
+
+/** The mark in save.done that the police have let this career off once (?firstrun). */
+export const LET_OFF_ID = 'cop-letoff';
+
+/**
+ * The first time a career is ever caught, the police let it off with a warning: marks it used.
+ * @param save the save, changed in place
+ * @returns true the once: no fine, no rep lost, the run goes on
+ */
+export function takeLetOff(save: StorySave): boolean {
+  if (!FIX.firstrun || save.done.includes(LET_OFF_ID)) return false;
+  save.done.push(LET_OFF_ID);
+  return true;
 }
 
 /** How a run ended: over the line, busted, or crashed out (the clock or the getaway). */
@@ -267,6 +282,7 @@ function payOut(save: StorySave, what: string, amount: number): void {
 export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
+  if (version.isFirst) noteFirstTried(save);
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
     else if (isStreet(version)) payStreet(save, version, ledger.place);

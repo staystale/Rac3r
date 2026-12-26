@@ -225,7 +225,8 @@ export interface Game {
   // (game/police.ts) the stars and whether a chaser sees you (the siren's twin); the
   // last bust's card (wall-clock ms, stars, $ fine, charged or not in TEST MODE) and the counts
   heat?: { stars: number; siren: boolean };
-  busted?: { at: number; stars: number; fine: number; charged: boolean } | null;
+  busted?: { at: number; stars: number; fine: number; charged: boolean;
+    isLetOff?: boolean } | null;
   bustCount?: number; bustFines?: number;
   // the joker (game/rules.ts)
   jokerPrev?: { x: number; y: number } | null; jokerLap?: number | null; jokerAt?: number;
