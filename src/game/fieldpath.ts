@@ -32,6 +32,12 @@ const letGo = (job: OverviewJob): void => {
   job.pictures[0].overview.c.width = 0;
 };
 
+/** @returns the memory a sheet's picture takes, MB */
+const megabytesOf = (job: OverviewJob): number => {
+  const { width, height } = job.pictures[0].overview.c;
+  return width * height * 4 / 1e6;
+};
+
 /** @returns how many screens wide the sheet round a world y is */
 const sheetWide = (leg: Leg, worldY: number, nearM: number): number =>
   leg.viewY !== null && Math.abs(worldY - leg.viewY) <= nearM ? VIEW_WIDE : SHEET_WIDE;
@@ -68,6 +74,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
     /** @returns the trip's metres at a world y */
     metresAt: (worldY: number) => (leg.y0 - worldY) * way,
     leg: () => leg,
+    dense,
     /**
      * The trip goes on in another world (the sheets are painted anew: theirs was the last one).
      * @param next the world
@@ -79,7 +86,6 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       dense.drop();
       relink();
     },
-    dense,
     /**
      * Paints the next band of the sheet of a place.
      * @param index the place: index x a strip's step along the trip
@@ -94,9 +100,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
         job = view.startSheet(place, size.wideM * sheetWide(leg, place.y, size.stepM),
           size.highM + SHEET_MORE_M, size.artPerM);
         sheets.set(index, job);
-        const { width, height } = job.pictures[0].overview.c;
-        view.stats.mostSheetMb = Math.max(sheets.size * width * height * 4 / 1e6,
-          view.stats.mostSheetMb);
+        view.stats.mostSheetMb = Math.max(sheets.size * megabytesOf(job), view.stats.mostSheetMb);
       }
       const painting = job;
       inLand(() => view.paintSheet(painting));
@@ -108,9 +112,8 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
     isWhole: (index: number) => !!sheets.get(index)?.isDone,
     /**
      * The ground of a live frame.
-     * @param look the frame's camera and the ground it shows, when the denser sheet may be used
-     * @returns the denser sheet over the finished sheets when it serves, else the finished sheets
-     * (null: none)
+     * @param look the camera and ground shown, when the denser sheet may serve
+     * @returns that sheet over the finished ones when it serves, else the finished sheets
      */
     ground: (look?: DenseLook): Overview | null => dense.pick(look, chain),
     /**
