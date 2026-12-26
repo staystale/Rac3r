@@ -19,6 +19,7 @@ export interface TopModel {
   price: number;   // pounds: the set's price here (shop, used)
   isSold: boolean;
   isTall: boolean;
+  hasShop?: boolean;   // false: no shop to send the player to (a championship under way)
   // ?tyrewarehouse: a line under what it is for (does not fit this car), and the words that
   // stand in place of NO TYRES HERE when nothing is picked
   fitNote?: { words: string; isBad: boolean };
@@ -109,7 +110,8 @@ export function topBandHtml(model: TopModel): string {
       + `${model.hint}</div></div>`;
   }
   if (!model.entry) {
-    const why = model.mode === 'rack' ? 'You have none for these conditions. Try the shop.'
+    const why = model.mode === 'rack' ? 'You have none for these conditions.'
+      + (model.hasShop === false ? '' : ' Try the shop.')
       : 'None of these fit this car.';
     return `<div>${headHtml(model)}<div class="ttl" style="margin-top:8px">NO TYRES HERE</div>`
       + `<p class="s">${why}</p></div>`;

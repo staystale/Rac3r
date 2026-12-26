@@ -13,6 +13,7 @@ export interface BottomView {
   isTall: boolean;
   mode: TyreMode;
   isStory: boolean;
+  hasShop: boolean;   // false during a championship: you change among your own tyres only
   rackWords: string;   // MY RACK 5/20
   condition: string;
   enabled: string[];   // the conditions with something in them
@@ -53,7 +54,7 @@ function addTabs(menu: Menu, host: HTMLElement, view: BottomView, calls: BottomC
   const row = addElement(host, 'div', '', 'row tabs');
   const tabs: [TyreMode, string][] = [['rack', view.rackWords], ['shop', 'SHOP'],
     ['used', view.isTall ? 'USED TODAY' : 'USED']];
-  for (const [mode, words] of tabs) {
+  for (const [mode, words] of view.hasShop ? tabs : tabs.slice(0, 1)) {
     const tabButton = addButton(menu, row, words, () => calls.tab(mode),
       view.mode === mode ? 'on' : '');
     if (mode === 'rack') tabButton.style.flex = '1.5';
