@@ -10,10 +10,8 @@ import { SKID_LAY } from './lessonlay.ts';
 import type { CueIdea } from './instructorlines.ts';
 
 // s of braking before the line that is too early; m before the line that is the last chance to ask
-// for more speed; the cone's warning, m ahead of it; s with no slide while moving before the nudge
-const EARLY_HOLD_S = 0.3, FOOT_M = 22, CONE_WARN_M = 20, IDLE_S = 4;
-// s the front wheels are locked before the teacher says so
-const LOCKED_S = 0.25;
+// for more speed; s with no slide while moving before the nudge
+const EARLY_HOLD_S = 0.3, FOOT_M = 22, IDLE_S = 4;
 // PART OF IT RIGHT (the near tips): this close to the speed, m/s; braked this near the line, m; the
 // pedal pressed at all; the slide nearly settled, s
 const NEAR_LINE_MPS = 3 * MPS_PER_MPH, NEAR_EARLY_M = 6, TOUCH_PEDAL = 0.1, NEAR_CALM_S = 0.2;
@@ -74,10 +72,6 @@ function stepStop(state: LessonState, sample: LessonSample, speed: number): void
   const { mem } = state, since = state.t - mem.armedAt;
   stopFails(state, sample, speed);
   if (sample.y > SKID_LAY.coneY + 1) mem.passed = 1;
-  if (mem.passed !== 1 && sample.y > SKID_LAY.coneY - CONE_WARN_M) say(state, 'lesSkidCone');
-  if (holdFor(state, 'locked', !!sample.frontLocked && mem.passed !== 1, sample.dt) > LOCKED_S) {
-    say(state, 'lesSkidLocked', false, 1);
-  }
   if (holdFor(state, 'still', speed < NUM.STILL_MPS, sample.dt) >= NUM.STILL_S && since > 1) {
     mem.stopped = 1;
     mem.armed = 0;
@@ -97,8 +91,8 @@ function slideCoach(state: LessonState, slip: number, speed: number, isSliding: 
   const idleS = holdFor(state, 'idle', !isSliding && speed > NUM.SKID_MIN_MPS + 1, 0);
   if (idleS > IDLE_S) say(state, 'lesSkidPower', false, 12);
   if (slip > 0.9 && speed > NUM.SPIN_MPS) say(state, 'lesSkidCounter', false, 1);
-  // (one half done: sliding with the gas still on, or off the gas and still not straight)
-  else if (slideS > HALF_SLIDE_S) coach(state, throttle > GAS_OFF ? 'lesNearLift' : 'lesNearSteer');
+  // (one half done: a good slide, with the gas still on)
+  else if (slideS > HALF_SLIDE_S && throttle > GAS_OFF) coach(state, 'lesNearLift');
 }
 
 /** @returns the tip of a lost slide that had part of it right: nearly settled, or one caught */
