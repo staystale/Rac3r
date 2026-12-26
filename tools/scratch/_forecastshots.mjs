@@ -59,9 +59,9 @@ const save = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) ||
 const context = await browser.newContext({ viewport: process.env.HELD_WIDE ? WIDE : UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;
-  localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
-  localStorage.setItem('carsim.clock.v1', String(Number(process.env.CLOCKDAY || 9) * 86400 + 12 * 3600));
-}, save);
+  localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: { ...arg, day: undefined } }));
+  localStorage.setItem("carsim.clock.v1", String(arg.day * 86400 + 12 * 3600));
+}, { ...save, day: Number(process.env.CLOCKDAY || 9) });
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
 await page.goto(`${server.url}/?touch=1${LINK}`);
