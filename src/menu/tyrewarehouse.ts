@@ -91,8 +91,8 @@ function floorModel(warehouse: Warehouse): FloorModel {
 const bayNow = (warehouse: Warehouse): string => warehouse.floor.bayInView();
 
 /** @returns the class buttons lit: those of every bay on the row in view */
-const litNow = (warehouse: Warehouse): string[] => warehouse.floor.baysInView().flatMap((id) =>
-  BAYS.find((bay) => bay.id === id)!.buttons);
+const litNow = (warehouse: Warehouse): string[] => warehouse.floor.baysInView().flatMap((bayId) =>
+  BAYS.find((bay) => bay.id === bayId)!.buttons);
 
 /** @returns the BUY button's words and lock */
 function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
