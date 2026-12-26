@@ -12,6 +12,8 @@ import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
 import { payoutOf } from './payout.ts';
 import { MORE_CIRCUITS } from './circuitrows.ts';
+import { careerPoint } from './repscale.ts';
+import { withMoreEvents } from './moreevents.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
@@ -20,7 +22,7 @@ import type { CarLevels } from '../carlevels.ts';
 import type { Payout } from './payout.ts';
 
 /** What an event is. */
-export type EventKind = 'trackday' | 'grass' | 'hill' | 'rally' | 'rx' | 'folk' | 'skill'
+export type EventKind = 'trackday' | 'grass' | 'stock' | 'hill' | 'rally' | 'rx' | 'folk' | 'skill'
   | 'drift' | 'circuit';
 
 /** The driver kinds a grid is dealt from (their dials come with the mixes step). */
@@ -45,6 +47,7 @@ export interface StoryEvent {
   // from the AI's own lap time on each circuit (lapSeconds, by venue): LADDER_ROUND_SECONDS long
   ladder?: boolean;
   lapSeconds?: Record<string, number>;
+  hour?: number;   // the hour every round runs at (22: always at night); none = the live clock
 }
 
 // similar-spec cars race each other (owner 12-24): a bracket's pool keeps the cars whose stock
@@ -62,6 +65,9 @@ export const LADDER_ROUND_SECONDS = 480;
 const ROUND_SPEED_METRES_PER_SECOND = 22, ROUND_SPEED_TOP = 45;
 // at least 3 laps, 2 only where the lap is longer than LONG_LAP_M
 const LAPS_MIN = 3, LAPS_MIN_LONG = 2, LONG_LAP_M = 2500, LAPS_MAX = 30;
+// a grass track round: slow, sliding laps of about half a minute, so few of them early in the
+// career, up to GRASS_LAPS_TOP from GRASS_LAPS_REP rep on
+const GRASS_LAPS = 5, GRASS_LAPS_TOP = 8, GRASS_LAPS_REP = 100;
 // the series fee: a share of the first-place total that climbs with rep, from the first at rep 0 to
 // the second at FEE_REP_TOP (cheap to enter early, dear late), rounded to MONEY_STEP, at least
 // FEE_MIN
@@ -158,9 +164,12 @@ const FIRST_EVENTS: StoryEvent[] = [
     rep: RUNG_ARDS },
 ];
 
-/** The events: the first list, and with ?morecircuits the rows of circuitrows.ts too. */
-export const EVENTS: StoryEvent[] = FIX.morecircuits ? [...FIRST_EVENTS, ...MORE_CIRCUITS]
+// the table before ?moreevents: the first list, and with ?morecircuits the rows of circuitrows.ts
+const BASE_EVENTS: StoryEvent[] = FIX.morecircuits ? [...FIRST_EVENTS, ...MORE_CIRCUITS]
   : FIRST_EVENTS;
+
+/** The events: the table above, and with ?moreevents the new rows and bigger grids. */
+export const EVENTS: StoryEvent[] = FIX.moreevents ? withMoreEvents(BASE_EVENTS) : BASE_EVENTS;
 
 /**
  * The classes of an event's bracket.
@@ -320,12 +329,14 @@ export function bracketWords(event: StoryEvent): string {
  */
 export function lapsOf(event: StoryEvent, venueId: string): number {
   if (event.kind === 'hill' || event.kind === 'rally') return 1;
+  if (event.kind === 'grass') return GRASS_LAPS + Math.round((GRASS_LAPS_TOP - GRASS_LAPS)
+    * Math.min(1, careerPoint(event.rep) / GRASS_LAPS_REP));
   const aiLap = event.lapSeconds?.[venueId];
   if (aiLap) return Math.max(LAPS_MIN_LONG, Math.min(LAPS_MAX, Math.round(LADDER_ROUND_SECONDS
     / aiLap)));
   const length = LAP_METRES[venueId];
   if (!length) return 1;
-  const climbed = Math.min(1, event.rep / LONG_REP);
+  const climbed = Math.min(1, careerPoint(event.rep) / LONG_REP);
   const seconds = ROUND_SECONDS + (ROUND_SECONDS_TOP - ROUND_SECONDS) * climbed;
   const speed = ROUND_SPEED_METRES_PER_SECOND
     + (ROUND_SPEED_TOP - ROUND_SPEED_METRES_PER_SECOND) * climbed;
@@ -342,7 +353,7 @@ export interface EventMoney { field: number; pay: Payout | null; fee: number; bo
  * @returns FEE_SHARE_START at rep 0, climbing evenly to FEE_SHARE_TOP
  */
 function feeShareAt(rep: number): number {
-  const climbed = Math.max(0, Math.min(1, rep / FEE_REP_TOP));
+  const climbed = Math.max(0, Math.min(1, careerPoint(rep) / FEE_REP_TOP));
   return FEE_SHARE_START + (FEE_SHARE_TOP - FEE_SHARE_START) * climbed;
 }
 

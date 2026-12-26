@@ -1,6 +1,7 @@
 // story/milestones.ts - THE CAREER'S MILESTONES (owner 12-25: a pop-up tells you when you step up
 // or your rivals change): each is told once, at the first return to the menus with its rep. What
 // was told is kept in the save's done list. No DOM: node tests it (tools/storysavecheck.mjs).
+import { RUNG_NATIONAL } from './eventladder.ts';
 import type { StorySave } from './save.ts';
 
 /** One milestone: the rep it comes at and its words, short. */
@@ -11,7 +12,8 @@ export interface Milestone {
 
 // lowest rep first; the reps are the ladder's (story/eventladder.ts)
 const MILESTONES: Milestone[] = [
-  { rep: 400, title: 'WELCOME TO THE NEXT STEP', isStage: true, lines: ['YOU ARE THE ROOKIE AGAIN.',
+  { rep: RUNG_NATIONAL, title: 'WELCOME TO THE NEXT STEP', isStage: true,
+    lines: ['YOU ARE THE ROOKIE AGAIN.',
     'NEW EVENTS START YOU AT THE FRONT.', 'IN SMALLER ONES YOU START AT THE BACK.'] },
 ];
 const idOf = (milestone: Milestone): string => 'step-' + milestone.rep;

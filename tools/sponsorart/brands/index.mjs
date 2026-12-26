@@ -43,6 +43,12 @@ import * as hankuk from './hankuk.mjs';
 import * as coopa from './coopa.mjs';
 import * as wanlee from './wanlee.mjs';
 import * as avan from './avan.mjs';
+import * as flogger from './flogger.mjs';
+import * as clunk from './clunk.mjs';
+import * as evens from './evens.mjs';
+import * as pointless from './pointless.mjs';
+import * as scar from './scar.mjs';
+import * as pistons from './pistons.mjs';
 import { MAKERS_A } from './makers-a.mjs';
 import { MAKERS_B } from './makers-b.mjs';
 import { MAKERS_C } from './makers-c.mjs';
@@ -51,5 +57,6 @@ export const DESIGNS = { castrait, moanster, spum, ron, fjord, nissun, lamburghi
   dodgydave, cash4clunkers, arthurdally, slippypistons, muddybank, creemoil, halfwords, kwikfib,
   autograss, gocompared,
   rockscar, shelled, totalled, essno, botch, brembro, wreckaro, osrum, redbullock, gulp, marteeny,
+  flogger, clunk, evens, pointless, scar, pistons,
   kum, dunflop, pirrelly, goodyeah, mickytomson, goodwrench, firestoned, mishlin, yokohammer, hankuk, coopa, wanlee, avan ,
   ...MAKERS_A, ...MAKERS_B, ...MAKERS_C };

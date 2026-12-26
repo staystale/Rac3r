@@ -8,3 +8,7 @@ export const CARS27_CLASS_CARS: Record<'sports' | 'supercar', string[]> = {
   sports: FIX.cars27 ? ['nissun-gtarr34', 'porch-930'] : [],
   supercar: FIX.cars27 ? ['freeari-f40', 'macaren-f1', 'lamburghini-countash'] : [],
 };
+
+/** The ids that never come up as an AI rival (the fields in game/grid.ts leave them out); the
+ * player can still own, pick and race them. Empty when the switch is off. */
+export const CARS27_NOT_RIVALS: string[] = FIX.cars27 ? ['macaren-f1'] : [];

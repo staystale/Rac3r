@@ -9,7 +9,11 @@ import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { CAR_STATS } from '../carstats.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { ROSTER } from '../cars.ts';
-import { CONDITION_SPEC, timeLeftText } from '../story/market.ts';
+import { levelFigures } from './statrows.ts';
+import { conditionWord, shownOf, timeLeftText } from '../story/market.ts';
+import { openEventFor } from '../story/suitsevent.ts';
+import { storyStore } from '../story/store.ts';
+import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import type { Listing } from '../story/market.ts';
 
@@ -19,6 +23,10 @@ const FLOG_CSS = `
 background: ${FLOG.bar}; border: 2px solid #000; }
 #menu .fl .fbar b { font-size: 17px; letter-spacing: .16em; color: ${FLOG.barText}; }
 #menu .fl .fbar span { margin-left: auto; font-size: 12px; color: ${FLOG.barText}; }
+#menu .fl .fbar.fboard { display: block; padding: 0; background: none; border: 2px solid #000; }
+#menu .fl .fbar.fboard img.sboard { display: block; width: 312px; height: 42px; max-width: none; \
+image-rendering: pixelated; }
+#menu .fl .fbar.fboard .fbnote { padding: 3px 8px; font-size: 12px; letter-spacing: .08em; }
 #menu .fl .fcard { position: relative; display: flex; flex-direction: column; gap: 8px; \
 padding: 10px; background: ${FLOG.card}; border: 2px solid ${FLOG.line}; color: ${FLOG.text}; \
 touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -34,7 +42,7 @@ image-rendering: pixelated; border: 2px solid #000; background: #17141b; }
 border: 2px solid #000; }
 #menu .fl .fcard .fleft { margin-left: auto; font-size: 13px; color: ${FLOG.mute}; }
 #menu .fl .fcard .fseller { font-size: 12px; color: ${FLOG.mute}; }
-#menu .fl .fcard .ffig { font-size: 13px; color: ${FLOG.text}; }
+#menu .fl .fcard .ffig { display: block; font-size: 13px; color: ${FLOG.text}; }
 #menu .fl .fcard .frow { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 #menu .fl .fcard .frow .fk { width: 108px; flex: none; color: ${FLOG.mute}; }
 #menu .fl .fcard .frow .fpips { display: flex; gap: 2px; flex: 1; }
@@ -44,8 +52,9 @@ border: 1px solid #000; }
 #menu .fl .fcard .frow .fpips i.up { background: ${FLOG.fitted}; }
 #menu .fl .fcard .frow .fpips i.dn { background: ${FLOG.worn}; }
 #menu .fl .fcard .frow .fd { width: 28px; flex: none; text-align: right; }
-#menu .fl .fcard .ffit { font-size: 12px; color: ${FLOG.fitted}; line-height: 1.35; }
-#menu .fl .fcard .fwear { font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
+#menu .fl .fcard .ffit { display: block; font-size: 12px; color: ${FLOG.fitted}; \
+line-height: 1.35; }
+#menu .fl .fcard .fwear { display: block; font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
 #menu .fl .fcard .fstamp { position: absolute; top: 14px; padding: 4px 12px; font-size: 22px; \
 letter-spacing: .12em; border: 3px solid; opacity: 0; pointer-events: none; z-index: 3; \
 background: rgba(0,0,0,.6); }
@@ -133,14 +142,23 @@ function levelRow(parent: HTMLElement, stat: string, level: number, stock: numbe
   note.style.color = change > 0 ? FLOG.fitted : change < 0 ? FLOG.worn : FLOG.mute;
 }
 
-/** The figures line: 0-100 and top speed as measured at stock (the car's own garage numbers). */
-function figuresLine(menu: Menu, carId: string): string {
+/**
+ * The figures line: 0-100 (0-60 MPH when MPH is picked, measured as the garage does) and top
+ * speed as measured at stock (the car's own garage numbers).
+ * @param menu the menu context (the units)
+ * @param carId the car
+ * @param onReady repaints the line once the 0-60 MPH is measured
+ * @returns the line
+ */
+function figuresLine(menu: Menu, carId: string, onReady: () => void): string {
   const stat = CAR_STATS[carId];
   if (!stat) return '';
   const isMph = !!menu.api.units?.mph();
   const top = stat.topKph ? Math.round(isMph ? stat.topKph * 0.6214 : stat.topKph) : 0;
   const parts = [];
-  if (stat.zeroTo100) parts.push((isMph ? '0-62 ' : '0-100 ') + stat.zeroTo100.toFixed(1) + ' S');
+  const mph = isMph ? levelFigures({}, carId, onReady, carId, true).zeroTo60Mph : undefined;
+  if (isMph && mph) parts.push('0-60 ' + mph.toFixed(1) + ' S');
+  else if (!isMph && stat.zeroTo100) parts.push('0-100 ' + stat.zeroTo100.toFixed(1) + ' S');
   if (top) parts.push('TOP ' + top + (isMph ? ' MPH' : ' KM/H'));
   return parts.join(' · ');
 }
@@ -175,19 +193,33 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   addElement(picture, 'span', 'SELLER: ' + listing.seller, 'fseller');
   const price = addElement(facts, 'div', '', 'fprice');
   addElement(price, 'b', pounds(listing.price));
-  const cond = addElement(price, 'span', CONDITION_SPEC[listing.condition].name, 'fcond');
-  cond.style.background = FLOG[listing.condition];
+  const shown = shownOf(listing);
+  const cond = addElement(price, 'span', conditionWord(listing), 'fcond');
+  cond.style.background = FLOG[shown.condition];
   const left = addElement(price, 'span', timeLeftText(listing, nowS), 'fleft');
-  addElement(facts, 'span', figuresLine(menu, listing.carId), 'ffig');
+  const figures = addElement(facts, 'span', '', 'ffig');
+  const paintFigures = () => {
+    figures.textContent = figuresLine(menu, listing.carId, paintFigures);
+  };
+  paintFigures();
   const stock = stockLevels(listing.carId)!;
-  for (const stat of STAT_NAMES) levelRow(facts, stat, listing.levels[stat], stock[stat]);
-  const looks = looksOf(listing.carId, listing.levels);
+  for (const stat of STAT_NAMES) levelRow(facts, stat, shown.levels[stat], stock[stat]);
+  const looks = looksOf(listing.carId, shown.levels);
   const fitted = lookWords(looks, FITTED_WORDS), worn = lookWords(looks, WEAR_WORDS);
   if (fitted.length) addElement(facts, 'span', 'FITTED: ' + fitted.join(' · '), 'ffit');
   if (worn.length) addElement(facts, 'span', 'WEAR: ' + worn.join(' · '), 'fwear');
+  addSuits(facts, listing);
   addElement(card, 'span', 'PASS', 'fstamp pass');
   addElement(card, 'span', 'SAVE', 'fstamp save');
   return { card, left };
+}
+
+/** ?buycars: the open event the car suits, one line (none when it suits none). */
+function addSuits(facts: HTMLElement, listing: Listing): void {
+  const save = storyStore().save;
+  if (!FIX.buycars || !save) return;
+  const event = openEventFor(listing.carId, shownOf(listing).levels, save.licences, save.rep);
+  if (event) addElement(facts, 'span', 'FITS: ' + event.name.toUpperCase(), 'ffit');
 }
 
 // px: how far a card is dragged sideways to count as a swipe, and how long it flies off for (ms)

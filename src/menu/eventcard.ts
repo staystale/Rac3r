@@ -14,17 +14,19 @@ import { addEventTrophy } from './trophy.ts';
 import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
 import { kindDialsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
+import { heatOf, rivalDialsOfField } from '../story/rivalmix2.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
+import { gateRepOf } from '../story/eventladder.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
@@ -68,8 +70,8 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
  * @returns the reason it cannot, or ''
  */
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
-  if (!car) return 'NEED A CAR';
-  if (isLocked(car)) return 'CAR DAMAGED';
+  const reason = carReasonOf(car);
+  if (reason || !car) return reason;
   if (fitsEvent(event, car.carId, car.levels)) return '';
   return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
 }
@@ -131,10 +133,12 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
     (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100), !!front)
     : streetTune(diff, dealt);
   // (the up-the-ladder rows deal their mix whatever ?eventmix says; today's events do not)
-  const kinds: (KindDials | null)[] = FIX.eventmix || event.ladder
-    ? kindDialsOfField(event.mix, event.rivals, seed) : [];
-  // (?frontrunners: these drivers ride the chosen difficulty itself)
-  front?.slots.forEach((slot) => { kinds[slot] = { ceiling: frontClimbAt(dealt) }; });
+  const kinds: (KindDials | null)[] = FIX.rivalmix2 ? rivalDialsOfField(event, dealt, seed)
+    : FIX.eventmix || event.ladder ? kindDialsOfField(event.mix, event.rivals, seed) : [];
+  // (?frontrunners: these drivers ride the chosen difficulty itself; ?rivalmix2: and the heat)
+  front?.slots.forEach((slot) => {
+    kinds[slot] = { ceiling: frontClimbAt(dealt), ...(FIX.rivalmix2 ? heatOf(event, dealt) : {}) };
+  });
   return kinds.length ? { ...tune, kinds } : tune;
 }
 
@@ -177,12 +181,14 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   const rules = roundRules(event, venue, record.season, round, record.dealt);
   const slot = rules.gridSlot as number | undefined;
-  const front = FIX.frontrunners ? frontOf(event, record.season, slot) : null;
+  const front = FIX.frontrunners ? frontOf(event, record.season, slot,
+    FIX.rivalmix2 ? record.dealt : undefined) : null;
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
     aiTune: tuneOfRound(event, diff, record.dealt, seed, front),
-    ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue), time: null,
+    ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue),
+    time: event.hour ?? null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
     aiPool: poolOf(event), dealSeed: seed,
@@ -375,7 +381,7 @@ interface GoInfo {
 function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): void {
   const { save, event, car, record } = info, round = record.places.length;
   const money = cardMoneyOf(save, event);
-  const locked = lockReasonOf(event, save.licences, save.rep);
+  const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   const blocked = locked || startReason(event, car, save.owned)
     || (!money.paid && save.money < money.fee
     ? 'NEED ' + pounds(money.fee - save.money) : '');

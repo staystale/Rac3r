@@ -29,6 +29,7 @@ import { startSlotByRep } from '../../src/story/gridplace.ts';
 import { payoutOf } from '../../src/story/payout.ts';
 import { frontOf, frontClimbAt } from '../../src/story/frontrunners.ts';
 import { frontLevelsFor } from '../../src/game/aiupgrades.ts';
+import { heatOf, rivalDialsOfField } from '../../src/story/rivalmix2.ts';
 import { stockLevels, levelMods, faultMods } from '../../src/carlevels.ts';
 import { roadIdOf } from '../../src/raceversions.ts';
 import { lcg } from '../../src/core/random.ts';
@@ -41,10 +42,12 @@ const RIV = N - 1, PDIFF = { new: 1, decent: 2, quick: 4 }[PLAYER];
 const pool = poolOf(EV).filter((c) => roadIdOf(c) !== roadIdOf(PCARID)), rnd0 = lcg(seed >>> 0);
 let ids = []; while (ids.length < RIV) { const deck = pool.slice(); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd0() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } ids.push(...deck); } ids = ids.slice(0, RIV);
 const PSLOT = startSlotByRep('lower', REP, RIV, seed);
-const front = FRONT_ON ? frontOf(EV, SEASON, process.env.NOAROUND ? undefined : PSLOT) : null;
+const MIX2 = process.env.RIVALMIX2 === '1';   // ?rivalmix2: the rep mix, the heat, folk upgrades, FRONTSTEPS=n overrides the extra levels
+const front = FRONT_ON ? frontOf(EV, SEASON, process.env.NOAROUND ? undefined : PSLOT, MIX2 ? REP : undefined) : null;
+if (front && MIX2 && process.env.FRONTSTEPS) front.steps = +process.env.FRONTSTEPS;
 if (front) { const quick = front.quick.filter((c) => roadIdOf(c) !== roadIdOf(PCARID)); front.slots.forEach((slot, o) => { if (quick.length && slot < RIV) ids[slot] = quick[front.pick[o] % quick.length]; }); }
 let tune = rampTune(+d, REP, seed, 0, FRONT_ON);
-if (front) { const kinds = []; front.slots.forEach((s2) => { kinds[s2] = { ceiling: process.env.FRONTNEXT ? 1 : frontClimbAt(REP) }; }); /* FRONTNEXT=1: the VARIANT, front runners at the next difficulty from rep 0 (measured only) */ tune = { ...tune, kinds }; }
+if (front) { const kinds = MIX2 ? rivalDialsOfField(EV, REP, seed) : []; front.slots.forEach((s2) => { kinds[s2] = { ceiling: process.env.FRONTNEXT ? 1 : frontClimbAt(REP), ...(MIX2 ? heatOf(EV, REP) : {}) }; }); /* FRONTNEXT=1: the VARIANT, front runners at the next difficulty from rep 0 (measured only) */ tune = { ...tune, kinds }; }
 const spec = specOf(EV);
 const field = [];
 const slotsFor = Array.from({ length: N }, (_, i) => i).filter((i) => i !== PSLOT);   // grid slots the rivals take, in order
@@ -87,7 +90,7 @@ function putBack(f) {
 //   WELL OFF  the car's centre > INC_OFF m past the road edge (one per excursion)     SPIN   sliding > 70 deg off its heading above 5 m/s (one per 3 s)
 //   BIG HIT   a car-to-car touch that STARTS at > INC_HIT m/s closing speed (rubbing and nudges are below it)     RESET  stuck / too-injured put-back
 const edgeSteps = { all: 0, avoid: 0, beside: 0 }; let startBig = 0; const START_S = +(process.env.START_S || 8); const INC_OFF = +(process.env.INC_OFF || 4), INC_HIT = +(process.env.INC_HIT || 6); const inc = { off: 0, spin: 0, hit: 0, reset: 0 };
-const surf = {}; const kinds = { start: 0, noseTail: 0, side: 0 }; let nowTouch = new Set(); let t = 0, touchT = 0, events = 0, wasTouch = new Set(), overtakes = 0, order = null, passes = 0; const pairs = {};
+const surf = {}; const kinds = { start: 0, noseTail: 0, side: 0 }; let playerTouch = 0, playerBig = 0; let nowTouch = new Set(); let t = 0, touchT = 0, events = 0, wasTouch = new Set(), overtakes = 0, order = null, passes = 0; const pairs = {};
 while (t < 200 + LAPS * 120) {
   for (const f of field) {
     const c = f.car, lap = f.prog == null ? 1 : Math.max(1, Math.floor(f.prog / total) + 1);
@@ -127,7 +130,7 @@ while (t < 200 + LAPS * 120) {
     // (a car on a bridge or in a tunnel touches only the cars on it, as contact.ts carContacts)
     if (!sameLevel(A, B) || !carContact(A, B)) continue;
     any = true; const key = a + ':' + b;
-    if (!wasTouch.has(key)) { events++; if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; if (t < START_S) startBig++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
+    if (!wasTouch.has(key)) { events++; if (field[a].role === 'player' || field[b].role === 'player') { playerTouch++; if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) playerBig++; } if (Math.hypot(A.vx - B.vx, A.vy - B.vy) > INC_HIT) { inc.hit++; if (t < START_S) startBig++; field[a].inc = (field[a].inc || 0) + 1; field[b].inc = (field[b].inc || 0) + 1; } const fa = (B.x - A.x) * Math.cos(A.heading) + (B.y - A.y) * Math.sin(A.heading), rear = fa > 0 ? A : B, front = fa > 0 ? B : A;
       const l = -(front.x - rear.x) * Math.sin(rear.heading) + (front.y - rear.y) * Math.cos(rear.heading);
       kinds[t < START_S ? 'start' : Math.abs(l) < 1.6 ? 'noseTail' : 'side']++; }
     nowTouch.add(key);
@@ -153,4 +156,4 @@ for (const f of field) console.log(`  #${f.car.spec.id.split('#')[1]} ${f.drv.tr
 
 { const pl = field.find((f) => f.role === 'player'), place = 1 + field.filter((f) => f !== pl && f.fin !== undefined).length;
   const med = (fs) => { const a = fs.flatMap((f) => f.laps).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
-  console.log('JSON ' + JSON.stringify({ place, fin: pl.fin ?? null, pLap: med([pl]), frontLap: med(field.filter((f) => f.role === 'front')), restLap: med(field.filter((f) => f.role === 'rest')), passes, contactPerCar: events * 2 / N, incidents: inc.off + inc.spin + inc.hit + inc.reset, noseTail: kinds.noseTail, side: kinds.side, pslot: PSLOT, prize: payoutOf(REP, N).ladder[place - 1] ?? 0, frontSlots: front ? front.slots.join(',') : '', nfront: front ? front.slots.length : 0 })); }
+  console.log('JSON ' + JSON.stringify({ place, fin: pl.fin ?? null, pLap: med([pl]), frontLap: med(field.filter((f) => f.role === 'front')), restLap: med(field.filter((f) => f.role === 'rest')), passes, contactPerCar: events * 2 / N, incidents: inc.off + inc.spin + inc.hit + inc.reset, noseTail: kinds.noseTail, side: kinds.side, pslot: PSLOT, playerTouch, playerBig, spread: (() => { const fins = field.filter((f) => f.fin !== undefined).map((f) => f.fin).sort((x, y) => x - y); return fins.length > 1 ? fins[fins.length - 1] - fins[0] : null; })(), nfin: field.filter((f) => f.fin !== undefined).length, prize: payoutOf(REP, N).ladder[place - 1] ?? 0, frontSlots: front ? front.slots.join(',') : '', nfront: front ? front.slots.length : 0 })); }

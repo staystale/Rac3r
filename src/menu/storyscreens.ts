@@ -15,7 +15,7 @@ import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.
 import { FIX } from '../core/fixes.ts';
 import { showArdsList } from './ardssheet.ts';
 import { showAdvancedList } from './advancedsheet.ts';
-import { advancedPassed } from '../story/advanced.ts';
+import { advancedLockedReason, advancedPassed } from '../story/advanced.ts';
 import { ADV_LESSONS } from '../missions/advancedata.ts';
 import { ardsLockedReason } from '../story/ards.ts';
 import type { Menu } from '../menu.ts';
@@ -160,10 +160,11 @@ function addAdvancedRow(menu: Menu, panel: HTMLElement, back: () => void): void 
       () => undefined, 'cat', 'COMING SOON');
     return;
   }
-  const isHeld = save.licences.includes('advanced');
+  const isHeld = save.licences.includes('advanced'), why = advancedLockedReason(save);
   rowButton(menu, panel, 'ADVANCED LICENCE' + (isHeld ? ' \u2713' : ''),
     isHeld ? 'LICENCE HELD \u2713' : advancedPassed(save) + ' OF ' + ADV_LESSONS.length
-      + ' TICKED · OPTIONAL', () => showAdvancedList(menu, back), isHeld ? 'cat passed' : 'cat');
+      + ' TICKED · OPTIONAL', () => showAdvancedList(menu, back), isHeld ? 'cat passed' : 'cat',
+    why);
 }
 
 /**
