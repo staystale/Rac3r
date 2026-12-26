@@ -131,8 +131,9 @@ check('buy: bought at Scar Giant', M.buyListing(buyer, pick, NOW, 'Vaxhaul Coars
   && buyer.owned.length === 1 && buyer.owned[0].carId === pick.carId);
 check('buy: the payment line carries the short name', buyer.payments[0].what
   === 'Scar Giant - Vaxhaul Coarsa');
-check('buy: the same advert cannot be bought twice', M.buyListing(buyer, pick, NOW + 1, 'x')
-  === 'gone' && buyer.owned.length === 1);
+buyer.money = 1e9;
+check('buy: the advert as bought cannot be bought twice', M.buyListing(buyer, M.listingByKey(
+  'scar', market, pick.key), NOW + 1, 'x') === 'gone' && buyer.owned.length === 1);
 const later = M.listingsAt('scar', market, NOW + 1);
 check('buy: its slot has a new advert, the others stand', !later.some((each) => each.key
   === pick.key) && later.filter((each, slot) => each.key === stack[slot].key).length
