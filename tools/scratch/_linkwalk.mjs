@@ -6,9 +6,9 @@ import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const OUT = new URL('./linkwalk/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
-const MAX_SCREENS = 45;
+const MAX_SCREENS = 60;
 // buttons that leave the menus, spend money or wipe things
-const LEAVE = /START|RACE|DRIVE|BUY |SELL|BORROW|REPAY|RESTART|RESET|DELETE|MAIN MENU|TAKE THE|ENTER|GO ▶|COPY|PASTE|REPAIR|REFUEL|SLEEP|SKIP/;
+const LEAVE = /^\d+ ·|LICENCES D|START|RACE|DRIVE|BUY |SELL|BORROW|REPAY|RESTART|RESET|DELETE|MAIN MENU|TAKE THE|ENTER|GO ▶|COPY|PASTE|REPAIR|REFUEL|SLEEP|SKIP/;
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 2100000);
 const server = await startServer();
