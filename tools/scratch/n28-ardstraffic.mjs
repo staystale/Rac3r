@@ -4,17 +4,18 @@
 // that difficulty at the wheel from the pit box, the out lap left out, then LAPS timed laps.
 //   lent car: stock | lent (ardsdata.ts); traffic: the game's (stock) | up (the leg's trafficSteps;
 //   upN: N steps) | clear (no cars: the clear lap)
-//   node tools/scratch/n28-ardstraffic.mjs [LEVEL,..] [MODES] [SEEDS] [LAPS] ; env CONC (3)
+//   node tools/scratch/n28-ardstraffic.mjs [LEVEL,..] [MODES] [SEEDS] [LAPS] ; env CONC (3),
+//   MAX_MIN (18): no new run is begun after it. By default Castle Kum on two seeds, then the others on one.
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 import { ARDS_LEGS } from '../../src/missions/ardsdata.ts';
 import { stockLevels } from '../../src/carlevels.ts';
 import { LINK_NAMES } from './n28-link.mjs';
 
-const [only = 'all', modeList = 'stock-clear,stock,lent-clear,lent-up1,lent-up2,lent-up3', seedList = '7,13,21', lapsArg = '6'] = process.argv.slice(2);
-const legs = ARDS_LEGS.filter((leg) => only === 'all' || only.split(',').includes(leg.levelId));
+const [only = 'castle-cum,brands-snatch-indy,thruston', modeList = 'stock-clear,stock,lent-clear,lent-up', seedList = '7,13', lapsArg = '3'] = process.argv.slice(2);
+const legs = only.split(',').map((id) => ARDS_LEGS.find((leg) => leg.levelId === id));
 const jobs = [];
-for (const leg of legs) for (const mode of modeList.split(',')) for (const seed of seedList.split(',').map(Number)) jobs.push({ leg, seed, mode });
+for (const [at, leg] of legs.entries()) for (const seed of seedList.split(',').map(Number).slice(0, at && !process.argv[2] ? 1 : 9)) for (const mode of modeList.split(',')) jobs.push({ leg, seed, mode });
 const T0 = Date.now(), errors = [], rows = [];
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
@@ -89,7 +90,7 @@ async function runJob({ leg, seed, mode }) {
 }
 let next = 0;
 await Promise.all(Array.from({ length: +(process.env.CONC || 3) }, async () => {
-  while (next < jobs.length) {
+  while (next < jobs.length && Date.now() - T0 < +(process.env.MAX_MIN || 18) * 60000) {
     const job = jobs[next++], began = Date.now();
     try {
       const row = { leg: job.leg.levelId, seed: job.seed, mode: job.mode, ...await runJob(job) };
