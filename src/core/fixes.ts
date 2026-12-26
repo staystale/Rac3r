@@ -658,7 +658,7 @@ export const FIX = {
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
   // no places, no race result; off, a track day is alone and the test starts from the grid
   opentrack: atLoad('opentrack'),
-  // ?clearcards=1|2 (needs ?storyevents=1; owner 12-26): the Story pre-race cards, the between-rounds
+  // ?clearcards=1|2 (needs ?storyevents=1; owner 12-26): the Story pre-race cards, between-rounds
   // and final cards and the results' costs drawn clearer: a big name, a strip of rounds with
   // weather symbols and chances, your car with a tick or a cross, the fee and the win, START always
   // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
