@@ -7,6 +7,7 @@
 - [ ] CARAVAN CONVOY (highway run): caravans in the traffic
 - [ ] TYRE RACK, SHOP, HOME TAPS (testlist tyrescreens): the new screen, DIRT beside MUD, tap the tyres or a car at home (short white flicker)
 - [ ] FLY-IN OVER FIELDS (testlist flyfields): STORY and MAIN MENU; is the LENGTH right (about 9 to 11 s)
+- [ ] SHARPER FLY-IN (testlist flysharp, &flysharp=1 with the flyfields switches): ground fine in the climb's and landing's near moments, even motion, same length
 - [ ] MIDNIGHT MEETUP (testlist elusive): 23:45 to 00:15 on the game clock, first in the list, double pay
 - [ ] EVENTS THAT START NOW (testlist storyevents): grass track, hill climb, rally, rallycross, folk race, track day
 - [ ] MORE EVENTS (testlist moreevents, &moreevents=1): STOCK CARS, 24 new events, bigger grids, a model twice in other colours

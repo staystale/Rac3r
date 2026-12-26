@@ -18,6 +18,7 @@ import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
   from '../world/countryside.ts';
 import { createFieldLayer } from './fieldlayer.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
+import { climbLeg, denseZone } from './flydense.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 import { game, shared } from './state.ts';
 import type { Land, LandLine } from '../world/countryside.ts';
@@ -25,6 +26,7 @@ import type { RenderGame } from '../render/types.ts';
 import type { StripSize } from '../render/flyview.ts';
 import type { FieldLayer } from './fieldlayer.ts';
 import type { FieldPath } from './fieldpath.ts';
+import type { DenseLeg, DenseLook } from './flydense.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
@@ -57,6 +59,15 @@ const HOLD_S = 0.5;
 // more than STRIPS_KEPT with the half screen under the camera, or the new look never comes in)
 const TAKE_OVER_ROOM = 2;
 const FRAME_MAX_MS = 100;
+// ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
+// slow frame moves the camera as far as the time it took
+const PAUSE_MAX_MS = 1000;
+// ?flysharp: the denser sheet serves from the tiles' hand-over zoom down to this zoom (the stretch
+// of the sheets there is at most 1.5 x); the memory it may take (MB); m added round its ground for
+// a camera that is only predicted
+const DENSE_FROM_ZOOM = 0.19, DENSE_MOST_MB = 14, DENSE_MARGIN_M = 10;
+// steps the climb's metres are summed over for the denser sheet's place
+const CLIMB_METRE_STEPS = 24;
 // the zoom under which the ground drawn is the sheets (render/camera.ts FLY_HANDOVER)
 const SHEETS_FROM_ZOOM = 0.28;
 
@@ -118,6 +129,8 @@ interface Trip {
   /** the trip's line is laid (once the climb's tiles are ready: the car drives on till then) */
   isAimed: boolean;
   isPrepLeft: boolean;
+  /** which leg the denser sheet was started for ('' none yet) */
+  denseKind: '' | 'climb' | 'landing';
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
   oldReach: number;
   /** m along the trip where the two lands meet */
@@ -157,11 +170,13 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     layer: createFieldLayer({ size, way: plan.way, speed }, flyView), phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
+    denseKind: '',
     oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
-    sideSlackM: Infinity, phase: 'ready' });
+    sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
+    phase: 'ready' });
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
@@ -284,7 +299,7 @@ function noteHidden(): void {
 function step(now: number): void {
   const one = trip;
   if (!one) return;
-  const dt = Math.min(FRAME_MAX_MS, Math.max(0, now - one.lastMs));
+  const dt = Math.min(FIX.flysharp ? PAUSE_MAX_MS : FRAME_MAX_MS, Math.max(0, now - one.lastMs));
   one.lastMs = now;
   one.phaseMs += dt;
   if (one.phase === 'ready') stepReady(one);
@@ -333,7 +348,10 @@ function stepClimb(one: Trip, dt: number): void {
   const zoom = zoomBetween(plan.zoomNow(), plan.peakZoom, smooth(share));
   one.metres += plan.cruise * share * share / plan.slow * (dt / 1000) / (plan.basePpm() * zoom);
   const left = 1 - smooth(share);
-  shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(),
+  const look = denseLook(one, zoom, { x: from.x + (plan.view().x - from.x) * left,
+    y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres });
+  if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dense.drop();
+  shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(look),
     { shareX: left, shareY: left, south: -plan.way * one.metres });
   noteSlack(from, left, zoom, one);
   if (share < 1) return;
@@ -455,7 +473,9 @@ function stepLanding(one: Trip): void {
   }
   const { offset, zoom } = landingPlace(one, share), taken = smooth(share);
   one.metres = one.homeMetres - Math.abs(offset);
-  shared.renderer.flyView.hold({ ...one.home, zoom }, one.path.ground(),
+  const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset });
+  if (FIX.flysharp && zoom >= SHEETS_FROM_ZOOM) one.path.dense.drop();
+  shared.renderer.flyView.hold({ ...one.home, zoom }, one.path.ground(look),
     { shareX: taken, shareY: taken, south: offset });
   noteSlack(one.home, taken, zoom, one);
 }
@@ -514,13 +534,14 @@ function paintAhead(one: Trip, first: number, count: number): boolean {
 function workLive(one: Trip): boolean {
   const here = Math.floor(one.metres / one.size.stepM + 0.5);
   if (paintAhead(one, here, SHEETS_AHEAD + 1)) return true;
-  if (one.phase === 'over') return false;
+  if (one.phase === 'over') return paintDense(one, 'landing');
+  if (one.phase === 'climb' && paintDense(one, 'climb')) return true;
   return one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one) + 1 && paintStrip(one);
 }
 
 /** The climb's tiles, and the sheets its top and its first metres show. */
 function workReady(one: Trip): boolean {
-  if (one.isAimed) return paintAhead(one, 0, 2);
+  if (one.isAimed) return paintAhead(one, 0, 2) || paintDense(one, 'climb');
   one.isPrepLeft = shared.renderer.flyPrep.step(LIVE_SLICE_MS);
   return one.isPrepLeft;
 }
@@ -532,7 +553,65 @@ function workJoined(one: Trip, here: number): boolean {
   if (one.nextStrip * size.stepM < needed
     && one.nextStrip - Math.max(here, one.firstStrip) <= stripsAhead(one)) return paintStrip(one);
   const takenAt = Math.floor(one.takeOver / size.stepM + 0.5);
-  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2);
+  return paintAhead(one, Math.max(here, takenAt), SHEETS_AHEAD + 2) || paintDense(one, 'landing');
+}
+
+/** @returns the ground the camera shows at a zoom where the denser sheet serves, else undefined */
+function denseLook(one: Trip, zoom: number, camera: Spot): DenseLook | undefined {
+  if (!FIX.flysharp || zoom >= SHEETS_FROM_ZOOM || zoom < DENSE_FROM_ZOOM) return undefined;
+  const half = halfGround(one, zoom);
+  return { ...camera, halfWideM: half.across, halfHighM: half.down };
+}
+
+/** @returns half the ground a screen shows at a zoom, across and down (m) */
+function halfGround(one: Trip, zoom: number): { across: number; down: number } {
+  const ppm = one.plan.basePpm() * zoom, { W: width, H: height } = shared.renderer;
+  return { across: width / 2 / ppm, down: height / 2 / ppm };
+}
+
+/** @returns the camera over the climb, as stepClimb moves it */
+function climbDenseLeg(one: Trip): DenseLeg {
+  const { plan, from } = one, start = plan.zoomNow();
+  const metresAt = (share: number): number => {
+    let metres = 0;
+    for (let index = 0; index < CLIMB_METRE_STEPS; index++) {
+      const along = (index + 0.5) / CLIMB_METRE_STEPS * share;
+      const zoom = zoomBetween(start, plan.peakZoom, smooth(along));
+      metres += plan.cruise * along * along * (plan.liftMs / 1000) * (share / CLIMB_METRE_STEPS)
+        / (plan.basePpm() * zoom);
+    }
+    return metres;
+  };
+  return climbLeg({ startZoom: start, peakZoom: plan.peakZoom, zoomBetween, metresAt,
+    line: from, view: plan.view(), way: plan.way });
+}
+
+/** @returns the camera over the landing, as stepLanding moves it */
+function landDenseLeg(one: Trip): DenseLeg {
+  return { zoomAt: (share) => landingPlace(one, share).zoom,
+    centreAt: (share) => ({ x: one.home.x, y: one.home.y + landingPlace(one, share).offset }) };
+}
+
+/**
+ * ?flysharp: paints a band of the denser sheet of a leg (started with its first band).
+ * @param one the trip
+ * @param kind the leg
+ * @returns true when a band was painted
+ */
+function paintDense(one: Trip, kind: 'climb' | 'landing'): boolean {
+  if (!FIX.flysharp) return false;
+  const { stats } = shared.renderer.flyView;
+  if (one.denseKind !== kind) {
+    one.denseKind = kind;
+    const leg = kind === 'climb' ? climbDenseLeg(one) : landDenseLeg(one);
+    const zone = denseZone(leg, { high: SHEETS_FROM_ZOOM, low: DENSE_FROM_ZOOM },
+      (zoom) => halfGround(one, zoom), DENSE_MARGIN_M);
+    const artPerM = one.size.artPerM * SHEETS_FROM_ZOOM / one.plan.peakZoom;
+    const megabytes = zone ? one.path.dense.start(zone, artPerM, DENSE_MOST_MB) : 0;
+    if (zone && !megabytes) stats.denseSkipped++;
+    stats.denseMb = Math.max(stats.denseMb, megabytes);
+  }
+  return one.path.dense.paint();
 }
 
 /** Paints the next strip: its ground a band at a time, then the strip itself. */
