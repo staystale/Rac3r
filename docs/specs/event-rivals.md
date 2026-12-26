@@ -77,3 +77,22 @@ DECENT 152.5 / 141.4, QUICK 147.0 / 133.6. Rep 20 rivals: front runners 142.9 an
 
 Switches-off proof: PC simhash (thruston, grass-track, knobhill-rx, highway-ai) base against
 the branch in one job: SAME (total 8ef49e5a...).
+
+REMEASURE (12 races a cell; columns as above). v... = VARIANT: front runners at the next difficulty from rep 0 (measured only):
+```
+cell                  n   avg place  wins  top3  prize  player lap  front lap  rest lap  passes  contacts/car  incidents
+[g4vdecent-20s]
+vdecent-20s           12          1.8         2           12          693         31.4        32.3        42.7        11          16          2.5         
+[g4vquick-20s]
+vquick-20s            12          2.0         4           11          690         31.6        32.3        42.0        10          15          0.6         
+[g4decent-100t]
+decent-100t           12          2.0         5           11          1017        32.9        34.2        37.0        18          31          2.6         
+[c4decent-100s]
+decent-100s           12          2.7         0           12          1013        56.7        58.0        62.2        61          64          10.9        
+[c4decent-100t]
+decent-100t           12          1.3         8           12          1250        49.0        54.4        58.4        44          54          5.9         
+[c4decent-600t]
+decent-600t           12          7.4         0           0           2867        58.8        54.2        58.5        67          84          12.2        
+[c4quick-600t]
+quick-600t            12          4.7         4           4           8098        54.9        56.9        57.2        62          83          9.8         
+```
