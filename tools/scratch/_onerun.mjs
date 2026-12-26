@@ -64,7 +64,9 @@ const save = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) ||
       best: all, bonus: true, rv: Array.from({ length: each.rivals }, (unused, slot) =>
         slot < rank - 1 ? 999 : 0), ...(each.kind === 'hill' ? { times: all.map(() => 52340) } : {}) }];
   })) } : {}) };
-const context = await browser.newContext({ viewport: process.env.HELD_WIDE ? WIDE : UP, isMobile: true, hasTouch: true });
+// SHARP=3: pictures at a phone's sharpness (3 device pixels to one)
+const context = await browser.newContext({ viewport: process.env.HELD_WIDE ? WIDE : UP, isMobile: true,
+  hasTouch: true, deviceScaleFactor: Number(process.env.SHARP) || 1 });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;
   localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
@@ -132,6 +134,8 @@ const buttons = () => page.evaluate(() => [...document.querySelectorAll('#menu b
     + ' ' + Math.round(el.getBoundingClientRect().height) + 'px@' + Math.round(el.getBoundingClientRect().top)));
 async function playRound(name) {
   await inSession();
+  // (SHOTS=1: the grid as the lights go, to look at the cars side by side)
+  if (process.env.SHOTS && name === 'r1') await shot('g-grid');
   await drive();
   const t0 = Date.now();
   while (Date.now() - t0 < 900000) {
@@ -162,9 +166,11 @@ if (PRESET) {
 await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/);
+if (process.env.SHOTS) await shot('e-events');
 await page.locator('#menu button:visible').filter({ has: page.locator('.nm', { hasText: GROUP }) })
   .first().click({ timeout: 30000, noWaitAfter: true });
 await page.waitForTimeout(1200);
+if (process.env.SHOTS) await shot('f-group');
 await tap(new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 await shot('0-series-card');
 await tap(/START ROUND 1/, 500);
