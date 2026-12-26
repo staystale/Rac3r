@@ -156,7 +156,7 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   const blocked = blockedBy(event, car);
   addButton(menu, panel, 'START ROUND ' + (record.places.length + 1) + ' ▶', () => {
     if (car) startRound(menu, event, car);
-  }, 'go', !!blocked, blocked);
+  }, 'go', !!blocked, isClear() ? '' : blocked);
   addCarSwap(menu, panel, event, ways.again);
   const grid = addElement(panel, 'div', '');
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)

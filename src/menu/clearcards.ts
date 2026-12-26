@@ -213,7 +213,8 @@ export function addClearButtons(menu: Menu, panel: HTMLElement, start: GoWords,
   const row = addElement(panel, 'div', '');
   row.style.cssText = 'display:flex;flex-direction:column;gap:10px';
   const isGrey = !!start.blocked && !start.isAsk;
-  addButton(menu, row, start.text, start.run, start.isAsk ? 'cat' : 'go', isGrey, start.blocked);
+  addButton(menu, row, start.text, start.run, start.isAsk ? 'cat' : 'go', isGrey,
+    start.isQuiet ? '' : start.blocked);
   const small = addElement(row, 'div', '');
   small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
   const back = addButton(menu, small, '◀ BACK', others.back);
@@ -228,6 +229,8 @@ export interface GoWords {
   text: string; run: () => void; blocked: string;
   /** it can be pressed all the same and asks about the reason */
   isAsk?: boolean;
+  /** the reason is already on the card (the padlock line, the car's red line): not said again */
+  isQuiet?: boolean;
 }
 
 /**

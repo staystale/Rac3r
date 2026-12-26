@@ -466,5 +466,6 @@ function goWords(menu: Menu, info: GoInfo, back: () => void): GoWords {
   run: () => {
     if (swap) askSwapCar(menu, car, swap, () => showSeriesCard(menu, event, back, info.isMore));
     else if (car) startRound(menu, event, car);
-  }, blocked, isAsk: !!swap };
+  }, blocked, isAsk: !!swap,
+  isQuiet: !swap && !!(locked || startReason(event, car, save.owned)) };
 }

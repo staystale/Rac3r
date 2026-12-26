@@ -165,14 +165,17 @@ void {
     addElement(row, 'div', words).style.cssText = 'font-size:14px;min-width:0';
   };
   const own = car ? racingClassOf(car.carId, car.levels) : null;
+  const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS';
+  // (one line when your class is the rivals' own)
+  const isSame = !!car && ownWords === bracketWords(event).toUpperCase();
   if (car) {
-    line('car', own ? classLabel(own).toUpperCase() : 'NO CLASS');
-    const pace = paceOf(event, car.levels);
-    if (pace !== null) {
-      line(pace > 0 ? 'ahead' : pace < 0 ? 'behind' : 'level', PACE_WORDS[pace + 1]);
-    }
+    if (!isSame) line('car', ownWords);
   }
   line('rivals', bracketWords(event));
+  const pace = car ? paceOf(event, car.levels) : null;
+  if (pace !== null) {
+    line(pace > 0 ? 'ahead' : pace < 0 ? 'behind' : 'level', PACE_WORDS[pace + 1]);
+  }
   if (car) addPartBars(box, event, car);
 }
 

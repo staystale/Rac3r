@@ -58,6 +58,8 @@ const CASES = [
   { tag: 'm-between', event: BASE, carId, between: true },
   { tag: 'n-final', event: BASE, carId, final: true },
 ];
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+if (ONLY) CASES.splice(0, CASES.length, ...CASES.filter((item) => ONLY.includes(item.tag.slice(0, 1))));
 console.log('CASES', CASES.map((c) => c.tag + ':' + c.event.id + ':' + c.carId).join(' | '));
 const SIZES = [['390x660', 390, 660], ['390x844', 390, 844], ['844x390', 844, 390]];
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
