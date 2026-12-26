@@ -12,6 +12,10 @@
 export interface RowDials { pace: number; lineQ: number; wander: number; mistake: number;
   slip: number }
 
+/** One driver's own offsets on the field's dials (?eventmix; story/eventmix.ts): its KIND. */
+export interface KindDials { skill?: number; risk?: number; aggression?: number;
+  defence?: number; mistakes?: number }
+
 /** The field's AI dials, each 0..1; custom once a dial moved off the difficulty's preset. */
 export interface AiTune {
   skill: number; spread: number; risk: number; aggression: number; defence: number;
@@ -19,6 +23,7 @@ export interface AiTune {
   pace?: number;   // absent (dials kept before PACE): 0.5
   row?: RowDials;   // ?careerramp: the difficulty row's dials this field rides on
   ceilPace?: number;   // ?careerramp: the chosen difficulty's base pace (the ramp's ceiling)
+  kinds?: (KindDials | null)[];   // ?eventmix: each driver's own offsets, by its place in the field
 }
 
 // the speed plan's grip x this at PACE 0 and at PACE 1 (0.5 = x1). MEASURED (bug 9, _aislip): the
@@ -69,7 +74,7 @@ export function tuneOf(diff: number): AiTune {
 }
 
 /** The dials as the panel shows them: key, name, what it does. */
-export const TUNE_DIALS: [Exclude<keyof AiTune, 'custom' | 'row' | 'ceilPace'>, string,
+export const TUNE_DIALS: [Exclude<keyof AiTune, 'custom' | 'row' | 'ceilPace' | 'kinds'>, string,
   string][] = [
   ['skill', 'SKILL', 'PACE, LINE, REACTION, DODGING, FEWER ERRORS'],
   ['spread', 'SPREAD', 'HOW DIFFERENT THE DRIVERS ARE: ALL ALIKE .. ROOKIES WITH PROS'],
