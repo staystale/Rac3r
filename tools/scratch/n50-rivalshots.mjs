@@ -4,7 +4,7 @@
 import { extraQuery, gotoGame, launchBrowser, startServer } from '../lib/browser.mjs';
 const mode = process.argv[2] ?? 'shots';
 const NAMES = ('story storyhub storyevents careerramp frontrunners rivalmix2 moreevents repladder '
-  + 'tyreladder stickers trackdressing repgrid cars26 cars27 streetraces stationfix').split(' ');
+  + 'tyreladder morecircuits stickers trackdressing repgrid cars26 cars27 streetraces stationfix').split(' ');
 const query = (on) => '/?touch=1&guide=0&' + NAMES.map((name) => name + '=1').join('&')
   + (on ? '&rivallooks=1' : '') + extraQuery();
 const GRIDS = [
@@ -22,6 +22,7 @@ const launchGrid = (page, grid) => page.evaluate(async (row) => {
     'story/frontrunners.ts', 'story/eventrun.ts', 'rivallooks.ts'].map(load));
   const event = E.EVENTS.find((each) => each.id === row.event), rep = event.rep + 30;
   const seed = D.dealSeedOf(event.id, 0, 0), front = F.frontOf(event, 0, 4, rep);
+  window.__game.menu.profile.raceNum = 14;
   const count = row.count ?? event.rivals;
   const kinds = K.kindsByRep(event, rep, seed);
   const types = L.typesOfField(kinds, front?.slots ?? []);
@@ -30,6 +31,9 @@ const launchGrid = (page, grid) => page.evaluate(async (row) => {
   window.__game.launch(row.level ?? event.venues[0], row.car, { ai: count, diff: 2,
     aiCars: 'class', gridSlot: 4, laps: 3, aiPool: E.poolOf(event), dealSeed: seed, aiTypes,
     livery: { paint: '#c8302c', trim: '#16181d', num: 14 }, ...(front ? { aiFront: front } : {}) });
+  while (window.__game.ai.length !== count || window.__game.level.id !== event.venues[0]) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
   return { ms: performance.now() - t0, types: aiTypes, cars: window.__game.ai.map((each) =>
     each.car.spec.id + ' / ' + each.car.driverName) };
 }, grid);
@@ -74,6 +78,7 @@ async function openPage(on, cpu = 1) {
     });
   });
   await gotoGame(page, server.url + query(on));
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
   await page.waitForTimeout(4000);
   return { page, context };
 }

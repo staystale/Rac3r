@@ -167,6 +167,20 @@ function inRegion(region: PartRegion, edges: [number, number], row: number, mid:
 interface Swap { map: Map<number, Rgb>; roofKey: number; roofTo: Rgb; inkKey: number; slot: Rgb }
 
 /**
+ * Whether a pixel is between a region's ends, each row moved by the region's lean.
+ * @param region the region
+ * @param along px from the tail
+ * @param across px off the middle
+ * @param ends the region's first px and the px after its last
+ * @returns whether it is
+ */
+function isInLean(region: PartRegion, along: number, across: number,
+  ends: [number, number]): boolean {
+  const leant = along + (region.lean ?? 0) * Math.abs(across);
+  return leant >= ends[0] && leant < ends[1];
+}
+
+/**
  * Lays one region: the body's colours (or the black) in its rows become the slot's colour.
  * @param spr the painting context
  * @param img the sprite's pixels
@@ -186,8 +200,7 @@ function layRegion(spr: SpriteCtx, img: Canvas, swap: Swap, region: PartRegion):
     }
     for (let y = top + 1; top >= 0 && y < bottom; y++) {
       if (!inRegion(region, [top, bottom], y, mid)) continue;
-      const leant = x - 2 + (region.lean ?? 0) * Math.abs(y - mid);
-      if (leant < first || leant >= last) continue;
+      if (!isInLean(region, x - 2, y - mid, [first, last])) continue;
       const key = keyAt(img, x, y);
       const rgb = region.src === 'ink' ? (key === swap.inkKey ? swap.slot : undefined)
         : (key === swap.roofKey ? swap.roofTo : swap.map.get(key));

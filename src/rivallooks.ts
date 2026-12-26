@@ -18,7 +18,7 @@ import type { DriverKind } from './story/events.ts';
 
 /** How good a driver is, as its car shows it. */
 export type RivalType = 'rookie' | 'amateur' | 'pro';
-/** Where a car races, for its sponsors: on the road (none), a banger meeting, a club, a big event. */
+/** Where a car races, for its sponsors: the road (none), a banger meeting, a club, a big event. */
 export type RivalScene = 'street' | 'banger' | 'club' | 'big';
 
 // the type of each kind an event deals (story/eventmix.ts: AMATEURS are its slowest, the rookies)

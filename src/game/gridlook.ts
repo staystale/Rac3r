@@ -51,8 +51,9 @@ export function uniqueModels(dealt: string[], pool: string[], fixed: number[] = 
   return out;
 }
 
-// ?rivallooks: how many cars of a grid may wear one body colour
-const MOST_ALIKE = 2;
+// ?rivallooks: how many cars of a grid may wear one body colour, and how near two paints are to
+// count as one (the table's two purples are 39 apart)
+const MOST_ALIKE = 2, SAME_PAINT = 60;
 
 /**
  * The livery of each car from its driver's favourites (?rivallooks): the first that is no close
@@ -73,7 +74,8 @@ export function dealFavourites(models: string[], favourites: number[][], bodies:
     const gap = (index: number): number => Math.min(...same.map((body) => colourDistance(
       bodies[index], body)), colourDistance(bodies[index], yours));
     const isFree = (index: number): boolean => gap(index) >= CLOSE_SHADES
-      && looks.filter((look) => bodies[look] === bodies[index]).length < MOST_ALIKE;
+      && looks.filter((look) => colourDistance(bodies[look], bodies[index]) < SAME_PAINT).length
+        < MOST_ALIKE;
     looks.push(favourites[slot].find(isFree)
       ?? favourites[slot].reduce((best, index) => (gap(index) > gap(best) ? index : best)));
   });
