@@ -622,7 +622,7 @@ function drawGuideArrow(ctx: CanvasRenderingContext2D, box: Rect, target: Rect |
  */
 function drawGuideCardBody(ctx: CanvasRenderingContext2D, card: GuideCard, box: Rect,
   lines: string[], pad: number) {
-  bodyStyled(ctx, card.title, box, lines, pad);
+  bodyStyled(ctx, card.goal ? '' : card.title, box, lines, pad);
 }
 
 /**
@@ -695,10 +695,10 @@ function drawGuide(state: GuideState, ctx: CanvasRenderingContext2D, game: Guide
 
   // ---- the card: size it, then place it clear of the target
   const pad = 12, view = card.goal?.();
-  const goal = view && layGoal(ctx, view, viewW, viewH, MARGIN, pad, wrap);
-  const cardW = goal ? goal.cardW : Math.min(300, viewW - MARGIN * 2);
+  const cardW = Math.min(300, viewW - MARGIN * 2);
+  const goal = view && layGoal(ctx, view, cardW - pad * 2, wrap);
   const lineH = STYLED_LINE_PX;
-  const titleH = STYLED_TITLE_PX;
+  const titleH = goal ? -6 : STYLED_TITLE_PX;   // (a goal card's headline is its own)
   ctx.font = STYLED_BODY_FONT;
   const lines = goal ? [] : wrap(ctx, text || '', cardW - pad * 2);
   const btnH = 36;

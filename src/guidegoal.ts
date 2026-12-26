@@ -1,96 +1,91 @@
-// guidegoal.ts - HOW THE GOAL CARD IS LAID OUT (guide.ts draws the pane, the title and the
-// buttons): three blocks with room between them: what to do, then PASS IF and WHAT FAILS YOU under
-// small coloured headings. The fails are a table: what on the left, its figure on the right in
-// gold, a faint line between rows. On a low wide screen the fails stand beside the goal.
+// guidegoal.ts - HOW THE GOAL CARD IS LAID OUT (guide.ts draws the pane and the buttons): the
+// goal as a headline in the title face, as big as fits, one line on how, then YOU FAIL FOR under a small red heading: the ways with a figure as a
+// table (the figure on the right in gold, a faint line between rows), the others on one line.
 import { MENU_COL } from './menu/palette.ts';
 import { STYLED_BODY_FONT, STYLED_LINE_PX } from './guidestyle.ts';
 import type { CardFail } from './missions/goalfails.ts';
 
 /** What a goal card says. */
-export interface GoalView { what: string; pass: string; fails: CardFail[] }
-/** A goal card laid out: the card's width, the height of its blocks and how to paint them. */
+export interface GoalView { head: string; how: string; fails: CardFail[] }
+/** A goal card laid out: the height of its blocks and how to paint them. */
 export interface GoalLayout {
-  cardW: number; bodyH: number;
+  bodyH: number;
   paint: (ctx: CanvasRenderingContext2D, left: number, top: number) => void;
 }
 type Wrap = (ctx: CanvasRenderingContext2D, text: string, maxW: number) => string[];
 
 const HEAD_FONT = '700 12px R3Head, monospace';
-// px: the card upright, side by side, between the two columns, a heading's line, between blocks,
-// a row of the fails
-const TALL_W = 320, WIDE_W = 600, COLUMN_GAP = 28, HEAD_H = 19, BLOCK_GAP = 14, ROW_H = 21;
-// a screen lower than this and wide enough gets the two columns, px
-const LOW_H = 500;
+// px: a heading's line, between the two blocks, a row of the table, over the last line
+const HEAD_H = 20, BLOCK_GAP = 14, ROW_H = 21, LAST_GAP = 4;
+// the headline's faces, biggest first (the pixel face is sharp at eights), and its lines, px
+const HEADLINES = [{ size: 24, line: 30 }, { size: 16, line: 22 }];
 const LINE_COLOUR = 'rgba(246,238,230,0.13)';
 
-/** Paints a heading. */
-function paintHead(ctx: CanvasRenderingContext2D, words: string, colour: string, left: number,
-  top: number): void {
-  ctx.font = HEAD_FONT;
-  ctx.fillStyle = colour;
-  ctx.fillText(words, left, top + HEAD_H / 2 - 1);
+/** @returns the headline in the biggest face it fits on one line, else wrapped in the smallest */
+function layHeadline(ctx: CanvasRenderingContext2D, words: string, width: number, wrap: Wrap) {
+  let font = '', lines: string[] = [], line = 0;
+  for (const each of HEADLINES) {
+    font = each.size + 'px R3Title, monospace';
+    line = each.line;
+    ctx.font = font;
+    lines = wrap(ctx, words, width);
+    if (lines.length === 1) break;
+  }
+  return { font, lines, line };
 }
 
-/** Paints the fails' table. */
-function paintFails(ctx: CanvasRenderingContext2D, fails: CardFail[], left: number, top: number,
+/** Paints a row of the table: its words, its figure on the right, the line under it. */
+function paintRow(ctx: CanvasRenderingContext2D, fail: CardFail, left: number, top: number,
   width: number): void {
-  paintHead(ctx, 'WHAT FAILS YOU', MENU_COL.bad, left, top);
-  ctx.font = STYLED_BODY_FONT;
-  fails.forEach((fail, row) => {
-    const rowTop = top + HEAD_H + row * ROW_H;
-    if (row) {
-      ctx.fillStyle = LINE_COLOUR;
-      ctx.fillRect(left, rowTop, width, 1);
-    }
-    ctx.fillStyle = MENU_COL.fg;
-    ctx.fillText(fail.why, left, rowTop + ROW_H / 2 + 1);
-    if (!fail.limit) return;
-    ctx.fillStyle = MENU_COL.gold;
-    ctx.textAlign = 'right';
-    ctx.fillText(fail.limit, left + width, rowTop + ROW_H / 2 + 1);
-    ctx.textAlign = 'left';
-  });
+  ctx.fillStyle = MENU_COL.fg;
+  ctx.fillText(fail.why, left, top + ROW_H / 2);
+  ctx.fillStyle = MENU_COL.gold;
+  ctx.textAlign = 'right';
+  ctx.fillText(fail.limit ?? '', left + width, top + ROW_H / 2);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = LINE_COLOUR;
+  ctx.fillRect(left, top + ROW_H - 1, width, 1);
 }
 
 /**
- * Lays a goal card out for the screen.
+ * Lays a goal card out.
  * @param ctx canvas context
  * @param view what the card says
- * @param viewW view width, css px
- * @param viewH view height, css px
- * @param margin px kept clear round a card
- * @param pad card padding, css px
+ * @param width px between the card's paddings
  * @param wrap the guide's word wrap
  * @returns the layout
  */
-export function layGoal(ctx: CanvasRenderingContext2D, view: GoalView, viewW: number,
-  viewH: number, margin: number, pad: number, wrap: Wrap): GoalLayout {
-  const isWide = viewH < LOW_H && viewW >= WIDE_W + margin * 2;
-  const cardW = isWide ? WIDE_W : Math.min(TALL_W, viewW - margin * 2), room = cardW - pad * 2;
-  const width = isWide ? (room - COLUMN_GAP) / 2 : room;
+export function layGoal(ctx: CanvasRenderingContext2D, view: GoalView, width: number,
+  wrap: Wrap): GoalLayout {
+  const headline = layHeadline(ctx, view.head, width, wrap);
   ctx.font = STYLED_BODY_FONT;
-  const blocks = [{ head: '', colour: '', lines: wrap(ctx, view.what, width) },
-    { head: 'PASS IF', colour: MENU_COL.good, lines: wrap(ctx, view.pass, width) }];
-  const wordsH = blocks.reduce((sum, block) => sum + (block.head ? HEAD_H : 0)
-    + block.lines.length * STYLED_LINE_PX, BLOCK_GAP);
-  const failsH = HEAD_H + view.fails.length * ROW_H;
-  return { cardW, bodyH: isWide ? Math.max(wordsH, failsH) : wordsH + BLOCK_GAP + failsH,
+  const how = wrap(ctx, view.how, width), rows = view.fails.filter((fail) => fail.limit);
+  const last = wrap(ctx, view.fails.filter((fail) => !fail.limit).map((fail) => fail.why)
+    .join(' · '), width);
+  const howTop = headline.lines.length * headline.line + 2;
+  const rowsTop = howTop + how.length * STYLED_LINE_PX + BLOCK_GAP + HEAD_H;
+  const lastTop = rowsTop + rows.length * ROW_H + (rows.length ? LAST_GAP : 0);
+  return { bodyH: lastTop + last.length * STYLED_LINE_PX,
     paint(target, left, top) {
       target.textBaseline = 'middle';
       target.textAlign = 'left';
-      let at = top;
-      for (const block of blocks) {
-        if (block.head) {
-          paintHead(target, block.head, block.colour, left, at);
-          at += HEAD_H;
-        }
-        target.font = STYLED_BODY_FONT;
-        target.fillStyle = MENU_COL.fg;
-        block.lines.forEach((line, row) => target.fillText(line, left,
-          at + (row + 0.5) * STYLED_LINE_PX));
-        at += block.lines.length * STYLED_LINE_PX + BLOCK_GAP;
-      }
-      paintFails(target, view.fails, isWide ? left + width + COLUMN_GAP : left, isWide ? top : at,
-        width);
+      target.font = headline.font;
+      headline.lines.forEach((words, row) => {
+        const lineY = top + (row + 0.5) * headline.line;
+        target.fillStyle = MENU_COL.black;
+        target.fillText(words, left + 2, lineY + 2);
+        target.fillStyle = MENU_COL.title;
+        target.fillText(words, left, lineY);
+      });
+      target.font = HEAD_FONT;
+      target.fillStyle = MENU_COL.bad;
+      target.fillText('YOU FAIL FOR', left, top + rowsTop - HEAD_H / 2 - 1);
+      target.font = STYLED_BODY_FONT;
+      rows.forEach((fail, row) => paintRow(target, fail, left, top + rowsTop + row * ROW_H, width));
+      target.fillStyle = MENU_COL.fg;
+      const lines = (words: string[], from: number) => words.forEach((line, row) =>
+        target.fillText(line, left, top + from + (row + 0.5) * STYLED_LINE_PX));
+      lines(how, howTop);
+      lines(last, lastTop);
     } };
 }
