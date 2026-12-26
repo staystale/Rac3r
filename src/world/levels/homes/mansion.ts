@@ -104,8 +104,9 @@ export const mansionScene: HomeScene = {
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...house(), ...grounds(), ...trees()], barriers, lamps, bays: () => [],
-  hedge: () => hedgeRing({ x0: -43, x1: 43, y0: 3.4, y1: 3.4 }, 2.4)
-    .filter((spot) => Math.abs(spot[0]) > 16),
+  hedge: () => [-1, 1].flatMap((side) => hedgeRing({ x0: Math.min(side * 17, side * 44),
+    x1: Math.max(side * 17, side * 44), y0: -22.5, y1: 3.4 }, 1.7,
+  [{ x0: 15, x1: 46, y0: -17, y1: -11 }])),
   stand: STAND,
   view: { x: 0, y: -8, wantW: 124, wantH: 88, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

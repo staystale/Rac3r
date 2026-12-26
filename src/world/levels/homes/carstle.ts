@@ -59,6 +59,9 @@ function parkland(): Prop[] {
     { kind: 'bench', x: 52, y: -30, rot: 0.2 },
     { kind: 'flowerbed', x: -22, y: -8, w: 10, h: 2, seed: 41 },
     { kind: 'flowerbed', x: 22, y: -8, w: 10, h: 2, seed: 42 },
+    { kind: 'house', x: -24, y: -40, w: 12, h: 6, pal: 'stone', n: 1, s: 1.2, seed: 51 },
+    { kind: 'house', x: 24, y: -40, w: 12, h: 6, pal: 'stone', n: 1, s: 1.2, seed: 52 },
+    { kind: 'fountain', x: 22, y: -22, s: 3.6, w: 3.6, h: 3.6 },
   ];
 }
 
@@ -73,12 +76,20 @@ function zones(): Zone[] {
   ];
 }
 
-/** @returns the paint: the lorry bay by the gate */
-const paint = (): Paint[] => lorryPaint(lorryBayAt(STAND.noseX, STAND.y));
+/** @returns the paint: the lorry bay by the gate and the track's chequered start line */
+const paint = (): Paint[] => [...lorryPaint(lorryBayAt(STAND.noseX, STAND.y)),
+  { kind: 'chequered', x: TRACK.x1, y: -12, len: 1.6, wid: TRACK_WIDE_M, rot: Math.PI / 2,
+    tone: 1 }];
 
-/** @returns the bailey's cage and the track's kerb stripe on its inside edge */
+/** @returns the bailey's cage and the track's red kerb lines on both its edges */
 function barriers(): Barrier[] {
-  return [...rackCage(CAGE, 3.2)];
+  const edge = (offsetM: number): Barrier => {
+    const box = { x0: TRACK.x0 - offsetM, x1: TRACK.x1 + offsetM, y0: TRACK.y0 - offsetM,
+      y1: TRACK.y1 + offsetM };
+    const pts = roundedLoop(box, TRACK_CORNER_M + offsetM, 2);
+    return { kind: 'line', col: '#c8302c', pts: [...pts, pts[0]] };
+  };
+  return [...rackCage(CAGE, 3.2), edge(TRACK_WIDE_M / 2), edge(-TRACK_WIDE_M / 2)];
 }
 
 /** @returns the lamps: the gate, the apron, the bailey, the lorry bay */
