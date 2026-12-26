@@ -238,7 +238,7 @@ function drawWorldLayers(ctx: RenderCtx, game: RenderGame, lock: ViewLock, wallT
   if (ctx.state.gpuOn && isGpuShadeOn(ctx)) {
     // the weather's water and snow, under the hill shading like the ground
     ctx.gpu.drawField(ctx.gpuCamera);
-    if (!isFieldOnly(ctx)) ctx.gpu.drawShade(ctx.gpuCamera);
+    ctx.gpu.drawShade(ctx.gpuCamera);
   }
   // (zoomed out in the fly-in: the still layers from one picture; the arrows pulse
   // and the marks stay live, over it)
@@ -435,21 +435,17 @@ function warmGpuShade(ctx: RenderCtx, car: CamCar) {
     x0: car.x - halfW, y0: car.y - halfH, x1: car.x + halfW, y1: car.y + halfH,
   });
 }
-const isFieldOnly = (ctx: RenderCtx): boolean => ctx.camState.lift?.isShaded === 1
-  && ctx.view.zoom < ctx.FLY_HANDOVER;
 
 /**
  * Whether the GPU hill shading is drawn this frame: not with ?noshade, and not over the fly-in's
- * whole-level picture (the Story fly over the fields with ?flysharp keeps the field there, and with
- * ?flyshade the shading).
+ * whole-level picture.
  *
  * @param ctx the renderer context
  * @returns true to shade
  */
 function isGpuShadeOn(ctx: RenderCtx) {
   const { fly, lift } = ctx.camState;
-  return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER
-    && !lift?.isShaded);
+  return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER);
 }
 
 /**

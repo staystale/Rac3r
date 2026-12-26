@@ -2,7 +2,7 @@
 // trip's straight way as a row of places one strip apart, each with its SHEET (the ground there
 // painted flat, a band at a time: render/flyview.ts) ahead of the camera, dropped behind it.
 import { withLand } from '../world/countryside.ts';
-import { createDenseSheet, createWarmth } from './flydense.ts';
+import { createDenseSheet } from './flydense.ts';
 import type { Land } from '../world/countryside.ts';
 import type { FlyView, StripSize } from '../render/flyview.ts';
 import type { OverviewJob } from '../render/overviewjob.ts';
@@ -67,8 +67,6 @@ const sheetWide = (leg: Leg, worldY: number, nearM: number): number =>
  */
 export function createFieldPath(view: FlyView, size: StripSize, way: number) {
   const sheets = new Map<number, OverviewJob>();
-  const warmth = createWarmth(view, (paint) => inLand(paint));
-  const isReady = (index: number): boolean => !!sheets.get(index)?.isDone && warmth.has(index);
   let leg: Leg = { x: 0, y0: 0, land: null, viewY: null }, chain: Overview | null = null;
   const dense = createDenseSheet(view, (paint) => inLand(paint), letGo);
   const placeAt = (metres: number) => ({ x: leg.x, y: leg.y0 - way * metres });
@@ -94,7 +92,6 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       leg = next;
       for (const job of sheets.values()) letGo(job);
       sheets.clear();
-      warmth.clear();
       dense.drop();
       relink();
     },
@@ -106,7 +103,7 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
     paint(index: number): Overview | null {
       const began = performance.now();
       let job = sheets.get(index);
-      if (job?.isDone) return warmth.up(index, job) ? job.pictures[0].overview : null;
+      if (job?.isDone) return job.pictures[0].overview;
       if (!job) {
         const place = placeAt(index * size.stepM);
         job = view.startSheet(place, size.wideM * sheetWide(leg, place.y, size.stepM),
@@ -119,9 +116,9 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
       view.stats.sheetMs += performance.now() - began;
       if (!job.isDone) return null;
       relink();
-      return warmth.up(index, job) ? job.pictures[0].overview : null;
+      return job.pictures[0].overview;
     },
-    isWhole: isReady,
+    isWhole: (index: number) => !!sheets.get(index)?.isDone,
     /**
      * The ground of a live frame.
      * @param look the camera and ground shown, when the denser sheet may serve
@@ -138,7 +135,6 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
         if ((index + 0.5) * size.stepM > metres - size.highM) continue;
         letGo(job);
         sheets.delete(index);
-        warmth.forget(index);
         isChanged = true;
       }
       if (isChanged) relink();

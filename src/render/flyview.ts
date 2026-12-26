@@ -6,7 +6,6 @@
 // of the land and copied, so a strip is what the live game shows there.
 import { startOverviewJob, paintNextBand } from './overviewjob.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
-import { FIX } from '../core/fixes.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
 import type { Cam, CamState, Overview, RenderGame, View } from './types.ts';
 
@@ -23,31 +22,11 @@ interface FlyViewCtx {
   cam: Cam;
   camState: CamState;
   canvas: HTMLCanvasElement;
-  gpu: { canvas: HTMLCanvasElement; active: boolean;
-    warmShade: (rect: WorldRect) => boolean; warmField: (rect: WorldRect) => boolean };
+  gpu: { canvas: HTMLCanvasElement; active: boolean };
   state: { blockPx: number; isStrip?: boolean };
   paintFlat: PaintBand;
   drawRainOn: (target: CanvasRenderingContext2D, wallDt: number, rain: number, snow: number)
     => void;
-}
-
-/** @returns the layers kept over the fly's ground: 0 none, 1 the field, 2 the field and shading */
-const shadedLayers = (): number => (FIX.flyshade ? 2 : FIX.flyfield ? 1 : 0);
-
-/** A world rectangle, m. */
-interface WorldRect { x0: number; y0: number; x1: number; y1: number }
-
-/**
- * ?flysharp: readies the hill shading (with ?flyshade) and the field over a rectangle within
- * their frame budgets, so a frame that draws them there finds their cells made.
- * @param gpu the GPU ground
- * @param rect the rectangle, m
- * @returns true when both are ready
- */
-function warmGroundOf(gpu: FlyViewCtx['gpu'], rect: WorldRect): boolean {
-  const isShadeWarm = !FIX.flyshade || gpu.warmShade(rect);
-  const isFieldWarm = gpu.warmField(rect);
-  return isShadeWarm && isFieldWarm;
 }
 
 /** A place of the camera: its centre (world m) and zoom. */
@@ -130,7 +109,6 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     size: (zoom: number) => stripSize(ctx, zoom),
     /** false while the GPU ground's context is lost (no strip can be painted) */
     canPaint: () => ctx.gpu.active,
-    warmGround: (rect: WorldRect): boolean => warmGroundOf(ctx.gpu, rect),
     startSheet,
     /**
      * Paints the next band of a sheet.
@@ -162,7 +140,6 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.y = blend.south;
       lift.zoom = place.zoom;
       lift.ov = sheets;
-      lift.isShaded = shadedLayers();
     },
     /**
      * Paints a strip: a frame of the game at a place, copied.
@@ -174,7 +151,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     paintStrip(game: RenderGame, place: FlyPlace, sheet: Overview,
       target: HTMLCanvasElement): void {
       const kept = camState.lift, { canvas, gpu, state } = ctx;
-      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet, isShaded: shadedLayers(),
+      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet,
         hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
       state.isStrip = true;
       try {
@@ -202,6 +179,6 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
 export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0, isCovered: false,
   trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0,
   mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0, denseMb: 0, denseDraws: 0, denseMissed: 0,
-  denseSkipped: 0, warmMs: 0 };
+  denseSkipped: 0 };
 
 export type FlyView = ReturnType<typeof flyViewHelpers>;

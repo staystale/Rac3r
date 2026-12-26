@@ -64,6 +64,19 @@ F. Afterwards, if wanted: a few cars on the road outside the park.
   then a jump to the layer's speed). Only `step()` reads that step. The camera is still held back
   when the ground ahead is not painted (`liveMetres`), so a machine that paints slower than the
   camera flies waits, as before.
+- THE SKY on the way to the home (game/flysky.ts): the rain, snow, wetness, air and track
+  temperature and the field's levels (the water and snow lying) move from the menu race's to the
+  home's by the trip's progress and are the home's by the earliest metres the level can be changed
+  at; they are applied again after the change, over what the home's start dealt. The home's are the
+  world weather at the game clock and the levels as a start deals them with the dice at the middle
+  of each range (`world/coverfield.ts startLevels`, the rule a real start uses). The layer's rain
+  follows the weather at once (no easing). The way back is not moved: the menu race's weather is
+  dealt after the change.
+- MEASURED AND NOT KEPT: keeping the GPU field (the water and snow lying) and the hill shading
+  over the sheets. Their cells are CPU chunks: about 1.5 to 2 s of CPU a sheet for the field alone
+  (a trip of 67 s that never reached the change, 0 strips, the camera held 108 times) against about
+  1.1 s of flight a sheet at the cruise. So the water, snow and shading still arrive with the live
+  tiles at the hand-over zoom 0.28.
 
 ## What would count as wrong
 A line between two lands, a jump in speed or position, trees or hedges popping, a freeze, a blur or a

@@ -25,15 +25,13 @@ import {
   wearMap, wearEpoch, wearKey, WEAR_CELL, groundSurfaceAt, layersAt,
 } from "../world/wear.ts";
 import {
-  AREA_KINDS, AREAS, FIELD, FIELD_SQ, FROST, areaKindOf, catchAt, cellOwned, SNOW_SEED, WATER_SEED,
+  AREA_KINDS, AREAS, FIELD, FIELD_SQ, FROST, areaKindOf, catchAt, cellCoverOnGpu, cellOwned,
+  frostKindOf, SNOW_SEED, WATER_SEED,
 } from "../world/coverfield.ts";
 import type { Levels } from "../world/coverfield.ts";
 import type { WearCell } from "../world/types.ts";
-import { CRACK_STEPS } from "../world/icecrack.ts";
-import {
-  CRACK_CODE, FORCED_CODE, FUEL_CODE, FUEL_STAIN_CODE, GLASS_CODE, LIQUID_CODES, MILK_CODE,
-  MILK_STAIN_CODE, MUD_CODE, OIL_CODE, OIL_STAIN_CODE, THIN_CODE, mudCode, ownedCode,
-} from "./glfieldcodes.ts";
+import { isStain } from "../world/soak.ts";
+import { CRACK_STEPS, crackStep } from "../world/icecrack.ts";
 import { buildProgram } from "./glprogram.ts";
 import type { PaintCamera } from "./glpaint.ts";
 import type { ShadeRect } from "./glshade.ts";
@@ -47,6 +45,20 @@ const CHUNK_M = CHUNK_SQ * FIELD_SQ;
 const CHUNK_BUDGET_MS = 2;
 // squares per wear cell side (a wear cell is 1.5 m, a square 0.5 m: they share the grid)
 const CELL_SQ = Math.round(WEAR_CELL / FIELD_SQ);
+// a cell's tyre-made cover is drawn as its code: FORCED_CODE (water) + its index in FORCED_COVERS
+const FORCED_CODE = 7;
+// a cell's cracked ice (world/icecrack.ts): CRACK_CODE + its crack step - 1 (11..14); a cell's
+// oil (world/oil.ts): OIL_CODE, drawn as kind 5; its glass (world/debris.ts): GLASS_CODE, kind 6
+const CRACK_CODE = 11, OIL_CODE = CRACK_CODE + CRACK_STEPS, GLASS_CODE = OIL_CODE + 1;
+// a tanker's fuel (kind 7) and milk (kind 8), drawn as the oil is (render/coverlooks.ts)
+const FUEL_CODE = GLASS_CODE + 1, MILK_CODE = FUEL_CODE + 1;
+// a liquid soaked into soft ground (?fluidsoak): oil, fuel, milk stains, kinds 9, 10, 11
+const OIL_STAIN_CODE = MILK_CODE + 1, FUEL_STAIN_CODE = OIL_STAIN_CODE + 1;
+const MILK_STAIN_CODE = FUEL_STAIN_CODE + 1;
+// a tyre-thinned square of a liquid (?oneliquid): water, oil, fuel, milk, kinds 12 .. 15
+const THIN_CODE = MILK_STAIN_CODE + 1;
+// the mask codes of water, oil, fuel and milk cells, in the order of their thinned codes
+const LIQUID_CODES = [FORCED_CODE, OIL_CODE, FUEL_CODE, MILK_CODE];
 
 /**
  * A stain's look as a GLSL vec4 of the square: its body, at the alpha of its rim where a square's
@@ -291,6 +303,42 @@ interface FieldGrid {
   anyArea: boolean;          // the level has a level area anywhere (then the field is drawn always)
   frosty: boolean;           // mud squares carry their mud code (a live grid; the empty one not)
   owned: boolean;            // a tyre-made cover (oil, glass, leaked water) masked in
+}
+
+// the mask codes of bare mud and thick mud (after the level areas' 1..4)
+const MUD_CODE = 5, THICK_MUD_CODE = 6;
+// a cell's tyre-made cover, drawn as is: FORCED_CODE + its index in FORCED_COVERS
+const FORCED_COVERS = ['wet', 'ice', 'snow', 'packedSnow'];
+
+/**
+ * The mask code of a wear cell: its tyre-made cover drawn by the field, else 255
+ * (the tiles show it).
+ * @param cell the wear cell (one the tyres own)
+ * @returns the code
+ */
+function ownedCode(cell: WearCell): number {
+  const step = crackStep(cell);
+  if (step) return CRACK_CODE + step - 1;
+  const cover = cellCoverOnGpu(cell);
+  if (isStain(cell)) {
+    return cover === 'oil' ? OIL_STAIN_CODE : cover === 'fuel' ? FUEL_STAIN_CODE
+      : MILK_STAIN_CODE;
+  }
+  if (cover === 'oil') return OIL_CODE;
+  if (cover === 'fuel') return FUEL_CODE;
+  if (cover === 'milk') return MILK_CODE;
+  if (cover === 'glass') return GLASS_CODE;
+  return cover ? FORCED_CODE + FORCED_COVERS.indexOf(cover) : 255;
+}
+
+/**
+ * The mask code of a ground surface by its frost kind: mud, thick mud, else 0.
+ * @param surfaceId the ground surface id
+ * @returns the code
+ */
+function mudCode(surfaceId: string): number {
+  const kind = frostKindOf(surfaceId);
+  return kind === 'mud' ? MUD_CODE : kind === 'thickMud' ? THICK_MUD_CODE : 0;
 }
 
 /** Whether a set of levels covers anything at all. */
@@ -609,7 +657,7 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
 
 /**
  * Brings the chunks over a rectangle up to date: those still missing at the deadline are masked
- * (no field there yet, never another chunk's squares); warming leaves them: true when all made.
+ * (no field there yet, never another chunk's squares).
  * @param webgl the WebGL2 context
  * @param tex the textures
  * @param grid the grid
@@ -617,8 +665,7 @@ function maskCell(webgl: WebGL2RenderingContext, maskTex: WebGLTexture, grid: Fi
  * @param deadline performance.now() to stop computing at
  */
 function fillRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
-    maskTex: WebGLTexture }, grid: FieldGrid, rect: ShadeRect, deadline: number,
-    isWarming = false): boolean {
+    maskTex: WebGLTexture }, grid: FieldGrid, rect: ShadeRect, deadline: number) {
   const left = Math.floor(rect.x0 / CHUNK_M), right = Math.floor(rect.x1 / CHUNK_M);
   const top = Math.floor(rect.y0 / CHUNK_M), bottom = Math.floor(rect.y1 / CHUNK_M);
   const fullMask = new Uint8Array(CHUNK_SQ * CHUNK_SQ).fill(255);
@@ -631,7 +678,6 @@ function fillRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
         computeChunk(webgl, tex, grid, chunkX, chunkY);
         continue;
       }
-      if (isWarming) return false;
       if (grid.blank[slot] === key) continue;
       upload(webgl, tex.maskTex, webgl.RED, slotX * CHUNK_SQ, slotY * CHUNK_SQ, CHUNK_SQ, CHUNK_SQ,
         fullMask);
@@ -639,7 +685,6 @@ function fillRect(webgl: WebGL2RenderingContext, tex: { catchTex: WebGLTexture;
       grid.blank[slot] = key;
     }
   }
-  return true;
 }
 
 /**
@@ -661,17 +706,6 @@ function resetOnChange(grid: FieldGrid) {
   return true;
 }
 
-/** @returns an empty grid: no chunk computed, no cover in the mask */
-function newFieldGrid(): FieldGrid {
-  return {
-    owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
-    blank: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
-    catchPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ * 3),
-    maskPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ), level: null, layout: 0, epoch: -1,
-    everywhere: false, anyArea: false, frosty: false, owned: false,
-  };
-}
-
 /**
  * Creates the cover field on the GPU ground's WebGL2 context.
  * @param webgl the context of the GPU ground canvas
@@ -684,7 +718,13 @@ export function createGlField(webgl: WebGL2RenderingContext) {
   for (const name of UNIFORMS) uniforms[name] = webgl.getUniformLocation(program, name);
   const vao = webgl.createVertexArray();
   const tex = { catchTex: gridTexture(webgl, 3, 0), maskTex: gridTexture(webgl, 1, 255) };
-  const grid = newFieldGrid();
+  const grid: FieldGrid = {
+    owner: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
+    blank: new Float64Array(GRID_CHUNKS * GRID_CHUNKS).fill(NaN),
+    catchPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ * 3),
+    maskPixels: new Uint8Array(CHUNK_SQ * CHUNK_SQ), level: null, layout: 0, epoch: -1,
+    everywhere: false, anyArea: false, frosty: false, owned: false,
+  };
   const areaLevels = new Float32Array(AREA_KINDS.length * 4);
   const cellMask = new Uint8Array(CELL_SQ * CELL_SQ);
   return {
@@ -699,11 +739,6 @@ export function createGlField(webgl: WebGL2RenderingContext) {
       const deadline = performance.now() + CHUNK_BUDGET_MS;
       fillRect(webgl, tex, grid, view, deadline);
       fillRect(webgl, tex, grid, widest, deadline);
-    },
-    /** Computes missing chunks over a rectangle within the budget; true when all are made. */
-    warm(rect: ShadeRect): boolean {
-      resetOnChange(grid);
-      return fillRect(webgl, tex, grid, rect, performance.now() + CHUNK_BUDGET_MS, true);
     },
     /**
      * The wear cells over a rectangle changed (the tyres): their squares' mask follows.
