@@ -246,8 +246,11 @@ export const FIX = {
   // ?flysharp=1 (needs ?flyfields=1): the fly's ground is as fine as the live tiles just before
   // they take over (a denser sheet round the climb and landing, game/flydense.ts), and the trip's
   // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
-  // ?flyshade=1 (needs ?flysharp=1): the hill shading stays on the fly's ground too (the field, the
-  // weather's lying water and snow, is kept by ?flysharp alone)
+  // ?flyfield=1 (needs ?flysharp=1): the weather's lying water and snow stay on the fly's ground
+  // (measured: its chunks cost about 1.5 s of CPU a sheet, so it is a test switch); ?flyshade=1 the
+  // hill shading too
+  flyfield: atLoad('flyfield') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
+    && atLoad('storyhub') && atLoad('story'),
   flyshade: atLoad('flyshade') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
     && atLoad('storyhub') && atLoad('story'),
   flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')

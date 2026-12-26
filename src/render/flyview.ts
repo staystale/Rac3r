@@ -32,7 +32,7 @@ interface FlyViewCtx {
 }
 
 /** @returns the layers kept over the fly's ground: 0 none, 1 the field, 2 the field and shading */
-const shadedLayers = (): number => (!FIX.flysharp ? 0 : FIX.flyshade ? 2 : 1);
+const shadedLayers = (): number => (FIX.flyshade ? 2 : FIX.flyfield ? 1 : 0);
 
 /** A world rectangle, m. */
 interface WorldRect { x0: number; y0: number; x1: number; y1: number }

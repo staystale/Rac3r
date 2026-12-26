@@ -174,9 +174,10 @@ export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => v
  */
 export function createWarmth(view: FlyView, inLand: (paint: () => void) => void) {
   const warm = new Set<number>();
+  const isOn = (): boolean => FIX.flyfield || FIX.flyshade;
   return {
     /** @returns true when a sheet's layers are made (or the switch is off: nothing to make) */
-    has: (index: number): boolean => !FIX.flysharp || warm.has(index),
+    has: (index: number): boolean => !isOn() || warm.has(index),
     /**
      * Makes a finished sheet's layers within the frame budgets.
      * @param index the sheet's place
@@ -184,7 +185,7 @@ export function createWarmth(view: FlyView, inLand: (paint: () => void) => void)
      * @returns true when they are made
      */
     up(index: number, job: OverviewJob): boolean {
-      if (!FIX.flysharp || warm.has(index)) return true;
+      if (!isOn() || warm.has(index)) return true;
       const picture = job.pictures[0].overview, began = performance.now();
       const rect = { x0: picture.x0, y0: picture.y0, x1: picture.x1, y1: picture.y1 };
       inLand(() => {
