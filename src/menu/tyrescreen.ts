@@ -5,6 +5,7 @@
 // bottom (menu/tyrebottom.ts). Story never tries, Test never buys; the money is the old screens'
 // own (menu/tyreactions.ts). A pick flickers (menu/tyreflicker.ts).
 import { ROSTER, TYRE_BRANDS, tyreFits, tyreOf } from '../cars.ts';
+import { FIX } from '../core/fixes.ts';
 import { sfx } from '../audiosfx.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { startHome } from '../story/homes.ts';
@@ -21,6 +22,7 @@ import { addFlickerLayer } from './tyreflicker.ts';
 import { FLOOR_PAGE, paintTestFloor } from './tyrefloor.ts';
 import { createStoryMiddle } from './tyremiddle.ts';
 import { ensureTyreStyle, shapeOf } from './tyrestyle.ts';
+import { showWarehouse } from './tyrewarehouse.ts';
 import { addElement } from './widgets.ts';
 import type { FlickerLayer, FlickerShape } from './tyreflicker.ts';
 import type { Floor } from './tyrefloor.ts';
@@ -172,12 +174,18 @@ function changed(screen: Screen, calls: BottomCalls): void {
 }
 
 /** @returns the buttons' calls */
-function makeCalls(screen: Screen, leave: () => void): BottomCalls {
+function makeCalls(screen: Screen, leave: () => void,
+  toShop: (showUsed: boolean) => void): BottomCalls {
   const redraw = () => draw(screen, calls);
   const context = () => ({ menu: screen.menu, save: screen.save, mode: screen.mode,
     carId: screen.carId });
   const calls: BottomCalls = {
     tab: (mode) => {
+      // (?tyrewarehouse: the shop and SPUM's used sets are the warehouse, not a list here)
+      if (mode !== 'rack' && FIX.tyrewarehouse && screen.save) {
+        toShop(mode === 'used');
+        return;
+      }
       Object.assign(screen, { mode, condition: 'all', brand: 'all', index: 0 });
       redraw();
     },
@@ -247,6 +255,10 @@ function tapCar(screen: Screen, calls: BottomCalls, carId: string, uid: string):
  * @param options the list it opens on, the car looked at, where BACK goes
  */
 export function showTyreScreen(menu: Menu, options: TyreScreenOptions): void {
+  if (FIX.tyrewarehouse && options.mode === 'shop' && storyStore().save) {
+    showWarehouse(menu, { carId: options.carId, showUsed: false, back: options.back });
+    return;
+  }
   ensureTyreStyle();
   menu.openedAt = performance.now();
   menu.root.innerHTML = '';
@@ -267,7 +279,13 @@ export function showTyreScreen(menu: Menu, options: TyreScreenOptions): void {
     if (save) menu.api.hub?.focusCar();
     options.back();
   };
-  const calls = makeCalls(screen, leave);
+  const toShop = (showUsed: boolean): void => {
+    screen.middle?.end();
+    removeEventListener('resize', turned);
+    showWarehouse(menu, { carId: screen.carId, showUsed,
+      back: () => showTyreScreen(menu, options) });
+  };
+  const calls = makeCalls(screen, leave, toShop);
   addEventListener('resize', turned);
   floorCanvas?.addEventListener('click', (event) => {
     const picked = screen.floor?.pickAt(event.clientX, event.clientY) ?? -1;
