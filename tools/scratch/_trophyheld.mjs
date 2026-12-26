@@ -37,7 +37,7 @@ await page.waitForTimeout(3000);
 async function shot(name) {
   await page.waitForTimeout(800);
   await page.screenshot({ path: OUT + name + '-held.png' });
-  console.log(name, 'buttons bottom:', await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 14) + ' ' + Math.round(b.getBoundingClientRect().bottom)).join(' | ')), 'of', innerHeight);
+  console.log(name, 'buttons bottom:', await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 14) + ' ' + Math.round(b.getBoundingClientRect().bottom)).join(' | ')), 'of 340');
 }
 async function tap(words, wait = 1200) {
   await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000, noWaitAfter: true });
