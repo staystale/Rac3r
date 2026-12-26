@@ -607,6 +607,13 @@ export const FIX = {
   // ?milestones=1 (owner 12-25): a pop-up in the Story menus tells a step up in the career, once
   // (story/milestones.ts, menu/milestonecard.ts); waits for the owner's yes on its look and words
   milestones: atLoad('milestones'),
+  // ?onerun=1 (needs ?storyevents=1; owner 12-25): a championship is done in one run. Between
+  // rounds the series card shows each round's place and the standing, with START ROUND, CHANGE
+  // TYRES, UPGRADE, REPAIR and BAIL OUT; Story opens on it until the series is finished or bailed
+  // out (nothing else to enter); an upgrade that takes the car out of the event's bracket asks
+  // first; bailing out loses the entry and the bonus and keeps the prizes won; the last round
+  // ends on the final card (story/eventbail.ts, menu/betweenrounds.ts); off, as before
+  onerun: atLoad('onerun') && atLoad('storyevents') && atLoad('story'),
   // ?cageweight=1 (owner 12-25): a race version's extra weight comes in from BODY 4, where the roll
   // cage goes in and shows, step by step to the race level, and the cage stiffens the car a little
   // (upgradevariety.ts massAt, carchassis.ts); off, all of it lands at the race level

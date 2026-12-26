@@ -12,6 +12,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'onerun', added: '2026-12-25', name: 'Championships in one run (?onerun=1)',
+    where: 'Story link + &storyevents=1&onerun=1: EVENTS > a circuit championship > START ROUND 1',
+    try: 'After ACCEPT the card shows your places and the standing: CHANGE TYRES, UPGRADE, REPAIR, '
+      + 'BAIL OUT, START ROUND 2. Story opens on it until the series is done. An upgrade over the '
+      + 'bracket asks first. The last round ends on the final card.',
+    wrong: 'A way to another event before the series ends, BACK landing on the home, money not '
+      + 'matching the BAIL OUT words, or a button hidden below the screen.' },
   { id: 'cageweight', added: '2026-12-25', name: 'Roll cage brings its weight (?cageweight=1)',
     where: 'GARAGE, UPGRADES, BODY 4 and up on a Pollo 6R or Fyat 500',
     try: 'The cage shows and the car gets heavier, tougher and a little stiffer, step by step.',
