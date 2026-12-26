@@ -3,6 +3,7 @@
 // RESTART (the goal card alone), RESET (no card: the sheet comes), RETRY (the goal card alone). The
 // instructor's lines said are logged to see none is cut or said twice.
 //   set RAC3R_QUERY=advlicence=1,advlessons2=1,ardstest=1,rules=1&& node tools/scratch/n27-goal-run.mjs
+import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const UP = { width: 390, height: 844 };
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
@@ -84,6 +85,16 @@ const deckTitles = () => page.evaluate(async () => {
   const g = (await import('/src/game/state.ts')).shared.guide;
   return g.active ? g.kind + ' card ' + (g.card + 1) + ' of ' + g.count : 'none';
 });
+mkdirSync(new URL('./n27a/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), { recursive: true });
+const OUTDIR = new URL('./n27a/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+async function shot(name) {
+  for (const [tag, size] of [['up', UP], ['short', { width: 390, height: 660 }], ['wide', { width: 844, height: 390 }]]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: OUTDIR + name + '-' + tag + '.png', timeout: 200000 });
+  }
+  await page.setViewportSize(UP);
+}
 const lineLog = [];
 async function lines(seconds) {
   const seen = [];
@@ -100,6 +111,7 @@ async function oneSet(name, launch) {
   await page.waitForFunction(() => window.__game.mode === 'session', null, { timeout: 200000 }).catch(() => {});
   // START
   const up = await waitGuide(90000);
+  await shot(name + '-goal-start');
   const a1 = JSON.parse(await snapshot());
   console.log(name, 'START: cards up', !!up, '|', await deckTitles(), '| clock', a1.clock, '/ lesson', a1.lesson);
   await page.waitForTimeout(3000);
@@ -113,6 +125,7 @@ async function oneSet(name, launch) {
   await page.waitForTimeout(2500);
   await page.touchscreen.tap(RESTART.x, RESTART.y);
   const b = await waitGuide(60000);
+  await shot(name + '-goal-restart');
   console.log(name, 'RESTART: card up', !!b, '|', await deckTitles(), '| clock', JSON.parse(await snapshot()).clock);
   await holdGas(false);
   await closeAll();
