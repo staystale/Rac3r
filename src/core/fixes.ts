@@ -628,4 +628,9 @@ export const FIX = {
   // brand on a scrolling floor (menu/tyrewarehouse.ts), never on your drive; a tyre for another
   // car of yours can be bought for the rack; off, the shop of ?tyrescreens
   tyrewarehouse: atLoad('tyrewarehouse'),
+  // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
+  // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
+  // BEST, the event's big trophy on its row, and the TROPHY CABINET in
+  // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
+  trophyset: atLoad('trophyset'),
 };

@@ -16,7 +16,8 @@ import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
 import { FIX } from '../core/fixes.ts';
-import { addTrophy } from './trophy.ts';
+import { addEventTrophy } from './trophy.ts';
+import { presentSeasonEnd } from './trophypresent.ts';
 import { showSeriesCard, suitableCars } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
@@ -257,7 +258,7 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
       lockReasonOf(event, save?.licences ?? [], rep));
     if (lacksCar(event, save)) markNoCar(row);
-    addTrophy(row, past.top, 4);
+    addEventTrophy(row, past.top, event, 'big');
   }
   addLater(menu, panel, rep, group.name);
   addButton(menu, panel, '◀ BACK', back);
@@ -275,7 +276,8 @@ function afterRound(menu: Menu, event: StoryEvent, home: () => void): boolean {
   const save = storyStore().save, record = save ? recordOf(save, event.id) : undefined;
   if (!save || !record) return false;
   if (isSeasonDone(record, event)) {
-    showFinalCard(menu, event, record, home);
+    // (the series' trophy is presented first; ?trophyset)
+    presentSeasonEnd(menu, event.id, () => showFinalCard(menu, event, record, home));
     return true;
   }
   const series = activeSeries(save);

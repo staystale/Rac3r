@@ -12,6 +12,7 @@
 - [ ] CHAMPIONSHIPS IN ONE RUN (testlist onerun, &onerun=1): between rounds tyres / upgrade / repair / bail out, over-spec question, final card (pictures to the owner first)
 - [ ] ROLL CAGE WEIGHT (testlist cageweight): BODY 4 and up on a Pollo 6R
 - [ ] TRAFFIC MAKES WAY (testlist moveover): a police chase on a motorway, a dual carriageway and the single-lane road; police after a weaving drunk
+- [ ] A TROPHY FOR EVERY EVENT (testlist trophyset): the cup per event (3rd worn, 2nd tidy, 1st shiny with a glint), small cup beside YOUR BEST, big one on the row and card header, the cabinet in ACCOLADES; street race trophies wait for a stored best place
 - [ ] EVENTS MENU (testlist storyevents): by rep, greyed bigger events, NO SUITABLE CAR, the cups
 - [ ] GRID PLACES (testlist repgrid): the front at low rep, near the back by 400; street races nearer the front again at 400
 - [ ] LIST ORDER (testlist listorder): tracks under headings, small and local first; cars slowest to quickest in a class
