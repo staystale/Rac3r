@@ -158,7 +158,11 @@ const sets = { tc1: async () => { await tap(/PULL AWAY/, 500); },
   adv1: async () => { await tap(/ADVANCED LICENCE/); await tap(/SKID CONTROL/, 500); },
   ards: async () => { await tap(/ARDS RACE LICENCE/); await tap(/BRANDS SNATCH/, 500); } };
 for (const name of (process.env.SETS || 'tc1,tc5,adv1,ards').split(',')) {
-  try { await oneSet(name, sets[name]); } catch (err) { console.log(name, 'STOPPED:', String(err).slice(0, 200)); break; }
+  try { await oneSet(name, sets[name]); } catch (err) {
+    console.log(name, 'STOPPED:', String(err).slice(0, 200), '| the menu says:', (await text()).slice(0, 300));
+    await shot(name + '-stopped');
+    break;
+  }
   if (name === 'tc1' || name === 'tc5') { await tap(/^EVENTS/).catch(() => {}); await tap(/^LICENCES/).catch(() => {}); }
 }
 console.log('page errors:', errors.length);
