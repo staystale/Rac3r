@@ -22,7 +22,7 @@ pts.forEach((p, i) => { p.heading = smooth[i]; p.dirX = Math.cos(p.heading); p.d
 // close the loop is not needed: the driver wraps by totalDist; make the end meet the start by wrapping
 const total = dist;
 const sub = { pts, totalDist: total };
-const car = gameCar('kiya-pickanto');
+const car = gameCar(process.env.CAR || 'kiya-pickanto', process.env.LEVELS ? JSON.parse(process.env.LEVELS) : undefined);
 const ground = process.argv[2] === 'dry' ? SURFACES.tarmac : dampSurface(SURFACES.tarmac, 1);
 reset(car, pts[0].x, pts[0].y, pts[0].heading);
 car.surface = ground;

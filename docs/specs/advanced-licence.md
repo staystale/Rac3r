@@ -91,8 +91,12 @@ build the speed from rest).
 ## Voice clips (voice C)
 
 The words are in `INSTRUCTOR_LINES` (ideas `adv...` and `brakeNow`), so `node tools/instructorlines.mjs
-instructor` lists them with the rest; `tools/pacevoice-render.py --lines` records them. The manifest lists
-only clips that exist: a line with no clip is text only, with no error.
+instructor` lists them with the rest; `tools/pacevoice-render.py --lines` records the missing ones. Every
+cue has 2 or 3 wordings (list: docs/specs/voice-lines.md, made by `node tools/voicelinescheck.mjs --page`);
+missions/wording.ts picks one; a cue uses all of its wordings before one comes again. A miss's tip is said
+as its sheet comes up, not at the next start. `node tools/voicelinescheck.mjs` fails when a
+cue has one wording, a wording no clip, a clip no wording, two wordings differ in a number or a side, or
+a tip speaks another limit than the rule. A mission loads only its own set of clips (`VoiceSet`).
 
 ## Open
 
@@ -125,3 +129,16 @@ The numbers are in `NUM` (advanced.ts), those marked L1_ to L4_. Each lesson sta
    (six cones to weave in two places), north up the east side, the east roundabout first exit, west over
    the hill, the centre roundabout first exit, south to the box. The game's own driver (autodrive on the
    damp road) does it in 45.3 s; the limit is 1.15 times that.
+
+### How a fail is said, and coaching for what is half right
+
+- `LESSON_FAILS` (lessoncore.ts) is the one table of the ways a lesson fails: the rule in plain words, its
+  limit from `NUM`, the tip. The goal card writes "rule, limit", the end sheet "rule, what you did, limit"
+  (`failText`), and the tip that opens the next try names the same rule first, then the fix.
+- Tips named `lesHalf...` replace the way's own tip when part of the try was right (nearly the speed, braked
+  well but did not steer, one slide caught, a good turn but no gas, the slide nearly long enough).
+- Cues named `lesNear...` coach while driving on the half that is missing. The instructor says one only when
+  he is free, within 1.2 s of the moment, never over another line, at most one every 8 s
+  (`COACH_GAP_S`), and nothing when it goes well.
+- `node tools/lessoncuecheck.mjs --runs` drives the lent cars well, half well and badly in each lesson and
+  prints a row per cue: how it was set off, asked, said.
