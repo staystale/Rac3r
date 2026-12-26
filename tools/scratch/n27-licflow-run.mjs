@@ -158,18 +158,40 @@ async function sheetsAndCards() {
   await intoStory(page);
   const kinds = [['driving', { licence: true, id: 'tc5', title: 'THE TEST' }],
     ['ards', { ardsLicence: true, id: 'ards3', title: 'THRUSTON' }],
-    ['advanced', { advancedLicence: true, id: 'adv4', title: 'A NIGHT AND WET DRIVE' }]];
-  for (const [tag, extra] of kinds) {
-    await page.evaluate(async ([fields]) => {
-      const sheet = { pass: true, why: 'done', headline: 'PASSED', lines: [], timeS: 1, next: null,
-        ...fields };
-      window.__game.menu.mission(sheet, { retry() {}, next() {}, missions() {}, menu() {},
-        launch() {}, levelId: 'testcentre' });
-    }, [extra]);
-    await page.waitForTimeout(500);
-    await shot(page, 'earned-synthetic-' + tag);
+    ['advanced', { advancedLicence: true, id: 'adv4', title: 'A NIGHT AND WET DRIVE' }],
+    ['pass', { id: 'adv2', title: 'HANDBRAKE TURNS' }],
+    ['fail', { pass: false, why: 'lesson', id: 'adv3', title: 'DRIFT CONTROL',
+      headline: 'NOT YET: THE SLIDE WAS NOT HELD LONG ENOUGH', reason: 'THE SLIDE WAS NOT HELD LONG ENOUGH',
+      tip: 'HOLD IT LONGER. LOOK WHERE YOU WANT TO GO.' }]];
+  // (each size builds the sheet itself: a sheet is laid out for the screen it is made on)
+  for (const size of ['up', 'tall', 'wide']) {
+    await page.setViewportSize(SIZES[size]);
+    await page.waitForTimeout(800);
+    for (const [tag, extra] of kinds) {
+      await page.setViewportSize(SIZES[size]);
+      await page.waitForTimeout(500);
+      await page.evaluate(async ([fields]) => {
+        const sheet = { pass: true, why: 'done', headline: 'PASSED', lines: [], timeS: 1, next: null,
+          ...fields };
+        window.__game.menu.mission(sheet, { retry() {}, next() {}, missions() {}, menu() {},
+          launch() {}, levelId: 'testcentre' });
+      }, [extra]);
+      await page.waitForTimeout(500);
+      await shot(page, 'synthetic-' + tag + '-' + size, [size]);
+    }
   }
   await context.close();
+  for (const size of ['up', 'tall', 'wide']) {
+    const hub = await open('all', size);
+    await intoStory(hub.page);
+    await tap(hub.page, /^EVENTS/);
+    await shot(hub.page, 'built-events-' + size, [size]);
+    await tap(hub.page, /^LICENCES/);
+    await shot(hub.page, 'built-licences-' + size, [size]);
+    await tap(hub.page, /^DRIVING LICENCE/);
+    await shot(hub.page, 'built-sub-driving-' + size, [size]);
+    await hub.context.close();
+  }
 }
 
 /** The mission's start, the lent car's launch and what the run's counters are. */
