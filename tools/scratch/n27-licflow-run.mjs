@@ -48,20 +48,21 @@ async function open(saveName, size = 'up') {
     // every looping source alive: started, not ended (the audio proof)
     const live = new Set();
     window.__loops = live;
-    const origStart = AudioScheduledSourceNode.prototype.start;
-    AudioScheduledSourceNode.prototype.start = function (...args) {
-      const site = (new Error().stack || '').split('\n').slice(2, 5).map((line) => line.trim()
-        .replace(/^at /, '').replace(/https?:\/\/[^/]+\/src\//, '')).join(' < ');
-      this.__site = site;
-      live.add(this);
-      this.addEventListener('ended', () => live.delete(this));
-      return origStart.apply(this, args);
-    };
-    const origStop = AudioScheduledSourceNode.prototype.stop;
-    AudioScheduledSourceNode.prototype.stop = function (...args) {
-      this.__stopped = true;
-      return origStop.apply(this, args);
-    };
+    for (const Kind of [AudioBufferSourceNode, OscillatorNode, ConstantSourceNode]) {
+      const origStart = Kind.prototype.start, origStop = Kind.prototype.stop;
+      Kind.prototype.start = function (...args) {
+        const site = (new Error().stack || '').split('\n').slice(2, 5).map((line) => line.trim()
+          .replace(/^at /, '').replace(/https?:\/\/[^/]+\/src\//, '')).join(' < ');
+        this.__site = site;
+        live.add(this);
+        this.addEventListener('ended', () => live.delete(this));
+        return origStart.apply(this, args);
+      };
+      Kind.prototype.stop = function (...args) {
+        this.__stopped = true;
+        return origStop.apply(this, args);
+      };
+    }
   });
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
@@ -254,8 +255,8 @@ async function flow() {
 
 const loopsNow = (page) => page.evaluate(async () => {
   const state = await import('/src/game/state.ts');
-  const list = [...window.__loops].filter((node) => (node.loop || node instanceof OscillatorNode)
-    && !node.__stopped).map((node) => (node.constructor.name === 'OscillatorNode' ? 'OSC ' : 'LOOP ')
+  const list = [...window.__loops].filter((node) => (node.loop || node instanceof OscillatorNode
+    || node instanceof ConstantSourceNode) && !node.__stopped).map((node) => (node.constructor.name === 'OscillatorNode' ? 'OSC ' : 'LOOP ')
     + node.__site);
   const gains = state.shared.audio.groupGains;
   return { raceBus: gains.raceBus, count: list.length, list };
