@@ -25,7 +25,7 @@ export const NUM = {
   // DRIFT (CHOICE): least speed of a slide, m/s (30 km/h); the chain, s (a person on a phone);
   // the share of the time since the slide began; the orbit round the island, rad (300 deg); the
   // spin's time, s (driftRun RULES.spinS); the cones you may knock of the 20
-  DRIFT_MPS: 30 / 3.6, DRIFT_CHAIN_S: 4, DRIFT_SHARE: 0.6, DRIFT_ORBIT_RAD: 5.236,
+  DRIFT_MPS: 30 / 3.6, DRIFT_CHAIN_S: 3, DRIFT_SHARE: 0.6, DRIFT_ORBIT_RAD: 5.236,
   DRIFT_SPIN_S: 1.5, DRIFT_CONES_MAX: 5, DRIFT_TIMEOUT_S: 90, DRIFT_FAR_RAD: 1.05,
   // SKID (CHOICE): a slide to catch, rad (15 deg) at over this speed; caught = under this angle
   // for this long, s; a slide still going after SKID_LONG_S is not caught; a spin's time, s
