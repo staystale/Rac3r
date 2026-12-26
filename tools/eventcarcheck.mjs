@@ -60,8 +60,8 @@ check('a damaged wrong car at home, a whole right one: the right one is offered'
 const noLicence = garage([first, 500]);
 noLicence.licences = [];
 check('no licence: NEEDS LICENCE, not the damage', at(noLicence).why === 'NEEDS LICENCE');
-const later = EVENTS.filter((each) => each.licence === 'driving' && !each.coming)
-  .sort((one, two) => two.rep - one.rep)[0];
+// (the highest event of any licence: which licence has one above rep 0 hangs on other switches)
+const later = EVENTS.filter((each) => !each.coming).sort((one, two) => two.rep - one.rep)[0];
 const lowRep = garage([first, 500]);
 lowRep.rep = 0;
 const repWhy = C.shutReasonOf(later, lowRep, lowRep.owned[0]);

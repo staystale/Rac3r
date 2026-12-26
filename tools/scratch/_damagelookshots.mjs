@@ -1,8 +1,9 @@
 // _damagelookshots.mjs - ?damagelook: pictures of a car that owes repairs at home, in the garage,
 // its side view and between rounds, REPAIR when you are short, and the way from EVENTS to a START
 // with the whole car. node tools/scratch/_damagelookshots.mjs <out dir> [home,garage,button,rounds,events]
+// (RAC3R_QUERY=story=1,... another list of switches)
 import { mkdirSync } from 'node:fs';
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { stockLevels } from '../../src/carlevels.ts';
 
 const OUT = (process.argv[2] || 'damagelook') + '/';
@@ -10,7 +11,7 @@ const PARTS = (process.argv[3] || 'home,garage,button,rounds,events').split(',')
 mkdirSync(OUT, { recursive: true });
 const LINK = 'story storyhub storybank storymoney storycosts streetraces careerramp storyevents ards '
   + 'moreevents onerun homecars storypaint storystickers trophyset damagelook';
-const CARS = ['yawris-xp90', 'hatch-fwd', 'hatch-rwd'];
+const CARS = ['yawris-xp90', 'fiester-mk7', 'hatch-rwd'];
 // (records as story/hurtlook.ts packs them: light, middle, heavy)
 const LOOKS = {
   light: { owed: 95, hurt: [0, 0.06, 0, 0], dents: '6200520053000' + '00' + '0000' + '0000' + '9999' },
@@ -21,8 +22,8 @@ const LOOKS = {
 };
 const carOf = (carId, index, look) => ({ id: 'c' + (index + 1), carId, condition: 'fair',
   levels: stockLevels(carId), uses: index * 2, ...(look ? LOOKS[look] : {}) });
-const saveOf = (looks, more = {}) => ({ v: 1, diff: 'game', money: 60, rep: 60,
-  licences: ['driving'], owned: looks.map((look, i) => carOf(CARS[i], i, look)),
+const saveOf = (looks, more = {}) => ({ v: 1, diff: 'game', money: 60, rep: 150,
+  licences: ['driving', 'ards'], owned: looks.map((look, i) => carOf(CARS[i], i, look)),
   done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc5', 'hw-first'], tried: true, started: true, ...more });
 
 const server = await startServer();
@@ -39,15 +40,20 @@ async function openHome(size, save) {
   const page = await context.newPage();
   page.setDefaultTimeout(90000);
   page.on('pageerror', (err) => errors.push(String(err)));
-  const more = process.env.EXTRA || '';
-  await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0`
-    + LINK.split(' ').map((name) => '&' + name + '=1').join('') + more);
+  const link = (extraQuery() || LINK.split(' ').map((name) => '&' + name + '=1').join(''))
+    + '&damagelook=1';
+  await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0${link}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(1500);
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub'");
   await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
   await page.waitForTimeout(3500);
+  // (the milestone card of this rep)
+  for (let turn = 0; turn < 3 && await page.locator('#menu .mstone button').count(); turn++) {
+    await page.locator('#menu .mstone button').first().click();
+    await page.waitForTimeout(700);
+  }
   return { context, page };
 }
 const tap = async (page, words, wait = 1500) => {
@@ -153,13 +159,13 @@ for (const size of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
       const { context, page } = await openHome(size, saveOf(looks, { money: 3000 }));
       await tap(page, /EVENTS/);
       console.log('events', name, await flat(page));
-      const row = page.locator('#menu button:visible', { hasText: /CIRCUIT RACING/ }).first();
+      const row = page.locator('#menu button:visible', { hasText: /GRASS TRACK/ }).first();
       await row.scrollIntoViewIfNeeded();
       await page.screenshot({ path: OUT + 'events-' + name + '-1-list' + tag });
       if (name !== 'one') { await context.close(); continue; }
-      await tap(page, /CIRCUIT RACING/);
+      await tap(page, /GRASS TRACK/);
       await page.screenshot({ path: OUT + 'events-one-2-group' + tag });
-      await tap(page, /CHEAP HATCH CUP/);
+      await tap(page, /MUD MONDAY/);
       console.log('card', await flat(page));
       await page.screenshot({ path: OUT + 'events-one-3-card' + tag });
       await tap(page, /START ROUND/);
