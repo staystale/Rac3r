@@ -38,6 +38,15 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The launch row says 0-60 MPH (a figure after a moment, "..." while it is measured); '
       + 'switch to KM/H and it says 0-100 KM/H as before.',
     wrong: 'Any 0-100 or KM/H left with MPH picked, a figure stuck on "...", or KM/H changed.' },
+  { id: 'buycars', added: '2026-12-26', name: 'BUY CARS: places to buy (?buycars=1)',
+    where: 'Story link + &flogger=1&buycars=1: the home, BUY CARS, then each place',
+    try: 'Open FLOGGER, a cheap dealer (DODGY DAVE), a main dealer (FJORD MAIN STEALER), a big '
+      + 'dealer (ARNOLD CLUNK) and PISSTONHEADS. TEST DRIVE an advert, buy a cheap one and a '
+      + 'new Transit, try one you cannot afford, SELL YOUR CAR, BACK from every screen.',
+    wrong: 'A place empty or the wrong cars (a Fjord dealer selling a Pugoat), a dealer with no '
+      + 'new car shown as open, a price that looks wrong for the car, a card that says '
+      + 'SUITS an event the car cannot enter, a test drive that keeps anything, BACK going '
+      + 'the wrong way, any text cut off.' },
   { id: 'cars27', added: '2026-12-26',
     name: 'Five must-have cars: F40, F1, R34, Countash, 930 (?cars27=1)',
     where: 'Test link + &cars27=1: GARAGE, CLASS ROAD: Supercar (F40, F1, Countash), Sports '

@@ -417,6 +417,13 @@ export const FIX = {
   // BUY page that takes the money, puts the car on your pitch and writes the BARCLUNKS line
   // (story/market.ts, menu/storyflogger.ts); off, the "comes next" screen
   flogger: atLoad('flogger') && atLoad('storyhub') && atLoad('story'),
+  // ?buycars=1 (needs ?flogger=1; owner 12-26): the home's BUY & SELL becomes BUY CARS and opens a
+  // list of PLACES to buy: FLOGGER, three cheap dealers (some fib about the condition), four main
+  // dealers (their own make, brand new, only cars still made), four big dealers (better used,
+  // honest, dearer) and PISSTONHEADS (race cars, tuned cars, dear classics); every advert has
+  // TEST DRIVE and says which open event it suits (story/sitedata.ts, story/market.ts,
+  // menu/storyplaces.ts); off, FLOGGER alone as before
+  buycars: atLoad('buycars') && atLoad('flogger') && atLoad('storyhub') && atLoad('story'),
   // ?licacc=1 (needs ?story=1; owner 12-13 / 12-21): the driving licence is kept in ACCOLADES as a
   // pixel-art photocard with the Story name, a number from the race number and the game day it
   // was earned, and a helmet the player colours (picked when the licence is handed over after the
