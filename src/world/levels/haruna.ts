@@ -45,17 +45,17 @@ export function buildHaruna(): Level {
   for (const bend of bends) {
     const outer = bend.side === 'left' ? -1 : 1;
     const from = Math.max(2, bend.startDist - RUN_M);
-    const to = Math.min(finish - 2, bend.endDist + RUN_M);
+    const until = Math.min(finish - 2, bend.endDist + RUN_M);
     const railAt = outer * (half + RAIL_OUT_M);
-    barriers.push({ kind: 'armco', pts: alongTrack(sub, from, to, railAt, 3) });
-    const turn = Math.abs(sub.pts.find((p) => p.dist >= bend.endDist)!.heading
-      - sub.pts.find((p) => p.dist >= bend.startDist)!.heading);
+    barriers.push({ kind: 'armco', pts: alongTrack(sub, from, until, railAt, 3) });
+    const turn = Math.abs(sub.pts.find((pt) => pt.dist >= bend.endDist)!.heading
+      - sub.pts.find((pt) => pt.dist >= bend.startDist)!.heading);
     const wrapped = Math.min(turn, 2 * Math.PI - turn);
     if (wrapped * 180 / Math.PI < HAIRPIN_DEG) continue;
     const wallAt = -outer * (half + WALL_OUT_M);
-    barriers.push({ kind: 'jersey', pts: alongTrack(sub, from, to, wallAt, 3) });
+    barriers.push({ kind: 'jersey', pts: alongTrack(sub, from, until, wallAt, 3) });
     paint.push({ kind: 'line', x: 0, y: 0, tone: GUTTER_TONE, lw: GUTTER_LW_M,
-      pts: alongTrack(sub, from, to, -outer * (half - GUTTER_IN_M), 2) });
+      pts: alongTrack(sub, from, until, -outer * (half - GUTTER_IN_M), 2) });
   }
   paint.push({ kind: 'line', x: 0, y: 0, tone: CENTRE_TONE, lw: CENTRE_LW_M,
     pts: alongTrack(sub, 2, finish - 2, 0, 3) });

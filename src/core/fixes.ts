@@ -484,7 +484,8 @@ export const FIX = {
   // world circuits; off, the track list is as it was
   lagunaseca: atLoad('lagunaseca'),
   // ?harunapass=1 (the must-have list: "a Japanese mountain pass"): HAIRUNA PASS, 1,600 m of Mount
-  // Haruna's road (Gunma, prefectural roads 33 / 15) DOWNHILL at full size with its linked hairpins,
+  // Haruna's road (Gunma, prefectural roads 33 / 15) DOWNHILL at full size with its linked
+  // hairpins,
   // timed as the hill climbs are (world/levels/haruna.ts); listed under HILL CLIMBS; off, the
   // track list is as it was
   harunapass: atLoad('harunapass'),
