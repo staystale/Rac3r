@@ -518,7 +518,8 @@ function queueRules() {
   const rulesSetting = shared.settings.rules, kind = eventKind();
   const wants = (one: string) => rulesSetting === '1'
     || (rulesSetting !== '0' && !rulesSeen(one) && !navigator.webdriver);
-  shared.rulesPending = kind && wants(kind) ? kind : null;
+  const goalOnly = FIX.advlessons2 && shared.rulesPending === kind + 'goal' ? 'goal' : '';
+  shared.rulesPending = kind && wants(kind) ? kind + goalOnly : null;
   // (?pitstops: the pit stops' cards the first time a race has them - guide.ts RULES)
   if (pitsOn() && wants('pitstops'))
     shared.rulesPending = shared.rulesPending ? shared.rulesPending + '+pitstops' : 'pitstops';
@@ -531,7 +532,6 @@ function queueRules() {
 }
 // which RULES walkthrough this session needs (guide.ts RULES keys), or null
 export function eventKind() {
-  // (a mission's own walkthrough, missions/cards.ts)
   const mission = missionKey();
   if (mission) return mission;
   // (the drift qualifying's own cards, guide.ts RULES.drift)
