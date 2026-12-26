@@ -1,5 +1,9 @@
 # RAC3R - open work
 
+## CLEAR CARDS (?clearcards=1|2, ?clearpace=1; n27-clear): built for the series card, between rounds, final
+card and results costs behind the switch; waits for the owner to pick from the before / after pictures
+(_n38-pics) before the events and group lists and the highway and street cards are built.
+
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
 - [ ] ARDS TEST (testlist ardstest, instructor): EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line, contact / 2 s off / too many cones fail, the instructor's lines and voice, the three voices together (teacher, examiner, instructor)

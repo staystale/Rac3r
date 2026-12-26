@@ -14,6 +14,15 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'clearcards', added: '2026-12-26', name: 'Clearer pre-race cards (?clearcards=1 or 2)',
+    where: 'Story link + &storyevents=1&clearcards=1 (or 2: fills the screen): EVENTS, a '
+      + 'championship, MORE INFO; race a round, ACCEPT, between rounds',
+    try: 'The card is the name, a strip of rounds with weather symbols and chances, your car '
+      + 'with a tick or cross, the entry and the win, START. MORE INFO shows laps, the field, '
+      + 'prizes and bars of your car\'s ENGINE and BODY against the limit and the rivals. '
+      + '&clearpace=1 adds a behind / level / ahead arrow.',
+    wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
+      + 'differs from the old card.' },
   { id: 'repladder', added: '2026-12-26', name: 'The slower ladder (?repladder=1)',
     where: 'Story, a fresh career: EVENTS, STREET RACES, HOMES',
     try: 'The ARDS licence opens at 100 rep, bigger events at 350, 500, 600 and up. Do you get '
