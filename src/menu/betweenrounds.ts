@@ -17,7 +17,8 @@ import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addTrophy } from './trophy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { fitsEvent } from '../story/events.ts';
+import { bandClassesOf, fitsEvent } from '../story/events.ts';
+import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
 import { activeSeries, bailFigures, bailOut, prizesWon } from '../story/eventbail.ts';
 import { finishesOf, standingOf } from '../story/eventrun.ts';
 import { isLocked, repairOwed } from '../story/runcosts.ts';
@@ -28,8 +29,20 @@ import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
 import type { OwnedCar } from '../story/save.ts';
 
-// why START ROUND is greyed for a car that is out of the bracket
-const TOO_FAST = 'TOO FAST FOR THIS ONE NOW';
+/**
+ * Why a car out of the bracket is out: over its fastest class, or under its slowest (classes run
+ * from slow to fast within a type).
+ * @param event the event
+ * @param car the car
+ * @returns the words for START ROUND's grey tag
+ */
+function outWords(event: StoryEvent, car: OwnedCar): string {
+  const own = racingClassOf(car.carId, car.levels);
+  const slots = bandClassesOf(event).map((each) => CAR_CLASSES.indexOf(each));
+  const ownIndex = own ? CAR_CLASSES.indexOf(own) : -1;
+  const isSlow = ownIndex >= 0 && slots.length > 0 && ownIndex < Math.min(...slots);
+  return isSlow ? 'TOO SLOW FOR THIS ONE NOW' : 'TOO FAST FOR THIS ONE NOW';
+}
 
 /**
  * Why the next round cannot start with this car, or ''.
@@ -40,7 +53,7 @@ const TOO_FAST = 'TOO FAST FOR THIS ONE NOW';
 function blockedBy(event: StoryEvent, car: OwnedCar | undefined): string {
   if (!car) return 'NEED A CAR';
   if (isLocked(car)) return 'REPAIR THE CAR FIRST';
-  return fitsEvent(event, car.carId, car.levels) ? '' : TOO_FAST;
+  return fitsEvent(event, car.carId, car.levels) ? '' : outWords(event, car);
 }
 
 /**
@@ -154,8 +167,8 @@ export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => 
   addStanding(facts, event, record, false);
   const row = car ? ROSTER.find((each) => each.id === car.carId) : undefined;
   const reason = blockedBy(event, car);
-  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) + ' · '
-    + (reason ? reason : 'FITS') : 'NONE');
+  addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) : 'NONE');
+  addRow(facts, 'SPEC', reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS');
   addButtons(menu, panel, series, { again, home });
 }
 
@@ -167,12 +180,13 @@ export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => 
  */
 function addTopThree(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
   const mine = standingOf(record, event).points;
+  // (a rival's name is dealt anew each round, so a season holds points by slot only)
   const field = [{ who: 'YOU', points: mine }, ...Array.from({ length: event.rivals },
-    (unused, slot) => ({ who: 'RIVAL', points: record.rv[slot] ?? 0 }))];
+    (unused, slot) => ({ who: '', points: record.rv[slot] ?? 0 }))];
   // (a rival level with you is behind you, as standingOf ranks)
-  field.sort((one, two) => two.points - one.points || (one.who === 'YOU' ? -1 : 1));
+  field.sort((one, two) => two.points - one.points || (Boolean(one.who) ? -1 : 1));
   field.slice(0, 3).forEach((entry, index) => addRow(box, 'P' + (index + 1),
-    (entry.who === 'YOU' ? 'YOU' : 'A RIVAL') + ' · ' + entry.points + ' PTS'));
+    (entry.who ? 'YOU · ' : '') + entry.points + ' PTS'));
   const rank = standingOf(record, event).rank;
   if (rank > 3) addRow(box, 'P' + rank, 'YOU · ' + mine + ' PTS');
 }

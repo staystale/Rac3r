@@ -28,7 +28,7 @@ function pickCar() {
 const car = pickCar();
 console.log('EVENT', eventId, 'CAR', JSON.stringify(car));
 // (upright as a phone's browser with its bars leaves it)
-const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
+const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 340 };
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + (withArds ? 'ards ' : '') + 'storypaint hwbonus homeclock worldweather onerun tyrescreens').split(' ')
   .map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0' + extraQuery();
@@ -142,6 +142,27 @@ console.log('ACCEPTED; money', mid.money, '->', (await saved()).money);
 console.log('BETWEEN:', await text());
 console.log('BUTTONS:', (await buttons()).join(' | '));
 await shot('1-between');
+if (process.env.OWE) {
+  await page.evaluate(() => {
+    const raw = JSON.parse(localStorage.getItem('carsim.story.v1'));
+    raw.save.owned[0].owed = 300;
+    raw.save.owned[0].hurt = [0.4, 0.2, 0, 0];
+    localStorage.setItem('carsim.story.v1', JSON.stringify(raw));
+  });
+  await page.reload();
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.waitForTimeout(3000);
+  await tap(/^STORY$/);
+  await page.waitForTimeout(6000);
+  console.log('OWING:', await text(), '|', (await buttons()).join(' | '));
+  await shot('1b-owing');
+  const owing = await saved();
+  await tap(/^REPAIR/, 2500);
+  const paid = await saved();
+  console.log('REPAIR money', owing.money, '->', paid.money, 'owed', paid.owned[0].owed,
+    '|', (await buttons()).join(' | '));
+  await shot('1c-repaired');
+}
 if (bail) {
   await page.reload();
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
@@ -189,9 +210,15 @@ if (bail) {
   await shot('8-home');
 } else {
   await tap(/STAY IN/, 1000);
-  await tap(/START ROUND 2/, 500);
-  await playRound('r2');
-  await tap(/ACCEPT/, 3000);
+  for (let round = 2; round <= event.venues.length; round++) {
+    await tap(new RegExp('START ROUND ' + round), 500);
+    await playRound('r' + round);
+    await tap(/ACCEPT/, 3000);
+    if (round < event.venues.length) {
+      console.log('BETWEEN ' + round + ':', await text());
+      await shot('9-between-' + round);
+    }
+  }
   console.log('FINAL:', await text(), '|', (await buttons()).join(' | '));
   await shot('8-final');
   await tap(/DONE/, 2500);
