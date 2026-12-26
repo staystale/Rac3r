@@ -82,8 +82,8 @@ function figuresHtml(model: TopModel): string {
 function onCarHtml(set: TyreEntry): string {
   const tyre = tyreOf(set.tyre), brand = TYRE_BRANDS.find((each) => each.id === tyre.brand)!;
   return `<div class="s oncar" data-slot="oncar"><span class="up">${ON_CAR_WORDS}</span> `
-    + `<span class="br" style="background:${brand.col}">${brand.name}</span> `
-    + `${tyre.name.toUpperCase()} · ${Math.round(meanOf(set.wear) * 100)}% WORN</div>`;
+    + `<span class="set"><span class="br" style="background:${brand.col}">${brand.name}</span> `
+    + `${tyre.name.toUpperCase()} · ${Math.round(meanOf(set.wear) * 100)}% WORN</span></div>`;
 }
 
 /** @returns the screen's name line: its name, the car, the money (Test: TEST), the set on it */
