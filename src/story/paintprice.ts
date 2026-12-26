@@ -10,8 +10,8 @@ import type { OwnedCar, OwnedPaint, StorySave } from './save.ts';
 
 // £ for each part on an everyday car (scale x1, a £4,000 car): a luxury, not something a career
 // needs, so a full respray is a real choice for a banger; the smaller parts cost less
-const PART_GBP: Record<typeof PAINT_KEYS[number], number> = { paint: 170, trim: 85, third: 60,
-  rims: 85, spokes: 110 };
+const PART_GBP: Record<typeof PAINT_KEYS[number], number> = { paint: 250, trim: 120, third: 80,
+  rims: 120, spokes: 150 };
 // chrome and gold cost this many times a plain colour
 const FINISH_TIMES = 2;
 
