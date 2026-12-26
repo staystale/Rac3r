@@ -1,0 +1,119 @@
+// world/levels/homes/carstle.ts - THE CARSTLE AS A HOME SCENE (docs/specs/home-scenes.md section 3):
+// a castle of the player's own - a keep with a turret on each corner, a curtain wall with round
+// towers, a gatehouse with a drawbridge over the moat that runs round three sides - standing in
+// parkland, and the apron in front of its gate where a hundred cars stand in rows on gravel. The
+// outer bailey's walled yard holds the tyre rack, the lorry has its bay by the gate, and the
+// private test track runs round the grounds: its near edge is the ring road. Metres, y down.
+import { SURFACES } from '../../surfaces.ts';
+import { treesAt, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint, rackCage, roundedLoop,
+  yardOfBays } from './parts.ts';
+import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
+import type { HomeScene } from './scene.ts';
+
+// the apron's rows: twenty-one bays wide, five rows (gravel: no lines)
+const BAYS = { eastX: 30.5, slots: 21, slotM: 2.9, rearY: 14, rowDeepM: 7, rows: 5 };
+// the private track's loop (the ring road): its centre line, corner and width
+const TRACK = { x0: -74, x1: 74, y0: -76, y1: 52 };
+const TRACK_CORNER_M = 20, TRACK_WIDE_M = 9;
+const CAGE = { x0: -68, x1: -43.8, y0: 18, y1: 34.4 };
+const RACK_FIRST: Point = [-66.5, 19.5];
+const STAND = { noseX: 60, y: 14.5 };
+// the curtain wall: its corners' centres (x west, east; y north, south), its thickness, the gate
+const WALL = { x0: -35, x1: 35, y0: -54, y1: 0, thickM: 2.6, gateHalfM: 6 };
+
+/** @returns the castle: keep, curtain wall, towers, gatehouse and drawbridge */
+function castle(): Prop[] {
+  const { x0, x1, y0, y1, thickM, gateHalfM } = WALL;
+  const side = (length: number) => ({ w: length, h: thickM, s: 1.2 });
+  return [
+    { kind: 'keep', x: 0, y: -30, w: 30, h: 30, s: 1.8 },
+    { kind: 'stonewall', x: 0, y: y0, ...side(x1 - x0) },
+    { kind: 'stonewall', x: x0, y: (y0 + y1) / 2, rot: Math.PI / 2, ...side(y1 - y0) },
+    { kind: 'stonewall', x: x1, y: (y0 + y1) / 2, rot: Math.PI / 2, ...side(y1 - y0) },
+    { kind: 'stonewall', x: (x0 - gateHalfM) / 2, y: y1, ...side(x1 - gateHalfM) },
+    { kind: 'stonewall', x: (x1 + gateHalfM) / 2, y: y1, ...side(x1 - gateHalfM) },
+    ...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]): Prop => ({ kind: 'roundtower',
+      x, y, s: 10, w: 10, h: 10 })),
+    { kind: 'keep', x: 0, y: -2.6, w: 12, h: 6.4, s: 1.3 },
+    { kind: 'roundtower', x: -7.5, y: -2.6, s: 5.6, w: 5.6, h: 5.6 },
+    { kind: 'roundtower', x: 7.5, y: -2.6, s: 5.6, w: 5.6, h: 5.6 },
+    { kind: 'drawbridge', x: 0, y: 4.8, w: 6, h: 9 },
+  ];
+}
+
+/** @returns the moat: west, north and east of the wall, and the pool before the gate */
+function moat(): Prop[] {
+  return [
+    { kind: 'water', look: 'moat', x: -45, y: -30, w: 10, h: 78, seed: 1 },
+    { kind: 'water', look: 'moat', x: 45, y: -30, w: 10, h: 78, seed: 2 },
+    { kind: 'water', look: 'moat', x: 0, y: -63.5, w: 100, h: 9, seed: 3 },
+    { kind: 'water', look: 'moat', x: -17.5, y: 3.5, w: 25, h: 7, seed: 4 },
+    { kind: 'water', look: 'moat', x: 17.5, y: 3.5, w: 25, h: 7, seed: 5 },
+  ];
+}
+
+/** @returns the parkland: a lake, a bench by it, the orchard rows and the courtyard's well */
+function parkland(): Prop[] {
+  return [
+    { kind: 'water', x: 60, y: -38, w: 17, h: 11, seed: 8 },
+    { kind: 'bench', x: 52, y: -30, rot: 0.2 },
+    { kind: 'flowerbed', x: -22, y: -8, w: 10, h: 2, seed: 41 },
+    { kind: 'flowerbed', x: 22, y: -8, w: 10, h: 2, seed: 42 },
+  ];
+}
+
+/** @returns the zones: the courtyard's flags, the gravel apron, the lorry bay and the bailey */
+function zones(): Zone[] {
+  return [
+    { x: 0, y: -27, w: 66, h: 52, surface: SURFACES.concrete },
+    { x: 0, y: 9, w: 14, h: 4, surface: SURFACES.concrete },
+    bayZone(BAYS, 2, SURFACES.gravel),
+    { x: 50.5, y: 14.5, w: 26, h: 6.2, surface: SURFACES.gravel },
+    { x: -55.9, y: 26.2, w: 28, h: 20, surface: SURFACES.gravel },
+  ];
+}
+
+/** @returns the paint: the lorry bay by the gate */
+const paint = (): Paint[] => lorryPaint(lorryBayAt(STAND.noseX, STAND.y));
+
+/** @returns the bailey's cage and the track's kerb stripe on its inside edge */
+function barriers(): Barrier[] {
+  return [...rackCage(CAGE, 3.2)];
+}
+
+/** @returns the lamps: the gate, the apron, the bailey, the lorry bay */
+function lamps(): Prop[] {
+  return [lampAt(-12, 8, [-9, 8]), lampAt(12, 8, [9, 8]), lampAt(-34, 12, [-32, 14]),
+    lampAt(34, 12, [32, 14]), lampAt(-34, 40, [-32, 38]), lampAt(34, 40, [32, 38]),
+    lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
+}
+
+/** @returns the trees: an orchard west, lime trees by the apron and the belt round the track */
+function trees(): Prop[] {
+  const near: Point[] = [];
+  for (let y = -60; y <= -10; y += 10) for (const x of [-62, -56]) near.push([x, y]);
+  for (let y = 10; y <= 46; y += 12) near.push([-38, y], [38, y]);
+  for (let y = -66; y <= 44; y += 22) near.push([66, y], [-66, y + 4]);
+  const edge: Point[] = [];
+  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
+  for (let x = -80; x <= 90; x += 20) edge.push([x, -90], [x, 78]);
+  return treesAt([...near, ...edge], 250, 8);
+}
+
+/** The puddles: the apron's low spot. */
+const COVERS: Cover[] = [{ x: 4, y: 30, w: 7, h: 3, cover: 'wet', shape: 'ellipse' }];
+
+/** The Carstle. */
+export const carstleScene: HomeScene = {
+  id: 'carstle', levelId: 'storyhub-carstle',
+  road: { pts: () => roundedLoop(TRACK, TRACK_CORNER_M, 2), widthM: TRACK_WIDE_M },
+  exit: { fromX: TRACK.x1, y: 22, widthM: 5.5 },
+  floor: { x0: -110, x1: 124, y0: -100, y1: 100 },
+  zones, paint, covers: COVERS, bumps: () => [],
+  props: () => [...moat(), ...castle(), ...parkland(), ...trees()], barriers, lamps,
+  bays: () => [], hedge: () => [],
+  stand: STAND,
+  view: { x: 0, y: -12, wantW: 160, wantH: 114, minZoom: 0.08 },
+  yard: () => yardOfBays(BAYS), isRigInRow: false,
+  rack: (count) => gridRack(count, RACK_FIRST, 15),
+};

@@ -23,6 +23,18 @@ const ROOFS: Record<string, [string, string, string, string]> = {
 };
 
 /**
+ * A shadow's offset in a prop's own frame: the world's down-and-right, turned back by the prop's
+ * turn, so every roof casts its shadow the same way on the ground.
+ * @param prop the prop (rot its turn)
+ * @param tall the building's height factor
+ * @returns the offset, m
+ */
+function shadowOffset(prop: Prop, tall: number): { x: number; y: number } {
+  const cos = Math.cos(prop.rot ?? 0), sin = Math.sin(prop.rot ?? 0);
+  return { x: (0.7 * cos + 1.0 * sin) * tall, y: (-0.7 * sin + 1.0 * cos) * tall };
+}
+
+/**
  * One balcony's furnishing, by luck: a dish, a washing airer, a bike, plants, junk or nothing.
  * @param paint the painter
  * @param left the balcony's left edge, m
@@ -117,7 +129,8 @@ export function drawFlats(propCtx: PropCtx, prop: Prop, ppm: number): void {
   const long = prop.w ?? 44, deep = prop.h ?? 13, halfL = long / 2, halfD = deep / 2;
   const hasBalcony = !prop.nose;
   const roofDeep = deep - PARAPET_M - (hasBalcony ? BALCONY_M + 0.3 : PARAPET_M);
-  paint(-halfL + 0.6 * tall, -halfD + 0.9 * tall, long, deep, SHADOW);
+  const away = shadowOffset(prop, tall);
+  paint(-halfL + away.x, -halfD + away.y, long, deep, SHADOW);
   paint(-halfL, -halfD, long, deep, PARAPET);
   paint(-halfL + PARAPET_M, -halfD + PARAPET_M, long - 2 * PARAPET_M, roofDeep, prop.col || FELT);
   const draw = hash2d(seed);
@@ -164,7 +177,8 @@ export function drawHouse(propCtx: PropCtx, prop: Prop, ppm: number): void {
   const paint = painterOf(propCtx, ppm), tall = prop.s ?? 1, seed = prop.seed ?? 1;
   const long = prop.w ?? 9, deep = prop.h ?? 5.2, halfL = long / 2, halfD = deep / 2;
   const [lit, dark, eave, ridge] = ROOFS[prop.pal || 'tile'] ?? ROOFS.tile;
-  paint(-halfL + 0.7 * tall, -halfD + 1.0 * tall, long, deep, SHADOW);
+  const away = shadowOffset(prop, tall);
+  paint(-halfL + away.x, -halfD + away.y, long, deep, SHADOW);
   paint(-halfL, -halfD, long, deep, eave);
   paint(-halfL + 0.15, -halfD + 0.15, long - 0.3, halfD - 0.15, lit);
   paint(-halfL + 0.15, 0, long - 0.3, halfD - 0.15, dark);

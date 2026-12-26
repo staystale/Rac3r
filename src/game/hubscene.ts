@@ -65,8 +65,8 @@ function viewAt(spot: { x: number; y: number }, zoom: number, area: Free): Scene
  * @returns the zoom
  */
 function fitZoom(area: Free): number {
-  const ppm = basePpm(), { wantW, wantH } = homeScene().view;
-  return Math.max(ZOOM_MIN, Math.min(1, area.w / (ppm * wantW), area.h / (ppm * wantH)));
+  const ppm = basePpm(), { wantW, wantH, minZoom } = homeScene().view;
+  return Math.max(minZoom ?? ZOOM_MIN, Math.min(1, area.w / (ppm * wantW), area.h / (ppm * wantH)));
 }
 
 /**

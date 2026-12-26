@@ -9,12 +9,20 @@ import type { Bay } from '../../bays.ts';
 import type { Barrier, Bump, Cover, Paint, Point, Prop, Rect, Zone } from '../../types.ts';
 import { caravanScene } from './caravan.ts';
 import { flatScene } from './flat.ts';
+import { terraceScene } from './terrace.ts';
+import { semiScene } from './semi.ts';
+import { detachedScene } from './detached.ts';
+import { mansionScene } from './mansion.ts';
+import { carstleScene } from './carstle.ts';
 
 /** The exit road: it leaves the home's road at (fromX, y) and runs east, widthM wide. */
 export interface HomeExit { fromX: number; y: number; widthM: number }
 
-/** The view the hub holds: its centre (m) and the least ground it shows across and down (m). */
-export interface HomeView { x: number; y: number; wantW: number; wantH: number }
+/**
+ * The view the hub holds: its centre (m), the least ground it shows across and down (m) and how
+ * far it may zoom out to show it (the camera's own floor when none: render.ts ZOOM_MIN).
+ */
+export interface HomeView { x: number; y: number; wantW: number; wantH: number; minZoom?: number }
 
 /** One home as data. */
 export interface HomeScene {
@@ -49,7 +57,8 @@ export interface HomeScene {
 }
 
 /** Every scene, by the HOMES id. */
-const SCENES: Record<string, HomeScene> = { caravan: caravanScene, flat: flatScene };
+const SCENES: Record<string, HomeScene> = { caravan: caravanScene, flat: flatScene, terrace: terraceScene,
+  semi: semiScene, detached: detachedScene, mansion: mansionScene, carstle: carstleScene };
 
 /**
  * The scene of a home.

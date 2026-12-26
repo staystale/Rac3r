@@ -1,0 +1,117 @@
+// world/levels/homes/semi.ts - THE SEMI WITH A DRIVE AS A HOME SCENE (docs/specs/home-scenes.md):
+// a semi-detached house (yours the west half) on a cul-de-sac, a block-paved drive and a front
+// lawn, a garage at its side, a trampoline, a greenhouse and a washing line in the back garden,
+// the neighbours' semis along the road. The cul-de-sac's turning head is a ring road round a paved
+// island where the cars park in rows; the tyre rack stands in a fenced side garden; the lorry
+// pulls in on a hardstanding by the next house. Metres, y down.
+import { SURFACES } from '../../surfaces.ts';
+import { treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint,
+  rackCage, roundedLoop, yardOfBays } from './parts.ts';
+import type { Bay } from '../../bays.ts';
+import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
+import type { HomeScene } from './scene.ts';
+
+// the island's bays: ten for you from the east (none the neighbours'), four rows
+const BAYS = { eastX: 14.5, slots: 10, slotM: 2.9, rearY: -8.2, rowDeepM: 7, rows: 4 };
+const LOOP = { x0: -26, x1: 26, y0: -17, y1: 17 };
+const ROAD_WIDE_M = 5.5, LOOP_CORNER_M = 14;
+// the house: two semis, each this wide across and deep front to back, their middle y
+const HOUSE = { wideM: 8, deepM: 8.5, y: -31.75 };
+const CAGE = { x0: -38, x1: -23.8, y0: -37, y1: -26.3 };
+const RACK_FIRST: Point = [-36.5, -35.5];
+const STAND = { noseX: 33, y: -24.2 };
+
+/** @returns the semis: yours and its other half, then the next pair, each with a chimney */
+function houses(): Prop[] {
+  const pair = (x: number, pal: string, seed: number): Prop[] => [0, 1].map((half) => ({
+    kind: 'house', x: x + half * HOUSE.wideM, y: HOUSE.y, w: HOUSE.deepM, h: HOUSE.wideM,
+    rot: Math.PI / 2, pal, n: half ? 1 : 2, seed: seed + half }));
+  return [...pair(-16, 'tile', 3), ...pair(12, 'slate', 9),
+    { kind: 'house', x: 36, y: HOUSE.y, w: HOUSE.deepM, h: HOUSE.wideM, rot: Math.PI / 2,
+      pal: 'tile', n: 1, seed: 15 },
+    { kind: 'shed', x: -21.4, y: -31, w: 2.8, h: 6 }];
+}
+
+/** @returns the back and front gardens: the trampoline, greenhouse, washing line and bins */
+function gardens(): Prop[] {
+  return [
+    { kind: 'trampoline', x: -16.5, y: -41, s: 3.7 },
+    { kind: 'greenhouse', x: -21, y: -39.5, w: 3.6, h: 2.4 },
+    { kind: 'washline', x: -8, y: -41.5, w: 4.6, rot: 0, seed: 2 },
+    { kind: 'shed', x: -26, y: -42.5, w: 2.4, h: 1.8 },
+    { kind: 'bin', x: -11.2, y: -26, rot: 0, col: '#2f5d3a' },
+    { kind: 'bin', x: -10.4, y: -26, rot: 0, col: '#3a4a8c' },
+    { kind: 'flowerbed', x: -8.5, y: -23.5, w: 3, h: 1.2, seed: 4 },
+    { kind: 'trampoline', x: 16, y: -42, s: 3.7 },
+  ];
+}
+
+/** @returns the zones: the island's paving, the drives, the hardstandings, the rack's yard */
+function zones(): Zone[] {
+  return [
+    bayZone(BAYS, 1.2, SURFACES.concrete),
+    { x: -16, y: -23.7, w: 6, h: 7.8, surface: SURFACES.concrete },
+    { x: -8, y: -23.7, w: 4, h: 7.8, surface: SURFACES.concrete },
+    { x: 20, y: -23.7, w: 6, h: 7.8, surface: SURFACES.concrete },
+    { x: 23.5, y: -24.2, w: 26, h: 6.2, surface: SURFACES.tarmac },
+    { x: -30.9, y: -31.6, w: 16, h: 12.4, surface: SURFACES.concrete },
+  ];
+}
+
+/** @returns the paint: the island's bays (rows facing the same way) and the lorry's bay */
+function paint(): Paint[] {
+  return [...bayPaint(BAYS), ...lorryPaint(lorryBayAt(STAND.noseX, STAND.y))];
+}
+
+/** @returns the real cars standing on the two drives */
+function neighbourBays(): Bay[] {
+  const car = (x: number, carId: string): Bay => ({ x, y: -23.4, heading: -Math.PI / 2, len: 5,
+    wid: 2.4, kind: 'forward', lot: 'semi', carId });
+  return [car(-16, 'toyoter-corolla'), car(20, 'ordi-a4'), car(-8, 'seat-ibiza')];
+}
+
+/** @returns the rack's cage and the fences along the back gardens */
+function barriers(): Barrier[] {
+  const fence = (from: Point, end: Point): Barrier => ({ kind: 'line', col: '#7a5a3a',
+    pts: [from, end] });
+  return [...rackCage(CAGE), fence([-24, -45], [46, -45]), fence([-12, -36], [-12, -45]),
+    fence([12, -36], [12, -45]), fence([-24, -36], [-24, -45])];
+}
+
+/** @returns the lamps: round the head, by the lorry's hardstanding and on the drives */
+function lamps(): Prop[] {
+  return [lampAt(17, -11, [14.5, -11]), lampAt(17, 9, [14.5, 9]), lampAt(-17, -11, [-14.5, -11]),
+    lampAt(-17, 9, [-14.5, 9]), lampAt(3, -22, [3, -19.75]), lampAt(36, -21, [34, -21]),
+    lampAt(-20, -21.5, [-20, -19.75])];
+}
+
+/** @returns the trees: the island's, the front lawns' and the edge */
+function trees(): Prop[] {
+  const near: Point[] = [[-33, -22], [30, -14], [-34, 14], [34, 10], [-4, -44], [24, -46],
+    [44, -30], [-44, -30]];
+  const edge: Point[] = [];
+  for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
+  for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);
+  return treesAt([...near, ...edge], 130);
+}
+
+/** The puddles: the head's low spot. */
+const COVERS: Cover[] = [{ x: 0, y: 3.2, w: 5, h: 2.4, cover: 'wet', shape: 'ellipse' }];
+
+/** The semi with a drive on its cul-de-sac. */
+export const semiScene: HomeScene = {
+  id: 'semi', levelId: 'storyhub-semi',
+  road: { pts: () => roundedLoop(LOOP, LOOP_CORNER_M, 1.5), widthM: ROAD_WIDE_M },
+  exit: { fromX: LOOP.x1, y: 0, widthM: ROAD_WIDE_M },
+  floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
+  zones, paint, covers: COVERS, bumps: () => [],
+  props: () => [...houses(), ...gardens(), ...trees()], barriers, lamps,
+  bays: neighbourBays,
+  hedge: () => hedgeRing({ x0: -24, x1: 46, y0: -27.6, y1: -27.6 }, 3.2,
+    [{ x0: -19.2, x1: -12.8, y0: -30, y1: -25 }, { x0: 16.8, x1: 23.2, y0: -30, y1: -25 },
+      { x0: -11, x1: -5, y0: -30, y1: -25 }]),
+  stand: STAND,
+  view: { x: 0, y: -9, wantW: 76, wantH: 54, minZoom: 0.1 },
+  yard: () => yardOfBays(BAYS), isRigInRow: false,
+  rack: (count) => gridRack(count, RACK_FIRST, 9),
+};
