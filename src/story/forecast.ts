@@ -42,6 +42,8 @@ const mean = (list: number[]): number => list.reduce((sum, one) => sum + one, 0)
 /** below this chance of rain or snow the round is called DRY */
 const DRY_BELOW = 0.3;
 
+/** no snow falls on ground this warm, C (measured over 30 years of the world's weather) */
+const NO_SNOW_C = 0;
 /** rain or snow this hard, 0 .. 1, is seen falling */
 const SEEN_FALLING = 0.05;
 
@@ -174,6 +176,17 @@ function modeOf(chance: Partial<Record<WeatherKind, number>>, kinds: WeatherKind
   return kinds.reduce((best, kind) => ((chance[kind] ?? 0) > (chance[best] ?? 0) ? kind : best));
 }
 
+/**
+ * The chance of snow falling at a start: none on ground too warm for it.
+ * @param chance the chance of each kind
+ * @param startS when the round would start, game seconds
+ * @param climate the venue's climate (abroad has its own weather: the odds as they are)
+ * @returns 0 .. 1
+ */
+const snowFallChance = (chance: Partial<Record<WeatherKind, number>>, startS: number,
+  climate: Climate): number => (climate === 'north' && worldNow(startS).trackC >= NO_SNOW_C ? 0
+  : sumOf(chance, SNOW_KINDS));
+
 /** A chance as shown: per cent in steps, never 0 or 100. */
 const shownPct = (chance: number): number =>
   Math.max(MIN_PCT, Math.min(MAX_PCT, Math.round(chance * 100 / STEP_PCT) * STEP_PCT));
@@ -195,7 +208,7 @@ export function forecastRounds(input: ForecastInput): RoundForecast[] {
     const signal = seen ?? signalOf(input, round, startS, truth);
     const shares = sharesOf(startS, climate);
     const chance = chancesGiven(shares, signal, truth);
-    const rain = sumOf(chance, RAIN_KINDS), falling = sumOf(chance, SNOW_KINDS);
+    const rain = sumOf(chance, RAIN_KINDS), falling = snowFallChance(chance, startS, climate);
     const snow = falling + (1 - rain - falling) * lyingChance(startS, climate);
     const isSnowier = snow > rain, family = isSnowier ? snow : rain;
     const kind = family < DRY_BELOW ? null
