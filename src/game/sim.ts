@@ -32,7 +32,7 @@ import { doReset, onScreen } from './session.ts';
 import { stepIndicatorCancel } from './indicator.ts';
 import { shared, game } from './state.ts';
 import { noteCircuitRoundEnd } from './eventend.ts';
-import { endStoryRunAs, noteStoryFine, noteStoryTime, settleStoryRun, storyEndOf }
+import { endStoryRunAs, noteStoryFine, noteStoryTime, settleStoryRun, storyEndOf, noteStoryDamage }
   from '../story/storyrun.ts';
 import { setCrowdScene } from '../audiocrowdwind.ts';
 import { crowdSceneNow } from './crowdscene.ts';
@@ -413,6 +413,8 @@ export function stepEndlessHighway() {
     // there back, room kept ahead for the speed it rolls on at)
     const speed = Math.max(15, 0.6 * Math.hypot(game.car.vx, game.car.vy)),
       spot = respawnBehind(hwLevel(), hwLevel()._hw.q?.s ?? Infinity, speed * ROLL_CLEAR_S);
+    // (a Story run's bill takes what is hurt before it is mended, as RESET does)
+    noteStoryDamage(game.car);
     repair(game.car);
     resetCar(game.car, spot.x, spot.y, spot.h);
     game.car.vx = Math.cos(spot.h) * speed;
