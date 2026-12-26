@@ -1,0 +1,110 @@
+// n28-ardstraffic.mjs - THE ARDS TEST'S TRAFFIC against the lent car, on the real game page (fake
+// clock, nothing drawn; the page and player as _opentrack.mjs): the leg launched as the ARDS sheet
+// launches it (open track, the class, difficulty 1, the owner's link's switches), a stand-in of
+// that difficulty at the wheel from the pit box, the out lap left out, then LAPS timed laps.
+//   lent car: stock | lent (ardsdata.ts); traffic: the game's (stock) | up (aiUp steps: ENGINE,
+//   SUSPENSION and DRIVETRAIN each STEPS levels up) | clear (no cars: the clear lap)
+//   node tools/scratch/n28-ardstraffic.mjs [LEVEL,..] [MODES] [SEEDS] [LAPS] ; env STEPS (2), CONC (3)
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
+import { ARDS_LEGS } from '../../src/missions/ardsdata.ts';
+import { stockLevels } from '../../src/carlevels.ts';
+import { LINK_NAMES } from './n28-link.mjs';
+
+const [only = 'all', modeList = 'stock-clear,stock,lent-clear,lent,lent-up', seedList = '7,13,21', lapsArg = '6'] = process.argv.slice(2);
+const legs = ARDS_LEGS.filter((leg) => only === 'all' || only.split(',').includes(leg.levelId));
+const jobs = [];
+for (const leg of legs) for (const seed of seedList.split(',').map(Number)) for (const mode of modeList.split(',')) jobs.push({ leg, seed, mode });
+const STEPS = +(process.env.STEPS || 2), T0 = Date.now(), errors = [], rows = [];
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+
+async function runJob({ leg, seed, mode }) {
+  const page = await openPage(browser, server.url, leg.levelId, errors, '&skip=world,ground,car' + LINK_NAMES.map((name) => '&' + name + '=1').join(''), 1);
+  try {
+    await page.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); window.__rt.step(10); });
+    await page.evaluate((value) => window.__rt.seed(value), seed);
+    const isLent = mode.startsWith('lent');
+    await page.evaluate(async ([id, carId, levels, tyre, steps]) => {
+      const { openTuneOf } = await import('/src/game/opentrack.ts');
+      window.__game.launch(id, carId, { openTrack: true, ai: 0, aiCars: 'class', diff: 1, laps: 0, levels, tyre,
+        aiTune: openTuneOf(1), testDrive: true, time: 12, ...(steps ? { aiUp: { steps, ahead: 0 } } : {}) });
+    }, [leg.levelId, leg.car, isLent ? leg.levels : stockLevels(leg.car), isLent ? leg.tyre : '', mode.endsWith('-up') ? STEPS : 0]);
+    await page.waitForTimeout(SETTLE_MS);
+    return await page.evaluate(async ([isClear, wanted, persona]) => {
+      const game = window.__game;
+      const { createAIDriver } = await import('/src/ai/circuit.ts');
+      const { aiTraits } = await import('/src/ai/traits.ts');
+      const { branchesOf, looseBandOf, racingLine, nearestIdx } = await import('/src/ai/line.ts');
+      const { carContact } = await import('/src/contact.ts');
+      const level = game.level, pits = level.pits, driver = createAIDriver(level, aiTraits(1, 0, 6, persona));
+      if (isClear) game.ai.length = 0;
+      if (pits) {
+        const branch = branchesOf(level, racingLine(level, looseBandOf(level, driver.traits.skill))).pit, boxIndex = pits.boxes.length - 1;
+        game.car._pitPick = boxIndex;
+        driver.state.path = branch;
+        driver.state.i = nearestIdx(branch.pts, game.car.x, game.car.y);
+        driver.state.pit = { plan: 99, decLap: 99, want: false, done: true, phase: 'out', until: 0, boxI: driver.state.i };
+      }
+      game.input.update = (dt) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0,
+        ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: game.ai.map((one) => one.car), hold: false, lap: 1, laps: 99, pits: { on: !!pits, compulsory: false } }),
+        reverse: 0, shiftUp: false, shiftDown: false });
+      const total = level.subtrack.totalDist, laps = [], side = new Map(), touch = new Map(), marks = new Map(), aiLaps = [], speeds = [];
+      const fresh = () => ({ caught: 0, passedBy: 0, hits: 0, held: 0, who: [] });
+      let now = 0, lapNo = game.lap.lap, one = fresh(), ends = 0;
+      const field = game.ai.length, models = [...new Set(game.ai.map((each) => each.car.spec.id.split('#')[0]))];
+      for (let frame = 0; frame < 900 * 60 && laps.length < wanted; frame++) {
+        window.__rt.step(1);
+        now = frame / 60;
+        const you = game.car, v = Math.hypot(you.vx, you.vy);
+        speeds.push(v);
+        for (const { car } of game.ai) {
+          if (car._prog === undefined || you._prog === undefined) continue;
+          // (on the lap, whatever number of laps each has done)
+          const gap = ((car._prog - you._prog + total * 1000.5) % total) - total / 2, was = side.get(car);
+          if (was !== undefined && Math.abs(was) < 60 && Math.abs(gap) < 60) { if (was > 0 && gap <= 0) one.caught++; if (was < 0 && gap >= 0) one.passedBy++; }
+          side.set(car, gap);
+          const at = Math.floor(car._prog / total), mark = marks.get(car);
+          if (!mark) marks.set(car, { at, t: -1 }); else if (at > mark.at) { if (mark.t >= 0) aiLaps.push(now - mark.t); marks.set(car, { at, t: now }); }
+          if (Math.hypot(car.x - you.x, car.y - you.y) > 7 || !carContact(you, car)) continue;
+          const last = touch.get(car);
+          touch.set(car, now);
+          if (last !== undefined && now - last <= 1) continue;
+          const along = (car.x - you.x) * Math.cos(you.heading) + (car.y - you.y) * Math.sin(you.heading);
+          one.hits++;
+          one.who.push((along < -1 ? 'AI behind hit you' : along > 1 ? 'you hit the car ahead' : 'side') + ' closing ' + Math.hypot(car.vx - you.vx, car.vy - you.vy).toFixed(1) + ' m/s');
+        }
+        if (driver.state.follow && v > 5) one.held += 1 / 60;
+        if (game.lap.lap !== lapNo) {
+          lapNo = game.lap.lap;
+          // (the first end is the out lap's)
+          if (ends++ > 0) laps.push({ s: +game.lap.lastTime.toFixed(2), ...one, held: +one.held.toFixed(1) });
+          one = fresh();
+        }
+      }
+      aiLaps.sort((a, b) => a - b);
+      return { field, models: models.length, laps, aiLap: aiLaps.length ? +aiLaps[aiLaps.length >> 1].toFixed(1) : null, aiN: aiLaps.length, simS: Math.round(now), kw: +(game.car.mods.power).toFixed(3), tyre: game.car.spec.tyre?.id ?? '-', aiPower: game.ai.map((each) => +each.car.mods.power.toFixed(2)).join(' ') };
+    }, [mode.endsWith('-clear'), +lapsArg, seed]);
+  } finally { await page.context().close(); }
+}
+let next = 0;
+await Promise.all(Array.from({ length: +(process.env.CONC || 3) }, async () => {
+  while (next < jobs.length) {
+    const job = jobs[next++], began = Date.now();
+    try {
+      const row = { leg: job.leg.levelId, seed: job.seed, mode: job.mode, ...await runJob(job) };
+      rows.push(row);
+      console.log('ROW ' + JSON.stringify({ ...row, took: Math.round((Date.now() - began) / 1000) }));
+    } catch (err) { console.log('FAILED RUN', job.leg.levelId, job.mode, job.seed, String(err).slice(0, 300)); }
+  }
+}));
+const mean = (list) => list.length ? list.reduce((sum, each) => sum + each, 0) / list.length : NaN;
+console.log('leg | mode | timed laps | clear lap | mean lap | lost to traffic | best | worst | cars caught a lap | passed by | held s a lap | contacts a lap | laps with contact | traffic lap | cars');
+for (const leg of legs) for (const mode of modeList.split(',')) {
+  const mine = rows.filter((row) => row.leg === leg.levelId && row.mode === mode), laps = mine.flatMap((row) => row.laps);
+  const clear = mean(rows.filter((row) => row.leg === leg.levelId && row.mode === mode.split('-')[0] + '-clear').flatMap((row) => row.laps.map((lap) => lap.s)));
+  const times = laps.map((lap) => lap.s), avg = (key) => mean(laps.map((lap) => lap[key])).toFixed(2);
+  console.log(['SUM ' + leg.levelId, mode, laps.length, clear.toFixed(1), mean(times).toFixed(1), (mean(times) - clear).toFixed(1), Math.min(...times), Math.max(...times), avg('caught'), avg('passedBy'), avg('held'), avg('hits'), laps.filter((lap) => lap.hits).length + ' of ' + laps.length, mean(mine.map((row) => row.aiLap)).toFixed(1), mine[0]?.field].join(' | '));
+}
+console.log('page errors', errors.length, errors.slice(0, 3).join(' | '), 'in', Math.round((Date.now() - T0) / 1000), 's');
+await browser.close(); server.stop(); process.exit(0);
