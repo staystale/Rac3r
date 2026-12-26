@@ -5,15 +5,16 @@
 // stand in rows, a walled yard behind the garages for the tyre rack, a service court at the east
 // wing for the lorry, and stone gates on the long drive out. Metres, y down.
 import { SURFACES } from '../../surfaces.ts';
+import { arcPoints } from '../tcgeo.ts';
 import { treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint, rackCage,
-  roundedLoop, yardOfBays } from './parts.ts';
+  yardOfBays } from './parts.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
 // the forecourt's rows: thirty bays wide, four rows (cobbles: no lines)
 const BAYS = { eastX: 43.5, slots: 30, slotM: 2.9, rearY: 12, rowDeepM: 8, rows: 4 };
-// the ring drive round the fountain: a box that is a circle (centre 0, -14, radius 13)
-const RING = { x0: -13, x1: 13, y0: -27, y1: -1 };
+// the ring drive round the fountain: its centre (m) and the radius of its centre line (m)
+const RING = { centre: [0, -14] as Point, radiusM: 13 };
 const ROAD_WIDE_M = 5.5;
 const CAGE = { x0: -61, x1: -44.2, y0: -31.5, y1: -14.8 };
 const RACK_FIRST: Point = [-59.5, -30];
@@ -97,8 +98,9 @@ const COVERS: Cover[] = [{ x: 0, y: 24, w: 6, h: 2.8, cover: 'wet', shape: 'elli
 /** The mansion with its gates. */
 export const mansionScene: HomeScene = {
   id: 'mansion', levelId: 'storyhub-mansion',
-  road: { pts: () => roundedLoop(RING, 13, 1.5), widthM: ROAD_WIDE_M },
-  exit: { fromX: RING.x1, y: -14, widthM: ROAD_WIDE_M },
+  road: { pts: () => arcPoints(RING.centre, RING.radiusM, 0, 360, 6).slice(0, -1),
+    widthM: ROAD_WIDE_M },
+  exit: { fromX: RING.centre[0] + RING.radiusM, y: RING.centre[1], widthM: ROAD_WIDE_M },
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...house(), ...grounds(), ...trees()], barriers, lamps, bays: () => [],
