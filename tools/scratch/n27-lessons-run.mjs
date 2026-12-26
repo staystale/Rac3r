@@ -125,18 +125,27 @@ await tap(/^STORY$/);
 await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 400000 });
 await page.waitForTimeout(3500);
 const results = [];
+let isFirstLesson = true;
 for (const [id, styles] of PLAN) {
-  await tap(/^EVENTS/); await tap(/^LICENCES/); await tap(/ADVANCED LICENCE/);
+  if (isFirstLesson) { await tap(/^EVENTS/); await tap(/^LICENCES/); }
+  isFirstLesson = false;
+  await tap(/ADVANCED LICENCE/);
   await tap(TITLE[id], 500);
   await inSession();
   let first = true;
   for (const style of styles) {
-    if (!first) { await tap(/RETRY|AGAIN/, 500); await inSession(); }
-    const shown = await cards(first && process.env.PICS ? id + '-brief' : null);
-    console.log('CARDS closed after', shown);
-    if (first && process.env.PICS) { await shot(id + '-start'); }
+    if (!first) {
+      // (the new driver is in place before the restart: the old one must not drive the new run)
+      await drive(id, style);
+      await tap(/RETRY|AGAIN/, 500);
+      await inSession();
+    } else {
+      const shown = await cards(process.env.PICS ? id + '-brief' : null);
+      console.log('CARDS closed after', shown);
+      if (process.env.PICS) await shot(id + '-start');
+      await drive(id, style);
+    }
     first = false;
-    await drive(id, style);
     await watch(id + '-' + style);
     const sheet = await text();
     console.log('RESULT', id, style, '|', sheet.slice(0, 260));
