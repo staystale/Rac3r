@@ -32,8 +32,10 @@ export interface LentBuild { levels: Partial<CarLevels>; tyre?: string }
 // lets go gently and holds a slide; the engine, suspension and drivetrain levels give the power,
 // the lock and the catch. adv4: levels only.
 export const LENT_BUILD: Record<LessonId, LentBuild> = {
-  adv1: { levels: { engine: 10, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
-  adv2: { levels: { engine: 10, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
+  adv1: { levels: { engine: 10, body: 5, suspension: 6, drivetrain: 6, quality: 8 },
+    tyre: 'drift' },
+  adv2: { levels: { engine: 10, body: 5, suspension: 6, drivetrain: 6, quality: 8 },
+    tyre: 'drift' },
   adv3: { levels: { engine: 8, body: 5, suspension: 7, drivetrain: 7, quality: 8 }, tyre: 'drift' },
   adv4: { levels: { engine: 7, body: 4, suspension: 5, drivetrain: 5, quality: 8 } },
 };
