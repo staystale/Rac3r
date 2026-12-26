@@ -47,11 +47,12 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   await page.waitForFunction("window.__game.level?.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 600000 });
   await page.waitForTimeout(3000);
-  await page.evaluate(async (id) => {
-    const { showSeriesCard } = await import('/src/menu/eventcard.ts');
-    const { EVENTS } = await import('/src/story/events.ts');
-    showSeriesCard(window.__game.menu, EVENTS.find((each) => each.id === id), () => undefined);
-  }, pick.id);
+  for (const label of [/^EVENTS/, /^CIRCUIT RACING/, /CHEAP HATCH CUP/]) {
+    const row = page.locator('#menu button', { hasText: label }).first();
+    await row.waitFor({ state: 'attached', timeout: 60000 });
+    await row.evaluate((each) => each.click());
+    await page.waitForTimeout(1200);
+  }
   await page.waitForTimeout(1200);
   const shot = (tag) => page.screenshot({ path: `${OUT}/${tag}-${name}.png` });
   const words = () => page.evaluate(() => [...document.querySelectorAll('button')]
