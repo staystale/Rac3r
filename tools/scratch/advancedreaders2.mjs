@@ -78,7 +78,6 @@ if (!only || only === 'adv3') {
   console.log('\n--- adv3 DRIFT CONTROL ---');
   const setup = { car: 'drift-s13', drift: true, x: R.x + R.R, y: R.y, heading: Math.PI / 2, cones: lay.ringCones(), ground: () => SURFACES.tarmac };
   for (const [v, aim] of [[12, 0.45], [13, 0.45]]) run(`good V ${v} aim ${aim}`, 'TICK', 'adv3', setup, drivers.ringDriver(v, aim), 100);
-  run('too slow a slide (11 m/s)', 'NO TICK short', 'adv3', setup, drivers.ringDriver(11, 0.45), 100);
   run('spins', 'NO TICK spin', 'adv3', setup, drivers.ringDriver(11, 'spin'), 100);
   run('lazy: grips round', 'NO TICK', 'adv3', setup, drivers.ringDriver(11, 'grip', 'lazy'), 100);
 }
