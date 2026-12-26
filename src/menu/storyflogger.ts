@@ -20,6 +20,7 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, conditionWord, listingByKey, listingsAt, marketOf,
   siteOfKey, slotsOf, timeLeftText } from '../story/market.ts';
 import { careerOf } from '../story/careerlean.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import type { Career } from '../story/careerlean.ts';
 import { boardOf } from './siteboard.ts';
 import type { Site } from '../story/market.ts';
@@ -358,6 +359,8 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void
   const box = addElement(panel, 'div', '', 'fcard');
   addElement(box, 'span', carNameOf(car.carId), 'fname');
   addElement(box, 'span', CONDITION_SPEC[car.condition].name, 'fslogan');
+  const engine = engineClassLine(car.carId, car.levels);
+  if (engine) addElement(box, 'span', engine, 'fclass');
   const offer = offerFor(car), money = saveOf().money;
   if (car.owed) {
     sumLine(box, 'REPAIRED IT IS WORTH', pounds(roundOffer(repairedOffer(car))));

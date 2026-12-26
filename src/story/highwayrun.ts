@@ -388,18 +388,31 @@ const OFFER_STAGGER_MS = OFFER_WINDOW_MS / OFFER_SLOTS;
 // the finished offers kept in the save (older ones are past their window)
 const DONE_KEPT = 12;
 
+// ?earlyevents: the street races have these slots in all; the first OFFER_SLOTS keep their keys
+// (window * OFFER_SLOTS + slot) so a save's done and paid keys mean the same offers, the others
+// have keys of their own far above them (and below the elusive races'): a multiple of 3 plus 0
+// (slot 3: the car at home's class, drawSpec's key % 3) and plus 1 (slot 4)
+export const STREET_SLOTS = FIX.earlyevents ? 5 : OFFER_SLOTS;
+const EXTRA_KEY_BASE = 12_000_000, EXTRA_KEY_STEP = 6;
+// where the extra slots' windows start, as shares of OFFER_WINDOW_MS (the first three: thirds)
+const EXTRA_OFFSETS = [1 / 6, 1 / 2];
+
 /**
- * When an offer slot's current offer is: its window, its key (the window's OFFER_SLOTS and the
- * slot) and when it times out - one clock for the highway runs and the street races.
+ * When an offer slot's current offer is: its window, its key and when it times out - one clock for
+ * the highway runs and the street races. Slots from OFFER_SLOTS up are the street races' extra
+ * ones (?earlyevents).
  * @param nowMs the time, ms since 1970
- * @param slot which of the OFFER_SLOTS
+ * @param slot which slot
  * @returns the window number, the offer's key and its timeout, ms since 1970
  */
 export function offerTiming(nowMs: number, slot: number): { window: number; key: number;
   expires: number } {
-  const window = Math.floor((nowMs + slot * OFFER_STAGGER_MS) / OFFER_WINDOW_MS);
-  return { window, key: window * OFFER_SLOTS + slot,
-    expires: (window + 1) * OFFER_WINDOW_MS - slot * OFFER_STAGGER_MS };
+  const extra = slot - OFFER_SLOTS;
+  const offset = extra >= 0 ? EXTRA_OFFSETS[extra] * OFFER_WINDOW_MS : slot * OFFER_STAGGER_MS;
+  const window = Math.floor((nowMs + offset) / OFFER_WINDOW_MS);
+  const key = extra >= 0 ? EXTRA_KEY_BASE + window * EXTRA_KEY_STEP + extra
+    : window * OFFER_SLOTS + slot;
+  return { window, key, expires: (window + 1) * OFFER_WINDOW_MS - offset };
 }
 
 /**
