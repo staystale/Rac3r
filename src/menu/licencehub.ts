@@ -25,6 +25,8 @@ import type { StorySave } from '../story/save.ts';
 const TEST_CENTRE = 'testcentre';
 // art pixels to screen pixels for the symbols on a row (the small cups' scale)
 const SYMBOL_SCALE = 2;
+// the rows on a sideways phone: low enough that BACK stays on screen with all three above it
+const LOW_ROW = ';min-height:44px;padding-top:4px;padding-bottom:4px;margin:0 0 6px';
 
 /**
  * The licences that exist on this link: the driving licence always, the advanced one with
@@ -90,6 +92,9 @@ export function showLicenceHub(menu: Menu, ways: HomeWays): void {
     note: ards ? 'LICENCE HELD' : ardsWhy || ardsPassed(save) + ' OF ' + ARDS_LEGS.length
       + ' DONE' }, ards, 'ards', ards || !ardsWhy ? '' : 'LOCKED');
   addButton(menu, panel, '◀ BACK', () => showEvents(menu, ways));
+  if (innerWidth > innerHeight) {
+    for (const button of panel.querySelectorAll('button')) button.style.cssText += LOW_ROW;
+  }
 }
 
 /**
