@@ -17,7 +17,7 @@ mkdirSync(OUT, { recursive: true });
 const MODE = process.env.GM3_MODE || 'offer';
 const [WIDTH, HEIGHT] = (process.env.GM3_SIZE || '390x844').split('x').map(Number);
 const TAG = `${WIDTH}x${HEIGHT}`;
-const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storyevents=1&streetraces=1&advlicence=1&firstrun=1&menu=1&loadscreen=0&night=0&noaudio=1';
+const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&storyevents=1&streetraces=1&advlicence=1&firstrun=1&menu=1&loadscreen=0&night=0&noaudio=1';
 const DAY = 86400000;
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
@@ -182,9 +182,10 @@ async function runMode() {
   const rowsBefore = await rowsOf(page);
   console.log(TAG + ' EVENTS BEFORE: ' + rowsBefore.join(' || '));
   await page.screenshot({ path: OUT + 'events-before-' + TAG + '.png' });
-  const others = rowsBefore.filter((text) => !/^(HIGHWAY RUN|LICENCES)/.test(text));
-  check(TAG + ' before: every row but the highway run and LICENCES says REP 5', others.length > 3
-    && others.every((text) => /REP 5/.test(text)), ' ' + others.length + ' rows');
+  const others = rowsBefore.filter((text) => /^(TRACK DAY|GRASS TRACK|HILL CLIMBS|STREET RACES)/
+    .test(text));
+  check(TAG + ' before: track day, grass track, hill climbs, street races say REP 5',
+    others.length === 4 && others.every((text) => /REP 5/.test(text)), ' ' + others.length + ' rows');
   check(TAG + ' before: the highway run is open', !/REP|NEEDS/.test(rowsBefore.find((text) =>
     /^HIGHWAY RUN/.test(text)) ?? 'REP'));
   await press(page, /LICENCES/);
@@ -252,7 +253,7 @@ async function runMode() {
         state.doReset();
       }
       const steer = Math.max(-1, Math.min(1, state.sign * (1.5 * heading + 0.15 * lateral)));
-      return { steer, throttle: speed < 24 ? 0.7 : 0, brake: speed > 27 ? 0.5 : 0,
+      return { steer, throttle: speed < 33 ? 0.9 : 0, brake: speed > 38 ? 0.5 : 0,
         handbrake: 0, reverse: 0 };
     };
   });
