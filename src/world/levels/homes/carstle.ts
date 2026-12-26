@@ -83,7 +83,7 @@ function barriers(): Barrier[] {
 
 /** @returns the lamps: the gate, the apron, the bailey, the lorry bay */
 function lamps(): Prop[] {
-  return [lampAt(-12, 8, [-9, 8]), lampAt(12, 8, [9, 8]), lampAt(-37.3, 12, [-35, 12]),
+  return [lampAt(-11, 7.2, [-9, 7.2]), lampAt(11, 7.2, [9, 7.2]), lampAt(-37.3, 12, [-35, 12]),
     lampAt(37.3, 12, [35, 12]), lampAt(-37.3, 40, [-35, 40]), lampAt(37.3, 40, [35, 40]),
     lampAt(-40, 16, [-40, 20]), lampAt(38, 22, [38, 19]), lampAt(-56, 38, [-56, 35])];
 }
