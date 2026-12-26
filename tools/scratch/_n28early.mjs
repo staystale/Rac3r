@@ -141,6 +141,12 @@ if (mode === 'lists') {
       ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: (game.ai ?? []).map((each) => each.car),
         hold: false }), reverse: 0, shiftUp: false, shiftDown: false });
   });
+  if (process.env.START_ONLY) {
+    await page.waitForTimeout(25000);
+    await page.screenshot({ path: OUT + 'race-run-' + name.split(' ')[0].toLowerCase() + '.png' });
+    console.log('STARTED AND DRIVING; page errors:', errors.length, errors.join(' | '));
+    await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);
+  }
   const t0 = Date.now();
   while (Date.now() - t0 < 600000) {
     await page.waitForTimeout(5000);
