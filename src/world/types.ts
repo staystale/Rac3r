@@ -96,12 +96,9 @@ export interface Zone {
   boxed?: boolean;
   ext?: boolean;
   lane?: string;
-  rounded?: boolean;
+  rounded?: boolean; wear?: number;   // wear 0..1: how much it is let go (weeds: blend.ts)
   rot?: number;
   art?: string | null;   // null: the surface's own look (highway/fields.ts)
-  // how much the ground is let go, 0..1 (world/blend.ts): weeds, tufts and cracks at its edges and
-  // over it; 1 (unset) as every zone, 0 kept clean (a mansion's forecourt)
-  wear?: number;
   hedge?: boolean;
   field?: number;
   roof?: boolean;   // under a roof, no rain (GETAWAY STOCKHOLM's tunnels: highway/citywater.ts)

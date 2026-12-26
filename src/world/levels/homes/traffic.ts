@@ -71,7 +71,7 @@ export function homeLearners(traffic: HomeTraffic): Learners {
     carIds: traffic.carIds, plateShare: 0, paceMps: traffic.paceMps ?? PACE_MPS,
     moving: [1, 1], parkShare: 0,
     waitS: [600, 900], selfWakeShare: 0, wakeAfterS: [600, 900], keepLeftM: traffic.keepLeftM,
-    paintOf: Object.fromEntries(WHITE_VANS.map((id) => [id, WHITE])),
+    paintOf: Object.fromEntries(WHITE_VANS.map((model) => [model, WHITE])),
     get off(): boolean { return isQuietHour() && Math.random() < 0.5; },
   };
 }

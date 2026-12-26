@@ -210,10 +210,10 @@ function zoneEdges(z: Zone): number[][] {
  * @param level the level
  */
 function addZoneEdgePatches(out: Patch[], rng: Rng, level: Level): void {
-  const subtrack = level.subtrack;
   for (const z of level.zones) {
     if (z.boxed || z.rounded || z.wear === 0) continue;
     // (a zone kept up scatters less: its wear is the share of its edge that does)
+    const share = 0.6 * (z.wear ?? 1);
     for (const [edgeX, edgeY, tanX, tanY, nx, ny, len] of zoneEdges(z)) {
       for (let along = 0.5; along < len; along += 1) {
         const baseX = edgeX + tanX * along, baseY = edgeY + tanY * along;
@@ -221,16 +221,30 @@ function addZoneEdgePatches(out: Patch[], rng: Rng, level: Level): void {
           && !(z.ext && edgeOut(baseX, baseY) < -KERB_W - 2)) continue;
         const outer = zoneAt(baseX + nx * 1.5, baseY + ny * 1.5);
         if (outer === z.surface || outer.id === 'kerb') continue;
-        const sides: [number, Surface][] = [[1, z.surface], [-1, outer]];
-        for (const [sign, surf] of sides) {
-          if (rng() > 0.6 * (z.wear === undefined ? 1 : z.wear)) continue;
-          const offset = sign * (0.3 + tri(rng) * BLEND_W);
-          const x = baseX + nx * offset, y = baseY + ny * offset;
-          if (isBlendOnRoad(subtrack, x, y, 1.5) || isBlendInPad(level, x, y)) continue;
-          out.push(blendPatch(rng, x, y, surf));
-        }
+        scatterEdge(out, rng, level, { x: baseX, y: baseY, nx, ny }, [z.surface, outer, share]);
       }
     }
+  }
+}
+
+/**
+ * Scatters one spot of a zone's edge: a square of the zone's ground out past the edge and one of
+ * the neighbour's in past it, each by the zone's share.
+ * @param out the patch list to push to
+ * @param rng random source
+ * @param level the level
+ * @param edge the spot on the edge and the way out of the zone
+ * @param ground the zone's surface, the neighbour's, and the share of spots that scatter
+ */
+function scatterEdge(out: Patch[], rng: Rng, level: Level,
+  edge: { x: number; y: number; nx: number; ny: number }, ground: [Surface, Surface, number]): void {
+  const sides: [number, Surface][] = [[1, ground[0]], [-1, ground[1]]];
+  for (const [sign, surf] of sides) {
+    if (rng() > ground[2]) continue;
+    const offset = sign * (0.3 + tri(rng) * BLEND_W);
+    const x = edge.x + edge.nx * offset, y = edge.y + edge.ny * offset;
+    if (isBlendOnRoad(level.subtrack, x, y, 1.5) || isBlendInPad(level, x, y)) continue;
+    out.push(blendPatch(rng, x, y, surf));
   }
 }
 // SOFT PATCH EDGES (?softedge): the rim of a patch of loose ground (an ellipse laid on the level:
