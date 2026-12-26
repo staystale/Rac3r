@@ -89,11 +89,11 @@ function drawBalconies(paint: Paint, halfL: number, halfD: number, seed: number)
 function drawRoofKit(paint: Paint, box: [number, number, number, number], seed: number,
   tall: number): void {
   const [left, top, wide, deep] = box, draw = hash2d(seed + 5);
-  const housing = (x: number, y: number, w: number, h: number) => {
-    paint(x + 0.4 * tall, y + 0.5 * tall, w, h, SHADOW);
-    paint(x, y, w, h, '#a8a498');
-    paint(x + 0.2, y + 0.2, w - 0.4, h - 0.4, '#d6d2c4');
-    paint(x + w * 0.4, y + h - 0.45, w * 0.2, 0.3, '#3a3e46');
+  const housing = (x: number, y: number, sizeX: number, sizeY: number) => {
+    paint(x + 0.4 * tall, y + 0.5 * tall, sizeX, sizeY, SHADOW);
+    paint(x, y, sizeX, sizeY, '#a8a498');
+    paint(x + 0.2, y + 0.2, sizeX - 0.4, sizeY - 0.4, '#d6d2c4');
+    paint(x + sizeX * 0.4, y + sizeY - 0.45, sizeX * 0.2, 0.3, '#3a3e46');
   };
   housing(left + wide * 0.22, top + 0.5, 3, 2.4);
   housing(left + wide * 0.74, top + 0.5, 3, 2.4);
