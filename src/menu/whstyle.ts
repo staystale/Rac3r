@@ -35,6 +35,9 @@ const WAREHOUSE_CSS = `
 #menu .tpn .st > div { font-size: 13px; white-space: nowrap; overflow: hidden; }
 #menu .tpn .row > .usedbtn { flex: 0 0 100px; font-size: 11px; padding: 0 2px; }
 #menu .tpn.wide .row > .usedbtn { flex: 0 0 96px; }
+#menu .tpn .row > .carbtn { flex: 0 0 118px; font-size: 11px; padding: 0 2px; white-space: nowrap;
+  overflow: hidden; }
+#menu .tpn .row > .carbtn[disabled] { opacity: 1; }
 #menu .whask { position: fixed; inset: 0; z-index: 6; display: flex; align-items: center;
   justify-content: center; background: rgba(0,0,0,.6); padding: 0 16px; }
 #menu .whask .box { background: rgba(12,11,16,.98); border: 2px solid #000;

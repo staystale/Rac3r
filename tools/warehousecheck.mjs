@@ -27,6 +27,9 @@ for (const width of [130, 281]) {
   console.log(`      bays ${BAYS.map((bay) => bay.id).join('/')}: ${counts.join('/')}`);
 }
 
+check('layout: a floor too narrow for one stack still lays out (no endless loop)',
+  [1, 5, 20, 60].every((width) => layoutFloor(width).items.length === TYRES.length));
+
 const save = S.newSave('rich');
 const hatch = ROSTER.find((row) => row.id === 'hatch-rwd'), rally = ROSTER.find((row) =>
   row.id === 'wrz-awd');

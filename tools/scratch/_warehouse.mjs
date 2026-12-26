@@ -76,22 +76,28 @@ const problems = (page) => page.evaluate(() => {
 
 try {
   const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
+  say('browser up');
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 2 });
   await context.addInitScript((arg) => {
     localStorage.setItem('carsim.story.v1', JSON.stringify(arg));
     localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 13 * 3600));
   }, STORE);
+  say('context ready');
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); say('PAGE ERROR', String(err)); });
   await page.goto(`${server.url}/?touch=1${QUERY}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  say('menu up');
   await page.waitForTimeout(2500);
   await press(page, /^STORY$/);
+  say('story pressed');
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+  say('hub up');
   await page.waitForTimeout(3000);
   await press(page, /^GARAGE/);
+  say('garage');
   await press(page, /BUY TYRES/);
   await page.waitForSelector('.whbox', { timeout: 20000, state: 'attached' }).catch(async () => say('NO BOX', await page.evaluate(() => document.querySelector('#menu').innerHTML.slice(0, 600))));
   say('box', await page.evaluate(() => JSON.stringify(document.querySelector('.whbox')?.getBoundingClientRect())));
@@ -105,11 +111,12 @@ try {
   await shot(page, '1-open');
   const start = await read(page);
   // flick: the wheel scrolls it, nothing is picked
-  await page.mouse.move(width / 2, height / 2);
-  await page.mouse.wheel(0, 500);
-  await page.waitForTimeout(700);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.synthesizeScrollGesture', { x: width / 2, y: height / 2, yDistance: -420,
+    gestureSourceType: 'touch', speed: 900 });
+  await page.waitForTimeout(1200);
   const flicked = await read(page);
-  check('flick scrolls, picks nothing', flicked.top.includes('TAP A STACK')
+  check('flick scrolls, picks nothing, money and rack as they were', flicked.top.includes('TAP A STACK') && flicked.money === start.money && flicked.rack === start.rack
     && await page.evaluate(() => document.querySelector('.whbox').scrollTop > 200), flicked.top.slice(0, 60));
   await shot(page, '2-flicked');
   for (const name of ['DRY', 'WET', 'GRAVEL', 'DIRT', 'MUD', 'SAND', 'SNOW', 'MIXED']) {
@@ -222,7 +229,8 @@ try {
   check('turned: layout holds', (await problems(page)).length === 0, (await problems(page)).join('; '));
   await shot(page, 'a-turned');
   // back
-  await press(page, /BACK|◀/, '#menu .tpn.bot button');
+  await page.evaluate(() => { const all = document.querySelectorAll('#menu .tpn.bot button'); all[all.length - 1].click(); });
+  await page.waitForTimeout(800);
   await page.waitForTimeout(1500);
   const left = await page.evaluate(() => ({ box: document.querySelectorAll('.whbox').length,
     menu: document.querySelector('#menu')?.innerText.replace(/\s+/g, ' ').slice(0, 80) }));

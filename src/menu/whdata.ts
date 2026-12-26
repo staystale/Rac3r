@@ -101,7 +101,7 @@ export function layoutFloor(width: number): Layout {
   const wide = width > WIDE_FROM, wallLeft = wide ? WALL_LEFT_WIDE : WALL_LEFT_TALL;
   const out = { items: [] as Standing[], tapes: [] as Tape[] }, bays: BayPlace[] = [];
   const per = wide ? 2 : 1, span = Math.floor((width - WALL_RIGHT - wallLeft - 2) / per);
-  const cols = Math.floor((span - 2) / CELL);
+  const cols = Math.max(1, Math.floor((span - 2) / CELL));
   let top = ENTRANCE + 2;
   for (let first = 0; first < BAYS.length; first += per) {
     let end = top;

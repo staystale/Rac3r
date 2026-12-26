@@ -167,7 +167,8 @@ function showTiles(state: FloorState): void {
 /** Puts the picked stack's own canvas over its place and keeps it turning. */
 function placePick(state: FloorState): void {
   const { scale, device, pickCanvas } = state, picked = state.model().picked;
-  const spot = picked && standingOf(state.floor, picked);
+  const isSold = !!picked && picked.kind === 'used' && state.model().cage[picked.place].isSold;
+  const spot = picked && !isSold ? standingOf(state.floor, picked) : null;
   pickCanvas.hidden = !spot;
   cancelAnimationFrame(state.spin);
   if (!spot || !picked) return;
@@ -261,7 +262,11 @@ function scrollToArt(state: FloorState, art: number): void {
 
 /** @returns the layout's bay at this art row of the view's top */
 function bayAt(state: FloorState): string {
-  const probe = (state.box.scrollTop + state.box.clientHeight * 0.3) / state.scale.cssPerArt;
+  const { box, scale } = state;
+  // (at the very bottom the last bay cannot reach the top: the bottom of the view counts)
+  const isEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+  const probe = isEnd ? (box.scrollTop + box.clientHeight) / scale.cssPerArt - 30
+    : (box.scrollTop + box.clientHeight * 0.3) / scale.cssPerArt;
   let found = BAYS[0].id, best = -1;
   for (const bay of state.floor.bays) {
     if (bay.y - 4 <= probe && bay.y > best) {

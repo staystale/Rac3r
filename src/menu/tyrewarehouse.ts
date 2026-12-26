@@ -135,9 +135,12 @@ function paintBottom(warehouse: Warehouse): void {
     litConditions: BAYS.find((bay) => bay.id === bayNow(warehouse))!.buttons,
     brand: { words: brand ? brand.name : isTallNow() ? 'ALL BRANDS' : 'ALL',
       colour: brand ? brand.col : '#f6eee6' },
-    isUsedOpen: warehouse.picked?.kind === 'used', action: buyButton(warehouse) },
-  { condition: (condition) => jump(warehouse, condition), brand: (way) => stepBrand(warehouse, way),
-    used: () => openUsed(warehouse), buy: () => buy(warehouse), back: () => leave(warehouse) });
+    isUsedOpen: warehouse.picked?.kind === 'used', action: buyButton(warehouse),
+    car: { words: carWords(warehouse.carId),
+      isSwitchable: ownedModels(warehouse.save).length > 1 } },
+  { condition: (condition) => jump(warehouse, condition),
+    brand: (way) => stepBrand(warehouse, way), used: () => openUsed(warehouse),
+    car: () => switchCar(warehouse), buy: () => buy(warehouse), back: () => leave(warehouse) });
 }
 
 /** Puts the floor between the two bands. */

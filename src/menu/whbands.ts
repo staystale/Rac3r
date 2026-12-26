@@ -16,6 +16,7 @@ export interface WarehouseBottom {
   litConditions: string[];   // the class buttons lit: the bay in view
   brand: { words: string; colour: string };
   isUsedOpen: boolean;
+  car: { words: string; isSwitchable: boolean };   // landscape: the car button sits here
   action: { words: string; locked: boolean };
 }
 
@@ -24,6 +25,7 @@ export interface WarehouseCalls {
   condition: (id: string) => void;
   brand: (way: number) => void;
   used: () => void;
+  car: () => void;
   buy: () => void;
   back: () => void;
 }
@@ -43,6 +45,11 @@ export function paintWarehouseTop(menu: Menu, host: HTMLElement, model: TopModel
   host.style.gridTemplateColumns = !model.isTall && !model.entry ? '1fr' : '';
   const slot = host.querySelector('[data-slot="car"]');
   if (!slot) return;
+  if (!model.isTall) {
+    // (landscape: the head keeps one line; the car button is in the bottom band)
+    slot.remove();
+    return;
+  }
   slot.textContent = '';
   const button = addButton(menu, slot as HTMLElement,
     model.carName + (isCarSwitchable ? ' ▸' : ''), switchCar, 'car', !isCarSwitchable);
@@ -93,6 +100,11 @@ export function fillWarehouseBottom(menu: Menu, host: HTMLElement, view: Warehou
   addStepper(menu, brandBox, 'brand', { top: 'BRAND', words: view.brand.words,
     colour: view.brand.colour }, calls.brand);
   addButton(menu, row, 'USED TODAY', calls.used, 'usedbtn' + (view.isUsedOpen ? ' on' : ''));
+  if (!view.isTall) {
+    const car = addButton(menu, row, view.car.words + (view.car.isSwitchable ? ' ▸' : ''),
+      calls.car, 'carbtn', !view.car.isSwitchable);
+    car.setAttribute('aria-label', 'Car the tyres are for: ' + view.car.words);
+  }
   const actions = view.isTall ? addElement(host, 'div', '', 'row') : row;
   addButton(menu, actions, view.action.words, calls.buy, 'go', view.action.locked);
   const back = addButton(menu, actions, view.isTall ? '◀ BACK' : '◀', calls.back);
