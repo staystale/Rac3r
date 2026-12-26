@@ -27,9 +27,10 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   };
   const tap = async (label) => {
     const button = page.locator('#menu button', { hasText: label }).first();
-    await button.scrollIntoViewIfNeeded({ timeout: 30000 });
+    await button.waitFor({ state: 'attached', timeout: 60000 });
     const began = Date.now();
-    await button.click();
+    // (a tap by script: a loaded PC never lets the drawn button settle)
+    await button.evaluate((each) => { each.scrollIntoView({ block: 'center' }); each.click(); });
     await page.evaluate(() => new Promise((done) => setTimeout(done, 200)));
     console.log(name, String(label), 'answered in', Date.now() - began - 200, 'ms');
     await page.waitForTimeout(800);
@@ -44,24 +45,30 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   await tap(/^LOAD/);
   await words('2-loaded');
   const resume = page.locator('#menu button', { hasText: /CONTINUE|^PLAY|^GO/ }).first();
-  if (!await page.$('.hmenu') && await resume.count()) await resume.click();
+  if (!await page.$('.hmenu') && await resume.count()) await resume.evaluate((each) => each.click());
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 240000 });
   await page.waitForTimeout(5000);
   await words('3-home');
-  await tap(/^BUY CARS/);
+  await tap(/^EVENTS/);
+  await words('3b-events');
+  await tap(/^LICENCES/);
+  await words('3c-licences');
+  await tap(/BACK/);
+  await tap(/BACK/);
+  await tap(/BUY CARS/);
   await words('4-buycars');
   await tap(/FLOGGER/);
   await words('5-flogger');
-  const car = page.locator('#menu .fcard, #menu button', { hasText: /£/ }).first();
-  await car.click();
+  await page.locator('#menu .fcard, #menu .pane button', { hasText: /£/ }).first()
+    .evaluate((each) => each.click());
   await page.waitForTimeout(1200);
   await words('6-advert');
   const buy = page.locator('#menu button', { hasText: /^BUY/ }).first();
   if (await buy.count()) {
-    await buy.click();
+    await buy.evaluate((each) => each.click());
     await page.waitForTimeout(1500);
     const sure = page.locator('#menu button', { hasText: /^(YES|BUY)/ }).first();
-    if (await sure.count()) await sure.click();
+    if (await sure.count()) await sure.evaluate((each) => each.click());
     await page.waitForTimeout(3000);
   }
   await words('7-bought');
