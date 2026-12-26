@@ -137,11 +137,11 @@ const read = () => page.evaluate(async () => {
     simS: +(window.__game.t ?? 0).toFixed?.(0) };
 });
 // a sample every 30 s of the race's own time (the clock runs 24 game s a sim s, so 0.2 game hours),
-// whatever the PC's frame rate; at most 9 minutes of waiting
+// whatever the PC's frame rate; at most 18 minutes of waiting
 const hourNow = () => page.evaluate(async () => (await import('/src/world/clock.ts')).CLOCK.globalS / 3600);
 const startHour = await hourNow(), started = Date.now();
-for (let step = 0; step <= 12; step++) {
-  while (await hourNow() < startHour + step * 0.2 && Date.now() - started < 540000) {
+for (let step = 0; step <= 16; step++) {
+  while (await hourNow() < startHour + step * 0.2 && Date.now() - started < 1100000) {
     await page.waitForTimeout(500);
   }
   console.log('t+' + step * 30, 'sim s', JSON.stringify(await read()));
