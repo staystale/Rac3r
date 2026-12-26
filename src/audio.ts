@@ -167,6 +167,20 @@ function audioSession(): { type: string } | undefined {
 }
 
 /**
+ * The groups' and the race bus's gains now (tools).
+ * @param state the audio state
+ * @returns each gain by its group's name
+ */
+function groupGains(state: AudioState): Record<string, number> {
+  const gains: Record<string, number> = {};
+  if (state.groups) for (const [group, node] of Object.entries(state.groups)) {
+    gains[group] = node.gain.value;
+  }
+  if (state.raceBus) gains.raceBus = state.raceBus.gain.value;
+  return gains;
+}
+
+/**
  * The audio's state for the phone report.
  * @param state the audio state
  * @returns the facts (audiogroups.ts AudioFacts)
@@ -686,14 +700,7 @@ export function createAudio(enabled: boolean = true) {
     get rimLevels() { return rimDebug(); },
     get newSound() { return newSoundDebug(); },
     // the group gains (tools)
-    get groupGains() {
-      const gains: Record<string, number> = {};
-      if (state.groups) for (const [group, node] of Object.entries(state.groups)) {
-        gains[group] = node.gain.value;
-      }
-      if (state.raceBus) gains.raceBus = state.raceBus.gain.value;
-      return gains;
-    },
+    get groupGains() { return groupGains(state); },
     get masterGainNow() { return state.masterGain ? state.masterGain.gain.value : -1; },
   };
   registerSoundApi(api);
