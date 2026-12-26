@@ -45,8 +45,8 @@ function addTimeLines(box: HTMLElement, settled: Settlement): void {
   addCostLine(box, 'TIME · TARGET ' + clockText(settled.targetS), fmtTime(settled.timeS),
     settled.bonus > 0);
   const { grade, next, nextS } = gradeOf(settled.timeS, settled.targetS);
-  if (grade) addCostLine(box, 'GRADE' + (next ? ' · ' + next + ' UNDER '
-    + clockText(Math.floor(nextS)) : ''), grade, settled.bonus > 0);
+  if (grade) addCostLine(box, 'GRADE' + (next ? ' · BEAT '
+    + clockText(Math.floor(nextS)) + ' FOR ' + next : ''), grade, settled.bonus > 0);
   if (settled.bonus > 0) addCostLine(box, 'TIME BONUS', '+' + pounds(settled.bonus), true);
 }
 

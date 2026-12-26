@@ -122,7 +122,8 @@ function paintTop(warehouse: Warehouse): void {
   const fit = entry ? fitOf(warehouse, entry.tyre) : null;
   const bay = BAYS.find((each) => each.id === bayNow(warehouse))!;
   const count = warehouse.floor.layout().items.filter((item) => item.bay === bay.id).length;
-  const note = warehouse.bought ? { words: warehouse.bought, isBad: false }
+  const note = warehouse.bought ? { words: warehouse.bought, isBad: false,
+    isGood: true }
     : !fit || fit.kind === 'fits' ? undefined : fit.kind === 'none'
     ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
     : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
