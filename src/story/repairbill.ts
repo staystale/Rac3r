@@ -12,9 +12,9 @@ export const HURT_STATS: StatName[] = ['engine', 'body', 'suspension', 'quality'
 // the share of a part's upgrade price a wrecked part costs (agreed)
 export const REPAIR_SHARE = 0.4;
 // a wrecked stock part costs this share of the car's value (the owner's), never under BASE_PART_GBP
-// pounds; what a car is worth above VALUE_FULL pounds counts at the lower share, so one smashed
-// front stays near or under the first prize of the events the dear cars race in
-const VALUE_SHARE = 0.06, VALUE_FULL = 24000, VALUE_SHARE_ABOVE = 0.01;
+// pounds; only above VALUE_FULL pounds (the works race cars, worth millions) the rest counts at
+// the lower share, as one smashed front would else cost more than the top prize of the career
+const VALUE_SHARE = 0.06, VALUE_FULL = 250000, VALUE_SHARE_ABOVE = 0.005;
 export const BASE_PART_GBP = 20;
 // pounds: the least any damage costs, and the summed hurt (0-4) that counts as damage
 const LEAST_BILL_GBP = 5, HURT_SHOWS = 0.01;
