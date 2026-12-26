@@ -386,7 +386,7 @@ const BANDS = new Map<CarClass, SeriesBand>();
  * @param carClass the series
  * @returns the band
  */
-function bandOfClass(carClass: CarClass): SeriesBand {
+export function bandOfClass(carClass: CarClass): SeriesBand {
   let band = BANDS.get(carClass);
   if (band) return band;
   band = bandOf(carClass.cars, carClass.builds || []);

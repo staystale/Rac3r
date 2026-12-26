@@ -21,6 +21,7 @@ import { rampTune } from '../story/careerramp.ts';
 import { kindDialsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
+import { heatOf, rivalDialsOfField } from '../story/rivalmix2.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
@@ -131,10 +132,12 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
     (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100), !!front)
     : streetTune(diff, dealt);
   // (the up-the-ladder rows deal their mix whatever ?eventmix says; today's events do not)
-  const kinds: (KindDials | null)[] = FIX.eventmix || event.ladder
-    ? kindDialsOfField(event.mix, event.rivals, seed) : [];
-  // (?frontrunners: these drivers ride the chosen difficulty itself)
-  front?.slots.forEach((slot) => { kinds[slot] = { ceiling: frontClimbAt(dealt) }; });
+  const kinds: (KindDials | null)[] = FIX.rivalmix2 ? rivalDialsOfField(event, dealt, seed)
+    : FIX.eventmix || event.ladder ? kindDialsOfField(event.mix, event.rivals, seed) : [];
+  // (?frontrunners: these drivers ride the chosen difficulty itself; ?rivalmix2: and the heat)
+  front?.slots.forEach((slot) => {
+    kinds[slot] = { ceiling: frontClimbAt(dealt), ...(FIX.rivalmix2 ? heatOf(event, dealt) : {}) };
+  });
   return kinds.length ? { ...tune, kinds } : tune;
 }
 
@@ -177,7 +180,8 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   const rules = roundRules(event, venue, record.season, round, record.dealt);
   const slot = rules.gridSlot as number | undefined;
-  const front = FIX.frontrunners ? frontOf(event, record.season, slot) : null;
+  const front = FIX.frontrunners ? frontOf(event, record.season, slot,
+    FIX.rivalmix2 ? record.dealt : undefined) : null;
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,

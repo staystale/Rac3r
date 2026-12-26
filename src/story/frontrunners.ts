@@ -7,7 +7,9 @@
 // The rest ride the climb (story/careerramp.ts CLIMB), in cars drawn up to the usual rivals' top.
 // The same drivers for the whole season: places and models are drawn from the event and season.
 import type { AiFront } from '../game/aiupgrades.ts';
-import { poolOf, kwPerTonneOf, specOf } from './events.ts';
+import { bandClassesOf, poolOf, kwPerTonneOf, specOf } from './events.ts';
+import { bandOfClass } from '../carclass.ts';
+import { frontStepsAt } from './rivalmix2.ts';
 import type { StoryEvent } from './events.ts';
 import { dealSeedOf } from './eventrun.ts';
 import { climbShare } from './careerramp.ts';
@@ -53,9 +55,12 @@ export const frontCountOf = (count: number): number => (count < 5 ? 1 : count < 
  * @param season the season
  * @param playerSlot your start slot when the grid is dealt by rep (0 = pole): when you start in the
  * front third the front runners take the slots round you; further back they stay where dealt
+ * @param moreAtRep the rep (?rivalmix2): a folk race's front runners are upgraded road cars, and
+ * every front runner has the extra SUSPENSION and DRIVETRAIN levels of that rep
  * @returns the places, models and levels, or null for an event with no field
  */
-export function frontOf(event: StoryEvent, season: number, playerSlot?: number): AiFront | null {
+export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
+  moreAtRep?: number): AiFront | null {
   if (!event.rivals) return null;
   const seed = dealSeedOf(event.id, season, 0);
   let state = (seed * 48271 + 11) % 2147483647 || 1;
@@ -71,8 +76,11 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number):
   const ranked = poolOf(event).slice().sort((one, two) => (kwPerTonneOf(two) ?? 0)
     - (kwPerTonneOf(one) ?? 0));
   const quick = ranked.slice(0, Math.max(1, Math.ceil(ranked.length / 3)));
-  const spec = specOf(event);
+  const spec = specOf(event), more = moreAtRep !== undefined;
+  const folk = more && event.roadCars ? bandClassesOf(event)[0] : undefined;
   return { slots, quick, pick: slots.map(() => Math.floor(rnd() * 1000)),
+    ...(more ? { steps: frontStepsAt(moreAtRep) } : {}),
+    ...(folk ? { bandHigh: bandOfClass(folk).high } : {}),
     ...(spec ? { engine: spec.engine.top, body: spec.body.top, restEngine: spec.engine.aiTop,
       restBody: spec.body.aiTop } : {}) };
 }
