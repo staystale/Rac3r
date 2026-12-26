@@ -22,7 +22,7 @@ console.log('NO CUP OF THEIR OWN (fall back to the type cup):', all.filter((even
 const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
 const BASE = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'storypaint hwbonus homeclock worldweather trophyset').split(' ').map((name) => '&' + name + '=1')
-  .join('') + '&menu=1&loadscreen=0' + extraQuery();
+  .join('') + '&menu=1&touch=1&guide=0&loadscreen=0&noaudio=1' + extraQuery();
 const done = (places, top) => ({ season: 1, paid: true, dealt: 30, places, pts: places.map(() => 5),
   best: places, bonus: true, rv: [], top, last: top });
 function saveWith(count) {
@@ -68,97 +68,151 @@ const stats = (gaps) => { const sorted = [...gaps].sort((a, b) => a - b);
   return 'mean ' + (gaps.reduce((s, g) => s + g, 0) / gaps.length).toFixed(2) + ' ms, p95 '
     + sorted[Math.floor(sorted.length * 0.95)].toFixed(1) + ' ms, n ' + gaps.length; };
 const FULL = all.length;
+const shotBoth = async (page, name) => {
+  for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: OUT + name + '-' + tag + '.png' });
+  }
+  await page.setViewportSize(UP);
+  await page.waitForTimeout(600);
+};
+const click = async (page, words, wait = 1200) => {
+  await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000, noWaitAfter: true });
+  await page.waitForTimeout(wait);
+};
+const heading = (page) => page.evaluate(() => document.querySelector('#menu h2')?.innerText ?? '(none)');
+// the home with 0, 1, 12 and every trophy outside, both sizes
 for (const count of [0, 1, 12, FULL]) {
   for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
     const { page, context } = await open(size, count);
     await page.screenshot({ path: OUT + 'home-' + count + '-' + tag + '.png' });
     if (count === FULL) {
-      const spots = await page.evaluate(() => [...document.querySelectorAll('.htap')]
-        .map((el) => el.hidden ? 'hidden' : el.getAttribute('aria-label') + ' ' + Math.round(el.getBoundingClientRect().left) + ',' + Math.round(el.getBoundingClientRect().top) + ' ' + Math.round(el.getBoundingClientRect().width) + 'x' + Math.round(el.getBoundingClientRect().height)));
-      console.log('TAPS', tag, spots.join(' | '));
+      const zones = await page.evaluate(() => [...document.querySelectorAll('.htap')].map((el) => (el.hidden ? 'hidden' : el.getAttribute('aria-label') + ' ' + Math.round(el.getBoundingClientRect().left) + ',' + Math.round(el.getBoundingClientRect().top) + ' ' + Math.round(el.getBoundingClientRect().width) + 'x' + Math.round(el.getBoundingClientRect().height))));
+      console.log('TAP ZONES', tag, zones.join(' | '));
     }
     await context.close();
   }
 }
-// the lawn close up (3 device pixels to one) with all of them
-{
-  const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true,
-    deviceScaleFactor: 3 });
-  await context.addInitScript((arg) => {
-    localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
-    localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
-  }, saveWith(FULL));
-  const page = await context.newPage();
-  page.on('pageerror', (err) => errors.push(String(err)));
-  await page.goto(`${server.url}/?touch=1${BASE}&trophyhome=1&night=0`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
-  await page.waitForTimeout(2500);
-  await page.locator('#menu button:visible', { hasText: /^STORY$/ }).first().click();
-  await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 400000 });
-  await page.waitForTimeout(4000);
-  await page.screenshot({ path: OUT + 'home-full-sharp-up.png' });
-  await context.close();
-}
-// MORE, the tap on the house, the room
+// MORE at both sizes: the rows and whether they fit; SETTINGS and back; ACCOLADES and back
 {
   const { page, context } = await open(UP, 6);
-  await page.locator('#menu button:visible', { hasText: /^MORE/ }).first().click();
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: OUT + 'more-up.png' });
-  await page.setViewportSize(WIDE);
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: OUT + 'more-wide.png' });
-  console.log('MORE buttons (844x390):', await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 16) + ' ' + Math.round(b.getBoundingClientRect().top) + '-' + Math.round(b.getBoundingClientRect().bottom)).join(' | ')));
-  await page.setViewportSize(UP);
-  await page.waitForTimeout(600);
-  console.log('MORE buttons (390x660):', await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 16) + ' ' + Math.round(b.getBoundingClientRect().top) + '-' + Math.round(b.getBoundingClientRect().bottom)).join(' | ')));
-  await page.locator('#menu button:visible', { hasText: /^SETTINGS/ }).first().click();
-  await page.waitForTimeout(1000);
+  await click(page, /^MORE/);
+  const rows = () => page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 14) + ' ' + Math.round(b.getBoundingClientRect().top) + '-' + Math.round(b.getBoundingClientRect().bottom)).join(' | '));
+  console.log('MORE 390x660:', await rows());
+  await shotBoth(page, 'more');
+  await page.setViewportSize(WIDE); await page.waitForTimeout(800);
+  console.log('MORE 844x390:', await rows(), '| scrolls:', await page.evaluate(() => { const box = document.querySelector('#menu .pane'); return box ? box.scrollHeight > box.clientHeight : 'no pane'; }));
+  await page.setViewportSize(UP); await page.waitForTimeout(600);
+  await click(page, /^SETTINGS/);
+  console.log('SETTINGS heading:', await heading(page));
   await page.screenshot({ path: OUT + 'more-settings-up.png' });
-  await page.locator('#menu button:visible', { hasText: /^BACK/ }).first().click();
-  await page.waitForTimeout(1000);
-  await page.locator('#menu button:visible', { hasText: /^ACCOLADES/ }).first().click();
-  await page.waitForTimeout(1000);
-  await page.screenshot({ path: OUT + 'more-room-up.png' });
-  await page.locator('#menu button:visible', { hasText: /BACK/ }).last().click();
-  await page.waitForTimeout(1000);
-  console.log('BACK from the room lands on:', await page.evaluate(() => document.querySelector('#menu h2')?.innerText));
+  await click(page, /^BACK/);
+  console.log('BACK from SETTINGS lands on:', await heading(page));
   await context.close();
 }
-{
-  const { page, context } = await open(UP, FULL);
-  const taps = await page.evaluate(() => [...document.querySelectorAll('.htap')].map((el) => ({ label: el.getAttribute('aria-label'), hidden: el.hidden })));
-  console.log('TAP ZONES:', JSON.stringify(taps));
-  const house = page.locator('.htap[aria-label="Trophy room"]');
-  if (await house.count() && await house.first().isVisible()) {
-    await house.first().click({ noWaitAfter: true });
-    await page.waitForTimeout(1200);
-    console.log('HOUSE TAP OPENS:', await page.evaluate(() => document.querySelector('#menu h2')?.innerText));
-    await page.screenshot({ path: OUT + 'house-tap-room.png' });
-  } else console.log('HOUSE TAP not visible');
-  await context.close();
-}
-// the moment: a 1st, a 3rd and a diamond, as ACCEPT of a last round shows them
-{
-  const { page, context } = await open(UP, 0);
-  for (const [name, id, place, isDiamond] of [['first', 'cheap-hatch-cup', 1, false], ['third', 'van-cup', 3, false], ['diamond', 'sheep-stages', 1, true]]) {
-    await page.evaluate(async ([eventId, rank, dia]) => {
-      const present = await import('/src/menu/trophypresent.ts');
-      present.presentTrophy({ root: document.getElementById('menu'), openedAt: 0 }, eventId, rank, dia, () => {});
-    }, [id, place, isDiamond]);
-    await page.waitForTimeout(1500);
-    for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
-      await page.setViewportSize(size);
-      await page.waitForTimeout(700);
-      await page.screenshot({ path: OUT + 'moment-' + name + '-' + tag + '.png' });
-    }
-    await page.setViewportSize(UP);
+// ACCOLADES, the grid: 16 won and 4 won, both sizes, scrolled, a tap and a second tap
+for (const won of [16, 4]) {
+  const { page, context } = await open(UP, won);
+  await click(page, /^MORE/);
+  await click(page, /^ACCOLADES/);
+  console.log('ACCOLADES (' + won + ' won) heading:', await heading(page));
+  await shotBoth(page, 'accolades-' + won);
+  const info = await page.evaluate(() => { const pane = document.querySelector('#menu .pane'); const cells = [...document.querySelectorAll('#menu .pane > div > div')]; return { scroll: pane ? pane.scrollHeight + '/' + pane.clientHeight : 'none', cells: cells.length }; });
+  console.log('GRID (' + won + ' won):', JSON.stringify(info));
+  if (won === 16) {
+    await page.evaluate(() => { const pane = document.querySelector('#menu .pane'); if (pane) pane.scrollTop = pane.scrollHeight; });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: OUT + 'accolades-16-scrolled-up.png' });
+    await page.evaluate(() => { const pane = document.querySelector('#menu .pane'); if (pane) pane.scrollTop = 0; });
+    const cell = page.locator('#menu .pane > div > div').nth(1);
+    await cell.click({ noWaitAfter: true }); await page.waitForTimeout(600);
+    await page.screenshot({ path: OUT + 'accolades-16-tapped-up.png' });
+    await cell.click({ noWaitAfter: true }); await page.waitForTimeout(1200);
+    console.log('SECOND TAP opens:', await heading(page));
+    await page.screenshot({ path: OUT + 'accolades-16-card-up.png' });
+    await click(page, /BACK/);
+    console.log('BACK from the card lands on:', await heading(page));
+    await click(page, /BACK/);
+    console.log('BACK from ACCOLADES lands on:', await heading(page));
   }
   await context.close();
 }
-// frame cost at home: the full set against the switch off (the same save)
-for (const [name, extra] of [['switch off', ''], ['full set', '&trophyhome=1'], ['switch off', ''],
-  ['full set', '&trophyhome=1']]) {
+// tapping the house: the room (scroll, tap a trophy, BACK), and whether every plaque holds its whole name
+const overflow = (page) => page.evaluate(() => { const plaques = [...document.querySelectorAll('#menu .pane div')].filter((el) => el.style.position === 'absolute' && el.style.height && el.style.fontSize === '11px'); const cut = plaques.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map((el) => el.innerText); return { plaques: plaques.length, cut }; });
+{
+  const { page, context } = await open(UP, FULL);
+  const house = page.locator('.htap[aria-label="Trophy room"]');
+  console.log('HOUSE tap visible:', await house.count() ? await house.first().isVisible() : 'none');
+  await house.first().click({ noWaitAfter: true });
+  await page.waitForTimeout(1500);
+  console.log('HOUSE TAP opens:', await page.evaluate(() => document.querySelector('#menu .pane')?.innerText.split('\n')[0]));
+  await shotBoth(page, 'room-caravan');
+  console.log('PLAQUES (caravan, 390x660):', JSON.stringify(await overflow(page)));
+  await page.evaluate(() => { const pane = document.querySelector('#menu .pane'); pane.scrollTop = pane.scrollHeight; });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: OUT + 'room-caravan-scrolled-up.png' });
+  console.log('SCROLL:', await page.evaluate(() => { const pane = document.querySelector('#menu .pane'); return pane.scrollTop + ' of ' + pane.scrollHeight + ' (view ' + pane.clientHeight + ')'; }));
+  await page.evaluate(() => { document.querySelector('#menu .pane').scrollTop = 0; });
+  await page.waitForTimeout(400);
+  await page.locator('#menu .pane canvas').nth(1).click({ noWaitAfter: true });
+  await page.waitForTimeout(1200);
+  console.log('TROPHY TAP opens:', await heading(page));
+  await page.screenshot({ path: OUT + 'room-trophy-card-up.png' });
+  await click(page, /BACK/);
+  console.log('BACK from the card lands on:', await page.evaluate(() => document.querySelector('#menu .pane')?.innerText.split('\n')[0]));
+  await click(page, /BACK/);
+  console.log('BACK from the room lands on the hub:', await page.evaluate(() => !!document.querySelector('.hmenu')));
+  await context.close();
+}
+// every home's room in the real browser, 390x660 and 844x390: whole names, page errors
+{
+  const { page, context } = await open(UP, FULL);
+  for (const id of ['caravan', 'flat', 'terrace', 'semi', 'detached', 'mansion', 'carstle']) {
+    await page.evaluate(async (home) => {
+      history.replaceState(null, '', location.pathname + location.search.replace(/&room=[^&]*/g, '') + '&room=' + home);
+      const mod = await import('/src/menu/trophyroom.ts');
+      mod.showTrophyRoom(window.__game.menu, () => {});
+    }, id);
+    await page.waitForTimeout(900);
+    await shotBoth(page, 'room-' + id);
+    console.log('ROOM ' + id + ' plaques cut:', JSON.stringify(await overflow(page)));
+  }
+  await context.close();
+}
+// the moment: a 1st, a 3rd and a diamond as the card, then the rule: a better place shows, the same does not
+{
+  const { page, context } = await open(UP, 0);
+  for (const [name, id, rank, isDiamond] of [['first', 'cheap-hatch-cup', 1, false], ['third', 'van-cup', 3, false], ['diamond', 'sheep-stages', 1, true]]) {
+    await page.evaluate(async ([eventId, place, dia]) => {
+      const present = await import('/src/menu/trophypresent.ts');
+      present.presentTrophy({ root: document.getElementById('menu'), openedAt: 0 }, eventId, place, dia, () => {});
+    }, [id, rank, isDiamond]);
+    await page.waitForTimeout(1500);
+    await shotBoth(page, 'moment-' + name);
+  }
+  const verdict = await page.evaluate(async () => {
+    const home = await import('/src/menu/trophyhome.ts'), store = await import('/src/story/store.ts');
+    const save = store.storyStore().save, id = 'cheap-hatch-cup';
+    const run = (before) => new Promise((resolve) => {
+      let shown = false;
+      home.presentNewBest({ root: document.getElementById('menu'), openedAt: 0 }, id, before, () => resolve(shown ? 'shown then closed' : 'straight on'));
+      shown = !!document.querySelector('#menu button');
+      if (shown) [...document.querySelectorAll('#menu button')].find((b) => /CONTINUE/.test(b.innerText))?.click();
+    });
+    const rec = (top, last) => { save.events = { [id]: { season: 1, paid: true, dealt: 30, places: [last, last, last, last], pts: [5, 5, 5, 5], best: [last, last, last, last], bonus: true, rv: [], top, last } }; };
+    const out = {};
+    rec(3, 3); out['3rd, best before none'] = await run({ top: 0, hadDiamond: false });
+    rec(1, 1); out['1st, best before 3rd'] = await run({ top: 3, hadDiamond: false });
+    rec(1, 1); out['1st again, best before 1st'] = await run({ top: 1, hadDiamond: false });
+    rec(3, 3); out['3rd, best before 1st'] = await run({ top: 1, hadDiamond: false });
+    return out;
+  });
+  console.log('NEW BEST RULE:', JSON.stringify(verdict));
+  await context.close();
+}
+// frame cost at home: the full set against the switch off (the same save, twice each)
+for (const [name, extra] of [['switch off', ''], ['full set', '&trophyhome=1'], ['switch off', ''], ['full set', '&trophyhome=1']]) {
   const { page, context } = await open(UP, FULL, extra);
   console.log('FRAMES ' + name + ':', stats(await frames(page)));
   await context.close();
