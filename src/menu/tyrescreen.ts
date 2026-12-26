@@ -17,7 +17,7 @@ import { homeLineup, switchHomeCar } from './storycars.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
 import { fillBottom } from './tyrebottom.ts';
 import { topBandHtml } from './tyrebars.ts';
-import { baseEntries, brandsOf, narrow } from './tyredata.ts';
+import { baseEntries, brandsOf, narrow, onTheCar } from './tyredata.ts';
 import { addFlickerLayer } from './tyreflicker.ts';
 import { FLOOR_PAGE, paintTestFloor } from './tyrefloor.ts';
 import { createStoryMiddle } from './tyremiddle.ts';
@@ -124,7 +124,8 @@ function paintTop(screen: Screen, list: TyreEntry[]): void {
     fits: !entry || tyreFits(tyreOf(entry.tyre), car), price: priceHere(screen, entry),
     isSold: !!entry && screen.mode === 'used'
       && boughtToday(screen.save!, storyDay()).includes(entry.place!),
-    isTall: isTallNow(), hasShop: canBuyTyres(screen.save) });
+    isTall: isTallNow(), hasShop: canBuyTyres(screen.save),
+    onCar: screen.save ? onTheCar(screen.carId, screen.save, {}) : undefined });
 }
 
 /** The Story middle: the stacks for the list, the frame, the flicker for the pick. */
