@@ -5,7 +5,7 @@
 //   node tools/scratch/n28-ardsperf.mjs
 import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
-const { makeCar, step, reset, PHYSICS_STEP_SECONDS: DT } = await import('../../src/vehicle.ts');
+const { makeCar, tyreGrip, step, reset, PHYSICS_STEP_SECONDS: DT } = await import('../../src/vehicle.ts');
 const { SURFACES } = await import('../../src/lab.ts');
 const { applyTyre, ROSTER, TYRES, tyreFits } = await import('../../src/cars.ts');
 const { STAT_NAMES, levelMods, stockLevels } = await import('../../src/carlevels.ts');
@@ -14,7 +14,7 @@ const { ARDS_LEGS } = await import('../../src/missions/ardsdata.ts');
 const make = (id, levels, tyre) => {
   const car = makeCar(id);
   car.spec = { ...car.spec };
-  applyTyre(car.spec, tyre);
+  applyTyre(car.spec, tyre, true);
   Object.assign(car.mods, levelMods(id, levels));
   Object.assign(car.spec, levelSpecOf(id, levels));
   reset(car, 0, 0, 0);
@@ -64,11 +64,11 @@ function slide(fresh) {
 }
 for (const leg of ARDS_LEGS) {
   const row = ROSTER.find((each) => each.id === leg.car);
-  if (leg.tyre && !tyreFits(TYRES.find((tyre) => tyre.id === leg.tyre), row)) console.log('TYRE DOES NOT FIT', leg.car, leg.tyre);
+  if (!tyreFits(TYRES.find((tyre) => tyre.id === leg.tyre), row)) console.log('lent only, not sold for it:', leg.car, leg.tyre);
   const first = ['tarmac-rally', 'road-sport', ''][ARDS_LEGS.indexOf(leg)];
   for (const [name, levels, tyre] of [['stock', stockLevels(leg.car), ''], ['first plan', leg.levels, first], ['lent', leg.levels, leg.tyre]]) {
     const fresh = () => make(leg.car, levels, tyre), s = straight(fresh), d = slide(fresh);
-    console.log(`PERF ${leg.car} ${name} ${STAT_NAMES.map((stat) => levels[stat]).join('/')} ${tyre || 'factory'}: 0-100 ${s.t100?.toFixed(1)} s, top ${s.top.toFixed(0)} km/h, 100-0 ${s.brake.toFixed(0)} m, corner ${corner(fresh, 16.7).toFixed(2)} g at 60, ${corner(fresh, 30).toFixed(2)} g at 108, slide held ${d.best.toFixed(1)} s (at ${d.kmh.toFixed(0)} km/h)`);
+    console.log(`PERF ${leg.car} ${name} ${STAT_NAMES.map((stat) => levels[stat]).join('/')} ${tyre || 'factory'}: 0-100 ${s.t100?.toFixed(1)} s, top ${s.top.toFixed(0)} km/h, 100-0 ${s.brake.toFixed(0)} m, corner ${corner(fresh, 16.7).toFixed(2)} g at 60, ${corner(fresh, 30).toFixed(2)} g at 108, ${name === 'stock' ? '' : `tyres at 50 C ${tyreGrip(50, fresh().spec).toFixed(3)}, 75 C ${tyreGrip(75, fresh().spec).toFixed(3)} of their best, `}slide held ${d.best.toFixed(1)} s (at ${d.kmh.toFixed(0)} km/h)`);
   }
 }
 // (the first plan's tyres, on the same levels: its laps)

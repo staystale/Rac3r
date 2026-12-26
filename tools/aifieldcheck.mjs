@@ -2,7 +2,7 @@
 // per car its persona, laps done, best lap; for the field: contact-seconds (time any pair is touching), contact EVENTS (new touches),
 // overtakes (order changes on track), stuck resets, seconds off the road. Difficulty and seed decide the mix.
 // node tools/aifieldcheck.mjs [level] [car] [diff 0-4] [n 1-6] [seed] [laps]
-// LEVELS=engine,body,suspension,drivetrain,quality TYRE=id: every car at those upgrade levels and on that tyre, fitted as the game's launch does
+// LEVELS=engine,body,suspension,drivetrain,quality TYRE=id: every car at those upgrade levels and on that tyre, fitted as the game's launch does a mission's lent car
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
 import { lapReadOf } from './lib/lapread.mjs';
@@ -29,7 +29,7 @@ const LENT = process.env.LEVELS ? Object.fromEntries(process.env.LEVELS.split(',
 const field = [];
 for (let i = 0; i < N; i++) {
   const car = makeCar(carId); car.spec = { ...car.spec, id: carId + '#' + (i + 1) };
-  if (process.env.TYRE) applyTyre(car.spec, process.env.TYRE);
+  if (process.env.TYRE) applyTyre(car.spec, process.env.TYRE, true);
   if (LENT) { Object.assign(car.mods, levelMods(carId, LENT)); Object.assign(car.spec, levelSpecOf(carId, LENT)); }
   // GRID=new: the 2026-10-05 main.ts gridPos (7 m per slot, columns +-3.2 m, counted back from the spawn); default = the old layout
   const NEW = process.env.GRID === 'new', lat = Math.max(1.6, Math.min(3.2, sub.width / 2 - 1.8));

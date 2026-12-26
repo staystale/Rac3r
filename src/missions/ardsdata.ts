@@ -4,7 +4,7 @@
 // fails the lap, a lap over the target fails it, retries are free. The car is lent (a test drive:
 // nothing kept, no damage billed), and well upgraded (owner 12-26: quite upgraded, noticeably
 // quick, easy to drift; race tyres, ready to go fast): `levels` and `tyre` are what it is lent
-// with, the raciest set its class and rims take, off its blankets (game/opentrack.ts). The levels
+// with, race tyres off their blankets (game/opentrack.ts). The levels
 // stay inside the car's own road class (carclass.ts: the WRZ at ENGINE 9 would meet WRC cars in the
 // traffic).
 //
@@ -21,7 +21,9 @@ import type { Mission } from './types.ts';
 export interface ArdsLeg {
   id: string; levelId: string; name: string; car: string; carName: string;
   levels: CarLevels;   // the lent car's upgrades
-  tyre: string;   // the set it is lent on (cars.ts TYRES; '': its own set, all that fits the 911)
+  // the set it is lent on (cars.ts TYRES), the shop's fit rule aside: neither the WRZ's nor the
+  // 911's race set can be bought for it, or worn by a rival (cars.ts applyTyre isLent)
+  tyre: string;
   // the levels the test's other cars get over their stock, ENGINE, SUSPENSION and DRIVETRAIN each,
   // so they keep pace with the lent car (owner 12-26: speed cars up to match)
   trafficSteps: number;
@@ -33,7 +35,7 @@ export interface ArdsLeg {
 /** The three circuits, in the list's order (they may be driven in any order). */
 export const ARDS_LEGS: ArdsLeg[] = [
   { id: ARDS_PARTS[0], levelId: 'brands-snatch-indy', name: 'BRANDS SNATCH INDY', car: 'wrz-awd',
-    carName: 'SUBAROO WRZ', tyre: 'ms-sporty',
+    carName: 'SUBAROO WRZ', tyre: 'semi-slick',
     levels: { engine: 8, body: 6, suspension: 7, drivetrain: 7, quality: 8 }, trafficSteps: 3,
     meanBestS: 42.52, targetS: 48.9,
     rawLapsS: [42.2, 42.6, 42.6, 41.7, 42.9, 42.1, 42.4, 43, 42, 42.8, 43.2, 42.7] },
@@ -43,7 +45,7 @@ export const ARDS_LEGS: ArdsLeg[] = [
     meanBestS: 60.47, targetS: 69.5,
     rawLapsS: [60.4, 60.9, 60.4, 59.8, 59.9, 59.6, 60.5, 60.6, 60.8, 60.9, 60.7, 61.1] },
   { id: ARDS_PARTS[2], levelId: 'thruston', name: 'THRUSTON', car: 'porch-911-992',
-    carName: 'PORCH 911', tyre: '',
+    carName: 'PORCH 911', tyre: 'gt3-slick',
     levels: { engine: 8, body: 6, suspension: 8, drivetrain: 7, quality: 8 }, trafficSteps: 2,
     meanBestS: 66.34, targetS: 76.3,
     rawLapsS: [65.7, 67.1, 65.8, 66, 66.6, 66.4, 67.1, 65.9, 65.8, 66.6, 66.8, 66.3] },
