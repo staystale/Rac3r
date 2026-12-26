@@ -52,7 +52,8 @@ const snapshot = () => page.evaluate(async () => {
   return JSON.stringify({ mode: sh.mode, clock: +eng.missionSeconds().toFixed(1), lesson: les ? +les.t.toFixed(1) : null,
     fail: les && les.fail && les.fail.key, guide: !!sh.guide.active, rules: sh.rulesPending || null,
     fly: !!(sh.renderer && sh.renderer.flying), paused: !!sh.paused, speed: +Math.hypot(car.vx, car.vy).toFixed(1),
-    x: +car.x.toFixed(0), y: +car.y.toFixed(0) });
+    x: +car.x.toFixed(0), y: +car.y.toFixed(0),
+    tyre: car.spec.tyre ? car.spec.tyre.id : null, engineLevel: car.levels ? car.levels.engine : null });
 });
 const RESTART = { x: 47, y: 28 };
 const guideNow = () => page.evaluate(async () => {
@@ -113,7 +114,7 @@ async function oneSet(name, launch) {
   const up = await waitGuide(90000);
   await shot(name + '-goal-start');
   const a1 = JSON.parse(await snapshot());
-  console.log(name, 'START: cards up', !!up, '|', await deckTitles(), '| clock', a1.clock, '/ lesson', a1.lesson);
+  console.log(name, 'START: cards up', !!up, '|', await deckTitles(), '| clock', a1.clock, '/ lesson', a1.lesson, '| car tyre', a1.tyre, 'engine level', a1.engineLevel);
   await page.waitForTimeout(3000);
   const a2 = JSON.parse(await snapshot());
   const taps = await closeAll();
