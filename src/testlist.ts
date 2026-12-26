@@ -421,7 +421,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'throttle, ease back on, pass a slower car, a rare "nice and smooth". Fail a lap: he '
       + 'names the rule at once, and the sheet shows the same words. He is relaxed and dry: the '
       + 'advice first, then the joke. Fail a driving lesson or the test too: the teacher and the '
-      + 'examiner now say why.',
+      + 'examiner now say why. Stop a little short of the box or just past it in the first '
+      + 'driving lesson: the teacher says what to do next.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on, a joke '
       + 'that hides the advice or grates, the same joke twice running.' },
