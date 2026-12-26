@@ -1,0 +1,74 @@
+// world/levels/homes/scene.ts - A HOME SCENE (?storyhub; docs/specs/home-scenes.md): everything one
+// Story home needs as data - its road, ground, buildings, yard, rack and the view the hub holds -
+// and the accessors the hub reads the current home's numbers through. One builder
+// (homes/build.ts) turns any scene into the level; the caravan park (caravan.ts) and the flat
+// (flat.ts) are the two scenes so far. Metres, y down, nose east (heading 0).
+import { startHome } from '../../../story/homes.ts';
+import type { Yard } from '../../../story/yardpark.ts';
+import type { Bay } from '../../bays.ts';
+import type { Barrier, Bump, Cover, Paint, Point, Prop, Rect, Zone } from '../../types.ts';
+import { caravanScene } from './caravan.ts';
+
+/** The exit road: it leaves the home's road at (fromX, y) and runs east, widthM wide. */
+export interface HomeExit { fromX: number; y: number; widthM: number }
+
+/** The view the hub holds: its centre (m) and the least ground it shows across and down (m). */
+export interface HomeView { x: number; y: number; wantW: number; wantH: number }
+
+/** One home as data. */
+export interface HomeScene {
+  /** the HOMES id this scene is (story/homes.ts) */
+  id: string;
+  /** the level's id (story/homes.ts homeLevelId) */
+  levelId: string;
+  /** the home's own road (a closed loop, clockwise): its centre line and width */
+  road: { pts: () => Point[]; widthM: number };
+  exit: HomeExit;
+  /** the park's own lawn when the countryside's fields come up to it (?flyfields) */
+  floor: Rect;
+  zones: () => Zone[];
+  paint: () => Paint[];
+  covers: Cover[];
+  bumps: () => Bump[];
+  props: () => Prop[];
+  barriers: () => Barrier[];
+  lamps: () => Prop[];
+  bays: () => Bay[];
+  /** bush spots of its hedges */
+  hedge: () => Point[];
+  /** where the player's vehicle stands: its nose end (x) and its middle line (y) */
+  stand: { noseX: number; y: number };
+  view: HomeView;
+  /** the yard the cars outside stand in */
+  yard: () => Yard;
+  /** true: a rig standing at home lies in the yard's first row (the cars park beyond its tail) */
+  isRigInRow: boolean;
+  /** the stacks of a rack of this many sets, m, in rack order */
+  rack: (count: number) => Point[];
+}
+
+/** Every scene, by the HOMES id. */
+const SCENES: Record<string, HomeScene> = { caravan: caravanScene };
+
+/**
+ * The scene of a home.
+ * @param homeId the HOMES id
+ * @returns its scene (the caravan's when there is none of that id)
+ */
+export const sceneOf = (homeId: string): HomeScene => SCENES[homeId] ?? caravanScene;
+
+/** @returns the scene of the home the player lives in */
+export const homeScene = (): HomeScene => sceneOf(startHome().id);
+
+/** @returns every scene (the level list registers each one) */
+export const allScenes = (): HomeScene[] => Object.values(SCENES);
+
+/**
+ * Where the stacks of the rack stand at the current home.
+ * @param count how many sets the rack holds
+ * @returns the stacks' places in rack order, m
+ */
+export const homeRackSpots = (count: number): Point[] => homeScene().rack(count);
+
+/** @returns the yard the cars outside the current home stand in */
+export const homeYard = (): Yard => homeScene().yard();

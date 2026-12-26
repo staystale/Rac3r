@@ -11,7 +11,7 @@ import * as Y from '../src/story/tyrebuy.ts';
 import { TYRES } from '../src/cars.ts';
 import { HOMES } from '../src/story/homes.ts';
 import { parkInYard } from '../src/story/yardpark.ts';
-import { homeYard } from '../src/world/levels/storyhubmap.ts';
+import { homeYard } from '../src/world/levels/homes/scene.ts';
 import { ROSTER } from '../src/cars.ts';
 import * as P from '../src/story/spum.ts';
 import { storyDay } from '../src/story/storyday.ts';

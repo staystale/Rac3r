@@ -1,0 +1,77 @@
+// world/levels/homes/build.ts - THE ONE BUILDER OF EVERY HOME (?story + ?storyhub; docs/specs/
+// story-hub.md, home-scenes.md): a HomeScene in, the level out - the game's own renderer draws it
+// from above. The level is never in TRACK SELECT (menu/tracks.ts leaves it out) and never raced:
+// the hub scene (game/hubscene.ts) parks your vehicle on its stand and holds the camera there.
+import { SURFACES } from '../../surfaces.ts';
+import { createSubtrack } from '../../subtrack.ts';
+import { solidsFromProps } from '../../barriers.ts';
+import { prepBumps } from '../../terrain.ts';
+import { lineSteps } from '../tcgeo.ts';
+import { fieldHedgeBeds, fieldTrees, fieldZones } from '../storyhubdress.ts';
+import { FAR_EXIT_X_M, FLOOR_HALF_X_M, FLOOR_HALF_Y_M, PUBLIC } from '../storyhubmap.ts';
+import { FIX } from '../../../core/fixes.ts';
+import type { Level, Lane } from '../../types.ts';
+import type { HomeScene } from './scene.ts';
+
+/** The level's name. */
+export const HOME_NAME = 'HOME';
+
+// the props that are solid blocks (crashes, the AI and the walls read them so)
+const SOLID_KINDS = new Set(['static', 'flats', 'binstore']);
+
+/**
+ * The roads other than the home's own: the exit and (not with ?flyfields) the public road.
+ * @param scene the home
+ * @returns the lanes
+ */
+function lanes(scene: HomeScene): Lane[] {
+  const { fromX, y, widthM } = scene.exit;
+  // (one straight piece: the fields are cut back from each of its pieces in turn)
+  if (FIX.flyfields) return [{ pts: [[fromX, y], [FAR_EXIT_X_M, y]], width: widthM,
+    surface: SURFACES.tarmac }];
+  return [
+    { pts: lineSteps([fromX, y], [PUBLIC.x, y], 2), width: widthM, surface: SURFACES.tarmac },
+    { pts: lineSteps([PUBLIC.x, -PUBLIC.halfM], [PUBLIC.x, PUBLIC.halfM], 4),
+      width: PUBLIC.widthM, surface: SURFACES.tarmac },
+  ];
+}
+
+/**
+ * The ground the level lies on: the park and the farmland the older fly lands over, or
+ * (?flyfields) the park alone, its edge open to the countryside's fields.
+ * @param scene the home
+ * @returns the level's floor fields
+ */
+function ground(scene: HomeScene): Pick<Level, 'bounds' | 'floor' | 'isParkInFields'> {
+  if (FIX.flyfields) {
+    const { x0, x1, y0, y1 } = scene.floor;
+    return { bounds: scene.floor, floor: Math.max(-x0, x1, -y0, y1), isParkInFields: true };
+  }
+  return {
+    bounds: { x0: -FLOOR_HALF_X_M, x1: FLOOR_HALF_X_M, y0: -FLOOR_HALF_Y_M, y1: FLOOR_HALF_Y_M },
+    floor: Math.max(FLOOR_HALF_X_M, FLOOR_HALF_Y_M) };
+}
+
+/**
+ * Builds a home's level (on first use: world/load.ts buildLevel).
+ * @param scene the home
+ * @returns the level
+ */
+export function buildHomeLevel(scene: HomeScene): Level {
+  const road = createSubtrack(scene.road.pts(), scene.road.widthM, [], [], true);
+  road.noLines = true;
+  const props = [...scene.props(), ...(FIX.flyfields ? [] : fieldTrees())];
+  return {
+    id: scene.levelId, name: HOME_NAME, base: SURFACES.grassShort, subtrack: road,
+    lanes: lanes(scene), zones: [...scene.zones(), ...(FIX.flyfields ? [] : fieldZones())],
+    bumps: prepBumps(scene.bumps()),
+    paint: scene.paint(), boards: [], seams: false, cones: [], props, covers: scene.covers,
+    solids: solidsFromProps(props.map((prop) => (SOLID_KINDS.has(prop.kind)
+      ? { ...prop, kind: 'block' } : prop))),
+    barriers: scene.barriers(), lamps: scene.lamps(), bays: scene.bays(),
+    bushes: { every: 0, band: [0, 0], clear: 0, treeShare: 0,
+      beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },
+    spawn: { x: scene.stand.noseX - 3, y: scene.stand.y, heading: 0 },
+    ...ground(scene),
+  };
+}

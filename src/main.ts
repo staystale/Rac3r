@@ -62,6 +62,7 @@ import {
 import { holdPitch, zoomOnVehicle, zoomBack, snapOnVehicle, frameRack, focusCar,
   vehicleLengthPx, flyOut, flyIn, FLY_SLOW, vehicleAt, screenAt } from './game/hubscene.ts';
 import { parkHomeCars, homeCarsOnScreen, homeCarCorners } from './game/hubcars.ts';
+import { homeLevelId, isHomeLevel } from './story/homes.ts';
 import { warmTransit } from './game/transit.ts';
 import { pickStack } from './game/hubrack.ts';
 import { prefetchMenuSounds } from './audioprefetch.ts';
@@ -321,7 +322,7 @@ shared.menu = shared.MENU
       flyIn, flySlow: FLY_SLOW,
       vehicleAt, screenAt, vehicleLengthPx, snapClose: snapOnVehicle, park: parkHomeCars,
       carsOnScreen: homeCarsOnScreen,
-      up: () => !!shared.hub && LEVEL.id === 'storyhub',
+      up: () => !!shared.hub && isHomeLevel(LEVEL.id),
       size: () => ({ w: shared.renderer.W, h: shared.renderer.H }) } : undefined,
       carSide: (carId, livery, flank) => shared.renderer.sideView(garageSpec(carId, livery), flank),
       carSprite: (x, livery, wheels) => (typeof x === 'string'
@@ -338,7 +339,7 @@ if (shared.MENU) {
   // (?flylive: your home built now, while the game loads, so the fly changes to it in an instant;
   // MEASURED _switchprobe2: 5 ms at CPU x1, 20 at x4)
   if (FIX.flylive) {
-    const home = LEVELS.find((level) => level.id === 'storyhub');
+    const home = LEVELS.find((level) => level.id === homeLevelId());
     if (home) buildLevel(home);
   }
   // (?storyhub: the fly's transit strip picked and loaded, in a quiet moment of the menu)

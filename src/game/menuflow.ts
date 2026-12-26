@@ -20,6 +20,7 @@ import { LEVEL } from "../world/state.ts";
 import { clearWear } from "../world/wear.ts";
 import { LEVELS } from "../world/levels/index.ts";
 import { isEvent } from '../story/eventrun.ts';
+import { homeLevelId } from '../story/homes.ts';
 import { acceptStoryRun, beginStoryRun, endStoryRun, endStoryRunAs, settleStoryRun, storyRunNow,
   storySettlement } from '../story/storyrun.ts';
 import { isTrackDay } from '../story/trackday.ts';
@@ -249,6 +250,7 @@ function leaveRace() {
  */
 export function enterHub(carId: string | null, livery: Parameters<typeof applyLivery>[1],
   levels: Parameters<typeof levelsOf>[1], done: () => void) {
+  const homeId = homeLevelId();
   const place = () => {
     if (carId && game.car.spec.id !== carId) selectCar(carId);
     if (carId) {
@@ -277,12 +279,12 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
     shared.demo = null;
     shared.hub = true;
     // (?worldweather: the hub starts in the world's weather, as an event at home does)
-    shared.weatherPlan = worldPlan('storyhub', true) ?? shared.weatherPlan;
+    shared.weatherPlan = worldPlan(homeId, true) ?? shared.weatherPlan;
   };
-  if (loadScreenOn() && LEVEL.id !== 'storyhub') {
+  if (loadScreenOn() && LEVEL.id !== homeId) {
     runLoading('HOME', [
       { key: 'leave', weight: 0.1, work: begin },
-      { key: 'build', weight: 0.7, work: () => enterLevel('storyhub') },
+      { key: 'build', weight: 0.7, work: () => enterLevel(homeId) },
       { key: 'settle', weight: 0.2, work: () => {
         settleLevel();
         place();
@@ -291,7 +293,7 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
     return;
   }
   begin();
-  if (LEVEL.id !== 'storyhub') selectLevel('storyhub'); else doRestart();
+  if (LEVEL.id !== homeId) selectLevel(homeId); else doRestart();
   place();
 }
 

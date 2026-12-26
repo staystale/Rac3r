@@ -41,10 +41,28 @@ export const HOMES: Home[] = [
 
 /**
  * The home the player lives in: the best one their rep opens, or the start one when no move was
- * made (stage 1 of the hub: always the caravan; moving is the player's choice, later).
+ * made (stage 1 of the hub: always the caravan; moving is the player's choice, later). ?homeflat
+ * shows the flat as the home, to look at it.
  * @returns the start home
  */
-export const startHome = (): Home => HOMES[0];
+export const startHome = (): Home => (FIX.homeflat ? HOMES[1] : HOMES[0]);
+
+/**
+ * The level id of a home's scene: the caravan park keeps 'storyhub', every other home is
+ * 'storyhub-' and its id.
+ * @param homeId the HOMES id (the player's home when none is given)
+ * @returns the level id
+ */
+export const homeLevelId = (homeId: string = startHome().id): string =>
+  (homeId === 'caravan' ? 'storyhub' : 'storyhub-' + homeId);
+
+/**
+ * Whether a level is a home's scene (the hub's levels: never raced, never listed).
+ * @param levelId the level's id
+ * @returns true for a home
+ */
+export const isHomeLevel = (levelId: string): boolean => levelId === 'storyhub'
+  || levelId.startsWith('storyhub-');
 
 /**
  * The next home up and the rep bar toward it.

@@ -1,5 +1,5 @@
 // game/hubcars.ts - YOUR CARS OUTSIDE YOUR HOME (?homecars): every car you own stands in the
-// home's yard (story/yardpark.ts parks them in the yard world/levels/storyhubmap.ts gives), nose
+// home's yard (story/yardpark.ts parks them in the yard the home scene gives), nose
 // out and a little wonky, a real car of the game in its own paint, livery and stickers
 // (ai/trafficParked.ts parkHome). The car at home - the one the garage opens on - is the
 // player's own car, stood in its place; a rig at home stands along the first row as before and
@@ -9,9 +9,10 @@ import { parkCar, wakeCar } from '../ai/standing.ts';
 import { reset } from '../vehicle.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
 import { TRACTOR_IDS } from '../physics/trailer.ts';
-import { homeYard } from '../world/levels/storyhubmap.ts';
+import { homeScene } from '../world/levels/homes/scene.ts';
 import { startHome } from '../story/homes.ts';
 import { parkInYard } from '../story/yardpark.ts';
+import type { Standing, Yard } from '../story/yardpark.ts';
 import { selectCar } from './controls.ts';
 import { screenAt } from './hubscene.ts';
 import { game, shared } from './state.ts';
@@ -48,6 +49,21 @@ function sizeOf(carId: string): { lengthM: number; widthM: number } {
 }
 
 /**
+ * Parks the cars shown in the yard, all but the one that stands in its own bay (none: -1).
+ * @param shown the cars
+ * @param yard the yard
+ * @param apart the index of the car that is not parked in the yard's rows
+ * @returns each car's place (null: none)
+ */
+function placesOf(shown: HomeCar[], yard: Yard, apart: number): (Standing | null)[] {
+  const rows = shown.filter((unused, index) => index !== apart);
+  const parked = parkInYard(rows.map((car) => ({ ...sizeOf(car.carId), key: car.key,
+    uses: car.uses })), yard);
+  return shown.map((unused, index) => (index === apart ? null
+    : parked[index - (apart >= 0 && index > apart ? 1 : 0)]));
+}
+
+/**
  * Stands your cars at home: the car at home in its place (made the player's car when it is not),
  * every other car in its own as a parked car. Cars beyond what the home holds are not shown.
  * @param cars the cars you own, in the order they stand
@@ -59,11 +75,11 @@ export function parkHomeCars(cars: HomeCar[], atHome: number): void {
   if (!mine) return;
   if (game.car.spec.id !== mine.carId) selectCar(mine.carId);
   applyLivery(game.car.spec, mine.livery);
-  const rigM = rigLengthM(), yard = homeYard();
-  if (rigM) yard.eastX -= rigM + RIG_TAIL_ROOM_M;
+  const rigM = rigLengthM(), scene = homeScene(), yard = scene.yard();
+  if (rigM && scene.isRigInRow) yard.eastX -= rigM + RIG_TAIL_ROOM_M;
   const shown = cars.slice(0, startHome().cars);
-  const places = parkInYard(shown.map((car) => ({ ...sizeOf(car.carId), key: car.key,
-    uses: car.uses })), yard);
+  // (a home with a lorry bay of its own: the rig stands there, not in the rows)
+  const places = placesOf(shown, yard, rigM && !scene.isRigInRow ? atHome : -1);
   const mineAt = places[atHome];
   if (!rigM && mineAt) {
     reset(game.car, mineAt.x, mineAt.y, mineAt.heading);

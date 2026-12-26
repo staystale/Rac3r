@@ -23,6 +23,7 @@ import { unbindStoryCars } from './storycars.ts';
 import type { Menu } from '../menu.ts';
 import type { Level, StageRecipe } from '../world/types.ts';
 import { MENU_COL } from './palette.ts';
+import { isHomeLevel } from '../story/homes.ts';
 import { showSceneryList, showRoadList, roadTrackCount } from './roadpick.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
@@ -201,7 +202,7 @@ const CAT_THUMBS = 3;
  */
 // (?story: until the licence the Test mode holds the Test Centre only)
 const inCat = (level: Level, catId: string) => {
-  if (level.id === 'storyhub') return false;   // (?storyhub: your home is never a track)
+  if (isHomeLevel(level.id)) return false;   // (?storyhub: your home is never a track)
   if (testGate() === 'tc-only' && level.id !== 'testcentre') return false;
   return catId === 'all' ? menuCatOf(level) !== 'hillclimb' : menuCatOf(level) === catId;
 };

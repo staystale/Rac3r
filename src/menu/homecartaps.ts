@@ -4,7 +4,7 @@
 import { addButton } from './widgets.ts';
 import { homeLineup } from './storycars.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
-import { rackSpots } from '../world/levels/storyhubmap.ts';
+import { homeRackSpots } from '../world/levels/homes/scene.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the least a parked car's tap is, along the car, and across it where no car is beside it
@@ -122,7 +122,7 @@ const GROUP_TOUCH_PX = 44;
 export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number): void {
   zone.hidden = count <= 0;
   if (count <= 0) return;
-  const hub = menu.api.hub!, spots = rackSpots(count).map(([x, y]) => hub.screenAt(x, y));
+  const hub = menu.api.hub!, spots = homeRackSpots(count).map(([x, y]) => hub.screenAt(x, y));
   const radius = (hub.screenAt(1, 0).x - hub.screenAt(0, 0).x) * TYRE_DIA_M / 2;
   const left = Math.min(...spots.map((spot) => spot.x)) - radius;
   const right = Math.max(...spots.map((spot) => spot.x)) + radius;
