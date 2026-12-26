@@ -5,6 +5,8 @@
 //          level kept, the car on the start, the prompt up again (OLD=1: the same without licflow)
 //   loops  the live looping audio sources while a lesson runs and after its end sheet is up
 //          (SKIP_FIX=1: the end sheet's silencing is switched off, as the code was before)
+//   sheets the licence card with and without the stamp, the earned, pass and fail sheets built at
+//          each size, the wide LICENCES hub
 //   pass   a lesson passed (1 OF 4), the last lesson passed (licence earned), ACCEPT and RETRY
 // RAC3R_QUERY carries the link's switches (commas for &). CHECK_PORT=n node tools/scratch/n27-licflow-run.mjs
 // Pictures: tools/scratch/n27lic/
@@ -181,17 +183,12 @@ async function sheetsAndCards() {
     }
   }
   await context.close();
-  for (const size of ['up', 'tall', 'wide']) {
-    const hub = await open('all', size);
-    await intoStory(hub.page);
-    await tap(hub.page, /^EVENTS/);
-    await shot(hub.page, 'built-events-' + size, [size]);
-    await tap(hub.page, /^LICENCES/);
-    await shot(hub.page, 'built-licences-' + size, [size]);
-    await tap(hub.page, /^DRIVING LICENCE/);
-    await shot(hub.page, 'built-sub-driving-' + size, [size]);
-    await hub.context.close();
-  }
+  const hub = await open('all', 'wide');
+  await intoStory(hub.page);
+  await tap(hub.page, /^EVENTS/);
+  await tap(hub.page, /^LICENCES/);
+  await shot(hub.page, 'built-licences-wide', ['wide']);
+  await hub.context.close();
 }
 
 /** The mission's start, the lent car's launch and what the run's counters are. */
@@ -363,6 +360,6 @@ async function pass() {
   }
 }
 
-await { menus, flow, loops, pass }[MODE]();
+await { menus, flow, loops, pass, sheets: sheetsAndCards }[MODE]();
 console.log('page errors:', errors.length, errors.join(' | '));
 await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);
