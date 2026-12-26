@@ -7,14 +7,15 @@ import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
 const { makeCar, tyreGrip, step, reset, PHYSICS_STEP_SECONDS: DT } = await import('../../src/vehicle.ts');
 const { SURFACES } = await import('../../src/lab.ts');
-const { applyTyre, ROSTER, TYRES, tyreFits } = await import('../../src/cars.ts');
+const { lendTyre } = await import('../../src/missions/lenttyre.ts');
+const { ROSTER, TYRES, tyreFits } = await import('../../src/cars.ts');
 const { STAT_NAMES, levelMods, stockLevels } = await import('../../src/carlevels.ts');
 const { levelSpecOf } = await import('../../src/levelspec.ts');
 const { ARDS_LEGS } = await import('../../src/missions/ardsdata.ts');
 const make = (id, levels, tyre) => {
   const car = makeCar(id);
   car.spec = { ...car.spec };
-  applyTyre(car.spec, tyre, true);
+  lendTyre(car.spec, tyre);
   Object.assign(car.mods, levelMods(id, levels));
   Object.assign(car.spec, levelSpecOf(id, levels));
   reset(car, 0, 0, 0);

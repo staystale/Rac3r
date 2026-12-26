@@ -9,6 +9,7 @@ import * as Worth from '../src/story/carworth.ts';
 import * as U from '../src/story/upgradebuy.ts';
 import * as Y from '../src/story/tyrebuy.ts';
 import { TYRES, applyTyre, tyreFits } from '../src/cars.ts';
+import { lendTyre } from '../src/missions/lenttyre.ts';
 import { chooseTyre } from '../src/ai/tyrechoice.ts';
 import { SURFACES } from '../src/lab.ts';
 import { HOMES } from '../src/story/homes.ts';
@@ -1571,7 +1572,7 @@ if (process.env.STORYPAINT === '1' && process.env.STORYHUB === '1' && process.en
   const road = { surfaces: [SURFACES.tarmac], trackC: 18 };
   for (const leg of ARDS_LEGS) {
     const row = ROSTER.find((each) => each.id === leg.car), tyre = TYRES.find((each) => each.id === leg.tyre);
-    const lent = applyTyre({ id: leg.car }, leg.tyre, true), own = applyTyre({ id: leg.car }, leg.tyre);
+    const lent = lendTyre({ id: leg.car }, leg.tyre), own = applyTyre({ id: leg.car }, leg.tyre);
     check('ards: the lent ' + leg.car + ' wears its ' + leg.tyre, !!tyre && lent.tyre === tyre);
     if (leg.car === 'bmv-em5') continue;   // (its set is in the shop for it)
     const picks = Array.from({ length: 200 }, (none, seed) =>

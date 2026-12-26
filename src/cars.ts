@@ -400,13 +400,12 @@ function fittedId(row: RosterRow, tyreId: string): string {
  */
 export const fittedTyre = (row: RosterRow, tyreId?: string) => tyreOf(fittedId(row, tyreId || ''));
 // fit a tyre to a spec (null / unknown / 'pre-spun' = stock: no tyre object, the roster's own heat
-// window — physics exactly as before; a car's own factory set when it has one). isLent: a mission's
-// lent car wears the set its data names, whether or not the shop would sell it for the car
-export function applyTyre(carSpec: Spec, tyreId: string, isLent = false): Spec {
+// window — physics exactly as before; a car's own factory set when it has one)
+export function applyTyre(carSpec: Spec, tyreId: string): Spec {
   const row = ROSTER.find((rosterRow) => rosterRow.id === String(carSpec.id).split('#')[0])
     || ({} as RosterRow);
   const tyre = tyreOf(fittedId(row, tyreId));
-  const fits = isLent || tyreFits(tyre, row);
+  const fits = tyreFits(tyre, row);
   carSpec.tyre = tyre.id === 'pre-spun' || !fits ? null : tyre;
   carSpec.tyreOpt = (carSpec.tyre && carSpec.tyre.opt) || row.tyreOpt;
   carSpec.tyrePeak = (carSpec.tyre && carSpec.tyre.peak) || row.tyrePeak;
