@@ -26,12 +26,15 @@ async function visit(tag, save) {
     if (localStorage.getItem('carsim.story.v1')) return;
     localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
   }, save);
+  // (the automation flag hidden: the start button and the menus as a real visitor gets them)
+  await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver',
+    { get: () => false }));
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(tag + ' ' + err); console.log('PAGE ERROR', tag, String(err)); });
-  // (menu=1: a robot browser is given no menus otherwise, main.ts; a phone gets them without it)
-  await page.goto(`${server.url}/?menu=1${extraQuery()}`);
+  await page.goto(`${server.url}/?${extraQuery().replace(/^&/, '')}`);
   // (the loading page asks for its tap, then the menu comes in under it)
-  await page.getByText('TAP TO START').first().click({ timeout: 400000, noWaitAfter: true });
+  await page.locator('button.tapbtn').first().click({ timeout: 400000, force: true,
+    noWaitAfter: true });
   await page.waitForFunction(() => [...document.querySelectorAll('#menu button')]
     .some((el) => el.offsetParent && /STORY/.test(el.innerText)), null, { timeout: 400000 });
   await page.waitForTimeout(4000);
