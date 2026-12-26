@@ -8,13 +8,23 @@ const samples = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const ROUNDS = Number(process.argv[3] || 24);
 const STEP_M = 12, CORK_FROM_M = 3253, CORK_TO_M = 3385, EXTRA_DROP_M = 8.3;
 const base = Math.min(...samples.map((sample) => sample.h));
+// the 10 m cells' noise is smoothed (5 samples) away from the Corkscrew, so the fit makes no crest
+// where the road has none; the Corkscrew's own samples stay as measured
+const SMOOTH = 2, RAW_FROM_M = 3150, RAW_TO_M = 3450;
+const smoothed = samples.map((sample, i) => {
+  const along = i * 12;
+  if (along >= RAW_FROM_M && along <= RAW_TO_M) return sample.h;
+  let sum = 0, count = 0;
+  for (let k = -SMOOTH; k <= SMOOTH; k++) if (samples[i + k]) { sum += samples[i + k].h; count++; }
+  return sum / count;
+});
 const smooth = (value) => value * value * (3 - 2 * value);
 const target = samples.map((sample, i) => {
   const along = i * STEP_M;
   let extra = 0;
   if (along >= CORK_FROM_M && along <= CORK_TO_M) extra = EXTRA_DROP_M * smooth((along - CORK_FROM_M) / (CORK_TO_M - CORK_FROM_M));
   else if (along > CORK_TO_M) extra = EXTRA_DROP_M * (1 - (along - CORK_TO_M) / (samples.length * STEP_M - CORK_TO_M));
-  return sample.h - base - extra;
+  return smoothed[i] - base - extra;
 });
 const shape = (r, sample, cx, cy) => {
   const dist = Math.hypot(sample.x - cx, sample.y - cy) / r;
@@ -48,7 +58,7 @@ console.log('range', Math.max(...target).toFixed(1), 'rms start', rms(target).to
 for (let round = 0; round < ROUNDS; round++) {
   const residual = resid();
   let best = null;
-  for (const centre of samples) for (const r of [60, 90, 130, 200, 300, 450, 700, 1000]) {
+  for (const centre of samples) for (const r of [90, 130, 200, 300, 450, 700, 1000]) {
     const column = samples.map((sample) => shape(r, sample, centre.x, centre.y));
     const norm = column.reduce((sum, value) => sum + value * value, 0);
     if (norm < 1e-6) continue;

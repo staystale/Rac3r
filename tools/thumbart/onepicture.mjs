@@ -16,7 +16,7 @@ export const SAME_TRACK = {
   // Slidden Hill's rallycross and drift layouts
   'slidden-hill': 'slidden', 'slidden-drift': 'slidden',
   // the Knobhill menu entry and its circuit
-  knobhill: 'knobhill', 'knobhill-circuit': 'knobhill',
+  knobhill: 'knobhill', 'knobhill-circuit': 'knobhill', 'knobhill-drift': 'knobhill',
 };
 
 /**

@@ -21,12 +21,16 @@ try {
     await page.waitForTimeout(3000);
     const info = await page.evaluate(() => {
       const game = window.__game, lv = game.level;
-      return { lap: lv.subtrack.totalDist, zones: lv.drift.zones.map((zone) => zone.at),
+      return { lap: lv.subtrack.totalDist, zones: (lv.drift ? lv.drift.zones.map((zone) => zone.at) : []),
         props: lv.props.length, cones: lv.cones.length, barriers: lv.barriers.length };
     });
     console.log(width, height, JSON.stringify(info));
-    const spots = [['start', 0], ...info.zones.map((at, i) => [`zone${i + 1}`, at - 12]),
+    // SPOTS=name:lapMetres,... (names for a level with no drift zones); PORTRAIT=name,name keeps only those at 390x844
+    const named = (process.env.SPOTS || '').split(',').filter(Boolean).map((item) => [item.split(':')[0], Number(item.split(':')[1])]);
+    const only = (process.env.PORTRAIT || '').split(',').filter(Boolean);
+    const all = named.length ? named : [['start', 0], ...info.zones.map((at, i) => [`zone${i + 1}`, at - 12]),
       ['finish', info.lap - 6]];
+    const spots = width < height && only.length ? all.filter(([name]) => only.includes(name)) : all;
     for (const [name, dist] of spots) {
       await page.evaluate((where) => {
         const game = window.__game;
