@@ -8,8 +8,8 @@ import type { LessonIdea } from './lessonlines.ts';
 /** The ideas the instructor has a line for; each has 1 to 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
   | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'failContact' | 'failCut'
-  | 'failSlow' | 'failCones' | 'failRoad' | 'cone' | 'passed' | 'holdUp' | AdvancedIdea
-  | LessonIdea;
+  | 'failSlow' | 'failCones' | 'failRoad' | 'failReset' | 'cone' | 'passed' | 'holdUp'
+  | AdvancedIdea | LessonIdea;
 
 /** The ideas of the advanced licence's four lessons (?advlicence; missions/advanced.ts). */
 export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4' | 'advSlideNow'
@@ -85,6 +85,7 @@ export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
   failSlow: ['CLEAN, BUT A BIT SLOW. GO AGAIN.'],
   failCones: ['TOO MANY CONES. TIDY IT UP AND GO AGAIN.'],
   failRoad: ['YOU WERE OFF TOO LONG. GO AGAIN.'],
+  failReset: ['NO RESET ON THE TEST. GO AGAIN.'],
   cone: ['MIND THE CONES.', 'THAT WAS A CONE. BE PRECISE.'],
   passed: ['NICE MOVE. CLEAN.', 'GOOD OVERTAKE. PUSH ON.'],
   holdUp: ["THEY'RE HOLDING YOU UP. PASS WHEN IT'S SAFE.", 'GO ROUND THEM. LEAVE ROOM.'],

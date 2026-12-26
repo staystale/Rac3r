@@ -6,14 +6,19 @@
 //   node tools/instructorlines.mjs examiner   (one role)
 process.env.TCEXAMINER = '1';
 process.env.TCMISSIONS2 = '1';
-const { TEST_CENTRE_MISSIONS } = await import('../src/missions/testcentre.ts');
+// (some lines have other words with ?advlessons2: the missions are read without it and with it)
+const { FIX } = await import('../src/core/fixes.ts');
+FIX.advlessons2 = false;
+const before = (await import('../src/missions/testcentre.ts')).TEST_CENTRE_MISSIONS;
+FIX.advlessons2 = true;
+const rebuilt = (await import('../src/missions/testcentre.ts?rebuilt')).TEST_CENTRE_MISSIONS;
 const { INSTRUCTOR_LINES, clipIdOf, spokenOf } = await import('../src/missions/instructorlines.ts');
 const { SIGNAL_SAY, SPEED_SAY } = await import('../src/missions/examinerwatch.ts');
 const { PARK_HELP } = await import('../src/missions/steps.ts');
 const only = process.argv[2];
 const rows = new Map();
 const add = (role, text) => { if (text && !rows.has(role + '\t' + text)) rows.set(role + '\t' + text, [role, text]); };
-for (const mission of TEST_CENTRE_MISSIONS) {
+for (const mission of [...before, ...rebuilt]) {
   const role = mission.teacher ? 'teacher' : 'examiner';
   for (const line of mission.examiner ?? []) add(role, line.say);
   if (mission.watch?.lost) add(role, mission.watch.lost);

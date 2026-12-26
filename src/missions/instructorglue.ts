@@ -90,7 +90,7 @@ export function beginInstructor(mission: Mission): void {
 export function endInstructor(mission: Mission, why: MissionWhy): void {
   if (!mission.lent) return;
   const ideas: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
-    slow: 'failSlow', cones: 'failCones', road: 'failRoad' };
+    slow: 'failSlow', cones: 'failCones', road: 'failRoad', reset: 'failReset' };
   result = ideas[why] ?? null;
 }
 
