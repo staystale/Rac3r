@@ -14,7 +14,7 @@ import { addEventTrophy } from './trophy.ts';
 import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
@@ -69,8 +69,8 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
  * @returns the reason it cannot, or ''
  */
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
-  if (!car) return 'NEED A CAR';
-  if (isLocked(car)) return 'CAR DAMAGED';
+  const reason = carReasonOf(car);
+  if (reason || !car) return reason;
   if (fitsEvent(event, car.carId, car.levels)) return '';
   return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
 }

@@ -17,6 +17,8 @@ import { activeSeries } from '../story/eventbail.ts';
 import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
 import { FIX } from '../core/fixes.ts';
 import { addEventTrophy } from './trophy.ts';
+import { carToDrive } from './storyhwrun.ts';
+import { carReasonOf } from '../story/runcosts.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
 import { showSeriesCard, suitableCars } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
@@ -87,8 +89,18 @@ function addLater(menu: Menu, panel: HTMLElement, rep: number, group?: string): 
  * @returns true when a car is missing
  */
 const lacksCar = (event: StoryEvent, save: StorySave | null | undefined): boolean =>
-  !lockReasonOf(event, save?.licences ?? [], gateRepOf(save))
-    && !suitableCars(event, save?.owned ?? []).length;
+  !rowReasonOf(event, save) && !suitableCars(event, save?.owned ?? []).length;
+
+/**
+ * Why an event's row is greyed: the licence, then the rep, then no car at all, then a car that
+ * owes repairs (one reason, the same order as every other card; a car that does not fit is not
+ * a reason: the row stays open with its tag).
+ * @param event the event
+ * @param save the save
+ * @returns the reason, or ''
+ */
+const rowReasonOf = (event: StoryEvent, save: StorySave | null | undefined): string =>
+  lockReasonOf(event, save?.licences ?? [], gateRepOf(save)) || carReasonOf(carToDrive());
 
 /**
  * The mark of an event none of your cars suits, on a row.
@@ -170,8 +182,7 @@ function groupNoteOf(group: EventGroup, list: StoryEvent[],
   save: StorySave | null | undefined): string {
   const rep = save?.rep ?? 0;
   if (list.every((each) => each.coming)) return 'COMING\nCHALLENGES ONE BY ONE';
-  const gate = gateRepOf(save);
-  const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], gate)).length;
+  const open = list.filter((each) => !rowReasonOf(each, save)).length;
   const top = Math.max(0, ...list.map((each) => eventMoney(each, rep).pay?.ladder[0] ?? 0));
   return list.length + (list.length === 1 ? ' EVENT' : ' EVENTS') + ' · ' + open + ' OPEN\n'
     + (top ? 'TOP PRIZE ' + pounds(top) : 'NO PRIZE');
@@ -209,15 +220,14 @@ export function addTrackDayRow(menu: Menu, panel: HTMLElement, back: () => void)
  * @param back EVENTS again (where BACK goes)
  */
 function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: () => void): void {
-  const save = storyStore().save, licences = save?.licences ?? [];
+  const save = storyStore().save;
   const list = eventsOf(group);
-  const gate = gateRepOf(save);
-  const reasons = list.map((each) => lockReasonOf(each, licences, gate));
+  const reasons = list.map((each) => rowReasonOf(each, save));
   const locked = reasons.every((why) => why) ? reasons[0] : '';
   const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
     () => showEventGroup(menu, group, list, back), locked);
   // (the type is marked when not one of its open events has a car)
-  const open = list.filter((each) => !lockReasonOf(each, licences, gate));
+  const open = list.filter((each) => !rowReasonOf(each, save));
   if (open.length && open.every((each) => lacksCar(each, save))) markNoCar(row);
 }
 
@@ -258,7 +268,7 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
       + ' · LAST TIME P' + past.last : '');
     const row = eventRow(menu, panel, event.name, note,
       () => showEventDetail(menu, event, () => showEventGroup(menu, group, list, back)),
-      lockReasonOf(event, save?.licences ?? [], gateRepOf(save)));
+      rowReasonOf(event, save));
     if (lacksCar(event, save)) markNoCar(row);
     addEventTrophy(row, past.top, event, 'big');
   }

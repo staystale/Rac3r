@@ -25,7 +25,7 @@ import { bandClassesOf, fitsEvent } from '../story/events.ts';
 import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
 import { activeSeries, bailFigures, bailOut, prizesWon } from '../story/eventbail.ts';
 import { finishesOf, standingOf } from '../story/eventrun.ts';
-import { isLocked, repairOwed } from '../story/runcosts.ts';
+import { carReasonOf, isLocked, repairOwed } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { ROSTER } from '../cars.ts';
 import type { Menu } from '../menu.ts';
@@ -56,8 +56,8 @@ function outWords(event: StoryEvent, car: OwnedCar): string {
  * @returns the reason
  */
 function blockedBy(event: StoryEvent, car: OwnedCar | undefined): string {
-  if (!car) return 'NEED A CAR';
-  if (isLocked(car)) return 'REPAIR THE CAR FIRST';
+  const reason = carReasonOf(car);
+  if (reason || !car) return reason;
   return fitsEvent(event, car.carId, car.levels) ? '' : outWords(event, car);
 }
 

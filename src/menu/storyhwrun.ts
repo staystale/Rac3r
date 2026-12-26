@@ -19,7 +19,7 @@ import { hourText } from '../world/clock.ts';
 import { litterWords, offersNow, trafficWords } from '../story/highwayrun.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { FIX } from '../core/fixes.ts';
 import { ROSTER } from '../cars.ts';
 import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
@@ -74,8 +74,7 @@ function cardNote(list: HighwayVersion[]): string {
 export function addHighwayCard(menu: Menu, panel: HTMLElement, back: () => void): void {
   const list = offers(), save = storyStore().save;
   const hasLicence = !!save?.licences.includes('driving');
-  const reason = !hasLicence ? 'NEEDS LICENCE' : !carToDrive() ? 'NEEDS A CAR'
-    : FIX.storycosts && isLocked(carToDrive()) ? 'CAR DAMAGED' : '';
+  const reason = !hasLicence ? 'NEEDS LICENCE' : carReasonOf(carToDrive());
   const note = list.length && hasLicence ? cardNote(list) : 'SOLO · NO ENTRY FEE · ALWAYS PAYS';
   rowButton(menu, panel, 'HIGHWAY RUN', note, () => showHighwayRun(menu, back), 'cat go', reason);
 }
