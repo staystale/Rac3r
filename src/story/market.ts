@@ -285,7 +285,7 @@ function drawNewListing(site: Site, seed: number, slot: number, number: number):
 interface Candidate { carId: string; condition: ConditionId; levels: CarLevels; price: number;
   claim?: Listing['claim']; priceRoll: number }
 
-// the most tries at a slot's candidate before its sure car is taken (a guard; MEASURED in the check)
+// the most tries at a slot's candidate before its sure car is taken (a guard)
 const LEAN_TRIES = 16;
 
 /** A condition drawn from a mix of weights. */
@@ -316,7 +316,7 @@ function candidateOf(site: Site, cars: string[], weights: Record<ConditionId, nu
     price: priceFor(site, carId, shown.condition, shown.levels, priceRoll) };
 }
 
-/** Whether a candidate keeps its slot's promise: affordable, and for 'fits' fitting an open event. */
+/** Whether a candidate keeps its slot's promise: affordable, and for 'fits' an open event. */
 const keepsRole = (one: Candidate, role: SlotRole, career: Career): boolean => role === 'plain'
   || (one.price <= career.budget && (role === 'afford'
     || fitsOpenAtStep(career.step, one.carId, one.levels)));

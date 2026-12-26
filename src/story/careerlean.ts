@@ -15,7 +15,7 @@ import type { StorySave } from './save.ts';
 /** What a used place needs to know of the player: the ladder step and the budget. */
 export interface Career { step: number; budget: number }
 
-/** How a slot is drawn: a car that fits an open event and is affordable, only affordable, or any. */
+/** How a slot is drawn: affordable and fitting an open event, only affordable, or any. */
 export type SlotRole = 'fits' | 'afford' | 'plain';
 
 /**

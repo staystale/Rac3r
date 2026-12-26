@@ -42,7 +42,7 @@ function ensurePlacesStyle(): void {
 /** What a place is to the player now: its cheapest car and whether the money reaches it. */
 interface Standing { site: Site; cheapest: number | null; canAfford: boolean }
 
-/** One place's row: its sign, its name and its line (and its cheapest car); greyed when no stock. */
+/** One place's row: sign, name, line and cheapest car; greyed when it has no stock. */
 function addPlaceRow(menu: Menu, panel: HTMLElement, standing: Standing, open: () => void): void {
   const { site, cheapest, canAfford } = standing;
   const hasStock = slotsOf(site) > 0;

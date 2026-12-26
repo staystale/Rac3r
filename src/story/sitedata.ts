@@ -152,7 +152,7 @@ export const NEW_PRICES: Record<string, number> = {
  */
 export interface Lean {
   ceiling: number;   // pounds: the dearest car (USED price) most adverts keep to
-  stray: number;   // 0-1: the share of adverts that may be any car the place sells (an odd dearer one)
+  stray: number;   // 0-1: the share of adverts that may be any car the place sells
   litres: number;   // the biggest engine, litres, the adverts lean to (0: any size)
   weights: Record<ConditionId, number>;   // how often each condition comes up
   afford: number;   // 0-1: the share of a place's slots that always cost no more than the budget
