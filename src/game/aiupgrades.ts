@@ -15,6 +15,7 @@ import { lcg } from '../core/random.ts';
 import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } from
   '../carlevels.ts';
 import { steerLockOf } from '../levelspec.ts';
+import { specAt } from '../seriesspec.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { shared } from './state.ts';
@@ -29,7 +30,10 @@ export interface AiUp { steps: number; ahead: number }
  * event's limit) and the rest's usual top (none: the cars' own).
  */
 export interface AiFront { slots: number[]; quick: string[]; pick: number[]; engine?: number;
-  body?: number; restEngine?: number; restBody?: number }
+  body?: number; restEngine?: number; restBody?: number;
+  steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
+  bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
+}
 
 /** An event's spec: the levels it allows, bottom and top, for the stats it limits. */
 export type EventSpec = Partial<Record<StatName, [number, number]>>;
@@ -97,6 +101,37 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
 }
 
 /**
+ * A car's levels with extra SUSPENSION and DRIVETRAIN levels (?rivalmix2).
+ * @param levels the levels
+ * @param steps the levels added (none: as they are)
+ * @returns the levels
+ */
+function withSteps(levels: CarLevels, steps = 0): CarLevels {
+  if (!steps) return levels;
+  const raised = (level: number) => Math.min(LEVEL_MAX, level + steps);
+  return { ...levels, suspension: raised(levels.suspension),
+    drivetrain: raised(levels.drivetrain) };
+}
+
+/**
+ * A road car's levels raised, ENGINE then BODY, as far as its power to weight stays within a
+ * series band's top (a folk race's front runner).
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param bandHigh the band's top, kW per tonne
+ * @returns the levels
+ */
+function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels {
+  const levels = { ...stock };
+  for (const stat of ['engine', 'body'] as const) {
+    while (levels[stat] < LEVEL_MAX
+      && (specAt(carId, { ...levels, [stat]: levels[stat] + 1 })?.kwPerTonne ?? Infinity)
+      <= bandHigh) levels[stat]++;
+  }
+  return levels;
+}
+
+/**
  * A front-runner field's levels for one car: a front runner at the event's limit, the rest drawn
  * between the car's stock and the usual rivals' top (?frontrunners).
  * @param front the field's front runners
@@ -108,10 +143,15 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
 export function frontLevelsFor(front: AiFront, carId: string, seed: number, index: number):
   CarLevels | null {
   const stock = stockLevels(carId);
-  if (!stock || front.engine === undefined || front.restEngine === undefined) return null;
+  if (!stock) return null;
+  if (front.bandHigh !== undefined) {
+    return front.slots.includes(index) ? withSteps(fitToBand(carId, stock, front.bandHigh),
+      front.steps) : null;
+  }
+  if (front.engine === undefined || front.restEngine === undefined) return null;
   if (front.slots.includes(index)) {
-    return { ...stock, engine: Math.max(stock.engine, front.engine),
-      body: Math.max(stock.body, front.body ?? 0) };
+    return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
+      body: Math.max(stock.body, front.body ?? 0) }, front.steps);
   }
   return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
     body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);

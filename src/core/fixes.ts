@@ -383,6 +383,12 @@ export const FIX = {
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
+  // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
+  // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
+  // late), their aggression and defence rise with rep by event type (most for circuits and
+  // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
+  // (story/rivalmix2.ts); off, nothing changes
+  rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000
