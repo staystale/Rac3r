@@ -57,7 +57,8 @@ export function showArdsList(menu: Menu, back: () => void): void {
 const ARDS_DIFF = 1;
 
 /**
- * ?opentrack: the lent car's class lapping round you from the pits (game/opentrack.ts).
+ * ?opentrack: the lent car's class lapping round you from the pits (game/opentrack.ts), upgraded
+ * in step with the lent car (game/aiupgrades.ts stepUp).
  * @param leg the circuit
  * @returns the launch options, none when the switch is off
  */
@@ -65,7 +66,7 @@ function openTrackOf(leg: ArdsLeg): LaunchOpts {
   const level = LEVELS.find((one) => one.id === leg.levelId);
   if (!FIX.opentrack || !level || !isOpenTrackLevel(level)) return {};
   return { openTrack: true, aiCars: 'class', diff: ARDS_DIFF,
-    aiTune: openTuneOf(ARDS_DIFF) };
+    aiTune: openTuneOf(ARDS_DIFF), aiUp: { steps: leg.trafficSteps, ahead: 0 } };
 }
 
 /**

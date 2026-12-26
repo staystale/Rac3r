@@ -2,20 +2,20 @@
 // clock, nothing drawn; the page and player as _opentrack.mjs): the leg launched as the ARDS sheet
 // launches it (open track, the class, difficulty 1, the owner's link's switches), a stand-in of
 // that difficulty at the wheel from the pit box, the out lap left out, then LAPS timed laps.
-//   lent car: stock | lent (ardsdata.ts); traffic: the game's (stock) | up (aiUp steps: ENGINE,
-//   SUSPENSION and DRIVETRAIN each STEPS levels up) | clear (no cars: the clear lap)
-//   node tools/scratch/n28-ardstraffic.mjs [LEVEL,..] [MODES] [SEEDS] [LAPS] ; env STEPS (2), CONC (3)
+//   lent car: stock | lent (ardsdata.ts); traffic: the game's (stock) | up (the leg's trafficSteps;
+//   upN: N steps) | clear (no cars: the clear lap)
+//   node tools/scratch/n28-ardstraffic.mjs [LEVEL,..] [MODES] [SEEDS] [LAPS] ; env CONC (3)
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 import { ARDS_LEGS } from '../../src/missions/ardsdata.ts';
 import { stockLevels } from '../../src/carlevels.ts';
 import { LINK_NAMES } from './n28-link.mjs';
 
-const [only = 'all', modeList = 'stock-clear,stock,lent-clear,lent,lent-up', seedList = '7,13,21', lapsArg = '6'] = process.argv.slice(2);
+const [only = 'all', modeList = 'stock-clear,stock,lent-clear,lent-up1,lent-up2,lent-up3', seedList = '7,13,21', lapsArg = '6'] = process.argv.slice(2);
 const legs = ARDS_LEGS.filter((leg) => only === 'all' || only.split(',').includes(leg.levelId));
 const jobs = [];
-for (const leg of legs) for (const seed of seedList.split(',').map(Number)) for (const mode of modeList.split(',')) jobs.push({ leg, seed, mode });
-const STEPS = +(process.env.STEPS || 2), T0 = Date.now(), errors = [], rows = [];
+for (const leg of legs) for (const mode of modeList.split(',')) for (const seed of seedList.split(',').map(Number)) jobs.push({ leg, seed, mode });
+const T0 = Date.now(), errors = [], rows = [];
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 
@@ -29,7 +29,7 @@ async function runJob({ leg, seed, mode }) {
       const { openTuneOf } = await import('/src/game/opentrack.ts');
       window.__game.launch(id, carId, { openTrack: true, ai: 0, aiCars: 'class', diff: 1, laps: 0, levels, tyre,
         aiTune: openTuneOf(1), testDrive: true, time: 12, ...(steps ? { aiUp: { steps, ahead: 0 } } : {}) });
-    }, [leg.levelId, leg.car, isLent ? leg.levels : stockLevels(leg.car), isLent ? leg.tyre : '', mode.endsWith('-up') ? STEPS : 0]);
+    }, [leg.levelId, leg.car, isLent ? leg.levels : stockLevels(leg.car), isLent ? leg.tyre : '', mode.endsWith('-up') ? leg.trafficSteps : +(/-up(\d)$/.exec(mode)?.[1] ?? 0)]);
     await page.waitForTimeout(SETTLE_MS);
     return await page.evaluate(async ([isClear, wanted, persona]) => {
       const game = window.__game;

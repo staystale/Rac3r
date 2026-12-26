@@ -20,6 +20,9 @@ export interface ArdsLeg {
   id: string; levelId: string; name: string; car: string; carName: string;
   levels: CarLevels;   // the lent car's upgrades
   tyre: string;   // the set it is lent on (cars.ts TYRES; '': its own set, all that fits the 911)
+  // the levels the test's other cars get over their stock, ENGINE, SUSPENSION and DRIVETRAIN each,
+  // so they keep pace with the lent car (owner 12-26: speed cars up to match)
+  trafficSteps: number;
   meanBestS: number;   // s: the field's average best lap
   targetS: number;   // s: the time to beat = meanBestS x 1.15, to a tenth
   rawLapsS: number[];   // s: each car's best lap, the raw numbers of the measurement
@@ -29,17 +32,17 @@ export interface ArdsLeg {
 export const ARDS_LEGS: ArdsLeg[] = [
   { id: ARDS_PARTS[0], levelId: 'brands-snatch-indy', name: 'BRANDS SNATCH INDY', car: 'wrz-awd',
     carName: 'SUBAROO WRZ', tyre: 'tarmac-rally',
-    levels: { engine: 8, body: 6, suspension: 7, drivetrain: 7, quality: 8 },
+    levels: { engine: 8, body: 6, suspension: 7, drivetrain: 7, quality: 8 }, trafficSteps: 2,
     meanBestS: 42.52, targetS: 48.9,
     rawLapsS: [42.2, 42.6, 42.6, 41.7, 42.9, 42.1, 42.4, 43, 42, 42.8, 43.2, 42.7] },
   { id: ARDS_PARTS[1], levelId: 'castle-cum', name: 'CASTLE KUM', car: 'bmv-em5',
     carName: 'BMV EM5', tyre: 'road-sport',
-    levels: { engine: 9, body: 6, suspension: 7, drivetrain: 7, quality: 8 },
+    levels: { engine: 9, body: 6, suspension: 7, drivetrain: 7, quality: 8 }, trafficSteps: 2,
     meanBestS: 60.47, targetS: 69.5,
     rawLapsS: [60.4, 60.9, 60.4, 59.8, 59.9, 59.6, 60.5, 60.6, 60.8, 60.9, 60.7, 61.1] },
   { id: ARDS_PARTS[2], levelId: 'thruston', name: 'THRUSTON', car: 'porch-911-992',
     carName: 'PORCH 911', tyre: '',
-    levels: { engine: 8, body: 6, suspension: 8, drivetrain: 7, quality: 8 },
+    levels: { engine: 8, body: 6, suspension: 8, drivetrain: 7, quality: 8 }, trafficSteps: 1,
     meanBestS: 66.34, targetS: 76.3,
     rawLapsS: [65.7, 67.1, 65.8, 66, 66.6, 66.4, 67.1, 65.9, 65.8, 66.6, 66.8, 66.3] },
 ];
