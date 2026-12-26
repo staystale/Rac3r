@@ -6,7 +6,8 @@
 //   node tools/classcheck.mjs --measure   0-100 / top measured now (tools/carstats.mjs, no write)
 //   node tools/classcheck.mjs --grid      also deals a 19-car VS AI field for every car through
 //                                         game/grid.ts aiCarIds with the switch on, and fails on
-//                                         any AI car outside the player's class
+//                                         any AI car outside the player's class, or a car
+//                                         that is never a rival (carclass.ts canBeRival)
 //   node tools/classcheck.mjs --road     only the road cars' coverage (tools/verify.mjs): each road
 //                                         car (a roster row of cls road) in exactly one class;
 //                                         race versions are classes of their own, not counted
@@ -15,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const { ROSTER, CLASSES } = await import('../src/cars.ts');
-const { CAR_CLASSES, classLabel, carClassOf } = await import('../src/carclass.ts');
+const { CAR_CLASSES, classLabel, carClassOf, canBeRival } = await import('../src/carclass.ts');
 const { CAR_STATS } = await import('../src/carstats.ts');
 const { roadIdOf } = await import('../src/raceversions.ts');
 
@@ -23,6 +24,8 @@ const { roadIdOf } = await import('../src/raceversions.ts');
 const THIN_BELOW = 4;
 // cars dealt per field in the --grid proof (a 20-car race: you and 19 AI)
 const GRID_FIELD = 19;
+// seeds dealt per car and mode in the never-a-rival proof
+const RIVAL_SEEDS = 40;
 
 /**
  * Peak power from a row's torque curve, kW.
@@ -124,12 +127,13 @@ function describeClass(carClass, stats) {
 
 /**
  * The --grid proof: a VS AI field for every car, dealt by the game's own aiCarIds.
- * @returns {string[]} AI cars dealt outside the player's class
+ * @returns {{wrong: string[], rivals: string[]}} AI cars dealt outside the player's class, and
+ * dealt cars that are never a rival
  */
 async function checkGrids() {
   const { aiCarIds } = await import('../src/game/grid.ts');
   const { game, shared } = await import('../src/game/state.ts');
-  const wrong = [];
+  const wrong = [], rivals = [];
   shared.aiCarMode = 'class';
   for (const row of ROSTER) {
     game.car = { spec: { id: row.id } };
@@ -137,8 +141,21 @@ async function checkGrids() {
     for (const dealt of aiCarIds(GRID_FIELD, 7)) {
       if (carClassOf(dealt) !== mine) wrong.push(row.id + ' got ' + dealt);
     }
+    // a car that is never a rival is never dealt: many seeds, the class deal, the event pool
+    // (a Story round's) and the same-car setup
+    for (const mode of ['class', 'pool', 'same']) {
+      shared.aiCarMode = mode === 'same' ? 'same' : 'class';
+      shared.aiPool = mode === 'pool' ? (mine ? mine.cars.slice() : null) : null;
+      for (let seed = 1; seed <= RIVAL_SEEDS; seed++) {
+        for (const dealt of aiCarIds(GRID_FIELD, seed)) {
+          if (!canBeRival(dealt)) rivals.push(row.id + ' (' + mode + ') dealt ' + dealt);
+        }
+      }
+    }
+    shared.aiPool = null;
+    shared.aiCarMode = 'class';
   }
-  return wrong;
+  return { wrong, rivals };
 }
 
 if (process.argv.includes('--road')) {
@@ -156,10 +173,12 @@ const single = CAR_CLASSES.filter((carClass) => carClass.cars.length === 1).leng
 console.log(`thin (under ${THIN_BELOW} cars): ${thin}; one-make (one car): ${single}`);
 const gaps = findGaps();
 if (process.argv.includes('--grid')) {
-  const wrong = await checkGrids();
+  const { wrong, rivals } = await checkGrids();
   console.log(`VS AI fields: ${ROSTER.length} cars x ${GRID_FIELD} AI dealt, `
     + `${wrong.length} outside the class`);
-  gaps.push(...wrong.slice(0, 20));
+  console.log(`never-a-rival cars dealt: ${rivals.length} (${ROSTER.length} cars x 3 modes x `
+    + `${RIVAL_SEEDS} seeds x ${GRID_FIELD} AI)`);
+  gaps.push(...wrong.slice(0, 20), ...rivals.slice(0, 20));
 }
 console.log(gaps.length ? 'GAPS:\n  ' + gaps.join('\n  ') : 'coverage: every car in exactly one class');
 process.exit(gaps.length ? 1 : 0);
