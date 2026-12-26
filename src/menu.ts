@@ -145,6 +145,8 @@ export function createMenu(api: MenuApi) {
     openedAt: 0,   // when the current screen opened (ghost-click guard)
   };
   return {
+    // the context itself, for the browser proof tools (tools/scratch/_n38cases.mjs)
+    ctx: menu,
     show: () => showMenu(menu),
     // the TAP TO START button on the loading page itself (menu/tapbutton.ts)
     tapButton: (parent: HTMLElement, onTap: () => void) => addTapButton(menu, parent, onTap),

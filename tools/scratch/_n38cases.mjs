@@ -105,7 +105,7 @@ const draw = (arg) => page.evaluate(async (info) => {
       if (roundForecasts(event, record).some((each) => each.kind)) break;
     }
   }
-  const menu = window.__game.menu, noop = () => {};
+  const menu = window.__game.menu.ctx, noop = () => {};
   if (info.final) {
     const { showFinalCard } = await import('/src/menu/betweenrounds.ts');
     showFinalCard(menu, event, state.events[event.id], noop);
