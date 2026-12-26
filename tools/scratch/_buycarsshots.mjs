@@ -14,7 +14,8 @@ mkdirSync(OUT, { recursive: true });
 const tag = `${width}x${height}`;
 const out = (name) => `${OUT}${name}-${tag}.png`;
 const market = { seed: 4242, bought: [], saved: [] };
-const saveWith = (money) => ({ v: 1, backedOut: true, save: { v: 1, diff: 'game', money, rep: 15,
+const saveWith = (money, diff = 'game', rep = 15) => ({ v: 1, backedOut: true,
+  save: { v: 1, diff, money, rep,
   licences: ['driving'], owned: [], done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc5'], tried: true,
   started: true, market } });
 const base = '&story=1&storyhub=1&storybank=1&storymoney=1&flogger=1&menu=1&loadscreen=0&night=0'
@@ -57,14 +58,14 @@ async function audit(page, name) {
 }
 
 /** Opens the page with this store and query, and gets to the home. */
-async function openHome(money, query) {
+async function openHome(money, query, diff, rep) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 3 });
   await context.addInitScript((store) => {
     if (!localStorage.getItem('carsim.story.v1')) {
       localStorage.setItem('carsim.story.v1', JSON.stringify(store));
     }
-  }, saveWith(money));
+  }, saveWith(money, diff, rep));
   const page = await context.newPage();
   page.on('pageerror', (err) => {
     errors.push(`${tag}: ${err}`);
@@ -200,7 +201,7 @@ if (walk) {
   await poor.context.close();
 }
 // the start: £1,600, rep 0, no car - the places and FLOGGER
-const start = await openHome(1600, '&buycars=1');
+const start = await openHome(1600, '&buycars=1', 'realish', 0);
 await start.page.waitForTimeout(3000);
 await tap(start.page, /BUY CARS/);
 await start.page.screenshot({ path: out('start-places') });
