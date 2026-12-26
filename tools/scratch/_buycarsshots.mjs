@@ -126,6 +126,7 @@ async function buyOne(page, place, name, before) {
 }
 
 const { context, page } = await openHome(300000, '&buycars=1');
+await page.waitForTimeout(3500);
 await page.screenshot({ path: out('00-home-buy-cars') });
 await tap(page, /BUY CARS/);
 await page.screenshot({ path: out('01-places') });
