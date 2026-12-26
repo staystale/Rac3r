@@ -14,7 +14,7 @@ import { addEventTrophy } from './trophy.ts';
 import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
@@ -26,6 +26,7 @@ import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
+import { gateRepOf } from '../story/eventladder.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
@@ -69,8 +70,8 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
  * @returns the reason it cannot, or ''
  */
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
-  if (!car) return 'NEED A CAR';
-  if (isLocked(car)) return 'CAR DAMAGED';
+  const reason = carReasonOf(car);
+  if (reason || !car) return reason;
   if (fitsEvent(event, car.carId, car.levels)) return '';
   return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
 }
@@ -380,7 +381,7 @@ interface GoInfo {
 function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): void {
   const { save, event, car, record } = info, round = record.places.length;
   const money = cardMoneyOf(save, event);
-  const locked = lockReasonOf(event, save.licences, save.rep);
+  const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   const blocked = locked || startReason(event, car, save.owned)
     || (!money.paid && save.money < money.fee
     ? 'NEED ' + pounds(money.fee - save.money) : '');

@@ -699,6 +699,12 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
+  // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
+  // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
+  // (story/eventladder.ts); a save that has already finished it, has any event result or has 5
+  // rep loses nothing; off, as before
+  firstrun: atLoad('firstrun') && atLoad('story'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in

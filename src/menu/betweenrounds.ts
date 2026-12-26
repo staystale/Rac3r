@@ -12,6 +12,9 @@ import { showUpgrades } from './upgrades.ts';
 import { showTyreScreen } from './tyrescreen.ts';
 import { popQuestion } from './milestonecard.ts';
 import { addRounds, addRow, addStanding, startRound, suitableCars } from './eventcard.ts';
+import { roundForecasts } from './forecastrows.ts';
+import { tyreWarningOf } from './tyrewarn.ts';
+import { MENU_COL } from './palette.ts';
 import { switchHomeCar } from './storycars.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
@@ -22,7 +25,8 @@ import { bandClassesOf, fitsEvent } from '../story/events.ts';
 import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
 import { activeSeries, bailFigures, bailOut, prizesWon } from '../story/eventbail.ts';
 import { finishesOf, standingOf } from '../story/eventrun.ts';
-import { isLocked, repairOwed } from '../story/runcosts.ts';
+import { carReasonOf, isLocked, repairOwed } from '../story/runcosts.ts';
+import { setOnCar } from '../story/tyrebuy.ts';
 import { ROSTER } from '../cars.ts';
 import type { Menu } from '../menu.ts';
 import type { ActiveSeries } from '../story/eventbail.ts';
@@ -52,8 +56,8 @@ function outWords(event: StoryEvent, car: OwnedCar): string {
  * @returns the reason
  */
 function blockedBy(event: StoryEvent, car: OwnedCar | undefined): string {
-  if (!car) return 'NEED A CAR';
-  if (isLocked(car)) return 'REPAIR THE CAR FIRST';
+  const reason = carReasonOf(car);
+  if (reason || !car) return reason;
   return fitsEvent(event, car.carId, car.levels) ? '' : outWords(event, car);
 }
 
@@ -168,6 +172,20 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
 }
 
 /**
+ * One line when the tyres on the car are plainly wrong for the next round's forecast.
+ * @param facts the facts list
+ * @param event the event
+ * @param record the season's record
+ * @param car the car you drive
+ */
+function addTyreWarning(facts: HTMLElement, event: StoryEvent, record: EventRecord,
+  car: OwnedCar | undefined): void {
+  if (!car) return;
+  const line = tyreWarningOf(roundForecasts(event, record)[0], setOnCar(car).tyre);
+  if (line) addRow(facts, 'TYRES', line).style.color = MENU_COL.gold;
+}
+
+/**
  * Between rounds: each round done with your place, the standing, your car, then the buttons.
  * @param menu the menu context
  * @param series the series under way
@@ -192,6 +210,7 @@ export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => 
   const reason = blockedBy(event, car);
   addRow(facts, 'YOUR CAR', car ? (row ? row.name : car.carId) : 'NONE');
   addRow(facts, 'SPEC', reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS');
+  addTyreWarning(facts, event, record, car);
   addButtons(menu, panel, series, { again, home });
 }
 

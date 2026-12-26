@@ -15,7 +15,7 @@ import { areDrunksOut } from '../ai/trafficLife.ts';
 import { FIX } from '../core/fixes.ts';
 import { rampTune, fieldWords } from './careerramp.ts';
 import { payoutOf } from './payout.ts';
-import { isClassOpen } from './eventladder.ts';
+import { gateRepOf, isClassOpen } from './eventladder.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -258,7 +258,7 @@ export const placesOf = (kind: PaidKind, field: number): number => kind === 'top
 function drawSpec(random: () => number, save: StorySave, key: number): CarClass | null {
   // (?storyevents: only the classes your rep has opened on the unlock ladder, eventladder.ts)
   const isOpen = (carClass: CarClass | undefined): carClass is CarClass => !!carClass
-    && (!FIX.storyevents || isClassOpen(carClass, save.rep));
+    && (!FIX.storyevents || isClassOpen(carClass, gateRepOf(save)));
   const mine = [...new Set(save.owned.map((car) => racingClassOf(car.carId, car.levels))
     .filter(isOpen))];
   const roll = random(), pick = random(), other = random();

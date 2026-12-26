@@ -14,6 +14,30 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'roundtyres', added: '2026-12-26',
+    name: 'Tyre line on the between-rounds card (?onerun=1&eventforecast=1)',
+    where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a '
+      + 'championship',
+    try: 'The card lists the next rounds with their forecast. With dry-road tyres on and rain '
+      + 'called, one gold TYRES line says so; CHANGE TYRES, fit wets, BACK: the line is gone. '
+      + 'START ROUND 2 is one tap.',
+    wrong: 'A line when the tyres are fine, no line for dry tyres in a likely downpour, or '
+      + 'any extra screen or pop-up before round 2.' },
+  { id: 'firstrun', added: '2026-12-26',
+    name: 'The first highway run opens the rest (?firstrun=1)',
+    where: 'Story link + &firstrun=1, a new story: pass the driving licence, then EVENTS',
+    try: 'Only the HIGHWAY RUN is open; track days, grass track, hill climbs, street races and '
+      + 'the ADVANCED LICENCE say REP 5. Finish the run: +5 rep and they open. Quit one: it is '
+      + 'offered again. An old story with runs or results done loses nothing.',
+    wrong: 'Anything open before the run, anything shut after it, an old story with a row shut '
+      + 'that was open, or the run missing after a quit.' },
+  { id: 'mph060', added: '2026-12-26',
+    name: '0-60 MPH when MPH is picked',
+    where: 'Settings: SPEED to MPH; then the GARAGE and the upgrade screens (ENGINE, DRIVETRAIN) '
+      + 'and the FLOGGER adverts',
+    try: 'The launch row says 0-60 MPH (a figure after a moment, "..." while it is measured); '
+      + 'switch to KM/H and it says 0-100 KM/H as before.',
+    wrong: 'Any 0-100 or KM/H left with MPH picked, a figure stuck on "...", or KM/H changed.' },
   { id: 'cars27', added: '2026-12-26',
     name: 'Five must-have cars: F40, F1, R34, Countash, 930 (?cars27=1)',
     where: 'Test link + &cars27=1: GARAGE, CLASS ROAD: Supercar (F40, F1, Countash), Sports '

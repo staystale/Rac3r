@@ -14,6 +14,9 @@ import type { StoryDiff, StorySave } from './save.ts';
 
 /** The id kept in the save's done list once the first run is finished. */
 export const FIRST_RUN_ID = 'hw-first';
+// rep: what the first run gives with ?firstrun, and so where the first rung opens (owner 12-26:
+// everything that opened at rep 0 opens at 5, the run being the way to it)
+export const FIRST_RUN_REP = 5;
 // pounds: pay rounds to this
 const PAY_ROUND = 5;
 // the rep that adds one whole base pay to every run (pay grows slowly through Story)
@@ -468,7 +471,7 @@ HighwayVersion[] {
     litter: FIRST_RUN.litter, isNight: false };
   const road = FIX.storyevents ? 'interstate' : FIRST_RUN.road;
   return [{ isFirst: true, key: -1, expires: 0, ...FIRST_RUN, road, style: '',
-    pay: payOf(spec, save.diff, save.rep), rep: repOf(spec),
+    pay: payOf(spec, save.diff, save.rep), rep: FIX.firstrun ? FIRST_RUN_REP : repOf(spec),
     ...targetField({ km: FIRST_RUN.km, traffic: FIRST_RUN.traffic, road, isNight: false }) }];
 }
 
