@@ -98,7 +98,7 @@ function nearestInWay(drv: Drv, car: AiCar, read: { list: NonNullable<DriveCtx['
     const pathPt = pts[read.idx(read.nearIdx + Math.round(fwd / path.sp))];
     const obstLat = (obstacle.x - pathPt.x) * -Math.sin(pathPt.h)
       + (obstacle.y - pathPt.y) * Math.cos(pathPt.h);
-    // off the road: not in the way (a standing post is, to a car off the road too). Its place across
+    // off the road: not in the way (a standing post is, to a car off it too). Its place across
     // the road is read from where the line is beside IT: at a corner's exit the line crosses the
     // road, and read from the line beside the car a tyre wall past the edge was on the road
     const lineThere = path === main ? pathPt.off ?? onLine : 0;

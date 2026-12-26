@@ -37,7 +37,7 @@ const rows = game.ai.map((e) => ({ e, prog: null, last: 0, laps: [], tl: 0, off:
 const zone = (d) => { const h = total / 2; return lv !== 'stock-car' ? Math.floor(d / total * 10) : d >= 410 && d < 535 ? 'BL' : d >= 410 - h && d < 535 - h ? 'TR' : d >= 316 && d < 410 ? 'TL' : d >= 41 && d < 316 - h + 94 && d < 135 ? 'BR' : 'straight'; };
 const Z = {}, evs = []; let t = 0;
 const offOf = (o) => { const q = L.querySubtrack(sub, o.x, o.y); return { d: q.trackDist, out: q.dist, s: q.side === 'left' ? 1 : -1 }; };
-let falseT = 0, trueT = 0, carT = 0;
+const inc = { hits: 0, offs: 0, spins: 0 }; let falseT = 0, trueT = 0, carT = 0;
 while (t < 60 + LAPS * 200) {
   const all = game.ai.map((e) => e.car);
   L.barrierClamp(game.car); L.solidClamp(game.car); L.applyGround(game.car, DT);
@@ -50,6 +50,10 @@ while (t < 60 + LAPS * 200) {
     if (r.prog === null) r.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
     else { let dq = q.trackDist - r.last; if (dq > total / 2) dq -= total; if (dq < -total / 2) dq += total; const b = Math.floor(r.prog / total); r.prog += dq; c._prog = r.prog; if (Math.floor(r.prog / total) > b && r.prog > 0) { if (b >= 0) r.laps.push(t - r.tl); r.tl = t; } }
     r.last = q.trackDist; if (q.dist > hw + 0.5) r.off += DT; carT += DT;
+    // a hit: over 3 m/s of speed changed in one step; an off: 0.3 s or more past the edge; a spin: going backwards or sideways past 80 degrees
+    if (t > 15) { const jolt = Math.hypot(c.vx - (r.vx ?? c.vx), c.vy - (r.vy ?? c.vy)); if (jolt > 3 && t - (r.hitT ?? -9) > 1) { r.hitT = t; inc.hits++; }
+      r.outT = q.dist > hw + 0.5 ? (r.outT || 0) + DT : 0; if (r.outT > 0.3 && r.outT - DT <= 0.3) inc.offs++;
+      const v0 = Math.hypot(c.vx, c.vy), slide = v0 > 4 && (c.vx * Math.cos(c.heading) + c.vy * Math.sin(c.heading)) / v0 < 0.17; if (slide && !r.spun) inc.spins++; r.spun = slide; } r.vx = c.vx; r.vy = c.vy;
     const z = Z[zone(q.trackDist)] ??= { T: 0, F: 0, evF: 0, evT: 0, steerF: 0, cone: 0, lamp: 0, atk: 0, follow: 0, conf: 0, edge: 0 };
     if (t < 15 || r.prog < 0) { r.was = s.obst || 0; continue; } z.T += DT; { const v = Math.hypot(c.vx, c.vy); z.v = (z.v || 0) + v * DT; const lt = s.steerHold ? Math.abs(s.steerHold.latT) : 0; z.lat = (z.lat || 0) + lt * DT; z.dod = (z.dod || 0) + Math.abs(s.dodge) * DT; if (c.brakeLight > 0.05) z.brk = (z.brk || 0) + DT; if (s.follow) { const k = 'W-' + (s.followWhy || '?'); z[k] = (z[k] || 0) + DT; } if (s.mist) z.mist = (z.mist || 0) + DT; if (s.cover) z.cover = (z.cover || 0) + DT; if (s.lookHeld) z.look = (z.look || 0) + DT; const so = c.surface?.id || c.surface?.name; z['S-' + so] = (z['S-' + so] || 0) + DT; } if (s.atk) z.atk += DT; if (s.follow) z.follow += DT; if (s.edgeReturn) z.edge += DT;
     const now = s.obst || 0, fired = now > r.was; r.was = now;
@@ -74,6 +78,6 @@ while (t < 60 + LAPS * 200) {
   if (rows.every((r) => r.laps.length >= LAPS) || (L.LEVEL.stage && t > 170)) break;
 }
 const carLaps = rows.reduce((a, r) => a + Math.max(0, r.prog) / total, 0), ls = rows.flatMap((r) => r.laps.slice(1));
-console.log(`${lv} x${+nArg + 1} diff ${dArg} seed ${seedArg}${process.env.COLD ? ' COLD' : ''}: ${t.toFixed(0)} s, ${carLaps.toFixed(1)} car laps (${(carLaps * total / carT).toFixed(3)} m/s) | mean lap ${(ls.reduce((a, b) => a + b, 0) / ls.length).toFixed(3)} best ${Math.min(...ls).toFixed(2)} | off ${rows.reduce((a, r) => a + r.off, 0).toFixed(1)} s | false ${(falseT / carLaps).toFixed(3)} s/lap, ${(evs.filter((e) => e.f).length / carLaps).toFixed(3)} ev/lap | true ${(trueT / carLaps).toFixed(3)} s/lap`);
+console.log(`${lv} x${+nArg + 1} diff ${dArg} seed ${seedArg}${process.env.COLD ? ' COLD' : ''}: ${t.toFixed(0)} s, ${carLaps.toFixed(1)} car laps (${(carLaps * total / carT).toFixed(3)} m/s) | mean lap ${(ls.reduce((a, b) => a + b, 0) / ls.length).toFixed(3)} best ${Math.min(...ls).toFixed(2)} | a car lap: hits ${(inc.hits / carLaps).toFixed(2)} offs ${(inc.offs / carLaps).toFixed(2)} spins ${(inc.spins / carLaps).toFixed(2)} | off ${rows.reduce((a, r) => a + r.off, 0).toFixed(1)} s | false ${(falseT / carLaps).toFixed(3)} s/lap, ${(evs.filter((e) => e.f).length / carLaps).toFixed(3)} ev/lap | true ${(trueT / carLaps).toFixed(3)} s/lap`);
 if (process.env.SHORT) console.log('   false per car lap by corner:', ['BR', 'TR', 'TL', 'BL', 'straight'].filter((k) => Z[k]).map((k) => `${k} ${(Z[k].evF / carLaps).toFixed(3)} (${(Z[k].F / carLaps).toFixed(3)} s)`).join('  '), '| real ones on the road:', ['BR', 'TR', 'TL', 'BL', 'straight'].filter((k) => Z[k]).map((k) => `${k} ${(Z[k].evT / carLaps).toFixed(3)}`).join('  '), '\n   mean m/s, swerves a car lap:', ['BR', 'TR', 'TL', 'BL', 'straight'].filter((k) => Z[k]).map((k) => `${k} ${(Z[k].v / Z[k].T).toFixed(2)}, ${((Z[k].evSW || 0) / carLaps).toFixed(2)}`).join('  ')); else for (const [k, z] of Object.entries(Z)) console.log('  ' + k.padEnd(9), Object.entries(z).map(([a, b]) => a + ' ' + (['v', 'lat', 'dod'].includes(a) ? 'mean ' + (b / z.T).toFixed(2) : a === 'T' ? b.toFixed(0) : a.startsWith('ev') ? b : (100 * b / z.T).toFixed(1) + '%')).join(' '));
 if (process.env.EV) for (const e of evs.filter((e) => e.f || process.env.EV === '2').slice(0, 40)) console.log('   ', Object.entries(e).map(([a, b]) => a + ' ' + (typeof b === 'number' ? +b.toFixed(1) : b)).join(' '));
