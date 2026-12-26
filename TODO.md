@@ -2,6 +2,12 @@
 
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
+- [ ] BIG LINK 12-26 NIGHT, FIRST: SOUND ON A SILENT IPHONE (ring switch off, first tap, back from the lock screen)
+- [ ] BIG LINK: ARDS with the quicker cars on race tyres (0:47.2, 1:06.7, 1:14.4), goal card at start / restart / retry, RESET shows only the instructor and the sheet, traffic in step
+- [ ] BIG LINK: ADVANCED DRIVING again: quicker cars, half-got-it advice, the relaxed funny voice, 2-3 wordings per cue; say which line sounds odd
+- [ ] BIG LINK: a CHAMPIONSHIP to its trophy card: calm, centred, confetti by place, the buttons back in the next race
+- [ ] BIG LINK: TYRES rebalanced, what the fitted tyre and engine class lines say, the DEALERS
+- [ ] BIG LINK: FORECAST against the sky: never DRY while it snows or rains
 - [ ] ARDS TEST (testlist ardstest, instructor): EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line, contact / 2 s off / too many cones fail, the instructor's lines and voice, the three voices together (teacher, examiner, instructor)
 - [ ] TRACK DAY WITH TRAFFIC (testlist opentrack): cars already lapping, they let you out of the pits, overtake with room, pit and come back as another car
 - [ ] CARAVAN CONVOY (highway run): caravans in the traffic
