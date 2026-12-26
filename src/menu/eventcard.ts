@@ -433,7 +433,8 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   const standing = shown.places.length ? 'P' + standingOf(shown, event).rank + ' · '
     + standingOf(shown, event).points + ' PTS' : '';
   addRoundRows(left, event, shown);
-  addFactsBox(menu, right, { save, event, car, standing, old,
+  // (a short wide screen: the car and facts under the rounds, the buttons alone on the right)
+  addFactsBox(menu, isCompactMenu() ? left : right, { save, event, car, standing, old,
     words: car ? carWords(event, car, save.owned) : 'NO CAR' });
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);

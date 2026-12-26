@@ -45,7 +45,7 @@ export const isClear = (): boolean => FIX.clearcards > 0;
  * @param panel the pane
  */
 export function clearPane(panel: HTMLElement): void {
-  panel.style.gap = '16px';
+  panel.style.gap = '12px';
   panel.style.padding = '16px';
   if (FIX.clearcards < 2) return;
   panel.style.width = 'calc(100% - 16px)';
@@ -194,7 +194,12 @@ export function addTyreButton(menu: Menu, panel: HTMLElement,
   info: { save: StorySave; car: OwnedCar; again: () => void }): void {
   const count = info.save.rack?.length ?? 0;
   const note = count ? count + (count === 1 ? ' SET' : ' SETS') + ' ON YOUR RACK' : 'RACK EMPTY';
-  rowButton(menu, panel, 'CHANGE TYRES', note, () => showSeriesTyres(menu, info.car, info.again));
+  const button = rowButton(menu, panel, 'CHANGE TYRES', note,
+    () => showSeriesTyres(menu, info.car, info.again));
+  // (one line, the count at the end: the card must keep START, BACK and MORE INFO in view)
+  const text = button.querySelector('.tx') as HTMLElement;
+  text.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;'
+    + 'width:100%';
 }
 
 /**

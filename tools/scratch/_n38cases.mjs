@@ -127,8 +127,9 @@ const setSave = (arg) => page.evaluate(async (info) => {
  * @param {number} wait ms to wait after
  */
 async function tap(words, wait = 1200) {
-  await page.locator('#menu button:visible', { hasText: words }).first()
-    .click({ timeout: 30000, noWaitAfter: true });
+  const button = page.locator('#menu button:visible', { hasText: words }).first();
+  await button.waitFor({ state: 'attached', timeout: 30000 });
+  await button.evaluate((each) => each.click());
   await page.waitForTimeout(wait);
 }
 
@@ -280,6 +281,8 @@ for (const item of CASES) {
     await record(TAG + '-' + item.tag + '-' + label);
     if (item.between) continue;
     await tap(/MORE INFO/, 900);
+    await page.evaluate(() => { document.querySelector('#menu .pane').scrollTop = 99999; });
+    await page.waitForTimeout(300);
     await record(TAG + '-' + item.tag + '-more-' + label);
   }
 }

@@ -272,7 +272,8 @@ function showClearBetween(menu: Menu, series: ActiveSeries,
   addElement(left, 'h2', event.name);
   addRoundRows(left, event, record);
   const standing = standingOf(record, event), reason = blockedBy(event, car);
-  addFactsBox(menu, right, { save: storyStore().save!, event, car, old: undefined,
+  addFactsBox(menu, isCompactMenu() ? left : right, { save: storyStore().save!, event, car,
+    old: undefined,
     standing: 'P' + standing.rank + ' · ' + standing.points + ' PTS',
     words: car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS') : 'NO CAR' });
   addTyreStopper(right, event, record, car);
