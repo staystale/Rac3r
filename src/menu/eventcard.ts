@@ -25,6 +25,11 @@ import { heatOf, rivalDialsOfField } from '../story/rivalmix2.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
+import {
+  addClearButtons, addMoneyCells, addRoundStrip, addStopper, clearPane, isClear, twoColumns,
+} from './clearcards.ts';
+import { addCarRow, addClearMore } from './clearmore.ts';
+import type { GoWords } from './clearcards.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
 import { gateRepOf } from '../story/eventladder.ts';
 import { ROSTER } from '../cars.ts';
@@ -341,6 +346,10 @@ function addFacts(facts: HTMLElement, info: GoInfo, old: EventRecord | undefined
  */
 export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void,
   isMore = false): void {
+  if (isClear()) {
+    showClearCard(menu, event, back, isMore);
+    return;
+  }
   const save = storyStore().save, car = carToDrive(), compact = isCompactMenu();
   const panel = pane(menu, true);
   addElement(panel, 'h2', event.name);
@@ -379,20 +388,67 @@ interface GoInfo {
  * @param back EVENTS again
  */
 function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): void {
-  const { save, event, car, record } = info, round = record.places.length;
-  const money = cardMoneyOf(save, event);
-  const locked = lockReasonOf(event, save.licences, gateRepOf(save));
-  const blocked = locked || startReason(event, car, save.owned)
-    || (!money.paid && save.money < money.fee
-    ? 'NEED ' + pounds(money.fee - save.money) : '');
   if (info.isMore && !isCompactMenu()) {
     addElement(panel, 'div', 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND '
       + 'NEVER HAPPENED. REPAIRS ARE SETTLED WHEN YOU ACCEPT A ROUND; BETWEEN ROUNDS YOU MAY '
       + 'REPAIR OR UPGRADE.', 'sub');
   }
-  addGoRow(menu, panel, { text: (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
+  addGoRow(menu, panel, goWords(menu, info), back);
+}
+
+/**
+ * The series card the clear way (?clearcards): the name, the round strip, your car with its mark,
+ * the entry and the win, then START; MORE INFO opens under the buttons.
+ * @param menu the menu context
+ * @param event the event
+ * @param back EVENTS again
+ * @param isMore the more-info block is open
+ */
+function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: boolean): void {
+  const save = storyStore().save, car = carToDrive(), panel = pane(menu, true);
+  clearPane(panel);
+  if (!save) {
+    addElement(panel, 'h2', event.name);
+    addButton(menu, panel, '◀ BACK', back);
+    return;
+  }
+  const [left, right] = twoColumns(panel);
+  addElement(left, 'h2', event.name);
+  const old = recordOf(save, event.id), record = nextSeasonOf(save, event);
+  const isNewSeason = !!old && old.season < record.season;
+  const info = { save, event, car, record, isNewSeason, isMore };
+  const shown = isMore && isNewSeason ? old! : record;
+  const standing = shown.places.length ? 'P' + standingOf(shown, event).rank + ' · '
+    + standingOf(shown, event).points + ' PTS' : '';
+  addRoundStrip(left, event, shown, standing);
+  addCarRow(right, event, car, car ? carWords(event, car, save.owned) : 'NO CAR');
+  addMoneyCells(right, save, event, old);
+  const locked = lockReasonOf(event, save.licences, gateRepOf(save));
+  if (locked) addStopper(right, 'padlock', locked);
+  const go = goWords(menu, info);
+  addClearButtons(menu, right, go, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+    more: () => showSeriesCard(menu, event, back, !isMore) });
+  if (isMore) {
+    addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
+      laps: event.venues.map((venueId) => roundLaps(event, venueId)) });
+  }
+}
+
+/**
+ * START ROUND n: its words, its action and why it is greyed.
+ * @param menu the menu context
+ * @param info the save, event, car and record
+ * @returns the go button's words
+ */
+function goWords(menu: Menu, info: GoInfo): GoWords {
+  const { save, event, car, record } = info, round = record.places.length;
+  const money = cardMoneyOf(save, event);
+  const blocked = lockReasonOf(event, save.licences, gateRepOf(save))
+    || startReason(event, car, save.owned)
+    || (!money.paid && save.money < money.fee ? 'NEED ' + pounds(money.fee - save.money) : '');
+  return { text: (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
     + 'START ROUND ' + (round + 1) + ' ▶',
   run: () => {
     if (car) startRound(menu, event, car);
-  }, blocked }, back);
+  }, blocked };
 }

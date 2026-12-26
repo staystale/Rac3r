@@ -20,6 +20,12 @@ import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
+import {
+  addCell, addRoundStrip, addStopper, clearPane, isClear, twoColumns,
+} from './clearcards.ts';
+import { addCarRow } from './clearmore.ts';
+import { weatherSymbolOf } from './symbols.ts';
+import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
 import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
@@ -154,7 +160,7 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   addCarSwap(menu, panel, event, ways.again);
   const grid = addElement(panel, 'div', '');
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
-  const columns = isCompactMenu() ? (car && isLocked(car) ? 4 : 3) : 2;
+  const columns = isCompactMenu() && !FIX.clearcards ? (car && isLocked(car) ? 4 : 3) : 2;
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + columns + ',1fr);gap:8px';
   if (car) {
     addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
@@ -198,6 +204,10 @@ export function showBetweenRounds(menu: Menu, series: ActiveSeries, home: () => 
     if (now) showBetweenRounds(menu, now, home);
     else home();
   };
+  if (isClear()) {
+    showClearBetween(menu, series, { again, home });
+    return;
+  }
   addElement(panel, 'h2', event.name);
   addElement(panel, 'div', 'ROUND ' + record.places.length + ' OF ' + event.venues.length
     + ' DONE · ' + (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
@@ -244,6 +254,10 @@ function addTopThree(box: HTMLElement, event: StoryEvent, record: EventRecord): 
 export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord,
   home: () => void): void {
   const panel = pane(menu, true), rank = finishesOf(record, event).last;
+  if (isClear()) {
+    showClearFinal(menu, { event, record, rank }, home);
+    return;
+  }
   addElement(panel, 'h2', event.name);
   addElement(panel, 'div', 'CHAMPIONSHIP OVER · SEASON ' + record.season, 'sub');
   const facts = addElement(panel, 'div', '', 'picker');
@@ -256,4 +270,74 @@ export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord
     + ' ROUNDS');
   addRow(facts, 'BONUS', isBonus ? pounds(bailFigures({ event, record }).bonus) : 'NONE');
   addButton(menu, panel, 'DONE ▶', home, 'go');
+}
+
+/**
+ * Between rounds the clear way (?clearcards): the strip of rounds with your places and the next
+ * one's weather, the standing, your car with its mark, a gold tyre line when it matters, START.
+ * @param menu the menu context
+ * @param series the series under way
+ * @param ways the card again, and the home
+ */
+function showClearBetween(menu: Menu, series: ActiveSeries,
+  ways: { again: () => void; home: () => void }): void {
+  const { event, record } = series, car = carToDrive(), panel = pane(menu, true);
+  clearPane(panel);
+  const [left, right] = twoColumns(panel);
+  addElement(left, 'h2', event.name);
+  const standing = standingOf(record, event);
+  addRoundStrip(left, event, record, 'P' + standing.rank + ' · ' + standing.points + ' PTS');
+  const reason = blockedBy(event, car);
+  addCarRow(right, event, car, car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS')
+    : 'NO CAR');
+  const forecast = roundForecasts(event, record)[0];
+  const warning = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';
+  if (warning) addStopper(right, weatherSymbolOf(forecast?.kind ?? null), warning);
+  addButtons(menu, right, series, ways);
+}
+
+/**
+ * The final card the clear way: your place and cup as the one big thing, the top three, then the
+ * prizes and the bonus as figures.
+ * @param menu the menu context
+ * @param season the event, the finished season and your place
+ * @param home shows the home
+ */
+function showClearFinal(menu: Menu, season: { event: StoryEvent; record: EventRecord;
+  rank: number }, home: () => void): void {
+  const { event, record, rank } = season, panel = pane(menu, true);
+  clearPane(panel);
+  const [left, right] = twoColumns(panel);
+  addElement(left, 'h2', event.name);
+  const big = addElement(left, 'div', 'P' + rank + ' OF ' + (event.rivals + 1));
+  big.style.cssText = 'font-size:28px;display:flex;align-items:center;gap:12px;color:'
+    + (rank === 1 ? MENU_COL.gold : MENU_COL.fg);
+  addEventTrophy(big, rank, event, 'big');
+  addElement(left, 'div', 'CHAMPIONSHIP OVER · SEASON ' + record.season, 'sub');
+  const top = addElement(right, 'div', '');
+  top.style.cssText = 'display:flex;gap:12px';
+  addTopCells(top, event, record);
+  const money = addElement(right, 'div', '');
+  money.style.cssText = 'display:flex;gap:12px';
+  addCell(money, 'PRIZES', pounds(prizesWon(record, event)), MENU_COL.gold);
+  const isBonus = (record.places[event.venues.length - 1] ?? 0) >= 1;
+  addCell(money, 'BONUS', isBonus ? pounds(bailFigures({ event, record }).bonus) : 'NONE',
+    isBonus ? MENU_COL.gold : MENU_COL.dim);
+  addButton(menu, right, 'DONE ▶', home, 'go');
+}
+
+/**
+ * The top three's points as cells, and you where you are.
+ * @param box the row
+ * @param event the event
+ * @param record the finished season
+ */
+function addTopCells(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  const mine = standingOf(record, event).points;
+  const field = [{ isYou: true, points: mine }, ...Array.from({ length: event.rivals },
+    (unused, slot) => ({ isYou: false, points: record.rv[slot] ?? 0 }))];
+  field.sort((one, two) => two.points - one.points || (one.isYou ? -1 : 1));
+  field.slice(0, 3).forEach((entry, index) => addCell(box, 'P' + (index + 1)
+    + (entry.isYou ? ' YOU' : ''), entry.points + ' PTS', entry.isYou ? MENU_COL.good
+    : MENU_COL.fg));
 }
