@@ -6,6 +6,7 @@
 import { addButton, addElement } from './widgets.ts';
 import { pane } from './storyscreens.ts';
 import { showAccolades } from './accolades.ts';
+import { rebuildOnTurn } from './roomturn.ts';
 import { MENU_COL } from './palette.ts';
 import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
 import { diamondKeyOf } from '../story/diamond.ts';
@@ -74,6 +75,7 @@ export function showAccoladeGrid(menu: Menu, back: () => void): void {
   panel.style.maxWidth = 'none';
   addElement(panel, 'h2', 'ACCOLADES');
   const reopen = () => showAccoladeGrid(menu, back);
+  rebuildOnTurn(panel, reopen);
   if (!save) {
     addElement(panel, 'div', 'Win events in STORY to earn trophies.', 'sub');
   } else {

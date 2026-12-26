@@ -8,6 +8,7 @@ import { addButton, addElement, addPane } from './widgets.ts';
 import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
 import { showAccolades } from './accolades.ts';
 import { lookOfHome } from './roomart.ts';
+import { rebuildOnTurn } from './roomturn.ts';
 import { TITLE_ROWS, layoutRoom } from './roomlayout.ts';
 import { startHome } from '../story/homes.ts';
 import { trophyEvents } from '../story/trophyplace.ts';
@@ -111,6 +112,7 @@ export function showTrophyRoom(menu: Menu, back: () => void): void {
   stage.appendChild(picture.canvas);
   addTitle(stage, look);
   const reopen = () => showTrophyRoom(menu, back);
+  rebuildOnTurn(holder, reopen);
   if (save) {
     events.forEach((event, index) => addTrophy(stage, { event, slot: picture.slots[index], save,
       look }, () => showTrophyCard(menu, event, save, reopen)));
