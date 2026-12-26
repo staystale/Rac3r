@@ -25,8 +25,8 @@ import type { Land, LandLine } from '../world/countryside.ts';
 import type { RenderGame } from '../render/types.ts';
 import type { StripSize } from '../render/flyview.ts';
 import type { FieldLayer } from './fieldlayer.ts';
-import type { DenseLook, FieldPath } from './fieldpath.ts';
-import type { DenseLeg } from './flydense.ts';
+import type { FieldPath } from './fieldpath.ts';
+import type { DenseLeg, DenseLook } from './flydense.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
@@ -169,7 +169,8 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     isAimed: false,
     layer: createFieldLayer({ size, way: plan.way, speed }, flyView), phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
-    home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true, denseKind: '',
+    home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
+    denseKind: '',
     oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
@@ -349,7 +350,7 @@ function stepClimb(one: Trip, dt: number): void {
   const left = 1 - smooth(share);
   const look = denseLook(one, zoom, { x: from.x + (plan.view().x - from.x) * left,
     y: from.y + (plan.view().y - from.y) * left - plan.way * one.metres });
-  if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dropDense();
+  if (FIX.flysharp && zoom < DENSE_FROM_ZOOM) one.path.dense.drop();
   shared.renderer.flyView.hold({ ...from, zoom }, one.path.ground(look),
     { shareX: left, shareY: left, south: -plan.way * one.metres });
   noteSlack(from, left, zoom, one);
@@ -473,7 +474,7 @@ function stepLanding(one: Trip): void {
   const { offset, zoom } = landingPlace(one, share), taken = smooth(share);
   one.metres = one.homeMetres - Math.abs(offset);
   const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset });
-  if (FIX.flysharp && zoom >= SHEETS_FROM_ZOOM) one.path.dropDense();
+  if (FIX.flysharp && zoom >= SHEETS_FROM_ZOOM) one.path.dense.drop();
   shared.renderer.flyView.hold({ ...one.home, zoom }, one.path.ground(look),
     { shareX: taken, shareY: taken, south: offset });
   noteSlack(one.home, taken, zoom, one);
@@ -573,10 +574,10 @@ function climbDenseLeg(one: Trip): DenseLeg {
   const { plan, from } = one, start = plan.zoomNow();
   const metresAt = (share: number): number => {
     let metres = 0;
-    for (let step = 0; step < CLIMB_METRE_STEPS; step++) {
-      const at = (step + 0.5) / CLIMB_METRE_STEPS * share;
-      const zoom = zoomBetween(start, plan.peakZoom, smooth(at));
-      metres += plan.cruise * at * at * (plan.liftMs / 1000) * (share / CLIMB_METRE_STEPS)
+    for (let index = 0; index < CLIMB_METRE_STEPS; index++) {
+      const along = (index + 0.5) / CLIMB_METRE_STEPS * share;
+      const zoom = zoomBetween(start, plan.peakZoom, smooth(along));
+      metres += plan.cruise * along * along * (plan.liftMs / 1000) * (share / CLIMB_METRE_STEPS)
         / (plan.basePpm() * zoom);
     }
     return metres;
@@ -606,12 +607,11 @@ function paintDense(one: Trip, kind: 'climb' | 'landing'): boolean {
     const zone = denseZone(leg, { high: SHEETS_FROM_ZOOM, low: DENSE_FROM_ZOOM },
       (zoom) => halfGround(one, zoom), DENSE_MARGIN_M);
     const artPerM = one.size.artPerM * SHEETS_FROM_ZOOM / one.plan.peakZoom;
-    const mb = zone ? one.path.startDense(zone, 2 * zone.halfWideM, 2 * zone.halfHighM, artPerM,
-      DENSE_MOST_MB) : 0;
-    if (zone && !mb) stats.denseSkipped++;
-    stats.denseMb = Math.max(stats.denseMb, mb);
+    const megabytes = zone ? one.path.dense.start(zone, artPerM, DENSE_MOST_MB) : 0;
+    if (zone && !megabytes) stats.denseSkipped++;
+    stats.denseMb = Math.max(stats.denseMb, megabytes);
   }
-  return one.path.paintDense();
+  return one.path.dense.paint();
 }
 
 /** Paints the next strip: its ground a band at a time, then the strip itself. */

@@ -4,7 +4,15 @@
 // denser sheet round the camera's way there is painted as finely as the tiles are at the hand-over,
 // so the swap to them shows nothing. This works out the rectangle it must cover.
 import { smooth } from './flypath.ts';
-import type { DenseLook } from './fieldpath.ts';
+import type { FlyView } from '../render/flyview.ts';
+import type { OverviewJob } from '../render/overviewjob.ts';
+import type { Overview } from '../render/types.ts';
+
+/** What a frame needs of the ground: the camera's centre and half the ground it shows, m. */
+export interface DenseLook { x: number; y: number; halfWideM: number; halfHighM: number }
+
+// m of the picture's edge a frame's ground must stay clear of (the camera is only predicted)
+const DENSE_EDGE_M = 6;
 
 /** A place on the ground, m. */
 interface Spot { x: number; y: number }
@@ -54,10 +62,10 @@ export function denseZone(leg: DenseLeg, zooms: { high: number; low: number },
   const zoomEnds = [leg.zoomAt(0), leg.zoomAt(1)];
   if (Math.max(...zoomEnds) <= zooms.low || Math.min(...zoomEnds) >= zooms.high) return null;
   const from = Math.min(zooms.high, Math.max(...zoomEnds));
-  const to = Math.max(zooms.low, Math.min(...zoomEnds));
+  const lowest = Math.max(zooms.low, Math.min(...zoomEnds));
   const first = leg.centreAt(shareAtZoom(leg.zoomAt, from));
-  const last = leg.centreAt(shareAtZoom(leg.zoomAt, to));
-  const half = halfAt(to);
+  const last = leg.centreAt(shareAtZoom(leg.zoomAt, lowest));
+  const half = halfAt(lowest);
   const wideReach = Math.abs(first.x - last.x) / 2 + half.across + marginM;
   const highReach = Math.abs(first.y - last.y) / 2 + half.down + marginM;
   return { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2, halfWideM: wideReach,
@@ -88,6 +96,70 @@ export function climbLeg(climb: { startZoom: number; peakZoom: number;
       const left = 1 - smooth(share);
       return { x: line.x + (view.x - line.x) * left,
         y: line.y + (view.y - line.y) * left - way * climb.metresAt(share) };
+    },
+  };
+}
+
+/**
+ * The denser sheet of a leg: painted a band at a time, used only while a frame lies within it.
+ * @param view the renderer's fly calls
+ * @param inLand runs a painter in the land the trip is over
+ * @param letGo gives a sheet's memory back
+ * @returns its calls
+ */
+export function createDenseSheet(view: FlyView, inLand: (paint: () => void) => void,
+  letGo: (job: OverviewJob) => void) {
+  let job: OverviewJob | null = null;
+  const drop = (): void => {
+    if (job) letGo(job);
+    job = null;
+  };
+  return {
+    drop,
+    /**
+     * Starts it: a rectangle painted as finely as the live tiles are where they take over.
+     * @param centre its centre and half sizes, world m
+     * @param artPerM art px a metre
+     * @param mostMegabytes the memory it may take, MB
+     * @returns its memory, MB (0: not started, it would take more)
+     */
+    start(centre: DenseLook, artPerM: number, mostMegabytes: number): number {
+      drop();
+      const wideM = 2 * centre.halfWideM, highM = 2 * centre.halfHighM;
+      const megabytes = Math.ceil(wideM * artPerM) * Math.ceil(highM * artPerM) * 4 / 1e6;
+      if (megabytes > mostMegabytes) return 0;
+      job = view.startSheet(centre, wideM, highM, artPerM);
+      return megabytes;
+    },
+    /** @returns true when a band was painted (false: none started, or it is whole) */
+    paint(): boolean {
+      if (!job || job.isDone) return false;
+      const began = performance.now(), painting = job;
+      inLand(() => view.paintSheet(painting));
+      view.stats.sheetMs += performance.now() - began;
+      return true;
+    },
+    /**
+     * The ground of a frame.
+     * @param look the frame's camera and ground, when the sheet may serve (undefined: not now)
+     * @param chain the finished sheets
+     * @returns the denser sheet when it is whole and the frame lies within it, else the sheets
+     */
+    pick(look: DenseLook | undefined, chain: Overview | null): Overview | null {
+      if (!look) return chain;
+      if (!job?.isDone) {
+        view.stats.denseMissed++;
+        return chain;
+      }
+      const picture = job.pictures[0].overview;
+      // (it lies over the finished sheets, which are the ground wherever it does not reach)
+      picture.under = chain ?? undefined;
+      const isWithin = look.x - look.halfWideM >= picture.x0 + DENSE_EDGE_M
+        && look.x + look.halfWideM <= picture.x1 - DENSE_EDGE_M
+        && look.y - look.halfHighM >= picture.y0 + DENSE_EDGE_M
+        && look.y + look.halfHighM <= picture.y1 - DENSE_EDGE_M;
+      view.stats[isWithin ? 'denseDraws' : 'denseMissed']++;
+      return isWithin ? picture : chain;
     },
   };
 }
