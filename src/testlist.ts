@@ -439,6 +439,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
     wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
       + 'diamond for one round.' },
+  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1 with &trophyset=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
+    try: 'A better finish than your best (or your first diamond) shows its big trophy right after '
+      + 'ACCEPT, one CONTINUE, then the final card: no extra taps. The hub\'s MORE has ACCOLADES '
+      + '(the cabinet in a room of your home) and SETTINGS. Tap your house: the same room. Your '
+      + 'best trophy of every event stands on the lawn south of the pad; a tap opens the room.',
+    wrong: 'A trophy shown twice or for a worse place, a trophy under a car, stack or the drive, '
+      + 'MORE off the screen, SETTINGS leaving Story, a slow home.' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

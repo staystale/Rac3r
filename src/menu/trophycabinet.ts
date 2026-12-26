@@ -10,8 +10,7 @@ import { MENU_COL } from './palette.ts';
 import {
   artKeyFor, makeDiamondCanvas, makeSmallDiamondCanvas, makeTrophyCanvas,
 } from './trophyset.ts';
-import { EVENTS } from '../story/events.ts';
-import { finishesOf, recordOf } from '../story/eventrun.ts';
+import { SHELF_KINDS, bestPlaceOf, trophyEvents } from '../story/trophyplace.ts';
 import { diamondKeyOf, isTimedEvent } from '../story/diamond.ts';
 import type { ShelfLook } from './roomart.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -20,12 +19,6 @@ import type { StorySave } from '../story/save.ts';
 /** What the cabinet needs of the menu. */
 interface CabinetMenu { root: HTMLElement; openedAt: number }
 
-// the shelves, in the order of the career, by event kind
-const SHELVES: { kind: StoryEvent['kind']; name: string }[] = [
-  { kind: 'grass', name: 'GRASS TRACK' }, { kind: 'stock', name: 'STOCK CARS' },
-  { kind: 'hill', name: 'HILL CLIMBS' },
-  { kind: 'rally', name: 'RALLIES' }, { kind: 'rx', name: 'RALLYCROSS' },
-  { kind: 'folk', name: 'FOLK RACE' }, { kind: 'circuit', name: 'CIRCUIT RACING' }];
 // the cells, the shelf and its plank, in the menu's own dark and its brown
 const SHELF_CSS = 'display:flex;gap:4px;overflow-x:auto;align-items:flex-end;background:#0c0b10;'
   + 'padding:8px 4px 0;border:2px solid #000;border-bottom:0;-webkit-overflow-scrolling:touch';
@@ -53,27 +46,6 @@ function roomCss(look?: ShelfLook): { shelf: string; plank: string } {
 }
 
 /**
- * The events that can have a trophy: fixed events with a race result (not track days, not the
- * ones still listed as coming).
- * @returns the events
- */
-function trophyEvents(): StoryEvent[] {
-  return EVENTS.filter((event) => !event.coming
-    && SHELVES.some((each) => each.kind === event.kind));
-}
-
-/**
- * Your best finish in an event.
- * @param save the Story save
- * @param event the event
- * @returns the place, 1-based (0 = none yet)
- */
-function bestOf(save: StorySave, event: StoryEvent): number {
-  const record = recordOf(save, event.id);
-  return record ? finishesOf(record, event).top : 0;
-}
-
-/**
  * One event's place on a shelf: its best trophy, name and best place.
  * @param shelf the shelf
  * @param event the event
@@ -82,7 +54,7 @@ function bestOf(save: StorySave, event: StoryEvent): number {
  */
 function addCell(shelf: HTMLElement, event: StoryEvent, save: StorySave,
   open: (event: StoryEvent) => void): void {
-  const place = bestOf(save, event), isWon = !!save.diamonds?.includes(diamondKeyOf(event));
+  const place = bestPlaceOf(save, event), isWon = !!save.diamonds?.includes(diamondKeyOf(event));
   const cell = addElement(shelf, 'div', '');
   cell.style.cssText = CELL_CSS;
   cell.addEventListener('click', () => open(event));
@@ -110,13 +82,13 @@ export function addCabinet(box: HTMLElement, save: StorySave | undefined,
     return;
   }
   const events = trophyEvents();
-  const won = events.filter((event) => bestOf(save, event) > 0).length;
-  const golds = events.filter((event) => bestOf(save, event) === 1).length;
+  const won = events.filter((event) => bestPlaceOf(save, event) > 0).length;
+  const golds = events.filter((event) => bestPlaceOf(save, event) === 1).length;
   const diamonds = events.filter((event) => save.diamonds?.includes(diamondKeyOf(event))).length;
   addElement(box, 'div', won + ' OF ' + events.length + ' WON · ' + golds + ' GOLD · '
     + diamonds + ' DIAMOND', 'sub');
   const css = roomCss(look);
-  for (const shelf of SHELVES) {
+  for (const shelf of SHELF_KINDS) {
     const list = events.filter((event) => event.kind === shelf.kind);
     if (!list.length) continue;
     const title = addElement(box, 'div', shelf.name);
@@ -141,7 +113,7 @@ export function showTrophyCard(menu: CabinetMenu, event: StoryEvent, save: Story
   const panel = addPane(menu, false) as HTMLElement;
   panel.style.background = '#0c0b10';
   addElement(panel, 'h2', event.name);
-  const place = save ? bestOf(save, event) : 0;
+  const place = save ? bestPlaceOf(save, event) : 0;
   const isWon = !!save?.diamonds?.includes(diamondKeyOf(event));
   const scale = window.innerHeight < SHORT_SCREEN_PX ? CARD_SCALE_SHORT : CARD_SCALE;
   const shown = place >= 1 && place <= 3 ? place : 3;

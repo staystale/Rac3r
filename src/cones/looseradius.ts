@@ -6,7 +6,7 @@ import { FLAT_RADIUS_M, STACK_RADIUS_M } from '../core/tyresize.ts';
 // m: the kinds with a size of their own
 const RADIUS_M: Record<string, number> = { sheep: 0.55, cow: 1.0, tapepost: 0.15, banger: 2.1,
   caravan: 2.4, podium: 1.7, bale: 0.8, tyrestack: STACK_RADIUS_M, tyre: FLAT_RADIUS_M,
-  chevron: 1.1, flag: 0.35 };
+  chevron: 1.1, flag: 0.35, trophy: 0.5 };
 
 /**
  * A loose object's radius.
