@@ -1,7 +1,7 @@
 // guidegoal.ts - HOW THE GOAL CARD IS LAID OUT (guide.ts draws the pane and the buttons): the
-// goal as a headline in the title face, as big as fits,
-// its figures in gold, one line on how, then YOU FAIL FOR under a small red heading: the ways with a figure as a
-// table (the figure on the right in gold, a faint line between rows), the others on one line.
+// goal as a headline in the title face, as big as fits, its figures in gold; one line on how; then
+// YOU FAIL FOR under a small red heading: the ways with a figure as a table (the figure on the
+// right in gold, a faint line between rows), the others on one line.
 import { MENU_COL } from './menu/palette.ts';
 import { STYLED_BODY_FONT, STYLED_LINE_PX } from './guidestyle.ts';
 import type { CardFail } from './missions/goalfails.ts';
