@@ -14,7 +14,8 @@ export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4'
   | 'advHitCone' | 'advHbSlow' | 'advHbSpun' | 'advHbShort' | 'advHbDone' | 'advDriftMore'
   | 'advDriftHold' | 'advDriftFar' | 'advDriftShort' | 'advDriftCones' | 'advDriftDone'
   | 'advLights' | 'advSlowDark' | 'advDarkCar' | 'advNightDone' | 'advNoLights' | 'advTooFast'
-  | 'advPassed' | 'advHit' | 'advHitSkid' | 'advHitHb' | 'advHitDrift' | 'advStopShort' | 'advRetry' | 'advAll' | 'advReset';
+  | 'advPassed' | 'advHit' | 'advHitSkid' | 'advHitHb' | 'advHitDrift' | 'advStopShort'
+  | 'advRetry' | 'advAll' | 'advReset';
 
 /** The advanced licence's lines (short, friendly; a tip follows from what went wrong). */
 const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {

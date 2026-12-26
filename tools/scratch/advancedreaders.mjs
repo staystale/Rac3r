@@ -122,7 +122,7 @@ if (!only || only === 'adv3') {
   console.log('\n--- adv3 DRIFT CONTROL (S13 stock, the dry apron ring R 16; cones 8 + 12) ---');
   const pan = { car: 'drift-s13', surf: 'tarmac', drift: !!process.env.DRIFTBUILD, x: D.x + D.R, y: D.y, heading: Math.PI / 2, v: 0, cones: ringCones() };
   if (process.env.SWEEP) for (const V of (process.env.VS || '9,10,11,12').split(',').map(Number)) for (const aim of [0.3, 0.45, 0.6]) runLesson('SWEEP V ' + V + ' aim ' + aim, 'TICK', 'adv3', { ...pan, surf: process.env.SURFN || pan.surf }, driftDriver(V, aim), 40);
-  runLesson('held slide, aim 26 deg, 10 m/s', 'TICK', 'adv3', pan, driftDriver(10, 0.45), 40);
+  runLesson('held slide, aim 26 deg, 10 m/s (the real game ticked at 12 m/s aim 34: the controller is brittle)', 'TICK', 'adv3', pan, driftDriver(10, 0.45), 40);
   runLesson('too slow to hold the slide (9 m/s)', 'NO TICK short', 'adv3', pan, driftDriver(9, 0.45), 40);
   runLesson('too fast, leaves the pan (12 m/s)', 'NO TICK', 'adv3', pan, driftDriver(12, 0.45), 40);
   runLesson('full lock and throttle (spin or lost)', 'NO TICK', 'adv3', pan, driftDriver(10, 'spin'), 40);

@@ -70,6 +70,17 @@ without ABS, fronts locked: 0.2 m sideways in the stop; letting go when they loc
 Lamps reach 32 m; fastest speed that stops inside them with 1 s to react: 55 km/h dry, 49 km/h wet.
 S13 on the wet pan at 10 m/s: a held 26 deg slide gave a 6.2 s chain, 9.2 s of slide, 340 deg round.
 
+## In the real game, per sim step (tools/scratch/n25-advanced-run.mjs, PC, 0 page errors)
+
+The drivers (tools/scratch/advdrivers.mjs, the same file the node check uses) steer once per physics step
+(the game's input is an object whose fields are read by the physics each step: 2846 control steps over
+247 frames), not once per frame. Ticked in the real game: 1 SKID CONTROL (slide caught, wet stop,
+STOPPED AND STEERED), 2 HANDBRAKE TURNS (239 deg), 3 DRIFT CONTROL (9.0 s chain, 300 deg; it took the
+sixth try of six speeds and aims: the slide controller is brittle, the node run of the same setting
+lost it), 4 NIGHT AND WET DRIVE (37 km/h at the lamps' reach, stopped behind the car). The wet stop's
+rolling start and the drift ring's are set up by the script (the pan and ring are too short to
+build the speed from rest).
+
 ## Voice clips (38, voice C)
 
 The words are in `INSTRUCTOR_LINES` (ideas `adv...` and `brakeNow`), so `node tools/instructorlines.mjs

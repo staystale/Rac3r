@@ -48,8 +48,8 @@ export const NUM = {
 /** Where things are on the Test Centre (m): the wet pan, the stop, the dark car. */
 export const PLACE = {
   pan: { x: -100, y: 95 },
-  // the drift ring on the dry apron of the coned course (x 24..194, y 84..150): an island of 8 cones
-  // round the centre, a fence of 12, the lane between them (radius R); dry ground all through
+  // the drift ring on the dry apron of the coned course (x 24..194, y 84..150): an island of 8
+  // cones round the centre, a fence of 12, the lane between them (radius R); dry ground all through
   drift: { x: 165, y: 117, rIn: 10, rOut: 22, R: 16, nIn: 8, nOut: 12 },
   // the wet stop runs east along y 95: the line, the marker cone, the barrier's x, its five cones
   stop: { y: 95, lineX: -130, markerX: -110, barrierX: -88, barrierYs: [89, 92, 95, 98, 101] },
@@ -104,8 +104,9 @@ function held(state: LessonState, key: string, isOn: boolean, dt: number): numbe
 }
 
 /**
- * ALL THE WAYS A LESSON FAILS, with what the sheet says and the tip the instructor opens the next try
- * with: one table, a tip for each lesson and each key (contact and reset are the engine's rules).
+ * ALL THE WAYS A LESSON FAILS, with what the sheet says and the tip the instructor opens the next
+ * try with: one table, a tip for each lesson and each key (contact and reset are the engine's
+ * rules).
  */
 export const FAILS: Record<LessonId, Record<string, { why: string; tip: CueIdea }>> = {
   adv1: { spin: { why: 'YOU SPUN', tip: 'advSpun' },
