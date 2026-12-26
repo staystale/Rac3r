@@ -3,6 +3,7 @@
 // the nearest batch car's line scaled to the body.
 import type { CarProfile } from './carprofile.ts';
 import { crestsOf } from './cars17profiles.ts';
+import { CARS35_PROFILES, CARS35_SHADE, CARS35_SPOTS } from './cars35profiles.ts';
 
 type Line = [number, number, number, 'shine' | 'soft' | 'shade'];
 
@@ -29,6 +30,7 @@ export const CARS32_PROFILES: Record<string, CarProfile> = {
       [0.95, 1.08], [1, 0.8]] },
   'normal-m20': { len: 4.2, waist: 0.68, glass: [0.42, 0.66], roof: CLIMB_ROOF(1.0) },
   'ohsella-pa30': { len: 4.5, waist: 0.68, glass: [0.44, 0.68], roof: CLIMB_ROOF(0.96) },
+  ...CARS35_PROFILES,
 };
 
 /** The crest lines by roster id (carshade.ts; null: the painter shades it). */
@@ -37,6 +39,7 @@ export const CARS32_SHADE: Record<string, Line[] | null> = {
   'mustung-s550': crestsOf([0.22, 0.5], [0.68, 0.96]),
   'suzooki-escoodo': crestsOf([0.2, 0.6], [0.74, 0.95]),
   'normal-m20': null, 'ohsella-pa30': null,
+  ...CARS35_SHADE,
 };
 
 /** Where the race number panel sits on batch 19's bodies by kind (share of the length, side
@@ -44,4 +47,5 @@ export const CARS32_SHADE: Record<string, Line[] | null> = {
 export const CARS32_SPOTS: Record<string, number[]> = {
   gt86: [0.38, 2], sylvya14: [0.38, 2], rx8: [0.38, 2], s550: [0.4, 2], escoodo: [0.4, 2],
   normalm20: [0.24, 2], ohsellapa: [0.24, 2],
+  ...CARS35_SPOTS,
 };

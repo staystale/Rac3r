@@ -89,6 +89,11 @@ export const ASSIGNED: Record<string, string> = {
   ...assign('HOTN', 'seat-ibiza6k escourt-rs2000z'),
   ...assign('HOTT', 'delta-s4 pugoat-205t16 citrone-bx4tc'),
   ...assign('SPORT', 'emgee-6r4'),
+  // ?cars26=1's six cars (newcars35.ts)
+  ...assign('SPORT', 'jagwar-etype aston-db5'),
+  ...assign('SALN', 'jagwar-xtype'),
+  ...assign('LITE', 'lotuss-eliss'),
+  ...assign('SUPER', 'lotuss-espree aston-dbs'),
   ...assign('LITE', 'seven-420r aerial-atomm bak-monno lotuss-eleven mxfiver-na honder-ess2000'),
   ...assign('SPORT', `em3-e46 bmv-em5 nissun-350zed mershady-190e toyoter-emarrtoo
     smurt-roadstar vaxhaul-cavaleer novice-gte pugoat-405mi16 alpha-155ts nissun-primerah

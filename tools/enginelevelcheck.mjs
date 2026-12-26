@@ -3,14 +3,15 @@
 // a level curve (CURVE_NODES nodes, both loads), and every number is finite.
 import { readFileSync } from 'node:fs';
 import { CAR_IDS } from '../src/cars.ts';
+import { CARS35_IDLE_TRIM, CARS35_TRIM } from '../src/enginelevel35.ts';
 import { CAR_IDLE_TRIM, CAR_TRIM, CURVE_NODES, LEVEL_CURVE, LEVEL_PHASE } from '../src/enginelevel-data.ts';
 
 const manifest = JSON.parse(readFileSync(new URL('../assets/sound/manifest.json', import.meta.url)));
 let bad = 0;
 const fail = (text) => { bad++; console.log('FAIL', text); };
 for (const id of CAR_IDS) {
-  if (!Number.isFinite(CAR_TRIM[id])) fail('no trim: ' + id);
-  if (!Number.isFinite(CAR_IDLE_TRIM[id])) fail('no idle trim: ' + id);
+  if (!Number.isFinite(CAR_TRIM[id] ?? CARS35_TRIM[id])) fail('no trim: ' + id);
+  if (!Number.isFinite(CAR_IDLE_TRIM[id] ?? CARS35_IDLE_TRIM[id])) fail('no idle trim: ' + id);
 }
 for (const id of Object.keys(CAR_TRIM)) if (!CAR_IDS.includes(id)) fail('trim of no car: ' + id);
 for (const [fam, entry] of Object.entries(manifest.families)) {
