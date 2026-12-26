@@ -44,5 +44,5 @@ Strike an entry when it is built.
 - Everyday legends: DELOREAN
 - HELD BACK: VW BEETLE and VW CAMPER. A VW came out before because its look could not be got right.
   Pictures to the owner first; neither goes in without a yes (owner 12-26)
-- Already agreed (TODO.md CARS PER MAKER): six being built, 26 to come (Alfa Giulia, Atom V8,
+- Already agreed (TODO.md CARS PER MAKER): six being built, 25 to come (Alfa Giulia, Atom V8,
   Mono R and so on).
