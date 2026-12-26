@@ -171,6 +171,11 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
       brake: onStreet && gap < brakeGap ? 0.8 : 0 });
   };
 }, [id, how]);
+/** Sets the car rolling round the pan at 10 m/s (the pan is small and the game's grip lower: a start at pace). */
+const rollOnPan = () => page.evaluate(() => {
+  const car = window.__game.car;
+  Object.assign(car, { x: -74, y: 95, heading: Math.PI / 2, vx: 0, vy: 10, yawRate: 0.38 });
+});
 /** Puts the stop lesson's car rolling at the line (the pan is too short to build the speed). */
 const rollAtLine = () => page.evaluate(() => {
   const car = window.__game.car;
@@ -201,22 +206,18 @@ await shot('checklist0');
 await tap(/DRIFT CONTROL/, 500);
 await inSession();
 console.log('TITLE', await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerTitle()));
-await drive('adv3', 'spin');
-await watch('adv3a');
-console.log('SHEET adv3 spin', await text());
-await shot('adv3-spin-sheet');
-await tap(/RETRY/, 500);
-await inSession();
+await rollOnPan();
 await drive('adv3', 'slide');
 await watch('adv3b');
 console.log('SHEET adv3 slide', await text());
 await shot('adv3-slide-sheet');
 await tap(/HOME/, 3000);
-await gotoChecklist();
+await tap(/ADVANCED LICENCE/);
 
 // SKID CONTROL: the slide, then the stop
 await tap(/SKID CONTROL/, 500);
 await inSession();
+await rollOnPan();
 await drive('adv1', 'slide');
 console.log('SKID slide caught:', await waitCaught());
 await rollAtLine();
@@ -225,7 +226,7 @@ await watch('adv1');
 console.log('SHEET adv1', await text());
 await shot('adv1-sheet');
 await tap(/HOME/, 3000);
-await gotoChecklist();
+await tap(/ADVANCED LICENCE/);
 
 // HANDBRAKE TURNS
 await tap(/HANDBRAKE TURNS/, 500);
@@ -235,7 +236,7 @@ await watch('adv2');
 console.log('SHEET adv2', await text());
 await shot('adv2-sheet');
 await tap(/HOME/, 3000);
-await gotoChecklist();
+await tap(/ADVANCED LICENCE/);
 
 // A NIGHT AND WET DRIVE
 await tap(/NIGHT AND WET/, 500);
@@ -246,7 +247,7 @@ await watch('adv4');
 console.log('SHEET adv4', await text());
 await shot('adv4-sheet');
 await tap(/HOME/, 3000);
-await gotoChecklist();
+await tap(/ADVANCED LICENCE/);
 console.log('CHECKLIST END', await text());
 await shot('checklist4');
 const end = await saved();
