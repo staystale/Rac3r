@@ -37,6 +37,7 @@ try {
         let best = game.level.subtrack.pts[0];
         for (const point of game.level.subtrack.pts) if (point.dist <= where) best = point;
         Object.assign(game.car, { x: best.x, y: best.y, heading: best.heading, vx: 0, vy: 0 });
+        if (new URLSearchParams(location.search).get('night')) game.car.lightsOn = true;
         game.renderer.snap(game.car);
       }, dist);
       await page.waitForTimeout(1200);
