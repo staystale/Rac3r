@@ -44,7 +44,7 @@ const PSLOT = startSlotByRep('lower', REP, RIV, seed);
 const front = FRONT_ON ? frontOf(EV, SEASON, process.env.NOAROUND ? undefined : PSLOT) : null;
 if (front) { const quick = front.quick.filter((c) => roadIdOf(c) !== roadIdOf(PCARID)); front.slots.forEach((slot, o) => { if (quick.length && slot < RIV) ids[slot] = quick[front.pick[o] % quick.length]; }); }
 let tune = rampTune(+d, REP, seed, 0, FRONT_ON);
-if (front) { const kinds = []; front.slots.forEach((s2) => { kinds[s2] = { ceiling: frontClimbAt(REP) }; }); tune = { ...tune, kinds }; }
+if (front) { const kinds = []; front.slots.forEach((s2) => { kinds[s2] = { ceiling: process.env.FRONTNEXT ? 1 : frontClimbAt(REP) }   // FRONTNEXT=1: the VARIANT, front runners at the next difficulty from rep 0 (measured only); }); tune = { ...tune, kinds }; }
 const spec = specOf(EV);
 const field = [];
 const slotsFor = Array.from({ length: N }, (_, i) => i).filter((i) => i !== PSLOT);   // grid slots the rivals take, in order

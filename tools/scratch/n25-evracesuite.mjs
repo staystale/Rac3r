@@ -7,9 +7,9 @@ import { dealSeedOf } from '../../src/story/eventrun.ts';
 const [id, level, laps, ...cells] = process.argv.slice(2);
 const ev = EVENTS.find((e) => e.id === id), N = ev.rivals + 1, REPEATS = +(process.env.REPEATS || 3), CONC = +(process.env.CONC || 4);
 const jobs = [], out = {};
-for (const c of cells) { const [label, front, player, pcar, rep, diff] = c.split(':'); for (let s = 0; s < 3; s++) for (let r = 0; r < REPEATS; r++) jobs.push({ label, front, player, pcar, rep, diff, s }); }
+for (const c of cells) { const [label, front, player, pcar, rep, diff, next] = c.split(':'); for (let s = 0; s < 3; s++) for (let r = 0; r < REPEATS; r++) jobs.push({ label, front, player, pcar, rep, diff, s, next }); }
 const run = (j) => new Promise((res) => execFile('node', ['tools/scratch/n25-evrace.mjs', level, process.env.PCARID || 'pugoat-106', j.diff, String(N), String(dealSeedOf(id, j.s, 0)), laps],
-  { maxBuffer: 1e7, env: { ...process.env, CAREERRAMP: '1', FRONTRUNNERS: j.front, EVENT: id, REP: j.rep, SEASON: String(j.s), FRONT: j.front, PLAYER: j.player, PCAR: j.pcar } },
+  { maxBuffer: 1e7, env: { ...process.env, CAREERRAMP: '1', FRONTRUNNERS: j.front, EVENT: id, REP: j.rep, SEASON: String(j.s), FRONT: j.front, PLAYER: j.player, PCAR: j.pcar, ...(j.next ? { FRONTNEXT: '1' } : {}) } },
   (e, o) => { const m = String(o).match(/JSON (.*)/); if (m) (out[j.label] ||= []).push(JSON.parse(m[1])); else console.error('FAIL', j.label, String(e).slice(0, 150)); res(); }));
 for (let i = 0; i < jobs.length; i += CONC) await Promise.all(jobs.slice(i, i + CONC).map(run));
 const mean = (a, k) => { const v = a.map((r) => r[k]).filter((x) => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : NaN; };
