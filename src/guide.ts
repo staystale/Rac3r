@@ -449,15 +449,18 @@ function edgePoint(rect: Rect, target: { x: number; y: number }) {
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const out = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    const trial = line ? line + ' ' + word : word;
-    if (line && ctx.measureText(trial).width > maxW) {
-      out.push(line);
-      line = word;
-    } else line = trial;
+  // (a new line in the text starts a new line on the card)
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const word of paragraph.split(' ')) {
+      const trial = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(trial).width > maxW) {
+        out.push(line);
+        line = word;
+      } else line = trial;
+    }
+    if (line) out.push(line);
   }
-  if (line) out.push(line);
   return out;
 }
 

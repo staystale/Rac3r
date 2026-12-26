@@ -18,6 +18,7 @@ import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
+import { restartCards } from './guidepause.ts';
 import { beginLesson, clearLesson, endLesson, stepAdvanced } from './advancedglue.ts';
 import type { LessonId, LessonState } from './advanced.ts';
 import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, stepArdsCones }
@@ -99,7 +100,7 @@ export const missionById = (missionId: string): Mission | null =>
     ?? ADV_MISSIONS.find((one) => one.id === missionId) ?? null;
 
 /** @returns the walkthrough's rules key of the mission being run (guide.ts RULES), or null */
-export const missionKey = (): string | null => (chosen && !chosen.lent
+export const missionKey = (): string | null => (chosen && (!chosen.lent || FIX.advlessons2)
   && (!chosen.advanced || FIX.advlessons2) && LEVEL.id === chosen.levelId ? chosen.id : null);
 
 /** @returns the run's finished sheet, once the sheet is due; null otherwise */
@@ -138,14 +139,7 @@ export function startMission(): void {
   run = newRun(mission);
   if (mission.advanced) run.lesson = beginLesson(mission.id as LessonId);
   if (FIX.instructor) beginInstructor(mission);
-  if (again && wantsStartCards(mission)) shared.rulesPending = mission.id;
-}
-
-/** @returns a restarted driving mission brings its start cards up again (?tcmissions2) */
-function wantsStartCards(mission: Mission): boolean {
-  const setting = shared.settings.rules;
-  const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
-  return FIX.tcmissions2 && !mission.lent && !mission.advanced && wantsCards;
+  if (again) shared.rulesPending = restartCards(mission) ?? shared.rulesPending;
 }
 
 /**
