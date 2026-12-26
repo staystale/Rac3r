@@ -194,6 +194,16 @@ if (walk) {
   await tap(poor.page, /◀ PLACES/);
   await poor.context.close();
 }
+// the start: £1,600, rep 0, no car - the places and FLOGGER
+const start = await openHome(1600, '&buycars=1');
+await start.page.waitForTimeout(3000);
+await tap(start.page, /BUY CARS/);
+await start.page.screenshot({ path: out('start-places') });
+console.log('start places', await words(start.page));
+await tap(start.page, /FLOGGER/);
+await start.page.screenshot({ path: out('start-flogger') });
+console.log('start flogger', await words(start.page));
+await start.context.close();
 // the screens to put beside: EVENTS, and FLOGGER as it is without ?buycars
 const old = await openHome(300000, '');
 await tap(old.page, /^EVENTS/);
