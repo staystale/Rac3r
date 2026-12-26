@@ -11,7 +11,7 @@ const page = await context.newPage();
 page.on('pageerror', (err) => console.log('PAGE ERROR', String(err)));
 page.on('console', (msg) => { if (msg.type() === 'error') console.log('CONSOLE', msg.text().slice(0, 200)); });
 page.on('requestfailed', (req) => console.log('FAILED', req.url().slice(-80)));
-await page.goto(`${server.url}/?${extraQuery().replace(/^&/, '')}`);
+await page.goto(`${server.url}/?menu=1${extraQuery()}`);
 for (let i = 1; i <= 9; i++) {
   await page.waitForTimeout(20000);
   console.log(i * 20, 's', await page.evaluate(() => JSON.stringify({ words: document.body.innerText.replace(/\s+/g, ' ').slice(0, 220),
