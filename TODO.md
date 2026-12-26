@@ -806,3 +806,4 @@ From OVERNIGHT 12-21/22:
   corner" - Clervaux's trap). RECOMMENDED: keep it.
 - CROUGHED RX'S BIG SCREEN (worker 11-15): no screen prop exists (existing props only): a board
   labelled LIVE stands in by the start. RECOMMENDED: a big-screen prop (new art) if you want one.
+- [ ] TYRE WAREHOUSE (testlist tyrewarehouse, ?tyrescreens=1&tyrewarehouse=1; worker n25-warehouse): the tyre shop and USED TODAY as a scrolling warehouse; buying a tyre for another car you own (a question first), none that fit no car of yours; docs/specs/tyre-screens.md THE WAREHOUSE

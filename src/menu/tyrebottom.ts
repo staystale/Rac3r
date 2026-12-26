@@ -39,7 +39,7 @@ function labelled(button: HTMLButtonElement, name: string): HTMLButtonElement {
 }
 
 /** Adds a stepper: a button each side, the figures between. */
-function addStepper(menu: Menu, host: HTMLElement, name: string, view: { top: string;
+export function addStepper(menu: Menu, host: HTMLElement, name: string, view: { top: string;
   words: string; colour?: string }, move: (way: number) => void): void {
   const box = addElement(host, 'div', '', 'st');
   labelled(addButton(menu, box, '◀', () => move(-1)), 'Previous ' + name);

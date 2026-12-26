@@ -19,6 +19,10 @@ export interface TopModel {
   price: number;   // pounds: the set's price here (shop, used)
   isSold: boolean;
   isTall: boolean;
+  // ?tyrewarehouse: a line under what it is for (does not fit this car), and the words that
+  // stand in place of NO TYRES HERE when nothing is picked
+  fitNote?: { words: string; isBad: boolean };
+  hint?: string;
 }
 
 // the grip bars' scale: this grip is the empty end, and this many grip multipliers fill the track
@@ -73,7 +77,7 @@ function headHtml(model: TopModel): string {
   const money = model.money === null ? '<span class="s">TEST</span>'
     : `<span class="s gold">${pounds(model.money)}</span>`;
   return `<div class="hd"><span class="ttl">${TITLES[model.mode]}</span>`
-    + `<span class="s for">${model.carName}</span>${money}</div>`;
+    + `<span class="s for" data-slot="car">${model.carName}</span>${money}</div>`;
 }
 
 /** @returns the name block: head, brand and name, what it is for, the note */
@@ -85,9 +89,11 @@ function nameHtml(model: TopModel): string {
     ? ' · ' + Math.round(meanOf(entry.wear) * 100) + '% WORN' : '';
   const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
   const noFit = model.fits ? '' : ' <span class="dn">· NO FIT</span>';
+  const note = model.fitNote ? `<div class="s ${model.fitNote.isBad ? 'dn' : 'eq'}">`
+    + `${model.fitNote.words}</div>` : '';
   return `<div>${headHtml(model)}<div class="nm"><span class="br" style="background:${brand.col}">`
     + `${brand.name}</span><span>${tyre.name.toUpperCase()}</span></div>`
-    + `<div class="s"><span class="for">FOR ${uses}</span>${worn}${noFit}${sold}</div>`
+    + `<div class="s"><span class="for">FOR ${uses}</span>${worn}${noFit}${sold}</div>${note}`
     + (model.isTall ? `<div class="s note" style="min-height:19px">${tyre.note ?? ''}</div>` : '')
     + '</div>';
 }
@@ -98,6 +104,10 @@ function nameHtml(model: TopModel): string {
  * @returns the markup, to go inside the band
  */
 export function topBandHtml(model: TopModel): string {
+  if (!model.entry && model.hint) {
+    return `<div>${headHtml(model)}<div class="s" data-slot="hint" style="margin-top:6px">`
+      + `${model.hint}</div></div>`;
+  }
   if (!model.entry) {
     const why = model.mode === 'rack' ? 'You have none for these conditions. Try the shop.'
       : 'None of these fit this car.';
