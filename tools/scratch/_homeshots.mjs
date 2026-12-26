@@ -55,7 +55,7 @@ for (const id of IDS) for (const [width, height] of [[390, 844], [844, 390]]) {
   })));
   const tag = `${OUT}${id}-${width}x${height}${NIGHT ? '-night' : ''}`;
   await page.screenshot({ path: `${tag}-menu.png` });
-  await page.addStyleTag({ content: '#menu, .hmenu, .hstrip { visibility: hidden !important; }' });
+  await page.addStyleTag({ content: '#menu, .hmenu, .hstrip { opacity: 0 !important; }' });
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${tag}-alone.png` });
   console.log('shot', id, width, height);
