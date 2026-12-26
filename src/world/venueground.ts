@@ -3,10 +3,10 @@
 // whole floor, the base surface drawn with an existing look (render/ground/art.ts: 'wheat', the
 // ripe gold). It is the last zone, so every trap, paddock, park and pad paints over it and wins
 // first in the physics: the car drives on the base surface as before.
-import { SURFACES } from "./surfaces.ts";
-import { outlineZone } from "./venuetraps.ts";
-import type { VenueSpec } from "./venue.ts";
-import type { Zone } from "./types.ts";
+import { SURFACES } from './surfaces.ts';
+import { outlineZone } from './venuetraps.ts';
+import type { VenueSpec } from './venue.ts';
+import type { Zone } from './types.ts';
 
 /**
  * The zone that gives a venue's floor its look (none for a venue that sets no groundArt).
