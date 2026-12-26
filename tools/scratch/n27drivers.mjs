@@ -161,3 +161,21 @@ export function routeSubtrack() {
   return { pts, totalDist: dist };
 }
 export { NIGHT_BOX };
+
+/**
+ * A thumb on a phone: the driver is read at `hz` times a second and its answer held between,
+ * steer and throttle in steps of a quarter (a thumb pad, not a stick).
+ */
+export function thumbOf(driver, hz = 9) {
+  const holdS = 1 / hz, quarter = (value) => Math.round((value ?? 0) * 4) / 4;
+  return (car, t, memo, state) => {
+    memo.thumb ??= { at: -1, out: {} };
+    // (the inner driver keeps its own memo and is read every step, so its state stays true)
+    const own = driver(car, t, memo.inner ??= {}, state);
+    if (t - memo.thumb.at >= holdS) {
+      memo.thumb.at = t;
+      memo.thumb.out = { ...own, steer: quarter(own.steer), throttle: quarter(own.throttle) };
+    }
+    return memo.thumb.out;
+  };
+}
