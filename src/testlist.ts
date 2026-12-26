@@ -250,6 +250,15 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A barrier or prop on the road, a ring or cones off the inside of a bend, a car '
       + 'stuck at the same spot every run, Ebisoo Minimart or Slidden Hill changed, anything '
       + 'different with the switch off.' },
+  { id: 'hilldrift', added: '2026-12-26', name: 'Knobhill The Hill drift track (?hilldrift=1)',
+    where: 'Test link + &hilldrift=1: TRACK SELECT, DRIFT: Knobhill The Hill',
+    try: 'Knobhill Circuit\'s road and hills as a drift track, 988 m a lap. Three scored bends: '
+      + 'Duffus Dip (over the blind crest), Leslie\'s and Scotsman, each with a ring and three '
+      + 'cones inside the apex; the rest of the lap is the run-back. Drift a run, then a '
+      + 'qualifying with the AI.',
+    wrong: 'A barrier or prop on the road, a ring or cones off the inside of a bend, armco '
+      + 'across the closed-off branch at Leslie\'s, a car stuck at the same spot every run, '
+      + 'Knobhill Circuit changed, anything different with the switch off.' },
   { id: 'tyrescreens', added: '2026-12-25', name: 'The new tyre screens (?tyrescreens=1)',
     where: 'Story link + &tyrescreens=1: GARAGE, TYRE RACK or BUY TYRES; Test: GARAGE, TYRES',
     try: 'Top: figures and nine grip bars. Middle: your home (Test: a garage floor). Bottom: '

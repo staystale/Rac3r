@@ -23,6 +23,7 @@
 - [ ] HILL CLIMB AND DRIFT CARS (testlist climbdriftcars): 8 more Unlimited hill climb cars, 4 more Drift Pro cars
 - [ ] CLUB RALLY CARS (on the link 12-25, testlist rallyclubcars): JUNIOR RALLY, RALLY4 / R2, KIT CAR 1.5-1.6 L
 - [ ] WINNING EARLY on the highway needs a 150 m lead (testlist getawaylead)
+- [ ] KNOBHILL THE HILL (?hilldrift, built 12-26, testlist hilldrift): a drift track on Knobhill Circuit's road and hills, judged section Duffus Dip, Leslie's, Scotsman; not in any Story event yet (owner picks)
 - [ ] MORE DRIFT TRACKS (?moredrift, built 12-25, testlist moredrift): Mayhem Sportsland (a short Japanese course, hand-laid: OSM has no way for the venue) and Slidden Hill Drift (Slidden's tarmac with four scored bends) beside Ebisoo Minimart
 - [ ] Strip a cheap Flogger car, sell the shell: money is lost (testlist storyfixes)
 - [ ] An upgrade left on a car raises the SELL offer by less than it cost

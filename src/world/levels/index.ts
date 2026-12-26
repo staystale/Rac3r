@@ -69,6 +69,7 @@ import { OP_LEVELS } from "./oultonpork-venue.ts";
 import { DT_LEVELS } from "./dieatona-venue.ts";
 import { TH_VENUE_LEVEL } from "./thruston-venue.ts";
 import { KH_VENUE_LEVELS } from "./knobhill-venue.ts";
+import { KH_DRIFT_LEVELS } from "./knobhill-drift.ts";
 import { LAB_PAINT, LAB_BOARDS } from "../barriers.ts";
 import { courseCones, slalom, outerTyreWall } from "../tyrewall.ts";
 import { LAB_BUMPS, LAB_PANELS } from "./sandbox.ts";
@@ -522,5 +523,7 @@ LEVELS.push({ id: 'croatia', name: CROATIA_NAME, _lap: () => CROATIA_KM_M,
 LEVELS.push(EBISOO_LEVEL);
 // ?moredrift=1: two more drift tracks (meihan-drift.ts, slidden-drift.ts)
 if (FIX.moredrift) LEVELS.push(MAYHEM_LEVEL, SLIDDEN_DRIFT_LEVEL);
+// ?hilldrift=1: Knobhill The Hill (knobhill-drift.ts)
+if (FIX.hilldrift) LEVELS.push(...KH_DRIFT_LEVELS);
 LEVELS.push({ id: 'estonia', name: ESTONIA_NAME, _lap: () => ESTONIA_KM_M,
   _build: buildEstonia } as Level);

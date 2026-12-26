@@ -46,6 +46,7 @@ const CAT_OF: Record<string, string> = { 'test-track': 'circuits', thruston: 'ci
   'grass-track': 'ovals', dieatona: 'ovals', 'dieatona-road': 'ovals', 'stock-car': 'ovals',
   naffcar: 'ovals', oldwobbly: 'ovals',
   ebisoo: 'drift', 'mayhem-drift': 'drift', 'slidden-drift': 'drift',
+  'knobhill-drift': 'drift',
   lab: 'test', sandbox: 'test', 'bowling-alley': 'test', 'rough-patch': 'test',
   'crash-bench': 'test', testcentre: 'test',
   // ?storyhub: your home (lit and kept as a test ground; never listed: menu/tracks.ts)
