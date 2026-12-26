@@ -10,7 +10,7 @@ import type { Level } from "../types.ts";
 // the Hairpin, through the 100R to past the Coca-Cola corner, all driven the reverse of the
 // racing way (READ, the course as a fan wiki gives it: "starts from the 300R section, slide
 // through the hairpin, then through 100R and ends past the Coca Cola curve"). The road is
-// OpenStreetMap's (venues/fujidrift.ts, tools/venues/fujidrift.json by tools/osmvenue.mjs) at 1/2
+// OpenStreetMap's, its heights SRTM (venues/fujidrift.ts, tools/venues/fujidrift.json by tools/osmvenue.mjs) at 1/2
 // of real length with the 15 m road; the rest of the circuit stands closed off beside it. The
 // lap closes with a RETURN ROAD laid by hand through the infield (the map has none from the
 // Coca-Cola corner back to the 300R); the line stands on it, so the run starts with the road's
@@ -32,7 +32,20 @@ export const FUDJI_SPEC: VenueSpec = {
   calibrate: { layout: 'drift', realLapM: 2453.96 },
   // the line on the return road, 180 m of lap before the 300R
   start: [-215, 350],
-  hills: [],
+  // real m (scaled with the map): SRTM 30 m heights of the lap fitted as 9 humps and dips (rms
+  // 2 m on the lap, which spans 37 m; a small hump on the hand-laid return road left out: the return road falls from the infield's plateau to the
+  // 300R, the route climbs to Dunlop, falls to the 100R's foot and climbs past Coca-Cola)
+  hills: [
+    { kind: 'hump', x: -7, y: 72, r: 600, h: 32.8 },
+    { kind: 'hump', x: 241, y: -95, r: 250, h: 18.8 },
+    { kind: 'dip', x: 146, y: 160, r: 250, d: 16.8 },
+    { kind: 'hump', x: -233, y: 448, r: 400, h: 13.8 },
+    { kind: 'dip', x: 336, y: 282, r: 150, d: 7.2 },
+    { kind: 'dip', x: 51, y: 287, r: 150, d: 6 },
+    { kind: 'hump', x: 423, y: 122, r: 100, h: 7.3 },
+    { kind: 'dip', x: 73, y: 142, r: 100, d: 5.5 },
+    { kind: 'hump', x: 175, y: 201, r: 150, h: 4.3 },
+  ],
   banks: [],
   boards: [
     { at: [370, -100], label: 'DUNFLOP' },

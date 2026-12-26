@@ -57,7 +57,7 @@ for (const [W, H] of SIZES) {
     const t0 = Date.now();
     await page.evaluate(async (rules) => Object.assign((await import('/src/ai/driftRun.ts')).RULES,
       JSON.parse(rules)), process.env.RULES || '{}');
-    await page.evaluate(([ai, diff]) => window.__game.launch('ebisoo', 'drift-s13', { ai, diff }), [AI, DIFF]);
+    await page.evaluate(([ai, diff, level]) => window.__game.launch(level || 'ebisoo', 'drift-s13', { ai, diff }), [AI, DIFF, process.env.LEVEL || "ebisoo"]);
     await page.waitForTimeout(1500);
     let runs = 0, waitStart = null, waitedMs = 0, lockedShot = false;
     for (let guard = 0; guard < 6000; guard++) {
