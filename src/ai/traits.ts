@@ -111,6 +111,21 @@ function wideBrakeShare(skill: number, aggression: number): number {
 const unit = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
+ * The dials one driver rides on: the field's, moved by the driver's own kind (?eventmix).
+ * @param field the field's dials
+ * @param i the driver's place in the field
+ * @returns the field's dials themselves when the driver has no kind
+ */
+function ownDials(field: AiTune, i: number): AiTune {
+  const kind = field.kinds?.[i];
+  if (!kind) return field;
+  const moved = (base: number, shift = 0) => unit(base + shift);
+  return { ...field, skill: moved(field.skill, kind.skill), risk: moved(field.risk, kind.risk),
+    aggression: moved(field.aggression, kind.aggression),
+    defence: moved(field.defence, kind.defence), mistakes: moved(field.mistakes, kind.mistakes) };
+}
+
+/**
  * The difficulty row a field rides on: the difficulty's own, or the career ramp's (?careerramp).
  * @param diff the difficulty, 0..4
  * @param tune the dials
@@ -129,7 +144,8 @@ function rowOf(diff: number, tune: AiTune): Difficulty {
  * @param tune the dials
  * @returns the traits
  */
-function tunedTraits(diffIndex: number, i: number, seed: number, tune: AiTune): Traits {
+function tunedTraits(diffIndex: number, i: number, seed: number, field: AiTune): Traits {
+  const tune = ownDials(field, i);
   const diff = Math.max(0, Math.min(4, diffIndex | 0)), difficulty = rowOf(diff, tune);
   let rngState = (seed * 48271 + i * 7919 + 13) % 2147483647 || 1;
   const rnd = () => {

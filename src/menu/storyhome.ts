@@ -22,6 +22,8 @@ import { activeCarOf, bindStoryCars, homeCar, homeLineup, levelsStoreOf, setShow
   storyDress, switchHomeCar } from './storycars.ts';
 import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
   from './storyscreens.ts';
+import { showBetweenRounds } from './betweenrounds.ts';
+import { activeSeries } from '../story/eventbail.ts';
 import { openEventCard } from './storyevents.ts';
 import { startHome } from '../story/homes.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
@@ -85,7 +87,7 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
       if (advert) advert();
       else if (dest === 'licences') showLicences(menu, ways(menu));
       else if (dest === 'event' && card) {
-        openEventCard(menu, card, () => showEvents(menu, ways(menu)));
+        openEventCard(menu, card, () => showEvents(menu, ways(menu)), () => renderHome(menu));
       } else renderHome(menu);
       showMilestone(menu);
     }, false);
@@ -249,6 +251,12 @@ function addStackZone(menu: Menu, flickerThen: (shape: () => FlickerShape, act: 
 /** Renders the home's screen. */
 function renderHome(menu: Menu): void {
   ensureHubStyle();
+  // (?onerun: a championship under way is the only screen until it is finished or bailed out)
+  const save = storyStore().save, series = FIX.onerun && save ? activeSeries(save) : null;
+  if (series) {
+    showBetweenRounds(menu, series, () => renderHome(menu));
+    return;
+  }
   const hub = menu.api.hub!, mine = held!;
   menu.root.innerHTML = '';
   menu.root.classList.add('hub');

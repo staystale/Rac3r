@@ -7,7 +7,8 @@ import { addPane, addButton, addElement } from './widgets.ts';
 import { loadProfile } from './profile.ts';
 import { FIX } from '../core/fixes.ts';
 import { addCard, fillLicencePicker } from './licencecard.ts';
-import { licenceCard } from '../story/store.ts';
+import { addCabinet, showTrophyCard } from './trophycabinet.ts';
+import { licenceCard, storyStore } from '../story/store.ts';
 import { listGhosts } from '../game/ghostcar.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { carNameOf } from './ghostrow.ts';
@@ -97,10 +98,15 @@ export function showAccolades(menu: Menu, back: () => void, resume?: () => void)
   if (FIX.licacc) addLicenceBox(menu, panel, reopen);
   const trophies = loadProfile().trophies || [];
   const trophyBox = addBox(panel, 'TROPHIES');
-  if (!trophies.length) {
-    addElement(trophyBox, 'div', 'Win events in STORY to earn trophies.', 'sub');
+  if (FIX.trophyset) {
+    const save = storyStore().save ?? undefined;
+    addCabinet(trophyBox, save, (event) => showTrophyCard(menu, event, save, reopen));
+  } else {
+    if (!trophies.length) {
+      addElement(trophyBox, 'div', 'Win events in STORY to earn trophies.', 'sub');
+    }
+    for (const trophy of trophies) addLine(trophyBox, trophy.name, trophy.won);
   }
-  for (const trophy of trophies) addLine(trophyBox, trophy.name, trophy.won);
   const laps = byTrack(listGhosts());
   const lapBox = addBox(panel, 'FASTEST LAPS (TEST MODE)');
   if (!laps.length) {

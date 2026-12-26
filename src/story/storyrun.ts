@@ -147,6 +147,16 @@ export function endStoryRunAs(end: RunEnd, damage: DamageRead, place = 0,
 }
 
 /**
+ * A championship round's diamond facts (story/diamond.ts) go on the run's costs.
+ * @param wasLast you started the round last on the grid
+ * @param rivalBestS the best rival's time with penalties, s (0 = none)
+ */
+export function noteRoundFacts(wasLast: boolean, rivalBestS: number): void {
+  if (!FIX.storycosts || !current || current.ended) return;
+  current.ledger.facts = { wasLast, rivalBestS };
+}
+
+/**
  * How the highway flow's ending counts for the run under way (a street race you lead out of sight
  * is a win).
  * @param why the flow's ending

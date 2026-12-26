@@ -11,6 +11,7 @@ import { levelsOf, stockLevels, LEVEL_MIN, LEVEL_MAX, type CarLevels, type StatN
 import { saveProfile } from './profile.ts';
 import { pickedName, pickedRef } from './buildpick.ts';
 import { addPane, addButton, addElement, lockButton } from './widgets.ts';
+import { askIfOverSpec } from './overspec.ts';
 import { addActionPair, isCompactMenu } from './panelrow.ts';
 import {
   STATS, levelFigures, statRows, rowText, rowTrend, type StatInfo, type StatRow,
@@ -23,6 +24,7 @@ import { levelsStoreOf, setLevelsOf } from './storycars.ts';
 import { fitPart, ownedOfModel, partQuote } from '../story/upgradebuy.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
+import type { StorySave } from '../story/save.ts';
 import type { PartQuote } from '../story/upgradebuy.ts';
 import type { Menu } from '../menu.ts';
 
@@ -178,6 +180,26 @@ function addNoteOnly(menu: Menu, panel: HTMLElement, note: string, back: () => v
 }
 
 /**
+ * Fits the chosen level on the car (a Story part is bought or sold), keeps it and goes back.
+ * @param menu the menu context
+ * @param save the Story save (none in Test)
+ * @param change the car, the stat, the level and the car's name
+ * @param back where the screen goes after
+ */
+function applyPart(menu: Menu, save: StorySave | null,
+  change: { carId: string; stat: StatName; chosen: number; carName: string },
+  back: () => void): void {
+  if (save && !fitPart(save, change)) return;
+  if (save) autoSave();
+  setLevelsOf(menu, change.carId, { ...(levelsStoreOf(menu.profile)?.[change.carId] || {}),
+    [change.stat]: change.chosen });
+  saveProfile(menu.profile);
+  // (the wheel gun, then the success beeps)
+  sfx('upgrade');
+  back();
+}
+
+/**
  * UPGRADE: one stat's levels, tried for free in the test garage.
  * @param menu the menu context
  * @param carId the car being looked at in the garage
@@ -229,13 +251,10 @@ export function showUpgrades(menu: Menu, carId: string, back: () => void,
         + ' · SLOWER CAR';
       return;
     }
-    if (save && !fitPart(save, { carId, stat, chosen, carName: car.name })) return;
-    if (save) autoSave();
-    setLevelsOf(menu, carId, { ...(levelsStoreOf(menu.profile)?.[carId] || {}), [stat]: chosen });
-    saveProfile(menu.profile);
-    // (the wheel gun, then the success beeps)
-    sfx('upgrade');
-    back();
+    const apply = () => applyPart(menu, save, { carId, stat, chosen, carName: car.name }, back);
+    // (?onerun: a part that takes the car out of the championship under way asks first)
+    if (save) askIfOverSpec(menu, carId, { ...now, [stat]: chosen }, apply);
+    else apply();
   }, '◀ GARAGE', back);
   const paint = () => {
     pips.innerHTML = '';
