@@ -168,9 +168,7 @@ void {
   const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS';
   // (one line when your class is the rivals' own)
   const isSame = !!car && ownWords === bracketWords(event).toUpperCase();
-  if (car) {
-    if (!isSame) line('car', ownWords);
-  }
+  if (car && !isSame) line('car', ownWords);
   line('rivals', bracketWords(event));
   const pace = car ? paceOf(event, car.levels) : null;
   if (pace !== null) {
