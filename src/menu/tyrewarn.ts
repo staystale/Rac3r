@@ -1,5 +1,5 @@
-// menu/tyrewarn.ts - THE TYRE WARNING ON THE BETWEEN-ROUNDS CARD (?onerun with ?eventforecast; owner
-// 12-26): when the tyres now on the car are plainly wrong for the next round's forecast, one short
+// menu/tyrewarn.ts - THE TYRE WARNING ON THE BETWEEN-ROUNDS CARD (?onerun with ?eventforecast;
+// owner 12-26): when the tyres now on the car are plainly wrong for the next round's forecast, one short
 // line says so, in the words the tyre screens already use (tyreuse.ts: what each tyre is FOR).
 // Only a tyre made for nothing but dry roads in a forecast of rain or snow, a tyre with no snow in
 // it in a forecast of snow, or a wet or snow tyre in a forecast of dry, is called wrong; anything

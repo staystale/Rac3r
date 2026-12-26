@@ -16,7 +16,8 @@ export interface TestEntry {
 export const TEST_LIST: TestEntry[] = [
   { id: 'roundtyres', added: '2026-12-26',
     name: 'Tyre line on the between-rounds card (?onerun=1&eventforecast=1)',
-    where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a championship',
+    where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a '
+      + 'championship',
     try: 'The card lists the next rounds with their forecast. With dry-road tyres on and rain '
       + 'called, one gold TYRES line says so; CHANGE TYRES, fit wets, BACK: the line is gone. '
       + 'START ROUND 2 is one tap.',
