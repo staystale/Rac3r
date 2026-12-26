@@ -22,6 +22,8 @@ import { sfx } from './audiosfx.ts';
 import { MISSION_RULES } from './missions/cards.ts';
 import { TANDEM_RULES } from './guidetandem.ts';
 import { drawExaminer } from './guideexaminer.ts';
+import { layGoal } from './guidegoal.ts';
+import type { GoalView } from './guidegoal.ts';
 import { MENU_COL } from './menu/palette.ts';
 import {
   STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled, buttonsStyled, dimStyled,
@@ -42,6 +44,7 @@ export interface GuideCard {
   title: string; touch?: string; pc?: string;
   text?: (scene: GuideScene) => string;
   target: ((scene: GuideScene) => Rect | null) | null;
+  goal?: () => GoalView | null;   // (a goal card: laid out by guidegoal.ts)
 }
 /** The guide's state: the deck shown, the card, and the geometry drawn last frame. */
 interface GuideState {
@@ -691,17 +694,20 @@ function drawGuide(state: GuideState, ctx: CanvasRenderingContext2D, game: Guide
   dimGuideScreen(ctx, target, viewW, viewH, state.pulse);
 
   // ---- the card: size it, then place it clear of the target
-  const cardW = Math.min(300, viewW - MARGIN * 2), pad = 12;
+  const pad = 12, view = card.goal?.();
+  const goal = view && layGoal(ctx, view, viewW, viewH, MARGIN, pad, wrap);
+  const cardW = goal ? goal.cardW : Math.min(300, viewW - MARGIN * 2);
   const lineH = STYLED_LINE_PX;
   const titleH = STYLED_TITLE_PX;
   ctx.font = STYLED_BODY_FONT;
-  const lines = wrap(ctx, text || '', cardW - pad * 2);
+  const lines = goal ? [] : wrap(ctx, text || '', cardW - pad * 2);
   const btnH = 36;
-  const cardH = pad + titleH + 6 + lines.length * lineH + 10 + btnH + pad;
+  const cardH = pad + titleH + 6 + (goal?.bodyH ?? lines.length * lineH) + 10 + btnH + pad;
   const box = placeGuideBox(target, cardW, cardH, viewW, viewH);
 
   drawGuideArrow(ctx, box, target);
   drawGuideCardBody(ctx, card, box, lines, pad);
+  goal?.paint(ctx, box.x + pad, box.y + pad + titleH + 6);
   // buttons: NEXT (or DONE) on the right, SKIP left of it, dots on the left
   const { nextB, skipB, lastCard, btnY } = drawGuideButtons(ctx, state, box, pad, btnH);
   drawGuideDots(ctx, state, box, skipB, pad, btnY, btnH);
