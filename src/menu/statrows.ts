@@ -168,8 +168,21 @@ function suspensionRows(ctx: RowCtx, gripShare: number): StatRow[] {
   const grip = stock.gripG == null ? null : stock.gripG * gripShare * mods.gripLat;
   return [{ name: 'GRIP', value: grip, unit: 'G', decimals: 2, also: 'TYRES' },
   { name: 'DAMPING', value: (spec.susZ ?? 0) * mods.damping, unit: '', decimals: 2 },
-  { name: '100-0 BRAKING', value: stock.brake100 == null ? null : stock.brake100 / mods.gripLong,
-    unit: 'M', decimals: 1, isLowerBetter: true }];
+  brakingRow(stock.brake100 == null ? null : stock.brake100 / mods.gripLong, ctx.isMph)];
+}
+
+// how much shorter a stop from 60 mph is than one from 100 km/h: the speeds' ratio, squared
+const STOP_60MPH_SHARE = (60 / MPH_PER_KPH / 100) ** 2;
+
+/**
+ * The braking row: the metres to stop from 100 KM/H, or from 60 MPH with MPH picked.
+ * @param metres the stop from 100 km/h, null when it is not known
+ * @param isMph the units are mph
+ * @returns the row
+ */
+function brakingRow(metres: number | null, isMph: boolean): StatRow {
+  return { name: isMph ? '60-0 BRAKING' : '100-0 BRAKING', unit: 'M', decimals: 1,
+    isLowerBetter: true, value: metres === null || !isMph ? metres : metres * STOP_60MPH_SHARE };
 }
 
 /**

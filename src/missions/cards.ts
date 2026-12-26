@@ -5,6 +5,9 @@
 // banner, no new HUD.
 import { FIX } from '../core/fixes.ts';
 import { missionNumber } from './testcentre.ts';
+import { LESSON_BRIEFS } from './lessonbrief.ts';
+import { withGoalCards } from './goalcards.ts';
+import { ADV_LESSONS } from './advancedata.ts';
 import type { GuideCard, GuideScene } from '../guide.ts';
 
 /** The rect round the named pedals (the guide's `circles`), or null when there are none. */
@@ -25,8 +28,26 @@ const FAILS = 'WHAT FAILS IT';
 // the first words of a mission's first card: its number in the list
 const lesson = (missionId: string): string => 'MISSION ' + missionNumber(missionId) + '. ';
 
+/**
+ * The cards of a rebuilt advanced lesson (?advlessons2): its title and the first two steps, the
+ * rest of the steps, and how the car should end up (all read from the lesson's brief).
+ * @param lessonId the lesson (adv1 .. adv4)
+ * @returns the cards
+ */
+function lessonCards(lessonId: keyof typeof LESSON_BRIEFS): GuideCard[] {
+  const brief = LESSON_BRIEFS[lessonId];
+  const title = ADV_LESSONS.find((one) => one.id === lessonId)!.title;
+  const steps = brief.slice(0, -1), ending = brief[brief.length - 1];
+  return [{ title, text: () => steps.slice(0, 2).join(' '), target: onCar },
+    { title: 'THEN', text: () => steps.slice(2).join(' '), target: onCar },
+    { title: 'HOW IT SHOULD END', text: () => ending.replace('END UP: ', 'You should end up: '),
+      target: onCar }];
+}
+
 /** The decks as the data has them. */
 const RAW_RULES: Record<string, GuideCard[]> = {
+  ...(FIX.advlessons2 ? { adv1: lessonCards('adv1'), adv2: lessonCards('adv2'),
+    adv3: lessonCards('adv3'), adv4: lessonCards('adv4') } : {}),
   tc1: [
     { title: 'PULL AWAY',
       text: () => lesson('tc1') + 'Hold the pedal gently, steer to the box, then brake. '
@@ -283,6 +304,7 @@ function licflowWords(text: string): string {
 }
 
 /** The decks, by the mission's id (guide.ts RULES keys). */
+const DECKS = FIX.advlessons2 ? withGoalCards(RAW_RULES) : RAW_RULES;
 export const MISSION_RULES: Record<string, GuideCard[]> = Object.fromEntries(
-  Object.entries(RAW_RULES).map(([key, cards]) => [key, cards.map((card) => (card.text
+  Object.entries(DECKS).map(([key, cards]) => [key, cards.map((card) => (card.text
     ? { ...card, text: (scene: GuideScene) => licflowWords(card.text!(scene)) } : card))]));

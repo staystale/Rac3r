@@ -6,14 +6,14 @@
 // node tools/scratch/_flyfieldsshots.mjs [compare|film|track|all]
 // env: SIZES  SEEDS  SLOW (film) 10  CPU 1  EXTRA  WAYS=1,-1  TAG  LEVEL (the menu's track)
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const OUT = new URL('./flyfields-shots/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const part = process.argv[2] || 'all', want = (name) => part === 'all' || part === name;
 const { env } = process, SLOW = Number(env.SLOW) || 10, CPU = Number(env.CPU) || 1;
 const SIZES = (env.SIZES || '390x844,844x390').split(',').map((one) => one.split('x').map(Number));
-const SEEDS = (env.SEEDS || '3').split(',').map(Number), EXTRA = env.EXTRA || '', TAG = env.TAG || '';
+const SEEDS = (env.SEEDS || '3').split(',').map(Number), EXTRA = (env.EXTRA || '') + extraQuery(), TAG = env.TAG || '';
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 const QUERY = '&story=1&storyhub=1&flylive=1&flyfields=1&menu=1&loadscreen=0&hubcar=hatch-rwd'
@@ -200,6 +200,9 @@ async function report(page, label) {
     return kept;
   });
   if (!rows.length) return;
+  // (ROWS=dir: every frame's row [ms, phase, m, y, zoom, covered] kept, for the numbers)
+  if (env.ROWS) writeFileSync(`${env.ROWS}/${TAG}rows-${label.replace(/[^\w-]+/g, '_')}.json`,
+    JSON.stringify(rows));
   const phases = [];
   for (const row of rows) {
     const last = phases[phases.length - 1];
@@ -367,6 +370,10 @@ if (part !== 'seeds') for (const seed of SEEDS) for (const size of SIZES) {
     for (const way of [1, -1]) {
       await tap(page, way);
       const shots = await film(page);
+      // (FULL=1: the frames where the sheets give way to the tiles, whole)
+      if (env.FULL) shots.filter((shot) => shot.zoom > 0.15 && shot.zoom < 0.32).forEach((shot, at) =>
+        writeFileSync(`${OUT}${TAG}full-${label}-${way > 0 ? 'story' : 'menu'}-${shot.phase}-`
+          + `${(shot.zoom).toFixed(3)}-${at}.jpg`, shot.picture));
       await report(page, `film-${label}-${way > 0 ? 'story' : 'menu'}`);
       await sheets(shots, `${label}-${way > 0 ? 'story' : 'menu'}`);
       await page.waitForTimeout(3000);

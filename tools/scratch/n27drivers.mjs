@@ -1,0 +1,197 @@
+// n27drivers.mjs - THE SCRIPTED DRIVERS OF THE REBUILT ADVANCED LESSONS (?advlessons2): one function
+// per lesson, (car, t, memo) -> { steer, throttle, brake, handbrake, lights } once per physics step,
+// from the lesson's real start with controls only (no placed car, no preset speed). Each takes a
+// `style`: 'good' does the skill, 'lazy' ignores the teacher, and the named misses fail a way.
+// The node check (advancedreaders2.mjs) and the page runner (n27-lessons-run.mjs) drive the same.
+import { SKID_LAY, BOX_LAY, RING_LAY, NIGHT_ROUTE, NIGHT_BOX } from '../../src/missions/lessonlay.ts';
+import { driftStep, newDriftState } from '../../src/ai/driftControl.ts';
+import { gripCircle } from './advdrivers.mjs';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const wrapPi = (turn) => turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+const speedOf = (car) => Math.hypot(car.vx, car.vy);
+/** Steers at a point and holds a speed (m/s). */
+export function goTo(car, tx, ty, v, gain = 2) {
+  const want = Math.atan2(ty - car.y, tx - car.x);
+  return { steer: clamp(wrapPi(want - car.heading) * gain, -1, 1),
+    throttle: clamp(0.3 + 0.6 * (v - speedOf(car)), 0, 1), brake: v < speedOf(car) - 3 ? 0.4 : 0 };
+}
+
+// ---------------------------------------------------------------- lesson 1
+/** Down the road, brake after the line (styles: good, early, slow, late, nocone, lazy). */
+function skidStop(car, t, memo, style) {
+  const lane = clamp(wrapPi(Math.PI / 2 - 0.1 * (SKID_LAY.x - car.x) - car.heading) * 2, -1, 1);
+  const speed = speedOf(car);
+  if (style === 'lazy') return { steer: lane, throttle: speed < 5 ? 0.5 : 0.1 };
+  if (memo.at === undefined && car.y >= SKID_LAY.lineY) memo.at = t;
+  if (style === 'early' && car.y > SKID_LAY.lineY - 14) return { steer: lane, brake: 0.8 };
+  if (style === 'slow' && memo.at === undefined) return { steer: lane, throttle: speed < 10 ? 0.6 : 0.1 };
+  if (memo.at === undefined) return { steer: lane, throttle: clamp(0.3 + 0.6 * (20 - speed), 0, 1) };
+  const since = t - memo.at;
+  if (style === 'late') return { steer: lane, brake: since > 2.2 ? 1 : 0 };
+  // steer round the cone: out to the right, then back to the lane, braking and easing when locked
+  const past = car.y > SKID_LAY.coneY + 4;
+  const aim = style === 'nocone' || past ? SKID_LAY.x : SKID_LAY.x + 3;
+  const wantHeading = Math.PI / 2 - 0.35 * clamp((aim - car.x) / 2, -1, 1);
+  const steer = clamp(wrapPi(wantHeading - car.heading) * 2, -1, 1);
+  const pedal = style === 'weak' ? 0.3 : 0.75;
+  return { steer, throttle: 0, brake: since >= 0.25 && !car.t.lockedF ? pedal : 0 };
+}
+/** The slides: round the pan on the grip line, a throttle kick, a catch; again. */
+function slides(car, t, memo, style) {
+  const R = 12, speed = speedOf(car), lock = car.spec.steerMax || 0.56;
+  // (a circle on the car's west side, its middle level with y 98: clear of the cone and barrier)
+  memo.c ??= { x: car.x - R, y: SKID_LAY.panY + 3 };
+  if (style === 'lazy') return gripCircle(car, 5, R, memo.c, 0.08);
+  const isSpin = style === 'spin';
+  if (memo.k === undefined && speed < (isSpin ? 8 : 5.5)) return gripCircle(car, isSpin ? 9.5 : 7.5, R, memo.c, 0.08);
+  memo.k ??= t;
+  const since = t - memo.k;
+  if (since > 2.2 && style !== 'spin') {
+    memo.k = undefined;
+    memo.n = (memo.n ?? 0) + 1;
+    return gripCircle(car, 7.5, R, memo.c, 0.08);
+  }
+  const co = Math.cos(car.heading), si = Math.sin(car.heading);
+  const vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
+  const front = Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)), beta = Math.atan2(vLat, Math.max(1, vLong));
+  if (isSpin) return since < 0.3 ? { steer: 0.2, throttle: 1 } : { steer: 1, throttle: 1 };
+  if (since < 0.3) return { steer: 0.3, throttle: 1 };
+  // (once caught, lift and brake a little: a car left at speed runs straight off the pan)
+  return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 9 ? 0 : 0.25,
+    brake: speed > 11 ? 0.35 : 0 };
+}
+/** Lesson 1 from rest at the top of the road: the stop, then the slides. */
+export function skidDriver(style = 'good') {
+  return (car, t, memo) => {
+    const stop = memo.stop ??= {};
+    // (controls only: the stop is over when the car, past the line, has stood still for a second)
+    if (stop.at !== undefined && speedOf(car) < 0.3) memo.still = (memo.still ?? 0) + 1 / 120;
+    if (memo.still > 1) memo.stopped = true;
+    if (memo.stopped) return slides(car, t, memo.slide ??= {}, style === 'lazy' ? 'lazy' : 'good');
+    if (stop.at !== undefined && speedOf(car) < 0.3) return { brake: 1 };
+    return skidStop(car, t, stop, style);
+  };
+}
+
+// ---------------------------------------------------------------- lesson 2
+/** One handbrake turn in the box (side -1 left, 1 right), then out; then round to come in again. */
+export function boxDriver(style = 'good') {
+  const B = BOX_LAY;
+  return (car, t, memo) => {
+    const speed = speedOf(car);
+    memo.turn ??= 0;
+    memo.phase ??= 'in';
+    const side = memo.turn === 0 ? -1 : 1;
+    if (style === 'lazy') return goTo(car, B.gateX - 20, B.y, 3);
+    if (memo.phase === 'in') {
+      const trigger = B.pullX - (style === 'slowpull' ? 3 : 0);
+      if (car.x > trigger && speed > (style === 'slowpull' ? 5 : 9.5)) { memo.phase = 'pull'; memo.t0 = t; }
+      return goTo(car, car.x < B.gateX + 2 ? B.gateX + 8 : B.pullX + 14, B.y, style === 'slowpull' ? 6 : 11.5, 3);
+    }
+    if (memo.phase === 'pull') {
+      const age = t - memo.t0, hbOn = age < (style === 'short' ? 0.1 : 0.5);
+      const wrongSide = style === 'wrong' ? -side : side;
+      if (age > 3.4 && style !== 'nocounter') memo.phase = 'out';
+      const beta = Math.atan2(car.t.vLat, Math.max(1, Math.abs(car.t.vLong)));
+      const lock = style === 'nocounter' ? 9 : style === 'short' ? 0.3 : 2.4;
+      const steer = age < lock ? wrongSide : clamp(-beta * 2, -1, 1);
+      return { steer, throttle: age > 0.2 ? 1 : 0, handbrake: hbOn ? 1 : 0 };
+    }
+    // out: aim west through the gate, then (outside) turn round to come back in
+    if (memo.phase === 'out') {
+      if (car.x < B.gateX - 12) { memo.phase = 'round'; memo.turn++; memo.r0 = t; }
+      return goTo(car, B.gateX - 16, B.y, 8, 3);
+    }
+    if (memo.phase === 'round') {
+      // a wide U-turn through the south, then back at the gate
+      const heading = wrapPi(car.heading);
+      if (Math.abs(wrapPi(car.heading)) < 0.25 && t - memo.r0 > 1.5) { memo.phase = 'in'; return goTo(car, B.pullX, B.y, 9); }
+      return { steer: -1, throttle: speed < 5 ? 0.6 : 0.2, brake: speed > 7 ? 0.3 : 0 };
+    }
+    return {};
+  };
+}
+
+// ---------------------------------------------------------------- lesson 3
+/** Lesson 3: speed on the grip line, then the game's own slide controller round the wider ring. */
+export function ringDriver(V, aim, style = 'good') {
+  const D = RING_LAY, R = D.R, STEP_S = 1 / 120;
+  return (car, t, memo) => {
+    const speed = speedOf(car), lock = car.spec.steerMax || 0.56, lf = car.spec.lf;
+    const x = car.x - D.x, y = car.y - D.y;
+    if (style === 'lazy' || aim === 'grip' || (!memo.go && (t < 5 || speed < V - 0.5))) return gripCircle(car, style === 'lazy' ? 6 : V, R, D);
+    memo.go ??= t;
+    if (aim === 'spin') return t - memo.go < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 };
+    memo.st ??= newDriftState(3);
+    const fx = x + Math.cos(car.heading) * lf, fy = y + Math.sin(car.heading) * lf;
+    const o = driftStep(car, { hAhead: Math.atan2(y, x) + (2 + speed * 0.15) / R + Math.PI / 2, cross: R - Math.hypot(fx, fy), kappa: 1 / R, vWant: V }, { angle: aim, skill: 1 }, memo.st, STEP_S);
+    return { steer: o.steer, throttle: o.throttle, brake: o.brake, handbrake: o.handbrake };
+  };
+}
+
+// ---------------------------------------------------------------- lesson 4
+/**
+ * Lesson 4: the game's own scripted driver on the lap's line (src/ai/autodrive.ts, built by the
+ * caller from NIGHT_ROUTE: makeRouteDriver), lights on by the real key, then braked into the box.
+ * styles: good, nolights, lazy (a crawl straight on, no lights), fast (too hot: more speed than the driver would).
+ */
+export function nightDriver(drive, style = 'good') {
+  return (car, t, memo) => {
+    const speed = speedOf(car);
+    if (style === 'lazy') return { throttle: speed < 4 ? 0.4 : 0, steer: clamp(wrapPi(Math.PI / 2 - car.heading) * 2, -1, 1) };
+    const out = drive(car);
+    if (!memo.lit && style !== 'nolights') { memo.lit = t; out.lights = true; }
+    if (t - (memo.lit ?? 0) > 0.3 && !memo.lit2) memo.lit2 = true;
+    if (t > 20 && car.y > 33 && car.x < 8 && car.vy > 0 && !memo.brake) memo.brake = true;
+    if (memo.brake) { out.throttle = 0; out.brake = speed > 0.3 ? 0.55 : 1; }
+    return out;
+  };
+}
+/** Builds a Subtrack from the route for createAutoDriver (points a metre apart). */
+export function routeSubtrack() {
+  const pts = []; let dist = 0;
+  for (let i = 0; i < NIGHT_ROUTE.length - 1; i++) {
+    const [ax, ay] = NIGHT_ROUTE[i], [bx, by] = NIGHT_ROUTE[i + 1], len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(len));
+    for (let k = 0; k < n; k++) pts.push({ x: ax + (bx - ax) * k / n, y: ay + (by - ay) * k / n, dist: dist + len * k / n });
+    dist += len;
+  }
+  pts.forEach((p, i) => {
+    let sx = 0, sy = 0;
+    for (let j = Math.max(0, i - 3); j <= Math.min(pts.length - 2, i + 3); j++) { const a = Math.atan2(pts[j + 1].y - pts[j].y, pts[j + 1].x - pts[j].x); sx += Math.cos(a); sy += Math.sin(a); }
+    p.heading = Math.atan2(sy, sx); p.dirX = Math.cos(p.heading); p.dirY = Math.sin(p.heading); p.nx = -p.dirY; p.ny = p.dirX;
+  });
+  return { pts, totalDist: dist };
+}
+export { NIGHT_BOX };
+
+/**
+ * A thumb on a phone: the driver is read at `hz` times a second and its answer held between,
+ * steer and throttle in steps of a quarter (a thumb pad, not a stick).
+ */
+export function thumbOf(driver, hz = 9) {
+  const holdS = 1 / hz, quarter = (value) => Math.round((value ?? 0) * 4) / 4;
+  return (car, t, memo, state) => {
+    memo.thumb ??= { at: -1, out: {} };
+    // (the inner driver keeps its own memo and is read every step, so its state stays true)
+    const own = driver(car, t, memo.inner ??= {}, state);
+    if (t - memo.thumb.at >= holdS) {
+      memo.thumb.at = t;
+      memo.thumb.out = { ...own, steer: quarter(own.steer), throttle: quarter(own.throttle) };
+    }
+    return memo.thumb.out;
+  };
+}
+
+/**
+ * A person's reaction: the driver's answer, worked out each physics step (60 Hz is plenty), reaches
+ * the car `delayS` seconds late.
+ */
+export function delayedOf(driver, delayS = 0.2) {
+  return (car, t, memo, state) => {
+    memo.queue ??= [];
+    memo.queue.push({ at: t + delayS, out: driver(car, t, memo.inner ??= {}, state) });
+    let out = memo.last ?? { steer: 0, throttle: 0 };
+    while (memo.queue.length && memo.queue[0].at <= t) out = memo.last = memo.queue.shift().out;
+    return out;
+  };
+}

@@ -35,6 +35,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'the rep.',
     wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
       + 'racing like late ones.' },
+  { id: 'earlyevents', added: '2026-12-26',
+    name: 'More early events and street races (?earlyevents=1)',
+    where: 'Story link + the &moreevents=1&repladder=1 switches + &earlyevents=1: EVENTS, GRASS '
+      + 'TRACK, STOCK CARS, STREET RACES',
+    try: 'Six more grass track and stock car events from the start (estates, vans, saloons, '
+      + 'hatches), six more at 50 rep (two for UPGRADED small hatches); five street races on '
+      + 'offer and a win gives more rep.',
+    wrong: 'A class with nothing to enter at the start, an upgraded event with rivals that are '
+      + 'stock, a street race list that does not fit the screen, or anything different without '
+      + 'the switch.' },
   { id: 'roundtyres', added: '2026-12-26',
     name: 'Tyre line on the between-rounds card (?onerun=1&eventforecast=1)',
     where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a '
@@ -158,6 +168,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'night, in rain, both ways up; turn the phone or leave the game in the middle of it.',
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
+      + 'anything different without the switch.' },
+  { id: 'flysharp', added: '2026-12-26', name: 'A sharper Story fly-in (?flysharp=1)',
+    where: 'Test link + the flyfields switches + &flysharp=1: STORY, then MAIN MENU from home',
+    try: 'The same fly as before. Watch the first and last second (the camera nearest the ground): '
+      + 'the ground should stay as fine as the picture you land on, and the whole trip should '
+      + 'move evenly with no slowing down and speeding up.',
+    wrong: 'Soft or blocky ground just before the live ground comes in, a step in the picture '
+      + 'when it does, a line across the ground, a longer trip, a freeze, a slow-motion moment, '
       + 'anything different without the switch.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
@@ -409,10 +427,13 @@ export const TEST_LIST: TestEntry[] = [
     where: 'The ardstest link + &instructor=1: any of the three ARDS laps',
     try: 'An INSTRUCTOR box (the same box as the teacher) gives short advice: slow down for a '
       + 'corner, brake earlier / later, keep the pace up, back on the throttle, gentle on the '
-      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth", and the retry line '
-      + 'after a failed lap. Gone after a read.',
+      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth". Fail a lap: he '
+      + 'names the rule at once, and the sheet shows the same words. He is relaxed and dry: the '
+      + 'advice first, then the joke. Fail a driving lesson or the test too: the teacher and the '
+      + 'examiner now say why.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
-      + 'a cue that does not match what you did, the lap judged differently with it on.' },
+      + 'a cue that does not match what you did, the lap judged differently with it on, a joke '
+      + 'that hides the advice or grates, the same joke twice running.' },
   { id: 'morecircuits', added: '2026-12-26', name: 'More circuit championships, upgrade limit',
     where: 'Story link + &storyevents=1&morecircuits=1&eventlimit=1&ards=1: EVENTS, CIRCUITS',
     try: 'Ten new championships (rep 20-300), five greyed ones up the ladder (300-800: '
@@ -433,6 +454,19 @@ export const TEST_LIST: TestEntry[] = [
       + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
     wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
       + 'follow for a whole race, a rival that drives into you.' },
+  { id: 'advlessons2', added: '2026-12-26', name: 'The advanced lessons, rebuilt (?advlessons2=1)',
+    where: 'Story link + &advlicence=1&advlessons2=1: EVENTS > LICENCES > ADVANCED LICENCE',
+    try: 'Get a lesson HALF right on purpose (brake well but do not steer round the cone; slide '
+      + 'for 2 seconds; pull but no gas): the instructor says what was right and the one next '
+      + 'thing, and the sheet names the rule with its figure. Fail the same way twice: other '
+      + 'words. Each lesson tells you first, in steps, how the car should END UP, then '
+      + 'the teacher coaches by what the car does. 1 SKID CONTROL: 40 mph, brake AFTER the white '
+      + 'line, round the cone, stop short of the barrier, then catch two slides. 2 HANDBRAKE '
+      + 'TURNS: in through the gate, spin, out the same gate, left then right, against the '
+      + 'clock. 3 DRIFT CONTROL: a wider ring. 4 NIGHT AND WET: a timed lap of the roads, '
+      + 'turns called early.',
+    wrong: 'Not knowing what to do next, a call too late to act on, two lines over each other, a '
+      + 'lesson you cannot pass, one a lazy driver can pass, a tick for a skill you did not do.' },
   { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
     where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
     try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '
@@ -462,6 +496,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
     wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
       + 'diamond for one round.' },
+  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
+    try: 'A better finish than your best (or your first diamond) shows its big trophy right after '
+      + 'ACCEPT, one CONTINUE, then the final card: no extra taps. The hub\'s MORE has ACCOLADES '
+      + '(the cabinet in a room of your home) and SETTINGS. Tap your house: the same room. The '
+      + 'outside of the home is as it always was.',
+    wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
+      + 'Story, a name cut short on a plaque, a slow home.' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

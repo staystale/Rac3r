@@ -28,6 +28,7 @@ export interface Site {
   types?: string[];   // only these class types (car-class types such as 'Hatch'), road or not
   makerId?: string;   // only this make's cars (makers.ts)
   isNew?: boolean;   // sells new: only cars still made (NEW_PRICES), at the new price
+  approved?: number;   // a main dealer's APPROVED USED adverts, beside its new cars
   markup?: number;   // the used price is multiplied by this (a dealer's margin)
   fibChance?: number;   // 0-1: the advert claims a better condition than the car is
   anyRaceCondition?: boolean;   // a race car may be in any condition (else it is tired or fair)
@@ -44,6 +45,12 @@ const mix = (tired: number, fair: number, good: number, tidy: number):
 // every place's own draw of what it keeps: the used cars it will not sell (buses and lorries are
 // never sold) and the race cars it sells are in market.ts's pools
 const NONE = Infinity;
+
+// what every main dealer's APPROVED USED side is: how many adverts, and its margin on a used car
+const APPROVED = { approved: 4, markup: 1.2 };
+
+/** The used cars a main dealer approves, by USED price, pounds: no wrecks and no museum pieces. */
+export const APPROVED_USED: [number, number] = [1500, 30000];
 
 /** The sites, in the order the BUY CARS screen lists them. Flogger: the general marketplace. */
 export const SITES: Record<string, Site> = {
@@ -68,28 +75,31 @@ export const SITES: Record<string, Site> = {
     oddRaceChance: 0, oddRaceMaxUsed: 0, modChance: 0.15, levelCap: 5, upgradeShare: 0.05,
     markup: 1.1, flavour: 'A FAMILY FIRM SINCE 1974. FAIR PRICES, FAIRLY SOLD.', badge: 'AD',
     brand: 'arthurdally', colours: { bar: '#1f6a3a', text: '#f0d060' } },
-  // MAIN DEALERS: their own make, brand new, the new price, only cars still made (NEW_PRICES)
+  // MAIN DEALERS, their own make only: the cars still made, brand new at the new price
+  // (NEW_PRICES), and APPROVED USED ones: good or tidy only, dearer than anywhere (the markup)
   fjord: { id: 'fjord', name: 'FJORD MAIN STEALER', short: 'Fjord', group: 'main', count: 0,
-    lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE, oddRaceChance: 0,
+    lifeHours: [72, 240], weights: mix(0, 0, 40, 60), roadMaxUsed: NONE, oddRaceChance: 0,
     oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0, makerId: 'fjord', isNew: true,
-    brand: 'fjord', flavour: 'BRAND NEW FJORDS. LIST PRICE, NO HAGGLING.', badge: 'FM',
+    ...APPROVED,
+    brand: 'fjord', flavour: 'NEW AND APPROVED USED FJORDS. NO HAGGLING.', badge: 'FM',
     colours: { bar: '#17306e', text: '#bfe0ff' } },
   vaxhaul: { id: 'vaxhaul', name: 'VAXHAUL CENTRE', short: 'Vaxhaul', group: 'main', count: 0,
-    lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE, oddRaceChance: 0,
+    lifeHours: [72, 240], weights: mix(0, 0, 40, 60), roadMaxUsed: NONE, oddRaceChance: 0,
     oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0, makerId: 'vaxhaul',
-    isNew: true, brand: 'vaxhaul', flavour: 'BRAND NEW VAXHAULS, STRAIGHT FROM THE FACTORY.',
+    isNew: true, ...APPROVED, brand: 'vaxhaul', flavour: 'NEW AND APPROVED USED VAXHAULS.',
     badge: 'VC',
     colours: { bar: '#b81d28', text: '#ffeceb' } },
   pugoat: { id: 'pugoat', name: 'PUGOAT SHOWROOM', short: 'Pugoat', group: 'main', count: 0,
-    lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE, oddRaceChance: 0,
+    lifeHours: [72, 240], weights: mix(0, 0, 40, 60), roadMaxUsed: NONE, oddRaceChance: 0,
     oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0, makerId: 'pugoat', isNew: true,
-    brand: 'pugoat', flavour: 'BRAND NEW PUGOATS, FRESH OFF THE BOAT.', badge: 'PS',
+    ...APPROVED,
+    brand: 'pugoat', flavour: 'NEW AND APPROVED USED PUGOATS, OFF THE BOAT.', badge: 'PS',
     colours: { bar: '#2a4fa8', text: '#fff0b0' } },
   citrone: { id: 'citrone', name: 'CITRONE STEALERSHIP', short: 'Citrone', group: 'main',
-    count: 0, lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE,
+    count: 0, lifeHours: [72, 240], weights: mix(0, 0, 40, 60), roadMaxUsed: NONE,
     oddRaceChance: 0, oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0,
-    makerId: 'citrone', isNew: true, brand: 'citrone',
-    flavour: 'BRAND NEW CITRONES. FRENCH, COMFY, SLIGHTLY DAMP.',
+    makerId: 'citrone', isNew: true, ...APPROVED, brand: 'citrone',
+    flavour: 'APPROVED USED CITRONES. COMFY, SLIGHTLY DAMP.',
     badge: 'CS', colours: { bar: '#1f7a4a', text: '#fff6b8' } },
   // BIG DEALERS: better used cars of every make, dearer, honest
   clunk: { id: 'clunk', name: 'ARNOLD CLUNK', short: 'Arnold Clunk', group: 'big', count: 6,
@@ -142,6 +152,7 @@ export const NEW_PRICES: Record<string, number> = {
   'tractor': 300000,
   'porch-gt3r': 490000,
   'bmv-m4gt3': 430000,
+  'coarsa-f': 20500,
   'pugoat-208r4': 22000,
   'flabia-r5': 19000,
   'naffcar': 320000,

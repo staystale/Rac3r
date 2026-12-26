@@ -20,6 +20,8 @@ const END = 1000;
 const LINE: [number, number][] = [[0, 0], ...Object.values(REP_POINTS), [END, END]];
 // the reps worked out between the ladder's points are rounded to this
 const REP_ROUND = 10;
+// the share of the old rep a street race gives with ?earlyevents (the highway runs keep a half)
+const STREET_SHARE = 0.75;
 
 /**
  * A value read off the table, in straight lines between its points; past the end it runs on.
@@ -58,3 +60,12 @@ export const repAtPoint = (point: number): number => (FIX.repladder
  */
 export const offTrackRep = (rep: number): number => (FIX.repladder && rep > 0
   ? Math.max(1, Math.round(rep / 2)) : rep);
+
+/**
+ * The rep a street race gives: three quarters of the rep by the old rule with ?earlyevents (a win
+ * 5 to 8), else offTrackRep's half. The highway runs keep offTrackRep. A loss stays whole.
+ * @param rep the rep by the old rule
+ * @returns the rep given, at least 1 for any gain
+ */
+export const streetRep = (rep: number): number => (FIX.earlyevents && rep > 0
+  ? Math.max(1, Math.round(rep * STREET_SHARE)) : offTrackRep(rep));

@@ -20,6 +20,7 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, conditionWord, listingByKey, listingsAt, marketOf,
   siteOfKey, slotsOf, timeLeftText } from '../story/market.ts';
 import { careerOf } from '../story/careerlean.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import type { Career } from '../story/careerlean.ts';
 import { boardOf } from './siteboard.ts';
 import type { Site } from '../story/market.ts';
@@ -136,7 +137,7 @@ export function showSite(menu: Menu, visit: Visit): void {
   const saved = savedOf(market, site);
   const fresh = listingsAt(site.id, market, nowS, careerNow()).filter((listing) =>
     !passed.has(listing.key) && !market.saved.includes(listing.key));
-  const panel = sitePane(menu, site, fresh.length + ' NEW · ' + saved.length + ' SAVED');
+  const panel = sitePane(menu, site, fresh.length + ' TO SEE · ' + saved.length + ' SAVED');
   const buttons = addElement(panel, 'div', '', 'fbtns');
   const again = () => showSite(menu, visit);
   addButton(menu, buttons, leaveWords(visit), leaveAct(visit), 'fb-home');
@@ -358,6 +359,8 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void
   const box = addElement(panel, 'div', '', 'fcard');
   addElement(box, 'span', carNameOf(car.carId), 'fname');
   addElement(box, 'span', CONDITION_SPEC[car.condition].name, 'fslogan');
+  const engine = engineClassLine(car.carId, car.levels);
+  if (engine) addElement(box, 'span', engine, 'fclass');
   const offer = offerFor(car), money = saveOf().money;
   if (car.owed) {
     sumLine(box, 'REPAIRED IT IS WORTH', pounds(roundOffer(repairedOffer(car))));

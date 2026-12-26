@@ -85,6 +85,7 @@ export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; s
 /** What a run has cost so far: the repair bill, the parts hurt, the fines, the stars of a bust. */
 export interface RunLedger {
   repairs: number; hurt: number[]; fines: Fine[]; stars: number;
+  mends: number[];   // what the repairs are made of: the cost at each reset and at the end
   place: number;   // a street race's finishing place, 1-based (0: none)
   // a championship round: each rival's place by driver slot (0: did not finish)
   rivalPlaces: number[];
@@ -95,7 +96,8 @@ export interface RunLedger {
 }
 
 /** @returns a ledger with nothing on it */
-export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fines: [], stars: 0,
+export const newLedger = (): RunLedger => ({ repairs: 0, mends: [],
+  hurt: [0, 0, 0, 0], fines: [], stars: 0,
   place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts() });
 
 /**
@@ -107,7 +109,9 @@ export const newLedger = (): RunLedger => ({ repairs: 0, hurt: [0, 0, 0, 0], fin
  */
 export function noteDamage(ledger: RunLedger, car: OwnedCar, damage: DamageRead): void {
   const hurt = hurtOf(damage);
-  ledger.repairs += repairCost(car.carId, car.levels, hurt);
+  const cost = repairCost(car.carId, car.levels, hurt);
+  ledger.repairs += cost;
+  if (cost > 0) ledger.mends.push(cost);
   ledger.hurt = mostHurt(ledger.hurt, hurt);
 }
 
@@ -147,6 +151,7 @@ export interface Settlement {
   // ?hwbonus: the time bonus (already inside pay), the finish time and the target; 0 when none
   bonus: number; timeS: number; targetS: number;
   repairs: number; fines: Fine[];
+  mends: number[];   // what the repairs are made of: the cost at each reset and at the end
   fineTotal: number;
   owed: number;   // what cannot be paid: the car is locked for it (0: it is paid)
   after: number;   // the money left once it is paid (or the money kept when it cannot be)
@@ -203,7 +208,7 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;
   return { end, pay, loanShare, rep, ...timing,
-    repairs: ledger.repairs, fines: ledger.fines, fineTotal,
+    repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines, fineTotal,
     owed, after: owed ? money : money - cost };
 }
 
@@ -226,8 +231,8 @@ function eventSettlement(save: StorySave, version: EventVersion, ledger: RunLedg
   const owed = cost > money ? cost : 0;
   const series = event && plan ? seriesLines(save, event, version, ledger) : undefined;
   return { end, pay, loanShare, rep: end === 'finish' && plan ? plan.rep : 0, bonus: 0,
-    timeS: 0, targetS: 0, repairs: ledger.repairs, fines: ledger.fines, fineTotal, owed,
-    after: owed ? money : money - cost, series };
+    timeS: 0, targetS: 0, repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines,
+    fineTotal, owed, after: owed ? money : money - cost, series };
 }
 
 /**

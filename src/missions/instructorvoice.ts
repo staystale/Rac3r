@@ -4,14 +4,16 @@
 // the TEACHERS volume and mute of the sound screen (core/codriver.ts). A line's clip is
 // assets/instructor/<role>/<id>.mp3,
 // the id from the line's text (instructorlines.ts clipIdOf); assets/instructor/manifest.json lists
-// the clips that exist, so a line with no clip is silent and no request is made for it.
+// the clips that exist, so a line with no clip is silent and no request is made for it. Only the
+// SET a mission can use is loaded (instructorlines.ts VoiceSet), as that mission begins.
 //
 // ONE VOICE: a new line cuts the last one off; a line whose clip is not ready within STALE_S of
 // its words showing, or whose words have gone, is dropped, never said late.
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
 import { CODRIVER, teachGainDb } from '../core/codriver.ts';
-import { clipIdOf } from './instructorlines.ts';
-import type { VoiceRole } from './instructorlines.ts';
+import { onAudioReset } from '../audioreset.ts';
+import { INSTRUCTOR_LINES, clipIdOf, setOfIdea } from './instructorlines.ts';
+import type { VoiceRole, VoiceSet } from './instructorlines.ts';
 
 /** One clip the manifest lists. */
 interface ManifestClip { role: VoiceRole; id: string }
@@ -23,35 +25,72 @@ const RETRY_S = 1;
 // s after a line shows that its clip may still start (a clip made ready later is dropped)
 const STALE_S = 1.5;
 
-let isLoaded = false;
-let isReady = false;
-let nextTryS = 0;
-const clips = new Set<string>();
+/** How far a set's clips have come. */
+interface SetLoad { isAsked: boolean; isReady: boolean; nextTryS: number }
+
+const loads = new Map<VoiceSet, SetLoad>();
+// the clips on the server, "<role>/<id>" (null until the manifest is in)
+let listed: Set<string> | null = null;
 let current: { text: string; role: VoiceRole; atS: number; isDone: boolean } | null = null;
 
+// (a new audio context has none of the clips: they load again)
+onAudioReset(() => loads.clear());
+
+/** @returns who speaks the lines of a set */
+const roleOf = (set: VoiceSet): VoiceRole => (set === 'teacher' || set === 'examiner' ? set
+  : 'instructor');
+
 /**
- * Loads the manifest and the clips it lists (once; again after a failed try).
- * @param nowS the clock, s
+ * The files of a set by their sound event.
+ * @param set the set
+ * @param clips the clips listed, "<role>/<id>"
+ * @returns event -> file under BASE
  */
-function ensureLoaded(nowS: number): void {
-  if (isLoaded || nowS < nextTryS) return;
-  nextTryS = nowS + RETRY_S;
-  fetch(BASE + 'manifest.json').then((reply) => reply.json())
-    .then((data: { clips: ManifestClip[] }) => {
-      const files: Record<string, string> = {};
-      for (const clip of data.clips) {
-        files[EVENT_PREFIX + clip.role + '-' + clip.id] = clip.role + '/' + clip.id + '.mp3';
-        clips.add(clip.role + '/' + clip.id);
-      }
-      if (!data.clips.length) {
-        isLoaded = true;
-        return;
-      }
-      const loading = loadSfxClips(BASE, files, 0);
-      if (!loading) return;
-      isLoaded = true;
-      loading.then(() => { isReady = true; }).catch(() => {});
-    }).catch(() => { /* no manifest: stays silent */ });
+function filesOf(set: VoiceSet, clips: Set<string>): Record<string, string> {
+  const role = roleOf(set), files: Record<string, string> = {};
+  const wanted = role === 'instructor' ? Object.entries(INSTRUCTOR_LINES)
+    .filter(([idea]) => setOfIdea(idea) === set)
+    .flatMap(([, texts]) => texts.map((text) => role + '/' + clipIdOf(text)))
+    : [...clips].filter((clip) => clip.startsWith(role + '/'));
+  for (const clip of wanted) {
+    if (clips.has(clip)) files[EVENT_PREFIX + clip.replace('/', '-')] = clip + '.mp3';
+  }
+  return files;
+}
+
+/** Loads the manifest (once). */
+async function listClips(): Promise<Set<string>> {
+  if (!listed) {
+    const reply = await fetch(BASE + 'manifest.json');
+    const data = await reply.json() as { clips: ManifestClip[] };
+    listed = new Set(data.clips.map((clip) => clip.role + '/' + clip.id));
+  }
+  return listed;
+}
+
+/**
+ * Loads a set's clips (once; again after a failed try).
+ * @param set the set
+ * @param nowS the clock, s
+ * @returns whether they are in
+ */
+function ensureLoaded(set: VoiceSet, nowS: number): boolean {
+  let load = loads.get(set);
+  if (!load) {
+    load = { isAsked: false, isReady: false, nextTryS: 0 };
+    loads.set(set, load);
+  }
+  if (load.isAsked || nowS < load.nextTryS) return load.isReady;
+  load.nextTryS = nowS + RETRY_S;
+  const asked = load;
+  listClips().then((clips) => {
+    if (asked.isAsked) return;
+    const loading = loadSfxClips(BASE, filesOf(set, clips), 0);
+    if (!loading) return;
+    asked.isAsked = true;
+    loading.then(() => { asked.isReady = true; }).catch(() => {});
+  }).catch(() => { /* no manifest: stays silent */ });
+  return false;
 }
 
 /**
@@ -61,28 +100,29 @@ function ensureLoaded(nowS: number): void {
  */
 function play(role: VoiceRole, text: string): void {
   const clipId = clipIdOf(text);
-  if (!clips.has(role + '/' + clipId) || CODRIVER.teachMuted) return;
+  if (!listed?.has(role + '/' + clipId) || CODRIVER.teachMuted) return;
   sfx(EVENT_PREFIX + role + '-' + clipId, { gainDb: teachGainDb() });
 }
 
 /**
  * Tells the voice what the box shows now (call each frame while a mission runs): a new line cuts
  * the last clip off and plays its own, if it has one.
- * @param role who speaks (the teacher's lessons, the examiner's test, the instructor)
+ * @param set the clips of the mission: the teacher's, the examiner's, or one of the instructor's
  * @param text the line on show, or null for none
  * @param nowS the clock, s
  */
-export function voiceLine(role: VoiceRole, text: string | null, nowS: number): void {
-  ensureLoaded(nowS);
+export function voiceLine(set: VoiceSet, text: string | null, nowS: number): void {
+  const isReady = ensureLoaded(set, nowS);
   if (!current || current.text !== text) {
     if (current) stopSfx((event) => event.startsWith(EVENT_PREFIX), 0.05);
-    current = text ? { text, role, atS: nowS, isDone: false } : null;
+    current = text ? { text, role: roleOf(set), atS: nowS, isDone: false } : null;
   }
-  if (!current || current.isDone || !isReady) return;
+  if (!current || current.isDone) return;
   if (nowS - current.atS > STALE_S) {
     current.isDone = true;
     return;
   }
+  if (!isReady) return;
   current.isDone = true;
   play(current.role, current.text);
 }

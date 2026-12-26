@@ -22,9 +22,14 @@ export interface TopModel {
   hasShop?: boolean;   // false: no shop to send the player to (a championship under way)
   // ?tyrewarehouse: a line under what it is for (does not fit this car), and the words that
   // stand in place of NO TYRES HERE when nothing is picked
-  fitNote?: { words: string; isBad: boolean };
+  fitNote?: { words: string; isBad: boolean; isGood?: boolean };
   hint?: string;
+  // the set on the chosen car, told in the head of every Story screen (none: Test)
+  onCar?: TyreEntry;
 }
+
+/** The words that name the set on the chosen car, the same on every tyre screen. */
+export const ON_CAR_WORDS = 'ON YOUR CAR';
 
 // the grip bars' scale: this grip is the empty end, and this many grip multipliers fill the track
 const BAR_FROM = 0.4, BAR_SPAN = 1.4;
@@ -73,12 +78,21 @@ function figuresHtml(model: TopModel): string {
     .map(([name, value]) => `<div><span class="s">${name}</span>${value}</div>`).join('');
 }
 
-/** @returns the screen's name line: its name, the car, the money (Test: TEST) */
+/** @returns the line naming the set on the car: its maker's block, its name and its wear */
+function onCarHtml(set: TyreEntry): string {
+  const tyre = tyreOf(set.tyre), brand = TYRE_BRANDS.find((each) => each.id === tyre.brand)!;
+  return `<div class="s oncar" data-slot="oncar"><span class="up">${ON_CAR_WORDS}</span> `
+    + `<span class="set"><span class="br" style="background:${brand.col}">${brand.name}</span> `
+    + `${tyre.name.toUpperCase()} · ${Math.round(meanOf(set.wear) * 100)}% WORN</span></div>`;
+}
+
+/** @returns the screen's name line: its name, the car, the money (Test: TEST), the set on it */
 function headHtml(model: TopModel): string {
   const money = model.money === null ? '<span class="s">TEST</span>'
     : `<span class="s gold">${pounds(model.money)}</span>`;
   return `<div class="hd"><span class="ttl">${TITLES[model.mode]}</span>`
-    + `<span class="s for" data-slot="car">${model.carName}</span>${money}</div>`;
+    + `<span class="s for" data-slot="car">${model.carName}</span>${money}</div>`
+    + (model.onCar ? onCarHtml(model.onCar) : '');
 }
 
 /** @returns the name block: head, brand and name, what it is for, the note */
@@ -90,8 +104,8 @@ function nameHtml(model: TopModel): string {
     ? ' · ' + Math.round(meanOf(entry.wear) * 100) + '% WORN' : '';
   const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
   const noFit = model.fits ? '' : ' <span class="dn">· NO FIT</span>';
-  const note = model.fitNote ? `<div class="s ${model.fitNote.isBad ? 'dn' : 'eq'}">`
-    + `${model.fitNote.words}</div>` : '';
+  const tone = model.fitNote?.isBad ? 'dn' : model.fitNote?.isGood ? 'up' : 'eq';
+  const note = model.fitNote ? `<div class="s ${tone}">${model.fitNote.words}</div>` : '';
   return `<div>${headHtml(model)}<div class="nm"><span class="br" style="background:${brand.col}">`
     + `${brand.name}</span><span>${tyre.name.toUpperCase()}</span></div>`
     + `<div class="s"><span class="for">FOR ${uses}</span>${worn}${noFit}${sold}</div>${note}`

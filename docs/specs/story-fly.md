@@ -44,6 +44,27 @@ D. The endless layer, the swap and the join, both ways, both phone shapes; frame
 E. The pauses longer than the strips in hand cannot happen: cap, and hold the cruise until ready.
 F. Afterwards, if wanted: a few cars on the road outside the park.
 
+## Sharper ground and an even clock (?flysharp, needs ?flyfields)
+- The sheets are painted at the peak's scale (zoom about 0.115), the live tiles take over under
+  zoom 0.28: for the end of the climb and the start of the landing the sheet is shown up to 2.4 x
+  larger than painted, and the swap to tiles shows. A DENSER SHEET (`game/flydense.ts`,
+  `createDenseSheet`) is painted as finely as the tiles are at 0.28 over the ground the camera
+  shows between 0.28 and 0.19 (`DENSE_FROM_ZOOM`; the sheets are stretched at most 1.65 x below
+  that), drawn over the ordinary sheets in those frames only (`FieldPath.ground(look)`: it must
+  hold the whole screen's ground, else the ordinary sheets show). No blend, no fade: it is the same
+  density as the tiles, so there is nothing to blend.
+- It is painted in the work slices after the sheets the camera needs (climb: after the first
+  sheets, in the climb's own slices; landing: after the strips and sheets of the join, and while
+  live over the new land). If it is not whole in time the ordinary sheet shows (`stats.denseMissed`);
+  the trip is never held for it. One at a time: the climb's goes when the camera is under 0.19 or
+  the leg changes (`FieldPath.enter`), the landing's when the tiles take over. Memory:
+  `stats.denseMb` (about 2.3 MB measured at 390x844 and 844x390), refused over `DENSE_MOST_MB`.
+- The trip's clock: with the switch on a slow frame moves the camera as far as the time it took
+  (the step is cut only at `PAUSE_MAX_MS`, a hidden page), where it was cut at 100 ms (slow motion,
+  then a jump to the layer's speed). Only `step()` reads that step. The camera is still held back
+  when the ground ahead is not painted (`liveMetres`), so a machine that paints slower than the
+  camera flies waits, as before.
+
 ## What would count as wrong
 A line between two lands, a jump in speed or position, trees or hedges popping, a freeze, a blur or a
 fade that shows, the home arriving before it is drawn.

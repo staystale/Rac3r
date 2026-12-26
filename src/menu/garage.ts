@@ -30,9 +30,10 @@ import { buyState, showTyreRack } from './tyrerack.ts';
 import { showTyreScreen } from './tyrescreen.ts';
 import { addRepairRow } from './garagerepair.ts';
 import { showPartWorn } from './spumshop.ts';
-import { buySet, setPrice } from '../story/tyrebuy.ts';
+import { buyFromShop, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { addCopyRow } from './garagecopies.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
 import type { StorySave } from '../story/save.ts';
@@ -82,6 +83,13 @@ function setSpec(profile: Menu['profile'], carId: string, build: string | null,
   else delete levels[carId];
   profile.levels = levels;
   saveProfile(profile);
+}
+
+/** @returns the Story car's engine and class line, as an advert tells it ('' in Test) */
+function ownedEngineLine(menu: Menu, carId: string): string {
+  const save = menu.storyCar ? storyStore().save : null;
+  const car = save ? ownedOfModel(save, carId) : undefined;
+  return car ? engineClassLine(carId, car.levels) : '';
 }
 
 /**
@@ -153,6 +161,8 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   };
   const lbl = row('CAR', MENU_COL.fg, moveCar(-1), moveCar(1));
   lbl.classList.add('car');
+  const engineLine = menu.storyCar ? addElement(panel, 'div', '', 'sub') : null;
+  if (engineLine) engineLine.style.color = MENU_COL.fg;
   const paint = () => {
     const car = cur(), list = entries(), total = list.length, index = list.findIndex(here) + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
@@ -164,6 +174,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     setBuildPicked(menu.profile, car.id, picked);
     const name = pickedName(menu.profile, car);
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
+    if (engineLine) engineLine.textContent = ownedEngineLine(menu, car.id);
     onPick(car);
   };
   paint();
@@ -664,7 +675,7 @@ function addFitButtons(menu: Menu, row: HTMLElement,
   const { carId, save } = shop;
   if (save) {
     return addButton(menu, row, '', () => {
-      if (buySet(save, carId, shop.pick()) === null) return;
+      if (buyFromShop(save, carId, shop.pick()) === null) return;
       autoSave();
       sfx('upgrade');
       showGarage(menu);

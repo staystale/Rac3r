@@ -88,14 +88,57 @@ lost it), 4 NIGHT AND WET DRIVE (37 km/h at the lamps' reach, stopped behind the
 rolling start and the drift ring's are set up by the script (the pan and ring are too short to
 build the speed from rest).
 
-## Voice clips (38, voice C)
+## Voice clips (voice C)
 
 The words are in `INSTRUCTOR_LINES` (ideas `adv...` and `brakeNow`), so `node tools/instructorlines.mjs
-instructor` lists them with the rest; the list to record, numbered, is
-`assets/instructor/advanced-todo.json`. The manifest lists only clips that exist: a line with no
-clip is text only, with no error.
+instructor` lists them with the rest; `tools/pacevoice-render.py --lines` records the missing ones. Every
+cue has 2 or 3 wordings (list: docs/specs/voice-lines.md, made by `node tools/voicelinescheck.mjs --page`);
+missions/wording.ts picks one; a cue uses all of its wordings before one comes again. A miss's tip is said
+as its sheet comes up, not at the next start. `node tools/voicelinescheck.mjs` fails when a
+cue has one wording, a wording no clip, a clip no wording, two wordings differ in a number or a side, or
+a tip speaks another limit than the rule. A mission loads only its own set of clips (`VoiceSet`).
 
 ## Open
 
 The CHOICE numbers (the table) want the phone test; the drift chain was set at 4 s because a person
 on a phone has to do it. The robot that proved it is the game's own slide controller.
+
+## The rebuilt lessons (?advlessons2, needs ?advlicence; off = everything above as it was)
+
+Owner 12-26: each lesson says first, simply, in steps, how the car should END UP; the teacher then
+coaches by what the car does (feather the throttle, how to start a drift, POWER POWER, TURN MORE,
+STEER INTO IT MORE, GET THE BACK OUT, COUNTER STEER); never two lines over each other. Code:
+`lessons2.ts` (entry), `lessonskid / lessonbox / lessondrift / lessonnight.ts` (the four PURE readers),
+`lessoncore.ts` (cues, the fail table), `lessonlay.ts` (where things are), `lessonlines.ts` (the words),
+`lessonbrief.ts` (the prompt as data: `Mission.brief`, also the first-time cards, `cards.ts`).
+The numbers are in `NUM` (advanced.ts), those marked L1_ to L4_. Each lesson state is built whole by
+`newLessonTwo()`, so a lesson put back to its start runs as new. Voice: role instructor (voice C).
+
+1. SKID CONTROL: AE86 from rest at the top of the pan's road (x -100, y 4). Measured
+   (tools/scratch/n27-measure.mjs): 40 mph after 56 m on dry road; from 40 mph the stop is 44 m on the
+   puddle, 33 m damp, 30 m dry. So: the white line y 58 (54 m of run), the cone y 82, the barrier y 122
+   (64 m past the line). Brake AFTER the line (before it, over 8 m/s, fails), at least 34 mph at the line,
+   the pedal within 1 s of it, round the cone, stop short of the barrier; then two caught slides.
+2. HANDBRAKE TURNS: a coned box on the dry apron, 12 m gate (x 46), pull line x 58, back x 100, 44 m
+   wide (the AE86's turn is big: measured 20 to 25 m on and 20 to 30 m sideways). In at 21 mph or more,
+   LEFT first then RIGHT, each a turn of 120 to 300 deg and out of the same gate nose first; a turn
+   round outside between; the clock.
+3. DRIFT CONTROL: ring centre (165,117), island r 11 (9 cones), lane r 19, fence r 27 (16 cones), a slide
+   from 40 km/h, 4 s in a row, 300 deg round, 7 of 25 cones may fall.
+4. NIGHT AND WET: 518 m of the Test Centre's roads, left lane: the spine south, left along Park Street
+   (six cones to weave in two places), north up the east side, the east roundabout first exit, west over
+   the hill, the centre roundabout first exit, south to the box. The game's own driver (autodrive on the
+   damp road) does it in 45.3 s; the limit is 1.15 times that.
+
+### How a fail is said, and coaching for what is half right
+
+- `LESSON_FAILS` (lessoncore.ts) is the one table of the ways a lesson fails: the rule in plain words, its
+  limit from `NUM`, the tip. The goal card writes "rule, limit", the end sheet "rule, what you did, limit"
+  (`failText`), and the tip that opens the next try names the same rule first, then the fix.
+- Tips named `lesHalf...` replace the way's own tip when part of the try was right (nearly the speed, braked
+  well but did not steer, one slide caught, a good turn but no gas, the slide nearly long enough).
+- Cues named `lesNear...` coach while driving on the half that is missing. The instructor says one only when
+  he is free, within 1.2 s of the moment, never over another line, at most one every 8 s
+  (`COACH_GAP_S`), and nothing when it goes well.
+- `node tools/lessoncuecheck.mjs --runs` drives the lent cars well, half well and badly in each lesson and
+  prints a row per cue: how it was set off, asked, said.
