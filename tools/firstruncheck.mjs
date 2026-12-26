@@ -88,4 +88,24 @@ check('classes: a road class opens for the old save, not the fresh one',
   L.isClassOpen(road, L.gateRepOf(old)) && !L.isClassOpen(road, L.gateRepOf(fresh())),
   classLabel(road) + ' ' + typeof Q);
 
+// the bank's loans: shut until the first run has been driven, whatever its ending
+const B = await import('../src/story/loanopen.ts'), K = await import('../src/story/runcosts.ts');
+const first = (save) => H.offersNow(0, save).find((each) => each.isFirst);
+check('loans: shut before the first run', !B.isLoanOpen(fresh()));
+for (const end of ['finish', 'busted', 'crashout']) {
+  const save = fresh(), version = first(save), ledger = K.newLedger();
+  K.acceptRun(save, version, ledger, undefined, end);
+  check('loans: open once the first run ended: ' + end, B.isLoanOpen(save), 'rep ' + save.rep);
+}
+for (const [name, make] of Object.entries(olds)) {
+  const save = fresh();
+  make(save);
+  check('loans: an old save keeps them, ' + name, B.isLoanOpen(save));
+}
+
+// the police let a career off once, ever
+const warned = fresh();
+check('police: let off the first time only', K.takeLetOff(warned) && !K.takeLetOff(warned)
+  && !K.takeLetOff(warned));
+
 process.exit(failed ? 1 : 0);

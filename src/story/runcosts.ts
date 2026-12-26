@@ -4,6 +4,9 @@
 // BANK lines, the car whole. What cannot be paid stays on the car as OUTSTANDING repairs and locks
 // that car (not the others) until the garage's REPAIR pays it. RETRY just drops the ledger. Money
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
+import { FIX } from '../core/fixes.ts';
+import { careerPoint } from './repscale.ts';
+import { noteFirstTried } from './loanopen.ts';
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
@@ -22,8 +25,43 @@ import type { OwnedCar, StorySave } from './save.ts';
 
 // rep lost for a bust at 1, 2 and 3 stars
 export const BUST_REP = [3, 6, 10];
+// £ a bust's fine at 1, 2 and 3 stars
+export const BUST_FINE = [500, 1000, 2000];
+// ?repladder: the share of it a career with no rep pays, rising evenly to all of it at this career
+// point: dear from the first run, but the first loan covers the worst bust and a wrecked banger
+const BUST_START_SHARE = 0.6;
+const BUST_FULL_POINT = 100;
+const BUST_ROUND = 50;
 // the most fines a ledger lists (a long run past a gantry a second time adds to the last one)
 const FINES_LISTED = 40;
+
+/**
+ * What a bust costs a Story career.
+ * @param stars the heat when caught, 1-3
+ * @param rep the player's rep
+ * @returns pounds
+ */
+export function bustFineAt(stars: number, rep: number): number {
+  const full = BUST_FINE[Math.max(1, Math.min(3, stars)) - 1];
+  if (!FIX.repladder) return full;
+  const part = Math.min(1, Math.max(0, careerPoint(rep)) / BUST_FULL_POINT);
+  const share = BUST_START_SHARE + (1 - BUST_START_SHARE) * part;
+  return Math.round(full * share / BUST_ROUND) * BUST_ROUND;
+}
+
+/** The mark in save.done that the police have let this career off once (?firstrun). */
+export const LET_OFF_ID = 'cop-letoff';
+
+/**
+ * The first time a career is ever caught, the police let it off with a warning: marks it used.
+ * @param save the save, changed in place
+ * @returns true the once: no fine, no rep lost, the run goes on
+ */
+export function takeLetOff(save: StorySave): boolean {
+  if (!FIX.firstrun || save.done.includes(LET_OFF_ID)) return false;
+  save.done.push(LET_OFF_ID);
+  return true;
+}
 
 /** How a run ended: over the line, busted, or crashed out (the clock or the getaway). */
 export type RunEnd = 'finish' | 'busted' | 'crashout';
@@ -244,6 +282,7 @@ function payOut(save: StorySave, what: string, amount: number): void {
 export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
+  if (version.isFirst) noteFirstTried(save);
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
     else if (isStreet(version)) payStreet(save, version, ledger.place);

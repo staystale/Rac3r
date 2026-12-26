@@ -132,9 +132,9 @@ const eventsOf = (group: EventGroup): StoryEvent[] =>
   EVENTS.filter((each) => group.kinds.includes(each.kind)).sort((one, two) =>
     opensAt(one) - opensAt(two));
 
-/** @returns the types, the ones that open first at the top (owner 12-25) */
-const groupsByRep = (): EventGroup[] => [...GROUPS].sort((one, two) =>
-  opensAt(eventsOf(one)[0]) - opensAt(eventsOf(two)[0]));
+/** @returns the types that have events, the ones that open first at the top */
+const groupsByRep = (): EventGroup[] => GROUPS.filter((group) => eventsOf(group).length > 0)
+  .sort((one, two) => opensAt(eventsOf(one)[0]) - opensAt(eventsOf(two)[0]));
 
 /**
  * A venue's name for a card.

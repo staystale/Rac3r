@@ -1,4 +1,4 @@
-// menu/siteboard.ts - A PLACE'S OWN SPONSOR BOARD (?buycars): the seven places that have approved
+// menu/siteboard.ts - A PLACE'S OWN SPONSOR BOARD (?buycars): the places that have approved
 // board art (src/sponsors.ts, assets/sponsors/<id>-board.png) show it in place of their coloured
 // name bar and typed name. The picture is the sponsor system's own, loaded once by loadSponsorArt
 // (main.ts); a copy of the loaded element is shown, never stretched: whole pixels, 1 art px = 1

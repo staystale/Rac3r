@@ -14,9 +14,9 @@ export function sticker() {
 /** @returns the SCAR GIANT board (312 x 42) */
 export function board() {
   const { pic } = boardPlate('#c88a1a', rimStops(BLACK));
-  carSide(pic, 7, 7, 72, TONES.red);
-  plate(pic, ovalMask(312, 42, 87, 25, 2, 2), 0, rampOf(TONES.skin));
-  fillMask(pic, boxMask(312, 42, 86, 28, 3, 6, 0), BLACK.mid);
-  boardWords(pic, 100, 'SCAR GIANT', BLACK, 'ALL THE CARS. ALL OF THEM.', RED.deep);
+  carSide(pic, 7, 5, 64, TONES.red);
+  plate(pic, ovalMask(312, 42, 81, 25, 2, 2), 0, rampOf(TONES.skin));
+  fillMask(pic, boxMask(312, 42, 80, 28, 3, 6, 0), BLACK.mid);
+  boardWords(pic, 96, 'SCAR GIANT', BLACK, 'ALL THE CARS. ALL OF THEM.', BLACK.mid);
   return pic;
 }
