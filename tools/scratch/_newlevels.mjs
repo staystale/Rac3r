@@ -42,7 +42,7 @@ for (const item of process.env.LIST.split(',')) {
     for (let i = 0; process.env.MENU && i < 6; i++) {
       const shown = await page.evaluate(() => {
         const all = [...document.querySelectorAll('button')].filter((el) => el.offsetParent);
-        const hit = all.find((el) => /START|YOUR RUN|GO|NEXT|OK|CONTINUE/.test(el.innerText)
+        const hit = all.find((el) => /START|RUN \d|GO|NEXT|OK|CONTINUE/.test(el.innerText)
           && !/RESTART/.test(el.innerText));
         hit?.click();
         return (hit ? 'pressed ' + hit.innerText : 'none') + ' of ' + all.map((el) => el.innerText).join(' | ');
