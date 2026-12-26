@@ -16,9 +16,9 @@ const errors = [];
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 870000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: ['driving'],
+const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: process.env.NOLICENCE ? [] : ['driving'],
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: { engine: 3, body: 3,
-    suspension: 3, drivetrain: 3, quality: 8 } }], done: ['tc5', 'hw-first'], tried: true,
+    suspension: 3, drivetrain: 3, quality: 8 } }], done: process.env.NOLICENCE ? ['tc1', 'tc2', 'tc6', 'tc3'] : ['tc1', 'tc2', 'tc3', 'tc4', 'tc6', 'tc5', 'hw-first'], tried: true,
   started: true, market: { seed: 4242, bought: [], saved: [] } };
 const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
@@ -26,15 +26,27 @@ await context.addInitScript((arg) => {
   localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
   localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
 }, save);
+// REAL=1: the page is not an automated one (as a player's), so the walkthrough shows once as it does
+if (process.env.REAL) {
+  await context.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    localStorage.setItem('carsim.guideSeen', '1');   // (HOW TO PLAY seen long ago)
+  });
+}
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', (err.stack || String(err)).split('\n').slice(0, 3).join(' | ')); });
 const cdp = await context.newCDPSession(page);
-await page.goto(`${server.url}/?touch=1${LINK}`);
+await page.goto(`${server.url}/?touch=1${LINK}${process.env.REAL ? '&bundle=0&flyfields=0&flylive=0&flysharp=0' : ''}`);
+if (process.env.REAL) {
+  // (a page not marked automated waits on the TAP TO START title: tap it, then it goes)
+  await page.locator('#bootbar button').click({ timeout: 400000 });
+  await page.waitForFunction(() => document.getElementById('bootbar')?.className === 'gone', null, { timeout: 60000 });
+}
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 400));
 async function tap(words, wait = 1200) {
-  await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 120000, noWaitAfter: true });
+  await page.locator('#menu button:visible', { hasText: words }).first().dispatchEvent('click', {}, { timeout: 120000 });
   await page.waitForTimeout(wait);
 }
 // the touch controls: GAS (right, low) and the RESET button (top)
@@ -122,7 +134,7 @@ async function oneSet(name, launch) {
   console.log(name, 'START closed after', taps, 'taps | clock while waiting', a2.clock, '| just after closing', a3.clock);
   console.log(name, '  lines said:', JSON.stringify(await lines(5)));
   // RESTART (the HUD button)
-  await holdGas(true);
+  if (!process.env.NOGAS) await holdGas(true);
   await page.waitForTimeout(2500);
   await page.touchscreen.tap(RESTART.x, RESTART.y);
   const b = await waitGuide(60000);
@@ -137,7 +149,16 @@ async function oneSet(name, launch) {
   await page.touchscreen.tap(RESET.x, RESET.y);
   await page.waitForTimeout(2500);
   const c = await guideNow();
-  console.log(name, 'RESET: card up', c.active, '| sheet:', (await text()).slice(0, 120));
+  const sheetText = await text();
+  console.log(name, 'RESET: card up', c.active, '| sheet:', sheetText.slice(0, 160), '| state', await snapshot());
+  if (!/RETRY/.test(sheetText)) {
+    // (?licflow: a RESET starts the mission again in place: what comes up, and does the clock run)
+    await page.waitForTimeout(2500);
+    console.log(name, 'RESET restarted in place: card up', (await guideNow()).active, '| state', await snapshot());
+    await page.touchscreen.tap(RESTART.x, RESTART.y);
+    await closeAll();
+    return;
+  }
   // RETRY
   await tap(/RETRY/, 300);
   const d = await waitGuide(60000);
@@ -153,10 +174,14 @@ await tap(/^STORY$/);
 await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 400000 });
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/); await tap(/^LICENCES/);
-const sets = { tc1: async () => { await tap(/PULL AWAY/, 500); },
-  tc5: async () => { await tap(/THE TEST/, 500); },
-  adv1: async () => { await tap(/ADVANCED LICENCE/); await tap(/SKID CONTROL/, 500); },
-  ards: async () => { await tap(/ARDS RACE LICENCE/); await tap(/BRANDS SNATCH/, 500); } };
+/** Taps a row when the screen has it (the licences hub of ?licflow has one per licence). */
+async function tapIf(words, wait = 800) {
+  if (await page.locator('#menu button:visible', { hasText: words }).count()) await tap(words, wait);
+}
+const sets = { tc1: async () => { await tapIf(/DRIVING LICENCE/); await tap(/PULL AWAY/, 500); },
+  tc5: async () => { await tapIf(/DRIVING LICENCE/); await tap(/THE TEST/, 500); },
+  adv1: async () => { await tap(/ADVANCED (LICENCE|DRIVING)/); await tap(/SKID CONTROL/, 500); },
+  ards: async () => { await tap(/ARDS RACE LICENCE/); await tap(/BRANDS SNATCH/, 500); await tap(/^START/, 500); } };
 for (const name of (process.env.SETS || 'tc1,tc5,adv1,ards').split(',')) {
   try { await oneSet(name, sets[name]); } catch (err) {
     console.log(name, 'STOPPED:', String(err).slice(0, 200), '| the menu says:', (await text()).slice(0, 300));

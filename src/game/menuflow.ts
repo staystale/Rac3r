@@ -4,6 +4,7 @@ import { sfx, stopSfx } from '../audiosfx.ts';
 import { finishJingleOf } from './moresounds.ts';
 import { isFpsShown, setFpsShown } from '../hud/fpstoggle.ts';
 import { applyLivery, applyTyre } from '../cars.ts';
+import { openingCards } from '../missions/guidepause.ts';
 import { lendTyre } from '../missions/lenttyre.ts';
 import { pitsOn } from './pitstop.ts';
 import { chooseTow, chooseTrailer, type Tractor } from '../physics/trailer.ts';
@@ -518,7 +519,7 @@ function queueRules() {
   const rulesSetting = shared.settings.rules, kind = eventKind();
   const wants = (one: string) => rulesSetting === '1'
     || (rulesSetting !== '0' && !rulesSeen(one) && !navigator.webdriver);
-  shared.rulesPending = kind && wants(kind) ? kind : null;
+  shared.rulesPending = openingCards(kind, !!kind && wants(kind));
   // (?pitstops: the pit stops' cards the first time a race has them - guide.ts RULES)
   if (pitsOn() && wants('pitstops'))
     shared.rulesPending = shared.rulesPending ? shared.rulesPending + '+pitstops' : 'pitstops';
@@ -695,8 +696,7 @@ function stepMissionSheet() {
   if (!sheet || !shared.menu || shared.mode !== 'session') return;
   sheetShown();
   shared.paused = true;
-  // the run is over: every race loop (engine, tyres, rain, wind, sirens) falls silent under the
-  // sheet; the sheet's own jingle plays in the menu group, past the bus
+  // the race loops fall silent under the sheet; its own jingle plays in the menu group
   shared.audio.setPaused(true);
   const again = () => {
     shared.paused = false;
