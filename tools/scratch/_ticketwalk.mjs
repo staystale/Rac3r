@@ -63,7 +63,7 @@ async function open(width, height, save) {
 
 /** The accolades cell, the list, the room's wall and the list from it. */
 async function look(at, tag, count) {
-  await at.tap(/MORE/);
+  await at.tap(/^MORE/);
   await at.tap(/ACCOLADES/);
   await at.page.evaluate(() => document.querySelector('[data-tap=tickets]')
     ?.scrollIntoView({ block: 'center' }));
@@ -104,17 +104,19 @@ await run.page.waitForFunction("window.__game.flow && window.__game.level?.id ==
 const caught = await run.page.evaluate(async () => {
   const { __game: game } = window;
   const began = performance.now();
+  // (gantries stand 3 km apart: one is stood 25 m ahead, again each second until it was passed)
+  let gantry = null, stoodAt = -9999;
   while (!game.camCaught && performance.now() - began < 90000) {
-    const car = game.car, gantry = game.level.props.find((prop) => prop.kind === 'gantry');
-    car.vx = Math.cos(car.heading) * 50;
-    car.vy = Math.sin(car.heading) * 50;
-    if (gantry && !gantry._byWalk) {
-      gantry._byWalk = true;
-      gantry._camHit = false;
-      gantry.x = car.x + Math.cos(car.heading) * 40;
-      gantry.y = car.y + Math.sin(car.heading) * 40;
+    const car = game.car, cos = Math.cos(car.heading), sin = Math.sin(car.heading);
+    if (performance.now() - stoodAt > 1000) {
+      stoodAt = performance.now();
+      if (!gantry) game.level.props.push(gantry = { kind: 'gantry', wid: 26 });
+      Object.assign(gantry, { x: car.x + cos * 25, y: car.y + sin * 25, ang: car.heading,
+        _camHit: 0 });
     }
-    await new Promise((done) => setTimeout(done, 30));
+    car.vx = cos * 50;
+    car.vy = sin * 50;
+    await new Promise((done) => setTimeout(done, 15));
   }
   game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0, reverse: 0 });
   return game.camCaught && { mph: game.camCaught.mph, fine: game.camCaught.fine };
@@ -137,7 +139,6 @@ for (let tries = 0; tries < 300 && !card; tries++) {
 }
 check('busted', !!card && !card.isLetOff, JSON.stringify(card));
 await run.page.waitForTimeout(500);
-await run.shot('1-flag');
 await run.page.waitForTimeout(5000);
 await run.shot('1-results');
 const results = await run.text();
