@@ -97,7 +97,6 @@ const driveOnce = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
     state.last = t; state.steps++;
     const own = pick(game.car, t, memo, {});
     state.out = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, ...own };
-    if (own.lights) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'g', code: 'KeyG' }));
     return state.out;
   };
   game.input.update = () => {
@@ -165,8 +164,8 @@ for (const [id, styles] of PLAN) {
       await drive(id, style);
     }
     first = false;
-    // (the real LIGHTS key, as a player taps it)
-    if (id === 'adv4' && style === 'good') await page.keyboard.press('g');
+    // (the real LIGHTS button, tapped as a player taps it; a keyboard press would swap the input)
+    if (id === 'adv4' && style === 'good') await page.touchscreen.tap(93, 814);
     await watch(id + '-' + style);
     const sheet = await text();
     console.log('RESULT', id, style, 'tune', TUNES[(attempt - 1) % TUNES.length].join('/'), '|', sheet.slice(0, 260));
