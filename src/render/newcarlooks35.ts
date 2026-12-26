@@ -73,27 +73,30 @@ function paintEliss(spr: SpriteCtx): void {
 }
 
 /**
- * LOTUSS ESPREE V8 (Lotus Esprit V8): the low wedge - the sharply pointed nose with its slim
- * closed lamps, the fastback roof into the engine cover, the big side intakes ahead of the rear
- * wheels, the wide tail with its bar of lamps under the lip spoiler.
+ * LOTUSS ESPREE V8 (Lotus Esprit V8): the flat, straight-edged wedge - the square shoulders and
+ * nearly straight sides to a blunt pointed nose with its slim closed lamps and twin NACA marks,
+ * the short cabin, the black engine deck with its louvres, the flat square tail under the
+ * full-width wing (the third colour); the wheels sit inside the body's width.
  * @param spr the painting context
  */
 function paintEspree(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
-  // the wedge: the plan narrows from the front wheels to a blunt point
   planBody(spr, (x) => {
     const share = x / (len - 1);
-    const wedge = share > 0.68 ? 1 - 0.5 * Math.pow((share - 0.68) / 0.32, 1.4) : 1;
-    return mid * roundPlan(share, 0.1, 0.08, 0.05) * wedge;
+    const wedge = share > 0.72 ? 1 - 0.42 * Math.pow((share - 0.72) / 0.28, 1.3) : 1;
+    return mid * 0.93 * wedge;
   });
-  hatchCabin(spr, { rear: 0.16, roofFrom: 0.26, roofTo: 0.46, screenTo: 0.64, half: 0.54 },
+  hatchCabin(spr, { rear: 0.3, roofFrom: 0.35, roofTo: 0.47, screenTo: 0.62, half: 0.5 },
     spr.roofShade);
-  block(along(0.03), mid - 6, along(0.13), 13, SHADE_SOFT);
-  for (const y of [0, wid - 4]) block(along(0.2), y, along(0.12), 4, INK);
-  for (const y of [mid - 8, mid + 6]) block(len - 7, y, 5, 3, HEAD);
+  block(along(0.07), mid - 7, along(0.21), 15, INK);
+  for (let x = along(0.09); x < along(0.27); x += 2) block(x, mid - 6, 1, 13, MESH);
+  for (const y of [mid - 6, mid + 5]) block(along(0.66), y, along(0.1), 2, INK);
+  block(along(0.78), mid - 1, along(0.14), 1, SHADE_SOFT);
+  for (const y of [mid - 8, mid + 6]) block(len - 6, y, 4, 2, HEAD);
   block(len - 2, mid - 4, 2, 9, MESH);
-  block(0, 1, 2, wid - 2, third);
-  block(1, 2, 1, wid - 4, TAIL);
+  block(0, 1, 4, wid - 2, third);
+  block(0, 1, 1, wid - 2, INK);
+  block(4, 3, 1, wid - 6, TAIL);
 }
 
 /**
@@ -117,24 +120,40 @@ function paintDb5(spr: SpriteCtx): void {
 }
 
 /**
- * ASTON MARTYR DBS V12 (Aston Martin DBS): the wide, muscular GT - the big grille across the
- * nose, the slim lamps, the two bonnet vents, the carbon panel in the third colour, the
- * ducktail and the full-width tail-lamp strip over the diffuser.
+ * ASTON MARTYR DBS V12 (Aston Martin DBS): the wide-hipped GT - the full rear haunches over the
+ * rear wheels, the narrower waist at the doors, the front wings, the glasshouse tapering to the
+ * rear, the two long bonnet vents near the screen, the dark front splitter and rear diffuser.
  * @param spr the painting context
  */
 function paintDbs(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.06, 0.09, 0.14));
-  hatchCabin(spr, { rear: 0.13, roofFrom: 0.22, roofTo: 0.48, screenTo: 0.65, half: 0.6 },
+  const { lengthPx: len, widthPx: wid, mid, paint, third, block, along } = spr;
+  planBody(spr, (x) => {
+    const share = x / (len - 1);
+    const haunch = share < 0.3 ? 1 : share < 0.4 ? 1 - 0.12 * (share - 0.3) / 0.1 : 0.88;
+    const wing = share > 0.62 ? 0.88 + 0.1 * Math.min(1, (share - 0.62) / 0.1) : haunch;
+    const tail = share < 0.05 ? 0.85 + 0.15 * Math.sqrt(share / 0.05) : 1;
+    const nose = share > 0.9 ? 0.78 + 0.22 * Math.sqrt((1 - share) / 0.1) : 1;
+    return mid * wing * tail * nose;
+  });
+  hatchCabin(spr, { rear: 0.13, roofFrom: 0.23, roofTo: 0.46, screenTo: 0.62, half: 0.56 },
     spr.roofShade);
-  block(along(0.68), mid - 7, along(0.26), 15, third);
-  for (const y of [mid - 5, mid + 4]) block(along(0.7), y, along(0.12), 1, INK);
+  // the glasshouse narrows toward the tail: paint closes the rear glass's corners
+  const cabinHalf = Math.round(mid * 0.56);
+  for (let x = along(0.13); x < along(0.23); x++) {
+    const inset = Math.round(3 * (1 - (x - along(0.13)) / (along(0.23) - along(0.13))));
+    block(x, mid - cabinHalf, 1, inset, paint);
+    block(x, mid + cabinHalf - inset + 1, 1, inset, paint);
+  }
+  block(along(0.64), mid - 7, along(0.28), 15, third);
+  for (const y of [mid - 5, mid + 4]) block(along(0.63), y, along(0.17), 2, INK);
   block(len - 3, 4, 3, wid - 8, INK);
   block(len - 3, 3, 1, wid - 6, CHR);
-  for (const y of [1, wid - 5]) block(len - 7, y, 6, 3, HEAD);
+  block(len - 2, 2, 2, wid - 4, INK);
+  for (const y of [1, wid - 5]) block(len - 8, y, 6, 3, HEAD);
   block(0, 2, 1, wid - 4, TAIL);
   block(along(0.04), 3, 1, wid - 6, SHADE_SOFT);
-  block(0, mid - 5, 2, 11, INK);
+  block(0, 4, 3, wid - 8, INK);
+  for (let y = 6; y < wid - 6; y += 3) block(0, y, 3, 1, MESH);
 }
 
 /** ?cars26=1's bodies by id (render/carlooks.ts LOOKS takes them). */
