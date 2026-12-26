@@ -90,6 +90,6 @@ export function venueDriftLevel(drift: VenueDrift): Level {
     markLateral: spec.coneOutM - 1.2, zones: marks.zones };
   return { ...level, paint: [...level.paint, ...marks.paint],
     cones: [...(level.cones || []), ...marks.cones],
-    barriers: [...level.barriers, ...cutAtLanes(driftArmco(sub, corners, spec),
+    barriers: [...(level.barriers || []), ...cutAtLanes(driftArmco(sub, corners, spec),
       level.lanes || [])], drift: event };
 }
