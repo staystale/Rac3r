@@ -65,8 +65,16 @@ async function hubPage(size, save) {
  * @param wait ms after
  */
 async function tap(page, words, wait = 1000) {
-  await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000,
-    noWaitAfter: true });
+  try {
+    await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 30000,
+      noWaitAfter: true });
+  } catch (error) {
+    console.log('STUCK on', String(words), 'BUTTONS:', await page.evaluate(() => [...document
+      .querySelectorAll('#menu button')].filter((each) => each.offsetParent).map((each) =>
+      each.innerText.replace(/\n+/g, ' / ')).join(' | ')));
+    await page.screenshot({ path: OUT + 'stuck.png' });
+    throw error;
+  }
   await page.waitForTimeout(wait);
 }
 
