@@ -14,6 +14,7 @@ import { CAR_CLASSES } from '../src/carclass.ts';
 import { ROSTER } from '../src/cars.ts';
 import { engineLitresOf, stockLevels } from '../src/carlevels.ts';
 import { careerOf, fitsOpenAtStep, leanOf, roleOf, stepOf } from '../src/story/careerlean.ts';
+import { engineClassLine, engineWords, fitsWords } from '../src/story/advertwords.ts';
 import { RUNGS } from '../src/story/eventladder.ts';
 
 let failed = 0;
@@ -254,6 +255,34 @@ for (const site of SITE_LIST) {
   console.log(site.name.padEnd(30) + String(M.poolOfSite(site.id).length).padStart(4)
     + String(M.slotsOf(site)).padStart(9) + '  ' + range);
 }
+
+// THE ADVERT'S WORDS: every roster car with stock levels has an engine line and a class line; an
+// electric car says ELECTRIC; the FITS count is the open events by the one entry rule
+const lined = ROSTER.filter((row) => stockLevels(row.id));
+const noEngine = lined.filter((row) => !engineWords(row.id) && !/bus|lorry|truck/i.test(row.id));
+console.log('cars with no engine words (buses and lorries apart):', noEngine.map((row) => row.id)
+  .join(' ') || 'none');
+check('every car with stock levels has a class line', lined.every((row) =>
+  /CLASS: /.test(engineClassLine(row.id, stockLevels(row.id)))));
+const electric = lined.filter((row) => engineWords(row.id) === 'ELECTRIC');
+check('electric cars say ELECTRIC (' + electric.length + ')', electric.length > 0
+  && electric.every((row) => engineClassLine(row.id, stockLevels(row.id))
+    .startsWith('ELECTRIC · CLASS: ')));
+check('a litre car says its size: ' + engineClassLine('hatch-rwd', stockLevels('hatch-rwd')),
+  /^\d\.\d L .*ENGINE · CLASS: /.test(engineClassLine('hatch-rwd', stockLevels('hatch-rwd'))));
+let counts = 0, nones = 0;
+for (const row of lined) {
+  const levels = stockLevels(row.id);
+  const none = fitsWords(row.id, levels, { licences: ['driving'], rep: 0 });
+  const many = fitsWords(row.id, levels, { licences: ['driving'], rep: 100 });
+  if (!none.hasEvent && none.words === 'NO EVENTS FOR THIS CLASS YET') nones++;
+  if (many.hasEvent && /^FITS \d+ EVENTS? NOW: /.test(many.words)) counts++;
+}
+console.log('fits words: ' + counts + ' cars fit an event at rep 100, ' + nones + ' cars fit none at rep 0');
+check('the FITS words say none or a count', counts + nones > 0);
+const oneFits = lined.map((row) => fitsWords(row.id, stockLevels(row.id), { licences: ['driving'],
+  rep: 100 }).words);
+console.log('example', oneFits[0]);
 
 // FLOGGER IS WHAT IT WAS (arg "base": against the build before ?buycars)
 if (process.argv[2] === 'base') {

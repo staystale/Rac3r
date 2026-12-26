@@ -11,7 +11,7 @@ import { looksOf } from '../upgradelooks.ts';
 import { ROSTER } from '../cars.ts';
 import { levelFigures } from './statrows.ts';
 import { conditionWord, shownOf, timeLeftText } from '../story/market.ts';
-import { openEventFor } from '../story/suitsevent.ts';
+import { engineClassLine, fitsWords } from '../story/advertwords.ts';
 import { storyStore } from '../story/store.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
@@ -53,6 +53,10 @@ border: 1px solid #000; }
 #menu .fl .fcard .frow .fpips i.dn { background: ${FLOG.worn}; }
 #menu .fl .fcard .frow .fd { width: 28px; flex: none; text-align: right; }
 #menu .fl .fcard .ffit { display: block; font-size: 12px; color: ${FLOG.fitted}; \
+line-height: 1.35; }
+#menu .fl .fcard .fclass { display: block; font-size: 14px; color: ${FLOG.text}; \
+letter-spacing: .04em; line-height: 1.3; }
+#menu .fl .fcard .fnone { display: block; font-size: 12px; color: ${FLOG.mute}; \
 line-height: 1.35; }
 #menu .fl .fcard .fwear { display: block; font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
 #menu .fl .fcard .fstamp { position: absolute; top: 14px; padding: 4px 12px; font-size: 22px; \
@@ -183,6 +187,8 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   const top = addElement(card, 'div', '', 'ftop');
   addElement(top, 'span', carNameOf(listing.carId), 'fname');
   addElement(top, 'span', listing.title, 'fslogan');
+  const engine = engineClassLine(listing.carId, shownOf(listing).levels);
+  if (engine) addElement(card, 'span', engine, 'fclass');
   const body = addElement(card, 'div', '', 'fbody');
   const picture = addElement(body, 'div', ''), facts = addElement(body, 'div', '');
   const canvas = document.createElement('canvas');
@@ -214,12 +220,12 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   return { card, left };
 }
 
-/** ?buycars: the open event the car suits, one line (none when it suits none). */
+/** ?buycars: how many open events the car can enter, and the first (none: said so, muted). */
 function addSuits(facts: HTMLElement, listing: Listing): void {
   const save = storyStore().save;
   if (!FIX.buycars || !save) return;
-  const event = openEventFor(listing.carId, shownOf(listing).levels, save.licences, save.rep);
-  if (event) addElement(facts, 'span', 'FITS: ' + event.name.toUpperCase(), 'ffit');
+  const fits = fitsWords(listing.carId, shownOf(listing).levels, save);
+  addElement(facts, 'span', fits.words, fits.hasEvent ? 'ffit' : 'fnone');
 }
 
 // px: how far a card is dragged sideways to count as a swipe, and how long it flies off for (ms)

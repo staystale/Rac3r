@@ -16,6 +16,7 @@ import { ownedOfModel } from '../story/upgradebuy.ts';
 import { boughtToday, buyPartWornForRack, todaysStock } from '../story/spum.ts';
 import { buySetForRack, isRackBuy, meanWear, setPrice } from '../story/tyrebuy.ts';
 import { fitInfo } from '../story/tyrefit.ts';
+import { onTheCar } from './tyredata.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { ensureTyreStyle } from './tyrestyle.ts';
@@ -88,7 +89,8 @@ const fitOf = (warehouse: Warehouse, tyre: string) => fitInfo(warehouse.save,
 /** @returns the floor's model */
 function floorModel(warehouse: Warehouse): FloorModel {
   return { fitOf: (tyre) => fitOf(warehouse, tyre).kind, brand: warehouse.brand,
-    picked: warehouse.picked, liftAt: warehouse.liftAt, cage: cageOf(warehouse) };
+    picked: warehouse.picked, liftAt: warehouse.liftAt, cage: cageOf(warehouse),
+    onCar: onTheCar(warehouse.carId, warehouse.save, {}).tyre };
 }
 
 /** @returns the bay's id looked at (the one in view) */
@@ -134,7 +136,8 @@ function paintTop(warehouse: Warehouse): void {
     : 'shop', carName: carWords(warehouse.carId), money: warehouse.save.money, entry,
   fits: true, price: !picked ? 0 : picked.kind === 'new' ? setPrice(picked.tyre)
     : priceOf(picked), isSold: sold, isTall, fitNote: note,
-  hint: `${bay.words}: ${count} TYRES · TAP A STACK` },
+  hint: `${bay.words}: ${count} TYRES · TAP A STACK`,
+  onCar: onTheCar(warehouse.carId, warehouse.save, {}) },
   ownedModels(warehouse.save).length > 1, () => switchCar(warehouse));
 }
 
