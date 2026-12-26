@@ -793,3 +793,30 @@ drift share of run time 6.8 to 9.0 % on Ebisoo, 4.0 to 8.1 % Mayhem, 5.3 to 7.5 
 1 / 0 / 0; mean points of all runs 2.2 / 5.0 / 8.4, 11.5 / 11.9 / 19.7, 6.6 / 13.8 / 16.1. Slidden Hill Drift's low-skill
 runs go off most (30 of 48 at difficulty 0, the hill and the long lap); the tandem pair runs (`n25-tandem.mjs`, difficulty 2,
 8 AI, seeds 3, 5, 7: 48 pair runs a track) both finish in 27 (Ebisoo), 36 (Mayhem) and 30 (Slidden) of 48.
+
+## 17. Two more drift tracks on venues (?hilldrift, ?fudjidrift; owner 12-25: "yes to Knobhill The Hill and the part-reversed Fuji")
+
+Each behind its own switch (src/core/fixes.ts); off, the track list is as it was. Both are venue levels given the drift event
+by `world/levels/venuedrift.ts` (`venueDriftLevel`: the level the venue builds, plus the clip rings, cones, outer zones and armco of
+`driftmarks.ts` on the bends inside the judged section; Slidden Hill Drift's recipe on a venue; armco is cut where it would cross a
+closed-off branch). DRIFT category, id order in `menu/listorder.ts`: Slidden, Knobhill The Hill, Mayhem, Ebisoo, Fudji.
+- KNOBHILL THE HILL (`knobhill-drift.ts`, id `knobhill-drift`, 988.2 m): Knobhill Circuit's own road and ground (the venue's data and
+  spec, nothing traced again), the whole circuit lap from the pit straight. JUDGED SECTION (READ: Drifted's British Drift
+  Championship round report: the launch over the blind crest into Duffus Dip's apex, the rear clip after it, Scotsman, throttle toward
+  the end): Duffus Dip, Leslie's and Scotsman = 3 zones (laps 149 / 193 / 257 m). Butcher's to the hairpin is run-back, unscored.
+- FUDJI DRIFT REVERSE (`fudji-drift.ts`, id `fudji-drift`, 1266.8 m): a NEW venue, Fuji Speedway's Grand Prix circuit
+  (OpenStreetMap, `tools/venues/fujidrift.json` by `tools/osmvenue.mjs`, 1/2 scale, 13 m road, heights SRTM 30 m fitted as 9 hills by
+  `tools/scratch/n26-elev-fuji.mjs` + `n26-fit-fuji.mjs`, rms 2 m of a 37 m range). The course (READ, a fan wiki; the owner's
+  description): from the 300R through the Dunlop corner and the Hairpin and the 100R to past the Coca-Cola corner, driven the reverse of
+  the racing way. The map has no road from the Coca-Cola end back to the 300R, so a RETURN ROAD is laid by hand through the infield
+  (`extra` of the config; EST, 1.2 km real); the start line is on it, 180 m of lap before the 300R. 6 zones (laps 179 / 307 / 457 /
+  641 / 719 / 800 m). `minR` 25: the real Hairpin eased wider (MEASURED below). The rest of the circuit stands closed off beside it.
+Measured with `tools/scratch/n25-drift-table.mjs` (the Drift Pro field, 8 AI x 2 runs x seeds 3, 5, 7 = 48 runs a difficulty 0 / 2 / 4,
+NOPROFILE=1, the same tool and settings as section 16). Finished of 48 (difficulty 0 / 2 / 4): Knobhill The Hill 7 / 5 / 12, Fudji
+Drift Reverse 6 / 14 / 21 (at the real Hairpin radius, `minR` 15.5: 3 / 6 / 24), against section 16's Ebisoo 28 / 27 / 22, Mayhem 33 / 27 /
+33, Slidden Hill Drift 17 / 35 / 30. Mean points of all runs 1.2 / 0.9 / 3.1 and 0.6 / 2.3 / 3.2 (Ebisoo 2.2 / 5.0 / 8.4). Where
+runs end: Knobhill at Leslie's to Scotsman (laps 200 to 299, 29 of 48 at difficulty 0; Scotsman is a 90 degree right of a 15 m radius at
+the half scale) and at Taylor's hairpin; Fudji at the Hairpin's entry and at the 100R's entry (laps 550 to 599: 27 of 48 at difficulty
+2, the 100R is a fast sweeper of 40 to 60 m radius). Tried and left: `minR` 22 / 30 on Knobhill (7 / 4 / 2 and 7 / 7 / 5 finished, no
+better), Knobhill at full size (10 of 48 at difficulty 2, the ends move to Scotsman at full size), Fudji without its hills (the same).
+The tracks are not tuned to the AI: the numbers are for the owner.

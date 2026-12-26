@@ -37,6 +37,10 @@ export const FUDJI_SPEC: VenueSpec = {
   // 2 m on the lap, which spans 37 m; a small hump on the hand-laid return road left out: the
   // return road falls from the infield's plateau to the
   // 300R, the route climbs to Dunlop, falls to the 100R's foot and climbs past Coca-Cola)
+  // m (game): the tightest radius the road keeps: the real Hairpin and the Coca-Cola corner eased
+  // wider at 1/2 scale (MEASURED: tools/scratch/n25-drift-table.mjs, the AI field's finished runs
+  // of 48 at difficulty 2: 6 at the default 15.5, 14 at 25)
+  minR: 25,
   hills: [
     { kind: 'hump', x: -7, y: 72, r: 600, h: 32.8 },
     { kind: 'hump', x: 241, y: -95, r: 250, h: 18.8 },
