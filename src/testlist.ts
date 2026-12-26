@@ -374,7 +374,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'the teacher coaches by what the car does. 1 SKID CONTROL: 40 mph, brake AFTER the white '
       + 'line, round the cone, stop short of the barrier, then catch two slides. 2 HANDBRAKE '
       + 'TURNS: in through the gate, spin, out the same gate, left then right, against the '
-      + 'clock. 3 DRIFT CONTROL: a wider ring. 4 NIGHT AND WET: a timed lap of the roads, turns called early.',
+      + 'clock. 3 DRIFT CONTROL: a wider ring. 4 NIGHT AND WET: a timed lap of the roads, '
+      + 'turns called early.',
     wrong: 'Not knowing what to do next, a call too late to act on, two lines over each other, a '
       + 'lesson you cannot pass, one a lazy driver can pass, a tick for a skill you did not do.' },
   { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
