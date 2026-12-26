@@ -2,7 +2,7 @@
 // run, the chance of rain (or snow) when it would start, and one line on what the rolls ahead look
 // like. PURE (no save, no clock read): the caller passes the time and the series.
 //
-// HONEST: each round has a forecast SIGNAL, a kind of weather. With a share W of the signal (W falls
+// HONEST: each round has a forecast SIGNAL, a kind of weather. With a share W of it (W falls
 // the further ahead the round is) it is the truth, the weather the world will have at the start;
 // otherwise it is dealt from the season's shares. Given the signal, the chance of each kind is
 // exactly W for the signalled kind plus (1 - W) of the season's own share of it, so a 60 % really
