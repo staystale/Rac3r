@@ -12,35 +12,82 @@ const slipOf = (car) => {
   return { beta: Math.atan2(vLat, Math.max(1, vLong)), front: Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)) };
 };
 /** Round a circle at speed V on radius R, on the grip line (about the pan, or the drift ring's centre). */
-export function gripCircle(car, V, R, centre = P) {
+export function gripCircle(car, V, R, centre = P, kr = 0.012) {
   const lock = car.spec.steerMax || 0.56, speed = Math.hypot(car.vx, car.vy);
   const r = Math.hypot(car.x - centre.x, car.y - centre.y);
-  return { steer: (Math.atan(car.spec.L / R) + 0.45 * (V / R - car.yawRate) + 0.012 * (r - R)) / lock,
+  return { steer: (Math.atan(car.spec.L / R) + 0.45 * (V / R - car.yawRate) + kr * (r - R)) / lock,
     throttle: clamp(0.25 + 0.5 * (V - speed), 0, 1) };
 }
-/** Lesson 1, the slide: a grip circle, a throttle stab, then the front wheels where the car travels. */
-export function slideDriver(kind) {
+const wrapPi = (turn) => turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+/** Round the pan from wherever the car stands (rest, or its middle): out to the ring, then round it at V. */
+export function orbit(car, V, R, centre = P) {
+  const dx = car.x - centre.x, dy = car.y - centre.y, r = Math.hypot(dx, dy), speed = Math.hypot(car.vx, car.vy);
+  const radial = r < 1 ? car.heading : Math.atan2(dy, dx);
+  // (anticlockwise on the map: the tangent is the radial turned a quarter; off the ring, aim in or out)
+  const want = r < R - 4 ? radial : radial + Math.PI / 2 + Math.atan((r - R) / 8);
+  return { steer: clamp(wrapPi(want - car.heading) * 1.2, -1, 1), throttle: clamp(0.12 + 0.25 * (V - speed), 0, 0.5) };
+}
+/**
+ * Lesson 1, the slide, from wherever the car stands at rest: a circle of 12 m on its right (clockwise: the
+ * ring's east point is where it stands), round at pace, then a throttle stab with a little lock and the front
+ * wheels pointed where the car travels (a gentle catch: on puddle ground a hard one swings the car the other
+ * way). 'spin': lock, full throttle and the handbrake instead of the catch; 'grip': never kicks.
+ */
+export function slideDriver(kind, kickMps = 5.5) {
+  const R = 12;
   return (car, t, memo) => {
     const speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56;
     const { beta, front } = slipOf(car);
-    if (!memo.k && (t < 2 || speed < 9.5 || kind === 'grip')) return gripCircle(car, 10, 26);
+    memo.c ??= { x: car.x - R * Math.sin(car.heading), y: car.y + R * Math.cos(car.heading) };
+    if (!memo.k && (speed < kickMps || kind === 'grip')) return gripCircle(car, kind === 'grip' ? 6 : 7.5, R, memo.c, 0.08);
     memo.k ??= t;
     const since = t - memo.k;
     if (kind === 'spin') return since < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1, handbrake: since < 1.2 ? 1 : 0 };
-    // (a throttle stab with a little lock, then the front wheels pointed where the car travels: a
-    // gentle catch: on puddle ground a hard one swings the car the other way)
     if (since < 0.3) return { steer: 0.3, throttle: 1 };
     return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: 0.25 };
   };
 }
-/** Lesson 1, the stop: swerves first (0.5 s), brakes from reactS, lets go when the fronts lock. */
-export function stopDriver(reactS, swerve, pedal = 0.6) {
+/** Down the access road (x -100) towards the line at speed v (m/s), holding the lane. */
+function roadRun(car, v) {
+  const speed = Math.hypot(car.vx, car.vy);
+  return { steer: clamp(wrapPi(Math.PI / 2 - 0.1 * (-100 - car.x) - car.heading) * 2, -1, 1), throttle: clamp(0.3 + 0.6 * (v - speed), 0, 1) };
+}
+/** Lesson 1, the stop, from rest at the top of the road: swerves first (0.5 s), brakes from reactS, lets go when the fronts lock. */
+export function stopDriver(reactS, swerve, pedal = 0.6, runV = 12.5) {
   return (car, t, memo) => {
-    if (memo.at === undefined && car.x >= S.lineX) memo.at = t;
-    if (memo.at === undefined) return { throttle: 0.15 };
+    if (memo.at === undefined && car.y >= S.lineY) memo.at = t;
+    if (memo.at === undefined) return roadRun(car, runV);
     const since = t - memo.at;
     const steer = swerve && since < 0.5 ? swerve : swerve && since < 0.9 ? -swerve * 0.9 : 0;
     return { throttle: 0, brake: since >= reactS && !car.t.lockedF ? pedal : 0, steer };
+  };
+}
+/**
+ * Lesson 1, a miss and a second go: crosses the line too slowly, stops on the pan, REVERSES up the road
+ * to the top (controls only), then makes the stop run as stopDriver does.
+ */
+export function missDriver() {
+  const second = stopDriver(0.6, 0.5), slow = 5;
+  return (car, t, memo) => {
+    const speed = Math.hypot(car.vx, car.vy);
+    if (!memo.phase) memo.phase = 'slow';
+    if (memo.phase === 'slow') {
+      if (car.y > S.lineY + 8) memo.phase = 'halt';
+      return roadRun(car, slow);
+    }
+    if (memo.phase === 'halt') {
+      if (speed < 0.3) memo.phase = 'back';
+      return { brake: 1 };
+    }
+    if (memo.phase === 'back') {
+      if (car.y < PLACE.stop.startY + 6) memo.phase = 'wait';
+      return { reverse: 1, steer: clamp(wrapPi(Math.PI / 2 - car.heading) * -2 + 0.1 * (-100 - car.x), -1, 1) };
+    }
+    if (memo.phase === 'wait') {
+      if (speed < 0.3) memo.phase = 'go';
+      return { brake: 1 };
+    }
+    return second(car, t, memo.second ??= {});
   };
 }
 /** Lesson 2: pull for hbS s with the lock in, counter-steer, then on the throttle. */

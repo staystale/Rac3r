@@ -51,8 +51,11 @@ export const PLACE = {
   // the drift ring on the dry apron of the coned course (x 24..194, y 84..150): an island of 8
   // cones round the centre, a fence of 12, the lane between them (radius R); dry ground all through
   drift: { x: 165, y: 117, rIn: 10, rOut: 22, R: 16, nIn: 8, nOut: 12 },
-  // the wet stop runs east along y 95: the line, the marker cone, the barrier's x, its five cones
-  stop: { y: 95, lineX: -130, markerX: -110, barrierX: -88, barrierYs: [89, 92, 95, 98, 101] },
+  // the wet stop runs SOUTH down the pan's access road (x -100, dry, from y 4 to 48) onto the pan (its
+  // edge is y 55): the car starts at rest at the top, 54 m of dry run before the line (the AE86 needs
+  // 28 m to 45 km/h, measured: tools/scratch/advrunup.mjs); the line, the marker cone, the barrier
+  // and its five cones' x
+  stop: { x: -100, startY: 4, lineY: 58, markerY: 78, barrierY: 100, barrierXs: [-106, -103, -100, -97, -94] },
   // the dark parked car (a north-kerb bay of Park Street, nose east), its length along the road
   dark: { x: 135.1, y: 57.6, lenM: 3.62 },
 };
@@ -73,17 +76,24 @@ export interface LessonFail { key: string; why: string; tip: CueIdea }
 
 /** A lesson in progress. */
 export interface LessonState {
-  id: LessonId; t: number; phase: number; done: boolean; fail: LessonFail | null;
+  id: LessonId; t: number; done: boolean; fail: LessonFail | null;
   cues: { idea: CueIdea; isUrgent: boolean }[];
   mem: Record<string, number>; lines: LessonLine[];
 }
 
-/** @returns a fresh state; `skidCaught` starts the skid lesson at its stop (the slide is ticked) */
-export function newLesson(lessonId: LessonId, skidCaught = false): LessonState {
-  const state: LessonState = { id: lessonId, t: 0, phase: skidCaught ? 1 : 0, done: false,
-    fail: null, cues: [], mem: {}, lines: [] };
-  const intro: Record<LessonId, CueIdea> = { adv1: skidCaught ? 'advLine' : 'advIntro1',
-    adv2: 'advIntro2', adv3: 'advIntro3', adv4: 'advIntro4' };
+/**
+ * @param lessonId the lesson
+ * @param ticked the skid lesson's two parts already ticked in the save (the slide, the stop)
+ * @returns a fresh state, its first cue the lesson's opening (the part still to do for the skid one)
+ */
+export function newLesson(lessonId: LessonId, ticked: { slide?: boolean; stop?: boolean } = {}):
+  LessonState {
+  const state: LessonState = { id: lessonId, t: 0, done: false, fail: null, cues: [],
+    mem: { caught: ticked.slide ? 1 : 0, stopped: ticked.stop ? 1 : 0 }, lines: [] };
+  const skid: CueIdea = ticked.slide && !ticked.stop ? 'advLine' : ticked.stop && !ticked.slide
+    ? 'advSlideNow' : 'advIntro1';
+  const intro: Record<LessonId, CueIdea> = { adv1: skid, adv2: 'advIntro2', adv3: 'advIntro3',
+    adv4: 'advIntro4' };
   state.cues.push({ idea: intro[lessonId], isUrgent: false });
   return state;
 }
@@ -154,6 +164,12 @@ const knockedFrom = (sample: LessonSample, first: number): number =>
 /** The slide half: a slide of 15 deg or more, then the nose back under 6 deg and moving. */
 function stepSlide(state: LessonState, sample: LessonSample, slip: number, speed: number): void {
   const { mem } = state;
+  // (braking for the stop, or standing still, is not a slide)
+  if (mem.armed === 1 || speed < 1) {
+    mem.started = 0;
+    held(state, 'slide', false, sample.dt);
+    return;
+  }
   const isSliding = slip >= NUM.SLIDE_RAD && speed >= NUM.SKID_MIN_MPS;
   const slideS = held(state, 'slide', isSliding, sample.dt);
   if (slideS > 0.15) mem.started = 1;
@@ -164,21 +180,22 @@ function stepSlide(state: LessonState, sample: LessonSample, slip: number, speed
     && speed >= NUM.SPIN_MPS, sample.dt);
   if (calmS >= NUM.SKID_CALM_S) {
     mem.caught = 1;
-    state.phase = 1;
     cue(state, 'advCaught');
-    cue(state, 'advLine');
-  } else if (slideS >= NUM.SKID_LONG_S || (mem.started === 1 && speed < NUM.SPIN_MPS)) {
-    if (mem.peak >= NUM.SPIN_RAD) fail(state, 'spin');
-    else fail(state, 'notcaught');
+    cue(state, mem.stopped === 1 ? 'advAll' : 'advLine');
+  } else if (slideS >= NUM.SKID_LONG_S) {
+    fail(state, mem.peak >= NUM.SPIN_RAD ? 'spin' : 'notcaught');
+  } else if (mem.started === 1 && held(state, 'stall', speed < NUM.SPIN_MPS, sample.dt) >= 1) {
+    mem.started = 0;
+    mem.peak = 0;
   }
 }
 
-/** Crossing the line east along the stop's lane: the signal, or a word to go faster. */
+/** Crossing the line south down the stop's lane: the signal, or a word to go round and come faster. */
 function stepStopLine(state: LessonState, sample: LessonSample, speed: number): void {
   const { stop } = PLACE, { mem } = state;
-  const wasWest = (mem.lastX ?? sample.x) < stop.lineX;
-  mem.lastX = sample.x;
-  if (!wasWest || sample.x < stop.lineX || Math.abs(sample.y - stop.y) > 6 || sample.vx <= 0
+  const wasNorth = (mem.lastY ?? sample.y) < stop.lineY;
+  mem.lastY = sample.y;
+  if (!wasNorth || sample.y < stop.lineY || Math.abs(sample.x - stop.x) > 6 || sample.vy <= 0
     || mem.armed === 1) return;
   if (speed < NUM.STOP_MIN_MPS) {
     cue(state, 'advFaster');
@@ -196,25 +213,24 @@ function stepWetStop(state: LessonState, sample: LessonSample, speed: number): v
   if (mem.armed !== 1) return;
   const since = state.t - mem.armedAt;
   if (sample.brake >= NUM.BRAKE_PEDAL && mem.braked === undefined) mem.braked = since;
-  if (mem.braked === undefined && since > NUM.REACT_S) {
-    fail(state, 'late');
-  }
-  if (sample.x > PLACE.stop.markerX) mem.passed = 1;
-  if (knockedFrom(sample, 0) > 0 || sample.x > PLACE.stop.barrierX + 3) {
-    fail(state, 'cone');
-  }
+  if (mem.braked === undefined && since > NUM.REACT_S) fail(state, 'late');
+  if (sample.y > PLACE.stop.markerY) mem.passed = 1;
+  if (knockedFrom(sample, 0) > 0 || sample.y > PLACE.stop.barrierY + 3) fail(state, 'cone');
   const stillS = held(state, 'still', speed < NUM.STILL_MPS, sample.dt);
   if (stillS >= NUM.STILL_S && since > 1) {
-    state.done = true;
+    mem.stopped = 1;
+    mem.armed = 0;
     cue(state, mem.passed === 1 ? 'advStopOk' : 'advStopShort');
+    cue(state, mem.caught === 1 ? 'advAll' : 'advSlideNow');
   }
 }
 
-/** One step of lesson 1. */
+/** One step of lesson 1: the stop and the slide, either first; both ticked is the lesson. */
 function stepSkid(state: LessonState, sample: LessonSample): void {
-  const speed = Math.hypot(sample.vx, sample.vy);
-  if (state.phase === 0) stepSlide(state, sample, slipRad(sample), speed);
-  else stepWetStop(state, sample, speed);
+  const speed = Math.hypot(sample.vx, sample.vy), { mem } = state;
+  if (mem.stopped !== 1) stepWetStop(state, sample, speed);
+  if (mem.caught !== 1) stepSlide(state, sample, slipRad(sample), speed);
+  if (mem.caught === 1 && mem.stopped === 1) state.done = true;
 }
 
 // ---- 2. HANDBRAKE TURNS ----
@@ -387,11 +403,13 @@ const degText = (rad: number | undefined): string => Math.round((rad ?? 0) * 180
 
 /** @returns the skid lesson's lines */
 function skidLines(state: LessonState): LessonLine[] {
-  const { mem, fail: why, done } = state;
-  return [line('CATCH A SLIDE', mem.caught === 1, mem.caught === 1 ? 'CAUGHT' : 'NOT YET'),
-    line('WET STOP', done, done ? (mem.passed === 1 ? 'STOPPED AND STEERED' : 'STOPPED')
-      : state.phase === 0 ? 'NOT TRIED'
-      : why?.why ?? 'NOT FINISHED')];
+  const { mem, fail: why } = state;
+  const isStopFail = why?.key === 'late' || why?.key === 'cone';
+  const stopText = mem.stopped === 1 ? (mem.passed === 1 ? 'STOPPED AND STEERED' : 'STOPPED')
+    : isStopFail ? why!.why : mem.armed === 1 ? 'NOT FINISHED' : 'NOT TRIED';
+  const isSlideFail = why?.key === 'spin' || why?.key === 'notcaught';
+  return [line('CATCH A SLIDE', mem.caught === 1, mem.caught === 1 ? 'CAUGHT'
+    : isSlideFail ? why!.why : 'NOT YET'), line('WET STOP', mem.stopped === 1, stopText)];
 }
 
 /** @returns the handbrake lesson's lines */

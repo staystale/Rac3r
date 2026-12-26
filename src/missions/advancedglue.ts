@@ -16,6 +16,8 @@ import type { MissionWhy } from './types.ts';
 
 /** The mark that the skid lesson's slide is caught (the wet stop is still to do). */
 export const SKID_MARK = 'adv1a';
+/** The mark that the skid lesson's wet stop is ticked (the slide is still to do). */
+export const STOP_MARK = 'adv1b';
 
 // lessons missed in a row (the retry word comes from the second), and the tip to open with
 let missesInRow = 0;
@@ -30,8 +32,8 @@ const knockedNow: boolean[] = [];
 function spotsOf(lessonId: LessonId): ConeSpot[] {
   const { stop, drift: ring } = PLACE, out: ConeSpot[] = [];
   if (lessonId === 'adv1') {
-    out.push({ x: stop.markerX, y: stop.y });
-    for (const y of stop.barrierYs) out.push({ x: stop.barrierX, y });
+    out.push({ x: stop.x, y: stop.markerY });
+    for (const x of stop.barrierXs) out.push({ x, y: stop.barrierY });
   } else if (lessonId === 'adv3') {
     for (let i = 0; i < ring.nIn; i++) {
       const turn = i / ring.nIn * 2 * Math.PI;
@@ -61,8 +63,9 @@ export function beginLesson(lessonId: LessonId): LessonState {
   clearArdsCones();
   clearLesson();
   cones = putOut(spotsOf(lessonId));
-  const caught = !!storyStore().save?.done.includes(SKID_MARK);
-  const state = newLesson(lessonId, lessonId === 'adv1' && caught);
+  const done = storyStore().save?.done ?? [];
+  const state = newLesson(lessonId, lessonId === 'adv1'
+    ? { slide: done.includes(SKID_MARK), stop: done.includes(STOP_MARK) } : {});
   const opening: CueIdea[] = [];
   if (lastTip && lastLesson === lessonId) opening.push(lastTip);
   if (missesInRow >= 2 && lastLesson === lessonId) opening.push('advRetry');

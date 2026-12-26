@@ -7,7 +7,7 @@ const { makeCar, step, reset, PHYSICS_STEP_SECONDS: dt } = await import('../../s
 const { SURFACES } = await import('../../src/world/surfaces.ts');
 const { RULES } = await import('../../src/ai/driftRun.ts');
 const { newLesson, stepLesson, NUM, PLACE } = await import('../../src/missions/advanced.ts');
-const { slideDriver, stopDriver, hbDriver, driftDriver, streetDriver } = await import('./advdrivers.mjs');
+const { slideDriver, stopDriver, missDriver, hbDriver, driftDriver, streetDriver } = await import('./advdrivers.mjs');
 const { gameCar } = await import('./advancedcond.mjs');
 const { dampSurface, puddleSurface } = await import('../../src/world/wet.ts');
 // THE GROUND AS THE GAME GIVES IT (measured in the real game, n25-advanced-run.mjs): the pan is PUDDLE
@@ -43,18 +43,20 @@ function runLesson(label, expected, id, setup, driver, maxS, opts = {}) {
   car.vx = Math.cos(setup.heading) * (setup.v ?? 0); car.vy = Math.sin(setup.heading) * (setup.v ?? 0);
   if (setup.gear) car.gear = setup.gear;
   if (setup.rpm) car.rpm = setup.rpm;
-  const state = newLesson(id, !!setup.caught), cones = (setup.cones ?? []).map((c) => ({ ...c, down: false }));
+  const state = newLesson(id, setup.ticked ?? {}), cones = (setup.cones ?? []).map((c) => ({ ...c, down: false }));
   const memo = {};
   let t = 0;
   while (t < maxS && !state.done && !state.fail) {
+    if (setup.groundAt) car.surface = SURF[setup.groundAt(car)];
     const inp = driver(car, t, memo, state);
-    step(car, { steer: clamp(inp.steer ?? 0, -1, 1), throttle: inp.throttle ?? 0, brake: inp.brake ?? 0, handbrake: inp.handbrake ?? 0 }, dt);
+    step(car, { steer: clamp(inp.steer ?? 0, -1, 1), throttle: inp.throttle ?? 0, brake: inp.brake ?? 0, handbrake: inp.handbrake ?? 0, reverse: inp.reverse ?? 0 }, dt);
     t += dt;
     for (const cone of cones) if (!cone.down && covers(car, cone)) cone.down = true;
     const knocked = cones.map((c) => c.down || (opts.flattenAfter !== undefined && t > opts.flattenAfter));
     stepLesson(state, sampleOf(car, { throttle: inp.throttle ?? 0, brake: inp.brake ?? 0, handbrake: inp.handbrake ?? 0 },
       { knocked, ...(opts.world ?? {}), ...(opts.worldOf ? opts.worldOf(car, t) : {}) }));
   }
+  state.conesDown = cones.filter((one) => one.down).length;
   const got = state.done ? 'TICK' : state.fail ? 'NO TICK ' + state.fail.key : 'NOT ENDED';
   const ok = got === expected || (expected === 'NO TICK' && got.startsWith('NO TICK'));
   if (!ok) bad++;
@@ -65,35 +67,52 @@ function runLesson(label, expected, id, setup, driver, maxS, opts = {}) {
 
 // ---------------------------------------------------------------- adv1: skid control
 const P = PLACE.pan, S = PLACE.stop;
-const stopCones = () => [{ x: S.markerX, y: S.y }, ...S.barrierYs.map((y) => ({ x: S.barrierX, y }))];
-const stopSetup = (v) => ({ car: 'truenoh-ae86', surf: 'puddle', x: S.lineX - 12, y: S.y, heading: 0, v, caught: true, cones: stopCones() });
+const stopCones = () => [{ x: S.x, y: S.markerY }, ...S.barrierXs.map((x) => ({ x, y: S.barrierY }))];
+// from REST at the top of the access road (dry to the pan's edge at y 55, puddle after it), as the player starts
+const roadStart = (extra = {}) => ({ car: 'truenoh-ae86', surf: 'tarmac', groundAt: (car) => (car.y < 55 ? 'tarmac' : 'puddle'),
+  x: S.x, y: S.startY, heading: Math.PI / 2, v: 0, cones: stopCones(), ...extra });
 if (!only || only === 'adv1') {
-  console.log('\n--- adv1 SKID CONTROL (AE86, wet pan) ---');
-  const pan = { car: 'truenoh-ae86', surf: 'puddle', x: P.x + 26, y: P.y, heading: Math.PI / 2, v: 10 };
-  const caught = runLesson('throttle stab, then catches the slide (goes on to the stop)', 'NOT ENDED', 'adv1', pan, slideDriver('catch'), 12);
-  if (caught.mem.caught !== 1 || caught.phase !== 1) { bad++; console.log('BAD  the slide was not ticked', JSON.stringify(caught.mem)); }
-  runLesson('full lock and full throttle (spin)', 'NO TICK spin', 'adv1', pan, slideDriver('spin'), 14);
-  runLesson('grips round, never slides', 'NOT ENDED', 'adv1', pan, slideDriver('grip'), 15);
-  runLesson('stop: 45 km/h, brakes in 0.6 s, steers round the cone', 'TICK', 'adv1', stopSetup(12.5), stopDriver(0.6, 0.5), 15);
-  runLesson('stop: brake 1.5 s late', 'NO TICK late', 'adv1', stopSetup(12.5), stopDriver(1.5, 0.5), 15);
-  runLesson('stop: brakes in time, never steers (hits the marker)', 'NO TICK cone', 'adv1', stopSetup(12.5), stopDriver(0.6, 0), 15);
-  runLesson('stop: 70 km/h, 0.9 s react (goes through the barrier)', 'NO TICK cone', 'adv1', stopSetup(19.5), stopDriver(0.9, 0.5), 15);
-  // a stop short of the marker, fed to the reader by hand (the lesson's own cones sit where a locked car
-  // slides past them on puddle ground): it ticks, and says STOPPED, not STOPPED AND STEERED
-  const early = newLesson('adv1', true);
-  let ex = -140, ev = 12, et = 0;
+  console.log('\n--- adv1 SKID CONTROL (AE86: the stop from rest down the road, the slide on the pan) ---');
+  const both = (stop, slide) => (car, t, memo, state) => (state.mem.stopped === 1 ? slide(car, t, memo.slide ??= {}) : stop(car, t, memo.stop ??= {}));
+  const full = runLesson('BOTH from rest: down the road, the stop, then the slide, controls only', 'TICK', 'adv1', roadStart(), both(stopDriver(0.6, 0.5), slideDriver('catch')), 60);
+  console.log('     ' + full.lines.map((one) => one.label + ' ' + one.value).join(' ; '));
+  const stopOnly = runLesson('the stop from rest (slide still to do)', 'NOT ENDED', 'adv1', roadStart(), stopDriver(0.6, 0.5), 20);
+  if (stopOnly.mem.stopped !== 1) { bad++; console.log('BAD  the stop was not ticked', JSON.stringify(stopOnly.mem)); }
+  const pan = { car: 'truenoh-ae86', surf: 'puddle', x: P.x + 26, y: P.y, heading: Math.PI / 2, v: 0, ticked: { stop: true } };
+  runLesson('the slide from rest on the pan, stop already ticked', 'TICK', 'adv1', pan, slideDriver('catch'), 40);
+  runLesson('the slide from rest on the pan, stop already ticked, caught at 5 m/s (kick earlier)', 'TICK', 'adv1', pan, slideDriver('catch', 5), 40);
+  // a spin, fed to the reader by hand (the car is 80 deg off its travel at 8 m/s for 1 s): no tick, YOU SPUN
+  const spun = newLesson('adv1', { stop: true });
+  for (let i = 0; i < 120 && !spun.fail; i++) {
+    stepLesson(spun, { dt, x: -100, y: 95, heading: Math.PI / 2 + 1.4, vx: 0, vy: 8, yawRate: 3, throttle: 1, brake: 0, handbrake: 1,
+      carLenM: 4.2, lightsOn: true, isDark: false, knocked: [false, false, false, false, false, false] });
+  }
+  const spunOk = spun.fail?.key === 'spin';
+  if (!spunOk) bad++;
+  console.log((spunOk ? 'ok   ' : 'BAD  ') + 'adv1 a spin (hand-fed): ' + (spun.fail ? 'NO TICK ' + spun.fail.key : 'NOT ENDED'));
+  runLesson('grips round, never slides', 'NOT ENDED', 'adv1', pan, slideDriver('grip'), 20);
+  const redo = { ticked: { slide: true } };
+  runLesson('retry with the slide ticked: the stop from rest', 'TICK', 'adv1', roadStart(redo), stopDriver(0.6, 0.5), 20);
+  runLesson('stop: brake 1.5 s late', 'NO TICK late', 'adv1', roadStart(redo), stopDriver(1.5, 0.5), 20);
+  runLesson('stop: brakes in time, never steers (hits the marker)', 'NO TICK cone', 'adv1', roadStart(redo), stopDriver(0.6, 0), 20);
+  runLesson('stop: flat out (68 km/h) and 0.9 s react (through the barrier)', 'NO TICK cone', 'adv1', roadStart(redo), stopDriver(0.9, 0.5, 0.6, 19), 20);
+  runLesson('stop: crawling at 5 m/s through the line (never armed, no fail)', 'NOT ENDED', 'adv1', roadStart(redo), stopDriver(0.6, 0.5, 0.6, 5), 25);
+  const miss = runLesson('a MISS (too slow through the line), stop, reverse up the road, go again: no fail, then the tick', 'TICK', 'adv1', roadStart(redo), missDriver(), 90);
+  if (!miss.cues.some((one) => one.idea === 'advFaster')) { bad++; console.log('BAD  a miss must say TOO SLOW'); }
+  // a stop short of the marker, fed to the reader by hand: it ticks, and says STOPPED, not STOPPED AND STEERED
+  const early = newLesson('adv1', { slide: true });
+  let ey = 40, ev = 12, et = 0;
   while (et < 8 && !early.done && !early.fail) {
-    const braking = ex >= S.lineX + 3;
+    const braking = ey >= S.lineY + 3;
     ev = braking ? Math.max(0, ev - 6 * dt) : ev;
-    ex += ev * dt; et += dt;
-    stepLesson(early, { dt, x: ex, y: S.y, heading: 0, vx: ev, vy: 0, yawRate: 0, throttle: 0, brake: braking ? 0.8 : 0,
+    ey += ev * dt; et += dt;
+    stepLesson(early, { dt, x: S.x, y: ey, heading: Math.PI / 2, vx: 0, vy: ev, yawRate: 0, throttle: 0, brake: braking ? 0.8 : 0,
       handbrake: 0, carLenM: 4.2, lightsOn: true, isDark: false, knocked: [false, false, false, false, false, false] });
   }
   const earlyLine = early.lines.find((one) => one.label === 'WET STOP');
   const earlyOk = early.done && early.mem.passed !== 1 && earlyLine.value === 'STOPPED';
   if (!earlyOk) bad++;
-  console.log((earlyOk ? 'ok   ' : 'BAD  ') + 'adv1 stop short of the marker (hand-fed): ' + (early.done ? 'TICK' : 'NOT DONE') + ', line says ' + earlyLine.value + ', stopped at x ' + ex.toFixed(1));
-  runLesson('stop: crawling through the line (not armed)', 'NOT ENDED', 'adv1', stopSetup(5), stopDriver(0.6, 0.5), 15);
+  console.log((earlyOk ? 'ok   ' : 'BAD  ') + 'adv1 stop short of the marker (hand-fed): ' + (early.done ? 'TICK' : 'NOT DONE') + ', line says ' + earlyLine.value + ', stopped at y ' + ey.toFixed(1));
 }
 
 // ---------------------------------------------------------------- adv2: handbrake turns
@@ -112,12 +131,37 @@ if (!only || only === 'adv2') {
 
 // ---------------------------------------------------------------- adv3: drift control
 const D = PLACE.drift;
+const ringConesOf = (ring) => {
+  const out = [];
+  for (let i = 0; i < ring.nIn; i++) out.push({ x: ring.x + ring.rIn * Math.cos(i / ring.nIn * 2 * Math.PI), y: ring.y + ring.rIn * Math.sin(i / ring.nIn * 2 * Math.PI) });
+  for (let i = 0; i < ring.nOut; i++) out.push({ x: ring.x + ring.rOut * Math.cos(i / ring.nOut * 2 * Math.PI), y: ring.y + ring.rOut * Math.sin(i / ring.nOut * 2 * Math.PI) });
+  return out;
+};
 const ringCones = () => {
   const out = [];
   for (let i = 0; i < D.nIn; i++) out.push({ x: D.x + D.rIn * Math.cos(i / D.nIn * 2 * Math.PI), y: D.y + D.rIn * Math.sin(i / D.nIn * 2 * Math.PI) });
   for (let i = 0; i < D.nOut; i++) out.push({ x: D.x + D.rOut * Math.cos(i / D.nOut * 2 * Math.PI), y: D.y + D.rOut * Math.sin(i / D.nOut * 2 * Math.PI) });
   return out;
 };
+// ---------------------------------------------------------------- adv3's window: 20 tries, from rest
+if (only === 'spread') {
+  console.log('\n--- adv3 DRIFT CONTROL: 20 tries from rest (the game slide controller, 5 speeds x 4 aims), stock S13, dry ring ---');
+  const rows = [];
+  const quiet = console.log;
+  for (const V of [9, 10, 11, 12, 13]) for (const aim of [0.3, 0.45, 0.6, 0.75]) {
+    console.log = () => {};
+    const st = runLesson('spread', 'TICK', 'adv3', { car: 'drift-s13', surf: 'tarmac', x: PLACE.drift.x + PLACE.drift.R, y: PLACE.drift.y, heading: Math.PI / 2, v: 0, cones: ringConesOf(PLACE.drift) }, driftDriver(V, aim), 60);
+    console.log = quiet;
+    bad = 0;
+    const m = st.mem, chain = m.best ?? 0, share = m.wt ? m.slideS / m.wt : 0;
+    rows.push({ V, aim, res: st.done ? 'TICK' : st.fail ? st.fail.key : 'open', chain, share, cones: st.conesDown, orbit: (m.orbit ?? 0) * 57.3 });
+    console.log(`V ${V} aim ${aim}: ${rows.at(-1).res.padEnd(6)} chain ${chain.toFixed(1)} s, share ${(share * 100).toFixed(0)}%, cones down ${st.conesDown}, round ${rows.at(-1).orbit.toFixed(0)} deg`);
+  }
+  const med = (arr) => [...arr].sort((a, b) => a - b)[Math.floor(arr.length / 2)];
+  console.log(`ticked ${rows.filter((r) => r.res === 'TICK').length} of ${rows.length}; chain median ${med(rows.map((r) => r.chain)).toFixed(1)} s (max ${Math.max(...rows.map((r) => r.chain)).toFixed(1)}); share median ${(med(rows.map((r) => r.share)) * 100).toFixed(0)}%; cones down median ${med(rows.map((r) => r.cones))}; reached 300 deg: ${rows.filter((r) => r.orbit >= 300).length}`);
+  console.log('would tick with a 3 s chain: ' + rows.filter((r) => r.chain >= 3 && r.share >= 0.6 && r.cones <= 5 && r.orbit >= 300).length + ', with 4 s (as built): ' + rows.filter((r) => r.chain >= 4 && r.share >= 0.6 && r.cones <= 5 && r.orbit >= 300).length + ', share 50% and 4 s: ' + rows.filter((r) => r.chain >= 4 && r.share >= 0.5 && r.cones <= 5 && r.orbit >= 300).length);
+  process.exit(0);
+}
 if (!only || only === 'adv3') {
   console.log('\n--- adv3 DRIFT CONTROL (S13 stock, the dry apron ring R 16; cones 8 + 12) ---');
   const pan = { car: 'drift-s13', surf: 'tarmac', drift: !!process.env.DRIFTBUILD, x: D.x + D.R, y: D.y, heading: Math.PI / 2, v: 0, cones: ringCones() };

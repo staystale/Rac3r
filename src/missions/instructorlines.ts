@@ -9,7 +9,7 @@ export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' 
   | 'failSlow' | 'failCones' | 'failRoad' | 'cone' | 'passed' | 'holdUp' | AdvancedIdea;
 
 /** The ideas of the advanced licence's four lessons (?advlicence; missions/advanced.ts). */
-export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4' | 'advCaught'
+export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4' | 'advSlideNow' | 'advCaught'
   | 'advLine' | 'advFaster' | 'brakeNow' | 'advStopOk' | 'advSpun' | 'advNotCaught' | 'advLate'
   | 'advHitCone' | 'advHbSlow' | 'advHbSpun' | 'advHbShort' | 'advHbDone' | 'advDriftMore'
   | 'advDriftHold' | 'advDriftFar' | 'advDriftShort' | 'advDriftCones' | 'advDriftDone'
@@ -19,13 +19,14 @@ export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4'
 
 /** The advanced licence's lines (short, friendly; a tip follows from what went wrong). */
 const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
-  advIntro1: ['WET PAN. TAKE IT ROUND, THEN STAB THE THROTTLE MID-CORNER TO STEP THE BACK OUT.'],
+  advIntro1: ['DOWN THE ROAD ONTO THE PAN. THROUGH THE LINE AT ABOUT THIRTY MILES AN HOUR.'],
+  advSlideNow: ['NOW THE SLIDE. ROUND THE PAN, THEN STAB THE THROTTLE MID-CORNER.'],
   advIntro2: ['BRING IT UP TO ABOUT TWENTY FIVE MILES AN HOUR. LOCK OVER AND PULL THE HANDBRAKE.'],
-  advIntro3: ['WET PAN. STEADY ROUND, THEN LET THE BACK STEP OUT AND HOLD IT.'],
+  advIntro3: ['STEADY ROUND THE CONES, THEN LET THE BACK STEP OUT AND HOLD IT.'],
   advIntro4: ['DARK AND WET. LIGHTS ON FIRST, THEN FOLLOW THE ROAD TO PARK STREET.'],
   advCaught: ['CAUGHT IT. STEER INTO THE SLIDE AND EASE THE THROTTLE.'],
-  advLine: ['NOW THE STOP. COME THROUGH THE LINE AT ABOUT THIRTY MILES AN HOUR.'],
-  advFaster: ['A BIT FASTER THROUGH THE LINE. ABOUT THIRTY.'],
+  advLine: ['NOW THE STOP. UP THE ROAD, TURN ROUND, THEN DOWN THROUGH THE LINE AT ABOUT THIRTY.'],
+  advFaster: ['TOO SLOW THROUGH THE LINE. GO ROUND AND DOWN THE ROAD AGAIN, ABOUT THIRTY.'],
   brakeNow: ['BRAKE NOW. FIRM, AND STEER ROUND THE CONE.'],
   advStopOk: ['STOPPED AND STEERED. IF THE WHEELS LOCK, LET GO TO STEER.'],
   advStopShort: ['STOPPED. NEXT TIME STEER ROUND THE CONE TOO. IF THE WHEELS LOCK, LET GO.'],
@@ -53,7 +54,7 @@ const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
   advHit: ['YOU HIT SOMETHING. SLOWER, SO YOU CAN STOP IN YOUR LIGHTS. AGAIN.'],
   advHitSkid: ['YOU HIT SOMETHING. KEEP IT ON THE PAN AND STEER INTO THE SLIDE. AGAIN.'],
   advHitHb: ['YOU HIT SOMETHING. GIVE YOURSELF MORE ROOM, THEN COUNTER-STEER. AGAIN.'],
-  advHitDrift: ['YOU HIT SOMETHING. KEEP IT ON THE PAN, IN THE LANE. AGAIN.'],
+  advHitDrift: ['YOU HIT SOMETHING. KEEP IT IN THE LANE, ROUND THE ISLAND. AGAIN.'],
   advRetry: ['THIS TAKES A FEW GOES. TAKE A BREATH.'],
   advAll: ["THAT'S THE LOT. DRIVE SAFELY OUT THERE."],
   advReset: ['NO RESET. TAKE YOUR TIME. AGAIN.'],

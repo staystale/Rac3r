@@ -1,6 +1,8 @@
 // n25-advanced-run.mjs - PC browser run of the advanced licence (?advlicence=1): LICENCES >
 // ADVANCED LICENCE, each of the four lessons driven once by a scripted driver at the wheel of the
-// real game (the game's own input is replaced, as n25-instructor-run.mjs does): DRIFT CONTROL first
+// real game (the game's own input is replaced, as n25-instructor-run.mjs does; NOTHING sets the car's place, speed,
+// heading or lights after a lesson starts: every lesson is driven from rest at its own start with the controls,
+// and the lights are the real G key): DRIFT CONTROL first
 // a failed spin (NOT YET sheet), then the held slide; SKID CONTROL's slide, then the wet stop (the
 // car is set rolling at the line: the pan is too short to build the speed from rest); HANDBRAKE
 // TURNS; NIGHT AND WET DRIVE. Pictures at 390x660 and 844x390 of the checklist, a cue and every
@@ -21,7 +23,7 @@ const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 const save = { v: 1, diff: 'game', money: 2000, rep: 0, licences: ['driving'],
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: { engine: 3, body: 3,
-    suspension: 3, drivetrain: 3, quality: 8 } }], done: ['tc5', 'hw-first'], tried: true,
+    suspension: 3, drivetrain: 3, quality: 8 } }], done: process.env.MISS ? ['tc5', 'hw-first', 'adv1a'] : ['tc5', 'hw-first'], tried: true,
   started: true, market: { seed: 4242, bought: [], saved: [] } };
 const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
@@ -103,7 +105,8 @@ const drive = (lesson, how, tune = [10, 0.45]) => page.evaluate(async ([id, mode
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drivers = await import('/tools/scratch/advdrivers.mjs');
   const { WEATHER } = await import('/src/world/weather.ts');
-  const pick = { adv1: mode === 'slide' ? drivers.slideDriver('catch') : drivers.stopDriver(0.6, 0.5),
+  const pick = { adv1: mode === 'slide' ? drivers.slideDriver('catch') : mode === 'miss' ? drivers.missDriver()
+      : drivers.stopDriver(0.6, 0.5),
     adv2: drivers.hbDriver(0.5), adv3: mode === 'spin' ? drivers.driftDriver(10, 'spin')
       : drivers.driftDriver(speed10, aim), adv4: drivers.streetDriver(10) }[id];
   const memo = {}, state = { last: -1, out: {}, steps: 0, reads: 0, frames: 0 };
@@ -128,40 +131,26 @@ const drive = (lesson, how, tune = [10, 0.45]) => page.evaluate(async ([id, mode
       memo.go = true;
       own = pick(car, t, memo);
     }
-    if (own.lights) car.lightsOn = true;
-    state.out = { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...own };
+    state.out = { steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, ...own };
     return state.out;
   };
   game.input.update = () => {
     state.frames++;
     return { get steer() { state.reads++; return compute().steer; },
       get throttle() { return compute().throttle; }, get brake() { return compute().brake; },
-      get handbrake() { return compute().handbrake; }, reverse: 0, shiftUp: false, shiftDown: false };
+      get handbrake() { return compute().handbrake; }, get reverse() { return compute().reverse || 0; },
+      shiftUp: false, shiftDown: false };
   };
 }, [lesson, how, tune]);
 /** What the driver found: steps worked out against frames (per-step control proven when steps >> frames). */
 const ctl = () => page.evaluate(() => ({ steps: window.__ctl.steps, frames: window.__ctl.frames,
   dump: window.__dump.slice(0, 40) }));
-/** Sets the car rolling round the pan at 10 m/s (the pan is small and the game's grip lower: a start at pace). */
-const rollOnPan = () => page.evaluate(() => {
-  const car = window.__game.car;
-  Object.assign(car, { x: -74, y: 95, heading: Math.PI / 2, vx: 0, vy: 10, yawRate: 0.38 });
-});
-/** Sets the car rolling round the drift ring (dry apron, R 16) at 10 m/s. */
-const rollOnRing = () => page.evaluate(() => {
-  const car = window.__game.car;
-  Object.assign(car, { x: 181, y: 117, heading: Math.PI / 2, vx: 0, vy: 10, yawRate: 0.62 });
-});
-/** Puts the stop lesson's car rolling at the line (the pan is too short to build the speed). */
-const rollAtLine = () => page.evaluate(() => {
-  const car = window.__game.car;
-  Object.assign(car, { x: -146, y: 95, heading: 0, vx: 12.5, vy: 0, yawRate: 0 });
-});
-/** Waits for the skid lesson's slide to be written into the save. */
-const waitCaught = async () => {
-  for (let i = 0; i < 200; i++) {
+/** Waits for a mark to be written into the save (a part of the skid lesson ticked), or the sheet. */
+const waitMark = async (mark, maxS = 400) => {
+  for (let i = 0; i < maxS * 2; i++) {
     await page.waitForTimeout(500);
-    if ((await saved()).done.includes('adv1a')) return true;
+    if ((await saved()).done.includes(mark)) return true;
+    if (isSheet(await text())) return false;
   }
   return false;
 };
@@ -186,7 +175,6 @@ console.log('TITLE', await page.evaluate(async () => (await import('/src/mission
 const TRIES = [[10, 0.45], [11, 0.45], [11, 0.6], [10.5, 0.3], [12, 0.6], [10, 0.6]];
 for (const [speedTry, aimTry] of TRIES) {
   await drive('adv3', 'slide', [speedTry, aimTry]);
-  await rollOnRing();
   console.log('TRY adv3 speed', speedTry, 'aim', aimTry);
   await watch('adv3b');
   console.log('SHEET adv3 slide', await text());
@@ -203,16 +191,15 @@ await tap(/ADVANCED LICENCE/);
 if (ONLY.includes('adv1')) {
 await tap(/SKID CONTROL/, 500);
 await inSession();
-// (what hits the car in the first moments: the hits and where the car stands, every frame)
-await page.evaluate(() => { const game = window.__game; window.__hits = []; let was = game.car.dmgHits || 0;
-  const tick = () => { const c = game.car; if ((c.dmgHits || 0) !== was) { was = c.dmgHits || 0; window.__hits.push([c.x.toFixed(1), c.y.toFixed(1), Math.hypot(c.vx, c.vy).toFixed(1), c._hitKind, was].join(' ')); }
-    if (window.__hits.length < 5) requestAnimationFrame(tick); }; tick(); });
-console.log('START adv1', await page.evaluate(() => { const c = window.__game.car; return [c.x, c.y, c.heading, c.vx, c.vy, c.dmgHits].join(' '); }));
-await drive('adv1', 'slide');
-await rollOnPan();
-console.log('SKID slide caught:', await waitCaught(), 'HITS', JSON.stringify(await page.evaluate(() => window.__hits)));
-await rollAtLine();
-await drive('adv1', 'stop');
+if (process.env.MISS) {
+  // a MISS: too slow through the line, stop on the pan, reverse up the road, go again (all controls)
+  await drive('adv1', 'miss');
+} else {
+  // the stop from rest at the top of the road; once it is ticked the slide, from where the car stands
+  await drive('adv1', 'stop');
+  console.log('SKID stop ticked:', await waitMark('adv1b'));
+  await drive('adv1', 'slide');
+}
 await watch('adv1');
 console.log('SHEET adv1', await text());
 await shot('adv1-sheet');
@@ -237,6 +224,7 @@ if (ONLY.includes('adv4')) {
 await tap(/NIGHT AND WET/, 500);
 await inSession();
 await drive('adv4', 'go');
+await page.keyboard.press('g');   // the LIGHTS key, as a player
 await shot('adv4-start');
 await watch('adv4');
 console.log('SHEET adv4', await text());

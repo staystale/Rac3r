@@ -29,8 +29,8 @@ export const ADV_LAUNCH: Record<LessonId, { time: number; weather: { mode: Weath
 };
 
 // the wet stop's line, across its lane (the signal is crossing it)
-const STOP_LINE: Paint = { kind: 'line', x: PLACE.stop.lineX, y: PLACE.stop.y - 6, lw: 0.5,
-  tone: 0.95, pts: [[PLACE.stop.lineX, PLACE.stop.y - 6], [PLACE.stop.lineX, PLACE.stop.y + 6]] };
+const STOP_LINE: Paint = { kind: 'line', x: PLACE.stop.x - 6, y: PLACE.stop.lineY, lw: 0.5,
+  tone: 0.95, pts: [[PLACE.stop.x - 6, PLACE.stop.lineY], [PLACE.stop.x + 6, PLACE.stop.lineY]] };
 
 /** The lesson's mission row. */
 const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
@@ -43,7 +43,8 @@ const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
 
 /** The four lessons as missions. */
 export const ADV_MISSIONS: Mission[] = [
-  lessonOf('adv1', 'truenoh-ae86', { x: -135, y: PLACE.stop.y, heading: 0 }, [STOP_LINE]),
+  lessonOf('adv1', 'truenoh-ae86', { x: PLACE.stop.x, y: PLACE.stop.startY, heading: Math.PI / 2 },
+    [STOP_LINE]),
   lessonOf('adv2', 'truenoh-ae86', { x: 30, y: 112, heading: 0 }, []),
   lessonOf('adv3', 'drift-s13', { x: PLACE.drift.x + PLACE.drift.R, y: PLACE.drift.y,
     heading: Math.PI / 2 }, []),
