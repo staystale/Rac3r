@@ -723,6 +723,9 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and
+  // last longer with every step up in price, the 30 pound set too; off, ?tyrebalance's table
+  tyreladder: atLoad('tyreladder'),
   // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
   // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
   // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5

@@ -18,7 +18,7 @@ import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
 import { carsOnTyre } from './racegrip.ts';
 import { applyTyreRange } from './tyrerange.ts';
 import { addTyres2, factorySetsAreReference } from './tyres2.ts';
-import { applyTyreSwitches } from './tyrebalance.ts';
+import { STOCK_WEAR, applyTyreSwitches } from './tyrebalance.ts';
 import { DRIFT_S13 } from './newcars23.ts';
 import { roadOr } from './roadrows.ts';
 import type { MakerId } from './makers.ts';
@@ -79,6 +79,7 @@ export interface RosterRow {
   susF?: number; susZ?: number; trackWidth?: number; trackR?: number; tyreWidth?: number;
   shiftTime?: number; idleRpm?: number; wheelR?: number; cyl?: number; steerMax?: number;
   regenG?: number; tyreOpt?: [number, number]; tyrePeak?: number; tyreColdGrip?: number;
+  stockWearK?: number;   // how fast its stock road set wears (Pre-Spun: tyre is null)
   rimIn?: number; stockTyre?: string;   // its rim, inches; its own factory set
 }
 
@@ -410,6 +411,7 @@ export function applyTyre(carSpec: Spec, tyreId: string): Spec {
   carSpec.tyreOpt = (carSpec.tyre && carSpec.tyre.opt) || row.tyreOpt;
   carSpec.tyrePeak = (carSpec.tyre && carSpec.tyre.peak) || row.tyrePeak;
   carSpec.tyreColdGrip = (carSpec.tyre && carSpec.tyre.cold) || row.tyreColdGrip;
+  if (STOCK_WEAR !== 1) carSpec.stockWearK = row.cls === 'road' ? STOCK_WEAR : 1;
   if (carSpec.tyreOpt === undefined) delete carSpec.tyreOpt;
   if (carSpec.tyrePeak === undefined) delete carSpec.tyrePeak;
   if (carSpec.tyreColdGrip === undefined) delete carSpec.tyreColdGrip;
