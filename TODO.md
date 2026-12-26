@@ -9,6 +9,7 @@
 - [ ] FLY-IN OVER FIELDS (testlist flyfields): STORY and MAIN MENU; is the LENGTH right (about 9 to 11 s)
 - [ ] MIDNIGHT MEETUP (testlist elusive): 23:45 to 00:15 on the game clock, first in the list, double pay
 - [ ] EVENTS THAT START NOW (testlist storyevents): grass track, hill climb, rally, rallycross, folk race, track day
+- [ ] MORE EVENTS (testlist moreevents, &moreevents=1): STOCK CARS, 24 new events, bigger grids, a model twice in other colours
 - [ ] ON THE LINK 12-26: HARDER START (frontrunners), MORE CIRCUIT CHAMPIONSHIPS and TOO FAST FOR THIS ONE (morecircuits), ADVANCED LICENCE (advlicence), TYRE WAREHOUSE (tyrewarehouse), INTERMEDIATES AND NEW TYRES (tyrerange2), WEATHER THAT CHANGES MID-RACE (finerweather)
 - [ ] CHAMPIONSHIPS IN ONE RUN (testlist onerun, &onerun=1): between rounds tyres / upgrade / repair / bail out, over-spec question, final card (pictures to the owner first)
 - [ ] ROLL CAGE WEIGHT (testlist cageweight): BODY 4 and up on a Pollo 6R

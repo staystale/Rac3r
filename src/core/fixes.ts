@@ -648,6 +648,12 @@ export const FIX = {
   // greyed until then: small grids, rougher and faster drivers whose mix is dealt without
   // ?eventmix, rounds of about eight minutes); story/circuitrows.ts holds the rows
   morecircuits: atLoad('morecircuits') && atLoad('storyevents'),
+  // ?moreevents=1 (needs ?storyevents=1 and ?morecircuits=1; owner 12-26, docs/specs/
+  // more-events.md): 24 more Story events (stock cars on tarmac ovals, grass track, rallies,
+  // rallycross, hill climbs, circuit racing) and bigger grids on seven events; a model may repeat
+  // on a grid when the cars differ in colour and number; an event whose track is switched off is
+  // left out (story/moreevents.ts)
+  moreevents: atLoad('moreevents') && atLoad('storyevents') && atLoad('morecircuits'),
   // ?eventlimit=1 (needs ?storyevents=1; owner 12-24: "a level or two above the rivals"):
   // a car whose ENGINE or BODY is above its event's limit (story/events.ts limitOf) does not fit it
   // (TOO FAST FOR THIS ONE); off, only the class decides
