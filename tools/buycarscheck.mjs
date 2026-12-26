@@ -266,7 +266,8 @@ check('every car with stock levels has a class line', lined.every((row) =>
   /CLASS: /.test(engineClassLine(row.id, stockLevels(row.id)))));
 const electric = lined.filter((row) => engineWords(row.id) === 'ELECTRIC');
 check('electric cars say ELECTRIC (' + electric.length + ')', electric.length > 0
-  && electric.every((row) => !/ L /.test(engineClassLine(row.id, stockLevels(row.id)))));
+  && electric.every((row) => engineClassLine(row.id, stockLevels(row.id))
+    .startsWith('ELECTRIC · CLASS: ')));
 check('a litre car says its size: ' + engineClassLine('hatch-rwd', stockLevels('hatch-rwd')),
   /^\d\.\d L .*ENGINE · CLASS: /.test(engineClassLine('hatch-rwd', stockLevels('hatch-rwd'))));
 let counts = 0, nones = 0;
