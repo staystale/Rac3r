@@ -205,20 +205,25 @@ export const isForecastWet = (forecast: RoundForecast): boolean => forecast.kind
 export function forecastLine(rounds: RoundForecast[]): string {
   const count = rounds.length;
   if (count < 2) return '';
-  const isSnow = rounds.reduce((sum, one) => sum + one.snow - one.rain, 0) > 0;
-  const chances = rounds.map((one) => one.snow + one.rain);
+  // (the chances as the rows show them, so the line never says what the rows do not)
+  const chances = rounds.map((one) => (one.kind ? one.pct : 100 - one.pct) / 100);
+  const rainRows = rounds.filter((one) => one.kind && RAIN_KINDS.includes(one.kind)).length;
+  const snowRows = rounds.filter((one) => one.kind && SNOW_KINDS.includes(one.kind)).length;
   const wet = chances.filter((chance) => chance >= 0.5).length;
-  const word = isSnow ? 'SNOW' : 'RAIN';
+  const word = snowRows > 0 && rainRows === 0 ? 'SNOW' : 'RAIN';
   const heavy = rounds.filter((one) => one.kind === 'heavy').length;
   if (Math.max(...chances) < 0.35) return 'STAYING DRY';
+  const risky = chances.filter((chance) => chance >= RISKY_AT).length;
+  if (risky < 2 && wet === 0) return 'MOSTLY DRY';
+  if (rainRows > 0 && snowRows > 0) return 'RAIN AND SNOW, ON AND OFF';
   if (wet >= Math.ceil(count * 0.6) && wet >= 2) {
-    return heavy * 2 >= wet && !isSnow ? 'HEAVY SPELLS' : word + ' SETTLING IN FOR THE EVENT';
+    if (heavy * 2 >= wet && word === 'RAIN') return 'HEAVY SPELLS';
+    return word + ' SETTLING IN FOR THE EVENT';
   }
   const half = Math.floor(count / 2);
   const early = mean(chances.slice(0, half)), late = mean(chances.slice(count - half));
   if (early >= WET_AT && late < DRY_LATE) return word + ' PASSING, DRYING LATER';
   if (late >= WET_AT && early < DRY_LATE) return word + ' COMING LATER';
-  const risky = chances.filter((chance) => chance >= RISKY_AT).length;
   if (risky < 2 || Math.min(...chances) >= DRY_LATE) return 'MOSTLY DRY';
-  return (isSnow ? 'SNOW SHOWERS' : 'SHOWERS') + ', ON AND OFF';
+  return (word === 'SNOW' ? 'SNOW SHOWERS' : 'SHOWERS') + ', ON AND OFF';
 }

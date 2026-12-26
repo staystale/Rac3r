@@ -7,6 +7,7 @@ import { MENU_COL } from './palette.ts';
 import { CLOCK, climateOf } from '../world/clock.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { FIX } from '../core/fixes.ts';
+import { RAIN_TINT } from '../render/rain.ts';
 import { forecastLine, forecastRounds, forecastWords } from '../story/forecast.ts';
 import type { RoundForecast } from '../story/forecast.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -29,15 +30,23 @@ export function roundForecasts(event: StoryEvent, record: EventRecord): RoundFor
 }
 
 /**
- * Puts a round's forecast at the right end of its row, in its own column.
- * @param words the round row's words (its parent is the row)
- * @param forecast the round's forecast
+ * A round's row with the forecast on: a short label, the venue left aligned after it and the
+ * forecast in a fixed right-hand column, in the rain's colour when the round is wet.
+ * @param box the facts list
+ * @param label the round, "R1"
+ * @param text the venue and what is known of the round
+ * @param forecast the round's forecast, or none for a round already run
  */
-export function addRoundForecast(words: HTMLElement, forecast: RoundForecast): void {
+export function addRoundRow(box: HTMLElement, label: string, text: string,
+  forecast: RoundForecast | undefined): void {
+  const words = addFact(box, label, text), name = words.previousElementSibling as HTMLElement;
+  name.style.cssText = 'flex:0 0 30px;font-size:12px;white-space:nowrap';
+  words.style.flex = '1 1 auto';
+  words.style.minWidth = '0';
   const cell = document.createElement('div');
-  cell.textContent = forecastWords(forecast);
-  cell.style.cssText = 'font-size:12px;white-space:nowrap;flex-shrink:0;margin-left:10px;'
-    + 'color:' + MENU_COL.dim;
+  cell.textContent = forecast ? forecastWords(forecast) : '';
+  cell.style.cssText = 'flex:0 0 88px;text-align:right;font-size:12px;white-space:nowrap;color:'
+    + (forecast && forecast.kind ? RAIN_TINT : MENU_COL.dim);
   words.parentElement?.appendChild(cell);
 }
 

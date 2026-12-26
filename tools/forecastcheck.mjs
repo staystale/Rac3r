@@ -39,6 +39,16 @@ for (let index = 0; index < CASES; index++) {
   });
   const line = forecastLine(forecasts);
   if (line) {
+    // the line may not name a family the rows do not show, nor leave one out that they do
+    const rainRows = forecasts.filter((one) => one.kind && RAIN.includes(one.kind)).length;
+    const snowRows = forecasts.filter((one) => one.kind && SNOW.includes(one.kind)).length;
+    const namesSnow = /SNOW/.test(line), namesRain = /RAIN|SHOWERS|HEAVY/.test(line);
+    if (namesSnow && !namesRain && rainRows) FAIL.push('line ' + line + ' leaves out rain rows');
+    if (namesRain && !namesSnow && snowRows) FAIL.push('line ' + line + ' leaves out snow rows');
+    if (namesSnow && !snowRows) FAIL.push('line ' + line + ' names snow the rows do not show');
+    if (/RAIN|HEAVY/.test(line) && !/SNOW/.test(line) && !rainRows) {
+      FAIL.push('line ' + line + ' names rain the rows do not show');
+    }
     const wetRounds = truths.map((kind) => RAIN.includes(kind) || SNOW.includes(kind));
     const wet = wetRounds.filter(Boolean).length, count = wetRounds.length;
     // the wet share of the first (0) or the second (1) half of the rounds
@@ -54,9 +64,10 @@ for (let index = 0; index < CASES; index++) {
       'COMING': share(wetRounds, 1) > 0,
       'SHOWERS': wet >= 1 && wet < count,
       'TIMES': wet / count <= 1 / 3,
+      'MIXED': wet >= 1,
       'HEAVY': truths.some((kind) => kind === 'heavy'),
     };
-    const key = line.startsWith('STAYING') ? 'STAYING DRY' : line.includes('SETTLING') ? 'SETTLING'
+    const key = line.startsWith('RAIN AND SNOW') ? 'MIXED' : line.startsWith('STAYING') ? 'STAYING DRY' : line.includes('SETTLING') ? 'SETTLING'
       : line.includes('PASSING') ? 'PASSING' : line.includes('COMING') ? 'COMING'
         : line.includes('HEAVY') ? 'HEAVY' : line.includes('MOSTLY') ? 'TIMES' : 'SHOWERS';
     const name = line.replace(/^SNOW |^RAIN /, 'W ');

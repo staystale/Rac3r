@@ -11,7 +11,7 @@ import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addTrophy } from './trophy.ts';
-import { addForecastLine, addRoundForecast, roundForecasts } from './forecastrows.ts';
+import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isLocked } from '../story/runcosts.ts';
@@ -210,9 +210,13 @@ export function addRounds(box: HTMLElement, event: StoryEvent, record: EventReco
     const where = venueName(venueId) + (isMore ? size : '');
     const points = isMore ? ' · ' + record.pts[index] + ' PTS' : '';
     const result = done ? ' · ' + (place ? 'P' + place : 'DNF') + points
-      : index === record.places.length ? ' · NEXT' : '';
-    const words = addRow(box, 'ROUND ' + (index + 1), where + result);
-    if (!done && forecasts.length) addRoundForecast(words, forecasts[index - record.places.length]);
+      : index === record.places.length && !forecasts.length ? ' · NEXT' : '';
+    if (forecasts.length) {
+      addRoundRow(box, 'R' + (index + 1), where + result,
+        done ? undefined : forecasts[index - record.places.length]);
+      return;
+    }
+    addRow(box, 'ROUND ' + (index + 1), where + result);
   });
   addForecastLine(box, forecasts);
 }
