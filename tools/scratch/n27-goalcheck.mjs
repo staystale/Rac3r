@@ -1,14 +1,14 @@
 // n27-goalcheck.mjs - THE CARD LIST PER SET (?advlessons2): every learner test, advanced lesson and ARDS
-// leg opens with its goal card: the goal, PASS IF, and one row for each rule that fails that mission
-// (every rule in exactly one row, no row without a rule, a row on one line); <id>goal is that card alone;
+// leg opens with its goal card: one sentence, then the other ways to fail (every rule said exactly once on
+// the card, no words without a rule, a row on one line); <id>goal is that card alone;
 // a lesson's "how it should end" is not said twice. node tools/scratch/n27-goalcheck.mjs
 process.env.ADVLESSONS2 = '1'; process.env.TCMISSIONS2 = '1'; process.env.TCEXAMINER = '1';
 const { MISSION_RULES } = await import('../../src/missions/cards.ts');
 const { goalMissions, goalView } = await import('../../src/missions/goalcards.ts');
 const { LESSON_FAILS } = await import('../../src/missions/lessoncore.ts');
 const { FIX } = await import('../../src/core/fixes.ts');
-// a row's letters on one line of the narrow card (320 px less its padding, 7 px a letter)
-const ROW_CHARS = 41;
+// a row's letters on one line of the narrow card (300 px less its padding, 7 px a letter)
+const ROW_CHARS = 38;
 let bad = 0;
 const say = (isOk, text) => { if (!isOk) bad++; console.log((isOk ? 'ok   ' : 'BAD  ') + text); };
 /** The rules that fail a mission, by the names the rows cover. */
@@ -28,8 +28,8 @@ for (const mission of goalMissions()) {
   const id = mission.id, deck = MISSION_RULES[id], alone = MISSION_RULES[id + 'goal'], view = goalView(id);
   say(deck?.[0]?.title === 'THE GOAL' && !!deck[0].goal?.(), id + ': goal card first, deck of ' + deck?.length);
   say(alone?.length === 1 && alone[0].text({}) === deck[0].text({}), id + 'goal: that card alone');
-  const covers = view.fails.flatMap((fail) => fail.covers).sort(), want = rulesOf(mission).sort();
-  say(JSON.stringify(covers) === JSON.stringify(want), id + ': each rule in one row: ' + covers.join(' ') + (covers.join() === want.join() ? '' : ' / WANTED ' + want.join(' ')));
+  const covers = [...view.fails.flatMap((fail) => fail.covers), ...(view.covers ?? [])].sort(), want = rulesOf(mission).sort();
+  say(JSON.stringify(covers) === JSON.stringify(want), id + ': each rule said once: ' + covers.join(' ') + (covers.join() === want.join() ? '' : ' / WANTED ' + want.join(' ')));
   const long = view.fails.filter((fail) => (fail.why + '  ' + (fail.limit ?? '')).length > ROW_CHARS);
   say(!long.length, id + ': ' + view.fails.length + ' rows, each on one line' + long.map((fail) => ' TOO LONG ' + fail.why));
   if (mission.advanced) say(!deck.some((card) => card.title === 'HOW IT SHOULD END'), id + ': how it should end not said twice');

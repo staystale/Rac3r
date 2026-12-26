@@ -1,15 +1,16 @@
-// missions/goalfails.ts - WHAT FAILS A MISSION, IN THE GOAL CARD'S FEW WORDS (goalcards.ts): one
-// short row for each rule, its figure apart (the card sets it on the right). Rows come from the
-// mission's own rules and the lessons' own ways of failing (lessoncore.ts LESSON_FAILS), the
-// figures from the tables those are judged by; ways that are one to the driver (a cone, a barrier,
-// another car hit) share a row. The end sheet keeps its full words.
+// missions/goalfails.ts - WHAT FAILS A MISSION, IN THE GOAL CARD'S FEW WORDS (goalcards.ts): the
+// rules with a figure as short rows (the card sets the figure on the right), the others as words
+// for one line together. Read from the mission's own rules and the lessons' ways of failing
+// (lessoncore.ts LESSON_FAILS), the figures from the tables those are judged by. What the goal's
+// own sentence already says is not said again here (goalcards.ts Goal.covers). The end sheet keeps
+// its full words.
 import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import type { LessonId } from './advanced.ts';
-import { LESSON_FAILS, MPS_PER_MPH } from './lessoncore.ts';
+import { LESSON_FAILS } from './lessoncore.ts';
 import type { Mission } from './types.ts';
 
-/** One row: what fails, its figure, and the rules it stands for (the check reads those). */
+/** One way to fail: the words, its figure, and the rules it stands for (the check reads those). */
 export interface CardFail { why: string; limit?: string; covers: string[] }
 
 // km/h in a mile an hour (the sheet's own rounding)
@@ -28,108 +29,68 @@ export function registerConeRule(rule: () => number): void {
   coneRule = rule;
 }
 
-const HIT = 'HITTING ANYTHING', RESET = 'USING RESET', CONES = 'CONES DOWN',
-  HIT_ELSE = HIT + ' ELSE';
+/** @returns a row with its figure */
+const over = (why: string, figure: number | string, rule: string): CardFail =>
+  ({ why, limit: 'OVER ' + figure, covers: [rule] });
+/** @returns the row of a cone limit */
+const conesOver = (count: number, rule: string): CardFail => over('CONES DOWN', count, rule);
 
-// the lessons' ways of failing, keyed by lesson, as rows
+const CONTACT = 'ANY CONTACT';
+
+// the lessons' ways of failing that their goal's sentence does not say
 const LESSON_ROWS: Record<LessonId, CardFail[]> = {
-  adv1: [
-    { why: 'BRAKING TOO EARLY', covers: ['early'] },
-    { why: 'BRAKING TOO LATE', limit: 'OVER ' + NUM.REACT_S + ' S', covers: ['late'] },
-    { why: 'TOO SLOW', limit: 'UNDER ' + Math.round(NUM.L1_LINE_MPS / MPS_PER_MPH) + ' MPH',
-      covers: ['slow'] },
-    { why: 'SLIDE NOT CAUGHT', limit: 'IN ' + NUM.SKID_LONG_S + ' S', covers: ['notcaught'] },
-    { why: 'SPINNING', covers: ['spin'] },
-    { why: HIT, covers: ['cone', 'barrier', 'contact'] },
-  ],
-  adv2: [
-    { why: 'TURNING THE WRONG WAY', covers: ['way'] },
-    { why: 'SPINNING TOO FAR', limit: 'OVER ' + Math.round(NUM.L2_MAX_RAD * DEG_PER_RAD) + ' DEG',
-      covers: ['spun'] },
-    { why: 'NOT BACK OUT', limit: 'IN ' + NUM.L2_OUT_S + ' S', covers: ['out'] },
-    { why: 'NOT OUT NOSE FIRST', covers: ['nose'] },
-    { why: 'OUT OF TIME', limit: 'OVER ' + NUM.L2_TIME_S + ' S', covers: ['time'] },
-    { why: CONES, limit: 'OVER ' + NUM.L2_CONES_MAX, covers: ['cones'] },
-    { why: HIT_ELSE, covers: ['contact'] },
-  ],
-  adv3: [
-    { why: 'SPINNING', covers: ['spin'] },
-    { why: 'STOPPING', covers: ['lost'] },
-    { why: 'SLIDE TOO SHORT', limit: 'UNDER ' + NUM.DRIFT_CHAIN_S + ' S', covers: ['short'] },
-    { why: 'OUT OF TIME', limit: 'OVER ' + NUM.DRIFT_TIMEOUT_S + ' S', covers: ['time'] },
-    { why: CONES, limit: 'OVER ' + NUM.L3_CONES_MAX, covers: ['cones'] },
-    { why: HIT_ELSE, covers: ['contact'] },
-  ],
-  adv4: [
-    { why: 'LIGHTS NOT ON', limit: 'IN ' + NUM.LIGHTS_S + ' S', covers: ['lights'] },
-    { why: 'LEAVING THE ROUTE', covers: ['lost'] },
-    { why: 'GOING PAST THE BOX', covers: ['box'] },
-    { why: 'OUT OF TIME', limit: 'OVER ' + NUM.L4_TIME_S + ' S', covers: ['time'] },
-    { why: CONES, limit: 'OVER ' + NUM.L4_CONES_MAX, covers: ['cones'] },
-    { why: HIT_ELSE, covers: ['contact'] },
-  ],
+  adv1: [over('LATE ON THE BRAKE', NUM.REACT_S + ' S', 'late'),
+    over('A SLIDE NOT CAUGHT', NUM.SKID_LONG_S + ' S', 'notcaught'),
+    { why: 'A SPIN', covers: ['spin'] }, { why: CONTACT, covers: ['cone', 'contact'] }],
+  adv2: [over('TIME', NUM.L2_TIME_S + ' S', 'time'),
+    over('EACH TURN', NUM.L2_OUT_S + ' S', 'out'),
+    over('SPIN', Math.round(NUM.L2_MAX_RAD * DEG_PER_RAD) + ' DEG', 'spun'),
+    conesOver(NUM.L2_CONES_MAX, 'cones'), { why: CONTACT, covers: ['contact'] }],
+  adv3: [over('TIME', NUM.DRIFT_TIMEOUT_S + ' S', 'time'), conesOver(NUM.L3_CONES_MAX, 'cones'),
+    { why: 'A SPIN', covers: ['spin'] }, { why: 'A STOP', covers: ['lost'] },
+    { why: CONTACT, covers: ['contact'] }],
+  adv4: [over('TIME', NUM.L4_TIME_S + ' S', 'time'),
+    over('LIGHTS OFF', NUM.LIGHTS_S + ' S', 'lights'), conesOver(NUM.L4_CONES_MAX, 'cones'),
+    { why: CONTACT, covers: ['contact'] }],
 };
 
-/** @returns the rows of the steps a goal carries: a weave, a bay, a gate */
-function stepRows(mission: Mission): CardFail[] {
-  const { goal } = mission, out: CardFail[] = [];
-  if (goal.kind === 'stop') out.push({ why: 'GOING PAST THE BOX', covers: ['stop'] });
-  if (goal.kind !== 'steps') return out;
-  const { steps } = goal, parks = steps.filter((step) => step.kind === 'park');
-  if (steps.some((step) => step.kind === 'weave')) {
-    out.push({ why: 'WRONG SIDE OF A CONE', covers: ['weave'] });
+/** @returns the rows of the cone, speed, road, side and minor fault rules */
+function limitRows(mission: Mission): CardFail[] {
+  const { courseCones, speed, road, keepLeft, minors } = mission.rules, out: CardFail[] = [];
+  if (courseCones) out.push(conesOver(coneRule(), 'courseCones'));
+  if (speed) out.push(over('SPEED', Math.round(speed.failKmh / KMH_PER_MPH) + ' MPH', 'speed'));
+  if (road) {
+    out.push(over(road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD', road.graceS + ' S', 'road'));
   }
-  if (parks.length) {
-    out.push({ why: 'PARKING OUTSIDE THE LINES', covers: ['park', 'keepOut'] });
-  }
-  if (steps.some((step) => step.kind === 'gate' && !step.soft)) {
-    out.push({ why: 'MISSING A GATE', covers: ['gate'] });
-  }
+  if (keepLeft) out.push(over('WRONG SIDE', keepLeft.failS + ' S', 'keepLeft'));
+  if (minors !== undefined) out.push(over('MINOR FAULTS', minors - 1, 'minors'));
   return out;
 }
 
-/** @returns the rows of the speed, road, track limit, side and minor fault rules */
-function limitRows(mission: Mission): CardFail[] {
-  const { speed, road, cuts, keepLeft, minors } = mission.rules, out: CardFail[] = [];
-  if (speed) {
-    out.push({ why: 'SPEEDING', limit: 'OVER ' + Math.round(speed.failKmh / KMH_PER_MPH) + ' MPH',
-      covers: ['speed'] });
+/** @returns the ways without a figure: contact, cones, a gate, a corner cut */
+function plainFails(mission: Mission): CardFail[] {
+  const { rules, goal } = mission, out: CardFail[] = [];
+  if (rules.contact) {
+    out.push(rules.cones ? { why: CONTACT + ', CONES TOO', covers: ['contact', 'cones'] }
+      : { why: CONTACT, covers: ['contact'] });
+  } else if (rules.cones) out.push({ why: 'ANY CONE', covers: ['cones'] });
+  if (goal.kind === 'steps' && goal.steps.some((step) => step.kind === 'gate' && !step.soft)) {
+    out.push({ why: 'A MISSED GATE', covers: ['gate'] });
   }
-  if (road) {
-    out.push({ why: road.allWheels ? 'OFF THE TRACK' : 'OFF THE ROAD',
-      limit: 'OVER ' + road.graceS + ' S', covers: ['road'] });
-  }
-  if (cuts) out.push({ why: 'CUTTING A CORNER', covers: ['cuts'] });
-  if (keepLeft) {
-    out.push({ why: 'WRONG SIDE OF THE ROAD', limit: 'OVER ' + keepLeft.failS + ' S',
-      covers: ['keepLeft'] });
-  }
-  if (minors !== undefined) {
-    out.push({ why: 'MINOR FAULTS', limit: minors + ' OR MORE', covers: ['minors'] });
-  }
+  if (rules.cuts) out.push({ why: 'A CUT CORNER', covers: ['cuts'] });
   return out;
 }
 
 /**
- * The rows of a mission's goal card.
+ * The ways to fail on a mission's goal card.
  * @param mission the mission
- * @returns one row for each thing that fails it
+ * @returns the rows with a figure first, then the others
  */
 export function cardFails(mission: Mission): CardFail[] {
-  if (mission.advanced) {
-    const lessonId = mission.id as LessonId, rows = [...LESSON_ROWS[lessonId]];
-    if (!FIX.licflow && LESSON_FAILS[lessonId].reset) rows.push({ why: RESET, covers: ['reset'] });
-    return rows;
-  }
-  const { rules } = mission, out: CardFail[] = [];
-  if (rules.courseCones) {
-    out.push({ why: CONES, limit: 'OVER ' + coneRule(), covers: ['courseCones'] });
-  }
-  if (rules.contact) {
-    out.push(rules.cones ? { why: HIT + ', CONES TOO', covers: ['contact', 'cones'] }
-      : { why: rules.courseCones ? HIT_ELSE : HIT, covers: ['contact'] });
-  } else if (rules.cones) out.push({ why: 'KNOCKING A CONE', covers: ['cones'] });
-  out.push(...stepRows(mission), ...limitRows(mission));
-  if (rules.reset && (!FIX.licflow || mission.lent)) out.push({ why: RESET, covers: ['reset'] });
+  const lessonId = mission.advanced ? mission.id as LessonId : null;
+  const out = lessonId ? [...LESSON_ROWS[lessonId]]
+    : [...limitRows(mission), ...plainFails(mission)];
+  const isResetFail = lessonId ? !!LESSON_FAILS[lessonId].reset : mission.rules.reset;
+  if (isResetFail && (!FIX.licflow || mission.lent)) out.push({ why: 'RESET', covers: ['reset'] });
   return out;
 }

@@ -27,7 +27,7 @@ await page.waitForFunction('window.__game && window.__game.menu', null, { timeou
 await page.waitForTimeout(3000);
 const tap = async (words, wait = 1500) => {
   await page.locator('#menu button:visible', { hasText: words }).first()
-    .click({ timeout: 300000, noWaitAfter: true });
+    .dispatchEvent('click', {}, { timeout: 120000 });
   await page.waitForTimeout(wait);
 };
 const state = (tag) => page.evaluate(async (name) => {
