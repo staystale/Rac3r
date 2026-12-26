@@ -18,7 +18,7 @@ type Look = [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }];
  * @param spr the painting context
  */
 function paintEtype(spr: SpriteCtx): void {
-  const { lengthPx: len, widthPx: wid, mid, block, along } = spr;
+  const { lengthPx: len, mid, block, along } = spr;
   planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.1, 0.2, 0.3));
   hatchCabin(spr, { rear: 0.04, roofFrom: 0.14, roofTo: 0.34, screenTo: 0.47, half: 0.56 },
     spr.roofShade);
