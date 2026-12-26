@@ -246,6 +246,10 @@ export const FIX = {
   // ?flysharp=1 (needs ?flyfields=1): the fly's ground is as fine as the live tiles just before
   // they take over (a denser sheet round the climb and landing, game/flydense.ts), and the trip's
   // clock follows true time: a slow frame moves the camera as far as it took, never slow motion
+  // ?flyshade=1 (needs ?flysharp=1): the hill shading stays on the fly's ground too (the field, the
+  // weather's lying water and snow, is kept by ?flysharp alone)
+  flyshade: atLoad('flyshade') && atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive')
+    && atLoad('storyhub') && atLoad('story'),
   flysharp: atLoad('flysharp') && atLoad('flyfields') && atLoad('flylive') && atLoad('storyhub')
     && atLoad('story'),
   // ?stickers=1 (owner 12-22): the STICKER EDITOR - a STICKERS button beside RIMS in the paint

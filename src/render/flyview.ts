@@ -31,6 +31,9 @@ interface FlyViewCtx {
     => void;
 }
 
+/** @returns the layers kept over the fly's ground: 0 none, 1 the field, 2 the field and shading */
+const shadedLayers = (): number => (!FIX.flysharp ? 0 : FIX.flyshade ? 2 : 1);
+
 /** A world rectangle, m. */
 interface WorldRect { x0: number; y0: number; x1: number; y1: number }
 
@@ -155,7 +158,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.y = blend.south;
       lift.zoom = place.zoom;
       lift.ov = sheets;
-      lift.isShaded = FIX.flysharp;
+      lift.isShaded = shadedLayers();
     },
     /**
      * Paints a strip: a frame of the game at a place, copied.
@@ -167,7 +170,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     paintStrip(game: RenderGame, place: FlyPlace, sheet: Overview,
       target: HTMLCanvasElement): void {
       const kept = camState.lift, { canvas, gpu, state } = ctx;
-      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet, isShaded: FIX.flysharp,
+      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet, isShaded: shadedLayers(),
         hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
       state.isStrip = true;
       try {

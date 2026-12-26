@@ -78,8 +78,9 @@ export interface CamState {
   // to the view it has, then x, y
   lift?: { x: number; y: number; zoom: number; ov: Overview | null;
     hold?: { x: number; y: number; shareX: number; shareY: number } | null,
-    /** (?flysharp) the hill shading and the field are drawn over the ground it lifts */
-    isShaded?: boolean } | null;
+    /** (?flysharp) the layers drawn over the ground it lifts: 1 the field, 2 the field and the
+     * hill shading */
+    isShaded?: number } | null;
   // the zoom the last frame was drawn at, the lift in (for the tools)
   shownZoom?: number;
   // zoom hold: the spring move under way (its speed in halvings per s, its way: +1 in / -1 out,
