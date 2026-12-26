@@ -31,7 +31,6 @@ import { resultsInfo } from '../ui/reportrun.ts';
 import { wornNumber } from './racenumber.ts';
 import { endHub, standVehicle, holdGuess } from './hubscene.ts';
 import { watchHomeRack } from './hubrack.ts';
-import { watchHomeTrophies } from './hubtrophies.ts';
 import { FIX } from '../core/fixes.ts';
 import { parkCar } from '../ai/standing.ts';
 import { reset } from '../vehicle.ts';
@@ -266,7 +265,6 @@ export function enterHub(carId: string | null, livery: Parameters<typeof applyLi
       shared.demo = null;
       shared.hub = true;
       watchHomeRack();
-      watchHomeTrophies();
       holdGuess();
       done();
     }, 0);

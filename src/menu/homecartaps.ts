@@ -4,7 +4,7 @@
 import { addButton } from './widgets.ts';
 import { homeLineup } from './storycars.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
-import { STATIC, myPitch, rackSpots, trophySpots } from '../world/levels/storyhubmap.ts';
+import { STATIC, myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the least a parked car's tap is, along the car, and across it where no car is beside it
@@ -118,13 +118,11 @@ const GROUP_TOUCH_PX = 44;
  * @param menu the menu context
  * @param zone the tap zone
  * @param count how many stacks stand
- * @param spotsOf where `count` of them stand (the rack's stacks, or the trophies)
  */
-export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number,
-  spotsOf: (count: number) => [number, number][] = rackSpots): void {
+export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number): void {
   zone.hidden = count <= 0;
   if (count <= 0) return;
-  const hub = menu.api.hub!, spots = spotsOf(count).map(([x, y]) => hub.screenAt(x, y));
+  const hub = menu.api.hub!, spots = rackSpots(count).map(([x, y]) => hub.screenAt(x, y));
   const radius = (hub.screenAt(1, 0).x - hub.screenAt(0, 0).x) * TYRE_DIA_M / 2;
   const left = Math.min(...spots.map((spot) => spot.x)) - radius;
   const right = Math.max(...spots.map((spot) => spot.x)) + radius;
@@ -134,35 +132,26 @@ export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number,
     { w: Math.max(GROUP_TOUCH_PX, right - left), h: Math.max(GROUP_TOUCH_PX, bottom - top) });
 }
 
-/** The taps over your house and your trophies (?trophyhome). */
-export interface HouseTaps { house: HTMLElement; trophies: HTMLElement }
-
 /**
- * ?trophyhome: a tap over your house, and one over the group of trophies outside; both open the
- * trophy room.
+ * ?trophyhome: a tap over your house, which opens the trophy room.
  * @param menu the menu context
  * @param open what a tap does
- * @returns the zones
+ * @returns the zone
  */
-export function addHouseTaps(menu: Menu, open: () => void): HouseTaps {
+export function addHouseTap(menu: Menu, open: () => void): HTMLElement {
   const house = addButton(menu, menu.root, '', open, 'htap');
   house.setAttribute('aria-label', 'Trophy room');
-  const trophies = addButton(menu, menu.root, '', open, 'htap');
-  trophies.setAttribute('aria-label', 'Trophies');
-  return { house, trophies };
+  return house;
 }
 
 /**
- * Lays the house tap over the house's footprint (at least the touch size each way) and the
- * trophies' tap over the group outside (none when no trophy stands).
+ * Lays the house tap over the house's footprint (at least the touch size each way).
  * @param menu the menu context
- * @param taps the zones
- * @param count how many trophies stand
+ * @param house the zone
  */
-export function placeHouseTaps(menu: Menu, taps: HouseTaps, count: number): void {
+export function placeHouseTap(menu: Menu, house: HTMLElement): void {
   const hub = menu.api.hub!, home = myPitch().caravan;
   const spot = hub.screenAt(home.x, home.y), metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
-  placeTap(taps.house, spot, { w: Math.max(TOUCH_PX, STATIC.long * metre),
+  placeTap(house, spot, { w: Math.max(TOUCH_PX, STATIC.long * metre),
     h: Math.max(TOUCH_PX, STATIC.wide * metre) });
-  placeGroupTap(menu, taps.trophies, count, trophySpots);
 }

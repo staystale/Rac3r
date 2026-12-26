@@ -97,6 +97,35 @@ if (want('homes')) for (const count of [0, 1, 12, FULL]) {
     await context.close();
   }
 }
+// the outside of the home with the switch on against the switch off, at 0 and every trophy: a
+// pixel compare (two shots with it off show the noise of the moving scene)
+const diffOf = (page, one, two) => page.evaluate(async ([first, second]) => {
+  const load = (data) => new Promise((resolve) => { const img = new Image(); img.onload = () => resolve(img); img.src = 'data:image/png;base64,' + data; });
+  const [left, right] = await Promise.all([load(first), load(second)]);
+  const draw = (img) => { const canvas = document.createElement('canvas'); canvas.width = img.width; canvas.height = img.height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0); return ctx.getImageData(0, 0, img.width, img.height).data; };
+  const one = draw(left), two = draw(right); let different = 0, strong = 0;
+  for (let at = 0; at < one.length; at += 4) {
+    const gap = Math.max(Math.abs(one[at] - two[at]), Math.abs(one[at + 1] - two[at + 1]), Math.abs(one[at + 2] - two[at + 2]));
+    if (gap > 0) different++;
+    if (gap > 40) strong++;
+  }
+  return { pixels: one.length / 4, different, strong };
+}, [one.toString('base64'), two.toString('base64')]);
+if (want('compare')) for (const count of [0, FULL]) {
+  const shots = [];
+  for (const extra of ['', '', '&trophyhome=1']) {
+    const { page, context } = await open(UP, count, extra);
+    await page.waitForTimeout(2000);
+    // (the strip's clock and the moving scene are cut off: the lower part of the screen, under the strip, is compared)
+    shots.push(await page.screenshot({ clip: { x: 0, y: 70, width: 390, height: 330 } }));
+    await context.close();
+  }
+  const judge = await browser.newContext({ viewport: UP });
+  const page = await judge.newPage();
+  console.log('PIXELS (' + count + ' trophies) off against off:', JSON.stringify(await diffOf(page, shots[0], shots[1])));
+  console.log('PIXELS (' + count + ' trophies) off against on :', JSON.stringify(await diffOf(page, shots[0], shots[2])));
+  await judge.close();
+}
 // MORE at both sizes: the rows and whether they fit; SETTINGS and back; ACCOLADES and back
 if (want('more')) {
   const { page, context } = await open(UP, 6);
@@ -175,7 +204,7 @@ if (want('rooms')) {
     await page.evaluate(async (home) => {
       history.replaceState(null, '', location.pathname + location.search.replace(/&room=[^&]*/g, '') + '&room=' + home);
       const mod = await import('/src/menu/trophyroom.ts');
-      mod.showTrophyRoom(window.__game.menu, () => {});
+      mod.showTrophyRoom({ root: document.getElementById('menu'), openedAt: 0 }, () => {});
     }, id);
     await page.waitForTimeout(900);
     await shotBoth(page, 'room-' + id);

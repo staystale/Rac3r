@@ -11,6 +11,7 @@ import { paintCarstle, paintFireplace, paintMansion, paintSemiRug, paintTitleBoa
 import { SURFACE, paintSurface } from './roomfurn.ts';
 import type { RowBox } from './roomfurn.ts';
 import { paintTickets } from './roomtickets.ts';
+import type { TicketPlaque } from './roomtickets.ts';
 
 // art pixels: the tallest trophy, the plaque's height and its gap under the board, the title
 // board's height at the top of every room
@@ -23,6 +24,7 @@ export interface Slot { col: number; feet: number; plaqueTop: number; plaqueWide
 /** The room as a picture. */
 export interface RoomPicture {
   canvas: HTMLCanvasElement; width: number; height: number; slots: Slot[];
+  ticketPlaque: TicketPlaque;   // where the words about the tickets go
 }
 
 /** What the screen offers the room. */
@@ -97,7 +99,7 @@ export function layoutRoom(homeId: string, view: RoomView,
   if (room.id === 'semi') paintSemiRug(ctx, spot);
   if (room.id === 'mansion') paintMansion(ctx, spot);
   if (room.id === 'carstle') paintCarstle(ctx, spot);
-  paintTickets(ctx, room, width, held.tickets);
+  const ticketPlaque = paintTickets(ctx, room, { width, count: held.tickets });
   ctx.restore();
   paintTitleBoard(ctx, room, { ...spot, titleRows: TITLE_ROWS });
   const slots: Slot[] = [], span = perRow * room.cell, left = Math.floor((width - span) / 2);
@@ -108,5 +110,6 @@ export function layoutRoom(homeId: string, view: RoomView,
         + Math.floor(room.cell / 2)) };
     paintRow(ctx, room, box, Math.min(perRow, held.count - row * perRow), slots);
   }
-  return { canvas, width, height, slots };
+  return { canvas, width, height, slots,
+    ticketPlaque: { ...ticketPlaque, row: ticketPlaque.row + TITLE_ROWS } };
 }

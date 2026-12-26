@@ -32,8 +32,7 @@ function massOf(levelObj: LevelObj) {
       : levelObj.kind === 'cow' ? 250 : levelObj.kind === 'tapepost' ? 4 : levelObj.kind
       === 'banger' ? 1400 : levelObj.kind === 'caravan' ? 1800 : levelObj.kind === 'podium'
       ? 900 : levelObj.kind === 'bale' ? 250 : levelObj.kind === 'tyrestack' ? 38
-      : levelObj.kind === 'tyre' ? 12 : levelObj.kind === 'trophy' ? 38
-      : levelObj.kind === 'chevron' ? 45 : levelObj.kind
+      : levelObj.kind === 'tyre' ? 12 : levelObj.kind === 'chevron' ? 45 : levelObj.kind
       === 'flag' ? 12 : 2;
 }
 

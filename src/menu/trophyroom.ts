@@ -14,7 +14,7 @@ import { startHome } from '../story/homes.ts';
 import { trophyEvents } from '../story/trophyplace.ts';
 import { storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
-import type { Slot } from './roomlayout.ts';
+import type { RoomPicture, Slot } from './roomlayout.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { StorySave } from '../story/save.ts';
 
@@ -77,6 +77,27 @@ function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; sa
 }
 
 /**
+ * The words on the plaque under the police tickets' holder: how many you hold (at most 10 are
+ * kept).
+ * @param stage the room's layer
+ * @param plaque where the plaque is
+ * @param look the room
+ * @param count how many tickets are held
+ */
+function addTicketWords(stage: HTMLElement, plaque: RoomPicture['ticketPlaque'],
+  look: ReturnType<typeof lookOfHome>, count: number): void {
+  const words = count === 0 ? 'NO TICKETS. YET.'
+    : count + ' POLICE TICKET' + (count === 1 ? '' : 'S');
+  const label = addElement(stage, 'div', words);
+  label.style.cssText = `position:absolute;left:${plaque.col * SCALE}px;`
+    + `top:${plaque.row * SCALE}px;width:${plaque.wide * SCALE}px;height:${plaque.high * SCALE}px;`
+    + 'display:flex;'
+    + 'align-items:center;justify-content:center;font-family:R3Small,monospace;font-size:10px;'
+    + `line-height:10px;text-transform:none;white-space:nowrap;color:${look.plaque.ink};`
+    + 'pointer-events:none';
+}
+
+/**
  * The home's name, big and plain, on the title board, and its joke line whole under it.
  * @param stage the room's layer
  * @param look the room
@@ -111,6 +132,7 @@ export function showTrophyRoom(menu: Menu, back: () => void): void {
   stage.style.cssText = 'position:relative;width:100%;line-height:0';
   stage.appendChild(picture.canvas);
   addTitle(stage, look);
+  addTicketWords(stage, picture.ticketPlaque, look, ticketsHeld());
   const reopen = () => showTrophyRoom(menu, back);
   rebuildOnTurn(holder, reopen);
   if (save) {

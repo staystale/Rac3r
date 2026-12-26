@@ -206,7 +206,7 @@ export function paintGrime(ctx: CanvasRenderingContext2D,
   ctx.fillStyle = '#3a3418';
   for (let row = 0; row < 26; row++) {
     ctx.globalAlpha = 0.34 - row * 0.012;
-    const left = Math.round(width * 0.55) - 16 + Math.floor(row / 4);
+    const left = Math.round(width * 0.4) - 16 + Math.floor(row / 4);
     ctx.fillRect(left, row, 32 - Math.floor(row / 2), 1);
   }
   for (let col = 14; col < width; col += 17) {
@@ -215,7 +215,7 @@ export function paintGrime(ctx: CanvasRenderingContext2D,
   }
   ctx.globalAlpha = 0.6;
   ctx.fillStyle = '#d8d4c8';
-  for (let step = 3; step < 24; step++) {
+  for (let step = 3; step < 20; step++) {
     ctx.fillRect(width - 1 - step, 0, 1, 1);
     ctx.fillRect(width - 1, step, 1, 1);
     ctx.fillRect(width - 1 - Math.floor(step * 0.7), Math.floor(step * 0.7), 1, 1);
@@ -224,7 +224,7 @@ export function paintGrime(ctx: CanvasRenderingContext2D,
     }
   }
   ctx.globalAlpha = 1;
-  for (let row = 0; row < 22; row++) for (let col = 0; col < 30 - row; col++) {
+  for (let row = 0; row < 22; row++) for (let col = 0; col < 24 - row; col++) {
     if (scatter(col, row) < 0.9) {
       ctx.fillStyle = scatter(row, col) < 0.5 ? '#1a2a14' : '#2a3a1c';
       ctx.fillRect(col, row, 1, 1);
@@ -238,7 +238,7 @@ export function paintGrime(ctx: CanvasRenderingContext2D,
     ctx.fillRect(left - reach / 2, row, reach * 2, 1);
   }
   ctx.globalAlpha = 1;
-  const pane = { col: Math.round(width * 0.22), row: 8 };
+  const pane = { col: Math.round(width * 0.16), row: 8 };
   ctx.fillStyle = '#4a3a2a';
   ctx.fillRect(pane.col - 1, pane.row - 1, 22, 17);
   ctx.fillStyle = '#7ab0c8';

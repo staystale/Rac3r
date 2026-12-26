@@ -3,7 +3,6 @@
 // some stacks of a row look different from the others and the rows wobble).
 import { FIX } from "../core/fixes.ts";
 import { drawRackShadow, drawStackShadow } from './stackshadow.ts';
-import { drawHomeTrophy } from './trophyprop.ts';
 import { roundStackSprite } from './tyresprite.ts';
 import type { MakeSprite } from './tyresprite.ts';
 import type { RenderCone } from './types.ts';
@@ -33,8 +32,7 @@ function raisedShare(cone: RenderCone, now: number): number {
 }
 
 /**
- * Draws a rack stack at the origin (the context is already at the stack's place); a home's
- * trophy (?trophyhome) is drawn the same way, as it stands beside the stacks.
+ * Draws a rack stack at the origin (the context is already at the stack's place).
  * @param view the render view (its context and device pixel ratio)
  * @param unit screen css px per pixel of the 17 px stack sprite
  * @param cone the stack
@@ -43,7 +41,6 @@ function raisedShare(cone: RenderCone, now: number): number {
  */
 export function drawRackStack(view: { ctx: CanvasRenderingContext2D; dpr: number }, unit: number,
   cone: RenderCone, make: MakeSprite): boolean {
-  if (cone.kind === 'trophy') return drawHomeTrophy(view.ctx, unit, cone, make);
   // ?realtyres: the context's own scale (the world is drawn at the art buffer's resolution)
   const grid = FIX.realtyres ? view.ctx.getTransform().a || 1 : view.dpr;
   const now = performance.now(), raised = raisedShare(cone, now);

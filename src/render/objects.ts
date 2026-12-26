@@ -150,7 +150,7 @@ function pixelObjectSprite(env: ObjectsCtx, cone: RenderCone): ObjSprite | null 
  * @returns whether it was a pixel object and was drawn
  */
 function drawPixelObject(env: ObjectsCtx, cone: RenderCone) {
-  if ((cone.rack !== undefined && cone.kind === 'tyrestack') || cone.kind === 'trophy') {
+  if (cone.rack !== undefined && cone.kind === 'tyrestack') {
     return drawRackStack(env.view, env.PPMz() / SPRITE_PPM, cone,
       (key, size, paint) => objSprite(env, key, size, paint));
   }

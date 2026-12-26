@@ -129,24 +129,3 @@ export function homeYard(): Yard {
     rearY: pad.y - pad.h / 2 + YARD.deepM, rowDeepM: YARD.deepM, rows: 1,
     keepOut: pitchKeepOut() };
 }
-
-// m: the trophies stand on the lawn south of the hardstanding, in rows this far apart each way
-// (a trophy is about a metre across), TROPHY_COLS to a row, the first row this far south of the
-// pad's south edge and the first column this far in from the pad's east end; clear of the rack
-// (which never runs past the pad), the caravan, its bin, bench and decking, and the drive
-const TROPHIES = { gapM: 1.5, cols: 10, firstRowM: 3.2, eastInM: 2 };
-
-/**
- * Where the trophies stand: tidy rows on the lawn south of your pad, the first by its east end and
- * the rows running west, then south. Ten to a row, so sixteen events fill two rows with room for
- * four more, and a third row opens beyond that.
- * @param count how many trophies stand
- * @returns the trophies' places in order (row by row), m
- */
-export function trophySpots(count: number): Point[] {
-  const pad = myPitch().pad;
-  const eastX = pad.x + pad.w / 2 - TROPHIES.eastInM;
-  const firstY = pad.y + pad.h / 2 + TROPHIES.firstRowM;
-  return Array.from({ length: count }, (unused, i) => [eastX - (i % TROPHIES.cols) * TROPHIES.gapM,
-    firstY + Math.floor(i / TROPHIES.cols) * TROPHIES.gapM]);
-}

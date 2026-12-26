@@ -178,6 +178,10 @@ function renderRoom(id, size, won, tickets = 0, count = 16) {
     const first = slot.plaqueTop * SCALE + Math.round((12 * SCALE - lines.length * 11) / 2);
     lines.forEach((line, row) => centred(out, line, slot.col * SCALE, first + row * 11, 2, look.plaque.ink));
   });
+  // the words on the tickets' plaque
+  const plaque = pic.ticketPlaque;
+  const text = tickets === 0 ? 'NO TICKETS. YET.' : tickets + ' POLICE TICKET' + (tickets === 1 ? '' : 'S');
+  centred(out, text, (plaque.col + plaque.wide / 2) * SCALE, plaque.row * SCALE + 5, 2, look.plaque.ink);
   return { out, pic, look };
 }
 // the screen: the top of the picture and the foot bar (LICENCES, BACK)
@@ -205,18 +209,19 @@ for (const id of only) {
     writeFileSync(`${OUT}/room-${id}-${tag}-${won}-whole.png`, png(room.out));
   }
 }
-// the tickets in every home: none, one, five (the top of each room)
+// the tickets: the seven homes with 5, and the caravan with none and with 10, the top of each room
 {
-  const strips = make(3 * 392, only.length * 244 + 4, '#222');
-  only.forEach((id, row) => [0, 1, 5].forEach((count, col) => {
-    const room = renderRoom(id, UP, 4, count);
-    const x = strips.getContext();
-    for (let py = 0; py < 240; py++) for (let px = 0; px < 390; px++) {
+  const tiles = [...LADDER.map((id) => [id, 5]), ['caravan', 0], ['caravan', 1], ['caravan', 10]];
+  const high = 330, strips = make(5 * 392 + 4, 2 * (high + 4), '#222');
+  tiles.forEach(([id, count], index) => {
+    const room = renderRoom(id, UP, 8, count, 8);
+    const x = strips.getContext(), left = 2 + (index % 5) * 392, top = 2 + Math.floor(index / 5) * (high + 4);
+    for (let py = 0; py < high; py++) for (let px = 0; px < 390; px++) {
       const at = (py * room.out.width + px) * 4;
       x.fillStyle = `rgba(${room.out.data[at]},${room.out.data[at + 1]},${room.out.data[at + 2]},1)`;
-      x.fillRect(2 + col * 392 + px, 2 + row * 244 + py, 1, 1);
+      x.fillRect(left + px, top + py, 1, 1);
     }
-  }));
+  });
   writeFileSync(`${OUT}/sheet-tickets.png`, png(strips));
 }
 // the seven rooms in the ladder's order, each with its name, all with the same 8 trophies
