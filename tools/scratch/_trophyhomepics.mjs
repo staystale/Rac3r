@@ -113,7 +113,7 @@ const diffOf = (page, one, two) => page.evaluate(async ([first, second]) => {
 }, [one.toString('base64'), two.toString('base64')]);
 if (want('compare')) for (const count of [0, FULL]) {
   const shots = [];
-  for (const extra of ['', '', '&trophyhome=1']) {
+  for (const extra of ['', '', '&trophyhome=1', '']) {
     const { page, context } = await open(UP, count, extra);
     await page.waitForTimeout(2000);
     // (the strip's clock and the moving scene are cut off: the lower part of the screen, under the strip, is compared)
@@ -122,8 +122,10 @@ if (want('compare')) for (const count of [0, FULL]) {
   }
   const judge = await browser.newContext({ viewport: UP });
   const page = await judge.newPage();
-  console.log('PIXELS (' + count + ' trophies) off against off:', JSON.stringify(await diffOf(page, shots[0], shots[1])));
-  console.log('PIXELS (' + count + ' trophies) off against on :', JSON.stringify(await diffOf(page, shots[0], shots[2])));
+  console.log('PIXELS (' + count + ' trophies) 1st off against 2nd off:', JSON.stringify(await diffOf(page, shots[0], shots[1])));
+  console.log('PIXELS (' + count + ' trophies) on against the 3rd off:', JSON.stringify(await diffOf(page, shots[2], shots[3])));
+  console.log('PIXELS (' + count + ' trophies) 2nd off against on :', JSON.stringify(await diffOf(page, shots[1], shots[2])));
+  console.log('PIXELS (' + count + ' trophies) 1st off against on :', JSON.stringify(await diffOf(page, shots[0], shots[2])));
   await judge.close();
 }
 // MORE at both sizes: the rows and whether they fit; SETTINGS and back; ACCOLADES and back
