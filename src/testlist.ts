@@ -14,6 +14,11 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
+    where: 'Story, GARAGE, PAINT and RIMS',
+    try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',
+    wrong: 'A free respray in Story, a TRY button there, paying for a colour already on the car, '
+      + 'or Test mode asking for money.' },
   { id: 'repladder', added: '2026-12-26', name: 'The slower ladder (?repladder=1)',
     where: 'Story, a fresh career: EVENTS, STREET RACES, HOMES',
     try: 'The ARDS licence opens at 100 rep, bigger events at 350, 500, 600 and up. Do you get '
