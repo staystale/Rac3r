@@ -40,7 +40,7 @@ await page.goto(`${server.url}/?touch=1${LINK}${process.env.REAL ? '&bundle=0&fl
 if (process.env.REAL) {
   // (a page not marked automated waits on the TAP TO START title: tap it, then it goes)
   await page.locator('#bootbar button').click({ timeout: 400000 });
-  await page.waitForFunction(() => !document.getElementById('bootbar'), null, { timeout: 60000 });
+  await page.waitForFunction(() => document.getElementById('bootbar')?.className === 'gone', null, { timeout: 60000 });
 }
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
