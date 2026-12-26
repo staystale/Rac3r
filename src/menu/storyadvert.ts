@@ -9,7 +9,10 @@ import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { CAR_STATS } from '../carstats.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { ROSTER } from '../cars.ts';
-import { CONDITION_SPEC, timeLeftText } from '../story/market.ts';
+import { conditionWord, shownOf, timeLeftText } from '../story/market.ts';
+import { openEventFor } from '../story/suitsevent.ts';
+import { storyStore } from '../story/store.ts';
+import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
 import type { Listing } from '../story/market.ts';
 
@@ -175,19 +178,29 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   addElement(picture, 'span', 'SELLER: ' + listing.seller, 'fseller');
   const price = addElement(facts, 'div', '', 'fprice');
   addElement(price, 'b', pounds(listing.price));
-  const cond = addElement(price, 'span', CONDITION_SPEC[listing.condition].name, 'fcond');
-  cond.style.background = FLOG[listing.condition];
+  const shown = shownOf(listing);
+  const cond = addElement(price, 'span', conditionWord(listing), 'fcond');
+  cond.style.background = FLOG[shown.condition];
   const left = addElement(price, 'span', timeLeftText(listing, nowS), 'fleft');
   addElement(facts, 'span', figuresLine(menu, listing.carId), 'ffig');
   const stock = stockLevels(listing.carId)!;
-  for (const stat of STAT_NAMES) levelRow(facts, stat, listing.levels[stat], stock[stat]);
-  const looks = looksOf(listing.carId, listing.levels);
+  for (const stat of STAT_NAMES) levelRow(facts, stat, shown.levels[stat], stock[stat]);
+  const looks = looksOf(listing.carId, shown.levels);
   const fitted = lookWords(looks, FITTED_WORDS), worn = lookWords(looks, WEAR_WORDS);
   if (fitted.length) addElement(facts, 'span', 'FITTED: ' + fitted.join(' · '), 'ffit');
   if (worn.length) addElement(facts, 'span', 'WEAR: ' + worn.join(' · '), 'fwear');
+  addSuits(facts, listing);
   addElement(card, 'span', 'PASS', 'fstamp pass');
   addElement(card, 'span', 'SAVE', 'fstamp save');
   return { card, left };
+}
+
+/** ?buycars: the open event the car suits, one line (none when it suits none). */
+function addSuits(facts: HTMLElement, listing: Listing): void {
+  const save = storyStore().save;
+  if (!FIX.buycars || !save) return;
+  const event = openEventFor(listing.carId, shownOf(listing).levels, save.licences, save.rep);
+  if (event) addElement(facts, 'span', 'SUITS: ' + event.name.toUpperCase(), 'ffit');
 }
 
 // px: how far a card is dragged sideways to count as a swipe, and how long it flies off for (ms)

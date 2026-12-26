@@ -1,5 +1,6 @@
 // story/market.ts - THE SELLING SITES' MARKET (?flogger; docs/specs/story-requirements.md section
-// 4): ONE system for every site that sells used cars; a site is a row of SITES (its car pool, its
+// 4): ONE system for every place that sells cars, used or new; a place is a row of SITES (its car
+// pool, its
 // condition mix, how many adverts at a time, how long each lasts). Nothing is stored but a seed:
 // each site slot holds one advert after another, every advert's car, condition, spec, price and
 // life drawn from (seed, slot, number), its start the end of the one before - so the same seed and
@@ -13,6 +14,8 @@ import { CAR_VALUES } from '../carvalues.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVEL_MAX, LEVEL_MIN, STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { FIX } from '../core/fixes.ts';
+import { NEW_PRICES, SITES } from './sitedata.ts';
+import type { Site } from './sitedata.ts';
 import { moveMoney } from './bank.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { addOwnedCar } from './save.ts';
@@ -38,27 +41,8 @@ export const CONDITION_SPEC: Record<ConditionId, ConditionSpec> = {
   tidy: { name: 'TIDY', price: [1.15, 1.4], quality: [0, 1] },
 };
 
-/** One selling site. */
-export interface Site {
-  id: string;
-  name: string;
-  count: number;   // adverts up at a time
-  lifeHours: [number, number];   // an advert's shelf life, real hours, low and high
-  weights: Record<ConditionId, number>;   // how often each condition comes up
-  roadMaxUsed: number;   // pounds: the dearest road car (by its USED price) it sells
-  oddRaceChance: number;   // 0-1: an advert is a tired race car (the odd one)
-  oddRaceMaxUsed: number;   // pounds: the dearest race car (USED price) it sells
-  modChance: number;   // 0-1: each stat is fitted one or two levels above stock
-  levelCap: number;   // a fitted stat goes no higher than this level
-  upgradeShare: number;   // the price rises by this share of USED for each level fitted
-}
-
-/** The sites. Flogger: a general marketplace (owner 12-07: road cars, the odd tired race car). */
-export const SITES: Record<string, Site> = {
-  flogger: { id: 'flogger', name: 'FLOGGER', count: 8, lifeHours: [4, 24],
-    weights: { tired: 30, fair: 40, good: 22, tidy: 8 }, roadMaxUsed: 12000, oddRaceChance: 0.1,
-    oddRaceMaxUsed: 20000, modChance: 0.25, levelCap: 5, upgradeShare: 0.05 },
-};
+export { SITES } from './sitedata.ts';
+export type { Site } from './sitedata.ts';
 
 // seconds since 1970: where every slot's chain of adverts starts (any fixed past date will do)
 const EPOCH_S = 1767225600;
@@ -70,7 +54,7 @@ const NOT_SOLD_TYPES = ['Bus', 'Truck'];
 
 /** One advert: a car at a price, its condition and levels, its words and its life. */
 export interface Listing {
-  key: string;   // 'slot.number': what the save keeps
+  key: string;   // 'slot.number' (a site below Flogger: 'site:slot.number'): what the save keeps
   site: string;
   carId: string;
   condition: ConditionId;
@@ -81,7 +65,19 @@ export interface Listing {
   startS: number;   // seconds since 1970
   endS: number;
   fate: 'SOLD' | 'TAKEN DOWN';   // what became of it when it ended
+  // a fibbing advert says the car is better than it is: condition and levels as the advert claims
+  // them (the price is asked for those); condition and levels above are the car's own
+  claim?: { condition: ConditionId; levels: CarLevels };
+  isNew?: boolean;   // a new car from a main dealer
 }
+
+/** What the advert says of the car: its claim when it fibs, else the car's own. */
+export const shownOf = (listing: Listing): { condition: ConditionId; levels: CarLevels } =>
+  listing.claim ?? listing;
+
+/** The condition's word on the advert ("NEW" for a new car). */
+export const conditionWord = (listing: Listing): string => (listing.isNew ? 'NEW'
+  : CONDITION_SPEC[shownOf(listing).condition].name);
 
 const TITLES: Record<ConditionId, string[]> = {
   tired: ['RUNS. PROBABLY.', 'HAS CHARACTER', 'SPARES OR REPAIRS',
@@ -113,20 +109,36 @@ interface Pools { road: string[]; race: string[] }
 
 /** The cars a site may sell: road cars under its price cap, and its odd race cars. */
 function poolsFor(site: Site): Pools {
-  // (every road car is sold, a race car's road twin too - owner 12-22: each on the site it fits)
-  const sold = (carId: string, limit: number): boolean => !!stockLevels(carId)
-    && (CAR_VALUES[carId]?.used ?? Infinity) <= limit
-    && ROSTER.some((row) => row.id === carId);
+  // (every road car is sold, a race car's road twin too - owner 12-22: each on the site it fits;
+  // a main dealer sells only its make's cars that are still made, a typed site only its types)
+  const sold = (carId: string, low: number, limit: number): boolean => {
+    const used = CAR_VALUES[carId]?.used ?? Infinity, row = ROSTER.find((one) => one.id === carId);
+    return !!stockLevels(carId) && used >= low && used <= limit && !!row
+      && (!site.makerId || row.maker === site.makerId)
+      && (!site.isNew || NEW_PRICES[carId] !== undefined);
+  };
   const road: string[] = [], race: string[] = [];
   for (const carClass of CAR_CLASSES) {
-    const isRoad = carClass.family === 'road';
-    if (isRoad && NOT_SOLD_TYPES.includes(carClass.type)) continue;
+    const isRoad = site.types ? site.types.includes(carClass.type) : carClass.family === 'road';
+    if (site.types && !isRoad) continue;
+    if (carClass.family === 'road' && NOT_SOLD_TYPES.includes(carClass.type)) continue;
     const list = isRoad ? road : race;
+    const low = isRoad ? site.roadMinUsed ?? 0 : 0;
     const limit = isRoad ? site.roadMaxUsed : site.oddRaceMaxUsed;
-    for (const carId of carClass.cars) if (sold(carId, limit)) list.push(carId);
+    for (const carId of carClass.cars) if (sold(carId, low, limit)) list.push(carId);
   }
   return { road, race };
 }
+
+/** The cars a site sells (each once): its road list, then its race list. */
+export const poolOfSite = (siteId: string): string[] => {
+  const lists = poolOf(SITES[siteId]);
+  return [...lists.road, ...lists.race];
+};
+
+/** How many adverts a site has up at a time (a new-car dealer: one for each car it sells). */
+export const slotsOf = (site: Site): number => (site.isNew ? poolOf(site).road.length
+  : site.count);
 
 // each site's pools, built once
 const POOLS = new Map<string, Pools>();
@@ -200,9 +212,58 @@ function priceFor(site: Site, carId: string, condition: ConditionId, levels: Car
   const used = CAR_VALUES[carId].used, stock = stockLevels(carId)!;
   const [low, high] = CONDITION_SPEC[condition].price;
   const fitted = STAT_NAMES.reduce((sum, stat) => sum + Math.max(0, levels[stat] - stock[stat]), 0);
-  const raw = used * (low + (high - low) * roll + site.upgradeShare * fitted);
-  const step = used < 3000 ? 10 : used < 10000 ? 50 : 100;
+  const raw = used * (low + (high - low) * roll + site.upgradeShare * fitted) * (site.markup ?? 1);
+  const step = used < 3000 ? 10 : used < 10000 ? 50 : used < 50000 ? 100 : used < 500000 ? 500
+    : 1000;
   return Math.max(step, Math.round(raw / step) * step);
+}
+
+/** The words on a new car's advert. */
+const NEW_TITLES = ['BRAND NEW', 'ZERO MILES', 'STRAIGHT FROM THE FACTORY', 'FULL MAKER WARRANTY'];
+
+/** The advert's key: 'slot.number', with the site before it for every site but Flogger. */
+const keyOf = (site: Site, slot: number, number: number): string =>
+  (site.id === 'flogger' ? '' : site.id + ':') + slot + '.' + number;
+
+/** The order of conditions, worst first (a fib moves up it). */
+const CONDITION_ORDER: ConditionId[] = ['tired', 'fair', 'good', 'tidy'];
+
+/** The share of fibs that claim two conditions better, not one. */
+const BIG_FIB_SHARE = 0.3;
+
+/**
+ * What a fibbing advert claims: a better condition than the car's, with the quality and body the
+ * claim would have (the test drive and the car itself show the truth). Three draws, always.
+ * @param site the site
+ * @param carId the car
+ * @param truth the car's own condition and levels
+ * @param roll draws numbers 0-1
+ * @returns the claim, or undefined when the advert is honest
+ */
+function fibFor(site: Site, carId: string, truth: { condition: ConditionId; levels: CarLevels },
+  roll: () => number): Listing['claim'] {
+  const fibRoll = roll(), bigRoll = roll(), qualityRoll = roll();
+  const rank = CONDITION_ORDER.indexOf(truth.condition);
+  if (fibRoll >= (site.fibChance ?? 0) || rank >= CONDITION_ORDER.length - 1) return undefined;
+  const condition = CONDITION_ORDER[Math.min(CONDITION_ORDER.length - 1,
+    rank + (bigRoll < BIG_FIB_SHARE ? 2 : 1))];
+  const stock = stockLevels(carId)!, [low, high] = CONDITION_SPEC[condition].quality;
+  const levels = { ...truth.levels };
+  levels.quality = Math.min(LEVEL_MAX, Math.max(truth.levels.quality,
+    stock.quality + whole(low, high, qualityRoll)));
+  levels.body = Math.max(truth.levels.body, stock.body);
+  return { condition, levels };
+}
+
+/** One advert of a new-car dealer: its slot's car, at the new price, as it left the factory. */
+function drawNewListing(site: Site, seed: number, slot: number, number: number):
+  Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
+  const roll = lcg(seedOf(seed, slot, number)), cars = poolOf(site).road;
+  const carId = cars[slot % cars.length], [minHours, maxHours] = site.lifeHours;
+  return { key: keyOf(site, slot, number), site: site.id, carId, condition: 'tidy',
+    price: NEW_PRICES[carId], levels: { ...stockLevels(carId)! }, title: pick(NEW_TITLES, roll()),
+    seller: site.name, lifeS: (minHours + (maxHours - minHours) * roll()) * HOUR_S,
+    fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN', isNew: true };
 }
 
 /**
@@ -215,6 +276,7 @@ function priceFor(site: Site, carId: string, condition: ConditionId, levels: Car
  */
 function drawListing(site: Site, seed: number, slot: number, number: number):
   Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
+  if (site.isNew) return drawNewListing(site, seed, slot, number);
   const roll = lcg(seedOf(seed, slot, number)), lists = poolOf(site);
   const isRace = roll() < site.oddRaceChance && lists.race.length > 0;
   const carId = pick(isRace ? lists.race : lists.road, roll());
@@ -227,14 +289,22 @@ function drawListing(site: Site, seed: number, slot: number, number: number):
       break;
     }
   }
-  if (isRace && (condition === 'good' || condition === 'tidy')) condition = 'fair';
-  const levels = levelsFor(site, carId, condition, roll, isRace);
-  const price = priceFor(site, carId, condition, levels, roll());
-  const title = pick(TITLES[condition], roll());
+  const isTiredRace = isRace && !site.anyRaceCondition;
+  if (isTiredRace && (condition === 'good' || condition === 'tidy')) condition = 'fair';
+  const levels = levelsFor(site, carId, condition, roll, isTiredRace);
+  const priceRoll = roll(), titleRoll = roll();
   const [minHours, maxHours] = site.lifeHours;
-  return { key: slot + '.' + number, site: site.id, carId, condition, price, levels, title,
-    seller: pick(SELLERS, roll()), lifeS: (minHours + (maxHours - minHours) * roll()) * HOUR_S,
-    fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN' };
+  const drawn: Omit<Listing, 'startS' | 'endS'> & { lifeS: number } = { key: keyOf(site, slot,
+    number), site: site.id, carId, condition, price: 0, levels, title: '',
+  seller: pick(SELLERS, roll()), lifeS: (minHours + (maxHours - minHours) * roll()) * HOUR_S,
+  fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN' };
+  // (the draws after the fate are for the fib only: a site that does not fib is drawn as ever)
+  const claim = site.fibChance ? fibFor(site, carId, drawn, roll) : undefined;
+  const shown = claim ?? drawn;
+  drawn.price = priceFor(site, carId, shown.condition, shown.levels, priceRoll);
+  drawn.title = pick(TITLES[shown.condition], titleRoll);
+  if (claim) drawn.claim = claim;
+  return drawn;
 }
 
 /** The time a bought advert was sold, by its key (the market's 'key@second' entries). */
@@ -297,21 +367,27 @@ function advertAt(site: Site, market: MarketState, slot: number, nowS: number): 
  */
 export function listingsAt(siteId: string, market: MarketState, nowS: number): Listing[] {
   const site = SITES[siteId];
-  return Array.from({ length: site.count }, (_unused, slot) =>
+  return Array.from({ length: slotsOf(site) }, (_unused, slot) =>
     advertAt(site, market, slot, nowS));
 }
+
+/** @returns the id of the site a key belongs to ('site:slot.number'; plain keys are Flogger's) */
+export const siteOfKey = (key: string): string => (key.includes(':') ? key.split(':')[0]
+  : 'flogger');
 
 /**
  * One advert by its key, wherever it is in its life (a saved advert that has ended shows as such).
  * @param siteId the site's id
  * @param market the market state
- * @param key 'slot.number'
+ * @param key 'slot.number' ('site:slot.number' for a site below Flogger)
  * @returns the advert, or null when the key is not one of the site's
  */
 export function listingByKey(siteId: string, market: MarketState, key: string): Listing | null {
-  const site = SITES[siteId], [slotText, numberText] = key.split('.');
+  const site = SITES[siteId];
+  if (siteOfKey(key) !== siteId) return null;
+  const [slotText, numberText] = key.slice(key.indexOf(':') + 1).split('.');
   const slot = Number(slotText), want = Number(numberText);
-  if (!(slot >= 0 && slot < site.count && want >= 0 && want < MAX_WALK)) return null;
+  if (!(slot >= 0 && slot < slotsOf(site) && want >= 0 && want < MAX_WALK)) return null;
   const { starts } = chainOf(site, market, slot);
   while (starts.length <= want) advertOf(site, market, slot, starts.length - 1);
   const found = advertOf(site, market, slot, want);
@@ -329,11 +405,15 @@ export function marketOf(save: StorySave, seed: number): MarketState {
   return save.market;
 }
 
+// hours: from this long left the words count days (a dealer's adverts last for days)
+const DAYS_FROM_HOURS = 48;
+
 /** @returns the words for the time an advert has left ("5H 20M LEFT", "12M LEFT", "ENDED") */
 export function timeLeftText(listing: Listing, nowS: number): string {
   const minutes = Math.floor((listing.endS - nowS) / 60);
   if (minutes < 1) return listing.fate;
   const hours = Math.floor(minutes / 60);
+  if (hours >= DAYS_FROM_HOURS) return Math.floor(hours / 24) + 'D ' + (hours % 24) + 'H LEFT';
   return (hours ? hours + 'H ' : '') + (minutes % 60) + 'M LEFT';
 }
 
@@ -358,8 +438,9 @@ export function buyListing(save: StorySave, listing: Listing, nowS: number,
   if (save.money < listing.price) return 'money';
   // (the make and model only: the line is cut at 32 characters and sits beside the amount)
   const shortName = carName.split(' ').slice(0, 2).join(' ');
-  const site = SITES[listing.site].name;
-  moveMoney(save, site[0] + site.slice(1).toLowerCase() + ' - ' + shortName, -listing.price);
+  const site = SITES[listing.site], name = site.short
+    ?? site.name[0] + site.name.slice(1).toLowerCase();
+  moveMoney(save, name + ' - ' + shortName, -listing.price);
   addOwnedCar(save, listing.carId, listing.condition, listing.levels);
   save.market.bought = [listing.key + '@' + Math.floor(nowS), ...save.market.bought].slice(0, 60);
   save.market.saved = save.market.saved.filter((key) => key !== listing.key);

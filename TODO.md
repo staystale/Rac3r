@@ -626,6 +626,19 @@ STORY (Story mode with its garage, money, BUY & FIT, "buy what you last tested" 
     classics carry their real appreciated value (car-values.md's used / classic figures), so a
     classic can cost more than it did new. Which cars are still on sale new: car-values.md "Still
     on sale new". Recorded only; not built.
+  - BUY CARS (?buycars=1, needs ?flogger=1; owner 12-26, BUILT, to test on the phone): the home's BUY & SELL row
+    reads BUY CARS and opens the list of places (menu/storyplaces.ts): FLOGGER; cheap dealers DODGY
+    DAVE'S DISCOUNT MOTORS, HONEST RON'S CAR SALES, ARTHUR DALLY MOTORS (used; Dave and Ron fib about the
+    condition: the advert claims a better one, the test drive and the car show the truth); main dealers
+    FJORD MAIN STEALER, VAXHAUL CENTRE, PUGOAT SHOWROOM, CITRONE STEALERSHIP (own make, brand new at the
+    new price, only cars still made: Fjord sells 2 Transits, Pugoat the 208, VAXHAUL and CITRONE sell
+    NOTHING because none of their cars is still made, so their rows are greyed); big dealers ARNOLD
+    CLUNK, EVENS HALFSHORE, MOTOR POINTLESS, SCAR GIANT (better used, dearer, honest); PISSTONHEADS
+    (race cars, tuned cars, dear classics). A row of SITES in story/sitedata.ts each (every number is
+    the owner's to change, new prices in NEW_PRICES), one market (story/market.ts), Flogger's own advert
+    card, buying and TEST DRIVE; the card also says SUITS: an open event the car can enter. SELL YOUR CAR
+    is a row of the list (Flogger's own selling screens). Test: tools/buycarscheck.mjs. Cars sold
+    nowhere: the 4 buses and 4 lorries only.
   - SEVERAL PLACES TO BUY CARS (owner 12-01: "a few places you can buy vehicles, like motorsport
     community selling forums in real life, and dealerships etc."): a DEALERSHIP (new cars, the new
     price), FLOGGER (general used, swiped), a MOTORSPORT CLASSIFIEDS forum (race-prepped / upgraded
