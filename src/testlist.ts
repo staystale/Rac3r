@@ -444,7 +444,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'follow for a whole race, a rival that drives into you.' },
   { id: 'advlessons2', added: '2026-12-26', name: 'The advanced lessons, rebuilt (?advlessons2=1)',
     where: 'Story link + &advlicence=1&advlessons2=1: EVENTS > LICENCES > ADVANCED LICENCE',
-    try: 'Each lesson tells you first, in steps, what to do and how the car should END UP, then '
+    try: 'Get a lesson HALF right on purpose (brake well but do not steer round the cone; slide '
+      + 'for 2 seconds; pull but no gas): the instructor says what was right and the one next '
+      + 'thing, and the sheet names the rule with its figure. Fail the same way twice: other '
+      + 'words. Each lesson tells you first, in steps, how the car should END UP, then '
       + 'the teacher coaches by what the car does. 1 SKID CONTROL: 40 mph, brake AFTER the white '
       + 'line, round the cone, stop short of the barrier, then catch two slides. 2 HANDBRAKE '
       + 'TURNS: in through the gate, spin, out the same gate, left then right, against the '

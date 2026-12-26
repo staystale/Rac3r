@@ -8,7 +8,7 @@ import type { LessonIdea } from './lessonlines.ts';
 /** The ideas the instructor has a line for; each has 2 or 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
   | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'failContact' | 'failCut'
-  | 'failSlow' | 'failCones' | 'failRoad' | 'failReset' | 'cone' | 'passed' | 'holdUp'
+  | 'nearSlow' | 'nearCones' | 'failSlow' | 'failCones' | 'failRoad' | 'failReset' | 'cone' | 'passed' | 'holdUp'
   | AdvancedIdea | LessonIdea;
 
 /** The ideas of the advanced licence's four lessons (?advlicence; missions/advanced.ts). */
@@ -195,6 +195,14 @@ export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
   failRoad: [
     'OFF THE TRACK TOO LONG. TWO SECONDS IS THE LIMIT. LIFT, AND STEER STRAIGHT BACK ON.',
     'OFF THE TRACK OVER TWO SECONDS. BRAKE EARLIER TO STAY ON.'],
+  // part of it is right: the lap just over the time, and one cone left to spare
+  nearSlow: [
+    'SO CLOSE TO THE TIME. GAS SOONER OUT OF EACH CORNER.',
+    'JUST TOO SLOW. NEARLY. BRAKE A TOUCH LATER, SAME LINE.',
+    'JUST OFF THE TIME. FULL GAS ON EVERY STRAIGHT.'],
+  nearCones: [
+    'NO CONES TO SPARE NOW. SLOWER INTO THE CORNERS.',
+    'ONE MORE CONE IS TOO MANY. AIM FOR THE GAPS.'],
   failReset: [
     'YOU USED RESET. NO RESET ON THE TEST. GO AGAIN.',
     'YOU USED RESET. THAT ENDS THE LAP. GO AGAIN.'],

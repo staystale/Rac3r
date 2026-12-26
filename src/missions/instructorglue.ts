@@ -25,6 +25,8 @@ const NEAR_M = 30;
 const OFF_WHEELS = 2;
 // m: how far past the edge an off-road car is taken to be (the logic only asks if it is off)
 const OFF_ASSUMED_M = 1;
+// a clean lap this share over the time to beat, or less, was nearly the one
+const NEAR_TIME_SHARE = 1.03;
 // ms in a second
 const MS_PER_S = 1000;
 
@@ -47,8 +49,15 @@ function nearCars(): NearCar[] {
   return out;
 }
 
+/** @returns whether the last clean lap was only just over the mission's time */
+function isNearTime({ goal }: Mission): boolean {
+  const targetS = goal.kind === 'lap' ? goal.targetS : undefined;
+  return targetS !== undefined && (shared.lapState.lastTime ?? Infinity) <= targetS
+    * NEAR_TIME_SHARE;
+}
+
 /** @returns the sample of the car now (the plan read at its place) */
-function sampleNow(dt: number): CueSample | null {
+function sampleNow(mission: Mission, dt: number): CueSample | null {
   const car = game.car;
   if (!reader) return null;
   const speedMps = Math.hypot(car.vx, car.vy);
@@ -60,7 +69,8 @@ function sampleNow(dt: number): CueSample | null {
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
     offRoadM: offWheels >= OFF_WHEELS ? OFF_ASSUMED_M : 0, plan: reader.at(car.x, car.y),
     cars: nearCars(), isLapStarted: shared.openTrack ? lap >= 2 : started,
-    conesHit: game.coneTally?.hits ?? 0,
+    conesHit: game.coneTally?.hits ?? 0, isNearTime: isNearTime(mission),
+    isLastCone: !!game.coneTally && game.coneTally.hits === game.coneTally.allowed,
     lapsTooSlow: shared.openTrack ? Math.max(0, lap - 2) : 0 };
 }
 
@@ -92,7 +102,7 @@ export function endInstructor(mission: Mission, why: MissionWhy): void {
   if (!mission.lent) return;
   const ideas: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
     slow: 'failSlow', cones: 'failCones', road: 'failRoad', reset: 'failReset' };
-  result = ideas[why] ?? null;
+  result = why === 'slow' && isNearTime(mission) ? 'nearSlow' : ideas[why] ?? null;
 }
 
 /**
@@ -109,7 +119,7 @@ export function stepInstructor(mission: Mission, dt: number, examinerSay: string
   }
   sinceS += dt;
   if (sinceS >= SAMPLE_S) {
-    const sample = sampleNow(sinceS);
+    const sample = sampleNow(mission, sinceS);
     if (sample) instructor.step(sample);
     sinceS = 0;
   }
