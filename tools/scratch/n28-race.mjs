@@ -141,15 +141,17 @@ function race(job) {
   front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
   const tune = { ...rampTune(DIFF, job.rep, seed, 0, true), kinds };
   const [myId, myLevels] = CARS[job.car] ?? [job.car, stockLevels(job.car)];
-  const ids = deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
+  // (FRONTS=1, with CLEAN=1: the field is every model a front runner may be dealt, one driver for all)
+  if (process.env.FRONTS) front.slots = front.quick.map((unused, i) => i);
+  const ids = process.env.FRONTS ? Array.from({ length: event.rivals }, (unused, i) => front.quick[i % front.quick.length]) : deal(event, myId, seed, front), fit = conditionTyreFitter(), all = [], tyresOut = [];
   for (let grid = 0; grid <= event.rivals; grid++) {
     const isMe = grid === slot, i = grid < slot ? grid : grid - 1;
-    if (process.env.SOLO && !isMe) continue;
+    if (process.env.SOLO && !isMe || process.env.FRONTS && (isMe || i >= front.quick.length)) continue;
     const levels = isMe ? myLevels : frontLevelsFor(front, ids[i], seed, i), car = build(isMe ? myId : ids[i], levels, grid + 1);
-    const traits = isMe ? aiTraits(WHO[job.who], 0, 1, PERSONA_SEED, tuneOf(WHO[job.who])) : aiTraits(DIFF, i, event.rivals, seed, tune);
+    const traits = isMe ? aiTraits(WHO[job.who], 0, 1, PERSONA_SEED, tuneOf(WHO[job.who])) : aiTraits(DIFF, process.env.FRONTS ? front.slots[0] : i, event.rivals, seed, process.env.FRONTS ? { ...tune, kinds: tune.kinds.map(() => ({ ceiling: 0 })) } : tune);
     const stock = fittedTyre(ROSTER.find((each) => each.id === String(car.spec.id).split('#')[0])).id;
     applyTyre(car.spec, isMe ? job.tyre : stock);
-    if (!isMe) { fit(car.spec, car.mods, traits.skill, seed + i); }
+    if (!isMe) { fit(car.spec, car.mods, traits.skill, seed + (process.env.FRONTS ? 0 : i)); }
     if (isMe && process.env.WEAR) car.tyreWear = process.env.WEAR.split(',').map(Number);
     const drv = createAIDriver(L.LEVEL, traits);
     if (!isMe) car.mods.power *= drv.traits.power ?? 1;
@@ -232,6 +234,7 @@ function race(job) {
   };
   // (CLEAN=1: every car drives its laps alone, so a lap has no traffic and no hit in it)
   if (isStage || process.env.CLEAN) for (const f of all) run([f]); else run(all);
+  if (process.env.FRONTS) return { ...job, venue, fronts: all.map((f) => [f.laps.length ? +Math.min(...f.laps).toFixed(1) : null, f.id, f.levels ? f.levels.engine + '/' + f.levels.body : '-', f.car.spec.tyre?.id ?? 'pre-spun'].join(' ')).sort((x, y) => parseFloat(x) - parseFloat(y)), ladder: [], place: 0, field: all.length };
   const me = all.find((f) => f.role === 'me'), others = all.filter((f) => f !== me);
   bill(me);
   const place = 1 + others.filter((f) => f.fin !== null && (me.fin === null || f.fin < me.fin)).length;
