@@ -99,6 +99,7 @@ const checks = [
   ["story events", "tools/storyeventscheck.mjs", []],
   // (every Story event has its own trophy with its number: a new event with none fails)
   ["trophy set", "tools/trophycheck.mjs", [], { STORYEVENTS: "1", STORY: "1" }],
+  ["more circuits", "tools/circuitrowscheck.mjs", []],
   ["garage figures", "tools/figurescheck.mjs", []],
   ["spaced dressing", "tools/spaceoutbake.mjs", ["check"]],
 ];

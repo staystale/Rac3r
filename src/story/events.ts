@@ -11,6 +11,7 @@ import { stockLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
 import { payoutOf } from './payout.ts';
+import { MORE_CIRCUITS } from './circuitrows.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
@@ -40,6 +41,10 @@ export interface StoryEvent {
   rep: number;   // the rep it opens at
   roadCars?: string[];   // road cars raced UPGRADED to the bracket's spec (a folk race's field)
   coming?: boolean;   // listed, but no challenge is defined yet (the owner approves each one)
+  // up the ladder (?morecircuits): the mix is dealt without ?eventmix, and a round's laps are set
+  // from the AI's own lap time on each circuit (lapSeconds, by venue): LADDER_ROUND_SECONDS long
+  ladder?: boolean;
+  lapSeconds?: Record<string, number>;
 }
 
 // similar-spec cars race each other (owner 12-24): a bracket's pool keeps the cars whose stock
@@ -52,6 +57,8 @@ export const POOL_SPREAD = 0.2;
 // (both climb evenly with the event's rep rung, from the early career's cheap road cars to the top
 // classes, F1 and the Naffcar ovals, at LONG_REP: longer races in faster cars)
 const ROUND_SECONDS = 210, ROUND_SECONDS_TOP = 480, LONG_REP = 800;
+// a ladder round lasts about this long at the AI's own pace (owner 12-25: about 8 minutes)
+export const LADDER_ROUND_SECONDS = 480;
 const ROUND_SPEED_METRES_PER_SECOND = 22, ROUND_SPEED_TOP = 45;
 // at least 3 laps, 2 only where the lap is longer than LONG_LAP_M
 const LAPS_MIN = 3, LAPS_MIN_LONG = 2, LONG_LAP_M = 2500, LAPS_MAX = 30;
@@ -78,7 +85,7 @@ const mix = (base: DriverKind, ...extra: [DriverKind, number][]): DriverMix => (
 const times = (venue: string, count: number): string[] => Array(count).fill(venue);
 
 /** The first event list (steps 2-4 of the plan). */
-export const EVENTS: StoryEvent[] = [
+const FIRST_EVENTS: StoryEvent[] = [
   { id: 'trackday', name: 'TRACK DAY', mood: 'ANY CAR, ANY OPEN TRACK, NO PRESSURE',
     kind: 'trackday', venues: [], bands: [], rivals: 0, mix: mix('LOCALS'),
     licence: 'driving', rep: RUNG_START },
@@ -151,6 +158,10 @@ export const EVENTS: StoryEvent[] = [
     rep: RUNG_ARDS },
 ];
 
+/** The events: the first list, and with ?morecircuits the rows of circuitrows.ts too. */
+export const EVENTS: StoryEvent[] = FIX.morecircuits ? [...FIRST_EVENTS, ...MORE_CIRCUITS]
+  : FIRST_EVENTS;
+
 /**
  * The classes of an event's bracket.
  * @param event the event
@@ -207,10 +218,59 @@ export function poolOf(event: StoryEvent): string[] {
  * @returns true when it does
  */
 export function fitsEvent(event: StoryEvent, carId: string, levels: CarLevels): boolean {
+  return fitsBracket(event, carId, levels) && !limitReasonOf(event, carId, levels);
+}
+
+/**
+ * Whether a car at its levels is in an event's bracket (fitsEvent without the ?eventlimit limit).
+ * @param event the event
+ * @param carId the car's model
+ * @param levels its levels
+ * @returns true when its class is one of the bracket's or it meets the road-car series' spec
+ */
+export function fitsBracket(event: StoryEvent, carId: string, levels: CarLevels): boolean {
   const own = racingClassOf(carId, levels);
   if (own && event.bands.includes(bandKeyOf(own))) return true;
   return !!event.roadCars && bandClassesOf(event).some((each) =>
     meetsSeriesSpec(carId, levels, each));
+}
+
+// the limits of ?eventlimit, worked out once per event
+const LIMITS = new Map<string, Record<'engine' | 'body', number> | null>();
+
+/**
+ * An event's limit on the player's ENGINE and BODY (?eventlimit): specOf's top, never under the
+ * strongest STOCK car of the whole bracket (the spread rule can leave a strong car out of the
+ * pool, and it must never be shut out of its own event).
+ * @param event the event
+ * @returns the highest level each stat may be at, or null for an event with no such rule
+ */
+export function limitOf(event: StoryEvent): Record<'engine' | 'body', number> | null {
+  if (LIMITS.has(event.id)) return LIMITS.get(event.id) ?? null;
+  const rule = specOf(event);
+  const stocks = rawPoolOf(event).map((carId) => stockLevels(roadIdOf(carId)))
+    .filter((levels) => !!levels);
+  const top = (stat: 'engine' | 'body'): number => Math.max(rule ? rule[stat].top : 0,
+    ...stocks.map((levels) => levels![stat]));
+  const limit = rule ? { engine: top('engine'), body: top('body') } : null;
+  LIMITS.set(event.id, limit);
+  return limit;
+}
+
+/** The words a card gives a car over its event's limit. */
+export const OVER_LIMIT_WORDS = 'TOO FAST FOR THIS ONE';
+
+/**
+ * Why a car is over an event's limit (?eventlimit).
+ * @param event the event
+ * @param carId the car's model
+ * @param levels its levels
+ * @returns OVER_LIMIT_WORDS when its ENGINE or BODY is above the limit, else ''
+ */
+export function limitReasonOf(event: StoryEvent, carId: string, levels: CarLevels): string {
+  const limit = FIX.eventlimit ? limitOf(event) : null;
+  return limit && (levels.engine > limit.engine || levels.body > limit.body)
+    ? OVER_LIMIT_WORDS : '';
 }
 
 // a band's engine size in a label: "up to 1.2 L", "1.3-1.4 L", "over 2.0 L"
@@ -260,6 +320,9 @@ export function bracketWords(event: StoryEvent): string {
  */
 export function lapsOf(event: StoryEvent, venueId: string): number {
   if (event.kind === 'hill' || event.kind === 'rally') return 1;
+  const aiLap = event.lapSeconds?.[venueId];
+  if (aiLap) return Math.max(LAPS_MIN_LONG, Math.min(LAPS_MAX, Math.round(LADDER_ROUND_SECONDS
+    / aiLap)));
   const length = LAP_METRES[venueId];
   if (!length) return 1;
   const climbed = Math.min(1, event.rep / LONG_REP);

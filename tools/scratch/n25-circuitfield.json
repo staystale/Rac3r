@@ -1,0 +1,611 @@
+{
+ "torque-and-tears-trophy|malarkey-oval": {
+  "car": "doge-challenga383",
+  "n": 3,
+  "rep": 300,
+  "ladder": {
+   "medLap": 39.53611111113165,
+   "best": 38.48333333335321,
+   "contactPerCar": 63.77777777777778,
+   "passes": 4.333333333333333,
+   "incidents": 1.6666666666666667,
+   "raceS": 128.75000000004465
+  },
+  "full": {
+   "medLap": 32.558333333345615,
+   "best": 32.041666666678516,
+   "contactPerCar": 52.22222222222223,
+   "passes": 1.6666666666666667,
+   "incidents": 1.3333333333333333,
+   "raceS": 110.78055555558979
+  },
+  "rep20": {
+   "medLap": 43.30555555557777,
+   "best": 41.74166666668645,
+   "contactPerCar": 31.777777777777775,
+   "passes": 2.3333333333333335,
+   "incidents": 1.6666666666666667,
+   "raceS": 137.4972222222615
+  }
+ },
+ "torque-and-tears-trophy|dongington": {
+  "car": "doge-challenga383",
+  "n": 3,
+  "rep": 300,
+  "ladder": {
+   "medLap": 111.83611111102952,
+   "best": 107.35555555546621,
+   "contactPerCar": 84.8888888888889,
+   "passes": 4.333333333333333,
+   "incidents": 6.666666666666667,
+   "raceS": 369.16666666649525
+  },
+  "full": {
+   "medLap": 93.44444444437069,
+   "best": 92.05555555551655,
+   "contactPerCar": 8.666666666666666,
+   "passes": 1.6666666666666667,
+   "incidents": 4,
+   "raceS": 294.6555555554519
+  },
+  "rep20": {
+   "medLap": 123.6305555554441,
+   "best": 115.79722222211853,
+   "contactPerCar": 53.55555555555555,
+   "passes": 9,
+   "incidents": 6.666666666666667,
+   "raceS": 378.8361111109309
+  }
+ },
+ "torque-and-tears-trophy|sillystone-national": {
+  "car": "doge-challenga383",
+  "n": 3,
+  "rep": 300,
+  "ladder": {
+   "medLap": 63.63611111111474,
+   "best": 61.550000000012055,
+   "contactPerCar": 24.666666666666668,
+   "passes": 3.3333333333333335,
+   "incidents": 0.6666666666666666,
+   "raceS": 200.9472222222038
+  },
+  "full": {
+   "medLap": 54.22777777776827,
+   "best": 53.48888888887826,
+   "contactPerCar": 21.333333333333332,
+   "passes": 1.3333333333333333,
+   "incidents": 1.6666666666666667,
+   "raceS": 177.25833333333648
+  },
+  "rep20": {
+   "medLap": 69.44166666666378,
+   "best": 67.20277777774612,
+   "contactPerCar": 24.222222222222218,
+   "passes": 2.6666666666666665,
+   "incidents": 1,
+   "raceS": 221.20277777774095
+  }
+ },
+ "torque-and-tears-trophy|brands-snatch": {
+  "car": "doge-challenga383",
+  "n": 3,
+  "rep": 300,
+  "ladder": {
+   "medLap": 105.80277777769622,
+   "best": 103.51388888881856,
+   "contactPerCar": 28.888888888888886,
+   "passes": 4.333333333333333,
+   "incidents": 4.666666666666667,
+   "raceS": 346.31111111096044
+  },
+  "full": {
+   "medLap": 89.12499999995445,
+   "best": 87.92222222217471,
+   "contactPerCar": 17.333333333333332,
+   "passes": 1.6666666666666667,
+   "incidents": 0.3333333333333333,
+   "raceS": 278.2583333332446
+  },
+  "rep20": {
+   "medLap": 119.21111111100656,
+   "best": 112.33611111101932,
+   "contactPerCar": 29.777777777777782,
+   "passes": 5.666666666666667,
+   "incidents": 6,
+   "raceS": 374.91666666649
+  }
+ },
+ "big-badge-brawl|oultonpork": {
+  "car": "fjord-rs200",
+  "n": 8,
+  "rep": 300,
+  "ladder": {
+   "medLap": 103.5999999999164,
+   "best": 100.66388888880931,
+   "contactPerCar": 111.16666666666667,
+   "passes": 32.666666666666664,
+   "incidents": 12.666666666666666,
+   "raceS": 370.5944444442717
+  },
+  "full": {
+   "medLap": 90.38055555550885,
+   "best": 88.63611111106165,
+   "contactPerCar": 52.5,
+   "passes": 27,
+   "incidents": 6.333333333333333,
+   "raceS": 292.09999999989867
+  },
+  "rep20": {
+   "medLap": 112.5166666665708,
+   "best": 108.52777777767908,
+   "contactPerCar": 139,
+   "passes": 38.333333333333336,
+   "incidents": 13,
+   "raceS": 363.1416666665007
+  }
+ },
+ "big-badge-brawl|snotterton": {
+  "car": "fjord-rs200",
+  "n": 8,
+  "rep": 300,
+  "ladder": {
+   "medLap": 116.55555555544954,
+   "best": 113.14722222211931,
+   "contactPerCar": 140.08333333333334,
+   "passes": 31.333333333333332,
+   "incidents": 9.333333333333334,
+   "raceS": 378.3166666664869
+  },
+  "full": {
+   "medLap": 101.57222222213993,
+   "best": 99.27499999992354,
+   "contactPerCar": 41.583333333333336,
+   "passes": 19,
+   "incidents": 5.333333333333333,
+   "raceS": 330.0805555554197
+  },
+  "rep20": {
+   "medLap": 126.27777777766293,
+   "best": 122.03888888877789,
+   "contactPerCar": 117.16666666666667,
+   "passes": 35,
+   "incidents": 11,
+   "raceS": 398.4333333331353
+  }
+ },
+ "big-badge-brawl|goodwoody": {
+  "car": "fjord-rs200",
+  "n": 8,
+  "rep": 300,
+  "ladder": {
+   "medLap": 74.51944444443187,
+   "best": 72.96944444437808,
+   "contactPerCar": 87.41666666666667,
+   "passes": 20.333333333333332,
+   "incidents": 14.666666666666666,
+   "raceS": 264.4138888888128
+  },
+  "full": {
+   "medLap": 64.97222222219334,
+   "best": 63.48888888889735,
+   "contactPerCar": 37.5,
+   "passes": 17,
+   "incidents": 6,
+   "raceS": 209.14444444441855
+  },
+  "rep20": {
+   "medLap": 80.93333333328232,
+   "best": 79.02499999999564,
+   "contactPerCar": 94.25,
+   "passes": 24.333333333333332,
+   "incidents": 10.666666666666666,
+   "raceS": 261.3722222221488
+  }
+ },
+ "big-badge-brawl|thruston": {
+  "car": "fjord-rs200",
+  "n": 8,
+  "rep": 300,
+  "ladder": {
+   "medLap": 79.45277777773185,
+   "best": 77.3249999999486,
+   "contactPerCar": 86.58333333333333,
+   "passes": 33.666666666666664,
+   "incidents": 8,
+   "raceS": 267.352777777699
+  },
+  "full": {
+   "medLap": 67.56666666663223,
+   "best": 66.59722222221788,
+   "contactPerCar": 56.833333333333336,
+   "passes": 11.666666666666666,
+   "incidents": 2.6666666666666665,
+   "raceS": 218.47499999996566
+  },
+  "rep20": {
+   "medLap": 87.30277777772231,
+   "best": 84.27499999995304,
+   "contactPerCar": 106.16666666666667,
+   "passes": 36.666666666666664,
+   "incidents": 18,
+   "raceS": 299.62222222211403
+  }
+ },
+ "featherweight-frenzy|castle-cum": {
+  "car": "aerial-atomm",
+  "n": 3,
+  "rep": 400,
+  "ladder": {
+   "medLap": 62.01666666661318,
+   "best": 60.75555555556803,
+   "contactPerCar": 50.88888888888889,
+   "passes": 3,
+   "incidents": 2,
+   "raceS": 201.99166666664732
+  },
+  "full": {
+   "medLap": 53.84722222221799,
+   "best": 52.98611111111074,
+   "contactPerCar": 24.444444444444443,
+   "passes": 2,
+   "incidents": 1.3333333333333333,
+   "raceS": 169.70833333334332
+  },
+  "rep20": {
+   "medLap": 69.54722222215896,
+   "best": 67.69166666666959,
+   "contactPerCar": 10.222222222222221,
+   "passes": 0.6666666666666666,
+   "incidents": 0,
+   "raceS": 214.12499999996962
+  }
+ },
+ "featherweight-frenzy|anglesleazy-coastal": {
+  "car": "aerial-atomm",
+  "n": 3,
+  "rep": 400,
+  "ladder": {
+   "medLap": 67.075000000003,
+   "best": 50.70555555552044,
+   "contactPerCar": 47.555555555555564,
+   "passes": 3.3333333333333335,
+   "incidents": 4,
+   "raceS": 223.2333333332946
+  },
+  "full": {
+   "medLap": 58.377777777731296,
+   "best": 57.713888888874685,
+   "contactPerCar": 38.888888888888886,
+   "passes": 1,
+   "incidents": 1,
+   "raceS": 183.63888888888619
+  },
+  "rep20": {
+   "medLap": 76.27777777770841,
+   "best": 73.3027777777671,
+   "contactPerCar": 57.77777777777777,
+   "passes": 5.333333333333333,
+   "incidents": 2.3333333333333335,
+   "raceS": 250.6138888888253
+  }
+ },
+ "featherweight-frenzy|thruston": {
+  "car": "aerial-atomm",
+  "n": 3,
+  "rep": 400,
+  "ladder": {
+   "medLap": 73.63333333335264,
+   "best": 72.674999999985,
+   "contactPerCar": 57.77777777777778,
+   "passes": 3.3333333333333335,
+   "incidents": 0.6666666666666666,
+   "raceS": 229.5805555555111
+  },
+  "full": {
+   "medLap": 63.44722222216452,
+   "best": 62.44444444442189,
+   "contactPerCar": 36.44444444444445,
+   "passes": 2.3333333333333335,
+   "incidents": 0.6666666666666666,
+   "raceS": 198.15555555553965
+  },
+  "rep20": {
+   "medLap": 83.81111111105879,
+   "best": 81.23611111105747,
+   "contactPerCar": 70.66666666666667,
+   "passes": 6.666666666666667,
+   "incidents": 2.6666666666666665,
+   "raceS": 260.4222222221497
+  }
+ },
+ "featherweight-frenzy|goodwoody": {
+  "car": "aerial-atomm",
+  "n": 3,
+  "rep": 400,
+  "ladder": {
+   "medLap": 68.11388888882693,
+   "best": 67.18888888889127,
+   "contactPerCar": 24,
+   "passes": 3,
+   "incidents": 1.6666666666666667,
+   "raceS": 216.88055555552265
+  },
+  "full": {
+   "medLap": 59.1388888889031,
+   "best": 58.447222222205745,
+   "contactPerCar": 1.3333333333333333,
+   "passes": 0.6666666666666666,
+   "incidents": 2,
+   "raceS": 193.03888888887764
+  },
+  "rep20": {
+   "medLap": 78.30277777775667,
+   "best": 75.96111111104203,
+   "contactPerCar": 42.888888888888886,
+   "passes": 4.666666666666667,
+   "incidents": 3.3333333333333335,
+   "raceS": 241.16944444438946
+  }
+ },
+ "second-mortgage-series|snotterton": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 500,
+  "ladder": {
+   "medLap": 101.59999999991747,
+   "best": 100.0333333332505,
+   "contactPerCar": 92,
+   "passes": 10.333333333333334,
+   "incidents": 3.3333333333333335,
+   "raceS": 327.6722222220885
+  },
+  "full": {
+   "medLap": 92.30833333327256,
+   "best": 91.05277777769497,
+   "contactPerCar": 47,
+   "passes": 5.333333333333333,
+   "incidents": 1.3333333333333333,
+   "raceS": 296.39166666656143
+  },
+  "rep20": {
+   "medLap": 116.7861111110055,
+   "best": 113.63611111100845,
+   "contactPerCar": 146.44444444444446,
+   "passes": 21.666666666666668,
+   "incidents": 7,
+   "raceS": 369.0444444442731
+  }
+ },
+ "second-mortgage-series|sillystone": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 500,
+  "ladder": {
+   "medLap": 120.65277777767086,
+   "best": 118.58888888878103,
+   "contactPerCar": 108.8888888888889,
+   "passes": 14.333333333333334,
+   "incidents": 2,
+   "raceS": 372.76388888871423
+  },
+  "full": {
+   "medLap": 108.30277777769255,
+   "best": 107.1416666665752,
+   "contactPerCar": 79.55555555555556,
+   "passes": 12.333333333333334,
+   "incidents": 3.3333333333333335,
+   "raceS": 342.8805555554081
+  },
+  "rep20": {
+   "medLap": 137.54722222209713,
+   "best": 133.7111111109895,
+   "contactPerCar": 84.66666666666667,
+   "passes": 17.666666666666668,
+   "incidents": 8,
+   "raceS": 432.5722222219931
+  }
+ },
+ "second-mortgage-series|oultonpork": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 500,
+  "ladder": {
+   "medLap": 90.26944444439664,
+   "best": 88.31666666660362,
+   "contactPerCar": 136.77777777777777,
+   "passes": 13.666666666666666,
+   "incidents": 2.3333333333333335,
+   "raceS": 297.4777777776715
+  },
+  "full": {
+   "medLap": 82.39722222214728,
+   "best": 80.89722222214864,
+   "contactPerCar": 57.44444444444445,
+   "passes": 6.666666666666667,
+   "incidents": 1.6666666666666667,
+   "raceS": 257.83333333326317
+  },
+  "rep20": {
+   "medLap": 102.96666666658625,
+   "best": 100.17499999992823,
+   "contactPerCar": 137.55555555555557,
+   "passes": 23.333333333333332,
+   "incidents": 11,
+   "raceS": 349.45833333317984
+  }
+ },
+ "second-mortgage-series|dongington": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 500,
+  "ladder": {
+   "medLap": 86.52777777774075,
+   "best": 85.1694444443881,
+   "contactPerCar": 93.22222222222221,
+   "passes": 11.333333333333334,
+   "incidents": 3,
+   "raceS": 270.9499999999179
+  },
+  "full": {
+   "medLap": 78.74166666664195,
+   "best": 77.59444444437388,
+   "contactPerCar": 63.111111111111114,
+   "passes": 8,
+   "incidents": 4.333333333333333,
+   "raceS": 258.53333333326253
+  },
+  "rep20": {
+   "medLap": 98.32222222214314,
+   "best": 96.69166666659947,
+   "contactPerCar": 121,
+   "passes": 18.666666666666668,
+   "incidents": 5,
+   "raceS": 309.9083333332158
+  }
+ },
+ "second-mortgage-series|brands-snatch": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 500,
+  "ladder": {
+   "medLap": 82.7222222221904,
+   "best": 80.60833333326002,
+   "contactPerCar": 93.44444444444444,
+   "passes": 12,
+   "incidents": 3.6666666666666665,
+   "raceS": 262.28888888881465
+  },
+  "full": {
+   "medLap": 74.98888888887146,
+   "best": 74.20833333326584,
+   "contactPerCar": 66.44444444444444,
+   "passes": 6,
+   "incidents": 0.6666666666666666,
+   "raceS": 236.89999999994885
+  },
+  "rep20": {
+   "medLap": 95.12222222214787,
+   "best": 92.11111111103726,
+   "contactPerCar": 106.33333333333333,
+   "passes": 21.333333333333332,
+   "incidents": 5.333333333333333,
+   "raceS": 298.0638888887822
+  }
+ },
+ "third-mortgage-world-tour|spa": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 800,
+  "ladder": {
+   "medLap": 123.07222222211101,
+   "best": 121.10555555544893,
+   "contactPerCar": 55.55555555555555,
+   "passes": 4,
+   "incidents": 1.3333333333333333,
+   "raceS": 379.91666666648547
+  },
+  "full": {
+   "medLap": 118.21944444433693,
+   "best": 116.48333333323392,
+   "contactPerCar": 79.8888888888889,
+   "passes": 8,
+   "incidents": 2,
+   "raceS": 371.59722222204863
+  },
+  "rep20": {
+   "medLap": 148.7166666665314,
+   "best": 145.42222222208997,
+   "contactPerCar": 121.22222222222221,
+   "passes": 18.333333333333332,
+   "incidents": 6.666666666666667,
+   "raceS": 471.13055555529144
+  }
+ },
+ "third-mortgage-world-tour|monza": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 800,
+  "ladder": {
+   "medLap": 94.152777777709,
+   "best": 92.18055555548739,
+   "contactPerCar": 66.22222222222221,
+   "passes": 7,
+   "incidents": 1,
+   "raceS": 295.6333333332288
+  },
+  "full": {
+   "medLap": 91.46666666661723,
+   "best": 89.54999999995408,
+   "contactPerCar": 51.666666666666664,
+   "passes": 4.666666666666667,
+   "incidents": 0.6666666666666666,
+   "raceS": 287.486111111014
+  },
+  "rep20": {
+   "medLap": 112.16388888879275,
+   "best": 108.57499999990667,
+   "contactPerCar": 88.66666666666667,
+   "passes": 22,
+   "incidents": 2.6666666666666665,
+   "raceS": 348.2055555554032
+  }
+ },
+ "third-mortgage-world-tour|suzuka": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 800,
+  "ladder": {
+   "medLap": 109.92777777768204,
+   "best": 108.13888888879946,
+   "contactPerCar": 101.22222222222221,
+   "passes": 15.666666666666666,
+   "incidents": 4.333333333333333,
+   "raceS": 350.49166666651223
+  },
+  "full": {
+   "medLap": 105.68611111103485,
+   "best": 104.21111111102573,
+   "contactPerCar": 55.888888888888886,
+   "passes": 6.333333333333333,
+   "incidents": 1.3333333333333333,
+   "raceS": 331.83055555541813
+  },
+  "rep20": {
+   "medLap": 135.89722222209863,
+   "best": 131.79999999988013,
+   "contactPerCar": 126.88888888888887,
+   "passes": 28.666666666666668,
+   "incidents": 9,
+   "raceS": 432.46944444421547
+  }
+ },
+ "third-mortgage-world-tour|hockenheim": {
+  "car": "aston-vantage",
+  "n": 6,
+  "rep": 800,
+  "ladder": {
+   "medLap": 90.77222222215543,
+   "best": 88.8555555555236,
+   "contactPerCar": 71.33333333333333,
+   "passes": 10.666666666666666,
+   "incidents": 1.6666666666666667,
+   "raceS": 290.37499999990024
+  },
+  "full": {
+   "medLap": 88.41111111104816,
+   "best": 87.40555555549658,
+   "contactPerCar": 49.22222222222222,
+   "passes": 4.333333333333333,
+   "incidents": 1,
+   "raceS": 280.48333333324257
+  },
+  "rep20": {
+   "medLap": 110.34722222212186,
+   "best": 106.00833333325659,
+   "contactPerCar": 72.22222222222221,
+   "passes": 18,
+   "incidents": 2.6666666666666665,
+   "raceS": 351.1472222220672
+  }
+ }
+}

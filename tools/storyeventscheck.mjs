@@ -78,7 +78,9 @@ const shallow = rows.filter((row) => row.pool - 1 < row.rivals);
 check('pool - 1 >= rivals (own model excluded)', !shallow.length,
   shallow.map((row) => row.id + ' ' + row.pool + '/' + row.rivals).join(' '));
 // the spread rule leaves 6 cars in hilltop-hustle (Sports up to 2.0 L): a flagged exception
-const GRID_EXCEPTIONS = ['hilltop-hustle'];
+// (and the small grids of ?morecircuits: the 5 City cars, the 4 Muscle cars, the 4 Lightweights)
+const GRID_EXCEPTIONS = ['hilltop-hustle', 'tinned-sardine-trophy', 'torque-and-tears-trophy',
+  'featherweight-frenzy'];
 const odd = rows.filter((row) => row.rivals + 1 < 7 || row.rivals + 1 > 20);
 check('grids of 7-20 (flagged exceptions only)', odd.every((row) => GRID_EXCEPTIONS.includes(
   row.id)), 'exceptions: ' + odd.map((row) => row.id).join(' '));
@@ -147,8 +149,9 @@ const unruled = CAR_CLASSES.filter((carClass) => !L.CLASS_RUNGS.some(([family, t
 check('every class has a rung', !unruled.length, unruled.map(classLabel).join(' '));
 check('a class opens on a rung', CAR_CLASSES.every((carClass) => reps.includes(
   L.classRepOf(carClass))));
-check('laps are 1-10 and money is whole and rising with the field', E.EVENTS.every((each) =>
-  each.venues.every((id) => E.lapsOf(each, id) >= 1 && E.lapsOf(each, id) <= 10)
+// (up to 12: a ladder round on the 40-second Malarkey oval is 12 laps of about eight minutes)
+check('laps are 1-12 and money is whole and rising with the field', E.EVENTS.every((each) =>
+  each.venues.every((id) => E.lapsOf(each, id) >= 1 && E.lapsOf(each, id) <= 12)
   && (!each.rivals || E.eventMoney(each, 0).pay.ladder[0] > 0)));
 console.log('     laps: ' + E.EVENTS.filter((each) => each.kind === 'circuit').map((each) =>
   each.id + ' ' + E.lapsOf(each, each.venues[0])).join(', '));

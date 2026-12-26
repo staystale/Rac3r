@@ -607,6 +607,15 @@ export const FIX = {
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
   evlaps: numberAtLoad('evlaps'),
+  // ?morecircuits=1 (needs ?storyevents=1; owner 12-25, docs/specs/circuit-championships.md): ten
+  // more road-car circuit championships for the lower end and five up the ladder (rep 300 to 800,
+  // greyed until then: small grids, rougher and faster drivers whose mix is dealt without
+  // ?eventmix, rounds of about eight minutes); story/circuitrows.ts holds the rows
+  morecircuits: atLoad('morecircuits') && atLoad('storyevents'),
+  // ?eventlimit=1 (needs ?storyevents=1; owner 12-24: "a level or two above the rivals"):
+  // a car whose ENGINE or BODY is above its event's limit (story/events.ts limitOf) does not fit it
+  // (TOO FAST FOR THIS ONE); off, only the class decides
+  eventlimit: atLoad('eventlimit') && atLoad('storyevents'),
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),

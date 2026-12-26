@@ -273,6 +273,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'after a failed lap. Gone after a read.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
+  { id: 'morecircuits', added: '2026-12-26', name: 'More circuit championships, upgrade limit',
+    where: 'Story link + &storyevents=1&morecircuits=1&eventlimit=1&ards=1: EVENTS, CIRCUITS',
+    try: 'Ten new championships (rep 20-300), five greyed ones up the ladder (300-800: '
+      + 'small, rough, quick, rounds about eight minutes). A car upgraded past an event\'s '
+      + 'limit says TOO FAST FOR THIS ONE; a stock car always starts.',
+    wrong: 'The same car twice in a field, a ladder event open under its rep, a stock car refused, '
+      + 'anything different without the switches.' },
   { id: 'frontrunners', added: '2026-12-26', name: 'A harder start (?frontrunners=1)',
     where: 'Story link, a fresh story: any race in EVENTS',
     try: 'A few rivals round you on the grid are quick, in cars at the event\'s limit. In a '
