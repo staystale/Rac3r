@@ -44,10 +44,10 @@ export const FRONT_STEPS: [number, number][] = [[0, 0], [100, 0], [400, 0], [700
  * @returns the values at that rep
  */
 function lineAt(table: number[][], rep: number): number[] {
-  const at = Math.min(table[table.length - 1][0], Math.max(0, rep));
-  const index = Math.max(1, table.findIndex((row) => at <= row[0]));
+  const clamped = Math.min(table[table.length - 1][0], Math.max(0, rep));
+  const index = Math.max(1, table.findIndex((row) => clamped <= row[0]));
   const low = table[index - 1], high = table[index];
-  const along = high[0] > low[0] ? (at - low[0]) / (high[0] - low[0]) : 1;
+  const along = high[0] > low[0] ? (clamped - low[0]) / (high[0] - low[0]) : 1;
   return low.slice(1).map((value, i) => value + (high[i + 1] - value) * along);
 }
 
@@ -108,7 +108,8 @@ export function kindsByRep(event: StoryEvent, rep: number, seed: number): Driver
     .filter((place) => place >= 0);
   const wanted = sharesAt(rep).map((share) => share * open.length);
   const counts = wanted.map(Math.floor);
-  const order = wanted.map((value, i) => [value - counts[i], i]).sort((one, two) => two[0] - one[0]);
+  const order = wanted.map((value, i) => [value - counts[i], i])
+    .sort((one, two) => two[0] - one[0]);
   for (let left = open.length - counts.reduce((sum, each) => sum + each, 0), i = 0; left > 0;
     left--, i++) counts[order[i % order.length][1]]++;
   let state = (Math.floor(seed) * 69621 + 5) % 2147483647 || 1;
