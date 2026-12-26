@@ -112,8 +112,16 @@ try {
   const start = await read(page);
   // flick: the wheel scrolls it, nothing is picked
   const cdp = await context.newCDPSession(page);
-  await cdp.send('Input.synthesizeScrollGesture', { x: width / 2, y: height / 2, yDistance: -420,
-    gestureSourceType: 'touch', speed: 900 });
+  // a real finger drag up the floor: touch down, many small moves, touch up
+  const from = height * 0.62, step = (height * 0.5) / 12;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart',
+    touchPoints: [{ x: width / 2, y: from }] });
+  for (let move = 1; move <= 12; move++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove',
+      touchPoints: [{ x: width / 2, y: from - step * move }] });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(1200);
   const flicked = await read(page);
   say('scrollTop after flick', await page.evaluate(() => document.querySelector('.whbox').scrollTop));

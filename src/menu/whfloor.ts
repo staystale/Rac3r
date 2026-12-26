@@ -264,11 +264,7 @@ function scrollToArt(state: FloorState, art: number): void {
 
 /** @returns the layout's bay at this art row of the view's top */
 function bayAt(state: FloorState): string {
-  const { box, scale } = state;
-  // (at the very bottom the last bay cannot reach the top: the bottom of the view counts)
-  const isEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
-  const probe = isEnd ? (box.scrollTop + box.clientHeight) / scale.cssPerArt - 30
-    : (box.scrollTop + box.clientHeight * 0.3) / scale.cssPerArt;
+  const probe = (state.box.scrollTop + state.box.clientHeight * 0.3) / state.scale.cssPerArt;
   let found = BAYS[0].id, best = -1;
   for (const bay of state.floor.bays) {
     if (bay.y - 4 <= probe && bay.y > best) {
@@ -341,8 +337,12 @@ export function createFloor(host: HTMLElement, model: () => FloorModel,
     },
     bayInView: () => bayAt(state),
     baysInView() {
-      const first = state.floor.bays.find((bay) => bay.def.id === bayAt(state))!;
-      return state.floor.bays.filter((bay) => bay.y === first.y).map((bay) => bay.def.id);
+      const rows = [state.floor.bays.find((bay) => bay.def.id === bayAt(state))!.y];
+      // (at the very bottom the last bays cannot reach the top: they count as in view)
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) {
+        rows.push(state.floor.bays[state.floor.bays.length - 1].y);
+      }
+      return state.floor.bays.filter((bay) => rows.includes(bay.y)).map((bay) => bay.def.id);
     },
     spotOf(pick) {
       const spot = standingOf(state.floor, pick);
