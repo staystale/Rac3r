@@ -60,7 +60,7 @@ export function licencesHeld(save: StorySave | null): { held: number; of: number
  */
 function addLicenceRow(menu: Menu, panel: HTMLElement, row: { name: string; note: string;
   open: () => void }, isHeld: boolean, kind: LicenceKind, locked = ''): void {
-  const button = rowButton(menu, panel, row.name + (isHeld ? ' \u2713' : ''), row.note, row.open,
+  const button = rowButton(menu, panel, row.name, row.note, row.open,
     isHeld ? 'cat passed' : 'cat', locked);
   if (isHeld) addLicenceSymbol(button, kind, SYMBOL_SCALE);
 }
@@ -75,21 +75,20 @@ export function showLicenceHub(menu: Menu, ways: HomeWays): void {
   const save = storyStore().save!;
   const open = (kind: LicenceKind) => () => showLicenceSub(menu, ways, kind);
   addElement(panel, 'h2', 'LICENCES');
-  addElement(panel, 'div', 'THREE LICENCES. TAP ONE FOR ITS LESSONS AND TESTS.', 'sub');
   const driving = save.licences.includes('driving'), count = licenceCount();
   addLicenceRow(menu, panel, { name: 'DRIVING LICENCE', open: open('driving'),
     note: driving ? 'LICENCE HELD' : count.done + ' OF ' + count.of + ' DONE' }, driving,
   'driving');
   const advanced = save.licences.includes('advanced');
   addLicenceRow(menu, panel, { name: 'ADVANCED DRIVING', open: open('advanced'),
-    note: !FIX.advlicence ? 'NIGHT · WET · HANDBRAKE' : advanced ? 'LICENCE HELD'
+    note: !FIX.advlicence ? 'COMING SOON' : advanced ? 'LICENCE HELD'
       : advancedPassed(save) + ' OF ' + ADV_LESSONS.length + ' DONE' }, advanced, 'advanced',
-  FIX.advlicence ? '' : 'COMING SOON');
+  FIX.advlicence ? '' : 'LOCKED');
   const ards = save.licences.includes('ards');
   const ardsWhy = FIX.ardstest ? ardsLockedReason(save) : 'AFTER THE DRIVING LICENCE';
   addLicenceRow(menu, panel, { name: 'ARDS RACE LICENCE', open: open('ards'),
-    note: ards ? 'LICENCE HELD' : ardsPassed(save) + ' OF ' + ARDS_LEGS.length + ' DONE' }, ards,
-  'ards', ards ? '' : ardsWhy);
+    note: ards ? 'LICENCE HELD' : ardsWhy || ardsPassed(save) + ' OF ' + ARDS_LEGS.length
+      + ' DONE' }, ards, 'ards', ards || !ardsWhy ? '' : 'LOCKED');
   addButton(menu, panel, '◀ BACK', () => showEvents(menu, ways));
 }
 

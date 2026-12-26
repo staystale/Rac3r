@@ -147,11 +147,8 @@ async function menus() {
 async function sheetsAndCards() {
   for (const [saveName, tag] of [['one', 'nostamp'], ['all', 'stamp']]) {
     const { page, context } = await open(saveName);
-    await intoStory(page);
-    await page.evaluate(async () => {
-      const { showAccolades } = await import('/src/menu/accolades.ts');
-      showAccolades(window.__game.menu, () => undefined);
-    });
+    await tap(page, /SETTINGS/);
+    await tap(page, /ACCOLADES/);
     await page.waitForTimeout(1500);
     await shot(page, 'card-' + tag, ['up']);
     await context.close();
