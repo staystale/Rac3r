@@ -27,6 +27,18 @@ const sheet = (size, width, note) => `<html><body><style>${css}</style><p>${note
     + `src="file:///${shot(home[0], size).replace(/\\/g, '/')}"></div>`).join('') + '</div>';
 const NOTE = 'Each picture is what the phone shows: the view fits the whole plot, so the bigger '
   + 'the home the smaller its cars are drawn (the same cars, 4.5 m long).';
+/** One home's sheet: both uprights (menu over it, scene alone) and both wides, labelled. */
+const homeSheet = (home) => {
+  const [id] = home;
+  const src = (size, kind) => 'file:///' + resolve(DIR, `${id}-${size}${SUFFIX}-${kind}.png`)
+    .replace(/\\/g, '/');
+  return `<html><body><style>${css}.r{display:flex;gap:14px}.s{display:flex;`
+    + 'flex-direction:column;gap:14px}</style>'
+    + `<div class=c>${label(home)}<div class=r><div class=r><img width=300 `
+    + `src="${src('390x844', 'menu')}"><img width=300 src="${src('390x844', 'alone')}"></div>`
+    + `<div class=s><img width=640 src="${src('844x390', 'menu')}"><img width=640 `
+    + `src="${src('844x390', 'alone')}"></div></div><p>${NOTE}</p></div>`;
+};
 const browser = await launchBrowser({ args: ['--disable-gpu'] });
 for (const [size, width, name] of [['390x844', 300, 'portrait'], ['844x390', 760, 'landscape']]) {
   const page = await browser.newPage({ viewport: { width: size === '390x844' ? 2400 : 1640,
@@ -36,6 +48,15 @@ for (const [size, width, name] of [['390x844', 300, 'portrait'], ['844x390', 760
   await page.goto('file:///' + file.replace(/\\/g, '/'));
   await page.waitForTimeout(1500);
   await page.screenshot({ path: resolve(OUT, `sheet-${name}${SUFFIX}.png`), fullPage: true });
+  await page.close();
+}
+for (const home of pick('390x844')) {
+  const page = await browser.newPage({ viewport: { width: 1300, height: 700 } });
+  const file = resolve(OUT, `home-${home[0]}${SUFFIX}.html`);
+  writeFileSync(file, homeSheet(home));
+  await page.goto('file:///' + file.replace(/\\/g, '/'));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: resolve(OUT, `home-${home[0]}${SUFFIX}.png`), fullPage: true });
   await page.close();
 }
 await browser.close();
