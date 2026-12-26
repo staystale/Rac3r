@@ -79,8 +79,8 @@ export interface RosterRow {
   susF?: number; susZ?: number; trackWidth?: number; trackR?: number; tyreWidth?: number;
   shiftTime?: number; idleRpm?: number; wheelR?: number; cyl?: number; steerMax?: number;
   regenG?: number; tyreOpt?: [number, number]; tyrePeak?: number; tyreColdGrip?: number;
-  stockWearK?: number;   // how fast its stock road set wears (Pre-Spun: tyre is null)
-  rimIn?: number; stockTyre?: string;   // its rim, inches; its own factory set
+  // its rim, inches; its own factory set; how fast a stock road set wears (Pre-Spun: no tyre)
+  rimIn?: number; stockTyre?: string; stockWearK?: number;
 }
 
 export function defaultMods(): Mods {
@@ -412,9 +412,8 @@ export function applyTyre(carSpec: Spec, tyreId: string): Spec {
   carSpec.tyrePeak = (carSpec.tyre && carSpec.tyre.peak) || row.tyrePeak;
   carSpec.tyreColdGrip = (carSpec.tyre && carSpec.tyre.cold) || row.tyreColdGrip;
   if (STOCK_WEAR !== 1) carSpec.stockWearK = row.cls === 'road' ? STOCK_WEAR : 1;
-  if (carSpec.tyreOpt === undefined) delete carSpec.tyreOpt;
-  if (carSpec.tyrePeak === undefined) delete carSpec.tyrePeak;
-  if (carSpec.tyreColdGrip === undefined) delete carSpec.tyreColdGrip;
+  for (const key of ['tyreOpt', 'tyrePeak', 'tyreColdGrip'] as const)
+    if (carSpec[key] === undefined) delete carSpec[key];
   return carSpec;
 }
 export function applyLivery(carSpec: Spec, livery: {
