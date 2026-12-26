@@ -6,6 +6,7 @@
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
 import { FIX } from '../core/fixes.ts';
 import { careerPoint } from './repscale.ts';
+import { noteFirstTried } from './loanopen.ts';
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
 import { bonusOf } from './hwbonus.ts';
@@ -267,6 +268,7 @@ function payOut(save: StorySave, what: string, amount: number): void {
 export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunLedger,
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
+  if (version.isFirst) noteFirstTried(save);
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
     else if (isStreet(version)) payStreet(save, version, ledger.place);
