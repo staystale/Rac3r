@@ -13,8 +13,8 @@ export interface AdvancedLesson { id: LessonId; title: string; todo: string }
 
 /** The four lessons, in the checklist's order (they may be done in any order). */
 export const ADV_LESSONS: AdvancedLesson[] = [
-  { id: 'adv1', title: 'SKID CONTROL', todo: 'WET PAN: CATCH A SLIDE, THEN A WET STOP' },
-  { id: 'adv2', title: 'HANDBRAKE TURNS', todo: 'PULL AND SPIN HALF ROUND, THEN AWAY' },
+  { id: 'adv1', title: 'SKID CONTROL', todo: 'CATCH A SLIDE, THEN A WET STOP' },
+  { id: 'adv2', title: 'HANDBRAKE TURNS', todo: 'SPIN HALF ROUND, THEN AWAY' },
   { id: 'adv3', title: 'DRIFT CONTROL', todo: 'HOLD A SLIDE ROUND THE CONES' },
   { id: 'adv4', title: 'A NIGHT AND WET DRIVE', todo: 'LIGHTS ON, STOP IN YOUR LIGHTS' },
 ];
