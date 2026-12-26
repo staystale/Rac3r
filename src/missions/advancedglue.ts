@@ -5,13 +5,12 @@ import { game } from '../game/state.ts';
 import { FIX } from '../core/fixes.ts';
 import { headlightsWanted } from '../world/daylight.ts';
 import { recordPass, storyStore } from '../story/store.ts';
-import { INSTRUCTOR_LINES } from './instructorlines.ts';
 import type { CueIdea } from './instructorlines.ts';
 import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
 import type { LessonId, LessonSample, LessonState } from './advanced.ts';
 import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
-import { beginLessonVoice, stepLessonVoice } from './instructorglue.ts';
+import { beginLessonVoice, endLessonVoice, stepLessonVoice } from './instructorglue.ts';
 import { LESSON_FAILS } from './lessoncore.ts';
 import { NIGHT_CONES, boxCones, ringCones, skidCones } from './lessonlay.ts';
 import { PRAISE, newLessonTwo, stepLessonTwo } from './lessons2.ts';
@@ -166,7 +165,7 @@ export function endLesson(state: LessonState, why: MissionWhy): string | null {
   lastLesson = state.id;
   const praise = FIX.advlessons2 ? PRAISE[state.id] : doneIdea(state);
   const idea: CueIdea | null = state.done ? praise : tip;
-  return idea ? INSTRUCTOR_LINES[idea][0] : null;
+  return idea ? endLessonVoice(idea, state.done) : null;
 }
 
 /** @returns the praise a lesson ends on (a stop that never steered says so) */

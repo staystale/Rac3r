@@ -18,6 +18,8 @@ function stepRunUp(state: LessonState, sample: LessonSample, speed: number): voi
   const { mem } = state;
   const isEarly = sample.brake >= NUM.BRAKE_PEDAL && speed > NUM.L1_EARLY_MPS
     && sample.y < SKID_LAY.lineY;
+  // (a dab of the brake before the line: told at once, before it is long enough to fail)
+  if (isEarly) say(state, 'lesSkidEarly', true, 4);
   if (holdFor(state, 'early', isEarly, sample.dt) >= EARLY_HOLD_S) failLesson(state, 'early');
   if (sample.y > SKID_LAY.lineY - FOOT_M && speed < NUM.L1_LINE_MPS && sample.throttle < 0.9) {
     say(state, 'lesSkidFoot');
@@ -92,7 +94,8 @@ function stepSlide(state: LessonState, sample: LessonSample, speed: number): voi
     mem.catches = (mem.catches ?? 0) + 1;
     mem.started = 0;
     mem.peak = 0;
-    say(state, mem.catches < NUM.L1_CATCHES ? 'lesSkidCaught1' : 'lesSkidCaught2', true);
+    // (the last catch ends the lesson: its praise is said then)
+    if (mem.catches < NUM.L1_CATCHES) say(state, 'lesSkidCaught1', true);
   } else if (slideS >= NUM.SKID_LONG_S) {
     failLesson(state, mem.peak >= NUM.SPIN_RAD ? 'spin' : 'notcaught');
   }

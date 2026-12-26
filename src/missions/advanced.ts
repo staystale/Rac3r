@@ -203,7 +203,7 @@ function stepSlide(state: LessonState, sample: LessonSample, slip: number, speed
   if (calmS >= NUM.SKID_CALM_S) {
     mem.caught = 1;
     cue(state, 'advCaught');
-    cue(state, mem.stopped === 1 ? 'advAll' : 'advLine');
+    if (mem.stopped !== 1) cue(state, 'advLine');
   } else if (slideS >= NUM.SKID_LONG_S) {
     fail(state, mem.peak >= NUM.SPIN_RAD ? 'spin' : 'notcaught');
   } else forgetStall(state, speed, sample.dt);
@@ -249,7 +249,7 @@ function stepWetStop(state: LessonState, sample: LessonSample, speed: number): v
     mem.stopped = 1;
     mem.armed = 0;
     cue(state, mem.passed === 1 ? 'advStopOk' : 'advStopShort');
-    cue(state, mem.caught === 1 ? 'advAll' : 'advSlideNow');
+    if (mem.caught !== 1) cue(state, 'advSlideNow');
   }
 }
 

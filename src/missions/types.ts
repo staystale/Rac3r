@@ -2,6 +2,7 @@
 // where the car starts, what the goal is, which rules fail it and what the walkthrough says.
 // The engine (missions/engine.ts) reads nothing else: a new mission is a new row in a data file.
 import type { Paint } from '../world/types.ts';
+import type { Wordings } from './wording.ts';
 
 /** A painted goal box: its middle, the way it points, its length along that way, its width, m. */
 export interface MissionBox { x: number; y: number; heading: number; len: number; wid: number }
@@ -94,7 +95,8 @@ export interface MissionRules {
  * run only.
  */
 export interface ExaminerLine {
-  say: string; fromStep: number; toStep: number; at?: [number, number]; leadM?: number;
+  // (one wording, or several: missions/wording.ts picks)
+  say: Wordings; fromStep: number; toStep: number; at?: [number, number]; leadM?: number;
   untilS?: number;
   // seconds of driving that also count as the lead (default 5; 0: the metres only, so a line
   // does not show before an earlier junction of the same side is behind the car)
@@ -128,7 +130,7 @@ export interface SignalSpot {
  * until it is back near the way.
  */
 export interface ExaminerRoute {
-  legs: [number, number][][]; offM: number; offS: number; lost: string;
+  legs: [number, number][][]; offM: number; offS: number; lost: Wordings;
   spots: SignalSpot[];
 }
 

@@ -7,10 +7,12 @@
 // after each; an idea has its own cooldown and never repeats a wording just used; a cue that is
 // wanted but whose moment has passed (its ttl) is dropped, never said late; the braking cues wait
 // until the car is out of the corner, so nothing covers the road where the driver is busy.
-// Pure: no imports from the game, so tools/instructorcheck.mjs runs it on a seeded lap.
+// The wording is picked by missions/wording.ts. Pure: no imports from the game, so
+// tools/instructorcheck.mjs runs it on a seeded lap.
 import { INSTRUCTOR_LINES } from './instructorlines.ts';
 import type { CueIdea } from './instructorlines.ts';
 import type { PlanView } from './instructorplan.ts';
+import { newWordMemory, pickWording } from './wording.ts';
 
 /** A car near the player, in the player's frame. */
 export interface NearCar { id: number; alongM: number; lateralM: number }
@@ -37,7 +39,7 @@ export interface CueState {
   now: number; acc: number;
   active: CueRecord | null; gapUntil: number; gapS: number;
   pending: Map<CueIdea, number>;   // idea -> the time its moment is over
-  lastSaid: Map<CueIdea, number>; recentTexts: string[];
+  lastSaid: Map<CueIdea, number>;
   log: CueRecord[]; timers: Record<string, number>;
   paceEma: number; movingS: number; ratios: number[];
   lastCorner: number; lastApexIdx: number; lateIdea: CueIdea | null;
@@ -113,8 +115,7 @@ const HISTORY_N = 40;
 /** @returns a fresh state */
 function newState(fromPits: boolean): CueState {
   return { now: 0, acc: 0, active: null, gapUntil: 0, gapS: QUIET_GAP_S, pending: new Map(),
-    lastSaid: new Map(),
-    recentTexts: [], log: [], timers: {}, paceEma: 1, movingS: 0, ratios: [],
+    lastSaid: new Map(), log: [], timers: {}, paceEma: 1, movingS: 0, ratios: [],
     lastCorner: -1, lastApexIdx: -1, lateIdea: null, praised: 0, praiseTries: 0, passTries: 0,
     lastBadS: -1e9, wasStarted: false, slowSaid: 0, conesSeen: 0,
     fromPits, outLapSaid: false, prevAlong: new Map() };
@@ -136,6 +137,8 @@ export interface Instructor {
   // clock moving on with nothing sampled (the manners are the same)
   cue: (idea: CueIdea, isUrgent?: boolean) => void;
   advance: (dt: number) => void;
+  // the words of an idea for the result sheet: those he said this run, else a fresh pick
+  wordsOf: (idea: CueIdea) => string;
 }
 
 /**
@@ -147,6 +150,8 @@ export interface Instructor {
 export function createInstructor(random: () => number, readingS: (text: string) => number):
   Instructor {
   let state = newState(false);
+  // (kept from run to run, so a retry hears another wording)
+  const memory = newWordMemory();
   const want = (idea: CueIdea): void => {
     if (!state.pending.has(idea)) {
       state.pending.set(idea, state.now + (TTL_S[idea] ?? (idea.startsWith('les') ? 6 : 3)));
@@ -156,16 +161,9 @@ export function createInstructor(random: () => number, readingS: (text: string) 
     state.timers[key] = isOn ? (state.timers[key] ?? 0) + dt : 0;
     return state.timers[key];
   };
-  const pick = (idea: CueIdea): string => {
-    const all = INSTRUCTOR_LINES[idea];
-    const fresh = all.filter((text) => !state.recentTexts.includes(text));
-    const from = fresh.length ? fresh : all;
-    return from[Math.floor(random() * from.length) % from.length];
-  };
+  const pick = (idea: CueIdea): string => pickWording(INSTRUCTOR_LINES[idea], memory, random);
   const say = (idea: CueIdea): void => {
     const text = pick(idea);
-    state.recentTexts.push(text);
-    if (state.recentTexts.length > 3) state.recentTexts.shift();
     state.lastSaid.set(idea, state.now);
     state.active = { idea, text, fromS: state.now, untilS: state.now + readingS(text) };
     state.log.push(state.active);
@@ -215,6 +213,7 @@ export function createInstructor(random: () => number, readingS: (text: string) 
       state.now += dt;
       choose();
     },
+    wordsOf: (idea) => state.log.filter((cue) => cue.idea === idea).pop()?.text ?? pick(idea),
   };
 }
 
