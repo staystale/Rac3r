@@ -136,7 +136,7 @@ export function showSite(menu: Menu, visit: Visit): void {
   const saved = savedOf(market, site);
   const fresh = listingsAt(site.id, market, nowS, careerNow()).filter((listing) =>
     !passed.has(listing.key) && !market.saved.includes(listing.key));
-  const panel = sitePane(menu, site, fresh.length + ' NEW · ' + saved.length + ' SAVED');
+  const panel = sitePane(menu, site, fresh.length + ' TO SEE · ' + saved.length + ' SAVED');
   const buttons = addElement(panel, 'div', '', 'fbtns');
   const again = () => showSite(menu, visit);
   addButton(menu, buttons, leaveWords(visit), leaveAct(visit), 'fb-home');
