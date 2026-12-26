@@ -86,7 +86,24 @@ await page.waitForTimeout(3500);
 await toList();
 console.log('LIST:', await text());
 await shot('list-rep' + REP);
-if (process.env.LIST) { console.log('page errors:', errors.length); await browser.close(); server.stop(); process.exit(0); }
+// (the list scrolls: its middle and its bottom, where the ladder rows sit)
+const scrollTo = (where) => page.evaluate((spot) => {
+  const buttons = [...document.querySelectorAll('#menu button')].filter((one) => one.offsetParent);
+  buttons[spot === 'bottom' ? buttons.length - 2 : Math.floor(buttons.length / 2)]
+    .scrollIntoView({ block: 'center' });
+}, where);
+await scrollTo('middle');
+await shot('list-middle-rep' + REP);
+await scrollTo('bottom');
+await shot('list-bottom-rep' + REP);
+if (process.env.LIST) {
+  const ladder = MORE_CIRCUITS.find((each) => each.ladder);
+  await tap(new RegExp(ladder.name));
+  console.log('GREYED CARD:', await text());
+  await shot('greyed-card-rep' + REP);
+  console.log('page errors:', errors.length);
+  await browser.close(); server.stop(); process.exit(0);
+}
 const names = (event) => new RegExp(event.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 for (let index = 0; index < list.length; index++) {
   const event = list[index], car = owned[index];
