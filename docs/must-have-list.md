@@ -25,11 +25,11 @@ Strike an entry when it is built.
 - TAIL OF THE DRAGON (318 bends in 11 miles)
 
 ## Cars: top picks
-1. FERRARI F40
-2. McLAREN F1
-3. NISSAN SKYLINE GT-R R34 (we have the plain 25GT-T and the later R35)
-4. LAMBORGHINI COUNTACH
-5. PORSCHE 911 TURBO (930, the "widowmaker"; ours are all GT3s)
+1. FERRARI F40 (BUILT, ?cars27)
+2. McLAREN F1 (BUILT, ?cars27)
+3. NISSAN SKYLINE GT-R R34 (BUILT, ?cars27)
+4. LAMBORGHINI COUNTACH (BUILT, ?cars27)
+5. PORSCHE 911 TURBO (930) (BUILT, ?cars27)
 6. BMW M3 E46
 7. BUGATTI VEYRON
 8. RELIANT ROBIN (three wheels: tipping over is the joke, and would need its own look)

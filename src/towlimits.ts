@@ -41,6 +41,7 @@
 //    manual)
 import { ROSTER, type RosterRow } from './cars.ts';
 import { CARS26_CLASS_CARS } from './cars35class.ts';
+import { CARS27_CLASS_CARS } from './cars36class.ts';
 import type { TowBrakes } from './physics/towbodies.ts';
 
 /** Where a limit came from. */
@@ -77,6 +78,7 @@ export const NOT_APPROVED_IDS = new Set([
   'smurt-roadstar', 'honder-s800', 'fyat-500f', 'lambo-awd',
   // ?cars26=1: the Eliss, the Espree and the DBS V12
   ...CARS26_CLASS_CARS.lightweight, ...CARS26_CLASS_CARS.supercar,
+  ...CARS27_CLASS_CARS.supercar,
   // race builds with a road class
   'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'pugoat-208r4', 'swiff-s1600', 'pumah-s1600',
   'flabia-r5', 'meggarn-maxi', 'adumb-r2', 'coupay-kit', 'sixcento-kit', 'kit-2l', 'saxo-kit',

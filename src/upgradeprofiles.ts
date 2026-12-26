@@ -98,6 +98,11 @@ export const ASSIGNED: Record<string, string> = {
     ...assign('LITE', 'lotuss-eliss'),
     ...assign('SUPER', 'lotuss-espree aston-dbs'),
   } : {}),
+  ...(FIX.cars27 ? {
+    ...assign('SUPER', 'freeari-f40 macaren-f1 lamburghini-countash'),
+    ...assign('ICON', 'nissun-gtarr34'),
+    ...assign('HOTT', 'porch-930'),
+  } : {}),
   ...assign('LITE', 'seven-420r aerial-atomm bak-monno lotuss-eleven mxfiver-na honder-ess2000'),
   ...assign('SPORT', `em3-e46 bmv-em5 nissun-350zed mershady-190e toyoter-emarrtoo
     smurt-roadstar vaxhaul-cavaleer novice-gte pugoat-405mi16 alpha-155ts nissun-primerah

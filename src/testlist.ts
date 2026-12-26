@@ -14,6 +14,14 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'cars27', added: '2026-12-26',
+    name: 'Five must-have cars: F40, F1, R34, Countash, 930 (?cars27=1)',
+    where: 'Test link + &cars27=1: GARAGE, CLASS ROAD: Supercar (F40, F1, Countash), Sports '
+      + 'over 2.0 L (R34, 930)',
+    try: 'Step the CAR arrow to each of the five and drive a lap; paint two colours; crash one '
+      + 'and roll it. The 930 is rear-engined: lift mid-corner.',
+    wrong: 'A car out of the pixel style or not recognisable from above, a car far quicker or '
+      + 'slower than its class mates, or any older car that drives or looks different.' },
   { id: 'cars26', added: '2026-12-26',
     name: 'Six more road cars: Jagwar, Lotuss, Aston Martyr (?cars26=1)',
     where: 'Test link + &cars26=1: GARAGE, CLASS ROAD: Sports over 2.0 L (E-Typo, DB5), Saloon '

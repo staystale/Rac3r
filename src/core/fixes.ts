@@ -684,4 +684,7 @@ export const FIX = {
   // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
   // classes and the tow table are as before
   cars26: atLoad('cars26'),
+  // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
+  // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
+  cars27: atLoad('cars27'),
 };
