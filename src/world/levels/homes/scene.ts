@@ -8,6 +8,7 @@ import type { Yard } from '../../../story/yardpark.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Bump, Cover, Paint, Point, Prop, Rect, Zone } from '../../types.ts';
 import { caravanScene } from './caravan.ts';
+import { flatScene } from './flat.ts';
 
 /** The exit road: it leaves the home's road at (fromX, y) and runs east, widthM wide. */
 export interface HomeExit { fromX: number; y: number; widthM: number }
@@ -48,7 +49,7 @@ export interface HomeScene {
 }
 
 /** Every scene, by the HOMES id. */
-const SCENES: Record<string, HomeScene> = { caravan: caravanScene };
+const SCENES: Record<string, HomeScene> = { caravan: caravanScene, flat: flatScene };
 
 /**
  * The scene of a home.

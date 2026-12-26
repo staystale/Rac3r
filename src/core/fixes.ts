@@ -113,6 +113,18 @@ function numberAtLoad(name: string): number {
 }
 
 /**
+ * A word read as the page loads (?name=flat, or NAME=flat for the node tools), '' when absent.
+ * @param name the parameter
+ * @returns the word, lower case
+ */
+function wordAtLoad(name: string): string {
+  const where = (globalThis as { location?: { search?: string } }).location;
+  const text = new URLSearchParams((where && where.search) || '').get(name)
+    ?? envValue(name.toUpperCase());
+  return /^[a-z]{1,12}$/i.test(text ?? '') ? String(text).toLowerCase() : '';
+}
+
+/**
  * A decimal read as the page loads (?name=0.3, or NAME=0.3 for the node tools).
  * @param name the parameter
  * @param fallback the value when it is absent or not a number
@@ -597,10 +609,11 @@ export const FIX = {
   // (5 % by day, 8-12 % at night); on a road with a hard shoulder a weave may also cross its line
   // by about a metre; off, as it was
   drunk2: atLoad('drunk2'),
-  // ?homeflat=1 (needs ?storyhub=1; docs/specs/home-scenes.md): STORY shows THE
-  // FLAT as your home (a 1960s block with a car park for 16 cars, a caged tyre rack and a lorry
-  // bay) in place of the caravan park, to look at; moving home is not built. Off, the caravan
-  homeflat: atLoad('homeflat') && atLoad('storyhub') && atLoad('story'),
+  // ?homeshow=flat (also terrace, semi, detached, mansion, carstle; needs ?storyhub=1;
+  // docs/specs/home-scenes.md): STORY shows that home's outside - plot, buildings, car park or
+  // yard, tyre rack, lorry bay - in place of the caravan park, to look at; buying and moving
+  // home are not built. Off (or any other word), the caravan park
+  homeshow: atLoad('storyhub') && atLoad('story') ? wordAtLoad('homeshow') : '',
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main
   // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event

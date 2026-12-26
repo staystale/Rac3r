@@ -39,13 +39,19 @@ export const HOMES: Home[] = [
     rep: HOME_REPS[4], cars: 100, rack: 100 },
 ];
 
+// THE CARSTLE (the top of the ladder, not in HOMES: it is only shown, ?homeshow=carstle): the
+// proposals of docs/specs/home-scenes.md
+export const CARSTLE: Home = { id: 'carstle', name: 'THE CARSTLE', caption: 'THE CARSTLE',
+  rep: 1500, cars: 100, rack: 150 };
+
 /**
  * The home the player lives in: the best one their rep opens, or the start one when no move was
- * made (stage 1 of the hub: always the caravan; moving is the player's choice, later). ?homeflat
- * shows the flat as the home, to look at it.
+ * made (stage 1 of the hub: always the caravan; moving is the player's choice, later).
+ * ?homeshow=<id> shows another home, to look at it.
  * @returns the start home
  */
-export const startHome = (): Home => (FIX.homeflat ? HOMES[1] : HOMES[0]);
+export const startHome = (): Home => [...HOMES, CARSTLE].find((home) => home.id
+  === FIX.homeshow) ?? HOMES[0];
 
 /**
  * The level id of a home's scene: the caravan park keeps 'storyhub', every other home is

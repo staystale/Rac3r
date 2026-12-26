@@ -4,7 +4,9 @@
 // used (so a car is re-set each time it comes back). Each car is packed by the box round its
 // actual turned footprint, so no two touch, and none stands on a keep-out (a caravan's steps, a
 // bin): the row jumps past it. A car too long to stand nose out in the row (a bus) lies along it.
-// A car with no room left in the yard's rows gets no place (null). No DOM: node tests it.
+// A car with no room left in the yard's rows gets no place (null). A yard with painted bays gives
+// slotM, the bays' width: each car then takes a whole number of bays, standing in their middle,
+// and calm scales its wonkiness down so it keeps between the lines. No DOM: node tests it.
 import { hash2d } from '../core/random.ts';
 
 // rad and m: a car's tilt and its shifts along and across the row never exceed these
@@ -22,7 +24,7 @@ export interface KeepOut { x0: number; x1: number; y0: number; y1: number }
  * far the next row's line is, how many rows there are, and what the cars must keep clear of, m.
  */
 export interface Yard { eastX: number; westX: number; rearY: number; rowDeepM: number;
-  rows: number; keepOut: KeepOut[] }
+  rows: number; keepOut: KeepOut[]; slotM?: number; calm?: number }
 /** Where a car stands: its middle, m, and its heading, rad. */
 export interface Standing { x: number; y: number; heading: number }
 
@@ -51,9 +53,11 @@ export function parkInYard(cars: YardCar[], yard: Yard): (Standing | null)[] {
   return cars.map((car) => {
     const draw = hash2d(seedOf(car.key));
     const wonky = (index: number): number => (draw(car.uses, index) - 0.5) * 2;
-    const tilt = wonky(3) * WONKY_TILT_RAD, box = extentOf(car, tilt);
+    const calm = yard.calm ?? 1, shift = WONKY_SHIFT_M * calm;
+    const tilt = wonky(3) * WONKY_TILT_RAD * calm, box = extentOf(car, tilt);
     // (half the room it needs along the row: its box and the shifts it may take)
-    const reach = box.along + WONKY_SHIFT_M;
+    const reach = box.along + shift;
+    const used = yard.slotM ? Math.ceil((2 * reach + GAP_M) / yard.slotM) * yard.slotM : 0;
     for (;;) {
       const rearY = yard.rearY + row * yard.rowDeepM, top = rearY - 2 * box.across;
       const blocker = yard.keepOut.find((out) => out.y1 > top - GAP_M && out.y0 < rearY + GAP_M
@@ -62,14 +66,15 @@ export function parkInYard(cars: YardCar[], yard: Yard): (Standing | null)[] {
         cursor = blocker.x0 - GAP_M;
         continue;
       }
-      if (cursor - 2 * reach - GAP_M < yard.westX) {
+      if (cursor - (used || 2 * reach + GAP_M) < yard.westX - (used ? 1e-6 : 0)) {
         if (++row >= yard.rows) return null;
         cursor = yard.eastX;
         continue;
       }
-      const centreX = cursor - box.along - WONKY_SHIFT_M + wonky(1) * WONKY_SHIFT_M;
-      const centreY = rearY - box.across - WONKY_SHIFT_M + wonky(2) * WONKY_SHIFT_M;
-      cursor = centreX - box.along - GAP_M;
+      const centreX = used ? cursor - used / 2 + wonky(1) * shift
+        : cursor - box.along - shift + wonky(1) * shift;
+      const centreY = rearY - box.across - shift + wonky(2) * shift;
+      cursor = used ? cursor - used : centreX - box.along - GAP_M;
       return { x: centreX, y: centreY, heading: (box.isLong ? 0 : -Math.PI / 2) + tilt };
     }
   });
