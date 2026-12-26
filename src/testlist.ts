@@ -479,6 +479,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'outside of the home is as it always was.',
     wrong: 'A trophy shown twice or for a worse place, MORE off the screen, SETTINGS leaving '
       + 'Story, a name cut short on a plaque, a slow home.' },
+  { id: 'ticketlog', added: '2026-12-26', name: 'Police tickets kept (?ticketlog=1)',
+    where: 'Story link + &trophyset=1&trophyhome=1&ticketlog=1: a highway run, then your house',
+    try: 'Get caught by a speed camera, then get busted, and ACCEPT. Tap your house: the sign '
+      + 'under the ticket counts both. Tap the ticket (or the tickets in MORE > ACCOLADES): the last '
+      + '10, newest first, each with what for, the run, the day and the fine. A busted run\'s '
+      + 'results show no place, and REP takes only what you had.',
+    wrong: 'A ticket from a run you started over or left, the first let-off listed, more than '
+      + '10, a wrong speed or fine, P1 or YOU GOT AWAY after a bust.' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

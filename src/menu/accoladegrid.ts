@@ -6,6 +6,8 @@
 import { addButton, addElement } from './widgets.ts';
 import { pane } from './storyscreens.ts';
 import { showAccolades } from './accolades.ts';
+import { showTickets, ticketCanvas, ticketsHeldNow } from './ticketlist.ts';
+import { FIX } from '../core/fixes.ts';
 import { rebuildOnTurn } from './roomturn.ts';
 import { MENU_COL } from './palette.ts';
 import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
@@ -19,6 +21,13 @@ import type { StorySave } from '../story/save.ts';
 // the tallest and widest trophy art, art pixels (the small diamond's plinth); the cell's least
 // width upright and on its side, px; the gap between cells; the room a cell keeps for its tag
 const ART_MAX = 44, CELL_MIN = [62, 88], GAP_PX = 4, TAG_PX = 22, SIDE_PX = 24;
+// the tickets' slip is small art (11 high): this many times the trophies' scale
+const TICKET_SCALE = 3;
+// a cell's look, and its height at the trophies' scale
+const CELL_CSS = 'display:flex;flex-direction:column;align-items:center;'
+  + 'justify-content:flex-end;gap:2px;padding:4px 0;overflow:hidden;box-sizing:border-box;'
+  + 'background:rgba(12,10,16,.7);border:2px solid #000;cursor:pointer;';
+const cellHeight = (scale: number): number => ART_MAX * scale + TAG_PX + 12;
 // a trophy not won yet: lighter than the shelves' dim, so its shape reads
 const DIM = 'brightness(0.5) saturate(0.25)';
 // the colour of the cell tapped once
@@ -46,10 +55,7 @@ function fillGrid(grid: HTMLElement, save: StorySave, scale: number,
   pick: (event: StoryEvent, cell: HTMLElement) => void): void {
   for (const event of trophyEvents()) {
     const cell = addElement(grid, 'div', '');
-    cell.style.cssText = 'display:flex;flex-direction:column;align-items:center;'
-      + 'justify-content:flex-end;gap:2px;padding:4px 0;overflow:hidden;box-sizing:border-box;'
-      + 'height:' + (ART_MAX * scale + TAG_PX + 12) + 'px;background:rgba(12,10,16,.7);'
-      + 'border:2px solid #000;cursor:pointer';
+    cell.style.cssText = CELL_CSS + 'height:' + cellHeight(scale) + 'px';
     const canvas = smallTrophyOf(event, save, scale);
     if (canvas) {
       if (canvas.style.filter) canvas.style.filter = DIM;
@@ -62,6 +68,24 @@ function fillGrid(grid: HTMLElement, save: StorySave, scale: number,
     tag.style.cssText = 'font-size:12px;color:' + (place || isWon ? MENU_COL.gold : '#5a4e4a');
     cell.addEventListener('click', () => pick(event, cell));
   }
+}
+
+/**
+ * ?ticketlog: the police tickets' cell, last in the grid and two cells wide so its words fit.
+ * @param grid the grid element
+ * @param scale screen pixels to an art pixel
+ * @param open what a tap does
+ */
+function addTicketCell(grid: HTMLElement, scale: number, open: () => void): void {
+  const count = ticketsHeldNow().length, cell = addElement(grid, 'div', '');
+  cell.style.cssText = CELL_CSS + 'grid-column:span 2;height:' + cellHeight(scale) + 'px';
+  cell.dataset.tap = 'tickets';
+  const slip = ticketCanvas(scale * TICKET_SCALE);
+  if (!count) slip.style.filter = DIM;
+  cell.appendChild(slip);
+  const tag = addElement(cell, 'div', (count || 'NO') + ' TICKET' + (count === 1 ? '' : 'S'));
+  tag.style.cssText = 'font-size:12px;color:' + (count ? MENU_COL.gold : '#5a4e4a');
+  cell.addEventListener('click', open);
 }
 
 /**
@@ -101,6 +125,7 @@ export function showAccoladeGrid(menu: Menu, back: () => void): void {
       cell.style.borderColor = PICKED;
       line.textContent = wordsOf(event, save);
     });
+    if (FIX.ticketlog) addTicketCell(grid, scale, () => showTickets(menu, reopen));
   }
   const row = addElement(panel, 'div', '', 'row');
   addButton(menu, row, 'LICENCES · LAPS ›', () => showAccolades(menu, reopen));

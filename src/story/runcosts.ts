@@ -18,6 +18,7 @@ import { EVENTS } from './events.ts';
 import { isTrackDay } from './trackday.ts';
 import type { StoryEvent } from './events.ts';
 import type { EventVersion } from './eventrun.ts';
+import { addTickets } from './tickets.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
 import type { DamageRead } from './repairbill.ts';
 import type { HighwayVersion } from './highwayrun.ts';
@@ -80,7 +81,10 @@ export function endOf(why: string | undefined, place: number, isStreetRace: bool
 }
 
 /** One fine, as its card said it: what it was and the pounds. */
-export interface Fine { kind: 'camera' | 'bust'; what: string; amount: number; stars?: number }
+export interface Fine {
+  kind: 'camera' | 'bust'; what: string; amount: number; stars?: number;
+  mph?: number; why?: string[];   // ?ticketlog: a camera's speed, a bust's offences
+}
 
 /** What a run has cost so far: the repair bill, the parts hurt, the fines, the stars of a bust. */
 export interface RunLedger {
@@ -93,12 +97,14 @@ export interface RunLedger {
   timeS: number;   // ?hwbonus: the finish time from the green, seconds (0: not timed)
   // a championship round: the diamond's facts (story/diamond.ts)
   facts: RoundFacts;
+  tickets: string[];   // ?ticketlog: the fines' tickets, in the order given (story/tickets.ts)
 }
 
 /** @returns a ledger with nothing on it */
 export const newLedger = (): RunLedger => ({ repairs: 0, mends: [],
   hurt: [0, 0, 0, 0], fines: [], stars: 0,
-  place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts() });
+  place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts(),
+  tickets: [] });
 
 /**
  * Adds the damage the car has now to the bill (called at each reset, which mends it, and at the
@@ -183,6 +189,15 @@ function timingOf(version: HighwayVersion, ledger: RunLedger, end: RunEnd, prize
 }
 
 /**
+ * The rep a run really moves: a loss stops at a rep of 0.
+ * @param save the save
+ * @param rep the rep the run gives (minus: takes)
+ * @returns the rep it moves (?ticketlog off: as asked)
+ */
+const repMoved = (save: StorySave, rep: number): number => (FIX.ticketlog
+  ? Math.max(0 - save.rep, rep) : rep);
+
+/**
  * The settlement of a run, worked out and nothing changed.
  * @param save the save
  * @param version the run
@@ -207,7 +222,7 @@ export function settlementOf(save: StorySave, version: HighwayVersion, ledger: R
   const fineTotal = ledger.fines.reduce((sum, fine) => sum + fine.amount, 0);
   const money = save.money + pay - loanShare, cost = ledger.repairs + fineTotal;
   const owed = cost > money ? cost : 0;
-  return { end, pay, loanShare, rep, ...timing,
+  return { end, pay, loanShare, rep: repMoved(save, rep), ...timing,
     repairs: ledger.repairs, mends: ledger.mends, fines: ledger.fines, fineTotal,
     owed, after: owed ? money : money - cost };
 }
@@ -288,6 +303,8 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   car: OwnedCar | undefined, end: RunEnd): Settlement {
   const settled = settlementOf(save, version, ledger, end);
   if (version.isFirst) noteFirstTried(save);
+  // (the fines are charged now, paid or owed on the car: their tickets are kept)
+  if (ledger.tickets.length) save.tickets = addTickets(save.tickets, ledger.tickets);
   if (end === 'finish') {
     if (isEvent(version)) acceptRound(save, version, ledger);
     else if (isStreet(version)) payStreet(save, version, ledger.place);
