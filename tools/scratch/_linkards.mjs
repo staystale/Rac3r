@@ -1,0 +1,76 @@
+// _linkards.mjs - the phone link exactly as sent (RAC3R_QUERY only) with a save code's file: from
+// home by real taps to the first ARDS leg's START; the lent car's tyres and heat, the traffic and
+// the goal card read off the running game, after START, a RESTART and a RETRY.
+// SAVE_FILE=... RAC3R_QUERY=... node tools/scratch/_linkards.mjs    pictures: tools/scratch/linkwalk/
+import { mkdirSync, readFileSync } from 'node:fs';
+import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
+import { decodeSave } from '../../src/story/save.ts';
+const OUT = new URL('./linkwalk/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+mkdirSync(OUT, { recursive: true });
+setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1500000);
+const { save } = decodeSave(readFileSync(process.env.SAVE_FILE, 'utf8').trim());
+const server = await startServer();
+const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true,
+  hasTouch: true });
+await context.addInitScript((arg) => {
+  if (!localStorage.getItem('carsim.story.v1')) localStorage.setItem('carsim.story.v1',
+    JSON.stringify({ v: 1, backedOut: true, save: arg }));
+  Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+}, save);
+const page = await context.newPage();
+let errors = 0;
+page.on('pageerror', (err) => { errors += 1; console.log('PAGE ERROR', String(err)); });
+await page.goto(`${server.url}/?${extraQuery().replace(/^&/, '')}`);
+await page.locator('button.tapbtn').first().click({ timeout: 400000, force: true,
+  noWaitAfter: true });
+const tap = async (words, wait = 1500) => {
+  await page.locator('#menu button:visible', { hasText: words }).first()
+    .click({ timeout: 300000, noWaitAfter: true });
+  await page.waitForTimeout(wait);
+};
+const state = (tag) => page.evaluate(async (name) => {
+  const { shared, game } = await import('/src/game/state.ts');
+  const eng = await import('/src/missions/engine.ts'), car = game.car, guide = shared.guide;
+  return `${name} | mode ${shared.mode} level ${shared.level?.id ?? ''} car ${car.spec.id} set `
+    + `${car.spec.tyre?.id} heat ${(car.tyreT || []).map((temp) => temp.toFixed(0))} engine `
+    + `${car.levels?.engine} | open track ${!!game.openTrack} traffic ${game.ai.length} | card `
+    + `${guide.active ? guide.kind + ' ' + (guide.card + 1) + '/' + guide.count : 'none'} clock `
+    + eng.missionSeconds().toFixed(1);
+}, tag).then((line) => console.log(line));
+const next = () => page.evaluate(async () => {
+  const guide = (await import('/src/game/state.ts')).shared.guide, box = guide.last?.nextB;
+  return guide.active && box ? { x: box.x + box.w / 2, y: box.y + box.h / 2 } : null;
+});
+async function cards(tag) {
+  for (let tries = 0; tries < 120 && !await next(); tries++) await page.waitForTimeout(500);
+  await state(tag + ', card up');
+  await page.screenshot({ path: `${OUT}ards-${tag}.png` });
+  for (let taps = 0; taps < 8; taps++) {
+    const box = await next();
+    if (!box) break;
+    await page.touchscreen.tap(box.x, box.y);
+    await page.waitForTimeout(600);
+  }
+  await state(tag + ', card closed');
+}
+await tap(/^STORY/, 12000);
+await tap(/^EVENTS/);
+await tap(/^LICENCES/);
+await tap(/ARDS/);
+await tap(/BRANDS/);
+await tap(/^START/, 3000);
+await cards('start');
+await page.waitForTimeout(8000);
+await page.screenshot({ path: OUT + 'ards-lap.png' });
+await page.touchscreen.tap(47, 28);
+await cards('restart');
+await page.touchscreen.tap(115, 28);
+await page.waitForTimeout(3000);
+await page.screenshot({ path: OUT + 'ards-reset.png' });
+console.log('SHEET', await page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
+  .replace(/\s+/g, ' ').slice(0, 260)));
+await tap(/RETRY/, 500);
+await cards('retry');
+console.log('page errors:', errors);
+await browser.close(); server.stop(); process.exit(errors ? 1 : 0);
