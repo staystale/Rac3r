@@ -2,7 +2,7 @@
 // switches: every rival sampled each frame - place on the lap, plan across the road, and the rule
 // that moved it - summed by corner. node tools/scratch/_ovalreal.mjs night|day [laps] [seconds]
 import { startServer, launchBrowser } from '../lib/browser.mjs';
-const SWITCHES = 'story storyhub storybank storymoney storycosts streetraces careerramp worldweather homeclock storyevents storypaint customlock stationfix homecars hwbonus tyresym drunk2 stylemix openedge trafficlife ailongcall flogger licacc hwnonum sponsorboards testgrounds2 wideline indcancel tracks linevary pitsall raceownstats fluidcool trackdressing tyrebrand fieldbase aityres stagetiming bushlane stickers realtyres steepsheen resetrejoin hudrig hitpoint cageweight moveover repgrid frontrunners morecircuits eventlimit advlicence intertyres tyrebalance tyregaps finerweather cars26 cars27 eventforecast rivalmix2 buycars firstrun moreevents repladder';
+import { SWITCHES } from './_ovalswitches.mjs';
 const [mode = 'night', laps = '6', secs = '240'] = process.argv.slice(2);
 const { readFileSync } = await import('node:fs');
 for (const name of SWITCHES.split(' ')) process.env[name.toUpperCase()] = '1';
