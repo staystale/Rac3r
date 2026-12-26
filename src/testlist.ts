@@ -20,7 +20,7 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The card is the name, a strip of rounds with weather symbols and chances, your car '
       + 'with a tick or cross, the entry and the win, START. MORE INFO shows laps, the field, '
       + 'prizes and bars of your car\'s ENGINE and BODY against the limit and the rivals. '
-      + '&clearpace=1 adds a behind / level / ahead arrow.',
+      + 'It also shows behind / level / ahead of the rivals.',
     wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
       + 'differs from the old card.' },
   { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',

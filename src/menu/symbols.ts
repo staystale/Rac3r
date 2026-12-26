@@ -1,4 +1,4 @@
-// menu/symbols.ts - THE SMALL PIXEL SYMBOLS OF THE CLEAR CARDS (?clearcards): weather, surface, and
+// menu/symbols.ts - THE SMALL PIXEL SYMBOLS OF THE CLEAR CARDS (?clearcards): weather and
 // the card marks (rounds, laps, rivals, a car, a tick, a cross, a padlock), each a few rows of
 // letters drawn one art pixel at a time as menu/trophy.ts draws its cup, with a dark outline put
 // round every shape so it reads on any backing. One module, so every card says the same thing the
@@ -8,7 +8,6 @@ import type { WeatherKind } from '../world/weather.ts';
 
 /** Every symbol there is. */
 export type SymbolName = 'sun' | 'cloud' | 'drizzle' | 'rain' | 'heavy' | 'snow' | 'fog' | 'night'
-  | 'tarmac' | 'gravel' | 'dirt' | 'grass' | 'snowroad' | 'sand'
   | 'rounds' | 'laps' | 'rivals' | 'car' | 'tick' | 'cross' | 'padlock' | 'ahead' | 'level'
   | 'behind';
 
@@ -16,8 +15,7 @@ export type SymbolName = 'sun' | 'cloud' | 'drizzle' | 'rain' | 'heavy' | 'snow'
 const INKS: Record<string, string> = {
   y: '#ffd23a', o: '#ff8a1a', w: '#e8eef4', g: '#a8b4c4', d: '#5a6678', D: '#38404e',
   b: '#4fb4ff', s: '#ffffff', m: '#f4e8b0', M: '#c8a850', r: MENU_COL.bad, u: '#4f9be0',
-  l: MENU_COL.good, t: '#4a4a56', T: '#8a8a96', e: '#b0a090', E: '#7a6e62', n: '#9c6a3a',
-  N: '#6a4020', a: '#4fb04a', A: '#2e7a36', q: '#e8c878', p: '#c07c10', z: '#b8d8f0',
+  l: MENU_COL.good, T: '#8a8a96', p: '#c07c10',
   c: '#2c3a4c', k: '#1a1218',
 };
 const OUTLINE = '#1a1218';
@@ -43,18 +41,6 @@ const GRIDS: Record<SymbolName, string[]> = {
     '.............', '.ggggggggggg.'],
   night: ['....mmmm.....', '..mmmmM......', '.mmmmM.....s.', '.mmmM........', 'mmmmM........',
     'mmmmM....s...', 'mmmmM........', '.mmmmM.....s.', '..mmmmM......', '....MMMM.....'],
-  tarmac: ['ttttttttttttt', 'ttttttttttttt', 'ttttttttttttt', 'TTTttTTTttTTT', 'ttttttttttttt',
-    'ttttttttttttt', 'ttttttttttttt'],
-  gravel: ['eeEeeeEeeEeee', 'eEeeeeeeEeeEe', 'eeeEeeEeeeeee', 'EeeeeeeeEeeEe', 'eeEeEeeeeeEee',
-    'eeeeeEeeEeeee', 'eEeeeeeeeeEee'],
-  dirt: ['nnnnnnnnnnnnn', 'nNNNnnnnNNNnn', 'nnnnnnnnnnnnn', 'nnnnNnnnnnnNn', 'nNNNnnnnNNNnn',
-    'nnnnnnnnnnnnn', 'nnnnnnnnnnnnn'],
-  grass: ['aaaaaaaaaaaaa', 'aAaaaaAaaaaAa', 'aAAaaaAAaaaAA', 'aaaaaaaaaaaaa', 'aaAaaaaAaaaaA',
-    'aAAaaaaAAaaaa', 'aaaaaaaaaaaaa'],
-  snowroad: ['sssssssssssss', 'sszsssssszsss', 'sssssssssssss', 'szssszsssssss', 'sssssssszssss',
-    'sssszsssssszs', 'sssssssssssss'],
-  sand: ['qqqqqqqqqqqqq', 'qqpqqqqqqqpqq', 'qqqqqqpqqqqqq', 'qpqqqqqqqqqpq', 'qqqqqpqqqqqqq',
-    'qqqqqqqqpqqqq', 'qqqqqqqqqqqqq'],
   rounds: ['pwwDDwwDD', 'pwwDDwwDD', 'pDDwwDDww', 'pDDwwDDww', 'pwwDDwwDD', 'pwwDDwwDD',
     'p........', 'p........', 'p........'],
   laps: ['..lllllll..', '.ll.....ll.', 'll.......ll', 'l.....lllll', 'll.....lll.', '.ll.....l..',
