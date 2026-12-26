@@ -11,7 +11,8 @@ import { addStatSections } from './statsections.ts';
 import { showUpgrades } from './upgrades.ts';
 import { showTyreScreen } from './tyrescreen.ts';
 import { popQuestion } from './milestonecard.ts';
-import { addRounds, addRow, addStanding, startRound } from './eventcard.ts';
+import { addRounds, addRow, addStanding, startRound, suitableCars } from './eventcard.ts';
+import { switchHomeCar } from './storycars.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
@@ -112,6 +113,26 @@ function showSeriesTyres(menu: Menu, car: OwnedCar, again: () => void): void {
 }
 
 /**
+ * A button that brings forward another of your cars that fits, when the one you drive does not
+ * (a half-done series from before ?onerun, or a part that took your car out of its class).
+ * @param menu the menu context
+ * @param panel the pane
+ * @param event the event
+ * @param again the series card
+ */
+function addCarSwap(menu: Menu, panel: HTMLElement, event: StoryEvent, again: () => void): void {
+  const car = carToDrive(), save = storyStore().save!;
+  if (car && fitsEvent(event, car.carId, car.levels)) return;
+  const other = suitableCars(event, save.owned).find((each) => each !== car);
+  if (!other) return;
+  const name = ROSTER.find((each) => each.id === other.carId)?.name ?? other.carId;
+  addButton(menu, panel, 'USE YOUR ' + name.toUpperCase(), () => {
+    switchHomeCar(menu, other.carId, other.id);
+    again();
+  }, 'go');
+}
+
+/**
  * The buttons under the card: START ROUND n, then CHANGE TYRES + UPGRADE, REPAIR (when owed) +
  * BAIL OUT, in a two column grid so START ROUND stays in view on a short screen.
  * @param menu the menu context
@@ -126,14 +147,16 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   addButton(menu, panel, 'START ROUND ' + (record.places.length + 1) + ' ▶', () => {
     if (car) startRound(menu, event, car);
   }, 'go', !!blocked, blocked);
+  addCarSwap(menu, panel, event, ways.again);
   const grid = addElement(panel, 'div', '');
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
   const columns = isCompactMenu() ? (car && isLocked(car) ? 4 : 3) : 2;
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + columns + ',1fr);gap:8px';
-  if (!car) return;
-  addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
-  addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, ways.again));
-  if (isLocked(car)) {
+  if (car) {
+    addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
+    addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, ways.again));
+  }
+  if (car && isLocked(car)) {
     const owed = car.owed ?? 0, repair = addButton(menu, grid, 'REPAIR ' + pounds(owed), () => {
       if (repairOwed(save, car)) autoSave();
       ways.again();
@@ -141,7 +164,7 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
     lockButton(repair, save.money < owed);
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
-  if (!isLocked(car) && columns === 2) bail.style.gridColumn = '1 / -1';
+  if (!(car && isLocked(car)) && columns === 2) bail.style.gridColumn = '1 / -1';
 }
 
 /**
