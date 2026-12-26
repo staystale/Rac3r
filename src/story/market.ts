@@ -307,6 +307,11 @@ function drawNewListing(site: Site, seed: number, slot: number, number: number):
     fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN', isNew: true };
 }
 
+/** One advert of a main dealer: its new cars' slots first, then the approved used ones. */
+const drawMainListing = (site: Site, seed: number, slot: number, number: number):
+  ReturnType<typeof drawNewListing> => (slot < poolOf(site).road.length
+  ? drawNewListing(site, seed, slot, number) : drawApproved(site, seed, slot, number));
+
 /** One candidate advert of a lean slot: a car, its condition, levels, claim and price. */
 interface Candidate { carId: string; condition: ConditionId; levels: CarLevels; price: number;
   claim?: Listing['claim']; priceRoll: number }
@@ -400,10 +405,7 @@ function drawLeanListing(site: Site, seed: number, slot: number, number: number,
  */
 function drawListing(site: Site, seed: number, slot: number, number: number, career?: Career):
   Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
-  if (site.isNew) {
-    return slot < poolOf(site).road.length ? drawNewListing(site, seed, slot, number)
-      : drawApproved(site, seed, slot, number);
-  }
+  if (site.isNew) return drawMainListing(site, seed, slot, number);
   if (career) return drawLeanListing(site, seed, slot, number, career);
   const roll = lcg(seedOf(seed, slot, number)), lists = poolOf(site);
   const isRace = roll() < site.oddRaceChance && lists.race.length > 0;
