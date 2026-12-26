@@ -128,6 +128,14 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'forceindya', name: 'FORCE INDYA', tier: 'maker', approved: true },
   { id: 'dalara', name: 'DALARA', tier: 'maker', approved: true },
   { id: 'naffcar', name: 'NAFFCAR', tier: 'maker', approved: true },
+  // the places to buy a car without approved art yet (?buycars): the owner approves their boards
+  // (tools/sponsorart/brands/flogger.mjs and the others) before they show anywhere
+  { id: 'flogger', name: 'FLOGGER', tier: 'local', approved: false },
+  { id: 'clunk', name: 'ARNOLD CLUNK', tier: 'local', approved: false },
+  { id: 'evens', name: 'EVENS HALFSHORE', tier: 'local', approved: false },
+  { id: 'pointless', name: 'MOTOR POINTLESS', tier: 'local', approved: false },
+  { id: 'scar', name: 'SCAR GIANT', tier: 'local', approved: false },
+  { id: 'pistons', name: 'PISSTONHEADS', tier: 'local', approved: false },
 ];
 
 // A sticker's biggest size, art px: the hatchback's bonnet is 18 px long and 23 px across, and a

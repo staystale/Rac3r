@@ -51,7 +51,8 @@ border: 1px solid #000; }
 #menu .fl .fcard .frow .fpips i.up { background: ${FLOG.fitted}; }
 #menu .fl .fcard .frow .fpips i.dn { background: ${FLOG.worn}; }
 #menu .fl .fcard .frow .fd { width: 28px; flex: none; text-align: right; }
-#menu .fl .fcard .ffit { display: block; font-size: 12px; color: ${FLOG.fitted}; line-height: 1.35; }
+#menu .fl .fcard .ffit { display: block; font-size: 12px; color: ${FLOG.fitted}; \
+line-height: 1.35; }
 #menu .fl .fcard .fwear { display: block; font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
 #menu .fl .fcard .fstamp { position: absolute; top: 14px; padding: 4px 12px; font-size: 22px; \
 letter-spacing: .12em; border: 3px solid; opacity: 0; pointer-events: none; z-index: 3; \
