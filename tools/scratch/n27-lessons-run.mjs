@@ -34,7 +34,7 @@ await context.addInitScript((arg) => {
   localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
 }, save);
 const page = await context.newPage();
-page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
+page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', err.stack || String(err)); });
 await page.goto(`${server.url}/?touch=1${LINK}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
