@@ -26,6 +26,8 @@ await context.addInitScript((arg) => {
   localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
   localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
 }, save);
+// REAL=1: the page is not an automated one (as a player's), so the walkthrough shows once as it does
+if (process.env.REAL) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', (err.stack || String(err)).split('\n').slice(0, 3).join(' | ')); });
 const cdp = await context.newCDPSession(page);
