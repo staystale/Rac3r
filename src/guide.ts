@@ -658,6 +658,7 @@ function drawGuideButtons(ctx: CanvasRenderingContext2D, state: GuideState, box:
 function drawGuideDots(ctx: CanvasRenderingContext2D, state: GuideState, box: Rect,
   skipB: Rect | null, pad: number, btnY: number, btnH: number) {
   const { deck, idx } = state;
+  if (deck.length < 2) return;   // (one card: nothing to count)
   const dotsW = skipB!.x - box.x - pad - 6;
   const step = Math.min(11, dotsW / deck.length);
   for (let i = 0; i < deck.length; i++) {

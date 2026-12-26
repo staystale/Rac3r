@@ -24,9 +24,9 @@ const HEADLINES = [{ size: 24, line: 32 }, { size: 20, line: 28 }, { size: 16, l
 const FIGURE_GROW = 1.4;
 const LINE_COLOUR = 'rgba(246,238,230,0.13)';
 
-/** A headline's words and figures apart, each with its own face. */
-const runsOf = (words: string, size: number) => words.split(/(\d[\d:.]*)/).filter(Boolean)
-  .map((text) => ({ text, isFigure: /^\d/.test(text),
+/** A headline's words and figures apart, each at its own size (a time's : and . are the words'). */
+const runsOf = (words: string, size: number) => words.split(/(\d+|[:.])/).filter(Boolean)
+  .map((text) => ({ text, isFigure: /^[\d:.]/.test(text),
     font: size * (/^\d/.test(text) ? FIGURE_GROW : 1) + 'px R3Title, monospace' }));
 
 /** @returns a headline's width, px */
