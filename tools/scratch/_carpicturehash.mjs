@@ -18,6 +18,8 @@ await context.addInitScript(() => {
       levels: { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 5 } })) } }));
 });
 const page = await context.newPage(), errors = [];
+// (a busy PC: the menu can take minutes to answer)
+page.setDefaultTimeout(300000);
 page.on('pageerror', (err) => errors.push(String(err)));
 await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0&bundle=0${extraQuery()}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000, polling: 500 });
