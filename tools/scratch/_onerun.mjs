@@ -6,14 +6,20 @@ import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const OUT = new URL('./onerun/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
+// (the link's switches also switch the node side on, as the events table reads them as it loads)
+for (const pair of (process.env.RAC3R_QUERY || '').split(/[,&]/)) {
+  const [name, value] = pair.split('=');
+  if (name && value) process.env[name.toUpperCase()] = value;
+}
 const eventId = process.argv[2] || 'banger-bash', withArds = !!process.env.ARDS;
 const E = await import('../../src/story/events.ts');
 const { addStageLevels } = await import('../../src/stagegen.ts');
 addStageLevels();
 const { ROSTER } = await import('../../src/cars.ts');
 const event = E.EVENTS.find((each) => each.id === eventId);
-const GROUP = { trackday: 'TRACK DAY', grass: 'GRASS TRACK', hill: 'HILL CLIMBS',
-  rally: 'RALLIES', rx: 'RALLYCROSS', folk: 'FOLK RACE', circuit: 'CIRCUIT RACING' }[event.kind];
+const GROUP = { trackday: 'TRACK DAY', grass: 'GRASS TRACK', stock: 'STOCK CARS', hill: 'HILL CLIMBS',
+  rally: 'RALLIES', rx: 'RALLYCROSS', folk: 'FOLK RACE', circuit: 'CIRCUIT RACING',
+  drift: 'PARKING · DRIFT' }[event.kind];
 // a car of the event's bracket whose next ENGINE level is over it
 function pickCar() {
   const ids = E.poolOf(event).filter((id) => !id.includes(':') && ROSTER.some((row) => row.id === id));
