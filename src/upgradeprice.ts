@@ -7,6 +7,7 @@
 import { carClassOf } from './carclass.ts';
 import { LEVEL_MAX, type StatName } from './carlevels.ts';
 import { CAR_VALUES, ROAD_VALUES } from './carvalues.ts';
+import type { CarValue } from './carvalues.ts';
 import { isRoadVersion } from './roadversions.ts';
 
 // £: an everyday car's ENGINE step to level 2, and to level 10 (the owner's scale: "start around
@@ -44,6 +45,16 @@ function isRaceBuild(carId: string): boolean {
 }
 
 /**
+ * A car's value (a road version's: its road car's).
+ * @param carId the model
+ * @returns the value, or undefined when the table has none
+ */
+export function carValueOf(carId: string): CarValue | undefined {
+  const base = String(carId).split('#')[0];
+  return (isRoadVersion(base) ? ROAD_VALUES[base] : undefined) ?? CAR_VALUES[base];
+}
+
+/**
  * A car's price multiplier, from its value (a car with none - one under test before its value is
  * in - x1).
  * @param carId the roster id (an AI's "id#n" too)
@@ -51,7 +62,7 @@ function isRaceBuild(carId: string): boolean {
  */
 export function priceTier(carId: string): PriceTier {
   const base = String(carId).split('#')[0];
-  const value = (isRoadVersion(base) ? ROAD_VALUES[base] : undefined) ?? CAR_VALUES[base];
+  const value = carValueOf(carId);
   if (!value) return { name: 'no value', scale: 1, bodyScale: 1 };
   const scale = (value.used / VALUE_AT_ONE_GBP) ** VALUE_EXPONENT
     * (value.parts ? PARTS_STEP[value.parts] : 1);

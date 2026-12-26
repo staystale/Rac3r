@@ -45,6 +45,7 @@ export interface Profile {
   // name and when (as shown)
   trophies?: { name: string; won: string }[];
   raceNum?: number;   // ?racenum: the player's one race number 1-99 (SETTINGS); unset = none
+  dealtNum?: number;   // the number dealt for events while none is picked (game/racenumber.ts)
   name?: string;   // ?names: the player's own name (SETTINGS), shown on the results
 }
 

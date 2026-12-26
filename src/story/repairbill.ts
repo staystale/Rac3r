@@ -1,18 +1,23 @@
 // story/repairbill.ts - THE REPAIR BILL (?storycosts; owner 12-22): what a car's damage costs to
 // put right. Four parts can be hurt (engine, body, suspension, quality); a wrecked part costs
 // REPAIR_SHARE of its upgrade price at the car's level, a part hurt a little costs in proportion,
-// and a part still at its stock level a small base. Tyres are not in it (they are bought). No DOM:
-// node tests it (tools/storysavecheck.mjs).
+// and a part at its stock level a share of the car's value. Tyres are
+// not in it (they are bought). No DOM: node tests it (tools/storysavecheck.mjs).
 import { stockLevels } from '../carlevels.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
-import { upgradePrice } from '../upgradeprice.ts';
+import { carValueOf, upgradePrice } from '../upgradeprice.ts';
 
 // the parts a wreck can hurt, in the order of a car's hurt shares
 export const HURT_STATS: StatName[] = ['engine', 'body', 'suspension', 'quality'];
 // the share of a part's upgrade price a wrecked part costs (agreed)
 export const REPAIR_SHARE = 0.4;
-// pounds: the cost of a wrecked part that has no upgrade price (a stock part)
+// a wrecked stock part costs this share of the car's value (the owner's), never under BASE_PART_GBP
+// pounds; what a car is worth above VALUE_FULL pounds counts at the lower share, so one smashed
+// front stays near or under the first prize of the events the dear cars race in
+const VALUE_SHARE = 0.06, VALUE_FULL = 24000, VALUE_SHARE_ABOVE = 0.01;
 export const BASE_PART_GBP = 20;
+// pounds: the least any damage costs, and the summed hurt (0-4) that counts as damage
+const LEAST_BILL_GBP = 5, HURT_SHOWS = 0.01;
 // pounds: a bill is rounded to this
 const BILL_ROUND = 5;
 // the mean body damage (0-1) at which the body counts as wrecked: the AI's own "too injured"
@@ -66,7 +71,18 @@ export const mostHurt = (first: number[] | undefined, second: number[]): number[
   second.map((share, part) => Math.max(share, first?.[part] ?? 0));
 
 /**
- * The cost of the hurt, in pounds: each part's share of the larger of the base and 40 % of the
+ * What a wrecked part at its stock level costs.
+ * @param carId the model
+ * @returns pounds
+ */
+export function stockPartCost(carId: string): number {
+  const used = carValueOf(carId)?.used ?? 0;
+  return Math.max(BASE_PART_GBP, VALUE_SHARE * Math.min(used, VALUE_FULL)
+    + VALUE_SHARE_ABOVE * Math.max(0, used - VALUE_FULL));
+}
+
+/**
+ * The cost of the hurt, in pounds: each part's share of the larger of the stock cost and 40 % of the
  * price of the car's level of that part (the steps bought above the car's stock level), rounded
  * to £5.
  * @param carId the model
@@ -76,10 +92,12 @@ export const mostHurt = (first: number[] | undefined, second: number[]): number[
  */
 export function repairCost(carId: string, levels: CarLevels, hurt: number[]): number {
   let total = 0;
+  const base = stockPartCost(carId);
   const stock = stockLevels(carId) ?? levels;
   HURT_STATS.forEach((stat, part) => {
     const price = upgradePrice(carId, stat, stock[stat], levels[stat]) ?? 0;
-    total += (hurt[part] ?? 0) * Math.max(BASE_PART_GBP, REPAIR_SHARE * price);
+    total += (hurt[part] ?? 0) * Math.max(base, REPAIR_SHARE * price);
   });
-  return Math.round(total / BILL_ROUND) * BILL_ROUND;
+  const isHurt = hurt.reduce((sum, share) => sum + share, 0) > HURT_SHOWS;
+  return Math.max(isHurt ? LEAST_BILL_GBP : 0, Math.round(total / BILL_ROUND) * BILL_ROUND);
 }
