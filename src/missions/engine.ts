@@ -98,8 +98,8 @@ export const missionById = (missionId: string): Mission | null =>
     ?? ADV_MISSIONS.find((one) => one.id === missionId) ?? null;
 
 /** @returns the walkthrough's rules key of the mission being run (guide.ts RULES), or null */
-export const missionKey = (): string | null => (chosen && !chosen.lent && !chosen.advanced
-  && LEVEL.id === chosen.levelId ? chosen.id : null);
+export const missionKey = (): string | null => (chosen && !chosen.lent
+  && (!chosen.advanced || FIX.advlessons2) && LEVEL.id === chosen.levelId ? chosen.id : null);
 
 /** @returns the run's finished sheet, once the sheet is due; null otherwise */
 export function dueSheet(): MissionSheet | null {

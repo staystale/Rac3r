@@ -368,6 +368,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
     wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
       + 'follow for a whole race, a rival that drives into you.' },
+  { id: 'advlessons2', added: '2026-12-26', name: 'The advanced lessons, rebuilt (?advlessons2=1)',
+    where: 'Story link + &advlicence=1&advlessons2=1: EVENTS > LICENCES > ADVANCED LICENCE',
+    try: 'Each lesson tells you first, in steps, what to do and how the car should END UP, then '
+      + 'the teacher coaches by what the car does. 1 SKID CONTROL: 40 mph, brake AFTER the white line, '
+      + 'round the cone, stop short of the barrier, then catch two slides. 2 HANDBRAKE TURNS: in '
+      + 'through the gate, spin, out the same gate, left then right, against the clock. 3 DRIFT '
+      + 'CONTROL: a wider ring. 4 NIGHT AND WET: a timed lap of the roads, turns called early.',
+    wrong: 'Not knowing what to do next, a call too late to act on, two lines over each other, a '
+      + 'lesson you cannot pass, one a lazy driver can pass, a tick for a skill you did not do.' },
   { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
     where: 'Story link + &advlicence=1: EVENTS > LICENCES > ADVANCED LICENCE',
     try: 'Four lessons, any order, free: SKID CONTROL (catch a slide, a wet stop), HANDBRAKE '

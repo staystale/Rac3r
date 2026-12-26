@@ -634,6 +634,12 @@ export const FIX = {
   // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
   // drive); ticked only when really done; 15 rep once all four; off, the row as before
   advlicence: atLoad('advlicence'),
+  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt so each says what to
+  // do, step by step and how the car should end up, and coaches by what the car does (skid control:
+  // a wet stop after a white line, then two caught slides; handbrake turns: left and right in a
+  // coned box against the clock; drift control: a wider ring; night and wet: a timed lap of the
+  // roads with the turns called early); off, the lessons as before
+  advlessons2: atLoad('advlessons2'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);

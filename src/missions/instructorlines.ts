@@ -1,12 +1,15 @@
 // missions/instructorlines.ts - THE INSTRUCTOR'S WORDS AS DATA (?instructor=1, the ARDS test), and
 // the stable clip id of every teacher, examiner and instructor line (the voice clips are named by
-// it: assets/instructor/<role>/<id>.mp3, see missions/instructorvoice.ts). No imports: the node
-// tools read this file too.
+// it: assets/instructor/<role>/<id>.mp3, see missions/instructorvoice.ts). Its one import is data
+// with no imports of its own, so the node tools read this file too.
+import { LESSON_LINES } from './lessonlines.ts';
+import type { LessonIdea } from './lessonlines.ts';
 
 /** The ideas the instructor has a line for; each has 1 to 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
   | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'failContact' | 'failCut'
-  | 'failSlow' | 'failCones' | 'failRoad' | 'cone' | 'passed' | 'holdUp' | AdvancedIdea;
+  | 'failSlow' | 'failCones' | 'failRoad' | 'cone' | 'passed' | 'holdUp' | AdvancedIdea
+  | LessonIdea;
 
 /** The ideas of the advanced licence's four lessons (?advlicence; missions/advanced.ts). */
 export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4' | 'advSlideNow'
@@ -64,6 +67,7 @@ const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
 /** The wordings of each idea (the owner approves them; 2-3 for the ones that repeat). */
 export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
   ...ADVANCED_LINES,
+  ...LESSON_LINES,
   start: ["WHEN YOU'RE READY, PULL OUT OF THE PITS. MIND THE TRAFFIC."],
   outLap: ["THIS LAP DOESN'T COUNT. LEARN THE TRACK."],
   timedLap: ['THIS ONE COUNTS. KEEP IT CLEAN.'],
@@ -98,6 +102,8 @@ const SPOKEN_RULES: [RegExp, string][] = [
   [/:? TAP (THE )?(LEFT ARROW|LIGHTS)\./g, '.'],
   [/ \(48 KM\/H\)/g, ''],
   [/30 MPH/g, 'THIRTY MILES AN HOUR'],
+  [/40 MPH/g, 'FORTY MILES AN HOUR'],
+  [/25 MPH/g, 'TWENTY FIVE MILES AN HOUR'],
   [/HOLD R AND/g, 'HOLD THE REVERSE BUTTON AND'],
   [/CONE 2/g, 'CONE TWO'], [/CONE 3/g, 'CONE THREE'], [/CONE 4/g, 'CONE FOUR'],
 ];

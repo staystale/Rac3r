@@ -8,7 +8,7 @@ import { onPitLane } from '../world/pitlane.ts';
 import type { PitLevel } from '../world/pitlane.ts';
 import { sfxRandom } from '../audiosfx.ts';
 import { readingMs } from '../guideexaminer.ts';
-import { createInstructor } from './instructor.ts';
+import { LESSON_GAP_S, createInstructor } from './instructor.ts';
 import type { CueSample, NearCar } from './instructor.ts';
 import type { CueIdea } from './instructorlines.ts';
 import { isOffGround, makePlanReader, slipDegOf } from './instructorplan.ts';
@@ -123,9 +123,11 @@ export const instructorLine = (): string | null => instructor.line();
  * An advanced licence lesson begins (?advlicence): the tip of the last miss is said first, then
  * the rest of what is wanted.
  * @param ideas the cues to open with (the last miss's tip, the retry word)
+ * @param isRebuilt the rebuilt lessons (?advlessons2): a shorter quiet gap between lines
  */
-export function beginLessonVoice(ideas: CueIdea[]): void {
-  instructor.begin({ fromPits: false, result: ideas[0] ?? null });
+export function beginLessonVoice(ideas: CueIdea[], isRebuilt = false): void {
+  instructor.begin({ fromPits: false, result: ideas[0] ?? null,
+    ...(isRebuilt ? { gapS: LESSON_GAP_S } : {}) });
   for (const idea of ideas.slice(1)) instructor.cue(idea);
 }
 
