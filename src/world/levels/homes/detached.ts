@@ -19,14 +19,14 @@ const PLOT = { x0: -48, x1: 48, y0: -34, y1: 34 };
 const GATE = { x0: 14, x1: 26 };
 const CAGE = { x0: -31.5, x1: -6, y0: -13.5, y1: -4.2 };
 const RACK_FIRST: Point = [-30, -12];
-const STAND = { noseX: 21, y: -24 };
+const STAND = { noseX: 24, y: -24 };
 
 /** @returns the house, its double garage, the summerhouse and the glass house */
 function buildings(): Prop[] {
   return [
-    { kind: 'house', x: -22, y: -24, w: 16, h: 10, look: 'hip', pal: 'tile', n: 3, s: 1.6,
+    { kind: 'house', x: -20, y: -24, w: 22, h: 13, look: 'hip', pal: 'tile', n: 3, s: 1.8,
       seed: 4 },
-    { kind: 'house', x: -9.5, y: -24.5, w: 7, h: 6, pal: 'tile', n: 0, s: 1.2, seed: 7 },
+    { kind: 'house', x: -4.5, y: -25, w: 8, h: 7, pal: 'tile', n: 0, s: 1.2, seed: 7 },
     { kind: 'shed', x: -38, y: 20, w: 3.4, h: 2.8, col: '#6a7a62' },
     { kind: 'greenhouse', x: -38, y: -10, w: 4.2, h: 2.8 },
     { kind: 'house', x: 78, y: -8, w: 18, h: 11, look: 'hip', pal: 'slate', n: 2, s: 1.6,
@@ -39,12 +39,12 @@ function buildings(): Prop[] {
 function garden(): Prop[] {
   return [
     { kind: 'water', x: -20, y: 12, w: 10, h: 6, seed: 3 },
-    { kind: 'flowerbed', x: -34, y: -17.5, w: 6, h: 1.6, seed: 1 },
-    { kind: 'flowerbed', x: -12, y: -15.5, w: 5, h: 1.4, seed: 2 },
+    { kind: 'flowerbed', x: -36, y: -14, w: 6, h: 1.6, seed: 1 },
+    { kind: 'flowerbed', x: -11, y: -14.5, w: 5, h: 1.4, seed: 2 },
     { kind: 'flowerbed', x: -4, y: 24, w: 7, h: 1.8, seed: 3 },
     { kind: 'bench', x: -26, y: 20, rot: 0.1 },
-    { kind: 'bin', x: -4.5, y: -21.5, rot: 0, col: '#2f5d3a' },
-    { kind: 'bin', x: -3.7, y: -21.5, rot: 0, col: '#3a4a8c' },
+    { kind: 'bin', x: -7.5, y: -20.5, rot: 0, col: '#2f5d3a' },
+    { kind: 'bin', x: -6.7, y: -20.5, rot: 0, col: '#3a4a8c' },
     { kind: 'washline', x: -30, y: 6, w: 5, rot: 0, seed: 5 },
   ];
 }
@@ -54,8 +54,8 @@ function zones(): Zone[] {
   return [
     bayZone(BAYS, 2, SURFACES.gravel),
     { x: 20, y: 28.5, w: 14, h: 18, surface: SURFACES.gravel },
-    { x: 11.5, y: -24, w: 25, h: 6.2, surface: SURFACES.gravel },
-    { x: -22, y: -17, w: 24, h: 5, surface: SURFACES.concrete },
+    { x: 14.5, y: -24, w: 25, h: 6.2, surface: SURFACES.gravel },
+    { x: -20, y: -15.5, w: 28, h: 4, surface: SURFACES.concrete },
     { x: -18, y: -9, w: 28, h: 12, surface: SURFACES.concrete },
   ];
 }
@@ -68,7 +68,7 @@ const barriers = (): Barrier[] => rackCage(CAGE, 3);
 
 /** @returns the lamps: the lorry bay, the drive, the apron and the gate */
 function lamps(): Prop[] {
-  return [lampAt(25.5, -20.5, [22, -22]), lampAt(-3.8, 6, [0, 6]), lampAt(47, 10, [44, 10]),
+  return [lampAt(28, -20.5, [25, -22]), lampAt(-3.8, 6, [0, 6]), lampAt(47, 10, [44, 10]),
     lampAt(12.5, 30, [14.5, 30]), lampAt(27.5, 30, [25.5, 30]), lampAt(-5, -29, [-5, -26])];
 }
 
@@ -94,7 +94,7 @@ export const detachedScene: HomeScene = {
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...buildings(), ...garden(), ...trees()], barriers, lamps,
   bays: () => [],
-  hedge: () => hedgeRing(PLOT, 2.6, [{ x0: GATE.x0, x1: GATE.x1, y0: PLOT.y1 - 1,
+  hedge: () => hedgeRing(PLOT, 1.7, [{ x0: GATE.x0, x1: GATE.x1, y0: PLOT.y1 - 1,
     y1: PLOT.y1 + 1 }]),
   stand: STAND,
   view: { x: 0, y: 0, wantW: 96, wantH: 68, minZoom: 0.1 },
