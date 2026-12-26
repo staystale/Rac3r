@@ -34,6 +34,7 @@ function paintF40(spr: SpriteCtx): void {
   block(along(0.1), mid - 7, along(0.2), 1, GLASS_HI);
   block(0, 0, 5, wid, third);
   block(0, 0, 1, wid, INK);
+  block(2, 1, 3, wid - 2, SHADE_SOFT);
   block(0, 0, 6, 1, INK);
   block(0, wid - 1, 6, 1, INK);
   block(4, 2, 1, wid - 4, SHADE_SOFT);
@@ -83,7 +84,7 @@ function paintR34(spr: SpriteCtx): void {
   block(len - 3, 4, 3, 1, CHR);
   block(0, 2, 6, wid - 4, third);
   block(0, 2, 1, wid - 4, INK);
-  block(5, 2, 1, wid - 4, SHADE_SOFT);
+  block(3, 3, 3, wid - 6, SHADE_SOFT);
   for (const y of [2, wid - 3]) block(0, y, 7, 1, INK);
   for (const y of [mid - 7, mid + 7]) block(6, y, 3, 1, INK);
   for (const y of [3, wid - 6]) block(7, y, 1, 3, TAIL);
@@ -109,6 +110,7 @@ function paintCountash(spr: SpriteCtx): void {
   for (let y = 1; y < wid - 1; y++) {
     const depth = 2 + Math.round(Math.abs(y - mid) * 0.4);
     block(0, y, depth, 1, third);
+    block(Math.max(0, depth - 2), y, 2, 1, SHADE_SOFT);
     block(depth, y, 1, 1, INK);
   }
   block(0, 0, 1, wid, INK);
