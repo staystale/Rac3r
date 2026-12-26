@@ -125,6 +125,23 @@ export function drawWater(propCtx: PropCtx, prop: Prop, ppm: number): void {
 }
 
 /**
+ * Draws a CLIPPED HEDGE: a dark green band with a lighter top and a few leaves, a shadow beside it.
+ * @param propCtx the view and painter helpers
+ * @param prop the prop (w, h its size, m; seed the leaves' luck)
+ * @param ppm pixels per metre
+ */
+export function drawHedge(propCtx: PropCtx, prop: Prop, ppm: number): void {
+  const paint = painterOf(propCtx, ppm), long = prop.w ?? 10, thick = prop.h ?? 1.2;
+  const draw = hash2d(prop.seed ?? 1);
+  paint(-long / 2 + 0.4, -thick / 2 + 0.5, long, thick, SHADOW);
+  paint(-long / 2, -thick / 2, long, thick, '#2c5a38');
+  paint(-long / 2 + 0.1, -thick / 2 + 0.1, long - 0.2, thick - 0.3, '#3d7a4a');
+  for (let leaf = 0; leaf < long * 1.5; leaf++) paint(-long / 2 + draw(leaf, 1) * (long - 0.3),
+    -thick / 2 + 0.1 + draw(leaf, 2) * (thick - 0.4), 0.25, 0.25,
+    draw(leaf, 3) > 0.5 ? '#54945a' : '#27502f');
+}
+
+/**
  * Draws a GREENHOUSE: a glass roof with its bars and the plants showing through.
  * @param propCtx the view and painter helpers
  * @param prop the prop (w, h its size, m)

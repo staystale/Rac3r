@@ -41,7 +41,15 @@ function grounds(): Prop[] {
   const beds: Prop[] = [-1, 1].flatMap((side, i): Prop[] => [
     { kind: 'flowerbed', x: side * 30, y: -3.05, w: 8, h: 2.4, seed: 30 + i },
     { kind: 'flowerbed', x: side * 8, y: -33, w: 4, h: 1.6, seed: 34 + i }]);
+  // the two parterres, mirrored: a clipped hedge round each lawn, a gap in its south side
+  const parterre = (side: number): Prop[] => [
+    { kind: 'hedge', x: side * 30, y: -9.5, w: 22.8, h: 1.2, seed: 3 },
+    { kind: 'hedge', x: side * 23.55, y: 3.4, w: 9.9, h: 1.2, seed: 4 },
+    { kind: 'hedge', x: side * 36.45, y: 3.4, w: 9.9, h: 1.2, seed: 5 },
+    { kind: 'hedge', x: side * 18, y: -3.05, w: 1.2, h: 13.1, seed: 6 },
+    { kind: 'hedge', x: side * 42, y: -3.05, w: 1.2, h: 13.1, seed: 7 }];
   return [{ kind: 'fountain', x: 0, y: -14, s: 14, w: 14, h: 14 }, ...beds,
+    ...parterre(-1), ...parterre(1),
     { kind: 'pillar', x: 58, y: -17.8, s: 1.7, w: 1.7, h: 1.7 },
     { kind: 'pillar', x: 58, y: -10.2, s: 1.7, w: 1.7, h: 1.7 },
     { kind: 'bench', x: -30, y: -6, rot: 0 }, { kind: 'bench', x: 30, y: -6, rot: 0 }];
@@ -52,8 +60,8 @@ function zones(): Zone[] {
   const stripes: Zone[] = [-1, 1].flatMap((side) => Array.from({ length: 6 }, (unused, i): Zone =>
     ({ x: side * (20 + i * 4), y: -3.05, w: 4, h: 12.9,
       surface: i % 2 ? SURFACES.grass : SURFACES.grassShort })));
-  // (pale stone setts, kept clean: the salt crust's look)
-  const stone = SURFACES.salt;
+  // (stone setts, kept clean)
+  const stone = SURFACES.concrete;
   return [
     bayZone(BAYS, 2, stone, 0),
     { x: 0, y: 3.4, w: 12, h: 4.6, surface: stone, wear: 0 },
@@ -88,7 +96,6 @@ function trees(): Prop[] {
   const near: Point[] = [];
   for (let x = -66; x <= 66; x += 11) near.push([x, -64], [x, 54]);
   for (let y = -54; y <= 44; y += 11) near.push([-70, y], [70, y]);
-  for (let x = 36; x <= 52; x += 8) near.push([x, -8.5]);
   const edge = edgeSpots();
   return treesAt([...near, ...edge], 210, 9);
 }
@@ -105,8 +112,7 @@ export const mansionScene: HomeScene = {
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...house(), ...grounds(), ...trees()], barriers, lamps, bays: () => [],
-  hedge: () => [-1, 1].flatMap((side) => hedgeRing({ x0: Math.min(side * 18, side * 42),
-    x1: Math.max(side * 18, side * 42), y0: -9.5, y1: 3.4 }, 1.2)),
+  hedge: () => [],
   stand: STAND,
   view: { x: 0, y: -8, wantW: 124, wantH: 88, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
