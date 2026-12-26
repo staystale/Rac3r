@@ -36,10 +36,14 @@ const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1500000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const PRESET = !!process.env.PRESET;
 const save = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) || Math.max(30, event.rep), licences: withArds
   ? ['driving'] : ['driving'], owned: [{ id: 'c1', carId: car.carId, condition: 'good',
     levels: car.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
   market: { seed: 4242, bought: [], saved: [] },
+  // PRESET=1: a half-done series (round 1 done, P3) to open on, no racing
+  ...(PRESET ? { events: { [event.id]: { season: 1, paid: true, dealt: 30, places: [3], pts: [12],
+    best: [3], bonus: false, rv: Array.from({ length: event.rivals }, (u, slot) => 10 + slot) } } } : {}),
   // PAST=1: finished seasons behind you, the event itself won, its neighbours second, third, sixth
   ...(process.env.PAST ? { events: Object.fromEntries([event, ...E.EVENTS.filter((each) =>
     each.kind === event.kind && each !== event)].map((each, index) => {
@@ -126,6 +130,18 @@ async function playRound(name) {
   await shot(name + '-results');
 }
 await tap(/^STORY$/);
+if (PRESET) {
+  await page.waitForTimeout(8000);
+  console.log('PRESET CARD:', await text(), '|', (await buttons()).join(' | '));
+  await shot('p1-between');
+  await tap(/BAIL OUT/, 1500);
+  await shot('p2-bail');
+  await tap(/STAY IN/, 800);
+  await tap(/UPGRADE/, 1500);
+  await shot('p3-upgrade');
+  console.log('page errors:', errors.length);
+  await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);
+}
 await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/);
