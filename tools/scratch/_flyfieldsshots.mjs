@@ -4,6 +4,7 @@
 // strips, difference). film: screenshots of the whole fly, every one near a change of phase, some
 // between. track: every frame's place and phase at real speed (steps between frames).
 // node tools/scratch/_flyfieldsshots.mjs [compare|film|track|all]
+// CLOCK=n: the game clock runs from n game s (no ?night=, so the world's weather and sky run)
 // env: SIZES  SEEDS  SLOW (film) 10  CPU 1  EXTRA  WAYS=1,-1  TAG  LEVEL (the menu's track)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
@@ -17,7 +18,7 @@ const SEEDS = (env.SEEDS || '3').split(',').map(Number), EXTRA = (env.EXTRA || '
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 2200, rep: 4, licences: [],
   owned: [], done: ['tc1', 'tc2'], tried: true, started: true } };
 const QUERY = '&story=1&storyhub=1&flylive=1&flyfields=1&menu=1&loadscreen=0&hubcar=hatch-rwd'
-  + (EXTRA.includes('night=') ? '' : '&night=0') + EXTRA;
+  + (EXTRA.includes('night=') || env.CLOCK ? '' : '&night=0') + EXTRA;
 const server = await startServer();
 const browser = await launchBrowser({ args: env.GPU ? [] : ['--disable-gpu'] });
 const errors = [];
