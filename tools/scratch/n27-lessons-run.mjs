@@ -62,7 +62,7 @@ async function cards(pic) {
     const up = await page.evaluate(async () => (await import('/src/game/state.ts')).shared.guide.active);
     if (!up) return i;
     if (pic) await shot(pic + '-card' + (i + 1));
-    await page.evaluate(async () => { const g = (await import('/src/game/state.ts')).shared.guide; g.key('Enter'); });
+    await page.evaluate(async () => { const g = (await import('/src/game/state.ts')).shared.guide; g.key('enter'); });
     await page.waitForTimeout(500);
     void active;
   }
