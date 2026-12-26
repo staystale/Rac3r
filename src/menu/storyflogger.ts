@@ -21,6 +21,7 @@ import { CONDITION_SPEC, SITES, buyListing, conditionWord, listingByKey, listing
   siteOfKey, slotsOf, timeLeftText } from '../story/market.ts';
 import { careerOf } from '../story/careerlean.ts';
 import type { Career } from '../story/careerlean.ts';
+import { boardOf } from './siteboard.ts';
 import type { Site } from '../story/market.ts';
 import { ROSTER } from '../cars.ts';
 import { offerFor, roundOffer, sellCar } from '../story/sell.ts';
@@ -75,6 +76,16 @@ function sitePane(menu: Menu, site: Site, words: string): HTMLElement {
   ensureFloggerStyle();
   const panel = pane(menu, true);
   panel.classList.add('fl');
+  const board = boardOf(site);
+  if (board) {
+    // (the place's own sponsor board is the header; the words are a small line under it)
+    const frame = addElement(panel, 'div', '', 'fbar fboard');
+    frame.appendChild(board);
+    const line = addElement(frame, 'div', words, 'fbnote');
+    line.style.background = site.colours.bar;
+    line.style.color = site.colours.text;
+    return panel;
+  }
   const bar = addElement(panel, 'div', '', 'fbar');
   bar.style.background = site.colours.bar;
   const name = addElement(bar, 'b', site.name), note = addElement(bar, 'span', words);

@@ -22,6 +22,10 @@ const FLOG_CSS = `
 background: ${FLOG.bar}; border: 2px solid #000; }
 #menu .fl .fbar b { font-size: 17px; letter-spacing: .16em; color: ${FLOG.barText}; }
 #menu .fl .fbar span { margin-left: auto; font-size: 12px; color: ${FLOG.barText}; }
+#menu .fl .fbar.fboard { display: block; padding: 0; background: none; border: 2px solid #000; }
+#menu .fl .fbar.fboard img.sboard { display: block; width: 312px; height: 42px; max-width: none; \
+image-rendering: pixelated; }
+#menu .fl .fbar.fboard .fbnote { padding: 3px 8px; font-size: 12px; letter-spacing: .08em; }
 #menu .fl .fcard { position: relative; display: flex; flex-direction: column; gap: 8px; \
 padding: 10px; background: ${FLOG.card}; border: 2px solid ${FLOG.line}; color: ${FLOG.text}; \
 touch-action: pan-y; user-select: none; -webkit-user-select: none; }

@@ -136,9 +136,14 @@ await page.evaluate(() => document.querySelector('#menu .pane').scrollTo(0, 9999
 await page.waitForTimeout(400);
 await page.screenshot({ path: out('02-places-end') });
 await page.evaluate(() => document.querySelector('#menu .pane').scrollTo(0, 0));
+// the places with their own sponsor boards: Ron and Dave, one picture each
+for (const [place, name] of [[/ONE CAREFUL OWNER/, 'ron'], [/DAVE KNOWS/, 'dave']]) {
+  await visit(page, place, 'board-' + name);
+  await tap(page, /◀ PLACES/);
+}
 if (walk) {
-  const kinds = [['FLOGGER', 'flogger'], ['DODGY DAVE', 'dave'], ['FJORD MAIN', 'fjord'],
-    ['ARNOLD CLUNK', 'clunk'], ['PISSTONHEADS', 'pistons'], ['CITRONE', 'citrone']];
+  const kinds = [['FLOGGER', 'flogger'], ['DAVE KNOWS', 'dave'], ['BRAND NEW FJORDS', 'fjord'],
+    ['ARNOLD CLUNK', 'clunk'], ['PISSTONHEADS', 'pistons'], ['BRAND NEW CITRONES', 'citrone']];
   for (const [place, name] of kinds) {
     if (name === 'citrone') {
       const row = page.locator('#menu button', { hasText: place }).first();
@@ -168,9 +173,9 @@ if (walk) {
   await tap(page, /BACK TO THE GARAGE/);
   check('BACK from the places is the home', await page.evaluate(
     () => !!document.querySelector('.hmenu')));
-  const first = await buyOne(page, /DODGY DAVE/, 'dave', 0);
+  const first = await buyOne(page, /DAVE KNOWS/, 'dave', 0);
   await page.screenshot({ path: out('home-after-buy-dave') });
-  const second = await buyOne(page, /FJORD MAIN/, 'fjord', first.owned.length);
+  const second = await buyOne(page, /BRAND NEW FJORDS/, 'fjord', first.owned.length);
   const newCar = second.owned[second.owned.length - 1];
   console.log('main dealer car', newCar.carId, newCar.condition, JSON.stringify(newCar.levels));
   await tap(page, /BUY CARS/);

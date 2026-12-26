@@ -7,6 +7,7 @@ import { pane, rowButton } from './storyscreens.ts';
 import { cheapestAt, showSell, showSite } from './storyflogger.ts';
 import { pounds } from './storystrip.ts';
 import { storyStore } from '../story/store.ts';
+import { boardOf } from './siteboard.ts';
 import { SITE_LIST } from '../story/sitedata.ts';
 import { slotsOf } from '../story/market.ts';
 import type { Menu } from '../menu.ts';
@@ -27,6 +28,9 @@ const PLACES_CSS = `
 justify-content: center; margin-right: 10px; font-size: 13px; letter-spacing: .04em; \
 border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
 #menu .cat .tx .k { white-space: normal; }
+#menu .cat img.sboard { display: block; width: 312px; height: 42px; max-width: none; \
+image-rendering: pixelated; }
+#menu .cat img.sboard.sgrey { filter: grayscale(1) opacity(.45); }
 `;
 
 let styled = false;
@@ -50,6 +54,17 @@ function addPlaceRow(menu: Menu, panel: HTMLElement, standing: Standing, open: (
     + (canAfford ? '' : ' · MORE THAN YOU HAVE');
   const row = rowButton(menu, panel, site.name, site.flavour + price, open, 'cat',
     hasStock ? '' : 'NO NEW CARS');
+  const board = boardOf(site);
+  if (board) {
+    // (the place's own sponsor board in place of the sign and the typed name; the name stays the
+    // button's label)
+    const name = row.querySelector<HTMLElement>('.nm')!;
+    name.textContent = '';
+    name.appendChild(board);
+    row.setAttribute('aria-label', site.name);
+    if (!hasStock) board.classList.add('sgrey');
+    return;
+  }
   const sign = document.createElement('span');
   sign.className = 'psign';
   sign.textContent = site.badge;

@@ -31,6 +31,7 @@ export interface Site {
   markup?: number;   // the used price is multiplied by this (a dealer's margin)
   fibChance?: number;   // 0-1: the advert claims a better condition than the car is
   anyRaceCondition?: boolean;   // a race car may be in any condition (else it is tired or fair)
+  brand?: string;   // its sponsor brand (src/sponsors.ts): its approved board shows as the header
   flavour: string;   // its line of words
   colours: { bar: string; text: string };   // its sign: the bar and the lettering
   badge: string;   // the letters on its small sign
@@ -56,37 +57,38 @@ export const SITES: Record<string, Site> = {
     count: 6, lifeHours: [8, 48], weights: mix(35, 40, 20, 5), roadMaxUsed: 12000,
     oddRaceChance: 0, oddRaceMaxUsed: 0, modChance: 0.2, levelCap: 5, upgradeShare: 0.05,
     fibChance: 0.5, flavour: 'DAVE KNOWS A MAN. BIG PROMISES, SMALL PRICES.', badge: 'DD',
-    colours: { bar: '#c8472b', text: '#fff2e0' } },
+    brand: 'dodgydave', colours: { bar: '#2a56c8', text: '#ffe14a' } },
   ron: { id: 'ron', name: 'HONEST RON\'S CAR SALES', short: 'Honest Ron', group: 'cheap',
     count: 6, lifeHours: [12, 60], weights: mix(15, 35, 35, 15), roadMaxUsed: 20000,
     oddRaceChance: 0, oddRaceMaxUsed: 0, modChance: 0.2, levelCap: 5, upgradeShare: 0.05,
     markup: 1.05, fibChance: 0.2, flavour: 'ONE CAREFUL OWNER. EVERY ONE. HONEST.', badge: 'HR',
-    colours: { bar: '#2f7d4f', text: '#f2ffe8' } },
+    brand: 'ron', colours: { bar: '#f7c81e', text: '#a01820' } },
   dally: { id: 'dally', name: 'ARTHUR DALLY MOTORS', short: 'Arthur Dally', group: 'cheap',
     count: 6, lifeHours: [12, 72], weights: mix(5, 30, 45, 20), roadMaxUsed: 25000,
     oddRaceChance: 0, oddRaceMaxUsed: 0, modChance: 0.15, levelCap: 5, upgradeShare: 0.05,
     markup: 1.1, flavour: 'A FAMILY FIRM SINCE 1974. FAIR PRICES, FAIRLY SOLD.', badge: 'AD',
-    colours: { bar: '#5a6f8f', text: '#f4f7ff' } },
+    brand: 'arthurdally', colours: { bar: '#1f6a3a', text: '#f0d060' } },
   // MAIN DEALERS: their own make, brand new, the new price, only cars still made (NEW_PRICES)
   fjord: { id: 'fjord', name: 'FJORD MAIN STEALER', short: 'Fjord', group: 'main', count: 0,
     lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE, oddRaceChance: 0,
     oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0, makerId: 'fjord', isNew: true,
-    flavour: 'BRAND NEW FJORDS. LIST PRICE, NO HAGGLING.', badge: 'FM',
+    brand: 'fjord', flavour: 'BRAND NEW FJORDS. LIST PRICE, NO HAGGLING.', badge: 'FM',
     colours: { bar: '#17306e', text: '#bfe0ff' } },
   vaxhaul: { id: 'vaxhaul', name: 'VAXHAUL CENTRE', short: 'Vaxhaul', group: 'main', count: 0,
     lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE, oddRaceChance: 0,
     oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0, makerId: 'vaxhaul',
-    isNew: true, flavour: 'BRAND NEW VAXHAULS, STRAIGHT FROM THE FACTORY.', badge: 'VC',
+    isNew: true, brand: 'vaxhaul', flavour: 'BRAND NEW VAXHAULS, STRAIGHT FROM THE FACTORY.',
+    badge: 'VC',
     colours: { bar: '#b81d28', text: '#ffeceb' } },
   pugoat: { id: 'pugoat', name: 'PUGOAT SHOWROOM', short: 'Pugoat', group: 'main', count: 0,
     lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE, oddRaceChance: 0,
     oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0, makerId: 'pugoat', isNew: true,
-    flavour: 'BRAND NEW PUGOATS, FRESH OFF THE BOAT.', badge: 'PS',
+    brand: 'pugoat', flavour: 'BRAND NEW PUGOATS, FRESH OFF THE BOAT.', badge: 'PS',
     colours: { bar: '#2a4fa8', text: '#fff0b0' } },
   citrone: { id: 'citrone', name: 'CITRONE STEALERSHIP', short: 'Citrone', group: 'main',
     count: 0, lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE,
     oddRaceChance: 0, oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0,
-    makerId: 'citrone', isNew: true, flavour: 'BRAND NEW CITRONES. FRENCH, COMFY, SLIGHTLY DAMP.',
+    makerId: 'citrone', isNew: true, brand: 'citrone', flavour: 'BRAND NEW CITRONES. FRENCH, COMFY, SLIGHTLY DAMP.',
     badge: 'CS', colours: { bar: '#1f7a4a', text: '#fff6b8' } },
   // BIG DEALERS: better used cars of every make, dearer, honest
   clunk: { id: 'clunk', name: 'ARNOLD CLUNK', short: 'Arnold Clunk', group: 'big', count: 6,
