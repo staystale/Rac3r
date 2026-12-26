@@ -985,9 +985,9 @@ const streetA = streetSave('game', 20);
 const windowNow = 5000;
 const streetOffersA = Q.streetOffers(atSlot(windowNow), streetA, DAYNOW);
 check('street: three offers, the same in a slot, a slot later others; names differ in a slot',
-  streetOffersA.length === 3 && JSON.stringify(streetOffersA) === JSON.stringify(Q.streetOffers(atSlot(windowNow), streetA,
+  streetOffersA.length === H.STREET_SLOTS && JSON.stringify(streetOffersA) === JSON.stringify(Q.streetOffers(atSlot(windowNow), streetA,
     DAYNOW)) && JSON.stringify(Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW)) !== JSON.stringify(streetOffersA)
-  && Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW).length === 3);
+  && Q.streetOffers(atSlot(windowNow + 1), streetA, DAYNOW).length === H.STREET_SLOTS);
 let seenLong = 0, seenAll = 0, seenRivals = new Set();
 for (let slot = 0; slot < 300; slot++) for (const v of Q.streetOffers(atSlot(slot), streetA, DAYNOW)) {
   seenAll++;
@@ -1015,7 +1015,7 @@ check('street: 2nd place pays its rung, the rep of the table, a BANK line, and t
   && paySave.rep === repP + offerP.repLadder[1]
   && paySave.street.done.includes(offerP.key)
   && JSON.stringify(Q.streetOffers(atSlot(windowNow), paySave, DAYNOW)[0]) !== JSON.stringify(offerP)
-  && Q.streetOffers(atSlot(windowNow), paySave, DAYNOW).length === 3);
+  && Q.streetOffers(atSlot(windowNow), paySave, DAYNOW).length === H.STREET_SLOTS);
 {
   const winSave = streetSave('game', 20), entered = Q.streetOffers(atSlot(windowNow), winSave, DAYNOW)[0];
   Q.takeFee(winSave, entered);
@@ -1115,13 +1115,13 @@ check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0],
   for (let day = 0; day < 60; day++) for (let slot = 0; slot < 3; slot++) {
     for (const now of [at(day, 23.76), at(day + 1, 0), at(day + 1, 0.24)]) {
       const list = racesNow(atSlot(day * 3 + slot), specSave, now);
-      always &&= !!meet(list); first &&= list[0] === meet(list); three &&= list.length === 3;
+      always &&= !!meet(list); first &&= list[0] === meet(list); three &&= list.length === H.STREET_SLOTS;
     }
     for (let hour = 0.26; hour < 23.75; hour += 0.7) {
       never &&= !meet(racesNow(atSlot(day * 3 + slot), specSave, at(day, hour)));
     }
   }
-  check('elusive: MIDNIGHT MEETUP heads the three races on every night, 23:45 to 00:15', always && first && three);
+  check('elusive: MIDNIGHT MEETUP heads the races on every night, 23:45 to 00:15', always && first && three);
   check('elusive: it is never on at another time', never);
   const night = racesNow(atSlot(5), specSave, at(9, 23.8)), one = meet(night);
   const after = meet(racesNow(atSlot(5) + 30000, specSave, at(10, 0.1)));
@@ -1147,7 +1147,7 @@ check('street: an open offer takes any car', Q.specReason({ ...streetOffersA[0],
   const full = structuredClone(specSave); full.money = 99999;
   for (const each of racesNow(atSlot(5), full, at(9, 20))) Q.takeFee(full, each);
   const all = racesNow(atSlot(5), full, at(9, 23.8));
-  check('elusive: races you paid for are kept beside it', !!meet(all) && all.length === 4);
+  check('elusive: races you paid for are kept beside it', !!meet(all) && all.length === H.STREET_SLOTS + 1);
   [FIX.elusive, FIX.careerramp] = wasOn;
 }
 // the sticker editor (?stickers): the data, the looks text, and the Story's unlock hook
