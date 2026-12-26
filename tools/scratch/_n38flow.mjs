@@ -25,7 +25,7 @@ const carId = E.poolOf(event).find((id) => ROSTER.some((row) => row.id === id) &
 const SIZES = [['up', 390, 844], ['wide', 844, 390]];
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'storypaint hwbonus homeclock worldweather onerun tyrescreens eventforecast').split(' ')
-  .map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0' + extraQuery();
+  .map((name) => '&' + name + '=1').join('') + '&evlaps=1&menu=1&loadscreen=0&guide=0&noaudio=1' + extraQuery();
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1200000);
 const server = await startServer();

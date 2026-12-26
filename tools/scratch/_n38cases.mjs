@@ -57,7 +57,7 @@ console.log('CASES', CASES.map((c) => c.tag + ':' + c.event.id + ':' + c.carId).
 const SIZES = [['390x660', 390, 660], ['390x844', 390, 844], ['844x390', 844, 390]];
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'storypaint hwbonus homeclock worldweather onerun tyrescreens eventforecast').split(' ')
-  .map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0' + extraQuery();
+  .map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0&guide=0&noaudio=1' + extraQuery();
 const errors = [];
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
