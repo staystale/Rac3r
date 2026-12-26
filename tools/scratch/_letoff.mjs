@@ -35,10 +35,10 @@ const saved = () => page.evaluate(() => {
   return JSON.stringify({ money: save.money, rep: save.rep, done: save.done });
 });
 await page.goto(`${server.url}/?touch=1&guide=0&rules=0${extraQuery()}`);
-await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000 });
+await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 600000 });
 await page.waitForTimeout(3000);
 await tap(/^STORY/);
-await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
+await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 600000 });
 await page.waitForTimeout(2000);
 await tap(/^BANK/);
 await tap(/LOANS/);
@@ -50,7 +50,7 @@ await tap(/^EVENTS/);
 await tap(/HIGHWAY RUN/);
 await tap(/START RUN/);
 await page.waitForFunction("window.__game.flow && window.__game.level?.id === 'highway' "
-  + "&& window.__game.flow.state === 'racing'", null, { timeout: 300000 });
+  + "&& window.__game.flow.state === 'racing'", null, { timeout: 600000 });
 await page.evaluate(() => {
   window.__game.input.update = () => ({ steer: 0, throttle: 0, brake: 1, handbrake: 0,
     reverse: 0 });
@@ -77,7 +77,7 @@ await page.waitForTimeout(5000);
 await shot('4-results');
 console.log('RESULTS', await menuText());
 await tap(/ACCEPT/);
-await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 300000 });
+await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 600000 });
 await page.waitForTimeout(2000);
 console.log('AFTER', await saved());
 await tap(/^BANK/);
