@@ -80,7 +80,12 @@ function paintEliss(spr: SpriteCtx): void {
  */
 function paintEspree(spr: SpriteCtx): void {
   const { lengthPx: len, widthPx: wid, mid, third, block, along } = spr;
-  planBody(spr, (x) => mid * roundPlan(x / (len - 1), 0.1, 0.08, 0.3));
+  // the wedge: the plan narrows from the front wheels to a blunt point
+  planBody(spr, (x) => {
+    const share = x / (len - 1);
+    const wedge = share > 0.68 ? 1 - 0.5 * Math.pow((share - 0.68) / 0.32, 1.4) : 1;
+    return mid * roundPlan(share, 0.1, 0.08, 0.05) * wedge;
+  });
   hatchCabin(spr, { rear: 0.16, roofFrom: 0.26, roofTo: 0.46, screenTo: 0.64, half: 0.54 },
     spr.roofShade);
   block(along(0.03), mid - 6, along(0.13), 13, SHADE_SOFT);

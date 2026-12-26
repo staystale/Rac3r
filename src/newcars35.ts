@@ -116,7 +116,7 @@ const DBS = {
     front: 0.49, len: 4.722, wid: 1.905, wheelbase: 2.741, trackWidth: 1.62, drive: 0,
     tyre: [295, 30], kw: 380, kwAt: 6500, nm: 570, nmFrom: 4500, nmTo: 6000, redline: 6800,
     gears: [3.46, 2.19, 1.62, 1.28, 1.0, 0.79], finalDrive: 3.55, cd: 0.34, area: 2.0,
-    mu: 1.45, paint: '#16181d',
+    mu: 1.45, paint: '#1f3f7a',
   }),
   brakeBiasF: 0.6, caF: 130000, caR: 108000, susF: 1.9, susZ: 0.32,
 };
