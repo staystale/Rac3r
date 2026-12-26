@@ -86,6 +86,9 @@ font-size: 12px; color: #ffd23a; letter-spacing: .1em; white-space: nowrap; }
 box-shadow: none; padding: 0; pointer-events: auto; cursor: pointer; }
 @media (orientation: landscape) {
   #menu.hub { padding-top: 63px; }
+  #menu .pane.hmore { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; \
+width: min(720px, calc(100% - 24px)) !important; }
+  #menu .pane.hmore h2 { grid-column: 1 / -1; }
   #menu .hstrip { flex-wrap: nowrap; }
   #menu .hstrip .hcell, #menu .hstrip .hcell.hclock, #menu .hstrip .hcell.hname { flex: 1; }
   #menu .hstrip .hcell.hclock { flex: 1.4; }

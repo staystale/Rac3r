@@ -20,6 +20,7 @@ import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 import { racerLabel } from './racername.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
+import { presentNewBest, trophyBefore } from './trophyhome.ts';
 import { clockText } from '../story/hwbonus.ts';
 import { askLeaveRace } from './leaverace.ts';
 import { fmtTime } from '../hud/widgets.ts';
@@ -330,12 +331,16 @@ function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
   again: () => void) {
   addCostLines(panel, act.costs!.settlement());
   const eventId = act.costs!.eventId;
+  // (?trophyhome: what was held before ACCEPT, to tell a new best from the same again)
+  const before = trophyBefore(eventId);
   addCostButtons(menu, panel, act.costs!, { leave: () => {
     menu.eventCard = eventId ?? null;
     const next = () => menu.homeBack!(eventId ? 'event' : 'home');
     // (a series' last round: its trophy is presented first; ?trophyset)
     // (?onerun presents it itself, in front of its final card: menu/storyevents.ts afterRound)
-    if (eventId && !FIX.onerun) presentSeasonEnd(menu, eventId, next); else next();
+    if (eventId && before) presentNewBest(menu, eventId, before, next);
+    else if (eventId && !FIX.onerun) presentSeasonEnd(menu, eventId, next);
+    else next();
   },
     retry: act.noRestart ? null : () => {
       hideMenu(menu);
