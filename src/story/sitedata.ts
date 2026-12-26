@@ -88,7 +88,8 @@ export const SITES: Record<string, Site> = {
   citrone: { id: 'citrone', name: 'CITRONE STEALERSHIP', short: 'Citrone', group: 'main',
     count: 0, lifeHours: [72, 240], weights: mix(0, 0, 0, 1), roadMaxUsed: NONE,
     oddRaceChance: 0, oddRaceMaxUsed: 0, modChance: 0, levelCap: 1, upgradeShare: 0,
-    makerId: 'citrone', isNew: true, brand: 'citrone', flavour: 'BRAND NEW CITRONES. FRENCH, COMFY, SLIGHTLY DAMP.',
+    makerId: 'citrone', isNew: true, brand: 'citrone',
+    flavour: 'BRAND NEW CITRONES. FRENCH, COMFY, SLIGHTLY DAMP.',
     badge: 'CS', colours: { bar: '#1f7a4a', text: '#fff6b8' } },
   // BIG DEALERS: better used cars of every make, dearer, honest
   clunk: { id: 'clunk', name: 'ARNOLD CLUNK', short: 'Arnold Clunk', group: 'big', count: 6,
