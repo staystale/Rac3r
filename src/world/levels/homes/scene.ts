@@ -57,8 +57,9 @@ export interface HomeScene {
 }
 
 /** Every scene, by the HOMES id. */
-const SCENES: Record<string, HomeScene> = { caravan: caravanScene, flat: flatScene, terrace: terraceScene,
-  semi: semiScene, detached: detachedScene, mansion: mansionScene, carstle: carstleScene };
+const SCENES: Record<string, HomeScene> = { caravan: caravanScene, flat: flatScene,
+  terrace: terraceScene, semi: semiScene, detached: detachedScene, mansion: mansionScene,
+  carstle: carstleScene };
 
 /**
  * The scene of a home.

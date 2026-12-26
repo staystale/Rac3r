@@ -29,7 +29,8 @@ function buildings(): Prop[] {
     { kind: 'house', x: -9.5, y: -24.5, w: 7, h: 6, pal: 'tile', n: 0, s: 1.2, seed: 7 },
     { kind: 'shed', x: -38, y: 20, w: 3.4, h: 2.8, col: '#6a7a62' },
     { kind: 'greenhouse', x: -38, y: -10, w: 4.2, h: 2.8 },
-    { kind: 'house', x: 78, y: -8, w: 18, h: 11, look: 'hip', pal: 'slate', n: 2, s: 1.6, seed: 12 },
+    { kind: 'house', x: 78, y: -8, w: 18, h: 11, look: 'hip', pal: 'slate', n: 2, s: 1.6,
+      seed: 12 },
     { kind: 'house', x: -78, y: 6, w: 17, h: 10, look: 'hip', pal: 'tile', n: 2, s: 1.6, seed: 13 },
   ];
 }

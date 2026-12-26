@@ -17,7 +17,8 @@ const BAYS = { eastX: 31, slots: 12, yardSlots: 10, slotM: 2.9, rearY: 8.5, rowD
 // the street's loop: its north side IS the street (centre line y -1.5)
 const LOOP = { x0: -46, x1: 46, y0: -1.5, y1: 32 };
 const ROAD_WIDE_M = 5.5, LOOP_CORNER_M = 9;
-// the houses: eight along the row, each this wide (m), their middle line, their length front to back
+// the houses: eight along the row, each this wide (m), their middle line, their length front to
+// back
 const ROW = { firstX: -18.2, wideM: 5.2, y: -17.5, deepM: 9, count: 8 };
 const CAGE = { x0: -35, x1: -21.5, y0: 3.5, y1: 13.4 };
 const RACK_FIRST: Point = [-33.5, 5.5];
@@ -47,7 +48,7 @@ function gardens(): Prop[] {
   return out;
 }
 
-/** @returns the neighbours: the pub at the west end, the corner shop at the east, the back terrace */
+/** @returns the neighbours: the pub at the west end, the corner shop at the east, two terraces */
 function neighbours(): Prop[] {
   const back = Array.from({ length: 8 }, (unused, i): Prop => ({ kind: 'house',
     x: -18.2 + i * 5.2, y: -52, w: 9, h: 5.2, rot: Math.PI / 2, pal: i % 3 === 0 ? 'slate' : 'tile',

@@ -1,4 +1,5 @@
-// world/levels/homes/mansion.ts - THE MANSION AND ITS GATES AS A HOME SCENE (docs/specs/home-scenes.md):
+// world/levels/homes/mansion.ts - THE MANSION AND ITS GATES AS A HOME SCENE
+// (docs/specs/home-scenes.md):
 // a pale stone house with two forward wings and a portico, a fountain in the round of its
 // drive, striped lawns with formal beds and hedges, a cobbled forecourt where a hundred cars
 // stand in rows, a walled yard behind the garages for the tyre rack, a service court at the east

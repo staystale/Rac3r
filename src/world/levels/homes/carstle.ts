@@ -1,4 +1,4 @@
-// world/levels/homes/carstle.ts - THE CARSTLE AS A HOME SCENE (docs/specs/home-scenes.md section 3):
+// world/levels/homes/carstle.ts - THE CARSTLE AS A HOME SCENE (docs/specs/home-scenes.md s. 3):
 // a castle of the player's own - a keep with a turret on each corner, a curtain wall with round
 // towers, a gatehouse with a drawbridge over the moat that runs round three sides - standing in
 // parkland, and the apron in front of its gate where a hundred cars stand in rows on gravel. The
@@ -93,7 +93,10 @@ function trees(): Prop[] {
   const near: Point[] = [];
   for (let y = -60; y <= -10; y += 10) for (const x of [-62, -56]) near.push([x, y]);
   for (let y = 26; y <= 46; y += 12) near.push([-40.5, y], [41, y]);
-  for (let y = -66; y <= 0; y += 22) near.push([-66, y + 4], ...(y === -44 ? [] : [[66, y]] as Point[]));
+  for (let y = -66; y <= 0; y += 22) {
+    near.push([-66, y + 4]);
+    if (y !== -44) near.push([66, y]);
+  }
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
   for (let x = -80; x <= 90; x += 20) edge.push([x, -90], [x, 78]);
