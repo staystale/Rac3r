@@ -64,7 +64,7 @@ function toRecord(value: unknown): EventRecord | undefined {
     pts: toNumbers(data.pts, POINTS_MAX, ROUNDS_KEPT).slice(0, places.length),
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
     rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
-    ...(dia.length ? { dia } : {}),
+    ...(Array.isArray(data.dia) ? { dia } : {}),
     ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}) };
 }
 
@@ -92,5 +92,5 @@ export function toEvents(value: unknown): Record<string, EventRecord> | undefine
  */
 export const freshRecord = (season: number, old?: EventRecord): EventRecord => ({
   season, paid: false, dealt: 0, places: [], pts: [], best: [...old?.best ?? []], bonus: false,
-  rv: [], ...(old?.top ? { top: old.top } : {}), ...(old?.last ? { last: old.last } : {}),
+  rv: [], dia: [], ...(old?.top ? { top: old.top } : {}), ...(old?.last ? { last: old.last } : {}),
   ...(old?.times ? { times: [...old.times] } : {}) });
