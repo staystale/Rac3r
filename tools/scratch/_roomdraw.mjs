@@ -146,7 +146,7 @@ function renderRoom(id, size, won, tickets = 0, count = 16) {
     { count: events.length, tickets });
   const out = make(pic.width * SCALE, pic.height * SCALE);
   put(out, pic.canvas, 0, 0, SCALE);
-  const look = art.roomFor(id);
+  const look = art.lookOfHome(id);
   // the title board's words
   centred(out, look.title, pic.width, 20, 5, look.plaque.ink);
   wrap(look.words, Math.floor((pic.width * 2 * 0.88) / ADV(2))).forEach((line, row) => {

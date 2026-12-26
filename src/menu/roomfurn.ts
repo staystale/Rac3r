@@ -139,8 +139,8 @@ function paintAlcove(ctx: CanvasRenderingContext2D, box: RowBox): void {
     fill(ctx, '#6a6674', [col - 22, box.base, 44, 4]);
     fill(ctx, '#ffc928', [col - 22, box.base, 44, 1]);
   }
-  const gaps = [box.left - 6, ...box.slots.slice(1).map((col, at) => Math.round((col
-    + box.slots[at]) / 2)), box.right + 6];
+  const gaps = [box.left - 6, ...box.slots.slice(1).map((col, index) => Math.round((col
+    + box.slots[index]) / 2)), box.right + 6];
   for (const col of gaps) {
     ctx.fillStyle = '#ffb050';
     for (let ring = 3; ring >= 1; ring--) {

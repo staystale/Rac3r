@@ -176,11 +176,11 @@ export const ROOMS: RoomLook[] = [
 
 /**
  * The room a home id gets (the first when unknown).
- * @param id the home's id
+ * @param homeId the home's id
  * @returns the room
  */
-export function roomFor(id: string): RoomLook {
-  return ROOMS.find((room) => room.id === id) ?? ROOMS[0];
+export function lookOfHome(homeId: string): RoomLook {
+  return ROOMS.find((room) => room.id === homeId) ?? ROOMS[0];
 }
 
 /**

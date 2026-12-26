@@ -20,6 +20,16 @@ export function scatter(col: number, row: number): number {
   return ((Math.imul(hash, 1103515245) >>> 8) % 1000) / 1000;
 }
 
+// whether a tile pixel carries the wall's mark, by pattern (col and line in 0..TILE)
+const MARKS: Record<RoomLook['wall']['pattern'], (col: number, line: number) => boolean> = {
+  stripe: (col) => col % 8 < 2,
+  dots: (col, line) => (col + line * 2) % 9 === 0,
+  diamond: (col, line) => Math.abs((col % 12) - 6) + Math.abs((line % 12) - 6) === 3,
+  panel: (col, line) => line === 0 || line >= TILE - 3,
+  slat: (col) => col % 6 === 0,
+  marble: (col, line) => (col * 3 + line * 5 + Math.floor(line / 5) * 7) % 23 < 2,
+  stone: (col, line) => line % 12 === 0 || (col + (line < 12 ? 0 : 12)) % 24 === 0 };
+
 /**
  * One wall tile's mark: stripes, dots, diamonds, panels, slats, marble veins or stone blocks.
  * @param ctx the tile's context
@@ -27,21 +37,9 @@ export function scatter(col: number, row: number): number {
  */
 function markTile(ctx: CanvasRenderingContext2D, wall: RoomLook['wall']): void {
   ctx.fillStyle = wall.mark;
-  const pattern = wall.pattern;
+  const isMark = MARKS[wall.pattern];
   for (let line = 0; line < TILE; line++) for (let col = 0; col < TILE; col++) {
-    const isStripe = pattern === 'stripe' && col % 8 < 2;
-    const isDot = pattern === 'dots' && (col + line * 2) % 9 === 0;
-    const isDiamond = pattern === 'diamond' && Math.abs((col % 12) - 6) + Math.abs((line % 12) - 6)
-      === 3;
-    const isPanel = pattern === 'panel' && (line === 0 || line >= TILE - 3);
-    const isSlat = pattern === 'slat' && col % 6 === 0;
-    const isVein = pattern === 'marble' && (col * 3 + line * 5 + Math.floor(line / 5) * 7) % 23
-      < 2;
-    const isStone = pattern === 'stone' && (line % 12 === 0 || (col + (line < 12 ? 0 : 12)) % 24
-      === 0);
-    if (isStripe || isDot || isDiamond || isPanel || isSlat || isVein || isStone) {
-      ctx.fillRect(col, line, 1, 1);
-    }
+    if (isMark(col, line)) ctx.fillRect(col, line, 1, 1);
   }
 }
 

@@ -4,7 +4,7 @@
 // trophy into one canvas, once, and says where every trophy stands. The trophies and the words on
 // the plaques are the screen's (menu/trophyroom.ts); nothing here moves, so it costs nothing per
 // frame.
-import { roomFor } from './roomart.ts';
+import { lookOfHome } from './roomart.ts';
 import { paintDressing, paintFloor, paintGrime, paintLight, wallTile } from './roomwall.ts';
 import { paintCarstle, paintFireplace, paintMansion, paintSemiRug, paintTitleBoard }
   from './roomextra.ts';
@@ -36,7 +36,7 @@ export interface RoomView { widthPx: number; heightPx: number; scale: number }
  * @param count how many trophies stand in this row
  * @param slots where the slots are put
  */
-function paintRow(ctx: CanvasRenderingContext2D, room: ReturnType<typeof roomFor>, box: RowBox,
+function paintRow(ctx: CanvasRenderingContext2D, room: ReturnType<typeof lookOfHome>, box: RowBox,
   count: number, slots: Slot[]): void {
   paintSurface(ctx, room.surface, box);
   const thick = SURFACE[room.surface].thick;
@@ -56,16 +56,16 @@ function paintRow(ctx: CanvasRenderingContext2D, room: ReturnType<typeof roomFor
 
 /**
  * Lays out and paints the room.
- * @param id the home's id (the room's look)
+ * @param homeId the home's id (the room's look)
  * @param view the screen's size and the art scale
  * @param held what the room holds
  * @param held.count how many trophies have a place
  * @param held.tickets how many police tickets are held
  * @returns the picture and the trophies' places, in order
  */
-export function layoutRoom(id: string, view: RoomView, held: { count: number; tickets: number }):
-RoomPicture {
-  const room = roomFor(id), width = Math.max(40, Math.ceil(view.widthPx / view.scale));
+export function layoutRoom(homeId: string, view: RoomView,
+  held: { count: number; tickets: number }): RoomPicture {
+  const room = lookOfHome(homeId), width = Math.max(40, Math.ceil(view.widthPx / view.scale));
   const isUpright = view.heightPx > view.widthPx;
   const perRow = Math.max(1, Math.min(room.perRow[isUpright ? 0 : 1], Math.floor((width - 8)
     / room.cell)));
@@ -104,7 +104,7 @@ RoomPicture {
   for (let row = 0; row < rows; row++) {
     const box: RowBox = { left: left - ext, right: left + span + ext, index: row, rows,
       base: TITLE_ROWS + room.headRows + row * pitch + TROPHY_HIGH,
-      slots: Array.from({ length: perRow }, (unused, at) => left + room.cell * at
+      slots: Array.from({ length: perRow }, (unused, index) => left + room.cell * index
         + Math.floor(room.cell / 2)) };
     paintRow(ctx, room, box, Math.min(perRow, held.count - row * perRow), slots);
   }

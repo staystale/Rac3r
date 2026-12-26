@@ -7,7 +7,7 @@
 import { addButton, addElement, addPane } from './widgets.ts';
 import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
 import { showAccolades } from './accolades.ts';
-import { roomFor } from './roomart.ts';
+import { lookOfHome } from './roomart.ts';
 import { TITLE_ROWS, layoutRoom } from './roomlayout.ts';
 import { startHome } from '../story/homes.ts';
 import { trophyEvents } from '../story/trophyplace.ts';
@@ -52,7 +52,7 @@ function ticketsHeld(): number {
  * @param open what a tap on the trophy does
  */
 function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; save: StorySave;
-  look: ReturnType<typeof roomFor> }, open: () => void): void {
+  look: ReturnType<typeof lookOfHome> }, open: () => void): void {
   const { event, slot, save, look } = spot;
   const canvas = smallTrophyOf(event, save, SCALE);
   if (canvas) {
@@ -80,7 +80,7 @@ function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; sa
  * @param stage the room's layer
  * @param look the room
  */
-function addTitle(stage: HTMLElement, look: ReturnType<typeof roomFor>): void {
+function addTitle(stage: HTMLElement, look: ReturnType<typeof lookOfHome>): void {
   const board = addElement(stage, 'div', '');
   board.style.cssText = `position:absolute;left:0;top:0;width:100%;height:${TITLE_ROWS * SCALE}px;`
     + 'display:flex;flex-direction:column;align-items:center;justify-content:center;'
@@ -99,7 +99,7 @@ function addTitle(stage: HTMLElement, look: ReturnType<typeof roomFor>): void {
  * @param back where BACK goes
  */
 export function showTrophyRoom(menu: Menu, back: () => void): void {
-  const holder = addPane(menu, true), look = roomFor(roomHomeId());
+  const holder = addPane(menu, true), look = lookOfHome(roomHomeId());
   holder.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;margin:0;padding:0;'
     + 'width:auto;max-width:none;border:0;box-shadow:none;background:#000;overflow-x:hidden;'
     + 'overflow-y:auto;-webkit-overflow-scrolling:touch';

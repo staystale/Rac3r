@@ -439,7 +439,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
     wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
       + 'diamond for one round.' },
-  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1 with &trophyset=1)',
+  { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
     where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
     try: 'A better finish than your best (or your first diamond) shows its big trophy right after '
       + 'ACCEPT, one CONTINUE, then the final card: no extra taps. The hub\'s MORE has ACCOLADES '
