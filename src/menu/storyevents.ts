@@ -209,7 +209,7 @@ export function addTrackDayRow(menu: Menu, panel: HTMLElement, back: () => void)
  * @param back EVENTS again (where BACK goes)
  */
 function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: () => void): void {
-  const save = storyStore().save, rep = save?.rep ?? 0, licences = save?.licences ?? [];
+  const save = storyStore().save, licences = save?.licences ?? [];
   const list = eventsOf(group);
   const gate = gateRepOf(save);
   const reasons = list.map((each) => lockReasonOf(each, licences, gate));
