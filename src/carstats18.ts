@@ -1,5 +1,6 @@
 // carstats18.ts - CAR BATCH 18's garage numbers (carstats2.ts spreads them in).
 import type { CarStat } from './ai/types.ts';
+import { CARS35_STATS } from './carstats35.ts';
 
 /** The new cars' numbers by id. */
 export const BATCH18_STATS: Record<string, CarStat> = {
@@ -150,4 +151,5 @@ export const BATCH18_STATS: Record<string, CarStat> = {
   "citrone-bx4tc": { "topKph": 218, "zeroTo100": 7, "brake100": 42.6,
     "gripG": 1.01, "massKg": 1280, "drive": "4WD",
     "aids": { "abs": false, "tcs": false } },
+  ...CARS35_STATS,
 };

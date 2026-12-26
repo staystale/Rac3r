@@ -14,6 +14,14 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'cars26', added: '2026-12-26',
+    name: 'Six more road cars: Jagwar, Lotuss, Aston Martyr (?cars26=1)',
+    where: 'Test link + &cars26=1: GARAGE, CLASS ROAD: Sports over 2.0 L (E-Typo, DB5), Saloon '
+      + 'over 2.0 L (X-Typo), Lightweight (Eliss), Supercar (Espree, DBS V12)',
+    try: 'Step the CAR arrow to each of the six and drive a lap; paint two colours; crash one '
+      + 'and roll it. Race VS AI in their class.',
+    wrong: 'A car out of the pixel style or hard to tell from its real car, a car far quicker or '
+      + 'slower than its class mates, or any older car that drives or looks different.' },
   { id: 'onerun', added: '2026-12-25', name: 'Championships in one run (?onerun=1)',
     where: 'Story link + &storyevents=1&onerun=1: EVENTS > a circuit championship > START ROUND 1',
     try: 'After ACCEPT the card shows your places and the standing: CHANGE TYRES, UPGRADE, REPAIR, '

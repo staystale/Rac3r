@@ -40,6 +40,7 @@
 //  vee-dub-transporta (T5) 2,000 / 750: carsguide.com.au Transporter towing 2004 (2.5 diesel
 //    manual)
 import { ROSTER, type RosterRow } from './cars.ts';
+import { CARS26_CLASS_CARS } from './cars35class.ts';
 import type { TowBrakes } from './physics/towbodies.ts';
 
 /** Where a limit came from. */
@@ -74,6 +75,8 @@ export const NOT_APPROVED_IDS = new Set([
   'mershady-amggt', 'honder-nsx', 'chevvy-z06', 'porch-911-992', 'bmv-m4-comp', 'nissun-gtarr',
   'ordi-arr8', 'aerial-atomm', 'lotuss-eleven', 'bak-monno', 'lunchia-037', 'seven-420r',
   'smurt-roadstar', 'honder-s800', 'fyat-500f', 'lambo-awd',
+  // ?cars26=1: the Eliss, the Espree and the DBS V12
+  ...CARS26_CLASS_CARS.lightweight, ...CARS26_CLASS_CARS.supercar,
   // race builds with a road class
   'ordi-s1rx', 'citrone-ds3rx', 'volvoh-c30rx', 'pugoat-208r4', 'swiff-s1600', 'pumah-s1600',
   'flabia-r5', 'meggarn-maxi', 'adumb-r2', 'coupay-kit', 'sixcento-kit', 'kit-2l', 'saxo-kit',

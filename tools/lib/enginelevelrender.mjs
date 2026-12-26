@@ -1,7 +1,7 @@
 // enginelevelrender.mjs - the BROWSER RENDER of the engine level tools (tools/enginelevelbake.mjs,
 // tools/enginelevelcheck.mjs): the game's own sample voice (createSampleVoice with the car's family,
 // variant and toneOfCar) rendered offline, K-weighted dB of 1.2-2.4 s. renderJob runs in the page.
-import { launchBrowser, startServer, gotoGame } from './browser.mjs';
+import { launchBrowser, startServer, gotoGame, extraQuery } from './browser.mjs';
 
 /**
  * Runs a job in the page of the game (sound test page, so no race starts).
@@ -17,7 +17,7 @@ export async function runRender(job, levelOn) {
       .newPage();
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1' + (levelOn ? '&enginelevel=1' : ''),
+    await gotoGame(page, srv.url + '/?menu=1&guide=0&soundtest=1' + (levelOn ? '&enginelevel=1' : '') + extraQuery(),
       'window.__levelRun');
     const out = await page.evaluate(renderJob, job);
     if (errors.length) console.log('PAGE ERRORS', errors.join(' | '));

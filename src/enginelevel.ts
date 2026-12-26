@@ -7,6 +7,7 @@
 // car (its mean level over its own sweep brought to one target, plus a small character offset).
 import { CAR_IDLE_TRIM, CAR_TRIM, CURVE_NODES, LEVEL_CURVE, LEVEL_PHASE }
   from './enginelevel-data.ts';
+import { CARS35_IDLE_TRIM, CARS35_TRIM } from './enginelevel35.ts';
 
 /** One family variant's level data. */
 export interface BankLevel {
@@ -61,7 +62,8 @@ export function curveDbAt(level: BankLevel, load: 'on' | 'off', rpm: number): nu
  * @returns dB
  */
 export function trimOfCar(carId: string): number {
-  return CAR_TRIM[String(carId).split('#')[0]] ?? 0;
+  const base = String(carId).split('#')[0];
+  return CAR_TRIM[base] ?? CARS35_TRIM[base] ?? 0;
 }
 
 /**
@@ -71,7 +73,8 @@ export function trimOfCar(carId: string): number {
  * @returns dB
  */
 export function idleTrimOfCar(carId: string): number {
-  return CAR_IDLE_TRIM[String(carId).split('#')[0]] ?? 0;
+  const base = String(carId).split('#')[0];
+  return CAR_IDLE_TRIM[base] ?? CARS35_IDLE_TRIM[base] ?? 0;
 }
 
 /**
