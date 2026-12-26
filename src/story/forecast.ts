@@ -10,8 +10,8 @@
 // the series season and the round, and held for a game hour (the hour of the clock is in the seed),
 // so a card does not flicker while it is looked at. WHAT YOU CAN SEE IS NEVER DENIED: rain or snow
 // falling now is said for the next round, whatever the signal; and cold ground may have snow lying
-// under a dry sky (world/coverfield.ts), so its chance counts as snow. A venue abroad has its own weather, not the
-// world's: its forecast is the season's odds there, with no signal.
+// under a dry sky (world/coverfield.ts), so its chance counts as snow. A venue abroad has its own
+// weather, not the world's: its forecast is the season's odds there, with no signal.
 
 import { calendarAt, GAME_PER_REAL } from '../world/clock.ts';
 import type { Climate } from '../world/clock.ts';
