@@ -77,12 +77,13 @@ export function streetDriver(v, lights = true) {
   return (car, t, memo) => {
     const speed = Math.hypot(car.vx, car.vy);
     const wrap = (turn) => turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
-    const onStreet = car.y > 52 && car.x > -2;
+    // (the turn begins early, at walking pace: a car turning left out of the spine swings wide)
+    const onStreet = car.y > 45 && car.x > -2;
     const target = onStreet ? 0.08 * (60.3 - car.y) : Math.PI / 2 - 0.08 * (2 - car.x);
     const gap = tailX - (car.x + Math.cos(car.heading) * car.spec.len / 2);
     const isStopping = onStreet && car.x > 60 && gap < 6 + speed * speed / 10;
     const out = { steer: clamp(wrap(target - car.heading) * 1.5, -1, 1),
-      throttle: isStopping ? 0 : clamp(0.2 + 0.6 * ((onStreet ? v : 6) - speed), 0, 1), brake: isStopping ? 0.8 : 0 };
+      throttle: isStopping ? 0 : clamp(0.2 + 0.6 * ((car.x > 25 ? v : 4) - speed), 0, 1), brake: isStopping ? 0.8 : 0 };
     if (lights) out.lights = true;
     return out;
   };

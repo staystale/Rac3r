@@ -196,9 +196,15 @@ await tap(/ADVANCED LICENCE/);
 if (ONLY.includes('adv1')) {
 await tap(/SKID CONTROL/, 500);
 await inSession();
+// (what hits the car in the first moments: the hits and where the car stands, every frame)
+await page.evaluate(() => { const game = window.__game; window.__hits = []; let was = game.car.dmgHits || 0;
+  const tick = () => { const c = game.car; if ((c.dmgHits || 0) !== was) { was = c.dmgHits || 0; window.__hits.push([c.x.toFixed(1), c.y.toFixed(1), Math.hypot(c.vx, c.vy).toFixed(1), c._hitKind, was].join(' ')); }
+    if (window.__hits.length < 5) requestAnimationFrame(tick); }; tick(); });
+console.log('START adv1', await page.evaluate(() => { const c = window.__game.car; return [c.x, c.y, c.heading, c.vx, c.vy, c.dmgHits].join(' '); }));
 await rollOnPan();
+console.log('HITS before drive', JSON.stringify(await page.evaluate(() => window.__hits)));
 await drive('adv1', 'slide');
-console.log('SKID slide caught:', await waitCaught());
+console.log('SKID slide caught:', await waitCaught(), 'HITS', JSON.stringify(await page.evaluate(() => window.__hits)));
 await rollAtLine();
 await drive('adv1', 'stop');
 await watch('adv1');

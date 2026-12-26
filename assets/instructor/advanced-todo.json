@@ -66,178 +66,206 @@
   },
   {
    "role": "instructor",
+   "id": "stopped-next-time-steer-round-the-cone-t-3639a3b5",
+   "text": "STOPPED. NEXT TIME STEER ROUND THE CONE TOO. IF THE WHEELS LOCK, LET GO.",
+   "spoken": "STOPPED. NEXT TIME STEER ROUND THE CONE TOO. IF THE WHEELS LOCK, LET GO.",
+   "n": 10
+  },
+  {
+   "role": "instructor",
    "id": "you-lost-it-ease-off-the-throttle-look-w-289442be",
    "text": "YOU LOST IT. EASE OFF THE THROTTLE, LOOK WHERE YOU WANT TO GO, AND AGAIN.",
    "spoken": "YOU LOST IT. EASE OFF THE THROTTLE, LOOK WHERE YOU WANT TO GO, AND AGAIN.",
-   "n": 10
+   "n": 11
   },
   {
    "role": "instructor",
    "id": "steer-into-the-slide-and-ease-the-thrott-32d39954",
    "text": "STEER INTO THE SLIDE AND EASE THE THROTTLE. AGAIN.",
    "spoken": "STEER INTO THE SLIDE AND EASE THE THROTTLE. AGAIN.",
-   "n": 11
+   "n": 12
   },
   {
    "role": "instructor",
    "id": "too-slow-on-the-brake-on-wet-road-leave-d17b200f",
    "text": "TOO SLOW ON THE BRAKE. ON WET ROAD LEAVE AT LEAST DOUBLE THE GAP. AGAIN.",
    "spoken": "TOO SLOW ON THE BRAKE. ON WET ROAD LEAVE AT LEAST DOUBLE THE GAP. AGAIN.",
-   "n": 12
+   "n": 13
   },
   {
    "role": "instructor",
    "id": "you-hit-a-cone-brake-firmly-then-steer-i-f9feb05d",
    "text": "YOU HIT A CONE. BRAKE FIRMLY, THEN STEER. IF THE WHEELS LOCK, LET GO TO STEER.",
    "spoken": "YOU HIT A CONE. BRAKE FIRMLY, THEN STEER. IF THE WHEELS LOCK, LET GO TO STEER.",
-   "n": 13
+   "n": 14
   },
   {
    "role": "instructor",
    "id": "more-speed-and-a-longer-pull-7abd0669",
    "text": "MORE SPEED AND A LONGER PULL.",
    "spoken": "MORE SPEED AND A LONGER PULL.",
-   "n": 14
+   "n": 15
   },
   {
    "role": "instructor",
    "id": "too-far-counter-steer-and-get-back-on-th-f0ba2a90",
    "text": "TOO FAR. COUNTER-STEER AND GET BACK ON THE THROTTLE. AGAIN.",
    "spoken": "TOO FAR. COUNTER-STEER AND GET BACK ON THE THROTTLE. AGAIN.",
-   "n": 15
+   "n": 16
   },
   {
    "role": "instructor",
    "id": "not-round-more-speed-and-a-longer-pull-a-a18acec4",
    "text": "NOT ROUND. MORE SPEED AND A LONGER PULL. AGAIN.",
    "spoken": "NOT ROUND. MORE SPEED AND A LONGER PULL. AGAIN.",
-   "n": 16
+   "n": 17
   },
   {
    "role": "instructor",
    "id": "there-it-is-the-handbrake-locks-the-rear-f4eca1c3",
    "text": "THERE IT IS. THE HANDBRAKE LOCKS THE REAR. ON A REAL ROAD THAT IS A SKID.",
    "spoken": "THERE IT IS. THE HANDBRAKE LOCKS THE REAR. ON A REAL ROAD THAT IS A SKID.",
-   "n": 17
+   "n": 18
   },
   {
    "role": "instructor",
    "id": "more-throttle-let-it-slide-6cc44ae5",
    "text": "MORE THROTTLE. LET IT SLIDE.",
    "spoken": "MORE THROTTLE. LET IT SLIDE.",
-   "n": 18
+   "n": 19
   },
   {
    "role": "instructor",
    "id": "that-s-it-hold-it-ce8a6c2d",
    "text": "THAT'S IT. HOLD IT.",
    "spoken": "THAT'S IT. HOLD IT.",
-   "n": 19
+   "n": 20
   },
   {
    "role": "instructor",
    "id": "too-far-ease-off-and-steer-with-it-61d7ffda",
    "text": "TOO FAR. EASE OFF AND STEER WITH IT.",
    "spoken": "TOO FAR. EASE OFF AND STEER WITH IT.",
-   "n": 20
+   "n": 21
   },
   {
    "role": "instructor",
    "id": "hold-it-longer-look-where-you-want-to-go-04905236",
    "text": "HOLD IT LONGER. LOOK WHERE YOU WANT TO GO. AGAIN.",
    "spoken": "HOLD IT LONGER. LOOK WHERE YOU WANT TO GO. AGAIN.",
-   "n": 21
+   "n": 22
   },
   {
    "role": "instructor",
    "id": "too-many-cones-keep-it-in-the-lane-again-db96cff6",
    "text": "TOO MANY CONES. KEEP IT IN THE LANE. AGAIN.",
    "spoken": "TOO MANY CONES. KEEP IT IN THE LANE. AGAIN.",
-   "n": 22
+   "n": 23
   },
   {
    "role": "instructor",
    "id": "that-s-a-drift-you-held-it-4da874af",
    "text": "THAT'S A DRIFT. YOU HELD IT.",
    "spoken": "THAT'S A DRIFT. YOU HELD IT.",
-   "n": 23
+   "n": 24
   },
   {
    "role": "instructor",
    "id": "lights-tap-lights-ad2b5f9a",
    "text": "LIGHTS. TAP LIGHTS.",
    "spoken": "LIGHTS..",
-   "n": 24
+   "n": 25
   },
   {
    "role": "instructor",
    "id": "you-can-only-stop-inside-your-lights-eas-f59fa91d",
    "text": "YOU CAN ONLY STOP INSIDE YOUR LIGHTS. EASE OFF.",
    "spoken": "YOU CAN ONLY STOP INSIDE YOUR LIGHTS. EASE OFF.",
-   "n": 25
+   "n": 26
   },
   {
    "role": "instructor",
    "id": "dark-parked-car-ahead-on-the-left-stop-b-9157f731",
    "text": "DARK PARKED CAR AHEAD ON THE LEFT. STOP BEHIND IT.",
    "spoken": "DARK PARKED CAR AHEAD ON THE LEFT. STOP BEHIND IT.",
-   "n": 26
+   "n": 27
   },
   {
    "role": "instructor",
    "id": "stopped-in-your-lights-that-s-the-rule-4a5a5d0b",
    "text": "STOPPED IN YOUR LIGHTS. THAT'S THE RULE.",
    "spoken": "STOPPED IN YOUR LIGHTS. THAT'S THE RULE.",
-   "n": 27
+   "n": 28
   },
   {
    "role": "instructor",
    "id": "you-need-your-lights-on-again-3e040bc9",
    "text": "YOU NEED YOUR LIGHTS ON. AGAIN.",
    "spoken": "YOU NEED YOUR LIGHTS ON. AGAIN.",
-   "n": 28
+   "n": 29
   },
   {
    "role": "instructor",
    "id": "too-fast-for-your-lights-at-night-stop-i-0edb5283",
    "text": "TOO FAST FOR YOUR LIGHTS. AT NIGHT, STOP INSIDE WHAT YOU CAN SEE. AGAIN.",
    "spoken": "TOO FAST FOR YOUR LIGHTS. AT NIGHT, STOP INSIDE WHAT YOU CAN SEE. AGAIN.",
-   "n": 29
+   "n": 30
   },
   {
    "role": "instructor",
    "id": "you-drove-past-it-stop-behind-it-again-556d456c",
    "text": "YOU DROVE PAST IT. STOP BEHIND IT. AGAIN.",
    "spoken": "YOU DROVE PAST IT. STOP BEHIND IT. AGAIN.",
-   "n": 30
+   "n": 31
   },
   {
    "role": "instructor",
    "id": "you-hit-something-slower-so-you-can-stop-8d3e38f1",
    "text": "YOU HIT SOMETHING. SLOWER, SO YOU CAN STOP IN YOUR LIGHTS. AGAIN.",
    "spoken": "YOU HIT SOMETHING. SLOWER, SO YOU CAN STOP IN YOUR LIGHTS. AGAIN.",
-   "n": 31
+   "n": 32
+  },
+  {
+   "role": "instructor",
+   "id": "you-hit-something-keep-it-on-the-pan-and-c4485034",
+   "text": "YOU HIT SOMETHING. KEEP IT ON THE PAN AND STEER INTO THE SLIDE. AGAIN.",
+   "spoken": "YOU HIT SOMETHING. KEEP IT ON THE PAN AND STEER INTO THE SLIDE. AGAIN.",
+   "n": 33
+  },
+  {
+   "role": "instructor",
+   "id": "you-hit-something-give-yourself-more-roo-ae060998",
+   "text": "YOU HIT SOMETHING. GIVE YOURSELF MORE ROOM, THEN COUNTER-STEER. AGAIN.",
+   "spoken": "YOU HIT SOMETHING. GIVE YOURSELF MORE ROOM, THEN COUNTER-STEER. AGAIN.",
+   "n": 34
+  },
+  {
+   "role": "instructor",
+   "id": "you-hit-something-keep-it-on-the-pan-in-c545475e",
+   "text": "YOU HIT SOMETHING. KEEP IT ON THE PAN, IN THE LANE. AGAIN.",
+   "spoken": "YOU HIT SOMETHING. KEEP IT ON THE PAN, IN THE LANE. AGAIN.",
+   "n": 35
   },
   {
    "role": "instructor",
    "id": "this-takes-a-few-goes-take-a-breath-8a090ac0",
    "text": "THIS TAKES A FEW GOES. TAKE A BREATH.",
    "spoken": "THIS TAKES A FEW GOES. TAKE A BREATH.",
-   "n": 32
+   "n": 36
   },
   {
    "role": "instructor",
    "id": "that-s-the-lot-drive-safely-out-there-781a8e86",
    "text": "THAT'S THE LOT. DRIVE SAFELY OUT THERE.",
    "spoken": "THAT'S THE LOT. DRIVE SAFELY OUT THERE.",
-   "n": 33
+   "n": 37
   },
   {
    "role": "instructor",
    "id": "no-reset-take-your-time-again-6e2d86ac",
    "text": "NO RESET. TAKE YOUR TIME. AGAIN.",
    "spoken": "NO RESET. TAKE YOUR TIME. AGAIN.",
-   "n": 34
+   "n": 38
   }
  ]
 }

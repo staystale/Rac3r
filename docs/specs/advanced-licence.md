@@ -33,8 +33,9 @@ the next try opens with the same tip (a second miss in a row adds "THIS TAKES A 
    the heading turns 140 to 270 deg and the car moves back the way it came at over 11 km/h within
    9 s of the pull. A turn over 270 deg (spun) or stalling part way: no tick. Tip: the handbrake
    locks the REAR wheels; on a real road that is a skid, so counter-steer and ease the throttle.
-3. DRIFT CONTROL. The wet pan, Nissun Sylvya S13 (stock, no aids), an island of 8 cones (radius
-   18) and a fence of 12 (radius 34). A slide (15 deg or more, over 30 km/h) held in ONE chain
+3. DRIFT CONTROL. The DRY apron of the coned course (ring centre 165,117), Nissun Sylvya S13 (stock, no
+   aids), an island of 8 cones (radius 10) and a fence of 12 (radius 22), the lane between at radius 16.
+   (Not the pan: see "The ground" below.) A slide (15 deg or more, over 30 km/h) held in ONE chain
    of at least 4 s (links of 0.6 s as `driftScore`), under slide for at least 60 % of the time
    since it began, round the island 300 deg, at most 5 of the 20 cones down, never spun (70 deg
    off the travel at over 3 m/s for 1.5 s, or stalled for 1.5 s). Tips: look where you want to go,
@@ -46,14 +47,30 @@ the next try opens with the same tip (a second miss in a row adds "THIS TAKES A 
    to react); stop with the nose 1 to 14 m behind the car; any contact or RESET fails. Tip: never
    drive faster than you can stop inside what your lights show.
 
-## Measured (first run, tools/scratch/advancedcheck.mjs)
+## The ground (why the pan is not enough for the drift)
+
+Measured in the real game, per sim step (tools/scratch/n25-advanced-run.mjs prints the surface, its mu,
+each wheel's ground, wetness, rain, tyre temperatures, mods and aids once a second): the Test Centre's
+pan is PUDDLE (mu 0.58) where the tyres have not been, and TARMAC (mu 0.94) where they have: the tyres
+dry the lines they run. Weather dry and rain 0 under the car; tyres warm from 20 to about 70 deg C in
+15 s. The earlier node checks drove a uniform "wet" surface (mu 0.72) on a bare car. Now the node check
+(tools/scratch/advancedreaders.mjs) builds the car as the game does (tools/scratch/advancedcond.mjs: tyre,
+levels, mods and faults, the same as launchSession; the speeds in 5 s match the bare car) and drives
+PUDDLE (0.58) on the pan, DAMP tarmac (0.72) in the rain, dry tarmac (0.94) on the aprons. Results:
+lesson 1 (slide and stop) ticks on puddle; lesson 4 ticks on damp road; lesson 3 did NOT tick on puddle
+with the game's own slide controller at any speed from 7 to 12 m/s (best chain 1.8 s of 4), with the
+drift build or the stock car, but ticks on dry tarmac at radius 16 and 10 m/s (6.4 s chain). So the drift
+lesson runs on the dry apron. A pan that stays wet the whole way round would need the level's pan to be a
+cover that tyres do not dry (a level change: not made).
+
+## Measured (first run, tools/scratch/advancedcheck.mjs; wet = uniform mu 0.72, bare car)
 
 School car at 48.3 km/h on the wet: stop 17.2 m (dry 12.4 m, x1.38); with 1 s to react 30.6 m. AE86
 without ABS, fronts locked: 0.2 m sideways in the stop; letting go when they lock: 10.3 m.
 Lamps reach 32 m; fastest speed that stops inside them with 1 s to react: 55 km/h dry, 49 km/h wet.
 S13 on the wet pan at 10 m/s: a held 26 deg slide gave a 6.2 s chain, 9.2 s of slide, 340 deg round.
 
-## Voice clips (34, voice C)
+## Voice clips (38, voice C)
 
 The words are in `INSTRUCTOR_LINES` (ideas `adv...` and `brakeNow`), so `node tools/instructorlines.mjs
 instructor` lists them with the rest; the list to record, numbered, is
