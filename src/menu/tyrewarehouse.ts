@@ -310,8 +310,8 @@ export function showWarehouse(menu: Menu, options: WarehouseOptions): void {
   const top = addElement(menu.root, 'div', '', 'tpn top');
   const bottom = addElement(menu.root, 'div', '', 'tpn bot');
   const warehouse: Warehouse = { menu, save, carId, brand: 'all', picked: null, bought: '',
-    liftAt: 0, top, bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected), isOpen: true,
-    back: options.back,
+    liftAt: 0, top, bottom, flicker: addFlickerLayer(menu.root, () => bottom.isConnected),
+    isOpen: true, back: options.back,
     floor: createFloor(menu.root, () => floorModel(warehouse), {
       onPick: (pick) => pickStack(warehouse, pick), onScroll: () => scrolled(warehouse) }),
     turned: () => (bottom.isConnected ? paintAll(warehouse)
