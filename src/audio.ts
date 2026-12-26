@@ -27,7 +27,7 @@ import { updateCrowdWind } from './audiocrowdwind.ts';
 import { WEATHER } from './world/weather.ts';
 import { buildMixPath, duckBeds, MENU_RACE_LEVEL, loadGroupSettings,
   setGroupVolume, toggleGroupMute, registerSoundApi } from './audiogroups.ts';
-import type { DuckNodes, GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
+import type { AudioFacts, DuckNodes, GroupId, GroupNodes, GroupSettings } from './audiogroups.ts';
 
 // the race bus glides to its new level in about this many seconds (x2.3 to 90%)
 const RACE_GLIDE_S = 0.15, PAUSE_GLIDE_S = 0.03;
@@ -124,6 +124,8 @@ function wakeAudio(state: AudioState, isGesture = false): void {
   const nowMs = performance.now();
   if (!isGesture && nowMs - state.lastWakeMs < WAKE_EVERY_MS) return;
   state.lastWakeMs = nowMs;
+  // (the first tap, and the tap after a return, an interruption or a rebuild, come by here)
+  if (isGesture) renewPlayback();
   ctx.resume().catch(() => {});
   if (isGesture) watchWake(state, ctx);
   // (older iOS Safari only unlocks a context that STARTS a sound inside the gesture: a one-frame
@@ -156,17 +158,49 @@ function watchWake(state: AudioState, ctx: AudioContext): void {
 }
 
 /**
+ * The page's audio session (iOS Safari only).
+ * @returns the session, or undefined where there is none
+ */
+function audioSession(): { type: string } | undefined {
+  if (typeof navigator === 'undefined') return undefined;
+  return (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+}
+
+/**
+ * The audio's state for the phone report.
+ * @param state the audio state
+ * @returns the facts (audiogroups.ts AudioFacts)
+ */
+function phoneFacts(state: AudioState): AudioFacts {
+  const ctx = state.ctx, round = (value: number) => Math.round(value * 10) / 10;
+  return { state: ctx ? ctx.state : 'none', clockS: ctx ? round(ctx.currentTime) : 0,
+    atS: round(performance.now() / 1000), rebuilds: state.rebuilds,
+    sessionType: audioSession()?.type ?? null };
+}
+
+/**
  * Asks iOS Safari (17+) to treat the game's sound as playback, so the phone's silent switch does
  * not mute it, as a game's sound is not a ringtone. Ignored where the page cannot ask.
+ * @param type what to ask for
  */
-function askForPlayback(): void {
-  const nav = (typeof navigator !== 'undefined' ? navigator : null) as
-    (Navigator & { audioSession?: { type: string } }) | null;
+function askForPlayback(type: 'playback' | 'ambient' = 'playback'): void {
   try {
-    if (nav && nav.audioSession) nav.audioSession.type = 'playback';
+    const session = audioSession();
+    if (session) session.type = type;
   } catch {
     // older browsers: nothing to ask
   }
+}
+
+/**
+ * Asks for playback again, so that it counts: iOS can lose what was asked while the page was left
+ * (its sound process is restarted), and asking for the type already set does nothing. So another
+ * type is asked for first, then playback a moment later (WebKit bug 323104). Only for a context
+ * that is not running: nobody hears the change.
+ */
+function renewPlayback(): void {
+  askForPlayback('ambient');
+  setTimeout(() => askForPlayback(), 0);
 }
 
 /**
@@ -611,6 +645,7 @@ export function createAudio(enabled: boolean = true) {
     // before any tap: the context (suspended) and its graph, so the first tap only resumes
     prepare: () => prepareAudio(state),
     get rebuilds() { return state.rebuilds; },
+    get phoneFacts() { return phoneFacts(state); },
     // the race behind the menu plays at MENU_RACE_LEVEL (a short glide: no click in or out)
     setMenuRace: (behindMenu: boolean) => setMenuRace(state, behindMenu),
     // the pause menu, a loading screen: the game goes quiet, not the menu's sounds
