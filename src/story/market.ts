@@ -321,6 +321,16 @@ const keepsRole = (one: Candidate, role: SlotRole, career: Career): boolean => r
   || (one.price <= career.budget && (role === 'afford'
     || fitsOpenAtStep(career.step, one.carId, one.levels)));
 
+// a number of its own for an advert's shelf life, so its dates never wait for its car
+const LIFE_SALT = 0x5bd1e995;
+
+/** How long an advert of a place that leans to your career stays up, s: known without its car. */
+function leanLifeOf(site: Site, seed: number, slot: number, number: number): number {
+  const [minHours, maxHours] = site.lifeHours;
+  const roll = lcg(seedOf((seed ^ LIFE_SALT) >>> 0, slot, number));
+  return (minHours + (maxHours - minHours) * roll()) * HOUR_S;
+}
+
 /**
  * One advert of a place that leans to your career: its slot's role says what it must be (a car
  * you could nearly afford, one that also fits an open event, or the step's lean). The tries use
@@ -345,11 +355,11 @@ function drawLeanListing(site: Site, seed: number, slot: number, number: number,
     chosen = { carId, condition: 'tired', levels, priceRoll: 0,
       price: priceFor(site, carId, 'tired', levels, 0) };
   }
-  const [minHours, maxHours] = site.lifeHours, shown = chosen.claim ?? chosen;
+  const shown = chosen.claim ?? chosen;
   return { key: keyOf(site, slot, number, career), site: site.id, carId: chosen.carId,
     condition: chosen.condition, price: chosen.price, levels: chosen.levels,
     title: pick(TITLES[shown.condition], roll()), seller: pick(SELLERS, roll()),
-    lifeS: (minHours + (maxHours - minHours) * roll()) * HOUR_S,
+    lifeS: leanLifeOf(site, seed, slot, number),
     fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN', ...(chosen.claim ? { claim: chosen.claim } : {}) };
 }
 
@@ -429,12 +439,28 @@ function advertOf(site: Site, market: MarketState, slot: number, number: number,
   const drawn = drawListing(site, market.seed, slot, number, career);
   let endS = starts[number + 1];
   if (endS === undefined) {
-    const soldAt = boughtAtOf(market, drawn.key);
-    endS = soldAt !== null ? Math.max(startS, Math.min(soldAt, startS + drawn.lifeS))
-      : startS + drawn.lifeS;
+    endS = endOf(market, drawn.key, startS, drawn.lifeS);
     starts.push(endS);
   }
   return { ...drawn, startS, endS };
+}
+
+/** When an advert ends, s since 1970: when it was bought, or at the end of its shelf life. */
+function endOf(market: MarketState, key: string, startS: number, lifeS: number): number {
+  const soldAt = boughtAtOf(market, key);
+  return soldAt !== null ? Math.max(startS, Math.min(soldAt, startS + lifeS)) : startS + lifeS;
+}
+
+/**
+ * Adds the next advert's start to a slot's chain. A place that leans to your career needs only the
+ * dates (picking its car tries many against the open events: a whole chain of them took seconds).
+ */
+function walkOn(site: Site, market: MarketState, slot: number, career?: Career): void {
+  const { starts } = chainOf(site, market, slot, career), number = starts.length - 1;
+  if (career) {
+    starts.push(endOf(market, keyOf(site, slot, number, career), starts[number],
+      leanLifeOf(site, market.seed, slot, number)));
+  } else advertOf(site, market, slot, number);
 }
 
 /** The advert up in a slot at a time. */
@@ -442,7 +468,7 @@ function advertAt(site: Site, market: MarketState, slot: number, nowS: number,
   career?: Career): Listing {
   const { starts } = chainOf(site, market, slot, career);
   while (starts[starts.length - 1] <= nowS && starts.length < MAX_WALK) {
-    advertOf(site, market, slot, starts.length - 1, career);
+    walkOn(site, market, slot, career);
   }
   let number = starts.length - 1;
   while (number > 0 && starts[number] > nowS) number--;
@@ -489,7 +515,7 @@ export function listingByKey(siteId: string, market: MarketState, key: string,
   const slot = Number(slotText), want = Number(numberText);
   if (!(slot >= 0 && slot < slotsOf(site) && want >= 0 && want < MAX_WALK)) return null;
   const { starts } = chainOf(site, market, slot, lean);
-  while (starts.length <= want) advertOf(site, market, slot, starts.length - 1, lean);
+  while (starts.length <= want) walkOn(site, market, slot, lean);
   const found = advertOf(site, market, slot, want, lean);
   return found.key === key ? found : null;
 }

@@ -25,8 +25,8 @@ const FAILS = 'WHAT FAILS IT';
 // the first words of a mission's first card: its number in the list
 const lesson = (missionId: string): string => 'MISSION ' + missionNumber(missionId) + '. ';
 
-/** The decks, by the mission's id (guide.ts RULES keys). */
-export const MISSION_RULES: Record<string, GuideCard[]> = {
+/** The decks as the data has them. */
+const RAW_RULES: Record<string, GuideCard[]> = {
   tc1: [
     { title: 'PULL AWAY',
       text: () => lesson('tc1') + 'Hold the pedal gently, steer to the box, then brake. '
@@ -269,3 +269,20 @@ export const MISSION_RULES: Record<string, GuideCard[]> = {
       target: onPedals(['reverse']) },
   ],
 };
+
+/**
+ * ?licflow: RESET starts a mission again instead of failing it, and the cards say so.
+ * @param text a card's words
+ * @returns the words with the old RESET rule taken out and the new one said
+ */
+function licflowWords(text: string): string {
+  if (!FIX.licflow) return text;
+  return text.replace('or using RESET fails', 'fails').replace('using RESET, ', '')
+    .replace('a cone knocked, RESET, ', 'a cone knocked, ')
+    .replace('RESTART is free', 'RESET or RESTART starts it again, free');
+}
+
+/** The decks, by the mission's id (guide.ts RULES keys). */
+export const MISSION_RULES: Record<string, GuideCard[]> = Object.fromEntries(
+  Object.entries(RAW_RULES).map(([key, cards]) => [key, cards.map((card) => (card.text
+    ? { ...card, text: (scene: GuideScene) => licflowWords(card.text!(scene)) } : card))]));

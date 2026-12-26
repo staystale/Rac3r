@@ -3,7 +3,7 @@
 // and the lists of cars an advert slot may draw from - the ones you could nearly afford, the ones
 // that also fit an event open at that step, the ones the step leans to. No DOM, no clock; node
 // tests it (tools/buycarscheck.mjs). The ladder's rungs are read, never copied.
-import { LADDER } from './eventladder.ts';
+import { RUNGS } from './eventladder.ts';
 import { EVENTS, fitsEvent } from './events.ts';
 import { START_MONEY } from './save.ts';
 import { CAR_VALUES } from '../carvalues.ts';
@@ -19,13 +19,14 @@ export interface Career { step: number; budget: number }
 export type SlotRole = 'fits' | 'afford' | 'plain';
 
 /**
- * The ladder step of a rep: how many rungs it has reached, less one (0 at the start).
+ * The ladder step of a rep: how many rungs it has reached, less one (0 at the start, and until
+ * the second rung: the first highway run is no step of its own).
  * @param rep the player's rep
  * @returns the step, 0 up
  */
 export function stepOf(rep: number): number {
   let step = 0;
-  LADDER.forEach((rung, index) => {
+  RUNGS.forEach((rung, index) => {
     if (rep >= rung.rep) step = index;
   });
   return step;
@@ -56,6 +57,10 @@ export function roleOf(count: number, slot: number, step: number): SlotRole {
   return slot < Math.ceil(count * lean.afford) ? 'afford' : 'plain';
 }
 
+// the answers already worked out, by step, car and levels: a place's adverts are dealt again from
+// their first day, so the same few cars are asked about thousands of times
+const FITS = new Map<string, boolean>();
+
 /**
  * Whether a car at its levels fits a row open at a step: a driving-licence event, not "coming",
  * whose rep the step's rung has reached.
@@ -66,9 +71,15 @@ export function roleOf(count: number, slot: number, step: number): SlotRole {
  */
 export function fitsOpenAtStep(step: number, carId: string, levels:
   NonNullable<ReturnType<typeof stockLevels>>): boolean {
-  const rung = LADDER[Math.min(LADDER.length - 1, step)].rep;
-  return EVENTS.some((event) => !event.coming && event.licence === 'driving' && event.rep <= rung
+  const key = step + '|' + carId + '|' + Object.values(levels).join(',');
+  const known = FITS.get(key);
+  if (known !== undefined) return known;
+  const rung = RUNGS[Math.min(RUNGS.length - 1, step)].rep;
+  const fits = EVENTS.some((event) => !event.coming && event.licence === 'driving'
+    && event.rep <= rung
     && fitsEvent(event, carId, levels));
+  FITS.set(key, fits);
+  return fits;
 }
 
 // the lists, kept: one for each place, step, role and budget

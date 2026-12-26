@@ -282,6 +282,17 @@ function acceptRound(save: StorySave, version: EventVersion, ledger: RunLedger):
 export const isLocked = (car: OwnedCar | undefined): boolean => !!car && (car.owed ?? 0) > 0;
 
 /**
+ * Why the car you would drive cannot go out: no car at all, or one that owes repairs (the one
+ * test and the one wording of every row, card and button that needs your own car).
+ * @param car the car you would drive (none: you own no car)
+ * @returns the reason, or '' when it can go
+ */
+export function carReasonOf(car: OwnedCar | undefined): string {
+  if (!car) return 'NEEDS A CAR';
+  return isLocked(car) ? 'CAR DAMAGED' : '';
+}
+
+/**
  * The garage's REPAIR: pays what the car owes, when the money covers it.
  * @param save the save, changed in place
  * @param car the owned car

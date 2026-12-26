@@ -42,6 +42,7 @@ import { conditionTyreFitter } from '../ai/tyrechoice.ts';
 import { armStageTiming, ratioAtStart, stageTimingNow } from '../ai/stagetiming.ts';
 import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './driftdeal.ts';
 import { dealDriverNames, giveDriverName } from './gridnames.ts';
+import { dealLooks, uniqueModels } from './gridlook.ts';
 
 // AI CARS — stage 1 (user: up to 5 opponents, FULL CONTACT, the SAME car as the player
 // in different colours + numbers). Each is { car, drv }: a real car stepped by the same physics on
@@ -270,7 +271,8 @@ export function aiCarIds(count: number, seed: number) {
       if (quick.length && slot < count) dealt[slot] = quick[front.pick[order] % quick.length];
     });
   }
-  return dealt;
+  // (?moreevents: a model repeats only once every model of the pool is on the grid)
+  return FIX.moreevents && shared.aiPool ? uniqueModels(dealt, pool, front?.slots ?? []) : dealt;
 }
 /**
  * RACE NUMBERS (owner 11-01): each AI a different number 2-99, never the one on
@@ -532,7 +534,16 @@ export interface FieldDeal {
   count: number; seed: number; dealt: string[]; ids: string[]; nums: number[];
   driverNames: ReturnType<typeof dealDriverNames>; rallyField: boolean;
   fitTyre: ReturnType<typeof conditionTyreFitter>;
+  looks: number[];   // each car's livery (AI_LIVERIES index)
 }
+
+/**
+ * The liveries of a field: each slot's own, and with ?moreevents a repeated model apart in colour.
+ * @param ids the road ids of the field
+ * @returns the livery index by slot
+ */
+const looksOfField = (ids: string[]): number[] => FIX.moreevents
+  ? dealLooks(ids, AI_LIVERIES.map((each) => each[0])) : ids.map((model, slot) => slot);
 
 /**
  * Deals a field again from a seed (the open track's swap: a fresh car and driver of the class).
@@ -544,7 +555,7 @@ export function dealFieldAgain(count: number, seed: number): FieldDeal {
   const dealt = dealtIds(count, seed);
   return { count, seed, dealt, ids: dealt.map(roadIdOf), nums: aiNumbers(count, seed),
     driverNames: dealDriverNames(count, seed), rallyField: fieldAtBuilds(),
-    fitTyre: conditionTyreFitter() };
+    fitTyre: conditionTyreFitter(), looks: looksOfField(dealt.map(roadIdOf)) };
 }
 
 /**
@@ -554,10 +565,11 @@ export function dealFieldAgain(count: number, seed: number): FieldDeal {
  * @returns the car and its driver
  */
 export function makeRacer(deal: FieldDeal, i: number) {
-  const { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre } = deal;
-  const car = makeCar(ids[i]) as GameCar, [paint, trim] = AI_LIVERIES[i % AI_LIVERIES.length];
+  const { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre, looks } = deal;
+  const car = makeCar(ids[i]) as GameCar, look = looks[i] % AI_LIVERIES.length;
+  const [paint, trim] = AI_LIVERIES[look];
   // own sprite (cached by id), same physics
-  car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim, ...aiPaintParts(i) };
+  car.spec = { ...car.spec, id: car.spec.id + '#' + (i + 2), paint, trim, ...aiPaintParts(look) };
   car.num = nums[i];
   // (?hwnonum: off an organised event - the highway - no race number is worn, as the player's)
   car.spec.num = FIX.hwnonum && !isOrganised(LEVEL) ? 0 : nums[i];
@@ -611,7 +623,8 @@ export function spawnAI(count: number = racerCount()) {
   const fitTyre = conditionTyreFitter();
   // (?stagetiming: after the field's tyres, whose numbers its ratio follows)
   armStageTiming();
-  const deal: FieldDeal = { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre };
+  const deal: FieldDeal = { count, seed, dealt, ids, nums, driverNames, rallyField, fitTyre,
+    looks: looksOfField(ids) };
   for (let i = 0; i < count; i++) {
     const { car, drv } = makeRacer(deal, i), slot = i < shared.gridSlot ? i : i + 1;
     if (LEVEL.stage) {

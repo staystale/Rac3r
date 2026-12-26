@@ -8,7 +8,7 @@ import { pane, rowButton } from './storyscreens.ts';
 import { storyDress } from './storycars.ts';
 import { trackDayCategories } from './tracks.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { FIX } from '../core/fixes.ts';
 import { storyStore } from '../story/store.ts';
@@ -57,8 +57,7 @@ function startTrackDay(menu: Menu, level: Level, car: OwnedCar): void {
  * @param car the car, if any
  * @returns the reason, or ''
  */
-const carBlock = (car: OwnedCar | undefined): string => !car ? 'NEED A CAR'
-  : isLocked(car) ? 'CAR DAMAGED' : '';
+const carBlock = (car: OwnedCar | undefined): string => carReasonOf(car);
 
 /**
  * One category's tracks, a button each (its name and length).

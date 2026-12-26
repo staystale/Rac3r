@@ -14,7 +14,7 @@ import { CAR_CLASSES } from '../src/carclass.ts';
 import { ROSTER } from '../src/cars.ts';
 import { engineLitresOf, stockLevels } from '../src/carlevels.ts';
 import { careerOf, fitsOpenAtStep, leanOf, roleOf, stepOf } from '../src/story/careerlean.ts';
-import { LADDER } from '../src/story/eventladder.ts';
+import { RUNGS } from '../src/story/eventladder.ts';
 
 let failed = 0;
 const check = (name, ok) => {
@@ -227,12 +227,12 @@ check('lean: and the first of them fit an open event (step 0: 3 of Flogger\'s 8)
 check('lean: engine sizes and ceilings kept to the step', litresOk && ceilingOk);
 check('lean: same seed, time and step: same adverts; the keys name the step', sameOk && keysOk);
 check('lean: a saved advert is the same advert at the next step', savedOk);
-const open = LADDER.length - 1;
+const open = RUNGS.length - 1;
 check('lean: the open step is drawn as the place always was', JSON.stringify(M.listingsAt(
   'flogger', MARKETS[0], NOW, { step: open, budget: 800 })) === JSON.stringify(M.listingsAt(
   'flogger', MARKETS[0], NOW)));
-check('lean: a rep is a step by the ladder', stepOf(0) === 0 && stepOf(LADDER[1].rep) === 1
-  && stepOf(LADDER[LADDER.length - 1].rep + 50) === open);
+check('lean: a rep is a step by the ladder', stepOf(0) === 0 && stepOf(RUNGS[1].rep) === 1
+  && stepOf(RUNGS[RUNGS.length - 1].rep + 50) === open);
 for (const step of [0, 1, 2]) console.log('Flogger, step ' + step + ' (game, * = affordable):\n  '
   + examples[step].join('\n  '));
 

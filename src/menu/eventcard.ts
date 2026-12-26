@@ -6,6 +6,7 @@
 // round. Nothing is drawn while driving.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
+import { askSwapCar, carNameOf } from './swapcar.ts';
 import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
@@ -14,7 +15,7 @@ import { addEventTrophy } from './trophy.ts';
 import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
@@ -26,6 +27,7 @@ import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
+import { gateRepOf } from '../story/eventladder.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
@@ -69,8 +71,8 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
  * @returns the reason it cannot, or ''
  */
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
-  if (!car) return 'NEED A CAR';
-  if (isLocked(car)) return 'CAR DAMAGED';
+  const reason = carReasonOf(car);
+  if (reason || !car) return reason;
   if (fitsEvent(event, car.carId, car.levels)) return '';
   return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
 }
@@ -106,11 +108,21 @@ function carWords(event: StoryEvent, car: OwnedCar, owned: readonly OwnedCar[]):
  */
 function startReason(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
 string {
-  const other = suitableCars(event, owned).find((each) => !isLocked(each));
-  const suits = !!car && fitsEvent(event, car.carId, car.levels);
-  if (suits || !other) return carReason(event, car);
-  const name = ROSTER.find((each) => each.id === other.carId)?.name ?? other.carId;
-  return 'PICK YOUR ' + name.toUpperCase() + ' IN THE GARAGE';
+  const other = swapFor(event, car, owned);
+  return other ? 'TAP TO TAKE YOUR ' + carNameOf(other) : carReason(event, car);
+}
+
+/**
+ * The car of yours to take instead when the one picked now does not suit an event.
+ * @param event the event
+ * @param car the car picked now
+ * @param owned the cars in the garage
+ * @returns the first that suits and owes nothing (none: the picked one suits, or none does)
+ */
+function swapFor(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
+OwnedCar | undefined {
+  if (car && fitsEvent(event, car.carId, car.levels)) return undefined;
+  return suitableCars(event, owned).find((each) => !isLocked(each));
 }
 
 // the share of the ramp a field is at rep 100 on the plain line (rep / 1000)
@@ -186,7 +198,8 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
     aiTune: tuneOfRound(event, diff, record.dealt, seed, front),
-    ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue), time: null,
+    ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue),
+    time: event.hour ?? null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
     aiPool: poolOf(event), dealSeed: seed,
@@ -379,10 +392,12 @@ interface GoInfo {
 function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): void {
   const { save, event, car, record } = info, round = record.places.length;
   const money = cardMoneyOf(save, event);
-  const locked = lockReasonOf(event, save.licences, save.rep);
-  const blocked = locked || startReason(event, car, save.owned)
-    || (!money.paid && save.money < money.fee
-    ? 'NEED ' + pounds(money.fee - save.money) : '');
+  const locked = lockReasonOf(event, save.licences, gateRepOf(save));
+  const short = !money.paid && save.money < money.fee
+    ? 'NEED ' + pounds(money.fee - save.money) : '';
+  // (only the wrong car stands in the way: a tap offers the right one)
+  const swap = locked || short ? undefined : swapFor(event, car, save.owned);
+  const blocked = locked || startReason(event, car, save.owned) || short;
   if (info.isMore && !isCompactMenu()) {
     addElement(panel, 'div', 'THE FEE IS PAID ONCE FOR THE SERIES. A RESTART MEANS THAT ROUND '
       + 'NEVER HAPPENED. REPAIRS ARE SETTLED WHEN YOU ACCEPT A ROUND; BETWEEN ROUNDS YOU MAY '
@@ -391,6 +406,7 @@ function addGo(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): 
   addGoRow(menu, panel, { text: (record.season > 1 ? 'SEASON ' + record.season + ' · ' : '')
     + 'START ROUND ' + (round + 1) + ' ▶',
   run: () => {
-    if (car) startRound(menu, event, car);
-  }, blocked }, back);
+    if (swap) askSwapCar(menu, car, swap, () => showSeriesCard(menu, event, back, info.isMore));
+    else if (car) startRound(menu, event, car);
+  }, blocked, isAsk: !!swap }, back);
 }

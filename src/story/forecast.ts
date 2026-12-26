@@ -13,10 +13,9 @@
 
 import { calendarAt, GAME_PER_REAL } from '../world/clock.ts';
 import type { Climate } from '../world/clock.ts';
-import { finerSharesOf } from '../world/finerweather.ts';
 import { seasonOdds } from '../world/weather.ts';
 import type { WeatherKind } from '../world/weather.ts';
-import { worldNow } from '../world/worldweather.ts';
+import { worldNow, worldSharesAt } from '../world/worldweather.ts';
 import { FIX } from '../core/fixes.ts';
 import { hash2d } from '../core/random.ts';
 import { dealSeedOf } from './eventrun.ts';
@@ -71,15 +70,16 @@ export interface RoundForecast {
 }
 
 /**
- * The shares of each kind where a round runs: the world's ladder at home, the venue's odds abroad.
- * @param season the UK clock's season, 0 winter .. 3 autumn
+ * The shares of each kind where a round runs: how often it really falls on that day at home,
+ * the venue's odds abroad.
+ * @param startS when the round would start, game seconds
  * @param climate the venue's climate
  * @returns each kind's share, summing to 1
  */
-export function sharesOf(season: number, climate: Climate):
+export function sharesOf(startS: number, climate: Climate):
 Partial<Record<WeatherKind, number>> {
-  if (climate === 'north' && FIX.finerweather) return finerSharesOf(season);
-  return seasonOdds(season, false, climate).chance;
+  if (climate === 'north' && FIX.finerweather) return worldSharesAt(startS);
+  return seasonOdds(calendarAt(startS).season, false, climate).chance;
 }
 
 /**
@@ -133,7 +133,7 @@ WeatherKind | null {
   if (input.climates[round] !== 'north') return null;
   const seed = dealSeedOf(input.eventId + '/forecast', input.seriesSeason, round);
   const hold = Math.floor(input.nowS / HOUR_S);
-  const shares = sharesOf(calendarAt(startS).season, 'north');
+  const shares = sharesOf(startS, 'north');
   const isTruth = hash2d(seed)(hold, 1) < truth;
   return isTruth ? worldNow(startS).kind : dealtKind(shares, hash2d(seed)(hold, 2));
 }
@@ -164,7 +164,7 @@ export function forecastRounds(input: ForecastInput): RoundForecast[] {
     const startS = holdS + ahead * ROUND_REAL_S * GAME_PER_REAL;
     const climate = input.climates[round];
     const truth = truthShareOf(ahead), signal = signalOf(input, round, startS, truth);
-    const shares = sharesOf(calendarAt(startS).season, climate);
+    const shares = sharesOf(startS, climate);
     const chance = chancesGiven(shares, signal, truth);
     const rain = sumOf(chance, RAIN_KINDS), snow = sumOf(chance, SNOW_KINDS);
     const isSnowier = snow > rain, family = isSnowier ? snow : rain;

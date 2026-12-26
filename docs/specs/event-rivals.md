@@ -116,7 +116,8 @@ own extras DIRTY / AGGRESSIVE / HOTHEADS keep their slots; front runners are dea
 | 1000 | 0 | 25 % | 75 % |
 
 HEAT added to every driver (also the front runners), growing in a straight line from 0 at rep 0 to
-this at rep 1000: circuit +0.30 aggression / +0.25 defence; rallycross same; folk +0.20 / +0.15;
+this at rep 1000: circuit +0.30 aggression / +0.25 defence; rallycross same; folk and stock cars
++0.20 / +0.15;
 grass +0.15 / +0.10; hill climb +0.05 / +0.05; rally +0.05 / 0. A Formula One event (a band named F1
 or FORMULA; none exists yet, so not measured): aggression -0.20, mistakes -0.06, skill +0.04.
 EXTRA UPGRADE LEVER: front runners' SUSPENSION and DRIVETRAIN over the limit, by rep

@@ -15,9 +15,10 @@ import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts';
 import { racesNow } from '../story/elusive.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
+import { RUNG_START, gateRepOf } from '../story/eventladder.ts';
 import { FIX } from '../core/fixes.ts';
 import { everySecond } from './pauseclock.ts';
-import { isLocked } from '../story/runcosts.ts';
+import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { ROSTER } from '../cars.ts';
@@ -77,8 +78,8 @@ function cardNote(version: StreetVersion): string {
 export function addStreetCard(menu: Menu, panel: HTMLElement, back: () => void): void {
   const save = storyStore().save, list = offers();
   const hasLicence = !!save?.licences.includes('driving'), car = carToDrive();
-  const reason = !hasLicence ? 'NEEDS LICENCE' : !car ? 'NEEDS A CAR' : isLocked(car)
-    ? 'CAR DAMAGED' : '';
+  const reason = !hasLicence ? 'NEEDS LICENCE' : gateRepOf(save) < RUNG_START ? 'REP ' + RUNG_START
+    : carReasonOf(car);
   const note = list.length && hasLicence ? offerCount(list.length, 'RACE',
     list.map((each) => each.pay)) : 'ENTRY FEE · PRIZES BY PLACE';
   rowButton(menu, panel, 'STREET RACES', note, () => showStreetOffers(menu, back), 'cat go',

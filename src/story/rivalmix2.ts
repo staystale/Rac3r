@@ -9,6 +9,7 @@
 // again by rep; every driver then takes the event type's HEAT, which grows in a straight line with
 // rep. Aggression and defence only move how close, how late and how firmly a driver races: no
 // dial makes a driver ram a car (ai/racecraft.ts, ai/driverTraffic.ts).
+import { careerPoint } from './repscale.ts';
 import type { KindDials } from '../ai/tune.ts';
 import type { DriverKind, StoryEvent } from './events.ts';
 import { KIND_DIALS, kindsOfField } from './eventmix.ts';
@@ -23,11 +24,12 @@ const SHARE_KINDS: DriverKind[] = ['AMATEURS', 'LOCALS', 'PROS'];
 /** What an event type adds to every driver at rep 1000 (less below), by the dials it moves. */
 export interface Heat { aggression: number; defence: number; mistakes?: number; skill?: number }
 
-// the HEAT at rep 1000 by event type: circuit racing and rallycross most, the grass and folk
-// races some, the solo hill climbs and rally stages hardly any (nobody to rub against)
+// the HEAT at rep 1000 by event type: circuit racing and rallycross most, the folk races, stock
+// cars and grass some, the solo hill climbs and rally stages hardly any (nobody to rub against)
 export const HEAT: Record<string, Heat> = {
   circuit: { aggression: 0.3, defence: 0.25 }, rx: { aggression: 0.3, defence: 0.25 },
-  folk: { aggression: 0.2, defence: 0.15 }, grass: { aggression: 0.15, defence: 0.1 },
+  folk: { aggression: 0.2, defence: 0.15 }, stock: { aggression: 0.2, defence: 0.15 },
+  grass: { aggression: 0.15, defence: 0.1 },
   hill: { aggression: 0.05, defence: 0.05 }, rally: { aggression: 0.05, defence: 0 },
 };
 // a FORMULA ONE event's heat: neat and fast (low aggression, few mistakes, a little quicker)
@@ -56,14 +58,15 @@ function lineAt(table: number[][], rep: number): number[] {
  * @param rep the rep the event was dealt at
  * @returns the three shares (sum 1)
  */
-export const sharesAt = (rep: number): number[] => lineAt(SHARES, rep);
+export const sharesAt = (rep: number): number[] => lineAt(SHARES, careerPoint(rep));
 
 /**
  * How many levels of SUSPENSION and DRIVETRAIN a front runner has over the limit at a rep.
  * @param rep the rep the event was dealt at
  * @returns whole levels
  */
-export const frontStepsAt = (rep: number): number => Math.round(lineAt(FRONT_STEPS, rep)[0]);
+export const frontStepsAt = (rep: number): number => Math.round(lineAt(FRONT_STEPS,
+  careerPoint(rep))[0]);
 
 /**
  * The heat of an event at a rep: its type's, in a straight line from nothing at rep 0, or the
@@ -74,7 +77,7 @@ export const frontStepsAt = (rep: number): number => Math.round(lineAt(FRONT_STE
  */
 export function heatOf(event: StoryEvent, rep: number): KindDials {
   const heat = /F1|FORMULA/i.test(event.bands.join(' ')) ? NEAT_HEAT : HEAT[event.kind];
-  const share = Math.min(1, Math.max(0, rep) / REP_FULL);
+  const share = Math.min(1, Math.max(0, careerPoint(rep)) / REP_FULL);
   return heat ? { aggression: heat.aggression * share, defence: heat.defence * share,
     ...(heat.mistakes ? { mistakes: heat.mistakes * share } : {}),
     ...(heat.skill ? { skill: heat.skill * share } : {}) } : {};

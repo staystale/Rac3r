@@ -82,7 +82,8 @@ export function artRows(key: string): string[] {
  * @returns the key
  */
 export function artKeyFor(eventId: string, kind: string, place: number): string {
-  for (const stem of [eventId, kind]) {
+  // (stock cars have no cup of their own yet: the grass track one)
+  for (const stem of [eventId, kind === 'stock' ? 'grass' : kind]) {
     if (ART[stem + '.' + place]) return stem + '.' + place;
   }
   return 'cup.' + place;

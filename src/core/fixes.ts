@@ -647,6 +647,12 @@ export const FIX = {
   // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
   // drive); ticked only when really done; 15 rep once all four; off, the row as before
   advlicence: atLoad('advlicence'),
+  // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): the licences' flow: LICENCES holds three
+  // buttons (DRIVING, ADVANCED DRIVING, ARDS) each with its own submenu; RESET in a driving
+  // mission or a lesson starts the attempt again from its start and RESTART does not reload the
+  // level, both showing the prompt again; the end sheet says PASSED or NOT YET with ACCEPT or
+  // RETRY; the licences held show as symbols; the ADVANCED stamp on the driving licence card
+  licflow: atLoad('licflow'),
   // ?opentrack=1 (owner 12-25): a Story track day on a circuit, rallycross or oval and the ARDS
   // test start in the pit lane with no lights: the class's cars are already lapping at track day
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
@@ -661,6 +667,12 @@ export const FIX = {
   // greyed until then: small grids, rougher and faster drivers whose mix is dealt without
   // ?eventmix, rounds of about eight minutes); story/circuitrows.ts holds the rows
   morecircuits: atLoad('morecircuits') && atLoad('storyevents'),
+  // ?moreevents=1 (needs ?storyevents=1 and ?morecircuits=1; owner 12-26, docs/specs/
+  // more-events.md): 24 more Story events (stock cars on tarmac ovals, grass track, rallies,
+  // rallycross, hill climbs, circuit racing) and bigger grids on seven events; a model may repeat
+  // on a grid when the cars differ in colour and number; an event whose track is switched off is
+  // left out (story/moreevents.ts)
+  moreevents: atLoad('moreevents') && atLoad('storyevents') && atLoad('morecircuits'),
   // ?eventlimit=1 (needs ?storyevents=1; owner 12-24: "a level or two above the rivals"):
   // a car whose ENGINE or BODY is above its event's limit (story/events.ts limitOf) does not fit it
   // (TOO FAST FOR THIS ONE); off, only the class decides
@@ -700,6 +712,17 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
+  // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
+  // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
+  // (story/eventladder.ts); a save that has already finished it, has any event result or has 5
+  // rep loses nothing; off, as before
+  firstrun: atLoad('firstrun') && atLoad('story'),
+  // ?repladder=1 (owner 12-26): THE SLOWER LADDER - the rungs open later (ARDS at 100 rep, GT at
+  // 750), street races and highway runs give half the rep, and all that is balanced against rep
+  // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
+  // (story/repscale.ts); off, the first points
+  repladder: atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in

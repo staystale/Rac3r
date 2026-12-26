@@ -73,3 +73,13 @@ Scored on your slides. The Story side of drifting still has to be built.
 
 Tinned Sardine 5 to 8, Hilltop Hustle 6 to 8, Chelsea Tractor 7 to 8, Beige Box, Rally Replica, Second
 and Third Mortgage 7 to 9. Torque and Tears and Featherweight Frenzy stay at 4.
+
+## As built (?moreevents, needs ?storyevents and ?morecircuits)
+
+Rows: src/story/moreevents.ts (the 24 rows without the drift pair, the bigger grids, the
+switched-off-track filter), put into EVENTS by story/events.ts. Rounds: one per listed track; one or
+two tracks listed = 3 rounds (A, B, A). Laps by `lapsOf` as today. Licence: stock cars, grass, hills
+the driving licence; rallies, rallycross, circuits ARDS. STOCK CARS is a type (kind `stock`) in the
+EVENTS list; its trophy is the grass track cup until one is drawn. HAIRUNA AFTER DARK sets `hour: 22`.
+Grids: game/gridlook.ts (a model repeats only when the pool is used up; a repeat takes a livery away
+from its model's others in colour; numbers are one each). Check: node tools/moreeventscheck.mjs.
