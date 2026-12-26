@@ -192,7 +192,7 @@ for (let tryNo = 0; tryNo < TRIES; tryNo++) {
     if (/TICKED|NOT YET|PASSED|RETRY/.test(sheet)) break;
   }
   const info = await reading();
-  const verdict = /TICKED|PASSED/.test(sheet) ? 'PASS' : 'FAIL';
+  const verdict = /PASSED|TICKED/.test(sheet) && !/NOT PASSED|NOT YET|FAILED/.test(sheet) ? 'PASS' : 'FAIL';
   console.log(LESSON, 'TRY', tryNo + 1, verdict, '| goal card up', !!isUp, '| driver read', read, '| tune', JSON.stringify(TUNES[tryNo % TUNES.length]), '|', info, '|', sheet.slice(0, 200));
   out.push(verdict);
   await page.waitForTimeout(1500);
