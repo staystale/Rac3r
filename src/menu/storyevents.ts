@@ -18,10 +18,10 @@ import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
 import { FIX } from '../core/fixes.ts';
 import { addEventTrophy } from './trophy.ts';
 import { carToDrive } from './storyhwrun.ts';
-import { carReasonOf } from '../story/runcosts.ts';
+import { groupReasonOf, shutReasonOf, suitableCars } from '../story/eventcar.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
 import { isTrophyHome } from './trophyhome.ts';
-import { showSeriesCard, suitableCars } from './eventcard.ts';
+import { showSeriesCard } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import type { Menu } from '../menu.ts';
@@ -96,15 +96,13 @@ const lacksCar = (event: StoryEvent, save: StorySave | null | undefined): boolea
   !rowReasonOf(event, save) && !suitableCars(event, save?.owned ?? []).length;
 
 /**
- * Why an event's row is greyed: the licence, then the rep, then no car at all, then a car that
- * owes repairs (one reason, the same order as every other card; a car that does not fit is not
- * a reason: the row stays open with its tag).
+ * Why an event's row is greyed (story/eventcar.ts), for the car at home.
  * @param event the event
  * @param save the save
  * @returns the reason, or ''
  */
 const rowReasonOf = (event: StoryEvent, save: StorySave | null | undefined): string =>
-  lockReasonOf(event, save?.licences ?? [], gateRepOf(save)) || carReasonOf(carToDrive());
+  shutReasonOf(event, save, carToDrive());
 
 /**
  * The mark of an event none of your cars suits, on a row.
@@ -226,13 +224,12 @@ export function addTrackDayRow(menu: Menu, panel: HTMLElement, back: () => void)
 function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: () => void): void {
   const save = storyStore().save;
   const list = eventsOf(group);
-  const reasons = list.map((each) => rowReasonOf(each, save));
-  const locked = reasons.every((why) => why) ? reasons[0] : '';
+  const locked = groupReasonOf(list, save, carToDrive());
   const row = eventRow(menu, panel, group.name, groupNoteOf(group, list, save),
     () => showEventGroup(menu, group, list, back), locked);
-  // (the type is marked when not one of its open events has a car)
-  const open = list.filter((each) => !rowReasonOf(each, save));
-  if (open.length && open.every((each) => lacksCar(each, save))) markNoCar(row);
+  // (the type is marked when no car of yours, whole or damaged, suits an event you may enter)
+  const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], gateRepOf(save)));
+  if (!locked && open.every((each) => lacksCar(each, save))) markNoCar(row);
 }
 
 /**

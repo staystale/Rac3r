@@ -19,10 +19,11 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Wreck a car with too little money and ACCEPT. At home and in the garage it shows that '
       + 'damage, the same each time, until REPAIR; then it is whole at once. Short of money, '
       + 'REPAIR still glows: press it and it flickers, gives the error sound and says how much '
-      + 'you are SHORT.',
+      + 'you are SHORT. With a second, whole car that suits an event, EVENTS stays open and the '
+      + 'card offers to take it; with none it says which car to repair.',
     wrong: 'A damaged car that looks new, a repaired one with dents, the damage changing between '
       + 'visits, smoke or loose parts at home, REPAIR taking money you do not have, damage after '
-      + 'a RETRY.' },
+      + 'a RETRY, a damaged car racing, NEEDS LICENCE or REP hidden behind the damage.' },
   { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
     where: 'Story, GARAGE, PAINT and RIMS',
     try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',

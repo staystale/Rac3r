@@ -6,7 +6,7 @@
 // round. Nothing is drawn while driving.
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
-import { askSwapCar, carNameOf } from './swapcar.ts';
+import { askSwapCar } from './swapcar.ts';
 import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
@@ -15,7 +15,8 @@ import { addEventTrophy } from './trophy.ts';
 import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
-import { carReasonOf, isLocked } from '../story/runcosts.ts';
+import { carReasonOf } from '../story/runcosts.ts';
+import { carNameOf, garageReasonOf, suitableCars, swapFor } from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
@@ -72,19 +73,11 @@ export function roundLaps(event: StoryEvent, venueId: string): number {
  */
 function carReason(event: StoryEvent, car: OwnedCar | undefined): string {
   const reason = carReasonOf(car);
-  if (reason || !car) return reason;
-  if (fitsEvent(event, car.carId, car.levels)) return '';
+  // (?damagelook: the wrong class is not hidden behind the damage)
+  if (!car || (reason && !FIX.damagelook)) return reason;
+  if (fitsEvent(event, car.carId, car.levels)) return reason;
   return fitsBracket(event, car.carId, car.levels) ? OVER_LIMIT_WORDS : 'NO SUITABLE CAR';
 }
-
-/**
- * The cars that suit an event.
- * @param event the event
- * @param owned the cars in the garage
- * @returns the ones in its bracket (every car when it has none)
- */
-export const suitableCars = (event: StoryEvent, owned: readonly OwnedCar[]): OwnedCar[] =>
-  owned.filter((car) => !event.bands.length || fitsEvent(event, car.carId, car.levels));
 
 /**
  * How the car picked now stands with an event, for the card's YOUR CAR line.
@@ -109,20 +102,8 @@ function carWords(event: StoryEvent, car: OwnedCar, owned: readonly OwnedCar[]):
 function startReason(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
 string {
   const other = swapFor(event, car, owned);
-  return other ? 'TAP TO TAKE YOUR ' + carNameOf(other) : carReason(event, car);
-}
-
-/**
- * The car of yours to take instead when the one picked now does not suit an event.
- * @param event the event
- * @param car the car picked now
- * @param owned the cars in the garage
- * @returns the first that suits and owes nothing (none: the picked one suits, or none does)
- */
-function swapFor(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
-OwnedCar | undefined {
-  if (car && fitsEvent(event, car.carId, car.levels)) return undefined;
-  return suitableCars(event, owned).find((each) => !isLocked(each));
+  if (other) return 'TAP TO TAKE YOUR ' + carNameOf(other);
+  return (FIX.damagelook && garageReasonOf(event, car, owned)) || carReason(event, car);
 }
 
 // the share of the ramp a field is at rep 100 on the plain line (rep / 1000)

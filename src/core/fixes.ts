@@ -764,6 +764,8 @@ export const FIX = {
   // ?damagelook=1 (owner 12-26; with ?storycosts=1): a Story car that owes repairs LOOKS damaged at
   // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
   // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
-  // much you are short (menu/shortbutton.ts); off, the car looks new and REPAIR is greyed
+  // much you are short (menu/shortbutton.ts); an event stays open while another whole car of yours
+  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed and a damaged car at
+  // home shuts every event
   damagelook: atLoad('damagelook'),
 };
