@@ -43,19 +43,20 @@ const mixed = E.EVENTS.find((e) => new Set(e.venues).size > 1);
 const most = best(E.EVENTS, (e) => e.venues.length);
 const carFor = (event) => poolCar(event) ?? carId;
 const CASES = [
-  { tag: 'a-stock', event: BASE, carId, levels: stock },
+  { tag: 'a-stock', event: BASE, carId, levels: stock, dress: true, rack: 3 },
   { tag: 'b-upgraded', event: BASE, carId, levels: withLevels({ engine: Math.min(10, stock.engine + 1) }) },
   { tag: 'c-atlimit', event: BASE, carId, levels: withLevels({ engine: limit.engine, body: limit.body }) },
-  { tag: 'd-over', event: BASE, carId, levels: withLevels({ engine: Math.min(10, limit.engine + 1) }) },
+  { tag: 'd-over', event: BASE, carId, levels: withLevels({ engine: Math.min(10, limit.engine + 1) }),
+    rack: 7 },
   { tag: 'e-locked', event: locked, carId: carFor(locked), rep: 5 },
-  { tag: 'f-nofit', event: BASE, carId: wrongId },
+  { tag: 'f-nofit', event: BASE, carId: wrongId, dress: true },
   { tag: 'g-longname', event: longEvent, carId: carFor(longEvent) },
   { tag: 'h-longcar', event: BASE, carId: longCar },
   { tag: 'i-longtrack', event: longTrack, carId: carFor(longTrack) },
   { tag: 'j-wet', event: BASE, carId, wet: true },
   { tag: 'k-mixed', event: mixed, carId: carFor(mixed) },
   { tag: 'l-most', event: most, carId: carFor(most) },
-  { tag: 'm-between', event: BASE, carId, between: true },
+  { tag: 'm-between', event: BASE, carId, between: true, dress: true, rack: 2 },
   { tag: 'n-final', event: BASE, carId, final: true },
 ];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
@@ -89,7 +90,16 @@ const draw = (arg) => page.evaluate(async (info) => {
   const { storyStore } = await import('/src/story/store.ts');
   const { EVENTS } = await import('/src/story/events.ts');
   const state = storyStore().save, event = EVENTS.find((each) => each.id === info.event);
-  state.owned = [{ id: 'c1', carId: info.carId, condition: 'good', levels: info.levels }];
+  const { wearableBrands, STICKER_SPOTS } = await import('/src/stickers.ts');
+  const { TYRES } = await import('/src/cars.ts');
+  const brands = wearableBrands();
+  state.stickers = brands.slice(0, 2).map((brand) => brand.id);
+  const paint = info.dress ? { paint: '#d81e5b', trim: '#101018', third: '#ffd23a', rims: '#f4f4f4',
+    spokes: '#222222', stickers: { [STICKER_SPOTS[0].id]: brands[0].id, [STICKER_SPOTS[1].id]: brands[1].id } }
+    : undefined;
+  state.owned = [{ id: 'c1', carId: info.carId, condition: 'good', levels: info.levels, paint }];
+  state.rack = TYRES.slice(0, info.rack ?? 0).map((tyre, index) => ({ tyre: tyre.id,
+    wear: [0.1 * index, 0.1 * index, 0.1 * index, 0.1 * index] }));
   state.pick = info.carId;
   state.rep = info.rep ?? 400;
   const rounds = event.venues.length;
@@ -166,7 +176,7 @@ for (const item of CASES) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(400);
       await draw({ event: item.event.id, carId: item.carId, levels: item.levels ?? stockLevels(item.carId),
-        rep: item.rep, wet: item.wet, between: item.between, final: item.final, more });
+        rep: item.rep, wet: item.wet, dress: item.dress, rack: item.rack, between: item.between, final: item.final, more });
       await page.waitForTimeout(900);
       const found = await problems();
       total += found.length;
@@ -175,6 +185,29 @@ for (const item of CASES) {
       console.log(name, found.length ? 'PROBLEMS ' + [...new Set(found)].join(' | ') : 'ok');
     }
   }
+}
+if (process.env.TYRETEST) {
+  // fit another set from the card: CHANGE TYRES opens the rack, BACK lands on the card, the line shows the new set
+  await page.setViewportSize({ width: 390, height: 660 });
+  const base = { event: BASE.id, carId, levels: stock, dress: true, rack: 3 };
+  await draw(base);
+  await page.waitForTimeout(900);
+  const line = () => page.evaluate(() => [...document.querySelectorAll('#menu .sub')].map((el) => el.innerText)
+    .filter((text) => /WORN/.test(text)).join(' | '));
+  console.log('TYRETEST before', await line());
+  await page.locator('#menu button:visible', { hasText: /CHANGE TYRES/ }).first().click({ noWaitAfter: true });
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: OUT + '/' + TAG + '-tyres-open.png' });
+  console.log('TYRETEST open:', (await page.evaluate(() => document.querySelector('#menu')?.innerText || '')).replace(/\s+/g, ' ').slice(0, 160));
+  await page.evaluate(async (id) => {
+    const { fitFromRack } = await import('/src/story/tyrebuy.ts');
+    const { storyStore } = await import('/src/story/store.ts');
+    fitFromRack(storyStore().save, id, 0);
+  }, carId);
+  await page.locator('#menu button:visible', { hasText: /BACK/ }).first().click({ noWaitAfter: true });
+  await page.waitForTimeout(2500);
+  console.log('TYRETEST after', await line());
+  await page.screenshot({ path: OUT + '/' + TAG + '-tyres-back.png' });
 }
 console.log('page errors:', errors.length, 'problems:', total);
 writeFileSync(OUT + '/' + TAG + '-summary.txt', 'errors ' + errors.length + ' problems ' + total + '\n');

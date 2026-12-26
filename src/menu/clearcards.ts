@@ -1,33 +1,41 @@
 // menu/clearcards.ts - THE CLEAR CARDS (?clearcards; owner 12-26: the pre-race cards are crowded):
-// the series card, the between-rounds card, the final card and the results' costs drawn as one big
-// thing, the few facts, then the small print, with pixel symbols for what a word said before
-// (menu/symbols.ts) and room round each group. Built from the same rows' data as eventcard.ts and
-// betweenrounds.ts (the forecast, the car's fit, the fee and prizes); nothing here decides a rule.
-// ?clearcards=1 keeps the pane as it is; =2 widens it over the whole screen with a lighter backing
-// so the scene or race behind still shows.
+// the series card, the between-rounds card and the final card as one big name, a row a round (the
+// track, its weather symbol and chance), your own car drawn by the game's sprite with a tick or a
+// cross and the set on it, then the old facts box rows (ENTRY, WIN, YOUR BEST) and START. Built
+// from the same data as eventcard.ts and betweenrounds.ts (the forecast, the car's fit, the fee
+// and prizes) and the same helpers (addFact, the picker box, the drawn trophies, rowButton); nothing
+// here decides a rule. ?clearcards=1 keeps the pane as it is; =2 widens it over the whole screen
+// with a lighter backing so the scene or race behind still shows.
 import { addButton, addElement } from './widgets.ts';
 import { addSymbol, weatherSymbolOf } from './symbols.ts';
 import type { SymbolName } from './symbols.ts';
 import { MENU_COL } from './palette.ts';
 import { isCompactMenu } from './panelrow.ts';
+import { addFact } from './storyhwrun.ts';
+import { storyDress } from './storycars.ts';
+import { rowButton } from './storyscreens.ts';
+import { showSeriesTyres } from './seriestyres.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
 import { RAIN_TINT } from '../render/rain.ts';
 import { FIX } from '../core/fixes.ts';
+import { ROSTER, tyreOf } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { roundForecasts } from './forecastrows.ts';
+import { tyreWarningOf } from './tyrewarn.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
+import { meanWear, setOnCar } from '../story/tyrebuy.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
-import type { StorySave } from '../story/save.ts';
+import type { OwnedCar, StorySave, TyreSet } from '../story/save.ts';
 
 // the backing of a pane that fills the screen: light enough for the scene behind to show
 const FILL_BACKING = 'rgba(12,11,16,.78)';
-// a box on a card: the picker's dark fill with the burnt edge (menu/pixelstyle.ts)
-const BOX = 'background:#17141b;box-shadow:inset 0 0 0 2px #3a2018';
-// a tile of the round strip: its width range and the symbol's art pixel
-const TILE_MIN_PX = 44, SYMBOL_SCALE = 3, SYMBOL_SCALE_MANY = 2, MANY_ROUNDS = 6;
+// a row of the rounds: the picker's dark fill with the burnt edge (menu/pixelstyle.ts)
+const ROW_BOX = 'background:#17141b;box-shadow:inset 0 0 0 2px #3a2018';
+// the weather symbol's art pixel, and the car's length on the card, px (whole sprite pixels)
+const SYMBOL_SCALE = 2, CAR_LENGTH_PX = 90;
 
 /** Whether the clear cards are on. */
 export const isClear = (): boolean => FIX.clearcards > 0;
@@ -55,141 +63,142 @@ export const venueTitle = (venueId: string): string => (LEVELS.find((level) => l
   ?.name ?? venueId).toUpperCase();
 
 /**
- * A label over a figure: the small words dim, the figure in the block face.
- * @param parent the row
- * @param label the small words
- * @param value the figure
- * @param colour the figure's colour (menu/palette.ts)
- * @returns the cell
+ * A tyre set in the garage's words (menu/tyrerack.ts): its name and how worn.
+ * @param set the set
+ * @returns e.g. "ALL-SEASON · 12% WORN"
  */
-export function addCell(parent: HTMLElement, label: string, value: string, colour: string):
-HTMLElement {
-  const cell = addElement(parent, 'div', '');
-  cell.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 0';
-  addElement(cell, 'div', label, 'sub');
-  const figure = addElement(cell, 'div', value);
-  figure.style.cssText = `font-size:18px;color:${colour};overflow-wrap:anywhere`;
-  return cell;
-}
+export const setWords = (set: TyreSet): string => tyreOf(set.tyre).name.toUpperCase() + ' · '
+  + Math.round(meanWear(set) * 100) + '% WORN';
 
 /**
- * One tile of the round strip: its number, its weather symbol with the chance under it, or for a
- * round done your place.
- * @param strip the strip
- * @param index the round, 0-based
- * @param info what the tile shows
- */
-function addTile(strip: HTMLElement, index: number, info: TileInfo): void {
-  const tile = addElement(strip, 'div', '');
-  tile.style.cssText = `flex:1 1 0;min-width:${TILE_MIN_PX}px;max-width:96px;display:flex;`
-    + `flex-direction:column;align-items:center;gap:4px;padding:8px 2px;${BOX}`
-    + (info.isNext ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
-  addElement(tile, 'div', 'R' + (index + 1), 'sub');
-  const scale = info.many ? SYMBOL_SCALE_MANY : SYMBOL_SCALE;
-  if (info.place !== undefined) {
-    const place = addElement(tile, 'div', info.place ? 'P' + info.place : 'DNF');
-    place.style.cssText = `font-size:20px;min-height:${15 * scale}px;color:`
-      + (info.place === 1 ? MENU_COL.gold : MENU_COL.fg);
-  } else {
-    addSymbol(tile, info.symbol, scale);
-  }
-  const under = addElement(tile, 'div', info.under, 'sub');
-  if (info.isWet) under.style.color = RAIN_TINT;
-}
-
-/** What a tile shows. */
-interface TileInfo {
-  place?: number; symbol: SymbolName; under: string; isWet: boolean; isNext: boolean;
-  many: boolean;
-}
-
-/**
- * The round strip: one tile a round with its weather symbol and chance, a place for a round done,
- * the next round outlined. Rounds on different tracks list the track beside each instead.
+ * The rounds, a row each: R1, the weather symbol, the track and the chance of that weather (a
+ * round done shows your place instead); the next round outlined. Every event reads the same, the
+ * track named on every row even when they all share it.
  * @param panel the pane
  * @param event the event
  * @param record the season's record
- * @param standing your place and points once a round is done (else '')
  */
-export function addRoundStrip(panel: HTMLElement, event: StoryEvent, record: EventRecord,
-  standing: string): void {
+export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
   const forecasts = roundForecasts(event, record), next = record.places.length;
-  const isSame = new Set(event.venues).size === 1;
-  const many = event.venues.length > MANY_ROUNDS;
-  const infoOf = (index: number): TileInfo => {
-    const forecast = forecasts[index - next];
-    const done = index < next;
-    return { place: done ? record.places[index] || 0 : undefined,
-      symbol: forecast ? weatherSymbolOf(forecast.kind) : 'rounds',
-      under: done ? '' : forecast ? forecast.pct + '%' : '', isWet: !!forecast?.kind,
-      isNext: index === next, many };
-  };
-  const track = isSame ? venueTitle(event.venues[0]) : '';
-  if (track || standing) addStripHeader(panel, track, standing);
-  const strip = addElement(panel, 'div', '');
-  strip.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
-  if (isSame) {
-    event.venues.forEach((unused, index) => addTile(strip, index, infoOf(index)));
-    return;
+  const list = addElement(panel, 'div', '');
+  list.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+  event.venues.forEach((venueId, index) => {
+    const row = addElement(list, 'div', '');
+    row.style.cssText = `display:flex;align-items:center;gap:10px;padding:6px 10px;${ROW_BOX}`
+      + (index === next ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
+    addElement(row, 'div', 'R' + (index + 1), 'sub').style.width = '28px';
+    const forecast = forecasts[index - next], done = index < next;
+    const symbol = addElement(row, 'div', '');
+    symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
+      + 'justify-content:center';
+    if (forecast) addSymbol(symbol, weatherSymbolOf(forecast.kind), SYMBOL_SCALE);
+    addElement(row, 'div', venueTitle(venueId)).style.cssText = 'flex:1;font-size:14px;min-width:0';
+    const place = record.places[index];
+    const tail = addElement(row, 'div', done ? (place ? 'P' + place : 'DNF')
+      : forecast ? forecast.pct + '%' : '', done ? '' : 'sub');
+    if (forecast?.kind && !done) tail.style.color = RAIN_TINT;
+  });
+}
+
+/**
+ * Your car in the card's box: the game's own sprite of the car as it would start, painted and
+ * dressed as in the garage, lying on its side; its name with the set on it under; and a tick or a
+ * cross at the end, the reason under it in plain words when it does not fit.
+ * @param menu the menu context
+ * @param box the facts box
+ * @param car the car you would drive, if any
+ * @param words 'FITS' or the reason it does not
+ */
+export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefined,
+  words: string): void {
+  const row = addElement(box, 'div', '');
+  row.style.cssText = 'display:flex;align-items:center;gap:12px;padding-bottom:4px';
+  if (car) row.appendChild(carCanvas(menu, car));
+  const model = ROSTER.find((each) => each.id === car?.carId);
+  const text = addElement(row, 'div', '');
+  text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
+  addElement(text, 'div', car ? (model ? model.name : car.carId) : 'NO CAR')
+    .style.cssText = 'font-size:15px;line-height:1.3';
+  if (car) addElement(text, 'div', setWords(setOnCar(car)), 'sub');
+  const isFit = words === 'FITS';
+  addSymbol(row, isFit ? 'tick' : 'cross', 3);
+  if (isFit) return;
+  addElement(box, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.bad}`;
+}
+
+/**
+ * The car's sprite on a canvas of whole pixels, no smoothing, lying on its side.
+ * @param menu the menu context
+ * @param car the owned car
+ * @returns the canvas
+ */
+function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
+  const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id)).c;
+  const isTall = sprite.height > sprite.width;
+  const long = Math.max(sprite.width, sprite.height), short = Math.min(sprite.width, sprite.height);
+  const scale = Math.max(1, Math.round(CAR_LENGTH_PX / long));
+  const canvas = document.createElement('canvas');
+  canvas.width = long * scale;
+  canvas.height = short * scale;
+  canvas.style.cssText = `flex:none;width:${canvas.width}px;height:${canvas.height}px;`
+    + 'image-rendering:pixelated';
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  if (isTall) {
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(sprite, -sprite.width * scale / 2, -sprite.height * scale / 2,
+      sprite.width * scale, sprite.height * scale);
+  } else {
+    ctx.drawImage(sprite, 0, 0, canvas.width, canvas.height);
   }
-  strip.style.flexDirection = 'column';
-  event.venues.forEach((venueId, index) => addTrackRow(strip, index, venueId, infoOf(index)));
+  return canvas;
+}
+
+/** What the facts box tells. */
+export interface FactsInfo {
+  save: StorySave; event: StoryEvent; car: OwnedCar | undefined; words: string;
+  /** your place and points once a round is done, else '' */
+  standing: string;
+  /** the event's record so far (none: never entered) */
+  old: EventRecord | undefined;
 }
 
 /**
- * The line over the strip: the track's name once when every round is on it, and your standing.
+ * The facts box of a card: your car, then the card's old rows: STANDING once a round is done,
+ * ENTRY, WIN and YOUR BEST with its cup.
+ * @param menu the menu context
  * @param panel the pane
- * @param track the track's name, or ''
- * @param standing your place and points, or ''
+ * @param info what the box tells
  */
-function addStripHeader(panel: HTMLElement, track: string, standing: string): void {
-  const line = addElement(panel, 'div', '');
-  line.style.cssText = 'display:flex;gap:12px;justify-content:space-between;margin-bottom:-6px';
-  addElement(line, 'div', track).style.cssText = `font-size:16px;color:${MENU_COL.fg}`;
-  addElement(line, 'div', standing).style.cssText = `font-size:16px;color:${MENU_COL.gold}`;
+export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): void {
+  const { save, event, car, standing } = info;
+  const box = addElement(panel, 'div', '', 'picker');
+  addCarLine(menu, box, car, info.words);
+  if (standing) addFact(box, 'STANDING', standing);
+  const money = cardMoneyOf(save, event);
+  addFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
+  addFact(box, 'WIN', pounds(money.first) + ' A ROUND');
+  const top = info.old ? finishesOf(info.old, event).top : 0;
+  if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
 }
 
 /**
- * One round of a series on different tracks: number, weather symbol, track, chance or place.
- * @param strip the list
- * @param index the round, 0-based
- * @param venueId the round's track
- * @param info what the row shows
- */
-function addTrackRow(strip: HTMLElement, index: number, venueId: string, info: TileInfo): void {
-  const row = addElement(strip, 'div', '');
-  row.style.cssText = `display:flex;align-items:center;gap:10px;padding:6px 10px;${BOX}`
-    + (info.isNext ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
-  addElement(row, 'div', 'R' + (index + 1), 'sub');
-  if (info.place === undefined) addSymbol(row, info.symbol, SYMBOL_SCALE_MANY);
-  addElement(row, 'div', venueTitle(venueId)).style.cssText = 'flex:1;font-size:14px;min-width:0';
-  const end = info.place !== undefined ? (info.place ? 'P' + info.place : 'DNF') : info.under;
-  const tail = addElement(row, 'div', end, info.place !== undefined ? '' : 'sub');
-  if (info.isWet) tail.style.color = RAIN_TINT;
-}
-
-/**
- * The money of a card: the entry (PAID with a tick once paid) and the win a round, in gold.
+ * CHANGE TYRES with the rack's count under it, opening the tyre rack for this car and landing
+ * back on the card.
+ * @param menu the menu context
  * @param panel the pane
- * @param save the save
- * @param event the event
- * @param record the season's record, for your best
+ * @param info the save, the car and the card again
  */
-export function addMoneyCells(panel: HTMLElement, save: StorySave, event: StoryEvent,
-  record: EventRecord | undefined): void {
-  const money = cardMoneyOf(save, event), row = addElement(panel, 'div', '');
-  row.style.cssText = 'display:flex;gap:12px;align-items:flex-start';
-  addCell(row, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee),
-    money.paid ? MENU_COL.good : MENU_COL.gold);
-  addCell(row, 'WIN', pounds(money.first), MENU_COL.gold);
-  const top = record ? finishesOf(record, event).top : 0;
-  if (!top) return;
-  const best = addCell(row, 'BEST', 'P' + top, MENU_COL.fg);
-  addEventTrophy(best.lastElementChild as HTMLElement, top, event, 'cup');
+export function addTyreButton(menu: Menu, panel: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void }): void {
+  const count = info.save.rack?.length ?? 0;
+  const note = count ? count + (count === 1 ? ' SET' : ' SETS') + ' ON YOUR RACK' : 'RACK EMPTY';
+  rowButton(menu, panel, 'CHANGE TYRES', note, () => showSeriesTyres(menu, info.car, info.again));
 }
 
 /**
- * A row that stops you starting, in plain words with its symbol.
+ * A row that stops you starting or warns you, in plain words with its symbol.
  * @param panel the pane
  * @param symbol the symbol
  * @param words what is wrong
@@ -202,19 +211,36 @@ export function addStopper(panel: HTMLElement, symbol: SymbolName, words: string
 }
 
 /**
+ * One gold line, with the weather's symbol, when the set on the car is plainly wrong for the
+ * next round's forecast (menu/tyrewarn.ts).
+ * @param panel the pane
+ * @param event the event
+ * @param record the season's record
+ * @param car your car (none: no line)
+ */
+export function addTyreWarning(panel: HTMLElement, event: StoryEvent, record: EventRecord,
+  car: OwnedCar | undefined): void {
+  const forecast = roundForecasts(event, record)[0];
+  const line = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';
+  if (line) addStopper(panel, weatherSymbolOf(forecast?.kind ?? null), line);
+}
+
+/**
  * Lays START over BACK and MORE INFO, so START is always the one big thing in view.
  * @param menu the menu context
  * @param panel the pane
  * @param start the start button's words, action and blocked reason
- * @param others BACK and MORE INFO
+ * @param others BACK and MORE INFO, and what goes between START and them (CHANGE TYRES)
  */
 export function addClearButtons(menu: Menu, panel: HTMLElement, start: GoWords,
-  others: { back: () => void; more: () => void; moreWords: string }): void {
+  others: { back: () => void; more: () => void; moreWords: string;
+    between?: (row: HTMLElement) => void }): void {
   const row = addElement(panel, 'div', '');
   row.style.cssText = 'display:flex;flex-direction:column;gap:10px';
   const isGrey = !!start.blocked && !start.isAsk;
   addButton(menu, row, start.text, start.run, start.isAsk ? 'cat' : 'go', isGrey,
     start.isQuiet ? '' : start.blocked);
+  others.between?.(row);
   const small = addElement(row, 'div', '');
   small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
   const back = addButton(menu, small, '◀ BACK', others.back);
@@ -231,24 +257,6 @@ export interface GoWords {
   isAsk?: boolean;
   /** the reason is already on the card (the padlock line, the car's red line): not said again */
   isQuiet?: boolean;
-}
-
-/**
- * The results' costs: the pay in one chunky figure with the other costs as cells beside it.
- * @param panel the pane
- * @param cells the label, figure and colour of each cell, the first one the biggest
- */
-export function addCostCells(panel: HTMLElement, cells: [string, string, string][]): void {
-  const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));'
-    + 'gap:12px 16px';
-  cells.forEach(([label, value, colour], index) => {
-    const cell = addCell(box, label, value, colour);
-    if (index === 0) {
-      (cell.lastElementChild as HTMLElement).style.fontSize = '26px';
-      cell.style.gridColumn = '1 / -1';
-    }
-  });
 }
 
 /**

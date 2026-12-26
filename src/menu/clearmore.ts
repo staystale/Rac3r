@@ -1,18 +1,17 @@
-// menu/clearmore.ts - THE CLEAR CARD'S CAR ROW AND ITS MORE INFO (?clearcards): the car with a tick
-// or a cross, and under MORE INFO only what helps a choice: the
-// laps and lengths, the field, the prizes, your best times and, drawn as level bars, how your car
-// sits against the event's limit and the rivals' usual level. The rules come from story/events.ts
-// (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
+// menu/clearmore.ts - THE CLEAR CARD'S MORE INFO (?clearcards): under MORE INFO only what helps a
+// choice, in the card's own fact rows: your class and the rivals', the laps and lengths, the field,
+// the prizes, your best times, what is on your rack that fits; and, drawn as level bars in the
+// garage's pips, how your car sits against the event's limit and the rivals' usual level. The rules
+// come from story/events.ts (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
 import { addElement } from './widgets.ts';
-import { addSymbol } from './symbols.ts';
-import type { SymbolName } from './symbols.ts';
-import { addCell, venueTitle } from './clearcards.ts';
+import { venueTitle, setWords } from './clearcards.ts';
+import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
 import { PIP_COLOURS } from './statsections.ts';
 import { pounds } from './storystrip.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { FIX } from '../core/fixes.ts';
-import { ROSTER } from '../cars.ts';
+import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { classLabel, racingClassOf } from '../carclass.ts';
 import { LEVEL_MAX } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
@@ -25,10 +24,13 @@ import type { OwnedCar, StorySave } from '../story/save.ts';
 
 // the pips' dull gold for room left to upgrade, and the dark of a level past the limit
 const ROOM_PIP = '#4a3a14', PAST_PIP = '#14101a';
-// the pace arrow's words, behind / level / ahead of the rivals' usual level
+// how your car sits against the rivals' usual level: the words, behind / level / ahead
 const PACE_WORDS = ['BEHIND THE RIVALS', 'LEVEL WITH THE RIVALS', 'AHEAD OF THE RIVALS'];
+const PACE_COLOURS = [MENU_COL.bad, MENU_COL.fg, MENU_COL.good];
 // a mark under a bar: a chunky block with a hard edge
 const MARK_PX = 10;
+// the most rack sets MORE INFO lists
+const RACK_LINES = 5;
 
 /**
  * Where the car sits against the rivals' usual level, from the event's own rule.
@@ -41,29 +43,6 @@ export function paceOf(event: StoryEvent, levels: CarLevels): number | null {
   if (!rule) return null;
   const gap = levels.engine - rule.engine.aiTop + levels.body - rule.body.aiTop;
   return Math.sign(gap);
-}
-
-/**
- * The car row of a card: the car, its name, and a tick (it fits) or a cross with the reason in
- * plain words.
- * @param panel the pane
- * @param event the event
- * @param car the car you would drive, if any
- * @param words 'FITS' or the reason it does not
- */
-export function addCarRow(panel: HTMLElement, event: StoryEvent, car: OwnedCar | undefined,
-  words: string): void {
-  const box = addElement(panel, 'div', ''), row = addElement(box, 'div', '');
-  row.style.cssText = 'display:flex;align-items:center;gap:12px';
-  addSymbol(row, 'car', 3);
-  const model = ROSTER.find((each) => each.id === car?.carId);
-  const name = addElement(row, 'div', car ? (model ? model.name : car.carId) : 'NO CAR');
-  name.style.cssText = 'flex:1;min-width:0;font-size:15px;line-height:1.3';
-  const isFit = words === 'FITS';
-  addSymbol(row, isFit ? 'tick' : 'cross', 3);
-  if (isFit) return;
-  addElement(box, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.bad};`
-    + 'margin-top:6px';
 }
 
 /**
@@ -148,53 +127,63 @@ function addLegend(box: HTMLElement, hasLimit: boolean): void {
 }
 
 /**
- * Your car's class and engine size and the class the rivals race in, each with its symbol, then
- * the part bars.
+ * Your class and the rivals', as fact rows, then (for an event with a level rule) how you sit
+ * against them in words and the part bars.
  * @param panel the pane
  * @param event the event
  * @param car your car (none: only the rivals' class is told)
  */
 export function addSpecBlock(panel: HTMLElement, event: StoryEvent, car: OwnedCar | undefined):
 void {
-  const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
-  const line = (symbol: SymbolName, words: string) => {
-    const row = addElement(box, 'div', '');
-    row.style.cssText = 'display:flex;align-items:center;gap:10px';
-    addSymbol(row, symbol, 2);
-    addElement(row, 'div', words).style.cssText = 'font-size:14px;min-width:0';
-  };
+  const box = addElement(panel, 'div', '', 'picker');
   const own = car ? racingClassOf(car.carId, car.levels) : null;
   const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS';
-  // (one line when your class is the rivals' own)
-  const isSame = !!car && ownWords === bracketWords(event).toUpperCase();
-  if (car && !isSame) line('car', ownWords);
-  line('rivals', bracketWords(event));
+  const rivalWords = bracketWords(event).toUpperCase();
+  // (one row when your class is the rivals' own)
+  if (car && ownWords !== rivalWords) addFact(box, 'YOUR CLASS', ownWords);
+  addFact(box, car && ownWords === rivalWords ? 'CLASS' : 'RIVALS', rivalWords);
   const pace = car ? paceOf(event, car.levels) : null;
-  if (pace !== null) {
-    line(pace > 0 ? 'ahead' : pace < 0 ? 'behind' : 'level', PACE_WORDS[pace + 1]);
-  }
+  if (pace !== null) addFact(box, 'PACE', PACE_WORDS[pace + 1]).style.color = PACE_COLOURS[pace + 1];
   if (car) addPartBars(box, event, car);
 }
 
 /**
- * The laps and lengths: one line when every round is on one track, else a line a round.
- * @param box the more-info block
+ * The laps and lengths: one row when every round is on one track, else a row a round.
+ * @param box the facts box
  * @param event the event
  * @param laps each round's laps
  */
-function addLapLines(box: HTMLElement, event: StoryEvent, laps: number[]): void {
+function addLapRows(box: HTMLElement, event: StoryEvent, laps: number[]): void {
   const isSame = new Set(event.venues).size === 1;
   const rounds = isSame ? [0] : event.venues.map((unused, index) => index);
   for (const index of rounds) {
-    const row = addElement(box, 'div', '');
-    row.style.cssText = 'display:flex;align-items:center;gap:10px';
-    addSymbol(row, event.kind === 'hill' || event.kind === 'rally' ? 'rounds' : 'laps', 2);
     const metres = LAP_METRES[event.venues[index]];
-    addElement(row, 'div', (isSame ? '' : 'R' + (index + 1) + ' ' + venueTitle(event.venues[index])
-      + ' · ') + (laps[index] > 1 ? laps[index] + ' LAPS' : 'ONE RUN')
-      + (metres ? ' · ' + Math.round(metres) + ' M' : '')).style.cssText = 'font-size:14px';
+    addFact(box, isSame ? 'LAPS' : 'R' + (index + 1) + ' ' + venueTitle(event.venues[index]),
+      (laps[index] > 1 ? laps[index] + ' LAPS' : 'ONE RUN') + (metres ? ' · ' + Math.round(metres)
+      + ' M' : ''));
   }
+}
+
+/**
+ * ON YOUR RACK: the sets that fit your car, newest first, the name and the wear, at most
+ * RACK_LINES then how many more.
+ * @param panel the pane
+ * @param save the save
+ * @param car your car
+ */
+function addRackRows(panel: HTMLElement, save: StorySave, car: OwnedCar): void {
+  const row = ROSTER.find((each) => each.id === car.carId);
+  const sets = (save.rack ?? []).filter((set) => !!row && tyreFits(tyreOf(set.tyre), row))
+    .reverse();
+  if (!sets.length) return;
+  const box = addElement(panel, 'div', '', 'picker');
+  addElement(box, 'div', 'ON YOUR RACK', 'sub');
+  sets.slice(0, RACK_LINES).forEach((set) => {
+    const words = setWords(set).split(' · ');
+    addFact(box, words[0], words[1]);
+  });
+  if (sets.length > RACK_LINES) addElement(box, 'div', '+ ' + (sets.length - RACK_LINES) + ' MORE',
+    'sub');
 }
 
 /** What MORE INFO draws. */
@@ -205,9 +194,9 @@ export interface MoreInfo {
 
 /**
  * MORE INFO of a series card. Kept from the old card: laps and lengths, the field and its mix,
- * the prizes and bonus, your best times, the leader; drawn as symbols or bars: the class, the
- * limit and the rivals; dropped: points a round, last time's place, the number of cars in the
- * pool, and the fee note (PAID is a tick on the card).
+ * the prizes and bonus, your best times, the leader; new: your class against the rivals', the
+ * limit and the rivals' level as bars, and your rack; dropped: points a round, last time's place,
+ * the number of cars in the pool and the fee note's long form (one line stays).
  * @param panel the pane
  * @param info the card's data
  */
@@ -217,30 +206,19 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
   box.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
   addElement(box, 'div', event.mood + (info.seasonWords ? ' · ' + info.seasonWords : ''), 'sub');
   addSpecBlock(box, event, car);
-  addLapLines(box, event, info.laps);
-  if (event.rivals) {
-    const field = addElement(box, 'div', '');
-    field.style.cssText = 'display:flex;align-items:center;gap:10px';
-    addSymbol(field, 'rivals', 2);
-    addElement(field, 'div', event.rivals + ' · ' + mixWords(event.mix))
-      .style.cssText = 'font-size:14px;min-width:0';
-  }
-  const money = cardMoneyOf(save, event), cells = addElement(box, 'div', '');
-  cells.style.cssText = 'display:flex;gap:12px';
-  addCell(cells, 'LAST (P' + money.places + ')', pounds(money.last), MENU_COL.gold);
-  addCell(cells, 'BONUS', pounds(money.bonus), MENU_COL.gold);
+  const facts = addElement(box, 'div', '', 'picker');
+  addLapRows(facts, event, info.laps);
+  if (event.rivals) addFact(facts, 'FIELD', event.rivals + ' · ' + mixWords(event.mix));
+  const money = cardMoneyOf(save, event);
+  addFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));
+  addFact(facts, 'BONUS', pounds(money.bonus));
+  shown.times?.forEach((time, index) => {
+    if (time) addFact(facts, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
+  });
+  if (shown.places.length) addFact(facts, 'LEADER', leaderPoints(info) + ' PTS');
   addElement(box, 'div', 'THE FEE IS PAID ONCE A SERIES · REPAIRS ARE SETTLED WHEN YOU ACCEPT A '
     + 'ROUND', 'sub');
-  if (shown.times?.some((time) => time)) {
-    const times = addElement(box, 'div', '');
-    times.style.cssText = 'display:flex;gap:12px';
-    shown.times.forEach((time, index) => {
-      if (time) addCell(times, 'BEST R' + (index + 1), fmtTime(time / 1000), MENU_COL.good);
-    });
-  }
-  if (shown.places.length) {
-    addElement(box, 'div', 'LEADER ' + leaderPoints(info) + ' PTS', 'sub');
-  }
+  if (car) addRackRows(box, save, car);
 }
 
 /**
@@ -253,4 +231,3 @@ function leaderPoints(info: MoreInfo): number {
     (unused, slot) => info.shown.rv[slot] ?? 0);
   return Math.max(info.shown.pts.reduce((sum, each) => sum + each, 0), ...rivals);
 }
-

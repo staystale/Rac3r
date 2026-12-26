@@ -1,5 +1,5 @@
 // menu/symbols.ts - THE SMALL PIXEL SYMBOLS OF THE CLEAR CARDS (?clearcards): weather and
-// the card marks (rounds, laps, rivals, a car, a tick, a cross, a padlock), each a few rows of
+// the card marks (a tick, a cross, a padlock), each a few rows of
 // letters drawn one art pixel at a time as menu/trophy.ts draws its cup, with a dark outline put
 // round every shape so it reads on any backing. One module, so every card says the same thing the
 // same way.
@@ -8,23 +8,20 @@ import type { WeatherKind } from '../world/weather.ts';
 
 /** Every symbol there is. */
 export type SymbolName = 'sun' | 'cloud' | 'drizzle' | 'rain' | 'heavy' | 'snow' | 'fog' | 'night'
-  | 'rounds' | 'laps' | 'rivals' | 'car' | 'tick' | 'cross' | 'padlock' | 'ahead' | 'level'
-  | 'behind';
+  | 'tick' | 'cross' | 'padlock';
 
 // a letter a pixel: the ink of each (the dark outline is added round the shape)
 const INKS: Record<string, string> = {
   y: '#ffd23a', o: '#ff8a1a', w: '#e8eef4', g: '#a8b4c4', d: '#5a6678', D: '#38404e',
-  b: '#4fb4ff', s: '#ffffff', m: '#f4e8b0', M: '#c8a850', r: MENU_COL.bad, u: '#4f9be0',
-  l: MENU_COL.good, T: '#8a8a96', p: '#c07c10',
-  c: '#2c3a4c', k: '#1a1218',
+  b: '#4fb4ff', s: '#ffffff', m: '#f4e8b0', M: '#c8a850', r: MENU_COL.bad,
+  l: MENU_COL.good, p: '#c07c10',
+  k: '#1a1218',
 };
 const OUTLINE = '#1a1218';
 
 const CLOUD = ['....www......', '..wwwwwww....', '.wwwwwwwwww..', 'wwwwwwwwwwwww',
   '.ggggggggggg.'];
 const STORM = CLOUD.map((row) => row.replace(/w/g, 'd').replace(/g/g, 'D'));
-const SIDE_CAR = ['....rrrrrr....', '...rllrllrr...', '..rrllrllrrr..', 'rrrrrrrrrrrrrr',
-  'rrrrrrrrrrrrrr', 'rcccrrrrrcccrr', '.cTTc....cTTc.', '..cc......cc..'];
 
 const GRIDS: Record<SymbolName, string[]> = {
   sun: ['......o......', '..o...o...o..', '...o.yyy.o...', '....yyyyy....', '...yyyyyyy...',
@@ -41,18 +38,8 @@ const GRIDS: Record<SymbolName, string[]> = {
     '.............', '.ggggggggggg.'],
   night: ['....mmmm.....', '..mmmmM......', '.mmmmM.....s.', '.mmmM........', 'mmmmM........',
     'mmmmM....s...', 'mmmmM........', '.mmmmM.....s.', '..mmmmM......', '....MMMM.....'],
-  rounds: ['pwwDDwwDD', 'pwwDDwwDD', 'pDDwwDDww', 'pDDwwDDww', 'pwwDDwwDD', 'pwwDDwwDD',
-    'p........', 'p........', 'p........'],
-  laps: ['..lllllll..', '.ll.....ll.', 'll.......ll', 'l.....lllll', 'll.....lll.', '.ll.....l..',
-    '..lllll....'],
-  rivals: [...SIDE_CAR.map((row) => '...' + row), ...SIDE_CAR.map((row) => row.replace(/r/g, 'u')
-    + '...')],
-  car: SIDE_CAR,
   tick: ['......ll', '.....lll', 'll..lll.', 'llllll..', '.llll...', '..ll....'],
   cross: ['rr...rr', 'rrr.rrr', '.rrrrr.', '..rrr..', '.rrrrr.', 'rrr.rrr', 'rr...rr'],
-  ahead: ['...l...', '..lll..', '.lllll.', 'lllllll', '..lll..', '..lll..', '..lll..'],
-  behind: ['..rrr..', '..rrr..', '..rrr..', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
-  level: ['wwwwwww', 'wwwwwww', '.......', 'wwwwwww', 'wwwwwww'],
   padlock: ['..ggggg..', '.gg...gg.', '.g.....g.', '.g.....g.', 'ooooooooo', 'oyyyyyyyo',
     'oyyykyyyo', 'oyyykyyyo', 'oyyyyyyyo', 'ooooooooo'],
 };

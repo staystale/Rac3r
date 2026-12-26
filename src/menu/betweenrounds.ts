@@ -9,7 +9,7 @@ import { addButton, addElement, lockButton } from './widgets.ts';
 import { carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { addStatSections } from './statsections.ts';
 import { showUpgrades } from './upgrades.ts';
-import { showTyreScreen } from './tyrescreen.ts';
+import { showSeriesTyres } from './seriestyres.ts';
 import { popQuestion } from './milestonecard.ts';
 import { addRounds, addRow, addStanding, startRound, suitableCars } from './eventcard.ts';
 import { roundForecasts } from './forecastrows.ts';
@@ -21,10 +21,8 @@ import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
 import {
-  addCell, addRoundStrip, addStopper, clearPane, isClear, twoColumns,
+  addFactsBox, addRoundRows, addTyreWarning, clearPane, isClear, twoColumns,
 } from './clearcards.ts';
-import { addCarRow } from './clearmore.ts';
-import { weatherSymbolOf } from './symbols.ts';
 import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
@@ -106,20 +104,6 @@ function showSeriesUpgrade(menu: Menu, car: OwnedCar, again: () => void): void {
     } });
   paint();
   addButton(menu, panel, '◀ BACK TO THE SERIES', again);
-}
-
-/**
- * CHANGE TYRES: the tyre rack for this car in the home scene, BACK landing on the series card.
- * @param menu the menu context
- * @param car the car you drive
- * @param again the series card
- */
-function showSeriesTyres(menu: Menu, car: OwnedCar, again: () => void): void {
-  const hub = menu.api.hub!;
-  hub.zoomIn(() => showTyreScreen(menu, { mode: 'rack', carId: car.carId, back: () => {
-    hub.zoomOut();
-    again();
-  } }));
 }
 
 /**
@@ -273,8 +257,9 @@ export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord
 }
 
 /**
- * Between rounds the clear way (?clearcards): the strip of rounds with your places and the next
- * one's weather, the standing, your car with its mark, a gold tyre line when it matters, START.
+ * Between rounds the clear way (?clearcards): a row a round with your places and the next one's
+ * weather, your car with the set on it and the standing, a gold tyre line when it matters, then
+ * the same buttons.
  * @param menu the menu context
  * @param series the series under way
  * @param ways the card again, and the home
@@ -285,20 +270,18 @@ function showClearBetween(menu: Menu, series: ActiveSeries,
   clearPane(panel);
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', event.name);
-  const standing = standingOf(record, event);
-  addRoundStrip(left, event, record, 'P' + standing.rank + ' · ' + standing.points + ' PTS');
-  const reason = blockedBy(event, car);
-  addCarRow(right, event, car, car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS')
-    : 'NO CAR');
-  const forecast = roundForecasts(event, record)[0];
-  const warning = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';
-  if (warning) addStopper(right, weatherSymbolOf(forecast?.kind ?? null), warning);
+  addRoundRows(left, event, record);
+  const standing = standingOf(record, event), reason = blockedBy(event, car);
+  addFactsBox(menu, right, { save: storyStore().save!, event, car, old: undefined,
+    standing: 'P' + standing.rank + ' · ' + standing.points + ' PTS',
+    words: car ? (reason ? reason.replace(' FOR THIS ONE NOW', '') : 'FITS') : 'NO CAR' });
+  addTyreWarning(right, event, record, car);
   addButtons(menu, right, series, ways);
 }
 
 /**
- * The final card the clear way: your place and cup as the one big thing, the top three, then the
- * prizes and the bonus as figures.
+ * The final card the clear way: your place and cup as the one big thing, then the top three, the
+ * prizes and the bonus in the card's own rows.
  * @param menu the menu context
  * @param season the event, the finished season and your place
  * @param home shows the home
@@ -313,31 +296,11 @@ function showClearFinal(menu: Menu, season: { event: StoryEvent; record: EventRe
   big.style.cssText = 'font-size:28px;display:flex;align-items:center;gap:12px;color:'
     + (rank === 1 ? MENU_COL.gold : MENU_COL.fg);
   addEventTrophy(big, rank, event, 'big');
-  addElement(left, 'div', 'CHAMPIONSHIP OVER · SEASON ' + record.season, 'sub');
-  const top = addElement(right, 'div', '');
-  top.style.cssText = 'display:flex;gap:12px';
-  addTopCells(top, event, record);
-  const money = addElement(right, 'div', '');
-  money.style.cssText = 'display:flex;gap:12px';
-  addCell(money, 'PRIZES', pounds(prizesWon(record, event)), MENU_COL.gold);
+  const facts = addElement(right, 'div', '', 'picker');
+  addTopThree(facts, event, record);
   const isBonus = (record.places[event.venues.length - 1] ?? 0) >= 1;
-  addCell(money, 'BONUS', isBonus ? pounds(bailFigures({ event, record }).bonus) : 'NONE',
-    isBonus ? MENU_COL.gold : MENU_COL.dim);
+  addRow(facts, 'PRIZES', pounds(prizesWon(record, event)) + ' OVER ' + event.venues.length
+    + ' ROUNDS');
+  addRow(facts, 'BONUS', isBonus ? pounds(bailFigures({ event, record }).bonus) : 'NONE');
   addButton(menu, right, 'DONE ▶', home, 'go');
-}
-
-/**
- * The top three's points as cells, and you where you are.
- * @param box the row
- * @param event the event
- * @param record the finished season
- */
-function addTopCells(box: HTMLElement, event: StoryEvent, record: EventRecord): void {
-  const mine = standingOf(record, event).points;
-  const field = [{ isYou: true, points: mine }, ...Array.from({ length: event.rivals },
-    (unused, slot) => ({ isYou: false, points: record.rv[slot] ?? 0 }))];
-  field.sort((one, two) => two.points - one.points || (one.isYou ? -1 : 1));
-  field.slice(0, 3).forEach((entry, index) => addCell(box, 'P' + (index + 1)
-    + (entry.isYou ? ' YOU' : ''), entry.points + ' PTS', entry.isYou ? MENU_COL.good
-    : MENU_COL.fg));
 }

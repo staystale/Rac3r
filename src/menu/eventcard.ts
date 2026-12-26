@@ -27,9 +27,10 @@ import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import {
-  addClearButtons, addMoneyCells, addRoundStrip, addStopper, clearPane, isClear, twoColumns,
+  addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyreWarning, clearPane,
+  isClear, twoColumns,
 } from './clearcards.ts';
-import { addCarRow, addClearMore } from './clearmore.ts';
+import { addClearMore } from './clearmore.ts';
 import type { GoWords } from './clearcards.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
 import { gateRepOf } from '../story/eventladder.ts';
@@ -431,14 +432,18 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   const shown = isMore && isNewSeason ? old! : record;
   const standing = shown.places.length ? 'P' + standingOf(shown, event).rank + ' · '
     + standingOf(shown, event).points + ' PTS' : '';
-  addRoundStrip(left, event, shown, standing);
-  addCarRow(right, event, car, car ? carWords(event, car, save.owned) : 'NO CAR');
-  addMoneyCells(right, save, event, old);
+  addRoundRows(left, event, shown);
+  addFactsBox(menu, right, { save, event, car, standing, old,
+    words: car ? carWords(event, car, save.owned) : 'NO CAR' });
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);
-  const start = goWords(menu, info, back);
-  addClearButtons(menu, right, start, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
-    more: () => showSeriesCard(menu, event, back, !isMore) });
+  else addTyreWarning(right, event, record, car);
+  const again = () => showSeriesCard(menu, event, back, isMore);
+  const isTyres = !!car && !locked && FIX.tyrescreens && !!menu.api.hub;
+  addClearButtons(menu, right, goWords(menu, info, back), { back,
+    moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+    more: () => showSeriesCard(menu, event, back, !isMore),
+    between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!, again }) : undefined });
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
       laps: event.venues.map((venueId) => roundLaps(event, venueId)) });
