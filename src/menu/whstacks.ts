@@ -1,6 +1,7 @@
 // menu/whstacks.ts - HOW A STACK IS DRAWN IN THE WAREHOUSE (?tyrewarehouse): the home rack's own
 // stack painter (render/rackstack.ts: the same sprites, the car-style shadow, the lift and the
-// slow turn), on a canvas in art px; a stack that fits none of your cars is greyed (drawn once,
+// slow turn), painted on a small pixel grid as the home's rack is and scaled up whole, so a tyre
+// here is the same pixel art as the one on your rack; a stack that fits none of your cars is greyed (drawn once,
 // the colour taken out, kept); a stack for another of your cars wears a small mark.
 import { tyreOf } from '../cars.ts';
 import { stackLook, HOME_STACK_TYRES } from '../game/hubrack.ts';
@@ -40,8 +41,13 @@ const make: MakeSprite = (key, size, paint) => {
 const greys = new Map<string, HTMLCanvasElement>();
 // art px a stack and its shadow and lift fit in, across
 export const STACK_BOX = 32;
-// the dark of a stack's hole seen from above (the sprite's own inner disc), sprite px radius
-const HOLE_PX = 2.2, HOLE = '#1d1f25';
+// pixels of a stack's grid per art px: a tyre is about 18 px across, as the TYRE RACK screen shows
+// it (at the phone's own sharpness it came out smooth, its brand's arc a hair thick)
+const GRID_PER_ART = 1.5;
+// the grid's side: odd, so the sprite's middle pixel stands on the grid's
+const GRID_SIDE = Math.ceil(STACK_BOX * GRID_PER_ART) | 1;
+// the one small canvas a stack is painted on before it is scaled up
+let gridCanvas: HTMLCanvasElement | null = null;
 // the small mark of a stack for another car: art px, its colour
 const MARK_PX = 3, MARK = '#ffd23a';
 
@@ -63,14 +69,22 @@ function coneOf(look: StackLook): RenderCone {
  */
 function drawAt(ctx: CanvasRenderingContext2D, place: { x: number; y: number }, scale: StackScale,
   look: StackLook): void {
+  if (!gridCanvas) {
+    gridCanvas = document.createElement('canvas');
+    gridCanvas.width = gridCanvas.height = GRID_SIDE;
+  }
+  const grid = gridCanvas.getContext('2d')!;
+  grid.clearRect(0, 0, GRID_SIDE, GRID_SIDE);
+  grid.imageSmoothingEnabled = false;
+  grid.save();
+  grid.translate(GRID_SIDE / 2, GRID_SIDE / 2);
+  drawRackStack({ ctx: grid, dpr: 1 }, GRID_PER_ART, coneOf(look), make);
+  grid.restore();
+  const side = GRID_SIDE * scale.cssPerArt * scale.dpr / GRID_PER_ART;
   ctx.save();
-  ctx.translate(place.x, place.y);
-  ctx.scale(scale.dpr, scale.dpr);
-  ctx.beginPath();
-  ctx.fillStyle = HOLE;
-  ctx.arc(0, 0, HOLE_PX * scale.cssPerArt, 0, Math.PI * 2);
-  ctx.fill();
-  drawRackStack({ ctx, dpr: scale.dpr }, scale.cssPerArt, coneOf(look), make);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(gridCanvas, Math.round(place.x - side / 2), Math.round(place.y - side / 2),
+    side, side);
   ctx.restore();
 }
 
