@@ -54,8 +54,8 @@ export function addCarRow(panel: HTMLElement, event: StoryEvent, car: OwnedCar |
   const box = addElement(panel, 'div', ''), row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px';
   addSymbol(row, 'car', 3);
-  const row2 = ROSTER.find((each) => each.id === car?.carId);
-  const name = addElement(row, 'div', car ? (row2 ? row2.name : car.carId) : 'NO CAR');
+  const model = ROSTER.find((each) => each.id === car?.carId);
+  const name = addElement(row, 'div', car ? (model ? model.name : car.carId) : 'NO CAR');
   name.style.cssText = 'flex:1;min-width:0;font-size:15px;line-height:1.3';
   const isFit = words === 'FITS';
   const pace = FIX.clearpace && car ? paceOf(event, car.levels) : null;
