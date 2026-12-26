@@ -5,16 +5,16 @@
 import { driftStep, newDriftState } from '../../src/ai/driftControl.ts';
 import { PLACE } from '../../src/missions/advanced.ts';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const P = PLACE.pan, S = PLACE.stop, STEP_S = 1 / 120;
+const P = PLACE.pan, D = PLACE.drift, S = PLACE.stop, STEP_S = 1 / 120;
 const slipOf = (car) => {
   const co = Math.cos(car.heading), si = Math.sin(car.heading);
   const vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
   return { beta: Math.atan2(vLat, Math.max(1, vLong)), front: Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)) };
 };
-/** Round the pan at speed V on radius R, on the grip line. */
-export function gripCircle(car, V, R) {
+/** Round a circle at speed V on radius R, on the grip line (about the pan, or the drift ring's centre). */
+export function gripCircle(car, V, R, centre = P) {
   const lock = car.spec.steerMax || 0.56, speed = Math.hypot(car.vx, car.vy);
-  const r = Math.hypot(car.x - P.x, car.y - P.y);
+  const r = Math.hypot(car.x - centre.x, car.y - centre.y);
   return { steer: (Math.atan(car.spec.L / R) + 0.45 * (V / R - car.yawRate) + 0.012 * (r - R)) / lock,
     throttle: clamp(0.25 + 0.5 * (V - speed), 0, 1) };
 }
@@ -23,12 +23,14 @@ export function slideDriver(kind) {
   return (car, t, memo) => {
     const speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56;
     const { beta, front } = slipOf(car);
-    if (!memo.k && (speed < 9.5 || kind === 'grip')) return gripCircle(car, 10, 26);
+    if (!memo.k && (t < 2 || speed < 9.5 || kind === 'grip')) return gripCircle(car, 10, 26);
     memo.k ??= t;
     const since = t - memo.k;
-    if (kind === 'spin') return since < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 };
-    if (since < 0.5) return { steer: 0.6, throttle: 1 };
-    return { steer: clamp((front + beta) / lock, -1, 1), throttle: 0.25 };
+    if (kind === 'spin') return since < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1, handbrake: since < 1.2 ? 1 : 0 };
+    // (a throttle stab with a little lock, then the front wheels pointed where the car travels: a
+    // gentle catch: on puddle ground a hard one swings the car the other way)
+    if (since < 0.3) return { steer: 0.3, throttle: 1 };
+    return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: 0.25 };
   };
 }
 /** Lesson 1, the stop: swerves first (0.5 s), brakes from reactS, lets go when the fronts lock. */
@@ -56,11 +58,11 @@ export function hbDriver(hbS, opts = {}) {
 }
 /** Lesson 3: five seconds' speed on the grip line, then the game's own slide controller (aim, rad). */
 export function driftDriver(V, aim) {
-  const R = 26;
+  const R = D.R;
   return (car, t, memo) => {
     const speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56, lf = car.spec.lf;
-    const x = car.x - P.x, y = car.y - P.y;
-    if (aim === 'grip' || (!memo.go && (t < 5 || speed < V - 0.5))) return gripCircle(car, V, R);
+    const x = car.x - D.x, y = car.y - D.y;
+    if (aim === 'grip' || (!memo.go && (t < 5 || speed < V - 0.5))) return gripCircle(car, V, R, D);
     memo.go ??= t;
     if (aim === 'spin') return t - memo.go < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 };
     memo.st ??= newDriftState(3);

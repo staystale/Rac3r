@@ -45,7 +45,8 @@ const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
 export const ADV_MISSIONS: Mission[] = [
   lessonOf('adv1', 'truenoh-ae86', { x: -135, y: PLACE.stop.y, heading: 0 }, [STOP_LINE]),
   lessonOf('adv2', 'truenoh-ae86', { x: 30, y: 112, heading: 0 }, []),
-  lessonOf('adv3', 'drift-s13', { x: PLACE.pan.x + 26, y: PLACE.pan.y, heading: Math.PI / 2 }, []),
+  lessonOf('adv3', 'drift-s13', { x: PLACE.drift.x + PLACE.drift.R, y: PLACE.drift.y,
+    heading: Math.PI / 2 }, []),
   lessonOf('adv4', 'kiya-pickanto', { x: 2, y: 24, heading: Math.PI / 2 }, []),
 ];
 

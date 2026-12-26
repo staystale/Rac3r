@@ -147,6 +147,11 @@ const rollOnPan = () => page.evaluate(() => {
   const car = window.__game.car;
   Object.assign(car, { x: -74, y: 95, heading: Math.PI / 2, vx: 0, vy: 10, yawRate: 0.38 });
 });
+/** Sets the car rolling round the drift ring (dry apron, R 16) at 10 m/s. */
+const rollOnRing = () => page.evaluate(() => {
+  const car = window.__game.car;
+  Object.assign(car, { x: 181, y: 117, heading: Math.PI / 2, vx: 0, vy: 10, yawRate: 0.62 });
+});
 /** Puts the stop lesson's car rolling at the line (the pan is too short to build the speed). */
 const rollAtLine = () => page.evaluate(() => {
   const car = window.__game.car;
@@ -178,7 +183,7 @@ if (ONLY.includes('adv3')) {
 await tap(/DRIFT CONTROL/, 500);
 await inSession();
 console.log('TITLE', await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerTitle()));
-await rollOnPan();
+await rollOnRing();
 await drive('adv3', 'slide');
 await watch('adv3b');
 console.log('SHEET adv3 slide', await text());
@@ -231,5 +236,12 @@ console.log('CHECKLIST END', await text());
 await shot('checklist4');
 const end = await saved();
 console.log('SAVE done', JSON.stringify(end.done), 'licences', JSON.stringify(end.licences), 'rep', end.rep);
+if (process.env.TC1) {
+  // the driving test's mission 1, for the LAP panel: is it there too?
+  await tap(/BACK/, 1500);
+  await tap(/PULL AWAY/, 500);
+  await inSession();
+  await shot('tc1-hud');
+}
 console.log('page errors:', errors.length, errors.join(' | '));
 await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);

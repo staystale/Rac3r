@@ -6,7 +6,7 @@ import { headlightsWanted } from '../world/daylight.ts';
 import { storyStore } from '../story/store.ts';
 import { INSTRUCTOR_LINES } from './instructorlines.ts';
 import type { CueIdea } from './instructorlines.ts';
-import { PLACE, newLesson, stepLesson } from './advanced.ts';
+import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
 import type { LessonId, LessonSample, LessonState } from './advanced.ts';
 import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
@@ -28,18 +28,18 @@ const knockedNow: boolean[] = [];
 
 /** @returns the cones of a lesson, in the order the reader numbers them */
 function spotsOf(lessonId: LessonId): ConeSpot[] {
-  const { stop, pan } = PLACE, out: ConeSpot[] = [];
+  const { stop, drift: ring } = PLACE, out: ConeSpot[] = [];
   if (lessonId === 'adv1') {
     out.push({ x: stop.markerX, y: stop.y });
     for (const y of stop.barrierYs) out.push({ x: stop.barrierX, y });
   } else if (lessonId === 'adv3') {
-    for (let i = 0; i < pan.nIn; i++) {
-      const turn = i / pan.nIn * 2 * Math.PI;
-      out.push({ x: pan.x + pan.rIn * Math.cos(turn), y: pan.y + pan.rIn * Math.sin(turn) });
+    for (let i = 0; i < ring.nIn; i++) {
+      const turn = i / ring.nIn * 2 * Math.PI;
+      out.push({ x: ring.x + ring.rIn * Math.cos(turn), y: ring.y + ring.rIn * Math.sin(turn) });
     }
-    for (let i = 0; i < pan.nOut; i++) {
-      const turn = i / pan.nOut * 2 * Math.PI;
-      out.push({ x: pan.x + pan.rOut * Math.cos(turn), y: pan.y + pan.rOut * Math.sin(turn) });
+    for (let i = 0; i < ring.nOut; i++) {
+      const turn = i / ring.nOut * 2 * Math.PI;
+      out.push({ x: ring.x + ring.rOut * Math.cos(turn), y: ring.y + ring.rOut * Math.sin(turn) });
     }
   }
   return out;
@@ -108,16 +108,19 @@ export function stepAdvanced(state: LessonState, dt: number): void {
  */
 export function endLesson(state: LessonState, why: MissionWhy): string | null {
   clearLesson();
-  const tip: CueIdea | null = state.done ? null : state.fail ? state.fail.tip
-    : why === 'contact' ? 'advHit' : why === 'reset' ? 'advReset' : null;
+  const own = why === 'contact' || why === 'reset' ? FAILS[state.id][why].tip : null;
+  const tip: CueIdea | null = state.done ? null : state.fail ? state.fail.tip : own;
   if (lastLesson !== state.id) missesInRow = 0;
   missesInRow = state.done ? 0 : missesInRow + 1;
   lastTip = tip;
   lastLesson = state.id;
-  const idea: CueIdea | null = state.done ? doneIdea(state.id) : tip;
+  const idea: CueIdea | null = state.done ? doneIdea(state) : tip;
   return idea ? INSTRUCTOR_LINES[idea][0] : null;
 }
 
-/** @returns the praise a lesson ends on */
-const doneIdea = (lessonId: LessonId): CueIdea => ({ adv1: 'advStopOk', adv2: 'advHbDone',
-  adv3: 'advDriftDone', adv4: 'advNightDone' } as Record<LessonId, CueIdea>)[lessonId];
+/** @returns the praise a lesson ends on (a stop that never steered says so) */
+function doneIdea(state: LessonState): CueIdea {
+  if (state.id === 'adv1') return state.mem.passed === 1 ? 'advStopOk' : 'advStopShort';
+  return ({ adv2: 'advHbDone', adv3: 'advDriftDone', adv4: 'advNightDone' } as Record<string,
+    CueIdea>)[state.id];
+}

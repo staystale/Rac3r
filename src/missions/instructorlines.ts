@@ -14,7 +14,7 @@ export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4'
   | 'advHitCone' | 'advHbSlow' | 'advHbSpun' | 'advHbShort' | 'advHbDone' | 'advDriftMore'
   | 'advDriftHold' | 'advDriftFar' | 'advDriftShort' | 'advDriftCones' | 'advDriftDone'
   | 'advLights' | 'advSlowDark' | 'advDarkCar' | 'advNightDone' | 'advNoLights' | 'advTooFast'
-  | 'advPassed' | 'advHit' | 'advRetry' | 'advAll' | 'advReset';
+  | 'advPassed' | 'advHit' | 'advHitSkid' | 'advHitHb' | 'advHitDrift' | 'advStopShort' | 'advRetry' | 'advAll' | 'advReset';
 
 /** The advanced licence's lines (short, friendly; a tip follows from what went wrong). */
 const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
@@ -27,6 +27,7 @@ const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
   advFaster: ['A BIT FASTER THROUGH THE LINE. ABOUT THIRTY.'],
   brakeNow: ['BRAKE NOW. FIRM, AND STEER ROUND THE CONE.'],
   advStopOk: ['STOPPED AND STEERED. IF THE WHEELS LOCK, LET GO TO STEER.'],
+  advStopShort: ['STOPPED. NEXT TIME STEER ROUND THE CONE TOO. IF THE WHEELS LOCK, LET GO.'],
   advSpun: ['YOU LOST IT. EASE OFF THE THROTTLE, LOOK WHERE YOU WANT TO GO, AND AGAIN.'],
   advNotCaught: ['STEER INTO THE SLIDE AND EASE THE THROTTLE. AGAIN.'],
   advLate: ['TOO SLOW ON THE BRAKE. ON WET ROAD LEAVE AT LEAST DOUBLE THE GAP. AGAIN.'],
@@ -49,6 +50,9 @@ const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
   advTooFast: ['TOO FAST FOR YOUR LIGHTS. AT NIGHT, STOP INSIDE WHAT YOU CAN SEE. AGAIN.'],
   advPassed: ['YOU DROVE PAST IT. STOP BEHIND IT. AGAIN.'],
   advHit: ['YOU HIT SOMETHING. SLOWER, SO YOU CAN STOP IN YOUR LIGHTS. AGAIN.'],
+  advHitSkid: ['YOU HIT SOMETHING. KEEP IT ON THE PAN AND STEER INTO THE SLIDE. AGAIN.'],
+  advHitHb: ['YOU HIT SOMETHING. GIVE YOURSELF MORE ROOM, THEN COUNTER-STEER. AGAIN.'],
+  advHitDrift: ['YOU HIT SOMETHING. KEEP IT ON THE PAN, IN THE LANE. AGAIN.'],
   advRetry: ['THIS TAKES A FEW GOES. TAKE A BREATH.'],
   advAll: ["THAT'S THE LOT. DRIVE SAFELY OUT THERE."],
   advReset: ['NO RESET. TAKE YOUR TIME. AGAIN.'],

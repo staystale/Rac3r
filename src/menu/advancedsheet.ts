@@ -23,7 +23,7 @@ export function showAdvancedList(menu: Menu, back: () => void): void {
   const isHeld = save.licences.includes('advanced');
   addElement(panel, 'h2', 'ADVANCED LICENCE' + (isHeld ? ' \u2713' : ''));
   addElement(panel, 'div', isHeld ? 'LICENCE HELD. ALL FOUR TICKED.'
-    : 'FOUR LESSONS, ANY ORDER. FREE RETRIES.', 'sub');
+    : 'ANY ORDER, FREE RETRIES', 'sub');
   for (const lesson of ADV_LESSONS) {
     const isTicked = save.done.includes(lesson.id);
     rowButton(menu, panel, lesson.title + (isTicked ? ' \u2713' : ''),
