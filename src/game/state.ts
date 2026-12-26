@@ -191,7 +191,9 @@ export interface Game {
   openTrack?: boolean;   // ?opentrack: the HUD shows no place and no lap count of a race
   // the race licence test's cones: knocked this lap, and allowed (missions/ardscones.ts)
   coneTally?: { hits: number; allowed: number };
-  flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowReported?: boolean; flowDoneAt?: number;
+  flow: RaceFlow | HwFlow | null; flowShown?: boolean;
+  calm?: boolean;   // a quiet moment over the race (the trophy card): no HUD, no touch controls
+  flowReported?: boolean; flowDoneAt?: number;
   start: GameStart;
   race: RxRace; stage: StageTimer; lap: LapState;
   audio: ReturnType<typeof createAudio>;
@@ -249,7 +251,6 @@ export interface Shared {
   pacer: ReturnType<typeof createFramePacer>;
   churn: ReturnType<typeof createChurn> | null;
   mode: string;   // 'menu' | 'session'
-  calm?: boolean;   // a quiet moment over the race (the trophy card): no HUD, no touch controls
   started: boolean; paused: boolean;
   // the loading screen waits for the first tap (game/bootbar.ts): nothing runs until it comes
   tapGate: boolean;

@@ -90,6 +90,29 @@ const CASES = [['third', 'van-cup', 3, false, 600], ['second', 'folk-friday', 2,
   }
   await context.close();
 }
+// calm is the card's life: on while it is up, off after CONTINUE (the button's blink delay waited
+// for) and off when the card is taken away any other way
+{
+  const { page, context } = await open(UP, 1);
+  const show = () => page.evaluate(async () => {
+    const mod = await import('/src/menu/trophypresent.ts');
+    mod.presentTrophy({ root: document.getElementById('menu'), openedAt: 0,
+      api: { calm: (on) => { window.__game.calm = on; } } }, 'cheap-hatch-cup', 1, false, () => {});
+  });
+  const flag = () => page.evaluate(() => window.__game.calm);
+  await show();
+  await page.waitForTimeout(600);
+  console.log('CALM while the card is up:', await flag());
+  await close(page);
+  await page.waitForTimeout(1500);
+  console.log('CALM after CONTINUE (waited 1.5 s):', await flag());
+  await show();
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { document.getElementById('menu').innerHTML = ''; });
+  await page.waitForTimeout(300);
+  console.log('CALM after the card was taken away without CONTINUE:', await flag());
+  await context.close();
+}
 {
   const { page, context } = await open(UP, 3);
   const cost = await page.evaluate(() => {

@@ -91,6 +91,13 @@ export function presentTrophy(menu: PresentMenu, eventId: string, place: number,
   if (FIX.trophyhome) {
     panel.style.margin = 'auto';
     menu.api?.calm?.(true);
+    // (calm is the card's life: when the card is off the screen, by any way, it is off too)
+    const gone = new MutationObserver(() => {
+      if (panel.isConnected) return;
+      gone.disconnect();
+      menu.api?.calm?.(false);
+    });
+    gone.observe(menu.root, { childList: true });
     celebrate(menu, panel, isDiamond ? 'diamond' : place === 1 ? 'first' : place === 2 ? 'second'
       : 'third');
   }
