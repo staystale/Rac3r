@@ -34,7 +34,7 @@ import {
   stepLooseCones, stepTyreMarks,
 } from './sim.ts';
 import {
-  examinerLine, examinerTitle, lessonWaitsForCards, stepMission,
+  examinerLine, examinerTitle, missionWaitsForCards, stepMission,
 } from '../missions/engine.ts';
 import { syncInstructionSilence } from '../missions/guidepause.ts';
 import { FIX } from '../core/fixes.ts';
@@ -238,7 +238,7 @@ export function runSimSteps(inp: CarInput, wallDt: number) {
   game.raceHeld = held;
   if (!held) openGuideOnLanding();
   const stopped = shared.guide.active || shared.paused || shared.flyHold
-    || (held && !rollsOnThroughFlyIn()) || lessonWaitsForCards();
+    || (held && !rollsOnThroughFlyIn()) || missionWaitsForCards();
   // (a mission's instruction cards stand the game still, and silent: ?tcmissions2)
   syncInstructionSilence();
   if (stopped) shared.acc = 0;
