@@ -48,6 +48,7 @@ interface AudioState {
   // a tap or key has been seen (a context may be resumed only after one), the context that would
   // not resume (to be replaced in the next tap), how many were replaced, the last wake's time (ms)
   hasGesture: boolean; needsRebuild: boolean; rebuilds: number; lastWakeMs: number;
+  askedCtx: AudioContext | null;   // the context playback was last asked for in a tap
   // the AudioContext constructor
   AudioCtx: typeof AudioContext;
 }
@@ -116,7 +117,14 @@ export function outOf(state: LiveAudio, group: GroupId, isImpact = false): Audio
  */
 function wakeAudio(state: AudioState, isGesture = false): void {
   const ctx = state.ctx;
-  if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+  if (!ctx || ctx.state === 'closed') return;
+  // (once for each context, also one made in this very tap, which may run at once; and in every
+  // tap that finds it stopped: a return, an interruption)
+  if (isGesture && (ctx.state !== 'running' || state.askedCtx !== ctx)) {
+    state.askedCtx = ctx;
+    renewPlayback();
+  }
+  if (ctx.state === 'running') return;
   // (a page that is hidden stays silent: coming back wakes it; before any tap a context cannot
   // be resumed: the frames do not keep asking)
   if (typeof document !== 'undefined' && document.hidden) return;
@@ -124,8 +132,6 @@ function wakeAudio(state: AudioState, isGesture = false): void {
   const nowMs = performance.now();
   if (!isGesture && nowMs - state.lastWakeMs < WAKE_EVERY_MS) return;
   state.lastWakeMs = nowMs;
-  // (the first tap, and the tap after a return, an interruption or a rebuild, come by here)
-  if (isGesture) renewPlayback();
   ctx.resume().catch(() => {});
   if (isGesture) watchWake(state, ctx);
   // (older iOS Safari only unlocks a context that STARTS a sound inside the gesture: a one-frame
@@ -210,7 +216,7 @@ function askForPlayback(type: 'playback' | 'ambient' = 'playback'): void {
  * Asks for playback again, so that it counts: iOS can lose what was asked while the page was left
  * (its sound process is restarted), and asking for the type already set does nothing. So another
  * type is asked for first, then playback a moment later (WebKit bug 323104). Only for a context
- * that is not running: nobody hears the change.
+ * that is not running, or was made a moment ago: nobody hears the change.
  */
 function renewPlayback(): void {
   askForPlayback('ambient');
@@ -651,7 +657,7 @@ export function createAudio(enabled: boolean = true) {
     muted: load('rac3r.mute', '0') === '1',
     sirens: null,
     duck: null,
-    hasGesture: false, needsRebuild: false, rebuilds: 0, lastWakeMs: 0, AudioCtx,
+    hasGesture: false, needsRebuild: false, rebuilds: 0, lastWakeMs: 0, askedCtx: null, AudioCtx,
   } as unknown as AudioState;   // the voices are built by initAudio
 
   const api = {
