@@ -1,5 +1,5 @@
 // menu/storystreet.ts - THE STREET RACE OFFERS (?streetraces; story/streetrace.ts): the STREET
-// RACE card in EVENTS, the list of up to three offers, and the pre-race panel (rivals and their
+// RACE card in EVENTS, the list of up to three offers (five with ?earlyevents), and the pre-race panel (rivals and their
 // tier, length, road, the declared paid places and their prizes, the entry fee, rep by place) with
 // START RACE, which takes the fee once, then launches in YOUR OWNED CAR against the rivals.
 import { addButton, addElement } from './widgets.ts';

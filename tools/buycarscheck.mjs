@@ -14,7 +14,7 @@ import { CAR_CLASSES } from '../src/carclass.ts';
 import { ROSTER } from '../src/cars.ts';
 import { engineLitresOf, stockLevels } from '../src/carlevels.ts';
 import { careerOf, fitsOpenAtStep, leanOf, roleOf, stepOf } from '../src/story/careerlean.ts';
-import { RUNGS } from '../src/story/eventladder.ts';
+import { CAREER_RUNGS as RUNGS } from '../src/story/eventladder.ts';
 
 let failed = 0;
 const check = (name, ok) => {

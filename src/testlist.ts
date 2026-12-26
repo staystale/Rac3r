@@ -26,6 +26,15 @@ export const TEST_LIST: TestEntry[] = [
       + 'the rep.',
     wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
       + 'racing like late ones.' },
+  { id: 'earlyevents', added: '2026-12-26', name: 'More early events and street races (?earlyevents=1)',
+    where: 'Story link + the &moreevents=1&repladder=1 switches + &earlyevents=1: EVENTS, GRASS '
+      + 'TRACK, STOCK CARS, STREET RACES',
+    try: 'Six more grass track and stock car events from the start (estates, vans, saloons, '
+      + 'hatches), six more at 50 rep (two for UPGRADED small hatches); five street races on '
+      + 'offer and a win gives more rep.',
+    wrong: 'A class with nothing to enter at the start, an upgraded event with rivals that are '
+      + 'stock, a street race list that does not fit the screen, or anything different without '
+      + 'the switch.' },
   { id: 'roundtyres', added: '2026-12-26',
     name: 'Tyre line on the between-rounds card (?onerun=1&eventforecast=1)',
     where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a '

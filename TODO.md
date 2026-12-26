@@ -11,6 +11,7 @@
 - [ ] MIDNIGHT MEETUP (testlist elusive): 23:45 to 00:15 on the game clock, first in the list, double pay
 - [ ] EVENTS THAT START NOW (testlist storyevents): grass track, hill climb, rally, rallycross, folk race, track day
 - [ ] MORE EVENTS (testlist moreevents, &moreevents=1): STOCK CARS, 24 new events, bigger grids, a model twice in other colours
+- [ ] EARLY EVENTS (testlist earlyevents, &earlyevents=1 with moreevents and repladder): twelve more grass track and stock car events (six at the start, six at rep 50, two for UPGRADED small hatches), five street races, a street win gives three quarters of the old rep; pictures and numbers in the worker report (n28-early)
 - DRIFT IN STORY (BACK END OUT, TURNING JAPANESE; not built, more than wiring): the qualifying (game/driftqual.ts) ends on its own sheet with no Story result, no ACCEPT and no place into the run ledger; the rivals are the Drift Pro series builds, not fair against a stock road car; its trophy has no drift cup (plain cup)
 - [ ] ON THE LINK 12-26: HARDER START (frontrunners), MORE CIRCUIT CHAMPIONSHIPS and TOO FAST FOR THIS ONE (morecircuits), ADVANCED LICENCE (advlicence), TYRE WAREHOUSE (tyrewarehouse), INTERMEDIATES AND NEW TYRES (tyrerange2), WEATHER THAT CHANGES MID-RACE (finerweather)
 - [ ] CHAMPIONSHIPS IN ONE RUN (testlist onerun, &onerun=1): between rounds tyres / upgrade / repair / bail out, over-spec question, final card (pictures to the owner first)

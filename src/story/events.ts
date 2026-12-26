@@ -14,6 +14,8 @@ import { payoutOf } from './payout.ts';
 import { MORE_CIRCUITS } from './circuitrows.ts';
 import { careerPoint } from './repscale.ts';
 import { withMoreEvents } from './moreevents.ts';
+import { EARLY_EVENTS } from './earlyevents.ts';
+import { venuesAreOn } from './moreevents.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
@@ -48,6 +50,9 @@ export interface StoryEvent {
   ladder?: boolean;
   lapSeconds?: Record<string, number>;
   hour?: number;   // the hour every round runs at (22: always at night); none = the live clock
+  // levels of ENGINE and BODY above the usual limit (?earlyevents): the rivals are built up that
+  // far too, so the event is for UPGRADED cars of its bracket (specOf)
+  boost?: number;
 }
 
 // similar-spec cars race each other (owner 12-24): a bracket's pool keeps the cars whose stock
@@ -170,7 +175,9 @@ const BASE_EVENTS: StoryEvent[] = FIX.morecircuits ? [...FIRST_EVENTS, ...MORE_C
   : FIRST_EVENTS;
 
 /** The events: the table above, and with ?moreevents the new rows and bigger grids. */
-export const EVENTS: StoryEvent[] = FIX.moreevents ? withMoreEvents(BASE_EVENTS) : BASE_EVENTS;
+export const EVENTS: StoryEvent[] = FIX.earlyevents
+  ? [...withMoreEvents(BASE_EVENTS), ...EARLY_EVENTS.filter(venuesAreOn)]
+  : FIX.moreevents ? withMoreEvents(BASE_EVENTS) : BASE_EVENTS;
 
 /**
  * The classes of an event's bracket.
@@ -297,6 +304,16 @@ export function bracketWords(event: StoryEvent): string {
   if (!classes.length) return 'ANY CAR';
   const labels = classes.map((each) => classLabel(each).toUpperCase());
   if (event.roadCars) return labels[0] + ' · UPGRADED ROAD CARS';
+  return bracketBase(classes, labels) + (event.boost ? ' · UPGRADED' : '');
+}
+
+/**
+ * The bracket's words without the UPGRADED tag (bracketWords).
+ * @param classes its classes
+ * @param labels their labels, capitals
+ * @returns the words
+ */
+function bracketBase(classes: CarClass[], labels: string[]): string {
   if (labels.length === 1) return labels[0];
   const sizes = classes.map((each) => SIZE_WORDS.exec(each.band));
   const oneType = classes.every((each) => each.type === classes[0].type
@@ -422,7 +439,7 @@ export function specOf(event: StoryEvent): Record<'engine' | 'body', StatTop> | 
     .filter((levels) => !!levels);
   const rule = (stat: 'engine' | 'body'): StatTop => {
     const aiTop = Math.min(STAT_LEVEL_MAX, Math.max(...stocks.map((levels) => levels![stat]))
-      + AI_ABOVE_STOCK);
+      + AI_ABOVE_STOCK + (event.boost ?? 0));
     return { top: Math.min(STAT_LEVEL_MAX, aiTop + PLAYER_EXTRA_LEVELS), aiTop };
   };
   return { engine: rule('engine'), body: rule('body') };
