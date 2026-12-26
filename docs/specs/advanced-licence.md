@@ -88,12 +88,11 @@ lost it), 4 NIGHT AND WET DRIVE (37 km/h at the lamps' reach, stopped behind the
 rolling start and the drift ring's are set up by the script (the pan and ring are too short to
 build the speed from rest).
 
-## Voice clips (38, voice C)
+## Voice clips (voice C)
 
 The words are in `INSTRUCTOR_LINES` (ideas `adv...` and `brakeNow`), so `node tools/instructorlines.mjs
-instructor` lists them with the rest; the list to record, numbered, is
-`assets/instructor/advanced-todo.json`. The manifest lists only clips that exist: a line with no
-clip is text only, with no error.
+instructor` lists them with the rest; `tools/pacevoice-render.py --lines` records them. The manifest lists
+only clips that exist: a line with no clip is text only, with no error.
 
 ## Open
 

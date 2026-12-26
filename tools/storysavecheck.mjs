@@ -867,6 +867,14 @@ accepted.made.money === settledA.after && !R.isLocked(accepted.car)
   && accepted.made.hw.done.length === 1);
 const retried = costSave();
 retried.made.money = 5000;
+{
+  const wrecks = R.newLedger(), car = { carId: 'hatch-fwd', levels: stockHatch };
+  for (const partsOff of [0, 48, 15]) R.noteDamage(wrecks, car, { partsOff });
+  check('repairs: the bill is the sum of its repairs, a mend of nothing is not one ('
+    + wrecks.mends.join(' + ') + ' = ' + wrecks.repairs + ')', wrecks.mends.length === 2
+    && wrecks.mends.every((cost) => cost > 0)
+    && wrecks.repairs === wrecks.mends[0] + wrecks.mends[1]);
+}
 const ledgerR = R.newLedger();
 R.noteDamage(ledgerR, retried.car, WRECKED);
 const moneyR = retried.made.money, repR = retried.made.rep;
