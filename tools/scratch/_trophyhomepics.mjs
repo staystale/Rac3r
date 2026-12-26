@@ -23,13 +23,14 @@ const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
 const BASE = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'storypaint hwbonus homeclock worldweather trophyset').split(' ').map((name) => '&' + name + '=1')
   .join('') + '&menu=1&touch=1&guide=0&loadscreen=0&noaudio=1' + extraQuery();
-const done = (places, top) => ({ season: 1, paid: true, dealt: 30, places, pts: places.map(() => 5),
-  best: places, bonus: true, rv: [], top, last: top });
+const done = (places, top, rivals) => ({ season: 1, paid: true, dealt: 30, places,
+  pts: places.map(() => 5), best: places, bonus: true,
+  rv: Array.from({ length: rivals }, (unused, slot) => (slot < top - 1 ? 999 : 0)), top, last: top });
 function saveWith(count) {
   const events = {}, diamonds = [];
   all.slice(0, count).forEach((event, index) => {
     const place = [1, 2, 3, 1, 3, 2][index % 6];
-    events[event.id] = done(event.venues.map(() => place), place);
+    events[event.id] = done(event.venues.map(() => place), place, event.rivals);
     if (index % 5 === 0) diamonds.push(event.id);
   });
   return { v: 1, diff: 'game', money: 20000, rep: 120, licences: ['driving', 'ards'], owned: [
@@ -38,7 +39,7 @@ function saveWith(count) {
   market: { seed: 4242, bought: [], saved: [] }, events, diamonds };
 }
 const errors = [];
-setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 900000);
+setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 1500000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 async function open(size, count, extra = '&trophyhome=1') {
@@ -69,6 +70,7 @@ const stats = (gaps) => { const sorted = [...gaps].sort((a, b) => a - b);
   return 'mean ' + (gaps.reduce((s, g) => s + g, 0) / gaps.length).toFixed(2) + ' ms, p95 '
     + sorted[Math.floor(sorted.length * 0.95)].toFixed(1) + ' ms, n ' + gaps.length; };
 const FULL = all.length;
+const PART = process.env.PART || 'all', want = (name) => PART === 'all' || PART === name;
 const shotBoth = async (page, name) => {
   for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
     await page.setViewportSize(size);
@@ -84,7 +86,7 @@ const click = async (page, words, wait = 1200) => {
 };
 const heading = (page) => page.evaluate(() => document.querySelector('#menu h2')?.innerText ?? '(none)');
 // the home with 0, 1, 12 and every trophy outside, both sizes
-for (const count of [0, 1, 12, FULL]) {
+if (want('homes')) for (const count of [0, 1, 12, FULL]) {
   for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
     const { page, context } = await open(size, count);
     await page.screenshot({ path: OUT + 'home-' + count + '-' + tag + '.png' });
@@ -96,7 +98,7 @@ for (const count of [0, 1, 12, FULL]) {
   }
 }
 // MORE at both sizes: the rows and whether they fit; SETTINGS and back; ACCOLADES and back
-{
+if (want('more')) {
   const { page, context } = await open(UP, 6);
   await click(page, /^MORE/);
   const rows = () => page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((b) => b.offsetParent).map((b) => b.innerText.replace(/\s+/g, ' ').slice(0, 14) + ' ' + Math.round(b.getBoundingClientRect().top) + '-' + Math.round(b.getBoundingClientRect().bottom)).join(' | '));
@@ -113,7 +115,7 @@ for (const count of [0, 1, 12, FULL]) {
   await context.close();
 }
 // ACCOLADES, the grid: 16 won and 4 won, both sizes, scrolled, a tap and a second tap
-for (const won of [16, 4]) {
+if (want('grid')) for (const won of [16, 4]) {
   const { page, context } = await open(UP, won);
   await click(page, /^MORE/);
   await click(page, /^ACCOLADES/);
@@ -141,7 +143,7 @@ for (const won of [16, 4]) {
 }
 // tapping the house: the room (scroll, tap a trophy, BACK), and whether every plaque holds its whole name
 const overflow = (page) => page.evaluate(() => { const plaques = [...document.querySelectorAll('#menu .pane div')].filter((el) => el.style.position === 'absolute' && el.style.height && el.style.fontSize === '11px'); const cut = plaques.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map((el) => el.innerText); return { plaques: plaques.length, cut }; });
-{
+if (want('house')) {
   const { page, context } = await open(UP, FULL);
   const house = page.locator('.htap[aria-label="Trophy room"]');
   console.log('HOUSE tap visible:', await house.count() ? await house.first().isVisible() : 'none');
@@ -167,7 +169,7 @@ const overflow = (page) => page.evaluate(() => { const plaques = [...document.qu
   await context.close();
 }
 // every home's room in the real browser, 390x660 and 844x390: whole names, page errors
-{
+if (want('rooms')) {
   const { page, context } = await open(UP, FULL);
   for (const id of ['caravan', 'flat', 'terrace', 'semi', 'detached', 'mansion', 'carstle']) {
     await page.evaluate(async (home) => {
@@ -182,7 +184,7 @@ const overflow = (page) => page.evaluate(() => { const plaques = [...document.qu
   await context.close();
 }
 // the moment: a 1st, a 3rd and a diamond as the card, then the rule: a better place shows, the same does not
-{
+if (want('moment')) {
   const { page, context } = await open(UP, 0);
   for (const [name, id, rank, isDiamond] of [['first', 'cheap-hatch-cup', 1, false], ['third', 'van-cup', 3, false], ['diamond', 'sheep-stages', 1, true]]) {
     await page.evaluate(async ([eventId, place, dia]) => {
@@ -213,7 +215,7 @@ const overflow = (page) => page.evaluate(() => { const plaques = [...document.qu
   await context.close();
 }
 // frame cost at home: the full set against the switch off (the same save, twice each)
-for (const [name, extra] of [['switch off', ''], ['full set', '&trophyhome=1'], ['switch off', ''], ['full set', '&trophyhome=1']]) {
+if (want('frames')) for (const [name, extra] of [['switch off', ''], ['full set', '&trophyhome=1'], ['switch off', ''], ['full set', '&trophyhome=1']]) {
   const { page, context } = await open(UP, FULL, extra);
   console.log('FRAMES ' + name + ':', stats(await frames(page)));
   await context.close();
