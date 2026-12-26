@@ -36,7 +36,12 @@ if (process.env.REAL) {
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', (err.stack || String(err)).split('\n').slice(0, 3).join(' | ')); });
 const cdp = await context.newCDPSession(page);
-await page.goto(`${server.url}/?touch=1${LINK}${process.env.REAL ? '&bundle=0' : ''}`);
+await page.goto(`${server.url}/?touch=1${LINK}${process.env.REAL ? '&bundle=0&flyfields=0&flylive=0&flysharp=0' : ''}`);
+if (process.env.REAL) {
+  // (a page not marked automated waits on the TAP TO START title: tap it, then it goes)
+  await page.locator('#bootbar button').click({ timeout: 400000 });
+  await page.waitForFunction(() => !document.getElementById('bootbar'), null, { timeout: 60000 });
+}
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 400));
