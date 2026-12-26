@@ -418,10 +418,13 @@ export const TEST_LIST: TestEntry[] = [
     where: 'The ardstest link + &instructor=1: any of the three ARDS laps',
     try: 'An INSTRUCTOR box (the same box as the teacher) gives short advice: slow down for a '
       + 'corner, brake earlier / later, keep the pace up, back on the throttle, gentle on the '
-      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth", and the retry line '
-      + 'after a failed lap. Gone after a read.',
+      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth". Fail a lap: he '
+      + 'names the rule at once, and the sheet shows the same words. He is relaxed and dry: the '
+      + 'advice first, then the joke. Fail a driving lesson or the test too: the teacher and the '
+      + 'examiner now say why.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
-      + 'a cue that does not match what you did, the lap judged differently with it on.' },
+      + 'a cue that does not match what you did, the lap judged differently with it on, a joke that '
+      + 'hides the advice or grates, the same joke twice running.' },
   { id: 'morecircuits', added: '2026-12-26', name: 'More circuit championships, upgrade limit',
     where: 'Story link + &storyevents=1&morecircuits=1&eventlimit=1&ards=1: EVENTS, CIRCUITS',
     try: 'Ten new championships (rep 20-300), five greyed ones up the ladder (300-800: '

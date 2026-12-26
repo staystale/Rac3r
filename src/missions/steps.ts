@@ -188,7 +188,7 @@ export const PARK_HELP: Wordings[] = [
     'GET THE WHOLE CAR INSIDE THE LINES.'],
   ['COME TO A STOP. THE CAR MUST BE STILL.', 'NOW STOP THE CAR COMPLETELY.',
     'BRING THE CAR TO A STOP.'],
-  ['STAY STILL FOR A MOMENT.', 'HOLD THE CAR STILL.', 'KEEP IT STILL FOR A MOMENT.']];
+  ['STAY STILL FOR A MOMENT.', 'KEEP THE CAR STILL.', 'KEEP IT STILL FOR A MOMENT.']];
 
 /**
  * What a bay the car is nearly in still wants of it, in the examiner's words (the first thing not

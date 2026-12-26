@@ -93,7 +93,8 @@ build the speed from rest).
 The words are in `INSTRUCTOR_LINES` (ideas `adv...` and `brakeNow`), so `node tools/instructorlines.mjs
 instructor` lists them with the rest; `tools/pacevoice-render.py --lines` records the missing ones. Every
 cue has 2 or 3 wordings (list: docs/specs/voice-lines.md, made by `node tools/voicelinescheck.mjs --page`);
-missions/wording.ts picks one, never the one that cue used last. `node tools/voicelinescheck.mjs` fails when a
+missions/wording.ts picks one; a cue uses all of its wordings before one comes again. A miss's tip is said
+as its sheet comes up, not at the next start. `node tools/voicelinescheck.mjs` fails when a
 cue has one wording, a wording no clip, a clip no wording, two wordings differ in a number or a side, or
 a tip speaks another limit than the rule. A mission loads only its own set of clips (`VoiceSet`).
 

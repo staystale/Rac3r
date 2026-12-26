@@ -20,9 +20,8 @@ const HALF_SLIDE_S = 1.2, GAS_OFF = 0.2;
 // the speed at the barrier that was nearly a stop, m/s
 const NEAR_STOP_MPS = 8;
 
-/** The part before the line: the foot down, and no brake before the line. */
-function stepRunUp(state: LessonState, sample: LessonSample, speed: number): void {
-  const { mem } = state;
+/** Before the line: a brake too early, and more gas asked for while it can still help. */
+function judgeRunUp(state: LessonState, sample: LessonSample, speed: number): void {
   const isEarly = sample.brake >= NUM.BRAKE_PEDAL && speed > NUM.L1_EARLY_MPS
     && sample.y < SKID_LAY.lineY;
   // (a dab of the brake before the line: told at once, before it is long enough to fail)
@@ -33,6 +32,12 @@ function stepRunUp(state: LessonState, sample: LessonSample, speed: number): voi
   if (sample.y > SKID_LAY.lineY - FOOT_M && speed < NUM.L1_LINE_MPS && sample.throttle < 0.9) {
     say(state, 'lesSkidFoot', false, 1);
   }
+}
+
+/** The part before the line: the foot down, and no brake before the line. */
+function stepRunUp(state: LessonState, sample: LessonSample, speed: number): void {
+  const { mem } = state;
+  judgeRunUp(state, sample, speed);
   const wasNorth = (mem.lastY ?? sample.y) < SKID_LAY.lineY;
   mem.lastY = sample.y;
   if (!wasNorth || sample.y < SKID_LAY.lineY || sample.vy <= 0
