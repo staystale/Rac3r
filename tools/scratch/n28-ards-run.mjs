@@ -54,7 +54,9 @@ async function pic(name) {
 async function tap(words, wait = 1200) {
   const button = page.locator('#menu button:visible', { hasText: words }).first();
   try {
-    await button.scrollIntoViewIfNeeded({ timeout: 60000 });
+    // (not waiting for it to stand still: a slow page counts two drawn frames, not time)
+    await button.waitFor({ timeout: 60000 });
+    await button.evaluate((one) => one.scrollIntoView({ block: 'nearest' }));
     const box = await button.boundingBox();
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   } catch (err) {
@@ -173,7 +175,7 @@ const drive = (way) => page.evaluate(async ({ how, skill }) => {
 const undrive = () => page.evaluate(() => { if (window.__stock) window.__game.input.update = window.__stock; });
 const ENDED = /PASSED|FAILED|NOT PASSED/;
 /** Waits for the sheet; the instructor's lines as they come. */
-async function sheet(tag, maxS = 800) {
+async function sheet(tag, maxS = 1500) {
   const from = Date.now();
   let line = null, lap = 0, pictured = 0;
   while (Date.now() - from < maxS * 1000) {
