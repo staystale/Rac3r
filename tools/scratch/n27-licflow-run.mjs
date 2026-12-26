@@ -189,6 +189,19 @@ const holdThrottle = (page, amount) => page.evaluate((value) => {
     reverse: 0, shiftUp: false, shiftDown: false });
 }, amount);
 
+/** Puts any first-time card away, as a player does, until none comes up. */
+async function clearCards(page) {
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(1200);
+    const open = await page.evaluate(() => {
+      const was = window.__game.guide.active;
+      if (was) window.__game.guide.close();
+      return was;
+    });
+    if (!open && i > 1) return;
+  }
+}
+
 async function flow() {
   for (const lesson of ['adv1', 'tc1']) {
     const { page, context } = await open('lessons');
@@ -203,9 +216,7 @@ async function flow() {
       await tap(page, /PULL AWAY/, 500);
     }
     await inSession(page);
-    // (a first-time card is up: put it away as a player does)
-    await page.evaluate(() => { if (window.__game.guide.active) window.__game.guide.close(); });
-    await page.waitForTimeout(1000);
+    await clearCards(page);
     await page.evaluate(() => {
       window.__lv0 = window.__game.level;
       window.__loadCount = 0;
@@ -218,20 +229,24 @@ async function flow() {
     });
     console.log(lesson, 'AT START', JSON.stringify(await probe(page)));
     for (const [label, key] of [['RESET', 'r'], ['RESTART', 'Shift+R']]) {
-      await holdThrottle(page, 0.7);
-      await page.waitForTimeout(4000);
-      console.log(lesson, label, 'BEFORE', JSON.stringify(await probe(page)));
-      await page.keyboard.press(key);
+      // (drive off gently for two seconds, then let go of the pedal: the car stands where it is)
+      await holdThrottle(page, 0.3);
       await page.waitForTimeout(2500);
+      await holdThrottle(page, 0);
+      await page.waitForTimeout(500);
+      const before = await probe(page);
+      console.log(lesson, label, 'BEFORE', JSON.stringify(before));
+      await page.keyboard.press(key);
+      await page.waitForTimeout(1500);
       const after = await probe(page);
-      console.log(lesson, label, 'AFTER 2.5s', JSON.stringify(after));
+      console.log(lesson, label, 'AFTER 1.5s', JSON.stringify(after), 'LOADS +' + (after.loads - before.loads));
       await page.screenshot({ path: OUT + 'flow-' + (OLD ? 'old-' : '') + lesson + '-'
         + label.toLowerCase() + '.png', timeout: 200000 });
       if (!after.running || after.menuText) {
         console.log(lesson, label, 'ENDED THE ATTEMPT: ', after.menuText);
         break;
       }
-      await page.evaluate(() => { if (window.__game.guide.active) window.__game.guide.close(); });
+      await clearCards(page);
     }
     await context.close();
   }
