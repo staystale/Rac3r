@@ -118,12 +118,13 @@ const unit = (value: number) => Math.max(0, Math.min(1, value));
  * @returns the dials
  */
 export function climbTune(diff: number, share: number): AiTune {
-  const here = tuneOf(diff), next = tuneOf(Math.min(4, diff + 1)), at = Math.max(0, Math.min(1,
-    share));
-  if (at === 0) return here;
-  const mix = (low: number, high: number) => low + (high - low) * at;
+  const here = tuneOf(diff), next = tuneOf(Math.min(4, diff + 1));
+  const along = Math.max(0, Math.min(1, share));
+  if (along === 0) return here;
+  const mix = (low: number, high: number) => low + (high - low) * along;
   const rowHere = DIFFICULTIES[diff], rowNext = DIFFICULTIES[Math.min(4, diff + 1)];
-  return { ...here, custom: true, skill: mix(here.skill, next.skill), risk: mix(here.risk, next.risk),
+  return { ...here, custom: true, skill: mix(here.skill, next.skill),
+    risk: mix(here.risk, next.risk),
     aggression: mix(here.aggression, next.aggression), mistakes: mix(here.mistakes, next.mistakes),
     pace: mix(here.pace ?? 0.5, next.pace ?? 0.5),
     row: { pace: mix(rowHere.pace, rowNext.pace), lineQ: mix(rowHere.lineQ, rowNext.lineQ),

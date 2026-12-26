@@ -4,8 +4,8 @@
 // field are front runners from rep 0: the quicker models of the event's pool, at the event's LIMIT
 // for ENGINE and BODY (specOf top, as the player may have), driven at the chosen difficulty at full
 // strength to rep 600, then on towards the next difficulty (AiTune.kinds ceiling; no extra grip).
-// The rest ride the climb (story/careerramp.ts CLIMB), in cars drawn up to the usual rivals' top. The same drivers for the
-// whole season: places and models are drawn from the event's id and season.
+// The rest ride the climb (story/careerramp.ts CLIMB), in cars drawn up to the usual rivals' top.
+// The same drivers for the whole season: places and models are drawn from the event and season.
 import type { AiFront } from '../game/aiupgrades.ts';
 import { poolOf, kwPerTonneOf, specOf } from './events.ts';
 import type { StoryEvent } from './events.ts';

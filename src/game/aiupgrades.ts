@@ -97,6 +97,27 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
 }
 
 /**
+ * A front-runner field's levels for one car: a front runner at the event's limit, the rest drawn
+ * between the car's stock and the usual rivals' top (?frontrunners).
+ * @param front the field's front runners
+ * @param carId the roster id
+ * @param seed the race's seed
+ * @param index the car's place in the field
+ * @returns the levels, or null when the event sets none
+ */
+export function frontLevelsFor(front: AiFront, carId: string, seed: number, index: number):
+  CarLevels | null {
+  const stock = stockLevels(carId);
+  if (!stock || front.engine === undefined || front.restEngine === undefined) return null;
+  if (front.slots.includes(index)) {
+    return { ...stock, engine: Math.max(stock.engine, front.engine),
+      body: Math.max(stock.body, front.body ?? 0) };
+  }
+  return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
+    body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+}
+
+/**
  * An AI car's build for this race: its levels drawn and put on it when the race's event has a
  * spec (?aiupgrades); else none (its stock).
  * @param car the AI car
@@ -108,25 +129,10 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
 export function aiBuildFor(car: GameCar, carId: string, seed: number, index: number):
   CarLevels | null {
   const front = shared.aiFront;
-  if (front && front.slots.includes(index) && front.engine !== undefined) {
-    const stock = stockLevels(carId);
-    if (stock) {
-      const levels = { ...stock, engine: Math.max(stock.engine, front.engine),
-        body: Math.max(stock.body, front.body ?? 0) };
-      applyAiLevels(car, carId, levels);
-      return levels;
-    }
-  }
-  // (the rest: drawn between the car's stock and the event's usual rivals' top)
-  if (front && front.restEngine !== undefined) {
-    const stock = stockLevels(carId);
-    const levels = stock && aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine,
-      front.restEngine)], body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed,
-    index);
-    if (levels) {
-      applyAiLevels(car, carId, levels);
-      return levels;
-    }
+  const fronted = front ? frontLevelsFor(front, carId, seed, index) : null;
+  if (fronted) {
+    applyAiLevels(car, carId, fronted);
+    return fronted;
   }
   const spec = raceSpec();
   const field = shared.aiUp;

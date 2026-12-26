@@ -261,8 +261,8 @@ export function aiCarIds(count: number, seed: number) {
   const front = shared.aiFront;
   if (front) {
     const quick = front.quick.filter((each) => roadIdOf(each) !== roadIdOf(base));
-    front.slots.forEach((slot, at) => {
-      if (quick.length && slot < count) dealt[slot] = quick[front.pick[at] % quick.length];
+    front.slots.forEach((slot, order) => {
+      if (quick.length && slot < count) dealt[slot] = quick[front.pick[order] % quick.length];
     });
   }
   return dealt;

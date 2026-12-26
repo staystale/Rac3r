@@ -15,7 +15,7 @@ const FLOOR_ROW: RowDials = { pace: 0.7, lineQ: 0.4, wander: 2.6, mistake: 0.3, 
 const FLOOR_SKILL = 0.12, FLOOR_SKILL_STEP = 0.06, FLOOR_PACE = 0.3, FLOOR_MISTAKES = 0.85;
 const FLOOR_AGGRESSION = 0.25, FLOOR_RISK = 0.3;
 // THE CLIMB (?frontrunners; owner 12-26): rep and the share of the way along it, in straight
-// pieces: 0 = the beginners' floor, 1 = the chosen difficulty in full, 2 = the NEXT difficulty in full
+// pieces: 0 = the beginners' floor, 1 = the chosen difficulty in full, 2 = the NEXT one in full
 export const CLIMB: [number, number][] = [[0, 0], [100, 0.5], [600, 1], [1000, 2]];
 
 /**
@@ -24,10 +24,10 @@ export const CLIMB: [number, number][] = [[0, 0], [100, 0.5], [600, 1], [1000, 2
  * @returns 0 (the floor) .. 1 (the chosen difficulty) .. 2 (the next one)
  */
 export function climbShare(rep: number): number {
-  const at = Math.min(CLIMB[CLIMB.length - 1][0], Math.max(0, rep));
-  const index = Math.max(1, CLIMB.findIndex(([from]) => at <= from));
-  const [from, low] = CLIMB[index - 1], [to, high] = CLIMB[index];
-  return low + (high - low) * (at - from) / (to - from);
+  const clamped = Math.min(CLIMB[CLIMB.length - 1][0], Math.max(0, rep));
+  const index = Math.max(1, CLIMB.findIndex(([from]) => clamped <= from));
+  const [from, low] = CLIMB[index - 1], [upto, high] = CLIMB[index];
+  return low + (high - low) * (clamped - from) / (upto - from);
 }
 // how far one event's skill and pace stray from the curve, each way
 const EVENT_VARY = 0.05;

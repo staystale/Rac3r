@@ -177,8 +177,8 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...roundRules(event, venue, record.season, round, record.dealt),
-    aiTune: tuneOfRound(event, diff, record.dealt, seed, front), ...(front ? { aiFront: front } : {}),
-    laps: roundLaps(event, venue), time: null,
+    aiTune: tuneOfRound(event, diff, record.dealt, seed, front),
+    ...(front ? { aiFront: front } : {}), laps: roundLaps(event, venue), time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
     aiPool: poolOf(event), dealSeed: seed,
