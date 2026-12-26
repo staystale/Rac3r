@@ -120,8 +120,10 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
     // (this runs once a frame, the sim in steps between: the run's own sim clock times the script)
     memo.t = engine.missionSeconds();
     if (lesson === 'adv3') {
-      if (memo.t < 5 || mode === 'grip') return out(gripCircle(car, 10, 26));
-      if (mode === 'spin') return out(memo.t < 5.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 });
+      // (the grip circle builds the speed first: the kick starts when the car is at pace)
+      if (!memo.go && speed >= 9.5) { memo.go = memo.t; }
+      if (!memo.go || mode === 'grip') return out(gripCircle(car, 10, 26));
+      if (mode === 'spin') return out(memo.t - memo.go < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 });
       const R = 26, x = car.x - pan.x, y = car.y - pan.y, lf = car.spec.lf;
       const fx = x + Math.cos(car.heading) * lf, fy = y + Math.sin(car.heading) * lf;
       const o = driftStep(car, { hAhead: Math.atan2(y, x) + (2 + speed * 0.15) / R + Math.PI / 2,
@@ -131,8 +133,8 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
     if (lesson === 'adv1') {
       const { beta, front } = slip(car);
       if (mode === 'slide') {
-        if (memo.t < 4) return out(gripCircle(car, 10, 26));
-        memo.k ??= memo.t;
+        if (!memo.k && speed < 9.5) return out(gripCircle(car, 10, 26));
+        memo.k ||= memo.t;
         if (memo.t - memo.k < 0.5) return out({ steer: 0.6, throttle: 1 });
         return out({ steer: clamp((front + beta) / lock, -1, 1), throttle: 0.25 });
       }
