@@ -4,9 +4,9 @@
 // page once.
 
 const WAREHOUSE_CSS = `
-#menu .whbox { position: fixed; left: 0; right: 0; z-index: 1; pointer-events: auto; overflow-y: auto;
-  overflow-x: hidden; overscroll-behavior: contain; background: #2c2a31; scrollbar-width: none;
-  -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+#menu .whbox { position: fixed; left: 0; right: 0; z-index: 1; pointer-events: auto;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  background: #2c2a31; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 #menu .whbox::-webkit-scrollbar { display: none; }
 #menu .whcontent { position: relative; }
 #menu .whtile { position: absolute; left: 0; image-rendering: pixelated; pointer-events: none; }
@@ -38,8 +38,8 @@ const WAREHOUSE_CSS = `
 #menu .tpn .row > .carbtn { flex: 0 0 128px; font-size: 10px; padding: 0 2px; white-space: nowrap;
   overflow: hidden; }
 #menu .tpn .row > .carbtn[disabled] { opacity: 1; }
-#menu .whask { position: fixed; inset: 0; z-index: 6; pointer-events: auto; display: flex; align-items: center;
-  justify-content: center; background: rgba(0,0,0,.6); padding: 0 16px; }
+#menu .whask { position: fixed; inset: 0; z-index: 6; pointer-events: auto; display: flex;
+  align-items: center; justify-content: center; background: rgba(0,0,0,.6); padding: 0 16px; }
 #menu .whask .box { background: rgba(12,11,16,.98); border: 2px solid #000;
   box-shadow: inset 0 0 0 2px #3a2018; padding: 14px; max-width: 360px; width: 100%;
   display: grid; gap: 12px; }
