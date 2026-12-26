@@ -110,25 +110,39 @@ function countTo(run: Run, from: number, target: number, durationMs: number,
   });
 }
 
-/** The confetti: a fixed set of pieces thrown up from a point and let fall; one canvas. */
+/** How much confetti: the pieces, how long they fly and over how long they are thrown, ms. */
+export interface ConfettiSize { pieces?: number; flyMs?: number; launchMs?: number }
+
+/**
+ * The confetti: a fixed set of pieces thrown up from a point and let fall; one canvas. A bigger
+ * size is more pieces, and thrown over a longer time, so a long burst keeps falling.
+ * @param run the sequence's clock (a tap that skips it stops the confetti)
+ * @param layer the layer the canvas goes in
+ * @param from where the pieces are thrown from, px
+ * @param colours the pieces' colours, round and round
+ * @param size how many pieces and how long (the purchase moment's own when none)
+ */
 export function burst(run: Run, layer: HTMLElement, from: { x: number; y: number },
-  colours: string[]): void {
+  colours: string[], size: ConfettiSize = {}): void {
+  const count = size.pieces ?? PIECES, flyMs = size.flyMs ?? CONFETTI_MS;
+  const launchMs = size.launchMs ?? 0;
   const canvas = document.createElement('canvas');
   canvas.className = 'fx';
   canvas.width = Math.ceil(innerWidth);
   canvas.height = Math.ceil(innerHeight);
   layer.appendChild(canvas);
   const ctx = canvas.getContext('2d')!;
-  const posX = new Float32Array(PIECES), posY = new Float32Array(PIECES);
-  const vx = new Float32Array(PIECES), vy = new Float32Array(PIECES);
-  const size = new Float32Array(PIECES);
-  for (let i = 0; i < PIECES; i++) {
+  const posX = new Float32Array(count), posY = new Float32Array(count);
+  const vx = new Float32Array(count), vy = new Float32Array(count);
+  const width = new Float32Array(count), start = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
     const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, speed = 180 + Math.random() * 420;
     posX[i] = from.x;
     posY[i] = from.y;
     vx[i] = Math.cos(angle) * speed;
     vy[i] = Math.sin(angle) * speed;
-    size[i] = 4 + Math.random() * 5;
+    width[i] = 4 + Math.random() * 5;
+    start[i] = launchMs * i / count;
   }
   let last = 0, age = 0;
   const tick = (now: number) => {
@@ -136,14 +150,15 @@ export function burst(run: Run, layer: HTMLElement, from: { x: number; y: number
     last = now;
     age += dt * 1000 / run.slow;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < PIECES; i++) {
+    for (let i = 0; i < count; i++) {
+      if (age < start[i]) continue;
       vy[i] += 700 * dt / run.slow;
       posX[i] += vx[i] * dt / run.slow;
       posY[i] += vy[i] * dt / run.slow;
       ctx.fillStyle = colours[i % colours.length];
-      ctx.fillRect(posX[i], posY[i], size[i], size[i] * 0.6);
+      ctx.fillRect(posX[i], posY[i], width[i], width[i] * 0.6);
     }
-    if (age < CONFETTI_MS && !run.skipped) requestAnimationFrame(tick);
+    if (age < flyMs + launchMs && !run.skipped) requestAnimationFrame(tick);
     else canvas.remove();
   };
   requestAnimationFrame(tick);
