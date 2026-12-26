@@ -73,7 +73,7 @@ const isSheet = (words) => /TICKED|NOT YET|PASSED|ACCEPT|RETRY/.test(words);
 const TUNES = [[12.5, 0.45], [13, 0.45], [12, 0.6], [11, 0.3], [12.5, 0.6], [14, 0.45], [10.5, 0.6],
   [13, 0.3], [12, 0.3], [14, 0.6]];
 let attempt = 0;
-const drive = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
+const driveOnce = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drv = await import('/tools/scratch/n27drivers.mjs');
   const dt = 1 / 120;
@@ -106,7 +106,17 @@ const drive = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
       get brake() { return compute().brake; }, get handbrake() { return compute().handbrake; },
       get reverse() { return compute().reverse || 0; }, shiftUp: false, shiftDown: false };
   };
-}, [lesson, style, TUNES[attempt++ % TUNES.length]]);
+}, [lesson, style, TUNES[(attempt) % TUNES.length]]);
+/** Installs the driver; again while the game has not read it (a slow start replaces the input). */
+async function drive(lesson, style) {
+  for (let i = 0; i < 8; i++) {
+    await driveOnce(lesson, style);
+    await page.waitForTimeout(2500);
+    const steps = await page.evaluate(() => window.__ctl.steps);
+    if (steps > 0 || await page.evaluate(async () => (await import('/src/game/state.ts')).shared.guide.active)) break;
+  }
+  attempt++;
+}
 async function watch(tag, maxMs = 330000) {
   const t0 = Date.now();
   let last = null, pics = 0;
