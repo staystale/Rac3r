@@ -10,6 +10,7 @@ import { LESSON_BRIEFS } from './lessonbrief.ts';
 import type { Mission } from './types.ts';
 import type { Paint } from '../world/types.ts';
 import type { WeatherMode } from '../world/weather.ts';
+import type { CarLevels } from '../carlevels.ts';
 
 /** What the checklist shows of a lesson: its name and the one line of what to do. */
 export interface AdvancedLesson { id: LessonId; title: string; todo: string }
@@ -21,6 +22,20 @@ export const ADV_LESSONS: AdvancedLesson[] = [
   { id: 'adv3', title: 'DRIFT CONTROL', todo: 'HOLD A SLIDE ROUND THE CONES' },
   { id: 'adv4', title: 'A NIGHT AND WET DRIVE', todo: 'LIGHTS ON, STOP IN YOUR LIGHTS' },
 ];
+
+/** What a lesson's lent car is built with (?advlessons2): its levels and tyre. */
+export interface LentBuild { levels: Partial<CarLevels>; tyre?: string }
+
+// ?advlessons2: the lent cars are quite upgraded and noticeably quick, easy to slide and to hold
+// (owner 12-26). Levels go in through the launch's own `levels` and the tyre through its `tyre`;
+// the lent car is never saved. The DRIFT tyre lets go gently and holds a slide; the engine,
+// suspension and drivetrain levels give the power, the lock and the catch. adv4: levels only.
+export const LENT_BUILD: Record<LessonId, LentBuild> = {
+  adv1: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
+  adv2: { levels: { engine: 8, body: 5, suspension: 6, drivetrain: 6, quality: 8 }, tyre: 'drift' },
+  adv3: { levels: { engine: 8, body: 5, suspension: 7, drivetrain: 7, quality: 8 }, tyre: 'drift' },
+  adv4: { levels: { engine: 5, body: 4, suspension: 5, drivetrain: 4, quality: 8 } },
+};
 
 /** The launch options of each lesson: the hour, and the weather (the pan is wet either way). */
 export const ADV_LAUNCH: Record<LessonId, { time: number; weather: { mode: WeatherMode;

@@ -7,10 +7,10 @@ const { applyTyre } = await import('../../src/cars.ts');
 const { levelMods, levelsOf, faultMods } = await import('../../src/carlevels.ts');
 const { levelSpecOf } = await import('../../src/levelspec.ts');
 const { SURFACES } = await import('../../src/world/surfaces.ts');
-export function gameCar(id) {
+export function gameCar(id, saved, tyreId) {
   const car = makeCar(id);
-  applyTyre(car.spec, '');
-  const levels = levelsOf(id, undefined);
+  applyTyre(car.spec, tyreId || '');
+  const levels = levelsOf(id, saved);
   Object.assign(car.mods, levelMods(id, levels));
   car._massMod0 = car.mods.mass;
   Object.assign(car.mods, faultMods(levels));
