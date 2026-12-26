@@ -9,6 +9,7 @@ import { treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lo
   rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
+import { PASSERS } from './traffic.ts';
 import type { HomeScene } from './scene.ts';
 
 // the island's bays: ten for you from the east (none the neighbours'), four rows
@@ -112,4 +113,5 @@ export const semiScene: HomeScene = {
   view: { x: 0, y: -9, wantW: 76, wantH: 54, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => gridRack(count, RACK_FIRST, 9),
+  traffic: PASSERS.semi,
 };

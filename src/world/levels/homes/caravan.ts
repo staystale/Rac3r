@@ -7,6 +7,7 @@ import { ISLAND_Y, SITE, EXIT, PARK_FLOOR, siteRoad, myPitch, southRowX, northRo
   rackSpots, homeYard } from '../storyhubmap.ts';
 import { hedgeBeds, neighbourBays, parkLamps, parkProps } from '../storyhubdress.ts';
 import type { Barrier, Cover, Paint, Zone } from '../../types.ts';
+import { PASSERS } from './traffic.ts';
 import type { HomeScene } from './scene.ts';
 
 // a pitch's hardstanding: the concrete pad under a neighbour's static (w x h m)
@@ -72,4 +73,5 @@ export const caravanScene: HomeScene = {
   view: { get x() { return myPitch().pad.x + LOOK_EAST_M; }, get y() { return myPitch().pad.y; },
     wantW: WANT_M.w, wantH: WANT_M.h },
   yard: homeYard, isRigInRow: true, rack: rackSpots,
+  traffic: PASSERS.caravan,
 };

@@ -9,6 +9,7 @@ import { treesAt, bayPaint, bayZone, gridRack, lampAt, lorryBayAt, lorryPaint, r
   roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
+import { PASSERS } from './traffic.ts';
 import type { HomeScene } from './scene.ts';
 
 // the parking court's bays: ten for you from the east, two the neighbours', three rows
@@ -32,8 +33,8 @@ const ROOF_OF = (house: number): string => (house % 3 === 1 ? 'slate' : 'tile');
 const KERB_CARS: [number, number, number, string][] = [[-33, -4.2, 0, 'pugoat-306est'],
   [-26, -4.2, 1, 'fjord-fiestah'], [-14, -4.2, 0, 'vaxhaul-vectrah'],
   [-4.5, -4.2, 1, 'renolt-cleo12'], [7, -4.2, 1, 'madza-free'], [19, -4.2, 0, 'fyat-uno11'],
-  [31, -4.2, 1, 'citrone-zx16v'], [-38, 1.25, 1, 'nissun-mikra13'],
-  [-29, 1.25, 0, 'fjord-fokuss'], [-21, 1.25, 1, 'pugoat-106'], [-9, 1.25, 0, 'darcia-sandyro'],
+  [31, -4.2, 1, 'citrone-zx16v'], [-34.5, 1.25, 1, 'nissun-mikra13'],
+  [-27.5, 1.25, 0, 'fjord-fokuss'], [-21, 1.25, 1, 'pugoat-106'], [-9, 1.25, 0, 'darcia-sandyro'],
   [4, 1.25, 1, 'renolt-twingo1']];
 
 /** @returns the eight houses, each with its chimney stack, yours with a dish and a shed */
@@ -143,4 +144,5 @@ export const terraceScene: HomeScene = {
   view: { x: 0, y: 2, wantW: 64, wantH: 50, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => gridRack(count, RACK_FIRST, 8),
+  traffic: PASSERS.terrace,
 };

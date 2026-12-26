@@ -6,6 +6,7 @@
 import { startHome } from '../../../story/homes.ts';
 import type { Yard } from '../../../story/yardpark.ts';
 import type { Bay } from '../../bays.ts';
+import type { HomeTraffic } from './traffic.ts';
 import type { Barrier, Bump, Cover, Paint, Point, Prop, Rect, Zone } from '../../types.ts';
 import { caravanScene } from './caravan.ts';
 import { flatScene } from './flat.ts';
@@ -54,6 +55,8 @@ export interface HomeScene {
   isRigInRow: boolean;
   /** the stacks of a rack of this many sets, m, in rack order */
   rack: (count: number) => Point[];
+  /** who passes on its road (?homepass); none: nobody does */
+  traffic?: HomeTraffic;
 }
 
 /** Every scene, by the HOMES id. */

@@ -8,6 +8,7 @@ import { treesAt, bayPaint, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lo
   rackCage, roundedLoop, yardOfBays } from './parts.ts';
 import type { Bay } from '../../bays.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
+import { PASSERS } from './traffic.ts';
 import type { HomeScene } from './scene.ts';
 
 // the car park's bays: ten for you (east end), three for the neighbours
@@ -112,4 +113,5 @@ export const flatScene: HomeScene = {
   view: { x: 0, y: 5, wantW: 56, wantH: 40, minZoom: 0.2 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => gridRack(count, RACK_FIRST, 5),
+  traffic: PASSERS.flat,
 };

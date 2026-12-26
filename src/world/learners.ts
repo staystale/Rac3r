@@ -25,4 +25,11 @@ export interface Learners {
   selfWakeShare: number;
   // s after one car parks that another parked car wakes: the least and the most
   wakeAfterS: [number, number];
+  // (optional) m a car keeps to the left of the road's middle, in place of the road width's own
+  // (a street with cars parked along both kerbs: 0)
+  keepLeftM?: number;
+  // (optional) the paint a model always wears (a white van), by roster id
+  paintOf?: Record<string, string>;
+  // (optional, read when the traffic starts) true: no learner cars this time
+  off?: boolean;
 }

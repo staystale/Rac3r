@@ -10,6 +10,7 @@ import { lineSteps } from '../tcgeo.ts';
 import { fieldHedgeBeds, fieldTrees, fieldZones } from '../storyhubdress.ts';
 import { FAR_EXIT_X_M, FLOOR_HALF_X_M, FLOOR_HALF_Y_M, PUBLIC } from '../storyhubmap.ts';
 import { FIX } from '../../../core/fixes.ts';
+import { homeLearners } from './traffic.ts';
 import type { Level, Lane } from '../../types.ts';
 import type { HomeScene } from './scene.ts';
 
@@ -74,5 +75,6 @@ export function buildHomeLevel(scene: HomeScene): Level {
       beds: [...scene.hedge(), ...(FIX.flyfields ? [] : fieldHedgeBeds())] },
     spawn: { x: scene.stand.noseX - 3, y: scene.stand.y, heading: 0 },
     ...ground(scene),
+    ...(FIX.homepass && scene.traffic ? { learners: homeLearners(scene.traffic) } : {}),
   };
 }

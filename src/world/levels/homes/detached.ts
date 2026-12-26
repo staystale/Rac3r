@@ -8,6 +8,7 @@ import { SURFACES } from '../../surfaces.ts';
 import { treesAt, bayZone, gridRack, hedgeRing, lampAt, lorryBayAt, lorryPaint, rackCage,
   roundedLoop, yardOfBays } from './parts.ts';
 import type { Barrier, Cover, Paint, Point, Prop, Zone } from '../../types.ts';
+import { PASSERS } from './traffic.ts';
 import type { HomeScene } from './scene.ts';
 
 // the gravel apron's rows: sixteen bays wide, five rows (no lines: it is gravel)
@@ -102,4 +103,5 @@ export const detachedScene: HomeScene = {
   view: { x: 0, y: 0, wantW: 96, wantH: 68, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,
   rack: (count) => gridRack(count, RACK_FIRST, 15),
+  traffic: PASSERS.detached,
 };

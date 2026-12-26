@@ -159,6 +159,36 @@ function joinedToRoad(scene, boxes) {
   return [...joined].map((i) => boxes[i]);
 }
 
+/** The passing traffic: its lane kept clear of what stands, and the lap it makes. */
+function passersCheck(id, scene) {
+  if (!scene.traffic) return;
+  const pts = scene.road.pts(), width = scene.road.widthM;
+  const keep = scene.traffic.keepLeftM ?? Math.max(0, Math.min(2, width / 2 - 1.6));
+  const things = [...scene.props().filter((prop) => footprint(prop) && prop.kind !== 'tree')
+    .map((prop) => footprint(prop)), ...scene.bays().map((bay) => boxOf(bay.x, bay.y, 2.4, 5,
+    bay.heading + Math.PI / 2))];
+  const wide = scene.traffic.carIds.includes('routemonster') ? 1.35 : 1.15;
+  let nearest = Infinity, lap = 0;
+  pts.forEach(([x, y], i) => {
+    const [nextX, nextY] = pts[(i + 1) % pts.length], [prevX, prevY] = pts[(i + pts.length - 1)
+      % pts.length];
+    const headX = nextX - prevX, headY = nextY - prevY, long = Math.hypot(headX, headY) || 1;
+    // (the left of the way it runs, on a screen with y down)
+    const laneX = x + headY / long * keep, laneY = y - headX / long * keep;
+    lap += Math.hypot(nextX - x, nextY - y);
+    for (const box of things) {
+      const gapX = Math.max(box.x0 - laneX, 0, laneX - box.x1);
+      const gapY = Math.max(box.y0 - laneY, 0, laneY - box.y1);
+      nearest = Math.min(nearest, Math.hypot(gapX, gapY));
+    }
+  });
+  console.log(`   passing: lap ${lap.toFixed(0)} m = ${(lap / 13.4).toFixed(0)} to ${(lap / 8.9).toFixed(0)} s,`
+    + ` the lane keeps ${keep} m left, the nearest thing is ${nearest.toFixed(2)} m from its middle`);
+  check(id + ': a passing car (half width ' + wide + ' m) clears everything that stands',
+    nearest > wide + 0.1);
+}
+
+for (const id of IDS) passersCheck(id, sceneOf(id));
 for (const id of IDS.filter((each) => each !== 'caravan')) {
   const scene = sceneOf(id), yard = scene.yard(), boxes = hardBoxes(scene);
   const joined = joinedToRoad(scene, boxes);

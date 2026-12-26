@@ -44,6 +44,8 @@ export interface RoadInfo {
   isOneWay: boolean;
   // a roundabout (a small closed lane)
   isRound: boolean;
+  // m a car keeps to the left of this road's middle, when the level says so (Learners.keepLeftM)
+  keepM?: number;
 }
 
 /** The road graph of a level. */
@@ -116,7 +118,7 @@ function centresOf(level: Level): Centre[] {
     const pts = sub.pts.map((point): Point => [point.x, point.y]);
     pts.push(pts[0]);
     out.push({ pts: subdivide(pts), info: { width: sub.width, isRing: true, isLoop: true,
-      isOneWay: true, isRound: false } });
+      isOneWay: true, isRound: false, keepM: level.learners?.keepLeftM } });
   }
   return out;
 }
@@ -134,7 +136,7 @@ function addRoad(nodes: RoadNode[], centre: Centre, road: number):
   // (a closed road's last point is its first: not made twice)
   const count = centre.pts.length - (info.isLoop ? 1 : 0);
   // (the left lane of a roundabout too, the outer one of a clockwise circle)
-  const off = keepLeftM(info.width);
+  const off = info.keepM ?? keepLeftM(info.width);
   for (let i = 0; i < count; i++) {
     nodes.push({ x: centre.pts[i][0], y: centre.pts[i][1], off, road, out: [] });
   }

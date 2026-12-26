@@ -614,6 +614,11 @@ export const FIX = {
   // yard, tyre rack, lorry bay - in place of the caravan park, to look at; buying and moving
   // home are not built. Off (or any other word), the caravan park
   homeshow: atLoad('storyhub') && atLoad('story') ? wordAtLoad('homeshow') : '',
+  // ?homepass=1 (needs ?storyhub=1): an occasional car passes your home on its road - a tired
+  // hatch at the flat, an estate on the terrace street, a family car at the semi, a newer saloon at
+  // the detached - the game's own roaming traffic (ai/trafficRoam.ts) with one car on the home's
+  // road; fewer at night. Off, the road is empty
+  homepass: atLoad('homepass') && atLoad('storyhub') && atLoad('story'),
   // ?homeclock=1 (owner 12-24, time should pass at home): the game clock runs on the Story home
   // screens too, at the same rate (1 game day = 1 real hour) and with the same saves; the main
   // menu, Test mode and the settings stay frozen (game/loop.ts); off, it runs only in an event
