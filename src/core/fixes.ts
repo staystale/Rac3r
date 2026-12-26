@@ -368,7 +368,7 @@ export const FIX = {
   eventmix: atLoad('eventmix') && atLoad('careerramp'),
   // ?frontrunners=1 (needs ?careerramp; Story EVENTS only; owner 12-26 "the start of the story you
   // should struggle to win"): about 1 in 5 of an event's field are FRONT RUNNERS from rep 0 - the
-  // quicker models of the pool at the event's rivals' top ENGINE and BODY, driven at the chosen
+  // quicker models of the pool at the event's ENGINE and BODY limit, driven at the chosen
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),

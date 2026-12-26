@@ -273,6 +273,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'after a failed lap. Gone after a read.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
+  { id: 'frontrunners', added: '2026-12-26', name: 'A harder start (?frontrunners=1)',
+    where: 'Story link, a fresh story: any race in EVENTS',
+    try: 'A few rivals round you on the grid are quick, in cars at the event\'s limit. In a '
+      + 'standard car: can you win? Is a podium and its money there to take? Come back upgraded.',
+    wrong: 'An easy win in a standard car, no chance of any money, the same rival too quick to '
+      + 'follow for a whole race, a rival that drives into you.' },
   { id: 'trophyset', added: '2026-12-25', name: 'A trophy per event, the diamond (?trophyset=1)',
     where: 'Story link + &trophyset=1: EVENTS rows and cards; SETTINGS > ACCOLADES',
     try: 'Every event has its own trophy (3rd worn, 2nd tidy, 1st shiny, glints). A series\' '
