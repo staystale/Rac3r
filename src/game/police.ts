@@ -14,7 +14,9 @@ import { PHYSICS_STEP_SECONDS } from '../vehicle.ts';
 import { LEVEL } from '../world/state.ts';
 import { doReset } from './session.ts';
 import { FIX } from '../core/fixes.ts';
-import { endStoryRunAs, noteStoryFine, storyBustFine } from '../story/storyrun.ts';
+import {
+  endStoryRunAs, letOffStoryRun, noteStoryFine, storyBustFine,
+} from '../story/storyrun.ts';
 import { game, hwFlow, hwLevel } from './state.ts';
 import type { AiEntry } from './state.ts';
 import type { TrafficCar } from '../ai/types.ts';
@@ -124,12 +126,13 @@ function holdAI(entry: AiEntry) {
 }
 
 /**
- * BUSTED: the card and the fine, your chasers gone, your heat cleared, a normal reset.
+ * BUSTED: the card and the fine, your chasers gone, your heat cleared, a normal reset. The first
+ * time a Story career is ever caught it is let off: the card says so, no fine, the run goes on.
  * @param stars the heat when you were caught, 1-3
  */
 function bustPlayer(stars: number) {
-  const fine = storyBustFine(stars);
-  game.busted = { at: performance.now(), stars, fine, charged: !game.testMode };
+  const isLetOff = letOffStoryRun(), fine = isLetOff ? 0 : storyBustFine(stars);
+  game.busted = { at: performance.now(), stars, fine, charged: !game.testMode, isLetOff };
   game.bustCount = (game.bustCount || 0) + 1;
   game.bustFines = (game.bustFines || 0) + fine;
   game.traffic.clearPolice(game.car);
@@ -137,7 +140,7 @@ function bustPlayer(stars: number) {
   // (the card is the news: a notice from before the reset - BACK TO THE ROAD, pushed off it -
   // would stay up 2.2 s over the reset car)
   game.notice = null;
-  if (FIX.storycosts && hwFlow()?.state === 'racing') endRunBusted(stars, fine);
+  if (!isLetOff && FIX.storycosts && hwFlow()?.state === 'racing') endRunBusted(stars, fine);
   else doReset();
 }
 

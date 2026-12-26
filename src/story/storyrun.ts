@@ -8,6 +8,7 @@ import { payRun } from './highwayrun.ts';
 import { FIX } from '../core/fixes.ts';
 import {
   BUST_FINE, acceptRun, bustFineAt, endOf, newLedger, noteDamage, noteFine, settlementOf,
+  takeLetOff,
 } from './runcosts.ts';
 import { isStreet } from './streetrace.ts';
 import type { Fine, RunEnd, RunLedger, Settlement } from './runcosts.ts';
@@ -127,6 +128,17 @@ export function noteStoryDamage(damage: DamageRead): void {
 export function storyBustFine(stars: number): number {
   const save = current ? storyStore().save : null;
   return save ? bustFineAt(stars, save.rep) : BUST_FINE[Math.max(1, Math.min(3, stars)) - 1];
+}
+
+/**
+ * The police let a Story run off, once in a career (story/runcosts.ts takeLetOff).
+ * @returns true when this bust is the one let off
+ */
+export function letOffStoryRun(): boolean {
+  const save = storyStore().save;
+  if (!FIX.storycosts || !current || current.ended || !save || !takeLetOff(save)) return false;
+  autoSave();
+  return true;
 }
 
 /**

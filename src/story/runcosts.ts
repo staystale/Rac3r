@@ -49,6 +49,20 @@ export function bustFineAt(stars: number, rep: number): number {
   return Math.round(full * share / BUST_ROUND) * BUST_ROUND;
 }
 
+/** The mark in save.done that the police have let this career off once (?firstrun). */
+export const LET_OFF_ID = 'cop-letoff';
+
+/**
+ * The first time a career is ever caught, the police let it off with a warning: marks it used.
+ * @param save the save, changed in place
+ * @returns true the once: no fine, no rep lost, the run goes on
+ */
+export function takeLetOff(save: StorySave): boolean {
+  if (!FIX.firstrun || save.done.includes(LET_OFF_ID)) return false;
+  save.done.push(LET_OFF_ID);
+  return true;
+}
+
 /** How a run ended: over the line, busted, or crashed out (the clock or the getaway). */
 export type RunEnd = 'finish' | 'busted' | 'crashout';
 

@@ -103,4 +103,9 @@ for (const [name, make] of Object.entries(olds)) {
   check('loans: an old save keeps them, ' + name, B.isLoanOpen(save));
 }
 
+// the police let a career off once, ever
+const warned = fresh();
+check('police: let off the first time only', K.takeLetOff(warned) && !K.takeLetOff(warned)
+  && !K.takeLetOff(warned));
+
 process.exit(failed ? 1 : 0);
