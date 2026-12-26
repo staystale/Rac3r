@@ -30,13 +30,28 @@ const CHANGES: Record<string, Change> = {
   'drift': { price: 300, wearK: 0.6 },
 };
 
+// ?tyreladder: every step up in price grips more in the dry AND lasts longer (wearK: 1.8 wears 1.8
+// times as fast as the Road Sport). The other road tyres (semi-slick, race, wets) stay as they are
+const LADDER: Record<string, Change> = {
+  'pre-spun': { wearK: 1.8 },
+  'wl-thrifty': { tarmac: 1.03, wearK: 1.6 },
+  'all-season': { tarmac: 1.06, wearK: 1.3 },
+  'hk-ventoos': { tarmac: 1.09, wearK: 1.1 },
+  'road-sport': { tarmac: 1.12, wearK: 1 },
+  'yk-asport': { tarmac: 1.16, wearK: 0.85 },
+  'ms-sporty': { tarmac: 1.21, wet: 1.06, wearK: 0.7 },
+};
+
+/** How fast a road car's Pre-Spun set wears (it is fitted as no tyre at all: cars.ts applyTyre). */
+export const STOCK_WEAR = FIX.tyreladder ? LADDER['pre-spun'].wearK! : 1;
+
 /**
  * Applies the balance to the tyre table.
  * @param tyres the tyre table, changed in place
  */
 export function applyTyreBalance(tyres: Tyre[]): void {
   for (const tyre of tyres) {
-    const change = CHANGES[tyre.id];
+    const change = (FIX.tyreladder && LADDER[tyre.id]) || CHANGES[tyre.id];
     if (!change) continue;
     if (change.tarmac !== undefined) tyre.grip.tarmac = change.tarmac;
     if (change.wet !== undefined) tyre.grip.wet = change.wet;

@@ -12,8 +12,9 @@ import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { showPlaces } from './storyplaces.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { addCarTaps, followView, placeCarTaps, placeGroupTap, placeTap } from
-  './homecartaps.ts';
+import { addCarTaps, addHouseTap, followView, placeCarTaps, placeGroupTap, placeHouseTap,
+  placeTap } from './homecartaps.ts';
+import { showTrophyRoom } from './trophyroom.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { allStackRings, carOutline } from './tyremiddle.ts';
 import { showTyreScreen } from './tyrescreen.ts';
@@ -156,7 +157,7 @@ function addCaption(menu: Menu): HTMLElement {
  */
 function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   hint: HTMLElement | null; tap: HTMLElement; carTaps: HTMLElement[];
-  stack: { zone: HTMLElement; count: number } | null }): void {
+  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null }): void {
   const size = menu.api.hub!.size(), landscape = size.w > size.h, STRIP_PX = stripHeight(landscape);
   // (laid out, not drawn: a piece waiting off the screen to rock in is measured in its place)
   const box = { right: pieces.menuBox.offsetLeft + pieces.menuBox.offsetWidth,
@@ -178,6 +179,10 @@ function fit(menu: Menu, pieces: { menuBox: HTMLElement; cap: HTMLElement;
   const hub = menu.api.hub!, spot = shownCar() ? hub.vehicleAt() : middle;
   placeTap(pieces.tap, spot, TAP_CAR);
   placeCarTaps(menu, pieces.carTaps);
+  if (pieces.house) {
+    placeHouseTap(menu, pieces.house);
+    pieces.house.hidden = pieces.house.hidden || overlapsBox(pieces.house, pieces.menuBox);
+  }
   if (pieces.stack) {
     placeGroupTap(menu, pieces.stack.zone, pieces.stack.count);
     pieces.stack.zone.hidden = pieces.stack.zone.hidden
@@ -291,8 +296,10 @@ function renderHome(menu: Menu): void {
   const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: ' + buyWords,
     'hhint');
   const taps = addHomeTaps(menu, { garage, shop, hasCar: !!car, menuBox });
+  const house = FIX.trophyhome && FIX.trophyset ? addHouseTap(menu, () => showTrophyRoom(menu,
+    () => renderHome(menu))) : null;
   const tap = taps.tap, carTaps = taps.carTaps;
-  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack };
+  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack, house };
   // (after the layout: the boxes are measured, again whenever the camera moves - the view eases
   // back from the garage after this screen is up - and again when the screen turns)
   followView(menu, menuBox, () => fit(menu, pieces));

@@ -9,6 +9,8 @@ import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
 import { HOMES, nextHome } from '../story/homes.ts';
 import { addStrip, pounds } from './storystrip.ts';
+import { showAccoladeGrid } from './accoladegrid.ts';
+import { showSettings } from './settings.ts';
 import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
 import { EVENT_GROUP_NAMES, addEventCards, addTrackDayRow } from './storyevents.ts';
@@ -59,6 +61,18 @@ export function rowButton(menu: Menu, parent: HTMLElement, name: string, note: s
   addElement(text, 'span', note, 'k');
   button.insertBefore(text, button.firstChild);
   return button;
+}
+
+/**
+ * ?trophyhome: the ACCOLADES and SETTINGS rows of MORE, both coming back to MORE.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param again shows MORE again
+ */
+function addMoreRows(menu: Menu, panel: HTMLElement, again: () => void): void {
+  rowButton(menu, panel, 'ACCOLADES', 'EVERYTHING YOU HAVE WON', () => showAccoladeGrid(menu,
+    again));
+  rowButton(menu, panel, 'SETTINGS', 'NAME · STEERING · SOUND', () => showSettings(menu, again));
 }
 
 /**
@@ -239,8 +253,11 @@ export function showNext(menu: Menu, title: string, note: string, ways: HomeWays
  */
 export function showMore(menu: Menu, ways: HomeWays): void {
   const panel = pane(menu);
+  // (?trophyhome: two more rows; on a screen on its side CSS lays them two across, so MORE fits)
+  if (FIX.trophyhome && FIX.trophyset) panel.classList.add('hmore');
   addElement(panel, 'h2', 'MORE');
   rowButton(menu, panel, 'HOMES', 'YOUR HOME GROWS WITH YOUR REP', () => showHomes(menu, ways));
+  if (FIX.trophyhome && FIX.trophyset) addMoreRows(menu, panel, () => showMore(menu, ways));
   rowButton(menu, panel, 'SAVE CODE', 'COPY OR PASTE YOUR SAVE', ways.code);
   rowButton(menu, panel, 'RESTART STORY', 'ONLY THE LICENCES STAY', ways.restart);
   addButton(menu, panel, '◀ BACK', ways.home);

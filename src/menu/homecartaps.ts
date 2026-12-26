@@ -4,7 +4,7 @@
 import { addButton } from './widgets.ts';
 import { homeLineup } from './storycars.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
-import { rackSpots } from '../world/levels/storyhubmap.ts';
+import { STATIC, myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
 import type { Menu } from '../menu.ts';
 
 // px: the least a parked car's tap is, along the car, and across it where no car is beside it
@@ -130,4 +130,28 @@ export function placeGroupTap(menu: Menu, zone: HTMLElement, count: number): voi
   const bottom = Math.max(...spots.map((spot) => spot.y)) + radius;
   placeTap(zone, { x: (left + right) / 2, y: (top + bottom) / 2 },
     { w: Math.max(GROUP_TOUCH_PX, right - left), h: Math.max(GROUP_TOUCH_PX, bottom - top) });
+}
+
+/**
+ * ?trophyhome: a tap over your house, which opens the trophy room.
+ * @param menu the menu context
+ * @param open what a tap does
+ * @returns the zone
+ */
+export function addHouseTap(menu: Menu, open: () => void): HTMLElement {
+  const house = addButton(menu, menu.root, '', open, 'htap');
+  house.setAttribute('aria-label', 'Trophy room');
+  return house;
+}
+
+/**
+ * Lays the house tap over the house's footprint (at least the touch size each way).
+ * @param menu the menu context
+ * @param house the zone
+ */
+export function placeHouseTap(menu: Menu, house: HTMLElement): void {
+  const hub = menu.api.hub!, home = myPitch().caravan;
+  const spot = hub.screenAt(home.x, home.y), metre = hub.screenAt(1, 0).x - hub.screenAt(0, 0).x;
+  placeTap(house, spot, { w: Math.max(TOUCH_PX, STATIC.long * metre),
+    h: Math.max(TOUCH_PX, STATIC.wide * metre) });
 }

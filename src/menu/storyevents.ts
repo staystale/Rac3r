@@ -20,6 +20,7 @@ import { addEventTrophy } from './trophy.ts';
 import { carToDrive } from './storyhwrun.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
+import { isTrophyHome } from './trophyhome.ts';
 import { showSeriesCard, suitableCars } from './eventcard.ts';
 import { showTrackDay } from './trackday.ts';
 import { LEVELS } from '../world/levels/index.ts';
@@ -292,7 +293,9 @@ function afterRound(menu: Menu, event: StoryEvent, home: () => void): boolean {
   if (!save || !record) return false;
   if (isSeasonDone(record, event)) {
     // (the series' trophy is presented first; ?trophyset)
-    presentSeasonEnd(menu, event.id, () => showFinalCard(menu, event, record, home));
+    // (?trophyhome showed it at ACCEPT already)
+    const final = () => showFinalCard(menu, event, record, home);
+    if (isTrophyHome()) final(); else presentSeasonEnd(menu, event.id, final);
     return true;
   }
   const series = activeSeries(save);

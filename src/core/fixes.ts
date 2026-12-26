@@ -723,6 +723,9 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?tyreladder=1 (owner 12-26; needs ?tyrebalance): the seven plain road tyres grip more and
+  // last longer with every step up in price, the 30 pound set too; off, ?tyrebalance's table
+  tyreladder: atLoad('tyreladder'),
   // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
   // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
   // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
@@ -739,6 +742,10 @@ export const FIX = {
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in
   // SETTINGS > ACCOLADES (menu/trophyset.ts, trophyart.ts, trophycabinet.ts); off, the one cup
   trophyset: atLoad('trophyset'),
+  // ?trophyhome=1 (owner 12-26; with ?trophyset=1 and the Story hub): a new best is presented at
+  // the last round's ACCEPT, before the trip home; ACCOLADES is a trophy room of your home (MORE,
+  // a tap on the house); menu/trophyhome.ts, trophyroom.ts, accoladegrid.ts; off, as before
+  trophyhome: atLoad('trophyhome'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
   // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
   // classes and the tow table are as before

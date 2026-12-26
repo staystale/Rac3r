@@ -31,7 +31,9 @@ const check = (name, ok) => {
 
 /** Taps the button with these words and lets the screen settle. */
 async function tap(page, words) {
-  await page.locator('#menu button', { hasText: words }).first().click({ timeout: 60000,
+  // (a place with its sponsor board has its name in the label, not in text)
+  await page.locator('#menu button', { hasText: words }).or(page.getByRole('button',
+    { name: words })).first().click({ timeout: 60000,
     noWaitAfter: true });
   await page.waitForTimeout(900);
 }
@@ -145,13 +147,8 @@ for (const [place, name] of [[/ONE CAREFUL OWNER/, 'ron'], [/DAVE KNOWS/, 'dave'
 if (walk) {
   const kinds = [['FLOGGER', 'flogger'], ['DAVE KNOWS', 'dave'], ['USED FJORDS', 'fjord'], ['USED VAXHAULS', 'vaxhaul'],
     ['USED CITRONES', 'citrone'],
-    ['ARNOLD CLUNK', 'clunk'], ['PISSTONHEADS', 'pistons'], ['BRAND NEW CITRONES', 'citrone']];
+    ['ARNOLD CLUNK', 'clunk'], ['PISSTONHEADS', 'pistons']];
   for (const [place, name] of kinds) {
-    if (name === 'citrone') {
-      const row = page.locator('#menu button', { hasText: place }).first();
-      check('citrone: greyed, no new cars', await row.isDisabled());
-      continue;
-    }
     await visit(page, new RegExp(place), name);
     if (name === 'dave') {
       await tap(page, /^SAVE$/);
