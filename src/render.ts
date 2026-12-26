@@ -445,7 +445,9 @@ function warmGpuShade(ctx: RenderCtx, car: CamCar) {
  */
 function isGpuShadeOn(ctx: RenderCtx) {
   const { fly, lift } = ctx.camState;
-  return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER);
+  // (a Story fly over the fields with ?flysharp keeps the shading and the field on its ground)
+  const isKept = !!lift?.isShaded;
+  return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER && !isKept);
 }
 
 /**

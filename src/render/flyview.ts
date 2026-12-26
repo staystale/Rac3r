@@ -6,6 +6,7 @@
 // of the land and copied, so a strip is what the live game shows there.
 import { startOverviewJob, paintNextBand } from './overviewjob.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { FIX } from '../core/fixes.ts';
 import type { OverviewJob, PaintBand } from './overviewjob.ts';
 import type { Cam, CamState, Overview, RenderGame, View } from './types.ts';
 
@@ -140,6 +141,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
       lift.y = blend.south;
       lift.zoom = place.zoom;
       lift.ov = sheets;
+      lift.isShaded = FIX.flysharp;
     },
     /**
      * Paints a strip: a frame of the game at a place, copied.
@@ -151,7 +153,7 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
     paintStrip(game: RenderGame, place: FlyPlace, sheet: Overview,
       target: HTMLCanvasElement): void {
       const kept = camState.lift, { canvas, gpu, state } = ctx;
-      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet,
+      camState.lift = { x: 0, y: 0, zoom: place.zoom, ov: sheet, isShaded: FIX.flysharp,
         hold: { x: place.x, y: place.y, shareX: 0, shareY: 0 } };
       state.isStrip = true;
       try {

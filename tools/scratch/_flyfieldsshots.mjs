@@ -153,7 +153,8 @@ function arm() {
     const sky = window.__game.weather, dark = window.__game.daylight;
     if (phase) kept.rows.push([now, phase, stats.metres, stats.y, renderer.drawnZoom,
       stats.isCovered ? 1 : 0, +sky.rain.toFixed(3), +sky.snow.toFixed(3),
-      +sky.wetness.toFixed(3), +dark.darkness.toFixed(3), window.__game.level.id]);
+      +sky.wetness.toFixed(3), +dark.darkness.toFixed(3), window.__game.level.id,
+      renderer.shadeStats.chunks, +renderer.shadeStats.ms.toFixed(1)]);
     requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);

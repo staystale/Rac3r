@@ -19,6 +19,7 @@ import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
 import { createFieldLayer } from './fieldlayer.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
 import { climbLeg, denseZone } from './flydense.ts';
+import { applySky, blendSky, homeSky, readSky } from './flysky.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 import { game, shared } from './state.ts';
 import type { Land, LandLine } from '../world/countryside.ts';
@@ -27,6 +28,7 @@ import type { StripSize } from '../render/flyview.ts';
 import type { FieldLayer } from './fieldlayer.ts';
 import type { FieldPath } from './fieldpath.ts';
 import type { DenseLeg, DenseLook } from './flydense.ts';
+import type { Sky } from './flysky.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
@@ -131,6 +133,8 @@ interface Trip {
   isPrepLeft: boolean;
   /** which leg the denser sheet was started for ('' none yet) */
   denseKind: '' | 'climb' | 'landing';
+  /** ?flysharp, the way to the home: the sky left and the home's (null: not moved) */
+  sky: { from: Sky; to: Sky } | null;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
   oldReach: number;
   /** m along the trip where the two lands meet */
@@ -167,16 +171,18 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
   const path = createFieldPath(flyView, size, plan.way);
   trip = { plan, size, path, arrived, speed, from, firstStrip: 0, nextStrip: 0,
     isAimed: false,
-    layer: createFieldLayer({ size, way: plan.way, speed }, flyView), phase: 'ready', rock: null,
+    layer: createFieldLayer({ size, way: plan.way, speed, isSharp: FIX.flysharp }, flyView), phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
-    denseKind: '',
+    denseKind: '', sky: null,
     oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
     stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0, mostStripMb: 0, mostSheetMb: 0,
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
     phase: 'ready' });
+  const home = plan.way > 0 ? homeSky() : null;
+  if (home) trip.sky = { from: readSky(), to: home };
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
@@ -206,6 +212,7 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   if (!one) return false;
   one.rock = rock;
   one.plain = plain;
+  if (one.sky) applySky(one.sky.to);
   shared.flyHold = true;
   if (one.isBroken || !isCountryOn() || !shared.renderer.flyView.canPaint()) {
     breakOff(one);
@@ -309,9 +316,25 @@ function step(now: number): void {
   else if (one.phase === 'landing') stepLanding(one);
   else stepCovered(one, dt);
   if (trip !== one) return;
+  stepSky(one);
   note(one);
   if (!shared.flyCovers) one.path.dropBehind(one.metres);
   pumpSoon(one);
+}
+
+/**
+ * ?flysharp, the way to the home: the weather moves from the level left to the home's by the
+ * trip's progress (all of it by the earliest metres the level can be changed at), and is the
+ * home's from then on.
+ * @param one the trip
+ */
+function stepSky(one: Trip): void {
+  // (after the level is changed the home's own weather goes on from the sky it was given)
+  if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
+  const { from, to } = one.sky;
+  const end = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
+  const metres = one.phase === 'ready' ? 0 : one.metres;
+  applySky(blendSky(from, to, smooth(Math.min(1, metres / end))));
 }
 
 /** Writes where the camera is, for the tools. */
