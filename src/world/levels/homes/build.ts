@@ -17,7 +17,8 @@ import type { HomeScene } from './scene.ts';
 export const HOME_NAME = 'HOME';
 
 // the props that are solid blocks (crashes, the AI and the walls read them so)
-const SOLID_KINDS = new Set(['static', 'flats', 'binstore']);
+const SOLID_KINDS = new Set(['static', 'flats', 'binstore', 'house', 'shed', 'greenhouse', 'keep',
+  'roundtower', 'stonewall', 'pillar', 'portico', 'fountain']);
 
 /**
  * The roads other than the home's own: the exit and (not with ?flyfields) the public road.
