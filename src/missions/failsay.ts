@@ -37,7 +37,7 @@ export const TEACHER_FAILS: FailWords = {
 /** The examiner's lines, by the rule that ended the test. */
 export const EXAMINER_FAILS: FailWords = {
   contact: ['YOU HIT SOMETHING. THAT IS A FAIL.', 'THE CAR HIT SOMETHING. THE TEST IS FAILED.'],
-  cones: ['YOU KNOCKED A CONE. THAT IS A FAIL.', 'A CONE WAS KNOCKED. THE TEST IS FAILED.'],
+  cones: ['YOU KNOCKED A CONE. THAT IS A FAIL.', 'YOU KNOCKED OVER A CONE. THE TEST IS FAILED.'],
   reset: ['YOU USED RESET. THAT IS A FAIL.', 'RESET WAS USED. THE TEST IS FAILED.'],
   speed: ['YOU EXCEEDED 35 MPH. THAT IS A FAIL.',
     'YOUR SPEED WAS OVER 35 MPH. THE TEST IS FAILED.'],
