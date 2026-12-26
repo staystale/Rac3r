@@ -3,7 +3,7 @@
 // moment of a 1st, a 3rd and a diamond, and the frame cost of the full set at home against the
 // switch off. Pictures in tools/scratch/trophyhomepics/.
 //   RAC3R_QUERY=trophyset=1,trophyhome=1 CHECK_PORT=8194 node tools/scratch/_trophyhomepics.mjs
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 for (const pair of ('trophyset=1,trophyhome=1,storyevents=1').split(',')) {
   const [name, value] = pair.split('=');
@@ -120,6 +120,8 @@ if (want('compare')) for (const count of [0, FULL]) {
     shots.push(await page.screenshot({ clip: { x: 0, y: 70, width: 390, height: 330 } }));
     await context.close();
   }
+  writeFileSync(OUT + 'compare-' + count + '-off.png', shots[0]);
+  writeFileSync(OUT + 'compare-' + count + '-on.png', shots[2]);
   const judge = await browser.newContext({ viewport: UP });
   const page = await judge.newPage();
   console.log('PIXELS (' + count + ' trophies) 1st off against 2nd off:', JSON.stringify(await diffOf(page, shots[0], shots[1])));
