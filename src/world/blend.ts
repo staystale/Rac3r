@@ -212,7 +212,8 @@ function zoneEdges(z: Zone): number[][] {
 function addZoneEdgePatches(out: Patch[], rng: Rng, level: Level): void {
   const subtrack = level.subtrack;
   for (const z of level.zones) {
-    if (z.boxed || z.rounded) continue;
+    if (z.boxed || z.rounded || z.wear === 0) continue;
+    // (a zone kept up scatters less: its wear is the share of its edge that does)
     for (const [edgeX, edgeY, tanX, tanY, nx, ny, len] of zoneEdges(z)) {
       for (let along = 0.5; along < len; along += 1) {
         const baseX = edgeX + tanX * along, baseY = edgeY + tanY * along;
@@ -222,7 +223,7 @@ function addZoneEdgePatches(out: Patch[], rng: Rng, level: Level): void {
         if (outer === z.surface || outer.id === 'kerb') continue;
         const sides: [number, Surface][] = [[1, z.surface], [-1, outer]];
         for (const [sign, surf] of sides) {
-          if (rng() > 0.6) continue;
+          if (rng() > 0.6 * (z.wear === undefined ? 1 : z.wear)) continue;
           const offset = sign * (0.3 + tri(rng) * BLEND_W);
           const x = baseX + nx * offset, y = baseY + ny * offset;
           if (isBlendOnRoad(subtrack, x, y, 1.5) || isBlendInPad(level, x, y)) continue;
@@ -447,6 +448,21 @@ function isNearKeepOut(rects: KeepOut[], x: number, y: number, pad: number): boo
   return rects.some((z) =>
     Math.abs(x - z.x) < z.w / 2 + pad && Math.abs(y - z.y) < z.h / 2 + pad);
 }
+/**
+ * Whether a spot's inclusion is dropped because the ground there is kept up: it lies in a zone
+ * with Zone.wear below 1 (the first zone to hold the spot rules, as zones do) and the roll is
+ * over that wear.
+ * @param kept the zones with a wear below 1
+ * @param rng the wear's random source
+ * @param x world x
+ * @param y world y
+ * @returns true when the inclusion is not laid
+ */
+function isLetGo(kept: Zone[], rng: Rng, x: number, y: number): boolean {
+  const zone = kept.find((each) => Math.abs(x - each.x) < each.w / 2
+    && Math.abs(y - each.y) < each.h / 2);
+  return !!zone && rng() >= (zone.wear ?? 1);
+}
 export function buildInclusions(level: Level, rng: Rng): Inclusions {
   const patches: Patch[] = [], covers: InclusionCover[] = [];
   // ENDLESS levels (the highway, 100 km a side): the FLOOR-wide 6 m scan below is ~1e9 cells there
@@ -474,6 +490,9 @@ export function buildInclusions(level: Level, rng: Rng): Inclusions {
   const yFrom = Math.max(-lim, -(-FY0 - KERB_W - 2)), yTo = Math.min(lim, FY1 - KERB_W - 2);
   const found: Inclusions = { patches, covers }, scan = { cellArea, refArea, patchArea };
   const tufts: Patch[] = [], tuftRng = seededRng(level.id + ':tuft');
+  // the zones kept up (Zone.wear below 1): what grows on them is thinned by their own stream
+  const kept = (level.zones || []).filter((zone) => zone.wear !== undefined && zone.wear < 1);
+  const wearRng = seededRng(level.id + ':wear');
   // short grass's extra dirt patches, on their own stream
   const dirtRng = seededRng(level.id + ':shortdirt');
   const tuftScale = INCL_RATE * cellArea / refArea;
@@ -483,6 +502,7 @@ export function buildInclusions(level: Level, rng: Rng): Inclusions {
     if (isNearKeepOut(authored, patchX, patchY, 4)) continue;
     const base = zoneAt(patchX, patchY);
     if (!base) continue;
+    if (kept.length && isLetGo(kept, wearRng, patchX, patchY)) continue;
     const fleck = layInclusion(found, rng, base.id, patchX, patchY, scan);
     addCellTufts(tufts, tuftRng,
       { groundId: base.id, x: patchX, y: patchY, scale: tuftScale, fleck });

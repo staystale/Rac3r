@@ -68,11 +68,12 @@ function parkland(): Prop[] {
 /** @returns the zones: the courtyard's flags, the gravel apron, the lorry bay and the bailey */
 function zones(): Zone[] {
   return [
-    { x: 0, y: -27, w: 66, h: 52, surface: SURFACES.concrete },
-    { x: 0, y: 9, w: 14, h: 4, surface: SURFACES.concrete },
-    bayZone(BAYS, 2, SURFACES.gravel),
-    { x: 50.5, y: 14.5, w: 26, h: 6.2, surface: SURFACES.gravel },
-    { x: -55.9, y: 26.2, w: 28, h: 20, surface: SURFACES.gravel },
+    { x: 0, y: -27, w: 66, h: 52, surface: SURFACES.concrete, wear: 0 },
+    { x: 0, y: 9, w: 14, h: 4, surface: SURFACES.concrete, wear: 0 },
+    bayZone(BAYS, 2, SURFACES.gravel, 0),
+    { x: 53, y: 14.5, w: 33, h: 6.2, surface: SURFACES.gravel, wear: 0 },
+    { x: -55.9, y: 26.2, w: 28, h: 20, surface: SURFACES.gravel, wear: 0 },
+    { x: 0, y: 46, w: 8, h: 6, surface: SURFACES.gravel, wear: 0 },
   ];
 }
 
@@ -103,7 +104,7 @@ function lamps(): Prop[] {
 function trees(): Prop[] {
   const near: Point[] = [];
   for (let y = -60; y <= -10; y += 10) for (const x of [-62, -56]) near.push([x, y]);
-  for (let y = 26; y <= 46; y += 12) near.push([-40.5, y], [41, y]);
+  near.push([-40.5, 44], [41, 44]);
   for (let y = -66; y <= 0; y += 22) {
     near.push([-66, y + 4]);
     if (y !== -44) near.push([66, y]);

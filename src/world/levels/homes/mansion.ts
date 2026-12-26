@@ -39,8 +39,7 @@ function house(): Prop[] {
 /** @returns the grounds: the fountain, formal beds, the gate pillars, stone urns */
 function grounds(): Prop[] {
   const beds: Prop[] = [-1, 1].flatMap((side, i): Prop[] => [
-    { kind: 'flowerbed', x: side * 20, y: -26, w: 8, h: 2.4, seed: 30 + i },
-    { kind: 'flowerbed', x: side * 20, y: -10, w: 8, h: 2.4, seed: 32 + i },
+    { kind: 'flowerbed', x: side * 30, y: -3.05, w: 8, h: 2.4, seed: 30 + i },
     { kind: 'flowerbed', x: side * 8, y: -33, w: 4, h: 1.6, seed: 34 + i }]);
   return [{ kind: 'fountain', x: 0, y: -14, s: 14, w: 14, h: 14 }, ...beds,
     { kind: 'pillar', x: 58, y: -17.8, s: 1.7, w: 1.7, h: 1.7 },
@@ -51,14 +50,18 @@ function grounds(): Prop[] {
 /** @returns the zones: the drive, the forecourt, the lawn stripes, the yards */
 function zones(): Zone[] {
   const stripes: Zone[] = [-1, 1].flatMap((side) => Array.from({ length: 6 }, (unused, i): Zone =>
-    ({ x: side * (19.5 + i * 4), y: -7.25, w: 4, h: 18.5,
+    ({ x: side * (20 + i * 4), y: -3.05, w: 4, h: 12.9,
       surface: i % 2 ? SURFACES.grass : SURFACES.grassShort })));
+  // (pale stone setts, kept clean: the salt crust's look)
+  const stone = SURFACES.salt;
   return [
-    bayZone(BAYS, 2, SURFACES.concrete),
-    { x: 0, y: -30, w: 70, h: 14, surface: SURFACES.concrete },
-    { x: 0, y: -33, w: 11, h: 8, surface: SURFACES.concrete },
-    { x: -52.5, y: -23, w: 20, h: 20, surface: SURFACES.concrete },
-    { x: 46.5, y: -22, w: 27, h: 6.2, surface: SURFACES.concrete },
+    bayZone(BAYS, 2, stone, 0),
+    { x: 0, y: 3.4, w: 12, h: 4.6, surface: stone, wear: 0 },
+    { x: 0, y: -30, w: 70, h: 14, surface: SURFACES.concrete, wear: 0 },
+    { x: 0, y: -33, w: 11, h: 8, surface: SURFACES.concrete, wear: 0 },
+    { x: -52.5, y: -23, w: 20, h: 20, surface: SURFACES.concrete, wear: 0 },
+    { x: 46.5, y: -22, w: 27, h: 6.2, surface: stone, wear: 0 },
+    { x: 40, y: -16.5, w: 8, h: 6, surface: stone, wear: 0 },
     ...stripes,
   ];
 }
@@ -104,9 +107,8 @@ export const mansionScene: HomeScene = {
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
   props: () => [...house(), ...grounds(), ...trees()], barriers, lamps, bays: () => [],
-  hedge: () => [-1, 1].flatMap((side) => hedgeRing({ x0: Math.min(side * 17, side * 44),
-    x1: Math.max(side * 17, side * 44), y0: -22.5, y1: 3.4 }, 1.7,
-  [{ x0: 15, x1: 46, y0: -17, y1: -11 }])),
+  hedge: () => [-1, 1].flatMap((side) => hedgeRing({ x0: Math.min(side * 18, side * 42),
+    x1: Math.max(side * 18, side * 42), y0: -9.5, y1: 3.4 }, 1.2)),
   stand: STAND,
   view: { x: 0, y: -8, wantW: 124, wantH: 88, minZoom: 0.1 },
   yard: () => yardOfBays(BAYS), isRigInRow: false,

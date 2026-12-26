@@ -30,6 +30,7 @@ function zones(): Zone[] {
     lot,
     { x: 16.5, y: 15.8, w: 27, h: 6.8, surface: SURFACES.tarmac },
     { x: 33.5, y: 15.8, w: 9, h: 6.8, surface: SURFACES.tarmac },
+    { x: 24.5, y: 11.8, w: 5, h: 3, surface: SURFACES.tarmac },
     { x: 0, y: -26.5, w: 2.4, h: 5, surface: SURFACES.concrete },
     { x: -21.5, y: 0, w: 12, h: 13, surface: SURFACES.concrete },
     { x: -23.5, y: 9.5, w: 8.5, h: 6, surface: SURFACES.concrete },
@@ -68,7 +69,7 @@ function buildings(): Prop[] {
 
 /** @returns the trees: front gardens, the lawns beyond the road and the park's tree line */
 function trees(): Prop[] {
-  const near: Point[] = [[-17, -26], [11, -26.5], [-32, -26], [34, -26], [-45, 8], [48, 8],
+  const near: Point[] = [[-17, -27.8], [11, -27.8], [-32, -26], [34, -26], [-45, 8], [48, 8],
     [-30, 33], [-8, 34], [14, 34]];
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);

@@ -48,11 +48,12 @@ function gardens(): Prop[] {
 /** @returns the zones: the island's paving, the drives, the hardstandings, the rack's yard */
 function zones(): Zone[] {
   return [
-    bayZone(BAYS, 1.2, SURFACES.concrete),
-    { x: -16, y: -23.7, w: 6, h: 7.8, surface: SURFACES.concrete },
-    { x: -8, y: -23.7, w: 4, h: 7.8, surface: SURFACES.concrete },
-    { x: 23.5, y: -24.2, w: 26, h: 6.2, surface: SURFACES.tarmac },
-    { x: -30.9, y: -31.6, w: 16, h: 12.4, surface: SURFACES.concrete },
+    { x: 0, y: 0, w: 44, h: 29.2, surface: SURFACES.concrete, wear: 0.3 },
+    bayZone(BAYS, 1.2, SURFACES.concrete, 0.3),
+    { x: -16, y: -23.7, w: 6, h: 7.8, surface: SURFACES.concrete, wear: 0.3 },
+    { x: -8, y: -23.7, w: 4, h: 7.8, surface: SURFACES.concrete, wear: 0.3 },
+    { x: 23.5, y: -23.5, w: 26, h: 7.6, surface: SURFACES.tarmac, wear: 0.3 },
+    { x: -30.9, y: -31.6, w: 16, h: 12.4, surface: SURFACES.concrete, wear: 0.3 },
   ];
 }
 
@@ -86,7 +87,7 @@ function lamps(): Prop[] {
 /** @returns the trees: the island's, the front lawns' and the edge */
 function trees(): Prop[] {
   const near: Point[] = [[-33, -22], [30, -14], [-34, 14], [34, 10], [-4, -44], [24, -46],
-    [44, -30], [-44, -30]];
+    [52, -30], [-44, -30]];
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
   for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);

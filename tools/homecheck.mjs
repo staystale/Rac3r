@@ -8,6 +8,7 @@ import { CAR_VALUES } from '../src/carvalues.ts';
 import { HOMES, CARSTLE, longestVehicleM } from '../src/story/homes.ts';
 import { parkInYard } from '../src/story/yardpark.ts';
 import { sceneOf } from '../src/world/levels/homes/scene.ts';
+import { lorryBayAt } from '../src/world/levels/homes/parts.ts';
 
 const IDS = (process.argv[2] || 'caravan,flat,terrace,semi,detached,mansion,carstle').split(',');
 const HOME_OF = Object.fromEntries([...HOMES, CARSTLE].map((home) => [home.id, home]));
@@ -124,6 +125,64 @@ for (const id of IDS) {
       && stack.box.y1 < Math.max(...ys));
     check(`${id}: the ${home.rack} rack stacks all lie inside the cage`, inside);
   }
+}
+/** The zones of hard ground (a car can use them): rects as boxes. */
+const HARD = new Set(['tarmac', 'concrete', 'gravel', 'salt', 'broken', 'racetarmac']);
+const hardBoxes = (scene) => scene.zones().filter((zone) => HARD.has(zone.surface.id))
+  .map((zone) => boxOf(zone.x, zone.y, zone.w, zone.h));
+const ROOFS = new Set(['flats', 'house', 'shed', 'binstore', 'greenhouse', 'keep', 'roundtower',
+  'stonewall', 'portico']);
+
+/** The hard zones joined to the road: grown from the road's points through touching zones. */
+function joinedToRoad(scene, boxes) {
+  const reach = scene.road.widthM / 2 + 0.2, pts = scene.road.pts();
+  const lane = scene.exit, edge = [];
+  for (let x = lane.fromX; x < lane.fromX + 30; x += 2) edge.push([x, lane.y]);
+  const onRoad = (box) => [...pts, ...edge].some(([x, y]) => x > box.x0 - reach
+    && x < box.x1 + reach && y > box.y0 - reach && y < box.y1 + reach);
+  const joined = new Set(boxes.map((box, i) => (onRoad(box) ? i : -1)).filter((i) => i >= 0));
+  for (let again = true; again;) {
+    again = false;
+    boxes.forEach((box, i) => {
+      if (joined.has(i)) return;
+      for (const other of joined) {
+        const near = boxes[other];
+        if (box.x0 < near.x1 + 0.2 && near.x0 < box.x1 + 0.2 && box.y0 < near.y1 + 0.2
+          && near.y0 < box.y1 + 0.2) {
+          joined.add(i);
+          again = true;
+          break;
+        }
+      }
+    });
+  }
+  return [...joined].map((i) => boxes[i]);
+}
+
+for (const id of IDS.filter((each) => each !== 'caravan')) {
+  const scene = sceneOf(id), yard = scene.yard(), boxes = hardBoxes(scene);
+  const joined = joinedToRoad(scene, boxes);
+  const inside = (x, y) => joined.some((box) => x > box.x0 - 0.05 && x < box.x1 + 0.05
+    && y > box.y0 - 0.05 && y < box.y1 + 0.05);
+  const bayBottom = yard.rearY + (yard.rows - 1) * yard.rowDeepM;
+  const areas = { 'the car rows': [yard.westX + 0.5, yard.eastX - 0.5, yard.rearY - 5, bayBottom],
+    'the lorry bay': (({ x0, x1, y0, y1 }) => [x0 + 0.3, x1 - 0.3, y0 + 0.3, y1 - 0.3])(
+      lorryBayAt(scene.stand.noseX, scene.stand.y)) };
+  for (const [name, [x0, x1, y0, y1]] of Object.entries(areas)) {
+    const spots = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, (y0 + y1) / 2]];
+    check(id + ': ' + name + ' lie on hard ground joined to the road',
+      spots.every(([x, y]) => inside(x, y)));
+  }
+  // trees: no canopy over a roof, no trunk on hard ground
+  const roofs = scene.props().filter((prop) => ROOFS.has(prop.kind))
+    .map((prop) => boxOf(prop.x, prop.y, prop.w, prop.h, prop.rot || 0));
+  const bad = scene.props().filter((prop) => prop.kind === 'tree').filter((tree) => {
+    const canopy = boxOf(tree.x, tree.y, tree.s, tree.s), trunk = footprint(tree);
+    return roofs.some((roof) => hits(canopy, roof)) || boxes.some((box) => hits(trunk, box));
+  });
+  check(id + ': no tree over a roof or standing on a drive (' + bad.length + ')'
+    + bad.slice(0, 4).map((tree) => ' @' + tree.x.toFixed(0) + ',' + tree.y.toFixed(0)).join(''),
+  bad.length === 0);
 }
 console.log(failed ? failed + ' FAILED' : 'homecheck: all ok');
 process.exit(failed ? 1 : 0);

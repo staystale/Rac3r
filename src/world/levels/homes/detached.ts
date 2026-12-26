@@ -52,11 +52,13 @@ function garden(): Prop[] {
 /** @returns the zones: the gravel apron and sweep, the lorry bay, the patio, the lane's verge */
 function zones(): Zone[] {
   return [
-    bayZone(BAYS, 2, SURFACES.gravel),
-    { x: 20, y: 28.5, w: 14, h: 18, surface: SURFACES.gravel },
-    { x: 14.5, y: -24, w: 25, h: 6.2, surface: SURFACES.gravel },
-    { x: -20, y: -15.5, w: 28, h: 4, surface: SURFACES.concrete },
-    { x: -18, y: -9, w: 28, h: 12, surface: SURFACES.concrete },
+    bayZone(BAYS, 2, SURFACES.gravel, 0),
+    { x: 20, y: 32.75, w: 12, h: 13.5, surface: SURFACES.gravel, wear: 0 },
+    { x: 14.5, y: -24, w: 25, h: 6.2, surface: SURFACES.gravel, wear: 0 },
+    { x: 24, y: -16, w: 10, h: 10, surface: SURFACES.gravel, wear: 0 },
+    { x: -4.5, y: -16, w: 8, h: 11, surface: SURFACES.gravel, wear: 0 },
+    { x: -20, y: -15.5, w: 28, h: 4, surface: SURFACES.concrete, wear: 0 },
+    { x: -18, y: -9, w: 28, h: 12, surface: SURFACES.concrete, wear: 0 },
   ];
 }
 
@@ -74,7 +76,7 @@ function lamps(): Prop[] {
 
 /** @returns the trees: ornamental in the garden, tall on the lane, the edge */
 function trees(): Prop[] {
-  const near: Point[] = [[-40, -28], [-40, 28], [-12, 28], [36, -30], [44, 28], [-26, 32],
+  const near: Point[] = [[-40, -28], [-40, 28], [-12, 28], [36, -30], [53, 30], [-26, 32],
     [-52, -38], [52, -38], [-52, 38], [52, 38], [82, 20], [-80, -16], [66, -30], [-66, 30]];
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);

@@ -76,14 +76,15 @@ export function bayPaint(bays: BayRows): Paint[] {
  * @param bays the rows
  * @param marginM the margin round the lines, m
  * @param surface the ground
+ * @param wear how much it is let go (Zone.wear; unset: as every zone)
  * @returns the zone
  */
-export function bayZone(bays: BayRows, marginM: number, surface: Surface): Zone {
+export function bayZone(bays: BayRows, marginM: number, surface: Surface, wear?: number): Zone {
   const west = bays.eastX - bays.slots * bays.slotM - marginM, east = bays.eastX + marginM;
   const north = bays.rearY - BAY_DEPTH_M - marginM;
   const south = bays.rearY + (bays.rows - 1) * bays.rowDeepM + BAY_TAIL_M + marginM;
   return { x: (west + east) / 2, y: (north + south) / 2, w: east - west, h: south - north,
-    surface };
+    surface, ...(wear === undefined ? {} : { wear }) };
 }
 
 // m: the tyre stacks stand on a grid this far apart (as the caravan's rack), a stack is 0.96 m

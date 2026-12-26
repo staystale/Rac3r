@@ -27,15 +27,14 @@ const STAND = { noseX: -15, y: 22 };
 // the tiles of each house's roof: most are tile red, some slate grey
 const ROOF_OF = (house: number): string => (house % 3 === 1 ? 'slate' : 'tile');
 
-// the cars along the street's two kerbs: x, then the way each faces (0 east, 1 west)
-const KERB_CARS: [number, number, number][] = [[-33, -4.2, 0], [-26, -4.2, 1], [-14, -4.2, 0],
-  [-4.5, -4.2, 1], [7, -4.2, 1], [19, -4.2, 0], [31, -4.2, 1], [-38, 0.3, 1], [-29, 0.3, 0],
-  [-21, 0.3, 1], [-9, 0.3, 0], [4, 0.3, 1]];
-const KERB_PAINTS = ['#8f949c', '#b8b09a', '#6a7a8c', '#a45a4a', '#5d7a62', '#c4c0b4'];
-
-/** @returns the cars standing along the street's kerbs (drawn cars, solid) */
-const kerbCars = (): Prop[] => KERB_CARS.map(([x, y, west], i): Prop => ({ kind: 'parkedcar',
-  x, y, rot: west ? Math.PI : 0, col: KERB_PAINTS[i % KERB_PAINTS.length] }));
+// the cars along the street's two kerbs: x, y, the way each faces (0 east, 1 west) and the
+// everyday model (cheap and old: the car tables' lowest values)
+const KERB_CARS: [number, number, number, string][] = [[-33, -4.2, 0, 'pugoat-306est'],
+  [-26, -4.2, 1, 'fjord-fiestah'], [-14, -4.2, 0, 'vaxhaul-vectrah'],
+  [-4.5, -4.2, 1, 'renolt-cleo12'], [7, -4.2, 1, 'madza-free'], [19, -4.2, 0, 'fyat-uno11'],
+  [31, -4.2, 1, 'citrone-zx16v'], [-38, 1.25, 1, 'nissun-mikra13'],
+  [-29, 1.25, 0, 'fjord-fokuss'], [-21, 1.25, 1, 'pugoat-106'], [-9, 1.25, 0, 'darcia-sandyro'],
+  [4, 1.25, 1, 'renolt-twingo1']];
 
 /** @returns the eight houses, each with its chimney stack, yours with a dish and a shed */
 function houses(): Prop[] {
@@ -75,9 +74,10 @@ function neighbours(): Prop[] {
 function zones(): Zone[] {
   return [
     { x: 0, y: -6.45, w: 80, h: 2.3, surface: SURFACES.concrete },
-    { x: 0, y: -36.5, w: 90, h: 3.4, surface: SURFACES.tarmac },
+    { x: 0, y: -36.5, w: 90, h: 3.4, surface: SURFACES.tarmac, wear: 0.25 },
     bayZone(BAYS, 1.5, SURFACES.tarmac),
     { x: -24.5, y: 22, w: 26.5, h: 6.2, surface: SURFACES.tarmac },
+    { x: -26, y: 26.6, w: 8, h: 4.6, surface: SURFACES.tarmac },
     { x: -28.2, y: 8.5, w: 16.4, h: 12.6, surface: SURFACES.concrete },
   ];
 }
@@ -92,7 +92,9 @@ function neighbourBays(): Bay[] {
   const bay = (slot: number, row: number, carId: string): Bay => ({
     x: BAYS.eastX - (slot + 0.5) * BAYS.slotM, y: BAYS.rearY + row * BAYS.rowDeepM - 2.4,
     heading: -Math.PI / 2, len: 5, wid: 2.4, kind: 'forward', lot: 'terrace', carId });
-  return [bay(10, 1, 'toyoter-corolla'), bay(11, 2, 'seat-ibiza')];
+  const kerb = KERB_CARS.map(([x, y, west, carId]): Bay => ({ x, y, heading: west ? Math.PI : 0,
+    len: 4.6, wid: 2, kind: 'parallel', lot: 'street', carId }));
+  return [bay(10, 1, 'toyoter-corolla'), bay(11, 2, 'seat-ibiza'), ...kerb];
 }
 
 /** @returns the cage, the front garden walls and the fences between the back yards */
@@ -115,7 +117,7 @@ function lamps(): Prop[] {
 /** @returns the trees: street trees, back garden apple trees and the edge */
 function trees(): Prop[] {
   const near: Point[] = [[-43, -8], [43.5, -8], [-44, 36], [44, 36],
-    [-20, 36.5], [10, 36.5]];
+    [-60, 36], [60, 36]];
   const edge: Point[] = [];
   for (let y = -76; y <= 76; y += 19) edge.push([-96, y], [106, y]);
   for (let x = -80; x <= 90; x += 20) edge.push([x, -80], [x, 78]);
@@ -135,7 +137,7 @@ export const terraceScene: HomeScene = {
   exit: { fromX: 35, y: LOOP.y1, widthM: ROAD_WIDE_M },
   floor: { x0: -100, x1: 114, y0: -84, y1: 84 },
   zones, paint, covers: COVERS, bumps: () => [],
-  props: () => [...houses(), ...gardens(), ...neighbours(), ...kerbCars(), ...trees()], barriers, lamps,
+  props: () => [...houses(), ...gardens(), ...neighbours(), ...trees()], barriers, lamps,
   bays: neighbourBays, hedge: () => [],
   stand: STAND,
   view: { x: 0, y: 2, wantW: 64, wantH: 50, minZoom: 0.1 },
