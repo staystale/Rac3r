@@ -139,6 +139,8 @@ for (const [id, styles] of PLAN) {
       await drive(id, style);
       await tap(/RETRY|AGAIN/, 500);
       await inSession();
+      // (with rules=1 the walkthrough comes up again at every start)
+      await cards(null);
     } else {
       const shown = await cards(process.env.PICS ? id + '-brief' : null);
       console.log('CARDS closed after', shown);
