@@ -4,7 +4,7 @@
 //     (settings, renderer, hud, mode, started, acc ...), assigned in main.ts in boot order
 import type { DrivenRecord } from './drivenspot.ts';
 import type { PitBox } from '../world/pitlane.ts';
-import type { AiUp } from './aiupgrades.ts';
+import type { AiFront, AiUp } from './aiupgrades.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Car, CarInput } from '../vehicle.ts';
@@ -102,6 +102,7 @@ export interface LaunchOpts {
   ghost?: boolean;   // the setup's GHOST
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
   aiUp?: AiUp;   // the field's upgrades (game/aiupgrades.ts)
+  aiFront?: AiFront;   // ?frontrunners: the field's front runners (story/frontrunners.ts)
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
@@ -264,6 +265,7 @@ export interface Shared {
   // that deals it (so a RESTART meets the same field); null: the class and a random seed
   aiPool?: string[] | null; dealSeed?: number | null;
   aiUp?: AiUp | null;   // the field's upgrades (game/aiupgrades.ts)
+  aiFront?: AiFront | null;   // ?frontrunners
   // a Story stage event's fixed start slot for you (null: drawn, as in Test mode)
   fixedSlot?: number | null;
   trafficDensity: number;

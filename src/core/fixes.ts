@@ -366,6 +366,12 @@ export const FIX = {
   // small offsets on the ramp's dials, story/eventmix.ts), drawn from the event, season and round;
   // off, the mix is only the words on the card
   eventmix: atLoad('eventmix') && atLoad('careerramp'),
+  // ?frontrunners=1 (needs ?careerramp; Story EVENTS only; owner 12-26 "the start of the story you
+  // should struggle to win"): about 1 in 5 of an event's field are FRONT RUNNERS from rep 0 - the
+  // quicker models of the pool at the event's rivals' top ENGINE and BODY, driven at the chosen
+  // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
+  // the difficulty at rep 100); off, nothing changes
+  frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000

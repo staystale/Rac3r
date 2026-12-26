@@ -18,7 +18,9 @@ import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
 import { kindDialsOfField } from '../story/eventmix.ts';
-import type { AiTune } from '../ai/tune.ts';
+import type { AiTune, KindDials } from '../ai/tune.ts';
+import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
+import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
@@ -121,11 +123,17 @@ const RAMP_PLAIN_AT_100 = 0.1;
  * @param seed the round's seed
  * @returns the dials
  */
-function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: number): AiTune {
+function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: number,
+  front: AiFront | null): AiTune {
   if (!FIX.careerramp) return streetTune(diff, dealt);
   const tune = rampTune(diff, dealt, seed,
-    (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100));
-  return FIX.eventmix ? { ...tune, kinds: kindDialsOfField(event.mix, event.rivals, seed) } : tune;
+    (FIX.eventramp - RAMP_PLAIN_AT_100) / (1 - RAMP_PLAIN_AT_100),
+    !!front);
+  const kinds: (KindDials | null)[] = FIX.eventmix
+    ? kindDialsOfField(event.mix, event.rivals, seed) : [];
+  // (?frontrunners: these drivers ride the chosen difficulty itself)
+  front?.slots.forEach((slot) => { kinds[slot] = { ceiling: frontClimbAt(dealt) }; });
+  return kinds.length ? { ...tune, kinds } : tune;
 }
 
 /**
@@ -165,10 +173,12 @@ function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolean {
   const record = recordOf(save, event.id) as EventRecord, round = record.places.length;
   const seed = dealSeedOf(event.id, record.season, round), venue = event.venues[round];
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
+  const front = FIX.frontrunners ? frontOf(event, record.season) : null;
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...roundRules(event, venue, record.season, round, record.dealt),
-    aiTune: tuneOfRound(event, diff, record.dealt, seed), laps: roundLaps(event, venue), time: null,
+    aiTune: tuneOfRound(event, diff, record.dealt, seed, front), ...(front ? { aiFront: front } : {}),
+    laps: roundLaps(event, venue), time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
     aiPool: poolOf(event), dealSeed: seed,

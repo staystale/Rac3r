@@ -3,7 +3,7 @@
 // skills, more mistakes), rising in a straight line with rep to the chosen difficulty at rep 1000.
 // Each event varies a little round the curve, from its own key. Also the field's WORDS, read from
 // the real drivers it will be dealt.
-import { aiTraits, DIFFICULTIES } from '../ai/traits.ts';
+import { aiTraits, climbTune, DIFFICULTIES } from '../ai/traits.ts';
 import { tuneOf } from '../ai/tune.ts';
 import type { AiTune, RowDials } from '../ai/tune.ts';
 
@@ -14,6 +14,21 @@ const FLOOR_ROW: RowDials = { pace: 0.7, lineQ: 0.4, wander: 2.6, mistake: 0.3, 
 // the floor's racing dials: skill (rises 0.06 a difficulty), pace, mistakes, aggression, risk
 const FLOOR_SKILL = 0.12, FLOOR_SKILL_STEP = 0.06, FLOOR_PACE = 0.3, FLOOR_MISTAKES = 0.85;
 const FLOOR_AGGRESSION = 0.25, FLOOR_RISK = 0.3;
+// THE CLIMB (?frontrunners; owner 12-26): rep and the share of the way along it, in straight
+// pieces: 0 = the beginners' floor, 1 = the chosen difficulty in full, 2 = the NEXT difficulty in full
+export const CLIMB: [number, number][] = [[0, 0], [100, 0.5], [600, 1], [1000, 2]];
+
+/**
+ * How far along the climb a rep is.
+ * @param rep the rep
+ * @returns 0 (the floor) .. 1 (the chosen difficulty) .. 2 (the next one)
+ */
+export function climbShare(rep: number): number {
+  const at = Math.min(CLIMB[CLIMB.length - 1][0], Math.max(0, rep));
+  const index = Math.max(1, CLIMB.findIndex(([from]) => at <= from));
+  const [from, low] = CLIMB[index - 1], [to, high] = CLIMB[index];
+  return low + (high - low) * (at - from) / (to - from);
+}
 // how far one event's skill and pace stray from the curve, each way
 const EVENT_VARY = 0.05;
 
@@ -23,11 +38,23 @@ const EVENT_VARY = 0.05;
  * @param rep the rep the event was set up at
  * @param key the event's key (the variation is drawn from it)
  * @param start the share of the way the field is at rep 0 (0: the plain line, rep / 1000)
+ * @param bent the climb above (?frontrunners) in place of the plain line
  * @returns the dials, with the row they ride on and the ceiling's pace
  */
-export function rampTune(diff: number, rep: number, key: number, start = 0): AiTune {
+export function rampTune(diff: number, rep: number, key: number, start = 0,
+  bent = false): AiTune {
   const ceiling = tuneOf(diff), top = DIFFICULTIES[Math.max(0, Math.min(4, diff | 0))];
-  const plain = Math.min(1, Math.max(0, rep) / REP_CEILING), share = start + (1 - start) * plain;
+  const plain = Math.min(1, Math.max(0, rep) / REP_CEILING);
+  const along = climbShare(rep);
+  const share = bent ? Math.min(1, along) : start + (1 - start) * plain;
+  const vary0 = (salt: number) => (((Math.imul(key + salt, 0x9e3779b1) >>> 8) % 1000) / 1000
+    - 0.5) * 2 * EVENT_VARY;
+  // (past the chosen difficulty: on towards the next one's drivers, driving dials only)
+  if (bent && along > 1) {
+    const past = climbTune(diff, along - 1);
+    return { ...past, custom: true, skill: Math.min(1, Math.max(0, past.skill + vary0(1))),
+      pace: Math.min(1, Math.max(0, (past.pace ?? 0.5) + vary0(2))) };
+  }
   const lerp = (floor: number, goal: number) => floor + (goal - floor) * share;
   const vary = (salt: number) => (((Math.imul(key + salt, 0x9e3779b1) >>> 8) % 1000) / 1000 - 0.5)
     * 2 * EVENT_VARY;

@@ -111,14 +111,38 @@ function wideBrakeShare(skill: number, aggression: number): number {
 const unit = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
+ * The dials a share of the way from a difficulty to the next one (the hardest has no next).
+ * Only the driving dials move: skill, pace, risk, aggression, mistakes and the row's.
+ * @param diff the difficulty, 0..4
+ * @param share 0 (this difficulty in full) .. 1 (the next in full)
+ * @returns the dials
+ */
+export function climbTune(diff: number, share: number): AiTune {
+  const here = tuneOf(diff), next = tuneOf(Math.min(4, diff + 1)), at = Math.max(0, Math.min(1,
+    share));
+  if (at === 0) return here;
+  const mix = (low: number, high: number) => low + (high - low) * at;
+  const rowHere = DIFFICULTIES[diff], rowNext = DIFFICULTIES[Math.min(4, diff + 1)];
+  return { ...here, custom: true, skill: mix(here.skill, next.skill), risk: mix(here.risk, next.risk),
+    aggression: mix(here.aggression, next.aggression), mistakes: mix(here.mistakes, next.mistakes),
+    pace: mix(here.pace ?? 0.5, next.pace ?? 0.5),
+    row: { pace: mix(rowHere.pace, rowNext.pace), lineQ: mix(rowHere.lineQ, rowNext.lineQ),
+      wander: mix(rowHere.wander, rowNext.wander), mistake: mix(rowHere.mistake, rowNext.mistake),
+      slip: mix(rowHere.slip, rowNext.slip) }, ceilPace: mix(rowHere.pace, rowNext.pace) };
+}
+
+/**
  * The dials one driver rides on: the field's, moved by the driver's own kind (?eventmix).
  * @param field the field's dials
  * @param i the driver's place in the field
+ * @param diff the difficulty, 0..4
  * @returns the field's dials themselves when the driver has no kind
  */
-function ownDials(field: AiTune, i: number): AiTune {
+function ownDials(field: AiTune, i: number, diff: number): AiTune {
   const kind = field.kinds?.[i];
   if (!kind) return field;
+  // (a FRONT RUNNER: the chosen difficulty at full strength, never above it)
+  if (kind.ceiling !== undefined) return climbTune(diff, kind.ceiling);
   const moved = (base: number, shift = 0) => unit(base + shift);
   return { ...field, skill: moved(field.skill, kind.skill), risk: moved(field.risk, kind.risk),
     aggression: moved(field.aggression, kind.aggression),
@@ -145,7 +169,7 @@ function rowOf(diff: number, tune: AiTune): Difficulty {
  * @returns the traits
  */
 function tunedTraits(diffIndex: number, i: number, seed: number, field: AiTune): Traits {
-  const tune = ownDials(field, i);
+  const tune = ownDials(field, i, Math.max(0, Math.min(4, diffIndex | 0)));
   const diff = Math.max(0, Math.min(4, diffIndex | 0)), difficulty = rowOf(diff, tune);
   let rngState = (seed * 48271 + i * 7919 + 13) % 2147483647 || 1;
   const rnd = () => {

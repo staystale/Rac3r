@@ -256,7 +256,16 @@ export function aiCarIds(count: number, seed: number) {
     }
     out.push(...deck);
   }
-  return out.slice(0, count);
+  const dealt = out.slice(0, count);
+  // (?frontrunners: the quicker models of the pool, one each, never your own model)
+  const front = shared.aiFront;
+  if (front) {
+    const quick = front.quick.filter((each) => roadIdOf(each) !== roadIdOf(base));
+    front.slots.forEach((slot, at) => {
+      if (quick.length && slot < count) dealt[slot] = quick[front.pick[at] % quick.length];
+    });
+  }
+  return dealt;
 }
 /**
  * RACE NUMBERS (owner 11-01): each AI a different number 2-99, never the one on

@@ -14,7 +14,10 @@ export interface RowDials { pace: number; lineQ: number; wander: number; mistake
 
 /** One driver's own offsets on the field's dials (?eventmix; story/eventmix.ts): its KIND. */
 export interface KindDials { skill?: number; risk?: number; aggression?: number;
-  defence?: number; mistakes?: number }
+  defence?: number; mistakes?: number;
+  ceiling?: number;   // ?frontrunners: rides the chosen difficulty's own dials (0), or that share
+  // of the way to the next one's (ai/traits.ts climbTune), not the ramp's
+}
 
 /** The field's AI dials, each 0..1; custom once a dial moved off the difficulty's preset. */
 export interface AiTune {
