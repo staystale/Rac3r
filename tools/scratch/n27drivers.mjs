@@ -181,3 +181,17 @@ export function thumbOf(driver, hz = 9) {
     return memo.thumb.out;
   };
 }
+
+/**
+ * A person's reaction: the driver's answer, worked out each physics step (60 Hz is plenty), reaches
+ * the car `delayS` seconds late.
+ */
+export function delayedOf(driver, delayS = 0.2) {
+  return (car, t, memo, state) => {
+    memo.queue ??= [];
+    memo.queue.push({ at: t + delayS, out: driver(car, t, memo.inner ??= {}, state) });
+    let out = memo.last ?? { steer: 0, throttle: 0 };
+    while (memo.queue.length && memo.queue[0].at <= t) out = memo.last = memo.queue.shift().out;
+    return out;
+  };
+}
