@@ -1,8 +1,12 @@
 // render/paintline.ts - a painted LINE on the ground (Paint kind 'line': a venue's pit lane
-// divider and entry / exit lines, world/venuescenery.ts): white, mark.lw wide, through its points.
-// render/road.ts drawPaint calls it with the stroke width and tone already set.
+// divider and entry / exit lines, world/venuescenery.ts): white (or mark.ink), mark.lw wide,
+// through its points. render/road.ts drawPaint calls it with the stroke width and tone already
+// set.
 import type { Paint } from '../world/types.ts';
 import type { View } from './types.ts';
+
+/** The line's ink when the mark gives none: road-marking white. */
+const WHITE_INK = '#eef0f2';
 
 /** What the line drawer needs of the road context. */
 interface LineCtx {
@@ -17,7 +21,7 @@ interface LineCtx {
 export function drawPaintLine(ctx: LineCtx, mark: Paint): void {
   if (!mark.pts || mark.pts.length < 2) return;
   const { view, toScreenX, toScreenY } = ctx;
-  view.ctx.strokeStyle = '#eef0f2';
+  view.ctx.strokeStyle = mark.ink || WHITE_INK;
   view.ctx.beginPath();
   mark.pts.forEach(([x, y], i) => (i ? view.ctx.lineTo(toScreenX(x), toScreenY(y))
     : view.ctx.moveTo(toScreenX(x), toScreenY(y))));

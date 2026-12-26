@@ -14,18 +14,60 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'repladder', added: '2026-12-26', name: 'The slower ladder (?repladder=1)',
+    where: 'Story, a fresh career: EVENTS, STREET RACES, HOMES',
+    try: 'The ARDS licence opens at 100 rep, bigger events at 350, 500, 600 and up. Do you get '
+      + 'to do most of a step before the next opens? Street races and highway runs give half '
+      + 'the rep.',
+    wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
+      + 'racing like late ones.' },
+  { id: 'roundtyres', added: '2026-12-26',
+    name: 'Tyre line on the between-rounds card (?onerun=1&eventforecast=1)',
+    where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a '
+      + 'championship',
+    try: 'The card lists the next rounds with their forecast. With dry-road tyres on and rain '
+      + 'called, one gold TYRES line says so; CHANGE TYRES, fit wets, BACK: the line is gone. '
+      + 'START ROUND 2 is one tap.',
+    wrong: 'A line when the tyres are fine, no line for dry tyres in a likely downpour, or '
+      + 'any extra screen or pop-up before round 2.' },
+  { id: 'firstrun', added: '2026-12-26',
+    name: 'The first highway run opens the rest (?firstrun=1)',
+    where: 'Story link + &firstrun=1, a new story: pass the driving licence, then EVENTS',
+    try: 'Only the HIGHWAY RUN is open; track days, grass track, hill climbs, street races and '
+      + 'the ADVANCED LICENCE say REP 5. Finish the run: +5 rep and they open. Quit one: it is '
+      + 'offered again. An old story with runs or results done loses nothing.',
+    wrong: 'Anything open before the run, anything shut after it, an old story with a row shut '
+      + 'that was open, or the run missing after a quit.' },
+  { id: 'mph060', added: '2026-12-26',
+    name: '0-60 MPH when MPH is picked',
+    where: 'Settings: SPEED to MPH; then the GARAGE and the upgrade screens (ENGINE, DRIVETRAIN) '
+      + 'and the FLOGGER adverts',
+    try: 'The launch row says 0-60 MPH (a figure after a moment, "..." while it is measured); '
+      + 'switch to KM/H and it says 0-100 KM/H as before.',
+    wrong: 'Any 0-100 or KM/H left with MPH picked, a figure stuck on "...", or KM/H changed.' },
+  { id: 'buycars', added: '2026-12-26', name: 'BUY CARS: places to buy (?buycars=1)',
+    where: 'Story link + &flogger=1&buycars=1: the home, BUY CARS, then each place',
+    try: 'Open FLOGGER, a cheap dealer (DODGY DAVE), a main dealer (FJORD MAIN STEALER), a big '
+      + 'dealer (ARNOLD CLUNK) and PISSTONHEADS. TEST DRIVE an advert, buy a cheap one and a '
+      + 'new Transit, try one you cannot afford, SELL YOUR CAR, BACK from every screen.',
+    wrong: 'A place empty or the wrong cars (a Fjord dealer selling a Pugoat), a dealer with no '
+      + 'new car shown as open, a price that looks wrong for the car, a card that says '
+      + 'SUITS an event the car cannot enter, a test drive that keeps anything, BACK going '
+      + 'the wrong way, any text cut off.' },
   { id: 'cars27', added: '2026-12-26',
     name: 'Five must-have cars: F40, F1, R34, Countash, 930 (?cars27=1)',
     where: 'Test link + &cars27=1: GARAGE, CLASS ROAD: Supercar (F40, F1, Countash), Sports '
       + 'over 2.0 L (R34, 930)',
     try: 'Step the CAR arrow to each of the five and drive a lap; paint two colours; crash one '
-      + 'and roll it. The 930 is rear-engined: lift mid-corner.',
+      + 'and roll it. The 930 is rear-engined: lift mid-corner. Race VS AI in a supercar: the '
+      + 'F1 never stands on the grid as a rival, in Test Mode or in Story.',
     wrong: 'A car out of the pixel style or not recognisable from above, a car far quicker or '
-      + 'slower than its class mates, or any older car that drives or looks different.' },
+      + 'slower than its class mates, an F1 among the rivals, or any older car that drives or '
+      + 'looks different.' },
   { id: 'cars26', added: '2026-12-26',
     name: 'Six more road cars: Jagwar, Lotuss, Aston Martyr (?cars26=1)',
     where: 'Test link + &cars26=1: GARAGE, CLASS ROAD: Sports over 2.0 L (E-Typo, DB5), Saloon '
-      + 'over 2.0 L (X-Typo), Lightweight (Eliss), Supercar (Espree, DBS V12)',
+      + 'over 2.0 L (X-Typo), Sports 2.0 L (Eliss), Supercar (Espree, DBS V12)',
     try: 'Step the CAR arrow to each of the six and drive a lap; paint two colours; crash one '
       + 'and roll it. Race VS AI in their class.',
     wrong: 'A car out of the pixel style or hard to tell from its real car, a car far quicker or '
@@ -296,15 +338,17 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The real anticlockwise lap, 1.8 km. Climb to the top after Turn 6, then the Corkscrew: '
       + 'a blind crest, the car goes light at the top, then it drops 9 m over the left-right. '
       + 'Then the long fall of the Rainey Curve to the line. Drive it on slicks and on a '
-      + 'rally car; race the AI three laps.',
+      + 'rally car; race the AI three laps. Gravel traps stand on the outside of the sharper '
+      + 'corners: run wide into one. The grass is dry and golden.',
     wrong: 'The car flying off the Corkscrew crest, no feeling of the drop, a barrier or prop on '
-      + 'the road, AI cars stuck or off the track at the Corkscrew, anything different with the '
-      + 'switch off.' },
+      + 'the road, a trap touching the road or a kerb, AI cars stuck or off the track at the '
+      + 'Corkscrew, trees, kerbs or the road hard to read on the golden grass, anything different '
+      + 'with the switch off.' },
   { id: 'harunapass', added: '2026-12-26', name: 'Hairuna Pass downhill (?harunapass=1)',
     where: 'Test link + &harunapass=1: TEST MODE, HILL CLIMBS: Hairuna Pass',
     try: 'A real mountain road, 1.6 km DOWNHILL at full size, the clock from the line to the '
       + 'finish. Eight hairpins, the first six linked within 520 m: a guard rail on the outside, '
-      + 'a grey wall and a pale gutter on the inside, the forest close, a white centre line. '
+      + 'a grey wall and a pale gutter on the inside, the forest close, a yellow centre line. '
       + 'Brake early; try a small hatch, the AE86 and a fast car.',
     wrong: 'A jump or a light crest on a steady fall, a wall of earth at a hairpin, a rail or '
       + 'prop on the road, a car that cannot get round a hairpin, anything different with the '
@@ -362,6 +406,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'limit says TOO FAST FOR THIS ONE; a stock car always starts.',
     wrong: 'The same car twice in a field, a ladder event open under its rep, a stock car refused, '
       + 'anything different without the switches.' },
+  { id: 'moreevents', added: '2026-12-26', name: 'More events and bigger grids (?moreevents=1)',
+    where: 'Story link + &storyevents=1&morecircuits=1&moreevents=1: EVENTS, STOCK CARS etc',
+    try: 'STOCK CARS beside GRASS TRACK (BUMPER TO BUMPER, 12 cars, rep 5), 24 new events in all '
+      + '(grass, rallies, rallycross, hill climbs, circuits; HAIRUNA AFTER DARK at night); '
+      + 'bigger grids on seven events; a model twice on a grid in other colours and numbers.',
+    wrong: 'Two cars of one model alike in colour or number, an event on a track that is switched '
+      + 'off, anything different without the switch.' },
   { id: 'frontrunners', added: '2026-12-26', name: 'A harder start (?frontrunners=1)',
     where: 'Story link, a fresh story: any race in EVENTS',
     try: 'A few rivals round you on the grid are quick, in cars at the event\'s limit. In a '
@@ -376,6 +427,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'one tip; ACCEPT or RETRY. All four lessons: an ADVANCED stamp on your licence card.',
     wrong: 'A loading screen on RESTART, RESET failing a lesson, a sound still looping under the '
       + 'end screen, a button off the screen, a symbol over words.' },
+  { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
+    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
+    try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '
+      + 'passes, late lunges and cars defending the line, most in circuit racing and rallycross. '
+      + 'A folk race has a few upgraded road cars. In a standard car, can you still win late?',
+    wrong: 'A rival that rams or punts you, a pile-up at the start, a stuck car, a stock car '
+      + 'winning every race late, the same field as without the switch.' },
   { id: 'advlicence', added: '2026-12-25', name: 'The advanced licence (?advlicence=1)',
     where: 'Story link + &advlicence=1: EVENTS > LICENCES > ADVANCED LICENCE',
     try: 'Four lessons, any order, free: SKID CONTROL (catch a slide, a wet stop), HANDBRAKE '

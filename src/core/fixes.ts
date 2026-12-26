@@ -383,6 +383,12 @@ export const FIX = {
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
+  // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
+  // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
+  // late), their aggression and defence rise with rep by event type (most for circuits and
+  // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
+  // (story/rivalmix2.ts); off, nothing changes
+  rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000
@@ -411,6 +417,13 @@ export const FIX = {
   // BUY page that takes the money, puts the car on your pitch and writes the BARCLUNKS line
   // (story/market.ts, menu/storyflogger.ts); off, the "comes next" screen
   flogger: atLoad('flogger') && atLoad('storyhub') && atLoad('story'),
+  // ?buycars=1 (needs ?flogger=1; owner 12-26): the home's BUY & SELL becomes BUY CARS and opens a
+  // list of PLACES to buy: FLOGGER, three cheap dealers (some fib about the condition), four main
+  // dealers (their own make, brand new, only cars still made), four big dealers (better used,
+  // honest, dearer) and PISSTONHEADS (race cars, tuned cars, dear classics); every advert has
+  // TEST DRIVE and says which open event it suits (story/sitedata.ts, story/market.ts,
+  // menu/storyplaces.ts); off, FLOGGER alone as before
+  buycars: atLoad('buycars') && atLoad('flogger') && atLoad('storyhub') && atLoad('story'),
   // ?licacc=1 (needs ?story=1; owner 12-13 / 12-21): the driving licence is kept in ACCOLADES as a
   // pixel-art photocard with the Story name, a number from the race number and the game day it
   // was earned, and a helmet the player colours (picked when the licence is handed over after the
@@ -654,6 +667,12 @@ export const FIX = {
   // greyed until then: small grids, rougher and faster drivers whose mix is dealt without
   // ?eventmix, rounds of about eight minutes); story/circuitrows.ts holds the rows
   morecircuits: atLoad('morecircuits') && atLoad('storyevents'),
+  // ?moreevents=1 (needs ?storyevents=1 and ?morecircuits=1; owner 12-26, docs/specs/
+  // more-events.md): 24 more Story events (stock cars on tarmac ovals, grass track, rallies,
+  // rallycross, hill climbs, circuit racing) and bigger grids on seven events; a model may repeat
+  // on a grid when the cars differ in colour and number; an event whose track is switched off is
+  // left out (story/moreevents.ts)
+  moreevents: atLoad('moreevents') && atLoad('storyevents') && atLoad('morecircuits'),
   // ?eventlimit=1 (needs ?storyevents=1; owner 12-24: "a level or two above the rivals"):
   // a car whose ENGINE or BODY is above its event's limit (story/events.ts limitOf) does not fit it
   // (TOO FAST FOR THIS ONE); off, only the class decides
@@ -693,6 +712,17 @@ export const FIX = {
   tyregaps: atLoad('tyregaps'),
   // ?tyrebalance=1 (owner 12-26): the tyre balance retunes (tyrebalance.ts); off, today's table
   tyrebalance: atLoad('tyrebalance'),
+  // ?firstrun=1 (needs ?story=1; owner 12-26): after the driving licence only the FIRST HIGHWAY
+  // RUN is open; finishing it gives 5 rep, and everything that opened at rep 0 (track days, grass
+  // track, small hill climbs, club rallycross, street races, the advanced licence) opens at 5
+  // (story/eventladder.ts); a save that has already finished it, has any event result or has 5
+  // rep loses nothing; off, as before
+  firstrun: atLoad('firstrun') && atLoad('story'),
+  // ?repladder=1 (owner 12-26): THE SLOWER LADDER - the rungs open later (ARDS at 100 rep, GT at
+  // 750), street races and highway runs give half the rep, and all that is balanced against rep
+  // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
+  // (story/repscale.ts); off, the first points
+  repladder: atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in

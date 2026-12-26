@@ -21,6 +21,7 @@ import { racerLabel } from './racername.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
 import { clockText } from '../story/hwbonus.ts';
+import { askLeaveRace } from './leaverace.ts';
 import { fmtTime } from '../hud/widgets.ts';
 
 // the most letters of a name on a narrow screen: with a BEST column, or without one
@@ -108,16 +109,16 @@ export function showPause(menu: Menu, act: PauseActions) {
  * @param act the session actions (close)
  */
 function addStoryWays(menu: Menu, panel: HTMLElement, act: PauseActions) {
-  addButton(menu, panel, 'HOME', () => {
+  addButton(menu, panel, 'HOME', () => askLeaveRace(menu, () => {
     if (act.leaveRun?.()) return;
     act.close();
     menu.homeBack!('home');
-  });
-  addButton(menu, panel, 'MAIN MENU', () => {
+  }));
+  addButton(menu, panel, 'MAIN MENU', () => askLeaveRace(menu, () => {
     if (act.leaveRun?.()) return;
     act.close();
     menu.storyOut!();
-  });
+  }));
 }
 
 /**

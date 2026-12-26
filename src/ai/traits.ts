@@ -143,11 +143,14 @@ function ownDials(field: AiTune, i: number, diff: number): AiTune {
   const kind = field.kinds?.[i];
   if (!kind) return field;
   // (a FRONT RUNNER: the chosen difficulty at full strength, never above it)
-  if (kind.ceiling !== undefined) return climbTune(diff, kind.ceiling);
-  const moved = (base: number, shift = 0) => unit(base + shift);
-  return { ...field, skill: moved(field.skill, kind.skill), risk: moved(field.risk, kind.risk),
-    aggression: moved(field.aggression, kind.aggression),
-    defence: moved(field.defence, kind.defence), mistakes: moved(field.mistakes, kind.mistakes) };
+  const isShifted = kind.skill !== undefined || kind.risk !== undefined
+    || kind.aggression !== undefined || kind.defence !== undefined || kind.mistakes !== undefined;
+  if (kind.ceiling !== undefined && !isShifted) return climbTune(diff, kind.ceiling);
+  const base = kind.ceiling !== undefined ? climbTune(diff, kind.ceiling) : field;
+  const moved = (value: number, shift = 0) => unit(value + shift);
+  return { ...base, skill: moved(base.skill, kind.skill), risk: moved(base.risk, kind.risk),
+    aggression: moved(base.aggression, kind.aggression),
+    defence: moved(base.defence, kind.defence), mistakes: moved(base.mistakes, kind.mistakes) };
 }
 
 /**

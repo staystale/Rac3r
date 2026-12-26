@@ -4,6 +4,8 @@
 // places are paid and the top is richer; the podium gets a bonus on top. Highway runs keep their
 // solo pay. Pure: no save, no clock.
 
+import { careerPoint } from './repscale.ts';
+
 /** How far along the career a rep puts the player. */
 export type Stage = 'early' | 'mid' | 'late';
 
@@ -30,7 +32,7 @@ const ROUND_STEPS: [number, number][] = [[1000, 5], [10000, 25], [Infinity, 100]
  * @returns pounds
  */
 export function winBaseOf(rep: number): number {
-  const share = Math.min(1, Math.max(0, rep) / REP_END);
+  const share = Math.min(1, Math.max(0, careerPoint(rep)) / REP_END);
   return WIN_START * (WIN_END / WIN_START) ** share;
 }
 
@@ -40,7 +42,7 @@ export function winBaseOf(rep: number): number {
  * @returns the stage
  */
 export function stageOf(rep: number): Stage {
-  const share = Math.min(1, Math.max(0, rep) / REP_END);
+  const share = Math.min(1, Math.max(0, careerPoint(rep)) / REP_END);
   return share < EARLY_UNTIL ? 'early' : share < MID_UNTIL ? 'mid' : 'late';
 }
 

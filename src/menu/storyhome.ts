@@ -10,6 +10,7 @@ import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
+import { showPlaces } from './storyplaces.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
 import { addCarTaps, followView, placeCarTaps, placeGroupTap, placeTap } from
   './homecartaps.ts';
@@ -276,16 +277,18 @@ function renderHome(menu: Menu): void {
     'cat go big pick');
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
-  const shop = () => (FIX.flogger ? showFlogger(menu, way) : showNext(menu, 'BUY & SELL',
-    'FLOGGER AND THE DEALERS', way));
-  rowButton(menu, menuBox, 'BUY & SELL', 'FLOGGER', shop);
+  const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)
+    : showNext(menu, 'BUY & SELL', 'FLOGGER AND THE DEALERS', way));
+  rowButton(menu, menuBox, FIX.buycars ? 'BUY CARS' : 'BUY & SELL', FIX.buycars
+    ? 'FLOGGER · DEALERS · SELL YOURS' : 'FLOGGER', shop);
   rowButton(menu, menuBox, 'BANK', 'LOANS', () => (FIX.storybank ? showBank(menu, way)
     : showNext(menu, 'BANK', 'YOUR PAYMENTS AND LOANS', way)));
   rowButton(menu, menuBox, 'MORE', 'HOMES · SAVE', () => showMore(menu, way));
   addButton(menu, menuBox, '◀ MAIN MENU', mine.out, 'big');
   const cap = addCaption(menu);
   // (a parked vehicle needs no hint; the empty pitch says what to do)
-  const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: BUY & SELL',
+  const buyWords = FIX.buycars ? 'BUY CARS' : 'BUY & SELL';
+  const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: ' + buyWords,
     'hhint');
   const taps = addHomeTaps(menu, { garage, shop, hasCar: !!car, menuBox });
   const tap = taps.tap, carTaps = taps.carTaps;

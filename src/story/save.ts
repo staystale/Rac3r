@@ -211,9 +211,11 @@ function toPayments(value: unknown): Payment[] {
   return kept;
 }
 
-// the most adverts kept as bought or saved, and an advert's key shapes ('slot.number[@second]')
+// the most adverts kept as bought or saved, and an advert's key shapes
+// ('[site:]slot.number[@second]')
 const MAX_BOUGHT = 60, MAX_SAVED = 16;
-const SAVED_SHAPE = /^\d{1,2}\.\d{1,6}$/, BOUGHT_SHAPE = /^\d{1,2}\.\d{1,6}@\d{1,11}$/;
+const SAVED_SHAPE = /^(?:[a-z]{1,12}:)?(?:s\d{1,2}~)?\d{1,2}\.\d{1,6}$/;
+const BOUGHT_SHAPE = /^(?:[a-z]{1,12}:)?(?:s\d{1,2}~)?\d{1,2}\.\d{1,6}@\d{1,11}$/;
 
 /**
  * The market state from anything: a whole seed, adverts keyed in the shapes above.

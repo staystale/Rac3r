@@ -234,7 +234,7 @@ if (FIX.soundtest) mountSoundTest();
 // ?stickers / ?sponsorboards / ?trackdressing: the sponsor pictures are decoded before the
 // first frame
 setStickersOn(!!FIX.stickers);
-if (FIX.stickers || FIX.sponsorboards || FIX.trackdressing) {
+if (FIX.stickers || FIX.sponsorboards || FIX.trackdressing || FIX.buycars) {
   // (?trackdressing also needs the compact emblems: footbridge panels, garage fascias)
   await loadSponsorArt({ stickers: FIX.stickers || FIX.trackdressing });
 }

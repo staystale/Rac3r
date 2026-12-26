@@ -6,12 +6,14 @@
 // that and does not ask here; nor does a hill climb or a stage, where the place is your turn on
 // the road (eventrun.ts gridSlotOf). No DOM: node tests it (tools/storysavecheck.mjs).
 import { RUNG_NATIONAL } from './eventladder.ts';
+import { careerPoint } from './repscale.ts';
 import { seededRandom } from './storyday.ts';
 
 /** What kind of race asks. */
 export type GridKind = 'lower' | 'ladder' | 'street';
 
-// (agreed by the owner 12-25) rep from an up the ladder event's opening to near its back; the rep a
+// (agreed by the owner 12-25; points of the career, story/repscale.ts) from an up the ladder
+// event's opening to near its back; the point a
 // street race is near the back again at, and where on the grid its second climb begins (a share)
 const LADDER_CLIMB = 200, STREET_BACK = 800, STREET_AGAIN = 0.3;
 // "near the back": this share down the grid; how far one race strays from the line, each way
@@ -26,9 +28,10 @@ const BACK_SHARE = 0.93, SPREAD = 0.07;
  * @returns 0 the front .. 1 near the back
  */
 function climbOf(kind: GridKind, rep: number, opens: number): number {
-  if (kind === 'ladder') return (rep - opens) / LADDER_CLIMB;
-  if (kind === 'lower' || rep < RUNG_NATIONAL) return rep / RUNG_NATIONAL;
-  return STREET_AGAIN + (1 - STREET_AGAIN) * (rep - RUNG_NATIONAL) / (STREET_BACK - RUNG_NATIONAL);
+  const point = careerPoint(rep), middle = careerPoint(RUNG_NATIONAL);
+  if (kind === 'ladder') return (point - careerPoint(opens)) / LADDER_CLIMB;
+  if (kind === 'lower' || point < middle) return point / middle;
+  return STREET_AGAIN + (1 - STREET_AGAIN) * (point - middle) / (STREET_BACK - middle);
 }
 
 /**

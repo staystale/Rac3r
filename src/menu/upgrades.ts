@@ -146,7 +146,7 @@ function tableMarkup(menu: Menu, carId: string, info: StatInfo,
   levels: { now: CarLevels; chosen: CarLevels }, onReady: () => void): string {
   const figuresAt = (atLevels: CarLevels) => ({ ...CAR_STATS[carId],
     ...levelFigures({ [carId]: atLevels }, carId, onReady,
-      pickedRef(menu.profile, carId)) });
+      pickedRef(menu.profile, carId), !!menu.api.units && menu.api.units.mph()) });
   const now = statRows(menu, carId, info.stat, levels.now, figuresAt(levels.now));
   const chosen = statRows(menu, carId, info.stat, levels.chosen, figuresAt(levels.chosen));
   // (a short screen: each row on one line, its name first)

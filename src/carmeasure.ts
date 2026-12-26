@@ -9,7 +9,9 @@ import { SURFACES } from './world/surfaces.ts';
 import type { Mods, Surface, RosterRow } from './cars.ts';
 
 /** What a run measures: km/h, and s to 100 and to 60 km/h (null: never got there). */
-export interface LaunchFigures { topKph: number; zeroTo100: number | null; zeroTo60: number | null }
+export interface LaunchFigures { topKph: number; zeroTo100: number | null; zeroTo60: number | null;
+  // s to 60 MPH, the figure the garage shows when MPH is picked
+  zeroTo60Mph: number | null }
 
 // s: the flat-out run (long enough for the slowest road car to top out) and a launch's limit
 const FLAT_OUT_S = 60, LAUNCH_S = 30;
@@ -19,6 +21,8 @@ const TYRE_WARM_C = 85;
 const KPH_100_MS = 27.78, FEATHER_UNTIL_MS = 15;
 // m/s: 60 km/h (the figure shown for a car that never reaches 100: a tractor, a bus)
 const KPH_60_MS = 16.67;
+// m/s: 60 mph (the 0-60 the garage shows when MPH is picked)
+const MPH_60_MS = 26.82;
 // the throttle caps a launch is tried at
 const LAUNCH_CAPS = [0.9, 0.8, 0.7, 0.6];
 // steps between yields (5 s of driving)
@@ -28,7 +32,7 @@ const KPH_PER_MS = 3.6;
 const RACE_TARMAC = SURFACES.racetarmac as unknown as Surface;
 
 /** The best times so far, s (null: not got there yet). */
-interface BestTimes { to100: number | null; to60: number | null }
+interface BestTimes { to100: number | null; to60: number | null; to60Mph: number | null }
 
 /**
  * Notes a moment of a run: the first (quickest) time at 60 and at 100 km/h.
@@ -38,6 +42,7 @@ interface BestTimes { to100: number | null; to60: number | null }
  */
 function noteTimes(best: BestTimes, speedMs: number, time: number) {
   if (speedMs >= KPH_60_MS && (best.to60 === null || time < best.to60)) best.to60 = time;
+  if (speedMs >= MPH_60_MS && (best.to60Mph === null || time < best.to60Mph)) best.to60Mph = time;
   if (speedMs >= KPH_100_MS && (best.to100 === null || time < best.to100)) best.to100 = time;
 }
 
@@ -60,7 +65,7 @@ export function* measureLaunch(carId: string, mods?: Partial<Mods>,
     car.tyreT = [TYRE_WARM_C, TYRE_WARM_C, TYRE_WARM_C, TYRE_WARM_C];
     return car;
   };
-  const best: BestTimes = { to100: null, to60: null };
+  const best: BestTimes = { to100: null, to60: null, to60Mph: null };
   let steps = 0, topMs = 0;
   const flat = ready();
   for (let time = 0; time < FLAT_OUT_S; time += PHYSICS_STEP_SECONDS) {
@@ -83,7 +88,8 @@ export function* measureLaunch(carId: string, mods?: Partial<Mods>,
   }
   return { topKph: Math.round(topMs * KPH_PER_MS),
     zeroTo100: best.to100 === null ? null : +best.to100.toFixed(1),
-    zeroTo60: best.to60 === null ? null : +best.to60.toFixed(1) };
+    zeroTo60: best.to60 === null ? null : +best.to60.toFixed(1),
+    zeroTo60Mph: best.to60Mph === null ? null : +best.to60Mph.toFixed(1) };
 }
 
 /**
