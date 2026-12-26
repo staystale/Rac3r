@@ -15,6 +15,7 @@ try {
     const page = await context.newPage();
     page.on('pageerror', (err) => errors.push(`${width}x${height}: ${err.message}`));
     await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&noaudio=1&drift=1&driftevent=1&level=${LEVEL}${EXTRA}`);
+    await page.mouse.click(width / 2, height / 2);
     await page.waitForTimeout(1500);
     await page.evaluate((level) => window.__game.launch(level, 'drift-s13', { ai: 0 }), LEVEL);
     await page.waitForTimeout(3000);
