@@ -423,8 +423,8 @@ export const TEST_LIST: TestEntry[] = [
       + 'advice first, then the joke. Fail a driving lesson or the test too: the teacher and the '
       + 'examiner now say why.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
-      + 'a cue that does not match what you did, the lap judged differently with it on, a joke that '
-      + 'hides the advice or grates, the same joke twice running.' },
+      + 'a cue that does not match what you did, the lap judged differently with it on, a joke '
+      + 'that hides the advice or grates, the same joke twice running.' },
   { id: 'morecircuits', added: '2026-12-26', name: 'More circuit championships, upgrade limit',
     where: 'Story link + &storyevents=1&morecircuits=1&eventlimit=1&ards=1: EVENTS, CIRCUITS',
     try: 'Ten new championships (rep 20-300), five greyed ones up the ladder (300-800: '

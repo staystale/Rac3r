@@ -391,7 +391,6 @@ export function applyLaunchOptions(levelId: string, opts: LaunchOpts) {
   shared.ghostOn = !!opts.ghost;
   // WEATHER (setup): the plan and the seed its random stream starts from, so a restart
   // replays the same weather; none = the dry 18 C game
-  // the game clock: the global time, or (TEST MODE) the hour the setup picked, or the level's own
   // the setup's hour (TEST MODE's START HOUR), else the global clock: no level fixes its own
   // (a Dakar stage starts at its own hour - the dawn start - unless the setup picked one)
   startEventClock(opts.time ?? LEVELS.find((item) => item.id === levelId)?.hour ?? null);
