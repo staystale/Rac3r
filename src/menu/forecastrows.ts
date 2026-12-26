@@ -40,12 +40,13 @@ export function roundForecasts(event: StoryEvent, record: EventRecord): RoundFor
 export function addRoundRow(box: HTMLElement, label: string, text: string,
   forecast: RoundForecast | undefined): void {
   const words = addFact(box, label, text), name = words.previousElementSibling as HTMLElement;
-  name.style.cssText = 'flex:0 0 30px;font-size:12px;white-space:nowrap';
+  name.style.cssText = 'flex:0 0 24px;font-size:11px;white-space:nowrap';
   words.style.flex = '1 1 auto';
+  words.style.fontSize = '11px';
   words.style.minWidth = '0';
   const cell = document.createElement('div');
   cell.textContent = forecast ? forecastWords(forecast) : '';
-  cell.style.cssText = 'flex:0 0 88px;text-align:right;font-size:12px;white-space:nowrap;color:'
+  cell.style.cssText = 'flex:0 0 94px;text-align:right;font-size:11px;white-space:nowrap;color:'
     + (forecast && forecast.kind ? RAIN_TINT : MENU_COL.dim);
   words.parentElement?.appendChild(cell);
 }
