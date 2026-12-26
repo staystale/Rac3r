@@ -300,6 +300,15 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'The car flying off the Corkscrew crest, no feeling of the drop, a barrier or prop on '
       + 'the road, AI cars stuck or off the track at the Corkscrew, anything different with the '
       + 'switch off.' },
+  { id: 'harunapass', added: '2026-12-26', name: 'Hairuna Pass downhill (?harunapass=1)',
+    where: 'Test link + &harunapass=1: TEST MODE, HILL CLIMBS: Hairuna Pass',
+    try: 'A real mountain road, 1.6 km DOWNHILL at full size, the clock from the line to the finish. '
+      + 'Eight hairpins, the first six linked within 520 m: a guard rail on the outside, a grey '
+      + 'wall and a pale gutter on the inside, the forest close, a white centre line. Brake early; '
+      + 'try a small hatch, the AE86 and a fast car.',
+    wrong: 'A jump or a light crest on a steady fall, a wall of earth at a hairpin, a rail or '
+      + 'prop on the road, a car that cannot get round a hairpin, anything different with the '
+      + 'switch off.' },
   { id: 'tyrescreens', added: '2026-12-25', name: 'The new tyre screens (?tyrescreens=1)',
     where: 'Story link + &tyrescreens=1: GARAGE, TYRE RACK or BUY TYRES; Test: GARAGE, TYRES',
     try: 'Top: figures and nine grip bars. Middle: your home (Test: a garage floor). Bottom: '

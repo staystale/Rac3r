@@ -25,6 +25,7 @@
 - [ ] CLUB RALLY CARS (on the link 12-25, testlist rallyclubcars): JUNIOR RALLY, RALLY4 / R2, KIT CAR 1.5-1.6 L
 - [ ] WINNING EARLY on the highway needs a 150 m lead (testlist getawaylead)
 - [ ] LAGUNA SEKA (?lagunaseca, built 12-26, testlist lagunaseca): the Laguna Seca circuit at 1/2 scale, the Corkscrew from NED heights; not in any Story event yet
+- [ ] HAIRUNA PASS (?harunapass, built 12-26, testlist harunapass): Mount Haruna's road, 1.6 km downhill at full size with its linked hairpins, as a hill climb; not in any Story event yet
 - [ ] KNOBHILL THE HILL (?hilldrift, built 12-26, testlist hilldrift): a drift track on Knobhill Circuit's road and hills, judged section Duffus Dip, Leslie's, Scotsman; not in any Story event yet (owner picks)
 - [ ] FUDJI DRIFT REVERSE (?fudjidrift, built 12-26, testlist fudjidrift): a new venue, Fuji Speedway's circuit part-reversed (300R, Dunlop, Hairpin, 100R, past Coca-Cola), a hand-laid return road closes the lap; not in any Story event yet (owner picks)
 - [ ] MORE DRIFT TRACKS (?moredrift, built 12-25, testlist moredrift): Mayhem Sportsland (a short Japanese course, hand-laid: OSM has no way for the venue) and Slidden Hill Drift (Slidden's tarmac with four scored bends) beside Ebisoo Minimart

@@ -59,6 +59,19 @@ const VENUES = {
     out: 'src/world/levels/venues/loton.ts', ways: [377112802], chain: true, leadInM: 190,
     courseM: 1349, name: 'LOTON', title: "LOTON PARK's ROAD",
     real: 'The real Loton Park course (about 1,350 m, start -> finish)' },
+  // HAIRUNA PASS (?harunapass; Mount Haruna's road down to Ikaho, Gunma): a DOWNHILL, the ways of
+  // prefectural roads 33 / 15 chained from the pass toward Ikaho (tools/scratch/n28-chain-haruna.mjs),
+  // the course the 1,600 m with the linked hairpins, 6,750 m on from the chain's start; heights SRTM
+  // 30 m (the 10 m GSI data is not on Open Topo Data), the median and mean wider (the cells read the
+  // trees) and the fall made steady (no crest the road does not have)
+  haruna: { osm: 'tools/venues/haruna.osm.json', elev: 'tools/venues/haruna.elev.json',
+    out: 'src/world/levels/venues/haruna.ts', chain: true, pathFile: 'tools/venues/haruna.path.json', leadInM: 6750, courseM: 1600,
+    ways: [197294652, 77893073, 197294653, 405586761, 405586760, 691869703, 1574747382,
+      1576969851, 1576969852, 1574747381, 1574747384, 691869704, 1574747383, 691869698,
+      691869699, 214799973, 405586759],
+    dem: 'srtm30m', source: 'SRTM 30 m (srtm30m)', medianN: 9, meanN: 5, steadyFall: true,
+    name: 'HARUNA', title: "HAIRUNA PASS's ROAD",
+    real: 'The real Mount Haruna road, Gunma (1,600 m of it, downhill, the linked hairpins)' },
 };
 const VENUE = VENUES[process.argv.includes('--venue') ? process.argv[process.argv.indexOf('--venue')
   + 1] : 'shelsley'];
@@ -70,7 +83,9 @@ const WAYS = VENUE.ways, PADDOCK = VENUE.paddock;
 // spacing
 const LEAD_IN_M = VENUE.leadInM, COURSE_M = VENUE.courseM, STEP_M = 20, FINE_M = 1, OUT_M = 2;
 // heights: the median's and the mean's samples (STEP_M apart)
-const MEDIAN_N = 3, MEAN_N = 3;
+// the share of a steady-fall road's measured heights kept (the rest the straight fall)
+const STEADY_SHARE = 0.6;
+const MEDIAN_N = VENUE.medianN || 3, MEAN_N = VENUE.meanN || 3;
 // a corner: the heading turning TURN_DEG or more over TURN_SPAN_M
 const TURN_DEG = 15, TURN_SPAN_M = 30;
 const EARTH_M = 6371008.8, RAD = Math.PI / 180;
@@ -109,6 +124,8 @@ function chainWays(osm) {
 
 /** The ways chained from the one end nearest the paddock (bottom -> top), lat/lon pairs. */
 function chainRoad(osm) {
+  // (a road found as the shortest path over the OSM ways: lat/lon pairs in driving order)
+  if (VENUE.pathFile) return JSON.parse(readFileSync(VENUE.pathFile, 'utf8'));
   if (VENUE.chain) return chainWays(osm);
   if (VENUE.route) return VENUE.route.flatMap(([id, from, to]) => {
     const geom = osm.elements.find((el) => el.id === id).geometry;
@@ -188,13 +205,13 @@ async function heightsOf(samples) {
   for (let i = 0; i < samples.length; i += 100) {
     const locs = samples.slice(i, i + 100).map((pt) => `${pt[0].toFixed(6)},${pt[1].toFixed(6)}`)
       .join('|');
-    const body = await (await fetch(`https://api.opentopodata.org/v1/eudem25m?locations=${locs}`))
+    const body = await (await fetch(`https://api.opentopodata.org/v1/${VENUE.dem || 'eudem25m'}?locations=${locs}`))
       .json();
     if (body.status !== 'OK') throw new Error('opentopodata: ' + JSON.stringify(body).slice(0, 200));
     heights.push(...body.results.map((row) => row.elevation));
     await new Promise((done) => setTimeout(done, 1100));
   }
-  writeFileSync(ELEV, JSON.stringify({ source: 'EU-DEM 25 m (eudem25m) via Open Topo Data, '
+  writeFileSync(ELEV, JSON.stringify({ source: `${VENUE.source || 'EU-DEM 25 m (eudem25m)'} via Open Topo Data, `
     + 'api.opentopodata.org', fetched: new Date().toISOString().slice(0, 10), stepM: STEP_M,
   points: samples.map((pt, i) => ({ lat: +pt[0].toFixed(6), lon: +pt[1].toFixed(6),
     h: heights[i] })) }) + '\n');
@@ -216,6 +233,31 @@ const path = smoothOpen(course.map(([x, y]) => [x - origin[0], -(y - origin[1])]
 const coarse = resample(course, STEP_M);
 const raw = await heightsOf(coarse.map((pt) => toLatLon(pt, ORIGIN)));
 const smooth = smoothHeights(raw);
+// a steady fall (a downhill road): the heights made non-increasing (pool adjacent violators), so
+// the DEM's noise leaves no crest the road does not have
+if (VENUE.steadyFall) {
+  const blocks = [];
+  for (const value of smooth) {
+    blocks.push({ sum: value, n: 1 });
+    while (blocks.length > 1 && blocks.at(-2).sum / blocks.at(-2).n < blocks.at(-1).sum / blocks.at(-1).n) {
+      const last = blocks.pop();
+      blocks.at(-1).sum += last.sum;
+      blocks.at(-1).n += last.n;
+    }
+  }
+  let at = 0;
+  for (const block of blocks) for (let k = 0; k < block.n; k++) smooth[at++] = block.sum / block.n;
+  // the DEM's flats (trees, a cut) would be a level stretch between falls: blended with the
+  // straight fall from the first height to the last (STEADY_SHARE of the measured heights), so no
+  // stretch falls less than (1 - STEADY_SHARE) of the mean grade; the grade then changes slowly
+  const first = smooth[0], last = smooth.at(-1), count = smooth.length - 1;
+  const blended = smooth.map((height, i) => STEADY_SHARE * height
+    + (1 - STEADY_SHARE) * (first + (last - first) * i / count));
+  for (let i = 0; i < smooth.length; i++) {
+    const win = blended.slice(Math.max(0, i - 3), i + 4);
+    smooth[i] = win.reduce((sum, value) => sum + value, 0) / win.length;
+  }
+}
 const out = resample(path, OUT_M);
 const riseAt = (share) => {
   const at = share * (smooth.length - 1), low = Math.floor(at), high = Math.min(low + 1,
@@ -285,7 +327,7 @@ if (!process.argv.includes('--dry')) {
     VENUE.route ? '// Prescott long course (1,127 yards, start -> finish, hand-cleaned) at full size,' + String.fromCharCode(10)
       + `// game m, x east, y south, every ${OUT_M} m. Road: (c)`
       : `// yards, start -> finish) at full size, game m, x east, y south, every ${OUT_M} m. Road: (c)`]),
-    '// OpenStreetMap contributors, ODbL. Heights: EU-DEM 25 m via Open Topo Data (smoothed).',
+    `// OpenStreetMap contributors, ODbL. Heights: ${VENUE.source || 'EU-DEM 25 m'} via Open Topo Data (smoothed).`,
     `// ${report.course.m} m, rise ${report.course.riseM} m (mean ${report.course.meanGrade} %).`,
     "import type { Point } from '../../types.ts';",
     '',

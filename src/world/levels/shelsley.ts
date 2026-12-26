@@ -85,6 +85,8 @@ export interface WoodedClimb {
   // a mountain road with hairpins: no climb inside a hairpin, its legs meeting at one height
   // (hairpinrise.ts, as Spikes Peak)
   hairpinRise?: boolean;
+  // the road's width, m (Shelsley's own when left out)
+  roadM?: number;
 }
 
 /**
@@ -103,6 +105,7 @@ export function buildShelsley(): Level {
  * @returns the level
  */
 export function buildWoodedClimb(climb: WoodedClimb): Level {
+  const roadM = climb.roadM ?? SHELSLEY_ROAD_M;
   // (the road fitted as curves from the trace - world/levels/climbcurves.ts)
   const fitted = fitClimbRoad(climb.road, climb.rises);
   const road = fitted.road;
@@ -114,7 +117,7 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
   const runUp = clearOfCourse(straightOn(road[0], road[1], SHELSLEY_OUT_OF_SIGHT_M), road,
     'start').reverse();
   const pts = [...road, ...stop, ...runUp], ghostIdx = count + stop.length - 1;
-  const sub = ghostSegment(createSubtrack(pts, SHELSLEY_ROAD_M,
+  const sub = ghostSegment(createSubtrack(pts, roadM,
     [{ startDist: 0, endDist: 1e9, surface: SURFACES.tarmac }], [], true), ghostIdx);
   const courseDists = sub.pts.slice(0, count).map((point) => point.dist);
   const finish = courseDists[count - 1], stopEnd = sub.pts[ghostIdx].dist;
@@ -124,7 +127,7 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
     y0: Math.min(...roadY) - SHELSLEY_MARGIN_M, y1: Math.max(...roadY) + SHELSLEY_MARGIN_M };
   const line = (dist: number) => {
     const pose = onTrack(sub, dist, 0, {});
-    return { kind: 'chequered', x: pose.x, y: pose.y, len: 1.6, wid: SHELSLEY_ROAD_M,
+    return { kind: 'chequered', x: pose.x, y: pose.y, len: 1.6, wid: roadM,
       rot: pose.rot };
   };
   const spawn = onTrack(sub, sub.totalDist - 6, 0, {});
@@ -141,7 +144,7 @@ export function buildWoodedClimb(climb: WoodedClimb): Level {
     const hit = querySubtrack(sub, x, y);
     if (!Number.isFinite(hit.dist)) return null;
     const dist = hit.trackDist > stopEnd ? hit.trackDist - sub.totalDist : hit.trackDist;
-    return { rise: rise(dist), outM: hit.dist - SHELSLEY_ROAD_M / 2 };
+    return { rise: rise(dist), outM: hit.dist - roadM / 2 };
   };
   return {
     id: climb.id, name: climb.name,

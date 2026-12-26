@@ -483,6 +483,11 @@ export const FIX = {
   // from NED heights, the Rainey Curve's fall (world/levels/lagunaseca-venue.ts); listed with the
   // world circuits; off, the track list is as it was
   lagunaseca: atLoad('lagunaseca'),
+  // ?harunapass=1 (the must-have list: "a Japanese mountain pass"): HAIRUNA PASS, 1,600 m of Mount
+  // Haruna's road (Gunma, prefectural roads 33 / 15) DOWNHILL at full size with its linked hairpins,
+  // timed as the hill climbs are (world/levels/haruna.ts); listed under HILL CLIMBS; off, the
+  // track list is as it was
+  harunapass: atLoad('harunapass'),
   // ?redbullring=1: Red Bullock Ring, the Red Bull Ring Grand Prix circuit (Spielberg, Austria) at
   // 1/2 of real length (4.318 km): the climb to Remus, the Schonberg straight, the downhill
   // Rauch and Wurth; listed with the F1 circuits (world/levels/redbullring-venue.ts)
