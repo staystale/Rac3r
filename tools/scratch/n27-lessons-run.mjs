@@ -104,7 +104,7 @@ const drive = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
       get reverse() { return compute().reverse || 0; }, shiftUp: false, shiftDown: false };
   };
 }, [lesson, style, TUNES[attempt++ % TUNES.length]]);
-async function watch(tag, maxMs = 200000) {
+async function watch(tag, maxMs = 330000) {
   const t0 = Date.now();
   let last = null, pics = 0;
   while (Date.now() - t0 < maxMs) {

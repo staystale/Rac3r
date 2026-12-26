@@ -39,7 +39,8 @@ function skidStop(car, t, memo, style) {
 /** The slides: round the pan on the grip line, a throttle kick, a catch; again. */
 function slides(car, t, memo, style) {
   const R = 12, speed = speedOf(car), lock = car.spec.steerMax || 0.56;
-  memo.c ??= { x: car.x - R * Math.sin(car.heading), y: car.y + R * Math.cos(car.heading) };
+  // (round a circle in the middle of the pan, clear of the cone and the barrier)
+  memo.c ??= { x: SKID_LAY.panX, y: SKID_LAY.panY + 5 };
   if (style === 'lazy') return gripCircle(car, 5, R, memo.c, 0.08);
   const isSpin = style === 'spin';
   if (memo.k === undefined && speed < (isSpin ? 8 : 5.5)) return gripCircle(car, isSpin ? 9.5 : 7.5, R, memo.c, 0.08);
