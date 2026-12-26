@@ -37,7 +37,7 @@ image-rendering: pixelated; border: 2px solid #000; background: #17141b; }
 border: 2px solid #000; }
 #menu .fl .fcard .fleft { margin-left: auto; font-size: 13px; color: ${FLOG.mute}; }
 #menu .fl .fcard .fseller { font-size: 12px; color: ${FLOG.mute}; }
-#menu .fl .fcard .ffig { font-size: 13px; color: ${FLOG.text}; }
+#menu .fl .fcard .ffig { display: block; font-size: 13px; color: ${FLOG.text}; }
 #menu .fl .fcard .frow { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 #menu .fl .fcard .frow .fk { width: 108px; flex: none; color: ${FLOG.mute}; }
 #menu .fl .fcard .frow .fpips { display: flex; gap: 2px; flex: 1; }
@@ -47,8 +47,8 @@ border: 1px solid #000; }
 #menu .fl .fcard .frow .fpips i.up { background: ${FLOG.fitted}; }
 #menu .fl .fcard .frow .fpips i.dn { background: ${FLOG.worn}; }
 #menu .fl .fcard .frow .fd { width: 28px; flex: none; text-align: right; }
-#menu .fl .fcard .ffit { font-size: 12px; color: ${FLOG.fitted}; line-height: 1.35; }
-#menu .fl .fcard .fwear { font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
+#menu .fl .fcard .ffit { display: block; font-size: 12px; color: ${FLOG.fitted}; line-height: 1.35; }
+#menu .fl .fcard .fwear { display: block; font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
 #menu .fl .fcard .fstamp { position: absolute; top: 14px; padding: 4px 12px; font-size: 22px; \
 letter-spacing: .12em; border: 3px solid; opacity: 0; pointer-events: none; z-index: 3; \
 background: rgba(0,0,0,.6); }
