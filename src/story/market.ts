@@ -14,7 +14,7 @@ import { CAR_VALUES } from '../carvalues.ts';
 import { ROSTER } from '../cars.ts';
 import { LEVEL_MAX, LEVEL_MIN, STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { FIX } from '../core/fixes.ts';
-import { NEW_PRICES, SITES } from './sitedata.ts';
+import { APPROVED_USED, NEW_PRICES, SITES } from './sitedata.ts';
 import { fitsOpenAtStep, leanCars, leanOf, roleOf } from './careerlean.ts';
 import type { Career, SlotRole } from './careerlean.ts';
 import type { Site } from './sitedata.ts';
@@ -107,19 +107,19 @@ const whole = (low: number, high: number, roll: number): number =>
 const seedOf = (seed: number, slot: number, number: number): number =>
   Math.floor(hash2d(seed)(slot, number) * 4294967296) || 1;
 
-interface Pools { road: string[]; race: string[] }
+interface Pools { road: string[]; race: string[]; approved: string[] }
 
 /** The cars a site may sell: road cars under its price cap, and its odd race cars. */
 function poolsFor(site: Site): Pools {
   // (every road car is sold, a race car's road twin too - owner 12-22: each on the site it fits;
   // a main dealer sells only its make's cars that are still made, a typed site only its types)
-  const sold = (carId: string, low: number, limit: number): boolean => {
+  const sold = (carId: string, low: number, limit: number, isNew = site.isNew): boolean => {
     const used = CAR_VALUES[carId]?.used ?? Infinity, row = ROSTER.find((one) => one.id === carId);
     return !!stockLevels(carId) && used >= low && used <= limit && !!row
       && (!site.makerId || row.maker === site.makerId)
-      && (!site.isNew || NEW_PRICES[carId] !== undefined);
+      && (!isNew || NEW_PRICES[carId] !== undefined);
   };
-  const road: string[] = [], race: string[] = [];
+  const road: string[] = [], race: string[] = [], approved: string[] = [];
   for (const carClass of CAR_CLASSES) {
     const isRoad = site.types ? site.types.includes(carClass.type) : carClass.family === 'road';
     if (site.types && !isRoad) continue;
@@ -128,19 +128,22 @@ function poolsFor(site: Site): Pools {
     const low = isRoad ? site.roadMinUsed ?? 0 : 0;
     const limit = isRoad ? site.roadMaxUsed : site.oddRaceMaxUsed;
     for (const carId of carClass.cars) if (sold(carId, low, limit)) list.push(carId);
+    if (!site.approved || !isRoad) continue;
+    approved.push(...carClass.cars.filter((carId) => sold(carId, ...APPROVED_USED, false)));
   }
-  return { road, race };
+  return { road, race, approved };
 }
 
 /** The cars a site sells (each once): its road list, then its race list. */
 export const poolOfSite = (siteId: string): string[] => {
   const lists = poolOf(SITES[siteId]);
-  return [...lists.road, ...lists.race];
+  return [...new Set([...lists.road, ...lists.race, ...lists.approved])];
 };
 
-/** How many adverts a site has up at a time (a new-car dealer: one for each car it sells). */
+/** How many adverts a site has up at a time (a main dealer: one for each new car, then its
+ * approved used ones). */
 export const slotsOf = (site: Site): number => (site.isNew ? poolOf(site).road.length
-  : site.count);
+  + Math.min(site.approved ?? 0, poolOf(site).approved.length) : site.count);
 
 // each site's pools, built once
 const POOLS = new Map<string, Pools>();
@@ -270,6 +273,29 @@ function fibFor(site: Site, carId: string, truth: { condition: ConditionId; leve
   return { condition, levels };
 }
 
+/** The words on an approved used car's advert. */
+const APPROVED_TITLES = ['APPROVED USED', 'APPROVED USED · CHECKED TWICE',
+  'APPROVED USED · FULL HISTORY', 'APPROVED USED · ONE OWNER'];
+
+/**
+ * One APPROVED USED advert of a main dealer: good or tidy, nothing fitted, honest. Each slot draws
+ * from its own share of the cars, so the same car is never up twice.
+ */
+function drawApproved(site: Site, seed: number, slot: number, number: number):
+  Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
+  const roll = lcg(seedOf(seed, slot, number)), lists = poolOf(site);
+  const place = slot - lists.road.length, [minHours, maxHours] = site.lifeHours;
+  const carId = pick(lists.approved.filter((_id, index) => index % site.approved! === place),
+    roll());
+  const condition = conditionFrom(site.weights, roll());
+  const levels = levelsFor(site, carId, condition, roll, false);
+  return { key: keyOf(site, slot, number), site: site.id, carId, condition,
+    price: priceFor(site, carId, condition, levels, roll()), levels,
+    title: pick(APPROVED_TITLES, roll()), seller: site.name,
+    lifeS: (minHours + (maxHours - minHours) * roll()) * HOUR_S,
+    fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN' };
+}
+
 /** One advert of a new-car dealer: its slot's car, at the new price, as it left the factory. */
 function drawNewListing(site: Site, seed: number, slot: number, number: number):
   Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
@@ -374,7 +400,10 @@ function drawLeanListing(site: Site, seed: number, slot: number, number: number,
  */
 function drawListing(site: Site, seed: number, slot: number, number: number, career?: Career):
   Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
-  if (site.isNew) return drawNewListing(site, seed, slot, number);
+  if (site.isNew) {
+    return slot < poolOf(site).road.length ? drawNewListing(site, seed, slot, number)
+      : drawApproved(site, seed, slot, number);
+  }
   if (career) return drawLeanListing(site, seed, slot, number, career);
   const roll = lcg(seedOf(seed, slot, number)), lists = poolOf(site);
   const isRace = roll() < site.oddRaceChance && lists.race.length > 0;
