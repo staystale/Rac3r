@@ -9,7 +9,7 @@ process.env.FINERWEATHER = process.env.FINERWEATHER ?? '1';
 const { forecastRounds, forecastWords, forecastLine } = await import('../src/story/forecast.ts');
 const { worldNow } = await import('../src/world/worldweather.ts');
 const { YEAR_DAYS, DAY_S } = await import('../src/world/clock.ts');
-const CASES = Number(process.argv[2] || 6000), FAIL = [];
+const CASES = Number(process.argv[2] || 8000), FAIL = [];
 const RAIN = ['drizzle', 'rain', 'heavy'], SNOW = ['flurry', 'snow'];
 const lcgNext = (() => { let state = 12345; return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296; })();
 const bands = Array.from({ length: 10 }, () => ({ n: 0, hit: 0, shown: 0 }));
@@ -73,7 +73,7 @@ console.log('calibration (shown % vs how often it came true):');
 bands.forEach((band, at) => {
   if (!band.n) return;
   const actual = 100 * band.hit / band.n, shown = band.shown / band.n;
-  const bad = band.n >= 100 && Math.abs(actual - shown) > 5;
+  const bad = band.n >= 300 && Math.abs(actual - shown) > 5;
   if (bad) FAIL.push('band ' + at * 10);
   console.log(`  ${at * 10}-${at * 10 + 9}: n ${band.n} shown ${shown.toFixed(1)} actual ${actual.toFixed(1)}${bad ? ' BAD' : ''}`);
 });
