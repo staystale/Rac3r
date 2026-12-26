@@ -12,6 +12,7 @@ import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
 import { payoutOf } from './payout.ts';
 import { MORE_CIRCUITS } from './circuitrows.ts';
+import { withMoreEvents } from './moreevents.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
 } from './eventladder.ts';
@@ -20,7 +21,7 @@ import type { CarLevels } from '../carlevels.ts';
 import type { Payout } from './payout.ts';
 
 /** What an event is. */
-export type EventKind = 'trackday' | 'grass' | 'hill' | 'rally' | 'rx' | 'folk' | 'skill'
+export type EventKind = 'trackday' | 'grass' | 'stock' | 'hill' | 'rally' | 'rx' | 'folk' | 'skill'
   | 'drift' | 'circuit';
 
 /** The driver kinds a grid is dealt from (their dials come with the mixes step). */
@@ -45,6 +46,7 @@ export interface StoryEvent {
   // from the AI's own lap time on each circuit (lapSeconds, by venue): LADDER_ROUND_SECONDS long
   ladder?: boolean;
   lapSeconds?: Record<string, number>;
+  hour?: number;   // the hour every round runs at (22: always at night); none = the live clock
 }
 
 // similar-spec cars race each other (owner 12-24): a bracket's pool keeps the cars whose stock
@@ -161,9 +163,12 @@ const FIRST_EVENTS: StoryEvent[] = [
     rep: RUNG_ARDS },
 ];
 
-/** The events: the first list, and with ?morecircuits the rows of circuitrows.ts too. */
-export const EVENTS: StoryEvent[] = FIX.morecircuits ? [...FIRST_EVENTS, ...MORE_CIRCUITS]
+// the table before ?moreevents: the first list, and with ?morecircuits the rows of circuitrows.ts
+const BASE_EVENTS: StoryEvent[] = FIX.morecircuits ? [...FIRST_EVENTS, ...MORE_CIRCUITS]
   : FIRST_EVENTS;
+
+/** The events: the table above, and with ?moreevents the new rows and bigger grids. */
+export const EVENTS: StoryEvent[] = FIX.moreevents ? withMoreEvents(BASE_EVENTS) : BASE_EVENTS;
 
 /**
  * The classes of an event's bracket.

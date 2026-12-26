@@ -366,6 +366,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'limit says TOO FAST FOR THIS ONE; a stock car always starts.',
     wrong: 'The same car twice in a field, a ladder event open under its rep, a stock car refused, '
       + 'anything different without the switches.' },
+  { id: 'moreevents', added: '2026-12-26', name: 'More events and bigger grids (?moreevents=1)',
+    where: 'Story link + &storyevents=1&morecircuits=1&moreevents=1: EVENTS, STOCK CARS etc',
+    try: 'STOCK CARS beside GRASS TRACK (BUMPER TO BUMPER, 12 cars, rep 5), 24 new events in all '
+      + '(grass, rallies, rallycross, hill climbs, circuits; HAIRUNA AFTER DARK at night); '
+      + 'bigger grids on seven events; a model twice on a grid in other colours and numbers.',
+    wrong: 'Two cars of one model alike in colour or number, an event on a track that is switched '
+      + 'off, anything different without the switch.' },
   { id: 'frontrunners', added: '2026-12-26', name: 'A harder start (?frontrunners=1)',
     where: 'Story link, a fresh story: any race in EVENTS',
     try: 'A few rivals round you on the grid are quick, in cars at the event\'s limit. In a '

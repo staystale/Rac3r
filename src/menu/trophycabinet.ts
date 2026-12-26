@@ -21,7 +21,8 @@ interface CabinetMenu { root: HTMLElement; openedAt: number }
 
 // the shelves, in the order of the career, by event kind
 const SHELVES: { kind: StoryEvent['kind']; name: string }[] = [
-  { kind: 'grass', name: 'GRASS TRACK' }, { kind: 'hill', name: 'HILL CLIMBS' },
+  { kind: 'grass', name: 'GRASS TRACK' }, { kind: 'stock', name: 'STOCK CARS' },
+  { kind: 'hill', name: 'HILL CLIMBS' },
   { kind: 'rally', name: 'RALLIES' }, { kind: 'rx', name: 'RALLYCROSS' },
   { kind: 'folk', name: 'FOLK RACE' }, { kind: 'circuit', name: 'CIRCUIT RACING' }];
 // the cells, the shelf and its plank, in the menu's own dark and its brown
