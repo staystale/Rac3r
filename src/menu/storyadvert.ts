@@ -9,6 +9,7 @@ import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { CAR_STATS } from '../carstats.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { ROSTER } from '../cars.ts';
+import { levelFigures } from './statrows.ts';
 import { CONDITION_SPEC, timeLeftText } from '../story/market.ts';
 import type { Menu } from '../menu.ts';
 import type { Listing } from '../story/market.ts';
@@ -133,14 +134,23 @@ function levelRow(parent: HTMLElement, stat: string, level: number, stock: numbe
   note.style.color = change > 0 ? FLOG.fitted : change < 0 ? FLOG.worn : FLOG.mute;
 }
 
-/** The figures line: 0-100 and top speed as measured at stock (the car's own garage numbers). */
-function figuresLine(menu: Menu, carId: string): string {
+/**
+ * The figures line: 0-100 (0-60 MPH when MPH is picked, measured as the garage does) and top
+ * speed as measured at stock (the car's own garage numbers).
+ * @param menu the menu context (the units)
+ * @param carId the car
+ * @param onReady repaints the line once the 0-60 MPH is measured
+ * @returns the line
+ */
+function figuresLine(menu: Menu, carId: string, onReady: () => void): string {
   const stat = CAR_STATS[carId];
   if (!stat) return '';
   const isMph = !!menu.api.units?.mph();
   const top = stat.topKph ? Math.round(isMph ? stat.topKph * 0.6214 : stat.topKph) : 0;
   const parts = [];
-  if (stat.zeroTo100) parts.push((isMph ? '0-62 ' : '0-100 ') + stat.zeroTo100.toFixed(1) + ' S');
+  const mph = isMph ? levelFigures({}, carId, onReady, carId, true).zeroTo60Mph : undefined;
+  if (isMph && mph) parts.push('0-60 ' + mph.toFixed(1) + ' S');
+  else if (!isMph && stat.zeroTo100) parts.push('0-100 ' + stat.zeroTo100.toFixed(1) + ' S');
   if (top) parts.push('TOP ' + top + (isMph ? ' MPH' : ' KM/H'));
   return parts.join(' · ');
 }
@@ -178,7 +188,11 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   const cond = addElement(price, 'span', CONDITION_SPEC[listing.condition].name, 'fcond');
   cond.style.background = FLOG[listing.condition];
   const left = addElement(price, 'span', timeLeftText(listing, nowS), 'fleft');
-  addElement(facts, 'span', figuresLine(menu, listing.carId), 'ffig');
+  const figures = addElement(facts, 'span', '', 'ffig');
+  const paintFigures = () => {
+    figures.textContent = figuresLine(menu, listing.carId, paintFigures);
+  };
+  paintFigures();
   const stock = stockLevels(listing.carId)!;
   for (const stat of STAT_NAMES) levelRow(facts, stat, listing.levels[stat], stock[stat]);
   const looks = looksOf(listing.carId, listing.levels);

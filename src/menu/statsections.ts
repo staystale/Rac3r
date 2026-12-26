@@ -100,10 +100,13 @@ function addStatSection(ctx: SectionCtx, parent: HTMLElement, info: StatInfo) {
     `${info.title} <span class="sub">${note}</span>`, false);
   if (!info.isBuilt || !levels) box.style.opacity = '0.6';
   if (levels) paintPipBar(addElement(text, 'div', ''), statPips(level, stockLevel, info.isBuilt));
+  const isMph = !!menu.api.units && menu.api.units.mph();
+  const pickedKey = pickedRef(menu.profile, carId);
   const now = statRows(menu, carId, info.stat, levels,
     { ...CAR_STATS[carId], ...levelFigures(levelsStoreOf(menu.profile), carId, ctx.onReady,
-      pickedRef(menu.profile, carId)) });
-  const ref = statRows(menu, carId, info.stat, stock, CAR_STATS[carId] || {});
+      pickedKey, isMph) });
+  const ref = statRows(menu, carId, info.stat, stock, { ...CAR_STATS[carId],
+    ...levelFigures({ [carId]: stock ?? {} }, carId, ctx.onReady, pickedKey, isMph) });
   now.forEach((row, i) => {
     const line = addElement(text, 'div', rowMarkup(row, ref[i]), 'sub');
     line.style.cursor = 'pointer';

@@ -14,6 +14,13 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'mph060', added: '2026-12-26',
+    name: '0-60 MPH when MPH is picked',
+    where: 'Settings: SPEED to MPH; then the GARAGE and the upgrade screens (ENGINE, DRIVETRAIN) '
+      + 'and the FLOGGER adverts',
+    try: 'The launch row says 0-60 MPH (a figure after a moment, "..." while it is measured); '
+      + 'switch to KM/H and it says 0-100 KM/H as before.',
+    wrong: 'Any 0-100 or KM/H left with MPH picked, a figure stuck on "...", or KM/H changed.' },
   { id: 'cars27', added: '2026-12-26',
     name: 'Five must-have cars: F40, F1, R34, Countash, 930 (?cars27=1)',
     where: 'Test link + &cars27=1: GARAGE, CLASS ROAD: Supercar (F40, F1, Countash), Sports '
