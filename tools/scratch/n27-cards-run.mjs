@@ -18,7 +18,7 @@ const errors = [];
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 870000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-const save = { v: 1, diff: 'game', money: 2000, rep: 0, licences: ['driving'],
+const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: ['driving'],
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: { engine: 3, body: 3,
     suspension: 3, drivetrain: 3, quality: 8 } }], done: ['tc5', 'hw-first'], tried: true,
   started: true, market: { seed: 4242, bought: [], saved: [] } };
@@ -101,6 +101,37 @@ for (const id of ONLY) {
   await page.touchscreen.tap(RESET.x, RESET.y);
   await page.waitForTimeout(3000);
   await tap(/HOME/, 3000);
+}
+// the driving test's first mission and the first ARDS leg: the same walkthrough cards, the same start
+for (const [name, path] of [['tc1', [/PULL AWAY/]], ['ards', [/ARDS RACE LICENCE/, /BRANDS SNATCH/]]]) {
+  if (process.env.TESTS === '0') break;
+  if (name === 'tc1') await tap(/BACK|HOME/, 1500).catch(() => {});
+  try {
+    if (name === 'tc1') { await tap(/^EVENTS/).catch(() => {}); await tap(/^LICENCES/).catch(() => {}); }
+    for (const words of path) await tap(words, 800);
+    await page.waitForFunction(() => window.__game.mode === 'session', null, { timeout: 200000 }).catch(() => {});
+    let up = false;
+    for (let i = 0; i < 150 && !up; i++) {
+      up = await page.evaluate(async () => (await import('/src/game/state.ts')).shared.guide.active);
+      if (!up) await page.waitForTimeout(300);
+    }
+    const before = JSON.parse(await snapshot());
+    await page.waitForTimeout(3000);
+    const waited = JSON.parse(await snapshot());
+    for (let taps = 0; taps < 8; taps++) {
+      const box = await page.evaluate(async () => {
+        const guide = (await import('/src/game/state.ts')).shared.guide;
+        if (!guide.active) return null;
+        const next = guide.last && guide.last.nextB;
+        return next ? { x: next.x + next.w / 2, y: next.y + next.h / 2 } : null;
+      });
+      if (!box) break;
+      await page.touchscreen.tap(box.x, box.y);
+      await page.waitForTimeout(500);
+    }
+    const closed = JSON.parse(await snapshot());
+    console.log(name, 'cards up:', up, '| mission clock when they came up', before.clock, '| after 3 s waiting', waited.clock, '| 0.5 s after the last tap', closed.clock);
+  } catch (err) { console.log(name, 'could not run:', String(err).slice(0, 160)); }
 }
 console.log('page errors:', errors.length);
 await browser.close(); server.stop(); process.exit(0);
