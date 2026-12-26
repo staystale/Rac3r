@@ -237,7 +237,8 @@ function addZoneEdgePatches(out: Patch[], rng: Rng, level: Level): void {
  * @param ground the zone's surface, the neighbour's, and the share of spots that scatter
  */
 function scatterEdge(out: Patch[], rng: Rng, level: Level,
-  edge: { x: number; y: number; nx: number; ny: number }, ground: [Surface, Surface, number]): void {
+  edge: { x: number; y: number; nx: number; ny: number },
+  ground: [Surface, Surface, number]): void {
   const sides: [number, Surface][] = [[1, ground[0]], [-1, ground[1]]];
   for (const [sign, surf] of sides) {
     if (rng() > ground[2]) continue;
