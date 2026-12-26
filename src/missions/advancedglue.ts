@@ -88,15 +88,13 @@ export function beginLesson(lessonId: LessonId): LessonState {
 }
 
 /**
- * A rebuilt lesson begins (?advlessons2): its opening, after the last miss's tip.
+ * A rebuilt lesson begins (?advlessons2) with its opening (a miss's tip was said with its sheet).
  * @param lessonId the lesson
  * @returns the lesson's state
  */
 function beginLessonTwo(lessonId: LessonId): LessonState {
   const state = newLessonTwo(lessonId);
-  const opening: CueIdea[] = [];
-  if (lastTip && lastLesson === lessonId) opening.push(lastTip);
-  beginLessonVoice([...opening, ...state.cues.map((one) => one.idea)], true);
+  beginLessonVoice(state.cues.map((one) => one.idea), true);
   state.cues = [];
   lastTip = null;
   return state;
@@ -165,7 +163,7 @@ export function endLesson(state: LessonState, why: MissionWhy): string | null {
   lastLesson = state.id;
   const praise = FIX.advlessons2 ? PRAISE[state.id] : doneIdea(state);
   const idea: CueIdea | null = state.done ? praise : tip;
-  return idea ? endLessonVoice(idea, state.done) : null;
+  return idea ? endLessonVoice(idea, state.done || !!FIX.advlessons2) : null;
 }
 
 /** @returns the praise a lesson ends on (a stop that never steered says so) */

@@ -15,6 +15,8 @@ import type { CueIdea } from './instructorlines.ts';
 import { isOffGround, makePlanReader, slipDegOf } from './instructorplan.ts';
 import type { PlanReader } from './instructorplan.ts';
 import { voiceLine } from './instructorvoice.ts';
+import { EXAMINER_FAILS, TEACHER_FAILS } from './failsay.ts';
+import { newWordMemory, pickWording } from './wording.ts';
 import type { Mission, MissionWhy } from './types.ts';
 
 // s between the samples handed to the cue logic (the logic itself ticks at 10 Hz)
@@ -34,7 +36,8 @@ const instructor = createInstructor(sfxRandom, (text) => readingMs(text) / MS_PE
 let reader: PlanReader | null = null;
 let readerKey = '';
 let sinceS = 0;
-let result: CueIdea | null = null;
+// what the teacher and the examiner said of a failed run (a retry that fails hears another)
+const failMemory = newWordMemory();
 
 /** @returns the cars near the player, in the player's frame */
 function nearCars(): NearCar[] {
@@ -75,8 +78,7 @@ function sampleNow(mission: Mission, dt: number): CueSample | null {
 }
 
 /**
- * A run begins (startMission): the plan is read for the lent car, and a failed lap's line is
- * ready to be said first.
+ * A run begins (startMission): the plan is read for the lent car.
  * @param mission the mission
  */
 export function beginInstructor(mission: Mission): void {
@@ -88,21 +90,35 @@ export function beginInstructor(mission: Mission): void {
   }
   const level = LEVEL as PitLevel;
   const isInPits = level.pits !== undefined && onPitLane(level, game.car.x, game.car.y);
-  instructor.begin({ fromPits: isInPits, result });
-  result = null;
+  instructor.begin({ fromPits: isInPits });
   sinceS = 0;
 }
 
+// the instructor's line for each way a race licence lap fails
+const LAP_FAILS: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
+  slow: 'failSlow', cones: 'failCones', road: 'failRoad', reset: 'failReset' };
+
 /**
- * A lap ended: a failed one is told at the start of the next.
+ * A driving lesson, the test or a race licence lap ended: a failed one is told at once, naming the
+ * rule that was broken (an advanced lesson has its own, endLessonVoice).
  * @param mission the mission
  * @param why why it ended
+ * @returns the words said, for the sheet's tip, or null
  */
-export function endInstructor(mission: Mission, why: MissionWhy): void {
-  if (!mission.lent) return;
-  const ideas: Partial<Record<MissionWhy, CueIdea>> = { contact: 'failContact', cut: 'failCut',
-    slow: 'failSlow', cones: 'failCones', road: 'failRoad', reset: 'failReset' };
-  result = why === 'slow' && isNearTime(mission) ? 'nearSlow' : ideas[why] ?? null;
+export function sayFail(mission: Mission, why: MissionWhy): string | null {
+  const nowS = performance.now() / MS_PER_S;
+  if (mission.lent) {
+    const idea = why === 'slow' && isNearTime(mission) ? 'nearSlow' : LAP_FAILS[why];
+    if (!idea) return null;
+    const text = instructor.wordsOf(idea);
+    voiceLine('ards', text, nowS);
+    return text;
+  }
+  const words = FIX.tcexaminer && (mission.teacher ? TEACHER_FAILS : EXAMINER_FAILS)[why];
+  if (!words) return null;
+  const text = pickWording(words, failMemory, sfxRandom);
+  voiceLine(mission.teacher ? 'teacher' : 'examiner', text, nowS);
+  return text;
 }
 
 /**
@@ -155,15 +171,15 @@ export function stepLessonVoice(cues: { idea: CueIdea; isUrgent: boolean }[], dt
 }
 
 /**
- * The instructor's words for a lesson's result sheet; a lesson done is praised aloud as it ends,
- * in the words the sheet shows a moment later.
- * @param idea the praise, or the tip after a miss (said as the next try opens, not now)
- * @param isDone the lesson is done
+ * The instructor's words for a lesson's result sheet, said aloud as it ends, in the words the sheet
+ * shows a moment later.
+ * @param idea the praise, or the tip after a miss
+ * @param isSaid say it now (the first lessons' tip waits: their next try opens with it)
  * @returns the words
  */
-export function endLessonVoice(idea: CueIdea, isDone: boolean): string {
+export function endLessonVoice(idea: CueIdea, isSaid: boolean): string {
   const text = instructor.wordsOf(idea);
-  if (isDone) voiceLine(FIX.advlessons2 ? 'lessons' : 'advanced', text,
+  if (isSaid) voiceLine(FIX.advlessons2 ? 'lessons' : 'advanced', text,
     performance.now() / MS_PER_S);
   return text;
 }

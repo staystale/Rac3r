@@ -6,6 +6,7 @@ process.env.TCMISSIONS2 = '1';
 const { allWordings } = await import('../../src/missions/wording.ts');
 const { INSTRUCTOR_LINES, setOfIdea } = await import('../../src/missions/instructorlines.ts');
 const { SIGNAL_SAY, SPEED_SAY } = await import('../../src/missions/examinerwatch.ts');
+const { EXAMINER_FAILS, TEACHER_FAILS } = await import('../../src/missions/failsay.ts');
 const { PARK_HELP } = await import('../../src/missions/steps.ts');
 // (some lines have other words with ?advlessons2: the missions are read without it and with it)
 const { FIX } = await import('../../src/core/fixes.ts');
@@ -36,6 +37,9 @@ export function voiceCues() {
     add(role, role, 'no signal', SIGNAL_SAY);
     add(role, role, 'over the limit', SPEED_SAY);
     PARK_HELP.forEach((help, i) => add(role, role, `parking help ${i + 1}`, help));
+  }
+  for (const [role, fails] of [['teacher', TEACHER_FAILS], ['examiner', EXAMINER_FAILS]]) {
+    for (const [why, words] of Object.entries(fails)) add(role, role, `failed: ${why}`, words);
   }
   for (const [idea, texts] of Object.entries(INSTRUCTOR_LINES)) {
     add('instructor', setOfIdea(idea), idea, texts);
