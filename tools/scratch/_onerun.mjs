@@ -26,6 +26,9 @@ function pickCar() {
   throw new Error('no fitting car for ' + eventId);
 }
 const car = pickCar();
+const { stockLevels } = await import('../../src/carlevels.ts');
+const wrongId = ROSTER.find((row) => row.cls === 'road' && stockLevels(row.id)
+  && !E.fitsEvent(event, row.id, stockLevels(row.id)))?.id;
 console.log('EVENT', eventId, 'CAR', JSON.stringify(car));
 // (upright as a phone's browser with its bars leaves it)
 const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 340 };
@@ -39,7 +42,10 @@ const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] })
 const PRESET = !!process.env.PRESET;
 const save = { v: 1, diff: 'game', money: 20000, rep: Number(process.env.REP) || Math.max(30, event.rep), licences: withArds
   ? ['driving'] : ['driving'], owned: [{ id: 'c1', carId: car.carId, condition: 'good',
-    levels: car.levels }], done: ['tc5', 'hw-first'], tried: true, started: true,
+    levels: car.levels },
+    // WRONG=1: a car of another class is the one at home
+    ...(process.env.WRONG ? [{ id: 'c2', carId: wrongId, condition: 'good', levels: stockLevels(wrongId) }] : [])],
+  ...(process.env.WRONG ? { pick: wrongId } : {}), done: ['tc5', 'hw-first'], tried: true, started: true,
   market: { seed: 4242, bought: [], saved: [] },
   // PRESET=1: a half-done series (round 1 done, P3) to open on, no racing
   ...(PRESET ? { events: { [event.id]: { season: 1, paid: true, dealt: 30, places: [3], pts: [12],
@@ -61,7 +67,7 @@ await context.addInitScript((arg) => {
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
 await page.goto(`${server.url}/?touch=1${LINK}`);
-await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
   .replace(/\s+/g, ' ').slice(0, 1200));
@@ -133,6 +139,11 @@ await tap(/^STORY$/);
 if (PRESET) {
   await page.waitForTimeout(8000);
   console.log('PRESET CARD:', await text(), '|', (await buttons()).join(' | '));
+  if (process.env.WRONG) {
+    await shot('w1-wrong');
+    await tap(/^USE YOUR/, 1500);
+    console.log('AFTER THE SWAP:', await text(), '| pick', (await saved()).pick);
+  }
   await shot('p1-between');
   await tap(/BAIL OUT/, 1500);
   await shot('p2-bail');
