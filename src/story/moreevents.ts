@@ -7,6 +7,8 @@
 // late, more aggressive on the way up, most so in rallycross and circuits); the two small grids
 // are all pros.
 import { FIX } from '../core/fixes.ts';
+import { RUNG_START } from './eventladder.ts';
+import { repAtPoint } from './repscale.ts';
 import type { DriverKind, DriverMix, StoryEvent } from './events.ts';
 
 const mix = (base: DriverKind, ...extra: [DriverKind, number][]): DriverMix => ({ base, extra });
@@ -15,9 +17,13 @@ const mix = (base: DriverKind, ...extra: [DriverKind, number][]): DriverMix => (
 const rounds = (...tracks: string[]): string[] => (tracks.length >= 3 ? tracks
   : [tracks[0], tracks[1] ?? tracks[0], tracks[0]]);
 
+// the rows' reps are points of the career (story/repscale.ts); one up to this opens at the start
+const START_POINT = 5;
+
 /** A row: the fields an event always has, the kind and licence of its type. */
 const row = (kind: StoryEvent['kind'], licence: StoryEvent['licence'],
-  fields: Omit<StoryEvent, 'kind' | 'licence'>): StoryEvent => ({ kind, licence, ...fields });
+  fields: Omit<StoryEvent, 'kind' | 'licence'>): StoryEvent => ({ kind, licence, ...fields,
+  rep: FIX.repladder && fields.rep <= START_POINT ? RUNG_START : repAtPoint(fields.rep) });
 
 const SMALL_HATCHES = ['road/Hatch up to 1.2 L'];
 const HATCH_15_16 = ['road/Hatch 1.5-1.6 L'];

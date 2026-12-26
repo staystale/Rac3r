@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'repladder', added: '2026-12-26', name: 'The slower ladder (?repladder=1)',
+    where: 'Story, a fresh career: EVENTS, STREET RACES, HOMES',
+    try: 'The ARDS licence opens at 100 rep, bigger events at 350, 500, 600 and up. Do you get '
+      + 'to do most of a step before the next opens? Street races and highway runs give half the rep.',
+    wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
+      + 'racing like late ones.' },
   { id: 'roundtyres', added: '2026-12-26',
     name: 'Tyre line on the between-rounds card (?onerun=1&eventforecast=1)',
     where: 'Story link + &onerun=1&eventforecast=1&worldweather=1: finish round 1 of a '

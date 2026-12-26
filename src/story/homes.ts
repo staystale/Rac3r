@@ -3,6 +3,7 @@
 // rep steps are the owner's (late and rare): change them here and the hub follows. Pure data.
 import { ROSTER } from '../cars.ts';
 import { SCANYAH_TRAILER } from '../newcars.ts';
+import { FIX } from '../core/fixes.ts';
 import { TRACTOR_IDS } from '../physics/trailer.ts';
 
 /** One home: its words, the plot caption, the rep it opens at and the cars it holds. */
@@ -15,6 +16,10 @@ export interface Home {
   rack: number;      // the tyre sets its rack holds (?storymoney; PROPOSALS: the owner may change)
 }
 
+// the rep each home opens at, the flat first: the owner's; with ?repladder at the same points of
+// the slower career
+const HOME_REPS = FIX.repladder ? [500, 700, 800, 900, 1000] : [200, 400, 600, 800, 1000];
+
 // PROPOSAL (cars): what physically fits at about 30 square metres a car with its aisle (the
 // caravan: one row of ten along the hardstanding's north edge, clear of the caravan's decking;
 // flat 16 street bays; terrace 24; semi 36 on the drive and the front; detached 60 and mansion
@@ -23,15 +28,15 @@ export const HOMES: Home[] = [
   { id: 'caravan', name: 'STATIC CARAVAN', caption: 'STATIC CARAVAN · PLOT 14',
     rep: 0, cars: 10, rack: 20 },
   { id: 'flat', name: 'FLAT', caption: 'FLAT · 1 STREET BAY',
-    rep: 200, cars: 16, rack: 30 },
+    rep: HOME_REPS[0], cars: 16, rack: 30 },
   { id: 'terrace', name: 'TERRACED HOUSE', caption: 'TERRACED HOUSE',
-    rep: 400, cars: 24, rack: 40 },
+    rep: HOME_REPS[1], cars: 24, rack: 40 },
   { id: 'semi', name: 'SEMI WITH A DRIVE', caption: 'SEMI WITH A DRIVE',
-    rep: 600, cars: 36, rack: 50 },
+    rep: HOME_REPS[2], cars: 36, rack: 50 },
   { id: 'detached', name: 'DETACHED + GARAGE', caption: 'DETACHED + GARAGE',
-    rep: 800, cars: 60, rack: 75 },
+    rep: HOME_REPS[3], cars: 60, rack: 75 },
   { id: 'mansion', name: 'MANSION + GATES', caption: 'MANSION + GATES',
-    rep: 1000, cars: 100, rack: 100 },
+    rep: HOME_REPS[4], cars: 100, rack: 100 },
 ];
 
 /**

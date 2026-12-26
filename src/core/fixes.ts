@@ -712,6 +712,11 @@ export const FIX = {
   // (story/eventladder.ts); a save that has already finished it, has any event result or has 5
   // rep loses nothing; off, as before
   firstrun: atLoad('firstrun') && atLoad('story'),
+  // ?repladder=1 (owner 12-26): THE SLOWER LADDER - the rungs open later (ARDS at 100 rep, GT at
+  // 750), street races and highway runs give half the rep, and all that is balanced against rep
+  // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
+  // (story/repscale.ts); off, the first points
+  repladder: atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in

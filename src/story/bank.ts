@@ -3,6 +3,7 @@
 // a loan, pay it off early, take the share of a prize, move money (with its payment line). No DOM,
 // so node can test it (tools/storysavecheck.mjs). Every number here is a PROPOSAL for the owner.
 import type { StorySave, StoryLoan, TermId } from './save.ts';
+import { careerPoint } from './repscale.ts';
 import { MAX_PAYMENTS, START_MONEY, cleanWords } from './save.ts';
 
 // pounds: the most a loan limit is (at the top rep), and the limit at rep 0
@@ -36,7 +37,7 @@ export const TERMS: Term[] = [
  * @returns pounds
  */
 export function limitOf(rep: number): number {
-  const part = Math.min(1, Math.max(0, rep) / LIMIT_REP);
+  const part = Math.min(1, Math.max(0, careerPoint(rep)) / LIMIT_REP);
   const raw = LIMIT_START + (LIMIT_TOP - LIMIT_START) * part * part;
   return Math.round(raw / LIMIT_ROUND) * LIMIT_ROUND;
 }

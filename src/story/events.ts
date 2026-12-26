@@ -12,6 +12,7 @@ import { roadIdOf } from '../raceversions.ts';
 import { specAt } from '../seriesspec.ts';
 import { payoutOf } from './payout.ts';
 import { MORE_CIRCUITS } from './circuitrows.ts';
+import { careerPoint } from './repscale.ts';
 import { withMoreEvents } from './moreevents.ts';
 import {
   RUNG_ARDS, RUNG_BIG, RUNG_START, bandKeyOf,
@@ -329,13 +330,13 @@ export function bracketWords(event: StoryEvent): string {
 export function lapsOf(event: StoryEvent, venueId: string): number {
   if (event.kind === 'hill' || event.kind === 'rally') return 1;
   if (event.kind === 'grass') return GRASS_LAPS + Math.round((GRASS_LAPS_TOP - GRASS_LAPS)
-    * Math.min(1, event.rep / GRASS_LAPS_REP));
+    * Math.min(1, careerPoint(event.rep) / GRASS_LAPS_REP));
   const aiLap = event.lapSeconds?.[venueId];
   if (aiLap) return Math.max(LAPS_MIN_LONG, Math.min(LAPS_MAX, Math.round(LADDER_ROUND_SECONDS
     / aiLap)));
   const length = LAP_METRES[venueId];
   if (!length) return 1;
-  const climbed = Math.min(1, event.rep / LONG_REP);
+  const climbed = Math.min(1, careerPoint(event.rep) / LONG_REP);
   const seconds = ROUND_SECONDS + (ROUND_SECONDS_TOP - ROUND_SECONDS) * climbed;
   const speed = ROUND_SPEED_METRES_PER_SECOND
     + (ROUND_SPEED_TOP - ROUND_SPEED_METRES_PER_SECOND) * climbed;
@@ -352,7 +353,7 @@ export interface EventMoney { field: number; pay: Payout | null; fee: number; bo
  * @returns FEE_SHARE_START at rep 0, climbing evenly to FEE_SHARE_TOP
  */
 function feeShareAt(rep: number): number {
-  const climbed = Math.max(0, Math.min(1, rep / FEE_REP_TOP));
+  const climbed = Math.max(0, Math.min(1, careerPoint(rep) / FEE_REP_TOP));
   return FEE_SHARE_START + (FEE_SHARE_TOP - FEE_SHARE_START) * climbed;
 }
 

@@ -9,6 +9,7 @@
 import { addPayment, payFromPrize } from './bank.ts';
 import { seededRandom } from './storyday.ts';
 import { bonusOf } from './hwbonus.ts';
+import { careerPoint, offTrackRep } from './repscale.ts';
 import { FIX } from '../core/fixes.ts';
 import type { StoryDiff, StorySave } from './save.ts';
 
@@ -75,7 +76,8 @@ const LENGTH_ROWS: LengthRow[] = [
  * @returns the km and weight of each length
  */
 export function lengthsAt(rep: number, rows = LENGTH_ROWS): [number, number][] {
-  const row = [...rows].reverse().find((each) => rep >= each.rep) ?? rows[0];
+  const point = careerPoint(rep);
+  const row = [...rows].reverse().find((each) => point >= each.rep) ?? rows[0];
   return row.spans.flatMap(([from, until, weight]) => Array.from({ length: until - from + 1 },
     (unused, step): [number, number] => [from + step, weight]));
 }
@@ -228,11 +230,12 @@ const GENTLE_TRAFFIC = 0.5, GENTLE_LITTER = 0.5;
  */
 export function pickRung(ladder: Rung[], rep: number, roll: number): { key: string;
   isAhead: boolean } {
-  const weightOf = ([, need, weight, early]: Rung): number => (rep >= need ? weight
+  const point = careerPoint(rep);
+  const weightOf = ([, need, weight, early]: Rung): number => (point >= need ? weight
     : weight * early);
   let pick = roll * ladder.reduce((sum, rung) => sum + weightOf(rung), 0);
   const rung = ladder.find((each) => (pick -= weightOf(each)) < 0) ?? ladder[0];
-  return { key: rung[0], isAhead: rep < rung[1] };
+  return { key: rung[0], isAhead: point < rung[1] };
 }
 
 /**
@@ -250,7 +253,7 @@ export function pickRoadScenery(random: () => number, rep: number): { road: stri
     return { road: road.key, scenery: scenery.key, isAhead: road.isAhead || scenery.isAhead };
   }
   const road = ROADS[Math.floor(random() * ROADS.length)];
-  const open = SCENERY_REP.filter(([, need]) => rep >= need);
+  const open = SCENERY_REP.filter(([, need]) => careerPoint(rep) >= need);
   return { road, scenery: open[Math.floor(random() * open.length)][0], isAhead: false };
 }
 
@@ -352,7 +355,7 @@ export function payOf(spec: { code: string; traffic: number; litter: number; isN
   const base = baseOf(kmOf(spec.code));
   const extra = TRAFFIC_PAY * spec.traffic / TRAFFIC_TOP + LITTER_PAY * spec.litter / LITTER_TOP
     + (spec.isNight ? NIGHT_PAY : 0);
-  const raw = base * (1 + extra) * DIFF_PAY[diff] * (1 + Math.max(0, rep) / REP_PER_BASE);
+  const raw = base * (1 + extra) * DIFF_PAY[diff] * (1 + Math.max(0, careerPoint(rep)) / REP_PER_BASE);
   return Math.round(raw / PAY_ROUND) * PAY_ROUND;
 }
 
@@ -368,7 +371,7 @@ export function payOf(spec: { code: string; traffic: number; litter: number; isN
 export function repOf(spec: { traffic: number; litter: number; isNight: boolean }): number {
   const hardness = Math.min(1, spec.traffic / TRAFFIC_TOP) * HARD_TRAFFIC
     + Math.min(1, spec.litter / LITTER_TOP) * HARD_LITTER + (spec.isNight ? HARD_NIGHT : 0);
-  return Math.round(REP_BASE * (1 + (REP_HARDEST - 1) * Math.min(1, hardness)));
+  return offTrackRep(Math.round(REP_BASE * (1 + (REP_HARDEST - 1) * Math.min(1, hardness))));
 }
 
 /** A number from a band, to a tenth. */

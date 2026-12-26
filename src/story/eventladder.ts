@@ -4,6 +4,7 @@
 // Pure data and two lookups. No DOM, no save: node tests it (tools/storyeventscheck.mjs).
 import { classLabel } from '../carclass.ts';
 import { FIX } from '../core/fixes.ts';
+import { repAtPoint } from './repscale.ts';
 import { FIRST_RUN_ID, FIRST_RUN_REP } from './highwayrun.ts';
 import type { CarClass } from '../carclass.ts';
 import type { StorySave } from './save.ts';
@@ -11,18 +12,18 @@ import type { StorySave } from './save.ts';
 /** One rung: the rep it opens at and what opens (words for the cards and the notes). */
 export interface Rung { rep: number; opens: string }
 
-/** The rep rungs, lowest first (owner 12-24). */
-const RUNGS: Rung[] = [
+/** The rep rungs, lowest first (owner 12-24), at the career's points (story/repscale.ts). */
+export const RUNGS: Rung[] = [
   { rep: FIX.firstrun ? FIRST_RUN_REP : 0,
     opens: 'TRACK DAYS · GRASS TRACK · SMALL HILL CLIMBS · STREET RACES · ADVANCED LICENCE' },
-  { rep: 20, opens: 'ARDS LICENCE TEST · ROAD CIRCUITS · CLUB RALLYCROSS' },
-  { rep: 100, opens: 'BIGGER HILL CLIMBS · MORE CLUB TRACKS · DEARER CARS' },
-  { rep: 150, opens: 'LOCAL RALLIES' },
-  { rep: 300, opens: 'REGIONAL RALLIES · PROPER RALLYCROSS' },
-  { rep: 400, opens: 'HIGHER RALLYCROSS · NATIONAL RALLIES · TOURING CARS' },
-  { rep: 500, opens: 'GT · PIKES PEAK' },
-  { rep: 600, opens: 'WRC · DAKAR' },
-  { rep: 800, opens: 'F1 · PROTOTYPES · HIGH-END TRACK RACES' },
+  { rep: repAtPoint(20), opens: 'ARDS LICENCE TEST · ROAD CIRCUITS · CLUB RALLYCROSS' },
+  { rep: repAtPoint(100), opens: 'BIGGER HILL CLIMBS · MORE CLUB TRACKS · DEARER CARS' },
+  { rep: repAtPoint(150), opens: 'LOCAL RALLIES' },
+  { rep: repAtPoint(300), opens: 'REGIONAL RALLIES · PROPER RALLYCROSS' },
+  { rep: repAtPoint(400), opens: 'HIGHER RALLYCROSS · NATIONAL RALLIES · TOURING CARS' },
+  { rep: repAtPoint(500), opens: 'GT · PIKES PEAK' },
+  { rep: repAtPoint(600), opens: 'WRC · DAKAR' },
+  { rep: repAtPoint(800), opens: 'F1 · PROTOTYPES · HIGH-END TRACK RACES' },
 ];
 
 /** The ladder as shown: with ?firstrun the first rung (rep 0) is the first highway run alone. */
@@ -36,8 +37,8 @@ export { RUNG_START, RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_REGIONAL, RUNG_NATION
   RUNG_WRC, RUNG_TOP };
 
 // the rep a class opens at: first match by family, then type ('*' = any type). The owner's rungs
-// are GT 500, F1 800, WRC and Dakar 600+, rallycross club 20 / proper 300 / higher 400, touring
-// 400, local rally 150, regional and national rally 300-400; the rest (supercars, trucks, ovals,
+// are, as points of the career, GT 500, F1 800, WRC and Dakar 600+, rallycross club 20 / proper
+// 300 / higher 400, touring 400, local rally 150, regional and national rally 300-400; the rest (supercars, trucks, ovals,
 // one-make cups) are proposals
 export const CLASS_RUNGS: [string, string, number][] = [
   ['road', 'Supercar', RUNG_BIG],

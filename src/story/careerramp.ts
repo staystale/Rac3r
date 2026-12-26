@@ -5,6 +5,7 @@
 // the real drivers it will be dealt.
 import { aiTraits, climbTune, DIFFICULTIES } from '../ai/traits.ts';
 import { tuneOf } from '../ai/tune.ts';
+import { careerPoint } from './repscale.ts';
 import type { AiTune, RowDials } from '../ai/tune.ts';
 
 // the rep where the field reaches the chosen difficulty
@@ -24,7 +25,7 @@ export const CLIMB: [number, number][] = [[0, 0], [100, 0.5], [600, 1], [1000, 2
  * @returns 0 (the floor) .. 1 (the chosen difficulty) .. 2 (the next one)
  */
 export function climbShare(rep: number): number {
-  const clamped = Math.min(CLIMB[CLIMB.length - 1][0], Math.max(0, rep));
+  const clamped = Math.min(CLIMB[CLIMB.length - 1][0], Math.max(0, careerPoint(rep)));
   const index = Math.max(1, CLIMB.findIndex(([from]) => clamped <= from));
   const [from, low] = CLIMB[index - 1], [upto, high] = CLIMB[index];
   return low + (high - low) * (clamped - from) / (upto - from);
@@ -44,7 +45,7 @@ const EVENT_VARY = 0.05;
 export function rampTune(diff: number, rep: number, key: number, start = 0,
   bent = false): AiTune {
   const ceiling = tuneOf(diff), top = DIFFICULTIES[Math.max(0, Math.min(4, diff | 0))];
-  const plain = Math.min(1, Math.max(0, rep) / REP_CEILING);
+  const plain = Math.min(1, Math.max(0, careerPoint(rep)) / REP_CEILING);
   const along = climbShare(rep);
   const share = bent ? Math.min(1, along) : start + (1 - start) * plain;
   const vary0 = (salt: number) => (((Math.imul(key + salt, 0x9e3779b1) >>> 8) % 1000) / 1000
