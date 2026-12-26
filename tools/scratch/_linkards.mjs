@@ -16,13 +16,14 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 await context.addInitScript((arg) => {
   if (!localStorage.getItem('carsim.story.v1')) localStorage.setItem('carsim.story.v1',
     JSON.stringify({ v: 1, backedOut: true, save: arg }));
+  localStorage.setItem('carsim.guideSeen', '1');   // (HOW TO PLAY seen long ago)
   Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
 }, save);
 const page = await context.newPage();
 let errors = 0;
 page.on('pageerror', (err) => { errors += 1; console.log('PAGE ERROR', String(err)); });
-// (no loading page: its one-file build keeps the game's state to itself, this reads the modules)
-await page.goto(`${server.url}/?menu=1&loadscreen=0${extraQuery()}`);
+// (no loading page and not the one-file build: that keeps the game's state to itself)
+await page.goto(`${server.url}/?menu=1&loadscreen=0&bundle=0${extraQuery()}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const tap = async (words, wait = 1500) => {
