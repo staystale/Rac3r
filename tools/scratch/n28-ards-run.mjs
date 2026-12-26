@@ -75,6 +75,8 @@ const look = () => page.evaluate(async () => {
     lapT: +(shared.lapState.lapTime || 0).toFixed(1), last: shared.lapState.lastTime,
     kmh: Math.round(Math.hypot(car.vx, car.vy) * 3.6), x: Math.round(car.x), y: Math.round(car.y),
     paused: !!shared.paused, guide: !!shared.guide?.active, cones: game.coneTally,
+    tyre: (car.spec.tyre?.id ?? 'own') + ' ' + Math.round((car.tyreT ?? [0]).reduce((a, b) => a + b, 0) / 4) + 'C wear ' + Math.max(...(car.tyreWear ?? [0])).toFixed(3),
+    levels: car.levels && Object.values(car.levels).join('/'), wet: shared.weatherPlan ? 'WEATHER' : 'dry',
     hits: car.dmgHits || 0, says: eng.examinerLine?.() };
 });
 async function inSession() {
@@ -178,7 +180,7 @@ async function sheet(tag, maxS = 800) {
     await page.waitForTimeout(400);
     if (ENDED.test(await text())) break;
     const now = await look();
-    if (now.lap !== lap) { log('  ', tag, 'lap', now.lap, 'last', now.last, JSON.stringify(now.cones)); lap = now.lap; }
+    if (now.lap !== lap) { log('  ', tag, 'lap', now.lap, 'last', now.last, JSON.stringify(now.cones), now.tyre, now.levels, now.wet); lap = now.lap; }
     if (now.says !== line) { line = now.says; if (line) log('   says:', line, '(lap', now.lap, now.lapT + ' s)'); }
     if (PLAN === 'walk' && pictured < 2 && now.lap === pictured + 1 && now.kmh > 40) { await pic(tag.replace(/\W/g, '') + '-lap' + now.lap); pictured++; }
   }
@@ -187,7 +189,7 @@ async function sheet(tag, maxS = 800) {
   await pic(tag.replace(/\W/g, '') + '-sheet');
 }
 const NAMES = [/BRANDS SNATCH/, /CASTLE KUM/, /THRUSTON/];
-const report = async (tag) => { const now = await saved(); log('SAVE', tag, 'money', now.money, 'rep', now.rep, 'licences', now.licences.join(), 'ards', now.done.filter((each) => /ards/.test(each)).join()); };
+const report = async (tag) => { const now = await saved(); log('SAVE', tag, 'money', now.money, 'rep', now.rep, 'licences', now.licences.join(), 'ards', now.done.filter((each) => /ards/.test(each)).join(), 'own cars', JSON.stringify(now.owned.map((car) => [car.carId, Object.values(car.levels).join('/'), car.tyre ?? '-', car.tyres?.length ?? '-']))); };
 async function toList() {
   if (!/BRANDS SNATCH/.test(await text())) {
     if (/LICENCES/.test(await text()) === false || !/ARDS RACE/.test(await text())) {
@@ -203,6 +205,7 @@ async function toList() {
   await pic('ardslist-' + (await saved()).done.filter((each) => /^ards\d/.test(each)).length);
 }
 await open();
+await report('at the start');
 await toList();
 if (PLAN === 'walk') {
   for (let leg = 0; leg < 3; leg++) {
@@ -214,6 +217,13 @@ if (PLAN === 'walk') {
     await tap(/START/, 300);
     await inSession();
     await page.waitForTimeout(3000);
+    // (RETRY1=1: the first leg is failed by RESET first, its RETRY watched)
+    if (process.env.RETRY1 && leg === 0) {
+      await page.touchscreen.tap(RESET.x, RESET.y);
+      await sheet('fail reset', 60);
+      await tap(/RETRY/, 100);
+      await watchStart('RETRY after reset');
+    }
     let tries = 0;
     for (;;) {
       tries++;
