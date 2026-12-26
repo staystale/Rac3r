@@ -7,6 +7,7 @@ import { CHR, HEAD, TAIL, type SpriteCtx } from './carsprite.ts';
 import { INK, MESH, planBody } from './newcarlooks.ts';
 import { SHADE_SOFT, SHINE } from './newcarlooks2.ts';
 import { hatchCabin } from './rxcarlooks.ts';
+import { FIX } from '../core/fixes.ts';
 import { keiCockpit, roundLamps, roundPlan } from './beginnerlooks.ts';
 
 type Look = [string, { paint: (spr: SpriteCtx) => void; bare?: boolean }];
@@ -132,7 +133,7 @@ function paintDbs(spr: SpriteCtx): void {
 }
 
 /** ?cars26=1's bodies by id (render/carlooks.ts LOOKS takes them). */
-export const LOOKS35: Look[] = [
+const ALL_LOOKS: Look[] = [
   ['jagwar-etype', { paint: paintEtype, bare: true }] as Look,
   ['jagwar-xtype', { paint: paintXtype, bare: true }] as Look,
   ['lotuss-eliss', { paint: paintEliss, bare: true }] as Look,
@@ -140,3 +141,6 @@ export const LOOKS35: Look[] = [
   ['aston-db5', { paint: paintDb5, bare: true }] as Look,
   ['aston-dbs', { paint: paintDbs, bare: true }] as Look,
 ];
+
+/** The bodies in use (none with ?cars26 off). */
+export const LOOKS35: Look[] = FIX.cars26 ? ALL_LOOKS : [];

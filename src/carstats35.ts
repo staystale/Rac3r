@@ -1,9 +1,10 @@
 // carstats35.ts - ?cars26=1's garage numbers (carstats18.ts spreads them in), measured with
 // tools/carstats.mjs (CARS26=1 node tools/carstats.mjs <ids>).
 import type { CarStat } from './ai/types.ts';
+import { FIX } from './core/fixes.ts';
 
 /** The six cars' numbers by id. */
-export const CARS35_STATS: Record<string, CarStat> = {
+const ALL_STATS: Record<string, CarStat> = {
   "jagwar-etype": { "topKph": 236, "zeroTo100": 6.7, "brake100": 52.5,
     "gripG": 0.8, "massKg": 1315, "drive": "RWD",
     "aids": { "abs": false, "tcs": false } },
@@ -23,3 +24,6 @@ export const CARS35_STATS: Record<string, CarStat> = {
     "gripG": 1.29, "massKg": 1695, "drive": "RWD",
     "aids": { "abs": true, "tcs": true } },
 };
+
+/** The numbers in use (none with ?cars26 off). */
+export const CARS35_STATS: Record<string, CarStat> = FIX.cars26 ? ALL_STATS : {};

@@ -2,11 +2,12 @@
 // (cars32profiles.ts spreads them in). EST from photographs, the nearest batch car's line scaled
 // to the body: [share of the length from the tail, height in the roof line's units].
 import type { CarProfile } from './carprofile.ts';
+import { FIX } from '../core/fixes.ts';
 
 type Line = [number, number, number, 'shine' | 'soft' | 'shade'];
 
 /** The side profiles by roster id (carprofile2.ts). */
-export const CARS35_PROFILES: Record<string, CarProfile> = {
+const ALL_PROFILES: Record<string, CarProfile> = {
   'jagwar-etype': { len: 4.453, waist: 0.8, glass: [0.12, 0.5],
     roof: [[0, 0.6], [0.03, 0.8], [0.1, 1.0], [0.22, 1.2], [0.4, 1.22], [0.5, 0.95],
       [0.85, 0.78], [1, 0.55]] },
@@ -28,13 +29,20 @@ export const CARS35_PROFILES: Record<string, CarProfile> = {
 };
 
 /** The crest lines by roster id (carshade.ts; null: the painter shades it). */
-export const CARS35_SHADE: Record<string, Line[] | null> = {
+const ALL_SHADE: Record<string, Line[] | null> = {
   'jagwar-etype': null, 'jagwar-xtype': null, 'lotuss-eliss': null,
   'lotuss-espree': null, 'aston-db5': null, 'aston-dbs': null,
 };
 
 /** Where the race number panel sits by kind (share of the length, side count). */
-export const CARS35_SPOTS: Record<string, number[]> = {
+const ALL_SPOTS: Record<string, number[]> = {
   etype: [0.4, 2], xtype: [0.4, 2], eliss: [0.4, 2], espree: [0.4, 2], db5: [0.4, 2],
   dbs: [0.4, 2],
 };
+
+/** The profiles in use (none with ?cars26 off). */
+export const CARS35_PROFILES: Record<string, CarProfile> = FIX.cars26 ? ALL_PROFILES : {};
+/** The crest lines in use. */
+export const CARS35_SHADE: Record<string, Line[] | null> = FIX.cars26 ? ALL_SHADE : {};
+/** The number panel spots in use. */
+export const CARS35_SPOTS: Record<string, number[]> = FIX.cars26 ? ALL_SPOTS : {};

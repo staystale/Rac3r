@@ -1,10 +1,12 @@
 // cars35tables.ts - ?cars26=1's ENTRIES in the per-car tables (newcars35.ts): the tyres as drawn,
 // values, upgrade levels, engines, roll shapes, side air and turbo of the six cars.
 // cars32tables.ts spreads these into its tables, which cars18tables.ts and the consumers take.
-// Entries for cars not in the roster (the switch off) are never read.
+// With ?cars26 off every table is empty, so the other tables are exactly as before.
+import { FIX } from './core/fixes.ts';
 
 /** The rows by car id. */
-const byId = <T>(rows: [string, T][]): Record<string, T> => Object.fromEntries(rows);
+const byId = <T>(rows: [string, T][]): Record<string, T> =>
+  FIX.cars26 ? Object.fromEntries(rows) : {};
 
 type Tyre = { wF: number; wR: number; dia: number; rim: number };
 /** Tyres as drawn (carpaint.ts TYRE_LOOK): widths and the diameter, the rim, metres. */
