@@ -80,7 +80,10 @@ const drive = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
   let pick;
   if (id === 'adv1') pick = drv.skidDriver(how);
   else if (id === 'adv2') pick = drv.boxDriver(how);
-  else if (id === 'adv3') pick = drv.ringDriver(tune[0], tune[1], how === 'lazy' ? 'lazy' : 'good');
+  else if (id === 'adv3') {
+    pick = how === 'spin' ? drv.ringDriver(12, 'spin') : drv.ringDriver(tune[0], tune[1],
+      how === 'lazy' ? 'lazy' : 'good');
+  }
   else {
     const auto = await import('/src/ai/autodrive.ts');
     const auto2 = auto.createAutoDriver(drv.routeSubtrack());
