@@ -152,7 +152,8 @@ for (const [id, styles] of PLAN) {
   for (const style of styles) {
     if (!first) {
       // (the new driver is in place before the restart: the old one must not drive the new run)
-      await drive(id, style);
+      await driveOnce(id, style);
+      attempt++;
       await tap(/RETRY|AGAIN/, 500);
       await inSession();
       // (with rules=1 the walkthrough comes up again at every start)
