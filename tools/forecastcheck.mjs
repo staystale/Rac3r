@@ -14,6 +14,9 @@ const RAIN = ['drizzle', 'rain', 'heavy'], SNOW = ['flurry', 'snow'];
 const lcgNext = (() => { let state = 12345; return () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296; })();
 const bands = Array.from({ length: 10 }, () => ({ n: 0, hit: 0, shown: 0 }));
 const rightBy = [0, 0, 0, 0, 0], countBy = [0, 0, 0, 0, 0];
+// whole-race match: for a round called wet, how often it was wet at the start, at the end and at any
+// time in the 4 minute race (a game hour is 150 s, so the race is 1.6 game hours)
+const RACE_S = 4 * 60 * 24, race = { n: 0, start: 0, end: 0, any: 0, shown: 0 };
 const lines = {}, heavyWord = { said: 0, right: 0 }, heavyAny = { said: 0, right: 0 };
 for (let index = 0; index < CASES; index++) {
   const nowS = Math.floor(lcgNext() * YEAR_DAYS * DAY_S * 3);
@@ -29,6 +32,14 @@ for (let index = 0; index < CASES; index++) {
     const said = one.kind ? family : (!isRain && !isSnow);
     const wasWet = one.rain >= 0.5 || one.snow >= 0.5;
     const right = wasWet === (isRain || isSnow);
+    if (one.kind) {
+      const family = SNOW.includes(one.kind) ? SNOW : RAIN;
+      const wetAt = (time) => family.includes(worldNow(one.startS + time).kind);
+      let any = false;
+      for (let time = 0; time <= RACE_S; time += 600) any = any || wetAt(time);
+      race.n++; race.shown += one.pct; race.start += wetAt(0) ? 1 : 0;
+      race.end += wetAt(RACE_S) ? 1 : 0; race.any += any ? 1 : 0;
+    }
     const slot = Math.min(4, at);
     countBy[slot]++; rightBy[slot] += right ? 1 : 0;
     if (one.kind && family) {
@@ -91,6 +102,9 @@ bands.forEach((band, at) => {
 console.log('wet/dry call right by rounds ahead (0 = next):',
   rightBy.map((num, at) => (countBy[at] ? (100 * num / countBy[at]).toFixed(1) + '% n' + countBy[at] : '-')).join(' | '));
 if (!(rightBy[0] / countBy[0] > rightBy[4] / countBy[4] + 0.05)) FAIL.push('next round not clearly better');
+console.log('rounds called wet: shown', (race.shown / race.n).toFixed(1) + '%, wet at the start',
+  (100 * race.start / race.n).toFixed(1) + '%, at the end', (100 * race.end / race.n).toFixed(1)
+  + '%, at any time in the race', (100 * race.any / race.n).toFixed(1) + '% (n ' + race.n + ')');
 console.log('lines that came true:');
 for (const [key, one] of Object.entries(lines)) {
   console.log(`  ${one.text.padEnd(32)} n ${String(one.n).padStart(5)} true ${(100 * one.right / one.n).toFixed(0)}%`);
