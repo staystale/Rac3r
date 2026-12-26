@@ -24,3 +24,13 @@ export function syncInstructionSilence(): void {
   isSilenced = wantSilence;
   shared.audio.setPaused(wantSilence);
 }
+
+/**
+ * Whether a mission (?advlessons2: the advanced lessons, the driving tests, the ARDS legs) waits
+ * for its walkthrough cards: the cards open when the camera's fly-in lands, and until then the
+ * mission's clock and the car stand still (game/loop.ts), so the player loses no time to the
+ * cards. A restart has no cards, so it starts at once.
+ * @returns true while the mission is held for the cards
+ */
+export const missionWaitsForCards = (): boolean => FIX.advlessons2 && missionRunning()
+  && !!(shared.rulesPending || shared.guidePending) && !!shared.renderer?.flying;

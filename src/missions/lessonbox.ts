@@ -93,8 +93,10 @@ export function boxTwoLines(state: LessonState): LessonLine[] {
   const { mem } = state, turns = mem.turns ?? 0;
   const gate = mem.gateMps === undefined ? '-' : Math.round(mem.gateMps / 0.44704) + ' MPH IN';
   const word = (isDone: boolean): string => (isDone ? 'OUT THE GATE' : 'NOT YET');
+  const outLine: LessonLine[] = state.fail?.key === 'out' ? [{ label: 'OUT IN ' + NUM.L2_OUT_S
+    + ' S, NOSE FIRST', ok: false, value: 'NOT OUT IN TIME' }] : [];
   return [{ label: 'TURN TO THE LEFT', ok: turns >= 1, value: word(turns >= 1) },
     { label: 'TURN TO THE RIGHT', ok: turns >= 2, value: word(turns >= 2) },
     { label: 'TIME', ok: !state.fail || state.fail.key !== 'time',
-      value: state.t.toFixed(0) + ' S OF ' + NUM.L2_TIME_S + ' (' + gate + ')' }];
+      value: state.t.toFixed(0) + ' S OF ' + NUM.L2_TIME_S + ' (' + gate + ')' }, ...outLine];
 }

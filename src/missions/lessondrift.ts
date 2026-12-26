@@ -86,9 +86,13 @@ export function stepDriftTwo(state: LessonState, sample: LessonSample): void {
 export function driftTwoLines(state: LessonState): LessonLine[] {
   const { mem, fail } = state, isClean = fail?.key !== 'spin' && fail?.key !== 'cones';
   const degrees = Math.round((mem.orbit ?? 0) * 180 / Math.PI);
+  const timeLine: LessonLine[] = fail?.key === 'short' && state.t > NUM.DRIFT_TIMEOUT_S ? [{
+    label: 'ROUND THE ISLAND IN ' + NUM.DRIFT_TIMEOUT_S + ' S', ok: false, value: 'OUT OF TIME' }]
+    : [];
   return [{ label: 'SLIDE HELD', ok: (mem.best ?? 0) >= NUM.DRIFT_CHAIN_S,
     value: (mem.best ?? 0).toFixed(1) + ' S OF ' + NUM.DRIFT_CHAIN_S },
   { label: 'ROUND THE ISLAND', ok: (mem.orbit ?? 0) >= NUM.DRIFT_ORBIT_RAD,
     value: degrees + ' OF 300 DEG' },
-  { label: 'NO SPIN, CONES UP', ok: isClean, value: isClean ? 'YES' : fail?.why ?? 'NO' }];
+  { label: 'NO SPIN, CONES UP', ok: isClean, value: isClean ? 'YES' : fail?.why ?? 'NO' },
+  ...timeLine];
 }
