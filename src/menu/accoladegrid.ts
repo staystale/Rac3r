@@ -15,8 +15,11 @@ import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { StorySave } from '../story/save.ts';
 
-// screen pixels to an art pixel of a grid trophy, and the cell's least width
-const GRID_SCALE = 2, CELL_PX = 62;
+// the tallest and widest trophy art, art pixels (the small diamond's plinth); the cell's least
+// width upright and on its side, px; the gap between cells; the room a cell keeps for its tag
+const ART_MAX = 44, CELL_MIN = [62, 88], GAP_PX = 4, TAG_PX = 22, SIDE_PX = 24;
+// a trophy not won yet: lighter than the shelves' dim, so its shape reads
+const DIM = 'brightness(0.5) saturate(0.25)';
 // the colour of the cell tapped once
 const PICKED = '#ffd23a';
 
@@ -38,14 +41,20 @@ function wordsOf(event: StoryEvent, save: StorySave): string {
  * @param save the Story save
  * @param pick what a tap on a cell does, given its event and element
  */
-function fillGrid(grid: HTMLElement, save: StorySave,
+function fillGrid(grid: HTMLElement, save: StorySave, scale: number,
   pick: (event: StoryEvent, cell: HTMLElement) => void): void {
   for (const event of trophyEvents()) {
     const cell = addElement(grid, 'div', '');
-    cell.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;'
-      + 'padding:4px 0;background:rgba(12,10,16,.7);border:2px solid #000;cursor:pointer';
-    const canvas = smallTrophyOf(event, save, GRID_SCALE);
-    if (canvas) cell.appendChild(canvas);
+    cell.style.cssText = 'display:flex;flex-direction:column;align-items:center;'
+      + 'justify-content:flex-end;gap:2px;padding:4px 0;overflow:hidden;box-sizing:border-box;'
+      + 'height:' + (ART_MAX * scale + TAG_PX + 12) + 'px;background:rgba(12,10,16,.7);'
+      + 'border:2px solid #000;cursor:pointer';
+    const canvas = smallTrophyOf(event, save, scale);
+    if (canvas) {
+      if (canvas.style.filter) canvas.style.filter = DIM;
+      canvas.style.opacity = '1';
+      cell.appendChild(canvas);
+    }
     const place = bestPlaceOf(save, event);
     const isWon = !!save.diamonds?.includes(diamondKeyOf(event));
     const tag = addElement(cell, 'div', isWon ? '◆' : place ? 'P' + place : '·');
@@ -61,6 +70,8 @@ function fillGrid(grid: HTMLElement, save: StorySave,
  */
 export function showAccoladeGrid(menu: Menu, back: () => void): void {
   const panel = pane(menu, true), save = storyStore().save ?? undefined;
+  panel.style.width = 'calc(100% - ' + SIDE_PX + 'px)';
+  panel.style.maxWidth = 'none';
   addElement(panel, 'h2', 'ACCOLADES');
   const reopen = () => showAccoladeGrid(menu, back);
   if (!save) {
@@ -70,10 +81,14 @@ export function showAccoladeGrid(menu: Menu, back: () => void): void {
     const won = events.filter((event) => bestPlaceOf(save, event) > 0).length;
     const line = addElement(panel, 'div', won + ' OF ' + events.length + ' WON · TAP ONE', 'sub');
     const grid = addElement(panel, 'div', '');
-    grid.style.cssText = 'display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax('
-      + CELL_PX + 'px,1fr));margin-bottom:8px';
+    const isWide = window.innerWidth > window.innerHeight, room = window.innerWidth - SIDE_PX - 28;
+    const columns = Math.max(4, Math.floor((room + GAP_PX) / (CELL_MIN[isWide ? 1 : 0] + GAP_PX)));
+    const cellPx = (room - GAP_PX * (columns - 1)) / columns;
+    const scale = Math.max(1, Math.floor((cellPx - 8) / ART_MAX));
+    grid.style.cssText = 'display:grid;gap:' + GAP_PX + 'px;grid-template-columns:repeat('
+      + columns + ',1fr);margin-bottom:8px';
     let tapped: StoryEvent | null = null, mark: HTMLElement | null = null;
-    fillGrid(grid, save, (event, cell) => {
+    fillGrid(grid, save, scale, (event, cell) => {
       if (tapped === event) {
         showTrophyCard(menu, event, save, reopen);
         return;

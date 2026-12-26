@@ -81,81 +81,160 @@ function put(dst, src, left, top, scale) {
 }
 const rect = (dst, left, top, wide, high, colour) => { const x = dst.getContext(); x.fillStyle = colour; x.fillRect(left, top, wide, high); };
 
-const room = await import('../../src/menu/roomart.ts');
 const set = await import('../../src/menu/trophyset.ts');
 const place = await import('../../src/story/trophyplace.ts');
+const layout = await import('../../src/menu/roomlayout.ts');
+const art = await import('../../src/menu/roomart.ts');
 
-// one room: the wall, the header (with its tickets), a plaque, a shelf of trophies and its plank
-function drawRoom(look, tickets, width = 360) {
-  const out = make(width, 270);
-  const header = room.roomHeader(look, width, 3, tickets), tile = room.wallTile(look);
-  for (let py = 0; py < out.height; py += 24 * 3) for (let px = 0; px < width; px += 24 * 3) put(out, tile, px, py, 3);
-  put(out, header, 0, 0, 3);
-  rect(out, 12, 108, width - 24, 40, 'rgba(12,10,16,.88)');
-  rect(out, 12, 108, width - 24, 2, '#000'); rect(out, 12, 146, width - 24, 2, '#000');
-  const shelf = look.shelf;
-  rect(out, 12, 160, width - 24, 76, shelf.back);
-  rect(out, 12, 160, width - 24, 2, shelf.frame); rect(out, 12, 160, 2, 76, shelf.frame); rect(out, width - 14, 160, 2, 76, shelf.frame);
-  rect(out, 8, 232, width - 16, 12, shelf.frame); rect(out, 10, 234, width - 20, 8, shelf.plank);
-  rect(out, 10, 234, width - 20, 3, shelf.plankLight); rect(out, 10, 239, width - 20, 3, shelf.plankDark);
-  [['mud-monday', 'grass', 1], ['banger-bash', 'grass', 3], ['squalls-sprint', 'hill', 2]].forEach(([id, kind, rank], index) => {
-    const cup = set.makeTrophyCanvas(set.artKeyFor(id, kind, rank), rank, 1, false);
-    if (cup) put(out, cup, 30 + index * 104, 232 - cup.height * 2, 2);
-  });
-  const dim = set.makeTrophyCanvas(set.artKeyFor('van-cup', 'circuit', 3), 3, 1, true);
-  return out;
+// a 3x5 pixel font for the mock's words (the real screens use the game's own font)
+const FONT = {
+  A: ['###', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'],
+  C: ['###', '#..', '#..', '#..', '###'], D: ['##.', '#.#', '#.#', '#.#', '##.'],
+  E: ['###', '#..', '##.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'],
+  G: ['###', '#..', '#.#', '#.#', '###'], H: ['#.#', '#.#', '###', '#.#', '#.#'],
+  I: ['###', '.#.', '.#.', '.#.', '###'], J: ['..#', '..#', '..#', '#.#', '###'],
+  K: ['#.#', '#.#', '##.', '#.#', '#.#'], L: ['#..', '#..', '#..', '#..', '###'],
+  M: ['#.#', '###', '###', '#.#', '#.#'], N: ['##.', '#.#', '#.#', '#.#', '#.#'],
+  O: ['###', '#.#', '#.#', '#.#', '###'], P: ['###', '#.#', '###', '#..', '#..'],
+  Q: ['###', '#.#', '#.#', '###', '..#'], R: ['###', '#.#', '##.', '#.#', '#.#'],
+  S: ['###', '#..', '###', '..#', '###'], T: ['###', '.#.', '.#.', '.#.', '.#.'],
+  U: ['#.#', '#.#', '#.#', '#.#', '###'], V: ['#.#', '#.#', '#.#', '#.#', '.#.'],
+  W: ['#.#', '#.#', '###', '###', '#.#'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
+  Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'],
+  0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'],
+  2: ['##.', '..#', '.#.', '#..', '###'], 3: ['##.', '..#', '.#.', '..#', '##.'],
+  4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '##.', '..#', '##.'],
+  6: ['###', '#..', '###', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'],
+  8: ['###', '#.#', '###', '#.#', '###'], 9: ['###', '#.#', '###', '..#', '###'],
+  '-': ['...', '...', '###', '...', '...'], ' ': ['...', '...', '...', '...', '...'],
+  '.': ['...', '...', '...', '.#.', '...'], '\'': ['.#.', '.#.', '...', '...', '...'],
+  ',': ['...', '...', '...', '.#.', '#..'], '›': ['#..', '.#.', '..#', '.#.', '#..'],
+  '◀': ['..#', '.##', '###', '.##', '..#'], '·': ['...', '...', '.#.', '...', '...'] };
+function words(dst, text, left, top, size, colour, maxWide) {
+  const x = dst.getContext(); x.fillStyle = colour;
+  let at = left;
+  for (const letter of text.toUpperCase()) {
+    const glyph = FONT[letter] ?? FONT[' '];
+    if (maxWide && at + 3 * size > left + maxWide) break;
+    glyph.forEach((line, row) => [...line].forEach((cell, col) => {
+      if (cell === '#') x.fillRect(at + col * size, top + row * size, size, size);
+    }));
+    at += 4 * size;
+  }
 }
-const rooms = room.ROOMS;
-const sheet = make(rooms.length * 366 + 6, 276, '#222');
-rooms.forEach((look, index) => {
-  const pic = drawRoom(look, 5);
-  put(sheet, pic, 3 + index * 366, 3, 1);
-  writeFileSync(`${OUT}/room-${look.id}.png`, png(pic));
-});
-writeFileSync(`${OUT}/sheet-all-rooms.png`, png(sheet));
-// the tickets in every room: none, one, five
-const strips = make(3 * 366 + 8, rooms.length * 108 + 8, '#222');
-rooms.forEach((look, row) => [0, 1, 5].forEach((count, col) => {
-  const header = room.roomHeader(look, 360, 3, count);
-  put(strips, header, 4 + col * 366, 4 + row * 108, 3);
-}));
-writeFileSync(`${OUT}/sheet-tickets.png`, png(strips));
-// ACCOLADES, the full screen grid, few won and many won, upright and wide
-function drawGrid(won, width, height, columns) {
-  const out = make(width, height, '#14161b');
-  rect(out, 0, 0, width, 60, '#1c1a22');
+const shortName = (name, wide) => name.length * 8 > wide ? name.slice(0, Math.max(3, Math.floor(wide / 8) - 1)) + '.' : name;
+
+// one room as a phone shows it: the picture whole, and the part a screen shows
+function renderRoom(id, size, won, tickets = 0) {
+  const SCALE = 2, events = place.trophyEvents();
+  const pic = layout.layoutRoom(id, { widthPx: size.width, heightPx: size.height, scale: SCALE },
+    { count: events.length, tickets });
+  const out = make(pic.width * SCALE, pic.height * SCALE);
+  put(out, pic.canvas, 0, 0, SCALE);
+  const look = art.roomFor(id);
+  events.forEach((event, index) => {
+    const slot = pic.slots[index], rank = [1, 2, 3, 1, 3, 2][index % 6], isWon = index < won;
+    const isDia = isWon && index % 5 === 0;
+    const cup = (isDia ? set.makeSmallDiamondCanvas(event.id, 1) : undefined)
+      ?? set.makeTrophyCanvas(set.artKeyFor(event.id, event.kind, rank), rank, 1, !isWon);
+    if (cup) {
+      if (!isWon) {
+        // (the page dims a trophy not won with a CSS filter: brightness .5, mostly grey)
+        for (let at = 0; at < cup.data.length; at += 4) {
+          const grey = (cup.data[at] + cup.data[at + 1] + cup.data[at + 2]) / 3 * 0.5;
+          cup.data[at] = cup.data[at + 1] = cup.data[at + 2] = grey;
+        }
+      }
+      // (its shadow: the same shape, 2 px down and right, dark)
+      const shade = make(cup.width, cup.height), sx = shade.getContext();
+      for (let py = 0; py < cup.height; py++) for (let px = 0; px < cup.width; px++) {
+        if (cup.data[(py * cup.width + px) * 4 + 3] > 40) { sx.fillStyle = 'rgba(0,0,0,0.4)'; sx.fillRect(px, py, 1, 1); }
+      }
+      const left = slot.col * SCALE - cup.width * SCALE / 2, top = slot.feet * SCALE - cup.height * SCALE;
+      put(out, shade, left + 2, top + 2, SCALE);
+      put(out, cup, left, top, SCALE);
+    }
+    words(out, shortName(event.name, slot.plaqueWide * SCALE), (slot.col - slot.plaqueWide / 2) * SCALE + 3,
+      slot.plaqueTop * SCALE + 3, 2, look.plaque.ink, slot.plaqueWide * SCALE - 4);
+  });
+  return { out, pic, look };
+}
+// the screen: the top of the picture and the foot bar (name, LICENCES, BACK)
+function screenOf(room, size) {
+  const view = make(size.width, size.height);
+  const x = view.getContext();
+  for (let py = 0; py < size.height; py++) for (let px = 0; px < size.width; px++) {
+    const at = (py * room.out.width + px) * 4;
+    x.fillStyle = `rgba(${room.out.data[at]},${room.out.data[at + 1]},${room.out.data[at + 2]},${room.out.data[at + 3] / 255})`;
+    x.fillRect(px, py, 1, 1);
+  }
+  rect(view, 0, size.height - 64, size.width, 64, 'rgba(12,10,16,.92)');
+  words(view, room.look.name + ' - ' + room.look.words, 8, size.height - 58, 2, '#b3a39b', size.width - 16);
+  rect(view, 8, size.height - 40, size.width / 2 - 12, 32, '#3a3038');
+  rect(view, size.width / 2 + 4, size.height - 40, size.width / 2 - 12, 32, '#3a3038');
+  words(view, 'LICENCES · LAPS ›', 16, size.height - 30, 2, '#f6eee6');
+  words(view, '◀ BACK', size.width / 2 + 12, size.height - 30, 2, '#f6eee6');
+  return view;
+}
+const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
+const only = process.argv[3] ? process.argv[3].split(',') : ['caravan', 'semi', 'mansion', 'flat', 'terrace', 'detached', 'carstle'];
+for (const id of only) {
+  for (const [tag, size] of [['up', UP], ['wide', WIDE]]) for (const won of [4, 12]) {
+    const room = renderRoom(id, size, won, tag === 'up' ? 5 : 1);
+    writeFileSync(`${OUT}/room-${id}-${tag}-${won}-screen.png`, png(screenOf(room, size)));
+    writeFileSync(`${OUT}/room-${id}-${tag}-${won}-whole.png`, png(room.out));
+  }
+}
+// the tickets in every home: none, one, five (the room's top)
+{
+  const strips = make(3 * 392, only.length * 184 + 4, '#222');
+  only.forEach((id, row) => [0, 1, 5].forEach((count, col) => {
+    const room = renderRoom(id, UP, 4, count);
+    const x = strips.getContext();
+    for (let py = 0; py < 180; py++) for (let px = 0; px < 390; px++) {
+      const at = (py * room.out.width + px) * 4;
+      x.fillStyle = `rgba(${room.out.data[at]},${room.out.data[at + 1]},${room.out.data[at + 2]},1)`;
+      x.fillRect(2 + col * 392 + px, 2 + row * 184 + py, 1, 1);
+    }
+  }));
+  writeFileSync(`${OUT}/sheet-tickets.png`, png(strips));
+}
+// the seven rooms side by side, upright, as the screen shows them
+{
+  const sheet = make(only.length * 394 + 4, 664, '#222');
+  only.forEach((id, index) => put(sheet, screenOf(renderRoom(id, UP, 12, 0), UP), 2 + index * 394, 2, 1));
+  writeFileSync(`${OUT}/sheet-all-rooms.png`, png(sheet));
+}
+// ACCOLADES, the full screen grid: fits every piece in its cell
+function drawGrid(won, size) {
+  const out = make(size.width, size.height, '#14161b'), isWide = size.width > size.height;
   const events = place.trophyEvents();
-  const left = Math.round((width - Math.min(width - 24, 720)) / 2) + 12, span = Math.min(width - 24, 720);
-  rect(out, left - 12, 66, span + 0, height - 76, 'rgba(12,11,16,.95)');
-  const cell = Math.floor((span - 24 + 4) / columns);
+  const roomPx = size.width - 24 - 28, columns = Math.max(4, Math.floor((roomPx + 4) / ([62, 88][isWide ? 1 : 0] + 4)));
+  const cellPx = (roomPx - 4 * (columns - 1)) / columns, scale = Math.max(1, Math.floor((cellPx - 8) / 44));
+  const cellHigh = 44 * scale + 34, left = 12 + 14;
+  rect(out, 12, 66, size.width - 24, size.height - 76, 'rgba(12,11,16,.95)');
+  words(out, 'ACCOLADES', left, 76, 3, '#ff7a2a');
+  words(out, won + ' OF ' + events.length + ' WON - TAP ONE', left, 100, 2, '#b3a39b');
   events.forEach((event, index) => {
     const rank = [1, 2, 3, 1, 3, 2][index % 6], isWon = index < won, isDia = isWon && index % 5 === 0;
-    const px = left + (index % columns) * cell, py = 120 + Math.floor(index / columns) * 74;
-    rect(out, px, py, cell - 4, 70, 'rgba(12,10,16,.9)');
-    rect(out, px, py, cell - 4, 2, '#000'); rect(out, px, py + 68, cell - 4, 2, '#000');
-    const cup = (isDia ? set.makeSmallDiamondCanvas(event.id, 1) : undefined) ?? set.makeTrophyCanvas(set.artKeyFor(event.id, event.kind, rank), rank, 1, !isWon);
-    if (cup && !isWon) {
-      // (the page dims a trophy not won with a CSS filter: brightness .28, grey, 70 % opaque)
-      for (let at = 0; at < cup.data.length; at += 4) {
-        const grey = (cup.data[at] + cup.data[at + 1] + cup.data[at + 2]) / 3 * 0.28;
+    const px = left + (index % columns) * (cellPx + 4), py = 124 + Math.floor(index / columns) * (cellHigh + 4);
+    rect(out, px, py, cellPx, cellHigh, '#000');
+    rect(out, px + 2, py + 2, cellPx - 4, cellHigh - 4, 'rgba(12,10,16,.9)');
+    const cup = (isDia ? set.makeSmallDiamondCanvas(event.id, 1) : undefined)
+      ?? set.makeTrophyCanvas(set.artKeyFor(event.id, event.kind, rank), rank, 1, !isWon);
+    if (cup) {
+      if (!isWon) for (let at = 0; at < cup.data.length; at += 4) {
+        const grey = (cup.data[at] + cup.data[at + 1] + cup.data[at + 2]) / 3 * 0.5;
         cup.data[at] = cup.data[at + 1] = cup.data[at + 2] = grey;
-        cup.data[at + 3] *= 0.7;
       }
+      put(out, cup, px + Math.round((cellPx - cup.width * scale) / 2), py + cellHigh - 24 - cup.height * scale, scale);
     }
-    if (cup) put(out, cup, px + Math.round((cell - 4 - cup.width * 2) / 2), py + 6, 2);
-    rect(out, px + cell / 2 - 8, py + 58, 14, 4, isWon ? '#ffc928' : '#5a4e4a');
+    words(out, isDia ? 'DIA' : isWon ? 'P' + rank : '-', px + cellPx / 2 - 8, py + cellHigh - 18, 2, isWon ? '#ffc928' : '#5a4e4a');
   });
-  rect(out, left, 100, 140, 6, '#b3a39b');
   return out;
 }
-const up = (won) => drawGrid(won, 390, 660, 5), wide = (won) => drawGrid(won, 844, 390, 10);
-const pair = make(390 * 2 + 20 + 844, 664, '#222');
-put(pair, up(4), 3, 2, 1); put(pair, up(16), 399, 2, 1);
-put(pair, wide(16), 800, 2, 1);
-writeFileSync(`${OUT}/accolades-few-many.png`, png(pair));
-writeFileSync(`${OUT}/accolades-few-up.png`, png(up(4)));
-writeFileSync(`${OUT}/accolades-many-up.png`, png(up(16)));
-writeFileSync(`${OUT}/accolades-many-wide.png`, png(wide(16)));
-writeFileSync(`${OUT}/accolades-few-wide.png`, png(wide(4)));
+for (const [tag, size] of [['up', UP], ['wide', WIDE]]) for (const won of [4, 16]) {
+  writeFileSync(`${OUT}/accolades-${won}-${tag}.png`, png(drawGrid(won, size)));
+}
 console.log('written to', OUT, 'trophy events:', place.trophyEvents().length);
 process.exit(0);

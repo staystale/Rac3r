@@ -1,22 +1,26 @@
-// menu/trophyroom.ts - THE TROPHY ROOM (?trophyhome; owner 12-26): ACCOLADES as a room of your
-// home. It is the present cabinet (menu/trophycabinet.ts: shelves by event type, your best only,
-// NOT YET dim, a tap for the big card, a shelf that scrolls sideways) on the back wall of a room
-// that grows with the home (menu/roomart.ts): damp and a bucket in the caravan, a marble hall in
-// the mansion. Reached from MORE and by a tap on the house; the licences and the test mode's
-// fastest laps stay one button away (menu/accolades.ts).
-import { addElement, addButton } from './widgets.ts';
-import { pane } from './storyscreens.ts';
-import { addCabinet, showTrophyCard } from './trophycabinet.ts';
+// menu/trophyroom.ts - THE TROPHY ROOM (?trophyhome; owner 12-26): your trophies in a room of your
+// home, the whole screen of it: wall, furniture, floor (menu/roomart.ts is the home's look,
+// menu/roomlayout.ts the picture). It is the same collection as ACCOLADES (story/trophyplace.ts):
+// every event's best trophy stands on the furniture with a small plaque under it; one not won yet
+// is dim. A tap on a trophy opens its big card. The room is taller than the screen when the home is
+// small and crowded: it scrolls. Reached by a tap on the house; BACK goes to the hub.
+import { addButton, addElement, addPane } from './widgets.ts';
+import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
 import { showAccolades } from './accolades.ts';
-import { roomFor, roomHeader, tileSizePx, wallUrl } from './roomart.ts';
+import { roomFor } from './roomart.ts';
+import { layoutRoom } from './roomlayout.ts';
 import { startHome } from '../story/homes.ts';
+import { trophyEvents } from '../story/trophyplace.ts';
 import { storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
+import type { Slot } from './roomlayout.ts';
+import type { StoryEvent } from '../story/events.ts';
+import type { StorySave } from '../story/save.ts';
 
-// screen pixels to an art pixel of the room: a phone upright, a short screen
-const SCALE_TALL = 3, SCALE_SHORT = 2, SHORT_PX = 500;
-// px: the narrow pane's widest, and the room kept at each side of the screen
-const PANE_PX = 320, SIDE_PX = 24;
+// screen pixels to an art pixel (the trophies' own art is drawn at the same size)
+const SCALE = 2;
+// the shadow a trophy throws on the wall, and the lighter dim of one not won yet
+const SHADOW = 'drop-shadow(2px 2px 0 rgba(0,0,0,0.4))', DIM = 'brightness(0.5) saturate(0.25)';
 
 /**
  * The home whose room is shown: the player's (always the start home until moving home exists), or
@@ -37,18 +41,36 @@ function ticketsHeld(): number {
 }
 
 /**
- * The plaque that names the room, on a dark card so it reads on any wall.
- * @param panel the pane
- * @param name the room's name
- * @param words its line
+ * Puts one event's trophy and plaque in its place on the stage.
+ * @param stage the room's layer
+ * @param spot what stands there
+ * @param spot.event the event
+ * @param spot.slot where it stands
+ * @param spot.save the Story save
+ * @param spot.look the plaque's ink
+ * @param open what a tap on the trophy does
  */
-function addPlaque(panel: HTMLElement, name: string, words: string): void {
-  const plaque = addElement(panel, 'div', '');
-  plaque.style.cssText = 'background:rgba(12,10,16,.88);border:2px solid #000;padding:6px 8px;'
-    + 'margin-bottom:8px;text-align:center';
-  const title = addElement(plaque, 'h2', name);
-  title.style.margin = '0 0 2px';
-  addElement(plaque, 'div', words, 'sub').style.margin = '0';
+function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; save: StorySave;
+  look: ReturnType<typeof roomFor> }, open: () => void): void {
+  const { event, slot, save, look } = spot;
+  const canvas = smallTrophyOf(event, save, SCALE);
+  if (canvas) {
+    const isDim = canvas.style.filter !== '';
+    canvas.style.filter = (isDim ? DIM + ' ' : '') + SHADOW;
+    canvas.style.opacity = '1';
+    canvas.style.cssText += `;position:absolute;left:${slot.col * SCALE - parseInt(canvas.style
+      .width, 10) / 2}px;top:${slot.feet * SCALE - parseInt(canvas.style.height, 10)}px;`
+      + 'cursor:pointer';
+    canvas.addEventListener('click', open);
+    stage.appendChild(canvas);
+  }
+  const plaque = addElement(stage, 'div', event.name);
+  plaque.style.cssText = `position:absolute;left:${(slot.col - slot.plaqueWide / 2) * SCALE}px;`
+    + `top:${slot.plaqueTop * SCALE}px;width:${slot.plaqueWide * SCALE}px;`
+    + `height:${8 * SCALE}px;line-height:${8 * SCALE}px;font-family:R3Small,monospace;`
+    + `font-size:11px;text-transform:none;text-align:center;overflow:hidden;`
+    + `white-space:nowrap;text-overflow:ellipsis;color:${look.plaque.ink};cursor:pointer`;
+  plaque.addEventListener('click', open);
 }
 
 /**
@@ -57,20 +79,42 @@ function addPlaque(panel: HTMLElement, name: string, words: string): void {
  * @param back where BACK goes
  */
 export function showTrophyRoom(menu: Menu, back: () => void): void {
-  const panel = pane(menu), room = roomFor(roomHomeId());
-  const scale = window.innerHeight < SHORT_PX ? SCALE_SHORT : SCALE_TALL;
-  const style = panel.style;
-  style.backgroundColor = room.wall.base;
-  style.backgroundImage = wallUrl(room);
-  style.backgroundSize = tileSizePx(scale) + 'px';
-  style.setProperty('image-rendering', 'pixelated');
-  style.backgroundAttachment = 'local';
-  panel.appendChild(roomHeader(room, Math.min(PANE_PX, window.innerWidth - SIDE_PX), scale,
-    ticketsHeld()));
-  addPlaque(panel, room.name, room.words);
-  const save = storyStore().save ?? undefined, reopen = () => showTrophyRoom(menu, back);
-  const box = addElement(panel, 'div', '');
-  addCabinet(box, save, (event) => showTrophyCard(menu, event, save, reopen), room.shelf);
-  addButton(menu, panel, 'LICENCES AND FASTEST LAPS ›', () => showAccolades(menu, reopen));
-  addButton(menu, panel, '◀ BACK', back);
+  const holder = addPane(menu, true), look = roomFor(roomHomeId());
+  holder.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;margin:0;padding:0;'
+    + 'width:auto;max-width:none;border:0;box-shadow:none;background:#000;overflow-x:hidden;'
+    + 'overflow-y:auto;-webkit-overflow-scrolling:touch';
+  const save = storyStore().save ?? undefined, events = trophyEvents();
+  const picture = layoutRoom(look.id, { widthPx: window.innerWidth, heightPx: window.innerHeight,
+    scale: SCALE }, { count: events.length, tickets: ticketsHeld() });
+  const stage = addElement(holder, 'div', '');
+  stage.style.cssText = 'position:relative;width:100%;line-height:0';
+  stage.appendChild(picture.canvas);
+  const reopen = () => showTrophyRoom(menu, back);
+  if (save) {
+    events.forEach((event, index) => addTrophy(stage, { event, slot: picture.slots[index], save,
+      look }, () => showTrophyCard(menu, event, save, reopen)));
+  }
+  addBar(menu, holder, look, { back, licences: () => showAccolades(menu, reopen) });
+}
+
+/**
+ * The bar at the foot of the room: its name and line, then LICENCES and BACK.
+ * @param menu the menu context
+ * @param holder the room's scroller
+ * @param look the room
+ * @param ways where the buttons go
+ * @param ways.back BACK
+ * @param ways.licences the plain screen of licences and fastest laps
+ */
+function addBar(menu: Menu, holder: HTMLElement, look: ReturnType<typeof roomFor>,
+  ways: { back: () => void; licences: () => void }): void {
+  const bar = addElement(holder, 'div', '');
+  bar.style.cssText = 'position:sticky;bottom:0;padding:6px 8px;background:rgba(12,10,16,.92);'
+    + 'border-top:2px solid #000;line-height:normal';
+  const name = addElement(bar, 'div', look.name + ' · ' + look.words, 'sub');
+  name.style.cssText = 'font-size:11px;margin:0 0 4px;white-space:nowrap;overflow:hidden;'
+    + 'text-overflow:ellipsis;text-align:left';
+  const row = addElement(bar, 'div', '', 'row');
+  addButton(menu, row, 'LICENCES · LAPS ›', ways.licences);
+  addButton(menu, row, '◀ BACK', ways.back);
 }
