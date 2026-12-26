@@ -99,5 +99,6 @@ export function repairCost(carId: string, levels: CarLevels, hurt: number[]): nu
     total += (hurt[part] ?? 0) * Math.max(base, REPAIR_SHARE * price);
   });
   const isHurt = hurt.reduce((sum, share) => sum + share, 0) > HURT_SHOWS;
-  return Math.max(isHurt ? LEAST_BILL_GBP : 0, Math.round(total / BILL_ROUND) * BILL_ROUND);
+  const bill = Math.round(total / BILL_ROUND) * BILL_ROUND;
+  return isHurt ? Math.max(LEAST_BILL_GBP, bill) : bill;
 }
