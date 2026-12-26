@@ -19,7 +19,7 @@ import type { Mission } from './types.ts';
 export interface ArdsLeg {
   id: string; levelId: string; name: string; car: string; carName: string;
   levels: CarLevels;   // the lent car's upgrades
-  tyre: string;   // the set it is lent on (cars.ts TYRES; '': its factory set, all that fits the 911)
+  tyre: string;   // the set it is lent on (cars.ts TYRES; '': its own set, all that fits the 911)
   meanBestS: number;   // s: the field's average best lap
   targetS: number;   // s: the time to beat = meanBestS x 1.15, to a tenth
   rawLapsS: number[];   // s: each car's best lap, the raw numbers of the measurement
