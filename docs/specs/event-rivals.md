@@ -96,3 +96,68 @@ decent-600t           12          7.4         0           0           2867      
 [c4quick-600t]
 quick-600t            12          4.7         4           4           8098        54.9        56.9        57.2        62          83          9.8         
 ```
+
+## ?rivalmix2=1 (worker n27, 12-26; needs ?careerramp and ?frontrunners; Story EVENTS only)
+Code: `story/rivalmix2.ts` (the table), `eventcard.ts` tuneOfRound, `ai/traits.ts` ownDials (a front
+runner's kind may now carry offsets too; without offsets it is the old value), `frontrunners.ts` and
+`game/aiupgrades.ts` (folk race and the extra levels). Tools: `tools/scratch/n25-evrace.mjs` and
+`n25-evracesuite.mjs` (cell field 8 = MIX2; new columns: touches with the player, big hits on the
+player, finish spread), `n27-mixtable.mjs` (the dealt field), `n27-folklevels.mjs`.
+
+### The numbers, ALL THE OWNER'S TO SCALE (one table, `rivalmix2.ts`)
+Shares of the base kind's slots by rep (rookie = AMATEURS, amateur = LOCALS, pro = PROS; the event's
+own extras DIRTY / AGGRESSIVE / HOTHEADS keep their slots; front runners are dealt as before):
+| rep | rookies | amateurs | pros |
+|---|---|---|---|
+| 0 | 80 % | 20 % | 0 |
+| 100 | 55 % | 35 % | 10 % |
+| 400 | 25 % | 40 % | 35 % |
+| 700 | 10 % | 35 % | 55 % |
+| 1000 | 0 | 25 % | 75 % |
+
+HEAT added to every driver (also the front runners), growing in a straight line from 0 at rep 0 to
+this at rep 1000: circuit +0.30 aggression / +0.25 defence; rallycross same; folk +0.20 / +0.15;
+grass +0.15 / +0.10; hill climb +0.05 / +0.05; rally +0.05 / 0. A Formula One event (a band named F1
+or FORMULA; none exists yet, so not measured): aggression -0.20, mistakes -0.06, skill +0.04.
+EXTRA UPGRADE LEVER: front runners' SUSPENSION and DRIVETRAIN over the limit, by rep
+(`FRONT_STEPS`), all 0 now because no event needed it (below). FOLK RACE: front runners (3 of 14,
+2 of 12) are road cars fitted ENGINE then BODY up to the Folkrace band's top kW/t; the rest stay
+as they were. Defence does move the drivers (racecraft.ts cover, driverTraffic.ts dodge): no dial
+was found without an effect.
+
+### Measured (stand-in DECENT at realish, one lap set of 2 laps, season 0..2; the sim is not
+### deterministic: read as a trend)
+BEFORE = ?frontrunners alone, AFTER = with ?rivalmix2. Grass banger-bash, 6 races a cell:
+wins / top 3 / average place, stock then upgraded car:
+| rep | before stock | before top | after stock | after top |
+|---|---|---|---|---|
+| 20 | 2 / 5 / 2.3 | 3 / 6 / 1.5 | 2 / 6 / 2.0 | 4 / 6 / 1.5 |
+| 100 | 0 / 2 / 5.3 | 1 / 5 / 2.5 | 1 / 5 / 2.8 | 2 / 6 / 1.7 |
+| 400 | 0 / 0 / 6.7 | 0 / 2 / 5.7 | 0 / 0 / 6.7 | 0 / 1 / 6.5 |
+| 700 | 0 / 1 / 8.0 | 0 / 0 / 6.5 | 0 / 2 / 7.0 | 0 / 0 / 6.5 |
+| 1000 | 0 / 0 / 7.8 | 0 / 1 / 6.5 | 0 / 0 / 7.7 | 0 / 0 / 7.2 |
+Circuit cheap-hatch-cup (croughed-club, 15 cars), 3 races a cell, same columns:
+| rep | before stock | before top | after stock | after top |
+|---|---|---|---|---|
+| 20 | 0 / 1 / 3.3 | 3 / 3 / 1.0 | 0 / 1 / 3.7 | 3 / 3 / 1.0 |
+| 100 | 0 / 2 / 4.3 | 2 / 3 / 1.3 | 0 / 1 / 4.3 | 3 / 3 / 1.0 |
+| 400 | 0 / 0 / 10.7 | 1 / 1 / 3.3 | 0 / 0 / 10.7 | 0 / 1 / 7.0 |
+| 1000 | 0 / 0 / 10.7 | 0 / 2 / 6.3 | 0 / 0 / 11.0 | 0 / 0 / 6.7 |
+Rallycross club-cross-cup (knobhill, 15 cars), 3 races a cell:
+| rep | before stock | before top | after stock | after top |
+|---|---|---|---|---|
+| 20 | 0 / 0 / 4.0 | 3 / 3 / 1.0 | 0 / 1 / 3.7 | 3 / 3 / 1.0 |
+| 100 | 0 / 2 / 3.3 | 2 / 2 / 2.7 | 0 / 0 / 6.3 | 2 / 3 / 1.7 |
+| 400 | 0 / 0 / 10.7 | 0 / 1 / 4.7 | 0 / 0 / 11.3 | 0 / 1 / 4.7 |
+| 1000 | 0 / 0 / 11.0 | 0 / 1 / 6.7 | 0 / 0 / 13.7 | 0 / 0 / 9.7 |
+Contact with the player (new touches a race; a big one = closing speed over 6 m/s): big hits
+on the player a race: 0 in every grass and circuit cell after; after, rallycross rep 100 stock 0.3, rep 400 top 0.3, rep 1000 top 0.7; before, circuit rep 100 stock 0.7, rallycross rep 400 top 1.0 and rep 1000 top 0.7 (so none more, 3 races a cell). Touches
+with the player after / before: circuit rep 100 stock 73 / 40, rep 400 top 160 / 57, rep 1000 stock
+89 / 69; rallycross rep 1000 top 140 / 84; grass 15 to 57 either way (n = 3 to 6, so rough: more
+close racing and rubbing, no rams). Incidents a race (spins, big hits, off, resets) about the same:
+circuit 5 to 12 either way, rallycross 15 to 29 either way.
+READ: a stock car won nowhere from rep 100 up, before or after, in all three; an upgraded car wins
+at rep 20 to 100 and not from rep 400 (circuit, rallycross) or 100 (grass) with this stand-in; so
+no extra front-runner upgrade levels were needed and `FRONT_STEPS` stays 0. The field is
+slightly easier at rep 100 on the grass (stock 1 win against 0). Not measured: mobile and real
+difficulty, hill climbs, stages, folk races (only the levels: n27-folklevels), F1 (no event).
