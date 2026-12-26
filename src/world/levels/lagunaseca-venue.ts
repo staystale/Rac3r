@@ -66,8 +66,10 @@ export const LAGUNASECA_SPEC: VenueSpec = {
     { at: [400, 120], label: 'DUNFLOP' },
     { at: [-330, 40], label: 'KUM TYRES' },
   ],
-  // the dry ground: short, sun-bleached grass
+  // the dry ground: short grass over the floor drawn in the ripe gold of the wheat look
+  // (California in summer; render/ground/art.ts), the same grass to drive on
   base: 'grassShort',
+  groundArt: 'wheat',
   seed: 1957,
   followRails: true,
   mixFences: true,

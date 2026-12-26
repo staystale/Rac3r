@@ -32,6 +32,7 @@ import { inRow, pitLane, pitLines, placeGarageRow, spanClearOfPits } from "./ven
 import { nearPropBoxes } from "./thinggrid.ts";
 import { mouthShearOf, tunnelCover } from "./venuecross.ts";
 import { venueParks } from "./venueparks.ts";
+import { floorLookZones } from "./venueground.ts";
 import { mappedTyreWalls } from "./venuetyres.ts";
 import type { Barrier, Cone, Cover, Lane, Paint, Patch, Point, Prop, Subtrack, Zone }
   from "./types.ts";
@@ -787,7 +788,7 @@ export function buildVenueScenery(build: VenueBuild, sub: Subtrack, closed: Lane
     !isAnyPointInBox(railGrid, tree.x, tree.y, (tree.s || 4) / 4 + TREE_RAIL_M)));
   // the mapped tyre walls (world/venuetyres.ts)
   const karting = mappedTyreWalls(site, edge.cones);
-  return { lanes, zones: [...zones, ...venueParks(site)],
+  return { lanes, zones: [...zones, ...venueParks(site), ...floorLookZones(spec, bounds)],
     cones: [...edge.cones, ...karting, ...venueLitter(site, props, edge.barriers)],
     barriers: [...walls, ...edge.barriers],
     props, paint: pitLanes.flatMap((lane) => pitLines(site, lane)), bounds, covers, patches,
