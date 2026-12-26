@@ -203,6 +203,28 @@ export function paintDressing(ctx: CanvasRenderingContext2D, room: RoomLook,
 export function paintGrime(ctx: CanvasRenderingContext2D,
   spot: { width: number; bottom: number }): void {
   const { width, bottom } = spot;
+  // (a smoke stain round the bulb, streaks down the wall, a cobweb in the corner)
+  ctx.fillStyle = '#3a3418';
+  for (let row = 0; row < 26; row++) {
+    ctx.globalAlpha = 0.34 - row * 0.012;
+    const left = Math.round(width * 0.55) - 16 + Math.floor(row / 4);
+    ctx.fillRect(left, row, 32 - Math.floor(row / 2), 1);
+  }
+  for (let col = 14; col < width; col += 17) {
+    ctx.globalAlpha = 0.12;
+    ctx.fillRect(col, 0, 2, bottom);
+  }
+  ctx.globalAlpha = 0.6;
+  ctx.fillStyle = '#d8d4c8';
+  for (let step = 3; step < 24; step++) {
+    ctx.fillRect(width - 1 - step, 0, 1, 1);
+    ctx.fillRect(width - 1, step, 1, 1);
+    ctx.fillRect(width - 1 - Math.floor(step * 0.7), Math.floor(step * 0.7), 1, 1);
+    if (step % 7 === 0) {
+      for (let arc = 0; arc < step; arc++) ctx.fillRect(width - 1 - arc, step - arc, 1, 1);
+    }
+  }
+  ctx.globalAlpha = 1;
   for (let row = 0; row < 22; row++) for (let col = 0; col < 30 - row; col++) {
     if (scatter(col, row) < 0.9) {
       ctx.fillStyle = scatter(row, col) < 0.5 ? '#1a2a14' : '#2a3a1c';

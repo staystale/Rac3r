@@ -5,9 +5,8 @@
 // own style; the names and words are parody, no real brands. Small homes are low and crowded, big
 // ones high and wide: headRows, floorRows, perRow and cell carry that.
 
-/** What a trophy stands on in a row. */
-export type Surface = 'plank' | 'crate' | 'worktop' | 'bookcase' | 'mantel' | 'sideboard' | 'sill'
-  | 'glass' | 'floating' | 'plinth' | 'alcove';
+/** What a trophy stands on in a row (one kind to a room, the same on every row). */
+export type Surface = 'plank' | 'bookcase' | 'wood' | 'glass' | 'floating' | 'plinth' | 'alcove';
 
 /** A thing on the wall, ceiling or floor: its sprite, where across (0..1) and how it is fixed. */
 export interface Dressing {
@@ -16,19 +15,21 @@ export interface Dressing {
 
 /** One room. */
 export interface RoomLook {
-  id: string; name: string; words: string;
+  id: string;
+  title: string;   // the home's name, big at the top
+  words: string;   // the joke line under it
   wall: { base: string; mark: string; pattern: 'stripe' | 'dots' | 'diamond' | 'panel' | 'slat'
     | 'marble' | 'stone' };
   floor: { kind: 'lino' | 'carpet' | 'boards' | 'pattern' | 'wood' | 'marble' | 'flags';
     a: string; b: string };
-  headRows: number;   // art pixels of ceiling and wall above the first row of trophies
+  headRows: number;   // art pixels of wall between the title board and the first row of trophies
+  lowRows: number;   // art pixels of wall under the last row (a fireplace may stand there)
   floorRows: number;   // art pixels of floor at the foot
   perRow: [number, number];   // trophies to a row: a phone upright, a phone on its side
   cell: number;   // art pixels one trophy's place is wide
-  surfaces: Surface[];   // the furniture row by row, round and round
+  surface: Surface;   // what every row's trophies stand on
   plaque: { back: string; ink: string; edge: string };
-  light: { kind: 'bulb' | 'shade' | 'spots' | 'sconce' | 'torch' | 'chandelier'; glow: string;
-    at: number[] };
+  light: { kind: 'bulb' | 'shade' | 'spots' | 'sconce' | 'torch'; glow: string; at: number[] };
   dressing: Dressing[];
   // where the police tickets you were given are kept: across, the row and how they are held
   tickets: { at: number; high: number; hold: 'tape' | 'cork' | 'frame' | 'gilt' | 'nail' };
@@ -74,83 +75,89 @@ export const SPRITES: Record<string, string[]> = {
     'yBBEBBBBBBBy', 'yBEEEBBBEBBy', 'yEEeEEEEEEEy', 'yeeeeeeeeeey', 'yeeNNeeeeeey',
     'yeeNNeeeeeey', 'yeeeeeeeeeey', 'yyyyyyyyyyyy'],
   calendar: ['rrrrrr', 'wwwwww', 'wkwkwk', 'wwwwww', 'wkwkwk', 'wwwwww', 'wkwkwk'],
+  candle: ['.Y.', '.o.', 'www', 'www', 'www', 'yyy'],
+  can: ['.gg.', 'GGGG', 'gGGg', 'gGGg', '.gg.'],
+  armour: ['..GGGG..', '.GGggGG.', '.GgkkgG.', '.GGggGG.', '..GGGG..', '.GGGGGG.', 'GGGggGGG',
+    'GgGGGGgG', 'GgGggGgG', 'GgGGGGgG', '.GGGGGG.', '..GggG..', '..GGGG..', '.GGggGG.',
+    '.GG..GG.', '.Gg..gG.', '.GG..GG.', '.GG..GG.', 'GGG..GGG'],
+  board: Array.from({ length: 44 }, (unused, row) => (row === 0 ? 'nnnnnnnn' : 'nuuuuuun')),
   mugtea: ['.ggg.', 'gnnng', 'gnnngg', 'gnnng.', '.ggg..'],
 };
 
-/** The rooms, the start home first; the Carstle is the planned top one (not a home yet). */
+/** The rooms in the ladder's order, the start home first; the Carstle is the planned top one. */
 export const ROOMS: RoomLook[] = [
-  { id: 'caravan', name: 'THE CARAVAN',
-    words: 'A PLANK AND A CRATE. THE DAMP IS ONLY ON THE LEFT.',
+  { id: 'caravan', title: 'CARAVAN', words: 'A PLANK ON TWO BRICKS. THE DAMP IS ONLY ON THE LEFT.',
     wall: { base: '#8c8466', mark: '#7a7256', pattern: 'stripe' },
-    floor: { kind: 'lino', a: '#7a6a50', b: '#6a5a42' }, headRows: 30, floorRows: 22,
-    perRow: [3, 4], cell: 46, surfaces: ['plank', 'crate', 'worktop'],
+    floor: { kind: 'lino', a: '#6a5a44', b: '#5a4a36' }, headRows: 24, lowRows: 0, floorRows: 22,
+    perRow: [3, 4], cell: 46, surface: 'plank',
     plaque: { back: '#d8ccb8', ink: '#3a3038', edge: '#6a5a48' },
     light: { kind: 'bulb', glow: '#ffd060', at: [0.55] },
     dressing: [{ sprite: 'bulb', at: 0.55, fix: 'ceil' },
-      { sprite: 'calendar', at: 0.42, fix: 'wall', high: 10 },
-      { sprite: 'peel', at: 0.9, fix: 'wall',
-      high: 5 }, { sprite: 'bucket', at: 0.1, fix: 'floor' }, { sprite: 'gas', at: 0.92,
-      fix: 'floor' }, { sprite: 'trap', at: 0.5, fix: 'floor' }],
-    tickets: { at: 0.78, high: 12, hold: 'tape' } },
-  { id: 'flat', name: 'THE FLAT', words: 'FLAT-PACK BOOKCASE. THE BACK PANEL WENT MISSING.',
+      { sprite: 'calendar', at: 0.42, fix: 'wall', high: 8 },
+      { sprite: 'peel', at: 0.9, fix: 'wall', high: 4 },
+      { sprite: 'bucket', at: 0.1, fix: 'floor' }, { sprite: 'gas', at: 0.92, fix: 'floor' },
+      { sprite: 'trap', at: 0.5, fix: 'floor' }, { sprite: 'mugtea', at: 0.24, fix: 'floor' },
+      { sprite: 'ashtray', at: 0.7, fix: 'floor' }, { sprite: 'can', at: 0.36, fix: 'floor' }],
+    tickets: { at: 0.78, high: 8, hold: 'tape' } },
+  { id: 'flat', title: 'FLAT', words: 'FLAT-PACK SHELVES. THE BACK PANEL IS AROUND SOMEWHERE.',
     wall: { base: '#cfc6aa', mark: '#c2b99c', pattern: 'dots' },
-    floor: { kind: 'carpet', a: '#7a7e88', b: '#6e727c' }, headRows: 34, floorRows: 24,
-    perRow: [3, 5], cell: 46, surfaces: ['bookcase'],
+    floor: { kind: 'carpet', a: '#7a7e88', b: '#6e727c' }, headRows: 28, lowRows: 0, floorRows: 24,
+    perRow: [3, 5], cell: 46, surface: 'bookcase',
     plaque: { back: '#f6eee6', ink: '#3a3038', edge: '#8a8678' },
     light: { kind: 'shade', glow: '#fff0b0', at: [0.5] },
-    dressing: [{ sprite: 'shade', at: 0.5, fix: 'ceil' }, { sprite: 'poster', at: 0.2, fix: 'wall',
-      high: 10 }, { sprite: 'radiator', at: 0.9, fix: 'floor' }],
-    tickets: { at: 0.78, high: 8, hold: 'cork' } },
-  { id: 'terrace', name: 'THE FRONT ROOM',
-    words: 'THE MANTELPIECE. NAN\'S CLOCK STAYS WHERE IT IS.',
+    dressing: [{ sprite: 'shade', at: 0.5, fix: 'ceil' },
+      { sprite: 'poster', at: 0.2, fix: 'wall', high: 8 },
+      { sprite: 'radiator', at: 0.12, fix: 'floor' }, { sprite: 'board', at: 0.95, fix: 'floor' }],
+    tickets: { at: 0.78, high: 6, hold: 'cork' } },
+  { id: 'terrace', title: 'TERRACED', words: 'VARNISHED SHELVES AND A FIRE. NAN\'S CLOCK STAYS PUT.',
     wall: { base: '#b49a8c', mark: '#a58a7c', pattern: 'diamond' },
-    floor: { kind: 'boards', a: '#8a6244', b: '#6b4a32' }, headRows: 40, floorRows: 26,
-    perRow: [4, 6], cell: 46, surfaces: ['mantel', 'sideboard', 'sill'],
+    floor: { kind: 'boards', a: '#8a6244', b: '#6b4a32' }, headRows: 30, lowRows: 46,
+    floorRows: 26, perRow: [4, 6], cell: 46, surface: 'wood',
     plaque: { back: '#e8dcc0', ink: '#3a2418', edge: '#4a3020' },
     light: { kind: 'shade', glow: '#ffd890', at: [0.25] },
-    dressing: [{ sprite: 'shade', at: 0.25, fix: 'ceil' }, { sprite: 'frame', at: 0.1, fix: 'wall',
-      high: 12 }, { sprite: 'frame', at: 0.9, fix: 'wall', high: 12 }, { sprite: 'clock',
-      at: 0.45, fix: 'wall', high: 22 }],
-    tickets: { at: 0.68, high: 16, hold: 'cork' } },
-  { id: 'semi', name: 'THE GLASS CABINET', words: 'NOBODY OPENS IT. EVERYONE STARES AT IT.',
+    dressing: [{ sprite: 'shade', at: 0.25, fix: 'ceil' },
+      { sprite: 'frame', at: 0.08, fix: 'wall', high: 10 },
+      { sprite: 'frame', at: 0.92, fix: 'wall', high: 10 }],
+    tickets: { at: 0.68, high: 12, hold: 'cork' } },
+  { id: 'semi', title: 'SEMI', words: 'NOBODY OPENS THE CABINET. EVERYONE STARES AT IT.',
     wall: { base: '#d3c8aa', mark: '#b8a98a', pattern: 'panel' },
-    floor: { kind: 'pattern', a: '#8a3a40', b: '#6a2a30' }, headRows: 44, floorRows: 30,
-    perRow: [4, 7], cell: 46, surfaces: ['glass'],
+    floor: { kind: 'pattern', a: '#8a3a40', b: '#6a2a30' }, headRows: 34, lowRows: 0,
+    floorRows: 30, perRow: [4, 7], cell: 46, surface: 'glass',
     plaque: { back: '#c8a050', ink: '#2a1c12', edge: '#6a4a20' },
     light: { kind: 'sconce', glow: '#ffe8a8', at: [0.1, 0.9] },
-    dressing: [{ sprite: 'sconce', at: 0.1, fix: 'wall', high: 16 }, { sprite: 'sconce', at: 0.9,
-      fix: 'wall', high: 16 }, { sprite: 'frame', at: 0.5, fix: 'wall', high: 10 },
-    { sprite: 'vase', at: 0.07, fix: 'floor' }],
-    tickets: { at: 0.28, high: 10, hold: 'frame' } },
-  { id: 'detached', name: 'THE DISPLAY WALL', words: 'LIT, OBVIOUSLY. THE ARCHITECT INSISTED.',
+    dressing: [{ sprite: 'sconce', at: 0.1, fix: 'wall', high: 12 },
+      { sprite: 'sconce', at: 0.9, fix: 'wall', high: 12 },
+      { sprite: 'frame', at: 0.5, fix: 'wall', high: 8 }, { sprite: 'vase', at: 0.06, fix: 'floor' }],
+    tickets: { at: 0.28, high: 8, hold: 'frame' } },
+  { id: 'detached', title: 'DETACHED', words: 'LIT, OBVIOUSLY. THE ARCHITECT INSISTED.',
     wall: { base: '#2c2c3a', mark: '#363648', pattern: 'slat' },
-    floor: { kind: 'wood', a: '#b89a70', b: '#a88a60' }, headRows: 48, floorRows: 34,
-    perRow: [4, 8], cell: 46, surfaces: ['floating'],
+    floor: { kind: 'wood', a: '#b89a70', b: '#a88a60' }, headRows: 38, lowRows: 0,
+    floorRows: 34, perRow: [4, 8], cell: 46, surface: 'floating',
     plaque: { back: '#15151e', ink: '#ffe9a0', edge: '#6a6a88' },
-    light: { kind: 'spots', glow: '#fff2c0', at: [0.15, 0.4, 0.65, 0.9] },
-    dressing: [{ sprite: 'frame', at: 0.5, fix: 'wall', high: 14 }],
-    tickets: { at: 0.2, high: 18, hold: 'frame' } },
-  { id: 'mansion', name: 'THE TROPHY HALL', words: 'A MAN POLISHES IT DAILY. HIS NAME IS DEREK.',
-    wall: { base: '#d6d8e0', mark: '#b0b4c4', pattern: 'marble' },
-    floor: { kind: 'marble', a: '#e8e8f0', b: '#8a8da0' }, headRows: 64, floorRows: 44,
-    perRow: [4, 8], cell: 46, surfaces: ['plinth'],
+    light: { kind: 'sconce', glow: '#fff2c0', at: [] },
+    dressing: [{ sprite: 'frame', at: 0.55, fix: 'wall', high: 10 }],
+    tickets: { at: 0.2, high: 12, hold: 'frame' } },
+  { id: 'mansion', title: 'MANSION', words: 'A MAN POLISHES IT DAILY. HIS NAME IS DEREK.',
+    wall: { base: '#e2dfe8', mark: '#b8b4c8', pattern: 'marble' },
+    floor: { kind: 'marble', a: '#f0eef4', b: '#8a88a0' }, headRows: 54, lowRows: 0,
+    floorRows: 46, perRow: [4, 8], cell: 46, surface: 'plinth',
     plaque: { back: '#ffc928', ink: '#2a1c12', edge: '#8a6a10' },
-    light: { kind: 'spots', glow: '#fffbe0', at: [0.2, 0.8] },
+    light: { kind: 'spots', glow: '#fffbe0', at: [0.22, 0.78] },
     dressing: [{ sprite: 'pillar', at: 0.03, fix: 'floor' }, { sprite: 'pillar', at: 0.97,
-      fix: 'floor' }, { sprite: 'chandelier', at: 0.5, fix: 'ceil' }, { sprite: 'portrait',
-      at: 0.5, fix: 'wall', high: 22 }, { sprite: 'portrait', at: 0.8, fix: 'wall', high: 30 }],
-    tickets: { at: 0.2, high: 34, hold: 'gilt' } },
-  { id: 'carstle', name: 'THE GREAT HALL', words: 'THE TORCHES ARE REAL. SO IS THE DRAUGHT.',
-    wall: { base: '#6b6a74', mark: '#4a4a54', pattern: 'stone' },
-    floor: { kind: 'flags', a: '#5a5964', b: '#3a3944' }, headRows: 68, floorRows: 46,
-    perRow: [4, 8], cell: 46, surfaces: ['alcove'],
-    plaque: { back: '#8a8994', ink: '#1a1a20', edge: '#2a2a32' },
-    light: { kind: 'torch', glow: '#ff9a3a', at: [0.1, 0.9] },
-    dressing: [{ sprite: 'tapestry', at: 0.25, fix: 'wall', high: 6 }, { sprite: 'tapestry',
-      at: 0.75, fix: 'wall', high: 6 }, { sprite: 'shield', at: 0.5, fix: 'wall', high: 16 },
-      { sprite: 'portrait', at: 0.12, fix: 'wall', high: 30 },
-      { sprite: 'portrait', at: 0.88, fix: 'wall', high: 30 }],
-    tickets: { at: 0.39, high: 14, hold: 'nail' } },
+      fix: 'floor' }, { sprite: 'portrait', at: 0.34, fix: 'wall', high: 22 },
+    { sprite: 'portrait', at: 0.66, fix: 'wall', high: 22 }],
+    tickets: { at: 0.2, high: 24, hold: 'gilt' } },
+  { id: 'carstle', title: 'THE CARSTLE', words: 'THE TORCHES ARE REAL. SO IS THE DRAUGHT.',
+    wall: { base: '#9a96a4', mark: '#6a6676', pattern: 'stone' },
+    floor: { kind: 'flags', a: '#8a8694', b: '#5a5666' }, headRows: 66, lowRows: 0,
+    floorRows: 50, perRow: [4, 8], cell: 46, surface: 'alcove',
+    plaque: { back: '#ffc928', ink: '#2a1c12', edge: '#6a4a10' },
+    light: { kind: 'torch', glow: '#ffb050', at: [0.07, 0.93] },
+    dressing: [{ sprite: 'tapestry', at: 0.14, fix: 'wall', high: 6 },
+      { sprite: 'tapestry', at: 0.86, fix: 'wall', high: 6 },
+      { sprite: 'shield', at: 0.5, fix: 'wall', high: 10 },
+      { sprite: 'armour', at: 0.04, fix: 'floor' }, { sprite: 'armour', at: 0.96, fix: 'floor' }],
+    tickets: { at: 0.5, high: 26, hold: 'nail' } },
 ];
 
 /**

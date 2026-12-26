@@ -8,7 +8,7 @@ import { addButton, addElement, addPane } from './widgets.ts';
 import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
 import { showAccolades } from './accolades.ts';
 import { roomFor } from './roomart.ts';
-import { layoutRoom } from './roomlayout.ts';
+import { TITLE_ROWS, layoutRoom } from './roomlayout.ts';
 import { startHome } from '../story/homes.ts';
 import { trophyEvents } from '../story/trophyplace.ts';
 import { storyStore } from '../story/store.ts';
@@ -17,8 +17,9 @@ import type { Slot } from './roomlayout.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { StorySave } from '../story/save.ts';
 
-// screen pixels to an art pixel (the trophies' own art is drawn at the same size)
-const SCALE = 2;
+// screen pixels to an art pixel (the trophies' own art is drawn at the same size), and the
+// plaque's height in art pixels (roomlayout.ts)
+const SCALE = 2, PLAQUE_ROWS = 12;
 // the shadow a trophy throws on the wall, and the lighter dim of one not won yet
 const SHADOW = 'drop-shadow(2px 2px 0 rgba(0,0,0,0.4))', DIM = 'brightness(0.5) saturate(0.25)';
 
@@ -64,13 +65,32 @@ function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; sa
     canvas.addEventListener('click', open);
     stage.appendChild(canvas);
   }
+  // (the whole name, in two short lines: a plaque is wide enough for about 12 letters a line)
   const plaque = addElement(stage, 'div', event.name);
   plaque.style.cssText = `position:absolute;left:${(slot.col - slot.plaqueWide / 2) * SCALE}px;`
     + `top:${slot.plaqueTop * SCALE}px;width:${slot.plaqueWide * SCALE}px;`
-    + `height:${8 * SCALE}px;line-height:${8 * SCALE}px;font-family:R3Small,monospace;`
-    + `font-size:11px;text-transform:none;text-align:center;overflow:hidden;`
-    + `white-space:nowrap;text-overflow:ellipsis;color:${look.plaque.ink};cursor:pointer`;
+    + `height:${PLAQUE_ROWS * SCALE}px;display:flex;align-items:center;justify-content:center;`
+    + 'font-family:R3Small,monospace;font-size:11px;line-height:11px;text-transform:none;'
+    + `text-align:center;overflow:hidden;color:${look.plaque.ink};cursor:pointer`;
   plaque.addEventListener('click', open);
+}
+
+/**
+ * The home's name, big and plain, on the title board, and its joke line whole under it.
+ * @param stage the room's layer
+ * @param look the room
+ */
+function addTitle(stage: HTMLElement, look: ReturnType<typeof roomFor>): void {
+  const board = addElement(stage, 'div', '');
+  board.style.cssText = `position:absolute;left:0;top:0;width:100%;height:${TITLE_ROWS * SCALE}px;`
+    + 'display:flex;flex-direction:column;align-items:center;justify-content:center;'
+    + `color:${look.plaque.ink};text-align:center;pointer-events:none;line-height:normal`;
+  const title = addElement(board, 'div', look.title);
+  title.style.cssText = 'font-family:R3Head,monospace;font-size:28px;line-height:30px;'
+    + 'text-transform:none;letter-spacing:.04em';
+  const words = addElement(board, 'div', look.words);
+  words.style.cssText = 'font-family:R3Small,monospace;font-size:12px;line-height:13px;'
+    + 'text-transform:none;max-width:88%;margin-top:2px';
 }
 
 /**
@@ -89,31 +109,28 @@ export function showTrophyRoom(menu: Menu, back: () => void): void {
   const stage = addElement(holder, 'div', '');
   stage.style.cssText = 'position:relative;width:100%;line-height:0';
   stage.appendChild(picture.canvas);
+  addTitle(stage, look);
   const reopen = () => showTrophyRoom(menu, back);
   if (save) {
     events.forEach((event, index) => addTrophy(stage, { event, slot: picture.slots[index], save,
       look }, () => showTrophyCard(menu, event, save, reopen)));
   }
-  addBar(menu, holder, look, { back, licences: () => showAccolades(menu, reopen) });
+  addBar(menu, holder, { back, licences: () => showAccolades(menu, reopen) });
 }
 
 /**
- * The bar at the foot of the room: its name and line, then LICENCES and BACK.
+ * The bar at the foot of the room: LICENCES and BACK.
  * @param menu the menu context
  * @param holder the room's scroller
- * @param look the room
  * @param ways where the buttons go
  * @param ways.back BACK
  * @param ways.licences the plain screen of licences and fastest laps
  */
-function addBar(menu: Menu, holder: HTMLElement, look: ReturnType<typeof roomFor>,
+function addBar(menu: Menu, holder: HTMLElement,
   ways: { back: () => void; licences: () => void }): void {
   const bar = addElement(holder, 'div', '');
   bar.style.cssText = 'position:sticky;bottom:0;padding:6px 8px;background:rgba(12,10,16,.92);'
     + 'border-top:2px solid #000;line-height:normal';
-  const name = addElement(bar, 'div', look.name + ' · ' + look.words, 'sub');
-  name.style.cssText = 'font-size:11px;margin:0 0 4px;white-space:nowrap;overflow:hidden;'
-    + 'text-overflow:ellipsis;text-align:left';
   const row = addElement(bar, 'div', '', 'row');
   addButton(menu, row, 'LICENCES · LAPS ›', ways.licences);
   addButton(menu, row, '◀ BACK', ways.back);
