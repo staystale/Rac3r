@@ -6,6 +6,10 @@
 export interface UseCondition { id: string; words: string; colour: string }
 
 // ALL is the screen's own "no filter"; the others are the keys of TYRE_USE
+import { FIX } from './core/fixes.ts';
+import { INTER_IDS, INTER_WORDS } from './tyreinter.ts';
+import { GAP_USE } from './tyregaps.ts';
+
 export const USE_CONDITIONS: UseCondition[] = [
   { id: 'all', words: 'ALL', colour: '#ff5a1a' },
   { id: 'dry', words: 'DRY', colour: '#8a8a90' },
@@ -23,8 +27,9 @@ export const USE_CONDITIONS: UseCondition[] = [
 export const TYRE_USE: Record<string, string[]> = {
   dry: ['road-sport', 'semi-slick', 'drift', 'tarmac-rally', 'p-soft', 'p-medium', 'p-hard',
     'gt3-slick', 'btcc-slick', 'polyglass', 'radial-ta', 'et-street', 'hk-ventoos', 'yk-asport',
-    'ms-sporty', 'rx-tyre'],
-  wet: ['kum-wet', 'p-wet', 'wl-thrifty-wet', 'ms-rain'],
+    'ms-sporty', 'rx-tyre', ...(FIX.tyregaps ? GAP_USE.dry : [])],
+  wet: ['kum-wet', 'p-wet', 'wl-thrifty-wet', 'ms-rain', ...(FIX.intertyres ? INTER_IDS : []),
+    ...(FIX.tyregaps ? GAP_USE.wet : [])],
   gravel: ['gravel', 'soft-gravel', 'gravel-hard', 'df-stagegravel', 'kd-scramble', 'rx-tyre',
     'all-terrain', 'df-trail', 'cp-backroad'],
   dirt: ['gravel', 'soft-gravel', 'gravel-hard', 'df-stagegravel', 'kd-scramble', 'rx-tyre',
@@ -46,6 +51,26 @@ export const USE_WORDS: Record<string, string> = { dry: 'DRY ROAD', wet: 'WET RO
 // is made for: their names show blue
 export const USE_SURFACES: Record<string, number[]> = { dry: [0], wet: [1], gravel: [2],
   dirt: [3], mud: [4, 5], sand: [6], snow: [7, 8], mix: [] };
+
+// (?intertyres: an intermediate says DAMP ROAD and blues both the TARMAC and the WET bars)
+const OWN_WORDS: Record<string, string> = Object.fromEntries(INTER_IDS.map((each) => [each,
+  INTER_WORDS]));
+
+/**
+ * The words after FOR on a tyre's line.
+ * @param tyreId the tyre
+ * @returns its own words (an intermediate), else those of the conditions it is made for
+ */
+export const forWordsOf = (tyreId: string): string => OWN_WORDS[tyreId]
+  ?? usesOf(tyreId).map((use) => USE_WORDS[use]).join(', ');
+
+/**
+ * The grip bars a tyre is made for (their names show blue).
+ * @param tyreId the tyre
+ * @returns the bars' places
+ */
+export const surfacesOf = (tyreId: string): number[] => (OWN_WORDS[tyreId] ? [0, 1]
+  : usesOf(tyreId).flatMap((use) => USE_SURFACES[use] ?? []));
 
 /**
  * The conditions a tyre is made for.

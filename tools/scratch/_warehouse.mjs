@@ -12,7 +12,7 @@ const OUT = new URL('./playtest/', import.meta.url).pathname.replace(/^\/([A-Za-
 if (process.env.PICS) mkdirSync(OUT, { recursive: true });
 const QUERY = '&story=1&storyhub=1&storymoney=1&storycosts=1&streetraces=1&homecars=1&homeclock=1'
   + '&storybank=1&menu=1&loadscreen=0&noaudio=1&realtyres=1&tyrebrand=1&fluidcool=1'
-  + '&tyrescreens=1&tyrewarehouse=1';
+  + '&tyrescreens=1&tyrewarehouse=1' + (process.env.EXTRA || '');
 const [width, height] = orient === 'tall' ? [390, +(process.env.TALL_PX || 660)] : [844, 390];
 const levels = { engine: 2, body: 1, suspension: 2, drivetrain: 1, quality: 4 };
 const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 6000, rep: 24,
@@ -105,10 +105,10 @@ try {
   await page.waitForSelector('.whbox', { timeout: 20000, state: 'attached' }).catch(async () => say('NO BOX', await page.evaluate(() => document.querySelector('#menu').innerHTML.slice(0, 600))));
   say('box', await page.evaluate(() => JSON.stringify(document.querySelector('.whbox')?.getBoundingClientRect())));
   await page.waitForTimeout(1500);
-  const counts = await page.evaluate(() => ({ stacks: document.querySelectorAll('.whstk').length,
+  const counts = await page.evaluate(async () => ({ total: (await import('/src/cars.ts')).TYRES.length, stacks: document.querySelectorAll('.whstk').length,
     tiles: document.querySelectorAll('.whtile').length, content: document.querySelector('.whcontent')
       .getBoundingClientRect().height }));
-  check('open: 42 tyres + 4 used sets are buttons, tiles made', counts.stacks === 46
+  check('open: every tyre + 4 used sets are buttons, tiles made', counts.stacks === counts.total + 4
     && counts.tiles > 0, JSON.stringify(counts));
   check('layout', (await problems(page)).length === 0, (await problems(page)).join('; '));
   await shot(page, '1-open');

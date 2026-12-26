@@ -18,6 +18,7 @@ import { NEW_CARS, NEW_CLASSES, NEW_CLS_IDS } from './newcars.ts';
 import { carsOnTyre } from './racegrip.ts';
 import { applyTyreRange } from './tyrerange.ts';
 import { addTyres2, factorySetsAreReference } from './tyres2.ts';
+import { applyTyreSwitches } from './tyrebalance.ts';
 import { DRIFT_S13 } from './newcars23.ts';
 import { roadOr } from './roadrows.ts';
 import type { MakerId } from './makers.ts';
@@ -55,7 +56,7 @@ export interface Tyre {
   note?: string;
   ploughK?: number;   // x the ground's plough (a self-cleaning mud tread cuts through)
   ploughBy?: Record<string, number>;   // ?tyres2: x one ground's plough only (sand paddles)
-  punct?: number;   // ?tyres2: x every puncture chance (reliability, lower = tougher)
+  punct?: number; inter?: boolean;   // ?tyres2: x puncture chance (lower = tougher); ?intertyres
   wearK?: number;   // x the wear rate (?tyrerange: better tyres last longer; 1 = the one rate)
   cars?: string[];   // road versions that fit it whatever their class (?racegrip: race tyres)
   rims?: [number, number];   // the rim sizes it is made in, inches
@@ -359,6 +360,7 @@ export const TYRES = [
 applyTyreRange(TYRES, TYRE_BRANDS, makeTyre);
 // (?tyres2: ten more tyres and the reliability of every tyre - tyres2.ts)
 addTyres2(TYRES, TYRE_BRANDS, makeTyre);
+applyTyreSwitches(TYRES, makeTyre);   // (?intertyres, ?tyrebalance: tyrebalance.ts)
 for (const tyre of TYRES) {
   tyre.bySurf = {};
   for (const [sid, group] of Object.entries(SURF_GROUP)) tyre.bySurf[sid] = tyre.grip[group];

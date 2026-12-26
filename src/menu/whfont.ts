@@ -1,20 +1,6 @@
-// menu/whfont.ts - THE WAREHOUSE FLOOR'S PAINTED LETTERS (?tyrewarehouse): a 3 x 5 pixel stencil
-// font for the bay names and signs painted on the floor, and the hash the scenery uses in place of
-// a random number (the same place always paints the same, so a tile can be painted again alone).
-
-// each letter: 15 cells, row by row, 1 = paint
-const GLYPHS: Record<string, string> = {
-  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110',
-  E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101',
-  I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111',
-  M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100',
-  Q: '010101101111011', R: '110101110101101', S: '011100010001110', T: '111010010010010',
-  U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101',
-  Y: '101101010010010', Z: '111001010100111', '+': '000010111010000', '/': '001001010100100',
-  '0': '111101101101111', '1': '010110010010111', '2': '110001010100111', '3': '110001010001110',
-  '4': '101101111001001', '5': '111100110001110', '6': '011100111101111', '7': '111001010010010',
-  '8': '111101111101111', '9': '111101111001110', ' ': '000000000000000',
-};
+// menu/whfont.ts - THE HASH THE WAREHOUSE'S SCENERY USES IN PLACE OF A RANDOM NUMBER
+// (?tyrewarehouse): the same place always paints the same, so a tile can be painted again alone.
+// (The floor's lettering is the menu's own pixel face, painted in menu/whscene.ts.)
 
 /**
  * A repeatable number from a place.
@@ -28,32 +14,78 @@ export function hashOf(x: number, y: number): number {
   return ((value ^ (value >>> 16)) >>> 0) / 4294967296;
 }
 
-/** @returns the width of a word painted at this scale, art px */
-export const wordWidth = (words: string, scale: number): number => words.length * 4 * scale
-  - scale;
+// THE FLOOR'S BLOCK LETTERS: 5 cells high, a cell is a few art px, a dark edge round it. The M and
+// the W are wider than the rest and their notches are open (the face the menu uses fills them in at
+// this size: MUD read as HUD, WET as UET). Rows top to bottom, X is paint.
+const BLOCK_GLYPHS: Record<string, string[]> = {
+  'A': ['.XXX.', 'X...X', 'XXXXX', 'X...X', 'X...X'],
+  'D': ['XXXX.', 'X...X', 'X...X', 'X...X', 'XXXX.'],
+  'E': ['XXXXX', 'X....', 'XXX..', 'X....', 'XXXXX'],
+  'G': ['.XXXX', 'X....', 'X..XX', 'X...X', '.XXX.'],
+  'H': ['X...X', 'X...X', 'XXXXX', 'X...X', 'X...X'],
+  'I': ['XXX', '.X.', '.X.', '.X.', 'XXX'],
+  'L': ['X....', 'X....', 'X....', 'X....', 'XXXXX'],
+  'N': ['X...X', 'XX..X', 'X.X.X', 'X..XX', 'X...X'],
+  'O': ['.XXX.', 'X...X', 'X...X', 'X...X', '.XXX.'],
+  'P': ['XXXX.', 'X...X', 'XXXX.', 'X....', 'X....'],
+  'R': ['XXXX.', 'X...X', 'XXXX.', 'X..X.', 'X...X'],
+  'S': ['.XXXX', 'X....', '.XXX.', '....X', 'XXXX.'],
+  'T': ['XXXXX', '..X..', '..X..', '..X..', '..X..'],
+  'U': ['X...X', 'X...X', 'X...X', 'X...X', '.XXX.'],
+  'V': ['X...X', 'X...X', 'X...X', '.X.X.', '..X..'],
+  'X': ['X...X', '.X.X.', '..X..', '.X.X.', 'X...X'],
+  'Y': ['X...X', 'X...X', '.XXX.', '..X..', '..X..'],
+  '+': ['..X..', '..X..', 'XXXXX', '..X..', '..X..'],
+  'M': ['X.......X', 'XX.....XX', 'X.X...X.X', 'X..X.X..X', 'X...X...X'],
+  'W': ['X.......X', 'X.......X', 'X...X...X', 'X..X.X..X', '.XX...XX.'],
+  '0': ['.XXX.', 'X..XX', 'X.X.X', 'XX..X', '.XXX.'],
+  '1': ['..X..', '.XX..', '..X..', '..X..', '.XXX.'],
+  '2': ['.XXX.', 'X...X', '..XX.', '.X...', 'XXXXX'],
+  '3': ['XXXX.', '....X', '.XXX.', '....X', 'XXXX.'],
+  '4': ['X..X.', 'X..X.', 'XXXXX', '...X.', '...X.'],
+  '5': ['XXXXX', 'X....', 'XXXX.', '....X', 'XXXX.'],
+  '6': ['.XXX.', 'X....', 'XXXX.', 'X...X', '.XXX.'],
+  '7': ['XXXXX', '....X', '...X.', '..X..', '..X..'],
+  '8': ['.XXX.', 'X...X', '.XXX.', 'X...X', '.XXX.'],
+  '9': ['.XXX.', 'X...X', '.XXXX', '....X', '.XXX.'],
+};
+
+/** @returns the width of a word in block letters, art px (a cell is `cell` px, gap one cell) */
+export function blockWidth(words: string, cell: number): number {
+  let cells = 0;
+  for (const letter of words) cells += (BLOCK_GLYPHS[letter]?.[0].length ?? 3) + 1;
+  return (cells - 1) * cell;
+}
 
 /**
- * Paints a word of the floor font.
- * @param ctx the context (its units are art px)
- * @param words the word (capitals, digits, + and /)
- * @param place the top left corner and the size of one cell, art px
- * @param place.x left
+ * Paints a word in block letters: bright solid paint, a dark edge 1 art px wide round every cell
+ * (the gap between two letters is edge, so the letters stay apart).
+ * @param ctx the context, in art px
+ * @param words the word (capitals, digits and +)
+ * @param place where: the left (or the right, when isRight) and the top, and the cell's size
+ * @param place.x left edge, or right edge with isRight
  * @param place.y top
- * @param place.scale art px a cell of a letter covers
+ * @param place.cell art px a cell covers (2: capitals 10 px high)
+ * @param place.isRight x is the word's right edge
  * @param colour the paint
  */
-export function paintWord(ctx: CanvasRenderingContext2D, words: string,
-  place: { x: number; y: number; scale: number }, colour: string): void {
-  ctx.fillStyle = colour;
-  let left = place.x;
-  for (const letter of words) {
-    const bits = GLYPHS[letter] ?? GLYPHS[' '];
-    for (let cell = 0; cell < 15; cell++) {
-      if (bits[cell] === '1') {
-        ctx.fillRect(left + (cell % 3) * place.scale, place.y + Math.floor(cell / 3) * place.scale,
-          place.scale, place.scale);
-      }
+export function paintBlock(ctx: CanvasRenderingContext2D, words: string,
+  place: { x: number; y: number; cell: number; isRight?: boolean }, colour: string): void {
+  const left = place.isRight ? place.x - blockWidth(words, place.cell) : place.x;
+  for (const pass of ['edge', 'paint'] as const) {
+    ctx.fillStyle = pass === 'edge' ? '#0c0b10' : colour;
+    const grow = pass === 'edge' ? 1 : 0;
+    let across = left;
+    for (const letter of words) {
+      const rows = BLOCK_GLYPHS[letter] ?? [];
+      rows.forEach((row, line) => {
+        for (let column = 0; column < row.length; column++) {
+          if (row[column] !== 'X') continue;
+          ctx.fillRect(across + column * place.cell - grow, place.y + line * place.cell - grow,
+            place.cell + 2 * grow, place.cell + 2 * grow);
+        }
+      });
+      across += ((rows[0]?.length ?? 3) + 1) * place.cell;
     }
-    left += 4 * place.scale;
   }
 }

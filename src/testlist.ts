@@ -258,6 +258,29 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'Text cut off or overlapping, a button too small, a car or stack under a panel, a '
       + 'blue box or ring over a tap, the shop leaving the wrong stacks at home, money wrong. '
       + 'HOME: tap the yard stacks (flicker, then the rack; BACK to home); a car tap flickers.' },
+  { id: 'tyrewarehouse', added: '2026-12-25', name: 'The tyre warehouse (?tyrewarehouse=1)',
+    where: 'Story link + &tyrescreens=1&tyrewarehouse=1: GARAGE > BUY TYRES, or TYRE RACK > SHOP '
+      + '/ USED TODAY',
+    try: 'Flick the floor; the class buttons jump to a bay and the bay in view lights. Tap a '
+      + 'stack: white flash, it rises and turns, the band shows the stats. BUY one that fits your '
+      + 'car. A tyre for another car of yours has a small mark: BUY asks, then it goes on the '
+      + 'rack. A greyed stack with a red cross fits none of your cars: NO FIT. USED TODAY is the '
+      + 'cage by the door. BACK goes where you came from. Turn the phone.',
+    wrong: 'A scroll that picks a stack, a button under 30 px, words cut off or bay names hard to '
+      + 'read (MUD, WET), shop tyres on the drive, money or rack wrong after a buy, a tyre bought '
+      + 'that fits no car of yours, the question missing or naming the wrong cars.' },
+  { id: 'tyrerange2', added: '2026-12-26', name: 'Intermediate tyres, balance, more tyres',
+    where: 'Story link + &tyrescreens=1&tyrewarehouse=1&intertyres=1&tyrebalance=1&tyregaps=1: '
+      + 'the warehouse, then a damp race',
+    try: 'The WET bay holds three damp-road tyres (PIRRELLY Intermediate, A-Sport Damp, Drizzle '
+      + 'Radial: FOR DAMP ROAD). In a damp race an intermediate should beat slicks and full wets '
+      + 'for the middle of the wetness. Race slicks differ by about half a second a minute a '
+      + 'step; Pilot Sporty is a little worse in heavy rain; Polyglass is cheap. 4x4s have '
+      + 'highway tyres (Cruiser, Ventoos SUV, Open Land); track and touring cars have a cheap '
+      + 'track set (Club Sport, Advan Club, Club Wet); Sportsman Pro grips dry and wears out.',
+    wrong: 'An intermediate that wins in the dry or in full rain, a 4x4 road tyre as good as a '
+      + 'sports tyre, a tyre that wears out at once on a damp road, a stack drawn as a plain road '
+      + 'tyre, anything different with the switches off.' },
   { id: 'ardstest', added: '2026-12-25', name: 'The ARDS race licence test (?ardstest=1)',
     where: 'Story link + &ardstest=1, rep 20 + driving licence: EVENTS > LICENCES > ARDS RACE',
     try: 'Three circuits, a lent car each, £150 once. Pull out of the pits; laps count from the '

@@ -9,8 +9,10 @@ import type { Tyre } from '../cars.ts';
 export const CELL = 17;
 // art px: the entrance (door, counter, the used cage) above the first bay
 const ENTRANCE = 70;
-// art px: a bay's heading, one row of pallets (stack, tape, gap), and the gap under a bay
-const HEADING = 14, ROW = 28, BAY_GAP = 10;
+// art px: a bay's heading is this tall for each line of its name (10 px capitals and their edge),
+// one row of pallets is this tall (stack, tape, gap), and the gap under a bay
+export const HEADING_LINE = 14, HEADING_TOP = 4;
+const ROW = 28, BAY_GAP = 10;
 // art px: the walls' width on the left (wide screens keep the phone's notch clear) and the right
 const WALL_RIGHT = 4, WALL_LEFT_TALL = 4, WALL_LEFT_WIDE = 15, WIDE_FROM = 200;
 // art px: the used cage's size and place from the right wall, and its four stacks' places
@@ -19,20 +21,34 @@ const CAGE = 40, CAGE_FROM_RIGHT = 42, CAGE_TOP = 26, CAGE_STEP = 18;
 const END_ROOM = 24;
 
 /** One bay of the floor. */
-export interface BayDef { id: string; words: string; buttons: string[]; colour: string }
+export interface BayDef {
+  id: string; words: string; lines: string[]; buttons: string[];
+  colour: string;   // the class button's colour
+  paint: string;   // the floor paint of the name: the class's hue, bright enough for the concrete
+}
+
+/** @returns how tall a bay's heading is, art px */
+export const headingOf = (def: BayDef): number => HEADING_TOP + HEADING_LINE * def.lines.length;
 
 const colourOf = (use: string): string => USE_CONDITIONS.find((each) => each.id === use)!.colour;
 
 // the bays, in the order down the floor; dirt has no tyres of its own (every dirt tyre is also made
 // for gravel or mud), so GRAVEL + DIRT is one bay with both buttons
 export const BAYS: BayDef[] = [
-  { id: 'dry', words: 'DRY', buttons: ['dry'], colour: colourOf('dry') },
-  { id: 'wet', words: 'WET', buttons: ['wet'], colour: colourOf('wet') },
-  { id: 'gravel', words: 'GRAVEL+DIRT', buttons: ['gravel', 'dirt'], colour: colourOf('gravel') },
-  { id: 'mud', words: 'MUD', buttons: ['mud'], colour: colourOf('mud') },
-  { id: 'sand', words: 'SAND', buttons: ['sand'], colour: colourOf('sand') },
-  { id: 'snow', words: 'SNOW', buttons: ['snow'], colour: colourOf('snow') },
-  { id: 'mix', words: 'MIXED', buttons: ['mix'], colour: colourOf('mix') },
+  { id: 'dry', words: 'DRY', lines: ['DRY'], buttons: ['dry'], colour: colourOf('dry'),
+    paint: '#d4d4dc' },
+  { id: 'wet', words: 'WET', lines: ['WET'], buttons: ['wet'], colour: colourOf('wet'),
+    paint: '#62b0ff' },
+  { id: 'gravel', words: 'GRAVEL+DIRT', lines: ['GRAVEL', '+DIRT'], buttons: ['gravel', 'dirt'],
+    colour: colourOf('gravel'), paint: '#e6bd78' },
+  { id: 'mud', words: 'MUD', lines: ['MUD'], buttons: ['mud'], colour: colourOf('mud'),
+    paint: '#d49a5c' },
+  { id: 'sand', words: 'SAND', lines: ['SAND'], buttons: ['sand'], colour: colourOf('sand'),
+    paint: '#f2dc96' },
+  { id: 'snow', words: 'SNOW', lines: ['SNOW'], buttons: ['snow'], colour: colourOf('snow'),
+    paint: '#f2f8ff' },
+  { id: 'mix', words: 'MIXED', lines: ['MIXED'], buttons: ['mix'], colour: colourOf('mix'),
+    paint: '#a6dc72' },
 ];
 
 // a tyre made for several classes stands in the first of these it is made for
@@ -68,7 +84,7 @@ export interface Layout {
 /** Places the stacks of one bay: its brands side by side, wrapping at the bay's width. */
 function placeBay(def: BayDef, field: { left: number; cols: number; top: number },
   out: { items: Standing[]; tapes: Tape[] }): number {
-  let top = field.top + HEADING, col = 0;
+  let top = field.top + headingOf(def), col = 0;
   for (const brand of TYRE_BRANDS) {
     const rest = TYRES.filter((tyre) => bayOf(tyre) === def.id && tyre.brand === brand.id)
       .sort((one, two) => one.price - two.price);

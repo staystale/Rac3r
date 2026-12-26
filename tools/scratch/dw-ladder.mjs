@@ -57,7 +57,10 @@ function run(tyreId, seedNow) {
   for (const branch of Object.values(L.LEVEL._branches || {})) branch.prof = {};
   applyTyre(car.spec, tyreId);
   const tyre = TYRES.find((entry) => entry.id === tyreId);
-  if (car.spec.tyre) car.spec.planGrip = tyre.grip[group];
+  // (on a wet road the AI plans for the grip the tyre gives there: dry figure toward the wet one)
+  const planned = WET > 0 && group === 'tarmac' ? tyre.grip.tarmac + (tyre.grip.wet - tyre.grip.tarmac) * WET
+    : tyre.grip[group];
+  if (car.spec.tyre) car.spec.planGrip = planned;
   reset(car, start.x, start.y, start.h);
   const driver = createAIDriver(L.LEVEL, aiTraits(DIFF, 0, 1, 3));
   let time = 0, progress = 0, last = null, laps = 0, offSeconds = 0;

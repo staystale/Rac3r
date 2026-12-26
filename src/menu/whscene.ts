@@ -3,7 +3,8 @@
 // counter, the used cage, painted bays with their pallets and brand tape. Painted in art px a
 // band at a time (the caller scales the context and clips to the band); nothing random: the same
 // place paints the same, so any band can be painted again alone.
-import { hashOf, paintWord, wordWidth } from './whfont.ts';
+import { HEADING_LINE, headingOf } from './whdata.ts';
+import { hashOf, paintBlock } from './whfont.ts';
 import type { Layout } from './whdata.ts';
 
 /** The rows of art px painted now: top up to (not including) bottom. */
@@ -12,6 +13,38 @@ export interface Band { top: number; bottom: number }
 // the concrete's tones, and the saw-cut joints' spacing (art px)
 const CONCRETE = ['#4a4850', '#4f4d56', '#45434b', '#4a4850'], JOINT = '#3c3a42', JOINT_EVERY = 41;
 const BLOCK = 8, SHADOW = 'rgba(0,0,0,.35)';
+// the floor's lettering is the menu's own pixel face (Silkscreen): crisp when its size is a
+// multiple of 8 art px (one letter pixel is then a whole number of art px); capitals are 5/8 of it
+const FACE = 'R3Head, monospace', CAPS_SHARE = 5 / 8, EDGE = '#0c0b10';
+
+/** @returns whether the menu's pixel face is loaded (a tile painted before it is painted again) */
+export const isFaceReady = (): boolean => document.fonts.check('700 16px R3Head');
+
+/**
+ * Paints a word in the menu's pixel face: bright solid paint with a dark edge 1 art px wide.
+ * @param ctx the context, in art px
+ * @param words the word (capitals)
+ * @param place where: the left (or the right, when isRight) and the top of the capitals, art px
+ * @param place.x the left edge, or the right edge with isRight
+ * @param place.y the top of the capitals
+ * @param place.size the face's size, art px: a multiple of 8 (16 gives capitals 10 px high)
+ * @param place.isRight x is the word's right edge
+ * @param colour the paint
+ */
+export function paintLabel(ctx: CanvasRenderingContext2D, words: string,
+  place: { x: number; y: number; size: number; isRight?: boolean }, colour: string): void {
+  if (!isFaceReady()) return;
+  ctx.font = `700 ${place.size}px ${FACE}`;
+  ctx.textBaseline = 'alphabetic';
+  const left = place.isRight ? place.x - ctx.measureText(words).width : place.x;
+  const base = place.y + place.size * CAPS_SHARE;
+  ctx.lineJoin = 'miter';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = EDGE;
+  ctx.strokeText(words, left, base);
+  ctx.fillStyle = colour;
+  ctx.fillText(words, left, base);
+}
 
 /** @returns whether a rectangle (art px) reaches into the band */
 const reaches = (band: Band, top: number, height: number): boolean => top < band.bottom
@@ -148,7 +181,8 @@ function paintCounter(ctx: CanvasRenderingContext2D, x: number): void {
   ctx.fillRect(x + 16, 16, 3, 3);
   ctx.fillStyle = '#b81c1c';
   ctx.fillRect(x + 24, 16, 6, 4);
-  paintWord(ctx, 'PAY HERE', { x: x + 2, y: 25, scale: 1 }, '#d8d8e0');
+  paintLabel(ctx, 'PAY', { x: x + 2, y: 26, size: 8 }, '#f6eee6');
+  paintLabel(ctx, 'HERE', { x: x + 2, y: 33, size: 8 }, '#f6eee6');
 }
 
 /** Paints the used cage: a wire cage for SPUM's four part-worn sets, its sign above. */
@@ -171,23 +205,26 @@ function paintCage(ctx: CanvasRenderingContext2D, cage: Layout['cage']): void {
   ctx.fillRect(x, y, 2, size);
   ctx.fillRect(x + size - 2, y, 2, size);
   ctx.fillStyle = '#0c0b10';
-  ctx.fillRect(x - 1, y - 9, size + 2, 8);
+  ctx.fillRect(x - 1, y - 18, size + 2, 17);
   ctx.fillStyle = '#ff5a1a';
-  ctx.fillRect(x - 1, y - 9, size + 2, 1);
-  paintWord(ctx, 'USED TODAY', { x: x + 1, y: y - 7, scale: 1 }, '#f6eee6');
+  ctx.fillRect(x - 1, y - 18, size + 2, 1);
+  paintLabel(ctx, 'USED', { x: x + 3, y: y - 16, size: 8 }, '#f6eee6');
+  paintLabel(ctx, 'TODAY', { x: x + 3, y: y - 9, size: 8 }, '#f6eee6');
 }
 
 /** Paints every bay's heading, count, rail and the pallets with their brand tape. */
 function paintBays(ctx: CanvasRenderingContext2D, floor: Layout, band: Band): void {
   for (const bay of floor.bays) {
     if (!reaches(band, bay.y - 3, bay.height)) continue;
-    const colour = bay.def.id === 'mud' ? '#a87a4a' : bay.def.colour;
-    paintWord(ctx, bay.def.words, { x: bay.left, y: bay.y + 1, scale: 2 }, colour);
-    const count = String(floor.items.filter((item) => item.bay === bay.def.id).length);
-    paintWord(ctx, count, { x: bay.x + bay.width - 3 - wordWidth(count, 1), y: bay.y + 6,
-      scale: 1 }, '#f6eee6');
-    ctx.fillStyle = bay.def.colour;
-    for (let x = bay.left; x < bay.x + bay.width - 2; x += 3) ctx.fillRect(x, bay.y + 11, 2, 1);
+    const { def } = bay, lastTop = bay.y + 2 + HEADING_LINE * (def.lines.length - 1);
+    def.lines.forEach((line, index) => paintBlock(ctx, line, { x: bay.left,
+      y: bay.y + 2 + HEADING_LINE * index, cell: 2 }, def.paint));
+    const count = String(floor.items.filter((item) => item.bay === def.id).length);
+    paintBlock(ctx, count, { x: bay.x + bay.width - 3, y: lastTop, cell: 2, isRight: true },
+      '#f6eee6');
+    ctx.fillStyle = def.paint;
+    const rail = bay.y + headingOf(def) - 3;
+    for (let x = bay.left; x < bay.x + bay.width - 2; x += 3) ctx.fillRect(x, rail, 2, 1);
     paintDashes(ctx, { x: bay.x, y: bay.y - 3, w: bay.width, h: bay.height - 4 },
       { colour: '#8a7a2a', chip: 0.25 });
   }

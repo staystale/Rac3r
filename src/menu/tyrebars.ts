@@ -3,7 +3,7 @@
 // on the surfaces it is made for), then WEARS, PUNCTURES, BEST HEAT and PRICE or WORN. Returns
 // markup; the numbers are the game's own (cars.ts, tyredata.ts).
 import { TYRE_BRANDS, TYRE_SURFS, tyreOf } from '../cars.ts';
-import { USE_SURFACES, USE_WORDS, usesOf } from '../tyreuse.ts';
+import { forWordsOf, surfacesOf } from '../tyreuse.ts';
 import { MENU_COL } from './palette.ts';
 import { gripsNow, meanOf } from './tyredata.ts';
 import { pounds } from './storystrip.ts';
@@ -85,7 +85,7 @@ function headHtml(model: TopModel): string {
 function nameHtml(model: TopModel): string {
   const entry = model.entry!, tyre = tyreOf(entry.tyre);
   const brand = TYRE_BRANDS.find((each) => each.id === tyre.brand)!;
-  const uses = usesOf(tyre.id).map((use) => USE_WORDS[use]).join(', ');
+  const uses = forWordsOf(tyre.id);
   const worn = model.mode === 'used'
     ? ' · ' + Math.round(meanOf(entry.wear) * 100) + '% WORN' : '';
   const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
@@ -116,7 +116,7 @@ export function topBandHtml(model: TopModel): string {
     return `<div>${headHtml(model)}<div class="ttl" style="margin-top:8px">NO TYRES HERE</div>`
       + `<p class="s">${why}</p></div>`;
   }
-  const uses = usesOf(model.entry.tyre), best = uses.flatMap((use) => USE_SURFACES[use] ?? []);
+  const best = surfacesOf(model.entry.tyre);
   return nameHtml(model) + `<div class="bars">${barsHtml(model, best)}</div>`
     + `<div class="fx">${figuresHtml(model)}</div>`;
 }
