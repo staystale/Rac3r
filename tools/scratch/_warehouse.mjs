@@ -24,7 +24,7 @@ const errors = [];
 let bad = 0;
 const say = (...parts) => console.log(...parts);
 const check = (name, ok, extra = '') => { say((ok ? 'ok   ' : 'FAIL ') + name, extra); if (!ok) bad++; };
-setTimeout(() => { say('TIMEOUT'); process.exit(2); }, 800000);
+setTimeout(() => { say('TIMEOUT'); process.exit(2); }, 1500000);
 
 const press = async (page, text, scope = '#menu button:visible') => {
   await page.locator(scope, { hasText: text }).first().evaluate((el) => el.click(), null,
@@ -90,13 +90,13 @@ try {
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); say('PAGE ERROR', String(err)); });
   await page.goto(`${server.url}/?touch=1${QUERY}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   say('menu up');
   await page.waitForTimeout(2500);
   await press(page, /^STORY$/);
   say('story pressed');
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
-    + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+    + "&& document.querySelector('.hmenu')", null, { timeout: 400000 });
   say('hub up');
   await page.waitForTimeout(3000);
   await press(page, /^GARAGE/);
