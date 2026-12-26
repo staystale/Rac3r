@@ -46,7 +46,7 @@ async function shot(name) {
         ' ').slice(0, 22) + ' ' + Math.round(el.getBoundingClientRect().top) + '-'
         + Math.round(el.getBoundingClientRect().bottom)).join(' | ')));
     }
-    await page.screenshot({ path: OUT + name + '-' + tag + '.png' });
+    await page.screenshot({ path: OUT + name + '-' + tag + '.png', timeout: 200000 });
   }
   await page.setViewportSize(UP);
   await page.waitForTimeout(500);
@@ -57,7 +57,7 @@ async function tap(words, wait = 1500) {
       .click({ timeout: 60000, noWaitAfter: true });
   } catch (err) {
     console.log('STUCK waiting for', String(words), 'MENU:', await text());
-    await page.screenshot({ path: OUT + 'stuck.png' });
+    await page.screenshot({ path: OUT + 'stuck.png', timeout: 200000 });
     throw err;
   }
   await page.waitForTimeout(wait);
@@ -83,7 +83,7 @@ async function watch(tag, maxMs = 420000) {
     if (pictured < 2) {
       pictured++;
       await page.waitForTimeout(500);
-      await page.screenshot({ path: OUT + tag + '-cue' + pictured + '.png' });
+      await page.screenshot({ path: OUT + tag + '-cue' + pictured + '.png', timeout: 200000 });
     }
   }
   await page.waitForTimeout(1200);
