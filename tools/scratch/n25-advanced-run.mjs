@@ -14,6 +14,7 @@ const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
 const LINK = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'advlicence storypaint hwbonus homeclock').split(' ').map((name) => '&' + name + '=1').join('')
   + '&menu=1&loadscreen=0' + extraQuery();
+const ONLY = (process.env.ONLY || 'adv1,adv2,adv3,adv4').split(',');
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); }, 2400000);
 const server = await startServer();
@@ -135,7 +136,7 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
       if (mode === 'slide') {
         if (!memo.k && speed < 9.5) return out(gripCircle(car, 10, 26));
         memo.k ||= memo.t;
-        if (memo.t - memo.k < 0.5) return out({ steer: 0.6, throttle: 1 });
+        if (memo.t - memo.k < 0.4) return out({ steer: 0.4, throttle: 0.8 });
         return out({ steer: clamp((front + beta) / lock, -1, 1), throttle: 0.25 });
       }
       // the stop: rolling at the line, swerve 0.5 s, brake from 0.6 s, let go when the fronts lock
@@ -153,22 +154,17 @@ const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
       const steer = since < 0.8 ? 1 : clamp(-beta * 2, -1, 1);
       return out({ steer, throttle: since > 0.6 ? 0.8 : 0, handbrake: since < 0.5 ? 1 : 0 });
     }
-    // adv4: pure pursuit along the spine, left into Park Street, east to the dark car
-    const way = [[2, 24], [2, 50], [6, 57], [14, 60.3], [60, 60.3], [140, 60.3]];
-    let target = way[way.length - 1];
-    for (const point of way) if (Math.hypot(point[0] - car.x, point[1] - car.y) > 7
-      && (point[0] > car.x - 1 || point[1] > car.y - 1)) { target = point; break; }
-    const want = Math.atan2(target[1] - car.y, target[0] - car.x);
-    let turn = want - car.heading;
-    turn -= Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+    // adv4: down the spine (x 2), left at Park Street, east along its left lane (y 60.3)
+    const wrap = (turn) => turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+    const onStreet = car.y > 52 && car.x > -2;
+    const target = onStreet ? 0.08 * (60.3 - car.y) : Math.PI / 2 - 0.08 * (2 - car.x);
+    const turn = wrap(target - car.heading);
     const tail = 135.1 - 1.81, gap = tail - (car.x + Math.cos(car.heading) * car.spec.len / 2);
     const brakeGap = 6 + speed * speed / (2 * 5);
-    const onStreet = car.y > 54 && car.x > 10;
-    const V = onStreet ? 10 : 6;
+    const V = onStreet ? 10 : 6, isStopping = onStreet && car.x > 60 && gap < brakeGap;
     car.lightsOn = true;
-    return out({ steer: clamp(turn * 1.2, -1, 1),
-      throttle: onStreet && gap < brakeGap ? 0 : clamp(0.2 + 0.6 * (V - speed), 0, 1),
-      brake: onStreet && gap < brakeGap ? 0.8 : 0 });
+    return out({ steer: clamp(turn * 1.5, -1, 1),
+      throttle: isStopping ? 0 : clamp(0.2 + 0.6 * (V - speed), 0, 1), brake: isStopping ? 0.8 : 0 });
   };
 }, [id, how]);
 /** Sets the car rolling round the pan at 10 m/s (the pan is small and the game's grip lower: a start at pace). */
@@ -203,6 +199,7 @@ console.log('CHECKLIST', await text());
 await shot('checklist0');
 
 // DRIFT CONTROL: a spin (not yet), then the held slide (ticked)
+if (ONLY.includes('adv3')) {
 await tap(/DRIFT CONTROL/, 500);
 await inSession();
 console.log('TITLE', await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerTitle()));
@@ -214,7 +211,9 @@ await shot('adv3-slide-sheet');
 await tap(/HOME/, 3000);
 await tap(/ADVANCED LICENCE/);
 
+}
 // SKID CONTROL: the slide, then the stop
+if (ONLY.includes('adv1')) {
 await tap(/SKID CONTROL/, 500);
 await inSession();
 await rollOnPan();
@@ -228,7 +227,9 @@ await shot('adv1-sheet');
 await tap(/HOME/, 3000);
 await tap(/ADVANCED LICENCE/);
 
+}
 // HANDBRAKE TURNS
+if (ONLY.includes('adv2')) {
 await tap(/HANDBRAKE TURNS/, 500);
 await inSession();
 await drive('adv2', 'go');
@@ -238,7 +239,9 @@ await shot('adv2-sheet');
 await tap(/HOME/, 3000);
 await tap(/ADVANCED LICENCE/);
 
+}
 // A NIGHT AND WET DRIVE
+if (ONLY.includes('adv4')) {
 await tap(/NIGHT AND WET/, 500);
 await inSession();
 await shot('adv4-start');
@@ -248,6 +251,7 @@ console.log('SHEET adv4', await text());
 await shot('adv4-sheet');
 await tap(/HOME/, 3000);
 await tap(/ADVANCED LICENCE/);
+}
 console.log('CHECKLIST END', await text());
 await shot('checklist4');
 const end = await saved();

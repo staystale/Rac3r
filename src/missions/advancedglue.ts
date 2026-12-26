@@ -20,6 +20,8 @@ export const SKID_MARK = 'adv1a';
 // lessons missed in a row (the retry word comes from the second), and the tip to open with
 let missesInRow = 0;
 let lastTip: CueIdea | null = null;
+// the lesson that tip belongs to (another lesson does not open with it)
+let lastLesson: LessonId | null = null;
 let cones: Loose[] = [];
 // the cones knocked now, one flag per cone (reused: no allocation per step)
 const knockedNow: boolean[] = [];
@@ -62,8 +64,8 @@ export function beginLesson(lessonId: LessonId): LessonState {
   const caught = !!storyStore().save?.done.includes(SKID_MARK);
   const state = newLesson(lessonId, lessonId === 'adv1' && caught);
   const opening: CueIdea[] = [];
-  if (lastTip) opening.push(lastTip);
-  if (missesInRow >= 2) opening.push('advRetry');
+  if (lastTip && lastLesson === lessonId) opening.push(lastTip);
+  if (missesInRow >= 2 && lastLesson === lessonId) opening.push('advRetry');
   beginLessonVoice([...opening, ...state.cues.map((one) => one.idea)]);
   state.cues = [];
   lastTip = null;
@@ -108,8 +110,10 @@ export function endLesson(state: LessonState, why: MissionWhy): string | null {
   clearLesson();
   const tip: CueIdea | null = state.done ? null : state.fail ? state.fail.tip
     : why === 'contact' ? 'advHit' : why === 'reset' ? 'advReset' : null;
+  if (lastLesson !== state.id) missesInRow = 0;
   missesInRow = state.done ? 0 : missesInRow + 1;
   lastTip = tip;
+  lastLesson = state.id;
   const idea: CueIdea | null = state.done ? doneIdea(state.id) : tip;
   return idea ? INSTRUCTOR_LINES[idea][0] : null;
 }
