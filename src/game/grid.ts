@@ -538,7 +538,7 @@ export interface FieldDeal {
  * @returns the livery index by slot
  */
 const looksOfField = (ids: string[]): number[] => FIX.moreevents
-  ? dealLooks(ids, AI_LIVERIES.map((each) => each[0])) : ids.map((id, slot) => slot);
+  ? dealLooks(ids, AI_LIVERIES.map((each) => each[0])) : ids.map((model, slot) => slot);
 
 /**
  * Deals a field again from a seed (the open track's swap: a fresh car and driver of the class).

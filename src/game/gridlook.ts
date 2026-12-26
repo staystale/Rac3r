@@ -18,8 +18,8 @@ export const CLOSE_SHADES = 125;
  * @returns the distance
  */
 export function colourDistance(one: string, two: string): number {
-  const [red1, green1, blue1] = [1, 3, 5].map((at) => parseInt(one.slice(at, at + 2), 16));
-  const [red2, green2, blue2] = [1, 3, 5].map((at) => parseInt(two.slice(at, at + 2), 16));
+  const [red1, green1, blue1] = [1, 3, 5].map((start) => parseInt(one.slice(start, start + 2), 16));
+  const [red2, green2, blue2] = [1, 3, 5].map((start) => parseInt(two.slice(start, start + 2), 16));
   const mean = (red1 + red2) / 2;
   return Math.sqrt((2 + mean / 256) * (red1 - red2) ** 2 + 4 * (green1 - green2) ** 2
     + (2 + (255 - mean) / 256) * (blue1 - blue2) ** 2);
@@ -62,10 +62,10 @@ export function dealLooks(models: string[], bodies: string[]): number[] {
   const looks = models.map((model, slot) => slot % bodies.length);
   const taken = new Set(looks.slice(0, bodies.length));
   models.forEach((model, slot) => {
-    const same = models.slice(0, slot).map((other, at) => (other === model ? at : -1))
-      .filter((at) => at >= 0);
-    const gap = (index: number): number => Math.min(...same.map((at) => colourDistance(
-      bodies[index], bodies[looks[at]])));
+    const same = models.slice(0, slot).map((other, found) => (other === model ? found : -1))
+      .filter((found) => found >= 0);
+    const gap = (index: number): number => Math.min(...same.map((found) => colourDistance(
+      bodies[index], bodies[looks[found]])));
     if (!same.length || gap(looks[slot]) >= CLOSE_SHADES) return;
     let best = looks[slot];
     for (let index = 0; index < bodies.length; index++) {
