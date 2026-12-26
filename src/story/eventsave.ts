@@ -65,7 +65,7 @@ function toRecord(value: unknown): EventRecord | undefined {
     best: toNumbers(data.best, PLACE_MAX, ROUNDS_KEPT), bonus: data.bonus === true,
     rv: toNumbers(data.rv, POINTS_MAX, RIVALS_KEPT),
     ...(top ? { top } : {}), ...(last ? { last } : {}), ...(times.length ? { times } : {}),
-    ...(dia.some(Boolean) ? { dia } : {}) };
+    ...(dia.length ? { dia } : {}) };
 }
 
 /**
