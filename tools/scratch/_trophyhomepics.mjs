@@ -22,7 +22,8 @@ console.log('NO CUP OF THEIR OWN (fall back to the type cup):', all.filter((even
 const UP = { width: 390, height: 660 }, WIDE = { width: 844, height: 390 };
 const BASE = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'storypaint hwbonus homeclock worldweather trophyset').split(' ').map((name) => '&' + name + '=1')
-  .join('') + '&menu=1&touch=1&guide=0&loadscreen=0&noaudio=1' + extraQuery();
+  .join('') + '&menu=1&touch=1&guide=0&loadscreen=0&noaudio=1'
+  + extraQuery().replace(/&trophyhome=1/g, '');
 const done = (places, top, rivals) => ({ season: 1, paid: true, dealt: 30, places,
   pts: places.map(() => 5), best: places, bonus: true,
   rv: Array.from({ length: rivals }, (unused, slot) => (slot < top - 1 ? 999 : 0)), top, last: top });
