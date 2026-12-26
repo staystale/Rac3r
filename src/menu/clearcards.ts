@@ -3,8 +3,8 @@
 // track, its weather symbol and chance), your own car drawn by the game's sprite with a tick or a
 // cross and the set on it, then the old facts box rows (ENTRY, WIN, YOUR BEST) and START. Built
 // from the same data as eventcard.ts and betweenrounds.ts (the forecast, the car's fit, the fee
-// and prizes) and the same helpers (addFact, the picker box, the drawn trophies, rowButton); nothing
-// here decides a rule. ?clearcards=1 keeps the pane as it is; =2 widens it over the whole screen
+// and prizes) and the same helpers (addFact, the picker box, the drawn trophies, rowButton);
+// nothing here decides a rule. ?clearcards=1 keeps the pane as it is; =2 widens it over the whole screen
 // with a lighter backing so the scene or race behind still shows.
 import { addButton, addElement } from './widgets.ts';
 import { addSymbol, weatherSymbolOf } from './symbols.ts';

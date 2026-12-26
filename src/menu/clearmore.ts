@@ -143,7 +143,9 @@ void {
   if (car && ownWords !== rivalWords) addFact(box, 'YOUR CLASS', ownWords);
   addFact(box, car && ownWords === rivalWords ? 'CLASS' : 'RIVALS', rivalWords);
   const pace = car ? paceOf(event, car.levels) : null;
-  if (pace !== null) addFact(box, 'PACE', PACE_WORDS[pace + 1]).style.color = PACE_COLOURS[pace + 1];
+  if (pace !== null) {
+    addFact(box, 'PACE', PACE_WORDS[pace + 1]).style.color = PACE_COLOURS[pace + 1];
+  }
   if (car) addPartBars(box, event, car);
 }
 
