@@ -248,6 +248,12 @@ if (bail) {
   }
   console.log('FINAL:', await text(), '|', (await buttons()).join(' | '));
   await shot('8-final');
+  // (?trophyset: the event's trophy is presented first, then the final card)
+  if ((await buttons()).some((label) => /CONTINUE/.test(label))) {
+    await tap(/CONTINUE/, 2500);
+    console.log('AFTER TROPHY:', await text());
+    await shot('9-after-trophy');
+  }
   await tap(/DONE/, 2500);
   console.log('HOME:', await text());
   console.log('SAVE:', JSON.stringify((await saved()).events));
