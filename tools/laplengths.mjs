@@ -15,6 +15,7 @@ process.env.REDBULLRING = '1';
 process.env.INTERLAGOS = '1';
 process.env.IMOLA = '1';
 process.env.ZANDVOORT = '1';
+process.env.LAGUNASECA = '1';
 process.env.MONTREAL = '1';
 process.env.MOREDRIFT = '1';
 process.env.HILLDRIFT = '1';
