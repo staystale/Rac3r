@@ -132,4 +132,4 @@ Measured with the game's AI field (tools/scratch/n25-evfield.mjs: the career ram
 | THIRD MORTGAGE WORLD TOUR | 800 | suzuka | 109.9 | 4 | 7.3 | 4% slower | 19% quicker | 101 / 127 | 4.3 / 9.0 |
 | THIRD MORTGAGE WORLD TOUR | 800 | hockenheim | 90.8 | 5 | 7.6 | 3% slower | 18% quicker | 71 / 72 | 1.7 / 2.7 |
 
-Read: every ladder round is 7.3-8.8 minutes at the AI's pace. The fields are clearly quicker than a rep 20 one by lap time (8-19 
+Read: every ladder round is 7.3-8.8 minutes at the AI's pace. The fields are clearly quicker than a rep 20 one by lap time (8-19 %), the gap to full middle difficulty narrowing from 15-21 % at rep 300 to 3-4 % at rep 800, as the ramp says. Contact and incident counts do NOT clearly rise with the rough mixes (noisy, 3 seeds): the aggressive part shows in speed more than in bumping. One proposal if the owner wants it rougher: raise the AGGRESSIVE and HOTHEADS aggression offsets in story/eventmix.ts KIND_DIALS (a table he picks); not changed here.
