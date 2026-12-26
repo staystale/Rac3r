@@ -299,10 +299,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'a blind crest, the car goes light at the top, then it drops 9 m over the left-right. '
       + 'Then the long fall of the Rainey Curve to the line. Drive it on slicks and on a '
       + 'rally car; race the AI three laps. Gravel traps stand on the outside of the sharper '
-      + 'corners: run wide into one.',
+      + 'corners: run wide into one. The grass is dry and golden.',
     wrong: 'The car flying off the Corkscrew crest, no feeling of the drop, a barrier or prop on '
-      + 'the road, a trap touching the road or a kerb, AI cars stuck or off the track at the Corkscrew, anything different with the '
-      + 'switch off.' },
+      + 'the road, a trap touching the road or a kerb, AI cars stuck or off the track at the '
+      + 'Corkscrew, trees, kerbs or the road hard to read on the golden grass, anything different '
+      + 'with the switch off.' },
   { id: 'harunapass', added: '2026-12-26', name: 'Hairuna Pass downhill (?harunapass=1)',
     where: 'Test link + &harunapass=1: TEST MODE, HILL CLIMBS: Hairuna Pass',
     try: 'A real mountain road, 1.6 km DOWNHILL at full size, the clock from the line to the '
