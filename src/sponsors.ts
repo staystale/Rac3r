@@ -128,8 +128,7 @@ export const SPONSOR_BRANDS: SponsorBrand[] = [
   { id: 'forceindya', name: 'FORCE INDYA', tier: 'maker', approved: true },
   { id: 'dalara', name: 'DALARA', tier: 'maker', approved: true },
   { id: 'naffcar', name: 'NAFFCAR', tier: 'maker', approved: true },
-  // the places to buy a car without approved art yet (?buycars): the owner approves their boards
-  // (tools/sponsorart/brands/flogger.mjs and the others) before they show anywhere
+  // the places to buy a car (?buycars; story/sitedata.ts brand)
   { id: 'flogger', name: 'FLOGGER', tier: 'local', approved: true },
   { id: 'clunk', name: 'ARNOLD CLUNK', tier: 'local', approved: true },
   { id: 'evens', name: 'EVENS HALFSHORE', tier: 'local', approved: true },

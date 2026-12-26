@@ -42,7 +42,8 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   await page.reload();
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 240000 });
   await page.waitForTimeout(3000);
-  await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
+  await page.locator('#menu button', { hasText: /^STORY$/ }).first()
+    .evaluate((each) => each.click());
   await page.waitForFunction("window.__game.level?.id === 'storyhub' "
     + "&& document.querySelector('.hmenu')", null, { timeout: 240000 });
   await page.waitForTimeout(3000);
@@ -56,14 +57,15 @@ for (const [name, width, height] of [['up', 390, 660], ['wide', 844, 390]]) {
   const words = () => page.evaluate(() => [...document.querySelectorAll('button')]
     .map((each) => each.textContent).filter(Boolean).join(' | '));
   const go = page.locator('#menu button', { hasText: 'START ROUND' }).first();
-  await go.scrollIntoViewIfNeeded();
+  await go.evaluate((each) => each.scrollIntoView({ block: 'center' }));
   await shot('1-wrong');
   console.log(name, 'CARD', await words());
-  await go.click();
+  await go.evaluate((each) => each.click());
   await page.waitForTimeout(900);
   await shot('2-ask');
   console.log(name, 'ASK', await words());
-  await page.locator('button', { hasText: 'TAKE IT' }).first().click();
+  await page.locator('button', { hasText: 'TAKE IT' }).first()
+    .evaluate((each) => each.click());
   await page.waitForTimeout(1500);
   await shot('3-swapped');
   console.log(name, 'AFTER', await words(), await page.evaluate(() => JSON.parse(localStorage
