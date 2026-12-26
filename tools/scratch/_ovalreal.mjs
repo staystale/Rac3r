@@ -11,7 +11,7 @@ const W = await import('../../src/world/worldweather.ts');
 let at = 0; for (let t = 86400; t < 365 * 86400 && !at; t += 1800) { const w = W.weatherAt(t), h = t % 86400 / 3600; const night = h > 19 || h < 4;
   if (w.kind === 'dry' && (mode === 'night' ? night && w.trackC < -0.8 : w.trackC > 10.5 && w.wetness === 0 && h > 11 && h < 14)) { at = t; console.log(mode, 'clock', t, JSON.stringify(w)); } }
 const LINK = SWITCHES.split(' ').map((n) => '&' + n + '=1').join('') + '&evlaps=' + laps + '&menu=1&loadscreen=0&guide=0';
-setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1500000);
+setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 420000);
 const server = await startServer(), browser = await launchBrowser({ args: ['--mute-audio'] });
 try {
   const LV = { engine: 3, body: 3, suspension: 3, drivetrain: 3, quality: 8 };
@@ -63,4 +63,5 @@ try {
   console.log(res.lvl, 'rivals', res.n, 'run', res.run.toFixed(0), 's frames', res.frames, 'laps', res.laps.join(','), 'dark', res.dark, JSON.stringify(res.w)); console.log(res.cars.join(' | ')); console.log('LINE', JSON.stringify(res.shape)); console.log('FIELD start', JSON.stringify(res.field0), 'end', JSON.stringify(res.field1));
   for (const [k, z] of Object.entries(res.Z)) console.log('  ' + k.padEnd(9) + 'T ' + z.T.toFixed(0) + ' v ' + (z.mv / z.T).toFixed(2) + ' lat ' + (z.mlat / z.T).toFixed(2) + ' ' + Object.entries(z).filter(([a]) => !['T', 'mv', 'mlat'].includes(a)).sort().map(([a, b]) => a + ' ' + (a[0] === 'n' ? b : (100 * b / z.T).toFixed(1) + '%')).join(' '));
   console.log('OBJECTS ON THE ROAD at the end:', res.on.length, res.on.slice(0, 40).join('; ')); console.log(res.ev.slice(0, 220).join('\n'));
-} finally { await browser.close(); server.stop(); }
+} finally { await Promise.race([browser.close(), new Promise((go) => setTimeout(go, 10000))]); server.stop(); }
+process.exit(0);
