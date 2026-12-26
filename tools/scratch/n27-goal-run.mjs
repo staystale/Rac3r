@@ -122,7 +122,7 @@ async function oneSet(name, launch) {
   console.log(name, 'START closed after', taps, 'taps | clock while waiting', a2.clock, '| just after closing', a3.clock);
   console.log(name, '  lines said:', JSON.stringify(await lines(5)));
   // RESTART (the HUD button)
-  await holdGas(true);
+  if (!process.env.NOGAS) await holdGas(true);
   await page.waitForTimeout(2500);
   await page.touchscreen.tap(RESTART.x, RESTART.y);
   const b = await waitGuide(60000);
