@@ -28,9 +28,27 @@ const saveOf = (looks, more = {}) => ({ v: 1, diff: 'game', money: 60, rep: 150,
 
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-const errors = [];
+const errors = [], SCALE = Number(process.env.SCALE || 2);
+const SIZES = (process.env.SIZES || '390x660,844x390').split(',').map((size) => {
+  const [width, height] = size.split('x').map(Number);
+  return { width, height };
+});
+const began = Date.now();
+const log = (...words) => console.log(((Date.now() - began) / 1000).toFixed(0) + ' s', ...words);
+/** Waits for a page expression by a timer (a busy PC starves the frame poll), and names itself. */
+async function until(page, what, expression) {
+  log('wait:', what);
+  try {
+    await page.waitForFunction(expression, null, { timeout: 300000, polling: 500 });
+  } catch {
+    const state = await page.evaluate(() => ({ mode: window.__game?.mode, level:
+      window.__game?.level?.id, body: document.body.innerText.replace(/\s+/g, ' ').slice(0, 300) }));
+    await page.screenshot({ path: OUT + 'stuck.png' });
+    throw new Error('never: ' + what + ' ' + JSON.stringify(state));
+  }
+}
 async function openHome(size, save) {
-  const context = await browser.newContext({ viewport: size, deviceScaleFactor: 2, isMobile: true,
+  const context = await browser.newContext({ viewport: size, deviceScaleFactor: SCALE, isMobile: true,
     hasTouch: true });
   await context.addInitScript((kept) => {
     if (localStorage.getItem('carsim.story.v1')) return;
@@ -38,16 +56,17 @@ async function openHome(size, save) {
     localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
   }, save);
   const page = await context.newPage();
-  page.setDefaultTimeout(90000);
+  page.setDefaultTimeout(120000);
   page.on('pageerror', (err) => errors.push(String(err)));
   const link = (extraQuery() || LINK.split(' ').map((name) => '&' + name + '=1').join(''))
     + '&damagelook=1';
-  await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0${link}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0&bundle=0${link}`);
+  await until(page, 'main menu', 'window.__game && window.__game.menu');
   await page.waitForTimeout(1500);
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
-  await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub'");
-  await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase');
+  await until(page, 'home', "window.__game.level && window.__game.level.id === 'storyhub'");
+  await until(page, 'landed', '!window.__game.renderer.flyView?.stats.phase'
+    + " && !!document.querySelector('.hmenu')");
   await page.waitForTimeout(3500);
   // (the milestone card of this rep)
   for (let turn = 0; turn < 3 && await page.locator('#menu .mstone button').count(); turn++) {
@@ -57,8 +76,9 @@ async function openHome(size, save) {
   return { context, page };
 }
 const tap = async (page, words, wait = 1500) => {
+  log('tap', String(words));
   try {
-    await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 20000,
+    await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 90000,
       noWaitAfter: true });
   } catch {
     const text = await page.evaluate(() => document.querySelector('#menu')?.innerText
@@ -73,10 +93,11 @@ const savedCar = (page, index) => page.evaluate((at) => {
 }, index);
 const flat = (page) => page.evaluate(() => document.querySelector('#menu').innerText
   .replace(/\s+/g, ' ').slice(0, 900));
-for (const size of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
+for (const size of SIZES) {
   const tag = `-${size.width}x${size.height}.png`;
   const part = async (name, run) => {
     if (!PARTS.includes(name)) return;
+    log('PART', name, tag);
     try { await run(); } catch (err) { console.log('STUCK', name, tag, String(err).slice(0, 900)); }
   };
   await part('home', async () => {
@@ -174,7 +195,7 @@ for (const size of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
       console.log('after', await flat(page));
       await page.screenshot({ path: OUT + 'events-one-5-ready' + tag });
       await tap(page, /START ROUND/, 3000);
-      await page.waitForFunction("window.__game.level.id !== 'storyhub'");
+      await until(page, 'the race', "window.__game.level.id !== 'storyhub'");
       await page.waitForTimeout(5000);
       const now = await page.evaluate(() => ({ level: window.__game.level.id,
         car: window.__game.car.spec.id, dmg: window.__game.car.dmg }));

@@ -76,16 +76,18 @@ export function lookOf(car: LookRead): HurtLook {
  */
 export function worseLook(first: HurtLook | null, second: HurtLook): HurtLook {
   if (!first) return second;
-  const most = (one: number[], two: number[]) => CORNERS.map((at) => Math.max(one[at], two[at]));
-  const either = (one: boolean[], two: boolean[]) => CORNERS.map((at) => one[at] || two[at]);
+  const most = (one: number[], two: number[]) =>
+    CORNERS.map((corner) => Math.max(one[corner], two[corner]));
+  const either = (one: boolean[], two: boolean[]) =>
+    CORNERS.map((corner) => one[corner] || two[corner]);
   const parts = [...first.partLost.split(','), ...second.partLost.split(',')].filter(Boolean);
   return { dmg: most(first.dmg, second.dmg), crushL: most(first.crushL, second.crushL),
     crushS: most(first.crushS, second.crushS), roofDmg: Math.max(first.roofDmg, second.roofDmg),
     wheelOff: either(first.wheelOff, second.wheelOff),
     lampDead: either(first.lampDead, second.lampDead),
-    suspOff: CORNERS.map((at) => first.suspOff[at] | second.suspOff[at]),
+    suspOff: CORNERS.map((corner) => first.suspOff[corner] | second.suspOff[corner]),
     tearSize: most(first.tearSize, second.tearSize),
-    tyreP: CORNERS.map((at) => Math.min(first.tyreP[at], second.tyreP[at])),
+    tyreP: CORNERS.map((corner) => Math.min(first.tyreP[corner], second.tyreP[corner])),
     onRim: either(first.onRim, second.onRim), partLost: [...new Set(parts)].join(',') };
 }
 
@@ -118,7 +120,8 @@ const partsFrom = (letters: string): string => (letters.match(/x?[a-z]\d/g) ?? [
  */
 export function packLook(look: HurtLook): string {
   const shares = [...look.dmg, ...look.crushL, ...look.crushS, look.roofDmg].map(digitOf).join('');
-  const air = CORNERS.map((at) => (look.onRim[at] ? 'r' : Math.round(look.tyreP[at] * 9))).join('');
+  const air = CORNERS.map((corner) =>
+    (look.onRim[corner] ? 'r' : Math.round(look.tyreP[corner] * 9))).join('');
   return shares + flagsOf(look.wheelOff) + flagsOf(look.lampDead)
     + look.suspOff.map((bits) => (bits & 15).toString(16)).join('')
     + look.tearSize.map(digitOf).join('') + air + partLetters(look.partLost);

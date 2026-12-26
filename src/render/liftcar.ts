@@ -1,5 +1,5 @@
-// render/liftcar.ts - THE CAR ON THE GARAGE'S LIFT: the game draws a car's wheels apart from its body
-// (they steer), so the lift gets one picture of both, whole or as its damage leaves it.
+// render/liftcar.ts - THE CAR ON THE GARAGE'S LIFT: the game draws a car's wheels apart from its
+// body (they steer), so the lift gets one picture of both, whole or as its damage leaves it.
 import { SPRITE_PPM } from './shared.ts';
 import { liftTyreY } from './wheelrows.ts';
 import { drawTread, treadKey } from './treadlook.ts';

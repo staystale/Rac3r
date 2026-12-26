@@ -19,13 +19,14 @@ await context.addInitScript(() => {
 });
 const page = await context.newPage(), errors = [];
 page.on('pageerror', (err) => errors.push(String(err)));
-await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0${extraQuery()}`);
-await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+await page.goto(`${server.url}/?touch=1&menu=1&loadscreen=0&bundle=0${extraQuery()}`);
+await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 300000, polling: 500 });
 await page.waitForTimeout(1500);
 await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
-await page.waitForFunction("window.__game.level.id === 'storyhub'", null, { timeout: 90000 });
+await page.waitForFunction("window.__game.level.id === 'storyhub'", null,
+  { timeout: 240000, polling: 500 });
 await page.waitForFunction('!window.__game.renderer.flyView?.stats.phase', null,
-  { timeout: 90000 });
+  { timeout: 240000, polling: 500 });
 await page.waitForTimeout(3000);
 const hashes = await page.evaluate(async () => {
   const [{ createCars }, { createCarSprite }, { createCarDamage }, { ROSTER }, { makeCar }] =
