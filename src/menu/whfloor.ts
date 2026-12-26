@@ -6,7 +6,7 @@
 // while nothing else moves.
 import { TYRE_BRANDS, tyreOf } from '../cars.ts';
 import { BAYS, CELL, layoutFloor } from './whdata.ts';
-import { paintScene } from './whscene.ts';
+import { isFaceReady, paintScene } from './whscene.ts';
 import { STACK_BOX, drawFloorStack, drawPickedStack } from './whstacks.ts';
 import type { Layout } from './whdata.ts';
 import type { StackLook, StackScale } from './whstacks.ts';
@@ -276,6 +276,17 @@ function bayAt(state: FloorState): string {
 }
 
 /**
+ * The floor's lettering is the menu's pixel face: tiles painted before it arrived are painted
+ * again when it has.
+ */
+function repaintWhenFaceArrives(state: FloorState): void {
+  if (isFaceReady()) return;
+  document.fonts.load('700 16px R3Head').then(() => {
+    if (!state.isOver) state.tiles.forEach((canvas, index) => paintTile(state, index, canvas));
+  }, () => undefined);
+}
+
+/**
  * Makes the floor.
  * @param host where the box goes
  * @param model what it shows now
@@ -296,6 +307,7 @@ export function createFloor(host: HTMLElement, model: () => FloorModel,
   const state: FloorState = { box, content, pickCanvas, tiles: new Map(), taps: [],
     floor: layoutFloor(1), scale: { dpr: 1, cssPerArt: ART_CSS }, device: ART_CSS, isOver: false,
     frame: 0, spin: 0, model, calls };
+  repaintWhenFaceArrives(state);
   box.addEventListener('scroll', () => {
     if (state.frame) return;
     state.frame = requestAnimationFrame(() => {
