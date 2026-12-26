@@ -784,7 +784,7 @@ export const TEST_LIST: TestEntry[] = [
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
   { id: 'trophyset', added: '2026-12-25', name: 'A trophy per event, the diamond (?trophyset=1)',
     where: 'Story link + &trophyset=1: EVENTS rows and cards; SETTINGS > ACCOLADES',
-    try: 'Each event has its own trophy by place (3rd worn, 2nd tidy, 1st shiny, a glint). A series\' '
+    try: 'Each event has its own trophy by place (3rd worn, 2nd tidy, 1st shiny, glint). A series\' '
       + 'last round ends on the big trophy (CONTINUE). ACCOLADES: the cabinet, your best only, tap '
       + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
     wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
