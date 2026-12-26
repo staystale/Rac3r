@@ -99,13 +99,13 @@ async function watch(tag, maxMs = 420000) {
 // page: the game's input is an object whose fields are read by the physics once per SIM STEP (a
 // getter, worked out when the run's sim clock has moved), not once a frame: the PC runs at 10 fps,
 // so a per-frame driver is always late. `__ctl` counts the steps and the reads to prove it.
-const drive = (lesson, how) => page.evaluate(async ([id, mode]) => {
+const drive = (lesson, how, tune = [10, 0.45]) => page.evaluate(async ([id, mode, [speed10, aim]]) => {
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drivers = await import('/tools/scratch/advdrivers.mjs');
   const { WEATHER } = await import('/src/world/weather.ts');
   const pick = { adv1: mode === 'slide' ? drivers.slideDriver('catch') : drivers.stopDriver(0.6, 0.5),
     adv2: drivers.hbDriver(0.5), adv3: mode === 'spin' ? drivers.driftDriver(10, 'spin')
-      : drivers.driftDriver(10, 0.45), adv4: drivers.streetDriver(10) }[id];
+      : drivers.driftDriver(speed10, aim), adv4: drivers.streetDriver(10) }[id];
   const memo = {}, state = { last: -1, out: {}, steps: 0, reads: 0, frames: 0 };
   window.__ctl = state;
   window.__dump = [];
@@ -138,7 +138,7 @@ const drive = (lesson, how) => page.evaluate(async ([id, mode]) => {
       get throttle() { return compute().throttle; }, get brake() { return compute().brake; },
       get handbrake() { return compute().handbrake; }, reverse: 0, shiftUp: false, shiftDown: false };
   };
-}, [lesson, how]);
+}, [lesson, how, tune]);
 /** What the driver found: steps worked out against frames (per-step control proven when steps >> frames). */
 const ctl = () => page.evaluate(() => ({ steps: window.__ctl.steps, frames: window.__ctl.frames,
   dump: window.__dump.slice(0, 40) }));
@@ -183,11 +183,18 @@ if (ONLY.includes('adv3')) {
 await tap(/DRIFT CONTROL/, 500);
 await inSession();
 console.log('TITLE', await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerTitle()));
-await drive('adv3', 'slide');
-await rollOnRing();
-await watch('adv3b');
-console.log('SHEET adv3 slide', await text());
-await shot('adv3-slide-sheet');
+const TRIES = [[10, 0.45], [11, 0.45], [11, 0.6], [10.5, 0.3], [12, 0.6], [10, 0.6]];
+for (const [speedTry, aimTry] of TRIES) {
+  await drive('adv3', 'slide', [speedTry, aimTry]);
+  await rollOnRing();
+  console.log('TRY adv3 speed', speedTry, 'aim', aimTry);
+  await watch('adv3b');
+  console.log('SHEET adv3 slide', await text());
+  await shot('adv3-slide-sheet');
+  if (/TICKED/.test(await text()) || speedTry === TRIES[TRIES.length - 1][0] && aimTry === TRIES[TRIES.length - 1][1]) break;
+  await tap(/RETRY/, 500);
+  await inSession();
+}
 await tap(/HOME/, 3000);
 await tap(/ADVANCED LICENCE/);
 
