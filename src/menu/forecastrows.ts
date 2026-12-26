@@ -58,5 +58,12 @@ export function addRoundRow(box: HTMLElement, label: string, text: string,
  */
 export function addForecastLine(box: HTMLElement, forecasts: RoundForecast[]): void {
   const line = forecastLine(forecasts);
-  if (line) addFact(box, 'WEATHER', line).style.color = MENU_COL.dim;
+  if (!line) return;
+  const row = document.createElement('div');
+  row.className = 'prow';
+  const words = document.createElement('div');
+  words.textContent = line;
+  words.style.cssText = 'flex:1;font-size:11px;white-space:nowrap;color:' + MENU_COL.dim;
+  row.appendChild(words);
+  box.appendChild(row);
 }
