@@ -7,7 +7,8 @@ import { startServer, launchBrowser } from '../../lib/browser.mjs';
 const OUT = new URL('./pics/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
 const tag = process.env.TAG || 'after';
-const PAGE = '/tools/scratch/warehousemock/floor.html?realtyres=1&tyrebrand=1&tyrescreens=1';
+const PAGE = '/tools/scratch/warehousemock/floor.html?realtyres=1&tyrebrand=1&tyrescreens=1'
+  + (process.env.EXTRA || '');
 const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
 try {
   for (const [width, height, name] of [[390, 660, 'tall'], [844, 340, 'wide']]) {
