@@ -27,11 +27,16 @@ await context.addInitScript((arg) => {
   localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
 }, save);
 // REAL=1: the page is not an automated one (as a player's), so the walkthrough shows once as it does
-if (process.env.REAL) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+if (process.env.REAL) {
+  await context.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    localStorage.setItem('carsim.guideSeen', '1');   // (HOW TO PLAY seen long ago)
+  });
+}
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', (err.stack || String(err)).split('\n').slice(0, 3).join(' | ')); });
 const cdp = await context.newCDPSession(page);
-await page.goto(`${server.url}/?touch=1${LINK}`);
+await page.goto(`${server.url}/?touch=1${LINK}${process.env.REAL ? '&bundle=0' : ''}`);
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 400));
