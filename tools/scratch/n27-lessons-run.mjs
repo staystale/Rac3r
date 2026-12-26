@@ -40,7 +40,7 @@ await page.waitForFunction('window.__game && window.__game.menu', null, { timeou
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 1200));
 async function shot(name) {
-  for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
+  for (const [tag, size] of [['up', UP], ['short', { width: 390, height: 660 }], ['wide', WIDE]]) {
     await page.setViewportSize(size);
     await page.waitForTimeout(700);
     await page.screenshot({ path: OUT + name + '-' + tag + '.png', timeout: 200000 });
