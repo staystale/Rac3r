@@ -137,9 +137,14 @@ export function startMission(): void {
   run = newRun(mission);
   if (mission.advanced) run.lesson = beginLesson(mission.id as LessonId);
   if (FIX.instructor) beginInstructor(mission);
+  if (again && wantsStartCards(mission)) shared.rulesPending = mission.id;
+}
+
+/** @returns a restarted driving mission brings its start cards up again (?tcmissions2) */
+function wantsStartCards(mission: Mission): boolean {
   const setting = shared.settings.rules;
   const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
-  if (FIX.tcmissions2 && again && !mission.lent && !mission.advanced && wantsCards) shared.rulesPending = mission.id;
+  return FIX.tcmissions2 && !mission.lent && !mission.advanced && wantsCards;
 }
 
 /**
@@ -417,16 +422,23 @@ function count(active: Run, dt: number): void {
   }
 }
 
+/** @returns the place a hint is measured from (a stop box, the step in hand), or null */
+function hintAnchor(active: Run): { x: number; y: number } | null {
+  const { goal } = active.mission;
+  if (goal.kind === 'stop') return goal.box;
+  const step = goal.kind === 'steps' ? goal.steps[active.steps.index] : undefined;
+  return step ? stepAnchor(step) : null;
+}
+
 /**
  * The walkthrough's mid-run card, once, as the car nears the goal (a hint is a rules card, shown
  * on the same terms as the first ones: the setting, and not before it was seen).
  * @param active the run
  */
 function hint(active: Run): void {
-  const { goal, hints } = active.mission;
-  if (goal.kind === 'lap' || goal.kind === 'lesson' || shared.guide.active) return;
-  const anchor = goal.kind === 'stop' ? goal.box : goal.steps[active.steps.index]
-    && stepAnchor(goal.steps[active.steps.index]);
+  const { hints } = active.mission;
+  if (shared.guide.active) return;
+  const anchor = hintAnchor(active);
   if (!anchor) return;
   const away = Math.hypot(game.car.x - anchor.x, game.car.y - anchor.y);
   for (const one of hints) {
@@ -491,13 +503,16 @@ export function stepMission(dt: number): void {
   const broken = brokenRule(active) ?? stepLessonRun(active, dt)
     ?? (goal.kind === 'steps' ? advanceSteps(goal.steps, active.steps, dt) : null);
   if (FIX.tcexaminer && active.mission.watch) stepWatch(active, active.mission.watch, dt);
-  if (FIX.instructor && !active.mission.advanced) stepInstructor(active.mission, dt, active.exam.say);
+  if (FIX.instructor && !active.lesson) stepInstructor(active.mission, dt, active.exam.say);
   if (broken) finish(broken);
-  else if (goalMet(active)) {
-    // (open track: a clean lap over the time is just not the one: the next lap is tried)
-    const isSlow = isLapTooSlow(active);
-    if (!(shared.openTrack && isSlow)) finish(isSlow ? 'slow' : 'done');
-  } else hint(active);
+  else if (goalMet(active)) finishMet(active);
+  else hint(active);
+}
+
+/** The goal is met: done, or too slow (open track: a clean lap over the time is not the one). */
+function finishMet(active: Run): void {
+  const isSlow = isLapTooSlow(active);
+  if (!(shared.openTrack && isSlow)) finish(isSlow ? 'slow' : 'done');
 }
 
 // the headline and the line's wording for each end
@@ -720,6 +735,13 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   return out;
 }
 
+/** @returns which licence a pass earned, as the sheet's field (none when no licence came) */
+function licenceFields(mission: Mission, isLicence: boolean): Partial<MissionSheet> {
+  if (!isLicence) return {};
+  if (mission.advanced) return { advancedLicence: true };
+  return mission.lent ? { ardsLicence: true } : { licence: true };
+}
+
 /** @returns a lesson's headline: ticked, or not yet and what stopped it */
 function advancedHeadline(active: Run, why: MissionWhy): string {
   if (why === 'done') return 'TICKED';
@@ -740,13 +762,11 @@ function makeSheet(active: Run, why: MissionWhy, isLicence: boolean): MissionShe
   const advice = lines.filter((line) => line.advisory && line.label !== 'ADVICE').length;
   const [one, many] = mission.rules.minors !== undefined
     ? [' MINOR FAULT', ' MINOR FAULTS'] : [' ADVISORY', ' ADVISORIES'];
-  const headline = mission.advanced ? advancedHeadline(active, why) : why === 'done' && advice ? 'PASSED, ' + advice + (advice === 1 ? one : many)
-    : headlineOf(mission, why);
+  const headline = mission.advanced ? advancedHeadline(active, why) : why === 'done' && advice
+    ? 'PASSED, ' + advice + (advice === 1 ? one : many) : headlineOf(mission, why);
   return { id: mission.id, title: mission.title, pass: why === 'done', why, headline, lines,
     timeS: active.t, next: why === 'done' ? mission.next ?? null : null,
-    ...(isLicence && !mission.lent && !mission.advanced ? { licence: true } : {}),
-    ...(isLicence && mission.lent ? { ardsLicence: true } : {}),
-    ...(isLicence && mission.advanced ? { advancedLicence: true } : {}),
+    ...licenceFields(mission, isLicence),
     ...(mission.goal.kind === 'lap' && mission.goal.targetS !== undefined
       ? { targetS: mission.goal.targetS } : {}) };
 }

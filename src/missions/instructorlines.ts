@@ -16,7 +16,7 @@ export type AdvancedIdea = 'advIntro1' | 'advIntro2' | 'advIntro3' | 'advIntro4'
   | 'advLights' | 'advSlowDark' | 'advDarkCar' | 'advNightDone' | 'advNoLights' | 'advTooFast'
   | 'advPassed' | 'advHit' | 'advRetry' | 'advAll' | 'advReset';
 
-/** The advanced licence's lines (short, friendly; the tip after a miss follows from what went wrong). */
+/** The advanced licence's lines (short, friendly; a tip follows from what went wrong). */
 const ADVANCED_LINES: Record<AdvancedIdea, string[]> = {
   advIntro1: ['WET PAN. TAKE IT ROUND, THEN STAB THE THROTTLE MID-CORNER TO STEP THE BACK OUT.'],
   advIntro2: ['BRING IT UP TO ABOUT TWENTY FIVE MILES AN HOUR. LOCK OVER AND PULL THE HANDBRAKE.'],

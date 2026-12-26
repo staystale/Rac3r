@@ -16,7 +16,7 @@ const STALL_S = 1.5;
 
 /** THE ONE TABLE. */
 export const NUM = {
-  // a slide counts from this angle between the car's nose and its travel, rad (driftScore ANGLE_MIN)
+  // a slide counts from this angle between the nose and the travel, rad (driftScore ANGLE_MIN)
   SLIDE_RAD: 0.26,
   // a spin: the nose this far off the travel, rad, at over this speed, m/s (driftRun RULES)
   SPIN_RAD: 1.22, SPIN_MPS: 3,
@@ -76,12 +76,12 @@ export interface LessonState {
 }
 
 /** @returns a fresh state; `skidCaught` starts the skid lesson at its stop (the slide is ticked) */
-export function newLesson(id: LessonId, skidCaught = false): LessonState {
-  const state: LessonState = { id, t: 0, phase: skidCaught ? 1 : 0, done: false, fail: null,
-    cues: [], mem: {}, lines: [] };
+export function newLesson(lessonId: LessonId, skidCaught = false): LessonState {
+  const state: LessonState = { id: lessonId, t: 0, phase: skidCaught ? 1 : 0, done: false,
+    fail: null, cues: [], mem: {}, lines: [] };
   const intro: Record<LessonId, CueIdea> = { adv1: skidCaught ? 'advLine' : 'advIntro1',
     adv2: 'advIntro2', adv3: 'advIntro3', adv4: 'advIntro4' };
-  state.cues.push({ idea: intro[id], isUrgent: false });
+  state.cues.push({ idea: intro[lessonId], isUrgent: false });
   return state;
 }
 
@@ -230,7 +230,8 @@ function stepDrift(state: LessonState, sample: LessonSample): void {
   if (isSlide && mem.begun !== 1) Object.assign(mem, { begun: 1, wt: 0, slideS: 0, chain: 0,
     best: 0, gap: 0, orbit: 0, last: NaN });
   if (mem.begun !== 1) {
-    if (speed > NUM.SPIN_MPS && held(state, 'idle', true, sample.dt) > 15) cue(state, 'advDriftMore');
+    const idleS = held(state, 'idle', speed > NUM.SPIN_MPS, sample.dt);
+    if (idleS > 15) cue(state, 'advDriftMore');
     return;
   }
   mem.wt += sample.dt;
@@ -292,14 +293,9 @@ function stepLights(state: LessonState, sample: LessonSample): void {
   if ((mem.offS ?? 0) > NUM.LIGHTS_OFF_MAX_S) fail(state, 'lights', 'LIGHTS OFF', 'advNoLights');
 }
 
-/** One step of lesson 4: lights, the speed at the sight line, stopping behind the dark car. */
-function stepNight(state: LessonState, sample: LessonSample): void {
-  const { mem } = state, { dark } = PLACE, speed = Math.hypot(sample.vx, sample.vy);
-  const tailX = dark.x - dark.lenM / 2, sightX = tailX - NUM.SIGHT_M;
-  const noseX = sample.x + Math.cos(sample.heading) * sample.carLenM / 2;
-  const isOnStreet = sample.y > 54 && sample.y < 66;
-  stepLights(state, sample);
-  if (!isOnStreet) return;
+/** The night drive's words, and the speed at the sight line (no faster than the lamps allow). */
+function nightSight(state: LessonState, sample: LessonSample, speed: number): void {
+  const { mem } = state, sightX = PLACE.dark.x - PLACE.dark.lenM / 2 - NUM.SIGHT_M;
   if (sample.x > sightX - 25 && speed > NUM.SAFE_MPS * 1.05 && mem.sight === undefined) {
     cue(state, 'advSlowDark');
   }
@@ -311,15 +307,24 @@ function stepNight(state: LessonState, sample: LessonSample): void {
     mem.sight = speed;
     if (speed > NUM.SAFE_MPS) fail(state, 'fast', 'TOO FAST FOR YOUR LIGHTS', 'advTooFast');
   }
+}
+
+/** One step of lesson 4: lights, the speed at the sight line, stopping behind the dark car. */
+function stepNight(state: LessonState, sample: LessonSample): void {
+  const { mem } = state, { dark } = PLACE, speed = Math.hypot(sample.vx, sample.vy);
+  const tailX = dark.x - dark.lenM / 2;
+  const noseX = sample.x + Math.cos(sample.heading) * sample.carLenM / 2;
+  stepLights(state, sample);
+  if (sample.y <= 54 || sample.y >= 66) return;
+  nightSight(state, sample, speed);
   if (noseX > tailX + 1) fail(state, 'passed', 'YOU DROVE PAST IT', 'advPassed');
   const gap = tailX - noseX;
   const isStill = held(state, 'still', speed < NUM.STILL_MPS, sample.dt) >= NUM.STILL_S;
-  if (isStill && mem.sight !== undefined && gap >= NUM.STOP_NEAR_M && gap <= NUM.STOP_FAR_M) {
-    if (sample.isDark && mem.everOn !== 1) fail(state, 'lights', 'LIGHTS OFF', 'advNoLights');
-    else {
-      state.done = true;
-      cue(state, 'advNightDone');
-    }
+  if (!isStill || mem.sight === undefined || gap < NUM.STOP_NEAR_M || gap > NUM.STOP_FAR_M) return;
+  if (sample.isDark && mem.everOn !== 1) fail(state, 'lights', 'LIGHTS OFF', 'advNoLights');
+  else {
+    state.done = true;
+    cue(state, 'advNightDone');
   }
 }
 
@@ -338,30 +343,52 @@ export function stepLesson(state: LessonState, sample: LessonSample): void {
   state.lines = linesOf(state);
 }
 
+/** @returns a line of the result */
+const line = (label: string, isOk: boolean, value: string): LessonLine => ({ label, ok: isOk,
+  value });
+
+/** @returns degrees as text */
+const degText = (rad: number | undefined): string => Math.round((rad ?? 0) * 180 / Math.PI)
+  + ' DEG';
+
+/** @returns the skid lesson's lines */
+function skidLines(state: LessonState): LessonLine[] {
+  const { mem, fail: why, done } = state;
+  return [line('CATCH A SLIDE', mem.caught === 1, mem.caught === 1 ? 'CAUGHT' : 'NOT YET'),
+    line('WET STOP', done, done ? 'STOPPED AND STEERED' : state.phase === 0 ? 'NOT TRIED'
+      : why?.why ?? 'NOT FINISHED')];
+}
+
+/** @returns the handbrake lesson's lines */
+function handbrakeLines(state: LessonState): LessonLine[] {
+  const { mem, fail: why, done } = state;
+  return [line('HANDBRAKE', mem.pulled === 1, mem.pulled === 1 ? 'PULLED' : 'NOT PULLED'),
+    line('HALF TURN', done, done ? degText(mem.turned) : why?.why ?? 'NOT FINISHED')];
+}
+
+/** @returns the drift lesson's lines */
+function driftLines(state: LessonState): LessonLine[] {
+  const { mem, fail: why } = state, isClean = why?.key !== 'spin' && why?.key !== 'cones';
+  return [line('SLIDE HELD', (mem.best ?? 0) >= NUM.DRIFT_CHAIN_S,
+    (mem.best ?? 0).toFixed(1) + ' S OF ' + NUM.DRIFT_CHAIN_S),
+  line('ROUND THE ISLAND', (mem.orbit ?? 0) >= NUM.DRIFT_ORBIT_RAD, degText(mem.orbit) + ' OF 300'),
+  line('NO SPIN, CONES UP', isClean, isClean ? 'YES' : why?.why ?? 'NO')];
+}
+
+/** @returns the night drive's lines */
+function nightLines(state: LessonState): LessonLine[] {
+  const { mem, fail: why, done } = state;
+  const speedText = mem.sight === undefined ? 'NOT REACHED' : Math.round(mem.sight * 3.6)
+    + ' KM/H (' + Math.round(NUM.SAFE_MPS * 3.6) + ' MAX)';
+  return [line('LIGHTS', why?.key !== 'lights', why?.key !== 'lights' ? 'ON' : 'OFF'),
+    line('SPEED FOR YOUR LIGHTS', why?.key !== 'fast', speedText),
+    line('STOPPED BEHIND IT', done, done ? 'YES' : why?.key === 'passed' ? 'DROVE PAST'
+      : 'NOT YET')];
+}
+
 /** @returns the result's lines: what is ticked and what is not, and the numbers */
 export function linesOf(state: LessonState): LessonLine[] {
-  const { mem, fail: why, done } = state, ok = (key: string): boolean => why?.key !== key;
-  const deg = (rad: number | undefined): string => Math.round((rad ?? 0) * 180 / Math.PI) + ' DEG';
-  if (state.id === 'adv1') {
-    return [{ label: 'CATCH A SLIDE', ok: mem.caught === 1, value: mem.caught === 1 ? 'CAUGHT'
-      : 'NOT YET' }, { label: 'WET STOP', ok: done, value: done ? 'STOPPED AND STEERED'
-      : state.phase === 0 ? 'NOT TRIED' : why?.why ?? 'NOT FINISHED' }];
-  }
-  if (state.id === 'adv2') {
-    return [{ label: 'HANDBRAKE', ok: mem.pulled === 1, value: mem.pulled === 1 ? 'PULLED'
-      : 'NOT PULLED' }, { label: 'HALF TURN', ok: done, value: done ? deg(mem.turned)
-      : why?.why ?? 'NOT FINISHED' }];
-  }
-  if (state.id === 'adv3') {
-    return [{ label: 'SLIDE HELD', ok: (mem.best ?? 0) >= NUM.DRIFT_CHAIN_S, value: (mem.best ?? 0)
-      .toFixed(1) + ' S OF ' + NUM.DRIFT_CHAIN_S }, { label: 'ROUND THE ISLAND',
-      ok: (mem.orbit ?? 0) >= NUM.DRIFT_ORBIT_RAD, value: deg(mem.orbit) + ' OF 300' },
-    { label: 'NO SPIN, CONES UP', ok: ok('spin') && ok('cones'), value: ok('spin') && ok('cones')
-      ? 'YES' : why?.why ?? 'NO' }];
-  }
-  return [{ label: 'LIGHTS', ok: ok('lights'), value: ok('lights') ? 'ON' : 'OFF' },
-    { label: 'SPEED FOR YOUR LIGHTS', ok: ok('fast'), value: mem.sight === undefined ? 'NOT REACHED'
-      : Math.round(mem.sight * 3.6) + ' KM/H (' + Math.round(NUM.SAFE_MPS * 3.6) + ' MAX)' },
-    { label: 'STOPPED BEHIND IT', ok: done, value: done ? 'YES' : ok('passed') ? 'NOT YET'
-      : 'DROVE PAST' }];
+  if (state.id === 'adv1') return skidLines(state);
+  if (state.id === 'adv2') return handbrakeLines(state);
+  return state.id === 'adv3' ? driftLines(state) : nightLines(state);
 }

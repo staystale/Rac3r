@@ -31,18 +31,19 @@ export function showAdvancedList(menu: Menu, back: () => void): void {
       isTicked ? 'cat passed' : 'cat');
   }
   addElement(panel, 'div', (isHeld ? 'DONE: ' : 'TICKED: ') + advancedPassed(save) + ' OF '
-    + ADV_LESSONS.length + (isHeld ? '' : ' · ' + ADVANCED_REP_BONUS + ' REP WHEN ALL FOUR'), 'sub');
+    + ADV_LESSONS.length + (isHeld ? '' : ' · ' + ADVANCED_REP_BONUS + ' REP WHEN ALL FOUR'),
+  'sub');
   addButton(menu, panel, '◀ BACK', back);
 }
 
 /**
  * Starts a lesson: a test drive of its lent car, at its hour and in its weather.
  * @param menu the menu context
- * @param id the lesson
+ * @param lessonId the lesson
  */
-function startLesson(menu: Menu, id: string): void {
-  const mission = ADV_MISSIONS.find((one) => one.id === id)!, launch = ADV_LAUNCH[mission.id as
-    keyof typeof ADV_LAUNCH];
+function startLesson(menu: Menu, lessonId: string): void {
+  const mission = ADV_MISSIONS.find((one) => one.id === lessonId)!;
+  const launch = ADV_LAUNCH[mission.id as keyof typeof ADV_LAUNCH];
   markTried();
   hideMenu(menu);
   menu.api.launch(mission.levelId, mission.car, { mission: mission.id, testDrive: true,

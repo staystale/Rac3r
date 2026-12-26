@@ -25,12 +25,12 @@ let cones: Loose[] = [];
 const knockedNow: boolean[] = [];
 
 /** @returns the cones of a lesson, in the order the reader numbers them */
-function spotsOf(id: LessonId): ConeSpot[] {
+function spotsOf(lessonId: LessonId): ConeSpot[] {
   const { stop, pan } = PLACE, out: ConeSpot[] = [];
-  if (id === 'adv1') {
+  if (lessonId === 'adv1') {
     out.push({ x: stop.markerX, y: stop.y });
     for (const y of stop.barrierYs) out.push({ x: stop.barrierX, y });
-  } else if (id === 'adv3') {
+  } else if (lessonId === 'adv3') {
     for (let i = 0; i < pan.nIn; i++) {
       const turn = i / pan.nIn * 2 * Math.PI;
       out.push({ x: pan.x + pan.rIn * Math.cos(turn), y: pan.y + pan.rIn * Math.sin(turn) });
@@ -52,15 +52,15 @@ export function clearLesson(): void {
 
 /**
  * A lesson begins: cones laid, the instructor opens (with the last miss's tip, if there was one).
- * @param id the lesson
+ * @param lessonId the lesson
  * @returns the lesson's state
  */
-export function beginLesson(id: LessonId): LessonState {
+export function beginLesson(lessonId: LessonId): LessonState {
   clearArdsCones();
   clearLesson();
-  cones = putOut(spotsOf(id));
+  cones = putOut(spotsOf(lessonId));
   const caught = !!storyStore().save?.done.includes(SKID_MARK);
-  const state = newLesson(id, id === 'adv1' && caught);
+  const state = newLesson(lessonId, lessonId === 'adv1' && caught);
   const opening: CueIdea[] = [];
   if (lastTip) opening.push(lastTip);
   if (missesInRow >= 2) opening.push('advRetry');
@@ -82,7 +82,8 @@ function sampleNow(dt: number): LessonSample {
   const car = game.car, pedals = game.in;
   return { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
     yawRate: car.yawRate, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
-    handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len, lightsOn: !!car.lightsOn,
+    handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len,
+    lightsOn: !!car.lightsOn,
     isDark: headlightsWanted(), knocked: knockedFlags() };
 }
 
@@ -114,5 +115,5 @@ export function endLesson(state: LessonState, why: MissionWhy): string | null {
 }
 
 /** @returns the praise a lesson ends on */
-const doneIdea = (id: LessonId): CueIdea => ({ adv1: 'advStopOk', adv2: 'advHbDone',
-  adv3: 'advDriftDone', adv4: 'advNightDone' } as Record<LessonId, CueIdea>)[id];
+const doneIdea = (lessonId: LessonId): CueIdea => ({ adv1: 'advStopOk', adv2: 'advHbDone',
+  adv3: 'advDriftDone', adv4: 'advNightDone' } as Record<LessonId, CueIdea>)[lessonId];

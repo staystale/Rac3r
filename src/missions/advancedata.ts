@@ -33,10 +33,11 @@ const STOP_LINE: Paint = { kind: 'line', x: PLACE.stop.lineX, y: PLACE.stop.y - 
   tone: 0.95, pts: [[PLACE.stop.lineX, PLACE.stop.y - 6], [PLACE.stop.lineX, PLACE.stop.y + 6]] };
 
 /** The lesson's mission row. */
-const lessonOf = (id: LessonId, car: string, start: Mission['start'], paint: Paint[]): Mission => {
-  const info = ADV_LESSONS.find((one) => one.id === id)!;
-  return { id, levelId: 'testcentre', title: info.title, blurb: info.todo, car, start,
-    goal: { kind: 'lesson', lesson: id }, advanced: true,
+const lessonOf = (lessonId: LessonId, car: string, start: Mission['start'],
+  paint: Paint[]): Mission => {
+  const info = ADV_LESSONS.find((one) => one.id === lessonId)!;
+  return { id: lessonId, levelId: 'testcentre', title: info.title, blurb: info.todo, car, start,
+    goal: { kind: 'lesson', lesson: lessonId }, advanced: true,
     rules: { contact: true, reset: true }, hints: [], paint };
 };
 

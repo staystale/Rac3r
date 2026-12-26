@@ -170,7 +170,8 @@ export function createInstructor(random: () => number, readingS: (text: string) 
     }
     dropStale(state);
     if (state.active || state.now < state.gapUntil || !state.pending.size) return;
-    const order = [...state.pending.keys()].sort((one, two) => (PRIORITY[one] ?? LESSON_PRIORITY) - (PRIORITY[two] ?? LESSON_PRIORITY));
+    const rank = (idea: CueIdea): number => PRIORITY[idea] ?? LESSON_PRIORITY;
+    const order = [...state.pending.keys()].sort((one, two) => rank(one) - rank(two));
     state.pending.delete(order[0]);
     say(order[0]);
   };

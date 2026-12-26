@@ -10,7 +10,7 @@ export const ADVANCED_REP_BONUS = 15;
 
 /** @returns how many of the four lessons are ticked */
 export const advancedPassed = (save: StorySave): number => ADV_IDS
-  .filter((id) => save.done.includes(id)).length;
+  .filter((lessonId) => save.done.includes(lessonId)).length;
 
 /**
  * A lesson just ticked (already in save.done): the licence and its rep bonus when it is the last.

@@ -110,11 +110,7 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   const panel = addPane(menu, isWide);
   const head = addElement(panel, 'h2', sheet.headline);
   head.style.color = sheet.pass ? '#4fd8ff' : '#ff3a2a';
-  const leg = ardsLegOf(sheet.id);
-  const lesson = advancedOf(sheet.id);
-  addElement(panel, 'div', lesson ? 'ADVANCED LICENCE · ' + lesson.title : leg ? 'ARDS TEST ' + (ARDS_LEGS.indexOf(leg) + 1) + ' OF '
-    + ARDS_LEGS.length + ' · ' + leg.carName : 'MISSION ' + missionNumber(sheet.id) + ' · '
-    + sheet.title, 'sub');
+  addElement(panel, 'div', subtitleOf(sheet), 'sub');
   const body = isWide ? addElement(panel, 'div', '') : panel;
   if (isWide) body.style.cssText = 'display:flex;gap:16px;align-items:flex-start';
   const left = isWide ? addElement(body, 'div', '') : panel;
@@ -130,6 +126,15 @@ export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionAc
   if (wideNotes) addWideNotes(panel, sheet.lines);
   addLicenceButton(menu, right, sheet, act);
   addSheetButtons(menu, right, sheet, act);
+}
+
+/** @returns the sheet's small line under its headline: which licence part or mission it was */
+function subtitleOf(sheet: MissionSheet): string {
+  const leg = ardsLegOf(sheet.id), lesson = advancedOf(sheet.id);
+  if (lesson) return 'ADVANCED LICENCE · ' + lesson.title;
+  if (leg) return 'ARDS TEST ' + (ARDS_LEGS.indexOf(leg) + 1) + ' OF ' + ARDS_LEGS.length + ' · '
+    + leg.carName;
+  return 'MISSION ' + missionNumber(sheet.id) + ' · ' + sheet.title;
 }
 
 /**
