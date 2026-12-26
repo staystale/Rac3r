@@ -1,14 +1,15 @@
 // missions/instructorvoice.ts - THE VOICE LINES of the teacher, the examiner and the instructor
 // (?instructor=1). It extends the co-driver's own path (game/codriverreact.ts): the same clip
-// loader (audiosfx.ts loadSfxClips, the CAR group), the same player (sfx / stopSfx), the same
-// CO-DRIVER mute and volume (core/codriver.ts). A line's clip is assets/instructor/<role>/<id>.mp3,
+// loader (audiosfx.ts loadSfxClips, the CAR group), the same player (sfx / stopSfx), with
+// the TEACHERS volume and mute of the sound screen (core/codriver.ts). A line's clip is
+// assets/instructor/<role>/<id>.mp3,
 // the id from the line's text (instructorlines.ts clipIdOf); assets/instructor/manifest.json lists
 // the clips that exist, so a line with no clip is silent and no request is made for it.
 //
 // ONE VOICE: a new line cuts the last one off; a line whose clip is not ready within STALE_S of
 // its words showing, or whose words have gone, is dropped, never said late.
 import { sfx, stopSfx, loadSfxClips } from '../audiosfx.ts';
-import { CODRIVER, coDriverGainDb } from '../core/codriver.ts';
+import { CODRIVER, teachGainDb } from '../core/codriver.ts';
 import { clipIdOf } from './instructorlines.ts';
 import type { VoiceRole } from './instructorlines.ts';
 
@@ -60,8 +61,8 @@ function ensureLoaded(nowS: number): void {
  */
 function play(role: VoiceRole, text: string): void {
   const clipId = clipIdOf(text);
-  if (!clips.has(role + '/' + clipId) || CODRIVER.muted) return;
-  sfx(EVENT_PREFIX + role + '-' + clipId, { gainDb: coDriverGainDb() });
+  if (!clips.has(role + '/' + clipId) || CODRIVER.teachMuted) return;
+  sfx(EVENT_PREFIX + role + '-' + clipId, { gainDb: teachGainDb() });
 }
 
 /**

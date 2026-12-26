@@ -81,14 +81,14 @@ async function open(browser, server, store, scale = 2) {
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); say('PAGE ERROR', String(err)); });
   await page.goto(`${server.url}/?touch=1${QUERY}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   return page;
 }
 const toGarage = async (page) => {
   await press(page, /^STORY$/);
   await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
-    + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+    + "&& document.querySelector('.hmenu')", null, { timeout: 400000 });
   await page.waitForTimeout(3000);
   await press(page, /^GARAGE/);
 };
@@ -369,7 +369,7 @@ try {
     const page = await open(browser, server, store, 1);
     await press(page, /^STORY$/);
     await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
-      + "&& document.querySelector('.hmenu')", null, { timeout: 120000 });
+      + "&& document.querySelector('.hmenu')", null, { timeout: 400000 });
     await page.waitForTimeout(4000);
     const zones = () => page.evaluate(() => [...document.querySelectorAll('#menu .htap')].map((z) => {
       const r = z.getBoundingClientRect(), c = getComputedStyle(z);

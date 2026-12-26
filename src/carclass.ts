@@ -404,6 +404,17 @@ export const seriesReachOf = (carId: string): CarClass[] =>
     && canReachBand(carId, bandOfClass(each), carClassOf(carId)?.type ?? ''));
 
 /**
+ * Whether a car at its levels meets a series' spec: its power to weight, drive and type, with no
+ * race version of its own needed (a folk race takes any upgraded road car of the right spec).
+ * @param carId the roster id
+ * @param levels its levels
+ * @param carClass the series
+ * @returns true when it fits
+ */
+export const meetsSeriesSpec = (carId: string, levels: CarLevels, carClass: CarClass): boolean =>
+  fitsBand(carId, levels, bandOfClass(carClass), carClassOf(carId)?.type ?? '');
+
+/**
  * The race class a race version is in at the levels - when its BODY and ENGINE are within the
  * class's range (the Series rule: BODY and an ENGINE range; SUSPENSION, DRIVETRAIN and QUALITY
  * never gate), over its members' builds - or null (the road class).

@@ -1,12 +1,12 @@
 // menu/settingscodriver.ts - THE CO-DRIVER SCREEN (?codriver=1; owner 12-21: the settings live in
 // SETTINGS and the in-race PAUSE menu only): MUTE on or off, and the call TIMING (EARLY / NORMAL /
-// LATE: how long before its corner a call is read), and with ?codriverreact a VOLUME slider with
-// the MUTE beside it (the sound screen's own control). One screen, opened from SETTINGS (main
+// LATE: how long before its corner a call is read). With ?codriverreact its volume and MUTE are on
+// the SOUND screen with the others (menu/settingssound.ts). One screen, opened from SETTINGS (main
 // menu and pause menu) and from the pause menu; remembered on the device (core/codriver.ts).
 import { addPane, addButton, addElement } from './widgets.ts';
-import { addFootRow, addSlider } from './settings.ts';
-import { CALL_TIMINGS, CODRIVER, LEAD_S, setCoDriverMuted, setCoDriverTiming,
-  setCoDriverVolume } from '../core/codriver.ts';
+import { addFootRow } from './settings.ts';
+import { CALL_TIMINGS, CODRIVER, LEAD_S, setCoDriverMuted, setCoDriverTiming } from
+  '../core/codriver.ts';
 import { FIX } from '../core/fixes.ts';
 import { MENU_COL } from './palette.ts';
 import type { CallTiming } from '../core/codriver.ts';
@@ -27,17 +27,12 @@ function markChoice(button: HTMLElement, isChosen: boolean): void {
 }
 
 /**
- * The voice row: ?codriverreact gives the VOLUME slider with its MUTE; else VOICE ON / MUTED.
+ * The voice row, VOICE ON / MUTED (?codriverreact: on the SOUND screen instead).
  * @param menu the menu context
  * @param panel the pane
  */
 function addVoiceRow(menu: Menu, panel: HTMLElement): void {
-  if (FIX.codriverreact) {
-    addSlider(menu, panel, { name: 'VOLUME', step: 5, read: () => CODRIVER.volume,
-      write: setCoDriverVolume,
-      mute: { isOn: () => CODRIVER.muted, toggle: () => setCoDriverMuted(!CODRIVER.muted) } });
-    return;
-  }
+  if (FIX.codriverreact) return;
   const voiceRow = addElement(panel, 'div', '', 'row') as HTMLElement;
   const choices: [string, boolean][] = [['VOICE ON', false], ['MUTED', true]];
   const voiceButtons = choices.map(([label, muted]) => addButton(menu, voiceRow, label, () => {
@@ -48,7 +43,7 @@ function addVoiceRow(menu: Menu, panel: HTMLElement): void {
 }
 
 /**
- * CO-DRIVER: the voice (volume and MUTE) and the call timing.
+ * CO-DRIVER: the voice (without ?codriverreact) and the call timing.
  * @param menu the menu context
  * @param back reopens SETTINGS or the pause menu
  * @param resume closes the menu back to the session (pause menu only)

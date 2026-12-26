@@ -62,7 +62,7 @@ await context.addInitScript((arg) => {
 const page = await context.newPage();
 page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
 await page.goto(`${server.url}/?touch=1${LINK}`);
-await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
+await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
   .replace(/\s+/g, ' ').slice(0, 1200));
@@ -115,7 +115,7 @@ async function inSession() {
   await page.waitForTimeout(3500);
 }
 await tap(/^STORY$/);
-await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
+await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 400000 });
 await page.waitForTimeout(3500);
 await tap(/^EVENTS/);
 await page.locator('#menu button:visible').filter({ has: page.locator('.nm', { hasText: GROUP }) })
