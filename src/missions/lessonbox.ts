@@ -54,20 +54,26 @@ function outTip(state: LessonState): CueIdea | null {
   return size > SOME_TURN_RAD ? 'lesHalfTurn' : null;
 }
 
+/** The pull of the handbrake: fast enough it starts the turn, too slow is told. */
+function stepPull(state: LessonState, sample: LessonSample, speed: number): void {
+  const { mem } = state;
+  if (sample.handbrake < NUM.HB_PEDAL || sample.x <= BOX_LAY.gateX) return;
+  if (speed >= NUM.L2_PULL_MPS) {
+    Object.assign(mem, { pulled: 1, pulledAt: state.t, lastH: sample.heading, turned: 0,
+      gasS: 0 });
+    say(state, 'lesHbCounter', true, 3);
+    return;
+  }
+  const isNear = speed > NUM.L2_PULL_MPS - NEAR_PULL_MPS;
+  const lastS = Math.max(mem['said-lesNearPull'] ?? -99, mem['said-lesHbFaster'] ?? -99);
+  if (state.t - lastS > 6) say(state, isNear ? 'lesNearPull' : 'lesHbFaster', true, 6);
+}
+
 /** The turn: the pull, the heading's turn, the way round. */
 function stepTurn(state: LessonState, sample: LessonSample, speed: number): void {
   const { mem } = state;
-  const isPull = sample.handbrake >= NUM.HB_PEDAL && sample.x > BOX_LAY.gateX;
   if (mem.pulled !== 1) {
-    if (isPull && speed >= NUM.L2_PULL_MPS) {
-      Object.assign(mem, { pulled: 1, pulledAt: state.t, lastH: sample.heading, turned: 0,
-        gasS: 0 });
-      say(state, 'lesHbCounter', true, 3);
-    } else if (isPull) {
-      const isNear = speed > NUM.L2_PULL_MPS - NEAR_PULL_MPS;
-      const lastS = Math.max(mem['said-lesNearPull'] ?? -99, mem['said-lesHbFaster'] ?? -99);
-      if (state.t - lastS > 6) say(state, isNear ? 'lesNearPull' : 'lesHbFaster', true, 6);
-    }
+    stepPull(state, sample, speed);
     return;
   }
   mem.turned += turnBetween(mem.lastH, sample.heading);

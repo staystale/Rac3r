@@ -15,7 +15,7 @@ const LEAD_S = 4;
 // s off the route before it is lost; s of seeing the lights off before the word; m of the end
 // that must be reached before the box counts
 const LOST_S = 4, LIGHTS_WORD_S = 2, END_M = 40;
-// PART OF IT RIGHT: m of the lap still to do that is nearly in time; the speed past the box that was
+// PART OF IT RIGHT: m of the lap left that is nearly in time; the speed past the box that is
 // nearly a stop, m/s; m off the route, and s, before the word; s stood still outside the box
 const NEAR_END_M = 80, NEAR_STOP_MPS = 4, STRAY_M = 12, STRAY_S = 1, SHORT_STOP_S = 0.8;
 const ROUTE = denseRoute(NIGHT_ROUTE, DENSE_M);
