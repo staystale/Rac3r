@@ -14,6 +14,14 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'homeshow', added: '2026-12-26', name: 'Homes from outside (?homeshow=flat)',
+    where: 'Story link + &homeshow=flat (or terrace, semi, detached, mansion, carstle): STORY',
+    try: 'Your home is shown as that house from above: its plot, parking for your cars, the '
+      + 'tyre rack in its cage, the lorry bay, the road. Each should look bigger and grander than '
+      + 'the one before. GARAGE and TYRE RACK still work; night, rain and snow.',
+    wrong: 'A roof that does not read as that home, cars or stacks on top of a building, bin or '
+      + 'lamp, the menu covering the cars, a page error, or the caravan park changed without '
+      + 'the switch.' },
   { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
     where: 'Story, GARAGE, PAINT and RIMS',
     try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',

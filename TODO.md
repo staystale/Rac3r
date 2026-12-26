@@ -2,6 +2,7 @@
 
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
+- [ ] HOMES FROM OUTSIDE (testlist homeshow, Story link + &homeshow=flat, terrace, semi, detached, mansion or carstle): each home's plot from above, shown in place of the caravan park; buying and moving home are not built (docs/specs/home-scenes.md; scenes in src/world/levels/homes, check: node tools/homecheck.mjs)
 - [ ] ARDS TEST (testlist ardstest, instructor): EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line, contact / 2 s off / too many cones fail, the instructor's lines and voice, the three voices together (teacher, examiner, instructor)
 - [ ] TRACK DAY WITH TRAFFIC (testlist opentrack): cars already lapping, they let you out of the pits, overtake with room, pit and come back as another car
 - [ ] CARAVAN CONVOY (highway run): caravans in the traffic
