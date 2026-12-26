@@ -16,9 +16,9 @@ const kinds = {}; for (const o of objs) { const q = L.querySubtrack(sub, o.x, o.
 console.log(JSON.stringify(kinds));
 const idx = (p) => ((p % line.n) + line.n) % line.n, bins = {};
 let states = 0;
-for (let i = 0; i < line.n; i += 2) for (let off = -6.4; off <= 6.4; off += 0.8) {
+for (let i = 0; i < line.n; i += 2) for (let off = -6.4; off <= 6.4; off += 0.8) for (const yaw of [-0.3, -0.15, 0, 0.15, 0.3]) {
   const p = line.pts[i], a = p.h, nx = -Math.sin(a), ny = Math.cos(a), lat = off - p.off;
-  const car = { x: p.x + nx * lat, y: p.y + ny * lat, heading: a, vx: V * Math.cos(a), vy: V * Math.sin(a), spec: { wid: 1.8 } };
+  const car = { x: p.x + nx * lat, y: p.y + ny * lat, heading: a + yaw, vx: V * Math.cos(a), vy: V * Math.sin(a), spec: { wid: 1.8 } };
   states++;
   for (const o of objs) {
     if ((o.x - car.x) ** 2 + (o.y - car.y) ** 2 > 2025) continue;

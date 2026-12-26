@@ -65,12 +65,12 @@ while (t < 60 + LAPS * 200) {
       if (a !== null) { best = o; bf = f; } }
     if (!best) { z.unk = (z.unk || 0) + DT; continue; }
     const p = offOf(best), isF = p.out > hw + 0.5 && q.dist < hw + 0.5; if (isF) { z.F += DT; falseT += DT; best.fixed ? z.lamp += DT : z.cone += DT; } else { z.Tr = (z.Tr || 0) + DT; trueT += DT; }
-    if (!r.ev || r.ev.f !== isF) { r.ev = { f: isF, car: c.num, t, d: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist, v: speed, fixed: !!best.fixed, od: p.d, oo: p.s * p.out, dodge0: s.dodge, dodge1: s.dodge, dur: 0, fwd: bf }; evs.push(r.ev); isF ? z.evF++ : z.evT++; }
+    const slot = isF ? 'evF' : 'evT'; r.ev = r[slot] && t - r[slot].end < 0.5 ? r[slot] : null; if (!r.ev) { r.ev = { f: isF, car: c.num, t, d: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist, v: speed, fixed: !!best.fixed, od: p.d, oo: p.s * p.out, dodge0: s.dodge, dodge1: s.dodge, dur: 0, fwd: bf }; evs.push(r.ev); r[slot] = r.ev; isF ? z.evF++ : z.evT++; } r.ev.end = t;
     r.ev.dur += DT; if (Math.abs(s.dodge) > Math.abs(r.ev.dodge1)) r.ev.dodge1 = s.dodge;
   }
   if (rows.every((r) => r.laps.length >= LAPS)) break;
 }
 const carLaps = rows.reduce((a, r) => a + Math.max(0, r.prog) / total, 0), ls = rows.flatMap((r) => r.laps.slice(1));
 console.log(`${lv} x${+nArg + 1} diff ${dArg} seed ${seedArg}${process.env.COLD ? ' COLD' : ''}: ${t.toFixed(0)} s, ${carLaps.toFixed(1)} car laps | mean lap ${(ls.reduce((a, b) => a + b, 0) / ls.length).toFixed(3)} best ${Math.min(...ls).toFixed(2)} | off ${rows.reduce((a, r) => a + r.off, 0).toFixed(1)} s | false ${(falseT / carLaps).toFixed(3)} s/lap, ${(evs.filter((e) => e.f).length / carLaps).toFixed(3)} ev/lap | true ${(trueT / carLaps).toFixed(3)} s/lap`);
-if (!process.env.SHORT) for (const [k, z] of Object.entries(Z)) console.log('  ' + k.padEnd(9), Object.entries(z).map(([a, b]) => a + ' ' + (['v', 'lat', 'dod'].includes(a) ? 'mean ' + (b / z.T).toFixed(2) : a === 'T' ? b.toFixed(0) : a.startsWith('ev') ? b : (100 * b / z.T).toFixed(1) + '%')).join(' '));
+if (process.env.SHORT) console.log('   false per car lap by corner:', ['BR', 'TR', 'TL', 'BL', 'straight'].filter((k) => Z[k]).map((k) => `${k} ${(Z[k].evF / carLaps).toFixed(3)} (${(Z[k].F / carLaps).toFixed(3)} s)`).join('  '), '| real ones on the road:', ['BR', 'TR', 'TL', 'BL', 'straight'].filter((k) => Z[k]).map((k) => `${k} ${(Z[k].evT / carLaps).toFixed(3)}`).join('  ')); else for (const [k, z] of Object.entries(Z)) console.log('  ' + k.padEnd(9), Object.entries(z).map(([a, b]) => a + ' ' + (['v', 'lat', 'dod'].includes(a) ? 'mean ' + (b / z.T).toFixed(2) : a === 'T' ? b.toFixed(0) : a.startsWith('ev') ? b : (100 * b / z.T).toFixed(1) + '%')).join(' '));
 if (process.env.EV) for (const e of evs.filter((e) => e.f || process.env.EV === '2').slice(0, 40)) console.log('   ', Object.entries(e).map(([a, b]) => a + ' ' + (typeof b === 'number' ? +b.toFixed(1) : b)).join(' '));
