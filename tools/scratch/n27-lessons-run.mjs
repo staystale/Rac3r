@@ -116,14 +116,22 @@ async function drive(lesson, style) {
   }
   attempt++;
 }
+const snapshot = () => page.evaluate(async () => {
+  const eng = await import('/src/missions/engine.ts'), les = eng.lessonStateNow(), car = window.__game.car;
+  const i = window.__game.in || {};
+  if (!les) return 'none';
+  const mem = Object.fromEntries(Object.entries(les.mem).filter(([key]) => !key.startsWith('said-')).map(([key, v]) => [key, +Number(v).toFixed(2)]));
+  return JSON.stringify({ t: +les.t.toFixed(1), x: +car.x.toFixed(1), y: +car.y.toFixed(1), hd: Math.round(car.heading * 57.3), v: +Math.hypot(car.vx, car.vy).toFixed(1), steer: +(i.steer ?? 0).toFixed(2), hb: i.handbrake ? 1 : 0, hits: car.dmgHits || 0, fail: les.fail && les.fail.key, mem });
+});
 async function watch(tag, maxMs = 330000) {
   const t0 = Date.now();
   let last = null, pics = 0;
   while (Date.now() - t0 < maxMs) {
     await page.waitForTimeout(250);
     if (isSheet(await text())) break;
-    if (Date.now() - (watch.logAt ?? 0) > 10000) {
+    if (Date.now() - (watch.logAt ?? 0) > 3000) {
       watch.logAt = Date.now();
+      console.log('  LES', await snapshot());
       console.log('  CAR', await page.evaluate(() => { const car = window.__game.car, ctl = window.__ctl;
         return [car.x, car.y, Math.hypot(car.vx, car.vy)].map((v) => v.toFixed(1)).join(' ') + ' steps ' + ctl.steps + ' frames ' + ctl.frames; }));
     }
@@ -167,6 +175,7 @@ for (const [id, styles] of PLAN) {
     // (the real LIGHTS button, tapped as a player taps it; a keyboard press would swap the input)
     if (id === 'adv4' && style === 'good') await page.touchscreen.tap(93, 814);
     await watch(id + '-' + style);
+    console.log('  LES END', await snapshot());
     const sheet = await text();
     console.log('RESULT', id, style, 'tune', TUNES[(attempt - 1) % TUNES.length].join('/'), '|', sheet.slice(0, 260));
     results.push([id, style, /TICKED|PASSED/.test(sheet) ? 'PASS' : 'FAIL']);

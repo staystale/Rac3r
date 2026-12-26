@@ -197,6 +197,9 @@ export const missionProgress = (): { step: number; share: number; angleDeg: numb
   advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
   angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
 
+/** @returns the advanced lesson's state of the run, or null (tools) */
+export const lessonStateNow = (): LessonState | null => run?.lesson ?? null;
+
 /** @returns the seconds the run has been going, in sim time (tools) */
 export const missionSeconds = (): number => (run ? run.t : 0);
 
