@@ -28,7 +28,8 @@ async function visit(tag, save) {
   }, save);
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(tag + ' ' + err); console.log('PAGE ERROR', tag, String(err)); });
-  await page.goto(`${server.url}/?${extraQuery().replace(/^&/, '')}`);
+  // (menu=1: a robot browser is given no menus otherwise, main.ts; a phone gets them without it)
+  await page.goto(`${server.url}/?menu=1${extraQuery()}`);
   // (the loading page asks for its tap, then the menu comes in under it)
   await page.getByText('TAP TO START').first().click({ timeout: 400000, noWaitAfter: true });
   await page.waitForFunction(() => [...document.querySelectorAll('#menu button')]
