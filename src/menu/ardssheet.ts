@@ -66,7 +66,8 @@ function openTrackOf(leg: ArdsLeg): LaunchOpts {
   const level = LEVELS.find((one) => one.id === leg.levelId);
   if (!FIX.opentrack || !level || !isOpenTrackLevel(level)) return {};
   return { openTrack: true, aiCars: 'class', diff: ARDS_DIFF,
-    aiTune: openTuneOf(ARDS_DIFF), aiUp: { steps: leg.trafficSteps, ahead: 0 } };
+    aiTune: openTuneOf(ARDS_DIFF),
+    aiUp: { steps: leg.trafficSteps, ahead: 0, inClass: true } };
 }
 
 /**

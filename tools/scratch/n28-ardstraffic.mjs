@@ -28,7 +28,7 @@ async function runJob({ leg, seed, mode }) {
     await page.evaluate(async ([id, carId, levels, tyre, steps]) => {
       const { openTuneOf } = await import('/src/game/opentrack.ts');
       window.__game.launch(id, carId, { openTrack: true, ai: 0, aiCars: 'class', diff: 1, laps: 0, levels, tyre,
-        aiTune: openTuneOf(1), testDrive: true, time: 12, ...(steps ? { aiUp: { steps, ahead: 0 } } : {}) });
+        aiTune: openTuneOf(1), testDrive: true, time: 12, ...(steps ? { aiUp: { steps, ahead: 0, inClass: true } } : {}) });
     }, [leg.levelId, leg.car, isLent ? leg.levels : stockLevels(leg.car), isLent ? leg.tyre : '', mode.endsWith('-up') ? leg.trafficSteps : +(/-up(\d)$/.exec(mode)?.[1] ?? 0)]);
     await page.waitForTimeout(SETTLE_MS);
     return await page.evaluate(async ([isClear, wanted, persona]) => {

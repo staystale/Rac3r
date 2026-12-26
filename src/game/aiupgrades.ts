@@ -16,13 +16,17 @@ import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } f
   '../carlevels.ts';
 import { steerLockOf } from '../levelspec.ts';
 import { specAt } from '../seriesspec.ts';
+import { carClassOf, racingClassOf } from '../carclass.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { shared } from './state.ts';
 import type { GameCar } from './state.ts';
 
-/** A field's upgrades: each car's steps over stock, and how many (from the front) have one more. */
-export interface AiUp { steps: number; ahead: number }
+/**
+ * A field's upgrades: each car's steps over stock, how many (from the front) have one more, and
+ * whether a car's ENGINE is held where one more level would make it a car of another class.
+ */
+export interface AiUp { steps: number; ahead: number; inClass?: boolean }
 
 /**
  * A field's FRONT RUNNERS (?frontrunners; story/frontrunners.ts): the places they hold, the quicker
@@ -98,6 +102,18 @@ export function stepUp(carId: string, steps: number): CarLevels | null {
   const engine = raised(levels.engine);
   return { ...levels, engine: powerOf(engine) > powerOf(levels.engine) ? engine : levels.engine,
     suspension: raised(levels.suspension), drivetrain: raised(levels.drivetrain) };
+}
+
+/**
+ * A car's levels with its ENGINE lowered until it is still a car of its own road class.
+ * @param carId the roster id
+ * @param levels its levels
+ * @returns the levels
+ */
+export function heldInClass(carId: string, levels: CarLevels): CarLevels {
+  const least = stockLevels(carId)?.engine ?? LEVEL_MIN, held = { ...levels };
+  while (held.engine > least && racingClassOf(carId, held) !== carClassOf(carId)) held.engine--;
+  return held;
 }
 
 /**
@@ -177,7 +193,8 @@ export function aiBuildFor(car: GameCar, carId: string, seed: number, index: num
   const spec = raceSpec();
   const field = shared.aiUp;
   const steps = field ? field.steps + (index < field.ahead ? 1 : 0) : 0;
-  const levels = spec ? aiLevelsFor(carId, spec, seed, index) : steps ? stepUp(carId, steps) : null;
+  let levels = spec ? aiLevelsFor(carId, spec, seed, index) : steps ? stepUp(carId, steps) : null;
+  if (levels && field?.inClass) levels = heldInClass(carId, levels);
   if (levels) applyAiLevels(car, carId, levels);
   return levels;
 }
