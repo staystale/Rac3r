@@ -29,8 +29,11 @@ async function visit(tag, save) {
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(tag + ' ' + err); console.log('PAGE ERROR', tag, String(err)); });
   await page.goto(`${server.url}/?${extraQuery().replace(/^&/, '')}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
-  await page.waitForTimeout(9000);
+  // (the loading page asks for its tap, then the menu comes in under it)
+  await page.getByText('TAP TO START').first().click({ timeout: 400000, noWaitAfter: true });
+  await page.waitForFunction(() => [...document.querySelectorAll('#menu button')]
+    .some((el) => el.offsetParent && /STORY/.test(el.innerText)), null, { timeout: 400000 });
+  await page.waitForTimeout(4000);
   const words = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
     .replace(/\s+/g, ' ').slice(0, 260));
   const labels = () => page.evaluate(() => [...document.querySelectorAll('#menu button')]
@@ -43,7 +46,12 @@ async function visit(tag, save) {
   console.log(tag, 'FIRST SCREEN:', await words(), '|', (await labels()).join(' | '));
   await page.screenshot({ path: OUT + tag + '-0.png' });
   const storyButton = (await labels()).find((label) => /STORY/.test(label));
-  await press(storyButton); await page.waitForTimeout(16000);
+  await press(storyButton);
+  // (the fly-in to the home plays before its menu can be read; slow on the PC)
+  await page.waitForTimeout(8000);
+  await page.waitForFunction(() => (document.querySelector('#menu')?.innerText || '').length > 20,
+    null, { timeout: 400000 });
+  await page.waitForTimeout(8000);
   const seen = new Set(); let count = 0;
   async function walk(depth, path) {
     const here = await words();

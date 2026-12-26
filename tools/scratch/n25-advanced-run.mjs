@@ -57,7 +57,7 @@ async function shot(name) {
 async function tap(words, wait = 1500) {
   try {
     await page.locator('#menu button:visible', { hasText: words }).first()
-      .click({ timeout: 60000, noWaitAfter: true });
+      .click({ timeout: 300000, noWaitAfter: true });
   } catch (err) {
     console.log('STUCK waiting for', String(words), 'MENU:', await text());
     await page.screenshot({ path: OUT + 'stuck.png', timeout: 200000 });
