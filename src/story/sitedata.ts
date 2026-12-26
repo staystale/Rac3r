@@ -144,3 +144,30 @@ export const NEW_PRICES: Record<string, number> = {
   'naffcar': 320000,
   'effing-tt': 800000,
 };
+
+/**
+ * WHAT THE USED PLACES OFFER FOLLOWS YOUR CAREER (?buycars; FLOGGER and the cheap dealers only):
+ * one row for each step of the unlock ladder (story/eventladder.ts; a step is the number of rungs
+ * the rep has reached, the last row serves every step after it). THE OWNER'S TO CHANGE.
+ */
+export interface Lean {
+  ceiling: number;   // pounds: the dearest car (USED price) most adverts keep to
+  stray: number;   // 0-1: the share of adverts that may be any car the place sells (an odd dearer one)
+  litres: number;   // the biggest engine, litres, the adverts lean to (0: any size)
+  weights: Record<ConditionId, number>;   // how often each condition comes up
+  afford: number;   // 0-1: the share of a place's slots that always cost no more than the budget
+  fits: number;   // 0-1: the share of slots that also fit an open event (a part of afford)
+}
+
+export const LEAN: Lean[] = [
+  // the start: bangers, small engines, a car you could nearly buy
+  { ceiling: 2500, stray: 0, litres: 1.4, weights: mix(45, 40, 12, 3), afford: 0.5, fits: 0.375 },
+  { ceiling: 4500, stray: 0.1, litres: 1.6, weights: mix(35, 40, 20, 5), afford: 0.25, fits: 0 },
+  { ceiling: 8000, stray: 0.15, litres: 2.0, weights: mix(30, 40, 22, 8), afford: 0.125,
+    fits: 0 },
+  // from here wide open: the place's own ceiling and mix, an odd cheap one still
+  { ceiling: NONE, stray: 0, litres: 0, weights: mix(30, 40, 22, 8), afford: 0, fits: 0 },
+];
+
+// pounds kept back from the start money for tyres when an advert is called affordable
+export const TYRE_RESERVE = 100;

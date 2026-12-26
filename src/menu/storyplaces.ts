@@ -4,7 +4,9 @@
 // the place: the same advert screens FLOGGER uses (menu/storyflogger.ts).
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
-import { showSell, showSite } from './storyflogger.ts';
+import { cheapestAt, showSell, showSite } from './storyflogger.ts';
+import { pounds } from './storystrip.ts';
+import { storyStore } from '../story/store.ts';
 import { SITE_LIST } from '../story/sitedata.ts';
 import { slotsOf } from '../story/market.ts';
 import type { Menu } from '../menu.ts';
@@ -37,10 +39,16 @@ function ensurePlacesStyle(): void {
   document.head.appendChild(style);
 }
 
-/** One place's row: its sign, its name and its line; greyed with a reason when it has no stock. */
-function addPlaceRow(menu: Menu, panel: HTMLElement, site: Site, open: () => void): void {
+/** What a place is to the player now: its cheapest car and whether the money reaches it. */
+interface Standing { site: Site; cheapest: number | null; canAfford: boolean }
+
+/** One place's row: its sign, its name and its line (and its cheapest car); greyed when no stock. */
+function addPlaceRow(menu: Menu, panel: HTMLElement, standing: Standing, open: () => void): void {
+  const { site, cheapest, canAfford } = standing;
   const hasStock = slotsOf(site) > 0;
-  const row = rowButton(menu, panel, site.name, site.flavour, open, 'cat',
+  const price = cheapest === null ? '' : '\nFROM ' + pounds(cheapest)
+    + (canAfford ? '' : ' · MORE THAN YOU HAVE');
+  const row = rowButton(menu, panel, site.name, site.flavour + price, open, 'cat',
     hasStock ? '' : 'NO NEW CARS');
   const sign = document.createElement('span');
   sign.className = 'psign';
@@ -61,10 +69,23 @@ export function showPlaces(menu: Menu, ways: HomeWays): void {
   addElement(panel, 'h2', 'BUY CARS');
   addElement(panel, 'div', 'PICK A PLACE. EVERY ADVERT HAS A TEST DRIVE.', 'sub');
   const back = () => showPlaces(menu, ways);
-  for (const [group, words] of GROUP_WORDS) {
+  const money = storyStore().save?.money ?? 0;
+  const standings: Standing[] = SITE_LIST.map((site) => {
+    const cheapest = cheapestAt(site.id);
+    return { site, cheapest, canAfford: cheapest !== null && cheapest <= money };
+  });
+  // (the places whose cheapest car your money reaches come first, a group with one before the rest)
+  const hasReach = (group: SiteGroup): boolean => standings.some((each) =>
+    each.site.group === group && each.canAfford);
+  const groups = [...GROUP_WORDS].sort((one, two) => Number(hasReach(two[0]))
+    - Number(hasReach(one[0])));
+  for (const [group, words] of groups) {
     addElement(panel, 'div', words, 'sub');
-    for (const site of SITE_LIST.filter((each) => each.group === group)) {
-      addPlaceRow(menu, panel, site, () => showSite(menu, { ways, site, leave: back }));
+    const rows = standings.filter((each) => each.site.group === group)
+      .sort((one, two) => Number(two.canAfford) - Number(one.canAfford));
+    for (const standing of rows) {
+      const site = standing.site;
+      addPlaceRow(menu, panel, standing, () => showSite(menu, { ways, site, leave: back }));
     }
   }
   rowButton(menu, panel, 'SELL YOUR CAR', 'BUYERS PAY LESS THAN AN ADVERT ASKS',

@@ -15,6 +15,8 @@ import { ROSTER } from '../cars.ts';
 import { LEVEL_MAX, LEVEL_MIN, STAT_NAMES, stockLevels } from '../carlevels.ts';
 import { FIX } from '../core/fixes.ts';
 import { NEW_PRICES, SITES } from './sitedata.ts';
+import { fitsOpenAtStep, leanCars, leanOf, roleOf } from './careerlean.ts';
+import type { Career, SlotRole } from './careerlean.ts';
 import type { Site } from './sitedata.ts';
 import { moveMoney } from './bank.ts';
 import type { CarLevels } from '../carlevels.ts';
@@ -221,9 +223,22 @@ function priceFor(site: Site, carId: string, condition: ConditionId, levels: Car
 /** The words on a new car's advert. */
 const NEW_TITLES = ['BRAND NEW', 'ZERO MILES', 'STRAIGHT FROM THE FACTORY', 'FULL MAKER WARRANTY'];
 
-/** The advert's key: 'slot.number', with the site before it for every site but Flogger. */
-const keyOf = (site: Site, slot: number, number: number): string =>
-  (site.id === 'flogger' ? '' : site.id + ':') + slot + '.' + number;
+/**
+ * The advert's key: 'slot.number', with the site before it for every site but Flogger, and the
+ * career step ('s1~') for a place that leans to your career (its adverts are drawn for that step).
+ */
+const keyOf = (site: Site, slot: number, number: number, career?: Career): string =>
+  (site.id === 'flogger' && !career ? '' : site.id + ':') + (career ? 's' + career.step + '~'
+    : '') + slot + '.' + number;
+
+/**
+ * The career a place draws its adverts for: FLOGGER and the cheap dealers follow it while the
+ * step's lean has a ceiling; from the open step on (and everywhere else) none, the place is drawn
+ * as it always was.
+ */
+const careerFor = (site: Site, career?: Career): Career | undefined => (career
+  && (site.group === 'flogger' || site.group === 'cheap')
+  && leanOf(career.step).ceiling !== Infinity ? career : undefined);
 
 /** The order of conditions, worst first (a fib moves up it). */
 const CONDITION_ORDER: ConditionId[] = ['tired', 'fair', 'good', 'tidy'];
@@ -266,17 +281,91 @@ function drawNewListing(site: Site, seed: number, slot: number, number: number):
     fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN', isNew: true };
 }
 
+/** One candidate advert of a lean slot: a car, its condition, levels, claim and price. */
+interface Candidate { carId: string; condition: ConditionId; levels: CarLevels; price: number;
+  claim?: Listing['claim']; priceRoll: number }
+
+// the most tries at a slot's candidate before its sure car is taken (a guard; MEASURED in the check)
+const LEAN_TRIES = 16;
+
+/** A condition drawn from a mix of weights. */
+function conditionFrom(weights: Record<ConditionId, number>, roll: number): ConditionId {
+  const total = Object.values(weights).reduce((sum, weight) => sum + weight, 0);
+  let weighted = roll * total, condition: ConditionId = 'tired';
+  for (const each of Object.keys(weights) as ConditionId[]) {
+    weighted -= weights[each];
+    if (weighted < 0) {
+      condition = each;
+      break;
+    }
+  }
+  return condition;
+}
+
+/** One try at a lean slot's car: its condition (the step's mix), levels, claim and asked price. */
+function candidateOf(site: Site, cars: string[], weights: Record<ConditionId, number>,
+  role: SlotRole, roll: () => number): Candidate {
+  const carId = pick(cars, roll()), condition = conditionFrom(weights, roll());
+  // (a car that must fit an event is not fitted with parts: its levels stay at the car's own)
+  const levels = levelsFor(role === 'fits' ? { ...site, modChance: 0 } : site, carId, condition,
+    roll, false);
+  const priceRoll = roll();
+  const claim = site.fibChance ? fibFor(site, carId, { condition, levels }, roll) : undefined;
+  const shown = claim ?? { condition, levels };
+  return { carId, condition, levels, claim, priceRoll,
+    price: priceFor(site, carId, shown.condition, shown.levels, priceRoll) };
+}
+
+/** Whether a candidate keeps its slot's promise: affordable, and for 'fits' fitting an open event. */
+const keepsRole = (one: Candidate, role: SlotRole, career: Career): boolean => role === 'plain'
+  || (one.price <= career.budget && (role === 'afford'
+    || fitsOpenAtStep(career.step, one.carId, one.levels)));
+
+/**
+ * One advert of a place that leans to your career: its slot's role says what it must be (a car
+ * you could nearly afford, one that also fits an open event, or the step's lean). The tries use
+ * the slot's own draws; a slot that finds nothing takes its cheapest sure car, tired, as it stands.
+ */
+function drawLeanListing(site: Site, seed: number, slot: number, number: number,
+  career: Career): Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
+  const roll = lcg(seedOf(seed, slot, number)), lean = leanOf(career.step);
+  const role = roleOf(slotsOf(site), slot, career.step);
+  const floor = CONDITION_SPEC.tired.price[0] * (site.markup ?? 1);
+  const base = poolOf(site).road;
+  const wide = role === 'plain' && roll() < lean.stray;
+  const cars = wide ? base : leanCars(site.id, base, career, role, floor);
+  let chosen: Candidate | null = null;
+  for (let attempt = 0; attempt < LEAN_TRIES && !chosen && cars.length; attempt++) {
+    const one = candidateOf(site, cars, wide ? site.weights : lean.weights, role, roll);
+    if (keepsRole(one, role, career)) chosen = one;
+  }
+  if (!chosen) {
+    const carId = cars[0] ?? base[0], levels = { ...stockLevels(carId)! };
+    levels.quality = Math.max(LEVEL_MIN, levels.quality + CONDITION_SPEC.tired.quality[0]);
+    chosen = { carId, condition: 'tired', levels, priceRoll: 0,
+      price: priceFor(site, carId, 'tired', levels, 0) };
+  }
+  const [minHours, maxHours] = site.lifeHours, shown = chosen.claim ?? chosen;
+  return { key: keyOf(site, slot, number, career), site: site.id, carId: chosen.carId,
+    condition: chosen.condition, price: chosen.price, levels: chosen.levels,
+    title: pick(TITLES[shown.condition], roll()), seller: pick(SELLERS, roll()),
+    lifeS: (minHours + (maxHours - minHours) * roll()) * HOUR_S,
+    fate: roll() < 0.7 ? 'SOLD' : 'TAKEN DOWN', ...(chosen.claim ? { claim: chosen.claim } : {}) };
+}
+
 /**
  * One advert of a slot, from its seed (everything but its time).
  * @param site the site
  * @param seed the market's seed
  * @param slot the slot, 0 up
  * @param number which advert of the slot, 0 up
+ * @param career the player's career, for a place that leans to it
  * @returns the advert without its times
  */
-function drawListing(site: Site, seed: number, slot: number, number: number):
+function drawListing(site: Site, seed: number, slot: number, number: number, career?: Career):
   Omit<Listing, 'startS' | 'endS'> & { lifeS: number } {
   if (site.isNew) return drawNewListing(site, seed, slot, number);
+  if (career) return drawLeanListing(site, seed, slot, number, career);
   const roll = lcg(seedOf(seed, slot, number)), lists = poolOf(site);
   const isRace = roll() < site.oddRaceChance && lists.race.length > 0;
   const carId = pick(isRace ? lists.race : lists.road, roll());
@@ -321,8 +410,8 @@ interface Chain { seed: number; bought: readonly string[]; starts: number[] }
 const CHAINS = new Map<string, Chain>();
 
 /** A slot's chain, a new one when the seed or what was bought has changed. */
-function chainOf(site: Site, market: MarketState, slot: number): Chain {
-  const name = site.id + '.' + slot;
+function chainOf(site: Site, market: MarketState, slot: number, career?: Career): Chain {
+  const name = site.id + '.' + slot + (career ? '@' + career.step + '.' + career.budget : '');
   let chain = CHAINS.get(name);
   if (!chain || chain.seed !== market.seed || chain.bought !== market.bought) {
     // (each slot starts part-way through its first advert, so the slots do not all end together)
@@ -334,9 +423,10 @@ function chainOf(site: Site, market: MarketState, slot: number): Chain {
 }
 
 /** One advert of a chain whose start is known; the next one's start joins the chain. */
-function advertOf(site: Site, market: MarketState, slot: number, number: number): Listing {
-  const { starts } = chainOf(site, market, slot), startS = starts[number];
-  const drawn = drawListing(site, market.seed, slot, number);
+function advertOf(site: Site, market: MarketState, slot: number, number: number,
+  career?: Career): Listing {
+  const { starts } = chainOf(site, market, slot, career), startS = starts[number];
+  const drawn = drawListing(site, market.seed, slot, number, career);
   let endS = starts[number + 1];
   if (endS === undefined) {
     const soldAt = boughtAtOf(market, drawn.key);
@@ -348,14 +438,15 @@ function advertOf(site: Site, market: MarketState, slot: number, number: number)
 }
 
 /** The advert up in a slot at a time. */
-function advertAt(site: Site, market: MarketState, slot: number, nowS: number): Listing {
-  const { starts } = chainOf(site, market, slot);
+function advertAt(site: Site, market: MarketState, slot: number, nowS: number,
+  career?: Career): Listing {
+  const { starts } = chainOf(site, market, slot, career);
   while (starts[starts.length - 1] <= nowS && starts.length < MAX_WALK) {
-    advertOf(site, market, slot, starts.length - 1);
+    advertOf(site, market, slot, starts.length - 1, career);
   }
   let number = starts.length - 1;
   while (number > 0 && starts[number] > nowS) number--;
-  return advertOf(site, market, slot, number);
+  return advertOf(site, market, slot, number, career);
 }
 
 /**
@@ -363,12 +454,15 @@ function advertAt(site: Site, market: MarketState, slot: number, nowS: number): 
  * @param siteId the site's id
  * @param market the market state
  * @param nowS seconds since 1970 now
+ * @param career the player's career (none: the place is drawn as it always was); only FLOGGER and
+ *   the cheap dealers follow it
  * @returns the adverts, by slot
  */
-export function listingsAt(siteId: string, market: MarketState, nowS: number): Listing[] {
-  const site = SITES[siteId];
+export function listingsAt(siteId: string, market: MarketState, nowS: number,
+  career?: Career): Listing[] {
+  const site = SITES[siteId], lean = careerFor(site, career);
   return Array.from({ length: slotsOf(site) }, (_unused, slot) =>
-    advertAt(site, market, slot, nowS));
+    advertAt(site, market, slot, nowS, lean));
 }
 
 /** @returns the id of the site a key belongs to ('site:slot.number'; plain keys are Flogger's) */
@@ -379,18 +473,24 @@ export const siteOfKey = (key: string): string => (key.includes(':') ? key.split
  * One advert by its key, wherever it is in its life (a saved advert that has ended shows as such).
  * @param siteId the site's id
  * @param market the market state
- * @param key 'slot.number' ('site:slot.number' for a site below Flogger)
+ * @param key 'slot.number' ('site:slot.number' for a site below Flogger, 'site:s1~slot.number'
+ *   for an advert drawn for a career step: it is found at that step, whatever step you are on)
+ * @param career the player's career (its budget serves a key of any step)
  * @returns the advert, or null when the key is not one of the site's
  */
-export function listingByKey(siteId: string, market: MarketState, key: string): Listing | null {
+export function listingByKey(siteId: string, market: MarketState, key: string,
+  career?: Career): Listing | null {
   const site = SITES[siteId];
   if (siteOfKey(key) !== siteId) return null;
-  const [slotText, numberText] = key.slice(key.indexOf(':') + 1).split('.');
+  const rest = key.slice(key.indexOf(':') + 1), stepped = /^s(\d+)~/.exec(rest);
+  if (stepped && !career) return null;
+  const lean = stepped && career ? { ...career, step: Number(stepped[1]) } : undefined;
+  const [slotText, numberText] = rest.replace(/^s\d+~/, '').split('.');
   const slot = Number(slotText), want = Number(numberText);
   if (!(slot >= 0 && slot < slotsOf(site) && want >= 0 && want < MAX_WALK)) return null;
-  const { starts } = chainOf(site, market, slot);
-  while (starts.length <= want) advertOf(site, market, slot, starts.length - 1);
-  const found = advertOf(site, market, slot, want);
+  const { starts } = chainOf(site, market, slot, lean);
+  while (starts.length <= want) advertOf(site, market, slot, starts.length - 1, lean);
+  const found = advertOf(site, market, slot, want, lean);
   return found.key === key ? found : null;
 }
 

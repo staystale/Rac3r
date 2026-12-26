@@ -200,7 +200,7 @@ function addSuits(facts: HTMLElement, listing: Listing): void {
   const save = storyStore().save;
   if (!FIX.buycars || !save) return;
   const event = openEventFor(listing.carId, shownOf(listing).levels, save.licences, save.rep);
-  if (event) addElement(facts, 'span', 'SUITS: ' + event.name.toUpperCase(), 'ffit');
+  if (event) addElement(facts, 'span', 'FITS: ' + event.name.toUpperCase(), 'ffit');
 }
 
 // px: how far a card is dragged sideways to count as a swipe, and how long it flies off for (ms)

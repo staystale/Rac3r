@@ -12,7 +12,9 @@ import { SITES, SITE_LIST, NEW_PRICES } from '../src/story/sitedata.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
 import { CAR_CLASSES } from '../src/carclass.ts';
 import { ROSTER } from '../src/cars.ts';
-import { stockLevels } from '../src/carlevels.ts';
+import { engineLitresOf, stockLevels } from '../src/carlevels.ts';
+import { careerOf, fitsOpenAtStep, leanOf, roleOf, stepOf } from '../src/story/careerlean.ts';
+import { LADDER } from '../src/story/eventladder.ts';
 
 let failed = 0;
 const check = (name, ok) => {
@@ -173,6 +175,66 @@ check('listingByKey finds a place\'s advert by its key', JSON.stringify(M.listin
   'pistons', market, NOW)[4]));
 check('time left counts days for a dealer\'s long adverts', /^\dD \d+H LEFT$/.test(
   M.timeLeftText({ endS: NOW + 80 * 3600, fate: 'SOLD' }, NOW)));
+
+// THE CAREER LEAN: steps 0-2, five difficulties, a few seeds and times
+const DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'];
+let affordOk = true, fitsOk = true, litresOk = true, ceilingOk = true, sameOk = true;
+let keysOk = true, savedOk = true;
+const examples = {};
+for (const step of [0, 1, 2]) {
+  const lean = leanOf(step);
+  for (const diff of DIFFS) {
+    const career = careerOf(S.newSave(diff, []));
+    career.step = step;
+    for (const site of ['flogger', 'dave', 'ron', 'dally']) {
+      const slots = M.slotsOf(SITES[site]);
+      const wantAfford = Math.ceil(slots * lean.afford), wantFits = Math.ceil(slots * lean.fits);
+      for (const mk of MARKETS) for (const time of TIMES) {
+        const list = M.listingsAt(site, mk, time, career);
+        const cheap = list.filter((each) => each.price <= career.budget);
+        const fitting = cheap.filter((each) => fitsOpenAtStep(step, each.carId, each.levels));
+        if (cheap.length < wantAfford) affordOk = false;
+        if (fitting.length < wantFits) fitsOk = false;
+        if (JSON.stringify(list) !== JSON.stringify(M.listingsAt(site, { ...mk, bought: [] },
+          time, career))) sameOk = false;
+        for (const each of list) {
+          const role = roleOf(slots, Number(each.key.split('~')[1].split('.')[0]), step);
+          const used = CAR_VALUES[each.carId].used, litres = engineLitresOf(each.carId);
+          if (role !== 'plain' && lean.litres && litres > lean.litres) litresOk = false;
+          if (role === 'plain' && !lean.stray && used > lean.ceiling) ceilingOk = false;
+          if (role === 'plain' && !lean.stray && lean.litres && litres > lean.litres) {
+            litresOk = false;
+          }
+          if (!each.key.includes(':s' + step + '~')) keysOk = false;
+        }
+        if (site === 'flogger' && diff === 'game' && mk === MARKETS[0] && time === TIMES[0]) {
+          examples[step] = list.map((each) => each.carId + ' £' + each.price + ' '
+            + each.condition + (cheap.includes(each) ? ' *' : '')
+            + (fitting.includes(each) ? ' fits' : ''));
+        }
+      }
+    }
+    // a saved advert stays when the step goes up
+    const step0 = { ...career, step: 0 };
+    const mkt = MARKETS[1], was = M.listingsAt('flogger', mkt, NOW, step0)[1];
+    const later = M.listingByKey('flogger', mkt, was.key, { ...career, step: 2 });
+    if (!later || JSON.stringify(later) !== JSON.stringify(was)) savedOk = false;
+  }
+}
+check('lean: at least the share of a place\'s adverts cost no more than the start money less tyres'
+  + ' (step 0: 4 of Flogger\'s 8; 3 of 6 at a cheap dealer; 5 difficulties)', affordOk);
+check('lean: and the first of them fit an open event (step 0: 3 of Flogger\'s 8)', fitsOk);
+check('lean: engine sizes and ceilings kept to the step', litresOk && ceilingOk);
+check('lean: same seed, time and step: same adverts; the keys name the step', sameOk && keysOk);
+check('lean: a saved advert is the same advert at the next step', savedOk);
+const open = LADDER.length - 1;
+check('lean: the open step is drawn as the place always was', JSON.stringify(M.listingsAt(
+  'flogger', MARKETS[0], NOW, { step: open, budget: 800 })) === JSON.stringify(M.listingsAt(
+  'flogger', MARKETS[0], NOW)));
+check('lean: a rep is a step by the ladder', stepOf(0) === 0 && stepOf(LADDER[1].rep) === 1
+  && stepOf(LADDER[LADDER.length - 1].rep + 50) === open);
+for (const step of [0, 1, 2]) console.log('Flogger, step ' + step + ' (game, * = affordable):\n  '
+  + examples[step].join('\n  '));
 
 // THE TABLE
 console.log('\nplace                         cars  adverts  price spread (the adverts met)');

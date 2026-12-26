@@ -1,7 +1,8 @@
-// story/suitsevent.ts - DOES A CAR SUIT AN EVENT YOU HAVE OPEN? (?buycars): the advert card names
-// the best open event the car, at the levels the advert shows, can enter. Data only, no DOM: it
+// story/suitsevent.ts - DOES A CAR FIT AN EVENT YOU HAVE OPEN? (?buycars): the advert card names
+// the best open event the car, at the levels the advert shows, can enter (open: the rep is there
+// and the licence is the driving one, or one you hold - the first car is bought before the test). Data only, no DOM: it
 // reads the events table (story/events.ts) and nothing else, so no second rule of entry exists.
-import { EVENTS, fitsEvent, lockReasonOf } from './events.ts';
+import { EVENTS, fitsEvent } from './events.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { StoryEvent } from './events.ts';
 
@@ -18,7 +19,9 @@ export function openEventFor(carId: string, levels: CarLevels, licences: readonl
   rep: number): StoryEvent | null {
   let best: StoryEvent | null = null;
   for (const event of EVENTS) {
-    if (lockReasonOf(event, licences, rep) || !fitsEvent(event, carId, levels)) continue;
+    const isOpen = !event.coming && rep >= event.rep
+      && (event.licence === 'driving' || licences.includes(event.licence));
+    if (!isOpen || !fitsEvent(event, carId, levels)) continue;
     if (!best || event.rep > best.rep) best = event;
   }
   return best;

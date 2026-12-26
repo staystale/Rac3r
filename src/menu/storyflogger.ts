@@ -19,6 +19,8 @@ import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, conditionWord, listingByKey, listingsAt, marketOf,
   siteOfKey, slotsOf, timeLeftText } from '../story/market.ts';
+import { careerOf } from '../story/careerlean.ts';
+import type { Career } from '../story/careerlean.ts';
 import type { Site } from '../story/market.ts';
 import { ROSTER } from '../cars.ts';
 import { offerFor, roundOffer, sellCar } from '../story/sell.ts';
@@ -56,6 +58,10 @@ const saveOf = (): StorySave => storyStore().save!;
 /** @returns seconds since 1970 now (real time: the adverts' shelf life is real hours) */
 const nowSeconds = (): number => Date.now() / 1000;
 
+/** @returns the player's career for the places that follow it (?buycars; else none) */
+export const careerNow = (): Career | undefined => (FIX.buycars ? careerOf(saveOf())
+  : undefined);
+
 /** The market of the save, made on the first visit (and kept). */
 function marketNow(): MarketState {
   const save = saveOf(), isNew = !save.market;
@@ -85,6 +91,17 @@ const floggerPane = (menu: Menu, words: string): HTMLElement =>
 const roadName = (carId: string): string => ROSTER.find((row) => row.id === carId)?.name ?? carId;
 
 /**
+ * The cheapest advert a place has up now.
+ * @param siteId the place
+ * @returns pounds, or null when the place has nothing up
+ */
+export function cheapestAt(siteId: string): number | null {
+  const prices = listingsAt(siteId, marketNow(), nowSeconds(), careerNow())
+    .map((listing) => listing.price);
+  return prices.length ? Math.min(...prices) : null;
+}
+
+/**
  * FLOGGER: the stack of adverts not yet passed or saved, one card at a time.
  * @param menu the menu context
  * @param ways where HOME goes
@@ -105,7 +122,7 @@ const savedOf = (market: MarketState, site: Site): string[] =>
 export function showSite(menu: Menu, visit: Visit): void {
   const { ways, site } = visit, market = marketNow(), nowS = nowSeconds();
   const saved = savedOf(market, site);
-  const fresh = listingsAt(site.id, market, nowS).filter((listing) =>
+  const fresh = listingsAt(site.id, market, nowS, careerNow()).filter((listing) =>
     !passed.has(listing.key) && !market.saved.includes(listing.key));
   const panel = sitePane(menu, site, fresh.length + ' NEW · ' + saved.length + ' SAVED');
   const buttons = addElement(panel, 'div', '', 'fbtns');
@@ -181,7 +198,8 @@ const savedNote = (listing: Listing, nowS: number): string => pounds(listing.pri
 function showSaved(menu: Menu, visit: Visit): void {
   const market = marketNow(), nowS = nowSeconds();
   const panel = sitePane(menu, visit.site, 'SAVED ADVERTS');
-  const items = savedOf(market, visit.site).map((key) => listingByKey(visit.site.id, market, key))
+  const items = savedOf(market, visit.site).map((key) => listingByKey(visit.site.id, market, key,
+    careerNow()))
     .filter((listing): listing is Listing => !!listing);
   if (!items.length) addElement(panel, 'div', 'NOTHING SAVED YET. SWIPE AN ADVERT RIGHT, OR PRESS '
     + 'SAVE.', 'fnote');
