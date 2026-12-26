@@ -23,7 +23,9 @@ const mixSpec = (mix, count) => [mix.base, ...mix.extra.map(([kind, many]) => ki
   + Math.min(many, count))].join(';');
 const isStage = (event, venue) => event.kind === 'hill' || event.kind === 'rally'
   || !!LEVELS.find((level) => level.id === venue)?.stage;
-const cells = events.flatMap((event) => [...new Set(event.venues)].map((venue) => ({ event, venue })));
+let cells = events.flatMap((event) => [...new Set(event.venues)].map((venue) => ({ event, venue })));
+// ONEVENUE=1: one cell per venue (the first event that uses it)
+if (process.env.ONEVENUE) cells = cells.filter((cell, order) => cells.findIndex((other) => other.venue === cell.venue) === order);
 const run = (cell) => new Promise((resolve) => {
   const { event, venue } = cell, count = event.rivals + 1, car = medianCar(event);
   const seed = String(dealSeedOf(event.id, 0, event.venues.indexOf(venue)));
