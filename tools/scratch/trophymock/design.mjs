@@ -1157,14 +1157,42 @@ export function smallDiamondBase() {
   });
   return base.rows();
 }
+// the small sheep: a faceted cloud fleece (cut into little irregular triangles), a gold head in
+// front and four gold legs, about 34 x 26
+function sheepSmall(glass) {
+  const wool = new Grid(48, 56);
+  for (let k = 0; k < 8; k++) { const ang = (k / 8) * Math.PI * 2 + 0.2; gem2(wool, 'm', inDisc(19 + Math.cos(ang) * 10, 37 + Math.sin(ang) * 5.5, 4.6)); }
+  gem2(wool, 'm', (x, y) => ((x + 0.5 - 19) / 11) ** 2 + ((y + 0.5 - 37) / 6) ** 2 <= 1);
+  const px = (i, j) => [5 + i * 5 + ((i * 7 + j * 3) % 3) - 1, 29 + j * 5 + ((i * 5 + j * 11) % 3) - 1];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) {
+    const p00 = px(i, j), p10 = px(i + 1, j), p11 = px(i + 1, j + 1), p01 = px(i, j + 1);
+    const tris = (i + j) % 2 ? [[p00, p10, p01], [p10, p11, p01]] : [[p00, p10, p11], [p00, p11, p01]];
+    tris.forEach((tri, k) => {
+      const my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+      const part = new Grid(48, 56);
+      polyFill(part, tri, GLASS_TONES[Math.min(7, Math.max(0, Math.round((my - 29) / 15 * 5) + (k ? 1 : 0) + ((i + j) % 3)))]);
+      const edge = new Grid(48, 56);
+      for (let e = 0; e < 3; e++) line(edge, tri[e][0], tri[e][1], tri[(e + 1) % 3][0], tri[(e + 1) % 3][1], 'E');
+      for (let y = 0; y < 56; y++) for (let x = 0; x < 48; x++) {
+        if (wool.get(x, y) === ' ') continue;
+        if (edge.get(x, y) !== ' ') glass.set(x, y, 'E'); else if (part.get(x, y) !== ' ') glass.set(x, y, part.get(x, y));
+      }
+    });
+  }
+  for (let y = 0; y < 56; y++) for (let x = 0; x < 48; x++) {
+    if (wool.get(x, y) === ' ') continue;
+    if (wool.get(x - 1, y) === ' ' || wool.get(x, y - 1) === ' ' || wool.get(x + 1, y) === ' ' || wool.get(x, y + 1) === ' ') glass.set(x, y, 'W');
+  }
+  for (const [x, tone] of [[11, 'd'], [17, 'd'], [9, 'm'], [22, 'm']]) layer(glass, (t) => { t.rect(x, 41, 2, 8, tone); t.rect(x, 48, 2, 1, 'k'); });
+  layer(glass, (t) => { ell(t, 34, 41, 3.6, 3, 'm'); t.rect(35, 41, 6, 3, 'm'); ell(t, 31, 38, 1.2, 2, 'd'); t.set(35, 40, 'k'); t.set(32, 36, 'u'); });
+}
 export function smallDiamond(id) {
   const S = SMALL_SIZE, spec = SMALL[id], inside = new Grid(S.w, S.h), glass = new Grid(S.w, S.h);
   noNumber = true;
   const nat = new Grid(40, 40);
   const kind = spec.piece ? spec.piece : EVENT_PIECE[id];
   if (spec.bare) {
-    for (const x of [-7, -2, 3, 7]) nat.rect(20 + x, 24, 2, 6, 'N');
-    ell(nat, 32, 19, 3.4, 4, 'N'); nat.rect(34, 15, 2, 3, 'N'); nat.set(33, 18, 'w');
+    // (the sheep is drawn whole below)
   } else if (spec.platter) {
     spans(nat, 20, 15, [22, 24, 8, 8, 12]); shade(nat, true);
   } else if (spec.cup) {
@@ -1185,8 +1213,11 @@ export function smallDiamond(id) {
   }
   const dy = 20 + (spec.car ? 9 : spec.platter ? 10 : spec.wings ? 6 : 0);
   layer(inside, (t) => { for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) if (nat.get(x, y) !== ' ') t.set(x + 4, y + dy, nat.get(x, y)); });
-  if (spec.cup) layer(inside, (t) => { t.rect(20, 14, 8, 4, 'm'); t.rect(22, 12, 4, 2, 'I'); t.set(21, 18, 'k'); t.set(27, 18, 'k'); });
-  gemSimple(glass, spec.gem[0], spec.gem[1], spec.gem[2]);
+  if (spec.cup) {
+    // a tiny side-on gold car, 9 x 5, on the gem's table
+    layer(inside, (t) => ['..mmmm...', '.mIIImm..', 'mmmmmmmmm', 'mmmmmmmmm', '.kk...kk.'].forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') t.set(20 + i, 15 + j, c); })));
+  }
+  if (spec.bare) sheepSmall(glass); else gemSimple(glass, spec.gem[0], spec.gem[1], spec.gem[2]);
   for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
     if (inside.get(x, y) !== ' ' && HEAVY[glass.get(x, y)]) glass.set(x, y, HEAVY[glass.get(x, y)]);
   }

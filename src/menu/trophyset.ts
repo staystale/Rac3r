@@ -257,3 +257,15 @@ HTMLCanvasElement | undefined {
   const layers = [base, artRows('dis.' + eventId + '*'), glass];
   return buildCanvas(layers, 1, scale, { isDim: false, glints: true, isBig: false });
 }
+
+/**
+ * The little gem that stands for a won diamond beside YOUR BEST.
+ * @param isLit shown bright
+ * @param scale screen pixels to an art pixel
+ * @returns the canvas (none without art)
+ */
+export function makeGemIcon(isLit: boolean, scale: number): HTMLCanvasElement | undefined {
+  const rows = artRows(isLit ? 'gem.lit' : 'gem.dim');
+  return rows.length ? buildCanvas([rows], 1, scale, { isDim: false, glints: false, isBig: false })
+    : undefined;
+}

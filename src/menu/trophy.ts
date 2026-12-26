@@ -1,10 +1,12 @@
 // menu/trophy.ts - THE CUP ON A STORY EVENT (?storyevents): a podium finish shows as a small pixel
 // cup, gold, silver or bronze, on the event's row and card. Drawn here, one art pixel at a time.
 // With ?trophyset the event's own trophy replaces it (menu/trophyset.ts): the small cup with its
-// number beside YOUR BEST, the event's big trophy on its row and in its card's header.
+// number beside YOUR BEST (the small gem when the diamond is the best), the event's big trophy on
+// its row.
 import { FIX } from '../core/fixes.ts';
-import { addElement } from './widgets.ts';
-import { artKeyFor, makeTrophyCanvas } from './trophyset.ts';
+import { artKeyFor, makeGemIcon, makeTrophyCanvas } from './trophyset.ts';
+import { diamondKeyOf } from '../story/diamond.ts';
+import { storyStore } from '../story/store.ts';
 import type { StoryEvent } from '../story/events.ts';
 
 // the cup, a letter a pixel: k the outline, m the metal, h its light side, d its dark side,
@@ -71,38 +73,13 @@ export function addEventTrophy(parent: HTMLElement, place: number, event: StoryE
     addTrophy(parent, place, form === 'cup' ? 2 : 4);
     return;
   }
-  if (place < 1 || place > 3) return;
+  const isDiamond = form === 'cup' && !!storyStore().save?.diamonds?.includes(diamondKeyOf(event));
+  if (!isDiamond && (place < 1 || place > 3)) return;
   const key = form === 'cup' ? 'cup.' + place : artKeyFor(event.id, event.kind, place);
-  const canvas = makeTrophyCanvas(key, place, SET_SCALE);
+  const canvas = isDiamond ? makeGemIcon(true, SET_SCALE) : makeTrophyCanvas(key, place, SET_SCALE);
   if (!canvas) return;
   canvas.style.marginLeft = '8px';
   canvas.style.display = 'inline-block';
   canvas.style.verticalAlign = 'middle';
   parent.appendChild(canvas);
-}
-
-/**
- * The top of an event's card: its name and mood line, and with ?trophyset the event's big trophy
- * at the title's right once the player has a podium there. A short wide screen has no room for it.
- * @param panel the card's pane
- * @param event the event
- * @param place the best finish, 1-based (0 = none)
- * @param hasRoom the screen is tall enough for the trophy
- */
-export function addCardHeader(panel: HTMLElement, event: StoryEvent, place: number,
-  hasRoom: boolean): void {
-  const canvas = FIX.trophyset && hasRoom && place >= 1 && place <= 3
-    ? makeTrophyCanvas(artKeyFor(event.id, event.kind, place), place, SET_SCALE) : undefined;
-  if (!canvas) {
-    addElement(panel, 'h2', event.name);
-    addElement(panel, 'div', event.mood, 'sub');
-    return;
-  }
-  const head = addElement(panel, 'div', '');
-  head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px';
-  const words = addElement(head, 'div', '');
-  words.style.minWidth = '0';
-  addElement(words, 'h2', event.name);
-  addElement(words, 'div', event.mood, 'sub');
-  head.appendChild(canvas);
 }

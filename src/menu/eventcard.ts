@@ -10,7 +10,7 @@ import { addFact, addGoRow, carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pane } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
-import { addCardHeader, addEventTrophy } from './trophy.ts';
+import { addEventTrophy } from './trophy.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { isLocked } from '../story/runcosts.ts';
@@ -316,8 +316,8 @@ export function showSeriesCard(menu: Menu, event: StoryEvent, back: () => void,
   isMore = false): void {
   const save = storyStore().save, car = carToDrive(), compact = isCompactMenu();
   const panel = pane(menu, true);
-  const oldRecord = save ? recordOf(save, event.id) : undefined;
-  addCardHeader(panel, event, oldRecord ? finishesOf(oldRecord, event).top : 0, !compact);
+  addElement(panel, 'h2', event.name);
+  addElement(panel, 'div', event.mood, 'sub');
   if (!save) {
     addButton(menu, panel, '◀ BACK', back);
     return;
