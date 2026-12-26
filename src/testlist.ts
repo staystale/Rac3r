@@ -105,6 +105,14 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'A line across the fields, a jump, a freeze, a fade or blur, trees or hedges popping '
       + 'in, your home or the track arriving half drawn, the menu taking a tap on the way, '
       + 'anything different without the switch.' },
+  { id: 'flysharp', added: '2026-12-26', name: 'A sharper Story fly-in (?flysharp=1)',
+    where: 'Test link + the flyfields switches + &flysharp=1: STORY, then MAIN MENU from home',
+    try: 'The same fly as before. Watch the first and last second (the camera nearest the ground): '
+      + 'the ground should stay as fine as the picture you land on, and the whole trip should '
+      + 'move evenly with no slowing down and speeding up.',
+    wrong: 'Soft or blocky ground just before the live ground comes in, a step in the picture '
+      + 'when it does, a line across the ground, a longer trip, a freeze, a slow-motion moment, '
+      + 'anything different without the switch.' },
   { id: 'customlock', added: '2026-12-24', name: 'Looks you upgrade to (?customlock=1)',
     where: 'Story link + &customlock=1 (and &stickers=1): GARAGE; FLOGGER adverts',
     try: 'PAINT and STICKERS read NEEDS BODY 4 on a stock car; one BODY upgrade opens both. '
