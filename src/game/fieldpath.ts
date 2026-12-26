@@ -32,6 +32,22 @@ const letGo = (job: OverviewJob): void => {
   job.pictures[0].overview.c.width = 0;
 };
 
+/**
+ * Links the finished sheets one under the other, for the live frames.
+ * @param sheets the sheets
+ * @returns the top one (null: none is finished)
+ */
+function linkSheets(sheets: Map<number, OverviewJob>): Overview | null {
+  let chain: Overview | null = null;
+  for (const job of sheets.values()) {
+    if (!job.isDone) continue;
+    const sheet = job.pictures[0].overview;
+    sheet.under = chain ?? undefined;
+    chain = sheet;
+  }
+  return chain;
+}
+
 /** @returns the memory a sheet's picture takes, MB */
 const megabytesOf = (job: OverviewJob): number => {
   const { width, height } = job.pictures[0].overview.c;
@@ -58,15 +74,8 @@ export function createFieldPath(view: FlyView, size: StripSize, way: number) {
     if (leg.land) withLand(leg.land, paint);
     else paint();
   };
-  /** Links the finished sheets one under the other, for the live frames. */
   const relink = () => {
-    chain = null;
-    for (const job of sheets.values()) {
-      if (!job.isDone) continue;
-      const sheet = job.pictures[0].overview;
-      sheet.under = chain ?? undefined;
-      chain = sheet;
-    }
+    chain = linkSheets(sheets);
   };
   return {
     placeAt,
