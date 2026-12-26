@@ -10,7 +10,8 @@ import type { Level } from "../types.ts";
 // the Hairpin, through the 100R to past the Coca-Cola corner, all driven the reverse of the
 // racing way (READ, the course as a fan wiki gives it: "starts from the 300R section, slide
 // through the hairpin, then through 100R and ends past the Coca Cola curve"). The road is
-// OpenStreetMap's, its heights SRTM (venues/fujidrift.ts, tools/venues/fujidrift.json by tools/osmvenue.mjs) at 1/2
+// OpenStreetMap's, its heights SRTM (venues/fujidrift.ts, tools/venues/fujidrift.json by
+// tools/osmvenue.mjs) at 1/2
 // of real length with the 15 m road; the rest of the circuit stands closed off beside it. The
 // lap closes with a RETURN ROAD laid by hand through the infield (the map has none from the
 // Coca-Cola corner back to the 300R); the line stands on it, so the run starts with the road's
@@ -33,7 +34,8 @@ export const FUDJI_SPEC: VenueSpec = {
   // the line on the return road, 180 m of lap before the 300R
   start: [-215, 350],
   // real m (scaled with the map): SRTM 30 m heights of the lap fitted as 9 humps and dips (rms
-  // 2 m on the lap, which spans 37 m; a small hump on the hand-laid return road left out: the return road falls from the infield's plateau to the
+  // 2 m on the lap, which spans 37 m; a small hump on the hand-laid return road left out: the
+  // return road falls from the infield's plateau to the
   // 300R, the route climbs to Dunlop, falls to the 100R's foot and climbs past Coca-Cola)
   hills: [
     { kind: 'hump', x: -7, y: 72, r: 600, h: 32.8 },
