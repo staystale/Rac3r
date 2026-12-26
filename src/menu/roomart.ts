@@ -35,7 +35,7 @@ export interface RoomLook {
 
 // the letters of the small pictures; '.' is nothing
 const INK: Record<string, string> = {
-  k: '#1a1218', d: '#3a3038', g: '#7a7f88', G: '#b0b6c0', w: '#f6eee6', p: '#d8ccb8',
+  k: '#1a1218', d: '#3a3038', g: '#7a7f88', G: '#b0b6c0', w: '#f6eee6', p: '#d8ccb8', h: '#f2e6a0',
   y: '#c9a82a', Y: '#ffe680', o: '#ff8a2a', r: '#a8302c', R: '#d8483c', b: '#2f6fb8',
   B: '#4a8fd8', n: '#6b4a32', N: '#8a6244', s: '#58a8d8', e: '#3e8a46', E: '#6cc066',
   q: '#e8e4da', Q: '#c4bfb2', c: '#222018', m: '#8a8da0', M: '#d6d8e0', f: '#4a4a54', F: '#6b6a74',
@@ -219,7 +219,7 @@ function markTile(ctx: CanvasRenderingContext2D, wall: RoomLook['wall']): void {
  * @param room the room
  * @returns the tile
  */
-function wallTile(room: RoomLook): HTMLCanvasElement {
+export function wallTile(room: RoomLook): HTMLCanvasElement {
   const tile = document.createElement('canvas');
   tile.width = tile.height = TILE;
   const ctx = tile.getContext('2d')!;
@@ -335,7 +335,7 @@ export function wallUrl(room: RoomLook): string {
 export const tileSizePx = (scale: number): number => TILE * scale;
 
 // the ticket's paper and its lines, the tiny digits of a count (3 wide, 5 high)
-const TICKET_ROWS = ['wwww', 'wkkw', 'wwww', 'wkkw', 'wrrw', 'wwww'];
+const TICKET_ROWS = ['kkkkk', 'khhhk', 'khkhk', 'khhhk', 'khrrk', 'khhhk', 'kkkkk'];
 const TINY: Record<string, string[]> = {
   '0': ['###', '#.#', '#.#', '#.#', '###'], '1': ['.#.', '##.', '.#.', '.#.', '###'],
   '2': ['##.', '..#', '.#.', '#..', '###'], '3': ['##.', '..#', '.#.', '..#', '##.'],
@@ -368,23 +368,23 @@ function drawTicket(ctx: CanvasRenderingContext2D, spot: { col: number; row: num
  */
 function drawHolder(ctx: CanvasRenderingContext2D, room: RoomLook,
   spot: { col: number; row: number }): void {
-  const hold = room.tickets.hold, left = spot.col - 7, top = spot.row - 2;
+  const hold = room.tickets.hold, left = spot.col - 9, top = spot.row - 3;
   if (hold === 'cork') {
     ctx.fillStyle = '#4a3020';
-    ctx.fillRect(left - 1, top - 1, 16, 12);
+    ctx.fillRect(left - 1, top - 1, 20, 13);
     ctx.fillStyle = '#b08050';
-    ctx.fillRect(left, top, 14, 10);
+    ctx.fillRect(left, top, 18, 11);
   } else if (hold === 'frame' || hold === 'gilt') {
     ctx.fillStyle = hold === 'gilt' ? '#ffc928' : '#c8ccd4';
-    ctx.fillRect(left - 1, top - 1, 16, 12);
+    ctx.fillRect(left - 1, top - 1, 20, 13);
     ctx.fillStyle = hold === 'gilt' ? '#f6eee6' : '#2a2a36';
-    ctx.fillRect(left + 1, top + 1, 12, 8);
+    ctx.fillRect(left + 1, top + 1, 16, 9);
   } else if (hold === 'nail') {
     ctx.fillStyle = '#1a1218';
     ctx.fillRect(spot.col, top - 2, 1, 2);
-    ctx.fillRect(left, top, 14, 1);
+    ctx.fillRect(left, top, 18, 1);
     ctx.fillStyle = '#c4a878';
-    ctx.fillRect(left, top + 1, 14, 9);
+    ctx.fillRect(left, top + 1, 18, 10);
   }
 }
 
@@ -398,22 +398,22 @@ function drawHolder(ctx: CanvasRenderingContext2D, room: RoomLook,
  */
 function paintTickets(ctx: CanvasRenderingContext2D, room: RoomLook, across: number,
   count: number): void {
-  const spot = { col: across, row: room.tickets.high + 4 };
+  const spot = { col: across, row: room.tickets.high + 6 };
   drawHolder(ctx, room, spot);
   const shown = Math.min(count, STACK_MAX), isTaped = room.tickets.hold === 'tape';
   for (let slip = 0; slip < shown; slip++) {
-    drawTicket(ctx, { col: spot.col - 3 + slip * 3 - (shown > 1 ? 3 : 0),
-      row: spot.row - 2 + (slip % 2) }, slip % 2 || isTaped ? 1 : 0);
-  }
-  if (isTaped && shown) {
-    ctx.fillStyle = '#e8e4da';
-    ctx.fillRect(spot.col - 5, spot.row - 3, 3, 1);
+    const col = spot.col - 7 + slip * 4 - (shown === 1 ? -4 : 0), row = spot.row - 4 + (slip % 2);
+    drawTicket(ctx, { col, row }, isTaped && slip % 2 ? 1 : 0);
+    if (isTaped) {
+      ctx.fillStyle = '#e8e4da';
+      ctx.fillRect(col + 1, row - 1, 3, 1);
+    }
   }
   if (count <= STACK_MAX) return;
   [...'+' + (count - STACK_MAX)].forEach((letter, index) => TINY[letter]?.forEach((line, row) =>
     [...line].forEach((cell, col) => {
       if (cell !== '#') return;
       ctx.fillStyle = '#ff5a4a';
-      ctx.fillRect(spot.col + 5 + index * 4 + col, spot.row + 1 + row, 1, 1);
+      ctx.fillRect(spot.col + 8 + index * 4 + col, spot.row - 2 + row, 1, 1);
     })));
 }
