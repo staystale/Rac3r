@@ -16,6 +16,7 @@ import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } f
   '../carlevels.ts';
 import { steerLockOf } from '../levelspec.ts';
 import { specAt } from '../seriesspec.ts';
+import { roadIdOf } from '../raceversions.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
 import { shared } from './state.ts';
@@ -32,7 +33,7 @@ export interface AiUp { steps: number; ahead: number }
 export interface AiFront { slots: number[]; quick: string[]; pick: number[]; engine?: number;
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
-  share?: number[];   // ?fieldblend: each place's way from stock to the limit, 0..1
+  aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
 }
 
@@ -116,16 +117,18 @@ function withSteps(levels: CarLevels, steps = 0): CarLevels {
 
 /**
  * A road car's levels raised, ENGINE then BODY, as far as its power to weight stays within a
- * series band's top (a folk race's front runner).
+ * series band's top (a folk race's front runner; ?fieldblend: a driver's own figure).
  * @param carId the roster id
  * @param stock its stock levels
  * @param bandHigh the band's top, kW per tonne
+ * @param tops the highest ENGINE and BODY it may have (none: all the levels)
  * @returns the levels
  */
-function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels {
+function fitToBand(carId: string, stock: CarLevels, bandHigh: number,
+  tops: { engine?: number; body?: number } = {}): CarLevels {
   const levels = { ...stock };
   for (const stat of ['engine', 'body'] as const) {
-    while (levels[stat] < LEVEL_MAX
+    while (levels[stat] < (tops[stat] ?? LEVEL_MAX)
       && (specAt(carId, { ...levels, [stat]: levels[stat] + 1 })?.kwPerTonne ?? Infinity)
       <= bandHigh) levels[stat]++;
   }
@@ -154,14 +157,42 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
     return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
       body: Math.max(stock.body, front.body ?? 0) }, front.steps);
   }
-  const share = front.share?.[index];
-  if (share !== undefined) {
-    const upTo = (from: number, limit = 0) => from + Math.round(Math.max(0, limit - from) * share);
-    return { ...stock, engine: upTo(stock.engine, front.engine),
-      body: upTo(stock.body, front.body) };
-  }
+  const aim = front.aims?.[index];
+  if (aim !== undefined) return fitToBand(carId, stock, aim, front);
   return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
     body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+}
+
+/**
+ * Who drives what in a blended field (?fieldblend): from the quickest driver down, one whose car
+ * cannot reach its power to weight at the event's limit swaps with the next slower driver whose
+ * car can (none can: with the slower driver whose car comes nearest). The same cars stay on the
+ * grid; the front runners keep theirs.
+ * @param dealt the field's cars by place
+ * @param front the field's front runners and aims
+ * @returns the cars by place
+ */
+export function carsByDriver(dealt: string[], front: AiFront): string[] {
+  const { aims, slots } = front;
+  if (!aims) return dealt;
+  const cars = dealt.slice();
+  const reachOf = (entry: string) => {
+    const id = roadIdOf(entry), stock = stockLevels(id);
+    return stock ? specAt(id, { ...stock, engine: Math.max(stock.engine, front.engine ?? 0),
+      body: Math.max(stock.body, front.body ?? 0) })?.kwPerTonne ?? 0 : 0;
+  };
+  const reach = cars.map(reachOf);
+  const order = cars.map((unused, place) => place).filter((place) => !slots.includes(place))
+    .sort((one, two) => aims[two] - aims[one]);
+  order.forEach((place, rank) => {
+    if (reach[place] >= aims[place]) return;
+    const slower = order.slice(rank + 1);
+    const other = slower.find((each) => reach[each] >= aims[place])
+      ?? slower.reduce((best, each) => (reach[each] > reach[best] ? each : best), place);
+    [cars[place], cars[other]] = [cars[other], cars[place]];
+    [reach[place], reach[other]] = [reach[other], reach[place]];
+  });
+  return cars;
 }
 
 /**

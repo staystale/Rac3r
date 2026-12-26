@@ -5,13 +5,20 @@
 // speed"). Each driver behind the front runners (story/frontrunners.ts, unchanged: they are the
 // PROS) gets a LEVEL: its own point on the difficulty climb (story/careerramp.ts climbDials: 0 =
 // the beginners' floor, 1 = the chosen difficulty in full), so pace, skill, line and mistakes go
-// together, and its car's ENGINE and BODY stand as far from stock towards the event's limit
-// (game/aiupgrades.ts). Rep and the event move only the SHARES of the levels. DIRTY, AGGRESSIVE and
-// HOTHEADS are manners on top of any level: the event's own number of them (eventmix.ts), their
-// aggression and defence only. Seeded by the round: a retry meets the same field.
+// together, and its car is built as far from the pool's stock power to weight towards the front
+// runners' (aimsOfField; game/aiupgrades.ts fits ENGINE and BODY to it, within the event's limit,
+// and gives a car that cannot reach it to a slower driver). Rep and the event move only the SHARES
+// of the levels. DIRTY, AGGRESSIVE and HOTHEADS are manners on top of any level: the event's own
+// number of them (eventmix.ts), their aggression and defence only. Seeded by the round: a retry
+// meets the same field.
 import { careerPoint } from './repscale.ts';
 import { climbDials, climbShare } from './careerramp.ts';
 import { KIND_DIALS, kindsOfField } from './eventmix.ts';
+import { kwPerTonneOf, poolOf } from './events.ts';
+import { stockLevels } from '../carlevels.ts';
+import { roadIdOf } from '../raceversions.ts';
+import { specAt } from '../seriesspec.ts';
+import type { AiFront } from '../game/aiupgrades.ts';
 import { heatOf } from './rivalmix2.ts';
 import type { KindDials } from '../ai/tune.ts';
 import type { DriverKind, StoryEvent } from './events.ts';
@@ -136,6 +143,35 @@ export function blendDials(event: StoryEvent, diff: number, rep: number,
       aggression: (heat.aggression ?? 0) + (rough.aggression ?? 0),
       defence: (heat.defence ?? 0) + (rough.defence ?? 0) };
   });
+}
+
+/** @returns the middle value of some figures (NaN: none) */
+const middleOf = (values: number[]): number => values.sort((one, two) => one - two)[
+  Math.floor(values.length / 2)] ?? NaN;
+
+/**
+ * The power to weight each driver's car is built up to: its point of the way from the pool's
+ * middle stock figure to the front runners' middle one at the event's limit. (By power to weight,
+ * not by level: one ENGINE level gives some models three times the power it gives others.)
+ * @param event the event
+ * @param front its front runners
+ * @param field the drivers (blendOfField)
+ * @returns kW per tonne by place, or none when the event limits no build
+ */
+export function aimsOfField(event: StoryEvent, front: AiFront,
+  field: readonly BlendDriver[]): number[] | undefined {
+  const { engine = 0, body = 0 } = front;
+  if (!engine) return undefined;
+  const isFigure = (value: number | null | undefined): value is number => value !== null
+    && value !== undefined;
+  const low = middleOf(poolOf(event).map(kwPerTonneOf).filter(isFigure));
+  const high = middleOf(front.quick.map((entry) => {
+    const id = roadIdOf(entry), stock = stockLevels(id);
+    return stock && specAt(id, { ...stock, engine: Math.max(stock.engine, engine),
+      body: Math.max(stock.body, body) })?.kwPerTonne;
+  }).filter(isFigure));
+  if (!(high > low)) return undefined;
+  return field.map(({ point }) => low + (high - low) * point);
 }
 
 // the levels a card names besides the PROS

@@ -23,7 +23,7 @@ import { kindDialsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, rivalDialsOfField } from '../story/rivalmix2.ts';
-import { blendDials, blendOfField, blendWords } from '../story/fieldblend.ts';
+import { aimsOfField, blendDials, blendOfField, blendWords } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
@@ -196,7 +196,8 @@ function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | und
   if (!front || !FIX.fieldblend) return { front, blend: null };
   const blend = blendOfField(event, record.dealt,
     dealSeedOf(event.id, record.season, record.places.length), front.slots);
-  return { front: { ...front, share: blend.map((each) => each.point) }, blend };
+  const aims = aimsOfField(event, front, blend);
+  return { front: { ...front, ...(aims ? { aims } : {}) }, blend };
 }
 
 /**

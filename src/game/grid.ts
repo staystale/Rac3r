@@ -37,7 +37,7 @@ import { raceTyreOf, planGripOf } from '../racegrip.ts';
 import { resolveBuild, roadIdOf } from '../raceversions.ts';
 
 import { stockToughness } from '../carchassis.ts';
-import { aiBuildFor } from './aiupgrades.ts';
+import { aiBuildFor, carsByDriver } from './aiupgrades.ts';
 import { conditionTyreFitter } from '../ai/tyrechoice.ts';
 import { armStageTiming, ratioAtStart, stageTimingNow } from '../ai/stagetiming.ts';
 import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './driftdeal.ts';
@@ -272,7 +272,9 @@ export function aiCarIds(count: number, seed: number) {
     });
   }
   // (?moreevents: a model repeats only once every model of the pool is on the grid)
-  return FIX.moreevents && shared.aiPool ? uniqueModels(dealt, pool, front?.slots ?? []) : dealt;
+  const field = FIX.moreevents && shared.aiPool ? uniqueModels(dealt, pool, front?.slots ?? [])
+    : dealt;
+  return front?.aims ? carsByDriver(field, front) : field;
 }
 /**
  * RACE NUMBERS (owner 11-01): each AI a different number 2-99, never the one on
