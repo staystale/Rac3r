@@ -57,8 +57,8 @@ function slides(car, t, memo, style) {
   if (isSpin) return since < 0.3 ? { steer: 0.2, throttle: 1 } : { steer: 1, throttle: 1 };
   if (since < 0.3) return { steer: 0.3, throttle: 1 };
   // (once caught, lift and brake a little: a car left at speed runs straight off the pan)
-  return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 8 ? 0 : 0.25,
-    brake: speed > 9.5 ? 0.35 : 0 };
+  return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 9 ? 0 : 0.25,
+    brake: speed > 11 ? 0.35 : 0 };
 }
 /** Lesson 1 from rest at the top of the road: the stop, then the slides. */
 export function skidDriver(style = 'good') {

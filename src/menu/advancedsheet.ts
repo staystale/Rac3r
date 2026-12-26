@@ -5,7 +5,8 @@ import { addPane, addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
 import { ADVANCED_REP_BONUS, advancedPassed } from '../story/advanced.ts';
-import { ADV_LAUNCH, ADV_LESSONS, ADV_MISSIONS } from '../missions/advancedata.ts';
+import { ADV_LAUNCH, ADV_LESSONS, ADV_MISSIONS, LENT_BUILD } from '../missions/advancedata.ts';
+import { FIX } from '../core/fixes.ts';
 import { addStrip } from './storystrip.ts';
 import { rowButton } from './storyscreens.ts';
 import type { Menu } from '../menu.ts';
@@ -47,5 +48,6 @@ function startLesson(menu: Menu, lessonId: string): void {
   markTried();
   hideMenu(menu);
   menu.api.launch(mission.levelId, mission.car, { mission: mission.id, testDrive: true,
-    time: launch.time, weather: launch.weather, learners: 0 });
+    time: launch.time, weather: launch.weather, learners: 0,
+    ...(FIX.advlessons2 ? LENT_BUILD[mission.id as keyof typeof LENT_BUILD] : {}) });
 }

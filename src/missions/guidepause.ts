@@ -34,3 +34,18 @@ export function syncInstructionSilence(): void {
  */
 export const missionWaitsForCards = (): boolean => FIX.advlessons2 && missionRunning()
   && !!(shared.rulesPending || shared.guidePending) && !!shared.renderer?.flying;
+
+/**
+ * The cards a restarted mission brings up again: with ?advlessons2 its goal card alone; as before,
+ * the driving tests' whole deck (?tcmissions2). None when the cards are off for this player.
+ * @param mission the mission
+ * @returns the rules key to queue, or null
+ */
+export function restartCards(mission: { id: string; lent?: boolean; advanced?: boolean }):
+  string | null {
+  const setting = shared.settings.rules;
+  const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
+  if (!wantsCards) return null;
+  if (FIX.advlessons2) return mission.id + 'goal';
+  return FIX.tcmissions2 && !mission.lent && !mission.advanced ? mission.id : null;
+}
