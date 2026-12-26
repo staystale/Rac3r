@@ -177,7 +177,7 @@ export function forecastRounds(input: ForecastInput): RoundForecast[] {
 }
 
 const KIND_WORDS: Partial<Record<WeatherKind, string>> = {
-  drizzle: 'DRIZZLE', rain: 'RAIN', heavy: 'HEAVY', flurry: 'LIGHT SNOW', snow: 'SNOW',
+  drizzle: 'DRIZZLE', rain: 'RAIN', heavy: 'HEAVY', flurry: 'SNOW', snow: 'SNOW',
 };
 
 /**
