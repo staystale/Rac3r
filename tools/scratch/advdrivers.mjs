@@ -1,0 +1,87 @@
+// advdrivers.mjs - THE SCRIPTED DRIVERS OF THE ADVANCED LICENCE CHECKS, one function per manoeuvre:
+// (car, t, memo) -> { steer, throttle, brake, handbrake } with t the run's sim seconds. The node check
+// (advancedreaders.mjs) calls them once per physics step on the bare car; the page runner
+// (n25-advanced-sim.mjs) calls them once per physics step in the real game, so the two drive the same.
+import { driftStep, newDriftState } from '../../src/ai/driftControl.ts';
+import { PLACE } from '../../src/missions/advanced.ts';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const P = PLACE.pan, S = PLACE.stop, STEP_S = 1 / 120;
+const slipOf = (car) => {
+  const co = Math.cos(car.heading), si = Math.sin(car.heading);
+  const vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
+  return { beta: Math.atan2(vLat, Math.max(1, vLong)), front: Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)) };
+};
+/** Round the pan at speed V on radius R, on the grip line. */
+export function gripCircle(car, V, R) {
+  const lock = car.spec.steerMax || 0.56, speed = Math.hypot(car.vx, car.vy);
+  const r = Math.hypot(car.x - P.x, car.y - P.y);
+  return { steer: (Math.atan(car.spec.L / R) + 0.45 * (V / R - car.yawRate) + 0.012 * (r - R)) / lock,
+    throttle: clamp(0.25 + 0.5 * (V - speed), 0, 1) };
+}
+/** Lesson 1, the slide: a grip circle, a throttle stab, then the front wheels where the car travels. */
+export function slideDriver(kind) {
+  return (car, t, memo) => {
+    const speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56;
+    const { beta, front } = slipOf(car);
+    if (!memo.k && (speed < 9.5 || kind === 'grip')) return gripCircle(car, 10, 26);
+    memo.k ??= t;
+    const since = t - memo.k;
+    if (kind === 'spin') return since < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 };
+    if (since < 0.5) return { steer: 0.6, throttle: 1 };
+    return { steer: clamp((front + beta) / lock, -1, 1), throttle: 0.25 };
+  };
+}
+/** Lesson 1, the stop: swerves first (0.5 s), brakes from reactS, lets go when the fronts lock. */
+export function stopDriver(reactS, swerve, pedal = 0.6) {
+  return (car, t, memo) => {
+    if (memo.at === undefined && car.x >= S.lineX) memo.at = t;
+    if (memo.at === undefined) return { throttle: 0.15 };
+    const since = t - memo.at;
+    const steer = swerve && since < 0.5 ? swerve : swerve && since < 0.9 ? -swerve * 0.9 : 0;
+    return { throttle: 0, brake: since >= reactS && !car.t.lockedF ? pedal : 0, steer };
+  };
+}
+/** Lesson 2: pull for hbS s with the lock in, counter-steer, then on the throttle. */
+export function hbDriver(hbS, opts = {}) {
+  return (car, t, memo) => {
+    memo.t0 ??= t;
+    const age = t - memo.t0, tHb = 0.3, inHb = age >= tHb && age < tHb + hbS;
+    const beta = Math.atan2(car.t.vLat, Math.max(1, Math.abs(car.t.vLong)));
+    const lockS = opts.lockS ?? hbS + 0.3;
+    let steer = 0;
+    if (age >= tHb && age < tHb + lockS) steer = 1;
+    else if (age >= tHb + lockS) steer = opts.noCounter ? 1 : clamp(-beta * 2.0, -1, 1);
+    return { steer, throttle: age > tHb + hbS + 0.1 && !opts.noGo ? 0.8 : 0, handbrake: inHb ? 1 : 0 };
+  };
+}
+/** Lesson 3: five seconds' speed on the grip line, then the game's own slide controller (aim, rad). */
+export function driftDriver(V, aim) {
+  const R = 26;
+  return (car, t, memo) => {
+    const speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56, lf = car.spec.lf;
+    const x = car.x - P.x, y = car.y - P.y;
+    if (aim === 'grip' || (!memo.go && (t < 5 || speed < V - 0.5))) return gripCircle(car, V, R);
+    memo.go ??= t;
+    if (aim === 'spin') return t - memo.go < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 };
+    memo.st ??= newDriftState(3);
+    const fx = x + Math.cos(car.heading) * lf, fy = y + Math.sin(car.heading) * lf;
+    const o = driftStep(car, { hAhead: Math.atan2(y, x) + (2 + speed * 0.15) / R + Math.PI / 2, cross: R - Math.hypot(fx, fy), kappa: 1 / R, vWant: V }, { angle: aim, skill: 1 }, memo.st, STEP_S);
+    return { steer: o.steer, throttle: o.throttle, brake: o.brake, handbrake: o.handbrake };
+  };
+}
+/** Lesson 4: down the spine (x 2), left into Park Street, east along its left lane, stop behind the car. */
+export function streetDriver(v, lights = true) {
+  const tailX = PLACE.dark.x - PLACE.dark.lenM / 2;
+  return (car, t, memo) => {
+    const speed = Math.hypot(car.vx, car.vy);
+    const wrap = (turn) => turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+    const onStreet = car.y > 52 && car.x > -2;
+    const target = onStreet ? 0.08 * (60.3 - car.y) : Math.PI / 2 - 0.08 * (2 - car.x);
+    const gap = tailX - (car.x + Math.cos(car.heading) * car.spec.len / 2);
+    const isStopping = onStreet && car.x > 60 && gap < 6 + speed * speed / 10;
+    const out = { steer: clamp(wrap(target - car.heading) * 1.5, -1, 1),
+      throttle: isStopping ? 0 : clamp(0.2 + 0.6 * ((onStreet ? v : 6) - speed), 0, 1), brake: isStopping ? 0.8 : 0 };
+    if (lights) out.lights = true;
+    return out;
+  };
+}

@@ -71,11 +71,12 @@ async function inSession() {
 const isSheet = (words) => /TICKED|NOT YET/.test(words);
 /** Waits for the sheet; logs the instructor's lines as they change and takes a picture of the first. */
 async function watch(tag, maxMs = 420000) {
+  const done = () => ctl().then((got) => console.log('CTL', tag, 'steps', got.steps, 'frames', got.frames, '\n  ' + got.dump.join('\n  ')));
   const t0 = Date.now();
   let last = null, pictured = 0;
   while (Date.now() - t0 < maxMs) {
     await page.waitForTimeout(150);
-    if (isSheet(await text())) break;
+    if (isSheet(await text())) { await done(); break; }
     if (Date.now() - (watch.lastLog ?? 0) > 10000) {
       watch.lastLog = Date.now();
       console.log('CAR', tag, await page.evaluate(() => { const c = window.__game.car; const g = window.__game.in || {};
@@ -94,79 +95,53 @@ async function watch(tag, maxMs = 420000) {
   }
   await page.waitForTimeout(1200);
 }
-// the scripted drivers, in the page: each replaces the game's input for the run
-const drive = (id, how) => page.evaluate(async ([lesson, mode]) => {
-  const game = window.__game;
-  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  const { driftStep, newDriftState } = await import('/src/ai/driftControl.ts');
-  const engine = await import('/src/missions/engine.ts');
-  const pan = { x: -100, y: 95 }, line = -130;
-  const memo = { t: 0 }, st = newDriftState(3);
-  const out = (o) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, shiftUp: false,
-    shiftDown: false, ...o });
-  const gripCircle = (car, V, R) => {
-    const r = Math.hypot(car.x - pan.x, car.y - pan.y), lock = car.spec.steerMax || 0.56;
-    const speed = Math.hypot(car.vx, car.vy);
-    return { steer: (Math.atan(car.spec.L / R) + 0.45 * (V / R - car.yawRate) + 0.012 * (r - R)) / lock,
-      throttle: clamp(0.25 + 0.5 * (V - speed), 0, 1) };
-  };
-  const slip = (car) => {
-    const co = Math.cos(car.heading), si = Math.sin(car.heading);
-    const vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
-    const beta = Math.atan2(vLat, Math.max(1, vLong));
-    return { beta, front: Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)) };
-  };
-  game.input.update = (dt) => {
-    const car = game.car, speed = Math.hypot(car.vx, car.vy), lock = car.spec.steerMax || 0.56;
-    // (this runs once a frame, the sim in steps between: the run's own sim clock times the script)
-    memo.t = engine.missionSeconds();
-    if (lesson === 'adv3') {
-      // (the grip circle builds the speed first: the kick starts when the car is at pace)
-      if (!memo.go && speed >= 9.5) { memo.go = memo.t; }
-      if (!memo.go || mode === 'grip') return out(gripCircle(car, 10, 26));
-      if (mode === 'spin') return out(memo.t - memo.go < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 });
-      const R = 26, x = car.x - pan.x, y = car.y - pan.y, lf = car.spec.lf;
-      const fx = x + Math.cos(car.heading) * lf, fy = y + Math.sin(car.heading) * lf;
-      const o = driftStep(car, { hAhead: Math.atan2(y, x) + (2 + speed * 0.15) / R + Math.PI / 2,
-        cross: R - Math.hypot(fx, fy), kappa: 1 / R, vWant: 10 }, { angle: 0.45, skill: 1 }, st, dt);
-      return out({ steer: o.steer, throttle: o.throttle, brake: o.brake, handbrake: o.handbrake });
+// the scripted drivers (tools/scratch/advdrivers.mjs, the same ones the node check drives), in the
+// page: the game's input is an object whose fields are read by the physics once per SIM STEP (a
+// getter, worked out when the run's sim clock has moved), not once a frame: the PC runs at 10 fps,
+// so a per-frame driver is always late. `__ctl` counts the steps and the reads to prove it.
+const drive = (lesson, how) => page.evaluate(async ([id, mode]) => {
+  const game = window.__game, engine = await import('/src/missions/engine.ts');
+  const drivers = await import('/tools/scratch/advdrivers.mjs');
+  const { WEATHER } = await import('/src/world/weather.ts');
+  const pick = { adv1: mode === 'slide' ? drivers.slideDriver('catch') : drivers.stopDriver(0.6, 0.5),
+    adv2: drivers.hbDriver(0.5), adv3: mode === 'spin' ? drivers.driftDriver(10, 'spin')
+      : drivers.driftDriver(10, 0.45), adv4: drivers.streetDriver(10) }[id];
+  const memo = {}, state = { last: -1, out: {}, steps: 0, reads: 0, frames: 0 };
+  window.__ctl = state;
+  window.__dump = [];
+  const compute = () => {
+    const t = engine.missionSeconds(), car = game.car;
+    if (t === state.last) return state.out;
+    if (state.last >= 0 && Math.floor(t) > Math.floor(state.last)) {
+      const wheels = (car.wheelSurf || []).map((one) => one && one.id).join('/');
+      window.__dump.push([t.toFixed(1), car.x.toFixed(1), car.y.toFixed(1), Math.hypot(car.vx, car.vy).toFixed(1),
+        car.surface && car.surface.id, car.surface && +car.surface.mu.toFixed(2), wheels,
+        +WEATHER.wetness.toFixed(2), +WEATHER.rain.toFixed(2),
+        (car.tyreT || []).map((v) => Math.round(v)).join('/'), car.mods.grip, car.absOn, car.tcsOn].join(' '));
     }
-    if (lesson === 'adv1') {
-      const { beta, front } = slip(car);
-      if (mode === 'slide') {
-        if (!memo.k && speed < 9.5) return out(gripCircle(car, 10, 26));
-        memo.k ||= memo.t;
-        if (memo.t - memo.k < 0.3) return out({ steer: 0.3, throttle: 0.7 });
-        return out({ steer: clamp((front + beta) / lock, -1, 1), throttle: 0.25 });
-      }
-      // the stop: rolling at the line, swerve 0.5 s, brake from 0.6 s, let go when the fronts lock
-      if (memo.at === undefined && car.x >= line) memo.at = memo.t;
-      if (memo.at === undefined) return out({ throttle: 0.15 });
-      const since = memo.t - memo.at;
-      const steer = since < 0.5 ? 0.5 : since < 0.9 ? -0.45 : 0;
-      return out({ steer, brake: since >= 0.6 && !car.t.lockedF ? 0.6 : 0 });
+    state.last = t;
+    state.steps++;
+    let own = { throttle: 0, brake: 0, steer: 0, handbrake: 0 };
+    if (id === 'adv2' && !memo.go && car.x < 105) {
+      own = { throttle: Math.max(0, Math.min(1, 0.4 + 0.6 * (14 - Math.hypot(car.vx, car.vy)))) };
+    } else {
+      memo.go = true;
+      own = pick(car, t, memo);
     }
-    if (lesson === 'adv2') {
-      memo.pulled ??= 0;
-      if (car.x < 105 && !memo.pulled) return out({ throttle: clamp(0.4 + 0.6 * (14 - speed), 0, 1) });
-      memo.pulled ||= memo.t;
-      const since = memo.t - memo.pulled, beta = slip(car).beta;
-      const steer = since < 0.8 ? 1 : clamp(-beta * 2, -1, 1);
-      return out({ steer, throttle: since > 0.6 ? 0.8 : 0, handbrake: since < 0.5 ? 1 : 0 });
-    }
-    // adv4: down the spine (x 2), left at Park Street, east along its left lane (y 60.3)
-    const wrap = (turn) => turn - Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
-    const onStreet = car.y > 52 && car.x > -2;
-    const target = onStreet ? 0.08 * (60.3 - car.y) : Math.PI / 2 - 0.08 * (2 - car.x);
-    const turn = wrap(target - car.heading);
-    const tail = 135.1 - 1.81, gap = tail - (car.x + Math.cos(car.heading) * car.spec.len / 2);
-    const brakeGap = 6 + speed * speed / (2 * 5);
-    const V = onStreet ? 10 : 6, isStopping = onStreet && car.x > 60 && gap < brakeGap;
-    car.lightsOn = true;
-    return out({ steer: clamp(turn * 1.5, -1, 1),
-      throttle: isStopping ? 0 : clamp(0.2 + 0.6 * (V - speed), 0, 1), brake: isStopping ? 0.8 : 0 });
+    if (own.lights) car.lightsOn = true;
+    state.out = { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...own };
+    return state.out;
   };
-}, [id, how]);
+  game.input.update = () => {
+    state.frames++;
+    return { get steer() { state.reads++; return compute().steer; },
+      get throttle() { return compute().throttle; }, get brake() { return compute().brake; },
+      get handbrake() { return compute().handbrake; }, reverse: 0, shiftUp: false, shiftDown: false };
+  };
+}, [lesson, how]);
+/** What the driver found: steps worked out against frames (per-step control proven when steps >> frames). */
+const ctl = () => page.evaluate(() => ({ steps: window.__ctl.steps, frames: window.__ctl.frames,
+  dump: window.__dump.slice(0, 40) }));
 /** Sets the car rolling round the pan at 10 m/s (the pan is small and the game's grip lower: a start at pace). */
 const rollOnPan = () => page.evaluate(() => {
   const car = window.__game.car;
