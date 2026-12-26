@@ -14,6 +14,10 @@ const PART_GBP: Record<typeof PAINT_KEYS[number], number> = { paint: 250, trim: 
   rims: 120, spokes: 150 };
 // chrome and gold cost this many times a plain colour
 const FINISH_TIMES = 2;
+// a car dearer than the everyday one: its paint climbs faster than its parts do, by this power of
+// the upgrade shop's scale (a £25,000 car about 2.3 times, the F1 car about 19); cheaper cars keep
+// the plain scale
+const DEAR_POWER = 1.4;
 
 /**
  * The parts whose colour or style differs.
@@ -35,7 +39,8 @@ export function paintPrice(carId: string, from: OwnedPaint, to: OwnedPaint): num
   const finishes: string[] = [RIM_FINISH.chrome, RIM_FINISH.gold];
   const raw = changedParts(from, to).reduce((sum, key) => sum + PART_GBP[key]
     * (finishes.includes(to[key] ?? '') ? FINISH_TIMES : 1), 0);
-  return raw ? roundPrice(raw * priceTier(carId).scale) : 0;
+  const { scale } = priceTier(carId);
+  return raw ? roundPrice(raw * (scale > 1 ? scale ** DEAR_POWER : scale)) : 0;
 }
 
 /**
