@@ -124,7 +124,8 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
      * @returns true when both are ready
      */
     warmGround(rect: WorldRect): boolean {
-      const isShadeWarm = ctx.gpu.warmShade(rect), isFieldWarm = ctx.gpu.warmField(rect);
+      const isShadeWarm = !FIX.flyshade || ctx.gpu.warmShade(rect);
+      const isFieldWarm = ctx.gpu.warmField(rect);
       return isShadeWarm && isFieldWarm;
     },
     startSheet,

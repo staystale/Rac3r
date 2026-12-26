@@ -435,21 +435,19 @@ function warmGpuShade(ctx: RenderCtx, car: CamCar) {
     x0: car.x - halfW, y0: car.y - halfH, x1: car.x + halfW, y1: car.y + halfH,
   });
 }
-
-// (?flysharp without ?flyshade: over the fly's sheets only the field is kept)
 const isFieldOnly = (ctx: RenderCtx): boolean => ctx.camState.lift?.isShaded === 1
   && ctx.view.zoom < ctx.FLY_HANDOVER;
 
 /**
  * Whether the GPU hill shading is drawn this frame: not with ?noshade, and not over the fly-in's
- * whole-level picture.
+ * whole-level picture (the Story fly over the fields with ?flysharp keeps the field there, and with
+ * ?flyshade the shading).
  *
  * @param ctx the renderer context
  * @returns true to shade
  */
 function isGpuShadeOn(ctx: RenderCtx) {
   const { fly, lift } = ctx.camState;
-  // (?flysharp: the Story fly over the fields keeps the field and the shading on its ground)
   return !ctx.noShade && !((fly || lift?.ov) && ctx.view.zoom < ctx.FLY_HANDOVER
     && !lift?.isShaded);
 }
