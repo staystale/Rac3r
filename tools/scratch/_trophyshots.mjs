@@ -100,7 +100,7 @@ await shot('10-card-none');
 for (const [name, id, place, isDiamond] of [['11-present-first', 'cheap-hatch-cup', 1, false], ['12-present-diamond', 'sheep-stages', 1, true], ['13-present-third', 'van-cup', 3, false]]) {
   await page.evaluate(async ([eventId, rank, dia]) => {
     const present = await import('/src/menu/trophypresent.ts');
-    present.presentTrophy(window.__game.menu, eventId, rank, dia, () => {});
+    present.presentTrophy({ root: document.getElementById('menu'), openedAt: 0 }, eventId, rank, dia, () => {});
   }, [id, place, isDiamond]);
   await page.waitForTimeout(1500);
   await shot(name);
