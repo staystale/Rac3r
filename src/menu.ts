@@ -95,7 +95,8 @@ export interface Menu {
   // ?storyhub: the car at home and its pick (Story's own: Test mode's profile.active is never used)
   storyCar?: { get: () => string | null; set: (carId: string) => void } | null;
   // ?storyhub: the way back to the Story home (the mission sheet's buttons)
-  homeBack?: ((to: 'home' | 'licences' | 'event') => void) | null;
+  homeBack?: ((to: 'home' | 'licences' | 'event' | 'driving' | 'advanced' | 'ards') => void)
+    | null;
   eventCard?: string | null;   // ?storyevents: the series card the next 'event' homeBack opens
   // ?flogger: where HOME goes from a used car's test drive (back to its advert); one use
   testDriveBack?: (() => void) | null;

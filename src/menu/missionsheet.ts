@@ -15,6 +15,7 @@ import { loadProfile } from './profile.ts';
 import { DRIVING_TEST_ID } from '../story/save.ts';
 import { ARDS_LEGS, ardsLegOf } from '../missions/ardsdata.ts';
 import { advancedOf } from '../missions/advancedata.ts';
+import { showLicenceSheet } from './licencesheet.ts';
 import type { Menu } from '../menu.ts';
 import type { Mission, MissionSheet } from '../missions/types.ts';
 
@@ -103,6 +104,10 @@ function addLicenceButton(menu: Menu, parent: HTMLElement, sheet: MissionSheet,
  * @param act the buttons' actions
  */
 export function showMissionSheet(menu: Menu, sheet: MissionSheet, act: MissionActions): void {
+  if (FIX.licflow && menu.homeBack) {
+    showLicenceSheet(menu, sheet, act, (column) => addLicenceButton(menu, column, sheet, act));
+    return;
+  }
   menu.root.className = '';
   // (landscape: a wide pane, the rule lines on the left and the buttons on the right, so the
   // whole sheet fits a phone held sideways; portrait stacks them)
