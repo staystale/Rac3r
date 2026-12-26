@@ -414,6 +414,7 @@ export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
   endHub();   // (?storyhub: leaving home)
   beginStoryRun(opts.story ?? null);
   shared.mode = 'session';
+  shared.calm = false;   // (a trophy card's calm never carries into a race)
   shared.renderer.setMenuView(false);
   shared.demo = null;
   shared.paused = false;

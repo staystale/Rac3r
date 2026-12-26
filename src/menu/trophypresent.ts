@@ -12,8 +12,10 @@ import { earnsDiamond, isTimedEvent } from '../story/diamond.ts';
 import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
 import { storyStore } from '../story/store.ts';
 
-/** What the card needs of the menu. */
-interface PresentMenu { root: HTMLElement; openedAt: number }
+/** What the card needs of the menu (api: the game's calm, optional). */
+interface PresentMenu {
+  root: HTMLElement; openedAt: number; api?: { calm?: (on: boolean) => void };
+}
 
 const PLACE_WORDS: Record<number, string> = { 1: '1ST', 2: '2ND', 3: '3RD' };
 // the words of the diamond (they are also on its plinth; menu/trophycabinet shows them too)
@@ -38,6 +40,16 @@ export function presentTrophy(menu: PresentMenu, eventId: string, place: number,
   }
   const panel = addPane(menu, false) as HTMLElement;
   panel.style.background = '#0c0b10';
+  // (?trophyhome: a calm moment: the HUD and the touch controls go while the card is up, the card
+  // stands in the middle, and CONTINUE brings them back)
+  if (FIX.trophyhome) {
+    panel.style.margin = 'auto';
+    menu.api?.calm?.(true);
+  }
+  const finish = !FIX.trophyhome ? onClose : () => {
+    menu.api?.calm?.(false);
+    onClose();
+  };
   const timed = isTimedEvent(event);
   const rows = artRows(isDiamond ? (timed ? 'dia.base10' : 'dia.base')
     : artKeyFor(eventId, event.kind, place));
@@ -57,7 +69,7 @@ export function presentTrophy(menu: PresentMenu, eventId: string, place: number,
     : PLACE_WORDS[place];
   const line = addElement(panel, 'div', words, 'sub');
   line.style.textAlign = 'center';
-  addButton(menu, panel, 'CONTINUE ▶', onClose, 'go');
+  addButton(menu, panel, 'CONTINUE ▶', finish, 'go');
 }
 
 /**

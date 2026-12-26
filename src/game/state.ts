@@ -249,6 +249,7 @@ export interface Shared {
   pacer: ReturnType<typeof createFramePacer>;
   churn: ReturnType<typeof createChurn> | null;
   mode: string;   // 'menu' | 'session'
+  calm?: boolean;   // a quiet moment over the race (the trophy card): no HUD, no touch controls
   started: boolean; paused: boolean;
   // the loading screen waits for the first tap (game/bootbar.ts): nothing runs until it comes
   tapGate: boolean;
