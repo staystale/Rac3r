@@ -28,16 +28,16 @@ setTimeout(() => { console.log('TIMEOUT', errors.join(' | ')); process.exit(2); 
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
 
-async function open(size, room) {
+async function open(size, store) {
   const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
   await context.addInitScript((arg) => {
     if (localStorage.getItem('carsim.story.v1')) return;
     localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
     localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 12 * 3600));
-  }, save);
+  }, store);
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
-  await page.goto(`${server.url}/?touch=1${LINK}${room ? '&room=' + room : ''}`);
+  await page.goto(`${server.url}/?touch=1${LINK}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
   await tap(page, /^STORY$/);
@@ -50,36 +50,72 @@ async function tap(page, words, wait = 1200) {
     .click({ timeout: 30000, noWaitAfter: true });
   await page.waitForTimeout(wait);
 }
-const sheet = [];
-for (const room of ROOMS) {
-  const { page, context } = await open(UP, room);
+// shows a room (the look and the ticket count are for pictures: ?room= and ?tickets=)
+const showRoom = (page, room, tickets) => page.evaluate(async ([id, count]) => {
+  history.replaceState(null, '', location.pathname + location.search.replace(/&(room|tickets)=[^&]*/g, '')
+    + '&room=' + id + '&tickets=' + count);
+  const mod = await import('/src/menu/trophyroom.ts');
+  mod.showTrophyRoom(window.__game.menu, () => {});
+}, [room, tickets]);
+const showGrid = (page) => page.evaluate(async () => {
+  const mod = await import('/src/menu/accoladegrid.ts');
+  mod.showAccoladeGrid(window.__game.menu, () => {});
+});
+const FEW = { ...save, events: Object.fromEntries(Object.entries(events).slice(0, 3)), diamonds: [] };
+// the rooms, each at 390x660 with a stack of tickets; the first also at 844x390
+const sheet = [], strips = [];
+{
+  const { page, context } = await open(UP, save);
   await tap(page, /^MORE/);
-  if (room === 'caravan') {
-    await page.screenshot({ path: OUT + 'more-up.png' });
-    await page.setViewportSize(WIDE);
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: OUT + 'more-wide.png' });
-    await page.setViewportSize(UP);
-    await page.waitForTimeout(800);
-  }
-  await tap(page, /^ACCOLADES/);
+  await page.screenshot({ path: OUT + 'more-up.png' });
+  await page.setViewportSize(WIDE);
   await page.waitForTimeout(800);
-  await page.screenshot({ path: OUT + 'room-' + room + '-up.png' });
-  sheet.push(OUT + 'room-' + room + '-up.png');
-  if (room === 'caravan') {
-    await page.setViewportSize(WIDE);
-    await page.waitForTimeout(1000);
-    await page.screenshot({ path: OUT + 'room-caravan-wide.png' });
+  await page.screenshot({ path: OUT + 'more-wide.png' });
+  await page.setViewportSize(UP);
+  await page.waitForTimeout(600);
+  for (const room of ROOMS) {
+    await showRoom(page, room, 5);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: OUT + 'room-' + room + '-up.png' });
+    sheet.push(OUT + 'room-' + room + '-up.png');
+    for (const count of [0, 1, 5]) {
+      await showRoom(page, room, count);
+      await page.waitForTimeout(400);
+      const path = OUT + 'tickets-' + room + '-' + count + '.png';
+      await page.screenshot({ path, clip: { x: 0, y: 0, width: 390, height: 200 } });
+      strips.push(path);
+    }
   }
+  await showRoom(page, 'caravan', 1);
+  await page.setViewportSize(WIDE);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: OUT + 'room-caravan-wide.png' });
   await context.close();
 }
-// the sheet: all seven side by side
+// ACCOLADES, the full screen grid: few won, many won, upright and wide
+for (const [name, store] of [['few', FEW], ['many', save]]) {
+  const { page, context } = await open(UP, store);
+  await showGrid(page);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: OUT + 'accolades-' + name + '-up.png' });
+  await page.setViewportSize(WIDE);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: OUT + 'accolades-' + name + '-wide.png' });
+  await context.close();
+}
+// the sheets: the seven rooms side by side, and the tickets 0 / 1 / 5 in each home
 const page = await (await browser.newContext({ viewport: { width: 2800, height: 700 } })).newPage();
-const images = sheet.map((file) => '<img style="width:390px;margin:2px" src="data:image/png;base64,'
-  + readFileSync(file).toString('base64') + '">').join('');
-await page.setContent('<body style="margin:0;background:#222;display:flex">' + images);
+const img = (file, width) => '<img style="width:' + width + 'px;margin:2px" src="data:image/png;base64,'
+  + readFileSync(file).toString('base64') + '">';
+await page.setContent('<body style="margin:0;background:#222;display:flex">'
+  + sheet.map((file) => img(file, 390)).join(''));
 await page.waitForTimeout(500);
 await page.screenshot({ path: OUT + 'sheet-all-rooms.png' });
+await page.setViewportSize({ width: 1700, height: 1450 });
+await page.setContent('<body style="margin:0;background:#222;display:grid;grid-template-columns:'
+  + 'repeat(3,1fr)">' + strips.map((file) => img(file, 560)).join(''));
+await page.waitForTimeout(500);
+await page.screenshot({ path: OUT + 'sheet-tickets.png', fullPage: true });
 console.log('DONE errors:', errors.length, errors.join(' | '));
 await browser.close();
 server.stop();

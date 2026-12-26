@@ -28,6 +28,8 @@ export interface RoomLook {
   light: { kind: 'bulb' | 'shade' | 'spots' | 'sconce' | 'torch' | 'chandelier'; glow: string;
     at: number[] };
   dressing: Dressing[];
+  // where the police tickets you were given are kept: across, the row and how they are held
+  tickets: { at: number; high: number; hold: 'tape' | 'cork' | 'frame' | 'gilt' | 'nail' };
   shelf: ShelfLook;
 }
 
@@ -75,6 +77,7 @@ export const ROOMS: RoomLook[] = [
     dressing: [{ sprite: 'bucket', at: 0.18, fix: 'floor' },
       { sprite: 'gas', at: 0.82, fix: 'floor' },
       { sprite: 'peel', at: 0.9, fix: 'wall', high: 4 }, { sprite: 'bulb', at: 0.55, fix: 'ceil' }],
+    tickets: { at: 0.7, high: 5, hold: 'tape' },
     shelf: { back: 'rgba(24,18,12,.66)', plank: '#6a5a48', plankLight: '#8a7a64',
       plankDark: '#3a2e22', frame: '#000', tilt: -1.4, glow: '' } },
   { id: 'flat', name: 'THE FLAT', words: 'FLAT-PACK SHELF. ONE SPARE SCREW, NOBODY KNOWS WHERE.',
@@ -83,6 +86,7 @@ export const ROOMS: RoomLook[] = [
     light: { kind: 'shade', glow: '#fff0b0', at: [0.5] },
     dressing: [{ sprite: 'radiator', at: 0.2, fix: 'floor' }, { sprite: 'poster', at: 0.78,
       fix: 'wall', high: 6 }, { sprite: 'shade', at: 0.5, fix: 'ceil' }],
+    tickets: { at: 0.4, high: 4, hold: 'cork' },
     shelf: { back: 'rgba(40,36,30,.58)', plank: '#e6e2d8', plankLight: '#ffffff',
       plankDark: '#a8a498', frame: '#5a564c', tilt: 0, glow: '' } },
   { id: 'terrace', name: 'THE FRONT ROOM',
@@ -93,6 +97,7 @@ export const ROOMS: RoomLook[] = [
     dressing: [{ sprite: 'clock', at: 0.5, fix: 'floor' }, { sprite: 'candle', at: 0.32,
       fix: 'floor' }, { sprite: 'candle', at: 0.68, fix: 'floor' }, { sprite: 'frame', at: 0.12,
       fix: 'wall', high: 5 }, { sprite: 'frame', at: 0.86, fix: 'wall', high: 5 }],
+    tickets: { at: 0.68, high: 3, hold: 'cork' },
     shelf: { back: 'rgba(36,22,18,.62)', plank: '#8a6244', plankLight: '#a87c58',
       plankDark: '#4a3020', frame: '#2a1c12', tilt: 0, glow: '' } },
   { id: 'semi', name: 'THE GLASS CABINET', words: 'NOBODY OPENS IT. EVERYONE STARES AT IT.',
@@ -102,6 +107,7 @@ export const ROOMS: RoomLook[] = [
     dressing: [{ sprite: 'vase', at: 0.32, fix: 'floor' }, { sprite: 'frame', at: 0.5, fix: 'wall',
       high: 5 }, { sprite: 'sconce', at: 0.14, fix: 'wall', high: 8 }, { sprite: 'sconce',
       at: 0.86, fix: 'wall', high: 8 }],
+    tickets: { at: 0.68, high: 6, hold: 'frame' },
     shelf: { back: 'rgba(120,170,200,.30)', plank: '#aee0f0', plankLight: '#e8fbff',
       plankDark: '#5a90a8', frame: '#c8ccd4', tilt: 0, glow: 'rgba(255,255,255,.14)' } },
   { id: 'detached', name: 'THE DISPLAY WALL', words: 'LIT, OBVIOUSLY. THE ARCHITECT INSISTED.',
@@ -109,6 +115,7 @@ export const ROOMS: RoomLook[] = [
     ledge: { top: '#4a4a60', face: '#15151e', edge: '#000000' },
     light: { kind: 'spots', glow: '#fff2c0', at: [0.12, 0.32, 0.5, 0.68, 0.88] },
     dressing: [{ sprite: 'frame', at: 0.5, fix: 'wall', high: 8 }],
+    tickets: { at: 0.75, high: 6, hold: 'frame' },
     shelf: { back: 'rgba(8,8,14,.78)', plank: '#15151e', plankLight: '#6a6a88',
       plankDark: '#000', frame: '#4a4a60', tilt: 0, glow: 'rgba(255,242,192,.20)' } },
   { id: 'mansion', name: 'THE TROPHY HALL', words: 'A MAN POLISHES IT DAILY. HIS NAME IS DEREK.',
@@ -117,6 +124,7 @@ export const ROOMS: RoomLook[] = [
     light: { kind: 'spots', glow: '#fffbe0', at: [0.22, 0.5, 0.78] },
     dressing: [{ sprite: 'pillar', at: 0.04, fix: 'floor' }, { sprite: 'pillar', at: 0.96,
       fix: 'floor' }, { sprite: 'chandelier', at: 0.5, fix: 'ceil' }],
+    tickets: { at: 0.75, high: 8, hold: 'gilt' },
     shelf: { back: 'rgba(20,18,30,.70)', plank: '#8a8da0', plankLight: '#ffc928',
       plankDark: '#4a4c5c', frame: '#ffc928', tilt: 0, glow: 'rgba(255,251,224,.20)' } },
   { id: 'carstle', name: 'THE GREAT HALL', words: 'THE TORCHES ARE REAL. SO IS THE DRAUGHT.',
@@ -127,6 +135,7 @@ export const ROOMS: RoomLook[] = [
       at: 0.7, fix: 'wall', high: 1 }, { sprite: 'shield', at: 0.5, fix: 'wall', high: 6 },
     { sprite: 'torch', at: 0.1, fix: 'wall', high: 8 }, { sprite: 'torch', at: 0.9, fix: 'wall',
       high: 8 }],
+    tickets: { at: 0.82, high: 6, hold: 'nail' },
     shelf: { back: 'rgba(18,16,22,.72)', plank: '#6b6a74', plankLight: '#8a8994',
       plankDark: '#2a2a32', frame: '#1a1a20', tilt: 0, glow: 'rgba(255,154,58,.14)' } },
 ];
@@ -262,9 +271,11 @@ function topOf(item: Dressing): number {
  * @param room the room
  * @param widthPx the width on screen
  * @param scale screen pixels to an art pixel
+ * @param tickets how many police tickets you hold (none, one, or a stack with a count)
  * @returns the canvas
  */
-export function roomHeader(room: RoomLook, widthPx: number, scale: number): HTMLCanvasElement {
+export function roomHeader(room: RoomLook, widthPx: number, scale: number,
+  tickets = 0): HTMLCanvasElement {
   const width = Math.max(40, Math.ceil(widthPx / scale));
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -281,6 +292,7 @@ export function roomHeader(room: RoomLook, widthPx: number, scale: number): HTML
     const across = Math.round(width * item.at - SPRITES[item.sprite][0].length / 2);
     blit(ctx, item.sprite, across, topOf(item));
   }
+  paintTickets(ctx, room, Math.round(width * room.tickets.at), tickets);
   ctx.fillStyle = ledge.top;
   ctx.fillRect(0, base, width, 1);
   ctx.fillStyle = ledge.face;
@@ -321,3 +333,87 @@ export function wallUrl(room: RoomLook): string {
 
 /** Art pixels the wall tile is on a screen at a scale: the CSS size of one tile. */
 export const tileSizePx = (scale: number): number => TILE * scale;
+
+// the ticket's paper and its lines, the tiny digits of a count (3 wide, 5 high)
+const TICKET_ROWS = ['wwww', 'wkkw', 'wwww', 'wkkw', 'wrrw', 'wwww'];
+const TINY: Record<string, string[]> = {
+  '0': ['###', '#.#', '#.#', '#.#', '###'], '1': ['.#.', '##.', '.#.', '.#.', '###'],
+  '2': ['##.', '..#', '.#.', '#..', '###'], '3': ['##.', '..#', '.#.', '..#', '##.'],
+  '4': ['#.#', '#.#', '###', '..#', '..#'], '5': ['###', '#..', '##.', '..#', '##.'],
+  '6': ['###', '#..', '###', '#.#', '###'], '7': ['###', '..#', '.#.', '.#.', '.#.'],
+  '8': ['###', '#.#', '###', '#.#', '###'], '9': ['###', '#.#', '###', '..#', '###'],
+  '+': ['...', '.#.', '###', '.#.', '...'] };
+// most tickets a stack is drawn with (the rest are the count)
+const STACK_MAX = 3;
+
+/**
+ * One ticket: a small slip of paper, a little crooked when it is taped or pinned.
+ * @param ctx the header's context
+ * @param spot the top left, art pixels
+ * @param tilt 1 when the slip leans
+ */
+function drawTicket(ctx: CanvasRenderingContext2D, spot: { col: number; row: number },
+  tilt: number): void {
+  TICKET_ROWS.forEach((line, row) => [...line].forEach((letter, col) => {
+    ctx.fillStyle = INK[letter];
+    ctx.fillRect(spot.col + col, spot.row + row + (tilt && col > 1 ? 1 : 0), 1, 1);
+  }));
+}
+
+/**
+ * The holder of the tickets: tape, a corkboard, a plain or gilt frame, a nail and parchment.
+ * @param ctx the header's context
+ * @param room the room
+ * @param spot the middle of the holder, art pixels
+ */
+function drawHolder(ctx: CanvasRenderingContext2D, room: RoomLook,
+  spot: { col: number; row: number }): void {
+  const hold = room.tickets.hold, left = spot.col - 7, top = spot.row - 2;
+  if (hold === 'cork') {
+    ctx.fillStyle = '#4a3020';
+    ctx.fillRect(left - 1, top - 1, 16, 12);
+    ctx.fillStyle = '#b08050';
+    ctx.fillRect(left, top, 14, 10);
+  } else if (hold === 'frame' || hold === 'gilt') {
+    ctx.fillStyle = hold === 'gilt' ? '#ffc928' : '#c8ccd4';
+    ctx.fillRect(left - 1, top - 1, 16, 12);
+    ctx.fillStyle = hold === 'gilt' ? '#f6eee6' : '#2a2a36';
+    ctx.fillRect(left + 1, top + 1, 12, 8);
+  } else if (hold === 'nail') {
+    ctx.fillStyle = '#1a1218';
+    ctx.fillRect(spot.col, top - 2, 1, 2);
+    ctx.fillRect(left, top, 14, 1);
+    ctx.fillStyle = '#c4a878';
+    ctx.fillRect(left, top + 1, 14, 9);
+  }
+}
+
+/**
+ * The tickets on the wall: none (the empty holder), one, or a stack of three with "+n" for the
+ * ones beneath.
+ * @param ctx the header's context
+ * @param room the room
+ * @param across the middle column, art pixels
+ * @param count how many tickets you hold
+ */
+function paintTickets(ctx: CanvasRenderingContext2D, room: RoomLook, across: number,
+  count: number): void {
+  const spot = { col: across, row: room.tickets.high + 4 };
+  drawHolder(ctx, room, spot);
+  const shown = Math.min(count, STACK_MAX), isTaped = room.tickets.hold === 'tape';
+  for (let slip = 0; slip < shown; slip++) {
+    drawTicket(ctx, { col: spot.col - 3 + slip * 3 - (shown > 1 ? 3 : 0),
+      row: spot.row - 2 + (slip % 2) }, slip % 2 || isTaped ? 1 : 0);
+  }
+  if (isTaped && shown) {
+    ctx.fillStyle = '#e8e4da';
+    ctx.fillRect(spot.col - 5, spot.row - 3, 3, 1);
+  }
+  if (count <= STACK_MAX) return;
+  [...'+' + (count - STACK_MAX)].forEach((letter, index) => TINY[letter]?.forEach((line, row) =>
+    [...line].forEach((cell, col) => {
+      if (cell !== '#') return;
+      ctx.fillStyle = '#ff5a4a';
+      ctx.fillRect(spot.col + 5 + index * 4 + col, spot.row + 1 + row, 1, 1);
+    })));
+}

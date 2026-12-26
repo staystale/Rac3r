@@ -9,7 +9,7 @@ import { hideMenu } from '../menu.ts';
 import { markTried, storyStore } from '../story/store.ts';
 import { HOMES, nextHome } from '../story/homes.ts';
 import { addStrip, pounds } from './storystrip.ts';
-import { showTrophyRoom } from './trophyroom.ts';
+import { showAccoladeGrid } from './accoladegrid.ts';
 import { showSettings } from './settings.ts';
 import { addStreetCard } from './storystreet.ts';
 import { addHighwayCard } from './storyhwrun.ts';
@@ -69,7 +69,7 @@ export function rowButton(menu: Menu, parent: HTMLElement, name: string, note: s
  * @param again shows MORE again
  */
 function addMoreRows(menu: Menu, panel: HTMLElement, again: () => void): void {
-  rowButton(menu, panel, 'ACCOLADES', 'YOUR TROPHIES, IN YOUR HOME', () => showTrophyRoom(menu,
+  rowButton(menu, panel, 'ACCOLADES', 'EVERYTHING YOU HAVE WON', () => showAccoladeGrid(menu,
     again));
   rowButton(menu, panel, 'SETTINGS', 'NAME · STEERING · SOUND', () => showSettings(menu, again));
 }

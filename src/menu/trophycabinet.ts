@@ -46,6 +46,22 @@ function roomCss(look?: ShelfLook): { shelf: string; plank: string } {
 }
 
 /**
+ * The small trophy of an event as the shelves and the ACCOLADES grid show it: the small diamond
+ * when won, else your best place's cup (dim when there is none yet).
+ * @param event the event
+ * @param save the Story save
+ * @param scale screen pixels to an art pixel
+ * @returns the canvas (none when the event has no art)
+ */
+export function smallTrophyOf(event: StoryEvent, save: StorySave, scale: number):
+HTMLCanvasElement | undefined {
+  const place = bestPlaceOf(save, event), isWon = !!save.diamonds?.includes(diamondKeyOf(event));
+  const shown = place >= 1 && place <= 3 ? place : 3;
+  return (isWon ? makeSmallDiamondCanvas(event.id, scale) : undefined)
+    ?? makeTrophyCanvas(artKeyFor(event.id, event.kind, shown), shown, scale, !place);
+}
+
+/**
  * One event's place on a shelf: its best trophy, name and best place.
  * @param shelf the shelf
  * @param event the event
@@ -58,9 +74,7 @@ function addCell(shelf: HTMLElement, event: StoryEvent, save: StorySave,
   const cell = addElement(shelf, 'div', '');
   cell.style.cssText = CELL_CSS;
   cell.addEventListener('click', () => open(event));
-  const shown = place >= 1 && place <= 3 ? place : 3;
-  const canvas = (isWon ? makeSmallDiamondCanvas(event.id, SHELF_SCALE) : undefined)
-    ?? makeTrophyCanvas(artKeyFor(event.id, event.kind, shown), shown, SHELF_SCALE, !place);
+  const canvas = smallTrophyOf(event, save, SHELF_SCALE);
   if (canvas) cell.appendChild(canvas);
   const name = addElement(cell, 'div', event.name);
   name.style.cssText = SMALL_TEXT + (place ? '' : ';color:#7a6d68');

@@ -28,6 +28,15 @@ export function roomHomeId(): string {
 }
 
 /**
+ * The police tickets you hold. They are not kept yet, so none: 0, or the number ?tickets= gives
+ * (for pictures only).
+ * @returns the count
+ */
+function ticketsHeld(): number {
+  return Number(new URLSearchParams(location.search).get('tickets')) || 0;
+}
+
+/**
  * The plaque that names the room, on a dark card so it reads on any wall.
  * @param panel the pane
  * @param name the room's name
@@ -56,7 +65,8 @@ export function showTrophyRoom(menu: Menu, back: () => void): void {
   style.backgroundSize = tileSizePx(scale) + 'px';
   style.setProperty('image-rendering', 'pixelated');
   style.backgroundAttachment = 'local';
-  panel.appendChild(roomHeader(room, Math.min(PANE_PX, window.innerWidth - SIDE_PX), scale));
+  panel.appendChild(roomHeader(room, Math.min(PANE_PX, window.innerWidth - SIDE_PX), scale,
+    ticketsHeld()));
   addPlaque(panel, room.name, room.words);
   const save = storyStore().save ?? undefined, reopen = () => showTrophyRoom(menu, back);
   const box = addElement(panel, 'div', '');
