@@ -75,6 +75,11 @@ async function watch(tag, maxMs = 420000) {
   while (Date.now() - t0 < maxMs) {
     await page.waitForTimeout(150);
     if (isSheet(await text())) break;
+    if (Date.now() - (watch.lastLog ?? 0) > 10000) {
+      watch.lastLog = Date.now();
+      console.log('CAR', tag, await page.evaluate(() => { const c = window.__game.car; const g = window.__game.in || {};
+        return [c.x, c.y, c.heading, Math.hypot(c.vx, c.vy), c.surface && c.surface.id, g.throttle, g.steer, c.gear].map((v) => typeof v === 'number' ? +v.toFixed(2) : v).join(' '); }));
+    }
     const line = await page.evaluate(async () => (await import('/src/missions/engine.ts')).examinerLine());
     if (line === last) continue;
     last = line;
