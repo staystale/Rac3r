@@ -185,6 +185,13 @@ export const TEST_LIST: TestEntry[] = [
     try: 'The hub shows the weather of the moment; a run starts in it and carries on as the '
       + 'clock runs. Abroad venues and Test mode keep their own.',
     wrong: 'A dry start in a rainy spell, weather that jumps mid-run, any change switched off.' },
+  { id: 'finerweather', added: '2026-12-26', name: 'Weather that changes every hour (?finerweather)',
+    where: 'Story link + &worldweather=1&finerweather=1: a few races or highway runs, one after another',
+    try: 'The sky moves a step now and then: dry, drizzle, rain, heavy, and back. The rain is seen '
+      + 'falling from the first drizzle, puddles build and stay a while after, the track cools a '
+      + 'little before rain. A 4 minute race only now and then goes from dry to wet.',
+    wrong: 'Dry to downpour at once, rain that changes every race, a wet-tyre race on a dry '
+      + 'track, a banner on the HUD that is new.' },
   { id: 'hitpoint', added: '2026-12-24', name: 'Hits turn a car from where it is hit (?hitpoint=1)',
     where: 'Test link + &hitpoint=1: a race with contact, and a highway with lorries',
     try: 'Rub along a lorry near its tail: you slide along it. Hit a car on its rear wheel from '

@@ -13,10 +13,12 @@
 // the ground is wet while it rains and dries after.
 
 import { calendarAt, DAY_S, GAME_PER_REAL, sunTimes } from "./clock.ts";
-import type { WeatherKind } from "./weather.ts";
+import type { OddsKind, WeatherKind } from "./weather.ts";
 import { AIR_DAY_SWING_C, DRY_PER_S_PER_C, HOT_AIR_MIN_C, KINDS, seasonOdds, SOAK_PER_S,
   WINTER_SUN } from "./weather.ts";
 import { hash2d } from "../core/random.ts";
+import { FIX } from "../core/fixes.ts";
+import { finerKindAt } from "./finerweather.ts";
 
 /** The weather of the world at a moment. */
 export interface WorldWeather {
@@ -35,6 +37,8 @@ export interface WorldWeather {
 
 /** A spell is six game hours; a new one eases in over one. */
 const SPELL_S = 6 * 3600, BLEND_S = 3600;
+/** ?finerweather: a spell is one game hour, the sky eases in over its first half hour */
+const HOUR_S = 3600, FINER_BLEND_S = 1800;
 /**
  * Hours of the past stepped for the wetness. A rain spell soaks the ground to 1 whatever came
  * before, and a track dries from 1 to 0 in at most 36 hours (the slowest rate, FREEZE_DRY_C), so
@@ -51,10 +55,15 @@ const dealt = (num: number, salt: number): number => hash2d(salt)(num, 0);
 
 /** The spell of a number: its kind, season (0 winter .. 3 autumn) and air range. */
 function spellOf(index: number) {
+  if (FIX.finerweather) {
+    const hourSeason = calendarAt(index * HOUR_S).season;
+    return { kind: finerKindAt(index), season: hourSeason,
+      airC: seasonOdds(hourSeason, false, 'north').airC };
+  }
   const season = calendarAt(index * SPELL_S).season;
   const { chance, airC } = seasonOdds(season, false, 'north');
   let roll = dealt(index, 1), kind: WeatherKind = 'dry';
-  for (const name of Object.keys(chance) as WeatherKind[]) {
+  for (const name of Object.keys(chance) as OddsKind[]) {
     roll -= chance[name];
     if (roll < 0) {
       kind = name;
@@ -82,7 +91,7 @@ function sunShare(timeS: number): number {
 function moodOf(spell: ReturnType<typeof spellOf>, timeS: number): WorldWeather {
   const spec = KINDS[spell.kind], share = sunShare(timeS);
   const [low, high] = spell.airC, base = low + (high - low) * airUnit(timeS);
-  const aim = spell.kind === 'snow' ? Math.min(0, base + spec.airC)
+  const aim = spec.snow > 0 ? Math.min(0, base + spec.airC)
     : Math.max(HOT_AIR_MIN_C[spell.kind] ?? -50, base + spec.airC);
   const lowSun = spell.season === 0 && !HOT_AIR_MIN_C[spell.kind] ? WINTER_SUN : 1;
   const tempC = aim + AIR_DAY_SWING_C * (2 * share - 1);
@@ -97,6 +106,7 @@ function moodOf(spell: ReturnType<typeof spellOf>, timeS: number): WorldWeather 
  * @returns the weather; its kind is the spell's, the rest eases in from the spell before
  */
 export function worldNow(timeS: number): WorldWeather {
+  if (FIX.finerweather) return finerNow(timeS);
   const index = Math.floor(timeS / SPELL_S), into = timeS - index * SPELL_S;
   const here = moodOf(spellOf(index), timeS);
   if (into >= BLEND_S) return here;
@@ -104,6 +114,27 @@ export function worldNow(timeS: number): WorldWeather {
   const mixed = (from: number, toward: number) => from + (toward - from) * share;
   return { kind: here.kind, rain: mixed(was.rain, here.rain), snow: mixed(was.snow, here.snow),
     tempC: mixed(was.tempC, here.tempC), trackC: mixed(was.trackC, here.trackC), wetness: 0 };
+}
+
+/**
+ * The finer weather: an hour's kind, its rain and snow easing in from the hour before over the
+ * first half hour, and the temperatures moving across each hour's turn (half an hour before it to
+ * half an hour after), so the air and track start to fall before the rain that follows.
+ */
+function finerNow(timeS: number): WorldWeather {
+  const index = Math.floor(timeS / HOUR_S), into = timeS - index * HOUR_S;
+  const here = moodOf(spellOf(index), timeS);
+  const sky = into >= FINER_BLEND_S ? 1 : into / FINER_BLEND_S;
+  const early = into < HOUR_S / 2;
+  const other = moodOf(spellOf(early ? index - 1 : index + 1), timeS);
+  const skyFrom = sky < 1 ? other : here;
+  const lean = early ? 0.5 + into / HOUR_S : into / HOUR_S - 0.5;
+  const mixed = (from: number, toward: number, share: number) => from + (toward - from) * share;
+  const tempFrom = early ? other : here, tempTo = early ? here : other;
+  return { kind: here.kind, rain: mixed(skyFrom.rain, here.rain, sky),
+    snow: mixed(skyFrom.snow, here.snow, sky),
+    tempC: mixed(tempFrom.tempC, tempTo.tempC, lean),
+    trackC: mixed(tempFrom.trackC, tempTo.trackC, lean), wetness: 0 };
 }
 
 /**

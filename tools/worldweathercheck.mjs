@@ -28,7 +28,7 @@ console.log(`worst change a game minute over ${DAYS} days: air ${worst.tempC.toF
 let dropWorst = 0, lookbackDiff = 0, soaked = 0, count = 0;
 let wetBefore = worldWetness(0);
 for (let time = HOUR_S; time <= DAYS * DAY_S; time += HOUR_S) {
-  const wet = worldWetness(time), state = worldNow(time);
+  const wet = worldWetness(time), state = worldNow(time - HOUR_S / 2);
   const dryMax = Math.max(state.trackC, 2) / 72 + 0.05;   // C / 72 a game hour, the race's rate
   dropWorst = Math.max(dropWorst, wetBefore - wet - dryMax);
   lookbackDiff = Math.max(lookbackDiff, Math.abs(wet - worldWetness(time, 2 * LOOKBACK_H)));

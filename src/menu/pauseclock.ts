@@ -63,6 +63,7 @@ function makeColon(): SVGSVGElement {
 
 const WEATHER_WORDS: Record<WeatherKind, string> = {
   dry: 'DRY', rain: 'RAIN', heavy: 'HEAVY RAIN', snow: 'SNOW', hot: 'HOT', superhot: 'SCORCHING',
+  drizzle: 'DRIZZLE', flurry: 'LIGHT SNOW',
 };
 
 // rain or snow lighter than this share of a downpour is not called rain or snow
@@ -81,8 +82,10 @@ function skyKind(now: { kind: WeatherKind; rain: number; snow: number }): Weathe
   const isRaining = now.rain >= FALLING_MIN, isSnowing = now.snow >= FALLING_MIN;
   if (!isRaining && !isSnowing) return KINDS[now.kind].rain || KINDS[now.kind].snow ? 'dry'
     : now.kind;
-  if (isSnowing && (!isRaining || now.kind === 'snow')) return 'snow';
-  return now.kind === 'heavy' ? 'heavy' : 'rain';
+  if (isSnowing && (!isRaining || now.kind === 'snow' || now.kind === 'flurry')) {
+    return now.kind === 'flurry' ? 'flurry' : 'snow';
+  }
+  return now.kind === 'heavy' || now.kind === 'drizzle' ? now.kind : 'rain';
 }
 
 /**
