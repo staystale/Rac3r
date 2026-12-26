@@ -152,6 +152,36 @@ function keepLowest(list: number[], round: number, value: number): void {
   if (value > 0 && (!list[round] || value < list[round])) list[round] = value;
 }
 
+/**
+ * The season's diamond rounds with this round's put in.
+ * @param record the season's record so far
+ * @param event the event
+ * @param round the round, 0-based
+ * @param place your place, 1-based; 0 = did not finish
+ * @param raceS your time, s
+ * @param facts the round's diamond facts
+ * @returns the flags by round
+ */
+function diamondRounds(record: EventRecord, event: StoryEvent, round: number, place: number,
+  raceS: number, facts: RoundFacts): boolean[] {
+  const dia = [...record.dia ?? []];
+  while (dia.length < round) dia.push(false);
+  dia[round] = isDiamondRound(event, place, raceS, facts);
+  return dia;
+}
+
+/**
+ * Keeps the event's diamond in the save when the finished season earned it (never taken back).
+ * @param save the save, changed in place
+ * @param paid the finished season's record
+ * @param event the event
+ */
+function keepDiamond(save: StorySave, paid: EventRecord, event: StoryEvent): void {
+  if (!earnsDiamond(paid, event)) return;
+  const key = diamondKeyOf(event);
+  if (!save.diamonds?.includes(key)) save.diamonds = [...save.diamonds ?? [], key];
+}
+
 /** What a paid round gave: the pay is in `paid` (less a loan's share). */
 export interface EventPay { paid: number; loanShare: number; rep: number; bonus: number;
   points: number }
@@ -184,15 +214,13 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
   save.money += kept;
   save.rep = Math.max(0, save.rep + plan.rep);
   const places = [...record.places], pts = [...record.pts], best = [...record.best];
-  const dia = [...record.dia ?? []];
   while (places.length < round) {
     places.push(0);
     pts.push(0);
   }
   places[round] = place;
   pts[round] = plan.points;
-  while (dia.length < round) dia.push(false);
-  dia[round] = isDiamondRound(event, place, raceS, facts);
+  const dia = diamondRounds(record, event, round, place, raceS, facts);
   keepLowest(best, round, place);
   const rivalPoints = Array.from({ length: event.rivals }, (unused, slot) =>
     (record.rv[slot] ?? 0) + pointsOf(rivalPlaces[slot] ?? 0, field));
@@ -203,10 +231,7 @@ export function payEvent(save: StorySave, event: StoryEvent, round: number, plac
     ...bestTimes(record, event, round, place >= 1 ? raceS : 0) } };
   const paid = save.events[event.id], finished = isSeasonDone(paid, event);
   if (finished) Object.assign(paid, finishesOf(paid, event));
-  if (finished && earnsDiamond(paid, event)) {
-    const key = diamondKeyOf(event);
-    if (!save.diamonds?.includes(key)) save.diamonds = [...save.diamonds ?? [], key];
-  }
+  if (finished) keepDiamond(save, paid, event);
   if (finished && !save.done.includes(event.id) && save.done.length < DONE_KEPT) {
     save.done.push(event.id);
   }

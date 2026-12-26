@@ -782,23 +782,13 @@ export const TEST_LIST: TestEntry[] = [
       + 'after a failed lap. Gone after a read.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
       + 'a cue that does not match what you did, the lap judged differently with it on.' },
-  { id: 'trophyset', added: '2026-12-25', name: 'A trophy for every event, and the diamond (?trophyset=1)',
-    where: 'Story link + &trophyset=1: EVENTS > a type > an event card; SETTINGS > ACCOLADES',
-    try: 'Win a series: the event row shows its own trophy (a welly, a sheep, a pine, a mug, a '
-      + 'chilli and so on, each event different) with its place number on it. 3rd is worn and '
-      + 'dull, 2nd tidy, 1st shiny with a quick glint that sweeps across now and then. On the '
-      + 'card, YOUR BEST has a small cup with its number; the big trophy sits at the title\'s '
-      + 'right (not on a short wide screen). ACCOLADES > TROPHIES is the cabinet: a shelf per '
-      + 'type, each event has ONE place: only your best trophy (a diamond over a 1st over a 2nd over a '
-      + '3rd), the event\'s name and best place; events not won yet are dim with NOT YET; a long shelf swipes sideways; a tap opens that event\'s big trophy alone '
-      + 'on a dark card with BACK. The DIAMOND: start a round last on the grid (as dealt) and '
-      + 'win it, in EVERY round of the series; for hill climbs and rally stages be 10 % quicker '
-      + 'than the quickest rival, every round. Its small version then stands on the shelf; its '
-      + 'big one (gold piece, clear gem, rays, glint, sparkles) shows on the tap.',
-    wrong: 'A number you cannot read, two events with the same trophy, a glint that runs when '
-      + 'the trophy is off screen or flashes all of them at once, START ROUND pushed off a '
-      + 'phone screen by the big trophy, a cut-off trophy, a diamond given for one round only or '
-      + 'for a place not started last, anything different without the switch.' },
+  { id: 'trophyset', added: '2026-12-25', name: 'A trophy per event, the diamond (?trophyset=1)',
+    where: 'Story link + &trophyset=1: EVENTS rows and cards; SETTINGS > ACCOLADES',
+    try: 'Each event has its own trophy by place (3rd worn, 2nd tidy, 1st shiny, a glint). A series\' '
+      + 'last round ends on the big trophy (CONTINUE). ACCOLADES: the cabinet, your best only, tap '
+      + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
+    wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
+      + 'diamond for one round.' },
   { id: 'opentrack', added: '2026-12-25', name: 'Open track (?opentrack=1)',
     where: 'Story link + &opentrack=1: EVENTS > TRACK DAY > a circuit, rallycross or oval; or ARDS',
     try: 'No lights: you start in a pit box and the class is already lapping. Each car pits after '

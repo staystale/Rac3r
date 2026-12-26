@@ -103,7 +103,7 @@ for (const [, rows] of smallLayers) rows.forEach((row, y) => [...row].forEach((c
 const packSmall = (rows, box) => rows.slice(box[1], box[3] + 1).map((row) => row.slice(box[0], box[2] + 1).replace(/ /g, '.')
   .replace(/(.)\1*/g, (run) => run[0] + (run.length > 1 ? run.length : ''))).join(',');
 const sml = [
-  '// menu/trophysmalldiamonds.ts - THE SMALL DIAMOND TROPHIES\' ART (?trophyset): GENERATED, do not edit.',
+  '// menu/trophysmalldiamonds.ts - THE SMALL DIAMONDS\' ART (?trophyset): GENERATED, do not edit.',
   '// For the cabinet\'s shelf, drawn for that size: "dis.base" (the two-step plinth) and per event',
   '// "dis.<id>*" (its gold piece) and "dis.<id>+" (the gem over it), one common size. Packing as',
   '// trophyart.ts.',

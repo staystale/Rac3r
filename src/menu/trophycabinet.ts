@@ -42,7 +42,8 @@ const SHELF_SCALE = 2, CARD_SCALE = 3, CARD_SCALE_SHORT = 2, SHORT_SCREEN_PX = 5
  * @returns the events
  */
 function trophyEvents(): StoryEvent[] {
-  return EVENTS.filter((event) => !event.coming && SHELVES.some((each) => each.kind === event.kind));
+  return EVENTS.filter((event) => !event.coming
+    && SHELVES.some((each) => each.kind === event.kind));
 }
 
 /**

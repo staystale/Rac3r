@@ -9,6 +9,19 @@ import { isEvent } from '../story/eventrun.ts';
 import type { RaceFlow } from '../raceflow.ts';
 
 /**
+ * The round's facts for the diamond: whether you started last (the real slot you were dealt, the
+ * last being the field's size) and the best rival's time with penalties.
+ * @param rows the classified results
+ */
+function noteDiamondFacts(rows: RaceFlow['results']): void {
+  const list = rows ?? [];
+  const rivals = list.filter((row) => !row.player && !row.dnf && row.total > 0);
+  const bestRival = rivals.reduce((best, row) => Math.min(best, row.total), Infinity);
+  noteRoundFacts((shared.gridSlot ?? 0) >= list.length - 1,
+    Number.isFinite(bestRival) ? bestRival : 0);
+}
+
+/**
  * The flow has just ended: when a Story championship round is under way its places go on the
  * run's costs (a car that did not finish scores place 0). A rival is told by its place in the
  * dealt field, so a stage rival that finished before your start (not on game.ai) counts too.
@@ -25,10 +38,6 @@ export function noteCircuitRoundEnd(): void {
       rivalPlaces[slot] = row.pos ?? 0;
     }
   }
-  const rivals = rows.filter((row) => !row.player && !row.dnf && row.total > 0);
-  const bestRival = rivals.reduce((best, row) => Math.min(best, row.total), Infinity);
-  // (the real start slot of the round: the last one is the field's size)
-  const wasLast = (shared.gridSlot ?? 0) >= rows.length - 1;
-  noteRoundFacts(wasLast, Number.isFinite(bestRival) ? bestRival : 0);
+  noteDiamondFacts(rows);
   endStoryRunAs('finish', game.car, mine?.pos ?? 0, rivalPlaces, mine?.total ?? 0);
 }

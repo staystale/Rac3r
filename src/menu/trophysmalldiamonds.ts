@@ -1,4 +1,4 @@
-// menu/trophysmalldiamonds.ts - THE SMALL DIAMOND TROPHIES' ART (?trophyset): GENERATED, do not edit.
+// menu/trophysmalldiamonds.ts - THE SMALL DIAMONDS' ART (?trophyset): GENERATED, do not edit.
 // For the cabinet's shelf, drawn for that size: "dis.base" (the two-step plinth) and per event
 // "dis.<id>*" (its gold piece) and "dis.<id>+" (the gem over it), one common size. Packing as
 // trophyart.ts.
