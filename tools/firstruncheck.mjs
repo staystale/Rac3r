@@ -29,7 +29,7 @@ const fresh = () => {
 const openCount = (save) => E.EVENTS.filter((event) => !E.lockReasonOf(event, save.licences,
   L.gateRepOf(save))).length;
 // (the ones the driving licence alone can enter: an ARDS event has its own licence reason first)
-const lowest = E.EVENTS.filter((event) => event.rep === L.RUNG_START && event.licence === 'driving');
+const lowest = E.EVENTS.filter((event) => event.rep === L.RUNG_START && event.licence === 'driving' && !event.coming);
 
 check('the first rung is 5', L.RUNG_START === 5 && H.FIRST_RUN_REP === 5);
 check('the ladder starts with the first run alone', L.LADDER[0].rep === 0
