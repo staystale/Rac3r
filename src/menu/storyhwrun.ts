@@ -262,8 +262,12 @@ export function fitOfferList(panel: HTMLElement): void {
   if (isCompactMenu()) panel.style.cssText += ';gap:6px;padding:10px';
 }
 
+// the most offer cards side by side on a short wide screen
+const OFFER_COLUMNS_MAX = 3;
+
 /**
- * The box the offer buttons go in: a column, or on a short wide screen side by side.
+ * The box the offer buttons go in: a column, or on a short wide screen side by side (three at
+ * most in a row, so five street races take two rows).
  * @param panel the pane
  * @param count how many offers
  * @returns the box
@@ -271,7 +275,7 @@ export function fitOfferList(panel: HTMLElement): void {
 export function offerGrid(panel: HTMLElement, count: number): HTMLElement {
   const grid = addElement(panel, 'div', '');
   grid.style.cssText = 'display:grid;gap:6px;grid-template-columns:repeat('
-    + (isCompactMenu() ? count : 1) + ',minmax(0,1fr))';
+    + (isCompactMenu() ? Math.min(count, OFFER_COLUMNS_MAX) : 1) + ',minmax(0,1fr))';
   return grid;
 }
 
