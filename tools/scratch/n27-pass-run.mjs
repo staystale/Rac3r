@@ -39,7 +39,8 @@ const cdp = await context.newCDPSession(page);
 await page.goto(`${server.url}/?touch=1${LINK}${process.env.REAL ? '&bundle=0&flyfields=0&flylive=0&flysharp=0' : ''}`);
 if (process.env.REAL) {
   // (a page not marked automated waits on the TAP TO START title: tap it, then it goes)
-  await page.locator('#bootbar button').click({ timeout: 400000 });
+  await page.waitForFunction(() => document.querySelector('#bootbar button') || document.getElementById('bootbar')?.className === 'gone', null, { timeout: 500000 });
+  if (await page.locator('#bootbar button').count()) await page.locator('#bootbar button').dispatchEvent('click');
   await page.waitForFunction(() => document.getElementById('bootbar')?.className === 'gone', null, { timeout: 60000 });
 }
 await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
