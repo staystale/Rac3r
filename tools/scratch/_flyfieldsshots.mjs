@@ -307,6 +307,39 @@ async function sheets(shots, name) {
 const phaseIs = (page, name) => page.waitForFunction((wanted) =>
   window.__game.renderer.flyView.stats.phase === wanted, name, { timeout: 60000, polling: 'raf' });
 
+/**
+ * TAPWALK (env TAPS=EVENTS,MAIN MENU  DELAYS=0,100,350 ms after the landing's end): one fresh
+ * game and one fly to the home for each; a tap on the home menu that long after arrival; what
+ * the menu showed before and after (did the tap work), the fly's state, the layer left over.
+ */
+async function tapwalk(size, seed, label) {
+  for (const target of (env.TAPS || 'EVENTS,MAIN MENU').split(',')) {
+    for (const delay of (env.DELAYS || '0,100,350').split(',').map(Number)) {
+      const { page, context } = await open(size, seed, '');
+      await tap(page, 1);
+      await phaseIs(page, 'landing');
+      await page.waitForFunction(() => window.__game.renderer.drawnZoom >= 0.299, null,
+        { timeout: 60000, polling: 'raf' });
+      await page.waitForTimeout(delay);
+      const menuText = () => page.evaluate(() => document.getElementById('menu').innerText
+        .replace(/\s+/g, ' ').slice(0, 90));
+      const before = await menuText(), began = Date.now();
+      const clicked = await page.locator('#menu button', { hasText: new RegExp(target) }).first()
+        .click({ timeout: 3000 }).then(() => true, () => false);
+      await page.waitForTimeout(800);
+      if (target === 'MAIN MENU') await over(page);
+      const after = await menuText(), now = await stats(page);
+      const layer = await page.evaluate(() => !!document.querySelector(
+        'body > div[style*="z-index: 15"]'));
+      console.log(`${label} tap ${target} ${delay} ms after arrival: clicked ${clicked}, menu changed `
+        + `${before !== after}, phase "${now.phase}", level ${now.level}, layer left ${layer}, `
+        + `zoom ${now.zoom?.toFixed(2)}, took ${Date.now() - began} ms`);
+      await page.screenshot({ path: `${OUT}${TAG}tap-${target.replace(' ', '')}-${delay}.png` });
+      await context.close();
+    }
+  }
+}
+
 /** Taps in the middle of the fly; the page hidden and back; the phone turned: each ends landed. */
 async function safety(size, seed, label) {
   const { page, context } = await open(size, seed, '');
@@ -379,6 +412,7 @@ if (part !== 'seeds') for (const seed of SEEDS) for (const size of SIZES) {
     await context.close();
   }
   if (want('safety')) await safety(size, seed, label);
+  if (part === 'tapwalk') await tapwalk(size, seed, label);
   if (want('film')) {
     const { page, context } = await open(size, seed, '&flyslow=' + SLOW);
     for (const way of [1, -1]) {
