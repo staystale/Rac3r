@@ -26,7 +26,6 @@ import { addEventTrophy } from './trophy.ts';
 import {
   addFactsBox, addRoundRows, addTyreStopper, clearPane, isClear, twoColumns,
 } from './clearcards.ts';
-import { FIX } from '../core/fixes.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { bandClassesOf, fitsEvent } from '../story/events.ts';
 import { CAR_CLASSES, racingClassOf } from '../carclass.ts';
