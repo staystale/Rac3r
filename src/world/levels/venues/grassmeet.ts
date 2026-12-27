@@ -12,7 +12,7 @@ type Litter = NonNullable<VenueSpec['litter']>[number];
 type Parked = NonNullable<VenueSpec['parked']>[number];
 
 // m off the lap the spectator banks' middle, the crowd's row and the parked cars' row stand
-const BANK_M = 24, CROWD_M = 17, CARS_M = 33;
+const BANK_M = 26, CROWD_M = 19.5, CARS_M = 35;
 
 /**
  * The earth banks the spectators stand on, outside the east end and the west side.
@@ -43,7 +43,7 @@ export function meetProps(loop: Point[]): Landmark[] {
       out.push(beside(loop, share + i * 0.004, off, { kind: 'bale', size: 1.6 }));
   // single bales every 17 m along the fence's outside, bar the bends' threes
   for (const share of sharesOf(0.005, 0.975, 32))
-    if (![0.17, 0.3, 0.7, 0.84, 0.98, 0.02].some((bend) => Math.abs(bend - share) < 0.02))
+    if (![0.17, 0.3, 0.7, 0.84, 0.98, 0.02, 0.985].some((bend) => Math.abs(bend - share) < 0.02))
       out.push(beside(loop, share, 11.6, { kind: 'bale', size: 1.6 }));
   // the start: feather flags down both sides, the PA mast, the timing hut
   const flags = ['#c8302c', '#2b56b5', '#e2c13a', '#2f9d57'];
