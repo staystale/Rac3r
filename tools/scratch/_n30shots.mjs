@@ -20,8 +20,9 @@ try {
   await page.mouse.click(viewW / 2, viewH / 2);
   await page.waitForTimeout(1500);
   const time = process.env.TIME ? +process.env.TIME : undefined;
-  await page.evaluate(([lv, hour]) => window.__game.launch(lv, window.__game.car.spec.id,
-    { ai: +(process.env.RACE ? 11 : 0), laps: 5, ...(hour === undefined ? {} : { time: hour }) }), [level, time]);
+  const aiCount = process.env.RACE ? 11 : 0;
+  await page.evaluate(([lv, hour, ai]) => window.__game.launch(lv, window.__game.car.spec.id,
+    { ai, laps: 5, ...(hour === undefined ? {} : { time: hour }) }), [level, time, aiCount]);
   await page.waitForTimeout(+(process.env.SETTLE_MS || 9000));
   const info = await page.evaluate(async () => {
     const game = window.__game, lv = game.level, { DAYLIGHT } = await import('/src/world/daylight.ts');
@@ -33,6 +34,7 @@ try {
   const shoot = (name) => page.screenshot({ path: `${OUT}/${level}-${name}-${tag}.png` });
   const thumb = await page.evaluate(() => window.__game.renderer.thumbnail(1600).toDataURL());
   fs.writeFileSync(`${OUT}/${level}-overview.png`, Buffer.from(thumb.split(',')[1], 'base64'));
+  const zoomRace = +(process.env.ZOOM || 0.55);
   if (process.env.RACE) {
     await page.evaluate(async () => {
       const game = window.__game, auto = await import('/src/ai/autodrive.ts');
@@ -40,7 +42,7 @@ try {
       game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false,
         shiftDown: false });
     });
-    await page.evaluate(() => window.__game.renderer.debugZoom(+(process.env.ZOOM || 0.55)));
+    await page.evaluate((zm) => window.__game.renderer.debugZoom(zm), zoomRace);
     for (const [i, wait] of [8000, 4000].entries()) {
       await page.waitForTimeout(wait);
       await shoot(`race-${i}`);
