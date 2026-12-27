@@ -541,9 +541,9 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
       + 'diamond for one round.' },
   { id: 'topthree', added: '2026-12-27', name: 'A trophy for the podium only (?topthree=1)',
-    where: 'Story link + &trophyset=1&topthree=1: MORE > ACCOLADES, the trophy room, SETTINGS > ACCOLADES',
-    try: 'A 1st, 2nd or 3rd is its own trophy, lit and counted ("N OF 16 WON"). A 4th or lower stays '
-      + 'dim and is not counted, and still says BEST P8. Nothing about money, rep or unlocks changes.',
+    where: 'Story link + &trophyset=1&topthree=1: MORE > ACCOLADES, the trophy room',
+    try: 'A 1st, 2nd or 3rd is its own trophy, lit and counted ("N OF 16 WON"). A 4th or lower '
+      + 'stays dim and is not counted, and still says BEST P8. Money, rep and unlocks are as before.',
     wrong: 'An 8th lighting a 3rd place trophy or adding to the count, a podium trophy dim.' },
   { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
     where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
