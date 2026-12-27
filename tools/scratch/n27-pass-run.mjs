@@ -220,6 +220,8 @@ for (let tryNo = 0; tryNo < TRIES; tryNo++) {
     if (/TICKED|NOT YET|PASSED|RETRY/.test(sheet)) break;
   }
   const info = await reading();
+  // (a try that did not end in its cap: the RESET button ends it as a player's would, the sheet comes)
+  if (!/NOT YET|PASSED|TICKED/.test(sheet)) { await page.touchscreen.tap(115, 28); await page.waitForTimeout(2500); }
   if (process.env.TRACE) console.log('TRACE t x y speed slip steer throttle brake ground\n' + (await page.evaluate(() => (window.__trace || []).join('\n'))));
   const verdict = /PASSED|TICKED/.test(sheet) && !/NOT PASSED|NOT YET|FAILED/.test(sheet) ? 'PASS' : 'FAIL';
   console.log(LESSON, 'TRY', tryNo + 1, verdict, '| goal card up', !!isUp, '| driver read', read, '| tune', JSON.stringify(TUNES[tryNo % TUNES.length]), '|', info, '|', sheet.slice(0, 330));
