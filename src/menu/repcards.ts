@@ -9,7 +9,7 @@ import { isCompactMenu } from './panelrow.ts';
 import { ticketsHeldNow } from './ticketlist.ts';
 import { FIX } from '../core/fixes.ts';
 import { takeRepWarning } from '../story/repfloor.ts';
-import { bestPlaceOf, trophyEvents } from '../story/trophyplace.ts';
+import { bestPlaceOf, isPodium, trophyEvents } from '../story/trophyplace.ts';
 import { TICKETS_KEPT } from '../story/tickets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import type { RepWarning } from '../story/repfloor.ts';
@@ -57,7 +57,7 @@ function bestWords(places: number[]): string {
  */
 function careerRows(save: StorySave): [string, string, string][] {
   const places = trophyEvents().map((event) => bestPlaceOf(save, event));
-  const trophies = places.filter((place) => place >= 1 && place <= 3).length;
+  const trophies = places.filter(isPodium).length;
   const count = ticketsHeldNow().length;
   return [['TROPHIES', trophies + ' OF ' + places.length, MENU_COL.gold],
     ['BEST RESULT', bestWords(places), MENU_COL.gold],

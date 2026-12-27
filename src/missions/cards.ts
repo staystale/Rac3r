@@ -109,7 +109,8 @@ const RAW_RULES: Record<string, GuideCard[]> = {
       target: (scene: GuideScene) => scene.L.lap },
     { title: FAILS,
       text: () => 'Hitting anything (a car, a post, a cone), using RESET, or a wheel off the '
-        + 'tarmac for more than a second fails it. A light touch or a wheel off for a moment '
+        + 'tarmac for more than ' + (FIX.lessontips ? '2 seconds' : 'a second')
+        + ' fails it. A light touch or a wheel off for a moment '
         + 'is only an advisory. RESTART is free.',
       target: (scene: GuideScene) => scene.L.restart },
   ],

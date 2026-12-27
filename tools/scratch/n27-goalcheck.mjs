@@ -14,9 +14,10 @@ const say = (isOk, text) => { if (!isOk) bad++; console.log((isOk ? 'ok   ' : 'B
 /** The rules that fail a mission, by the names the rows cover. */
 function rulesOf(mission) {
   const { rules, goal } = mission, steps = goal.kind === 'steps' ? goal.steps : [];
-  if (mission.advanced) return Object.keys(LESSON_FAILS[mission.id]).filter((key) => key !== 'reset' || !FIX.licflow);
+  if (mission.advanced) return Object.keys(LESSON_FAILS[mission.id]).filter((key) => (key !== 'reset' || !FIX.licflow) && (key !== 'rolled' || FIX.rolledit));
   const out = ['contact', 'cones', 'courseCones', 'speed', 'road', 'cuts', 'keepLeft'].filter((key) => rules[key]);
   if (rules.minors !== undefined) out.push('minors');
+  if (FIX.rolledit) out.push('rolled');
   if (rules.reset && (!FIX.licflow || mission.lent)) out.push('reset');
   if (goal.kind === 'stop') out.push('stop');
   if (steps.some((step) => step.kind === 'weave')) out.push('weave');

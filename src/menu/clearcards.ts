@@ -82,10 +82,15 @@ export function fittingRack(save: StorySave, car: OwnedCar): TyreSet[] {
   return (save.rack ?? []).filter((set) => !!row && tyreFits(tyreOf(set.tyre), row)).reverse();
 }
 
+/** how strongly a round already run is drawn, 0 .. 1 */
+const DONE_OPACITY = 0.5;
+/** the room for a chance, px, so the weather symbols stand in one column */
+const CHANCE_PX = 34;
+
 /**
- * The rounds, a row each: R1, the weather symbol, the track and the chance of that weather (a
- * round done shows your place instead); the next round outlined. Every event reads the same, the
- * track named on every row even when they all share it.
+ * The rounds, a row each: R1, the track, then the weather symbol with its chance beside it (a
+ * round done is greyed and shows your place instead); the next round outlined. Every event reads
+ * the same, the track named on every row even when they all share it.
  * @param panel the pane
  * @param event the event
  * @param record the season's record
@@ -101,14 +106,16 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
       + (index === next ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
     addElement(row, 'div', 'R' + (index + 1), 'sub').style.width = '28px';
     const forecast = forecasts[index - next], done = index < next;
+    if (done) row.style.opacity = String(DONE_OPACITY);
+    addElement(row, 'div', venueTitle(venueId)).style.cssText = 'flex:1;font-size:14px;min-width:0';
     const symbol = addElement(row, 'div', '');
     symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
       + 'justify-content:center';
     if (forecast) addSymbol(symbol, weatherSymbolOf(forecast.kind), SYMBOL_SCALE);
-    addElement(row, 'div', venueTitle(venueId)).style.cssText = 'flex:1;font-size:14px;min-width:0';
     const place = record.places[index];
     const tail = addElement(row, 'div', done ? (place ? 'P' + place : 'DNF')
       : forecast ? forecast.pct + '%' : '', done ? '' : 'sub');
+    tail.style.cssText = `flex:none;min-width:${CHANCE_PX}px;text-align:right`;
     if (forecast?.kind && !done) tail.style.color = RAIN_TINT;
   });
 }

@@ -1,15 +1,18 @@
 # Rivals' looks (?rivallooks)
 
-You can read who is quick from the car. Looks only: driving, dealing, pay and the player's own
-deals do not change. Needs `?stickers` (the sponsors' art). Off: the grid as it was.
+You can read who is quick from the car, and everything on it is something the player can pick for
+that same car: the paint shop's colours, laid on the car's own parts (render/colourparts.ts), the
+rims screen's rims and spokes, the sticker editor's spots and brands. Looks only: driving,
+dealing, pay and the player's own deals do not change. Needs `?stickers` (the sponsors' art).
+Off: the grid as it was.
 
 ## The three types
 
 | Type | Paint | Sponsors |
 |---|---|---|
-| Rookie | one colour, half of them faded (all at a banger meeting), some with an odd panel | none, or one small local sticker |
-| Amateur | two colours: a stripe, bonnet and boot, sides, nose or tail | one or two, local or national |
-| Pro | a full race design in three colours, painted rims | the bonnet, both doors, and the boot and windscreen where a logo fits |
+| Rookie | one dull colour, bare grey or black trim, the car's own rims | none, or one small local sticker |
+| Amateur | two colours | one or two, local or national |
+| Pro | three contrasting colours, gold, chrome or white rims | every spot: bonnet, doors, boot, windscreen |
 
 - An event says the type: AMATEURS (its slowest kind) are rookies; LOCALS, AGGRESSIVE, DIRTY and
   HOTHEADS amateurs; VETERANS, PROS and the front runners pros. Elsewhere the driver's skill does,
@@ -21,12 +24,12 @@ deals do not change. Needs `?stickers` (the sponsors' art). Off: the grid as it 
 
 ## How it is built
 
-- `src/rivallooks.ts`: the tables and `dressOf` (name, type, scene, body colour).
-- `src/render/colourparts.ts`: the patterns. They recolour a car's own body pixels; no new art.
-- `src/render/stickers.ts`: a rival leaves off a logo too small to read. The number is always clear.
-- `src/game/gridlook.ts` `dealFavourites`: each driver's favourite colour, unless it is close to
-  the player's or to another car of its model, or two cars have it already.
-- `src/game/grid.ts` `dressRival`: puts it on the car. One sprite a car, as before.
+- `src/liverypicks.ts`: what the shops offer, read by the shops and by the rivals.
+- `src/rivallooks.ts`: the tables and `liveriesOf` (a grid: driver, type, scene, car).
+- `src/game/gridlook.ts` `dealFavourites`: each driver's favourite colour that no car on the grid
+  wears, never close to the player's or to another car of its model; past that, two cars a colour.
+- `src/game/grid.ts` `liveriesOfField`, `makeRacer`: put on with `applyLivery`, as the player's. One sprite a
+  car, as before.
 - `node tools/rivallookscheck.mjs` checks the tables.
 
 ## Open

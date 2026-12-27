@@ -23,9 +23,6 @@ export interface PartRegion {
   x: [number, number];
   rows: 'flank' | 'centre' | 'twin' | 'all' | 'top' | 'bottom';
   n?: number;
-  // the region leans: each row this many columns nearer the tail for every row off the middle (an
-  // arrowhead pointing at the nose)
-  lean?: number;
   // 'ink': take the black pixels (the seats, the cockpit tub) instead of the body's paint
   src?: 'ink';
 }
@@ -60,40 +57,6 @@ const PARTS: Record<string, PartRegion[]> = {
   // the front splitter and the rear diffuser of a race car
   aero: [{ x: [0.9, 1.0], rows: 'all' }, { x: [0.0, 0.08], rows: 'all' }],
 };
-
-/** One layer of a pattern: a region, in the second colour, the third or an odd panel's own. */
-type PatternLayer = [region: PartRegion, slot: 'second' | 'third' | 'patch'];
-// THE RIVALS' PATTERNS (?rivallooks, rivallooks.ts; ',pat:name,' in a car's looks), laid after the
-// car's own parts. A layer takes only what is still body paint, so an inner one comes first
-const PATTERNS: Record<string, PatternLayer[]> = {
-  // an odd panel (a rookie's)
-  oddbonnet: [[{ x: [0.68, 0.96], rows: 'all' }, 'patch']],
-  oddboot: [[{ x: [0.02, 0.18], rows: 'all' }, 'patch']],
-  oddwing: [[{ x: [0.68, 0.94], rows: 'top', n: 7 }, 'patch']],
-  // two colours or a stripe
-  stripe: [[{ x: [0, 1], rows: 'centre', n: 5 }, 'second']],
-  twin: [[{ x: [0, 1], rows: 'twin', n: 2 }, 'second']],
-  lids: [[{ x: [0.62, 0.97], rows: 'all' }, 'second'], [{ x: [0.02, 0.2], rows: 'all' }, 'second']],
-  sides: [[{ x: [0.03, 0.97], rows: 'flank', n: 5 }, 'second']],
-  tail: [[{ x: [0, 0.42], rows: 'all' }, 'second']],
-  nose: [[{ x: [0.6, 1], rows: 'all' }, 'second']],
-  // a full race design
-  works: [[{ x: [0, 1], rows: 'centre', n: 6 }, 'second'],
-    [{ x: [0, 1], rows: 'centre', n: 8 }, 'third']],
-  split: [[{ x: [0, 0.36], rows: 'all' }, 'second'], [{ x: [0.36, 0.44], rows: 'all' }, 'third'],
-    [{ x: [0.93, 1], rows: 'all' }, 'second']],
-  arrow: [[{ x: [0.9, 1.3], rows: 'all', lean: 0.7 }, 'second'],
-    [{ x: [0.83, 0.9], rows: 'all', lean: 0.7 }, 'third'],
-    [{ x: [0, 0.16], rows: 'all' }, 'second']],
-  dip: [[{ x: [0.82, 1.3], rows: 'all', lean: 0.7 }, 'second'],
-    [{ x: [-0.3, 0.3], rows: 'all', lean: 0.7 }, 'third']],
-  flash: [[{ x: [0, 1], rows: 'flank', n: 4 }, 'second'],
-    [{ x: [0, 1], rows: 'flank', n: 6 }, 'third']],
-  half: [[{ x: [0, 1], rows: 'centre', n: 1 }, 'third'],
-    [{ x: [0, 1], rows: 'top', n: 17 }, 'second']],
-};
-/** The names of the patterns. */
-export const PATTERN_NAMES = Object.keys(PATTERNS);
 
 /** One car's parts: [second colour parts, third colour parts]. */
 export type CarParts = [Part[], Part[]];
@@ -167,20 +130,6 @@ function inRegion(region: PartRegion, edges: [number, number], row: number, mid:
 interface Swap { map: Map<number, Rgb>; roofKey: number; roofTo: Rgb; inkKey: number; slot: Rgb }
 
 /**
- * Whether a pixel is between a region's ends, each row moved by the region's lean.
- * @param region the region
- * @param along px from the tail
- * @param across px off the middle
- * @param ends the region's first px and the px after its last
- * @returns whether it is
- */
-function isInLean(region: PartRegion, along: number, across: number,
-  ends: [number, number]): boolean {
-  const leant = along + (region.lean ?? 0) * Math.abs(across);
-  return leant >= ends[0] && leant < ends[1];
-}
-
-/**
  * Lays one region: the body's colours (or the black) in its rows become the slot's colour.
  * @param spr the painting context
  * @param img the sprite's pixels
@@ -189,8 +138,8 @@ function isInLean(region: PartRegion, along: number, across: number,
  */
 function layRegion(spr: SpriteCtx, img: Canvas, swap: Swap, region: PartRegion): void {
   const { lengthPx, widthPx } = spr, mid = 2 + (widthPx - 1) / 2;
-  const first = Math.round(region.x[0] * lengthPx), last = Math.round(region.x[1] * lengthPx);
-  const from = 2 + (region.lean ? 0 : first), until = 2 + Math.min(lengthPx, last);
+  const from = 2 + Math.round(region.x[0] * lengthPx);
+  const until = 2 + Math.round(region.x[1] * lengthPx);
   for (let x = from; x < until; x++) {
     let top = -1, bottom = -1;
     for (let y = 2; y < 2 + widthPx; y++) {
@@ -200,7 +149,6 @@ function layRegion(spr: SpriteCtx, img: Canvas, swap: Swap, region: PartRegion):
     }
     for (let y = top + 1; top >= 0 && y < bottom; y++) {
       if (!inRegion(region, [top, bottom], y, mid)) continue;
-      if (!isInLean(region, x - 2, y - mid, [first, last])) continue;
       const key = keyAt(img, x, y);
       const rgb = region.src === 'ink' ? (key === swap.inkKey ? swap.slot : undefined)
         : (key === swap.roofKey ? swap.roofTo : swap.map.get(key));
@@ -209,17 +157,13 @@ function layRegion(spr: SpriteCtx, img: Canvas, swap: Swap, region: PartRegion):
   }
 }
 
-// a painter's own creases and vents: shades of the body paint from the first to the last, by steps
-const CREASE_FROM = 0.5, CREASE_TO = 1.6, CREASE_STEP = 0.01;
-
 /**
  * Turns the body colours inside some regions into one colour's shades.
  * @param spr the painting context
  * @param parts the car's parts for this slot
  * @param slotColour the slot's colour
- * @param withCreases the painter's own creases there too, so none stays in the body colour
  */
-function recolour(spr: SpriteCtx, parts: Part[], slotColour: string, withCreases = false): void {
+function recolour(spr: SpriteCtx, parts: Part[], slotColour: string): void {
   const { ctx, canvas, paint, light, dark, roofShade } = spr;
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const pack = (rgb: Rgb) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
@@ -227,10 +171,6 @@ function recolour(spr: SpriteCtx, parts: Part[], slotColour: string, withCreases
     [pack(rgbOf(paint)), rgbOf(slotColour)],
     [pack(rgbOf(light)), rgbOf(shade(slotColour, 1.3))],
     [pack(rgbOf(dark)), rgbOf(shade(slotColour, 0.7))]]);
-  for (let tone = CREASE_FROM; withCreases && tone < CREASE_TO; tone += CREASE_STEP) {
-    const key = pack(rgbOf(shade(paint, tone)));
-    if (!map.has(key)) map.set(key, rgbOf(shade(slotColour, tone)));
-  }
   const swap: Swap = { map, roofKey: pack(rgbOf(roofShade)),
     roofTo: rgbOf(shade(slotColour, 1.1)), inkKey: pack(rgbOf('#16181d')),
     slot: rgbOf(slotColour) };
@@ -253,18 +193,7 @@ function recolour(spr: SpriteCtx, parts: Part[], slotColour: string, withCreases
  */
 export function paintColourParts(spr: SpriteCtx): void {
   const parts = COLOUR_TABLE[String(spr.spec.id).split('#')[0]];
-  if (parts?.[0].length) recolour(spr, parts[0], spr.trim);
-  if (parts?.[1].length) recolour(spr, parts[1], spr.third);
-  layPattern(spr);
-}
-
-/**
- * Lays the pattern a car's looks name (',pat:name,' or ',pat:name:#rrggbb,' with an odd panel's
- * colour) on what is still body paint.
- * @param spr the painting context
- */
-function layPattern(spr: SpriteCtx): void {
-  const [, name, patch] = /,pat:(\w+)(?::(#\w+))?,/.exec(spr.spec.looks || '') ?? [];
-  const colours = { second: spr.trim, third: spr.third, patch: patch ?? spr.trim };
-  for (const [region, slot] of PATTERNS[name] ?? []) recolour(spr, [region], colours[slot], true);
+  if (!parts) return;
+  if (parts[0].length) recolour(spr, parts[0], spr.trim);
+  if (parts[1].length) recolour(spr, parts[1], spr.third);
 }

@@ -1,17 +1,18 @@
-// rivallooks.ts - WHAT A RIVAL'S CAR WEARS (?rivallooks; docs/specs/rival-looks.md): paint, a
-// pattern, rims and sponsor stickers that show who is quick. ROOKIES are plain, faded or have an
-// odd panel, with one small local sticker at most; AMATEURS have two colours or a stripe and one
-// or two sponsors; PROS have a full race design and a big sponsor on every spot. The colours and
-// the sponsors come from the driver's NAME, so a driver looks the same each time; the type says how
-// much of it the car wears and the event which sponsors. Looks only: nothing here is read by the
-// driving, the deal or the pay. No DOM: node tests it (tools/rivallookscheck.mjs).
+// rivallooks.ts - WHAT A RIVAL'S CAR WEARS (?rivallooks; docs/specs/rival-looks.md): a livery the
+// player could make in the paint shop, the rims screen and the sticker editor for the same car,
+// chosen to show who is quick. ROOKIES are one dull colour with plain dark trim, one small local
+// sticker at most; AMATEURS have two colours and one or two sponsors; PROS three contrasting
+// colours, bright rims and a sticker on every spot. The colours and the sponsors come from the
+// driver's NAME, so a driver looks the same each time; the event says which sponsors. Looks only:
+// nothing here is read by the driving, the deal or the pay. No DOM: node tests it
+// (tools/rivallookscheck.mjs).
 import { PALETTE } from './cars.ts';
-import { rimColour } from './carpaint.ts';
+import { RIM_FINISH } from './carpaint.ts';
 import { lcg } from './core/random.ts';
-import { CLOSE_SHADES, colourDistance } from './game/gridlook.ts';
+import { CLOSE_SHADES, colourDistance, dealFavourites } from './game/gridlook.ts';
 import { SPOKES } from './render/wheelface.ts';
-import { SPONSOR_BRANDS } from './sponsors.ts';
-import { stickerLooks } from './stickers.ts';
+import { spotsOnCar } from './liverypicks.ts';
+import { wearableBrands } from './stickers.ts';
 import { catOf, menuCatOf } from './world/levels/category.ts';
 import type { CarStickers, StickerSpot } from './stickers.ts';
 import type { SponsorBrand, SponsorTier } from './sponsors.ts';
@@ -64,38 +65,33 @@ export function sceneOf(level: { id: string; gen?: unknown; endless?: boolean })
 // the paint shop's colours by name
 const [WHITE, SILVER, GREY, BLACK, RED, MAROON, ORANGE, AMBER, LIME, GREEN, FOREST, CYAN, BLUE,
   NAVY, PURPLE, PINK] = PALETTE;
-// the second and third colours that go with each body colour of game/grid.ts AI_LIVERIES
-export const SCHEMES: Record<string, [string, string][]> = {
-  '#c8302c': [[WHITE, BLACK], [WHITE, NAVY], [BLACK, AMBER], [AMBER, BLACK]],
-  '#2b56b5': [[WHITE, RED], [WHITE, AMBER], [AMBER, BLACK], [ORANGE, WHITE]],
-  '#e2c13a': [[BLACK, RED], [NAVY, WHITE], [BLACK, WHITE], [GREEN, WHITE]],
-  '#2f7d4f': [[WHITE, AMBER], [AMBER, BLACK], [WHITE, BLACK]],
-  '#7a3fa0': [[WHITE, LIME], [AMBER, BLACK], [WHITE, BLACK]],
-  '#e86fa8': [[BLACK, WHITE], [WHITE, NAVY], [NAVY, WHITE]],
-  '#3fb6c9': [[BLACK, WHITE], [WHITE, ORANGE], [ORANGE, BLACK], [NAVY, WHITE]],
-  '#f0f0ea': [[RED, NAVY], [BLUE, RED], [GREEN, AMBER], [BLACK, ORANGE], [NAVY, CYAN]],
-  '#e0603a': [[BLACK, WHITE], [WHITE, BLUE], [CYAN, BLACK]],
-  '#9bc53d': [[BLACK, WHITE], [PURPLE, BLACK], [WHITE, BLACK]],
-  '#a9aeb6': [[RED, BLACK], [NAVY, RED], [BLACK, ORANGE], [GREEN, AMBER]],
-  '#16181d': [[AMBER, WHITE], [RED, WHITE], [LIME, WHITE], [CYAN, WHITE], [PINK, CYAN]],
-  '#7a1d22': [[WHITE, AMBER], [AMBER, BLACK], [SILVER, BLACK]],
-  '#f2a900': [[BLACK, WHITE], [NAVY, WHITE], [WHITE, BLACK]],
-  '#1f4d2e': [[AMBER, WHITE], [WHITE, RED], [LIME, WHITE]],
-  '#1d3f9a': [[WHITE, RED], [ORANGE, WHITE], [CYAN, WHITE], [AMBER, RED]],
-  '#8a4fc0': [[WHITE, BLACK], [BLACK, LIME], [AMBER, BLACK]],
+// a pro's second and third colours by body colour: all three well apart (an amateur's: the second)
+const SCHEMES: Record<string, [string, string][]> = {
+  [WHITE]: [[RED, NAVY], [BLUE, RED], [GREEN, AMBER], [BLACK, ORANGE], [NAVY, RED]],
+  [SILVER]: [[RED, BLACK], [NAVY, RED], [BLACK, ORANGE]],
+  [GREY]: [[AMBER, BLACK], [WHITE, RED], [LIME, BLACK]],
+  [BLACK]: [[AMBER, WHITE], [RED, WHITE], [LIME, WHITE], [CYAN, WHITE], [PINK, CYAN]],
+  [RED]: [[WHITE, BLACK], [WHITE, NAVY], [BLACK, AMBER], [AMBER, BLACK]],
+  [MAROON]: [[WHITE, AMBER], [AMBER, WHITE], [SILVER, AMBER]],
+  [ORANGE]: [[BLACK, WHITE], [WHITE, BLUE], [NAVY, WHITE]],
+  [AMBER]: [[BLACK, RED], [NAVY, WHITE], [BLACK, WHITE], [BLUE, WHITE]],
+  [LIME]: [[BLACK, WHITE], [PURPLE, BLACK], [WHITE, BLACK]],
+  [GREEN]: [[WHITE, AMBER], [AMBER, BLACK], [WHITE, BLACK]],
+  [FOREST]: [[AMBER, WHITE], [WHITE, RED], [LIME, WHITE]],
+  [CYAN]: [[BLACK, WHITE], [WHITE, ORANGE], [ORANGE, BLACK], [NAVY, WHITE]],
+  [BLUE]: [[WHITE, RED], [AMBER, BLACK], [ORANGE, WHITE], [WHITE, AMBER]],
+  [NAVY]: [[WHITE, RED], [ORANGE, WHITE], [CYAN, WHITE], [AMBER, RED]],
+  [PURPLE]: [[WHITE, BLACK], [BLACK, LIME], [AMBER, BLACK]],
+  [PINK]: [[BLACK, WHITE], [WHITE, NAVY], [NAVY, WHITE]],
 };
-// a rookie's odd panel: primer, another scrapped car's paint
-const PATCH_COLOURS = [GREY, SILVER, BLACK, MAROON, FOREST, WHITE];
-
-// the patterns of each type (render/colourparts.ts PATTERNS); '' = plain
-const PATTERNS_OF: Record<RivalType, readonly string[]> = {
-  rookie: ['', '', 'oddbonnet', 'oddboot', 'oddwing'],
-  amateur: ['stripe', 'twin', 'lids', 'sides', 'tail', 'nose'],
-  pro: ['works', 'split', 'arrow', 'dip', 'flash', 'half'],
-};
-// the rims of each type ('' = the car's own)
-const RIMS_OF: Record<RivalType, readonly string[]> = { rookie: [''],
-  amateur: ['', BLACK, WHITE, 'chrome'], pro: ['gold', BLACK, WHITE, 'chrome'] };
+// the body colours each type picks from first: a rookie's dull ones, the others' loud ones
+const DULL = [SILVER, GREY, MAROON, FOREST, NAVY, BLACK, WHITE];
+const LOUD = [RED, ORANGE, AMBER, LIME, GREEN, CYAN, BLUE, PURPLE, PINK, WHITE, BLACK, NAVY];
+// a rookie's trim: bare plastic
+const PLAIN_TRIM = [GREY, BLACK, SILVER];
+// the rims of each type, of the rims screen's picks ('' = the car's own)
+const RIMS_OF: Record<RivalType, readonly string[]> = { rookie: [''], amateur: ['', BLACK, WHITE],
+  pro: [RIM_FINISH.gold, RIM_FINISH.chrome, WHITE] };
 
 // what a brand sells, where a car wears one of a kind only (a tyre brand's trade is its tier)
 const TRADES: Record<string, string> = { shelled: 'fuel', totalled: 'fuel', essno: 'fuel',
@@ -116,13 +112,12 @@ const DOORS: StickerSpot[] = ['doorL', 'doorR'];
 // a rookie's one small sticker: on one door or the boot
 const SMALL: StickerSpot[][] = [['doorL'], ['doorR'], ['boot']];
 const FULL: StickerSpot[][] = [['bonnet'], DOORS, ['boot'], ['windscreen']];
-// by scene and type: [how many of the spots are filled (one of the counts), the sponsors]; a spot
-// with no room for a clear sticker on that car stays empty (render/stickers.ts)
+// by scene and type: [how many of the spots are filled (one of the counts), the sponsors]
 const DEALS: Record<Exclude<RivalScene, 'street'>, Record<RivalType, [number[], Sponsorship]>> = {
   banger: {
     rookie: [[0, 0, 1], { spots: SMALL, tiers: [LOCAL] }],
     amateur: [[1, 2], { spots: [['bonnet'], DOORS], tiers: [LOCAL, LOCAL] }],
-    pro: [[3], { spots: FULL, tiers: [NATIONAL, LOCAL, LOCAL] }],
+    pro: [[4], { spots: FULL, tiers: [NATIONAL, LOCAL, LOCAL, NATIONAL] }],
   },
   club: {
     rookie: [[0, 1], { spots: SMALL, tiers: [LOCAL] }],
@@ -162,18 +157,20 @@ const pickFrom = <T>(list: readonly T[], rnd: () => number): T =>
   list[Math.floor(rnd() * list.length)];
 
 /**
- * A driver's liveries, its favourite first.
+ * A driver's body colours, its favourite first: the ones of its type, then the rest.
  * @param name the driver
- * @param count how many liveries there are
- * @returns every livery index in the driver's order
+ * @param type its type
+ * @returns every palette colour in the driver's order
  */
-export function favouritesOf(name: string, count: number): number[] {
-  const rnd = chanceOf(name, 'colour'), order = Array.from({ length: count }, (unused, i) => i);
-  for (let i = count - 1; i > 0; i--) {
+export function favouritesOf(name: string, type: RivalType): string[] {
+  const rnd = chanceOf(name, 'colour'), order = PALETTE.slice();
+  for (let i = order.length - 1; i > 0; i--) {
     const swap = Math.floor(rnd() * (i + 1));
     [order[i], order[swap]] = [order[swap], order[i]];
   }
-  return order;
+  const own = type === 'rookie' ? DULL : LOUD;
+  return [...order.filter((body) => own.includes(body)),
+    ...order.filter((body) => !own.includes(body))];
 }
 
 /** @returns what a brand sells: a car wears one of a kind (a brand with no row is its own) */
@@ -196,8 +193,8 @@ export function sponsorsOf(name: string, type: RivalType, scene: RivalScene): Ca
   const trades = new Set<string>();
   for (let i = 0; i < many; i++) {
     const isPlate = places[i][0].startsWith('door') || places[i][0] === 'windscreen';
-    const brand = pickFrom(SPONSOR_BRANDS.filter((each) => each.approved
-      && tiers[i].includes(each.tier) && !SELLERS.includes(each.id) && !trades.has(tradeOf(each))
+    const brand = pickFrom(wearableBrands().filter((each) => tiers[i].includes(each.tier)
+      && !SELLERS.includes(each.id) && !trades.has(tradeOf(each))
       && (!isPlate || PLATE_BRANDS.includes(each.id))), rnd);
     if (!brand) continue;
     trades.add(tradeOf(brand));
@@ -206,36 +203,50 @@ export function sponsorsOf(name: string, type: RivalType, scene: RivalScene): Ca
   return out;
 }
 
-/** What a rival's car wears: the fields of its spec. */
-export interface RivalDress { paint: string; trim: string; third: string; spokes: string;
-  rim?: string; stickers: string }
+/** A rival's livery: the paint shop's, the rims screen's and the sticker editor's picks. */
+export interface RivalLivery { paint: string; trim: string; third: string; rims: string;
+  spokes: string; stickers: CarStickers }
+
+/** Who drives a rival's car and where. */
+export interface Rival { name: string; type: RivalType; scene: RivalScene; carId: string }
 
 /**
- * What a rival's car wears.
- * @param name the driver
- * @param type its type
- * @param scene where it races
- * @param body its body colour (a SCHEMES row)
+ * A rival's livery (cars.ts applyLivery puts it on, as it does the player's).
+ * @param rival the driver, its type, where it races and its road car's id
+ * @param body its body colour (of the palette)
  * @param yours the player's body colour ('': none to keep clear of)
- * @returns the paint, rims and marks (Spec.stickers: the pattern and the stickers)
+ * @param taken the second colours of the cars on the grid that have this body colour already
+ * @returns the livery
  */
-export function dressOf(name: string, type: RivalType, scene: RivalScene, body: string,
-  yours = ''): RivalDress {
-  // (the second colour covers as much of the car as the first: not in the player's colour either)
-  const isClear = ([second]: [string, string]): boolean => !yours
-    || colourDistance(second, yours) >= CLOSE_SHADES;
-  const favourite = pickFrom(SCHEMES[body], chanceOf(name, 'scheme'));
-  const [second, third] = isClear(favourite) ? favourite
-    : SCHEMES[body].find(isClear) ?? favourite;
-  const isRookie = type === 'rookie';
-  const pattern = pickFrom(PATTERNS_OF[scene === 'street' && type === 'pro' ? 'amateur' : type],
-    chanceOf(name, 'pattern/' + type));
-  const patch = pickFrom(PATCH_COLOURS.filter((colour) => colour !== body),
-    chanceOf(name, 'patch'));
-  const marks = (pattern ? ',pat:' + pattern + (isRookie ? ':' + patch : '') + ',' : '')
-    + (isRookie && (scene === 'banger' || chanceOf(name, 'worn')() < 0.5) ? ',faded,' : '');
-  const rim = rimColour(pickFrom(RIMS_OF[type], chanceOf(name, 'rims/' + type)));
-  return { paint: body, trim: isRookie ? body : second, third: isRookie ? body : third,
-    spokes: isRookie ? '' : pickFrom(SPOKES, chanceOf(name, 'spokes')), ...(rim ? { rim } : {}),
-    stickers: marks + ',stkclear,' + stickerLooks(sponsorsOf(name, type, scene)) };
+export function liveryOf(rival: Rival, body: string, yours = '', taken: string[] = []):
+RivalLivery {
+  const { name, type, scene, carId } = rival, isRookie = type === 'rookie';
+  // (the second colour covers whole panels on some cars: not in the player's colour either; a
+  // rookie's is only grey or black plastic)
+  const isClear = ([second]: [string, string]): boolean => !taken.includes(second)
+    && (isRookie || !yours || colourDistance(second, yours) >= CLOSE_SHADES);
+  const schemes = isRookie ? PLAIN_TRIM.filter((plain) => plain !== body)
+    .map((plain): [string, string] => [plain, body]) : SCHEMES[body];
+  const favourite = pickFrom(schemes, chanceOf(name, 'scheme'));
+  const [second, third] = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
+  const worn = sponsorsOf(name, type, scene), stickers: CarStickers = {};
+  for (const { id } of spotsOnCar(carId)) if (worn[id]) stickers[id] = worn[id];
+  return { paint: body, trim: second, third: type === 'amateur' ? second : third,
+    rims: pickFrom(RIMS_OF[type], chanceOf(name, 'rims/' + type)),
+    spokes: isRookie ? '' : pickFrom(SPOKES, chanceOf(name, 'spokes')), stickers };
+}
+
+/**
+ * The liveries of a grid, no two alike.
+ * @param rivals the drivers and cars, by slot
+ * @param yours the player's body colour
+ * @returns the livery by slot
+ */
+export function liveriesOf(rivals: Rival[], yours: string): RivalLivery[] {
+  const bodies = dealFavourites(rivals.map((rival) => rival.carId),
+    rivals.map((rival) => favouritesOf(rival.name, rival.type)), yours);
+  const out: RivalLivery[] = [];
+  rivals.forEach((rival, slot) => out.push(liveryOf(rival, bodies[slot], yours,
+    out.filter((other) => other.paint === bodies[slot]).map((other) => other.trim))));
+  return out;
 }

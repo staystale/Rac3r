@@ -14,8 +14,8 @@ import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { showPlaces } from './storyplaces.ts';
 import { addStrip, ensureHubStyle, stripHeight } from './storystrip.ts';
-import { addCarTaps, addHouseTap, followView, placeCarTaps, placeGroupTap, placeHouseTap,
-  placeTap } from './homecartaps.ts';
+import { addCarTaps, addHouseTap, followView, houseOutline, placeCarTaps, placeGroupTap,
+  placeHouseTap, placeTap } from './homecartaps.ts';
 import { showTrophyRoom } from './trophyroom.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { allStackRings, carOutline } from './tyremiddle.ts';
@@ -212,8 +212,9 @@ function overlapsBox(one: HTMLElement, other: HTMLElement): boolean {
 
 /**
  * The taps over the scene: your vehicle (or, with ?homecars, every parked car), and with
- * ?tyrescreens one over the group of tyre stacks that opens the TYRE RACK; cars and stacks flicker
- * white when tapped, then act (the flicker is 0.2 s). Zones show nothing at rest or pressed.
+ * ?tyrescreens one over the group of tyre stacks that opens the TYRE RACK, and with
+ * ?trophyhome one over the house (the trophy room); each flickers white when tapped, then acts
+ * (the flicker is 0.2 s). Zones show nothing at rest or pressed.
  * @param menu the menu context
  * @param ways what the home opens and whether a car stands
  * @param ways.garage opens the garage
@@ -224,7 +225,7 @@ function overlapsBox(one: HTMLElement, other: HTMLElement): boolean {
  */
 function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; hasCar: boolean;
   menuBox: HTMLElement }): { tap: HTMLElement; carTaps: HTMLElement[];
-  stack: { zone: HTMLElement; count: number } | null } {
+  stack: { zone: HTMLElement; count: number } | null; house: HTMLElement | null } {
   const isNew = FIX.tyrescreens;
   const flicker = isNew ? addFlickerLayer(menu.root, () => opts.menuBox.isConnected) : null;
   if (isNew) ensureTyreStyle();
@@ -247,7 +248,10 @@ function addHomeTaps(menu: Menu, opts: { garage: () => void; shop: () => void; h
   }) : [];
   if (isNew) carTaps.forEach((zone) => zone.classList.add('tytap'));
   if (carTaps.length) tap.remove();
-  return { tap, carTaps, stack };
+  const house = FIX.trophyhome && FIX.trophyset ? addHouseTap(menu, () =>
+    flickerThen(houseOutline(menu), () => showTrophyRoom(menu, () => renderHome(menu)))) : null;
+  if (isNew) house?.classList.add('tytap');
+  return { tap, carTaps, stack, house };
 }
 
 /**
@@ -315,10 +319,8 @@ function renderHome(menu: Menu): void {
   const hint = car ? null : addElement(menu.root, 'div', 'EMPTY PITCH · BUY A CAR: ' + buyWords,
     'hhint');
   const taps = addHomeTaps(menu, { garage, shop, hasCar: !!car, menuBox });
-  const house = FIX.trophyhome && FIX.trophyset ? addHouseTap(menu, () => showTrophyRoom(menu,
-    () => renderHome(menu))) : null;
   const tap = taps.tap, carTaps = taps.carTaps;
-  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack, house };
+  const pieces = { menuBox, cap, hint, tap, carTaps, stack: taps.stack, house: taps.house };
   // (after the layout: the boxes are measured, again whenever the camera moves - the view eases
   // back from the garage after this screen is up - and again when the screen turns)
   followView(menu, menuBox, () => fit(menu, pieces));

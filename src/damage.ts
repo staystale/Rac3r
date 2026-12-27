@@ -97,6 +97,8 @@ export interface DamageCar extends Partial<DamageState>, PressureCar, Partial<En
   // BODY's toughness (carchassis.ts), x the damage a hit does; 1 as built
   mods?: { damageTaken?: number };
   dmgBill?: number; dmgHits?: number; dmgFlash?: number;
+  // of dmgHits, the ground met while rolling over (missions/rolled.ts)
+  dmgRolls?: number;
   // sim steps with any contact, a scrape too (the Test Centre missions' advisories read it)
   dmgTouches?: number;
   dmgEvents?: DamageEvent[]; wheelSpawn?: number[]; partLost?: string;
@@ -160,7 +162,11 @@ export function repair(car: DamageCar): void {
  * Clears the repair bill and the hit count.
  * @param car the car
  */
-export function resetBill(car: DamageCar): void { car.dmgBill = 0; car.dmgHits = 0; }
+export function resetBill(car: DamageCar): void {
+  car.dmgBill = 0;
+  car.dmgHits = 0;
+  car.dmgRolls = 0;
+}
 
 /**
  * The corner shares for an impact from direction (fore, lateral).
@@ -545,6 +551,7 @@ export function hitRoll(car: DamageCar, kind: string, side: number, weight: numb
       hurt.dmg[corner] = Math.min(1, hurt.dmg[corner] + amt * 0.3);
   car.dmgBill = (car.dmgBill || 0) + amt * REPAIR_PER * (kind === 'wheels' ? 0.5 : 1.5);
   car.dmgHits = (car.dmgHits || 0) + 1;
+  car.dmgRolls = (car.dmgRolls || 0) + 1;
   pushEvent(car, { c: kind === 'side' ? corners[0] : 0, amt: amt * 1.5 });
   noteRollCrunch(car, kind, weight);
   // metal meeting hard ground may break it (world/metalscrape.ts); the sump may crack

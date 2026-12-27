@@ -4,6 +4,8 @@
 import { FX0, FX1, FY0, FY1, KERB_W } from "../world/bounds.ts";
 import { hasOpenEdge } from "../world/openedge.ts";
 import { PAINT, BOARDS, LEVEL } from "../world/state.ts";
+import { hiddenPaint, testArrows } from "../world/testmarks.ts";
+import { drawJokerArrow, drawTestArrows } from "./jokerarrow.ts";
 import { COL } from "../world/colours.ts";
 import { showsGroundWords } from "../sponsorboards.ts";
 import { MARK_EXTENT, MARK_PPM } from '../marks.ts';
@@ -38,7 +40,6 @@ interface RoadCtx extends RoadHelpers {
 type Sub = NonNullable<typeof LEVEL.subtrack>;
 type SubPts = Sub['pts'];
 type PaintMark = (typeof PAINT)[number];
-type JokerArrow = NonNullable<NonNullable<typeof LEVEL.joker>['arrows']>[number];
 type RibbonSpan = { surface: string; start: number; end: number };
 
 /** the world-space box of the view, in metres */
@@ -461,6 +462,7 @@ function drawPaint(ctx: RoadCtx) {
   for (let index = 0; index < PAINT.length; index++) {
     if (!isMarkSeen(index)) continue;
     const mark = PAINT[index];
+    if (hiddenPaint.size && hiddenPaint.has(mark)) continue;
     view.ctx.strokeStyle = COL.paint;
     view.ctx.globalAlpha = mark.tone!;   // every painted mark has a tone
     // MEASURED BUG (photographed): this read p.w, which is the BOX WIDTH for a box —
@@ -492,36 +494,6 @@ function drawPaint(ctx: RoadCtx) {
 }
 
 /**
- * Draws one joker arrow: a translucent white outlined arrow, rotated to its heading.
- * @param ctx the road context
- * @param arrow the arrow (x, y, rot, len)
- * @param alpha the pulse alpha
- * @param pxPerM pixels per metre
- */
-function drawJokerArrow(ctx: RoadCtx, arrow: JokerArrow, alpha: number, pxPerM: number) {
-  const { view, toScreenX, toScreenY } = ctx;
-  const arrowLen = arrow!.len || 7;
-  view.ctx.save(); view.ctx.translate(toScreenX(arrow!.x),
-    toScreenY(arrow!.y)); view.ctx.rotate(arrow!.rot);
-  view.ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
-  view.ctx.beginPath();
-  view.ctx.moveTo(arrowLen * 0.5 * pxPerM, 0);
-  view.ctx.lineTo(0, -arrowLen * 0.42 * pxPerM);
-  view.ctx.lineTo(0, -arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, -arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(0, arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(0, arrowLen * 0.42 * pxPerM);
-  view.ctx.closePath();
-  view.ctx.fill();
-  view.ctx.strokeStyle = `rgba(20,22,28,${(alpha * 0.8).toFixed(3)})`;
-  view.ctx.lineWidth = Math.max(1.5, 0.25 * pxPerM);
-  view.ctx.lineJoin = "miter";
-  view.ctx.stroke();
-  view.ctx.restore();
-}
-
-/**
  * JOKER ARROWS: a translucent white arrow, gently pulsing, at joker / pit entries. Hidden once
  * the joker is done in an RX race. Wall clock: the pulse is something the player watches.
  * @param ctx the road context
@@ -535,6 +507,7 @@ function drawArrows(ctx: RoadCtx, game: RoadGame, wallT?: number) {
   const joker = LEVEL.joker, arrows = joker && joker.arrows && !game.jokerTaken ? joker.arrows
     : game.pitArrows;
   const pxPerM = PPMz();
+  if (testArrows.length) drawTestArrows(ctx, wallT || 0, pxPerM);
   if (game.pitBox) {
     drawYourBox({ canvasCtx: view.ctx, pxPerM, toScreenX, toScreenY }, game.pitBox,
       { showsGo: !!game.pitGo, parked: !!game.pitParked, wallT: wallT || 0 });

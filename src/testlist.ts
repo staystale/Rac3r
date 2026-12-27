@@ -17,11 +17,35 @@ export const TEST_LIST: TestEntry[] = [
   { id: 'rivallooks', added: '2026-12-26',
     name: 'Rivals with their own paint and sponsors (?rivallooks=1)',
     where: 'Story link + &rivallooks=1: EVENTS, a grass track race, then a circuit race',
-    try: 'On the grid, can you tell who is quick? Plain, faded cars are rookies; two colours or '
-      + 'a stripe and a local sponsor, amateurs; full race designs and big sponsors, pros. '
-      + 'Street races: paint and stripes, no sponsors.',
+    try: 'On the grid, can you tell who is quick? Dull one-colour cars are rookies; two colours '
+      + 'and a local sponsor, amateurs; three bright colours and stickers all over, pros. '
+      + 'Street races: paint only. All of it can be picked in your own PAINT and STICKERS.',
     wrong: 'A sticker over a race number, a rival in your colour, two of one model hard to tell '
-      + 'apart, a logo you cannot make out, a slower start or a jerky grid.' },
+      + 'apart, a look you cannot make yourself, a slower start or a jerky grid.' },
+  { id: 'lessonpath', added: '2026-12-27', name: 'Advanced lessons rebuilt again (?lessonpath=1)',
+    where: 'Story link + &advlicence=1&advlessons2=1&lessonpath=1: LICENCES, ADVANCED',
+    try: 'Lesson 1: a path of cones from the road to the white line, widening on the water with a '
+      + 'tight cluster in the middle. 35 mph at the line (every card and line says 35), brake '
+      + 'only after your front wheels are over, dodge the cluster either side. COUNTER STEER is '
+      + 'said in every lesson.',
+    wrong: 'A 34 or a 40 anywhere, braking allowed before the line, a cone path with no room, '
+      + 'two instructions said at once.' },
+  { id: 'praise', added: '2026-12-27', name: 'Encouragement while it goes well (?praise=1)',
+    where: 'Story link + &praise=1 (with &advlicence=1&advlessons2=1&ardstest=1): a lesson, a '
+      + 'driving test part, the ARDS test',
+    try: 'A short, dry line while you are doing it right (over the line at speed, the first turn '
+      + 'done, a slide held, halfway on time). Nothing said once you have passed.',
+    wrong: 'Praise over an instruction or a warning, said twice close together, said after the '
+      + 'pass.' },
+  { id: 'cleartests', added: '2026-12-27', name: 'Tests at the Test Centre clear (?cleartests=1)',
+    where: 'Story link + &cleartests=1 (with &tcmissions2=1&advlicence=1&advlessons2=1): LICENCES, '
+      + 'each driving test part and each ADVANCED lesson',
+    try: 'While a test runs, no other test\'s cones or painted boxes are near it: the slalom, the '
+      + 'apron\'s practice cones and the other tests\' marks are away, and back when you leave, '
+      + 'restart or free drive. A joker arrow points the way before a corner of the night lap '
+      + 'and out of the first bay.',
+    wrong: 'Another test\'s cone or box still near, a cone missing in free drive, an arrow in '
+      + 'the way or at a corner that was plain.' },
   { id: 'clearcards', added: '2026-12-26', name: 'Clearer pre-race cards (?clearcards=1 or 2)',
     where: 'Story link + &storyevents=1&clearcards=1 (or 2: fills the screen): EVENTS, a '
       + 'championship, MORE INFO; race a round, ACCEPT, between rounds',
@@ -498,6 +522,16 @@ export const TEST_LIST: TestEntry[] = [
     try: 'Let a faster car run into the back or the side of you: the lap goes on. Run into a car, '
       + 'or turn in on one beside you: the lap ends, as before.',
     wrong: 'A fail for a car that hit you, no fail when you hit one or turned in on it.' },
+  { id: 'rolledit', added: '2026-12-27', name: 'YOU ROLLED IT (?rolledit=1)',
+    where: 'Story link + &rolledit=1: EVENTS > LICENCES, a driving lesson, ARDS or ADVANCED',
+    try: 'Roll the car. On its side or roof: the run fails, the sheet says YOU ROLLED IT and the '
+      + 'instructor has a word. Back on its wheels: drive on, no fail.',
+    wrong: 'A roll called YOU HIT SOMETHING, a fail after landing on the wheels, no voice.' },
+  { id: 'lessontips', added: '2026-12-27', name: 'Slow in at the island (?lessontips=1)',
+    where: 'Story link + &advlicence=1&advlessons2=1&lessontips=1: ADVANCED > DRIFT CONTROL',
+    try: 'Go round the island well over 25 mph without a slide: TOO QUICK GOING IN. The driving '
+      + 'lesson A LAP WITHOUT TOUCHING ANYTHING: a wheel off the road for 2 seconds fails, not 1.',
+    wrong: 'TOO QUICK said during a slide or at about 20 mph; a card that still says 1 second.' },
   { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
     where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
     try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '
@@ -540,6 +574,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'for the big one. DIAMOND: every round started last and won; timed events 10 % quicker.',
     wrong: 'An unreadable number, two events with one trophy, START ROUND off a phone screen, a '
       + 'diamond for one round.' },
+  { id: 'topthree', added: '2026-12-27', name: 'A trophy for the podium only (?topthree=1)',
+    where: 'Story link + &trophyset=1&topthree=1: MORE > ACCOLADES, the trophy room',
+    try: 'A 1st, 2nd or 3rd is its own trophy, lit and counted ("N OF 16 WON"). A 4th or lower '
+      + 'stays dim and is not counted, and still says BEST P8. Money, rep and unlocks are '
+      + 'as before.',
+    wrong: 'An 8th lighting a 3rd place trophy or adding to the count, a podium trophy dim.' },
   { id: 'trophyhome', added: '2026-12-26', name: 'Trophies at home (?trophyhome=1)',
     where: 'Story link + &trophyset=1&trophyhome=1: the last round of any championship; the hub',
     try: 'A better finish than your best (or your first diamond) shows its big trophy right after '

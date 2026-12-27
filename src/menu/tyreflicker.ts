@@ -7,8 +7,12 @@
 /** A screen point, css px. */
 export interface Spot { x: number; y: number }
 
-/** What is outlined, in screen css px: a car's corners (in order round it) or a ring. */
+/**
+ * What is outlined, in screen css px: a car's corners (in order round it), a ring, or a house's
+ * box (its middle and half its size each way).
+ */
 export type FlickerShape = { corners: Spot[] } | { ring: Spot; radius: number }
+  | { box: Spot; half: Spot }
   | { many: FlickerShape[] } | null;
 
 // ms, lit then dark then lit ...: each blink shorter than the one before; 17 ms is one frame
@@ -18,6 +22,8 @@ export const FLICKER_MS = [34, 25, 25, 17, 17, 17, 17, 17, 17];
 const CHUNK_PX = 3;
 // css px: how far outside a car's own outline, and a stack's own edge, the white sits
 const OUTSET_PX = 5;
+// chunks: a box's corners are stepped off by this much, as a ring's and a turned car's are
+const BOX_CUT = 2;
 
 /** A flicker layer: one canvas over the screen that outlines. */
 export interface FlickerLayer {
@@ -77,6 +83,18 @@ function outsetCorners(corners: Spot[]): Spot[] {
   });
 }
 
+/** @returns a box pushed OUTSET_PX out each way, its corners stepped off, as chunk cells */
+function boxPoints(middle: Spot, half: Spot): Spot[] {
+  const [x, y] = [middle.x / CHUNK_PX, middle.y / CHUNK_PX];
+  const [wide, high] = [(half.x + OUTSET_PX) / CHUNK_PX, (half.y + OUTSET_PX) / CHUNK_PX];
+  const corner = (east: number, south: number): Spot[] => {
+    const along = { x: x + east * (wide - BOX_CUT), y: y + south * high };
+    const down = { x: x + east * wide, y: y + south * (high - BOX_CUT) };
+    return east * south > 0 ? [down, along] : [along, down];
+  };
+  return [...corner(-1, -1), ...corner(1, -1), ...corner(1, 1), ...corner(-1, 1)];
+}
+
 /** Paints one frame of a shape (the canvas is cleared first). */
 function paintShape(canvas: HTMLCanvasElement, shape: FlickerShape): void {
   const ctx = canvas.getContext('2d')!;
@@ -86,15 +104,16 @@ function paintShape(canvas: HTMLCanvasElement, shape: FlickerShape): void {
   paintOutline(ctx, shape);
 }
 
-/** Fills the pixels of one car outline or ring. */
+/** Fills the pixels of one outline. */
 function paintOutline(ctx: CanvasRenderingContext2D, shape: FlickerShape): void {
   if (!shape) return;
   if ('many' in shape) {
     for (const each of shape.many) paintOutline(ctx, each);
     return;
   }
-  if ('corners' in shape) {
-    const points = outsetCorners(shape.corners);
+  if (!('ring' in shape)) {
+    const points = 'box' in shape ? boxPoints(shape.box, shape.half)
+      : outsetCorners(shape.corners);
     points.forEach((point, index) => plotLine(ctx, point, points[(index + 1) % points.length]));
     return;
   }

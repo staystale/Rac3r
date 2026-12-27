@@ -257,8 +257,11 @@ const SLALOM_BOX: MissionBox = { x: 135, y: LINE_Y, heading: 0, len: 6.4, wid: 3
 const WEAVE_SPAN_M = 6, WEAVE_CATCH_M = 12;
 
 /** @returns the slalom's five cones */
-const slalomCones = (): Cone[] => Array.from({ length: SLALOM_COUNT }, (unused, i): Cone =>
+export const slalomCones = (): Cone[] => Array.from({ length: SLALOM_COUNT }, (unused, i): Cone =>
   ({ x: coneX(i), y: LINE_Y, kind: 'cone' }));
+
+/** @returns the spots of the slalom's five cones (missions/cleartests.ts) */
+export const slalomSpots = (): { x: number; y: number }[] => slalomCones();
 
 // (?tcexaminer) the teacher's words at a stop box (missions 1 and 3): the stop, and standing still
 const STILL_SAY = ['GOOD. STAY STILL FOR A SECOND.', 'LOVELY. KEEP IT STILL FOR A SECOND.',

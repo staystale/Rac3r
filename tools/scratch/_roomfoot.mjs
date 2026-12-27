@@ -27,7 +27,45 @@ for (const [width, height] of [[390, 660], [844, 390]]) {
   const house = '#menu .htap[aria-label="Trophy room"]';
   await page.waitForSelector(house, { state: 'attached', timeout: 600000 });
   await page.waitForTimeout(2500);
-  await page.evaluate((sel) => document.querySelector(sel).click(), house);
+  // (the house shows the white ring, never the blue of a pressed button; the ring is laid over a
+  // still of the home for the picture)
+  const still = (await page.screenshot()).toString('base64');
+  const look = await page.evaluate(async (sel) => {
+    const zone = document.querySelector(sel);
+    zone.classList.add('hit');
+    const pressed = getComputedStyle(zone).backgroundColor;
+    zone.classList.remove('hit');
+    zone.click();
+    let lit = 0;
+    const began = performance.now();
+    while (performance.now() - began < 1500 && !document.querySelector('#menu .pane')) {
+      await new Promise(requestAnimationFrame);
+      const canvas = document.querySelector('#menu .tflash');
+      if (!canvas) break;
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      const dots = data.filter((value, index) => index % 4 === 3 && value).length;
+      if (dots > lit) {
+        lit = dots;
+        window.ringShot = canvas.toDataURL();
+      }
+    }
+    return { pressed, lit };
+  }, house);
+  if (look.pressed !== 'rgba(0, 0, 0, 0)' || !look.lit) bad++;
+  console.log('house tap', JSON.stringify(look));
+  const ring = await page.evaluate(() => ({ url: window.ringShot,
+    wide: Math.ceil(innerWidth / 3) * 3 }));
+  const sheet = await context.newPage();
+  await sheet.setContent('<body style="margin:0;overflow:hidden"><img style="position:absolute;'
+    + `width:${width}px" src="data:image/png;base64,${still}"><img style="position:absolute;`
+    + `width:${ring.wide}px;image-rendering:pixelated" src="${ring.url}">`);
+  await sheet.waitForTimeout(500);
+  await sheet.screenshot({ path: `${OUT}/ring-${width}x${height}.png` });
+  await sheet.close();
+  await page.bringToFront();
+  await page.waitForSelector("#menu .pane", { state: "attached", timeout: 60000 }).catch(async () => {
+    await page.screenshot({ path: `${OUT}/stuck-${width}x${height}.png` });
+  });
   await page.waitForTimeout(1500);
   const foot = await page.evaluate(() => {
     const pane = document.querySelector('#menu .pane'), box = pane.getBoundingClientRect();
