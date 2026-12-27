@@ -5,6 +5,7 @@
 // it) or still going; the cues it wants are handed to the instructor (missions/instructor.ts).
 // THE NUMBERS are in the one table NUM below; those marked CHOICE are the owner's to set, the
 // others are the game's own (ai/driftScore.ts, ai/driftRun.ts, render/lamptypes.ts, measured).
+import { FIX } from '../core/fixes.ts';
 import type { CueIdea } from './instructorlines.ts';
 
 /** The four lessons' ids (the marks in save.done). */
@@ -47,7 +48,8 @@ export const NUM = {
   // this fast, m/s (34 mph; the AE86 flat out from the top of the road is 39.6 mph there,
   // measured), the pedal over BRAKE_PEDAL within REACT_S after it, braking over this speed before
   // the line counts as too early, slides to catch
-  L1_LINE_MPS: 34 * 0.44704, L1_EARLY_MPS: 8, L1_CATCHES: 2,
+  // (?lessonpath: 35 mph, the one figure every line, card and sheet of the lesson says)
+  L1_LINE_MPS: (FIX.lessonpath ? 35 : 34) * 0.44704, L1_EARLY_MPS: 8, L1_CATCHES: 2,
   // HANDBRAKE: through the gate at least this fast, m/s (21 mph; the AE86 needs about 10 m/s to
   // turn 140 deg, measured), the handbrake counts over L2_PULL_MPS; the turn between L2_MIN_RAD
   // (120 deg) and this, rad (300 deg); the nose within this of out of the gate at the gate line,
@@ -87,6 +89,8 @@ export interface LessonSample {
   dt: number; x: number; y: number; heading: number; vx: number; vy: number; yawRate: number;
   throttle: number; brake: number; handbrake: number; carLenM: number;
   lightsOn: boolean; isDark: boolean;
+  // (?lessonpath) the front axle's distance ahead of the car's middle, m
+  frontM?: number;
   // (?advlessons2) the front wheels are locked by the brake
   frontLocked?: boolean;
   knocked: boolean[];   // the lesson's cones, in the order they are laid: you knocked it

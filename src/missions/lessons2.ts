@@ -8,10 +8,12 @@ import type { CueIdea } from './instructorlines.ts';
 import { boxTwoLines, stepBoxTwo } from './lessonbox.ts';
 import { driftTwoLines, stepDriftTwo } from './lessondrift.ts';
 import { nightTwoLines, stepNightTwo } from './lessonnight.ts';
+import { pathTwoLines, stepPathTwo } from './lessonpath.ts';
 import { skidTwoLines, stepSkidTwo } from './lessonskid.ts';
 
 /** The line each lesson opens with: what to do, step by step, and how the car should end up. */
-export const OPENING: Record<LessonId, CueIdea> = { adv1: 'lesSkidOpen', adv2: 'lesHbOpen',
+export const OPENING: Record<LessonId, CueIdea> = {
+  adv1: FIX.lessonpath ? 'lesPathOpen' : 'lesSkidOpen', adv2: 'lesHbOpen',
   adv3: FIX.lessontips ? 'lesDriftSlowIn' : 'lesDriftOpen', adv4: 'lesNightOpen' };
 
 /** The line a lesson ends on when it is passed. */
@@ -35,7 +37,7 @@ export function newLessonTwo(lessonId: LessonId): LessonState {
 export function stepLessonTwo(state: LessonState, sample: LessonSample): void {
   if (state.done || state.fail) return;
   state.t += sample.dt;
-  if (state.id === 'adv1') stepSkidTwo(state, sample);
+  if (state.id === 'adv1') (FIX.lessonpath ? stepPathTwo : stepSkidTwo)(state, sample);
   else if (state.id === 'adv2') stepBoxTwo(state, sample);
   else if (state.id === 'adv3') stepDriftTwo(state, sample);
   else stepNightTwo(state, sample);
@@ -44,7 +46,7 @@ export function stepLessonTwo(state: LessonState, sample: LessonSample): void {
 
 /** @returns the sheet's lines of a rebuilt lesson */
 export function linesOfTwo(state: LessonState): LessonLine[] {
-  if (state.id === 'adv1') return skidTwoLines(state);
+  if (state.id === 'adv1') return FIX.lessonpath ? pathTwoLines(state) : skidTwoLines(state);
   if (state.id === 'adv2') return boxTwoLines(state);
   return state.id === 'adv3' ? driftTwoLines(state) : nightTwoLines(state);
 }

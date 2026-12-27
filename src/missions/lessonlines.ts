@@ -9,6 +9,9 @@ export type LessonIdea =
   | 'lesSkidOpen' | 'lesSkidFoot' | 'lesSkidEarly' | 'lesSkidBrake'
   | 'lesSkidStopped' | 'lesSkidSlide' | 'lesSkidPower' | 'lesSkidInto'
   | 'lesSkidCounter' | 'lesSkidCaught1' | 'lesSkidDone'
+  // 1 as a path (?lessonpath)
+  | 'lesPathOpen' | 'lesPathFoot' | 'lesPathBrake' | 'lesPathEase' | 'lesPathGo'
+  | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow'
   // 2 HANDBRAKE TURNS
   | 'lesHbOpen' | 'lesHbFaster' | 'lesHbLeft' | 'lesHbRight' | 'lesHbCounter' | 'lesHbOut'
   | 'lesHbBack' | 'lesHbTime' | 'lesHbDone'
@@ -72,6 +75,18 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesSkidDone: [
     'A WET STOP AND TWO CATCHES. THAT IS SKID CONTROL.',
     'TWO SLIDES CAUGHT, NOT A DROP OF TEA SPILLED. THAT IS SKID CONTROL.'],
+  lesPathOpen: [
+    '35 MPH AT THE WHITE LINE, THEN DODGE THE CONES. STAY IN THE PATH.',
+    'FLAT OUT TO THE WHITE LINE: 35 MPH. THEN DODGE THE CONES, BETWEEN THE ROWS.',
+    '35 MPH AT THE WHITE LINE. THEN THE CONES: EITHER SIDE IS FINE.'],
+  lesPathFoot: ['MORE GAS. 35 MPH AT THE LINE.', 'KEEP THE GAS DOWN. YOU NEED 35 MPH.'],
+  lesPathBrake: [
+    '35. BRAKE NOW, THEN EASE OFF AND STEER ROUND THE CONES.',
+    'OVER THE LINE. BRAKE, THEN EASE OFF AND STEER ROUND THE CONES.'],
+  lesPathEase: [
+    'EASE OFF THE BRAKE. LOCKED WHEELS WILL NOT STEER.',
+    'OFF THE BRAKE, THEN STEER. THE FRONT WHEELS ARE ONLY SKIING.'],
+  lesPathGo: ['KEEP GOING. STEER ROUND THE CONES.', 'ON YOU GO. THE CONES WILL NOT MOVE.'],
   lesHbOpen: [
     'IN THE GATE, SPIN ROUND, BACK OUT. LEFT FIRST, THEN RIGHT.',
     'IN, SPIN, OUT. LEFT FIRST, THEN RIGHT. YOU FORGOT YOUR KEYS.'],
@@ -158,6 +173,15 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesTipEarly: [
     'YOU BRAKED BEFORE THE LINE. KEEP THE GAS DOWN UNTIL YOU ARE OVER IT, THEN BRAKE.',
     'YOU BRAKED BEFORE THE LINE. AFTER IT, PLEASE. I PAINTED IT MYSELF.'],
+  lesTipPath: [
+    'YOU LEFT THE PATH. STEER ROUND THE CONES, THEN STRAIGHT ON BETWEEN THE ROWS.',
+    'YOU LEFT THE PATH. GO ROUND THE CONES, THEN STRAIGHTEN UP. THE ROWS ARE THERE FOR A REASON.'],
+  lesTipPathCone: [
+    'YOU HIT THE CONES. EASE OFF THE BRAKE EARLIER, THEN STEER.',
+    'YOU HIT THE CONES. BRAKE, THEN LET GO AND STEER. THEY WERE ONLY THREE OF THEM.'],
+  lesTipPathSlow: [
+    'TOO SLOW AT THE LINE. GAS DOWN FROM THE START. YOU WANT 35 MPH.',
+    'TOO SLOW AT THE LINE. GAS FLAT, UP TO 35 MPH. A MILK FLOAT JUST WAVED AT US.'],
   lesTipSlow: [
     'TOO SLOW AT THE LINE. GAS RIGHT DOWN FROM THE START. YOU WANT 40 MPH.',
     'TOO SLOW AT THE LINE. GAS FLAT, UP TO 40 MPH. A MILK FLOAT JUST WAVED AT US.'],

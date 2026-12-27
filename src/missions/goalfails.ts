@@ -49,9 +49,10 @@ export const roadGraceS = (mission: Mission): number => (FIX.lessontips
 
 // the lessons' ways of failing that their goal's sentence does not say
 const LESSON_ROWS: Record<LessonId, CardFail[]> = {
-  adv1: [over('LATE ON THE BRAKE', NUM.REACT_S + ' S', 'late'),
-    over('A SLIDE NOT CAUGHT', NUM.SKID_LONG_S + ' S', 'notcaught'),
-    { why: 'A SPIN', covers: ['spin'] }, { why: CONTACT, covers: ['cone', 'contact'] }],
+  adv1: FIX.lessonpath ? [{ why: CONTACT, covers: ['contact'] }]
+    : [over('LATE ON THE BRAKE', NUM.REACT_S + ' S', 'late'),
+      over('A SLIDE NOT CAUGHT', NUM.SKID_LONG_S + ' S', 'notcaught'),
+      { why: 'A SPIN', covers: ['spin'] }, { why: CONTACT, covers: ['cone', 'contact'] }],
   adv2: [over('TIME', NUM.L2_TIME_S + ' S', 'time'),
     over('EACH TURN', NUM.L2_OUT_S + ' S', 'out'),
     over('SPIN', Math.round(NUM.L2_MAX_RAD * DEG_PER_RAD) + ' DEG', 'spun'),

@@ -5,6 +5,7 @@
 // started it comes first, before the walkthrough; every later start, RESTART and RETRY brings up
 // this card alone (guidepause.ts), the clock and the car held until it is closed; a RESET shows no
 // card. Every number is read from the tables the rules live in.
+import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
 import { ARDS_LEGS, ARDS_MISSIONS, lapText } from './ardsdata.ts';
@@ -31,9 +32,12 @@ function goals(): Record<string, Goal> {
     tc6: { head: 'WEAVE THE CONES', how: 'All five, then stop in the box.', covers: ['weave'] },
     tc5: { head: 'DRIVE TO THE OFFICE', how: 'Follow the examiner. Park inside the lines.',
       covers: ['park', 'keepOut'] },
-    adv1: { head: 'HIT ' + lineMph + ' MPH, THEN BRAKE', how: 'After the white line. Round the '
+    adv1: FIX.lessonpath ? { head: lineMph + ' MPH, THEN DODGE THE CONES',
+      how: 'Brake after the white line. Stay in the path.',
+      covers: ['early', 'slow', 'cone', 'path'] }
+      : { head: 'HIT ' + lineMph + ' MPH, THEN BRAKE', how: 'After the white line. Round the '
       + 'cone, stop before the barrier, then catch ' + NUM.L1_CATCHES + ' slides.',
-    covers: ['early', 'slow', 'barrier'] },
+      covers: ['early', 'slow', 'barrier'] },
     adv2: { head: '2 HANDBRAKE TURNS', how: 'Left, then right. In the gate, out nose first.',
       covers: ['way', 'nose'] },
     adv3: { head: 'DRIFT THE ISLAND', how: 'All the way round, ' + NUM.DRIFT_CHAIN_S

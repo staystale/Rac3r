@@ -7,7 +7,11 @@ import type { LessonId } from './advanced.ts';
 
 /** The brief of each lesson. */
 export const LESSON_BRIEFS: Record<LessonId, string[]> = {
-  adv1: ['1. Drive down the road flat out: 40 MPH at the white line.',
+  adv1: FIX.lessonpath ? ['1. Drive down the road flat out: 35 MPH at the white line.',
+    '2. Brake only once your front wheels are over the line, then ease off to steer.',
+    '3. Steer round the cluster of cones, either side. Stay between the rows of cones.',
+    'END UP: through the cone path, no cone touched.']
+    : ['1. Drive down the road flat out: 40 MPH at the white line.',
     '2. Brake AFTER the white line, not before, and within a second of it. Hard and straight.',
     '3. Steer round the cone without touching it. If the front wheels lock, ease off the brake.',
     '4. Stop before the barrier. Then, on the wet pan: turn in, stab the throttle to get the '

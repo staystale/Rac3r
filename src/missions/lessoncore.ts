@@ -1,6 +1,7 @@
 // missions/lessoncore.ts - WHAT THE REBUILT LESSONS' READERS SHARE (?advlessons2): the counters,
 // the cue asker, the ways a lesson fails (each with the tip the next try opens with) and the
 // reading of the car's slide. PURE: numbers only are imported (the node check runs the readers).
+import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import type { LessonSample, LessonState } from './advanced.ts';
 import type { CueIdea } from './instructorlines.ts';
@@ -27,10 +28,12 @@ const TOUCH_FAILS: Record<string, FailWay> = {
 export const LESSON_FAILS: Record<LessonId, Record<string, FailWay>> = {
   adv1: { early: { why: 'YOU BRAKED BEFORE THE LINE', tip: 'lesTipEarly' },
     slow: { why: 'TOO SLOW AT THE LINE', limit: 'MIN ' + Math.round(NUM.L1_LINE_MPS / MPS_PER_MPH)
-      + ' MPH', tip: 'lesTipSlow' },
+      + ' MPH', tip: FIX.lessonpath ? 'lesTipPathSlow' : 'lesTipSlow' },
     late: { why: 'THE BRAKE CAME TOO LATE', limit: 'MAX ' + NUM.REACT_S + ' S AFTER THE LINE',
       tip: 'lesTipLate' },
-    cone: { why: 'YOU HIT THE CONE', tip: 'lesTipCone' },
+    cone: { why: FIX.lessonpath ? 'YOU HIT THE CONES' : 'YOU HIT THE CONE', tip: FIX.lessonpath
+      ? 'lesTipPathCone' : 'lesTipCone' },
+    ...(FIX.lessonpath ? { path: { why: 'YOU LEFT THE PATH', tip: 'lesTipPath' as const } } : {}),
     barrier: { why: 'YOU WENT PAST THE BARRIER', tip: 'lesTipBarrier' },
     spin: { why: 'YOU SPUN', tip: 'lesTipSpun' },
     notcaught: { why: 'THE SLIDE WAS NOT CAUGHT', limit: 'MAX ' + NUM.SKID_LONG_S + ' S',

@@ -12,7 +12,7 @@ import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
 import { beginLessonVoice, endLessonVoice, stepLessonVoice } from './instructorglue.ts';
 import { LESSON_FAILS } from './lessoncore.ts';
-import { NIGHT_CONES, boxCones, ringCones, skidCones } from './lessonlay.ts';
+import { NIGHT_CONES, boxCones, pathCones, ringCones, skidCones } from './lessonlay.ts';
 import { PRAISE, newLessonTwo, stepLessonTwo } from './lessons2.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { MissionWhy } from './types.ts';
@@ -53,7 +53,7 @@ function spotsOf(lessonId: LessonId): ConeSpot[] {
 
 /** @returns the cones of a rebuilt lesson (?advlessons2) */
 function spotsTwo(lessonId: LessonId): ConeSpot[] {
-  if (lessonId === 'adv1') return skidCones();
+  if (lessonId === 'adv1') return FIX.lessonpath ? pathCones() : skidCones();
   if (lessonId === 'adv2') return boxCones();
   return lessonId === 'adv3' ? ringCones() : NIGHT_CONES;
 }
@@ -112,7 +112,7 @@ function sampleNow(dt: number): LessonSample {
   const car = game.car, pedals = game.in;
   return { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
     yawRate: car.yawRate, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
-    handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len,
+    handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len, frontM: car.spec.lf,
     lightsOn: !!car.lightsOn, frontLocked: !!car.t?.lockedF,
     isDark: headlightsWanted(), knocked: knockedFlags() };
 }

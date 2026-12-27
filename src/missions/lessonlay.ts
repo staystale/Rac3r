@@ -15,6 +15,39 @@ export const SKID_LAY = {
 };
 
 /**
+ * The skid lesson as a path (?lessonpath): two rows of cones from the access road to the white
+ * line (the road is 7 m wide), widening on the water to a path of half width wideM, a tight
+ * cluster of three cones in the middle (centre clusterY, radius clusterR) and the path's end. The
+ * room either side of the cluster is measured (tools/scratch/n61-dodge.mjs): the AE86 gets 2.8 to
+ * 3.3 m to the side in the 30 m after the line when it steers at once and lifts, a little less
+ * after a pause, nothing while the brake holds its front wheels.
+ */
+export const PATH_LAY = {
+  x: -100, startY: 24, lineY: 58, roadM: 3.5, wideM: 5, wideToY: 82, clusterY: 88,
+  clusterR: 0.7, endY: 112, stepM: 6,
+};
+
+/** @returns half the path's width at this y, m */
+export function pathHalfAt(posY: number): number {
+  const { lineY, roadM, wideM, wideToY } = PATH_LAY;
+  if (posY <= lineY) return roadM;
+  return posY >= wideToY ? wideM : roadM + (wideM - roadM) * (posY - lineY) / (wideToY - lineY);
+}
+
+/** @returns the path's cones: the cluster first (three), then the two rows from the road's start */
+export function pathCones(): ConeSpot[] {
+  const { x, startY, clusterY, clusterR, endY, stepM } = PATH_LAY;
+  const out: ConeSpot[] = [{ x, y: clusterY - clusterR },
+    { x: x - clusterR * 0.87, y: clusterY + clusterR / 2 },
+    { x: x + clusterR * 0.87, y: clusterY + clusterR / 2 }];
+  for (let posY = startY; posY <= endY; posY += stepM) {
+    const half = pathHalfAt(posY);
+    out.push({ x: x - half, y: posY }, { x: x + half, y: posY });
+  }
+  return out;
+}
+
+/**
  * The handbrake lesson: the gate in the west wall of a coned box on the dry apron. The box is
  * big because the AE86's handbrake turn is: measured at 11 m/s, a half turn with the lock held and
  * the throttle on takes 20 to 25 m on and 20 to 30 m to the side (tools/scratch/_n27dbg.mjs).
