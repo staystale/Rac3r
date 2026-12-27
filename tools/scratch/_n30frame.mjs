@@ -1,7 +1,7 @@
 // _n30frame.mjs - frame work of a 12-car race (scratch), phone upright, CPU x4 as tools/framecheck.mjs:
 // node tools/scratch/_n30frame.mjs <level> [hour]   (env VIEW 390x844, CPU 4, FRAMES 600, RAMP=1 off)
 // The race is launched as the game does (launch, 11 AI + you), the car driven by the autodriver.
-import { startServer, launchBrowser } from '../lib/browser.mjs';
+import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 const [level, hourArg] = process.argv.slice(2);
 const [viewW, viewH] = (process.env.VIEW || '390x844').split('x').map(Number);
 const server = await startServer();
@@ -22,9 +22,8 @@ try {
       try { cb(time); } finally { window.__work.push(performance.now() - start); }
     });
   });
-  await page.goto(`${server.url}/?touch=1&guide=0&noaudio=1&grassovals=1&level=${level}`);
-  await page.touchscreen.tap(200, 300);
-  await page.waitForFunction(() => !!window.__game, null, { timeout: 60000 });
+  await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1&grassovals=1&level=${level}`);
+  await page.mouse.click(viewW / 2, viewH / 2);
   await page.waitForTimeout(1000);
   const result = await page.evaluate(async ([lv, hour, frames]) => {
     const game = window.__game, auto = await import('/src/ai/autodrive.ts');
