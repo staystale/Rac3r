@@ -85,7 +85,8 @@ function roadPraise(mission: Mission, run: NearRun, car: NearRunCar): NearLine |
   if (stretch.cleanM < CLEAN_M || car.speedMps < DRIVING_MPS
     || runS - stretch.saidS < PRAISE_GAP_S) return null;
   const said = [...exam.reminded].filter(isPraise).length;
-  if (said >= ROAD_PRAISES || directionNear(examiner, car.stepIndex ?? 0, car, CLEAR_S)) return null;
+  if (said >= ROAD_PRAISES
+    || directionNear(examiner, car.stepIndex ?? 0, car, CLEAR_S)) return null;
   return { id: PRAISE + 'road-' + (said + 1),
     words: ROAD_PRAISE[mission.teacher ? 'teacher' : 'examiner'] };
 }

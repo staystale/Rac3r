@@ -49,7 +49,8 @@ export interface CueState {
   paceEma: number; movingS: number; ratios: number[];
   lastCorner: number; lastApexIdx: number; lateIdea: CueIdea | null;
   goodRun: number;   // good corners in a row
-  lapFrom: number; lapSeenS: number;   // the lap in hand: the plan's share where it began, its clock
+  // the lap in hand: the plan's share where it began, and its clock, s
+  lapFrom: number; lapSeenS: number;
   praised: number; praiseTries: number; passTries: number; lastBadS: number;
   wasStarted: boolean; slowSaid: number; conesSeen: number;
   coachedAt: number;   // when the last coaching line was said
@@ -71,7 +72,8 @@ const NEAR_TTL_S = 1.2;
 export const COACH_GAP_S = 8;
 // s a wanted cue waits for the voice and the gap before it is dropped
 const TTL_S: Partial<Record<CueIdea, number>> = { whoa: 1.5, offTrack: 2, gentle: 2, room: 2,
-  throttle: 2, pace: 4, brakeEarlier: 6, brakeLater: 6, praise: 5, praiseRun: 5, praiseTime: 1, passed: 4, timedLap: 10,
+  throttle: 2, pace: 4, brakeEarlier: 6, brakeLater: 6, praise: 5, praiseRun: 5,
+  praiseTime: 1, passed: 4, timedLap: 10,
   holdUp: 3, cone: 2, brakeNow: 1.5, advLights: 4, advFaster: 4, advSlowDark: 4, advCaught: 4,
   advDriftMore: 4, advDriftFar: 4, lesSkidFoot: 1.5, lesSkidSlide: 10,
   lesSkidInto: 1.5, lesSkidCounter: 1, lesSkidPower: 2, lesDriftInto: 1.5, lesDriftTurn: 1.5,

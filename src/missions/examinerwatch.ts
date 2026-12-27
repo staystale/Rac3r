@@ -122,7 +122,9 @@ function wantedReminder(state: ExaminerState, route: ExaminerRoute, signals: Sig
   { words: Wordings; spotId: string } | null {
   const { near } = spell;
   const praise = near && isPraise(near.id) ? { words: near.words, spotId: near.id } : null;
-  if (near && !praise && !state.reminded.has(near.id)) return { words: near.words, spotId: near.id };
+  if (near && !praise && !state.reminded.has(near.id)) {
+    return { words: near.words, spotId: near.id };
+  }
   if (spell.over && !state.speedWarned) return { words: SPEED_SAY, spotId: 'speed' };
   const spot = remindSpot(signals, route.spots, car);
   // (a turn is reminded only once he has said where it is)

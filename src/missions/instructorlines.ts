@@ -7,7 +7,8 @@ import type { LessonIdea } from './lessonlines.ts';
 
 /** The ideas the instructor has a line for; each has 2 or 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
-  | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'praiseRun' | 'praiseTime' | 'failContact' | 'failCut'
+  | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise'
+  | 'praiseRun' | 'praiseTime' | 'failContact' | 'failCut'
   | 'nearSlow' | 'nearCones' | 'failSlow' | 'failCones' | 'failRoad' | 'failReset' | 'failRolled'
   | 'cone'
   | 'passed' | 'holdUp' | AdvancedIdea | LessonIdea;
@@ -190,7 +191,7 @@ export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
     'THREE CORNERS, ALL GOOD. DID YOU READ THE BOOK?'],
   praiseTime: [
     'BANG ON TIME. KEEP THIS UP.',
-    'RIGHT ON TIME. DO NOT LET IT GO TO YOUR HEAD.',
+    'SPOT ON TIME. DO NOT LET IT GO TO YOUR HEAD.',
     'ON TIME SO FAR. MY TEA IS STILL WARM.'],
   failContact: [
     'YOU HIT SOMETHING. THAT ENDS THE LAP. BRAKE EARLIER BEHIND THEM.',
