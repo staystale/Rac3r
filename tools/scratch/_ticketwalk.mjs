@@ -9,6 +9,8 @@ const OUT = 'tools/scratch/ticketwalk';
 mkdirSync(OUT, { recursive: true });
 const server = await startServer(), browser = await launchBrowser();
 let bad = 0;
+// (with ?repfloor a 1-star bust from 2 rep goes below zero: -3, to -1)
+const isFloor = /repfloor=1/.test(extraQuery());
 const check = (what, ok, detail = '') => {
   console.log((ok ? 'ok   ' : 'FAIL ') + what + (detail ? ' - ' + detail : ''));
   if (!ok) bad++;
@@ -143,12 +145,12 @@ await run.page.waitForTimeout(5000);
 await run.shot('1-results');
 const results = await run.text();
 check('the results show no place and the rep really lost', !/\bP1\b/.test(results)
-  && /REP -2\b/.test(results), results.slice(0, 500));
+  && (isFloor ? /REP -3\b/ : /REP -2\b/).test(results), results.slice(0, 500));
 await run.tap(/ACCEPT/);
 await run.home();
 const after = await run.saved();
 check('both are in the save', after.tickets?.length >= 2 && after.tickets[0].startsWith('b')
-  && after.tickets.some((each) => each.startsWith('c')) && after.rep === 0,
+  && after.tickets.some((each) => each.startsWith('c')) && after.rep === (isFloor ? -1 : 0),
 JSON.stringify({ tickets: after.tickets, rep: after.rep, money: after.money }));
 await look(run, '2-after', after.tickets?.length ?? 0);
 await run.close();
