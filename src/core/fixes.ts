@@ -767,6 +767,10 @@ export const FIX = {
   // the last round's ACCEPT, before the trip home; ACCOLADES is a trophy room of your home (MORE,
   // a tap on the house); menu/trophyhome.ts, trophyroom.ts, accoladegrid.ts; off, as before
   trophyhome: atLoad('trophyhome'),
+  // ?topthree=1 (owner 12-27; with ?trophyset=1): a trophy is lit and counted only for a top-three
+  // finish or a diamond; a 4th or lower stays dim and uncounted, its best place still shown
+  // (story/trophyplace.ts earnedPlace); off, any finish lights the 3rd's trophy and counts
+  topthree: atLoad('topthree'),
   // ?cars26=1 (owner 12-25, CARS PER MAKER chunk 1): six road cars - Jagwar E-Typo and X-Typo,
   // Lotuss Eliss and Espree, Aston Martyr DB5 and DBS V12 (newcars35.ts); off, the roster, the
   // classes and the tow table are as before

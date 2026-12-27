@@ -12,7 +12,7 @@ import { rebuildOnTurn } from './roomturn.ts';
 import { MENU_COL } from './palette.ts';
 import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
 import { diamondKeyOf } from '../story/diamond.ts';
-import { bestPlaceOf, trophyEvents } from '../story/trophyplace.ts';
+import { bestPlaceOf, earnedPlace, trophyEvents } from '../story/trophyplace.ts';
 import { storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -65,7 +65,8 @@ function fillGrid(grid: HTMLElement, save: StorySave, scale: number,
     const place = bestPlaceOf(save, event);
     const isWon = !!save.diamonds?.includes(diamondKeyOf(event));
     const tag = addElement(cell, 'div', isWon ? '◆' : place ? 'P' + place : '·');
-    tag.style.cssText = 'font-size:12px;color:' + (place || isWon ? MENU_COL.gold : '#5a4e4a');
+    tag.style.cssText = 'font-size:12px;color:'
+      + (earnedPlace(place) || isWon ? MENU_COL.gold : '#5a4e4a');
     cell.addEventListener('click', () => pick(event, cell));
   }
 }
@@ -104,7 +105,7 @@ export function showAccoladeGrid(menu: Menu, back: () => void): void {
     addElement(panel, 'div', 'Win events in STORY to earn trophies.', 'sub');
   } else {
     const events = trophyEvents();
-    const won = events.filter((event) => bestPlaceOf(save, event) > 0).length;
+    const won = events.filter((event) => earnedPlace(bestPlaceOf(save, event)) > 0).length;
     const line = addElement(panel, 'div', won + ' OF ' + events.length + ' WON · TAP ONE', 'sub');
     const grid = addElement(panel, 'div', '');
     const isWide = window.innerWidth > window.innerHeight, room = window.innerWidth - SIDE_PX - 28;
