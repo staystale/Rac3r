@@ -9,7 +9,7 @@
 // car on the endless highway, nothing kept. No haggling yet.
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
-import { pounds } from './storystrip.ts';
+import { pounds, poundsShort } from './storystrip.ts';
 import { attachSwipe, carNameOf, drawAdvert, ensureFloggerStyle } from './storyadvert.ts';
 import { showLoans } from './storybank.ts';
 import { celebratePurchase } from './buycelebration.ts';
@@ -172,7 +172,7 @@ export function showSite(menu: Menu, visit: Visit): void {
   addButton(menu, buttons, 'PASS', pass, 'fpass fb-pass');
   addButton(menu, buttons, 'SAVE', save, 'fsave fb-save');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing, again), 'fb-saved');
-  addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, visit, listing,
+  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
     again), 'go fb-buy');
   keepFresh(card, left, listing, again);
 }
@@ -237,7 +237,7 @@ function showSavedAdvert(menu: Menu, visit: Visit, listing: Listing): void {
     autoSave();
     back();
   }, 'fpass fb-pass');
-  addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, visit, listing,
+  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
     () => showSavedAdvert(menu, visit, listing)), 'go fb-buy');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing,
     () => showSavedAdvert(menu, visit, listing)), 'fb-saved');

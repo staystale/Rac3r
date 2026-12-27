@@ -1,0 +1,329 @@
+// menu/clearcards.ts - THE CLEAR CARDS (?clearcards; owner 12-26: the pre-race cards are crowded):
+// the series card, the between-rounds card and the final card as one big name, a row a round (the
+// track, its weather symbol and chance), your own car drawn by the game's sprite with a tick or a
+// cross and the set on it, then the old facts box rows (ENTRY, WIN, YOUR BEST) and START. Built
+// from the same data as eventcard.ts and betweenrounds.ts (the forecast, the car's fit, the fee
+// and prizes) and the same helpers (addFact, the picker box, the drawn trophies, rowButton);
+// nothing here decides a rule. ?clearcards=1 keeps the pane as it is; =2 widens it over the
+// whole screen with a lighter backing so the scene or race behind still shows.
+import { addButton, addElement } from './widgets.ts';
+import { addSymbol, weatherSymbolOf } from './symbols.ts';
+import type { SymbolName } from './symbols.ts';
+import { MENU_COL } from './palette.ts';
+import { isCompactMenu } from './panelrow.ts';
+import { addFact } from './storyhwrun.ts';
+import { storyDress } from './storycars.ts';
+import { rowButton } from './storyscreens.ts';
+import { showSeriesTyres } from './seriestyres.ts';
+import { pounds } from './storystrip.ts';
+import { addEventTrophy } from './trophy.ts';
+import { RAIN_TINT } from '../render/rain.ts';
+import { FIX } from '../core/fixes.ts';
+import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
+import { LEVELS } from '../world/levels/index.ts';
+import { roundForecasts } from './forecastrows.ts';
+import { tyreWarningOf } from './tyrewarn.ts';
+import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
+import { lookOfOwned } from '../story/hurtlook.ts';
+import { meanWear, setOnCar } from '../story/tyrebuy.ts';
+import type { Menu } from '../menu.ts';
+import type { StoryEvent } from '../story/events.ts';
+import type { EventRecord } from '../story/eventsave.ts';
+import type { OwnedCar, StorySave, TyreSet } from '../story/save.ts';
+
+// the backing of a pane that fills the screen: light enough for the scene behind to show
+const FILL_BACKING = 'rgba(12,11,16,.78)';
+// a row of the rounds: the picker's dark fill with the burnt edge (menu/pixelstyle.ts)
+const ROW_BOX = 'background:#17141b;box-shadow:inset 0 0 0 2px #3a2018';
+// the weather symbol's art pixel, and the car's length on the card, px (whole sprite pixels)
+const SYMBOL_SCALE = 2, CAR_LENGTH_PX = 90;
+
+/** Whether the clear cards are on. */
+export const isClear = (): boolean => FIX.clearcards > 0;
+
+/**
+ * Opens a pane the clear way: more room between groups, and (?clearcards=2) over the whole screen.
+ * @param panel the pane
+ */
+export function clearPane(panel: HTMLElement): void {
+  panel.style.gap = '10px';
+  panel.style.padding = '12px 16px';
+  if (FIX.clearcards < 2) return;
+  panel.style.width = 'calc(100% - 16px)';
+  panel.style.margin = '8px';
+  panel.style.maxHeight = 'calc(100% - 16px)';
+  panel.style.background = FILL_BACKING;
+}
+
+/**
+ * A venue's name for a card.
+ * @param venueId a level id
+ * @returns the name in capitals
+ */
+export const venueTitle = (venueId: string): string => (LEVELS.find((level) => level.id === venueId)
+  ?.name ?? venueId).toUpperCase();
+
+/**
+ * A tyre set in the garage's words (menu/tyrerack.ts): its name and how worn.
+ * @param set the set
+ * @returns e.g. "ALL-SEASON · 12% WORN"
+ */
+export const setWords = (set: TyreSet): string => tyreOf(set.tyre).name.toUpperCase() + ' · '
+  + Math.round(meanWear(set) * 100) + '% WORN';
+
+/**
+ * The rack sets that fit a car, newest first.
+ * @param save the save
+ * @param car the car
+ * @returns the sets
+ */
+export function fittingRack(save: StorySave, car: OwnedCar): TyreSet[] {
+  const row = ROSTER.find((each) => each.id === car.carId);
+  return (save.rack ?? []).filter((set) => !!row && tyreFits(tyreOf(set.tyre), row)).reverse();
+}
+
+/** how strongly a round already run is drawn, 0 .. 1 */
+const DONE_OPACITY = 0.5;
+/** the room for a chance, px, so the weather symbols stand in one column */
+const CHANCE_PX = 34;
+
+/**
+ * The rounds, a row each: R1, the track, then the weather symbol with its chance beside it (a
+ * round done is greyed and shows your place instead); the next round outlined. Every event reads
+ * the same, the track named on every row even when they all share it.
+ * @param panel the pane
+ * @param event the event
+ * @param record the season's record
+ */
+export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: EventRecord): void {
+  const forecasts = roundForecasts(event, record), next = record.places.length;
+  const list = addElement(panel, 'div', '');
+  const gap = isCompactMenu() ? 4 : 6, pad = isCompactMenu() ? 2 : 4;
+  list.style.cssText = 'display:flex;flex-direction:column;gap:' + gap + 'px';
+  event.venues.forEach((venueId, index) => {
+    const row = addElement(list, 'div', '');
+    row.style.cssText = `display:flex;align-items:center;gap:10px;padding:${pad}px 10px;${ROW_BOX}`
+      + (index === next ? `;box-shadow:inset 0 0 0 3px ${MENU_COL.title}` : '');
+    addElement(row, 'div', 'R' + (index + 1), 'sub').style.width = '28px';
+    const forecast = forecasts[index - next], done = index < next;
+    if (done) row.style.opacity = String(DONE_OPACITY);
+    addElement(row, 'div', venueTitle(venueId)).style.cssText = 'flex:1;font-size:14px;min-width:0';
+    const symbol = addElement(row, 'div', '');
+    symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
+      + 'justify-content:center';
+    if (forecast) addSymbol(symbol, weatherSymbolOf(forecast.kind), SYMBOL_SCALE);
+    const place = record.places[index];
+    const tail = addElement(row, 'div', done ? (place ? 'P' + place : 'DNF')
+      : forecast ? forecast.pct + '%' : '', done ? '' : 'sub');
+    tail.style.cssText = `flex:none;min-width:${CHANCE_PX}px;text-align:right`;
+    if (forecast?.kind && !done) tail.style.color = RAIN_TINT;
+  });
+}
+
+/**
+ * Your car in the card's box: the game's own sprite of the car as it would start, painted and
+ * dressed as in the garage, lying on its side; its name with the set on it under; and a tick or a
+ * cross at the end, the reason under it in plain words when it does not fit.
+ * @param menu the menu context
+ * @param box the facts box
+ * @param car the car you would drive, if any
+ * @param words 'FITS' or the reason it does not
+ * @param isTyreShown the set on the car is told here (else MORE INFO tells it with the rack)
+ */
+export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefined,
+  words: string, isTyreShown = true): void {
+  const row = addElement(box, 'div', '');
+  row.style.cssText = 'display:flex;align-items:center;gap:12px;padding-bottom:'
+    + (isCompactMenu() ? 0 : 4) + 'px';
+  if (car) row.appendChild(carCanvas(menu, car));
+  const model = ROSTER.find((each) => each.id === car?.carId);
+  const text = addElement(row, 'div', '');
+  text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
+  addElement(text, 'div', car ? (model ? model.name : car.carId) : 'NO CAR')
+    .style.cssText = 'font-size:15px;line-height:1.3';
+  if (car && isTyreShown) addElement(text, 'div', setWords(setOnCar(car)), 'sub');
+  const isFit = words === 'FITS';
+  addSymbol(row, isFit ? 'tick' : 'cross', 3);
+  if (isFit) return;
+  addElement(box, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.bad}`;
+}
+
+/**
+ * The car's sprite on a canvas of whole pixels, no smoothing, lying on its side.
+ * @param menu the menu context
+ * @param car the owned car
+ * @returns the canvas
+ */
+function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
+  const hurt = FIX.damagelook ? lookOfOwned(car) : null;
+  const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id), false, hurt).c;
+  const isTall = sprite.height > sprite.width;
+  const long = Math.max(sprite.width, sprite.height), short = Math.min(sprite.width, sprite.height);
+  const scale = Math.max(1, Math.round(CAR_LENGTH_PX / long));
+  const canvas = document.createElement('canvas');
+  canvas.width = long * scale;
+  canvas.height = short * scale;
+  canvas.style.cssText = `flex:none;width:${canvas.width}px;height:${canvas.height}px;`
+    + 'image-rendering:pixelated';
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  if (isTall) {
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(sprite, -sprite.width * scale / 2, -sprite.height * scale / 2,
+      sprite.width * scale, sprite.height * scale);
+  } else {
+    ctx.drawImage(sprite, 0, 0, canvas.width, canvas.height);
+  }
+  return canvas;
+}
+
+/** What the facts box tells. */
+export interface FactsInfo {
+  save: StorySave; event: StoryEvent; car: OwnedCar | undefined; words: string;
+  /** your place and points once a round is done, else '' */
+  standing: string;
+  /** the event's record so far (none: never entered) */
+  old: EventRecord | undefined;
+  /** MORE INFO is open (it tells the set on the car beside the rack) */
+  isMore?: boolean;
+}
+
+/**
+ * The facts box of a card: your car, then the card's old rows: STANDING once a round is done,
+ * ENTRY, WIN and YOUR BEST with its cup.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param info what the box tells
+ */
+export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): void {
+  const { save, event, car, standing } = info;
+  const box = addElement(panel, 'div', '', 'picker');
+  // (a short wide screen: the rows close up so the whole box stays in the pane)
+  if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
+  addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length));
+  if (standing) addFact(box, 'STANDING', standing);
+  const money = cardMoneyOf(save, event);
+  addFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));
+  addFact(box, 'WIN', pounds(money.first) + ' A ROUND');
+  const top = info.old ? finishesOf(info.old, event).top : 0;
+  if (top) addEventTrophy(addFact(box, 'YOUR BEST', 'P' + top), top, event, 'cup');
+}
+
+/**
+ * CHANGE TYRES with the rack's count under it, opening the tyre rack for this car and landing
+ * back on the card.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param info the save, the car and the card again
+ */
+export function addTyreButton(menu: Menu, panel: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void }): void {
+  const count = info.save.rack?.length ?? 0;
+  const note = count ? count + (count === 1 ? ' SET' : ' SETS') : 'NO SETS';
+  const button = rowButton(menu, panel, 'TYRES', note,
+    () => showSeriesTyres(menu, info.car, info.again));
+  // (one line, the count at the end: the card must keep START, BACK and MORE INFO in view)
+  const text = button.querySelector('.tx') as HTMLElement;
+  text.style.cssText = 'display:flex;flex-direction:row;justify-content:space-between;'
+    + 'align-items:baseline;gap:8px;width:100%';
+}
+
+/**
+ * A row that stops you starting or warns you, in plain words with its symbol.
+ * @param panel the pane
+ * @param symbol the symbol
+ * @param words what is wrong
+ */
+export function addStopper(panel: HTMLElement, symbol: SymbolName, words: string): void {
+  const row = addElement(panel, 'div', '');
+  row.style.cssText = 'display:flex;align-items:center;gap:10px';
+  addSymbol(row, symbol, 2);
+  addElement(row, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.gold}`;
+}
+
+/**
+ * One gold line, with the weather's symbol, when the set on the car is plainly wrong for the
+ * next round's forecast (menu/tyrewarn.ts).
+ * @param panel the pane
+ * @param event the event
+ * @param record the season's record
+ * @param car your car (none: no line)
+ */
+export function addTyreStopper(panel: HTMLElement, event: StoryEvent, record: EventRecord,
+  car: OwnedCar | undefined): void {
+  const forecast = roundForecasts(event, record)[0];
+  const line = car ? tyreWarningOf(forecast, setOnCar(car).tyre) : '';
+  if (line) addStopper(panel, weatherSymbolOf(forecast?.kind ?? null), line);
+}
+
+/**
+ * Lays START over BACK and MORE INFO, so START is always the one big thing in view.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param start the start button's words, action and blocked reason
+ * @param others BACK and MORE INFO, and what goes between START and them (CHANGE TYRES)
+ */
+export function addClearButtons(menu: Menu, panel: HTMLElement, start: GoWords,
+  others: { back: () => void; more: () => void; moreWords: string;
+    between?: (row: HTMLElement) => void }): void {
+  const row = addElement(panel, 'div', '');
+  row.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+  const isGrey = !!start.blocked && !start.isAsk;
+  addButton(menu, row, start.text, start.run, start.isAsk ? 'cat' : 'go', isGrey,
+    start.isQuiet ? '' : start.blocked);
+  others.between?.(row);
+  const small = addElement(row, 'div', '');
+  small.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  const back = addButton(menu, small, '◀ BACK', others.back);
+  const more = addButton(menu, small, others.moreWords, others.more);
+  // (two across on a phone: the label must fit on one line)
+  back.style.cssText += ';padding:12px 8px;font-size:14px';
+  more.style.cssText += ';padding:12px 8px;font-size:14px';
+}
+
+/** The go button's words, action and why it is greyed. */
+export interface GoWords {
+  text: string; run: () => void; blocked: string;
+  /** it can be pressed all the same and asks about the reason */
+  isAsk?: boolean;
+  /** the reason is already on the card (the padlock line, the car's red line): not said again */
+  isQuiet?: boolean;
+  /** the car of yours to take instead (the wrong class, or damaged) */
+  swap?: OwnedCar;
+}
+
+/**
+ * A short wide screen: the card in two columns (what it says left, what you do right), so START
+ * never falls below the fold; on an upright screen both are the pane itself.
+ * @param panel the pane
+ * @returns the left and right columns
+ */
+export function twoColumns(panel: HTMLElement): [HTMLElement, HTMLElement] {
+  if (!isCompactMenu()) return [panel, panel];
+  panel.style.cssText += ';display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);'
+    + 'column-gap:20px;gap:8px 20px;padding:10px;align-items:start';
+  const make = (): HTMLElement => {
+    const column = addElement(panel, 'div', '');
+    column.style.cssText = 'display:flex;flex-direction:column;gap:10px;min-width:0';
+    return column;
+  };
+  return [make(), make()];
+}
+
+/**
+ * On a short wide screen the results page goes in two columns, the table left and the costs with
+ * ACCEPT right, so ACCEPT never falls below the fold.
+ * @param panel the results pane
+ * @param split how many children of the pane belong to the table side
+ */
+export function splitResults(panel: HTMLElement, split: number): void {
+  if (!isCompactMenu()) return;
+  const kids = [...panel.children] as HTMLElement[];
+  const left = addElement(panel, 'div', ''), right = addElement(panel, 'div', '');
+  left.style.cssText = right.style.cssText = 'display:flex;flex-direction:column;gap:10px;'
+    + 'min-width:0';
+  kids.forEach((kid, index) => (index < split ? left : right).appendChild(kid));
+  panel.style.cssText += ';display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);'
+    + 'column-gap:20px;align-items:start;overflow-y:auto';
+}

@@ -365,6 +365,7 @@ function setFieldDeal(opts: LaunchOpts): void {
   shared.dealSeed = opts.dealSeed ?? null;
   shared.aiUp = opts.aiUp ?? null;
   shared.aiFront = opts.aiFront ?? null;
+  shared.aiTypes = opts.aiTypes ?? null;
   shared.fixedSlot = opts.gridSlot ?? null;
   shared.openTrack = !!opts.openTrack && FIX.opentrack;
 }
@@ -450,9 +451,8 @@ export function launch(levelId: string, carId: string, opts: LaunchOpts = {}) {
 let isTestRun = false;
 /**
  * The test race or drive has ended (the exit to the menu, from the pause or the
- * results), so every car in the test garage goes back to its stock levels (owner 12-02: "after
- * every race, everything in the test garage resets back to its stock level"), not just the one
- * raced. A restart keeps them (owner 12-01: resetting on a restart "would be annoying").
+ * results), so every car in the test garage goes back to its stock levels, not just the one
+ * raced. A restart keeps them.
  */
 function resetTried() {
   const profile = shared.menu?.profile, wasTestRun = isTestRun;

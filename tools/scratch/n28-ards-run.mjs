@@ -9,7 +9,7 @@
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
-const { decodeSave } = await import('../../src/story/save.ts');
+const { decodeSave } = await import('../../src/story/savecode.ts');
 const PLAN = process.env.PLAN || 'walk', LEG = Number(process.env.LEG || 1);
 const WAYS = (process.env.WAYS || 'gas,cones,road,cut,slow').split(',');
 const UP = { width: 390, height: 844 };
@@ -23,7 +23,7 @@ save.done.push(...DONE.filter((each) => !save.done.includes(each)));
 if (process.env.UNPAID) save.done = save.done.filter((each) => each !== 'ards-fee');
 log('save loaded: rep', save.rep, 'money', save.money, 'fee paid', save.done.includes('ards-fee'));
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const browser = await launchBrowser({ args: ['--mute-audio'] });
 const context = await browser.newContext({ viewport: UP, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;

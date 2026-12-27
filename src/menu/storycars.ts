@@ -10,6 +10,8 @@ import { PAINT_KEYS, bringForward, carOfModel, homeModel, ownedModels } from '..
 import type { OwnedCar, OwnedPaint } from '../story/save.ts';
 import { startHome } from '../story/homes.ts';
 import { storyLivery } from '../story/stickerdeals.ts';
+import { lookOfOwned } from '../story/hurtlook.ts';
+import type { HurtLook } from '../story/hurtlook.ts';
 import type { Menu } from '../menu.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Livery, Profile } from './profile.ts';
@@ -64,10 +66,30 @@ export function showCopy(menu: Menu, car: OwnedCar): void {
   bringForward(save, car);
   if (levelsHeld) levelsHeld[car.carId] = { ...car.levels };
   autoSave();
+  if (homeCar() === car.carId) standHomeCars(menu);
+}
+
+/**
+ * Stands your cars outside again as they are now (?homecars, while the home is up): another one
+ * brought forward, or one repaired.
+ * @param menu the menu context
+ */
+export function standHomeCars(menu: Menu): void {
   const hub = menu.api.hub;
-  if (!FIX.homecars || !hub?.up() || homeCar() !== car.carId) return;
+  if (!FIX.homecars || !hub?.up()) return;
   const lineup = homeLineup(menu);
   hub.park(lineup.cars, lineup.current);
+}
+
+/**
+ * The damage your car of a model shows in the garage (?damagelook).
+ * @param menu the menu context
+ * @param carId the model
+ * @returns the look, or null (whole, or Test mode)
+ */
+export function hurtOfModel(menu: Menu, carId: string): HurtLook | null {
+  const save = FIX.damagelook && menu.storyCar ? storyStore().save : null;
+  return save ? lookOfOwned(carOfModel(save, carId)) : null;
 }
 
 /** Lets go of Story's cars (Story is left: Test mode's own car and levels are back in use). */
@@ -150,8 +172,13 @@ export function switchHomeCar(menu: Menu, carId: string, uid?: string): void {
   hub.park(lineup.cars, lineup.current);
 }
 
-/** A car at home as the scene gets it: its model, paint, and what its wonkiness comes from. */
-export interface LineupCar { carId: string; livery: Livery | null; key: string; uses: number }
+/**
+ * A car at home as the scene gets it: its model, paint, what its wonkiness comes from, and the
+ * damage it shows (none: whole).
+ */
+export interface LineupCar {
+  carId: string; livery: Livery | null; key: string; uses: number; hurt?: HurtLook | null;
+}
 
 /**
  * The cars standing outside the home (?homecars): every car you own in the order bought, each in
@@ -167,7 +194,8 @@ export function homeLineup(menu: Menu): { cars: LineupCar[]; current: number } {
   const places = startHome().cars, pick = homeCar();
   const cars = mine.map((car) => ({ carId: car.carId, key: car.id,
     uses: car.uses ?? 0,
-    livery: storyDress(menu, car.carId, car.id) }));
+    livery: storyDress(menu, car.carId, car.id),
+    hurt: FIX.damagelook ? lookOfOwned(owned.find((each) => each.id === car.id)) : null }));
   const home = save && pick ? carOfModel(save, pick)?.id : undefined;
   const found = mine.findIndex((car) => (home ? car.id === home : car.carId === pick));
   const current = Math.min(found, places - 1);

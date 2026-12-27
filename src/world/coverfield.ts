@@ -600,15 +600,36 @@ export function resetCoverField(): void {
     FROST.mud = Math.min(LEVEL_MAX, (MUD_FREEZE_C - WEATHER.trackC) * START_FROST_PER_C);
     FROST.thickMud = FROST.mud * THICK_FROST_RATE;
   }
-  const deal = (range: number[]) => range[0] + (range[1] - range[0]) * weatherRandom();
-  if (WEATHER.rain > 0) FIELD.water = deal(START_RAIN);
-  else if (WEATHER.wetness > 0.1) FIELD.water = WEATHER.wetness * START_DRYING;
-  const cold = WEATHER.trackC < SNOW_SETTLE_C;
-  const isLying = cold && (WEATHER.snow > 0 || weatherRandom() < SNOW_LYING);
-  if (cold && weatherSnowy()) FIELD.snow = deal(SNOWY_START_SNOW);
-  else if (isLying) FIELD.snow = deal(START_SNOW);
-  if (WEATHER.trackC < FREEZE_C) {
-    FIELD.ice = FIELD.water;
-    FIELD.water = 0;
+  Object.assign(FIELD, startLevels(WEATHER, weatherSnowy(), (range) => range[0]
+    + (range[1] - range[0]) * weatherRandom(), () => weatherRandom() < SNOW_LYING));
+}
+
+/** What an event's start reads of the weather. */
+export interface StartSky { rain: number; snow: number; wetness: number; trackC: number }
+
+/**
+ * The weather's levels at an event's start: water while it rains or the track is drying, snow
+ * lying on a cold start (cold: the water frozen); the dice are the caller's (the seeded stream at
+ * a real start, the middle of each range where the Story fly carries the levels across a level
+ * change, game/flysky.ts).
+ * @param sky the weather at the start
+ * @param isSnowy true at a snowy level
+ * @param deal a number in a range
+ * @param isLyingDealt true when the dice say snow lies on a cold start with none falling
+ * @returns the levels
+ */
+export function startLevels(sky: StartSky, isSnowy: boolean,
+  deal: (range: number[]) => number, isLyingDealt: () => boolean): Levels {
+  const levels = emptyLevels();
+  if (sky.rain > 0) levels.water = deal(START_RAIN);
+  else if (sky.wetness > 0.1) levels.water = sky.wetness * START_DRYING;
+  const cold = sky.trackC < SNOW_SETTLE_C;
+  const isLying = cold && (sky.snow > 0 || isLyingDealt());
+  if (cold && isSnowy) levels.snow = deal(SNOWY_START_SNOW);
+  else if (isLying) levels.snow = deal(START_SNOW);
+  if (sky.trackC < FREEZE_C) {
+    levels.ice = levels.water;
+    levels.water = 0;
   }
+  return levels;
 }

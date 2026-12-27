@@ -8,6 +8,9 @@ import { addButton, addElement, addPane } from './widgets.ts';
 import { showTrophyCard, smallTrophyOf } from './trophycabinet.ts';
 import { showAccolades } from './accolades.ts';
 import { lookOfHome } from './roomart.ts';
+import { HOLDER, TICKET_PLAQUE } from './roomtickets.ts';
+import { showTickets, ticketCountWords, ticketsHeldNow } from './ticketlist.ts';
+import { FIX } from '../core/fixes.ts';
 import { rebuildOnTurn } from './roomturn.ts';
 import { TITLE_ROWS, layoutRoom } from './roomlayout.ts';
 import { startHome } from '../story/homes.ts';
@@ -34,12 +37,13 @@ export function roomHomeId(): string {
 }
 
 /**
- * The police tickets you hold. They are not kept yet, so none: 0, or the number ?tickets= gives
- * (for pictures only).
+ * The police tickets you hold (?ticketlog: the save's; off, none are kept), or the number
+ * ?tickets= gives (for pictures only).
  * @returns the count
  */
 function ticketsHeld(): number {
-  return Number(new URLSearchParams(location.search).get('tickets')) || 0;
+  return Number(new URLSearchParams(location.search).get('tickets'))
+    || (FIX.ticketlog ? ticketsHeldNow().length : 0);
 }
 
 /**
@@ -73,6 +77,10 @@ function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; sa
     + `height:${PLAQUE_ROWS * SCALE}px;display:flex;align-items:center;justify-content:center;`
     + 'font-family:R3Small,monospace;font-size:11px;line-height:11px;text-transform:none;'
     + `text-align:center;overflow:hidden;color:${look.plaque.ink};cursor:pointer`;
+  // (a long name in smaller letters, so all of it is on the plaque)
+  for (let size = 10; size >= 8 && plaque.scrollHeight > plaque.clientHeight; size--) {
+    plaque.style.fontSize = `${size}px`;
+  }
   plaque.addEventListener('click', open);
 }
 
@@ -86,15 +94,29 @@ function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; sa
  */
 function addTicketWords(stage: HTMLElement, plaque: RoomPicture['ticketPlaque'],
   look: ReturnType<typeof lookOfHome>, count: number): void {
-  const words = count === 0 ? 'NO TICKETS. YET.'
-    : count + ' POLICE TICKET' + (count === 1 ? '' : 'S');
-  const label = addElement(stage, 'div', words);
+  const label = addElement(stage, 'div', ticketCountWords(count));
   label.style.cssText = `position:absolute;left:${plaque.col * SCALE}px;`
     + `top:${plaque.row * SCALE}px;width:${plaque.wide * SCALE}px;height:${plaque.high * SCALE}px;`
     + 'display:flex;'
     + 'align-items:center;justify-content:center;font-family:R3Small,monospace;font-size:10px;'
     + `line-height:10px;text-transform:none;white-space:nowrap;color:${look.plaque.ink};`
     + 'pointer-events:none';
+}
+
+/**
+ * ?ticketlog: a tap on the ticket's holder or its plaque opens the list.
+ * @param stage the room's layer
+ * @param plaque where the plaque is, art pixels (the holder is right over it)
+ * @param open opens the list
+ */
+function addTicketTap(stage: HTMLElement, plaque: RoomPicture['ticketPlaque'],
+  open: () => void): void {
+  const above = HOLDER.high + TICKET_PLAQUE.gap, zone = addElement(stage, 'div', '');
+  zone.style.cssText = `position:absolute;left:${plaque.col * SCALE}px;`
+    + `top:${(plaque.row - above) * SCALE}px;width:${plaque.wide * SCALE}px;`
+    + `height:${(above + plaque.high) * SCALE}px;cursor:pointer`;
+  zone.dataset.tap = 'tickets';
+  zone.addEventListener('click', open);
 }
 
 /**
@@ -123,8 +145,8 @@ function addTitle(stage: HTMLElement, look: ReturnType<typeof lookOfHome>): void
 export function showTrophyRoom(menu: Menu, back: () => void): void {
   const holder = addPane(menu, true), look = lookOfHome(roomHomeId());
   holder.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;margin:0;padding:0;'
-    + 'width:auto;max-width:none;border:0;box-shadow:none;background:#000;overflow-x:hidden;'
-    + 'overflow-y:auto;-webkit-overflow-scrolling:touch';
+    + 'width:auto;max-width:none;max-height:none;border:0;gap:0;box-shadow:none;'
+    + 'background:#000;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch';
   const save = storyStore().save ?? undefined, events = trophyEvents();
   const picture = layoutRoom(look.id, { widthPx: window.innerWidth, heightPx: window.innerHeight,
     scale: SCALE }, { count: events.length, tickets: ticketsHeld() });
@@ -138,6 +160,9 @@ export function showTrophyRoom(menu: Menu, back: () => void): void {
   if (save) {
     events.forEach((event, index) => addTrophy(stage, { event, slot: picture.slots[index], save,
       look }, () => showTrophyCard(menu, event, save, reopen)));
+  }
+  if (FIX.ticketlog) {
+    addTicketTap(stage, picture.ticketPlaque, () => showTickets(menu, reopen));
   }
   addBar(menu, holder, { back, licences: () => showAccolades(menu, reopen) });
 }

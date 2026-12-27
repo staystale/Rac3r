@@ -7,7 +7,8 @@
 import { execSync } from 'node:child_process';
 import { unlinkSync, writeFileSync } from 'node:fs';
 import * as M from '../src/story/market.ts';
-import * as S from '../src/story/save.ts';
+import * as Save from '../src/story/save.ts';
+import * as SaveCode from '../src/story/savecode.ts';
 import { SITES, SITE_LIST, NEW_PRICES } from '../src/story/sitedata.ts';
 import { CAR_VALUES } from '../src/carvalues.ts';
 import { CAR_CLASSES } from '../src/carclass.ts';
@@ -16,6 +17,7 @@ import { engineLitresOf, stockLevels } from '../src/carlevels.ts';
 import { careerOf, fitsOpenAtStep, leanOf, roleOf, stepOf } from '../src/story/careerlean.ts';
 import { engineClassLine, engineWords, fitsWords } from '../src/story/advertwords.ts';
 import { CAREER_RUNGS as RUNGS } from '../src/story/eventladder.ts';
+const S = { ...Save, ...SaveCode };
 
 let failed = 0;
 const check = (name, ok) => {

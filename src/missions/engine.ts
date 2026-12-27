@@ -9,6 +9,7 @@
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
 import { FIX } from '../core/fixes.ts';
+import { noteStruck } from './theirhit.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
@@ -28,8 +29,10 @@ import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './s
 import { failWords } from './sheetwords.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
+import { voiceLeftS } from './instructorvoice.ts';
 import { beginInstructor, sayFail, instructorLine, stepInstructor }
   from './instructorglue.ts';
+import { teacherNear } from './teachernear.ts';
 import type { ExaminerState } from './examinerwatch.ts';
 import type { SignalState } from './signals.ts';
 import { keepFailed, keepFailValue, keepMinorTexts, newKeepState, stepKeepLeft }
@@ -45,8 +48,6 @@ const OVERRUN_TOL_M = 0.15, OVERRUN_FAIL_M = 0.8;
 const CONE_MOVED_M = 1;
 // s: over the limit this long in all is worth an advisory; a wheel off the road this long too
 const ADVISE_SPEED_S = 0.5, ADVISE_ROAD_S = 0.1;
-// km/h: a car under this was standing still: a hit on it was the other one's doing
-const STANDING_KMH = 2;
 // m/s: a learner slower than this is standing still
 const STANDING_MPS = 1;
 // km/h in a mile an hour
@@ -306,21 +307,6 @@ function isLapTooSlow(active: Run): boolean {
 }
 
 /**
- * A hit on a car that was standing still is the other car's doing: it is not counted against the
- * run (an advisory on the sheet says so).
- * @param active the run
- */
-function noteStruck(active: Run): void {
-  const hitsNow = game.car.dmgHits || 0;
-  if (hitsNow <= active.hitsSeen) return;
-  if (active.prevKmh < STANDING_KMH) {
-    active.struck += hitsNow - active.hitsSeen;
-    active.hits0 += hitsNow - active.hitsSeen;
-  }
-  active.hitsSeen = hitsNow;
-}
-
-/**
  * A test counts each spell over the limit and each spell with a wheel off the road as one minor
  * fault (not their totals): the top speed of each spell is kept.
  * @param active the run
@@ -467,7 +453,8 @@ function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
   stepSignals(active.signals, watch.spots, signalCar);
   const lines = active.mission.examiner;
   if (lines) stepExaminer(active.exam, lines, watch, active.signals, signalCar,
-    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help });
+    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help,
+      airS: voiceLeftS(), near: teacherNear(active.mission, active, signalCar) });
 }
 
 /**

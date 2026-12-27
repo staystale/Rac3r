@@ -146,7 +146,7 @@ function ownDials(field: AiTune, i: number, diff: number): AiTune {
   const isShifted = kind.skill !== undefined || kind.risk !== undefined
     || kind.aggression !== undefined || kind.defence !== undefined || kind.mistakes !== undefined;
   if (kind.ceiling !== undefined && !isShifted) return climbTune(diff, kind.ceiling);
-  const base = kind.ceiling !== undefined ? climbTune(diff, kind.ceiling) : field;
+  const base = kind.ceiling !== undefined ? climbTune(diff, kind.ceiling) : kind.own ?? field;
   const moved = (value: number, shift = 0) => unit(value + shift);
   return { ...base, skill: moved(base.skill, kind.skill), risk: moved(base.risk, kind.risk),
     aggression: moved(base.aggression, kind.aggression),
