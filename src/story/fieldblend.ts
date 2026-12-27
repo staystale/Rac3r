@@ -1,4 +1,5 @@
-// story/fieldblend.ts - A FIELD THAT IS A BLEND, in the events of BLEND_CARS only (?fieldblend;
+// story/fieldblend.ts - A FIELD THAT IS A BLEND, in the events of BLEND_CARS (?fieldblend), with
+// ?allblend in every event with rivals and the street races (at the end of this file;
 // owner 12-26: "balance the fields, so
 // there's people to race all the way through ... a good gap between first and last still ... the
 // head of the pack nearly as quick as we can be ... some amateurs, some rookies, and a couple of
@@ -13,16 +14,17 @@
 // the event's own number of them (eventmix.ts), their aggression and defence only. Seeded by the
 // round: a retry meets the same field.
 import { careerPoint } from './repscale.ts';
+import { bandOfClass } from '../carclass.ts';
 import { climbDials, climbShare } from './careerramp.ts';
 import { KIND_DIALS, kindsOfField } from './eventmix.ts';
-import { kwPerTonneOf, poolOf } from './events.ts';
-import { stockLevels } from '../carlevels.ts';
+import { bandClassesOf, kwPerTonneOf, poolOf } from './events.ts';
+import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
 import { FIX } from '../core/fixes.ts';
 import { strongestBuild } from './legalbuild.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { heatOf } from './rivalmix2.ts';
-import type { KindDials } from '../ai/tune.ts';
+import type { AiTune, KindDials } from '../ai/tune.ts';
 import type { DriverKind, StoryEvent } from './events.ts';
 
 /** A driver's level, slowest first. */
@@ -107,6 +109,26 @@ function levelCounts(event: StoryEvent, rep: number, many: number): number[] {
   return counts;
 }
 
+// ?allblend: the slowest driver's point on the climb by the rep the field was dealt at, [rep, point]
+// (a late event has no beginners); and the most two neighbours stand apart in a small field
+const SLOWEST: [number, number][] = [[900, 0.725], [700, 0.633], [400, 0.542]];
+const STEP_MOST = 0.13;
+
+/**
+ * ?allblend: the blend drawn in towards the quickest, for a late event and for a small field.
+ * @param event the event
+ * @param rep the rep it was dealt at
+ * @param many the drivers behind the front runners
+ * @returns what a point on the climb becomes (an event with a row of its own: itself)
+ */
+function drawnIn(event: StoryEvent, rep: number, many: number): (point: number) => number {
+  const [lowest] = LEVEL_BANDS.ROOKIES;
+  if (!FIX.allblend || event.id in BLEND_CARS) return (point) => point;
+  const byRep = SLOWEST.find(([from]) => rep >= from)?.[1] ?? lowest;
+  const slowest = Math.max(byRep, 1 - STEP_MOST * many);
+  return (point) => 1 - (1 - point) * (1 - slowest) / (1 - lowest);
+}
+
 /**
  * An event's field as a blend: who stands at each place.
  * @param event the event
@@ -126,12 +148,13 @@ export function blendOfField(event: StoryEvent, rep: number, seed: number,
     const swap = Math.floor(rnd() * (i + 1));
     [open[i], open[swap]] = [open[swap], open[i]];
   }
+  const drawn = drawnIn(event, rep, open.length);
   let next = 0;
   levelCounts(event, rep, open.length).forEach((many, rank) => {
     const level = LEVELS[rank], [from, upto] = LEVEL_BANDS[level];
     for (let i = 0; i < many; i++) {
       const place = open[next++], along = (i + 0.5 + (rnd() - 0.5) * STRAY) / many;
-      field[place] = { level, point: from + (upto - from) * along,
+      field[place] = { level, point: drawn(from + (upto - from) * along),
         manner: MANNERS.includes(kinds[place]) ? kinds[place] : null };
     }
   });
@@ -163,8 +186,9 @@ export function blendDials(event: StoryEvent, diff: number, rep: number,
 const middleOf = (values: number[]): number => values.sort((one, two) => one - two)[
   Math.floor(values.length / 2)] ?? NaN;
 
-/** The rivals' cars in one event's blend, kW per tonne: the front runners' and the best other's. */
-export interface BlendCars { front?: number; rest?: number }
+/** The rivals' cars in one event's blend, kW per tonne: the front runners' and the best other's;
+ * share: the front runners' as a multiple of the pool's middle stock figure (?allblend). */
+export interface BlendCars { front?: number; rest?: number; share?: number }
 
 // THE BLENDED EVENTS and their figures (owner 12-27, on the measured tables: a leader to race for,
 // no hole behind it); an event with no row deals its rivals as without the switch. No front figure:
@@ -174,12 +198,16 @@ export const BLEND_CARS: Record<string, BlendCars> = {
   'five-to-survive': { front: 190 },
 };
 
+// ?allblend: the front runners' figure in an event with no row, x the pool's middle stock figure
+export const FRONT_SHARE = 1.5;
+
 /**
  * Whether an event's field is a blend.
  * @param event the event
- * @returns true with ?fieldblend on and a row of its own
+ * @returns true with ?fieldblend on and a row of its own, or ?allblend and rivals
  */
-export const isBlended = (event: StoryEvent): boolean => FIX.fieldblend && event.id in BLEND_CARS;
+export const isBlended = (event: StoryEvent): boolean => FIX.fieldblend
+  && (event.id in BLEND_CARS || (FIX.allblend && event.rivals > 0));
 
 // a model may be a front runner when its best build is within this share of the figure they are at
 const NEAR_FIGURE = 0.1;
@@ -193,11 +221,18 @@ const NEAR_FIGURE = 0.1;
  * @param front its front runners
  * @param field the drivers (blendOfField)
  * @param cars the event's figures (none: the event's own row)
- * @returns the front runners with every place's figure (unchanged when the event limits no build)
+ * @returns the front runners with every place's figure (unchanged when the event limits no build;
+ * ?allblend: a road-car series' cars stand from its band's bottom to its top)
  */
 export function withBlendCars(event: StoryEvent, front: AiFront, field: readonly BlendDriver[],
-  cars: BlendCars = BLEND_CARS[event.id] ?? {}): AiFront {
+  cars: BlendCars = BLEND_CARS[event.id] ?? (FIX.allblend ? { share: FRONT_SHARE } : {})):
+AiFront {
   const { engine = 0, body = 0, slots } = front;
+  if (FIX.allblend && front.bandHigh !== undefined) {
+    const band = bandOfClass(bandClassesOf(event)[0]);
+    return { ...front, aims: field.map(({ point }, place) => (slots.includes(place) ? band.high
+      : band.low + (band.high - band.low) * point)) };
+  }
   if (!engine) return front;
   const reachOf = (entry: string, most: number): number => {
     const carId = roadIdOf(entry), stock = stockLevels(carId);
@@ -206,16 +241,17 @@ export function withBlendCars(event: StoryEvent, front: AiFront, field: readonly
   };
   const pool = poolOf(event);
   const low = middleOf(pool.map(kwPerTonneOf).filter((each): each is number => each !== null));
+  const figure = cars.front ?? (cars.share ? low * cars.share : undefined);
   let { quick, pick } = front;
-  if (cars.front !== undefined) {
+  if (figure !== undefined) {
     // (the models whose best build comes nearest the figure, each once before any comes twice)
-    const ranked = pool.map((entry) => ({ entry, reach: reachOf(entry, cars.front!) }))
+    const ranked = pool.map((entry) => ({ entry, reach: reachOf(entry, figure) }))
       .sort((one, two) => two.reach - one.reach);
     const near = ranked.filter(({ reach }) => reach >= ranked[0].reach * (1 - NEAR_FIGURE)).length;
     quick = ranked.slice(0, Math.max(near, slots.length + 1)).map(({ entry }) => entry);
     pick = slots.map((unused, order) => front.pick[0] + order);
   }
-  const most = cars.front ?? Infinity;
+  const most = figure ?? Infinity;
   const high = Math.max(low, cars.rest ?? middleOf(quick.map((entry) => reachOf(entry, most))));
   const evenly = FIX.evenfront ? high : most;
   return { ...front, quick, pick, bands: event.bands,
@@ -245,3 +281,52 @@ export function blendWords(field: readonly BlendDriver[]): string {
   return levels.join(' · ') + manners.join('');
 }
 
+
+// how far the quickest and the slowest driver of a street race stand from its field's own place on
+// the climb (?allblend): about one rank each way
+const STREET_REACH = 0.15;
+
+/** A street race's field, graded (?allblend): its drivers' dials and its cars. */
+export interface StreetBlend { tune: AiTune; front: AiFront }
+
+/**
+ * A street race's field, graded (?allblend): the drivers evenly from a little slower to a little
+ * quicker than its deal, their cars from the class's middle stock power to weight up in step, no
+ * build out of the class.
+ * @param race the race: its key, rivals and the rep it was dealt at, and its dials
+ * @param race.key the offer's key
+ * @param race.rivals the cars against you
+ * @param race.rampRep the rep it was dealt at
+ * @param race.tune the field's dials
+ * @param diff the difficulty, 0..4
+ * @param mates the class's cars (carclass.ts classMates)
+ * @param band the class's key (story/eventladder.ts bandKeyOf)
+ * @param share the best car's figure, x the middle stock one
+ * @returns the dials and the cars
+ */
+export function blendStreet(race: { key: number; rivals: number; rampRep: number; tune: AiTune },
+  diff: number, mates: readonly string[], band: string, share = FRONT_SHARE): StreetBlend {
+  const { key, rivals, tune } = race;
+  const centre = Math.min(1, Math.max(0, careerPoint(race.rampRep)) / 1000);
+  const least = Math.max(0, centre - STREET_REACH), most = centre + STREET_REACH;
+  let state = (Math.floor(key) * 69621 + 17) % 2147483647 || 1;
+  const rnd = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
+  const along = Array.from({ length: rivals }, (unused, i) => (rivals > 1 ? i / (rivals - 1) : 1));
+  for (let i = along.length - 1; i > 0; i--) {
+    const swap = Math.floor(rnd() * (i + 1));
+    [along[i], along[swap]] = [along[swap], along[i]];
+  }
+  const low = middleOf(mates.map(kwPerTonneOf).filter((each): each is number => each !== null));
+  // (the race's own dials - its little variation, a rougher field - moved along the climb)
+  const middle = climbDials(diff, centre);
+  const kinds = along.map((part): KindDials => {
+    const dials = climbDials(diff, least + (most - least) * part);
+    const moved = (dial: 'skill' | 'pace' | 'risk' | 'aggression' | 'mistakes') => Math.min(1,
+      Math.max(0, (tune[dial] ?? 0.5) + (dials[dial] ?? 0.5) - (middle[dial] ?? 0.5)));
+    return { own: { ...dials, spread: OWN_SPREAD, skill: moved('skill'), pace: moved('pace'),
+      risk: moved('risk'), aggression: moved('aggression'), mistakes: moved('mistakes') } };
+  });
+  return { tune: { ...tune, kinds }, front: { slots: [], quick: [], pick: [], engine: LEVEL_MAX,
+    body: LEVEL_MAX, restEngine: LEVEL_MAX, restBody: LEVEL_MAX, bands: [band],
+    aims: along.map((part) => low * (1 + (share - 1) * part)) } };
+}

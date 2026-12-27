@@ -178,6 +178,12 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
   CarLevels | null {
   const stock = stockLevels(carId);
   if (!stock) return null;
+  if (front.bandHigh !== undefined && front.aims) {
+    // (a road car is a series' car only upgraded: seriesspec.ts fitsBand)
+    const fitted = fitToBand(carId, { ...stock, engine: Math.min(LEVEL_MAX, stock.engine + 1) },
+      front.aims[index]);
+    return withSteps(fitted, front.slots.includes(index) ? front.steps : 0);
+  }
   if (front.bandHigh !== undefined) {
     return front.slots.includes(index) ? withSteps(fitToBand(carId, stock, front.bandHigh),
       front.steps) : null;
@@ -206,7 +212,7 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
  */
 export function carsByDriver(dealt: string[], front: AiFront): string[] {
   const { aims, slots } = front;
-  if (!aims) return dealt;
+  if (!aims || front.bandHigh !== undefined) return dealt;
   const cars = dealt.slice();
   const reachOf = (entry: string) => {
     const carId = roadIdOf(entry), stock = stockLevels(carId);

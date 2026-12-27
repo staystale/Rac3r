@@ -16,7 +16,9 @@ import { litterWords, trafficWords } from '../story/highwayrun.ts';
 import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts';
 import { racesNow } from '../story/elusive.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
-import { RUNG_START, gateRepOf } from '../story/eventladder.ts';
+import { RUNG_START, bandKeyOf, gateRepOf } from '../story/eventladder.ts';
+import { blendStreet } from '../story/fieldblend.ts';
+import { classMates, racingClassOf } from '../carclass.ts';
 import { FIX } from '../core/fixes.ts';
 import { everySecond } from './pauseclock.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
@@ -25,6 +27,7 @@ import { storyDress } from './storycars.ts';
 import { ROSTER } from '../cars.ts';
 import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import type { Menu } from '../menu.ts';
+import type { StreetBlend } from '../story/fieldblend.ts';
 import type { StreetVersion } from '../story/streetrace.ts';
 import type { OwnedCar } from '../story/save.ts';
 
@@ -124,6 +127,19 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
 }
 
 /**
+ * The race's field, graded (?allblend), in the class your car races in.
+ * @param version the race
+ * @param diff the difficulty, 0..4
+ * @param car the owned car
+ * @returns its drivers and cars, or null (the switch is off)
+ */
+function gradedField(version: StreetVersion, diff: number, car: OwnedCar): StreetBlend | null {
+  const raced = racingClassOf(car.carId, car.levels), { key, rivals, rampRep, tune } = version;
+  return FIX.allblend && tune && raced ? blendStreet({ key, rivals, rampRep, tune }, diff,
+    classMates(car.carId, car.levels), bandKeyOf(raced)) : null;
+}
+
+/**
  * Launches the race in the owned car, the fee taken first (once).
  * @param menu the menu context
  * @param version the race
@@ -135,14 +151,17 @@ function startRace(menu: Menu, version: StreetVersion, car: OwnedCar): boolean {
   if (!save || !takeFee(save, version)) return false;
   autoSave();
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
+  const graded = gradedField(version, diff, car);
   hideMenu(menu);
   menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery,
     ai: version.rivals, diff, aiCars: 'class',
-    aiTune: version.tune ?? streetTune(diff, save.rep),
+    aiTune: graded?.tune ?? version.tune ?? streetTune(diff, save.rep),
     traffic: version.traffic, litter: version.litter, finish: version.finishCode, time: null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
-    aiUp: version.upgraded,
+    // (a race whose rivals are built as your car is keeps those builds, inside the class)
+    ...(version.upgraded ? { aiUp: { ...version.upgraded, ...(FIX.allblend ? { inClass: true }
+      : {}) } } : graded ? { aiFront: graded.front } : {}),
     ...(FIX.repgrid ? { gridSlot: startSlotByRep('street', save.rep, version.rivals,
       version.key) } : {}),
     story: { carUid: car.id, version } });

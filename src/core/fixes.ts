@@ -281,6 +281,10 @@ export const FIX = {
   // all the way through"): the events of BLEND_CARS (story/fieldblend.ts) run from rookies to pros
   fieldblend: atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
     && atLoad('frontrunners'),
+  // ?allblend=1 (needs ?fieldblend; owner 12-27 "all races should have gradiented driver skill and
+  // car upgrade levels"): every event with rivals, and the street races, not only BLEND_CARS'
+  allblend: atLoad('allblend') && atLoad('fieldblend') && atLoad('rivalmix2')
+    && atLoad('careerramp') && atLoad('frontrunners'),
   // ?evenfront=1 (read by ?fieldblend only): its front runners' cars at one power to weight
   evenfront: atLoad('evenfront'),
   // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, rims and stickers, all

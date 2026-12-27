@@ -17,7 +17,9 @@ import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
 // BLEND=1: with ?fieldblend; EVEN=1: and ?evenfront
 process.env.FIELDBLEND = process.env.BLEND ? '1' : '0';
+process.env.ALLBLEND = process.env.ALL ? '1' : '0';
 const CARS = { kar: ['fjord-kar', { engine: 6, body: 4, suspension: 6, drivetrain: 5, quality: 6 }],
+  // (the cars at an event's middling build and at its limit: id@engine/body/suspension/drivetrain/quality)
   coarsa: ['coarsa-c', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }] };
 const WHO = { weak: 1, middling: 2, strong: 4 }, PERSONA_SEED = 4, DIFF = +(process.env.DIFF || 2);
 const [events, cars, reps, whos = 'weak,middling,strong', seeds = '5', tyres = 'pre-spun'] = process.argv.slice(2);
@@ -148,7 +150,8 @@ function race(job) {
   const blend = process.env.BLEND && job.set !== 'today' ? blendOfField(event, job.rep, seed, front.slots) : null,
     named = blend ? blend.map((each) => each.level) : kindsByRep(event, job.rep, seed), kinds = blend ? blendDials(event, DIFF, job.rep, blend) : rivalDialsOfField(event, job.rep, seed);
   // (SET=front/rest, kW per tonne, - for none: the cars' figures tried, in place of the event's row)
-  const tried = job.set && job.set !== 'now' ? Object.fromEntries(job.set.split('/').map((each, i) => [['front', 'rest'][i], each === '-' ? undefined : +each])) : undefined;
+  // (SET=x1.8: the front runners' figure as a multiple of the middle stock one)
+  const tried = job.set?.[0] === 'x' ? { share: +job.set.slice(1) } : job.set && job.set !== 'now' ? Object.fromEntries(job.set.split('/').map((each, i) => [['front', 'rest'][i], each === '-' ? undefined : +each])) : undefined;
   if (blend) front = withBlendCars(event, front, blend, tried);
   front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
   const tune = { ...rampTune(DIFF, job.rep, seed, 0, true), kinds };
