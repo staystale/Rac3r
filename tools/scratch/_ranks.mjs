@@ -38,7 +38,10 @@ for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760],
     window.__said = menu.className + ' ' + getComputedStyle(menu).visibility + ' ' + (window.__game.mode || '');
     return !!cell && cell.checkVisibility({ visibilityProperty: true, opacityProperty: true });
   });
-  for (let i = 0; i < 60 && !await isUp(); i++) await page.waitForTimeout(2000);
+  for (let i = 0; i < 60 && !await isUp(); i++) {
+    await page.waitForTimeout(2000);
+    if (i % 5 === 4) await tap('STORY');
+  }
   console.log('menu:', await page.evaluate(() => window.__said));
   console.log(await page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
     .replace(/\s+/g, ' ').slice(0, 120)));
