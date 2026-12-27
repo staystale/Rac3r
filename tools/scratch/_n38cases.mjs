@@ -229,7 +229,7 @@ const problems = () => page.evaluate(() => {
         + right.el.textContent.trim().slice(0, 16));
     }
   }
-  const go = [...menu.querySelectorAll('button')].find((el) => /START|ACCEPT|DONE/
+  const go = [...menu.querySelectorAll('button')].find((el) => /START|TAKE YOUR|ACCEPT|DONE/
     .test(el.innerText) && el.offsetParent);
   if (!go) out.push('NO GO BUTTON');
   else {
