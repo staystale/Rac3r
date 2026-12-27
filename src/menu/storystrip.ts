@@ -4,6 +4,7 @@
 // home screen, read live from the Story save. Plus the hub layout's own style.
 import { addElement } from './widgets.ts';
 import { storyStore } from '../story/store.ts';
+import { rankOf } from '../story/ranks.ts';
 import { FIX } from '../core/fixes.ts';
 import { addLiveClock } from './pauseclock.ts';
 import type { Menu } from '../menu.ts';
@@ -55,6 +56,9 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 #menu .hcell .hv.pos { color: #ffd23a; }
 #menu .hcell .hv.below { color: #ff3a2a; }
 #menu .hcell .hv.sm { font-size: 13px; padding-top: 4px; }
+#menu .hcell .hrankrow { display: flex; align-items: baseline; justify-content: space-between; \
+gap: 4px; white-space: nowrap; }
+#menu .hcell .hrank { font-size: 11px; color: #4fd8ff; letter-spacing: .02em; }
 #menu .hcell.hclock { padding: 2px 6px 3px; justify-content: center; }
 #menu .hcell.hclock .pclock { flex: none; min-height: 0; padding: 0; background: transparent;
 border: 0; box-shadow: none; gap: 6px; }
@@ -113,6 +117,19 @@ export function ensureHubStyle(): void {
 }
 
 /**
+ * (?ranks) Your rank, on the figure's own line at the right of the REP cell.
+ * @param box the REP cell
+ * @param rep the rep it is for
+ */
+function addRank(box: HTMLElement, rep: number): void {
+  const row = document.createElement('div');
+  row.className = 'hrankrow';
+  row.appendChild(box.lastElementChild!);
+  addElement(row, 'span', rankOf(rep), 'hrank');
+  box.appendChild(row);
+}
+
+/**
  * Adds the strip over the screen now showing.
  * @param menu the menu context
  * @returns the strip
@@ -129,6 +146,7 @@ export function addStrip(menu: Menu): HTMLElement {
   };
   cell('MONEY', save ? poundsShort(save.money) : '£0');
   cell('REP', String(save ? save.rep : 0), save && save.rep < 0 ? 'below' : '');
+  if (FIX.ranks) addRank(strip.lastElementChild as HTMLElement, save ? save.rep : 0);
   // (?storybank: what is owed; the loan itself lives in the bank)
   cell('LOAN', FIX.storybank && save?.loan ? poundsShort(save.loan.owed) : 'NONE');
   const clock = addElement(strip, 'div', '', 'hcell hclock');

@@ -105,6 +105,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'In a championship it waits: finish or bail out, and all of it is told at home.',
     wrong: 'A ribbon on a locked or raced event, one that comes back, the card twice or for what '
       + 'was open before, text under the ribbon, a card while driving.' },
+  { id: 'ranks', added: '2026-12-27', name: 'Your rank beside your REP (?ranks=1)',
+    where: 'Story link + &ranks=1: the strip at the top of every Story screen',
+    try: 'NOBODY to 150 rep, ROOKIE to 400, AMATEUR to 700, SEMI-PRO to 900, PRO to 1100, '
+      + 'VETERAN to 1350, then EXPERT. It changes the moment the rep does.',
+    wrong: 'The rank cut off or touching the figure, or not the one the rep gives.' },
   { id: 'mixrounds', added: '2026-12-27', name: 'Different rounds (?mixrounds=1)',
     where: 'Story link + &mixrounds=1: CHEAP HATCH CUP, BEIGE BOX, BUMPER TO BUMPER, any grass',
     try: 'The rounds are on different tracks (the final may go back to one); grass runs short '
