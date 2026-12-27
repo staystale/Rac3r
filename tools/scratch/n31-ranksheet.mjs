@@ -54,8 +54,8 @@ async function sheet() {
       ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (row.rank.length > 6 ? 15 : 17) + 'px sans-serif';
       ctx.fillText(row.rank, mid, 26);
       ctx.fillStyle = '#c8ccd4'; ctx.font = '13px sans-serif';
-      const worn = Object.keys(S.stickersInLooks(row.cells[0].spec.stickers)).length;
-      ctx.fillText(worn === 1 ? '1 sticker' : worn ? worn + ' stickers' : 'no stickers', mid, 46);
+      const worn = new Set(Object.values(S.stickersInLooks(row.cells[0].spec.stickers))).size;
+      ctx.fillText(worn === 1 ? '1 sponsor' : worn ? worn + ' sponsors' : 'no sponsors', mid, 46);
       let top = 64;
       row.cells.forEach((cell, ci) => {
         const pic = pics[ri][ci], tall = pic.width * zoom, wide = pic.height * zoom;
