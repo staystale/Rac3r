@@ -369,7 +369,9 @@ RivalLivery {
     // (an expert's big second colour is gold, so it reads at a glance, on a body gold shows
     // against; the third, a contrast to both)
     trim = GOLD;
-    third = CONTRASTS.find((each) => apart(each, body) && apart(each, trim)) ?? pair[1];
+    const contrasts = CONTRASTS.filter((each) => apart(each, body) && apart(each, trim));
+    third = contrasts.length ? pickFrom(contrasts.slice(0, 3), chanceOf(name, 'contrast'))
+      : pair[1];
   }
   const worn = rankSponsorsOf(name, rank, scene), stickers: CarStickers = {};
   for (const { id } of spotsOnCar(carId)) if (worn[id]) stickers[id] = worn[id];
