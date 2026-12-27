@@ -59,24 +59,26 @@ async function closeCards() {
     if (now.next) await page.touchscreen.tap(now.next.x, now.next.y);
   }
 }
-await page.evaluate(async () => {
+const fill = (fn) => '(' + fn.toString().replace(/ADVID/g, process.env.MID || 'adv1').replace(/ATPOS/g, process.env.ATPOS || '[-100,24,1.5708]').replace(/PPMWANT/g, process.env.PPM || '4.6') + ')()';
+await page.evaluate(fill(async () => {
   const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
-  const mission = eng.missionById('adv1'), lesson = adv.ADV_LAUNCH.adv1;
+  const MID = (window.__mid = 'ADVID'), mission = eng.missionById(MID), lesson = adv.ADV_LAUNCH[MID];
   const root = document.getElementById('menu'); root.className = 'gone'; root.innerHTML = '';
-  flow.launch(mission.levelId, mission.car, { mission: 'adv1', testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD.adv1 || {}) });
-});
+  flow.launch(mission.levelId, mission.car, { mission: MID, testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD[MID] || {}) });
+}));
 await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
 await closeCards();
-await page.evaluate(async () => {
+await page.evaluate(fill(async () => {
   const st = await import('/src/game/state.ts'), { reset } = await import('/src/vehicle.ts');
   st.shared.hud.draw = () => {};   // (no HUD pieces drawn: a picture of the layout only)
-  reset(window.__game.car, -100, 24, Math.PI / 2);
+  const at = JSON.parse('ATPOS');
+  reset(window.__game.car, at[0], at[1], at[2]);
   const r = st.shared.renderer, now = r.debugView();
   r.debugZoom(1); const base = r.debugView().ppm;
-  r.debugZoom(4.6 / base);
+  r.debugZoom(PPMWANT / base);
   if (r.snap) r.snap(window.__game.car);
-});
+}));
 await page.waitForTimeout(9000);   // (the instructor's box has gone by now)
-await page.screenshot({ path: OUT + 'layout-from-above.png', timeout: 200000 });
+await page.screenshot({ path: OUT + (process.env.FILE || 'layout-from-above.png'), timeout: 200000 });
 console.log('page errors:', errors.length);
 await browser.close(); server.stop(); process.exit(0);
