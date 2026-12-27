@@ -5,6 +5,7 @@
 import { classLabel } from '../carclass.ts';
 import { FIX } from '../core/fixes.ts';
 import { repAtPoint } from './repscale.ts';
+import { balanceRep } from './repfloor.ts';
 import { FIRST_RUN_ID, FIRST_RUN_REP } from './highwayrun.ts';
 import type { CarClass } from '../carclass.ts';
 import type { StorySave } from './save.ts';
@@ -128,6 +129,6 @@ export function isStartOpen(save: StorySave | null | undefined): boolean {
  * @returns rep
  */
 export function gateRepOf(save: StorySave | null | undefined): number {
-  const rep = save?.rep ?? 0;
+  const rep = balanceRep(save?.rep ?? 0);
   return FIX.firstrun && isStartOpen(save) ? Math.max(rep, RUNG_START) : rep;
 }

@@ -6,8 +6,7 @@ import {
   partRegion, cutPart, flatPart, withoutParts, isBare, drawnBit,
 } from "./carparts.ts";
 import { SPRITE_PPM } from "./shared.ts";
-import { liftTyreY } from "./wheelrows.ts";
-import { drawTread, treadKey } from "./treadlook.ts";
+import { drawTread } from "./treadlook.ts";
 import { hidesLamp } from './riglamps.ts';
 import { DAYLIGHT } from "../world/daylight.ts";
 import { REVERSE_LAMP, isReversing } from "./reverselights.ts";
@@ -30,6 +29,7 @@ import type { CornerShift } from "./carcorners.ts";
 import { bitsOf } from '../carbits.ts';
 import { withStickerLooks } from '../stickers.ts';
 import { sideView } from './carsideview.ts';
+import { pixelCarWithWheels } from './liftcar.ts';
 import { halfTrackAt } from '../world/wheels.ts';
 import { wheelRows } from './axlerows.ts';
 import type {
@@ -55,7 +55,7 @@ interface CarsHelpers {
 }
 
 /** What the moved functions share: the view and the renderer helpers. */
-interface CarsContext extends CarsHelpers {
+export interface CarsContext extends CarsHelpers {
   view: View;
 }
 
@@ -72,7 +72,7 @@ const wholeHalf = (half: number): number => Math.ceil(half - 0.5);
  * @param rear the rear axle
  * @returns the half width (the tyre sizes: tyreBox)
  */
-function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
+export function wheelMetrics(spec: RenderCarSpec, sprite: CarSprite, rear = false) {
   if (spec.trackR) return { halfWidth: wholeHalf(halfTrackAt(spec, rear) * SPRITE_PPM) };
   const halfWidth = wholeHalf(Math.max((spec.trackWidth || 1.5) / 2 * SPRITE_PPM, sprite.Wp / 2)
     + (spec.kind === 'track' ? 1 : 0) + (hasLook(spec, ',track,') ? 1 : 0));
@@ -229,7 +229,7 @@ function drawCarWheel(
  * @param hub px the hub is pushed in by the crush
  * @param kinkPx px the arms' middles are kinked by the impact damage (armKinkPx)
  */
-function drawWishbones(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX: number,
+export function drawWishbones(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axleX: number,
   side: number, steer: number, halfWidth: number, hub: { x: number; y: number } = NO_PUSH,
   kinkPx = 0): void {
   // (the arms that never move stamped from their own picture - stampFixedArms; drawn to a hub the
@@ -390,7 +390,7 @@ function stampFixedArms(ctx: CanvasRenderingContext2D, spec: RenderCarSpec, axle
  * @param lost the parts gone (with the torn wings) - an exposed corner's well
  * @param body the damaged body before its torn wings are cut (the outline the arms tuck in to)
  */
-function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, lost = '',
+export function drawCarWheels(carsCtx: CarsContext, car: RenderCar, sprite: CarSprite, lost = '',
   body?: CarSprite) {
   const { view } = carsCtx;
   const spec = drawnSpec(car.spec);
@@ -604,22 +604,33 @@ function drawRolledCar(carsCtx: CarsContext, car: RenderCar, spec: RenderCarSpec
 }
 
 /**
+ * A car's sprite as its damage leaves it.
+ * @param carsCtx the shared view and helpers
+ * @param car the car
+ * @param shown its spec as drawn
+ * @returns the spec painted, the clean sprite, the crushed one, the parts gone, and the sprite to
+ *   draw
+ */
+export function wornSprites(carsCtx: CarsContext, car: RenderCar, shown: RenderCarSpec) {
+  // (a car whose wing / spoiler is off is painted without it, and its boot lid: wingOnLid)
+  const partLost = car.partLost || '', wingGone = partLost.includes('spoiler')
+    || (partLost.includes('boot') && bitsOf(String(car.spec.id)).wingOnLid === true);
+  const spec = wingGone ? { ...shown, noWing: true } : shown, clean = carsCtx.pixelCar(spec);
+  const hurt = car.dmg ? carsCtx.damagedSprite(car, clean) : clean;
+  // (without the parts it has lost - render/carparts.ts, and a wing the crush tore - carcorners.ts)
+  const lost = lostWithTorn(car, spec, hurt);
+  return { spec, clean, hurt, lost, sprite: lost ? lostSprite(car, spec, hurt, lost) : hurt };
+}
+
+/**
  * Draw one car: shadow, wheels (by their air), body and lamps (or the rolled faces).
  * @param carsCtx the shared view and helpers
  * @param car the car
  * @param heading the heading to draw it at, radians (0 for its own GPU picture)
  */
 function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.heading) {
-  const { view, PPMz, toScreenX, toScreenY, pixelCar, damagedSprite, silhouette } = carsCtx;
-  // (a car whose wing / spoiler is off is painted without it, and its boot lid: wingOnLid)
-  const partLost = car.partLost || '', wingGone = partLost.includes('spoiler')
-    || (partLost.includes('boot') && bitsOf(String(car.spec.id)).wingOnLid === true);
-  const shown = drawnCarSpec(car), spec = wingGone ? { ...shown, noWing: true } : shown,
-    sp0 = pixelCar(spec),
-    hurt = car.dmg ? damagedSprite(car, sp0) : sp0, scale = PPMz() / SPRITE_PPM;
-  // (without the parts it has lost - render/carparts.ts, and a wing the crush tore - carcorners.ts)
-  const lost = lostWithTorn(car, spec, hurt);
-  const sprite = lost ? lostSprite(car, spec, hurt, lost) : hurt;
+  const { view, PPMz, toScreenX, toScreenY, silhouette } = carsCtx, scale = PPMz() / SPRITE_PPM;
+  const { spec, clean: sp0, hurt, lost, sprite } = wornSprites(carsCtx, car, drawnCarSpec(car));
   // its clean sprite read on a quiet frame, for a roll's sides (rollbody.ts)
   if (!car._bodyMade) {
     car._bodyMade = true;
@@ -654,57 +665,6 @@ function drawPixelCar(carsCtx: CarsContext, car: RenderCar, heading = car.headin
   view.ctx.translate(aheadPx, 0);
   drawCarLamps(carsCtx, car, sprite);
   view.ctx.restore();
-}
-
-/**
- * The GARAGE lift: the body sprite only carries the body — the game draws the wheels separately
- * (they steer) — so the lift gets a composite: wheels as drawPixelCar draws them, then the body.
- * Same { c, Lp, Wp } shape; cached per car.
- * @param carsCtx the shared view and helpers
- * @param spec the car spec
- * @returns the composite sprite
- */
-function pixelCarWithWheels(carsCtx: CarsContext, spec: RenderCarSpec) {
-  const { pixelCar, faceCache } = carsCtx;
-  // (the key is of the car as drawn: its looks hold the stickers)
-  const carSpec = drawnSpec(spec);
-  const key = 'wheels:' + spec.id + spec.paint + spec.trim + (spec.third || '') + (spec.rim || '')
-    + (spec.num || 0) + (carSpec.looks || '') + treadKey(spec.tyre);
-  if (faceCache.has(key)) return faceCache.get(key);
-  const sprite = pixelCar(carSpec);
-  const halfWidth = wheelMetrics(carSpec, sprite).halfWidth;
-  const padY = Math.max(0, Math.ceil(halfWidth + 4 - sprite.Wp / 2)),
-    canvas = trackCanvas(document.createElement('canvas'));
-  canvas.width = sprite.c.width + 4;
-  canvas.height = sprite.c.height + padY * 2;
-  const gctx = canvas.getContext('2d')!, midX = canvas.width / 2, midY = canvas.height / 2;
-  // (the arms are drawn on whole pixels: on the half pixel an odd-sized sprite's centre is, a
-  // one px line smears to two pale half-strength lines)
-  const armsX = Math.floor(midX), armsY = Math.floor(midY);
-  for (const [axleX, side] of [
-    [carSpec.lf, -1], [carSpec.lf, 1], [-carSpec.lr, -1], [-carSpec.lr, 1],
-  ]) {
-    const axleHalf = wheelMetrics(carSpec, sprite, axleX < 0).halfWidth;
-    const { len: tyreLen, wid: tyreWid } = tyreBox(carSpec, axleX < 0),
-      x = Math.round(midX + axleX * SPRITE_PPM), y = liftTyreY(midY, side, axleHalf, tyreWid);
-    if (isBare(carSpec)) {
-      gctx.save();
-      gctx.translate(armsX, armsY);
-      drawWishbones(gctx, carSpec, axleX, side, 0, axleHalf);
-      gctx.restore();
-    }
-    if (drawTread(gctx, carSpec.tyre, tyreLen, tyreWid, x, y)) continue;
-    gctx.fillStyle = '#16171c';
-    gctx.fillRect(x - tyreLen / 2, y - tyreWid / 2, tyreLen, tyreWid);
-    gctx.fillStyle = '#3a3d47';
-    gctx.fillRect(x - tyreLen / 2 + 2, y - tyreWid / 2, tyreLen - 4, 1);
-  }
-  gctx.drawImage(
-    sprite.c, Math.round(midX - sprite.c.width / 2), Math.round(midY - sprite.c.height / 2),
-  );
-  const out = { c: canvas, Lp: sprite.Lp, Wp: sprite.Wp + padY * 2 };
-  faceCache.set(key, out);
-  return out;
 }
 
 /** A car's own picture: the canvas and the car's centre in it, px. */
@@ -785,10 +745,11 @@ export function createCars(view: View, cam: Cam, helpers: CarsHelpers) {
       paintCarPicture(carsCtx, car, picture, enlarge);
       return picture;
     },
-    pixelCarWithWheels: (spec: RenderCarSpec) => pixelCarWithWheels(carsCtx, spec),
+    pixelCarWithWheels: (spec: RenderCarSpec, hurt?: RenderCar) =>
+      pixelCarWithWheels(carsCtx, spec, hurt),
     // the car from a flank, for the garage's preview (render/carsideview.ts)
-    sideView: (spec: RenderCarSpec, flank: 'left' | 'right') => sideView(drawnSpec(spec),
-      carsCtx.pixelCar(drawnSpec(spec)), flank),
+    sideView: (spec: RenderCarSpec, flank: 'left' | 'right', hurt?: RenderCar) =>
+      sideView(drawnSpec(spec), carsCtx.pixelCar(drawnSpec(spec)), flank, hurt),
     carPart: (cone: RenderCone) => carPart(carsCtx, cone),
   };
 }

@@ -674,6 +674,12 @@ export const FIX = {
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
   // no places, no race result; off, a track day is alone and the test starts from the grid
   opentrack: atLoad('opentrack'),
+  // ?clearcards=1|2 (needs ?storyevents=1; owner 12-26): the Story pre-race cards, between-rounds
+  // and final cards and the results' costs drawn clearer: a big name, a strip of rounds with
+  // weather symbols and chances, your car with a tick or a cross, the fee and the win, START always
+  // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
+  // lighter backing (menu/clearcards.ts); off, the cards are as before
+  clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
@@ -766,4 +772,20 @@ export const FIX = {
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
   cars27: atLoad('cars27'),
+  // ?damagelook=1 (owner 12-26; with ?storycosts=1): a Story car that owes repairs LOOKS damaged at
+  // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
+  // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
+  // much you are short (menu/shortbutton.ts); an event stays open while another whole car of yours
+  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed and a damaged car at
+  // home shuts every event
+  damagelook: atLoad('damagelook'),
+  // ?ticketlog=1 (owner 12-26; with ?storycosts, and ?trophyhome for the wall): the last 10 fines
+  // of a Story career, cameras and busts, are kept as police tickets (story/tickets.ts), counted on
+  // the trophy room's wall and listed by a tap (menu/ticketlist.ts); a run the police ended shows
+  // no place, and the results' REP line says what was really lost; off, as before
+  ticketlog: atLoad('ticketlog'),
+  // ?repfloor=1 (owner 12-26; with ?storycosts and ?storyhub): rep can fall below 0; a warning on
+  // each drop below 0 and at -9, where one loss stops; from -9 any loss ends the career, and START
+  // AGAIN keeps the licences (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
+  repfloor: atLoad('repfloor'),
 };

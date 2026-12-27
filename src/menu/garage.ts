@@ -23,7 +23,8 @@ import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import {
-  activeCarOf, levelsStoreOf, paintOfOwned, paintedCarOf, storyDress, tyreSetOf,
+  activeCarOf, levelsStoreOf, hurtOfModel, paintOfOwned, paintedCarOf, storyDress,
+  tyreSetOf,
 } from './storycars.ts';
 import { addPaintBuy } from './paintbuy.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
@@ -279,7 +280,7 @@ export function showGarage(menu: Menu, back?: () => void) {
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!;
     const worn = menu.storyCar ? storyDress(menu, car.id) : (menu.profile.livery || {})[car.id];
-    drawLift(lift, menu.api.carSprite(car.id, worn));
+    drawLift(lift, menu.api.carSprite(car.id, worn, false, hurtOfModel(menu, car.id)));
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');

@@ -3,7 +3,8 @@
 // tyre set (its wear comes from the owned car and goes back onto it: wear carries over between
 // events, fuel does not), and the results settle the pay. Nothing here for an event that is not a
 // Story one. No DOM: node tests it (tools/storysavecheck.mjs).
-import { autoSave, storyStore } from './store.ts';
+import { autoSave, gameDay, storyStore } from './store.ts';
+import { TICKETS_KEPT, packTicket } from './tickets.ts';
 import { payRun } from './highwayrun.ts';
 import { FIX } from '../core/fixes.ts';
 import {
@@ -13,6 +14,7 @@ import {
 import { isStreet } from './streetrace.ts';
 import type { Fine, RunEnd, RunLedger, Settlement } from './runcosts.ts';
 import type { DamageRead } from './repairbill.ts';
+import type { LookRead } from './hurtlook.ts';
 import { setOnCar } from './tyrebuy.ts';
 import type { HighwayVersion, RunPay } from './highwayrun.ts';
 import type { OwnedCar } from './save.ts';
@@ -115,7 +117,7 @@ export function noteStoryTime(seconds: number): void {
  * reset and the end add what is hurt then).
  * @param damage the car's damage fields
  */
-export function noteStoryDamage(damage: DamageRead): void {
+export function noteStoryDamage(damage: DamageRead & LookRead): void {
   const car = carOut();
   if (FIX.storycosts && current && car && !current.ended) noteDamage(current.ledger, car, damage);
 }
@@ -142,13 +144,19 @@ export function letOffStoryRun(): boolean {
 }
 
 /**
- * ?storycosts: a fine, as its card said it.
+ * ?storycosts: a fine, as its card said it (?ticketlog: and its ticket, kept once it is charged).
  * @param fine the fine
  * @returns it went on a Story run's bill
  */
 export function noteStoryFine(fine: Fine): boolean {
   if (!FIX.storycosts || !current || current.ended) return false;
   noteFine(current.ledger, fine);
+  if (FIX.ticketlog) {
+    // (the ledger's are in the order given; the save's, newest first: story/runcosts.ts acceptRun)
+    current.ledger.tickets.push(packTicket({ kind: fine.kind, figure: fine.stars ?? fine.mph ?? 0,
+      fine: fine.amount, day: gameDay(), why: fine.why ?? [], run: current.version.name }));
+    if (current.ledger.tickets.length > TICKETS_KEPT) current.ledger.tickets.shift();
+  }
   return true;
 }
 
@@ -160,7 +168,7 @@ export function noteStoryFine(fine: Fine): boolean {
  * @param rivalPlaces a championship round: each rival's place by driver slot
  * @param raceS a championship round: your time with penalties, s
  */
-export function endStoryRunAs(end: RunEnd, damage: DamageRead, place = 0,
+export function endStoryRunAs(end: RunEnd, damage: DamageRead & LookRead, place = 0,
   rivalPlaces: number[] = [], raceS = 0): void {
   if (!FIX.storycosts || !current || current.ended) return;
   noteStoryDamage(damage);

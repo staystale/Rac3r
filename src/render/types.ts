@@ -77,7 +77,9 @@ export interface CamState {
   // hold (?flyfields): the camera at a world place: it goes the share (0..1, each way) from there
   // to the view it has, then x, y
   lift?: { x: number; y: number; zoom: number; ov: Overview | null;
-    hold?: { x: number; y: number; shareX: number; shareY: number } | null } | null;
+    hold?: { x: number; y: number; shareX: number; shareY: number } | null,
+    /** (?flysharp) how much of the ov picture still lies over the ground the tiles draw, 0..1 */
+    veil?: number } | null;
   // the zoom the last frame was drawn at, the lift in (for the tools)
   shownZoom?: number;
   // zoom hold: the spring move under way (its speed in halvings per s, its way: +1 in / -1 out,

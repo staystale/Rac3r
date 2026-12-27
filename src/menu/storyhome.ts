@@ -8,6 +8,8 @@ import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
+import { showCareerOver, showRepWarning } from './repcards.ts';
+import { isCareerOver } from '../story/repfloor.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
 import { showFlogger } from './storyflogger.ts';
 import { showPlaces } from './storyplaces.ts';
@@ -37,7 +39,8 @@ import type { HomeWays } from './storyscreens.ts';
 let homeRefit: (() => void) | null = null;
 
 /** What story.ts gives the home: its two screens that are not the home's own. */
-export interface HomeMore { code: () => void; restart: () => void }
+// (startAgain: a new career at once, after CAREER OVER)
+export interface HomeMore { code: () => void; restart: () => void; startAgain: () => void }
 
 // px: the caption's height (it sits under the scene's free area), the strip's
 const CAPTION_PX = 58;
@@ -52,7 +55,7 @@ function ways(menu: Menu): HomeWays {
   const mine = held!;
   return { home: () => {
     renderHome(menu);
-    showMilestone(menu);
+    tellNews(menu);
   }, code: mine.more.code, restart: mine.more.restart };
 }
 
@@ -87,7 +90,8 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     const card = menu.eventCard;
     menu.eventCard = null;
     comeHome(menu, () => {
-      if (advert) advert();
+      if (isCareerOver(storyStore().save)) renderHome(menu);
+      else if (advert) advert();
       else if (dest === 'licences') showLicences(menu, ways(menu));
       else if (dest === 'driving' || dest === 'advanced' || dest === 'ards') {
         showLicenceSub(menu, ways(menu), dest);
@@ -95,10 +99,19 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
       else if (dest === 'event' && card) {
         openEventCard(menu, card, () => showEvents(menu, ways(menu)), () => renderHome(menu));
       } else renderHome(menu);
-      showMilestone(menu);
+      tellNews(menu);
     }, false);
   };
-  comeHome(menu, () => renderHome(menu));
+  comeHome(menu, () => {
+    renderHome(menu);
+    showRepWarning(menu);
+  });
+}
+
+/** The news of the career over the screen now shown: a milestone, a rep below 0. */
+function tellNews(menu: Menu): void {
+  showMilestone(menu);
+  showRepWarning(menu);
 }
 
 /**
@@ -262,7 +275,13 @@ function addStackZone(menu: Menu, flickerThen: (shape: () => FlickerShape, act: 
 function renderHome(menu: Menu): void {
   ensureHubStyle();
   // (?onerun: a championship under way is the only screen until it is finished or bailed out)
-  const save = storyStore().save, series = FIX.onerun && save ? activeSeries(save) : null;
+  const save = storyStore().save;
+  // (?repfloor: a career that has ended has no home, only a new career)
+  if (isCareerOver(save)) {
+    showCareerOver(menu, held!.more.startAgain, held!.out);
+    return;
+  }
+  const series = FIX.onerun && save ? activeSeries(save) : null;
   if (series) {
     showBetweenRounds(menu, series, () => renderHome(menu));
     return;

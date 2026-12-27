@@ -5,6 +5,7 @@
 // Data only, no DOM: it reads the events table (story/events.ts) and nothing else, so no
 // second rule of entry exists.
 import { EVENTS, fitsEvent } from './events.ts';
+import { balanceRep } from './repfloor.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { StoryEvent } from './events.ts';
 
@@ -19,7 +20,7 @@ import type { StoryEvent } from './events.ts';
  */
 export function openEventsFor(carId: string, levels: CarLevels, licences: readonly string[],
   rep: number): StoryEvent[] {
-  const found = EVENTS.filter((event) => !event.coming && rep >= event.rep
+  const found = EVENTS.filter((event) => !event.coming && balanceRep(rep) >= event.rep
     && (event.licence === 'driving' || licences.includes(event.licence))
     && fitsEvent(event, carId, levels));
   return found.sort((first, second) => second.rep - first.rep);
