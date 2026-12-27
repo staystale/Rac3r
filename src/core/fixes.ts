@@ -408,6 +408,11 @@ export const FIX = {
   // limit
   evenfront: atLoad('evenfront') && atLoad('fieldblend') && atLoad('rivalmix2')
     && atLoad('careerramp') && atLoad('frontrunners'),
+  // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, pattern, rims and sponsor
+  // stickers come from its driver's name, how good it is and the event - rookies plain and faded,
+  // amateurs two colours and local sponsors, pros a full race design and big sponsors; no sponsors
+  // on the road (rivallooks.ts, game/grid.ts dressRival); off, the grid's liveries as they were
+  rivallooks: atLoad('rivallooks') && atLoad('stickers'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000
@@ -683,6 +688,12 @@ export const FIX = {
   // pace, each pits after about 3 laps and a fresh car and driver drives out (game/opentrack.ts);
   // no places, no race result; off, a track day is alone and the test starts from the grid
   opentrack: atLoad('opentrack'),
+  // ?clearcards=1|2 (needs ?storyevents=1; owner 12-26): the Story pre-race cards, between-rounds
+  // and final cards and the results' costs drawn clearer: a big name, a strip of rounds with
+  // weather symbols and chances, your car with a tick or a cross, the fee and the win, START always
+  // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
+  // lighter backing (menu/clearcards.ts); off, the cards are as before
+  clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf
@@ -751,6 +762,14 @@ export const FIX = {
   // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
   // (story/repscale.ts); off, the first points
   repladder: atLoad('repladder'),
+  // ?earlyevents=1 (needs ?moreevents=1 and ?repladder=1; owner 12-26: "a little slow to climb
+  // rep / not enough street races / grass track / stock car events to pick from"): twelve more
+  // grass track and stock car events for the classes that had none (six at the start, six at a
+  // new rung at 50 rep, two of them for UPGRADED small hatches), five street race offers in place
+  // of three (the highway runs stay at three), and a street race win gives three quarters of the
+  // rep it gave before ?repladder in place of half (story/earlyevents.ts)
+  earlyevents: atLoad('earlyevents') && atLoad('moreevents') && atLoad('storyevents')
+    && atLoad('morecircuits') && atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in
@@ -767,4 +786,27 @@ export const FIX = {
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
   cars27: atLoad('cars27'),
+  // ?damagelook=1 (owner 12-26; with ?storycosts=1): a Story car that owes repairs LOOKS damaged at
+  // home and in the garage, with the damage the race did (story/hurtlook.ts, hurtwear.ts), until it
+  // is repaired; and REPAIR keeps its glow when you cannot pay: pressed, it flickers and says how
+  // much you are short (menu/shortbutton.ts); an event stays open while another whole car of yours
+  // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed and a damaged car at
+  // home shuts every event
+  damagelook: atLoad('damagelook'),
+  // ?ticketlog=1 (owner 12-26; with ?storycosts, and ?trophyhome for the wall): the last 10 fines
+  // of a Story career, cameras and busts, are kept as police tickets (story/tickets.ts), counted on
+  // the trophy room's wall and listed by a tap (menu/ticketlist.ts); a run the police ended shows
+  // no place, and the results' REP line says what was really lost; off, as before
+  ticketlog: atLoad('ticketlog'),
+  // ?repfloor=1 (owner 12-26; with ?storycosts and ?storyhub): rep can fall below 0; a warning on
+  // each drop below 0 and at -9, where one loss stops; from -9 any loss ends the career, and START
+  // AGAIN keeps the licences (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
+  repfloor: atLoad('repfloor'),
+  // ?lowstay=1 (12-27, for the owner's yes): a car with its centre of gravity at 0.6 m or lower
+  // never lifts onto two wheels by its grip alone (physics/tip.ts); kicks, landings, ramps and
+  // slides on loose ground or a kerb still roll it; off, as before
+  lowstay: atLoad('lowstay'),
+  // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
+  // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
+  fairtouch: atLoad('fairtouch'),
 };

@@ -9,6 +9,7 @@
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
 import { FIX } from '../core/fixes.ts';
+import { noteStruck } from './theirhit.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
@@ -18,6 +19,7 @@ import { DRIVING_TEST_ID } from '../story/save.ts';
 import { TEST_CENTRE_MISSIONS } from './testcentre.ts';
 import { ARDS_MISSIONS, lapText } from './ardsdata.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
+import { restartCards } from './guidepause.ts';
 import { beginLesson, clearLesson, endLesson, stepAdvanced } from './advancedglue.ts';
 import type { LessonId, LessonState } from './advanced.ts';
 import { ardsConeHits, clearArdsCones, conesAllowed, isOverCones, layArdsCones, stepArdsCones }
@@ -27,8 +29,10 @@ import { advanceSteps, newStepState, stepAnchor, stepLines, pitBoxOf } from './s
 import { failWords } from './sheetwords.ts';
 import { newExaminerState, stepExaminer } from './examinerwatch.ts';
 import { newSignalState, stepSignals } from './signals.ts';
-import { beginInstructor, endInstructor, instructorLine, stepInstructor }
+import { voiceLeftS } from './instructorvoice.ts';
+import { beginInstructor, sayFail, instructorLine, stepInstructor }
   from './instructorglue.ts';
+import { teacherNear } from './teachernear.ts';
 import type { ExaminerState } from './examinerwatch.ts';
 import type { SignalState } from './signals.ts';
 import { keepFailed, keepFailValue, keepMinorTexts, newKeepState, stepKeepLeft }
@@ -44,8 +48,6 @@ const OVERRUN_TOL_M = 0.15, OVERRUN_FAIL_M = 0.8;
 const CONE_MOVED_M = 1;
 // s: over the limit this long in all is worth an advisory; a wheel off the road this long too
 const ADVISE_SPEED_S = 0.5, ADVISE_ROAD_S = 0.1;
-// km/h: a car under this was standing still: a hit on it was the other one's doing
-const STANDING_KMH = 2;
 // m/s: a learner slower than this is standing still
 const STANDING_MPS = 1;
 // km/h in a mile an hour
@@ -99,7 +101,7 @@ export const missionById = (missionId: string): Mission | null =>
     ?? ADV_MISSIONS.find((one) => one.id === missionId) ?? null;
 
 /** @returns the walkthrough's rules key of the mission being run (guide.ts RULES), or null */
-export const missionKey = (): string | null => (chosen && !chosen.lent
+export const missionKey = (): string | null => (chosen && (!chosen.lent || FIX.advlessons2)
   && (!chosen.advanced || FIX.advlessons2) && LEVEL.id === chosen.levelId ? chosen.id : null);
 
 /** @returns the run's finished sheet, once the sheet is due; null otherwise */
@@ -138,14 +140,7 @@ export function startMission(): void {
   run = newRun(mission);
   if (mission.advanced) run.lesson = beginLesson(mission.id as LessonId);
   if (FIX.instructor) beginInstructor(mission);
-  if (again && wantsStartCards(mission)) shared.rulesPending = mission.id;
-}
-
-/** @returns a restarted driving mission brings its start cards up again (?tcmissions2) */
-function wantsStartCards(mission: Mission): boolean {
-  const setting = shared.settings.rules;
-  const wantsCards = setting === '1' || (setting !== '0' && !navigator.webdriver);
-  return FIX.tcmissions2 && !mission.lent && !mission.advanced && wantsCards;
+  if (again) shared.rulesPending = restartCards(mission) ?? shared.rulesPending;
 }
 
 /**
@@ -197,6 +192,8 @@ export const missionProgress = (): { step: number; share: number; angleDeg: numb
   advice: string[] } | null => (run ? { step: run.steps.index, share: run.steps.share,
   angleDeg: run.steps.angleDeg, advice: [...run.steps.advice.values()] } : null);
 
+/** @returns the advanced lesson's state, or null (tools) */
+export const lessonStateNow = (): LessonState | null => run?.lesson ?? null;
 /** @returns the seconds the run has been going, in sim time (tools) */
 export const missionSeconds = (): number => (run ? run.t : 0);
 
@@ -240,8 +237,8 @@ function finish(why: MissionWhy): void {
     for (const lesson of missionsOf(run.mission.levelId)) recordPass(lesson.id);
   }
   if (run.lesson) run.praise = endLesson(run.lesson, why);
+  else if (FIX.instructor) run.praise = sayFail(run.mission, why);
   run.sheet = makeSheet(run, why, isLicence);
-  if (FIX.instructor) endInstructor(run.mission, why);
   run.doneAt = performance.now();
 }
 
@@ -307,21 +304,6 @@ function isLapTooSlow(active: Run): boolean {
   const goal = active.mission.goal;
   return goal.kind === 'lap' && goal.targetS !== undefined
     && (shared.lapState.lastTime ?? Infinity) > goal.targetS;
-}
-
-/**
- * A hit on a car that was standing still is the other car's doing: it is not counted against the
- * run (an advisory on the sheet says so).
- * @param active the run
- */
-function noteStruck(active: Run): void {
-  const hitsNow = game.car.dmgHits || 0;
-  if (hitsNow <= active.hitsSeen) return;
-  if (active.prevKmh < STANDING_KMH) {
-    active.struck += hitsNow - active.hitsSeen;
-    active.hits0 += hitsNow - active.hitsSeen;
-  }
-  active.hitsSeen = hitsNow;
 }
 
 /**
@@ -471,7 +453,8 @@ function stepWatch(active: Run, watch: ExaminerRoute, dt: number): void {
   stepSignals(active.signals, watch.spots, signalCar);
   const lines = active.mission.examiner;
   if (lines) stepExaminer(active.exam, lines, watch, active.signals, signalCar,
-    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help });
+    { over: active.spell >= ADVISE_SPEED_S, dt, help: active.steps.help,
+      airS: voiceLeftS(), near: teacherNear(active.mission, active, signalCar) });
 }
 
 /**
@@ -729,6 +712,8 @@ function linesOf(active: Run, why: MissionWhy): SheetLine[] {
   if (rules.minors !== undefined) out.push({ label: 'MINOR FAULTS', ok: why !== 'minors',
     value: minorTexts(active).length + ' (FAIL AT ' + rules.minors + ')' });
   if (why === 'done' || rules.minors !== undefined) out.push(...advisoriesOf(active));
+  // (what the teacher, the examiner or the instructor says of a failed run)
+  if (active.praise) out.push({ label: 'ADVICE', value: active.praise, ok: true, advisory: true });
   // (gentle advice on signalling: shown, never counted)
   out.push(...active.signals.advice.map((text) => ({ label: 'ADVICE', value: text, ok: true,
     advisory: true })));

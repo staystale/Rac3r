@@ -23,6 +23,8 @@ export interface LayerPlan {
   way: number;
   /** m / s on the wall clock */
   speed: number;
+  /** ?flysharp: the rain follows the weather as it is, without an easing of its own */
+  isSharp?: boolean;
 }
 /** One look of the land (the level left, the level flown to): its strips by index. */
 interface LookGroup { box: HTMLElement; strips: Map<number, HTMLCanvasElement> }
@@ -103,13 +105,14 @@ function createMotion(scenery: HTMLElement, plan: LayerPlan, stats: FlyView['sta
  * The rain and snow falling over the fields: the game's own drops on a canvas over the layer.
  * @param root the layer
  * @param view the renderer's fly calls
+ * @param easeS s the rain takes to follow a change of the weather (0: it follows at once)
  * @returns draws a frame of it: the wall-clock step (s), the rain and snow (0..1), the darkness
  */
-function createFieldRain(root: HTMLElement, view: FlyView) {
+function createFieldRain(root: HTMLElement, view: FlyView, easeS: number) {
   let canvas: HTMLCanvasElement | null = null, rainNow = -1, snowNow = 0;
   return (wallDt: number, sky: { rain: number; snow: number; darkness: number }): void => {
     // (the new level's weather comes on over a moment, not in one frame)
-    const ease = rainNow < 0 ? 1 : 1 - Math.exp(-wallDt / RAIN_EASE_S);
+    const ease = rainNow < 0 || !easeS ? 1 : 1 - Math.exp(-wallDt / easeS);
     rainNow = Math.max(0, rainNow) + (sky.rain - Math.max(0, rainNow)) * ease;
     snowNow += (sky.snow - snowNow) * ease;
     if (!canvas) {
@@ -246,7 +249,7 @@ export function createFieldLayer(plan: LayerPlan, view: FlyView) {
     reach: strips.reach,
     beginLook: strips.beginLook,
     isFading: strips.isFading,
-    drawRain: createFieldRain(root, view),
+    drawRain: createFieldRain(root, view, plan.isSharp ? 0 : RAIN_EASE_S),
     cover: () => coverScreen(root, plan.size),
     /** Puts the layer up at a place, moving. */
     start(place: number): void {

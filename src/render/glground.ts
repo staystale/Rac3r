@@ -353,6 +353,12 @@ function fieldCalls(parts: () => GlParts, state: SinkState) {
      */
     updateField(view: ShadeRect, widest: ShadeRect) { parts().field.update(view, widest); },
     /**
+     * Computes the field's missing chunks over a rectangle within its budget, drawing nothing.
+     * @param rect the rectangle, m
+     * @returns how many chunks of it are still missing
+     */
+    warmField(rect: ShadeRect): number { return parts().field.warm(rect); },
+    /**
      * The wear cells over a rectangle changed: the field's mask follows.
      * @param rect the rectangle, m
      */

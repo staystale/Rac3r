@@ -35,7 +35,7 @@ let isStyled = false;
  * @param lines one short sentence each
  * @returns the layer (remove it to put the card away) and the card to add buttons to
  */
-function openCard(menu: Menu, title: string, lines: string[]):
+export function openCard(menu: Menu, title: string, lines: string[]):
 { layer: HTMLElement; card: HTMLElement } {
   if (!isStyled) {
     isStyled = true;

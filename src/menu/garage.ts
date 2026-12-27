@@ -23,7 +23,8 @@ import { FIX } from '../core/fixes.ts';
 import { addPane, addButton, addElement, drawLift, addStepRow, lockButton } from './widgets.ts';
 import { showMainMenu } from './tracks.ts';
 import {
-  activeCarOf, levelsStoreOf, paintOfOwned, paintedCarOf, storyDress, tyreSetOf,
+  activeCarOf, levelsStoreOf, hurtOfModel, paintOfOwned, paintedCarOf, storyDress,
+  tyreSetOf,
 } from './storycars.ts';
 import { addPaintBuy } from './paintbuy.ts';
 import { buyState, showTyreRack } from './tyrerack.ts';
@@ -33,6 +34,7 @@ import { showPartWorn } from './spumshop.ts';
 import { buyFromShop, setPrice } from '../story/tyrebuy.ts';
 import { ownedOfModel } from '../story/upgradebuy.ts';
 import { addCopyRow } from './garagecopies.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { pounds } from './storystrip.ts';
 import type { StorySave } from '../story/save.ts';
@@ -82,6 +84,13 @@ function setSpec(profile: Menu['profile'], carId: string, build: string | null,
   else delete levels[carId];
   profile.levels = levels;
   saveProfile(profile);
+}
+
+/** @returns the Story car's engine and class line, as an advert tells it ('' in Test) */
+function ownedEngineLine(menu: Menu, carId: string): string {
+  const save = menu.storyCar ? storyStore().save : null;
+  const car = save ? ownedOfModel(save, carId) : undefined;
+  return car ? engineClassLine(carId, car.levels) : '';
 }
 
 /**
@@ -153,6 +162,8 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
   };
   const lbl = row('CAR', MENU_COL.fg, moveCar(-1), moveCar(1));
   lbl.classList.add('car');
+  const engineLine = menu.storyCar ? addElement(panel, 'div', '', 'sub') : null;
+  if (engineLine) engineLine.style.color = MENU_COL.fg;
   const paint = () => {
     const car = cur(), list = entries(), total = list.length, index = list.findIndex(here) + 1;
     classLabel.textContent = filterClass === 'ALL' ? 'ALL' : classOf(filterClass)!.name;
@@ -164,6 +175,7 @@ export function showCarPicker(menu: Menu, panel: HTMLElement,
     setBuildPicked(menu.profile, car.id, picked);
     const name = pickedName(menu.profile, car);
     lbl.innerHTML = name + `<span>${index} / ${total}</span>`;
+    if (engineLine) engineLine.textContent = ownedEngineLine(menu, car.id);
     onPick(car);
   };
   paint();
@@ -268,7 +280,7 @@ export function showGarage(menu: Menu, back?: () => void) {
   const showStats = () => {
     const car = ROSTER.find((x) => x.id === garageCarId(menu))!;
     const worn = menu.storyCar ? storyDress(menu, car.id) : (menu.profile.livery || {})[car.id];
-    drawLift(lift, menu.api.carSprite(car.id, worn));
+    drawLift(lift, menu.api.carSprite(car.id, worn, false, hurtOfModel(menu, car.id)));
     addGarageSections(menu, stats, car.id, showStats);
   };
   const buttonRow = addElement(panel, 'div', '', 'row');

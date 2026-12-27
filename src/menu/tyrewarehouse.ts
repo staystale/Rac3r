@@ -16,6 +16,7 @@ import { ownedOfModel } from '../story/upgradebuy.ts';
 import { boughtToday, buyPartWornForRack, todaysStock } from '../story/spum.ts';
 import { buySetForRack, isRackBuy, meanWear, setPrice } from '../story/tyrebuy.ts';
 import { fitInfo } from '../story/tyrefit.ts';
+import { onTheCar } from './tyredata.ts';
 import { actionButtons, runAction } from './tyreactions.ts';
 import { addFlickerLayer, flickerLengthMs } from './tyreflicker.ts';
 import { ensureTyreStyle } from './tyrestyle.ts';
@@ -35,7 +36,8 @@ export interface WarehouseOptions {
   carId: string;
   /** opens at the used cage, the first set looked at */
   showUsed: boolean;
-  back: () => void;
+  /** where BACK goes, told the car last chosen in the shop */
+  back: (carId: string) => void;
 }
 
 /** Everything one open warehouse holds. */
@@ -53,7 +55,7 @@ interface Warehouse {
   flicker: FlickerLayer;
   floor: Floor;
   isOpen: boolean;
-  back: () => void;
+  back: (carId: string) => void;
   turned: () => void;
 }
 
@@ -88,7 +90,8 @@ const fitOf = (warehouse: Warehouse, tyre: string) => fitInfo(warehouse.save,
 /** @returns the floor's model */
 function floorModel(warehouse: Warehouse): FloorModel {
   return { fitOf: (tyre) => fitOf(warehouse, tyre).kind, brand: warehouse.brand,
-    picked: warehouse.picked, liftAt: warehouse.liftAt, cage: cageOf(warehouse) };
+    picked: warehouse.picked, liftAt: warehouse.liftAt, cage: cageOf(warehouse),
+    onCar: onTheCar(warehouse.carId, warehouse.save, {}).tyre };
 }
 
 /** @returns the bay's id looked at (the one in view) */
@@ -134,7 +137,8 @@ function paintTop(warehouse: Warehouse): void {
     : 'shop', carName: carWords(warehouse.carId), money: warehouse.save.money, entry,
   fits: true, price: !picked ? 0 : picked.kind === 'new' ? setPrice(picked.tyre)
     : priceOf(picked), isSold: sold, isTall, fitNote: note,
-  hint: `${bay.words}: ${count} TYRES · TAP A STACK` },
+  hint: `${bay.words}: ${count} TYRES · TAP A STACK`,
+  onCar: onTheCar(warehouse.carId, warehouse.save, {}) },
   ownedModels(warehouse.save).length > 1, () => switchCar(warehouse));
 }
 
@@ -293,7 +297,7 @@ function leave(warehouse: Warehouse): void {
   warehouse.floor.end();
   removeEventListener('resize', warehouse.turned);
   warehouse.menu.api.hub?.focusCar();
-  warehouse.back();
+  warehouse.back(warehouse.carId);
 }
 
 /**

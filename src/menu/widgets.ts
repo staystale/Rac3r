@@ -2,6 +2,7 @@ import { GHOST_MS } from './style.ts';
 import { MENU_COL } from './palette.ts';
 import { PRESS_BLINK_MS } from './pixelstyle.ts';
 import { sfx } from '../audiosfx.ts';
+import { pressShort } from './shortbutton.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
 
 // MENU TAPS for the phone report (?report=1, game/loop.ts): taps a new screen ignored (inside its
@@ -98,8 +99,9 @@ export function addButton(menu: MenuCtx, parent: HTMLElement, label: string, onC
       menuTaps.ignored++;
       return;
     }
-    // a greyed-out button: the negative tone, no blink, no action (the ghost window as above)
-    if (isDenied) {
+    // a greyed-out button: the negative tone, no blink, no action (the ghost window as above); one
+    // you are short for flickers too (menu/shortbutton.ts)
+    if (isDenied || pressShort(button)) {
       sfx('menu-denied');
       return;
     }

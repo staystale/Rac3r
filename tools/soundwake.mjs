@@ -2,6 +2,9 @@
 // browser or iOS does when another app is used), the page is hidden and shown again, and one tap
 // follows; then the context must be 'running' and the master gain, the race bus and every group
 // gain must be at the levels they had before. Run on the menu (race behind it) and in a race.
+// THE SILENT SWITCH: navigator.audioSession is a stand-in for iOS (a type that is already set is not
+// sent on; the phone forgets it when its sound process restarts: __forget). After the first tap, a
+// return and a rebuild the phone must hold 'playback'. It does not prove a real iPhone.
 //   CHECK_PORT=8095 node tools/soundwake.mjs      exit 1 on a failure
 import { startServer, launchBrowser, gotoGame } from './lib/browser.mjs';
 
@@ -18,15 +21,50 @@ try {
     await gotoGame(page, `${srv.url}/?moresounds=1&limiter=1&touch=1&guide=0&menu=${mode === 'race' ? '0' : '1'}`);
     // every sound the page starts is counted
     await page.addInitScript(() => {
+      let asked = 'auto';
+      window.__phone = 'none';
+      window.__calls = [];
+      window.__forget = () => { window.__phone = 'none'; window.__calls = []; };
+      Object.defineProperty(navigator, 'audioSession', { configurable: true, value: {
+        get type() { return asked; },
+        set type(type) {
+          window.__calls.push(type);
+          if (type !== asked) window.__phone = type;
+          asked = type;
+        },
+      } });
+      window.AudioContext = class extends AudioContext {
+        constructor(...args) { super(...args); window.__calls.push('new'); }
+        close() { window.__calls.push('close'); return super.close(); }
+        resume() { window.__calls.push('resume'); return super.resume(); }
+      };
       window.__starts = 0;
       const start = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) { window.__starts++; return start.apply(this, args); };
     });
     await page.reload();
-    await page.waitForFunction('window.__game', null, { timeout: 30000 });
+    await page.waitForFunction('window.__game', null, { timeout: 240000 }).catch((err) => {
+      throw new Error(mode + ': the game did not load; page errors: ' + (errs.join(' | ') || 'none'), { cause: err });
+    });
+    // (order: calls that must come in this order, others between them allowed)
+    const silentSwitch = async (when, order) => {
+      const { type, calls } = await page.evaluate(() => ({ type: window.__phone, calls: window.__calls }));
+      let at = 0;
+      for (const call of calls) if (call === order[at]) at++;
+      say(type === 'playback' && at === order.length,
+        `${mode}: ${when}, the phone holds '${type}' (calls: ${calls.join(' ')})`);
+    };
+    // (a busy PC runs the page many times slower than a phone: wait for the state, not for a time)
+    const settled = async () => {
+      await page.waitForFunction(() => window.__game.audio.state === 'running'
+        && window.__phone === 'playback', null, { timeout: 60000 }).catch(() => { /* said below */ });
+      await page.waitForTimeout(1500);
+    };
+    await page.evaluate(() => window.__forget());
     await page.mouse.click(420, 200);
-    await page.waitForFunction(() => window.__game.audio.state === 'running', null, { timeout: 15000 });
-    await page.waitForTimeout(1500);
+    await page.waitForFunction(() => window.__game.audio.state === 'running', null, { timeout: 60000 });
+    await settled();
+    await silentSwitch('first tap', ['playback']);
     const read = () => page.evaluate(() => {
       const audio = window.__game.audio;
       return { state: audio.state, gains: audio.groupGains, master: audio.masterGain ?? null };
@@ -75,9 +113,11 @@ try {
       state: window.__game.audio.state, rebuilds: window.__game.audio.rebuilds }));
     say(!shown.same && shown.state !== 'closed' && shown.rebuilds === before.rebuilds + 1,
       `${mode}: rebuilt on show (rebuilds ${shown.rebuilds}), the fresh context is ${shown.state} (suspended on iOS, running where autoplay is allowed)`);
-    // the tap
+    // the tap (Chromium may run the fresh context by itself: it is put to sleep, as on iOS)
+    await page.evaluate(async () => { await window.__game.audio.ctx.suspend(); window.__forget(); });
     await page.mouse.click(420, 200);
-    await page.waitForTimeout(1500);
+    await settled();
+    await silentSwitch('hide, show and a tap', ['resume', 'playback']);
     // (a click is a pointerdown, mouseup and click: the real resume runs inside the gesture)
     const after = await read();
     say(after.state === 'running', `${mode}: after hide, show and a tap the context is ${after.state}`);
@@ -94,13 +134,23 @@ try {
     });
     await page.waitForTimeout(600);
     await page.mouse.click(420, 200);   // a tap: resume() does nothing, so it is marked to be replaced
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(3000);
+    await page.evaluate(() => window.__forget());
     await page.mouse.click(420, 200);   // the next tap: the fresh context is built inside it
-    await page.waitForTimeout(1500);
+    await settled();
+    await silentSwitch('rebuilt in a tap', ['close', 'new', 'playback']);
     const rebuilt = await page.evaluate(() => ({ same: window.__game.audio.ctx === window.__oldCtx,
       state: window.__game.audio.state, rebuilds: window.__game.audio.rebuilds }));
     say(!rebuilt.same && rebuilt.state === 'running' && rebuilt.rebuilds === rebuildsBefore + 1,
       `${mode}: a context that will not resume was replaced (rebuilds ${rebuilt.rebuilds}) and is ${rebuilt.state}`);
+    await page.evaluate(() => { window.__calls = []; });
+    await page.mouse.click(420, 200);
+    await page.waitForTimeout(300);
+    const extra = await page.evaluate(() => window.__calls.length);
+    say(extra === 0, `${mode}: a tap while all is well asks for nothing (${extra} calls)`);
+    const facts = await page.evaluate(() => window.__game.audio.phoneFacts);
+    say(facts.state === 'running' && facts.clockS > 0 && facts.sessionType === 'playback'
+      && facts.rebuilds === rebuilt.rebuilds, `${mode}: the phone report's facts ${JSON.stringify(facts)}`);
     say(errs.length === 0, `${mode}: page errors ${errs.length} ${errs[0] || ''}`);
     await page.context().close();
   }

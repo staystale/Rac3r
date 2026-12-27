@@ -172,9 +172,13 @@ ${PRESS_BLINK_CSS}
    nothing, as a :disabled one never did - its resting face back over the :active blue */
 #menu button.is-locked:active { background: ${DULL}; color: #f6eee6; text-shadow: none;
   box-shadow: inset 2px 0 0 #3a2a2c, inset -2px 0 0 #120e12, 4px 4px 0 #000; }
-#menu button.on.is-locked:active { background: ${HOT}; color: #1a0604;
+#menu button.on.is-locked:active, #menu button.is-short:active { background: ${HOT}; color: #1a0604;
   text-shadow: 1px 1px 0 #ffb070;
   box-shadow: inset 2px 0 0 #ff9a50, inset -2px 0 0 #a8121a, 4px 4px 0 #000; }
+/* REPAIR you are short for (menu/shortbutton.ts): it glows as ever, a press flickers it dark */
+#menu button.is-short.is-dark, #menu button.is-short.is-dark:active { background: ${DULL};
+  color: #ff3a2a; text-shadow: none;
+  box-shadow: inset 2px 0 0 #3a2a2c, inset -2px 0 0 #120e12, 4px 4px 0 #000; }
 /* the player's name field (menu/namefield.ts, ?names) and its line: red when turned down */
 #menu .namein { flex: 1; min-width: 0; box-sizing: border-box; min-height: 44px; padding: 0 10px;
   font: 700 16px R3Head, monospace; letter-spacing: .06em; text-transform: uppercase;

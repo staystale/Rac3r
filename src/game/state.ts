@@ -5,6 +5,7 @@
 import type { DrivenRecord } from './drivenspot.ts';
 import type { PitBox } from '../world/pitlane.ts';
 import type { AiFront, AiUp } from './aiupgrades.ts';
+import type { RivalType } from '../rivallooks.ts';
 import type { AiTune } from '../ai/tune.ts';
 import type { CarLevels } from '../carlevels.ts';
 import type { Car, CarInput } from '../vehicle.ts';
@@ -103,6 +104,7 @@ export interface LaunchOpts {
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
   aiUp?: AiUp;   // the field's upgrades (game/aiupgrades.ts)
   aiFront?: AiFront;   // ?frontrunners: the field's front runners (story/frontrunners.ts)
+  aiTypes?: RivalType[];   // ?rivallooks: how good each driver of an event is, for its car's look
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept
@@ -191,7 +193,9 @@ export interface Game {
   openTrack?: boolean;   // ?opentrack: the HUD shows no place and no lap count of a race
   // the race licence test's cones: knocked this lap, and allowed (missions/ardscones.ts)
   coneTally?: { hits: number; allowed: number };
-  flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowReported?: boolean; flowDoneAt?: number;
+  flow: RaceFlow | HwFlow | null; flowShown?: boolean;
+  calm?: boolean;   // a quiet moment over the race (the trophy card): no HUD, no touch controls
+  flowReported?: boolean; flowDoneAt?: number;
   start: GameStart;
   race: RxRace; stage: StageTimer; lap: LapState;
   audio: ReturnType<typeof createAudio>;
@@ -267,6 +271,7 @@ export interface Shared {
   aiPool?: string[] | null; dealSeed?: number | null;
   aiUp?: AiUp | null;   // the field's upgrades (game/aiupgrades.ts)
   aiFront?: AiFront | null;   // ?frontrunners
+  aiTypes?: RivalType[] | null;   // ?rivallooks (none: from each driver's skill)
   // a Story stage event's fixed start slot for you (null: drawn, as in Test mode)
   fixedSlot?: number | null;
   trafficDensity: number;

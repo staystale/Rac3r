@@ -9,7 +9,7 @@
 // car on the endless highway, nothing kept. No haggling yet.
 import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
-import { pounds } from './storystrip.ts';
+import { pounds, poundsShort } from './storystrip.ts';
 import { attachSwipe, carNameOf, drawAdvert, ensureFloggerStyle } from './storyadvert.ts';
 import { showLoans } from './storybank.ts';
 import { celebratePurchase } from './buycelebration.ts';
@@ -20,6 +20,7 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { CONDITION_SPEC, SITES, buyListing, conditionWord, listingByKey, listingsAt, marketOf,
   siteOfKey, slotsOf, timeLeftText } from '../story/market.ts';
 import { careerOf } from '../story/careerlean.ts';
+import { engineClassLine } from '../story/advertwords.ts';
 import type { Career } from '../story/careerlean.ts';
 import { boardOf } from './siteboard.ts';
 import type { Site } from '../story/market.ts';
@@ -171,7 +172,7 @@ export function showSite(menu: Menu, visit: Visit): void {
   addButton(menu, buttons, 'PASS', pass, 'fpass fb-pass');
   addButton(menu, buttons, 'SAVE', save, 'fsave fb-save');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing, again), 'fb-saved');
-  addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, visit, listing,
+  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
     again), 'go fb-buy');
   keepFresh(card, left, listing, again);
 }
@@ -236,7 +237,7 @@ function showSavedAdvert(menu: Menu, visit: Visit, listing: Listing): void {
     autoSave();
     back();
   }, 'fpass fb-pass');
-  addButton(menu, buttons, 'BUY ' + pounds(listing.price), () => showBuy(menu, visit, listing,
+  addButton(menu, buttons, 'BUY ' + poundsShort(listing.price), () => showBuy(menu, visit, listing,
     () => showSavedAdvert(menu, visit, listing)), 'go fb-buy');
   addButton(menu, buttons, 'TEST DRIVE', () => startTestDrive(menu, listing,
     () => showSavedAdvert(menu, visit, listing)), 'fb-saved');
@@ -358,6 +359,8 @@ function showOffer(menu: Menu, ways: HomeWays, car: OwnedCar, leave?: () => void
   const box = addElement(panel, 'div', '', 'fcard');
   addElement(box, 'span', carNameOf(car.carId), 'fname');
   addElement(box, 'span', CONDITION_SPEC[car.condition].name, 'fslogan');
+  const engine = engineClassLine(car.carId, car.levels);
+  if (engine) addElement(box, 'span', engine, 'fclass');
   const offer = offerFor(car), money = saveOf().money;
   if (car.owed) {
     sumLine(box, 'REPAIRED IT IS WORTH', pounds(roundOffer(repairedOffer(car))));

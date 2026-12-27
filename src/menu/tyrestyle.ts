@@ -45,6 +45,7 @@ const TYRE_CSS = `
   font-size: 18px; line-height: 1.1; }
 #menu .tpn .br { font-size: 12px; padding: 3px 6px; color: #0c0b10; white-space: nowrap; }
 #menu .tpn .for { color: #4fd8ff; }
+#menu .tpn .oncar .set { white-space: nowrap; }
 #menu .tpn .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
 #menu .tpn .bar { display: grid; grid-template-columns: 1fr auto; gap: 1px 4px;
   align-items: baseline; }

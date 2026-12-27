@@ -47,6 +47,18 @@ const OWN_SPREAD = 0.25;
 const STRAY = 0.5;
 const MANNERS: DriverKind[] = ['DIRTY', 'AGGRESSIVE', 'HOTHEADS'];
 
+// the event kind each level's car looks like (rivallooks.ts typesOfField: a plain, faded car to a
+// full race design)
+const KIND_OF_LEVEL: Record<DriverLevel, DriverKind> = { ROOKIES: 'AMATEURS', AMATEURS: 'LOCALS',
+  LOCALS: 'LOCALS', VETERANS: 'VETERANS', PROS: 'PROS' };
+
+/**
+ * The event kind whose look a level's car wears (?rivallooks).
+ * @param level the driver's level
+ * @returns the kind
+ */
+export const kindOfLevel = (level: DriverLevel): DriverKind => KIND_OF_LEVEL[level];
+
 /** One driver of a blended field: its level, its point on the climb and its manner (none: null). */
 export interface BlendDriver { level: DriverLevel; point: number; manner: DriverKind | null }
 

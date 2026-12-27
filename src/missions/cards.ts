@@ -6,6 +6,7 @@
 import { FIX } from '../core/fixes.ts';
 import { missionNumber } from './testcentre.ts';
 import { LESSON_BRIEFS } from './lessonbrief.ts';
+import { withGoalCards } from './goalcards.ts';
 import { ADV_LESSONS } from './advancedata.ts';
 import type { GuideCard, GuideScene } from '../guide.ts';
 
@@ -303,6 +304,7 @@ function licflowWords(text: string): string {
 }
 
 /** The decks, by the mission's id (guide.ts RULES keys). */
+const DECKS = FIX.advlessons2 ? withGoalCards(RAW_RULES) : RAW_RULES;
 export const MISSION_RULES: Record<string, GuideCard[]> = Object.fromEntries(
-  Object.entries(RAW_RULES).map(([key, cards]) => [key, cards.map((card) => (card.text
+  Object.entries(DECKS).map(([key, cards]) => [key, cards.map((card) => (card.text
     ? { ...card, text: (scene: GuideScene) => licflowWords(card.text!(scene)) } : card))]));

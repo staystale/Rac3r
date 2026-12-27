@@ -11,7 +11,7 @@ import { looksOf } from '../upgradelooks.ts';
 import { ROSTER } from '../cars.ts';
 import { levelFigures } from './statrows.ts';
 import { conditionWord, shownOf, timeLeftText } from '../story/market.ts';
-import { openEventFor } from '../story/suitsevent.ts';
+import { engineClassLine, fitsWords } from '../story/advertwords.ts';
 import { storyStore } from '../story/store.ts';
 import { FIX } from '../core/fixes.ts';
 import type { Menu } from '../menu.ts';
@@ -54,6 +54,11 @@ border: 1px solid #000; }
 #menu .fl .fcard .frow .fd { width: 28px; flex: none; text-align: right; }
 #menu .fl .fcard .ffit { display: block; font-size: 12px; color: ${FLOG.fitted}; \
 line-height: 1.35; }
+#menu .fl .fcard .fclass { display: block; font-size: 14px; color: ${FLOG.text}; \
+letter-spacing: .04em; line-height: 1.3; }
+#menu .fl .fcard .ftop .fclass { margin-top: 6px; }
+#menu .fl .fcard .fnone { display: block; font-size: 12px; color: ${FLOG.mute}; \
+line-height: 1.35; }
 #menu .fl .fcard .fwear { display: block; font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
 #menu .fl .fcard .fstamp { position: absolute; top: 14px; padding: 4px 12px; font-size: 22px; \
 letter-spacing: .12em; border: 3px solid; opacity: 0; pointer-events: none; z-index: 3; \
@@ -81,6 +86,11 @@ padding: 3px 0; color: ${FLOG.text}; }
   #menu .fl .fbar { padding: 4px 10px; }
   #menu .fl .fcard .ftop { flex-direction: row; align-items: baseline; justify-content: \
 space-between; gap: 10px; }
+  #menu .fl .fcard .ftop { flex-wrap: wrap; }
+  #menu .fl .fcard .ftop .fclass { margin-top: 0; order: 1; }
+  #menu .fl .fcard .ftop .fslogan { order: 2; }
+  #menu .fl .fbtns { position: sticky; bottom: -6px; z-index: 4; padding: 4px 0 8px; \
+background: #14161b; }
   #menu .fl .fcard .fname { font-size: 15px; }
   #menu .fl .fcard .fprice b { font-size: 22px; }
   #menu .fl .fcard .fbody { flex-direction: row; align-items: flex-start; gap: 12px; }
@@ -94,6 +104,13 @@ gap: 3px; }
   #menu .fl .fbtns .fb-pass { order: 3; } #menu .fl .fbtns .fb-save { order: 4; }
   #menu .fl .fbtns .fb-buy { order: 5; }
   #menu .fl .fcard { padding: 6px 10px; gap: 4px; }
+}
+@media (orientation: portrait) {
+  #menu .fl { gap: 6px; }
+  #menu .fl .fcard { gap: 5px; padding: 8px 10px; }
+  #menu .fl .fcard .fbody { gap: 5px; }
+  #menu .fl .fcard .ftop .fclass { margin-top: 3px; }
+  #menu .fl .fbtns { gap: 5px; }
 }
 `;
 
@@ -183,6 +200,8 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   const top = addElement(card, 'div', '', 'ftop');
   addElement(top, 'span', carNameOf(listing.carId), 'fname');
   addElement(top, 'span', listing.title, 'fslogan');
+  const engine = engineClassLine(listing.carId, shownOf(listing).levels);
+  if (engine) addElement(top, 'span', engine, 'fclass');
   const body = addElement(card, 'div', '', 'fbody');
   const picture = addElement(body, 'div', ''), facts = addElement(body, 'div', '');
   const canvas = document.createElement('canvas');
@@ -214,12 +233,12 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   return { card, left };
 }
 
-/** ?buycars: the open event the car suits, one line (none when it suits none). */
+/** ?buycars: how many open events the car can enter, and the first (none: said so, muted). */
 function addSuits(facts: HTMLElement, listing: Listing): void {
   const save = storyStore().save;
   if (!FIX.buycars || !save) return;
-  const event = openEventFor(listing.carId, shownOf(listing).levels, save.licences, save.rep);
-  if (event) addElement(facts, 'span', 'FITS: ' + event.name.toUpperCase(), 'ffit');
+  const fits = fitsWords(listing.carId, shownOf(listing).levels, save);
+  addElement(facts, 'span', fits.words, fits.hasEvent ? 'ffit' : 'fnone');
 }
 
 // px: how far a card is dragged sideways to count as a swipe, and how long it flies off for (ms)
