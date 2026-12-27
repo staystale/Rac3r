@@ -7,7 +7,8 @@ import type { LessonIdea } from './lessonlines.ts';
 
 /** The ideas the instructor has a line for; each has 2 or 3 wordings, one picked at random. */
 export type CueIdea = 'start' | 'outLap' | 'timedLap' | 'whoa' | 'brakeEarlier' | 'brakeLater'
-  | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise' | 'failContact' | 'failCut'
+  | 'pace' | 'throttle' | 'gentle' | 'offTrack' | 'room' | 'praise'
+  | 'praiseRun' | 'praiseTime' | 'failContact' | 'failCut'
   | 'nearSlow' | 'nearCones' | 'failSlow' | 'failCones' | 'failRoad' | 'failReset' | 'failRolled'
   | 'cone'
   | 'passed' | 'holdUp' | AdvancedIdea | LessonIdea;
@@ -183,6 +184,15 @@ export const INSTRUCTOR_LINES: Record<CueIdea, string[]> = {
     "THAT'S IT. NICE AND SMOOTH.",
     'LOVELY. BRAKE, TURN, GAS. JUST LIKE THAT.',
     'GOOD. I NEARLY LOOKED UP FROM MY TEA.'],
+  // (?praise: three good corners running, and half way round inside the time)
+  praiseRun: [
+    'THREE GOOD ONES. WHO ARE YOU?',
+    'THREE GOOD CORNERS IN A ROW. I ALMOST SMILED.',
+    'THREE CORNERS, ALL GOOD. DID YOU READ THE BOOK?'],
+  praiseTime: [
+    'BANG ON TIME. KEEP THIS UP.',
+    'SPOT ON TIME. DO NOT LET IT GO TO YOUR HEAD.',
+    'ON TIME SO FAR. MY TEA IS STILL WARM.'],
   failContact: [
     'YOU HIT SOMETHING. THAT ENDS THE LAP. BRAKE EARLIER BEHIND THEM.',
     'YOU HIT SOMETHING. THAT ENDS THE LAP. LEAVE A GAP. IT IS A RACE, NOT A CUDDLE.',
@@ -246,7 +256,8 @@ const SPOKEN_RULES: [RegExp, string][] = [
   [/40 MPH/g, 'FORTY MILES AN HOUR'],
   [/25 MPH/g, 'TWENTY FIVE MILES AN HOUR'],
   [/20 MPH/g, 'TWENTY MILES AN HOUR'],
-  [/ABOUT 20\./g, 'ABOUT TWENTY.'],
+  [/ABOUT 20\./g, 'ABOUT TWENTY.'], [/: 35 AT/g, ': THIRTY FIVE AT'],
+  [/52 SECONDS/g, 'FIFTY TWO SECONDS'], [/1 OF 2/g, 'ONE OF TWO'], [/^2 TURNS/g, 'TWO TURNS'],
   [/HOLD R AND/g, 'HOLD THE REVERSE BUTTON AND'],
   [/CONE 2/g, 'CONE TWO'], [/CONE 3/g, 'CONE THREE'], [/CONE 4/g, 'CONE FOUR'],
   // (a button's name taken out can leave two full stops: a stray sound in the clip)
