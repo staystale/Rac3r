@@ -29,11 +29,16 @@ for (const [rep, width, height] of [[214, 390, 760], [714, 390, 760], [1100, 390
   await page.goto(`${server.url}/?touch=1${LINK}`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 200000 });
   await page.waitForTimeout(3000);
-  for (let i = 0; i < 20 && !await page.evaluate(() => !!document.querySelector('.hrank')); i++) {
-    await page.evaluate(() => [...document.querySelectorAll('#menu button')].filter((each) =>
-      each.offsetParent && each.innerText.includes('STORY')).at(-1)?.click());
-    await page.waitForTimeout(8000);
-  }
+  const tap = (words) => page.evaluate((text) => [...document.querySelectorAll('#menu button')]
+    .filter((each) => each.offsetParent && each.innerText.includes(text)).at(-1)?.click(), words);
+  await tap('STORY');
+  const isUp = () => page.evaluate(() => {
+    const cell = document.querySelector('.hrank'), menu = document.getElementById('menu');
+    window.__said = menu.className + ' ' + getComputedStyle(menu).visibility + ' ' + (window.__game.mode || '');
+    return !!cell && cell.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  });
+  for (let i = 0; i < 60 && !await isUp(); i++) await page.waitForTimeout(2000);
+  console.log('menu:', await page.evaluate(() => window.__said));
   console.log(await page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
     .replace(/\s+/g, ' ').slice(0, 120)));
   await page.waitForTimeout(6000);
