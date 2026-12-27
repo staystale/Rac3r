@@ -35,14 +35,13 @@ export function beside(loop: Point[], share: number, offsetM: number,
 }
 
 /**
- * The speedway's dressing: the floodlights round the bowl, the pit tents and transporters in the
+ * The speedway's dressing (its floodlights are the lamp plan's): the pit tents and transporters in the
  * west infield, the grader, flags at the pits' end and the fans.
  * @param loop the speedway's lap
  * @returns the props
  */
 export function speedwayProps(loop: Point[]): Landmark[] {
-  const out: Landmark[] = sharesOf(0.01, 0.99, 12).slice(0, 11)
-    .map((share) => beside(loop, share, 12.5, { kind: 'pylon', size: 2 }));
+  const out: Landmark[] = [];
   // the pits: a row of pop-up tents in team colours, the transporters behind them
   const tents = ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e', '#2f9d57', '#e06a1a'];
   tents.forEach((col, i) => out.push({ at: [-61, -17 + i * 6.8], kind: 'gazebo', size: 5,

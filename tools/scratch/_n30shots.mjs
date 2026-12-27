@@ -19,6 +19,11 @@ try {
   await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1&grassovals=1&level=${level}`);
   await page.mouse.click(viewW / 2, viewH / 2);
   await page.waitForTimeout(1500);
+  // SEASON=2: summer (the clock's season, so the trees are in leaf)
+  if (process.env.SEASON) await page.evaluate(async (season) => {
+    const { CLOCK } = await import('/src/world/clock.ts');
+    CLOCK.globalS = season * 7 * 86400 + 10 * 3600;
+  }, +process.env.SEASON);
   const time = process.env.TIME ? +process.env.TIME : undefined;
   const aiCount = process.env.RACE ? 11 : 0;
   await page.evaluate(([lv, hour, ai]) => window.__game.launch(lv, window.__game.car.spec.id,

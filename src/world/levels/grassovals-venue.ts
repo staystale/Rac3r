@@ -13,7 +13,7 @@
 import { WOBBLY_VENUE, WOBBLY_FLAGS } from "./venues/wobbly.ts";
 import { kidneyLoop, loopData, loopLengthM, offsetAt, ovalLoop } from "./venues/grassgeo.ts";
 import { sharesOf, speedwayBoards, speedwayLitter, speedwayProps } from "./venues/grassdress.ts";
-import { meetBanks, meetHedges, meetLitter, meetParked, meetProps } from "./venues/grassmeet.ts";
+import { meetBanks, meetHedges, meetLitter, meetRows, meetParked, meetProps } from "./venues/grassmeet.ts";
 import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Level, Paint, Point } from "../types.ts";
@@ -73,7 +73,7 @@ export const SPEEDWAY_SPEC: VenueSpec = {
 export const MEET_SPEC: VenueSpec = {
   id: 'grassoval-meet',
   data: { ...WOBBLY_VENUE, stands: [], buildings: [], tyres: [], rails: [],
-    ...loopData(MEET_LOOP, 'lap'), ...meetHedges(MEET_LOOP) },
+    ...loopData(MEET_LOOP, 'lap'), ...meetRows(MEET_LOOP) },
   share: 1,
   realRoadM: 13,
   calibrate: { layout: 'lap', realLapM: Math.round(loopLengthM(MEET_LOOP)) },
@@ -96,6 +96,8 @@ export const MEET_SPEC: VenueSpec = {
   seed: 1926,
   runoffM: 3,
   trees: 10,
+  bushless: true,
+  pads: meetHedges(MEET_LOOP),
 };
 
 // the two levels - built on first use (world/load.ts buildLevel); never in a menu list

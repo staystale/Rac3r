@@ -48,6 +48,8 @@ export function meetProps(loop: Point[]): Landmark[] {
     out.push(beside(loop, share, -8.6, { kind: 'flag', size: 1, col: flags[(i + 2) % 4] }));
   });
   out.push(beside(loop, 0.03, 15, { kind: 'pylon', size: 1.4 }));
+  // the farm gate in the hedge, where the paddock opens
+  out.push(beside(loop, 0.6, 66, { kind: 'gate', size: 1 }, Math.PI / 2));
   out.push(beside(loop, 0.985, 16, { kind: 'official_box', size: 4 }));
   // an oak ring far out (it sets how far the floor reaches: the grey floor edge stays out of sight)
   for (const share of sharesOf(0, 0.97, 34))
@@ -119,10 +121,25 @@ export function meetParked(loop: Point[]): Parked[] {
  * @param loop the kidney's lap
  * @returns the rows and the woods
  */
-export function meetHedges(loop: Point[]): Pick<VenueData, 'rows' | 'woods'> {
+export function meetRows(loop: Point[]): Pick<VenueData, 'rows' | 'woods'> {
   const ring = (offset: number, from: number, until: number): Point[] =>
     sharesOf(from, until, 40).map((share) => offsetAt(loop, share, offset).at);
   return { rows: [{ pts: ring(70, 0.02, 0.48) }, { pts: ring(70, 0.52, 0.98) },
     { pts: ring(48, 0.1, 0.3) }],
   woods: [{ pts: [...ring(84, 0.2, 0.3), ...ring(64, 0.3, 0.2)] }] };
+}
+
+/**
+ * The hedge round the field: bush strips along the lap's far side, a gap at the paddock's gate.
+ * @param loop the kidney's lap
+ * @returns the pads (m, as the venue's pads)
+ */
+export function meetHedges(loop: Point[]): NonNullable<VenueSpec['pads']> {
+  const out: NonNullable<VenueSpec['pads']> = [];
+  for (const share of sharesOf(0, 0.99, 96)) {
+    if (share > 0.585 && share < 0.615) continue;
+    const spot = offsetAt(loop, share, 66);
+    out.push({ at: spot.at, w: 11, h: 2.2, rot: spot.rot, surface: 'bush' });
+  }
+  return out;
 }
