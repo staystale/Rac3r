@@ -36,6 +36,10 @@ try {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate });
   await page.waitForTimeout(8000);
   const lampCount = await page.evaluate(async () => (await import('/src/world/lamps.ts')).activeLamps().length);
+  if (process.env.PROF) {
+    await cdp.send('Profiler.enable');
+    await cdp.send('Profiler.start');
+  }
   const result = await page.evaluate((frames) => {
     const first = window.__work.length, times = [];
     let last = performance.now(), count = 0;
@@ -50,6 +54,17 @@ try {
       window.__raf(tick);
     });
   }, +(process.env.FRAMES || 600));
+  if (process.env.PROF) {
+    const { profile } = await cdp.send('Profiler.stop');
+    const self = new Map(), gaps = profile.timeDeltas, byId = new Map(profile.nodes.map((node) => [node.id, node]));
+    profile.samples.forEach((id, i) => {
+      const frame = byId.get(id).callFrame, key = `${frame.functionName || '(anon)'} ${frame.url.split('/').slice(-2).join('/')}:${frame.lineNumber}`;
+      self.set(key, (self.get(key) || 0) + (gaps[i] || 0));
+    });
+    const total = [...self.values()].reduce((sum, value) => sum + value, 0);
+    for (const [key, micro] of [...self.entries()].sort((first, second) => second[1] - first[1]).slice(0, 16))
+      console.log(`PROF ${(100 * micro / total).toFixed(1)}% ${key}`);
+  }
   const sorted = (list) => list.slice(30).sort((first, second) => first - second);
   const pick = (list, share) => list[Math.floor(share * (list.length - 1))].toFixed(1);
   const work = sorted(result.work), gap = sorted(result.times);
