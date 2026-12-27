@@ -245,6 +245,8 @@ drive('adv3', 'good', ring);
 drive('adv3', 'too gentle, never slides', drivers.ringDriver(11, 'grip', 'lazy'));
 drive('adv3', 'goes in too quickly, stays on the road', (car) => gripCircle(car, 12, RING_LAY.R, RING_LAY,
   0.05), { maxS: 15 });
+drive('adv3', 'at a good speed, never turns in', (car) => gripCircle(car, 9.8, RING_LAY.R, RING_LAY,
+  0.05), { maxS: 15 });
 drive('adv3', 'spins at once', drivers.ringDriver(11, 'spin'));
 drive('adv3', 'slides 0.3 s, then grips round', afterSlide(0.3, lap));
 drive('adv3', 'slides 1 s, then grips round', afterSlide(1, lap));

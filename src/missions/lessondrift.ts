@@ -53,10 +53,10 @@ function driftWords(state: LessonState, sample: LessonSample, speed: number, sli
     sample.dt);
   const quickS = holdFor(state, 'quick', speed > QUICK_MPS && slip < NUM.SLIDE_RAD
     && mem.begun !== 1, sample.dt);
-  if (FIX.lessontips && quickS > QUICK_S) say(state, 'lesDriftQuick', false, 1);
-  else if (noSlideS > NUM.L3_UNDER_S && radius > RING_LAY.R + WIDE_M) {
+  if (noSlideS > NUM.L3_UNDER_S && radius > RING_LAY.R + WIDE_M) {
     say(state, 'lesDriftTurn', false, 1);
   }
+  else if (FIX.lessontips && quickS > QUICK_S) say(state, 'lesDriftQuick', false, 1);
   else if (noSlideS > NUM.L3_UNDER_S) say(state, 'lesDriftPower', false, 8);
   // (about to spin: it cuts in, KEEP THE GAS ON is the wrong advice now)
   if (slip > TOO_MUCH_RAD) say(state, 'lesDriftCounter', true, 8);
