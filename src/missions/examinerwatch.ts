@@ -31,6 +31,8 @@ const NEAR_WAIT_S = 4.5, NEAR_AFTER_S = 2;
 const ROAD = 'near-road', URGENT = new Set([ROAD, 'speed']);
 // m: back within this share of offM, a lost car is on the way again
 const BACK_SHARE = 0.6;
+// m: a car this near a direction's place is there: it does not come back after a reminder
+const AT_PLACE_M = 6;
 export const SIGNAL_SAY: Wordings = ['REMEMBER TO SIGNAL.', 'DO NOT FORGET TO SIGNAL.',
   'SIGNAL, PLEASE.'];
 export const SPEED_SAY: Wordings = ['WATCH YOUR SPEED.', 'MIND YOUR SPEED.',
@@ -45,6 +47,7 @@ export interface ExaminerState {
   waiting: { text: string | null; fromS: number } | null;   // the words that wait for the clip
   shownAt: Map<number, number>;   // when each direction line first showed, run s
   offS: number; isLost: boolean; lastIndex: number;
+  spent: Set<number>;   // the directions that do not come back: the car was at their place
   reminded: Set<string>;
   stepAt: number;   // run s the step in hand came in hand
   reminder: { text: string; until: number; spotId: string } | null;
@@ -56,9 +59,9 @@ export interface ExaminerState {
 
 /** @returns a fresh state */
 export const newExaminerState = (): ExaminerState => ({ say: null, sayAt: 0, waiting: null,
-  shownAt: new Map(), offS: 0, isLost: false, lastIndex: 0, stepAt: 0, reminded: new Set(),
-  reminder: null, speedWarned: false, lineWords: new Map(), lostWords: null,
-  helpWords: new Map() });
+  shownAt: new Map(), spent: new Set(), offS: 0, isLost: false, lastIndex: 0,
+  stepAt: 0, reminded: new Set(), reminder: null, speedWarned: false,
+  lineWords: new Map(), lostWords: null, helpWords: new Map() });
 
 /** @returns the wording in use for a key; the first ask picks it */
 function heldWords<Key>(held: Map<Key, string>, key: Key, words: Wordings): string {
@@ -180,6 +183,21 @@ function show(state: ExaminerState, text: string | null, runS: number, airS: num
   return true;
 }
 
+/**
+ * A reminder of the examiner's is over: the direction before it comes back, but for one whose
+ * place the car has reached (a coaching line on what is half right always gives way to it).
+ * @param state the state (changed)
+ * @param before the reminder on show before this step, or null
+ * @param pick the direction's number, or -1
+ * @param at the direction's place, or undefined
+ * @param car the car
+ */
+function endReminder(state: ExaminerState, before: ExaminerState['reminder'], pick: number,
+  at: ExaminerLine['at'], car: SignalCar): void {
+  if (!before || state.reminder || before.spotId.startsWith('near-') || !at) return;
+  if (Math.hypot(car.x - at[0], car.y - at[1]) <= AT_PLACE_M) state.spent.add(pick);
+}
+
 /** What stepExaminer is told beside the car. */
 interface WatchSpell { over: boolean; dt: number; help?: Wordings | null; near?: NearLine | null;
   airS?: number }
@@ -227,15 +245,18 @@ export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route:
   const isDue = pick >= 0 && car.t - (state.shownAt.get(pick) as number) < DUE_S;
   if (state.isLost) {
     state.reminder = null;
+    state.spent.clear();
     state.lostWords ??= pickWording(route.lost, MEMORY, audioRandom);
     show(state, state.lostWords, car.t, 0);
     return;
   }
   state.lostWords = null;
-  const near = nearDue(state, spell.near ?? null, car.t);
+  const before = state.reminder, near = nearDue(state, spell.near ?? null, car.t);
   updateReminder(state, wantedReminder(state, route, signals, car,
     { over: spell.over, isTold: pick >= 0 && !!lines[pick].at, near }),
   !isDue, car, spell.over);
-  const line = pick >= 0 ? heldWords(state.lineWords, pick, lines[pick].say) : null;
+  endReminder(state, before, pick, lines[pick]?.at, car);
+  const line = pick >= 0 && !state.spent.has(pick)
+    ? heldWords(state.lineWords, pick, lines[pick].say) : null;
   putWords(state, line, isDue ? pick : -1, car.t, spell);
 }

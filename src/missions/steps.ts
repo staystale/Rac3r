@@ -285,6 +285,8 @@ function beginHold(state: StepState, head: number): void {
   state.hillHead = head;
   state.holdT = 0;
   state.still = 0;
+  // (the bay wants nothing more: "keep still" would talk over "move off")
+  state.help = null;
 }
 
 // m: a car that has crept this far from where it stopped has moved off (early: no fault)

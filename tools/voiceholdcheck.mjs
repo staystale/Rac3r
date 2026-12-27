@@ -1,6 +1,8 @@
 // voiceholdcheck.mjs - WORDS WAIT FOR THE VOICE, node only: the teacher's, the examiner's and the
 // instructor's own logic run with the lengths of the real clips. A new direction waits for the
 // clip on air (missions/voicehold.ts), at most HOLD_MAX_S, and is dropped when it no longer holds;
+// a direction does not come back after a reminder once the car is at its place; nothing says "keep
+// still" once a park is accepted, and the park is judged by the same times as ever;
 // a wheel off the road, the speed and a wrong turn cut in at once; the ordinary cues of the
 // instructor never cut a clip, his urgent ones do at once.
 //   node tools/voiceholdcheck.mjs [--nohold]     (--nohold: as if nothing waited; it must fail)
@@ -14,6 +16,9 @@ const { createInstructor, LESSON_GAP_S } = await import('../src/missions/instruc
 const { INSTRUCTOR_LINES, clipIdOf } = await import('../src/missions/instructorlines.ts');
 const { HOLD_MAX_S } = await import('../src/missions/voicehold.ts');
 const { readingMs } = await import('../src/guideexaminer.ts');
+const { advanceSteps, newStepState, PARK_HELP } = await import('../src/missions/steps.ts');
+const { game } = await import('../src/game/state.ts');
+const { SIGNAL_SAY } = await import('../src/missions/examinerwatch.ts');
 const { TEST_CENTRE_MISSIONS } = await import('../src/missions/testcentre.ts');
 
 const DT = 1 / 120, IS_OFF = process.argv.includes('--nohold');
@@ -113,6 +118,74 @@ for (let mps = 2; mps <= 9; mps += 0.5) {
 }
 console.log(`     lesson 1 at ${ways} speeds and brakings: the most a clip lost `
   + `${worst.toFixed(2)} s`);
+
+// THE TEST's hill stop: braked to a stop in the box, no indicator on until the reminder is up
+const theTest = TEST_CENTRE_MISSIONS.find((one) => one.id === 'tc5');
+/** Drives up to the hill's box: each line said. stopM: how far before the place the car stops. */
+function hillStop(stopM) {
+  const state = newExaminerState(), voice = newVoice('examiner'), stillAt = { s: null };
+  let gone = -50;
+  for (let i = 0; i * DT < 22; i++) {
+    const nowS = i * DT, speedMps = Math.min(8.5, Math.sqrt(Math.max(0, 3.6 * (-gone - stopM))));
+    gone += speedMps * DT;
+    if (speedMps < 0.05) stillAt.s ??= nowS;
+    const hillPhase = stillAt.s !== null && stopM < 1 && nowS - stillAt.s > 1 ? 2 : 0;
+    const car = { t: nowS, indicator: 0, x: 57.5 + gone, y: -2, speedMps, stepIndex: 5, hillPhase,
+      hillX: 57.5, hillY: -2 };
+    const spots = theTest.watch.spots.filter((spot) => spot.id === 'hillstop');
+    stepExaminer(state, theTest.examiner, { ...noRoute, spots },
+      { judged: new Set(), episodes: [], faults: [], advice: [], entered: new Map() }, car,
+      { over: false, dt: DT, airS: IS_OFF ? 0 : voice.leftS(nowS) });
+    voice.hear(state.say, nowS);
+  }
+  return voice.clips;
+}
+const pullUps = (clips) => clips.filter((clip) => clip.text.includes('PAINTED BOX')).length;
+const atPlace = hillStop(0.1), farOff = hillStop(15);
+check('examiner, at the hill\'s box: the direction does not come back', pullUps(atPlace) === 1
+  && atPlace.some((clip) => SIGNAL_SAY.includes(clip.text)) && atPlace.every((clip) => !clip.lostS),
+list(atPlace));
+check('examiner, stopped 15 m before it: it does', pullUps(farOff) === 2, list(farOff));
+
+// THE TEST's bay, judged by the steps' own code: reversed in, stopped, then away after a wait
+const bayIndex = theTest.goal.steps.findIndex((step) => step.kind === 'park');
+const bay = theTest.goal.steps[bayIndex];
+/** @returns when the park was accepted and the car had moved off, s after it stopped, and the words
+ * wanted meanwhile */
+function park(moveAtS, goneM) {
+  const { box } = bay, state = newStepState(0, 0), help = new Set();
+  const cos = Math.cos(box.heading), sin = Math.sin(box.heading), out = { helpAfter: 0, why: null };
+  state.index = bayIndex;
+  let along = 1;
+  game.car = { spec: { len: 3.9, wid: 1.7 }, heading: box.heading };
+  for (let nowS = -2; nowS < 20; nowS += DT) {
+    let mps = nowS < 0 ? -0.5 : 0;
+    if (nowS >= moveAtS && along < goneM) mps = 3;
+    along += mps * DT;
+    Object.assign(game.car, { x: box.x + cos * along, y: box.y + sin * along, vx: cos * mps,
+      vy: sin * mps });
+    out.why ??= advanceSteps(theTest.goal.steps, state, DT);
+    if (state.index > bayIndex) { out.movedS = nowS; break; }
+    if (state.hillPhase === 2) out.acceptedS ??= nowS;
+    if (state.hillPhase === 1) out.askedS ??= nowS;
+    if (state.hillPhase === 0 && state.help) help.add(state.help);
+    if (state.hillPhase !== 0 && state.help) out.helpAfter++;
+  }
+  return { ...out, help };
+}
+const near = (one, two) => Math.abs(one - two) < 0.03;
+const calm = park(5, 30), early = park(2, 30), hasty = park(0.5, 30);
+check('park: "keep still" is asked for until it is accepted, never after',
+  calm.help.has(PARK_HELP[4]) && !calm.helpAfter && !early.helpAfter,
+  `${calm.helpAfter} steps after`);
+check('park: accepted after the same still time', near(calm.acceptedS, bay.stillS),
+  `${calm.acceptedS?.toFixed(2)} s, the rule ${bay.stillS} s`);
+check('park: "move off" after the same hold', near(calm.askedS - calm.acceptedS, bay.holdS),
+  `${(calm.askedS - calm.acceptedS).toFixed(2)} s, the rule ${bay.holdS} s`);
+check('park: moving in the hold is no fault, and counts', !early.why && early.movedS > 2,
+  `moved off at ${early.movedS?.toFixed(2)} s`);
+check('park: moving before the still time is not accepted', hasty.acceptedS === undefined
+  && hasty.movedS === undefined, 'still in hand');
 
 // the instructor: every idea after every kind of gap; urgent ones cut in at once
 for (const [name, gapS] of [['race licence', undefined], ['lessons', LESSON_GAP_S]]) {
