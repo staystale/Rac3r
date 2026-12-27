@@ -34,7 +34,8 @@ export interface Challenge {
  */
 export function rivalCarOf(carId: string, levels: CarLevels, rep: number): string {
   const own = roadIdOf(carId);
-  const mates = [...new Set(classMates(carId, levels).map(roadIdOf))].filter((mate) => mate !== own);
+  const mates = [...new Set(classMates(carId, levels).map(roadIdOf))]
+    .filter((mate) => mate !== own);
   return mates.length ? mates[rep % mates.length] : own;
 }
 
