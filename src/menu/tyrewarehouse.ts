@@ -106,7 +106,6 @@ function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
   const entry = entryOf(warehouse), picked = warehouse.picked;
   if (!entry || !picked) return { words: 'BUY', locked: true };
   const fit = fitOf(warehouse, entry.tyre);
-  if (fit.kind === 'none') return { words: 'NO FIT', locked: true };
   const price = picked.kind === 'new' ? setPrice(entry.tyre) : priceOf(picked);
   if (picked.kind === 'used' && boughtToday(warehouse.save, storyDay()).includes(picked.place)) {
     return { words: 'SOLD', locked: true };
@@ -258,13 +257,14 @@ function finishBuy(warehouse: Warehouse, isDone: boolean, isForRack: boolean): v
   paintAll(warehouse);
 }
 
-/** The question before a set for another car of yours is bought for the rack. */
+/** The question before a set that does not fit the car looked at is bought for the rack. */
 function askForRack(warehouse: Warehouse, entry: TyreEntry, price: number): void {
   const fit = fitOf(warehouse, entry.tyre), root = warehouse.menu.root;
   const cover = addElement(root, 'div', '', 'whask');
   const box = addElement(cover, 'div', '', 'box');
-  addElement(box, 'div', `THESE WON'T FIT YOUR ${carWords(warehouse.carId)}. THEY FIT YOUR `
-    + `${carWords(fit.otherCar!)}. BUY THEM FOR THE RACK?`, 'words');
+  addElement(box, 'div', (fit.otherCar ? `THESE WON'T FIT YOUR ${carWords(warehouse.carId)}. `
+    + `THEY FIT YOUR ${carWords(fit.otherCar)}.` : 'THESE FIT NONE OF YOUR CARS.')
+    + ' BUY THEM FOR THE RACK?', 'words');
   const row = addElement(box, 'div', '', 'row');
   addButton(warehouse.menu, row, `BUY £${price.toLocaleString('en-GB')}`, () => {
     cover.remove();
@@ -275,13 +275,12 @@ function askForRack(warehouse: Warehouse, entry: TyreEntry, price: number): void
   addButton(warehouse.menu, row, 'CANCEL', () => cover.remove());
 }
 
-/** BUY: as the old shop for a tyre that fits the car; a question first for another car's. */
+/** BUY: as the old shop for a tyre that fits the car; a question first for one that does not. */
 function buy(warehouse: Warehouse): void {
   const entry = entryOf(warehouse), picked = warehouse.picked;
   if (!entry || !picked) return;
   const fit = fitOf(warehouse, entry.tyre);
-  if (fit.kind === 'none') return;
-  if (fit.kind === 'other') {
+  if (fit.kind !== 'fits') {
     askForRack(warehouse, entry, picked.kind === 'new' ? setPrice(entry.tyre) : priceOf(picked));
     return;
   }

@@ -207,14 +207,21 @@ try {
   await pickTyre(page, none);
   before = await read(page);
   say('picked none:', before.top.slice(0, 160), '|', before.buy);
-  check('none: FITS NONE OF YOUR CARS, button NO FIT locked', /FITS NONE OF YOUR CARS/.test(before.top)
-    && /NO FIT.*locked/.test(before.buy));
+  check('none: FITS NONE OF YOUR CARS, BUY live', /FITS NONE OF YOUR CARS/.test(before.top)
+    && /BUY £/.test(before.buy) && !/locked/.test(before.buy));
   await shot(page, '7-picked-none');
   await page.locator('#menu .tpn.bot button.go').first().evaluate((el) => el.click());
-  await page.waitForTimeout(500);
+  await page.waitForSelector('.whask', { timeout: 60000 });
+  await page.waitForTimeout(700);
+  const askNone = await page.evaluate(() => document.querySelector('.whask').innerText);
+  check('none: the question says it fits none', /FIT NONE OF YOUR CARS.*RACK\?/.test(askNone), askNone);
+  await shot(page, '7b-question-none');
+  await press(page, /^BUY £/, '.whask button');
+  await page.waitForTimeout(800);
   after = await read(page);
-  check('none: nothing bought', after.money === before.money && after.rack === before.rack
-    && (await page.locator('.whask').count()) === 0);
+  check('none: BUY pays, goes to the rack, no car changes', after.money < before.money
+    && after.rackCount === before.rackCount + 1 && after.rack.endsWith(none)
+    && after.sets === before.sets, `money ${before.money}->${after.money} rack ${after.rack}`);
   // used today
   await press(page, /^USED TODAY$/, '#menu .tpn.bot button');
   await page.waitForTimeout(1200);

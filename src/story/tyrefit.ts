@@ -1,6 +1,6 @@
 // story/tyrefit.ts - DOES A SHOP TYRE FIT (?tyrewarehouse): a tyre that fits the car looked at is
 // bought as ever; one that does not fit it but fits another car you own is bought for the rack
-// (after a question); one that fits none of your cars is not sold to you. No DOM: node tests it
+// (after a question), and so is one that fits none of your cars. No DOM: node tests it
 // (tools/warehousecheck.mjs).
 import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { ownedModels } from './save.ts';

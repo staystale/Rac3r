@@ -121,7 +121,7 @@ function standsOf(state: FloorState): Stand[] {
 function lookOf(state: FloorState, stand: Stand): StackLook {
   const model = state.model(), fit = model.fitOf(stand.tyre);
   const isOther = model.brand !== 'all' && tyreOf(stand.tyre).brand !== model.brand;
-  return { tyre: stand.tyre, wear: stand.wear, isGrey: fit === 'none', mark: fit === 'other',
+  return { tyre: stand.tyre, wear: stand.wear, isGrey: fit === 'none',
     fade: stand.pick.kind === 'new' && isOther ? 0.4 : 1 };
 }
 

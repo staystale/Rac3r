@@ -2,8 +2,8 @@
 // stack painter (render/rackstack.ts: the same sprites, the car-style shadow, the lift and the
 // slow turn), painted on a small pixel grid as the home's rack is and scaled up whole, so a tyre
 // here is the same pixel art as the one on your rack; a stack that fits none of your cars is
-// greyed (drawn once, the colour taken out, kept); a stack for another of your cars wears a small
-// mark.
+// greyed (drawn once, the colour taken out, kept) with a red cross; one that fits any car of yours
+// wears no mark.
 import { tyreOf } from '../cars.ts';
 import { stackLook, HOME_STACK_TYRES } from '../game/hubrack.ts';
 import { drawRackStack } from '../render/rackstack.ts';
@@ -15,7 +15,6 @@ export interface StackLook {
   tyre: string;
   wear: number;   // 0 new .. 1 gone
   isGrey: boolean;   // fits none of your cars
-  mark: boolean;   // fits another of your cars, not this one
   fade: number;   // 1 as it is, less when another brand is picked
   liftAt?: number;   // wall clock ms: picked, rising and turning from then
 }
@@ -49,8 +48,6 @@ const GRID_PER_ART = 1.5;
 const GRID_SIDE = Math.ceil(STACK_BOX * GRID_PER_ART) | 1;
 // the one small canvas a stack is painted on before it is scaled up
 let gridCanvas: HTMLCanvasElement | null = null;
-// the small mark of a stack for another car: art px, its colour
-const MARK_PX = 3, MARK = '#ffd23a';
 
 /** @returns the cone the rack painter draws */
 function coneOf(look: StackLook): RenderCone {
@@ -128,7 +125,6 @@ export function drawFloorStack(ctx: CanvasRenderingContext2D, place: { x: number
     drawCross(ctx, place, scale);
   } else {
     drawAt(ctx, place, scale, look);
-    if (look.mark) drawMark(ctx, place, scale);
   }
   ctx.globalAlpha = 1;
 }
@@ -143,17 +139,6 @@ function drawCross(ctx: CanvasRenderingContext2D, place: { x: number; y: number 
     ctx.fillRect(left + step * unit, top + step * unit, unit, unit);
     ctx.fillRect(left + (3 - step) * unit, top + step * unit, unit, unit);
   }
-}
-
-/** Draws the small mark of a stack that fits another car of yours (a corner of its cell). */
-function drawMark(ctx: CanvasRenderingContext2D, place: { x: number; y: number },
-  scale: StackScale): void {
-  const unit = scale.cssPerArt * scale.dpr, left = Math.round(place.x + 4 * unit);
-  const top = Math.round(place.y - 8 * unit);
-  ctx.fillStyle = '#000';
-  ctx.fillRect(left - unit, top - unit, (MARK_PX + 2) * unit, (MARK_PX + 2) * unit);
-  ctx.fillStyle = MARK;
-  ctx.fillRect(left, top, MARK_PX * unit, MARK_PX * unit);
 }
 
 /**

@@ -448,12 +448,12 @@ export const TEST_LIST: TestEntry[] = [
       + '/ USED TODAY',
     try: 'Flick the floor; the class buttons jump to a bay and the bay in view lights. Tap a '
       + 'stack: white flash, it rises and turns, the band shows the stats. BUY one that fits your '
-      + 'car. A tyre for another car of yours has a small mark: BUY asks, then it goes on the '
-      + 'rack. A greyed stack with a red cross fits none of your cars: NO FIT. USED TODAY is the '
+      + 'car. One for another car of yours, or for none (greyed, a red cross): BUY asks, then it '
+      + 'goes on the rack. USED TODAY is the '
       + 'cage by the door. BACK goes where you came from. Turn the phone.',
     wrong: 'A scroll that picks a stack, a button under 30 px, words cut off or bay names hard to '
-      + 'read (MUD, WET), shop tyres on the drive, money or rack wrong after a buy, a tyre bought '
-      + 'that fits no car of yours, the question missing or naming the wrong cars.' },
+      + 'read (MUD, WET), shop tyres on the drive, money or rack wrong after a buy, '
+      + 'the question missing or naming the wrong cars.' },
   { id: 'tyrerange2', added: '2026-12-26', name: 'Intermediate tyres, balance, more tyres',
     where: 'Story link + &tyrescreens=1&tyrewarehouse=1&intertyres=1&tyrebalance=1&tyregaps=1: '
       + 'the warehouse, then a damp race',

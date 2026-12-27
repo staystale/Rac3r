@@ -52,10 +52,11 @@ fails when a tyre in TYRES has no entry.
 - Top band: the tyre's figures as ever (nine grip bars 0 to 100, no comparison), and a button for
   the car the tyres are for (the cars you own, in turn). Nothing picked: a short line only.
 - Buying: fits the car looked at - BUY as before. Does not fit it but fits another car you own -
-  the stack wears a small mark, the band says DOES NOT FIT <CAR> · FITS YOUR <OTHER>, BUY asks
+  no mark, the band says DOES NOT FIT <CAR> · FITS YOUR <OTHER>, BUY asks
   "THESE WON'T FIT YOUR <CAR>. THEY FIT YOUR <OTHER>. BUY THEM FOR THE RACK?" (BUY / CANCEL) and
   the set goes to the rack. Fits none of your cars - greyed with a red cross, the band says FITS
-  NONE OF YOUR CARS, the button says NO FIT and is locked (story/tyrefit.ts).
+  NONE OF YOUR CARS, BUY asks "THESE FIT NONE OF YOUR CARS. BUY THEM FOR THE RACK?"
+  (story/tyrefit.ts).
 - A pick flickers, then the stack rises and turns as the rack's do (render/rackstack.ts).
 - SHOP and USED in the rack screen and BUY TYRES in the garage open it; BACK returns where you came
   from. The driveway never shows shop tyres.
