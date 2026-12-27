@@ -229,8 +229,8 @@ _lesson 4, 5 s before the turn into Park Street_
 ## lesLapSpine
 _lesson 4, 5 s before the turn back onto the spine_
 
-1. LEFT AHEAD, BACK ONTO THE SPINE.
-2. LEFT AHEAD: THE SPINE ROAD.
+1. LEFT AHEAD, LAST ONE.
+2. LAST LEFT AHEAD.
 
 ## lesLapNow
 _lesson 4, 8 m before each of the four turns_

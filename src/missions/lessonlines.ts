@@ -251,7 +251,7 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesLapRound: ['LEFT AHEAD, FIRST EXIT.', 'LEFT AHEAD: TAKE THE FIRST EXIT.'],
   lesLapLong: ['LONG LEFT AHEAD.', 'LONG LEFT CORNER AHEAD.'],
   lesLapPark: ['LEFT AHEAD, ONTO PARK STREET.', 'LEFT AHEAD: PARK STREET.'],
-  lesLapSpine: ['LEFT AHEAD, BACK ONTO THE SPINE.', 'LEFT AHEAD: THE SPINE ROAD.'],
+  lesLapSpine: ['LEFT AHEAD, LAST ONE.', 'LAST LEFT AHEAD.'],
   lesLapNow: ['LEFT NOW.', 'NOW, LEFT.'],
   lesTipArea: [
     'OUT OF THE AREA. STAY BETWEEN THE CONES, THEN TRY AGAIN.',
