@@ -86,7 +86,7 @@ async function runTry({ leg, who, seed }) {
         if (level.id === 'brands-snatch-indy' && frame % 6 === 0) others.forEach((it) => { const d = wrap(it.s - hot); if (Math.abs(d) < 100) spot.push([Math.round(d / 20) * 20, +it.v.toFixed(1), +it.off.toFixed(1)]); });
         others.forEach((it, at) => { const gap = wrap(it.s - me.s), old = was.get(at); if (old !== undefined && Math.abs(gap) < 40 && Math.abs(old) < 40) { if (old > 0 && gap <= 0) passed++; if (old < 0 && gap >= 0) passedBy++; } was.set(at, gap); });
         window.__rt.step(1);
-        if (game.lap.lap !== lapNo) { lapNo = game.lap.lap; laps.push(+game.lap.lastTime.toFixed(2)); }
+        if (game.lap.lap !== lapNo) { lapNo = game.lap.lap; if (game.lap.lastTime) laps.push(+game.lap.lastTime.toFixed(2)); }
         const isRunning = eng.missionRunning();
         hasRun ||= isRunning;
         if ((you.dmgHits || 0) > hits0) {
