@@ -7,7 +7,7 @@ import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 
 const OUT = 'tools/scratch/ticketwalk';
 mkdirSync(OUT, { recursive: true });
-const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
+const server = await startServer(), browser = await launchBrowser();
 let bad = 0;
 const check = (what, ok, detail = '') => {
   console.log((ok ? 'ok   ' : 'FAIL ') + what + (detail ? ' - ' + detail : ''));
