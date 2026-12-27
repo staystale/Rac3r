@@ -46,7 +46,7 @@ async function dealSome(more, part) {
           if (dealt === event.rep && season === 1 && round === 0) { const { car, drv } = grid.makeRacer(deal, i); field.push([car.num, car.spec, car.mods, car.fuel, drv.traits]); }
         }
         deals.push(JSON.stringify([venue, opts, deal.nums, deal.driverNames, deal.looks, deal.liveries, field]));
-        races.push(JSON.stringify([venue, { ...opts, aiTypes: 0, story: 0 }, field.map((each) => each.slice(0, 3))]));
+        races.push(JSON.stringify([venue, { ...opts, aiTypes: 0, story: 0 }, field.filter((each) => typeof each[0] === 'string')]));
       }
       const hashOf = async (text) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].slice(0, 8).map((byte) => byte.toString(16).padStart(2, '0')).join('');
       const hash = await hashOf(deals.join('\n')), race = await hashOf(races.join('\n'));

@@ -204,10 +204,11 @@ function race(job) {
         const q = lapReadOf(L.LEVEL, sub, c) || { trackDist: NaN, dist: NaN };
         if (isFinite(q.dist) && q.dist <= sub.width / 2) f.lastOn = { dist: q.trackDist, off: (q.side === 'left' ? 1 : -1) * q.dist };
         if (isFinite(q.trackDist) && isFinite(q.dist)) {
-          if (f.prog === null) f.prog = !isStage && q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
+          if (f.prog === null) f.prog = q.trackDist > total / 2 ? q.trackDist - total : q.trackDist;
           else {
             let gone = q.trackDist - f.lastQ;
-            if (!isStage) { if (gone > total / 2) gone -= total; if (gone < -total / 2) gone += total; }
+            // (a stage's cars start behind its line too, at the end of the loop it is laid on)
+            if (gone > total / 2) gone -= total; if (gone < -total / 2) gone += total;
             const before = Math.floor(f.prog / total);
             f.prog += gone;
             if (!isStage && Math.floor(f.prog / total) > before && f.prog > 0) { if (before >= 0) f.laps.push(t - f.tl); f.tl = t; }
