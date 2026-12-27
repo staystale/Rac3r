@@ -76,7 +76,7 @@ for (const id of ids) {
         if (Math.hypot(tx - car.x, ty - car.y) < 3 && leg < way.length - 1) leg++;
         const last = leg === way.length - 1, speed = Math.hypot(car.vx, car.vy);
         let turn = Math.atan2(ty - car.y, tx - car.x) - car.heading; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-        const stop = last && car.x > 132;
+        const stop = last && car.x > 134.5;
         return { steer: clamp(turn * 2, -1, 1), throttle: stop ? 0 : clamp(0.3 + 0.6 * ((last ? 3 : 4.5) - speed), 0, 1),
           brake: stop ? 1 : 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false };
       };
