@@ -16,6 +16,7 @@ import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { showBetweenRounds, showFinalCard } from './betweenrounds.ts';
 import { FIX } from '../core/fixes.ts';
+import { isBlended } from '../story/fieldblend.ts';
 import { addEventTrophy } from './trophy.ts';
 import { carToDrive } from './storyhwrun.ts';
 import { groupReasonOf, shutReasonOf, suitableCars } from '../story/eventcar.ts';
@@ -166,9 +167,9 @@ function roundsLine(event: StoryEvent): string {
 export function eventNoteOf(event: StoryEvent, rep: number): string {
   if (event.coming) return 'COMING';
   const money = eventMoney(event, rep), lines = [roundsLine(event), bracketWords(event)];
-  // (?fieldblend: the drivers are dealt by round, so only the event's card names them)
+  // (a blended event's drivers are dealt by round, so only its card names them)
   if (event.rivals) {
-    lines.push(event.rivals + ' RIVALS' + (FIX.fieldblend ? '' : ' · ' + mixWords(event.mix)));
+    lines.push(event.rivals + ' RIVALS' + (isBlended(event) ? '' : ' · ' + mixWords(event.mix)));
   }
   if (!money.pay) {
     lines.push(event.kind === 'trackday' ? 'NO FEE · NO PRIZE · DAMAGE BILLED' : 'NO FIELD');

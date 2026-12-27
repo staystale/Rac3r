@@ -547,12 +547,14 @@ export const TEST_LIST: TestEntry[] = [
     wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
       + 'are now too easy.' },
   { id: 'fieldblend', added: '2026-12-26', name: 'Someone to race all the way (?fieldblend=1)',
-    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&fieldblend=1: EVENTS, any race',
-    try: 'Every field runs from rookies at the back through amateurs, locals and veterans to a few '
-      + 'pros at the front as quick as before. Is there always a car to chase and one behind you? '
+    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1: '
+      + 'EVENTS, CHEAP HATCH CUP (100 rep) and FIVE TO SURVIVE (570 rep)',
+    try: 'In these two the field runs from rookies at the back through amateurs, locals '
+      + 'and veterans to a few pros at the front. Is there always a car to chase and one '
+      + 'behind you? '
       + 'MORE INFO on an event\'s card: FIELD counts the drivers you will meet.',
     wrong: 'A big hole in the middle of the field, the leaders slower than before, everyone in one '
-      + 'bunch, the card not matching the race, the same field as without the switch.' },
+      + 'bunch, the card not matching the race, any other event changed.' },
   { id: 'rivalmix2', added: '2026-12-26', name: 'Rivals by rep: rookies to pros (?rivalmix2=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1: EVENTS, any race',
     try: 'Early: mostly slow rookies and a few quick upgraded ones. Later: mostly pros, closer '
