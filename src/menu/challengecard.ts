@@ -5,7 +5,7 @@
 import { addElement } from './widgets.ts';
 import { addFact, carToDrive } from './storyhwrun.ts';
 import { pane, rowButton } from './storyscreens.ts';
-import { addCarLine, addClearButtons, addRoundRows, carCanvas, clearPane, twoColumns }
+import { addClearButtons, addRoundRows, carCanvas, clearPane, twoColumns }
   from './clearcards.ts';
 import { addSpecBlock } from './clearmore.ts';
 import { isCompactMenu } from './panelrow.ts';
@@ -70,12 +70,13 @@ export function addChallengeRow(menu: Menu, panel: HTMLElement, back: () => void
 }
 
 /**
- * A rival's car in the card: its sprite, its name and what it is.
+ * A car in the card: its sprite, its name and whose it is.
  * @param menu the menu context
  * @param box the box
  * @param car the car
+ * @param whose YOUR CAR or RIVAL
  */
-function addRivalCar(menu: Menu, box: HTMLElement, car: OwnedCar): void {
+function addDriver(menu: Menu, box: HTMLElement, car: OwnedCar, whose: string): void {
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px';
   row.appendChild(carCanvas(menu, car));
@@ -83,7 +84,7 @@ function addRivalCar(menu: Menu, box: HTMLElement, car: OwnedCar): void {
   text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
   addElement(text, 'div', ROSTER.find((each) => each.id === car.carId)?.name ?? car.carId)
     .style.cssText = 'font-size:15px;line-height:1.3';
-  addElement(text, 'div', 'RIVAL', 'sub');
+  addElement(text, 'div', whose, 'sub');
 }
 
 /**
@@ -120,8 +121,8 @@ function showChallenge(menu: Menu, car: OwnedCar, challenge: Challenge, back: ()
   addFact(grid, 'RIVALS', rankWords([challenge.rival]));
   const cars = addElement(right, 'div', '', 'picker');
   if (isCompactMenu()) cars.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
-  addCarLine(menu, cars, car, 'FITS', false);
-  addRivalCar(menu, cars, { ...car, id: 'rival', carId: challenge.carId });
+  addDriver(menu, cars, car, 'YOUR CAR');
+  addDriver(menu, cars, { ...car, id: 'rival', carId: challenge.carId }, 'RIVAL');
   addFact(cars, 'ENTRY', 'FREE');
   addGold(cars, 'WIN', pounds(challenge.pay));
   addGold(cars, 'REP', '+' + challenge.rep);

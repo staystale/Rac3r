@@ -14,7 +14,7 @@ const CASES = [
   { tag: 'veteran-1100', rep: 1100, car: 'wrz-awd', levels: built },
 ];
 const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&streetraces=1&flogger=1'
-  + '&menu=1&loadscreen=0&night=0&noaudio=1&storyevents=1&homecars=1&homeclock=1&realtyres=1'
+  + '&menu=1&loadscreen=0&noaudio=1&storyevents=1&homecars=1&homeclock=1&realtyres=1'
   + '&tyrebrand=1&fluidcool=1&buycars=1&tyrescreens=1&tyrewarehouse=1&clearcards=1&ranks=1'
   + '&challenges=1&worldweather=1&eventforecast=1' + (process.env.EXTRA || '');
 const errors = [];
