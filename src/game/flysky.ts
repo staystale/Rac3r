@@ -48,11 +48,11 @@ export function homeSky(): Sky | null {
  */
 export function applySky(sky: Sky, isLightToo: boolean): void {
   setRain(sky.rain);
-  setWetness(sky.wetness);
+  if (!location.search.includes('flynowet')) setWetness(sky.wetness);
   WEATHER.snow = sky.snow;
   WEATHER.tempC = sky.tempC;
   WEATHER.trackC = sky.trackC;
-  Object.assign(FIELD, sky.levels);
+  if (!location.search.includes('flynofield')) Object.assign(FIELD, sky.levels);
   // (the sky's darkness follows the cloud: the level change had set it for no cloud, and the
   // clock would only catch up when the race runs again, at the landing)
   if (isLightToo) refreshSky(sky.rain);
