@@ -41,13 +41,15 @@ async function install() {
     const fwd = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
     if (plan.edge) {
       plan.from ??= performance.now();
-      // (the ring: right until a wheel is off, then back)
+      // (the ring, once the opening lines are over: drift right till a wheel is off, then back)
       if (offCount(car) && !plan.offAt) { plan.offAt = performance.now(); note('DRIVER', 'a wheel is off'); }
+      if (plan.offAt && !offCount(car) && !plan.onAt) { plan.onAt = performance.now(); note('DRIVER', 'all wheels back on'); }
       const since = plan.offAt ? performance.now() - plan.offAt : -1;
+      const aim = plan.onAt && performance.now() - plan.onAt > 700 ? 0 : plan.offAt ? -0.35
+        : performance.now() - plan.from > 12500 ? 0.18 : 0;
       press('w', fwd < 2.5); press('s', false);
-      press('d', !plan.offAt && fwd > 1.5 && performance.now() - plan.from > 6000);
-      press('a', since >= 0 && since < 1500);
-      if (since > 2500) { near.plan = null; near.free(); note('DRIVER', 'done'); }
+      press('d', car.heading < aim - 0.04); press('a', car.heading > aim + 0.04);
+      if (since > 5000) { near.plan = null; near.free(); note('DRIVER', 'done'); }
       return;
     }
     if (plan.back) {
