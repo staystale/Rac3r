@@ -146,6 +146,17 @@ export const NIGHT_CALLS: { idea: string; point: number; leadM: number }[] = [
   { idea: 'lesNightBox', point: 32, leadM: 4 },
 ];
 
+/**
+ * The calls of the lap with ?lessonpath: one instruction each, where it is needed (the cones are on
+ * the road from x 56 and from x 120 on the way back).
+ */
+export const NIGHT_CALLS_P: { idea: string; point: number; leadM: number }[] = [
+  { idea: 'lesNightP1', point: 2, leadM: 40 }, { idea: 'lesNightP2', point: 5, leadM: 125 },
+  { idea: 'lesNightP3', point: 6, leadM: 60 }, { idea: 'lesNightRound1', point: 10, leadM: 45 },
+  { idea: 'lesNightAlong', point: 20, leadM: 0 }, { idea: 'lesNightP5', point: 21, leadM: 50 },
+  { idea: 'lesNightRound2', point: 22, leadM: 60 }, { idea: 'lesNightP6', point: 32, leadM: 4 },
+];
+
 /** The route as points a metre or two apart (the reader finds where the car is on it). */
 export function denseRoute(points: Point[], stepM: number): { pts: Point[]; along: number[] } {
   const pts: Point[] = [], along: number[] = [], total = routeDistances(points);

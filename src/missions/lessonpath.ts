@@ -2,9 +2,11 @@
 // only once the front wheels are over it, then round the cone cluster either side and on to the
 // end of the cone path without leaving it. PURE (the node check runs it on the car physics). The
 // numbers are in NUM (advanced.ts), the places in PATH_LAY (lessonlay.ts).
+import { FIX } from '../core/fixes.ts';
 import { NUM } from './advanced.ts';
 import type { LessonLine, LessonSample, LessonState } from './advanced.ts';
-import { MPS_PER_MPH, conesDown, failLesson, holdFor, say, speedOf } from './lessoncore.ts';
+import { MPS_PER_MPH, conesDown, failLesson, holdFor, say, slipOf, speedOf }
+  from './lessoncore.ts';
 import { PATH_LAY, pathHalfAt } from './lessonlay.ts';
 
 // s of braking before the line that is too early; m before the line the foot is asked for; s
@@ -12,6 +14,8 @@ import { PATH_LAY, pathHalfAt } from './lessonlay.ts';
 const EARLY_HOLD_S = 0.3, FOOT_M = 22, IDLE_S = 3;
 // m from the cluster the brake is asked to be eased off (the front wheels locked cannot steer)
 const EASE_M = 16;
+// rad of slip on the water that is the back stepping out, and for how long, s
+const WATER_SLIP_RAD = 0.3, WATER_SLIP_S = 0.2;
 // the cones: the cluster's three first, then the path's
 const CLUSTER = 3;
 
@@ -35,7 +39,8 @@ function runUp(state: LessonState, sample: LessonSample, speed: number): void {
     return;
   }
   state.mem.crossed = 1;
-  say(state, 'lesPathBrake', true);
+  // (?praise: the 35 is praised in the same breath as the next thing to do)
+  say(state, FIX.praise ? 'lesPathBrakeP' : 'lesPathBrake', true);
 }
 
 /** After the line: round the cluster, inside the path, to its end. */
@@ -45,6 +50,11 @@ function throughPath(state: LessonState, sample: LessonSample, speed: number): v
   // (a path cone down, or the car's middle past the row of them)
   if (conesDown(sample, CLUSTER) > 0 || side > pathHalfAt(sample.y)) failLesson(state, 'path');
   // (the brake held with the wheels locked while the cones are near: it cannot steer)
+  // (the back stepping out on the water while swerving: COUNTER STEER)
+  const isSlip = slipOf(sample) > WATER_SLIP_RAD && speed > NUM.SKID_MIN_MPS;
+  if (holdFor(state, 'watersl', isSlip, sample.dt) >= WATER_SLIP_S) {
+    say(state, 'lesCounterSkid', true, 6);
+  }
   if (sample.frontLocked && sample.brake > 0.1 && Math.abs(clusterY - sample.y) < EASE_M
     && sample.y < clusterY) say(state, 'lesPathEase', false, 3);
   if (holdFor(state, 'idle', speed < NUM.STILL_MPS && sample.y < endY, sample.dt) > IDLE_S) {

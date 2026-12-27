@@ -38,8 +38,9 @@ function goals(): Record<string, Goal> {
       : { head: 'HIT ' + lineMph + ' MPH, THEN BRAKE', how: 'After the white line. Round the '
       + 'cone, stop before the barrier, then catch ' + NUM.L1_CATCHES + ' slides.',
       covers: ['early', 'slow', 'barrier'] },
-    adv2: { head: '2 HANDBRAKE TURNS', how: 'Left, then right. In the gate, out nose first.',
-      covers: ['way', 'nose'] },
+    adv2: { head: '2 HANDBRAKE TURNS', covers: ['way', 'nose'],
+      how: FIX.lessonpath ? 'Left, then right. Pull in the painted box.'
+        : 'Left, then right. In the gate, out nose first.' },
     adv3: { head: 'DRIFT THE ISLAND', how: 'All the way round, ' + NUM.DRIFT_CHAIN_S
       + ' seconds in one go.', covers: ['short'] },
     adv4: { head: 'ONE DARK, WET LAP', how: 'Follow the teacher. Stop in the box.',

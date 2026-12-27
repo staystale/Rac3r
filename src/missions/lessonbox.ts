@@ -59,9 +59,10 @@ function outTip(state: LessonState): CueIdea | null {
 function stepPull(state: LessonState, sample: LessonSample, speed: number): void {
   const { mem } = state;
   if (sample.handbrake < NUM.HB_PEDAL || sample.x <= BOX_LAY.gateX) return;
-  // (?lessonpath: a pull outside the painted zone is told; whether it fails is the owner's)
+  // (?lessonpath: a pull outside the painted zone does not count: told, no fail, the clock runs on)
   if (FIX.lessonpath && Math.abs(sample.x - BOX_LAY.pullX) > BOX_LAY.zoneM) {
     say(state, 'lesHbZone', true, 6);
+    return;
   }
   if (speed >= NUM.L2_PULL_MPS) {
     Object.assign(mem, { pulled: 1, pulledAt: state.t, lastH: sample.heading, turned: 0,
@@ -87,7 +88,7 @@ function stepTurn(state: LessonState, sample: LessonSample, speed: number): void
   mem.lastH = sample.heading;
   const turn = mem.turns ?? 0, size = Math.abs(mem.turned);
   halfCoach(state, sample, size);
-  if (size >= OUT_CALL_RAD) say(state, 'lesHbOut', true, 20);
+  if (size >= OUT_CALL_RAD) say(state, FIX.lessonpath ? 'lesHbOutP' : 'lesHbOut', true, 20);
   if (size > NUM.L2_MIN_RAD && Math.sign(mem.turned) !== TURN_SIGN[turn]) failLesson(state, 'way');
   else if (size > NUM.L2_MAX_RAD) {
     // (round and past the gate: the turn was there, and the way out was not taken)
@@ -102,7 +103,11 @@ function stepOut(state: LessonState, sample: LessonSample): void {
   const isAcross = (mem.lastX ?? sample.x) >= BOX_LAY.gateX && sample.x < BOX_LAY.gateX
     && isInGate(sample);
   if (!isAcross) return;
-  if (Math.abs(mem.turned ?? 0) < NUM.L2_MIN_RAD) return;
+  if (Math.abs(mem.turned ?? 0) < NUM.L2_MIN_RAD) {
+    // (?lessonpath: out of the gate with no turn counted: the way in is open again)
+    if (FIX.lessonpath) mem.stage = 0;
+    return;
+  }
   const offRad = Math.abs(turnBetween(sample.heading, Math.PI));
   if (offRad > NUM.L2_OUT_RAD || sample.vx > 0) {
     failLesson(state, 'nose', offRad < NEAR_NOSE_RAD ? 'lesHalfNose' : null,

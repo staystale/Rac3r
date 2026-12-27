@@ -42,7 +42,8 @@ export const NUM = {
   // fails); a dark object shows at SIGHT_M m (the lamps' reach, lamptypes.ts); the speed that
   // stops inside it on wet road with 1 s to react (measured 49 km/h); the nose stops between
   // STOP_NEAR_M and STOP_FAR_M behind the parked car's tail
-  LIGHTS_S: 5, LIGHTS_OFF_MAX_S: 1.5, SIGHT_M: 32, SAFE_MPS: 49 / 3.6, STOP_NEAR_M: 1,
+  LIGHTS_S: 5, LIGHTS_OFF_MAX_S: FIX.lessonpath ? 0.1 : 1.5,
+  SIGHT_M: 32, SAFE_MPS: 49 / 3.6, STOP_NEAR_M: 1,
   STOP_FAR_M: 14,
   // THE REBUILT LESSONS (?advlessons2), all CHOICE unless marked. SKID: at the white line at least
   // this fast, m/s (34 mph; the AE86 flat out from the top of the road is 39.6 mph there,

@@ -15,7 +15,8 @@ import { skidTwoLines, stepSkidTwo } from './lessonskid.ts';
 export const OPENING: Record<LessonId, CueIdea> = {
   adv1: FIX.lessonpath ? 'lesPathOpen' : 'lesSkidOpen',
   adv2: FIX.lessonpath ? 'lesHbOpenP' : 'lesHbOpen',
-  adv3: FIX.lessontips ? 'lesDriftSlowIn' : 'lesDriftOpen', adv4: 'lesNightOpen' };
+  adv3: FIX.lessontips ? 'lesDriftSlowIn' : 'lesDriftOpen',
+  adv4: FIX.lessonpath ? 'lesNightOpenP' : 'lesNightOpen' };
 
 /** The line a lesson ends on when it is passed. */
 export const PRAISE: Record<LessonId, CueIdea> = { adv1: 'lesSkidDone', adv2: 'lesHbDone',

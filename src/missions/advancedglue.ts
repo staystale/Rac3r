@@ -163,7 +163,8 @@ export function endLesson(state: LessonState, why: MissionWhy): string | null {
   missesInRow = state.done ? 0 : missesInRow + 1;
   lastTip = tip;
   lastLesson = state.id;
-  const praise = FIX.advlessons2 ? PRAISE[state.id] : doneIdea(state);
+  // (?praise: nothing is said at a pass, the sheet shows it)
+  const praise = FIX.praise ? null : FIX.advlessons2 ? PRAISE[state.id] : doneIdea(state);
   const idea: CueIdea | null = state.done ? praise : tip;
   return idea ? endLessonVoice(idea, state.done || !!FIX.advlessons2) : null;
 }
