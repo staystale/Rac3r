@@ -1,6 +1,7 @@
 // _n30frame.mjs - frame work of a 12-car race (scratch), phone upright, CPU x4 as tools/framecheck.mjs:
-// node tools/scratch/_n30frame.mjs <level> [hour]   (env VIEW 390x844, CPU 4, FRAMES 600, RAMP=1 off)
-// The race is launched as the game does (launch, 11 AI + you), the car driven by the autodriver.
+// node tools/scratch/_n30frame.mjs <level> [hour]   (env VIEW 390x844, CPU 4, FRAMES 600)
+// The race is launched as the game does (launch, 11 AI + you) with no throttle (a venue builds
+// slowly under it), the car driven by the autodriver; the throttle goes on for the measuring.
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 const [level, hourArg] = process.argv.slice(2);
 const [viewW, viewH] = (process.env.VIEW || '390x844').split('x').map(Number);
@@ -12,7 +13,6 @@ try {
     deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page), rate = Number(process.env.CPU || 4);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate });
   await page.addInitScript(() => {
     const raf = window.requestAnimationFrame.bind(window);
     window.__raf = raf;
@@ -25,14 +25,17 @@ try {
   await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1&grassovals=1&level=${level}`);
   await page.mouse.click(viewW / 2, viewH / 2);
   await page.waitForTimeout(1000);
-  const result = await page.evaluate(async ([lv, hour, frames]) => {
+  await page.evaluate(async ([lv, hour]) => {
     const game = window.__game, auto = await import('/src/ai/autodrive.ts');
     game.launch(lv, 'hatch-rwd', { ai: 11, laps: 5, ...(hour === null ? {} : { time: hour }) });
-    await new Promise((wait) => setTimeout(wait, 2500));
+    await new Promise((wait) => setTimeout(wait, 5000));
     const driver = auto.createAutoDriver(game.level.subtrack);
     game.input.update = () => ({ ...driver.drive(game.car), reverse: 0, shiftUp: false,
       shiftDown: false });
-    await new Promise((wait) => setTimeout(wait, 7000));
+  }, [level, hourArg === undefined ? null : +hourArg]);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+  await page.waitForTimeout(8000);
+  const result = await page.evaluate((frames) => {
     const first = window.__work.length, times = [];
     let last = performance.now(), count = 0;
     return new Promise((done) => {
@@ -41,11 +44,11 @@ try {
         last = now;
         count++;
         if (count < frames) window.__raf(tick);
-        else done({ work: window.__work.slice(first), times, ai: game.ai.length });
+        else done({ work: window.__work.slice(first), times, ai: window.__game.ai.length });
       };
       window.__raf(tick);
     });
-  }, [level, hourArg === undefined ? null : +hourArg, +(process.env.FRAMES || 600)]);
+  }, +(process.env.FRAMES || 600));
   const sorted = (list) => list.slice(30).sort((first, second) => first - second);
   const pick = (list, share) => list[Math.floor(share * (list.length - 1))].toFixed(1);
   const work = sorted(result.work), gap = sorted(result.times);
