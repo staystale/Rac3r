@@ -1,6 +1,7 @@
 // missions/theirhit.ts - whether the other cars made the touches your car just had (?fairtouch;
 // physics/touchfrom.ts), read against the road's direction under it.
 import { game } from '../game/state.ts';
+import { LEVEL } from '../world/state.ts';
 import { querySubtrack } from '../world/tyrewall.ts';
 import { takeTheirTouches, type TouchCalls, type TouchedCar } from '../physics/touchfrom.ts';
 
@@ -18,7 +19,7 @@ export function wasTheirTouch(run: object, now: number): boolean {
   if (!car._touches) return false;
   let calls = CALLS.get(run);
   if (!calls) CALLS.set(run, calls = new Map());
-  const track = game.level.subtrack,
+  const track = LEVEL.subtrack,
     seg = track && track.segs[querySubtrack(track, car.x, car.y).seg ?? -1];
   const roadH = seg ? Math.atan2(seg.dy, seg.dx) : car.heading;
   return takeTheirTouches(car, calls, now, roadH);
