@@ -5,6 +5,7 @@ import { FX0, FX1, FY0, FY1, KERB_W } from "../world/bounds.ts";
 import { hasOpenEdge } from "../world/openedge.ts";
 import { PAINT, BOARDS, LEVEL } from "../world/state.ts";
 import { hiddenPaint, testArrows } from "../world/testmarks.ts";
+import { drawJokerArrow, drawTestArrows } from "./jokerarrow.ts";
 import { COL } from "../world/colours.ts";
 import { showsGroundWords } from "../sponsorboards.ts";
 import { MARK_EXTENT, MARK_PPM } from '../marks.ts';
@@ -39,7 +40,6 @@ interface RoadCtx extends RoadHelpers {
 type Sub = NonNullable<typeof LEVEL.subtrack>;
 type SubPts = Sub['pts'];
 type PaintMark = (typeof PAINT)[number];
-type JokerArrow = NonNullable<NonNullable<typeof LEVEL.joker>['arrows']>[number];
 type RibbonSpan = { surface: string; start: number; end: number };
 
 /** the world-space box of the view, in metres */
@@ -491,47 +491,6 @@ function drawPaint(ctx: RoadCtx) {
     if (!showsGroundWords(LEVEL, board.label)) continue;
     view.ctx.fillText(board.label, toScreenX(board.x), toScreenY(board.y));
   }
-}
-
-/**
- * Draws one joker arrow: a translucent white outlined arrow, rotated to its heading.
- * @param ctx the road context
- * @param arrow the arrow (x, y, rot, len)
- * @param alpha the pulse alpha
- * @param pxPerM pixels per metre
- */
-function drawJokerArrow(ctx: RoadCtx, arrow: JokerArrow, alpha: number, pxPerM: number) {
-  const { view, toScreenX, toScreenY } = ctx;
-  const arrowLen = arrow!.len || 7;
-  view.ctx.save(); view.ctx.translate(toScreenX(arrow!.x),
-    toScreenY(arrow!.y)); view.ctx.rotate(arrow!.rot);
-  view.ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
-  view.ctx.beginPath();
-  view.ctx.moveTo(arrowLen * 0.5 * pxPerM, 0);
-  view.ctx.lineTo(0, -arrowLen * 0.42 * pxPerM);
-  view.ctx.lineTo(0, -arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, -arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(-arrowLen * 0.5 * pxPerM, arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(0, arrowLen * 0.16 * pxPerM);
-  view.ctx.lineTo(0, arrowLen * 0.42 * pxPerM);
-  view.ctx.closePath();
-  view.ctx.fill();
-  view.ctx.strokeStyle = `rgba(20,22,28,${(alpha * 0.8).toFixed(3)})`;
-  view.ctx.lineWidth = Math.max(1.5, 0.25 * pxPerM);
-  view.ctx.lineJoin = "miter";
-  view.ctx.stroke();
-  view.ctx.restore();
-}
-
-/**
- * The tests' arrows (?cleartests): the joker's arrow, pulsing as it does.
- * @param ctx the road context
- * @param wallT the wall-clock time in seconds
- * @param pxPerM pixels per metre
- */
-function drawTestArrows(ctx: RoadCtx, wallT: number, pxPerM: number) {
-  const alpha = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(wallT * 3.2));
-  for (const arrow of testArrows) drawJokerArrow(ctx, arrow, alpha, pxPerM);
 }
 
 /**

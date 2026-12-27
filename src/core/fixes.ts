@@ -655,15 +655,11 @@ export const FIX = {
   // advice on your driving against the AI's speed plan (missions/instructor.ts); and every teacher,
   // examiner and instructor line plays a voice clip when assets/instructor lists one; advice only
   instructor: atLoad('instructor'),
-  // ?advlicence=1 (owner 12-25, needs ?story and ?storyhub): LICENCES > ADVANCED LICENCE opens its
-  // four lessons at the Test Centre (skid control, handbrake turns, drift control, a night and wet
-  // drive); ticked only when really done; 15 rep once all four; off, the row as before
+  // ?advlicence=1 (owner 12-25, needs ?story and ?storyhub): LICENCES > ADVANCED LICENCE opens
+  // four lessons at the Test Centre, ticked when really done; 15 rep once all four; off, as before
   advlicence: atLoad('advlicence'),
-  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt so each says what to
-  // do, step by step and how the car should end up, and coaches by what the car does (skid control:
-  // a wet stop after a white line, then two caught slides; handbrake turns: left and right in a
-  // coned box against the clock; drift control: a wider ring; night and wet: a timed lap of the
-  // roads with the turns called early); off, the lessons as before
+  // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt: each says what to
+  // do and how the car should end up, and coaches by what the car does; off, as before
   advlessons2: atLoad('advlessons2'),
   // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): the licences' flow: LICENCES holds three
   // buttons (DRIVING, ADVANCED DRIVING, ARDS) each with its own submenu; RESET in a driving
@@ -682,10 +678,9 @@ export const FIX = {
   // in view; MORE INFO only what helps a choice, with level bars; =2 also fills the screen with a
   // lighter backing (menu/clearcards.ts); off, the cards are as before
   clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
-  // ?cleartests=1 (owner 12-27): every test at the Test Centre clear at a glance: while one runs, the
-  // loose cones and painted marks of the other tests are away (back when it ends, restarts or is
-  // left) and the joker lane's arrow points the way at a turn that is not plain (missions/cleartests.ts);
-  // off, the Test Centre is as it was
+  // ?cleartests=1 (owner 12-27): while a Test Centre test runs, the other tests' loose cones and
+  // painted marks are away (back when it ends, restarts or is left) and the joker arrow points the
+  // way at a turn (missions/cleartests.ts); off, as it was
   cleartests: atLoad('cleartests'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps

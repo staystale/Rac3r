@@ -1,13 +1,13 @@
-// missions/testarrows.ts - THE ARROWS OF THE TESTS (?cleartests): the joker lane's arrow (render/road.ts),
-// laid on the road before a turn where the way is not plain, a little to the right of the line a car
-// drives (painted on the ground: nothing to hit), tipped toward the way the road bends.
+// missions/testarrows.ts - THE ARROWS OF THE TESTS (?cleartests): the joker lane's arrow
+// (render/jokerarrow.ts), laid on the road before a turn where the way is not plain, a little to
+// the right of the line a car drives (painted on the ground: nothing to hit), tipped toward the
+// way the road bends.
 import type { TestArrow } from '../world/testmarks.ts';
 
 // rad: how far an arrow is tipped toward the bend; m: its length
 const TIP = 0.35, LEN = 5;
-// the lap of A NIGHT AND WET DRIVE: each arrow stands about 15 m before a corner of the lap (all four
-// bend left): the first south of the start, the second before the far corner, then the north
-// bend and the way round the roundabout to the box
+// the lap of A NIGHT AND WET DRIVE: each arrow stands about 15 m before a corner of the lap (all
+// four bend left): south of the start, before the far corner, the north bend and the roundabout
 const NIGHT_ARROWS: TestArrow[] = [
   { x: 0.8, y: 35, rot: Math.PI / 2 - TIP, len: LEN },
   { x: 160, y: 61.6, rot: -TIP, len: LEN },
