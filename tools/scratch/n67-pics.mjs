@@ -56,7 +56,7 @@ const SHOTS = [
   ['adv3', 'plan', 'adv3-layout', 165, 117, H, 5.6, PHONE],
   ['adv4', 'card', 'adv4-card-up', 0, 0, 0, 0, PHONE], ['adv4', 'card', 'adv4-card-wide', 0, 0, 0, 0, WIDE],
   ['adv4', 'play', 'adv4-mid-up', 80, 163.1, 0, 0, PHONE], ['adv4', 'play', 'adv4-mid-wide', 80, 163.1, 0, 0, WIDE],
-  ['adv4', 'plan', 'adv4-layout', 100, 115, 0, 1.8, PHONE],
+  ['adv4', 'plan', 'adv4-layout', 100, 163.1, 0, 1.6, PHONE],
   // every arrow of the lap, the car about 25 m before it
   ['adv4', 'play', 'adv4-arrow1-bent-roundabout', 1.9, 84, H, 0, PHONE],
   ['adv4', 'play', 'adv4-arrow2-straight-exit', 14, 156, 0.3, 0, PHONE],
