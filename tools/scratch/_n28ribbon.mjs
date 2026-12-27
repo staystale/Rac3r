@@ -1,6 +1,6 @@
-// _n28ribbon.mjs - pictures of the NEW ribbon (?newevents=1 sash, 3 rosette) on the real event list:
+// _n28ribbon.mjs - pictures of the NEW ribbon on the real event list:
 // the EVENTS pane, the GRASS TRACK list (a trophy, NO SUITABLE CAR rows, locked rows), a row mid
-// flash (the button's "hit" class), and A and C side by side. Pictures go to PICS.
+// flash (the button's "hit" class). Pictures go to PICS.
 // CHECK_PORT=8191 PICS=dir node tools/scratch/_n28ribbon.mjs
 import { mkdirSync, readFileSync } from 'node:fs';
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -43,7 +43,7 @@ async function tap(page, words, wait = 900) {
 
 const shots = {};
 for (const size of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
-for (const style of [2, 1]) {
+{
   const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
   await context.addInitScript((arg) => {
     localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
@@ -51,13 +51,13 @@ for (const style of [2, 1]) {
   }, save);
   const page = await context.newPage();
   page.on('pageerror', (err) => { errors.push(String(err)); console.log('PAGE ERROR', String(err)); });
-  await page.goto(`${server.url}/?touch=1${BASE}&newevents=${style}`);
+  await page.goto(`${server.url}/?touch=1${BASE}&newevents=1`);
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 120000 });
   await page.waitForTimeout(3000);
   await tap(page, 'STORY', 800);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(3500);
-  const name = (style === 2 ? 'A' : 'C') + '-' + size.width;
+  const name = String(size.width);
   await page.screenshot({ path: OUT + 'ribbon-' + name + '-home.png' });
   await tap(page, 'EVENTS');
   await page.evaluate(() => document.querySelector('#menu .pane, #menu').scrollTo?.(0, 0));
@@ -80,14 +80,5 @@ for (const style of [2, 1]) {
   await context.close();
 }
 }
-// A and C side by side, each labelled
-const context = await browser.newContext({ viewport: { width: 820, height: 700 } });
-const page = await context.newPage();
-const img = (file) => 'data:image/png;base64,' + readFileSync(file).toString('base64');
-await page.setContent(`<body style="margin:0;background:#222;color:#fff;font:bold 28px monospace">
-  <div style="display:flex;gap:20px;padding:10px">
-  <div>A<br><img src="${img(OUT + 'ribbon-A-390-list.png')}"></div>
-  <div>C<br><img src="${img(OUT + 'ribbon-C-390-list.png')}"></div></div></body>`);
-await page.screenshot({ path: OUT + 'ribbon-A-vs-C.png' });
 console.log('page errors:', errors.length, errors.join(' | '));
 await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);
