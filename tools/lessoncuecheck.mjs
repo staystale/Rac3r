@@ -485,10 +485,10 @@ const RETIRED = ['lesSkidOpen', 'lesSkidFoot', 'lesSkidBrake', 'lesSkidStopped',
 const PRAISED_AT_PASS = ['lesDriftDone', 'lesNightDone', 'lesHbDone', 'lesSkidDone'];
 // (?clearlessons: its new lines, and the lines of ?lessonpath it replaces)
 const COURSE_IDEAS = ['lesWeaveOpen', 'lesWeaveBack', 'lesBoxOpen', 'lesHbSlow', 'lesRingOpen',
-  'lesLapOpen', 'lesLapRound', 'lesLapLong', 'lesLapPark', 'lesLapSpine', 'lesLapNow', 'lesTipArea'];
+  'lesLapOpen', 'lesLapTime', 'lesLapRound', 'lesLapLong', 'lesLapPark', 'lesLapSpine', 'lesLapNow', 'lesTipArea'];
 const RETIRED_COURSE = ['lesPathOpen', 'lesHbOpenP', 'lesHbZone', 'lesHbFasterP', 'lesNightOpenP',
   'lesNightP1', 'lesNightP2', 'lesNightP3', 'lesNightP5', 'lesNightRound1', 'lesNightAlong',
-  'lesNightRound2', 'lesNightTime', 'lesNearRoute', 'lesNearNightCone', 'lesTipRoute',
+  'lesNightRound2', 'lesNightTime', 'lesTipTime', 'lesNearRoute', 'lesNearNightCone', 'lesTipRoute',
   'lesTipNightCone', 'lesTipPath', 'lesDriftOpen', 'lesDriftSlowIn', 'lesDriftQuick'];
 const SKIPPED = [...OTHERS, ...(FIX.clearlessons ? [...RETIRED, ...RETIRED_COURSE] : [...COURSE_IDEAS,
   ...(FIX.lessonpath ? RETIRED : PATH_IDEAS)]),

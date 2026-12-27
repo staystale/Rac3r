@@ -14,7 +14,7 @@ export type LessonIdea =
   | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow' | 'lesCounterSkid' | 'lesTipArea'
   // the lessons as a training course (?clearlessons)
   | 'lesWeaveOpen' | 'lesWeaveBack' | 'lesBoxOpen' | 'lesHbSlow' | 'lesRingOpen' | 'lesLapOpen'
-  | 'lesLapRound' | 'lesLapLong' | 'lesLapPark' | 'lesLapSpine' | 'lesLapNow'
+  | 'lesLapTime' | 'lesLapRound' | 'lesLapLong' | 'lesLapPark' | 'lesLapSpine' | 'lesLapNow'
   // 2 HANDBRAKE TURNS
   | 'lesHbOpen' | 'lesHbFaster' | 'lesHbLeft' | 'lesHbRight' | 'lesHbCounter' | 'lesHbOut'
   | 'lesHbBack' | 'lesHbTime' | 'lesHbDone'
@@ -238,8 +238,8 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesWeaveBack: ['NOW BACK THROUGH THE GAP.', 'BACK TO THE MIDDLE, THROUGH THE GAP.'],
   lesBoxOpen: [
     'HANDBRAKE TURN IN THE BOX. DRIVE IN, SPIN ROUND, DRIVE BACK OUT.',
-    'DRIVE IN, SPIN ROUND, DRIVE BACK OUT. LEFT FIRST, THEN RIGHT.',
-    'HANDBRAKE TURN IN THE BOX: IN, SPIN ROUND, OUT. LEFT FIRST.'],
+    'HANDBRAKE TURN IN THE BOX: IN, SPIN ROUND, OUT.',
+    'IN THE BOX, SPIN ROUND WITH THE HANDBRAKE, THEN DRIVE BACK OUT.'],
   lesHbSlow: ['TOO SLOW. 20 MPH OR MORE.', 'TOO SLOW. GAS UP TO 20 MPH OR MORE.'],
   lesRingOpen: [
     'DRIFT ROUND THE CONES. ONE FULL LAP, INSIDE THE RING.',
@@ -254,8 +254,11 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesLapSpine: ['LEFT AHEAD, BACK ONTO THE SPINE.', 'LEFT AHEAD: THE SPINE ROAD.'],
   lesLapNow: ['LEFT NOW.', 'NOW, LEFT.'],
   lesTipArea: [
-    'YOU LEFT THE AREA. STAY BETWEEN THE CONES.',
+    'OUT OF THE AREA. STAY BETWEEN THE CONES, THEN TRY AGAIN.',
     'OUT OF THE AREA. STAY INSIDE THE MARKS, THEN TRY AGAIN.'],
+  lesLapTime: [
+    'OUT OF TIME. KEEP A STEADY PACE ROUND THE LAP.',
+    'OUT OF TIME. GAS SOONER OUT OF EACH TURN.'],
   lesTipPath: [
     'YOU LEFT THE PATH. STEER ROUND THE CONES, THEN STRAIGHT ON BETWEEN THE ROWS.',
     'YOU LEFT THE PATH. GO ROUND THE CONES, THEN STRAIGHTEN UP. THE ROWS ARE THERE FOR A REASON.'],
