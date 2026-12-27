@@ -340,6 +340,32 @@ CarStickers {
 interface RankedRival { name: string; rank: Rank; scene: RivalScene; carId: string }
 
 /**
+ * A ranked driver's second and third colours: one, two or three colours by its rank's lean, and
+ * now and then gold or chrome.
+ * @param name the driver
+ * @param rank its rank
+ * @param body its body colour
+ * @param scheme the scheme's two colours to take from
+ * @param noAccent the grid has its share of gold and chrome already
+ * @returns the second and third colours
+ */
+function colourOfRank(name: string, rank: Rank, body: string, scheme: [string, string],
+  noAccent: boolean): [string, string] {
+  const apart = (one: string, two: string): boolean => colourDistance(one, two) >= CLOSE_SHADES;
+  const roll = chanceOf(name, 'colours/' + rank)(), [one, two] = COLOURS_OF_RANK[rank];
+  const colours = roll < one ? 1 : roll < one + two ? 2 : 3;
+  const trim = colours === 1 ? body : scheme[0], third = colours === 3 ? scheme[1] : trim;
+  const isShiny = chanceOf(name, 'shine/' + rank)() < SHINY_OF_RANK[rank];
+  if (colours === 1 || !isShiny || noAccent) return [trim, third];
+  const metal = pickFrom([GOLD, CHROME], chanceOf(name, 'shiny'));
+  const metals = [metal, metal === GOLD ? CHROME : GOLD].filter((each) => apart(each, body));
+  if (!metals.length) return [trim, third];
+  const other = [scheme[1], scheme[0], BLACK, WHITE].find((each) => apart(each, body)
+    && apart(each, metals[0])) ?? metals[0];
+  return [metals[0], colours === 3 ? other : metals[0]];
+}
+
+/**
  * A ranked rival's livery: its own colours (one, two or three, gold or chrome now and then), rims
  * and the sponsors of its rank.
  * @param rival the driver, its rank, where it races and its road car's id
@@ -351,26 +377,12 @@ interface RankedRival { name: string; rank: Rank; scene: RivalScene; carId: stri
  */
 function rankLiveryOf(rival: RankedRival, body: string, yours: string, taken: string[],
   noAccent: boolean): RivalLivery {
-  const { name, rank, scene, carId } = rival;
-  const apart = (one: string, two: string): boolean => colourDistance(one, two) >= CLOSE_SHADES;
-  const schemes = SCHEMES[body];
+  const { name, rank, scene, carId } = rival, schemes = SCHEMES[body];
   const isClear = ([second]: [string, string]): boolean => !taken.includes(second)
     && (!yours || colourDistance(second, yours) >= CLOSE_SHADES);
   const favourite = pickFrom(schemes, chanceOf(name, 'scheme'));
-  const [first, second] = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
-  const roll = chanceOf(name, 'colours/' + rank)(), [one, two] = COLOURS_OF_RANK[rank];
-  const colours = roll < one ? 1 : roll < one + two ? 2 : 3;
-  let trim = colours === 1 ? body : first, third = colours === 3 ? second : trim;
-  const shiny = pickFrom([GOLD, CHROME], chanceOf(name, 'shiny')), wanted = chanceOf(name,
-    'shine/' + rank)() < SHINY_OF_RANK[rank];
-  if (colours > 1 && wanted && !noAccent) {
-    const metal = [shiny, shiny === GOLD ? CHROME : GOLD].find((each) => apart(each, body));
-    if (metal) {
-      trim = metal;
-      third = colours === 3 ? [second, first, BLACK, WHITE].find((each) => apart(each, body)
-        && apart(each, metal)) ?? metal : metal;
-    }
-  }
+  const scheme = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
+  const [trim, third] = colourOfRank(name, rank, body, scheme, noAccent);
   const worn = rankSponsorsOf(name, rank, scene, spotsOnCar(carId).length === 5);
   const stickers: CarStickers = {};
   for (const { id } of spotsOnCar(carId)) if (worn[id]) stickers[id] = worn[id];
