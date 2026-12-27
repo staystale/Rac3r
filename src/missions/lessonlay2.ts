@@ -48,8 +48,8 @@ export function weaveGroups(middleX: number): ConeSpot[] {
  * side
  * the turn leans to.
  */
-export const LANE_LAY = { x: 150, startY: 90, gateY: 104, laneHalfM: 6, boxHalfM: 18, boxEndY: 138,
-  pullY: 116, stepM: 3.5 };
+export const LANE_LAY = { x: 150, startY: 92, gateY: 100, laneHalfM: 6, boxHalfM: 18,
+  boxEndY: 136, pullY: 106, stepM: 3.5 };
 
 /** @returns the cones of the lane and the box: the gate's two posts first, then the rest */
 export function laneCones(): ConeSpot[] {
@@ -68,8 +68,8 @@ export function laneCones(): ConeSpot[] {
   return out;
 }
 
-/** Lesson 3: the painted limit ring's radius, m (the outer cones stand at 27). */
-export const RING_LIMIT_M = 28;
+/** Lesson 3: the painted limit ring's radius, m (the outer cones stand at 27; a good drift reaches 31 to 34). */
+export const RING_LIMIT_M = 33;
 
 /**
  * Lesson 4, ONE LAP of the south-east block, all left turns, in the left lane: the spine south, the

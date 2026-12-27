@@ -4,8 +4,16 @@
 // thing ahead on the screen above the buttons, eased in by the camera's own spring. Off unless a
 // lesson sets it (missions/cleartests.ts); nothing else about the camera changes.
 
-/** The lesson's look-ahead: on, the direction (a unit vector) and the y of what must be seen. */
-export const leadCam = { on: false, dirX: 0, dirY: 1, aimY: 0 };
+/**
+ * The lesson's look-ahead: on, the direction (a unit vector) and the y of what must be seen; or
+ * `fit`, a course held whole in view (its middle and size, m: lesson 2's lane and box).
+ */
+export const leadCam: { on: boolean; dirX: number; dirY: number; aimY: number;
+  fit: { x: number; y: number; w: number; h: number } | null } =
+  { on: false, dirX: 0, dirY: 1, aimY: 0, fit: null };
+
+/** The share of the view's width and height a fitted course may fill (the HUD takes the rest). */
+export const FIT_W_SHARE = 0.94, FIT_H_SHARE = 0.84;
 
 // the share of the view's height the camera looks ahead by (the endless highway's), the share of
 // the height below the car that is clear of the buttons, m kept past the thing, m of the car's

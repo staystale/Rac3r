@@ -46,7 +46,8 @@ function stepIn(state: LessonState, sample: LessonSample, speed: number): void {
   if (!wasOut || along < AXIS.gate || !isInGate(sample) || AXIS.speedAlong(sample) <= 0) return;
   mem.stage = 1;
   mem.gateMps = speed;
-  if (speed < NUM.L2_GATE_MPS) say(state, slowIdea(), true, 6);
+  // (?clearlessons: the lane is short, the car starts in it: only a slow pull is told)
+  if (speed < NUM.L2_GATE_MPS && !FIX.clearlessons) say(state, slowIdea(), true, 6);
   const turn = mem.turns ?? 0;
   say(state, turn === 0 ? 'lesHbLeft' : 'lesHbRight', true, 20);
   mem.armedFor = turn;

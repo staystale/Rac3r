@@ -9,6 +9,7 @@ import { LEVEL } from '../world/state.ts';
 import { dialUnits } from '../hud/dialunits.ts';
 import { leadCam } from '../render/leadcam.ts';
 import { PATH_LAY } from './lessonlay.ts';
+import { LANE_LAY } from './lessonlay2.ts';
 import { hiddenPaint, testArrows } from '../world/testmarks.ts';
 import { SKID_PAN, reverseSlalomCones } from '../world/levels/tcareas.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
@@ -32,6 +33,7 @@ function foreignSpots(mission: Mission): { x: number; y: number }[] {
 export function standTestsBack(): void {
   dialUnits.forceMph = false;
   leadCam.on = false;
+  leadCam.fit = null;
   hiddenPaint.clear();
   testArrows.length = 0;
   const gone = parkedFrom === LEVEL ? parked.filter((spot) => !game.cones.list.some((obj) =>
@@ -49,6 +51,11 @@ export function standTestsBack(): void {
  */
 function lessonPathMarks(mission: Mission): void {
   dialUnits.forceMph = true;
+  if (FIX.clearlessons && mission.id === 'adv2') {
+    // (the lane and the box held whole in view)
+    leadCam.fit = { x: LANE_LAY.x, y: (LANE_LAY.startY + LANE_LAY.boxEndY) / 2,
+      w: 2 * LANE_LAY.boxHalfM + 4, h: LANE_LAY.boxEndY - LANE_LAY.startY + 6 };
+  }
   if (mission.id !== 'adv1') return;
   // (the camera looks down the path: the cluster stays on the screen)
   Object.assign(leadCam, { on: true, dirX: 0, dirY: 1, aimY: PATH_LAY.clusterY });

@@ -1,6 +1,6 @@
 // The CAMERA of the renderer: follow, speed zoom, keeping the HUD clear, the level fly-in, the
 // overview picture (painted in bands) and the menu thumbnail.
-import { leadAheadM, leadCam, leadZoomCap } from "./leadcam.ts";
+import { FIT_H_SHARE, FIT_W_SHARE, leadAheadM, leadCam, leadZoomCap } from "./leadcam.ts";
 import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
 import { LEVEL } from "../world/state.ts";
 import { meterEvent } from "../ui/meter.ts";
@@ -111,6 +111,25 @@ function hudArea(ctx: CameraCtx): Area | null {
 }
 
 /**
+ * (?clearlessons, lesson 2) The whole course held in view: the scene the lesson asks for, as big as
+ * fits the screen (render/leadcam.ts); handed back to following the car when it is cleared.
+ * @param ctx camera context
+ */
+function syncLessonScene(ctx: CameraCtx) {
+  const { view, camState } = ctx, fit = leadCam.fit;
+  if (fit && !camState.scene) camState.lessonScene = true;
+  if (!camState.lessonScene) return;
+  if (!fit) {
+    camState.scene = null;
+    camState.lessonScene = false;
+    return;
+  }
+  const zoom = Math.min(1, view.W * FIT_W_SHARE / fit.w / view.PPM,
+    view.H * FIT_H_SHARE / fit.h / view.PPM);
+  camState.scene = { x: fit.x, y: fit.y, zoom };
+}
+
+/**
  * Camera follows with a lead in the direction of travel, smoothed on the WALL CLOCK (rule 5 -
  * this is something the player watches, so it must not run on sim time).
  * @param ctx camera context
@@ -119,6 +138,7 @@ function hudArea(ctx: CameraCtx): Area | null {
  */
 function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
   const { view, cam, PPMz, camState } = ctx;
+  syncLessonScene(ctx);
   // Lead scaled by the zoom: at 50 m/s a flat 0.35 s lead is 18 m, which on a zoomed-in view
   // shoves the car to the edge of the screen. Zoomed out there is room for it, zoomed in there
   // is not.
@@ -389,6 +409,7 @@ function stepFly(ctx: CameraCtx, car: CamCar, wallDt: number) {
  */
 function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   const { view, camState } = ctx;
+  syncLessonScene(ctx);
   if (camState.scene) { view.zoom = camState.scene.zoom; return; }
   if (camState.pinZoom) { view.zoom = camState.pinZoom; return; }
   // PROPORTIONAL TO SPEED, properly: hold the TIME-to-horizon constant rather than easing along
