@@ -31,6 +31,8 @@ try {
   });
   console.log(JSON.stringify(info));
   const shoot = (name) => page.screenshot({ path: `${OUT}/${level}-${name}-${tag}.png` });
+  const thumb = await page.evaluate(() => window.__game.renderer.thumbnail(1600).toDataURL());
+  fs.writeFileSync(`${OUT}/${level}-overview.png`, Buffer.from(thumb.split(',')[1], 'base64'));
   if (process.env.RACE) {
     await page.evaluate(async () => {
       const game = window.__game, auto = await import('/src/ai/autodrive.ts');

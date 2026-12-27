@@ -39,7 +39,7 @@ export function meetProps(loop: Point[]): Landmark[] {
       seed: Math.round(share * 300) }));
   // bales on the outside of the bends, in threes
   for (const share of [0.17, 0.3, 0.7, 0.84, 0.98, 0.02])
-    for (const [i, off] of [9.4, 11.1, 12.8].entries())
+    for (const [i, off] of [11.6, 13.3, 15].entries())
       out.push(beside(loop, share + i * 0.004, off, { kind: 'bale', size: 1.6 }));
   // the start: feather flags down both sides, the PA mast, the timing hut
   const flags = ['#c8302c', '#2b56b5', '#e2c13a', '#2f9d57'];
