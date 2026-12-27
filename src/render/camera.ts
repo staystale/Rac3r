@@ -1,6 +1,5 @@
 // The CAMERA of the renderer: follow, speed zoom, keeping the HUD clear, the level fly-in, the
 // overview picture (painted in bands) and the menu thumbnail.
-import { lapAheadM, leadAheadM, leadCam } from "./leadcam.ts";
 import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
 import { LEVEL } from "../world/state.ts";
 import { meterEvent } from "../ui/meter.ts";
@@ -111,28 +110,6 @@ function hudArea(ctx: CameraCtx): Area | null {
 }
 
 /**
- * (?clearlessons) The look-ahead a lesson asks for: along the road the car goes (lesson 4), or
- * along
- * the lesson's own direction (lesson 1).
- * @param ctx camera context
- * @param car the followed car
- * @returns the lead, m, or null for none
- */
-function lessonLead(ctx: CameraCtx, car: CamCar): [number, number] | null {
-  const { view, camState } = ctx;
-  if (camState.menuView || (!leadCam.lap && !leadCam.on)) return null;
-  if (!leadCam.lap) {
-    const ahead = leadAheadM(view.H, ctx.PPMz());
-    return [leadCam.dirX * ahead, leadCam.dirY * ahead];
-  }
-  const speed = Math.hypot(car.vx, car.vy), heading = (car as CamCar & { heading: number }).heading;
-  const dirX = speed > 1.5 ? car.vx / speed : Math.cos(heading);
-  const dirY = speed > 1.5 ? car.vy / speed : Math.sin(heading);
-  const ahead = lapAheadM(dirX, dirY, view.W, view.H, ctx.PPMz());
-  return [dirX * ahead, dirY * ahead];
-}
-
-/**
  * Camera follows with a lead in the direction of travel, smoothed on the WALL CLOCK (rule 5 -
  * this is something the player watches, so it must not run on sim time).
  * @param ctx camera context
@@ -168,11 +145,6 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
     sideLimit = 0.2 * view.W / ppm;
     leadX = Math.max(-sideLimit, Math.min(sideLimit, hwy.camDir.x * ahead));
     leadY = hwy.camDir.y * ahead; }
-  // (?lessonpath, lesson 1: the same look-ahead, along the lesson's direction: render/leadcam.ts)
-  else {
-    const asked = lessonLead(ctx, car);
-    if (asked) [leadX, leadY] = asked;
-  }
   // (a long vehicle keeps the whole rig in view and, reversing, leans toward its rear -
   // as a change to this look-ahead, which the blend below eases like any other)
   const rig = longRig(car);

@@ -7,7 +7,6 @@ import { game } from '../game/state.ts';
 import { FIX } from '../core/fixes.ts';
 import { LEVEL } from '../world/state.ts';
 import { dialUnits } from '../hud/dialunits.ts';
-import { leadCam } from '../render/leadcam.ts';
 import { hiddenPaint, testArrows } from '../world/testmarks.ts';
 import { SKID_PAN, reverseSlalomCones } from '../world/levels/tcareas.ts';
 import { ADV_MISSIONS } from './advancedata.ts';
@@ -30,8 +29,6 @@ function foreignSpots(mission: Mission): { x: number; y: number }[] {
 /** Puts back what a test took: its cones (none twice), its paint and its arrows. */
 export function standTestsBack(): void {
   dialUnits.forceMph = false;
-  leadCam.on = false;
-  leadCam.lap = false;
   hiddenPaint.clear();
   testArrows.length = 0;
   const gone = parkedFrom === LEVEL ? parked.filter((spot) => !game.cones.list.some((obj) =>
@@ -49,10 +46,7 @@ export function standTestsBack(): void {
  */
 function lessonPathMarks(mission: Mission): void {
   dialUnits.forceMph = true;
-  if (FIX.clearlessons && mission.id === 'adv4') leadCam.lap = true;
   if (mission.id !== 'adv1') return;
-  // (the camera looks down the path: the cones ahead are on the screen)
-  Object.assign(leadCam, { on: true, dirX: 0, dirY: 1 });
   for (const mark of LEVEL.paint) {
     if (mark.kind === 'ring' && Math.hypot(mark.x - SKID_PAN.at[0], mark.y - SKID_PAN.at[1]) < 1) {
       hiddenPaint.add(mark);
