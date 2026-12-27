@@ -167,7 +167,7 @@ const reading = () => page.evaluate(async () => {
   const { LEVEL } = await import('/src/world/state.ts');
   const standing = [...(LEVEL.props || []), ...(LEVEL.solids || [])].map((one) => [one.kind || one.type || 'solid', one.x ?? one.cx, one.y ?? one.cy]).filter((one) => one[1] !== undefined && Math.hypot(one[1] - car.x, one[2] - car.y) < 12).map((one) => [one[0], +one[1].toFixed(0), +one[2].toFixed(0), +Math.hypot(one[1] - car.x, one[2] - car.y).toFixed(1)]).slice(0, 6);
   if (!les) return 'none';
-  const keep = ['best', 'slideS', 'wt', 'orbit', 'caught', 'stopped', 'idx', 'turns', 'offS', 'chain'];
+  const keep = ['catches', 'started', 'peak', 'best', 'slideS', 'wt', 'orbit', 'caught', 'stopped', 'idx', 'turns', 'offS', 'chain'];
   const mem = Object.fromEntries(keep.filter((key) => key in les.mem).map((key) => [key, +Number(les.mem[key]).toFixed(2)]));
   return JSON.stringify({ t: +les.t.toFixed(1), done: les.done, fail: les.fail && les.fail.key, mem,
     surface: car.surface && car.surface.id, mu: car.surface && +car.surface.mu.toFixed(2), hits: car.dmgHits || 0,
@@ -222,7 +222,7 @@ for (let tryNo = 0; tryNo < TRIES; tryNo++) {
   const info = await reading();
   if (process.env.TRACE) console.log('TRACE t x y speed slip steer throttle brake ground\n' + (await page.evaluate(() => (window.__trace || []).join('\n'))));
   const verdict = /PASSED|TICKED/.test(sheet) && !/NOT PASSED|NOT YET|FAILED/.test(sheet) ? 'PASS' : 'FAIL';
-  console.log(LESSON, 'TRY', tryNo + 1, verdict, '| goal card up', !!isUp, '| driver read', read, '| tune', JSON.stringify(TUNES[tryNo % TUNES.length]), '|', info, '|', sheet.slice(0, 200));
+  console.log(LESSON, 'TRY', tryNo + 1, verdict, '| goal card up', !!isUp, '| driver read', read, '| tune', JSON.stringify(TUNES[tryNo % TUNES.length]), '|', info, '|', sheet.slice(0, 330));
   out.push(verdict);
   await page.waitForTimeout(1500);
 }

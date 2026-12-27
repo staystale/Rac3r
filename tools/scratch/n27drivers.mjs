@@ -69,9 +69,12 @@ function instructed(car, t, memo, style) {
   const co = Math.cos(car.heading), si = Math.sin(car.heading), vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
   const front = Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)), beta = Math.atan2(vLat, Math.max(1, vLong));
   memo.phase ??= 'roll';
+  // (a person keeps the car on the pan: when it is more than 14 m from the middle, steer back towards it)
+  const toMiddle = wrapPi(Math.atan2(96 - car.y, -100 - car.x) - car.heading);
+  const away = Math.hypot(car.x + 100, car.y - 96) > 14;
   if (memo.phase === 'roll') {
-    if (speed > 7) { memo.phase = 'stab'; memo.t0 = t; }
-    return { steer: 0.15, throttle: 0.7 };
+    if (speed > 7 && !away) { memo.phase = 'stab'; memo.t0 = t; }
+    return { steer: away ? clamp(toMiddle * 1.5, -1, 1) : 0.15, throttle: away ? 0.35 : 0.7 };
   }
   const since = t - memo.t0;
   if (memo.phase === 'stab') {
@@ -80,7 +83,9 @@ function instructed(car, t, memo, style) {
   }
   // catch: the front wheels pointed where the car goes, the gas eased
   if (t - memo.t1 > 3.2) memo.phase = 'roll';
-  return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 8 ? 0 : 0.15, brake: speed > 10 ? 0.3 : 0 };
+  const catchSteer = clamp((front + 0.1 * beta) / lock, -1, 1);
+  const calm = Math.abs(beta) < 0.1 && speed > 3;
+  return { steer: calm && away ? clamp(toMiddle * 1.5, -1, 1) : catchSteer, throttle: speed > 8 ? 0 : 0.15, brake: speed > 10 ? 0.3 : 0 };
 }
 
 /** Lesson 1 from rest at the top of the road: the stop, then the slides. */
