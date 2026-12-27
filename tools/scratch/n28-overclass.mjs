@@ -9,7 +9,7 @@ import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 import { installDeterminism, SETTLE_MS } from '../lib/determinism.mjs';
 import { LINK_NAMES } from './n28-link.mjs';
 for (const name of LINK_NAMES) process.env[name.toUpperCase()] = '1';
-const { decodeSave } = await import('../../src/story/save.ts');
+const { decodeSave } = await import('../../src/story/savecode.ts');
 const base = decodeSave(process.env.SAVE_CODE.trim()).save;
 const [events, rep = '102', seeds = '6', carId = 'coarsa-c'] = process.argv.slice(2);
 const T0 = Date.now(), errors = [], rows = [], jobs = [];
