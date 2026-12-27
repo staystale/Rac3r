@@ -66,6 +66,7 @@ const CASES = [
   { tag: 'j-wet', event: BASE, carId, wet: true },
   { tag: 'k-mixed', event: mixed, carId: carFor(mixed) },
   { tag: 'l-most', event: most, carId: carFor(most) },
+  { tag: 'y-between-hurt', event: BASE, carId, between: true, dress: true, damaged: true },
   { tag: 'm-between', event: BASE, carId, between: true, dress: true, rack: 2 },
 ];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
@@ -117,6 +118,10 @@ const setSave = (arg) => page.evaluate(async (info) => {
     id: 'c' + index, carId: id, condition: 'good', levels: index ? info.otherLevels : info.levels,
     paint: index ? undefined : paint }));
   state.pick = info.carId;
+  if (info.damaged) {
+    state.owned[0].owed = 300;
+    state.owned[0].hurt = [0.4, 0.2, 0, 0];
+  }
   state.rep = info.rep ?? 400;
   state.money = 20000;
   state.rack = TYRES.slice(0, info.rack ?? 0).map((tyre, index) => ({ tyre: tyre.id,
@@ -162,7 +167,7 @@ async function openCard(item, width, height) {
   await setSave({ event: item.event.id, carId: item.carId,
     levels: item.levels ?? stockLevels(item.carId), other: item.other,
     otherLevels: item.other ? stockLevels(item.other) : undefined, rep: item.rep,
-    dress: item.dress, rack: item.rack, between: item.between, rivals: item.event.rivals });
+    dress: item.dress, rack: item.rack, between: item.between, damaged: item.damaged, rivals: item.event.rivals });
   await page.reload();
   await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(2500);
@@ -307,6 +312,41 @@ for (const item of CASES) {
   }
 }
 if (process.env.TYRETEST) await tyreTest();
+if (process.env.WALK) {
+  await walk('f-nofit');
+  await walk('x-damaged');
+}
+
+/**
+ * A real walk: the card of a wrong or damaged car, TAKE YOUR (the card shows the new car), START;
+ * the race runs in that car, and a damaged car still owes its repair.
+ * @param {string} tag the case
+ */
+async function walk(tag) {
+  const item = CASES.find((each) => each.tag === tag);
+  await openCard(item, 390, 660);
+  await tap(/TAKE YOUR/, 2500);
+  const words = await page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
+    .replace(/\s+/g, ' '));
+  await page.screenshot({ path: OUT + '/' + TAG + '-walk-' + tag + '-taken.png' });
+  await tap(/START ROUND 1/, 500);
+  await page.waitForFunction(() => window.__game.mode === 'session'
+    && !document.querySelector('#menu')?.innerText, null, { timeout: 180000 }).catch(() => {});
+  await page.waitForTimeout(3500);
+  const used = await page.evaluate(async () => {
+    const { storyStore } = await import('/src/story/store.ts');
+    const save = storyStore().save;
+    return { race: String(window.__game.car.spec.id), pick: save.pick,
+      owes: save.owned.map((car) => car.carId + ':' + (car.owed ?? 0)) };
+  });
+  const expected = tag === 'f-nofit' ? item.carId : item.other;
+  const isOk = /START ROUND 1/.test(words) && !/TAKE YOUR/.test(words)
+    && used.race.includes(expected)
+    && (tag !== 'x-damaged' || used.owes.includes(item.carId + ':300'));
+  console.log('WALK', tag, '| card after TAKE YOUR:', words.slice(0, 160), '| race car', used.race,
+    '| pick', used.pick, '| owes', used.owes.join(','), isOk ? 'PASS' : 'FAIL');
+  if (!isOk) errors.push('WALK ' + tag + ' failed');
+}
 console.log('page errors:', errors.length, 'problems:', total);
 writeFileSync(OUT + '/' + TAG + '-summary.txt', 'errors ' + errors.length + ' problems ' + total
   + '\n');
