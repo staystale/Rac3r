@@ -48,7 +48,7 @@ try {
         shiftDown: false });
     });
     await page.evaluate((zm) => window.__game.renderer.debugZoom(zm), zoomRace);
-    for (const [i, wait] of [8000, 4000].entries()) {
+    for (const [i, wait] of [+(process.env.WAIT1 || 8000), 4000].entries()) {
       await page.waitForTimeout(wait);
       await shoot(`race-${i}`);
     }
