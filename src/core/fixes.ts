@@ -278,7 +278,7 @@ export const FIX = {
   // (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?fieldblend=1 (needs ?rivalmix2 and what it needs; Story EVENTS; owner 12-26 "people to race
-  // all the way through"): every field runs from rookies to its front runners (fieldblend.ts)
+  // all the way through"): the events of BLEND_CARS (story/fieldblend.ts) run from rookies to pros
   fieldblend: atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
     && atLoad('frontrunners'),
   // ?evenfront=1 (read by ?fieldblend only): its front runners' cars at one power to weight

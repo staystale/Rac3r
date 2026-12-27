@@ -8,6 +8,7 @@
 //     WHO  weak | middling | strong (the AI at the difficulties 1, 2, 4, one persona)
 //     TYRE pre-spun by default
 //   env: CONC (4) children, DIFF (2, the owner's), MAX_S: no new race is begun after so long
+//        FROM: the first seed (0), to go on from an unfinished run
 //        WEAR=a,b,c,d the set's wear at the start; SOLO=1: the player's car alone, 3 laps
 // Prints one JSON line a race, then a table a cell. A hill or a stage is a solo run for each car.
 import { spawn } from 'node:child_process';
@@ -28,7 +29,7 @@ for (const car of cars.split(',')) if (car.includes('@')) {
 }
 const jobs = [];
 for (const event of events.split(',')) for (const car of cars.split(',')) for (const rep of reps.split(','))
-  for (const tyre of tyres.split(',')) for (let nth = 0; nth < +seeds; nth++) for (const who of whos.split(',')) for (const set of SETS)
+  for (const tyre of tyres.split(',')) for (let nth = +(process.env.FROM || 0); nth < +seeds; nth++) for (const who of whos.split(',')) for (const set of SETS)
     jobs.push({ event, car, rep: +rep, who, nth, tyre, set });
 const CONC = +(process.env.CONC || 4), T0 = Date.now(), MAX_S = +(process.env.MAX_S || 100000);
 

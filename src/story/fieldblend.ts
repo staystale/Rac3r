@@ -1,4 +1,5 @@
-// story/fieldblend.ts - EVERY FIELD IS A BLEND (?fieldblend; owner 12-26: "balance the fields, so
+// story/fieldblend.ts - A FIELD THAT IS A BLEND, in the events of BLEND_CARS only (?fieldblend;
+// owner 12-26: "balance the fields, so
 // there's people to race all the way through ... a good gap between first and last still ... the
 // head of the pack nearly as quick as we can be ... some amateurs, some rookies, and a couple of
 // pros ... mix it, blend it, because that's what rookies and pros refers to: their skill level and
@@ -165,9 +166,21 @@ const middleOf = (values: number[]): number => values.sort((one, two) => one - t
 /** The rivals' cars in one event's blend, kW per tonne: the front runners' and the best other's. */
 export interface BlendCars { front?: number; rest?: number }
 
-// the events whose cars are set by hand (none: the front runners at the event's limit, the rest
-// climbing to the front runners' middle figure)
-export const BLEND_CARS: Record<string, BlendCars> = {};
+// THE BLENDED EVENTS and their figures (owner 12-27, on the measured tables: a leader to race for,
+// no hole behind it); an event with no row deals its rivals as without the switch. No front figure:
+// the front runners at the event's limit; no rest: up to the front runners' middle figure
+export const BLEND_CARS: Record<string, BlendCars> = {
+  'cheap-hatch-cup': { front: 90 },
+  'five-to-survive': { front: 190 },
+};
+
+/**
+ * Whether an event's field is a blend.
+ * @param event the event
+ * @returns true with ?fieldblend on and a row of its own
+ */
+export const isBlended = (event: StoryEvent): boolean => FIX.fieldblend && event.id in BLEND_CARS;
+
 // a model may be a front runner when its best build is within this share of the figure they are at
 const NEAR_FIGURE = 0.1;
 

@@ -69,7 +69,8 @@ export function strongestBuild(carId: string, stock: CarLevels, rule: BuildRule)
 /**
  * A rival's dealt levels, or when they make its car one of another class (the player would be
  * refused in it) the strongest build of the same car, no stronger than the dealt one, that is of
- * the event's classes.
+ * the event's classes; none, its stock ENGINE and BODY when those are (on a DS3 RX more BODY is
+ * weight, and only the stock car is still a hatch).
  * @param carId the roster id
  * @param stock its stock levels
  * @param dealt the levels it was dealt
@@ -80,7 +81,10 @@ export function heldToBands(carId: string, stock: CarLevels, dealt: CarLevels,
   bands: readonly string[]): CarLevels {
   const own = racingClassOf(carId, dealt);
   if (own && bands.includes(bandKeyOf(own))) return dealt;
-  return strongestBuild(carId, { ...dealt, engine: stock.engine, body: stock.body },
-    { bands, engine: dealt.engine, body: dealt.body,
-      most: specAt(carId, dealt)?.kwPerTonne ?? 0 })?.levels ?? dealt;
+  const base = { ...dealt, engine: stock.engine, body: stock.body };
+  const held = strongestBuild(carId, base, { bands, engine: dealt.engine, body: dealt.body,
+    most: specAt(carId, dealt)?.kwPerTonne ?? 0 })
+    ?? strongestBuild(carId, base, { bands, engine: stock.engine, body: stock.body,
+      most: Infinity });
+  return held?.levels ?? dealt;
 }

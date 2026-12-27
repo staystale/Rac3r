@@ -24,7 +24,7 @@ import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
-import { blendDials, blendOfField, blendWords, kindOfLevel, withBlendCars }
+import { blendDials, blendOfField, blendWords, isBlended, kindOfLevel, withBlendCars }
   from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
 import { typesOfField } from '../rivallooks.ts';
@@ -189,8 +189,8 @@ Record<string, unknown> {
 }
 
 /**
- * Who lines up against you in the next round: the front runners, and with ?fieldblend every
- * driver's level.
+ * Who lines up against you in the next round: the front runners, and in a blended event
+ * (?fieldblend) every driver's level.
  * @param event the event
  * @param record the season's record
  * @param slot your start slot when the round gives one
@@ -200,7 +200,7 @@ function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | und
 { front: AiFront | null; blend: BlendDriver[] | null } {
   const front = FIX.frontrunners ? frontOf(event, record.season, slot,
     FIX.rivalmix2 ? record.dealt : undefined) : null;
-  if (!front || !FIX.fieldblend) return { front, blend: null };
+  if (!front || !isBlended(event)) return { front, blend: null };
   const blend = blendOfField(event, record.dealt,
     dealSeedOf(event.id, record.season, record.places.length), front.slots);
   return { front, blend };
@@ -213,7 +213,7 @@ function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | und
  * @returns the words
  */
 function driverWords(event: StoryEvent, record: EventRecord): string {
-  if (!FIX.fieldblend || !event.venues.length) return mixWords(event.mix);
+  if (!isBlended(event) || !event.venues.length) return mixWords(event.mix);
   const round = record.places.length;
   const slot = roundRules(event, event.venues[round], record.season, round, record.dealt).gridSlot;
   const { blend } = fieldOfRound(event, record, slot as number | undefined);
