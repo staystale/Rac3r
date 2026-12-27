@@ -48,8 +48,10 @@ if (process.argv.includes('--page')) {
   process.exit(0);
 }
 
-const listed = new Set(JSON.parse(readFileSync(new URL('manifest.json', BASE), 'utf8')).clips
-  .map((clip) => clip.role + '/' + clip.id));
+const { clips } = JSON.parse(readFileSync(new URL('manifest.json', BASE), 'utf8'));
+const listed = new Set(clips.map((clip) => clip.role + '/' + clip.id));
+// (the next words wait for the clip on air: a length that is missing lets them cut it)
+for (const { id, durS } of clips) if (!(durS > 0.5 && durS < 9)) fails.push(`${id}: length ${durS}`);
 const files = new Set(['teacher', 'examiner', 'instructor'].flatMap((role) =>
   readdirSync(new URL(role + '/', BASE)).map((file) => role + '/' + file.replace(/\.mp3$/, ''))));
 const wanted = new Set();

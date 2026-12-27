@@ -2,7 +2,9 @@
 // and the slalom (tc6) stopped short of the box and past it, the ring lap (tc2) with a wheel off.
 // The car is driven by the keys, by a small driver in the page. Logged: each line of the teacher's
 // box and each voice clip with the time, the car's place, and whether a clip cut the one before it.
-//   node tools/scratch/_nearwalk.mjs            (SETS=tc1,tc6,tc2)
+// tc5 drives the whole of THE TEST; tc1in drives lesson 1 straight into its box at three speeds. In THE
+// TEST the indicator is set by the driver, and the car is put half into the bay and reversed the rest, then put back in the lane.
+//   node tools/scratch/_nearwalk.mjs            (SETS=tc1,tc6,tc2,tc1in,tc5)
 import { mkdirSync } from 'node:fs';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 import { LINK_NAMES } from './n28-link.mjs';
@@ -10,7 +12,7 @@ const OUT = 'tools/scratch/nearwalk';
 mkdirSync(OUT, { recursive: true });
 const NAMES = [...new Set([...LINK_NAMES, 'advlessons2'])];
 const LINK = NAMES.map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0&rules=1' + extraQuery();
-const TITLE = { tc1: /PULL AWAY/, tc6: /CONE SLALOM/, tc2: /A LAP WITHOUT/ };
+const TITLE = { tc1: /PULL AWAY/, tc6: /CONE SLALOM/, tc2: /A LAP WITHOUT/, tc1in: /PULL AWAY/, tc5: /THE TEST/ };
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1500000);
 const server = await startServer(), browser = await launchBrowser({ args: ['--mute-audio'] });
 const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: ['driving'], tried: true, started: true,
@@ -39,6 +41,65 @@ async function install() {
     const car = window.__game.car, plan = near.plan;
     if (!plan || st.shared.guide.active || st.shared.mode !== 'session') { near.free(); return; }
     const fwd = car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading);
+    // (THE TEST: points [x, y, m/s, indicator, what to do there])
+    if (plan.tour) {
+      const all = plan.tour, turnTo = (aimX, aimY) => {
+        let turn = Math.atan2(aimY - car.y, aimX - car.x) - car.heading;
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+        // (the keys turn the wheel slowly: the heading 0.2 s on)
+        const lag = turn - (car.yawRate ?? car.r ?? 0) * 0.2;
+        press('a', lag < -0.05); press('d', lag > 0.05);
+        return turn;
+      };
+      const aim = all[plan.i], left = Math.hypot(aim[0] - car.x, aim[1] - car.y);
+      if (plan.sigFor !== plan.i) { plan.sigFor = plan.i; car.indicator = aim[3] || 0; }
+      if (plan.bay) {
+        // (put 1.2 m ahead in the bay, then R held until it is in, still, then away again)
+        press('a', false); press('d', false); press('w', false);
+        const back = car.x - 128.9;
+        press('z', back < -0.1 && fwd > -0.7);
+        press('s', back >= -0.1 && Math.abs(fwd) > 0.05);
+        if (back >= -0.1 && Math.abs(fwd) < 0.1) { plan.bay = false; plan.till = performance.now() + 6500; note('DRIVER', 'in the bay'); }
+        return;
+      }
+      if (plan.till) {
+        // (the brake held: the hill rolls the car back)
+        press('w', false); press('z', false); press('s', true);
+        if (performance.now() < plan.till) return;
+        // (out of the bay past the parked car ahead: put in the lane beside it)
+        if (aim[4] === 'bay') Object.assign(car, { y: 63.8, heading: Math.PI });
+        plan.till = 0; plan.i++; note('DRIVER', 'moving off');
+        return;
+      }
+      if (aim[4]) {
+        const ahead = (aim[0] - car.x) * Math.cos(car.heading) + (aim[1] - car.y) * Math.sin(car.heading);
+        turnTo(car.x + 6 * Math.cos(aim[5]), aim[5] === 0 || aim[5] === Math.PI ? aim[1] : car.y + 6);
+        const want = Math.min(aim[2], Math.sqrt(Math.max(0, 2 * 1.8 * ahead)));
+        press('w', fwd < want - 0.3 && ahead > 0.3); press('s', fwd > want + 0.4 || ahead < 0.3);
+        if (ahead > 0.4 || fwd > 0.1) return;
+        note('DRIVER', 'stopped: ' + aim[4]);
+        if (aim[4] === 'end') { near.plan = null; near.free(); return; }
+        if (aim[4] === 'bay') {
+          Object.assign(car, { x: 127.7, y: 66.4, heading: Math.PI, vx: 0, vy: 0, yawRate: 0 });
+          plan.bay = true;
+        } else plan.till = performance.now() + 6500;
+        return;
+      }
+      const hop = Math.hypot(car.vx, car.vy) * 0.35 + 2.5;
+      // (or it is beside or behind the car)
+      const isPast = left < 9 && (aim[0] - car.x) * Math.cos(car.heading) + (aim[1] - car.y) * Math.sin(car.heading) < 1;
+      if (left < hop || isPast) { plan.i++; return; }
+      const turn = turnTo(aim[0], aim[1]);
+      const queue = window.__game.ai.some((one) => {
+        const dx = one.car.x - car.x, dy = one.car.y - car.y;
+        const along = dx * Math.cos(car.heading) + dy * Math.sin(car.heading);
+        return along > 0 && along < 5 + fwd * 1.2 && Math.abs(dy * Math.cos(car.heading) - dx * Math.sin(car.heading)) < 1.9;
+      });
+      const next = all[plan.i + 1] || aim, cap = Math.sqrt(next[2] ** 2 + 2 * 2 * left);
+      const want = queue ? 0 : Math.min(aim[2], cap, Math.abs(turn) > 0.5 ? 3.5 : 99);
+      press('w', fwd < want - 0.3); press('s', fwd > want + 0.6 && fwd > 0.1);
+      return;
+    }
     if (plan.edge) {
       plan.from ??= performance.now();
       // (the ring, once the opening lines are over: drift right till a wheel is off, then back)
@@ -199,7 +260,39 @@ async function open(name) {
   return at;
 }
 const OUTWAY = [[-176, -94], [-173, -99], [-167, -100.5], [-158, -100], [-145, -100]];
+/** A roundabout's points, clockwise on the screen: [x, y, m/s, indicator] from one angle to another. */
+const ring = (cx, cy, radius, from, to, sigFrom) => Array.from({ length: Math.round((to - from) / 18) + 1 }, (_, i) => {
+  const deg = from + i * 18, rad = deg * Math.PI / 180;
+  return [cx + radius * Math.cos(rad), cy + radius * Math.sin(rad), 5, deg >= sigFrom ? -1 : 0];
+});
+const TOUR = [[-148.7, -26, 6, 0], [-148.8, -14, 6, -1], [-149.3, -7, 4, -1], [-147.5, -2.6, 3.5, -1], [-143, -1.5, 4, -1], [-134, -2.1, 6, 0], [-120, -2.2, 11, 0],
+  [-60, -2.2, 11, 0], [-32, -2.2, 7, 0], [-23, -2.1, 5, 0], [-18.5, -2.5, 4, 0], ...ring(0, 0, 17, 200, 338, 300), [18.5, -2, 4, -1], [24, -1.9, 6, -1], [32, -2, 9, -1],
+  [57.5, -2, 9, -1, 'hill', 0], [64, -1.8, 6, 1], [100, -2.2, 11, 0], [166, -2, 10, 0], [178, -1.8, 5, 0], [184.5, -2.2, 4, 0],
+  ...ring(200, 0, 14, 200, 416, 380), [203, 18, 4, -1], [201.6, 25, 6, 0], [201.5, 38, 8, 0], [201.5, 50, 6, 1], [200, 58, 4, 1], [195, 63, 4, 1], [186, 64, 7, 0],
+  [150, 63.6, 9, 0], [134, 63.6, 6, -1, 'bay', Math.PI], [121, 64.4, 3.5, 1], [112, 63.8, 5, 1], [60, 63.8, 10, 0], [14, 63.8, 8, 0],
+  [4, 63.4, 4, 1], [-0.6, 60, 4, 1], [-1.6, 53, 5, 1], [-1.6, 40, 8, 0], [-1.5, 26, 6, 0], [-2, 19, 4, -1], ...ring(0, 0, 17, 116, 162, 100),
+  [-18.5, 2, 4, -1], [-26, 1.5, 6, 0], [-60, 1.8, 10, 0], [-132, 1.8, 8, 0], [-144, 1.7, 5, 1], [-149, -1, 4, 1], [-150.9, -8, 5, 1], [-150.9, -30, 9, 0], [-150.9, -82, 8, 0],
+  [-150.9, -91, 5, 1], [-148, -97.5, 4, 1], [-141, -100, 4, 1], [-125.3, -100, 5, 0, 'end', 0]];
 const sets = {
+  tc1in: async (at) => {
+    for (const pace of [4, 5.5, 8]) {
+      await at.drive({ pts: [...OUTWAY, [-125.4, -100]], v: pace }); await at.wait(4);
+      await printLog(at.page, 'into the box at ' + pace + ' m/s and stopped');
+      console.log('  sheet:', (await at.text()).slice(0, 160));
+      await at.tap(/RETRY/); await at.cards(40);
+    }
+  },
+  tc5: async (at) => {
+    // (the driver here is rough: its minor faults do not end the drive, everything else is the game's)
+    await at.page.evaluate(async () => { (await import('/src/missions/engine.ts')).missionById('tc5').rules.minors = 99; });
+    for (let round = 1; round <= 3; round++) {
+      const isDone = await at.drive({ tour: TOUR }, 330); await at.wait(5); await at.shot('end' + round);
+      await printLog(at.page, 'THE TEST, try ' + round + (isDone ? ', driven to the office' : ', ended before the office'));
+      console.log('  sheet:', await at.text());
+      if (isDone || round === 3) break;
+      if (/RETRY/.test(await at.text())) { await at.tap(/RETRY/); await at.cards(40); } else await at.reset();
+    }
+  },
   tc1: async (at) => {
     for (const round of [1, 2, 3]) {
       await at.drive({ pts: [...OUTWAY, [-127.6, -100]], v: 5 });

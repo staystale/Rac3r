@@ -2,2055 +2,2568 @@
  "clips": [
   {
    "role": "teacher",
-   "id": "it-is-dark-put-your-lights-on-first-tap-399408c0"
+   "id": "it-is-dark-put-your-lights-on-first-tap-399408c0",
+   "durS": 2.39
   },
   {
    "role": "teacher",
-   "id": "it-is-dark-so-lights-on-before-we-go-tap-44361fd5"
+   "id": "it-is-dark-so-lights-on-before-we-go-tap-44361fd5",
+   "durS": 1.95
   },
   {
    "role": "teacher",
-   "id": "good-stay-still-for-a-second-6d13eb7b"
+   "id": "good-stay-still-for-a-second-6d13eb7b",
+   "durS": 2.31
   },
   {
    "role": "teacher",
-   "id": "lovely-keep-it-still-for-a-second-622d5772"
+   "id": "lovely-keep-it-still-for-a-second-622d5772",
+   "durS": 2.29
   },
   {
    "role": "teacher",
-   "id": "that-is-it-hold-it-there-a-second-31e76f7c"
+   "id": "that-is-it-hold-it-there-a-second-31e76f7c",
+   "durS": 2.25
   },
   {
    "role": "teacher",
-   "id": "brake-gently-stop-before-the-thick-line-e5824c41"
+   "id": "brake-gently-stop-before-the-thick-line-e5824c41",
+   "durS": 3.74
   },
   {
    "role": "teacher",
-   "id": "gently-on-the-brake-whole-car-in-the-box-86660a78"
+   "id": "gently-on-the-brake-whole-car-in-the-box-86660a78",
+   "durS": 3.31
   },
   {
    "role": "teacher",
-   "id": "stop-in-the-painted-box-ahead-159248a4"
+   "id": "stop-in-the-painted-box-ahead-159248a4",
+   "durS": 1.38
   },
   {
    "role": "teacher",
-   "id": "the-painted-box-is-ahead-stop-in-it-6f295eef"
+   "id": "the-painted-box-is-ahead-stop-in-it-6f295eef",
+   "durS": 2.55
   },
   {
    "role": "teacher",
-   "id": "signal-right-then-pull-out-when-it-is-sa-004b4463"
+   "id": "signal-right-then-pull-out-when-it-is-sa-004b4463",
+   "durS": 1.93
   },
   {
    "role": "teacher",
-   "id": "when-it-is-safe-signal-right-and-pull-ou-ed17281f"
+   "id": "when-it-is-safe-signal-right-and-pull-ou-ed17281f",
+   "durS": 1.95
   },
   {
    "role": "teacher",
-   "id": "good-now-turn-right-and-head-east-the-pa-0a9f5c83"
+   "id": "good-now-turn-right-and-head-east-the-pa-0a9f5c83",
+   "durS": 4.45
   },
   {
    "role": "teacher",
-   "id": "nice-turn-right-then-east-to-the-painted-b9bbf83e"
+   "id": "nice-turn-right-then-east-to-the-painted-b9bbf83e",
+   "durS": 3.02
   },
   {
    "role": "teacher",
-   "id": "remember-to-signal-d3626f89"
+   "id": "remember-to-signal-d3626f89",
+   "durS": 1.01
   },
   {
    "role": "teacher",
-   "id": "do-not-forget-to-signal-c948eadd"
+   "id": "do-not-forget-to-signal-c948eadd",
+   "durS": 1.56
   },
   {
    "role": "teacher",
-   "id": "signal-please-bd918baf"
+   "id": "signal-please-bd918baf",
+   "durS": 0.9
   },
   {
    "role": "teacher",
-   "id": "watch-your-speed-ce58f2ae"
+   "id": "watch-your-speed-ce58f2ae",
+   "durS": 0.94
   },
   {
    "role": "teacher",
-   "id": "mind-your-speed-d5e7ee07"
+   "id": "mind-your-speed-d5e7ee07",
+   "durS": 1.0
   },
   {
    "role": "teacher",
-   "id": "a-little-slower-please-ba7dbece"
+   "id": "a-little-slower-please-ba7dbece",
+   "durS": 1.27
   },
   {
    "role": "teacher",
-   "id": "this-bay-is-to-be-reversed-into-drive-ou-eecef380"
+   "id": "this-bay-is-to-be-reversed-into-drive-ou-eecef380",
+   "durS": 3.06
   },
   {
    "role": "teacher",
-   "id": "reverse-into-this-one-drive-out-then-bac-8aab8978"
+   "id": "reverse-into-this-one-drive-out-then-bac-8aab8978",
+   "durS": 2.83
   },
   {
    "role": "teacher",
-   "id": "straighten-up-the-car-must-sit-straight-f1c7371b"
+   "id": "straighten-up-the-car-must-sit-straight-f1c7371b",
+   "durS": 1.84
   },
   {
    "role": "teacher",
-   "id": "the-car-is-crooked-straighten-it-up-in-t-1e83eea8"
+   "id": "the-car-is-crooked-straighten-it-up-in-t-1e83eea8",
+   "durS": 2.68
   },
   {
    "role": "teacher",
-   "id": "move-into-the-bay-inside-the-lines-54a778a5"
+   "id": "move-into-the-bay-inside-the-lines-54a778a5",
+   "durS": 1.82
   },
   {
    "role": "teacher",
-   "id": "further-into-the-bay-keep-inside-the-lin-19b74ddf"
+   "id": "further-into-the-bay-keep-inside-the-lin-19b74ddf",
+   "durS": 2.57
   },
   {
    "role": "teacher",
-   "id": "get-the-whole-car-inside-the-lines-c653f71f"
+   "id": "get-the-whole-car-inside-the-lines-c653f71f",
+   "durS": 1.7
   },
   {
    "role": "teacher",
-   "id": "come-to-a-stop-the-car-must-be-still-e2c81588"
+   "id": "come-to-a-stop-the-car-must-be-still-e2c81588",
+   "durS": 2.49
   },
   {
    "role": "teacher",
-   "id": "now-stop-the-car-completely-893c5572"
+   "id": "now-stop-the-car-completely-893c5572",
+   "durS": 1.35
   },
   {
    "role": "teacher",
-   "id": "bring-the-car-to-a-stop-2a3bb3fe"
+   "id": "bring-the-car-to-a-stop-2a3bb3fe",
+   "durS": 1.15
   },
   {
    "role": "teacher",
-   "id": "stay-still-for-a-moment-e2594f14"
+   "id": "stay-still-for-a-moment-e2594f14",
+   "durS": 1.24
   },
   {
    "role": "teacher",
-   "id": "keep-the-car-still-822c4f47"
+   "id": "keep-the-car-still-822c4f47",
+   "durS": 0.91
   },
   {
    "role": "teacher",
-   "id": "keep-it-still-for-a-moment-774c7209"
+   "id": "keep-it-still-for-a-moment-774c7209",
+   "durS": 1.27
   },
   {
    "role": "teacher",
-   "id": "drive-round-the-ring-road-once-keep-left-92d65e80"
+   "id": "drive-round-the-ring-road-once-keep-left-92d65e80",
+   "durS": 4.31
   },
   {
    "role": "teacher",
-   "id": "once-round-the-ring-road-keep-left-and-g-d99db5ff"
+   "id": "once-round-the-ring-road-keep-left-and-g-d99db5ff",
+   "durS": 3.4
   },
   {
    "role": "teacher",
-   "id": "indicate-left-before-your-exit-tap-the-l-5e444502"
+   "id": "indicate-left-before-your-exit-tap-the-l-5e444502",
+   "durS": 3.54
   },
   {
    "role": "teacher",
-   "id": "signal-left-to-come-off-tap-the-left-arr-662aa9e1"
+   "id": "signal-left-to-come-off-tap-the-left-arr-662aa9e1",
+   "durS": 2.95
   },
   {
    "role": "teacher",
-   "id": "before-your-exit-signal-left-tap-the-lef-38017807"
+   "id": "before-your-exit-signal-left-tap-the-lef-38017807",
+   "durS": 3.81
   },
   {
    "role": "teacher",
-   "id": "roundabout-ahead-slow-down-and-give-way-0ab89c0b"
+   "id": "roundabout-ahead-slow-down-and-give-way-0ab89c0b",
+   "durS": 4.14
   },
   {
    "role": "teacher",
-   "id": "here-is-a-roundabout-slow-down-keep-left-cbe32185"
+   "id": "here-is-a-roundabout-slow-down-keep-left-cbe32185",
+   "durS": 3.61
   },
   {
    "role": "teacher",
-   "id": "slow-down-for-the-roundabout-keep-left-g-cbcb446d"
+   "id": "slow-down-for-the-roundabout-keep-left-g-cbcb446d",
+   "durS": 4.14
   },
   {
    "role": "teacher",
-   "id": "nearly-round-cross-the-start-line-to-fin-fb6096db"
+   "id": "nearly-round-cross-the-start-line-to-fin-fb6096db",
+   "durS": 3.16
   },
   {
    "role": "teacher",
-   "id": "almost-there-cross-the-start-line-and-yo-8211cc06"
+   "id": "almost-there-cross-the-start-line-and-yo-8211cc06",
+   "durS": 2.54
   },
   {
    "role": "teacher",
-   "id": "good-keep-left-keep-to-30-mph-and-stay-o-0789c2ba"
+   "id": "good-keep-left-keep-to-30-mph-and-stay-o-0789c2ba",
+   "durS": 3.68
   },
   {
    "role": "teacher",
-   "id": "lovely-stay-left-stay-on-the-road-no-mor-38fc6f9a"
+   "id": "lovely-stay-left-stay-on-the-road-no-mor-38fc6f9a",
+   "durS": 3.81
   },
   {
    "role": "teacher",
-   "id": "well-done-now-drive-on-and-stop-in-the-p-e10b5841"
+   "id": "well-done-now-drive-on-and-stop-in-the-p-e10b5841",
+   "durS": 4.64
   },
   {
    "role": "teacher",
-   "id": "lovely-now-go-forward-and-stop-in-the-pa-a6e4f008"
+   "id": "lovely-now-go-forward-and-stop-in-the-pa-a6e4f008",
+   "durS": 4.38
   },
   {
    "role": "teacher",
-   "id": "drive-east-to-the-first-cone-pass-it-on-009ac798"
+   "id": "drive-east-to-the-first-cone-pass-it-on-009ac798",
+   "durS": 4.46
   },
   {
    "role": "teacher",
-   "id": "head-east-pass-the-first-cone-on-either-10ab7534"
+   "id": "head-east-pass-the-first-cone-on-either-10ab7534",
+   "durS": 3.81
   },
   {
    "role": "teacher",
-   "id": "good-cone-2-pass-it-on-the-other-side-do-0c4b9efa"
+   "id": "good-cone-2-pass-it-on-the-other-side-do-0c4b9efa",
+   "durS": 4.2
   },
   {
    "role": "teacher",
-   "id": "nice-now-cone-2-on-the-other-side-leave-65a1db80"
+   "id": "nice-now-cone-2-on-the-other-side-leave-65a1db80",
+   "durS": 3.85
   },
   {
    "role": "teacher",
-   "id": "good-cone-3-the-other-side-again-look-at-7783bbe7"
+   "id": "good-cone-3-the-other-side-again-look-at-7783bbe7",
+   "durS": 3.7
   },
   {
    "role": "teacher",
-   "id": "well-done-swap-sides-for-cone-3-look-ahe-8ae6f5c8"
+   "id": "well-done-swap-sides-for-cone-3-look-ahe-8ae6f5c8",
+   "durS": 4.27
   },
   {
    "role": "teacher",
-   "id": "keep-weaving-cone-4-the-other-side-again-c89f63d0"
+   "id": "keep-weaving-cone-4-the-other-side-again-c89f63d0",
+   "durS": 2.81
   },
   {
    "role": "teacher",
-   "id": "you-are-doing-well-swap-sides-for-cone-4-ed672de2"
+   "id": "you-are-doing-well-swap-sides-for-cone-4-ed672de2",
+   "durS": 2.65
   },
   {
    "role": "teacher",
-   "id": "last-cone-the-other-side-again-then-on-t-9ff4ff81"
+   "id": "last-cone-the-other-side-again-then-on-t-9ff4ff81",
+   "durS": 3.11
   },
   {
    "role": "teacher",
-   "id": "just-the-last-cone-swap-sides-then-on-to-3a023299"
+   "id": "just-the-last-cone-swap-sides-then-on-to-3a023299",
+   "durS": 3.01
   },
   {
    "role": "teacher",
-   "id": "good-well-parked-now-reverse-straight-ou-49cde008"
+   "id": "good-well-parked-now-reverse-straight-ou-49cde008",
+   "durS": 4.4
   },
   {
    "role": "teacher",
-   "id": "nicely-parked-now-reverse-straight-back-3a6ada04"
+   "id": "nicely-parked-now-reverse-straight-back-3a6ada04",
+   "durS": 3.42
   },
   {
    "role": "teacher",
-   "id": "good-now-the-reverse-bay-drive-on-east-a-084bb469"
+   "id": "good-now-the-reverse-bay-drive-on-east-a-084bb469",
+   "durS": 5.03
   },
   {
    "role": "teacher",
-   "id": "well-done-the-reverse-bay-now-head-east-a59146c2"
+   "id": "well-done-the-reverse-bay-now-head-east-a59146c2",
+   "durS": 4.81
   },
   {
    "role": "teacher",
-   "id": "slowly-through-the-painted-box-the-whole-2d21a3b7"
+   "id": "slowly-through-the-painted-box-the-whole-2d21a3b7",
+   "durS": 3.21
   },
   {
    "role": "teacher",
-   "id": "nice-and-slow-the-whole-car-through-the-c71cc738"
+   "id": "nice-and-slow-the-whole-car-through-the-c71cc738",
+   "durS": 2.59
   },
   {
    "role": "teacher",
-   "id": "reverse-straight-out-of-the-bay-look-beh-1f06b030"
+   "id": "reverse-straight-out-of-the-bay-look-beh-1f06b030",
+   "durS": 4.88
   },
   {
    "role": "teacher",
-   "id": "look-behind-you-and-reverse-straight-out-e8f9e3f6"
+   "id": "look-behind-you-and-reverse-straight-out-e8f9e3f6",
+   "durS": 3.83
   },
   {
    "role": "teacher",
-   "id": "drive-on-east-along-the-aisle-to-the-pai-4ff25bbd"
+   "id": "drive-on-east-along-the-aisle-to-the-pai-4ff25bbd",
+   "durS": 3.36
   },
   {
    "role": "teacher",
-   "id": "keep-left-and-follow-the-aisle-east-to-t-b353350b"
+   "id": "keep-left-and-follow-the-aisle-east-to-t-b353350b",
+   "durS": 2.45
   },
   {
    "role": "teacher",
-   "id": "drive-past-the-marked-bay-and-stop-then-7954551b"
+   "id": "drive-past-the-marked-bay-and-stop-then-7954551b",
+   "durS": 7.58
   },
   {
    "role": "teacher",
-   "id": "stop-just-past-the-marked-bay-hold-r-and-91508a36"
+   "id": "stop-just-past-the-marked-bay-hold-r-and-91508a36",
+   "durS": 7.19
   },
   {
    "role": "teacher",
-   "id": "drive-on-east-along-the-aisle-to-the-nex-85d145f5"
+   "id": "drive-on-east-along-the-aisle-to-the-nex-85d145f5",
+   "durS": 2.87
   },
   {
    "role": "teacher",
-   "id": "follow-the-aisle-east-the-next-marked-ba-d082a4ef"
+   "id": "follow-the-aisle-east-the-next-marked-ba-d082a4ef",
+   "durS": 3.29
   },
   {
    "role": "teacher",
-   "id": "slow-down-swing-wide-then-turn-in-keep-t-e9a2df41"
+   "id": "slow-down-swing-wide-then-turn-in-keep-t-e9a2df41",
+   "durS": 4.82
   },
   {
    "role": "teacher",
-   "id": "nice-and-slow-go-wide-then-turn-in-the-w-8c3439a2"
+   "id": "nice-and-slow-go-wide-then-turn-in-the-w-8c3439a2",
+   "durS": 4.59
   },
   {
    "role": "teacher",
-   "id": "drive-into-car-park-a-park-nose-first-in-7070231c"
+   "id": "drive-into-car-park-a-park-nose-first-in-7070231c",
+   "durS": 5.9
   },
   {
    "role": "teacher",
-   "id": "into-car-park-a-the-marked-bay-is-on-you-8ebda679"
+   "id": "into-car-park-a-the-marked-bay-is-on-you-8ebda679",
+   "durS": 5.29
   },
   {
    "role": "examiner",
-   "id": "it-is-dark-put-your-lights-on-before-you-b644280f"
+   "id": "it-is-dark-put-your-lights-on-before-you-b644280f",
+   "durS": 2.85
   },
   {
    "role": "examiner",
-   "id": "lights-on-before-you-pull-away-please-it-dbfa3c1d"
+   "id": "lights-on-before-you-pull-away-please-it-dbfa3c1d",
+   "durS": 2.6
   },
   {
    "role": "examiner",
-   "id": "stay-there-a-moment-e64e789b"
+   "id": "stay-there-a-moment-e64e789b",
+   "durS": 1.05
   },
   {
    "role": "examiner",
-   "id": "wait-there-please-08e68e3a"
+   "id": "wait-there-please-08e68e3a",
+   "durS": 0.96
   },
   {
    "role": "examiner",
-   "id": "hold-it-there-a-moment-d690529a"
+   "id": "hold-it-there-a-moment-d690529a",
+   "durS": 1.02
   },
   {
    "role": "examiner",
-   "id": "move-off-when-you-are-ready-4207229d"
+   "id": "move-off-when-you-are-ready-4207229d",
+   "durS": 1.23
   },
   {
    "role": "examiner",
-   "id": "when-you-are-ready-move-off-115bfed7"
+   "id": "when-you-are-ready-move-off-115bfed7",
+   "durS": 1.34
   },
   {
    "role": "examiner",
-   "id": "move-off-again-when-you-are-ready-please-36481acf"
+   "id": "move-off-again-when-you-are-ready-please-36481acf",
+   "durS": 1.67
   },
   {
    "role": "examiner",
-   "id": "when-it-is-safe-pull-away-and-keep-left-41bb87c3"
+   "id": "when-it-is-safe-pull-away-and-keep-left-41bb87c3",
+   "durS": 4.18
   },
   {
    "role": "examiner",
-   "id": "pull-away-when-it-is-safe-keep-left-and-ba0dbc0f"
+   "id": "pull-away-when-it-is-safe-keep-left-and-ba0dbc0f",
+   "durS": 3.92
   },
   {
    "role": "examiner",
-   "id": "at-the-end-of-the-road-turn-left-c9d5aa5c"
+   "id": "at-the-end-of-the-road-turn-left-c9d5aa5c",
+   "durS": 1.45
   },
   {
    "role": "examiner",
-   "id": "turn-left-at-the-end-of-the-road-please-707e523a"
+   "id": "turn-left-at-the-end-of-the-road-please-707e523a",
+   "durS": 1.79
   },
   {
    "role": "examiner",
-   "id": "at-the-roundabout-take-the-second-exit-480de21e"
+   "id": "at-the-roundabout-take-the-second-exit-480de21e",
+   "durS": 1.87
   },
   {
    "role": "examiner",
-   "id": "take-the-second-exit-at-the-roundabout-p-6e59b3c2"
+   "id": "take-the-second-exit-at-the-roundabout-p-6e59b3c2",
+   "durS": 2.02
   },
   {
    "role": "examiner",
-   "id": "pull-up-on-the-left-in-the-painted-box-w-054495fe"
+   "id": "pull-up-on-the-left-in-the-painted-box-w-054495fe",
+   "durS": 2.95
   },
   {
    "role": "examiner",
-   "id": "when-it-is-safe-pull-up-in-the-painted-b-a36c145e"
+   "id": "when-it-is-safe-pull-up-in-the-painted-b-a36c145e",
+   "durS": 2.72
   },
   {
    "role": "examiner",
-   "id": "at-the-roundabout-take-the-third-exit-3788e19f"
+   "id": "at-the-roundabout-take-the-third-exit-3788e19f",
+   "durS": 1.74
   },
   {
    "role": "examiner",
-   "id": "take-the-third-exit-at-the-roundabout-pl-63c12a0d"
+   "id": "take-the-third-exit-at-the-roundabout-pl-63c12a0d",
+   "durS": 2.03
   },
   {
    "role": "examiner",
-   "id": "take-the-next-right-fb162bee"
+   "id": "take-the-next-right-fb162bee",
+   "durS": 1.05
   },
   {
    "role": "examiner",
-   "id": "next-right-please-10ec1ffa"
+   "id": "next-right-please-10ec1ffa",
+   "durS": 1.04
   },
   {
    "role": "examiner",
-   "id": "take-the-next-road-on-the-right-73c3c206"
+   "id": "take-the-next-road-on-the-right-73c3c206",
+   "durS": 1.41
   },
   {
    "role": "examiner",
-   "id": "park-in-the-marked-bay-on-the-left-f7c7e6fc"
+   "id": "park-in-the-marked-bay-on-the-left-f7c7e6fc",
+   "durS": 1.35
   },
   {
    "role": "examiner",
-   "id": "the-marked-bay-on-the-left-park-there-pl-bd0d374d"
+   "id": "the-marked-bay-on-the-left-park-there-pl-bd0d374d",
+   "durS": 1.95
   },
   {
    "role": "examiner",
-   "id": "at-the-roundabout-take-the-first-exit-96fa0fc4"
+   "id": "at-the-roundabout-take-the-first-exit-96fa0fc4",
+   "durS": 1.68
   },
   {
    "role": "examiner",
-   "id": "take-the-first-exit-at-the-roundabout-pl-f59e2ac6"
+   "id": "take-the-first-exit-at-the-roundabout-pl-f59e2ac6",
+   "durS": 2.02
   },
   {
    "role": "examiner",
-   "id": "at-the-end-of-the-road-turn-right-and-pu-6a1099fe"
+   "id": "at-the-end-of-the-road-turn-right-and-pu-6a1099fe",
+   "durS": 3.2
   },
   {
    "role": "examiner",
-   "id": "turn-right-at-the-end-of-the-road-and-st-194f4128"
+   "id": "turn-right-at-the-end-of-the-road-and-st-194f4128",
+   "durS": 3.35
   },
   {
    "role": "examiner",
-   "id": "that-is-not-the-way-i-asked-when-it-is-s-05a49455"
+   "id": "that-is-not-the-way-i-asked-when-it-is-s-05a49455",
+   "durS": 4.22
   },
   {
    "role": "examiner",
-   "id": "wrong-way-go-back-to-the-junction-when-i-dc9c451a"
+   "id": "wrong-way-go-back-to-the-junction-when-i-dc9c451a",
+   "durS": 3.8
   },
   {
    "role": "examiner",
-   "id": "remember-to-signal-d3626f89"
+   "id": "remember-to-signal-d3626f89",
+   "durS": 1.11
   },
   {
    "role": "examiner",
-   "id": "do-not-forget-to-signal-c948eadd"
+   "id": "do-not-forget-to-signal-c948eadd",
+   "durS": 1.22
   },
   {
    "role": "examiner",
-   "id": "signal-please-bd918baf"
+   "id": "signal-please-bd918baf",
+   "durS": 0.85
   },
   {
    "role": "examiner",
-   "id": "watch-your-speed-ce58f2ae"
+   "id": "watch-your-speed-ce58f2ae",
+   "durS": 0.87
   },
   {
    "role": "examiner",
-   "id": "mind-your-speed-d5e7ee07"
+   "id": "mind-your-speed-d5e7ee07",
+   "durS": 0.86
   },
   {
    "role": "examiner",
-   "id": "a-little-slower-please-ba7dbece"
+   "id": "a-little-slower-please-ba7dbece",
+   "durS": 1.18
   },
   {
    "role": "examiner",
-   "id": "this-bay-is-to-be-reversed-into-drive-ou-eecef380"
+   "id": "this-bay-is-to-be-reversed-into-drive-ou-eecef380",
+   "durS": 3.28
   },
   {
    "role": "examiner",
-   "id": "reverse-into-this-one-drive-out-then-bac-8aab8978"
+   "id": "reverse-into-this-one-drive-out-then-bac-8aab8978",
+   "durS": 2.77
   },
   {
    "role": "examiner",
-   "id": "straighten-up-the-car-must-sit-straight-f1c7371b"
+   "id": "straighten-up-the-car-must-sit-straight-f1c7371b",
+   "durS": 1.94
   },
   {
    "role": "examiner",
-   "id": "the-car-is-crooked-straighten-it-up-in-t-1e83eea8"
+   "id": "the-car-is-crooked-straighten-it-up-in-t-1e83eea8",
+   "durS": 2.79
   },
   {
    "role": "examiner",
-   "id": "move-into-the-bay-inside-the-lines-54a778a5"
+   "id": "move-into-the-bay-inside-the-lines-54a778a5",
+   "durS": 1.92
   },
   {
    "role": "examiner",
-   "id": "further-into-the-bay-keep-inside-the-lin-19b74ddf"
+   "id": "further-into-the-bay-keep-inside-the-lin-19b74ddf",
+   "durS": 2.8
   },
   {
    "role": "examiner",
-   "id": "get-the-whole-car-inside-the-lines-c653f71f"
+   "id": "get-the-whole-car-inside-the-lines-c653f71f",
+   "durS": 1.77
   },
   {
    "role": "examiner",
-   "id": "come-to-a-stop-the-car-must-be-still-e2c81588"
+   "id": "come-to-a-stop-the-car-must-be-still-e2c81588",
+   "durS": 2.48
   },
   {
    "role": "examiner",
-   "id": "now-stop-the-car-completely-893c5572"
+   "id": "now-stop-the-car-completely-893c5572",
+   "durS": 1.48
   },
   {
    "role": "examiner",
-   "id": "bring-the-car-to-a-stop-2a3bb3fe"
+   "id": "bring-the-car-to-a-stop-2a3bb3fe",
+   "durS": 1.26
   },
   {
    "role": "examiner",
-   "id": "stay-still-for-a-moment-e2594f14"
+   "id": "stay-still-for-a-moment-e2594f14",
+   "durS": 1.24
   },
   {
    "role": "examiner",
-   "id": "keep-the-car-still-822c4f47"
+   "id": "keep-the-car-still-822c4f47",
+   "durS": 0.99
   },
   {
    "role": "examiner",
-   "id": "keep-it-still-for-a-moment-774c7209"
+   "id": "keep-it-still-for-a-moment-774c7209",
+   "durS": 1.34
   },
   {
    "role": "teacher",
-   "id": "signal-right-pull-out-head-east-and-stop-0f55e66a"
+   "id": "signal-right-pull-out-head-east-and-stop-0f55e66a",
+   "durS": 3.51
   },
   {
    "role": "teacher",
-   "id": "signal-right-and-pull-out-drive-east-and-cabcb83f"
+   "id": "signal-right-and-pull-out-drive-east-and-cabcb83f",
+   "durS": 4.55
   },
   {
    "role": "teacher",
-   "id": "drive-round-the-ring-road-once-keeping-l-b1d1325d"
+   "id": "drive-round-the-ring-road-once-keeping-l-b1d1325d",
+   "durS": 4.41
   },
   {
    "role": "teacher",
-   "id": "once-round-the-ring-road-keeping-left-cr-1e492645"
+   "id": "once-round-the-ring-road-keeping-left-cr-1e492645",
+   "durS": 3.91
   },
   {
    "role": "teacher",
-   "id": "weave-the-five-cones-then-stop-in-the-pa-878b520b"
+   "id": "weave-the-five-cones-then-stop-in-the-pa-878b520b",
+   "durS": 5.27
   },
   {
    "role": "teacher",
-   "id": "five-cones-to-weave-then-stop-in-the-pai-3600eb68"
+   "id": "five-cones-to-weave-then-stop-in-the-pai-3600eb68",
+   "durS": 5.13
   },
   {
    "role": "teacher",
-   "id": "nearly-in-roll-forward-gently-then-stop-99f69b3d"
+   "id": "nearly-in-roll-forward-gently-then-stop-99f69b3d",
+   "durS": 2.6
   },
   {
    "role": "teacher",
-   "id": "good-nearly-there-a-little-gas-then-brak-7c75c8d4"
+   "id": "good-nearly-there-a-little-gas-then-brak-7c75c8d4",
+   "durS": 3.23
   },
   {
    "role": "teacher",
-   "id": "just-past-the-box-hold-r-and-roll-back-i-4aae1534"
+   "id": "just-past-the-box-hold-r-and-roll-back-i-4aae1534",
+   "durS": 3.82
   },
   {
    "role": "teacher",
-   "id": "a-little-too-far-hold-r-and-creep-back-i-e3bbbd0b"
+   "id": "a-little-too-far-hold-r-and-creep-back-i-e3bbbd0b",
+   "durS": 3.8
   },
   {
    "role": "teacher",
-   "id": "a-wheel-is-off-the-road-steer-back-gentl-eb657d50"
+   "id": "a-wheel-is-off-the-road-steer-back-gentl-eb657d50",
+   "durS": 2.62
   },
   {
    "role": "teacher",
-   "id": "you-have-a-wheel-off-the-road-ease-off-a-ea2441a2"
+   "id": "you-have-a-wheel-off-the-road-ease-off-a-ea2441a2",
+   "durS": 2.92
   },
   {
    "role": "teacher",
-   "id": "you-hit-something-do-not-worry-slow-down-0e93bdb8"
+   "id": "you-hit-something-do-not-worry-slow-down-0e93bdb8",
+   "durS": 4.51
   },
   {
    "role": "teacher",
-   "id": "you-hit-something-it-happens-look-well-a-0fa20f16"
+   "id": "you-hit-something-it-happens-look-well-a-0fa20f16",
+   "durS": 4.12
   },
   {
    "role": "teacher",
-   "id": "you-knocked-a-cone-go-slower-and-aim-the-2b72f655"
+   "id": "you-knocked-a-cone-go-slower-and-aim-the-2b72f655",
+   "durS": 3.41
   },
   {
    "role": "teacher",
-   "id": "you-knocked-a-cone-never-mind-ease-off-a-3b808c73"
+   "id": "you-knocked-a-cone-never-mind-ease-off-a-3b808c73",
+   "durS": 4.53
   },
   {
    "role": "teacher",
-   "id": "you-used-reset-take-your-time-and-try-wi-5bb03520"
+   "id": "you-used-reset-take-your-time-and-try-wi-5bb03520",
+   "durS": 2.86
   },
   {
    "role": "teacher",
-   "id": "you-used-reset-there-is-no-rush-try-agai-7c494881"
+   "id": "you-used-reset-there-is-no-rush-try-agai-7c494881",
+   "durS": 3.7
   },
   {
    "role": "teacher",
-   "id": "you-went-past-the-end-of-the-box-off-the-612cf4b9"
+   "id": "you-went-past-the-end-of-the-box-off-the-612cf4b9",
+   "durS": 3.71
   },
   {
    "role": "teacher",
-   "id": "you-went-past-the-end-of-the-box-start-b-8081457d"
+   "id": "you-went-past-the-end-of-the-box-start-b-8081457d",
+   "durS": 3.65
   },
   {
    "role": "teacher",
-   "id": "you-went-over-35-mph-ease-off-the-gas-an-9510bfc1"
+   "id": "you-went-over-35-mph-ease-off-the-gas-an-9510bfc1",
+   "durS": 4.53
   },
   {
    "role": "teacher",
-   "id": "that-was-over-35-mph-the-limit-is-30-mph-15f45c90"
+   "id": "that-was-over-35-mph-the-limit-is-30-mph-15f45c90",
+   "durS": 4.98
   },
   {
    "role": "teacher",
-   "id": "you-were-off-the-road-too-long-slow-down-fc516478"
+   "id": "you-were-off-the-road-too-long-slow-down-fc516478",
+   "durS": 3.3
   },
   {
    "role": "teacher",
-   "id": "off-the-road-too-long-take-the-bends-slo-75e9072d"
+   "id": "off-the-road-too-long-take-the-bends-slo-75e9072d",
+   "durS": 2.97
   },
   {
    "role": "teacher",
-   "id": "you-crossed-into-the-next-bay-line-the-c-0abfa5d2"
+   "id": "you-crossed-into-the-next-bay-line-the-c-0abfa5d2",
+   "durS": 3.56
   },
   {
    "role": "teacher",
-   "id": "you-were-across-the-next-bay-swing-out-w-b4efd6b9"
+   "id": "you-were-across-the-next-bay-swing-out-w-b4efd6b9",
+   "durS": 3.74
   },
   {
    "role": "teacher",
-   "id": "you-missed-a-gate-aim-for-the-middle-and-721cb713"
+   "id": "you-missed-a-gate-aim-for-the-middle-and-721cb713",
+   "durS": 3.18
   },
   {
    "role": "teacher",
-   "id": "you-missed-a-gate-look-for-the-next-one-694c0c13"
+   "id": "you-missed-a-gate-look-for-the-next-one-694c0c13",
+   "durS": 3.97
   },
   {
    "role": "teacher",
-   "id": "that-was-badly-parked-straighten-up-befo-94928c8f"
+   "id": "that-was-badly-parked-straighten-up-befo-94928c8f",
+   "durS": 3.54
   },
   {
    "role": "teacher",
-   "id": "badly-parked-but-you-will-get-it-pull-ou-d4f2a9fe"
+   "id": "badly-parked-but-you-will-get-it-pull-ou-d4f2a9fe",
+   "durS": 3.77
   },
   {
    "role": "teacher",
-   "id": "you-did-not-weave-the-cones-pass-each-on-5eb0c0c9"
+   "id": "you-did-not-weave-the-cones-pass-each-on-5eb0c0c9",
+   "durS": 3.82
   },
   {
    "role": "teacher",
-   "id": "you-did-not-weave-the-cones-go-round-one-28d0eb59"
+   "id": "you-did-not-weave-the-cones-go-round-one-28d0eb59",
+   "durS": 3.8
   },
   {
    "role": "teacher",
-   "id": "you-drove-on-the-wrong-side-of-the-road-c17d6c25"
+   "id": "you-drove-on-the-wrong-side-of-the-road-c17d6c25",
+   "durS": 3.72
   },
   {
    "role": "teacher",
-   "id": "that-was-the-wrong-side-of-the-road-stay-81d48247"
+   "id": "that-was-the-wrong-side-of-the-road-stay-81d48247",
+   "durS": 3.52
   },
   {
    "role": "examiner",
-   "id": "you-hit-something-that-is-a-fail-b38e0067"
+   "id": "you-hit-something-that-is-a-fail-b38e0067",
+   "durS": 2.33
   },
   {
    "role": "examiner",
-   "id": "the-car-hit-something-the-test-is-failed-1109f309"
+   "id": "the-car-hit-something-the-test-is-failed-1109f309",
+   "durS": 2.79
   },
   {
    "role": "examiner",
-   "id": "you-knocked-a-cone-that-is-a-fail-6572b573"
+   "id": "you-knocked-a-cone-that-is-a-fail-6572b573",
+   "durS": 2.5
   },
   {
    "role": "examiner",
-   "id": "you-knocked-over-a-cone-the-test-is-fail-c03cdca7"
+   "id": "you-knocked-over-a-cone-the-test-is-fail-c03cdca7",
+   "durS": 2.82
   },
   {
    "role": "examiner",
-   "id": "you-used-reset-that-is-a-fail-1dace646"
+   "id": "you-used-reset-that-is-a-fail-1dace646",
+   "durS": 2.15
   },
   {
    "role": "examiner",
-   "id": "reset-was-used-the-test-is-failed-d4220006"
+   "id": "reset-was-used-the-test-is-failed-d4220006",
+   "durS": 2.31
   },
   {
    "role": "examiner",
-   "id": "you-exceeded-35-mph-that-is-a-fail-654e33d8"
+   "id": "you-exceeded-35-mph-that-is-a-fail-654e33d8",
+   "durS": 3.25
   },
   {
    "role": "examiner",
-   "id": "your-speed-was-over-35-mph-the-test-is-f-07dbaf9f"
+   "id": "your-speed-was-over-35-mph-the-test-is-f-07dbaf9f",
+   "durS": 3.4
   },
   {
    "role": "examiner",
-   "id": "you-were-off-the-road-for-over-two-secon-47489ae7"
+   "id": "you-were-off-the-road-for-over-two-secon-47489ae7",
+   "durS": 2.94
   },
   {
    "role": "examiner",
-   "id": "the-car-was-off-the-road-for-more-than-t-084d27d7"
+   "id": "the-car-was-off-the-road-for-more-than-t-084d27d7",
+   "durS": 3.97
   },
   {
    "role": "examiner",
-   "id": "you-crossed-into-the-next-bay-that-is-a-6b9227b9"
+   "id": "you-crossed-into-the-next-bay-that-is-a-6b9227b9",
+   "durS": 2.78
   },
   {
    "role": "examiner",
-   "id": "the-car-was-across-the-next-bay-the-test-f75370c4"
+   "id": "the-car-was-across-the-next-bay-the-test-f75370c4",
+   "durS": 3.24
   },
   {
    "role": "examiner",
-   "id": "you-missed-part-of-the-route-that-is-a-f-d5a9f153"
+   "id": "you-missed-part-of-the-route-that-is-a-f-d5a9f153",
+   "durS": 2.51
   },
   {
    "role": "examiner",
-   "id": "part-of-the-route-was-missed-the-test-is-751d3ca5"
+   "id": "part-of-the-route-was-missed-the-test-is-751d3ca5",
+   "durS": 2.8
   },
   {
    "role": "examiner",
-   "id": "the-car-was-badly-parked-that-is-a-fail-b4b941e8"
+   "id": "the-car-was-badly-parked-that-is-a-fail-b4b941e8",
+   "durS": 2.71
   },
   {
    "role": "examiner",
-   "id": "the-parking-was-not-completed-the-test-i-91388193"
+   "id": "the-parking-was-not-completed-the-test-i-91388193",
+   "durS": 2.88
   },
   {
    "role": "examiner",
-   "id": "five-minor-faults-that-is-a-fail-b0c510a7"
+   "id": "five-minor-faults-that-is-a-fail-b0c510a7",
+   "durS": 2.42
   },
   {
    "role": "examiner",
-   "id": "you-have-five-minor-faults-the-test-is-f-f8e5be28"
+   "id": "you-have-five-minor-faults-the-test-is-f-f8e5be28",
+   "durS": 2.74
   },
   {
    "role": "examiner",
-   "id": "you-drove-on-the-wrong-side-of-the-road-f4f30cec"
+   "id": "you-drove-on-the-wrong-side-of-the-road-f4f30cec",
+   "durS": 3.19
   },
   {
    "role": "examiner",
-   "id": "the-car-was-on-the-wrong-side-of-the-roa-47ab8c6b"
+   "id": "the-car-was-on-the-wrong-side-of-the-roa-47ab8c6b",
+   "durS": 3.41
   },
   {
    "role": "instructor",
-   "id": "down-the-road-onto-the-pan-through-the-l-4de29203"
+   "id": "down-the-road-onto-the-pan-through-the-l-4de29203",
+   "durS": 3.88
   },
   {
    "role": "instructor",
-   "id": "onto-the-pan-through-the-line-about-thir-613615f9"
+   "id": "onto-the-pan-through-the-line-about-thir-613615f9",
+   "durS": 3.66
   },
   {
    "role": "instructor",
-   "id": "now-the-slide-round-the-pan-turn-in-then-7f776b2e"
+   "id": "now-the-slide-round-the-pan-turn-in-then-7f776b2e",
+   "durS": 3.71
   },
   {
    "role": "instructor",
-   "id": "slide-time-round-the-pan-steer-in-and-st-d2713874"
+   "id": "slide-time-round-the-pan-steer-in-and-st-d2713874",
+   "durS": 4.39
   },
   {
    "role": "instructor",
-   "id": "bring-it-up-to-about-twenty-five-miles-a-41307469"
+   "id": "bring-it-up-to-about-twenty-five-miles-a-41307469",
+   "durS": 4.62
   },
   {
    "role": "instructor",
-   "id": "get-up-to-about-twenty-five-miles-an-hou-f1004915"
+   "id": "get-up-to-about-twenty-five-miles-an-hou-f1004915",
+   "durS": 4.43
   },
   {
    "role": "instructor",
-   "id": "steady-round-the-cones-then-gas-to-let-t-65560c75"
+   "id": "steady-round-the-cones-then-gas-to-let-t-65560c75",
+   "durS": 3.83
   },
   {
    "role": "instructor",
-   "id": "go-round-the-cones-steadily-then-more-ga-e0a266da"
+   "id": "go-round-the-cones-steadily-then-more-ga-e0a266da",
+   "durS": 4.47
   },
   {
    "role": "instructor",
-   "id": "dark-and-wet-lights-on-first-then-follow-d104fe45"
+   "id": "dark-and-wet-lights-on-first-then-follow-d104fe45",
+   "durS": 4.24
   },
   {
    "role": "instructor",
-   "id": "it-is-dark-and-wet-lights-first-then-the-b8b1539e"
+   "id": "it-is-dark-and-wet-lights-first-then-the-b8b1539e",
+   "durS": 3.8
   },
   {
    "role": "instructor",
-   "id": "caught-it-you-steered-with-the-slide-and-5e0219fc"
+   "id": "caught-it-you-steered-with-the-slide-and-5e0219fc",
+   "durS": 3.18
   },
   {
    "role": "instructor",
-   "id": "good-catch-ease-the-gas-steer-with-the-s-917d60bd"
+   "id": "good-catch-ease-the-gas-steer-with-the-s-917d60bd",
+   "durS": 4.29
   },
   {
    "role": "instructor",
-   "id": "now-the-stop-up-the-road-turn-round-then-4cde0f3c"
+   "id": "now-the-stop-up-the-road-turn-round-then-4cde0f3c",
+   "durS": 4.7
   },
   {
    "role": "instructor",
-   "id": "the-stop-next-up-the-road-turn-round-the-81656686"
+   "id": "the-stop-next-up-the-road-turn-round-the-81656686",
+   "durS": 5.27
   },
   {
    "role": "instructor",
-   "id": "too-slow-through-the-line-go-round-and-k-217edc4b"
+   "id": "too-slow-through-the-line-go-round-and-k-217edc4b",
+   "durS": 5.38
   },
   {
    "role": "instructor",
-   "id": "round-again-gas-down-all-the-way-to-the-be4c4590"
+   "id": "round-again-gas-down-all-the-way-to-the-be4c4590",
+   "durS": 3.65
   },
   {
    "role": "instructor",
-   "id": "brake-now-firm-and-steer-round-the-cone-4892c5fa"
+   "id": "brake-now-firm-and-steer-round-the-cone-4892c5fa",
+   "durS": 2.74
   },
   {
    "role": "instructor",
-   "id": "brake-now-firmly-then-steer-round-it-4c603ff6"
+   "id": "brake-now-firmly-then-steer-round-it-4c603ff6",
+   "durS": 2.89
   },
   {
    "role": "instructor",
-   "id": "stopped-and-steered-if-the-wheels-lock-l-f53faf4e"
+   "id": "stopped-and-steered-if-the-wheels-lock-l-f53faf4e",
+   "durS": 3.98
   },
   {
    "role": "instructor",
-   "id": "good-stop-wheels-locked-brake-up-a-littl-8608e5ca"
+   "id": "good-stop-wheels-locked-brake-up-a-littl-8608e5ca",
+   "durS": 4.22
   },
   {
    "role": "instructor",
-   "id": "stopped-next-time-let-the-brake-up-a-lit-0d8fdecf"
+   "id": "stopped-next-time-let-the-brake-up-a-lit-0d8fdecf",
+   "durS": 4.42
   },
   {
    "role": "instructor",
-   "id": "you-stopped-now-try-it-with-less-brake-b-c348b155"
+   "id": "you-stopped-now-try-it-with-less-brake-b-c348b155",
+   "durS": 4.6
   },
   {
    "role": "instructor",
-   "id": "you-spun-off-the-gas-sooner-and-steer-wh-4d251dfc"
+   "id": "you-spun-off-the-gas-sooner-and-steer-wh-4d251dfc",
+   "durS": 4.64
   },
   {
    "role": "instructor",
-   "id": "you-spun-round-as-the-back-steps-out-eas-d79757fe"
+   "id": "you-spun-round-as-the-back-steps-out-eas-d79757fe",
+   "durS": 5.23
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-not-caught-ease-the-gas-st-18d79e9e"
+   "id": "the-slide-was-not-caught-ease-the-gas-st-18d79e9e",
+   "durS": 4.84
   },
   {
    "role": "instructor",
-   "id": "you-did-not-catch-the-slide-ease-the-gas-0735c470"
+   "id": "you-did-not-catch-the-slide-ease-the-gas-0735c470",
+   "durS": 4.75
   },
   {
    "role": "instructor",
-   "id": "the-brake-came-too-late-press-it-the-mom-e77de9c4"
+   "id": "the-brake-came-too-late-press-it-the-mom-e77de9c4",
+   "durS": 4.34
   },
   {
    "role": "instructor",
-   "id": "too-late-on-the-brake-have-it-ready-befo-96467ca0"
+   "id": "too-late-on-the-brake-have-it-ready-befo-96467ca0",
+   "durS": 4.17
   },
   {
    "role": "instructor",
-   "id": "you-hit-a-cone-brake-firmly-then-let-it-8b4d17ce"
+   "id": "you-hit-a-cone-brake-firmly-then-let-it-8b4d17ce",
+   "durS": 4.78
   },
   {
    "role": "instructor",
-   "id": "you-hit-the-cone-brake-first-ease-it-the-7b10428d"
+   "id": "you-hit-the-cone-brake-first-ease-it-the-7b10428d",
+   "durS": 4.72
   },
   {
    "role": "instructor",
-   "id": "more-gas-first-then-pull-the-handbrake-08f84e5e"
+   "id": "more-gas-first-then-pull-the-handbrake-08f84e5e",
+   "durS": 2.37
   },
   {
    "role": "instructor",
-   "id": "too-slow-to-turn-gas-then-pull-7581b811"
+   "id": "too-slow-to-turn-gas-then-pull-7581b811",
+   "durS": 2.73
   },
   {
    "role": "instructor",
-   "id": "you-spun-too-far-steer-the-other-way-whe-bc741585"
+   "id": "you-spun-too-far-steer-the-other-way-whe-bc741585",
+   "durS": 4.76
   },
   {
    "role": "instructor",
-   "id": "too-far-round-as-the-nose-points-back-st-6181f258"
+   "id": "too-far-round-as-the-nose-points-back-st-6181f258",
+   "durS": 4.91
   },
   {
    "role": "instructor",
-   "id": "you-did-not-get-round-more-speed-and-kee-2f0aabaa"
+   "id": "you-did-not-get-round-more-speed-and-kee-2f0aabaa",
+   "durS": 5.42
   },
   {
    "role": "instructor",
-   "id": "not-far-enough-round-go-in-quicker-hold-bb19b685"
+   "id": "not-far-enough-round-go-in-quicker-hold-bb19b685",
+   "durS": 4.37
   },
   {
    "role": "instructor",
-   "id": "there-it-is-the-handbrake-locks-the-rear-f4eca1c3"
+   "id": "there-it-is-the-handbrake-locks-the-rear-f4eca1c3",
+   "durS": 5.0
   },
   {
    "role": "instructor",
-   "id": "that-is-the-turn-the-handbrake-locks-the-99f0c40f"
+   "id": "that-is-the-turn-the-handbrake-locks-the-99f0c40f",
+   "durS": 5.15
   },
   {
    "role": "instructor",
-   "id": "turn-in-and-stab-the-gas-let-it-slide-50432a3b"
+   "id": "turn-in-and-stab-the-gas-let-it-slide-50432a3b",
+   "durS": 2.73
   },
   {
    "role": "instructor",
-   "id": "steer-in-then-more-gas-until-the-back-sl-f1ef2360"
+   "id": "steer-in-then-more-gas-until-the-back-sl-f1ef2360",
+   "durS": 2.68
   },
   {
    "role": "instructor",
-   "id": "that-s-it-keep-the-gas-just-there-7adb00b0"
+   "id": "that-s-it-keep-the-gas-just-there-7adb00b0",
+   "durS": 2.53
   },
   {
    "role": "instructor",
-   "id": "lovely-same-gas-same-steering-3af776de"
+   "id": "lovely-same-gas-same-steering-3af776de",
+   "durS": 2.97
   },
   {
    "role": "instructor",
-   "id": "too-far-ease-the-gas-steer-the-way-the-b-a79efdeb"
+   "id": "too-far-ease-the-gas-steer-the-way-the-b-a79efdeb",
+   "durS": 3.36
   },
   {
    "role": "instructor",
-   "id": "ease-the-gas-steer-with-the-slide-9d241420"
+   "id": "ease-the-gas-steer-with-the-slide-9d241420",
+   "durS": 2.79
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-not-long-enough-gas-back-o-0e1d5484"
+   "id": "the-slide-was-not-long-enough-gas-back-o-0e1d5484",
+   "durS": 4.64
   },
   {
    "role": "instructor",
-   "id": "too-short-a-slide-when-it-fades-give-it-30d69549"
+   "id": "too-short-a-slide-when-it-fades-give-it-30d69549",
+   "durS": 4.47
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-ease-the-gas-when-yo-8c7df70f"
+   "id": "too-many-cones-down-ease-the-gas-when-yo-8c7df70f",
+   "durS": 4.55
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-ease-the-gas-when-it-drif-8db5586c"
+   "id": "too-many-cones-ease-the-gas-when-it-drif-8db5586c",
+   "durS": 4.33
   },
   {
    "role": "instructor",
-   "id": "that-s-a-drift-you-held-it-4da874af"
+   "id": "that-s-a-drift-you-held-it-4da874af",
+   "durS": 2.39
   },
   {
    "role": "instructor",
-   "id": "you-held-it-that-is-a-drift-ca5ec57d"
+   "id": "you-held-it-that-is-a-drift-ca5ec57d",
+   "durS": 2.36
   },
   {
    "role": "instructor",
-   "id": "lights-tap-lights-ad2b5f9a"
+   "id": "lights-tap-lights-ad2b5f9a",
+   "durS": 0.94
   },
   {
    "role": "instructor",
-   "id": "lights-on-tap-lights-7aaa9255"
+   "id": "lights-on-tap-lights-7aaa9255",
+   "durS": 0.92
   },
   {
    "role": "instructor",
-   "id": "your-lights-tap-lights-2f1a007f"
+   "id": "your-lights-tap-lights-2f1a007f",
+   "durS": 1.11
   },
   {
    "role": "instructor",
-   "id": "you-can-only-stop-inside-your-lights-off-3b5cc2c9"
+   "id": "you-can-only-stop-inside-your-lights-off-3b5cc2c9",
+   "durS": 3.17
   },
   {
    "role": "instructor",
-   "id": "off-the-gas-now-you-must-stop-inside-you-aadf0b58"
+   "id": "off-the-gas-now-you-must-stop-inside-you-aadf0b58",
+   "durS": 3.35
   },
   {
    "role": "instructor",
-   "id": "dark-parked-car-ahead-on-the-left-brake-45b40a89"
+   "id": "dark-parked-car-ahead-on-the-left-brake-45b40a89",
+   "durS": 3.92
   },
   {
    "role": "instructor",
-   "id": "brake-parked-car-on-the-left-no-lights-s-8fb99705"
+   "id": "brake-parked-car-on-the-left-no-lights-s-8fb99705",
+   "durS": 4.43
   },
   {
    "role": "instructor",
-   "id": "stopped-in-your-lights-that-s-the-rule-4a5a5d0b"
+   "id": "stopped-in-your-lights-that-s-the-rule-4a5a5d0b",
+   "durS": 2.67
   },
   {
    "role": "instructor",
-   "id": "you-stopped-in-your-lights-spot-on-1951e68b"
+   "id": "you-stopped-in-your-lights-spot-on-1951e68b",
+   "durS": 2.79
   },
   {
    "role": "instructor",
-   "id": "your-lights-were-off-lights-on-before-yo-c6aeaaec"
+   "id": "your-lights-were-off-lights-on-before-yo-c6aeaaec",
+   "durS": 3.94
   },
   {
    "role": "instructor",
-   "id": "no-lights-put-them-on-first-then-the-gas-1220dfa2"
+   "id": "no-lights-put-them-on-first-then-the-gas-1220dfa2",
+   "durS": 4.26
   },
   {
    "role": "instructor",
-   "id": "too-fast-for-your-lights-off-the-gas-ear-4acfeb49"
+   "id": "too-fast-for-your-lights-off-the-gas-ear-4acfeb49",
+   "durS": 4.61
   },
   {
    "role": "instructor",
-   "id": "too-fast-to-stop-in-your-lights-ease-off-5cd494b4"
+   "id": "too-fast-to-stop-in-your-lights-ease-off-5cd494b4",
+   "durS": 4.04
   },
   {
    "role": "instructor",
-   "id": "you-drove-past-the-parked-car-brake-as-s-dd7c0617"
+   "id": "you-drove-past-the-parked-car-brake-as-s-dd7c0617",
+   "durS": 4.29
   },
   {
    "role": "instructor",
-   "id": "past-the-parked-car-stop-behind-it-brake-a7eb4a33"
+   "id": "past-the-parked-car-stop-behind-it-brake-a7eb4a33",
+   "durS": 4.64
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-off-the-gas-sooner-so-162640d6"
+   "id": "you-hit-something-off-the-gas-sooner-so-162640d6",
+   "durS": 4.5
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-slow-down-before-the-t-f4310dd2"
+   "id": "you-hit-something-slow-down-before-the-t-f4310dd2",
+   "durS": 4.3
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-stay-on-the-pan-and-br-ce16a1a1"
+   "id": "you-hit-something-stay-on-the-pan-and-br-ce16a1a1",
+   "durS": 5.12
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-smaller-stabs-of-gas-a-3f3ecb43"
+   "id": "you-hit-something-smaller-stabs-of-gas-a-3f3ecb43",
+   "durS": 4.41
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-leave-more-room-before-4224a899"
+   "id": "you-hit-something-leave-more-room-before-4224a899",
+   "durS": 3.94
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-pull-earlier-where-the-c5fccfae"
+   "id": "you-hit-something-pull-earlier-where-the-c5fccfae",
+   "durS": 4.07
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-ease-the-gas-when-it-r-a258664c"
+   "id": "you-hit-something-ease-the-gas-when-it-r-a258664c",
+   "durS": 4.72
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-ease-the-gas-and-stay-e4f467d9"
+   "id": "you-hit-something-ease-the-gas-and-stay-e4f467d9",
+   "durS": 4.4
   },
   {
    "role": "instructor",
-   "id": "this-takes-a-few-goes-take-a-breath-8a090ac0"
+   "id": "this-takes-a-few-goes-take-a-breath-8a090ac0",
+   "durS": 2.58
   },
   {
    "role": "instructor",
-   "id": "it-takes-practice-take-a-breath-acb485c3"
+   "id": "it-takes-practice-take-a-breath-acb485c3",
+   "durS": 2.52
   },
   {
    "role": "instructor",
-   "id": "you-used-reset-take-your-time-no-reset-a-86f460cf"
+   "id": "you-used-reset-take-your-time-no-reset-a-86f460cf",
+   "durS": 3.86
   },
   {
    "role": "instructor",
-   "id": "you-used-reset-that-ends-it-try-without-6b3bb521"
+   "id": "you-used-reset-that-ends-it-try-without-6b3bb521",
+   "durS": 4.5
   },
   {
    "role": "instructor",
-   "id": "flat-out-to-the-white-line-40-mph-then-b-28df0073"
+   "id": "flat-out-to-the-white-line-40-mph-then-b-28df0073",
+   "durS": 4.18
   },
   {
    "role": "instructor",
-   "id": "gas-right-down-to-the-white-line-40-mph-165346b5"
+   "id": "gas-right-down-to-the-white-line-40-mph-165346b5",
+   "durS": 4.64
   },
   {
    "role": "instructor",
-   "id": "40-mph-at-the-white-line-then-brake-hard-54d2c0eb"
+   "id": "40-mph-at-the-white-line-then-brake-hard-54d2c0eb",
+   "durS": 4.65
   },
   {
    "role": "instructor",
-   "id": "keep-the-gas-down-to-the-line-you-need-4-8a34ffee"
+   "id": "keep-the-gas-down-to-the-line-you-need-4-8a34ffee",
+   "durS": 3.68
   },
   {
    "role": "instructor",
-   "id": "more-gas-40-mph-at-the-line-2bd6f61e"
+   "id": "more-gas-40-mph-at-the-line-2bd6f61e",
+   "durS": 3.1
   },
   {
    "role": "instructor",
-   "id": "off-the-brake-wait-for-the-white-line-66d60ccc"
+   "id": "off-the-brake-wait-for-the-white-line-66d60ccc",
+   "durS": 2.62
   },
   {
    "role": "instructor",
-   "id": "not-yet-brake-after-the-white-line-ec9e3afd"
+   "id": "not-yet-brake-after-the-white-line-ec9e3afd",
+   "durS": 2.67
   },
   {
    "role": "instructor",
-   "id": "brake-now-hard-then-ease-it-and-steer-ro-2fa03403"
+   "id": "brake-now-hard-then-ease-it-and-steer-ro-2fa03403",
+   "durS": 3.63
   },
   {
    "role": "instructor",
-   "id": "brake-now-then-ease-the-brake-and-steer-8d8cbafd"
+   "id": "brake-now-then-ease-the-brake-and-steer-8d8cbafd",
+   "durS": 3.48
   },
   {
    "role": "instructor",
-   "id": "stopped-straight-and-short-of-the-barrie-8980a7ea"
+   "id": "stopped-straight-and-short-of-the-barrie-8980a7ea",
+   "durS": 3.74
   },
   {
    "role": "instructor",
-   "id": "stopped-short-of-the-barrier-i-can-open-f5305872"
+   "id": "stopped-short-of-the-barrier-i-can-open-f5305872",
+   "durS": 4.36
   },
   {
    "role": "instructor",
-   "id": "build-speed-round-the-pan-steer-in-then-9887e35e"
+   "id": "build-speed-round-the-pan-steer-in-then-9887e35e",
+   "durS": 4.12
   },
   {
    "role": "instructor",
-   "id": "go-round-the-pan-turn-in-stab-the-gas-th-e4120fca"
+   "id": "go-round-the-pan-turn-in-stab-the-gas-th-e4120fca",
+   "durS": 5.78
   },
   {
    "role": "instructor",
-   "id": "steer-in-then-stab-the-gas-get-the-back-146c10ba"
+   "id": "steer-in-then-stab-the-gas-get-the-back-146c10ba",
+   "durS": 3.12
   },
   {
    "role": "instructor",
-   "id": "more-speed-turn-in-full-gas-it-is-not-my-7679adfb"
+   "id": "more-speed-turn-in-full-gas-it-is-not-my-7679adfb",
+   "durS": 3.67
   },
   {
    "role": "instructor",
-   "id": "off-the-gas-steer-with-the-slide-8e10eb47"
+   "id": "off-the-gas-steer-with-the-slide-8e10eb47",
+   "durS": 2.58
   },
   {
    "role": "instructor",
-   "id": "catch-it-gas-off-steer-with-the-slide-4e452eba"
+   "id": "catch-it-gas-off-steer-with-the-slide-4e452eba",
+   "durS": 2.73
   },
   {
    "role": "instructor",
-   "id": "too-far-round-off-the-gas-steer-with-the-72da652a"
+   "id": "too-far-round-off-the-gas-steer-with-the-72da652a",
+   "durS": 3.3
   },
   {
    "role": "instructor",
-   "id": "let-go-of-the-gas-steer-with-the-slide-5ed93b12"
+   "id": "let-go-of-the-gas-steer-with-the-slide-5ed93b12",
+   "durS": 2.69
   },
   {
    "role": "instructor",
-   "id": "caught-it-one-more-064a1afd"
+   "id": "caught-it-one-more-064a1afd",
+   "durS": 2.04
   },
   {
    "role": "instructor",
-   "id": "good-catch-one-more-761d9786"
+   "id": "good-catch-one-more-761d9786",
+   "durS": 2.15
   },
   {
    "role": "instructor",
-   "id": "caught-it-i-did-not-even-spill-one-more-9e969f72"
+   "id": "caught-it-i-did-not-even-spill-one-more-9e969f72",
+   "durS": 3.62
   },
   {
    "role": "instructor",
-   "id": "a-wet-stop-and-two-catches-that-is-skid-3ebdf38d"
+   "id": "a-wet-stop-and-two-catches-that-is-skid-3ebdf38d",
+   "durS": 3.39
   },
   {
    "role": "instructor",
-   "id": "two-slides-caught-not-a-drop-of-tea-spil-fd0f83ed"
+   "id": "two-slides-caught-not-a-drop-of-tea-spil-fd0f83ed",
+   "durS": 4.09
   },
   {
    "role": "instructor",
-   "id": "in-the-gate-spin-round-back-out-left-fir-f4efb4bb"
+   "id": "in-the-gate-spin-round-back-out-left-fir-f4efb4bb",
+   "durS": 3.55
   },
   {
    "role": "instructor",
-   "id": "in-spin-out-left-first-then-right-you-fo-e0feb61f"
+   "id": "in-spin-out-left-first-then-right-you-fo-e0feb61f",
+   "durS": 4.7
   },
   {
    "role": "instructor",
-   "id": "more-gas-into-the-gate-about-25-mph-1f103738"
+   "id": "more-gas-into-the-gate-about-25-mph-1f103738",
+   "durS": 3.83
   },
   {
    "role": "instructor",
-   "id": "too-slow-to-spin-it-gas-up-to-about-25-m-b01b2efa"
+   "id": "too-slow-to-spin-it-gas-up-to-about-25-m-b01b2efa",
+   "durS": 3.9
   },
   {
    "role": "instructor",
-   "id": "now-steer-left-and-pull-the-handbrake-1c277088"
+   "id": "now-steer-left-and-pull-the-handbrake-1c277088",
+   "durS": 2.91
   },
   {
    "role": "instructor",
-   "id": "now-hard-left-then-handbrake-540f7f9c"
+   "id": "now-hard-left-then-handbrake-540f7f9c",
+   "durS": 2.5
   },
   {
    "role": "instructor",
-   "id": "now-steer-right-and-pull-the-handbrake-8ebbc173"
+   "id": "now-steer-right-and-pull-the-handbrake-8ebbc173",
+   "durS": 3.02
   },
   {
    "role": "instructor",
-   "id": "now-hard-right-then-handbrake-ddeb48b1"
+   "id": "now-hard-right-then-handbrake-ddeb48b1",
+   "durS": 2.69
   },
   {
    "role": "instructor",
-   "id": "let-go-gas-on-keep-steering-until-you-se-1558e1b0"
+   "id": "let-go-gas-on-keep-steering-until-you-se-1558e1b0",
+   "durS": 3.38
   },
   {
    "role": "instructor",
-   "id": "handbrake-off-gas-hold-the-steering-roun-c1db3e73"
+   "id": "handbrake-off-gas-hold-the-steering-roun-c1db3e73",
+   "durS": 3.62
   },
   {
    "role": "instructor",
-   "id": "straighten-up-aim-for-the-gate-gas-39a90792"
+   "id": "straighten-up-aim-for-the-gate-gas-39a90792",
+   "durS": 2.72
   },
   {
    "role": "instructor",
-   "id": "nose-at-the-gate-then-gas-out-you-go-a7330f3a"
+   "id": "nose-at-the-gate-then-gas-out-you-go-a7330f3a",
+   "durS": 2.95
   },
   {
    "role": "instructor",
-   "id": "that-is-one-turn-round-and-back-in-for-t-63cd1e7e"
+   "id": "that-is-one-turn-round-and-back-in-for-t-63cd1e7e",
+   "durS": 2.85
   },
   {
    "role": "instructor",
-   "id": "one-done-my-neck-enjoyed-that-turn-round-c7a70071"
+   "id": "one-done-my-neck-enjoyed-that-turn-round-c7a70071",
+   "durS": 4.85
   },
   {
    "role": "instructor",
-   "id": "ten-seconds-left-afa0e74c"
+   "id": "ten-seconds-left-afa0e74c",
+   "durS": 1.29
   },
   {
    "role": "instructor",
-   "id": "ten-seconds-left-no-rush-well-a-bit-f02a9177"
+   "id": "ten-seconds-left-no-rush-well-a-bit-f02a9177",
+   "durS": 3.56
   },
   {
    "role": "instructor",
-   "id": "left-and-right-out-the-same-gate-that-is-e62744fc"
+   "id": "left-and-right-out-the-same-gate-that-is-e62744fc",
+   "durS": 3.9
   },
   {
    "role": "instructor",
-   "id": "left-right-same-gate-handbrake-turns-don-7bc386af"
+   "id": "left-right-same-gate-handbrake-turns-don-7bc386af",
+   "durS": 5.13
   },
   {
    "role": "instructor",
-   "id": "sideways-round-the-island-speed-first-tu-7b7e352d"
+   "id": "sideways-round-the-island-speed-first-tu-7b7e352d",
+   "durS": 3.92
   },
   {
    "role": "instructor",
-   "id": "round-the-island-like-a-fast-crab-speed-3a47fed4"
+   "id": "round-the-island-like-a-fast-crab-speed-3a47fed4",
+   "durS": 4.18
   },
   {
    "role": "instructor",
-   "id": "squeeze-the-gas-build-speed-round-the-is-8808c3fe"
+   "id": "squeeze-the-gas-build-speed-round-the-is-8808c3fe",
+   "durS": 3.35
   },
   {
    "role": "instructor",
-   "id": "more-speed-first-round-the-island-gas-on-c1244bbd"
+   "id": "more-speed-first-round-the-island-gas-on-c1244bbd",
+   "durS": 4.22
   },
   {
    "role": "instructor",
-   "id": "now-steer-in-and-full-gas-get-the-back-o-093e2e3e"
+   "id": "now-steer-in-and-full-gas-get-the-back-o-093e2e3e",
+   "durS": 3.3
   },
   {
    "role": "instructor",
-   "id": "fast-enough-turn-in-hard-and-stab-the-ga-ee470a65"
+   "id": "fast-enough-turn-in-hard-and-stab-the-ga-ee470a65",
+   "durS": 2.84
   },
   {
    "role": "instructor",
-   "id": "keep-the-gas-on-steer-the-way-the-back-s-d7f72d74"
+   "id": "keep-the-gas-on-steer-the-way-the-back-s-d7f72d74",
+   "durS": 2.87
   },
   {
    "role": "instructor",
-   "id": "steer-with-the-slide-stay-on-the-gas-73c17698"
+   "id": "steer-with-the-slide-stay-on-the-gas-73c17698",
+   "durS": 2.7
   },
   {
    "role": "instructor",
-   "id": "running-wide-lift-and-steer-in-to-the-is-eab1791e"
+   "id": "running-wide-lift-and-steer-in-to-the-is-eab1791e",
+   "durS": 3.23
   },
   {
    "role": "instructor",
-   "id": "too-wide-ease-the-gas-steer-in-to-the-is-e1bbe745"
+   "id": "too-wide-ease-the-gas-steer-in-to-the-is-e1bbe745",
+   "durS": 3.11
   },
   {
    "role": "instructor",
-   "id": "too-far-round-ease-the-gas-steer-with-th-7b7f0a27"
+   "id": "too-far-round-ease-the-gas-steer-with-th-7b7f0a27",
+   "durS": 3.29
   },
   {
    "role": "instructor",
-   "id": "ease-the-gas-steer-the-way-the-back-slid-45c840e2"
+   "id": "ease-the-gas-steer-the-way-the-back-slid-45c840e2",
+   "durS": 3.06
   },
   {
    "role": "instructor",
-   "id": "gas-gas-do-not-let-it-straighten-c448cd18"
+   "id": "gas-gas-do-not-let-it-straighten-c448cd18",
+   "durS": 2.87
   },
   {
    "role": "instructor",
-   "id": "more-gas-now-keep-it-sliding-f7f44175"
+   "id": "more-gas-now-keep-it-sliding-f7f44175",
+   "durS": 2.55
   },
   {
    "role": "instructor",
-   "id": "more-gas-it-is-going-sensible-on-us-41a7f002"
+   "id": "more-gas-it-is-going-sensible-on-us-41a7f002",
+   "durS": 3.03
   },
   {
    "role": "instructor",
-   "id": "half-way-round-same-gas-d70c192c"
+   "id": "half-way-round-same-gas-d70c192c",
+   "durS": 2.48
   },
   {
    "role": "instructor",
-   "id": "half-way-keep-it-sideways-9c98b312"
+   "id": "half-way-keep-it-sideways-9c98b312",
+   "durS": 2.53
   },
   {
    "role": "instructor",
-   "id": "half-way-same-gas-i-am-getting-dizzy-90093ba5"
+   "id": "half-way-same-gas-i-am-getting-dizzy-90093ba5",
+   "durS": 3.65
   },
   {
    "role": "instructor",
-   "id": "sideways-round-the-island-that-is-drift-b22615d9"
+   "id": "sideways-round-the-island-that-is-drift-b22615d9",
+   "durS": 3.31
   },
   {
    "role": "instructor",
-   "id": "all-round-the-island-sideways-drift-cont-77979384"
+   "id": "all-round-the-island-sideways-drift-cont-77979384",
+   "durS": 4.97
   },
   {
    "role": "instructor",
-   "id": "lights-on-one-timed-lap-then-stop-in-the-08008289"
+   "id": "lights-on-one-timed-lap-then-stop-in-the-08008289",
+   "durS": 3.23
   },
   {
    "role": "instructor",
-   "id": "lights-on-one-timed-lap-stop-in-the-box-dd487dcf"
+   "id": "lights-on-one-timed-lap-stop-in-the-box-dd487dcf",
+   "durS": 4.65
   },
   {
    "role": "instructor",
-   "id": "lights-first-tap-lights-17f973bc"
+   "id": "lights-first-tap-lights-17f973bc",
+   "durS": 1.12
   },
   {
    "role": "instructor",
-   "id": "lights-on-first-tap-lights-d26b5337"
+   "id": "lights-on-first-tap-lights-d26b5337",
+   "durS": 1.22
   },
   {
    "role": "instructor",
-   "id": "start-with-your-lights-tap-lights-5efe3b35"
+   "id": "start-with-your-lights-tap-lights-5efe3b35",
+   "durS": 1.34
   },
   {
    "role": "instructor",
-   "id": "left-onto-park-street-brake-first-then-w-cbf8b5be"
+   "id": "left-onto-park-street-brake-first-then-w-cbf8b5be",
+   "durS": 3.6
   },
   {
    "role": "instructor",
-   "id": "turn-left-onto-park-street-brake-before-45783064"
+   "id": "turn-left-onto-park-street-brake-before-45783064",
+   "durS": 4.2
   },
   {
    "role": "instructor",
-   "id": "left-at-the-end-then-on-to-the-roundabou-e1d17990"
+   "id": "left-at-the-end-then-on-to-the-roundabou-e1d17990",
+   "durS": 2.14
   },
   {
    "role": "instructor",
-   "id": "at-the-end-go-left-the-roundabout-is-nex-31f302f0"
+   "id": "at-the-end-go-left-the-roundabout-is-nex-31f302f0",
+   "durS": 3.19
   },
   {
    "role": "instructor",
-   "id": "at-the-roundabout-take-the-first-exit-96fa0fc4"
+   "id": "at-the-roundabout-take-the-first-exit-96fa0fc4",
+   "durS": 2.17
   },
   {
    "role": "instructor",
-   "id": "first-exit-at-the-roundabout-210f2d5a"
+   "id": "first-exit-at-the-roundabout-210f2d5a",
+   "durS": 1.99
   },
   {
    "role": "instructor",
-   "id": "straight-on-along-the-road-up-the-hill-1ada163d"
+   "id": "straight-on-along-the-road-up-the-hill-1ada163d",
+   "durS": 2.24
   },
   {
    "role": "instructor",
-   "id": "carry-straight-on-up-the-hill-d5f415d6"
+   "id": "carry-straight-on-up-the-hill-d5f415d6",
+   "durS": 2.14
   },
   {
    "role": "instructor",
-   "id": "at-the-roundabout-take-the-first-exit-do-2ad9f25d"
+   "id": "at-the-roundabout-take-the-first-exit-do-2ad9f25d",
+   "durS": 2.86
   },
   {
    "role": "instructor",
-   "id": "first-exit-at-the-roundabout-then-down-t-f0646792"
+   "id": "first-exit-at-the-roundabout-then-down-t-f0646792",
+   "durS": 2.8
   },
   {
    "role": "instructor",
-   "id": "stop-in-the-box-on-the-left-brake-gently-4a06dbac"
+   "id": "stop-in-the-box-on-the-left-brake-gently-4a06dbac",
+   "durS": 3.36
   },
   {
    "role": "instructor",
-   "id": "the-box-is-on-the-left-brake-early-and-s-c12fee35"
+   "id": "the-box-is-on-the-left-brake-early-and-s-c12fee35",
+   "durS": 3.01
   },
   {
    "role": "instructor",
-   "id": "twenty-seconds-left-keep-it-moving-aa6a8c22"
+   "id": "twenty-seconds-left-keep-it-moving-aa6a8c22",
+   "durS": 2.65
   },
   {
    "role": "instructor",
-   "id": "twenty-seconds-left-keep-it-moving-my-di-6a5b6cc1"
+   "id": "twenty-seconds-left-keep-it-moving-my-di-6a5b6cc1",
+   "durS": 3.92
   },
   {
    "role": "instructor",
-   "id": "in-the-box-in-time-in-the-dark-and-wet-t-f8609857"
+   "id": "in-the-box-in-time-in-the-dark-and-wet-t-f8609857",
+   "durS": 3.88
   },
   {
    "role": "instructor",
-   "id": "dark-wet-in-time-in-the-box-night-drivin-0603d574"
+   "id": "dark-wet-in-time-in-the-box-night-drivin-0603d574",
+   "durS": 5.72
   },
   {
    "role": "instructor",
-   "id": "you-braked-before-the-line-keep-the-gas-2d6e73ea"
+   "id": "you-braked-before-the-line-keep-the-gas-2d6e73ea",
+   "durS": 4.54
   },
   {
    "role": "instructor",
-   "id": "you-braked-before-the-line-after-it-plea-fe691c17"
+   "id": "you-braked-before-the-line-after-it-plea-fe691c17",
+   "durS": 4.73
   },
   {
    "role": "instructor",
-   "id": "too-slow-at-the-line-gas-right-down-from-0f218aba"
+   "id": "too-slow-at-the-line-gas-right-down-from-0f218aba",
+   "durS": 5.27
   },
   {
    "role": "instructor",
-   "id": "too-slow-at-the-line-gas-flat-up-to-40-m-1e89338f"
+   "id": "too-slow-at-the-line-gas-flat-up-to-40-m-1e89338f",
+   "durS": 6.01
   },
   {
    "role": "instructor",
-   "id": "the-brake-came-too-late-you-have-one-sec-17bea72e"
+   "id": "the-brake-came-too-late-you-have-one-sec-17bea72e",
+   "durS": 5.0
   },
   {
    "role": "instructor",
-   "id": "the-brake-came-too-late-one-second-after-70b2cb1b"
+   "id": "the-brake-came-too-late-one-second-after-70b2cb1b",
+   "durS": 5.9
   },
   {
    "role": "instructor",
-   "id": "you-hit-the-cone-brake-first-then-ease-t-bcfa54d6"
+   "id": "you-hit-the-cone-brake-first-then-ease-t-bcfa54d6",
+   "durS": 4.02
   },
   {
    "role": "instructor",
-   "id": "you-hit-the-cone-ease-the-brake-sooner-t-4ecf1a22"
+   "id": "you-hit-the-cone-ease-the-brake-sooner-t-4ecf1a22",
+   "durS": 4.49
   },
   {
    "role": "instructor",
-   "id": "you-went-past-the-barrier-brake-harder-s-e3b81a74"
+   "id": "you-went-past-the-barrier-brake-harder-s-e3b81a74",
+   "durS": 3.44
   },
   {
    "role": "instructor",
-   "id": "you-went-past-the-barrier-full-brake-at-4af5bc70"
+   "id": "you-went-past-the-barrier-full-brake-at-4af5bc70",
+   "durS": 4.76
   },
   {
    "role": "instructor",
-   "id": "you-spun-as-the-back-comes-round-off-the-927a0b79"
+   "id": "you-spun-as-the-back-comes-round-off-the-927a0b79",
+   "durS": 4.04
   },
   {
    "role": "instructor",
-   "id": "you-spun-lift-sooner-steer-with-the-slid-6e69fc63"
+   "id": "you-spun-lift-sooner-steer-with-the-slid-6e69fc63",
+   "durS": 5.26
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-not-caught-six-seconds-is-9624dca6"
+   "id": "the-slide-was-not-caught-six-seconds-is-9624dca6",
+   "durS": 5.56
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-not-caught-in-six-seconds-50843d17"
+   "id": "the-slide-was-not-caught-in-six-seconds-50843d17",
+   "durS": 5.83
   },
   {
    "role": "instructor",
-   "id": "that-was-the-wrong-way-round-left-first-4597362a"
+   "id": "that-was-the-wrong-way-round-left-first-4597362a",
+   "durS": 3.32
   },
   {
    "role": "instructor",
-   "id": "wrong-way-round-left-first-then-right-th-14d50d29"
+   "id": "wrong-way-round-left-first-then-right-th-14d50d29",
+   "durS": 4.5
   },
   {
    "role": "instructor",
-   "id": "not-out-of-the-gate-in-twelve-seconds-pu-7e11cb13"
+   "id": "not-out-of-the-gate-in-twelve-seconds-pu-7e11cb13",
+   "durS": 4.7
   },
   {
    "role": "instructor",
-   "id": "not-out-of-the-gate-in-twelve-seconds-ga-ac10d8cd"
+   "id": "not-out-of-the-gate-in-twelve-seconds-ga-ac10d8cd",
+   "durS": 5.5
   },
   {
    "role": "instructor",
-   "id": "out-of-time-fifty-two-seconds-for-the-la-1565884d"
+   "id": "out-of-time-fifty-two-seconds-for-the-la-1565884d",
+   "durS": 4.88
   },
   {
    "role": "instructor",
-   "id": "out-of-time-fifty-two-seconds-for-the-la-c1989d06"
+   "id": "out-of-time-fifty-two-seconds-for-the-la-c1989d06",
+   "durS": 5.96
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-not-long-enough-three-seco-9ca1e09c"
+   "id": "the-slide-was-not-long-enough-three-seco-9ca1e09c",
+   "durS": 4.89
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-not-long-enough-three-seco-a0f72794"
+   "id": "the-slide-was-not-long-enough-three-seco-a0f72794",
+   "durS": 5.91
   },
   {
    "role": "instructor",
-   "id": "you-spun-ease-the-gas-as-the-back-comes-5508f858"
+   "id": "you-spun-ease-the-gas-as-the-back-comes-5508f858",
+   "durS": 4.26
   },
   {
    "role": "instructor",
-   "id": "you-spun-ease-the-gas-a-little-sooner-i-2a64bf90"
+   "id": "you-spun-ease-the-gas-a-little-sooner-i-2a64bf90",
+   "durS": 5.07
   },
   {
    "role": "instructor",
-   "id": "lights-off-too-long-they-must-be-on-with-be995e97"
+   "id": "lights-off-too-long-they-must-be-on-with-be995e97",
+   "durS": 5.2
   },
   {
    "role": "instructor",
-   "id": "lights-off-too-long-five-seconds-is-the-5c5334f4"
+   "id": "lights-off-too-long-five-seconds-is-the-5c5334f4",
+   "durS": 6.06
   },
   {
    "role": "instructor",
-   "id": "past-the-box-brake-earlier-it-is-wet-and-8f54124f"
+   "id": "past-the-box-brake-earlier-it-is-wet-and-8f54124f",
+   "durS": 4.77
   },
   {
    "role": "instructor",
-   "id": "past-the-box-brake-earlier-it-is-wet-the-ac051dca"
+   "id": "past-the-box-brake-earlier-it-is-wet-the-ac051dca",
+   "durS": 4.76
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-brake-earlier-before-y-42d6e3bf"
+   "id": "you-hit-something-brake-earlier-before-y-42d6e3bf",
+   "durS": 3.04
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-slow-down-first-then-s-ff9c5a89"
+   "id": "you-hit-something-slow-down-first-then-s-ff9c5a89",
+   "durS": 5.7
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-brake-sooner-it-was-no-f746a3fd"
+   "id": "you-hit-something-brake-sooner-it-was-no-f746a3fd",
+   "durS": 4.16
   },
   {
    "role": "instructor",
-   "id": "you-used-reset-take-your-time-no-reset-0025b633"
+   "id": "you-used-reset-take-your-time-no-reset-0025b633",
+   "durS": 2.94
   },
   {
    "role": "instructor",
-   "id": "you-used-reset-try-without-it-real-roads-ae542bcc"
+   "id": "you-used-reset-try-without-it-real-roads-ae542bcc",
+   "durS": 5.58
   },
   {
    "role": "instructor",
-   "id": "good-slide-now-let-go-of-the-gas-2884c7c9"
+   "id": "good-slide-now-let-go-of-the-gas-2884c7c9",
+   "durS": 2.61
   },
   {
    "role": "instructor",
-   "id": "lovely-slide-now-gas-off-while-we-are-st-00b5d075"
+   "id": "lovely-slide-now-gas-off-while-we-are-st-00b5d075",
+   "durS": 3.73
   },
   {
    "role": "instructor",
-   "id": "just-too-slow-a-bit-more-gas-then-pull-18f4e170"
+   "id": "just-too-slow-a-bit-more-gas-then-pull-18f4e170",
+   "durS": 2.97
   },
   {
    "role": "instructor",
-   "id": "nearly-fast-enough-more-gas-then-pull-a607817c"
+   "id": "nearly-fast-enough-more-gas-then-pull-a607817c",
+   "durS": 2.75
   },
   {
    "role": "instructor",
-   "id": "good-pull-now-let-go-and-gas-2f1976e2"
+   "id": "good-pull-now-let-go-and-gas-2f1976e2",
+   "durS": 2.92
   },
   {
    "role": "instructor",
-   "id": "good-spin-now-gas-before-we-send-a-postc-8f11ec03"
+   "id": "good-spin-now-gas-before-we-send-a-postc-8f11ec03",
+   "durS": 3.4
   },
   {
    "role": "instructor",
-   "id": "good-pull-now-steer-hard-and-keep-it-the-a9ae4d72"
+   "id": "good-pull-now-steer-hard-and-keep-it-the-a9ae4d72",
+   "durS": 2.88
   },
   {
    "role": "instructor",
-   "id": "gas-is-on-good-now-hold-the-steering-har-cd45624a"
+   "id": "gas-is-on-good-now-hold-the-steering-har-cd45624a",
+   "durS": 3.3
   },
   {
    "role": "instructor",
-   "id": "nearly-round-keep-steering-stay-on-the-g-96261d38"
+   "id": "nearly-round-keep-steering-stay-on-the-g-96261d38",
+   "durS": 3.18
   },
   {
    "role": "instructor",
-   "id": "nearly-round-keep-steering-and-gas-i-can-1baeec5c"
+   "id": "nearly-round-keep-steering-and-gas-i-can-1baeec5c",
+   "durS": 4.76
   },
   {
    "role": "instructor",
-   "id": "that-is-your-last-cone-leave-more-room-68581d2d"
+   "id": "that-is-your-last-cone-leave-more-room-68581d2d",
+   "durS": 2.58
   },
   {
    "role": "instructor",
-   "id": "no-more-cones-now-pull-earlier-the-other-51882213"
+   "id": "no-more-cones-now-pull-earlier-the-other-51882213",
+   "durS": 3.85
   },
   {
    "role": "instructor",
-   "id": "good-angle-too-slow-to-count-more-gas-9097ba7a"
+   "id": "good-angle-too-slow-to-count-more-gas-9097ba7a",
+   "durS": 3.09
   },
   {
    "role": "instructor",
-   "id": "it-is-sliding-now-more-speed-think-crab-d73bb863"
+   "id": "it-is-sliding-now-more-speed-think-crab-d73bb863",
+   "durS": 3.96
   },
   {
    "role": "instructor",
-   "id": "nearly-round-same-gas-same-steering-73331294"
+   "id": "nearly-round-same-gas-same-steering-73331294",
+   "durS": 3.1
   },
   {
    "role": "instructor",
-   "id": "last-bit-keep-it-going-round-591b495a"
+   "id": "last-bit-keep-it-going-round-591b495a",
+   "durS": 2.51
   },
   {
    "role": "instructor",
-   "id": "that-is-your-last-cone-ease-the-gas-when-d27c297f"
+   "id": "that-is-your-last-cone-ease-the-gas-when-d27c297f",
+   "durS": 3.33
   },
   {
    "role": "instructor",
-   "id": "no-more-cones-now-lift-when-you-run-wide-d3385164"
+   "id": "no-more-cones-now-lift-when-you-run-wide-d3385164",
+   "durS": 4.3
   },
   {
    "role": "instructor",
-   "id": "you-are-leaving-the-route-turn-back-to-t-e8656ee6"
+   "id": "you-are-leaving-the-route-turn-back-to-t-e8656ee6",
+   "durS": 2.79
   },
   {
    "role": "instructor",
-   "id": "off-the-route-brake-and-turn-back-nothin-f4993363"
+   "id": "off-the-route-brake-and-turn-back-nothin-f4993363",
+   "durS": 4.25
   },
   {
    "role": "instructor",
-   "id": "that-is-your-last-cone-ease-off-for-the-0103c060"
+   "id": "that-is-your-last-cone-ease-off-for-the-0103c060",
+   "durS": 2.82
   },
   {
    "role": "instructor",
-   "id": "no-more-cones-now-slow-down-then-steer-c75ce860"
+   "id": "no-more-cones-now-slow-down-then-steer-c75ce860",
+   "durS": 3.18
   },
   {
    "role": "instructor",
-   "id": "good-stop-not-quite-in-a-touch-of-gas-th-997d5e3e"
+   "id": "good-stop-not-quite-in-a-touch-of-gas-th-997d5e3e",
+   "durS": 3.37
   },
   {
    "role": "instructor",
-   "id": "nearly-in-roll-forward-into-the-box-it-d-1832e98e"
+   "id": "nearly-in-roll-forward-into-the-box-it-d-1832e98e",
+   "durS": 4.43
   },
   {
    "role": "instructor",
-   "id": "just-past-it-hold-r-and-roll-back-into-t-7c6030f6"
+   "id": "just-past-it-hold-r-and-roll-back-into-t-7c6030f6",
+   "durS": 4.03
   },
   {
    "role": "instructor",
-   "id": "nearly-hold-r-back-into-the-box-i-saw-no-e61b4843"
+   "id": "nearly-hold-r-back-into-the-box-i-saw-no-e61b4843",
+   "durS": 3.88
   },
   {
    "role": "instructor",
-   "id": "just-too-slow-at-the-line-nearly-gas-fla-4a9e33e4"
+   "id": "just-too-slow-at-the-line-nearly-gas-fla-4a9e33e4",
+   "durS": 4.57
   },
   {
    "role": "instructor",
-   "id": "a-touch-too-slow-at-the-line-so-close-do-90ac29c9"
+   "id": "a-touch-too-slow-at-the-line-so-close-do-90ac29c9",
+   "durS": 5.79
   },
   {
    "role": "instructor",
-   "id": "you-braked-just-before-the-line-so-close-4f774351"
+   "id": "you-braked-just-before-the-line-so-close-4f774351",
+   "durS": 4.05
   },
   {
    "role": "instructor",
-   "id": "you-braked-just-before-the-line-nearly-l-0856d358"
+   "id": "you-braked-just-before-the-line-nearly-l-0856d358",
+   "durS": 5.83
   },
   {
    "role": "instructor",
-   "id": "the-full-brake-came-too-late-you-were-on-16e0309f"
+   "id": "the-full-brake-came-too-late-you-were-on-16e0309f",
+   "durS": 4.9
   },
   {
    "role": "instructor",
-   "id": "the-full-brake-came-too-late-good-idea-s-68c9b1ac"
+   "id": "the-full-brake-came-too-late-good-idea-s-68c9b1ac",
+   "durS": 5.35
   },
   {
    "role": "instructor",
-   "id": "you-hit-the-cone-but-the-braking-was-goo-8dc4c6ee"
+   "id": "you-hit-the-cone-but-the-braking-was-goo-8dc4c6ee",
+   "durS": 4.52
   },
   {
    "role": "instructor",
-   "id": "you-hit-the-cone-good-braking-though-eas-30fe391a"
+   "id": "you-hit-the-cone-good-braking-though-eas-30fe391a",
+   "durS": 5.92
   },
   {
    "role": "instructor",
-   "id": "past-the-barrier-but-round-the-cone-good-a59b3208"
+   "id": "past-the-barrier-but-round-the-cone-good-a59b3208",
+   "durS": 4.7
   },
   {
    "role": "instructor",
-   "id": "past-the-barrier-lovely-round-the-cone-t-59338e27"
+   "id": "past-the-barrier-lovely-round-the-cone-t-59338e27",
+   "durS": 4.92
   },
   {
    "role": "instructor",
-   "id": "you-lost-that-slide-but-you-caught-one-s-9e3d08ef"
+   "id": "you-lost-that-slide-but-you-caught-one-s-9e3d08ef",
+   "durS": 4.04
   },
   {
    "role": "instructor",
-   "id": "one-caught-one-got-away-like-fishing-off-85171de1"
+   "id": "one-caught-one-got-away-like-fishing-off-85171de1",
+   "durS": 4.63
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-nearly-caught-hold-it-stra-5cfeb24f"
+   "id": "the-slide-was-nearly-caught-hold-it-stra-5cfeb24f",
+   "durS": 3.7
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-nearly-caught-stay-off-the-6aac359d"
+   "id": "the-slide-was-nearly-caught-stay-off-the-6aac359d",
+   "durS": 5.38
   },
   {
    "role": "instructor",
-   "id": "not-out-in-time-but-the-turn-was-good-ga-922f3865"
+   "id": "not-out-in-time-but-the-turn-was-good-ga-922f3865",
+   "durS": 4.4
   },
   {
    "role": "instructor",
-   "id": "not-out-in-time-good-turn-then-we-admire-61ca05dc"
+   "id": "not-out-in-time-good-turn-then-we-admire-61ca05dc",
+   "durS": 4.71
   },
   {
    "role": "instructor",
-   "id": "not-out-in-time-good-pull-then-it-needs-f0b0a649"
+   "id": "not-out-in-time-good-pull-then-it-needs-f0b0a649",
+   "durS": 4.77
   },
   {
    "role": "instructor",
-   "id": "not-out-in-time-good-pull-then-a-little-6340f5db"
+   "id": "not-out-in-time-good-pull-then-a-little-6340f5db",
+   "durS": 4.44
   },
   {
    "role": "instructor",
-   "id": "not-out-in-time-good-gas-now-hold-the-st-27f56b33"
+   "id": "not-out-in-time-good-gas-now-hold-the-st-27f56b33",
+   "durS": 5.32
   },
   {
    "role": "instructor",
-   "id": "not-out-in-time-good-gas-not-much-turn-h-d5b20e91"
+   "id": "not-out-in-time-good-gas-not-much-turn-h-d5b20e91",
+   "durS": 6.07
   },
   {
    "role": "instructor",
-   "id": "not-out-nose-first-but-nearly-hold-the-s-b760b09c"
+   "id": "not-out-nose-first-but-nearly-hold-the-s-b760b09c",
+   "durS": 4.5
   },
   {
    "role": "instructor",
-   "id": "not-quite-nose-first-so-close-point-it-a-6942e94d"
+   "id": "not-quite-nose-first-so-close-point-it-a-6942e94d",
+   "durS": 6.38
   },
   {
    "role": "instructor",
-   "id": "out-of-time-with-one-turn-done-nearly-tu-8adc3b4a"
+   "id": "out-of-time-with-one-turn-done-nearly-tu-8adc3b4a",
+   "durS": 4.9
   },
   {
    "role": "instructor",
-   "id": "out-of-time-one-good-turn-done-get-back-169c86f7"
+   "id": "out-of-time-one-good-turn-done-get-back-169c86f7",
+   "durS": 5.26
   },
   {
    "role": "instructor",
-   "id": "you-spun-too-far-the-spin-was-good-steer-16522979"
+   "id": "you-spun-too-far-the-spin-was-good-steer-16522979",
+   "durS": 5.06
   },
   {
    "role": "instructor",
-   "id": "you-spun-too-far-good-spin-bit-generous-09586944"
+   "id": "you-spun-too-far-good-spin-bit-generous-09586944",
+   "durS": 5.42
   },
   {
    "role": "instructor",
-   "id": "not-out-nose-first-keep-steering-until-t-fe0f853d"
+   "id": "not-out-nose-first-keep-steering-until-t-fe0f853d",
+   "durS": 4.41
   },
   {
    "role": "instructor",
-   "id": "not-out-nose-first-hold-the-steering-unt-53a6bad1"
+   "id": "not-out-nose-first-hold-the-steering-unt-53a6bad1",
+   "durS": 5.26
   },
   {
    "role": "instructor",
-   "id": "out-of-time-seventy-seconds-for-both-tur-6563ddcd"
+   "id": "out-of-time-seventy-seconds-for-both-tur-6563ddcd",
+   "durS": 4.99
   },
   {
    "role": "instructor",
-   "id": "out-of-time-seventy-seconds-for-both-tur-355e8b28"
+   "id": "out-of-time-seventy-seconds-for-both-tur-355e8b28",
+   "durS": 5.57
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-two-is-the-limit-pul-12a80177"
+   "id": "too-many-cones-down-two-is-the-limit-pul-12a80177",
+   "durS": 4.29
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-two-is-the-limit-pul-e97a9d01"
+   "id": "too-many-cones-down-two-is-the-limit-pul-e97a9d01",
+   "durS": 5.57
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-just-too-short-nearly-keep-ed36b762"
+   "id": "the-slide-was-just-too-short-nearly-keep-ed36b762",
+   "durS": 4.8
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-just-too-short-so-close-mo-f766360a"
+   "id": "the-slide-was-just-too-short-so-close-mo-f766360a",
+   "durS": 6.25
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-too-short-but-you-got-it-g-206df6ca"
+   "id": "the-slide-was-too-short-but-you-got-it-g-206df6ca",
+   "durS": 4.33
   },
   {
    "role": "instructor",
-   "id": "the-slide-was-too-short-good-start-then-70305ff8"
+   "id": "the-slide-was-too-short-good-start-then-70305ff8",
+   "durS": 5.37
   },
   {
    "role": "instructor",
-   "id": "out-of-time-but-you-held-the-slide-now-g-b886c5cd"
+   "id": "out-of-time-but-you-held-the-slide-now-g-b886c5cd",
+   "durS": 4.28
   },
   {
    "role": "instructor",
-   "id": "out-of-time-good-slide-though-steer-in-g-18a1b165"
+   "id": "out-of-time-good-slide-though-steer-in-g-18a1b165",
+   "durS": 6.09
   },
   {
    "role": "instructor",
-   "id": "you-spun-but-the-slide-was-good-ease-the-1c2a2547"
+   "id": "you-spun-but-the-slide-was-good-ease-the-1c2a2547",
+   "durS": 4.38
   },
   {
    "role": "instructor",
-   "id": "you-spun-lovely-slide-until-then-ease-th-0014ddb1"
+   "id": "you-spun-lovely-slide-until-then-ease-th-0014ddb1",
+   "durS": 6.31
   },
   {
    "role": "instructor",
-   "id": "you-stopped-keep-the-car-moving-round-th-9534830f"
+   "id": "you-stopped-keep-the-car-moving-round-th-9534830f",
+   "durS": 3.9
   },
   {
    "role": "instructor",
-   "id": "you-stopped-keep-some-gas-on-all-the-way-7a3596c7"
+   "id": "you-stopped-keep-some-gas-on-all-the-way-7a3596c7",
+   "durS": 5.15
   },
   {
    "role": "instructor",
-   "id": "out-of-time-you-have-ninety-seconds-spee-db303dee"
+   "id": "out-of-time-you-have-ninety-seconds-spee-db303dee",
+   "durS": 5.47
   },
   {
    "role": "instructor",
-   "id": "out-of-time-ninety-seconds-and-very-safe-e88289d0"
+   "id": "out-of-time-ninety-seconds-and-very-safe-e88289d0",
+   "durS": 5.35
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-seven-is-the-limit-e-a759f21c"
+   "id": "too-many-cones-down-seven-is-the-limit-e-a759f21c",
+   "durS": 4.84
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-seven-is-the-limit-e-05a7e90f"
+   "id": "too-many-cones-down-seven-is-the-limit-e-05a7e90f",
+   "durS": 5.92
   },
   {
    "role": "instructor",
-   "id": "out-of-time-and-nearly-home-gas-sooner-o-d577ac12"
+   "id": "out-of-time-and-nearly-home-gas-sooner-o-d577ac12",
+   "durS": 3.8
   },
   {
    "role": "instructor",
-   "id": "out-of-time-and-nearly-home-brake-a-litt-9772622d"
+   "id": "out-of-time-and-nearly-home-brake-a-litt-9772622d",
+   "durS": 4.9
   },
   {
    "role": "instructor",
-   "id": "just-past-the-box-nearly-brake-a-car-len-c22d84a6"
+   "id": "just-past-the-box-nearly-brake-a-car-len-c22d84a6",
+   "durS": 4.26
   },
   {
    "role": "instructor",
-   "id": "just-past-the-box-nearly-brake-a-car-len-dca315cb"
+   "id": "just-past-the-box-nearly-brake-a-car-len-dca315cb",
+   "durS": 6.27
   },
   {
    "role": "instructor",
-   "id": "off-the-route-follow-my-calls-and-turn-b-bbc3ff65"
+   "id": "off-the-route-follow-my-calls-and-turn-b-bbc3ff65",
+   "durS": 3.64
   },
   {
    "role": "instructor",
-   "id": "off-the-route-slow-down-when-i-call-a-tu-91a16e2d"
+   "id": "off-the-route-slow-down-when-i-call-a-tu-91a16e2d",
+   "durS": 4.8
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-three-is-the-limit-e-5894287b"
+   "id": "too-many-cones-down-three-is-the-limit-e-5894287b",
+   "durS": 4.35
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-three-is-the-limit-s-f999864a"
+   "id": "too-many-cones-down-three-is-the-limit-s-f999864a",
+   "durS": 5.94
   },
   {
    "role": "instructor",
-   "id": "when-you-re-ready-pull-out-of-the-pits-m-ded11a40"
+   "id": "when-you-re-ready-pull-out-of-the-pits-m-ded11a40",
+   "durS": 3.73
   },
   {
    "role": "instructor",
-   "id": "out-of-the-pits-when-you-like-mind-the-t-42c7e984"
+   "id": "out-of-the-pits-when-you-like-mind-the-t-42c7e984",
+   "durS": 4.5
   },
   {
    "role": "instructor",
-   "id": "pull-out-when-you-are-ready-watch-the-tr-e0bd06a5"
+   "id": "pull-out-when-you-are-ready-watch-the-tr-e0bd06a5",
+   "durS": 4.82
   },
   {
    "role": "instructor",
-   "id": "this-lap-doesn-t-count-learn-the-track-46b21c13"
+   "id": "this-lap-doesn-t-count-learn-the-track-46b21c13",
+   "durS": 2.75
   },
   {
    "role": "instructor",
-   "id": "this-lap-does-not-count-find-your-brakin-6df0ac46"
+   "id": "this-lap-does-not-count-find-your-brakin-6df0ac46",
+   "durS": 4.71
   },
   {
    "role": "instructor",
-   "id": "no-time-on-this-lap-learn-the-corners-th-c30103b2"
+   "id": "no-time-on-this-lap-learn-the-corners-th-c30103b2",
+   "durS": 4.47
   },
   {
    "role": "instructor",
-   "id": "this-one-counts-keep-it-clean-30ddf4fe"
+   "id": "this-one-counts-keep-it-clean-30ddf4fe",
+   "durS": 2.55
   },
   {
    "role": "instructor",
-   "id": "clock-is-running-keep-it-clean-no-pressu-28eca5c5"
+   "id": "clock-is-running-keep-it-clean-no-pressu-28eca5c5",
+   "durS": 5.21
   },
   {
    "role": "instructor",
-   "id": "this-lap-counts-keep-it-tidy-i-have-put-ba45078a"
+   "id": "this-lap-counts-keep-it-tidy-i-have-put-ba45078a",
+   "durS": 4.37
   },
   {
    "role": "instructor",
-   "id": "whoa-easy-off-the-gas-and-brake-015ac3df"
+   "id": "whoa-easy-off-the-gas-and-brake-015ac3df",
+   "durS": 2.61
   },
   {
    "role": "instructor",
-   "id": "too-quick-for-this-one-brake-now-7e9b0d4a"
+   "id": "too-quick-for-this-one-brake-now-7e9b0d4a",
+   "durS": 2.65
   },
   {
    "role": "instructor",
-   "id": "lift-brake-before-you-turn-fb537540"
+   "id": "lift-brake-before-you-turn-fb537540",
+   "durS": 2.4
   },
   {
    "role": "instructor",
-   "id": "brake-a-bit-earlier-then-turn-in-aa4e7d59"
+   "id": "brake-a-bit-earlier-then-turn-in-aa4e7d59",
+   "durS": 2.03
   },
   {
    "role": "instructor",
-   "id": "brake-sooner-while-you-are-still-straigh-670edab2"
+   "id": "brake-sooner-while-you-are-still-straigh-670edab2",
+   "durS": 2.23
   },
   {
    "role": "instructor",
-   "id": "brake-sooner-that-corner-was-there-last-d648ad50"
+   "id": "brake-sooner-that-corner-was-there-last-d648ad50",
+   "durS": 2.97
   },
   {
    "role": "instructor",
-   "id": "stay-on-the-gas-a-bit-longer-then-brake-7803de52"
+   "id": "stay-on-the-gas-a-bit-longer-then-brake-7803de52",
+   "durS": 2.28
   },
   {
    "role": "instructor",
-   "id": "you-can-brake-later-there-and-firmer-2776a16d"
+   "id": "you-can-brake-later-there-and-firmer-2776a16d",
+   "durS": 2.04
   },
   {
    "role": "instructor",
-   "id": "brake-later-there-that-corner-does-not-b-3e993d5c"
+   "id": "brake-later-there-that-corner-does-not-b-3e993d5c",
+   "durS": 3.23
   },
   {
    "role": "instructor",
-   "id": "gas-right-down-on-the-straights-45299d91"
+   "id": "gas-right-down-on-the-straights-45299d91",
+   "durS": 1.79
   },
   {
    "role": "instructor",
-   "id": "back-on-the-gas-sooner-out-of-the-corner-e2767cd1"
+   "id": "back-on-the-gas-sooner-out-of-the-corner-e2767cd1",
+   "durS": 1.99
   },
   {
    "role": "instructor",
-   "id": "full-gas-when-it-is-straight-the-car-lik-6d8b7af9"
+   "id": "full-gas-when-it-is-straight-the-car-lik-6d8b7af9",
+   "durS": 3.39
   },
   {
    "role": "instructor",
-   "id": "do-not-coast-back-on-the-gas-1412d0c9"
+   "id": "do-not-coast-back-on-the-gas-1412d0c9",
+   "durS": 2.68
   },
   {
    "role": "instructor",
-   "id": "gas-now-stay-on-it-until-you-brake-d8aea1cb"
+   "id": "gas-now-stay-on-it-until-you-brake-d8aea1cb",
+   "durS": 2.81
   },
   {
    "role": "instructor",
-   "id": "back-on-the-gas-we-are-not-sightseeing-dc762d8e"
+   "id": "back-on-the-gas-we-are-not-sightseeing-dc762d8e",
+   "durS": 2.66
   },
   {
    "role": "instructor",
-   "id": "ease-the-gas-until-you-are-straight-115bdc8c"
+   "id": "ease-the-gas-until-you-are-straight-115bdc8c",
+   "durS": 1.87
   },
   {
    "role": "instructor",
-   "id": "easy-on-the-gas-more-as-it-straightens-a0da5e90"
+   "id": "easy-on-the-gas-more-as-it-straightens-a0da5e90",
+   "durS": 2.88
   },
   {
    "role": "instructor",
-   "id": "squeeze-the-gas-do-not-stamp-it-is-not-a-5ac427b4"
+   "id": "squeeze-the-gas-do-not-stamp-it-is-not-a-5ac427b4",
+   "durS": 3.61
   },
   {
    "role": "instructor",
-   "id": "off-the-gas-steer-back-on-gently-8263fca2"
+   "id": "off-the-gas-steer-back-on-gently-8263fca2",
+   "durS": 2.93
   },
   {
    "role": "instructor",
-   "id": "ease-it-back-on-small-steering-no-rush-37b48423"
+   "id": "ease-it-back-on-small-steering-no-rush-37b48423",
+   "durS": 2.91
   },
   {
    "role": "instructor",
-   "id": "lift-and-steer-back-onto-the-track-8d535f89"
+   "id": "lift-and-steer-back-onto-the-track-8d535f89",
+   "durS": 2.35
   },
   {
    "role": "instructor",
-   "id": "give-them-room-lift-a-little-77b2968f"
+   "id": "give-them-room-lift-a-little-77b2968f",
+   "durS": 2.4
   },
   {
    "role": "instructor",
-   "id": "too-close-brake-a-bit-before-they-do-8a18edac"
+   "id": "too-close-brake-a-bit-before-they-do-8a18edac",
+   "durS": 2.61
   },
   {
    "role": "instructor",
-   "id": "lift-and-leave-a-gap-we-have-not-been-in-80e7793b"
+   "id": "lift-and-leave-a-gap-we-have-not-been-in-80e7793b",
+   "durS": 3.23
   },
   {
    "role": "instructor",
-   "id": "that-s-it-nice-and-smooth-0f0fb175"
+   "id": "that-s-it-nice-and-smooth-0f0fb175",
+   "durS": 2.46
   },
   {
    "role": "instructor",
-   "id": "lovely-brake-turn-gas-just-like-that-3b96ade5"
+   "id": "lovely-brake-turn-gas-just-like-that-3b96ade5",
+   "durS": 3.38
   },
   {
    "role": "instructor",
-   "id": "good-i-nearly-looked-up-from-my-tea-b9bd88d9"
+   "id": "good-i-nearly-looked-up-from-my-tea-b9bd88d9",
+   "durS": 2.73
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-that-ends-the-lap-brak-bb42ef15"
+   "id": "you-hit-something-that-ends-the-lap-brak-bb42ef15",
+   "durS": 4.24
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-that-ends-the-lap-leav-a24c94d4"
+   "id": "you-hit-something-that-ends-the-lap-leav-a24c94d4",
+   "durS": 5.6
   },
   {
    "role": "instructor",
-   "id": "you-hit-something-that-ends-the-lap-pass-07c52c94"
+   "id": "you-hit-something-that-ends-the-lap-pass-07c52c94",
+   "durS": 5.82
   },
   {
    "role": "instructor",
-   "id": "track-limits-you-cut-the-corner-brake-ea-d68745b9"
+   "id": "track-limits-you-cut-the-corner-brake-ea-d68745b9",
+   "durS": 4.45
   },
   {
    "role": "instructor",
-   "id": "track-limits-slower-in-and-stay-inside-t-32c61c92"
+   "id": "track-limits-slower-in-and-stay-inside-t-32c61c92",
+   "durS": 4.87
   },
   {
    "role": "instructor",
-   "id": "too-slow-clean-but-over-the-target-time-4ff70538"
+   "id": "too-slow-clean-but-over-the-target-time-4ff70538",
+   "durS": 4.86
   },
   {
    "role": "instructor",
-   "id": "clean-but-too-slow-i-have-had-quicker-te-94d2bc91"
+   "id": "clean-but-too-slow-i-have-had-quicker-te-94d2bc91",
+   "durS": 5.19
   },
   {
    "role": "instructor",
-   "id": "too-slow-full-gas-on-every-straight-i-sa-0ecf85fa"
+   "id": "too-slow-full-gas-on-every-straight-i-sa-0ecf85fa",
+   "durS": 4.51
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-slower-into-the-corn-7e1a0d5d"
+   "id": "too-many-cones-down-slower-into-the-corn-7e1a0d5d",
+   "durS": 3.85
   },
   {
    "role": "instructor",
-   "id": "too-many-cones-down-brake-earlier-aim-be-6cd2ffbe"
+   "id": "too-many-cones-down-brake-earlier-aim-be-6cd2ffbe",
+   "durS": 4.82
   },
   {
    "role": "instructor",
-   "id": "off-the-track-too-long-two-seconds-is-th-810e0c5a"
+   "id": "off-the-track-too-long-two-seconds-is-th-810e0c5a",
+   "durS": 5.22
   },
   {
    "role": "instructor",
-   "id": "off-the-track-over-two-seconds-brake-ear-69ab1c87"
+   "id": "off-the-track-over-two-seconds-brake-ear-69ab1c87",
+   "durS": 5.42
   },
   {
    "role": "instructor",
-   "id": "just-too-slow-so-close-gas-sooner-out-of-b6836090"
+   "id": "just-too-slow-so-close-gas-sooner-out-of-b6836090",
+   "durS": 4.34
   },
   {
    "role": "instructor",
-   "id": "just-too-slow-nearly-brake-a-touch-later-752bf7f6"
+   "id": "just-too-slow-nearly-brake-a-touch-later-752bf7f6",
+   "durS": 5.46
   },
   {
    "role": "instructor",
-   "id": "just-too-slow-by-about-a-biscuit-full-ga-de6884e6"
+   "id": "just-too-slow-by-about-a-biscuit-full-ga-de6884e6",
+   "durS": 3.96
   },
   {
    "role": "instructor",
-   "id": "no-cones-to-spare-now-slower-into-the-co-0c2f8ad3"
+   "id": "no-cones-to-spare-now-slower-into-the-co-0c2f8ad3",
+   "durS": 3.15
   },
   {
    "role": "instructor",
-   "id": "one-more-cone-is-too-many-aim-for-the-ga-c1475e26"
+   "id": "one-more-cone-is-too-many-aim-for-the-ga-c1475e26",
+   "durS": 4.44
   },
   {
    "role": "instructor",
-   "id": "you-used-reset-no-reset-on-the-test-go-a-72a9b89c"
+   "id": "you-used-reset-no-reset-on-the-test-go-a-72a9b89c",
+   "durS": 3.99
   },
   {
    "role": "instructor",
-   "id": "you-used-reset-that-ends-the-lap-real-ca-488ae244"
+   "id": "you-used-reset-that-ends-the-lap-real-ca-488ae244",
+   "durS": 5.52
   },
   {
    "role": "instructor",
-   "id": "that-was-a-cone-a-bit-slower-into-the-co-7271c93e"
+   "id": "that-was-a-cone-a-bit-slower-into-the-co-7271c93e",
+   "durS": 3.19
   },
   {
    "role": "instructor",
-   "id": "cone-down-turn-in-a-touch-later-71527e2a"
+   "id": "cone-down-turn-in-a-touch-later-71527e2a",
+   "durS": 2.67
   },
   {
    "role": "instructor",
-   "id": "mind-the-cones-somebody-has-to-pick-thos-a60c403a"
+   "id": "mind-the-cones-somebody-has-to-pick-thos-a60c403a",
+   "durS": 4.03
   },
   {
    "role": "instructor",
-   "id": "nice-move-clean-2a57c196"
+   "id": "nice-move-clean-2a57c196",
+   "durS": 2.03
   },
   {
    "role": "instructor",
-   "id": "good-overtake-push-on-ec3f7386"
+   "id": "good-overtake-push-on-ec3f7386",
+   "durS": 2.02
   },
   {
    "role": "instructor",
-   "id": "cleanly-done-very-polite-759454e8"
+   "id": "cleanly-done-very-polite-759454e8",
+   "durS": 2.27
   },
   {
    "role": "instructor",
-   "id": "they-re-holding-you-up-pass-when-it-s-sa-8daf6d9b"
+   "id": "they-re-holding-you-up-pass-when-it-s-sa-8daf6d9b",
+   "durS": 2.59
   },
   {
    "role": "instructor",
-   "id": "go-round-them-on-the-straight-leave-room-7308fdfb"
+   "id": "go-round-them-on-the-straight-leave-room-7308fdfb",
+   "durS": 2.56
   },
   {
    "role": "instructor",
-   "id": "pass-them-when-it-s-safe-ideally-before-4ea1e8f9"
+   "id": "pass-them-when-it-s-safe-ideally-before-4ea1e8f9",
+   "durS": 3.14
   }
  ]
 }
