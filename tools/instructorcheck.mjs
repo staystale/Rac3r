@@ -6,6 +6,8 @@
 // Drivers: ai = the game's AI at the ARDS difficulty (should draw praise or silence); slow = 68 %
 // of the plan; late = a late braker (125 % of the plan into corners); coast = lifts and coasts;
 // slide = full throttle, over-steered; traffic = the AI behind a car at 55 % of the plan.
+// LENT=1: the test's own cars, levels and tyres. PRAISE=1: with ?praise (LENT too): on time for the
+// target is said about half way by who is, and never by who is behind.
 //   node tools/instructorcheck.mjs [leg: brands-snatch-indy|castle-cum|thruston] [kind]
 import { makeCar, step, reset, PHYSICS_STEP_SECONDS } from '../src/vehicle.ts';
 import * as L from '../src/lab.ts';
@@ -15,11 +17,15 @@ import { createInstructor } from '../src/missions/instructor.ts';
 import { makePlanReader, isOffGround, slipDegOf } from '../src/missions/instructorplan.ts';
 import { INSTRUCTOR_LINES } from '../src/missions/instructorlines.ts';
 import { readingMs } from '../src/guideexaminer.ts';
+import { ARDS_LEGS } from '../src/missions/ardsdata.ts';
+import { lendTyre } from '../src/missions/lenttyre.ts';
+import { levelMods } from '../src/carlevels.ts';
+import { levelSpecOf } from '../src/levelspec.ts';
 
 const LEGS = [['brands-snatch-indy', 'wrz-awd'], ['castle-cum', 'bmv-em5'],
   ['thruston', 'porch-911-992']];
 const KINDS = ['ai', 'slow', 'late', 'coast', 'slide', 'traffic'];
-const SEED = 7;
+const SEED = 7, IS_PRAISING = !!process.env.PRAISE, IS_LENT = IS_PRAISING || !!process.env.LENT;
 const [onlyLeg, onlyKind] = process.argv.slice(2);
 const IDEAS = Object.keys(INSTRUCTOR_LINES);
 
@@ -46,12 +52,21 @@ function controls(kind, ai, plan, speed) {
   return { ...ai, steer: ai.steer * 1.15, throttle: ratio < 1.2 ? 1 : 0, brake: ai.brake * 0.5 };
 }
 
+/** Fits a leg's own levels and tyre, as the game lends the car. */
+function lend(car, leg) {
+  lendTyre(car.spec, leg.tyre);
+  Object.assign(car.mods, levelMods(leg.car, leg.levels));
+  Object.assign(car.spec, levelSpecOf(leg.car, leg.levels));
+}
+
 /** One lap. */
 function lapOf(levelId, carId, kind) {
   L.setLevel(levelId);
   L.clearWear();
   const sub = L.LEVEL.subtrack, total = sub.totalDist;
-  const car = makeCar(carId);
+  const leg = ARDS_LEGS.find((one) => one.levelId === levelId);
+  const car = makeCar(IS_LENT ? leg.car : carId);
+  if (IS_LENT) lend(car, leg);
   const start = L.onTrack(sub, total - 15, 0, {});
   reset(car, start.x, start.y, start.rot);
   const reader = makePlanReader(L.LEVEL, car.spec);
@@ -61,13 +76,13 @@ function lapOf(levelId, carId, kind) {
   instructor.begin({ fromPits: false });
   let blocker = null, blockerDriver = null;
   if (kind === 'traffic') {
-    blocker = makeCar(carId);
+    blocker = makeCar(car.spec.id);
     const spot = L.onTrack(sub, total - 15 + 45, 0, {});
     reset(blocker, spot.x, spot.y, spot.rot);
     blockerDriver = createAIDriver(L.LEVEL, aiTraits(1, 1, 1, SEED));
   }
   let time = 0, isStarted = false, prevTrack = null, lapTime = null, sinceS = 0, travelled = 0;
-  let throttle = 0, brake = 0;
+  let throttle = 0, brake = 0, startS = 0, halfS = null;
   const ratios = [];
   while (time < 150 && lapTime === null) {
     L.applyGround(car, PHYSICS_STEP_SECONDS);
@@ -91,10 +106,15 @@ function lapOf(levelId, carId, kind) {
       L.barrierClamp(blocker);
     }
     time += PHYSICS_STEP_SECONDS;
-    if (!isStarted && speed > 0.8) isStarted = true;
+    if (!isStarted && speed > 0.8) {
+      isStarted = true;
+      startS = time;
+    }
     sinceS += PHYSICS_STEP_SECONDS;
     if (sinceS >= 0.1) {
-      instructor.step(sampleOf(car, blocker, reader, throttle, brake, isStarted, sinceS));
+      instructor.step(sampleOf(car, blocker, reader, throttle, brake, isStarted, sinceS,
+        IS_PRAISING ? { isPraising: true, ...(isStarted ? { lapClock: { lapS: time - startS,
+          targetS: leg.targetS } } : {}) } : {}));
       sinceS = 0;
     }
     const track = L.querySubtrack(sub, car.x, car.y).trackDist;
@@ -105,16 +125,17 @@ function lapOf(levelId, carId, kind) {
       travelled += delta;
     }
     prevTrack = track;
+    if (travelled >= total / 2) halfS ??= time - startS;
     if (travelled >= total) lapTime = time;
   }
   ratios.sort((one, two) => one - two);
   const at = (share) => (ratios[Math.floor(ratios.length * share)] ?? 0).toFixed(2);
   const spread = `speed/plan p10 ${at(0.1)} p50 ${at(0.5)} p90 ${at(0.9)} max ${at(0.999)}`;
-  return { lapTime, time, log: instructor.state().log, spread };
+  return { lapTime, time, halfS, targetS: leg.targetS, log: instructor.state().log, spread };
 }
 
 /** A sample as the game's glue builds it. */
-function sampleOf(car, blocker, reader, throttle, brake, isStarted, dt) {
+function sampleOf(car, blocker, reader, throttle, brake, isStarted, dt, praise) {
   const cosH = Math.cos(car.heading), sinH = Math.sin(car.heading);
   const cars = [];
   if (blocker) {
@@ -128,14 +149,25 @@ function sampleOf(car, blocker, reader, throttle, brake, isStarted, dt) {
   return { dt, speedMps: Math.hypot(car.vx, car.vy), throttle, brake,
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slipDegOf(car.vx, car.vy, car.heading),
     offRoadM: offWheels >= 2 ? 1 : 0, plan: reader.at(car.x, car.y), cars,
-    isLapStarted: isStarted, lapsTooSlow: 0, conesHit: 0 };
+    isLapStarted: isStarted, ...praise, lapsTooSlow: 0, conesHit: 0 };
+}
+
+/** ?praise: BANG ON TIME for a lap well inside the target, never for one behind it. */
+function checkClock(name, lapTime, targetS, counts, log, halfS) {
+  const isInside = lapTime !== null && lapTime < targetS * 0.97, times = counts.praiseTime ?? 0;
+  const isBehind = lapTime === null || lapTime > targetS * 1.05;
+  const isOk = isInside ? times === 1 : !isBehind || times === 0;
+  const saidS = log.find((cue) => cue.idea === 'praiseTime')?.fromS.toFixed(1) ?? '-';
+  console.log(`  ${isOk ? 'ok  ' : 'FAIL'} ${name}: target ${targetS} s, half of the way at `
+    + `${halfS?.toFixed(1)} s, on time said ${times} (at ${saidS} s)`);
+  if (!isOk) process.exitCode = 1;
 }
 
 for (const [levelId, carId] of LEGS) {
   if (onlyLeg && onlyLeg !== levelId) continue;
   for (const kind of KINDS) {
     if (onlyKind && onlyKind !== kind) continue;
-    const { lapTime, time, log, spread } = lapOf(levelId, carId, kind);
+    const { lapTime, time, halfS, targetS, log, spread } = lapOf(levelId, carId, kind);
     const counts = Object.fromEntries(IDEAS.map((idea) => [idea,
       log.filter((cue) => cue.idea === idea).length]).filter(([, count]) => count));
     let minStart = Infinity, minRest = Infinity, maxShown = 0;
@@ -150,6 +182,8 @@ for (const [levelId, carId] of LEGS) {
     console.log(`${levelId} ${kind}: lap ${lapTime === null ? 'DNF ' + time.toFixed(0)
       : lapTime.toFixed(1)} s | cues ${log.length} ${JSON.stringify(counts)} | min gap start-start `
       + `${fix(minStart)} s, rest-start ${fix(minRest)} s | longest shown ${fix(maxShown)} s | ${spread}`);
+    // (the late braker is warned all the way: no praise just after a warning)
+    if (IS_PRAISING && kind !== 'late') checkClock(`${levelId} ${kind}`, lapTime, targetS, counts, log, halfS);
     if (process.env.LIST) {
       for (const cue of log) console.log(`    ${cue.fromS.toFixed(1)}  ${cue.idea}: ${cue.text}`);
     }

@@ -1,123 +1,10 @@
 // core/fixes.ts - FIXES UNDER TEST: each behind its own ?switch for the owner's phone test. On the
 // owner's OK a fix becomes the default, its flag here and the old path are deleted (one system).
-// (The 11-01 round - wheelgone, heavywet, menureset, menucar, ainumbers, markage, treenight, hwsnow
-// - the driving root fix (wheelspin), evenlap, flatsize and the realism round - the K13 dials,
-// pedalramp, lockfade, spinmarks, smokefade, dustlinger, musclegears - and smokeover, heatease,
-// flatgrip, towplus passed 11-02; aicool, smokeearly, airfx, smokelinger, aidust, realcars,
-// jokerhint, puffpool, pitsolid, muscletyres, namefix, bhbridges, menustyle, testgarage, ai10, k12,
-// resetin, belly, agtyre, ai20, aifast, aisafe passed 11-03; drycover, rimsoft, bushmark, leafpop,
-// aireact, skillband, bhquiet, aiweave, jokerflow, aisliders, hudlean, aibands, puffroom, aigrip,
-// aidodge, ailines, ailook, dodgefar, markjump passed 11-04; credits, bigbrands, crossings,
-// fencedrag, tyresleep, burstcap, stackvary, linewall, tallfence, rollway, castlecumvenue,
-// rollover, rollbody, snotterton, sidedraft passed 11-08; oultonpork, sillystone, runoff, laplen,
-// oncoming, oultonrails, cadwallop, malarkey, medians, twoway, clearance, passcare, gantry,
-// anglesleazy, goodwoody, croughed, jerseyover, shoulder, laybys, farlaybys, barrierends, hwpick,
-// desertroom, spa, offaim passed 11-09; nordschlep, worldcat, hwfinish, roundit, monza, spaforest,
-// holdoncoming, lemans, suzuka, fences, desertjunk, knobhillvenue, dieatona, thrustonvenue,
-// roofflaps, yasmarina, rocklook, badwood, hudon, resethazard, sticksize, bushflat passed 11-10;
-// trafficeven, speeders, breakdowns, vergereset, desertmore, bathurst, medianlamps, hwstations,
-// desertroads, drivebridges passed 11-11; roadparity, bridgecars, railbridges, roadtunnels, wobbly,
-// stadeprance, police, trainlights, moveover, roadrage, stationstops, carcache, carcull, coverlight
-// passed 11-12; nighthw, exitpuns, hjfirs, rollhold, stuckreset, croughedrx, tiledensity, aipace
-// (its live pause-menu dials removed), aislide passed 11-15; gpustat (now always with ?report=1),
-// hwtrips, pembreezy, and the new cars porch, seven, transfit, trophy, civvic, defunder, focust and
-// launchramp passed 11-16; then focustlook, cleo (as the Clio III Cup), cleoroad, transfitlwb,
-// transfitswb, saxo, strange, saxovtr, fuelcarry and rollguard passed 11-16; then ts010 (with its
-// PROTOTYPE class), tesla, routemonster and m4gt3 passed 11-16; then corolla, reversefix, f1menu,
-// r13, ibiza and a4avant passed 11-16; lowrange, dmgmore, transitcustom, e36peak and schoolbus
-// passed 11-17; dmgmore2, marktrack, scanyah (the tractor) and tipping passed 11-17; resetclean,
-// lamps, fpshud, marksage blighty, flagfix, trailer, boxhold and gridlen passed 11-21; rollgreen
-// and hwfan passed 11-21; hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune,
-// gapcommit and contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost
-// passed 11-22; stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops,
-// pittyretemp and pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22;
-// debrisgrid, venuegrid, prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth,
-// droplip, dropstreaks and dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak,
-// spikeshort, spikemarks, spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed
-// 11-29; climbshade and hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown,
-// pitmouth, crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29;
-// resetdriven, resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2,
-// escourt, silica, sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats,
-// hillflat, hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline
-// (replacing pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
-// gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01; upgrades and faults
-// passed 12-01; pittiming passed 12-01; aisight passed 12-01; upgradelooks, rustgrade, paintlock,
-// springcolours, upgradeprice, roadversions, hairpinfollow, pitstuck, cooldownplain and the car
-// batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn, coupay,
-// flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina, puntos16,
-// folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro, kiyaseed,
-// madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and crowdwind, tyreliquid,
-// aiengines, crashlayers, sounddist, siren, armsgone, rimdrag, snowedge, treeshadow passed 12-06;
-// moresounds, limiter and aisqueal passed 12-07; the car batches' switches - batch 8 (transporta,
-// berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30, alfa155, accord,
-// primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah, aygoh, mikra13,
-// fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest, rs4, eleven, monno,
-// diabolo, f355, challenga, eks5) - passed 12-07; barelimbs, f1teams, localseason, seasongrass,
-// tapstart2, soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08;
-// car batch 7 (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two
-// Stadium Super Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next
-// Gen Cup cars (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed
-// 12-08; beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09; bowwave
-// passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942, mf8s, nova500,
-// renolt4, citarro, looserocks) passed 12-12; cargo, cargospill, cargoroll, truckdebris, rollsound,
-// bentarms, wrcshade, stepfade passed 12-12; morestones, rigpull, finishplace, trafficgone, car
-// batch 13 (i20n, see3, leeon, i30n, amggt, vantage, s720, w190evo2, cinq2), the levels dakar,
-// dakarhint, turini, turiniclear, ouninpohja, sardinia, safari, safariford, acropolis and sst,
-// ttfeel, jingleclear and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam,
-// pebblefix and dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13;
-// trailwheels, hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and
-// b12traffic passed 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13;
-// walkstyle and car batch 14 (pickanto, tiposw, a3t, rs2avant, manta400, pug206, xsarakit, polorx)
-// passed 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
-// chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
-// ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
-// panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3, aiwide,
-// wrclabel and stones2 passed 12-15; projtime, driftevent, drift, tctraffic, tcmissions, conekerb,
-// ghostdodge, tcminimap, tyrerange, hwtracks, crestsign and mugello passed 12-16; then tcfix,
-// tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
-// startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
-// fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries (8 % of
-// the vehicles you see), loosesurf, picload and loadall passed 12-20.)
-import { envValue } from './debug.ts';
+// The switches that passed are listed in docs/fixes-history.md. The readers of ?name=1 and ?name=5
+// are in core/atload.ts.
+import { atLoad, decimalAtLoad, numberAtLoad } from './atload.ts';
 
-/**
- * A switch read as this module loads: the circuits are traced as their level modules load,
- * before main.ts copies the settings in. The page's ?name=1, or NAME=1 for the node tools.
- * @param name the switch
- * @returns true when on
- */
-export function atLoad(name: string): boolean {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  return new URLSearchParams((where && where.search) || '').get(name) === '1'
-    || envValue(name.toUpperCase()) === '1';
-}
-
-/**
- * A whole number read as the page loads (?name=5, or NAME=5 for the node tools), 0 when absent.
- * @param name the parameter
- * @returns the number, 0 or more
- */
-function numberAtLoad(name: string): number {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const text = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  return Math.max(0, Math.floor(Number(text) || 0));
-}
-
-/**
- * A decimal read as the page loads (?name=0.3, or NAME=0.3 for the node tools).
- * @param name the parameter
- * @param fallback the value when it is absent or not a number
- * @returns the number
- */
-function decimalAtLoad(name: string, fallback: number): number {
-  const where = (globalThis as { location?: { search?: string } }).location;
-  const text = new URLSearchParams((where && where.search) || '').get(name)
-    ?? envValue(name.toUpperCase());
-  const value = text === null || text === undefined || text === '' ? NaN : Number(text);
-  return Number.isFinite(value) ? value : fallback;
-}
+export { atLoad };
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
@@ -682,6 +569,13 @@ export const FIX = {
   clearcards: atLoad('storyevents') ? numberAtLoad('clearcards') : 0,
   // ?cleartests=1 (owner 12-27): Test Centre tests clear: others' cones and paint away, arrows
   cleartests: atLoad('cleartests'),
+  // ?lessonpath=1 (owner 12-27, needs ?advlessons2): lesson 1 is a path of cones with 35 mph at the
+  // line, brakes after it and a cone cluster to dodge; lessons 2 to 4 one step at a time (missions/
+  // lessonlay.ts, lessonskid.ts); off, the lessons as they are
+  lessonpath: atLoad('lessonpath'),
+  // ?praise=1 (owner 12-27): a line of encouragement while it is going well in the ARDS test, the
+  // driving test and the advanced lessons; none said at a pass; off, as before
+  praise: atLoad('praise'),
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps
   // of story/events.ts lapsOf

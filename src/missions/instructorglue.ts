@@ -59,6 +59,12 @@ function isNearTime({ goal }: Mission): boolean {
     * NEAR_TIME_SHARE;
 }
 
+/** @returns ?praise: the clock of the lap in hand and the time to beat, else undefined */
+function lapClockOf({ goal }: Mission): CueSample['lapClock'] {
+  if (!FIX.praise || goal.kind !== 'lap' || goal.targetS === undefined) return undefined;
+  return { lapS: shared.lapState.lapTime, targetS: goal.targetS };
+}
+
 /** @returns the sample of the car now (the plan read at its place) */
 function sampleNow(mission: Mission, dt: number): CueSample | null {
   const car = game.car;
@@ -68,10 +74,12 @@ function sampleNow(mission: Mission, dt: number): CueSample | null {
   const grounds = (car.wheelSurf ?? []) as { id?: string }[];
   const offWheels = grounds.filter((ground) => isOffGround(ground?.id)).length;
   const pedals = game.in, { lap, started } = shared.lapState;
+  const isLapStarted = shared.openTrack ? lap >= 2 : started;
   return { dt, speedMps, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
     offRoadM: offWheels >= OFF_WHEELS ? OFF_ASSUMED_M : 0, plan: reader.at(car.x, car.y),
-    cars: nearCars(), isLapStarted: shared.openTrack ? lap >= 2 : started,
+    cars: nearCars(), isLapStarted, isPraising: FIX.praise,
+    lapClock: isLapStarted ? lapClockOf(mission) : undefined,
     conesHit: game.coneTally?.hits ?? 0, isNearTime: isNearTime(mission),
     isLastCone: !!game.coneTally && game.coneTally.hits === game.coneTally.allowed,
     lapsTooSlow: shared.openTrack ? Math.max(0, lap - 2) : 0 };

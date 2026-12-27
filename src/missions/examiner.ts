@@ -28,6 +28,21 @@ function placeAllows(line: ExaminerLine, car: PickCar): boolean {
 }
 
 /**
+ * Is a direction's place near: its line is up, or will be within some seconds at this speed.
+ * @param lines the mission's lines
+ * @param stepIndex the step in hand
+ * @param car the car
+ * @param soonS s
+ * @returns true when one is (the next step's lines count too)
+ */
+export const directionNear = (lines: ExaminerLine[], stepIndex: number, car: PickCar,
+  soonS: number): boolean => lines.some((line) => {
+  if (!line.at || line.fromStep > stepIndex + 1 || line.toStep <= stepIndex) return false;
+  const reach = Math.max(line.leadM ?? 0, (line.leadS ?? LEAD_S) * car.speedMps);
+  return Math.hypot(car.x - line.at[0], car.y - line.at[1]) <= reach + soonS * car.speedMps;
+});
+
+/**
  * The line to say now: the first whose step is in hand, whose time is not over and whose junction
  * is near enough.
  * @param lines the mission's lines
