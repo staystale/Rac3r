@@ -2062,6 +2062,151 @@
   },
   {
    "role": "instructor",
+   "id": "35-mph-at-the-line-brake-then-weave-the-0eb5b443",
+   "durS": 3.77
+  },
+  {
+   "role": "instructor",
+   "id": "flat-out-to-the-line-35-mph-brake-then-w-82396a7a",
+   "durS": 4.55
+  },
+  {
+   "role": "instructor",
+   "id": "35-mph-at-the-line-then-brake-and-weave-fc42407e",
+   "durS": 4.19
+  },
+  {
+   "role": "instructor",
+   "id": "now-back-through-the-gap-978871c2",
+   "durS": 1.37
+  },
+  {
+   "role": "instructor",
+   "id": "back-to-the-middle-through-the-gap-a926d659",
+   "durS": 1.63
+  },
+  {
+   "role": "instructor",
+   "id": "handbrake-turn-in-the-box-drive-in-spin-dfa956b9",
+   "durS": 4.26
+  },
+  {
+   "role": "instructor",
+   "id": "handbrake-turn-in-the-box-in-spin-round-7848a9cc",
+   "durS": 2.58
+  },
+  {
+   "role": "instructor",
+   "id": "in-the-box-spin-round-with-the-handbrake-085fb0af",
+   "durS": 3.6
+  },
+  {
+   "role": "instructor",
+   "id": "too-slow-20-mph-or-more-8ab93a9f",
+   "durS": 2.65
+  },
+  {
+   "role": "instructor",
+   "id": "too-slow-gas-up-to-20-mph-or-more-7bf3bb34",
+   "durS": 3.26
+  },
+  {
+   "role": "instructor",
+   "id": "drift-round-the-cones-one-full-lap-insid-cac6e696",
+   "durS": 3.21
+  },
+  {
+   "role": "instructor",
+   "id": "one-full-lap-sideways-inside-the-ring-01a1aa45",
+   "durS": 2.51
+  },
+  {
+   "role": "instructor",
+   "id": "drift-round-the-cones-one-full-lap-stay-d81b2b63",
+   "durS": 3.85
+  },
+  {
+   "role": "instructor",
+   "id": "one-lap-in-the-dark-lights-on-follow-the-e8d3a6b0",
+   "durS": 3.65
+  },
+  {
+   "role": "instructor",
+   "id": "lights-on-one-lap-follow-the-arrows-5c4fc922",
+   "durS": 2.96
+  },
+  {
+   "role": "instructor",
+   "id": "left-ahead-first-exit-fcf1899f",
+   "durS": 1.88
+  },
+  {
+   "role": "instructor",
+   "id": "left-ahead-take-the-first-exit-f9d9023b",
+   "durS": 2.02
+  },
+  {
+   "role": "instructor",
+   "id": "long-left-ahead-22504059",
+   "durS": 1.11
+  },
+  {
+   "role": "instructor",
+   "id": "long-left-corner-ahead-18cd7e1a",
+   "durS": 1.68
+  },
+  {
+   "role": "instructor",
+   "id": "left-ahead-onto-park-street-6d039558",
+   "durS": 1.88
+  },
+  {
+   "role": "instructor",
+   "id": "left-ahead-park-street-88fb9d20",
+   "durS": 1.66
+  },
+  {
+   "role": "instructor",
+   "id": "left-ahead-last-one-99fd5f0d",
+   "durS": 1.5
+  },
+  {
+   "role": "instructor",
+   "id": "last-left-ahead-c34817f7",
+   "durS": 1.21
+  },
+  {
+   "role": "instructor",
+   "id": "left-now-c8f1b092",
+   "durS": 0.88
+  },
+  {
+   "role": "instructor",
+   "id": "now-left-ca24f10c",
+   "durS": 0.99
+  },
+  {
+   "role": "instructor",
+   "id": "out-of-the-area-stay-between-the-cones-t-08e66388",
+   "durS": 3.63
+  },
+  {
+   "role": "instructor",
+   "id": "out-of-the-area-stay-inside-the-marks-th-3e9bd6c8",
+   "durS": 3.62
+  },
+  {
+   "role": "instructor",
+   "id": "out-of-time-keep-a-steady-pace-round-the-f631f360",
+   "durS": 3.2
+  },
+  {
+   "role": "instructor",
+   "id": "out-of-time-gas-sooner-out-of-each-turn-46655595",
+   "durS": 2.96
+  },
+  {
+   "role": "instructor",
    "id": "you-left-the-path-steer-round-the-cones-01796761",
    "durS": 4.47
   },
