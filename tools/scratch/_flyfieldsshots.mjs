@@ -370,7 +370,7 @@ async function homesky(size, seed, label) {
           .filter((text) => /\d\d:\d\d/.test(text) && text.length < 60).slice(0, 1) };
     });
     console.log(`${label} +${Date.now() - began} ms ${JSON.stringify(state)}`);
-    writeFileSync(`${OUT}${TAG}home-${shot}.jpg`, await page.screenshot({ type: 'jpeg', quality: 85 }));
+    writeFileSync(`${OUT}${TAG}home-${shot}.jpg`, await page.screenshot({ type: 'jpeg', quality: 85, scale: 'css' }));
   }
   await context.close();
 }
