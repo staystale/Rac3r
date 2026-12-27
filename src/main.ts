@@ -45,6 +45,7 @@ import {
 } from "./world/weather.ts";
 import { setDarkness, DAYLIGHT } from "./world/daylight.ts";
 import { CLOCK, startClock } from "./world/clock.ts";
+import { FIELD } from "./world/coverfield.ts";
 import { LEVEL } from "./world/state.ts";
 
 import { LEVELS } from "./world/levels/index.ts";
@@ -279,6 +280,7 @@ shared.renderer.setHudKeepout((width: number, height: number) =>
 Object.defineProperty(window.__game, 'level', { get: () => LEVEL });
 // (the tools read the sky: tools/scratch/_flyfieldsshots.mjs weather)
 window.__game.weather = WEATHER;
+window.__game.coverField = FIELD;
 window.__game.daylight = DAYLIGHT;
 window.__game.renderer = shared.renderer;
 window.__game.input = shared.input;

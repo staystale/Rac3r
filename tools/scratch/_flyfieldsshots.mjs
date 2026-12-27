@@ -347,6 +347,34 @@ async function tapwalk(size, seed, label) {
   }
 }
 
+/**
+ * HOMESKY: one fly to the home at real speed, then screenshots back to back from the landing's
+ * end for HOLD ms (default 1500), each with the weather, the cover field's levels, the veil and
+ * what the HUD's clock card says: what the home shows and says a moment after landing.
+ */
+async function homesky(size, seed, label) {
+  const { page, context } = await open(size, seed, '');
+  await tap(page, 1);
+  await phaseIs(page, 'landing');
+  await page.waitForFunction(() => window.__game.renderer.drawnZoom >= 0.299, null,
+    { timeout: 60000, polling: 'raf' });
+  const began = Date.now();
+  for (let shot = 0; Date.now() - began < (Number(env.HOLD) || 1500); shot++) {
+    const state = await page.evaluate(() => {
+      const sky = window.__game.weather, field = window.__game.coverField;
+      return { veil: +window.__game.renderer.flyView.stats.veil.toFixed(2), kind: sky.kind,
+        rain: +sky.rain.toFixed(2), snow: +sky.snow.toFixed(2), wet: +sky.wetness.toFixed(2),
+        airC: +sky.tempC.toFixed(1), trackC: +sky.trackC.toFixed(1),
+        field: Object.values(field).map((one) => +one.toFixed(2)).join('/'),
+        hud: [...document.querySelectorAll('div,span')].map((one) => one.innerText || '')
+          .filter((text) => /\d\d:\d\d/.test(text) && text.length < 60).slice(0, 1) };
+    });
+    console.log(`${label} +${Date.now() - began} ms ${JSON.stringify(state)}`);
+    writeFileSync(`${OUT}${TAG}home-${shot}.jpg`, await page.screenshot({ type: 'jpeg', quality: 85 }));
+  }
+  await context.close();
+}
+
 /** Taps in the middle of the fly; the page hidden and back; the phone turned: each ends landed. */
 async function safety(size, seed, label) {
   const { page, context } = await open(size, seed, '');
@@ -420,6 +448,7 @@ if (part !== 'seeds') for (const seed of SEEDS) for (const size of SIZES) {
   }
   if (want('safety')) await safety(size, seed, label);
   if (part === 'tapwalk') await tapwalk(size, seed, label);
+  if (part === 'homesky') await homesky(size, seed, label);
   if (want('film')) {
     const { page, context } = await open(size, seed, '&flyslow=' + SLOW);
     for (const way of [1, -1]) {
