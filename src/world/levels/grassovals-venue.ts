@@ -11,7 +11,7 @@
 // standing spectators, a paddock field, gazebos, bales, hedges and oaks.
 // The ground off the road is grass under both (the venue's base); no cover (rain, mud, snow) is
 // laid by the level, so the weather's own lies on the surfaces above. The speedway starts at 22:00,
-// the meeting at 15:00 (Level.hour). North up. Names are placeholders.
+// the meeting at 15:00 (Level.hour). North up. The names are in one place, below.
 import { WOBBLY_VENUE, WOBBLY_FLAGS } from "./venues/wobbly.ts";
 import { kidneyLoop, loopData, loopLengthM, offsetAt, ovalLoop } from "./venues/grassgeo.ts";
 import { sharesOf, speedwayBoards, speedwayLitter, speedwayProps } from "./venues/grassdress.ts";
@@ -106,9 +106,8 @@ export const MEET_SPEC: VenueSpec = {
   pads: meetHedges(MEET_LOOP),
 };
 
-// the two names, in one place: the speedway's is the owner's; the meeting's is a PLACEHOLDER until
-// he names it
-const SPEEDWAY_NAME = 'Shale Night', MEET_NAME = 'Grass Meeting (name open)';
+// the two names, in one place (the owner's, 12-27; Brands Snatch itself keeps its name)
+const SPEEDWAY_NAME = 'Shale Night', MEET_NAME = 'Turnip Hollow';
 
 // the two levels - built on first use (world/load.ts buildLevel); never in a menu list
 export const GRASSOVAL_LEVELS: Level[] = [
