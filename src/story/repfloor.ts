@@ -51,7 +51,7 @@ export function moveRep(save: StorySave, change: number): void {
 export function takeRepWarning(save: StorySave): RepWarning | null {
   const isBelow = save.done.includes(BELOW_MARK), isLast = save.done.includes(LAST_MARK);
   if (!isBelow && !isLast) return null;
-  save.done = save.done.filter((id) => id !== BELOW_MARK && id !== LAST_MARK);
+  save.done = save.done.filter((one) => one !== BELOW_MARK && one !== LAST_MARK);
   if (isLast && save.rep === LAST_CHANCE_REP) return 'last';
   return save.rep < 0 && save.rep > CAREER_OVER_REP ? 'below' : null;
 }
