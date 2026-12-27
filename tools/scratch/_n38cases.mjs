@@ -69,6 +69,7 @@ const CASES = [
   { tag: 'y-between-hurt', event: BASE, carId, between: true, dress: true, damaged: true },
   { tag: 'm-between', event: BASE, carId, between: true, dress: true, rack: 2 },
 ];
+const EVERY = [...CASES];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 if (ONLY) CASES.splice(0, CASES.length, ...CASES.filter((item) => ONLY.includes(item.tag[0])));
 console.log('CASES', CASES.map((item) => item.tag + ':' + item.event.id + ':' + item.carId)
@@ -173,7 +174,9 @@ async function openCard(item, width, height) {
   await page.waitForTimeout(2500);
   await tap(/^STORY$/, 1000);
   // (a series under way opens on its between-rounds card, not on the home)
-  await page.waitForFunction(item.between ? "/START ROUND 2/.test(document.querySelector('#menu')?.innerText || '')"
+  const mainWords = item.damaged ? 'REPAIR' : 'START ROUND 2';
+  await page.waitForFunction(item.between
+    ? `document.querySelector('#menu')?.innerText.includes('${mainWords}')`
     : "document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(2500);
   if (item.between) return;
@@ -323,7 +326,7 @@ if (process.env.WALK) {
  * @param {string} tag the case
  */
 async function walk(tag) {
-  const item = CASES.find((each) => each.tag === tag);
+  const item = EVERY.find((each) => each.tag === tag);
   await openCard(item, 390, 660);
   await tap(/TAKE YOUR/, 2500);
   const words = await page.evaluate(() => (document.querySelector('#menu')?.innerText || '')
