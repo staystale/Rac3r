@@ -67,7 +67,8 @@ border: 0; box-shadow: none; gap: 6px; }
 #menu .hcell.hname .hk { display: none; }
 #menu .hcell.hname { flex-direction: row; align-items: center; justify-content: center;
 gap: 8px; padding-top: 2px; padding-bottom: 3px; }
-#menu .hcell .hv.nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu .hcell .hv.nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; \
+white-space: nowrap; }
 #menu .hcell .hv.nm.sm { font-size: 12px; padding-top: 4px; letter-spacing: .02em; }
 #menu .hmenu { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px; \
 box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; \
