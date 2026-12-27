@@ -129,7 +129,7 @@ function rankChecks() {
     !bad.many.size && !bad.scene.size, [...bad.many, ...bad.scene].slice(0, 5).join('; '));
   check('the rank sets how big (nothing above its size; veteran big, expert top)',
     !bad.big.size, [...bad.big].slice(0, 4).join('; '));
-  check('colours: expert's second colour gold or chrome, pro and up well apart, two-colour ranks two',
+  check('colours: expert second colour gold or chrome, pro and up well apart, two-colour ranks two',
     !bad.colours.size, [...bad.colours].slice(0, 4).join('; '));
   const rows = RANKS.map((rank) => mean[rank]);
   console.log('     sponsors a car / mean size by rank: ' + RANKS.map((rank, i) => rank + ' '
