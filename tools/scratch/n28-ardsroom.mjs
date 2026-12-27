@@ -2,7 +2,9 @@
 // it (the mission's own rules end them), on the real page with a fake clock, nothing drawn. Drivers
 // (s = the game's AI of that difficulty; "r" = told to leave room: it hangs back behind a car and
 // passes on a straight only, when there is a car's width beside it):
-//   node tools/scratch/n28-ardsroom.mjs [LEVELS] [DRIVERS=s3,s3r,s1,s1r] [SEEDS=8] ; env CONC, MAX_MIN
+//   node tools/scratch/n28-ardsroom.mjs [LEVELS] [DRIVERS=s3,s3t,s3r,s1,s1r] [SEEDS=8] ; env CONC, MAX_MIN
+// (every frame is 1/60 s of the fake clock, so the PC's frame rate cannot matter; "t" = steered ten
+// times a second only, as on a page that draws 10 frames a second)
 // TRY lines: how each ended, and at a touch the two cars over the last second. SPOT lines: the
 // traffic's speed and place across the road at the Brands corner of the 12-27 drives.
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -10,12 +12,12 @@ import { openPage, SETTLE_MS } from '../lib/determinism.mjs';
 import { ARDS_LEGS } from '../../src/missions/ardsdata.ts';
 import { LINK_NAMES } from './n28-link.mjs';
 
-const [only = 'brands-snatch-indy,castle-cum,thruston', drivers = 's3,s3r,s1,s1r', seeds = '8'] = process.argv.slice(2);
+const [only = 'brands-snatch-indy,castle-cum,thruston', drivers = 's3,s3t,s3r,s1,s1r', seeds = '8'] = process.argv.slice(2);
 const legs = only.split(',').map((id) => ARDS_LEGS.find((leg) => leg.levelId === id)), jobs = [];
 for (let seed = 1; seed <= +seeds; seed++) for (const leg of legs) for (const who of drivers.split(',')) jobs.push({ leg, who, seed: seed * 7 });
 const T0 = Date.now(), errors = [], rows = [];
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const browser = await launchBrowser({ args: ['--mute-audio'] });
 const SWITCHES = '&skip=world,ground,car' + [...LINK_NAMES, 'advlessons2'].map((name) => '&' + name + '=1').join('');
 
 async function runTry({ leg, who, seed }) {
@@ -29,7 +31,7 @@ async function runTry({ leg, who, seed }) {
         openTrack: true, aiCars: 'class', diff: 1, aiTune: openTuneOf(1), aiUp: { steps: one.trafficSteps, ahead: 0, inClass: true } });
     }, leg);
     await page.waitForTimeout(SETTLE_MS);
-    return await page.evaluate(async ([skill, hasRoom, persona, target]) => {
+    return await page.evaluate(async ([skill, hasRoom, isTen, persona, target]) => {
       const game = window.__game, eng = await import('/src/missions/engine.ts');
       const { createAIDriver } = await import('/src/ai/circuit.ts');
       const { aiTraits } = await import('/src/ai/traits.ts');
@@ -67,9 +69,11 @@ async function runTry({ leg, who, seed }) {
         held += dt;
         return { ...out, throttle: 0, brake: Math.max(out.brake || 0, me.v > cap + 0.7 ? Math.min(1, 0.25 + (me.v - cap - 0.7) * 0.15) : 0) };
       };
+      let calls = 0, kept = null;
       game.input.update = (dt) => {
-        const out = driver.drive(you, Math.max(dt, 1 / 120), { cars: game.ai.map((one) => one.car), hold: false, lap: 1, laps: 99, pits: { on: !!pits, compulsory: false } });
-        return { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...(hasRoom ? leaveRoom(out, dt) : out), reverse: 0, shiftUp: false, shiftDown: false };
+        if (isTen && calls++ % 6) return kept;
+        const out = driver.drive(you, Math.max(isTen ? 0.1 : dt, 1 / 120), { cars: game.ai.map((one) => one.car), hold: false, lap: 1, laps: 99, pits: { on: !!pits, compulsory: false } });
+        return kept = { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...(hasRoom ? leaveRoom(out, dt) : out), reverse: 0, shiftUp: false, shiftDown: false };
       };
       const hits0 = you.dmgHits || 0, cuts0 = you._cuts || 0, past = [], laps = [], spot = [], was = new Map();
       let hasRun = false, frame = 0, lapNo = game.lap.lap, passed = 0, passedBy = 0, end = null;
@@ -105,7 +109,7 @@ async function runTry({ leg, who, seed }) {
         }
       }
       return { end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
-    }, [+who[1], who.endsWith('r'), seed, leg.targetS]);
+    }, [+who[1], who.includes('r'), who.includes('t'), seed, leg.targetS]);
   } finally { await page.context().close(); }
 }
 let next = 0;
