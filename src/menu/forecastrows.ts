@@ -39,7 +39,8 @@ export function roundForecasts(event: StoryEvent, record: EventRecord): RoundFor
  */
 export function oneForecast(seedName: string, climate: Climate): RoundForecast | undefined {
   if (!FIX.eventforecast || !CLOCK.isOn) return undefined;
-  return forecastRounds({ eventId: seedName, seriesSeason: 1, nowS: CLOCK.globalS, climates: [climate],
+  return forecastRounds({ eventId: seedName, seriesSeason: 1, nowS: CLOCK.globalS,
+    climates: [climate],
     firstRound: 0 })[0];
 }
 

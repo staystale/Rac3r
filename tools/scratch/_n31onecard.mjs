@@ -11,7 +11,7 @@ const OUT = process.env.OUT || 'n31out', TAG = process.env.TAG || 'oc';
 mkdirSync(OUT, { recursive: true });
 const SW = ('story storyhub storybank storymoney storycosts streetraces careerramp storyevents '
   + 'storypaint hwbonus homeclock worldweather onerun tyrescreens eventforecast eventlimit '
-  + 'clearlimits allblend fieldblend rivalmix2 frontrunners clearcards onecard hwtraffic').split(' ');
+  + 'clearlimits allblend fieldblend rivalmix2 frontrunners clearcards onecard hwtraffic moreevents morecircuits earlyevents repladder').split(' ');
 for (const name of SW) process.env[name.toUpperCase()] = '1';
 const CAR = 'coarsa-c', CARDS = (process.env.ONLY || 'circuit,street,hw,trackday').split(',');
 const { stockLevels } = await import('../../src/carlevels.ts');
@@ -54,7 +54,7 @@ async function toEvents(width, height) {
 async function open(card) {
   if (card === 'circuit') {
     await page.locator('#menu button:visible').filter({ has: page.locator('.nm',
-      { hasText: 'CIRCUIT RACING' }) }).first().click({ timeout: 30000, noWaitAfter: true });
+      { hasText: 'STOCK CARS' }) }).first().click({ timeout: 30000, noWaitAfter: true });
     await page.waitForTimeout(1200);
     await tap(new RegExp(circuit.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   } else if (card === 'street') {
