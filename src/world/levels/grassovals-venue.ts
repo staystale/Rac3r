@@ -9,7 +9,9 @@
 // Hatch began (a kidney of about three-quarters of a mile, anticlockwise: Wikipedia), 559 m, short
 // grass with dirt worn into the bends and random patches (grass-track.ts, reused), banks of
 // standing spectators, a paddock field, gazebos, bales, hedges and oaks.
-// North up. Names are placeholders.
+// The ground off the road is grass under both (the venue's base); no cover (rain, mud, snow) is
+// laid by the level, so the weather's own lies on the surfaces above. The speedway starts at 22:00,
+// the meeting at 15:00 (Level.hour). North up. Names are placeholders.
 import { WOBBLY_VENUE, WOBBLY_FLAGS } from "./venues/wobbly.ts";
 import { kidneyLoop, loopData, loopLengthM, offsetAt, ovalLoop } from "./venues/grassgeo.ts";
 import { sharesOf, speedwayBoards, speedwayLitter, speedwayProps } from "./venues/grassdress.ts";
