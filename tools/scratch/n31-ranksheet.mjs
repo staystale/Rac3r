@@ -5,7 +5,7 @@ import { extraQuery, gotoGame, launchBrowser, startServer } from '../lib/browser
 const mode = process.argv[2] ?? 'sheet';
 const NAMES = ('story storyhub storyevents careerramp frontrunners rivalmix2 moreevents repladder '
   + 'tyreladder morecircuits stickers trackdressing repgrid cars26 cars27 streetraces stationfix '
-  + 'fieldblend allblend rivallooks ranklooks').split(' ');
+  + 'fieldblend allblend hwnonum rivallooks ranklooks').split(' ');
 const query = '/?touch=1&guide=0&' + NAMES.map((name) => name + '=1').join('&') + extraQuery();
 const RANKS = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
 const MODELS = (process.env.MODELS ?? 'hatch-fwd,porch-gt3r,saloon-rwd').split(',');
@@ -22,56 +22,45 @@ await gotoGame(page, server.url + query);
 await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })));
 await page.waitForTimeout(4000);
 
-/** The sheet: rows = ranks, columns = models, drawn by the game's own car renderer. */
+/** The sheet: ranks across, six different drivers down, one car model, drawn by the game. */
 async function sheet() {
-  const data = await page.evaluate(async ([ranks, models, who, scene]) => {
+  const data = await page.evaluate(async ([ranks, carId, scene, first, deep]) => {
     const R = await import('/src/rivallooks.ts'), C = await import('/src/cars.ts');
-    const S = await import('/src/stickers.ts');
-    const g = window.__game, rows = [];
-    ranks.forEach((rank, row) => {
-      const name = who[row], body = R.favouritesOf(name, rank, scene)[0];
-      const cells = models.map((carId) => {
-        const livery = R.liveryOf({ name, type: rank, scene, carId }, body);
-        const spec = C.applyLivery(C.spec(carId), { ...livery, num: 10 + row });
-        return { spec, livery };
-      });
-      rows.push({ rank, name, cells });
+    const { DRIVER_NAMES, STREET_NAMES } = await import('/src/drivernames.ts');
+    const names = scene === 'street' ? STREET_NAMES : DRIVER_NAMES, g = window.__game;
+    const cols = ranks.map((rank, col) => {
+      const rivals = Array.from({ length: deep }, (unused, row) => ({ carId, scene, type: rank,
+        name: names[(first + col * deep + row) % names.length] }));
+      return R.liveriesOf(rivals, '#c8302c').map((livery, row) => ({ livery, name:
+        rivals[row].name, pic: g.renderer.pixelCarWithWheels(C.applyLivery(C.spec(carId),
+          { ...livery, num: 10 + row + col * deep })).c }));
     });
-    const pics = rows.map((row) => row.cells.map((cell) => g.renderer.pixelCarWithWheels(
-      cell.spec).c));
-    // (nose up, as on the phone: ranks across, models down)
-    const shortest = Math.max(...pics.flat().map((pic) => pic.height));
+    const shortest = Math.max(...cols.flat().map(({ pic }) => pic.height));
     const colW = Math.floor(780 / ranks.length), zoom = Math.floor((colW - 8) / shortest);
-    const rowH = models.map((unused, ci) => Math.max(...pics.map((row) => row[ci].width)) * zoom
-      + 14);
+    const cellH = Math.max(...cols.flat().map(({ pic }) => pic.width)) * zoom + 10;
     const out = document.createElement('canvas');
-    out.width = 780; out.height = 70 + rowH.reduce((sum, each) => sum + each, 0);
+    out.width = 780; out.height = 40 + deep * cellH;
     const ctx = out.getContext('2d');
     ctx.fillStyle = '#4a4e56'; ctx.fillRect(0, 0, out.width, out.height);
     ctx.imageSmoothingEnabled = false; ctx.textAlign = 'center';
-    rows.forEach((row, ri) => {
-      const mid = ri * colW + colW / 2;
-      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (row.rank.length > 6 ? 15 : 17) + 'px sans-serif';
-      ctx.fillText(row.rank, mid, 26);
-      ctx.fillStyle = '#c8ccd4'; ctx.font = '13px sans-serif';
-      const worn = new Set(Object.values(S.stickersInLooks(row.cells[0].spec.stickers))).size;
-      ctx.fillText(worn === 1 ? '1 sponsor' : worn ? worn + ' sponsors' : 'no sponsors', mid, 46);
-      let top = 64;
-      row.cells.forEach((cell, ci) => {
-        const pic = pics[ri][ci], tall = pic.width * zoom, wide = pic.height * zoom;
+    cols.forEach((col, ci) => {
+      const mid = ci * colW + colW / 2;
+      ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (ranks[ci].length > 6 ? 15 : 17) + 'px sans-serif';
+      ctx.fillText(ranks[ci], mid, 26);
+      col.forEach(({ pic }, row) => {
         ctx.save();
-        ctx.translate(mid - wide / 2, top + tall);
+        ctx.translate(mid - pic.height * zoom / 2, 40 + row * cellH + pic.width * zoom);
         ctx.rotate(-Math.PI / 2);
         ctx.drawImage(pic, 0, 0, pic.width * zoom, pic.height * zoom);
         ctx.restore();
-        top += rowH[ci];
       });
     });
-    return { url: out.toDataURL('image/png').split(',')[1], rows: rows.map((row) => ({
-      rank: row.rank, name: row.name, livery: row.cells[0].livery })) };
-  }, [RANKS, MODELS, WHO, SCENE]);
+    return { url: out.toDataURL('image/png').split(',')[1], liveries: cols.map((col) =>
+      col.map(({ name, livery }) => [name, livery.paint, livery.trim, livery.third, livery.rims,
+        Object.keys(livery.stickers).length])) };
+  }, [RANKS, MODELS[0], SCENE, Number(process.env.FIRST ?? 0), 6]);
   console.log('PIC ranks-sheet-' + SCENE + ' ' + data.url);
-  for (const row of data.rows) console.log(JSON.stringify(row));
+  console.log(JSON.stringify(data.liveries));
 }
 
 /** Waits for the grid to be on the road and takes the phone-sized picture. */
