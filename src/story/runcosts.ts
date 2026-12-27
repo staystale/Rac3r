@@ -6,6 +6,7 @@
 // never goes below zero. No DOM: node tests it (tools/storysavecheck.mjs).
 import { FIX } from '../core/fixes.ts';
 import { careerPoint } from './repscale.ts';
+import { moveRep, repAfter } from './repfloor.ts';
 import { noteFirstTried } from './loanopen.ts';
 import { loanCut, moveMoney } from './bank.ts';
 import { payRun } from './highwayrun.ts';
@@ -189,13 +190,13 @@ function timingOf(version: HighwayVersion, ledger: RunLedger, end: RunEnd, prize
 }
 
 /**
- * The rep a run really moves: a loss stops at a rep of 0.
+ * The rep a run really moves: a loss stops at a rep of 0 (?repfloor: story/repfloor.ts).
  * @param save the save
  * @param rep the rep the run gives (minus: takes)
- * @returns the rep it moves (?ticketlog off: as asked)
+ * @returns the rep it moves (?ticketlog and ?repfloor off: as asked)
  */
 const repMoved = (save: StorySave, rep: number): number => (FIX.ticketlog
-  ? Math.max(0 - save.rep, rep) : rep);
+  || FIX.repfloor ? repAfter(save.rep, rep) - save.rep : rep);
 
 /**
  * The settlement of a run, worked out and nothing changed.
@@ -310,7 +311,7 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
     else if (isStreet(version)) payStreet(save, version, ledger.place);
     else if (!isTrackDay(version)) payRun(save, version, ledger.timeS);
   }
-  else save.rep = Math.max(0, save.rep + settled.rep);
+  else moveRep(save, settled.rep);
   if (settled.owed && car) {
     car.owed = (car.owed ?? 0) + settled.owed;
     car.hurt = mostHurt(car.hurt, ledger.hurt);

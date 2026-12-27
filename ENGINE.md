@@ -2430,6 +2430,13 @@ THE ARDS TEST'S CONES AND FAILS (?ardstest; missions/ardscones.ts, rules in miss
 - A busted run has no place: `ai/hwFlow.ts endRace` gives every row place 0, so the podium is skipped, POS reads -, no place jingle plays and the flag says BUSTED. The results' REP is what is really moved (`runcosts.ts repMoved`).
 - `tools/ticketcheck.mjs` (node, in verify).
 
+## Rep below zero (?repfloor, with ?storycosts and ?storyhub)
+
+- `story/repfloor.ts`: every change of rep that can be a loss goes through `moveRep` (a bust, a street race last or got away from, a championship round last). One loss stops at -9; from -9 any loss is -10, and a save at -10 IS a career that is over (`isCareerOver`), so a reload cannot undo it. Off: rep stops at 0.
+- What is balanced on rep reads `balanceRep` (below 0 counts as 0): `careerPoint`, `gateRepOf`, `nextHome`, `openEventsFor`, a street race's field.
+- A warning waits as a mark in `save.done` until `menu/repcards.ts showRepWarning` has shown it over the home. `storyhome.ts renderHome` shows CAREER OVER in the home's place; START AGAIN is `restartSave` at the same difficulty.
+- `tools/repfloorcheck.mjs` (node, in verify).
+
 ## Trophies at home (?trophyhome, with ?trophyset)
 
 - A calm card: `trophypresent.ts presentTrophy` (with ?trophyhome) turns `game.calm` on through `menu.api.calm` while the card is up, so `game/loop.ts renderFrame` draws no HUD and no touch pedals over the race behind it (the only mechanism: results and pause keep the HUD), centres the card, and CONTINUE turns it off, and so does any other way the card leaves the screen (a watch on the menu's root); `menuflow.ts launch` turns it off for every new session; a reload starts it off.

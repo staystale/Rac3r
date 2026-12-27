@@ -108,6 +108,7 @@ const checks = [
   ["garage figures", "tools/figurescheck.mjs", []],
   ["first run", "tools/firstruncheck.mjs", []],
   ["police tickets", "tools/ticketcheck.mjs", []],
+  ["rep below zero", "tools/repfloorcheck.mjs", []],
   ["spaced dressing", "tools/spaceoutbake.mjs", ["check"]],
 ];
 const failedChecks = checks.filter(([name, script, args, env]) => !runPart(name, script, args, env))

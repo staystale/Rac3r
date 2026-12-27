@@ -6,6 +6,7 @@
 // here move, all of them move together and an early event keeps its early pay and rivals however
 // long you spend on its step. Pure: no save, no DOM; node tests it (tools/repscalecheck.mjs).
 import { FIX } from '../core/fixes.ts';
+import { balanceRep } from './repfloor.ts';
 
 /**
  * The ladder's points: [the point of the career, the rep it comes at]. THE OWNER'S TO CHANGE. The
@@ -42,7 +43,8 @@ function readLine(value: number, from: 0 | 1): number {
  * @param rep the player's rep, or the rep an event opens at
  * @returns 0 the start .. 1000 the end game
  */
-export const careerPoint = (rep: number): number => (FIX.repladder ? readLine(rep, 1) : rep);
+export const careerPoint = (rep: number): number => (FIX.repladder
+  ? readLine(balanceRep(rep), 1) : balanceRep(rep));
 
 /**
  * The rep a point of the career comes at (for the numbers written on the first scale).

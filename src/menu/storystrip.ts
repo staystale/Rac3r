@@ -53,6 +53,7 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 #menu .hcell .hk { font-size: 10px; color: #b3a39b; letter-spacing: .12em; }
 #menu .hcell .hv { font-size: 17px; color: #f6eee6; letter-spacing: .06em; }
 #menu .hcell .hv.pos { color: #ffd23a; }
+#menu .hcell .hv.below { color: #ff3a2a; }
 #menu .hcell .hv.sm { font-size: 13px; padding-top: 4px; }
 #menu .hcell.hclock { padding: 2px 6px 3px; justify-content: center; }
 #menu .hcell.hclock .pclock { flex: none; min-height: 0; padding: 0; background: transparent;
@@ -127,7 +128,7 @@ export function addStrip(menu: Menu): HTMLElement {
     setStripValue(shown, value);
   };
   cell('MONEY', save ? poundsShort(save.money) : '£0');
-  cell('REP', String(save ? save.rep : 0));
+  cell('REP', String(save ? save.rep : 0), save && save.rep < 0 ? 'below' : '');
   // (?storybank: what is owed; the loan itself lives in the bank)
   cell('LOAN', FIX.storybank && save?.loan ? poundsShort(save.loan.owed) : 'NONE');
   const clock = addElement(strip, 'div', '', 'hcell hclock');

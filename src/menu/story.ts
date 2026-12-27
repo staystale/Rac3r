@@ -136,7 +136,10 @@ function showHub(menu: Menu, out: () => void): void {
   // (?storyhub: YOUR HOME, no placeholder in between)
   if (FIX.storyhub) {
     showHome(menu, out, { code: () => showCode(menu, out, () => showHub(menu, out)),
-      restart: () => showRestart(menu, out) });
+      restart: () => showRestart(menu, out), startAgain: () => {
+        setSave(restartSave(save, save.diff));
+        showHub(menu, out);
+      } });
     return;
   }
   const panel = addPane(menu, false);

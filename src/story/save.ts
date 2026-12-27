@@ -11,6 +11,7 @@ import type { CarLevels } from '../carlevels.ts';
 import { toEvents } from './eventsave.ts';
 import type { EventRecord } from './eventsave.ts';
 import { ticketsField } from './tickets.ts';
+import { readRep } from './repfloor.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -520,7 +521,7 @@ export function sanitise(raw: unknown): StorySave | null {
     || ARDS_PARTS.includes(one) || one === ARDS_FEE_MARK);
   const pick = typeof data.pick === 'string' && owned.some((car) => car.carId === data.pick)
     ? data.pick : undefined;
-  return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: toCount(data.rep),
+  return { v: SAVE_VERSION, diff, money: toCount(data.money), rep: readRep(data.rep, toCount),
     licences, owned, done,
     tried: data.tried === true, started: data.started === true,
     ...(card ? { card } : {}), ...(loan ? { loan } : {}),
