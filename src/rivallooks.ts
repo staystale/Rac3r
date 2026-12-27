@@ -13,13 +13,20 @@ import { CLOSE_SHADES, colourDistance, dealFavourites } from './game/gridlook.ts
 import { SPOKES } from './render/wheelface.ts';
 import { spotsOnCar } from './liverypicks.ts';
 import { wearableBrands } from './stickers.ts';
+import { RIVAL_RANKS } from './story/ranks.ts';
 import { catOf, menuCatOf } from './world/levels/category.ts';
 import type { CarStickers, StickerSpot } from './stickers.ts';
 import type { SponsorBrand, SponsorTier } from './sponsors.ts';
 import type { DriverKind } from './story/events.ts';
+import type { Rank } from './story/ranks.ts';
 
 /** How good a driver is, as its car shows it. */
 export type RivalType = 'rookie' | 'amateur' | 'pro';
+/** What a rival's car looks like: a type (?rivallooks) or, with ?ranklooks, one of the six ranks. */
+export type RivalLook = RivalType | Rank;
+/** @returns the look is a rank's (?ranklooks): the ranks are in capitals, the types are not */
+export const isRank = (look: RivalLook): look is Rank => RIVAL_RANKS.some(({ rank }) =>
+  rank === look);
 /** Where a car races, for its sponsors: the road (none), a banger meeting, a club, a big event. */
 export type RivalScene = 'street' | 'banger' | 'club' | 'big';
 
@@ -162,13 +169,14 @@ const pickFrom = <T>(list: readonly T[], rnd: () => number): T =>
  * @param type its type
  * @returns every palette colour in the driver's order
  */
-export function favouritesOf(name: string, type: RivalType): string[] {
+export function favouritesOf(name: string, type: RivalLook, scene: RivalScene = 'club'):
+string[] {
   const rnd = chanceOf(name, 'colour'), order = PALETTE.slice();
   for (let i = order.length - 1; i > 0; i--) {
     const swap = Math.floor(rnd() * (i + 1));
     [order[i], order[swap]] = [order[swap], order[i]];
   }
-  const own = type === 'rookie' ? DULL : LOUD;
+  const own = isRank(type) ? bodiesOfRank(type, scene) : type === 'rookie' ? DULL : LOUD;
   return [...order.filter((body) => own.includes(body)),
     ...order.filter((body) => !own.includes(body))];
 }
@@ -208,7 +216,7 @@ export interface RivalLivery { paint: string; trim: string; third: string; rims:
   spokes: string; stickers: CarStickers }
 
 /** Who drives a rival's car and where. */
-export interface Rival { name: string; type: RivalType; scene: RivalScene; carId: string }
+export interface Rival { name: string; type: RivalLook; scene: RivalScene; carId: string }
 
 /**
  * A rival's livery (cars.ts applyLivery puts it on, as it does the player's).
@@ -220,7 +228,9 @@ export interface Rival { name: string; type: RivalType; scene: RivalScene; carId
  */
 export function liveryOf(rival: Rival, body: string, yours = '', taken: string[] = []):
 RivalLivery {
-  const { name, type, scene, carId } = rival, isRookie = type === 'rookie';
+  const { name, type, scene, carId } = rival;
+  if (isRank(type)) return rankLiveryOf({ name, rank: type, scene, carId }, body, yours, taken);
+  const isRookie = type === 'rookie';
   // (the second colour covers whole panels on some cars: not in the player's colour either; a
   // rookie's is only grey or black plastic)
   const isClear = ([second]: [string, string]): boolean => !taken.includes(second)
@@ -229,10 +239,10 @@ RivalLivery {
     .map((plain): [string, string] => [plain, body]) : SCHEMES[body];
   const favourite = pickFrom(schemes, chanceOf(name, 'scheme'));
   const [second, third] = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
-  const worn = sponsorsOf(name, type, scene), stickers: CarStickers = {};
+  const worn = sponsorsOf(name, type as RivalType, scene), stickers: CarStickers = {};
   for (const { id } of spotsOnCar(carId)) if (worn[id]) stickers[id] = worn[id];
   return { paint: body, trim: second, third: type === 'amateur' ? second : third,
-    rims: pickFrom(RIMS_OF[type], chanceOf(name, 'rims/' + type)),
+    rims: pickFrom(RIMS_OF[type as RivalType], chanceOf(name, 'rims/' + type)),
     spokes: isRookie ? '' : pickFrom(SPOKES, chanceOf(name, 'spokes')), stickers };
 }
 
@@ -244,9 +254,122 @@ RivalLivery {
  */
 export function liveriesOf(rivals: Rival[], yours: string): RivalLivery[] {
   const bodies = dealFavourites(rivals.map((rival) => rival.carId),
-    rivals.map((rival) => favouritesOf(rival.name, rival.type)), yours);
+    rivals.map((rival) => favouritesOf(rival.name, rival.type, rival.scene)), yours);
   const out: RivalLivery[] = [];
   rivals.forEach((rival, slot) => out.push(liveryOf(rival, bodies[slot], yours,
     out.filter((other) => other.paint === bodies[slot]).map((other) => other.trim))));
   return out;
+}
+
+// ---- ?ranklooks: THE SIX RANKS (story/ranks.ts) in place of the three types ----
+// The rank alone says how many sponsors a car wears and how big they are, at every track, event,
+// street race and track day; the scene only says which brand of that size. Every pick is still
+// one the player has: the paint shop's colours, the rims screen, the sticker editor's spots.
+
+// the bodies of a street car by rank: the paint shop's unusual colours (a street car is a
+// one-off), against a race car's team colours
+const UNUSUAL = [LIME, PINK, PURPLE, CYAN, ORANGE, AMBER, BLUE, GREEN];
+// an expert's bodies: the ones gold or chrome shows against
+const EXPERT_BODIES = [BLACK, NAVY, RED, PURPLE, GREEN, BLUE, WHITE];
+// an expert's accent: the paint shop's gold and chrome
+const ACCENTS = [RIM_FINISH.gold, RIM_FINISH.chrome];
+// the rims of each rank ('' = the car's own): better as the rank climbs, gold and chrome at the top
+const RIMS_OF_RANK: Record<Rank, readonly string[]> = { ROOKIE: [''], AMATEUR: ['', BLACK, WHITE],
+  'SEMI-PRO': [SILVER, WHITE, BLACK], PRO: [RIM_FINISH.chrome, WHITE],
+  VETERAN: [RIM_FINISH.gold, RIM_FINISH.chrome], EXPERT: [RIM_FINISH.gold, RIM_FINISH.chrome] };
+
+/**
+ * The body colours a rank's cars pick from first.
+ * @param rank the rank
+ * @param scene where it races (a street car's are the unusual ones)
+ * @returns the colours
+ */
+function bodiesOfRank(rank: Rank, scene: RivalScene): string[] {
+  if (rank === 'ROOKIE') return DULL;
+  if (rank === 'EXPERT') return EXPERT_BODIES;
+  return scene === 'street' ? UNUSUAL : LOUD;
+}
+
+/** What a rank wears: how many of its places are filled (one of the counts) and the sponsors'
+ * sizes, one per place, in the order they are filled. */
+interface RankDeal { counts: number[]; spots: StickerSpot[][]; tiers: SponsorTier[][] }
+const LOCAL_NATIONAL: SponsorTier[] = ['local', 'national'], TOP_ONLY: SponsorTier[] = ['top'];
+const EACH: StickerSpot[][] = [['bonnet'], ['boot'], ['doorL'], ['doorR'], ['windscreen']];
+const DEAL_OF_RANK: Record<Rank, RankDeal> = {
+  ROOKIE: { counts: [0, 1], spots: SMALL, tiers: [LOCAL] },
+  AMATEUR: { counts: [1, 2], spots: [['bonnet'], DOORS], tiers: [LOCAL, LOCAL] },
+  'SEMI-PRO': { counts: [2, 3], spots: [['bonnet'], DOORS, ['boot']],
+    tiers: [NATIONAL, LOCAL_NATIONAL, LOCAL] },
+  PRO: { counts: [3, 4], spots: FULL, tiers: [BIG, NATIONAL, NATIONAL, NATIONAL] },
+  VETERAN: { counts: [4, 5], spots: EACH, tiers: [BIG, BIG, NATIONAL, NATIONAL, NATIONAL] },
+  EXPERT: { counts: [5], spots: EACH, tiers: [TOP_ONLY, TOP, NATIONAL, NATIONAL, NATIONAL] },
+};
+// the trades a scene's brands lean to (a nudge: where none of them is of the rank's size, any is)
+const SCENE_TRADES: Record<RivalScene, string[]> = { street: ['dealer', 'fuel', 'drink', 'oil'],
+  banger: ['dealer', 'oil'], club: ['tyre', 'oil', 'dealer'], big: ['fuel', 'drink', 'tyre'] };
+
+/**
+ * A driver's sponsors by rank: the rank sets how many and how big, the scene which brand.
+ * @param name the driver
+ * @param rank its rank
+ * @param scene where it races
+ * @returns the stickers
+ */
+export function rankSponsorsOf(name: string, rank: Rank, scene: RivalScene): CarStickers {
+  const out: CarStickers = {}, { counts, spots, tiers } = DEAL_OF_RANK[rank];
+  const rnd = chanceOf(name, 'sponsor/' + rank), many = pickFrom(counts, rnd);
+  const places = rank === 'ROOKIE' ? [pickFrom(spots, rnd)] : spots;
+  const trades = new Set<string>();
+  for (let i = 0; i < many; i++) {
+    const isPlate = places[i][0].startsWith('door') || places[i][0] === 'windscreen';
+    const fits = wearableBrands().filter((each) => tiers[i].includes(each.tier)
+      && !SELLERS.includes(each.id) && !trades.has(tradeOf(each))
+      && (!isPlate || PLATE_BRANDS.includes(each.id)));
+    const leaning = fits.filter((each) => SCENE_TRADES[scene].includes(tradeOf(each)));
+    const brand = pickFrom(leaning.length ? leaning : fits, rnd);
+    if (!brand) continue;
+    trades.add(tradeOf(brand));
+    for (const spot of places[i]) out[spot] = brand.id;
+  }
+  return out;
+}
+
+/** Who drives a ranked car and where. */
+interface RankedRival { name: string; rank: Rank; scene: RivalScene; carId: string }
+
+/**
+ * A ranked rival's livery: one dull colour and bare trim, two colours, three contrasting colours,
+ * and at the top gold or chrome, the rims and the sponsors of its rank.
+ * @param rival the driver, its rank, where it races and its road car's id
+ * @param body its body colour
+ * @param yours the player's body colour ('': none to keep clear of)
+ * @param taken the second colours of the cars on the grid that have this body colour already
+ * @returns the livery
+ */
+function rankLiveryOf(rival: RankedRival, body: string, yours: string, taken: string[]):
+RivalLivery {
+  const { name, rank, scene, carId } = rival, isRookie = rank === 'ROOKIE';
+  const isClear = ([second]: [string, string]): boolean => !taken.includes(second)
+    && (isRookie || !yours || colourDistance(second, yours) >= CLOSE_SHADES);
+  const schemes = isRookie ? PLAIN_TRIM.filter((plain) => plain !== body)
+    .map((plain): [string, string] => [plain, body]) : SCHEMES[body];
+  const apart = (one: string, two: string): boolean => colourDistance(one, two) >= CLOSE_SHADES;
+  // an expert's third colour is gold or chrome, whichever shows against its body and second
+  const accentOf = ([second]: [string, string]): string | undefined => {
+    const first = pickFrom(ACCENTS, chanceOf(name, 'accent'));
+    return [first, ...ACCENTS.filter((each) => each !== first)].find((each) =>
+      apart(each, body) && apart(each, second));
+  };
+  const fits = (pair: [string, string]): boolean => isClear(pair)
+    && (rank !== 'EXPERT' || !!accentOf(pair));
+  const favourite = pickFrom(schemes, chanceOf(name, 'scheme'));
+  const pair = fits(favourite) ? favourite : schemes.find(fits) ?? schemes.find(isClear)
+    ?? favourite;
+  const third = rank === 'EXPERT' ? accentOf(pair) ?? pair[1] : pair[1];
+  const worn = rankSponsorsOf(name, rank, scene), stickers: CarStickers = {};
+  for (const { id } of spotsOnCar(carId)) if (worn[id]) stickers[id] = worn[id];
+  return { paint: body, trim: pair[0],
+    third: rank === 'AMATEUR' || rank === 'SEMI-PRO' ? pair[0] : third,
+    rims: pickFrom(RIMS_OF_RANK[rank], chanceOf(name, 'rims/' + rank)),
+    spokes: isRookie ? '' : pickFrom(SPOKES, chanceOf(name, 'spokes')), stickers };
 }

@@ -299,6 +299,11 @@ export const FIX = {
   // one dull colour, amateurs two and a sponsor, pros three and a sticker on every spot; none on
   // the road (rivallooks.ts, game/grid.ts liveriesOfField); off, the grid's liveries as they were
   rivallooks: atLoad('rivallooks') && atLoad('stickers'),
+  // ?ranklooks=1 (needs ?rivallooks; owner 12-27 "sponsored rivals should get better sponsors the
+  // better their rank"): the three looks become the six ranks of story/ranks.ts, at every track,
+  // event, street race and track day - the rank alone sets how many sponsors and how big, the
+  // scene only which brand of that size; street cars wear them too (rivallooks.ts); off, as now
+  ranklooks: atLoad('ranklooks') && atLoad('rivallooks') && atLoad('stickers'),
   // ?eventramp=0.3 (needs ?careerramp; Story EVENTS only, not street races): how far from the
   // beginner floor to the chosen difficulty an event's field is at rep 100, 0.1 to 1 (default 0.1,
   // today's: rep / 1000); it then climbs in a straight line to the difficulty at rep 1000

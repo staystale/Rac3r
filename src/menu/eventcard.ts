@@ -30,7 +30,7 @@ import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlen
   withGradedCars } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
 import { typesOfField } from '../rivallooks.ts';
-import type { RivalType } from '../rivallooks.ts';
+import type { RivalLook } from '../rivallooks.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
@@ -151,9 +151,10 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
  * @returns the type by place
  */
 const typesOfRound = (event: StoryEvent, dealt: number, seed: number, front: AiFront | null,
-  blend: BlendDriver[] | null): RivalType[] => typesOfField(blend
-  ? blend.map(kindOfDriver) : FIX.rivalmix2 ? kindsByRep(event, dealt, seed)
-  : kindsOfField(event.mix, event.rivals, seed), front?.slots ?? []);
+  blend: BlendDriver[] | null): (RivalLook | null)[] => FIX.ranklooks
+  ? (blend ?? []).map((driver) => driver.rank ?? null) : typesOfField(blend
+    ? blend.map(kindOfDriver) : FIX.rivalmix2 ? kindsByRep(event, dealt, seed)
+    : kindsOfField(event.mix, event.rivals, seed), front?.slots ?? []);
 
 /**
  * What a round's level adds to the launch, as Test mode runs the same level: a rallycross or folk
