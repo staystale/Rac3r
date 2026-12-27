@@ -18,15 +18,15 @@ _lesson 1, before the line, speed under 35 and the gas not down_
 ## lesPathBrake
 _lesson 1, front wheels over the line at 35 or more_
 
-1. 35. BRAKE, THEN STEER ROUND.
+1. BRAKE NOW, THEN STEER ROUND.
 2. BRAKE NOW, THEN EASE OFF AND STEER.
 
 ## lesPathBrakeP
 _same, with ?praise (instead of the line above)_
 
-1. 35, SPOT ON. BRAKE, THEN STEER ROUND.
-2. THAT IS 35. BRAKE, THEN EASE OFF AND STEER.
-3. LOVELY, 35. BRAKE NOW, THEN STEER ROUND.
+1. QUICK ENOUGH, LOVELY. BRAKE, THEN STEER ROUND.
+2. SPOT ON. BRAKE, THEN EASE OFF AND STEER.
+3. THAT'S THE SPEED. BRAKE NOW, THEN STEER ROUND.
 
 ## lesPathEase
 _lesson 1, brake held with the front wheels locked and the cluster within 16 m_
@@ -50,7 +50,7 @@ _lesson 1, next try after leaving the path_
 _lesson 1, next try after hitting the cluster_
 
 1. YOU HIT THE CONES. EASE OFF THE BRAKE EARLIER, THEN STEER.
-2. YOU HIT THE CONES. BRAKE, THEN LET GO AND STEER. THEY WERE ONLY THREE OF THEM.
+2. YOU HIT THE CONES. BRAKE, THEN LET GO AND STEER. THERE WERE ONLY THREE OF THEM.
 
 ## lesTipPathSlow
 _lesson 1, next try after under 35 at the line_
@@ -77,7 +77,7 @@ _lesson 2, handbrake pulled outside the painted zone (does not count)_
 
 1. PULL IT IN THE PAINTED BOX. THAT ONE DOES NOT COUNT.
 2. PULL IT IN THE PAINTED BOX, PLEASE. THAT ONE DOES NOT COUNT.
-3. THAT PULL DOES NOT COUNT. IN THE PAINTED BOX, ON THE WHITE LINE.
+3. THAT PULL DOES NOT COUNT. PULL IT IN THE PAINTED BOX, NOT NEAR IT.
 
 ## lesHbFasterP
 _lesson 2, too slow into the gate or the pull_
@@ -116,14 +116,14 @@ _lesson 4, the back stepping out on the wet_
 ## lesDriftGood
 _lesson 3, slide held 2 s, with ?praise_
 
-1. THAT IS IT! HOLD IT THERE.
+1. THAT'S IT! HOLD IT THERE.
 2. NICE SLIDE. HOLD IT THERE.
-3. THAT IS A DRIFT. HOLD IT THERE. I WILL NOT TELL THE TYRES.
+3. THAT'S A DRIFT. HOLD IT THERE. I WON'T TELL THE TYRES.
 
 ## lesNightHalf
 _lesson 4, halfway and on time, with ?praise_
 
-1. HALFWAY, ON TIME. I CANNOT SEE A THING.
+1. HALFWAY, ON TIME. I CAN'T SEE A THING.
 2. HALFWAY AND ON TIME. LOVELY. I CAN BARELY SEE.
 3. HALFWAY, ON TIME. THE WIPERS ARE DOING THEIR BEST.
 
@@ -131,8 +131,8 @@ _lesson 4, halfway and on time, with ?praise_
 _lesson 4, at the start_
 
 1. LIGHTS ON. ONE LAP IN 52 SECONDS, THEN STOP IN THE BOX.
-2. LIGHTS ON. 52 SECONDS FOR THE LAP, THEN THE BOX.
-3. LIGHTS ON. LAP IN 52 SECONDS, THEN THE BOX. LOVELY EVENING FOR IT.
+2. LIGHTS ON. 52 SECONDS FOR THE LAP, THEN STOP IN THE BOX.
+3. LIGHTS ON. 52 SECONDS A LAP, THEN STOP IN THE BOX. LOVELY EVENING FOR IT.
 
 ## lesNightP1
 _lesson 4, call before the first turn_
