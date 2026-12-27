@@ -84,8 +84,10 @@ for (const id of ids) {
     return cones;
   }, id);
   let sheet = '';
-  for (let n = 0; n < 160 && !/TICKED|PASSED|NOT YET|FAILED/.test(sheet); n++) {
+  for (let n = 0; n < 240 && !/TICKED|PASSED|NOT YET|FAILED/.test(sheet); n++) {
     await page.waitForTimeout(500);
+    const card = await guideNow();   // (a hint card pauses the game: closed as a player does)
+    if (card.active && card.next) await page.touchscreen.tap(card.next.x, card.next.y);
     sheet = await page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 200));
   }
   const state = await page.evaluate(async () => {
