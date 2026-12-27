@@ -17,7 +17,8 @@ export interface NearLine { id: string; words: Wordings }
 export interface NearRun {
   share: number;   // the share of the car in a stop goal's box
   off: number;   // s a wheel has been off the road
-  steps: { index: number; share: number; advice?: { size: number } };   // the step in hand and the share of the car in its box
+  // the step in hand and the share of the car in its box
+  steps: { index: number; share: number; advice?: { size: number } };
   // ?praise: s over the limit so far, the side of the road, the faults, and the stretch in hand
   slow?: number; keep?: { overS: number; wrongWayS: number; minorTops: number[] };
   signals?: { faults: string[] }; exam?: { stretch: Stretch; reminded: Set<string> };

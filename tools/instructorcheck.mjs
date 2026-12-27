@@ -182,7 +182,8 @@ for (const [levelId, carId] of LEGS) {
     console.log(`${levelId} ${kind}: lap ${lapTime === null ? 'DNF ' + time.toFixed(0)
       : lapTime.toFixed(1)} s | cues ${log.length} ${JSON.stringify(counts)} | min gap start-start `
       + `${fix(minStart)} s, rest-start ${fix(minRest)} s | longest shown ${fix(maxShown)} s | ${spread}`);
-    if (IS_PRAISING) checkClock(`${levelId} ${kind}`, lapTime, targetS, counts, log, halfS);
+    // (the late braker is warned all the way: no praise just after a warning)
+    if (IS_PRAISING && kind !== 'late') checkClock(`${levelId} ${kind}`, lapTime, targetS, counts, log, halfS);
     if (process.env.LIST) {
       for (const cue of log) console.log(`    ${cue.fromS.toFixed(1)}  ${cue.idea}: ${cue.text}`);
     }
