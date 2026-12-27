@@ -22,6 +22,21 @@ export const TEST_LIST: TestEntry[] = [
       + 'Street races: paint only. All of it can be picked in your own PAINT and STICKERS.',
     wrong: 'A sticker over a race number, a rival in your colour, two of one model hard to tell '
       + 'apart, a look you cannot make yourself, a slower start or a jerky grid.' },
+  { id: 'lessonpath', added: '2026-12-27', name: 'Advanced lessons rebuilt again (?lessonpath=1)',
+    where: 'Story link + &advlicence=1&advlessons2=1&lessonpath=1: LICENCES, ADVANCED',
+    try: 'Lesson 1: a path of cones from the road to the white line, widening on the water with a '
+      + 'tight cluster in the middle. 35 mph at the line (every card and line says 35), brake '
+      + 'only after your front wheels are over, dodge the cluster either side. COUNTER STEER is '
+      + 'said in every lesson.',
+    wrong: 'A 34 or a 40 anywhere, braking allowed before the line, a cone path with no room, '
+      + 'two instructions said at once.' },
+  { id: 'praise', added: '2026-12-27', name: 'Encouragement while it goes well (?praise=1)',
+    where: 'Story link + &praise=1 (with &advlicence=1&advlessons2=1&ardstest=1): a lesson, a '
+      + 'driving test part, the ARDS test',
+    try: 'A short, dry line while you are doing it right (over the line at speed, the first turn '
+      + 'done, a slide held, halfway on time). Nothing said once you have passed.',
+    wrong: 'Praise over an instruction or a warning, said twice close together, said after the '
+      + 'pass.' },
   { id: 'cleartests', added: '2026-12-27', name: 'Tests at the Test Centre clear (?cleartests=1)',
     where: 'Story link + &cleartests=1 (with &tcmissions2=1&advlicence=1&advlessons2=1): LICENCES, '
       + 'each driving test part and each ADVANCED lesson',
