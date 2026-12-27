@@ -143,12 +143,12 @@ export function boxDriver(style = 'good') {
 
 // ---------------------------------------------------------------- lesson 3
 /** Lesson 3: speed on the grip line, then the game's own slide controller round the wider ring. */
-export function ringDriver(V, aim, style = 'good') {
+export function ringDriver(V, aim, style = 'good', enter = V) {
   const D = RING_LAY, R = D.R, STEP_S = 1 / 120;
   return (car, t, memo) => {
     const speed = speedOf(car), lock = car.spec.steerMax || 0.56, lf = car.spec.lf;
     const x = car.x - D.x, y = car.y - D.y;
-    if (style === 'lazy' || aim === 'grip' || (!memo.go && (t < 5 || speed < V - 0.5))) return gripCircle(car, style === 'lazy' ? 6 : V, R, D);
+    if (style === 'lazy' || aim === 'grip' || (!memo.go && (t < 5 || speed < enter - 0.5))) return gripCircle(car, style === 'lazy' ? 6 : enter, R, D);
     memo.go ??= t;
     if (aim === 'spin') return t - memo.go < 0.3 ? { steer: -0.6, throttle: 0.3 } : { steer: 1, throttle: 1 };
     memo.st ??= newDriftState(3);

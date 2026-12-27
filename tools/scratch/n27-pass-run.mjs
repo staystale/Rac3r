@@ -120,13 +120,14 @@ async function lines(seconds) {
   return seen;
 }
 
-const TUNES = [[12.5, 0.45], [13, 0.45], [12, 0.45], [12.5, 0.6], [13, 0.6], [11.5, 0.45], [14, 0.45]];
+const TUNES = process.env.ENTER ? [[12.5, 0.45, 8.5], [12.5, 0.45, 9], [12, 0.45, 8.5], [13, 0.45, 8.5], [12.5, 0.6, 8.5], [12.5, 0.45, 8], [12, 0.45, 9], [13, 0.45, 9], [12.5, 0.6, 9], [12.5, 0.45, 8.5]]
+  : [[12.5, 0.45], [13, 0.45], [12, 0.45], [12.5, 0.6], [13, 0.6], [11.5, 0.45], [14, 0.45]];
 const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune, how]) => {
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drv = await import('/tools/scratch/n27drivers.mjs');
   let pick;
   if (id === 'adv1') pick = drv.skidDriver(how === 'mix' ? (tune[1] > 0.5 ? 'hb' : 'stab') : how);
-  else if (id === 'adv3') pick = drv.delayedOf(drv.ringDriver(tune[0], tune[1], 'good'), 0.2);
+  else if (id === 'adv3') pick = drv.delayedOf(drv.ringDriver(tune[0], tune[1], 'good', tune[2] || tune[0]), 0.2);
   else {
     const auto = await import('/src/ai/autodrive.ts');
     const auto2 = auto.createAutoDriver(drv.routeSubtrack());
