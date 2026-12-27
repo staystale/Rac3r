@@ -24,7 +24,7 @@ const { uniqueModels } = await import('../../src/game/gridlook.ts');
 const { dealSeedOf, gridSlotOf } = await import('../../src/story/eventrun.ts');
 const { startSlotByRep } = await import('../../src/story/gridplace.ts');
 const { heatOf, rivalDialsOfField } = await import('../../src/story/rivalmix2.ts');
-const { BLEND_CARS, withBlendCars, blendDials, blendOfField } = await import('../../src/story/fieldblend.ts');
+const { isBlended, blendStreet, withBlendCars, blendDials, blendOfField } = await import('../../src/story/fieldblend.ts');
 const { strongestBuild } = await import('../../src/story/legalbuild.ts');
 const { rampTune } = await import('../../src/story/careerramp.ts');
 const { aiTraits } = await import('../../src/ai/traits.ts');
@@ -90,8 +90,35 @@ const words = (reads) => {
 };
 // (a street race of each road class, put through the same rule: 8 rivals, early and late)
 const STREETS = CAR_CLASSES.filter((each) => each.family === 'road').flatMap((each) => [100, 600].map((rep) => ({ id: 'STREET-' + rep + ' ' + classLabel(each), kind: 'street', venues: ['a', 'b', 'c', 'd'], bands: [bandKeyOf(each)], rivals: 8, rep, mix: { base: 'LOCALS', extra: [] } })));
+/** ?allblend's street field of every class, 3 to 20 rivals: over class, spread and hole; and the elusive race's builds. */
+async function streets() {
+  const { stepUp, heldInClass } = await import('../../src/game/aiupgrades.ts');
+  let nth = 0, all = 0, over = 0, elusive = 0, elusiveOver = 0;
+  for (const each of CAR_CLASSES) {
+    if (nth++ % SHARES !== +SHARE) continue;
+    const mates = [...each.cars, ...(each.builds || [])], pool = mates.filter(canBeRival).length ? mates.filter(canBeRival) : mates, home = racingClassOf(roadIdOf(pool[0]), stockLevels(roadIdOf(pool[0])));
+    const outs = [];
+    for (const rep of [20, 350, 700, 1000]) {
+      const holes = [];
+      for (const [seed, rivals] of [[3, 3], [11, 8], [23, 14], [42, 20]]) {
+        const { tune, front } = blendStreet({ key: seed, rivals, rampRep: rep, tune: rampTune(DIFF, rep, seed) }, DIFF, mates, bandKeyOf(each));
+        const cars = carsByDriver(deal(pool, rivals, seed), front).map((entry, i) => {
+          const id = roadIdOf(entry), stock = stockLevels(id), levels = frontLevelsFor(front, id, seed, i) ?? stock, own = levels ? racingClassOf(id, levels) : null, traits = aiTraits(DIFF, i, rivals, seed, tune);
+          if (levels) { all++; if (own !== each) { over++; if (over < 6) console.log('OUT', classLabel(each), id, JSON.stringify(levels), own && own.family + ' ' + classLabel(own), 'its stock:', classLabel(racingClassOf(id, stock))); } }
+          return { pace: traits.pace * traits.paceK, kw: levels ? specAt(id, levels)?.kwPerTonne ?? NaN : NaN };
+        });
+        if (rivals === 8) holes.push(holeOf(cars.map((car) => car.pace)), holeOf(cars.map((car) => car.pace * car.kw ** POWER_LAP)), [Math.min(...cars.map((car) => car.kw)), Math.max(...cars.map((car) => car.kw))]);
+      }
+      outs.push(rep + ': pace ' + holes[0].map((one) => one.toFixed(0)).reverse().join('/') + ' both ' + holes[1].map((one) => one.toFixed(0)).reverse().join('/') + ' kW/t ' + holes[2].map((one) => one.toFixed(0)).join('-'));
+    }
+    if (each.family === 'road') for (const entry of pool) for (let steps = 1; steps <= 7; steps++) { const id = roadIdOf(entry), raised = stepUp(id, steps); if (!raised) continue; elusive++; if (racingClassOf(id, heldInClass(id, raised)) !== each) elusiveOver++; }
+    console.log('GRADED', each.family, classLabel(each), home === each ? '' : '(race builds: at stock another class)', '|', outs.join(' | '));
+  }
+  console.log('STREETS over class', over, 'of', all, '| elusive over', elusiveOver, 'of', elusive);
+}
 let many = 0;
-for (const event of (process.env.STREET ? STREETS : EVENTS)) {
+if (process.env.STREETS) await streets();
+for (const event of (process.env.STREETS ? [] : process.env.STREET ? STREETS : EVENTS)) {
   if (many++ % SHARES !== +SHARE) continue;
   if (!event.rivals || event.coming || !event.venues.length) { console.log('EVENT', event.id, '|', event.kind, '| no field'); continue; }
   const pool = poolOf(event), rule = specOf(event), rep = event.rep, stocks = pool.map(kwPerTonneOf).filter((each) => each !== null), low = middle(stocks);
@@ -114,7 +141,7 @@ for (const event of (process.env.STREET ? STREETS : EVENTS)) {
       const seed = dealSeedOf(event.id, season, round), isStage = event.kind === 'hill' || event.kind === 'rally';
       const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', rep, event.rivals, seed, event.rep);
       let front = frontOf(event, season, slot, rep);
-      const blend = even ? graded(event, rep, seed, front.slots, rises) : tried || event.id in BLEND_CARS ? blendOfField(event, rep, seed, front.slots) : null;
+      const blend = even ? graded(event, rep, seed, front.slots, rises) : tried || isBlended(event) ? blendOfField(event, rep, seed, front.slots) : null;
       if (even) ranks = rankWords(blend);
       if (blend) front = withBlendCars(event, front, blend, tried ? { front: figure } : undefined);
       if (blend && band) front.folkAims = blend.map((each, at) => (front.slots.includes(at) ? band.high : band.low + (band.high - band.low) * each.point));
