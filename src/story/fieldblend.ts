@@ -6,9 +6,9 @@
 // PROS) gets a LEVEL: its own point on the difficulty climb (story/careerramp.ts climbDials: 0 =
 // the beginners' floor, 1 = the chosen difficulty in full), so pace, skill, line and mistakes go
 // together, and its car is built as far from the pool's stock power to weight towards the front
-// runners' (aimsOfField; game/aiupgrades.ts fits ENGINE and BODY to it, within the event's limit,
-// and gives a car that cannot reach it to a slower driver). Rep and the event move only the SHARES
-// of the levels. DIRTY, AGGRESSIVE and HOTHEADS are manners on top of any level: the event's own
+// runners' (withBlendCars; game/aiupgrades.ts fits ENGINE and BODY to it, within the event's limit
+// and classes, and gives a car that cannot reach it to a slower driver). Rep and the event move
+// only the SHARES of the levels. DIRTY, AGGRESSIVE and HOTHEADS are manners on top of any level: the event's own
 // number of them (eventmix.ts), their aggression and defence only. Seeded by the round: a retry
 // meets the same field.
 import { careerPoint } from './repscale.ts';
@@ -17,7 +17,8 @@ import { KIND_DIALS, kindsOfField } from './eventmix.ts';
 import { kwPerTonneOf, poolOf } from './events.ts';
 import { stockLevels } from '../carlevels.ts';
 import { roadIdOf } from '../raceversions.ts';
-import { specAt } from '../seriesspec.ts';
+import { FIX } from '../core/fixes.ts';
+import { strongestBuild } from './legalbuild.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { heatOf } from './rivalmix2.ts';
 import type { KindDials } from '../ai/tune.ts';
@@ -161,29 +162,52 @@ export function blendDials(event: StoryEvent, diff: number, rep: number,
 const middleOf = (values: number[]): number => values.sort((one, two) => one - two)[
   Math.floor(values.length / 2)] ?? NaN;
 
+/** The rivals' cars in one event's blend, kW per tonne: the front runners' and the best other's. */
+export interface BlendCars { front?: number; rest?: number }
+
+// the events whose cars are set by hand (none: the front runners at the event's limit, the rest
+// climbing to the front runners' middle figure)
+export const BLEND_CARS: Record<string, BlendCars> = {};
+// a model may be a front runner when its best build is within this share of the figure they are at
+const NEAR_FIGURE = 0.1;
+
 /**
- * The power to weight each driver's car is built up to: its point of the way from the pool's
- * middle stock figure to the front runners' middle one at the event's limit. (By power to weight,
- * not by level: one ENGINE level gives some models three times the power it gives others.)
+ * The cars of a blended field (?fieldblend): each driver's is built to its own power to weight, its
+ * point of the way from the pool's middle stock figure to the best other rival's; the front
+ * runners' at theirs. (By power to weight, not by level: one ENGINE level gives some models three
+ * times the power it gives others.) No build leaves the event's classes.
  * @param event the event
  * @param front its front runners
  * @param field the drivers (blendOfField)
- * @returns kW per tonne by place, or none when the event limits no build
+ * @param cars the event's figures (none: the event's own row)
+ * @returns the front runners with every place's figure (unchanged when the event limits no build)
  */
-export function aimsOfField(event: StoryEvent, front: AiFront,
-  field: readonly BlendDriver[]): number[] | undefined {
-  const { engine = 0, body = 0 } = front;
-  if (!engine) return undefined;
-  const isFigure = (value: number | null | undefined): value is number => value !== null
-    && value !== undefined;
-  const low = middleOf(poolOf(event).map(kwPerTonneOf).filter(isFigure));
-  const high = middleOf(front.quick.map((entry) => {
+export function withBlendCars(event: StoryEvent, front: AiFront, field: readonly BlendDriver[],
+  cars: BlendCars = BLEND_CARS[event.id] ?? {}): AiFront {
+  const { engine = 0, body = 0, slots } = front;
+  if (!engine) return front;
+  const reachOf = (entry: string, most: number): number => {
     const carId = roadIdOf(entry), stock = stockLevels(carId);
-    return stock && specAt(carId, { ...stock, engine: Math.max(stock.engine, engine),
-      body: Math.max(stock.body, body) })?.kwPerTonne;
-  }).filter(isFigure));
-  if (!(high > low)) return undefined;
-  return field.map(({ point }) => low + (high - low) * point);
+    return stock ? strongestBuild(carId, stock, { bands: event.bands, engine, body, most })
+      .kwPerTonne : 0;
+  };
+  const pool = poolOf(event);
+  const low = middleOf(pool.map(kwPerTonneOf).filter((each): each is number => each !== null));
+  let { quick, pick } = front;
+  if (cars.front !== undefined) {
+    // (the models whose best build comes nearest the figure, each once before any comes twice)
+    const ranked = pool.map((entry) => ({ entry, reach: reachOf(entry, cars.front!) }))
+      .sort((one, two) => two.reach - one.reach);
+    const near = ranked.filter(({ reach }) => reach >= ranked[0].reach * (1 - NEAR_FIGURE)).length;
+    quick = ranked.slice(0, Math.max(near, slots.length + 1)).map(({ entry }) => entry);
+    pick = slots.map((unused, order) => front.pick[0] + order);
+  }
+  const most = cars.front ?? Infinity;
+  const high = Math.max(low, cars.rest ?? middleOf(quick.map((entry) => reachOf(entry, most))));
+  const evenly = FIX.evenfront ? high : most;
+  return { ...front, quick, pick, bands: event.bands,
+    aims: field.map(({ point }, place) => (slots.includes(place) ? evenly
+      : low + (high - low) * point)) };
 }
 
 // the levels a card names besides the PROS

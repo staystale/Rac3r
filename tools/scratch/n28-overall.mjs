@@ -10,7 +10,7 @@ const { frontLevelsFor, carsByDriver } = await import('../../src/game/aiupgrades
 const { uniqueModels } = await import('../../src/game/gridlook.ts');
 const { dealSeedOf } = await import('../../src/story/eventrun.ts');
 const { startSlotByRep } = await import('../../src/story/gridplace.ts');
-const { aimsOfField, blendOfField } = await import('../../src/story/fieldblend.ts');
+const { withBlendCars, blendOfField } = await import('../../src/story/fieldblend.ts');
 const { stockLevels } = await import('../../src/carlevels.ts');
 const { roadIdOf } = await import('../../src/raceversions.ts');
 const { canBeRival } = await import('../../src/carclass.ts');
@@ -38,7 +38,7 @@ for (const event of EVENTS) {
   for (let season = 1; season <= seasons; season++) event.venues.forEach((unused, round) => {
     const seed = dealSeedOf(event.id, season, round), slot = startSlotByRep(event.ladder ? 'ladder' : 'lower', rep, event.rivals, seed, event.rep), isStage = event.kind === 'hill' || event.kind === 'rally';
     let front = frontOf(event, season, isStage ? undefined : slot, rep);
-    if (process.env.BLEND && front) { const aims = aimsOfField(event, front, blendOfField(event, rep, seed, front.slots)); if (aims) front = { ...front, aims }; }
+    if (process.env.BLEND && front) front = withBlendCars(event, front, blendOfField(event, rep, seed, front.slots));
     const rnd = lcg(seed >>> 0), out = [];
     while (out.length < event.rivals) { const deck = pool.slice(); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } out.push(...deck); }
     let field = out.slice(0, event.rivals);

@@ -24,7 +24,7 @@ import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
-import { aimsOfField, blendDials, blendOfField, blendWords, kindOfLevel }
+import { blendDials, blendOfField, blendWords, kindOfLevel, withBlendCars }
   from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
 import { typesOfField } from '../rivallooks.ts';
@@ -190,7 +190,7 @@ Record<string, unknown> {
 
 /**
  * Who lines up against you in the next round: the front runners, and with ?fieldblend every
- * driver's level (the cars' upgrades follow it).
+ * driver's level.
  * @param event the event
  * @param record the season's record
  * @param slot your start slot when the round gives one
@@ -203,9 +203,7 @@ function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | und
   if (!front || !FIX.fieldblend) return { front, blend: null };
   const blend = blendOfField(event, record.dealt,
     dealSeedOf(event.id, record.season, record.places.length), front.slots);
-  const aims = aimsOfField(event, front, blend);
-  return { front: { ...front, ...(aims ? { aims, isEven: FIX.evenfront } : {}) },
-    blend };
+  return { front, blend };
 }
 
 /**
@@ -238,7 +236,8 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const diff = Math.max(0, DIFF_ORDER.indexOf(save.diff));
   const rules = roundRules(event, venue, record.season, round, record.dealt);
   const slot = rules.gridSlot as number | undefined;
-  const { front, blend } = fieldOfRound(event, record, slot);
+  const { front: dealt, blend } = fieldOfRound(event, record, slot);
+  const front = dealt && blend ? withBlendCars(event, dealt, blend) : dealt;
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,

@@ -19,10 +19,17 @@ const CARS = { kar: ['fjord-kar', { engine: 6, body: 4, suspension: 6, drivetrai
   coarsa: ['coarsa-c', { engine: 4, body: 4, suspension: 4, drivetrain: 5, quality: 5 }] };
 const WHO = { weak: 1, middling: 2, strong: 4 }, PERSONA_SEED = 4, DIFF = +(process.env.DIFF || 2);
 const [events, cars, reps, whos = 'weak,middling,strong', seeds = '5', tyres = 'pre-spun'] = process.argv.slice(2);
+// SETS=now,83/-,... : each race once per setting of the blended cars, front/rest in kW per tonne
+const SETS = (process.env.SETS || 'now').split(',');
+// a car as id@engine/body/suspension/drivetrain/quality is raced at those levels
+for (const car of cars.split(',')) if (car.includes('@')) {
+  const [id, given] = car.split('@'), [engine, body, suspension, drivetrain, quality] = given.split('/').map(Number);
+  CARS[car] = [id, { engine, body, suspension, drivetrain, quality }];
+}
 const jobs = [];
 for (const event of events.split(',')) for (const car of cars.split(',')) for (const rep of reps.split(','))
-  for (const tyre of tyres.split(',')) for (let nth = 0; nth < +seeds; nth++) for (const who of whos.split(','))
-    jobs.push({ event, car, rep: +rep, who, nth, tyre });
+  for (const tyre of tyres.split(',')) for (let nth = 0; nth < +seeds; nth++) for (const who of whos.split(',')) for (const set of SETS)
+    jobs.push({ event, car, rep: +rep, who, nth, tyre, set });
 const CONC = +(process.env.CONC || 4), T0 = Date.now(), MAX_S = +(process.env.MAX_S || 100000);
 
 if (process.env.CHILD === undefined) {
@@ -44,7 +51,7 @@ if (process.env.CHILD === undefined) {
   })));
   const mean = (list) => { const good = list.filter((each) => each != null && isFinite(each)); return good.length ? good.reduce((sum, each) => sum + each, 0) / good.length : NaN; };
   const cells = {};
-  for (const row of rows) (cells[[row.event, row.car, row.tyre, 'rep' + row.rep, row.who].join(' ')] ||= []).push(row);
+  for (const row of rows) (cells[[row.event, row.car, row.tyre, 'rep' + row.rep, row.who, row.set].join(' ')] ||= []).push(row);
   console.log('cell | n | place mean (each) of field | start mean | gained | gap to winner s/lap | own best lap | front best | rest best | best lap % off the front | big hits | resets | repairs | wear a race | race s');
   for (const [cell, list] of Object.entries(cells)) console.log(['CELL ' + cell, list.length,
     mean(list.map((r) => r.place)).toFixed(1) + ' (' + list.map((r) => r.place).join(' ') + ') of ' + list[0].field, mean(list.map((r) => r.slot)).toFixed(1),
@@ -82,14 +89,14 @@ const { createAIDriver } = await import('../../src/ai/circuit.ts');
 const { aiTraits } = await import('../../src/ai/traits.ts');
 const { tuneOf } = await import('../../src/ai/tune.ts');
 const { rampTune } = await import('../../src/story/careerramp.ts');
-const { EVENTS, poolOf, lapsOf } = await import('../../src/story/events.ts');
+const { EVENTS, poolOf, lapsOf, fitsEvent } = await import('../../src/story/events.ts');
 const { dealSeedOf, gridSlotOf } = await import('../../src/story/eventrun.ts');
 const { startSlotByRep } = await import('../../src/story/gridplace.ts');
 const { frontOf, frontClimbAt } = await import('../../src/story/frontrunners.ts');
 const { frontLevelsFor, carsByDriver } = await import('../../src/game/aiupgrades.ts');
 const { uniqueModels } = await import('../../src/game/gridlook.ts');
 const { heatOf, rivalDialsOfField, kindsByRep } = await import('../../src/story/rivalmix2.ts');
-const { aimsOfField, blendDials, blendOfField, blendWords } = await import('../../src/story/fieldblend.ts');
+const { withBlendCars, blendDials, blendOfField, blendWords } = await import('../../src/story/fieldblend.ts');
 const { stockLevels, levelMods, faultMods } = await import('../../src/carlevels.ts');
 const { steerLockOf } = await import('../../src/levelspec.ts');
 const { roadIdOf } = await import('../../src/raceversions.ts');
@@ -135,9 +142,12 @@ function race(job) {
   const sub = L.LEVEL.subtrack, total = sub.totalDist, sp = L.LEVEL.spawn, offLap = L.querySubtrack(sub, sp.x, sp.y).dist > sub.width / 2;
   const LAPS = process.env.SOLO ? 3 : lapsOf(event, venue), goal = isStage ? L.LEVEL.stage?.finish ?? total - 5 : total * LAPS;
   const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', job.rep, event.rivals, seed, event.rep);
-  const front = frontOf(event, season, slot, job.rep), blend = process.env.BLEND ? blendOfField(event, job.rep, seed, front.slots) : null,
+  let front = frontOf(event, season, slot, job.rep);
+  const blend = process.env.BLEND ? blendOfField(event, job.rep, seed, front.slots) : null,
     named = blend ? blend.map((each) => each.level) : kindsByRep(event, job.rep, seed), kinds = blend ? blendDials(event, DIFF, job.rep, blend) : rivalDialsOfField(event, job.rep, seed);
-  if (blend) Object.assign(front, { aims: aimsOfField(event, front, blend), isEven: !!process.env.EVEN });
+  // (SET=front/rest, kW per tonne, - for none: the cars' figures tried, in place of the event's row)
+  const tried = job.set && job.set !== 'now' ? Object.fromEntries(job.set.split('/').map((each, i) => [['front', 'rest'][i], each === '-' ? undefined : +each])) : undefined;
+  if (blend) front = withBlendCars(event, front, blend, tried);
   front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
   const tune = { ...rampTune(DIFF, job.rep, seed, 0, true), kinds };
   const [myId, myLevels] = CARS[job.car] ?? [job.car, stockLevels(job.car)];
@@ -244,7 +254,7 @@ function race(job) {
   return { ...job, venue, laps: LAPS, field: all.length, slot: slot + 1, place, fin: me.fin && +me.fin.toFixed(1),
     gapLap: me.fin === null || !isFinite(firstOther) ? null : +((me.fin - firstOther) / LAPS).toFixed(2), best: bestOf([me])[0], frontBest: bestOf(others.filter((f) => f.role === 'front'))[0],
     restBest: mid(bestOf(others.filter((f) => f.role === 'rest'))), big: me.big, resets: me.resets, bill: me.bill, wear: wear.map((each) => +each.toFixed(3)), wearMax: Math.max(...wear) - (process.env.WEAR ? Math.max(...process.env.WEAR.split(',').map(Number)) : 0), tyres: tyresOut.join(','), words: blend ? blendWords(blend) : '', passes, myPasses, bigAll: all.reduce((sum, f) => sum + f.big, 0) / 2, resetsAll: all.reduce((sum, f) => sum + f.resets, 0),
-    clean: !!process.env.CLEAN, rank: blend ? rankOf(all.filter((f) => f.role === 'rest' && f.laps.length).map((f) => [f.point, -Math.min(...f.laps)])) : null,
+    clean: !!process.env.CLEAN, may: fitsEvent(event, roadIdOf(me.id), me.levels), refused: others.filter((f) => !fitsEvent(event, roadIdOf(f.id), f.levels ?? stockLevels(roadIdOf(f.id)))).map((f) => f.id + ' ' + (f.levels ? f.levels.engine + '/' + f.levels.body : 'stock')), rank: blend ? rankOf(all.filter((f) => f.role === 'rest' && f.laps.length).map((f) => [f.point, -Math.min(...f.laps)])) : null,
     builds: all.map((f) => f.grid + ':' + f.kind[0] + ' ' + f.id + ' ' + (f.levels ? f.levels.engine + '/' + f.levels.body : '-')).join(', '),
     ladder: all.map((f) => [isStage ? f.fin : f.laps.length ? Math.min(...f.laps) : null, f.kind, f.grid, f.id]).sort((x, y) => (x[0] ?? 999) - (y[0] ?? 999)).map(([lap, ...more]) => [lap ? +lap.toFixed(1) : '-', ...more].join(' ')) };
 }

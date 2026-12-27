@@ -17,6 +17,7 @@ import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } f
 import { steerLockOf } from '../levelspec.ts';
 import { specAt } from '../seriesspec.ts';
 import { roadIdOf } from '../raceversions.ts';
+import { strongestBuild } from '../story/legalbuild.ts';
 import { carClassOf, racingClassOf } from '../carclass.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -38,7 +39,7 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
   aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
-  isEven?: boolean;   // ?evenfront: the front runners are built to their aims too
+  bands?: string[];   // ?fieldblend: the event's classes, no rival's build leaves them
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
 }
 
@@ -134,23 +135,34 @@ function withSteps(levels: CarLevels, steps = 0): CarLevels {
 
 /**
  * A road car's levels raised, ENGINE then BODY, as far as its power to weight stays within a
- * series band's top (a folk race's front runner; ?fieldblend: a driver's own figure).
+ * series band's top (a folk race's front runner).
  * @param carId the roster id
  * @param stock its stock levels
  * @param bandHigh the band's top, kW per tonne
- * @param tops the highest ENGINE and BODY it may have (none: all the levels)
  * @returns the levels
  */
-function fitToBand(carId: string, stock: CarLevels, bandHigh: number,
-  tops: { engine?: number; body?: number } = {}): CarLevels {
+function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels {
   const levels = { ...stock };
   for (const stat of ['engine', 'body'] as const) {
-    while (levels[stat] < (tops[stat] ?? LEVEL_MAX)
+    while (levels[stat] < LEVEL_MAX
       && (specAt(carId, { ...levels, [stat]: levels[stat] + 1 })?.kwPerTonne ?? Infinity)
       <= bandHigh) levels[stat]++;
   }
   return levels;
 }
+
+/**
+ * A blended field's build of a car (?fieldblend): the strongest up to a power to weight that is
+ * within the event's limit and still one of its classes.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param most kW per tonne at most
+ * @returns the build
+ */
+const blendBuild = (front: AiFront, carId: string, stock: CarLevels, most: number) =>
+  strongestBuild(carId, stock, { bands: front.bands ?? [], engine: front.engine ?? 0,
+    body: front.body ?? 0, most });
 
 /**
  * A front-runner field's levels for one car: a front runner at the event's limit, the rest drawn
@@ -170,15 +182,14 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
       front.steps) : null;
   }
   if (front.engine === undefined || front.restEngine === undefined) return null;
-  if (front.slots.includes(index) && front.isEven && front.aims) {
-    return withSteps(fitToBand(carId, stock, front.aims[index], front), front.steps);
+  if (front.aims && front.bands) {
+    const { levels } = blendBuild(front, carId, stock, front.aims[index]);
+    return withSteps(levels, front.slots.includes(index) ? front.steps : 0);
   }
   if (front.slots.includes(index)) {
     return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
       body: Math.max(stock.body, front.body ?? 0) }, front.steps);
   }
-  const aim = front.aims?.[index];
-  if (aim !== undefined) return fitToBand(carId, stock, aim, front);
   return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
     body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
 }
@@ -198,8 +209,7 @@ export function carsByDriver(dealt: string[], front: AiFront): string[] {
   const cars = dealt.slice();
   const reachOf = (entry: string) => {
     const carId = roadIdOf(entry), stock = stockLevels(carId);
-    return stock ? specAt(carId, { ...stock, engine: Math.max(stock.engine, front.engine ?? 0),
-      body: Math.max(stock.body, front.body ?? 0) })?.kwPerTonne ?? 0 : 0;
+    return stock ? blendBuild(front, carId, stock, Infinity).kwPerTonne : 0;
   };
   const reach = cars.map(reachOf);
   const order = cars.map((unused, place) => place).filter((place) => !slots.includes(place))
