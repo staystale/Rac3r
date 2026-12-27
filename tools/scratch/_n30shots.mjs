@@ -10,13 +10,13 @@ const server = await startServer();
 const browser = await launchBrowser();
 try {
   const [viewW, viewH] = (process.env.VIEW || '844x390').split('x').map(Number);
-  const tag = `${viewW}x${viewH}`;
+  const tag = `${viewW}x${viewH}${process.env.TAG || ''}`;
   const context = await browser.newContext({ viewport: { width: viewW, height: viewH } });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
-  await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1&grassovals=1&level=${level}`);
+  await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1&grassovals=1&level=${level}${process.env.QUERY || ''}`);
   await page.mouse.click(viewW / 2, viewH / 2);
   await page.waitForTimeout(1500);
   // SEASON=2: summer (the clock's season, so the trees are in leaf)
