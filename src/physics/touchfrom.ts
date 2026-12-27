@@ -40,12 +40,12 @@ export function noteTouchOf(first: TouchedCar, second: TouchedCar, meet: { nx: n
  * Whether the other car made a touch. The speed they closed at is split: along the road it is the
  * faster car's, across the road each car's own. Mine, too, when I was moving across at it faster
  * than it was coming (turned in across its nose, the blow itself still lands from behind).
- * @param me my car
+ * @param car my car
  * @param touch the touch
  * @param roadH the road's direction there, rad (either way round)
  * @returns it did
  */
-export function isTheirTouch(me: TouchedCar, touch: Touch, roadH: number): boolean {
+export function isTheirTouch(car: TouchedCar, touch: Touch, roadH: number): boolean {
   const { other, toX, toY, myVx, myVy, itsVx, itsVy } = touch;
   const alongX = Math.cos(roadH), alongY = Math.sin(roadH);
   const across = (x: number, y: number) => -x * alongY + y * alongX,
@@ -56,7 +56,7 @@ export function isTheirTouch(me: TouchedCar, touch: Touch, roadH: number): boole
   const mine = Math.max(0, across(myVx, myVy) * side) + (isFaster ? closing : 0),
     its = Math.max(0, -across(itsVx, itsVy) * side) + (isFaster ? 0 : closing);
   if (its <= mine) return false;
-  const toIt = Math.sign(across(other.x - me.x, other.y - me.y));
+  const toIt = Math.sign(across(other.x - car.x, other.y - car.y));
   const turnedIn = Math.max(0, across(myVx, myVy) * toIt),
     cameOver = Math.max(0, -across(itsVx, itsVy) * toIt);
   return turnedIn <= Math.abs(gain) + cameOver;
