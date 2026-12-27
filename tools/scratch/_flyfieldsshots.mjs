@@ -267,6 +267,7 @@ async function film(page) {
 /** @returns six frames of the landing, evenly spread from zoom 0.26 to the end of it */
 function fadeFrames(shots) {
   const landing = shots.filter((shot) => shot.phase === 'landing' && shot.zoom >= 0.26);
+  if (!landing.length) return [];
   return Array.from({ length: 6 }, (unused, at) =>
     landing[Math.min(landing.length - 1, Math.round(at * (landing.length - 1) / 5))]);
 }
