@@ -89,7 +89,7 @@ space-between; gap: 10px; }
   #menu .fl .fcard .ftop { flex-wrap: wrap; }
   #menu .fl .fcard .ftop .fclass { margin-top: 0; order: 1; }
   #menu .fl .fcard .ftop .fslogan { order: 2; }
-  #menu .fl .fbtns { position: sticky; bottom: 0; z-index: 4; padding: 4px 0 2px; \
+  #menu .fl .fbtns { position: sticky; bottom: -6px; z-index: 4; padding: 4px 0 8px; \
 background: #14161b; }
   #menu .fl .fcard .fname { font-size: 15px; }
   #menu .fl .fcard .fprice b { font-size: 22px; }
@@ -104,6 +104,13 @@ gap: 3px; }
   #menu .fl .fbtns .fb-pass { order: 3; } #menu .fl .fbtns .fb-save { order: 4; }
   #menu .fl .fbtns .fb-buy { order: 5; }
   #menu .fl .fcard { padding: 6px 10px; gap: 4px; }
+}
+@media (orientation: portrait) {
+  #menu .fl { gap: 6px; }
+  #menu .fl .fcard { gap: 5px; padding: 8px 10px; }
+  #menu .fl .fcard .fbody { gap: 5px; }
+  #menu .fl .fcard .ftop .fclass { margin-top: 3px; }
+  #menu .fl .fbtns { gap: 5px; }
 }
 `;
 

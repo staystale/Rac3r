@@ -191,7 +191,7 @@ async function tyres(page, tag) {
 }
 
 try {
-  const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
+  const server = await startServer(), browser = await launchBrowser();
   for (const size of SIZES) {
     const tag = size.join('x');
     for (const what of ['adverts', 'tyres']) {
