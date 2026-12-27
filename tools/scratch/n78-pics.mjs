@@ -54,6 +54,11 @@ for (const [tag, size] of [['up', PHONE], ['wide', WIDE]]) {
     ['tc6', 'tc6-cones-3-' + tag, 0, 0, 0, null, size, 'cones3'],
     ['adv1', 'adv1-weave-' + tag, -100, 100, H, { crossed: 1, braked: 1, lineMps: 16 }, size]);
 }
+for (const [tag, size] of [['up', PHONE], ['wide', WIDE]]) {
+  // lesson 4, just before each of its four corners
+  [[2, 137, H], [156, 162.9, 0], [198.1, 80, -H], [18, 63.3, Math.PI]].forEach(([x, y, way], i) =>
+    SHOTS.push(['adv4', 'adv4-corner' + (i + 1) + '-' + tag, x, y, way, {}, size, 'live']));
+}
 for (const [tag, size] of [['up', PHONE], ['wide', WIDE]]) SHOTS.push(['adv3', 'ringcard-' + tag, 0, 0, 0, null, size, 'card']);
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 for (const [missionId, name, px, py, ph, mem, size, extra] of SHOTS) {
