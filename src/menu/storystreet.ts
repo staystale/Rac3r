@@ -256,7 +256,7 @@ function addClassBlock(box: HTMLElement, version: StreetVersion, car: OwnedCar):
   if (version.specIndex >= 0 && ownWords !== want) addFact(facts, 'YOUR CLASS', ownWords);
   addFact(facts, 'CLASS', want);
   addFact(facts, 'LIMIT', version.specIndex < 0 ? 'NONE: ANY CAR'
-    : 'BY CLASS · LEVELS FREE INSIDE IT');
+    : 'BY CLASS, NOT LEVEL');
   const rivals = rivalLevels(version, car);
   if (version.rivals && rivals) addBarsAgainst(facts, car.levels, rivals, null);
 }

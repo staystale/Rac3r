@@ -331,10 +331,10 @@ RoundForecast | undefined => oneForecast(seedName + version.key, climateOf({ id:
  * @returns the row
  */
 export function runRow(version: HighwayVersion, forecast: RoundForecast | undefined): OneRow {
-  const detail = () => version.km + ' KM · ' + timeOfDayWords(version);
-  return { label: 'R1', words: (HW_ROADS[version.road]?.name ?? version.road) + ' · '
-    + (HW_SCENERY[version.scenery]?.name ?? version.scenery), detail: detail(), live: detail,
-  forecast, isNext: true };
+  const detail = () => (HW_SCENERY[version.scenery]?.name ?? version.scenery) + ' · ' + version.km
+    + ' KM · ' + timeOfDayWords(version);
+  return { label: 'R1', words: HW_ROADS[version.road]?.name ?? version.road, detail: detail(),
+    live: detail, forecast, isNext: true };
 }
 
 /**
