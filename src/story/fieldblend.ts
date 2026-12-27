@@ -129,10 +129,10 @@ interface FieldStep { rep: number; front: number; slowest: number; share: number
 // between it and the front, so they fall and rise in step with it.
 export const FIELD_BY_REP: FieldStep[] = [
   { rep: 0, front: 0.8, slowest: 0.45, share: 1.25 },
-  { rep: 150, front: 0.9, slowest: 0.45, share: 1.3 },
-  { rep: 400, front: 0.97, slowest: 0.5, share: 1.4 },
-  { rep: 700, front: 1, slowest: 0.6, share: 1.5 },
-  { rep: 900, front: 1, slowest: 0.725, share: 1.5 },
+  { rep: 150, front: 0.9, slowest: 0.38, share: 1.3 },
+  { rep: 400, front: 0.97, slowest: 0.38, share: 1.4 },
+  { rep: 700, front: 1, slowest: 0.48, share: 1.5 },
+  { rep: 900, front: 1, slowest: 0.62, share: 1.5 },
 ];
 // the most two neighbours stand apart in a small field, on the climb
 const STEP_MOST = 0.13;
