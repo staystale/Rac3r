@@ -59,8 +59,9 @@ function buildFor(event, entry, most) {
 // runners stand evenly from the slowest to the quickest, both ends rising with the career
 const RANKS = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
 const rankAt = (point) => RANKS[Math.min(5, Math.floor((point - 0.45) / 0.55 * 6 + 1e-9))];
-function graded(event, rep, seed, fronts) {
-  const along = Math.min(1, careerPoint(rep) / 1000), low = 0.45 + 0.1 * along, high = 0.9 + 0.07 * along, rnd = lcg((seed * 69621 + 17) >>> 0);
+// (rises: the weakest rank in a field goes up with the event's rep: 400 AMATEUR, 700 SEMI-PRO, 900 PRO)
+function graded(event, rep, seed, fronts, rises) {
+  const along = Math.min(1, careerPoint(rep) / 1000), low = rises ? 0.455 + 0.55 / 6 * [400, 700, 900].filter((each) => rep >= each).length : 0.45 + 0.1 * along, high = 0.9 + 0.07 * along, rnd = lcg((seed * 69621 + 17) >>> 0);
   const open = Array.from({ length: event.rivals }, (unused, i) => i).filter((i) => !fronts.includes(i));
   for (let i = open.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [open[i], open[j]] = [open[j], open[i]]; }
   const field = Array.from({ length: event.rivals }, () => ({ level: 'PROS', point: 1, manner: null }));
@@ -106,14 +107,14 @@ for (const event of (process.env.STREET ? STREETS : EVENTS)) {
   const seeds = []; for (let nth = 0; nth < 4; nth++) seeds.push([1 + Math.floor(nth / event.venues.length), nth % event.venues.length]);
   const settings = [...(event.kind === 'street' ? [] : [['today', null]]), ...RULES.map((each) => [each, each])];
   for (const [label, given] of settings) {
-    const even = given?.[0] === 'g', tried = even ? given.slice(1) : given, band = event.roadCars ? bandOfClass(bandClassesOf(event)[0]) : null;
+    const rises = given?.[0] === 'r', even = rises || given?.[0] === 'g', tried = even ? given.slice(1) : given, band = event.roadCars ? bandOfClass(bandClassesOf(event)[0]) : null;
     let ranks = '';
     const figure = tried === null ? undefined : band ? band.high : tried[0] === 'b' ? Math.max(low * +tried.slice(1), middle(tops)) : tried[0] === 'x' ? low * +tried.slice(1) : tried[0] === 's' ? tops[0] * +tried.slice(1) : middle(tops) * +tried.slice(1);
     const reads = seeds.map(([season, round]) => {
       const seed = dealSeedOf(event.id, season, round), isStage = event.kind === 'hill' || event.kind === 'rally';
       const slot = isStage ? gridSlotOf(event.id, season, round, event.rivals) : startSlotByRep(event.ladder ? 'ladder' : 'lower', rep, event.rivals, seed, event.rep);
       let front = frontOf(event, season, slot, rep);
-      const blend = even ? graded(event, rep, seed, front.slots) : tried || event.id in BLEND_CARS ? blendOfField(event, rep, seed, front.slots) : null;
+      const blend = even ? graded(event, rep, seed, front.slots, rises) : tried || event.id in BLEND_CARS ? blendOfField(event, rep, seed, front.slots) : null;
       if (even) ranks = rankWords(blend);
       if (blend) front = withBlendCars(event, front, blend, tried ? { front: figure } : undefined);
       if (blend && band) front.folkAims = blend.map((each, at) => (front.slots.includes(at) ? band.high : band.low + (band.high - band.low) * each.point));
