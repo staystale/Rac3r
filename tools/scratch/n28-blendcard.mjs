@@ -9,7 +9,7 @@ const save = decodeSave(process.env.SAVE_CODE.trim()).save;
 if (!save.licences.includes('ards')) save.licences.push('ards');
 save.money = 9000;
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1200000);
-const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const server = await startServer(), browser = await launchBrowser({ args: ['--mute-audio'] });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 await context.addInitScript((arg) => {
   if (localStorage.getItem('carsim.story.v1')) return;
