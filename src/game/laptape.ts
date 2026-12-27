@@ -91,18 +91,18 @@ export function packTape(tape: LapTape): PackedTape | null {
   if (!count || tape.bad) return null;
   const view = new DataView(new ArrayBuffer(count * SAMPLE_BYTES));
   for (let i = 0; i < count; i++) {
-    const at = i * SAMPLE_BYTES;
-    view.setInt16(at, i ? tape.x[i] - tape.x[i - 1] : 0, true);
-    view.setInt16(at + 2, i ? tape.y[i] - tape.y[i - 1] : 0, true);
-    view.setInt16(at + 4, tape.head[i], true);
-    view.setInt16(at + 6, tape.vx[i], true);
-    view.setInt16(at + 8, tape.vy[i], true);
-    view.setInt16(at + 10, tape.yaw[i], true);
-    view.setInt8(at + 12, tape.steer[i]);
-    view.setUint8(at + 13, tape.throttle[i]);
-    view.setUint8(at + 14, tape.brake[i]);
-    view.setUint8(at + 15, tape.flags[i]);
-    view.setInt8(at + 16, tape.gear[i]);
+    const offset = i * SAMPLE_BYTES;
+    view.setInt16(offset, i ? tape.x[i] - tape.x[i - 1] : 0, true);
+    view.setInt16(offset + 2, i ? tape.y[i] - tape.y[i - 1] : 0, true);
+    view.setInt16(offset + 4, tape.head[i], true);
+    view.setInt16(offset + 6, tape.vx[i], true);
+    view.setInt16(offset + 8, tape.vy[i], true);
+    view.setInt16(offset + 10, tape.yaw[i], true);
+    view.setInt8(offset + 12, tape.steer[i]);
+    view.setUint8(offset + 13, tape.throttle[i]);
+    view.setUint8(offset + 14, tape.brake[i]);
+    view.setUint8(offset + 15, tape.flags[i]);
+    view.setInt8(offset + 16, tape.gear[i]);
   }
   const bytes = new Uint8Array(view.buffer);
   let raw = '';
@@ -125,20 +125,20 @@ export function unpackTape(packed: PackedTape | null): LapTape | null {
   const view = new DataView(bytes.buffer), tape = newLapTape();
   let x = packed.x0, y = packed.y0;
   for (let i = 0; i < packed.n; i++) {
-    const at = i * SAMPLE_BYTES;
-    x += i ? view.getInt16(at, true) : 0;
-    y += i ? view.getInt16(at + 2, true) : 0;
+    const offset = i * SAMPLE_BYTES;
+    x += i ? view.getInt16(offset, true) : 0;
+    y += i ? view.getInt16(offset + 2, true) : 0;
     tape.x.push(x);
     tape.y.push(y);
-    tape.head.push(view.getInt16(at + 4, true));
-    tape.vx.push(view.getInt16(at + 6, true));
-    tape.vy.push(view.getInt16(at + 8, true));
-    tape.yaw.push(view.getInt16(at + 10, true));
-    tape.steer.push(view.getInt8(at + 12));
-    tape.throttle.push(view.getUint8(at + 13));
-    tape.brake.push(view.getUint8(at + 14));
-    tape.flags.push(view.getUint8(at + 15));
-    tape.gear.push(view.getInt8(at + 16));
+    tape.head.push(view.getInt16(offset + 4, true));
+    tape.vx.push(view.getInt16(offset + 6, true));
+    tape.vy.push(view.getInt16(offset + 8, true));
+    tape.yaw.push(view.getInt16(offset + 10, true));
+    tape.steer.push(view.getInt8(offset + 12));
+    tape.throttle.push(view.getUint8(offset + 13));
+    tape.brake.push(view.getUint8(offset + 14));
+    tape.flags.push(view.getUint8(offset + 15));
+    tape.gear.push(view.getInt8(offset + 16));
   }
   return tape;
 }

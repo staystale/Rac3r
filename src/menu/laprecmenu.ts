@@ -12,6 +12,8 @@ import { game, shared } from '../game/state.ts';
 import { lapCount, lapKey, sendKept } from '../game/lapstore.ts';
 import { lapRecOn } from '../game/laprec.ts';
 import { addButton, addElement, addPane } from './widgets.ts';
+import { postLap } from '../ui/report.ts';
+import { postLap } from '../ui/report.ts';
 import { hideMenu } from '../menu.ts';
 import type { Menu } from '../menu.ts';
 
@@ -102,7 +104,7 @@ export function addSendReport(menu: Menu, panel: HTMLElement): void {
   if (!lapRecOn() || !game.testMode) return;
   const button = addButton(menu, panel, 'SEND REPORT', () => {
     button.textContent = 'SENDING';
-    sendKept((lap) => shared.reporter!.lap(lap)).then((isSent) => {
+    sendKept((lap) => postLap(shared.reporter!.next(), lap)).then((isSent) => {
       button.textContent = isSent ? 'SENT' : 'NOT SENT, TRY AGAIN';
     });
   });

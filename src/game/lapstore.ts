@@ -60,12 +60,12 @@ export const lapKey = (level: string, car: string, build: string): string =>
 /**
  * Removes a kept lap from the device and the index.
  * @param index the index (changed)
- * @param id the lap's id
+ * @param lapId the lap's id
  */
-function drop(index: StoreIndex, id: string): void {
-  index.laps = index.laps.filter((lap) => lap.id !== id);
+function drop(index: StoreIndex, lapId: string): void {
+  index.laps = index.laps.filter((lap) => lap.id !== lapId);
   try {
-    localStorage.removeItem(LAP_PREFIX + id);
+    localStorage.removeItem(LAP_PREFIX + lapId);
   } catch { /* fine */ }
 }
 
@@ -75,7 +75,7 @@ function drop(index: StoreIndex, id: string): void {
  * @param key the track and car just added to
  */
 function trim(index: StoreIndex, key: string): void {
-  const mine = index.laps.filter((lap) => lap.key === key).sort((a, b) => a.time - b.time);
+  const mine = index.laps.filter((lap) => lap.key === key).sort((first, second) => first.time - second.time);
   for (const slow of mine.slice(KEEP_PER_KEY)) drop(index, slow.id);
   let total = index.laps.reduce((sum, lap) => sum + lap.size, 0);
   while (total > BUDGET_CHARS && index.laps.length > 1) {
@@ -114,12 +114,12 @@ export const unsentIds = (): string[] => readIndex().laps.map((lap) => lap.id);
 
 /**
  * One kept lap.
- * @param id the lap's id
+ * @param lapId the lap's id
  * @returns the lap, or null
  */
-export function readLap(id: string): LapBody | null {
+export function readLap(lapId: string): LapBody | null {
   try {
-    return JSON.parse(localStorage.getItem(LAP_PREFIX + id) || 'null') as LapBody | null;
+    return JSON.parse(localStorage.getItem(LAP_PREFIX + lapId) || 'null') as LapBody | null;
   } catch {
     return null;
   }
@@ -127,11 +127,11 @@ export function readLap(id: string): LapBody | null {
 
 /**
  * Forgets a lap the server has taken.
- * @param id the lap's id
+ * @param lapId the lap's id
  */
-export function forgetLap(id: string): void {
+export function forgetLap(lapId: string): void {
   const index = readIndex();
-  drop(index, id);
+  drop(index, lapId);
   try {
     writeIndex(index);
   } catch { /* fine */ }
@@ -145,13 +145,13 @@ export function forgetLap(id: string): void {
  */
 export async function sendKept(post: (lap: LapBody) => Promise<boolean>): Promise<boolean> {
   let allSent = true;
-  for (const id of unsentIds()) {
-    const lap = readLap(id);
+  for (const lapId of unsentIds()) {
+    const lap = readLap(lapId);
     if (!lap) {
-      forgetLap(id);
+      forgetLap(lapId);
       continue;
     }
-    if (await post(lap)) forgetLap(id);
+    if (await post(lap)) forgetLap(lapId);
     else allSent = false;
   }
   return allSent;
