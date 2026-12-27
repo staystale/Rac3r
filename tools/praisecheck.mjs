@@ -20,6 +20,7 @@ const { newSignalState, stepSignals } = await import('../src/missions/signals.ts
 const { allWordings } = await import('../src/missions/wording.ts');
 const { clipIdOf } = await import('../src/missions/instructorlines.ts');
 const { HOLD_MAX_S } = await import('../src/missions/voicehold.ts');
+const { game } = await import('../src/game/state.ts');
 const lab = await import('../src/lab.ts');
 
 const DT = 1 / 60, IS_LISTING = process.argv.includes('--list');
@@ -71,9 +72,11 @@ function speedsOf(points, pace, stopSteps) {
  * Drives a mission along a way: every line said, with its times.
  * @param mission the mission
  * @param legs its way, a list of points a step
- * @param options pace: m/s, stops: the steps that end standing, faultEveryM: a wheel off that often
+ * @param options pace: m/s, stops: the steps that end standing, faultEveryM, touchEveryM: a wheel
+ * off, a light touch, that often
  */
-function driveWay(mission, legs, { pace, stops = [], faultEveryM = Infinity }) {
+function driveWay(mission, legs, { pace, stops = [], faultEveryM = Infinity,
+  touchEveryM = Infinity }) {
   const points = dense(legs), speeds = speedsOf(points, pace, stops);
   const role = mission.teacher ? 'teacher' : 'examiner', said = [];
   const exam = newExaminerState(), signals = newSignalState();
@@ -97,6 +100,8 @@ function driveWay(mission, legs, { pace, stops = [], faultEveryM = Infinity }) {
       stepIndex: point.step, hillPhase, hillX: stood.x, hillY: stood.y };
     run.steps.index = point.step;
     run.off = goneM % faultEveryM > faultEveryM - 3 ? run.off + DT : 0;
+    // (a light touch each so often: counted by the car, damage.ts)
+    game.car = { dmgTouches: Math.floor(goneM / touchEveryM) };
     stepSignals(signals, mission.watch.spots, car);
     stepExaminer(exam, mission.examiner, mission.watch, signals, car, { over: false, dt: DT,
       near: teacherNear(mission, run, car), airS: Math.max(0, endS - nowS) });
@@ -136,7 +141,7 @@ function compare(name, missionId, legs, options) {
     `${before.said.length} lines off, ${rest.length} on; signal faults ${after.faults.length}`);
   const nexts = praises.map((one) => (after.said[after.said.indexOf(one) + 1]?.atS ?? after.tookS)
     - one.atS);
-  if (options.faultEveryM) check(`${name}, faults: silent`, !praises.length, `${praises.length} said`);
+  if (options.faultEveryM || options.touchEveryM) check(`${name}, faults: silent`, !praises.length, `${praises.length} said`);
   else {
     check(`${name}, praise 1 or 2, never cut`, praises.length >= 1 && praises.length <= 2
       && praises.every((one) => !one.lostS), praises.map((one, i) => `${one.atS.toFixed(0)} s of `
@@ -164,6 +169,9 @@ for (const pace of [8, 10, 12.5]) {
   compare(`THE TEST at ${pace} m/s, a wheel off each 120 m`, 'tc5', testLegs,
     { pace, stops: [5, 9], faultEveryM: 120 });
 }
+
+compare('THE TEST at 10 m/s, a light touch each 120 m', 'tc5', testLegs,
+  { pace: 10, stops: [5, 9], touchEveryM: 120 });
 
 // the slalom: the cone 4 line, over half way; a cone knocked ends the lesson before or at it
 const weaveOf = (missions) => missions.find((one) => one.id === 'tc6');

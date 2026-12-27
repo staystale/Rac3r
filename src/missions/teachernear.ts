@@ -3,8 +3,9 @@
 // (missions/examinerwatch.ts), and only in a lesson: THE TEST has no coaching.
 // ?praise: AND WHAT GOES WELL, in both: a stretch of road driven without a fault, said the same way
 // but last of all, and only where no direction is near.
-// No game imports: the node tools read this file too.
+// The node tools read this file too.
 import { FIX } from '../core/fixes.ts';
+import { game } from '../game/state.ts';
 import { directionNear } from './examiner.ts';
 import type { Mission, MissionBox } from './types.ts';
 import type { Wordings } from './wording.ts';
@@ -16,7 +17,7 @@ export interface NearLine { id: string; words: Wordings }
 export interface NearRun {
   share: number;   // the share of the car in a stop goal's box
   off: number;   // s a wheel has been off the road
-  steps: { index: number; share: number };   // the step in hand and the share of the car in its box
+  steps: { index: number; share: number; advice?: { size: number } };   // the step in hand and the share of the car in its box
   // ?praise: s over the limit so far, the side of the road, the faults, and the stretch in hand
   slow?: number; keep?: { overS: number; wrongWayS: number; minorTops: number[] };
   signals?: { faults: string[] }; exam?: { stretch: Stretch; reminded: Set<string> };
@@ -67,6 +68,25 @@ export const ROAD_PRAISE: Record<'teacher' | 'examiner', Wordings> = {
 export const isPraise = (spotId: string | undefined): boolean => !!spotId?.startsWith(PRAISE);
 
 /**
+ * Lengthens the clean stretch by one step, or starts it again at a fault.
+ * @param stretch the stretch (changed)
+ * @param run the run's numbers
+ * @param runS the run's clock, s
+ * @param speedMps the car's speed
+ */
+function keepStretch(stretch: Stretch, run: NearRun, runS: number, speedMps: number): void {
+  const { keep, signals, slow: slowS = 0 } = run;
+  // (each is a minor fault in THE TEST: a light touch, the wrong side, no signal, a poor park)
+  const faults = (game.car?.dmgTouches || 0) + (keep ? keep.minorTops.length : 0)
+    + (signals ? signals.faults.length : 0) + (run.steps.advice?.size || 0);
+  const isOnWrongSide = !!keep && (keep.overS > 0 || keep.wrongWayS > 0);
+  const isClean = !run.off && !isOnWrongSide && slowS === stretch.slowS
+    && faults === stretch.faults;
+  stretch.cleanM = isClean ? stretch.cleanM + speedMps * (runS - stretch.atS) : 0;
+  Object.assign(stretch, { atS: runS, slowS, faults });
+}
+
+/**
  * ?praise: a stretch of road without a fault, when it may be said now.
  * @param mission the mission (one with a road and a speed rule)
  * @param run the run's numbers (its stretch is kept up here)
@@ -74,19 +94,15 @@ export const isPraise = (spotId: string | undefined): boolean => !!spotId?.start
  * @returns the praise, or null
  */
 function roadPraise(mission: Mission, run: NearRun, car: NearRunCar): NearLine | null {
-  const { rules, examiner } = mission, { exam, keep, slow = 0 } = run, { t: runS = 0 } = car;
+  const { rules, examiner } = mission, { exam } = run, { t: runS = 0, stepIndex = 0 } = car;
   if (!FIX.praise || !exam || !examiner || !rules.road || !rules.speed) return null;
-  const { stretch } = exam, dt = runS - stretch.atS;
-  const faults = (keep?.minorTops.length ?? 0) + (run.signals?.faults.length ?? 0);
-  const isClean = !run.off && !keep?.overS && !keep?.wrongWayS && slow === stretch.slowS
-    && faults === stretch.faults;
-  Object.assign(stretch, { atS: runS, slowS: slow, faults,
-    cleanM: isClean ? stretch.cleanM + car.speedMps * dt : 0 });
+  const { stretch } = exam;
+  keepStretch(stretch, run, runS, car.speedMps);
   if (stretch.cleanM < CLEAN_M || car.speedMps < DRIVING_MPS
     || runS - stretch.saidS < PRAISE_GAP_S) return null;
   const said = [...exam.reminded].filter(isPraise).length;
   if (said >= ROAD_PRAISES
-    || directionNear(examiner, car.stepIndex ?? 0, car, CLEAR_S)) return null;
+    || directionNear(examiner, stepIndex, car, CLEAR_S)) return null;
   return { id: PRAISE + 'road-' + (said + 1),
     words: ROAD_PRAISE[mission.teacher ? 'teacher' : 'examiner'] };
 }

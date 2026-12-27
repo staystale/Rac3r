@@ -132,11 +132,16 @@ const PRAISE_MAX = 2;
 // ?praise: good corners in a row for THREE GOOD ONES; the shares of the lap (the plan's time) from
 // and to which BANG ON TIME may be said; past the last share no praise is asked for: the lap is
 // about to end
+// s without a bad moment before ON TIME may be said
+const CALM_S = 6;
 const RUN_OF_GOOD = 3, HALF_FROM = 0.48, HALF_TO = 0.6, PRAISE_UNTIL = 0.92;
 // a pass is called one time in this many
 const PASS_EVERY = 2;
 // s of ratios kept (one per tick) to tell a late-then-slow corner from a slow one
 const HISTORY_N = 40;
+
+/** @returns whether an idea is ?praise's own: any advice cuts in on it, and on its gap */
+const isGivingWay = (idea: CueIdea): boolean => idea === 'praiseRun' || idea === 'praiseTime';
 
 /** @returns whether an idea is coaching on what is half right (the rebuilt lessons) */
 const isCoaching = (idea: CueIdea): boolean => idea.startsWith('lesNear');
@@ -207,6 +212,12 @@ export function createInstructor(random: () => number, readingS: (text: string) 
       state.gapUntil = shown.untilS + state.gapS;
     }
     dropStale(state);
+    const last = state.log.at(-1);
+    if (last && isGivingWay(last.idea)
+      && [...state.pending.keys()].some((idea) => idea !== 'praise' && !isGivingWay(idea))) {
+      state.active = null;
+      state.gapUntil = 0;
+    }
     if (state.active || state.now < state.gapUntil || !state.pending.size) return;
     const rank = (idea: CueIdea): number => PRIORITY[idea] ?? LESSON_PRIORITY;
     const order = [...state.pending.keys()].sort((one, two) => rank(one) - rank(two));
@@ -335,6 +346,7 @@ function watchClock(state: CueState, sample: CueSample, tools: Tools): void {
   if (state.lapFrom < 0 || lapClock.lapS < state.lapSeenS) state.lapFrom = plan.lapShare;
   state.lapSeenS = lapClock.lapS;
   const share = lapShareOf(state, sample);
+  if (state.now - state.lastBadS < CALM_S) return;
   if (share >= HALF_FROM && share <= HALF_TO && lapClock.lapS <= lapClock.targetS * share) {
     tools.want('praiseTime');
   }

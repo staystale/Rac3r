@@ -134,6 +134,9 @@ function wantedReminder(state: ExaminerState, route: ExaminerRoute, signals: Sig
   return { words: SIGNAL_SAY, spotId: spot.id };
 }
 
+/** @returns whether a reminder is said to its end, whatever the car's indicator does */
+const isSaidOut = (spotId: string): boolean => spotId.startsWith('near-') || isPraise(spotId);
+
 /**
  * Starts, keeps or drops the reminder.
  * @param state the state (changed)
@@ -148,15 +151,21 @@ function updateReminder(state: ExaminerState, want: { words: Wordings; spotId: s
   const live = state.reminder;
   // (what is half right is said to its end, whatever the car does meanwhile)
   const isDropped = live?.spotId === 'speed' ? !spellOver
-    : !live?.spotId.startsWith('near-') && !isPraise(live?.spotId) && car.indicator !== 0;
+    : !!live && !isSaidOut(live.spotId) && car.indicator !== 0;
   if (live && (car.t >= live.until || isDropped)) state.reminder = null;
-  if (!want || (want.spotId !== ROAD && ((state.reminder && !isPraise(live?.spotId))
-    || !canStart))) return;
+  // (praise on show is no reason to wait)
+  const isTaken = !!state.reminder && !isPraise(state.reminder.spotId);
+  if (want && (want.spotId === ROAD || (canStart && !isTaken))) startReminder(state, want, car.t);
+}
+
+/** Puts a reminder in hand, and notes that it was given. */
+function startReminder(state: ExaminerState, want: { words: Wordings; spotId: string },
+  runS: number): void {
   state.reminder = { text: pickWording(want.words, MEMORY, audioRandom),
-    until: car.t + REMIND_S, spotId: want.spotId };
+    until: runS + REMIND_S, spotId: want.spotId };
   if (want.spotId === 'speed') state.speedWarned = true;
   else state.reminded.add(want.spotId);
-  if (isPraise(want.spotId)) state.stretch.saidS = car.t;
+  if (isPraise(want.spotId)) state.stretch.saidS = runS;
 }
 
 /**
@@ -164,15 +173,15 @@ function updateReminder(state: ExaminerState, want: { words: Wordings; spotId: s
  * a wheel off the road. While its own words are up and it still holds, they stay (the direction
  * would come back in its place).
  * @param state the state (changed)
- * @param near what is half right now, or null
+ * @param spell near: what is half right (or goes well) now, or null; the clip on air, the bay
  * @param runS the run's clock, s
- * @param isQuiet no clip is on air and a bay wants nothing (praise waits for it)
  * @returns the line that may start now, or null
  */
-function nearDue(state: ExaminerState, near: NearLine | null, runS: number,
-  isQuiet: boolean): NearLine | null {
-  const live = state.reminder;
+function nearDue(state: ExaminerState, spell: WatchSpell, runS: number): NearLine | null {
+  const live = state.reminder, near = spell.near ?? null;
+  // (praise waits until no clip is on air and a bay wants nothing)
   if (isPraise(near?.id)) {
+    const isQuiet = !spell.airS && !spell.help;
     return isQuiet && (state.say === null || runS - state.sayAt >= NEAR_WAIT_S) ? near : null;
   }
   if (near && live?.spotId === near.id) live.until = Math.max(live.until, runS + NEAR_AFTER_S);
@@ -281,8 +290,7 @@ export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route:
     return;
   }
   state.lostWords = null;
-  const before = state.reminder, near = nearDue(state, spell.near ?? null, car.t,
-    !spell.airS && !spell.help);
+  const before = state.reminder, near = nearDue(state, spell, car.t);
   updateReminder(state, wantedReminder(state, route, signals, car,
     { over: spell.over, isTold: pick >= 0 && !!lines[pick].at, near }),
   !isDue, car, spell.over);

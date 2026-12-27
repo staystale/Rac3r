@@ -37,13 +37,13 @@ export interface PlanReader { at: (x: number, y: number) => PlanView; count: num
  * @param prof m/s at each point
  * @returns 0 at the first point, up to 1
  */
-export function planShares(prof: number[]): number[] {
+export function planShares(prof: ArrayLike<number>): number[] {
   let sumS = 0;
-  const times = prof.map((speed) => {
-    const beforeS = sumS;
-    sumS += 1 / Math.max(1, speed);
-    return beforeS;
-  });
+  const times: number[] = [];
+  for (let i = 0; i < prof.length; i++) {
+    times.push(sumS);
+    sumS += 1 / Math.max(1, prof[i]);
+  }
   return times.map((time) => time / sumS);
 }
 
