@@ -422,21 +422,33 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);
   else addTyreStopper(right, event, record, car);
-  const again = () => showSeriesCard(menu, event, back, isMore);
-  const go = goWords(menu, info, back);
-  // (another car of yours suits it, or this one is damaged: the main button takes that car; the
-  // rack on offer would be the wrong car's, so CHANGE TYRES waits)
-  const start: GoWords = go.swap ? { text: 'TAKE YOUR ' + takeName(go.swap) + ' ▶', run: go.run,
-    blocked: '' } : go;
-  const isTyres = !!car && !locked && !go.swap && FIX.tyrescreens && !!menu.api.hub;
-  addClearButtons(menu, right, start, { back,
-    moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
-    more: () => showSeriesCard(menu, event, back, !isMore),
-    between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!, again }) : undefined });
+  addCardButtons(menu, right, info, back);
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
       laps: event.venues.map((venueId) => roundLaps(event, venueId)) });
   }
+}
+
+/**
+ * START (or TAKE YOUR car), CHANGE TYRES and BACK / MORE INFO of the clear card. Another car of
+ * yours that suits, or this one damaged: the main button takes that car and CHANGE TYRES waits (its
+ * rack would be the wrong car's).
+ * @param menu the menu context
+ * @param panel the buttons' column
+ * @param info the save, event, car and record
+ * @param back EVENTS again
+ */
+function addCardButtons(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): void {
+  const { save, event, car, isMore } = info;
+  const base = goWords(menu, info, back);
+  const start: GoWords = base.swap ? { text: 'TAKE YOUR ' + takeName(base.swap) + ' ▶',
+    run: base.run, blocked: '' } : base;
+  const locked = lockReasonOf(event, save.licences, gateRepOf(save));
+  const isTyres = !!car && !locked && !base.swap && FIX.tyrescreens && !!menu.api.hub;
+  const again = () => showSeriesCard(menu, event, back, isMore);
+  addClearButtons(menu, panel, start, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+    more: () => showSeriesCard(menu, event, back, !isMore),
+    between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!, again }) : undefined });
 }
 
 /**
