@@ -49,6 +49,9 @@ export function meetProps(loop: Point[]): Landmark[] {
   });
   out.push(beside(loop, 0.03, 15, { kind: 'pylon', size: 1.4 }));
   out.push(beside(loop, 0.985, 16, { kind: 'official_box', size: 4 }));
+  // an oak ring far out (it sets how far the floor reaches: the grey floor edge stays out of sight)
+  for (const share of sharesOf(0, 0.97, 34))
+    out.push(beside(loop, share, 96, { kind: 'tree', size: 5 }));
   return [...out, ...meetPaddock(loop)];
 }
 

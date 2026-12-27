@@ -21,8 +21,8 @@ try {
   await page.waitForTimeout(1500);
   const time = process.env.TIME ? +process.env.TIME : undefined;
   await page.evaluate(([lv, hour]) => window.__game.launch(lv, window.__game.car.spec.id,
-    { ai: 11, laps: 5, ...(hour === undefined ? {} : { time: hour }) }), [level, time]);
-  await page.waitForTimeout(+(process.env.SETTLE_MS || 3500));
+    { ai: +(process.env.RACE ? 11 : 0), laps: 5, ...(hour === undefined ? {} : { time: hour }) }), [level, time]);
+  await page.waitForTimeout(+(process.env.SETTLE_MS || 9000));
   const info = await page.evaluate(async () => {
     const game = window.__game, lv = game.level, { DAYLIGHT } = await import('/src/world/daylight.ts');
     return { lap: +lv.subtrack.totalDist.toFixed(1), props: lv.props.length, cones: lv.cones.length,

@@ -19,7 +19,7 @@ import type { VenueSpec } from "../venue.ts";
 import type { Level, Paint, Point } from "../types.ts";
 
 const SPEEDWAY_LOOP = ovalLoop(36, 52);
-const MEET_LOOP = kidneyLoop({ halfLength: 116, halfWidth: 66, dent: 26, dentWidth: 1.2,
+const MEET_LOOP = kidneyLoop({ halfLength: 116, halfWidth: 64, dent: 44, dentWidth: 0.8,
   skew: 0.1, tilt: 0.2 });
 
 /**
@@ -38,7 +38,9 @@ function lapLine(loop: Point[], offsetM: number, ink: string, tone: number, widt
 
 export const SPEEDWAY_SPEC: VenueSpec = {
   id: 'grassoval-speedway',
-  data: { ...WOBBLY_VENUE, ...loopData(SPEEDWAY_LOOP, 'oval', 'dirt'), tyres: [], rails: [] },
+  // (the stands round the bowl, open: no roof ring, as Old Wobbly: the whole track seen)
+  data: { ...WOBBLY_VENUE, ...loopData(SPEEDWAY_LOOP, 'oval', 'dirt'), tyres: [], rails: [],
+    buildings: [] },
   share: 1,
   realRoadM: 13,
   calibrate: { layout: 'oval', realLapM: Math.round(loopLengthM(SPEEDWAY_LOOP)) },
@@ -93,7 +95,7 @@ export const MEET_SPEC: VenueSpec = {
   parked: meetParked(MEET_LOOP),
   seed: 1926,
   runoffM: 3,
-  trees: 40,
+  trees: 10,
 };
 
 // the two levels - built on first use (world/load.ts buildLevel); never in a menu list
