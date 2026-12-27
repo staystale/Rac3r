@@ -191,14 +191,54 @@ async function tyres(page, tag) {
   say('rack top after car change', await words(page, '.tpn.top'));
 }
 
+/** Shop car change then BACK then FIT (or the plain way): which car got the set. */
+async function shopcar(page, tag, isChange) {
+  const sets = () => page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
+    .save.owned.map((car) => car.carId + '=' + (car.set?.tyre ?? '-')).join(','));
+  const shot = (name) => page.screenshot({ path: `${OUT}${TAG}-${name}-${tag}.png` });
+  await press(page, /^GARAGE/);
+  await press(page, /TYRE RACK/);
+  await page.waitForTimeout(2500);
+  const first = await words(page, '.tpn.top .hd');
+  if (isChange) {
+    await press(page, /^SHOP/, '#menu .tpn.bot button');
+    await page.waitForTimeout(2500);
+    await page.locator('.tpn button.car, .tpn button.carbtn').first().evaluate((el) => el.click());
+    await page.waitForTimeout(1500);
+    await pressLast(page);
+    await page.waitForTimeout(2000);
+  }
+  const head = await words(page, '.tpn.top .hd');
+  await shot(isChange ? 'shopcar-rack' : 'plain-rack');
+  const before = await sets();
+  say(isChange ? 'CHANGE' : 'PLAIN', 'head first', first, '| head now', head, '| sets before', before);
+  await press(page, /^FIT/, '#menu .tpn.bot button');
+  await page.waitForTimeout(1200);
+  const after = await sets();
+  say('sets after FIT', after, '| head', await words(page, '.tpn.top .hd'));
+  const changed = after.split(',').filter((each, index) => each !== before.split(',')[index]);
+  const carName = (id) => id.split('=')[0];
+  check((isChange ? 'CHANGE' : 'PLAIN') + ': exactly one car got the set', changed.length === 1,
+    changed.join(' '));
+  check((isChange ? 'CHANGE' : 'PLAIN') + ': it is the car the rack head names', changed.length === 1
+    && head.toLowerCase().includes('bmv') === (carName(changed[0]) === 'hatch-rwd')
+    && head !== '' && (isChange ? head !== first : head === first));
+  await shot(isChange ? 'shopcar-after-fit' : 'plain-after-fit');
+}
+
 try {
   const server = await startServer(), browser = await launchBrowser();
   for (const size of SIZES) {
     const tag = size.join('x');
-    for (const what of ['adverts', 'tyres']) {
-      if (part !== 'both' && part !== what) continue;
+    for (const what of ['adverts', 'tyres', 'shopcar', 'plain']) {
+      const isFix = what === 'shopcar' || what === 'plain';
+      if (part === 'fix' ? !isFix : (part !== 'both' && part !== what || isFix)) continue;
       const page = await openHome(browser, server, size);
-      try { await (what === 'adverts' ? adverts : tyres)(page, tag); } catch (err) {
+      try {
+        if (what === 'adverts') await adverts(page, tag);
+        else if (what === 'tyres') await tyres(page, tag);
+        else await shopcar(page, tag, what === 'shopcar');
+      } catch (err) {
         say('STEP FAILED', what, tag, String(err).slice(0, 300));
         await page.screenshot({ path: `${OUT}${TAG}-failed-${what}-${tag}.png` });
         bad++;
