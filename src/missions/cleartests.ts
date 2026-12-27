@@ -34,6 +34,7 @@ export function standTestsBack(): void {
   dialUnits.forceMph = false;
   leadCam.on = false;
   leadCam.fit = null;
+  leadCam.lap = false;
   hiddenPaint.clear();
   testArrows.length = 0;
   const gone = parkedFrom === LEVEL ? parked.filter((spot) => !game.cones.list.some((obj) =>
@@ -56,6 +57,7 @@ function lessonPathMarks(mission: Mission): void {
     leadCam.fit = { x: LANE_LAY.x, y: (LANE_LAY.startY + LANE_LAY.boxEndY) / 2,
       w: 2 * LANE_LAY.boxHalfM + 4, h: LANE_LAY.boxEndY - LANE_LAY.startY + 6 };
   }
+  if (FIX.clearlessons && mission.id === 'adv4') leadCam.lap = true;
   if (mission.id !== 'adv1') return;
   // (the camera looks down the path: the cluster stays on the screen)
   Object.assign(leadCam, { on: true, dirX: 0, dirY: 1, aimY: PATH_LAY.clusterY });

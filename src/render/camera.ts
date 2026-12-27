@@ -1,6 +1,7 @@
 // The CAMERA of the renderer: follow, speed zoom, keeping the HUD clear, the level fly-in, the
 // overview picture (painted in bands) and the menu thumbnail.
-import { FIT_H_SHARE, FIT_W_SHARE, leadAheadM, leadCam, leadZoomCap } from "./leadcam.ts";
+import { FIT_BOTTOM_PX, FIT_TOP_PX, FIT_W_SHARE, lapAheadM, lapZoomCap, leadAheadM, leadCam,
+  leadZoomCap } from "./leadcam.ts";
 import { FX0, FX1, FY0, FY1 } from "../world/bounds.ts";
 import { LEVEL } from "../world/state.ts";
 import { meterEvent } from "../ui/meter.ts";
@@ -124,9 +125,33 @@ function syncLessonScene(ctx: CameraCtx) {
     camState.lessonScene = false;
     return;
   }
-  const zoom = Math.min(1, view.W * FIT_W_SHARE / fit.w / view.PPM,
-    view.H * FIT_H_SHARE / fit.h / view.PPM);
-  camState.scene = { x: fit.x, y: fit.y, zoom };
+  const room = view.H - FIT_TOP_PX - FIT_BOTTOM_PX;
+  const zoom = Math.min(1, view.W * FIT_W_SHARE / fit.w / view.PPM, room / fit.h / view.PPM);
+  // (the course sits below the top buttons: the camera looks a little higher than its middle)
+  camState.scene = { x: fit.x, y: fit.y - (FIT_TOP_PX - FIT_BOTTOM_PX) / 2 / (view.PPM * zoom),
+    zoom };
+}
+
+/**
+ * (?clearlessons) The look-ahead a lesson asks for: along the road the car goes (lesson 4), or
+ * along
+ * the lesson's own direction (lesson 1).
+ * @param ctx camera context
+ * @param car the followed car
+ * @returns the lead, m, or null for none
+ */
+function lessonLead(ctx: CameraCtx, car: CamCar): [number, number] | null {
+  const { view, camState } = ctx;
+  if (camState.menuView || (!leadCam.lap && !leadCam.on)) return null;
+  if (!leadCam.lap) {
+    const ahead = leadAheadM(view.H, ctx.PPMz());
+    return [leadCam.dirX * ahead, leadCam.dirY * ahead];
+  }
+  const speed = Math.hypot(car.vx, car.vy), heading = (car as CamCar & { heading: number }).heading;
+  const dirX = speed > 1.5 ? car.vx / speed : Math.cos(heading);
+  const dirY = speed > 1.5 ? car.vy / speed : Math.sin(heading);
+  const ahead = lapAheadM(dirX, dirY, view.W, view.H, ctx.PPMz());
+  return [dirX * ahead, dirY * ahead];
 }
 
 /**
@@ -167,10 +192,9 @@ function followCar(ctx: CameraCtx, car: CamCar, wallDt: number) {
     leadX = Math.max(-sideLimit, Math.min(sideLimit, hwy.camDir.x * ahead));
     leadY = hwy.camDir.y * ahead; }
   // (?lessonpath, lesson 1: the same look-ahead, along the lesson's direction: render/leadcam.ts)
-  else if (leadCam.on && !camState.menuView) {
-    const ahead = leadAheadM(view.H, PPMz());
-    leadX = leadCam.dirX * ahead;
-    leadY = leadCam.dirY * ahead;
+  else {
+    const asked = lessonLead(ctx, car);
+    if (asked) [leadX, leadY] = asked;
   }
   // (a long vehicle keeps the whole rig in view and, reversing, leans toward its rear -
   // as a change to this look-ahead, which the blend below eases like any other)
@@ -428,9 +452,20 @@ function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   // (a long vehicle's fit is a second ceiling on the target, eased by the same spring)
   const rig = longRig(car);
   const ceiling = rig ? rigZoom(rig, view, camState.reversing === true, hudArea(ctx)) : 1;
-  const cap = leadZoomCap(view.H, view.PPM, car.y);
+  const cap = Math.min(leadZoomCap(view.H, view.PPM, car.y), lapCap(ctx, car, speed));
   const target = Math.max(ZOOM_MIN, Math.min(1, want, ceiling, cap));
   springZoom(ctx, target, wallDt);
+}
+
+/** (?clearlessons, lesson 4) The zoom that keeps 2.4 s of the road ahead in view, clear of the HUD.
+ * */
+function lapCap(ctx: CameraCtx, car: CamCar, speed: number): number {
+  if (!leadCam.lap) return 1;
+  const heading = (car as CamCar & { heading: number }).heading;
+  const moving = Math.hypot(car.vx, car.vy);
+  const dirX = moving > 1.5 ? car.vx / moving : Math.cos(heading);
+  const dirY = moving > 1.5 ? car.vy / moving : Math.sin(heading);
+  return lapZoomCap(ctx.view.W, ctx.view.H, ctx.view.PPM, speed, dirX, dirY);
 }
 
 // ZOOM HOLD. An eased zoom moved a little almost every frame while driving (tools/wobblecheck,
