@@ -65,8 +65,9 @@ async function openHome(size, save) {
   await page.waitForTimeout(1500);
   await page.locator('#menu button', { hasText: /^STORY$/ }).first().click();
   await until(page, 'home', "window.__game.level && window.__game.level.id === 'storyhub'");
+  // (a series under way opens on its between-rounds card, not on the home)
   await until(page, 'landed', '!window.__game.renderer.flyView?.stats.phase'
-    + " && !!document.querySelector('.hmenu')");
+    + " && (!!document.querySelector('.hmenu') || /BAIL OUT/.test(document.body.innerText))");
   await page.waitForTimeout(3500);
   // (the milestone card of this rep)
   for (let turn = 0; turn < 3 && await page.locator('#menu .mstone button').count(); turn++) {
