@@ -91,6 +91,10 @@ async function runTry({ leg, who, seed }) {
           value = to;
         } });
       }
+      // the tipping margin: the pull the body feels over the car's tip point, and how often it lifted
+      const { tipPoint } = await import('/src/physics/tip.ts');
+      const tip = { point: +(tipPoint(you) / 9.81).toFixed(2), most: 0, mostKerb: 0, lifts: 0, leanDeg: 0, over90: 0 };
+      let wasUp = false;
       const hot = querySubtrack(sub, -98, -133).trackDist;
       for (; frame < 330 * 60 && !end; frame++) {
         const lapT = game.lap.lapTime;
@@ -101,6 +105,13 @@ async function runTry({ leg, who, seed }) {
         others.forEach((it, at) => { const gap = wrap(it.s - me.s), old = was.get(at); if (old !== undefined && Math.abs(gap) < 40 && Math.abs(old) < 40) { if (old > 0 && gap <= 0) passed++; if (old < 0 && gap >= 0) passedBy++; } was.set(at, gap); });
         const v0 = [you.vx, you.vy], at0 = [you.x, you.y];
         window.__rt.step(1);
+        const share = Math.abs(you._tipPull ?? 0) / tipPoint(you), isUp = you.roll?.phase === 'tipping';
+        tip.most = Math.max(tip.most, +share.toFixed(3));
+        if (share > 0.9) tip.over90 += 1 / 60;
+        if ((you.wheelSurf || []).some((one) => (one?.id ?? one) === 'kerb')) tip.mostKerb = Math.max(tip.mostKerb, +share.toFixed(3));
+        if (isUp && !wasUp) tip.lifts++;
+        if (isUp) tip.leanDeg = Math.max(tip.leanDeg, +(Math.abs(you.roll.phi) * 180 / Math.PI).toFixed(1));
+        wasUp = isUp;
         if (game.lap.lap !== lapNo) { lapNo = game.lap.lap; if (game.lap.lastTime) laps.push(+game.lap.lastTime.toFixed(2)); }
         const isRunning = eng.missionRunning();
         hasRun ||= isRunning;
@@ -128,7 +139,8 @@ async function runTry({ leg, who, seed }) {
           end.sheet = document.body.innerText.replace(/\s+/g, ' ').match(/(NOT PASSED YET|PASSED).{0,110}/)?.[0] ?? null;
         }
       }
-      return { end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
+      tip.over90 = +tip.over90.toFixed(1);
+      return { tip, end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
     }, [+who[1], /^s\dr/.test(who), /^s\dt/.test(who), seed, leg.targetS, !!process.env.JOLTS, +(/-c(\d\d)/.exec(who)?.[1] ?? 0) / 100]);
   } finally { await page.context().close(); }
 }
