@@ -2,10 +2,12 @@
 // row in EVENTS and its card, the clear cards' own parts (the pane, the two columns, the facts
 // box, the car's sprite, the go row). DISPLAY ONLY: nothing is saved and START RACE does not go
 // yet. Every figure comes from story/challenge.ts.
-import { addButton, addElement } from './widgets.ts';
-import { carToDrive, addFact } from './storyhwrun.ts';
+import { addElement } from './widgets.ts';
+import { addFact, carToDrive } from './storyhwrun.ts';
 import { pane, rowButton } from './storyscreens.ts';
-import { carCanvas, clearPane, twoColumns, venueTitle } from './clearcards.ts';
+import { addCarLine, addClearButtons, addRoundRows, carCanvas, clearPane, twoColumns }
+  from './clearcards.ts';
+import { addSpecBlock } from './clearmore.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
@@ -13,26 +15,38 @@ import { storyStore } from '../story/store.ts';
 import { challengeOf } from '../story/challenge.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { fitsEvent, EVENTS } from '../story/events.ts';
-import { classLabel, racingClassOf } from '../carclass.ts';
+import { bandKeyOf } from '../story/eventladder.ts';
+import { lookOfRank, rankWords } from '../story/ranks.ts';
+import { racingClassOf } from '../carclass.ts';
 import { ROSTER } from '../cars.ts';
 import type { Menu } from '../menu.ts';
 import type { OwnedCar } from '../story/save.ts';
 import type { Challenge } from '../story/challenge.ts';
+import type { StoryEvent } from '../story/events.ts';
 
 // the track of a challenge: where the first championship that suits your car starts
-const FALLBACK_TRACK = 'HIGHWAY';
-
-/** @param rank a rank's name @returns "AN AMATEUR", "A PRO" */
-const aRank = (rank: string): string => (/^[AEIOU]/.test(rank) ? 'AN ' : 'A ') + rank;
+const FALLBACK_VENUE = 'highway';
 
 /**
  * Where the race is: the first venue of the first event your car fits.
  * @param car your car
- * @returns the track's name in capitals
+ * @returns the level's id
  */
-function trackOf(car: OwnedCar): string {
-  const event = EVENTS.find((each) => each.venues.length && fitsEvent(each, car.carId, car.levels));
-  return event ? venueTitle(event.venues[0]) : FALLBACK_TRACK;
+const venueOf = (car: OwnedCar): string => EVENTS.find((each) => each.venues.length
+  && fitsEvent(each, car.carId, car.levels))?.venues[0] ?? FALLBACK_VENUE;
+
+/**
+ * The challenge as an event of the table's own shape, so the card's pieces (the round row with its
+ * weather, the class and limit block) take it as they take any event.
+ * @param car your car
+ * @param challenge the facts
+ * @returns a one-round circuit event in your class against one rival of the rank
+ */
+function eventOf(car: OwnedCar, challenge: Challenge): StoryEvent {
+  const own = racingClassOf(car.carId, car.levels);
+  return { id: 'challenge-' + challenge.rival.toLowerCase(), name: 'CHALLENGE', mood: '',
+    kind: 'circuit', venues: [venueOf(car)], bands: own ? [bandKeyOf(own)] : [], rivals: 1,
+    mix: { base: lookOfRank(challenge.rival), extra: [] }, licence: 'driving', rep: 0 };
 }
 
 /**
@@ -46,9 +60,9 @@ export function addChallengeRow(menu: Menu, panel: HTMLElement, back: () => void
   const save = storyStore().save, car = carToDrive();
   if (!save) return;
   const challenge = car ? challengeOf(save.rep, car.carId, car.levels) : null;
-  const hasLicence = save.licences.includes('driving');
   if (car && !challenge) return;
-  const reason = !hasLicence ? 'NEEDS LICENCE' : carReasonOf(car) || (!car ? 'NO CAR' : '');
+  const reason = !save.licences.includes('driving') ? 'NEEDS LICENCE'
+    : carReasonOf(car) || (!car ? 'NO CAR' : '');
   const note = challenge ? 'VS ' + challenge.rival + ' · 1 ON 1\nWIN ' + pounds(challenge.pay)
     : 'PROVE YOURSELF.';
   rowButton(menu, panel, 'CHALLENGE', note,
@@ -56,13 +70,12 @@ export function addChallengeRow(menu: Menu, panel: HTMLElement, back: () => void
 }
 
 /**
- * A car in the card: its sprite, its name and whose it is.
+ * A rival's car in the card: its sprite, its name and what it is.
  * @param menu the menu context
  * @param box the box
  * @param car the car
- * @param whose YOUR CAR or RIVAL
  */
-function addDriver(menu: Menu, box: HTMLElement, car: OwnedCar, whose: string): void {
+function addRivalCar(menu: Menu, box: HTMLElement, car: OwnedCar): void {
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px';
   row.appendChild(carCanvas(menu, car));
@@ -70,7 +83,7 @@ function addDriver(menu: Menu, box: HTMLElement, car: OwnedCar, whose: string): 
   text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
   addElement(text, 'div', ROSTER.find((each) => each.id === car.carId)?.name ?? car.carId)
     .style.cssText = 'font-size:15px;line-height:1.3';
-  addElement(text, 'div', whose, 'sub');
+  addElement(text, 'div', 'RIVAL', 'sub');
 }
 
 /**
@@ -84,30 +97,39 @@ function addGold(box: HTMLElement, name: string, value: string): void {
 }
 
 /**
- * The card: the goal, your car and theirs, the track, the class and the win; START and BACK.
+ * The card, in the circuit card's order: the name and its line, the race row with its weather, the
+ * grid and the rivals' rank, your car and the rival's, ENTRY and WIN in gold, then START, BACK
+ * and MORE INFO (class, limits and the ENGINE and BODY bars below).
  * @param menu the menu context
  * @param car your car
  * @param challenge the facts
  * @param back EVENTS again
+ * @param isMore MORE INFO is open
  */
-function showChallenge(menu: Menu, car: OwnedCar, challenge: Challenge, back: () => void): void {
-  const panel = pane(menu, true);
+function showChallenge(menu: Menu, car: OwnedCar, challenge: Challenge, back: () => void,
+  isMore = false): void {
+  const panel = pane(menu, true), event = eventOf(car, challenge);
   clearPane(panel);
   const [left, right] = twoColumns(panel);
-  addElement(left, 'div', 'CHALLENGE', 'sub');
-  addElement(left, 'h2', 'BEAT ' + aRank(challenge.rival));
+  addElement(left, 'h2', 'CHALLENGE');
   addElement(left, 'div', 'PROVE YOURSELF.', 'sub');
-  const cars = addElement(isCompactMenu() ? left : right, 'div', '', 'picker');
-  addDriver(menu, cars, car, 'YOUR CAR');
-  addDriver(menu, cars, { ...car, id: 'rival', carId: challenge.carId }, 'RIVAL');
-  const facts = addElement(right, 'div', '', 'picker');
-  const own = racingClassOf(car.carId, car.levels);
-  addFact(facts, 'TRACK', trackOf(car));
-  if (own) addFact(facts, 'CLASS', classLabel(own).toUpperCase());
-  addGold(facts, 'WIN', pounds(challenge.pay));
-  addGold(facts, 'REP', '+' + challenge.rep);
-  const buttons = addElement(right, 'div', '');
-  buttons.style.cssText = 'display:flex;flex-direction:column;gap:10px';
-  addButton(menu, buttons, 'SHOW THEM ▶', () => undefined, 'go');
-  addButton(menu, buttons, '◀ BACK', back);
+  addRoundRows(left, event, { season: 1, paid: false, dealt: 0, places: [], pts: [], best: [],
+    bonus: false, rv: [] });
+  const grid = addElement(left, 'div', '', 'picker');
+  addFact(grid, 'GRID SIZE', '2 CARS');
+  addFact(grid, 'RIVALS', rankWords([challenge.rival]));
+  const cars = addElement(right, 'div', '', 'picker');
+  if (isCompactMenu()) cars.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
+  addCarLine(menu, cars, car, 'FITS', false);
+  addRivalCar(menu, cars, { ...car, id: 'rival', carId: challenge.carId });
+  addFact(cars, 'ENTRY', 'FREE');
+  addGold(cars, 'WIN', pounds(challenge.pay));
+  addGold(cars, 'REP', '+' + challenge.rep);
+  addClearButtons(menu, right, { text: 'SHOW THEM ▶', run: () => undefined, blocked: '' },
+    { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
+      more: () => showChallenge(menu, car, challenge, back, !isMore) });
+  if (!isMore) return;
+  const more = addElement(panel, 'div', '');
+  more.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
+  addSpecBlock(more, event, car);
 }

@@ -16,7 +16,7 @@ const CASES = [
 const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&streetraces=1&flogger=1'
   + '&menu=1&loadscreen=0&night=0&noaudio=1&storyevents=1&homecars=1&homeclock=1&realtyres=1'
   + '&tyrebrand=1&fluidcool=1&buycars=1&tyrescreens=1&tyrewarehouse=1&clearcards=1&ranks=1'
-  + '&challenges=1' + (process.env.EXTRA || '');
+  + '&challenges=1&worldweather=1&eventforecast=1' + (process.env.EXTRA || '');
 const errors = [];
 const server = await startServer();
 process.on('exit', server.stop);
@@ -56,6 +56,13 @@ for (const one of CASES) {
     await row.evaluate((el) => el.click());
     await page.waitForTimeout(900);
     await page.screenshot({ path: name + '-card.png' });
+    await page.locator('#menu button', { hasText: 'MORE INFO' }).first()
+      .evaluate((el) => el.click());
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: name + '-more.png', fullPage: false });
+    await page.evaluate(() => document.querySelector('#menu .tpn, #menu')?.scrollTo?.(0, 9999));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: name + '-more2.png' });
     console.log('card words', await page.evaluate(() => document.querySelector('#menu')
       .innerText.replace(/\s+/g, ' ')));
     await context.close();
