@@ -56,6 +56,7 @@ border: 1px solid #000; }
 line-height: 1.35; }
 #menu .fl .fcard .fclass { display: block; font-size: 14px; color: ${FLOG.text}; \
 letter-spacing: .04em; line-height: 1.3; }
+#menu .fl .fcard .ftop .fclass { margin-top: 6px; }
 #menu .fl .fcard .fnone { display: block; font-size: 12px; color: ${FLOG.mute}; \
 line-height: 1.35; }
 #menu .fl .fcard .fwear { display: block; font-size: 12px; color: ${FLOG.worn}; line-height: 1.35; }
@@ -85,6 +86,11 @@ padding: 3px 0; color: ${FLOG.text}; }
   #menu .fl .fbar { padding: 4px 10px; }
   #menu .fl .fcard .ftop { flex-direction: row; align-items: baseline; justify-content: \
 space-between; gap: 10px; }
+  #menu .fl .fcard .ftop { flex-wrap: wrap; }
+  #menu .fl .fcard .ftop .fclass { margin-top: 0; order: 1; }
+  #menu .fl .fcard .ftop .fslogan { order: 2; }
+  #menu .fl .fbtns { position: sticky; bottom: -6px; z-index: 4; padding: 4px 0 8px; \
+background: #14161b; }
   #menu .fl .fcard .fname { font-size: 15px; }
   #menu .fl .fcard .fprice b { font-size: 22px; }
   #menu .fl .fcard .fbody { flex-direction: row; align-items: flex-start; gap: 12px; }
@@ -98,6 +104,13 @@ gap: 3px; }
   #menu .fl .fbtns .fb-pass { order: 3; } #menu .fl .fbtns .fb-save { order: 4; }
   #menu .fl .fbtns .fb-buy { order: 5; }
   #menu .fl .fcard { padding: 6px 10px; gap: 4px; }
+}
+@media (orientation: portrait) {
+  #menu .fl { gap: 6px; }
+  #menu .fl .fcard { gap: 5px; padding: 8px 10px; }
+  #menu .fl .fcard .fbody { gap: 5px; }
+  #menu .fl .fcard .ftop .fclass { margin-top: 3px; }
+  #menu .fl .fbtns { gap: 5px; }
 }
 `;
 
@@ -188,7 +201,7 @@ export function drawAdvert(menu: Menu, parent: HTMLElement, listing: Listing, no
   addElement(top, 'span', carNameOf(listing.carId), 'fname');
   addElement(top, 'span', listing.title, 'fslogan');
   const engine = engineClassLine(listing.carId, shownOf(listing).levels);
-  if (engine) addElement(card, 'span', engine, 'fclass');
+  if (engine) addElement(top, 'span', engine, 'fclass');
   const body = addElement(card, 'div', '', 'fbody');
   const picture = addElement(body, 'div', ''), facts = addElement(body, 'div', '');
   const canvas = document.createElement('canvas');
