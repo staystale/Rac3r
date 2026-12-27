@@ -73,7 +73,7 @@ for (const id of ONLY) {
     await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
     await closeCards();
     if (missionId === 'adv4') await page.touchscreen.tap(93, 814);   // (lights on: the night lap fails without them in 5 s)
-    if (index > 0) {
+    if (index > 0 || id === 'adv1path') {
       await page.evaluate(async ([px, py, ph]) => {
         const { reset } = await import('/src/vehicle.ts'), st = await import('/src/game/state.ts');
         reset(window.__game.car, px, py, ph);
