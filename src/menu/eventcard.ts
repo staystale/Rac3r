@@ -26,8 +26,8 @@ import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
-import { blendDials, blendOfField, blendWords, isBlended, kindOfLevel, withBlendCars }
-  from '../story/fieldblend.ts';
+import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlendCars,
+  withGradedCars } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
 import { typesOfField } from '../rivallooks.ts';
 import type { RivalType } from '../rivallooks.ts';
@@ -133,7 +133,8 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
     : FIX.rivalmix2 ? rivalDialsOfField(event, dealt, seed)
     : FIX.eventmix || event.ladder ? kindDialsOfField(event.mix, event.rivals, seed) : [];
   // (?frontrunners: these drivers ride the chosen difficulty itself; ?rivalmix2: and the heat)
-  front?.slots.forEach((slot) => {
+  // (?allblend: they are on the blend's own climb)
+  if (!blend || !FIX.allblend) front?.slots.forEach((slot) => {
     kinds[slot] = { ceiling: frontClimbAt(dealt), ...(FIX.rivalmix2 ? heatOf(event, dealt) : {}) };
   });
   return kinds.length ? { ...tune, kinds } : tune;
@@ -151,7 +152,7 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
  */
 const typesOfRound = (event: StoryEvent, dealt: number, seed: number, front: AiFront | null,
   blend: BlendDriver[] | null): RivalType[] => typesOfField(blend
-  ? blend.map(({ level }) => kindOfLevel(level)) : FIX.rivalmix2 ? kindsByRep(event, dealt, seed)
+  ? blend.map(kindOfDriver) : FIX.rivalmix2 ? kindsByRep(event, dealt, seed)
   : kindsOfField(event.mix, event.rivals, seed), front?.slots ?? []);
 
 /**
@@ -201,13 +202,19 @@ function fieldOfRound(event: StoryEvent, record: EventRecord, slot: number | und
  * @param record the season's record
  * @returns the words
  */
-function driverWords(event: StoryEvent, record: EventRecord): string {
+export function driverWords(event: StoryEvent, record: EventRecord): string {
   if (!isBlended(event) || !event.venues.length) return mixWords(event.mix);
+  // (until the fee is paid the field is dealt at your rep now: story/eventrun.ts)
+  const dealt = record.paid ? record.dealt : Math.max(storyStore().save?.rep ?? 0, event.rep);
   const round = record.places.length;
-  const slot = roundRules(event, event.venues[round], record.season, round, record.dealt).gridSlot;
-  const { blend } = fieldOfRound(event, record, slot as number | undefined);
+  const slot = roundRules(event, event.venues[round], record.season, round, dealt).gridSlot;
+  const { blend } = fieldOfRound(event, { ...record, dealt }, slot as number | undefined);
   return blend ? blendWords(blend) : mixWords(event.mix);
 }
+
+// the drivers on MORE INFO of the clear card: ?allblend, those of the next round
+const moreDrivers = (event: StoryEvent, record: EventRecord): string => (FIX.allblend
+  ? driverWords(event, record) : mixWords(event.mix));
 
 /**
  * Launches the next round of a championship in the owned car, the fee taken first (once).
@@ -226,7 +233,8 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const rules = roundRules(event, venue, record.season, round, record.dealt);
   const slot = rules.gridSlot as number | undefined;
   const { front: dealt, blend } = fieldOfRound(event, record, slot);
-  const front = dealt && blend ? withBlendCars(event, dealt, blend) : dealt;
+  const front = !dealt || !blend ? dealt : FIX.allblend
+    ? withGradedCars(event, dealt, blend, record.dealt) : withBlendCars(event, dealt, blend);
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
@@ -237,7 +245,7 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
     time: event.hour ?? null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
-    aiPool: poolOf(event), dealSeed: seed,
+    aiPool: front?.pool ?? poolOf(event), dealSeed: seed,
     story: { carUid: car.id, version: eventVersionOf(event, round, record) } });
   return true;
 }
@@ -474,7 +482,8 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   addCardButtons(menu, right, info, back);
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
-      laps: event.venues.map((unused, index) => roundLaps(event, index)) });
+      laps: event.venues.map((unused, index) => roundLaps(event, index)),
+      drivers: moreDrivers(event, record) });
   }
 }
 

@@ -603,6 +603,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'rally car driving off at the front any more. Are the front runners still a race?',
     wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
       + 'are now too easy.' },
+  { id: 'allblend', added: '2026-12-27', name: 'Close racing in every event (?allblend=1)',
+    where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1'
+      + '&allblend=1: EVENTS, any race; STREET RACES',
+    try: 'Every event runs from slower to quicker drivers with cars built up in step, as CHEAP '
+      + 'HATCH CUP. FIELD on the card counts them by rank: ROOKIE, AMATEUR, SEMI-PRO, PRO, '
+      + 'VETERAN, EXPERT. Is there always a car to chase? Can a fully built car run away?',
+    wrong: 'A big gap in the field, a walkover, a field nobody can beat, a rival in a car you '
+      + 'could not enter, CHEAP HATCH CUP different from before.' },
   { id: 'fieldblend', added: '2026-12-26', name: 'Someone to race all the way (?fieldblend=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&inclass=1&fieldblend=1: '
       + 'EVENTS, CHEAP HATCH CUP (100 rep) and FIVE TO SURVIVE (570 rep)',
