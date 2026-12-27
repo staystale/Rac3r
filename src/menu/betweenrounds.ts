@@ -38,7 +38,7 @@ import type { Menu } from '../menu.ts';
 import type { ActiveSeries } from '../story/eventbail.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
-import type { OwnedCar } from '../story/save.ts';
+import type { OwnedCar, StorySave } from '../story/save.ts';
 
 /**
  * Why a car out of the bracket is out: over its fastest class, or under its slowest (classes run
@@ -140,9 +140,14 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
   ways: { again: () => void; home: () => void }): void {
   const { event, record } = series, car = carToDrive(), save = storyStore().save!;
   const blocked = blockedBy(event, car);
-  addButton(menu, panel, 'START ROUND ' + (record.places.length + 1) + ' ▶', () => {
-    if (car) startRound(menu, event, car);
-  }, 'go', !!blocked, isClear() ? '' : blocked);
+  // (?clearcards: a damaged car's main button is REPAIR, lit; the damage is said once, by the car)
+  const isMended = isClear() && !!car && isLocked(car);
+  if (isMended) addRepairMain(menu, panel, { save, car: car!, again: ways.again });
+  else {
+    addButton(menu, panel, 'START ROUND ' + (record.places.length + 1) + ' ▶', () => {
+      if (car) startRound(menu, event, car);
+    }, 'go', !!blocked, isClear() ? '' : blocked);
+  }
   addCarSwap(menu, panel, event, ways.again);
   const grid = addElement(panel, 'div', '');
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
@@ -152,18 +157,31 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
     addButton(menu, grid, 'CHANGE TYRES', () => showSeriesTyres(menu, car, ways.again));
     addButton(menu, grid, 'UPGRADE', () => showSeriesUpgrade(menu, car, ways.again));
   }
-  if (car && isLocked(car)) {
-    const owed = car.owed ?? 0, repair = addButton(menu, grid, 'REPAIR ' + pounds(owed), () => {
-      if (repairOwed(save, car)) {
-        autoSave();
-        if (FIX.damagelook) standHomeCars(menu);
-      }
-      ways.again();
-    }, 'go');
-    markRepair(repair, owed - save.money);
+  if (car && isLocked(car) && !isMended) {
+    addRepairMain(menu, grid, { save, car, again: ways.again });
   }
   const bail = addButton(menu, grid, 'BAIL OUT', () => askBailOut(menu, series, ways.home));
   if (!(car && isLocked(car)) && columns === 2) bail.style.gridColumn = '1 / -1';
+}
+
+/**
+ * REPAIR £x for the damaged car: it keeps its glow and says how much is short when it cannot be
+ * paid (menu/garagerepair.ts markRepair).
+ * @param menu the menu context
+ * @param parent where the button goes
+ * @param info the save, the car and the card again
+ */
+function addRepairMain(menu: Menu, parent: HTMLElement,
+  info: { save: StorySave; car: OwnedCar; again: () => void }): void {
+  const { save, car } = info, owed = car.owed ?? 0;
+  const repair = addButton(menu, parent, 'REPAIR ' + pounds(owed), () => {
+    if (repairOwed(save, car)) {
+      autoSave();
+      if (FIX.damagelook) standHomeCars(menu);
+    }
+    info.again();
+  }, 'go');
+  markRepair(repair, owed - save.money);
 }
 
 /**

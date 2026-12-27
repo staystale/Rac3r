@@ -24,6 +24,7 @@ import { LEVELS } from '../world/levels/index.ts';
 import { roundForecasts } from './forecastrows.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
 import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
+import { lookOfOwned } from '../story/hurtlook.ts';
 import { meanWear, setOnCar } from '../story/tyrebuy.ts';
 import type { Menu } from '../menu.ts';
 import type { StoryEvent } from '../story/events.ts';
@@ -125,7 +126,8 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
 export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefined,
   words: string, isTyreShown = true): void {
   const row = addElement(box, 'div', '');
-  row.style.cssText = 'display:flex;align-items:center;gap:12px;padding-bottom:4px';
+  row.style.cssText = 'display:flex;align-items:center;gap:12px;padding-bottom:'
+    + (isCompactMenu() ? 0 : 4) + 'px';
   if (car) row.appendChild(carCanvas(menu, car));
   const model = ROSTER.find((each) => each.id === car?.carId);
   const text = addElement(row, 'div', '');
@@ -146,7 +148,8 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
  * @returns the canvas
  */
 function carCanvas(menu: Menu, car: OwnedCar): HTMLCanvasElement {
-  const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id)).c;
+  const hurt = FIX.damagelook ? lookOfOwned(car) : null;
+  const sprite = menu.api.carSprite(car.carId, storyDress(menu, car.carId, car.id), false, hurt).c;
   const isTall = sprite.height > sprite.width;
   const long = Math.max(sprite.width, sprite.height), short = Math.min(sprite.width, sprite.height);
   const scale = Math.max(1, Math.round(CAR_LENGTH_PX / long));
@@ -189,6 +192,8 @@ export interface FactsInfo {
 export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): void {
   const { save, event, car, standing } = info;
   const box = addElement(panel, 'div', '', 'picker');
+  // (a short wide screen: the rows close up so the whole box stays in the pane)
+  if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
   addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length));
   if (standing) addFact(box, 'STANDING', standing);
   const money = cardMoneyOf(save, event);

@@ -774,4 +774,9 @@ export const FIX = {
   // suits it (story/eventcar.ts); off, the car looks new, REPAIR is greyed and a damaged car at
   // home shuts every event
   damagelook: atLoad('damagelook'),
+  // ?ticketlog=1 (owner 12-26; with ?storycosts, and ?trophyhome for the wall): the last 10 fines
+  // of a Story career, cameras and busts, are kept as police tickets (story/tickets.ts), counted on
+  // the trophy room's wall and listed by a tap (menu/ticketlist.ts); a run the police ended shows
+  // no place, and the results' REP line says what was really lost; off, as before
+  ticketlog: atLoad('ticketlog'),
 };

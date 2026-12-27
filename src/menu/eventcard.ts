@@ -18,7 +18,7 @@ import { autoSave, storyStore } from '../story/store.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { carNameOf, garageReasonOf, suitableCars, swapFor } from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
-import { storyDress } from './storycars.ts';
+import { storyDress, switchHomeCar } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
 import { kindDialsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
@@ -440,12 +440,15 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
  */
 function addCardButtons(menu: Menu, panel: HTMLElement, info: GoInfo, back: () => void): void {
   const { save, event, car, isMore } = info;
-  const base = goWords(menu, info, back);
-  const start: GoWords = base.swap ? { text: 'TAKE YOUR ' + takeName(base.swap) + ' ▶',
-    run: base.run, blocked: '' } : base;
+  const base = goWords(menu, info, back), swap = base.swap;
+  const again = () => showSeriesCard(menu, event, back, isMore);
+  // (the button says it: a tap takes the car and the card shows it; the next tap starts)
+  const start: GoWords = swap ? { text: 'TAKE YOUR ' + takeName(swap) + ' ▶', run: () => {
+    switchHomeCar(menu, swap.carId, swap.id);
+    again();
+  }, blocked: '' } : base;
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   const isTyres = !!car && !locked && !base.swap && FIX.tyrescreens && !!menu.api.hub;
-  const again = () => showSeriesCard(menu, event, back, isMore);
   addClearButtons(menu, panel, start, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore),
     between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!, again }) : undefined });

@@ -264,7 +264,8 @@ function addRepairsLine(panel: HTMLElement, racers: ResultRow[]) {
  * @param label the racer's name (racername.ts)
  */
 export function addRacerCells(grid: HTMLElement, racer: ResultRow, cls: string, label: string) {
-  addElement(grid, 'div', 'P' + racer.pos, cls);
+  // (no place: a run the police ended, ai/hwFlow.ts endRace)
+  addElement(grid, 'div', racer.pos ? 'P' + racer.pos : '-', cls);
   const cell = addElement(grid, 'div', '', cls);
   const swatch = addElement(cell, 'span', '', 'sw');
   swatch.style.background = racer.paint || '#e8e8ee';
@@ -282,7 +283,7 @@ function addHighwayRow(menu: Menu, grid: HTMLElement, racer: ResultRow, withRepa
   const cls = racer.player ? 'me' : '', over = racer.done != null;
   addRacerCells(grid, racer, cls, racerLabel(racer, menu.profile, NAME_CAP));
   addElement(grid, 'div', over ? fmtTime(racer.done!) : formatKm(racer.dist!), cls);
-  addElement(grid, 'div', racer.pos === 1 ? '' : over ? '+' + racer.gap!.toFixed(2)
+  addElement(grid, 'div', racer.pos <= 1 ? '' : over ? '+' + racer.gap!.toFixed(2)
     : '-' + Math.round(racer.gapM!) + ' m', cls);
   if (withRepair) addElement(grid, 'div', racer.bill ? '£' + racer.bill.toLocaleString('en-GB')
     : '-', cls);
@@ -525,8 +526,8 @@ function addPodiumStep(menu: Menu, pod: HTMLElement, flow: ResultsFlow, racer: R
 export function showResults(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
   menu.root.className = '';
   const racers = flow.results;
-  // (a solo highway run with a finish: no podium for one)
-  if (racers.length < 2) return showResultsTable(menu, flow, act);
+  // (a solo highway run with a finish: no podium for one; nor when nobody has a place)
+  if (racers.length < 2 || !racers[0].pos) return showResultsTable(menu, flow, act);
   const panel = addPane(menu, false);
   addElement(panel, 'h2', 'RESULTS');
   addElement(panel, 'div', act.name, 'sub');

@@ -199,6 +199,8 @@ function noteNewFlag(state: HudState, flow: HudFlow, now: number) {
  */
 function highwayFlag(flow: HudFlow, place?: number): string {
   const solo = flow.entries.length < 2;
+  // (a run the police ended has no place: ai/hwFlow.ts endRace)
+  if (flow.endWhy === 'busted' && !place) return 'BUSTED';
   if (flow.endWhy === 'finish') return solo ? 'FINISH' : place === 1 ? 'YOU WIN!' : 'P' + place
     + ' — FINISH';
   if (flow.endWhy === 'time') return solo ? 'TIME UP' : place === 1 ? 'TIME UP — YOU WIN!' : 'P'
