@@ -84,11 +84,16 @@ for (const id of ids) {
     return cones;
   }, id);
   let sheet = '';
-  for (let n = 0; n < 240 && !/TICKED|PASSED|NOT YET|FAILED/.test(sheet); n++) {
+  for (let n = 0; n < 160 && !/TICKED|PASSED|NOT YET|FAILED/.test(sheet); n++) {
     await page.waitForTimeout(500);
     sheet = await page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 200));
   }
-  console.log(id, 'cones standing at start', left, '|', sheet);
+  const state = await page.evaluate(async () => {
+    const st = await import('/src/game/state.ts'), eng = await import('/src/missions/engine.ts'), car = window.__game.car;
+    return JSON.stringify({ clock: +eng.missionSeconds().toFixed(1), guide: !!st.shared.guide.active, pending: st.shared.rulesPending || null,
+      at: [+car.x.toFixed(0), +car.y.toFixed(0)], speed: +Math.hypot(car.vx, car.vy).toFixed(1), menu: (document.querySelector('#menu')?.innerText || '').slice(0, 80) });
+  });
+  console.log(id, 'cones standing at start', left, '|', sheet, '|', state);
 }
 console.log('page errors:', errors.length);
 await browser.close(); server.stop(); process.exit(0);
