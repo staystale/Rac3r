@@ -38,7 +38,7 @@ async function tap(page, words, wait = 900) {
 }
 
 const shots = {};
-for (const style of [1, 3]) {
+for (const style of [2, 1]) {
   const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
   await context.addInitScript((arg) => {
     localStorage.setItem('carsim.story.v1', JSON.stringify({ v: 1, backedOut: true, save: arg }));
@@ -52,7 +52,7 @@ for (const style of [1, 3]) {
   await tap(page, 'STORY', 800);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(3500);
-  const name = style === 1 ? 'A' : 'C';
+  const name = style === 2 ? 'A' : 'C';
   await page.screenshot({ path: OUT + 'ribbon-' + name + '-home.png' });
   await tap(page, 'EVENTS');
   await page.evaluate(() => document.querySelector('#menu .pane, #menu').scrollTo?.(0, 0));

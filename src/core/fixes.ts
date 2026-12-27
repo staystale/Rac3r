@@ -579,8 +579,8 @@ export const FIX = {
   // ?newevents=1 (needs ?storyevents=1; owner 12-27): a blue NEW ribbon on every unlocked event
   // never opened (and "2 NEW" on its type's row, the total on EVENTS), and one card back at the
   // home that says what has unlocked since (events, a licence, a home, the ARDS test, street race
-  // classes) with confetti (story/newevents.ts, menu/newribbon.ts, menu/unlockcard.ts). While the
-  // ribbon's look is chosen, ?newevents=1|2|3 picks the style (diagonal, notched tab, rosette)
+  // classes) with confetti (story/newevents.ts, menu/newribbon.ts, menu/unlockcard.ts). The
+  // owner may yet name the diagonal sash, ?newevents=2 shows it in place of the rosette
   newevents: atLoad('storyevents') ? numberAtLoad('newevents') : 0,
   // ?evlaps=N (TEST ONLY, with ?storyevents=1): every championship circuit round runs N laps
   // (1-10) instead of its length-based laps, so a play test takes minutes; 0 or off: the laps

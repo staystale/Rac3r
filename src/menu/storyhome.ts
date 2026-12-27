@@ -8,6 +8,7 @@ import { showGarage } from './garage.ts';
 import { FIX } from '../core/fixes.ts';
 import { showBank } from './storybank.ts';
 import { showMilestone } from './milestonecard.ts';
+import { showUnlocks } from './unlockcard.ts';
 import { showCareerOver, showRepWarning } from './repcards.ts';
 import { isCareerOver } from '../story/repfloor.ts';
 import { fallAway, holdAway, rockIn } from './fly.ts';
@@ -111,8 +112,12 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
   });
 }
 
-/** The news of the career over the screen now shown: a milestone, a rep below 0. */
+/**
+ * The news of the career over the screen now shown: what has unlocked (with a career step in the
+ * same card), else a milestone; a rep below 0 after them, never on top of the unlock card.
+ */
 function tellNews(menu: Menu): void {
+  if (FIX.newevents && showUnlocks(menu, ways(menu))) return;
   showMilestone(menu);
   showRepWarning(menu);
 }
