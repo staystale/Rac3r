@@ -10,6 +10,7 @@ import { addButton, addElement } from './widgets.ts';
 import { addSymbol, weatherSymbolOf } from './symbols.ts';
 import type { SymbolName } from './symbols.ts';
 import { MENU_COL } from './palette.ts';
+import type { LimitNotes } from './limitwords.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { addFact } from './storyhwrun.ts';
 import { storyDress } from './storycars.ts';
@@ -129,9 +130,11 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
  * @param car the car you would drive, if any
  * @param words 'FITS' or the reason it does not
  * @param isTyreShown the set on the car is told here (else MORE INFO tells it with the rack)
+ * @param tip a line under the red one (?clearlimits: the car that fits, or the level to take
+ * it down to)
  */
 export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefined,
-  words: string, isTyreShown = true): void {
+  words: string, isTyreShown = true, tip?: LimitNotes['tip']): void {
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px;padding-bottom:'
     + (isCompactMenu() ? 0 : 4) + 'px';
@@ -146,6 +149,7 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
   addSymbol(row, isFit ? 'tick' : 'cross', 3);
   if (isFit) return;
   addElement(box, 'div', words).style.cssText = `font-size:14px;color:${MENU_COL.bad}`;
+  if (tip) addElement(box, 'div', tip.words).style.cssText = `font-size:14px;color:${tip.colour}`;
 }
 
 /**
@@ -187,6 +191,8 @@ export interface FactsInfo {
   old: EventRecord | undefined;
   /** MORE INFO is open (it tells the set on the car beside the rack) */
   isMore?: boolean;
+  /** ?clearlimits: the line under the red one */
+  tip?: LimitNotes['tip'];
 }
 
 /**
@@ -201,7 +207,8 @@ export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): vo
   const box = addElement(panel, 'div', '', 'picker');
   // (a short wide screen: the rows close up so the whole box stays in the pane)
   if (isCompactMenu()) box.style.cssText += ';gap:2px;padding:4px 8px;margin:0';
-  addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length));
+  addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length),
+    info.tip);
   if (standing) addFact(box, 'STANDING', standing);
   const money = cardMoneyOf(save, event);
   addFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));

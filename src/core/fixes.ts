@@ -600,6 +600,12 @@ export const FIX = {
   // a car whose ENGINE or BODY is above its event's limit (story/events.ts limitOf) does not fit it
   // (TOO FAST FOR THIS ONE); off, only the class decides
   eventlimit: atLoad('eventlimit') && atLoad('storyevents'),
+  // ?clearlimits=1 (needs ?clearcards and ?eventlimit): MORE INFO draws the car's ENGINE and BODY
+  // blocks (allowed, blocked, how many more), the card's red line says which stat is too high and
+  // names the car of yours that fits, the strongest fitting car is the one offered, and the garage
+  // warns for the last event card opened (story/carlimits.ts)
+  clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
+    && numberAtLoad('clearcards') > 0,
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),

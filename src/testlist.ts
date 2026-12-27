@@ -55,6 +55,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'It also shows behind / level / ahead of the rivals.',
     wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
       + 'differs from the old card.' },
+  { id: 'clearlimits', added: '2026-12-27', name: 'Clear limits per car (?clearlimits=1)',
+    where: 'Story link + &storyevents=1&clearcards=1&eventlimit=1&clearlimits=1: EVENTS, a '
+      + 'championship, MORE INFO; then GARAGE, UPGRADE a part',
+    try: 'MORE INFO shows ENGINE and BODY as ten blocks: yours coloured, allowed levels outlined '
+      + 'gold, blocked ones crossed, and 1 MORE ALLOWED / AT THE LIMIT / TAKE IT DOWN TO n. A car '
+      + 'over the limit says ENGINE TOO HIGH: 7, MAX 5 and YOUR X FITS when another car does. '
+      + 'The car offered is the strongest that fits. Upgrading past the limit of the last event '
+      + 'you looked at asks HANG ON first.',
+    wrong: 'A level said to be allowed that is not, a car offered that does not fit, words cut '
+      + 'off or said twice, START off screen, a question asked twice for one upgrade.' },
   { id: 'damagelook', added: '2026-12-26', name: 'A damaged car looks damaged in Story',
     where: 'Story link + &damagelook=1: HOME, GARAGE, PAINT, STICKERS, between rounds',
     try: 'Wreck a car with too little money and ACCEPT. At home and in the garage it shows that '
