@@ -18,6 +18,7 @@ import { guardStages } from './render/framesafe.ts';
 import type { Settings } from "./core/settings.ts";
 import { landingHelpers } from "./render/landing.ts";
 import { flyViewHelpers } from './render/flyview.ts';
+import { drawFlyVeil } from './render/flyveil.ts';
 import { COL } from "./world/colours.ts";
 import { createCarSprite } from "./render/carsprite.ts";
 import { createCarDamage } from "./render/cardamage.ts";
@@ -240,6 +241,7 @@ function drawWorldLayers(ctx: RenderCtx, game: RenderGame, lock: ViewLock, wallT
     ctx.gpu.drawField(ctx.gpuCamera);
     ctx.gpu.drawShade(ctx.gpuCamera);
   }
+  drawFlyVeil(ctx);
   // (zoomed out in the fly-in: the still layers from one picture; the arrows pulse
   // and the marks stay live, over it)
   const isPictured = ctx.flyLayers.under(game);

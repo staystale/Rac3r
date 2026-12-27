@@ -41,9 +41,9 @@ import { createTraffic } from './traffic.ts';
 import { TUNE } from './vehicle.ts';
 import { initWorld, buildLevel } from "./world/load.ts";
 import {
-  setWetness, setRain,
+  setWetness, setRain, WEATHER,
 } from "./world/weather.ts";
-import { setDarkness } from "./world/daylight.ts";
+import { setDarkness, DAYLIGHT } from "./world/daylight.ts";
 import { CLOCK, startClock } from "./world/clock.ts";
 import { LEVEL } from "./world/state.ts";
 
@@ -277,6 +277,9 @@ window.__game.paintThumbsNow = paintThumbsNow;   // (tools/thumbs.mjs)
 shared.renderer.setHudKeepout((width: number, height: number) =>
   shared.hud.keepout(game as unknown as HudGame, width, height));
 Object.defineProperty(window.__game, 'level', { get: () => LEVEL });
+// (the tools read the sky: tools/scratch/_flyfieldsshots.mjs weather)
+window.__game.weather = WEATHER;
+window.__game.daylight = DAYLIGHT;
 window.__game.renderer = shared.renderer;
 window.__game.input = shared.input;
 window.__game.setTyreHud = (enabled: boolean) => shared.hud.setTyreHud(enabled);
