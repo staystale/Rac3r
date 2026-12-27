@@ -181,6 +181,6 @@ export function flyViewHelpers(ctx: FlyViewCtx, drawFrame: (game: RenderGame) =>
 export const FLY_VIEW_STATS = { phase: '', way: 0, metres: 0, x: 0, y: 0, ppm: 0, isCovered: false,
   trips: 0, dropped: 0, stripMs: 0, stripsPainted: 0, sheetMs: 0, waits: 0, slowed: 0, lateLooks: 0,
   mostStripMb: 0, mostSheetMb: 0, sideSlackM: 0, denseMb: 0, denseDraws: 0, denseMissed: 0,
-  denseSkipped: 0 };
+  denseSkipped: 0, veil: 0 };
 
 export type FlyView = ReturnType<typeof flyViewHelpers>;

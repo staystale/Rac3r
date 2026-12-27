@@ -268,6 +268,12 @@ async function film(page) {
 function fadeFrames(shots) {
   const landing = shots.filter((shot) => shot.phase === 'landing' && shot.zoom >= 0.26);
   if (!landing.length) return [];
+  // (the veil's own value when there is one: the frames nearest 1, .8 .. 0 of it)
+  const veiled = landing.filter((shot) => shot.veil > 0);
+  if (veiled.length > 5) {
+    return [1, 0.8, 0.6, 0.4, 0.2, 0.02].map((want) => veiled.reduce((best, shot) =>
+      (Math.abs(shot.veil - want) < Math.abs(best.veil - want) ? shot : best)));
+  }
   return Array.from({ length: 6 }, (unused, at) =>
     landing[Math.min(landing.length - 1, Math.round(at * (landing.length - 1) / 5))]);
 }

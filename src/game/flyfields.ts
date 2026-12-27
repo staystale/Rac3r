@@ -525,6 +525,7 @@ function stepLanding(one: Trip): void {
     Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow() * VEIL_TOP_SHARE));
   const sheet = one.path.ground(look);
   const veil = one.path.dense.wasUsed() ? veilAt(one, zoom) : 0;
+  shared.renderer.flyView.stats.veil = veil;
   if (share >= 1 && veil > 0 && one.tapMs < 0) {
     document.addEventListener('pointerdown', noteTailTap, { capture: true, once: true });
   }
