@@ -103,9 +103,17 @@ function rankChecks() {
           / Math.max(1, worn.length); row.n++;
       }
       const parts = ['paint', 'trim', 'third'].map((part) => livery[part]);
-      if (rank === 'EXPERT' && ![RIM_FINISH.gold, RIM_FINISH.chrome].includes(livery.trim)) {
+      if (rank === 'EXPERT' && livery.trim !== RIM_FINISH.gold) {
         bad.colours.add('expert second ' + livery.trim);
       }
+      // (gold is the experts' alone)
+      if (rank !== 'EXPERT' && [...parts, livery.rims].includes(RIM_FINISH.gold)) {
+        bad.colours.add(rank + ' wears gold');
+      }
+      if (rank === 'EXPERT' && livery.rims !== RIM_FINISH.gold) bad.colours.add('expert rims');
+      if (rank === 'PRO' && livery.stickers.boot) bad.big.add('pro boot');
+      if (rank === 'VETERAN' && !['bonnet', 'boot', 'doorL', 'doorR'].every((spot) =>
+        livery.stickers[spot])) bad.big.add('veteran spots');
       if (['PRO', 'VETERAN', 'EXPERT'].includes(rank) && Math.min(
         colourDistance(parts[0], parts[1]), colourDistance(parts[0], parts[2]),
         colourDistance(parts[1], parts[2])) < CLOSE_SHADES) bad.colours.add(rank + ' ' + parts);
@@ -127,9 +135,10 @@ function rankChecks() {
   check('the same each time', !bad.same.size, [...bad.same].slice(0, 4).join(', '));
   check('the rank sets how many sponsors, the same at every scene incl. the road',
     !bad.many.size && !bad.scene.size, [...bad.many, ...bad.scene].slice(0, 5).join('; '));
-  check('the rank sets how big (nothing above its size; veteran big, expert top)',
+  check('the rank sets how big (nothing above its size; veteran big and always bonnet, boot, '
+    + 'both doors; pro never the boot; expert top)',
     !bad.big.size, [...bad.big].slice(0, 4).join('; '));
-  check('colours: expert second colour gold or chrome, pro and up well apart, two-colour ranks two',
+  check('colours: expert second colour gold and only experts wear gold, pro and up well apart, two-colour ranks two',
     !bad.colours.size, [...bad.colours].slice(0, 4).join('; '));
   const rows = RANKS.map((rank) => mean[rank]);
   console.log('     sponsors a car / mean size by rank: ' + RANKS.map((rank, i) => rank + ' '

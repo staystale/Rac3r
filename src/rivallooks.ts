@@ -269,14 +269,16 @@ export function liveriesOf(rivals: Rival[], yours: string): RivalLivery[] {
 // the bodies of a street car by rank: the paint shop's unusual colours (a street car is a
 // one-off), against a race car's team colours
 const UNUSUAL = [LIME, PINK, PURPLE, CYAN, ORANGE, AMBER, BLUE, GREEN];
-// an expert's bodies: the ones gold or chrome shows against
-const EXPERT_BODIES = [BLACK, NAVY, RED, PURPLE, GREEN, BLUE, WHITE];
-// an expert's accent, in the order tried: the paint shop's gold, then chrome
-const ACCENTS = [RIM_FINISH.gold, RIM_FINISH.chrome];
-// the rims of each rank ('' = the car's own): better as the rank climbs, gold and chrome at the top
+// an expert's bodies: dark or strong ones, and white, that gold shows against
+const EXPERT_BODIES = [BLACK, NAVY, MAROON, FOREST, RED, WHITE];
+// gold is the experts' alone: no other rank wears it (yellow and amber are fine)
+const GOLD = RIM_FINISH.gold;
+// an expert's contrast colour, in the order tried
+const CONTRASTS = [BLACK, NAVY, RED, WHITE, SILVER];
+// the rims of each rank ('' = the car's own): better as the rank climbs, gold at the top
 const RIMS_OF_RANK: Record<Rank, readonly string[]> = { ROOKIE: [''], AMATEUR: ['', BLACK, WHITE],
   'SEMI-PRO': [SILVER, WHITE, BLACK], PRO: [RIM_FINISH.chrome, WHITE],
-  VETERAN: [RIM_FINISH.gold, RIM_FINISH.chrome], EXPERT: [RIM_FINISH.gold, RIM_FINISH.chrome] };
+  VETERAN: [RIM_FINISH.chrome], EXPERT: [GOLD] };
 
 /**
  * The body colours a rank's cars pick from first.
@@ -300,8 +302,10 @@ const DEAL_OF_RANK: Record<Rank, RankDeal> = {
   AMATEUR: { counts: [1, 2], spots: [['bonnet'], DOORS], tiers: [LOCAL, LOCAL] },
   'SEMI-PRO': { counts: [2, 3], spots: [['bonnet'], DOORS, ['boot']],
     tiers: [NATIONAL, LOCAL_NATIONAL, LOCAL] },
-  PRO: { counts: [3, 3, 4], spots: FULL, tiers: [BIG, NATIONAL, NATIONAL, NATIONAL] },
-  VETERAN: { counts: [4, 5, 5], spots: EACH, tiers: [BIG, BIG, NATIONAL, NATIONAL, NATIONAL] },
+  // (a pro never wears the boot: a veteran always does)
+  PRO: { counts: [3, 3, 4], spots: [['bonnet'], ['doorL'], ['doorR'], ['windscreen']],
+    tiers: [BIG, NATIONAL, NATIONAL, NATIONAL] },
+  VETERAN: { counts: [4, 5], spots: EACH, tiers: [BIG, BIG, NATIONAL, NATIONAL, NATIONAL] },
   EXPERT: { counts: [5], spots: EACH, tiers: [TOP_ONLY, TOP, NATIONAL, NATIONAL, NATIONAL] },
 };
 // the trades a scene's brands lean to (a nudge: where none of them is of the rank's size, any is)
@@ -362,11 +366,10 @@ RivalLivery {
   const pair = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
   let [trim, third] = pair;
   if (rank === 'EXPERT') {
-    // (an expert's big second colour is gold, so it reads at a glance, chrome where gold
-    // clashes; the third, the contrast: the scheme's own colours, else white or black)
-    trim = ACCENTS.find((each) => apart(each, body)) ?? ACCENTS[0];
-    third = [pair[0], pair[1], WHITE, BLACK].find((each) => apart(each, body)
-      && apart(each, trim)) ?? pair[1];
+    // (an expert's big second colour is gold, so it reads at a glance, on a body gold shows
+    // against; the third, a contrast to both)
+    trim = GOLD;
+    third = CONTRASTS.find((each) => apart(each, body) && apart(each, trim)) ?? pair[1];
   }
   const worn = rankSponsorsOf(name, rank, scene), stickers: CarStickers = {};
   for (const { id } of spotsOnCar(carId)) if (worn[id]) stickers[id] = worn[id];

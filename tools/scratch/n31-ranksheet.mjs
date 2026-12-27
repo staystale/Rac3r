@@ -55,7 +55,7 @@ async function sheet() {
       ctx.fillText(row.rank, mid, 26);
       ctx.fillStyle = '#c8ccd4'; ctx.font = '13px sans-serif';
       const worn = Object.keys(S.stickersInLooks(row.cells[0].spec.stickers)).length;
-      ctx.fillText(worn + ' stickers', mid, 46);
+      ctx.fillText(worn === 1 ? '1 sticker' : worn ? worn + ' stickers' : 'no stickers', mid, 46);
       let top = 64;
       row.cells.forEach((cell, ci) => {
         const pic = pics[ri][ci], tall = pic.width * zoom, wide = pic.height * zoom;
@@ -85,7 +85,7 @@ async function shoot(name) {
 
 /** A real circuit round as eventcard.ts startRound launches it, then a street race start. */
 async function grids() {
-  const ids = (process.env.EVENT ?? 'hot-hatch-trophy').split(';');
+  const ids = (process.env.EVENT ?? 'hot-hatch-trophy').split(';').filter(Boolean);
   for (const id of ids) await circuitShot(id);
   await streetShot();
 }
