@@ -19,7 +19,7 @@ import { pounds } from './storystrip.ts';
 import { addEventTrophy } from './trophy.ts';
 import { RAIN_TINT } from '../render/rain.ts';
 import { FIX } from '../core/fixes.ts';
-import { ROSTER, tyreOf } from '../cars.ts';
+import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { roundForecasts } from './forecastrows.ts';
 import { tyreWarningOf } from './tyrewarn.ts';
@@ -71,6 +71,17 @@ export const setWords = (set: TyreSet): string => tyreOf(set.tyre).name.toUpperC
   + Math.round(meanWear(set) * 100) + '% WORN';
 
 /**
+ * The rack sets that fit a car, newest first.
+ * @param save the save
+ * @param car the car
+ * @returns the sets
+ */
+export function fittingRack(save: StorySave, car: OwnedCar): TyreSet[] {
+  const row = ROSTER.find((each) => each.id === car.carId);
+  return (save.rack ?? []).filter((set) => !!row && tyreFits(tyreOf(set.tyre), row)).reverse();
+}
+
+/**
  * The rounds, a row each: R1, the weather symbol, the track and the chance of that weather (a
  * round done shows your place instead); the next round outlined. Every event reads the same, the
  * track named on every row even when they all share it.
@@ -108,9 +119,10 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
  * @param box the facts box
  * @param car the car you would drive, if any
  * @param words 'FITS' or the reason it does not
+ * @param isTyreShown the set on the car is told here (else MORE INFO tells it with the rack)
  */
 export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefined,
-  words: string): void {
+  words: string, isTyreShown = true): void {
   const row = addElement(box, 'div', '');
   row.style.cssText = 'display:flex;align-items:center;gap:12px;padding-bottom:4px';
   if (car) row.appendChild(carCanvas(menu, car));
@@ -119,7 +131,7 @@ export function addCarLine(menu: Menu, box: HTMLElement, car: OwnedCar | undefin
   text.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
   addElement(text, 'div', car ? (model ? model.name : car.carId) : 'NO CAR')
     .style.cssText = 'font-size:15px;line-height:1.3';
-  if (car) addElement(text, 'div', setWords(setOnCar(car)), 'sub');
+  if (car && isTyreShown) addElement(text, 'div', setWords(setOnCar(car)), 'sub');
   const isFit = words === 'FITS';
   addSymbol(row, isFit ? 'tick' : 'cross', 3);
   if (isFit) return;
@@ -162,6 +174,8 @@ export interface FactsInfo {
   standing: string;
   /** the event's record so far (none: never entered) */
   old: EventRecord | undefined;
+  /** MORE INFO is open (it tells the set on the car beside the rack) */
+  isMore?: boolean;
 }
 
 /**
@@ -174,7 +188,7 @@ export interface FactsInfo {
 export function addFactsBox(menu: Menu, panel: HTMLElement, info: FactsInfo): void {
   const { save, event, car, standing } = info;
   const box = addElement(panel, 'div', '', 'picker');
-  addCarLine(menu, box, car, info.words);
+  addCarLine(menu, box, car, info.words, !(info.isMore && car && fittingRack(save, car).length));
   if (standing) addFact(box, 'STANDING', standing);
   const money = cardMoneyOf(save, event);
   addFact(box, 'ENTRY', money.paid ? 'PAID' : pounds(money.fee));

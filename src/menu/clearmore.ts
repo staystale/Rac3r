@@ -4,14 +4,13 @@
 // garage's pips, how your car sits against the event's limit and the rivals' usual level. The rules
 // come from story/events.ts (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
 import { addElement } from './widgets.ts';
-import { venueTitle, setWords } from './clearcards.ts';
+import { fittingRack, setWords, venueTitle } from './clearcards.ts';
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
 import { PIP_COLOURS } from './statsections.ts';
 import { pounds } from './storystrip.ts';
 import { fmtTime } from '../hud/widgets.ts';
 import { FIX } from '../core/fixes.ts';
-import { ROSTER, tyreFits, tyreOf } from '../cars.ts';
 import { classLabel, racingClassOf } from '../carclass.ts';
 import { LEVEL_MAX } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
@@ -20,6 +19,7 @@ import { bracketWords, limitOf, mixWords, OVER_LIMIT_WORDS, specOf } from '../st
 import { cardMoneyOf } from '../story/eventrun.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
+import { setOnCar } from '../story/tyrebuy.ts';
 import type { OwnedCar, StorySave } from '../story/save.ts';
 
 // the pips' dull gold for room left to upgrade, and the dark of a level past the limit
@@ -167,19 +167,19 @@ function addLapRows(box: HTMLElement, event: StoryEvent, laps: number[]): void {
 }
 
 /**
- * ON YOUR RACK: the sets that fit your car, newest first, the name and the wear, at most
- * RACK_LINES then how many more.
+ * The set on the car (gold, first) and the sets on your rack that fit it, newest first, the name
+ * and the wear, at most RACK_LINES then how many more.
  * @param panel the pane
  * @param save the save
  * @param car your car
  */
 function addRackRows(panel: HTMLElement, save: StorySave, car: OwnedCar): void {
-  const row = ROSTER.find((each) => each.id === car.carId);
-  const sets = (save.rack ?? []).filter((set) => !!row && tyreFits(tyreOf(set.tyre), row))
-    .reverse();
+  const sets = fittingRack(save, car);
   if (!sets.length) return;
   const box = addElement(panel, 'div', '', 'picker');
-  addElement(box, 'div', 'ON YOUR RACK', 'sub');
+  addElement(box, 'div', 'ON THE CAR AND ON YOUR RACK', 'sub');
+  const own = setWords(setOnCar(car)).split(' · ');
+  addFact(box, own[0], own[1]).style.color = MENU_COL.gold;
   sets.slice(0, RACK_LINES).forEach((set) => {
     const words = setWords(set).split(' · ');
     addFact(box, words[0], words[1]);
@@ -218,8 +218,6 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
     if (time) addFact(facts, 'BEST TIME R' + (index + 1), fmtTime(time / 1000));
   });
   if (shown.places.length) addFact(facts, 'LEADER', leaderPoints(info) + ' PTS');
-  addElement(box, 'div', 'THE FEE IS PAID ONCE A SERIES · REPAIRS ARE SETTLED WHEN YOU ACCEPT A '
-    + 'ROUND', 'sub');
   if (car) addRackRows(box, save, car);
 }
 

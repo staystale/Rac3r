@@ -72,7 +72,10 @@ console.log('CASES', CASES.map((item) => item.tag + ':' + item.event.id + ':' + 
 const GROUP = { trackday: 'TRACK DAY', grass: 'GRASS TRACK', stock: 'STOCK CARS', hill: 'HILL CLIMBS',
   rally: 'RALLIES', rx: 'RALLYCROSS', folk: 'FOLK RACE', circuit: 'CIRCUIT RACING',
   drift: 'PARKING · DRIFT' };
-const SIZES = [['390x660', 390, 660], ['390x844', 390, 844], ['844x390', 844, 390]];
+const ALL_SIZES = [['390x660', 390, 660], ['390x844', 390, 844], ['844x390', 844, 390]];
+// (SIZE=390x660 keeps one size; WIDE=d adds 844x390 for the case with that letter)
+const sizesOf = (item) => ALL_SIZES.filter(([label]) => !process.env.SIZE || label === process.env.SIZE
+  || (label === '844x390' && item.tag[0] === process.env.WIDE));
 const LINK = LINK_SWITCHES.map((name) => '&' + name + '=1').join('')
   + '&menu=1&loadscreen=0&guide=0&noaudio=1' + extraQuery();
 const errors = [];
@@ -247,7 +250,7 @@ async function record(name, isScrolled = false) {
 
 /** Fits another set from the card and starts: the card, the race and the save must say it. */
 async function tyreTest() {
-  const item = { ...CASES[0], rack: 3, dress: true };
+  const item = { event: BASE, carId, levels: stock, rack: 3, dress: true };
   await openCard(item, 390, 660);
   const line = () => page.evaluate(() => [...document.querySelectorAll('#menu .sub')]
     .map((el) => el.innerText).filter((text) => /WORN/.test(text)).join(' | '));
@@ -279,7 +282,7 @@ async function tyreTest() {
 }
 
 for (const item of CASES) {
-  for (const [label, width, height] of SIZES) {
+  for (const [label, width, height] of sizesOf(item)) {
     await openCard(item, width, height);
     await page.waitForTimeout(600);
     await record(TAG + '-' + item.tag + '-' + label);
