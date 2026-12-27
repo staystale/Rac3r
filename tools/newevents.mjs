@@ -131,25 +131,38 @@ check('a new career after CAREER OVER: clean lists, the licences carried are not
   && !N.takeUnlocks(restart).some((each) => each.kind === 'licence'));
 
 // the words of the card
-const some4 = open(rib).slice(0, 4).map((each) => ({ key: 'event:' + each.id, kind: 'event',
+const asEvents = (list) => list.map((each) => ({ key: 'event:' + each.id, kind: 'event',
   name: each.name }));
+const some4 = asEvents(open(rib).slice(0, 4));
 const one = N.wordsOfUnlocks(some4.slice(0, 1), null), many = N.wordsOfUnlocks(some4, null);
-const lots = N.wordsOfUnlocks(open(rib).map((each) => ({ key: each.id, kind: 'event',
-  name: each.name })), null);
+const lots = N.wordsOfUnlocks(asEvents(open(rib)), null);
 check('one event: NEW EVENT!, its name, the small confetti', one.title === 'NEW EVENT!'
   && one.lines.length === 1 && one.size === 'small');
 check('several: N NEW EVENTS!, names only, the middle confetti', many.title === '4 NEW EVENTS!'
   && many.lines.length === 4 && many.size === 'middle');
-check('many: the first few then +N MORE', lots.lines.length === 5 && /^\+\d+ MORE$/.test(
-  lots.lines[4]));
-const licence = N.wordsOfUnlocks([{ key: 'licence:ards', kind: 'licence',
-  name: 'ARDS RACE LICENCE' }], null);
+check('many: at most six lines, the last "+N MORE"', lots.lines.length === 6 && /^\+\d+ MORE$/.test(
+  lots.lines[5]) && lots.title === open(rib).length + ' NEW EVENTS!');
+const ards = { key: 'licence:ards', kind: 'licence', name: 'ARDS RACE LICENCE' };
+const alone = N.wordsOfUnlocks([{ key: 'licence:advanced', kind: 'licence',
+  name: 'ADVANCED LICENCE' }], null);
+const withEvents = N.wordsOfUnlocks([ards, ...some4], null);
+check('a licence once, by its name, with what it gives when it opened nothing', alone.title
+  === 'ADVANCED LICENCE!' && alone.lines.length === 1 && /REP/.test(alone.lines[0])
+  && alone.size === 'big');
+check('a licence that opened events: its name, then the events\' names', withEvents.title
+  === 'ARDS RACE LICENCE!' && withEvents.lines[0] === some4[0].name && withEvents.size === 'big');
+const flood = N.wordsOfUnlocks([...asEvents(open(rib)), { key: 'lessons:advanced', kind: 'lessons',
+  name: 'ADVANCED LESSONS' }], null);
+check('events lead and the rest has its own line, no THINGS', flood.title.endsWith('NEW EVENTS!')
+  && flood.lines.includes('+ ADVANCED LESSONS') && !flood.title.includes('THINGS')
+  && flood.lines.length <= 6);
+const both = N.wordsOfUnlocks(some4, { title: 'WELCOME TO THE NEXT STEP', lines: ['ROOKIE', 'GRID'] });
+check('a step in the same moment: one card, five lines at most, its first line, the count',
+  both.title === 'WELCOME TO THE NEXT STEP' && both.lines.length <= 5 && both.lines[0] === 'ROOKIE'
+  && both.lines[1] === '4 NEW EVENTS' && !both.lines.includes('GRID') && both.size === 'big');
 const home = N.wordsOfUnlocks([{ key: 'home:flat', kind: 'home', name: 'FLAT' }], null);
-check('a licence and a home: the big confetti, their own headline', licence.size === 'big'
-  && licence.title === 'NEW LICENCE!' && home.title === 'NEW HOME!' && home.size === 'big');
-const both = N.wordsOfUnlocks(some4, { title: 'WELCOME TO THE NEXT STEP', lines: ['A', 'B'] });
-check('a step in the same moment: one card with both', both.title === 'WELCOME TO THE NEXT STEP'
-  && both.lines.includes('NEW:') && both.size === 'big');
+check('homes are not told yet (a constant), the words are ready', home.title === 'NEW HOME!'
+  && !N.unlocksOf({ ...rib, rep: 1000 }).some((each) => each.kind === 'home'));
 
 // the switch off, in a child process
 const off = JSON.parse(spawnSync(process.execPath, [SELF, 'off'], { encoding: 'utf8',

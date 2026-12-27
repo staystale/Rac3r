@@ -1,5 +1,5 @@
-// _n28unlock.mjs - pictures of the unlock card (?newevents): several events (+MORE), a licence, a
-// home, a career step with a home, the first-run flood, and one event (the card opened directly,
+// _n28unlock.mjs - pictures of the unlock card (?newevents): several events (+MORE), licences, a
+// a career step with a home, the first-run flood, and one event (the card opened directly,
 // as no rep step opens a single event); SHOW ME is pressed on the first. Both sizes.
 // CHECK_PORT=8191 PICS=dir node tools/scratch/_n28unlock.mjs
 import { mkdirSync } from 'node:fs';
@@ -21,8 +21,7 @@ const saveOf = (rep, licences, told) => ({ v: 1, diff: 'game', money: 3000, rep,
 const CASES = {
   events6: saveOf(50, ['driving'], { rep: 5, licences: ['driving'] }),
   licence: saveOf(50, ['driving', 'advanced'], { rep: 50, licences: ['driving'] }),
-  home: saveOf(1000, ['driving', 'ards', 'advanced'], { rep: 995, licences: ['driving', 'ards',
-    'advanced'] }),
+  ards: saveOf(125, ['driving', 'ards'], { rep: 100, licences: ['driving'] }),
   step: saveOf(700, ['driving', 'ards', 'advanced'], { rep: 600, licences: ['driving', 'ards',
     'advanced'] }),
   flood: saveOf(5, ['driving'], { rep: 0, licences: ['driving'] }),

@@ -11,8 +11,8 @@ import { CAR_CLASSES, classLabel } from '../carclass.ts';
 import { EVENTS, lockReasonOf } from './events.ts';
 import { classRepOf, gateRepOf, isClassOpen } from './eventladder.ts';
 import { HOMES } from './homes.ts';
-import { ardsLockedReason } from './ards.ts';
-import { advancedLockedReason } from './advanced.ts';
+import { ARDS_REP_BONUS, ardsLockedReason } from './ards.ts';
+import { ADVANCED_REP_BONUS, advancedLockedReason } from './advanced.ts';
 import { balanceRep } from './repfloor.ts';
 import { FIRST_RUN_ID } from './highwayrun.ts';
 import type { StoryEvent } from './events.ts';
@@ -28,6 +28,9 @@ export interface Unlock { key: string; kind: UnlockKind; name: string }
 const LICENCE_NAMES: Record<string, string> = { driving: 'DRIVING LICENCE',
   advanced: 'ADVANCED LICENCE', ards: 'ARDS RACE LICENCE' };
 const OPENED_MAX = 200;
+// a new home is told only once moving house exists (the HOMES screen does nothing yet): when this
+// is true a home is an unlock like any other
+const HOMES_TOLD = false;
 
 /**
  * Whether an event is unlocked by the licences and the rep (a car in the garage is no part of it).
@@ -63,7 +66,7 @@ export function unlocksOf(save: StorySave): Unlock[] {
   const out: Unlock[] = save.licences.map((each) => ({ key: 'licence:' + each, kind: 'licence',
     name: LICENCE_NAMES[each] ?? each.toUpperCase() }));
   const rep = balanceRep(save.rep);
-  for (const home of HOMES.slice(1)) {
+  for (const home of HOMES_TOLD ? HOMES.slice(1) : []) {
     if (rep >= home.rep) out.push({ key: 'home:' + home.id, kind: 'home', name: home.name });
   }
   const isDriver = save.licences.includes('driving');
@@ -157,30 +160,82 @@ export interface UnlockWords {
   goes: 'events' | 'licences' | 'ards' | 'advanced' | 'home';   // where SHOW ME leads
 }
 
-// the names the card gives before "+N MORE", the headline of each kind alone, SHOW ME's place
-const NAMES_SHOWN = 4, NAMES_WITH_STEP = 3;
+// the most lines the card gives under its headline, and the share of them for names
+const LINES_MOST = 6, LINES_WITH_STEP = 5;
+// the headline of a kind that is told alone, and SHOW ME's place by kind (the first found)
 const ONE_TITLE: Record<UnlockKind, string> = { licence: 'NEW LICENCE!', home: 'NEW HOME!',
   test: 'NEW TEST!', lessons: 'NEW LESSONS!', event: 'NEW EVENT!', class: 'NEW STREET RACES!' };
 const GOES: [UnlockKind, UnlockWords['goes']][] = [['event', 'events'], ['licence', 'licences'],
   ['test', 'ards'], ['lessons', 'advanced'], ['home', 'home'], ['class', 'events']];
+// what a licence gives, when it opened nothing to go to
+const LICENCE_GIVES: Record<string, string> = { driving: 'HIGHWAY RUNS, STREET RACES, TRACK DAYS.',
+  ards: 'CIRCUITS, RALLIES, RALLYCROSS. +' + ARDS_REP_BONUS + ' REP.',
+  advanced: 'ADVANCED DRIVING, DONE. +' + ADVANCED_REP_BONUS + ' REP.' };
 
 /**
- * The card for the unlocks, with a career step told at the same moment (one card, not two).
+ * Names for a card's lines: the first few, then "+N MORE".
+ * @param names the names
+ * @param room how many lines they may take
+ * @returns the lines
+ */
+function namesIn(names: string[], room: number): string[] {
+  if (names.length <= room) return names;
+  return [...names.slice(0, room - 1), '+' + (names.length - room + 1) + ' MORE'];
+}
+
+/**
+ * The words of a career step's card: its headline, the first of its lines, and what opened.
+ * @param unlocks what unlocked
+ * @param step the step's title and lines
+ * @returns the headline and lines
+ */
+function stepWords(unlocks: Unlock[], step: { title: string; lines: string[] }):
+Pick<UnlockWords, 'title' | 'lines'> {
+  const events = unlocks.filter((each) => each.kind === 'event');
+  const head = step.lines.slice(0, 1);
+  if (!events.length) return { title: step.title, lines: [...head, ...namesIn(unlocks.map(
+    (each) => each.name), LINES_WITH_STEP - head.length)] };
+  const count = events.length + (events.length === 1 ? ' NEW EVENT' : ' NEW EVENTS');
+  return { title: step.title, lines: [...head, count, ...namesIn(events.map((each) => each.name),
+    LINES_WITH_STEP - head.length - 1)] };
+}
+
+/**
+ * The words when an event group leads: N NEW EVENTS!, their names, the rest on lines of their own.
+ * @param events the events
+ * @param others what else unlocked (not a licence)
+ * @returns the headline and lines
+ */
+function eventWords(events: Unlock[], others: Unlock[]): Pick<UnlockWords, 'title' | 'lines'> {
+  const extra = others.slice(0, 2).map((each) => '+ ' + each.name);
+  return { title: events.length === 1 ? 'NEW EVENT!' : events.length + ' NEW EVENTS!',
+    lines: [...namesIn(events.map((each) => each.name), LINES_MOST - extra.length), ...extra] };
+}
+
+/**
+ * The card for the unlocks, with a career step told at the same moment (one card, not two). A
+ * licence is told once, by its own name, with what it opened or else what it gives.
  * @param unlocks what unlocked (not empty unless a step is given)
  * @param step the step's title and lines (a milestone), or null
- * @returns the headline, the lines (names only, the first few, then "+N MORE"), the confetti size
- * and where SHOW ME goes
+ * @returns the headline, the lines (names only), the confetti size and where SHOW ME goes
  */
 export function wordsOfUnlocks(unlocks: Unlock[], step: { title: string; lines: string[] } | null):
 UnlockWords {
-  const count = unlocks.length, shown = step ? NAMES_WITH_STEP : NAMES_SHOWN;
-  const names = unlocks.slice(0, shown).map((each) => each.name);
-  if (count > shown) names.push('+' + (count - shown) + ' MORE');
-  const isAllEvents = count > 0 && unlocks.every((each) => each.kind === 'event');
-  const title = step ? step.title : count === 1 ? ONE_TITLE[unlocks[0].kind]
-    : count + (isAllEvents ? ' NEW EVENTS!' : ' NEW THINGS!');
-  const isBig = !!step || unlocks.some((each) => each.kind === 'licence' || each.kind === 'home');
   const goes = GOES.find(([kind]) => unlocks.some((each) => each.kind === kind))?.[1] ?? 'events';
-  return { title, lines: [...(step ? [...step.lines, 'NEW:'] : []), ...(count === 1 && !step
-    ? [unlocks[0].name] : names)], size: isBig ? 'big' : count > 1 ? 'middle' : 'small', goes };
+  const licence = unlocks.find((each) => each.kind === 'licence');
+  const events = unlocks.filter((each) => each.kind === 'event');
+  const others = unlocks.filter((each) => each.kind !== 'event' && each.kind !== 'licence');
+  const isBig = !!step || !!licence || unlocks.some((each) => each.kind === 'home');
+  const size = isBig ? 'big' : unlocks.length > 1 ? 'middle' : 'small';
+  if (step) return { ...stepWords(unlocks.filter((each) => each.kind !== 'licence'), step), size,
+    goes };
+  if (licence) {
+    const opened = unlocks.filter((each) => each !== licence);
+    const licenceId = licence.key.slice('licence:'.length);
+    return { title: licence.name + '!', size, goes, lines: opened.length
+      ? namesIn(opened.map((each) => each.name), LINES_MOST) : [LICENCE_GIVES[licenceId] ?? ''] };
+  }
+  if (events.length > others.length) return { ...eventWords(events, others), size, goes };
+  const title = unlocks.length === 1 ? ONE_TITLE[unlocks[0].kind] : ONE_TITLE[others[0].kind];
+  return { title, size, goes, lines: namesIn(unlocks.map((each) => each.name), LINES_MOST) };
 }

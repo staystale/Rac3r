@@ -26,6 +26,27 @@ const CONFETTI: Record<UnlockWords['size'], ConfettiSize> = {
   middle: { pieces: 120, flyMs: 1500, launchMs: 900, fromTop: true, grain: 1.8 },
   big: { pieces: 220, flyMs: 1500, launchMs: 1500, fromTop: true, grain: 1.8 } };
 
+// the headline's size, and how much bigger its figures are drawn: the menu's title face draws
+// 0-9 from a smaller face, so a figure is scaled to stand as tall as the letters on their base line
+const HEADLINE_PX = 26, FIGURE_SCALE = 1.5;
+
+/**
+ * Sets the headline's look: blue, big, its figures as tall as its letters.
+ * @param title the headline's element
+ * @param words its words
+ */
+function styleHeadline(title: HTMLElement, words: string): void {
+  title.style.cssText = 'font-size:' + HEADLINE_PX + 'px;line-height:' + Math.round(HEADLINE_PX
+    * 1.25) + 'px;color:' + MENU_COL.good;
+  title.textContent = '';
+  for (const part of words.split(/(\d+)/).filter((each) => each)) {
+    const piece = document.createElement('span');
+    piece.textContent = part;
+    if (/^\d+$/.test(part)) piece.style.fontSize = (FIGURE_SCALE * 100) + '%';
+    title.appendChild(piece);
+  }
+}
+
 /**
  * Tells what has unlocked, once, over the screen now shown.
  * @param menu the menu context, its screen already shown
@@ -51,8 +72,8 @@ export function showUnlocks(menu: Menu, ways: HomeWays): boolean {
  */
 export function openUnlockCard(menu: Menu, ways: HomeWays, words: UnlockWords): void {
   const { layer, card } = openCard(menu, words.title, words.lines);
-  card.querySelector('h2')?.setAttribute('style', 'font-size:26px;line-height:32px;color:'
-    + MENU_COL.good);
+  const title = card.querySelector('h2');
+  if (title) styleHeadline(title, words.title);
   const goes = {
     events: () => showEvents(menu, ways), licences: () => showLicences(menu, ways),
     ards: () => showLicenceSub(menu, ways, 'ards'),
