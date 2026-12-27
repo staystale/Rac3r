@@ -31,7 +31,7 @@ async function runTry({ leg, who, seed }) {
         openTrack: true, aiCars: 'class', diff: 1, aiTune: openTuneOf(1), aiUp: { steps: one.trafficSteps, ahead: 0, inClass: true } });
     }, leg);
     await page.waitForTimeout(SETTLE_MS);
-    return await page.evaluate(async ([skill, hasRoom, isTen, persona, target]) => {
+    return await page.evaluate(async ([skill, hasRoom, isTen, persona, target, withJolts]) => {
       const game = window.__game, eng = await import('/src/missions/engine.ts');
       const { createAIDriver } = await import('/src/ai/circuit.ts');
       const { aiTraits } = await import('/src/ai/traits.ts');
@@ -81,6 +81,15 @@ async function runTry({ leg, who, seed }) {
       const kinds = [];
       let kind = you._hitKind ?? null;
       Object.defineProperty(you, '_hitKind', { configurable: true, get: () => kind, set: (value) => { kind = value; if (value) kinds.push([frame, String(value.kind ?? value)]); } });
+      // who changed the car's speed by more than 1.2 m/s at a stroke, or its hit count
+      const jolts = [];
+      if (withJolts) for (const key of ['vx', 'vy', 'dmgHits']) {
+        let value = you[key];
+        Object.defineProperty(you, key, { configurable: true, enumerable: true, get: () => value, set: (to) => {
+          if (Math.abs(to - value) > (key === 'dmgHits' ? 0 : 1.2)) jolts.push([frame, key, +(+value).toFixed(2), +(+to).toFixed(2), new Error().stack.split('\n').slice(2, 7).map((row) => row.trim().replace(/https?:\/\/[^/]*/, '')).join(' < ')]);
+          value = to;
+        } });
+      }
       const hot = querySubtrack(sub, -98, -133).trackDist;
       for (; frame < 330 * 60 && !end; frame++) {
         const lapT = game.lap.lapTime;
@@ -102,6 +111,7 @@ async function runTry({ leg, who, seed }) {
           end.at = at0.map((one) => +one.toFixed(1)); end.heading = +you.heading.toFixed(2);
           end.dv = +Math.hypot(you.vx - v0[0], you.vy - v0[1]).toFixed(1); end.off = +past[past.length - 1][0].off.toFixed(1);
           end.things = game.cones.list.filter((one) => Math.hypot(one.x - you.x, one.y - you.y) < 5).map((one) => [one.kind, +(one.x - you.x).toFixed(1), +(one.y - you.y).toFixed(1), one.down ?? 0, one.home ? [one.home.x, one.home.y] : one.x0 ?? null]);
+          if (withJolts) end.jolts = jolts.filter((one) => one[0] >= frame - 3).slice(-6);
           if (best < 7) {
             const at = game.ai.findIndex((one) => one.car === near), old = past[Math.max(0, past.length - 31)], now = past[past.length - 1];
             const dx = near.x - you.x, dy = near.y - you.y, a = now[1][at], b = old[1][at], my = now[0], mine = old[0], toIt = Math.sign(a.off - my.off) || 1;
@@ -118,7 +128,7 @@ async function runTry({ leg, who, seed }) {
         }
       }
       return { end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
-    }, [+who[1], who.includes('r'), who.includes('t'), seed, leg.targetS]);
+    }, [+who[1], who.includes('r'), who.includes('t'), seed, leg.targetS, !!process.env.JOLTS]);
   } finally { await page.context().close(); }
 }
 let next = 0;
