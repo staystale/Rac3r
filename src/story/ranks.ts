@@ -14,4 +14,4 @@ export const RANKS: { name: string; rep: number }[] = [
  * @returns the rank's name
  */
 export const rankOf = (rep: number): string =>
-  (RANKS.findLast((rank) => rep >= rank.rep) ?? RANKS[0]).name;
+  (RANKS.filter((rank) => rep >= rank.rep).pop() ?? RANKS[0]).name;
