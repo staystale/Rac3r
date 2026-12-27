@@ -76,7 +76,7 @@ function showLapRecorder(menu: Menu, back: () => void): void {
   addElement(panel, 'div', 'drive clean laps: no reset, no wall, no car', 'sub');
   for (const row of ROWS) {
     const done = Math.min(LAPS_WANTED, lapCount(lapKey(row.level, row.car, row.build ?? '')));
-    addButton(menu, panel, labelOf(row), () => startRow(menu, row), 'go', false,
+    addButton(menu, panel, labelOf(row), () => startRow(menu, row), '', false,
       `${done} OF ${LAPS_WANTED} LAPS`);
   }
   addButton(menu, panel, '◀ BACK', back);
