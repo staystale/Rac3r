@@ -8,6 +8,10 @@ export { atLoad };
 
 /** The switches under test, all off on the plain link. */
 export const FIX = {
+  // ?grassovals=1 (owner 12-27, loose-surface ovals): two short ovals to photograph, by level id only
+  // (grassoval-speedway, grassoval-meet), never in a menu: a modern speedway night on shale in the
+  // Wobbly Stadium and a present-day grass meeting in a kidney bowl (world/levels/grassovals-venue.ts)
+  grassovals: atLoad('grassovals'),
   // ?moreclimbs=1 (owner 12-25, more road hill climbs): three more English hill climbs at full
   // size, traced from OpenStreetMap - GURSTON FROWN (Wiltshire, 968 m, starts downhill), HAIRWOOD
   // HILL (Yorkshire, 1,432 m) and LOTION PARK (Shropshire, 1,346 m) - and one long European climb

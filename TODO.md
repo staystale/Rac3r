@@ -1,4 +1,5 @@
 # RAC3R - open work
+- 12-27 LOOSE OVALS (?grassovals=1, worker n30; levels grassoval-speedway and grassoval-meet, by id only, no menu): a modern speedway night on dark shale in the Wobbly Stadium (471 m) and a present-day grass meeting in a kidney bowl (559 m); pictures first, then the owner decides names, menus and championships.
 - 12-27 LESSON PATH (?lessonpath=1, needs ?advlessons2) and ?praise=1: lesson 1 a cone path with 35 mph at the line and a cluster to dodge, one instruction at a time in lessons 2 to 4, COUNTER STEER said in all four; praise while driving in the tests (worker/n27-lessonpath). fixes.ts history moved to docs/fixes-history.md, readers to core/atload.ts.
 - 12-27 TESTS CLEAR (?cleartests=1): while a Test Centre test or lesson runs, the other tests' loose cones and painted marks are away and joker arrows point the way at plain-less turns (missions/cleartests.ts, world/testmarks.ts); checks tools/cleartestscheck.mjs; pictures _n56-pics.
 

@@ -25,6 +25,7 @@ import { boxLines, racePits } from "./pitlane.ts";
 import { VENUE_ROAD_M, distToLine, isNearLine, kerbOut, lineLength, pointAlong }
   from "./venuegeo.ts";
 import { laneBehindPole, laneSpawn, venueJoker, venueStartLane } from "./venuejoker.ts";
+import { looseGroundFields } from "./venuegrass.ts";
 import { insideKerb, insideLine, nearWater } from "./venueoval.ts";
 import { STACK_RADIUS_M } from "../core/tyresize.ts";
 import type { Barrier, Bump, Camber, Cone, Cover, Lane, Level, Paint, Point, Subtrack }
@@ -215,6 +216,12 @@ export interface VenueSpec {
   // the pit lane's surface where the venue's ground is concrete too (Moanaco's: tarmac); concrete
   // when not given
   pitSurface?: keyof typeof SURFACES;
+  // ?grassovals: the loose stretches drawn in a look of their own (a ground art id: shale; physics
+  // as the piece's surface), the grass track's base and patches on the lap (world/venuegrass.ts),
+  // real roster cars standing on the ground (game m, nose along rot)
+  roadArt?: string;
+  grassBase?: boolean;
+  parked?: { at: Point; rot: number; car: string; paint?: string }[];
   seed: number;
 }
 
@@ -321,7 +328,10 @@ function traceLayout(spec: VenueSpec, layout: string, scale: number): Subtrack {
   const pts = traceTrack(line, { mpp: scale, cx: 0, cy: 0, rMin: spec.minR || VENUE_MIN_R,
     ...spec.trace?.[layout] });
   const loose = looseStretches(spec, layout, scale, pts);
-  const sub = createSubtrack(pts, VENUE_ROAD_M, layoutSectors(loose), [], true);
+  const sectors = layoutSectors(loose);
+  if (spec.roadArt) for (const sector of sectors) if (sector.surface !== SURFACES.racetarmac)
+    sector.art = spec.roadArt;
+  const sub = createSubtrack(pts, VENUE_ROAD_M, sectors, [], true);
   // no kerbs on a loose stretch (nor on a venue with none: spec.kerbless)
   sub.curvedKerbs = spec.innerKerb ? [insideKerb(sub, spec.innerKerb)] : spec.kerbless ? []
     : autoKerbs(sub,
@@ -732,6 +742,7 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
     ...(spec.splitStart ? { splitStart: true } : {}),
     ...(startLane ? { startLine: laneBehindPole(startLane, roomM) } : {}),
     ...(scenery.patches.length ? { patches: scenery.patches } : {}),
+    ...looseGroundFields(spec, sub, scenery.patches),
     zones: scenery.zones, covers: scenery.covers, bumps: prepBumps(venueBumps(build)), boards: [],
     seams: false, cones: loose,
     ...(spec.bushless ? {} : { bushes: CIRCUIT_BUSHES }),

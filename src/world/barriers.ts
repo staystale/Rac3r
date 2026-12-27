@@ -271,6 +271,10 @@ function addSmallSolids(out: Solid[], prop: Prop): boolean {
       return true;
     }
     case 'bale': box(0, 0, 1.6, 1.6); return true;
+    // a paddock's gazebo, grader and cabin (render/props/pitbits.ts)
+    case 'gazebo': box(0, 0, prop.size || 3, prop.size || 3); return true;
+    case 'grader': box(0, 0, 8.4, 2); return true;
+    case 'cabin': box(0, 0, prop.w || 4.5, prop.h || 2); return true;
     case 'rock': box(0, 0, (prop.s || 3) * 0.7, (prop.s || 3) * 0.7); return true;
     // (field sheep / cows are LOOSE OBJECTS since S-C, - cones.ts: pushable, a sheep
     // pops into fluff, a cow tips; not solid props)

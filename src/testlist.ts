@@ -14,6 +14,10 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'grassovals', added: '2026-12-27', name: 'Two loose ovals (?grassovals=1, by level id)',
+    where: '&grassovals=1&level=grassoval-speedway or grassoval-meet (not in any menu)',
+    try: 'Race both: the speedway night on shale and the grass meeting in its bowl.',
+    wrong: 'Cars stuck, dressing on the road or floating, the shale or grass looking flat.' },
   { id: 'rivallooks', added: '2026-12-26',
     name: 'Rivals with their own paint and sponsors (?rivallooks=1)',
     where: 'Story link + &rivallooks=1: EVENTS, a grass track race, then a circuit race',
