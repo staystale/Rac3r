@@ -7,6 +7,8 @@
 //     direction, until the car is near the way again (no fault: a real examiner redirects);
 //   - REMEMBER TO SIGNAL: once per manoeuvre, when a manoeuvre of the route is near and no
 //     indicator is on (missions/signals.ts); WATCH YOUR SPEED: once per spell over the limit.
+//   - PRAISE (?praise, missions/teachernear.ts): last of all, once nothing is being said; anything
+//     else takes the box from it at once, and the direction before it is not said again after it;
 //   - ONE AT A TIME: words that take the place of others wait for the clip on air to end
 //     (missions/voicehold.ts), and are dropped when they no longer hold by then; a wrong turn, a
 //     wheel off the road and the speed cut in at once.
@@ -14,7 +16,8 @@
 import { examinerPick } from './examiner.ts';
 import { remindSpot } from './signals.ts';
 import type { SignalCar, SignalState } from './signals.ts';
-import type { NearLine } from './teachernear.ts';
+import { isPraise, newStretch } from './teachernear.ts';
+import type { NearLine, Stretch } from './teachernear.ts';
 import type { ExaminerLine, ExaminerRoute } from './types.ts';
 import { audioRandom } from '../audiorandom.ts';
 import { newWordMemory, pickWording } from './wording.ts';
@@ -54,6 +57,8 @@ export interface ExaminerState {
   speedWarned: boolean;
   // the wording in use: of each direction line (all run), of the way back while the car is lost,
   // and of each thing a bay still wants (while its step is in hand)
+  // ?praise: the clean stretch, and the direction a praise followed (-1: none)
+  stretch: Stretch; hushed: number;
   lineWords: Map<number, string>; lostWords: string | null; helpWords: Map<Wordings, string>;
 }
 
@@ -61,7 +66,7 @@ export interface ExaminerState {
 export const newExaminerState = (): ExaminerState => ({ say: null, sayAt: 0, waiting: null,
   shownAt: new Map(), spent: new Set(), offS: 0, isLost: false, lastIndex: 0,
   stepAt: 0, reminded: new Set(), reminder: null, speedWarned: false,
-  lineWords: new Map(), lostWords: null, helpWords: new Map() });
+  stretch: newStretch(), hushed: -1, lineWords: new Map(), lostWords: null, helpWords: new Map() });
 
 /** @returns the wording in use for a key; the first ask picks it */
 function heldWords<Key>(held: Map<Key, string>, key: Key, words: Wordings): string {
@@ -116,11 +121,14 @@ function wantedReminder(state: ExaminerState, route: ExaminerRoute, signals: Sig
   car: SignalCar, spell: { over: boolean; isTold: boolean; near?: NearLine | null }):
   { words: Wordings; spotId: string } | null {
   const { near } = spell;
-  if (near && !state.reminded.has(near.id)) return { words: near.words, spotId: near.id };
+  const praise = near && isPraise(near.id) ? { words: near.words, spotId: near.id } : null;
+  if (near && !praise && !state.reminded.has(near.id)) return { words: near.words, spotId: near.id };
   if (spell.over && !state.speedWarned) return { words: SPEED_SAY, spotId: 'speed' };
   const spot = remindSpot(signals, route.spots, car);
   // (a turn is reminded only once he has said where it is)
-  if (!spot || state.reminded.has(spot.id) || (spot.how === 'near' && !spell.isTold)) return null;
+  if (!spot || state.reminded.has(spot.id) || (spot.how === 'near' && !spell.isTold)) {
+    return praise;
+  }
   return { words: SIGNAL_SAY, spotId: spot.id };
 }
 
@@ -138,13 +146,15 @@ function updateReminder(state: ExaminerState, want: { words: Wordings; spotId: s
   const live = state.reminder;
   // (what is half right is said to its end, whatever the car does meanwhile)
   const isDropped = live?.spotId === 'speed' ? !spellOver
-    : !live?.spotId.startsWith('near-') && car.indicator !== 0;
+    : !live?.spotId.startsWith('near-') && !isPraise(live?.spotId) && car.indicator !== 0;
   if (live && (car.t >= live.until || isDropped)) state.reminder = null;
-  if (!want || (want.spotId !== ROAD && (state.reminder || !canStart))) return;
+  if (!want || (want.spotId !== ROAD && ((state.reminder && !isPraise(live?.spotId))
+    || !canStart))) return;
   state.reminder = { text: pickWording(want.words, MEMORY, audioRandom),
     until: car.t + REMIND_S, spotId: want.spotId };
   if (want.spotId === 'speed') state.speedWarned = true;
   else state.reminded.add(want.spotId);
+  if (isPraise(want.spotId)) state.stretch.saidS = car.t;
 }
 
 /**
@@ -154,10 +164,15 @@ function updateReminder(state: ExaminerState, want: { words: Wordings; spotId: s
  * @param state the state (changed)
  * @param near what is half right now, or null
  * @param runS the run's clock, s
+ * @param isQuiet no clip is on air and a bay wants nothing (praise waits for it)
  * @returns the line that may start now, or null
  */
-function nearDue(state: ExaminerState, near: NearLine | null, runS: number): NearLine | null {
+function nearDue(state: ExaminerState, near: NearLine | null, runS: number,
+  isQuiet: boolean): NearLine | null {
   const live = state.reminder;
+  if (isPraise(near?.id)) {
+    return isQuiet && (state.say === null || runS - state.sayAt >= NEAR_WAIT_S) ? near : null;
+  }
   if (near && live?.spotId === near.id) live.until = Math.max(live.until, runS + NEAR_AFTER_S);
   return near && (URGENT.has(near.id) || runS - state.sayAt >= NEAR_WAIT_S) ? near : null;
 }
@@ -196,6 +211,18 @@ function endReminder(state: ExaminerState, before: ExaminerState['reminder'], pi
   place: ExaminerLine['at'], car: SignalCar): void {
   if (!before || state.reminder || before.spotId.startsWith('near-') || !place) return;
   if (Math.hypot(car.x - place[0], car.y - place[1]) <= AT_PLACE_M) state.spent.add(pick);
+}
+
+/**
+ * Praise started: the direction that stood before it has been said, and is not said again when the
+ * praise is over, until another direction has come between.
+ * @param state the state (changed)
+ * @param before the reminder on show before this step, or null
+ * @param pick the direction's number, or -1
+ */
+function noteHush(state: ExaminerState, before: ExaminerState['reminder'], pick: number): void {
+  if (isPraise(state.reminder?.spotId) && before !== state.reminder) state.hushed = pick;
+  else if (pick !== state.hushed) state.hushed = -1;
 }
 
 /** What stepExaminer is told beside the car. */
@@ -246,17 +273,22 @@ export function stepExaminer(state: ExaminerState, lines: ExaminerLine[], route:
   if (state.isLost) {
     state.reminder = null;
     state.spent.clear();
+    state.hushed = -1;
     state.lostWords ??= pickWording(route.lost, MEMORY, audioRandom);
     show(state, state.lostWords, car.t, 0);
     return;
   }
   state.lostWords = null;
-  const before = state.reminder, near = nearDue(state, spell.near ?? null, car.t);
+  const before = state.reminder, near = nearDue(state, spell.near ?? null, car.t,
+    !spell.airS && !spell.help);
   updateReminder(state, wantedReminder(state, route, signals, car,
     { over: spell.over, isTold: pick >= 0 && !!lines[pick].at, near }),
   !isDue, car, spell.over);
   endReminder(state, before, pick, lines[pick]?.at, car);
-  const line = pick >= 0 && !state.spent.has(pick)
+  noteHush(state, before, pick);
+  const line = pick >= 0 && pick !== state.hushed && !state.spent.has(pick)
     ? heldWords(state.lineWords, pick, lines[pick].say) : null;
-  putWords(state, line, isDue ? pick : -1, car.t, spell);
+  // (praise on air gives way at once)
+  putWords(state, line, isDue ? pick : -1, car.t,
+    isPraise(before?.spotId) ? { ...spell, airS: 0 } : spell);
 }

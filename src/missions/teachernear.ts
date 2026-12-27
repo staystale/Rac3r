@@ -1,7 +1,11 @@
 // missions/teachernear.ts - WHAT THE TEACHER SAYS WHEN A LEARNER HAS IT HALF RIGHT: nearly in the
 // box, a little past it, a wheel off the road. Each is said once a run, as a reminder
-// (missions/examinerwatch.ts), and only in a lesson: THE TEST has no coaching. No game imports:
-// the node tools read this file too.
+// (missions/examinerwatch.ts), and only in a lesson: THE TEST has no coaching.
+// ?praise: AND WHAT GOES WELL, in both: a stretch of road driven without a fault, said the same way
+// but last of all, and only where no direction is near.
+// No game imports: the node tools read this file too.
+import { FIX } from '../core/fixes.ts';
+import { directionNear } from './examiner.ts';
 import type { Mission, MissionBox } from './types.ts';
 import type { Wordings } from './wording.ts';
 
@@ -13,7 +17,22 @@ export interface NearRun {
   share: number;   // the share of the car in a stop goal's box
   off: number;   // s a wheel has been off the road
   steps: { index: number; share: number };   // the step in hand and the share of the car in its box
+  // ?praise: s over the limit so far, the side of the road, the faults, and the stretch in hand
+  slow?: number; keep?: { overS: number; wrongWayS: number; minorTops: number[] };
+  signals?: { faults: string[] }; exam?: { stretch: Stretch; reminded: Set<string> };
 }
+
+/** ?praise: the stretch of road driven without a fault so far. */
+export interface Stretch { cleanM: number; faults: number; slowS: number; atS: number;
+  saidS: number }
+
+/** @returns a fresh stretch */
+export const newStretch = (): Stretch => ({ cleanM: 0, faults: 0, slowS: 0, atS: 0,
+  saidS: -Infinity });
+
+/** What is read of the car: its place, m, its speed, m/s, the run's clock, s, and the step. */
+export interface NearRunCar { x: number; y: number; speedMps: number; t?: number;
+  stepIndex?: number }
 
 // the share of the car in the box from which it is nearly in; s a wheel is off before he says so
 // (the rule fails it at 1 s); m/s: slower than this the car has stopped
@@ -29,6 +48,48 @@ export const TEACHER_NEAR: Record<'short' | 'past' | 'road', NearLine> = {
     'YOU HAVE A WHEEL OFF THE ROAD. EASE OFF, AND STEER BACK.'] },
 };
 
+// ?praise, the road: m driven without a fault, m/s that counts as driving along, praises in a run,
+// s between two, and s that must be clear of the next direction (the words and a breath)
+const CLEAN_M = 150, DRIVING_MPS = 5, ROAD_PRAISES = 2, PRAISE_GAP_S = 60, CLEAR_S = 4.5;
+const PRAISE = 'praise-';
+
+/** The words for a stretch of road well driven, by who is in the car. */
+export const ROAD_PRAISE: Record<'teacher' | 'examiner', Wordings> = {
+  teacher: ["LOVELY DRIVING. I'VE STOPPED GRIPPING THE DOOR.",
+    'VERY TIDY DRIVING. MY KNEES HAVE FINALLY RELAXED.',
+    'NICE AND STEADY. I COULD GET USED TO THIS.'],
+  examiner: ['GOOD, STEADY DRIVING. MY PEN IS GETTING COLD.',
+    'NICELY DRIVEN. NOTHING NEW TO WRITE DOWN. HOW DULL.',
+    'TIDY DRIVING. CARRY ON. I AM RUNNING OUT OF FROWNS.'],
+};
+
+/** @returns whether a reminder's name is praise: it gives way to everything else */
+export const isPraise = (spotId: string | undefined): boolean => !!spotId?.startsWith(PRAISE);
+
+/**
+ * ?praise: a stretch of road without a fault, when it may be said now.
+ * @param mission the mission (one with a road and a speed rule)
+ * @param run the run's numbers (its stretch is kept up here)
+ * @param car the car
+ * @returns the praise, or null
+ */
+function roadPraise(mission: Mission, run: NearRun, car: NearRunCar): NearLine | null {
+  const { rules, examiner } = mission, { exam, keep, slow = 0 } = run, { t: runS = 0 } = car;
+  if (!FIX.praise || !exam || !examiner || !rules.road || !rules.speed) return null;
+  const { stretch } = exam, dt = runS - stretch.atS;
+  const faults = (keep?.minorTops.length ?? 0) + (run.signals?.faults.length ?? 0);
+  const isClean = !run.off && !keep?.overS && !keep?.wrongWayS && slow === stretch.slowS
+    && faults === stretch.faults;
+  Object.assign(stretch, { atS: runS, slowS: slow, faults,
+    cleanM: isClean ? stretch.cleanM + car.speedMps * dt : 0 });
+  if (stretch.cleanM < CLEAN_M || car.speedMps < DRIVING_MPS
+    || runS - stretch.saidS < PRAISE_GAP_S) return null;
+  const said = [...exam.reminded].filter(isPraise).length;
+  if (said >= ROAD_PRAISES || directionNear(examiner, car.stepIndex ?? 0, car, CLEAR_S)) return null;
+  return { id: PRAISE + 'road-' + (said + 1),
+    words: ROAD_PRAISE[mission.teacher ? 'teacher' : 'examiner'] };
+}
+
 /** @returns the box the car is to stop in now, or null */
 function stopBoxOf(mission: Mission, run: NearRun):
   { box: MissionBox; share: number; minShare: number } | null {
@@ -40,15 +101,20 @@ function stopBoxOf(mission: Mission, run: NearRun):
 }
 
 /**
- * What the learner has half right now.
- * @param mission the mission (only a teacher's lesson has lines)
+ * What the learner has half right now, else what goes well (?praise).
+ * @param mission the mission (only a teacher's lesson has lines for what is half right)
  * @param run the run's numbers
  * @param car the car: its place, m, and its speed, m/s
  * @returns the line, or null when there is nothing to say
  */
 export function teacherNear(mission: Mission, run: NearRun,
-  car: { x: number; y: number; speedMps: number }): NearLine | null {
-  if (!mission.teacher) return null;
+  car: NearRunCar): NearLine | null {
+  const praise = roadPraise(mission, run, car);
+  return (mission.teacher ? halfRight(mission, run, car) : null) ?? praise;
+}
+
+/** @returns the teacher's line for what is half right, or null */
+function halfRight(mission: Mission, run: NearRun, car: NearRunCar): NearLine | null {
   if (run.off > OFF_S) return TEACHER_NEAR.road;
   const stop = stopBoxOf(mission, run);
   if (!stop || car.speedMps > STOPPED_MPS) return null;

@@ -30,6 +30,9 @@ export interface CueSample {
   conesHit: number;   // cones you knocked this lap
   isLastCone?: boolean;   // one more cone is one too many
   isNearTime?: boolean;   // the last clean lap was only just over the time
+  // ?praise, on the lap that counts: its clock and the time to beat, s
+  lapClock?: { lapS: number; targetS: number };
+  isPraising?: boolean;   // ?praise
   lapsTooSlow: number;   // clean laps over the time so far (open track: you just go again)
 }
 
@@ -45,6 +48,8 @@ export interface CueState {
   log: CueRecord[]; timers: Record<string, number>;
   paceEma: number; movingS: number; ratios: number[];
   lastCorner: number; lastApexIdx: number; lateIdea: CueIdea | null;
+  goodRun: number;   // good corners in a row
+  lapFrom: number; lapSeenS: number;   // the lap in hand: the plan's share where it began, its clock
   praised: number; praiseTries: number; passTries: number; lastBadS: number;
   wasStarted: boolean; slowSaid: number; conesSeen: number;
   coachedAt: number;   // when the last coaching line was said
@@ -66,7 +71,7 @@ const NEAR_TTL_S = 1.2;
 export const COACH_GAP_S = 8;
 // s a wanted cue waits for the voice and the gap before it is dropped
 const TTL_S: Partial<Record<CueIdea, number>> = { whoa: 1.5, offTrack: 2, gentle: 2, room: 2,
-  throttle: 2, pace: 4, brakeEarlier: 6, brakeLater: 6, praise: 5, passed: 4, timedLap: 10,
+  throttle: 2, pace: 4, brakeEarlier: 6, brakeLater: 6, praise: 5, praiseRun: 5, praiseTime: 1, passed: 4, timedLap: 10,
   holdUp: 3, cone: 2, brakeNow: 1.5, advLights: 4, advFaster: 4, advSlowDark: 4, advCaught: 4,
   advDriftMore: 4, advDriftFar: 4, lesSkidFoot: 1.5, lesSkidSlide: 10,
   lesSkidInto: 1.5, lesSkidCounter: 1, lesSkidPower: 2, lesDriftInto: 1.5, lesDriftTurn: 1.5,
@@ -74,6 +79,7 @@ const TTL_S: Partial<Record<CueIdea, number>> = { whoa: 1.5, offTrack: 2, gentle
 // s before an idea may be said again (an idea not listed is said once a run)
 const COOLDOWN_S: Partial<Record<CueIdea, number>> = { whoa: 12, brakeEarlier: 25,
   brakeLater: 25, pace: 30, throttle: 20, gentle: 18, offTrack: 15, room: 20, praise: 25,
+  praiseRun: 40, praiseTime: 30,
   passed: 15, holdUp: 25, cone: 20, failSlow: 30, nearSlow: 30, nearCones: 20,
   brakeNow: 4, advLights: 12, advFaster: 15,
   advSlowDark: 12, advDriftMore: 15, advDriftFar: 10, lesNearHbCone: 999, lesNearDriftCone: 999,
@@ -84,7 +90,8 @@ const PRIORITY: Partial<Record<CueIdea, number>> = { failContact: 0, failCut: 0,
   lesNightLights: 0, cone: 2,
   start: 0,
   outLap: 1, timedLap: 1, whoa: 1, offTrack: 2, gentle: 3, holdUp: 3, room: 4, brakeEarlier: 4,
-  brakeLater: 5, throttle: 6, passed: 6, pace: 7, praise: 9 };
+  brakeLater: 5, throttle: 6, passed: 6, pace: 7, praise: 9,
+  praiseTime: 8, praiseRun: 8 };
 // the advanced licence's cues (missions/advanced.ts) rank here: before the ordinary advice
 const LESSON_PRIORITY = 1;
 // much too fast: the speed over the plan's here, the least speed (m/s), a corner this much slower
@@ -120,6 +127,10 @@ const TRAFFIC_MIN_MPS = 5;
 const PASS_AHEAD_M = 2.5, PASS_LATERAL_M = 6;
 // at most this many praises in a run
 const PRAISE_MAX = 2;
+// ?praise: good corners in a row for THREE GOOD ONES; the shares of the lap (the plan's time) from
+// and to which BANG ON TIME may be said; past the last share no praise is asked for: the lap is
+// about to end
+const RUN_OF_GOOD = 3, HALF_FROM = 0.48, HALF_TO = 0.6, PRAISE_UNTIL = 0.92;
 // a pass is called one time in this many
 const PASS_EVERY = 2;
 // s of ratios kept (one per tick) to tell a late-then-slow corner from a slow one
@@ -132,7 +143,8 @@ const isCoaching = (idea: CueIdea): boolean => idea.startsWith('lesNear');
 function newState(fromPits: boolean): CueState {
   return { now: 0, acc: 0, active: null, gapUntil: 0, gapS: QUIET_GAP_S, pending: new Map(),
     lastSaid: new Map(), log: [], timers: {}, paceEma: 1, movingS: 0, ratios: [],
-    lastCorner: -1, lastApexIdx: -1, lateIdea: null, praised: 0, praiseTries: 0, passTries: 0,
+    lastCorner: -1, lastApexIdx: -1, lateIdea: null, goodRun: 0,
+    lapFrom: -1, lapSeenS: 0, praised: 0, praiseTries: 0, passTries: 0,
     lastBadS: -1e9, wasStarted: false, slowSaid: 0, conesSeen: 0, coachedAt: -COACH_GAP_S,
     fromPits, outLapSaid: false, prevAlong: new Map() };
 }
@@ -261,6 +273,7 @@ function dropStale(state: CueState): void {
 function watchRun(state: CueState, sample: CueSample, dt: number, tools: Tools): void {
   const ratio = trackPace(state, sample, dt);
   watchLapStart(state, sample, tools);
+  watchClock(state, sample, tools);
   watchCorner(state, sample, tools);
   watchSpeed(state, sample, dt, ratio, tools);
   watchGrip(state, sample, dt, tools);
@@ -302,6 +315,26 @@ function watchLapStart(state: CueState, sample: CueSample, tools: Tools): void {
     && sample.speedMps > PACE_MIN_MPS) {
     state.outLapSaid = true;
     tools.want('outLap');
+  }
+}
+
+/** @returns how much of the lap in hand is done, by the plan's time (0..1), -1 off the timed lap */
+function lapShareOf(state: CueState, sample: CueSample): number {
+  return state.lapFrom < 0 ? -1 : (sample.plan.lapShare - state.lapFrom + 1) % 1;
+}
+
+/** ?praise: about half way round the timed lap, on time for the target: said; behind: silent. */
+function watchClock(state: CueState, sample: CueSample, tools: Tools): void {
+  const { lapClock, plan } = sample;
+  if (!lapClock) {
+    state.lapFrom = -1;
+    return;
+  }
+  if (state.lapFrom < 0 || lapClock.lapS < state.lapSeenS) state.lapFrom = plan.lapShare;
+  state.lapSeenS = lapClock.lapS;
+  const share = lapShareOf(state, sample);
+  if (share >= HALF_FROM && share <= HALF_TO && lapClock.lapS <= lapClock.targetS * share) {
+    tools.want('praiseTime');
   }
 }
 
@@ -364,13 +397,27 @@ function judgeApex(state: CueState, sample: CueSample, tools: Tools): void {
   } else if (ratio < EARLY_RATIO && peak >= 0.95) {
     state.lateIdea = 'brakeLater';
   } else if (ratio >= PRAISE_LOW && ratio <= PRAISE_HIGH && state.now - state.lastBadS > 6
-    && state.praised < PRAISE_MAX && state.now > 8) {
-    // (rarely: every other good corner at most)
-    state.praiseTries++;
-    if (state.praiseTries % 2 === 0) {
-      state.praised++;
-      tools.want('praise');
-    }
+    && state.now > 8) {
+    praiseCorner(state, sample, tools);
+    return;
+  }
+  state.goodRun = 0;
+}
+
+/** A good corner: the third in a row is said so (?praise), else every other one, rarely. */
+function praiseCorner(state: CueState, sample: CueSample, tools: Tools): void {
+  const share = lapShareOf(state, sample);
+  if (sample.isPraising && share > PRAISE_UNTIL) return;
+  if (sample.isPraising && share >= 0 && ++state.goodRun === RUN_OF_GOOD) {
+    state.goodRun = 0;
+    tools.want('praiseRun');
+    return;
+  }
+  if (state.praised >= PRAISE_MAX) return;
+  state.praiseTries++;
+  if (state.praiseTries % 2 === 0) {
+    state.praised++;
+    tools.want('praise');
   }
 }
 

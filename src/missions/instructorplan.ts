@@ -25,10 +25,27 @@ export interface PlanView {
   minAheadMps: number;   // the lowest plan speed within LOOK_AHEAD_M
   minAheadM: number;   // m to that lowest point
   radiusM: number;   // the line's radius here
+  // the plan's time from the line's first point to here, as a share of its whole lap (0..1)
+  lapShare: number;
 }
 
 /** A reader of the plan for one car on one level. */
 export interface PlanReader { at: (x: number, y: number) => PlanView; count: number }
+
+/**
+ * The plan's time to each point as a share of its whole lap (the points stand evenly apart).
+ * @param prof m/s at each point
+ * @returns 0 at the first point, up to 1
+ */
+export function planShares(prof: number[]): number[] {
+  let sumS = 0;
+  const times = prof.map((speed) => {
+    const beforeS = sumS;
+    sumS += 1 / Math.max(1, speed);
+    return beforeS;
+  });
+  return times.map((time) => time / sumS);
+}
 
 /**
  * A reader of the AI plan for a car.
@@ -43,9 +60,10 @@ export function makePlanReader(level: Level, spec: AiCar['spec']): PlanReader {
   const plan = profileOf(line, spec, line, planBrakeOf(line, traits), traits.paceK);
   const prof = plan.map((speed) => speed * traits.pace);
   const count = line.n, ahead = Math.max(2, Math.round(LOOK_AHEAD_M / line.sp));
+  const shares = planShares(prof);
   let last = -1;
   const view: PlanView = { index: 0, planMps: 0, cornerId: -1, apexIndex: -1, apexMps: 0,
-    minAheadMps: 0, minAheadM: 0, radiusM: 1e9 };
+    minAheadMps: 0, minAheadM: 0, radiusM: 1e9, lapShare: 0 };
   const find = (x: number, y: number): number => {
     if (last >= 0) {
       let best = last, bestSq = Infinity;
@@ -63,6 +81,7 @@ export function makePlanReader(level: Level, spec: AiCar['spec']): PlanReader {
     view.index = last;
     view.planMps = prof[last];
     view.radiusM = line.pts[last].R;
+    view.lapShare = shares[last];
     view.cornerId = line.cid[last];
     const corner = view.cornerId >= 0 ? line.corners[view.cornerId] : null;
     view.apexIndex = corner ? corner.apex : -1;

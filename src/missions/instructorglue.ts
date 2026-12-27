@@ -67,11 +67,14 @@ function sampleNow(mission: Mission, dt: number): CueSample | null {
   const slip = slipDegOf(car.vx, car.vy, car.heading);
   const grounds = (car.wheelSurf ?? []) as { id?: string }[];
   const offWheels = grounds.filter((ground) => isOffGround(ground?.id)).length;
-  const pedals = game.in, { lap, started } = shared.lapState;
+  const pedals = game.in, { lap, started, lapTime } = shared.lapState;
+  const isLapStarted = shared.openTrack ? lap >= 2 : started;
+  const targetS = mission.goal.kind === 'lap' ? mission.goal.targetS : undefined;
   return { dt, speedMps, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
     wheelSpinMps: car.wheelSpin || 0, slipDeg: slip,
     offRoadM: offWheels >= OFF_WHEELS ? OFF_ASSUMED_M : 0, plan: reader.at(car.x, car.y),
-    cars: nearCars(), isLapStarted: shared.openTrack ? lap >= 2 : started,
+    cars: nearCars(), isLapStarted, isPraising: FIX.praise,
+    ...(FIX.praise && isLapStarted && targetS ? { lapClock: { lapS: lapTime, targetS } } : {}),
     conesHit: game.coneTally?.hits ?? 0, isNearTime: isNearTime(mission),
     isLastCone: !!game.coneTally && game.coneTally.hits === game.coneTally.allowed,
     lapsTooSlow: shared.openTrack ? Math.max(0, lap - 2) : 0 };
