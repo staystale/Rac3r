@@ -268,16 +268,19 @@ export function laneDriver(style = 'good', entryMps = 10) {
     memo.phase ??= 'in';
     const side = memo.turn === 0 || style === 'leftleft' ? -1 : 1;
     if (style === 'wide') return goTo(car, Z.x + 40, Z.startY + 20, 8);
+    if (style === 'lazy') return car.y > Z.gateY - 4 ? { brake: 1 } : goTo(car, Z.x, Z.gateY - 3, 3);
     if (memo.phase === 'in') {
       if (car.y > Z.pullY && speed > (style === 'slow' ? 4 : 8.5)) { memo.phase = 'pull'; memo.t0 = t; }
+      // (short: a tap of the handbrake, a short lock; nocounter: the lock held for good)
       return goTo(car, Z.x, Z.pullY + 14, style === 'slow' ? 6 : entryMps, 3);
     }
     if (memo.phase === 'pull') {
       const age = t - memo.t0, wrongSide = style === 'wrong' ? -side : side;
-      if (age > 3.4) memo.phase = 'out';
+      if (age > 3.4 && style !== 'nocounter') memo.phase = 'out';
       const beta = Math.atan2(car.t.vLat, Math.max(1, Math.abs(car.t.vLong)));
-      const steer = age < 2.4 ? wrongSide : clamp(-beta * 2, -1, 1);
-      return { steer, throttle: age > 0.2 ? 1 : 0, handbrake: age < 0.5 ? 1 : 0 };
+      const lock = style === 'nocounter' ? 9 : style === 'short' ? 0.3 : 2.4;
+      const steer = age < lock ? wrongSide : clamp(-beta * 2, -1, 1);
+      return { steer, throttle: age > 0.2 ? 1 : 0, handbrake: age < (style === 'short' ? 0.1 : 0.5) ? 1 : 0 };
     }
     if (state && (state.mem.turns ?? 0) > memo.turn) { memo.turn = state.mem.turns; memo.phase = 'in'; memo.t0 = undefined; }
     // out: first back to the lane's middle (so the gate is met straight), then up the lane
