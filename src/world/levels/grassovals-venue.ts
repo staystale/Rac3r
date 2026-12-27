@@ -13,7 +13,8 @@
 import { WOBBLY_VENUE, WOBBLY_FLAGS } from "./venues/wobbly.ts";
 import { kidneyLoop, loopData, loopLengthM, offsetAt, ovalLoop } from "./venues/grassgeo.ts";
 import { sharesOf, speedwayBoards, speedwayLitter, speedwayProps } from "./venues/grassdress.ts";
-import { meetBanks, meetHedges, meetLitter, meetRows, meetParked, meetProps } from "./venues/grassmeet.ts";
+import { meetBanks, meetHedges, meetLitter, meetParked, meetProps, meetRows }
+  from "./venues/grassmeet.ts";
 import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Level, Paint, Point } from "../types.ts";

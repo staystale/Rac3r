@@ -35,8 +35,8 @@ export function beside(loop: Point[], share: number, offsetM: number,
 }
 
 /**
- * The speedway's dressing (its floodlights are the lamp plan's): the pit tents and transporters in the
- * west infield, the grader, flags at the pits' end and the fans.
+ * The speedway's dressing (its floodlights are the lamp plan's): the pit tents and
+ * transporters in the west infield, the grader, catering and the fans.
  * @param loop the speedway's lap
  * @returns the props
  */
