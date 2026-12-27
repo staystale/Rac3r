@@ -17,7 +17,7 @@ const ROUTES = {
   adv1: [[-100, 15, H], [-100, 75, H]],
   adv2: [[88, 120, 0], [118, 120, 0], [150, 120, 0]],
   adv3: [[184, 117, H], [153, 119, 0]],
-  adv4: [[2, 22, H], [143, 60.2, 0], [203, 57, -H], [75, 2, Math.PI]],
+  adv4: [[2, 22, H], [151, 60.2, 0], [203, 50, -H], [66, 2, Math.PI]],
 };
 const ONLY = (process.env.ONLY || Object.keys(ROUTES).join(',')).split(',');
 const errors = [];
