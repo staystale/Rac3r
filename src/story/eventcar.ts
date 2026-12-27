@@ -7,6 +7,7 @@ import { ROSTER } from '../cars.ts';
 import { carReasonOf, isLocked } from './runcosts.ts';
 import { fitsEvent, lockReasonOf } from './events.ts';
 import { gateRepOf } from './eventladder.ts';
+import { specAt } from '../seriesspec.ts';
 import type { StoryEvent } from './events.ts';
 import type { OwnedCar, StorySave } from './save.ts';
 
@@ -24,8 +25,29 @@ const suits = (event: StoryEvent, car: OwnedCar): boolean =>
  * @param owned the cars in the garage
  * @returns the ones in its bracket (every car when it has none)
  */
-export const suitableCars = (event: StoryEvent, owned: readonly OwnedCar[]): OwnedCar[] =>
-  owned.filter((car) => suits(event, car));
+export function suitableCars(event: StoryEvent, owned: readonly OwnedCar[]): OwnedCar[] {
+  const fitting = owned.filter((car) => suits(event, car));
+  // (?clearlimits: the strongest first, by kW per tonne; the sort is stable)
+  return FIX.clearlimits ? fitting.sort((one, two) => powerOf(two) - powerOf(one)) : fitting;
+}
+
+/** @returns a car's kW per tonne at its levels (0 when it has no figure) */
+const powerOf = (car: OwnedCar): number => specAt(car.carId, car.levels)?.kwPerTonne ?? 0;
+
+// the longest TAKE YOUR button words that stay on one line on a phone, characters
+const TAKE_FITS = 22;
+
+/**
+ * A car's name for a button or line: the whole name when "TAKE YOUR name ▶" stays short, else
+ * without the make.
+ * @param car the car
+ * @returns the words
+ */
+export function takeName(car: OwnedCar): string {
+  const full = carNameOf(car);
+  return ('TAKE YOUR ' + full + ' ▶').length <= TAKE_FITS ? full
+    : full.split(' ').slice(1).join(' ') || full;
+}
 
 /**
  * The car of yours to take instead when the one picked now cannot go: it does not suit the event,
@@ -33,7 +55,8 @@ export const suitableCars = (event: StoryEvent, owned: readonly OwnedCar[]): Own
  * @param event the event
  * @param car the car picked now
  * @param owned the cars in the garage
- * @returns the first that suits and owes nothing (none: the picked one can go, or none can)
+ * @returns the first that suits and owes nothing (?clearlimits: the strongest); none: the
+ * picked one can go, or none can
  */
 export function swapFor(event: StoryEvent, car: OwnedCar | undefined, owned: readonly OwnedCar[]):
 OwnedCar | undefined {

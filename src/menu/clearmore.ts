@@ -4,6 +4,7 @@
 // garage's pips, how your car sits against the event's limit and the rivals' usual level. The rules
 // come from story/events.ts (specOf, limitOf, fitsEvent); nothing here is a second copy of them.
 import { addElement } from './widgets.ts';
+import { addLimitBars } from './limitbars.ts';
 import { fittingRack, setWords, venueTitle } from './clearcards.ts';
 import { addFact } from './storyhwrun.ts';
 import { MENU_COL } from './palette.ts';
@@ -142,11 +143,12 @@ void {
   // (one row when your class is the rivals' own)
   if (car && ownWords !== rivalWords) addFact(box, 'YOUR CLASS', ownWords);
   addFact(box, car && ownWords === rivalWords ? 'CLASS' : 'RIVALS', rivalWords);
-  const pace = car ? paceOf(event, car.levels) : null;
+  const pace = car && !FIX.clearlimits ? paceOf(event, car.levels) : null;
   if (pace !== null) {
     addFact(box, 'PACE', PACE_WORDS[pace + 1]).style.color = PACE_COLOURS[pace + 1];
   }
-  if (car) addPartBars(box, event, car);
+  if (car && FIX.clearlimits) addLimitBars(box, event, car);
+  else if (car) addPartBars(box, event, car);
 }
 
 /**

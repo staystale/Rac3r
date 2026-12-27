@@ -16,7 +16,9 @@ import { addForecastLine, addRoundRow, roundForecasts } from './forecastrows.ts'
 import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { carReasonOf } from '../story/runcosts.ts';
-import { carNameOf, garageReasonOf, suitableCars, swapFor } from '../story/eventcar.ts';
+import { limitNotesOf } from './limitwords.ts';
+import { noteCardOpened } from '../story/carlimits.ts';
+import { carNameOf, garageReasonOf, suitableCars, swapFor, takeName } from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { storyDress, switchHomeCar } from './storycars.ts';
 import { rampTune } from '../story/careerramp.ts';
@@ -117,8 +119,6 @@ string {
   return (FIX.damagelook && garageReasonOf(event, car, owned)) || carReason(event, car);
 }
 
-// the longest TAKE YOUR button words that stay on one line on a phone, characters
-const TAKE_FITS = 22;
 // the share of the ramp a field is at rep 100 on the plain line (rep / 1000)
 const RAMP_PLAIN_AT_100 = 0.1;
 
@@ -474,8 +474,11 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
     + standingOf(shown, event).points + ' PTS' : '';
   addRoundRows(left, event, shown);
   // (a short wide screen: the car and facts under the rounds, the buttons alone on the right)
+  const today = car ? carWords(event, car, save.owned) : 'NO CAR';
+  const notes = FIX.clearlimits && car ? limitNotesOf(event, car, save.owned, today) : null;
   addFactsBox(menu, isCompactMenu() ? left : right, { save, event, car, standing, old, isMore,
-    words: car ? carWords(event, car, save.owned) : 'NO CAR' });
+    words: notes ? notes.red : today, tip: notes?.tip });
+  if (FIX.clearlimits) noteCardOpened(event);
   const locked = lockReasonOf(event, save.licences, gateRepOf(save));
   if (locked) addStopper(right, 'padlock', locked);
   else addTyreStopper(right, event, record, car);
@@ -509,18 +512,6 @@ function addCardButtons(menu: Menu, panel: HTMLElement, info: GoInfo, back: () =
   addClearButtons(menu, panel, start, { back, moreWords: isMore ? 'LESS INFO ▲' : 'MORE INFO ▼',
     more: () => showSeriesCard(menu, event, back, !isMore),
     between: isTyres ? (row) => addTyreButton(menu, row, { save, car: car!, again }) : undefined });
-}
-
-/**
- * The name on the TAKE YOUR button: the whole name when the button stays short, else without the
- * make.
- * @param car the car to take
- * @returns the words
- */
-function takeName(car: OwnedCar): string {
-  const full = carNameOf(car);
-  return ('TAKE YOUR ' + full + ' ▶').length <= TAKE_FITS ? full
-    : full.split(' ').slice(1).join(' ') || full;
 }
 
 /**
