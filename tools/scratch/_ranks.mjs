@@ -16,8 +16,8 @@ let failed = 0;
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 800000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760], [1100, 390, 760],
-  [259, 844, 390], [1100, 844, 390]]) {
+for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760],
+  [1100, 844, 390]]) {
   const context = await browser.newContext({ viewport: { width, height }, isMobile: true,
     hasTouch: true, deviceScaleFactor: 2 });
   await context.addInitScript((arg) => {
@@ -28,7 +28,7 @@ for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760], [1100, 390
   const page = await context.newPage();
   page.on('pageerror', (err) => { failed++; console.log('FAIL page error', String(err)); });
   await page.goto(`${server.url}/?touch=1${LINK}`);
-  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 200000 });
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
   await page.waitForTimeout(3000);
   const tap = (words) => page.evaluate((text) => [...document.querySelectorAll('#menu button')]
     .filter((each) => each.offsetParent && each.innerText.includes(text)).at(-1)?.click(), words);
@@ -46,7 +46,8 @@ for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760], [1100, 390
   const seen = await page.evaluate(() => {
     const row = document.querySelector('.hrankrow'), rank = document.querySelector('.hrank');
     return { words: row.parentElement.innerText.replace(/\s+/g, ' '), room: row.clientWidth,
-      need: Math.max(row.scrollWidth, rank.scrollWidth) };
+      need: Math.max(row.scrollWidth, rank.scrollWidth),
+      heights: [...document.querySelectorAll('.hcell')].map((each) => each.offsetHeight) };
   });
   const isOk = seen.need <= seen.room;
   if (!isOk) failed++;

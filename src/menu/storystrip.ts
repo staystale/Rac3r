@@ -56,8 +56,10 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 #menu .hcell .hv.pos { color: #ffd23a; }
 #menu .hcell .hv.below { color: #ff3a2a; }
 #menu .hcell .hv.sm { font-size: 13px; padding-top: 4px; }
-#menu .hcell .hrankrow { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-#menu .hcell .hrank { font-size: 13px; color: #4fd8ff; letter-spacing: .02em; }
+#menu .hcell .hrankrow { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; \
+line-height: 1; }
+#menu .hcell .hrankrow .hv, #menu .hcell .hrankrow .hv.sm { font-size: 14px; padding: 0; }
+#menu .hcell .hrank { font-size: 13px; line-height: 1; color: #4fd8ff; letter-spacing: .02em; }
 #menu .hcell.hclock { padding: 2px 6px 3px; justify-content: center; }
 #menu .hcell.hclock .pclock { flex: none; min-height: 0; padding: 0; background: transparent;
 border: 0; box-shadow: none; gap: 6px; }
@@ -78,7 +80,7 @@ pointer-events: auto; }
 #menu .hmenu button { min-height: 54px; margin: 0; }
 #menu .hcap { position: absolute; z-index: 2; pointer-events: none; padding: 5px 8px; \
 background: rgba(20,22,27,.88); border: 2px solid #000; display: flex; flex-direction: column; \
-gap: 4px; font-size: 13px; color: #f6eee6; letter-spacing: .08em; }
+gap: 4px; font-size: 13px; color: #f6eee6; letter-spacing: .08em; text-align: center; }
 #menu .hcap.hnext { position: static; margin: 8px 0; }
 #menu .hcap .hbar { height: 8px; background: #241c23; border: 2px solid #000; }
 #menu .hcap .hbar i { display: block; height: 100%; background: #4fd8ff; }
