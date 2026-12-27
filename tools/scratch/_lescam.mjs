@@ -25,7 +25,7 @@ for (const style of ['weave', 'slide']) {
     const eng = await import('/src/missions/engine.ts');
     const flow = await import('/src/game/menuflow.ts');
     const { shared } = await import('/src/game/state.ts');
-    shared.paused = false;
+    Object.assign(shared, { paused: false, started: true });
     const root = document.getElementById('menu'), mission = eng.missionById('adv1');
     root.className = 'gone'; root.innerHTML = '';
     const { time, weather } = adv.ADV_LAUNCH.adv1;
