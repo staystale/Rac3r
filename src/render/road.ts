@@ -163,7 +163,8 @@ function ribbonSurfaceAt(sub: Sub, dist: number) {
     if (isGhostInPass(sub, dist, ribbonPass)) return 'ghost';
   } else if (sub.under && underRoadOver(sub, dist)) return 'ghost';
   const sector = sub.sectorAt ? sub.sectorAt(dist) : null;
-  if (sector && 'art' in sector && sector.art) return sector.art;
+  const art = (sector as { art?: string } | null)?.art;
+  if (art) return art;
   return (sector && sector.surface) ? paintAs(sector.surface.id, sector.surface.under) : 'tarmac';
 }
 

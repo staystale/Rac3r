@@ -70,7 +70,7 @@ export const SPEEDWAY_SPEC: VenueSpec = {
 
 export const MEET_SPEC: VenueSpec = {
   id: 'grassoval-meet',
-  data: { ...WOBBLY_VENUE, pieces: [], layouts: {}, stands: [], buildings: [], tyres: [], rails: [],
+  data: { ...WOBBLY_VENUE, stands: [], buildings: [], tyres: [], rails: [],
     ...loopData(MEET_LOOP, 'lap'), ...meetHedges(MEET_LOOP) },
   share: 1,
   realRoadM: 13,
