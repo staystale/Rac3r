@@ -79,7 +79,7 @@ const GROUP = { trackday: 'TRACK DAY', grass: 'GRASS TRACK', stock: 'STOCK CARS'
   drift: 'PARKING · DRIFT' };
 const ALL_SIZES = [['390x660', 390, 660], ['390x844', 390, 844], ['844x390', 844, 390]];
 // (SIZE=390x660 keeps one size; WIDE=d adds 844x390 for the case with that letter)
-const sizesOf = (item) => ALL_SIZES.filter(([label]) => !process.env.SIZE || label === process.env.SIZE
+const sizesOf = (item) => ALL_SIZES.filter(([label]) => !process.env.SIZE || process.env.SIZE.split(',').includes(label)
   || (label === '844x390' && item.tag[0] === process.env.WIDE));
 const LINK = LINK_SWITCHES.map((name) => '&' + name + '=1').join('')
   + '&menu=1&loadscreen=0&guide=0&noaudio=1' + extraQuery();
@@ -237,7 +237,7 @@ const problems = () => page.evaluate(() => {
         + right.el.textContent.trim().slice(0, 16));
     }
   }
-  const go = [...menu.querySelectorAll('button')].find((el) => /START|TAKE YOUR|ACCEPT|DONE/
+  const go = [...menu.querySelectorAll('button')].find((el) => /START|TAKE YOUR|REPAIR|ACCEPT|DONE/
     .test(el.innerText) && el.offsetParent);
   if (!go) out.push('NO GO BUTTON');
   else {
