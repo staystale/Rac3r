@@ -41,8 +41,12 @@ export function homeSky(): Sky | null {
   return { ...sky, levels: startLevels(sky, false, middle, () => false) };
 }
 
-/** Puts a sky on the weather and the field. */
-export function applySky(sky: Sky): void {
+/**
+ * Puts a sky on the weather and the field.
+ * @param sky the sky
+ * @param isLightToo true to set the sky's darkness for it now (else the clock does, 4 a second)
+ */
+export function applySky(sky: Sky, isLightToo: boolean): void {
   setRain(sky.rain);
   setWetness(sky.wetness);
   WEATHER.snow = sky.snow;
@@ -51,7 +55,7 @@ export function applySky(sky: Sky): void {
   Object.assign(FIELD, sky.levels);
   // (the sky's darkness follows the cloud: the level change had set it for no cloud, and the
   // clock would only catch up when the race runs again, at the landing)
-  refreshSky(sky.rain);
+  if (isLightToo) refreshSky(sky.rain);
 }
 
 /**
@@ -88,5 +92,5 @@ export function moveSky(trip: SkyTrip, share: number, now: number): void {
   if (trip.isHome || (share < 1 && now - trip.setAt < SKY_STEP_MS)) return;
   trip.setAt = now;
   trip.isHome = share >= 1;
-  applySky(blendSky(trip.from, trip.to, share));
+  applySky(blendSky(trip.from, trip.to, share), trip.isHome);
 }

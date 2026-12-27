@@ -223,7 +223,7 @@ export function flyInFields(rock: (delayMs: number) => void, plain: () => void):
   if (!one) return false;
   one.rock = rock;
   one.plain = plain;
-  if (one.sky) applySky(one.sky.to);
+  if (one.sky) applySky(one.sky.to, true);
   shared.flyHold = true;
   if (one.isBroken || !isCountryOn() || !shared.renderer.flyView.canPaint()) {
     breakOff(one);
