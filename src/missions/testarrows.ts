@@ -29,8 +29,8 @@ const bent = (posX: number, posY: number, rot: number): TestArrow =>
   ({ x: posX, y: posY, rot, len: BENT_LEN, bend: LEFT });
 const LAP_ARROWS: TestArrow[] = [
   bent(1.9, 104, Math.PI / 2), { x: 30, y: 163.1, rot: 0, len: DOWN_LEN },
-  bent(105, 163.1, 0), { x: 198.1, y: 112, rot: -Math.PI / 2, len: DOWN_LEN },
-  bent(198.1, 112, -Math.PI / 2), { x: 150, y: 63.3, rot: Math.PI, len: DOWN_LEN },
+  bent(105, 163.1, 0), { x: 198.1, y: 124, rot: -Math.PI / 2, len: DOWN_LEN },
+  bent(198.1, 108, -Math.PI / 2), { x: 150, y: 63.3, rot: Math.PI, len: DOWN_LEN },
   bent(60, 63.3, Math.PI), { x: 1.9, y: 84, rot: Math.PI / 2, len: DOWN_LEN },
 ];
 
