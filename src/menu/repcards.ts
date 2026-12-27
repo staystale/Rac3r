@@ -85,7 +85,8 @@ export function showCareerOver(menu: Menu, startAgain: () => void, out: () => vo
   for (const [name, value, colour] of careerRows(save)) {
     const row = addElement(rows, 'div', '');
     row.style.cssText = 'display:flex;justify-content:space-between;gap:12px;'
-      + 'padding:' + (isShort ? 7 : 12) + 'px 0;font-size:14px;border-bottom:2px solid ' + MENU_COL.edge;
+      + 'padding:' + (isShort ? 7 : 12) + 'px 0;font-size:14px;border-bottom:2px solid '
+      + MENU_COL.edge;
     addElement(row, 'span', name).style.color = MENU_COL.dim;
     addElement(row, 'span', value).style.color = colour;
   }
