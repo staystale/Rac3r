@@ -375,7 +375,8 @@ export function caughtBySpeedCamera() {
   const cam = speedCamera(hwLevel(), game.car);
   if (cam) {
     game.camCaught = { ...cam, at: performance.now() };
-    noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA ' + cam.mph + ' MPH', amount: cam.fine });
+    noteStoryFine({ kind: 'camera', what: 'SPEED CAMERA ' + cam.mph + ' MPH', amount: cam.fine,
+      mph: cam.mph });
     game.camFines = (game.camFines || 0) + cam.fine;
     game.camCount = (game.camCount || 0) + 1;
     // in memory only: saveRecords writes it at a safe moment

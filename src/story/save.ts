@@ -10,6 +10,7 @@ import { STAT_NAMES, stockLevels } from '../carlevels.ts';
 import type { CarLevels } from '../carlevels.ts';
 import { toEvents } from './eventsave.ts';
 import type { EventRecord } from './eventsave.ts';
+import { ticketsField } from './tickets.ts';
 
 /** The five difficulties' ids (ai/traits.ts DIFFICULTIES), easiest first. */
 export const STORY_DIFFS = ['mobile', 'game', 'realish', 'rich', 'real'] as const;
@@ -116,6 +117,7 @@ export interface StorySave {
   stickers?: string[];   // ?stickers: the sponsor brands whose sticker a deal has given you
   // ?trophyset: the classes whose DIAMOND trophy is earned, for ever (story/diamond.ts)
   diamonds?: string[];
+  tickets?: string[];   // ?ticketlog: the last police tickets, newest first (story/tickets.ts)
 }
 
 /** What is kept on the device: the save and the device's own "backed out of Story" flag. */
@@ -536,11 +538,11 @@ export function sanitise(raw: unknown): StorySave | null {
  * @returns the fields that are present
  */
 function laterFields(data: Record<string, unknown>, owned: OwnedCar[]):
-  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds'> {
+  Pick<StorySave, 'street' | 'stickers' | 'front' | 'events' | 'diamonds' | 'tickets'> {
   const street = toStreet(data.street), stickers = toIds(data.stickers);
   const events = toEvents(data.events), diamonds = toIds(data.diamonds);
   const front = toIds(data.front).filter((each) => owned.some((car) => car.id === each));
-  return { ...(front.length ? { front } : {}),
+  return { ...(front.length ? { front } : {}), ...ticketsField(data.tickets),
     ...(street ? { street } : {}), ...(events ? { events } : {}),
     ...(stickers.length ? { stickers } : {}), ...(diamonds.length ? { diamonds } : {}) };
 }
@@ -605,7 +607,6 @@ export function checkOf(text: string): string {
   }
   return hash.toString(16).padStart(8, '0');
 }
-
 
 // Crockford's base32 alphabet (no I, L, O or U: read as 1, 1, 0 and V when pasted)
 const BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

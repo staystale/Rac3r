@@ -91,8 +91,8 @@ export const SPRITES: Record<string, string[]> = {
     'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk', '.G................................G.',
     '.G................................G.', '.G................................G.'],
   board: Array.from({ length: 44 }, (unused, row) => (row === 0 ? 'nnnnnnnn' : 'nuuuuuun')),
-  ticket: ['BwBwBwBwB', 'wBwBwBwBw', 'khhhhhhhk', 'khhhkkhhk', 'khhkhhhhk', 'khhkkhhhk',
-    'khhkhhhhk', 'khhkkkhhk', 'khhhhhhhk', 'khkkkkkhk', 'kkkkkkkkk'],
+  ticket: ['BwBwBwBwB', 'wBwBwBwBw', 'khhhkkhhk', 'khhkhhkhk', 'khhkhhhhk', 'khkkkkhhk',
+    'khhkhhhhk', 'khhkhhhhk', 'khkkkkkhk', 'khhhhhhhk', 'kkkkkkkkk'],
   mugtea: ['.ggg.', 'gnnng', 'gnnngg', 'gnnng.', '.ggg..'],
 };
 
