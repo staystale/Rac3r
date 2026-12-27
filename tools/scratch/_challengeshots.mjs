@@ -23,7 +23,7 @@ process.on('exit', server.stop);
 const browser = await launchBrowser();
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 900000);
 
-for (const one of CASES) {
+for (const one of CASES.filter((each) => !process.env.CASE || each.tag.startsWith(process.env.CASE))) {
   const owned = [{ id: 'c0', carId: one.car, condition: 'good', levels: one.levels }];
   const store = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 30000, rep: one.rep,
     licences: ['driving'], done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc5', 'hw-first'], tried: true,
