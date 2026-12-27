@@ -80,6 +80,7 @@ async function runTry({ leg, who, seed }) {
       };
       let hits0 = you.dmgHits || 0;
       const excused = [], cuts0 = you._cuts || 0, past = [], laps = [], spot = [], was = new Map();
+      const trace = [];
       let hasRun = false, frame = 0, lapNo = game.lap.lap, passed = 0, passedBy = 0, end = null;
       // what the car last struck, by the game's own note of it
       const kinds = [];
@@ -103,6 +104,8 @@ async function runTry({ leg, who, seed }) {
         const lapT = game.lap.lapTime;
         past.push([place(you), game.ai.map((one) => place(one.car))]);
         if (past.length > 61) past.shift();
+        // (the last 7 s, twice a second: the lap's touches on the way out of the pits)
+        if (frame % 30 === 0) { trace.push([+(frame / 60).toFixed(1), !!you.joining, place(you), game.ai.map((one) => ({ ...place(one.car), follow: !!one.driver?.state?.follow, thr: +(one.car.throttle ?? one.car.inp?.throttle ?? -1).toFixed(1) }))]); if (trace.length > 14) trace.shift(); }
         const [me, others] = past[past.length - 1];
         if (level.id === 'brands-snatch-indy' && frame % 6 === 0) others.forEach((it) => { const d = wrap(it.s - hot); if (Math.abs(d) < 100) spot.push([Math.round(d / 20) * 20, +it.v.toFixed(1), +it.off.toFixed(1)]); });
         others.forEach((it, at) => { const gap = wrap(it.s - me.s), old = was.get(at); if (old !== undefined && Math.abs(gap) < 40 && Math.abs(old) < 40) { if (old > 0 && gap <= 0) passed++; if (old < 0 && gap >= 0) passedBy++; } was.set(at, gap); });
@@ -133,6 +136,7 @@ async function runTry({ leg, who, seed }) {
           if (best < 7) {
             const at = game.ai.findIndex((one) => one.car === near), old = past[Math.max(0, past.length - 31)], now = past[past.length - 1];
             const dx = near.x - you.x, dy = near.y - you.y, a = now[1][at], b = old[1][at], my = now[0], mine = old[0], toIt = Math.sign(a.off - my.off) || 1;
+            if (end.lap === 1 && end.t < 20) end.trace = trace.map(([t, joins, mine2, all]) => { const it = all[at]; return [t, joins ? 'J' : '-', +wrap(it.s - mine2.s).toFixed(0), Math.round(mine2.v * 3.6), Math.round(it.v * 3.6), +mine2.off.toFixed(1), +it.off.toFixed(1), it.follow ? 'F' : '-'].join(' '); });
             Object.assign(end, { car: near.spec.id.split('#')[0], along: +(dx * Math.cos(you.heading) + dy * Math.sin(you.heading)).toFixed(1), side: +(-dx * Math.sin(you.heading) + dy * Math.cos(you.heading)).toFixed(1),
               kmh: Math.round(my.v * 3.6), its: Math.round(a.v * 3.6), mySlow: +((mine.v - my.v) / 0.5).toFixed(1), itsSlow: +((b.v - a.v) / 0.5).toFixed(1),
               // (metres each moved across the road toward the other in the last half second)
