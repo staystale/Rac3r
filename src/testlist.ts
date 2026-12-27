@@ -499,12 +499,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'or turn in on one beside you: the lap ends, as before.',
     wrong: 'A fail for a car that hit you, no fail when you hit one or turned in on it.' },
   { id: 'rolledit', added: '2026-12-27', name: 'YOU ROLLED IT (?rolledit=1)',
-    where: 'Story link + &rolledit=1: EVENTS > LICENCES, any driving lesson, ARDS or advanced lesson',
+    where: 'Story link + &rolledit=1: EVENTS > LICENCES, a driving lesson, ARDS or ADVANCED',
     try: 'Roll the car. On its side or roof: the run fails, the sheet says YOU ROLLED IT and the '
       + 'instructor has a word. Back on its wheels: drive on, no fail.',
     wrong: 'A roll called YOU HIT SOMETHING, a fail after landing on the wheels, no voice.' },
   { id: 'lessontips', added: '2026-12-27', name: 'Slow in at the island (?lessontips=1)',
-    where: 'Story link + &advlicence=1&advlessons2=1&lessontips=1: ADVANCED DRIVING > DRIFT CONTROL',
+    where: 'Story link + &advlicence=1&advlessons2=1&lessontips=1: ADVANCED > DRIFT CONTROL',
     try: 'Go round the island well over 25 mph without a slide: TOO QUICK GOING IN. The driving '
       + 'lesson A LAP WITHOUT TOUCHING ANYTHING: a wheel off the road for 2 seconds fails, not 1.',
     wrong: 'TOO QUICK said during a slide or at about 20 mph; a card that still says 1 second.' },

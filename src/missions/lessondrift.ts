@@ -44,20 +44,24 @@ function halfCoach(state: LessonState, slip: number, speed: number, dt: number):
   if (isHeld && (mem.orbit ?? 0) > NEAR_ORBIT_RAD) coach(state, 'lesNearIsland');
 }
 
+/** Before the first slide: the speed to go in at, then turn in and give it the gas. */
+function beginWords(state: LessonState, speed: number, slip: number, radius: number,
+  dt: number): void {
+  const isBuilt = speed >= NUM.L3_BUILD_MPS, isWaiting = state.mem.begun !== 1;
+  if (!isBuilt && isWaiting && state.t > 3) say(state, 'lesDriftFeather');
+  const isGripping = isWaiting && slip < NUM.SLIDE_RAD;
+  const noSlideS = holdFor(state, 'noslide', isBuilt && isGripping, dt);
+  const quickS = holdFor(state, 'quick', speed > QUICK_MPS && isGripping, dt);
+  if (noSlideS > NUM.L3_UNDER_S && radius > RING_LAY.R + WIDE_M) {
+    say(state, 'lesDriftTurn', false, 1);
+  } else if (FIX.lessontips && quickS > QUICK_S) say(state, 'lesDriftQuick', false, 1);
+  else if (noSlideS > NUM.L3_UNDER_S) say(state, 'lesDriftPower', false, 8);
+}
+
 /** The words before and during the slide, from what the car does. */
 function driftWords(state: LessonState, sample: LessonSample, speed: number, slip: number): void {
   const { mem } = state, radius = Math.hypot(sample.x - RING_LAY.x, sample.y - RING_LAY.y);
-  const isBuilt = speed >= NUM.L3_BUILD_MPS;
-  if (!isBuilt && mem.begun !== 1 && state.t > 3) say(state, 'lesDriftFeather');
-  const noSlideS = holdFor(state, 'noslide', isBuilt && slip < NUM.SLIDE_RAD && mem.begun !== 1,
-    sample.dt);
-  const quickS = holdFor(state, 'quick', speed > QUICK_MPS && slip < NUM.SLIDE_RAD
-    && mem.begun !== 1, sample.dt);
-  if (noSlideS > NUM.L3_UNDER_S && radius > RING_LAY.R + WIDE_M) {
-    say(state, 'lesDriftTurn', false, 1);
-  }
-  else if (FIX.lessontips && quickS > QUICK_S) say(state, 'lesDriftQuick', false, 1);
-  else if (noSlideS > NUM.L3_UNDER_S) say(state, 'lesDriftPower', false, 8);
+  beginWords(state, speed, slip, radius, sample.dt);
   // (about to spin: it cuts in, KEEP THE GAS ON is the wrong advice now)
   if (slip > TOO_MUCH_RAD) say(state, 'lesDriftCounter', true, 8);
   if (mem.begun === 1 && mem.chain > 1 && slip < 0.45) say(state, 'lesDriftInto', false, 1);

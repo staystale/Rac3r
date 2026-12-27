@@ -10,7 +10,7 @@ const NAMES = [...new Set([...LINK_NAMES, 'advlessons2', ...(isOn ? ['rolledit',
 const LINK = NAMES.map((name) => '&' + name + '=1').join('') + '&menu=1&loadscreen=0&rules=1' + extraQuery();
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 1500000);
 const server = await startServer(), browser = await launchBrowser({ args: ['--mute-audio'] });
-const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: ['driving'], tried: true, started: true,
+const save = { v: 1, diff: 'game', money: 2000, rep: 130, licences: ['driving'], tried: true, started: true,
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: { engine: 3, body: 3, suspension: 3,
     drivetrain: 3, quality: 8 } }], done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc6', 'tc5', 'hw-first'],
   market: { seed: 4242, bought: [], saved: [] } };

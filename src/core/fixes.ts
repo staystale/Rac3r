@@ -662,7 +662,7 @@ export const FIX = {
   // ?advlessons2=1 (owner 12-26, needs ?advlicence): the four lessons rebuilt: each says what to do
   // and how the car should end up, and coaches by what the car does; off, the lessons as before
   advlessons2: atLoad('advlessons2'),
-  // ?licflow=1 (owner 12-26, needs ?story and ?storyhub): LICENCES has a submenu for each; RESET and
+  // ?licflow=1 (owner 12-26, needs ?story, ?storyhub): LICENCES has a submenu for each; RESET and
   // RESTART start the attempt again with its prompt; the end sheet is PASSED or NOT YET, ACCEPT or
   // RETRY; the licences held show as symbols, and ADVANCED as a stamp on the driving licence
   licflow: atLoad('licflow'),
