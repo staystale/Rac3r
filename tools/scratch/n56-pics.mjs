@@ -58,6 +58,7 @@ for (const id of ONLY) {
   await page.evaluate(async (missionId) => {
     const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
     const mission = eng.missionById(missionId), lesson = adv.ADV_LAUNCH[missionId];
+    (await import('/src/menu.ts')).hideMenu(window.__game.menu);
     flow.launch(mission.levelId, mission.car, lesson
       ? { mission: missionId, testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD[missionId] || {}) }
       : { mission: missionId });
