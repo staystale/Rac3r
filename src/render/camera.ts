@@ -452,7 +452,8 @@ function stepZoom(ctx: CameraCtx, car: CamCar, wallDt: number) {
   // (a long vehicle's fit is a second ceiling on the target, eased by the same spring)
   const rig = longRig(car);
   const ceiling = rig ? rigZoom(rig, view, camState.reversing === true, hudArea(ctx)) : 1;
-  const cap = Math.min(leadZoomCap(view.H, view.PPM, car.y), lapCap(ctx, car, Math.max(speed, vNow)));
+  const lap = lapCap(ctx, car, Math.max(speed, vNow));
+  const cap = Math.min(leadZoomCap(view.H, view.PPM, car.y), lap);
   const target = Math.max(ZOOM_MIN, Math.min(1, want, ceiling, cap));
   springZoom(ctx, target, wallDt);
 }
