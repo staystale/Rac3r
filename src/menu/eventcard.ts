@@ -17,7 +17,6 @@ import { fmtTime } from '../hud/widgets.ts';
 import { autoSave, storyStore } from '../story/store.ts';
 import { carReasonOf } from '../story/runcosts.ts';
 import { limitNotesOf } from './limitwords.ts';
-import { hasHeats, heatLaps } from '../story/mixrounds.ts';
 import { noteCardOpened } from '../story/carlimits.ts';
 import { carNameOf, garageReasonOf, suitableCars, swapFor, takeName } from '../story/eventcar.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
@@ -37,8 +36,7 @@ import { streetTune } from '../story/streetrace.ts';
 import { FIX } from '../core/fixes.ts';
 import {
   addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyreStopper, clearPane,
-  isClear, twoColumns,
-} from './clearcards.ts';
+  isClear, twoColumns, roundLaps } from './clearcards.ts';
 import { addClearMore } from './clearmore.ts';
 import type { GoWords } from './clearcards.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
@@ -47,7 +45,7 @@ import { ROSTER } from '../cars.ts';
 import { LEVELS } from '../world/levels/index.ts';
 import { LAP_METRES } from '../world/levels/laplengths.ts';
 import {
-  bracketWords, fitsBracket, fitsEvent, lapsOf, lockReasonOf, mixWords, OVER_LIMIT_WORDS, poolOf,
+  bracketWords, fitsBracket, fitsEvent, lockReasonOf, mixWords, OVER_LIMIT_WORDS, poolOf,
 } from '../story/events.ts';
 import {
   cardMoneyOf, dealSeedOf, eventVersionOf, finishesOf, gridSlotOf, nextSeasonOf, recordOf,
@@ -68,18 +66,6 @@ const DIFF_ORDER = ['mobile', 'game', 'realish', 'rich', 'real'];
  */
 const venueName = (venueId: string): string => (LEVELS.find((level) => level.id === venueId)?.name
   ?? venueId).toUpperCase();
-
-/**
- * The laps of a round: the test switch ?evlaps when set, else the event's own.
- * @param event the event
- * @param round the round, 0 first
- * @returns laps
- */
-export function roundLaps(event: StoryEvent, round: number): number {
-  if (FIX.evlaps) return Math.min(10, FIX.evlaps);
-  const laps = lapsOf(event, event.venues[round]);
-  return FIX.mixrounds && hasHeats(event) ? heatLaps(event, round, laps) : laps;
-}
 
 /**
  * Whether a car may take part: the bracket and a car that owes nothing.

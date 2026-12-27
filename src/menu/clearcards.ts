@@ -11,7 +11,7 @@ import { addSymbol, weatherSymbolOf } from './symbols.ts';
 import type { SymbolName } from './symbols.ts';
 import { MENU_COL } from './palette.ts';
 import type { LimitNotes } from './limitwords.ts';
-import { hasHeats } from '../story/mixrounds.ts';
+import { hasHeats, heatLaps } from '../story/mixrounds.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { addFact } from './storyhwrun.ts';
 import { storyDress } from './storycars.ts';
@@ -29,6 +29,7 @@ import { cardMoneyOf, finishesOf } from '../story/eventrun.ts';
 import { lookOfOwned } from '../story/hurtlook.ts';
 import { meanWear, setOnCar } from '../story/tyrebuy.ts';
 import type { Menu } from '../menu.ts';
+import { lapsOf } from '../story/events.ts';
 import type { StoryEvent } from '../story/events.ts';
 import type { EventRecord } from '../story/eventsave.ts';
 import type { OwnedCar, StorySave, TyreSet } from '../story/save.ts';
@@ -84,6 +85,18 @@ export function fittingRack(save: StorySave, car: OwnedCar): TyreSet[] {
   return (save.rack ?? []).filter((set) => !!row && tyreFits(tyreOf(set.tyre), row)).reverse();
 }
 
+/**
+ * The laps of a round: the test switch ?evlaps when set, else the event's own.
+ * @param event the event
+ * @param round the round, 0 first
+ * @returns laps
+ */
+export function roundLaps(event: StoryEvent, round: number): number {
+  if (FIX.evlaps) return Math.min(10, FIX.evlaps);
+  const laps = lapsOf(event, event.venues[round]);
+  return FIX.mixrounds && hasHeats(event) ? heatLaps(event, round, laps) : laps;
+}
+
 /** how strongly a round already run is drawn, 0 .. 1 */
 const DONE_OPACITY = 0.5;
 /** the room for a chance, px, so the weather symbols stand in one column */
@@ -92,7 +105,8 @@ const CHANCE_PX = 34;
 /**
  * The rounds, a row each: R1, the track, then the weather symbol with its chance beside it (a
  * round done is greyed and shows your place instead); the next round outlined. Every event reads
- * the same, the track named on every row even when they all share it.
+ * the same, the track named on every row even when they all share it; heats and a final
+ * (?mixrounds, all on the one grass track) are named as that, with their laps.
  * @param panel the pane
  * @param event the event
  * @param record the season's record
@@ -110,7 +124,8 @@ export function addRoundRows(panel: HTMLElement, event: StoryEvent, record: Even
     const forecast = forecasts[index - next], done = index < next;
     if (done) row.style.opacity = String(DONE_OPACITY);
     const heat = index < event.venues.length - 1 ? 'HEAT' : 'FINAL';
-    const words = venueTitle(venueId) + (FIX.mixrounds && hasHeats(event) ? ' · ' + heat : '');
+    const words = FIX.mixrounds && hasHeats(event) ? heat + ' · ' + roundLaps(event, index)
+      + ' LAPS' : venueTitle(venueId);
     addElement(row, 'div', words).style.cssText = 'flex:1;font-size:14px;min-width:0';
     const symbol = addElement(row, 'div', '');
     symbol.style.cssText = `flex:none;width:${17 * SYMBOL_SCALE}px;display:flex;`
