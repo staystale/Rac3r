@@ -41,8 +41,8 @@ export function beside(loop: Point[], share: number, offsetM: number,
  * @returns the props
  */
 export function speedwayProps(loop: Point[]): Landmark[] {
-  // the floodlight pylons round the bowl, about 52 m apart (a pylon prop is a lit lamp)
-  const out: Landmark[] = sharesOf(0.04, 0.04 + 8 / 9, 9)
+  // the floodlight pylons round the bowl, about 34 m apart, a pool is 34 m (a pylon prop is a lit lamp)
+  const out: Landmark[] = sharesOf(0.02, 0.02 + 13 / 14, 14)
     .map((share) => beside(loop, share, 12.5, { kind: 'pylon', size: 2 }));
   // and on the infield's grass, so the middle of the pitch is in a pool too (a pool is 34 m)
   for (const [x, y] of [[-30, -30], [0, -30], [30, -30], [-30, 30], [0, 30], [30, 30], [62, 0]])
@@ -59,7 +59,7 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   out.push({ at: [-44, 31], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
   out.push({ at: [-42, 31], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
   // fans along the pits' fence
-  for (const share of sharesOf(0.515, 0.565, 3))
+  for (const share of sharesOf(0.52, 0.57, 3))
     out.push(beside(loop, share, 11.2, { kind: 'crowd', size: 3, len: 9,
       seed: Math.round(share * 90) }));
   return out;
