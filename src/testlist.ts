@@ -14,6 +14,12 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'laprec', added: '2026-12-27', name: 'Lap recorder (?laprec=1, with ?report=1)',
+    where: 'Test link + &laprec=1&report=1: TEST MODE, LAP RECORDER',
+    try: 'Tap a track and drive five clean laps (no reset, no wall, no car). Pause, SEND REPORT: '
+      + 'it reads SENT. The row counts your clean laps, "3 OF 5 LAPS".',
+    wrong: 'Any banner while driving, a different feel with it on, SENT with nothing sent, a '
+      + 'lap counted after a reset or a wall.' },
   { id: 'rivallooks', added: '2026-12-26',
     name: 'Rivals with their own paint and sponsors (?rivallooks=1)',
     where: 'Story link + &rivallooks=1: EVENTS, a grass track race, then a circuit race',

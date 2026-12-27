@@ -25,6 +25,7 @@ import { presentNewBest, trophyBefore } from './trophyhome.ts';
 import { clockText } from '../story/hwbonus.ts';
 import { askLeaveRace } from './leaverace.ts';
 import { fmtTime } from '../hud/widgets.ts';
+import { addSendReport } from './laprecmenu.ts';
 
 // the most letters of a name on a narrow screen: with a BEST column, or without one
 export const NAME_CAP = 7, NAME_CAP_WIDE = 10;
@@ -84,6 +85,7 @@ export function showPause(menu: Menu, act: PauseActions) {
   });
   if (act.tests && TEST_LIST.length) addButton(menu, panel, 'TESTING · ' + TEST_LIST.length,
     () => showTesting(menu, act));   // the test queue (src/testlist.ts)
+  addSendReport(menu, panel);   // ?laprec: posts the recorded laps (menu/laprecmenu.ts)
   if (act.rules) addButton(menu, panel, 'EVENT RULES', () => {
     hideMenu(menu);
   act.rules!();

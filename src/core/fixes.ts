@@ -74,6 +74,13 @@ export const FIX = {
   // at its end as a "trace" post (ui/report.ts), for tools/drifttrace.mjs and the AI that learns
   // from you; off, nothing is sampled or posted
   driftrec: atLoad('driftrec'),
+  // ?laprec=1 (with ?report=1; a DEV TOOL for a test link, not part of the game): in TEST MODE
+  // each clean lap of a circuit is recorded 60 times a second (game/laprec.ts: place, speed, yaw,
+  // steering, pedals, gear, wheels off the track), kept on the device (game/lapstore.ts) and
+  // sent one post a lap by SEND REPORT on the pause menu; TEST MODE gets a LAP RECORDER list of
+  // five tracks (menu/laprecmenu.ts); tools/laprecread.mjs reads the log; off, nothing is
+  // sampled, kept, posted or listed
+  laprec: atLoad('laprec'),
   // ?soundtest=1: the listening page over the menu and the demo renderer of tools/soundemo.mjs
   // (audiosoundtest.ts); not part of the game
   soundtest: atLoad('soundtest'),
