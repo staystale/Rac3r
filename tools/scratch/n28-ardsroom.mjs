@@ -5,6 +5,7 @@
 //   node tools/scratch/n28-ardsroom.mjs [LEVELS] [DRIVERS=s3,s3t,s3r,s1,s1r] [SEEDS=8] ; env CONC, MAX_MIN
 // (every frame is 1/60 s of the fake clock, so the PC's frame rate cannot matter; "t" = steered ten
 // times a second only, as on a page that draws 10 frames a second)
+// "-c44": the lent car's centre of gravity at 0.44 m; "-u5": its SUSPENSION at 5 (measuring only).
 // TRY lines: how each ended, and at a touch the two cars over the last second. SPOT lines: the
 // traffic's speed and place across the road at the Brands corner of the 12-27 drives.
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -29,16 +30,16 @@ async function runTry({ leg, who, seed }) {
       const { openTuneOf } = await import('/src/game/opentrack.ts');
       window.__game.launch(one.levelId, one.car, { mission: one.id, testDrive: true, time: 12, levels: one.levels, tyre: one.tyre,
         openTrack: true, aiCars: 'class', diff: 1, aiTune: openTuneOf(1), aiUp: { steps: one.trafficSteps, ahead: 0, inClass: true } });
-    }, leg);
+    }, { ...leg, levels: { ...leg.levels, suspension: +(/-u(\d)/.exec(who)?.[1] ?? leg.levels.suspension) } });
     await page.waitForTimeout(SETTLE_MS);
-    return await page.evaluate(async ([skill, hasRoom, isTen, persona, target, withJolts]) => {
+    return await page.evaluate(async ([skill, hasRoom, isTen, persona, target, withJolts, cg]) => {
       const game = window.__game, eng = await import('/src/missions/engine.ts');
       const { createAIDriver } = await import('/src/ai/circuit.ts');
       const { aiTraits } = await import('/src/ai/traits.ts');
       const { branchesOf, looseBandOf, racingLine, nearestIdx } = await import('/src/ai/line.ts');
       const { onTrack, querySubtrack } = await import('/src/lab.ts');
       const level = game.level, sub = level.subtrack, total = sub.totalDist, pits = level.pits, you = game.car;
-      const driver = createAIDriver(level, aiTraits(skill, 0, 6, persona));
+      const driver = (cg && (you.spec = { ...you.spec, cg }), createAIDriver)(level, aiTraits(skill, 0, 6, persona));
       const branch = pits && branchesOf(level, racingLine(level, looseBandOf(level, driver.traits.skill))).pit;
       if (branch) {
         you._pitPick = pits.boxes.length - 1;
@@ -106,7 +107,7 @@ async function runTry({ leg, who, seed }) {
         if ((you.dmgHits || 0) > hits0) {
           let near = null, best = 99;
           for (const { car } of game.ai) { const d = Math.hypot(car.x - you.x, car.y - you.y); if (d < best) { best = d; near = car; } }
-          end = { how: 'touch', lap: laps.length + 1, t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), apart: +best.toFixed(1) };
+          end = { how: you.roll ? 'ROLLED OVER' : 'touch', lap: laps.length + 1, t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), apart: +best.toFixed(1) };
           end.kinds = kinds.filter((one) => one[0] > frame - 12).slice(-4).map((one) => one[1]);
           end.at = at0.map((one) => +one.toFixed(1)); end.heading = +you.heading.toFixed(2);
           end.dv = +Math.hypot(you.vx - v0[0], you.vy - v0[1]).toFixed(1); end.off = +past[past.length - 1][0].off.toFixed(1);
@@ -119,7 +120,7 @@ async function runTry({ leg, who, seed }) {
               kmh: Math.round(my.v * 3.6), its: Math.round(a.v * 3.6), mySlow: +((mine.v - my.v) / 0.5).toFixed(1), itsSlow: +((b.v - a.v) / 0.5).toFixed(1),
               // (metres each moved across the road toward the other in the last half second)
               iMoved: +((my.off - mine.off) * toIt).toFixed(2), itMoved: +(-(a.off - b.off) * toIt).toFixed(2), wasGap: +wrap(b.s - mine.s).toFixed(1), turn: Math.round(turnAhead(my.s, 45)) });
-          } else end.how = 'object';
+          } else if (!you.roll) end.how = 'object';
         } else if (hasRun && !isRunning) {
           const timed = laps[1];
           end = { how: timed && timed < target ? 'PASSED' : (you._cuts || 0) > cuts0 ? 'cut' : timed ? 'too slow' : 'other rule', lap: laps.length + (timed ? 0 : 1), t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y) };
@@ -128,7 +129,7 @@ async function runTry({ leg, who, seed }) {
         }
       }
       return { end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
-    }, [+who[1], who.includes('r'), who.includes('t'), seed, leg.targetS, !!process.env.JOLTS]);
+    }, [+who[1], /^s\dr/.test(who), /^s\dt/.test(who), seed, leg.targetS, !!process.env.JOLTS, +(/-c(\d\d)/.exec(who)?.[1] ?? 0) / 100]);
   } finally { await page.context().close(); }
 }
 let next = 0;
