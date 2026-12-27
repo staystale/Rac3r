@@ -22,7 +22,7 @@ import type { Rank } from './story/ranks.ts';
 
 /** How good a driver is, as its car shows it. */
 export type RivalType = 'rookie' | 'amateur' | 'pro';
-/** What a rival's car looks like: a type (?rivallooks) or, with ?ranklooks, one of the six ranks. */
+/** What a rival's car looks like: a type (?rivallooks), or with ?ranklooks one of six ranks. */
 export type RivalLook = RivalType | Rank;
 /** @returns the look is a rank's (?ranklooks): the ranks are in capitals, the types are not */
 export const isRank = (look: RivalLook): look is Rank => RIVAL_RANKS.some(({ rank }) =>
@@ -358,8 +358,8 @@ RivalLivery {
   const pair = isClear(favourite) ? favourite : schemes.find(isClear) ?? favourite;
   let [trim, third] = pair;
   if (rank === 'EXPERT') {
-    // (an expert's big second colour is gold, so it reads at a glance, chrome where gold clashes; the
-    // third, the contrast: the scheme's own colours, else white or black)
+    // (an expert's big second colour is gold, so it reads at a glance, chrome where gold
+    // clashes; the third, the contrast: the scheme's own colours, else white or black)
     trim = ACCENTS.find((each) => apart(each, body)) ?? ACCENTS[0];
     third = [pair[0], pair[1], WHITE, BLACK].find((each) => apart(each, body)
       && apart(each, trim)) ?? pair[1];
