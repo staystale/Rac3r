@@ -5,6 +5,7 @@
 // card while a series is under way (menu/storyhome.ts), so these are the only ways on. Built from
 // the series card's own rows (eventcard.ts), the tyre screen, the stat sections and the menu's
 // question pop-up; nothing is a second version of any of them.
+import { placeWord } from './placewords.ts';
 import { addButton, addElement } from './widgets.ts';
 import { carToDrive, fitShortScreen } from './storyhwrun.ts';
 import { addStatSections } from './statsections.ts';
@@ -294,7 +295,7 @@ export function showFinalCard(menu: Menu, event: StoryEvent, record: EventRecord
   addElement(panel, 'div', 'CHAMPIONSHIP OVER · SEASON ' + record.season, 'sub');
   const facts = addElement(panel, 'div', '', 'picker');
   if (isCompactMenu()) fitShortScreen(panel, facts);
-  addEventTrophy(addRow(facts, 'YOU FINISHED', 'P' + rank + ' OF ' + (event.rivals + 1)), rank,
+  addEventTrophy(addRow(facts, 'YOU FINISHED', placeWord(rank) + ' PLACE'), rank,
     event, 'big');
   addTopThree(facts, event, record);
   const isBonus = (record.places[event.venues.length - 1] ?? 0) >= 1;
@@ -341,7 +342,7 @@ function showClearFinal(menu: Menu, season: { event: StoryEvent; record: EventRe
   clearPane(panel);
   const [left, right] = twoColumns(panel);
   addElement(left, 'h2', event.name);
-  const big = addElement(left, 'div', 'P' + rank + ' OF ' + (event.rivals + 1));
+  const big = addElement(left, 'div', placeWord(rank) + ' PLACE');
   big.style.cssText = 'font-size:28px;display:flex;align-items:center;gap:12px;color:'
     + (rank === 1 ? MENU_COL.gold : MENU_COL.fg);
   addEventTrophy(big, rank, event, 'big');

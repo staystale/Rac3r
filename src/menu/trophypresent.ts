@@ -12,6 +12,7 @@ import { earnsDiamond, isTimedEvent } from '../story/diamond.ts';
 import { finishesOf, isSeasonDone, recordOf } from '../story/eventrun.ts';
 import { storyStore } from '../story/store.ts';
 import { Run, burst } from './buycelebration.ts';
+import { placeWord } from './placewords.ts';
 import { ROSTER } from '../cars.ts';
 import { sfx } from '../audiosfx.ts';
 import type { ConfettiSize } from './buycelebration.ts';
@@ -21,7 +22,6 @@ interface PresentMenu {
   root: HTMLElement; openedAt: number; api?: { calm?: (on: boolean) => void };
 }
 
-const PLACE_WORDS: Record<number, string> = { 1: '1ST', 2: '2ND', 3: '3RD' };
 // the words of the diamond (they are also on its plinth; menu/trophycabinet shows them too)
 const DIAMOND_WORDS = { grid: 'BACK TO 1ST', timed: '10% CLEAR' };
 // screen pixels kept for the card's name, line and CONTINUE, and the card's side margins
@@ -91,7 +91,7 @@ function holdCalm(menu: PresentMenu, panel: HTMLElement, kind: string): void {
 
 /** The words under a trophy. */
 const wordsOf = (place: number, isDiamond: boolean, isTimed: boolean): string => (isDiamond
-  ? 'DIAMOND · ' + (isTimed ? DIAMOND_WORDS.timed : DIAMOND_WORDS.grid) : PLACE_WORDS[place]);
+  ? 'DIAMOND · ' + (isTimed ? DIAMOND_WORDS.timed : DIAMOND_WORDS.grid) : placeWord(place));
 
 /**
  * Presents a trophy and runs `onClose` on CONTINUE.
