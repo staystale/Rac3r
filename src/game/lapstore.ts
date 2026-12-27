@@ -75,7 +75,8 @@ function drop(index: StoreIndex, lapId: string): void {
  * @param key the track and car just added to
  */
 function trim(index: StoreIndex, key: string): void {
-  const mine = index.laps.filter((lap) => lap.key === key).sort((first, second) => first.time - second.time);
+  const mine = index.laps.filter((lap) => lap.key === key)
+    .sort((first, second) => first.time - second.time);
   for (const slow of mine.slice(KEEP_PER_KEY)) drop(index, slow.id);
   let total = index.laps.reduce((sum, lap) => sum + lap.size, 0);
   while (total > BUDGET_CHARS && index.laps.length > 1) {
