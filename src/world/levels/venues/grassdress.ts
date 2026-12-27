@@ -44,10 +44,10 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   const out: Landmark[] = [];
   // the pits: a row of pop-up tents in team colours, the transporters behind them
   const tents = ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e', '#2f9d57', '#e06a1a'];
-  tents.forEach((col, i) => out.push({ at: [-61, -17 + i * 6.8], kind: 'gazebo', size: 5,
+  tents.forEach((col, i) => out.push({ at: [-57, -17 + i * 6.8], kind: 'gazebo', size: 5,
     col, rot: 0 }));
-  out.push({ at: [-72, -12], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#c8302c' });
-  out.push({ at: [-72, 14], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#2b56b5' });
+  out.push({ at: [-65, -12], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#c8302c' });
+  out.push({ at: [-65, 14], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#2b56b5' });
   // the track team's grader and the catering
   out.push({ at: [50, -30], kind: 'grader', size: 2.5, len: 8.4, rot: 2.7 });
   out.push({ at: [-50, 31], kind: 'cabin', size: 2.3, len: 5, rot: 0.1, col: '#eceae4', seed: 1 });
