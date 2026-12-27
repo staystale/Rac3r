@@ -23,21 +23,26 @@ const errors = [];
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 900000);
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
-const size = { width: 390, height: 660 };
 
 /** Clicks the first visible button whose text matches. */
 async function tap(page, words, wait = 900) {
-  const found = await page.evaluate((text) => {
-    const button = [...document.querySelectorAll('#menu button')].find((each) => each.offsetParent
-      && each.innerText.includes(text));
-    if (button) button.click();
-    return !!button;
-  }, words);
-  if (!found) throw new Error('no button ' + words);
+  try {
+    await page.locator('#menu button:visible', { hasText: words }).first().click({ timeout: 8000,
+      noWaitAfter: true });
+  } catch (error) {
+    const found = await page.evaluate((text) => {
+      const button = [...document.querySelectorAll('#menu button')].find((each) => each.offsetParent
+        && each.innerText.includes(text));
+      if (button) button.click();
+      return !!button;
+    }, words);
+    if (!found) throw new Error('no button ' + words);
+  }
   await page.waitForTimeout(wait);
 }
 
 const shots = {};
+for (const size of [{ width: 390, height: 660 }, { width: 844, height: 390 }]) {
 for (const style of [2, 1]) {
   const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true });
   await context.addInitScript((arg) => {
@@ -52,7 +57,7 @@ for (const style of [2, 1]) {
   await tap(page, 'STORY', 800);
   await page.waitForFunction("document.querySelector('.hmenu')", null, { timeout: 120000 });
   await page.waitForTimeout(3500);
-  const name = style === 2 ? 'A' : 'C';
+  const name = (style === 2 ? 'A' : 'C') + '-' + size.width;
   await page.screenshot({ path: OUT + 'ribbon-' + name + '-home.png' });
   await tap(page, 'EVENTS');
   await page.evaluate(() => document.querySelector('#menu .pane, #menu').scrollTo?.(0, 0));
@@ -74,14 +79,15 @@ for (const style of [2, 1]) {
   await page.screenshot({ path: OUT + 'ribbon-' + name + '-flash.png' });
   await context.close();
 }
+}
 // A and C side by side, each labelled
 const context = await browser.newContext({ viewport: { width: 820, height: 700 } });
 const page = await context.newPage();
 const img = (file) => 'data:image/png;base64,' + readFileSync(file).toString('base64');
 await page.setContent(`<body style="margin:0;background:#222;color:#fff;font:bold 28px monospace">
   <div style="display:flex;gap:20px;padding:10px">
-  <div>A<br><img src="${img(OUT + 'ribbon-A-list.png')}"></div>
-  <div>C<br><img src="${img(OUT + 'ribbon-C-list.png')}"></div></div></body>`);
+  <div>A<br><img src="${img(OUT + 'ribbon-A-390-list.png')}"></div>
+  <div>C<br><img src="${img(OUT + 'ribbon-C-390-list.png')}"></div></div></body>`);
 await page.screenshot({ path: OUT + 'ribbon-A-vs-C.png' });
 console.log('page errors:', errors.length, errors.join(' | '));
 await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);
