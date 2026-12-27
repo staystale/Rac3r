@@ -68,7 +68,10 @@ export function laneCones(): ConeSpot[] {
   return out;
 }
 
-/** Lesson 3: the painted limit ring's radius, m (the outer cones stand at 27; a good drift reaches 31 to 34). */
+/**
+ * Lesson 3: the painted limit ring's radius, m (the outer cones stand at 27; a good drift reaches
+ * 31 to 34 m from the middle: tools/scratch/n61-slip.mjs).
+ */
 export const RING_LIMIT_M = 33;
 
 /**
