@@ -14,6 +14,25 @@ export interface TestEntry {
 }
 
 export const TEST_LIST: TestEntry[] = [
+  { id: 'clearcards', added: '2026-12-26', name: 'Clearer pre-race cards (?clearcards=1 or 2)',
+    where: 'Story link + &storyevents=1&clearcards=1 (or 2: fills the screen): EVENTS, a '
+      + 'championship, MORE INFO; race a round, ACCEPT, between rounds',
+    try: 'The card is the name, a strip of rounds with weather symbols and chances, your car '
+      + 'with a tick or cross, the entry and the win, START. MORE INFO shows laps, the field, '
+      + 'prizes and bars of your car\'s ENGINE and BODY against the limit and the rivals. '
+      + 'It also shows behind / level / ahead of the rivals.',
+    wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
+      + 'differs from the old card.' },
+  { id: 'damagelook', added: '2026-12-26', name: 'A damaged car looks damaged in Story',
+    where: 'Story link + &damagelook=1: HOME, GARAGE, PAINT, STICKERS, between rounds',
+    try: 'Wreck a car with too little money and ACCEPT. At home and in the garage it shows that '
+      + 'damage, the same each time, until REPAIR; then it is whole at once. Short of money, '
+      + 'REPAIR still glows: press it and it flickers, gives the error sound and says how much '
+      + 'you are SHORT. With a second, whole car that suits an event, EVENTS stays open and the '
+      + 'card offers to take it; with none it says which car to repair.',
+    wrong: 'A damaged car that looks new, a repaired one with dents, the damage changing between '
+      + 'visits, smoke or loose parts at home, REPAIR taking money you do not have, damage after '
+      + 'a RETRY, a damaged car racing, NEEDS LICENCE or REP hidden behind the damage.' },
   { id: 'paintcosts', added: '2026-12-26', name: 'Paint and rims cost money in Story',
     where: 'Story, GARAGE, PAINT and RIMS',
     try: 'Pick colours: the button shows the price of what you changed. Buy it, then look in BANK.',

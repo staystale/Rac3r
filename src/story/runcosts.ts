@@ -21,6 +21,8 @@ import type { EventVersion } from './eventrun.ts';
 import { addTickets } from './tickets.ts';
 import { hurtOf, mostHurt, repairCost } from './repairbill.ts';
 import type { DamageRead } from './repairbill.ts';
+import { lookOf, packLook, unpackLook, worseLook } from './hurtlook.ts';
+import type { HurtLook, LookRead } from './hurtlook.ts';
 import type { HighwayVersion } from './highwayrun.ts';
 import type { OwnedCar, StorySave } from './save.ts';
 
@@ -89,6 +91,7 @@ export interface Fine {
 /** What a run has cost so far: the repair bill, the parts hurt, the fines, the stars of a bust. */
 export interface RunLedger {
   repairs: number; hurt: number[]; fines: Fine[]; stars: number;
+  look: HurtLook | null;   // ?damagelook: the worst of each corner so far, as it looked
   mends: number[];   // what the repairs are made of: the cost at each reset and at the end
   place: number;   // a street race's finishing place, 1-based (0: none)
   // a championship round: each rival's place by driver slot (0: did not finish)
@@ -102,7 +105,7 @@ export interface RunLedger {
 
 /** @returns a ledger with nothing on it */
 export const newLedger = (): RunLedger => ({ repairs: 0, mends: [],
-  hurt: [0, 0, 0, 0], fines: [], stars: 0,
+  hurt: [0, 0, 0, 0], fines: [], stars: 0, look: null,
   place: 0, rivalPlaces: [], raceS: 0, timeS: 0, facts: noFacts(),
   tickets: [] });
 
@@ -113,12 +116,14 @@ export const newLedger = (): RunLedger => ({ repairs: 0, mends: [],
  * @param car the owned car out
  * @param damage the car's damage fields
  */
-export function noteDamage(ledger: RunLedger, car: OwnedCar, damage: DamageRead): void {
+export function noteDamage(ledger: RunLedger, car: OwnedCar,
+  damage: DamageRead & LookRead): void {
   const hurt = hurtOf(damage);
   const cost = repairCost(car.carId, car.levels, hurt);
   ledger.repairs += cost;
   if (cost > 0) ledger.mends.push(cost);
   ledger.hurt = mostHurt(ledger.hurt, hurt);
+  if (FIX.damagelook) ledger.look = worseLook(ledger.look, lookOf(damage));
 }
 
 /**
@@ -314,6 +319,7 @@ export function acceptRun(save: StorySave, version: HighwayVersion, ledger: RunL
   if (settled.owed && car) {
     car.owed = (car.owed ?? 0) + settled.owed;
     car.hurt = mostHurt(car.hurt, ledger.hurt);
+    if (ledger.look) car.dents = packLook(worseLook(unpackLook(car.dents), ledger.look));
     return settled;
   }
   const cameras = ledger.fines.filter((fine) => fine.kind === 'camera');
@@ -365,5 +371,6 @@ export function repairOwed(save: StorySave, car: OwnedCar): boolean {
   moveMoney(save, 'Repairs - outstanding', -owed);
   delete car.owed;
   delete car.hurt;
+  delete car.dents;
   return true;
 }

@@ -19,6 +19,7 @@ import { showDakarMap } from './dakarmap.ts';
 import { pulseElements, stopResultsPulse } from './resultspulse.ts';
 import { racerLabel } from './racername.ts';
 import { addCostButtons, addCostLines } from './storyresults.ts';
+import { clearPane, isClear, splitResults } from './clearcards.ts';
 import { presentSeasonEnd } from './trophypresent.ts';
 import { presentNewBest, trophyBefore } from './trophyhome.ts';
 import { clockText } from '../story/hwbonus.ts';
@@ -330,6 +331,7 @@ function showHighwayTable(menu: Menu, flow: ResultsFlow, act: ResultsActions) {
  */
 function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
   again: () => void) {
+  const split = panel.children.length;
   addCostLines(panel, act.costs!.settlement());
   const eventId = act.costs!.eventId;
   // (?trophyhome: what was held before ACCEPT, to tell a new best from the same again)
@@ -348,6 +350,9 @@ function addCostsAndButtons(menu: Menu, panel: HTMLElement, act: ResultsActions,
       act.restart();
     },
     again });
+  if (!isClear()) return;
+  clearPane(panel);
+  splitResults(panel, split);
 }
 
 /**

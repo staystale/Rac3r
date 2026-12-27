@@ -1,5 +1,9 @@
 # RAC3R - open work
 
+## CLEAR CARDS (?clearcards=1|2, ?clearpace=1; n27-clear): built for the series card, between rounds, final
+card and results costs behind the switch; waits for the owner to pick from the before / after pictures
+(_n38-pics) before the events and group lists and the highway and street cards are built.
+
 ## REMIND THE OWNER TO TEST (owner 12-24: "remind me to check them off in the future"; tick here)
 
 - [ ] BIG LINK 12-26 NIGHT, FIRST: SOUND ON A SILENT IPHONE (ring switch off, first tap, back from the lock screen)
@@ -8,6 +12,7 @@
 - [ ] BIG LINK: a CHAMPIONSHIP to its trophy card: calm, centred, confetti by place, the buttons back in the next race
 - [ ] BIG LINK: TYRES rebalanced, what the fitted tyre and engine class lines say, the DEALERS
 - [ ] BIG LINK: FORECAST against the sky: never DRY while it snows or rains
+- [ ] DAMAGED CAR LOOKS DAMAGED (testlist damagelook, &damagelook=1; built 12-26, pictures to the owner first): home, garage, paint and sticker views, between rounds; REPAIR glows when you are short, flickers and says £x SHORT; EVENTS stay open while another whole car suits them, the card offers it
 - [ ] ARDS TEST (testlist ardstest, instructor): EVENTS > LICENCES, rep 20 and £150; pit exit into traffic, cones by the line, contact / 2 s off / too many cones fail, the instructor's lines and voice, the three voices together (teacher, examiner, instructor)
 - [ ] TRACK DAY WITH TRAFFIC (testlist opentrack): cars already lapping, they let you out of the pits, overtake with room, pit and come back as another car
 - [ ] CARAVAN CONVOY (highway run): caravans in the traffic
