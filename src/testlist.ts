@@ -458,6 +458,17 @@ export const TEST_LIST: TestEntry[] = [
       + 'turns called early.',
     wrong: 'Not knowing what to do next, a call too late to act on, two lines over each other, a '
       + 'lesson you cannot pass, one a lazy driver can pass, a tick for a skill you did not do.' },
+  { id: 'lowstay', added: '2026-12-27', name: 'Low cars do not tip over by grip (?lowstay=1)',
+    where: 'Story link + &lowstay=1: the ARDS test at BRANDS SNATCH INDY, or your own upgraded car',
+    try: 'Corner flat out in a low, upgraded car on sticky tyres: it slides, it does not lift onto '
+      + 'two wheels. A bus or a van still lifts. Big crashes, landings and gravel still roll you.',
+    wrong: 'A low car on two wheels or over on a dry corner with nothing touched, a crash that '
+      + 'used to roll a car and never does now.' },
+  { id: 'fairtouch', added: '2026-12-27', name: 'ARDS: hit from behind, no fail (?fairtouch=1)',
+    where: 'Story link + &fairtouch=1: EVENTS > LICENCES > ARDS',
+    try: 'Let a faster car run into the back of you: the lap goes on. Run into a car yourself: '
+      + 'the lap ends, as before.',
+    wrong: 'A fail for a car that hit you from behind, no fail when you hit one.' },
   { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
     where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
     try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '

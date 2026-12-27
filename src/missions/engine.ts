@@ -9,6 +9,7 @@
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
 import { FIX } from '../core/fixes.ts';
+import { takeOnlyFromBehind } from '../physics/touchfrom.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
@@ -311,12 +312,14 @@ function isLapTooSlow(active: Run): boolean {
  * @param active the run
  */
 function noteStruck(active: Run): void {
-  const hitsNow = game.car.dmgHits || 0;
+  // (?fairtouch: a race licence lap lets a blow from a faster car behind go)
+  const isTheirs = takeOnlyFromBehind(game.car) && !!active.mission.lent,
+    hitsNow = game.car.dmgHits || 0;
   if (hitsNow <= active.hitsSeen) return;
   if (active.prevKmh < STANDING_KMH) {
     active.struck += hitsNow - active.hitsSeen;
     active.hits0 += hitsNow - active.hitsSeen;
-  }
+  } else if (isTheirs) active.hits0++;
   active.hitsSeen = hitsNow;
 }
 

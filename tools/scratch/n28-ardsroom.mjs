@@ -2,6 +2,7 @@
 // it (the mission's own rules end them), on the real page with a fake clock, nothing drawn. Drivers
 // (s = the game's AI of that difficulty; "r" = told to leave room: it hangs back behind a car and
 // passes on a straight only, when there is a car's width beside it):
+// EXTRA=lowstay,fairtouch adds switches.
 //   node tools/scratch/n28-ardsroom.mjs [LEVELS] [DRIVERS=s3,s3t,s3r,s1,s1r] [SEEDS=8] ; env CONC, MAX_MIN
 // (every frame is 1/60 s of the fake clock, so the PC's frame rate cannot matter; "t" = steered ten
 // times a second only, as on a page that draws 10 frames a second)
@@ -20,7 +21,7 @@ for (let seed = 1; seed <= +seeds; seed++) for (const leg of legs) for (const wh
 const T0 = Date.now(), errors = [], rows = [];
 const server = await startServer();
 const browser = await launchBrowser({ args: ['--mute-audio'] });
-const SWITCHES = '&skip=world,ground,car' + [...LINK_NAMES, 'advlessons2'].map((name) => '&' + name + '=1').join('');
+const SWITCHES = '&skip=world,ground,car' + [...LINK_NAMES, 'advlessons2', ...(process.env.EXTRA || '').split(',').filter(Boolean)].map((name) => '&' + name + '=1').join('');
 
 async function runTry({ leg, who, seed }) {
   const page = await openPage(browser, server.url, leg.levelId, errors, SWITCHES, 1);
@@ -77,7 +78,8 @@ async function runTry({ leg, who, seed }) {
         const out = driver.drive(you, Math.max(isTen ? 0.1 : dt, 1 / 120), { cars: game.ai.map((one) => one.car), hold: false, lap: 1, laps: 99, pits: { on: !!pits, compulsory: false } });
         return kept = { steer: 0, throttle: 0, brake: 0, handbrake: 0, ...(hasRoom ? leaveRoom(out, dt) : out), reverse: 0, shiftUp: false, shiftDown: false };
       };
-      const hits0 = you.dmgHits || 0, cuts0 = you._cuts || 0, past = [], laps = [], spot = [], was = new Map();
+      let hits0 = you.dmgHits || 0;
+      const excused = [], cuts0 = you._cuts || 0, past = [], laps = [], spot = [], was = new Map();
       let hasRun = false, frame = 0, lapNo = game.lap.lap, passed = 0, passedBy = 0, end = null;
       // what the car last struck, by the game's own note of it
       const kinds = [];
@@ -116,7 +118,10 @@ async function runTry({ leg, who, seed }) {
         if (game.lap.lap !== lapNo) { lapNo = game.lap.lap; if (game.lap.lastTime) laps.push(+game.lap.lastTime.toFixed(2)); }
         const isRunning = eng.missionRunning();
         hasRun ||= isRunning;
+        // (a hit the test let go: noted, and the lap goes on)
+        const isLetGo = (you.dmgHits || 0) > hits0 && isRunning;
         if ((you.dmgHits || 0) > hits0) {
+          hits0 = you.dmgHits;
           let near = null, best = 99;
           for (const { car } of game.ai) { const d = Math.hypot(car.x - you.x, car.y - you.y); if (d < best) { best = d; near = car; } }
           end = { how: you.roll ? 'ROLLED OVER' : 'touch', lap: laps.length + 1, t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y), apart: +best.toFixed(1) };
@@ -133,6 +138,7 @@ async function runTry({ leg, who, seed }) {
               // (metres each moved across the road toward the other in the last half second)
               iMoved: +((my.off - mine.off) * toIt).toFixed(2), itMoved: +(-(a.off - b.off) * toIt).toFixed(2), wasGap: +wrap(b.s - mine.s).toFixed(1), turn: Math.round(turnAhead(my.s, 45)) });
           } else if (!you.roll) end.how = 'object';
+          if (isLetGo) { excused.push(end); end = null; }
         } else if (hasRun && !isRunning) {
           const timed = laps[1];
           end = { how: timed && timed < target ? 'PASSED' : (you._cuts || 0) > cuts0 ? 'cut' : timed ? 'too slow' : 'other rule', lap: laps.length + (timed ? 0 : 1), t: +lapT.toFixed(1), x: Math.round(you.x), y: Math.round(you.y) };
@@ -141,7 +147,7 @@ async function runTry({ leg, who, seed }) {
         }
       }
       tip.over90 = +tip.over90.toFixed(1);
-      return { tip, end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
+      return { tip, excused, end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
     }, [+who[1], /^s\dr/.test(who), /^s\dt/.test(who), seed, leg.targetS, !!process.env.JOLTS, +(/-c(\d\d)/.exec(who)?.[1] ?? 0) / 100, who.endsWith('-g'), /^s\dx/.test(who)]);
   } finally { await page.context().close(); }
 }

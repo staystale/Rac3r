@@ -3,6 +3,7 @@ import { wheelContacts, type WheelCar } from './physics/openwheel.ts';
 import { sameLevel } from './world/crossinggeo.ts';
 import { rolledFoot, type Foot, type FootBody } from './physics/rollfoot.ts';
 import { findContactPoint, type GroundBox } from './physics/contactpoint.ts';
+import { noteBlow } from './physics/touchfrom.ts';
 import { FIX } from './core/fixes.ts';
 // contact.ts — CAR-TO-CAR CONTACT (AI stage 1; requirement: full contact). Every pair of cars is
 // tested as two oriented boxes with the separating-axis test (the same test solidClamp
@@ -226,6 +227,7 @@ export function carContact(firstCar: ContactCar, secondCar: ContactCar): boolean
   const vbx = secondCar.vx - secondCar.yawRate * rby, vby = secondCar.vy + secondCar.yawRate * rbx;
   const rvx = vbx - vax, rvy = vby - vay, normalSpeed = rvx * nx + rvy * ny;
   if (normalSpeed >= 0) return true;                       // already separating
+  if (FIX.fairtouch) noteBlow(firstCar, secondCar);
   const inertiaA = massA * (firstCar.spec.len ** 2 + firstCar.spec.wid ** 2) / 12,
     inertiaB = massB * (secondCar.spec.len ** 2 + secondCar.spec.wid ** 2) / 12;
   const raxn = rax * ny - ray * nx, rbxn = rbx * ny - rby * nx;

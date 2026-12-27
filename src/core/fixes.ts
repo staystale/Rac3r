@@ -761,4 +761,11 @@ export const FIX = {
   // ?cars27=1 (owner 12-26, the must-have list): five more road cars - Freeari F40, Macaren F1,
   // Nissun Skylane GT-Arr R34, Lamburghini Countash, Porch 911 Turbo (newcars36.ts); off, as before
   cars27: atLoad('cars27'),
+  // ?lowstay=1 (12-27, for the owner's yes): a car with its centre of gravity at 0.6 m or lower
+  // never lifts onto two wheels by its grip alone (physics/tip.ts), as agreed 11-17: tall vehicles
+  // only; kicks, landings, ramps and slides on loose ground or a kerb still roll it; off, as before
+  lowstay: atLoad('lowstay'),
+  // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a blow from a faster car behind does
+  // not fail you (physics/touchfrom.ts); you running into a car still does; off, any contact fails
+  fairtouch: atLoad('fairtouch'),
 };

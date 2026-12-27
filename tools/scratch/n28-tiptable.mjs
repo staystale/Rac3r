@@ -9,7 +9,7 @@ const { SURFACES } = await import('../../src/lab.ts');
 const { ROSTER, TYRES, tyreFits, applyTyre } = await import('../../src/cars.ts');
 const { levelMods, stockLevels } = await import('../../src/carlevels.ts');
 const { levelSpecOf } = await import('../../src/levelspec.ts');
-const { tipPoint } = await import('../../src/physics/tip.ts');
+const { tipPoint, tipCheck } = await import('../../src/physics/tip.ts');
 const ids = process.argv[2]?.split(',');
 const make = (id, levels, tyre) => {
   const car = makeCar(id);
@@ -55,6 +55,10 @@ for (const row of ROSTER) {
 rows.sort((a, b) => b.most / b.tip - a.most / a.tip);
 console.log('car | class | tip g | as it comes | best set, stock levels | all 10, own set | all 10, best set | set | share of tip');
 for (const one of rows) console.log(['T ' + one.id, one.cls, one.tip.toFixed(2), one.asIs.toFixed(2), one.stockOn.toFixed(2), one.fullOwn.toFixed(2), one.most.toFixed(2), one.set || 'own', (one.most / one.tip).toFixed(2)].join(' | '));
+// (what the game itself says of a car pulled that hard: LOWSTAY=1 for the switch)
+const lifts = rows.filter((one) => tipCheck({ ...make(one.id, stockLevels(one.id), ''), roll: null, air: 0, _tipPull: one.most * 9.81 }));
+const cgOf = (one) => { const car = make(one.id, stockLevels(one.id), ''); return car.spec.cg || car.spec.cgH || 0.52; };
+console.log('GAME: all 10, best set, lifts', lifts.length, 'of', rows.length, '| low', lifts.filter((one) => cgOf(one) <= 0.6).length, '| tall', lifts.filter((one) => cgOf(one) > 0.6).length);
 const count = (key) => rows.filter((one) => one[key] > one.tip).length;
 console.log('cars', rows.length, '| lift: as they come', count('asIs'), '| best set, stock levels', count('stockOn'), '| all 10, own set', count('fullOwn'), '| all 10, best set', count('most'));
 for (const one of (process.env.ALSO || '').split(',').filter(Boolean)) {
