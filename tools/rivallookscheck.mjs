@@ -1,17 +1,27 @@
-// rivallookscheck.mjs - node test of ?rivallooks (src/rivallooks.ts, game/gridlook.ts): every
-// livery body has its colours, every pattern is painted, the sponsors are approved, fit their
-// scene and are one of a trade, no road car wears one, a driver looks the same each time, and a
-// dealt grid keeps clear of the player's colour. node tools/rivallookscheck.mjs
-process.env.STICKERS = '1';
-process.env.RIVALLOOKS = '1';
+// rivallookscheck.mjs - node test of ?rivallooks (src/rivallooks.ts, game/gridlook.ts):
+// every rival's look can be made by the player for the same car (the paint shop's and rims
+// screen's colours, the sticker editor's spots and brands: liverypicks.ts), pros wear three
+// contrasting colours, no road car wears a sponsor, a driver looks the same each time, and a dealt
+// grid keeps clear of the player's colour with no two cars alike. node tools/rivallookscheck.mjs
+for (const name of ['STICKERS', 'RIVALLOOKS', 'MORECIRCUITS', 'STORYEVENTS', 'STORY', 'ARDS',
+  'MOREEVENTS', 'STREETRACES', 'LAGUNASECA', 'HARUNAPASS', 'MORECLIMBS', 'IMOLA', 'ZANDVOORT',
+  'REDBULLRING', 'INTERLAGOS', 'EARLYEVENTS', 'REPLADDER', 'FRONTRUNNERS', 'RIVALMIX2']) {
+  process.env[name] = '1';
+}
 const R = await import('../src/rivallooks.ts');
-const G = await import('../src/game/gridlook.ts');
-const { AI_LIVERIES } = await import('../src/game/grid.ts');
+const { PAINT_PICKS, RIM_PICKS, SPOKE_PICKS, spotsOnCar } = await import('../src/liverypicks.ts');
+const { colourDistance, CLOSE_SHADES } = await import('../src/game/gridlook.ts');
+const G = await import('../src/game/grid.ts');
+const { game, shared } = await import('../src/game/state.ts');
+const { PALETTE, applyLivery, spec: makeSpec } = await import('../src/cars.ts');
+const { rimColour } = await import('../src/carpaint.ts');
 const { DRIVER_NAMES, STREET_NAMES } = await import('../src/drivernames.ts');
-const { PATTERN_NAMES } = await import('../src/render/colourparts.ts');
-const { SPONSOR_BRANDS } = await import('../src/sponsors.ts');
-const { setStickersOn, stickersInLooks } = await import('../src/stickers.ts');
-setStickersOn(true);
+const S = await import('../src/stickers.ts');
+const E = await import('../src/story/events.ts');
+const { kindsByRep } = await import('../src/story/rivalmix2.ts');
+const { roadIdOf } = await import('../src/raceversions.ts');
+const { setActiveLevel } = await import('../src/world/state.ts');
+S.setStickersOn(true);
 
 let failed = 0;
 const check = (what, ok, detail = '') => {
@@ -19,57 +29,111 @@ const check = (what, ok, detail = '') => {
   if (!ok) failed++;
 };
 const TYPES = ['rookie', 'amateur', 'pro'], SCENES = ['street', 'banger', 'club', 'big'];
-const names = [...DRIVER_NAMES, ...STREET_NAMES], bodies = AI_LIVERIES.map((each) => each[0]);
-const brandOf = new Map(SPONSOR_BRANDS.map((brand) => [brand.id, brand]));
-check('every livery body has its colours', bodies.every((body) => R.SCHEMES[body]?.length));
+const names = [...DRIVER_NAMES, ...STREET_NAMES];
+while (names.length < 200) names.push('Driver ' + names.length);
+const events = E.EVENTS.filter((each) => each.rivals && each.venues.length);
+const cars = [...new Set(events.flatMap((event) => E.poolOf(event).map(roadIdOf)))];
+const wearable = new Set(S.wearableBrands().map((brand) => brand.id));
 
-const patterns = new Set(), wrong = [], tiersAt = {}, counts = {};
-for (const name of names) for (const type of TYPES) for (const scene of SCENES) {
-  const body = bodies[R.favouritesOf(name, bodies.length)[0]];
-  const dress = R.dressOf(name, type, scene, body);
-  const again = R.dressOf(name, type, scene, body);
-  if (JSON.stringify(dress) !== JSON.stringify(again)) wrong.push(name);
-  const pattern = /,pat:(\w+)/.exec(dress.stickers)?.[1];
-  if (pattern) patterns.add(pattern);
-  const worn = Object.values(stickersInLooks(dress.stickers));
-  const brands = [...new Set(worn)].map((id) => brandOf.get(id));
-  if (brands.some((brand) => !brand?.approved)) wrong.push(name + ' brand');
-  if (scene === 'street' && worn.length) wrong.push(name + ' road');
-  if (type === 'rookie' && worn.length > 1) wrong.push(name + ' rookie');
-  if (type === 'pro' && scene !== 'street' && brands.length < 3) wrong.push(name + ' pro');
-  for (const brand of brands) (tiersAt[scene] ??= new Set()).add(brand?.tier);
-  counts[type + ' ' + scene] = (counts[type + ' ' + scene] ?? 0) + brands.length / names.length;
+/**
+ * What a drawn car wears that the player could not pick for it.
+ * @param spec the car's spec, painted
+ * @param carId its road id
+ * @returns the parts (empty: the shop can make it)
+ */
+function notInShop(spec, carId) {
+  const out = ['paint', 'trim', 'third'].filter((part) => !PAINT_PICKS.includes(spec[part]));
+  const rims = RIM_PICKS.find((pick) => (rimColour(pick)
+    ?? applyLivery(makeSpec(carId), null).rim) === spec.rim);
+  if (rims === undefined) out.push('rim ' + spec.rim);
+  if (!SPOKE_PICKS.includes(spec.spokes)) out.push('spokes ' + spec.spokes);
+  const stickers = S.stickersInLooks(spec.stickers), spots = spotsOnCar(carId).map(({ id }) => id);
+  for (const [spot, brand] of Object.entries(stickers)) {
+    if (!spots.includes(spot) || !wearable.has(brand)) out.push(spot + ' ' + brand);
+  }
+  // (the marks hold nothing beside what the editor would write)
+  if (spec.stickers !== S.stickerLooks(stickers)) out.push('marks ' + spec.stickers);
+  // the shop's own function, given those picks, paints the same car
+  const made = applyLivery(makeSpec(carId), { paint: spec.paint, trim: spec.trim, third: spec.third,
+    rims, spokes: spec.spokes, stickers });
+  for (const part of ['paint', 'trim', 'third', 'rim', 'spokes', 'stickers']) {
+    if (made[part] !== spec[part]) out.push('made ' + part);
+  }
+  return out;
 }
-check('looks: the same each time, approved brands, none on the road', !wrong.length,
-  wrong.slice(0, 5).join(', '));
-check('every pattern worn is painted, every one painted is worn', [...patterns].every((name) =>
-  PATTERN_NAMES.includes(name)) && PATTERN_NAMES.every((name) => patterns.has(name)));
-check('no big, tyre or top brand at a banger meeting', !['big', 'tyre', 'top'].some((tier) =>
-  tiersAt.banger.has(tier)));
+
+const wrong = new Set(), notShop = new Set(), counts = {};
+let looks = 0;
+for (const name of names) for (const type of TYPES) for (const scene of SCENES) {
+  const body = R.favouritesOf(name, type)[0];
+  for (const carId of cars) {
+    const livery = R.liveryOf({ name, type, scene, carId }, body);
+    const parts = notInShop(applyLivery(makeSpec(carId), livery), carId);
+    if (parts.length) notShop.add(carId + ' ' + parts.join(' '));
+    looks++;
+  }
+  const rival = { name, type, scene, carId: cars[0] }, livery = R.liveryOf(rival, body);
+  if (JSON.stringify(livery) !== JSON.stringify(R.liveryOf(rival, body))) wrong.add(name);
+  const worn = Object.values(livery.stickers), brands = new Set(worn).size;
+  if (scene === 'street' && worn.length) wrong.add('road');
+  if (type === 'rookie' && worn.length > 1) wrong.add('rookie stickers');
+  if (type === 'pro' && scene !== 'street' && worn.length !== 5) wrong.add('pro spots ' + name);
+  counts[type + ' ' + scene] = (counts[type + ' ' + scene] ?? 0) + brands / names.length;
+}
+check(looks + ' looks (' + names.length + ' names, ' + cars.length + ' cars of ' + events.length
+  + ' events): all can be made in the shop', !notShop.size, [...notShop].slice(0, 4).join('; '));
+check('the same each time, no sponsors on the road, a sticker on every spot of a pro', !wrong.size,
+  [...wrong].slice(0, 5).join(', '));
 console.log('     sponsors a car: ' + Object.entries(counts).map(([key, mean]) =>
   key + ' ' + mean.toFixed(1)).join(', '));
 
-const near = bodies.flatMap((body) => bodies.filter((yours) => G.colourDistance(body, yours)
-  >= G.CLOSE_SHADES && names.some((name) => G.colourDistance(R.dressOf(name, 'pro', 'club', body,
-  yours).trim, yours) < G.CLOSE_SHADES)).map((yours) => body + ' by ' + yours));
-check('no second colour in a close shade of the player', !near.length, near.join(', '));
+// every body colour, against every colour of the player's
+const flat = new Set(), near = new Set();
+for (const body of PALETTE) for (const name of names) for (const yours of ['', ...PALETTE]) {
+  const rival = { name, type: 'pro', scene: 'club', carId: cars[0] };
+  const { trim, third } = R.liveryOf(rival, body, yours);
+  if (Math.min(colourDistance(body, trim), colourDistance(body, third),
+    colourDistance(trim, third)) < CLOSE_SHADES) flat.add([body, trim, third].join(' '));
+  if (yours && colourDistance(body, yours) >= CLOSE_SHADES
+    && colourDistance(trim, yours) < CLOSE_SHADES) near.add(body + ' by ' + yours);
+}
+check("a pro's three colours are well apart", !flat.size, [...flat].join('; '));
+check('no second colour in a close shade of the player', !near.size, [...near].join(', '));
 
-// grids of 20 over 40 deals, 10 models twice each, against every player colour in the table
-let first = 0, dealt = 0, close = 0, yoursClose = 0;
-for (let deal = 0; deal < 40; deal++) {
-  const field = Array.from({ length: 20 }, (unused, i) =>
-    names[(deal * 7 + i * 11) % names.length]);
-  const models = field.map((unused, i) => 'model' + i % 10), yours = bodies[deal % bodies.length];
-  const favourites = field.map((name) => R.favouritesOf(name, bodies.length));
-  const looks = G.dealFavourites(models, favourites, bodies, yours);
-  looks.forEach((look, i) => {
+// every event's grid as the game deals and dresses it, eight deals each
+setActiveLevel({ id: 'stub' });
+shared.aiCarMode = 'class';
+const bad = new Set();
+let first = 0, dealt = 0, twins = 0;
+for (const event of events) for (let seed = 1; seed <= 8; seed++) {
+  const yours = PALETTE[(seed * 5) % PALETTE.length];
+  game.car = { spec: { id: 'fiester-mk7', num: 7, paint: yours }, levels: null };
+  shared.aiPool = E.poolOf(event);
+  shared.aiTypes = R.typesOfField(kindsByRep(event, event.rep + 30, seed), []);
+  const deal = G.dealFieldAgain(event.rivals, seed * 7919);
+  const worn = deal.liveries;
+  deal.driverNames.forEach((name, i) => {
+    if (worn[i].paint === R.favouritesOf(name, shared.aiTypes[i])[0]) first++;
+    const parts = notInShop(applyLivery(makeSpec(deal.ids[i]), worn[i]), deal.ids[i]);
+    if (parts.length) bad.add(event.id + ' not in the shop: ' + parts.join(' '));
+  });
+  worn.forEach((livery, i) => {
     dealt++;
-    if (look === favourites[i][0]) first++;
-    if (G.colourDistance(bodies[look], yours) < G.CLOSE_SHADES) yoursClose++;
-    if (i >= 10 && G.colourDistance(bodies[look], bodies[looks[i - 10]]) < G.CLOSE_SHADES) close++;
+    if (colourDistance(livery.paint, yours) < CLOSE_SHADES) bad.add(event.id + ' in your colour');
+    worn.slice(0, i).forEach((other, at) => {
+      const gap = colourDistance(livery.paint, other.paint);
+      if (deal.ids[at] === deal.ids[i] && gap < CLOSE_SHADES) bad.add(event.id + ' twin models');
+      if (gap) return;
+      twins++;
+      if (livery.trim === other.trim && livery.third === other.third
+        && JSON.stringify(livery.stickers) === JSON.stringify(other.stickers)) {
+        bad.add(event.id + ' two alike');
+      }
+    });
   });
 }
-check('no rival in a close shade of the player', yoursClose === 0, yoursClose + ' of ' + dealt);
-check('no two of a model in close shades', close === 0, close + ' pairs');
-console.log(`     first favourite kept: ${(100 * first / dealt).toFixed(0)}% on a grid of 20`);
+check(dealt + ' rivals on ' + events.length * 8 + ' grids: none in your colour, no two alike',
+  !bad.size, [...bad].slice(0, 5).join('; '));
+console.log(`     first favourite kept: ${(100 * first / dealt).toFixed(0)}%; pairs in one body `
+  + `colour: ${twins}`);
 process.exit(failed ? 1 : 0);
