@@ -77,6 +77,14 @@ export const TEST_LIST: TestEntry[] = [
       + 'the rep.',
     wrong: 'Stuck with nothing left to enter, a step that drags, early events suddenly paying or '
       + 'racing like late ones.' },
+  { id: 'newevents', added: '2026-12-27', name: 'NEW ribbons and the unlock card (?newevents=1)',
+    where: 'Story link + &storyevents=1&newevents=1: EVENTS, a type, then back home after a race',
+    try: 'A blue rosette marked NEW on every open event never opened ("2 NEW" on its type, the '
+      + 'total on EVENTS); tap one: it blinks with the button and is gone. After a race or a test '
+      + 'that opens something: one card, confetti, names, SHOW ME or LATER. ?newevents=2 is the '
+      + 'diagonal sash.',
+    wrong: 'A ribbon on a locked or raced event, one that comes back, the card twice or for what '
+      + 'was open before, text under the ribbon, a card while driving.' },
   { id: 'earlyevents', added: '2026-12-26',
     name: 'More early events and street races (?earlyevents=1)',
     where: 'Story link + the &moreevents=1&repladder=1 switches + &earlyevents=1: EVENTS, GRASS '
