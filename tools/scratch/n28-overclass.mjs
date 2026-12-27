@@ -61,12 +61,20 @@ async function run(job) {
           cls: cls && bandKeyOf(cls), own: own && bandKeyOf(own), isFront: !!shared.aiFront?.slots.includes(car._dealIx ?? at), may: fitsEvent(event, id, levels), why: fitsEvent(event, id, levels) ? '' : fitsBracket(event, id, levels) ? 'TOO FAST FOR THIS ONE' : 'NO SUITABLE CAR' };
       });
       const driver = createAIDriver(LEVEL, aiTraits(diff, 0, 1, 4));
+      const { doReset } = await import('/src/game/session.ts');
+      let resets = 0, still = 0, moved = 0;
+      const seenMe = [];
       game.input.update = (dt) => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, ...driver.drive(game.car, Math.max(dt, 1 / 120), { cars: game.ai.map((one) => one.car), hold: !game.start.green, lap: game.lap.lap, laps }), reverse: 0, shiftUp: false, shiftDown: false });
       const cars = [game.car, ...game.ai.map((one) => one.car)], marks = cars.map(() => ({ last: null, gone: 0, fin: null, lapAt: 0, best: null, laps: 0 }));
       let frame = 0, doneAt = null;
       for (; frame < 60 * 60 * 12; frame++) {
         window.__rt.step(1);
-        const now = frame / 60;
+        const now = frame / 60, pace = Math.hypot(game.car.vx, game.car.vy);
+        moved = Math.max(moved, pace);
+        // (stood for 3 s after the green: the RESET button, as a player would)
+        still = game.start.green && pace < 1 && marks[0].fin === null ? still + 1 : 0;
+        if (still > 180) { doReset(); driver.relocate?.(); still = 0; resets++; }
+        if (frame % 600 === 599 && seenMe.length < 6) seenMe.push([Math.round(now), pace.toFixed(1), game.start.green ? 'green' : 'held', (marks[0].gone ?? 0).toFixed(0) + ' m', 'gear ' + game.car.gear].join(' '));
         cars.forEach((car, at) => {
           const mark = marks[at], s = querySubtrack(sub, car.x, car.y).trackDist;
           if (!Number.isFinite(s)) return;
@@ -80,13 +88,13 @@ async function run(job) {
           if (mark.fin === null && mark.gone >= total * laps) mark.fin = now;
         });
         if (marks[0].fin !== null && doneAt === null) doneAt = now;
-        if (marks.every((mark) => mark.fin !== null) || (doneAt !== null && now > doneAt + 25)) break;
+        if (marks.every((mark) => mark.fin !== null) || (doneAt !== null && now > doneAt + 25) || marks.filter((mark) => mark.fin !== null).length >= cars.length - 1 && now > Math.max(...marks.map((mark) => mark.fin ?? 0)) + 60) break;
       }
       const order = marks.map((mark, at) => at).sort((one, two) => (marks[one].fin ?? 1e6 - marks[one].gone) - (marks[two].fin ?? 1e6 - marks[two].gone));
       rivals.forEach((one, at) => { one.place = order.indexOf(at + 1) + 1; one.best = marks[at + 1].best && +marks[at + 1].best.toFixed(1); });
-      return { rivals, mine: { place: order.indexOf(0) + 1, best: marks[0].best && +marks[0].best.toFixed(1), fin: marks[0].fin }, mode: shared.mode, level: LEVEL.id, simS: Math.round(frame / 60) };
+      return { rivals, mine: { place: order.indexOf(0) + 1, best: marks[0].best && +marks[0].best.toFixed(1), fin: marks[0].fin, resets, moved: +moved.toFixed(1), seenMe }, mode: shared.mode, level: LEVEL.id, simS: Math.round(frame / 60) };
     }, [job.event, launched.laps, +(process.env.DIFF || 2)]);
-    return { ...job, ...launched, ...out, my: out.mine };
+    return { ...job, ...launched, ...out, my: out.mine, card: launched.mine };
   } finally { await context.close(); }
 }
 let next = 0;
@@ -97,12 +105,12 @@ await Promise.all(Array.from({ length: +(process.env.CONC || 2) }, async () => {
       const row = await run(job);
       rows.push(row);
       const over = row.rivals.filter((one) => !one.may);
-      console.log('GRID', row.event, 'season', row.season, 'round', row.round + 1, row.level, 'rep', row.dealt, 'laps', row.laps, 'you', JSON.stringify(launchedOf(row)), 'finished', row.my.place, 'best', row.my.best, 'over class', over.length, 'of', row.rivals.length);
+      console.log('GRID', row.event, 'season', row.season, 'round', row.round + 1, row.level, 'rep', row.dealt, 'laps', row.laps, 'you', JSON.stringify(launchedOf(row)), 'finished', row.my.place, 'best', row.my.best, 'resets', row.my.resets, 'top m/s', row.my.moved, 'over class', over.length, 'of', row.rivals.length);
       for (const one of row.rivals.slice().sort((a, b) => a.place - b.place)) console.log('  P' + one.place, one.may ? '    ' : 'OVER', one.isFront ? 'FRONT' : '     ', one.id, 'E' + one.engine + ' B' + one.body, one.kw + ' kW/t (stock ' + one.stockKw + ')', 'power x' + one.power, one.cls, one.may ? 'may enter' : one.why, 'best', one.best, one.miss > 0.02 ? 'BUILD NOT READ ' + one.miss : '');
       console.log('ROW ' + JSON.stringify(row));
     } catch (err) { console.log('FAILED', JSON.stringify(job), String(err).slice(0, 500)); }
   }
 }));
-function launchedOf(row) { return { car: carId, slot: (row.slot ?? 0) + 1, started: row.isStarted }; }
+function launchedOf(row) { return { car: carId, slot: (row.slot ?? 0) + 1, started: row.isStarted, mayEnter: row.card[2], trace: row.my.seenMe }; }
 console.log('page errors', errors.length, errors.slice(0, 3).join(' | '), Math.round((Date.now() - T0) / 1000) + ' s');
 await browser.close(); server.stop(); process.exit(0);
