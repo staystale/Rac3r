@@ -164,3 +164,83 @@ _lesson 4, call before the box_
 1. STOP IN THE BOX ON THE LEFT.
 2. THE BOX IS ON THE LEFT. STOP IN IT.
 
+
+# ?clearlessons: the lines of the lessons as a training course
+
+The same rules as above: nothing is recorded yet. The start card of each lesson says the same as the opening line: a headline and one line (lesson 1: WEAVE THE CONES / 35 mph at the line, brake, then weave. Lesson 2: HANDBRAKE TURN IN THE BOX / Drive in, spin round, drive back out. Lesson 3: DRIFT ROUND THE CONES / One full lap. Stay inside the ring. Lesson 4: ONE LAP IN THE DARK / Lights on. Follow the arrows.). Lines already recorded that are still said: lesPathBrake, lesPathBrakeP, lesHbLeft, lesHbRight, lesHbCounter, lesHbOutP, lesHbOneOf, lesCounterSkid, lesCounterDrift, lesCounterNight, lesDriftGood, lesNightHalf, lesNightP6, lesNightLights, the tips (lesTipPathCone, lesTipPathSlow, lesTipHit and the others). Not said any more with ?clearlessons: lesPathOpen, lesHbOpenP, lesHbZone, lesHbFasterP, lesNightOpenP, lesNightP1, P2, P3, P5, lesNightRound1, Along, Round2, lesNightTime, lesDriftOpen.
+
+## lesWeaveOpen
+_lesson 1, at the start (the card says the same)_
+
+1. 35 MPH AT THE LINE, BRAKE, THEN WEAVE THE CONES.
+2. FLAT OUT TO THE LINE, 35 MPH. BRAKE, THEN WEAVE THE CONES.
+3. 35 MPH AT THE LINE. THEN BRAKE AND WEAVE THE CONES.
+
+## lesWeaveBack
+_lesson 1, past the cluster: back in through the gap_
+
+1. NOW BACK THROUGH THE GAP.
+2. BACK TO THE MIDDLE, THROUGH THE GAP.
+
+## lesBoxOpen
+_lesson 2, at the start and after RESTART or RETRY_
+
+1. HANDBRAKE TURN IN THE BOX. DRIVE IN, SPIN ROUND, DRIVE BACK OUT.
+2. DRIVE IN, SPIN ROUND, DRIVE BACK OUT. LEFT FIRST, THEN RIGHT.
+3. HANDBRAKE TURN IN THE BOX: IN, SPIN ROUND, OUT. LEFT FIRST.
+
+## lesHbSlow
+_lesson 2, the handbrake pulled under 20 mph (the turn does not count)_
+
+1. TOO SLOW. 20 MPH OR MORE.
+2. TOO SLOW. GAS UP TO 20 MPH OR MORE.
+
+## lesRingOpen
+_lesson 3, at the start_
+
+1. DRIFT ROUND THE CONES. ONE FULL LAP, INSIDE THE RING.
+2. ONE FULL LAP, SIDEWAYS, INSIDE THE RING.
+3. DRIFT ROUND THE CONES, ONE FULL LAP. STAY INSIDE THE RING.
+
+## lesLapOpen
+_lesson 4, at the start_
+
+1. ONE LAP IN THE DARK. LIGHTS ON, FOLLOW THE ARROWS.
+2. LIGHTS ON. ONE LAP, FOLLOW THE ARROWS.
+
+## lesLapRound
+_lesson 4, 5 s before the roundabout exit (its own idea: said once)_
+
+1. LEFT AHEAD, FIRST EXIT.
+2. LEFT AHEAD: TAKE THE FIRST EXIT.
+
+## lesLapLong
+_lesson 4, 5 s before the long rounded corner_
+
+1. LONG LEFT AHEAD.
+2. LONG LEFT CORNER AHEAD.
+
+## lesLapPark
+_lesson 4, 5 s before the turn into Park Street_
+
+1. LEFT AHEAD, ONTO PARK STREET.
+2. LEFT AHEAD: PARK STREET.
+
+## lesLapSpine
+_lesson 4, 5 s before the turn back onto the spine_
+
+1. LEFT AHEAD, BACK ONTO THE SPINE.
+2. LEFT AHEAD: THE SPINE ROAD.
+
+## lesLapNow
+_lesson 4, 8 m before each of the four turns_
+
+1. LEFT NOW.
+2. NOW, LEFT.
+
+## lesTipArea
+_every lesson, the next try after leaving the area_
+
+1. YOU LEFT THE AREA. STAY BETWEEN THE CONES.
+2. OUT OF THE AREA. STAY INSIDE THE MARKS, THEN TRY AGAIN.
+
