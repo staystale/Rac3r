@@ -34,7 +34,7 @@ const speedOf = (car) => Math.hypot(car.vx, car.vy);
 const readS = (text) => (readingMs ? readingMs(text) / 1000 : MIN_READ_S);
 const north = { heading: Math.PI / 2 };
 const SETUPS = {
-  adv1: { x: SKID_LAY.x, y: SKID_LAY.startY, ...north, cones: lay.skidCones(),
+  adv1: { x: SKID_LAY.x, y: SKID_LAY.startY, ...north, cones: FIX.lessonpath ? lay.pathCones() : lay.skidCones(),
     ground: (car) => (car.y < 55 ? SURFACES.tarmac : WET) },
   adv2: { x: BOX_LAY.startX, y: BOX_LAY.y, heading: 0, cones: lay.boxCones() },
   adv3: { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y, ...north, cones: lay.ringCones() },
@@ -93,7 +93,8 @@ function drive(lessonId, label, driver, { maxS = 95, downFrom = 0, place = null 
     state.cues = [];
     teacher.advance(dt);
   }
-  const end = state.done ? PRAISE[lessonId] : state.fail?.tip;
+  // (?praise: nothing is said at a pass: the sheet shows it)
+  const end = state.done ? (FIX.praise ? null : PRAISE[lessonId]) : state.fail?.tip;
   if (end) {
     if (!asked.has(end)) asked.set(end, `${label}, the end`);
     said.set(end, label);
@@ -121,6 +122,21 @@ function checkManners(label, lessonId, log) {
   });
 }
 
+if (FIX.lessonpath) {
+  // 1 as a path: the dodge both ways, a dab of brake, and each way to lose it
+  drive('adv1', 'path: good', drivers.pathDriver('good'));
+  drive('adv1', 'path: dab of brake', drivers.pathDriver('dab'));
+  drive('adv1', 'path: the other side', drivers.pathDriver('good', -1));
+  drive('adv1', 'path: brakes before the line', drivers.pathDriver('early'));
+  drive('adv1', 'path: too slow at the line', drivers.pathDriver('slow'));
+  drive('adv1', 'path: straight into the cluster', drivers.pathDriver('straight'));
+  drive('adv1', 'path: out of the path', drivers.pathDriver('wide'));
+  drive('adv1', 'path: stops in the path', drivers.pathDriver('stop'));
+  drive('adv1', 'path: brake held, wheels locked', drivers.pathDriver('lock'));
+  drive('adv1', 'path: the back steps out', drivers.pathDriver('slide'));
+  drive('adv1', 'path: stood in the path', () => ({ brake: 1 }), { maxS: 8,
+    place: { x: -100, y: 70, speed: 0, mem: { crossed: 1, lineMps: 17 } } });
+} else {
 // ---------------------------------------------------------------- 1 SKID CONTROL
 const skid = drivers.skidDriver('good');
 const lineOf = (car) => car.y - SKID_LAY.lineY;
@@ -181,6 +197,8 @@ drive('adv1', 'nearly caught, then a spin', kick({ steer: 1, throttle: 0.8 }), {
   ...SLIDING, mem: { stopped: 1, nearCalm: 1 } } });
 drive('adv1', 'drives round, never slides', (car) => gripCircle(car, 6.4, 13, PAN_MIDDLE,
   0.04), { place: PAN, maxS: 15 });
+
+}
 
 // ---------------------------------------------------------------- 2 HANDBRAKE TURNS
 const box = drivers.boxDriver('good');
@@ -309,6 +327,8 @@ drive('adv4', 'leaves the route', (() => {
 drive('adv4', 'far off the route', () => ({}), { place: { x: 120, y: 120, isLit: true,
   mem: {} } });
 drive('adv4', 'three cones down', night('good'), { downFrom: 3 });
+drive('adv4', 'the back steps out on the wet', () => ({ throttle: 0.2 }), { maxS: 4,
+  place: { x: 60, y: 60.2, heading: 0, speed: 12, slipRad: 0.45, isLit: true } });
 drive('adv4', 'four cones down', night('good'), { downFrom: 4 });
 
 // ---------------------------------------------------------------- the list
@@ -316,10 +336,27 @@ drive('adv4', 'four cones down', night('good'), { downFrom: 4 });
 const ENGINE_TIPS = ['lesTipHit', 'lesTipReset', 'lesTipRolled'];
 // (the words of the other setting of ?lessontips: LESSONTIPS=1 runs this check with it on)
 const OTHERS = FIX.lessontips ? ['lesDriftOpen'] : ['lesDriftSlowIn', 'lesDriftQuick'];
+// (?lessonpath: the lines of the lessons it rebuilt, and those it does not say; ?praise: its lines)
+const PATH_IDEAS = ['lesPathOpen', 'lesPathFoot', 'lesPathBrake', 'lesPathBrakeP', 'lesPathEase',
+  'lesPathGo', 'lesTipPath', 'lesTipPathCone', 'lesTipPathSlow', 'lesHbOpenP', 'lesHbOneOf',
+  'lesHbZone', 'lesHbFasterP', 'lesHbOutP', 'lesCounterSkid', 'lesCounterDrift', 'lesCounterNight',
+  'lesNightOpenP', 'lesNightP1', 'lesNightP2', 'lesNightP3', 'lesNightP5', 'lesNightP6'];
+const PRAISE_IDEAS = ['lesPathBrakeP', 'lesDriftGood', 'lesNightHalf'];
+const RETIRED = ['lesSkidOpen', 'lesSkidFoot', 'lesSkidBrake', 'lesSkidStopped', 'lesSkidSlide',
+  'lesSkidPower', 'lesSkidInto', 'lesSkidCounter', 'lesSkidCaught1', 'lesSkidDone', 'lesTipSlow',
+  'lesTipLate', 'lesTipCone', 'lesTipBarrier', 'lesTipSpun', 'lesTipCaught', 'lesNearLift',
+  'lesHalfSpeed', 'lesHalfEarly', 'lesHalfBrake', 'lesHalfSteer', 'lesHalfStop', 'lesHalfCatch',
+  'lesHalfCalm', 'lesHbOpen', 'lesHbFaster', 'lesHbOut', 'lesHbBack', 'lesDriftCounter',
+  'lesNightOpen', 'lesNightLeft1', 'lesNightLeft2', 'lesNightBox'];
+// (the lessons' say-at-a-pass lines are not said with ?praise)
+const PRAISED_AT_PASS = ['lesDriftDone', 'lesNightDone', 'lesHbDone'];
+const SKIPPED = [...OTHERS, ...(FIX.lessonpath ? RETIRED : PATH_IDEAS),
+  ...(FIX.praise ? (FIX.lessonpath ? ['lesPathBrake'] : []) : PRAISE_IDEAS),
+  ...(FIX.praise ? PRAISED_AT_PASS : [])];
 const lessonOf = { lesSkid: 'adv1', lesHb: 'adv2', lesDrift: 'adv3', lesNight: 'adv4' };
 for (const idea of Object.keys(LESSON_LINES)) {
   const own = Object.keys(lessonOf).find((start) => idea.startsWith(start));
-  if (OTHERS.includes(idea) || (only && own && lessonOf[own] !== only)) continue;
+  if (SKIPPED.includes(idea) || (only && own && lessonOf[own] !== only)) continue;
   const how = ENGINE_TIPS.includes(idea) ? 'the engine\'s rule' : asked.get(idea);
   console.log([idea.padEnd(18), how ? 'asked' : 'NEVER ASKED', said.has(idea)
     || ENGINE_TIPS.includes(idea) ? 'SAID' : 'not said', how ?? ''].join(' | '));

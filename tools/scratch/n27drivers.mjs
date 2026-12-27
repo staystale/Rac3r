@@ -3,6 +3,7 @@
 // from the lesson's real start with controls only (no placed car, no preset speed). Each takes a
 // `style`: 'good' does the skill, 'lazy' ignores the teacher, and the named misses fail a way.
 // The node check (advancedreaders2.mjs) and the page runner (n27-lessons-run.mjs) drive the same.
+import { PATH_LAY } from '../../src/missions/lessonlay.ts';
 import { SKID_LAY, BOX_LAY, RING_LAY, NIGHT_ROUTE, NIGHT_BOX } from '../../src/missions/lessonlay.ts';
 import { driftStep, newDriftState } from '../../src/ai/driftControl.ts';
 import { gripCircle } from './advdrivers.mjs';
@@ -222,5 +223,32 @@ export function delayedOf(driver, delayS = 0.2) {
     let out = memo.last ?? { steer: 0, throttle: 0 };
     while (memo.queue.length && memo.queue[0].at <= t) out = memo.last = memo.queue.shift().out;
     return out;
+  };
+}
+
+// ---------------------------------------------------------------- lesson 1 as a path (?lessonpath)
+/**
+ * Lesson 1 as a path: flat out to the line, then the dodge. Styles: good, dab (a short brake first),
+ * early (brakes before the line), slow, straight (into the cluster), wide (out of the path), stop (stops in
+ * the path), lock (holds the brake hard while steering), slide (throttle and lock on the water).
+ */
+export function pathDriver(style = 'good', side = 1) {
+  const P = PATH_LAY;
+  return (car, t, memo) => {
+    const front = car.y + car.spec.lf, speed = speedOf(car);
+    if (style === 'slow') return { throttle: speed < 12 ? 0.5 : 0.1 };
+    if (style === 'early' && front > P.lineY - 8) return { brake: 1 };
+    if (front < P.lineY) return { throttle: 1 };
+    memo.at ??= t;
+    const since = t - memo.at;
+    const pathX = (posY) => P.x + side * (style === 'straight' ? 0 : style === 'wide' ? 9
+      * Math.min(1, (posY - P.lineY) / 20) : 3 * (posY < P.clusterY + 2 ? Math.min(1, (posY - P.lineY) / 24)
+        : Math.max(0.15, 1 - (posY - P.clusterY - 2) / 14)));
+    const want = Math.atan2(8, pathX(car.y + 8) - car.x);
+    const steer = clamp(wrapPi(want - car.heading) * 2.5, -1, 1);
+    if (style === 'stop') return { steer, brake: since > 0.3 ? 1 : 0 };
+    if (style === 'lock') return { steer: side, brake: since < 3 ? 1 : 0 };
+    if (style === 'slide') return { steer: since < 1.5 ? side : -side * 0.3, throttle: since < 1.5 ? 1 : 0 };
+    return { steer, throttle: 0, brake: style === 'dab' && since < 0.4 ? 0.35 : 0 };
   };
 }
