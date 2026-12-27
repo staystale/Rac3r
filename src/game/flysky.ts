@@ -5,7 +5,7 @@
 // beforehand (the home's weather is the world's, a function of the game clock); the way back
 // carries the home's weather over to the menu race as it is.
 import { FIX } from '../core/fixes.ts';
-import { CLOCK } from '../world/clock.ts';
+import { CLOCK, refreshSky } from '../world/clock.ts';
 import { FIELD, startLevels } from '../world/coverfield.ts';
 import { WEATHER, setRain, setWetness } from '../world/weather.ts';
 import { weatherAt } from '../world/worldweather.ts';
@@ -49,6 +49,9 @@ export function applySky(sky: Sky): void {
   WEATHER.tempC = sky.tempC;
   WEATHER.trackC = sky.trackC;
   Object.assign(FIELD, sky.levels);
+  // (the sky's darkness follows the cloud: the level change had set it for no cloud, and the
+  // clock would only catch up when the race runs again, at the landing)
+  refreshSky(sky.rain);
 }
 
 /**
