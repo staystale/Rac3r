@@ -64,6 +64,9 @@ const FRAME_MAX_MS = 100;
 // ?flysharp: the longest step of the trip's clock (ms): only a pause (the page hidden) is cut, a
 // slow frame moves the camera as far as the time it took
 const PAUSE_MAX_MS = 1000;
+// ?flysharp: ms the denser sheet takes to fade off the live ground after the tiles take over, and
+// the share of the level's own zoom the denser sheet is kept ready up to (its last frame)
+const VEIL_MS = 500, VEIL_TOP_SHARE = 1.02;
 // ?flysharp: the denser sheet serves from the tiles' hand-over zoom down to this zoom (the stretch
 // of the sheets there is at most 1.5 x); the memory it may take (MB); m added round its ground for
 // a camera that is only predicted
@@ -133,6 +136,8 @@ interface Trip {
   isPrepLeft: boolean;
   /** which leg the denser sheet was started for ('' none yet) */
   denseKind: '' | 'climb' | 'landing';
+  /** ?flysharp: when the landing's zoom reached the tiles' hand-over (ms into the phase), or -1 */
+  veilFromMs: number;
   /** ?flysharp, the way to the home: the sky left and the home's (null: not moved) */
   sky: { from: Sky; to: Sky } | null;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
@@ -175,7 +180,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
-    denseKind: '', sky: null,
+    denseKind: '', veilFromMs: -1, sky: null,
     oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
@@ -488,20 +493,20 @@ function landingPlace(one: Trip, share: number): { offset: number; zoom: number 
 /** The landing: the camera slows and comes down onto the level's own (moving) view. */
 function stepLanding(one: Trip): void {
   const share = Math.min(1, one.phaseMs / (one.plan.landMs * one.plan.slow));
-  if (share >= 1) {
+  const { offset, zoom } = landingPlace(one, share), taken = smooth(share);
+  one.metres = one.homeMetres - Math.abs(offset);
+  // (?flysharp: the denser sheet stays up past the landing's end while the veil fades)
+  const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset },
+    Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow() * VEIL_TOP_SHARE));
+  const sheet = one.path.ground(look);
+  const veil = one.path.dense.wasUsed() ? veilAt(one, zoom) : 0;
+  if (share >= 1 && veil <= 0) {
     shared.renderer.flyPrep.end();
     shared.renderer.setLift(null);
     one.path.enter(one.path.leg());
     finish();
     return;
   }
-  const { offset, zoom } = landingPlace(one, share), taken = smooth(share);
-  one.metres = one.homeMetres - Math.abs(offset);
-  // (?flysharp: the denser sheet stays up to the landing's end, for the veil)
-  const look = denseLook(one, zoom, { x: one.home.x, y: one.home.y + offset },
-    Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow()));
-  const sheet = one.path.ground(look);
-  const veil = one.path.dense.wasUsed() ? veilAt(one, zoom) : 0;
   shared.renderer.flyView.hold({ ...one.home, zoom }, sheet,
     { shareX: taken, shareY: taken, south: offset }, veil);
   noteSlack(one.home, taken, zoom, one);
@@ -593,17 +598,17 @@ function denseLook(one: Trip, zoom: number, camera: Spot,
 
 /**
  * ?flysharp: how much of the denser sheet still lies over the live ground on the landing: all of
- * it at the zoom the tiles take over at, none when the level's own zoom is reached, so the water,
- * snow, stripes and wet look the tiles bring come up as it fades.
+ * it when the zoom reaches the one the tiles take over at, none VEIL_MS later (that is past the
+ * landing's end when the level's own zoom is near), so the water, snow, stripes and wet look the
+ * tiles bring come up as it fades.
  * @param one the trip
  * @param zoom the zoom now
  * @returns 0..1
  */
 function veilAt(one: Trip, zoom: number): number {
-  const base = one.plan.zoomNow();
-  if (base <= SHEETS_FROM_ZOOM || zoom < SHEETS_FROM_ZOOM) return 0;
-  const along = Math.log(zoom / SHEETS_FROM_ZOOM) / Math.log(base / SHEETS_FROM_ZOOM);
-  return 1 - smooth(along);
+  if (zoom < SHEETS_FROM_ZOOM) return 0;
+  if (one.veilFromMs < 0) one.veilFromMs = one.phaseMs;
+  return 1 - smooth((one.phaseMs - one.veilFromMs) / (VEIL_MS * one.plan.slow));
 }
 
 /** @returns half the ground a screen shows at a zoom, across and down (m) */
