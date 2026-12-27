@@ -506,6 +506,12 @@ export const TEST_LIST: TestEntry[] = [
       + 'one tip; ACCEPT or RETRY. All four lessons: an ADVANCED stamp on your licence card.',
     wrong: 'A loading screen on RESTART, RESET failing a lesson, a sound still looping under the '
       + 'end screen, a button off the screen, a symbol over words.' },
+  { id: 'inclass', added: '2026-12-27', name: 'Rivals in your class only (?inclass=1)',
+    where: 'Story link + &careerramp=1&frontrunners=1&inclass=1: EVENTS, any race',
+    try: 'Every rival\'s car is one you could enter too. BANGER BASH and CHEAP HATCH CUP have no '
+      + 'rally car driving off at the front any more. Are the front runners still a race?',
+    wrong: 'One rival gone by half a lap in the same kind of car as yours, or front runners that '
+      + 'are now too easy.' },
   { id: 'fieldblend', added: '2026-12-26', name: 'Someone to race all the way (?fieldblend=1)',
     where: 'Story link + &careerramp=1&frontrunners=1&rivalmix2=1&fieldblend=1: EVENTS, any race',
     try: 'Every field runs from rookies at the back through amateurs, locals and veterans to a few '

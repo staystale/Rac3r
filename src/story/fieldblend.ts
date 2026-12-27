@@ -8,9 +8,9 @@
 // together, and its car is built as far from the pool's stock power to weight towards the front
 // runners' (withBlendCars; game/aiupgrades.ts fits ENGINE and BODY to it, within the event's limit
 // and classes, and gives a car that cannot reach it to a slower driver). Rep and the event move
-// only the SHARES of the levels. DIRTY, AGGRESSIVE and HOTHEADS are manners on top of any level: the event's own
-// number of them (eventmix.ts), their aggression and defence only. Seeded by the round: a retry
-// meets the same field.
+// only the SHARES of the levels. DIRTY, AGGRESSIVE and HOTHEADS are manners on top of any level:
+// the event's own number of them (eventmix.ts), their aggression and defence only. Seeded by the
+// round: a retry meets the same field.
 import { careerPoint } from './repscale.ts';
 import { climbDials, climbShare } from './careerramp.ts';
 import { KIND_DIALS, kindsOfField } from './eventmix.ts';

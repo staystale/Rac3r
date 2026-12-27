@@ -17,7 +17,7 @@ import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } f
 import { steerLockOf } from '../levelspec.ts';
 import { specAt } from '../seriesspec.ts';
 import { roadIdOf } from '../raceversions.ts';
-import { strongestBuild } from '../story/legalbuild.ts';
+import { heldToBands, strongestBuild } from '../story/legalbuild.ts';
 import { carClassOf, racingClassOf } from '../carclass.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -39,7 +39,7 @@ export interface AiFront { slots: number[]; quick: string[]; pick: number[]; eng
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
   aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
-  bands?: string[];   // ?fieldblend: the event's classes, no rival's build leaves them
+  bands?: string[];   // ?inclass, ?fieldblend: the event's classes, no rival's build leaves them
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
 }
 
@@ -158,11 +158,12 @@ function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels
  * @param carId the roster id
  * @param stock its stock levels
  * @param most kW per tonne at most
- * @returns the build
+ * @returns the build (none: its stock)
  */
 const blendBuild = (front: AiFront, carId: string, stock: CarLevels, most: number) =>
   strongestBuild(carId, stock, { bands: front.bands ?? [], engine: front.engine ?? 0,
-    body: front.body ?? 0, most });
+    body: front.body ?? 0, most })
+    ?? { levels: stock, kwPerTonne: specAt(carId, stock)?.kwPerTonne ?? 0 };
 
 /**
  * A front-runner field's levels for one car: a front runner at the event's limit, the rest drawn
@@ -183,15 +184,15 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
   }
   if (front.engine === undefined || front.restEngine === undefined) return null;
   if (front.aims && front.bands) {
-    const { levels } = blendBuild(front, carId, stock, front.aims[index]);
-    return withSteps(levels, front.slots.includes(index) ? front.steps : 0);
+    const from = withSteps(stock, front.slots.includes(index) ? front.steps : 0);
+    return blendBuild(front, carId, from, front.aims[index]).levels;
   }
-  if (front.slots.includes(index)) {
-    return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
-      body: Math.max(stock.body, front.body ?? 0) }, front.steps);
-  }
-  return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
-    body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+  const dealt = front.slots.includes(index)
+    ? withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
+      body: Math.max(stock.body, front.body ?? 0) }, front.steps)
+    : aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
+      body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+  return dealt && front.bands ? heldToBands(carId, stock, dealt, front.bands) : dealt;
 }
 
 /**
