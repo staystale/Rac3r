@@ -16,6 +16,8 @@ import { faultMods, levelMods, stockLevels, STAT_NAMES, LEVEL_MAX, LEVEL_MIN } f
   '../carlevels.ts';
 import { steerLockOf } from '../levelspec.ts';
 import { specAt } from '../seriesspec.ts';
+import { roadIdOf } from '../raceversions.ts';
+import { heldToBands, strongestBuild } from '../story/legalbuild.ts';
 import { carClassOf, racingClassOf } from '../carclass.ts';
 import type { CarLevels, StatName } from '../carlevels.ts';
 import { looksOf } from '../upgradelooks.ts';
@@ -36,6 +38,8 @@ export interface AiUp { steps: number; ahead: number; inClass?: boolean }
 export interface AiFront { slots: number[]; quick: string[]; pick: number[]; engine?: number;
   body?: number; restEngine?: number; restBody?: number;
   steps?: number;   // ?rivalmix2: SUSPENSION and DRIVETRAIN levels over the limit
+  aims?: number[];   // ?fieldblend: the kW per tonne each place's car is built up to
+  bands?: string[];   // ?inclass, ?fieldblend: the event's classes, no rival's build leaves them
   bandHigh?: number;   // ?rivalmix2: a road-car field's band top (kW per tonne): fit up to it
 }
 
@@ -148,6 +152,20 @@ function fitToBand(carId: string, stock: CarLevels, bandHigh: number): CarLevels
 }
 
 /**
+ * A blended field's build of a car (?fieldblend): the strongest up to a power to weight that is
+ * within the event's limit and still one of its classes.
+ * @param front the field
+ * @param carId the roster id
+ * @param stock its stock levels
+ * @param most kW per tonne at most
+ * @returns the build (none: its stock)
+ */
+const blendBuild = (front: AiFront, carId: string, stock: CarLevels, most: number) =>
+  strongestBuild(carId, stock, { bands: front.bands ?? [], engine: front.engine ?? 0,
+    body: front.body ?? 0, most })
+    ?? { levels: stock, kwPerTonne: specAt(carId, stock)?.kwPerTonne ?? 0 };
+
+/**
  * A front-runner field's levels for one car: a front runner at the event's limit, the rest drawn
  * between the car's stock and the usual rivals' top (?frontrunners).
  * @param front the field's front runners
@@ -165,12 +183,47 @@ export function frontLevelsFor(front: AiFront, carId: string, seed: number, inde
       front.steps) : null;
   }
   if (front.engine === undefined || front.restEngine === undefined) return null;
-  if (front.slots.includes(index)) {
-    return withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
-      body: Math.max(stock.body, front.body ?? 0) }, front.steps);
+  if (front.aims && front.bands) {
+    const from = withSteps(stock, front.slots.includes(index) ? front.steps : 0);
+    return blendBuild(front, carId, from, front.aims[index]).levels;
   }
-  return aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
-    body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+  const dealt = front.slots.includes(index)
+    ? withSteps({ ...stock, engine: Math.max(stock.engine, front.engine),
+      body: Math.max(stock.body, front.body ?? 0) }, front.steps)
+    : aiLevelsFor(carId, { engine: [stock.engine, Math.max(stock.engine, front.restEngine)],
+      body: [stock.body, Math.max(stock.body, front.restBody ?? 0)] }, seed, index);
+  return dealt && front.bands ? heldToBands(carId, stock, dealt, front.bands) : dealt;
+}
+
+/**
+ * Who drives what in a blended field (?fieldblend): from the quickest driver down, one whose car
+ * cannot reach its power to weight at the event's limit swaps with the next slower driver whose
+ * car can (none can: with the slower driver whose car comes nearest). The same cars stay on the
+ * grid; the front runners keep theirs.
+ * @param dealt the field's cars by place
+ * @param front the field's front runners and aims
+ * @returns the cars by place
+ */
+export function carsByDriver(dealt: string[], front: AiFront): string[] {
+  const { aims, slots } = front;
+  if (!aims) return dealt;
+  const cars = dealt.slice();
+  const reachOf = (entry: string) => {
+    const carId = roadIdOf(entry), stock = stockLevels(carId);
+    return stock ? blendBuild(front, carId, stock, Infinity).kwPerTonne : 0;
+  };
+  const reach = cars.map(reachOf);
+  const order = cars.map((unused, place) => place).filter((place) => !slots.includes(place))
+    .sort((one, two) => aims[two] - aims[one]);
+  order.forEach((place, rank) => {
+    if (reach[place] >= aims[place]) return;
+    const slower = order.slice(rank + 1);
+    const other = slower.find((each) => reach[each] >= aims[place])
+      ?? slower.reduce((best, each) => (reach[each] > reach[best] ? each : best), place);
+    [cars[place], cars[other]] = [cars[other], cars[place]];
+    [reach[place], reach[other]] = [reach[other], reach[place]];
+  });
+  return cars;
 }
 
 /**

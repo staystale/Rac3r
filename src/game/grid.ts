@@ -37,7 +37,7 @@ import { raceTyreOf, planGripOf } from '../racegrip.ts';
 import { resolveBuild, roadIdOf } from '../raceversions.ts';
 
 import { stockToughness } from '../carchassis.ts';
-import { aiBuildFor } from './aiupgrades.ts';
+import { aiBuildFor, carsByDriver } from './aiupgrades.ts';
 import { conditionTyreFitter } from '../ai/tyrechoice.ts';
 import { armStageTiming, ratioAtStart, stageTimingNow } from '../ai/stagetiming.ts';
 import { driftDealOn, driftFieldIds, fitDriftBuild, resetFieldBest } from './driftdeal.ts';
@@ -240,6 +240,25 @@ function eventPool(pool: string[], base: string): string[] {
   const others = pool.filter((each) => roadIdOf(each) !== roadIdOf(base));
   return others.length ? others : pool;
 }
+/**
+ * Cars dealt from a pool, the whole pool shuffled over and over until there are enough.
+ * @param pool the cars
+ * @param count how many
+ * @param seed the deal's seed
+ * @returns the cars
+ */
+function dealCars(pool: string[], count: number, seed: number): string[] {
+  const rnd = lcg(seed >>> 0), out: string[] = [];
+  while (out.length < count) {
+    const deck = pool.slice();
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    out.push(...deck);
+  }
+  return out.slice(0, count);
+}
 export function aiCarIds(count: number, seed: number) {
   const base = String(game.car.spec.id).split('#')[0],
     myCar = ROSTER.find((entry) => entry.id === base);
@@ -253,17 +272,7 @@ export function aiCarIds(count: number, seed: number) {
   const whole = shared.aiPool ? eventPool(shared.aiPool, base)
     : classMates(base, game.car.levels, game.car.build);
   const pool = dealable(whole).length ? dealable(whole) : whole;
-  const rnd = lcg(seed >>> 0);
-  const out = [];
-  while (out.length < count) {
-    const deck = pool.slice();
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    out.push(...deck);
-  }
-  const dealt = out.slice(0, count);
+  const dealt = dealCars(pool, count, seed);
   // (?frontrunners: the quicker models of the pool, one each, never your own model)
   const front = shared.aiFront;
   if (front) {
@@ -273,7 +282,9 @@ export function aiCarIds(count: number, seed: number) {
     });
   }
   // (?moreevents: a model repeats only once every model of the pool is on the grid)
-  return FIX.moreevents && shared.aiPool ? uniqueModels(dealt, pool, front?.slots ?? []) : dealt;
+  const field = FIX.moreevents && shared.aiPool ? uniqueModels(dealt, pool, front?.slots ?? [])
+    : dealt;
+  return front ? carsByDriver(field, front) : field;
 }
 /**
  * RACE NUMBERS (owner 11-01): each AI a different number 2-99, never the one on

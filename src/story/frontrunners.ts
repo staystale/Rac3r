@@ -6,6 +6,7 @@
 // strength to rep 600, then on towards the next difficulty (AiTune.kinds ceiling; no extra grip).
 // The rest ride the climb (story/careerramp.ts CLIMB), in cars drawn up to the usual rivals' top.
 // The same drivers for the whole season: places and models are drawn from the event and season.
+import { FIX } from '../core/fixes.ts';
 import type { AiFront } from '../game/aiupgrades.ts';
 import { bandClassesOf, poolOf, kwPerTonneOf, specOf } from './events.ts';
 import { bandOfClass } from '../carclass.ts';
@@ -80,6 +81,8 @@ export function frontOf(event: StoryEvent, season: number, playerSlot?: number,
   const folk = more && event.roadCars ? bandClassesOf(event)[0] : undefined;
   return { slots, quick, pick: slots.map(() => Math.floor(rnd() * 1000)),
     ...(more ? { steps: frontStepsAt(moreAtRep) } : {}),
+    // (a road-car series is held to its own power to weight already: bandHigh)
+    ...(FIX.inclass && event.bands.length && !event.roadCars ? { bands: event.bands } : {}),
     ...(folk ? { bandHigh: bandOfClass(folk).high } : {}),
     ...(spec ? { engine: spec.engine.top, body: spec.body.top, restEngine: spec.engine.aiTop,
       restBody: spec.body.aiTop } : {}) };

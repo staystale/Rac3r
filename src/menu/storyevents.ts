@@ -166,7 +166,10 @@ function roundsLine(event: StoryEvent): string {
 export function eventNoteOf(event: StoryEvent, rep: number): string {
   if (event.coming) return 'COMING';
   const money = eventMoney(event, rep), lines = [roundsLine(event), bracketWords(event)];
-  if (event.rivals) lines.push(event.rivals + ' RIVALS · ' + mixWords(event.mix));
+  // (?fieldblend: the drivers are dealt by round, so only the event's card names them)
+  if (event.rivals) {
+    lines.push(event.rivals + ' RIVALS' + (FIX.fieldblend ? '' : ' · ' + mixWords(event.mix)));
+  }
   if (!money.pay) {
     lines.push(event.kind === 'trackday' ? 'NO FEE · NO PRIZE · DAMAGE BILLED' : 'NO FIELD');
   } else lines.push('ENTRY ' + pounds(money.fee), 'WIN ' + pounds(money.pay.ladder[0]));

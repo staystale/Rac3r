@@ -17,6 +17,7 @@ export interface KindDials { skill?: number; risk?: number; aggression?: number;
   defence?: number; mistakes?: number;
   ceiling?: number;   // ?frontrunners: rides the chosen difficulty's own dials (0), or that share
   // of the way to the next one's (ai/traits.ts climbTune), not the ramp's
+  own?: AiTune;   // ?fieldblend: rides these dials, not the field's (story/fieldblend.ts)
 }
 
 /** The field's AI dials, each 0..1; custom once a dial moved off the difficulty's preset. */

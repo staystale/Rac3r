@@ -1,91 +1,84 @@
 // core/fixes.ts - FIXES UNDER TEST: each behind its own ?switch for the owner's phone test. On the
 // owner's OK a fix becomes the default, its flag here and the old path are deleted (one system).
-// (The 11-01 round - wheelgone, heavywet, menureset, menucar, ainumbers, markage, treenight,
-// hwsnow - the driving root fix (wheelspin), evenlap, flatsize and the realism round - the K13
-// dials, pedalramp, lockfade, spinmarks, smokefade, dustlinger, musclegears - and smokeover,
-// heatease, flatgrip, towplus passed 11-02;
-// aicool, smokeearly, airfx, smokelinger, aidust, realcars, jokerhint, puffpool, pitsolid,
-// muscletyres, namefix, bhbridges,
-// menustyle, testgarage, ai10, k12, resetin, belly, agtyre, ai20, aifast, aisafe passed 11-03;
-// drycover, rimsoft, bushmark, leafpop, aireact, skillband,
-// bhquiet, aiweave, jokerflow, aisliders, hudlean, aibands, puffroom, aigrip,
+// (The 11-01 round - wheelgone, heavywet, menureset, menucar, ainumbers, markage, treenight, hwsnow
+// - the driving root fix (wheelspin), evenlap, flatsize and the realism round - the K13 dials,
+// pedalramp, lockfade, spinmarks, smokefade, dustlinger, musclegears - and smokeover, heatease,
+// flatgrip, towplus passed 11-02; aicool, smokeearly, airfx, smokelinger, aidust, realcars,
+// jokerhint, puffpool, pitsolid, muscletyres, namefix, bhbridges, menustyle, testgarage, ai10, k12,
+// resetin, belly, agtyre, ai20, aifast, aisafe passed 11-03; drycover, rimsoft, bushmark, leafpop,
+// aireact, skillband, bhquiet, aiweave, jokerflow, aisliders, hudlean, aibands, puffroom, aigrip,
 // aidodge, ailines, ailook, dodgefar, markjump passed 11-04; credits, bigbrands, crossings,
 // fencedrag, tyresleep, burstcap, stackvary, linewall, tallfence, rollway, castlecumvenue,
 // rollover, rollbody, snotterton, sidedraft passed 11-08; oultonpork, sillystone, runoff, laplen,
 // oncoming, oultonrails, cadwallop, malarkey, medians, twoway, clearance, passcare, gantry,
-// anglesleazy, goodwoody, croughed, jerseyover, shoulder, laybys, farlaybys, barrierends,
-// hwpick, desertroom, spa, offaim passed 11-09; nordschlep, worldcat, hwfinish,
-// roundit, monza, spaforest, holdoncoming, lemans, suzuka, fences, desertjunk, knobhillvenue,
-// dieatona, thrustonvenue, roofflaps, yasmarina, rocklook, badwood, hudon, resethazard, sticksize,
-// bushflat passed 11-10; trafficeven, speeders, breakdowns, vergereset, desertmore, bathurst,
-// medianlamps, hwstations, desertroads, drivebridges passed 11-11; roadparity, bridgecars,
-// railbridges, roadtunnels, wobbly, stadeprance, police, trainlights, moveover, roadrage,
-// stationstops, carcache, carcull, coverlight passed 11-12; nighthw, exitpuns, hjfirs, rollhold,
-// stuckreset, croughedrx, tiledensity, aipace (its live pause-menu dials removed), aislide passed
-// 11-15; gpustat (now always with ?report=1), hwtrips, pembreezy, and the new cars porch,
-// seven, transfit, trophy, civvic, defunder, focust and launchramp passed 11-16; then focustlook,
-// cleo (as the Clio III Cup), cleoroad, transfitlwb, transfitswb, saxo, strange, saxovtr,
-// fuelcarry and rollguard passed 11-16; then ts010 (with its PROTOTYPE class), tesla,
-// routemonster and m4gt3 passed 11-16; then corolla, reversefix, f1menu, r13, ibiza and a4avant
-// passed 11-16; lowrange, dmgmore, transitcustom, e36peak and schoolbus passed 11-17; dmgmore2,
-// marktrack, scanyah (the tractor) and tipping passed 11-17; resetclean, lamps, fpshud, marksage
-// blighty, flagfix, trailer, boxhold and gridlen passed 11-21; rollgreen and hwfan passed 11-21;
-// hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune, gapcommit and
-// contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost passed 11-22;
-// stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops, pittyretemp and
-// pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22; debrisgrid, venuegrid,
-// prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth, droplip, dropstreaks and
-// dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak, spikeshort, spikemarks,
-// spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed 11-29; climbshade and
-// hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown, pitmouth,
-// crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29; resetdriven,
-// resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2, escourt, silica,
-// sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats, hillflat,
-// hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline (replacing
-// pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
+// anglesleazy, goodwoody, croughed, jerseyover, shoulder, laybys, farlaybys, barrierends, hwpick,
+// desertroom, spa, offaim passed 11-09; nordschlep, worldcat, hwfinish, roundit, monza, spaforest,
+// holdoncoming, lemans, suzuka, fences, desertjunk, knobhillvenue, dieatona, thrustonvenue,
+// roofflaps, yasmarina, rocklook, badwood, hudon, resethazard, sticksize, bushflat passed 11-10;
+// trafficeven, speeders, breakdowns, vergereset, desertmore, bathurst, medianlamps, hwstations,
+// desertroads, drivebridges passed 11-11; roadparity, bridgecars, railbridges, roadtunnels, wobbly,
+// stadeprance, police, trainlights, moveover, roadrage, stationstops, carcache, carcull, coverlight
+// passed 11-12; nighthw, exitpuns, hjfirs, rollhold, stuckreset, croughedrx, tiledensity, aipace
+// (its live pause-menu dials removed), aislide passed 11-15; gpustat (now always with ?report=1),
+// hwtrips, pembreezy, and the new cars porch, seven, transfit, trophy, civvic, defunder, focust and
+// launchramp passed 11-16; then focustlook, cleo (as the Clio III Cup), cleoroad, transfitlwb,
+// transfitswb, saxo, strange, saxovtr, fuelcarry and rollguard passed 11-16; then ts010 (with its
+// PROTOTYPE class), tesla, routemonster and m4gt3 passed 11-16; then corolla, reversefix, f1menu,
+// r13, ibiza and a4avant passed 11-16; lowrange, dmgmore, transitcustom, e36peak and schoolbus
+// passed 11-17; dmgmore2, marktrack, scanyah (the tractor) and tipping passed 11-17; resetclean,
+// lamps, fpshud, marksage blighty, flagfix, trailer, boxhold and gridlen passed 11-21; rollgreen
+// and hwfan passed 11-21; hazard, softback, brakepedal, gapdest and revstuck passed 11-22, aitune,
+// gapcommit and contactcost dropped; passearly, passwide, trailroll, revroom, stagedone and ghost
+// passed 11-22; stagetimes, stagepos and stagehold passed 11-22; spikecap passed 11-22; pitstops,
+// pittyretemp and pitfit passed 11-22; oldwobbly, hillcursor and recoverwin passed 11-22;
+// debrisgrid, venuegrid, prescot, shelsleywoods, stonesolid, spikedrops, dropblend, dropdepth,
+// droplip, dropstreaks and dropposts passed 11-28; pitlanes, aispeed, aiexit, aipedals, spikespeak,
+// spikeshort, spikemarks, spikestones, spikerocks, spikescree, spikeshadow and spikehaze passed
+// 11-29; climbshade and hillnotape passed 11-29; beached, nitrousnook, nnarmco, limiters, cooldown,
+// pitmouth, crossovercross, reachskip and driftbrake passed 11-29; fuelgauge passed 11-29;
+// resetdriven, resetfollow, fuel, fuelstart and car batch 2's last seven - novice, gulfmk2,
+// escourt, silica, sierrah, pugoat205 and cinq - passed 11-29; nanguard passed 11-29; drycoats,
+// hillflat, hillgrade, flowtraffic and wallmoves (its step 1, FLASH) passed 11-29; looseline
+// (replacing pbzline) and shelsley passed 11-29; tunnelskew passed 11-29; climbends dropped 11-30;
 // gravelwear, gravelspin, wallshoulder, pitpick and classes2 passed 12-01; upgrades and faults
 // passed 12-01; pittiming passed 12-01; aisight passed 12-01; upgradelooks, rustgrade, paintlock,
 // springcolours, upgradeprice, roadversions, hairpinfollow, pitstuck, cooldownplain and the car
-// batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn,
-// coupay, flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina,
-// puntos16, folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro,
-// kiyaseed, madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and
-// crowdwind, tyreliquid, aiengines,
-// crashlayers, sounddist, siren, armsgone, rimdrag, snowedge,
-// treeshadow passed 12-06; moresounds, limiter and aisqueal passed 12-07; the car batches'
-// switches - batch 8
-// (transporta, berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30,
-// alfa155, accord, primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah,
-// aygoh, mikra13, fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest,
-// rs4, eleven, monno, diabolo, f355, challenga, eks5) - passed 12-07;
-// barelimbs, f1teams, localseason, seasongrass, tapstart2,
-// soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08; car batch 7
-// (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two Stadium Super
-// Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next Gen Cup cars
-// (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed 12-08;
-// beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09;
-// bowwave passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942,
-// mf8s, nova500, renolt4, citarro, looserocks) passed 12-12; cargo, cargospill, cargoroll,
-// truckdebris, rollsound, bentarms, wrcshade,
-// stepfade passed 12-12; morestones, rigpull, finishplace, trafficgone, car batch 13 (i20n,
-// see3, leeon, i30n, amggt, vantage, s720, w190evo2, cinq2), the levels dakar, dakarhint, turini,
-// turiniclear, ouninpohja, sardinia, safari, safariford, acropolis and sst, ttfeel, jingleclear
-// and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam, pebblefix and
-// dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13; trailwheels,
-// hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and b12traffic passed
-// 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13; walkstyle and
-// car batch 14 (pickanto, tiposw, a3t, rs2avant, manta400, pug206, xsarakit, polorx) passed
-// 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
+// batches' switches - batch 3 (sixcento, sharade, adumb, pugoat208, swiff, pumah, meggarn, coupay,
+// flabia, delta, lunchia037), batch 4 (s1rx, ds3rx, c30rx, rxlite, c2s16, kalina, puntos16,
+// folk240, folk900, folk740) and batch 5 (twocv, fyat126, trabunt, kar, jass, sandyro, kiyaseed,
+// madzafree, capuchino, beet, copenn, jimminy) - passed 12-02; crashsfx and crowdwind, tyreliquid,
+// aiengines, crashlayers, sounddist, siren, armsgone, rimdrag, snowedge, treeshadow passed 12-06;
+// moresounds, limiter and aisqueal passed 12-07; the car batches' switches - batch 8 (transporta,
+// berlingoh, vivarro, connectt, monsta), batch 9 (kwattro, metro, rs200, em3e30, alfa155, accord,
+// primerah, vectrah, lagoona, xsarah), batch 10 (beetel, uno, cleo12, pandah, aygoh, mikra13,
+// fiestah, fokuss, crex, pulsah) and batch 11 (break306, passatt, mondayoest, rs4, eleven, monno,
+// diabolo, f355, challenga, eks5) - passed 12-07; barelimbs, f1teams, localseason, seasongrass,
+// tapstart2, soundtwins, surfacevar, rollstart2, watersplash, smokefade2, f1spread passed 12-08;
+// car batch 7 (hylux, discoverer, patroll, p405, zx16v, countryman, kamass, unimug), the two
+// Stadium Super Trucks (sst1, sst2: the cars; ?sst, the tracks, is still under test) and the Next
+// Gen Cup cars (nextgen1-3), aiupgrades, sstlook (the trucks rebuilt from real numbers) passed
+// 12-08; beetlefix (option A: the full-width body, blunter ends), clockfix passed 12-09; bowwave
+// passed 12-10; car batch 12 (xjr9, c9, r18tdi, p908, silverardo, bigfut, fent942, mf8s, nova500,
+// renolt4, citarro, looserocks) passed 12-12; cargo, cargospill, cargoroll, truckdebris, rollsound,
+// bentarms, wrcshade, stepfade passed 12-12; morestones, rigpull, finishplace, trafficgone, car
+// batch 13 (i20n, see3, leeon, i30n, amggt, vantage, s720, w190evo2, cinq2), the levels dakar,
+// dakarhint, turini, turiniclear, ouninpohja, sardinia, safari, safariford, acropolis and sst,
+// ttfeel, jingleclear and soundgone, then strapwear, cargomore, cargoloose, hwlorries, longcam,
+// pebblefix and dakarhills, passed 12-12; aitrailers (AI rigs tow random trailers) passed 12-13;
+// trailwheels, hissmatch, leakclick, loosesolid, rollwall, pinsnap, stubkink, feltgrip and
+// b12traffic passed 12-13; soundlevels, oiltanker, rigstart, rigfollow and airework passed 12-13;
+// walkstyle and car batch 14 (pickanto, tiposw, a3t, rs2avant, manta400, pug206, xsarakit, polorx)
+// passed 12-14; loosemass, enginedeath, oillight, menudenied, loadall, loadtips, lorrysounds,
 // chevronsound, freetrailer, rolledcar, rigputback, nookwedge, dirtbank (folded into overbrake's
 // ramp), overbrake, gravelai, stubtuck, draworder, jokercost, jokeridx and the WRC stages fafe,
 // panzer, condor, whaanga, corsica, mexico, japan and croatia passed 12-14; colours3, aiwide,
-// wrclabel and stones2 passed 12-15; projtime, driftevent, drift, tctraffic, tcmissions,
-// conekerb, ghostdodge, tcminimap, tyrerange, hwtracks, crestsign and mugello passed 12-16; then
-// tcfix, tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
+// wrclabel and stones2 passed 12-15; projtime, driftevent, drift, tctraffic, tcmissions, conekerb,
+// ghostdodge, tcminimap, tyrerange, hwtracks, crestsign and mugello passed 12-16; then tcfix,
+// tclicence, lplates, lroof, parkedsys, markcull, nostubs, leakends, aihandbrake, upvariety,
 // startsound, rotary, nowhoosh, hockenheim, estonia, dakar456, turinigrade, softedge, saltwear,
 // fluidsoak, names, racenum and resultspen passed 12-16 (end of day); tcfault dropped 12-16;
-// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries
-// (8 % of the vehicles you see), loosesurf, picload and loadall passed 12-20.)
+// buildlist, racegrip, axlegrip, enginelevel and tyres2 passed 12-19; hudcolours, hwlorries (8 % of
+// the vehicles you see), loosesurf, picload and loadall passed 12-20.)
 import { envValue } from './debug.ts';
 
 /**
@@ -388,12 +381,21 @@ export const FIX = {
   // difficulty at full strength (story/frontrunners.ts); the rest ride a quicker ramp (half way to
   // the difficulty at rep 100); off, nothing changes
   frontrunners: atLoad('frontrunners') && atLoad('careerramp'),
+  // ?inclass=1 (needs ?careerramp, ?frontrunners; Story EVENTS): no rival's build is one the player
+  // would be refused in (a rally car in a hatch cup): story/legalbuild.ts; off, nothing changes
+  inclass: atLoad('inclass') && atLoad('careerramp') && atLoad('frontrunners'),
   // ?rivalmix2=1 (needs ?careerramp and ?frontrunners; Story EVENTS only; owner 12-26): each
   // event's field is a mix of rookies, amateurs and pros by rep (mostly rookies early, mostly pros
   // late), their aggression and defence rise with rep by event type (most for circuits and
   // rallycross, F1 neat), front runners also in folk races and one more upgrade lever
   // (story/rivalmix2.ts); off, nothing changes
   rivalmix2: atLoad('rivalmix2') && atLoad('careerramp') && atLoad('frontrunners'),
+  // ?fieldblend=1 (needs ?rivalmix2 and what it needs; Story EVENTS; owner 12-26 "people to race
+  // all the way through"): every field runs from rookies to its front runners (fieldblend.ts)
+  fieldblend: atLoad('fieldblend') && atLoad('rivalmix2') && atLoad('careerramp')
+    && atLoad('frontrunners'),
+  // ?evenfront=1 (read by ?fieldblend only): its front runners' cars at one power to weight
+  evenfront: atLoad('evenfront'),
   // ?rivallooks=1 (needs ?stickers; looks only): each rival's paint, pattern, rims and sponsor
   // stickers come from its driver's name, how good it is and the event - rookies plain and faded,
   // amateurs two colours and local sponsors, pros a full race design and big sponsors; no sponsors
