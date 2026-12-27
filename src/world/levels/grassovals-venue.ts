@@ -54,6 +54,7 @@ export const SPEEDWAY_SPEC: VenueSpec = {
   hills: [],
   banks: [],
   roadArt: 'shale',
+  floodlit: true,
   // the air fence round the outside, 2 m past the road's edge, in a sponsor's colour
   ovalWall: { layout: 'oval', gapM: 2.05, kind: 'wall', col: '#f0a020' },
   followRails: true,

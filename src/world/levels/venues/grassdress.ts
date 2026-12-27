@@ -5,12 +5,6 @@ import { offsetAt } from './grassgeo.ts';
 import type { VenueSpec } from '../../venue.ts';
 import type { Point } from '../../types.ts';
 
-// the floodlights on the infield's grass, each at least 26 m in from the line (clear of the
-// edge's Armco, which stands before any solid within 14 m of its rim): placed by
-// tools/scratch/_n30cover.mjs so that with the 12 round the outside the pools of light leave
-// 5 % of the road and pitch under half light
-const INFIELD_LIGHTS: [number, number][] = [[46, -5], [2, -15], [-38, 15], [-38, -15], [6, 20],
-  [34, 20]];
 type Landmark = NonNullable<VenueSpec['landmarks']>[number];
 type Litter = NonNullable<VenueSpec['litter']>[number];
 type Board = VenueSpec['boards'][number];
@@ -47,11 +41,9 @@ export function beside(loop: Point[], share: number, offsetM: number,
  * @returns the props
  */
 export function speedwayProps(loop: Point[]): Landmark[] {
-  // the floodlight pylons round the bowl, 42 m apart (a pylon prop is a lit lamp)
-  const out: Landmark[] = sharesOf(0.02, 0.02 + 11 / 12, 12)
+  // the floodlight pylons round the bowl, 47 m apart (the level's light is flat: Level.floodlit)
+  const out: Landmark[] = sharesOf(0.02, 0.02 + 9 / 10, 10)
     .map((share) => beside(loop, share, 12.5, { kind: 'pylon', size: 2 }));
-  // and on the infield's grass, so the middle of the pitch is in a pool too
-  for (const [x, y] of INFIELD_LIGHTS) out.push({ at: [x, y], kind: 'pylon', size: 2 });
   // the pits: a row of pop-up tents in team colours, the transporters behind them
   const tents = ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e', '#2f9d57', '#e06a1a'];
   tents.forEach((col, i) => out.push({ at: [-45, -17 + i * 6.8], kind: 'gazebo', size: 5,

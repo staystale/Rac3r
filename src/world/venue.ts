@@ -220,6 +220,9 @@ export interface VenueSpec {
   // ?grassovals: the loose stretches drawn in a look of their own (a ground art id: shale; physics
   // as the piece's surface), the grass track's base and patches on the lap (world/venuegrass.ts),
   // real roster cars standing on the ground (game m, nose along rot)
+  // a stadium floodlit evenly: its lamps light the night layer as one flat light, not as pools
+  // (render/lamppools.ts; a pool is 34 m: even light from pools is many lamps and many fills)
+  floodlit?: boolean;
   roadArt?: string;
   grassBase?: boolean;
   parked?: { at: Point; rot: number; car: string; paint?: string }[];
@@ -740,6 +743,7 @@ export function venueLevel(spec: VenueSpec, layout: string, levelId: string,
       scenery.bounds.y1)),
     camber: spec.camber?.[layout] || { maxDeg: 3, refR: 70, crown: 0.02, edge: 6, sections: [] },
     ...(spec.rollingStart ? { rollingStart: true } : {}),
+    ...(spec.floodlit ? { floodlit: true } : {}),
     ...(spec.splitStart ? { splitStart: true } : {}),
     ...(startLane ? { startLine: laneBehindPole(startLane, roomM) } : {}),
     ...(scenery.patches.length ? { patches: scenery.patches } : {}),

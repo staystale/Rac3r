@@ -524,7 +524,7 @@ export interface Level {
   // the venue it is one layout of (menu/tracks.ts: the venue's card, then its layouts)
   venue?: string;
   coneCount?: boolean;   // show the knocked-cone tally (a cone course)
-  rollingStart?: boolean;   // races start rolling (the ovals)
+  rollingStart?: boolean; floodlit?: boolean;   // rolling start (ovals); even stadium light (lamppools)
   // a SPLIT START (the Race of Champions' stadiums: one path crossing itself, two lanes side by
   // side): the cars on the path's two halves, each timed over its laps from its own line
   // (game/grid.ts splitLineDist)
