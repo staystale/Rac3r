@@ -22,7 +22,7 @@ try {
       try { cb(time); } finally { window.__work.push(performance.now() - start); }
     });
   });
-  await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1&grassovals=1&level=${level}`);
+  await gotoGame(page, `${server.url}/?pc=1&guide=0&menu=0&noaudio=1&grassovals=1&level=${level}${process.env.QUERY || ''}`);
   await page.mouse.click(viewW / 2, viewH / 2);
   await page.waitForTimeout(1000);
   await page.evaluate(async ([lv, hour]) => {
@@ -35,6 +35,7 @@ try {
   }, [level, hourArg === undefined ? null : +hourArg]);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate });
   await page.waitForTimeout(8000);
+  const lampCount = await page.evaluate(async () => (await import('/src/world/lamps.ts')).activeLamps().length);
   const result = await page.evaluate((frames) => {
     const first = window.__work.length, times = [];
     let last = performance.now(), count = 0;
@@ -52,7 +53,7 @@ try {
   const sorted = (list) => list.slice(30).sort((first, second) => first - second);
   const pick = (list, share) => list[Math.floor(share * (list.length - 1))].toFixed(1);
   const work = sorted(result.work), gap = sorted(result.times);
-  console.log(`FRAME ${level} hour ${hourArg ?? 'level'} ${viewW}x${viewH} x${rate} ai ${result.ai}: ` +
+  console.log(`FRAME ${level} hour ${hourArg ?? 'level'} ${viewW}x${viewH} x${rate} ai ${result.ai} lamps ${lampCount} ${process.env.QUERY || ''}: ` +
     `work ms median ${pick(work, 0.5)} p95 ${pick(work, 0.95)} worst ${pick(work, 1)} | ` +
     `frame gap median ${pick(gap, 0.5)} p95 ${pick(gap, 0.95)}`);
 } finally {
