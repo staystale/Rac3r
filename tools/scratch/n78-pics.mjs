@@ -49,6 +49,8 @@ for (const [tag, size] of [['up', PHONE], ['wide', WIDE]]) {
     ['adv3', 'adv3-sliding-half-' + tag, 184, 117, H, { begun: 1, chain: 2.1, gap: 0, best: 2.1, orbit: 2.6 }, size],
     ['adv3', 'adv3-slide-held-' + tag, 184, 117, H, { begun: 1, chain: 3.4, gap: 0, best: 3.4, orbit: 4.4 }, size],
     ['adv2', 'adv2-turn1-half-' + tag, 150, 112, H, { pulled: 1, turned: -1.0, turns: 0, stage: 1 }, size],
+    ['adv2', 'adv2-start-' + tag, 150, 86, H, {}, size, 'live'],
+    ['adv2', 'adv2-out-' + tag, 160, 136, -1.2, { pulled: 1, turned: -2.8, turns: 0, stage: 1, lastX: 136 }, size, 'live'],
     ['tc6', 'tc6-cones-3-' + tag, 0, 0, 0, null, size, 'cones3'],
     ['adv1', 'adv1-weave-' + tag, -100, 100, H, { crossed: 1, braked: 1, lineMps: 16 }, size]);
 }
@@ -94,7 +96,8 @@ for (const [missionId, name, px, py, ph, mem, size, extra] of SHOTS) {
       if (st.shared.renderer.snap) st.shared.renderer.snap(game.car);
       game.input.update = () => ({ steer: 0, throttle: 0, brake: 0, handbrake: 0, reverse: 0, shiftUp: false, shiftDown: false });
       const lesson = eng.lessonStateNow();
-      if (lesson && memNow) Object.assign(lesson.mem, memNow);
+      if (lesson && memNow) Object.assign(lesson.mem, memNow, how === 'live' ? { lastH: heading, pulledAt: lesson.t } : {});
+      if (how === 'live') await new Promise((done) => setTimeout(done, 300));
     }
     st.shared.paused = true;
   }, [px, py, ph, mem, extra]);

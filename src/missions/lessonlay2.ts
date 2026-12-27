@@ -41,15 +41,13 @@ export function weaveGroups(middleX: number): ConeSpot[] {
 }
 
 /**
- * Lesson 2, the lane and the box, run down the screen (south): a coned lane 12 m wide from y 90 to
- * the
- * gate at y 104, then a box 36 m wide and 34 m deep. The pull is 12 m into it. The turn's footprint
- * (tools/scratch/n67-box.mjs): at 20 to 25 mph 16 to 23 m on from the pull and 14 to 17 m to the
- * side
- * the turn leans to.
+ * Lesson 2, the lane and the box, run down the screen (south): a coned lane 12 m wide as long as the
+ * tarmac allows (y 83 to 150), so there is a run up to the handbrake's speed, then a box 38 m wide.
+ * The pull is just past its gate. The turn's footprint (tools/scratch/n67-box.mjs): at 20 to 25 mph
+ * 16 to 23 m on from the pull and 14 to 17 m to the side the turn leans to.
  */
-export const LANE_LAY = { x: 150, startY: 92, gateY: 100, laneHalfM: 6, boxHalfM: 19,
-  boxEndY: 138, pullY: 108, stepM: 3.5 };
+export const LANE_LAY = { x: 150, startY: 86, gateY: 110, laneHalfM: 6, boxHalfM: 19,
+  boxEndY: 146, pullY: 115, stepM: 3.5 };
 
 /** @returns the cones of the lane and the box: the gate's two posts first, then the rest */
 export function laneCones(): ConeSpot[] {

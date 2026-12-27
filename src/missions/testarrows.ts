@@ -42,13 +42,20 @@ const RING_ARROWS: TestArrow[] = [25, 115, 205, 295].map((deg): TestArrow => {
     y: RING_LAY.y + RING_LAY.R * Math.sin(angle), rot: angle + Math.PI / 2, len: 7 };
 });
 
+// m past the gate, into the box: the way out's arrows, a line of them up the middle to the gate and
+// on into the lane, so one is on the screen wherever in the box the turn ends
+const OUT_ARROWS_M = [30, 18, 6, -7];
+
 /**
  * @param turns the lesson 2 turns done so far (the turn arrow turns the other way for the second)
  * @param isOut the turn is made: the way out is shown then, the turn arrow before (?clearlessons)
  * @returns lesson 2's arrow now: the big U-turn arrow where the handbrake goes on, or the way out
  */
 function laneArrows(turns: number, isOut: boolean): TestArrow[] {
-  if (isOut) return [{ x: LANE_LAY.x, y: LANE_LAY.gateY - 7, rot: -Math.PI / 2, len: 7 }];
+  if (isOut) {
+    return OUT_ARROWS_M.map((past): TestArrow =>
+      ({ x: LANE_LAY.x, y: LANE_LAY.gateY + past, rot: -Math.PI / 2, len: 7 }));
+  }
   return [{ x: LANE_LAY.x, y: LANE_LAY.pullY + 1, rot: Math.PI / 2, len: 18,
     bend: turns === 0 ? LEFT * 2 : -LEFT * 2 }];
 }
