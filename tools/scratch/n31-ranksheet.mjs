@@ -98,7 +98,7 @@ async function circuitShot(eventId) {
     const [E, F, D, B] = await Promise.all(['story/events.ts', 'story/frontrunners.ts',
       'story/eventrun.ts', 'story/fieldblend.ts'].map(load));
     const event = E.EVENTS.find((each) => each.id === eventId), seed = D.dealSeedOf(event.id, 0, 0);
-    const slot = event.rivals, front = F.frontOf(event, 0, slot, atRep);
+    const slot = Math.floor(event.rivals / 2), front = F.frontOf(event, 0, slot, atRep);
     const blend = B.blendOfField(event, atRep, seed, front?.slots ?? []);
     const aiTypes = blend.map((driver) => driver.rank);
     window.__game.launch(event.venues[0], 'cleo-cup', { ai: event.rivals, diff: 2, aiCars: 'class',
@@ -111,6 +111,34 @@ async function circuitShot(eventId) {
     return { venue: event.venues[0], aiTypes };
   }, [rep, eventId]);
   console.log('circuit', JSON.stringify(circuit));
+  if (process.env.COMPOSITE) console.log('PIC ranks-field-' + eventId + ' ' + await page.evaluate(
+    ([types]) => {
+      // every rival of the field enlarged, nose up, in columns by rank
+      const ranks = ['ROOKIE', 'AMATEUR', 'SEMI-PRO', 'PRO', 'VETERAN', 'EXPERT'];
+      const cars = window.__game.ai.map((each, i) => ({ rank: types[i], pic:
+        window.__game.renderer.pixelCarWithWheels(each.car.spec).c }));
+      const zoom = 4, colW = 130, cellH = Math.max(...cars.map(({ pic }) => pic.width)) * zoom + 8;
+      const deepest = Math.max(...ranks.map((rank) => cars.filter((car) => car.rank === rank)
+        .length));
+      const out = document.createElement('canvas');
+      out.width = 780; out.height = 40 + deepest * cellH;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#4a4e56'; ctx.fillRect(0, 0, out.width, out.height);
+      ctx.imageSmoothingEnabled = false; ctx.textAlign = 'center';
+      ranks.forEach((rank, col) => {
+        ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (rank.length > 6 ? 15 : 17) + 'px sans-serif';
+        ctx.fillText(rank, col * colW + colW / 2, 26);
+        cars.filter((car) => car.rank === rank).forEach(({ pic }, row) => {
+          ctx.save();
+          ctx.translate(col * colW + colW / 2 - pic.height * zoom / 2,
+            40 + row * cellH + pic.width * zoom);
+          ctx.rotate(-Math.PI / 2);
+          ctx.drawImage(pic, 0, 0, pic.width * zoom, pic.height * zoom);
+          ctx.restore();
+        });
+      });
+      return out.toDataURL('image/png').split(',')[1];
+    }, [circuit.aiTypes]));
   await shoot('ranks-circuit-' + eventId);
   console.log('circuit liveries', JSON.stringify(await page.evaluate(() => window.__game.ai.map(
     (each) => [each.car.driverName, each.car.spec.paint, each.car.spec.trim, each.car.spec.third,
