@@ -101,7 +101,8 @@ async function streets() {
     const middles = RANKS.map(({ rank, from }, i) => [rank, i ? (from + (RANKS[i + 1]?.from ?? 2)) / 2 : 0.585]);
     for (const rep of [20, 214, 400, 700, 1000]) { const at = Math.min(1, careerPoint(rep) / 1000), now = paceAt((seed) => rampTune(DIFF, rep, seed)); console.log('OFFER rep', rep, '| climb', at.toFixed(2), rankAt(at), '| pace', now.toFixed(3), '|', middles.map(([rank, climb]) => rank + ' ' + ((paceAt(() => ({ ...climbDials(DIFF, climb), spread: 0.25 })) / now - 1) * 100).toFixed(0) + '%').join(', ')); }
   }
-  for (const each of CAR_CLASSES) {
+  // (a rally or RX class keeps its own builds: menu/storystreet.ts gradedField)
+  for (const each of CAR_CLASSES.filter((one) => one.family === 'road')) {
     if (nth++ % SHARES !== +SHARE) continue;
     const mates = [...each.cars, ...(each.builds || [])], pool = mates.filter(canBeRival).length ? mates.filter(canBeRival) : mates, home = racingClassOf(roadIdOf(pool[0]), stockLevels(roadIdOf(pool[0])));
     const outs = [];
