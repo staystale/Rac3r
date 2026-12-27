@@ -66,7 +66,7 @@ const FRAME_MAX_MS = 100;
 const PAUSE_MAX_MS = 1000;
 // ?flysharp: ms the denser sheet takes to fade off the live ground after the tiles take over, and
 // the share of the level's own zoom the denser sheet is kept ready up to (its last frame)
-const VEIL_MS = 500, VEIL_TOP_SHARE = 1.02;
+const VEIL_MS = 500, VEIL_TOP_SHARE = 1.02, VEIL_TAP_MS = 100;
 // ?flysharp: the denser sheet serves from the tiles' hand-over zoom down to this zoom (the stretch
 // of the sheets there is at most 1.5 x); the memory it may take (MB); m added round its ground for
 // a camera that is only predicted
@@ -138,6 +138,9 @@ interface Trip {
   denseKind: '' | 'climb' | 'landing';
   /** ?flysharp: when the landing's zoom reached the tiles' hand-over (ms into the phase), or -1 */
   veilFromMs: number;
+  /** ?flysharp: a tap in the veil's tail: when (ms into the phase) and how much veil was left */
+  tapMs: number;
+  tapVeil: number;
   /** ?flysharp, the way to the home: the sky left and the home's (null: not moved) */
   sky: { from: Sky; to: Sky } | null;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
@@ -180,7 +183,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     phase: 'ready', rock: null,
     plain: null, metres: 0, lastMs: performance.now(), phaseMs: 0, landFrom: landNow()!,
     home: from, homeMetres: Infinity, takeOver: Infinity, landing: [], isPrepLeft: true,
-    denseKind: '', veilFromMs: -1, sky: null,
+    denseKind: '', veilFromMs: -1, tapMs: -1, tapVeil: 0, sky: null,
     oldReach: 0, joinAt: Infinity, isJoined: false,
     isPumping: false, isBroken: false, isUncovering: false, isLeft: false };
   Object.assign(flyView.stats, { way: plan.way, trips: flyView.stats.trips + 1, stripMs: 0,
@@ -262,6 +265,28 @@ function finish(): void {
   shared.renderer.flyView.stats.phase = '';
   removeEventListener('resize', noteTurn);
   document.removeEventListener('visibilitychange', noteHidden);
+  document.removeEventListener('pointerdown', noteTailTap, true);
+}
+
+/** A tap while the veil is fading (the home is up): the veil goes in a moment. */
+function noteTailTap(): void {
+  const one = trip;
+  if (!one || one.tapMs >= 0) return;
+  one.tapVeil = veilAt(one, SHEETS_FROM_ZOOM);
+  one.tapMs = one.phaseMs;
+}
+
+/**
+ * The trip's tail is ended at once: a new fly is starting (hubscene.ts flyOut), or the level is
+ * going to change, while the veil of a landing still fades.
+ */
+export function settleFlyTail(): void {
+  const one = trip;
+  if (!one || one.phase !== 'landing' || one.phaseMs < one.plan.landMs * one.plan.slow) return;
+  shared.renderer.flyPrep.end();
+  shared.renderer.setLift(null);
+  one.path.enter(one.path.leg());
+  finish();
 }
 
 /** The trip cannot go on over the fields: the level is changed at once, or landed on plainly. */
@@ -500,6 +525,9 @@ function stepLanding(one: Trip): void {
     Math.max(SHEETS_FROM_ZOOM, one.plan.zoomNow() * VEIL_TOP_SHARE));
   const sheet = one.path.ground(look);
   const veil = one.path.dense.wasUsed() ? veilAt(one, zoom) : 0;
+  if (share >= 1 && veil > 0 && one.tapMs < 0) {
+    document.addEventListener('pointerdown', noteTailTap, { capture: true, once: true });
+  }
   if (share >= 1 && veil <= 0) {
     shared.renderer.flyPrep.end();
     shared.renderer.setLift(null);
@@ -608,7 +636,10 @@ function denseLook(one: Trip, zoom: number, camera: Spot,
 function veilAt(one: Trip, zoom: number): number {
   if (zoom < SHEETS_FROM_ZOOM) return 0;
   if (one.veilFromMs < 0) one.veilFromMs = one.phaseMs;
-  return 1 - smooth((one.phaseMs - one.veilFromMs) / (VEIL_MS * one.plan.slow));
+  const veil = 1 - smooth((one.phaseMs - one.veilFromMs) / (VEIL_MS * one.plan.slow));
+  if (one.tapMs < 0) return veil;
+  // (a tap: what was left goes in VEIL_TAP_MS)
+  return Math.min(veil, one.tapVeil * (1 - (one.phaseMs - one.tapMs) / VEIL_TAP_MS));
 }
 
 /** @returns half the ground a screen shows at a zoom, across and down (m) */
