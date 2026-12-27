@@ -11,10 +11,8 @@ for (const name of [...LINK_NAMES, 'inclass', 'earlyevents', 'mixrounds', 'field
 const SHARE = process.env.SHARE, SHARES = 4;
 if (SHARE === undefined) {
   await Promise.all(Array.from({ length: SHARES }, (unused, at) => new Promise((done) => {
-    const child = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, SHARE: String(at) }, stdio: ['ignore', 'pipe', 'inherit'] });
-    let text = '';
-    child.stdout.on('data', (data) => { text += data; });
-    child.on('exit', (code) => { console.log(text + (code ? 'FAILED ' + code : '')); done(); });
+    const child = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, SHARE: String(at) }, stdio: 'inherit' });
+    child.on('exit', (code) => { console.log('SHARE', at, code ? 'FAILED ' + code : 'done'); done(); });
   })));
   process.exit(0);
 }
@@ -92,7 +90,7 @@ const words = (reads) => {
 // (a street race of each road class, put through the same rule: 8 rivals, early and late)
 const STREETS = CAR_CLASSES.filter((each) => each.family === 'road').flatMap((each) => [100, 600].map((rep) => ({ id: 'STREET-' + rep + ' ' + classLabel(each), kind: 'street', venues: ['a', 'b', 'c', 'd'], bands: [bandKeyOf(each)], rivals: 8, rep, mix: { base: 'LOCALS', extra: [] } })));
 let many = 0;
-for (const event of [...EVENTS, ...STREETS]) {
+for (const event of (process.env.STREET ? STREETS : EVENTS)) {
   if (many++ % SHARES !== +SHARE) continue;
   if (!event.rivals || event.coming || !event.venues.length) { console.log('EVENT', event.id, '|', event.kind, '| no field'); continue; }
   const pool = poolOf(event), rule = specOf(event), rep = event.rep, stocks = pool.map(kwPerTonneOf).filter((each) => each !== null), low = middle(stocks);
@@ -123,13 +121,13 @@ for (const event of [...EVENTS, ...STREETS]) {
       front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(rep), ...heatOf(event, rep) }; });
       return read(event, front, kinds, seed, rep);
     });
-    console.log('  ', label.padEnd(6), figure ? 'figure ' + figure.toFixed(0) : '', words(reads), ranks && '| ' + ranks);
+    console.log('SET', event.id, '|', label, figure ? 'figure ' + figure.toFixed(0) : '', words(reads), ranks && '| ' + ranks);
   }
 }
 console.log('EVENTS', many);
 // street races: the class's cars at stock, the street dials (story/streetrace.ts rampPart)
 let classes = 0;
-for (const each of CAR_CLASSES) {
+for (const each of process.env.STREET ? CAR_CLASSES : []) {
   if (classes++ % SHARES !== +SHARE) continue;
   const pool = [...each.cars, ...(each.builds || [])], rivals = 8, stocks = pool.map(kwPerTonneOf).filter((kw) => kw !== null);
   const tops = pool.map((entry) => { const id = roadIdOf(entry), stock = stockLevels(id); return stock ? strongestBuild(id, stock, { bands: [bandKeyOf(each)], engine: 10, body: 10, most: Infinity })?.kwPerTonne ?? null : null; }).filter(Boolean).sort((one, two) => two - one);
