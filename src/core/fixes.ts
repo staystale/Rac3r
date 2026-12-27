@@ -732,4 +732,8 @@ export const FIX = {
   // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
   // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
   fairtouch: atLoad('fairtouch'),
+  // ?awaypause=1 (owner 12-27): the page left during a drive (a race, a run, a lesson or test, a
+  // track day) pauses the game as the || button does, so it waits on the pause menu
+  // (game/comeback.ts); off, it goes on from where it was as soon as the page is seen
+  awaypause: atLoad('awaypause'),
 };

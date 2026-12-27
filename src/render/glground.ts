@@ -501,6 +501,14 @@ export function createGlGround(screen: HTMLCanvasElement) {
       parts.painter.paint(state.frame, camera, { patches, count, palette });
       state.painted = true;
     },
+    /** Builds every resource again (the pictures handed to the GPU may have been blank ones). */
+    rebuild() {
+      if (state.lost) return;
+      for (const entry of parts.textures.values()) webgl.deleteTexture(entry.tex);
+      colours.rgba.clear();
+      colours.probe = null;
+      parts = buildParts(webgl, colours, state);
+    },
     ...shadeCalls(current, state),
     ...fieldCalls(current, state),
     /** Ends a frame: drops textures no tile has drawn for a while. */

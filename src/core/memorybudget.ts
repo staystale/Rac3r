@@ -62,6 +62,19 @@ export function canvasBytes(): number {
 }
 
 /**
+ * The canvases and bitmaps still held (core/comeback.ts).
+ * @returns them, in the order they were made
+ */
+export function trackedCanvases(): Sized[] {
+  return canvases.flatMap((ref) => ref.deref() ?? []);
+}
+
+/** Drops every cache registered with onMemoryShort: painted again when next drawn. */
+export function dropCachedPictures(): void {
+  for (const dropper of droppers) dropper.drop();
+}
+
+/**
  * How many canvases and bitmaps the game made are still alive.
  * @returns the count
  */

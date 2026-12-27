@@ -34,6 +34,7 @@ import { streamCanopiesLit } from './canopystream.ts';
 import { COL } from '../world/colours.ts';
 import { bodiesOf, clipOutBodies, traceOverheads } from './lightroofs.ts';
 import { trackCanvas } from '../core/memorybudget.ts';
+import { noteRedrawn } from '../core/comeback.ts';
 
 // the night's dark at darkness 1 this opaque (the darkest patches still show the track's shape
 // faintly); its colour is the sky's (world/daylight.ts: blue-black, or a sunrise / sunset)
@@ -716,6 +717,7 @@ function makeLampLights(pools: PoolPainter, mapGlows: ReturnType<typeof makeMapG
  */
 export function createNight(parts: NightParts) {
   const canvas = trackCanvas(document.createElement('canvas'));
+  noteRedrawn(canvas);
   const lightCtx = canvas.getContext('2d')!;
   const beam = makePicture(paintBeam), pool = makePicture(paintPool);
   const tint = makePicture(paintPoolTint);
