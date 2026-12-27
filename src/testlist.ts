@@ -464,11 +464,11 @@ export const TEST_LIST: TestEntry[] = [
       + 'two wheels. A bus or a van still lifts. Big crashes, landings and gravel still roll you.',
     wrong: 'A low car on two wheels or over on a dry corner with nothing touched, a crash that '
       + 'used to roll a car and never does now.' },
-  { id: 'fairtouch', added: '2026-12-27', name: 'ARDS: hit from behind, no fail (?fairtouch=1)',
+  { id: 'fairtouch', added: '2026-12-27', name: 'ARDS: hit by another car, no fail (?fairtouch=1)',
     where: 'Story link + &fairtouch=1: EVENTS > LICENCES > ARDS',
-    try: 'Let a faster car run into the back of you: the lap goes on. Run into a car yourself: '
-      + 'the lap ends, as before.',
-    wrong: 'A fail for a car that hit you from behind, no fail when you hit one.' },
+    try: 'Let a faster car run into the back or the side of you: the lap goes on. Run into a car, '
+      + 'or turn in on one beside you: the lap ends, as before.',
+    wrong: 'A fail for a car that hit you, no fail when you hit one or turned in on it.' },
   { id: 'licflow', added: '2026-12-26', name: 'The licences, tidier and clearer (?licflow=1)',
     where: 'Story link + &licflow=1&advlicence=1&ardstest=1: EVENTS > LICENCES',
     try: 'LICENCES: three buttons (DRIVING, ADVANCED DRIVING, ARDS), each with its own menu. In a '

@@ -2,7 +2,7 @@
 // nothing drawn, the owner's link's switches), the player's car driven by the game's AI too; how
 // often each car lifted, rolled over and was hit, how far the field got, and a hash of every car's
 // path (a tall field must be the same off and on).
-//   node tools/scratch/n28-lowstay.mjs [RACES] [SEEDS=3] ; env CONC (3), MAX_MIN (20)
+//   node tools/scratch/n28-lowstay.mjs [RACES] [SEEDS=3] ; env CONC (3), MAX_MIN (20), FROM (the first seed, 1)
 import { startServer, launchBrowser } from '../lib/browser.mjs';
 import { openPage, sha, SETTLE_MS } from '../lib/determinism.mjs';
 import { LINK_NAMES } from './n28-link.mjs';
@@ -16,7 +16,8 @@ const RACES = {
 };
 const [names = Object.keys(RACES).join(','), seeds = '3'] = process.argv.slice(2);
 const jobs = [], rows = [], errors = [], T0 = Date.now();
-for (let seed = 1; seed <= +seeds; seed++) for (const name of names.split(',')) for (const on of [false, true]) jobs.push({ name, seed, on });
+const FROM = +(process.env.FROM || 1);
+for (let seed = FROM; seed < FROM + +seeds; seed++) for (const name of names.split(',')) for (const on of [false, true]) jobs.push({ name, seed, on });
 const server = await startServer(), browser = await launchBrowser({ args: ['--mute-audio'] });
 async function race({ name, seed, on }) {
   const one = RACES[name], page = await openPage(browser, server.url, one.level, errors, '&skip=world,ground,car' + [...LINK_NAMES, ...(on ? ['lowstay'] : [])].map((each) => '&' + each + '=1').join(''), 1);

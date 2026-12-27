@@ -765,7 +765,7 @@ export const FIX = {
   // never lifts onto two wheels by its grip alone (physics/tip.ts), as agreed 11-17: tall vehicles
   // only; kicks, landings, ramps and slides on loose ground or a kerb still roll it; off, as before
   lowstay: atLoad('lowstay'),
-  // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a blow from a faster car behind does
-  // not fail you (physics/touchfrom.ts); you running into a car still does; off, any contact fails
+  // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
+  // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
   fairtouch: atLoad('fairtouch'),
 };
