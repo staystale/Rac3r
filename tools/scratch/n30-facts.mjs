@@ -89,8 +89,10 @@ const words = (reads) => {
   return ['kW/t front ' + (fronts.length ? mean(fronts).toFixed(0) : '-'), 'rest ' + (rest.length ? Math.min(...rest).toFixed(0) + '-' + Math.max(...rest).toFixed(0) : '-'), 'car hole ' + (has ? mean(known.map((each) => holeOf(each.map((car) => car.kw))[0])).toFixed(0) + '%' : '-'),
     'skill ' + Math.min(...cars.map((car) => car.skill)).toFixed(2) + '-' + Math.max(...cars.map((car) => car.skill)).toFixed(2), 'pace spread ' + mean(paces.map((each) => each[1])).toFixed(0) + '% hole ' + mean(paces.map((each) => each[0])).toFixed(0) + '%', 'both spread ' + (has ? mean(both.map((each) => each[1])).toFixed(0) + '% hole ' + mean(both.map((each) => each[0])).toFixed(0) : '-') + '%', 'over ' + reads.reduce((sum, each) => sum + each.over, 0)].join(' | ');
 };
+// (a street race of each road class, put through the same rule: 8 rivals, early and late)
+const STREETS = CAR_CLASSES.filter((each) => each.family === 'road').flatMap((each) => [100, 600].map((rep) => ({ id: 'STREET-' + rep + ' ' + classLabel(each), kind: 'street', venues: ['a', 'b', 'c', 'd'], bands: [bandKeyOf(each)], rivals: 8, rep, mix: { base: 'LOCALS', extra: [] } })));
 let many = 0;
-for (const event of EVENTS) {
+for (const event of [...EVENTS, ...STREETS]) {
   if (many++ % SHARES !== +SHARE) continue;
   if (!event.rivals || event.coming || !event.venues.length) { console.log('EVENT', event.id, '|', event.kind, '| no field'); continue; }
   const pool = poolOf(event), rule = specOf(event), rep = event.rep, stocks = pool.map(kwPerTonneOf).filter((each) => each !== null), low = middle(stocks);
@@ -104,7 +106,7 @@ for (const event of EVENTS) {
   if (event.rivals <= 4) whys.push('small field');
   console.log('EVENT', event.id, '|', event.kind, '|', event.bands.join(' + '), '| rep', rep, '| rivals', event.rivals, event.boost ? '| boost ' + event.boost : '', '| models', new Set(pool.map(roadIdOf)).size, '| stock', stocks.length ? Math.min(...stocks).toFixed(0) + '-' + Math.max(...stocks).toFixed(0) + ' middle ' + low.toFixed(0) : '-', '| legal tops', tops.map((each) => each.toFixed(0)).slice(0, 6).join(' '), 'middle', middle(tops)?.toFixed(0), 'least', tops.at(-1)?.toFixed(0), '| limit', rule ? rule.engine.top + '/' + rule.body.top : event.roadCars ? 'band ' + ['low', 'high'].map((key) => bandOfClass(bandClassesOf(event)[0])[key].toFixed(0)).join('-') : '-', '|', whys.join('; ') || 'can be graded');
   const seeds = []; for (let nth = 0; nth < 4; nth++) seeds.push([1 + Math.floor(nth / event.venues.length), nth % event.venues.length]);
-  const settings = [['today', null], ...RULES.map((each) => [each, each])];
+  const settings = [...(event.kind === 'street' ? [] : [['today', null]]), ...RULES.map((each) => [each, each])];
   for (const [label, given] of settings) {
     const even = given?.[0] === 'g', tried = even ? given.slice(1) : given, band = event.roadCars ? bandOfClass(bandClassesOf(event)[0]) : null;
     let ranks = '';
