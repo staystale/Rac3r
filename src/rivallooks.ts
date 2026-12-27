@@ -320,11 +320,15 @@ export function rankSponsorsOf(name: string, rank: Rank, scene: RivalScene): Car
   const rnd = chanceOf(name, 'sponsor/' + rank), many = pickFrom(counts, rnd);
   const places = rank === 'ROOKIE' ? [pickFrom(spots, rnd)] : spots;
   const trades = new Set<string>();
-  for (let i = 0; i < many; i++) {
-    const isPlate = places[i][0].startsWith('door') || places[i][0] === 'windscreen';
+  // (the plate spots first: few brands read there, and each trade is worn once)
+  const isPlate = (i: number): boolean => places[i][0].startsWith('door')
+    || places[i][0] === 'windscreen';
+  const order = Array.from({ length: many }, (unused, i) => i);
+  order.sort((one, two) => Number(isPlate(two)) - Number(isPlate(one)) || one - two);
+  for (const i of order) {
     const fits = wearableBrands().filter((each) => tiers[i].includes(each.tier)
       && !SELLERS.includes(each.id) && !trades.has(tradeOf(each))
-      && (!isPlate || PLATE_BRANDS.includes(each.id)));
+      && (!isPlate(i) || PLATE_BRANDS.includes(each.id)));
     const leaning = fits.filter((each) => SCENE_TRADES[scene].includes(tradeOf(each)));
     const brand = pickFrom(leaning.length ? leaning : fits, rnd);
     if (!brand) continue;
