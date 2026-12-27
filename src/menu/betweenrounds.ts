@@ -149,6 +149,19 @@ function addButtons(menu: Menu, panel: HTMLElement, series: ActiveSeries,
     }, 'go', !!blocked, isClear() ? '' : blocked);
   }
   addCarSwap(menu, panel, event, ways.again);
+  addActionGrid(menu, panel, series, { ways, isMended });
+}
+
+/**
+ * CHANGE TYRES, UPGRADE, REPAIR (when it is not already the main button) and BAIL OUT, in a grid.
+ * @param menu the menu context
+ * @param panel the pane
+ * @param series the series under way
+ * @param more the card again and the home, and whether REPAIR is the main button
+ */
+function addActionGrid(menu: Menu, panel: HTMLElement, series: ActiveSeries,
+  more: { ways: { again: () => void; home: () => void }; isMended: boolean }): void {
+  const { ways, isMended } = more, car = carToDrive(), save = storyStore().save!;
   const grid = addElement(panel, 'div', '');
   // (a short wide screen: all the buttons in one row, so BAIL OUT is in view too)
   const columns = isCompactMenu() && !FIX.clearcards ? (car && isLocked(car) ? 4 : 3) : 2;
