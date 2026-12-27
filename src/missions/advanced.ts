@@ -55,7 +55,11 @@ export const NUM = {
   // (120 deg) and this, rad (300 deg); the nose within this of out of the gate at the gate line,
   // rad (60 deg); from the pull to the gate line out, s; the time for both turns, s; cones that
   // may fall; the s before the end the clock is called
-  L2_GATE_MPS: 9.5, L2_PULL_MPS: 9, L2_MIN_RAD: 2.094, L2_MAX_RAD: 5.236, L2_OUT_RAD: 1.047,
+  // (?lessonpath: 20 mph for both, the one figure the lesson says: a proper pull turns the AE86
+  // from 20 to 30 mph, measured, tools/scratch/n61-entry.mjs)
+  L2_GATE_MPS: FIX.lessonpath ? 20 * 0.44704 : 9.5,
+  L2_PULL_MPS: FIX.lessonpath ? 20 * 0.44704 : 9,
+  L2_MIN_RAD: 2.094, L2_MAX_RAD: 5.236, L2_OUT_RAD: 1.047,
   L2_OUT_S: 12, L2_TIME_S: 70, L2_CONES_MAX: 2, L2_WARN_S: 10,
   // DRIFT: the slide counts from this speed, m/s (30 km/h, as the first lesson's: in the real game
   // the S13 slides round the wider ring at 9 to 10 m/s, and with 40 km/h as the least the chain

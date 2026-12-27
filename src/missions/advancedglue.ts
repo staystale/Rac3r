@@ -12,7 +12,8 @@ import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
 import { beginLessonVoice, endLessonVoice, stepLessonVoice } from './instructorglue.ts';
 import { LESSON_FAILS } from './lessoncore.ts';
-import { NIGHT_CONES, boxCones, pathCones, ringCones, skidCones } from './lessonlay.ts';
+import { NIGHT_CONES, boxCones, boxGuideCones, pathCones, ringCones, skidCones }
+  from './lessonlay.ts';
 import { PRAISE, newLessonTwo, stepLessonTwo } from './lessons2.ts';
 import type { Loose } from '../cones/coneTypes.ts';
 import type { MissionWhy } from './types.ts';
@@ -54,7 +55,7 @@ function spotsOf(lessonId: LessonId): ConeSpot[] {
 /** @returns the cones of a rebuilt lesson (?advlessons2) */
 function spotsTwo(lessonId: LessonId): ConeSpot[] {
   if (lessonId === 'adv1') return FIX.lessonpath ? pathCones() : skidCones();
-  if (lessonId === 'adv2') return boxCones();
+  if (lessonId === 'adv2') return FIX.lessonpath ? [...boxCones(), ...boxGuideCones()] : boxCones();
   return lessonId === 'adv3' ? ringCones() : NIGHT_CONES;
 }
 

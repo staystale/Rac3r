@@ -13,7 +13,8 @@ import { skidTwoLines, stepSkidTwo } from './lessonskid.ts';
 
 /** The line each lesson opens with: what to do, step by step, and how the car should end up. */
 export const OPENING: Record<LessonId, CueIdea> = {
-  adv1: FIX.lessonpath ? 'lesPathOpen' : 'lesSkidOpen', adv2: 'lesHbOpen',
+  adv1: FIX.lessonpath ? 'lesPathOpen' : 'lesSkidOpen',
+  adv2: FIX.lessonpath ? 'lesHbOpenP' : 'lesHbOpen',
   adv3: FIX.lessontips ? 'lesDriftSlowIn' : 'lesDriftOpen', adv4: 'lesNightOpen' };
 
 /** The line a lesson ends on when it is passed. */

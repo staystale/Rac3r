@@ -72,6 +72,9 @@ const WHITE_LINE: Paint = { kind: 'line', x: SKID_LAY.x - LINE_HALF_M, y: SKID_L
 const PULL_LINE: Paint = { kind: 'line', x: BOX_LAY.pullX, y: BOX_LAY.y - BOX_LAY.halfM, lw: 0.35,
   tone: 0.9, pts: [[BOX_LAY.pullX, BOX_LAY.y - BOX_LAY.halfM + 0.5],
     [BOX_LAY.pullX, BOX_LAY.y + BOX_LAY.halfM - 0.5]] };
+// (?lessonpath) the zone to pull in: a box round the pull line, across the gate's width
+const PULL_ZONE: Paint = { kind: 'box', x: BOX_LAY.pullX, y: BOX_LAY.y, w: 2 * BOX_LAY.zoneM,
+  h: 2 * BOX_LAY.gateHalfM, lw: 0.2, tone: 0.9 };
 const NIGHT_PAINT: Paint[] = [{ kind: 'box', x: NIGHT_BOX.x, y: NIGHT_BOX.y, w: NIGHT_BOX.wid,
   h: NIGHT_BOX.len, lw: 0.25, tone: 0.95 },
 { kind: 'line', x: NIGHT_BOX.x - NIGHT_BOX.wid / 2, y: NIGHT_BOX.y + NIGHT_BOX.len / 2, lw: 0.5,
@@ -83,7 +86,7 @@ const ADV_MISSIONS_TWO: Mission[] = [
   { ...lessonOf('adv1', 'truenoh-ae86', { x: SKID_LAY.x, y: SKID_LAY.startY,
     heading: Math.PI / 2 }, [WHITE_LINE]), brief: LESSON_BRIEFS.adv1 },
   { ...lessonOf('adv2', 'truenoh-ae86', { x: BOX_LAY.startX, y: BOX_LAY.y, heading: 0 },
-    [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
+    FIX.lessonpath ? [PULL_LINE, PULL_ZONE] : [PULL_LINE]), brief: LESSON_BRIEFS.adv2 },
   { ...lessonOf('adv3', 'drift-s13', { x: RING_LAY.x + RING_LAY.R, y: RING_LAY.y,
     heading: Math.PI / 2 }, []), brief: LESSON_BRIEFS.adv3 },
   { ...lessonOf('adv4', 'wrz-awd', { x: 2, y: 22, heading: Math.PI / 2 }, NIGHT_PAINT),

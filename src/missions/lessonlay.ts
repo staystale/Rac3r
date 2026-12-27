@@ -56,6 +56,8 @@ export function pathCones(): ConeSpot[] {
  */
 export const BOX_LAY = {
   startX: 88, y: 120, gateX: 118, gateHalfM: 6, pullX: 130, backX: 172, halfM: 22,
+  // (?lessonpath) the pull zone: this far either side of the pull line, m; the guide cones' rows
+  zoneM: 5, guideFromX: 96, guideStepM: 3,
 };
 
 /** The drift lesson's ring (a wider ring than the first lesson's, with more cones). */
@@ -65,6 +67,15 @@ export const RING_LAY = { x: 165, y: 117, rIn: 11, rOut: 27, R: 19, nIn: 9, nOut
 export function skidCones(): ConeSpot[] {
   return [{ x: SKID_LAY.x, y: SKID_LAY.coneY },
     ...SKID_LAY.barrierXs.map((x) => ({ x, y: SKID_LAY.barrierY }))];
+}
+
+/** @returns the cones that guide the way in and out of the gate: a row each side (?lessonpath) */
+export function boxGuideCones(): ConeSpot[] {
+  const { gateX, gateHalfM, y, guideFromX, guideStepM } = BOX_LAY, out: ConeSpot[] = [];
+  for (let x = guideFromX; x < gateX - guideStepM; x += guideStepM) {
+    out.push({ x, y: y - gateHalfM }, { x, y: y + gateHalfM });
+  }
+  return out;
 }
 
 /** The cones of the handbrake box: the gate's two posts first, then the walls. */
