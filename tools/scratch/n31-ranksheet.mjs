@@ -85,29 +85,41 @@ async function shoot(name) {
 
 /** A real circuit round as eventcard.ts startRound launches it, then a street race start. */
 async function grids() {
+  const ids = (process.env.EVENT ?? 'hot-hatch-trophy').split(';');
+  for (const id of ids) await circuitShot(id);
+  await streetShot();
+}
+
+/** One circuit round, the player at the back of the grid. */
+async function circuitShot(eventId) {
   const rep = Number(process.env.REP ?? 1000);
   const circuit = await page.evaluate(async ([atRep, eventId]) => {
     const load = (path) => import('/src/' + path);
     const [E, F, D, B] = await Promise.all(['story/events.ts', 'story/frontrunners.ts',
       'story/eventrun.ts', 'story/fieldblend.ts'].map(load));
     const event = E.EVENTS.find((each) => each.id === eventId), seed = D.dealSeedOf(event.id, 0, 0);
-    const front = F.frontOf(event, 0, 4, atRep);
+    const slot = event.rivals, front = F.frontOf(event, 0, slot, atRep);
     const blend = B.blendOfField(event, atRep, seed, front?.slots ?? []);
     const aiTypes = blend.map((driver) => driver.rank);
     window.__game.launch(event.venues[0], 'cleo-cup', { ai: event.rivals, diff: 2, aiCars: 'class',
-      gridSlot: 4, laps: 3, aiPool: E.poolOf(event), dealSeed: seed, aiTypes,
+      gridSlot: slot, laps: 3, aiPool: E.poolOf(event), dealSeed: seed, aiTypes,
       aiTune: { ...(await load('story/careerramp.ts')).climbDials(2, 1) },
       livery: { paint: '#c8302c', trim: '#16181d', num: 14 }, ...(front ? { aiFront: front } : {}) });
     while (window.__game.ai.length !== event.rivals) {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     return { venue: event.venues[0], aiTypes };
-  }, [rep, process.env.EVENT ?? 'hot-hatch-trophy']);
+  }, [rep, eventId]);
   console.log('circuit', JSON.stringify(circuit));
-  await shoot('ranks-circuit-grid');
+  await shoot('ranks-circuit-' + eventId);
   console.log('circuit liveries', JSON.stringify(await page.evaluate(() => window.__game.ai.map(
     (each) => [each.car.driverName, each.car.spec.paint, each.car.spec.trim, each.car.spec.third,
       each.car.spec.stickers]))));
+}
+
+/** A street race start. */
+async function streetShot() {
+  const rep = Number(process.env.REP ?? 1000);
   const street = await page.evaluate(async ([atRep, car]) => {
     const load = (path) => import('/src/' + path);
     const [B, R, K, CC] = await Promise.all(['story/fieldblend.ts', 'story/careerramp.ts',
