@@ -317,18 +317,22 @@ function afterRound(menu: Menu, event: StoryEvent, home: () => void): boolean {
  * @param eventId the event
  * @param back EVENTS again
  * @param home shows the home (?onerun: where the final card of a finished series goes)
+ * @returns the final card of a finished series is shown (or its trophy, then it)
  */
 export function openEventCard(menu: Menu, eventId: string, back: () => void,
-  home?: () => void): void {
+  home?: () => void): boolean {
   const event = EVENTS.find((each) => each.id === eventId);
-  if (FIX.onerun && event && afterRound(menu, event, home ?? back)) return;
+  if (FIX.onerun && event && afterRound(menu, event, home ?? back)) {
+    return !activeSeries(storyStore().save!);
+  }
   const group = GROUPS.find((each) => event && each.kinds.includes(event.kind));
   if (!event || !group) {
     back();
-    return;
+    return false;
   }
   const list = eventsOf(group);
   showEventDetail(menu, event, () => showEventGroup(menu, group, list, back));
+  return false;
 }
 
 /**

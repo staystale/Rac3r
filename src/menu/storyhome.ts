@@ -94,6 +94,7 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
     const card = menu.eventCard;
     menu.eventCard = null;
     comeHome(menu, () => {
+      let isFinal = false;
       if (isCareerOver(storyStore().save)) renderHome(menu);
       else if (advert) advert();
       else if (dest === 'licences') showLicences(menu, ways(menu));
@@ -101,9 +102,10 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
         showLicenceSub(menu, ways(menu), dest);
       }
       else if (dest === 'event' && card) {
-        openEventCard(menu, card, () => showEvents(menu, ways(menu)), () => renderHome(menu));
+        isFinal = openEventCard(menu, card, () => showEvents(menu, ways(menu)), ways(menu).home);
       } else renderHome(menu);
-      tellNews(menu);
+      // (a series' last card first: its DONE goes home, and the news is told there)
+      if (!isFinal) tellNews(menu);
     }, false);
   };
   comeHome(menu, () => {
@@ -115,8 +117,15 @@ export function showHome(menu: Menu, out: () => void, more: HomeMore): void {
 /**
  * The news of the career over the screen now shown: what has unlocked (with a career step in the
  * same card), else a milestone; a rep below 0 after them, never on top of the unlock card.
+ * (?onerun, ?newevents) A championship under way holds the news until it is over: nothing is
+ * marked as told, so the next call tells all of it. A rep below 0 does not wait.
  */
 function tellNews(menu: Menu): void {
+  const save = storyStore().save;
+  if (FIX.newevents && FIX.onerun && save && activeSeries(save)) {
+    showRepWarning(menu);
+    return;
+  }
   if (FIX.newevents && showUnlocks(menu, ways(menu))) return;
   showMilestone(menu);
   showRepWarning(menu);
@@ -295,7 +304,7 @@ function renderHome(menu: Menu): void {
   }
   const series = FIX.onerun && save ? activeSeries(save) : null;
   if (series) {
-    showBetweenRounds(menu, series, () => renderHome(menu));
+    showBetweenRounds(menu, series, ways(menu).home);
     return;
   }
   const hub = menu.api.hub!, mine = held!;

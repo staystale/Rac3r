@@ -91,7 +91,8 @@ export const TEST_LIST: TestEntry[] = [
     where: 'Story link + &storyevents=1&newevents=1: EVENTS, a type, then back home after a race',
     try: 'A blue ribbon marked NEW across the corner of every open event never opened '
       + '("2 NEW" on its type, NEW on EVENTS); tap one: it blinks with the button and is gone. '
-      + 'After a race or a test that opens something: one card, confetti, names, SHOW ME or LATER.',
+      + 'After a race or a test that opens something: one card, confetti, names, SHOW ME or LATER. '
+      + 'In a championship it waits: finish or bail out, and all of it is told at home.',
     wrong: 'A ribbon on a locked or raced event, one that comes back, the card twice or for what '
       + 'was open before, text under the ribbon, a card while driving.' },
   { id: 'earlyevents', added: '2026-12-26',
