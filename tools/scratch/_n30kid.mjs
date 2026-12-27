@@ -11,7 +11,7 @@ function stats(p) {
   }
   return { minR: minR.toFixed(1), at: minAt, concave, minConcave: minConcave.toFixed(0) };
 }
-for (const [hl, hw, dent, dw, skew] of [[117,63,43,0.8,0.08],[116,64,44,0.8,0.1]]) {
+for (const [hl, hw, dent, dw, skew] of [[116,64,50,0.8,0.1]]) {
   const p = kidneyLoop({ halfLength: hl, halfWidth: hw, dent, dentWidth: dw, skew, tilt: 0.2 });
   console.log(hl, hw, dent, dw, loopLengthM(p).toFixed(0), JSON.stringify(stats(p)));
 }

@@ -44,6 +44,9 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   // the floodlight pylons round the bowl, about 52 m apart (a pylon prop is a lit lamp)
   const out: Landmark[] = sharesOf(0.04, 0.04 + 8 / 9, 9)
     .map((share) => beside(loop, share, 12.5, { kind: 'pylon', size: 2 }));
+  // and on the infield's grass, so the middle of the pitch is in a pool too (a pool is 34 m)
+  for (const [x, y] of [[-30, -30], [0, -30], [30, -30], [-30, 30], [0, 30], [30, 30], [62, 0]])
+    out.push({ at: [x, y], kind: 'pylon', size: 2 });
   // the pits: a row of pop-up tents in team colours, the transporters behind them
   const tents = ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e', '#2f9d57', '#e06a1a'];
   tents.forEach((col, i) => out.push({ at: [-57, -17 + i * 6.8], kind: 'gazebo', size: 5,

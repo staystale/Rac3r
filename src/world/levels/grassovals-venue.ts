@@ -22,7 +22,7 @@ import type { VenueSpec } from "../venue.ts";
 import type { Level, Paint, Point } from "../types.ts";
 
 const SPEEDWAY_LOOP = ovalLoop(36, 52);
-const MEET_LOOP = kidneyLoop({ halfLength: 116, halfWidth: 64, dent: 44, dentWidth: 0.8,
+const MEET_LOOP = kidneyLoop({ halfLength: 116, halfWidth: 64, dent: 50, dentWidth: 0.8,
   skew: 0.1, tilt: 0.2 });
 
 /**
@@ -96,6 +96,9 @@ export const MEET_SPEC: VenueSpec = {
   landmarks: meetProps(MEET_LOOP),
   litter: meetLitter(MEET_LOOP),
   parked: meetParked(MEET_LOOP),
+  // the worn way: two pale-straw wheel ruts and the paler band between them, straights and bends
+  paint: [lapLine(MEET_LOOP, 0, '#cdbf86', 0.22, 6),
+    lapLine(MEET_LOOP, -1.9, '#8f7a46', 0.5, 1.4), lapLine(MEET_LOOP, 1.9, '#8f7a46', 0.5, 1.4)],
   seed: 1926,
   runoffM: 3,
   trees: 10,

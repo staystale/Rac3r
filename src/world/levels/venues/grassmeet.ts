@@ -41,6 +41,10 @@ export function meetProps(loop: Point[]): Landmark[] {
   for (const share of [0.17, 0.3, 0.7, 0.84, 0.98, 0.02])
     for (const [i, off] of [11.6, 13.3, 15].entries())
       out.push(beside(loop, share + i * 0.004, off, { kind: 'bale', size: 1.6 }));
+  // single bales every 17 m along the fence's outside, bar the bends' threes
+  for (const share of sharesOf(0.005, 0.975, 32))
+    if (![0.17, 0.3, 0.7, 0.84, 0.98, 0.02].some((bend) => Math.abs(bend - share) < 0.02))
+      out.push(beside(loop, share, 11.6, { kind: 'bale', size: 1.6 }));
   // the start: feather flags down both sides, the PA mast, the timing hut
   const flags = ['#c8302c', '#2b56b5', '#e2c13a', '#2f9d57'];
   sharesOf(0.945, 0.055, 9).forEach((share, i) => {
