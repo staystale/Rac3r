@@ -9,6 +9,7 @@ import { MPS_PER_MPH, coach, conesDown, failLesson, holdFor, say, speedOf, turnB
   from './lessoncore.ts';
 import type { CueIdea } from './instructorlines.ts';
 import { BOX_LAY } from './lessonlay.ts';
+import { LANE_LAY } from './lessonlay2.ts';
 
 // the turns' signs: the first is to the left (the heading falls), the second to the right
 const TURN_SIGN = [-1, 1];
@@ -20,17 +21,32 @@ const OUT_CALL_RAD = 1.6;
 const NEAR_PULL_MPS = 1, PULL_OVER_S = 1.5, GAS_OFF = 0.2, TURN_DEAD_RADS = 0.4, DEAD_S = 0.5;
 const SOME_TURN_RAD = 0.5, NEAR_TURN_RAD = 1, NEAR_NOSE_RAD = 1.4, DEG_PER_RAD = 180 / Math.PI;
 
-/** @returns whether the car is in the gate's width at this y */
-const isInGate = (sample: LessonSample): boolean =>
-  Math.abs(sample.y - BOX_LAY.y) < BOX_LAY.gateHalfM + 0.5;
+// the lane's own axis: the box's gate in the west wall, the car coming in eastward; with
+// ?clearlessons the lane runs south, down the screen (along is y, across is x, out is north)
+const AXIS = FIX.clearlessons
+  ? { gate: LANE_LAY.gateY, outRad: -Math.PI / 2, half: LANE_LAY.laneHalfM,
+    along: (sample: LessonSample): number => sample.y,
+    speedAlong: (sample: LessonSample): number => sample.vy,
+    across: (sample: LessonSample): number => Math.abs(sample.x - LANE_LAY.x) }
+  : { gate: BOX_LAY.gateX, outRad: Math.PI, half: BOX_LAY.gateHalfM,
+    along: (sample: LessonSample): number => sample.x,
+    speedAlong: (sample: LessonSample): number => sample.vx,
+    across: (sample: LessonSample): number => Math.abs(sample.y - BOX_LAY.y) };
+
+/** @returns whether the car is in the gate's width */
+const isInGate = (sample: LessonSample): boolean => AXIS.across(sample) < AXIS.half + 0.5;
+
+/** @returns the line for a gate or a pull that is too slow */
+const slowIdea = (): CueIdea => (FIX.clearlessons ? 'lesHbSlow'
+  : FIX.lessonpath ? 'lesHbFasterP' : 'lesHbFaster');
 
 /** The way in: the speed through the gate, and the call to turn. */
 function stepIn(state: LessonState, sample: LessonSample, speed: number): void {
-  const { mem } = state, wasOut = (mem.lastX ?? sample.x) < BOX_LAY.gateX;
-  if (!wasOut || sample.x < BOX_LAY.gateX || !isInGate(sample) || sample.vx <= 0) return;
+  const { mem } = state, along = AXIS.along(sample), wasOut = (mem.lastX ?? along) < AXIS.gate;
+  if (!wasOut || along < AXIS.gate || !isInGate(sample) || AXIS.speedAlong(sample) <= 0) return;
   mem.stage = 1;
   mem.gateMps = speed;
-  if (speed < NUM.L2_GATE_MPS) say(state, FIX.lessonpath ? 'lesHbFasterP' : 'lesHbFaster', true, 6);
+  if (speed < NUM.L2_GATE_MPS) say(state, slowIdea(), true, 6);
   const turn = mem.turns ?? 0;
   say(state, turn === 0 ? 'lesHbLeft' : 'lesHbRight', true, 20);
   mem.armedFor = turn;
@@ -58,9 +74,9 @@ function outTip(state: LessonState): CueIdea | null {
 /** The pull of the handbrake: fast enough it starts the turn, too slow is told. */
 function stepPull(state: LessonState, sample: LessonSample, speed: number): void {
   const { mem } = state;
-  if (sample.handbrake < NUM.HB_PEDAL || sample.x <= BOX_LAY.gateX) return;
+  if (sample.handbrake < NUM.HB_PEDAL || AXIS.along(sample) <= AXIS.gate) return;
   // (?lessonpath: a pull outside the painted zone does not count: told, no fail, the clock runs on)
-  if (FIX.lessonpath && Math.abs(sample.x - BOX_LAY.pullX) > BOX_LAY.zoneM) {
+  if (FIX.lessonpath && !FIX.clearlessons && Math.abs(sample.x - BOX_LAY.pullX) > BOX_LAY.zoneM) {
     say(state, 'lesHbZone', true, 6);
     return;
   }
@@ -72,8 +88,8 @@ function stepPull(state: LessonState, sample: LessonSample, speed: number): void
   }
   const isNear = speed > NUM.L2_PULL_MPS - NEAR_PULL_MPS;
   const lastS = Math.max(mem['said-lesNearPull'] ?? -99, mem['said-lesHbFaster'] ?? -99,
-    mem['said-lesHbFasterP'] ?? -99);
-  const slow: CueIdea = FIX.lessonpath ? 'lesHbFasterP' : 'lesHbFaster';
+    mem['said-lesHbFasterP'] ?? -99, mem['said-lesHbSlow'] ?? -99);
+  const slow = slowIdea();
   if (state.t - lastS > 6) say(state, isNear ? 'lesNearPull' : slow, true, 6);
 }
 
@@ -100,16 +116,16 @@ function stepTurn(state: LessonState, sample: LessonSample, speed: number): void
 /** The way out: the gate line crossed westward, nose first. */
 function stepOut(state: LessonState, sample: LessonSample): void {
   const { mem } = state;
-  const isAcross = (mem.lastX ?? sample.x) >= BOX_LAY.gateX && sample.x < BOX_LAY.gateX
-    && isInGate(sample);
+  const along = AXIS.along(sample);
+  const isAcross = (mem.lastX ?? along) >= AXIS.gate && along < AXIS.gate && isInGate(sample);
   if (!isAcross) return;
   if (Math.abs(mem.turned ?? 0) < NUM.L2_MIN_RAD) {
     // (?lessonpath: out of the gate with no turn counted: the way in is open again)
     if (FIX.lessonpath) mem.stage = 0;
     return;
   }
-  const offRad = Math.abs(turnBetween(sample.heading, Math.PI));
-  if (offRad > NUM.L2_OUT_RAD || sample.vx > 0) {
+  const offRad = Math.abs(turnBetween(sample.heading, AXIS.outRad));
+  if (offRad > NUM.L2_OUT_RAD || AXIS.speedAlong(sample) > 0) {
     failLesson(state, 'nose', offRad < NEAR_NOSE_RAD ? 'lesHalfNose' : null,
       Math.ceil(offRad * DEG_PER_RAD) + ' DEG');
     return;
@@ -122,6 +138,8 @@ function stepOut(state: LessonState, sample: LessonSample): void {
     state.done = true;
     return;
   }
+  // (?clearlessons: the car is put back at the start of the lane for the next turn)
+  if (FIX.clearlessons) mem.putBack = 1;
   // (?lessonpath: the count is said at once, "1 OF 2 DONE")
   say(state, FIX.lessonpath ? 'lesHbOneOf' : 'lesHbBack', true);
 }
@@ -143,7 +161,7 @@ export function stepBoxTwo(state: LessonState, sample: LessonSample): void {
     stepTurn(state, sample, speed);
     stepOut(state, sample);
   }
-  mem.lastX = sample.x;
+  mem.lastX = AXIS.along(sample);
 }
 
 /** @returns the sheet's lines for lesson 2 */

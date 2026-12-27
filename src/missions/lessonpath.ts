@@ -72,6 +72,8 @@ function throughPath(state: LessonState, sample: LessonSample, speed: number): v
   if (holdFor(state, 'idle', speed < NUM.STILL_MPS && sample.y < endY, sample.dt) > IDLE_S) {
     say(state, 'lesPathGo', false, 6);
   }
+  // (?clearlessons: past the cluster the way back in through the gap is said)
+  if (FIX.clearlessons && sample.y > clusterY + CLUSTER_PAST_M) say(state, 'lesWeaveBack', true);
   const lastY = FIX.clearlessons ? WEAVE_LAY.groupY : clusterY;
   if (sample.y > lastY + CLUSTER_PAST_M) state.mem.passedCluster = 1;
   if (sample.y >= endY) state.done = true;

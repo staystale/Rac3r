@@ -48,7 +48,16 @@ export const roadGraceS = (mission: Mission): number => (FIX.lessontips
   && mission.id === RING_LAP_ID ? RING_OFF_S : mission.rules.road?.graceS ?? Infinity);
 
 // the lessons' ways of failing that their goal's sentence does not say
-const LESSON_ROWS: Record<LessonId, CardFail[]> = {
+const COURSE_ROWS: Record<LessonId, CardFail[]> = {
+  adv1: [{ why: 'LEAVING THE AREA', covers: ['area'] },
+    { why: 'ANY CONE OR CONTACT', covers: ['cone', 'contact'] }],
+  adv2: [conesOver(NUM.L2_CONES_MAX, 'cones'),
+    { why: 'LEAVING THE AREA OR ANY CONTACT', covers: ['area', 'contact'] }],
+  adv3: [conesOver(NUM.L3_CONES_MAX, 'cones'),
+    { why: 'LEAVING THE RING OR ANY CONTACT', covers: ['area', 'contact'] }],
+  adv4: [{ why: 'LEAVING THE ROAD OR ANY CONTACT', covers: ['area', 'contact'] }],
+};
+const LESSON_ROWS: Record<LessonId, CardFail[]> = FIX.clearlessons ? COURSE_ROWS : {
   adv1: FIX.lessonpath ? [{ why: CONTACT, covers: ['contact'] }]
     : [over('LATE ON THE BRAKE', NUM.REACT_S + ' S', 'late'),
       over('A SLIDE NOT CAUGHT', NUM.SKID_LONG_S + ' S', 'notcaught'),

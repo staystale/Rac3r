@@ -92,6 +92,9 @@ export const NIGHT2_ROAD: Point[] = [
   [199, 62], [100, 62], [0, 62], [0, 104],
 ];
 
+/** Where the lap starts on the spine (the car is put there, heading south), m. */
+export const NIGHT2_START_Y = 66;
+
 /** The stop box at the end of the lap on the spine (middle, heading south), m. */
 export const NIGHT2_BOX = { x: 2, y: 92, len: 8, wid: 4 };
 
@@ -99,8 +102,8 @@ export const NIGHT2_BOX = { x: 2, y: 92, len: 8, wid: 4 };
  * */
 export const ROAD_HALF_M = 4, ROAD_MARGIN_M = 1.5;
 
-/** Where the lap's turns are, as route points: the idea said before, and the metres of the turn. */
-export const NIGHT2_TURNS: { at: [number, number]; word: string }[] = [
-  { at: [2, 146], word: 'ROUNDABOUT' }, { at: [150.5, 163.1], word: 'LONG' },
-  { at: [198.1, 72], word: 'PARK STREET' }, { at: [14, 63.3], word: 'SPINE' },
+/** Where each left turn of the lap begins, and the idea that calls it ahead (?clearlessons). */
+export const NIGHT2_TURNS: { at: [number, number]; idea: string }[] = [
+  { at: [2, 146], idea: 'lesLapRound' }, { at: [150.5, 163.1], idea: 'lesLapLong' },
+  { at: [198.1, 71.3], idea: 'lesLapPark' }, { at: [9.9, 63.3], idea: 'lesLapSpine' },
 ];

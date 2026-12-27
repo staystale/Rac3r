@@ -68,6 +68,13 @@ export const LESSON_FAILS: Record<LessonId, Record<string, FailWay>> = {
     ...TOUCH_FAILS },
 };
 
+// (?clearlessons: the ways the rebuilt lessons no longer have: lesson 1's slides and barrier, the
+// path, lesson 4's cones and stray)
+if (FIX.clearlessons) {
+  for (const key of ['late', 'notcaught', 'barrier', 'spin', 'path']) delete LESSON_FAILS.adv1[key];
+  for (const key of ['cones', 'lost']) delete LESSON_FAILS.adv4[key];
+}
+
 /**
  * A way of failing as the card and the end sheet write it.
  * @param lessonId the lesson

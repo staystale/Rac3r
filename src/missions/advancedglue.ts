@@ -1,7 +1,7 @@
 // missions/advancedglue.ts - THE ADVANCED LICENCE IN THE GAME (?advlicence): lays a lesson's
 // cones, reads the car and the world into a LessonSample (missions/advanced.ts), hands the
 // cues to the instructor (instructorglue.ts) and tells the engine how the lesson stands.
-import { game } from '../game/state.ts';
+import { game, shared } from '../game/state.ts';
 import { FIX } from '../core/fixes.ts';
 import { headlightsWanted } from '../world/daylight.ts';
 import { recordPass, storyStore } from '../story/store.ts';
@@ -13,6 +13,10 @@ import type { ConeSpot } from './ardscones.ts';
 import { beginLessonVoice, endLessonVoice, setBoxAway, stepLessonVoice }
   from './instructorglue.ts';
 import { isBoxAway } from './lessonpath.ts';
+import { LANE_LAY, laneCones } from './lessonlay2.ts';
+import { arrowsOf } from './testarrows.ts';
+import { testArrows } from '../world/testmarks.ts';
+import { reset } from '../vehicle.ts';
 import { LESSON_FAILS } from './lessoncore.ts';
 import { NIGHT_CONES, boxCones, boxGuideCones, pathCones, ringCones, skidCones }
   from './lessonlay.ts';
@@ -57,8 +61,12 @@ function spotsOf(lessonId: LessonId): ConeSpot[] {
 /** @returns the cones of a rebuilt lesson (?advlessons2) */
 function spotsTwo(lessonId: LessonId): ConeSpot[] {
   if (lessonId === 'adv1') return FIX.lessonpath ? pathCones() : skidCones();
-  if (lessonId === 'adv2') return FIX.lessonpath ? [...boxCones(), ...boxGuideCones()] : boxCones();
-  return lessonId === 'adv3' ? ringCones() : NIGHT_CONES;
+  if (lessonId === 'adv2') {
+    if (FIX.clearlessons) return laneCones();
+    return FIX.lessonpath ? [...boxCones(), ...boxGuideCones()] : boxCones();
+  }
+  if (lessonId === 'adv3') return ringCones();
+  return FIX.clearlessons ? [] : NIGHT_CONES;
 }
 
 /** Takes the lesson's cones off the track. */
@@ -136,6 +144,19 @@ function keepParts(state: LessonState): void {
 }
 
 /**
+ * (?clearlessons, lesson 2) The first turn is done: the car is put back at the start of the lane
+ * facing in, as a reset puts it, and the turn arrow turns the other way for the second.
+ * @param state the lesson (changed)
+ */
+function putBack(state: LessonState): void {
+  state.mem.putBack = 0;
+  reset(game.car, LANE_LAY.x, LANE_LAY.startY, Math.PI / 2);
+  if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
+  testArrows.length = 0;
+  testArrows.push(...arrowsOf('adv2', state.mem.turns ?? 0));
+}
+
+/**
  * One sim step of a lesson.
  * @param state the lesson
  * @param dt the step, s
@@ -148,6 +169,7 @@ export function stepAdvanced(state: LessonState, dt: number): void {
   }
   stepLessonVoice(state.cues, dt);
   if (FIX.lessonpath) setBoxAway(isBoxAway(state));
+  if (state.mem.putBack === 1) putBack(state);
   state.cues = [];
 }
 
