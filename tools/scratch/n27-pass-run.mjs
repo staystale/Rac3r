@@ -120,11 +120,11 @@ async function lines(seconds) {
 }
 
 const TUNES = [[12.5, 0.45], [13, 0.45], [12, 0.45], [12.5, 0.6], [13, 0.6], [11.5, 0.45], [14, 0.45]];
-const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune]) => {
+const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune, how]) => {
   const game = window.__game, engine = await import('/src/missions/engine.ts');
   const drv = await import('/tools/scratch/n27drivers.mjs');
   let pick;
-  if (id === 'adv1') pick = drv.skidDriver('good');
+  if (id === 'adv1') pick = drv.skidDriver(how === 'mix' ? (tune[1] > 0.5 ? 'hb' : 'stab') : how);
   else if (id === 'adv3') pick = drv.delayedOf(drv.ringDriver(tune[0], tune[1], 'good'), 0.2);
   else {
     const auto = await import('/src/ai/autodrive.ts');
@@ -142,7 +142,7 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune]) => {
     if (state.steps % 60 === 1) {
       const car = game.car, co = Math.cos(car.heading), si = Math.sin(car.heading);
       const slip = Math.atan2(-car.vx * si + car.vy * co, Math.max(1, car.vx * co + car.vy * si)) * 57.3;
-      (window.__trace ||= []).push([t.toFixed(1), car.x.toFixed(0), car.y.toFixed(0), Math.hypot(car.vx, car.vy).toFixed(1), slip.toFixed(0), state.out.steer.toFixed(2), state.out.throttle.toFixed(2), (state.out.brake || 0).toFixed(2), car.surface && car.surface.id].join(' '));
+      (window.__trace ||= []).push([t.toFixed(1), car.x.toFixed(0), car.y.toFixed(0), Math.hypot(car.vx, car.vy).toFixed(1), slip.toFixed(0), state.out.steer.toFixed(2), state.out.throttle.toFixed(2), (state.out.brake || 0).toFixed(2), (car.wheelSurf || []).map((w) => (w && w.id ? w.id.slice(0, 4) + (w.mu ? w.mu.toFixed(2) : '') : '-')).join('/')].join(' '));
     }
     return state.out;
   };
@@ -152,7 +152,7 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune]) => {
       get brake() { return compute().brake; }, get handbrake() { return compute().handbrake; },
       get reverse() { return compute().reverse || 0; }, shiftUp: false, shiftDown: false };
   };
-}, [lesson, TUNES[tryNo % TUNES.length]]);
+}, [lesson, TUNES[tryNo % TUNES.length], process.env.DRIVER || 'good']);
 async function waitRead(maxMs = 20000) {
   const t0 = Date.now();
   while (Date.now() - t0 < maxMs) {
@@ -164,14 +164,30 @@ async function waitRead(maxMs = 20000) {
 /** What the lesson's reader holds now: the longest slide, the way round, the time, why it ended. */
 const reading = () => page.evaluate(async () => {
   const eng = await import('/src/missions/engine.ts'), les = eng.lessonStateNow(), car = window.__game.car;
+  const { LEVEL } = await import('/src/world/state.ts');
+  const standing = [...(LEVEL.props || []), ...(LEVEL.solids || [])].map((one) => [one.kind || one.type || 'solid', one.x ?? one.cx, one.y ?? one.cy]).filter((one) => one[1] !== undefined && Math.hypot(one[1] - car.x, one[2] - car.y) < 12).map((one) => [one[0], +one[1].toFixed(0), +one[2].toFixed(0), +Math.hypot(one[1] - car.x, one[2] - car.y).toFixed(1)]).slice(0, 6);
   if (!les) return 'none';
   const keep = ['best', 'slideS', 'wt', 'orbit', 'caught', 'stopped', 'idx', 'turns', 'offS', 'chain'];
   const mem = Object.fromEntries(keep.filter((key) => key in les.mem).map((key) => [key, +Number(les.mem[key]).toFixed(2)]));
   return JSON.stringify({ t: +les.t.toFixed(1), done: les.done, fail: les.fail && les.fail.key, mem,
     surface: car.surface && car.surface.id, mu: car.surface && +car.surface.mu.toFixed(2), hits: car.dmgHits || 0,
+    standing,
     at: [+car.x.toFixed(1), +car.y.toFixed(1)], speed: +Math.hypot(car.vx, car.vy).toFixed(1),
     nearest: (window.__game.cones.list || []).map((one) => [one.kind, +Math.hypot(one.x - car.x, one.y - car.y).toFixed(1), +one.x.toFixed(0), +one.y.toFixed(0), one.moved ? 'moved' : one.down > 0.5 ? 'down' : 'stands']).sort((one, two) => one[1] - two[1]).slice(0, 3),
     stepsPerFrame: window.__ctl ? +(window.__ctl.steps / Math.max(1, window.__ctl.frames)).toFixed(1) : null });
+});
+/** The pan: surface and mu under a grid, the room from the stop point, and what stands near the car's end. */
+const panSurvey = () => page.evaluate(async () => {
+  const { groundAt } = await import('/src/world/wear.ts');
+  const rows = [];
+  for (let y = 56; y <= 136; y += 8) {
+    let row = String(y).padStart(4) + ' ';
+    for (let x = -140; x <= -60; x += 8) { const g = groundAt(x, y).surface; row += (g.id === 'puddle' || /pud|wet/.test(g.id) ? 'W' : g.id === 'tarmac' ? 'T' : g.id.startsWith('grass') ? 'g' : '?') + ' '; }
+    rows.push(row);
+  }
+  const ids = new Set();
+  for (let y = 50; y <= 140; y += 5) for (let x = -145; x <= -55; x += 5) { const g = groundAt(x, y).surface; ids.add(g.id + ' mu ' + g.mu.toFixed(2)); }
+  return rows.join('\n') + '\nsurfaces seen: ' + [...ids].join(' | ');
 });
 const START_GAS = { adv3: 'ring', adv1: 'road', adv4: 'lap' };
 await tap(/^STORY$/);
@@ -181,6 +197,7 @@ await tap(/^EVENTS/); await tap(/^LICENCES/);
 await tap(/ADVANCED (LICENCE|DRIVING)/);
 await tap(TITLE[LESSON], 500);
 await page.waitForFunction(() => window.__game.mode === 'session', null, { timeout: 200000 }).catch(() => {});
+if (LESSON === 'adv1') console.log('PAN GROUND (W wet, T tarmac, g grass; x -140..-60 step 8, y 56..136 step 8)\n' + (await panSurvey()));
 const out = [];
 for (let tryNo = 0; tryNo < TRIES; tryNo++) {
   if (tryNo > 0) {

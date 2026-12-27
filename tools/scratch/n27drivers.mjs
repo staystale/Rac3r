@@ -60,6 +60,29 @@ function slides(car, t, memo, style) {
   return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 9 ? 0 : 0.25,
     brake: speed > 11 ? 0.35 : 0 };
 }
+/**
+ * The slide as the instructor tells it: from where the car stands, gas to get moving, turn in, a full
+ * gas stab (or the handbrake) to get the back out, then steer into it and ease the gas; again.
+ */
+function instructed(car, t, memo, style) {
+  const speed = speedOf(car), lock = car.spec.steerMax || 0.56;
+  const co = Math.cos(car.heading), si = Math.sin(car.heading), vLong = car.vx * co + car.vy * si, vLat = -car.vx * si + car.vy * co;
+  const front = Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)), beta = Math.atan2(vLat, Math.max(1, vLong));
+  memo.phase ??= 'roll';
+  if (memo.phase === 'roll') {
+    if (speed > 7) { memo.phase = 'stab'; memo.t0 = t; }
+    return { steer: 0.15, throttle: 0.7 };
+  }
+  const since = t - memo.t0;
+  if (memo.phase === 'stab') {
+    if (since > 0.6) { memo.phase = 'catch'; memo.t1 = t; }
+    return { steer: 0.5, throttle: 1, handbrake: style === 'hb' && since < 0.4 ? 1 : 0 };
+  }
+  // catch: the front wheels pointed where the car goes, the gas eased
+  if (t - memo.t1 > 3.2) memo.phase = 'roll';
+  return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 8 ? 0 : 0.15, brake: speed > 10 ? 0.3 : 0 };
+}
+
 /** Lesson 1 from rest at the top of the road: the stop, then the slides. */
 export function skidDriver(style = 'good') {
   return (car, t, memo) => {
@@ -67,6 +90,7 @@ export function skidDriver(style = 'good') {
     // (controls only: the stop is over when the car, past the line, has stood still for a second)
     if (stop.at !== undefined && speedOf(car) < 0.3) memo.still = (memo.still ?? 0) + 1 / 120;
     if (memo.still > 1) memo.stopped = true;
+    if (memo.stopped && (style === 'stab' || style === 'hb')) return instructed(car, t, memo.slide ??= {}, style);
     if (memo.stopped) return slides(car, t, memo.slide ??= {}, style === 'lazy' ? 'lazy' : 'good');
     if (stop.at !== undefined && speedOf(car) < 0.3) return { brake: 1 };
     return skidStop(car, t, stop, style);
