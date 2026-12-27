@@ -10,7 +10,7 @@ const NAMES = [...LINK_NAMES, 'inclass', 'rivallooks'];
 async function dealAll(more) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(), errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
-  await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=lab${[...NAMES, ...more].map((name) => '&' + name + '=1').join('')}&skip=world,ground,car`, 'window.__game');
+  await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=knobhill&ai=0${[...NAMES, ...more].map((name) => '&' + name + '=1').join('')}&skip=car`, 'window.__game');
   const rows = await page.evaluate(async (count) => {
     const card = await import('/src/menu/eventcard.ts'), note = await import('/src/menu/storyevents.ts'), { storyStore } = await import('/src/story/store.ts');
     const { newSave } = await import('/src/story/save.ts'), { EVENTS, fitsEvent } = await import('/src/story/events.ts'), { shared, game } = await import('/src/game/state.ts');
