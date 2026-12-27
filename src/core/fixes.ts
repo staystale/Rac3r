@@ -788,4 +788,11 @@ export const FIX = {
   // each drop below 0 and at -9, where one loss stops; from -9 any loss ends the career, and START
   // AGAIN keeps the licences (story/repfloor.ts, menu/repcards.ts); off, rep stops at 0 as before
   repfloor: atLoad('repfloor'),
+  // ?lowstay=1 (12-27, for the owner's yes): a car with its centre of gravity at 0.6 m or lower
+  // never lifts onto two wheels by its grip alone (physics/tip.ts); kicks, landings, ramps and
+  // slides on loose ground or a kerb still roll it; off, as before
+  lowstay: atLoad('lowstay'),
+  // ?fairtouch=1 (12-27, for the owner's yes): on an ARDS lap a touch the other car made does not
+  // fail you (physics/touchfrom.ts); running into or turning in on one does; off, any contact fails
+  fairtouch: atLoad('fairtouch'),
 };

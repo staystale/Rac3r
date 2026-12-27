@@ -13,6 +13,7 @@
 // over: some are saved. While tipping its grip falls (the inside tyres carry nothing, the outside
 // ones are past their best load) and the rolled-body drawing shows its lean (render/cars.ts).
 import type { RollCar } from '../roll.ts';
+import { FIX } from '../core/fixes.ts';
 
 /** The lean phase's name (car.roll.phase). */
 export const TIP_PHASE = 'tipping';
@@ -82,6 +83,16 @@ export function tipGrip(car: RollCar): number {
 }
 
 /**
+ * ?lowstay: a low car slides, it does not lift by its grip alone, however much it is given (owner
+ * 11-17: "just tall vehicles for now"). A trailer has its own rule (tipGive).
+ * @param car the car
+ * @param high its centre of gravity's height, m
+ * @returns it is a low car
+ */
+const isLow = (car: RollCar, high: number): boolean =>
+  car.spec.tipGive === undefined && high <= COMPLIANCE_FROM;
+
+/**
  * A car on its four wheels on the ground: does its sideways acceleration lift it? (on its outside
  * wheels: away from where it is pulled).
  * @param car the car (car.t.ay: its sideways acceleration, m/s^2, + toward +y)
@@ -90,6 +101,7 @@ export function tipGrip(car: RollCar): number {
 export function tipCheck(car: TipCar): boolean {
   if (car.roll || car.air > 0) return false;
   const pull = car._tipPull ?? 0, { halfT, high, give } = geometry(car);
+  if (FIX.lowstay && isLow(car, high)) return false;
   if (Math.abs(pull) * high <= GRAVITY * halfT * (1 - give)) return false;
   car.roll = { phase: TIP_PHASE, phi: -Math.sign(pull) * LIFT_RAD, w: 0, still: 0 };
   return true;

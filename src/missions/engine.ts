@@ -9,6 +9,7 @@
 import { game, shared } from '../game/state.ts';
 import { reset } from '../vehicle.ts';
 import { FIX } from '../core/fixes.ts';
+import { noteStruck } from './theirhit.ts';
 import { shareInBox } from '../world/pitpick.ts';
 import { rulesSeen } from '../guide.ts';
 import { LEVEL } from '../world/state.ts';
@@ -47,8 +48,6 @@ const OVERRUN_TOL_M = 0.15, OVERRUN_FAIL_M = 0.8;
 const CONE_MOVED_M = 1;
 // s: over the limit this long in all is worth an advisory; a wheel off the road this long too
 const ADVISE_SPEED_S = 0.5, ADVISE_ROAD_S = 0.1;
-// km/h: a car under this was standing still: a hit on it was the other one's doing
-const STANDING_KMH = 2;
 // m/s: a learner slower than this is standing still
 const STANDING_MPS = 1;
 // km/h in a mile an hour
@@ -305,21 +304,6 @@ function isLapTooSlow(active: Run): boolean {
   const goal = active.mission.goal;
   return goal.kind === 'lap' && goal.targetS !== undefined
     && (shared.lapState.lastTime ?? Infinity) > goal.targetS;
-}
-
-/**
- * A hit on a car that was standing still is the other car's doing: it is not counted against the
- * run (an advisory on the sheet says so).
- * @param active the run
- */
-function noteStruck(active: Run): void {
-  const hitsNow = game.car.dmgHits || 0;
-  if (hitsNow <= active.hitsSeen) return;
-  if (active.prevKmh < STANDING_KMH) {
-    active.struck += hitsNow - active.hitsSeen;
-    active.hits0 += hitsNow - active.hitsSeen;
-  }
-  active.hitsSeen = hitsNow;
 }
 
 /**
