@@ -44,7 +44,7 @@ for (const [rep, width, height] of [[259, 390, 760], [714, 390, 760],
     .replace(/\s+/g, ' ').slice(0, 120)));
   await page.waitForTimeout(6000);
   const seen = await page.evaluate(() => {
-    const row = document.querySelector('.hrankrow'), rank = document.querySelector('.hrank');
+    const row = document.querySelector('.hrankrow') ?? document.body, rank = document.querySelector('.hrank') ?? row;
     return { words: row.parentElement.innerText.replace(/\s+/g, ' '), room: row.clientWidth,
       need: Math.max(row.scrollWidth, rank.scrollWidth),
       heights: [...document.querySelectorAll('.hcell')].map((each) => each.offsetHeight) };

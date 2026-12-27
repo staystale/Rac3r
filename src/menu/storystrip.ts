@@ -59,7 +59,8 @@ border-bottom: 4px solid #1a0604; display: flex; flex-direction: column; gap: 1p
 #menu .hcell .hrankrow { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; \
 line-height: 1; }
 #menu .hcell .hrankrow .hv, #menu .hcell .hrankrow .hv.sm { font-size: 14px; padding: 0; }
-#menu .hcell .hrank { font-size: 13px; line-height: 1; color: #4fd8ff; letter-spacing: .02em; }
+#menu .hcell .hrank { margin-top: 5px; font-size: 13px; line-height: 1; color: #4fd8ff; \
+letter-spacing: .02em; }
 #menu .hcell.hclock { padding: 2px 6px 3px; justify-content: center; }
 #menu .hcell.hclock .pclock { flex: none; min-height: 0; padding: 0; background: transparent;
 border: 0; box-shadow: none; gap: 6px; }
