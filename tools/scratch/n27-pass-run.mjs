@@ -15,7 +15,7 @@ const TITLE = { adv1: /SKID CONTROL/, adv2: /HANDBRAKE TURNS/, adv3: /DRIFT CONT
 const errors = [];
 setTimeout(() => { console.log('TIMEOUT'); process.exit(2); }, 870000);
 const server = await startServer();
-const browser = await launchBrowser({ args: ['--disable-gpu', '--mute-audio'] });
+const browser = await launchBrowser({ args: ['--mute-audio'] });
 const save = { v: 1, diff: 'game', money: 2000, rep: 25, licences: process.env.NOLICENCE ? [] : ['driving'],
   owned: [{ id: 'c1', carId: 'yawris-xp90', condition: 'good', levels: { engine: 3, body: 3,
     suspension: 3, drivetrain: 3, quality: 8 } }], done: process.env.NOLICENCE ? ['tc1', 'tc2', 'tc6', 'tc3'] : ['tc1', 'tc2', 'tc3', 'tc4', 'tc6', 'tc5', 'hw-first'], tried: true,
@@ -135,6 +135,8 @@ const driveOnce = (lesson, tryNo) => page.evaluate(async ([id, tune, how]) => {
   const memo = {}, state = { last: -1, out: {}, steps: 0, frames: 0 };
   window.__ctl = state;
   window.__trace = [];
+  window.__fps = 0;
+  { let n = 0, t0 = performance.now(); const tick = () => { n++; const now = performance.now(); if (now - t0 >= 2000) { window.__fps = Math.round(n * 1000 / (now - t0)); n = 0; t0 = now; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   const compute = () => {
     const t = engine.missionSeconds();
     if (t === state.last) return state.out;
@@ -175,6 +177,7 @@ const reading = () => page.evaluate(async () => {
     standing,
     at: [+car.x.toFixed(1), +car.y.toFixed(1)], speed: +Math.hypot(car.vx, car.vy).toFixed(1),
     nearest: (window.__game.cones.list || []).map((one) => [one.kind, +Math.hypot(one.x - car.x, one.y - car.y).toFixed(1), +one.x.toFixed(0), +one.y.toFixed(0), one.moved ? 'moved' : one.down > 0.5 ? 'down' : 'stands']).sort((one, two) => one[1] - two[1]).slice(0, 3),
+    fps: window.__fps || null,
     stepsPerFrame: window.__ctl ? +(window.__ctl.steps / Math.max(1, window.__ctl.frames)).toFixed(1) : null });
 });
 /** The pan: surface and mu under a grid, the room from the stop point, and what stands near the car's end. */
