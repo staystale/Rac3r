@@ -189,7 +189,7 @@ export function withBlendCars(event: StoryEvent, front: AiFront, field: readonly
   const reachOf = (entry: string, most: number): number => {
     const carId = roadIdOf(entry), stock = stockLevels(carId);
     return stock ? strongestBuild(carId, stock, { bands: event.bands, engine, body, most })
-      .kwPerTonne : 0;
+      ?.kwPerTonne ?? 0 : 0;
   };
   const pool = poolOf(event);
   const low = middleOf(pool.map(kwPerTonneOf).filter((each): each is number => each !== null));
