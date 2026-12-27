@@ -93,6 +93,7 @@ for (const [lesson, kind, name, px, py, ph, ppm, size] of SHOTS) {
     // (the HUD's own draw is kept, and put back for the shots that follow a layout)
     window.__hudDraw ??= st.shared.hud.draw;
     st.shared.hud.draw = window.__hudDraw;
+    st.shared.renderer.debugZoom(null);   // (a layout's pinned zoom is let go)
     if (isPlan) {
       st.shared.hud.draw = () => {};   // (no HUD pieces: a picture of the layout only)
       const r = st.shared.renderer;
