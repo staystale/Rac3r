@@ -18,6 +18,8 @@ const ROUTES = {
   // lesson 1 as a path: the whole layout from above, and the line at 390x844, 390x660 and 844x390
   adv1path: [[-100, 68, H, 0.44], [-100, 46, H], [-100, 46, H, 0, 390, 660], [-100, 46, H, 0, 844, 390],
     [-100, 78, H, 0, 390, 660], [-100, 66, H, 0, 844, 390]],
+  // lesson 2: the pull zone from the phone view, the car 6 m before it and in it
+  adv2zone: [[122, 120, 0], [130, 120, 0]],
   adv2: [[88, 120, 0], [118, 120, 0], [150, 120, 0]],
   adv3: [[184, 117, H], [153, 119, 0]],
   adv4: [[2, 22, H], [151, 60.2, 0], [203, 50, -H], [66, 2, Math.PI]],
@@ -61,7 +63,7 @@ for (const id of ONLY) {
   let index = 0;
   // (each point on a fresh launch: a car put past the cones would fail the test and its sheet would cover the next picture)
   for (const [x, y, heading, zoom, vw, vh] of ROUTES[id]) {
-    const missionId = id === 'adv1path' ? 'adv1' : id;
+    const missionId = id.replace(/(path|zone)$/, '');
     await page.evaluate(async (missionId) => {
       const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
       const mission = eng.missionById(missionId), lesson = adv.ADV_LAUNCH[missionId];
@@ -73,7 +75,7 @@ for (const id of ONLY) {
     await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
     await closeCards();
     if (missionId === 'adv4') await page.touchscreen.tap(93, 814);   // (lights on: the night lap fails without them in 5 s)
-    if (index > 0 || id === 'adv1path') {
+    if (index > 0 || /(path|zone)$/.test(id)) {
       await page.evaluate(async ([px, py, ph]) => {
         const { reset } = await import('/src/vehicle.ts'), st = await import('/src/game/state.ts');
         reset(window.__game.car, px, py, ph);
