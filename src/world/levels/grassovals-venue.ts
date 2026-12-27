@@ -3,7 +3,7 @@
 // give the loose-surface races a different place, each its own surface and its own dressing.
 // 1. THE SPEEDWAY NIGHT: a temporary shale oval laid round the pitch of a big modern stadium (the
 // British Speedway Grand Prix is run on one at Cardiff's stadium), here the Wobbly Stadium's own
-// stands and roof by import (venues/wobbly.ts), 471 m, anticlockwise, dark red-grey shale (a look:
+// stands by import (venues/wobbly.ts), 447 m, anticlockwise, dark red-grey shale (a look:
 // it drives as dirt), an air fence round the outside, pit tents and a grader, floodlights lit.
 // 2. THE GRASS MEETING: a present-day grass-track day in the natural bowl of farmland where Brands
 // Hatch began (a kidney of about three-quarters of a mile, anticlockwise: Wikipedia), 559 m, short
@@ -21,7 +21,7 @@ import { venueLap, venueLevel } from "../venue.ts";
 import type { VenueSpec } from "../venue.ts";
 import type { Level, Paint, Point } from "../types.ts";
 
-const SPEEDWAY_LOOP = ovalLoop(36, 52);
+const SPEEDWAY_LOOP = ovalLoop(30, 52);
 const MEET_LOOP = kidneyLoop({ halfLength: 116, halfWidth: 64, dent: 50, dentWidth: 0.8,
   skew: 0.1, tilt: 0.2 });
 

@@ -8,9 +8,9 @@ import type { Point } from '../../types.ts';
 // the floodlights on the infield's grass, each at least 26 m in from the line (clear of the
 // edge's Armco, which stands before any solid within 14 m of its rim): placed by
 // tools/scratch/_n30cover.mjs so that with the 12 round the outside the pools of light leave
-// 6 % of the road and pitch under half light
-const INFIELD_LIGHTS: [number, number][] = [[45, -15], [0, -20], [-35, 15], [10, 25], [55, 15],
-  [-40, -20]];
+// 5 % of the road and pitch under half light
+const INFIELD_LIGHTS: [number, number][] = [[46, -5], [2, -15], [-38, 15], [-38, -15], [6, 20],
+  [34, 20]];
 type Landmark = NonNullable<VenueSpec['landmarks']>[number];
 type Litter = NonNullable<VenueSpec['litter']>[number];
 type Board = VenueSpec['boards'][number];
@@ -54,15 +54,15 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   for (const [x, y] of INFIELD_LIGHTS) out.push({ at: [x, y], kind: 'pylon', size: 2 });
   // the pits: a row of pop-up tents in team colours, the transporters behind them
   const tents = ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e', '#2f9d57', '#e06a1a'];
-  tents.forEach((col, i) => out.push({ at: [-57, -17 + i * 6.8], kind: 'gazebo', size: 5,
+  tents.forEach((col, i) => out.push({ at: [-45, -17 + i * 6.8], kind: 'gazebo', size: 5,
     col, rot: 0 }));
-  out.push({ at: [-65, -12], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#c8302c' });
-  out.push({ at: [-65, 14], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#2b56b5' });
+  out.push({ at: [-52, -12], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#c8302c' });
+  out.push({ at: [-52, 14], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#2b56b5' });
   // the track team's grader and the catering
-  out.push({ at: [50, -20], kind: 'grader', size: 2.5, len: 8.4, rot: 2.7 });
-  out.push({ at: [-48, 22], kind: 'cabin', size: 2.3, len: 5, rot: 0.1, col: '#eceae4', seed: 1 });
-  out.push({ at: [-42, 22], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
-  out.push({ at: [-40, 22], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
+  out.push({ at: [46, -14], kind: 'grader', size: 2.5, len: 8.4, rot: 2.7 });
+  out.push({ at: [20, -24], kind: 'cabin', size: 2.3, len: 5, rot: 0.1, col: '#eceae4', seed: 1 });
+  out.push({ at: [27, -24], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
+  out.push({ at: [29.5, -24], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
   // fans along the pits' fence
   for (const share of sharesOf(0.545, 0.585, 3))
     out.push(beside(loop, share, 11.2, { kind: 'crowd', size: 3, len: 8,
@@ -75,8 +75,8 @@ export function speedwayProps(loop: Point[]): Landmark[] {
  * @returns the litter
  */
 export function speedwayLitter(): Litter[] {
-  return [{ at: [-66, 24], kind: 'tyre' }, { at: [-65, 25], kind: 'tyre' },
-    { at: [-66.5, 25.2], kind: 'tyre' }];
+  return [{ at: [-60, 4], kind: 'tyre' }, { at: [-59, 5], kind: 'tyre' },
+    { at: [-60.5, 5.2], kind: 'tyre' }];
 }
 
 /**
