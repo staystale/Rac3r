@@ -10,19 +10,22 @@ export type LessonIdea =
   | 'lesSkidStopped' | 'lesSkidSlide' | 'lesSkidPower' | 'lesSkidInto'
   | 'lesSkidCounter' | 'lesSkidCaught1' | 'lesSkidDone'
   // 1 as a path (?lessonpath)
-  | 'lesPathOpen' | 'lesPathFoot' | 'lesPathBrake' | 'lesPathEase' | 'lesPathGo'
-  | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow'
+  | 'lesPathOpen' | 'lesPathFoot' | 'lesPathBrake' | 'lesPathBrakeP' | 'lesPathEase' | 'lesPathGo'
+  | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow' | 'lesCounterSkid'
   // 2 HANDBRAKE TURNS
   | 'lesHbOpen' | 'lesHbFaster' | 'lesHbLeft' | 'lesHbRight' | 'lesHbCounter' | 'lesHbOut'
   | 'lesHbBack' | 'lesHbTime' | 'lesHbDone'
+  | 'lesHbOpenP' | 'lesHbOneOf' | 'lesHbZone' | 'lesHbFasterP' | 'lesHbOutP'
   // 3 DRIFT CONTROL
   | 'lesDriftOpen' | 'lesDriftSlowIn' | 'lesDriftQuick' | 'lesDriftFeather'
   | 'lesDriftPower' | 'lesDriftInto' | 'lesDriftTurn'
   | 'lesDriftCounter' | 'lesDriftHold' | 'lesDriftHalf' | 'lesDriftDone'
+  | 'lesCounterDrift' | 'lesDriftGood'
   // 4 NIGHT AND WET
   | 'lesNightOpen' | 'lesNightLights' | 'lesNightLeft1' | 'lesNightLeft2'
   | 'lesNightRound1' | 'lesNightAlong' | 'lesNightRound2' | 'lesNightBox' | 'lesNightTime'
-  | 'lesNightDone'
+  | 'lesNightDone' | 'lesCounterNight' | 'lesNightHalf' | 'lesNightOpenP' | 'lesNightP1'
+  | 'lesNightP2' | 'lesNightP3' | 'lesNightP5' | 'lesNightP6'
   // part of it is right: what is, and the one next thing (while driving)
   | 'lesNearLift' | 'lesNearPull' | 'lesNearGas' | 'lesNearLock' | 'lesNearTurn'
   | 'lesNearHbCone' | 'lesNearSpeed' | 'lesNearIsland' | 'lesNearDriftCone'
