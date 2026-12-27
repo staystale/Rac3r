@@ -38,7 +38,7 @@ function wingPainter(car: RenderCar, spec: RenderCarSpec, lost: LostSpan, length
   const axle = length / 2 + (isFront ? spec.lf : -spec.lr) * SPRITE_PPM;
   // (a wheel torn off with its suspension leaves the arch empty: render/carcorners.ts)
   const gone = car.suspOff?.[corner] ?? 0, hasStrut = !(gone & SUSP_STRUT);
-  const hasHub = isBare && !(hasStrut === false && gone & SUSP_WISHBONE);
+  const hasHub = isBare && !(!hasStrut && gone & SUSP_WISHBONE);
   const hasEngine = (bitsOf(spec.id!).engine === 'front') === isFront;
   return (along, high) => {
     const ahead = along + 0.5 - axle, above = high - 0.5 - radius;
@@ -105,6 +105,31 @@ function insideTear(lost: LostSpan, along: number, high: number,
 }
 
 /**
+ * The painter of what shows behind a lost part.
+ * @param car the car, its damage on it
+ * @param spec the car as drawn
+ * @param lost the opening
+ * @param length the picture's length, px
+ * @returns its painter
+ */
+function painterOf(car: RenderCar, spec: RenderCarSpec, lost: LostSpan, length: number): Painter {
+  if (lost.kind === 'wing') return wingPainter(car, spec, lost, length);
+  return lost.kind === 'panel' ? doorPainter(lost.span) : bumperPainter(lost.span);
+}
+
+/**
+ * One pixel of a torn edge: the paint folded dark, or chipped to the metal.
+ * @param data the picture's pixels, changed in place
+ * @param idx the pixel's place in them
+ * @param chance its dice: the chip's and the fold's, 0..1
+ */
+function tearPixel(data: Uint8ClampedArray, idx: number, chance: [number, number]) {
+  for (let part = 0; part < 3; part++) {
+    data[idx + part] = chance[0] < 0.16 ? CHIP[part] : data[idx + part] * (0.45 + 0.2 * chance[1]);
+  }
+}
+
+/**
  * Paints what shows through one opening.
  * @param car the car, its damage on it
  * @param spec the car as drawn
@@ -115,35 +140,27 @@ function paintOpening(car: RenderCar, spec: RenderCarSpec, picture: ProfilePictu
   lost: LostSpan) {
   const { img, Lp: length, Hp: height } = picture, { data, width } = img;
   const [from, upto, low, top] = lost.span.map(Math.round), isWing = lost.kind === 'wing';
-  const painter = isWing ? wingPainter(car, spec, lost, length)
-    : lost.kind === 'panel' ? doorPainter(lost.span) : bumperPainter(lost.span);
+  const painter = painterOf(car, spec, lost, length), lowest = isWing ? 1 : low;
   const roll = hash2d((car.num || 1) * 7919 + lost.corner * 31);
-  const put = (idx: number, rgb: number[]) => {
-    for (let part = 0; part < 3; part++) data[idx + part] = rgb[part];
-    data[idx + 3] = 255;
-  };
+  // (a hub hangs in the hole its lost wheel left, no higher than that wheel was)
+  const hubTop = isWing ? tyreBox(spec, lost.corner > 1).len : 0;
   const isClear = (col: number, row: number) => !data[(row * width + col) * 4 + 3];
-  // (a column the crush has eaten has nothing left to hang a hub on)
   const topRow = height + 2 - Math.max(low, top - 2);
+  const paintPixel = (col: number, high: number, isFold: boolean) => {
+    const row = height + 2 - high, idx = (row * width + col) * 4, step = painter(col - 2, high);
+    if (step === LEAVE) return;
+    const isHole = isClear(col, row);
+    if (isHole ? step < METAL || high >= hubTop : isFold) return;
+    const inside = isHole ? 1 : insideTear(lost, col - 2, high, roll);
+    if (inside === 0) tearPixel(data, idx, [roll(col, row), roll(row, col)]);
+    if (inside > 0) data.set([...STEPS[step], 255], idx);
+  };
   for (let col = Math.max(1, from + 2); col < Math.min(width - 1, upto + 2); col++) {
+    // (a column the crush has eaten has nothing left to hang a hub on; the crushed end's own fold
+    // stays: cardamage.ts)
     if (isClear(col, topRow)) continue;
-    for (let high = isWing ? 1 : low; high <= top; high++) {
-      const row = height + 2 - high, idx = (row * width + col) * 4, along = col - 2;
-      if (row < 0 || row >= img.height) continue;
-      const step = painter(along, high);
-      if (step === LEAVE) continue;
-      const isHole = isClear(col, row);
-      if (isHole && !(isWing && step >= METAL && high < tyreBox(spec, lost.corner > 1).len))
-        continue;
-      if (isHole) { put(idx, STEPS[step]); continue; }
-      // (the crushed end's own fold stays: cardamage.ts)
-      if (isClear(col - 1, topRow) || isClear(col + 1, topRow)) continue;
-      const inside = insideTear(lost, along, high, roll);
-      if (inside < 0) continue;
-      if (inside > 0) put(idx, STEPS[step]);
-      else if (roll(col, row) < 0.16) put(idx, CHIP);
-      else for (let part = 0; part < 3; part++) data[idx + part] *= 0.45 + 0.2 * roll(row, col);
-    }
+    const isFold = isClear(col - 1, topRow) || isClear(col + 1, topRow);
+    for (let high = lowest; high <= top; high++) paintPixel(col, high, isFold);
   }
 }
 
