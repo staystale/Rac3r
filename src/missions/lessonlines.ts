@@ -11,7 +11,7 @@ export type LessonIdea =
   | 'lesSkidCounter' | 'lesSkidCaught1' | 'lesSkidDone'
   // 1 as a path (?lessonpath)
   | 'lesPathOpen' | 'lesPathFoot' | 'lesPathBrake' | 'lesPathBrakeP' | 'lesPathEase' | 'lesPathGo'
-  | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow' | 'lesCounterSkid'
+  | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow' | 'lesCounterSkid' | 'lesTipArea'
   // 2 HANDBRAKE TURNS
   | 'lesHbOpen' | 'lesHbFaster' | 'lesHbLeft' | 'lesHbRight' | 'lesHbCounter' | 'lesHbOut'
   | 'lesHbBack' | 'lesHbTime' | 'lesHbDone'
@@ -228,6 +228,9 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesTipEarly: [
     'YOU BRAKED BEFORE THE LINE. KEEP THE GAS DOWN UNTIL YOU ARE OVER IT, THEN BRAKE.',
     'YOU BRAKED BEFORE THE LINE. AFTER IT, PLEASE. I PAINTED IT MYSELF.'],
+  lesTipArea: [
+    'YOU LEFT THE AREA. STAY BETWEEN THE CONES.',
+    'OUT OF THE AREA. STAY INSIDE THE MARKS, THEN TRY AGAIN.'],
   lesTipPath: [
     'YOU LEFT THE PATH. STEER ROUND THE CONES, THEN STRAIGHT ON BETWEEN THE ROWS.',
     'YOU LEFT THE PATH. GO ROUND THE CONES, THEN STRAIGHTEN UP. THE ROWS ARE THERE FOR A REASON.'],

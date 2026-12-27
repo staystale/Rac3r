@@ -19,6 +19,8 @@ const TOUCH_FAILS: Record<string, FailWay> = {
   contact: { why: 'YOU HIT SOMETHING', tip: 'lesTipHit' },
   reset: { why: 'YOU USED RESET', tip: 'lesTipReset' },
   rolled: { why: 'YOU ROLLED IT', tip: 'lesTipRolled' },
+  // (?clearlessons: every lesson ends at once outside its area, missions/lessonarea.ts)
+  ...(FIX.clearlessons ? { area: { why: 'YOU LEFT THE AREA', tip: 'lesTipArea' as const } } : {}),
 };
 
 /**
@@ -31,7 +33,8 @@ export const LESSON_FAILS: Record<LessonId, Record<string, FailWay>> = {
       + ' MPH', tip: FIX.lessonpath ? 'lesTipPathSlow' : 'lesTipSlow' },
     late: { why: 'THE BRAKE CAME TOO LATE', limit: 'MAX ' + NUM.REACT_S + ' S AFTER THE LINE',
       tip: 'lesTipLate' },
-    cone: { why: FIX.lessonpath ? 'YOU HIT THE CONES' : 'YOU HIT THE CONE', tip: FIX.lessonpath
+    cone: { why: FIX.clearlessons ? 'YOU HIT A CONE' : FIX.lessonpath ? 'YOU HIT THE CONES'
+      : 'YOU HIT THE CONE', tip: FIX.lessonpath
       ? 'lesTipPathCone' : 'lesTipCone' },
     ...(FIX.lessonpath ? { path: { why: 'YOU LEFT THE PATH', tip: 'lesTipPath' as const } } : {}),
     barrier: { why: 'YOU WENT PAST THE BARRIER', tip: 'lesTipBarrier' },
