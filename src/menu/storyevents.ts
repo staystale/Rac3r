@@ -5,7 +5,9 @@ import { addButton, addElement } from './widgets.ts';
 import { pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
 import { MENU_COL } from './palette.ts';
-import { storyStore } from '../story/store.ts';
+import { autoSave, storyStore } from '../story/store.ts';
+import { isNewEvent, markOpened, newCountOf } from '../story/newevents.ts';
+import { addNewRibbon } from './newribbon.ts';
 import {
   EVENTS, bracketWords, eventMoney, lockReasonOf, mixWords,
 } from '../story/events.ts';
@@ -234,6 +236,8 @@ function addGroupRow(menu: Menu, panel: HTMLElement, group: EventGroup, back: ()
   // (the type is marked when no car of yours, whole or damaged, suits an event you may enter)
   const open = list.filter((each) => !lockReasonOf(each, save?.licences ?? [], gateRepOf(save)));
   if (!locked && open.every((each) => lacksCar(each, save))) markNoCar(row);
+  const fresh = FIX.newevents ? newCountOf(save, list) : 0;
+  if (fresh) addNewRibbon(row, fresh);
 }
 
 /**
@@ -276,6 +280,7 @@ function showEventGroup(menu: Menu, group: EventGroup, list: StoryEvent[], back:
       rowReasonOf(event, save));
     if (lacksCar(event, save)) markNoCar(row);
     addEventTrophy(row, past.top, event, 'big');
+    if (FIX.newevents && isNewEvent(save, event)) addNewRibbon(row);
   }
   addLater(menu, panel, rep, group.name);
   addButton(menu, panel, '◀ BACK', back);
@@ -333,6 +338,8 @@ export function openEventCard(menu: Menu, eventId: string, back: () => void,
  * @param back EVENTS again
  */
 export function showEventDetail(menu: Menu, event: StoryEvent, back: () => void): void {
+  // (the ribbon goes for good once the card is opened, from any way in)
+  if (FIX.newevents && markOpened(storyStore().save, event.id)) autoSave();
   if (event.kind === 'trackday') showTrackDay(menu, back);
   else showSeriesCard(menu, event, back);
 }

@@ -30,6 +30,9 @@ import { eventsNext, rowButton, showEvents, showLicences, showMore, showNext }
 import { showBetweenRounds } from './betweenrounds.ts';
 import { activeSeries } from '../story/eventbail.ts';
 import { openEventCard } from './storyevents.ts';
+import { EVENTS } from '../story/events.ts';
+import { newCountOf } from '../story/newevents.ts';
+import { addNewRibbon } from './newribbon.ts';
 import { startHome } from '../story/homes.ts';
 import { markBackedOut, storyStore } from '../story/store.ts';
 import type { Menu } from '../menu.ts';
@@ -301,8 +304,10 @@ function renderHome(menu: Menu): void {
     hub.zoomOut();
     comeHome(menu, () => renderHome(menu));
   }));
-  rowButton(menu, menuBox, 'EVENTS', eventsNext(), () => showEvents(menu, way),
-    'cat go big pick');
+  const eventsRow = rowButton(menu, menuBox, 'EVENTS', eventsNext(),
+    () => showEvents(menu, way), 'cat go big pick');
+  const fresh = FIX.newevents ? newCountOf(storyStore().save, EVENTS) : 0;
+  if (fresh) addNewRibbon(eventsRow, fresh);
   rowButton(menu, menuBox, 'GARAGE', 'UPGRADES', garage, 'cat', car ? ''
     : 'NO CAR');
   const shop = () => (FIX.buycars ? showPlaces(menu, way) : FIX.flogger ? showFlogger(menu, way)
