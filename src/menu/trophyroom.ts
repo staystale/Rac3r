@@ -123,8 +123,8 @@ function addTitle(stage: HTMLElement, look: ReturnType<typeof lookOfHome>): void
 export function showTrophyRoom(menu: Menu, back: () => void): void {
   const holder = addPane(menu, true), look = lookOfHome(roomHomeId());
   holder.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;margin:0;padding:0;'
-    + 'width:auto;max-width:none;max-height:none;border:0;box-shadow:none;background:#000;overflow-x:hidden;'
-    + 'overflow-y:auto;-webkit-overflow-scrolling:touch';
+    + 'width:auto;max-width:none;max-height:none;border:0;box-shadow:none;'
+    + 'background:#000;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch';
   const save = storyStore().save ?? undefined, events = trophyEvents();
   const picture = layoutRoom(look.id, { widthPx: window.innerWidth, heightPx: window.innerHeight,
     scale: SCALE }, { count: events.length, tickets: ticketsHeld() });
