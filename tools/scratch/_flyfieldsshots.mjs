@@ -362,7 +362,9 @@ async function homesky(size, seed, label) {
   for (let shot = 0; Date.now() - began < (Number(env.HOLD) || 1500); shot++) {
     const state = await page.evaluate(() => {
       const sky = window.__game.weather, field = window.__game.coverField;
-      return { veil: +window.__game.renderer.flyView.stats.veil.toFixed(2), kind: sky.kind,
+      const fly = window.__game.renderer.flyView.stats;
+      return { veil: +fly.veil.toFixed(2), chunksMissing: fly.fieldMissing,
+        missingAtVeil: fly.fieldMissingAtVeil, kind: sky.kind,
         rain: +sky.rain.toFixed(2), snow: +sky.snow.toFixed(2), wet: +sky.wetness.toFixed(2),
         airC: +sky.tempC.toFixed(1), trackC: +sky.trackC.toFixed(1),
         field: Object.values(field).map((one) => +one.toFixed(2)).join('/'),
