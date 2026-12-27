@@ -69,7 +69,9 @@ export const NUM = {
   L3_MPS: 30 / 3.6, L3_CONES_MAX: 7, L3_BUILD_MPS: 8, L3_UNDER_S: 2, L3_STALL_S: 1.5,
   // NIGHT LAP: the time allowed, s (1.15 times the game's own driver's clean lap), cones that may
   // fall, m off the route that is lost, the box's size, m past the box that is too far, m
-  L4_TIME_S: 52, L4_CONES_MAX: 3, L4_LOST_M: 25, L4_BOX_LEN_M: 8, L4_BOX_WID_M: 4, L4_WARN_S: 20,
+  // (?clearlessons: 120 s for the 600 m lap: calm 79 s, normal 67 s, quick 61 s in node)
+  L4_TIME_S: FIX.clearlessons ? 120 : 52, L4_CONES_MAX: 3, L4_LOST_M: 25, L4_BOX_LEN_M: 8,
+  L4_BOX_WID_M: 4, L4_WARN_S: 20,
   L4_PAST_BOX_M: 6,
 };
 
@@ -96,6 +98,8 @@ export interface LessonSample {
   lightsOn: boolean; isDark: boolean;
   // (?lessonpath) the front axle's distance ahead of the car's middle, m
   frontM?: number;
+  // (?clearlessons) the touches the car has had in the game (any hit of its body, however slow)
+  touches?: number;
   // (?advlessons2) the front wheels are locked by the brake
   frontLocked?: boolean;
   knocked: boolean[];   // the lesson's cones, in the order they are laid: you knocked it

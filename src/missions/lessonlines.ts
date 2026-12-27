@@ -11,7 +11,10 @@ export type LessonIdea =
   | 'lesSkidCounter' | 'lesSkidCaught1' | 'lesSkidDone'
   // 1 as a path (?lessonpath)
   | 'lesPathOpen' | 'lesPathFoot' | 'lesPathBrake' | 'lesPathBrakeP' | 'lesPathEase' | 'lesPathGo'
-  | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow' | 'lesCounterSkid'
+  | 'lesTipPath' | 'lesTipPathCone' | 'lesTipPathSlow' | 'lesCounterSkid' | 'lesTipArea'
+  // the lessons as a training course (?clearlessons)
+  | 'lesWeaveOpen' | 'lesWeaveBack' | 'lesBoxOpen' | 'lesHbSlow' | 'lesRingOpen' | 'lesLapOpen'
+  | 'lesLapTime' | 'lesLapRound' | 'lesLapLong' | 'lesLapPark' | 'lesLapSpine' | 'lesLapNow'
   // 2 HANDBRAKE TURNS
   | 'lesHbOpen' | 'lesHbFaster' | 'lesHbLeft' | 'lesHbRight' | 'lesHbCounter' | 'lesHbOut'
   | 'lesHbBack' | 'lesHbTime' | 'lesHbDone'
@@ -228,6 +231,34 @@ export const LESSON_LINES: Record<LessonIdea, string[]> = {
   lesTipEarly: [
     'YOU BRAKED BEFORE THE LINE. KEEP THE GAS DOWN UNTIL YOU ARE OVER IT, THEN BRAKE.',
     'YOU BRAKED BEFORE THE LINE. AFTER IT, PLEASE. I PAINTED IT MYSELF.'],
+  lesWeaveOpen: [
+    '35 MPH AT THE LINE, BRAKE, THEN WEAVE THE CONES.',
+    'FLAT OUT TO THE LINE, 35 MPH. BRAKE, THEN WEAVE THE CONES.',
+    '35 MPH AT THE LINE. THEN BRAKE AND WEAVE THE CONES.'],
+  lesWeaveBack: ['NOW BACK THROUGH THE GAP.', 'BACK TO THE MIDDLE, THROUGH THE GAP.'],
+  lesBoxOpen: [
+    'HANDBRAKE TURN IN THE BOX. DRIVE IN, SPIN ROUND, DRIVE BACK OUT.',
+    'HANDBRAKE TURN IN THE BOX: IN, SPIN ROUND, OUT.',
+    'IN THE BOX, SPIN ROUND WITH THE HANDBRAKE, THEN DRIVE BACK OUT.'],
+  lesHbSlow: ['TOO SLOW. 20 MPH OR MORE.', 'TOO SLOW. GAS UP TO 20 MPH OR MORE.'],
+  lesRingOpen: [
+    'DRIFT ROUND THE CONES. ONE FULL LAP, INSIDE THE RING.',
+    'ONE FULL LAP, SIDEWAYS, INSIDE THE RING.',
+    'DRIFT ROUND THE CONES, ONE FULL LAP. STAY INSIDE THE RING.'],
+  lesLapOpen: [
+    'ONE LAP IN THE DARK. LIGHTS ON, FOLLOW THE ARROWS.',
+    'LIGHTS ON. ONE LAP, FOLLOW THE ARROWS.'],
+  lesLapRound: ['LEFT AHEAD, FIRST EXIT.', 'LEFT AHEAD: TAKE THE FIRST EXIT.'],
+  lesLapLong: ['LONG LEFT AHEAD.', 'LONG LEFT CORNER AHEAD.'],
+  lesLapPark: ['LEFT AHEAD, ONTO PARK STREET.', 'LEFT AHEAD: PARK STREET.'],
+  lesLapSpine: ['LEFT AHEAD, LAST ONE.', 'LAST LEFT AHEAD.'],
+  lesLapNow: ['LEFT NOW.', 'NOW, LEFT.'],
+  lesTipArea: [
+    'OUT OF THE AREA. STAY BETWEEN THE CONES, THEN TRY AGAIN.',
+    'OUT OF THE AREA. STAY INSIDE THE MARKS, THEN TRY AGAIN.'],
+  lesLapTime: [
+    'OUT OF TIME. KEEP A STEADY PACE ROUND THE LAP.',
+    'OUT OF TIME. GAS SOONER OUT OF EACH TURN.'],
   lesTipPath: [
     'YOU LEFT THE PATH. STEER ROUND THE CONES, THEN STRAIGHT ON BETWEEN THE ROWS.',
     'YOU LEFT THE PATH. GO ROUND THE CONES, THEN STRAIGHTEN UP. THE ROWS ARE THERE FOR A REASON.'],

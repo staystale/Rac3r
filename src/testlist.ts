@@ -37,6 +37,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'done, a slide held, halfway on time). Nothing said once you have passed.',
     wrong: 'Praise over an instruction or a warning, said twice close together, said after the '
       + 'pass.' },
+  { id: 'clearlessons', added: '2026-12-27', name: 'Advanced lessons as a training course',
+    where: 'Story link + &advlicence=1&advlessons2=1&lessonpath=1&cleartests=1&clearlessons=1: '
+      + 'LICENCES, ADVANCED',
+    try: 'Each lesson: one headline and one line on the start card, one short message a step. '
+      + 'Leave the area, hit a sign or a car and it ends at once. 1: weave the two cone sets. '
+      + '2: one turn at a go down a coned lane into a box, a painted arrow where to pull, then '
+      + 'the right turn. 3: a painted ring is the limit. 4: one lap, LEFT AHEAD before each turn '
+      + 'and a bent arrow.',
+    wrong: 'A message said twice or over another, an arrow after the turn, the box off the '
+      + 'screen, a fail with no reason, a lesson you can leave the area of.' },
   { id: 'cleartests', added: '2026-12-27', name: 'Tests at the Test Centre clear (?cleartests=1)',
     where: 'Story link + &cleartests=1 (with &tcmissions2=1&advlicence=1&advlessons2=1): LICENCES, '
       + 'each driving test part and each ADVANCED lesson',

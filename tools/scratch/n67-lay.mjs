@@ -1,0 +1,11 @@
+import * as L from '../../src/lab.ts';
+L.setLevel('testcentre');
+const lay = await import('../../src/missions/lessonlay2.ts');
+const { groundAt } = await import('../../src/world/wear.ts');
+const along = lay.NIGHT2_ROUTE.reduce((s, p, i, a) => (i ? s + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0), 0);
+console.log('lap', along.toFixed(0), 'm; points', lay.NIGHT2_ROUTE.length);
+const off = lay.NIGHT2_ROUTE.filter((p) => groundAt(p[0], p[1]).surface.id !== 'tarmac');
+console.log('route points not on tarmac:', off.length, JSON.stringify(off.slice(0, 5)));
+console.log('lane cones', lay.laneCones().length, 'weave groups', lay.weaveGroups(-100).length);
+const bad = lay.laneCones().filter((c) => groundAt(c.x, c.y).surface.id !== 'tarmac');
+console.log('lane cones off tarmac', bad.length);

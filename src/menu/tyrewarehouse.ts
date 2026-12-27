@@ -25,6 +25,7 @@ import { BAYS } from './whdata.ts';
 import { createFloor } from './whfloor.ts';
 import { ensureWarehouseStyle } from './whstyle.ts';
 import { addButton, addElement } from './widgets.ts';
+import type { TopModel } from './tyrebars.ts';
 import type { FlickerLayer } from './tyreflicker.ts';
 import type { Floor, FloorModel, Pick } from './whfloor.ts';
 import type { TyreEntry } from './tyredata.ts';
@@ -122,20 +123,26 @@ function buyButton(warehouse: Warehouse): { words: string; locked: boolean } {
 const rackCount = (warehouse: Warehouse): string =>
   `${warehouse.save.rack?.length ?? 0} OF ${startHome().rack}`;
 
+/** @returns the line under the tyre: what was bought, or why it does not fit (none: it fits) */
+function noteOf(warehouse: Warehouse, entry: TyreEntry | null): TopModel['fitNote'] {
+  if (warehouse.bought) {
+    // (landscape: one short line, so the floor keeps its height)
+    const words = isTallNow() ? warehouse.bought : 'BOUGHT ✓ RACK ' + rackCount(warehouse);
+    return { words, isBad: false, isGood: true };
+  }
+  const fit = entry ? fitOf(warehouse, entry.tyre) : null;
+  if (!fit || fit.kind === 'fits') return undefined;
+  return fit.kind === 'none' ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
+    : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
+      + carWords(fit.otherCar!), isBad: false };
+}
+
 /** Paints the top band. */
 function paintTop(warehouse: Warehouse): void {
   const entry = entryOf(warehouse), picked = warehouse.picked, isTall = isTallNow();
-  const fit = entry ? fitOf(warehouse, entry.tyre) : null;
   const bay = BAYS.find((each) => each.id === bayNow(warehouse))!;
   const count = warehouse.floor.layout().items.filter((item) => item.bay === bay.id).length;
-  // (landscape: one short line, so the floor keeps its height)
-  const boughtWords = isTall ? warehouse.bought : 'BOUGHT ✓ RACK ' + rackCount(warehouse);
-  const note = warehouse.bought ? { words: boughtWords, isBad: false,
-    isGood: true }
-    : !fit || fit.kind === 'fits' ? undefined : fit.kind === 'none'
-    ? { words: 'FITS NONE OF YOUR CARS', isBad: true }
-    : { words: `DOES NOT FIT ${carWords(warehouse.carId)} · FITS YOUR `
-      + carWords(fit.otherCar!), isBad: false };
+  const note = noteOf(warehouse, entry);
   const sold = !!picked && picked.kind === 'used'
     && boughtToday(warehouse.save, storyDay()).includes(picked.place);
   const onCar = onTheCar(warehouse.carId, warehouse.save, {});

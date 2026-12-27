@@ -519,7 +519,7 @@ function drawArrows(ctx: RoadCtx, game: RoadGame, wallT?: number) {
   for (const arrow of arrows) {
     if (toScreenX(arrow!.x) < -200 || toScreenX(arrow!.x) > view.W + 200 ||
         toScreenY(arrow!.y) < -200 || toScreenY(arrow!.y) > view.H + 200) continue;
-    drawJokerArrow(ctx, arrow, alpha, pxPerM);
+    drawJokerArrow(ctx, arrow!, alpha, pxPerM);
   }
 }
 

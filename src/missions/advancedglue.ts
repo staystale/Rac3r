@@ -1,18 +1,22 @@
 // missions/advancedglue.ts - THE ADVANCED LICENCE IN THE GAME (?advlicence): lays a lesson's
 // cones, reads the car and the world into a LessonSample (missions/advanced.ts), hands the
 // cues to the instructor (instructorglue.ts) and tells the engine how the lesson stands.
-import { game } from '../game/state.ts';
+import { game, shared } from '../game/state.ts';
 import { FIX } from '../core/fixes.ts';
 import { headlightsWanted } from '../world/daylight.ts';
 import { recordPass, storyStore } from '../story/store.ts';
 import type { CueIdea } from './instructorlines.ts';
-import { FAILS, PLACE, newLesson, stepLesson } from './advanced.ts';
+import { FAILS, NUM, PLACE, newLesson, stepLesson } from './advanced.ts';
 import type { LessonId, LessonSample, LessonState } from './advanced.ts';
 import { clearArdsCones, isKnocked, putOut } from './ardscones.ts';
 import type { ConeSpot } from './ardscones.ts';
 import { beginLessonVoice, endLessonVoice, setBoxAway, stepLessonVoice }
   from './instructorglue.ts';
 import { isBoxAway } from './lessonpath.ts';
+import { LANE_LAY, laneCones } from './lessonlay2.ts';
+import { arrowsOf } from './testarrows.ts';
+import { testArrows } from '../world/testmarks.ts';
+import { reset } from '../vehicle.ts';
 import { LESSON_FAILS } from './lessoncore.ts';
 import { NIGHT_CONES, boxCones, boxGuideCones, pathCones, ringCones, skidCones }
   from './lessonlay.ts';
@@ -57,8 +61,12 @@ function spotsOf(lessonId: LessonId): ConeSpot[] {
 /** @returns the cones of a rebuilt lesson (?advlessons2) */
 function spotsTwo(lessonId: LessonId): ConeSpot[] {
   if (lessonId === 'adv1') return FIX.lessonpath ? pathCones() : skidCones();
-  if (lessonId === 'adv2') return FIX.lessonpath ? [...boxCones(), ...boxGuideCones()] : boxCones();
-  return lessonId === 'adv3' ? ringCones() : NIGHT_CONES;
+  if (lessonId === 'adv2') {
+    if (FIX.clearlessons) return laneCones();
+    return FIX.lessonpath ? [...boxCones(), ...boxGuideCones()] : boxCones();
+  }
+  if (lessonId === 'adv3') return ringCones();
+  return FIX.clearlessons ? [] : NIGHT_CONES;
 }
 
 /** Takes the lesson's cones off the track. */
@@ -117,6 +125,7 @@ function sampleNow(dt: number): LessonSample {
   return { dt, x: car.x, y: car.y, heading: car.heading, vx: car.vx, vy: car.vy,
     yawRate: car.yawRate, throttle: pedals ? pedals.throttle : 0, brake: pedals ? pedals.brake : 0,
     handbrake: pedals ? Number(pedals.handbrake) : 0, carLenM: car.spec.len, frontM: car.spec.lf,
+    touches: car.dmgTouches || 0,
     lightsOn: !!car.lightsOn, frontLocked: !!car.t?.lockedF,
     isDark: headlightsWanted(), knocked: knockedFlags() };
 }
@@ -136,6 +145,28 @@ function keepParts(state: LessonState): void {
 }
 
 /**
+ * (?clearlessons, lesson 2) The first turn is done: the car is put back at the start of the lane
+ * facing in, as a reset puts it, and the turn arrow turns the other way for the second.
+ * @param state the lesson (changed)
+ */
+function putBack(state: LessonState): void {
+  state.mem.putBack = 0;
+  reset(game.car, LANE_LAY.x, LANE_LAY.startY, Math.PI / 2);
+  if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
+  state.mem.arrowKey = -1;
+}
+
+/** (?clearlessons, lesson 2) The turn arrow while the way in, the way out once the turn is made. */
+function syncArrows(state: LessonState): void {
+  const { mem } = state, isOut = mem.pulled === 1 && Math.abs(mem.turned ?? 0) >= NUM.L2_MIN_RAD;
+  const key = (mem.turns ?? 0) * 2 + (isOut ? 1 : 0);
+  if (key === mem.arrowKey) return;
+  mem.arrowKey = key;
+  testArrows.length = 0;
+  testArrows.push(...arrowsOf('adv2', mem.turns ?? 0, isOut));
+}
+
+/**
  * One sim step of a lesson.
  * @param state the lesson
  * @param dt the step, s
@@ -148,6 +179,8 @@ export function stepAdvanced(state: LessonState, dt: number): void {
   }
   stepLessonVoice(state.cues, dt);
   if (FIX.lessonpath) setBoxAway(isBoxAway(state));
+  if (state.mem.putBack === 1) putBack(state);
+  if (FIX.clearlessons && state.id === 'adv2') syncArrows(state);
   state.cues = [];
 }
 
