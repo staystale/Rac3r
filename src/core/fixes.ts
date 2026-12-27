@@ -737,6 +737,14 @@ export const FIX = {
   // (homes, loans, prizes, fees, rivals, start places, lengths) moves with the one table
   // (story/repscale.ts); off, the first points
   repladder: atLoad('repladder'),
+  // ?earlyevents=1 (needs ?moreevents=1 and ?repladder=1; owner 12-26: "a little slow to climb
+  // rep / not enough street races / grass track / stock car events to pick from"): twelve more
+  // grass track and stock car events for the classes that had none (six at the start, six at a
+  // new rung at 50 rep, two of them for UPGRADED small hatches), five street race offers in place
+  // of three (the highway runs stay at three), and a street race win gives three quarters of the
+  // rep it gave before ?repladder in place of half (story/earlyevents.ts)
+  earlyevents: atLoad('earlyevents') && atLoad('moreevents') && atLoad('storyevents')
+    && atLoad('morecircuits') && atLoad('repladder'),
   // ?trophyset=1 (owner 12-25; with ?storyevents=1): every Story event has its own trophy for a
   // 3rd (worn), 2nd (tidy) and 1st (shiny, glinting): the small cup with its number beside YOUR
   // BEST, the event's big trophy on its row, and the TROPHY CABINET in

@@ -6,7 +6,7 @@
 // Every number and name here is a PROPOSAL for the owner. No DOM: node tests it
 // (tools/storysavecheck.mjs).
 import { addPayment, moveMoney, payFromPrize } from './bank.ts';
-import { DIFF_PAY, OFFER_SLOTS, NAME_MAX, codeOf, offerTiming, pickLength, pickRoadScenery,
+import { DIFF_PAY, STREET_SLOTS, NAME_MAX, codeOf, offerTiming, pickLength, pickRoadScenery,
   gentleOf }
   from './highwayrun.ts';
 import { seededRandom } from './storyday.ts';
@@ -16,7 +16,7 @@ import { FIX } from '../core/fixes.ts';
 import { rampTune, fieldWords } from './careerramp.ts';
 import { payoutOf } from './payout.ts';
 import { gateRepOf, isClassOpen } from './eventladder.ts';
-import { careerPoint, offTrackRep } from './repscale.ts';
+import { careerPoint, streetRep } from './repscale.ts';
 import { CAR_CLASSES, classLabel, racingClassOf } from '../carclass.ts';
 import type { CarClass } from '../carclass.ts';
 import type { AiTune } from '../ai/tune.ts';
@@ -338,7 +338,7 @@ export function moodFrom(drawn: number, hour: number): StreetMood {
 /**
  * One slot's race: drawn from the offer's own seed (its key and how many times it was finished).
  * @param nowMs the time, ms since 1970
- * @param slot which of the OFFER_SLOTS
+ * @param slot which slot
  * @param save the save (difficulty, rep, cars)
  * @param now the game clock now
  * @returns the version
@@ -385,7 +385,7 @@ export function offerOf(offer: { key: number; expires: number; mood?: StreetMood
   const hardness = Math.min(1, (rivals - RIVALS_MIN) / (RIVALS_MAX - RIVALS_MIN) * 0.5
     + traffic / 0.8 * 0.25 + (now.isNight ? 0.25 : 0));
   const repLadder = Array.from({ length: field }, (unused, i) =>
-    offTrackRep(repAt(i + 1, field, hardness)));
+    streetRep(repAt(i + 1, field, hardness)));
   const made: StreetVersion = { isFirst: false, key, expires, name: mood.name.slice(0, NAME_MAX),
     mood: mood.mood,
     finishCode: codeOf(length), km: length, road, scenery, traffic, litter,
@@ -406,10 +406,10 @@ export function offerOf(offer: { key: number; expires: number; mood?: StreetMood
  * @param nowMs the time, ms since 1970
  * @param save the save
  * @param now the game clock now
- * @returns OFFER_SLOTS versions
+ * @returns STREET_SLOTS versions
  */
 export function streetOffers(nowMs: number, save: StorySave, now: ClockNow): StreetVersion[] {
-  return Array.from({ length: OFFER_SLOTS }, (unused, slot) => streetVersionOf(nowMs, slot, save,
+  return Array.from({ length: STREET_SLOTS }, (unused, slot) => streetVersionOf(nowMs, slot, save,
     now)).sort((first, second) => first.expires - second.expires);
 }
 

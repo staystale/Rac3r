@@ -2,7 +2,9 @@
 // visit starts STORY, then every menu button is walked breadth-first to a depth without racing, and
 // again from a mid-story save; page errors are counted, every screen's words and picture kept.
 // RAC3R_QUERY=... CHECK_PORT=8197 node tools/scratch/_linkwalk.mjs    pictures: tools/scratch/linkwalk/
-import { mkdirSync } from 'node:fs';
+//   SAVE_FILE=<a save code's file>: that save only (its name and number too), DEPTH deep (2)
+import { mkdirSync, readFileSync } from 'node:fs';
+import { decodeSave } from '../../src/story/save.ts';
 import { startServer, launchBrowser, extraQuery } from '../lib/browser.mjs';
 const OUT = new URL('./linkwalk/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 mkdirSync(OUT, { recursive: true });
@@ -76,11 +78,17 @@ async function visit(tag, save) {
       if (await words() !== here) return;
     }
   }
-  await walk(save ? 3 : 1, ['STORY']);
+  await walk(Number(process.env.DEPTH) || (save ? 3 : 1), ['STORY']);
   console.log(tag, 'screens', count, 'mode', await page.evaluate(() => window.__game.mode));
   await context.close();
 }
-await visit('fresh', null);
-await visit('mid', STORY);
+if (process.env.SAVE_FILE) {
+  const found = decodeSave(readFileSync(process.env.SAVE_FILE, 'utf8').trim());
+  console.log('SAVE', JSON.stringify(found.identity), 'rep', found.save.rep, 'money', found.save.money);
+  await visit('own', found.save);
+} else {
+  await visit('fresh', null);
+  await visit('mid', STORY);
+}
 console.log('page errors:', errors.length, errors.join(' | '));
 await browser.close(); server.stop(); process.exit(errors.length ? 1 : 0);

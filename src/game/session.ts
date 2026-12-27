@@ -328,6 +328,8 @@ function resetMissionHere(): boolean {
   repair(game.car);
   game.cones.reset();
   if (!restartMissionInPlace()) return false;
+  // (?advlessons2: a RESET shows no card: the goal card is for a start, a restart and a retry)
+  if (FIX.advlessons2) shared.rulesPending = null;
   if (keepT) game.car.tyreT = keepT;
   if (shared.renderer && shared.renderer.snap) shared.renderer.snap(game.car);
   return true;

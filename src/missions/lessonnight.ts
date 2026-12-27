@@ -4,7 +4,7 @@
 // Numbers: NUM; the route, the calls and the box: lessonlay.ts.
 import { NUM } from './advanced.ts';
 import type { LessonLine, LessonSample, LessonState } from './advanced.ts';
-import { conesDown, failLesson, holdFor, say, speedOf } from './lessoncore.ts';
+import { coach, conesDown, failLesson, holdFor, say, speedOf } from './lessoncore.ts';
 import { NIGHT_BOX, NIGHT_CALLS, NIGHT_ROUTE, denseRoute, routeDistances } from './lessonlay.ts';
 import type { CueIdea } from './instructorlines.ts';
 
@@ -13,8 +13,11 @@ const DENSE_M = 2, BACK_N = 10, AHEAD_N = 40;
 // s of seconds' driving that a call is early by (a call has at least its metres)
 const LEAD_S = 4;
 // s off the route before it is lost; s of seeing the lights off before the word; m of the end
-// that must be reached before the box counts; m past the box that is too far
-const LOST_S = 4, LIGHTS_WORD_S = 2, END_M = 40, PAST_BOX_M = 6;
+// that must be reached before the box counts
+const LOST_S = 4, LIGHTS_WORD_S = 2, END_M = 40;
+// PART OF IT RIGHT: m of the lap left that is nearly in time; the speed past the box that is
+// nearly a stop, m/s; m off the route, and s, before the word; s stood still outside the box
+const NEAR_END_M = 80, NEAR_STOP_MPS = 4, STRAY_M = 12, STRAY_S = 1, SHORT_STOP_S = 0.8;
 const ROUTE = denseRoute(NIGHT_ROUTE, DENSE_M);
 // where along the route (m) each call's point is
 const ROUTE_AT_M = routeDistances(NIGHT_ROUTE);
@@ -64,7 +67,13 @@ function stepBox(state: LessonState, sample: LessonSample, speed: number): void 
   const halfLen = NIGHT_BOX.len / 2, halfWid = NIGHT_BOX.wid / 2;
   const isIn = Math.abs(sample.y - NIGHT_BOX.y) < halfLen && Math.abs(sample.x - NIGHT_BOX.x)
     < halfWid + 0.5;
-  if (sample.y > NIGHT_BOX.y + halfLen + PAST_BOX_M) failLesson(state, 'box');
+  if (sample.y > NIGHT_BOX.y + halfLen + NUM.L4_PAST_BOX_M) {
+    failLesson(state, 'box', speed < NEAR_STOP_MPS ? 'lesHalfBox' : null);
+  }
+  // (stopped, and not in it: which way to go)
+  if (holdFor(state, 'outside', !isIn && speed < NUM.STILL_MPS, sample.dt) > SHORT_STOP_S) {
+    coach(state, sample.y < NIGHT_BOX.y ? 'lesNearRoll' : 'lesNearBack');
+  }
   if (isIn && holdFor(state, 'still', speed < NUM.STILL_MPS, sample.dt) >= NUM.STILL_S) {
     if (sample.isDark && mem.everOn !== 1) failLesson(state, 'lights');
     else state.done = true;
@@ -83,9 +92,15 @@ export function stepNightTwo(state: LessonState, sample: LessonSample): void {
   if (holdFor(state, 'lost', (mem.offM ?? 0) > NUM.L4_LOST_M, sample.dt) >= LOST_S) {
     failLesson(state, 'lost');
   }
-  if (state.t > NUM.L4_TIME_S) failLesson(state, 'time');
+  const leftM = ROUTE.along[ROUTE.along.length - 1] - alongM;
+  if (holdFor(state, 'stray', (mem.offM ?? 0) > STRAY_M, sample.dt) > STRAY_S) {
+    coach(state, 'lesNearRoute');
+  }
+  if (state.t > NUM.L4_TIME_S) failLesson(state, 'time', leftM < NEAR_END_M ? 'lesHalfLap' : null);
   if (state.t > NUM.L4_TIME_S - NUM.L4_WARN_S) say(state, 'lesNightTime');
-  if (conesDown(sample) > NUM.L4_CONES_MAX) failLesson(state, 'cones');
+  const down = conesDown(sample);
+  if (down > NUM.L4_CONES_MAX) failLesson(state, 'cones', null, String(down));
+  else if (down === NUM.L4_CONES_MAX) coach(state, 'lesNearNightCone');
   stepCalls(state, alongM, speed);
   stepBox(state, sample, speed);
 }
@@ -94,7 +109,8 @@ export function stepNightTwo(state: LessonState, sample: LessonSample): void {
 export function nightTwoLines(state: LessonState): LessonLine[] {
   const { mem, fail } = state, lapDone = (mem.idx ?? 0) >= ROUTE.pts.length - 2;
   const isLit = fail?.key !== 'lights';
-  return [{ label: 'LIGHTS', ok: isLit, value: isLit ? 'ON' : 'OFF' },
+  return [{ label: 'LIGHTS ON BY ' + NUM.LIGHTS_S + ' S, KEPT ON', ok: isLit,
+    value: isLit ? 'ON' : 'OFF' },
     { label: 'THE LAP', ok: lapDone, value: Math.round(ROUTE.along[mem.idx ?? 0]) + ' OF '
       + Math.round(ROUTE.along[ROUTE.along.length - 1]) + ' M' },
     { label: 'TIME', ok: fail?.key !== 'time',

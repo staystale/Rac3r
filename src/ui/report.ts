@@ -12,6 +12,7 @@ import { takePostStats, watchDeviceHints } from "./gpustat.ts";
 import { takeCarDrawStats } from "../render/cardrawstat.ts";
 import { takePuffStats } from "../render/puffstat.ts";
 import { takeReportSfx } from "../audiosfx.ts";
+import { getSoundApi } from "../audiogroups.ts";
 import { takeReportSounds, watchReportSounds } from "../reportsound.ts";
 import { hasPageErrors, takePageErrors, watchPageErrors } from "./pageerrors.ts";
 
@@ -82,6 +83,8 @@ export function createReporter(query: string, level: () => string,
       // (the crash / part / liquid sounds asked for, each: ms, family, what, size m/s, heard 1 / 0,
       // why not, how many times - reportsound.ts)
       sound: takeReportSounds(),
+      // (the audio itself: running or not, its clock, the rebuilds, the silent switch's setting)
+      audio: getSoundApi()?.phoneFacts,
       // (the frames' extra numbers' names, the device's hints - ui/gpustat.ts)
       stat: takePostStats(),
       // (the page's errors since the last post, each counted - ui/pageerrors.ts)

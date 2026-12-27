@@ -1,0 +1,162 @@
+// _clearwords.mjs - pictures of the advert's engine and class lines, the FITS line, SELL, and the
+// tyre rack and shop that say which set is on the car; 0 page errors. Three sizes in one run.
+// PICS_DIR=dir TAG=before|after node tools/scratch/_clearwords.mjs [adverts|tyres|both]
+import { mkdirSync } from 'node:fs';
+import { startServer, launchBrowser } from '../lib/browser.mjs';
+
+const part = process.argv[2] || 'both';
+const OUT = (process.env.PICS_DIR || 'tools/scratch/playtest') + '/';
+const TAG = process.env.TAG || 'run';
+mkdirSync(OUT, { recursive: true });
+const SIZES = [[390, 660], [390, 844], [844, 390]];
+const levels = { engine: 2, body: 1, suspension: 2, drivetrain: 1, quality: 4 };
+const market = { seed: 4242, bought: [], saved: [] };
+const owned = ['hatch-rwd', 'wrz-awd'].map((carId, index) => ({ id: 'c' + index, carId,
+  condition: 'good', levels, ...(index === 0 ? { set: { tyre: 'all-season',
+    wear: [0.12, 0.12, 0.12, 0.12] } } : {}) }));
+const rack = [{ tyre: 'road-sport', wear: [0.35, 0.35, 0.35, 0.35] },
+  { tyre: 'kum-wet', wear: [0.5, 0.5, 0.5, 0.5] }, { tyre: 'gravel', wear: [0.05, 0.05, 0.05, 0.05] }];
+const STORE = { v: 1, backedOut: true, save: { v: 1, diff: 'game', money: 300000, rep: 24,
+  licences: ['driving'], done: ['tc1', 'tc2', 'tc3', 'tc4', 'tc5', 'hw-first'], tried: true,
+  started: true, owned, rack, market } };
+const QUERY = '&story=1&storyhub=1&storybank=1&storymoney=1&storycosts=1&streetraces=1&flogger=1'
+  + '&menu=1&loadscreen=0&night=0&noaudio=1&storyevents=1&homecars=1&homeclock=1&realtyres=1'
+  + '&tyrebrand=1&fluidcool=1&buycars=1&tyrescreens=1&tyrewarehouse=1' + (process.env.EXTRA || '');
+const errors = [];
+let bad = 0;
+const say = (...parts) => console.log(...parts);
+const check = (name, ok, extra = '') => { say((ok ? 'ok   ' : 'FAIL ') + name, extra); if (!ok) bad++; };
+setTimeout(() => { say('TIMEOUT'); process.exit(2); }, 840000);
+
+const press = async (page, text, scope = '#menu button:visible') => {
+  await page.locator(scope, { hasText: text }).first().evaluate((el) => el.click(), null,
+    { timeout: 20000 });
+  await page.waitForTimeout(900);
+};
+// a place with its sponsor board has its name in the label, not in its text
+const visit = async (page, text) => {
+  await page.locator('#menu button', { hasText: text }).or(page.getByRole('button',
+    { name: text })).first().click({ timeout: 20000, noWaitAfter: true });
+  await page.waitForTimeout(900);
+};
+const pressLast = async (page) => {
+  await page.locator('#menu .tpn.bot button').last().evaluate((el) => el.click());
+  await page.waitForTimeout(1500);
+};
+const words = (page, sel) => page.evaluate((query) => document.querySelector(query)?.innerText
+  ?.replace(/\s+/g, ' ') ?? '', sel);
+
+/** Opens the game at this size and gets to the Story home. */
+async function openHome(browser, server, size) {
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] },
+    isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  await context.addInitScript((arg) => {
+    localStorage.setItem('carsim.story.v1', JSON.stringify(arg));
+    localStorage.setItem('carsim.clock.v1', String(9 * 86400 + 13 * 3600));
+  }, STORE);
+  const page = await context.newPage();
+  page.on('pageerror', (err) => { errors.push(String(err)); say('PAGE ERROR', String(err)); });
+  await page.goto(`${server.url}/?touch=1${QUERY}`);
+  await page.waitForFunction('window.__game && window.__game.menu', null, { timeout: 400000 });
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => { window.__game.menu.profile.name = 'G'; });
+  await press(page, /^STORY$/);
+  await page.waitForFunction("window.__game.level && window.__game.level.id === 'storyhub' "
+    + "&& document.querySelector('.hmenu')", null, { timeout: 400000 });
+  await page.waitForTimeout(3000);
+  return page;
+}
+
+/** The adverts: places, SAVED, SELL, and the Story garage. */
+async function adverts(page, tag) {
+  const shot = (name) => page.screenshot({ path: `${OUT}${TAG}-${name}-${tag}.png` });
+  await shot('garage-home');
+  await press(page, /^GARAGE/);
+  await page.waitForTimeout(1500);
+  await shot('garage');
+  await press(page, /BACK/);
+  await press(page, /BUY CARS/);
+  for (const [place, name] of [[/DAVE KNOWS/, 'dave'], [/USED FJORDS/, 'fjord'],
+    [/PISSTONHEADS/, 'pistons']]) {
+    await visit(page, place);
+    await shot('advert-' + name);
+    say(name, await words(page, '#menu .fcard'));
+    if (name === 'fjord') {
+      await press(page, /^SAVE$/);
+      await press(page, /^SAVED 1/);
+      await shot('saved-list');
+      await press(page, /£/, '#menu .fl button');
+      await shot('saved-advert');
+      await press(page, /◀ BACK/);
+      await press(page, /BACK TO THE ADVERTS|◀/);
+    }
+    await press(page, /◀ PLACES/);
+  }
+  await press(page, /SELL YOUR CAR/);
+  await shot('sell-list');
+  await press(page, /OFFER/, '#menu .fl button');
+  await shot('sell-offer');
+}
+
+/** The tyre rack and the shop, with the set on the car told. */
+async function tyres(page, tag) {
+  const shot = (name) => page.screenshot({ path: `${OUT}${TAG}-${name}-${tag}.png` });
+  await press(page, /^GARAGE/);
+  await press(page, /TYRE RACK/);
+  await page.waitForTimeout(2500);
+  await shot('rack');
+  say('rack top', await words(page, '.tpn.top'));
+  await press(page, /^SHOP/, '#menu .tpn.bot button');
+  await page.waitForTimeout(2500);
+  await shot('shop');
+  say('shop top', await words(page, '.tpn.top'));
+  await page.evaluate(() => document.querySelector('.whoncar')?.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(600);
+  await shot('shop-oncar');
+  say('on-car stacks', await page.evaluate(() => document.querySelectorAll('.whoncar').length));
+  await pressLast(page);
+  say('back at', await words(page, '.tpn.top'));
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
+    .save.owned.map((car) => car.carId + '=' + (car.set?.tyre ?? '-')).join(','));
+  await press(page, /^FIT/, '#menu .tpn.bot button');
+  await page.waitForTimeout(1200);
+  await shot('rack-after-fit');
+  say('cars before FIT', before);
+  say('rack top after FIT', await words(page, '.tpn.top'));
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('carsim.story.v1'))
+    .save.owned.map((car) => car.carId + '=' + (car.set?.tyre ?? '-')).join(','));
+  say('cars after FIT', after);
+  check('FIT changed the set on the car', before !== after);
+  check('the line follows FIT', !/ALL-SEASON/.test(await words(page, '.tpn.top')
+    .then((text) => text.split('ON YOUR CAR')[1]?.slice(0, 40) ?? 'ALL-SEASON')));
+  await press(page, /^SHOP/, '#menu .tpn.bot button');
+  await page.waitForTimeout(2500);
+  await shot('shop-after-fit');
+  say('shop top after FIT', await words(page, '.tpn.top'));
+  say('on-car stacks after FIT', await page.evaluate(() => document.querySelectorAll('.whoncar')
+    .length));
+}
+
+try {
+  const server = await startServer(), browser = await launchBrowser({ args: ['--disable-gpu'] });
+  for (const size of SIZES) {
+    const tag = size.join('x');
+    for (const what of ['adverts', 'tyres']) {
+      if (part !== 'both' && part !== what) continue;
+      const page = await openHome(browser, server, size);
+      try { await (what === 'adverts' ? adverts : tyres)(page, tag); } catch (err) {
+        say('STEP FAILED', what, tag, String(err).slice(0, 300));
+        await page.screenshot({ path: `${OUT}${TAG}-failed-${what}-${tag}.png` });
+        bad++;
+      }
+      await page.context().close();
+    }
+  }
+  check('0 page errors', errors.length === 0, errors.join(' | ').slice(0, 300));
+  await browser.close();
+  server.stop();
+} catch (err) {
+  say('FATAL', String(err));
+  bad++;
+}
+process.exit(bad ? 1 : 0);

@@ -12,10 +12,19 @@ import type { StorySave } from './save.ts';
 /** One rung: the rep it opens at and what opens (words for the cards and the notes). */
 export interface Rung { rep: number; opens: string }
 
+/**
+ * The step of ?earlyevents: a plain rep, not a point of the career, so story/repscale.ts keeps
+ * its line (careerPoint(50) is where it was) and nothing paid or dealt moves.
+ */
+export const RUNG_EARLY = 50;
+const EARLY_RUNG: Rung = { rep: RUNG_EARLY,
+  opens: 'MORE GRASS TRACK AND STOCK CAR EVENTS · UPGRADED SMALL CARS' };
+
 /** The rep rungs, lowest first (owner 12-24), at the career's points (story/repscale.ts). */
 export const RUNGS: Rung[] = [
   { rep: FIX.firstrun ? FIRST_RUN_REP : 0,
     opens: 'TRACK DAYS · GRASS TRACK · SMALL HILL CLIMBS · STREET RACES · ADVANCED LICENCE' },
+  ...(FIX.earlyevents ? [EARLY_RUNG] : []),
   { rep: repAtPoint(20), opens: 'ARDS LICENCE TEST · ROAD CIRCUITS · CLUB RALLYCROSS' },
   { rep: repAtPoint(100), opens: 'BIGGER HILL CLIMBS · MORE CLUB TRACKS · DEARER CARS' },
   { rep: repAtPoint(150), opens: 'LOCAL RALLIES' },
@@ -30,9 +39,15 @@ export const RUNGS: Rung[] = [
 export const LADDER: Rung[] = FIX.firstrun
   ? [{ rep: 0, opens: 'THE FIRST HIGHWAY RUN' }, ...RUNGS] : RUNGS;
 
+/**
+ * The rungs that are steps of the career as the used places lean to it (story/careerlean.ts): all
+ * but the ?earlyevents step, which changes no advert.
+ */
+export const CAREER_RUNGS: Rung[] = RUNGS.filter((rung) => rung !== EARLY_RUNG);
+
 // the rungs the events and the class table name, so a number lives in the ladder only
 const [RUNG_START, RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_REGIONAL, RUNG_NATIONAL, RUNG_GT,
-  RUNG_WRC, RUNG_TOP] = RUNGS.map((rung) => rung.rep);
+  RUNG_WRC, RUNG_TOP] = CAREER_RUNGS.map((rung) => rung.rep);
 export { RUNG_START, RUNG_ARDS, RUNG_BIG, RUNG_LOCAL, RUNG_REGIONAL, RUNG_NATIONAL, RUNG_GT,
   RUNG_WRC, RUNG_TOP };
 

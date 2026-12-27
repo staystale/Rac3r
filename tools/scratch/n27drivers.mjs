@@ -39,8 +39,8 @@ function skidStop(car, t, memo, style) {
 /** The slides: round the pan on the grip line, a throttle kick, a catch; again. */
 function slides(car, t, memo, style) {
   const R = 12, speed = speedOf(car), lock = car.spec.steerMax || 0.56;
-  // (round a circle in the middle of the pan, clear of the cone and the barrier)
-  memo.c ??= { x: SKID_LAY.panX, y: SKID_LAY.panY + 5 };
+  // (a circle on the car's west side, its middle level with y 98: clear of the cone and barrier)
+  memo.c ??= { x: car.x - R, y: SKID_LAY.panY + 3 };
   if (style === 'lazy') return gripCircle(car, 5, R, memo.c, 0.08);
   const isSpin = style === 'spin';
   if (memo.k === undefined && speed < (isSpin ? 8 : 5.5)) return gripCircle(car, isSpin ? 9.5 : 7.5, R, memo.c, 0.08);
@@ -56,7 +56,9 @@ function slides(car, t, memo, style) {
   const front = Math.atan2(vLat + car.yawRate * car.spec.lf, Math.max(1, vLong)), beta = Math.atan2(vLat, Math.max(1, vLong));
   if (isSpin) return since < 0.3 ? { steer: 0.2, throttle: 1 } : { steer: 1, throttle: 1 };
   if (since < 0.3) return { steer: 0.3, throttle: 1 };
-  return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: 0.25 };
+  // (once caught, lift and brake a little: a car left at speed runs straight off the pan)
+  return { steer: clamp((front + 0.1 * beta) / lock, -1, 1), throttle: speed > 9 ? 0 : 0.25,
+    brake: speed > 11 ? 0.35 : 0 };
 }
 /** Lesson 1 from rest at the top of the road: the stop, then the slides. */
 export function skidDriver(style = 'good') {
@@ -177,5 +179,19 @@ export function thumbOf(driver, hz = 9) {
       memo.thumb.out = { ...own, steer: quarter(own.steer), throttle: quarter(own.throttle) };
     }
     return memo.thumb.out;
+  };
+}
+
+/**
+ * A person's reaction: the driver's answer, worked out each physics step (60 Hz is plenty), reaches
+ * the car `delayS` seconds late.
+ */
+export function delayedOf(driver, delayS = 0.2) {
+  return (car, t, memo, state) => {
+    memo.queue ??= [];
+    memo.queue.push({ at: t + delayS, out: driver(car, t, memo.inner ??= {}, state) });
+    let out = memo.last ?? { steer: 0, throttle: 0 };
+    while (memo.queue.length && memo.queue[0].at <= t) out = memo.last = memo.queue.shift().out;
+    return out;
   };
 }

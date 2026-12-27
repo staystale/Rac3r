@@ -40,7 +40,7 @@ await page.waitForFunction('window.__game && window.__game.menu', null, { timeou
 await page.waitForTimeout(3000);
 const text = () => page.evaluate(() => (document.querySelector('#menu')?.innerText || '').replace(/\s+/g, ' ').slice(0, 1200));
 async function shot(name) {
-  for (const [tag, size] of [['up', UP], ['wide', WIDE]]) {
+  for (const [tag, size] of [['up', UP], ['short', { width: 390, height: 660 }], ['wide', WIDE]]) {
     await page.setViewportSize(size);
     await page.waitForTimeout(700);
     await page.screenshot({ path: OUT + name + '-' + tag + '.png', timeout: 200000 });
@@ -68,6 +68,41 @@ async function cards(pic) {
   }
   return 6;
 }
+/** Waits (up to maxMs) for the walkthrough to come up: it opens after the fly-in lands. */
+async function waitCards(maxMs = 45000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    if (await page.evaluate(async () => (await import('/src/game/state.ts')).shared.guide.active)) return true;
+    await page.waitForTimeout(300);
+  }
+  return false;
+}
+/** Closes the cards by tapping their NEXT / DONE button as a player does (the key if no button). */
+async function closeCards(pic) {
+  for (let i = 0; i < 6; i++) {
+    const box = await page.evaluate(async () => {
+      const guide = (await import('/src/game/state.ts')).shared.guide;
+      if (!guide.active) return 'closed';
+      const next = guide.last && guide.last.nextB;
+      return next ? { x: next.x + next.w / 2, y: next.y + next.h / 2 } : null;
+    });
+    if (box === 'closed') return i;
+    if (pic) await shot(pic + '-card' + (i + 1));
+    if (box) await page.touchscreen.tap(box.x, box.y);
+    else await page.evaluate(async () => (await import('/src/game/state.ts')).shared.guide.key('enter'));
+    await page.waitForTimeout(600);
+  }
+  return 6;
+}
+/** Waits until the game has read the driver (its first step with it). */
+async function waitRead(maxMs = 15000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    if (await page.evaluate(() => window.__ctl && window.__ctl.steps > 0)) return true;
+    await page.waitForTimeout(250);
+  }
+  return false;
+}
 const isSheet = (words) => /TICKED|NOT YET|PASSED|ACCEPT|RETRY/.test(words);
 /** Replaces the game's input with a per-step driver. */
 const TUNES = [[12.5, 0.45], [13, 0.45], [12, 0.6], [11, 0.3], [12.5, 0.6], [14, 0.45], [10.5, 0.6],
@@ -81,8 +116,9 @@ const driveOnce = (lesson, style) => page.evaluate(async ([id, how, tune]) => {
   if (id === 'adv1') pick = drv.skidDriver(how);
   else if (id === 'adv2') pick = drv.boxDriver(how);
   else if (id === 'adv3') {
-    pick = how === 'spin' ? drv.ringDriver(12, 'spin') : drv.ringDriver(tune[0], tune[1],
-      how === 'lazy' ? 'lazy' : 'good');
+    pick = how === 'spin' ? drv.ringDriver(12, 'spin') : how === 'lazy'
+      ? drv.ringDriver(tune[0], tune[1], 'lazy')
+      : drv.delayedOf(drv.ringDriver(tune[0], tune[1], 'good'), 0.2);
   }
   else {
     const auto = await import('/src/ai/autodrive.ts');
@@ -116,14 +152,22 @@ async function drive(lesson, style) {
   }
   attempt++;
 }
+const snapshot = () => page.evaluate(async () => {
+  const eng = await import('/src/missions/engine.ts'), les = eng.lessonStateNow(), car = window.__game.car;
+  const i = window.__game.in || {};
+  if (!les) return 'none';
+  const mem = Object.fromEntries(Object.entries(les.mem).filter(([key]) => !key.startsWith('said-')).map(([key, v]) => [key, +Number(v).toFixed(2)]));
+  return JSON.stringify({ t: +les.t.toFixed(1), x: +car.x.toFixed(1), y: +car.y.toFixed(1), hd: Math.round(car.heading * 57.3), v: +Math.hypot(car.vx, car.vy).toFixed(1), steer: +(i.steer ?? 0).toFixed(2), hb: i.handbrake ? 1 : 0, hits: car.dmgHits || 0, fail: les.fail && les.fail.key, mem });
+});
 async function watch(tag, maxMs = 330000) {
   const t0 = Date.now();
   let last = null, pics = 0;
   while (Date.now() - t0 < maxMs) {
     await page.waitForTimeout(250);
     if (isSheet(await text())) break;
-    if (Date.now() - (watch.logAt ?? 0) > 10000) {
+    if (Date.now() - (watch.logAt ?? 0) > 3000) {
       watch.logAt = Date.now();
+      console.log('  LES', await snapshot());
       console.log('  CAR', await page.evaluate(() => { const car = window.__game.car, ctl = window.__ctl;
         return [car.x, car.y, Math.hypot(car.vx, car.vy)].map((v) => v.toFixed(1)).join(' ') + ' steps ' + ctl.steps + ' frames ' + ctl.frames; }));
     }
@@ -150,23 +194,26 @@ for (const [id, styles] of PLAN) {
   let first = true;
   for (const style of styles) {
     if (!first) {
-      // (the new driver is in place before the restart: the old one must not drive the new run)
+      // (the new driver is in place before the restart; the game is read only once the cards close)
       await driveOnce(id, style);
       attempt++;
       await tap(/RETRY|AGAIN/, 500);
-      await inSession();
-      // (with rules=1 the walkthrough comes up again at every start)
-      await cards(null);
+      await page.waitForFunction(() => window.__game.mode === 'session', null, { timeout: 200000 }).catch(() => {});
     } else {
-      const shown = await cards(process.env.PICS ? id + '-brief' : null);
-      console.log('CARDS closed after', shown);
+      await page.waitForFunction(() => window.__game.mode === 'session', null, { timeout: 200000 }).catch(() => {});
+      const isUp = await waitCards();
+      console.log('CARDS up before the start:', isUp);
       if (process.env.PICS) await shot(id + '-start');
       await drive(id, style);
     }
     first = false;
+    const upAgain = await waitCards(45000);
+    const shown = await closeCards(process.env.PICS && upAgain ? id + '-brief-' + style : null);
+    console.log('CARDS closed after', shown, 'taps; driver read:', await waitRead());
     // (the real LIGHTS button, tapped as a player taps it; a keyboard press would swap the input)
     if (id === 'adv4' && style === 'good') await page.touchscreen.tap(93, 814);
     await watch(id + '-' + style);
+    console.log('  LES END', await snapshot());
     const sheet = await text();
     console.log('RESULT', id, style, 'tune', TUNES[(attempt - 1) % TUNES.length].join('/'), '|', sheet.slice(0, 260));
     results.push([id, style, /TICKED|PASSED/.test(sheet) ? 'PASS' : 'FAIL']);

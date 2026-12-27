@@ -9,7 +9,7 @@ import type { Point } from '../world/types.ts';
 /** The skid lesson: the road down, the white line, the cone, the barrier. */
 export const SKID_LAY = {
   // the car starts at rest here, nose south, 54 m of dry road before the line
-  x: -100, startY: 4, lineY: 58, coneY: 82, barrierY: 122, barrierXs: [-106, -103, -100, -97, -94],
+  x: -100, startY: 15, lineY: 58, coneY: 82, barrierY: 122, barrierXs: [-106, -103, -100, -97, -94],
   // the pan the slides are caught on (the barrier stands on it)
   panX: -100, panY: 95,
 };
@@ -95,7 +95,6 @@ export const NIGHT_CONES: ConeSpot[] = [
  */
 export const NIGHT_CALLS: { idea: string; point: number; leadM: number }[] = [
   { idea: 'lesNightLeft1', point: 2, leadM: 40 },
-  { idea: 'lesNightStreet', point: 3, leadM: 0 },
   { idea: 'lesNightLeft2', point: 6, leadM: 60 },
   { idea: 'lesNightRound1', point: 10, leadM: 45 },
   { idea: 'lesNightAlong', point: 20, leadM: 0 },

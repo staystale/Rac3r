@@ -206,7 +206,8 @@ def said(words):
 
 def role_lines(base, spec, out_dir):
     """Every line of tools/instructorlines.mjs (role, clip id, written, spoken) as an mp3 in its
-    role's own voice, and the manifest the game reads (missions/instructorvoice.ts)."""
+    role's own voice, and the manifest the game reads (missions/instructorvoice.ts). A line whose
+    clip is there keeps it (delete the file to say it again); a clip no line uses is deleted."""
     import json
     global LENGTH_SCALE
     LENGTH_SCALE = LINES_LENGTH_SCALE
@@ -214,19 +215,23 @@ def role_lines(base, spec, out_dir):
     found, total = [], 0
     for role in ROLE_SPEAKERS:
         (out_dir / role).mkdir(parents=True, exist_ok=True)
-        for old in (out_dir / role).glob("*.mp3"):
+    rows = [row.split("\t") for row in spec.read_text(encoding="utf8").splitlines()]
+    wanted = {(role, clip_id) for role, clip_id, _, _ in rows}
+    for old in out_dir.glob("*/*.mp3"):
+        if (old.parent.name, old.stem) not in wanted:
             old.unlink()
-    for row in spec.read_text(encoding="utf8").splitlines():
-        role, clip_id, _, words = row.split("\t")
+    for role, clip_id, _, words in rows:
+        found.append({"role": role, "id": clip_id})
+        if (out_dir / role / f"{clip_id}.mp3").exists():
+            continue
         pcm = clip_pcm(*render(base, said(words), ids[ROLE_SPEAKERS[role]]), radio=False)
         data = encode_mp3(pcm)
         (out_dir / role / f"{clip_id}.mp3").write_bytes(data)
-        found.append({"role": role, "id": clip_id})
         total += len(data)
         print(f"{role} {len(pcm) / CLIP_RATE:.1f} s  {said(words)}")
     (out_dir / "manifest.json").write_text(json.dumps({"clips": found}, indent=1) + "\n",
         newline="\n")
-    print(f"{len(found)} clips, {total / 1024:.0f} KB")
+    print(f"{len(found)} clips, {total / 1024:.0f} KB of new ones")
 
 
 def part_rows(level_id):
