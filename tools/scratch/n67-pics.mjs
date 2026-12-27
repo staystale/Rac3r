@@ -71,12 +71,12 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 for (const [lesson, kind, name, px, py, ph, ppm, size] of SHOTS) {
   if (ONLY.length && !ONLY.some((word) => name.includes(word))) continue;
   await page.setViewportSize({ width: size[0], height: size[1] });
-  await page.evaluate(async (missionId) => {
+  await page.evaluate(async ([missionId, isPlan]) => {
     const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
-    const mission = eng.missionById(missionId), lessonLaunch = adv.ADV_LAUNCH[missionId];
+    const mission = eng.missionById(missionId), lessonLaunch = adv.ADV_LAUNCH[isPlan ? 'adv1' : missionId];   // (a layout is photographed by day)
     const root = document.getElementById('menu'); root.className = 'gone'; root.innerHTML = '';
     flow.launch(mission.levelId, mission.car, { mission: missionId, testDrive: true, time: lessonLaunch.time, weather: lessonLaunch.weather, learners: 0, ...(adv.LENT_BUILD[missionId] || {}) });
-  }, lesson);
+  }, [lesson, kind === 'plan']);
   await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
   if (kind === 'card') {
     await page.waitForFunction(async () => { const guide = (await import('/src/game/state.ts')).shared.guide; return guide.active && guide.last && guide.last.nextB; }, null, { timeout: 120000 });
