@@ -6,6 +6,7 @@ import { homeLineup } from './storycars.ts';
 import { TYRE_DIA_M } from '../core/tyresize.ts';
 import { STATIC, myPitch, rackSpots } from '../world/levels/storyhubmap.ts';
 import type { Menu } from '../menu.ts';
+import type { FlickerShape } from './tyreflicker.ts';
 
 // px: the least a parked car's tap is, along the car, and across it where no car is beside it
 const TOUCH_PX = 44;
@@ -143,6 +144,18 @@ export function addHouseTap(menu: Menu, open: () => void): HTMLElement {
   house.setAttribute('aria-label', 'Trophy room');
   return house;
 }
+
+/**
+ * Your house as the flicker outlines it, read again each frame.
+ * @param menu the menu context
+ * @returns gives the corners of the house's footprint, in order round it
+ */
+export const houseOutline = (menu: Menu) => (): FlickerShape => {
+  const hub = menu.api.hub!, { x, y } = myPitch().caravan;
+  const along = STATIC.long / 2, across = STATIC.wide / 2;
+  return { corners: [[-along, -across], [along, -across], [along, across], [-along, across]]
+    .map(([east, south]) => hub.screenAt(x + east, y + south)) };
+};
 
 /**
  * Lays the house tap over the house's footprint (at least the touch size each way).
