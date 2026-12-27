@@ -91,6 +91,21 @@ function addLevelBar(row: HTMLElement, level: number,
 function addPartBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): void {
   const rule = specOf(event), limit = FIX.eventlimit ? limitOf(event) : null;
   if (!rule) return;
+  addBarsAgainst(panel, car.levels, { engine: rule.engine.aiTop, body: rule.body.aiTop }, limit);
+}
+
+/**
+ * The ENGINE and BODY bars of a car against the rivals' level, and the event's limit when it
+ * has one (a race that limits by class, not by level, passes none: nothing is drawn that is not
+ * enforced); over the limit, plain words.
+ * @param panel the pane
+ * @param levels the car's levels
+ * @param rivals the rivals' usual level in each part
+ * @param limit the event's limit (none: the rule is not by level)
+ */
+export function addBarsAgainst(panel: HTMLElement, levels: CarLevels,
+  rivals: Record<'engine' | 'body', number>, limit: Record<'engine' | 'body', number> | null):
+  void {
   const box = addElement(panel, 'div', '');
   box.style.cssText = 'display:flex;flex-direction:column;gap:6px';
   let isOver = false;
@@ -98,9 +113,8 @@ function addPartBars(panel: HTMLElement, event: StoryEvent, car: OwnedCar): void
     const row = addElement(box, 'div', '');
     row.style.cssText = 'display:flex;align-items:center;gap:10px';
     addElement(row, 'div', stat.toUpperCase(), 'sub').style.width = '64px';
-    addLevelBar(row, car.levels[stat],
-      { limit: limit ? limit[stat] : null, rivals: rule[stat].aiTop });
-    isOver = isOver || (!!limit && car.levels[stat] > limit[stat]);
+    addLevelBar(row, levels[stat], { limit: limit ? limit[stat] : null, rivals: rivals[stat] });
+    isOver = isOver || (!!limit && levels[stat] > limit[stat]);
   }
   addLegend(box, !!limit);
   if (isOver) {
@@ -175,7 +189,7 @@ function addLapRows(box: HTMLElement, event: StoryEvent, laps: number[]): void {
  * @param save the save
  * @param car your car
  */
-function addRackRows(panel: HTMLElement, save: StorySave, car: OwnedCar): void {
+export function addRackRows(panel: HTMLElement, save: StorySave, car: OwnedCar): void {
   const sets = fittingRack(save, car);
   if (!sets.length) return;
   const box = addElement(panel, 'div', '', 'picker');
@@ -195,6 +209,8 @@ export interface MoreInfo {
   save: StorySave; event: StoryEvent; car: OwnedCar | undefined; shown: EventRecord;
   laps: number[]; seasonWords: string;
   drivers: string;   // the rivals of the next round in words
+  /** ?onecard: the grid and the rivals are on top of the card, not said here again */
+  isFieldUp?: boolean;
 }
 
 /**
@@ -207,13 +223,14 @@ export interface MoreInfo {
  */
 export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
   const { save, event, car, shown } = info;
-  const box = addElement(panel, 'div', '');
-  box.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
+  const box = addMoreBox(panel);
   addElement(box, 'div', event.mood + (info.seasonWords ? ' · ' + info.seasonWords : ''), 'sub');
   addSpecBlock(box, event, car);
   const facts = addElement(box, 'div', '', 'picker');
   addLapRows(facts, event, info.laps);
-  if (event.rivals) addFact(facts, 'FIELD', event.rivals + ' · ' + info.drivers);
+  if (event.rivals && !info.isFieldUp) {
+    addFact(facts, 'FIELD', event.rivals + ' · ' + info.drivers);
+  }
   const money = cardMoneyOf(save, event);
   addFact(facts, 'LAST PAID (P' + money.places + ')', pounds(money.last));
   addFact(facts, 'BONUS', pounds(money.bonus));
@@ -222,6 +239,17 @@ export function addClearMore(panel: HTMLElement, info: MoreInfo): void {
   });
   if (shown.places.length) addFact(facts, 'LEADER', leaderPoints(info) + ' PTS');
   if (car) addRackRows(box, save, car);
+}
+
+/**
+ * The box MORE INFO's blocks go in, across both columns of a short wide card.
+ * @param panel the pane
+ * @returns the box
+ */
+export function addMoreBox(panel: HTMLElement): HTMLElement {
+  const box = addElement(panel, 'div', '');
+  box.style.cssText = 'display:flex;flex-direction:column;gap:14px;grid-column:1 / -1';
+  return box;
 }
 
 /**

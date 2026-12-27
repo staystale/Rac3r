@@ -636,6 +636,10 @@ export const FIX = {
   // warns for the last event card opened (story/carlimits.ts)
   clearlimits: atLoad('clearlimits') && atLoad('storyevents') && atLoad('eventlimit')
     && numberAtLoad('clearcards') > 0,
+  // ?onecard=1 (needs ?clearcards; owner 12-27): street races, highway runs and track days open on
+  // the circuit event's clear card (menu/onecard.ts), and every card tells its grid size and who
+  // the rivals are at the top, not under MORE INFO; off, the cards are as before
+  onecard: atLoad('onecard') && numberAtLoad('clearcards') > 0,
   // ?repgrid=1 (owner 12-25): your start place in a Story race goes by rep (story/gridplace.ts),
   // and the career's stages are told (story/milestones.ts); off, the place is drawn as before
   repgrid: atLoad('repgrid'),

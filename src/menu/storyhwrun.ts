@@ -21,6 +21,11 @@ import { ownedOfModel } from '../story/upgradebuy.ts';
 import { setOnCar } from '../story/tyrebuy.ts';
 import { carReasonOf, isLocked } from '../story/runcosts.ts';
 import { FIX } from '../core/fixes.ts';
+import { showOneCard } from './onecard.ts';
+import type { OneRow } from './onecard.ts';
+import { oneForecast } from './forecastrows.ts';
+import { climateOf } from '../world/clock.ts';
+import type { RoundForecast } from '../story/forecast.ts';
 import { ROSTER } from '../cars.ts';
 import { HW_ROADS, HW_SCENERY } from '../highway/presets.ts';
 import type { Menu } from '../menu.ts';
@@ -202,7 +207,7 @@ export function addGoRow(menu: Menu, panel: HTMLElement,
  * @param version the run
  * @param car the owned car
  */
-function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
+export function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
   hideMenu(menu);
   menu.api.launch(HIGHWAY_LEVEL, car.carId, { road: version.road, scenery: version.scenery, ai: 0,
     traffic: version.traffic, litter: version.litter, finish: version.finishCode,
@@ -220,7 +225,7 @@ function startRun(menu: Menu, version: HighwayVersion, car: OwnedCar): void {
 export function showHighwayRun(menu: Menu, back: () => void): void {
   const list = offers();
   if (list.length === 1) {
-    showRunPanel(menu, list[0], back);
+    openRun(menu, list[0], back);
     return;
   }
   const compact = isCompactMenu(), panel = pane(menu, compact);
@@ -238,7 +243,7 @@ export function showHighwayRun(menu: Menu, back: () => void): void {
   for (const version of list) {
     const words = () => [version.km + ' KM', 'PAYS ' + pounds(version.pay),
       timeLeft(version.expires) + ' LEFT'].join('\n');
-    const card = rowButton(menu, grid, version.name, words(), () => showRunPanel(menu, version,
+    const card = rowButton(menu, grid, version.name, words(), () => openRun(menu, version,
       () => showHighwayRun(menu, back)), 'cat go pick');
     const note = card.querySelector('.k');
     everySecond(() => {
@@ -286,7 +291,8 @@ export function offerGrid(panel: HTMLElement, count: number): HTMLElement {
  * @returns the words
  */
 function ruleWords(version: HighwayVersion, compact: boolean): string {
-  const first = 'NO ENTRY FEE. ' + (version.isFirst ? 'JUST SURVIVE. ' : '');
+  // (?onecard: the card's ENTRY row says there is no fee)
+  const first = (FIX.onecard ? '' : 'NO ENTRY FEE. ') + (version.isFirst ? 'JUST SURVIVE. ' : '');
   if (compact) return first + 'RESETS ARE FREE. DAMAGE AND FINES COST.';
   if (!FIX.storycosts) {
     return first + 'RESETS ARE FREE. CRASH OUT OR GIVE UP: NO PAY, NO COST. YOUR TYRES KEEP THEIR '
@@ -294,6 +300,85 @@ function ruleWords(version: HighwayVersion, compact: boolean): string {
   }
   return first + 'RESETS ARE FREE; DAMAGE AND FINES COST, SHOWN ON THE RESULTS. BUSTED: THE RUN '
     + 'ENDS UNPAID. YOUR TYRES KEEP THEIR WEAR.';
+}
+
+/**
+ * Opens a run's pre-run screen: the clear card (?onecard) or the old panel.
+ * @param menu the menu context
+ * @param version the run
+ * @param back where BACK goes
+ */
+function openRun(menu: Menu, version: HighwayVersion, back: () => void): void {
+  if (FIX.onecard) showOneRun(menu, version, back);
+  else showRunPanel(menu, version, back);
+}
+
+/**
+ * The weather of a run or street race: the forecast where its road is, for the time it starts.
+ * @param version the run (or race)
+ * @param id what it is, for the forecast's seed
+ * @returns the forecast (none: the forecast is off)
+ */
+export const runForecast = (version: { scenery: string; key: number }, id: string):
+RoundForecast | undefined => oneForecast(id + version.key, climateOf({ id: 'highway',
+  scenery: version.scenery }));
+
+/**
+ * The card's one row for a run or a street race: the road, and under it the length and the time
+ * of day (read again every second: a run starts at the live time).
+ * @param version the run (or race)
+ * @param forecast its weather
+ * @returns the row
+ */
+export function runRow(version: HighwayVersion, forecast: RoundForecast | undefined): OneRow {
+  const detail = () => version.km + ' KM · ' + timeOfDayWords(version);
+  return { label: 'R1', words: (HW_ROADS[version.road]?.name ?? version.road) + ' · '
+    + (HW_SCENERY[version.scenery]?.name ?? version.scenery), detail: detail(), live: detail,
+  forecast, isNext: true };
+}
+
+/**
+ * MORE INFO of a run: its mood and the road's traffic, its drivers, the target, the rep and the
+ * time the offer lasts, then the rules.
+ * @param box MORE INFO's box
+ * @param version the run
+ */
+function addRunMore(box: HTMLElement, version: HighwayVersion): void {
+  addElement(box, 'div', version.mood, 'sub');
+  const facts = addElement(box, 'div', '', 'picker');
+  addFact(facts, 'TRAFFIC', trafficWords(version.traffic));
+  addFact(facts, 'LITTER', litterWords(version.litter));
+  addDriversFact(facts, version);
+  if (version.target) addFact(facts, 'TARGET', clockText(version.target));
+  addFact(facts, 'REP FOR A FINISH', '+' + version.rep);
+  if (version.expires) addLiveFact(facts, 'OFFER ENDS IN', () => timeLeft(version.expires));
+  addElement(box, 'div', ruleWords(version, false), 'sub');
+}
+
+/**
+ * The pre-run card (?onecard): the circuit event's clear card for a highway run.
+ * @param menu the menu context
+ * @param version the run
+ * @param back where BACK goes
+ * @param isMore MORE INFO is open
+ */
+function showOneRun(menu: Menu, version: HighwayVersion, back: () => void, isMore = false): void {
+  const save = storyStore().save, car = carToDrive();
+  if (!save || !car) {
+    showRunPanel(menu, version, back);
+    return;
+  }
+  const reason = FIX.storycosts && isLocked(car) ? carReasonOf(car) : '', forecast = runForecast(
+    version, 'run');
+  const panel = showOneCard(menu, { name: version.name, rows: [runRow(version, forecast)],
+    grid: null, save, car, words: reason || 'FITS', forecast, canTyre: !reason,
+    money: [['ENTRY', 'NO FEE'], ['WIN', pounds(version.pay)]],
+    start: { text: 'START RUN ▶', run: () => startRun(menu, version, car), blocked: reason,
+      isQuiet: !!reason },
+    back, again: (more) => showOneRun(menu, version, back, more),
+    more: (box) => addRunMore(box, version) }, isMore);
+  watchOffer(panel, version, offers, (next) => showOneRun(menu, next, back, isMore),
+    () => showOfferEnded(menu, back, true));
 }
 
 /**

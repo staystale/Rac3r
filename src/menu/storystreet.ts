@@ -6,7 +6,14 @@
 import { addButton, addElement } from './widgets.ts';
 import { hideMenu } from '../menu.ts';
 import { addDriversFact, addFact, addGoRow, addLiveFact, carToDrive, fitOfferList,
-  fitShortScreen, offerGrid, showOfferEnded, timeOfDayWords, watchOffer } from './storyhwrun.ts';
+  fitShortScreen, offerGrid, runForecast, runRow, showOfferEnded, timeOfDayWords,
+  watchOffer } from './storyhwrun.ts';
+import { showOneCard } from './onecard.ts';
+import { addBarsAgainst } from './clearmore.ts';
+import { classLabel } from '../carclass.ts';
+import { LEVEL_MAX, stockLevels } from '../carlevels.ts';
+import { rankWords } from '../story/ranks.ts';
+import { MENU_COL } from './palette.ts';
 import { isCompactMenu } from './panelrow.ts';
 import { offerCount, pane, rowButton } from './storyscreens.ts';
 import { pounds } from './storystrip.ts';
@@ -17,7 +24,7 @@ import { specReason, stateOf, streetTune, takeFee } from '../story/streetrace.ts
 import { racesNow } from '../story/elusive.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
 import { RUNG_START, bandKeyOf, gateRepOf } from '../story/eventladder.ts';
-import { blendStreet } from '../story/fieldblend.ts';
+import { blendStreet, streetRanks } from '../story/fieldblend.ts';
 import { classMates, racingClassOf } from '../carclass.ts';
 import { FIX } from '../core/fixes.ts';
 import { everySecond } from './pauseclock.ts';
@@ -220,12 +227,107 @@ function addRaceFacts(box: HTMLElement, version: StreetVersion, car: OwnedCar, p
 }
 
 /**
+ * The levels the rivals usually race at in your car's class: the stock levels of its cars, and the
+ * steps a race builds them up by.
+ * @param version the race
+ * @param car your car
+ * @returns ENGINE and BODY, or null when the class's cars have no stock levels
+ */
+function rivalLevels(version: StreetVersion, car: OwnedCar): Record<'engine' | 'body', number> | null {
+  const stocks = classMates(car.carId, car.levels).map((id) => stockLevels(id))
+    .filter((levels) => !!levels);
+  if (!stocks.length) return null;
+  const level = (stat: 'engine' | 'body') => Math.min(LEVEL_MAX, Math.round(stocks.reduce(
+    (sum, each) => sum + each![stat], 0) / stocks.length) + (version.upgraded?.steps ?? 0));
+  return { engine: level('engine'), body: level('body') };
+}
+
+/**
+ * The class box of MORE INFO: yours and the race's, what the class allows (a street race limits by
+ * class, not by level, so no limit is drawn), and your levels against the rivals'.
+ * @param box MORE INFO's box
+ * @param version the race
+ * @param car your car
+ */
+function addClassBlock(box: HTMLElement, version: StreetVersion, car: OwnedCar): void {
+  const facts = addElement(box, 'div', '', 'picker'), own = racingClassOf(car.carId, car.levels);
+  const ownWords = own ? classLabel(own).toUpperCase() : 'NO CLASS', want = specWords(version);
+  if (version.specIndex >= 0 && ownWords !== want) addFact(facts, 'YOUR CLASS', ownWords);
+  addFact(facts, 'CLASS', want);
+  addFact(facts, 'LIMIT', version.specIndex < 0 ? 'NONE: ANY CAR'
+    : 'BY CLASS · LEVELS FREE INSIDE IT');
+  const rivals = rivalLevels(version, car);
+  if (version.rivals && rivals) addBarsAgainst(facts, car.levels, rivals, null);
+}
+
+/**
+ * MORE INFO of a street race: the class and the bars, the rest of the prizes, the rep, the road's
+ * traffic and drivers, the fee's rule.
+ * @param box MORE INFO's box
+ * @param version the race
+ * @param car your car
+ */
+function addStreetMore(box: HTMLElement, version: StreetVersion, car: OwnedCar): void {
+  addElement(box, 'div', version.mood, 'sub');
+  addClassBlock(box, version, car);
+  const facts = addElement(box, 'div', '', 'picker');
+  addFact(facts, 'PAID PLACES', paidWords(version));
+  if (version.paidPlaces > 1) {
+    addFact(facts, 'LAST PAID (P' + version.paidPlaces + ')', pounds(version.ladder[
+      version.paidPlaces - 1]));
+  }
+  addFact(facts, 'REP', '1ST +' + version.repLadder[0] + ' · LAST ' + version.repLadder[
+    version.repLadder.length - 1]);
+  addFact(facts, 'TRAFFIC', trafficWords(version.traffic) + ' · LITTER ' + litterWords(
+    version.litter));
+  addDriversFact(facts, version);
+  addElement(box, 'div', isCompactMenu() ? 'THE FEE IS PAID ONCE. QUITTING KEEPS THE OFFER.'
+    : 'THE FEE IS PAID ONCE, NO REFUND. QUITTING KEEPS THE OFFER. IF THEY GET AWAY THE RACE '
+    + 'ENDS UNPAID: RESTART INSTEAD. DAMAGE AND FINES COST.', 'sub');
+}
+
+/**
+ * The pre-race card (?onecard): the circuit event's clear card for a street race.
+ * @param menu the menu context
+ * @param version the race
+ * @param back the list again
+ * @param isMore MORE INFO is open
+ */
+function showOneStreet(menu: Menu, version: StreetVersion, back: () => void,
+  isMore: boolean): void {
+  const save = storyStore().save!, car = carToDrive()!, paid = stateOf(save).paid.includes(
+    version.key);
+  const forecast = runForecast(version, 'street'), why = specReason(version, car.carId,
+    car.levels) || carReasonOf(car);
+  const short = !paid && save.money < version.fee ? 'NEED ' + pounds(version.fee - save.money) : '';
+  const ranks = FIX.allblend && version.tune && version.rivals
+    ? rankWords(streetRanks(version)) : version.tier;
+  const panel = showOneCard(menu, { name: version.name, rows: [runRow(version, forecast)],
+    grid: version.rivals ? { cars: version.rivals + 1, rivals: ranks } : null, save, car,
+    words: why || 'FITS', forecast, canTyre: !isLocked(car),
+    tip: why && specReason(version, car.carId, car.levels) ? { words: 'THIS RACE: ' + specWords(
+      version) + ' CLASS', colour: MENU_COL.gold } : undefined,
+    money: [['ENTRY', paid ? 'PAID: RE-RACE FREE' : pounds(version.fee)],
+      ['WIN', pounds(version.ladder[0])]],
+    start: { text: 'START RACE ▶', run: () => startRace(menu, version, car),
+      blocked: why || short, isQuiet: !!why },
+    back, again: (more) => showOneStreet(menu, version, back, more),
+    more: (box) => addStreetMore(box, version, car) }, isMore);
+  watchOffer(panel, version, offers, (next) => showOneStreet(menu, next, back, isMore),
+    () => showOfferEnded(menu, back, true));
+}
+
+/**
  * The pre-race panel: the field, the road, the declared prizes, the fee, the rep.
  * @param menu the menu context
  * @param version the race
  * @param back the list again
  */
 export function showStreetRace(menu: Menu, version: StreetVersion, back: () => void): void {
+  if (FIX.onecard && storyStore().save && carToDrive()) {
+    showOneStreet(menu, version, back, false);
+    return;
+  }
   const panel = pane(menu, true), save = storyStore().save, car = carToDrive();
   addElement(panel, 'h2', version.name);
   addElement(panel, 'div', version.mood, 'sub');

@@ -38,6 +38,7 @@ import {
   addClearButtons, addFactsBox, addRoundRows, addStopper, addTyreButton, addTyreStopper, clearPane,
   isClear, twoColumns, roundLaps } from './clearcards.ts';
 import { addClearMore } from './clearmore.ts';
+import { addFieldBox } from './onecard.ts';
 import type { GoWords } from './clearcards.ts';
 import { startSlotByRep } from '../story/gridplace.ts';
 import { gateRepOf } from '../story/eventladder.ts';
@@ -470,6 +471,9 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   const standing = shown.places.length ? 'P' + standingOf(shown, event).rank + ' · '
     + standingOf(shown, event).points + ' PTS' : '';
   addRoundRows(left, event, shown);
+  if (FIX.onecard && event.rivals) {
+    addFieldBox(left, { cars: event.rivals + 1, rivals: moreDrivers(event, record) });
+  }
   // (a short wide screen: the car and facts under the rounds, the buttons alone on the right)
   const today = car ? carWords(event, car, save.owned) : 'NO CAR';
   const notes = FIX.clearlimits && car ? limitNotesOf(event, car, save.owned, today) : null;
@@ -483,7 +487,7 @@ function showClearCard(menu: Menu, event: StoryEvent, back: () => void, isMore: 
   if (isMore) {
     addClearMore(panel, { save, event, car, shown, seasonWords: seasonWords(record, isNewSeason),
       laps: event.venues.map((unused, index) => roundLaps(event, index)),
-      drivers: moreDrivers(event, record) });
+      drivers: moreDrivers(event, record), isFieldUp: FIX.onecard });
   }
 }
 

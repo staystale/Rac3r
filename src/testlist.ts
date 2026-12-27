@@ -79,6 +79,16 @@ export const TEST_LIST: TestEntry[] = [
       + 'It also shows behind / level / ahead of the rivals.',
     wrong: 'START off screen, cut or overlapping words, a symbol you cannot read, a figure that '
       + 'differs from the old card.' },
+  { id: 'onecard', added: '2026-12-27', name: 'One pre-race card for every event (?onecard=1)',
+    where: 'Story link + &storyevents=1&clearcards=1&onecard=1: EVENTS, STREET RACES, HIGHWAY RUN, '
+      + 'TRACK DAY, and a circuit event',
+    try: 'Street races, highway runs and track days open on the circuit card: the name, the race '
+      + 'row with its weather and chance, GRID and RIVALS (their ranks) at the top, your car, '
+      + 'ENTRY and WIN, START, TYRES, BACK, MORE INFO. MORE INFO has the class and the bars, '
+      + 'the other prizes, rep, traffic and the rack. The circuit card tells its grid and rivals '
+      + 'at the top too, not under MORE INFO.',
+    wrong: 'A fact gone that you needed, a fact said twice, START off screen, cut or wrapped '
+      + 'words, a race that does not start or takes the fee twice.' },
   { id: 'clearlimits', added: '2026-12-27', name: 'Clear limits per car (?clearlimits=1)',
     where: 'Story link + &storyevents=1&clearcards=1&eventlimit=1&clearlimits=1: EVENTS, a '
       + 'championship, MORE INFO; then GARAGE, UPGRADE a part',
