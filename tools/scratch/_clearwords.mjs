@@ -8,7 +8,9 @@ const part = process.argv[2] || 'both';
 const OUT = (process.env.PICS_DIR || 'tools/scratch/playtest') + '/';
 const TAG = process.env.TAG || 'run';
 mkdirSync(OUT, { recursive: true });
-const SIZES = [[390, 660], [390, 844], [844, 390]];
+const ALL_SIZES = [[390, 660], [390, 844], [844, 390]];
+const SIZES = process.env.SIZES ? ALL_SIZES.filter((size) => process.env.SIZES.split(',')
+  .includes(size.join('x'))) : ALL_SIZES;
 const levels = { engine: 2, body: 1, suspension: 2, drivetrain: 1, quality: 4 };
 const market = { seed: 4242, bought: [], saved: [] };
 const owned = ['hatch-rwd', 'wrz-awd'].map((carId, index) => ({ id: 'c' + index, carId,
@@ -26,7 +28,7 @@ const errors = [];
 let bad = 0;
 const say = (...parts) => console.log(...parts);
 const check = (name, ok, extra = '') => { say((ok ? 'ok   ' : 'FAIL ') + name, extra); if (!ok) bad++; };
-setTimeout(() => { say('TIMEOUT'); process.exit(2); }, 840000);
+setTimeout(() => { say('TIMEOUT'); process.exit(2); }, 1500000);
 
 const press = async (page, text, scope = '#menu button:visible') => {
   await page.locator(scope, { hasText: text }).first().evaluate((el) => el.click(), null,
@@ -70,29 +72,45 @@ async function openHome(browser, server, size) {
   return page;
 }
 
+/** Looks at this many adverts of the place (PASS steps on) and says where the button row is. */
+async function sweep(page, count, tag, name) {
+  let worst = { room: 1e9 };
+  for (let index = 0; index < count; index++) {
+    const look = await page.evaluate(() => {
+      const card = document.querySelector('#menu .fcard'), btns = document.querySelector('#menu .fbtns');
+      if (!card || !btns) return null;
+      const box = btns.getBoundingClientRect();
+      return { name: card.querySelector('.fname')?.innerText ?? '', chars: card.innerText.length,
+        room: innerHeight - box.bottom, top: box.top, bottom: box.bottom, height: innerHeight,
+        top0: card.querySelector('.ftop')?.getBoundingClientRect().height };
+    });
+    if (!look) break;
+    if (look.room < worst.room) {
+      worst = { ...look, index };
+      await page.screenshot({ path: `${OUT}${TAG}-worst-${name}-${tag}.png` });
+    }
+    await page.locator('#menu .fbtns button', { hasText: /^PASS/ }).first().evaluate((el) => el.click());
+    await page.waitForTimeout(700);
+  }
+  say('sweep', name, tag, 'worst button row:', JSON.stringify(worst));
+  check('buttons on screen without scrolling: ' + name + ' ' + tag, worst.room >= 0
+    && worst.top >= 0, 'room ' + worst.room);
+}
+
 /** The adverts: places, SAVED, SELL, and the Story garage. */
 async function adverts(page, tag) {
   const shot = (name) => page.screenshot({ path: `${OUT}${TAG}-${name}-${tag}.png` });
-  await shot('garage-home');
   await press(page, /^GARAGE/);
   await page.waitForTimeout(1500);
   await shot('garage');
   await press(page, /BACK/);
   await press(page, /BUY CARS/);
   for (const [place, name] of [[/DAVE KNOWS/, 'dave'], [/USED FJORDS/, 'fjord'],
-    [/PISSTONHEADS/, 'pistons']]) {
+    [/PISSTONHEADS/, 'pistons'], [/FLOGGER/, 'flogger']]) {
     await visit(page, place);
     await shot('advert-' + name);
     say(name, await words(page, '#menu .fcard'));
-    if (name === 'fjord') {
-      await press(page, /^SAVE$/);
-      await press(page, /^SAVED 1/);
-      await shot('saved-list');
-      await press(page, /£/, '#menu .fl button');
-      await shot('saved-advert');
-      await press(page, /◀ BACK/);
-      await press(page, /BACK TO THE ADVERTS|◀/);
-    }
+    await sweep(page, name === 'pistons' || name === 'flogger' ? 8 : name === 'dave' ? 4 : 2, tag, name);
     await press(page, /◀ PLACES/);
   }
   await press(page, /SELL YOUR CAR/);
@@ -138,6 +156,38 @@ async function tyres(page, tag) {
   say('shop top after FIT', await words(page, '.tpn.top'));
   say('on-car stacks after FIT', await page.evaluate(() => document.querySelectorAll('.whoncar')
     .length));
+  // BUY: a new set of all-season goes on the car, the line follows at 0% worn
+  const spot = await page.evaluate(async () => {
+    const cars = await import('/src/cars.ts');
+    const name = cars.tyreOf('all-season').name;
+    const button = [...document.querySelectorAll('.whstk')].find((el) =>
+      el.getAttribute('aria-label') === name);
+    button.scrollIntoView({ block: 'center' });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const rect = button.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  });
+  await page.touchscreen.tap(spot.x, spot.y);
+  await page.waitForTimeout(900);
+  await page.locator('.tpn.bot button.go').first().evaluate((el) => el.click());
+  await page.waitForTimeout(1200);
+  await shot('shop-after-buy');
+  const bought = await words(page, '.tpn.top');
+  say('shop top after BUY', bought);
+  check('the line follows BUY (ALL-SEASON, 0% WORN)', /ON YOUR CAR \S* ?ALL-SEASON · 0% WORN/.test(
+    bought.replace(/SPUM /, '')) || /ALL-SEASON · 0% WORN/.test(bought));
+  // changing car: the other car wears its own set
+  const carWordsBefore = await words(page, '.tpn.top');
+  await page.locator('.tpn button.car, .tpn button.carbtn').first().evaluate((el) => el.click());
+  await page.waitForTimeout(1500);
+  await shot('shop-after-car');
+  const carWordsAfter = await words(page, '.tpn.top');
+  say('shop top after car change', carWordsAfter);
+  check('the line follows the car change', carWordsAfter !== carWordsBefore
+    && /ON YOUR CAR/.test(carWordsAfter));
+  await pressLast(page);
+  await shot('rack-after-car');
+  say('rack top after car change', await words(page, '.tpn.top'));
 }
 
 try {
