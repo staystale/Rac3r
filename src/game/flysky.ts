@@ -70,3 +70,23 @@ export function blendSky(from: Sky, target: Sky, share: number): Sky {
       snow: mix(from.levels.snow, target.levels.snow), ice: mix(from.levels.ice, target.levels.ice),
       packed: mix(from.levels.packed, target.levels.packed) } };
 }
+
+/** The sky on a trip to the home: the sky left, the home's, and when it was last set. */
+export interface SkyTrip { from: Sky; to: Sky; setAt: number; isHome: boolean }
+
+// ms between two settings of the sky on the way (the clock moves the sky four times a second:
+// its light and the wet bands are not remade every frame)
+const SKY_STEP_MS = 250;
+
+/**
+ * Moves the sky a share of the way to the home's, at the clock's own pace; the home's once only.
+ * @param trip the sky of the trip
+ * @param share how far, 0..1
+ * @param now the time, ms
+ */
+export function moveSky(trip: SkyTrip, share: number, now: number): void {
+  if (trip.isHome || (share < 1 && now - trip.setAt < SKY_STEP_MS)) return;
+  trip.setAt = now;
+  trip.isHome = share >= 1;
+  applySky(blendSky(trip.from, trip.to, share));
+}

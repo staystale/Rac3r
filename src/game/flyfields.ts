@@ -19,7 +19,7 @@ import { BIOME_GONE_M, giveFrame, isCountryOn, joinedLand, landNow, linesFrom, m
 import { createFieldLayer } from './fieldlayer.ts';
 import { createFieldPath, VIEW_WIDE } from './fieldpath.ts';
 import { climbLeg, denseZone, shareAtZoom } from './flydense.ts';
-import { applySky, blendSky, homeSky, readSky } from './flysky.ts';
+import { applySky, homeSky, moveSky, readSky } from './flysky.ts';
 import { smooth, travelMetres, TRAVEL_STEPS, zoomBetween } from './flypath.ts';
 import { game, shared } from './state.ts';
 import type { Land, LandLine } from '../world/countryside.ts';
@@ -28,7 +28,7 @@ import type { StripSize } from '../render/flyview.ts';
 import type { FieldLayer } from './fieldlayer.ts';
 import type { FieldPath } from './fieldpath.ts';
 import type { DenseLeg, DenseLook } from './flydense.ts';
-import type { Sky } from './flysky.ts';
+import type { SkyTrip } from './flysky.ts';
 
 // strips past the one on the screen before the level is changed: at least so many, and so many s of
 // flight (a turned phone's strips are short); and those kept while the level is readied
@@ -144,7 +144,7 @@ interface Trip {
   tapMs: number;
   tapVeil: number;
   /** ?flysharp, the way to the home: the sky left and the home's (null: not moved) */
-  sky: { from: Sky; to: Sky } | null;
+  sky: SkyTrip | null;
   /** m along the trip the old look's strips reach; the land flown over is joined to the level's */
   oldReach: number;
   /** m along the trip where the two lands meet */
@@ -193,7 +193,7 @@ export function flyOutFields(plan: FieldsPlan, arrived: () => void): void {
     sideSlackM: Infinity, denseMb: 0, denseDraws: 0, denseMissed: 0, denseSkipped: 0,
     phase: 'ready' });
   const home = plan.way > 0 ? homeSky() : null;
-  if (home) trip.sky = { from: readSky(), to: home };
+  if (home) trip.sky = { from: readSky(), to: home, setAt: 0, isHome: false };
   renderer.flyPrep.begin(plan.climbViews(), false);
   addEventListener('resize', noteTurn);
   document.addEventListener('visibilitychange', noteHidden);
@@ -364,10 +364,9 @@ function step(now: number): void {
 function stepSky(one: Trip): void {
   // (after the level is changed the home's own weather goes on from the sky it was given)
   if (!one.sky || (one.isLeft && one.phase !== 'leaving')) return;
-  const { from, to } = one.sky;
   const end = one.isAimed ? coveredFrom(one, one.firstStrip) : Infinity;
   const metres = one.phase === 'ready' ? 0 : one.metres;
-  applySky(blendSky(from, to, smooth(Math.min(1, metres / end))));
+  moveSky(one.sky, smooth(Math.min(1, metres / end)), performance.now());
 }
 
 /** Writes where the camera is, for the tools. */
