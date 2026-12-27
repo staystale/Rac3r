@@ -191,7 +191,9 @@ export interface Game {
   openTrack?: boolean;   // ?opentrack: the HUD shows no place and no lap count of a race
   // the race licence test's cones: knocked this lap, and allowed (missions/ardscones.ts)
   coneTally?: { hits: number; allowed: number };
-  flow: RaceFlow | HwFlow | null; flowShown?: boolean; flowReported?: boolean; flowDoneAt?: number;
+  flow: RaceFlow | HwFlow | null; flowShown?: boolean;
+  calm?: boolean;   // a quiet moment over the race (the trophy card): no HUD, no touch controls
+  flowReported?: boolean; flowDoneAt?: number;
   start: GameStart;
   race: RxRace; stage: StageTimer; lap: LapState;
   audio: ReturnType<typeof createAudio>;

@@ -22,6 +22,8 @@ import { sfx } from './audiosfx.ts';
 import { MISSION_RULES } from './missions/cards.ts';
 import { TANDEM_RULES } from './guidetandem.ts';
 import { drawExaminer } from './guideexaminer.ts';
+import { layGoal } from './guidegoal.ts';
+import type { GoalView } from './guidegoal.ts';
 import { MENU_COL } from './menu/palette.ts';
 import {
   STYLED_BODY_FONT, STYLED_LINE_PX, STYLED_TITLE_PX, bodyStyled, buttonsStyled, dimStyled,
@@ -42,6 +44,7 @@ export interface GuideCard {
   title: string; touch?: string; pc?: string;
   text?: (scene: GuideScene) => string;
   target: ((scene: GuideScene) => Rect | null) | null;
+  goal?: () => GoalView | null;   // (a goal card: laid out by guidegoal.ts)
 }
 /** The guide's state: the deck shown, the card, and the geometry drawn last frame. */
 interface GuideState {
@@ -449,15 +452,18 @@ function edgePoint(rect: Rect, target: { x: number; y: number }) {
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   const out = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    const trial = line ? line + ' ' + word : word;
-    if (line && ctx.measureText(trial).width > maxW) {
-      out.push(line);
-      line = word;
-    } else line = trial;
+  // (a new line in the text starts a new line on the card)
+  for (const paragraph of text.split('\n')) {
+    let line = '';
+    for (const word of paragraph.split(' ')) {
+      const trial = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(trial).width > maxW) {
+        out.push(line);
+        line = word;
+      } else line = trial;
+    }
+    if (line) out.push(line);
   }
-  if (line) out.push(line);
   return out;
 }
 
@@ -616,7 +622,7 @@ function drawGuideArrow(ctx: CanvasRenderingContext2D, box: Rect, target: Rect |
  */
 function drawGuideCardBody(ctx: CanvasRenderingContext2D, card: GuideCard, box: Rect,
   lines: string[], pad: number) {
-  bodyStyled(ctx, card.title, box, lines, pad);
+  bodyStyled(ctx, card.goal ? '' : card.title, box, lines, pad);
 }
 
 /**
@@ -652,6 +658,7 @@ function drawGuideButtons(ctx: CanvasRenderingContext2D, state: GuideState, box:
 function drawGuideDots(ctx: CanvasRenderingContext2D, state: GuideState, box: Rect,
   skipB: Rect | null, pad: number, btnY: number, btnH: number) {
   const { deck, idx } = state;
+  if (deck.length < 2) return;   // (one card: nothing to count)
   const dotsW = skipB!.x - box.x - pad - 6;
   const step = Math.min(11, dotsW / deck.length);
   for (let i = 0; i < deck.length; i++) {
@@ -688,17 +695,20 @@ function drawGuide(state: GuideState, ctx: CanvasRenderingContext2D, game: Guide
   dimGuideScreen(ctx, target, viewW, viewH, state.pulse);
 
   // ---- the card: size it, then place it clear of the target
-  const cardW = Math.min(300, viewW - MARGIN * 2), pad = 12;
+  const pad = 12, view = card.goal?.();
+  const cardW = Math.min(300, viewW - MARGIN * 2);
+  const goal = view && layGoal(ctx, view, cardW - pad * 2, wrap);
   const lineH = STYLED_LINE_PX;
-  const titleH = STYLED_TITLE_PX;
+  const titleH = goal ? -6 : STYLED_TITLE_PX;   // (a goal card's headline is its own)
   ctx.font = STYLED_BODY_FONT;
-  const lines = wrap(ctx, text || '', cardW - pad * 2);
+  const lines = goal ? [] : wrap(ctx, text || '', cardW - pad * 2);
   const btnH = 36;
-  const cardH = pad + titleH + 6 + lines.length * lineH + 10 + btnH + pad;
+  const cardH = pad + titleH + 6 + (goal?.bodyH ?? lines.length * lineH) + 10 + btnH + pad;
   const box = placeGuideBox(target, cardW, cardH, viewW, viewH);
 
   drawGuideArrow(ctx, box, target);
   drawGuideCardBody(ctx, card, box, lines, pad);
+  goal?.paint(ctx, box.x + pad, box.y + pad + titleH + 6);
   // buttons: NEXT (or DONE) on the right, SKIP left of it, dots on the left
   const { nextB, skipB, lastCard, btnY } = drawGuideButtons(ctx, state, box, pad, btnH);
   drawGuideDots(ctx, state, box, skipB, pad, btnY, btnH);

@@ -418,10 +418,13 @@ export const TEST_LIST: TestEntry[] = [
     where: 'The ardstest link + &instructor=1: any of the three ARDS laps',
     try: 'An INSTRUCTOR box (the same box as the teacher) gives short advice: slow down for a '
       + 'corner, brake earlier / later, keep the pace up, back on the throttle, gentle on the '
-      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth", and the retry line '
-      + 'after a failed lap. Gone after a read.',
+      + 'throttle, ease back on, pass a slower car, a rare "nice and smooth". Fail a lap: he '
+      + 'names the rule at once, and the sheet shows the same words. He is relaxed and dry: the '
+      + 'advice first, then the joke. Fail a driving lesson or the test too: the teacher and the '
+      + 'examiner now say why.',
     wrong: 'Two boxes at once, one covering the car or the road ahead, advice every few seconds, '
-      + 'a cue that does not match what you did, the lap judged differently with it on.' },
+      + 'a cue that does not match what you did, the lap judged differently with it on, a joke '
+      + 'that hides the advice or grates, the same joke twice running.' },
   { id: 'morecircuits', added: '2026-12-26', name: 'More circuit championships, upgrade limit',
     where: 'Story link + &storyevents=1&morecircuits=1&eventlimit=1&ards=1: EVENTS, CIRCUITS',
     try: 'Ten new championships (rep 20-300), five greyed ones up the ladder (300-800: '
@@ -444,7 +447,10 @@ export const TEST_LIST: TestEntry[] = [
       + 'follow for a whole race, a rival that drives into you.' },
   { id: 'advlessons2', added: '2026-12-26', name: 'The advanced lessons, rebuilt (?advlessons2=1)',
     where: 'Story link + &advlicence=1&advlessons2=1: EVENTS > LICENCES > ADVANCED LICENCE',
-    try: 'Each lesson tells you first, in steps, what to do and how the car should END UP, then '
+    try: 'Get a lesson HALF right on purpose (brake well but do not steer round the cone; slide '
+      + 'for 2 seconds; pull but no gas): the instructor says what was right and the one next '
+      + 'thing, and the sheet names the rule with its figure. Fail the same way twice: other '
+      + 'words. Each lesson tells you first, in steps, how the car should END UP, then '
       + 'the teacher coaches by what the car does. 1 SKID CONTROL: 40 mph, brake AFTER the white '
       + 'line, round the cone, stop short of the barrier, then catch two slides. 2 HANDBRAKE '
       + 'TURNS: in through the gate, spin, out the same gate, left then right, against the '

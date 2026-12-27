@@ -342,7 +342,7 @@ export function renderFrame(frame: Frame) {
   const drawT0 = performance.now();
   try {
     shared.renderer.frame(game as unknown as RenderGame, frame.wallDt, frame.now / 1000);
-    if (shared.mode !== 'menu' && !shared.settings.skipLayers.has('hud')) {
+    if (shared.mode !== 'menu' && !game.calm && !shared.settings.skipLayers.has('hud')) {
       const hudT0 = statNow();
       shared.hud.draw(shared.renderer.ctx, game as unknown as HudGame, shared.renderer.W,
         shared.renderer.H,
