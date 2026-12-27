@@ -5,7 +5,8 @@
 //   node tools/scratch/n28-ardsroom.mjs [LEVELS] [DRIVERS=s3,s3t,s3r,s1,s1r] [SEEDS=8] ; env CONC, MAX_MIN
 // (every frame is 1/60 s of the fake clock, so the PC's frame rate cannot matter; "t" = steered ten
 // times a second only, as on a page that draws 10 frames a second)
-// "-c44": the lent car's centre of gravity at 0.44 m; "-u5": its SUSPENSION at 5 (measuring only).
+// "-c44": the lent car's centre of gravity at 0.44 m; "-u5": its SUSPENSION at 5; "-g": it
+// never lifts by grip alone, as a tall-vehicles-only rule would have it (measuring only). "s3x": no traffic.
 // TRY lines: how each ended, and at a touch the two cars over the last second. SPOT lines: the
 // traffic's speed and place across the road at the Brands corner of the 12-27 drives.
 import { startServer, launchBrowser } from '../lib/browser.mjs';
@@ -32,14 +33,14 @@ async function runTry({ leg, who, seed }) {
         openTrack: true, aiCars: 'class', diff: 1, aiTune: openTuneOf(1), aiUp: { steps: one.trafficSteps, ahead: 0, inClass: true } });
     }, { ...leg, levels: { ...leg.levels, suspension: +(/-u(\d)/.exec(who)?.[1] ?? leg.levels.suspension) } });
     await page.waitForTimeout(SETTLE_MS);
-    return await page.evaluate(async ([skill, hasRoom, isTen, persona, target, withJolts, cg]) => {
+    return await page.evaluate(async ([skill, hasRoom, isTen, persona, target, withJolts, cg, isTallOnly, isClear]) => {
       const game = window.__game, eng = await import('/src/missions/engine.ts');
       const { createAIDriver } = await import('/src/ai/circuit.ts');
       const { aiTraits } = await import('/src/ai/traits.ts');
       const { branchesOf, looseBandOf, racingLine, nearestIdx } = await import('/src/ai/line.ts');
       const { onTrack, querySubtrack } = await import('/src/lab.ts');
       const level = game.level, sub = level.subtrack, total = sub.totalDist, pits = level.pits, you = game.car;
-      const driver = (cg && (you.spec = { ...you.spec, cg }), createAIDriver)(level, aiTraits(skill, 0, 6, persona));
+      const driver = (isClear && (game.ai.length = 0), isTallOnly && (you.spec = { ...you.spec, tipGive: -2 }), cg && (you.spec = { ...you.spec, cg }), createAIDriver)(level, aiTraits(skill, 0, 6, persona));
       const branch = pits && branchesOf(level, racingLine(level, looseBandOf(level, driver.traits.skill))).pit;
       if (branch) {
         you._pitPick = pits.boxes.length - 1;
@@ -141,7 +142,7 @@ async function runTry({ leg, who, seed }) {
       }
       tip.over90 = +tip.over90.toFixed(1);
       return { tip, end: end ?? { how: 'never ended', hasRun }, laps, passed, passedBy, held: +held.toFixed(1), simS: Math.round(frame / 60), field: game.ai.length, spot };
-    }, [+who[1], /^s\dr/.test(who), /^s\dt/.test(who), seed, leg.targetS, !!process.env.JOLTS, +(/-c(\d\d)/.exec(who)?.[1] ?? 0) / 100]);
+    }, [+who[1], /^s\dr/.test(who), /^s\dt/.test(who), seed, leg.targetS, !!process.env.JOLTS, +(/-c(\d\d)/.exec(who)?.[1] ?? 0) / 100, who.endsWith('-g'), /^s\dx/.test(who)]);
   } finally { await page.context().close(); }
 }
 let next = 0;
