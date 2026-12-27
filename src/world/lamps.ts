@@ -21,10 +21,6 @@ const STREET_POOL_M = 15;
 const STREET_POST_M = 0.36;
 // a floodlight pylon: its pool radius, its concrete base and its height, m
 const FLOOD_POOL_M = 34, FLOOD_BASE_M = 1.6, FLOOD_HEIGHT_M = 18;
-// a level's pylon that sets a long len (its prop width, 40 m or more) is a wide floodlight: its
-// pool is that wide across (a few wide pools light a stadium evenly where many 34 m ones leave
-// dark gaps; ?grassovals Shale Night)
-const WIDE_FLOOD_M = 40;
 // a damaged lamp's flicker: the chance a frame it dips, per unit of flicker, and how far
 const FLICKER_DIP_CHANCE = 0.3, FLICKER_DIP = 0.2;
 // SETTLING (owner: a knocked light flickers, then by chance recovers or dies): it settles
@@ -117,8 +113,7 @@ function makeLamp(prop: Prop, kind: Lamp['kind'], ownDraw = false): Lamp {
     // pylon itself
     armM: kind === 'street' ? STREET_ARM_M : 0,
     twin: kind === 'street' && !!prop.twin, twinX: prop.x, twinY: prop.y,
-    poolM: kind === 'street' ? STREET_POOL_M
-      : (prop.w || 0) >= WIDE_FLOOD_M ? prop.w! / 2 : FLOOD_POOL_M, level: 1, shown: 1, flicker: 0,
+    poolM: kind === 'street' ? STREET_POOL_M : FLOOD_POOL_M, level: 1, shown: 1, flicker: 0,
     settleAt: 0,
     leanX: 0, leanY: 0, down: false, fallX: 1, fallY: 0, solidity: 1, mangle: 0,
     touching: null, prop: kind === 'flood' ? prop : null, ownDraw,
