@@ -78,6 +78,7 @@ for (const [vw, vh] of SIZES) {
       const st = await import('/src/game/state.ts'), game = window.__game, car = game.car, v = st.shared.renderer.debugView();
       const rects = st.shared.hud.keepout(game, v.w, v.h).map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h }));
       const sx = (wx) => v.w / 2 + (wx - v.x) * v.ppm, sy = (wy) => v.h / 2 + (wy - v.y) * v.ppm;
+      st.shared.paused = true;   // (the run held while the still is taken: the car does not go on)
       const nose = sy(car.y + car.spec.len / 2), carX = sx(car.x), mph = Math.hypot(car.vx, car.vy) / 0.44704;
       const blocking = rects.filter((r) => r.y > nose - 2 && r.x < carX + 14 && r.x + r.w > carX - 14).map((r) => r.y);
       const edge = Math.min(v.h, ...blocking);
@@ -89,6 +90,7 @@ for (const [vw, vh] of SIZES) {
     });
     console.log(vw + 'x' + vh, label, JSON.stringify(info));
     await page.screenshot({ path: OUT + 'moving-' + vw + 'x' + vh + '-' + label + '.png', timeout: 200000 });
+    await page.evaluate(async () => { (await import('/src/game/state.ts')).shared.paused = false; });
   }
 }
 console.log('page errors:', errors.length);
