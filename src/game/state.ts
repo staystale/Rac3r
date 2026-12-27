@@ -104,7 +104,7 @@ export interface LaunchOpts {
   aiTune?: AiTune | null;   // the AI DRIVERS dials (ai/tune.ts)
   aiUp?: AiUp;   // the field's upgrades (game/aiupgrades.ts)
   aiFront?: AiFront;   // ?frontrunners: the field's front runners (story/frontrunners.ts)
-  aiTypes?: (RivalLook | null)[];   // ?rivallooks: how good each driver of an event is (null: by skill)
+  aiTypes?: (RivalLook | null)[];   // ?rivallooks: how good each event driver is (null: by skill)
   aiPool?: string[]; dealSeed?: number;   // a Story championship round's field (shared.aiPool)
   gridSlot?: number;   // a Story stage event: your start slot, 0 = first (else it is drawn)
   testDrive?: boolean;   // ?flogger: a used car's test drive: nothing from the run is kept

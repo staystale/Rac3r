@@ -61,8 +61,8 @@ export function climbDials(diff: number, along: number): AiTune {
  * @returns 0 (the floor) .. 1 (the chosen difficulty) .. 2 (the next one)
  */
 export function climbOfSkill(diff: number, skill: number): number {
-  const at = Math.max(0, Math.min(4, diff | 0)), floor = FLOOR_SKILL + FLOOR_SKILL_STEP * at;
-  const ceiling = tuneOf(at).skill, next = tuneOf(Math.min(4, at + 1)).skill;
+  const row = Math.max(0, Math.min(4, diff | 0)), floor = FLOOR_SKILL + FLOOR_SKILL_STEP * row;
+  const ceiling = tuneOf(row).skill, next = tuneOf(Math.min(4, row + 1)).skill;
   if (skill <= ceiling) return Math.max(0, (skill - floor) / Math.max(1e-6, ceiling - floor));
   return next > ceiling ? Math.min(2, 1 + (skill - ceiling) / (next - ceiling)) : 1;
 }
