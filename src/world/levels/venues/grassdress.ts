@@ -44,8 +44,9 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   // the floodlight pylons round the bowl, 34 m apart (a pool is 34 m; a pylon prop is a lit lamp)
   const out: Landmark[] = sharesOf(0.02, 0.02 + 13 / 14, 14)
     .map((share) => beside(loop, share, 12.5, { kind: 'pylon', size: 2 }));
-  // and on the infield's grass, so the middle of the pitch is in a pool too (a pool is 34 m)
-  for (const [x, y] of [[-30, -30], [0, -30], [30, -30], [-30, 30], [0, 30], [30, 30], [62, 0]])
+  // and on the infield's grass 26 m in from the line (clear of the edge's Armco, which stands
+  // before any solid within 14 m of its rim), so the pitch is in a pool too
+  for (const [x, y] of [[-30, -26], [0, -26], [30, -26], [-30, 26], [0, 26], [30, 26]])
     out.push({ at: [x, y], kind: 'pylon', size: 2 });
   // the pits: a row of pop-up tents in team colours, the transporters behind them
   const tents = ['#c8302c', '#2b56b5', '#e8e6e0', '#d6a21e', '#2f9d57', '#e06a1a'];
@@ -54,10 +55,10 @@ export function speedwayProps(loop: Point[]): Landmark[] {
   out.push({ at: [-65, -12], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#c8302c' });
   out.push({ at: [-65, 14], kind: 'truck', size: 2.5, len: 14, rot: 1.5708, col: '#2b56b5' });
   // the track team's grader and the catering
-  out.push({ at: [50, -30], kind: 'grader', size: 2.5, len: 8.4, rot: 2.7 });
-  out.push({ at: [-50, 31], kind: 'cabin', size: 2.3, len: 5, rot: 0.1, col: '#eceae4', seed: 1 });
-  out.push({ at: [-44, 31], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
-  out.push({ at: [-42, 31], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
+  out.push({ at: [50, -20], kind: 'grader', size: 2.5, len: 8.4, rot: 2.7 });
+  out.push({ at: [-48, 22], kind: 'cabin', size: 2.3, len: 5, rot: 0.1, col: '#eceae4', seed: 1 });
+  out.push({ at: [-42, 22], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
+  out.push({ at: [-40, 22], kind: 'cabin', size: 1.3, len: 1.3, rot: 0, col: '#3b82f6' });
   // fans along the pits' fence
   for (const share of sharesOf(0.52, 0.57, 3))
     out.push(beside(loop, share, 11.2, { kind: 'crowd', size: 3, len: 9,

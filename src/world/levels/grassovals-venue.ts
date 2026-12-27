@@ -61,7 +61,7 @@ export const SPEEDWAY_SPEC: VenueSpec = {
   boards: speedwayBoards(SPEEDWAY_LOOP),
   landmarks: [...WOBBLY_FLAGS, ...speedwayProps(SPEEDWAY_LOOP)],
   litter: speedwayLitter(),
-  parked: [{ at: [44, 24], rot: 0.4, car: 'tractor' }],
+  parked: [{ at: [44, 18], rot: 0.4, car: 'tractor' }],
   seed: 1929,
   runoffM: 3,
   trees: 0,
