@@ -1,27 +1,28 @@
 // n28-dealdiff.mjs - WHICH EVENTS ?fieldblend CHANGES, on the real page: every round of every event
 // started by its card (menu/eventcard.ts startRound), the launch it asks for and the field the grid
-// then deals (game/grid.ts dealFieldAgain, makeRacer: each car, its build, tyre, look and its
-// driver's traits), with the link's switches and ?inclass, without and with ?fieldblend.
+// then deals (game/grid.ts dealFieldAgain: each car, its build, number, name and look, and its
+// driver's traits; the first round of each event also as makeRacer builds it, tyre and all), with the link's switches and ?inclass, without and with ?fieldblend.
 //   node tools/scratch/n28-dealdiff.mjs [SEASONS=3]
 import { startServer, launchBrowser, gotoGame } from '../lib/browser.mjs';
 import { LINK_NAMES } from './n28-link.mjs';
 const seasons = +(process.argv[2] || 3), server = await startServer(), browser = await launchBrowser({ args: ['--mute-audio'] });
 const NAMES = [...LINK_NAMES, 'inclass', 'rivallooks'];
-async function dealAll(more) {
+const PAGES = 4, T0 = Date.now();
+/** One quarter of the events, dealt on a page of its own. */
+async function dealSome(more, part) {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(), errors = [];
   page.on('pageerror', (err) => errors.push(String(err)));
   await gotoGame(page, `${server.url}/?touch=1&guide=0&menu=0&rules=0&loadscreen=0&level=knobhill&ai=0${[...NAMES, ...more].map((name) => '&' + name + '=1').join('')}&skip=car`, 'window.__game');
-  const rows = await page.evaluate(async (count) => {
+  const rows = await page.evaluate(async ([count, at, parts]) => {
     const card = await import('/src/menu/eventcard.ts'), note = await import('/src/menu/storyevents.ts'), { storyStore } = await import('/src/story/store.ts');
     const { newSave } = await import('/src/story/save.ts'), { EVENTS, fitsEvent } = await import('/src/story/events.ts'), { shared, game } = await import('/src/game/state.ts');
-    const grid = await import('/src/game/grid.ts'), { frontLevelsFor } = await import('/src/game/aiupgrades.ts'), { stockLevels } = await import('/src/carlevels.ts');
+    const grid = await import('/src/game/grid.ts'), { frontLevelsFor } = await import('/src/game/aiupgrades.ts'), { stockLevels } = await import('/src/carlevels.ts'), { aiTraits } = await import('/src/ai/traits.ts');
     const { FIX } = await import('/src/core/fixes.ts');
     const store = storyStore(), out = [], plain = game.car.spec;
     store.save = newSave('realish');
     const mine = { id: 'c1', carId: 'coarsa-c', condition: 'good', levels: stockLevels('coarsa-c') };
     store.save.owned.push(mine); store.save.pick = 'coarsa-c'; store.save.money = 1e6;
-    for (const event of EVENTS) {
-      if (!event.rivals || event.coming || !event.venues.length) continue;
+    for (const event of EVENTS.filter((each) => each.rivals && !each.coming && each.venues.length).filter((unused, ix) => ix % parts === at)) {
       const deals = [], words = [note.eventNoteOf(event, 5000)];
       let rivals = 0, over = 0;
       for (const dealt of [event.rep, event.rep + 300]) for (let season = 1; season <= count; season++) for (let round = 0; round < event.venues.length; round++) {
@@ -36,19 +37,27 @@ async function dealAll(more) {
         game.car.spec = plain;
         const deal = grid.dealFieldAgain(event.rivals, opts.dealSeed), field = [];
         for (let i = 0; i < event.rivals; i++) {
-          const { car, drv } = grid.makeRacer(deal, i), levels = (opts.aiFront && frontLevelsFor(opts.aiFront, deal.ids[i], opts.dealSeed, i)) || stockLevels(deal.ids[i]);
+          const levels = (opts.aiFront && frontLevelsFor(opts.aiFront, deal.ids[i], opts.dealSeed, i)) || stockLevels(deal.ids[i]);
           rivals++;
           if (event.bands.length && !event.roadCars && levels && !fitsEvent(event, deal.ids[i], levels)) over++;
-          field.push([deal.dealt[i], car.num, car.name ?? car._name, car.spec, car.mods, car.fuel, drv.traits]);
+          field.push([deal.dealt[i], levels, aiTraits(opts.diff, i, event.rivals, opts.dealSeed, opts.aiTune)]);
+          if (dealt === event.rep && season === 1 && round === 0) { const { car, drv } = grid.makeRacer(deal, i); field.push([car.num, car.spec, car.mods, car.fuel, drv.traits]); }
         }
-        deals.push(JSON.stringify([venue, opts, deal.nums, deal.driverNames, field]));
+        deals.push(JSON.stringify([venue, opts, deal.nums, deal.driverNames, deal.looks, deal.liveries, field]));
       }
       const bytes = new TextEncoder().encode(deals.join('\n')), hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 8).map((byte) => byte.toString(16).padStart(2, '0')).join('');
       out.push({ id: event.id, rounds: deals.length, rivals, over, hash, chars: deals.join('').length, words: words[0] });
     }
     return { out, isOn: [FIX.inclass, FIX.fieldblend, FIX.frontrunners, FIX.rivalmix2, FIX.rivallooks] };
-  }, seasons);
+  }, [seasons, part, PAGES]);
+  await page.context().close();
   return { ...rows, errors };
+}
+/** Every event, four pages at a time. */
+async function dealAll(more) {
+  const parts = await Promise.all(Array.from({ length: PAGES }, (unused, part) => dealSome(more, part)));
+  console.log('dealt', more.join() || 'without', Math.round((Date.now() - T0) / 1000), 's');
+  return { out: parts.flatMap((each) => each.out), isOn: parts[0].isOn, errors: parts.flatMap((each) => each.errors) };
 }
 const before = await dealAll([]), again = await dealAll([]), after = await dealAll(['fieldblend']);
 console.log('switches inclass, fieldblend, frontrunners, rivalmix2, rivallooks: without', before.isOn.join(), 'with', after.isOn.join());
