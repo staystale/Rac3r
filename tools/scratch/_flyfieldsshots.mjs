@@ -154,7 +154,8 @@ function arm() {
     if (phase) kept.rows.push([now, phase, stats.metres, stats.y, renderer.drawnZoom,
       stats.isCovered ? 1 : 0, +sky.rain.toFixed(3), +sky.snow.toFixed(3),
       +sky.wetness.toFixed(3), +dark.darkness.toFixed(3), window.__game.level.id,
-      renderer.shadeStats.chunks, +renderer.shadeStats.ms.toFixed(1)]);
+      renderer.shadeStats.chunks, +renderer.shadeStats.ms.toFixed(1),
+      renderer.gpuCounts.uploads, renderer.groundRenders]);
     requestAnimationFrame(watch);
   };
   requestAnimationFrame(watch);
