@@ -54,7 +54,7 @@ try {
   const pick = (list, share) => list[Math.floor(share * (list.length - 1))].toFixed(1);
   const work = sorted(result.work), gap = sorted(result.times);
   console.log(`FRAME ${level} hour ${hourArg ?? 'level'} ${viewW}x${viewH} x${rate} ai ${result.ai} lamps ${lampCount} ${process.env.QUERY || ''}: ` +
-    `work ms median ${pick(work, 0.5)} p95 ${pick(work, 0.95)} worst ${pick(work, 1)} | ` +
+    `work ms p25 ${pick(work, 0.25)} median ${pick(work, 0.5)} p95 ${pick(work, 0.95)} worst ${pick(work, 1)} | ` +
     `frame gap median ${pick(gap, 0.5)} p95 ${pick(gap, 0.95)}`);
 } finally {
   await browser?.close();
