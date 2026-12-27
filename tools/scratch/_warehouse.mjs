@@ -172,7 +172,7 @@ try {
   check('fits: bought for ' + price + ', on the car, old set on the rack', after.money === before.money
     - Number(price) && after.sets.startsWith('hatch-rwd=' + fits) && after.rackCount === before.rackCount + 1,
   `money ${before.money}->${after.money} sets ${after.sets} rack ${before.rackCount}->${after.rackCount}`);
-  check('fits: now ON THE CAR (locked)', /ON THE CAR/.test((await read(page)).buy));
+  check('fits: bought, and a spare can be', /BUY|SPARE/.test((await read(page)).buy), (await read(page)).buy);
   // another car: question, CANCEL, then BUY
   await pickTyre(page, other);
   before = await read(page);

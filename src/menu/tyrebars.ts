@@ -102,7 +102,8 @@ function nameHtml(model: TopModel): string {
   const uses = forWordsOf(tyre.id);
   const worn = model.mode === 'used'
     ? ' · ' + Math.round(meanOf(entry.wear) * 100) + '% WORN' : '';
-  const sold = model.isSold ? ' <span class="dn">· SOLD</span>' : '';
+  // (landscape: the button says SOLD, and here it would take a line of its own)
+  const sold = model.isSold && model.isTall ? ' <span class="dn">· SOLD</span>' : '';
   const noFit = model.fits ? '' : ' <span class="dn">· NO FIT</span>';
   const tone = model.fitNote?.isBad ? 'dn' : model.fitNote?.isGood ? 'up' : 'eq';
   const note = model.fitNote ? `<div class="s ${tone}">${model.fitNote.words}</div>` : '';
