@@ -294,7 +294,7 @@ export function showTyreScreen(menu: Menu, options: TyreScreenOptions): void {
     screen.middle?.end();
     removeEventListener('resize', turned);
     showWarehouse(menu, { carId: screen.carId, showUsed,
-      back: () => showTyreScreen(menu, options) });
+      back: (carId) => showTyreScreen(menu, { ...options, carId }) });
   };
   const calls = makeCalls(screen, leave, toShop);
   addEventListener('resize', turned);

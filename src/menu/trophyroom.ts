@@ -77,6 +77,10 @@ function addTrophy(stage: HTMLElement, spot: { event: StoryEvent; slot: Slot; sa
     + `height:${PLAQUE_ROWS * SCALE}px;display:flex;align-items:center;justify-content:center;`
     + 'font-family:R3Small,monospace;font-size:11px;line-height:11px;text-transform:none;'
     + `text-align:center;overflow:hidden;color:${look.plaque.ink};cursor:pointer`;
+  // (a long name in smaller letters, so all of it is on the plaque)
+  for (let size = 10; size >= 8 && plaque.scrollHeight > plaque.clientHeight; size--) {
+    plaque.style.fontSize = `${size}px`;
+  }
   plaque.addEventListener('click', open);
 }
 
@@ -141,8 +145,8 @@ function addTitle(stage: HTMLElement, look: ReturnType<typeof lookOfHome>): void
 export function showTrophyRoom(menu: Menu, back: () => void): void {
   const holder = addPane(menu, true), look = lookOfHome(roomHomeId());
   holder.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;margin:0;padding:0;'
-    + 'width:auto;max-width:none;border:0;box-shadow:none;background:#000;overflow-x:hidden;'
-    + 'overflow-y:auto;-webkit-overflow-scrolling:touch';
+    + 'width:auto;max-width:none;max-height:none;border:0;gap:0;box-shadow:none;'
+    + 'background:#000;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch';
   const save = storyStore().save ?? undefined, events = trophyEvents();
   const picture = layoutRoom(look.id, { widthPx: window.innerWidth, heightPx: window.innerHeight,
     scale: SCALE }, { count: events.length, tickets: ticketsHeld() });
