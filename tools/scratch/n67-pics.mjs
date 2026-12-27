@@ -40,40 +40,6 @@ async function closeCards() {
     if (now.next) await page.touchscreen.tap(now.next.x, now.next.y);
   }
 }
-for (const id of ONLY) {
-  let index = 0;
-  // (each point on a fresh launch: a car put past the cones would fail the test and its sheet would cover the next picture)
-  for (const [x, y, heading, zoom, vw, vh] of ROUTES[id]) {
-    const missionId = id.replace(/(path|zone)$/, '');
-    await page.evaluate(async (missionId) => {
-      const eng = await import('/src/missions/engine.ts'), adv = await import('/src/missions/advancedata.ts'), flow = await import('/src/game/menuflow.ts');
-      const mission = eng.missionById(missionId), lesson = adv.ADV_LAUNCH[missionId];
-      const root = document.getElementById('menu'); root.className = 'gone'; root.innerHTML = '';
-      flow.launch(mission.levelId, mission.car, lesson
-        ? { mission: missionId, testDrive: true, time: lesson.time, weather: lesson.weather, learners: 0, ...(adv.LENT_BUILD[missionId] || {}) }
-        : { mission: missionId });
-    }, missionId);
-    await page.waitForFunction(async () => (await import('/src/game/state.ts')).shared.mode === 'session', null, { timeout: 300000 });
-    await closeCards();
-    if (missionId === 'adv4') await page.touchscreen.tap(93, 814);   // (lights on: the night lap fails without them in 5 s)
-    if (index > 0 || /(path|zone)$/.test(id)) {
-      await page.evaluate(async ([px, py, ph]) => {
-        const { reset } = await import('/src/vehicle.ts'), st = await import('/src/game/state.ts');
-        reset(window.__game.car, px, py, ph);
-        if (st.shared.renderer && st.shared.renderer.snap) st.shared.renderer.snap(window.__game.car);
-      }, [x, y, heading]);
-    }
-    await page.evaluate(async (zoomTo) => (await import('/src/game/state.ts')).shared.renderer.debugZoom(zoomTo || null), zoom || 0);
-    if (vw) await page.setViewportSize({ width: vw, height: vh });
-    await page.waitForTimeout(vw ? 1200 : 450);
-    await page.screenshot({ path: `${OUT}${id}-${index}-${TAG}.png`, timeout: 200000 });
-    if (vw) await page.setViewportSize(UP);
-    index++;
-  }
-  console.log('pics', id, ROUTES[id].length);
-}
-console.log('page errors:', errors.length);
-await browser.close(); server.stop(); process.exit(0);
 const H = Math.PI / 2, W = Math.PI;
 const PHONE = [390, 844], WIDE = [844, 390];
 // [lesson, kind (card | play | plan), name, x, y, heading, ppm (plan), size]
