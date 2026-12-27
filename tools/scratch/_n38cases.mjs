@@ -234,9 +234,13 @@ let total = 0;
  * Checks the screen and takes its picture.
  * @param {string} name the picture's name
  */
-async function record(name) {
+async function record(name, isScrolled = false) {
   const found = await problems();
   total += found.length;
+  if (isScrolled) {
+    await page.evaluate(() => { document.querySelector('#menu .pane').scrollTop = 99999; });
+    await page.waitForTimeout(300);
+  }
   await page.screenshot({ path: OUT + '/' + name + '.png' });
   console.log(name, found.length ? 'PROBLEMS ' + [...new Set(found)].join(' | ') : 'ok');
 }
@@ -281,9 +285,7 @@ for (const item of CASES) {
     await record(TAG + '-' + item.tag + '-' + label);
     if (item.between) continue;
     await tap(/MORE INFO/, 900);
-    await page.evaluate(() => { document.querySelector('#menu .pane').scrollTop = 99999; });
-    await page.waitForTimeout(300);
-    await record(TAG + '-' + item.tag + '-more-' + label);
+    await record(TAG + '-' + item.tag + '-more-' + label, true);
   }
 }
 if (process.env.TYRETEST) await tyreTest();
