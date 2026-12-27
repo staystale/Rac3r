@@ -21,7 +21,7 @@ async function one({ nth, set }) {
     const { bandKeyOf } = await import('/src/story/eventladder.ts'), { startSlotByRep } = await import('/src/story/gridplace.ts');
     const key = 1000 + arg.nth * 7, diff = 2, tune = rampTune(diff, arg.rep, key), raced = racingClassOf(arg.id, arg.levels), mates = classMates(arg.id, arg.levels);
     const graded = arg.set === 'today' ? null : blendStreet({ key, rivals: arg.rivals, rampRep: arg.rep, tune }, diff, mates, bandKeyOf(raced));
-    window.__game.launch('highway', arg.id, { ai: arg.rivals, diff, aiCars: 'class', aiTune: graded?.tune ?? tune, ...(graded ? { aiFront: graded.front } : {}), road: 'motorway', scenery: 'countryside', traffic: 0.4, litter: 0.2, finish: 'km' + arg.km,
+    window.__game.launch('highway', arg.id, { ai: arg.rivals, diff, aiCars: 'class', aiTune: graded?.tune ?? tune, ...(graded ? { aiFront: graded.front, aiPool: graded.front.pool } : {}), road: 'motorway', scenery: 'countryside', traffic: 0.4, litter: 0.2, finish: 'km' + arg.km,
       levels: arg.levels, dealSeed: key, gridSlot: startSlotByRep('street', arg.rep, arg.rivals, key) });
     return bandKeyOf(raced);
   }, { id, levels: { engine, body, suspension, drivetrain, quality }, rep: +rep, rivals: +rivals, km: +km, nth, set });

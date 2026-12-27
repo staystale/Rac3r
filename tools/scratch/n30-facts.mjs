@@ -24,7 +24,7 @@ const { uniqueModels } = await import('../../src/game/gridlook.ts');
 const { dealSeedOf, gridSlotOf } = await import('../../src/story/eventrun.ts');
 const { startSlotByRep } = await import('../../src/story/gridplace.ts');
 const { heatOf, rivalDialsOfField } = await import('../../src/story/rivalmix2.ts');
-const { isBlended, blendStreet, withBlendCars, blendDials, blendOfField } = await import('../../src/story/fieldblend.ts');
+const { isBlended, blendStreet, withBlendCars, withGradedCars, blendDials, blendOfField } = await import('../../src/story/fieldblend.ts');
 const { strongestBuild } = await import('../../src/story/legalbuild.ts');
 const { rampTune } = await import('../../src/story/careerramp.ts');
 const { aiTraits } = await import('../../src/ai/traits.ts');
@@ -70,7 +70,7 @@ function graded(event, rep, seed, fronts, rises) {
 }
 const rankWords = (field) => RANKS.map((rank) => [rank, field.filter((each) => rankAt(each.point) === rank).length]).filter((each) => each[1]).map(([rank, count]) => count + ' ' + rank).join(' ');
 function read(event, front, kinds, seed, tuneRep) {
-  const all = poolOf(event), pool = all.filter(canBeRival).length ? all.filter(canBeRival) : all, dealt = deal(pool, event.rivals, seed), quick = front.quick.filter(canBeRival);
+  const all = front.pool ?? poolOf(event), pool = all.filter(canBeRival).length ? all.filter(canBeRival) : all, dealt = deal(pool, event.rivals, seed), quick = front.quick.filter(canBeRival);
   front.slots.forEach((slot, order) => { if (quick.length && slot < event.rivals) dealt[slot] = quick[front.pick[order] % quick.length]; });
   const ids = carsByDriver(uniqueModels(dealt, pool, front.slots), front), tune = { ...rampTune(DIFF, tuneRep, seed, 0, true), kinds };
   let over = 0;
@@ -110,7 +110,7 @@ async function streets() {
       const holes = [];
       for (const [seed, rivals] of [[3, 3], [11, 8], [23, 14], [42, 20]]) {
         const { tune, front } = blendStreet({ key: seed, rivals, rampRep: rep, tune: rampTune(DIFF, rep, seed) }, DIFF, mates, bandKeyOf(each));
-        const cars = carsByDriver(deal(pool, rivals, seed), front).map((entry, i) => {
+        const cars = carsByDriver(deal(front.pool.filter(canBeRival).length ? front.pool.filter(canBeRival) : pool, rivals, seed), front).map((entry, i) => {
           const id = roadIdOf(entry), stock = stockLevels(id), levels = frontLevelsFor(front, id, seed, i) ?? stock, own = levels ? racingClassOf(id, levels) : null, traits = aiTraits(DIFF, i, rivals, seed, tune);
           if (levels) { all++; if (own !== each) { over++; if (over < 6) console.log('OUT', classLabel(each), id, JSON.stringify(levels), own && own.family + ' ' + classLabel(own), 'its stock:', classLabel(racingClassOf(id, stock))); } }
           return { pace: traits.pace * traits.paceK, kw: levels ? specAt(id, levels)?.kwPerTonne ?? NaN : NaN };
@@ -143,7 +143,7 @@ for (const event of (process.env.STREETS ? [] : process.env.STREET ? STREETS : E
   const settings = [...(event.kind === 'street' ? [] : [['today', null]]), ...RULES.map((each) => [each, each])];
   for (const [label, given] of settings) {
     const rises = given?.[0] === 'r', even = rises || given?.[0] === 'g', tried = even ? given.slice(1) : given, band = event.roadCars ? bandOfClass(bandClassesOf(event)[0]) : null;
-    let ranks = '';
+    let ranks = '', left = 0;
     const figure = tried === null ? undefined : band ? band.high : tried[0] === 'b' ? Math.max(low * +tried.slice(1), middle(tops)) : tried[0] === 'x' ? low * +tried.slice(1) : tried[0] === 's' ? tops[0] * +tried.slice(1) : middle(tops) * +tried.slice(1);
     const reads = seeds.map(([season, round]) => {
       const seed = dealSeedOf(event.id, season, round), isStage = event.kind === 'hill' || event.kind === 'rally';
@@ -151,13 +151,15 @@ for (const event of (process.env.STREETS ? [] : process.env.STREET ? STREETS : E
       let front = frontOf(event, season, slot, rep);
       const blend = even ? graded(event, rep, seed, front.slots, rises) : tried || isBlended(event) ? blendOfField(event, rep, seed, front.slots) : null;
       if (even) ranks = rankWords(blend);
-      if (blend) front = withBlendCars(event, front, blend, tried ? { front: figure } : undefined);
-      if (blend && band) front.folkAims = blend.map((each, at) => (front.slots.includes(at) ? band.high : band.low + (band.high - band.low) * each.point));
+      const isRule = blend && !given && process.env.ALLBLEND;
+      if (blend) front = isRule ? withGradedCars(event, front, blend, rep) : withBlendCars(event, front, blend, tried ? { front: figure } : undefined);
+      if (isRule) { left = pool.length - (front.pool ?? pool).length; ranks = blendWords(blend); }
+      if (blend && band && !isRule) front.folkAims = blend.map((each, at) => (front.slots.includes(at) ? band.high : band.low + (band.high - band.low) * each.point));
       const kinds = blend ? blendDials(event, DIFF, rep, blend) : rivalDialsOfField(event, rep, seed);
-      front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(rep), ...heatOf(event, rep) }; });
+      if (!isRule) front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(rep), ...heatOf(event, rep) }; });
       return read(event, front, kinds, seed, rep);
     });
-    console.log('SET', event.id, '|', label, figure ? 'figure ' + figure.toFixed(0) : '', words(reads), ranks && '| ' + ranks);
+    console.log('SET', event.id, '|', label, figure ? 'figure ' + figure.toFixed(0) : '', words(reads), ranks && '| ' + ranks, left ? '| left out ' + left + ' of ' + pool.length : '');
   }
 }
 console.log('EVENTS', many);

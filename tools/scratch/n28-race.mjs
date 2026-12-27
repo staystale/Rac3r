@@ -100,7 +100,7 @@ const { frontOf, frontClimbAt } = await import('../../src/story/frontrunners.ts'
 const { frontLevelsFor, carsByDriver } = await import('../../src/game/aiupgrades.ts');
 const { uniqueModels } = await import('../../src/game/gridlook.ts');
 const { heatOf, rivalDialsOfField, kindsByRep } = await import('../../src/story/rivalmix2.ts');
-const { withBlendCars, blendDials, blendOfField, blendWords } = await import('../../src/story/fieldblend.ts');
+const { withBlendCars, withGradedCars, blendDials, blendOfField, blendWords } = await import('../../src/story/fieldblend.ts');
 const { stockLevels, levelMods, faultMods } = await import('../../src/carlevels.ts');
 const { steerLockOf } = await import('../../src/levelspec.ts');
 const { roadIdOf } = await import('../../src/raceversions.ts');
@@ -113,7 +113,7 @@ const RESET_BACK = 4, RESET_ANG = 10 * Math.PI / 180;
 
 /** The field's cars as game/grid.ts aiCarIds deals them. */
 function deal(event, mine, seed, front) {
-  const others = poolOf(event).filter((id) => roadIdOf(id) !== roadIdOf(mine)), all = others.length ? others : poolOf(event);
+  const whole = front.pool ?? poolOf(event), others = whole.filter((id) => roadIdOf(id) !== roadIdOf(mine)), all = others.length ? others : whole;
   const pool = all.filter(canBeRival).length ? all.filter(canBeRival) : all, rnd = lcg(seed >>> 0), out = [];
   while (out.length < event.rivals) {
     const deck = pool.slice();
@@ -152,8 +152,9 @@ function race(job) {
   // (SET=front/rest, kW per tonne, - for none: the cars' figures tried, in place of the event's row)
   // (SET=x1.8: the front runners' figure as a multiple of the middle stock one)
   const tried = job.set?.[0] === 'x' ? { share: +job.set.slice(1) } : job.set && job.set !== 'now' ? Object.fromEntries(job.set.split('/').map((each, i) => [['front', 'rest'][i], each === '-' ? undefined : +each])) : undefined;
-  if (blend) front = withBlendCars(event, front, blend, tried);
-  front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
+  const isGraded = blend && process.env.ALL && !tried?.front && !tried?.rest;
+  if (blend) front = isGraded ? withGradedCars(event, front, blend, job.rep, tried?.share) : withBlendCars(event, front, blend, tried);
+  if (!isGraded) front.slots.forEach((at) => { kinds[at] = { ceiling: frontClimbAt(job.rep), ...heatOf(event, job.rep) }; });
   const tune = { ...rampTune(DIFF, job.rep, seed, 0, true), kinds };
   const [myId, myLevels] = CARS[job.car] ?? [job.car, stockLevels(job.car)];
   // (FRONTS=1, with CLEAN=1: the field is every model a front runner may be dealt, one driver for all)

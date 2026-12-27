@@ -1,0 +1,66 @@
+// story/carpace-data.ts - MEASURED, made by tools/scratch/n30-carpace.mjs and n30-carpacefit.mjs; do
+// not edit by hand, run them again when cars or grip change. Every road car driven alone by one
+// driver at stock and at ENGINE 7, BODY 6, on two tarmac circuits, a rallycross track, a grass oval
+// and a gravel stage.
+
+/** What power to weight is worth in lap time on each ground, against tarmac (there a lap is
+ * quicker by kW per tonne to the power 0.096). */
+export const POWER_WORTH = { tarmac: 1, mixed: 0.61, loose: 0.47 };
+
+/** Each car's own factor: its grip, drive and gearing as so many times the power to weight. */
+export const CAR_PACE: Record<string, number> = {
+  'adl-enviro400': 0.08, 'adumb-r2': 0.98, 'aerial-atomm': 1.86, 'alpha-155ts': 1.11,
+  'ashtray-j': 1.02, 'aston-db5': 0.56, 'aston-dbs': 2.09, 'aston-vantage': 2.82,
+  'avensiss-t27': 0.8, 'bak-monno': 2.78, 'bentlee-contigt': 1.45, 'bmv-eks5d': 0.84,
+  'bmv-em3e30': 1.45, 'bmv-em5': 1.16, 'bmv-g20': 1.39, 'bmv-m4-comp': 1.76, 'cashcow-j11': 0.85,
+  'chevvy-z06': 1.39, 'cinq-gtturbo': 0.75, 'citrone-2cv': 0.34, 'citrone-berlingoh': 0.39,
+  'citrone-bx4tc': 1.14, 'citrone-c1': 0.77, 'citrone-c2s16': 0.87, 'citrone-ds3rx': 1.06,
+  'citrone-see3': 0.94, 'citrone-see4': 1.01, 'citrone-xsarah': 1.21, 'citrone-zx16v': 1.1,
+  'civvic-fk8': 1.94, 'civvic-tourer': 0.99, 'cleo-rs200': 2.36, 'coarsa-c': 1.04,
+  'coarsa-f': 1.24, 'corolla-gr': 1.1, 'coupay-kit': 0.87, 'darcia-loggan': 0.72,
+  'darcia-sandyro': 0.68, 'delta-integrale': 1.09, 'delta-s4': 0.94, 'doge-challenga383': 0.5,
+  'doge-chargah': 0.77, 'doge-dartt': 0.75, 'drift-s13': 1.12, 'em3-e46': 1.19,
+  'emgee-6r4': 0.89, 'emgee-metro': 0.74, 'emgee-six': 0.87, 'escourt-cossie': 1.64,
+  'escourt-rs2000': 0.54, 'escourt-rs2000z': 1.1, 'estate-4x4': 1.54, 'fiester-mk7': 1.02,
+  'fjord-connectt': 0.41, 'fjord-fiestah': 0.71, 'fjord-fokuss': 1.09, 'fjord-kar': 0.58,
+  'fjord-mondayo': 0.75, 'fjord-mondayoest': 1.15, 'fjord-mustung': 0.87, 'fjord-rs200': 1.9,
+  'flabia-r5': 0.83, 'flabia-vrs': 0.9, 'focust-rs': 2.21, 'focust-rs3': 1.86, 'focust-st': 2.48,
+  'folks-passatt20': 1.21, 'freeari-488': 2.36, 'freeari-f355': 1.85, 'freeari-f40': 2,
+  'fyat-126': 0.25, 'fyat-500abarth': 1.08, 'fyat-500f': 0.2, 'fyat-pandah4x4': 0.53,
+  'fyat-puntos16': 0.96, 'fyat-tiposw': 0.98, 'fyat-uno11': 0.7, 'gulf-mk2': 0.76,
+  'hatch-fwd': 1.69, 'hatch-rwd': 1.41, 'hiyundai-i20c': 0.72, 'hiyundai-i20n': 1.88,
+  'hiyundai-i30n': 1.99, 'hiyundai-velostar': 1.29, 'honder-accord': 0.99, 'honder-crex': 1.51,
+  'honder-ess2000': 1.31, 'honder-jass': 0.76, 'honder-nsx': 2.17, 'honder-s800': 0.45,
+  'imprezah-gc8': 1.56, 'jagwar-etype': 0.41, 'jagwar-xtype': 1.07, 'kamass-4326': 0.17,
+  'kiya-pickanto': 0.61, 'kiya-seed': 0.85, 'lambo-awd': 2.93, 'lamburghini-countash': 0.7,
+  'lamburghini-diabolo': 1.33, 'lanced-evo6': 1.74, 'lanced-evo9': 2.21, 'larder-kalina': 0.79,
+  'levvorg-gt': 1.25, 'lotuss-eleven': 1.23, 'lotuss-eliss': 1.38, 'lotuss-espree': 1.6,
+  'lunchia-037': 0.82, 'maclaren-720s': 2.28, 'madza-free': 0.82, 'madza-rx7': 1.36,
+  'madza-rx8': 1.01, 'meggarn-maxi': 0.89, 'mershady-190e': 1.3, 'mershady-amggt': 2.46,
+  'mershady-aye': 1.57, 'mershady-citarro': 0.06, 'mershady-unimug': 0.21, 'mini-fwd': 0.99,
+  'minnie-countryman': 1.32, 'mitsubushy-showgun': 0.75, 'muscle-rwd': 1.24,
+  'mustung-s550': 1.45, 'mxfiver-na': 0.9, 'nissun-350zed': 1.24, 'nissun-gtarr': 2.65,
+  'nissun-gtarr34': 1.99, 'nissun-jook': 0.8, 'nissun-mikra13': 0.74, 'nissun-primerah': 0.89,
+  'nissun-pulsah': 1.07, 'nissun-skylane': 1.3, 'novice-gte': 0.76, 'octayevia-mk3': 0.89,
+  'ordi-a4': 0.98, 'ordi-arr8': 2.6, 'ordi-arrs2avant': 1.51, 'ordi-arrs4avant': 1.22,
+  'ordi-aye1': 1.05, 'ordi-aye3': 1.37, 'ordi-kwattro': 1.03, 'ordi-s1rx': 1.34,
+  'pollo-6r': 0.78, 'pollo-gti6c': 1.28, 'porch-911-992': 1.43, 'porch-930': 0.79,
+  'pugoat-106': 0.66, 'pugoat-107': 0.77, 'pugoat-205': 1.01, 'pugoat-205t16': 0.99,
+  'pugoat-206': 1.04, 'pugoat-208gti': 1.49, 'pugoat-208r4': 1.02, 'pugoat-306est': 0.75,
+  'pugoat-405mi16': 0.89, 'pugoat-406est': 0.86, 'pumah-s1600': 0.9, 'renolt-cinqt2': 0.53,
+  'renolt-cleo12': 0.57, 'renolt-cleo2': 1.23, 'renolt-cleo5': 1.14, 'renolt-four': 0.36,
+  'renolt-lagoona': 0.92, 'renolt-meggarnrs': 1.76, 'renolt-twingo': 1.19,
+  'renolt-twingo1': 0.61, routemonster: 0.07, 'saloon-rwd': 1.98, 'sarb-900folk': 0.7,
+  'saxo-vtr': 1.33, 'scanyah-r450': 0.17, 'seat-ibiza': 1.01, 'seat-ibiza6k': 1.15,
+  'seat-leeon': 1.58, 'seven-420r': 2.18, 'sharade-gtti': 0.71, 'sierrah-cossie': 1.02,
+  'silica-st205': 1.29, 'sixcento-kit': 0.58, 'skool-bus': 0.08, 'smurt-roadstar': 0.88,
+  'sportsage-ql': 0.83, 'sprintah-w906': 0.33, 'strange-l322': 0.76, 'subaroo-wrxsti': 1.27,
+  'suzooki-escoodo': 0.98, 'swiff-s1600': 0.94, 'sylvya-s14': 1.17, 'sylvya-s15': 1.37,
+  'tesla-m3': 1.7, 'toyoter-aygoh': 0.77, 'toyoter-chasah': 0.96, 'toyoter-emarrtoo': 0.66,
+  'toyoter-gt86': 1.26, 'toyoter-hylux': 0.61, 'toyoter-soopra': 1.45, 'trabunt-601': 0.34,
+  'transfit-custom': 0.45, 'transfit-lwb': 0.32, 'transfit-swb': 0.4, 'transfit-van': 0.38,
+  'truenoh-ae86': 0.79, 'vaxhaul-cavaleer': 0.94, 'vaxhaul-manta400': 1.09,
+  'vaxhaul-vectrah': 0.94, 'vaxhaul-vivarro': 0.43, 'vee-dub-transporta': 0.41,
+  'volvoh-240folk': 0.65, 'volvoh-740folk': 0.79, 'volvoh-850t5r': 1.02, 'volvoh-c30rx': 1.05,
+  'volvoh-fh460': 0.15, 'wrz-awd': 2.32, 'yawris-gr': 2.16, 'yawris-xp90': 0.68,
+};

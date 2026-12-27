@@ -26,8 +26,8 @@ import { kindDialsOfField, kindsOfField } from '../story/eventmix.ts';
 import type { AiTune, KindDials } from '../ai/tune.ts';
 import { frontClimbAt, frontOf } from '../story/frontrunners.ts';
 import { heatOf, kindsByRep, rivalDialsOfField } from '../story/rivalmix2.ts';
-import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlendCars }
-  from '../story/fieldblend.ts';
+import { blendDials, blendOfField, blendWords, isBlended, kindOfDriver, withBlendCars,
+  withGradedCars } from '../story/fieldblend.ts';
 import type { BlendDriver } from '../story/fieldblend.ts';
 import { typesOfField } from '../rivallooks.ts';
 import type { RivalType } from '../rivallooks.ts';
@@ -133,7 +133,8 @@ function tuneOfRound(event: StoryEvent, diff: number, dealt: number, seed: numbe
     : FIX.rivalmix2 ? rivalDialsOfField(event, dealt, seed)
     : FIX.eventmix || event.ladder ? kindDialsOfField(event.mix, event.rivals, seed) : [];
   // (?frontrunners: these drivers ride the chosen difficulty itself; ?rivalmix2: and the heat)
-  front?.slots.forEach((slot) => {
+  // (?allblend: they are on the blend's own climb)
+  if (!blend || !FIX.allblend) front?.slots.forEach((slot) => {
     kinds[slot] = { ceiling: frontClimbAt(dealt), ...(FIX.rivalmix2 ? heatOf(event, dealt) : {}) };
   });
   return kinds.length ? { ...tune, kinds } : tune;
@@ -232,7 +233,8 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
   const rules = roundRules(event, venue, record.season, round, record.dealt);
   const slot = rules.gridSlot as number | undefined;
   const { front: dealt, blend } = fieldOfRound(event, record, slot);
-  const front = dealt && blend ? withBlendCars(event, dealt, blend) : dealt;
+  const front = !dealt || !blend ? dealt : FIX.allblend
+    ? withGradedCars(event, dealt, blend, record.dealt) : withBlendCars(event, dealt, blend);
   hideMenu(menu);
   menu.api.launch(venue, car.carId, { ai: event.rivals, diff, aiCars: 'class',
     ...rules,
@@ -243,7 +245,7 @@ export function startRound(menu: Menu, event: StoryEvent, car: OwnedCar): boolea
     time: event.hour ?? null,
     levels: car.levels, tyre: setOnCar(car).tyre,
     livery: storyDress(menu, car.carId, car.id) ?? undefined,
-    aiPool: poolOf(event), dealSeed: seed,
+    aiPool: front?.pool ?? poolOf(event), dealSeed: seed,
     story: { carUid: car.id, version: eventVersionOf(event, round, record) } });
   return true;
 }

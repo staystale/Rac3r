@@ -128,7 +128,7 @@ export function showStreetOffers(menu: Menu, back: () => void): void {
 }
 
 /** What ?allblend changes of a launch. */
-interface GradedLaunch { aiTune?: AiTune; aiFront?: AiFront; aiUp?: AiUp }
+interface GradedLaunch { aiTune?: AiTune; aiFront?: AiFront; aiUp?: AiUp; aiPool?: string[] }
 
 /**
  * The race's field, graded (?allblend), in the class your car races in.
@@ -144,7 +144,9 @@ function gradedField(version: StreetVersion, diff: number, car: OwnedCar): Grade
     classMates(car.carId, car.levels), bandKeyOf(raced));
   // (a rally or RX class's cars race at their class's own build: they are left at it)
   const aiTune = graded.tune, isRoad = raced.family === 'road';
-  if (!version.upgraded) return isRoad ? { aiTune, aiFront: graded.front } : { aiTune };
+  if (!version.upgraded) {
+    return isRoad ? { aiTune, aiFront: graded.front, aiPool: graded.front.pool } : { aiTune };
+  }
   // (a race whose rivals are built as your car is keeps those builds, inside the class)
   return { aiTune, aiUp: isRoad ? { ...version.upgraded, inClass: true } : undefined };
 }
