@@ -13,7 +13,6 @@ import { lapCount, lapKey, sendKept } from '../game/lapstore.ts';
 import { lapRecOn } from '../game/laprec.ts';
 import { addButton, addElement, addPane } from './widgets.ts';
 import { postLap } from '../ui/report.ts';
-import { postLap } from '../ui/report.ts';
 import { hideMenu } from '../menu.ts';
 import type { Menu } from '../menu.ts';
 
