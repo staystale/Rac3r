@@ -7,7 +7,9 @@ import { SPRITE_PPM } from './shared.ts';
 import { tyreBox } from './cars.ts';
 import { heightsPx, paintSideProfile, profileOf } from './carprofile.ts';
 import type { ProfilePicture } from './carprofile.ts';
-import { accentsOf, openings } from './rollbody.ts';
+import { accentsOf, lostSpans } from './rollbody.ts';
+import type { LostSpan } from './rollbody.ts';
+import { paintOpenings } from './sideopenings.ts';
 import { carveSide } from './cardamage.ts';
 import { sponsorImage } from '../sponsors.ts';
 import { shrunkSticker } from './stickershrink.ts';
@@ -98,6 +100,24 @@ function wheelsOver(ctx: CanvasRenderingContext2D, original: HTMLCanvasElement,
 }
 
 /**
+ * Puts the openings back over the picture: a sticker went with the door it was on.
+ * @param ctx the picture's canvas, with the stickers on
+ * @param original the picture as it was without them
+ * @param size the picture: its length and height without the margin
+ * @param spans the openings (render/rollbody.ts lostSpans)
+ */
+function openingsOver(ctx: CanvasRenderingContext2D, original: HTMLCanvasElement,
+  size: PictureSize, spans: LostSpan[]): void {
+  for (const { span } of spans) {
+    const [from, upto, , high] = span.map(Math.round), wide = upto - from;
+    const left = MARGIN_PX + (size.turned ? size.length - upto : from);
+    const top = MARGIN_PX + size.height - high;
+    ctx.clearRect(left, top, wide, high);
+    ctx.drawImage(original, left, top, wide, high, left, top, wide, high);
+  }
+}
+
+/**
  * A picture turned round left to right.
  * @param canvas the picture
  * @returns the turned picture
@@ -118,10 +138,12 @@ function turnedRound(canvas: HTMLCanvasElement): HTMLCanvasElement {
  * @param spec the car as drawn
  * @param picture the side picture as the profile painted it
  * @param flank which flank it is
+ * @param turned whether the picture is turned round
+ * @param spans the openings its lost parts left (none: whole)
  * @returns the canvas
  */
 function dressedCanvas(spec: RenderCarSpec, picture: ProfilePicture, flank: Flank,
-  turned = false): HTMLCanvasElement {
+  turned = false, spans: LostSpan[] = []): HTMLCanvasElement {
   const plain = document.createElement('canvas');
   plain.width = picture.img.width;
   plain.height = picture.img.height;
@@ -135,6 +157,7 @@ function dressedCanvas(spec: RenderCarSpec, picture: ProfilePicture, flank: Flan
   const dress = dressed.getContext('2d', { willReadFrequently: true })!;
   dress.drawImage(flat, 0, 0);
   paintDoor(dress, spec, size, flank);
+  openingsOver(dress, flat, size, spans);
   wheelsOver(dress, flat, spec, size);
   return dressed;
 }
@@ -168,13 +191,14 @@ export function sideView(spec: RenderCarSpec, top: CarSprite,
   const canvasTop = top.c as HTMLCanvasElement;
   const pixels = canvasTop.getContext('2d')!.getImageData(0, 0, canvasTop.width, canvasTop.height);
   const picture = paintSideProfile(spec, accentsOf(pixels, top.Lp, flank === 'right'));
-  // (the flank shows its damage as a rolled car's does: render/rollbody.ts)
+  // (the flank shows its damage as a rolled car's does: render/rollbody.ts; still and this large,
+  // an opening shows what is behind the lost part)
+  const spans = hurt?.partLost && !profileOf(spec).open
+    ? lostSpans(hurt, spec, picture, flank === 'right') : [];
   if (hurt) {
     carveSide(hurt, picture.img, picture.Lp, picture.Hp, flank === 'right');
-    if (hurt.partLost && !profileOf(spec).open) {
-      openings(hurt, spec, picture.img, picture, flank === 'right');
-    }
+    paintOpenings(hurt, spec, picture, spans, flank === 'right' ? 1 : 0);
   }
   // (the left flank is the body picture turned round, its sticker laid on afterwards)
-  return { c: dressedCanvas(spec, picture, flank, flank === 'left') };
+  return { c: dressedCanvas(spec, picture, flank, flank === 'left', spans) };
 }
